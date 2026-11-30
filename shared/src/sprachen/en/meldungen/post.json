@@ -5,6 +5,7 @@
   "ausgabe.laesst-sich-nicht-stempeln": "“{name}” can’t be stamped – that only works for PDFs and images (JPEG, PNG).",
   "ausgabe.der-mappentyp-verlangt-beim": "{grund} The folder type requires a stamp when passing on.",
   "ausgang.diese-mappe-gibt-es": "This folder doesn’t exist or you may not see it.",
+  "ausgang.kopie-pflichtstempel": "Documents from this folder only leave with a stamp. Put the copy in a folder of the same type.",
   "eingangsordner.pruefabstand-5-bis-3600": "Check interval: 5 to 3600 seconds.",
   "eingangsordner.nach-dem-uebernehmen-verschieben": "After taking over: move (done) or delete.",
   "eingangsordner.die-datei-ist-leer": "The file is empty.",

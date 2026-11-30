@@ -36,6 +36,8 @@ interface Handlung {
   body?: unknown | ((stufe: number) => unknown);
   /** Verlangt #819 dafür immer eine frische Anmeldung? */
   frisch: boolean;
+  /** Entscheidet erst die Route, weil es auf den alten Stand ankommt (Anmeldeschutz lockern) – nicht in `heikleHandlung`. */
+  inDerRoute?: true;
 }
 
 const HANDLUNGEN: Handlung[] = [
@@ -65,6 +67,26 @@ const HANDLUNGEN: Handlung[] = [
     url: (j) => `/api/benutzer/${j}/verwaltung`,
     body: { verwaltung: ['benutzer'] },
     frisch: true,
+  },
+  // Dienste im Netz (#1635, Entscheidung 30.11.2026): „Alle Bereiche erlauben“ öffnet den Weg nach außen für alles.
+  { name: 'Dienste im Netz: alle Bereiche erlauben', methode: 'POST', url: () => '/api/werkbank/ki-typen-alle', body: {}, frisch: true },
+  // Anmeldeschutz lockern (Entscheidung 30.11.2026): eine Ausnahme für alle Adressen schaltet den Schutz praktisch ab.
+  {
+    name: 'Anmeldeschutz lockern',
+    methode: 'PUT',
+    url: () => '/api/werkbank/anmeldeschutz',
+    body: { ausnahmen: ['0.0.0.0/0'] },
+    frisch: true,
+    inDerRoute: true,
+  },
+  // Verschärfen geht ohne frische Anmeldung.
+  {
+    name: 'Anmeldeschutz verschärfen',
+    methode: 'PUT',
+    url: () => '/api/werkbank/anmeldeschutz',
+    body: { konto: { versuche: 3 } },
+    frisch: false,
+    inDerRoute: true,
   },
 ];
 
@@ -150,6 +172,7 @@ describe('Werkbank am Handy: heikle Handlungen genauso geprüft wie am Rechner (
       assert.ok(handy.frisch.status < 400, `frisch bestätigt: ${handy.frisch.status}`);
       // Die Liste der heiklen Handlungen hängt nur an Methode, Pfad und Rumpf, nie am Gerät.
       const pfad = h.url(':id');
-      assert.equal(heikleHandlung(h.methode, pfad, rumpf(h, 0)) !== null, h.frisch, `heikleHandlung(${h.methode} ${pfad})`);
+      if (!h.inDerRoute)
+        assert.equal(heikleHandlung(h.methode, pfad, rumpf(h, 0)) !== null, h.frisch, `heikleHandlung(${h.methode} ${pfad})`);
     });
 });

@@ -24,6 +24,7 @@ import {
   engpassStand,
   POSTFACH_BINDUNG_COOKIE,
   kurzCookie,
+  verlangeFrisch,
 } from '../http/routen-hilfen';
 import type { RoutenKontext } from '../http/routen-kontext';
 import type { Route } from '../http/routen-typen';
@@ -281,7 +282,8 @@ export function systemRouten(k: RoutenKontext): Route[] {
       pfad: '/api/werkbank/anmeldeschutz',
       zugang: 'admin',
       handler: async (a) => {
-        await konten.sperre.speichere(a.body, ich(a).email);
+        // Abschwächen nur mit frischer Anmeldung (Entscheidung 30.11.2026); Verschärfen und Entsperren ohne.
+        await konten.sperre.speichere(a.body, ich(a).email, () => verlangeFrisch(konten, a, 'anmeldeschutz'));
         return ok(await anmeldeschutzStand(konten, a.ip));
       },
     },

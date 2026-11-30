@@ -344,6 +344,7 @@
   "leistungen.zeitgrenze": "The time limit of {s} seconds was exceeded; the job was stopped.",
   "leistungen.anbieter-fehler": "“{anbieter}” failed: {meldung}",
   "leistungen.abgebrochen": "The job was given up after {n} attempts; Ablago stopped each time.",
+  "leistungen.konto-inaktiv": "The account that placed the job is no longer active.",
   "leistungen.auftrag-unbekannt": "This job does not exist (any more).",
   "leistungen.aufbewahrung": "Finished jobs are kept for 24, 48 or 96 hours.",
   "leistungen.ohne-datei": "No file is created here, but one came.",

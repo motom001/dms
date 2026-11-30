@@ -170,6 +170,23 @@ export class AusgangDienst {
     return pruefeAlle(this.ausgangsrechte(ich, z), ausgang, ids);
   }
 
+  /**
+   * Eine Kopie aus diesen Mappen in die Mappe `ziel` (Leistungen, Zusammenfügen; Entscheidung 30.11.2026): Die Kopie
+   * ist ein Weg hinaus, also gilt das Mitnehmen (Recht E). Hat der Typ einer Quelle einen Pflicht-Stempel, muss das
+   * Ziel vom selben Typ sein – sonst ließe sich die Kopie dort ohne Stempel herunterladen. Wirft 403 (bzw. 404).
+   */
+  async pruefeKopie(ich: { id: string; rolle: string }, z: Zugriff, quellen: string[], ziel: string): Promise<void> {
+    const andere = [...new Set(quellen)].filter((m) => m !== ziel);
+    if (!andere.length) return;
+    await this.pruefeAusgang(ich, z, 'herunterladen', andere);
+    const { typen } = await this.stempelDaten();
+    const zielTyp = (await this.repo.holeMappe(ziel))?.typId;
+    for (const id of andere) {
+      const typ = (await this.repo.holeMappe(id))?.typId;
+      if (typ && typen[typ]?.modus === 'pflicht' && typ !== zielTyp) throw new Fachfehler(403, t('meldungen.ausgang.kopie-pflichtstempel'));
+    }
+  }
+
   /** Mappentypen mit ihrer Stempel-Einstellung (für die Oberfläche). */
   async mitStempel<T extends Mappentyp>(typen: T[]): Promise<T[]> {
     const { typen: s } = await this.stempelDaten();

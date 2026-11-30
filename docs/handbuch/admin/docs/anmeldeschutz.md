@@ -16,6 +16,8 @@ Bei **IPv6** zählt Ablago je /64-Netz, nicht je einzelne Adresse: Ein Anschluss
 
 Die **Sperre je Konto** ist eine Bremse: Ist sie erreicht, nimmt Ablago für dieses Konto bis zum Ende der Stunde kein Passwort mehr an, von keiner Adresse (außer aus den [Ausnahmen](#ausnahmen)). Andere Konten, API-Schlüssel und das [Laufwerk](webdav.md) mit API-Schlüssel sind nicht betroffen. Sie gilt für jede E-Mail-Adresse, auch für eine, die es nicht gibt – so verrät die Antwort nichts. Weil damit auch ein Fremder ein Konto für eine Stunde bremsen kann, lohnt es sich, das eigene Heimnetz als Ausnahme einzutragen.
 
+**Lockern nur mit frischer Anmeldung:** Wer mehr Fehlversuche erlaubt, eine Sperre verkürzt, eine Ausnahme hinzufügt oder eine Meldung abschaltet, bestätigt das mit Passwort oder Passkey ([frische Anmeldung](verwalten.md#frische-anmeldung)). Verschärfen und das Aufheben einzelner Sperren gehen ohne – so lässt sich ein ausgesperrtes Familienmitglied schnell wieder hereinlassen.
+
 Die Sperrdauer je IP darf auch **0** sein: Dann bleibt die Adresse gesperrt, bis jemand, der den Anmeldeschutz verwaltet, sie freigibt. Die Fehlversuche je IP zählen innerhalb der Sperrdauer (bei „dauerhaft“ innerhalb einer Stunde).
 
 Fehlversuche und Sperren stehen in der Datenbank: Sie überstehen einen Neustart und gelten für alle Prozesse von Ablago an derselben Datenbank. Eine Wiederherstellung aus der Sicherung bringt keine Sperren mit. Jede Sperre und jedes Entsperren steht im [Protokoll](fehlersuche.md#protokoll).

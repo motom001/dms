@@ -60,6 +60,8 @@ Für die heikelsten Handlungen fragt Ablago **immer** das Passwort (und den Code
 - Anmeldung über einen Anbieter ändern
 - E-Mail-Versand ändern
 - Notfallzugang aus dem Internet erlauben ([Anmeldeschutz](anmeldeschutz.md#notfallzugang))
+- Anmeldeschutz lockern: mehr Fehlversuche, kürzere Sperre, eine neue Ausnahme oder eine Meldung abschalten ([Anmeldeschutz](anmeldeschutz.md)); Verschärfen und Entsperren gehen ohne
+- Ziele nach außen freigeben ([Automatisierungen](automatisierungen.md)) und bei Diensten im Netz **Alle Bereiche erlauben** ([Was Ablago darf](was-ablago-darf.md#feinabstimmung))
 - Zwei-Faktor-Anmeldung oder Passkeys einer Person zurücksetzen ([Benutzer](benutzer.md))
 
 Dieselbe Bestätigung verlangt Ablago von **jeder Person** für Handlungen am eigenen Konto, die den Zugang dauerhaft ändern oder Passwörter herausgeben (#1352, #1356) – sofern die Anmeldung nicht höchstens zehn Minuten zurückliegt: Passkey hinzufügen oder entfernen, Zwei-Faktor-Anmeldung einrichten oder durch eine neue App ersetzen, API-Schlüssel „nur lesen“ oder „lesen und schreiben“ anlegen oder erweitern, *Meine Daten exportieren* mit Passwörtern starten und herunterladen. Neue Passkeys, eine neue Code-App und neue API-Schlüssel dieser Stufen melden eine Mail an die Person. In einer [Vertretung](benutzer.md) sind diese Handlungen gesperrt.

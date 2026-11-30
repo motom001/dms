@@ -8,6 +8,7 @@ import {
   leseSperrEinstellung,
   pruefeSperrEinstellung,
   sammelText,
+  schwaecher,
   SPERRE_STANDARD,
 } from '../src/anmeldung/anmeldesperre';
 import { speicherEinstellungen } from '../src/einstellungen/einstellungen';
@@ -261,5 +262,40 @@ describe('Anmeldeschutz: Mails (#368)', () => {
     assert.match(text, /Vom 01\.11\.2026 bis 02\.11\.2026/);
     assert.match(text, /anna@x\.example \(2×\)/);
     assert.match(text, /Werkbank → Anmeldeschutz/);
+  });
+});
+
+describe('Anmeldeschutz lockern nur mit frischer Anmeldung (Entscheidung 30.11.2026)', () => {
+  const s0 = SPERRE_STANDARD;
+  const mit = (x: unknown) => pruefeSperrEinstellung(x, s0);
+
+  it('erkennt jede Lockerung', () => {
+    assert.equal(schwaecher(s0, mit({ konto: { versuche: s0.konto.versuche + 1 } })), true, 'mehr Fehlversuche');
+    assert.equal(schwaecher(mit({ konto: { minuten: 10 } }), mit({ konto: { minuten: 1 } })), true, 'kürzere Sperre');
+    assert.equal(schwaecher(s0, mit({ ausnahmen: ['0.0.0.0/0'] })), true, 'neue Ausnahme');
+    assert.equal(schwaecher(mit({ ip: { minuten: 0 } }), mit({ ip: { minuten: 525_600 } })), true, 'dauerhaft → befristet');
+    assert.equal(schwaecher(mit({ mail: true }), mit({ mail: false })), true, 'Meldung aus');
+    assert.equal(schwaecher(mit({ mailKonto: true }), mit({ mailKonto: false })), true, 'Meldung ans Konto aus');
+  });
+
+  it('Verschärfen, Gleichlassen und Ausnahmen entfernen gelten nicht als Lockerung', () => {
+    assert.equal(schwaecher(s0, s0), false);
+    assert.equal(schwaecher(s0, mit({ konto: { versuche: 1 }, ip: { minuten: 0 } })), false);
+    const zwei = mit({ ausnahmen: ['192.0.2.0/24', '192.0.2.7'] });
+    assert.equal(schwaecher(zwei, pruefeSperrEinstellung({ ausnahmen: ['192.0.2.7'] }, zwei)), false);
+    assert.equal(schwaecher(mit({ mail: false }), mit({ mail: true })), false);
+  });
+
+  it('speichere fragt nur beim Lockern nach – und speichert dann nichts', async () => {
+    const s = new Anmeldesperre();
+    const nein = () => {
+      throw new Fachfehler(403, 'nicht frisch');
+    };
+    await s.speichere({ konto: { versuche: 3 } }, 'test', nein);
+    await assert.rejects(s.speichere({ ausnahmen: ['0.0.0.0/0'] }, 'test', nein), (e) => e instanceof Fachfehler && e.status === 403);
+    assert.deepEqual((await s.einstellung()).ausnahmen, []);
+    assert.equal((await s.einstellung()).konto.versuche, 3);
+    await s.speichere({ ausnahmen: ['0.0.0.0/0'] }, 'test', () => undefined);
+    assert.deepEqual((await s.einstellung()).ausnahmen, ['0.0.0.0/0']);
   });
 });

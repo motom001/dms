@@ -344,6 +344,7 @@
   "leistungen.zeitgrenze": "Die Zeitgrenze von {s} Sekunden ist überschritten; der Auftrag ist abgebrochen.",
   "leistungen.anbieter-fehler": "„{anbieter}“ ist gescheitert: {meldung}",
   "leistungen.abgebrochen": "Der Auftrag ist nach {n} Versuchen aufgegeben; Ablago wurde dabei jedes Mal beendet.",
+  "leistungen.konto-inaktiv": "Das Konto, das den Auftrag gegeben hat, ist nicht mehr aktiv.",
   "leistungen.auftrag-unbekannt": "Diesen Auftrag gibt es nicht (mehr).",
   "leistungen.aufbewahrung": "Abgeschlossene Aufträge bleiben 24, 48 oder 96 Stunden.",
   "leistungen.ohne-datei": "Hier entsteht keine Datei, es kam aber eine.",
