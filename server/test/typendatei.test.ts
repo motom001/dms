@@ -212,6 +212,22 @@ describe('Prüfmuster gegen ReDoS (#1315)', () => {
     assert.equal(musterProblem('a'.repeat(201)), 'lang');
   });
 
+  it('lehnt Rückverweise und Lookarounds ab – ohne sie kann der Server linear auswerten', () => {
+    for (const m of ['(a)\\1', '(?<x>a)\\k<x>', 'a(?=b)', 'a(?!b)', '(?<=a)b', '(?<!a)b'])
+      assert.equal(musterProblem(m), 'rueckverweis', m);
+    // In einer Zeichenklasse sind es nur Zeichen; benannte Gruppen ohne Rückverweis gehen.
+    for (const m of ['[\\1(?=]', '(?<plz>\\d{5})', '\\d{1,3}']) assert.equal(musterProblem(m), null, m);
+  });
+
+  it('mehrere Wiederholungen hintereinander: Die Prüfung lässt sie durch, der Server rechnet trotzdem schnell', async () => {
+    await import('../src/grundlagen/regex-grenze');
+    const m = boese('^\\dS\\dS\\dS\\dS\\dS$');
+    assert.equal(musterProblem(m), null);
+    const t0 = Date.now();
+    assert.equal(new RegExp(m).test(`${'1'.repeat(MUSTER_EINGABE_MAX)}x`), false);
+    assert.ok(Date.now() - t0 < 2000, `${Date.now() - t0} ms`);
+  });
+
   it('der Editor lehnt ein unsicheres Muster ab; beim Speichern einer Mappe läuft es nie, lange Eingaben gar nicht', () => {
     const typ = { felder: [{ key: 'x', label: 'X', typ: 'text' as const, muster: boese('(aQ)Q$') }] };
     const p = pruefeMappentyp(

@@ -88,7 +88,7 @@ Jedes Feld hat eine **Bezeichnung** (änderbar), eine **Kennung** (fest, sobald 
 
 | Feldart | Eigenschaften |
 | --- | --- |
-| Text | Mindest- und Höchstlänge, Muster (regulärer Ausdruck, muss den ganzen Text treffen; höchstens 200 Zeichen, keine wiederholte Gruppe mit Wiederholung oder „\|“ darin wie `(a+)+` – solche Muster können sehr lange rechnen; geprüft werden Eingaben bis 1000 Zeichen), eindeutig, [Format](#formate-und-datumsgrenzen) |
+| Text | Mindest- und Höchstlänge, Muster (regulärer Ausdruck, muss den ganzen Text treffen; höchstens 200 Zeichen, keine wiederholte Gruppe mit Wiederholung oder „\|“ darin wie `(a+)+`, keine Rückverweise wie `\1` und keine Vorausschau oder Rückschau wie `(?=…)` – solche Muster können sehr lange rechnen; geprüft werden Eingaben bis 1000 Zeichen), eindeutig, [Format](#formate-und-datumsgrenzen) |
 | Langtext | Mindest- und Höchstlänge |
 | Formatierter Text | Mindest- und Höchstlänge (siehe unten) |
 | Zahl | Minimum, Maximum, Nachkommastellen, eindeutig |
@@ -605,7 +605,7 @@ Einen bewährten Aufbau – etwa *Haus → Heizung → Wartungsvertrag* – gibs
 
 Eine Datei von außen behandelt Ablago vorsichtig, auch wenn du sie selbst exportiert hast:
 
-- Geprüft wird wie bei Paketen: nur bekannte Angaben, Grenzen für Größe (512 KB), Anzahl der Typen und Felder und die Länge der Texte; [Prüfmuster](#felder) ohne verschachtelte Wiederholungen. Steht etwas darin, das Rechte oder Wege nach außen mitbringt – Berechtigungen, Automatisierungen, berechnete Felder, Paket-Aktionen, Ids –, lehnt Ablago die ganze Datei ab und nennt die Stelle.
+- Geprüft wird wie bei Paketen: nur bekannte Angaben, Grenzen für Größe (512 KB), Anzahl der Typen und Felder und die Länge der Texte; [Prüfmuster](#felder) ohne verschachtelte Wiederholungen, Rückverweise und Vorausschau. Steht etwas darin, das Rechte oder Wege nach außen mitbringt – Berechtigungen, Automatisierungen, berechnete Felder, Paket-Aktionen, Ids –, lehnt Ablago die ganze Datei ab und nennt die Stelle.
 - **Vorhandene Typen werden nicht abgeschwächt:** Archivmodus ausschalten, die Frist verkürzen, Stichtag oder Sperre ändern, ein Pflichtfeld zur Kür machen oder die Feldart eines Felds ändern steht rot in der Vorschau und wird nicht übernommen – das geht nur im Editor mit seinen Regeln. Verschärfen geht. Felder und Register, die nicht in der Datei stehen, bleiben; Rechte, Trefferlisten und die übrigen Einstellungen des Typs auch.
 - Gehört die Kennung zu einem Typ aus einem Paket, lässt sich die Datei nicht einspielen – Änderungen daran gehen als Nachtrag zum Paket.
 - Neue Typen darf wie jeder neue Typ zunächst kein [Dienst im Netz](pakete.md#ki-dienste) sehen; die Datei ändert daran nichts.

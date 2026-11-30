@@ -38,7 +38,7 @@ export interface Kurzzustand {
     fensterMs: number | null,
     o?: { gleitend?: boolean; um?: number },
   ): Promise<{ anzahl: number; bis: number | null }>;
-  /** Zähler eines gültigen Eintrags erhöhen (Fenster und Wert bleiben); null, wenn es keinen gültigen gibt. */
+  /** Zähler eines gültigen Eintrags erhöhen (Fenster und Wert bleiben, nie unter 0); null, wenn es keinen gültigen gibt. */
   erhoehe(art: string, schluessel: string, um?: number): Promise<number | null>;
   /** Gültiger Eintrag oder null. */
   lies(art: string, schluessel: string): Promise<KurzEintrag | null>;
@@ -113,7 +113,8 @@ export function speicherKurzzustand(jetzt: () => number = Date.now): Kurzzustand
     async erhoehe(art, s, um = 1) {
       const e = hole(art, s);
       if (!e) return null;
-      e.anzahl += um;
+      // Nie unter 0 (Zurücknehmen eines Versuchs, der schon gelöscht oder nie gezählt war).
+      e.anzahl = Math.max(e.anzahl + um, 0);
       return e.anzahl;
     },
     async lies(art, s) {
@@ -229,7 +230,7 @@ export function pgKurzzustand(
     },
     async erhoehe(art, s, um = 1) {
       const [r] = await sql`
-        UPDATE kurzzustand SET anzahl = anzahl + ${um}
+        UPDATE kurzzustand SET anzahl = GREATEST(anzahl + ${um}, 0)
         WHERE haushalt_id = ${haushaltId} AND art = ${art} AND schluessel = ${s} AND (bis IS NULL OR bis > ${new Date(jetzt())})
         RETURNING anzahl`;
       return r ? Number(r.anzahl) : null;
