@@ -19,7 +19,7 @@ import { speicherKontoRepo } from '../src/konten/konto-repo';
 import { speicherRepo } from '../src/repo/speicher';
 import { einstellungsMerker, faelligeTage, laufeFaellige, wochentagVon } from '../src/zeitplan/zeitplan';
 
-async function aufbau() {
+async function aufbau(uhr?: () => number) {
   const d = new Dienst(speicherRepo(), speicherDateien(), { einstellungen: speicherEinstellungen() });
   const konten = new Konten(speicherKontoRepo(), null, 'http://nas', d.systemtypen.benutzerspiegel());
   d.verbindeKonten(konten.papierkorbHaken());
@@ -44,7 +44,7 @@ async function aufbau() {
       { key: 'verantwortlich', label: 'Verantwortlich', typ: 'referenz', zielTyp: benutzerTyp.id },
     ],
   });
-  const motor = new Automatisierungen({ dienst: d, repo: speicherAutomatisierungRepo() });
+  const motor = new Automatisierungen({ dienst: d, repo: speicherAutomatisierungRepo(), uhr });
   return { d, konten, admin, lena, jonas, vertrag, motor };
 }
 
@@ -103,8 +103,14 @@ describe('„Datum erreicht“ (#724)', () => {
   });
 
   it('3 Monate vorher → Frist für Lena; Abwesenheit → an Jonas; erledigt sich, wenn das Datum geändert wird; Folgetermin', async () => {
-    const { d, konten, admin, lena, jonas, vertrag, motor } = await aufbau();
-    const datum = verschiebe(heuteIn(), 3, 'monate');
+    // Am 29. bis 31. gibt es oft kein Datum genau 3 Monate später (30.11. → 28.02., und der 28.02. war am 28.11. dran).
+    // Dann läuft die Uhr der Automatisierung ein paar Tage zurück auf den 28.; sonst hinge der Test vom Kalender ab.
+    const echt = new Date();
+    const zurueck = Math.max(0, Number(heuteIn(echt).slice(8)) - 28);
+    const uhr = () => echt.getTime() - zurueck * 86_400_000;
+    const { d, konten, admin, lena, jonas, vertrag, motor } = await aufbau(uhr);
+    const [datum] = erreichteDaten(heuteIn(new Date(uhr())), 3, 'monate');
+    assert.ok(datum, 'vom 28. aus gibt es immer ein Datum 3 Monate später');
     const m = await d.mappen.legeMappeAn({ typId: vertrag.id, werte: { name: 'Strom', ende: datum, verantwortlich: lena.id } }, admin.id);
     await konten.setzeAbwesenheit(lena, lena.id, { an: true, vertreterId: jonas.id });
     const a = await motor.lege(
