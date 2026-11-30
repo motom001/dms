@@ -6,7 +6,7 @@ Jedes Speichern in der Werkbank ergibt eine **Fassung** – bei **Mappentypen** 
 
 So kannst du nachvollziehen, warum eine Ansicht plötzlich anders aussieht, zwei Stände vergleichen und einen früheren zurückholen.
 
-![Bereich „Fassungen“ im Mappentyp „Post“: die erste Fassung von Ablago, die zweite vom Administrator, aufgeklappt](bilder/werkbank-fassungen.png)
+![Bereich „Fassungen“ im Mappentyp „Post“: die erste Fassung von Ablago, die zweite eigene, aufgeklappt](bilder/werkbank-fassungen.png)
 
 ## Wo du sie findest { #wo }
 

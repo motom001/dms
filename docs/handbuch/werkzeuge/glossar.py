@@ -34,7 +34,7 @@ EINSTEIGER = {
     'erklaeren': ('~', 'mit Erklärung'),
     'fachwort': ('✗', 'Fachwort'),
 }
-BEGEGNET = {'alle': 'alle', 'admin': 'Administratoren', 'fortgeschritten': 'Fortgeschrittene'}
+BEGEGNET = {'alle': 'alle', 'admin': 'Verwaltung', 'fortgeschritten': 'Fortgeschrittene'}
 
 
 def datum(iso) -> str:
@@ -102,7 +102,7 @@ def seite(g: dict) -> str:
         '- **~ mit Erklärung**: Die Oberfläche erklärt es kurz, zum Beispiel mit **?**.',
         '- **✗ Fachwort**: Dafür gibt es kein besseres Wort, oder es betrifft nur Fortgeschrittene.',
         '',
-        'Außerdem steht dort, wer dem Begriff begegnet: alle, nur Administratoren oder nur Fortgeschrittene (Expertenmodus, Technik).',
+        'Außerdem steht dort, wer dem Begriff begegnet: alle, nur wer Ablago verwaltet (Verwaltung) oder nur Fortgeschrittene (Expertenmodus, Technik).',
         '',
     ]
     for schluessel, titel in BEREICHE.items():
@@ -164,7 +164,7 @@ def seite(g: dict) -> str:
 
 BEREICHE_EN = {'grundbegriffe': 'Basic terms', 'ablage': 'Working in the Library', 'werkbank': 'Administration (workbench)', 'betrieb': 'Operation and security'}
 EINSTEIGER_EN = {'alltag': ('✓', 'everyday word'), 'erklaeren': ('~', 'with explanation'), 'fachwort': ('✗', 'technical term')}
-BEGEGNET_EN = {'alle': 'everyone', 'admin': 'administrators', 'fortgeschritten': 'advanced users'}
+BEGEGNET_EN = {'alle': 'everyone', 'admin': 'administration', 'fortgeschritten': 'advanced users'}
 
 
 def seite_en(g: dict, en: dict) -> str:
@@ -185,7 +185,7 @@ def seite_en(g: dict, en: dict) -> str:
         '- **~ with explanation**: the interface explains it briefly, for example with **?**.',
         '- **✗ technical term**: there is no better word, or it only concerns advanced users.',
         '',
-        'It also says who comes across the term: everyone, only administrators or only advanced users (expert mode, technology).',
+        'It also says who comes across the term: everyone, only whoever administers Ablago (administration) or only advanced users (expert mode, technology).',
         '',
     ]
     for schluessel, titel in BEREICHE_EN.items():

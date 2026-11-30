@@ -39,7 +39,7 @@ Eine Unterscheidung je Benutzer oder Rolle gibt es in dieser Stufe nicht.
 
 - **Anmeldung mit API-Schlüssel:** Jeder Benutzer erzeugt sich unter **Mein Konto → Sicherheit → API-Schlüssel** (oben rechts auf deinen Namen klicken) einen eigenen Schlüssel, am besten einen je Gerät („Laptop Thomas“). Benutzername ist die E-Mail-Adresse, Passwort der Schlüssel. Das **Passwort des Benutzers wird nie angenommen** – so bleibt die Zwei-Faktor-Anmeldung wirksam, und ein verlorenes Gerät sperrst du, indem du nur seinen Schlüssel löschst.
 - Zum **Ablegen** braucht der Schlüssel das Recht **lesen und schreiben**; mit **nur lesen** kann man blättern und öffnen, aber nichts hineinlegen.
-- **Administratoren** bekommen keine API-Schlüssel und können das Laufwerk darum nicht benutzen. Für die tägliche Arbeit haben sie ohnehin ein normales Benutzerkonto.
+- **Wer Ablago verwaltet**, nutzt das Laufwerk wie alle anderen mit einem eigenen API-Schlüssel – immer mit den Alltagsrechten, nie mit Verwaltungsrechten.
 
 ## Hinter einem Reverse-Proxy
 

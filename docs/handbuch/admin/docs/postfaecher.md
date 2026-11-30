@@ -38,7 +38,7 @@ Ganz oben unter *Stand* steht in einem Satz, ob der Abruf läuft:
 - **Gestört** – rot: „Gestört seit 09.11.26, 14:02 – 3 Versuche gescheitert: …“ mit dem Grund des letzten Fehlers und dem nächsten Versuch. Daneben führt **Verbindung prüfen** zum Bereich *Verbindung* (bei abgelaufener OAuth-Anmeldung **Zur Anmeldung** zum Bereich *Anmeldung per OAuth 2.0*). Eingeklappt zeigt *Stand* dann „gestört seit …“.
 - **Noch nicht abgerufen** oder **Aus**, wenn der Haken *Abrufen* aus ist.
 
-Darunter stehen **Jetzt abrufen** und die zuletzt übernommenen Mails mit Link zur Post. Fehler, nach denen der Abruf wieder geklappt hat, sind nicht rot: Sie stehen zugeklappt unter **Frühere Störungen**, je mit „behoben am …“ (der Zeitpunkt des nächsten erfolgreichen Abrufs; bei Fehlern aus älteren Versionen „seitdem behoben“). Schlägt der Abruf mehrmals hintereinander fehl, wartet Ablago immer länger zwischen den Versuchen (bis 6 Stunden) und schreibt den Administratoren nach dem dritten Fehler eine Mail.
+Darunter stehen **Jetzt abrufen** und die zuletzt übernommenen Mails mit Link zur Post. Fehler, nach denen der Abruf wieder geklappt hat, sind nicht rot: Sie stehen zugeklappt unter **Frühere Störungen**, je mit „behoben am …“ (der Zeitpunkt des nächsten erfolgreichen Abrufs; bei Fehlern aus älteren Versionen „seitdem behoben“). Schlägt der Abruf mehrmals hintereinander fehl, wartet Ablago immer länger zwischen den Versuchen (bis 6 Stunden) und schreibt allen, die die Postfächer verwalten, nach dem dritten Fehler eine Mail.
 
 ## App-Passwörter
 
@@ -73,7 +73,7 @@ Dafür brauchst du eine **eigene App-Registrierung** beim Anbieter – das Ablag
 Der *Zustand* zeigt, wann und von wem angemeldet wurde. **Abmelden** löscht die gespeicherten Token (bei Google widerruft Ablago sie zusätzlich beim Anbieter); danach holt Ablago dort nichts mehr ab. Änderst du am Postfach Server, Port oder Verschlüsselung oder an der App den Mandanten bzw. Token-Endpunkt, meldet Ablago die betroffenen Postfächer ebenfalls ab – melde sie danach neu an. OAuth geht nur mit Verschlüsselung (SSL/TLS oder STARTTLS).
 
 !!! note "Sicherheit"
-    Token und Client-Geheimnis speichert Ablago nur mit dem [Schlüssel](verschluesselung.md) verschlüsselt. Sie erscheinen nie in der Oberfläche, nicht im [Vollexport](export.md) und nicht im Protokoll; in der [Sicherung](sicherung.md) nur verschlüsselt. Die Anmeldung im Browser ist mit PKCE und einem einmaligen, 10 Minuten gültigen Wert geschützt und gilt nur für den Administrator und den Browser, die sie begonnen haben.
+    Token und Client-Geheimnis speichert Ablago nur mit dem [Schlüssel](verschluesselung.md) verschlüsselt. Sie erscheinen nie in der Oberfläche, nicht im [Vollexport](export.md) und nicht im Protokoll; in der [Sicherung](sicherung.md) nur verschlüsselt. Die Anmeldung im Browser ist mit PKCE und einem einmaligen, 10 Minuten gültigen Wert geschützt und gilt nur für die Person und den Browser, die sie begonnen haben.
 
 ### Abgelaufene Anmeldung
 
@@ -81,7 +81,7 @@ Ablago erneuert die Anmeldung vor Ablauf selbst. Lehnt der Anbieter das ab – d
 
 - steht am Postfach *abgelaufen oder entzogen* mit dem Grund,
 - warnen die **Übersicht** und die Leiste der Werkbank (*Postfächer* mit „!“),
-- bekommen die Administratoren **eine** Mail (nicht bei jedem Versuch erneut),
+- bekommen alle, die die Postfächer verwalten, **eine** Mail (nicht bei jedem Versuch erneut),
 - ruht der Abruf dieses Postfachs, bis du **neu anmeldest**.
 
 ### Microsoft Entra (Microsoft 365, Outlook.com)

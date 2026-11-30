@@ -6,7 +6,7 @@ Ablago **unterstützt** dabei: Mappentypen als Datenarten, der [Archivmodus](arc
 
 ## Aus Ablago erzeugen { #aus-dem-dms-erzeugen }
 
-Statt die Vorlage von Hand auszufüllen, lässt du Ablago ein Löschkonzept erzeugen: **Werkbank → Datenschutz → Löschkonzept → Als PDF erzeugen** oder **Als Word-Datei (.docx)** (nur Administratoren). Die Gliederung ist dieselbe wie in der Vorlage (Abschnitte 1–9), vorbelegt mit dem, was Ablago weiß:
+Statt die Vorlage von Hand auszufüllen, lässt du Ablago ein Löschkonzept erzeugen: **Werkbank → Datenschutz → Löschkonzept → Als PDF erzeugen** oder **Als Word-Datei (.docx)** (in der Werkbank). Die Gliederung ist dieselbe wie in der Vorlage (Abschnitte 1–9), vorbelegt mit dem, was Ablago weiß:
 
 - **Abschnitt 2 „Datenarten und Fristen“** aus deinen Mappentypen. In der Tabelle steht jeder Mappentyp, der **eine Person betrifft** (Werkbank → Datenschutz → Löschkonzept → Personendaten in Mappentypen), der **auf einen solchen verweist** (z. B. Rechnung → Kunde) oder für den ein **Zweck** hinterlegt ist. Je Zeile: Betroffene, Zweck, Frist und Stichtag aus dem [Archivmodus](archiv.md), Sperre in Ablago (Archivmodus oder keine) und der Löschweg („Aufbewahrung abgelaufen“ → Papierkorb → endgültig nach … Tagen). Mappentypen ohne Personenbezug stehen darunter in einer Zeile, damit du siehst, ob einer fehlt.
 - **Weitere Abschnitte** mit deinen Einstellungen: Verantwortlicher, Ablago-Version, Aufbewahrung im [Papierkorb](papierkorb.md) und der Historie gelöschter Mappen, Aufbewahrung der automatischen [Sicherungen](sicherung.md#zeitplan-und-aufbewahrung), bereitliegende Auskünfte, Benutzer werden deaktiviert statt gelöscht.
@@ -36,7 +36,7 @@ Sie ist gegliedert in:
 2. **Datenarten und Fristen** – je Mappentyp: Betroffene, Zweck, Frist, Grund, Stichtag, Sperre in Ablago, Löschweg
 3. **Regelmäßiges Löschen** – „Aufbewahrung abgelaufen“, Ansichten für kürzere Fristen, Papierkorb, Historie gelöschter Mappen
 4. **Sperren auf Verlangen** – Archivmodus, Zugriff über Berechtigungen, Notiz an der Mappe
-5. **Wer löschen darf** – Berechtigungen, Papierkorb, Administratoren
+5. **Wer löschen darf** – Berechtigungen, Papierkorb, Verwaltung
 6. **Kopien außerhalb der Ablage** – Sicherungen, Exporte, Auskünfte, Protokoll, Ausdrucke
 7. **Benutzerkonten** – deaktivieren statt löschen
 8. **Nachweis** – Löschungen festhalten, ohne die Daten selbst: das [Löschprotokoll](datenschutz.md#loschprotokoll)

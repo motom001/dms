@@ -66,7 +66,7 @@ Ablago gibt dir Werkzeuge. Diese Punkte bleiben bei dir als Verantwortlichem:
 - **Welche Frist gilt:** Aufbewahrungsfristen klärst du mit deiner Steuerberatung; Ablago setzt um, was du einträgst.
 - **Löschen nach Fristende:** Ablago löscht nie von selbst. Du prüfst **Aufbewahrung abgelaufen** regelmäßig.
 - **Kopien außerhalb der Ablage:** Gelöschtes steckt noch in älteren [Sicherungen](sicherung.md#zeitplan-und-aufbewahrung), bis sie nach deiner Aufbewahrung wegfallen (Standard: bis zu 12 Monate; von Hand angelegte bleiben, bis du sie löschst), in Vollexporten und persönlichen Exporten im [Export-Ordner](export.md#export-ordner) (nach dem Herunterladen bzw. nach 7 Tagen gelöscht), in Kopien außer Haus, heruntergeladenen Dateien und Ausdrucken.
-- **Wer Zugriff hat:** Administratoren sehen alles. Rollen und Berechtigungen richtest du ein; Zugänge von Personen, die gehen, [deaktivierst](benutzer.md#zugang-sperren) du.
+- **Wer Zugriff hat:** Wer Ablago verwaltet, sieht alle Mappen nur im Verwaltungsmodus, und das steht in der Historie der Mappe. Rollen und Berechtigungen richtest du ein; Zugänge von Personen, die gehen, [deaktivierst](benutzer.md#zugang-sperren) du.
 - **Die Umgebung:** Gerät und Festplatten, Netzwerk, HTTPS, Updates, Kopie der Sicherungen außer Haus – und Verträge zur Auftragsverarbeitung mit Dienstleistern, etwa dem Mailanbieter. Läuft dein Ablago [bei einem Anbieter](https://help.ablago.app/installieren/aktuell/anbieter/), brauchst du als Vermieter oder Betrieb mit ihm einen **AV-Vertrag**; dort steht auch, worauf du bei der Wahl achtest.
 - **Datenpannen** melden (Art. 33, 34) und, wo vorgeschrieben, einen Datenschutzbeauftragten benennen.
 
@@ -97,9 +97,9 @@ Ein Mieter, Kunde oder Kontakt fragt nach seinen Daten. Das erledigt **Werkbank 
 Jemand verlangt, dass seine Daten gelöscht werden (Art. 17 DSGVO).
 
 1. **Finden, was zur Person gehört:** wie bei der Auskunft – die Prüfliste unter **Werkbank → Datenschutz → Datenschutz-Auskünfte** zeigt alle Mappen, die zur Person gehören, und die, in denen sie nur genannt ist. Erzeugen musst du dafür nichts.
-2. **Prüfen, ob eine Aufbewahrungsfrist entgegensteht** (Art. 17 Abs. 3): Mappen eines Mappentyps im [Archivmodus](archiv.md) tragen **Archiv · aufbewahren bis …** und lassen sich vor Fristende ohnehin nicht löschen – auch nicht von Administratoren. Prüfe auch Mappen ohne Archivmodus: Rechnungen oder Verträge können Fristen haben, die du (noch) nicht eingetragen hast.
+2. **Prüfen, ob eine Aufbewahrungsfrist entgegensteht** (Art. 17 Abs. 3): Mappen eines Mappentyps im [Archivmodus](archiv.md) tragen **Archiv · aufbewahren bis …** und lassen sich vor Fristende ohnehin nicht löschen – auch nicht im Verwaltungsmodus. Prüfe auch Mappen ohne Archivmodus: Rechnungen oder Verträge können Fristen haben, die du (noch) nicht eingetragen hast.
 3. **Frist steht entgegen → sperren statt löschen.** Die Mappe bleibt bis Fristende; benutze sie nur noch dafür, wofür du sie aufbewahren musst.
-    - **Zugriff einschränken:** Gib dem Mappentyp ein Ja/Nein-Feld wie *Gesperrt* und lege in den [Berechtigungen](berechtigungen.md#bedingungen) eine Regel an: Wenn „Gesperrt ist ja“, dann Lesen und Bearbeiten nur für eine Rolle wie *Datenschutz*. Administratoren sehen weiter alles.
+    - **Zugriff einschränken:** Gib dem Mappentyp ein Ja/Nein-Feld wie *Gesperrt* und lege in den [Berechtigungen](berechtigungen.md#bedingungen) eine Regel an: Wenn „Gesperrt ist ja“, dann Lesen und Bearbeiten nur für eine Rolle wie *Datenschutz*. Im Verwaltungsmodus sieht man weiter alles, mit Vermerk in der Historie.
     - **Vermerken:** eine Notiz an der Mappe, z. B. „Gesperrt auf Verlangen vom 03.11.2026 – löschen nach Fristende“.
     - **Nach Fristende** steht die Mappe unter **Werkbank → Aufbewahrung abgelaufen**; dann löschst du sie wie unten.
     - Sag der Person, dass und bis wann ihre Daten gesperrt bleiben und warum.
@@ -176,13 +176,13 @@ Ablago spricht dich mit „du“ an – und standardmäßig auch die Personen, a
 | Vorlage für die E-Mail mit der ZIP-Datei und die E-Mail mit dem Abruf-Link | [Auskunft zustellen](#auskunft-zustellen) |
 | Abrufseite mit ihren Meldungen (falscher Code, Link abgelaufen …) | `/abruf` |
 
-**Die Oberfläche bleibt in jedem Fall beim „du“** – auch für dich als Administrator. Ändert sich die Anrede, gilt sie für alle danach erzeugten Auskünfte und verschickten E-Mails; schon erzeugte ZIP-Dateien und verschickte E-Mails bleiben, wie sie sind. Die Abrufseite zeigt immer die aktuelle Einstellung.
+**Die Oberfläche bleibt in jedem Fall beim „du“** – auch für dich, wenn du verwaltest. Ändert sich die Anrede, gilt sie für alle danach erzeugten Auskünfte und verschickten E-Mails; schon erzeugte ZIP-Dateien und verschickte E-Mails bleiben, wie sie sind. Die Abrufseite zeigt immer die aktuelle Einstellung.
 
 E-Mails mit Mappen und Dokumenten (*Per E-Mail versenden*) schreibst du selbst – Ablago gibt dort nur den Betreff „Mappentyp: Titel“ vor, ohne Anrede.
 
 ## Auskunft nach Art. 15 DSGVO
 
-1. **Person wählen:** wie in einem Verweisfeld – tippe einen Namen, Ablago sucht in allen Mappentypen, die eine Person betreffen, und zeigt je Treffer den Mappentyp (und das Feld, falls nicht der Name passt, z. B. „Firma: Muster GmbH“). Die gewählte Person steht danach als Eintrag mit **Entfernen** da. Oder direkt an der Mappe unter **Mappe ▾ → Auskunft erstellen …** (nur für Administratoren und nur bei Mappentypen, die eine Person betreffen).
+1. **Person wählen:** wie in einem Verweisfeld – tippe einen Namen, Ablago sucht in allen Mappentypen, die eine Person betreffen, und zeigt je Treffer den Mappentyp (und das Feld, falls nicht der Name passt, z. B. „Firma: Muster GmbH“). Die gewählte Person steht danach als Eintrag mit **Entfernen** da. Oder direkt an der Mappe unter **Mappe ▾ → Auskunft erstellen …** (nur im Verwaltungsmodus und nur bei Mappentypen, die eine Person betreffen).
 2. **Frist:** Trage ein, wann die Anfrage eingegangen ist, und lege mit **Frist als Aufgabe anlegen** eine Aufgabe für dich an – „Auskunft nach Art. 15 DSGVO an … bis …“, fällig einen Monat nach Eingang (Art. 12 Abs. 3 DSGVO). Sie steht wie jede Aufgabe unter „Zu erledigen“, und in der [Liste](#liste) steht die Person als *angefragt* mit der Antwortfrist – auch wenn du den Assistenten jetzt schließt.
 3. **Sammeln:** Ablago folgt den Verweisen von der Mappe der Person aus – **Mappen, die darauf verweisen** (Mietvertrag → Nebenkostenabrechnungen) und **Mappen, auf die sie verweist** (Wohnung, Arbeitgeber). Die **Tiefe** stellst du ein (Vorgabe 2: Vertrag und dessen Rechnungen). Kreise (zwei Verträge, die aufeinander verweisen) werden erkannt; jede Mappe steht nur einmal da. Benutzer und Rollen sind nie dabei.
     - **Richtung:** Nach unten (Mappen, die zur Person gehören) sammelt Ablago alles, über mehrere Stufen. Nach oben (Person → Firma → Muttergesellschaft) geht es nur weiter nach oben, **nie wieder hinunter**: Von der Wohnung aus sammelt es nicht die anderen Mieter, von der Firma aus nicht deren Verträge.
@@ -218,7 +218,7 @@ Früher schlug die Prüfliste auch Mappen vor, in denen Name, E-Mail-Adresse, Ku
 
 ### Wer darf das?
 
-Nur **Administratoren**. Ein eigenes Recht „Auskunft erteilen“ gibt es (noch) nicht: Die [Berechtigungen](berechtigungen.md) regeln je Mappentyp Anlegen, Lesen, Bearbeiten, Löschen und Passwörter – eine Auskunft greift über alle Mappentypen. Abgestufte Rechte für Administratoren kommen später.
+Nur wer den Bereich **Datenschutz-Auskünfte** verwalten darf. Ein eigenes Recht „Auskunft erteilen“ an Mappen gibt es (noch) nicht: Die [Berechtigungen](berechtigungen.md) regeln je Mappentyp Anlegen, Lesen, Bearbeiten, Löschen und Passwörter – eine Auskunft greift über alle Mappentypen. Das Verwaltungsrecht lässt sich je Bereich vergeben ([Wer darf Ablago verwalten?](verwalten.md)).
 
 ## Auskunft zustellen
 
@@ -329,7 +329,7 @@ Erfasst werden alle Wege: einzeln, mehrere ausgewählt, mit verknüpften Mappen,
 
 ### Nicht änderbar, eigene Aufbewahrung
 
-- Einträge lassen sich **weder ändern noch löschen** – auch nicht von Administratoren oder über die Schnittstelle; die Datenbank selbst verhindert es.
+- Einträge lassen sich **weder ändern noch löschen** – auch nicht im Verwaltungsmodus oder über die Schnittstelle; die Datenbank selbst verhindert es.
 - Eigene **Aufbewahrung**: Standard **10 Jahre**, einstellbar von 1 bis 30 Jahren unter dem Löschprotokoll, gespeichert mit der Speicherleiste darunter (**Aufbewahrung speichern**). Ältere Einträge fallen beim stündlichen Aufräumen automatisch weg.
 - Das Löschprotokoll ist in jeder [Sicherung](sicherung.md) und im [Vollexport](export.md) (`daten/loeschprotokoll.csv`) enthalten.
 - Abschnitt 8 „Nachweis“ des [Löschkonzepts](loeschkonzept.md#aus-dem-dms-erzeugen) verweist darauf.
