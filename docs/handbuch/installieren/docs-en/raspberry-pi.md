@@ -327,7 +327,7 @@ Leave the window open; you'll need the **setup code** (*Einrichtungscode*) in a 
     docker compose logs app | grep -A1 Einrichtungscode
     ```
 
-    For trying out, [one container (dms-komplett)](komplett.md) also works – for long-term operation we recommend two, see [One or two containers?](index.md#ein-oder-zwei-container).
+    It also works with [one container (dms-komplett)](komplett.md), without a database password, see [One or two containers?](index.md#ein-oder-zwei-container).
 
 ## 6. Set up in the browser { #im-browser-einrichten }
 

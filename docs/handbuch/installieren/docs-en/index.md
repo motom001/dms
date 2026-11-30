@@ -20,7 +20,7 @@ Ablago runs at your home: on a NAS, a small home server or any computer with Doc
 | **Raspberry Pi** 4 or 5 | [Step by step for beginners](raspberry-pi.md): Raspberry Pi OS, Docker, Ablago with one command | ☆☆ low to ☆☆☆ medium: every click explained, a few commands to copy |
 | **Windows PC or Windows Server** | [Docker Desktop or Hyper-V](windows.md) | ☆☆☆ medium: install Docker Desktop or create a Linux VM |
 | **Proxmox**, XCP-ng, ESXi … | [Linux VM with Docker](proxmox.md) | ☆☆☆ medium: create a VM, then as with a PC |
-| **Alternative: one container** (trying it out, only one container possible) | [dms-komplett](komplett.md) | ☆☆ low: one image, four folders, no password – see [One or two containers?](#ein-oder-zwei-container) |
+| **any interface that can create a container from an image** | [One container: dms-komplett](komplett.md) | ☆☆ low: one image, four folders, no password – see [One or two containers?](#ein-oder-zwei-container) |
 | **another server with Docker** | [Docker Compose](docker.md) | ☆☆☆ medium: command line or your own Docker interface |
 | **no device of your own** | [at a provider](anbieter.md): ready-made app, Docker platform or your own vServer | ☆ to ☆☆☆ depending on the way – with a checklist of what to look for in a provider |
 
@@ -31,20 +31,22 @@ Every way needs a device with **amd64** (Intel, AMD) or **arm64** (e.g. Raspberr
 
 ## One or two containers? {#ein-oder-zwei-container}
 
-Ablago comes in two variants. **We recommend two containers** – that is also how all guides and app stores here work.
+Ablago comes in two variants. **To get started, we recommend one container** (`dms-komplett`): one image, four folders, no password. The CasaOS and ZimaOS app stores install Ablago exactly this way. **Two containers** are the path for advanced users who want to run Ablago and the database separately; the templates for Compose, umbrelOS and the TrueNAS catalogue work this way.
 
-| | **Two containers** (recommended): `dms` + `postgres:18` | **One container**: `dms-komplett` |
+| | **One container** (to get started): `dms-komplett` | **Two containers** (for advanced users): `dms` + `postgres:18` |
 | --- | --- | --- |
-| Setup | Compose project or app store, one password for the database | one image, four folders, no password |
-| PostgreSQL updates | immediately, independent of Ablago: pull `postgres:18` again | with the next release (`:stabil` or a fixed version); `:main` is rebuilt weekly for testing |
-| Operation | restart, monitor and back up Ablago and the database separately with standard tools | everything together; database not reachable from outside (intended) |
-| New major version of PostgreSQL | plannable, at your own pace | only via backup and restore |
-| App stores (umbrelOS, ZimaOS, CasaOS) | yes | no |
-| Good for | long-term operation | trying out and testing, interfaces that can only "create container from image", providers that allow only one container |
+| Setup | one image, four folders, no password | Compose project or app store, one password for the database |
+| PostgreSQL updates | with the next Ablago release (`:stabil` or a fixed version) | immediately, independent of Ablago: pull `postgres:18` again |
+| Operation | everything together; database not reachable from outside (intended) | restart, monitor and back up Ablago and database separately with standard tools |
+| New PostgreSQL major version | comes with Ablago, via backup and restore | plannable, at your own pace |
+| App stores | CasaOS, ZimaOS | umbrelOS, TrueNAS catalogue |
+| Good for | getting started, interfaces that can only "create container from image", providers that allow only one container | everyone who knows Docker and wants to look after the database themselves |
 
-**Why two containers?** One service per container is the usual Docker way. The database comes from the official PostgreSQL image and gets security updates as soon as they exist – regardless of when Ablago has a new release. If one of the two fails, it can be restarted and examined on its own. The price is a password and a Compose project; the templates here keep both as small as possible.
+**Why one container to get started?** There is less to understand: one image, no database settings, no password to keep. One container is just as safe for your documents; the database is not reachable from outside and Ablago's backup contains everything.
 
-**When one container?** When it needs to be quick (trying out, testing) or the environment allows only one container. You can switch between the two variants at any time via backup and restore, see [Growing and moving](https://help.ablago.app/admin/aktuell/en/wachsen/).
+**When two containers?** One service per container is the usual Docker way. The database then comes from the official PostgreSQL image and gets security updates as soon as they exist, regardless of when Ablago has a new release. If one of the two fails, it can be restarted and examined on its own. The price is a password and a Compose project.
+
+You can switch between the two variants at any time via backup and restore, see [Growing and moving](https://help.ablago.app/admin/aktuell/en/wachsen/).
 
 **Which image?** The templates use `ghcr.io/motom001/dms` (two containers) or `ghcr.io/motom001/dms-komplett` (one container), each with the tag `:stabil`. For app catalogues that look for new versions themselves and always take the newest version tag (such as TrueNAS), there is `ghcr.io/motom001/ablago`: the same image as `dms`, but only with the versions that were promoted to `:stabil`. More under [Which image tag?](https://help.ablago.app/admin/aktuell/en/aktualisieren/#image-tag).
 
