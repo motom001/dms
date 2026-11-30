@@ -256,6 +256,6 @@ describe('Aufträge der Texterkennung in der Werkbank (#61)', () => {
     await warte(async () => (await repo.holeDokument(h))?.ocr?.stand === 'laeuft');
     assert.equal((await t.abbrechen([h], 'admin')).abgebrochen, 1);
     await warte(async () => (await repo.holeDokument(h))?.ocr?.stand === 'ausgelassen');
-    assert.equal((await repo.holeDokument(h))!.ocr!.info, 'Vom Administrator abgebrochen.');
+    assert.equal((await repo.holeDokument(h))!.ocr!.info, 'In der Verwaltung abgebrochen.');
   });
 });
