@@ -53,7 +53,7 @@ Entries with a **▸** in front can be expanded; at the end it says what's behin
 
 **Retrievals:** Ablago also records who **downloaded** a file and when – in the interface (with and without a stamp, also as an export), with an **API key** or via the [drive](laufwerk.md) – with the route, the file and the version (original, older version, archive version …). Viewing in the browser doesn't count. If the same person retrieves the same file the same way several times on the same day – Explorer and Office often read a file many times – it appears once; a retrieval on a later day gets its own entry.
 
-**What the tab shows** is set by the administrator on the folder type. Without a setting the history shows everything except retrievals; some folder types have their own tab for them, e.g. *Retrievals*. With **Show everything** at the top you still see all entries of the folder. Everything is always recorded.
+**What the tab shows** is set by whoever administers Ablago on the folder type. Without a setting the history shows everything except retrievals; some folder types have their own tab for them, e.g. *Retrievals*. With **Show everything** at the top you still see all entries of the folder. Everything is always recorded.
 
 The history only loads when you open the tab and shows the newest 100 entries; **Load more** fetches the next ones.
 

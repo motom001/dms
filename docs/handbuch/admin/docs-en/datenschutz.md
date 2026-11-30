@@ -66,7 +66,7 @@ Ablago gives you tools. These points stay with you as the controller:
 - **Which period applies:** you clarify retention periods with your tax adviser; Ablago implements what you enter.
 - **Deleting after the period ends:** Ablago never deletes by itself. You check **Retention expired** regularly.
 - **Copies outside the Library:** deleted data is still in older [backups](sicherung.md#zeitplan-und-aufbewahrung) until they go according to your retention (default: up to 12 months; manually created ones stay until you delete them), in full exports and personal exports in the [export folder](export.md#export-ordner) (deleted after downloading or after 7 days), in off-site copies, downloaded files and printouts.
-- **Who has access:** administrators see everything. You set up roles and permissions; you [deactivate](benutzer.md#zugang-sperren) accounts of people who leave.
+- **Who has access:** whoever administers Ablago only sees all folders in administration mode, and that is recorded in the folder's history. You set up roles and permissions; you [deactivate](benutzer.md#zugang-sperren) accounts of people who leave.
 - **The environment:** device and disks, network, HTTPS, updates, off-site copy of the backups – and data processing agreements with service providers, for instance the mail provider. If your Ablago runs [with a provider](https://help.ablago.app/installieren/aktuell/en/anbieter/), as a landlord or business you need a **data processing agreement** with them; that page also says what to look out for when choosing.
 - Reporting **data breaches** (Art. 33, 34) and, where required, appointing a data protection officer.
 
@@ -97,9 +97,9 @@ A tenant, customer or contact asks for their data. **Workbench → Data protecti
 Someone demands that their data be deleted (Art. 17 GDPR).
 
 1. **Find what belongs to the person:** as with the access copy – the checklist under **Workbench → Data protection → Data protection requests** shows all folders that belong to the person and those in which they are only named. You don't need to create anything for this.
-2. **Check whether a retention period stands in the way** (Art. 17(3)): folders of a folder type in [archive mode](archiv.md) carry **Archive · keep until …** and can't be deleted before the end of the period anyway – not even by administrators. Also check folders without archive mode: invoices or contracts can have periods that you haven't entered (yet).
+2. **Check whether a retention period stands in the way** (Art. 17(3)): folders of a folder type in [archive mode](archiv.md) carry **Archive · keep until …** and can't be deleted before the end of the period anyway – not even in administration mode. Also check folders without archive mode: invoices or contracts can have periods that you haven't entered (yet).
 3. **A period stands in the way → lock instead of deleting.** The folder stays until the end of the period; only use it for what you have to keep it for.
-    - **Restrict access:** give the folder type a yes/no field such as *Locked* and create a rule in the [permissions](berechtigungen.md#bedingungen): if "Locked is yes", then reading and editing only for a role such as *Data protection*. Administrators still see everything.
+    - **Restrict access:** give the folder type a yes/no field such as *Locked* and create a rule in the [permissions](berechtigungen.md#bedingungen): if "Locked is yes", then reading and editing only for a role such as *Data protection*. In administration mode you still see everything, recorded in the history.
     - **Note it:** a note on the folder, e.g. "Locked on request of 03/11/2026 – delete after the end of the period".
     - **After the end of the period** the folder is under **Workbench → Retention expired**; then you delete it as below.
     - Tell the person that, and until when, their data stays locked and why.
@@ -176,13 +176,13 @@ In German, Ablago addresses you with the informal "du" – and by default also t
 | Template for the email with the ZIP file and the email with the retrieval link | [Delivering the access copy](#auskunft-zustellen) |
 | Retrieval page with its messages (wrong code, link expired …) | `/abruf` |
 
-**The interface stays with "du" in any case** – also for you as an administrator. If the form of address changes, it applies to all access copies created and emails sent afterwards; ZIP files already created and emails already sent stay as they are. The retrieval page always shows the current setting.
+**The interface stays with "du" in any case** – also for you as whoever administers Ablago. If the form of address changes, it applies to all access copies created and emails sent afterwards; ZIP files already created and emails already sent stay as they are. The retrieval page always shows the current setting.
 
 Emails with folders and documents (*Send by email*) you write yourself – Ablago only sets the subject "Folder type: title" there, without a form of address.
 
 ## Access under Art. 15 GDPR { #auskunft-nach-art-15-dsgvo }
 
-1. **Choose the person:** as in a link field – type a name; Ablago searches all folder types that concern a person and shows the folder type per hit (and the field if it isn't the name that matches, e.g. "Company: Example Ltd"). The chosen person then appears as an entry with **Remove**. Or directly on the folder under **Folder ▾ → Create access copy …** (only for administrators and only for folder types that concern a person).
+1. **Choose the person:** as in a link field – type a name; Ablago searches all folder types that concern a person and shows the folder type per hit (and the field if it isn't the name that matches, e.g. "Company: Example Ltd"). The chosen person then appears as an entry with **Remove**. Or directly on the folder under **Folder ▾ → Create access copy …** (only for people who administer Ablago and only for folder types that concern a person).
 2. **Deadline:** enter when the request came in, and with **Create deadline as a task** create a task for yourself – "Access under Art. 15 GDPR for … by …", due one month after receipt (Art. 12(3) GDPR). Like every task it appears under "To do", and in the [list](#liste) the person appears as *requested* with the response deadline – even if you close the assistant now.
 3. **Collect:** Ablago follows the links from the person's folder – **folders that link to it** (tenancy agreement → service charge statements) and **folders it links to** (flat, employer). You set the **depth** (default 2: contract and its invoices). Circles (two contracts linking to each other) are recognised; every folder appears only once. Users and roles are never included.
     - **Direction:** downwards (folders that belong to the person), Ablago collects everything, over several levels. Upwards (person → company → parent company) it only continues upwards, **never back down**: from the flat it doesn't collect the other tenants, from the company not its contracts.
@@ -218,7 +218,7 @@ Formerly the checklist also suggested folders in which name, email address, cust
 
 ### Who may do this? { #wer-darf-das }
 
-Only **administrators**. A permission of its own "Give access" doesn't exist (yet): the [permissions](berechtigungen.md) govern create, read, edit, delete and passwords per folder type – an access copy reaches across all folder types. Graded permissions for administrators will come later.
+Only whoever may administer the area **Data protection requests**. A permission of its own "Give access" doesn't exist (yet): the [permissions](berechtigungen.md) govern create, read, edit, delete and passwords per folder type – an access copy reaches across all folder types. Graded permissions for people who administer Ablago will come later.
 
 ## Delivering the access copy { #auskunft-zustellen }
 
@@ -329,7 +329,7 @@ All ways are covered: individually, several selected, with linked folders, "Rete
 
 ### Unchangeable, its own retention { #nicht-anderbar-eigene-aufbewahrung }
 
-- Entries can be **neither changed nor deleted** – not by administrators or via the interface either; the database itself prevents it.
+- Entries can be **neither changed nor deleted** – not in administration mode or via the interface either; the database itself prevents it.
 - Its own **retention**: default **10 years**, configurable from 1 to 30 years below the deletion log, saved with the save bar underneath (**Save retention**). Older entries go automatically during the hourly tidy-up.
 - The deletion log is included in every [backup](sicherung.md) and in the [full export](export.md) (`daten/loeschprotokoll.csv`).
 - Section 8 "Proof" of the [deletion concept](loeschkonzept.md#aus-dem-dms-erzeugen) refers to it.

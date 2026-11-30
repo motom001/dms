@@ -4,8 +4,8 @@ With permissions you decide per folder type **who may create, read, edit and del
 
 ![Permissions on the folder type Contract](bilder/werkbank-berechtigungen.png)
 
-!!! info "The rules don't apply to administrators"
-    An administrator always sees and may do everything in the Library. That's why a red notice is shown at the top for them, and they get no API keys: for daily work and for programs you create normal users and give them, via roles and rules, exactly the permissions they need.
+!!! info "The rules apply to everyone"
+    The rules apply to everyone – including people who administer Ablago. Only in [administration mode](verwalten.md) do you see all folders, and what you open there is recorded in the folder's history.
 
 ## The five permissions {#die-funf-rechte}
 
@@ -19,9 +19,9 @@ With permissions you decide per folder type **who may create, read, edit and del
 
 - **Taking along needs E:** downloading, sharing, sending by email, exporting and the [WebDAV drive](webdav.md) require, besides reading, the permission **E** (export), which you give on the [views](sichten.md#berechtigungen). In short: **R means viewing, E means taking along.** Saving while viewing can never be prevented entirely (browser, screenshot) – E just doesn't make it easy.
 - **Without reading, nothing works except creating.** Whoever may not read a folder may not edit, delete it or see its passwords either – no matter what the rules otherwise say.
-- **System rules** apply to everyone, including administrators, and can't be changed: user folders only come about and disappear via user management (no C, no D). In the default row these permissions are therefore locked. For *Post*, C governs who may create new post via **+ Post** or the interface; Ablago always creates sent e-mails.
+- **System rules** apply to everyone, also in administration mode, and can't be changed: user folders only come about and disappear via user management (no C, no D). In the default row these permissions are therefore locked. For *Post*, C governs who may create new post via **+ Post** or the interface; Ablago always creates sent e-mails.
 - **System fields** of users (system role, roles, active) still only change in user management and in one's own profile.
-- **Archive mode:** if it is switched on on the folder type, folders and documents can't be deleted until the end of their retention period – not even with the permission **D** and not even by administrators. See [Archive mode](archiv.md).
+- **Archive mode:** if it is switched on on the folder type, folders and documents can't be deleted until the end of their retention period – not even with the permission **D** and not even in administration mode. See [Archive mode](archiv.md).
 - Every user always sees **their own bin** and can restore from it – even if they may no longer see the folder afterwards according to the rules. They then get a notice.
 
 ## Default {#standard}
@@ -50,7 +50,7 @@ A rule means: **if** all conditions apply, **then** set these permissions.
 
 | Condition | applies if … |
 |---|---|
-| **User has role** | the signed-in user has one of the chosen roles (including the system roles *Administrator* and *Member*) |
+| **User has role** | the signed-in user has one of the chosen roles (including the system role *Member*) |
 | **User is** | the signed-in user is one of the chosen users |
 | **Field of the folder** | a field of the folder meets the condition – exactly as in [views](sichten.md#bedingungen), e.g. "Responsible points to current user", "Responsible role points to roles of the current user", "Private is yes" or "Created by is current user" |
 | **Open task for the user** | the folder has an open task for the signed-in user |
@@ -73,7 +73,7 @@ With **Copy into other folder types …** on a saved rule you take it over into 
 
 The rules are saved with **Save folder type**, together with fields, tabs and result lists. A rule may therefore also use a field you create anew in the same go. If a rule doesn't fit (e.g. on a field you are removing), Ablago saves nothing and names the rule.
 
-On saving, Ablago also checks whether afterwards **nobody could read** folders of this folder type any more (except administrators), and asks in that case. Every change is in the [log](fehlersuche.md) with the complete list of rules.
+On saving, Ablago also checks whether afterwards **nobody could read** folders of this folder type any more (except in administration mode), and asks in that case. Every change is in the [log](fehlersuche.md) with the complete list of rules.
 
 ## System accounts and packages {#systemkonten-und-pakete}
 
@@ -97,7 +97,7 @@ Finer – only individual folders of a type – works with a rule for the role *
 
 ## Test run {#testlauf}
 
-Below the rules is the **test run**: which permissions would a certain user have on a certain folder? You choose **user** and **test folder** just as in a link field of a folder: type part of the name or title and click a hit; with **Change** you choose anew. If an administrator is chosen, it says so right next to it – the rules don't apply to them. As soon as both are chosen, the result appears by itself. The table shows step by step which rule applied, what it set and what the state was afterwards.
+Below the rules is the **test run**: which permissions would a certain user have on a certain folder? You choose **user** and **test folder** just as in a link field of a folder: type part of the name or title and click a hit; with **Change** you choose anew. For people who administer Ablago, the test run shows their everyday permissions – as they work outside administration mode. As soon as both are chosen, the result appears by itself. The table shows step by step which rule applied, what it set and what the state was afterwards.
 
 The test run uses the rules **as they currently are in the editor** – including unsaved ones. That way you try out a change before you click *Save folder type*. The result always belongs exactly to user, test folder and rules as currently chosen: if you change user or test folder, it is checked again immediately; if you change a rule, the old result disappears, and you check again with **Check**. The test run exists as soon as the folder type is saved; you can only check once there are folders of this folder type.
 

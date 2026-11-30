@@ -61,7 +61,7 @@ Full exports, [Export my data](#meine-daten-exportieren) and the [access copies 
 
     There is no environment variable for this – as with the other folders, only the volume determines where it is.
 
-- **If the export folder is in the backup folder after all** (also via a volume onto a subfolder of it), the workbench overview and **Workbench → Full export** warn, and the administrators get it with the daily email about [technical matters for the admin account](benutzer.md#aufgaben-ohne-empfanger). Then put the volume somewhere else.
+- **If the export folder is in the backup folder after all** (also via a volume onto a subfolder of it), the workbench overview and **Workbench → Full export** warn, and everyone who administers Ablago gets it with the daily email about [technical matters for the admin account](benutzer.md#aufgaben-ohne-empfanger). Then put the volume somewhere else.
 
 ## Structure { #aufbau }
 
@@ -116,7 +116,7 @@ Ablago suggests folder types that look like contacts (fields such as name, email
 
 ## Export my data { #meine-daten-exportieren }
 
-Every user can start their own export under **My account → Account → Export my data** (click your name at the top right) – in the same structure, but only with the folders they may read, their own tasks, reminders, favourites and bin entries. Views, number sequences and other users are missing; passwords only from folders in which they may see passwords, and only with confirmation. It is stored in the [export folder](#export-ordner) under `persoenlich/<user id>/`; a new export replaces the old one. After downloading it is deleted, at the latest after 7 days. **It is off by default.** You can switch it on under **Workbench → Back up data → [Settings](daten-einstellungen.md#was-benutzer-selbst-durfen)** in the section *What users may do themselves* with the switch **Users may export their own data**; switch it off and it is off again. While it is off, users only see a note under *Export my data* that they can ask you for information about their data – you provide it as described under [Access for a user](datenschutz.md#auskunft-an-einen-benutzer). While an administrator is working as a user via [Reproduce a problem](benutzer.md#fehler-nachstellen), there is no own export for this user.
+Every user can start their own export under **My account → Account → Export my data** (click your name at the top right) – in the same structure, but only with the folders they may read, their own tasks, reminders, favourites and bin entries. Views, number sequences and other users are missing; passwords only from folders in which they may see passwords, and only with confirmation. It is stored in the [export folder](#export-ordner) under `persoenlich/<user id>/`; a new export replaces the old one. After downloading it is deleted, at the latest after 7 days. **It is off by default.** You can switch it on under **Workbench → Back up data → [Settings](daten-einstellungen.md#was-benutzer-selbst-durfen)** in the section *What users may do themselves* with the switch **Users may export their own data**; switch it off and it is off again. While it is off, users only see a note under *Export my data* that they can ask you for information about their data – you provide it as described under [Access for a user](datenschutz.md#auskunft-an-einen-benutzer). While whoever administers Ablago is working as a user via [Reproduce a problem](benutzer.md#fehler-nachstellen), there is no own export for this user.
 
 ## Processing further {#weiterverarbeiten}
 

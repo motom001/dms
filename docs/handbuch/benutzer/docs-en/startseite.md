@@ -38,7 +38,7 @@ Below them are the **recently opened** folders – the last five you opened and 
 In a new Ablago there is nothing to count yet. Then the home page shows three starting points:
 
 - **File your first post** – choose a file or take a photo with your phone; it becomes [post](post.md).
-- **Install the Household package** – for administrators only: ready-made folder types for accounts, contracts, insurance policies and more. For the self-employed and small businesses there are further packages in the [package catalogue](https://catalog.ablago.app/).
+- **Install the Household package** – for people who administer Ablago only: ready-made folder types for accounts, contracts, insurance policies and more. For the self-employed and small businesses there are further packages in the [package catalogue](https://catalog.ablago.app/).
 - **Help: how to get started** – the [First steps](erste-schritte.md).
 
 ## Settings {#einstellen}

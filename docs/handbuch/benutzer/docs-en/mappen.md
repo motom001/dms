@@ -29,12 +29,12 @@ After document and link tabs it says how much is in them. A red dot shows on whi
 4. Click **Save folder**.
 
 !!! info "Archive – keep until"
-    If a folder shows **Archive · keep until 31.12.YYYY**, it must be kept until then: until that day, neither the folder nor its documents can be deleted; you replace documents as a new version. After that, whoever has the permission may delete it; administrators find all expired folders collected under **Workbench → Retention expired**.
+    If a folder shows **Archive · keep until 31.12.YYYY**, it must be kept until then: until that day, neither the folder nor its documents can be deleted; you replace documents as a new version. After that, whoever has the permission may delete it; whoever administers Ablago finds all expired folders collected under **Workbench → Retention expired**.
 
     If it says **Archive · keep, period starts with ‹field›** (for example *Ended on*), the period isn't running yet: the folder is locked while the field is empty – for example for a running contract. Once you enter the date, the period starts; this is recorded in the history.
 
 !!! info "Order of the choice"
-    The choice of a link field shows the folders by title, numbers by size (“Tax year 9” before “Tax year 10”) – or as an administrator set it on the field, such as the newest *Tax year* on top. If the field is far down, the choice opens upwards; if the list is longer than the space, you scroll inside it.
+    The choice of a link field shows the folders by title, numbers by size (“Tax year 9” before “Tax year 10”) – or as whoever administers Ablago set it on the field, such as the newest *Tax year* on top. If the field is far down, the choice opens upwards; if the list is longer than the space, you scroll inside it.
 
 !!! info "Only matching folders"
     Some link fields only offer certain folders, e.g. for the field *Doctor* only contract partners who are doctors, or for a person only the branches of the chosen organisation. If a chosen folder shows in yellow what it doesn't match – such as "doesn’t match “Organisation”" or "doesn’t match this field’s selection rule" –, it remains valid and you can still save; you can only newly choose what matches. If you may edit the folder, "Note: Branch doesn’t match “Organisation”." also appears above the tabs – a click takes you to the field.
@@ -63,9 +63,9 @@ If you have a **business card**, a till receipt or a letter in front of you, you
 4. **Links**, e.g. *Organisation* for a person: if the company already exists (recognised by name, website or email domain), it is suggested. If it doesn't exist yet, **Create "Organisation" with these details** creates it after a confirmation.
 5. **Save folder.** Only now is anything saved. The photo or file is then in the folder's document tab – unless you have unticked "file in the tab …".
 
-Which fields recognition fills in is set by the administrator on the folder type; it never fills in password fields. If they have chosen a package for it, such as an AI assistant, "Recognised with "…"." appears below the result – even then these are only suggestions. The document's text then goes to the package's AI service – on the home network it stays with you; whether it is a provider your administrator sees at the package's service address. If the package doesn't respond, the built-in recognition takes over, and a sentence tells you so. If something goes wrong (blurry photo, no text), the reason is in the box – try again with more light and the card held straight.
+Which fields recognition fills in is set by whoever administers Ablago on the folder type; it never fills in password fields. If they have chosen a package for it, such as an AI assistant, "Recognised with "…"." appears below the result – even then these are only suggestions. The document's text then goes to the package's AI service – on the home network it stays with you; whether it is a provider whoever administers your Ablago sees at the package's service address. If the package doesn't respond, the built-in recognition takes over, and a sentence tells you so. If something goes wrong (blurry photo, no text), the reason is in the box – try again with more light and the card held straight.
 
-**Business card with a QR code:** many cards carry a QR code with all contact details (vCard). If the administrator has chosen the package **Read QR code**, Ablago takes the details from this code instead of from the recognised text – phone numbers and names are then correct character for character. Below the result, "Recognised with "Read QR code"." appears; the passage names the line from the vCard. The package reads documents that are already in the folder or in a post: so first file the photo of the card (or open the post it arrived in) and then click **Fill in from document** with this document. If the card has no QR code or something else is in it (a web address, a GiroCode), Ablago reads the text as usual, and a sentence tells you so.
+**Business card with a QR code:** many cards carry a QR code with all contact details (vCard). If whoever administers Ablago has chosen the package **Read QR code**, Ablago takes the details from this code instead of from the recognised text – phone numbers and names are then correct character for character. Below the result, "Recognised with "Read QR code"." appears; the passage names the line from the vCard. The package reads documents that are already in the folder or in a post: so first file the photo of the card (or open the post it arrived in) and then click **Fill in from document** with this document. If the card has no QR code or something else is in it (a web address, a GiroCode), Ablago reads the text as usual, and a sentence tells you so.
 
 **Fetching data:** some packages can fetch more data for a code on the document – such as *Fahrzeuge – KBA* for the QR code on a German MOT report. The note above the form then says, for example, "QR code of the digital inspection report found. Fetch the data from the KBA?" with a button and the package's name. Only when you click do the access details go to the service. The values appear like other suggestions with **Undo**; what you have already changed yourself stays. If fetching doesn't work, a sentence says why – your other suggestions stay.
 
@@ -106,7 +106,7 @@ Some text fields have a **format**: email, phone, website, IBAN or postcode. On 
 
 **Combined fields:** Ablago puts some fields together from others itself, for example an *identifier* from sender and invoice number. Underneath it says "combined from …"; the value changes at once when you change one of the parts. If the same combination already exists, saving shows "This combination of Sender and Invoice number already exists" on the first field involved – with the title of the existing folder if you may see it. If the field refers to a folder you may not see, it says "folder not visible" there.
 
-**Tables between the fields:** Some folders show a table in the middle of their fields, for example the *items* of an invoice. Each row is a folder of its own; a click opens it. With **+ Item** below the table you add a new one – it opens in a small window and already belongs to this invoice; after saving it appears in the table. With many rows, **Show more** fetches the next 50. On a phone there is a list with the first two columns instead of the table. You only see the rows you may read, and **+ Item** only if you may create such folders. If there are rows you may not read, a note above the table says something like "You can see 3 of 7 Items. You don’t have permission to see the rest." – so you know why, for example, the sum of the items does not match the invoice total. Ablago deliberately does not show what is in the other rows. If you need them, ask your administrator – they can give you the rights. The table does not add up totals; for a new invoice you add items after saving.
+**Tables between the fields:** Some folders show a table in the middle of their fields, for example the *items* of an invoice. Each row is a folder of its own; a click opens it. With **+ Item** below the table you add a new one – it opens in a small window and already belongs to this invoice; after saving it appears in the table. With many rows, **Show more** fetches the next 50. On a phone there is a list with the first two columns instead of the table. You only see the rows you may read, and **+ Item** only if you may create such folders. If there are rows you may not read, a note above the table says something like "You can see 3 of 7 Items. You don’t have permission to see the rest." – so you know why, for example, the sum of the items does not match the invoice total. Ablago deliberately does not show what is in the other rows. If you need them, ask whoever administers your Ablago – they can give you the rights. The table does not add up totals; for a new invoice you add items after saving.
 
 ![Invoice with the table Items and "+ Item"](bilder/mappe-tabelle.png)
 
@@ -128,7 +128,7 @@ In a **password field** (e.g. the password of a customer portal), only "••�
 
 ![Password field](bilder/passwortfeld.png)
 
-Passwords never appear in the title, in lists or in the search. If the field says "not possible", an administrator hasn't set up a key for passwords yet.
+Passwords never appear in the title, in lists or in the search. If the field says "not possible", whoever administers Ablago hasn't set up a key for passwords yet.
 
 ### Linking to other folders { #auf-andere-mappen-verweisen }
 
@@ -140,7 +140,7 @@ For fields that allow **several links** (e.g. *For invoices* on a payment), you 
 
 If the folder doesn't exist yet, choose the last entry of the suggestions, e.g. **+ Create contract …** – it is always there, even when there are results. If Ablago finds nothing for what you typed, “Contract “xyz” not found” is at the top with **+ Create contract “xyz” …** below it: what you typed is then already the name of the new folder, if its title consists of a single text field. The entry opens a small window over the page – with header, tabs, fields and save bar like any folder. Drag it aside by its header to see what's behind it. **Save folder** creates the new folder, closes the window and fills it into the field; the folder you are working on stays open and unsaved. **Discard draft**, ✕ or **Esc** close the window without changes, and the cursor is back at the field. The entry is only there if you may create folders of this type.
 
-**Fields that follow from another one:** some links follow from another – if you choose the branch for a person, the organisation it belongs to fills in, with "from Branch" below it. That only happens if the field is empty; if another organisation is already there, Ablago asks "Change Organisation?". If you enter a different organisation by hand, Ablago asks whether to clear the branch – with **Keep** it stays and the field shows the yellow notice. Which fields are connected like this is set by the administrator.
+**Fields that follow from another one:** some links follow from another – if you choose the branch for a person, the organisation it belongs to fills in, with "from Branch" below it. That only happens if the field is empty; if another organisation is already there, Ablago asks "Change Organisation?". If you enter a different organisation by hand, Ablago asks whether to clear the branch – with **Keep** it stays and the field shows the yellow notice. Which fields are connected like this is set by whoever administers Ablago.
 
 **Fields with several folder types:** some fields link to folders of different types – for instance *concerns* on an invoice to the car, the heating, the flat or a contract. The suggestions are then grouped by type (e.g. *Vehicle*, *Flat*), and within each group the folders you opened most recently come first. Next to each chosen folder you see its type with a symbol, so you can tell "Golf" (vehicle) from "Golf" (contract). **+ Create …** is at the end of the suggestions for every type you may create folders in. If the field says *all of the same type*, Ablago only offers folders of the first folder's type after the first one. Folders you may not see appear, as everywhere, only as "(not visible)" – without title and without type.
 
@@ -177,7 +177,7 @@ If a letter, a note or a field is in another language, press **Show translation*
 - **Marked:** Above the translation it says **Machine-translated – not binding** (with the original's language, if known). For long texts you see the progress section by section.
 - **Original:** If you move the mouse over the translation or tap it on your phone, the stored original text appears. With the keyboard you reach it via **Show original**. **Back to the original** hides the translation.
 - **For reading only:** Only the original is ever stored and edited. The translation can't be taken over as a value; the field still contains the original.
-- **Where the text goes:** If the package translates on your library's device, the text doesn't leave it. If your administrator uses a service on the network, the translation says where the text went.
+- **Where the text goes:** If the package translates on your library's device, the text doesn't leave it. If whoever administers your Ablago uses a service on the network, the translation says where the text went.
 - Only what you may read is translated. If you don't need the button, switch it off under [My account](profil.md#ubersetzung-anzeigen).
 
 ## Links { #verknupfungen }
@@ -196,22 +196,22 @@ For a new folder the tab is still empty: links only arise once the folder is sav
 
 ### Parts of a folder { #teile }
 
-Some folders always belong to another one – such as the **items** of an invoice. Such **parts** only appear at their **parent folder** (usually as a table with "+ Item"), not in the views, under *Recently opened* or in search. If you search for something that is in an item, you find the invoice; the results list then says "found in Invoice item "3. Drill"". If you open a part directly, **Part of …** is shown at the top with a link back to the parent folder. You create new parts at the parent folder. If you delete it, its parts go with it – and come back with it when you restore it from the Bin. Which folder types are parts is set by your administrator.
+Some folders always belong to another one – such as the **items** of an invoice. Such **parts** only appear at their **parent folder** (usually as a table with "+ Item"), not in the views, under *Recently opened* or in search. If you search for something that is in an item, you find the invoice; the results list then says "found in Invoice item "3. Drill"". If you open a part directly, **Part of …** is shown at the top with a link back to the parent folder. You create new parts at the parent folder. If you delete it, its parts go with it – and come back with it when you restore it from the Bin. Which folder types are parts is set by whoever administers your Ablago.
 
 !!! info "Belonging or reference"
-    Every link has a kind, which the administrator sets in the Workbench; it is not shown on the folder. **Belonging** means: belongs to it (the invoice belongs to the contract). **Reference** means: only has to do with it (the invoice comes from this issuer). This helps with evaluations such as "everything about the house", so that not every invoice from the same tradesperson turns up there – and when [deleting with linked folders](#mit-verknupften-mappen-loschen): only what belongs to it is deleted along with it.
+    Every link has a kind, which whoever administers Ablago sets in the Workbench; it is not shown on the folder. **Belonging** means: belongs to it (the invoice belongs to the contract). **Reference** means: only has to do with it (the invoice comes from this issuer). This helps with evaluations such as "everything about the house", so that not every invoice from the same tradesperson turns up there – and when [deleting with linked folders](#mit-verknupften-mappen-loschen): only what belongs to it is deleted along with it.
 
 ## Deleting { #loschen }
 
 At the bottom left of the folder is **Delete folder**. After a confirmation, the folder goes with its documents into the [Bin](ablage.md#papierkorb); there it can be restored for a while. If the bin is switched off, it is gone for good immediately.
 
-In the confirmation you choose the **reason** – *No longer needed*, *Period expired*, *At the request of the data subject* or *Other* – and can add a short remark. Both are recorded in the deletion log, with which your administrator can prove that and why something was deleted; the folder's title and contents are not in it. So don't write any names in the remark.
+In the confirmation you choose the **reason** – *No longer needed*, *Period expired*, *At the request of the data subject* or *Other* – and can add a short remark. Both are recorded in the deletion log, with which whoever administers your Ablago can prove that and why something was deleted; the folder's title and contents are not in it. So don't write any names in the remark.
 
 If deleting isn't possible right now, the button is locked: dashed border, padlock and a small **ⓘ** next to it. A click on the button or the ⓘ opens the reason right at the button; Esc or a click elsewhere closes it again:
 
 - **Other folders still link to it.** The explanation lists them – with links there (for many, the first eight and "and … more"). Remove the link there first. That way no contract can disappear that still has invoices. Sent emails and other [post](post.md) don't prevent deleting.
 - **Archive mode:** the retention period is still running; before that, the folder can't be deleted by anyone.
-- **Permissions:** you may not delete folders of this folder type. An administrator sets this.
+- **Permissions:** you may not delete folders of this folder type. Whoever administers Ablago sets this.
 - **Parts you may not delete:** if the folder has [parts](#teile), they go with it when you delete it. If you may not delete one of them, everything stays, and Ablago says how many there are.
 
 ![Locked button "Delete folder" with a dashed border, padlock and the opened explanation](bilder/mappe-loeschen-warum.png)
@@ -245,7 +245,7 @@ If the button is missing, folders of this folder type may not be deleted.
 
 ## What you may see and change { #was-du-sehen-und-andern-darfst }
 
-An administrator can set per folder type who may create, read, edit and delete folders and see passwords in them – for example, that only the accounts team edits invoices or that confidential folders are only seen by those responsible. What applies to you is shown under My account in [My permissions](profil.md#meine-rechte).
+Whoever administers Ablago can set per folder type who may create, read, edit and delete folders and see passwords in them – for example, that only the accounts team edits invoices or that confidential folders are only seen by those responsible. What applies to you is shown under My account in [My permissions](profil.md#meine-rechte).
 
 They can also set permissions on every **view**: who **sees** it, who may **create** there with **+ ‹folder type›** and who may **export** from it. But a view never shows you folders you may not read on the folder type.
 

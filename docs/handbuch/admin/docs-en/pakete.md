@@ -82,7 +82,7 @@ The catalogue also exists as a website: [Package catalogue](https://catalog.abla
 
 1. Click **Install in my Ablago** at the package.
 2. The first time, the page asks for the **address of your Ablago**, e.g. `https://dms.example.org`. It only remembers it in your browser; you change it via **Ablago address** at the top. The website sends nothing to your Ablago and stores no credentials.
-3. Your Ablago opens **Workbench → Packages** with the **preview** of exactly this package (address `…/werkbank/pakete?installieren=<package>@<version>`). If you aren't signed in, you sign in first and then land there again. Other users see a notice that only administrators install packages.
+3. Your Ablago opens **Workbench → Packages** with the **preview** of exactly this package (address `…/werkbank/pakete?installieren=<package>@<version>`). If you aren't signed in, you sign in first and then land there again. Other users see a notice that only people who may administer Ablago install packages.
 4. Ablago fetches package and checksum **itself from the official catalogue** – details in the link pointing to other sources don't count. If the package or the version doesn't exist there, Ablago says so.
 5. Installation only happens **when you click "Install"**. The link alone changes nothing. If the package is already installed, the preview shows this; it offers an update if the link names a newer version.
 
@@ -382,7 +382,7 @@ Figures and states the package reports (such as “Documents with vector: 1,234 
 - **Updating:** new fields get their default, existing values stay. Fields that the new version no longer knows are removed – the preview before the update names them.
 - **Removing** asks whether the settings are to **stay** for a later reinstallation (default: no).
 
-The settings are **part of the backup**; secrets stay encrypted in it and are re-encrypted on a key change. They can't be read via API v1; the package itself gets them via the package runner. The log records "Settings of package … changed (fields …)" – never the values of secrets. Only administrators see and change settings.
+The settings are **part of the backup**; secrets stay encrypted in it and are re-encrypted on a key change. They can't be read via API v1; the package itself gets them via the package runner. The log records "Settings of package … changed (fields …)" – never the values of secrets. Only people who may administer Ablago see and change settings.
 
 ### Example: Leerseiten (blank pages) { #leerseiten }
 
@@ -741,13 +741,13 @@ Under **"Reacts to these events:"** the preview names when the code runs by itse
 
 #### A backup is finished { #ereignis-sicherung-fertig }
 
-**When:** since version 0.142 after every successful backup – by hand, automatically or before a restore –, as soon as it is completely in the backup folder. Only packages with the permission [Read the backup](#recht-sicherung-lesen) get it. If the copy fails, Ablago repeats the event (after 1, 5, 30 minutes, 2 and 6 hours); afterwards it counts as failed and the administrators get an email.
+**When:** since version 0.142 after every successful backup – by hand, automatically or before a restore –, as soon as it is completely in the backup folder. Only packages with the permission [Read the backup](#recht-sicherung-lesen) get it. If the copy fails, Ablago repeats the event (after 1, 5, 30 minutes, 2 and 6 hours); afterwards it counts as failed and everyone who administers Ablago gets an email.
 
 **Typical:** the package **Backup target WebDAV** uploads the encrypted backup to Nextcloud, a NAS or the hoster and checks it there.
 
 #### The package's settings have been changed { #ereignis-einstellungen-geandert }
 
-**When:** when an administrator saves the [package's settings](#einstellungen). Only the package itself gets this event.
+**When:** when whoever administers Ablago saves the [package's settings](#einstellungen). Only the package itself gets this event.
 
 **Typical:** taking over the new values, e.g. checking a connection again or updating the status.
 
@@ -813,7 +813,7 @@ Ablago needs no database extension for this (such as pgvector, which is missing 
 
 ## Expert mode: further catalogues and uploading { #expertenmodus-weitere-kataloge-und-hochladen }
 
-For package developers and for Ablago without internet access, under **Workbench → Packages**, directly below the buttons, there is the section **Expert mode**. It is collapsed; a click on **▸ Expert mode** (or Enter or space) expands it in place. Your browser remembers for you whether it is expanded or collapsed – that is only a convenience, not a permission: all administrators may use what is there.
+For package developers and for Ablago without internet access, under **Workbench → Packages**, directly below the buttons, there is the section **Expert mode**. It is collapsed; a click on **▸ Expert mode** (or Enter or space) expands it in place. Your browser remembers for you whether it is expanded or collapsed – that is only a convenience, not a permission: everyone who administers that area may use what is there.
 
 ![Workbench → Packages with expanded expert mode](bilder/werkbank-pakete.png)
 
@@ -907,7 +907,7 @@ There are no updates from a catalogue for self-made packages. If a catalogue has
 **Next version:** Ablago remembers id, version, author, licence, selection and the fields of every created package. With **New version of …** the assistant suggests the same id with a higher version (default according to the recognised kind of change). If the other Library uploads the higher version, its Ablago **updates** the package like every update: it adds new fields, tabs and views and deletes nothing.
 
 !!! note "No data in the package"
-    A package only contains the structure – folder types and views. Notes, users and passwords never come along; from explicitly chosen sample folders only field values without passwords and – only with the tick **Include their documents** – their documents. Only administrators may create packages; the log records every export.
+    A package only contains the structure – folder types and views. Notes, users and passwords never come along; from explicitly chosen sample folders only field values without passwords and – only with the tick **Include their documents** – their documents. Only people who may administer Ablago may create packages; the log records every export.
 
 ## Your own packages { #eigene-pakete }
 

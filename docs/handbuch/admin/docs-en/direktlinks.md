@@ -17,7 +17,7 @@ Nothing needs to be set up for this: every link that follows the structure below
 
 ![Result list of a link via folder type and field values](bilder/direktlink.png)
 
-The address in the browser stays the link, even when a folder is open or the list is re-sorted. Whoever isn't signed in signs in and then lands directly at the link – administrators only for links into the workbench; a link into the Library leads them to the workbench overview (the Library is one click away from there). The recipient's permissions apply: they only see what they also see in the Library.
+The address in the browser stays the link, even when a folder is open or the list is re-sorted. Whoever isn't signed in signs in and then lands directly at the link – people who administer Ablago only for links into the workbench; a link into the Library leads them to the workbench overview (the Library is one click away from there). The recipient's permissions apply: they only see what they also see in the Library.
 
 ## Structure { #aufbau }
 
