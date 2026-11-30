@@ -15,7 +15,7 @@ begriffe:
     beschreibung: The work area for all users – with views, lists and folders. At the same time the word for the whole installation, at home as at work ("name of your Library", "Library id"); one installation is one Library.
   Werkbank:
     begriff: Workbench
-    beschreibung: The administrators' work area. Folder types, views, users and settings are maintained and Ablago is operated here.
+    beschreibung: The work area for administering Ablago, reachable in administration mode. Folder types, views, users and settings are maintained and Ablago is operated here.
   Mein Konto:
     begriff: My account
     beschreibung: The personal settings of the signed-in user – one click on your own name at the top right, then "My account". We describe paths the way you click, e.g. "My account → Security → API keys".
@@ -69,7 +69,7 @@ begriffe:
     beschreibung: Field kind for a percentage, e.g. the tax rate "19%" – with decimals, freely chosen (foreign rates too). "19", "19%" and "19.0" mean the same.
   Gutschrift:
     begriff: Credit note
-    beschreibung: An amount you get back (also a refund) – in Ablago an amount with a minus, e.g. "−£25.00". This only works for amount fields where the administrator has ticked "Allow negative amounts"; the field then says "Enter it with a minus".
+    beschreibung: An amount you get back (also a refund) – in Ablago an amount with a minus, e.g. "−£25.00". This only works for amount fields where the administration has ticked "Allow negative amounts"; the field then says "Enter it with a minus".
   Format:
     begriff: Format
     beschreibung: What may be in a text field – email, phone, website, IBAN or postcode. New and changed details must match; on the phone the matching keyboard appears; email and phone can be tapped. Saved details remain valid. Date fields have limits instead (earliest, latest, also "today").
@@ -273,13 +273,19 @@ begriffe:
     beschreibung: A branch, office, practice or outpost of an organisation – with its own address and phone. Folder type from the package Basis (from 1.1.0); belongs to exactly one organisation.
   Administrator:
     begriff: Administrator
-    beschreibung: A user with access to the workbench. Permissions don't restrict them.
+    beschreibung: There is no separate account or role "Administrator" any more (since #818). What is usually meant is a person with administration rights; they only see all folders in administration mode.
+  Verwaltungsrecht:
+    begriff: Administration right
+    beschreibung: Allows setting up Ablago in administration mode – entirely ("Full administration") or for individual areas. In everyday use the folder type rules apply to this person too. At least one person always has "Full administration".
+  Verwaltungsmodus:
+    begriff: Administration mode
+    beschreibung: A mode you switch on deliberately to administer Ablago, via "Administer Ablago" in the menu under your own name. You see all folders, and whatever you open that you otherwise couldn't see is recorded in its history. It ends at midnight at the latest.
   Rolle:
     begriff: Role
     beschreibung: A group of users, e.g. "Parents". The basis for permission rules. Not to be confused with the system role.
   Systemrolle:
     begriff: System role
-    beschreibung: Whether a user is an administrator or a member. Only administrators get into the workbench.
+    beschreibung: The fixed role "Member" that every person has. Until #818 there was also "Administrator"; today administering is a right of the person.
   Berechtigungen:
     begriff: Permissions
     beschreibung: Who may do what. On the folder type – create, read, edit, delete, see passwords – with a default plus rules; on the view – see, create, export – inherited by the sub-views. They don't apply to administrators.
@@ -309,7 +315,7 @@ begriffe:
     beschreibung: Card of an automation that concerns the operation of Ablago instead of a folder – When "Error reported", "Log message", "New version available" and Then "Start a backup". The system account "Automation" has precisely defined Workbench permissions for them; only someone who manages the area themselves may set them up.
   Gleich eingeschaltet:
     begriff: Switched on straight away
-    beschreibung: An automation supplied with a package whose switch the package sets to “on” when installing. All supplied automations are always created; the administrator chooses with the switches which run straight away. An update never changes on or off afterwards.
+    beschreibung: An automation supplied with a package whose switch the package sets to “on” when installing. All supplied automations are always created; the administration chooses with the switches which run straight away. An update never changes on or off afterwards.
   Platzhalter:
     begriff: Placeholder
     beschreibung: A field or value in curly brackets that Ablago fills in when applying – such as {titel} or {kuendigung} in the title template, a combined field, an automation or an automation template. Below the text they are listed with understandable names to click, grouped by “General” and folder type; a click inserts them at the cursor.
@@ -318,7 +324,7 @@ begriffe:
     beschreibung: Sequential numbers following a pattern such as {jjjj}-R{zaehler:4} (giving e.g. 2026-R0001), for instance for invoice numbers.
   Design:
     begriff: Design
-    beschreibung: What the interface looks like – logo, lettering, colours (light, dark, high contrast or following the device) and your own CSS. Administrators create designs under Workbench → Designs and set the default; every user chooses theirs under My account in "Appearance".
+    beschreibung: What the interface looks like – logo, lettering, colours (light, dark, high contrast or following the device) and your own CSS. Whoever administers Ablago creates designs under Workbench → Designs and set the default; every user chooses theirs under My account in "Appearance".
   Darstellung:
     begriff: Appearance
     beschreibung: The area under My account in which everyone sets how Ablago looks for them – the design (for their account), the font size and the width of the areas (per device).
@@ -366,7 +372,7 @@ begriffe:
     beschreibung: An expandable section under Workbench → Packages, directly below the buttons. Expanded, it shows "Further sources" and "Upload package" – for package developers and Ablago without the internet. Collapsed at first; the browser remembers per user whether it is open.
   Paket-Läufer:
     begriff: Package runner
-    beschreibung: The part of Ablago that runs the code of packages – isolated in its own process, with limits for memory and time and only with the permissions an administrator confirmed during installation. The code only reaches the network and the internet at the addresses the package names – the preview shows this as "no access to network and internet" or "access to network/internet only to …". Its status is shown under Workbench → Packages → package in the section "Package runner".
+    beschreibung: The part of Ablago that runs the code of packages – isolated in its own process, with limits for memory and time and only with the permissions the administration confirmed during installation. The code only reaches the network and the internet at the addresses the package names – the preview shows this as "no access to network and internet" or "access to network/internet only to …". Its status is shown under Workbench → Packages → package in the section "Package runner".
   Verlauf:
     begriff: Activity
     beschreibung: Tab on the page of a package with code (Workbench → Packages → package → Activity), kept by Ablago itself – what Ablago delivered to the package, how it went (ok, error, time or memory limit reached), duration, memory, network calls, the package's log lines as well as installing, updating, changed settings and trying out. At the top the load of the last 7 or 30 days with a traffic light (“running smoothly”, “often reaches its limits”, “fails often”). Never content from documents; entries are kept for 30 days. A folder's story, on the other hand, is called history.
@@ -393,7 +399,7 @@ begriffe:
     beschreibung: The first page of the workbench – what needs doing in Ablago right now, with notices, status and inventory.
   Tägliche Zusammenfassung:
     begriff: Daily summary
-    beschreibung: An email that lists a user's open tasks once a day – only if they have some and aren't absent. Administrators switch it on under Workbench → Settings → Notifications and tasks; everyone chooses the time and weekdays under My account.
+    beschreibung: An email that lists a user's open tasks once a day – only if they have some and aren't absent. Whoever administers Ablago switches it on under Workbench → Settings → Notifications and tasks; everyone chooses the time and weekdays under My account.
   Region:
     begriff: Region
     beschreibung: Where the Library is at home – country, state and time zone (Workbench → Settings → Region). Public holidays, "today" for deadlines and all times of reminders, schedules and the Daily summary follow it.
@@ -438,7 +444,7 @@ begriffe:
     beschreibung: Signing in with someone else's account, e.g. Microsoft 365 (OpenID Connect).
   Fehler nachstellen:
     begriff: Reproduce a problem
-    beschreibung: An administrator temporarily works under another user's account to see a problem. "Back to your own account" returns.
+    beschreibung: Whoever administers Ablago temporarily works under another user's account to see a problem. "Back to your own account" returns.
   Fassung:
     begriff: Version (of a setting)
     beschreibung: A saved state of an entry in the Workbench – folder type (with its permission rules), view, number sequence, stamp template, mailbox, package settings or automation – with the time, who saved it (a person, a package with its version, an automation, an update of Ablago) and a readable list of changes. Every save creates a version; the same person within 10 minutes stays one. Two versions can be compared and an earlier one restored – which is itself a new version. When an entry is deleted, its last version stays with a deletion note as a record.

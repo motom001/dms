@@ -82,7 +82,7 @@ Den Katalog gibt es auch als Webseite: [Paketkatalog](https://catalog.ablago.app
 
 1. Klicke beim Paket **In meinem Ablago installieren**.
 2. Beim ersten Mal fragt die Seite nach der **Adresse deines Ablago**, z. B. `https://dms.example.org`. Sie merkt sie sich nur in deinem Browser; über **Ablago-Adresse** oben änderst du sie. Die Webseite sendet nichts an dein Ablago und speichert keine Zugangsdaten.
-3. Dein Ablago öffnet **Werkbank → Pakete** mit der **Vorschau** genau dieses Pakets (Adresse `…/werkbank/pakete?installieren=<paket>@<version>`). Bist du nicht angemeldet, meldest du dich zuerst an und landest danach wieder dort. Andere Benutzer sehen einen Hinweis, dass nur Administratoren Pakete installieren.
+3. Dein Ablago öffnet **Werkbank → Pakete** mit der **Vorschau** genau dieses Pakets (Adresse `…/werkbank/pakete?installieren=<paket>@<version>`). Bist du nicht angemeldet, meldest du dich zuerst an und landest danach wieder dort. Andere Benutzer sehen einen Hinweis, dass nur Pakete installiert, wer den Bereich *Pakete* verwaltet.
 4. Ablago holt Paket und Prüfsumme **selbst aus dem offiziellen Katalog** – Angaben im Link, die auf andere Quellen zeigen, zählen nicht. Gibt es das Paket oder die Version dort nicht, sagt Ablago es.
 5. Installiert wird **erst, wenn du auf „Installieren“ klickst**. Der Link allein ändert nichts. Ist das Paket schon installiert, zeigt die Vorschau das; ein Update bietet sie an, wenn der Link eine neuere Version nennt.
 
@@ -385,7 +385,7 @@ Kennzahlen und Zustände, die das Paket meldet (etwa „Dokumente mit Vektor: 1.
 - **Aktualisieren:** Neue Felder bekommen ihre Vorgabe, vorhandene Werte bleiben. Felder, die die neue Version nicht mehr kennt, werden entfernt – die Vorschau vor dem Update nennt sie.
 - **Entfernen** fragt, ob die Einstellungen für eine spätere Neuinstallation **bleiben** sollen (Standard: nein).
 
-Die Einstellungen sind **Teil der Sicherung**; Geheimnisse bleiben dabei verschlüsselt und werden beim Schlüsselwechsel mit umgeschlüsselt. Über die API v1 sind sie nicht lesbar; das Paket selbst bekommt sie über den Paket-Läufer. Das Protokoll vermerkt „Einstellungen von Paket … geändert (Felder …)“ – nie die Werte von Geheimnissen. Nur Administratoren sehen und ändern Einstellungen.
+Die Einstellungen sind **Teil der Sicherung**; Geheimnisse bleiben dabei verschlüsselt und werden beim Schlüsselwechsel mit umgeschlüsselt. Über die API v1 sind sie nicht lesbar; das Paket selbst bekommt sie über den Paket-Läufer. Das Protokoll vermerkt „Einstellungen von Paket … geändert (Felder …)“ – nie die Werte von Geheimnissen. Einstellungen sieht und ändert nur, wer den Bereich *Pakete* verwaltet.
 
 ### Beispiel: Leerseiten { #leerseiten }
 
@@ -743,13 +743,13 @@ Unter **„Reagiert auf diese Ereignisse:“** nennt die Vorschau, wann der Code
 
 #### Eine Sicherung ist fertig { #ereignis-sicherung-fertig }
 
-**Wann:** Seit Version 0.142 nach jeder erfolgreichen Sicherung – von Hand, automatisch oder vor einer Wiederherstellung –, sobald sie vollständig im Sicherungsordner liegt. Nur Pakete mit dem Recht [Sicherung lesen](#recht-sicherung-lesen) bekommen es. Schlägt die Kopie fehl, wiederholt Ablago das Ereignis (nach 1, 5, 30 Minuten, 2 und 6 Stunden); danach gilt sie als fehlgeschlagen und die Administratoren bekommen eine E-Mail.
+**Wann:** Seit Version 0.142 nach jeder erfolgreichen Sicherung – von Hand, automatisch oder vor einer Wiederherstellung –, sobald sie vollständig im Sicherungsordner liegt. Nur Pakete mit dem Recht [Sicherung lesen](#recht-sicherung-lesen) bekommen es. Schlägt die Kopie fehl, wiederholt Ablago das Ereignis (nach 1, 5, 30 Minuten, 2 und 6 Stunden); danach gilt sie als fehlgeschlagen, und alle, die die Pakete verwalten, bekommen eine E-Mail.
 
 **Typisch:** Das Paket **Sicherungsziel WebDAV** lädt die verschlüsselte Sicherung auf Nextcloud, ein NAS oder zum Hoster und prüft sie dort.
 
 #### Die Einstellungen des Pakets wurden geändert { #ereignis-einstellungen-geandert }
 
-**Wann:** Wenn ein Administrator die [Einstellungen des Pakets](#einstellungen) speichert. Nur das Paket selbst bekommt dieses Ereignis.
+**Wann:** Wenn jemand die [Einstellungen des Pakets](#einstellungen) speichert. Nur das Paket selbst bekommt dieses Ereignis.
 
 **Typisch:** Die neuen Werte übernehmen, z. B. eine Verbindung neu prüfen oder den Status aktualisieren.
 
@@ -815,7 +815,7 @@ Ablago braucht dafür keine Datenbank-Erweiterung (wie pgvector, die im Image `p
 
 ## Expertenmodus: weitere Kataloge und Hochladen
 
-Für Paketentwickler und für Ablago ohne Internetzugang gibt es unter **Werkbank → Pakete** direkt unter den Knöpfen den Abschnitt **Expertenmodus**. Er ist zugeklappt; ein Klick auf **▸ Expertenmodus** (oder Enter bzw. Leertaste) klappt ihn an Ort und Stelle auf. Ob er auf- oder zugeklappt ist, merkt sich dein Browser für dich – das ist nur Bequemlichkeit, kein Recht: Was dort steht, dürfen alle Administratoren.
+Für Paketentwickler und für Ablago ohne Internetzugang gibt es unter **Werkbank → Pakete** direkt unter den Knöpfen den Abschnitt **Expertenmodus**. Er ist zugeklappt; ein Klick auf **▸ Expertenmodus** (oder Enter bzw. Leertaste) klappt ihn an Ort und Stelle auf. Ob er auf- oder zugeklappt ist, merkt sich dein Browser für dich – das ist nur Bequemlichkeit, kein Recht: Was dort steht, dürfen alle, die die Pakete verwalten.
 
 ![Werkbank → Pakete mit aufgeklapptem Expertenmodus](bilder/werkbank-pakete.png)
 
@@ -909,7 +909,7 @@ Updates aus einem Katalog gibt es für selbst erstellte Pakete nicht. Hat ein Ka
 **Nächste Version:** Ablago merkt sich Id, Version, Autor, Lizenz, Auswahl und die Felder jedes erstellten Pakets. Mit **Neue Version von …** schlägt der Assistent dieselbe Id mit höherer Version vor (Vorgabe nach der erkannten Art der Änderung). Lädt die andere Ablage die höhere Version hoch, **aktualisiert** ihr Ablago das Paket wie jedes Update: Es ergänzt neue Felder, Register und Ansichten und löscht nichts.
 
 !!! note "Keine Daten im Paket"
-    Ein Paket enthält nur den Aufbau – Mappentypen und Ansichten. Notizen, Benutzer und Passwörter kommen nie mit; aus ausdrücklich gewählten Beispiel-Mappen nur Feldwerte ohne Passwörter und – nur mit dem Haken **Mit ihren Dokumenten** – ihre Dokumente. Paket erstellen dürfen nur Administratoren; das Protokoll vermerkt jeden Export.
+    Ein Paket enthält nur den Aufbau – Mappentypen und Ansichten. Notizen, Benutzer und Passwörter kommen nie mit; aus ausdrücklich gewählten Beispiel-Mappen nur Feldwerte ohne Passwörter und – nur mit dem Haken **Mit ihren Dokumenten** – ihre Dokumente. Paket erstellen darf nur, wer den Bereich *Pakete* verwaltet; das Protokoll vermerkt jeden Export.
 
 ## Eigene Pakete
 

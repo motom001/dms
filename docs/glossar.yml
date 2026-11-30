@@ -44,10 +44,10 @@ begriffe:
     verwandt: [Werkbank, Ansicht]
   - begriff: Werkbank
     bereich: grundbegriffe
-    beschreibung: Der Arbeitsbereich der Administratoren. Hier werden Mappentypen, Ansichten, Benutzer und Einstellungen gepflegt und Ablago betrieben.
+    beschreibung: Der Arbeitsbereich zum Verwalten, erreichbar im Verwaltungsmodus. Hier werden Mappentypen, Ansichten, Benutzer und Einstellungen gepflegt und Ablago betrieben.
     einsteiger: erklaeren
     begegnet: admin
-    verwandt: [Ablage, Administrator, Werkbank anpassen]
+    verwandt: [Ablage, Verwaltungsmodus, Werkbank anpassen]
   - begriff: Mein Konto
     bereich: grundbegriffe
     beschreibung: Die persönlichen Einstellungen des angemeldeten Benutzers – ein Klick oben rechts auf den eigenen Namen, dann „Mein Konto“. Wege beschreiben wir so, wie man klickt, z. B. „Mein Konto → Sicherheit → API-Schlüssel“.
@@ -140,7 +140,7 @@ begriffe:
     code: prozent, shared/src/feldarten.ts
   - begriff: Gutschrift
     bereich: ablage
-    beschreibung: Ein Betrag, den man zurückbekommt (auch Erstattung) – in Ablago ein Betrag mit Minus, z. B. „−25,00 €“. Das geht nur bei Betragsfeldern, an denen der Administrator „Negative Beträge erlauben“ angehakt hat; dort steht der Hinweis „Mit Minus eintragen“.
+    beschreibung: Ein Betrag, den man zurückbekommt (auch Erstattung) – in Ablago ein Betrag mit Minus, z. B. „−25,00 €“. Das geht nur bei Betragsfeldern, an denen die Verwaltung „Negative Beträge erlauben“ angehakt hat; dort steht der Hinweis „Mit Minus eintragen“.
     einsteiger: alltag
     begegnet: alle
     verwandt: [Feld]
@@ -636,10 +636,23 @@ begriffe:
     code: Feld.vorbelegen
   - begriff: Administrator
     bereich: werkbank
-    beschreibung: Ein Benutzer mit Zugang zur Werkbank. Für ihn gelten keine Einschränkungen durch Berechtigungen.
+    beschreibung: Ein eigenes Konto oder eine Rolle „Administrator“ gibt es nicht mehr (seit #818). Gemeint ist meist eine Person mit Verwaltungsrecht; alle Mappen sieht sie nur im Verwaltungsmodus.
     einsteiger: alltag
     begegnet: alle
-    nicht_verwenden: [Admin (in der Oberfläche)]
+    nicht_verwenden: [Admin (in der Oberfläche), Administrator (für eine Person mit Verwaltungsrecht)]
+    verwandt: [Verwaltungsrecht, Verwaltungsmodus]
+  - begriff: Verwaltungsrecht
+    bereich: werkbank
+    beschreibung: Erlaubt, Ablago im Verwaltungsmodus einzurichten – ganz („Gesamte Verwaltung“) oder für einzelne Bereiche. Im Alltag gelten auch für diese Person die Regeln der Mappentypen. Mindestens eine Person hat immer „Gesamte Verwaltung“.
+    einsteiger: alltag
+    begegnet: alle
+    verwandt: [Verwaltungsmodus, Werkbank]
+  - begriff: Verwaltungsmodus
+    bereich: werkbank
+    beschreibung: Bewusst eingeschalteter Modus zum Verwalten, über „Ablago verwalten“ im Menü unter dem eigenen Namen. Man sieht alle Mappen, und was man öffnet, das man sonst nicht sehen dürfte, steht in deren Historie. Endet spätestens um Mitternacht.
+    einsteiger: erklaeren
+    begegnet: admin
+    verwandt: [Verwaltungsrecht, Werkbank]
   - begriff: Rolle
     bereich: werkbank
     beschreibung: Eine Gruppe von Benutzern, z. B. „Eltern“. Grundlage für Berechtigungsregeln. Nicht zu verwechseln mit der Systemrolle.
@@ -650,11 +663,11 @@ begriffe:
     code: rolle (Systemtyp), Benutzer.rollen
   - begriff: Systemrolle
     bereich: werkbank
-    beschreibung: Ob ein Benutzer Administrator oder Mitglied ist. Nur Administratoren kommen in die Werkbank.
+    beschreibung: Die feste Rolle „Mitglied“, die jede Person hat. Bis #818 gab es daneben „Administrator“; heute ist Verwalten ein Recht an der Person.
     einsteiger: erklaeren
     begegnet: admin
-    nicht_verwenden: [Rolle (für Administrator/Mitglied)]
-    verwandt: [Rolle, Administrator]
+    nicht_verwenden: [Rolle (für Mitglied)]
+    verwandt: [Rolle, Verwaltungsrecht]
     code: Rolle, Benutzer.rolle
   - begriff: Berechtigungen
     bereich: werkbank
@@ -732,7 +745,7 @@ begriffe:
     code: "Ablaufvorlage, ablaufvorlagen, inhalt.ablaufvorlagen"
   - begriff: Gleich eingeschaltet
     bereich: werkbank
-    beschreibung: Eine mitgelieferte Automatisierung, deren Schalter das Paket beim Installieren auf „an“ stellt. Angelegt werden immer alle mitgelieferten; der Administrator wählt per Schalter, welche gleich laufen. Ein Update ändert an oder aus danach nie.
+    beschreibung: Eine mitgelieferte Automatisierung, deren Schalter das Paket beim Installieren auf „an“ stellt. Angelegt werden immer alle mitgelieferten; die Verwaltung wählt per Schalter, welche gleich laufen. Ein Update ändert an oder aus danach nie.
     einsteiger: erklaeren
     begegnet: admin
     verwandt: [Paket, Paket nach Zeitplan ausführen]
@@ -752,7 +765,7 @@ begriffe:
     code: Nummernkreis
   - begriff: Design
     bereich: werkbank
-    beschreibung: Wie die Oberfläche aussieht – Logo, Schriftzug, Farben (hell, dunkel, hoher Kontrast oder nach Gerät) und eigenes CSS. Administratoren legen Designs unter Werkbank → Designs an und bestimmen den Standard; jeder Benutzer wählt seines unter Mein Konto unter „Darstellung“.
+    beschreibung: Wie die Oberfläche aussieht – Logo, Schriftzug, Farben (hell, dunkel, hoher Kontrast oder nach Gerät) und eigenes CSS. Wer verwaltet, legt Designs unter Werkbank → Designs an und bestimmen den Standard; jeder Benutzer wählt seines unter Mein Konto unter „Darstellung“.
     einsteiger: alltag
     begegnet: admin
     nicht_verwenden: [Theme]
@@ -881,7 +894,7 @@ begriffe:
     code: useExperteOffen
   - begriff: Paket-Läufer
     bereich: werkbank
-    beschreibung: Der Teil von Ablago, der den Code von Paketen ausführt – abgeschottet in einem eigenen Prozess, mit Grenzen für Speicher und Zeit und nur mit den Rechten, die ein Administrator bei der Installation bestätigt hat. Netzwerk und Internet erreicht der Code nur unter den Adressen, die das Paket nennt – die Vorschau zeigt das als „kein Zugriff auf Netzwerk und Internet“ oder „Zugriff auf Netzwerk/Internet nur zu …“. Seinen Stand zeigt Werkbank → Pakete → Paket im Abschnitt „Paket-Läufer“.
+    beschreibung: Der Teil von Ablago, der den Code von Paketen ausführt – abgeschottet in einem eigenen Prozess, mit Grenzen für Speicher und Zeit und nur mit den Rechten, die die Verwaltung bei der Installation bestätigt hat. Netzwerk und Internet erreicht der Code nur unter den Adressen, die das Paket nennt – die Vorschau zeigt das als „kein Zugriff auf Netzwerk und Internet“ oder „Zugriff auf Netzwerk/Internet nur zu …“. Seinen Stand zeigt Werkbank → Pakete → Paket im Abschnitt „Paket-Läufer“.
     einsteiger: fachwort
     begegnet: fortgeschritten
     nicht_verwenden: [Code im Paket-Läufer, Plugin-Host]
@@ -950,7 +963,7 @@ begriffe:
     verwandt: [Werkbank]
   - begriff: Tägliche Zusammenfassung
     bereich: werkbank
-    beschreibung: Eine E-Mail, die einmal am Tag die offenen Aufgaben eines Benutzers auflistet – nur, wenn er welche hat und nicht abwesend ist. Administratoren schalten sie unter Werkbank → Einstellungen → Benachrichtigungen und Aufgaben ein; Uhrzeit und Wochentage wählt jeder unter Mein Konto.
+    beschreibung: Eine E-Mail, die einmal am Tag die offenen Aufgaben eines Benutzers auflistet – nur, wenn er welche hat und nicht abwesend ist. Wer verwaltet, schaltet sie unter Werkbank → Einstellungen → Benachrichtigungen und Aufgaben ein; Uhrzeit und Wochentage wählt jeder unter Mein Konto.
     einsteiger: alltag
     begegnet: alle
     nicht_verwenden: [Übersicht per E-Mail, Digest]
@@ -1045,7 +1058,7 @@ begriffe:
     nicht_verwenden: [SSO, OIDC (in der Oberfläche)]
   - begriff: Fehler nachstellen
     bereich: werkbank
-    beschreibung: Ein Administrator arbeitet vorübergehend unter dem Konto eines anderen Benutzers, um einen Fehler zu sehen. Zurück geht es mit „Zurück zum eigenen Konto“.
+    beschreibung: Wer verwaltet, arbeitet vorübergehend unter dem Konto eines anderen Benutzers, um einen Fehler zu sehen. Zurück geht es mit „Zurück zum eigenen Konto“.
     einsteiger: erklaeren
     begegnet: admin
     nicht_verwenden: [Impersonation, Vertretung beenden]
@@ -1303,7 +1316,7 @@ konflikte:
     titel: Design, Darstellung, Theme
     vorschlag: Klären, was in Werkbank und Profil jeweils gemeint ist.
     entschieden: '2026-10-31'
-    entscheidung: „Design“ legen Administratoren in der Werkbank an (Logo, Farben, eigenes CSS); „Darstellung“ ist der Bereich im Profil, in dem jeder sein Design, die Schriftgröße und die Breiten wählt. „Theme“ nicht verwenden.
+    entscheidung: „Design“ legt die Verwaltung in der Werkbank an (Logo, Farben, eigenes CSS); „Darstellung“ ist der Bereich im Profil, in dem jeder sein Design, die Schriftgröße und die Breiten wählt. „Theme“ nicht verwenden.
   - nr: 20
     titel: „Neue Post“ als Ansicht und als Art einer Aufgabe
     vorschlag: Die Aufgabenart umbenennen.

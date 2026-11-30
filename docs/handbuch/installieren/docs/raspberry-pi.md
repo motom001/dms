@@ -341,7 +341,7 @@ Lass das Fenster offen, du brauchst den **Einrichtungscode** gleich. Das Skript 
 
     ![Diese Pakete richtet Ablago für euch ein – Schritt Pakete im Einrichtungsassistenten](bilder/einrichtung-pakete.png)
 
-5. **Anmelden:** Am Ende meldest du dich mit dem Administrator an, den du im Assistenten angelegt hast.
+5. **Anmelden:** Am Ende meldest du dich mit dem Konto an, das du im Assistenten angelegt hast.
 
     ![Anmeldung](bilder/anmelden.png)
 

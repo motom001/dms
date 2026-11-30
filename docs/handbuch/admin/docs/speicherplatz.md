@@ -16,8 +16,8 @@ Ganz oben auf der Seite. Beide stellst du in **GB frei** oder **% frei** ein; Pr
 
 | Stufe | Standard | Was passiert |
 | --- | --- | --- |
-| **Warnschwelle** | unter 10 % frei | Hinweis in der [Übersicht](uebersicht.md) und auf dieser Seite, **eine Mail** an alle Administratoren (einmal je Unterschreiten – erst wenn wieder genug frei war, gibt es beim nächsten Mal eine neue). Alle arbeiten normal weiter. |
-| **Grenze** | unter 2 GB frei | **Hochladen sofort gesperrt** (neue Dokumente, Logos); Werte speichern geht noch. Mail an alle Administratoren, und der [Wartungsmodus](wartungsmodus.md) startet mit **5 Minuten Vorlauf** und dem Text **„Speicherplatzlimit erreicht“**. |
+| **Warnschwelle** | unter 10 % frei | Hinweis in der [Übersicht](uebersicht.md) und auf dieser Seite, **eine Mail** an alle, die den Systemzustand verwalten (einmal je Unterschreiten – erst wenn wieder genug frei war, gibt es beim nächsten Mal eine neue). Alle arbeiten normal weiter. |
+| **Grenze** | unter 2 GB frei | **Hochladen sofort gesperrt** (neue Dokumente, Logos); Werte speichern geht noch. Mail an alle, die den Systemzustand verwalten, und der [Wartungsmodus](wartungsmodus.md) startet mit **5 Minuten Vorlauf** und dem Text **„Speicherplatzlimit erreicht“**. |
 
 Die Warnschwelle muss mehr freien Platz verlangen als die Grenze – sonst käme die Warnung erst danach.
 
@@ -159,8 +159,8 @@ Bis zur Umstellung mit #1190 stand der Schalter unter *Suche und Volltext*, dana
 
 ## Im Ernstfall
 
-1. Die Mail „Speicherplatzlimit erreicht“ kommt; nach 5 Minuten sind alle außer den Administratoren abgemeldet.
-2. Als Administrator bleibst du in der Werkbank handlungsfähig und schaffst Platz:
+1. Die Mail „Speicherplatzlimit erreicht“ kommt; nach 5 Minuten sind alle außer denen im Verwaltungsmodus abgemeldet.
+2. Im Verwaltungsmodus bleibst du in der Werkbank handlungsfähig und schaffst Platz:
     - alte Sicherungen unter **Werkbank → [Sicherung](sicherung.md)** löschen oder die Aufbewahrung verringern,
     - den **[Papierkorb](papierkorb.md)** leeren bzw. die Aufbewahrung verkürzen,
     - [große PDFs verkleinern](#grosse-pdfs-verkleinern) (mit „Originale nicht als ältere Version behalten“),

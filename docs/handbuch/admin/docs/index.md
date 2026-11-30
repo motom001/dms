@@ -7,7 +7,7 @@ Dieses Handbuch ist für alle, die Ablago **installieren, einrichten und betreib
 
 ![Werkbank: Mappentyp bearbeiten](bilder/werkbank-mappentyp.png)
 
-## Aufgaben eines Administrators
+## Was zum Verwalten gehört { #aufgaben-eines-administrators }
 
 | Aufgabe | Wo | Kapitel |
 | --- | --- | --- |
@@ -26,22 +26,21 @@ Dieses Handbuch ist für alle, die Ablago **installieren, einrichten und betreib
 | Daten sichern und wiederherstellen | Werkbank → Sicherung, Wiederherstellen | [Sicherung](sicherung.md), [Wiederherstellen](wiederherstellen.md) |
 | Alle Daten mitnehmen, lesbar auch ohne Ablago | Werkbank → Vollexport | [Daten exportieren](export.md) |
 | Fehler finden, Meldungen der Benutzer bearbeiten | Werkbank → Wartung und Fehlersuche | [Fehlersuche](fehlersuche.md) |
-| Andere Programme anbinden | eigenen Benutzer für das Programm anlegen, als dieser anmelden, dann Mein Konto → Sicherheit → API-Schlüssel (Administratoren bekommen keine Schlüssel) | [Schnittstelle](api.md) |
+| Andere Programme anbinden | eigenen Benutzer für das Programm anlegen, als dieser anmelden, dann Mein Konto → Sicherheit → API-Schlüssel (Schlüssel arbeiten immer mit Alltagsrechten) | [Schnittstelle](api.md) |
 
 Wie Ablago technisch aufgebaut ist und warum, beschreiben [Technik](technik.md) und [Entscheidungen](entscheidungen.md).
 
 ## Rollen in Ablago { #rollen-im-dms }
 
-- **Administrator** – sieht zusätzlich die **Werkbank** und darf alles einrichten. Es gibt immer mindestens einen aktiven Administrator.
-- **Mitglied** – arbeitet in der Ablage.
+**Verwalten** ist ein Recht an einer Person – für alles („Gesamte Verwaltung“) oder für einzelne Bereiche. Im Alltag gelten auch für sie die Regeln der Mappentypen. Alle Mappen sieht sie nur im **Verwaltungsmodus**; öffnet sie dort eine Mappe, die sie sonst nicht sehen dürfte, steht das in deren Historie. Mindestens eine Person hat immer „Gesamte Verwaltung“. Mehr unter [Wer darf Ablago verwalten?](verwalten.md)
 
-Das ist die **Systemrolle** eines Benutzers. Daneben gibt es frei anlegbare **Rollen** (etwa „Eltern“ oder „Steuern und Finanzen“). Sie geben von sich aus keine Rechte – über Regeln in den [Berechtigungen](berechtigungen.md) aber schon. Siehe [Benutzer und Rollen](benutzer.md).
+Jede Person hat die **Systemrolle** *Mitglied*. Daneben gibt es frei anlegbare **Rollen** (etwa „Eltern“ oder „Steuern und Finanzen“). Sie geben von sich aus keine Rechte – über Regeln in den [Berechtigungen](berechtigungen.md) aber schon. Siehe [Benutzer und Rollen](benutzer.md).
 
 !!! info "Wer darf was sehen?"
     - **Ohne Regeln dürfen alle alles.** So startet jede Ablago-Installation; für eine Familie reicht das oft.
     - **Je Mappentyp** legst du in den [Berechtigungen](berechtigungen.md) fest, wer Mappen anlegen, lesen, bearbeiten, löschen und Passwörter sehen darf – mit Regeln, z. B. über Rollen, und einem Testlauf.
     - **Je Ansicht** legst du an der Ansicht fest, wer sie sieht, dort anlegen und aus ihr exportieren darf ([Ansichten → Berechtigungen](sichten.md#berechtigungen)).
-    - **Für Administratoren gelten die Regeln nicht:** Sie sehen und dürfen in der Ablage immer alles.
+    - **Die Regeln gelten für alle**, auch für Personen, die Ablago verwalten. Alle Mappen sieht man nur im Verwaltungsmodus, und das steht in der Historie der Mappe.
     - Was für einen Benutzer am Ende gilt, zeigt ihm „Mein Konto“ unter **Meine Rechte**.
 
 ## Neue Versionen

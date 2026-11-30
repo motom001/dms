@@ -10,7 +10,7 @@ Each term also says how well someone understands it who is working with a DMS fo
 - **~ with explanation**: the interface explains it briefly, for example with **?**.
 - **✗ technical term**: there is no better word, or it only concerns advanced users.
 
-It also says who comes across the term: everyone, only administrators or only advanced users (expert mode, technology).
+It also says who comes across the term: everyone, only whoever administers Ablago (administration) or only advanced users (expert mode, technology).
 
 ## Basic terms {#grundbegriffe}
 
@@ -49,10 +49,10 @@ See also: [Field](#feld), [Package](#paket), [Note from a package](#hinweis-von-
 A field that Ablago puts together from other fields of the folder when saving, e.g. "Sender · Invoice number". In the folder it is read-only, with "combined from …" underneath. If it is unique, the combination may exist only once; links count by the folder itself, not by its name.  
 See also: [Field](#feld), [Calculated field](#berechnetes-feld).
 
-<a id="bedingung"></a>**Condition** (*Bedingung*) · ~ with explanation · administrators  
+<a id="bedingung"></a>**Condition** (*Bedingung*) · ~ with explanation · administration  
 A view's filter on field values, counts, deadlines, personal things or the Library attribute, e.g. a field equal to "current user", "is my favourite" or "Library is also used for work".
 
-<a id="standardwert"></a>**Default value** (*Standardwert*) · ~ with explanation · administrators  
+<a id="standardwert"></a>**Default value** (*Standardwert*) · ~ with explanation · administration  
 The prefilled value of a field when creating a folder, also with placeholders such as a number sequence.
 
 <a id="ablago-entdecken"></a>**Discover Ablago** (*Ablago entdecken*) · ✓ everyday word · everyone  
@@ -74,10 +74,10 @@ Folders a user has marked with the star – "this interests me". The view "Favou
 A detail in a folder, e.g. the contract number. Every field has a field kind – text, long text, formatted text, number, amount, date, yes/no, choice list, link or password.  
 See also: [Field kind](#feldart), [Required field](#pflichtfeld), [Default value](#standardwert).
 
-<a id="feldart"></a>**Field kind** (*Feldart*) · ~ with explanation · administrators  
+<a id="feldart"></a>**Field kind** (*Feldart*) · ~ with explanation · administration  
 What kind of detail a field takes, e.g. date or amount.
 
-<a id="filter-titel"></a>**Filter (title)** (*Filter (Titel)*) · ~ with explanation · administrators  
+<a id="filter-titel"></a>**Filter (title)** (*Filter (Titel)*) · ~ with explanation · administration  
 Formats a placeholder in the title template, e.g. only the year of a date or shortened text. Comes after a vertical bar, e.g. {datum|jahr}.  
 See also: [Title](#titel).
 
@@ -85,15 +85,15 @@ See also: [Title](#titel).
 The basic unit of Ablago, like a cardboard folder on the shelf. It brings together details, documents and links about one thing, e.g. a contract, an invoice or a contract partner. A folder in Ablago is not a directory on a disk – it has fields and tabs, and other folders can link to it.  
 See also: [Folder type](#mappentyp), [Tab](#register), [Document](#dokument).
 
-<a id="mappentyp"></a>**Folder type** (*Mappentyp*) · ~ with explanation · administrators  
+<a id="mappentyp"></a>**Folder type** (*Mappentyp*) · ~ with explanation · administration  
 The blueprint of a folder – which fields and tabs it has, how its title is formed and who may do what.  
 See also: [Folder](#mappe), [Field](#feld), [System folder type](#systemmappentyp).
 
-<a id="format"></a>**Format** · ✓ everyday word · administrators  
+<a id="format"></a>**Format** · ✓ everyday word · administration  
 What may be in a text field – email, phone, website, IBAN or postcode. New and changed details must match; on the phone the matching keyboard appears; email and phone can be tapped. Saved details remain valid. Date fields have limits instead (earliest, latest, also "today").  
 See also: [Field](#feld), [Field kind](#feldart).
 
-<a id="kennung"></a>**Identifier** (*Kennung*) · ✗ technical term · administrators  
+<a id="kennung"></a>**Identifier** (*Kennung*) · ✗ technical term · administration  
 The fixed, technical name of a field, tab, folder type or number sequence, e.g. vertragsnummer (up to 60 characters). After saving it stays the same, so that saved values, links and packages fit. Folder types from packages have the identifier package:identifier, e.g. basis:person (#1084); your own folder types one without a colon.
 
 <a id="ablage"></a>**Library** (*Ablage*) · ✓ everyday word · everyone  
@@ -104,7 +104,7 @@ See also: [Workbench](#werkbank), [View](#ansicht).
 A field that points to other folders, e.g. from an invoice to the contract. It can point to folders of one or several folder types (e.g. "concerns" to vehicle, flat or contract).  
 See also: [Links (tab)](#verknupfungen), [Link kind](#verweisart), [Target type](#zieltyp).
 
-<a id="verweisart"></a>**Link kind** (*Verweisart*) · ~ with explanation · administrators  
+<a id="verweisart"></a>**Link kind** (*Verweisart*) · ~ with explanation · administration  
 Whether a link is a belonging ("belongs to", e.g. an invoice to the contract) or only a reference (e.g. the issuer). The folder shows the kind on the link and in the links tab.  
 See also: [Link (field)](#verweis).
 
@@ -127,7 +127,7 @@ See also: [Branch](#niederlassung), [Person](#person).
 The email itself (.eml) fetched from a mailbox, at the very end of its post – as the last enclosure on the last attachment or, if the email had no attachments, as the post's document. It goes along when assigning; recognition, classifying and AI never read it, because its text is on the post already.  
 See also: [Enclosure](#anlage), [Post](#post), [Mailbox](#postfach).
 
-<a id="eigene-organisation"></a>**Own organisation** (*Eigene Organisation*) · ✓ everyday word · administrators  
+<a id="eigene-organisation"></a>**Own organisation** (*Eigene Organisation*) · ✓ everyday word · administration  
 The organisation in the Library that is "us" – your own business, company or trade. Marked by the field "Own organisation" (package Basis); only someone managing the own organisation may set it. Name, address, contact, controller and data protection officer are kept there once and used by requests and the deletion concept; recognition never takes it as sender ("from"); if it is the issuer, recognition only suggests "outgoing" with a note (#1043). Several are possible.  
 See also: [Used for work](#beruflich-genutzt).
 
@@ -147,10 +147,10 @@ See also: [User](#benutzer), [Organisation](#organisation), [Branch](#niederlass
 A field that must be filled in before the folder can be saved.  
 See also: [Unique](#eindeutig).
 
-<a id="trefferliste"></a>**Result list** (*Trefferliste*) · ✗ technical term · administrators  
+<a id="trefferliste"></a>**Result list** (*Trefferliste*) · ✗ technical term · administration  
 Sets which columns a list shows. A folder type has one or more result lists; one of them is the default. A view or a links tab chooses one of them, otherwise the default applies. If a view shows several folder types, only result lists with the same identifier in all of them can be chosen, with the common columns.
 
-<a id="anzeigen-wenn"></a>**Show if …** (*Anzeigen, wenn …*) · ~ with explanation · administrators  
+<a id="anzeigen-wenn"></a>**Show if …** (*Anzeigen, wenn …*) · ~ with explanation · administration  
 Setting on a field or section of a folder type – the folder only shows it when the conditions apply, e.g. section "Rent" only for contract type rent. A hidden section hides all fields up to the next section. Hiding is for tidiness, not protection – values stay saved and appear in the API, exports and data access requests; a field is only required while it is shown.  
 See also: [Condition](#bedingung), [Used for work](#beruflich-genutzt), [Folder type](#mappentyp).
 
@@ -158,10 +158,10 @@ See also: [Condition](#bedingung), [Used for work](#beruflich-genutzt), [Folder 
 A place where paper is kept – e.g. a binder, a box, a safe deposit box or "destroyed". Storage locations lie inside each other ("at home › study cupboard › red binder"). The folder type comes with the Basis package.  
 See also: [Whereabouts of original documents](#verbleib-originaldokumente), [Folder type](#mappentyp).
 
-<a id="unteransicht"></a>**Sub-view** (*Unteransicht*) · ~ with explanation · administrators  
+<a id="unteransicht"></a>**Sub-view** (*Unteransicht*) · ~ with explanation · administration  
 A view below another one. It inherits its permissions.
 
-<a id="systemmappentyp"></a>**System folder type** (*Systemmappentyp*) · ~ with explanation · administrators  
+<a id="systemmappentyp"></a>**System folder type** (*Systemmappentyp*) · ~ with explanation · administration  
 A folder type that Ablago brings itself – User, Role and Post.  
 See also: [Folder type](#mappentyp).
 
@@ -172,7 +172,7 @@ A divider in a folder, e.g. General (with fields), Documents, Links or History. 
 Field kind without a value of its own – shows, between the fields of a folder, the folders of another type that link to it, with the columns of a results list, e.g. the items of an invoice; below it "+ New" (such as "+ Item"). Only folders you may read; no totals.  
 See also: [Field kind](#feldart), [Tab](#register), [Result list](#trefferliste), [Link (field)](#verweis).
 
-<a id="zieltyp"></a>**Target type** (*Zieltyp*) · ~ with explanation · administrators  
+<a id="zieltyp"></a>**Target type** (*Zieltyp*) · ~ with explanation · administration  
 A folder type whose folders a link may point to; a link has one or several. With "all of the same type", several chosen folders stay with the type of the first one. Packages can also bring optional target types – types of another package that Ablago adds as soon as it is installed.  
 See also: [Link (field)](#verweis), [Folder type](#mappentyp).
 
@@ -187,10 +187,10 @@ The display name of a folder. It is formed from a template with field values.
 A short guided walk on the real interface in a few steps; each step highlights one place. Ablago's own tours start on the first visit to a page (Library, folder, Workbench; My account only with a quiet note); everyone finds them under "Discover Ablago".  
 See also: [Tip](#tipp), [Discover Ablago](#ablago-entdecken).
 
-<a id="eindeutig"></a>**Unique** (*Eindeutig*) · ~ with explanation · administrators  
+<a id="eindeutig"></a>**Unique** (*Eindeutig*) · ~ with explanation · administration  
 A field value that may occur only once in this folder type, e.g. an invoice number.
 
-<a id="beruflich-genutzt"></a>**Used for work** (*Beruflich genutzt*) · ✓ everyday word · administrators  
+<a id="beruflich-genutzt"></a>**Used for work** (*Beruflich genutzt*) · ✓ everyday word · administration  
 The one attribute of the Library – the Library is also used for work (self-employed, club, business). Default no. Folder types then show their work-related fields and sections; permissions, views and automations can look at it. Applies to the whole Library, not per person; set it in Workbench → Use.  
 See also: [Show if …](#anzeigen-wenn), [Condition](#bedingung).
 
@@ -206,9 +206,9 @@ See also: [Sub-view](#unteransicht), [Condition](#bedingung), [Result list](#tre
 The field on a folder that points to the paper's storage location. In all folder types with the same identifier, so that common lists and views work.  
 See also: [Storage location](#ablageort).
 
-<a id="werkbank"></a>**Workbench** (*Werkbank*) · ~ with explanation · administrators  
-The administrators' work area. Folder types, views, users and settings are maintained and Ablago is operated here.  
-See also: [Library](#ablage), [Administrator](#administrator), [Customise the workbench](#werkbank-anpassen).
+<a id="werkbank"></a>**Workbench** (*Werkbank*) · ~ with explanation · administration  
+The work area for administering Ablago, reachable in administration mode. Folder types, views, users and settings are maintained and Ablago is operated here.  
+See also: [Library](#ablage), [Administration mode](#verwaltungsmodus), [Customise the workbench](#werkbank-anpassen).
 
 ## Working in the Library {#arbeiten-in-der-ablage}
 
@@ -232,7 +232,7 @@ Assigning post to an existing or new folder. The documents move into the folder'
 How post came into Ablago or went out. Ablago sets Uploaded, email, Folder (intake folder) and API itself; Scan, Import and WebDAV can be chosen by hand in the list.
 
 <a id="gutschrift"></a>**Credit note** (*Gutschrift*) · ✓ everyday word · everyone  
-An amount you get back (also a refund) – in Ablago an amount with a minus, e.g. "−£25.00". This only works for amount fields where the administrator has ticked "Allow negative amounts"; the field then says "Enter it with a minus".  
+An amount you get back (also a refund) – in Ablago an amount with a minus, e.g. "−£25.00". This only works for amount fields where the administration has ticked "Allow negative amounts"; the field then says "Enter it with a minus".  
 See also: [Field](#feld).
 
 <a id="frist"></a>**Deadline** (*Frist*) · ✓ everyday word · everyone  
@@ -337,57 +337,66 @@ See also: [Task](#aufgabe), [Deadline](#frist).
 
 ## Administration (workbench) {#verwaltung-werkbank}
 
-<a id="verlauf"></a>**Activity** (*Verlauf*) · ~ with explanation · administrators  
+<a id="verlauf"></a>**Activity** (*Verlauf*) · ~ with explanation · administration  
 Tab on the page of a package with code (Workbench → Packages → package → Activity), kept by Ablago itself – what Ablago delivered to the package, how it went (ok, error, time or memory limit reached), duration, memory, network calls, the package's log lines as well as installing, updating, changed settings and trying out. At the top the load of the last 7 or 30 days with a traffic light (“running smoothly”, “often reaches its limits”, “fails often”). Never content from documents; entries are kept for 30 days. A folder's story, on the other hand, is called history.  
 See also: [Package runner](#paket-laufer), [History](#historie), [Log](#protokoll).
 
-<a id="administrator"></a>**Administrator** · ✓ everyday word · everyone  
-A user with access to the workbench. Permissions don't restrict them.
+<a id="verwaltungsmodus"></a>**Administration mode** (*Verwaltungsmodus*) · ~ with explanation · administration  
+A mode you switch on deliberately to administer Ablago, via "Administer Ablago" in the menu under your own name. You see all folders, and whatever you open that you otherwise couldn't see is recorded in its history. It ends at midnight at the latest.  
+See also: [Administration right](#verwaltungsrecht), [Workbench](#werkbank).
 
-<a id="archivmodus"></a>**Archive mode** (*Archivmodus*) · ~ with explanation · administrators  
+<a id="verwaltungsrecht"></a>**Administration right** (*Verwaltungsrecht*) · ✓ everyday word · everyone  
+Allows setting up Ablago in administration mode – entirely ("Full administration") or for individual areas. In everyday use the folder type rules apply to this person too. At least one person always has "Full administration".  
+See also: [Administration mode](#verwaltungsmodus), [Workbench](#werkbank).
+
+<a id="administrator"></a>**Administrator** · ✓ everyday word · everyone  
+There is no separate account or role "Administrator" any more (since  
+See also: [Administration right](#verwaltungsrecht), [Administration mode](#verwaltungsmodus).
+
+<a id="archivmodus"></a>**Archive mode** (*Archivmodus*) · ~ with explanation · administration  
 A setting per folder type for retention obligations – with versions and a deletion lock until the end of the period.
 
-<a id="automatisierungsvorlage"></a>**Automation template** (*Automatisierungsvorlage*) · ~ with explanation · administrators  
+<a id="automatisierungsvorlage"></a>**Automation template** (*Automatisierungsvorlage*) · ~ with explanation · administration  
 An automation with gaps that you apply to one folder – “Assign task”, “Remind”, “Follow-up”. It runs straight away, on the chosen date or in a number of days, weeks or months (fixed or as a suggestion that can be changed when applying), asks for recipient, text or date when applied and only knows the “Task / notification” card. An applied template (folder run) runs with the rights of the person who set it up – checked when it runs. Workbench → Build the library → Automation templates.  
 See also: [Planned](#geplant), [Reminder](#erinnerung), [Package](#paket).
 
-<a id="betrieb"></a>**Business** (*Betrieb*) · ✓ everyday word · administrators  
+<a id="betrieb"></a>**Business** (*Betrieb*) · ✓ everyday word · administration  
 The level under "Customise the workbench" for businesses with several people – everything from "Self-employed" plus themes.  
 See also: [Customise the workbench](#werkbank-anpassen), [Level](#stufe).
 
-<a id="aufruf-von-auen"></a>**Call from outside** (*Aufruf von außen*) · ~ with explanation · administrators  
+<a id="aufruf-von-auen"></a>**Call from outside** (*Aufruf von außen*) · ~ with explanation · administration  
 When card of an automation with its own address and secret – another system (monitoring, home automation) triggers it by POST with a signature. The administration creates the address explicitly; the response only says "accepted". Parameters sent along are available as placeholders, only as text. The Workbench overview and the emergency sheet list all addresses that accept calls.  
 See also: [Workbench card](#werkbank-karte), [Emergency sheet](#notfallblatt).
 
-<a id="kann-aus-post-angelegt-werden"></a>**Can be created from post** (*Kann aus Post angelegt werden*) · ~ with explanation · administrators  
+<a id="kann-aus-post-angelegt-werden"></a>**Can be created from post** (*Kann aus Post angelegt werden*) · ~ with explanation · administration  
 Tick in the basics of a folder type (#937). Only folder types with it can be chosen under "Where does this belong?" when a document is taken over from the post – for everyone who may create folders there. On by default for folder types with a documents tab; never for system folder types.  
 See also: [Folder type](#mappentyp), [Post](#post), [How to recognise it](#woran-man-ihn-erkennt).
 
-<a id="umbau"></a>**Conversion** (*Umbau*) · ~ with explanation · administrators  
+<a id="umbau"></a>**Conversion** (*Umbau*) · ~ with explanation · administration  
 A package update that moves existing folder types into another package – with all folders and values (#1041). A type is taken over (same ID) or merged into another; whatever fits no field is kept in a note. With preview and questions, only "Full administration", all or nothing. Permissions never become broader.  
 See also: [Package](#paket), [Publisher](#herausgeber).
 
-<a id="beim-auswahlen-ubernehmen"></a>**Copy when selected** (*Beim Auswählen übernehmen*) · ~ with explanation · administrators  
+<a id="beim-auswahlen-ubernehmen"></a>**Copy when selected** (*Beim Auswählen übernehmen*) · ~ with explanation · administration  
 Setting on a link field (#1037) – pairs "field of the referenced folder → field of this folder". When a folder is chosen, Ablago suggests its values in empty fields, marked "suggested from …" (e.g. the notice period from the contract type). Never overwrites, never passwords, only values you may read.  
 See also: [Fill from document](#aus-dokument-fullen).
 
-<a id="werkbank-anpassen"></a>**Customise the workbench** (*Werkbank anpassen*) · ~ with explanation · administrators  
+<a id="werkbank-anpassen"></a>**Customise the workbench** (*Werkbank anpassen*) · ~ with explanation · administration  
 Sets which areas are on the left of the workbench – following a level ("Beginner", "Household", "Self-employed", "Business" or "Everything") and with exceptions. Under "My sidebar" everyone who administers chooses a different level for themselves. Hiding doesn't switch anything off. New installations start with the level from the setup wizard; installations from before this setting show everything.  
 See also: [Workbench](#werkbank), [Overview](#ubersicht), [Level](#stufe).
 
 <a id="tagliche-zusammenfassung"></a>**Daily summary** (*Tägliche Zusammenfassung*) · ✓ everyday word · everyone  
-An email that lists a user's open tasks once a day – only if they have some and aren't absent. Administrators switch it on under Workbench → Settings → Notifications and tasks; everyone chooses the time and weekdays under My account.  
+An email that lists a user's open tasks once a day – only if they have some and aren't absent. Whoever administers Ablago switches it on under Workbench → Settings → Notifications and tasks; everyone chooses the time and weekdays under My account.  
 See also: [Task](#aufgabe), [To do](#zu-erledigen).
 
-<a id="design"></a>**Design** · ✓ everyday word · administrators  
-What the interface looks like – logo, lettering, colours (light, dark, high contrast or following the device) and your own CSS. Administrators create designs under Workbench → Designs and set the default; every user chooses theirs under My account in "Appearance".  
+<a id="design"></a>**Design** · ✓ everyday word · administration  
+What the interface looks like – logo, lettering, colours (light, dark, high contrast or following the device) and your own CSS. Whoever administers Ablago creates designs under Workbench → Designs and set the default; every user chooses theirs under My account in "Appearance".  
 See also: [Appearance](#darstellung).
 
-<a id="ziel-nach-auen"></a>**Destination outside** (*Ziel nach außen*) · ~ with explanation · administrators  
+<a id="ziel-nach-auen"></a>**Destination outside** (*Ziel nach außen*) · ~ with explanation · administration  
 Approved beginning of an address (host and path) to which the Then card "Call URL" of an automation may report – under Workbench → Automations → Destinations outside. Only https; "On the home network" explicitly also allows http and devices on your own network. Ablago does not call other addresses and never follows redirects. The emergency sheet lists the hosts.  
 See also: [Call from outside](#aufruf-von-auen), [Emergency sheet](#notfallblatt).
 
-<a id="beispiel-ablage"></a>**Example Library** (*Beispiel-Ablage*) · ✓ everyday word · administrators  
+<a id="beispiel-ablage"></a>**Example Library** (*Beispiel-Ablage*) · ✓ everyday word · administration  
 A small, consistent Library of an invented family to look around in – the example folders of the installed packages in one click, without automations and notifications. Gone again in one click; your own data and changed examples stay.  
 See also: [Sample folder](#beispiel-mappe), [Load test data](#lasttest-daten).
 
@@ -395,170 +404,170 @@ See also: [Sample folder](#beispiel-mappe), [Load test data](#lasttest-daten).
 An expandable section under Workbench → Packages, directly below the buttons. Expanded, it shows "Further sources" and "Upload package" – for package developers and Ablago without the internet. Collapsed at first; the browser remembers per user whether it is open.  
 See also: [Package](#paket), [Package catalogue](#paketkatalog).
 
-<a id="aus-dokument-fullen"></a>**Fill from document** (*Aus Dokument füllen*) · ~ with explanation · administrators  
+<a id="aus-dokument-fullen"></a>**Fill from document** (*Aus Dokument füllen*) · ~ with explanation · administration  
 Tick on a field (#938, formerly "Use for recognition") – the button "Fill in from document" may fill this field from a photo or document as a suggestion. With kind ("What is in the field?") and recognition hint.  
 See also: [Use to find existing folders](#zum-wiederfinden-nutzen).
 
-<a id="woran-man-ihn-erkennt"></a>**How to recognise it** (*Woran man ihn erkennt*) · ~ with explanation · administrators  
+<a id="woran-man-ihn-erkennt"></a>**How to recognise it** (*Woran man ihn erkennt*) · ~ with explanation · administration  
 Short sentence in the basics of a folder type (#937, at most 300 characters), e.g. "Contains invoice number, amount and payment deadline". Helps recognition assign a document to the right folder type. The description is for people, this sentence for recognition.  
 See also: [Can be created from post](#kann-aus-post-angelegt-werden).
 
-<a id="von-ablago-mitgeliefert"></a>**Included with Ablago** (*Von Ablago mitgeliefert*) · ~ with explanation · administrators  
+<a id="von-ablago-mitgeliefert"></a>**Included with Ablago** (*Von Ablago mitgeliefert*) · ~ with explanation · administration  
 Section under Workbench → Packages for what Ablago itself does with documents – text from PDF and text recognition, archive version (PDF/A), convert, edit PDF, letter layout, read e-invoice. Each is shown like a package, with a switch on/off and its settings; it cannot be removed. If a package can do a task too, you choose under "Who does this?" who does it.  
 See also: [Package](#paket).
 
-<a id="eingangsordner"></a>**Intake folder** (*Eingangsordner*) · ~ with explanation · administrators  
+<a id="eingangsordner"></a>**Intake folder** (*Eingangsordner*) · ~ with explanation · administration  
 A folder that Ablago watches, e.g. for "Scan to Folder". Every file in it becomes post.
 
-<a id="ist-teil-einer-anderen-mappe"></a>**Is part of another folder** (*Ist Teil einer anderen Mappe*) · ~ with explanation · administrators  
+<a id="ist-teil-einer-anderen-mappe"></a>**Is part of another folder** (*Ist Teil einer anderen Mappe*) · ~ with explanation · administration  
 Tick in the basics of a folder type with the link field through which the folder belongs ("Belongs to it through",  
 See also: [Part](#teil), [Parent folder](#ubergeordnete-mappe), [Table](#tabelle), [Folder type](#mappentyp).
 
-<a id="stufe"></a>**Level** (*Stufe*) · ✓ everyday word · administrators  
+<a id="stufe"></a>**Level** (*Stufe*) · ✓ everyday word · administration  
 How much the Workbench bar shows – five levels, each includes the previous one - Beginner (only the essentials), Household, Self-employed, Business and Everything. Only order in the bar, not a permission. Replaces the former expert mode of the Workbench.  
 See also: [Customise the workbench](#werkbank-anpassen), [Household](#haushalt), [Business](#betrieb).
 
-<a id="postfach"></a>**Mailbox** (*Postfach*) · ~ with explanation · administrators  
+<a id="postfach"></a>**Mailbox** (*Postfach*) · ~ with explanation · administration  
 A connected email account (IMAP) from which Ablago fetches post.
 
-<a id="darf-an-dienste-im-netz-gehen"></a>**May go to services on the network** (*Darf an Dienste im Netz gehen*) · ~ with explanation · administrators  
+<a id="darf-an-dienste-im-netz-gehen"></a>**May go to services on the network** (*Darf an Dienste im Netz gehen*) · ~ with explanation · administration  
 Tick on the folder type, in the Permissions section right below “Default” – content of this folder type may leave Ablago through a package with network access, for example for “Ask your library” or a translation. Without the tick the folder type stays in Ablago. Applies to every package with network access that receives content, not only AI. Short form in lists “allowed on the network” or “stays in Ablago”. Not a permission rule – those decide who sees a folder, the tick decides where content flows.  
 See also: [What Ablago may do](#was-ablago-darf), [Permissions](#berechtigungen), [Package](#paket).
 
-<a id="nummernkreis"></a>**Number sequence** (*Nummernkreis*) · ✗ technical term · administrators  
+<a id="nummernkreis"></a>**Number sequence** (*Nummernkreis*) · ✗ technical term · administration  
 Sequential numbers following a pattern such as {jjjj}-R{zaehler:4} (giving e.g. 2026-R0001), for instance for invoice numbers.
 
-<a id="sonst"></a>**Otherwise** (*Sonst*) · ~ with explanation · administrators  
+<a id="sonst"></a>**Otherwise** (*Sonst*) · ~ with explanation · administration  
 Fourth area of an automation – cards that run if the And conditions are not met (the same cards as under Then). Per run either Then or Otherwise runs.  
 See also: [Workbench card](#werkbank-karte), [Automation template](#automatisierungsvorlage).
 
-<a id="ubersicht"></a>**Overview** (*Übersicht*) · ✓ everyday word · administrators  
+<a id="ubersicht"></a>**Overview** (*Übersicht*) · ✓ everyday word · administration  
 The first page of the workbench – what needs doing in Ablago right now, with notices, status and inventory.  
 See also: [Workbench](#werkbank).
 
-<a id="paket"></a>**Package** (*Paket*) · ~ with explanation · administrators  
+<a id="paket"></a>**Package** (*Paket*) · ~ with explanation · administration  
 An installable bundle of folder types, views and examples from a package catalogue, e.g. "Basis". An update brings what is new or different in the package; whatever the administration changed itself stays. What is dropped or converted, the preview shows beforehand.  
 See also: [Package catalogue](#paketkatalog), [Expert mode](#expertenmodus), [Package runner](#paket-laufer), [Publisher](#herausgeber).
 
-<a id="paketkatalog"></a>**Package catalogue** (*Paketkatalog*) · ~ with explanation · administrators  
+<a id="paketkatalog"></a>**Package catalogue** (*Paketkatalog*) · ~ with explanation · administration  
 The list of packages a DMS can install (a file katalog.json on the internet). Ablago only queries the official catalogue at the push of a button ("Fetch catalogue", with installed packages "Look for new versions"). Further catalogues are entered in expert mode under "Further sources".  
 See also: [Package](#paket), [Expert mode](#expertenmodus), [What comes with it](#was-mitkommt).
 
 <a id="paket-laufer"></a>**Package runner** (*Paket-Läufer*) · ✗ technical term · advanced users  
-The part of Ablago that runs the code of packages – isolated in its own process, with limits for memory and time and only with the permissions an administrator confirmed during installation. The code only reaches the network and the internet at the addresses the package names – the preview shows this as "no access to network and internet" or "access to network/internet only to …". Its status is shown under Workbench → Packages → package in the section "Package runner".  
+The part of Ablago that runs the code of packages – isolated in its own process, with limits for memory and time and only with the permissions the administration confirmed during installation. The code only reaches the network and the internet at the addresses the package names – the preview shows this as "no access to network and internet" or "access to network/internet only to …". Its status is shown under Workbench → Packages → package in the section "Package runner".  
 See also: [Package](#paket), [Service account](#dienstkonto).
 
 <a id="passkey"></a>**Passkey** · ~ with explanation · everyone  
 Signing in without a password, with the fingerprint, face or PIN of a phone or computer (#811). Only works for the address of Ablago it was created under, and only over HTTPS. Several per person; also as a second factor and for signing in again.  
 See also: [Two-factor sign-in](#zwei-faktor-anmeldung).
 
-<a id="berechtigungen"></a>**Permissions** (*Berechtigungen*) · ✓ everyday word · administrators  
+<a id="berechtigungen"></a>**Permissions** (*Berechtigungen*) · ✓ everyday word · administration  
 Who may do what. On the folder type – create, read, edit, delete, see passwords – with a default plus rules; on the view – see, create, export – inherited by the sub-views. They don't apply to administrators.
 
-<a id="platzhalter"></a>**Placeholder** (*Platzhalter*) · ~ with explanation · administrators  
+<a id="platzhalter"></a>**Placeholder** (*Platzhalter*) · ~ with explanation · administration  
 A field or value in curly brackets that Ablago fills in when applying – such as {titel} or {kuendigung} in the title template, a combined field, an automation or an automation template. Below the text they are listed with understandable names to click, grouped by “General” and folder type; a click inserts them at the cursor.  
 See also: [Automation template](#automatisierungsvorlage).
 
-<a id="vorgabe"></a>**Preset** (*Vorgabe*) · ~ with explanation · administrators  
+<a id="vorgabe"></a>**Preset** (*Vorgabe*) · ~ with explanation · administration  
 A folder a package brings to keep – such as the contract types "Electricity" or "Rent" from the Contracts package, often with templates. Always comes along, carries the marking "Preset from the package …" and is otherwise an ordinary folder. Updates only bring new versions as long as nobody has changed it; whatever was deleted stays deleted. Unlike an example (invented data to try out, on request, removable).  
 See also: [Package](#paket), [Sample folder](#beispiel-mappe), [Template](#vorlage).
 
-<a id="storung"></a>**Problem** (*Störung*) · ✓ everyday word · administrators  
+<a id="storung"></a>**Problem** (*Störung*) · ✓ everyday word · administration  
 Fetching a mailbox is currently failing – shown in red in the area "Status" with "Failing since …" and the way to fix it. Once fetching works again, it becomes an earlier problem with "resolved on …", quiet and collapsed.  
 See also: [Mailbox](#postfach).
 
-<a id="herausgeber"></a>**Publisher** (*Herausgeber*) · ~ with explanation · administrators  
+<a id="herausgeber"></a>**Publisher** (*Herausgeber*) · ~ with explanation · administration  
 Who publishes a package, as a reversed domain, e.g. app.ablago for the official packages (#1084). It is shown next to the name, e.g. "Contracts · app.ablago". Ablago never replaces an installed package with one of the same ID from a different publisher.  
 See also: [Package](#paket), [Package catalogue](#paketkatalog).
 
-<a id="stichtag"></a>**Reference date** (*Stichtag*) · ~ with explanation · administrators  
+<a id="stichtag"></a>**Reference date** (*Stichtag*) · ~ with explanation · administration  
 The date field from which the period runs in archive mode – until 31.12. of its year plus the years. If it is empty, the folder's creation date counts or, with "doesn't expire yet", the period only starts once it is filled in.  
 See also: [Archive mode](#archivmodus).
 
-<a id="region"></a>**Region** · ~ with explanation · administrators  
+<a id="region"></a>**Region** · ~ with explanation · administration  
 Where the Library is at home – country, state and time zone (Workbench → Settings → Region). Public holidays, "today" for deadlines and all times of reminders, schedules and the Daily summary follow it.  
 See also: [Daily summary](#tagliche-zusammenfassung).
 
-<a id="fehler-nachstellen"></a>**Reproduce a problem** (*Fehler nachstellen*) · ~ with explanation · administrators  
-An administrator temporarily works under another user's account to see a problem. "Back to your own account" returns.
+<a id="fehler-nachstellen"></a>**Reproduce a problem** (*Fehler nachstellen*) · ~ with explanation · administration  
+Whoever administers Ablago temporarily works under another user's account to see a problem. "Back to your own account" returns.
 
-<a id="aufbewahrung-abgelaufen"></a>**Retention expired** (*Aufbewahrung abgelaufen*) · ✓ everyday word · administrators  
+<a id="aufbewahrung-abgelaufen"></a>**Retention expired** (*Aufbewahrung abgelaufen*) · ✓ everyday word · administration  
 The list of folders whose retention period has expired (Workbench → Users and security). Formerly "May go".
 
-<a id="rolle"></a>**Role** (*Rolle*) · ~ with explanation · administrators  
+<a id="rolle"></a>**Role** (*Rolle*) · ~ with explanation · administration  
 A group of users, e.g. "Parents". The basis for permission rules. Not to be confused with the system role.  
 See also: [System role](#systemrolle).
 
-<a id="regel"></a>**Rule** (*Regel*) · ~ with explanation · administrators  
+<a id="regel"></a>**Rule** (*Regel*) · ~ with explanation · administration  
 An if-then building block of the permissions – a condition, then grant or withdraw a permission, optionally with stop.
 
-<a id="paket-nach-zeitplan-ausfuhren"></a>**Run package on schedule** (*Paket nach Zeitplan ausführen*) · ~ with explanation · administrators  
+<a id="paket-nach-zeitplan-ausfuhren"></a>**Run package on schedule** (*Paket nach Zeitplan ausführen*) · ~ with explanation · administration  
 Then card of an automation with the trigger "Schedule" – it tells a package that its time has been reached (e.g. "Check contracts daily" at 5 a.m.) so that it recalculates something that depends only on the date. The package works with its own rights; an automation supplied with a package only calls its own package.  
 See also: [Package](#paket), [Calculated field](#berechnetes-feld), [Switched on straight away](#gleich-eingeschaltet).
 
-<a id="beispiel-mappe"></a>**Sample folder** (*Beispiel-Mappe*) · ✓ everyday word · administrators  
+<a id="beispiel-mappe"></a>**Sample folder** (*Beispiel-Mappe*) · ✓ everyday word · administration  
 A folder with invented data that a package creates on request when installing (tick "Create sample folders"), so you can see what belongs in a folder – to try out, not to keep. Unchanged examples can be removed again together with their documents. Unlike a preset.  
 See also: [Package](#paket), [Preset](#vorgabe), [Example Library](#beispiel-ablage), [Load test data](#lasttest-daten).
 
-<a id="suche-und-volltext"></a>**Search and full text** (*Suche und Volltext*) · ~ with explanation · administrators  
+<a id="suche-und-volltext"></a>**Search and full text** (*Suche und Volltext*) · ~ with explanation · administration  
 Former workbench area under Post and incoming for text recognition, archive version, typos and the way to the synonyms. Since version 0.318 the page is called "Text from PDF and text recognition" and is under Packages → Included with Ablago; archive version and other file types have their own pages there. Combined the former areas "Text recognition" and "Search".  
 See also: [Included with Ablago](#von-ablago-mitgeliefert).
 
-<a id="dienstkonto"></a>**Service account** (*Dienstkonto*) · ~ with explanation · administrators  
+<a id="dienstkonto"></a>**Service account** (*Dienstkonto*) · ~ with explanation · administration  
 The account with which a package with code works in Ablago, e.g. "Package Text recognition". It never signs in, isn't listed under Users, never deletes and only has the permissions from the package. In the history it appears where the package changed something.  
 See also: [Package runner](#paket-laufer), [User](#benutzer).
 
-<a id="anmeldeschutz"></a>**Sign-in protection** (*Anmeldeschutz*) · ~ with explanation · administrators  
+<a id="anmeldeschutz"></a>**Sign-in protection** (*Anmeldeschutz*) · ~ with explanation · administration  
 Lock after failed attempts, blocked IP addresses, requirements for two-factor sign-in and for passkeys, and sign-in via a provider.
 
 <a id="anmeldung-uber-einen-anbieter"></a>**Sign-in via a provider** (*Anmeldung über einen Anbieter*) · ~ with explanation · everyone  
 Signing in with someone else's account, e.g. Microsoft 365 (OpenID Connect).
 
-<a id="gleich-eingeschaltet"></a>**Switched on straight away** (*Gleich eingeschaltet*) · ~ with explanation · administrators  
-An automation supplied with a package whose switch the package sets to “on” when installing. All supplied automations are always created; the administrator chooses with the switches which run straight away. An update never changes on or off afterwards.  
+<a id="gleich-eingeschaltet"></a>**Switched on straight away** (*Gleich eingeschaltet*) · ~ with explanation · administration  
+An automation supplied with a package whose switch the package sets to “on” when installing. All supplied automations are always created; the administration chooses with the switches which run straight away. An update never changes on or off afterwards.  
 See also: [Package](#paket), [Run package on schedule](#paket-nach-zeitplan-ausfuhren).
 
-<a id="systemrolle"></a>**System role** (*Systemrolle*) · ~ with explanation · administrators  
-Whether a user is an administrator or a member. Only administrators get into the workbench.  
-See also: [Role](#rolle), [Administrator](#administrator).
+<a id="systemrolle"></a>**System role** (*Systemrolle*) · ~ with explanation · administration  
+The fixed role "Member" that every person has. Until  
+See also: [Role](#rolle), [Administration right](#verwaltungsrecht).
 
-<a id="vorlage"></a>**Template** (*Vorlage*) · ✓ everyday word · administrators  
+<a id="vorlage"></a>**Template** (*Vorlage*) · ✓ everyday word · administration  
 Plain text (Markdown) with placeholders such as {vertragsnummer}, e.g. a cancellation letter on a contract type. Packages bring templates with their presets; they are stored as a document in the folder's tab. No HTML, no images, links only https://. "Letter from template" (Folder ▾) turns it into a PDF letter with the folder's details.  
 See also: [Preset](#vorgabe), [Package](#paket), [Letter from template](#brief-aus-vorlage).
 
-<a id="testlauf"></a>**Test run** (*Testlauf*) · ~ with explanation · administrators  
+<a id="testlauf"></a>**Test run** (*Testlauf*) · ~ with explanation · administration  
 Checks which permissions a particular user ends up with.
 
-<a id="texterkennung"></a>**Text recognition** (*Texterkennung*) · ~ with explanation · administrators  
+<a id="texterkennung"></a>**Text recognition** (*Texterkennung*) · ~ with explanation · administration  
 Recognises text in images and scanned PDFs so that it becomes searchable.
 
-<a id="probelauf"></a>**Trial run** (*Probelauf*) · ~ with explanation · administrators  
+<a id="probelauf"></a>**Trial run** (*Probelauf*) · ~ with explanation · administration  
 Trying out an automation with a chosen folder without anything being changed or anyone being notified – Ablago only shows what would happen. For an automation template, “Try it out” opens the same dialog as on the folder, marked “Trial – nothing is created”, and then shows what the recipients would see. For packages that offer it, the tab is also called “Try out” – upload a document and see what the package would do with it (in trial mode the package may not write anything, the file is discarded afterwards).  
 See also: [Test run](#testlauf).
 
 <a id="zwei-faktor-anmeldung"></a>**Two-factor sign-in** (*Zwei-Faktor-Anmeldung*) · ~ with explanation · everyone  
 An additional code from an app when signing in.
 
-<a id="zum-wiederfinden-nutzen"></a>**Use to find existing folders** (*Zum Wiederfinden nutzen*) · ~ with explanation · administrators  
+<a id="zum-wiederfinden-nutzen"></a>**Use to find existing folders** (*Zum Wiederfinden nutzen*) · ~ with explanation · administration  
 Tick on a field (#938) – Ablago uses this value to find existing folders again in a document, e.g. customer number, contract number, invoice number or registration number. This results in suggestions with evidence ("How Ablago recognises it") and the warning if a folder already exists. Independent of "Unique".  
 See also: [Fill from document](#aus-dokument-fullen).
 
 <a id="benutzer"></a>**User** (*Benutzer*) · ✓ everyday word · everyone  
 An account with which someone signs in. Stored as a system folder in Ablago. People and companies you deal with (contacts) are not users, but ordinary folders of the folder type "Person" or "Organisation" from the package Basis.
 
-<a id="fassung"></a>**Version (of a setting)** (*Fassung*) · ~ with explanation · administrators  
+<a id="fassung"></a>**Version (of a setting)** (*Fassung*) · ~ with explanation · administration  
 A saved state of an entry in the Workbench – folder type (with its permission rules), view, number sequence, stamp template, mailbox, package settings or automation – with the time, who saved it (a person, a package with its version, an automation, an update of Ablago) and a readable list of changes. Every save creates a version; the same person within 10 minutes stays one. Two versions can be compared and an earlier one restored – which is itself a new version. When an entry is deleted, its last version stays with a deletion note as a record.  
 See also: [Version](#version), [Version of Ablago](#version-von-ablago).
 
-<a id="was-ablago-darf"></a>**What Ablago may do** (*Was Ablago darf*) · ~ with explanation · administrators  
+<a id="was-ablago-darf"></a>**What Ablago may do** (*Was Ablago darf*) · ~ with explanation · administration  
 Two answers for the whole installation – which packages Ablago may use (none, templates only, also helpers that only work here, also helpers that use services on the network) and how much it does on its own (nothing, recognise and propose, do everything). Ablago keeps to this in the server and no longer asks each time within this limit. What comes with Ablago, such as text recognition, works with every answer. Shown as a card at the top of the workbench overview; raising it needs a fresh sign-in.  
 See also: [Package](#paket), [Overview](#ubersicht).
 
-<a id="was-mitkommt"></a>**What comes with it** (*Was mitkommt*) · ✓ everyday word · administrators  
+<a id="was-mitkommt"></a>**What comes with it** (*Was mitkommt*) · ✓ everyday word · administration  
 Everything a package brings – folder types, views, included folders, examples, word lists, automations, automation templates, actions in the "Folder" menu, settings, permissions and network – in the same order as in the catalogue. Shown on the package page and in the preview; on an update, new things are marked "new in this version". Plus the quick guide "How to use it", which Ablago shows once right after the installation.  
 See also: [Package](#paket), [Package catalogue](#paketkatalog).
 
-<a id="werkbank-karte"></a>**Workbench card** (*Werkbank-Karte*) · ~ with explanation · administrators  
+<a id="werkbank-karte"></a>**Workbench card** (*Werkbank-Karte*) · ~ with explanation · administration  
 Card of an automation that concerns the operation of Ablago instead of a folder – When "Error reported", "Log message", "New version available" and Then "Start a backup". The system account "Automation" has precisely defined Workbench permissions for them; only someone who manages the area themselves may set them up.  
 See also: [Otherwise](#sonst), [Backup](#sicherung).
 
@@ -567,11 +576,11 @@ See also: [Otherwise](#sonst), [Backup](#sicherung).
 <a id="api"></a>**API** · ✗ technical term · advanced users  
 The interface through which programs work with Ablago. Access with a personal API key.
 
-<a id="sicherung"></a>**Backup** (*Sicherung*) · ✓ everyday word · administrators  
+<a id="sicherung"></a>**Backup** (*Sicherung*) · ✓ everyday word · administration  
 An encrypted complete backup that can be restored in Ablago. Not an export – not readable without Ablago. With an off-site destination it exists locally, at the destination or in both places; Ablago first fetches an "off-site only" backup back before downloading, checking or restoring it.  
 See also: [Restore](#wiederherstellen), [Test restore](#probe-wiederherstellung), [Full export](#vollexport).
 
-<a id="eingebautes-werkzeug"></a>**Built-in tool** (*Eingebautes Werkzeug*) · ~ with explanation · administrators  
+<a id="eingebautes-werkzeug"></a>**Built-in tool** (*Eingebautes Werkzeug*) · ~ with explanation · administration  
 A program that the Ablago image includes and that Ablago calls itself – for reading PDFs (Poppler) and for editing PDFs (qpdf). The workbench only mentions it if one is missing, then with what follows and what helps (Text from PDF and text recognition, System health).  
 See also: [System health](#systemzustand).
 
@@ -581,68 +590,68 @@ The command "dms" in the container for emergencies and operation.
 <a id="debug-modus"></a>**Debug mode** (*Debug-Modus*) · ✗ technical term · advanced users  
 A more detailed technical log for troubleshooting.
 
-<a id="notfallkontakt"></a>**Emergency contact** (*Notfallkontakt*) · ✓ everyday word · administrators  
+<a id="notfallkontakt"></a>**Emergency contact** (*Notfallkontakt*) · ✓ everyday word · administration  
 A person you trust who should be asked in an emergency. They appear on the emergency sheet and get a short info email, but no access.  
 See also: [Emergency sheet](#notfallblatt).
 
-<a id="notfallblatt"></a>**Emergency sheet** (*Notfallblatt*) · ✓ everyday word · administrators  
+<a id="notfallblatt"></a>**Emergency sheet** (*Notfallblatt*) · ✓ everyday word · administration  
 A PDF with the key and instructions for restoring.
 
 <a id="meine-daten-exportieren"></a>**Export my data** (*Meine Daten exportieren*) · ✓ everyday word · everyone  
 A user downloads their own data under My account.
 
-<a id="fingerabdruck"></a>**Fingerprint** (*Fingerabdruck*) · ~ with explanation · administrators  
+<a id="fingerabdruck"></a>**Fingerprint** (*Fingerabdruck*) · ~ with explanation · administration  
 A short check code by which you recognise a key.
 
-<a id="vollexport"></a>**Full export** (*Vollexport*) · ~ with explanation · administrators  
+<a id="vollexport"></a>**Full export** (*Vollexport*) · ~ with explanation · administration  
 All data in open formats, readable even without Ablago – so that nobody is tied to Ablago.
 
-<a id="haushalt"></a>**Household** (*Haushalt*) · ✓ everyday word · administrators  
+<a id="haushalt"></a>**Household** (*Haushalt*) · ✓ everyday word · administration  
 The level under "Customise the workbench" for a household that sets up more itself – folder types, automations, post and search. Since 04.11.2026 the whole installation is neutrally called "Library" (Ablage); "Mandant" only appears in the code.  
 See also: [Business](#betrieb), [Customise the workbench](#werkbank-anpassen), [Library](#ablage).
 
-<a id="auftrag"></a>**Job** (*Auftrag*) · ✗ technical term · administrators  
+<a id="auftrag"></a>**Job** (*Auftrag*) · ✗ technical term · administration  
 Work that Ablago does in the background and whose progress you can see, e.g. creating load test data, full export, assigning numbers retrospectively. Only one job runs at a time. Work for people is called a task.
 
-<a id="schlussel"></a>**Key** (*Schlüssel*) · ~ with explanation · administrators  
+<a id="schlussel"></a>**Key** (*Schlüssel*) · ~ with explanation · administration  
 The secret key with which password fields and backups are encrypted. It is never in the database. The fixed name of a field, on the other hand, is called identifier.  
 See also: [Fingerprint](#fingerabdruck), [Emergency sheet](#notfallblatt).
 
-<a id="lasttest-daten"></a>**Load test data** (*Lasttest-Daten*) · ✓ everyday word · administrators  
+<a id="lasttest-daten"></a>**Load test data** (*Lasttest-Daten*) · ✓ everyday word · administration  
 Many generated folders with random values for load tests and measurements, only at the level "Everything". Formerly "demo data". To see what a filled Library looks like, use the example Library.
 
 <a id="protokoll"></a>**Log** (*Protokoll*) · ~ with explanation · advanced users  
 The server's running operating log with modules and levels (Workbench → Log). A folder's story, on the other hand, is called history.  
 See also: [History](#historie).
 
-<a id="wartungsmodus"></a>**Maintenance mode** (*Wartungsmodus*) · ~ with explanation · administrators  
+<a id="wartungsmodus"></a>**Maintenance mode** (*Wartungsmodus*) · ~ with explanation · administration  
 A temporary lock for users with an announcement, e.g. during a restore.
 
-<a id="wartungsoperationen"></a>**Maintenance operations** (*Wartungsoperationen*) · ✗ technical term · administrators  
+<a id="wartungsoperationen"></a>**Maintenance operations** (*Wartungsoperationen*) · ✗ technical term · administration  
 One-off upkeep work, e.g. assigning numbers retrospectively.
 
-<a id="gemeldete-fehler"></a>**Reported problems** (*Gemeldete Fehler*) · ✓ everyday word · administrators  
+<a id="gemeldete-fehler"></a>**Reported problems** (*Gemeldete Fehler*) · ✓ everyday word · administration  
 Problems that users have submitted via "Report a problem" (Workbench → Reported problems).
 
-<a id="wiederherstellen"></a>**Restore** (*Wiederherstellen*) · ✓ everyday word · administrators  
+<a id="wiederherstellen"></a>**Restore** (*Wiederherstellen*) · ✓ everyday word · administration  
 Restoring a backup in Ablago.
 
-<a id="einrichtungscode"></a>**Setup code** (*Einrichtungscode*) · ~ with explanation · administrators  
+<a id="einrichtungscode"></a>**Setup code** (*Einrichtungscode*) · ~ with explanation · administration  
 The code from the container's log that unlocks the setup.
 
-<a id="einrichtungsassistent"></a>**Setup wizard** (*Einrichtungsassistent*) · ✓ everyday word · administrators  
+<a id="einrichtungsassistent"></a>**Setup wizard** (*Einrichtungsassistent*) · ✓ everyday word · administration  
 The steps when Ablago is started for the first time.  
 See also: [Setup code](#einrichtungscode).
 
-<a id="speicherplatz"></a>**Storage space** (*Speicherplatz*) · ✓ everyday word · administrators  
+<a id="speicherplatz"></a>**Storage space** (*Speicherplatz*) · ✓ everyday word · administration  
 How full the data folders are, with thresholds for warnings (under system health).  
 See also: [System health](#systemzustand).
 
-<a id="systemzustand"></a>**System health** (*Systemzustand*) · ~ with explanation · administrators  
+<a id="systemzustand"></a>**System health** (*Systemzustand*) · ~ with explanation · administration  
 How the server is doing right now – storage space with warning thresholds, shrinking large PDFs and the load of CPU, memory and network (Workbench → Maintenance and troubleshooting → system health). It means the state in operation, not the configuration.  
 See also: [Storage space](#speicherplatz).
 
-<a id="probe-wiederherstellung"></a>**Test restore** (*Probe-Wiederherstellung*) · ~ with explanation · administrators  
+<a id="probe-wiederherstellung"></a>**Test restore** (*Probe-Wiederherstellung*) · ~ with explanation · administration  
 Checks a backup without touching the real data.
 
 <a id="version-von-ablago"></a>**Version of Ablago** (*Version von Ablago*) · ✓ everyday word · everyone  
