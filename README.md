@@ -50,7 +50,7 @@ Ob es zu dir passt, zeigt [Ist Ablago etwas für mich?](https://help.ablago.app/
 
 Ablago ist auf Datenschutz ausgelegt (Art. 25 DSGVO) – für die Daten deiner Familie genauso wie für Mieter und Kunden:
 
-- **Keine Telemetrie:** Ablago sendet keine Nutzungsdaten, auch keine anonymen und auch nicht regelmäßig. Von sich aus baut es keine Verbindung ins Internet auf; den Versionsabgleich mit GitHub startest du selbst per Knopfdruck.
+- **Keine Telemetrie:** Ablago sendet keine Nutzungsdaten, auch keine anonymen und auch nicht regelmäßig. Von sich aus baut es keine Verbindung ins Internet auf: Den Versionsabgleich mit GitHub startest du selbst per Knopfdruck, den Paketkatalog holt es, wenn du Pakete suchst. Dienste im Netz, etwa einen KI-Helfer, nutzt es nur, wenn du unter **Was Ablago darf** Helfer mit Internet erlaubst und ein solches Paket mit seiner Adresse einrichtest. Ohne eingetragene Adresse geht kein Inhalt hinaus.
 - **Selbst gehostet:** Deine Unterlagen liegen auf deinem Gerät – kein Tracking, keine Werbung, keine KI im Kern. KI-Funktionen kommen als Pakete und laufen lokal; ein externer KI-Dienst wird nur angebunden, wenn du ihn ausdrücklich als Paket installierst. Wer was sieht, regeln Rechte je Mappentyp.
 - **Auskunft nach Art. 15:** Alles zu einem Mieter, Kunden oder Kontakt als ZIP mit Deckblatt – geprüft, geschwärzt, mit Nachweis.
 - **Aufbewahren, sperren, löschen:** Archivmodus mit Löschsperre bis Fristende, die Liste „Aufbewahrung abgelaufen“ und ein Papierkorb – Bausteine für dein Löschkonzept, mit Vorlage.
@@ -64,7 +64,7 @@ Software allein macht noch keinen Datenschutz – dazu gehören deine Abläufe. 
 | --- | --- |
 | einen Heimserver mit **umbrelOS, ZimaOS oder CasaOS** | aus dem [Ablago App Store](https://github.com/motom001/dms-appstore) mit einem Klick: [umbrelOS](https://help.ablago.app/installieren/aktuell/umbrel/), [ZimaOS](https://help.ablago.app/installieren/aktuell/zimaos/), [CasaOS](https://help.ablago.app/installieren/aktuell/casaos/) |
 | ein **NAS** von Synology, UGREEN, QNAP, TrueNAS oder Unraid | eine fertige Vorlage in die Docker-Oberfläche einfügen: [Anleitungen](https://help.ablago.app/installieren/aktuell/) |
-| einen **PC, Raspberry Pi oder Server mit Docker** | [Docker Compose](https://help.ablago.app/installieren/aktuell/docker/) oder, zum Ausprobieren, [ein einziger Container](https://help.ablago.app/installieren/aktuell/komplett/) |
+| einen **PC, Raspberry Pi oder Server mit Docker** | [ein einziger Container](https://help.ablago.app/installieren/aktuell/komplett/), für Fortgeschrittene [zwei Container mit Docker Compose](https://help.ablago.app/installieren/aktuell/docker/) |
 | **keinen eigenen Server** | [Ohne eigenen Server: Ablago bei einem Anbieter](https://help.ablago.app/installieren/aktuell/anbieter/) – drei Wege und eine Checkliste, worauf du beim Anbieter achtest |
 
 Alle Wege im Überblick: **[Wie komme ich an ein DMS?](https://help.ablago.app/installieren/aktuell/)**
@@ -97,11 +97,12 @@ In Ablago führt **Hilfe** im Menü unter dem eigenen Namen dorthin. Was in welc
 
 ## Schnellstart mit Docker Compose
 
-Das Image `ghcr.io/motom001/dms` ist öffentlich – eine Anmeldung bei der Registry ist nicht nötig.
+Die Images unter `ghcr.io/motom001` sind öffentlich – eine Anmeldung bei der Registry ist nicht nötig.
 
-1. Die Vorlage [`deploy/nas/docker-compose.yml`](deploy/nas/docker-compose.yml) als Compose-Projekt anlegen und die Pfade anpassen (Ordner `postgres`, `files`, `geheim` und `sicherung`).
-2. Daneben eine Datei `.env` mit `DB_PASSWORD=<langes zufälliges Passwort>` ablegen.
-3. Starten und `http://<NAS>:8080` aufrufen. Ein Assistent führt durch die Einrichtung: Einrichtungscode (steht im Protokoll des Containers und in `geheim/EINRICHTUNGSCODE`), Datenbank, dann **Neu einrichten** oder **Aus einer Sicherung wiederherstellen**, Name deiner Ablage, Administrator, erster Benutzer, Schlüssel und Notfallblatt.
+1. Die Vorlage [`deploy/komplett/docker-compose.yml`](deploy/komplett/docker-compose.yml) als Compose-Projekt anlegen: **ein Container** mit Ablago und Datenbank, ohne Passwort. Die Ordner `files`, `geheim`, `sicherung` und `postgres` legt sie neben sich an; eigene Pfade trägst du dort ein.
+2. Starten und `http://<NAS>:8080` aufrufen. Ein Assistent führt durch die Einrichtung: Einrichtungscode (steht im Protokoll des Containers und in `geheim/EINRICHTUNGSCODE`), dann **Neu einrichten** oder **Aus einer Sicherung wiederherstellen**, Name deiner Ablage, dein Konto, Schlüssel und Notfallblatt.
+
+Für Fortgeschrittene gibt es **zwei Container** (Ablago und `postgres:18` getrennt): Vorlage [`deploy/nas/docker-compose.yml`](deploy/nas/docker-compose.yml) mit einer `.env` daneben, die `DB_PASSWORD=<langes zufälliges Passwort>` enthält. Was beide Wege unterscheidet: [Ein oder zwei Container?](https://help.ablago.app/installieren/aktuell/#ein-oder-zwei-container)
 
 Welches Image-Tag (gilt ebenso für `ghcr.io/motom001/dms-komplett`):
 

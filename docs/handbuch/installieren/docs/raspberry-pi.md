@@ -324,7 +324,7 @@ Lass das Fenster offen, du brauchst den **Einrichtungscode** gleich. Das Skript 
     docker compose logs app | grep -A1 Einrichtungscode
     ```
 
-    Zum Ausprobieren geht auch [ein Container (dms-komplett)](komplett.md) – für den Dauerbetrieb empfehlen wir zwei, siehe [Ein oder zwei Container?](index.md#ein-oder-zwei-container).
+    Es geht auch mit [einem Container (dms-komplett)](komplett.md), ohne Passwort für die Datenbank, siehe [Ein oder zwei Container?](index.md#ein-oder-zwei-container).
 
 ## 6. Im Browser einrichten { #im-browser-einrichten }
 

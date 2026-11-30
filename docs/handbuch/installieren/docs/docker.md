@@ -5,7 +5,7 @@
 
 Diese Seite gilt für jedes Gerät ohne eigene Anleitung; eigene Seiten gibt es für einen [PC mit Linux](linux.md), den [Raspberry Pi](raspberry-pi.md), [Windows](windows.md) und [Proxmox und Co.](proxmox.md). Ablago braucht **Docker mit Docker Compose**. Die Images sind öffentlich (amd64 und arm64), eine Anmeldung bei der Registry ist nicht nötig.
 
-Empfohlen sind **zwei Container** (Ablago und PostgreSQL); die Gegenüberstellung steht unter [Ein oder zwei Container?](index.md#ein-oder-zwei-container). Wer nur ausprobieren will oder nur einen Container betreiben kann, nimmt [dms-komplett](komplett.md).
+Hier geht es um **zwei Container** (Ablago und PostgreSQL getrennt), den Weg für Fortgeschrittene. Für den Anfang empfehlen wir [einen Container: dms-komplett](komplett.md); die Gegenüberstellung steht unter [Ein oder zwei Container?](index.md#ein-oder-zwei-container).
 
 ## Mit der Kommandozeile
 
