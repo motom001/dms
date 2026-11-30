@@ -678,7 +678,7 @@
   "daten.text": "The package only reads what you tick here – on your behalf and only as long as you manage the area yourself. It never gets passwords or other secrets.",
   "daten.einrichtung": "Read setup",
   "daten.nachweise": "Read evidence",
-  "daten.nachweise.hinweis": "Contains users and failed sign-ins – restrict the folder type in which the package files them.",
+  "daten.nachweise.hinweis": "Contains users and failed sign-ins. Consider who should read the folder type in which the package files them – you set that in its permissions.",
   "daten.wirkt-nicht": "Ticked but not in effect: {person} no longer manages this area. Tick it again if you manage it.",
   "daten.nicht-erlaubt": "Only for people who manage this area",
   "daten.nicht-erlaubt.gesamt": "Only with full administration",
