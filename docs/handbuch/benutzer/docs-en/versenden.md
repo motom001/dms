@@ -20,9 +20,9 @@ The sender is Ablago's address; the recipient's **replies** go to your email add
 
 Ablago files every email sent as [post](post.md#versendete-e-mails) – with recipients, subject, message, date and the attachments, assigned to the folder it came from. You find it under **Post → Sent**. The folder's [history](zusammenarbeit.md#historie) lists it with a link. The attachments don't take up any extra storage space.
 
-If it says "Sending email is not set up", an administrator first has to set it up in the workbench.
+If it says "Sending email is not set up", whoever administers Ablago first has to set it up in the workbench.
 
-Sending passes data out of Ablago like an export or a download. That's why **Send by email** and **Export as PDF** are only available for folders you see in at least one view with the export permission. If both are missing from the menu, the administrator hasn't given you this permission – then you can't download the documents either (see [Without the export permission](dokumente.md#ohne-exportrecht)).
+Sending passes data out of Ablago like an export or a download. That's why **Send by email** and **Export as PDF** are only available for folders you see in at least one view with the export permission. If both are missing from the menu, whoever administers Ablago hasn't given you this permission – then you can't download the documents either (see [Without the export permission](dokumente.md#ohne-exportrecht)).
 
 ## Several folders by email {#mehrere-mappen-per-e-mail}
 
@@ -60,7 +60,7 @@ In all these places you can additionally [share PDFs shrunk](#verkleinert-weiter
 
 This is how you do it:
 
-1. Choose a **template**, e.g. "Copy for …", "Only for presentation to …", "Draft" or "Confidential". The administrator sets the templates.
+1. Choose a **template**, e.g. "Copy for …", "Only for presentation to …", "Draft" or "Confidential". Whoever administers Ablago sets the templates.
 2. Enter the **recipient** – they appear where `{empfänger}` is in the text. When sending by email without this, the addresses under **To** are the recipient.
 3. If needed, change the **text** (also multi-line), the **position** (diagonally across the page as a watermark, header, footer, top right corner or a small **stamp** with a frame), the **opacity** and whether the stamp goes on **all pages** or **only the first**. From 80 % opacity, Ablago points out that the stamp may cover content.
 4. **Like ink – text underneath stays readable** (usually already switched on): the stamp only tints, black stays black – so amounts and dates underneath stay readable. You add page numbers and the archive number as placeholders in the text, e.g. "Page {seite} of {seiten}" or "{archivnummer}".
@@ -83,7 +83,7 @@ Good to know:
 - **PDFs** and **images** (JPEG, PNG) can be stamped. An image becomes a PDF with one page ("ID.jpg" → "ID.pdf"). Other files (e.g. Word) go along unstamped when sending and in the export; downloading them individually with a stamp is not possible.
 - Encrypted PDFs cannot be stamped.
 - The folder's [history](zusammenarbeit.md#historie) records every sharing with a stamp, e.g. "shared: with stamp "Copy for Müller Property Management – 01.11.2026" to Müller Property Management (downloaded: ID.pdf)". That way you can later prove who received which copy. For emails, the stamp is noted in the email's entry; the stamped copy is in the [post](post.md#versendete-e-mails).
-- **Suggestion and requirement:** for some folder types the administrator suggests a stamp – then **With stamp** is already ticked. If the stamp is **required**, it can't be deselected: documents of this folder type are then only available via **Download with stamp**; downloading several documents at once is switched off there.
+- **Suggestion and requirement:** for some folder types whoever administers Ablago suggests a stamp – then **With stamp** is already ticked. If the stamp is **required**, it can't be deselected: documents of this folder type are then only available via **Download with stamp**; downloading several documents at once is switched off there.
 - **Viewing** in Ablago always shows the original.
 
 !!! note "How safe is the stamp?"

@@ -179,7 +179,7 @@ Three steps; the commands are in boxes to copy. After each box, wait until `lena
 sudo apt update && sudo apt full-upgrade -y
 ```
 
-`sudo` means: run as administrator. The first time, the Pi asks for your password (again with nothing shown while typing). This takes a few minutes.
+`sudo` means: run in administration mode. The first time, the Pi asks for your password (again with nothing shown while typing). This takes a few minutes.
 
 **Official guide:** [Updating Raspberry Pi OS](https://www.raspberrypi.com/documentation/computers/os.html)
 
@@ -344,7 +344,7 @@ Leave the window open; you'll need the **setup code** (*Einrichtungscode*) in a 
 
     ![Adding packages in the setup wizard](bilder/einrichtung-pakete.png)
 
-5. **Sign in:** at the end you sign in with the administrator you created in the wizard.
+5. **Sign in:** at the end you sign in with whoever administers Ablago you created in the wizard.
 
     ![Sign-in](bilder/anmelden.png)
 

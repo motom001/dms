@@ -1,6 +1,6 @@
 # Packages with code {#pakete-mit-code}
 
-Besides folder types and views, a package can bring **code**: a WebAssembly module that reacts to events in Ablago (new post, uploaded document, finished full text, changed settings) and carries out actions from the Workbench. Ablago runs it in the **package runner** – sealed off and only with the permissions the administrator confirmed at installation.
+Besides folder types and views, a package can bring **code**: a WebAssembly module that reacts to events in Ablago (new post, uploaded document, finished full text, changed settings) and carries out actions from the Workbench. Ablago runs it in the **package runner** – sealed off and only with the permissions the administration confirmed at installation.
 
 This page describes the interface ("Ablago package ABI 1"). How a package is built and how it gets into the catalogue is under [Developing packages](pakete.md). The keys and event names are German in every language.
 
@@ -31,7 +31,7 @@ Besides events and the [API v1](#nutzliche-endpunkte-der-api-v1), the core offer
 - **WebAssembly, no Node, no Python:** the package supplies a built module `code/modul.wasm` (WASI Preview 1, 32 bit). You put the source code next to it under `code/` – Ablago doesn't read it, but it belongs in the pull request (licence, review).
 - **The load-bearing boundary is WebAssembly:** the module can only read and write its own memory and only call the functions the runner gives it: a small WASI layer (time, randomness, output to the log) and the functions under `dms`. There is no file system, network or programs in this layer – file and network calls from WASI end with an error. It reads files of its own package with `dms.datei` (from the runner's memory, not from disk), it only reaches the network with `dms.netz` and only at the addresses from the manifest. Every function checks pointers and lengths against the module's memory.
 - **A process of its own as the second layer:** the package runner is a child process of Ablago without its environment variables (no database address, no keys). Every call runs in a fresh worker with limits for memory, time and simultaneous calls. In operation the runner additionally starts under Node's permission model (only read its own program folder, write nothing, start no programs). It allows the network with `--allow-net` – since Node 25 the model blocks it otherwise, and every request of a package failed with "fetch failed"; which addresses a package may reach, the runner checks itself (see [Network calls in the log](#netzprotokoll)). If a request fails, the message names the cause, e.g. "Netzfehler: fetch failed (No connection to 2001:db8::1 – network without IPv6?)". According to Node, the permission model is a seat belt and **no protection against malicious code** – it only takes effect if someone breaks out of the WebAssembly environment, and is meant to limit the damage then.
-- **Service account:** for every package with code, Ablago creates a **service account** ("Package *name*"). It never signs in, doesn't appear in user management and has an API key that never leaves Ablago. All the package's requests to the API run with this account – with the permissions from the manifest, not with roles or views. A service account may never delete, never sees passwords and users, and can't send emails. It appears in the history with its name. The service account has the system role **Package** (#673): with rules on the folder type that name this role, an administrator can restrict the confirmed permissions further (never extend them) – e.g. "Packages don't read health folders". So expect that a request for a type your manifest names may still get 404 or 403.
+- **Service account:** for every package with code, Ablago creates a **service account** ("Package *name*"). It never signs in, doesn't appear in user management and has an API key that never leaves Ablago. All the package's requests to the API run with this account – with the permissions from the manifest, not with roles or views. A service account may never delete, never sees passwords and users, and can't send emails. It appears in the history with its name. The service account has the system role **Package** (#673): with rules on the folder type that name this role, the administration can restrict the confirmed permissions further (never extend them) – e.g. "Packages don't read health folders". So expect that a request for a type your manifest names may still get 404 or 403.
 
 ## In the manifest { #im-manifest }
 
@@ -77,7 +77,7 @@ code:
   ```
 
 - **Network/internet (`netz`):** only `https://`, without credentials. The runner doesn't follow redirects. The preview shows "no access to network and internet" or "Access to network/internet only to: …" (#449). Addresses from `netz` are for services on the internet: if the name points to an address in the home network, to the computer itself or to a metadata address, the runner refuses the request (#1628, checked when connecting, as with "Call URL"). Services in the home network only work through the service address.
-- **Service address as a setting** (since 0.124.0): instead of a fixed address in `netz`, a package can require a setting of type `adresse` – for instance for an AI service that every household runs somewhere else. The administrator enters it and confirms a notice when saving; only then does the runner allow network access there (and to paths below), also with `http://` (services in the home network). At most one per package, only in a section, **without** `standard` – at most with `beispiel`, which appears in the empty field:
+- **Service address as a setting** (since 0.124.0): instead of a fixed address in `netz`, a package can require a setting of type `adresse` – for instance for an AI service that every household runs somewhere else. The administration enters it and confirms a notice when saving; only then does the runner allow network access there (and to paths below), also with `http://` (services in the home network). At most one per package, only in a section, **without** `standard` – at most with `beispiel`, which appears in the empty field:
 
   ```yaml
   einstellungen:
@@ -87,8 +87,8 @@ code:
         - { schluessel: schluessel, name: Schlüssel, typ: geheim }
   ```
 
-  The preview at installation names the setting under "Access to network/internet only to: …"; if an update adds or drops an address setting, the administrator has to confirm again. The package reads the address from `einstellungen` like any setting.
-- At **installation**, Ablago shows these permissions and has them confirmed; the events are shown there as a sub-list with a link into the Administrator manual. If permissions or addresses change in an update, the administrator has to confirm again.
+  The preview at installation names the setting under "Access to network/internet only to: …"; if an update adds or drops an address setting, the administration has to confirm again. The package reads the address from `einstellungen` like any setting.
+- At **installation**, Ablago shows these permissions and has them confirmed; the events are shown there as a sub-list with a link into the Administrator manual. If permissions or addresses change in an update, the administration has to confirm again.
 
 ## Events { #ereignisse }
 
@@ -100,7 +100,7 @@ Since #724 all events come from the core's one event catalogue and outbox ([Arch
 | `dokument.hochgeladen` | Every new document: uploading (interface, API, intake channels) and the new documents when **splitting a PDF**, **merging** and **splitting post**. A new version of an existing document is not a new document. | `dokument`, `mappe`, `name`, `mime`, `groesse`, `volltextGeplant` (whether Ablago's text recognition is still running) |
 | `volltext.fertig` | **Full text ready.** A document's full text is settled – after the core's step (text layer of the PDF, up to 0.133 also the built-in text recognition), from a package, via the API or taken over (since 0.120.0). Since 0.133.0 for **every** document read, **also without text** (`text: false`) – see below. For packages with `dms:vektoren`, Ablago also sends it afterwards for the existing stock (`nachberechnung: true`). | `dokument`, `mappe`, `quelle`, `text`, `mime`, `seiten`, if applicable `seitenOhneText`, `neu`, `paket`, `nachberechnung` |
 | `texterkennung.fertig` | **Deprecated** (stays for packages from before 0.133.0): since #724 the core no longer reports it itself. A package that has subscribed to it gets the full text of the built-in text recognition (`volltext.fertig` with `quelle: kern`) under this name, with the same data and `seiten`. New packages take `volltext.fertig`. |
-| `paket.einstellungen_geaendert` | An administrator has saved the package's settings | `felder` (changed keys) |
+| `paket.einstellungen_geaendert` | The administration has saved the package's settings | `felder` (changed keys) |
 | `datei.umwandeln` | Since 0.137.0, only with `dms:umwandeln`: a file of a type from `code.umwandeln` needs a version – see [Converting files](#dateien-umwandeln) | `dokument`, `mappe`, `name`, `mime`, `groesse`, `sha256` |
 | `datei.volltext` | Since 0.145.0, only with `dms:volltext`: a file of a type from `code.volltext` needs its full text – see [Supplying full text](#volltext-liefern) | `dokument`, `mappe`, `name`, `mime`, `groesse`, `sha256`, if applicable `neu` |
 | `datei.archivfassung` | Since 0.149.0, only with `dms:archivfassung`: a document of a type from `code.archivfassung.typen` has settled full text and needs its archive version – see [Storing an archive version](#archivfassung) | `dokument`, `mappe`, `name`, `mime`, `groesse`, `sha256`, `quelle`, if applicable `lesefassung`, `seiten`, `textebene`, `wortpositionen`, `sprache`, `signiert`, `erechnung`, `formular`, `extern`, `zeitzone` (since 0.221.0), if applicable `neu` |
@@ -124,7 +124,7 @@ Since 0.133.0 (#458) the core only reads the **text layer** of PDFs (poppler); a
 | `neu` | `true` if someone has the full text **explicitly regenerated** (Workbench → Maintenance → Maintenance operations → *Regenerate full text → For all documents*, *Regenerate* on the document, *Restart* in the jobs). A text recognition then also re-recognises documents with text. |
 | `fassung`, `original` | Since 0.137.0: the document is a file the core doesn't read itself; it read its [converted version](#dateien-umwandeln). Then `fassung: true`, `mime` is the version's type (PDF, PNG or JPEG) and `original` the document's type (e.g. `image/tiff`). Pages (`/seiten/{nr}/scan`) come from the version – a text recognition needn't take anything further into account. |
 
-**Who gets it without text:** packages with the interface `dms:texterkennung` and packages whose manifest requires at least `dms: ">=0.133.0"`. Older packages (e.g. for vectors) still only get it with text. A package never gets the event about a full text it wrote itself. A document isn't reported if the core couldn't read it (error, skipped, e.g. password or file type) or an administrator cancelled.
+**Who gets it without text:** packages with the interface `dms:texterkennung` and packages whose manifest requires at least `dms: ">=0.133.0"`. Older packages (e.g. for vectors) still only get it with text. A package never gets the event about a full text it wrote itself. A document isn't reported if the core couldn't read it (error, skipped, e.g. password or file type) or the administration cancelled.
 
 **Repetition:** like every event (1, 5, 30, 120, 360 minutes). With a package with `dms:texterkennung`, the document shows "waiting for text recognition" meanwhile; if the runner gives up, it shows *error* with the package's message and can be restarted in the Workbench.
 
@@ -227,7 +227,7 @@ All functions are synchronous; pointers and lengths refer to the imported memory
 | `antwort_lesen(ziel, max)` | copies the last answer, returns the number of bytes. |
 | `speicher_lesen(schluessel, len)` | length or `-1`: a value from the **package's storage** (text per key, together at most 64 KB; stays between calls and updates). |
 | `speicher_schreiben(schluessel, len, wert, wlen)` | `0` or `-1`. |
-| `ergebnis(text, len)` | short text for the overview (for actions: the answer the administrator sees). With an error code, since 0.124.0 the text is the error message (otherwise "The package reports error n"). |
+| `ergebnis(text, len)` | short text for the overview (for actions: the answer the administration sees). With an error code, since 0.124.0 the text is the error message (otherwise "The package reports error n"). |
 | `log(stufe, text, len)` | line in the package's log (`0` debug, `1` info, `2` warning, `3` error), shown in the package's activity (at most 60 lines per hour). `stdout`/`stderr` land there too. |
 
 ### Limits { #grenzen }
@@ -249,7 +249,7 @@ A package that breaks the limits doesn't affect Ablago; the call is cancelled an
 
 The runner records every call of `netz` or `netz_strom` (#807) – in the package's activity in the Workbench (#1003, with the call) and as a total per call in Ablago's log (level *info*, "Paket *id*: Netzaufrufe" with `anfragen`, `abgelehnt`, `hosts`, `hin`, `zurueck`). Per entry: time, method, **host with port**, bytes sent (body) and received (for `netz_strom` all chunks read with `netz_weiter`), status or "no response". Identical requests (method, host, status) within a call and in quick succession (within one minute, also across calls) share **one** entry with a count. Blocked addresses appear as a warning, as does a method that doesn't match `^[A-Z]{1,10}$` (after upper-casing; default `GET`) – it isn't executed and appears as `?` in the log. **Never** path, query, credentials, headers or content – keys still belong in headers (`kopf`), not in the address. A package doesn't have to do anything for this.
 
-**Measurement (#565):** In addition the runner times the network calls of each call – time to response (header) and in total, bytes, errors (no response, status 5xx), timeouts – and returns the totals to Ablago with the result (`messung` in the message `ergebnis`). Ablago shows this in the Workbench under System health → External services and with the package; an AI package (see below) counts as *AI service*, any other as *network of a package*. For responses with `content-type` JSON, NDJSON or `text/event-stream` the runner reads the **tokens** from `usage` (names as with OpenAI, Anthropic, Ollama and Gemini: `prompt_tokens`/`completion_tokens`, `input_tokens`/`output_tokens`, `prompt_eval_count`/`eval_count`, `promptTokenCount`/`candidatesTokenCount`; for streams the last value counts) – only the numbers, nothing from the response is stored. For costs and budget an AI package should therefore not switch off the counting at the service (e.g. with OpenAI in a stream `stream_options: { include_usage: true }`). If the administrator has set a budget with a hard limit and it has been reached, Ablago no longer calls packages with a price (interfaces report "AI features paused until …", events wait until the start of the month).
+**Measurement (#565):** In addition the runner times the network calls of each call – time to response (header) and in total, bytes, errors (no response, status 5xx), timeouts – and returns the totals to Ablago with the result (`messung` in the message `ergebnis`). Ablago shows this in the Workbench under System health → External services and with the package; an AI package (see below) counts as *AI service*, any other as *network of a package*. For responses with `content-type` JSON, NDJSON or `text/event-stream` the runner reads the **tokens** from `usage` (names as with OpenAI, Anthropic, Ollama and Gemini: `prompt_tokens`/`completion_tokens`, `input_tokens`/`output_tokens`, `prompt_eval_count`/`eval_count`, `promptTokenCount`/`candidatesTokenCount`; for streams the last value counts) – only the numbers, nothing from the response is stored. For costs and budget an AI package should therefore not switch off the counting at the service (e.g. with OpenAI in a stream `stream_options: { include_usage: true }`). If the administration has set a budget with a hard limit and it has been reached, Ablago no longer calls packages with a price (interfaces report "AI features paused until …", events wait until the start of the month).
 
 ### AI packages and folder types { #ki-pakete }
 
@@ -323,7 +323,7 @@ Since Ablago 0.231 (#1034) a package can **calculate** fields of its folder type
 - The package goes through **the same checks** as anyone else: rights (write access to the type, rules for the role "Package"), the form (field kind, length, formats, date limits; 422), editing at the same time (409) and everything else a folder type requires. It only writes to **its own** calculated fields; Ablago refuses calculated fields of other packages with 400 – ordinary fields work with the write right as before.
 - Ablago refuses all other ways (the interface in the browser, people's API keys, other packages, automations, "Fill in from document", recognition) with **400**, with the package's name in the message and `details.berechnet: [{ feld, label, paket, paketName }]`.
 - **History:** if the package only changes calculated fields, Ablago combines this into one entry per folder and calendar day ("Calculated by the package …"); per field the value from the start of the day stays as "before". The event `mappe.geaendert` still comes every time. So calculate **only when something differs** and do not write what is already there – otherwise every write wakes up other packages and automations.
-- **No longer calculated:** without code or without write access to the type (e.g. after an update) the last value stays and the field shows "no longer calculated"; the administrator can release it. `GET /typen` shows `berechnung: { <package>: { name, aktiv } }` on the folder type.
+- **No longer calculated:** without code or without write access to the type (e.g. after an update) the last value stays and the field shows "no longer calculated"; the administration can release it. `GET /typen` shows `berechnung: { <package>: { name, aktiv } }` on the folder type.
 
 **Notes** (`code.rechte.schnittstellen: [dms:hinweise]`, needs `schreiben`):
 
@@ -425,7 +425,7 @@ Answer:         { "codes": [ { "art": "qr", "inhalt": "https://www.kba-online.de
 
 ## Offering “Try out” { #ausprobieren-anbieten }
 
-With `code.ausprobieren`, Ablago shows the **Try out** tab for your package (#1004): the administrator uploads a file and your package shows what it would do with it – without changing anything.
+With `code.ausprobieren`, Ablago shows the **Try out** tab for your package (#1004): the administration uploads a file and your package shows what it would do with it – without changing anything.
 
 ```yaml
 code:
@@ -919,7 +919,7 @@ code:
 ```
 
 - `code.archivfassung.typen`, `dms:archivfassung`, `datei.archivfassung` and `dokumente: lesen` belong together; if one is missing, Ablago and `pruefen.py` reject the package. **PDF, JPEG and PNG are allowed** (unlike with `dms:umwandeln`).
-- `auswahl` (replaces `nur_scans`): per kind the key of a yes/no setting of the package. The core determines the kind per document – for PDFs by the text layer (`voll` → `pdf_text`, `teilweise`/`keine` → `pdf_scan`), emails are `emails`, all other types are `bilder` – and only reports it if the setting is **on**. If a key is missing, the kind is always on. What is deselected is shown on the document as "skipped – according to settings" (not an error); if the administrator ticks a kind later, the core reports the existing stock afterwards.
+- `auswahl` (replaces `nur_scans`): per kind the key of a yes/no setting of the package. The core determines the kind per document – for PDFs by the text layer (`voll` → `pdf_text`, `teilweise`/`keine` → `pdf_scan`), emails are `emails`, all other types are `bilder` – and only reports it if the setting is **on**. If a key is missing, the kind is always on. What is deselected is shown on the document as "skipped – according to settings" (not an error); if the administration ticks a kind later, the core reports the existing stock afterwards.
 - The question at installation shows "Store archive version (PDF/A) – … (dms:archivfassung): PDF, JPEG, PNG, TIFF". Other file types in an update mean confirming again; the core reports new file types for the existing stock.
 - **Responsible** per file type is one package – with several, the first by id.
 - **Emails** (since 0.221.0, kind `emails`): `message/rfc822` (`.eml`) and `application/vnd.ms-outlook` (`.msg`); files stored as `application/octet-stream` only count with the ending `.eml` or `.msg` in the name – otherwise a package never gets them reported, even if it names `application/octet-stream` in `typen`. A package that only names `message/rfc822` and `application/vnd.ms-outlook` is also responsible for such files. If you use `emails` in `auswahl`, state `dms: ">=0.221.0"` – older versions don't know the kind and reject the package.
@@ -1064,7 +1064,7 @@ code:
     | `status` | `laeuft` (ideally with `bytes`, `gesamt`), `hochgeladen`, `geprueft`, `fehlgeschlagen` |
     | `pruefung` | with `geprueft`: `pruefsumme` or `stichprobe`; with `hochgeladen`: `groesse` or `keine` |
     | `grund` | understandable, required with `fehlgeschlagen` ("Wrong password", "Storage full", "Checksum at the target differs") |
-    | `endgueltig` | with `fehlgeschlagen`: a repetition doesn't help – the administrators get an email. Something temporary (network gone) you better report as `laeuft` with `grund`. |
+    | `endgueltig` | with `fehlgeschlagen`: a repetition doesn't help – the administration gets an email. Something temporary (network gone) you better report as `laeuft` with `grund`. |
     | `ziel` | target in words, without credentials (the core removes `user:password@` from addresses) |
 
     Without `extern` the return value counts: **2** means `fehlgeschlagen` and final, another error `laeuft` with the text from `dms.ergebnis` as `grund` – the runner repeats in both cases. A success without `extern` doesn't change the state.
@@ -1144,7 +1144,7 @@ That is the whole change to the package format: a new value for `code.rechte.sch
 
 ### Network and notice { #uebersetzen-netz }
 
-A package that translates on the device (e.g. with a WebAssembly model) needs no `code.netz`. If a package may access the network (a fixed address in `code.netz` or a service address as a setting, see [In the manifest](#im-manifest)), Ablago **never** uses it automatically: the administrator chooses it under **Workbench → Languages → Translate content** and confirms the data transfer. Then every translation and My account say where the text goes.
+A package that translates on the device (e.g. with a WebAssembly model) needs no `code.netz`. If a package may access the network (a fixed address in `code.netz` or a service address as a setting, see [In the manifest](#im-manifest)), Ablago **never** uses it automatically: the administration chooses it under **Workbench → Languages → Translate content** and confirms the data transfer. Then every translation and My account say where the text goes.
 
 ### Trying it out { #uebersetzen-ausprobieren }
 
@@ -1152,7 +1152,7 @@ A small test package is in `server/test/uebersetzung.test.ts`: a WebAssembly mod
 
 ## Reading setup and evidence { #einrichtung-und-nachweise }
 
-A package such as “Compliance” keeps a process documentation up to date without anyone copying settings: it reads the **current setup** per area and the **evidence of a month** as JSON (#1053). What it may read, the administrator ticks per area (#1054, see below); passwords and other secrets are never included (#1055).
+A package such as “Compliance” keeps a process documentation up to date without anyone copying settings: it reads the **current setup** per area and the **evidence of a month** as JSON (#1053). What it may read, the administration ticks per area (#1054, see below); passwords and other secrets are never included (#1055).
 
 ### Areas { #einrichtung-bereiche }
 
@@ -1197,7 +1197,7 @@ code:
 
 - **Only without network access:** with `code.netz` or a service address the package check rejects both permissions – the data is a map of the household's security.
 - **Evidence** exists for `belegeingang`, `zugang`, `betrieb`, `sicherung`, `unveraenderbarkeit` and `datenschutz`.
-- **Release:** installing releases nothing yet. The administrator ticks each area in the package settings – default nothing, also for areas an update newly requests. Only someone who manages the area may tick it; `zugang` and all evidence only with full administration. On **every** read the core uses the intersection of the ticks and the administration rights of the person who saved last. Expect 403 at any time.
+- **Release:** installing releases nothing yet. The administration ticks each area in the package settings – default nothing, also for areas an update newly requests. Only someone who manages the area may tick it; `zugang` and all evidence only with full administration. On **every** read the core uses the intersection of the ticks and the administration rights of the person who saved last. Expect 403 at any time.
 - **Only through the service account:** people and their API keys get 403. These permissions never allow writing to the setup.
 
 ### Endpoints { #einrichtung-endpunkte }
@@ -1241,7 +1241,7 @@ This is what the answer of `POST /api/v1/typen/{id}/vorschlaege` looks like (und
 
 ### Recognition as a package (`dms:erkennen`) { #erkennung-als-paket-dmserkennen }
 
-Since 0.125.0 (#511) a package with the permission `dms:erkennen` can take over recognition for **Fill in from document** if the administrator chooses it (Workbench default or on the folder type). It needs no permissions on folders or documents:
+Since 0.125.0 (#511) a package with the permission `dms:erkennen` can take over recognition for **Fill in from document** if the administration chooses it (Workbench default or on the folder type). It needs no permissions on folders or documents:
 
 ```yaml
 dms: ">=0.125.0"
@@ -1287,7 +1287,7 @@ code:
     schnittstellen: ["dms:klassifizieren"]
 ```
 
-**When Ablago asks:** a package **with network access** only if the administrator has chosen it as the standard for *Fill in from document* and confirmed the data transfer; a package **without network access** always. A package with network access is an [AI package](#ki-pakete). If a document is in a folder type that may not go to services on the network, Ablago calls **no package with network access** for it; this setting never blocks a package without network access (#1635, the same rule as on all paths).
+**When Ablago asks:** a package **with network access** only if the administration has chosen it as the standard for *Fill in from document* and confirmed the data transfer; a package **without network access** always. A package with network access is an [AI package](#ki-pakete). If a document is in a folder type that may not go to services on the network, Ablago calls **no package with network access** for it; this setting never blocks a package without network access (#1635, the same rule as on all paths).
 
 **Call:** `dms_aktion` with
 

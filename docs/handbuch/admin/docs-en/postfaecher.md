@@ -38,7 +38,7 @@ At the top of *Status*, one sentence says whether fetching works:
 - **Failing** – in red: "Failing since 09/11/2026, 14:02 – 3 attempts failed: …" with the reason for the last error and the next attempt. Next to it, **Check connection** leads to the area *Connection* (with an expired OAuth sign-in, **Go to sign-in** leads to the area *Sign-in via OAuth 2.0*). Collapsed, *Status* then shows "failing since …".
 - **Not fetched yet**, or **Off** if the checkbox *Fetch* is off.
 
-Below are **Fetch now** and the emails taken over most recently with a link to the post. Errors after which fetching worked again are not red: they are collapsed under **Earlier problems**, each with "resolved on …" (the time of the next successful fetch; for errors from older versions "resolved since"). If fetching fails several times in a row, Ablago waits longer and longer between attempts (up to 6 hours) and writes an email to the administrators after the third error.
+Below are **Fetch now** and the emails taken over most recently with a link to the post. Errors after which fetching worked again are not red: they are collapsed under **Earlier problems**, each with "resolved on …" (the time of the next successful fetch; for errors from older versions "resolved since"). If fetching fails several times in a row, Ablago waits longer and longer between attempts (up to 6 hours) and writes an email to everyone who administers Ablago after the third error.
 
 ## App passwords { #app-passworter }
 
@@ -73,7 +73,7 @@ For this you need **your own app registration** at the provider – the Ablago p
 The *State* shows when and by whom the sign-in happened. **Sign out** deletes the stored tokens (with Google, Ablago additionally revokes them at the provider); after that Ablago fetches nothing more there. If you change the mailbox's server, port or encryption, or the app's tenant or token endpoint, Ablago signs the affected mailboxes out too – sign them in anew afterwards. OAuth only works with encryption (SSL/TLS or STARTTLS).
 
 !!! note "Security"
-    Ablago only stores tokens and client secret encrypted with the [key](verschluesselung.md). They never appear in the interface, not in the [full export](export.md) and not in the log; in the [backup](sicherung.md) only encrypted. Signing in in the browser is protected with PKCE and a one-time value valid for 10 minutes and only applies to the administrator and the browser that started it.
+    Ablago only stores tokens and client secret encrypted with the [key](verschluesselung.md). They never appear in the interface, not in the [full export](export.md) and not in the log; in the [backup](sicherung.md) only encrypted. Signing in in the browser is protected with PKCE and a one-time value valid for 10 minutes and only applies to whoever administers Ablago and the browser that started it.
 
 ### Expired sign-in { #abgelaufene-anmeldung }
 
@@ -81,7 +81,7 @@ Ablago renews the sign-in itself before it expires. If the provider refuses – 
 
 - the mailbox shows *expired or revoked* with the reason,
 - the **overview** and the workbench sidebar warn (*Mailboxes* with "!"),
-- the administrators get **one** email (not again with every attempt),
+- everyone who administers Ablago gets **one** email (not again with every attempt),
 - fetching this mailbox rests until you **sign in anew**.
 
 ### Microsoft Entra (Microsoft 365, Outlook.com)

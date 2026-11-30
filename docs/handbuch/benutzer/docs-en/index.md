@@ -12,7 +12,7 @@ In Ablago you don't sort files into a tree of directories. Instead there are **f
 - A folder has **tabs** – like the dividers in a cardboard folder: one with the details, one with the documents, one with everything that belongs to it.
 - Folders **link to each other**: an invoice belongs to a contract, the contract to a contract partner. From every folder you find everything connected to it – the local utility shows you its contracts and invoices without you filing anything twice.
 
-An administrator sets up which folder types exist and which details they have. You work in the **Library**.
+Whoever administers Ablago sets up which folder types exist and which details they have. You work in the **Library**.
 
 ## What you'll find here {#was-du-hier-findest}
 

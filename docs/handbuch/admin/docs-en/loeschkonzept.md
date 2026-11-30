@@ -6,7 +6,7 @@ Ablago **supports** this: folder types as data categories, the [archive mode](ar
 
 ## Generating it from Ablago { #aus-dem-dms-erzeugen }
 
-Instead of filling in the template by hand, you let Ablago generate a deletion concept: **Workbench → Data protection → Deletion concept → Generate as PDF** or **As Word file (.docx)** (administrators only). The structure is the same as in the template (sections 1–9), prefilled with what Ablago knows. The generated document is in German.
+Instead of filling in the template by hand, you let Ablago generate a deletion concept: **Workbench → Data protection → Deletion concept → Generate as PDF** or **As Word file (.docx)** (in the workbench). The structure is the same as in the template (sections 1–9), prefilled with what Ablago knows. The generated document is in German.
 
 - **Section 2 "Data categories and periods"** from your folder types. The table lists every folder type that **concerns a person** (Workbench → Data protection → Deletion concept → Personal data in folder types), that **links to one** (e.g. invoice → customer) or for which a **purpose** is stored. Per row: data subjects, purpose, period and reference date from the [archive mode](archiv.md), lock in Ablago (archive mode or none) and the deletion route ("Retention expired" → bin → permanently after … days). Folder types without personal reference are listed below in one line, so you can see whether one is missing.
 - **Further sections** with your settings: controller, Ablago version, retention in the [Bin](papierkorb.md) and the history of deleted folders, retention of the automatic [backups](sicherung.md#zeitplan-und-aufbewahrung), access copies ready for retrieval, users are deactivated instead of deleted.
@@ -36,7 +36,7 @@ It is structured into:
 2. **Data categories and periods** – per folder type: data subjects, purpose, period, reason, reference date, lock in Ablago, deletion route
 3. **Regular deletion** – "Retention expired", views for shorter periods, bin, history of deleted folders
 4. **Locking on request** – archive mode, access via permissions, note on the folder
-5. **Who may delete** – permissions, bin, administrators
+5. **Who may delete** – permissions, bin, administration
 6. **Copies outside the Library** – backups, exports, access copies, log, printouts
 7. **User accounts** – deactivate instead of delete
 8. **Proof** – recording deletions without the data itself: the [deletion log](datenschutz.md#loschprotokoll)

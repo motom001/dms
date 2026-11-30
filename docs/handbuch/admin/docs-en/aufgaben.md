@@ -6,7 +6,7 @@ Tasks arise in these ways:
 
 | Kind | Arises | Recipient | Completed |
 | --- | --- | --- | --- |
-| **Doesn't fit** | when a folder no longer fits after a change to the [Folder type](mappentypen.md#wenn-sich-ein-mappentyp-andert) | whoever created the folder (otherwise the administrators) | by itself, as soon as the folder fits again |
+| **Doesn't fit** | when a folder no longer fits after a change to the [Folder type](mappentypen.md#wenn-sich-ein-mappentyp-andert) | whoever created the folder (otherwise the person for tasks without recipient) | by itself, as soon as the folder fits again |
 | **Mention** | when someone mentions a user with **@** in a formatted text | the person mentioned | with the button *Done* |
 | **Assigned** | by hand via *Folder ▾ →* **Assign task** on the folder | a chosen user | with the button *Done* |
 | **Deadline** | before the date of a date field that is a [deadline](mappentypen.md#fristen-erinnerungen-an-datumsfeldern) – created by an automation *Date reached* | as set in the automation, e.g. the user in a field, otherwise whoever created the folder | with the button *Done*, or by itself if the date changes |
@@ -18,7 +18,7 @@ Tasks arise in these ways:
 
 - Recipients are always **users**, not roles – a task for everyone otherwise tends to be left lying.
 - Whoever mentions themselves gets no task; saving again creates no second one. If a mention is removed again, the task stays open; the folder's history records that it was removed.
-- The recipient themselves and administrators may **pass on**; this is recorded in the folder's history. Several at once work in [Workbench → Tasks](#mehrere-aufgaben-auf-einmal-weitergeben) and for one's own under My account → [Absence](https://help.ablago.app/benutzer/aktuell/en/profil/#abwesenheit).
+- The recipient themselves and whoever is in administration mode may **pass on**; this is recorded in the folder's history. Several at once work in [Workbench → Tasks](#mehrere-aufgaben-auf-einmal-weitergeben) and for one's own under My account → [Absence](https://help.ablago.app/benutzer/aktuell/en/profil/#abwesenheit).
 
 ## Workbench → Tasks { #werkbank-aufgaben }
 
@@ -30,7 +30,7 @@ In the middle is the list of all open tasks of all users with folder, kind, date
 
 At the top is the **search field** – it searches the folder's title and the task's text; **Esc** or **×** clear it. Below it the **filters** narrow down by:
 
-- **Recipient** – a user, *Administrators* or *absent, without a stand-in* (tasks of users who are absent or deactivated and for whom nobody is entered – otherwise they are left lying),
+- **Recipient** – a user, *without recipient* or *absent, without a stand-in* (tasks of users who are absent or deactivated and for whom nobody is entered – otherwise they are left lying),
 - **Kind** (Doesn't fit, Mention, Assigned, Deadline …), **Folder type**,
 - **Due date** by the date of the deadline or reminder: *overdue*, *this week* (until Sunday), *later*, *without a date*.
 
@@ -59,11 +59,11 @@ Principle: **whoever gets a task may read the folder.** Ablago still doesn't hol
 - **Assigned by hand:** whoever assigns or passes on a task gets the notice "Jonas may not see this folder …" beforehand with **Assign anyway** and **Cancel**. Nobody can give permissions in the process – only you do that in the workbench. The text remains visible to the recipient.
 - **Arisen automatically** (deadlines, automations, stand-in): the task arrives, but the recipient only sees "Task on a folder you may not see – ask Lena" (whoever created the folder) and the due date – under "To do" as in the Daily summary. For deadlines and tasks on a date field the date is left out too: it is a value of the folder.
 
-**Workbench → Tasks → Tasks with people without read permission** shows the open cases at the top ("3 tasks are with people without read permission") and below them the **earlier cases** with period, person, folder and whether a temporary read permission was given. That way you see where this has happened more often. For each case you jump **to the folder** or with **Check permissions** into the folder type's [test run](berechtigungen.md#testlauf), with person and folder already chosen. You learn about new cases as about the other [technical tasks](benutzer.md#aufgaben-ohne-empfanger): notice in the workbench and the bundled email to the administrators.
+**Workbench → Tasks → Tasks with people without read permission** shows the open cases at the top ("3 tasks are with people without read permission") and below them the **earlier cases** with period, person, folder and whether a temporary read permission was given. That way you see where this has happened more often. For each case you jump **to the folder** or with **Check permissions** into the folder type's [test run](berechtigungen.md#testlauf), with person and folder already chosen. You learn about new cases as about the other [technical tasks](benutzer.md#aufgaben-ohne-empfanger): notice in the workbench and the bundled email to everyone who administers Ablago.
 
 **Give read permission for the duration of the task:** the button is on every open case. The permission only applies to **reading**, only for **this folder**, and ends by itself when the task is completed, deleted or given to someone else. The folder's history records both steps, such as "Read permission given to Jonas because of task "Please sign" (by Markus)" and "Read permission withdrawn from Jonas again after completing the task". The permissions' test run shows the temporary permission with its reason. You set it up permanently via the folder type's permissions; if they allow reading, the case ends by itself.
 
-Ablago reconciles the cases after every assigning, passing on and completing, and otherwise every five minutes (for instance after changed permissions). Tasks without a single recipient (for the administrators) don't count as a case.
+Ablago reconciles the cases after every assigning, passing on and completing, and otherwise every five minutes (for instance after changed permissions). Tasks without a single recipient don't count as a case.
 
 ## Daily summary { #tagliche-zusammenfassung }
 

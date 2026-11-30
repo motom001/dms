@@ -152,7 +152,7 @@ Ablago learns from corrections (#1681) – always, without a switch, but traceab
 Under **Jobs** you see, in a list of fixed height, the documents per status (*error*, *waiting*, *running*, *waiting for text recognition*, *skipped*, *ready*) – with folder (as a link), size, time and the **reason** for errors or skipped documents.
 
 - Select documents and **Restart**: they go back into the queue.
-- **Remove** waiting ones **from the queue** or **cancel** running ones: they then count as *skipped* ("Cancelled by the administrator"); a running process (pdftotext) is ended. With *waiting for text recognition*, Ablago discards the not yet delivered message to the package; text from the PDF stays.
+- **Remove** waiting ones **from the queue** or **cancel** running ones: they then count as *skipped* ("Cancelled by whoever administers Ablago"); a running process (pdftotext) is ended. With *waiting for text recognition*, Ablago discards the not yet delivered message to the package; text from the PDF stays.
 - **Restart** explicitly has the full text regenerated: a package then also re-recognises documents that already have text.
 - **Restart all errors** queues all documents with errors again.
 

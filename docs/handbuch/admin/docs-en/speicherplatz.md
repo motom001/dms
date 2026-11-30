@@ -16,8 +16,8 @@ At the very top of the page. You set both in **GB free** or **% free**; percenta
 
 | Level | Default | What happens |
 | --- | --- | --- |
-| **Warning threshold** | below 10 % free | Notice in the [overview](uebersicht.md) and on this page, **one email** to all administrators (once per dropping below – only when enough was free again is there a new one next time). Everyone keeps working normally. |
-| **Limit** | below 2 GB free | **Uploading blocked immediately** (new documents, logos); saving values still works. Email to all administrators, and [maintenance mode](wartungsmodus.md) starts with **5 minutes' notice** and the text **"Storage limit reached"**. |
+| **Warning threshold** | below 10 % free | Notice in the [overview](uebersicht.md) and on this page, **one email** to everyone who administers that area (once per dropping below – only when enough was free again is there a new one next time). Everyone keeps working normally. |
+| **Limit** | below 2 GB free | **Uploading blocked immediately** (new documents, logos); saving values still works. Email to everyone who administers that area, and [maintenance mode](wartungsmodus.md) starts with **5 minutes' notice** and the text **"Storage limit reached"**. |
 
 The warning threshold must require more free space than the limit – otherwise the warning would only come afterwards.
 
@@ -159,8 +159,8 @@ Until the change with #1190, the switch was under *Search and full text*, after 
 
 ## In an emergency {#im-ernstfall}
 
-1. The email "Storage limit reached" arrives; after 5 minutes everyone except the administrators is signed out.
-2. As an administrator you stay able to act in the workbench and make space:
+1. The email "Storage limit reached" arrives; after 5 minutes everyone except those in administration mode is signed out.
+2. As whoever administers Ablago you stay able to act in the workbench and make space:
     - delete old backups under **Workbench → [Backup](sicherung.md)** or reduce retention,
     - empty the **[Bin](papierkorb.md)** or shorten its retention,
     - [shrink large PDFs](#grosse-pdfs-verkleinern) (with "Don't keep originals as an older version"),

@@ -1,16 +1,16 @@
 # Frequently asked questions {#haufige-fragen}
 
 ??? question "I don't see the workbench."
-    The workbench is reserved for administrators. As a member you only work in the Library.
+    The workbench only exists for people who may administer Ablago – and for them only after **Administer Ablago** in the menu under their name. Otherwise you only work in the Library.
 
 ??? question "There is no view for the paperwork I want to file."
-    An administrator sets up new folder types. Describe to them what you want to file and which details belong to it.
+    Whoever administers Ablago sets up new folder types. Describe to them what you want to file and which details belong to it.
 
 ??? question "The button for creating (e.g. "+ Invoice") is missing."
     There are several reasons for this:
 
-    - Folders of this folder type are not created in the Library – for example *User*. An administrator creates those in user management.
-    - You may not create folders of this folder type, or you may not create in this view. An administrator sets both in the permissions; what applies to you is shown under My account in [My permissions](profil.md#meine-rechte).
+    - Folders of this folder type are not created in the Library – for example *User*. Whoever administers Ablago creates those in user management.
+    - You may not create folders of this folder type, or you may not create in this view. Whoever administers Ablago sets both in the permissions; what applies to you is shown under My account in [My permissions](profil.md#meine-rechte).
     - The view shows several folder types. Then create the folder in the view of the individual folder type.
     - For *Post*, the button is called **+ Post** (see [Post](post.md)).
 
@@ -18,7 +18,7 @@
     **Delete folder** is then locked (dashed, with a padlock). A click on it or on the **ⓘ** next to it shows the reason:
 
     - Other folders still link to it – then Ablago shows which. Remove the link there first.
-    - You may not delete folders of this folder type. An administrator sets this in the permissions.
+    - You may not delete folders of this folder type. Whoever administers Ablago sets this in the permissions.
     - The folder type is in **archive mode**, and the folder's retention period is still running. Then it can only be deleted after the end of the period – by nobody.
 
 ??? question "I can't change a field."
@@ -28,7 +28,7 @@
     - For *Post*, Ablago sets *Channel* and *Assigned to* itself.
 
 ??? question "I don't see a folder or view that others see."
-    An administrator can set who may read which folders and see which views – for example only the "Parents". What you may do per folder type is shown under My account in [My permissions](profil.md#meine-rechte). If you need access, ask the administrator.
+    Whoever administers Ablago can set who may read which folders and see which views – for example only the "Parents". What you may do per folder type is shown under My account in [My permissions](profil.md#meine-rechte). If you need access, ask whoever administers Ablago.
 
 ??? question "A folder is suddenly under "To do"."
     Then you have an open task on it. What needs to be done is shown at the top of the folder. Possible reasons:
@@ -59,7 +59,7 @@
     Menu under your name → **My account** → **Appearance** → **Font size on this device** → *large*.
 
 ??? question "I see a notice "Maintenance"."
-    An administrator is maintaining Ablago, e.g. for an update. There is time to save until the maintenance; after that, Ablago briefly signs you out. You can sign in again as soon as the maintenance is over; the sign-in page says how long it is expected to take.
+    Whoever administers Ablago is maintaining Ablago, e.g. for an update. There is time to save until the maintenance; after that, Ablago briefly signs you out. You can sign in again as soon as the maintenance is over; the sign-in page says how long it is expected to take.
 
 ??? question "At the top it says "Ablago can't be reached right now"."
     Ablago is restarting, usually because of an update. Leave the page open: the browser checks by itself and shows "Ablago can be reached again" as soon as it continues. What you have entered stays. Save again afterwards in case saving didn't work during the pause. If the view still shows errors afterwards, choose "Reload view" in the bar.
@@ -68,10 +68,10 @@
     Ablago was updated while the page was open. Save unsaved entries and choose "Reload page" – only then does the interface match the new version.
 
 ??? question "I've been signed out and my last changes are missing."
-    An administrator has probably restored a backup. Then the state of the backup applies – including the password from that time. Ask them when the backup is from; you may have to enter again what was changed after that.
+    Whoever administers Ablago has probably restored a backup. Then the state of the backup applies – including the password from that time. Ask them when the backup is from; you may have to enter again what was changed after that.
 
 ??? question "I've forgotten my password."
-    **Forgot your password?** below the sign-in. If Ablago doesn't send emails, an administrator creates a link for you.
+    **Forgot your password?** below the sign-in. If Ablago doesn't send emails, whoever administers Ablago creates a link for you.
 
 ??? question "I've found a bug or have a wish."
     In the menu under your name → **Report a problem** (see [My account and settings](profil.md#fehler-melden)); under *My reports* you also see what became of it. Wishes are also welcome directly as an [issue on GitHub](https://github.com/motom001/dms/issues/new?template=wunsch.md).

@@ -13,7 +13,7 @@ On the left in the sidebar, next to maintenance mode, it says **announced** as l
 ## Switching on {#einschalten}
 
 1. Optionally enter a **text for everyone**, e.g. "Update to the new version".
-2. Choose the **start** – template is *now + 30 minutes*; with **+15 min**, **+30 min** and **+1 hr** you quickly set it from now. At this time everyone else is signed out. It may not be in the past and at most 24 hours in the future, because from the announcement onwards only administrators can sign in.
+2. Choose the **start** – template is *now + 30 minutes*; with **+15 min**, **+30 min** and **+1 hr** you quickly set it from now. At this time everyone else is signed out. It may not be in the past and at most 24 hours in the future, because from the announcement onwards only people who may administer Ablago can sign in.
 3. Optionally the **expected end** – it must be after the start.
 4. **Announce maintenance**.
 
@@ -23,7 +23,7 @@ Below the fields, a sentence sums up the effect, e.g. "From now on everyone sees
 
 For emergencies, e.g. a **security incident** (a password or device has fallen into the wrong hands, you see unknown sign-ins): the red button **Lock right now** skips the announcement. After a confirmation
 
-- all other sessions end immediately, including those of other administrators,
+- all other sessions end immediately, including those of others who administer Ablago,
 - the interface answers with **503**,
 - you yourself stay signed in.
 
@@ -43,7 +43,7 @@ Then tidy up calmly, e.g. change affected passwords, block an account under **Wo
 
 At the chosen start – or immediately with **Sign everyone out now** or [Lock right now](#jetzt-sofort-sperren):
 
-- All sessions except yours end, including those of other administrators (they can sign in again).
+- All sessions except yours end, including those of others who administer Ablago (they can sign in again).
 - The sign-in page shows the maintenance notice with text and expected end; only people who may administer can sign in.
 - The [interface](api.md) (`/api/v1`) answers with **503** and `Retry-After` (seconds until the expected end, otherwise 15 minutes) – scripts should try again later.
 - The background work pauses:

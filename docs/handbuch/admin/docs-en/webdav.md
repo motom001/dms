@@ -39,7 +39,7 @@ There is no distinction per user or role in this stage.
 
 - **Sign-in with an API key:** every user creates their own key under **My account → Security → API keys** (click your name at the top right), ideally one per device ("Thomas's laptop"). The username is the email address, the password the key. The **user's password is never accepted** – that way two-factor sign-in stays effective, and you lock out a lost device by deleting only its key.
 - For **filing**, the key needs the permission **read and write**; with **read only** you can browse and open, but not put anything in.
-- **Administrators** don't get API keys and therefore can't use the drive. For daily work they have a normal user account anyway.
+- **Whoever administers Ablago** uses the drive like everyone else with their own API key – always with everyday permissions, never with administration rights.
 
 ## Behind a reverse proxy { #hinter-einem-reverse-proxy }
 
