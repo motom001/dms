@@ -51,6 +51,8 @@ Whether it suits you is shown in [Is Ablago right for me?](https://help.ablago.a
 - **Safely kept:** Encrypted backups, an emergency sheet to print and a test restore that shows the backup actually works.
 - **Your data belongs to you:** Everything can be exported at any time in open formats and is readable without Ablago.
 
+Everything on one page: **[What Ablago can do](https://help.ablago.app/benutzer/aktuell/en/kann/)**.
+
 ## Privacy built in
 
 Ablago is designed for data protection (Art. 25 GDPR) – for your family's data just as for tenants and customers:

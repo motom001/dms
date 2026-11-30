@@ -76,6 +76,7 @@ extra:
 nav:
   - Willkommen: index.md
   - Wofür ein DMS?: wofuer.md
+  - Was Ablago kann: kann.md
   - Original behalten oder vernichten?: original.md
   - Neu in dieser Version: neu.md
   - Erste Schritte: erste-schritte.md
