@@ -428,7 +428,7 @@ Here you measure how long the **Text recognition** package needs per page on the
     ![Workbench → Load test data](bilder/werkbank-demo.png)
 
 4. Click **Create load test data**. As soon as "… load test folders and … documents created" appears below, **note the time**.
-5. Open **Workbench → Search and full text** and reload now and then. When **nothing is waiting any more** under *Text recognition for scans and images*, **note the time** again.
+5. Open **Workbench → Packages → Text from PDF and text recognition** and reload now and then. When **nothing is waiting any more** under *Text recognition for scans and images*, **note the time** again.
 6. **Calculate:** minutes × 60 ÷ pages = **seconds per page**. Example: 6 minutes for 45 pages → 360 ÷ 45 = 8 seconds per page.
 
 ### Report back {#zuruckmelden}

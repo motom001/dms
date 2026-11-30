@@ -425,7 +425,7 @@ Hier misst du, wie lange das Paket **Texterkennung** auf dem Pi für eine Seite 
     ![Werkbank → Lasttest-Daten](bilder/werkbank-demo.png)
 
 4. **Lasttest-Daten erzeugen** klicken. Sobald darunter „… Lasttest-Mappen und … Dokumente erzeugt“ steht, **Uhrzeit notieren**.
-5. **Werkbank → Suche und Volltext** öffnen und ab und zu neu laden. Wenn unter *Texterkennung für Scans und Bilder* **nichts mehr wartet**, wieder **Uhrzeit notieren**.
+5. **Werkbank → Pakete → Text aus PDF und Texterkennung** öffnen und ab und zu neu laden. Wenn unter *Texterkennung für Scans und Bilder* **nichts mehr wartet**, wieder **Uhrzeit notieren**.
 6. **Rechnen:** Minuten × 60 ÷ Seiten = **Sekunden je Seite**. Beispiel: 6 Minuten für 45 Seiten → 360 ÷ 45 = 8 Sekunden je Seite.
 
 ### Zurückmelden

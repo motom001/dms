@@ -253,7 +253,7 @@ The runner records every call of `netz` or `netz_strom` (#807) – in the packag
 
 ### AI packages and folder types { #ki-pakete }
 
-A package that **may use the network** (`code.netz` or a service address) and **receives content** (`rechte.lesen`, `rechte.dokumente` or one of the interfaces `dms:antworten`, `dms:erkennen`, `dms:klassifizieren`, `dms:uebersetzen`, `dms:vektoren`, `dms:texterkennung`, `dms:volltext`, `dms:umwandeln`, `dms:archivfassung` – or an event from `INHALT_EREIGNISSE`, i.e. any except `sicherung.fertig` and `paket.einstellungen_geaendert`; new event kinds count automatically) is an **AI package** (`istKiPaket` in `shared/src/pakete/schnittstellen.ts`, #796). It only receives content from folder types the administrator has allowed for AI services; new folder types – a package's own too – only once allowed. For the package this means:
+A package that **may use the network** (`code.netz` or a service address) and **receives content** (`rechte.lesen`, `rechte.dokumente` or one of the interfaces `dms:antworten`, `dms:erkennen`, `dms:klassifizieren`, `dms:uebersetzen`, `dms:vektoren`, `dms:texterkennung`, `dms:volltext`, `dms:umwandeln`, `dms:archivfassung` – or an event from `INHALT_EREIGNISSE`, i.e. any except `sicherung.fertig` and `paket.einstellungen_geaendert`; new event kinds count automatically) is an **AI package** (`istKiPaket` in `shared/src/pakete/schnittstellen.ts`, #796). It only receives content from folder types that may go to services on the network ([What Ablago may do → Fine-tuning](https://help.ablago.app/admin/aktuell/en/was-ablago-darf/#feinabstimmung)): on new installations all areas except the excluded ones, including folder types added later – a package's own too. Installations from before #1644 keep their list; there new folder types only go out once allowed. For the package this means:
 
 - Folders and documents of blocked types don't exist for its service account (404, or missing from lists and search) – as with a denied folder type.
 - Events and jobs about them don't arrive; neither does `volltext.fertig` from recalculating vectors.
@@ -481,7 +481,7 @@ mappenaktionen:
 
 ```json
 { "aktion": "dms:mappenaktion", "mappenaktion": "bezahlt", "schritt": 1, "kennung": "…",
-  "mappe": { "id": "…", "typ": "rechnungen:rechnung", "titel": "…", "werte": { … }, "dokumente": [ … ] },
+  "mappe": { "id": "…", "typ": "rechnung_bestellung:rechnung", "titel": "…", "werte": { … }, "dokumente": [ … ] },
   "paket": { … }, "einstellungen": { … } }
 ```
 
@@ -932,7 +932,7 @@ code:
 2. **Not reported:** documents without a source (other types without a readable version), over 50 MB, those with an archive version (except `neu`), **encrypted PDFs** (state *none* with the reason on the document), PDFs that **already are valid PDF/A** (the original counts as the archive version, no second file) and documents of a kind deselected in `auswahl`. The core reports the same file at most once every 30 minutes (except `neu`).
 3. **Waiting:** before the event goes out, the state "waiting" is in the Library – on the document "Archive version is being created". Until then the display shows the original.
 4. **Storing:** the package reads the source, the word positions and if needed the full text and returns the PDF/A with `PUT /dokumente/{id}/archivfassung?sha256=…` (raw data with `api_binaer`). Afterwards: state *ready*, entry in the history ("PNG → PDF/A-2b (PDF/A 1.0.0)"), display of the archive version. If the file has no thumbnail yet (e.g. an email), the core makes it from the first page of the archive version (since #1216; the file itself and a readable version come first) – your package doesn't need to supply its own thumbnail for that.
-5. **Without an archive version:** if the call ends with code `0` without an archive version, the `ergebnis` is shown on the document ("Archive version by package *name*: …", *none*); if the core rejected the PDF/A, the reason for the rejection is shown there (*error*), also in Workbench → Search and full text → Archive version. If the runner gives up: *error*.
+5. **Without an archive version:** if the call ends with code `0` without an archive version, the `ergebnis` is shown on the document ("Archive version by package *name*: …", *none*); if the core rejected the PDF/A, the reason for the rejection is shown there (*error*), also in Workbench → Packages → Archive version (PDF/A). If the runner gives up: *error*.
 
 **Several servers, at least once:** the event is in the database's outbox and comes **at least once** – after errors, restarts or existing stock and a new report also twice. Recognise a repetition by **`sha256`**: if your archive version already exists for this file (e.g. `GET /dokumente/{id}/archivfassung` → 200 with your package and version in the header `x-dms-archivfassung`) and `neu` isn't set, answer with code `0` ("already there"). A second `PUT` with the same result does no harm – it replaces the existing one. If the core answers with 409, the document has a different file in the meantime; a separate event comes for that.
 
@@ -1287,7 +1287,7 @@ code:
     schnittstellen: ["dms:klassifizieren"]
 ```
 
-**When Ablago asks:** a package **with network access** only if the administrator has chosen it as the standard for *Fill in from document* and confirmed the data transfer; a package **without network access** always. A package with network access is an [AI package](#ki-pakete). If a document is in a folder type not allowed for AI services, Ablago calls **no package with network access** for it; this setting never blocks a package without network access (#1635, the same rule as on all paths).
+**When Ablago asks:** a package **with network access** only if the administrator has chosen it as the standard for *Fill in from document* and confirmed the data transfer; a package **without network access** always. A package with network access is an [AI package](#ki-pakete). If a document is in a folder type that may not go to services on the network, Ablago calls **no package with network access** for it; this setting never blocks a package without network access (#1635, the same rule as on all paths).
 
 **Call:** `dms_aktion` with
 

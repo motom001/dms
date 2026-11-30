@@ -200,7 +200,7 @@ The folders in the container are now fixed: `/data/files`, `/data/geheim` and `/
   ```
   Then create the key under **Workbench → Encryption**. An SMTP password already saved is encrypted in the process; until then sending works as before.
 - The image now contains text recognition and is about 50 MB larger as a result.
-- Existing documents only get their full text when you start "Regenerate full text → For documents without text" under **Workbench → [Maintenance operations](texterkennung.md#wartungsoperationen)**.
+- Existing documents only get their full text when you start "Regenerate full text → For documents without text" under **Workbench → Maintenance → [Maintenance operations](texterkennung.md#wartungsoperationen)**.
 
 ### PostgreSQL { #postgresql }
 

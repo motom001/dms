@@ -253,7 +253,7 @@ Jeden Aufruf von `netz` bzw. `netz_strom` hält der Läufer fest (#807) – im V
 
 ### KI-Pakete und Mappentypen { #ki-pakete }
 
-Ein Paket, das **ins Netz darf** (`code.netz` oder eine Dienst-Adresse) und **Inhalte bekommt** (`rechte.lesen`, `rechte.dokumente` oder eine der Schnittstellen `dms:antworten`, `dms:erkennen`, `dms:klassifizieren`, `dms:uebersetzen`, `dms:vektoren`, `dms:texterkennung`, `dms:volltext`, `dms:umwandeln`, `dms:archivfassung` – oder ein Ereignis aus `INHALT_EREIGNISSE`, also jedes außer `sicherung.fertig` und `paket.einstellungen_geaendert`; neue Ereignisarten zählen von selbst dazu), ist ein **KI-Paket** (`istKiPaket` in `shared/src/pakete/schnittstellen.ts`, #796). Es bekommt nur Inhalte aus Mappentypen, die der Administrator für KI-Dienste zugelassen hat; neue Mappentypen – auch die eines Pakets – erst nach Zulassung. Für das Paket heißt das:
+Ein Paket, das **ins Netz darf** (`code.netz` oder eine Dienst-Adresse) und **Inhalte bekommt** (`rechte.lesen`, `rechte.dokumente` oder eine der Schnittstellen `dms:antworten`, `dms:erkennen`, `dms:klassifizieren`, `dms:uebersetzen`, `dms:vektoren`, `dms:texterkennung`, `dms:volltext`, `dms:umwandeln`, `dms:archivfassung` – oder ein Ereignis aus `INHALT_EREIGNISSE`, also jedes außer `sicherung.fertig` und `paket.einstellungen_geaendert`; neue Ereignisarten zählen von selbst dazu), ist ein **KI-Paket** (`istKiPaket` in `shared/src/pakete/schnittstellen.ts`, #796). Es bekommt nur Inhalte aus Mappentypen, die an Dienste im Netz gehen dürfen ([Was Ablago darf → Feinabstimmung](https://help.ablago.app/admin/aktuell/was-ablago-darf/#feinabstimmung)): bei neuen Installationen alle Bereiche außer den ausgenommenen, auch Mappentypen, die später dazukommen – auch die eines Pakets. Installationen von vor #1644 behalten ihre Liste; dort gehen neue Mappentypen erst nach Zulassung hinaus. Für das Paket heißt das:
 
 - Mappen und Dokumente gesperrter Typen gibt es für sein Dienstkonto nicht (404 bzw. nicht in Listen und Suche) – wie bei einem verwehrten Mappentyp.
 - Ereignisse und Aufträge dazu kommen nicht an; `volltext.fertig` der Nachberechnung (Vektoren) ebenso.
@@ -480,7 +480,7 @@ mappenaktionen:
 
 ```json
 { "aktion": "dms:mappenaktion", "mappenaktion": "bezahlt", "schritt": 1, "kennung": "…",
-  "mappe": { "id": "…", "typ": "rechnungen:rechnung", "titel": "…", "werte": { … }, "dokumente": [ … ] },
+  "mappe": { "id": "…", "typ": "rechnung_bestellung:rechnung", "titel": "…", "werte": { … }, "dokumente": [ … ] },
   "paket": { … }, "einstellungen": { … } }
 ```
 
@@ -931,7 +931,7 @@ code:
 2. **Nicht gemeldet:** Dokumente ohne Quelle (andere Typen ohne Lesefassung), über 50 MB, solche mit Archivfassung (außer `neu`), **verschlüsselte PDFs** (Stand *keine* mit Grund am Dokument), PDFs, die **schon gültiges PDF/A** sind (das Original gilt als Archivfassung, keine zweite Datei) und Dokumente einer Art, die in `auswahl` abgewählt ist. Dieselbe Datei meldet der Kern höchstens alle 30 Minuten (außer `neu`).
 3. **Warten:** Bevor das Ereignis hinausgeht, steht der Stand „wartet“ in der Ablage – am Dokument „Archivfassung wird erstellt“. Die Anzeige zeigt bis dahin das Original.
 4. **Ablegen:** Das Paket liest die Quelle, die Wortpositionen und ggf. den Volltext und gibt das PDF/A mit `PUT /dokumente/{id}/archivfassung?sha256=…` zurück (Rohdaten mit `api_binaer`). Danach: Stand *fertig*, Eintrag in der Historie („PNG → PDF/A-2b (PDF/A 1.0.0)“), Anzeige der Archivfassung. Hat die Datei noch kein Vorschaubild (z. B. eine E-Mail), macht der Kern es aus der ersten Seite der Archivfassung (seit #1216; die Datei selbst und eine Lesefassung gehen vor) – ein eigenes Vorschaubild braucht dein Paket dafür nicht.
-5. **Ohne Archivfassung:** Endet der Aufruf mit Code `0` ohne Archivfassung, steht das `ergebnis` am Dokument („Archivfassung durch Paket *Name*: …“, *keine*); hat der Kern das PDF/A abgelehnt, steht der Grund der Ablehnung dort (*Fehler*), auch in Werkbank → Suche und Volltext → Archivfassung. Gibt der Läufer auf: *Fehler*.
+5. **Ohne Archivfassung:** Endet der Aufruf mit Code `0` ohne Archivfassung, steht das `ergebnis` am Dokument („Archivfassung durch Paket *Name*: …“, *keine*); hat der Kern das PDF/A abgelehnt, steht der Grund der Ablehnung dort (*Fehler*), auch in Werkbank → Pakete → Archivfassung (PDF/A). Gibt der Läufer auf: *Fehler*.
 
 **Mehrere Server, mindestens einmal:** Das Ereignis liegt im Ausgangskorb der Datenbank und kommt **mindestens einmal** – nach Fehlern, Neustarts oder Bestand und neuer Meldung auch zweimal. Erkenne eine Wiederholung am **`sha256`**: Gibt es für diese Datei schon deine Archivfassung (z. B. `GET /dokumente/{id}/archivfassung` → 200 mit deinem Paket und deiner Version im Kopf `x-dms-archivfassung`) und ist `neu` nicht gesetzt, antworte mit Code `0` („schon vorhanden“). Ein zweites `PUT` mit demselben Ergebnis schadet nicht – es ersetzt die vorhandene. Antwortet der Kern mit 409, hat das Dokument inzwischen eine andere Datei; dafür kommt ein eigenes Ereignis.
 
@@ -1286,7 +1286,7 @@ code:
     schnittstellen: ["dms:klassifizieren"]
 ```
 
-**Wann Ablago fragt:** ein Paket **mit Netz** nur, wenn der Administrator es als Standard für *Aus Dokument ausfüllen* gewählt und den Datenabfluss bestätigt hat; ein Paket **ohne Netz** immer. Ein Paket mit Netz ist ein [KI-Paket](#ki-pakete). Liegt ein Dokument in einem Mappentyp, der nicht für KI-Dienste zugelassen ist, ruft Ablago dafür **kein Paket mit Netz** auf; ein Paket ohne Netz sperrt diese Einstellung nie (#1635, dieselbe Regel wie auf allen Wegen).
+**Wann Ablago fragt:** ein Paket **mit Netz** nur, wenn der Administrator es als Standard für *Aus Dokument ausfüllen* gewählt und den Datenabfluss bestätigt hat; ein Paket **ohne Netz** immer. Ein Paket mit Netz ist ein [KI-Paket](#ki-pakete). Liegt ein Dokument in einem Mappentyp, der nicht an Dienste im Netz gehen darf, ruft Ablago dafür **kein Paket mit Netz** auf; ein Paket ohne Netz sperrt diese Einstellung nie (#1635, dieselbe Regel wie auf allen Wegen).
 
 **Aufruf:** `dms_aktion` mit
 
