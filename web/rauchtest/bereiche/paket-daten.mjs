@@ -107,7 +107,11 @@ rauchtest('Paketseite: Einrichtung und Nachweise je Bereich freigeben (#1054)', 
   assert.equal(await einrichtung.getByRole('checkbox', { name: 'Betrieb' }).isDisabled(), true);
   await einrichtung.getByText('Nur, wer diesen Bereich verwaltet').waitFor();
   await einrichtung.getByText(/Angehakt, wirkt aber nicht: Jonas Beispiel/).waitFor();
-  await nachweise.getByText('Enthält Benutzer und Fehlanmeldungen. Überleg, wer den Mappentyp lesen soll, in dem das Paket sie ablegt – das stellst du an seinen Berechtigungen ein.').waitFor();
+  await nachweise
+    .getByText(
+      'Enthält Benutzer und Fehlanmeldungen. Überleg, wer den Mappentyp lesen soll, in dem das Paket sie ablegt – das stellst du an seinen Berechtigungen ein.',
+    )
+    .waitFor();
   const speichern = b.getByRole('button', { name: 'Freigabe speichern' });
   assert.equal(await speichern.isDisabled(), true, 'ohne Änderung nichts zu speichern');
   await einrichtung.getByRole('checkbox', { name: 'Sicherung' }).check();
