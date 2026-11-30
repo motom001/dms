@@ -52,7 +52,7 @@ const OHNE_TUER = {
     'export|vollexport|vollexport-pruefsummen|exportordner|vollexport-quelle|vollexport-formate|vollexport-schreiben|vollexport-verwaltung|vollexport-lauf|vollexport-tabellen|vollexport-ablage',
   formate: 'xlsx|zip|xml|schriftstueck',
   geheimnisse: 'geheimnisse|geheimnis-sperre|tresor',
-  grundlagen: 'fehler|grenzen|uebergaenge|netzadressen',
+  grundlagen: 'fehler|grenzen|uebergaenge|netzadressen|regex-grenze',
   http: 'http|routen|koepfe|proxy|ueberlast',
   konten: 'konto-repo',
   lasttest: 'lasttestmodus|speicherart|protokollsammlung|abfragestatistik|prozessgruppen',
