@@ -428,7 +428,7 @@ code:
 
 | Typ | Abschnitt in Ablago | Wer ihn bekommt, auch ohne Angabe |
 |---|---|---|
-| `ki_mappentypen` | Was an Dienste im Netz gehen darf (neue Mappentypen gesperrt; gilt für alle KI-Pakete, in der Oberfläche „Pakete mit Netz“) | KI-Pakete (siehe [KI-Pakete](pakete-code.md#ki-pakete)) |
+| `ki_mappentypen` | Was an Dienste im Netz gehen darf (alle Bereiche außer den ausgenommenen; gilt für alle KI-Pakete, in der Oberfläche „Pakete mit Netz“) | KI-Pakete (siehe [KI-Pakete](pakete-code.md#ki-pakete)) |
 | `fragen_grenzen` | Frag deine Ablage: Höchstmenge je Frage | Pakete mit `dms:antworten` |
 | `erkennung_standard` | Aus Dokument ausfüllen: als Standard nutzen | Pakete mit `dms:erkennen` |
 | `mappenaktionen` | Aktionen im Menü „Mappe“ an oder aus | Pakete mit `mappenaktionen` |
@@ -439,7 +439,7 @@ Nennt ein Paket eine dieser Feldarten nicht, hängt Ablago sie als eigenen Absch
 code:
   einstellungen:
     - abschnitt: Datenschutz
-      hilfe: Nur zugelassene Mappentypen gehen an den Dienst.
+      hilfe: Ausgenommene Mappentypen gehen nicht an den Dienst.
       felder:
         - { schluessel: typen, name: Mappentypen, typ: ki_mappentypen }
 ```

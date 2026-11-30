@@ -58,8 +58,8 @@ Ablago is designed for data protection (Art. 25 GDPR) – for your family's data
 - **No telemetry:** Ablago sends no usage data, not even anonymous data and not periodically. It never connects to the internet on its own; you start the version check against GitHub yourself at the push of a button.
 - **Self-hosted:** Your documents live on your device – no tracking, no advertising, no AI services. Who sees what is controlled by permissions per Mappe type.
 - **Access request under Art. 15:** Everything about a tenant, customer or contact as a ZIP with a cover sheet – reviewed, redacted, with a record.
-- **Retain, lock, delete:** Archive mode with deletion lock until the retention period ends, the list "May go" and a recycle bin – building blocks for your deletion concept, with a template.
-- **Take your data with you:** Every user exports their own data, administrators everything – in open formats.
+- **Retain, lock, delete:** Archive mode with deletion lock until the retention period ends, the list "Retention expired" and a recycle bin – building blocks for your deletion concept, with a template.
+- **Take your data with you:** Every person gets their data – by exporting it themselves if you allow it, otherwise as an access request under Art. 15. Whoever manages Ablago exports everything (full export) – in open formats.
 
 Software alone does not make data protection – your processes are part of it. What Ablago offers and what you handle yourself: **[Data protection in Ablago](https://help.ablago.app/admin/aktuell/en/datenschutz/)**.
 

@@ -14,7 +14,7 @@ The complete description in **OpenAPI format** (version 3.1):
 
 ## API keys {#api-schlussel}
 
-Every user creates their keys themselves under **My account → Security → API keys**, at most 50 per user – **except administrators** (from 0.26): via the interface, it is always a normal user who works. Best create a user of its own for a program (e.g. "Scanner"), sign in as that user and create the key there. Keys that administrators already had before keep working; the Workbench overview reminds you to replace them like this.
+Every user creates their keys themselves under **My account → Security → API keys**, at most 50 per user. Via the interface every person works with their **everyday permissions**, never with administration permissions – even someone who manages Ablago and creates the key in administration mode. Best create a user of its own for a program (e.g. "Scanner"), sign in as that user and create the key there.
 
 - **Name** – what the key is for, e.g. "Scanner study".
 - **Permission** (level) – one of three:
@@ -28,7 +28,7 @@ The key is **only visible in full once**, directly after creating it; afterwards
 
 A key has at most the permissions of its user. If the user is deactivated, their key no longer applies either.
 
-The endpoints of the group *Werkbank* (create, change and delete folder types; users and roles) need **administrator permissions**. With a member's key they answer with `403`. Since administrators get no new keys, they only work with a key that already belonged to an administrator before 0.26.
+The endpoints of the group *Werkbank* (create, change and delete folder types; users and roles) belong to administration and work **only in the interface**: with any API key they answer with `403`.
 
 ## First call {#erster-aufruf}
 
@@ -50,7 +50,7 @@ The ids of the folder types and the identifiers of their fields (`key`) are retu
 
 ## Counters: numbers only, for home automation and displays { #zaehler }
 
-`GET /api/v1/ich/zaehler` returns **numbers only** for the key's user, within their [permissions](berechtigungen.md) – without titles, names, senders or content. A key of level *counters only* is enough for this; *read only* and *read and write* may use it too. An administrator retrieves it with their sign-in in the browser (administrators get no keys).
+`GET /api/v1/ich/zaehler` returns **numbers only** for the key's user, within their [permissions](berechtigungen.md) – without titles, names, senders or content. A key of level *counters only* is enough for this; *read only* and *read and write* may use it too.
 
 ```sh
 curl -i -H "Authorization: Bearer dms_…" https://dms.example.org/api/v1/ich/zaehler

@@ -14,7 +14,7 @@ Die vollständige Beschreibung im **OpenAPI-Format** (Version 3.1):
 
 ## API-Schlüssel
 
-Jeder Benutzer erzeugt seine Schlüssel selbst unter **Mein Konto → Sicherheit → API-Schlüssel**, höchstens 50 je Benutzer – **außer Administratoren** (ab 0.26): Über die Schnittstelle arbeitet immer ein normaler Benutzer. Lege für ein Programm am besten einen eigenen Benutzer an (z. B. „Scanner“), melde dich als dieser an und erzeuge den Schlüssel dort. Schlüssel, die Administratoren schon vorher hatten, funktionieren weiter; die Werkbank-Übersicht erinnert daran, sie so zu ersetzen.
+Jeder Benutzer erzeugt seine Schlüssel selbst unter **Mein Konto → Sicherheit → API-Schlüssel**, höchstens 50 je Benutzer. Über die Schnittstelle arbeitet jede Person mit ihren **Alltagsrechten**, nie mit Verwaltungsrechten – auch wer Ablago verwaltet und den Schlüssel im Verwaltungsmodus anlegt. Lege für ein Programm am besten einen eigenen Benutzer an (z. B. „Scanner“), melde dich als dieser an und erzeuge den Schlüssel dort.
 
 - **Name** – wofür der Schlüssel ist, z. B. „Scanner Arbeitszimmer“.
 - **Recht** (Stufe) – eine von dreien:
@@ -28,7 +28,7 @@ Der Schlüssel ist **nur einmal vollständig sichtbar**, direkt nach dem Erzeuge
 
 Ein Schlüssel hat höchstens die Rechte seines Benutzers. Ist der Benutzer deaktiviert, gilt auch sein Schlüssel nicht mehr.
 
-Die Endpunkte der Gruppe *Werkbank* (Mappentypen anlegen, ändern und löschen; Benutzer und Rollen) brauchen **Administratorrechte**. Mit dem Schlüssel eines Mitglieds antworten sie mit `403`. Da Administratoren keine neuen Schlüssel bekommen, gehen sie nur mit einem Schlüssel, der einem Administrator schon vor 0.26 gehörte.
+Die Endpunkte der Gruppe *Werkbank* (Mappentypen anlegen, ändern und löschen; Benutzer und Rollen) gehören zur Verwaltung und gehen **nur in der Oberfläche**: Mit jedem API-Schlüssel antworten sie mit `403`.
 
 ## Erster Aufruf
 
@@ -50,7 +50,7 @@ Die Ids der Mappentypen und die Kennungen ihrer Felder (`key`) liefert `GET /api
 
 ## Zähler: nur Zahlen, für Hausautomatisierung und Anzeigen { #zaehler }
 
-`GET /api/v1/ich/zaehler` liefert **nur Zahlen** für den Benutzer des Schlüssels, in dessen [Berechtigungen](berechtigungen.md) – ohne Titel, Namen, Absender oder Inhalte. Dafür genügt ein Schlüssel der Stufe *nur Zähler*; *nur lesen* und *lesen und schreiben* dürfen ihn ebenfalls. Ein Administrator ruft ihn mit seiner Anmeldung im Browser ab (Administratoren bekommen keine Schlüssel).
+`GET /api/v1/ich/zaehler` liefert **nur Zahlen** für den Benutzer des Schlüssels, in dessen [Berechtigungen](berechtigungen.md) – ohne Titel, Namen, Absender oder Inhalte. Dafür genügt ein Schlüssel der Stufe *nur Zähler*; *nur lesen* und *lesen und schreiben* dürfen ihn ebenfalls.
 
 ```sh
 curl -i -H "Authorization: Bearer dms_…" https://dms.example.org/api/v1/ich/zaehler

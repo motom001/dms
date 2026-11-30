@@ -53,8 +53,8 @@ Ablago ist auf Datenschutz ausgelegt (Art. 25 DSGVO) – für die Daten deiner F
 - **Keine Telemetrie:** Ablago sendet keine Nutzungsdaten, auch keine anonymen und auch nicht regelmäßig. Von sich aus baut es keine Verbindung ins Internet auf; den Versionsabgleich mit GitHub startest du selbst per Knopfdruck.
 - **Selbst gehostet:** Deine Unterlagen liegen auf deinem Gerät – kein Tracking, keine Werbung, keine KI im Kern. KI-Funktionen kommen als Pakete und laufen lokal; ein externer KI-Dienst wird nur angebunden, wenn du ihn ausdrücklich als Paket installierst. Wer was sieht, regeln Rechte je Mappentyp.
 - **Auskunft nach Art. 15:** Alles zu einem Mieter, Kunden oder Kontakt als ZIP mit Deckblatt – geprüft, geschwärzt, mit Nachweis.
-- **Aufbewahren, sperren, löschen:** Archivmodus mit Löschsperre bis Fristende, die Liste „Darf weg“ und ein Papierkorb – Bausteine für dein Löschkonzept, mit Vorlage.
-- **Daten mitnehmen:** Jeder Benutzer exportiert seine eigenen Daten, Administratoren alles – in offenen Formaten.
+- **Aufbewahren, sperren, löschen:** Archivmodus mit Löschsperre bis Fristende, die Liste „Aufbewahrung abgelaufen“ und ein Papierkorb – Bausteine für dein Löschkonzept, mit Vorlage.
+- **Daten mitnehmen:** Jede Person bekommt ihre Daten – selbst per Export, wenn du es erlaubst, sonst als Auskunft. Wer Ablago verwaltet, exportiert alles (Vollexport) – in offenen Formaten.
 
 Software allein macht noch keinen Datenschutz – dazu gehören deine Abläufe. Was Ablago dafür bietet und was du selbst regelst: **[Datenschutz in Ablago](https://help.ablago.app/admin/aktuell/datenschutz/)**.
 
