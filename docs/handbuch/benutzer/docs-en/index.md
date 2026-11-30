@@ -1,6 +1,6 @@
 # Welcome to Ablago {#willkommen-bei-ablago}
 
-Ablago organises your paperwork, at home or at work: contracts, invoices, payments, insurance policies, appliances – and the documents that go with them. This manual shows you how to work with it. What it is worth – with a small self-check – is described under [What is a DMS for?](wofuer.md).
+Ablago organises your paperwork, at home or at work: contracts, invoices, payments, insurance policies, appliances – and the documents that go with them. This manual shows you how to work with it. Everything Ablago can do is on one page under [What Ablago can do](kann.md). What it is worth – with a small self-check – is described under [What is a DMS for?](wofuer.md).
 
 ![The Library with views, list and an open folder](bilder/ablage.png)
 

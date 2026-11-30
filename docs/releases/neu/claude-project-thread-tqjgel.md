@@ -7,3 +7,4 @@ art: patch
 - **Verwalten statt „Administrator“** (#818 nachgezogen): Handbücher, Glossar und Oberflächentexte sagen nicht mehr, dass für Administratoren keine Regeln gelten. Richtig ist: Die Regeln gelten für alle, alle Mappen sieht man nur im Verwaltungsmodus, und das steht in der Historie der Mappe. Mails gehen an alle, die den jeweiligen Bereich verwalten. Neu im Glossar: *Verwaltungsrecht* und *Verwaltungsmodus*.
 - Installieren: Für den Anfang empfiehlt das Handbuch jetzt einen Container (`dms-komplett`), zwei Container sind der Weg für Fortgeschrittene. Der Schnellstart in der README folgt dem.
 - Was Ablago darf: Der Text sagt jetzt genau, wo „nicht einzeln nachfragen“ gilt.
+- Neue Seite im Benutzerhandbuch: **Was Ablago kann** – alles auf einer Seite, mit Links zu den Stellen im Handbuch. Die README verweist darauf.

@@ -46,6 +46,8 @@ Ob es zu dir passt, zeigt [Ist Ablago etwas für mich?](https://help.ablago.app/
 - **Sicher aufgehoben:** Verschlüsselte Sicherungen, ein Notfallblatt zum Ausdrucken und eine Probe-Wiederherstellung, die zeigt, dass die Sicherung auch funktioniert.
 - **Deine Daten gehören dir:** Alles lässt sich jederzeit in offenen Formaten exportieren und ist auch ohne Ablago lesbar.
 
+Alles auf einer Seite: **[Was Ablago kann](https://help.ablago.app/benutzer/aktuell/kann/)**.
+
 ## Datenschutz eingebaut
 
 Ablago ist auf Datenschutz ausgelegt (Art. 25 DSGVO) – für die Daten deiner Familie genauso wie für Mieter und Kunden:
