@@ -40,7 +40,7 @@ Neben jedem PDF und Bild (JPEG, PNG) steht ein **kleines Vorschaubild der ersten
 
 ### Ohne Exportrecht { #ohne-exportrecht }
 
-In Ablago gilt: **Lesen heißt ansehen, Exportieren heißt mitnehmen.** Herunterladen, Teilen, Kopien mit Stempel, Versenden per E-Mail, Exportieren und das [Laufwerk](laufwerk.md) brauchen deshalb das Recht **Exportieren (E)**, das ein Administrator an den Ansichten vergibt. Fehlt es dir für eine Mappe, siehst du ihre Dokumente hier weiterhin an; **Herunterladen** im Menü **⋯** ist gesperrt, darunter steht, warum, und Teilen sowie **Mit Stempel …** fehlen. Word- oder Excel-Dateien, die der Browser nicht anzeigen kann, lassen sich dann nicht öffnen.
+In Ablago gilt: **Lesen heißt ansehen, Exportieren heißt mitnehmen.** Herunterladen, Teilen, Kopien mit Stempel, Versenden per E-Mail, Exportieren und das [Laufwerk](laufwerk.md) brauchen deshalb das Recht **Exportieren (E)**, das an den Ansichten vergeben wird. Fehlt es dir für eine Mappe, siehst du ihre Dokumente hier weiterhin an; **Herunterladen** im Menü **⋯** ist gesperrt, darunter steht, warum, und Teilen sowie **Mit Stempel …** fehlen. Word- oder Excel-Dateien, die der Browser nicht anzeigen kann, lassen sich dann nicht öffnen.
 
 Ganz verhindern lässt sich das Abspeichern beim Ansehen nie – ein Browser kann eine angezeigte Seite speichern, und ein Bildschirmfoto geht immer. Das Recht sorgt dafür, dass man Dokumente nicht mit einem Klick mitnimmt.
 
@@ -48,7 +48,7 @@ Ganz verhindern lässt sich das Abspeichern beim Ansehen nie – ein Browser kan
 
 ### Archivfassung (PDF/A) { #archivfassung-pdfa }
 
-Ist ein Paket wie **PDF/A** installiert (das macht ein Administrator), bekommt jedes Dokument zusätzlich eine **Archivfassung**: ein durchsuchbares PDF/A, das sich auch in vielen Jahren und ohne Ablago noch öffnen und durchsuchen lässt – praktisch, wenn du Unterlagen an Steuerberater oder Behörde weitergibst. Das Original bleibt unverändert.
+Ist ein Paket wie **PDF/A** installiert (das geschieht in der Werkbank), bekommt jedes Dokument zusätzlich eine **Archivfassung**: ein durchsuchbares PDF/A, das sich auch in vielen Jahren und ohne Ablago noch öffnen und durchsuchen lässt – praktisch, wenn du Unterlagen an Steuerberater oder Behörde weitergibst. Das Original bleibt unverändert.
 
 - **Anzeige:** Gibt es eine Archivfassung, zeigt Ablago sie an. Über der Anzeige wechselst du mit **PDF/A · Original** zwischen Archivfassung und Original. Ohne Archivfassung siehst du die Lesefassung (bei TIFF und Co.) oder das Original; solange das Paket noch arbeitet, steht dort „Archivfassung wird erstellt“.
 - **Herunterladen:** Mit Archivfassung stehen im Menü **⋯** unter *Herunterladen* beide: **Als PDF** (die Archivfassung) und das **Original** mit seiner Art, z. B. **Original-E-Mail (.eml)** oder **Original (.docx)**. Bei **E-Rechnungen** (ZUGFeRD, Factur-X) nimm das Original – nur dort steckt die Rechnung als XML.
@@ -176,7 +176,7 @@ Gut zu wissen:
 - **Bringt es weniger als 10 %**, bleibt das Dokument unverändert, und du bekommst eine Meldung. Das ist bei PDFs ohne große Bilder (z. B. Rechnungen direkt aus einem Programm) der Normalfall.
 - Schwarz-Weiß-Scans (1 Bit) und Bilder mit Sonderfarben bleiben, wie sie sind – dort wäre ein JPEG größer oder unschärfer.
 - Verschlüsselte PDFs lassen sich nicht verkleinern.
-- Beim **Weitergeben** (E-Mail, Export, Herunterladen mit Stempel) gibt es zusätzlich das Kästchen **PDFs verkleinert senden** – siehe [Verkleinert weitergeben](versenden.md#verkleinert-weitergeben). Große PDFs auf einmal verkleinert der Administrator in der Werkbank.
+- Beim **Weitergeben** (E-Mail, Export, Herunterladen mit Stempel) gibt es zusätzlich das Kästchen **PDFs verkleinert senden** – siehe [Verkleinert weitergeben](versenden.md#verkleinert-weitergeben). Große PDFs auf einmal verkleinert man in der Werkbank.
 
 ## Schwärzen {#schwaerzen}
 
@@ -218,11 +218,11 @@ Damit die [Volltextsuche](ablage.md#im-text-der-dokumente-suchen) ein Dokument f
 | Anzeige | Bedeutung |
 | --- | --- |
 | *Volltext: wartet* / *läuft* | Der Text wird gerade gelesen; meist dauert das Sekunden. |
-| *Volltext: wartet auf Texterkennung* | Das Dokument hat keinen lesbaren Text (z. B. ein Scan oder Foto); die Texterkennung – ein Paket – erkennt ihn gerade. Bei langen Scans dauert das einige Minuten; daneben steht, wie weit es ist. Steht dort „kein Paket installiert“, bitte deinen Administrator, das Paket „Texterkennung (Deutsch und Englisch)“ zu installieren. |
+| *Volltext: wartet auf Texterkennung* | Das Dokument hat keinen lesbaren Text (z. B. ein Scan oder Foto); die Texterkennung – ein Paket – erkennt ihn gerade. Bei langen Scans dauert das einige Minuten; daneben steht, wie weit es ist. Steht dort „kein Paket installiert“, bitte die Person, die Ablago verwaltet, das Paket „Texterkennung (Deutsch und Englisch)“ zu installieren. |
 | *Volltext: fertig* | Das Dokument ist durchsuchbar. **Zeigen** (oder **⋯ → Text anzeigen**) zeigt, was erkannt wurde. |
 | *Volltext: Fehler* | Etwas ging schief, z. B. eine beschädigte Datei. **Erneut versuchen** stellt es noch einmal an. |
 | *Volltext: wartet auf Paket* | Ablago liest den Dateityp nicht selbst; ein Paket ist dran. Daneben steht, was es tut: „wartet auf Umwandlung (Paket …)“ – es macht aus der Datei (z. B. TIFF) eine Fassung, aus der Vorschau und Text entstehen –, oder „wartet auf Volltext (Paket …)“ – es liest den Text aus der Datei (z. B. Word, Excel, E-Mail). Ein Text von vorher bleibt so lange für die Suche stehen. |
-| *Volltext: ausgelassen* | Für diesen Dateityp oder diese Größe gibt es keinen Volltext. Gibt es ein Paket, das ihn lesen kann (z. B. „Office und E-Mail“ für Word), steht sein Name daneben – frag deinen Administrator. Konnte das Paket die Datei nicht lesen, steht sein Grund daneben, z. B. „Word lässt sich nicht lesen: mit einem Passwort verschlüsselt“. |
+| *Volltext: ausgelassen* | Für diesen Dateityp oder diese Größe gibt es keinen Volltext. Gibt es ein Paket, das ihn lesen kann (z. B. „Office und E-Mail“ für Word), steht sein Name daneben – frag, wer Ablago verwaltet. Konnte das Paket die Datei nicht lesen, steht sein Grund daneben, z. B. „Word lässt sich nicht lesen: mit einem Passwort verschlüsselt“. |
 
 Daneben steht, **woher der Text kommt**: „Text aus dem PDF“ (die Textebene, die z. B. ein Programm oder der Scanner mitgeliefert hat) „Texterkennung durch Paket …“ (aus dem Bild erkannt) oder „Volltext durch Paket …“ (aus einer Datei wie Word oder E-Mail ausgelesen). Bei Dateien, die Ablago nicht selbst liest (z. B. TIFF-Scans), steht dazu „aus der umgewandelten Fassung (Paket …)“: Ein Paket hat daraus ein PDF oder Bild gemacht, aus dem Vorschau und Text stammen. **Fassung ansehen** öffnet diese Fassung; das Dokument selbst bleibt die Originaldatei. Mit **Neu erzeugen** lässt du den Text eines Dokuments noch einmal lesen und erkennen – etwa, wenn die Erkennung schlecht war.
 
@@ -243,11 +243,11 @@ Wechselt die Sprache mitten im Dokument ganz – Seite 1 Deutsch, ab Seite 2 nur
 
 Ablago **teilt nie von selbst**. Den Hinweis gibt es nur bei PDFs und nur, wenn du die Post bearbeiten darfst. Eine Seite mit beiden Sprachen (etwa ein deutscher Brief mit einem französischen Absatz) gilt nicht als Wechsel.
 
-Wie gut die Sprachen erkannt werden, hängt am Paket Texterkennung und seinen Sprachen: Deutsch und Englisch sind immer dabei, für weitere Sprachen installiert dein Administrator Zusatzsprachen (etwa „Texterkennung – Zusatzsprache Französisch“). Bei PDFs mit Textebene erkennt Ablago die Sprache je Seite selbst.
+Wie gut die Sprachen erkannt werden, hängt am Paket Texterkennung und seinen Sprachen: Deutsch und Englisch sind immer dabei, für weitere Sprachen gibt es Zusatzsprachen (etwa „Texterkennung – Zusatzsprache Französisch“). Bei PDFs mit Textebene erkennt Ablago die Sprache je Seite selbst.
 
 ## Ähnliche Dokumente { #aehnliche-dokumente }
 
-Hat dein Administrator ein Paket wie **KI lokal – Ähnlichkeit** installiert, steht unter den Dokumenten einer Mappe **„Ähnliche Dokumente“**: bis zu fünf andere Mappen, deren Dokumente inhaltlich ähnlich sind – zum Beispiel zur Rechnung des Heizungsbauers die Mappe mit dem Wartungsvertrag der Gastherme. Hinter jeder Mappe stehen das ähnliche Dokument und wie ähnlich es ist (in Prozent). Du siehst nur Mappen, die du lesen darfst.
+Ist ein Paket wie **KI lokal – Ähnlichkeit** installiert, steht unter den Dokumenten einer Mappe **„Ähnliche Dokumente“**: bis zu fünf andere Mappen, deren Dokumente inhaltlich ähnlich sind – zum Beispiel zur Rechnung des Heizungsbauers die Mappe mit dem Wartungsvertrag der Gastherme. Hinter jeder Mappe stehen das ähnliche Dokument und wie ähnlich es ist (in Prozent). Du siehst nur Mappen, die du lesen darfst.
 
 Die Ähnlichkeit berechnet das Paket aus dem [Volltext](#volltext), in Ablago und ohne dass Daten es verlassen. Steht dort „noch nicht berechnet“, holt das Paket das gerade im Hintergrund nach. Ohne ein solches Paket gibt es den Abschnitt nicht.
 
@@ -255,13 +255,13 @@ Die Ähnlichkeit berechnet das Paket aus dem [Volltext](#volltext), in Ablago un
 
 Warum du in Ablago nichts mehr in `_v2` oder `_final` umbenennen musst, erklärt mit Bildern die Seite [Versionen verstehen](versionen.md). Kurz:
 
-Ist an einem Dokumentenregister die **Versionierung** eingeschaltet (das macht ein Administrator), bleibt beim Ersetzen die alte Fassung erhalten:
+Ist an einem Dokumentenregister die **Versionierung** eingeschaltet (das geschieht in der Werkbank), bleibt beim Ersetzen die alte Fassung erhalten:
 
 - **⋯ → Neue Version hochladen …** lädt eine neue Datei als **neue Version** hoch – sofort, ohne „Mappe speichern“. Name und Dateityp dürfen sich ändern, z. B. `Kassenbon.jpg` → `Kassenbon.pdf`. Die Mappe zeigt danach nur die neueste Version.
 - Am Dokument steht **Version 3**. **⋯ → Versionen** (oder **Versionen** unter „Über dieses Dokument“) zeigt alle Versionen mit Datum, wer sie gespeichert hat, Herkunft, Dateiname und Größe. Jede ältere Version lässt sich ansehen (in neuem Tab) und herunterladen.
 - **Zurückholen** übernimmt eine ältere Version als neue, höchste Version – aus Version 1 wird z. B. Version 4. Die bisherigen Versionen bleiben dabei stehen.
 - Die Volltextsuche findet nur die aktuelle Version.
-- Hat der Administrator **nur die letzten … Versionen behalten** eingestellt, löscht Ablago ältere Versionen darüber hinaus von selbst – sie lassen sich dann nicht mehr zurückholen.
+- Ist **nur die letzten … Versionen behalten** eingestellt, löscht Ablago ältere Versionen darüber hinaus von selbst – sie lassen sich dann nicht mehr zurückholen.
 - In der Historie der Mappe steht jede neue Version, z. B. „Version 3 (ersetzt Kassenbon.jpg)“ oder „Version 1 zurückgeholt“.
 
 **Gleicher Dateiname beim Hochladen:** Gibt es im Register schon ein Dokument mit demselben Namen, fragt Ablago in der Liste nach:
@@ -288,7 +288,7 @@ Bewahrst du Papieroriginale auf, verbindet die **Archivnummer** das Papier mit d
 - **Finden:** Tippe die Nummer ins **Suchfeld** einer Liste und drücke ++enter++ – oder scanne den Aufkleber mit einem Handscanner (er tippt wie eine Tastatur und drückt selbst ++enter++). Ablago öffnet die Mappe mit dem Register und zeigt das Dokument an. Ist es eine Mappe, die du nicht sehen darfst, sucht es normal weiter.
 - In der [Historie](zusammenarbeit.md#historie) der Mappe steht jede Änderung der Archivnummer.
 
-Die Aufkleber druckt ein Administrator (Werkbank → Nummernkreise → *Archivnummer*). Das Feld für die Nummer gehört zum **Dokument**, nicht zur Mappe: Eine Mappe kann mehrere Papiere haben.
+Die Aufkleber druckt, wer Ablago verwaltet (Werkbank → Nummernkreise → *Archivnummer*). Das Feld für die Nummer gehört zum **Dokument**, nicht zur Mappe: Eine Mappe kann mehrere Papiere haben.
 
 !!! tip "Zusammen mit dem Ablageort"
     Der [Ablageort](original.md) sagt, **wo** das Papier liegt („Kiste 2026“), die Archivnummer, **welches** Blatt. Schreib auf die Kiste, welche Nummern drin sind – z. B. „Kiste 2026: A-000100 bis A-000180“ – dann findest du jedes Original mit einem Griff.

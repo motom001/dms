@@ -14,7 +14,7 @@ In der Liste steht bei jeder Mappe, was zu tun ist. In der Mappe selbst steht ob
 
 | Art | Wann | Wie wird sie erledigt? |
 | --- | --- | --- |
-| **Passt nicht** | Ein Administrator hat den Mappentyp geändert – z. B. ein neues Pflichtfeld –, und deine Mappe passt nicht mehr dazu. | Ergänze oder korrigiere die markierten Angaben und speichere. Dann erledigt sie sich von selbst. |
+| **Passt nicht** | Der Mappentyp wurde geändert – z. B. ein neues Pflichtfeld –, und deine Mappe passt nicht mehr dazu. | Ergänze oder korrigiere die markierten Angaben und speichere. Dann erledigt sie sich von selbst. |
 | **Erwähnung** | Jemand hat dich in einem formatierten Text oder einer Notiz mit **@** erwähnt – oder einen deiner Favoriten (*Dein Favorit wurde erwähnt*, wenn du „sofort“ gewählt hast). | Klicke im Hinweis auf **Erledigt**. |
 | **Zugewiesen** | Jemand hat dir über **Mappe ▾ → Aufgabe vergeben** etwas zu tun gegeben. | Klicke im Hinweis auf **Erledigt**. |
 | **Frist** | Ein Datum in einer Mappe rückt näher, z. B. „Kündigung bis 30.09.2027“ – wann und für wen, legt eine Automatisierung fest. Daneben steht, wie viele Tage noch bleiben. | Klicke auf **Erledigt**. Ändert sich das Datum oder wird es geleert, erledigt sie sich von selbst. Wiederholt sich der Termin (z. B. jährlich), schlägt Ablago den nächsten vor: **Datum auf … setzen**. |
@@ -27,9 +27,9 @@ Bei „Passt nicht“ löscht oder ändert Ablago nichts von selbst; die betroff
 
 ### Aufgaben ohne Empfänger
 
-Hat eine Aufgabe keinen einzelnen Empfänger – etwa Post ohne **An** –, bekommen sie die Administratoren und eine Person, die die Verwaltung dafür ausgewählt hat. Bist du das, stehen solche Aufgaben bei dir unter **Zu erledigen**, und du erledigst sie oder gibst sie weiter wie jede andere.
+Hat eine Aufgabe keinen einzelnen Empfänger – etwa Post ohne **An** –, bekommt sie eine Person, die in der Werkbank dafür ausgewählt ist; im Verwaltungsmodus sieht sie jede Person, die verwaltet. Bist du das, stehen solche Aufgaben bei dir unter **Zu erledigen**, und du erledigst sie oder gibst sie weiter wie jede andere.
 
-Außerdem siehst du dann manchmal oben den Hinweis **„Für die Verwaltung liegt etwas an. Melde dich als Administrator an.“** Das betrifft Technisches wie die Sicherung. Wenn du das Admin-Konto hast, klick auf **Als Administrator anmelden**. Sonst sag der Person Bescheid, die Ablago verwaltet. Der Hinweis verschwindet, sobald alles erledigt ist.
+Außerdem siehst du dann manchmal oben den Hinweis **„Für die Verwaltung liegt etwas an.“** Das betrifft Technisches wie die Sicherung. Darfst du Ablago verwalten, klick auf **Ablago verwalten**. Sonst sag der Person Bescheid, die Ablago verwaltet. Der Hinweis verschwindet, sobald alles erledigt ist.
 
 ## Eine Aufgabe vergeben
 
@@ -37,9 +37,9 @@ Rechts neben dem Titel einer Mappe, neben dem Stern, steht das Menü **Mappe ▾
 
 ![Aufgabe vergeben](bilder/aufgabe-vergeben.png)
 
-Die Aufgabe steht sofort beim Empfänger. Aufgaben gehen immer an einen Benutzer, nicht an eine Rolle – damit klar ist, wer sich kümmert. Darf der Empfänger die Mappe nach den [Berechtigungen](mappen.md#was-du-sehen-und-andern-darfst) nicht lesen, fragt Ablago vorher: „Jonas darf diese Mappe nicht sehen. Die Aufgabe kommt bei Jonas an, die Mappe aber nicht. Der Admin wird informiert.“ Mit **Trotzdem zuweisen** geht sie raus, mit **Abbrechen** nicht. Rechte geben kannst du dabei nicht – das macht der Administrator.
+Die Aufgabe steht sofort beim Empfänger. Aufgaben gehen immer an einen Benutzer, nicht an eine Rolle – damit klar ist, wer sich kümmert. Darf der Empfänger die Mappe nach den [Berechtigungen](mappen.md#was-du-sehen-und-andern-darfst) nicht lesen, fragt Ablago vorher: „Jonas darf diese Mappe nicht sehen. Die Aufgabe kommt bei Jonas an, die Mappe aber nicht. Der Admin wird informiert.“ Mit **Trotzdem zuweisen** geht sie raus, mit **Abbrechen** nicht. Rechte geben kannst du dabei nicht – das macht, wer Ablago verwaltet.
 
-Steht bei dir unter „Zu erledigen“ eine **nicht sichtbare Mappe**, hast du eine Aufgabe an einer Mappe, die du nicht lesen darfst. Hat jemand sie dir von Hand gegeben, steht ihr Text da. Ist sie automatisch entstanden, siehst du nur „Aufgabe zu einer Mappe, die du nicht sehen darfst – frag Lena“ und die Fälligkeit – in der Täglichen Zusammenfassung genauso. Bei einer Frist fehlt auch das Datum, denn es stammt aus der Mappe. Öffnest du sie, kannst du die Aufgabe erledigen oder an jemanden weitergeben, der die Mappe sehen darf. Gibt dir der Administrator ein Leserecht für die Dauer der Aufgabe, kannst du die Mappe lesen, bis die Aufgabe erledigt oder weitergegeben ist.
+Steht bei dir unter „Zu erledigen“ eine **nicht sichtbare Mappe**, hast du eine Aufgabe an einer Mappe, die du nicht lesen darfst. Hat jemand sie dir von Hand gegeben, steht ihr Text da. Ist sie automatisch entstanden, siehst du nur „Aufgabe zu einer Mappe, die du nicht sehen darfst – frag Lena“ und die Fälligkeit – in der Täglichen Zusammenfassung genauso. Bei einer Frist fehlt auch das Datum, denn es stammt aus der Mappe. Öffnest du sie, kannst du die Aufgabe erledigen oder an jemanden weitergeben, der die Mappe sehen darf. Bekommst du ein Leserecht für die Dauer der Aufgabe, kannst du die Mappe lesen, bis die Aufgabe erledigt oder weitergegeben ist.
 
 ## Erinnern
 
@@ -106,4 +106,4 @@ Hat jemand eine [Abwesenheit](profil.md#abwesenheit) eingetragen, steht das in d
 
 ## Tägliche Zusammenfassung
 
-Hast du offene Aufgaben, schickt dir Ablago die **Tägliche Zusammenfassung**: eine E-Mail mit der Liste und Links zu den Mappen – keine Mail bei jeder einzelnen Aufgabe. Üblich ist **an Werktagen um 7 Uhr**; Uhrzeit und Wochentage stellst du im [Profil unter Benachrichtigungen](profil.md#benachrichtigungen) ein, dort kannst du die Mail auch abbestellen. Die Mail enthält die Titel deiner Mappen und Links dorthin und geht über den Mailserver, den dein Administrator eingerichtet hat – die Dokumente selbst sind nicht dabei.
+Hast du offene Aufgaben, schickt dir Ablago die **Tägliche Zusammenfassung**: eine E-Mail mit der Liste und Links zu den Mappen – keine Mail bei jeder einzelnen Aufgabe. Üblich ist **an Werktagen um 7 Uhr**; Uhrzeit und Wochentage stellst du im [Profil unter Benachrichtigungen](profil.md#benachrichtigungen) ein, dort kannst du die Mail auch abbestellen. Die Mail enthält die Titel deiner Mappen und Links dorthin und geht über den Mailserver, der in der Werkbank eingerichtet ist – die Dokumente selbst sind nicht dabei.

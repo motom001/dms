@@ -20,9 +20,9 @@ Absender ist die Adresse von Ablago; **Antworten** des Empfängers gehen an dein
 
 Jede verschickte E-Mail legt Ablago als [Post](post.md#versendete-e-mails) ab – mit Empfängern, Betreff, Nachricht, Datum, den Anhängen, zugeordnet zur Mappe, aus der sie kam. Du findest sie unter **Post → Versendet**. In der [Historie](zusammenarbeit.md#historie) der Mappe steht sie mit einem Link. Die Anhänge belegen dabei keinen zusätzlichen Speicherplatz.
 
-Steht dort „Der E-Mail-Versand ist nicht eingerichtet“, muss ein Administrator ihn erst in der Werkbank einrichten.
+Steht dort „Der E-Mail-Versand ist nicht eingerichtet“, muss er erst in der Werkbank eingerichtet werden.
 
-Versenden gibt Daten aus Ablago hinaus wie ein Export oder das Herunterladen. Deshalb gibt es **Per E-Mail versenden** und **Als PDF exportieren** nur bei Mappen, die du in mindestens einer Ansicht mit Exportrecht siehst. Fehlt beides im Menü, hat dir der Administrator dieses Recht nicht gegeben – dann kannst du die Dokumente auch nicht herunterladen (siehe [Ohne Exportrecht](dokumente.md#ohne-exportrecht)).
+Versenden gibt Daten aus Ablago hinaus wie ein Export oder das Herunterladen. Deshalb gibt es **Per E-Mail versenden** und **Als PDF exportieren** nur bei Mappen, die du in mindestens einer Ansicht mit Exportrecht siehst. Fehlt beides im Menü, hast du dieses Recht nicht – dann kannst du die Dokumente auch nicht herunterladen (siehe [Ohne Exportrecht](dokumente.md#ohne-exportrecht)).
 
 ## Mehrere Mappen per E-Mail
 
@@ -60,7 +60,7 @@ Den Stempel gibt es an drei Stellen:
 
 So gehst du vor:
 
-1. Wähle eine **Vorlage**, z. B. „Kopie für …“, „Nur zur Vorlage bei …“, „Entwurf“ oder „Vertraulich“. Die Vorlagen legt der Administrator fest.
+1. Wähle eine **Vorlage**, z. B. „Kopie für …“, „Nur zur Vorlage bei …“, „Entwurf“ oder „Vertraulich“. Die Vorlagen stehen in der Werkbank.
 2. Trage den **Empfänger** ein – er steht dort, wo im Text `{empfänger}` steht. Beim Versenden per E-Mail sind ohne Angabe die Adressen unter **An** der Empfänger.
 3. Bei Bedarf änderst du den **Text** (auch mehrzeilig), die **Lage** (diagonal über die Seite als Wasserzeichen, Kopfzeile, Fußzeile, Ecke oben rechts oder ein kleiner **Stempel** mit Rahmen), die **Deckkraft** und ob der Stempel auf **alle Seiten** oder **nur die erste** kommt. Ab 80 % Deckkraft weist Ablago darauf hin, dass der Stempel Inhalt verdecken kann.
 4. **Wie Tinte – Schrift darunter bleibt lesbar** (meist schon eingeschaltet): Der Stempel färbt nur ein, Schwarzes bleibt schwarz – so bleiben Beträge und Daten darunter lesbar. Seitenzahlen und Archivnummer fügst du als Platzhalter in den Text ein, z. B. „Seite {seite} von {seiten}“ oder „{archivnummer}“.
@@ -83,7 +83,7 @@ Gut zu wissen:
 - Stempeln lassen sich **PDFs** und **Bilder** (JPEG, PNG). Ein Bild wird dabei zu einem PDF mit einer Seite („Ausweis.jpg“ → „Ausweis.pdf“). Andere Dateien (z. B. Word) gehen beim Versenden und im Export ungestempelt mit; einzeln herunterladen mit Stempel geht bei ihnen nicht.
 - Verschlüsselte PDFs lassen sich nicht stempeln.
 - Die [Historie](zusammenarbeit.md#historie) der Mappe vermerkt jede Weitergabe mit Stempel, z. B. „weitergegeben: mit Stempel „Kopie für Hausverwaltung Müller – 01.11.2026“ an Hausverwaltung Müller (heruntergeladen: Ausweis.pdf)“. So lässt sich später nachweisen, wer welche Kopie bekommen hat. Bei E-Mails steht der Stempel im Eintrag der E-Mail; in der [Post](post.md#versendete-e-mails) liegt die gestempelte Kopie.
-- **Vorschlag und Pflicht:** Für manche Mappentypen schlägt der Administrator einen Stempel vor – dann ist **Mit Stempel** schon angehakt. Ist der Stempel **Pflicht**, lässt er sich nicht abwählen: Dokumente dieses Mappentyps gibt es dann nur noch über **Herunterladen mit Stempel**; Herunterladen mehrerer Dokumente auf einmal ist dort ausgeschaltet.
+- **Vorschlag und Pflicht:** Für manche Mappentypen ist ein Stempel vorgeschlagen – dann ist **Mit Stempel** schon angehakt. Ist der Stempel **Pflicht**, lässt er sich nicht abwählen: Dokumente dieses Mappentyps gibt es dann nur noch über **Herunterladen mit Stempel**; Herunterladen mehrerer Dokumente auf einmal ist dort ausgeschaltet.
 - Das **Anzeigen** in Ablago zeigt immer das Original.
 
 !!! note "Wie sicher ist der Stempel?"
