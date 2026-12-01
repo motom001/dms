@@ -169,10 +169,7 @@ export class DokumentArchivfassung {
     if ((await (o.pruefe ?? pruefeSchriften)().catch(() => undefined)) !== true) return null;
     const stand: SchriftNachlaufStand = alt ?? { bis: '', geprueft: 0, neu: 0, seit: new Date().toISOString() };
     if (!alt) SCHRIFT_LOG.info(art.beginn);
-    const jeSha = new Map<string, Dokument[]>();
-    for (const d of await this.repo.dokumenteMitTyp(['application/pdf'])) {
-      if (d.sha256 > stand.bis && (!art.nurAeltere || d.erstellt < stand.seit)) jeSha.set(d.sha256, [...(jeSha.get(d.sha256) ?? []), d]);
-    }
+    const jeSha = await this.offenJeSha(stand, art);
     const offen = [...jeSha.keys()].sort();
     const pause = o.pauseMs ?? SCHRIFT_PAUSE_MS;
     let neu = 0,
@@ -197,6 +194,16 @@ export class DokumentArchivfassung {
     }
     await e.schreibe(schluessel, stand);
     return stand;
+  }
+
+  /** PDFs nach Prüfwert, die der Nachlauf noch nicht gesehen hat (bei `nurAeltere` nur vor seinem Beginn hochgeladene). */
+  private async offenJeSha(stand: SchriftNachlaufStand, art: NachlaufArt): Promise<Map<string, Dokument[]>> {
+    const jeSha = new Map<string, Dokument[]>();
+    for (const d of await this.repo.dokumenteMitTyp(['application/pdf'])) {
+      if (d.sha256 <= stand.bis || (art.nurAeltere && d.erstellt >= stand.seit)) continue;
+      jeSha.set(d.sha256, [...(jeSha.get(d.sha256) ?? []), d]);
+    }
+    return jeSha;
   }
 
   /** Eine Datei: Trifft der Fund zu, Archivfassung (nur eine eigene) und Vorschaubild neu anstoßen. */
