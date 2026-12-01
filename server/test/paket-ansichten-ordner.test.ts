@@ -11,8 +11,7 @@ import { speicherDateien } from '../src/dateien/dateispeicher';
 import { Dienst } from '../src/dienst/dienst';
 import { speicherEinstellungen } from '../src/einstellungen/einstellungen';
 import { Fachfehler } from '../src/grundlagen/fehler';
-import { fremderSichtName } from '../src/pakete/verwaltung/hilfen';
-import { liesPaket, liesZip, Paketverwaltung } from '../src/pakete/verwaltung/index';
+import { fremderSichtName, liesPaket, liesZip, Paketverwaltung } from '../src/pakete/verwaltung/index';
 import { speicherRepo } from '../src/repo/speicher';
 import { zipPuffer } from '../src/formate/zip';
 
