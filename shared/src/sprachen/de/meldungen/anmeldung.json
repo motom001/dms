@@ -86,6 +86,7 @@
   "konten.der-benutzer-ist-deaktiviert": "Der Benutzer ist deaktiviert.",
   "konten.du-agierst-gerade-nicht": "Du agierst gerade nicht als anderer Benutzer.",
   "konten.ungueltiger-name-der-einstellung": "Ungültiger Name der Einstellung.",
+  "konten.einstellung-nur-intern": "Diese Einstellung setzt Ablago selbst.",
   "konten.die-einstellung-ist-zu": "Die Einstellung ist zu groß.",
   "konten.das-aktuelle-passwort-stimmt": "Das aktuelle Passwort stimmt nicht.",
   "konten.bitte-einen-namen-angeben": "Bitte einen Namen angeben.",

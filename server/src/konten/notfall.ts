@@ -2,7 +2,7 @@
  * Notfallcode vom Notfallblatt (#815) und Links per Mail (Einladung, Passwort setzen) – #1278, Teil von `Konten`.
  */
 import { randomInt, randomUUID } from 'node:crypto';
-import { KontenProfil } from './profil';
+import { KontenProfil, NUR_INTERN } from './profil';
 import { NOTFALLCODE_LAENGE, NOTFALLCODE_ZEICHEN, normiereNotfallcode } from '../../../shared/src/notfallcode';
 import { hashePasswort, pruefePasswort, neuerSchluessel, hasheSchluessel } from '../anmeldung/passwort';
 import { type Benutzer, istPerson } from '../../../shared/src/model';
@@ -15,7 +15,7 @@ import type { Zweck } from './konto-repo';
 import { mailtexte } from '../mail/mail';
 
 /** Einstellung der Person mit den ungesehenen Hinweisen auf angezeigte Passwort-Links. */
-const LINK_HINWEISE = 'hinweis:passwort-links';
+const LINK_HINWEISE = `${NUR_INTERN}passwort-links`;
 const LINK_HINWEISE_MAX = 10;
 
 /** Ein Passwort-Link für das eigene Konto wurde der Verwaltung angezeigt: wann, von wem, schon bestätigt? */
