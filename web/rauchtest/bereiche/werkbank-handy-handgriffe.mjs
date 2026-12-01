@@ -433,8 +433,10 @@ rauchtest(
     await verwalten(s);
     // Jede Anfrage nach außen fiele hier auf: Der Code entsteht nur im Browser.
     const fremd = [];
+    let qrAnfragen = 0;
     s.on('request', (r) => {
       if (!r.url().startsWith(BASIS) && !r.url().startsWith('data:') && !r.url().startsWith('blob:')) fremd.push(r.url());
+      if (r.url().endsWith('/link/qr')) qrAnfragen++;
     });
     await s.goto(BASIS + '/werkbank/benutzer/neu');
     await s.getByLabel('Name', { exact: true }).fill('Mia Beispiel');
@@ -471,6 +473,12 @@ rauchtest(
     assert.equal(await s.evaluate(() => document.activeElement?.textContent), 'Schließen');
     await s.keyboard.press('Escape');
     await dialog.waitFor({ state: 'detached' });
+    // Noch einmal öffnen zeichnet nur neu: höchstens eine Anfrage (und damit eine Mail) je Link.
+    await s.getByRole('button', { name: 'Als QR-Code zeigen' }).click();
+    await bild.waitFor();
+    await s.keyboard.press('Escape');
+    await dialog.waitFor({ state: 'detached' });
+    assert.equal(qrAnfragen, 1, 'Anfragen an /link/qr');
     assert.deepEqual(fremd, [], 'Anfragen nach außen');
     assert.ok(link.includes('/passwort/'), 'Der Link steht weiter zum Kopieren da');
   },
