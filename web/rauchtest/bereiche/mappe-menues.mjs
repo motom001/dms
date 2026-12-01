@@ -1,3 +1,4 @@
+// Reihenfolge im Gesamtlauf (#1775): 290
 /**
  * Rauchtests: Mappe – Menüs, Anlagen, Navigation (KW47): „Aus Dokument ausfüllen“ fest im Menü „Mappe“ mit Prüfansicht
  * (#1494), Anlage „Anlage zu …“ mit dem Menü des Dokuments (#1487), Menüs ohne Überdecken und ohne Rollleiste der Seite,

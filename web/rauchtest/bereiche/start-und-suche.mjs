@@ -1,3 +1,4 @@
+// Reihenfolge im Gesamtlauf (#1775): 20
 /**
  * Rauchtests: Anmelden, Startseite, Mappe anlegen und ändern, Suchfeld oben, Assistent, Verwaltungsmodus.
  * Allein starten (frisch gestartetes Ablago, siehe rauchtest.mjs): node web/rauchtest/bereiche/start-und-suche.mjs [fehlerordner] [musterordner]

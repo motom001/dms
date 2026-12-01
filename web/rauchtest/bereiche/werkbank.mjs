@@ -1,3 +1,4 @@
+// Reihenfolge im Gesamtlauf (#1775): 80
 /**
  * Rauchtests: Werkbank: Mappentyp, Stempel, Sprungleiste, Notfallblatt, Sicherung, Stufen der Leiste, Beispiel-Ablage; Rundgang und
  * Abmelden.

@@ -1,3 +1,4 @@
+// Reihenfolge im Gesamtlauf (#1775): 400
 /**
  * Rauchtests: Auswahl an Verweisfeldern und Nachladen der offenen Ansicht (KW49).
  * - #1670: Die Vorschläge eines Verweisfelds unten in der Mappe klappen nach oben auf und bleiben im Fenster; oben weiter

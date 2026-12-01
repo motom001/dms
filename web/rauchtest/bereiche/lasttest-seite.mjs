@@ -1,3 +1,4 @@
+// Reihenfolge im Gesamtlauf (#1775): 330
 /**
  * Rauchtests: Lasttest-Seite (#1251, #1452) – Überschrift mit der Auswahl, feste Reihenfolge (Kopf, Stand, Gerät,
  * Ergebnis, Ablauf, Jetzt gemessen), die sich beim Ende nicht umbaut, Ablauf als Tabelle (Gruppen je Stufe, Grenzsuche

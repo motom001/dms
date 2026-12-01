@@ -75,6 +75,7 @@ nav:
   - Our repositories: repositories.md
   - Adding something new: checklisten.md
   - Submitting a contribution: beitrag.md
+  - Developer glossary: woerterbuch.md
   - Style and dependencies: stil.md
   - Design and building blocks:
       - Overview: bausteine.md

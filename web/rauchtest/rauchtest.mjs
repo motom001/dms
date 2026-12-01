@@ -20,57 +20,25 @@
  * Braucht Playwright mit Chromium: `npm ci` im Ordner web/rauchtest (feste Version mit eigenem Lockfile, #1272).
  * Gewartet wird immer auf Elemente oder Ereignisse, nie eine feste Zeit – sonst wackeln die Tests.
  * Neue Abläufe bekommen ihren Rauchtest im selben PR: einen Block `rauchtest(…)` in der Datei ihres Bereichs unter
- * bereiche/ ergänzen (Entwicklerhandbuch, Seite „Loslegen“, Abschnitt Rauchtests).
+ * bereiche/ ergänzen (Entwicklerhandbuch, Seite „Loslegen“, Abschnitt Rauchtests). Ein neuer Bereich ist eine neue
+ * Datei unter bereiche/ mit der Zeile „// Reihenfolge im Gesamtlauf (#1775): <Zahl>“ ganz oben – diese Datei hier
+ * ändert sich dafür nicht (reihenfolge.mjs).
  *
- * Aufbau (#1234): Diese Datei startet alle Bereiche nacheinander in fester Reihenfolge – sie teilen sich ein Ablago
- * und eine Datenbank, spätere Bereiche bauen auf dem Zustand der früheren auf. Gemeinsame Hilfen (Anmelden, Rahmen
+ * Aufbau (#1234, #1775): Diese Datei startet alle Bereiche nacheinander in der Reihenfolge ihrer Kopfzeile – sie teilen
+ * sich ein Ablago und eine Datenbank, spätere Bereiche bauen auf dem Zustand der früheren auf. Gemeinsame Hilfen (Anmelden, Rahmen
  * `rauchtest`, Knopf-Wächter, Verwaltungsmodus) stehen in hilfen.mjs, axe und Tippflächen in muster.mjs, die
  * Einrichtung in einrichtung.mjs. Jeder Bereich bindet einrichtung.mjs zuerst ein und lässt sich gegen ein frisch
  * gestartetes Ablago auch allein starten, z. B. `node web/rauchtest/bereiche/pakete.mjs [fehlerordner]`. Nicht
  * `node --test` über den Ordner: Das startet die Dateien parallel gegen dasselbe Ablago.
- * Höchstens 700 Zeilen je Datei (ESLint max-lines) – ein wachsender Bereich wird geteilt und hier eingereiht.
+ * Höchstens 700 Zeilen je Datei (ESLint max-lines) – ein wachsender Bereich wird geteilt; der neue Teil bekommt eine
+ * freie Zahl zwischen seinen Nachbarn.
  */
 
-// Die Einrichtung zuerst, dann die Bereiche in der Reihenfolge, in der sie aufeinander aufbauen.
+// Die Einrichtung zuerst, dann die Bereiche in der Reihenfolge, in der sie aufeinander aufbauen (Kopfzeile, #1775).
+import { join } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import './einrichtung.mjs';
-import './bereiche/werkbank-uebersicht.mjs';
-import './bereiche/start-und-suche.mjs';
-import './bereiche/zum-nachsehen.mjs';
-import './bereiche/pakete.mjs';
-import './bereiche/paket-reiter.mjs';
-import './bereiche/paket-daten.mjs';
-import './bereiche/paket-netz.mjs';
-import './bereiche/paket-update.mjs';
-import './bereiche/werkbank.mjs';
-import './bereiche/sicherung-und-export.mjs';
-import './bereiche/handy-und-tabellen.mjs';
-import './bereiche/dokument-uebernehmen.mjs';
-import './bereiche/erkennung-vorschlaege.mjs';
-import './bereiche/seitenbetrachter.mjs';
-import './bereiche/bausteine-und-knoepfe.mjs';
-import './bereiche/dreiteilung-und-systemzustand.mjs';
-import './bereiche/werkbank-suche-und-archiv.mjs';
-import './bereiche/werkbank-mitgeliefert.mjs';
-import './bereiche/aus-bausteinen.mjs';
-import './bereiche/formularfelder.mjs';
-import './bereiche/startbild-und-vorschlaege.mjs';
-import './bereiche/automatisierungen.mjs';
-import './bereiche/organisation-und-datenschutz.mjs';
-import './bereiche/werkbank-post.mjs';
-import './bereiche/rundgaenge-und-tipps.mjs';
-import './bereiche/erwaehnen.mjs';
-import './bereiche/werkbank-laden.mjs';
-import './bereiche/anmeldeschutz.mjs';
-import './bereiche/navigation.mjs';
-import './bereiche/mappe-menues.mjs';
-import './bereiche/umbenennen-und-tab.mjs';
-import './bereiche/ruhige-werkbank.mjs';
-import './bereiche/liste-und-verweise.mjs';
-import './bereiche/lasttest-seite.mjs';
-import './bereiche/werkbank-handy.mjs';
-import './bereiche/werkbank-handy-handgriffe.mjs';
-import './bereiche/werkbank-handy-seiten.mjs';
-import './bereiche/spalten-und-leisten.mjs';
-import './bereiche/datum-und-hinweise.mjs';
-import './bereiche/neue-post-ebenen.mjs';
-import './bereiche/auswahl-und-nachladen.mjs';
+import { bereiche } from './reihenfolge.mjs';
+
+const ORDNER = fileURLToPath(new URL('./bereiche/', import.meta.url));
+for (const datei of bereiche(ORDNER)) await import(pathToFileURL(join(ORDNER, datei)).href);

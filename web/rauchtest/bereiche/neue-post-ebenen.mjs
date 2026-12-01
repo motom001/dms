@@ -1,3 +1,4 @@
+// Reihenfolge im Gesamtlauf (#1775): 390
 /**
  * Rauchtests: Neue Post – verknüpfte Mappen in der rechten Spalte anlegen (#1596), bis zur dritten Ebene und am Handy;
  * „Bereich markieren“ füllt die Felder der offenen Ebene (#1597).

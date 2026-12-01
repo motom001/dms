@@ -32,6 +32,7 @@ import {
 } from '../../shared/src/schwaerzen';
 import { pdfMitText } from './hilfen';
 import { eigeneDatenbank } from './hilfe-db';
+import { fehlt } from './hilfe-werkzeuge';
 
 const ich = '00000000-0000-4000-8000-000000000001';
 const status = (s: number, text?: RegExp) => (e: unknown) => e instanceof Fachfehler && e.status === s && (!text || text.test(e.message));
@@ -193,7 +194,7 @@ describe('Bausteine (#392)', () => {
   });
 });
 
-describe('Schwärzen: Restdaten im PDF (#392, Sicherheits-Review S1)', () => {
+describe('Schwärzen: Restdaten im PDF (#392, Sicherheits-Review S1)', { skip: fehlt('qpdf') }, () => {
   it('Begriff, Muster und Bereich sind weder als Text noch im Rohinhalt noch in Metadaten zu finden', async () => {
     const pdf = await pdfMitAllem();
     // Vorher steht alles drin – sonst bewiese der Test nichts.

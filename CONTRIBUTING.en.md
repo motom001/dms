@@ -23,7 +23,7 @@ The pull request template asks for this; the "Abhängigkeiten" (dependencies) ch
 
 ## Checking style and dependencies
 
-Before the pull request, `npm run format` formats the code (Prettier, checked by CI), and `npm run lint` (ESLint with type information) and `npm run lint:abh` (dependency-cruiser) pass without errors. Whatever existed when they were introduced is listed in `eslint-suppressions.json` or `.dependency-cruiser-known-violations.json` and is not reported – new code is fully strict, and the lists must not grow: **move yes, add no**. Exceptions in the code only with a reason (`// eslint-disable-next-line rule -- reason`). Details in the [developer manual](https://help.ablago.app/entwickler/aktuell/en/stil/).
+Before the pull request, `npm run pruefen` checks the quick rules in about a minute (release snippet, formatting, baseline lists – the same as the first CI job). `npm run format` formats the code (Prettier), and `npm run lint` (ESLint with type information) and `npm run lint:abh` (dependency-cruiser) pass without errors. Whatever existed when they were introduced is listed in `eslint-suppressions.json` or `.dependency-cruiser-known-violations.json` and is not reported – new code is fully strict, and the lists must not grow: **move yes, add no**. Exceptions in the code only with a reason (`// eslint-disable-next-line rule -- reason`). Details in the [developer manual](https://help.ablago.app/entwickler/aktuell/en/stil/).
 
 ## Graphics and images per language
 
@@ -32,6 +32,10 @@ Graphics containing text exist per language: `name.svg` in German, `name.en.svg`
 By contributing, you license your contribution under the [Apache-2.0](LICENSE). Please do not commit real documents or personal data.
 
 Ablago's user interface (#729) and its manuals (#730) are available in German and English. You do not need to speak German to report a bug, suggest a feature or send a pull request.
+
+## main stays green
+
+If `main` turns red after a merge, a workflow opens an issue “main ist rot”. Whoever caused the failure fixes it right away; if that cannot be done quickly, the pull request is reverted and the fix follows as a new pull request (developer manual → Getting started → “main is red”).
 
 ## Code of conduct
 

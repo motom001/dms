@@ -1,3 +1,4 @@
+// Reihenfolge im Gesamtlauf (#1775): 25
 /**
  * Rauchtests „Zum Nachsehen“ (#1568): Hinweis auf der Startseite, Eintrag in der Seitenleiste, Liste mit „Passt“ –
  * PC, iPad und Handy, hell und dunkel, axe. Die Einträge entstehen nur, wenn Ablago Post sicher erkennt (Pakete mit

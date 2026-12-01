@@ -306,6 +306,8 @@ jobs:
           python3 docs/handbuch/werkzeuge/glossar.py
           git diff --exit-code -- docs/handbuch/benutzer/docs/begriffe.md docs/handbuch/benutzer/docs-en/begriffe.md \
             || { echo "::error title=Begriffe::begriffe.md passt nicht zu docs/glossar.yml – python3 docs/handbuch/werkzeuge/glossar.py ausführen und das Ergebnis committen"; exit 1; }
+          # Wörterbuch der Code-Begriffe im Entwicklerhandbuch, ebenso aus dem Glossar (#1780).
+          python3 docs/handbuch/werkzeuge/woerterbuch.py --pruefen
           # Tabellen der Werkbank-Bereiche aus shared/src/werkbankansicht.ts (#296).
           python3 docs/handbuch/werkzeuge/werkbank_bereiche.py --pruefen
           # Vorlagen Verfahrensdokumentation (#213) und Löschkonzept (#389) als Word und LibreOffice zum Herunterladen.

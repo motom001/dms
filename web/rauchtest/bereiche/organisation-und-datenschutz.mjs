@@ -1,3 +1,4 @@
+// Reihenfolge im Gesamtlauf (#1775): 220
 /**
  * Rauchtests: Eigene Organisation mit der Nutzung (#1170, #1182, #1183), die Gruppe Datenschutz (#1184) und #1311: Name
  * „Datenschutz-Auskünfte“, Rollen überall als Mehrfachauswahl, Hinweis bei privater Nutzung, Esc in der Mehrfachauswahl.

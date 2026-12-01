@@ -1,3 +1,4 @@
+// Reihenfolge im Gesamtlauf (#1775): 90
 /**
  * Rauchtests: Werkbank → Daten sichern (Sicherung, Vollexport, Papierkorb) – #1169, #1195, #1196, #1197.
  * Baut auf werkbank.mjs auf (dort entsteht die erste Sicherung); allein gestartet legt der Test selbst welche an.

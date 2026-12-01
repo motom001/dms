@@ -1,3 +1,4 @@
+// Reihenfolge im Gesamtlauf (#1775): 340
 /**
  * Rauchtests für die Werkbank am Handy (QS-Runde 11/2026, Phase E): kompakter Kopf, Bereiche als eigener Schritt mit dem
  * Handy-Schwerpunkt oben, Umschalten nach Breite (#1204).

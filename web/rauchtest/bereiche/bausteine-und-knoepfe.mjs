@@ -1,3 +1,4 @@
+// Reihenfolge im Gesamtlauf (#1775): 140
 /**
  * Rauchtests: Musterseite der Bausteine (#967), Baustein Knopf (#968, #1210), „+ Neu“ in Listen, Seiten-Hilfe (#985).
  * Allein starten (frisch gestartetes Ablago, siehe rauchtest.mjs): node web/rauchtest/bereiche/bausteine-und-knoepfe.mjs [fehlerordner] [musterordner]

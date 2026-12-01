@@ -1,3 +1,4 @@
+// Reihenfolge im Gesamtlauf (#1775): 100
 /**
  * Rauchtests: Handy (Anmelden, Post, Suche, Assistent, Fenster) sowie Tabellen, Teile, Archivmodus und Fassungen.
  * Allein starten (frisch gestartetes Ablago, siehe rauchtest.mjs): node web/rauchtest/bereiche/handy-und-tabellen.mjs [fehlerordner] [musterordner]

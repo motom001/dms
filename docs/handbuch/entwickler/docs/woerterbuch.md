@@ -1,0 +1,116 @@
+# Wörterbuch für Entwickler
+
+<!-- Erzeugt von docs/handbuch/werkzeuge/woerterbuch.py aus docs/glossar.yml und docs/glossar.en.yml (#1780). Nicht von Hand ändern. -->
+
+Code, Oberfläche und Handbuch von Ablago benutzen dieselben deutschen Wörter. Diese Liste nennt zu jedem Begriff aus dem Glossar, der im Code vorkommt, den Bezeichner im Code und das englische Wort der Oberfläche. Ein neuer Begriff kommt mit dem Feld `code` in `docs/glossar.yml` (und sein englisches Wort in `docs/glossar.en.yml`); `python3 docs/handbuch/werkzeuge/woerterbuch.py` schreibt diese Seite neu.
+
+| Begriff | Im Code | Englisch |
+| --- | --- | --- |
+| Ablage | `mandant`, `haushalt_id` | Library |
+| Ablageort | `basis:ablageort` | Storage location |
+| Abwesenheit | `Abwesenheit` | Absence |
+| Allgemeine Suche | `inSuche`, `inAllgemeinerSuche` | General search |
+| An (Post) | `an` | To (post) |
+| Anlage | `Dokument.anlageZu`, `Dokument.anlageNr`, `dms:anlagen` | Enclosure |
+| Ansicht | `Sicht` | View |
+| Anzeigen, wenn … | `anzeigen (Anzeigeregel)` | Show if … |
+| Archivfassung | `Archivfassung` | Archive version |
+| Archivmodus | `Archiv` | Archive mode |
+| Archivnummer | `archivnummer` | Archive number |
+| Assistent | `Begleiter` | Assistant |
+| Aufgabe | `Aufgabe`, `AUFGABENARTEN` | Task |
+| Aufruf von außen | `WennAufruf`, `art: aufruf`, `/api/aufruf/:kennung` | Call from outside |
+| Auftrag | `Auftrag` | Job |
+| Aus Dokument füllen | `Feld.erkennung` | Fill from document |
+| Automatisierungsvorlage | `Ablaufvorlage`, `ablaufvorlagen`, `inhalt.ablaufvorlagen` | Automation template |
+| Bedingung | `Bedingung` | Condition |
+| Beim Auswählen übernehmen | `Feld.vorbelegen` | Copy when selected |
+| Beispiel-Ablage | `beispielablage` | Example Library |
+| Beispiel-Mappe | `inhalt/beispiele`, `beispielMappen` | Sample folder |
+| Benutzer | `Benutzer` | User |
+| Berechnetes Feld | `Feld.berechnetVon`, `berechnet (Paket)` | Calculated field |
+| Berechtigungen | `Rechte` | Permissions |
+| Beruflich genutzt | `merkmale.beruflich` | Used for work |
+| Betrieb | `organisation (Vorlage)` | Business |
+| Brief aus Vorlage | `textsatz`, `Text setzen` | Letter from template |
+| Darf an Dienste im Netz gehen | `ki_typen`, `istKiPaket (intern weiter KI)` | May go to services on the network |
+| Dienstkonto | `benutzer.art = 'dienst'` | Service account |
+| Dokument | `Dokument` | Document |
+| E-Rechnung | `erechnung` | E-invoice |
+| Eigene Organisation | `merkmal eigeneOrganisation` | Own organisation |
+| Eingebautes Werkzeug | `werkzeuge` | Built-in tool |
+| Erinnerung | `MappenAblauf`, `Vorlage erinnern` | Reminder |
+| Erweiterte Suche | `Suchformular` | Advanced search |
+| Expertenmodus | `useExperteOffen` | Expert mode |
+| Fassung | `fassungen`, `Fassungen` | Version (of a setting) |
+| Fehler nachstellen | `Vertretung` | Reproduce a problem |
+| Feld | `Feld` | Field |
+| Feldart | `Feldtyp`, `FELDTYPEN`, `Feld.typ` | Field kind |
+| Format | `Feld.format`, `Feld.landFeld`, `FELDFORMATE`, `shared/src/feldformate.ts` | Format |
+| Geplant | `mappen_ablaeufe`, `MappenAblauf` | Planned |
+| Gleich eingeschaltet | `eingeschaltet (Paket)` | Switched on straight away |
+| Gutschrift | `Feld.negativ` | Credit note |
+| Herausgeber | `herausgeber`, `InstalliertesPaket.herausgeber` | Publisher |
+| Hinweis von Paketen | `PaketHinweis`, `dms:hinweise` | Note from a package |
+| Historie | `Historieneintrag` | History |
+| Ist Teil einer anderen Mappe | `Mappentyp.teilVon`, `gehoertZu`, `shared/src/teile.ts` | Is part of another folder |
+| Kann aus Post angelegt werden | `Mappentyp.ausPost` | Can be created from post |
+| Kennung | `key`, `schluessel` | Identifier |
+| Leerseite | `Dokument.leerseiten`, `dms:leerseiten` | Blank page |
+| Link | `Direktlink` | Link (address) |
+| Mappe | `Mappe` | Folder |
+| Mappentyp | `Mappentyp` | Folder type |
+| Niederlassung | `basis:niederlassung` | Branch |
+| Notiz | `Notiz` | Note |
+| Nummernkreis | `Nummernkreis` | Number sequence |
+| Organisation | `basis:organisation` | Organisation |
+| Original-E-Mail | `Dokument.originalEmail` | Original email |
+| Paket | `InstalliertesPaket` | Package |
+| Paket nach Zeitplan ausführen | `DannKarte art: paket`, `zeitplan.ausgefuehrt` | Run package on schedule |
+| Paket-Läufer | `Paketlaeufer`, `PaketLaeufer` | Package runner |
+| Paketkatalog | `Katalog`, `OFFIZIELLER_KATALOG` | Package catalogue |
+| Passkey | `Passkeys`, `passkeys_<Konto>` | Passkey |
+| Person | `basis:person` | Person |
+| Platzhalter | `Platzhalter (Baustein)`, `platzhalterFuer`, `{feld}` | Placeholder |
+| Probelauf | `trocken` | Trial run |
+| Prozent | `prozent`, `shared/src/feldarten.ts` | Percentage |
+| Regel | `Regel` | Rule |
+| Region | `region` | Region |
+| Register | `Register` | Tab |
+| Rolle | `rolle (Systemtyp)`, `Benutzer.rollen` | Role |
+| Rundgang | `Rundgang`, `rundgaenge.yaml` | Tour |
+| Sonst | `sonst` | Otherwise |
+| Stichtag | `stichtag` | Reference date |
+| Stufe | `STUFEN`, `Vorlage` | Level |
+| Suchfeld oben | `KopfSuche`, `SucheOben` | Search box at the top |
+| Systemmappentyp | `Systemtyp` | System folder type |
+| Systemrolle | `Rolle`, `Benutzer.rolle` | System role |
+| Tabelle | `tabelle`, `Feld.quelle`, `shared/src/tabelle.ts` | Table |
+| Teil | `shared/src/teile.ts` | Part |
+| Texterkennung | `OcrStand` | Text recognition |
+| Tipp | `Tipp`, `tipps.yaml` | Tip |
+| Trefferliste | `Trefferliste` | Result list |
+| Umbau | `umbau`, `shared/src/umbau.ts` | Conversion |
+| Verbleib Originaldokumente | `verbleib_original` | Whereabouts of original documents |
+| Verlauf | `paket_verlauf`, `PaketVerlauf` | Activity |
+| Version | `DokumentVersion` | Version |
+| Vertretung | `Abwesenheit.vertreterId`, `vertretung (Aufgabenart)` | Stand-in |
+| Verweis | `referenz`, `Feld.zielTypen` | Link (field) |
+| Verweisart | `Verweisart`, `VERWEISARTEN` | Link kind |
+| Von (Post) | `von` | From (post) |
+| Vorgabe | `vorgabe (Mappe)`, `inhalt.vorgaben` | Preset |
+| Vorlage | `inhalt/vorlagen/*.md` | Template |
+| Vorschaubild | `vorschau` | Preview |
+| Was Ablago darf | `darf`, `DarfStand`, `PAKETE_GRENZEN`, `SELBST_STUFEN (intern Vertrauensstufen)` | What Ablago may do |
+| Was mitkommt | `Mitkommt` | What comes with it |
+| Werkbank anpassen | `WerkbankAnsicht`, `VORLAGEN` | Customise the workbench |
+| Werkbank-Karte | `BETRIEB_WENN`, `DannKarte art: sicherung`, `SYSTEMKONTO_WERKBANK` | Workbench card |
+| Woran man ihn erkennt | `Mappentyp.erkennbarAn` | How to recognise it |
+| Zeitraum | `zeitraum`, `Zeitraum`, `shared/src/feldarten.ts` | Period |
+| Ziel nach außen | `AussenZiel`, `automatisierung_ziele`, `zielFuer` | Destination outside |
+| Zieltyp | `Feld.zielTypen`, `Feld.gleicherTyp`, `Feld.zielOptional`, `zielOptional (Paket)` | Target type |
+| Zu erledigen | `eingang` | To do |
+| Zum Nachsehen | `nachsehen`, `NachsehenEintrag` | To review |
+| Zum Wiederfinden nutzen | `Feld.wiederfinden` | Use to find existing folders |
+| Zusammengesetztes Feld | `Feld typ: zusammengesetzt`, `vorlage` | Combined field |
+| Übergeordnete Mappe | `uebergeordneteId`, `shared/src/teile.ts` | Parent folder |

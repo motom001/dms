@@ -1,3 +1,4 @@
+// Reihenfolge im Gesamtlauf (#1775): 70
 /**
  * Rauchtest (#1658): Ein Paket-Update übernimmt Änderungen an einem vorhandenen Mappentyp. Ein kleines Test-Paket wie
  * Finanzen 2.2.0 → 3.1.0: „Zeitraum“ entfällt (zwei Mappen haben einen Wert), neue Titel-Vorlage. Die Vorschau sagt es

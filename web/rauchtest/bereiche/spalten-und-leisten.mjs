@@ -1,3 +1,4 @@
+// Reihenfolge im Gesamtlauf (#1775): 370
 /**
  * Rauchtests des Oberflächen-Bündels KW48 (Teil 1): Der Assistent verdeckt keine Spalte (#1590, #1602), Knöpfe und
  * Auswahl einer Zeile sind gleich hoch (#1589, #1605), die Sprungleiste klebt bündig oben (#1604) und die Zahlen der

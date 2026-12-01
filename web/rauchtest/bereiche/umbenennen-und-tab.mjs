@@ -1,3 +1,4 @@
+// Reihenfolge im Gesamtlauf (#1775): 300
 /**
  * Rauchtests KW48: Dokument umbenennen mit Endung und ursprünglichem Namen (#1594), Hinweis „von 600 auf 300 dpi
  * verkleinert“ an einem Scan (#1600), Zahl im Tab abschaltbar unter Mein Konto → Darstellung (#1625).
