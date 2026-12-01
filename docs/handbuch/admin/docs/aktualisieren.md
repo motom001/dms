@@ -68,7 +68,7 @@ Ohne Tag (z. B. `docker pull ghcr.io/motom001/dms`) nimmt Docker `:latest`. Das 
 
     Zwischen zwei Wochenläufen zeigen beide deshalb meist auf verschiedene Versionen.
 
-`:stabil` wandert **einmal pro Woche** weiter, dienstags früh: auf die neueste Version, die seit mindestens 24 Stunden veröffentlicht ist und alle Prüfungen bestanden hat – Release mit Nummer und Release-Notes, beide Images für amd64 und arm64 gebaut und mit Herkunftsnachweis, und ein **Update-Test** vom bisherigen `:stabil` auf die neue Version (mit Probedaten, allen Migrationen und einer Probe-Wiederherstellung der alten Sicherung). Neue Versionen erscheinen weiter mit jeder neuen Nummer auf `main`; bei `:stabil` kommen sie gesammelt, und das Release der neuen stabilen Version nennt unter *Seit der letzten stabilen Version* alle Versionen, die seitdem dazugekommen sind – die Änderungen der Woche auf einen Blick. Der Maintainer kann eine Version zurückhalten; dann wandert `:stabil` auf die vorige.
+`:stabil` wandert **einmal pro Woche** weiter, dienstags früh: auf die neueste Version, die sich bewährt hat: Sie ist mindestens drei Tage alt, gegen sie ist kein schwerer Fehler offen, und sie hat alle Prüfungen bestanden – Release mit Nummer und Release-Notes, beide Images für amd64 und arm64 gebaut und mit Herkunftsnachweis, und ein **Update-Test** vom bisherigen `:stabil` auf die neue Version (mit Probedaten, allen Migrationen und einer Probe-Wiederherstellung der alten Sicherung). Neue Versionen erscheinen weiter mit jeder neuen Nummer auf `main`; bei `:stabil` kommen sie gesammelt, und das Release der neuen stabilen Version nennt unter *Seit der letzten stabilen Version* alle Versionen, die seitdem dazugekommen sind – die Änderungen der Woche auf einen Blick. Der Maintainer kann eine Version zurückhalten; dann wandert `:stabil` auf die vorige.
 
 **Dringende Fehlerbehebungen** (etwa bei einer Sicherheitslücke) warten nicht auf die Woche: Mit dem Label `sofort-stabil` am Pull Request wandert `:stabil` direkt nach dem Release mit – mit denselben Prüfungen.
 
@@ -213,7 +213,7 @@ Jede Version von Ablago hat eine Nummer wie `0.8.1`. Sobald auf `main` eine neue
 - ein **Release** auf GitHub mit dem Changelog – [Releases](https://github.com/motom001/dms/releases),
 - ein **Image** mit dieser Nummer, z. B. `ghcr.io/motom001/dms:0.8.1`,
 - gleich danach das Tag **`:latest`** auf dieser Version (für `dms` und `dms-komplett`, amd64 und arm64),
-- beim nächsten Wochenlauf (dienstags früh), wenn der Update-Test bestanden ist, das Tag **`:stabil`** auf der neuesten Version, die mindestens 24 Stunden alt ist – bei einer dringenden Fehlerbehebung (Label `sofort-stabil`) gleich nach dem Release.
+- beim nächsten Wochenlauf (dienstags früh), wenn der Update-Test bestanden ist, das Tag **`:stabil`** auf der neuesten Version, die mindestens drei Tage alt ist und gegen die kein schwerer Fehler offen ist – bei einer dringenden Fehlerbehebung (Label `sofort-stabil`) gleich nach dem Release.
 
 Änderungen ohne neue Nummer (kleine Korrekturen, Doku) und der wöchentliche Neubau mit frischen Alpine-Paketen landen nur im Image `main`, nie in `:stabil` oder `:latest`. Mehrere Wünsche lassen sich so zu einem Release bündeln: Die Nummer wird erst mit dem letzten erhöht.
 
