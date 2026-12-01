@@ -30,6 +30,12 @@ import { chromium } from '../../../web/rauchtest/playwright.mjs';
 import { musterAufnehmen } from '../../../web/rauchtest/muster.mjs';
 import { imapAttrappe } from './imap-attrappe.mjs';
 
+// Bildschirmfotos (Entscheidung 30.11.2026): Fenster 1536 × 864, doppelte Schärfe. Im Handbuch stehen sie
+// textbreit; ein Klick öffnet sie groß (werkzeuge/bild_gross_hook.py).
+const BREITE = 1536;
+const HOEHE = 864;
+const SCHAERFE = 2;
+
 const BASIS = process.env.DMS_URL ?? 'http://localhost:3000';
 const ZIEL = process.argv[2] ?? 'bilder';
 // Sprache der Aufnahme (#730): de (Vorgabe) oder en.
@@ -529,7 +535,7 @@ async function einrichtenImBrowser(browser, bild) {
     colorScheme: 'light',
     locale: GEBIET,
     timezoneId: 'Europe/Berlin',
-    deviceScaleFactor: 1,
+    deviceScaleFactor: SCHAERFE,
   });
   const s = await k.newPage();
   await s.goto(BASIS + '/');
@@ -783,7 +789,7 @@ async function lasttestSeite(browser, bild) {
       colorScheme: schema,
       locale: GEBIET,
       timezoneId: 'Europe/Berlin',
-      deviceScaleFactor: 1,
+      deviceScaleFactor: SCHAERFE,
       ...(handy ? { isMobile: true, hasTouch: true } : {}),
     });
     const stand = lasttestStand(fertig);
@@ -835,13 +841,13 @@ async function main() {
     console.log('Ablago eingerichtet, Daten angelegt – ohne Bildschirmfotos (DMS_NUR_DATEN).');
     return;
   }
-  const kontext = async (mitCookie = true, breite = 1440, hoehe = 860, adminHinweis = false) => {
+  const kontext = async (mitCookie = true, breite = BREITE, hoehe = HOEHE, adminHinweis = false) => {
     const k = await browser.newContext({
       viewport: { width: breite, height: hoehe },
       colorScheme: 'light',
       locale: GEBIET,
       timezoneId: 'Europe/Berlin',
-      deviceScaleFactor: 1,
+      deviceScaleFactor: SCHAERFE,
     });
     if (mitCookie) {
       const [name, wert] = d.adminCookie.split('=');
@@ -875,7 +881,7 @@ async function main() {
 
   // Roter Balken im Verwaltungsmodus, auch in der Ablage (#128, #819)
   {
-    const k = await kontext(true, 1440, 420, true);
+    const k = await kontext(true, BREITE, 420, true);
     const s = await k.newPage();
     await geheZu(s, '/ablage/eingang');
     await s.locator('.verwaltungsbalken').waitFor();
@@ -885,7 +891,7 @@ async function main() {
 
   // Ablago entdecken (#831, #832): die Seite und der erste Schritt des Rundgangs (gestartet von dort).
   {
-    const k = await kontext(true, 1440, 860);
+    const k = await kontext(true, BREITE, HOEHE);
     const s = await k.newPage();
     await geheZu(s, '/entdecken');
     await s.getByRole('heading', { name: w('Ablago entdecken'), level: 1 }).waitFor();
@@ -909,17 +915,17 @@ async function main() {
   await geheZu(s, `/ablage/${vertrag.id}/${d.strom.id}`);
   await s.getByRole('heading', { name: 'Stromvertrag Haus' }).waitFor();
   await bild(s, 'ablage');
-  // README (#290): breiter, doppelte Auflösung, hell und dunkel – feste Namen, die README holt sie vom Handbuch.
+  // README (#290): hell und dunkel – feste Namen, die README holt sie vom Handbuch.
   for (const [schema, name] of [
     ['light', 'readme'],
     ['dark', 'readme-dunkel'],
   ]) {
     const kr = await browser.newContext({
-      viewport: { width: 1600, height: 900 },
+      viewport: { width: BREITE, height: HOEHE },
       colorScheme: schema,
       locale: GEBIET,
       timezoneId: 'Europe/Berlin',
-      deviceScaleFactor: 2,
+      deviceScaleFactor: SCHAERFE,
     });
     const [cn, cw] = d.adminCookie.split('=');
     await kr.addCookies([{ name: cn, value: cw, url: BASIS }]);
@@ -1151,7 +1157,7 @@ async function main() {
       colorScheme: 'light',
       locale: GEBIET,
       timezoneId: 'Europe/Berlin',
-      deviceScaleFactor: 1,
+      deviceScaleFactor: SCHAERFE,
     });
     const [name, wert] = d.adminCookie.split('=');
     await kh.addCookies([{ name, value: wert, url: BASIS }]);
@@ -1699,7 +1705,7 @@ async function main() {
   await geheZu(s, '/ablage');
   await s.locator('.benutzermenue .wer').click();
   await s.locator('.benutzermenue .menue').waitFor();
-  await bild(s, 'benutzermenue', { clip: { x: 1440 - 420, y: 0, width: 420, height: 400 } });
+  await bild(s, 'benutzermenue', { clip: { x: BREITE - 420, y: 0, width: 420, height: 400 } });
   // Über Ablago (#430): Version, Lizenz, Quellcode der laufenden Version.
   await s.getByRole('button', { name: w('Über Ablago') }).click();
   const ueber = s.locator('dialog.ueber-dms');
@@ -1922,7 +1928,7 @@ async function main() {
       .catch(() => null);
     await bild(s, 'werkbank-automatisierung-verlauf');
     for (const [name, schema, viewport] of [
-      ['werkbank-automatisierung-dunkel', 'dark', { width: 1440, height: 860 }],
+      ['werkbank-automatisierung-dunkel', 'dark', { width: BREITE, height: HOEHE }],
       ['werkbank-automatisierung-handy', 'light', { width: 393, height: 852 }],
     ]) {
       const handy = viewport.width < 500;
@@ -1931,7 +1937,7 @@ async function main() {
         colorScheme: schema,
         locale: GEBIET,
         timezoneId: 'Europe/Berlin',
-        deviceScaleFactor: 1,
+        deviceScaleFactor: SCHAERFE,
         ...(handy ? { isMobile: true, hasTouch: true } : {}),
       });
       const [cn, cw] = d.adminCookie.split('=');
@@ -2179,7 +2185,7 @@ async function main() {
       colorScheme: 'light',
       locale: GEBIET,
       timezoneId: 'Europe/Berlin',
-      deviceScaleFactor: 1,
+      deviceScaleFactor: SCHAERFE,
       isMobile: true,
       hasTouch: true,
     });
@@ -2451,11 +2457,11 @@ async function main() {
       ['werkbank-fassungen-dunkel', 'dark'],
     ]) {
       const kf = await browser.newContext({
-        viewport: { width: 1440, height: 860 },
+        viewport: { width: BREITE, height: HOEHE },
         colorScheme: schema,
         locale: GEBIET,
         timezoneId: 'Europe/Berlin',
-        deviceScaleFactor: 1,
+        deviceScaleFactor: SCHAERFE,
       });
       const [cn, cw] = d.adminCookie.split('=');
       await kf.addCookies([{ name: cn, value: cw, url: BASIS }]);
@@ -2475,7 +2481,7 @@ async function main() {
 
   // Musterseite der Bausteine (#967) fürs Entwicklerhandbuch – dieselben Bilder wie in den Rauchtests (dort mit axe).
   // Nur im Testbau (VITE_MUSTER=1, Workflow „Handbuch“).
-  const muster = await musterAufnehmen(browser, { basis: BASIS, ziel: ZIEL, gebiet: GEBIET, pruefen: false });
+  const muster = await musterAufnehmen(browser, { basis: BASIS, ziel: ZIEL, gebiet: GEBIET, pruefen: false, schaerfe: SCHAERFE });
   erstellt.push(...muster.bilder);
   for (const b of muster.bilder) console.log(`  ${b}.png`);
 
