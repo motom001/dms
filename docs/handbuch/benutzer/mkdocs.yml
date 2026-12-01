@@ -104,3 +104,6 @@ nav:
       - Administratorhandbuch: https://help.ablago.app/admin/
       - "Wie komme ich an ein DMS?": https://help.ablago.app/installieren/
       - Entwicklerhandbuch: https://help.ablago.app/entwickler/
+# Klick auf ein Bildschirmfoto öffnet es groß (werkzeuge/bild_gross_hook.py).
+hooks:
+  - ../werkzeuge/bild_gross_hook.py
