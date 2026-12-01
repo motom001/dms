@@ -791,7 +791,10 @@ describe('„Zum Nachsehen“ (#1568) und „Nichts von sich aus“ (#1567)', ()
         ['zugeordnet', strom.id, p.id],
       ],
     );
-    assert.deepEqual(liste[0].felder.map((f) => f.key), ['vertragsnummer']);
+    assert.deepEqual(
+      liste[0].felder.map((f) => f.key),
+      ['vertragsnummer'],
+    );
     assert.equal(liste[0].labels.vertragsnummer, 'Vertragsnummer');
     assert.equal(liste[0].darf, true);
     assert.ok((await d.mappenHistorie.historie(strom.id)).some((h) => h.daten.automatisch === true && h.art === 'geaendert'));

@@ -35,6 +35,7 @@
 import './einrichtung.mjs';
 import './bereiche/werkbank-uebersicht.mjs';
 import './bereiche/start-und-suche.mjs';
+import './bereiche/zum-nachsehen.mjs';
 import './bereiche/pakete.mjs';
 import './bereiche/paket-reiter.mjs';
 import './bereiche/paket-daten.mjs';

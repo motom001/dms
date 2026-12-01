@@ -131,6 +131,5 @@
   "nachsehen.bewertung-ungueltig": "Please choose “correct” or “wrong”.",
   "nachsehen.grund-angelegt": "Folder type “{typ}” recognised with certainty, no matching folder yet",
   "nachsehen.grund-ausgefuellt": "Empty fields filled from the document",
-  "nachsehen.historie-angelegt": "created automatically from the mail item “{betreff}”",
   "nachsehen.historie-ausgefuellt": "filled in automatically from the document"
 }

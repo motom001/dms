@@ -131,6 +131,5 @@
   "nachsehen.bewertung-ungueltig": "Bitte „passt“ oder „falsch“ wählen.",
   "nachsehen.grund-angelegt": "Mappentyp „{typ}“ sicher erkannt, keine passende Mappe vorhanden",
   "nachsehen.grund-ausgefuellt": "Leere Felder aus dem Dokument gefüllt",
-  "nachsehen.historie-angelegt": "automatisch aus der Post „{betreff}“ angelegt",
   "nachsehen.historie-ausgefuellt": "automatisch aus dem Dokument ausgefüllt"
 }

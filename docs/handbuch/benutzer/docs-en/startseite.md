@@ -25,6 +25,8 @@ Below them are the **recently opened** folders – the last five you opened and 
 
 ![Home page with an open folder](bilder/startseite-mappe.png)
 
+**To review.** If Ablago has assigned post, filled in fields or created a folder on its own – this only happens with the answer “Do everything, I check afterwards” –, a notice such as “Ablago has done 3 things on its own. To review ›” appears above the tiles. It leads to the list [To review](nachsehen.md) and disappears as soon as nothing is open any more.
+
 ## Recently opened { #zuletzt-geoeffnet }
 
 **Show all ›** next to the heading **Recently opened** opens the list of the **last 25** folders – the newest at the top, each with folder type and time, e.g. “Contract · opened today, 10:30”. A click opens the folder on the right; **← Start** takes you back to the home page.

@@ -46,11 +46,19 @@ export interface NachsehenAnschluss {
   /** Wirft 403/404, wenn das Recht fehlt. */
   pruefeRecht(z: Zugriff | undefined, id: string, recht: 'U' | 'D'): Promise<Mappe>;
   /** Felder ändern wie von Hand (Archivmodus, Fristsperre, Rechte); `anlass` steht in der Historie. */
-  aendereMappe(id: string, werte: Record<string, Wert>, von: string, z: Zugriff | undefined, anlass: Record<string, unknown>): Promise<unknown>;
+  aendereMappe(
+    id: string,
+    werte: Record<string, Wert>,
+    von: string,
+    z: Zugriff | undefined,
+    anlass: Record<string, unknown>,
+  ): Promise<unknown>;
   /** Zuordnung der Post zurücknehmen (Dokumente zurück, Verweis weg); gibt die Zahl der Dokumente zurück. */
   zuordnungZurueck(postId: string, ich: { id: string; rolle: string }, z: Zugriff | undefined): Promise<number>;
   /** Mappe in den Papierkorb, wie von Hand. */
   inPapierkorb(id: string, von: string, z: Zugriff | undefined): Promise<void>;
+  /** Werte lesbar, wie in der Historie (Beträge, Daten, Titel verwiesener Mappen). */
+  texte(typ: Mappentyp, werte: Record<string, Wert>): Promise<Record<string, string>>;
   /** Aufgabe „Automatisch zugeordnet – bitte prüfen“ erledigen (wenn noch offen). */
   erledigeAufgabe(id: string, von: string): Promise<void>;
 }
@@ -91,7 +99,7 @@ export class Nachsehen {
   }
 
   /** Einträge für die Person: neueste oben; nur, was sie lesen darf. */
-  async liste(w: NachsehenWer, o: { offen?: boolean; mappe?: string } = {}): Promise<NachsehenAnsicht[]> {
+  async liste(w: NachsehenWer, o: { offen?: boolean; mappe?: string; nurZahl?: boolean } = {}): Promise<NachsehenAnsicht[]> {
     const roh = await this.speicher.liste({ ...o, grenze: NACHSEHEN_SEITE });
     const ids = [...new Set(roh.flatMap((e) => [e.mappe, ...(e.post ? [e.post] : [])]))];
     const lesbar = await this.a.lesbare(w.z, ids);
@@ -105,13 +113,16 @@ export class Nachsehen {
       if (!typen.has(b.typId)) typen.set(b.typId, await this.a.holeTyp(b.typId));
       const typ = typen.get(b.typId);
       const labels = Object.fromEntries(e.felder.map((f) => [f.key, typ?.felder.find((x) => x.key === f.key)?.label ?? f.key]));
+      const texte =
+        o.nurZahl || !typ || !e.felder.length ? {} : await this.a.texte(typ, Object.fromEntries(e.felder.map((f) => [f.key, f.neu])));
       aus.push({
         ...e,
         titel: b.titel ?? '',
         typId: b.typId,
         ...(e.post && bezuege.get(e.post) ? { postTitel: bezuege.get(e.post)!.titel ?? '' } : {}),
         labels,
-        darf: await this.darf(w, e.mappe),
+        texte,
+        darf: o.nurZahl ? false : await this.darf(w, e.mappe),
       });
     }
     return aus;
@@ -119,7 +130,7 @@ export class Nachsehen {
 
   /** Wie viele offene Einträge die Person sehen kann (Hinweis auf der Startseite). */
   async offene(w: NachsehenWer): Promise<number> {
-    return (await this.liste(w, { offen: true })).length;
+    return (await this.liste(w, { offen: true, nurZahl: true })).length;
   }
 
   private async darf(w: NachsehenWer, mappe: string) {
@@ -134,8 +145,7 @@ export class Nachsehen {
   /** Eintrag holen, den die Person lesen darf; sonst 404. */
   private async eintrag(id: string, w: NachsehenWer): Promise<NachsehenEintrag> {
     const e = await this.speicher.hole(id);
-    if (!e || !(await this.a.lesbare(w.z, [e.mappe])).has(e.mappe))
-      throw new Fachfehler(404, t('meldungen.nachsehen.gibt-es-nicht'));
+    if (!e || !(await this.a.lesbare(w.z, [e.mappe])).has(e.mappe)) throw new Fachfehler(404, t('meldungen.nachsehen.gibt-es-nicht'));
     return e;
   }
 

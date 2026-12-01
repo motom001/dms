@@ -49,8 +49,7 @@ export class Erledigen {
   /** Nach der automatischen Zuordnung (#337): Eintrag, dann leere Felder der Zielmappe füllen. */
   async nachZuordnung(postId: string, zielId: string) {
     const e = (await this.repo().erkennungLies(postId))?.ergebnis as
-      | { auto?: { grund: string; aufgabe: string | null; dokumente: Array<{ id: string }> } }
-      | undefined;
+      { auto?: { grund: string; aufgabe: string | null; dokumente: Array<{ id: string }> } } | undefined;
     await this.d.nachsehen.notiere({
       art: 'zugeordnet',
       mappe: zielId,
@@ -107,7 +106,7 @@ export class Erledigen {
     }
     const { werte, felder } = uebernehmbar(je?.vorschlaege, () => true);
     const grund = t('meldungen.nachsehen.grund-angelegt', { typ: typ.name });
-    let ziel: Mappe | null = null;
+    let ziel: Mappe | null;
     try {
       ziel = await this.d.post.legeAusPostAn(postId, grund, () => this.d.mappen.legeMappeAn({ typId: typ.id, werte }, null));
     } catch (x) {

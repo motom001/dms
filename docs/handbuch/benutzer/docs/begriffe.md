@@ -328,6 +328,10 @@ Eine Aufgabe einem anderen Benutzer übertragen.
 Die oberste Ansicht – als Liste die Mappen, an denen ich etwas tun soll (meine offenen Aufgaben), als Monat und Jahr meine Termine im Kalender.  
 Siehe auch: [Aufgabe](#aufgabe), [Frist](#frist).
 
+<a id="zum-nachsehen"></a>**Zum Nachsehen** · ~ mit Erklärung · alle  
+Liste in der Ablage mit allem, was Ablago bei „Alles erledigen, ich prüfe danach“ von sich aus übernommen hat – Post zugeordnet, leere Felder ausgefüllt, Mappe angelegt –, neueste oben, mit Grund. Je Eintrag „Passt“, „Falsch“ (macht rückgängig und merkt sich die Rückmeldung) und „Rückgängig“. Links bei den Ansichten, solange etwas offen ist, und als Hinweis auf der Startseite.  
+Siehe auch: [Was Ablago darf](#was-ablago-darf), [Neue Post](#neue-post), [Historie](#historie).
+
 <a id="zuordnen"></a>**Zuordnen** · ✓ Alltagswort · alle  
 Post einer vorhandenen oder neuen Mappe zuweisen. Die Dokumente wandern dabei in das Register der Mappe.
 
@@ -854,6 +858,7 @@ Wer Oberfläche, Handbuch, Hilfetexte oder Release-Notizen schreibt, verwendet d
 | Ziel nach außen | Webhook-Ziel, Allowlist, Whitelist | `AussenZiel, automatisierung_ziele, zielFuer` |
 | Zieltyp | Zielklasse, Referenztyp | `Feld.zielTypen, Feld.gleicherTyp, Feld.zielOptional, zielOptional (Paket)` |
 | Zu erledigen | Eingang, Inbox, Posteingang, Anstehend | `eingang` |
+| Zum Nachsehen | Prüfliste, Review-Queue, Protokoll (für diese Liste) | `nachsehen, NachsehenEintrag` |
 | Zum Wiederfinden nutzen | – | `Feld.wiederfinden` |
 | Zusammengesetztes Feld | Schlüsselfeld, Kombifeld, Verkettung | `Feld typ: zusammengesetzt, vorlage` |
 | Zwei-Faktor-Anmeldung | 2FA, MFA (in der Oberfläche) | – |

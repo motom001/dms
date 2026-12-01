@@ -338,6 +338,8 @@ export class Dienst extends DienstBauteile {
       aendereMappe: (id, werte, von, z, anlass) => this.mappen.aendereMappe(id, { werte }, von, z, anlass),
       zuordnungZurueck: async (postId, ich, z) => (await this.post.zuordnungZurueck(postId, ich, z)).dokumente,
       inPapierkorb: (id, von, z) => this.loeschen.loescheMappe(id, von, z),
+      texte: async (typ, werte) =>
+        Object.fromEntries((await this.mappenHistorie.aenderungen(typ, {}, werte)).map((x) => [x.feld, x.geheim ? '••••' : (x.neu ?? '')])),
       erledigeAufgabe: (id, von) => this.repo.erledigeAufgabe(id, von),
     }));
   }

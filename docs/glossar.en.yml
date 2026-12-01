@@ -379,6 +379,9 @@ begriffe:
   Was Ablago darf:
     begriff: What Ablago may do
     beschreibung: Two answers for the whole installation – which packages Ablago may use (none, templates only, also helpers that only work here, also helpers that use services on the network) and how much it does on its own (nothing, recognise and propose, do everything). Ablago keeps to this in the server and no longer asks each time within this limit. What comes with Ablago, such as text recognition, works with every answer. Shown as a card at the top of the workbench overview; raising it needs a fresh sign-in.
+  Zum Nachsehen:
+    begriff: To review
+    beschreibung: List in the Library with everything Ablago applied on its own with “Do everything, I check afterwards” – post assigned, empty fields filled, folder created –, newest first, with the reason. Each entry has “Correct”, “Wrong” (undoes it and remembers the feedback) and “Undo”. On the left among the views while something is open, and as a notice on the home page.
   Werkbank anpassen:
     begriff: Customise the workbench
     beschreibung: Sets which areas are on the left of the workbench – following a level ("Beginner", "Household", "Self-employed", "Business" or "Everything") and with exceptions. Under "My sidebar" everyone who administers chooses a different level for themselves. Hiding doesn't switch anything off. New installations start with the level from the setup wizard; installations from before this setting show everything.

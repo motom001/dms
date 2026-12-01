@@ -20,6 +20,14 @@ export function nachsehenRouten(k: RoutenKontext): Route[] {
         return ok(await dienst.nachsehen.liste(await wer(a), { offen: a.query.offen === '1', ...(mappe ? { mappe } : {}) }));
       },
     },
+    // Für Startseite und Seitenleiste: nur die Zahl der offenen Einträge.
+    {
+      methode: 'GET',
+      pfad: '/api/nachsehen/anzahl',
+      zugang: 'angemeldet',
+      lesend: true,
+      handler: async (a) => ok({ offen: await dienst.nachsehen.offene(await wer(a)) }),
+    },
     {
       methode: 'POST',
       pfad: '/api/nachsehen/:id/bewertung',

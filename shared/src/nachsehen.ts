@@ -11,9 +11,9 @@
  */
 import type { Wert } from './model';
 
-export const NACHSEHEN_ARTEN = ['zugeordnet', 'angelegt', 'ausgefuellt'] as const;
-export type NachsehenArt = (typeof NACHSEHEN_ARTEN)[number];
-export const BEWERTUNGEN = ['passt', 'falsch'] as const;
+const NACHSEHEN_ARTEN = ['zugeordnet', 'angelegt', 'ausgefuellt'] as const;
+type NachsehenArt = (typeof NACHSEHEN_ARTEN)[number];
+const BEWERTUNGEN = ['passt', 'falsch'] as const;
 export type Bewertung = (typeof BEWERTUNGEN)[number];
 export const istBewertung = (x: unknown): x is Bewertung => (BEWERTUNGEN as readonly unknown[]).includes(x);
 
@@ -49,6 +49,8 @@ export interface NachsehenAnsicht extends NachsehenEintrag {
   postTitel?: string;
   /** Feldnamen zu den Keys (Beschriftung des Mappentyps). */
   labels: Record<string, string>;
+  /** Die gesetzten Werte lesbar (wie in der Historie). */
+  texte: Record<string, string>;
   /** Darf die Person rückgängig machen (Bearbeiten an der Mappe)? */
   darf: boolean;
 }

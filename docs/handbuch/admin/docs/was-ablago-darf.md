@@ -39,7 +39,15 @@ Den Weg zeigt auch der Rundgang **Bereiche nicht an Dienste im Netz geben** (Ass
 - **Erkennen und vorlegen** (empfohlen, Vorgabe)
 - **Alles erledigen, ich prüfe danach**
 
-Ablago merkt sich die Antwort schon jetzt. Für Post wirkt sie bereits: Nur bei **Alles erledigen, ich prüfe danach** ordnet Ablago erkannte Post von sich aus zu – siehe unten. Das Übrige wirkt, sobald Ablago Dokumente von sich aus erkennt; bis dahin ändert es nichts.
+| Antwort | Was Ablago tut |
+| --- | --- |
+| **Nichts von sich aus** | Ablago erkennt nichts und schlägt nichts vor; Post ordnet ihr selbst zu. Was mitgelieferte Abläufe tun, läuft weiter: Erinnerungen aus Paketen, „Post für dich“ und genau gelesene Werte, die ein Ablauf übernimmt. |
+| **Erkennen und vorlegen** | Ablago erkennt Post und schlägt in **Wohin gehört das?** vor, wohin sie gehört und was in die Felder kommt. Übernommen wird erst, wenn ihr es bestätigt. |
+| **Alles erledigen, ich prüfe danach** | Ablago ordnet sicher erkannte Post selbst zu, füllt dort **nur leere Felder** aus dem Dokument (überschreibt nie) und legt eine neue Mappe an, wenn der Mappentyp sicher erkannt ist und es noch keine passende Mappe gibt. Alles davon steht unter [Zum Nachsehen](https://help.ablago.app/benutzer/aktuell/nachsehen/) – mit **Passt**, **Falsch** und **Rückgängig**. |
+
+Werte, bei denen sich Ablago unsicher ist, übernimmt es nie von selbst. Mappentypen mit **Hier nie automatisch zuordnen** und Mappentypen im Archivmodus bleiben auch bei „Alles erledigen“ beim Vorschlag.
+
+Bevor ihr auf **Alles erledigen, ich prüfe danach** erhöht, zeigt Ablago, was dann direkt ändert: Ablago selbst (mit den Mappentypen, die ausgenommen sind) und die Pakete, die Dokumente erkennen oder einordnen. Gespeichert wird erst mit **Verstanden und speichern**.
 
 ### Post automatisch zuordnen { #post-zuordnen }
 
