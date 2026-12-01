@@ -13,13 +13,13 @@ Ablago manages documents you don't want to lose. That's why the project checks e
 | [Performance](#leistung) | Ablago stays fast – on the server (load test) and in the browser (interface measurement). | weekly and before larger versions |
 | [Security](#sicherheit) | No known vulnerabilities in Ablago and in what it ships with. | on every change and weekly |
 | [Update and `:stabil`](#update-und-stabil) | Updating from the previous version works, and `:stabil` only gets what has proven itself. | with every version and weekly |
-| [People](#usability-tests-und-abnahme) | New workflows are understandable for beginners. | for new workflows |
+| [People](#usability-tests-und-abnahme) | New workflows are understandable for beginners. | on request |
 
-Whatever runs on every change must be green before the change is accepted. Whatever runs weekly reports a finding; it becomes a public issue.
+The required checks must be green before a change is accepted. Whatever runs weekly reports findings in the run's summary; the project turns them into issues – security holes only together with the fix.
 
 ## Tests { #tests }
 
-- **On every change** around 400 test files run for the server, the interface and the shared parts (Node.js test runner) – against a real database (PostgreSQL) and against the in-memory store. The CI also checks fixed rules, for example: all texts in German and English, every limit in one place, no growing exception lists (workflow *Prüfen und Image bauen*).
+- **On every change** more than 400 test files run for the server, the interface and the shared parts (Node.js test runner) – against a real database (PostgreSQL) and against the in-memory store. The CI also checks fixed rules, for example: all texts in German and English, every limit in one place, no growing exception lists (workflow *Prüfen und Image bauen*).
 - **Weekly** special cases are added:
     - **Broken PDFs:** Ablago gets thousands of deliberately damaged PDF files and must neither crash nor hang (fuzz tests, workflow *Tests mit kaputten PDFs*).
     - **Clock set ahead:** All server tests run again on days when calendar calculations tend to break – end of month, 29 February, New Year, start and end of daylight saving time (workflow *Tests mit verstellter Uhr*).
@@ -47,8 +47,8 @@ The interface is built from a fixed set of building blocks – button, field, co
 
 The project measures performance in two places, both weekly and by hand before larger versions:
 
-- **Load test (server):** Many simultaneous requests against filing with 5,000, 50,000 and 200,000 folders. For a household, 95 % of answers should come in under 0.3 s, for a small business with a large export at the same time under 1 s. If the weekly run misses that, it turns red (workflow *Lasttest*). You can [run the load test yourself](lasttest.md) – on your own device.
-- **Interface measurement (browser):** The most common workflows – start page, search, open a folder, assign new mail, workbench – are used in the browser and measured step by step: how long until the result, how quickly the page reacts to input, also with a processor slowed down four times (like an older phone). Goal: usable in under 1 s, reaction to input under 0.2 s. If a workflow gets more than 20 % slower, the run turns red (workflow *Oberfläche messen*).
+- **Load test (server):** Many simultaneous requests against filing with 5,000, 50,000 and 200,000 folders. For a household, 95 % of answers should come in under 0.3 s, for a small business with a large export at the same time under 1 s. If the weekly run gets clearly slower than the first measurement (more than 20 %), it turns red; whether the goals are met is in the report (workflow *Lasttest*). You can [run the load test yourself](lasttest.md) – on your own device.
+- **Interface measurement (browser):** The most common workflows – start page, search, open a folder, assign new mail, workbench – are used in the browser and measured step by step: how long until the result, how quickly the page reacts to input, also with a processor slowed down four times (like an older phone). Goal: usable in under 1 s, reaction to input under 0.2 s. If a workflow gets more than 20 % and at least 100 ms slower, the run turns red (workflow *Oberfläche messen*).
 
 ### Measurement results over time { #messergebnisse }
 
@@ -74,15 +74,15 @@ The weekly runs on GitHub's machines show their result in the summary of each ru
 ## Update and `:stabil` { #update-und-stabil }
 
 - Every new image is started during the build as an **update from the previous version**: the database is migrated, and afterwards the filing must be complete.
-- **`:stabil`** moves at most once a week and only to a version that has been published for a while, whose update is tested and that nobody has marked as “not stable” (workflow *:stabil befördern*). How to choose between `:stabil` and `:latest` is described under [Updating and backing up](aktualisieren.md).
+- **`:stabil`** moves at most once a week and only to a version that is at least three days old, has no severe bug open against it, whose update is tested and that nobody has marked as “not stable” (workflow *:stabil befördern*). How to choose between `:stabil` and `:latest` is described under [Updating and backing up](aktualisieren.md).
 - If `main` turns red, the CI opens an issue right away (workflow *main ist rot*).
 
 ## Usability tests and acceptance { #usability-tests-und-abnahme }
 
 Machines check whether something works – not whether people understand it. That's why:
 
-- **The project watches new workflows with test persons**, above all beginners without experience with document management. What they find hard becomes a public issue. Names and recordings of the test persons are not published.
-- **Every larger change gets an acceptance check:** screenshots on a computer (light and dark), on a tablet and on a phone, counted clicks for the workflow, the accessibility check and a pass with the keyboard alone. Only then is it accepted.
+- **Now and then the project watches test persons**, above all beginners without experience with document management. What they find hard becomes a public issue. Names and recordings of the test persons are not published.
+- **Larger changes to the interface are checked by a second person before they are accepted**, against the personas – workflow, wording, phone and keyboard.
 - The yardstick is the project's [personas](https://help.ablago.app/entwickler/aktuell/en/personas/) – above all a family sorting out their papers for the first time.
 
 ## Where to find the results {#wo-du-die-ergebnisse-findest}
