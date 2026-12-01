@@ -128,7 +128,7 @@ echo "::endgroup::"; echo "::notice::dms-komplett: Befehl dms funktioniert"
 
 echo "::group::2d. Ohne root, Dokumentwerkzeuge getrennt und begrenzt (#1354)"
 # Benutzer der Prozesse aus /proc: Ablago und Vorstart als ablago (1000), Werkzeugdienst als ablago-werkzeug (61000).
-uid_von() { docker exec "$NAME" sh -c 'for p in $(pgrep -f "^node .*$1"); do awk "/^Uid:/ {print \$2}" /proc/$p/status; done | sort -u' uid "$1"; }
+uid_von() { docker exec "$NAME" sh -c 'for p in $(pgrep -f "^[^ ]*node .*$1"); do awk "/^Uid:/ {print \$2}" /proc/$p/status; done | sort -u' uid "$1"; }
 [ "$(uid_von server/dist/index.js)" = 1000 ] || fehler "Ablago läuft nicht (nur) als Benutzer 1000: $(uid_von server/dist/index.js | tr '\n' ' ')"
 [ "$(uid_von server/dist/werkzeugdienst.js)" = 61000 ] || fehler "Werkzeugdienst läuft nicht als Benutzer 61000"
 status=$(docker exec "$NAME" dms status --json)

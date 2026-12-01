@@ -389,6 +389,11 @@ werkzeuge_starten() {
   chmod 0700 "$WERKZEUG_WURZEL/heim" || true
   DMS_WERKZEUG_DIENST="$WERKZEUG_WURZEL/dienst/werkzeuge.sock"
   DMS_WERKZEUG_ARBEIT="$WERKZEUG_WURZEL/arbeit"
+  # Der Dienst läuft unter derselben Kennung wie die Werkzeuge, darum ebenfalls ohne Netz (#1448): über ohne-netz, mit
+  # vollem Pfad zu node (ohne-netz startet mit execv, ohne PATH). Er braucht nur seinen Unix-Socket.
+  ohne_netz=""
+  [ -x /usr/local/lib/ablago/ohne-netz ] && ohne_netz=/usr/local/lib/ablago/ohne-netz
+  node_pfad=$(command -v node)
   (
     set +e
     trap 'exit 0' TERM INT
@@ -396,7 +401,7 @@ werkzeuge_starten() {
       env -i PATH="$PATH" HOME="$WERKZEUG_WURZEL/heim" LANG="${LANG:-C.UTF-8}" TZ="${TZ:-}" \
         DMS_WERKZEUG_DIENST="$DMS_WERKZEUG_DIENST" DMS_WERKZEUG_SPEICHER_MB="${DMS_WERKZEUG_SPEICHER_MB:-}" \
         setpriv --reuid="$WERKZEUG_UID" --regid="$WERKZEUG_GID" --clear-groups --no-new-privs -- \
-        node --max-old-space-size=64 /app/server/dist/werkzeugdienst.js
+        ${ohne_netz:+"$ohne_netz"} "$node_pfad" --max-old-space-size=64 /app/server/dist/werkzeugdienst.js
       log "Werkzeugdienst beendet – startet in 1 s neu."
       sleep 1
     done
