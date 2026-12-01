@@ -1678,7 +1678,7 @@ async function main() {
     });
     await km.addCookies([{ name, value: wert, url: BASIS }]);
     const sm = await km.newPage();
-    await geheZu(sm, '/profil/konto');
+    await geheZu(sm, '/profil/konto/rechte');
     const blatt = sm.locator('.blatt', { hasText: w(/^Meine Rechte/) });
     await blatt.locator('table').waitFor();
     await blatt.scrollIntoViewIfNeeded();
@@ -1764,20 +1764,20 @@ async function main() {
     await kv.close();
   }
 
-  // Profil (#69) und Fehler melden (#70)
-  await geheZu(s, '/profil/sicherheit');
+  // Profil (#69) und Fehler melden (#70); seit #1826 dreigeteilt: links die Bereiche, Mitte die Punkte, rechts das Formular.
+  await geheZu(s, '/profil/sicherheit/geraete');
   await s.getByRole('heading', { name: w('Meine angemeldeten Geräte') }).waitFor();
   await bild(s, 'profil', { fullPage: true });
   // #420, #725: Startseite und „Geänderte Mappen“ unter Darstellung, Benachrichtigungen nur noch Benachrichtigungen.
-  await geheZu(s, '/profil/darstellung');
+  await geheZu(s, '/profil/darstellung/hervorheben');
   await s.getByRole('heading', { name: w('Geänderte Mappen') }).waitFor();
   await bild(s, 'profil-darstellung', { fullPage: true });
-  await geheZu(s, '/profil/benachrichtigungen');
+  await geheZu(s, '/profil/benachrichtigungen/zusammenfassung');
   await s.getByRole('heading', { name: w(/Aufgaben/) }).waitFor();
   await bild(s, 'profil-benachrichtigungen', { fullPage: true });
   // Laufwerk (#720, #1332): erst die Erklärung mit der Wahl des Geräts, darunter die Schritte. Nur für das Bild eingeschaltet.
   await api('PUT', '/api/werkbank/webdav', { aktiv: true, stempel: null, nurLesend: false });
-  await geheZu(s, '/profil/laufwerk');
+  await geheZu(s, '/profil/schnittstellen/laufwerk');
   await s.getByRole('radiogroup', { name: w('Dein Gerät') }).waitFor();
   await bild(s, 'laufwerk', { fullPage: true });
   await api('PUT', '/api/werkbank/webdav', { aktiv: false, stempel: null, nurLesend: false });

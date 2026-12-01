@@ -70,7 +70,7 @@ export function ApiSchluesselBlatt() {
           <p className="leise klein">
             {tn('profil.apischluessel.auch-fuer-das-benutzername', {
               link: (
-                <Link to="/profil/laufwerk" className="verweis">
+                <Link to="/profil/schnittstellen/laufwerk" className="verweis">
                   {t('profil.apischluessel.laufwerk')}
                 </Link>
               ),

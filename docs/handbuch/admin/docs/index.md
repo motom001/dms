@@ -26,7 +26,7 @@ Dieses Handbuch ist für alle, die Ablago **installieren, einrichten und betreib
 | Daten sichern und wiederherstellen | Werkbank → Sicherung, Wiederherstellen | [Sicherung](sicherung.md), [Wiederherstellen](wiederherstellen.md) |
 | Alle Daten mitnehmen, lesbar auch ohne Ablago | Werkbank → Vollexport | [Daten exportieren](export.md) |
 | Fehler finden, Meldungen der Benutzer bearbeiten | Werkbank → Wartung und Fehlersuche | [Fehlersuche](fehlersuche.md) |
-| Andere Programme anbinden | eigenen Benutzer für das Programm anlegen, als dieser anmelden, dann Mein Konto → Sicherheit → API-Schlüssel (Schlüssel arbeiten immer mit Alltagsrechten) | [Schnittstelle](api.md) |
+| Andere Programme anbinden | eigenen Benutzer für das Programm anlegen, als dieser anmelden, dann Mein Konto → Schnittstellen → API-Schlüssel (Schlüssel arbeiten immer mit Alltagsrechten) | [Schnittstelle](api.md) |
 
 Wie Ablago technisch aufgebaut ist und warum, beschreiben [Technik](technik.md) und [Entscheidungen](entscheidungen.md). Wie das Projekt Ablago laufend prüft und misst, steht unter [So prüft Ablago sich selbst](selbstpruefung.md).
 

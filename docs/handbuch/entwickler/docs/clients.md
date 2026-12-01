@@ -26,7 +26,7 @@ Sätze baut der Client selbst, die Schnittstelle liefert Zahlen: Bei einer Tabel
 
 ## Gleich in allen Clients
 
-Ein Client soll aussehen und sich bedienen wie Ablago selbst: Name **Ablago**, Begriffe aus dem [Glossar](https://help.ablago.app/benutzer/aktuell/begriffe/) in Du-Form, Wege so, wie man klickt („Klick oben rechts auf deinen Namen → Mein Konto → Sicherheit → API-Schlüssel“), Symbole aus [Lucide](https://lucide.dev) in denselben Formen wie die Oberfläche, Logo und Farben nur aus dem Ordner `marke/` von [dms-website](https://github.com/motom001/dms-website). Die genauen Namen der Zahlen und Auslöser stehen im CONTRIBUTING von `dms-clients`.
+Ein Client soll aussehen und sich bedienen wie Ablago selbst: Name **Ablago**, Begriffe aus dem [Glossar](https://help.ablago.app/benutzer/aktuell/begriffe/) in Du-Form, Wege so, wie man klickt („Klick oben rechts auf deinen Namen → Mein Konto → Schnittstellen → API-Schlüssel“), Symbole aus [Lucide](https://lucide.dev) in denselben Formen wie die Oberfläche, Logo und Farben nur aus dem Ordner `marke/` von [dms-website](https://github.com/motom001/dms-website). Die genauen Namen der Zahlen und Auslöser stehen im CONTRIBUTING von `dms-clients`.
 
 Dazu drei Grundsätze für jeden neuen Client:
 

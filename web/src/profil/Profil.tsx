@@ -1,114 +1,126 @@
 import { darfVerwalten, hatGesamt } from '../../../shared/src/verwaltungsrecht';
 import { bereichName } from '../../../shared/src/werkbankansicht';
+import { Dreiteilung } from '../bereiche';
 import { Link } from '../ort';
+import { Listenkopf } from '../Listenkopf';
 import { Symbol } from '../Symbol';
 import { StillerRundgangHinweis } from '../entdecken/besuch';
 import { letzteAblage } from './rueckweg';
-import { FehlerMelden } from './FehlerMelden';
-import { MeineAbwesenheit } from './Abwesenheit';
-import { LaufwerkBereich } from './Laufwerk';
 import { useKonto } from '../konto';
 import { t } from '../sprache';
 import { useProfilZustand } from './useProfil';
-import { KontoTeil } from './KontoTeil';
-import { SicherheitTeil } from './SicherheitTeil';
-import { BenachrichtigungenTeil, DarstellungTeil } from './DarstellungTeil';
+import { ort, useGliederung, type Gruppe } from './gliederung';
 
-/** Bereiche der Profilseite (#69); jeder mit eigener Adresse, /profil führt zu „Konto“. */
-const BEREICHE = {
-  konto: t('profil.profil.konto'),
-  sicherheit: t('profil.profil.sicherheit'),
-  darstellung: t('profil.profil.darstellung'),
-  benachrichtigungen: t('profil.profil.benachrichtigungen'),
-} as const;
-type Bereich = keyof typeof BEREICHE | 'fehler-melden' | 'abwesenheit' | 'laufwerk';
-
+/**
+ * Mein Konto (#69) in der Dreiteilung wie Ablage und Werkbank (#1826): links die Gruppen, in der Mitte die Unterpunkte
+ * der gewählten Gruppe, rechts das Formular. Am Handy Schritt für Schritt, mit dem Weg zurück oben in jeder Spalte.
+ * Gliederung und Adressen: gliederung.tsx.
+ */
 export function Profil({ teile = [] }: { teile?: string[] }) {
   const { laufwerk } = useKonto();
-  // Laufwerk (#720) nur, wenn eingeschaltet; sonst führt /profil/laufwerk zum Konto.
-  const b = (
-    teile[1] &&
-    (teile[1] in BEREICHE || teile[1] === 'fehler-melden' || teile[1] === 'abwesenheit' || (teile[1] === 'laufwerk' && laufwerk))
-      ? teile[1]
-      : 'konto'
-  ) as Bereich;
+  const gliederung = useGliederung(laufwerk);
+  const { gruppe, punkt, gewaehlt, ebene } = ort(gliederung, teile);
+  // Am Rechner zeigt /profil Konto → Name, am Handy die Gruppen (`an-vorgabe` statt `an`, profil.css).
+  // Eingaben bleiben beim Wechsel der Gruppen und Unterpunkte erhalten (#1279).
+  const z = useProfilZustand();
+  const mitte = gruppe.punkte.length > 0;
+  return (
+    <Dreiteilung ort="konto" ebene={ebene} mitte={mitte} offen={`${gruppe.k}/${punkt?.k ?? ''}`}>
+      <aside className="spalte sichten" aria-label={t('profil.profil.bereiche-des-profils')}>
+        {/* #1302: von jeder Seite in „Mein Konto“ ein sichtbarer Weg zurück – zur zuletzt besuchten Seite der Ablage. */}
+        <p className="zurueck-ablage">
+          <Link to={letzteAblage()} className="verweis" anker="konto.zurueck">
+            <Symbol name="pfeil-links" /> {t('profil.profil.zurueck-zur-ablage')}
+          </Link>
+        </p>
+        {/* #1523: stiller Hinweis auf den Rundgang „Mein Konto“ beim ersten Besuch – startet nicht von selbst. */}
+        <StillerRundgangHinweis seite="konto" />
+        <Wer />
+        <nav className="sichtliste kontoleiste">
+          {gliederung.map((g) => (
+            <Link
+              key={g.k}
+              to={`/profil/${g.k}`}
+              className={`sicht ${g !== gruppe ? '' : ebene === 'bereiche' ? 'an-vorgabe' : 'an'}`}
+              anker={g.anker ?? `konto.bereich:${g.k}`}>
+              <span className="nm">{g.name}</span>
+            </Link>
+          ))}
+        </nav>
+      </aside>
+      <section className="spalte liste" aria-label={gruppe.name}>
+        <Zurueck to="/profil" text={t('oberflaeche.app.mein-konto')} />
+        <Unterpunkte gruppe={gruppe} offen={gewaehlt ? punkt?.k : undefined} erster={punkt?.k} />
+      </section>
+      <section className="spalte mappe" aria-label={punkt && mitte ? punkt.titel : gruppe.name}>
+        {mitte ? (
+          <Zurueck to={`/profil/${gruppe.k}`} text={gruppe.name} />
+        ) : (
+          <Zurueck to="/profil" text={t('oberflaeche.app.mein-konto')} />
+        )}
+        <div className="einspaltig schmal konto-formular">{mitte ? punkt?.inhalt(z) : gruppe.seite?.()}</div>
+      </section>
+    </Dreiteilung>
+  );
+}
+
+/** Wer bin ich? Oben links: Name, E-Mail-Adresse und – wer verwalten darf – welche Bereiche. */
+function Wer() {
+  const { ich } = useKonto();
+  return (
+    <div className="konto-wer">
+      <h1 className="h3">{t('oberflaeche.app.mein-konto')}</h1>
+      <p className="leise klein">
+        <strong>{ich.name || ich.email}</strong>
+        {ich.name && (
+          <>
+            <br />
+            {ich.email}
+          </>
+        )}
+      </p>
+      {darfVerwalten(ich) && (
+        <p className="leise klein">
+          {t('profil.verwaltung.titel')}:{' '}
+          {hatGesamt(ich) ? t('werkbank.verwaltungsrecht.chip.gesamt') : (ich.verwaltung ?? []).map(bereichName).join(', ')}
+        </p>
+      )}
+    </div>
+  );
+}
+
+/**
+ * Mitte: die Unterpunkte der Gruppe. Am Rechner ist ohne Wahl der erste geöffnet und deshalb hervorgehoben
+ * (`an-vorgabe`, profil.css) – am Handy steht die Liste dann allein da, ohne Hervorhebung.
+ */
+function Unterpunkte({ gruppe, offen, erster }: { gruppe: Gruppe; offen?: string; erster?: string }) {
+  if (!gruppe.punkte.length) return null;
   return (
     <>
-      {/* #1302: von jeder Seite in „Mein Konto“ ein sichtbarer Weg zurück – zur zuletzt besuchten Seite der Ablage. */}
-      <p className="zurueck-ablage">
-        <Link to={letzteAblage()} className="verweis" anker="konto.zurueck">
-          <Symbol name="pfeil-links" /> {t('profil.profil.zurueck-zur-ablage')}
-        </Link>
-      </p>
-      {/* #1523: stiller Hinweis auf den Rundgang „Mein Konto“ beim ersten Besuch – startet nicht von selbst. */}
-      <StillerRundgangHinweis seite="konto" />
-      <div className="zweispaltig profil">
-        <aside className="leiste" aria-label={t('profil.profil.bereiche-des-profils')}>
-          <nav className="typliste">
-            {(Object.keys(BEREICHE) as Array<keyof typeof BEREICHE>).map((k) => (
-              <Link key={k} to={`/profil/${k}`} className={`typeintrag ${b === k ? 'an' : ''}`} anker={`konto.bereich:${k}`}>
-                <span className="nm">{BEREICHE[k]}</span>
-              </Link>
-            ))}
-            <Link to="/profil/abwesenheit" anker="konto.abwesenheit" className={`typeintrag ${b === 'abwesenheit' ? 'an' : ''}`}>
-              <span className="nm">{t('profil.profil.abwesenheit')}</span>
-            </Link>
-            {laufwerk && (
-              <Link to="/profil/laufwerk" className={`typeintrag ${b === 'laufwerk' ? 'an' : ''}`}>
-                <span className="nm">{t('profil.laufwerk.bereich')}</span>
-              </Link>
-            )}
-            {/* #1331: eigener Bereich, hervorgehoben wie die übrigen; dorthin führen Benutzermenü und Fehlerseite. */}
+      <Listenkopf titel={gruppe.name} beschreibung={gruppe.beschreibung} />
+      <ul className="mappenliste kontopunkte">
+        {gruppe.punkte.map((x) => (
+          <li key={x.k}>
             <Link
-              to="/profil/fehler-melden"
-              className={`typeintrag ${b === 'fehler-melden' ? 'an' : ''}`}
-              anker="konto.bereich:fehler-melden">
-              <span className="nm">{t('oberflaeche.app.fehler-melden')}</span>
+              to={`/profil/${gruppe.k}/${x.k}`}
+              className={`eintrag werk ${x.k === offen ? 'an' : !offen && x.k === erster ? 'an-vorgabe' : ''}`}>
+              <span className="titel">{x.titel}</span>
+              <span className="unter">{x.unter}</span>
             </Link>
-          </nav>
-        </aside>
-        <div className="inhalt">
-          {b === 'fehler-melden' ? (
-            <FehlerMelden />
-          ) : b === 'abwesenheit' ? (
-            <MeineAbwesenheit />
-          ) : b === 'laufwerk' ? (
-            <LaufwerkBereich />
-          ) : (
-            <ProfilBereich bereich={b} />
-          )}
-        </div>
-      </div>
+          </li>
+        ))}
+      </ul>
     </>
   );
 }
 
-/** Ein Bereich der Profilseite (seit #1279 in Teilen: KontoTeil, SicherheitTeil, DarstellungTeil). */
-function ProfilBereich({ bereich }: { bereich: keyof typeof BEREICHE }) {
-  const { ich } = useKonto();
-  const z = useProfilZustand();
+/** Am Handy (#1826) oben in jeder Spalte der Weg einen Schritt zurück; am Rechner unsichtbar. */
+function Zurueck({ to, text }: { to: string; text: string }) {
   return (
-    <div className="einspaltig schmal">
-      <div className="mappenkopf">
-        <p className="ueber">{t('profil.profil.mein-konto', { BEREICHE: BEREICHE[bereich] })}</p>
-        <h1>{ich.name || ich.email}</h1>
-        <dl className="index">
-          {darfVerwalten(ich) && (
-            <div>
-              <dt>{t('profil.verwaltung.titel')}</dt>
-              <dd>{hatGesamt(ich) ? t('werkbank.verwaltungsrecht.chip.gesamt') : (ich.verwaltung ?? []).map(bereichName).join(', ')}</dd>
-            </div>
-          )}
-          <div>
-            <dt>{t('profil.profil.e-mail')}</dt>
-            <dd>{ich.email}</dd>
-          </div>
-        </dl>
-      </div>
-      {bereich === 'konto' && <KontoTeil z={z} />}
-      {bereich === 'sicherheit' && <SicherheitTeil z={z} />}
-      {bereich === 'darstellung' && <DarstellungTeil z={z} />}
-      {bereich === 'benachrichtigungen' && <BenachrichtigungenTeil />}
-    </div>
+    <p className="konto-zurueck">
+      <Link to={to} className="verweis zur-liste">
+        <Symbol name="pfeil-links" /> {text}
+      </Link>
+    </p>
   );
 }

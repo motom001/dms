@@ -113,7 +113,7 @@ The tab that shows all folders linking to this folder – the opposite direction
 See also: [Link (field)](#verweis).
 
 <a id="mein-konto"></a>**My account** (*Mein Konto*) · ✓ everyday word · everyone  
-The personal settings of the signed-in user – one click on your own name at the top right, then "My account". We describe paths the way you click, e.g. "My account → Security → API keys".
+The personal settings of the signed-in user – one click on your own name at the top right, then "My account". We describe paths the way you click, e.g. "My account → Connections → API keys".
 
 <a id="hinweis-von-paketen"></a>**Note from a package** (*Hinweis von Paketen*) · ✓ everyday word · everyone  
 A short sentence that a package sets on a folder, e.g. "The items add up to €118.40, the invoice says €120.80". It appears in yellow in the notes line above the tabs, always with the name of the package, and never stops you saving.  

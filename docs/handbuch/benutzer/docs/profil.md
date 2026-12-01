@@ -14,7 +14,7 @@ Ein Klick auf deinen Namen oben rechts öffnet ein Menü:
 - **Über Ablago** – siehe [Über Ablago](#uber-das-dms).
 - **Abmelden**.
 
-Jeder Eintrag hat vorn ein kleines Piktogramm, damit du ihn schneller findest. Jeder Weg steht nur einmal: Das **Handbuch**, die Tipps und **Ablago entdecken** findest du im [Assistenten](assistent.md) unten rechts, das **Laufwerk** als Bereich unter *Mein Konto*.
+Jeder Eintrag hat vorn ein kleines Piktogramm, damit du ihn schneller findest. Jeder Weg steht nur einmal: Das **Handbuch**, die Tipps und **Ablago entdecken** findest du im [Assistenten](assistent.md) unten rechts, das **Laufwerk** unter *Mein Konto → Schnittstellen*.
 
 Oben in *Mein Konto* führt **‹ Zurück zur Ablage** auf jeder Seite dorthin zurück, wo du in der Ablage zuletzt warst – zum Beispiel, nachdem du die Schrift vergrößert hast.
 
@@ -28,7 +28,7 @@ Schließen kannst du das Fenster mit **Schließen**, mit der Esc-Taste oder mit 
 
 ## Mein Konto { #profil }
 
-Mein Konto hat links fünf Bereiche (am Smartphone oben als Knöpfe):
+Mein Konto ist aufgebaut wie die Ablage und die Werkbank: Du arbeitest von links nach rechts. Links wählst du einen Bereich – Konto, Sicherheit, Darstellung, Benachrichtigungen, Abwesenheit, Schnittstellen, Meine Daten und Fehler melden. In der Mitte stehen seine Punkte, zum Beispiel unter *Sicherheit* Passwort, Passkeys und Zwei-Faktor-Anmeldung. Rechts stellst du ein. Abwesenheit, Meine Daten und Fehler melden haben nur eine Seite, sie steht gleich rechts. Am Smartphone kommt das nacheinander: erst der Bereich, dann der Punkt. Oben geht es jeweils einen Schritt zurück.
 
 ![Mein Konto](bilder/profil.png){ loading=lazy }
 
@@ -39,28 +39,9 @@ Mein Konto hat links fünf Bereiche (am Smartphone oben als Knöpfe):
 - <span id="sprache"></span>**Sprache** – in welcher Sprache Ablago mit dir spricht: Oberfläche, Meldungen und E-Mails an dich. **Wie die Ablage** folgt der Sprache, die in der Werkbank für alle eingestellt ist. Zur Wahl stehen die Sprachen, die er erlaubt hat. Die Seite lädt nach dem Wechsel neu. Bei maschinell übersetzten Sprachen steht ein Hinweis mit einem Link, wie du Verbesserungen beitragen kannst. Datumsangaben und Zahlen richten sich nach der Sprache. Wird deine Sprache wieder herausgenommen (z. B. weil ihr Sprachpaket entfernt wird), siehst du Ablago in der Sprache der Ablage; ein Hinweis hier sagt es dir, und deine Wahl gilt wieder, sobald es die Sprache wieder gibt.
 - <span id="ubersetzung-anzeigen"></span>**„Übersetzung anzeigen“ anbieten** – gibt es nur, wenn deine Ablage ein Paket zum Übersetzen hat. Ist der Schalter an, siehst du an langen Texten, Notizen und Volltexten den Knopf [Übersetzung anzeigen](mappen.md#inhalte-ubersetzen); ist er aus, nicht. Darunter steht, womit übersetzt wird und ob der Text dafür das Gerät deiner Ablage verlässt.
 
-#### Meine Daten { #meine-daten }
-
-Dein Ablago läuft bei dir zu Hause oder in deinem Betrieb, nicht bei einem Cloud-Anbieter, und es sendet keine Nutzungsdaten – auch keine anonymen. Was es über dich speichert, sind dein Konto, die Mappen und Dokumente, die du und andere anlegen, und wer wann was geändert hat.
-
-- **Eine Kopie deiner Daten** holst du dir selbst unter [Meine Daten exportieren](#meine-daten-exportieren) – wenn das in der Werkbank eingeschaltet ist. Sonst bekommst du eine Auskunft über deine Daten bei ihm.
-- **Soll etwas gelöscht werden** – oder willst du wissen, was sonst noch über dich gespeichert ist –, frag, wer euer Ablago verwaltet. Dort lassen sich Mappen löschen, die du selbst nicht löschen darfst. Manches muss eine Zeit lang aufbewahrt werden (z. B. Rechnungen); dann bleibt es gesperrt, bis die Frist abgelaufen ist. Dein Konto wird nicht gelöscht, sondern deaktiviert, sobald du es einmal benutzt hast – dein Name bleibt bei dem stehen, was du angelegt hast.
-
-#### Meine Daten exportieren
-
-Unter **Konto → Meine Daten exportieren** bekommst du eine Kopie von allem, was du sehen darfst – in offenen Formaten (CSV, JSON, Excel, PDF, die Dokumente im Original) und lesbar ohne Ablago:
-
-- alle Mappen, die du lesen darfst, mit ihren Dokumenten und älteren Versionen,
-- deine eigenen Aufgaben, Erinnerungen, Favoriten und was du in den Papierkorb gelegt hast,
-- dein eigenes Benutzerkonto (ohne Passwort).
-
-Was dem ganzen Haushalt gehört – Löschprotokoll, gleichbedeutende Wörter der Suche, Automatisierungen –, steht nur im Vollexport, den nur machen kann, wer Ablago verwaltet. Verweist eine Mappe auf eine, die du nicht lesen darfst, steht dort statt des Titels „nicht sichtbare Mappe“.
-
-**Der Export ist unverschlüsselt** – bewahre die Datei sicher auf. Passwortfelder stehen nur dabei, wenn du sie sehen darfst und das ausdrücklich bestätigst; sie liegen dann im Klartext in der Datei `passwoerter.csv`. Mit Passwörtern fragt Ablago vor dem Start und vor dem Herunterladen noch einmal nach deinem Passwort (und Code) oder einem [Passkey](#passkeys), wenn deine Anmeldung länger als zehn Minuten zurückliegt. Der Export läuft im Hintergrund; ist er fertig, lädst du ihn als ZIP herunter. Es gibt immer nur deinen letzten Export – ein neuer ersetzt den alten. **Nach dem Herunterladen wird er gelöscht**, spätestens nach 7 Tagen; bis wann er bereitliegt, steht neben dem Knopf. Brauchst du ihn länger, bewahre die ZIP-Datei auf. Solange jemand [in deinem Namen arbeitet](#in-deinem-namen), lässt sich kein Export starten und keiner mit Passwörtern herunterladen. **Ab Werk ist der eigene Export aus**; eingeschaltet wird er in der Werkbank. Solange er aus ist, steht an dieser Stelle ein Hinweis statt des Knopfs – eine Auskunft über deine Daten bekommst du dann von der Person, die Ablago verwaltet.
-
 ### Meine Rechte
 
-Unten im Bereich *Konto*, unter Name und E-Mail-Adresse, steht, was du je Mappentyp darfst: **anlegen, lesen, bearbeiten, löschen** und **Passwörter sehen** – jeweils mit „ja“, „nein“ oder „je nach Mappe“. „Je nach Mappe“ heißt: Es hängt von der einzelnen Mappe ab, zum Beispiel davon, ob du dort verantwortlich bist oder eine Aufgabe dazu hast. Festgelegt werden die Rechte in der Werkbank; mehr unter [Was du sehen und ändern darfst](mappen.md#was-du-sehen-und-andern-darfst).
+Unter **Konto → Meine Rechte** steht, was du je Mappentyp darfst: **anlegen, lesen, bearbeiten, löschen** und **Passwörter sehen** – jeweils mit „ja“, „nein“ oder „je nach Mappe“. „Je nach Mappe“ heißt: Es hängt von der einzelnen Mappe ab, zum Beispiel davon, ob du dort verantwortlich bist oder eine Aufgabe dazu hast. Festgelegt werden die Rechte in der Werkbank; mehr unter [Was du sehen und ändern darfst](mappen.md#was-du-sehen-und-andern-darfst).
 
 ![Meine Rechte](bilder/meine-rechte.png){ loading=lazy }
 
@@ -75,14 +56,6 @@ Unten im Bereich *Konto*, unter Name und E-Mail-Adresse, steht, was du je Mappen
     - Die Passwörter gehören **nur dir**: Ablago speichert sie in deinem Konto, verschlüsselt mit dem Schlüssel von Ablago. In Ablago sieht sie niemand sonst, auch nicht, wer Ablago verwaltet (auch nicht im Verwaltungsmodus), und auch nicht in einer Vertretung. Über API-Schlüssel oder Pakete kommen sie nie heraus; im Vollexport fehlen sie, in der Sicherung stehen sie nur verschlüsselt. Ehrlich gesagt: Wer den Server selbst und den Schlüssel von Ablago in der Hand hat, könnte sie technisch entschlüsseln – wie jedes Passwortfeld in einer Mappe.
     - Du kannst höchstens 20 Passwörter merken.
     - Das ist **keine Passwortverwaltung**: Ablago nutzt diese Passwörter nur, um geschützte Dokumente zu öffnen, die du ablegst. Für deine Zugänge zu Websites und Apps nimm bitte einen Passwort-Manager.
-- <span id="api-schluessel"></span>**API-Schlüssel** – damit können andere Programme in deinem Namen auf Ablago zugreifen, etwa ein Scanner. Brauchst du das nicht, kannst du diesen Abschnitt übergehen. Passwortfelder liefert ein Schlüssel nur, wenn du beim Erzeugen **Passwörter lesen** ankreuzt. Unter **Rechte** wählst du eine von drei Stufen:
-    - **nur lesen** – das Programm liest alles, was du lesen darfst, und ändert nichts.
-    - **lesen und schreiben** – das Programm liest und ändert alles, was du darfst, z. B. ein Scanner, der Post ablegt.
-    - **nur Zähler** – für Hausautomatisierung und Anzeigen, z. B. eine Lampe bei neuer Post oder die Zahl auf dem Wand-Tablet. Der Schlüssel ruft nur deine Zahlen ab: neue Post, Zu erledigen und überfällige Fristen. Geht er verloren, erfährt jemand höchstens, wie viel Post und Aufgaben du hast – keine Titel, Absender oder Inhalte. Alles andere lehnt das Ablago ab.
-
-    Einen Schlüssel **nur lesen** oder **lesen und schreiben** erzeugst du nur mit Bestätigung: Liegt deine Anmeldung länger als zehn Minuten zurück, fragt Ablago noch einmal nach Passwort (und Code) oder einem [Passkey](#passkeys). Dasselbe gilt, wenn ein Schlüssel **mehr** bekommt – ein höheres Recht, den Haken **Passwörter lesen** oder einen späteren oder gar keinen Ablauf. **Nur Zähler** braucht keine Bestätigung. Für jeden neuen Schlüssel **nur lesen** oder **lesen und schreiben** bekommst du eine Mail.
-
-    Wie du damit zum Beispiel einen Homey Pro einbindest, steht unter [Ablago in die Hausautomatisierung einbinden](hausautomatisierung.md); die Technik beschreibt das [Administratorhandbuch](https://help.ablago.app/admin/aktuell/api/#zaehler).
 - <span id="papierkorb"></span>**Papierkorb** – **Beim Abmelden leeren** löscht deine gelöschten Mappen endgültig, sobald du dich abmeldest. Ist der Schalter aus, bleiben sie so lange im [Papierkorb](ablage.md#papierkorb), wie es in der Werkbank eingestellt ist.
 
 !!! note "Anmelden mit dem Firmenkonto"
@@ -94,7 +67,7 @@ Mit einem **Passkey** meldest du dich ohne Passwort an: Dein Handy oder Rechner 
 
 **Passkey hinzufügen**
 
-1. Unter **Mein Konto → Sicherheit** bei **Passkeys** auf **Passkey hinzufügen** tippen.
+1. Unter **Mein Konto → Sicherheit → Passkeys** auf **Passkey hinzufügen** tippen.
 2. Einen Namen vergeben, an dem du ihn später erkennst – Ablago schlägt die Art des Geräts vor, z. B. „Mein iPhone“.
 3. Auf **Weiter** tippen und auf dem Gerät bestätigen (Fingerabdruck, Gesicht oder PIN). Mit einem Sicherheitsschlüssel steckst du ihn ein und tippst ihn an.
 
@@ -121,7 +94,7 @@ In der Liste stehen je Passkey der Name, wann du ihn hinzugefügt und wann zulet
 
 Mit der Zwei-Faktor-Anmeldung fragt Ablago nach dem Passwort zusätzlich einen sechsstelligen Code ab, den eine App auf deinem Handy alle 30 Sekunden neu erzeugt. Wer nur dein Passwort kennt, kommt dann nicht hinein.
 
-1. Unter **Mein Konto → Sicherheit** (oben rechts auf deinen Namen klicken) auf **Einrichten** klicken.
+1. Unter **Mein Konto → Sicherheit → Zwei-Faktor-Anmeldung** (oben rechts auf deinen Namen klicken) auf **Einrichten** klicken.
 2. In einer Authenticator-App (z. B. Google Authenticator, Microsoft Authenticator, Aegis, 2FAS, Bitwarden oder den Passwörtern auf dem iPhone) den QR-Code scannen. Geht das nicht, tippst du den Schlüssel darunter ab.
 3. Den Code aus der App eingeben und **Bestätigen**.
 4. Du bekommst **zehn Wiederherstellungscodes**. Speichere oder drucke sie und bewahre sie getrennt vom Handy auf – sie werden nur dieses eine Mal angezeigt.
@@ -138,11 +111,11 @@ Auch ein Link zum Zurücksetzen des Passworts fragt danach den Code ab. Handy ve
 ### Darstellung
 
 - **Design** – wie Ablago für dich aussieht. **Standard** folgt dem Design, das in der Werkbank festgelegt ist. Gilt für dein Konto auf allen Geräten.
-- **Schriftgröße auf diesem Gerät** – klein, normal oder groß. Gilt nur für das Gerät, an dem du gerade sitzt; am Smartphone kannst du eine andere Größe wählen als am PC. Vor dem ersten [Rundgang](entdecken.md#rundgang) auf einem Gerät fragt Ablago einmal danach.
-- <span id="startseite"></span>**Startseite** – **Mit der Startseite beginnen** schaltet die [Startseite](startseite.md) ein oder aus; ohne sie geht es nach der Anmeldung direkt zu *Zu erledigen*. **Vierte Kachel** wählt, was neben Zu erledigen, Neue Post und Nächster Termin steht: deine Favoriten oder eine Ansicht. **Tipp des Tages** schaltet den Punkt am [Assistenten](assistent.md#tipps) für den [Tipp des Tages](entdecken.md#tipps) ein oder aus.
-- <span id="geaenderte"></span>**Geänderte Mappen** – **Geänderte Favoriten und eigene Mappen in Listen hervorheben** (Standard: an) setzt einen Punkt vor den Titel, bis du die Mappe öffnest. Was dahintersteckt, steht unter [Favoriten als Abo](ablage.md#favoriten-als-abo).
-- <span id="im-tab"></span>**Neues im Tab** – **Offene Aufgaben und neue Post im Tab zeigen** (Standard: an): Liegt Ablago in einem Tab im Hintergrund, steht die Zahl vorn im Titel des Tabs und das Symbol trägt einen Punkt ([mehr](eingang.md#im-tab)). Aus: keine Zahl, kein Punkt, und Ablago fragt dafür auch nicht im Hintergrund nach. Gilt für dein Konto auf allen Geräten.
-- **Darstellung auf diesem Gerät** – die Breite der Spalten und eingeklappte Bereiche merkt sich jedes Gerät. Ist etwas nicht mehr zu finden, stellt **Standard-Darstellung wiederherstellen** die ursprüngliche Aufteilung her.
+- **Schriftgröße** – klein, normal oder groß. Gilt nur für das Gerät, an dem du gerade sitzt; am Smartphone kannst du eine andere Größe wählen als am PC. Vor dem ersten [Rundgang](entdecken.md#rundgang) auf einem Gerät fragt Ablago einmal danach.
+- <span id="startseite"></span>**Startseite und Tipps** – **Mit der Startseite beginnen** schaltet die [Startseite](startseite.md) ein oder aus; ohne sie geht es nach der Anmeldung direkt zu *Zu erledigen*. **Vierte Kachel** wählt, was neben Zu erledigen, Neue Post und Nächster Termin steht: deine Favoriten oder eine Ansicht. **Tipp des Tages** schaltet den Punkt am [Assistenten](assistent.md#tipps) für den [Tipp des Tages](entdecken.md#tipps) ein oder aus.
+- <span id="geaenderte"></span>**Neues hervorheben → Geänderte Mappen** – **Geänderte Favoriten und eigene Mappen in Listen hervorheben** (Standard: an) setzt einen Punkt vor den Titel, bis du die Mappe öffnest. Was dahintersteckt, steht unter [Favoriten als Abo](ablage.md#favoriten-als-abo).
+- <span id="im-tab"></span>**Neues hervorheben → Neues im Tab** – **Offene Aufgaben und neue Post im Tab zeigen** (Standard: an): Liegt Ablago in einem Tab im Hintergrund, steht die Zahl vorn im Titel des Tabs und das Symbol trägt einen Punkt ([mehr](eingang.md#im-tab)). Aus: keine Zahl, kein Punkt, und Ablago fragt dafür auch nicht im Hintergrund nach. Gilt für dein Konto auf allen Geräten.
+- **Spalten** – die Breite der Spalten und eingeklappte Bereiche merkt sich jedes Gerät. Ist etwas nicht mehr zu finden, stellt **Standard-Darstellung wiederherstellen** die ursprüngliche Aufteilung her.
 - **Entwicklermodus** – zeigt unten rechts, wie lange ein Seitenaufruf gedauert hat.
 
 ![Mein Konto → Darstellung](bilder/profil-darstellung.png){ loading=lazy }
@@ -151,7 +124,7 @@ Auch ein Link zum Zurücksetzen des Passworts fragt danach den Code ab. Handy ve
 
 <span id="benachrichtigungen-und-ablage"></span>
 
-- **Aufgaben** – Mappen mit offenen [Aufgaben](eingang.md) für dich stehen unter „Zu erledigen“. Zusätzlich schickt Ablago dir die **Tägliche Zusammenfassung** per E-Mail, solange du welche hast. **Tägliche Zusammenfassung meiner Aufgaben per E-Mail** bestellt sie ab oder wieder an. Sie enthält Mappentitel und Links, keine Dokumente, und geht über den Mailserver deiner Ablage. Darunter wählst du:
+- **Tägliche Zusammenfassung** – Mappen mit offenen [Aufgaben](eingang.md) für dich stehen unter „Zu erledigen“. Zusätzlich schickt Ablago dir die **Tägliche Zusammenfassung** per E-Mail, solange du welche hast. **Tägliche Zusammenfassung meiner Aufgaben per E-Mail** bestellt sie ab oder wieder an. Sie enthält Mappentitel und Links, keine Dokumente, und geht über den Mailserver deiner Ablage. Darunter wählst du:
     - **Uhrzeit** – im 15-Minuten-Raster; *Standard* ist die Uhrzeit, die in der Werkbank eingestellt ist.
     - **Wochentage** – Standard Montag bis Freitag. Ohne Wochentag kommt keine Zusammenfassung.
     - **Nicht an Feiertagen** – an gesetzlichen Feiertagen des Bundeslands, das in der Werkbank gewählt ist, kommt keine (Standard: an). Ohne Bundesland ist der Haken ausgegraut.
@@ -182,6 +155,39 @@ Alle Aufgaben, die gerade bei dir liegen, gibst du unter **Zu erledigen → Mehr
 Weitergeben geht nur an Personen, die die jeweilige Mappe lesen dürfen; was nicht geht, steht danach mit Grund da und bleibt ausgewählt. Jede Weitergabe steht in der Historie der Mappe.
 
 ![Mehrere Aufgaben weitergeben](bilder/profil-abwesenheit-aufgaben.png){ loading=lazy }
+
+### Schnittstellen { #schnittstellen }
+
+<span id="api-schluessel"></span>**API-Schlüssel** – damit können andere Programme in deinem Namen auf Ablago zugreifen, etwa ein Scanner. Brauchst du das nicht, kannst du diesen Bereich übergehen. Passwortfelder liefert ein Schlüssel nur, wenn du beim Erzeugen **Passwörter lesen** ankreuzt. Unter **Rechte** wählst du eine von drei Stufen:
+
+- **nur lesen** – das Programm liest alles, was du lesen darfst, und ändert nichts.
+- **lesen und schreiben** – das Programm liest und ändert alles, was du darfst, z. B. ein Scanner, der Post ablegt.
+- **nur Zähler** – für Hausautomatisierung und Anzeigen, z. B. eine Lampe bei neuer Post oder die Zahl auf dem Wand-Tablet. Der Schlüssel ruft nur deine Zahlen ab: neue Post, Zu erledigen und überfällige Fristen. Geht er verloren, erfährt jemand höchstens, wie viel Post und Aufgaben du hast – keine Titel, Absender oder Inhalte. Alles andere lehnt das Ablago ab.
+
+Einen Schlüssel **nur lesen** oder **lesen und schreiben** erzeugst du nur mit Bestätigung: Liegt deine Anmeldung länger als zehn Minuten zurück, fragt Ablago noch einmal nach Passwort (und Code) oder einem [Passkey](#passkeys). Dasselbe gilt, wenn ein Schlüssel **mehr** bekommt – ein höheres Recht, den Haken **Passwörter lesen** oder einen späteren oder gar keinen Ablauf. **Nur Zähler** braucht keine Bestätigung. Für jeden neuen Schlüssel **nur lesen** oder **lesen und schreiben** bekommst du eine Mail.
+
+Wie du damit zum Beispiel einen Homey Pro einbindest, steht unter [Ablago in die Hausautomatisierung einbinden](hausautomatisierung.md); die Technik beschreibt das [Administratorhandbuch](https://help.ablago.app/admin/aktuell/api/#zaehler).
+
+**Laufwerk** – gibt es nur, wenn es in der Werkbank eingeschaltet ist. Dann bindest du deine Ablage im Explorer, im Finder oder in der Dateien-App ein; wie, steht unter [Als Laufwerk einbinden](laufwerk.md).
+
+### Meine Daten { #meine-daten }
+
+Dein Ablago läuft bei dir zu Hause oder in deinem Betrieb, nicht bei einem Cloud-Anbieter, und es sendet keine Nutzungsdaten – auch keine anonymen. Was es über dich speichert, sind dein Konto, die Mappen und Dokumente, die du und andere anlegen, und wer wann was geändert hat.
+
+- **Eine Kopie deiner Daten** holst du dir selbst unter [Meine Daten exportieren](#meine-daten-exportieren) – wenn das in der Werkbank eingeschaltet ist. Sonst bekommst du eine Auskunft über deine Daten bei ihm.
+- **Soll etwas gelöscht werden** – oder willst du wissen, was sonst noch über dich gespeichert ist –, frag, wer euer Ablago verwaltet. Dort lassen sich Mappen löschen, die du selbst nicht löschen darfst. Manches muss eine Zeit lang aufbewahrt werden (z. B. Rechnungen); dann bleibt es gesperrt, bis die Frist abgelaufen ist. Dein Konto wird nicht gelöscht, sondern deaktiviert, sobald du es einmal benutzt hast – dein Name bleibt bei dem stehen, was du angelegt hast.
+
+#### Meine Daten exportieren
+
+Unter **Meine Daten** bekommst du eine Kopie von allem, was du sehen darfst – in offenen Formaten (CSV, JSON, Excel, PDF, die Dokumente im Original) und lesbar ohne Ablago:
+
+- alle Mappen, die du lesen darfst, mit ihren Dokumenten und älteren Versionen,
+- deine eigenen Aufgaben, Erinnerungen, Favoriten und was du in den Papierkorb gelegt hast,
+- dein eigenes Benutzerkonto (ohne Passwort).
+
+Was dem ganzen Haushalt gehört – Löschprotokoll, gleichbedeutende Wörter der Suche, Automatisierungen –, steht nur im Vollexport, den nur machen kann, wer Ablago verwaltet. Verweist eine Mappe auf eine, die du nicht lesen darfst, steht dort statt des Titels „nicht sichtbare Mappe“.
+
+**Der Export ist unverschlüsselt** – bewahre die Datei sicher auf. Passwortfelder stehen nur dabei, wenn du sie sehen darfst und das ausdrücklich bestätigst; sie liegen dann im Klartext in der Datei `passwoerter.csv`. Mit Passwörtern fragt Ablago vor dem Start und vor dem Herunterladen noch einmal nach deinem Passwort (und Code) oder einem [Passkey](#passkeys), wenn deine Anmeldung länger als zehn Minuten zurückliegt. Der Export läuft im Hintergrund; ist er fertig, lädst du ihn als ZIP herunter. Es gibt immer nur deinen letzten Export – ein neuer ersetzt den alten. **Nach dem Herunterladen wird er gelöscht**, spätestens nach 7 Tagen; bis wann er bereitliegt, steht neben dem Knopf. Brauchst du ihn länger, bewahre die ZIP-Datei auf. Solange jemand [in deinem Namen arbeitet](#in-deinem-namen), lässt sich kein Export starten und keiner mit Passwörtern herunterladen. **Ab Werk ist der eigene Export aus**; eingeschaltet wird er in der Werkbank. Solange er aus ist, steht an dieser Stelle ein Hinweis statt des Knopfs – eine Auskunft über deine Daten bekommst du dann von der Person, die Ablago verwaltet.
 
 ## Fehler melden
 

@@ -155,8 +155,8 @@ export function App() {
       {!vertretung && zweifaktor.ausstehend && (
         <div className="hinweisbanner" role="alert" id="zweifaktor-hinweis">
           <p>{tn('oberflaeche.app.richte-sie-jetzt-ein', { b: <strong>{t('oberflaeche.app.die-zwei-faktor-anmeldung')}</strong> })}</p>
-          {!(bereich === 'profil' && teile[1] === 'sicherheit') && (
-            <KnopfLink to="/profil/sicherheit" groesse="klein">
+          {!(bereich === 'profil' && teile[2] === 'zwei-faktor') && (
+            <KnopfLink to="/profil/sicherheit/zwei-faktor" groesse="klein">
               {t('oberflaeche.app.jetzt-einrichten')}
             </KnopfLink>
           )}
@@ -166,8 +166,8 @@ export function App() {
       {!vertretung && passkey.ausstehend && (
         <div className="hinweisbanner" role="alert" id="passkey-hinweis">
           <p>{tn('oberflaeche.app.passkey.richte-ihn-ein', { b: <strong>{t('oberflaeche.app.passkey.vorgeschrieben')}</strong> })}</p>
-          {!(bereich === 'profil' && teile[1] === 'sicherheit') && (
-            <KnopfLink to="/profil/sicherheit" groesse="klein">
+          {!(bereich === 'profil' && teile[2] === 'passkeys') && (
+            <KnopfLink to="/profil/sicherheit/passkeys" groesse="klein">
               {t('oberflaeche.app.jetzt-einrichten')}
             </KnopfLink>
           )}

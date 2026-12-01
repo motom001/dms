@@ -61,7 +61,7 @@ describe('Format und Inhalt (Build-Test, #831, #832)', () => {
         ablago: ['logo', 'suche', 'neu', 'konto', 'ansichten', 'liste', 'assistent'],
         werkbank: ['logo', 'bereiche', 'menue', 'navigation', 'benutzer', 'uebersicht', 'anpassen', 'assistent'],
         mappe: ['kopf', 'stern', 'menue', 'register', 'speichern'],
-        konto: ['zurueck', 'konto', 'sicherheit', 'darstellung', 'benachrichtigungen', 'abwesenheit', 'fehler'],
+        konto: ['zurueck', 'konto', 'sicherheit', 'darstellung', 'benachrichtigungen', 'abwesenheit', 'meine_daten', 'fehler'],
         dienste_im_netz: ['darf', 'fein'],
         // Eigene Ansicht anlegen (#1520): im Formular von oben nach unten.
         eigene_ansicht: ['grunddaten', 'mappentypen', 'bedingungen', 'speichern'],

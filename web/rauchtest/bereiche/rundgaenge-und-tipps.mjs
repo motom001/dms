@@ -277,7 +277,7 @@ rauchtest(
     await s.waitForTimeout(1500);
     assert.equal(await s.getByRole('dialog').count(), 0, 'Mein Konto startet nichts von selbst');
     await hinweis.getByRole('link', { name: /^Neu hier\?/ }).click();
-    const k = await durchgehen(s, 'Mein Konto', 7);
+    const k = await durchgehen(s, 'Mein Konto', 8);
     assert.ok(k.every(Boolean), 'jeder Schritt in Mein Konto hebt etwas hervor');
     assert.ok(vonObenNachUnten(k), `Mein Konto nicht von oben nach unten: ${k.map((l) => Math.round(l.y)).join(', ')}`);
     await hinweis.waitFor({ state: 'detached' });
@@ -316,7 +316,7 @@ rauchtest(
     await hinweis.getByRole('button', { name: 'Hinweis ausblenden' }).click();
     await hinweis.waitFor({ state: 'detached' });
     await s.reload();
-    await s.getByRole('heading', { name: 'Ben', level: 1 }).waitFor();
+    await s.getByRole('heading', { name: 'Mein Konto', level: 1 }).waitFor();
     assert.equal(await hinweis.count(), 0);
   },
 );

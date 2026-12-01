@@ -164,33 +164,33 @@
 
 # ---------- Mein Konto ----------
 - anker: konto.abwesenheit
-  seite: /profil/abwesenheit
+  seite: /profil
   beschreibung: Bereich „Abwesenheit“ in der Liste von Mein Konto
   handy: true
   clients: false
 - anker: konto.schrift
-  seite: /profil/darstellung
-  beschreibung: Schriftgröße unter Mein Konto → Darstellung
+  seite: /profil/darstellung/schrift
+  beschreibung: Schriftgröße unter Mein Konto → Darstellung → Schriftgröße
   handy: true
   clients: false
 - anker: konto.startseite
-  seite: /profil/darstellung
-  beschreibung: Abschnitt „Startseite“ unter Mein Konto → Darstellung
+  seite: /profil/darstellung/startseite
+  beschreibung: Abschnitt „Startseite“ unter Mein Konto → Darstellung → Startseite und Tipps
   handy: true
   clients: false
 - anker: konto.tipps
-  seite: /profil/darstellung
-  beschreibung: Schalter „Tipps auf der Startseite zeigen“ unter Mein Konto → Darstellung
+  seite: /profil/darstellung/startseite
+  beschreibung: Schalter „Tipps auf der Startseite zeigen“ unter Mein Konto → Darstellung → Startseite und Tipps
   handy: true
   clients: false
 - anker: konto.tab-neues
-  seite: /profil/darstellung
-  beschreibung: Schalter „Offene Aufgaben und neue Post im Tab zeigen“ unter Mein Konto → Darstellung (#1625)
+  seite: /profil/darstellung/hervorheben
+  beschreibung: Schalter „Offene Aufgaben und neue Post im Tab zeigen“ unter Mein Konto → Darstellung → Neues hervorheben (#1625)
   handy: true
   clients: false
 - anker: konto.zusammenfassung
-  seite: /profil/benachrichtigungen
-  beschreibung: Tägliche Zusammenfassung unter Mein Konto → Benachrichtigungen
+  seite: /profil/benachrichtigungen/zusammenfassung
+  beschreibung: Tägliche Zusammenfassung unter Mein Konto → Benachrichtigungen → Tägliche Zusammenfassung
   handy: true
   clients: false
 - anker: konto.zurueck
@@ -199,7 +199,7 @@
   handy: true
   clients: false
 - anker: konto.bereich:<seite>
-  beschreibung: Bereich in der Leiste von Mein Konto, z. B. konto.bereich:darstellung (konto, sicherheit, darstellung, benachrichtigungen, fehler-melden)
+  beschreibung: Bereich in der Leiste von Mein Konto (links), z. B. konto.bereich:darstellung (konto, sicherheit, darstellung, benachrichtigungen, schnittstellen, meine-daten, fehler-melden)
   handy: true
   clients: false
 
