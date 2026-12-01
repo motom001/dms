@@ -348,6 +348,9 @@ test('Release-Text: Stand, Änderungen, Lizenzen, Hinweise auf Attest und „kei
   );
   assert.match(text, /\*\*Ohne erkannte Lizenz \(1\):\*\* transport 0\.0\.1/);
   assert.ok(!text.includes('<details><summary>Public Domain'), 'keine Namen je Lizenz im Text, die stehen in der CSV');
+  const pflichten = text.indexOf('<details><summary>Mit besonderen Pflichten (Copyleft, 2) und ohne erkannte Lizenz (1)</summary>');
+  assert.ok(pflichten > text.indexOf('So prüfst du die Liste nach'), 'Copyleft-Liste ganz unten, eingeklappt');
+  assert.ok(text.trimEnd().endsWith('</details>'));
   const erstes = markdown({ ...daten, aenderungen: null, vorherTag: 'v1.2.2' });
   assert.ok(erstes.includes('Kein Vergleich: v1.2.2 hat keine Liste der Bestandteile als Anhang.'));
 });

@@ -864,20 +864,29 @@ function abschnittAenderungen(aenderungen, vorherTag) {
 const ueber = (b) => (b.ebene > 1 && b.durch?.length ? ` – über ${b.durch.join(', ')}` : '');
 
 function abschnittLizenzen(bestandteile) {
-  // Die Namen je Lizenz stehen vollständig in der CSV (Name, Version, Lizenz, Ebene); im Text bleibt nur, was Pflichten hat.
-  const z = [
-    `${bestandteile.length} Bestandteile im Image. Name, Version und Lizenz jedes Bestandteils stehen im Anhang \`${DATEIEN.csv}\` (Einsatz „Betrieb“; direkt eingebunden: Ebene 1).`,
-    '',
-  ];
+  // Die Namen je Lizenz stehen vollständig in der CSV (Name, Version, Lizenz, Ebene); im Text bleibt nur, was Pflichten hat – ganz unten.
   const pflichten = bestandteile.filter((b) => einteilen(b.lizenz) === 'pflichten');
-  z.push(`**Mit besonderen Pflichten (Copyleft, ${pflichten.length}):** Name, Version, Lizenz, Herkunft und Quelltext.`, '');
-  for (const b of pflichten) z.push(`- ${b.name} ${b.version}${wo(b)} – ${b.lizenz}${ueber(b)} – [Quelltext](${b.quelle})`);
   const ohne = bestandteile.filter((b) => einteilen(b.lizenz) === 'ohne');
-  z.push(
+  return [
+    `${bestandteile.length} Bestandteile im Image. Name, Version und Lizenz jedes Bestandteils stehen im Anhang \`${DATEIEN.csv}\` (Einsatz „Betrieb“; direkt eingebunden: Ebene 1). ` +
+      `Mit besonderen Pflichten (Copyleft): ${pflichten.length}, ohne erkannte Lizenz: ${ohne.length} – einzeln ganz unten.`,
+  ];
+}
+
+function abschnittPflichten(bestandteile) {
+  const pflichten = bestandteile.filter((b) => einteilen(b.lizenz) === 'pflichten');
+  const ohne = bestandteile.filter((b) => einteilen(b.lizenz) === 'ohne');
+  return [
+    `<details><summary>Mit besonderen Pflichten (Copyleft, ${pflichten.length}) und ohne erkannte Lizenz (${ohne.length})</summary>`,
+    '',
+    `**Mit besonderen Pflichten (Copyleft, ${pflichten.length}):** Name, Version, Lizenz, Herkunft und Quelltext.`,
+    '',
+    ...pflichten.map((b) => `- ${b.name} ${b.version}${wo(b)} – ${b.lizenz}${ueber(b)} – [Quelltext](${b.quelle})`),
     '',
     `**Ohne erkannte Lizenz (${ohne.length}):** ${ohne.length ? ohne.map((b) => `${b.name} ${b.version} ([Quelle](${b.quelle}))`).join('; ') : 'keine'}`,
-  );
-  return z;
+    '',
+    '</details>',
+  ];
 }
 
 /** Wie viele Bestandteile ein Paket der Ebene 1 mitbringt (#1412). */
@@ -972,6 +981,8 @@ export function markdown({ tag, commit, datum, stand, bestandteile: alle, aender
     ...abschnittWozu(bestandteile, wozu),
     '',
     ...abschnittNachpruefen(stand),
+    '',
+    ...abschnittPflichten(bestandteile),
     '',
   ].join('\n');
 }
