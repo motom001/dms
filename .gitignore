@@ -22,3 +22,4 @@ __pycache__/
 # Lokale Rauchtests (npm run rauchtest, #1779): Fehlerbilder und Musterseite
 rauchtest-fehler/
 rauchtest-muster/
+server/lcov.info

@@ -57,6 +57,7 @@ deploy/vorlagen-probe.sh dms                           # NAS-Vorlagen mit dem sc
 | `npm run pruefen` | die schnellen Regeln eines Pull Requests in rund einer Minute (#1777): Release-Schnipsel, Bestandslisten, Formatierung der geänderten Dateien, Reihenfolge der Rauchtest-Bereiche – dasselbe Skript wie der Job „regeln“ in der CI |
 | `npm run lint`, `npm run lint:abh` | ESLint (nur Fehler) und Abhängigkeiten prüfen – siehe [Stil und Abhängigkeiten](stil.md); `npm run lint:hinweise` zeigt dazu die Komplexitäts-Hinweise (#1779) |
 | `npm run rauchtest -- <bereich>` | einen Bereich der [Rauchtests](#rauchtests-der-oberflache) lokal: Testbau, frisches Ablago, Playwright – alles in einem Befehl (#1779); ohne Bereich alle |
+| `npm run abdeckung -w server` | die Server-Tests mit Messung der [Testabdeckung](#testabdeckung) (#1781): Tabelle je Fachordner, schwächste zuerst |
 | `npm run build` | Oberfläche und Server bauen wie im Image |
 
 Die CI auf GitHub führt all das aus, dazu die [Rauchtests der Oberfläche](#rauchtests-der-oberflache), baut beide Images (`dms`, `dms-komplett`) für amd64 und arm64, nimmt die Screenshots der Handbücher auf und prüft die Oberfläche in iPhone-Größe.
@@ -91,6 +92,27 @@ Ein Test, der ohne Änderung mal rot, mal grün ist, kommt mit Issue und Fällig
 
 Er läuft weiter, bricht die CI aber nicht ab; sein Ergebnis (bestanden, fehlgeschlagen, nicht gefunden) steht in der Zusammenfassung des Laufs. Ein Name kann auch ein ganzer Abschnitt (`describe`) sein. Ist die Fälligkeit überschritten, scheitert die CI – dann den Test beheben und den Eintrag entfernen oder die Fälligkeit bewusst verlängern (höchstens 90 Tage). Ausgewertet wird das TAP-Protokoll mit `node --import tsx server/test/quarantaene.ts test.log <Exit-Code>`. Vor der Quarantäne lohnt der Blick auf die Ursache: Meist ist es eine feste Wartezeit, wo der Test auf ein Ereignis warten sollte.
 
+### Tests mit verstellter Uhr
+
+Kalenderlogik bricht gern an bestimmten Tagen: am Monatsletzten, am 29. Februar, zum Jahreswechsel, wenn die Sommerzeit beginnt oder endet. Der Workflow „Tests mit verstellter Uhr“ (#1778, wöchentlich und von Hand) lässt die Server-Tests deshalb an fünf solchen Zeitpunkten laufen: Die Systemuhr stellt `faketime` vor, die Zeitzone ist `Europe/Berlin`. Er ist kein Pflicht-Check; ein roter Lauf ist ein Fund für ein Issue.
+
+Ein Test, der von „heute“ abhängt, legt den Tag selbst fest, statt mit der echten Uhr zu rechnen:
+
+```ts
+import { festeUhr } from './hilfe-uhr.ts';
+
+it('Frist am Monatsende', (t) => {
+  festeUhr(t, '2027-04-30T21:45:00Z'); // Date und Date.now() stehen auf diesem Zeitpunkt, nur in diesem Test
+  // …
+});
+```
+
+`festeUhr` (`server/test/hilfe-uhr.ts`) stellt nur `Date` fest (`mock.timers` des Node-Testläufers), Zeitgeber laufen normal weiter. Im Workflow bekommt sie über `TEST_JETZT` denselben Zeitpunkt wie die Systemuhr.
+
+### Testabdeckung
+
+`npm run abdeckung -w server` lässt die Server-Tests mit Messung laufen (`--experimental-test-coverage`), schreibt `server/lcov.info` und zeigt eine Tabelle je Fachordner unter `server/src/`, die schwächsten zuerst (`server/werkzeuge/abdeckung.mjs`). Der Workflow „Testabdeckung“ (#1781) macht das wöchentlich und von Hand; die Tabelle steht in der Zusammenfassung des Laufs. Eine Schwelle gibt es bewusst nicht: Der Bericht zeigt, wo Tests fehlen, und macht keinen Lauf rot. In jedem Pull Request wird nicht gemessen, weil die Tests damit rund 70 % länger dauern.
+
 ### Rauchtests der Oberfläche
 
 Die Rauchtests unter `web/rauchtest/` gehen die wichtigsten Wege einmal im Browser (Chromium mit Playwright): Einrichtung im Assistenten, Anmelden und Startseite, „Dokument übernehmen“ (Neue Post öffnen, Mappentyp wählen, Werte vom Dokument übernehmen; am Ende Folgedokument abtrennen, Post in eine neue bzw. vorhandene Mappe auflösen und nur erledigen), „+ Neu“, Mappe ändern und speichern, Suche, Verwaltungsmodus mit Werkbank → Pakete, Mappentyp bearbeiten, Rundgang und „Ablago entdecken“ für ein neues Konto, Abmelden – und drei Wege in Handy-Größe. Jeder Test prüft das sichtbare Ergebnis und dass es dabei keine Fehler in der Konsole, keine fehlgeschlagene Anfrage und keine Antwort ab 400 gab (außer den erwarteten). Sie laufen im Job `rauchtests` nach dem Bauen, nacheinander gegen ein Ablago, und dauern zusammen gut eine Viertelstunde (im November 2026 knapp 200 Tests). Beim Arbeiten an einer Stelle lohnt darum meist [ein Bereich allein](#ein-bereich-allein).
@@ -113,6 +135,8 @@ Für einen zweiten Lauf Ablago beenden, die Datenwurzel und die Datenbank `dms_r
 <span id="ein-bereich-allein"></span>**Ein Bereich allein (#1234):** `web/rauchtest/rauchtest.mjs` startet nur die Einrichtung und danach die Bereiche unter `web/rauchtest/bereiche/` in fester Reihenfolge. Jeder Bereich bindet die Einrichtung selbst zuerst ein (Assistent und die Daten aus `vorbereiten()`) und läuft so auch allein gegen ein frisch gestartetes Ablago, z. B. `node web/rauchtest/bereiche/werkbank-post.mjs` mit denselben Variablen wie oben – das dauert Sekunden bis wenige Minuten statt einer Viertelstunde. Im Gesamtlauf teilen sich alle Bereiche ein Ablago: Ein Test verlässt sich deshalb nicht darauf, was ein anderer Bereich angelegt oder geändert hat; Daten, die er braucht, legt `vorbereiten()` an oder er selbst. Schlägt ein Bereich nur im Gesamtlauf fehl, hängt er am Zustand eines früheren – dann genau das beheben. Für einen weiteren Bereich danach Ablago neu starten, mit leerer Datenwurzel und ohne die Datenbank `dms_rauchtest`. Nicht `node --test` über den Ordner: Das startet die Dateien parallel gegen dasselbe Ablago.
 
 <span id="neuer-bereich"></span>**Ein neuer Bereich (#1775):** eine neue Datei unter `web/rauchtest/bereiche/`, deren erste Zeile `// Reihenfolge im Gesamtlauf (#1775): <Zahl>` ist. `rauchtest.mjs` findet die Bereiche selbst und startet sie nach dieser Zahl, kleinere zuerst; es gibt keine gemeinsame Liste, an der sich zwei Pull Requests stoßen. Die Zahlen stehen in Zehnerschritten, ein neuer Bereich nimmt eine freie Zahl an der Stelle, an der er im Ablauf stehen soll. Eine fehlende oder doppelte Zahl meldet `npm run pruefen`. Lokal startet `npm run rauchtest -- <bereich>` einen Bereich mit allem, was er braucht (Testbau, frisches Ablago mit eigener Datenbank, Playwright); `--ohne-bau` überspringt den Bau.
+
+<span id="erste-ursache"></span>**Erste Ursache und Folgefehler (#1773):** Weil alle Bereiche ein Ablago teilen, zieht ein Fehler oft weitere nach sich. Ab dem zweiten roten Test beginnt die Meldung darum mit „Möglicher Folgefehler (erste Ursache: …)“, und am Ende des Laufs stehen „Erste Ursache“ und die Liste der danach roten Tests. In der CI erscheint die erste Ursache als Fehler-Anmerkung ganz oben im Lauf, die übrigen als Warnung. Zuerst die erste Ursache beheben; die Folgefehler verschwinden dann meist mit.
 
 <span id="zwei-prozesse"></span>**Mit zwei Prozessen (QS-Runde 11/2026):** `web/rauchtest/zwei-prozesse.mjs` ist eine schnelle Teilmenge (Einrichtung, Start und Suche, Werkbank, Post, Erwähnen; etwa eine Minute) für ein Ablago mit `DMS_PROZESSE=2`. Sie prüft zuerst, dass wirklich zwei Prozesse laufen; danach geht jede Anfrage reihum an einen davon, und was einer schreibt, muss der andere sehen. In der CI läuft sie im eigenen Job `rauchtests-zwei-prozesse` parallel zum vollen Lauf, der bei `DMS_PROZESSE=1` bleibt. Lokal: Ablago mit `DMS_PROZESSE=2` frisch starten, dann `node web/rauchtest/zwei-prozesse.mjs` mit denselben Variablen wie oben.
 

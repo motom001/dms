@@ -268,7 +268,16 @@ function schriftFrageBeantwortet() {
 }
 
 export function rauchtest(name, optionen, ablauf) {
+  const bereich = BEREICH.exec(new Error().stack ?? '')?.[1] ?? 'einrichtung';
   test(name, { timeout: Math.min(optionen.timeout ?? 120_000, 120_000) }, async (t) => {
+    try {
+      await weg(t);
+    } catch (e) {
+      throw ursacheMerken(bereich, name, e);
+    }
+  });
+
+  async function weg(t) {
     if (!optionen.einrichtung && !bereit) {
       t.skip('Einrichtung gescheitert');
       return;
@@ -330,8 +339,32 @@ export function rauchtest(name, optionen, ablauf) {
       await k.close();
     }
     assert.deepEqual(fehler, [], `Fehler im Browser bei „${name}“`);
-  });
+  }
 }
+
+/**
+ * Erste Ursache und Folgefehler (#1773): Alle Bereiche teilen sich ein Ablago; scheitert ein Test, scheitern danach oft
+ * viele weitere am selben Zustand. Der erste Fehlschlag gilt als Ursache, jeder spätere bekommt den Vermerk „möglicher
+ * Folgefehler“ vor seine Meldung. Am Ende steht die erste Ursache in einer eigenen Zeile („Erste Ursache: …“), die der
+ * Schritt „Fehler der Rauchtests melden“ in der CI zuerst zeigt. Rot bleibt der Lauf bei jedem Fehlschlag.
+ */
+const BEREICH = /bereiche\/([\w-]+)\.mjs/;
+let ersteUrsache = null;
+const folgefehler = [];
+function ursacheMerken(bereich, name, e) {
+  if (!ersteUrsache) {
+    ersteUrsache = { bereich, name, meldung: String(e?.message ?? e).split('\n')[0] };
+    return e;
+  }
+  folgefehler.push(`${bereich} › ${name}`);
+  const vermerk = `Möglicher Folgefehler (erste Ursache: ${ersteUrsache.bereich} › „${ersteUrsache.name}“)`;
+  return new Error(`${vermerk}\n${e?.message ?? e}`, { cause: e });
+}
+process.on('exit', () => {
+  if (!ersteUrsache) return;
+  console.log(`\nErste Ursache: ${ersteUrsache.bereich} › „${ersteUrsache.name}“ – ${ersteUrsache.meldung}`);
+  if (folgefehler.length) console.log(`Danach rot (mögliche Folgefehler, ${folgefehler.length}): ${folgefehler.join('; ')}`);
+});
 
 /**
  * Hell/dunkel umschalten und warten, bis die Seite ruhig ist (#1266): Die Farben blenden nach dem Umschalten über; axe
