@@ -1092,6 +1092,8 @@ jobs:
       packages: write
       pull-requests: read
       attestations: read
+      # stabil.yml verlangt es für das Issue „:stabil rückt nicht vor“ (#1401); im Sofort-Weg bleibt es ungenutzt.
+      issues: write
     uses: ./.github/workflows/stabil.yml
     with:
       version: ${{ needs.version.outputs.version }}
