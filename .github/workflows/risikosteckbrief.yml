@@ -1,0 +1,122 @@
+name: Risikosteckbrief
+
+# Risikosteckbrief der Abhängigkeiten einmal im Quartal, halb automatisch (#1469, Vorlage #1413): Bestandteile des
+# letzten Releases (ablago-bestandteile.csv, #1412) gegen npm-Registry, OSV, OpenSSF-Scorecard, Alpine,
+# release-monitoring.org, Debian und endoflife.date. Ergebnis ist ein Entwurf im Issue „Risikosteckbrief Qn/JJJJ“;
+# bewerten von Hand (Sicherheit prüft, Thomas entscheidet), Ablauf im Entwicklerhandbuch unter „Abhängigkeiten“.
+# Ob eine Meldung unsere Version betrifft, steht nicht im Issue (öffentlich), sondern im Sicherheits-Reiter (#1417).
+#
+# Lesen und Erstellen laufen mit Leserecht; nur der Job „anlegen“ darf ein Issue schreiben.
+
+on:
+  schedule:
+    # Am 2. Januar, April, Juli und Oktober um 06:23 UTC – nicht zur vollen Stunde, nicht am Release-Dienstag gebunden.
+    - cron: '23 6 2 1,4,7,10 *'
+  workflow_dispatch:
+  # Änderungen am Steckbrief selbst: nur die Tests.
+  pull_request:
+    paths:
+      - .github/workflows/risikosteckbrief.yml
+      - .github/werkzeuge/risikosteckbrief*
+      - .github/risikosteckbrief.json
+
+permissions:
+  contents: read
+
+concurrency:
+  group: risikosteckbrief-${{ github.event_name }}
+
+jobs:
+  testen:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: package.json
+      - run: node --test .github/werkzeuge/risikosteckbrief.test.mjs
+
+  erstellen:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: package.json
+      - run: node --test .github/werkzeuge/risikosteckbrief.test.mjs
+      - name: Steckbrief erstellen
+        run: |
+          set -euo pipefail
+          aus="$RUNNER_TEMP/aus"; mkdir -p "$aus"
+          csv() { # Release, Ziel: ablago-bestandteile.csv laden (über die REST-Schnittstelle)
+            id=$(gh api "repos/$REPO/releases/tags/$1" --jq '.assets[] | select(.name == "ablago-bestandteile.csv") | .id')
+            [ -n "$id" ] && gh api -H 'Accept: application/octet-stream' "repos/$REPO/releases/assets/$id" > "$2"
+          }
+          tag=$(gh api "repos/$REPO/releases/latest" --jq .tag_name)
+          csv "$tag" "$RUNNER_TEMP/release.csv" || { echo "::error title=Risikosteckbrief::$tag hat keine Liste der Bestandteile"; exit 1; }
+          # Vergleich: das neueste Release, das mindestens 80 Tage alt ist und eine Liste hat (ältere ohne Liste: kein Vergleich).
+          grenze=$(date -u -d '80 days ago' +%Y-%m-%dT%H:%M:%SZ)
+          vorher=()
+          for seite in 1 2 3; do
+            while IFS=$'\t' read -r t datum; do
+              if csv "$t" "$RUNNER_TEMP/vorher.csv" 2>/dev/null; then
+                vorher=(--vorher-csv "$RUNNER_TEMP/vorher.csv" --vorher-tag "$t" --vorher-datum "$datum"); break 2
+              fi
+            done < <(gh api "repos/$REPO/releases?per_page=100&page=$seite" \
+              --jq ".[] | select(.draft | not) | select(.published_at <= \"$grenze\") | [.tag_name, .published_at] | @tsv")
+          done
+          node .github/werkzeuge/risikosteckbrief.mjs --csv "$RUNNER_TEMP/release.csv" --tag "$tag" "${vorher[@]}" --aus "$aus/steckbrief.md"
+          echo "Steckbrief aus $tag${vorher:+ (Vergleich ${vorher[3]})}." >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: risikosteckbrief
+          path: ${{ runner.temp }}/aus/steckbrief.md
+          retention-days: 7
+
+  # Nur hier Schreibrecht: Issue „Risikosteckbrief Qn/JJJJ“ anlegen, bei einem erneuten Lauf im selben Quartal als
+  # Kommentar an das vorhandene.
+  anlegen:
+    needs: erstellen
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: risikosteckbrief
+          path: ${{ runner.temp }}/aus
+      - name: Issue anlegen
+        run: |
+          set -euo pipefail
+          text="$RUNNER_TEMP/aus/steckbrief.md"
+          titel="Risikosteckbrief $(head -1 "$text" | grep -o 'Q[1-4]/[0-9]\{4\}')"
+          printf '\n\n---\n_Erstellt vom Workflow „Risikosteckbrief“ (#1469)._\n' >> "$text"
+          da=$(gh api "repos/$REPO/issues?state=all&creator=github-actions%5Bbot%5D&per_page=100" \
+            --jq "[.[] | select(.pull_request == null and .title == \"$titel\")][0].number // empty")
+          if [ -n "$da" ]; then
+            gh api -X POST "repos/$REPO/issues/$da/comments" -F body=@"$text" >/dev/null
+            echo "::notice title=Risikosteckbrief::neuer Entwurf als Kommentar an #$da"
+          else
+            nr=$(gh api -X POST "repos/$REPO/issues" -f title="$titel" -F body=@"$text" \
+              -f 'labels[]=enhancement' -f 'labels[]=Entwickler' -f 'labels[]=Kleinbetrieb' -f 'labels[]=prüfen: Sicherheit' --jq .number)
+            echo "::notice title=Risikosteckbrief::#$nr angelegt"
+          fi
