@@ -14,6 +14,22 @@ import { zeitzone } from '../../../shared/src/region';
 import type { Zweck } from './konto-repo';
 import { mailtexte } from '../mail/mail';
 
+/** Einstellung der Person mit den ungesehenen Hinweisen auf angezeigte Passwort-Links. */
+const LINK_HINWEISE = 'hinweis:passwort-links';
+const LINK_HINWEISE_MAX = 10;
+
+/** Ein Passwort-Link für das eigene Konto wurde der Verwaltung angezeigt: wann und von wem. */
+export interface LinkHinweis {
+  am: string;
+  von: string;
+}
+
+/** Von der Verwaltung angestoßen: frische Anmeldung verlangen (wirft sonst) und wer es war. */
+export interface LinkAnzeigen {
+  frisch: () => void;
+  von: string;
+}
+
 /** Notfallcode und Links per Mail. */
 export abstract class KontenNotfall extends KontenProfil {
   /* ---------- Notfallcode vom Notfallblatt (#815) ---------- */
@@ -106,10 +122,41 @@ export abstract class KontenNotfall extends KontenProfil {
     return { benutzer, link: `${this.appUrl.replace(/\/$/, '')}/passwort/${schluessel}`, ablauf };
   }
 
-  async neuerLink(id: string): Promise<Ergebnis> {
+  /**
+   * Neuer Link für eine Person, von der Verwaltung angestoßen. Wird ein Passwort-Link für ein bestehendes Konto
+   * angezeigt statt verschickt (ohne Mailversand, ohne Adresse oder nach einem Mailfehler), verlangt `anzeigen.frisch`
+   * vorher eine frische Anmeldung; die Person sieht beim nächsten Anmelden einen Hinweis darauf.
+   */
+  async neuerLink(id: string, anzeigen?: LinkAnzeigen): Promise<Ergebnis> {
     const b = await this.person(id);
     if (!b) throw new Fachfehler(404, t('meldungen.konten.diesen-benutzer-gibt-es'));
-    return this.verschickeLink(b, b.hatPasswort ? 'zuruecksetzen' : 'einladung');
+    return this.verschickeLink(b, b.hatPasswort ? 'zuruecksetzen' : 'einladung', anzeigen);
+  }
+
+  /** Hinweise für die Person selbst: Für ihr Konto wurde ein Passwort-Link angezeigt (noch nicht gesehen). */
+  async linkHinweise(benutzerId: string): Promise<LinkHinweis[]> {
+    const w = (await this.repo.einstellungen(benutzerId))[LINK_HINWEISE];
+    return Array.isArray(w) ? (w as LinkHinweis[]) : [];
+  }
+  async linkHinweiseGesehen(benutzerId: string) {
+    await this.repo.setzeEinstellung(benutzerId, LINK_HINWEISE, null);
+  }
+
+  /**
+   * Der Link wird gleich der Verwaltung angezeigt: Bei einem Passwort-Link für ein bestehendes Konto nur mit frischer
+   * Anmeldung (sonst gilt der Link nicht und es bleibt bei der Ablehnung), und die Person bekommt einen Hinweis.
+   */
+  private async linkAnzeigen(b: Benutzer, zweck: Zweck, anzeigen: LinkAnzeigen | undefined) {
+    if (!anzeigen || zweck !== 'zuruecksetzen') return;
+    try {
+      anzeigen.frisch();
+    } catch (e) {
+      await this.repo.loescheLinksVon(b.id);
+      throw e;
+    }
+    const bisher = await this.linkHinweise(b.id);
+    const neu: LinkHinweis = { am: new Date().toISOString(), von: anzeigen.von };
+    await this.repo.setzeEinstellung(b.id, LINK_HINWEISE, [...bisher, neu].slice(-LINK_HINWEISE_MAX));
   }
 
   /**
@@ -135,16 +182,22 @@ export abstract class KontenNotfall extends KontenProfil {
     return { benutzer: b, zweck };
   }
 
-  protected async verschickeLink(b: Benutzer, zweck: Zweck): Promise<Ergebnis> {
+  protected async verschickeLink(b: Benutzer, zweck: Zweck, anzeigen?: LinkAnzeigen): Promise<Ergebnis> {
     await this.repo.loescheLinksVon(b.id);
     const schluessel = neuerSchluessel();
     const dauer = zweck === 'einladung' ? EINLADUNG_TAGE * TAG : ZURUECKSETZEN_STUNDEN * 60 * 60 * 1000;
     await this.repo.legeLinkAn(hasheSchluessel(schluessel), b.id, zweck, new Date(Date.now() + dauer));
     const link = `${this.appUrl.replace(/\/$/, '')}/passwort/${schluessel}`;
-    if (!this.mailer) return { benutzer: b, mailVerschickt: false, link };
+    if (!this.mailer) {
+      await this.linkAnzeigen(b, zweck, anzeigen);
+      return { benutzer: b, mailVerschickt: false, link };
+    }
     // Ohne gepflegte Adresse kein Link per Mail: Die Verwaltung bekommt ihn angezeigt wie ohne Mailversand.
     const basis = this.mailUrl;
-    if (!basis) return { benutzer: b, mailVerschickt: false, link, mailFehler: t('meldungen.konten.link-ohne-adresse') };
+    if (!basis) {
+      await this.linkAnzeigen(b, zweck, anzeigen);
+      return { benutzer: b, mailVerschickt: false, link, mailFehler: t('meldungen.konten.link-ohne-adresse') };
+    }
     const mailLink = `${basis}/passwort/${schluessel}`;
     // In der Sprache der Person (#729); eine neue Person hat noch keine Wahl – dann die der Installation.
     const m = mitSpracheVon(b, () =>
@@ -156,6 +209,7 @@ export abstract class KontenNotfall extends KontenProfil {
       await this.mailer.sende(b.email, m.betreff, m.text);
       return { benutzer: b, mailVerschickt: true };
     } catch (err) {
+      await this.linkAnzeigen(b, zweck, anzeigen);
       return { benutzer: b, mailVerschickt: false, link, mailFehler: (err as Error).message };
     }
   }
