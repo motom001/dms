@@ -13,7 +13,7 @@ Links in der Leiste steht neben dem Wartungsmodus **angekündigt**, solange er n
 ## Einschalten
 
 1. Optional einen **Text für alle** eintragen, z. B. „Update auf die neue Version“.
-2. Den **Beginn** wählen – vorbelegt ist *jetzt + 30 Minuten*; mit **+15 min**, **+30 min** und **+1 Std** stellst du ihn schnell ab jetzt. Zu diesem Zeitpunkt werden alle anderen abgemeldet. Er darf nicht in der Vergangenheit und höchstens 24 Stunden in der Zukunft liegen, denn schon ab der Ankündigung können sich nur noch Administratoren anmelden.
+2. Den **Beginn** wählen – vorbelegt ist *jetzt + 30 Minuten*; mit **+15 min**, **+30 min** und **+1 Std** stellst du ihn schnell ab jetzt. Zu diesem Zeitpunkt werden alle anderen abgemeldet. Er darf nicht in der Vergangenheit und höchstens 24 Stunden in der Zukunft liegen, denn schon ab der Ankündigung können sich nur noch Personen anmelden, die verwalten dürfen.
 3. Optional das **erwartete Ende** – es muss nach dem Beginn liegen.
 4. **Wartung ankündigen**.
 

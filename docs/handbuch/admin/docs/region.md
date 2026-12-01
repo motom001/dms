@@ -14,11 +14,11 @@
 
 Unter den Einstellungen siehst du die **Feiertage des laufenden Jahres**, wie sie gespeichert sind.
 
-**Feiertage aus einem Paket** (#1696): Ist ein Regionspaket für das Land installiert (etwa „Region Deutschland“), nimmt Ablago dessen Feiertage und dessen Liste der Bundesländer; unter der Vorschau steht dann *Die Feiertage kommen aus dem Paket „…“*. Sonst steht dort, dass Ablago sie selbst berechnet. Das gewählte Bundesland bleibt beim Installieren erhalten – du musst nichts neu einstellen.
+**Feiertage aus einem Paket**: Ist ein Regionspaket für das Land installiert (etwa „Region Deutschland“), nimmt Ablago dessen Feiertage und dessen Liste der Bundesländer; unter der Vorschau steht dann *Die Feiertage kommen aus dem Paket „…“*. Sonst steht dort, dass Ablago sie selbst berechnet. Das gewählte Bundesland bleibt beim Installieren erhalten – du musst nichts neu einstellen.
 
 ## Formate
 
-Unter **Formate** stellst du ein, wie Ablago Daten zeigt (ab der Version, die das Änderungsprotokoll unter #1610 nennt). *Wie die Sprache* richtet sich nach der Sprache der Oberfläche; eine eigene Wahl gilt für alle. **Gespeicherte Werte ändern sich dabei nicht** – nur, wie sie erscheinen.
+Unter **Formate** stellst du ein, wie Ablago Daten zeigt. *Wie die Sprache* richtet sich nach der Sprache der Oberfläche; eine eigene Wahl gilt für alle. **Gespeicherte Werte ändern sich dabei nicht** – nur, wie sie erscheinen.
 
 - **Datum** – für Daten in Ziffern: TT.MM.JJJJ, JJJJ-MM-TT, TT/MM/JJJJ oder MM/TT/JJJJ. Ausgeschriebene Daten („24. November 2026“) bleiben in der Sprache.
 - **Uhrzeit** – 24 oder 12 Stunden.
@@ -36,7 +36,6 @@ Die **Vorschau** zeigt Beispielwerte schon vor dem Speichern.
 ## Gut zu wissen
 
 - Eine neue Installation steht auf *Deutschland · ohne Bundesland · Europe/Berlin*. Der Einrichtungsassistent fragt das nicht ab – wer keine Feiertage braucht, muss nichts tun.
-- Bis Version 0.159 stand das Bundesland unter *Benachrichtigungen und Aufgaben*. Ein Update übernimmt es von dort; die Zeitzone bleibt *Europe/Berlin*.
 - Mit mehreren Servern gilt eine Änderung sofort an dem Server, an dem du speicherst, und an den anderen spätestens nach einer Minute.
 - Die Einstellung steht in der Datenbank und ist damit in jeder [Sicherung](sicherung.md). Der [Vollexport](export.md) legt sie als `struktur/region.json` ab, die [Schnittstelle](api.md) liefert sie lesend unter `GET /api/v1/region`.
 - Datum, Zahlen und Beträge folgen den Formaten in Feldern, Titeln, Listen, E-Mails und Uhrzeiten der Oberfläche. Einzelne Stellen (etwa Tagesüberschriften im Kalender) zeigen ausgeschriebene Daten weiter in der Sprache.

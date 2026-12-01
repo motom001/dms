@@ -16,7 +16,7 @@ The **workbench** only exists in [Administration mode](verwalten.md#der-verwaltu
 
 Every setting has exactly one place. The areas' addresses (`/werkbank/sicherung` …) stayed the same when they were re-sorted in version 0.116; bookmarks and a saved selection under *Customise workbench* still apply.
 
-When the workbench was tidied up, some areas were merged: **Restore** is a section under *Backup*, **Technology** is *Version and updates* and the long database accesses are under *System health*, **Maintenance mode** and **Maintenance operations** together under *Maintenance*, **Search** under *Search and full text*, and "Can go" is now called **Retention expired**. Old addresses such as `/werkbank/darfweg`, `/werkbank/technik` or `/werkbank/wartungsmodus` lead to the new place. The search field at the top of the bar also finds an area by its old name. Since version 0.318, **Search and full text** is under [Packages → Included with Ablago](pakete.md#von-ablago-mitgeliefert) as *Text from PDF and text recognition*, as is "Shrink new PDFs automatically" (at *Edit PDF*); `/werkbank/texterkennung` leads there.
+When the workbench was tidied up, some areas were merged: **Restore** is a section under *Backup*, **Technology** is *Version and updates* and the long database accesses are under *System health*, **Maintenance mode** and **Maintenance operations** together under *Maintenance*, **Search** under *Search and full text*, and "Can go" is now called **Retention expired**. Old addresses such as `/werkbank/darfweg`, `/werkbank/technik` or `/werkbank/wartungsmodus` lead to the new place. The search field at the top of the bar also finds an area by its old name. **Search and full text** is under [Packages → Included with Ablago](pakete.md#von-ablago-mitgeliefert) as *Text from PDF and text recognition*, as is "Shrink new PDFs automatically" (at *Edit PDF*); `/werkbank/texterkennung` leads there.
 
 Which areas are there you decide under [Customise workbench](#werkbank-anpassen). At the very bottom of the bar are *Support the project* and the link to this manual. On a phone you go in steps, see [The workbench on a phone](#am-handy).
 
@@ -170,8 +170,8 @@ Two notices you close with a button of their own instead – they don't come bac
 | Package still needs settings | yellow | `paket-einstellungen` |
 | Packages paused – each with the reason in words ([Pausing](pakete.md#anhalten)) | yellow | `pakete.angehalten` |
 | Packages not complete – solutions on the package ([Damaged package](pakete.md#beschaedigt)) | yellow | `pakete.beschaedigt` |
-| So far only these areas go to services on the network – allow all? (once, for existing installations with “Also helpers that use services on the network” and their previous list, #1635; “Hide”) | notice | `ki.typen` |
-| Assigning post automatically now follows “What Ablago may do” (once, for existing installations with folder types whose switch was off, #1639; “View exceptions”, “Hide”) | notice | `post.zuordnen` |
+| So far only these areas go to services on the network – allow all? (once, for existing installations with “Also helpers that use services on the network” and their previous list; “Hide”) | notice | `ki.typen` |
+| Assigning post automatically now follows “What Ablago may do” (once, for existing installations with folder types whose switch was off; “View exceptions”, “Hide”) | notice | `post.zuordnen` |
 | New: What Ablago may do – please take a look once (once after the update; “Hide”) | notice | `darf.neu` |
 | Skipped during setup (address and email sending; packages are under "Recommended packages") | notice | `einrichtung` |
 | Good if someone else can manage – only one person may manage | notice | `verwaltung.zweite-person` |
@@ -213,7 +213,7 @@ Not everyone needs every area. A household may never touch number sequences, mai
 - **Household**: adds what a household sets up itself – folder types, views, automations, post and intake, search, log and maintenance.
 - **Self-employed**: adds number sequences, retention expired and data protection – for the self-employed and landlords. Default for use at work.
 - **Business**: adds themes and tours – for businesses with several people. If you have already written your own tours or switched off an included one, “Tours” stays in the bar at a smaller level too.
-- **Everything**: every area, including the database connection and data for measurements. It stays like this for installations set up before version 0.70 until you choose something else.
+- **Everything**: every area, including the database connection and data for measurements. It stays like this for older installations until you choose something else.
 
 You choose the level in the setup wizard in the step “Use” and later here. Existing installations keep their template (Household, Business or Everything).
 

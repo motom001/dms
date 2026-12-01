@@ -10,8 +10,8 @@ This is how you set up Ablago on a UGREEN NAS with UGOS Pro. UGREEN's **Docker**
 
 How Ablago runs at the developer's home on a UGREEN NAS – with access on the go and an off-site backup – is shown in the example [How the developer runs it](beispiel.md).
 
-!!! note "Alternative: one container"
-    The project with two containers below is recommended. For a quick try, **one container** from the image `ghcr.io/motom001/dms-komplett:stabil` also works – without a project and password, see [One container: dms-komplett](komplett.md#in-der-oberflache-eines-nas) and [One or two containers?](index.md#ein-oder-zwei-container).
+!!! tip "Simplest: one container"
+    To get started, we recommend **one container** from the image `ghcr.io/motom001/dms-komplett:stabil` – without a project and password, see [One container: dms-komplett](komplett.md#in-der-oberflache-eines-nas) and [One or two containers?](index.md#ein-oder-zwei-container). The project with two containers below is the path for advanced users.
 
 ## 1. Install Docker {#1-docker-installieren}
 

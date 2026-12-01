@@ -6,7 +6,7 @@ Every save in the Workbench creates a **version** – for **folder types** (with
 
 So you can see why a view suddenly looks different, compare two states and bring back an earlier one.
 
-![“Versions” section of the folder type “Post”: the first version by Ablago, the second by the administrator, expanded](bilder/werkbank-fassungen.png)
+![“Versions” section of the folder type “Post”: the first version by Ablago, the second by whoever administers Ablago, expanded](bilder/werkbank-fassungen.png)
 
 ## Where to find them { #wo }
 

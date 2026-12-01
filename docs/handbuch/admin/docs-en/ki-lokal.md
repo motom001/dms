@@ -1,6 +1,6 @@
 # Running AI locally {#ki-lokal-betreiben}
 
-With the package **AI assistant**, Ablago answers questions about your Library ([Ask your library](pakete.md#frag-deine-ablage)) and fills in fields from documents ([Fill in from document](pakete.md#erkennung-durch-ein-paket)); from version 1.3.0 it also suggests where new post belongs ([Where does this belong?](pakete.md#wohin-gehoert-das)). The package doesn't compute anything itself – it asks an **AI service**. If this service runs at your home, for instance on your NAS, you need **no cloud**: the data doesn't leave the house.
+With the package **AI assistant**, Ablago answers questions about your Library ([Ask your library](pakete.md#frag-deine-ablage)) and fills in fields from documents ([Fill in from document](pakete.md#erkennung-durch-ein-paket)); it also suggests where new post belongs ([Where does this belong?](pakete.md#wohin-gehoert-das)). The package doesn't compute anything itself – it asks an **AI service**. If this service runs at your home, for instance on your NAS, you need **no cloud**: the data doesn't leave the house.
 
 For the service there is a ready-made example with **[Ollama](https://ollama.com)** (MIT licence): [`deploy/beispiele/ki-ollama/`](https://github.com/motom001/dms/tree/main/deploy/beispiele/ki-ollama). It starts with `docker compose up -d`, downloads the model by itself at the first start and **can't be reached from outside** – only Ablago talks to it.
 
@@ -18,7 +18,7 @@ If Ollama runs at your place, all of this stays in the house. The example switch
 
 ## What you need {#was-du-brauchst}
 
-- Ablago from **0.125.0** and the package **AI assistant** from 1.1.1 (Workbench → Packages).
+- The package **AI assistant** from 1.1.1 (Workbench → Packages).
 - Docker with Compose on the device on which Ablago runs (for another computer see [Ollama on another computer](#anderer-rechner)).
 - **Space:** a few GB for the Ollama image (it brings the libraries for NVIDIA and Vulkan) and 2–3 GB per small model, best on an SSD – from a hard disk, loading the model takes longer.
 - **Memory:** a small model occupies about 3–4 GB while computing. The example limits the AI container to 6 GB so that Ablago, the database and other containers keep enough.
@@ -122,7 +122,7 @@ The Compose file sets a few values that matter on a NAS:
 | `OLLAMA_KEEP_ALIVE` | `30m` | The model stays in memory for 30 minutes after the last question; afterwards the memory is free, and the next question loads it again (a few seconds). |
 | `OLLAMA_NUM_PARALLEL`, `OLLAMA_MAX_LOADED_MODELS` | `1` | one request, one model at a time – predictable memory |
 
-**Context length in the package:** the AI assistant (from 1.2.0) has the setting **Context length** (default 8,192 tokens, matching the example). If a request is longer, **the package** shortens it itself before Ollama silently cuts it off – and says so: with *Ask your library* "Sent to the AI: 6 of 9 excerpts (shortened)" (with long chats, older questions and answers are dropped first), with *Fill in from document* "Document text shortened". **Never** set the context length larger than `OLLAMA_CONTEXT_LENGTH` – otherwise Ollama silently cuts off again. Larger means: more text at once, but more memory and slower reading. The display needs Ablago from 0.138.0.
+**Context length in the package:** the AI assistant (from 1.2.0) has the setting **Context length** (default 8,192 tokens, matching the example). If a request is longer, **the package** shortens it itself before Ollama silently cuts it off – and says so: with *Ask your library* "Sent to the AI: 6 of 9 excerpts (shortened)" (with long chats, older questions and answers are dropped first), with *Fill in from document* "Document text shortened". **Never** set the context length larger than `OLLAMA_CONTEXT_LENGTH` – otherwise Ollama silently cuts off again. Larger means: more text at once, but more memory and slower reading.
 
 For *Fill in from document* with **long documents**, 8,192 isn't quite enough (Ablago passes up to 50,000 characters). With `16384` the container needs about 0.5–1 GB more; without a graphics card, though, such long texts exceed the time limit anyway, and the built-in recognition takes over.
 

@@ -16,8 +16,8 @@ At the very top of the page. You set both in **GB free** or **% free**; percenta
 
 | Level | Default | What happens |
 | --- | --- | --- |
-| **Warning threshold** | below 10 % free | Notice in the [overview](uebersicht.md) and on this page, **one email** to all administrators (once per dropping below – only when enough was free again is there a new one next time). Everyone keeps working normally. |
-| **Limit** | below 2 GB free | **Uploading blocked immediately** (new documents, logos); saving values still works. Email to all administrators, and [maintenance mode](wartungsmodus.md) starts with **5 minutes' notice** and the text **"Storage limit reached"**. |
+| **Warning threshold** | below 10 % free | Notice in the [overview](uebersicht.md) and on this page, **one email** to everyone who administers that area (once per dropping below – only when enough was free again is there a new one next time). Everyone keeps working normally. |
+| **Limit** | below 2 GB free | **Uploading blocked immediately** (new documents, logos); saving values still works. Email to everyone who administers that area, and [maintenance mode](wartungsmodus.md) starts with **5 minutes' notice** and the text **"Storage limit reached"**. |
 
 The warning threshold must require more free space than the limit – otherwise the warning would only come afterwards.
 
@@ -66,12 +66,12 @@ Below the values is **Settings for many simultaneous requests** – only for vie
 
 | Line | Variable | allowed | Default |
 | --- | --- | --- | --- |
-| Processes for requests | `DMS_PROZESSE` | 1–16 or `auto` | automatic (2 from 4 cores and 8 GB), in both images (image `dms` since #1309) |
+| Processes for requests | `DMS_PROZESSE` | 1–16 or `auto` | automatic (2 from 4 cores and 8 GB), in both images (image `dms`) |
 | Workers for PDF and exports | `DMS_ARBEITER` | 0–16 | half of the cores, 1 to 4 |
 | Database connections (all processes together) | `DMS_DB_VERBINDUNGEN` | 2–100 | 10, 4 more for each further process |
 | Simultaneous requests at most | `DMS_MAX_ANFRAGEN` | 20–10,000 | 250 |
 
-With [several processes](technik.md#mehrere-prozesse), workers and simultaneous requests apply **per process**; the value is then followed by "per process, together …". The connections apply to all processes together (#874); after them it says how they are divided ("leader 9, each further one 5"). Above it, the table **Processes** shows per process its task (process 1 leads and does the background work), memory, computing time, waiting time and running requests; *Ablago* under memory is then the sum of all processes.
+With [several processes](technik.md#mehrere-prozesse), workers and simultaneous requests apply **per process**; the value is then followed by "per process, together …". The connections apply to all processes together; after them it says how they are divided ("leader 9, each further one 5"). Above it, the table **Processes** shows per process its task (process 1 leads and does the background work), memory, computing time, waiting time and running requests; *Ablago* under memory is then the sum of all processes.
 
 They can only be changed as an environment variable in the Compose file (see [Installation](installation.md#einstellungen)); they apply as soon as the container has been recreated. An invalid value is ignored at start-up (notice in the log); then the default is shown here. Why the defaults are as they are is under [Technology → Many simultaneous requests](technik.md#last).
 
@@ -150,17 +150,17 @@ Every shrunk document has the entry "PDF edited: shrunk from … to …" in its 
 
 ### Shrinking new PDFs automatically {#neue-pdfs-automatisch-verkleinern}
 
-Since version 0.318 the switch **Shrink new PDFs automatically** is under **Workbench → Packages → Included with Ablago → Edit PDF** – it is a setting of "Edit PDF" (see [Included with Ablago](pakete.md#von-ablago-mitgeliefert)); *Shrinking large PDFs* stays here next to the storage space. It shrinks new PDFs above a size (default 5 MB) at a level. **The default is off.** Switched on, it applies to new PDFs from outside – uploading, [Intake folder](eingangsordner.md), [mailboxes](postfaecher.md), interface and [WebDAV](webdav.md) –, not to PDFs edited in Ablago. Then **only the shrunk PDF** is stored; the original doesn't go into Ablago. If it brings less than 10 % or the file can't be read, it is filed as it came. The entry "Document uploaded" in the history then says "Shrunk: automatically from … to …".
+The switch **Shrink new PDFs automatically** is under **Workbench → Packages → Included with Ablago → Edit PDF** – it is a setting of "Edit PDF" (see [Included with Ablago](pakete.md#von-ablago-mitgeliefert)); *Shrinking large PDFs* stays here next to the storage space. It shrinks new PDFs above a size (default 5 MB) at a level. **The default is off.** Switched on, it applies to new PDFs from outside – uploading, [Intake folder](eingangsordner.md), [mailboxes](postfaecher.md), interface and [WebDAV](webdav.md) –, not to PDFs edited in Ablago. Then **only the shrunk PDF** is stored; the original doesn't go into Ablago. If it brings less than 10 % or the file can't be read, it is filed as it came. The entry "Document uploaded" in the history then says "Shrunk: automatically from … to …".
 
-Until the change with #1190, the switch was under *Search and full text*, after that up to version 0.317 here in System health; old links to either place lead to *Edit PDF*. If *Edit PDF* is switched off and no other package does "Shrink PDF", new PDFs are filed as they come (the [log](fehlersuche.md#protokoll) says "Automatisch verkleinern übersprungen").
+Earlier, the switch was in other places; old links to it lead to *Edit PDF*. If *Edit PDF* is switched off and no other package does "Shrink PDF", new PDFs are filed as they come (the [log](fehlersuche.md#protokoll) says "Automatisch verkleinern übersprungen").
 
 !!! note "Technology: no Ghostscript"
-    Ablago shrinks without Ghostscript (whose licence is AGPL). The images are recalculated by **pdftoppm** from poppler (in the image anyway for text recognition and thumbnails), the PDF's structure is optimised by **qpdf** (Apache-2.0, in the image since version 0.93.0). Whoever builds their own image includes `apk add qpdf` – without qpdf shrinking also works, the files just get a little less small.
+    Ablago shrinks without Ghostscript (whose licence is AGPL). The images are recalculated by **pdftoppm** from poppler (in the image anyway for text recognition and thumbnails), the PDF's structure is optimised by **qpdf** (Apache-2.0, in the image). Whoever builds their own image includes `apk add qpdf` – without qpdf shrinking also works, the files just get a little less small.
 
 ## In an emergency {#im-ernstfall}
 
-1. The email "Storage limit reached" arrives; after 5 minutes everyone except the administrators is signed out.
-2. As an administrator you stay able to act in the workbench and make space:
+1. The email "Storage limit reached" arrives; after 5 minutes everyone except those in administration mode is signed out.
+2. As whoever administers Ablago you stay able to act in the workbench and make space:
     - delete old backups under **Workbench → [Backup](sicherung.md)** or reduce retention,
     - empty the **[Bin](papierkorb.md)** or shorten its retention,
     - [shrink large PDFs](#grosse-pdfs-verkleinern) (with "Don't keep originals as an older version"),

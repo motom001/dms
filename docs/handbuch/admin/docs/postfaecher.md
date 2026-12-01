@@ -38,7 +38,7 @@ Ganz oben unter *Stand* steht in einem Satz, ob der Abruf läuft:
 - **Gestört** – rot: „Gestört seit 09.11.26, 14:02 – 3 Versuche gescheitert: …“ mit dem Grund des letzten Fehlers und dem nächsten Versuch. Daneben führt **Verbindung prüfen** zum Bereich *Verbindung* (bei abgelaufener OAuth-Anmeldung **Zur Anmeldung** zum Bereich *Anmeldung per OAuth 2.0*). Eingeklappt zeigt *Stand* dann „gestört seit …“.
 - **Noch nicht abgerufen** oder **Aus**, wenn der Haken *Abrufen* aus ist.
 
-Darunter stehen **Jetzt abrufen** und die zuletzt übernommenen Mails mit Link zur Post. Fehler, nach denen der Abruf wieder geklappt hat, sind nicht rot: Sie stehen zugeklappt unter **Frühere Störungen**, je mit „behoben am …“ (der Zeitpunkt des nächsten erfolgreichen Abrufs; bei Fehlern aus älteren Versionen „seitdem behoben“). Schlägt der Abruf mehrmals hintereinander fehl, wartet Ablago immer länger zwischen den Versuchen (bis 6 Stunden) und schreibt den Administratoren nach dem dritten Fehler eine Mail.
+Darunter stehen **Jetzt abrufen** und die zuletzt übernommenen Mails mit Link zur Post. Fehler, nach denen der Abruf wieder geklappt hat, sind nicht rot: Sie stehen zugeklappt unter **Frühere Störungen**, je mit „behoben am …“ (der Zeitpunkt des nächsten erfolgreichen Abrufs; bei Fehlern aus älteren Versionen „seitdem behoben“). Schlägt der Abruf mehrmals hintereinander fehl, wartet Ablago immer länger zwischen den Versuchen (bis 6 Stunden) und schreibt allen, die die Postfächer verwalten, nach dem dritten Fehler eine Mail.
 
 ## App-Passwörter
 
@@ -73,7 +73,7 @@ Dafür brauchst du eine **eigene App-Registrierung** beim Anbieter – das Ablag
 Der *Zustand* zeigt, wann und von wem angemeldet wurde. **Abmelden** löscht die gespeicherten Token (bei Google widerruft Ablago sie zusätzlich beim Anbieter); danach holt Ablago dort nichts mehr ab. Änderst du am Postfach Server, Port oder Verschlüsselung oder an der App den Mandanten bzw. Token-Endpunkt, meldet Ablago die betroffenen Postfächer ebenfalls ab – melde sie danach neu an. OAuth geht nur mit Verschlüsselung (SSL/TLS oder STARTTLS).
 
 !!! note "Sicherheit"
-    Token und Client-Geheimnis speichert Ablago nur mit dem [Schlüssel](verschluesselung.md) verschlüsselt. Sie erscheinen nie in der Oberfläche, nicht im [Vollexport](export.md) und nicht im Protokoll; in der [Sicherung](sicherung.md) nur verschlüsselt. Die Anmeldung im Browser ist mit PKCE und einem einmaligen, 10 Minuten gültigen Wert geschützt und gilt nur für den Administrator und den Browser, die sie begonnen haben.
+    Token und Client-Geheimnis speichert Ablago nur mit dem [Schlüssel](verschluesselung.md) verschlüsselt. Sie erscheinen nie in der Oberfläche, nicht im [Vollexport](export.md) und nicht im Protokoll; in der [Sicherung](sicherung.md) nur verschlüsselt. Die Anmeldung im Browser ist mit PKCE und einem einmaligen, 10 Minuten gültigen Wert geschützt und gilt nur für die Person und den Browser, die sie begonnen haben.
 
 ### Abgelaufene Anmeldung
 
@@ -81,7 +81,7 @@ Ablago erneuert die Anmeldung vor Ablauf selbst. Lehnt der Anbieter das ab – d
 
 - steht am Postfach *abgelaufen oder entzogen* mit dem Grund,
 - warnen die **Übersicht** und die Leiste der Werkbank (*Postfächer* mit „!“),
-- bekommen die Administratoren **eine** Mail (nicht bei jedem Versuch erneut),
+- bekommen alle, die die Postfächer verwalten, **eine** Mail (nicht bei jedem Versuch erneut),
 - ruht der Abruf dieses Postfachs, bis du **neu anmeldest**.
 
 ### Microsoft Entra (Microsoft 365, Outlook.com)
@@ -114,10 +114,10 @@ Für andere Anbieter mit IMAP und OAuth 2.0 trägst du *Autorisierungs-Endpunkt*
 ## Was beim Übernehmen passiert
 
 - **Jede Mail wird eine Post**: Kanal *E-Mail*, Richtung eingehend, Stand *Neu*; Betreff, Datum und Absender (Name und Adresse, bei *Von*) aus der Mail; *An* aus dem Postfach. Angelegt hat sie das *Postfach*, kein Benutzer. Die Historie nennt Postfach, Absender und Zeit.
-- **Eine Mail, eine Post** (seit 0.265): Jeder **Anhang** wird ein eigenes Dokument mit seinem Dateinamen, in der Reihenfolge der Mail (MIME-Struktur) – ohne Sortierung, ohne Namensregel; nur ein gleicher Name im Register bekommt wie beim Hochladen „(2)“. Kleine eingebettete Bilder (Logos, Signaturen: eingebunden oder `inline` unter 100 KB) werden übersprungen; angehängte Mails bleiben ein `.eml`-Dokument.
+- **Eine Mail, eine Post**: Jeder **Anhang** wird ein eigenes Dokument mit seinem Dateinamen, in der Reihenfolge der Mail (MIME-Struktur) – ohne Sortierung, ohne Namensregel; nur ein gleicher Name im Register bekommt wie beim Hochladen „(2)“. Kleine eingebettete Bilder (Logos, Signaturen: eingebunden oder `inline` unter 100 KB) werden übersprungen; angehängte Mails bleiben ein `.eml`-Dokument.
 - Die **Original-E-Mail** (`.eml`, wenn eingeschaltet) steht ganz hinten: als letzte [Anlage](https://help.ablago.app/benutzer/aktuell/dokumente/#anlagen) am letzten Anhang, ohne Anhänge als Dokument der Post. Sie trägt das Kennzeichen „Original-E-Mail“, wandert mit beim Zuordnen und wird von Erkennung, Klassifizieren und KI nie gelesen. Ein [Paket für die Archivfassung](texterkennung.md#archivfassung-pdfa) macht daraus wie bei jedem Dokument ein PDF/A daneben.
 - **Kein Teilen:** Trennblätter gelten im Postfach nicht. Ablago lässt kein Paket eine Post mit Kanal *E-Mail* teilen (409); Pakete wie *Trennblatt* nehmen den Kanal ohnehin aus. Aufteilen tun die Benutzer selbst – **Post ab hier teilen** oder **Seiten** → teilen.
-- Post von vor 0.265 bleibt, wie sie ist: Ihre `.eml` hat kein Kennzeichen (sie lässt sich nicht sicher von angehängten Mails unterscheiden); ihre Dokumente stehen in der Reihenfolge des Eingangs.
+- Post aus älteren Versionen bleibt, wie sie ist: Ihre `.eml` hat kein Kennzeichen (sie lässt sich nicht sicher von angehängten Mails unterscheiden); ihre Dokumente stehen in der Reihenfolge des Eingangs.
 - **Doppelte Anhänge:** Liegt ein Anhang schon in Ablago (gleicher Prüfwert), wird er trotzdem übernommen; die Historie der Post sagt „Doppelt: „Rechnung.pdf“ liegt schon in Ablago – vor dem Zuordnen prüfen.“ Wo, zeigt **Zuordnen** jedem, der die andere Mappe lesen darf.
 - Der **Text der Mail** steht als reiner Text an der Post. HTML wird in Text umgewandelt; Bilder oder andere Inhalte aus dem Internet lädt Ablago nie.
 - Es gelten die Grenzen wie beim Hochladen. Ein zu großer Anhang steht mit Grund in der Historie; die übrigen werden übernommen. Ist die Grenze für den [Speicherplatz](speicherplatz.md) erreicht, bleibt die Mail im Postfach.

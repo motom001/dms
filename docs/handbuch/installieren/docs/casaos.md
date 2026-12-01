@@ -33,7 +33,7 @@ In der App-Liste **Ablago** öffnen und **Installieren** wählen. CasaOS lädt A
 --8<-- "assistent-weiter.md"
 
 !!! warning "Gleich nach der Installation einrichten"
-    Richte Ablago gleich ein – dann legst du als Erste oder Erster den Administrator an.
+    Richte Ablago gleich ein – dann legst du als Erste oder Erster dein Konto an; es darf Ablago verwalten.
 
 ## Daten
 

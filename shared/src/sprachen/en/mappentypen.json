@@ -41,7 +41,7 @@
   "editor.mappentyp-kopieren": "Copy folder type",
   "editor.bereiche-des-mappentyps": "Areas of the folder type",
   "editor.systemmappentyp-jeder-benutzer-hat": "System folder type: every user has their folder here. You can add fields and tabs; the system fields are fixed and are maintained in the profile and in user management. Creating and deleting only happens in user management.",
-  "editor.systemmappentyp-rollen-die-benutzer": "System folder type: roles that users can have. You can add fields and tabs; the system field is fixed. Administrator and Member are system roles and can’t be deleted.",
+  "editor.systemmappentyp-rollen-die-benutzer": "System folder type: roles that users can have. You can add fields and tabs; the system field is fixed. Member is the system role and can’t be deleted.",
   "editor.mappen-passen-nicht-zur_one": "{anzahl} folder doesn’t match the current definition. It is marked in the library.",
   "editor.mappen-passen-nicht-zur_other": "{anzahl} folders don’t match the current definition. They are marked in the library.",
   "editor.grunddaten": "Basic details",
@@ -292,7 +292,7 @@
   "editor.spalte-hinzufuegen": "Add column",
   "editor.waehlen": "– choose –",
   "editor.system-2": " (system)",
-  "editor.fuer-belege-mit-aufbewahrungspflicht": "For records with a retention obligation: until the end of the period no folder and no document can be deleted – not even by administrators; documents only change as a new version. Afterwards the folders appear under Workbench → Retention expired. Nothing is ever deleted automatically. This supports retention in line with GoBD, but doesn’t replace process documentation or tax advice.",
+  "editor.fuer-belege-mit-aufbewahrungspflicht": "For records with a retention obligation: until the end of the period no folder and no document can be deleted – not even in administration mode; documents only change as a new version. Afterwards the folders appear under Workbench → Retention expired. Nothing is ever deleted automatically. This supports retention in line with GoBD, but doesn’t replace process documentation or tax advice.",
   "editor.archivmodus-ausschalten": "Switch off archive mode?",
   "editor.danach-lassen-sich-mappen": "Afterwards, folders and documents of this folder type can be deleted before the end of the period again. This is recorded in the log.",
   "editor.ausschalten": "Switch off",
@@ -456,5 +456,7 @@
   "anzeige.eigene-organisation-feld": "“{feld}” points to an own organisation",
   "editor.chip.eigene-organisation": "Attribute: own organisation",
   "editor.chip.schreibschutz": "changeable only with administration rights",
-  "editor.platzhalter-allgemein": "General"
+  "editor.platzhalter-allgemein": "General",
+  "herkunft.chip-paket": "from {paket}",
+  "herkunft.chip-selbst": "added by you"
 }

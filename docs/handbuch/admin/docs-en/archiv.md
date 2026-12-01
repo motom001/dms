@@ -33,7 +33,7 @@ Example: a tenancy agreement with the reference date *Ended on* and 6 years is k
 ## During the period {#wahrend-der-frist}
 
 - Every folder shows **Archive · keep until 31.12.YYYY**, the list a note **Archive**. If the date field changes, the period changes – this is recorded in the folder's history.
-- **No deletion before the end of the period:** neither the folder nor individual documents, not even by administrators, via multiple selection, bin or the [interface](api.md) (409 with the date, with "doesn't expire yet" with the reference date field). Folders that were already in the bin before switching on stay there until the end of the period and are not emptied automatically.
+- **No deletion before the end of the period:** neither the folder nor individual documents, not even in administration mode, via multiple selection, bin or the [interface](api.md) (409 with the date, with "doesn't expire yet" with the reference date field). Folders that were already in the bin before switching on stay there until the end of the period and are not emptied automatically.
 - **Documents only change as a new version:** [versioning](mappentypen.md#register) is mandatory for all document tabs of the folder type; older versions remain until the end of the period ("only the last N" doesn't apply here).
 - **Field changes** remain possible and are recorded in the history as always. The history of these folders is never cleaned up.
 
@@ -60,7 +60,7 @@ So that immutability is proven regularly (GoBD) without you having to think abou
 - **Check regularly:** off (default), **monthly** (on the 1st of the month) or **weekly** on a weekday, each at a **time**. Not at the same time as the automatic [backup](sicherung.md#zeitplan-und-aufbewahrung): if it is switched on, there must be at least one hour between the two times.
 - The run **doesn't noticeably slow down the archive**: after each file it pauses briefly (at least as long as checking took), and while a backup, a restore or [maintenance mode](wartungsmodus.md) is running, it waits. **Cancel** stops a running check; the next date then starts from the beginning.
 - If Ablago restarts, the check **continues** where it was: it records its progress every 25 files. Below it says "Started on …: n of m files checked".
-- The **result** goes to the log and the [records](pakete.md#recht-nachweise) (`unveraenderbarkeit.pruefung`) as with a manual run. With **findings**, a red notice appears on the workbench start page and an item in the daily summary to the administrators (with email sending set up). A later run without findings – scheduled or by hand – removes the notice.
+- The **result** goes to the log and the [records](pakete.md#recht-nachweise) (`unveraenderbarkeit.pruefung`) as with a manual run. With **findings**, a red notice appears on the workbench start page and an item in the daily summary to everyone who administers Ablago (with email sending set up). A later run without findings – scheduled or by hand – removes the notice.
 - Packages with the right [Read setup](pakete.md#recht-einrichtung) see the schedule under `unveraenderbarkeit.zeitplan` ("aus", "monatlich/03:30" or "woechentlich/6/03:30"); comparing two states shows when it changed.
 
 ## Backup {#sicherung}

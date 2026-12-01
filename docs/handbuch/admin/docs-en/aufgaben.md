@@ -6,19 +6,19 @@ Tasks arise in these ways:
 
 | Kind | Arises | Recipient | Completed |
 | --- | --- | --- | --- |
-| **Doesn't fit** | when a folder no longer fits after a change to the [Folder type](mappentypen.md#wenn-sich-ein-mappentyp-andert) | whoever created the folder (otherwise the administrators) | by itself, as soon as the folder fits again |
+| **Doesn't fit** | when a folder no longer fits after a change to the [Folder type](mappentypen.md#wenn-sich-ein-mappentyp-andert) | whoever created the folder (otherwise the person for tasks without recipient) | by itself, as soon as the folder fits again |
 | **Mention** | when someone mentions a user with **@** in a formatted text | the person mentioned | with the button *Done* |
 | **Assigned** | by hand via *Folder ▾ →* **Assign task** on the folder | a chosen user | with the button *Done* |
 | **Deadline** | before the date of a date field that is a [deadline](mappentypen.md#fristen-erinnerungen-an-datumsfeldern) – created by an automation *Date reached* | as set in the automation, e.g. the user in a field, otherwise whoever created the folder | with the button *Done*, or by itself if the date changes |
 | **Reminder** | on the chosen day after *Folder ▾ →* **Remind** on the folder | the chosen user | with the button *Done* |
-| **Stand-in** | when an [absence](benutzer.md#abwesenheit) with a stand-in is entered for a user – since version 0.177 via the [automation](automatisierungen.md) *Stand-in entered* (package Notifications or taken over on the update) | the stand-in (*Stand-in from the event*); the task is attached to the absent person's user folder | by itself as soon as the absence ends or the period or stand-in changes; or with the button *Done* |
-| **Post for you** | when a user is under *To* on new [post](https://help.ablago.app/benutzer/aktuell/en/post/) or *To* changes – since version 0.257 via the [automation](automatisierungen.md#post-fur-dich) *Post for you* (package Notifications) | the user under *To*, their stand-in when they are away | by itself as soon as the post is assigned, completed or given to someone else |
+| **Stand-in** | when an [absence](benutzer.md#abwesenheit) with a stand-in is entered for a user – via the [automation](automatisierungen.md) *Stand-in entered* (package Notifications or taken over on the update) | the stand-in (*Stand-in from the event*); the task is attached to the absent person's user folder | by itself as soon as the absence ends or the period or stand-in changes; or with the button *Done* |
+| **Post for you** | when a user is under *To* on new [post](https://help.ablago.app/benutzer/aktuell/en/post/) or *To* changes – via the [automation](automatisierungen.md#post-fur-dich) *Post for you* (package Notifications) | the user under *To*, their stand-in when they are away | by itself as soon as the post is assigned, completed or given to someone else |
 | **Access request** | when a person has downloaded their [access copy](datenschutz.md#auskunft-zustellen) via the retrieval link or the link was blocked after failed attempts | whoever created the link or the access copy, and whoever has the person's folder as a favourite (if the notification for the favourite is on) | with the button *Done*; as long as it is open, no second one comes for the same link |
 | **Changed** | when someone changes a folder that others have as a favourite ([favourite = subscription](https://help.ablago.app/benutzer/aktuell/en/ablage/#favoriten-als-abo)) | whoever has the folder as a favourite, may read it and hasn't switched off the notification – never whoever made the change | by itself on opening the folder, or with the button *Done*; until then it only counts up |
 
 - Recipients are always **users**, not roles – a task for everyone otherwise tends to be left lying.
 - Whoever mentions themselves gets no task; saving again creates no second one. If a mention is removed again, the task stays open; the folder's history records that it was removed.
-- The recipient themselves and administrators may **pass on**; this is recorded in the folder's history. Several at once work in [Workbench → Tasks](#mehrere-aufgaben-auf-einmal-weitergeben) and for one's own under My account → [Absence](https://help.ablago.app/benutzer/aktuell/en/profil/#abwesenheit).
+- The recipient themselves and whoever is in administration mode may **pass on**; this is recorded in the folder's history. Several at once work in [Workbench → Tasks](#mehrere-aufgaben-auf-einmal-weitergeben) and for one's own under My account → [Absence](https://help.ablago.app/benutzer/aktuell/en/profil/#abwesenheit).
 
 ## Workbench → Tasks { #werkbank-aufgaben }
 
@@ -26,11 +26,11 @@ All open tasks of all users are under **Workbench → Settings → Tasks**. Who 
 
 ![Workbench → Tasks](bilder/werkbank-aufgaben.png)
 
-In the middle is the list of all open tasks of all users with folder, kind, date and recipient – compact, without a selection per row (#1605). If you choose a task, its folder appears on the right with the most important fields, **Open in the Library** and next to it **Pass on to**: this is how you pass a task on to someone else; several at once by ticking them (below). Afterwards, the recipients on the right and in the list are correct immediately.
+In the middle is the list of all open tasks of all users with folder, kind, date and recipient – compact, without a selection per row. If you choose a task, its folder appears on the right with the most important fields, **Open in the Library** and next to it **Pass on to**: this is how you pass a task on to someone else; several at once by ticking them (below). Afterwards, the recipients on the right and in the list are correct immediately.
 
 At the top is the **search field** – it searches the folder's title and the task's text; **Esc** or **×** clear it. Below it the **filters** narrow down by:
 
-- **Recipient** – a user, *Administrators* or *absent, without a stand-in* (tasks of users who are absent or deactivated and for whom nobody is entered – otherwise they are left lying),
+- **Recipient** – a user, *without recipient* or *absent, without a stand-in* (tasks of users who are absent or deactivated and for whom nobody is entered – otherwise they are left lying),
 - **Kind** (Doesn't fit, Mention, Assigned, Deadline …), **Folder type**,
 - **Due date** by the date of the deadline or reminder: *overdue*, *this week* (until Sunday), *later*, *without a date*.
 
@@ -59,17 +59,17 @@ Principle: **whoever gets a task may read the folder.** Ablago still doesn't hol
 - **Assigned by hand:** whoever assigns or passes on a task gets the notice "Jonas may not see this folder …" beforehand with **Assign anyway** and **Cancel**. Nobody can give permissions in the process – only you do that in the workbench. The text remains visible to the recipient.
 - **Arisen automatically** (deadlines, automations, stand-in): the task arrives, but the recipient only sees "Task on a folder you may not see – ask Lena" (whoever created the folder) and the due date – under "To do" as in the Daily summary. For deadlines and tasks on a date field the date is left out too: it is a value of the folder.
 
-**Workbench → Tasks → Tasks with people without read permission** shows the open cases at the top ("3 tasks are with people without read permission") and below them the **earlier cases** with period, person, folder and whether a temporary read permission was given. That way you see where this has happened more often. For each case you jump **to the folder** or with **Check permissions** into the folder type's [test run](berechtigungen.md#testlauf), with person and folder already chosen. You learn about new cases as about the other [technical tasks](benutzer.md#aufgaben-ohne-empfanger): notice in the workbench and the bundled email to the administrators.
+**Workbench → Tasks → Tasks with people without read permission** shows the open cases at the top ("3 tasks are with people without read permission") and below them the **earlier cases** with period, person, folder and whether a temporary read permission was given. That way you see where this has happened more often. For each case you jump **to the folder** or with **Check permissions** into the folder type's [test run](berechtigungen.md#testlauf), with person and folder already chosen. You learn about new cases as about the other [technical tasks](benutzer.md#aufgaben-ohne-empfanger): notice in the workbench and the bundled email to everyone who administers Ablago.
 
 **Give read permission for the duration of the task:** the button is on every open case. The permission only applies to **reading**, only for **this folder**, and ends by itself when the task is completed, deleted or given to someone else. The folder's history records both steps, such as "Read permission given to Jonas because of task "Please sign" (by Markus)" and "Read permission withdrawn from Jonas again after completing the task". The permissions' test run shows the temporary permission with its reason. You set it up permanently via the folder type's permissions; if they allow reading, the case ends by itself.
 
-Ablago reconciles the cases after every assigning, passing on and completing, and otherwise every five minutes (for instance after changed permissions). Tasks without a single recipient (for the administrators) don't count as a case.
+Ablago reconciles the cases after every assigning, passing on and completing, and otherwise every five minutes (for instance after changed permissions). Tasks without a single recipient don't count as a case.
 
 ## Daily summary { #tagliche-zusammenfassung }
 
 Instead of sending an email with every new task, Ablago sends an overview **once a day** to everyone who has open tasks – with links to the folders. It contains the folders' titles (no documents) and goes out via the set-up [mail server](installation.md#e-mail-und-adresse); everyone unsubscribes themselves in My account.
 
-Since version 0.257 there is **no section of its own under Workbench → Tasks** any more – everything is in the automation **Daily summary** (Workbench → [Automations](automatisierungen.md#benachrichtigungen), package **Notifications**):
+There is **no section of its own under Workbench → Tasks** any more – everything is in the automation **Daily summary** (Workbench → [Automations](automatisierungen.md#benachrichtigungen), package **Notifications**):
 
 | Previously under Workbench → Tasks | Now |
 | --- | --- |
@@ -86,7 +86,7 @@ Since version 0.257 there is **no section of its own under Workbench → Tasks**
 
 ## Notify about favourites { #favoriten-benachrichtigen }
 
-Whoever marks a folder as a **favourite** gets a notification “Changed” under *To do* when someone else changes it (see user manual, [favourites as a subscription](https://help.ablago.app/benutzer/aktuell/en/ablage/#favoriten-als-abo)). Since version 0.257 you set who gets this in the automation **Report favourite changes** (Workbench → [Automations](automatisierungen.md#benachrichtigungen), Then card *Report favourite changes*):
+Whoever marks a folder as a **favourite** gets a notification “Changed” under *To do* when someone else changes it (see user manual, [favourites as a subscription](https://help.ablago.app/benutzer/aktuell/en/ablage/#favoriten-als-abo)). You set who gets this in the automation **Report favourite changes** (Workbench → [Automations](automatisierungen.md#benachrichtigungen), Then card *Report favourite changes*):
 
 | Previously under Workbench → Tasks | Now in the automation |
 | --- | --- |
