@@ -158,6 +158,7 @@
   "archiv.historie": "{typ} → {pdfa} ({paket})",
   "archiv.historie.neu": "Archive version recreated ({grund}): {typ} → {pdfa} ({paket})",
   "archiv.grund.schriften": "missing fonts",
+  "archiv.grund.schriftbreiten": "fallback fonts too wide",
   "archiv.ohne": "Archive version by package {paket}: {grund}",
   "archiv.ohne-grund": "no archive version provided",
   "archiv.fehlgeschlagen": "Archive version by package {paket} failed: {grund}",

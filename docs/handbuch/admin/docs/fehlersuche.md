@@ -113,6 +113,8 @@ Außerdem steht jedes fehlende Werkzeug als Meldung auf der Startseite der Werkb
 
 **Abhilfe:** Mit dem offiziellen Image (`ghcr.io/motom001/dms` bzw. `dms-komplett`) fehlt nichts. Fehlen kann ein Werkzeug praktisch nur bei einem eigenen, unvollständigen Image oder einer Installation ohne Container. Dann gehören die Programme dazu: unter Alpine `apk add poppler-utils qpdf fontconfig font-liberation font-dejavu`, unter Debian und Ubuntu `apt install poppler-utils qpdf fonts-liberation fonts-dejavu-core`. Danach Ablago neu starten oder **Erneut prüfen** drücken.
 
+**Schmale Zeichen im Original:** Manche PDFs geben für ihre nicht eingebetteten Schriften eigene Zeichenbreiten vor, etwa eine „1“, die halb so breit ist wie die anderen Ziffern. Mit der Ersatzschrift würde die breitere „1“ dann den folgenden Punkt überdecken („0107.2012“ statt „01.07.2012“). Ablago zeichnet solche Zeichen deshalb für Seiten- und Vorschaubilder und die Archivfassung in der Breite des Originals; das Original und die Textebene bleiben unverändert. Archivfassungen und Vorschaubilder, die vorher entstanden sind, erzeugt Ablago nach dem Update einmalig im Hintergrund neu; die Historie nennt als Grund „zu breite Ersatzschriften“.
+
 ## Startseite: „Ablago konnte nicht starten“ { #start-datenbank }
 
 Scheitert der Start, nennt die Seite unter der Adresse von Ablago den Grund in Klartext und darunter, was du tun kannst. Die genaue Meldung steht im [Container-Log](#container-logs). Danach beendet sich der Container nach etwa 5 Minuten, und Docker startet ihn neu (`restart: unless-stopped`) – ein vorübergehendes Problem löst sich so von selbst.

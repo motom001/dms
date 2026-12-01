@@ -8,6 +8,7 @@ import { aufkleberbogenPdf } from '../pdf/aufkleber';
 import { notfallblattPdf } from '../pdf/notfallblatt';
 import { liesPdfA, textebeneWoerter } from '../pdf/archiv';
 import { bereinigePdf } from '../pdf/anzeige';
+import { passeErsatzBreitenAn } from '../pdf/ersatzbreiten';
 import { eingebetteteERechnung } from '../pdf/erechnung';
 import { erzeugeDokument, type MappenInhalt } from '../pdf/demo-dokumente';
 import { textdokumentPdf } from '../pdf/schreiber';
@@ -85,6 +86,7 @@ export const VORGAENGE = {
   liesPdfA,
   textebeneWoerter,
   bereinigePdf,
+  passeErsatzBreitenAn,
   eingebetteteERechnung,
   demoDokument,
   exportTabellen,

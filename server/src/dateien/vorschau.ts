@@ -5,7 +5,7 @@ import type { Readable } from 'node:stream';
 import type { Dokument } from '../../../shared/src/model';
 import type { Dateispeicher } from './dateispeicher';
 import { protokoll } from '../protokoll/protokoll';
-import { merkeSchriftfehler } from './ersatzschriften';
+import { merkeSchriftfehler, renderKopie } from './ersatzschriften';
 import { bildSeitePdf } from '../pdf';
 import { AUSGABE_MITTEL, VORSCHAU_MAX_BYTES } from '../grundlagen/grenzen';
 
@@ -165,7 +165,8 @@ export const popplerErzeuger: Erzeuger = async (inhalt, mime) => {
   const dir = await werkzeugOrdner('dms-vorschau-');
   try {
     const pdf = join(dir, 'datei.pdf');
-    await schreibeWerkzeugDatei(pdf, mime === 'application/pdf' ? inhalt : await bildSeitePdf(inhalt, mime));
+    // Ersatzschriften in der Breite des Originals (#1697).
+    await schreibeWerkzeugDatei(pdf, mime === 'application/pdf' ? await renderKopie(inhalt) : await bildSeitePdf(inhalt, mime));
     await starte(
       'pdftoppm',
       [

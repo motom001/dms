@@ -36,7 +36,8 @@ import { Texterkennung, type Engine } from '../src/volltext/texterkennung';
 import { vollexport } from '../src/export/vollexport';
 import { setzePaketEinstellungen } from '../src/pakete/index';
 import { SCHRIFT_NEU_JE_LAUF } from '../src/dokumente';
-import { probePdf } from '../src/dateien/ersatzschriften';
+import { ersatzDateien, probePdf } from '../src/dateien/ersatzschriften';
+import { schmaleEinsPdf } from './hilfen-ersatzbreiten';
 
 after(() => beendeArbeiter());
 
@@ -1121,5 +1122,36 @@ describe('Archivfassung (#1329): einmalig neu erzeugen, wenn das PDF seine Schri
     assert.equal(s2?.neu, SCHRIFT_NEU_JE_LAUF + 1);
     assert.ok(s2?.fertig);
     assert.equal(new Set(bilder).size, SCHRIFT_NEU_JE_LAUF + 1);
+  });
+});
+
+describe('Archivfassung (#1697): einmalig neu erzeugen, wenn Ersatzschriften breiter waren als das Original', () => {
+  it('nur PDFs mit zu breitem Ersatz, Grund in der Historie, danach nie wieder', async (t) => {
+    if (!(await ersatzDateien())['sans-normal']) {
+      t.skip('Liberation Sans über fontconfig nicht gefunden');
+      return;
+    }
+    const x = await aufbau({ mitPaket: false });
+    // Die schmale „1“ (#1697) – und Helvetica/Arial ohne /Widths, die nur die erste Reparatur (#1329) betreffen.
+    const schmal = await x.hoch('kontoauszug.pdf', schmaleEinsPdf());
+    await x.hoch('rechnung.pdf', probePdf());
+    const bilder: string[] = [];
+    x.d.dokumentArchiv.verbindeVorschau({
+      ausArchiv: () => 0,
+      nachlaufArchiv: async () => 0,
+      nachlaufStand: async () => null,
+      neuErzeugen: (docs) => {
+        bilder.push(...docs.map((d) => d.id));
+        return docs.length;
+      },
+    });
+    assert.equal(await x.d.dokumentArchiv.breitenNachlauf({ pruefe: async () => false, pauseMs: 0 }), null);
+    const s = await x.d.dokumentArchiv.breitenNachlauf({ pruefe: async () => true, pauseMs: 0 });
+    assert.equal(s?.geprueft, 2);
+    assert.equal(s?.neu, 1);
+    assert.ok(s?.fertig);
+    assert.deepEqual(bilder, [schmal]);
+    assert.ok(await x.einstellungen.lies('schrift_breiten_nachlauf'));
+    assert.equal(await x.d.dokumentArchiv.breitenNachlauf({ pruefe: async () => true, pauseMs: 0 }), null);
   });
 });

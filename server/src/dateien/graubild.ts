@@ -21,7 +21,7 @@ import { execFile, werkzeugOrdner, liesWerkzeugDatei, schreibeWerkzeugDatei } fr
 import { rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { Fachfehler } from '../grundlagen/fehler';
-import { merkeSchriftfehler } from './ersatzschriften';
+import { merkeSchriftfehler, renderKopie } from './ersatzschriften';
 import { t } from '../sprache/sprache';
 import { AUSGABE_KLEIN } from '../grundlagen/grenzen';
 import { bildDpi, bildSeitePdf } from '../pdf';
@@ -41,7 +41,8 @@ export async function graubild(pdf: Buffer, nr: number, dpi: number, farbe = fal
     throw new Fachfehler(422, t('meldungen.graubild.dpi-zwischen-und', { DPI_MIN, DPI_MAX }));
   const dir = await werkzeugOrdner('dms-scan-');
   try {
-    await schreibeWerkzeugDatei(join(dir, 'q.pdf'), pdf);
+    // Ersatzschriften in der Breite des Originals (#1697).
+    await schreibeWerkzeugDatei(join(dir, 'q.pdf'), await renderKopie(pdf));
     await new Promise<void>((ok, fehler) => {
       execFile(
         'pdftoppm',
