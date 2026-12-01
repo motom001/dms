@@ -15,7 +15,7 @@ Ablago runs at your home: on a NAS, a small home server or any computer with Doc
 | **UGREEN NAS** (UGOS Pro) | [Docker → Project](ugreen.md) | ☆☆ low: as with Synology |
 | **QNAP NAS** | [Container Station](qnap.md) | ☆☆ low: as with Synology |
 | **TrueNAS** | [App catalogue or Custom App](truenas.md) | ☆ very low from the catalogue; ☆☆ low as a Custom App: create a dataset, paste the template |
-| **Unraid** | [Compose Manager](unraid.md) | ☆☆ low: install the plugin, paste the template |
+| **Unraid** | [Template “Ablago”](unraid.md) | ☆☆ low: fetch the template with one command, create the container |
 | **PC or mini PC** (Intel, AMD), also [used](gebrauchte-hardware.md) | [Linux with Docker](linux.md) | ☆☆☆ medium: install Linux, a few commands |
 | **Raspberry Pi** 4 or 5 | [Step by step for beginners](raspberry-pi.md): Raspberry Pi OS, Docker, Ablago with one command | ☆☆ low to ☆☆☆ medium: every click explained, a few commands to copy |
 | **Windows PC or Windows Server** | [Docker Desktop or Hyper-V](windows.md) | ☆☆☆ medium: install Docker Desktop or create a Linux VM |

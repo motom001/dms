@@ -1,5 +1,7 @@
-# Ablago auf Unraid (Compose Manager) – Vorlage aus https://github.com/motom001/dms (deploy/unraid)
-# Anleitung: https://help.ablago.app/installieren/aktuell/unraid/
+# Ablago auf Unraid mit eigener Datenbank (Compose Manager, zwei Container) – Vorlage aus
+# https://github.com/motom001/dms (deploy/unraid)
+# Einfacher ist die Unraid-Vorlage „Ablago“ mit eingebauter Datenbank (dms-appstore, unraid/ablago.xml).
+# Anleitung für beide: https://help.ablago.app/installieren/aktuell/unraid/#zwei-container
 #
 # Nur eine Stelle ändern: das Passwort in der nächsten Zeile. Ein langes aus Buchstaben und
 # Zahlen genügt. Es schützt die Datenbank und steht danach nur noch in dieser Datei.
