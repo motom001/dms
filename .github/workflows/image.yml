@@ -592,7 +592,12 @@ jobs:
           v=$(docker run --rm --entrypoint printenv dms:probe DMS_VERSION)
           [ "$v" = "${{ steps.zeit.outputs.version }}" ] || { echo "::error::DMS_VERSION im Image ist „$v“ statt ${{ steps.zeit.outputs.version }}"; exit 1; }
           groesse=$(docker image inspect dms:probe --format '{{.Size}}')
-          echo "::notice title=Image ${{ matrix.plattform }}::$((groesse / 1048576)) MB"
+          # Gepackt (#1399): ungefähr das, was ein Update herunterlädt (Schichten mit gzip wie in der Registry).
+          gepackt=$(docker save dms:probe | gzip -6 | wc -c)
+          echo "::notice title=Image ${{ matrix.plattform }}::$((groesse / 1048576)) MB ungepackt, $((gepackt / 1048576)) MB gepackt"
+      # Source-Maps ohne Quelltext, Abhängigkeiten ohne Maps und Typen, Lizenzen da (#1399).
+      - name: Source-Maps und Abhängigkeiten im Image
+        run: docker run --rm -v "$PWD/.github/werkzeuge:/w:ro" --entrypoint node dms:probe /w/quellkarten-pruefen.mjs
       # Lizenztexte im Image (#1278): Datendateien in server/lizenzen/, die server/src/pakete/lizenztexte.ts beim Start liest.
       - name: Lizenztexte im Image
         run: docker run --rm --entrypoint sh dms:probe -c 'for s in MIT Apache-2.0 BSD-2-Clause BSD-3-Clause MPL-2.0 LGPL-3.0-or-later GPL-3.0-or-later AGPL-3.0-or-later CC0-1.0; do test -s "/app/server/lizenzen/$s.txt" || { echo "::error::Lizenztext $s fehlt im Image"; exit 1; }; done'
@@ -684,7 +689,7 @@ jobs:
       # Einrichtungsskript für den Raspberry Pi (#578); shellcheck ist auf den GitHub-Rechnern vorinstalliert.
       - name: Einrichtungsskript prüfen
         if: matrix.plattform == 'linux/amd64'
-        run: shellcheck deploy/image/einstieg.sh deploy/image/start-hilfen.sh deploy/image/ablago-als.sh deploy/image/werkzeug-grenzen.sh deploy/raspberry-pi/einrichten.sh .github/werkzeuge/update-test.sh .github/werkzeuge/stabil-pruefen.sh .github/werkzeuge/stabil-pruefen.test.sh .github/werkzeuge/stabil-bisher.sh .github/werkzeuge/stabil-auswahl.sh .github/werkzeuge/stabil-fehler.sh .github/werkzeuge/stabil-stockt.sh .github/werkzeuge/stabil-titel.sh .github/werkzeuge/stabil-titel.test.sh .github/werkzeuge/pr-labels.sh .github/werkzeuge/apk-versionen-vergleichen.sh .github/werkzeuge/apk-versionen-vergleichen.test.sh .github/werkzeuge/apt-pakete.sh .github/werkzeuge/apt-pakete.test.sh .github/werkzeuge/apt-spiegel.sh .github/werkzeuge/main-rot.sh
+        run: shellcheck deploy/image/einstieg.sh deploy/image/start-hilfen.sh deploy/image/abhaengigkeiten-verschlanken.sh deploy/image/ablago-als.sh deploy/image/werkzeug-grenzen.sh deploy/raspberry-pi/einrichten.sh .github/werkzeuge/update-test.sh .github/werkzeuge/stabil-pruefen.sh .github/werkzeuge/stabil-pruefen.test.sh .github/werkzeuge/stabil-bisher.sh .github/werkzeuge/stabil-auswahl.sh .github/werkzeuge/stabil-fehler.sh .github/werkzeuge/stabil-stockt.sh .github/werkzeuge/stabil-titel.sh .github/werkzeuge/stabil-titel.test.sh .github/werkzeuge/pr-labels.sh .github/werkzeuge/apk-versionen-vergleichen.sh .github/werkzeuge/apk-versionen-vergleichen.test.sh .github/werkzeuge/apt-pakete.sh .github/werkzeuge/apt-pakete.test.sh .github/werkzeuge/apt-spiegel.sh .github/werkzeuge/main-rot.sh
       # dms-komplett (#208): Ablago und PostgreSQL in einem Container – auf beiden Architekturen.
       - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:

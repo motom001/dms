@@ -82,7 +82,11 @@ COPY server/package.json server/
 COPY web/package.json web/
 # Danach npm, Yarn und Corepack entfernen (#220): Ablago braucht sie zur Laufzeit nicht, und sie
 # bringen eigene Bibliotheken mit, deren Lücken sonst im Image stünden. Nur node selbst bleibt.
+# Abhängigkeiten verschlanken (#1399): Browser-Bündel von pdf-lib, Typdeklarationen und Source-Maps der Pakete –
+# in derselben Schicht, sonst stünden die Dateien weiter in der Schicht darunter. Die Lizenzdateien bleiben.
+COPY deploy/image/abhaengigkeiten-verschlanken.sh /tmp/abhaengigkeiten-verschlanken.sh
 RUN npm ci --omit=dev --workspace server --no-audit --no-fund && npm cache clean --force \
+  && sh /tmp/abhaengigkeiten-verschlanken.sh /app/node_modules && rm /tmp/abhaengigkeiten-verschlanken.sh \
   && rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack /opt/yarn-* \
      /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack /usr/local/bin/yarn /usr/local/bin/yarnpkg /root/.npm
 COPY --from=bau /app/server/dist server/dist
@@ -90,6 +94,10 @@ COPY server/migrations server/migrations
 # Schriften für Ablagos eigene PDFs (#826): Noto Sans und Noto Sans Mono, schon aufbereitet (server/werkzeuge/schriften/),
 # zusammen 1,4 MB, mit der Lizenz (OFL.txt). Der Bau braucht dafür kein Python.
 COPY server/schriften server/schriften
+# Probe (#1399): pdf-lib und fontkit laden nach dem Verschlanken noch und erzeugen ein PDF mit Noto Sans. Die Datei
+# ist nur eingebunden, nicht kopiert; sie muss unter /app liegen, damit Node.js node_modules findet.
+RUN --mount=type=bind,source=deploy/image/pdf-probe.mjs,target=/app/pdf-probe.mjs \
+  node --enable-source-maps /app/pdf-probe.mjs /app/server/schriften/NotoSans-Regular.ttf
 # Lizenztexte für selbst erstellte Pakete (#374, als Datendateien seit #1278): liest server/src/pakete/lizenztexte.ts beim Start.
 COPY server/lizenzen server/lizenzen
 # Ablagos eigene Rundgänge, Tipps und die Ankerliste (#831, #832): YAML, liest der Server beim Start.

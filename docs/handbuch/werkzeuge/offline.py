@@ -84,8 +84,8 @@ def nicht_gefunden_offline(html: str, version: str) -> str:
 
 
 def schlanker(ordner: Path):
-    """Was offline niemand braucht: Quellkarten und Suchsprachen außer Deutsch."""
-    for p in ordner.rglob('*.map'):
+    """Was offline niemand braucht: Quellkarten, Mermaid-Quellen der Grafiken (#1399) und Suchsprachen außer Deutsch."""
+    for p in [*ordner.rglob('*.map'), *ordner.rglob('*.mmd')]:
         p.unlink()
     lunr = ordner / 'assets' / 'javascripts' / 'lunr'
     behalten = {'lunr.de.min.js', 'lunr.stemmer.support.min.js', 'lunr.multi.min.js'}
