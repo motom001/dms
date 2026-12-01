@@ -118,7 +118,7 @@ Which image tag (the same applies to `ghcr.io/motom001/dms-komplett`):
 | Tag | Points to | For whom |
 |---|---|---|
 | `:stabil` | the tested version, moves once a week | default in all templates |
-| `:latest` | the most recently released version, moves with every release | anyone who always wants the newest |
+| `:latest` | the most recently released version, moves with the weekly release (Tuesdays) | anyone who always wants the newest |
 | `:<version>` | exactly this version, e.g. `:0.290.14` from the [releases](https://github.com/motom001/dms/releases) | anyone who decides when to update |
 | `:main` | every state of `main`, even without a release | for testing only |
 

@@ -39,6 +39,13 @@ $(sed 's/^/- /' "$GRUENDE")
 
 Meist hält ein offenes Issue mit \`schwere: hoch\` oder \`schwere: kritisch\` die Versionen zurück. Ist es behoben, schließen; gilt es nicht (mehr) für diese Versionen, die Ablago-Version im Issue richtigstellen oder die Schwere senken."
 
+# Seit dem Wochen-Release läuft stabil.yml täglich: ein schon offenes Issue im Zeitplan nur dienstags kommentieren,
+# nicht jeden Tag (Handstart kommentiert immer).
+if [ -n "$offen" ] && [ "${GITHUB_EVENT_NAME:-}" = schedule ] && [ "$(date -u +%u)" != 2 ]; then
+  echo "Issue #$offen ist offen – im Zeitplan kommentiert der Lauf nur dienstags."
+  exit 0
+fi
+
 if [ -n "$offen" ]; then
   gh api -X POST "repos/$GH_REPO/issues/$offen/comments" -f body="$text" >/dev/null
   echo "Kommentar an Issue #$offen."

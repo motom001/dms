@@ -53,8 +53,8 @@ The templates use **`:stabil`**. That way, when updating you only get versions w
 
 | Tag | What you get | For whom |
 |---|---|---|
-| `ghcr.io/motom001/dms:stabil` (or `dms-komplett:stabil`) | once a week, the newest tested version with number and release notes | **Recommended** for everyone |
-| `ghcr.io/motom001/dms:latest` (or `dms-komplett:latest`) | the most recently released version with number and release notes, right after each release | anyone who always wants the newest |
+| `ghcr.io/motom001/dms:stabil` (or `dms-komplett:stabil`) | the tested version: the weekly release, once it has proven itself (usually on Friday) | **Recommended** for everyone |
+| `ghcr.io/motom001/dms:latest` (or `dms-komplett:latest`) | the weekly release with number and release notes, every Tuesday early morning (plus rare emergency releases) | anyone who always wants the newest |
 | `ghcr.io/motom001/dms:0.158.0` (a fixed number) | exactly this version, until you raise the number yourself | whoever wants to start every update themselves |
 | `ghcr.io/motom001/dms:main` | every state on `main`, right after each change – including unreleased ones without number and release notes | for the curious and for testing |
 
@@ -63,21 +63,23 @@ Without a tag (e.g. `docker pull ghcr.io/motom001/dms`), Docker uses `:latest`. 
 **Stable versions only, as an image of their own:** `ghcr.io/motom001/ablago:<version>` is the same image as `ghcr.io/motom001/dms:<version>` (same digest, amd64 and arm64, same provenance) but only carries versions that were promoted to `:stabil` – without `:latest` and without `:stabil`. It is meant for app catalogues that look for the newest version tag themselves (such as TrueNAS with Renovate). If `:stabil` is reset, nothing disappears there; the catalogue gets a newer version again with the next promotion. For your own Compose file, `ghcr.io/motom001/dms:stabil` remains the recommendation.
 
 !!! note "Two different “Latest”"
-    - The **image tag `:latest`** points to the **most recently released** version. It moves with every release.
+    - The **image tag `:latest`** points to the **most recently released** version, i.e. Tuesday's release. It moves with every release.
     - The **“Latest” marker on the [releases on GitHub](https://github.com/motom001/dms/releases)** is on the **stable** version, the same as `:stabil`. Its title therefore ends in “(stabil)”, e.g. “Ablago v0.339.0 (stabil)”. The notice about a new version in the workbench follows it.
 
-    Between two weekly runs, the two therefore usually point to different versions.
+    From Tuesday until the promotion, the two therefore point to different versions, afterwards to the same one.
 
-`:stabil` moves on **once a week**, early on Tuesday: to the newest version that has proven itself: it is at least three days old, no severe bug is open against it, and it has passed all checks – release with number and release notes, both images built for amd64 and arm64 with provenance, and an **update test** from the previous `:stabil` to the new version (with sample data, all migrations and a test restore of the old backup). New versions still appear with every new number on `main`; with `:stabil` they come bundled, and the release of the new stable version lists every version added since then under *Seit der letzten stabilen Version* (since the last stable version) – the week's changes at a glance. The maintainer can hold back a version; then `:stabil` moves to the one before.
+**Releases appear once a week**, early on Tuesday: from everything added since the last release, and only if something has changed. The release notes sum up all changes of the week.
 
-**Urgent fixes** (for example for a security vulnerability) don't wait for the week: with the label `sofort-stabil` on the pull request, `:stabil` moves along right after the release – with the same checks.
+`:stabil` follows afterwards (checked daily): to the newest version that has proven itself: it is at least three days old, no severe bug is open against it, and it has passed all checks – release with number and release notes, both images built for amd64 and arm64 with provenance, and an **update test** from the previous `:stabil` to the new version (with sample data, all migrations and a test restore of the old backup). If a version was skipped, the versions come bundled with `:stabil`, and the release of the new stable version lists every version added since then under *Seit der letzten stabilen Version* (since the last stable version). The maintainer can hold back a version; then `:stabil` moves to the one before.
 
-If you want new versions earlier, use `:latest`; if you want to see every state before the release, `:main`. The notice about a new version under **Workbench → System health → Version and updates** follows the stable version: with `:stabil` it appears once a week. With `:latest` or `:main` you usually run a version above the stable one; then it names newer states on `main` as before.
+**Urgent fixes** (for example for a security vulnerability) don't wait for Tuesday: with the label `sofort-stabil` on the pull request, the release is created right after the merge and `:stabil` moves along immediately – with the same checks. The maintainer can also trigger a release by hand at any time.
+
+If you want new versions earlier, use `:latest`; if you want to see every state before the release, `:main`. The notice about a new version under **Workbench → System health → Version and updates** follows the stable version: with `:stabil` it appears about once a week. With `:latest` or `:main` you usually run a version above the stable one; then it names newer states on `main` as before.
 
 With two containers, PostgreSQL gets its security updates through its own image (`postgres:18` for the 18 series) – independently of Ablago's tag.
 
 !!! note "If a stable version has a serious bug"
-    The maintainer then sets `:stabil` back to the previous version (workflow *:stabil zurücksetzen*, which also works forwards) and holds back the faulty version so that the next weekly run doesn't pick it again. What happened is in the [Releases](https://github.com/motom001/dms/releases).
+    The maintainer then sets `:stabil` back to the previous version (workflow *:stabil zurücksetzen*, which also works forwards) and holds back the faulty version so that the next run doesn't pick it again. What happened is in the [Releases](https://github.com/motom001/dms/releases).
 
     - **Not yet updated:** on the next update you get the previous, proven version.
     - **Already updated:** stay on the newer version and wait for the fix – enter the fixed number in the tag for that (e.g. `:0.160.0`). An older version doesn't start on your database: Ablago notices that a newer version has already set up the database and stops with a notice instead of overlooking new data. The only way back is the backup from before the update (see [Backing up](#sichern)).
@@ -208,14 +210,14 @@ You get minor versions (18.x) by pulling the image `postgres:18` again. Changing
 
 ## How new versions come about { #wie-neue-versionen-entstehen }
 
-Every version of Ablago has a number like `0.8.1`. As soon as a new number is on `main` and all checks have passed, these arise automatically:
+Every version of Ablago has a number like `0.8.1`. Changes collect on `main`. Every Tuesday early morning, everything added since the last release gets a new number – only if the program has changed. Once all checks have passed, these arise automatically:
 
 - a **release** on GitHub with the changelog – [Releases](https://github.com/motom001/dms/releases),
 - an **image** with this number, e.g. `ghcr.io/motom001/dms:0.8.1`,
 - right after that, the tag **`:latest`** on this version (for `dms` and `dms-komplett`, amd64 and arm64),
-- with the next weekly run (early on Tuesday), once the update test has passed, the tag **`:stabil`** on the newest version that is at least three days old and has no severe bug open against it – for an urgent fix (label `sofort-stabil`) right after the release.
+- after the waiting period (checked daily), once the update test has passed, the tag **`:stabil`** on the newest version that is at least three days old and has no severe bug open against it – for an urgent fix (label `sofort-stabil`) right after the release, which then doesn't wait for Tuesday either.
 
-Changes without a new number (small fixes, docs) and the weekly rebuild with fresh Alpine packages only land in the image `main`, never in `:stabil` or `:latest`. Several requests can thus be bundled into one release: the number is only raised with the last one.
+Until the next Tuesday, every change only lands in the image `main` (rebuilt with every merge), as does the weekly rebuild with fresh Alpine packages – never in `:stabil` or `:latest`.
 
 ## Backing up { #sichern }
 
