@@ -53,7 +53,7 @@ The templates use **`:stabil`**. That way, when updating you only get versions w
 
 | Tag | What you get | For whom |
 |---|---|---|
-| `ghcr.io/motom001/dms:stabil` (or `dms-komplett:stabil`) | the tested version: the weekly release, once it has proven itself (usually on Friday) | **Recommended** for everyone |
+| `ghcr.io/motom001/dms:stabil` (or `dms-komplett:stabil`) | the tested version: the weekly release, once it has proven itself (after the waiting period) | **Recommended** for everyone |
 | `ghcr.io/motom001/dms:latest` (or `dms-komplett:latest`) | the weekly release with number and release notes, every Tuesday early morning (plus rare emergency releases) | anyone who always wants the newest |
 | `ghcr.io/motom001/dms:0.158.0` (a fixed number) | exactly this version, until you raise the number yourself | whoever wants to start every update themselves |
 | `ghcr.io/motom001/dms:main` | every state on `main`, right after each change – including unreleased ones without number and release notes | for the curious and for testing |
@@ -66,7 +66,7 @@ Without a tag (e.g. `docker pull ghcr.io/motom001/dms`), Docker uses `:latest`. 
     - The **image tag `:latest`** points to the **most recently released** version, i.e. Tuesday's release. It moves with every release.
     - The **“Latest” marker on the [releases on GitHub](https://github.com/motom001/dms/releases)** is on the **stable** version, the same as `:stabil`. Its title therefore ends in “(stabil)”, e.g. “Ablago v0.339.0 (stabil)”. The notice about a new version in the workbench follows it.
 
-    From Tuesday until the promotion (usually on Friday), the two therefore point to different versions, afterwards to the same one.
+    From Tuesday until the promotion, the two therefore point to different versions, afterwards to the same one.
 
 **Releases appear once a week**, early on Tuesday: from everything added since the last release, and only if something has changed. The release notes sum up all changes of the week.
 
@@ -210,7 +210,7 @@ You get minor versions (18.x) by pulling the image `postgres:18` again. Changing
 
 ## How new versions come about { #wie-neue-versionen-entstehen }
 
-Every version of Ablago has a number like `0.8.1`. Changes collect on `main`. Every Tuesday early morning (03:00 Berlin time), everything added since the last release gets a new number – only if the program has changed. Once all checks have passed, these arise automatically:
+Every version of Ablago has a number like `0.8.1`. Changes collect on `main`. Every Tuesday early morning, everything added since the last release gets a new number – only if the program has changed. Once all checks have passed, these arise automatically:
 
 - a **release** on GitHub with the changelog – [Releases](https://github.com/motom001/dms/releases),
 - an **image** with this number, e.g. `ghcr.io/motom001/dms:0.8.1`,
