@@ -493,5 +493,7 @@
   "pakete.bietet-an.text": "This package can take on these tasks for Ablago. You choose who does them under “Who does this?”.",
   "pakete.bietet-an.link": "To “Who does this?”",
   "pakete.bietet-an.macht": "does it",
-  "pakete.bietet-an.macht-anderer": "done by {wer}"
+  "pakete.bietet-an.macht-anderer": "done by {wer}",
+  "pakete.update.fremd-paket": "“{feld}” belongs to the package {paket} – not taken over.",
+  "pakete.update.fremd-selbst": "You added “{feld}” yourself – not taken over."
 }

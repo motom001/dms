@@ -231,6 +231,8 @@ Ablago remembers for each folder type how the package last wrote it – per **pa
 
 If you changed a part, it stays as it is. The preview says so (“Field “Balance” (help text) – changed by you, stays as it is”); with **Replace with the version in the package anyway** you take the package's version after all. What you created yourself always stays.
 
+If the update brings a field with a key you already used yourself in the folder type (or one that belongs to another package), it does not change anything about it. The preview says so: “You added “IBAN” yourself – not taken over.” or ““IBAN” belongs to the package *Filialen* – not taken over.” Where a field comes from is shown at the field in the folder type ([Where a field comes from](mappentypen.md#herkunft)).
+
 **Fields the package no longer brings** are dropped – without asking, and without anything being lost:
 
 - Without values the field simply goes.

@@ -37,6 +37,16 @@ function berechnung(p: FeldZeileProps) {
   return { berechnetVon, bInfo, bPaket: bInfo?.name ?? berechnetVon ?? '' };
 }
 
+/**
+ * Herkunft (#1760): „aus Basis“ bzw. „selbst angelegt“ – nur bei Typen, für die ein Paket einen Stand hat. Ein neues,
+ * noch nicht gespeichertes Feld ist selbst angelegt.
+ */
+function herkunftChip(p: FeldZeileProps): string[] {
+  if (!p.herkunft || p.f.system) return [];
+  const h = p.herkunft[p.f.key];
+  return [h?.art === 'paket' ? t('mappentypen.herkunft.chip-paket', { paket: h.name }) : t('mappentypen.herkunft.chip-selbst')];
+}
+
 /** Ziele (#1036): einer oder mehrere Mappentypen; „jede Mappe“ nur an Systemfeldern. */
 function zielNamen(p: FeldZeileProps) {
   const { f } = p;
@@ -61,6 +71,7 @@ function feldChips(p: FeldZeileProps): string[] {
   const chips: string[] = [];
   const { berechnetVon, bInfo, bPaket } = berechnung(p);
   if (f.system) chips.push(t('mappentypen.editor.system'));
+  chips.push(...herkunftChip(p));
   if (berechnetVon)
     chips.push(bInfo?.aktiv === false ? t('mappentypen.berechnet.chip-nicht-mehr') : t('mappentypen.berechnet.chip', { paket: bPaket }));
   // Pflicht als Chip statt „*“ (#1213, C4).

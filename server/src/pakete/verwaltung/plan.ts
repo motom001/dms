@@ -12,6 +12,7 @@ import {
   type TeilPlan,
 } from '../../../../shared/src/pakete';
 import { type Archiv } from '../../../../shared/src/archiv';
+import { type FeldHerkunft } from '../../../../shared/src/feldherkunft';
 import { type Abdeckung, type Sprachangabe } from '../../../../shared/src/sprachpaket';
 import { type Mitkommt } from '../../../../shared/src/mitkommt';
 import type { UmbauEntscheidungen, UmbauPlan } from '../../../../shared/src/umbau';
@@ -48,6 +49,11 @@ export interface TypPlan {
   aenderungen?: TeilPlan[];
   /** Bei Update (#1658): Felder, die das Paket nicht mehr mitbringt – mit der Zahl der Mappen mit Wert. */
   entfaellt?: EntfallPlan[];
+  /**
+   * Bei Update (#1760): Felder, die das Paket mitbringt, deren Kennung am Typ aber schon einem anderen Paket gehört
+   * oder selbst angelegt ist – nicht übernommen.
+   */
+  fremdeFelder?: Array<{ key: string; label: string; herkunft: FeldHerkunft }>;
   /** Name schon vergeben (von einem anderen Typ) – mit Vorschlag. */
   konflikt: string | null;
   vorschlag: string | null;

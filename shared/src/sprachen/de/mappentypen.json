@@ -456,5 +456,7 @@
   "anzeige.eigene-organisation-feld": "„{feld}“ zeigt auf eine eigene Organisation",
   "editor.chip.eigene-organisation": "Merkmal: eigene Organisation",
   "editor.chip.schreibschutz": "nur mit Verwaltungsrecht änderbar",
-  "editor.platzhalter-allgemein": "Allgemein"
+  "editor.platzhalter-allgemein": "Allgemein",
+  "herkunft.chip-paket": "aus {paket}",
+  "herkunft.chip-selbst": "selbst angelegt"
 }

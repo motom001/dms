@@ -493,5 +493,7 @@
   "pakete.bietet-an.text": "Dieses Paket kann diese Tätigkeiten für Ablago übernehmen. Wer sie macht, stellst du unter „Wer macht das?“ ein.",
   "pakete.bietet-an.link": "Zu „Wer macht das?“",
   "pakete.bietet-an.macht": "macht es",
-  "pakete.bietet-an.macht-anderer": "macht {wer}"
+  "pakete.bietet-an.macht-anderer": "macht {wer}",
+  "pakete.update.fremd-paket": "„{feld}“ gehört zum Paket {paket} – nicht übernommen.",
+  "pakete.update.fremd-selbst": "„{feld}“ hast du selbst angelegt – nicht übernommen."
 }

@@ -2,7 +2,7 @@
  * Schritte beim Anlegen bzw. Ergänzen eines Pakets (#1278, Schritt 6a; vorher Teil von `legeIntern`): neue Typen,
  * Update vorhandener Typen, Ansichten, Vorgaben und Umbau. Die Reihenfolge bestimmt `legeIntern` in `anlegen.ts`.
  */
-import { type Feld, type Register } from '../../../../shared/src/model';
+import { type Feld, type Mappentyp, type Register } from '../../../../shared/src/model';
 import { type Anzeigeregel } from '../../../../shared/src/anzeige';
 import { typKennung } from '../../../../shared/src/kennungen';
 import { kinderVon, type Sicht } from '../../../../shared/src/sichten';
@@ -28,8 +28,17 @@ import {
   wiederfindenNeu,
 } from './update-neu';
 import { anzeige, type AnlegeLauf, typEingabe, vorgabeId, ziel, zieltypenIn } from './anlegen-lauf';
-import { genutzteOptionen, optionenSchreiben, schreibt, wendeTypUpdateAn } from './typ-update';
+import { genutzteOptionen, ohneFremdeFelder, optionenSchreiben, schreibt, wendeTypUpdateAn } from './typ-update';
 import { PaketErgaenzen } from './ergaenzen';
+
+/**
+ * Der vorhandene Typ (Update) und der Paket-Typ ohne fremde Felder – Konfliktprüfung (#1760): Felder, die einem anderen
+ * Paket gehören oder selbst angelegt sind, fasst das Update nicht an.
+ */
+function vorhandenOhneFremde(l: AnlegeLauf, roh: PaketTyp, p: TypPlan): { vorab: Mappentyp | undefined; paketTyp: PaketTyp } {
+  const vorab = p.vorhanden ? l.vorher.get(l.ids.get(roh.schluessel)!) : undefined;
+  return { vorab, paketTyp: vorab ? ohneFremdeFelder(roh, vorab, l.a.alt?.typStand?.[vorab.id]).paketTyp : roh };
+}
 
 /** Bringt das Update für einen vorhandenen Typ nichts mit (keine neuen Felder, Register, Angaben …)? */
 const nichtsNeu = (p: TypPlan, berechnetNeu: Map<string, string | null>, wahl: AnlegeLauf['typWahl']) =>
@@ -139,11 +148,11 @@ export abstract class PaketAnlegenSchritte extends PaketErgaenzen {
     for (const paketTyp of l.a.paket.typen) await this.ergaenzeTyp(l, paketTyp);
   }
 
-  private async ergaenzeTyp(l: AnlegeLauf, paketTyp: PaketTyp) {
+  private async ergaenzeTyp(l: AnlegeLauf, roh: PaketTyp) {
     const { m, ids, vorher, geaendert, abschnittRegister } = l;
-    const p = l.a.plan.typen.find((x) => x.schluessel === paketTyp.schluessel)!;
+    const p = l.a.plan.typen.find((x) => x.schluessel === roh.schluessel)!;
+    const { vorab, paketTyp } = vorhandenOhneFremde(l, roh, p);
     // Berechnete Felder (#1034): Das Update gilt auch für vorhandene Felder – neu berechnet oder nicht mehr.
-    const vorab = p.vorhanden ? vorher.get(ids.get(paketTyp.schluessel)!) : undefined;
     const berechnetNeu = vorab ? berechnetAenderung(paketTyp, vorab, m.id) : new Map<string, string | null>();
     if (!p.vorhanden || nichtsNeu(p, berechnetNeu, l.typWahl)) return;
     const aktuell = vorher.get(ids.get(paketTyp.schluessel)!)!;

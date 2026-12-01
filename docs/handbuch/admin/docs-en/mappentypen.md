@@ -296,6 +296,10 @@ With the update that brought the tick, Ablago set it on the fields it used to fi
 
 Ablago stores the values under the key, and the [interface](api.md) uses it. That's why it is fixed after the first save. You can change the label at any time.
 
+### Where a field comes from { #herkunft }
+
+For folder types from a [package](pakete.md), every field shows where it comes from: **from Basis** (or the package's name) or **added by you**. A package update only takes care of its own fields; it does not touch what you added yourself – not even if the package brings a field with the same key ([Folder types during an update](pakete.md#mappentypen-beim-update)). Keys are never renamed. Your own folder types show nothing here, since everything there was added by you.
+
 ### Links: connecting folders { #verweise-mappen-verbinden }
 
 A field of the field kind **Link** points to folders of another folder type (or the same one – that's how hierarchies such as house → heating → heat pump arise). Choose:
