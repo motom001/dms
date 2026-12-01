@@ -38,13 +38,16 @@ export function namenVon(zt: Mappentyp, gruppen: readonly string[][]): Array<Pic
   return [...new Set([...eigene, ...dazu.map((x) => x.trim())])].map((name) => ({ id: zt.id, name }));
 }
 
-/** Beleg „Woran man ihn erkennt“ je Kandidat (#1673): viele seiner Wörter im Dokument – auch ohne abgelegte Mappen. */
+/**
+ * Beleg „Woran man ihn erkennt“ je Kandidat (#1673): viele seiner Angaben im Dokument oder eine der Dokumentarten vom
+ * Anfang (#1793) – auch ohne abgelegte Mappen.
+ */
 export function perErkennbar(text: string, ziele: Mappentyp[]): Beleg[] {
   const erg: Beleg[] = [];
   for (const zt of ziele) {
     if (!zt.erkennbarAn?.trim()) continue;
-    const { gefunden, von } = erkennbarImText(zt.erkennbarAn, text);
-    const s = erkennbarSicherheit(gefunden, von);
+    const { gefunden, von, dokumentart } = erkennbarImText(zt.erkennbarAn, text);
+    const s = erkennbarSicherheit(gefunden, von, dokumentart);
     if (s > 0) erg.push({ typId: zt.id, weg: 'erkennbar', sicherheit: s, gefunden, von });
   }
   return erg;
