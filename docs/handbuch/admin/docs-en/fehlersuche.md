@@ -113,6 +113,8 @@ In addition, each missing tool appears as a message on the start page of the wor
 
 **Remedy:** with the official image (`ghcr.io/motom001/dms` or `dms-komplett`) nothing is missing. A tool can practically only be missing with your own, incomplete image or an installation without a container. Then the programs belong in it: on Alpine `apk add poppler-utils qpdf fontconfig font-liberation font-dejavu`, on Debian and Ubuntu `apt install poppler-utils qpdf fonts-liberation fonts-dejavu-core`. Then restart Ablago or press **Check again**.
 
+**Narrow characters in the original:** Some PDFs specify their own character widths for fonts they do not embed, such as a “1” half as wide as the other digits. With the fallback font, the wider “1” would then cover the following full stop (“0107.2012” instead of “01.07.2012”). Ablago therefore draws such characters at the width of the original for page images, thumbnails and the archive version; the original and the text layer stay unchanged. Archive versions and thumbnails created before are regenerated once in the background after the update; the history gives “fallback fonts too wide” as the reason.
+
 ## Start page: "Ablago could not start" { #start-datenbank }
 
 If the start fails, the page at Ablago's address gives the reason in plain language and below it what you can do. The exact message is in the [container log](#container-logs). After about 5 minutes the container exits and Docker restarts it (`restart: unless-stopped`) – a temporary problem thus resolves itself.

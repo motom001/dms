@@ -9,7 +9,7 @@ import type { ArchivAblage, ArchivAnbindung, Archivfassung } from '../dateien/ar
 import { Fachfehler } from '../grundlagen/fehler';
 import type { Kern, Zugriff } from '../kern';
 import { liesPdfA, seitenGroessen, textebeneWoerter } from '../pdf';
-import { nichtEingebettet, pruefeSchriften } from '../dateien/ersatzschriften';
+import { breitenAbweichung, nichtEingebettet, pruefeSchriften } from '../dateien/ersatzschriften';
 import { protokoll } from '../protokoll/protokoll';
 import type { Repo } from '../repo';
 import { t } from '../sprache/sprache';
@@ -40,6 +40,11 @@ export interface ArchivfassungAnschluss {
  * (bis zu welchem Prüfwert geprüft, wie viele neu, wann fertig), damit es nach einem Neustart weitergeht.
  */
 const SCHRIFT_NACHLAUF = 'schrift_nachlauf';
+/**
+ * Zweite einmalige Reparatur (#1697): PDFs, deren Ersatzschriften zu breit gezeichnet wurden (eine breite „1“ überdeckte
+ * den folgenden Punkt), bekommen Archivfassung und Vorschaubild neu – erst, wenn die erste Reparatur fertig ist.
+ */
+const BREITEN_NACHLAUF = 'schrift_breiten_nachlauf';
 /** Je Lauf höchstens so viele PDFs prüfen (`pdffonts`) … */
 const SCHRIFT_STAPEL = 100;
 /** … und höchstens so viele neu anstoßen – die Archivfassung rechnet jede Seite mit 300 dpi. */
@@ -47,6 +52,18 @@ export const SCHRIFT_NEU_JE_LAUF = 10;
 /** Pause vor jedem geprüften PDF (Raspberry Pi). */
 const SCHRIFT_PAUSE_MS = 500;
 const SCHRIFT_LOG = protokoll.modul('archivfassung');
+export interface NachlaufOptionen {
+  pruefe?: () => Promise<boolean | undefined>;
+  pauseMs?: number;
+}
+/** Was eine einmalige Reparatur sucht (Schriften, die das PDF betreffen) und was sie dazu schreibt. */
+interface NachlaufArt {
+  erkenne: (pdf: Buffer) => Promise<string[] | null>;
+  grund: string;
+  beginn: string;
+  ende: string;
+  eins: string;
+}
 export interface SchriftNachlaufStand {
   bis: string;
   geprueft: number;
@@ -116,14 +133,38 @@ export class DokumentArchivfassung {
    * bisherige erst, wenn sie die Prüfung besteht (`setze`); die Historie nennt den Grund. Seitenbilder liegen nur im
    * Arbeitsspeicher und entstehen nach dem Neustart ohnehin neu. Liefert den Stand oder null (nichts zu tun).
    */
-  async schriftNachlauf(o: { pruefe?: () => Promise<boolean | undefined>; pauseMs?: number } = {}): Promise<SchriftNachlaufStand | null> {
+  schriftNachlauf(o: NachlaufOptionen = {}): Promise<SchriftNachlaufStand | null> {
+    return this.nachlauf(SCHRIFT_NACHLAUF, o, {
+      erkenne: nichtEingebettet,
+      grund: t('pakete.archiv.grund.schriften'),
+      beginn: 'Archivfassungen und Vorschaubilder von PDFs mit nicht eingebetteten Schriften werden einmalig neu erzeugt (#1329)',
+      ende: 'PDFs mit nicht eingebetteten Schriften: einmalige Neuerzeugung abgeschlossen (#1329)',
+      eins: 'PDF mit nicht eingebetteten Schriften: neu erzeugt',
+    });
+  }
+
+  /**
+   * Zweite einmalige Reparatur (#1697, Zeitplan, nach `schriftNachlauf`): PDFs, bei denen Ersatzschriften breiter sind
+   * als das Original (`breitenAbweichung`), bekommen Archivfassung und Vorschaubild neu – jetzt in der Breite des
+   * Originals. Wie oben gedrosselt; liefert den Stand oder null.
+   */
+  breitenNachlauf(o: NachlaufOptionen = {}): Promise<SchriftNachlaufStand | null> {
+    return this.nachlauf(BREITEN_NACHLAUF, o, {
+      erkenne: breitenAbweichung,
+      grund: t('pakete.archiv.grund.schriftbreiten'),
+      beginn: 'Archivfassungen und Vorschaubilder von PDFs mit zu breiten Ersatzschriften werden einmalig neu erzeugt (#1697)',
+      ende: 'PDFs mit zu breiten Ersatzschriften: einmalige Neuerzeugung abgeschlossen (#1697)',
+      eins: 'PDF mit zu breiten Ersatzschriften: neu erzeugt',
+    });
+  }
+
+  private async nachlauf(schluessel: string, o: NachlaufOptionen, art: NachlaufArt): Promise<SchriftNachlaufStand | null> {
     const e = this.kern.einstellungen;
-    const alt = e ? ((await e.lies(SCHRIFT_NACHLAUF)) as SchriftNachlaufStand | null) : null;
+    const alt = e ? ((await e.lies(schluessel)) as SchriftNachlaufStand | null) : null;
     if (!e || alt?.fertig) return null;
     if ((await (o.pruefe ?? pruefeSchriften)().catch(() => undefined)) !== true) return null;
     const stand: SchriftNachlaufStand = alt ?? { bis: '', geprueft: 0, neu: 0, seit: new Date().toISOString() };
-    if (!alt)
-      SCHRIFT_LOG.info('Archivfassungen und Vorschaubilder von PDFs mit nicht eingebetteten Schriften werden einmalig neu erzeugt (#1329)');
+    if (!alt) SCHRIFT_LOG.info(art.beginn);
     const jeSha = new Map<string, Dokument[]>();
     for (const d of await this.repo.dokumenteMitTyp(['application/pdf'])) {
       if (d.sha256 > stand.bis) jeSha.set(d.sha256, [...(jeSha.get(d.sha256) ?? []), d]);
@@ -141,41 +182,38 @@ export class DokumentArchivfassung {
         });
       stand.bis = sha;
       stand.geprueft++;
-      if (await this.schriftNeu(sha, jeSha.get(sha)!)) {
+      if (await this.schriftNeu(sha, jeSha.get(sha)!, art)) {
         neu++;
         stand.neu++;
       }
     }
     if (n >= offen.length) {
       stand.fertig = new Date().toISOString();
-      SCHRIFT_LOG.info('PDFs mit nicht eingebetteten Schriften: einmalige Neuerzeugung abgeschlossen (#1329)', {
-        geprueft: stand.geprueft,
-        neu: stand.neu,
-      });
+      SCHRIFT_LOG.info(art.ende, { geprueft: stand.geprueft, neu: stand.neu });
     }
-    await e.schreibe(SCHRIFT_NACHLAUF, stand);
+    await e.schreibe(schluessel, stand);
     return stand;
   }
 
-  /** Eine Datei: Bettet sie Schriften nicht ein, Archivfassung (nur eine eigene) und Vorschaubild neu anstoßen. */
-  private async schriftNeu(sha: string, docs: Dokument[]): Promise<boolean> {
-    const fehlt = await this.kern.liesGanz(sha).then(
-      (b) => nichtEingebettet(b),
+  /** Eine Datei: Trifft der Fund zu, Archivfassung (nur eine eigene) und Vorschaubild neu anstoßen. */
+  private async schriftNeu(sha: string, docs: Dokument[], art: NachlaufArt): Promise<boolean> {
+    const fund = await this.kern.liesGanz(sha).then(
+      (b) => art.erkenne(b),
       () => null,
     );
-    if (!fehlt?.length) return false;
+    if (!fund?.length) return false;
     const info = await this.archiv?.info(sha);
     const archiv =
       !!info &&
       !info.imOriginal &&
-      (await this.archiv!.anfordern(docs[0], { neu: true, grund: t('pakete.archiv.grund.schriften') }).catch((x: Error) => {
+      (await this.archiv!.anfordern(docs[0], { neu: true, grund: art.grund }).catch((x: Error) => {
         SCHRIFT_LOG.warn('Archivfassung nicht neu angefordert', { dokument: docs[0].id, fehler: x.message });
         return false;
       }));
     const bild = (this.vorschau?.neuErzeugen(docs) ?? 0) > 0;
-    SCHRIFT_LOG.info('PDF mit nicht eingebetteten Schriften: neu erzeugt', {
+    SCHRIFT_LOG.info(art.eins, {
       dokument: docs[0].id,
-      schriften: fehlt.slice(0, 10),
+      schriften: fund.slice(0, 10),
       archivfassung: archiv,
       vorschaubild: bild,
     });

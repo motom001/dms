@@ -2,7 +2,7 @@ import { execFile, werkzeugOrdner, liesWerkzeugDatei, schreibeWerkzeugDatei, wer
 import { rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { Fachfehler } from '../grundlagen/fehler';
-import { merkeSchriftfehler } from './ersatzschriften';
+import { merkeSchriftfehler, renderKopie } from './ersatzschriften';
 import type { SeitenWahl } from '../pdf';
 import { t } from '../sprache/sprache';
 import { anteilVon } from '../zwischenspeicher/zwischenspeicher';
@@ -118,7 +118,8 @@ export async function popplerSeiten(inhalt: Buffer): Promise<Buffer[]> {
   const dir = await werkzeugOrdner('dms-seiten-');
   try {
     const pdf = join(dir, 'datei.pdf');
-    await schreibeWerkzeugDatei(pdf, inhalt);
+    // Ersatzschriften in der Breite des Originals (#1697).
+    await schreibeWerkzeugDatei(pdf, await renderKopie(inhalt));
     await starte(
       'pdftoppm',
       [

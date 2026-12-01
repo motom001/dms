@@ -9,12 +9,17 @@
  * - `merkeSchriftfehler()`: Meldet poppler beim Rendern „Couldn't find a font“, gilt das ebenso (bis „Erneut prüfen“).
  * - `nichtEingebettet()`: Hat ein PDF Schriften, die es nicht einbettet? (`pdffonts`) – für die einmalige Reparatur
  *   des Bestands nach dem Update (`DokumentArchivfassung.schriftNachlauf` in `dokumente/archivfassung.ts`).
+ * - `renderKopie()` (#1697): Vor jedem Rendern bekommen nicht eingebettete Schriften, deren Ersatz viel breiter wäre als
+ *   das Original, Glyphen in der Breite des Originals (`pdf/ersatzbreiten.ts`) – sonst überdeckt etwa eine breite „1“
+ *   den folgenden Punkt. Die Ersatzschriften (Liberation) sucht `ersatzDateien()` mit fontconfig.
  */
 import { execFile, werkzeugOrdner, schreibeWerkzeugDatei } from '../prozesse/hintergrund';
+import { createHash } from 'node:crypto';
 import { rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { protokoll } from '../protokoll/protokoll';
 import { AUSGABE_KLEIN } from '../grundlagen/grenzen';
+import { passeErsatzBreitenAn, type ErsatzDateien, type ErsatzSchnitt } from '../pdf';
 
 // Rendern von Seiten- und Vorschaubildern: im Protokoll beim Modul „vorschau“.
 const log = protokoll.modul('vorschau');
@@ -147,4 +152,86 @@ export function leseFontliste(aus: string): string[] {
     );
   }
   return [...namen];
+}
+
+/* ---------- Ersatzschriften in der Breite des Originals (#1697) ---------- */
+
+/** fontconfig-Muster je Schnitt: die metrisch passenden Liberation-Schriften aus dem Image. */
+const MUSTER: Record<ErsatzSchnitt, string> = {
+  'sans-normal': 'Liberation Sans:style=Regular',
+  'sans-fett': 'Liberation Sans:style=Bold',
+  'sans-kursiv': 'Liberation Sans:style=Italic',
+  'sans-fettkursiv': 'Liberation Sans:style=Bold Italic',
+  'serif-normal': 'Liberation Serif:style=Regular',
+  'serif-fett': 'Liberation Serif:style=Bold',
+  'serif-kursiv': 'Liberation Serif:style=Italic',
+  'serif-fettkursiv': 'Liberation Serif:style=Bold Italic',
+  'mono-normal': 'Liberation Mono:style=Regular',
+  'mono-fett': 'Liberation Mono:style=Bold',
+  'mono-kursiv': 'Liberation Mono:style=Italic',
+  'mono-fettkursiv': 'Liberation Mono:style=Bold Italic',
+};
+
+/** Eine Schriftdatei über fc-match; nur TrueType-Dateien der gesuchten Familie, sonst null. */
+function fcMatch(muster: string): Promise<string | null> {
+  return new Promise((ok) => {
+    execFile('fc-match', ['-f', '%{file}\n%{family}', muster], { timeout: 10_000, maxBuffer: AUSGABE_KLEIN }, (e, out) => {
+      const [datei, familie] = String(out ?? '').split('\n');
+      ok(!e && /\.ttf$/i.test(datei ?? '') && (familie ?? '').includes(muster.split(':')[0]) ? datei : null);
+    });
+  });
+}
+
+let dateien: Promise<ErsatzDateien> | null = null;
+/** Die Ersatzschriften je Schnitt, einmal je Prozess gesucht; leer ohne fontconfig oder ohne Liberation. */
+export function ersatzDateien(): Promise<ErsatzDateien> {
+  dateien ??= Promise.all(
+    (Object.entries(MUSTER) as Array<[ErsatzSchnitt, string]>).map(async ([s, m]) => [s, await fcMatch(m)] as const),
+  ).then((l) => Object.fromEntries(l.filter(([, d]) => d)) as ErsatzDateien);
+  return dateien;
+}
+
+/** Größer wird keine Kopie zum Rendern angelegt – große PDFs sind fast immer Scans mit eingebetteten Schriften. */
+const KOPIE_MAX_BYTES = 30 * 1024 * 1024;
+/** Zuletzt angepasste PDFs (Archivfassung und Texterkennung rendern Seite für Seite). */
+const kopien = new Map<string, Promise<Buffer>>();
+const KOPIEN_MAX = 4;
+
+/**
+ * Das PDF, wie poppler es rendern soll: das Original oder – wenn Ersatzschriften dort zu breit wären – eine Kopie mit
+ * Glyphen in der Breite des Originals. Scheitert die Anpassung, bleibt es beim Original.
+ */
+export function renderKopie(pdf: Buffer): Promise<Buffer> {
+  // Ohne Schriften (reine Scans ohne Textebene) gibt es nichts anzupassen.
+  if (pdf.length > KOPIE_MAX_BYTES || (!pdf.includes('/Font') && !pdf.includes('/ObjStm'))) return Promise.resolve(pdf);
+  const sha = createHash('sha256').update(pdf).digest('hex');
+  let p = kopien.get(sha);
+  if (!p) {
+    p = ersatzDateien()
+      .then((d) => (d['sans-normal'] ? passeErsatzBreitenAn(pdf, d) : null))
+      .then(
+        (r) => {
+          if (!r) return pdf;
+          log.info('Ersatzschriften in der Breite des Originals gezeichnet (#1697)', { schriften: r.schriften.slice(0, 10) });
+          return Buffer.from(r.pdf);
+        },
+        (e: Error) => {
+          log.warn('Ersatzschriften nicht angepasst – gerendert wird das Original (#1697)', { fehler: e.message });
+          return pdf;
+        },
+      );
+    kopien.set(sha, p);
+    while (kopien.size > KOPIEN_MAX) kopien.delete(kopien.keys().next().value!);
+  }
+  return p;
+}
+
+/**
+ * Welche nicht eingebetteten Schriften des PDFs mit ihrem Ersatz zu breit gezeichnet würden (#1697) – leer, wenn keine;
+ * null ohne Ersatzschriften oder wenn das PDF nicht lesbar ist. Für die einmalige Reparatur des Bestands.
+ */
+export async function breitenAbweichung(pdf: Buffer): Promise<string[] | null> {
+  const d = await ersatzDateien();
+  if (!d['sans-normal']) return null;
+  return (await passeErsatzBreitenAn(pdf, d))?.schriften ?? [];
 }

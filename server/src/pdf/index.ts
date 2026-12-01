@@ -19,6 +19,7 @@
  * - `notfallblatt.ts`  Notfallblatt in Ablago-Optik (#106, #814)
  * - `brief.ts`        Brief aus einer Text-Vorlage (#1040), getaggt, im Aufbau ähnlich DIN 5008
  * - `anzeige.ts`       bereinigte Kopie für die Anzeige im Browser (#639)
+ * - `ersatzbreiten.ts` Kopie zum Rendern: Ersatzschriften in der Breite des Originals (#1697)
  * - `erechnung.ts`     eingebettete E-Rechnung (ZUGFeRD/Factur-X) aus dem PDF holen (#1043)
  * - `demo-dokumente.ts` Demo-Dokumente für Wachstumstests (#248)
  * - `schrift.ts`      Noto Sans als eingebettete Teilmenge für alle eigenen PDFs (#826), Ersatzzeichen für Fehlendes
@@ -37,6 +38,7 @@ import type * as E from './export';
 import type * as Au from './aufkleber';
 import type * as Ar from './archiv';
 import type * as An from './anzeige';
+import type * as Eb from './ersatzbreiten';
 import type * as Nf from './notfallblatt';
 import type * as Br from './brief';
 import { TEXTSATZ_ZEIT_MS } from '../grundlagen/grenzen';
@@ -95,6 +97,9 @@ export const textebeneWoerter = (...a: A<typeof Ar.textebeneWoerter>) => arbeite
 /** Seitenzahl und Seitengrößen ohne Wörter (#1445): nur pdfinfo, darum nicht im Arbeiter. */
 export { seitenGroessen } from './seitengroessen';
 export const bereinigePdf = (...a: A<typeof An.bereinigePdf>) => arbeite('bereinigePdf', ...a);
+/** Ersatzschriften in der Breite des Originals (#1697): Kopie nur zum Rendern, null ohne Änderung. */
+export const passeErsatzBreitenAn = (...a: A<typeof Eb.passeErsatzBreitenAn>) => arbeite('passeErsatzBreitenAn', ...a);
+export type { ErsatzDateien, ErsatzSchnitt } from './ersatzbreiten';
 /** E-Rechnung (#1043): XML aus dem PDF-Anhang (ZUGFeRD/Factur-X), mit Grenzen; null ohne. */
 export const eingebetteteERechnung = (...a: A<typeof Er.eingebetteteERechnung>) => arbeite('eingebetteteERechnung', ...a);
 export type { PdfaBefund } from './archiv';

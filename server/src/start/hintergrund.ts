@@ -172,11 +172,13 @@ export async function starteHintergrund(bisher: Bisher) {
     });
     // Schriften (#1329): einmalig nach dem Update Archivfassungen und Vorschaubilder von PDFs mit nicht eingebetteten
     // Schriften neu erzeugen – gedrosselt, je Lauf ein kleiner Stapel; danach nur noch ein Blick in die Einstellung.
+    // Ist das fertig, folgen einmalig PDFs mit zu breiten Ersatzschriften (#1697).
     wiederkehrend('schrift-nachlauf', 10 * 60_000, () => {
       if (wartung.aktiv || wiederherstellung.laeuft()) return;
-      void nurEiner('schrift-nachlauf', () => dienst.dokumentArchiv.schriftNachlauf()).catch((e) =>
-        log.warn('PDFs mit nicht eingebetteten Schriften nicht neu erzeugt', { fehler: (e as Error).message }),
-      );
+      void nurEiner(
+        'schrift-nachlauf',
+        async () => (await dienst.dokumentArchiv.schriftNachlauf()) ?? (await dienst.dokumentArchiv.breitenNachlauf()),
+      ).catch((e) => log.warn('PDFs mit nicht eingebetteten Schriften nicht neu erzeugt', { fehler: (e as Error).message }));
     });
     // Abgelaufenes aus dem Kurzzustand (#744) wegräumen – Fehlversuche, Tickets, Merker.
     wiederkehrend(

@@ -158,6 +158,7 @@
   "archiv.historie": "{typ} → {pdfa} ({paket})",
   "archiv.historie.neu": "Archivfassung neu erzeugt ({grund}): {typ} → {pdfa} ({paket})",
   "archiv.grund.schriften": "fehlende Schriften",
+  "archiv.grund.schriftbreiten": "zu breite Ersatzschriften",
   "archiv.ohne": "Archivfassung durch Paket {paket}: {grund}",
   "archiv.ohne-grund": "keine Archivfassung geliefert",
   "archiv.fehlgeschlagen": "Archivfassung durch Paket {paket} fehlgeschlagen: {grund}",
