@@ -44,7 +44,10 @@ export interface TrefferQuelle {
   ziel: Mappentyp;
   sicht?: string;
   eigeneText: string;
-  quelle?: (suche: string) => Promise<{ mappen: Array<Pick<Mappe, 'id' | 'titel' | 'typId'>>; gesamt: number }>;
+  /** Eigene Vorschläge; `jeTyp` (#1690): Treffer je Mappentyp insgesamt, für „Weitere anzeigen (…)“ je Gruppe. */
+  quelle?: (
+    suche: string,
+  ) => Promise<{ mappen: Array<Pick<Mappe, 'id' | 'titel' | 'typId'>>; gesamt: number; jeTyp?: Record<string, number> }>;
   mehrere: boolean;
   alleIds: string;
   /** Reihenfolge der Auswahl (#1671): Einstellung des Verweisfelds; fehlt = Titel aufsteigend in natürlicher Reihenfolge. */
@@ -58,6 +61,7 @@ export interface TrefferQuelle {
 export function useTreffer({ offen, eingabe, ziel, sicht, eigeneText, quelle, mehrere, alleIds, reihenfolge }: TrefferQuelle) {
   const [treffer, setTreffer] = useState<Mappe[] | null>(null);
   const [gesamt, setGesamt] = useState(0);
+  const [anzahlJeTyp, setAnzahlJeTyp] = useState<Record<string, number> | undefined>();
   const { spalte, absteigend } = auswahlSortierung(reihenfolge);
   useEffect(() => {
     if (!offen) return;
@@ -74,7 +78,7 @@ export function useTreffer({ offen, eingabe, ziel, sicht, eigeneText, quelle, me
           }),
         );
       (quelle
-        ? (quelle(eingabe.trim()) as Promise<{ mappen: Mappe[]; gesamt: number }>)
+        ? (quelle(eingabe.trim()) as Promise<{ mappen: Mappe[]; gesamt: number; jeTyp?: Record<string, number> }>)
         : !sicht && mehrere
           ? jeTyp()
           : mappenApi.seite(sicht ?? `typ:${ziel.id}`, 0, mehrere ? 30 : 20, eingabe.trim(), { eigene: eigen, sortierung })
@@ -83,6 +87,7 @@ export function useTreffer({ offen, eingabe, ziel, sicht, eigeneText, quelle, me
           if (aktuell) {
             setTreffer(s.mappen);
             setGesamt(s.gesamt);
+            setAnzahlJeTyp((s as { jeTyp?: Record<string, number> }).jeTyp);
           }
         })
         .catch(() => aktuell && setTreffer([]));
@@ -92,7 +97,7 @@ export function useTreffer({ offen, eingabe, ziel, sicht, eigeneText, quelle, me
       clearTimeout(timer);
     };
   }, [offen, eingabe, ziel.id, sicht, eigeneText, quelle, mehrere, alleIds, spalte, absteigend]);
-  return { treffer, gesamt };
+  return { treffer, gesamt, jeTyp: anzahlJeTyp };
 }
 
 /** Passen die gewählten Mappen noch zu den Werten dieser Mappe (#173, #886)? Mit Grund (#887), schon vor dem Speichern. */

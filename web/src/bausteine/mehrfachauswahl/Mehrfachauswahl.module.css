@@ -7,6 +7,8 @@
 .eingabe { width: 100%; padding-left: 32px; }
 @media (pointer: coarse) { .eingabe { min-height: 44px; } }
 :global(.wahlliste) .neu { margin-top: 4px; border-top: 1px solid var(--linie); border-radius: 0 0 6px 6px; }
+/* „Weitere anzeigen (…)“ einer Gruppe (#1690): leise wie ein Verweis, damit es nicht wie ein Treffer aussieht. */
+:global(.wahlliste) .mehr { color: var(--leise); font-size: calc(13px * var(--skala, 1)); }
 :global(.wahlliste) .neu + .neu { margin-top: 0; border-top: 0; border-radius: 6px; }
 /* Am Handy jede Option mit 44 px Tippfläche (D6), auch die Einträge zum Anlegen. */
 @media (pointer: coarse) { :global(.wahlliste) .option { min-height: 44px; } }

@@ -129,7 +129,7 @@ If none of the suggestions fits, search for the folder type in the search box. O
 
 ![“Existing folder”: the electricity contract as a suggestion, the short view below](bilder/post-vorhanden.png)
 
-**Existing folder:** **Search folders …** searches all folder types that documents fit into – you don’t have to choose a type first. The folders Ablago found again in the letter, e.g. by sender, contract or customer number, appear as **Suggestions** (the same recognition as for [automatic assignment](#automatisch-zugeordnet)). Once chosen, a short view shows the folder – type, title, a few details and which tab the documents go into. **Put it into "…"** puts the post there; then, too, [the post becomes the folder](#post-auflosen).
+**Existing folder:** **Search folders …** searches all folder types that documents fit into – you don’t have to choose a type first. The folders Ablago found again in the letter, e.g. by sender, contract or customer number, appear as **Suggestions** (the same recognition as for [automatic assignment](#automatisch-zugeordnet)). The search results are grouped by folder type, each heading with a count: organisations, people, accounts and contracts first, then documents such as bank statements. You see three per type; **Show more** shows the rest. Once chosen, a short view shows the folder – type, title, a few details and which tab the documents go into. **Put it into "…"** puts the post there; then, too, [the post becomes the folder](#post-auflosen).
 
 **Just mark as done:** Nothing is deleted. The post leaves *New post* and stays under *Post* with status *Done*. **Done** confirms this; the page then shows the next post. In the post itself (**Open as post**), **New again** resets it if there is something to do after all.
 
