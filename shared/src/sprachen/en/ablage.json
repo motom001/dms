@@ -1346,6 +1346,8 @@
   "uebernehmen.wohin": "Where does this belong?",
   "uebernehmen.ziel.neu": "New folder",
   "uebernehmen.ziel.vorhanden": "Existing folder",
+  "uebernehmen.was-haengt-daran": "What is linked to it?",
+  "uebernehmen.haengt-nichts": "– nothing else",
   "uebernehmen.ziel.erledigen": "Just mark as done",
   "uebernehmen.vorschlaege": "Suggestions",
   "uebernehmen.kein-typ-vorschlag": "Ablago did not recognise a matching folder type – search for it above.",

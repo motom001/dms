@@ -200,7 +200,7 @@ rauchtest(
   },
 );
 
-// #1690: Treffer unter „Vorhandene Mappe“ je Mappentyp, Stammdaten zuerst, je Typ drei und „Weitere anzeigen (…)“.
+// #1690, #1691: Treffer unter „Vorhandene Mappe“ je Mappentyp, Stammdaten zuerst, je Typ drei und „Weitere anzeigen (…)“.
 rauchtest('Dokument übernehmen: Treffer nach Art gruppiert, Stammdaten zuerst (#1690)', { als: LENA }, async (s) => {
   const verwaltung = await sitzung(LENA);
   await api('POST', '/api/konto/verwaltung', { cookie: verwaltung, body: { passwort: LENA.passwort } });
@@ -216,10 +216,10 @@ rauchtest('Dokument übernehmen: Treffer nach Art gruppiert, Stammdaten zuerst (
   const verweis = { key: 'bank', label: 'Bank', typ: 'referenz', zielTypen: [bank.id] };
   const depot = await typ('Rauchdepot', [verweis]);
   const auszug = await typ('Rauchauszug', [verweis]);
-  const lege = (typId, titel) => api('POST', '/api/mappen', { cookie: verwaltung, body: { typId, werte: { name: titel } } });
-  for (let i = 1; i <= 5; i++) await lege(auszug.id, `Zebrabank Auszug ${i}`);
-  await lege(depot.id, 'Zebrabank Depot');
-  await lege(bank.id, 'Zebrabank');
+  const lege = async (typId, werte) => (await api('POST', '/api/mappen', { cookie: verwaltung, body: { typId, werte } })).daten;
+  const zebra = await lege(bank.id, { name: 'Zebrabank' });
+  for (let i = 1; i <= 5; i++) await lege(auszug.id, { name: `Zebrabank Auszug ${i}`, bank: zebra.id });
+  await lege(depot.id, { name: 'Zebrabank Depot', bank: zebra.id });
   const brief = await eigenePost('Brief Zebrabank Beispiel', ['Brief Zebrabank Beispiel']);
   await s.goto(BASIS + `/ablage/eingang/${brief.id}`);
   await s.waitForURL(new RegExp(`/${brief.id}/uebernehmen$`));
@@ -238,6 +238,26 @@ rauchtest('Dokument übernehmen: Treffer nach Art gruppiert, Stammdaten zuerst (
   assert.equal(await liste.getByRole('group', { name: 'Rauchauszug (5)' }).getByRole('option').count(), 5);
   await s.keyboard.press('ArrowDown');
   await s.keyboard.press('Enter');
+  await mappe.getByRole('button', { name: 'Zu „Zebrabank“ legen' }).waitFor();
+  // #1691: „Was hängt daran?“ – Depot und Auszüge der Bank als Baum, direkt als Ziel wählbar (zweiter Klick).
+  const baum = mappe.getByRole('tree', { name: 'Was hängt daran?' });
+  // Sechs Mappen zeigen auf die Bank: fünf stehen da, darunter „Weitere anzeigen (1)“.
+  await baum.getByRole('treeitem', { name: 'Weitere anzeigen (1)' }).click();
+  await baum.getByRole('treeitem', { name: /Zebrabank Depot/ }).waitFor();
+  assert.equal(await baum.getByRole('treeitem', { name: /Zebrabank Auszug/ }).count(), 5);
+  // Tastatur: erster Eintrag per Tab erreichbar, Pfeil runter wandert, Enter wählt.
+  const erster = baum.getByRole('treeitem').first();
+  await erster.focus();
+  await s.keyboard.press('ArrowDown');
+  const zweiter = await baum.getByRole('treeitem').nth(1).innerText();
+  await s.keyboard.press('Enter');
+  const titel = zweiter.replace(/^[▸▾]\s*/, '').split('·')[0].trim();
+  await mappe.getByRole('button', { name: `Zu „${titel}“ legen` }).waitFor();
+  // Der Baum zeigt jetzt die Nachbarn der neuen Wahl – die Bank, zurück in einem Klick.
+  await mappe
+    .getByRole('tree', { name: 'Was hängt daran?' })
+    .getByRole('treeitem', { name: /^Zebrabank · / })
+    .click();
   await mappe.getByRole('button', { name: 'Zu „Zebrabank“ legen' }).waitFor();
 });
 
