@@ -119,7 +119,7 @@ Which image tag (the same applies to `ghcr.io/motom001/dms-komplett`):
 | `:<version>` | exactly this version, e.g. `:0.290.14` from the [releases](https://github.com/motom001/dms/releases) | anyone who decides when to update |
 | `:main` | every state of `main`, even without a release | for testing only |
 
-Without a tag, Docker uses `:latest`. Don't mix them up: the “Latest” marker on the releases on GitHub is on the stable version (`:stabil`), the image tag `:latest` on the newest. Everything else is in the administrator manual under [Setup and operation](https://help.ablago.app/admin/aktuell/en/installation/) and [Updating and backing up](https://help.ablago.app/admin/aktuell/en/aktualisieren/#image-tag).
+Without a tag, Docker uses `:latest`. Don't mix them up: the “Latest” marker on the releases on GitHub is on the stable version (`:stabil`, “(stabil)” in its title), the image tag `:latest` on the newest. Everything else is in the administrator manual under [Setup and operation](https://help.ablago.app/admin/aktuell/en/installation/) and [Updating and backing up](https://help.ablago.app/admin/aktuell/en/aktualisieren/#image-tag).
 
 ## Security and openness
 

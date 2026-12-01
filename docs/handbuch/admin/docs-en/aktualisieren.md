@@ -64,7 +64,7 @@ Without a tag (e.g. `docker pull ghcr.io/motom001/dms`), Docker uses `:latest`. 
 
 !!! note "Two different “Latest”"
     - The **image tag `:latest`** points to the **most recently released** version. It moves with every release.
-    - The **“Latest” marker on the [releases on GitHub](https://github.com/motom001/dms/releases)** is on the **stable** version, the same as `:stabil`. The notice about a new version in the workbench follows it.
+    - The **“Latest” marker on the [releases on GitHub](https://github.com/motom001/dms/releases)** is on the **stable** version, the same as `:stabil`. Its title therefore ends in “(stabil)”, e.g. “Ablago v0.339.0 (stabil)”. The notice about a new version in the workbench follows it.
 
     Between two weekly runs, the two therefore usually point to different versions.
 
