@@ -4,6 +4,8 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
 import { gleicherStand, istGeaendert, leistenknoepfe, verwerfenSchritt } from '../../shared/src/entwurf';
+import { registriereEnglisch } from '../../shared/src/englisch';
+import { setzeSprache } from '../../shared/src/sprache';
 
 describe('Entwurf in Werkbank-Formularen (#370)', () => {
   it('Vergleich: Schlüsselreihenfolge egal, undefined = fehlt, Listen in Reihenfolge', () => {
@@ -58,6 +60,19 @@ describe('Entwurf in Werkbank-Formularen (#370)', () => {
       true,
       'z. B. fehlende Paket-Einstellungen',
     );
+  });
+
+  it('Hauptknopf in der Sprache der Oberfläche, auch das Verb (englisch nicht „View anlegen“)', () => {
+    registriereEnglisch();
+    setzeSprache('en');
+    try {
+      assert.equal(leistenknoepfe({ neu: true, geaendert: true }, 'View').haupt.text, 'Create View');
+      assert.equal(leistenknoepfe({ neu: false, geaendert: true }, 'View').haupt.text, 'Save View');
+      assert.equal(leistenknoepfe({ neu: true, geaendert: true }).haupt.text, 'Create');
+      assert.equal(leistenknoepfe({ neu: false, geaendert: true }).haupt.text, 'Save');
+    } finally {
+      setzeSprache('de');
+    }
   });
 
   it('alle Werkbank-Formulare nutzen die gemeinsame Speicherleiste', () => {
