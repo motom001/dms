@@ -1,7 +1,6 @@
 import type { ErstellenStand, PaketEntwurf, PaketPruefung } from '../../../../shared/src/paketerstellung';
 import { gebietsschema } from '../../../../shared/src/sprache';
-import { Knopf, KnopfLink } from '../../bausteine';
-import { Symbol } from '../../Symbol';
+import { Knopf, KnopfLink, Schrittleiste as SchrittleisteBaustein } from '../../bausteine';
 import { t, tn } from '../../sprache';
 import { groesse, type ErstellenZustand } from './zustand';
 
@@ -24,28 +23,9 @@ const SCHRITTE = [
 /** Probleme, die zu den Angaben gehören (Schritt 3), statt zur Auswahl. */
 export const istAngabe = (p: string) => /^(Id|Name|Version|Beschreibung|Autor|GitHub|Lizenz|Ablago-Version):/.test(p);
 
-/** Die Schritte als Leiste: erledigte mit Haken, der aktuelle markiert; jeder Schritt anklickbar. */
+/** Die Schritte als Leiste (Baustein Schrittleiste, #1515): erledigte mit Haken, der aktuelle markiert; jeder Schritt anklickbar. */
 export function Schrittleiste({ schritt, setSchritt }: { schritt: number; setSchritt(s: number): void }) {
-  return (
-    <ol
-      className="assistent-schritte"
-      aria-label={t('werkbank.paketerstellen.schritt-von', {
-        wert: schritt + 1,
-        SCHRITTE: SCHRITTE.length,
-        SCHRITTE2: SCHRITTE[schritt],
-      })}>
-      {SCHRITTE.map((s, i) => (
-        <li key={s} className={i < schritt ? 'erledigt' : i === schritt ? 'aktiv' : ''} aria-current={i === schritt ? 'step' : undefined}>
-          <Knopf art="eigen" className="schrittknopf" onClick={() => setSchritt(i)}>
-            <span className="nr" aria-hidden="true">
-              {i < schritt ? <Symbol name="haken" /> : i + 1}
-            </span>
-            <span className="name">{s}</span>
-          </Knopf>
-        </li>
-      ))}
-    </ol>
-  );
+  return <SchrittleisteBaustein schritte={SCHRITTE} aktiv={schritt} klick={(i) => () => setSchritt(i)} />;
 }
 
 /** #652: Schritt 1 beginnt mit der Frage „Neues Paket“ oder „Neue Version von …“, sobald es frühere Pakete gibt. */

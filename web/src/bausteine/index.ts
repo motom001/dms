@@ -47,6 +47,7 @@ export {
 } from './speicherleiste/Speicherleiste';
 export { Schalter, type SchalterProps } from './schalter/Schalter';
 export { Aufklapper } from './aufklapper/Aufklapper';
+export { Schrittleiste } from './schrittleiste/Schrittleiste';
 export { Etikett, etikettArt, type EtikettArt } from './etikett/Etikett';
 export { Kachel, Kacheln } from './kachel/Kachel';
 export { Zahl } from './zahl/Zahl';

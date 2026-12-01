@@ -1,10 +1,9 @@
 import { useRef, useState, type ReactNode } from 'react';
 import { HILFE, hilfeOnlineUrl, type Hilfeort } from '../../../shared/src/hilfe';
-import { Knopf } from '../bausteine';
+import { Knopf, Schrittleiste } from '../bausteine';
 import { Marke } from '../Marke';
 import { rueckfrage } from '../rueckfrage';
 import { t } from '../sprache';
-import { Symbol } from '../Symbol';
 import { ladeDatei, merkeDatei } from './datei';
 import { setzeStand, useAssistent, type Ansicht } from './stand';
 
@@ -74,57 +73,14 @@ export interface Leiste {
 }
 
 function Fortschritt({ aktiv, leiste }: { aktiv: number; leiste?: Leiste }) {
-  const [grund, setGrund] = useState<string | null>(null);
-  const erledigt = (i: number) => i !== aktiv && (leiste ? leiste.erledigt(i) : i < aktiv);
   return (
-    <>
-      <ol
-        className="assistent-schritte"
-        aria-label={t('einrichtung.leiste', { nr: aktiv + 1, von: SCHRITTE.length, name: SCHRITTE[aktiv] })}>
-        {SCHRITTE.map((s, i) => {
-          const inhalt = (
-            <>
-              <span className="nr" aria-hidden="true">
-                {erledigt(i) ? <Symbol name="haken" /> : i + 1}
-              </span>
-              <span className="name">{s}</span>
-            </>
-          );
-          const gehe = i !== aktiv ? (leiste?.klick?.(i) ?? null) : null;
-          const sperre = !gehe && i !== aktiv ? (leiste?.gesperrt?.(i) ?? null) : null;
-          const klick = gehe
-            ? () => {
-                setGrund(null);
-                gehe();
-              }
-            : sperre
-              ? () => setGrund(sperre)
-              : null;
-          return (
-            <li key={s} className={erledigt(i) ? 'erledigt' : i === aktiv ? 'aktiv' : ''} aria-current={i === aktiv ? 'step' : undefined}>
-              {klick ? (
-                <Knopf
-                  art="eigen"
-                  className="schrittknopf"
-                  onClick={klick}
-                  title={gehe ? t('einrichtung.leiste.zu', { name: s }) : t('einrichtung.leiste.gesperrt', { name: s })}>
-                  {inhalt}
-                </Knopf>
-              ) : (
-                inhalt
-              )}
-            </li>
-          );
-        })}
-      </ol>
-      {grund && (
-        <div className="hinweis info klein" role="status">
-          <p>
-            <Symbol name="schloss" /> {grund}
-          </p>
-        </div>
-      )}
-    </>
+    <Schrittleiste
+      schritte={SCHRITTE}
+      aktiv={aktiv}
+      erledigt={leiste ? (i) => leiste.erledigt(i) : undefined}
+      klick={leiste?.klick ? (i) => leiste.klick!(i) : undefined}
+      gesperrt={leiste?.gesperrt ? (i) => leiste.gesperrt!(i) : undefined}
+    />
   );
 }
 

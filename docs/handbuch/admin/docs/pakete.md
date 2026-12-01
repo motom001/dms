@@ -36,15 +36,16 @@ GitHub zählt, wie oft eine Release-Datei heruntergeladen wird; daraus kommen di
 
 Welche Pakete sich installieren lassen, legt [Was Ablago darf](was-ablago-darf.md) fest. Liegt ein Paket oder ein Update darüber, sagt die Vorschau in Worten, warum, und bietet **Erlauben …** an; installiert wird es dann nicht.
 
-1. Wähle ein Paket unter **Verfügbar** und ggf. eine ältere Version.
-2. Klicke **Installieren …**. Es öffnet sich der [gemeinsame Ablauf](#mehrere-pakete-in-einem-schritt-installieren): oben das Paket, darunter, was es braucht („Braucht: …“), und seine **Ergänzungen** als Häkchen – bei der Texterkennung etwa **Weitere Sprachen?** mit Französisch, Spanisch, Türkisch …
-3. Klicke **Weiter mit … Paketen**. Auf **einer Seite** fragt Ablago jetzt alles, was nötig ist, und nur das:
-    - bei Paketen mit Code **was der Code darf** – je Paket als Liste, Ereignisse als Unterliste, mit **?** zur Erklärung (siehe [Rechte eines Pakets](#rechte-eines-pakets)). Darunter **ein** Haken für alle, sonst bleibt **Installieren** grau
+1. Wähle ein Paket unter **Verfügbar**. Die Version steht als Text da, z. B. „1.1.4 · neueste“; eine ältere wählst du nur auf Wunsch mit **Andere Version**.
+2. Klicke **Installieren …**. Gibt es nichts zu wählen, geht es gleich weiter; hat das Paket **Ergänzungen** (bei der Texterkennung etwa **Weitere Sprachen?**), wählst du sie zuerst im [gemeinsamen Ablauf](#mehrere-pakete-in-einem-schritt-installieren) und klickst **Weiter mit … Paketen**.
+3. Ablago fragt jetzt **Schritt für Schritt** nur, was für dieses Paket nötig ist. Oben steht der Weg, z. B. „① Rechte › ② Automatisierungen“, unten immer an derselben Stelle **Zurück** und der Knopf, der den nächsten Schritt nennt („Weiter: Automatisierungen“):
+    - **Rechte** bei Paketen mit Code: in einfachen Sätzen, was das Paket tut („Liest Mappen.“, „Kommt nicht ins Internet.“), alles im Einzelnen unter **Alle Rechte im Einzelnen** (siehe [Rechte eines Pakets](#rechte-eines-pakets)). Mit **Weiter** bzw. **Installieren** erlaubst du sie. Nur was heikel ist, braucht einen eigenen Haken **Ich erlaube das.**: Daten ins Internet schicken, Inhalte an einen Dienst im Netz geben, Teile der Einrichtung oder Nachweise lesen, mit Sicherungen arbeiten
     - **Namen**, die es schon gibt: Gibt es einen Mappentyp oder eine Ansicht (auf oberster Ebene) mit gleichem Namen schon, schlägt Ablago einen anderen vor, z. B. „Organisation (Basis)“. Alles andere bekommt den Namen aus dem Paket, ohne Rückfrage. Wer den Namen schon hat (ein Paket, selbst angelegt, ein Paket davor im Ablauf), steht vor **Installieren** unter **Namen schon vergeben**; übernimmt ein Umbau den vorhandenen Typ, ist das kein Konflikt
     - **Beispiel-Mappen** – nur, wenn du den Haken setzt; bringen sie **Beispiel-Dokumente** mit, stehen Anzahl und Größe dabei (siehe [Beispiele](#beispiele))
+    - **Automatisierungen**, die mitkommen: welche gleich laufen sollen
     - **Einstellungen**, ohne die ein Paket nicht läuft – oder **Später ausfüllen** (siehe [Einstellungen](#einstellungen))
-4. Unten steht die **Zusammenfassung**: welche Pakete in welcher Reihenfolge, wie viele Mappentypen und Ansichten, Beispiele, Pakete mit Code. Darunter die Hinweise des Pakets, z. B. ob es **gleichbedeutende Wörter** für die Suche mitbringt (Wortlisten, siehe [Suche](suche.md#gleichbedeutende-worter)) oder Mappentypen aus Ablago nutzt.
-5. Klicke **Installieren**.
+4. Im letzten Schritt steht die **Zusammenfassung**: welche Pakete in welcher Reihenfolge, wie viele Mappentypen und Ansichten, Beispiele, Pakete mit Code. Darunter die Hinweise des Pakets, z. B. ob es **gleichbedeutende Wörter** für die Suche mitbringt (Wortlisten, siehe [Suche](suche.md#gleichbedeutende-worter)) oder Mappentypen aus Ablago nutzt.
+5. Klicke **Installieren**. Braucht ein Paket keine Frage, ist das der einzige Schritt.
 
 Vor dem Anlegen prüft Ablago:
 
@@ -60,13 +61,14 @@ Angelegt wird über dieselben Funktionen wie in der Werkbank, mit allen Prüfreg
 Ob ein Paket mit seinen Abhängigkeiten, die Texterkennung mit drei Sprachen oder zehn Pakete im [Einrichtungsassistenten](installation.md#pakete-dazuholen) oder aus einer [Sammeldatei](#pakete-ohne-internet-installieren): Ablago installiert alles in **einem Ablauf** – ohne Kette von Rückfragen je Paket.
 
 1. **Auswahl:** Die Pakete als Kacheln wie im Katalog – mit Symbol, Kurzbeschreibung und Größe des Downloads; oben lässt sich nach **Kategorie** filtern (was du schon gewählt hast, bleibt sichtbar). Im Einrichtungsassistenten sieht die Auswahl genauso aus. Was ein Paket braucht, kommt automatisch mit und ist mit „kommt mit – gebraucht von …“ markiert – **auch Pakete mit Code**. **Ergänzungen** eines Pakets (Pakete, die es erweitern, z. B. die Zusatzsprachen der Texterkennung) stehen als Häkchen direkt darunter, sobald du das Paket wählst; jede Ergänzung bleibt ein eigenes Paket mit eigener Version und eigenem Update.
-2. **Jede Frage einmal, mit Ausnahme je Paket:**
-    - **Herkunft** (nur außerhalb des offiziellen Katalogs bzw. ohne gültige Signatur): ein Haken für alle.
-    - **Rechte:** alle Pakete mit Code untereinander, je Paket mit seinen Rechten, und **ein** Haken „Ich erlaube diesen Paketen jeweils diese Rechte“. Jedes Paket bekommt trotzdem nur seine **eigenen** Rechte und sein eigenes Dienstkonto.
+2. **Jede Frage einmal, mit Ausnahme je Paket** – jede in einem eigenen Schritt, und nur die Schritte, die es braucht:
+    - **Herkunft** (nur außerhalb des offiziellen Katalogs bzw. ohne gültige Signatur, oder wenn ein Paket erstmals einen Herausgeber nennt): ein Haken für alle.
+    - **Rechte:** je Paket mit Code in einfachen Sätzen, was es tut, alles im Einzelnen zum Aufklappen. Erlaubt wird mit **Weiter**; Heikles (Netz, Inhalte an Dienste, Einrichtung, Nachweise, Sicherungen) braucht **einen** eigenen Haken für alle. Jedes Paket bekommt trotzdem nur seine **eigenen** Rechte und sein eigenes Dienstkonto.
     - **Namen:** nur Mappentypen und Ansichten, deren Name schon vergeben ist.
     - **Beispiel-Mappen:** ein Haken für alle Pakete mit Beispielen; unter **Je Paket abwählen** nimmst du einzelne heraus.
     - **Einstellungen:** die Pflichtfelder aller Pakete, je Paket ein Kasten. Eine Dienst-Adresse ist nie voreingestellt – **Beispiel übernehmen** trägt das Beispiel des Pakets ein, und du bestätigst die Adressen mit einem Haken. Mit **Später ausfüllen** wird das Paket trotzdem installiert, steht aber auf **Einstellungen nötig**, und die [Übersicht der Werkbank](uebersicht.md) zeigt dir die Aufgabe „… braucht noch Einstellungen“, bis du sie ausgefüllt hast.
-3. **Zusammenfassung** und **ein** Knopf „… Pakete installieren“.
+    - **Automatisierungen:** welche der mitgelieferten gleich laufen.
+3. **Zusammenfassung** im letzten Schritt und **ein** Knopf „… Pakete installieren“.
 
 Ablago prüft **vor dem ersten Paket** alles: Herkunft, Rechte, Namen, Einstellungen und Dienst-Adressen. Fehlt etwas, installiert es **nichts**. Dann geht es Paket für Paket vor, Abhängigkeiten zuerst. Scheitert ein Paket trotzdem (z. B. ein ungültiges Beispiel), ist **dieses Paket vollständig zurückgenommen**; die übrigen werden weiter installiert. Nur Pakete, die das gescheiterte brauchen, fallen mit Begründung weg. Lässt sich ein Paket schon gar nicht laden (z. B. keine Verbindung), zeigt Ablago das vor dem Installieren an, mit **Nochmal versuchen** – die übrigen kannst du trotzdem installieren. Am Ende nennt das Ergebnis, was installiert ist und was nicht, jeweils mit Grund; Fehlendes holst du später unter **Werkbank → Pakete** nach.
 

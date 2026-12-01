@@ -337,9 +337,16 @@ const VORSCHAU = {
   fehlercodes: [],
   namenskonflikte: [],
   hinweise: [],
-  automatisierungen: [],
+  automatisierungen: [{ schluessel: 'erinnern', name: 'An Fristen erinnern', beschreibung: '', neu: true, eingeschaltet: true }],
   einstellungen: null,
-  laeufer: { bestaetigen: true, rechte: [{ text: 'Dokumente lesen', hilfe: 'pakete.recht.dokumente' }] },
+  // Ein heikles Recht (#1515): Netz mit Ziel – braucht einen eigenen Haken; „Dokumente lesen“ wird ein einfacher Satz.
+  laeufer: {
+    bestaetigen: true,
+    rechte: [
+      { text: 'Dokumente lesen', hilfe: 'pakete.recht.dokumente' },
+      { text: 'Zugriff auf Netzwerk und Internet: api.example.org', hilfe: 'pakete.recht.netz', ziele: ['api.example.org'] },
+    ],
+  },
   sprache: null,
 };
 
@@ -485,7 +492,7 @@ rauchtest(
 );
 
 rauchtest(
-  'Handy: Paket aus dem Katalog installieren – Vorschau, Rechte bestätigen, fertig (#1291)',
+  'Handy: Paket aus dem Katalog installieren – Schritte Rechte und Automatisierungen, fertig (#1291, #1515)',
   { handy: true, als: LENA },
   async (s) => {
     const z = await katalogAttrappe(s);
@@ -501,22 +508,29 @@ rauchtest(
     // Am Handy steht die Seite allein, der Weg zurück führt zur Liste.
     const seite = s.getByRole('region', { name: 'Bearbeitung' });
     await seite.getByRole('heading', { name: 'Haushalt', level: 1 }).waitFor();
+    // Version als Text (#1515): „neueste“, keine Auswahlliste vor dem Installieren.
+    await seite.getByText('neueste', { exact: true }).waitFor();
+    assert.equal(await seite.getByRole('combobox', { name: 'Version' }).count(), 0, 'keine Versionsauswahl vorab');
     await seite.getByRole('button', { name: 'Installieren …' }).click();
-    // Auswahl (Abhängigkeiten kommen mit), dann alle Fragen auf einer Seite.
-    const weiter = seite.getByRole('button', { name: 'Weiter mit 1 Paket …' });
-    await weiter.waitFor();
-    await keineRolleUndTippflaechen(s, 'Auswahl');
-    await weiter.click();
-    // Rechte: erst nach dem Haken lässt sich installieren.
+    // Nichts zu wählen: gleich die Schritte (#1515) – Leiste „Rechte · Automatisierungen“, Knopf nennt den nächsten.
+    const leiste = seite.getByRole('list', { name: 'Schritt 1 von 2: Rechte' });
+    await leiste.waitFor();
     const rechte = seite.getByRole('region', { name: 'Rechte der Pakete mit Code' });
-    await rechte.getByText('Dokumente lesen').waitFor();
+    await rechte.getByText('Arbeitet mit den Dokumenten in den Mappen.').waitFor();
+    await rechte.getByText('Schickt Daten an api.example.org.').waitFor();
+    const weiter = seite.getByRole('button', { name: 'Weiter: Automatisierungen' });
+    assert.ok((await weiter.isDisabled()) || (await weiter.getAttribute('aria-disabled')) === 'true', 'ohne Haken gesperrt');
+    await keineRolleUndTippflaechen(s, 'Rechte');
+    await rechte.getByRole('checkbox', { name: 'Ich erlaube das.' }).check();
+    await weiter.click();
+    await seite.getByRole('list', { name: 'Schritt 2 von 2: Automatisierungen' }).waitFor();
+    await seite.getByText('An Fristen erinnern').waitFor();
     const los = seite.getByRole('button', { name: '1 Paket installieren' });
-    assert.ok((await los.isDisabled()) || (await los.getAttribute('aria-disabled')) === 'true', 'ohne Haken gesperrt');
-    await keineRolleUndTippflaechen(s, 'Ablauf');
-    await rechte.getByRole('checkbox', { name: 'Ich erlaube diesen Paketen jeweils diese Rechte.' }).check();
+    await keineRolleUndTippflaechen(s, 'Automatisierungen');
     await los.click();
     await seite.getByText('Installiert: Haushalt 1.2.0.').waitFor();
     assert.equal(z.antworten?.rechteStand, 'rauchtest', 'Die Rechte sind bestätigt mitgeschickt');
+    assert.deepEqual(z.antworten?.automatisierungen, { haushalt: ['erinnern'] }, 'Automatisierung eingeschaltet');
     // #1538: Nach dem Installieren lädt die Seite Liste und Paket neu und zeichnet das installierte Paket – erst dann
     // messen (auf den fertigen Zustand warten, keine feste Zeit): „Entfernen“ steht da, die Seite ist ruhig.
     await seite.getByRole('button', { name: 'Entfernen' }).waitFor();

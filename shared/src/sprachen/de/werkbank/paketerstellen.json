@@ -9,7 +9,6 @@
   "paketerstellen.werkbank-pakete": "Werkbank · Pakete",
   "paketerstellen.paket-erstellen": "Paket erstellen",
   "paketerstellen.mach-aus-deinen-eigenen": "Mach aus deinen eigenen Mappentypen und Ansichten ein Paket, das du in einer anderen Ablago-Installation mit „Paket hochladen“ installierst. Benutzer und Passwörter kommen nie mit, Mappen und Dokumente nur als ausdrücklich gewählte Beispiele.",
-  "paketerstellen.schritt-von": "Schritt {wert} von {SCHRITTE}: {SCHRITTE2}",
   "paketerstellen.pruefung": "Prüfung",
   "paketerstellen.automatische-pruefung": "Automatische Prüfung",
   "paketerstellen.pruefe": "Prüfe …",

@@ -1,6 +1,7 @@
 import { inMB, type AblaufEingabe, type AblaufErgebnis, type AblaufPlan } from '../../../../shared/src/pakete';
 import type { EinstellungFeld } from '../../../../shared/src/paketeinstellungen';
-import { Feld, HakenFeld, Knopf } from '../../bausteine';
+import { useState } from 'react';
+import { Aufklapper, Feld, HakenFeld, Knopf, Schrittleiste } from '../../bausteine';
 import type { PaketVorschau } from '../../api/pakete';
 import { Hilfe } from '../../Hilfe';
 import { t } from '../../sprache';
@@ -22,10 +23,13 @@ import {
   type FragenZustand,
 } from './fragen-zustand';
 import type { PaketVorgabe, PaketWahl } from './kontext';
+import { ablaufSchritte, kurzfassung, type AblaufSchritt } from './schritte';
 
 /**
- * Fragen im Paket-Ablauf (#405; #1279 aus PaketAblauf.tsx gezogen): jede Frage einmal – Herkunft, Rechte, Namen nur bei
- * Konflikten, Beispiele, Automatisierungen, Pflicht-Einstellungen – und die Zusammenfassung mit einem Knopf.
+ * Fragen im Paket-Ablauf (#405; #1279 aus PaketAblauf.tsx gezogen; #1515 in Schritten): jede Frage einmal und nur, wenn
+ * sie sich stellt – Herkunft, Rechte, Namen nur bei Konflikten, Beispiele, Automatisierungen, Pflicht-Einstellungen –,
+ * je Schritt eine Seite mit der Schrittleiste darüber und unten „Zurück“ und „Weiter: …“ bzw. „Installieren“. Welche
+ * Schritte es gibt, steht im Plan des Servers (schritte.ts); die Zusammenfassung steht im letzten Schritt.
  */
 
 type Z = FragenZustand;
@@ -70,16 +74,34 @@ function Probleme({ z, plan, nochmalLos }: { z: Z; plan: Plan; nochmalLos(): voi
   );
 }
 
+/** Herkunft (nicht geprüfte Quelle) und erstmals gesetzte Herausgeber (#1084): ein Haken für beides. */
 function Herkunft({ z, plan }: { z: Z; plan: Plan }) {
-  if (!plan.herkunftBestaetigen) return null;
+  const ja = [
+    plan.herkunftBestaetigen ? t('pakete.ablauf.herkunft.ja') : '',
+    z.erstmals.length
+      ? t('pakete.ablauf.herausgeber.ja', {
+          liste: z.erstmals.map((p) => `${p.name}: ${p.vorschau.herausgeberBestaetigen}`).join(', '),
+        })
+      : '',
+  ]
+    .filter(Boolean)
+    .join(' ');
+  const ok = (!plan.herkunftBestaetigen || z.herkunftOk) && (!z.erstmals.length || z.herausgeberOk);
   return (
     <section className="blatt stapel" aria-label={t('pakete.ablauf.herkunft')}>
       <h2 className="h3">{t('pakete.ablauf.herkunft')}</h2>
-      <HerkunftZeile p={plan.herkunft} />
-      <div className="hinweis warn" role="alert">
-        <p>{t('pakete.ablauf.herkunft.text')}</p>
-        <HakenFeld beschriftung={t('pakete.ablauf.herkunft.ja')}>
-          <input type="checkbox" checked={z.herkunftOk} onChange={(e) => z.setHerkunftOk(e.target.checked)} />
+      {plan.herkunftBestaetigen && <HerkunftZeile p={plan.herkunft} />}
+      <div className="hinweis warn">
+        {plan.herkunftBestaetigen && <p>{t('pakete.ablauf.herkunft.text')}</p>}
+        <HakenFeld beschriftung={ja}>
+          <input
+            type="checkbox"
+            checked={ok}
+            onChange={(e) => {
+              if (plan.herkunftBestaetigen) z.setHerkunftOk(e.target.checked);
+              if (z.erstmals.length) z.setHerausgeberOk(e.target.checked);
+            }}
+          />
         </HakenFeld>
       </div>
     </section>
@@ -124,37 +146,68 @@ function PaketRechte({ p, pk }: { p: AblaufPaketV; pk: AblaufPaketV[] }) {
   );
 }
 
-function Rechte({ z, plan }: { z: Z; plan: Plan }) {
-  if (!z.mitCode.length) return null;
+/** Heikle Punkte (Prüfung Sicherheit, Punkt 3) aller Pakete, deren Rechte neu zu erlauben sind – bei mehreren mit Namen. */
+function heikleSaetze(z: Z): string[] {
+  return z.mitCode
+    .filter((p) => p.vorschau.laeufer!.bestaetigen)
+    .flatMap((p) => kurzfassung(p.vorschau.laeufer!.rechte).heikel.map((h) => (z.mitCode.length > 1 ? `${p.name}: ${h}` : h)));
+}
+
+/**
+ * Rechte (#1515): erst in einfachen Sätzen, was jedes Paket tut (feste Texte je Art des Rechts), Heikles mit eigenem
+ * Haken, alles im Einzelnen zum Aufklappen. Erlaubt wird mit „Weiter“ bzw. „Installieren“ – das sagt der letzte Satz.
+ */
+function Rechte({ z, plan, heikel, letzter }: { z: Z; plan: Plan; heikel: string[]; letzter: boolean }) {
+  const [details, setDetails] = useState(false);
+  const eins = z.mitCode.length === 1;
   return (
     <section className="blatt stapel" aria-label={t('pakete.ablauf.rechte')}>
       <h2 className="h3">
         {t('pakete.ablauf.rechte')} <Hilfe ort="werkbank.pakete.ablauf" />
       </h2>
-      <p className="leise">{t('pakete.ablauf.rechte.text', { anzahl: z.mitCode.length })}</p>
+      <p>{t('pakete.ablauf.rechte.einleitung', { anzahl: z.mitCode.length, name: z.mitCode[0].name })}</p>
       {z.mitCode.map((p) => (
-        <PaketRechte key={p.schluessel} p={p} pk={z.pk} />
+        <div key={p.schluessel} className="pa-kurz">
+          {!eins && <h3 className="klein">{p.name}</h3>}
+          <ul>
+            {kurzfassung(p.vorschau.laeufer!.rechte).saetze.map((x) => (
+              <li key={x}>{x}</li>
+            ))}
+          </ul>
+          {!p.vorschau.laeufer!.bestaetigen && <p className="leise klein">{t('pakete.ablauf.rechte.gleich')}</p>}
+        </div>
       ))}
+      {heikel.length > 0 && (
+        <div className="hinweis warn stapel">
+          <p>
+            <strong>{t('pakete.ablauf.heikel.titel')}</strong>
+          </p>
+          <ul>
+            {heikel.map((h) => (
+              <li key={h}>{h}</li>
+            ))}
+          </ul>
+          <HakenFeld beschriftung={t('pakete.ablauf.heikel.ja')}>
+            <input type="checkbox" checked={z.heikelOk} onChange={(e) => z.setHeikelOk(e.target.checked)} />
+          </HakenFeld>
+        </div>
+      )}
       {z.mitCode.some((p) => p.vorschau.laeufer!.rechte.some((r) => r.hilfe === 'pakete.recht.adresse')) && (
         <p className="klein">{t('pakete.ablauf.adresse.hinweis')}</p>
       )}
-      {z.erstmals.length > 0 && (
-        <div className="hinweis warn">
-          <HakenFeld
-            beschriftung={t('pakete.ablauf.herausgeber.ja', {
-              liste: z.erstmals.map((p) => `${p.name}: ${p.vorschau.herausgeberBestaetigen}`).join(', '),
-            })}>
-            <input type="checkbox" checked={z.herausgeberOk} onChange={(e) => z.setHerausgeberOk(e.target.checked)} />
-          </HakenFeld>
-        </div>
-      )}
-      {plan.rechte.bestaetigen && (
-        <div className="hinweis warn">
-          <HakenFeld beschriftung={t('pakete.ablauf.rechte.ja')}>
-            <input type="checkbox" checked={z.rechteOk} onChange={(e) => z.setRechteOk(e.target.checked)} />
-          </HakenFeld>
-        </div>
-      )}
+      <div>
+        <Aufklapper offen={details} umschalten={() => setDetails(!details)} steuert="pa-rechte-details">
+          {t('pakete.ablauf.rechte.details')}
+        </Aufklapper>
+        {details && (
+          <div id="pa-rechte-details" className="stapel">
+            {z.mitCode.map((p) => (
+              <PaketRechte key={p.schluessel} p={p} pk={z.pk} />
+            ))}
+          </div>
+        )}
+      </div>
+      {plan.rechte.bestaetigen && <p className="leise">{t(letzter ? 'pakete.ablauf.rechte.letzter' : 'pakete.ablauf.rechte.weiter')}</p>}
     </section>
   );
 }
@@ -371,8 +424,8 @@ function ReihenEintrag({ p, pk }: { p: AblaufPaketV; pk: AblaufPaketV[] }) {
   );
 }
 
-/** Zusammenfassung mit Meldung, was noch fehlt, und den Knöpfen. */
-function Zusammenfassung({ z, sammeln, los, zurueck }: { z: Z; sammeln: boolean; los(): void; zurueck(): void }) {
+/** Zusammenfassung (im letzten Schritt): was installiert wird, in welcher Reihenfolge, und Meldungen des Servers. */
+function Zusammenfassung({ z }: { z: Z }) {
   return (
     <section className="blatt stapel" aria-label={t('pakete.ablauf.zusammenfassung')}>
       <h2 className="h3">{t('pakete.ablauf.zusammenfassung')}</h2>
@@ -384,33 +437,126 @@ function Zusammenfassung({ z, sammeln, los, zurueck }: { z: Z; sammeln: boolean;
       </ol>
       <AblaufMeldung m={z.meldung} />
       {z.nochKonflikt && z.namenskonflikte.length > 0 && <NamenskonfliktHinweis liste={z.namenskonflikte} />}
-      {z.fehlt.length > 0 && !z.probleme.length && (
+    </section>
+  );
+}
+
+/** Die Schritte dieses Plans (schritte.ts) aus dem Zustand der Fragen. */
+function schritteVon(z: Z, plan: Plan, heikel: string[], ohneBeispielfrage?: boolean): AblaufSchritt[] {
+  const mitKonflikt = z.pk.some((p) => konfliktTypen(p).length || konfliktSichten(p).length);
+  return ablaufSchritte({
+    herkunftBestaetigen: !!plan.herkunftBestaetigen,
+    herkunftOk: z.herkunftOk,
+    erstmals: z.erstmals.length,
+    herausgeberOk: z.herausgeberOk,
+    mitCode: z.mitCode.length,
+    heikel: heikel.length,
+    heikelOk: z.heikelOk,
+    namenOffen: mitKonflikt ? z.leereNamen || z.nochKonflikt : null,
+    beispiele: ohneBeispielfrage ? 0 : z.mitBeispielen.length,
+    automatisierungen: z.mitAutomatisierungen.length,
+    einstellungen: z.mitEinstellungen.length,
+    offenePflicht: z.offenePflicht.map((p) => p.name),
+    adressen: z.adressen.length,
+    adresseOk: z.adresseOk,
+  });
+}
+
+/** Inhalt des aktuellen Schritts – im letzten dazu die Zusammenfassung. */
+function SchrittInhalt(x: { z: Z; plan: Plan; jetzt?: AblaufSchritt; heikel: string[]; letzter: boolean }) {
+  const { z, plan } = x;
+  const k = x.jetzt?.schluessel;
+  return (
+    <>
+      {k === 'herkunft' && <Herkunft z={z} plan={plan} />}
+      {k === 'rechte' && <Rechte z={z} plan={plan} heikel={x.heikel} letzter={x.letzter} />}
+      {k === 'namen' && <Namen z={z} />}
+      {k === 'beispiele' && <Beispiele z={z} />}
+      {k === 'automatisierungen' && <Automatisierungen z={z} />}
+      {k === 'einstellungen' && <Einstellungen z={z} plan={plan} />}
+      {x.letzter && <Zusammenfassung z={z} />}
+    </>
+  );
+}
+
+/** Knöpfe unten (wie im Assistenten, B7/C12): links „Zurück“, rechts „Weiter: …“ bzw. im letzten Schritt „Installieren“. */
+function Knopfleiste(x: {
+  z: Z;
+  schritte: AblaufSchritt[];
+  aktiv: number;
+  sammeln: boolean;
+  zurueck(): void;
+  weiter(): void;
+  los(): void;
+}) {
+  const { z, schritte, aktiv } = x;
+  const offen = schritte[aktiv]?.offen ?? [];
+  const naechster = schritte[aktiv + 1] as AblaufSchritt | undefined;
+  return (
+    <div className="pa-knoepfe">
+      {offen.length > 0 && !z.probleme.length && (
         <ul className="leise klein">
-          {z.fehlt.map((f) => (
+          {offen.map((f) => (
             <li key={f}>{f}</li>
           ))}
         </ul>
       )}
       <div className="knoepfe">
-        <Knopf
-          art="haupt"
-          gesperrt={z.probleme.length > 0 || z.fehlt.length > 0}
-          laeuft={z.laeuft}
-          laeuftText={t('pakete.ablauf.installiere')}
-          onClick={los}>
-          {sammeln
-            ? t('einrichtung.pakete.uebernehmen', { anzahl: z.pk.length })
-            : t('pakete.ablauf.installieren', { anzahl: z.pk.length })}
+        <Knopf gesperrt={z.laeuft} onClick={x.zurueck}>
+          {aktiv > 0 ? t('pakete.ablauf.zurueck-schritt') : t('pakete.ablauf.zurueck')}
         </Knopf>
-        <Knopf gesperrt={z.laeuft} onClick={zurueck}>
-          {t('pakete.ablauf.zurueck')}
-        </Knopf>
+        {naechster ? (
+          <Knopf art="haupt" gesperrt={offen.length > 0} onClick={x.weiter}>
+            {t('pakete.ablauf.weiter-zu', { name: naechster.name })}
+          </Knopf>
+        ) : (
+          <Knopf
+            art="haupt"
+            gesperrt={z.probleme.length > 0 || schritte.some((s) => s.offen.length)}
+            laeuft={z.laeuft}
+            laeuftText={t('pakete.ablauf.installiere')}
+            onClick={x.los}>
+            {x.sammeln
+              ? t('einrichtung.pakete.uebernehmen', { anzahl: z.pk.length })
+              : t('pakete.ablauf.installieren', { anzahl: z.pk.length })}
+          </Knopf>
+        )}
       </div>
-    </section>
+    </div>
   );
 }
 
-/** Jede Frage einmal (#405) – mit Ausnahmen je Paket –, Zusammenfassung und ein Knopf. Exportiert für den Test ohne Konto (#881). */
+/** Welcher Schritt gerade dran ist und wie weit die Person schon war (nach vorn springt die Leiste nur bis dahin). */
+function useSchritt(z: Z, schritte: AblaufSchritt[]) {
+  const [aktiv, setAktiv] = useState(0);
+  const [weitest, setWeitest] = useState(0);
+  const jetzt = schritte[aktiv] as AblaufSchritt | undefined;
+  const offenBis = (i: number) => schritte.slice(0, i).find((s) => s.offen.length);
+  const gehe = (i: number) => {
+    // Wer die Rechte gesehen hat und nach vorn geht, erlaubt sie (#1515) – nur für den Stand dieses Plans.
+    if (jetzt?.schluessel === 'rechte' && i > aktiv) z.setRechteOk(true);
+    setAktiv(i);
+    setWeitest(Math.max(weitest, i));
+  };
+  return {
+    aktiv,
+    jetzt,
+    gehe,
+    letzter: aktiv >= schritte.length - 1,
+    erledigt: (i: number) => i < aktiv || (i <= weitest && !schritte[i].offen.length),
+    klick: (i: number) => (i < aktiv || (i <= weitest && !offenBis(i)) ? () => gehe(i) : null),
+    gesperrt: (i: number) => {
+      const vorher = offenBis(i) ?? schritte[weitest];
+      return vorher ? t('pakete.ablauf.gesperrt', { name: vorher.name }) : null;
+    },
+  };
+}
+
+/**
+ * Jede Frage einmal (#405), in Schritten (#1515), die Zusammenfassung im letzten. Exportiert für den Test ohne Konto (#881).
+ * „Weiter“ geht erst, wenn im Schritt nichts mehr fehlt; nach vorn springt die Leiste nur zu Schritten, die schon zu
+ * sehen waren – so erlaubt niemand Rechte, die er nicht gesehen hat (Prüfung Sicherheit, Punkt 2).
+ */
 export function Fragen({
   plan,
   eingabe,
@@ -432,18 +578,29 @@ export function Fragen({
   vorgabe?: PaketVorgabe;
 }) {
   const z = useFragen({ plan, vorgabe, eingabe });
+  const heikel = heikleSaetze(z);
+  const schritte = schritteVon(z, plan, heikel, ohneBeispielfrage);
+  const s = useSchritt(z, schritte);
+  // Mit „Installieren“ im Schritt „Rechte“ gelten die Rechte als erlaubt, bevor der Zustand nachzieht.
+  const extra = s.jetzt?.schluessel === 'rechte' ? { rechteStand: plan.rechte.stand } : {};
   // Im Einrichtungsassistenten (#804): nur merken – installiert wird erst mit „Jetzt einrichten“.
-  const los = () => (sammeln ? sammeln(wahlVon(z)) : void installiere(z, { plan, eingabe, neuerPlan, fertig }));
+  const los = () => (sammeln ? sammeln(wahlVon(z, extra)) : void installiere(z, { plan, eingabe, neuerPlan, fertig }, extra));
   return (
     <div className="stapel pa-fragen">
+      {schritte.length > 1 && (
+        <Schrittleiste schritte={schritte.map((x) => x.name)} aktiv={s.aktiv} erledigt={s.erledigt} klick={s.klick} gesperrt={s.gesperrt} />
+      )}
       <Probleme z={z} plan={plan} nochmalLos={() => void nochmal(z, eingabe, neuerPlan)} />
-      <Herkunft z={z} plan={plan} />
-      <Rechte z={z} plan={plan} />
-      <Namen z={z} />
-      {!ohneBeispielfrage && <Beispiele z={z} />}
-      <Automatisierungen z={z} />
-      <Einstellungen z={z} plan={plan} />
-      <Zusammenfassung z={z} sammeln={!!sammeln} los={los} zurueck={zurueck} />
+      <SchrittInhalt z={z} plan={plan} jetzt={s.jetzt} heikel={heikel} letzter={s.letzter} />
+      <Knopfleiste
+        z={z}
+        schritte={schritte}
+        aktiv={s.aktiv}
+        sammeln={!!sammeln}
+        zurueck={s.aktiv > 0 ? () => s.gehe(s.aktiv - 1) : zurueck}
+        weiter={() => s.gehe(s.aktiv + 1)}
+        los={los}
+      />
     </div>
   );
 }

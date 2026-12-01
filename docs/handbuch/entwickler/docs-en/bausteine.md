@@ -126,3 +126,4 @@ The workflow **Handbuch** takes the same screenshots in the jobs `bilder (de)` a
 | [Multiple selection](bausteine-mehrfachauswahl.md) | Choose one or several entries: search field with suggestions and “+ Create …”, chosen entries below with ✕ |
 | [Placeholders](bausteine-platzhalter.md) | A text’s placeholders as clickable buttons: understandable name, grouped by “General” and folder type, inserted at the cursor |
 | [Expander](bausteine-aufklapper.md) | Heading of a section or row of a list that expands and collapses content – arrow, `aria-expanded` and `aria-controls` built in |
+| [Step bar](bausteine-schrittleiste.md) | Bar above a flow in steps: number, name, tick on finished ones, locked ones with a reason, “Step 2 of 3: Permissions” for screen readers |

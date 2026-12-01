@@ -1,4 +1,4 @@
-import { useContext, useState, type ReactNode } from 'react';
+import { useContext, useEffect, useState, type ReactNode } from 'react';
 import type { AblaufErgebnis, AblaufPlan } from '../../../shared/src/pakete';
 import { ApiFehler } from '../api/anfrage';
 import type { PaketVorschau } from '../api/pakete';
@@ -35,8 +35,14 @@ export function PaketAblauf({
   vorgabe,
   sperren,
   ohneBeispielfrage,
+  sofort,
 }: {
   quelle: AblaufQuelle;
+  /**
+   * Gleich prüfen, wenn es nichts zu wählen gibt (#1515): ein einzelnes Paket aus der Werkbank ohne Ergänzungen geht
+   * ohne Auswahl direkt zu den Schritten – was mitkommt, steht in der Zusammenfassung.
+   */
+  sofort?: boolean;
   /** Nicht wählbar, mit Grund (Einrichtungsassistent nach „Was Ablago darf“, #1566). */
   sperren?: Record<string, string>;
   /** Keine eigene Frage nach Beispielen (Einrichtungsassistent, #1592: dort fragt die Beispiel-Ablage). */
@@ -87,6 +93,11 @@ export function PaketAblauf({
       setLaeuft(false);
     }
   }
+
+  const nichtsZuWaehlen = !liste.some((k) => k.ergaenzt && wahl.includes(k.ergaenzt.paket));
+  useEffect(() => {
+    if (sofort && nichtsZuWaehlen && wahl.length) void pruefen();
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- nur beim Öffnen; „Zurück zur Auswahl“ zeigt danach die Auswahl wie sonst
 
   if (ergebnis) return <AblaufErgebnisAnsicht e={ergebnis} weiter={() => fertig(ergebnis)} />;
   if (plan)
