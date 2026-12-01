@@ -296,6 +296,10 @@ Mit dem Update, das den Haken brachte, hat Ablago ihn an die Felder gesetzt, üb
 
 Unter der Kennung speichert Ablago die Werte, und die [Schnittstelle](api.md) verwendet sie. Deshalb ist sie nach dem ersten Speichern fest. Die Bezeichnung kannst du jederzeit ändern.
 
+### Woher ein Feld kommt { #herkunft }
+
+Bei Mappentypen aus einem [Paket](pakete.md) steht an jedem Feld, woher es kommt: **aus Basis** (bzw. dem Namen des Pakets) oder **selbst angelegt**. Ein Update des Pakets kümmert sich nur um seine eigenen Felder; was du selbst angelegt hast, fasst es nicht an – auch dann nicht, wenn das Paket ein Feld mit derselben Kennung mitbringt ([Mappentypen beim Update](pakete.md#mappentypen-beim-update)). Kennungen werden dabei nie umbenannt. Bei deinen eigenen Mappentypen steht nichts dabei, dort ist alles selbst angelegt.
+
 ### Verweise: Mappen verbinden
 
 Ein Feld der Feldart **Verweis** zeigt auf Mappen eines anderen Mappentyps (oder desselben – so entstehen Hierarchien wie Haus → Heizung → Wärmepumpe). Wähle dazu:

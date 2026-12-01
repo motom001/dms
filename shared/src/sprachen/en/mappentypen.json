@@ -456,5 +456,7 @@
   "anzeige.eigene-organisation-feld": "“{feld}” points to an own organisation",
   "editor.chip.eigene-organisation": "Attribute: own organisation",
   "editor.chip.schreibschutz": "changeable only with administration rights",
-  "editor.platzhalter-allgemein": "General"
+  "editor.platzhalter-allgemein": "General",
+  "herkunft.chip-paket": "from {paket}",
+  "herkunft.chip-selbst": "added by you"
 }

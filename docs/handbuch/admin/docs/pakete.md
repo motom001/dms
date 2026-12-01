@@ -231,6 +231,8 @@ Ablago merkt sich je Mappentyp, wie das Paket ihn zuletzt geschrieben hat – je
 
 Hast du einen Teil geändert, bleibt er so. Die Vorschau sagt es („Feld „Saldo“ (Hilfetext) – von dir geändert, bleibt so“); mit **Trotzdem durch die Fassung im Paket ersetzen** nimmst du die Fassung des Pakets doch. Was du selbst angelegt hast, bleibt immer.
 
+Bringt das Update ein Feld mit einer Kennung, die du am Mappentyp schon selbst vergeben hast (oder die einem anderen Paket gehört), übernimmt es daran nichts. Die Vorschau sagt es: „„IBAN“ hast du selbst angelegt – nicht übernommen.“ bzw. „„IBAN“ gehört zum Paket *Filialen* – nicht übernommen.“ Woher ein Feld kommt, steht im Mappentyp am Feld ([Woher ein Feld kommt](mappentypen.md#herkunft)).
+
 **Felder, die das Paket nicht mehr mitbringt**, entfallen – ohne Rückfrage, und ohne dass etwas verloren geht:
 
 - Ohne Werte geht das Feld einfach weg.

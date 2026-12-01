@@ -4,6 +4,7 @@
  */
 import { randomUUID } from 'node:crypto';
 import { berechneteFelder, berechnungVon } from '../../../shared/src/berechnet';
+import { feldHerkunft } from '../../../shared/src/feldherkunft';
 import {
   istOk,
   kannAusPost,
@@ -160,11 +161,16 @@ export class MappentypenDienst {
   async typenFuer(z: Zugriff) {
     // Berechnete Felder (#1034): je Paket Name und ob es noch rechnet – für „berechnet von …“ bzw. „nicht mehr berechnet“.
     const roh = [...z.typen.values()].sort((a, b) => a.name.localeCompare(b.name, 'de'));
-    const pakete = roh.some((x) => berechneteFelder(x).length) ? await this.repo.listePakete() : [];
+    // Herkunft je Feld (#1760) nur für Administratoren – sie brauchen die Pakete ohnehin.
+    const pakete = z.admin || roh.some((x) => berechneteFelder(x).length) ? await this.repo.listePakete() : [];
     const typen = (await this.mitStempel(roh))
       .map(mitAltemZiel)
       .map((x) => (berechneteFelder(x).length ? { ...x, berechnung: berechnungVon(x, pakete) } : x));
-    if (z.admin) return typen;
+    if (z.admin)
+      return typen.map((x) => {
+        const herkunft = feldHerkunft(x, pakete);
+        return herkunft ? { ...x, herkunft } : x;
+      });
     return typen.map(({ berechtigungen, ...t }) => ({
       ...t,
       berechtigungen: null,
