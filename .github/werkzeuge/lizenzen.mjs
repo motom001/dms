@@ -127,7 +127,7 @@ export function pruefstatus(b, befunde, issues = {}) {
   return nr ? `nicht geprüft (#${nr})` : 'nicht geprüft';
 }
 
-const zelle = (s) => String(s ?? '').replace(/\|/g, '\\|');
+const zelle = (s) => String(s ?? '').replace(/\\/g, '\\\\').replace(/\|/g, '\\|');
 /** Paketnamen immer als Code: „@scope/name“ wäre sonst eine Erwähnung auf GitHub. */
 const code = (s) => `\`${String(s ?? '').replace(/`/g, "'")}\``;
 
