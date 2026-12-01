@@ -11,8 +11,8 @@ Tasks arise in these ways:
 | **Assigned** | by hand via *Folder ▾ →* **Assign task** on the folder | a chosen user | with the button *Done* |
 | **Deadline** | before the date of a date field that is a [deadline](mappentypen.md#fristen-erinnerungen-an-datumsfeldern) – created by an automation *Date reached* | as set in the automation, e.g. the user in a field, otherwise whoever created the folder | with the button *Done*, or by itself if the date changes |
 | **Reminder** | on the chosen day after *Folder ▾ →* **Remind** on the folder | the chosen user | with the button *Done* |
-| **Stand-in** | when an [absence](benutzer.md#abwesenheit) with a stand-in is entered for a user – since version 0.177 via the [automation](automatisierungen.md) *Stand-in entered* (package Notifications or taken over on the update) | the stand-in (*Stand-in from the event*); the task is attached to the absent person's user folder | by itself as soon as the absence ends or the period or stand-in changes; or with the button *Done* |
-| **Post for you** | when a user is under *To* on new [post](https://help.ablago.app/benutzer/aktuell/en/post/) or *To* changes – since version 0.257 via the [automation](automatisierungen.md#post-fur-dich) *Post for you* (package Notifications) | the user under *To*, their stand-in when they are away | by itself as soon as the post is assigned, completed or given to someone else |
+| **Stand-in** | when an [absence](benutzer.md#abwesenheit) with a stand-in is entered for a user – via the [automation](automatisierungen.md) *Stand-in entered* (package Notifications or taken over on the update) | the stand-in (*Stand-in from the event*); the task is attached to the absent person's user folder | by itself as soon as the absence ends or the period or stand-in changes; or with the button *Done* |
+| **Post for you** | when a user is under *To* on new [post](https://help.ablago.app/benutzer/aktuell/en/post/) or *To* changes – via the [automation](automatisierungen.md#post-fur-dich) *Post for you* (package Notifications) | the user under *To*, their stand-in when they are away | by itself as soon as the post is assigned, completed or given to someone else |
 | **Access request** | when a person has downloaded their [access copy](datenschutz.md#auskunft-zustellen) via the retrieval link or the link was blocked after failed attempts | whoever created the link or the access copy, and whoever has the person's folder as a favourite (if the notification for the favourite is on) | with the button *Done*; as long as it is open, no second one comes for the same link |
 | **Changed** | when someone changes a folder that others have as a favourite ([favourite = subscription](https://help.ablago.app/benutzer/aktuell/en/ablage/#favoriten-als-abo)) | whoever has the folder as a favourite, may read it and hasn't switched off the notification – never whoever made the change | by itself on opening the folder, or with the button *Done*; until then it only counts up |
 
@@ -26,7 +26,7 @@ All open tasks of all users are under **Workbench → Settings → Tasks**. Who 
 
 ![Workbench → Tasks](bilder/werkbank-aufgaben.png)
 
-In the middle is the list of all open tasks of all users with folder, kind, date and recipient – compact, without a selection per row (#1605). If you choose a task, its folder appears on the right with the most important fields, **Open in the Library** and next to it **Pass on to**: this is how you pass a task on to someone else; several at once by ticking them (below). Afterwards, the recipients on the right and in the list are correct immediately.
+In the middle is the list of all open tasks of all users with folder, kind, date and recipient – compact, without a selection per row. If you choose a task, its folder appears on the right with the most important fields, **Open in the Library** and next to it **Pass on to**: this is how you pass a task on to someone else; several at once by ticking them (below). Afterwards, the recipients on the right and in the list are correct immediately.
 
 At the top is the **search field** – it searches the folder's title and the task's text; **Esc** or **×** clear it. Below it the **filters** narrow down by:
 
@@ -69,7 +69,7 @@ Ablago reconciles the cases after every assigning, passing on and completing, an
 
 Instead of sending an email with every new task, Ablago sends an overview **once a day** to everyone who has open tasks – with links to the folders. It contains the folders' titles (no documents) and goes out via the set-up [mail server](installation.md#e-mail-und-adresse); everyone unsubscribes themselves in My account.
 
-Since version 0.257 there is **no section of its own under Workbench → Tasks** any more – everything is in the automation **Daily summary** (Workbench → [Automations](automatisierungen.md#benachrichtigungen), package **Notifications**):
+There is **no section of its own under Workbench → Tasks** any more – everything is in the automation **Daily summary** (Workbench → [Automations](automatisierungen.md#benachrichtigungen), package **Notifications**):
 
 | Previously under Workbench → Tasks | Now |
 | --- | --- |
@@ -86,7 +86,7 @@ Since version 0.257 there is **no section of its own under Workbench → Tasks**
 
 ## Notify about favourites { #favoriten-benachrichtigen }
 
-Whoever marks a folder as a **favourite** gets a notification “Changed” under *To do* when someone else changes it (see user manual, [favourites as a subscription](https://help.ablago.app/benutzer/aktuell/en/ablage/#favoriten-als-abo)). Since version 0.257 you set who gets this in the automation **Report favourite changes** (Workbench → [Automations](automatisierungen.md#benachrichtigungen), Then card *Report favourite changes*):
+Whoever marks a folder as a **favourite** gets a notification “Changed” under *To do* when someone else changes it (see user manual, [favourites as a subscription](https://help.ablago.app/benutzer/aktuell/en/ablage/#favoriten-als-abo)). You set who gets this in the automation **Report favourite changes** (Workbench → [Automations](automatisierungen.md#benachrichtigungen), Then card *Report favourite changes*):
 
 | Previously under Workbench → Tasks | Now in the automation |
 | --- | --- |

@@ -1,6 +1,6 @@
 # KI lokal betreiben
 
-Mit dem Paket **KI-Assistent** beantwortet Ablago Fragen an die Ablage ([Frag deine Ablage](pakete.md#frag-deine-ablage)) und füllt Felder aus Dokumenten ([Aus Dokument ausfüllen](pakete.md#erkennung-durch-ein-paket)); ab Version 1.3.0 schlägt es auch vor, wohin neue Post gehört ([Wohin gehört das?](pakete.md#wohin-gehoert-das)). Das Paket rechnet nicht selbst – es fragt einen **KI-Dienst**. Läuft dieser Dienst bei dir zu Hause, etwa auf deinem NAS, brauchst du **keine Cloud**: Die Daten verlassen das Haus nicht.
+Mit dem Paket **KI-Assistent** beantwortet Ablago Fragen an die Ablage ([Frag deine Ablage](pakete.md#frag-deine-ablage)) und füllt Felder aus Dokumenten ([Aus Dokument ausfüllen](pakete.md#erkennung-durch-ein-paket)); außerdem schlägt es vor, wohin neue Post gehört ([Wohin gehört das?](pakete.md#wohin-gehoert-das)). Das Paket rechnet nicht selbst – es fragt einen **KI-Dienst**. Läuft dieser Dienst bei dir zu Hause, etwa auf deinem NAS, brauchst du **keine Cloud**: Die Daten verlassen das Haus nicht.
 
 Für den Dienst gibt es ein fertiges Beispiel mit **[Ollama](https://ollama.com)** (MIT-Lizenz): [`deploy/beispiele/ki-ollama/`](https://github.com/motom001/dms/tree/main/deploy/beispiele/ki-ollama). Es startet mit `docker compose up -d`, lädt das Modell beim ersten Start selbst und ist **von außen nicht erreichbar** – nur Ablago spricht mit ihm.
 
@@ -18,7 +18,7 @@ Läuft Ollama bei dir, bleibt all das im Haus. Das Beispiel schaltet die Cloud-F
 
 ## Was du brauchst
 
-- Ablago ab **0.125.0** und das Paket **KI-Assistent** ab 1.1.1 (Werkbank → Pakete).
+- Das Paket **KI-Assistent** ab 1.1.1 (Werkbank → Pakete).
 - Docker mit Compose auf dem Gerät, auf dem Ablago läuft (für einen anderen Rechner siehe [Ollama auf einem anderen Rechner](#anderer-rechner)).
 - **Platz:** einige GB für das Ollama-Image (es bringt die Bibliotheken für NVIDIA und Vulkan mit) und 2–3 GB je kleinem Modell, am besten auf SSD – von einer Festplatte dauert das Laden des Modells länger.
 - **Arbeitsspeicher:** ein kleines Modell belegt beim Rechnen etwa 3–4 GB. Das Beispiel begrenzt den KI-Container auf 6 GB, damit Ablago, Datenbank und andere Container genug behalten.
@@ -122,7 +122,7 @@ Die Compose-Datei setzt ein paar Werte, die auf einem NAS wichtig sind:
 | `OLLAMA_KEEP_ALIVE` | `30m` | Das Modell bleibt 30 Minuten nach der letzten Frage im Speicher; danach ist der Speicher frei, und die nächste Frage lädt es neu (einige Sekunden). |
 | `OLLAMA_NUM_PARALLEL`, `OLLAMA_MAX_LOADED_MODELS` | `1` | eine Anfrage, ein Modell zur Zeit – berechenbarer Speicher |
 
-**Kontextlänge im Paket:** Der KI-Assistent (ab 1.2.0) hat die Einstellung **Kontextlänge** (Standard 8 192 Token, passend zum Beispiel). Ist eine Anfrage länger, kürzt **das Paket** selbst, bevor Ollama still abschneidet – und sagt es: bei *Frag deine Ablage* „An die KI geschickt: 6 von 9 Ausschnitten (gekürzt)“ (bei langen Chats fallen zuerst ältere Fragen und Antworten weg), bei *Aus Dokument ausfüllen* „Dokumenttext gekürzt“. Stell die Kontextlänge **nie größer** ein als `OLLAMA_CONTEXT_LENGTH` – sonst schneidet Ollama wieder still ab. Größer heißt: mehr Text auf einmal, aber mehr Speicher und langsameres Lesen. Die Anzeige braucht Ablago ab 0.138.0.
+**Kontextlänge im Paket:** Der KI-Assistent (ab 1.2.0) hat die Einstellung **Kontextlänge** (Standard 8 192 Token, passend zum Beispiel). Ist eine Anfrage länger, kürzt **das Paket** selbst, bevor Ollama still abschneidet – und sagt es: bei *Frag deine Ablage* „An die KI geschickt: 6 von 9 Ausschnitten (gekürzt)“ (bei langen Chats fallen zuerst ältere Fragen und Antworten weg), bei *Aus Dokument ausfüllen* „Dokumenttext gekürzt“. Stell die Kontextlänge **nie größer** ein als `OLLAMA_CONTEXT_LENGTH` – sonst schneidet Ollama wieder still ab. Größer heißt: mehr Text auf einmal, aber mehr Speicher und langsameres Lesen.
 
 Für *Aus Dokument ausfüllen* mit **langen Dokumenten** reicht 8 192 nicht ganz (Ablago gibt bis zu 50 000 Zeichen mit). Mit `16384` braucht der Container etwa 0,5–1 GB mehr; ohne Grafikkarte überschreiten so lange Texte aber ohnehin die Zeitgrenze, und die eingebaute Erkennung übernimmt.
 

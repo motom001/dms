@@ -66,12 +66,12 @@ Unter den Werten steht **Einstellungen für viele gleichzeitige Anfragen** – n
 
 | Zeile | Variable | erlaubt | Vorgabe |
 | --- | --- | --- | --- |
-| Prozesse für Anfragen | `DMS_PROZESSE` | 1–16 oder `auto` | automatisch (2 ab 4 Kernen und 8 GB), in beiden Images (Image `dms` seit #1309) |
+| Prozesse für Anfragen | `DMS_PROZESSE` | 1–16 oder `auto` | automatisch (2 ab 4 Kernen und 8 GB), in beiden Images (Image `dms`) |
 | Arbeiter für PDF und Exporte | `DMS_ARBEITER` | 0–16 | Hälfte der Kerne, 1 bis 4 |
 | Verbindungen zur Datenbank (alle Prozesse zusammen) | `DMS_DB_VERBINDUNGEN` | 2–100 | 10, je weiteren Prozess 4 mehr |
 | Gleichzeitige Anfragen höchstens | `DMS_MAX_ANFRAGEN` | 20–10.000 | 250 |
 
-Mit [mehreren Prozessen](technik.md#mehrere-prozesse) gelten Arbeiter und gleichzeitige Anfragen **je Prozess**; hinter dem Wert steht dann „je Prozess, zusammen …“. Die Verbindungen gelten für alle Prozesse zusammen (#874); dahinter steht, wie sie sich aufteilen („Leiter 9, jeder weitere 5“). Darüber zeigt die Tabelle **Prozesse** je Prozess seine Aufgabe (Prozess 1 leitet und erledigt die Arbeit im Hintergrund), Arbeitsspeicher, Rechenzeit, Wartezeit und laufende Anfragen; *Ablago* beim Arbeitsspeicher ist dann die Summe aller Prozesse.
+Mit [mehreren Prozessen](technik.md#mehrere-prozesse) gelten Arbeiter und gleichzeitige Anfragen **je Prozess**; hinter dem Wert steht dann „je Prozess, zusammen …“. Die Verbindungen gelten für alle Prozesse zusammen; dahinter steht, wie sie sich aufteilen („Leiter 9, jeder weitere 5“). Darüber zeigt die Tabelle **Prozesse** je Prozess seine Aufgabe (Prozess 1 leitet und erledigt die Arbeit im Hintergrund), Arbeitsspeicher, Rechenzeit, Wartezeit und laufende Anfragen; *Ablago* beim Arbeitsspeicher ist dann die Summe aller Prozesse.
 
 Ändern lassen sie sich nur als Umgebungsvariable in der Compose-Datei (siehe [Installation](installation.md#einstellungen)); sie gelten, sobald der Container neu erstellt ist. Ein ungültiger Wert wird beim Start ignoriert (Hinweis im Protokoll), dann steht hier die Vorgabe. Warum die Vorgaben so sind, steht unter [Technik → Viele gleichzeitige Anfragen](technik.md#last).
 
@@ -150,12 +150,12 @@ Jedes verkleinerte Dokument hat in der Historie seiner Mappe den Eintrag „PDF 
 
 ### Neue PDFs automatisch verkleinern {#neue-pdfs-automatisch-verkleinern}
 
-Der Schalter **Neue PDFs automatisch verkleinern** steht seit Version 0.318 unter **Werkbank → Pakete → Von Ablago mitgeliefert → PDF bearbeiten** – er ist eine Einstellung von „PDF bearbeiten“ (siehe [Von Ablago mitgeliefert](pakete.md#von-ablago-mitgeliefert)); hier beim Speicherplatz bleibt *Große PDFs verkleinern*. Er verkleinert neue PDFs ab einer Größe (Standard 5 MB) in einer Stufe. **Standard ist aus.** Eingeschaltet gilt es für neue PDFs von außen – Hochladen, [Eingangsordner](eingangsordner.md), [Postfächer](postfaecher.md), Schnittstelle und [WebDAV](webdav.md) –, nicht für PDFs, die in Ablago bearbeitet wurden. Gespeichert wird dann **nur das verkleinerte PDF**; das Original kommt nicht in Ablago. Bringt es weniger als 10 % oder lässt sich die Datei nicht lesen, wird sie abgelegt, wie sie kam. Der Eintrag „Dokument hochgeladen“ in der Historie nennt dann „Verkleinert: automatisch von … auf …“.
+Der Schalter **Neue PDFs automatisch verkleinern** steht unter **Werkbank → Pakete → Von Ablago mitgeliefert → PDF bearbeiten** – er ist eine Einstellung von „PDF bearbeiten“ (siehe [Von Ablago mitgeliefert](pakete.md#von-ablago-mitgeliefert)); hier beim Speicherplatz bleibt *Große PDFs verkleinern*. Er verkleinert neue PDFs ab einer Größe (Standard 5 MB) in einer Stufe. **Standard ist aus.** Eingeschaltet gilt es für neue PDFs von außen – Hochladen, [Eingangsordner](eingangsordner.md), [Postfächer](postfaecher.md), Schnittstelle und [WebDAV](webdav.md) –, nicht für PDFs, die in Ablago bearbeitet wurden. Gespeichert wird dann **nur das verkleinerte PDF**; das Original kommt nicht in Ablago. Bringt es weniger als 10 % oder lässt sich die Datei nicht lesen, wird sie abgelegt, wie sie kam. Der Eintrag „Dokument hochgeladen“ in der Historie nennt dann „Verkleinert: automatisch von … auf …“.
 
-Bis zur Umstellung mit #1190 stand der Schalter unter *Suche und Volltext*, danach bis Version 0.317 hier im Systemzustand; alte Links auf beide Stellen führen zu *PDF bearbeiten*. Ist *PDF bearbeiten* ausgeschaltet und macht kein anderes Paket „PDF verkleinern“, werden neue PDFs abgelegt, wie sie kommen (im [Protokoll](fehlersuche.md#protokoll) steht „Automatisch verkleinern übersprungen“).
+Früher stand der Schalter an anderen Stellen; alte Links darauf führen zu *PDF bearbeiten*. Ist *PDF bearbeiten* ausgeschaltet und macht kein anderes Paket „PDF verkleinern“, werden neue PDFs abgelegt, wie sie kommen (im [Protokoll](fehlersuche.md#protokoll) steht „Automatisch verkleinern übersprungen“).
 
 !!! note "Technik: kein Ghostscript"
-    Ablago verkleinert ohne Ghostscript (dessen Lizenz AGPL ist). Die Bilder rechnet **pdftoppm** aus poppler neu (ohnehin für Texterkennung und Vorschaubilder im Image), die Struktur des PDFs optimiert **qpdf** (Apache-2.0, seit Version 0.93.0 im Image). Wer ein eigenes Image baut, nimmt `apk add qpdf` mit auf – ohne qpdf funktioniert das Verkleinern auch, die Dateien werden nur etwas weniger klein.
+    Ablago verkleinert ohne Ghostscript (dessen Lizenz AGPL ist). Die Bilder rechnet **pdftoppm** aus poppler neu (ohnehin für Texterkennung und Vorschaubilder im Image), die Struktur des PDFs optimiert **qpdf** (Apache-2.0, im Image). Wer ein eigenes Image baut, nimmt `apk add qpdf` mit auf – ohne qpdf funktioniert das Verkleinern auch, die Dateien werden nur etwas weniger klein.
 
 ## Im Ernstfall
 

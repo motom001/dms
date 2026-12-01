@@ -32,9 +32,6 @@ Mit Berechtigungen legst du je Mappentyp fest, **wer welche Mappen anlegen, lese
 - **✗ C R U D P** – niemand darf etwas; Regeln *geben frei*. Das passt für vertrauliche Mappentypen wie Gehaltsabrechnungen.
 - Auch gemischt, z. B. **✓ R U P, ✗ C D**: Jeder darf lesen und bearbeiten, anlegen und löschen nur, wem eine Regel es erlaubt.
 
-!!! note "Früher: Haken am Mappentyp"
-    Bis Version 0.31 gab es am Mappentyp die Haken *Neue Mappen erlauben* und *Löschen erlauben*. Beim Update wurden sie in die Berechtigungen übernommen: War ein Haken aus, steht im Standard **✗ C** bzw. **✗ D**, und Regeln erteilen dieses Recht nicht mehr. Niemand bekommt dadurch mehr Rechte als vorher.
-
 ## Regeln
 
 Eine Regel heißt: **Wenn** alle Bedingungen zutreffen, **dann** setze diese Rechte.
@@ -89,7 +86,7 @@ Im **Testlauf** stehen die Systemkonten als eingeklappte Gruppe über der Auswah
 
 ## Pakete am Mappentyp { #pakete-am-mappentyp }
 
-Unter dem Testlauf steht der Abschnitt **Pakete**. Er zeigt jedes installierte Paket mit Code, das Mappen dieses Mappentyps nach seinen bestätigten Rechten lesen darf – mit dem Zusatz, ob es sie nur liest oder auch ändert und ob es [Ereignisse dazu](pakete.md#ereignis-mappe) bekommt. Nimmst du bei einem Paket den Haken **darf diesen Mappentyp sehen** weg, sieht es den Mappentyp gar nicht mehr: Es liest und ändert keine solchen Mappen und bekommt keine Ereignisse dazu. Übernommen wird das wie alle Felder des Editors mit **Mappentyp speichern** (seit #1640; **Änderungen verwerfen** nimmt es zurück) und steht im Protokoll. Setzt du den Haken wieder, gilt wieder, was bei der Installation bestätigt wurde.
+Unter dem Testlauf steht der Abschnitt **Pakete**. Er zeigt jedes installierte Paket mit Code, das Mappen dieses Mappentyps nach seinen bestätigten Rechten lesen darf – mit dem Zusatz, ob es sie nur liest oder auch ändert und ob es [Ereignisse dazu](pakete.md#ereignis-mappe) bekommt. Nimmst du bei einem Paket den Haken **darf diesen Mappentyp sehen** weg, sieht es den Mappentyp gar nicht mehr: Es liest und ändert keine solchen Mappen und bekommt keine Ereignisse dazu. Übernommen wird das wie alle Felder des Editors mit **Mappentyp speichern** (**Änderungen verwerfen** nimmt es zurück) und steht im Protokoll. Setzt du den Haken wieder, gilt wieder, was bei der Installation bestätigt wurde.
 
 Beispiel: Ein Paket zur Vertragsverwaltung möchte erfahren, wenn mit einem Vertragspartner etwas passiert – etwa wenn er gesperrt wird –, und liest dafür auch Organisationen. Ein Paket *Installation Heizung* braucht weder Verträge noch Vertragspartner: Am Mappentyp *Vertrag* und am Mappentyp *Organisation* nimmst du ihm den Haken.
 

@@ -147,7 +147,6 @@ Unter den Berechtigungen prüfst du, was ein Benutzer an der Ansicht darf – mi
 - Ein **neuer Mappentyp** bekommt eine eigene Ansicht – außer du wählst beim Anlegen **Eigene Ansicht in der Ablage anlegen** ab. Sie steht oben auf der ersten Ebene, vor *Benutzer* und *Rolle*.
 - **Umbenennen** eines Mappentyps benennt seine eigene Ansicht mit, solange sie noch genauso heißt wie er.
 - **Löschen** eines Mappentyps entfernt ihn aus allen Ansichten; eine Ansicht, die nur ihn hatte und keine Unteransichten, verschwindet mit.
-- Die Ansichten aus Version 0.9 und früher (eine je Mappentyp) wurden beim Update übernommen. Sie haben dieselbe Adresse wie vorher, Lesezeichen und gemerkte Sortierungen bleiben also gültig.
 
 ## Ansicht löschen
 

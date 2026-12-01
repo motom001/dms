@@ -147,7 +147,6 @@ Below the permissions you check what a user may do on the view – with the rule
 - A **new folder type** gets a view of its own – unless you untick **Create its own view in the Library** when creating it. It is at the top of the first level, before *User* and *Role*.
 - **Renaming** a folder type renames its own view too, as long as it is still called exactly like it.
 - **Deleting** a folder type removes it from all views; a view that only had it and no subviews disappears with it.
-- The views from version 0.9 and earlier (one per folder type) were taken over on the update. They have the same address as before, so bookmarks and remembered sort orders stay valid.
 
 ## Deleting a view {#ansicht-loschen}
 

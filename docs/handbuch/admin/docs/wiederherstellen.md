@@ -94,7 +94,7 @@ Das Ergebnis steht je Sicherung in der Liste und als Ampel in der Übersicht: **
 
 ## Wie lange es dauert { #dauer }
 
-Gemessen mit den Daten des [Lasttests](lasttest.md) der Stufe *groß* (#1464): **200.000 Mappen**, knapp 4.000 Dokumente, Datenbank 461 MB, PostgreSQL 18, Rechner mit 2 Kernen, Ablago 0.305:
+Gemessen mit den Daten des [Lasttests](lasttest.md) der Stufe *groß*: **200.000 Mappen**, knapp 4.000 Dokumente, Datenbank 461 MB, PostgreSQL 18, Rechner mit 2 Kernen, Ablago 0.305:
 
 | Schritt | Dauer |
 | --- | ---: |

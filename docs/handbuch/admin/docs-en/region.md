@@ -14,11 +14,11 @@
 
 Below the settings you see the **public holidays of the current year** as they are stored.
 
-**Public holidays from a package** (#1696): if a region package for the country is installed (such as “Region Deutschland”), Ablago takes its public holidays and its list of states; below the preview it then says *The public holidays come from the package “…”*. Otherwise it says that Ablago calculates them itself. The chosen state is kept on installation – you don’t need to set anything again.
+**Public holidays from a package**: if a region package for the country is installed (such as “Region Deutschland”), Ablago takes its public holidays and its list of states; below the preview it then says *The public holidays come from the package “…”*. Otherwise it says that Ablago calculates them itself. The chosen state is kept on installation – you don’t need to set anything again.
 
 ## Formats {#formate}
 
-Under **Formats** you set how Ablago shows data (from the version the changelog names under #1610). *Like the language* follows the language of the interface; your own choice applies to everyone. **Stored values do not change** – only how they appear.
+Under **Formats** you set how Ablago shows data. *Like the language* follows the language of the interface; your own choice applies to everyone. **Stored values do not change** – only how they appear.
 
 - **Date** – for dates in digits: DD.MM.YYYY, YYYY-MM-DD, DD/MM/YYYY or MM/DD/YYYY. Dates written out ("24 November 2026") stay in the language.
 - **Time** – 24 or 12 hours.
@@ -36,7 +36,6 @@ The **preview** shows sample values before you save.
 ## Good to know {#gut-zu-wissen}
 
 - A new installation is set to *Germany · without state · Europe/Berlin*. The setup wizard doesn't ask about it – if you don't need public holidays, you don't have to do anything.
-- Up to version 0.159, the state was under *Notifications and tasks*. An update takes it over from there; the time zone stays *Europe/Berlin*.
 - With several servers, a change applies immediately on the server where you save, and on the others after a minute at the latest.
 - The setting is in the database and therefore in every [backup](sicherung.md). The [full export](export.md) stores it as `struktur/region.json`, the [interface](api.md) delivers it read-only at `GET /api/v1/region`.
 - Dates, numbers and amounts follow the formats in fields, titles, lists, e-mails and times of the interface. Some places (such as day headings in the calendar) keep showing written-out dates in the language.

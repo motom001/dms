@@ -1,6 +1,6 @@
 # Sicherung außer Haus
 
-Eine Sicherung im eigenen Sicherungsordner schützt vor versehentlichem Löschen und vor einem kaputten Update. Gegen **Brand, Diebstahl oder einen Plattenausfall** hilft nur eine Kopie an einem anderen Ort – die „1“ der [3-2-1-Regel](sicherung.md#speicherort). Seit Version 0.142 bringt Ablago jede Sicherung auf Wunsch **selbst** dorthin und **prüft**, dass sie heil angekommen ist.
+Eine Sicherung im eigenen Sicherungsordner schützt vor versehentlichem Löschen und vor einem kaputten Update. Gegen **Brand, Diebstahl oder einen Plattenausfall** hilft nur eine Kopie an einem anderen Ort – die „1“ der [3-2-1-Regel](sicherung.md#speicherort). Ablago bringt jede Sicherung auf Wunsch **selbst** dorthin und **prüft**, dass sie heil angekommen ist.
 
 ## Welcher Weg passt?
 
