@@ -860,28 +860,15 @@ function abschnittAenderungen(aenderungen, vorherTag) {
   return z;
 }
 
-export function lizenzZaehlung(bestandteile) {
-  const z = new Map();
-  for (const b of bestandteile)
-    for (const k of b.lizenz ? lizenzKennungen(b.lizenz) : ['ohne erkannte Lizenz']) z.set(k, (z.get(k) ?? 0) + 1);
-  return [...z].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
-}
-
 /** „über poppler-utils“ für mitgebrachte Bestandteile (#1412). */
 const ueber = (b) => (b.ebene > 1 && b.durch?.length ? ` – über ${b.durch.join(', ')}` : '');
 
-/** Name und Version, direkt eingebundene fett. */
-const benannt = (b) => (b.ebene === 1 ? `**${b.name}** ${b.version}` : `${b.name} ${b.version}`).trim();
-
 function abschnittLizenzen(bestandteile) {
-  const z = [];
-  for (const [k, n] of lizenzZaehlung(bestandteile)) {
-    const mit = bestandteile
-      .filter((b) => (b.lizenz ? lizenzKennungen(b.lizenz).includes(k) : k === 'ohne erkannte Lizenz'))
-      .sort((a, b) => a.name.localeCompare(b.name, 'en') || a.version.localeCompare(b.version));
-    z.push(`<details><summary>${k} – ${n}</summary>`, '', mit.map(benannt).join(' · '), '', '</details>');
-  }
-  z.push('', '_Ein Bestandteil kann mehrere Lizenzen tragen und zählt dann bei jeder mit. Fett: direkt eingebunden._', '');
+  // Die Namen je Lizenz stehen vollständig in der CSV (Name, Version, Lizenz, Ebene); im Text bleibt nur, was Pflichten hat.
+  const z = [
+    `${bestandteile.length} Bestandteile im Image. Name, Version und Lizenz jedes Bestandteils stehen im Anhang \`${DATEIEN.csv}\` (Einsatz „Betrieb“; direkt eingebunden: Ebene 1).`,
+    '',
+  ];
   const pflichten = bestandteile.filter((b) => einteilen(b.lizenz) === 'pflichten');
   z.push(`**Mit besonderen Pflichten (Copyleft, ${pflichten.length}):** Name, Version, Lizenz, Herkunft und Quelltext.`, '');
   for (const b of pflichten) z.push(`- ${b.name} ${b.version}${wo(b)} – ${b.lizenz}${ueber(b)} – [Quelltext](${b.quelle})`);
@@ -976,7 +963,7 @@ export function markdown({ tag, commit, datum, stand, bestandteile: alle, aender
     '',
     ...abschnittAenderungen(aenderungen, vorherTag),
     '',
-    `### Lizenzen (${bestandteile.length} Bestandteile)`,
+    '### Lizenzen',
     '',
     ...abschnittLizenzen(bestandteile),
     '',

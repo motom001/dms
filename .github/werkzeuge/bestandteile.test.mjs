@@ -347,7 +347,7 @@ test('Release-Text: Stand, Änderungen, Lizenzen, Hinweise auf Attest und „kei
     /- busybox-binsh 1\.37\.0-r31 \(nur dms\) – GPL-2\.0-only – \[Quelltext\]\(https:\/\/pkgs\.alpinelinux\.org\/packages\?name=busybox&branch=v3\.24\)/,
   );
   assert.match(text, /\*\*Ohne erkannte Lizenz \(1\):\*\* transport 0\.0\.1/);
-  assert.match(text, /<details><summary>Public Domain – 1<\/summary>\n\nxz-libs 5\.8\.4-r0\n\n<\/details>/);
+  assert.ok(!text.includes('<details><summary>Public Domain'), 'keine Namen je Lizenz im Text, die stehen in der CSV');
   const erstes = markdown({ ...daten, aenderungen: null, vorherTag: 'v1.2.2' });
   assert.ok(erstes.includes('Kein Vergleich: v1.2.2 hat keine Liste der Bestandteile als Anhang.'));
 });
@@ -642,7 +642,7 @@ test('SPDX und CycloneDX: Abhängigkeiten als Beziehungen, Werkzeuge als Entwick
   assert.equal(new Set(cdx.components.map((c) => c['bom-ref'])).size, cdx.components.length);
 });
 
-test('Vergleich und Release-Text zählen nur, was im Image steckt; Copyleft mit Herkunft, Namen je Lizenz', () => {
+test('Vergleich und Release-Text zählen nur, was im Image steckt; Copyleft mit Herkunft, Namen je Lizenz nur in der CSV', () => {
   const bestandteile = baumBestandteile();
   const ohneWerkzeuge = bestandteile.filter(imBetrieb);
   const v = vergleiche(ohneWerkzeuge, bestandteile);
@@ -658,10 +658,14 @@ test('Vergleich und Release-Text zählen nur, was im Image steckt; Copyleft mit 
     wozu: WOZU,
     trivy: '0.76.1',
   });
-  assert.match(text, new RegExp(`### Lizenzen \\(${ohneWerkzeuge.length} Bestandteile\\)`));
+  assert.match(
+    text,
+    new RegExp(
+      `### Lizenzen\\n\\n${ohneWerkzeuge.length} Bestandteile im Image\\. Name, Version und Lizenz jedes Bestandteils stehen im Anhang \`ablago-bestandteile\\.csv\``,
+    ),
+  );
   assert.match(text, /- poppler 25\.12\.0-r1 \(nur dms\) – GPL-2\.0-or-later – über poppler-utils – \[Quelltext\]/);
   assert.match(text, /- alpine-baselayout 3\.7\.2-r1 \(nur dms\) – GPL-2\.0-only – über Basis-Image \(node, Alpine\)/);
-  assert.match(text, /<details><summary>GPL-2\.0-or-later – 2<\/summary>\n\npoppler 25\.12\.0-r1 · \*\*poppler-utils\*\* 25\.12\.0-r1\n/);
   assert.match(text, /Nicht im Image und hier nicht gezählt: 5 Pakete für Entwicklung und Test/);
   assert.match(text, /\| poppler-utils \| 25\.12\.0-r1 \| GPL-2\.0-or-later \| PDF-Text \| 3 \|/);
   assert.ok(!/typescript/.test(text), 'Werkzeuge stehen nicht im Release-Text');
