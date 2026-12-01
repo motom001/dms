@@ -75,7 +75,7 @@ export const KERN_SICHERHEIT = 0.6;
  * Gewicht des schwachen Funds (#1794): Kein Typ steht als Überschrift, der Name steht aber als Teil eines Worts am
  * Zeilenanfang („Geburtsurkunde“) oder in einer kurzen Zeile. Das Gegenanzeichen „Überschrift fehlt“ bleibt.
  */
-export const KERN_SCHWACH = 0.4;
+const KERN_SCHWACH = 0.4;
 /** Gewicht des Abgleichs (starkes Merkmal bzw. nur schwache), geteilt durch die Zahl der Kandidaten mit passendem Verweis. */
 export const ABGLEICH_STARK = 0.45;
 export const ABGLEICH_SCHWACH = 0.2;
