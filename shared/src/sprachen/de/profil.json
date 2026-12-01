@@ -262,6 +262,8 @@
   "profil.aktuelles-passwort": "Aktuelles Passwort",
   "profil.adresse-aendern": "Adresse ändern",
   "profil.passwort": "Passwort",
+  "profil.passwort-links": "Angezeigte Passwort-Links",
+  "profil.passwort-links-text": "Hier steht, wann sich jemand, der Ablago verwaltet, einen Passwort-Link für dein Konto anzeigen ließ. Die Einträge bleiben stehen, auch wenn der Hinweis beim Anmelden schon bestätigt ist. Warst du das nicht oder weißt du nichts davon, sprich die Person an und ändere dein Passwort.",
   "profil.mindestens-zeichen": "mindestens {PASSWORT_MINDESTLAENGE} Zeichen",
   "profil.neues-passwort": "Neues Passwort",
   "profil.neues-passwort-wiederholen": "Neues Passwort wiederholen",

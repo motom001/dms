@@ -262,6 +262,8 @@
   "profil.aktuelles-passwort": "Current password",
   "profil.adresse-aendern": "Change address",
   "profil.passwort": "Password",
+  "profil.passwort-links": "Password links shown",
+  "profil.passwort-links-text": "This lists when someone who administers Ablago had a password link for your account shown. The entries stay even if the notice at sign-in has already been confirmed. If you didn’t ask for this or don’t know about it, talk to that person and change your password.",
   "profil.mindestens-zeichen": "at least {PASSWORT_MINDESTLAENGE} characters",
   "profil.neues-passwort": "New password",
   "profil.neues-passwort-wiederholen": "Repeat new password",

@@ -57,6 +57,8 @@ export function SicherheitTeil({ z }: { z: ProfilZustand }) {
         </div>
       </form>
 
+      <AngezeigtePasswortLinks />
+
       <PasskeyBlatt />
 
       <ZweifaktorBlatt />
@@ -216,6 +218,28 @@ function MeineGeraete() {
           </Knopf>
         </div>
       )}
+    </div>
+  );
+}
+
+/** Für das eigene Konto angezeigte Passwort-Links: bleiben stehen, auch wenn der Hinweis beim Anmelden bestätigt ist. */
+function AngezeigtePasswortLinks() {
+  const { linkVerlauf } = useKonto();
+  if (!linkVerlauf.length) return null;
+  return (
+    <div className="blatt">
+      <h2 className="h3">{t('profil.profil.passwort-links')}</h2>
+      <p className="leise">{t('profil.profil.passwort-links-text')}</p>
+      <ul>
+        {[...linkVerlauf].reverse().map((h) => (
+          <li key={h.am}>
+            {t('oberflaeche.app.passwort-link.eintrag', {
+              uhrzeit: new Date(h.am).toLocaleString(gebietsschema(), { dateStyle: 'short', timeStyle: 'short' }),
+              von: h.von,
+            })}
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }

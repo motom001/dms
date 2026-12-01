@@ -61,7 +61,7 @@ async function aufbau() {
   };
   /** Gibt es für die Person noch einen gültigen, unbenutzten Link? (kürzt nichts Wirksames: bis in einem Jahr) */
   const gueltigeLinks = (id: string) => repo.kuerzeLinksVon(id, IN_EINEM_JAHR());
-  return { app, konten, rufe, anmelden, nichtMehrFrisch, frisch, setzeMailer, gueltigeLinks, jonas: j.benutzer.id };
+  return { app, konten, repo, rufe, anmelden, nichtMehrFrisch, frisch, setzeMailer, gueltigeLinks, jonas: j.benutzer.id };
 }
 
 describe('Passwort-Link für ein bestehendes Konto anzeigen', () => {
@@ -74,6 +74,12 @@ describe('Passwort-Link für ein bestehendes Konto anzeigen', () => {
       assert.equal((ohne.json() as { details?: { frisch?: boolean } }).details?.frisch, true);
       assert.ok(!ohne.body.includes('/passwort/'), 'kein Link in der Ablehnung');
       assert.equal(await x.gueltigeLinks(x.jonas), 0, 'ohne frische Anmeldung gilt kein Link');
+      // Ein schon gültiger Link der Person bleibt, wenn die Anzeige an der frischen Anmeldung scheitert.
+      await x.frisch();
+      assert.equal((await x.rufe('POST', `/api/benutzer/${x.jonas}/link`)).statusCode, 200);
+      await x.nichtMehrFrisch();
+      assert.equal((await x.rufe('POST', `/api/benutzer/${x.jonas}/link`)).statusCode, 403);
+      assert.equal(await x.gueltigeLinks(x.jonas), 1, 'der bisherige Link gilt weiter');
       await x.frisch();
       const mit = await x.rufe('POST', `/api/benutzer/${x.jonas}/link`);
       assert.equal(mit.statusCode, 200, mit.body);
@@ -83,11 +89,16 @@ describe('Passwort-Link für ein bestehendes Konto anzeigen', () => {
       const status = (await x.rufe('GET', '/api/konto/status', undefined, {}, jonas)).json() as {
         linkHinweise: Array<{ am: string; von: string }>;
       };
-      assert.equal(status.linkHinweise.length, 1);
+      assert.equal(status.linkHinweise.length, 2);
       assert.equal(status.linkHinweise[0].von, 'Lena');
       assert.equal((await x.rufe('POST', '/api/konto/hinweise/gesehen', undefined, {}, jonas)).statusCode, 204);
-      const danach = (await x.rufe('GET', '/api/konto/status', undefined, {}, jonas)).json() as { linkHinweise: unknown[] };
-      assert.deepEqual(danach.linkHinweise, [], 'bestätigt: Hinweis weg');
+      const danach = (await x.rufe('GET', '/api/konto/status', undefined, {}, jonas)).json() as {
+        linkHinweise: unknown[];
+        linkVerlauf: Array<{ am: string; von: string }>;
+      };
+      assert.deepEqual(danach.linkHinweise, [], 'bestätigt: Hinweis beim Anmelden weg');
+      assert.equal(danach.linkVerlauf.length, 2, 'unter Mein Konto → Sicherheit bleiben die Einträge');
+      assert.equal(danach.linkVerlauf[1].von, 'Lena');
     } finally {
       await x.app.close();
     }
@@ -126,6 +137,27 @@ describe('Passwort-Link für ein bestehendes Konto anzeigen', () => {
       assert.equal(mit.statusCode, 200, mit.body);
       assert.ok((mit.json() as { link?: string; mailFehler?: string }).link);
       assert.equal((await x.konten.linkHinweise(x.jonas)).length, 1);
+    } finally {
+      await x.app.close();
+    }
+  });
+
+  it('Konto ohne Passwort, aber schon benutzt (Passkey, Anbieter): wie ein Konto mit Passwort, auch als QR-Code', async () => {
+    const x = await aufbau();
+    try {
+      const neu = await x.konten.legeBenutzerAn({ email: 'petra@example.org', name: 'Petra' }, null);
+      await x.repo.notiereAnmeldung(neu.benutzer.id);
+      await x.nichtMehrFrisch();
+      const r = await x.rufe('POST', `/api/benutzer/${neu.benutzer.id}/link`);
+      assert.equal(r.statusCode, 403);
+      assert.ok(!r.body.includes('/passwort/'));
+      assert.equal(await x.gueltigeLinks(neu.benutzer.id), 1, 'die Einladung von vorhin gilt weiter');
+      const qr = await x.rufe('POST', `/api/benutzer/${neu.benutzer.id}/link/qr`);
+      assert.equal(qr.statusCode, 403);
+      await x.frisch();
+      const mit = await x.rufe('POST', `/api/benutzer/${neu.benutzer.id}/link`);
+      assert.equal(mit.statusCode, 200, mit.body);
+      assert.equal((await x.konten.linkHinweise(neu.benutzer.id)).length, 1);
     } finally {
       await x.app.close();
     }
