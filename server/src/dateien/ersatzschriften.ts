@@ -211,7 +211,11 @@ export function renderKopie(pdf: Buffer): Promise<Buffer> {
       .then((d) => (d['sans-normal'] ? passeErsatzBreitenAn(pdf, d) : null))
       .then(
         (r) => {
-          if (!r) return pdf;
+          if (r?.ausgelassen.length)
+            log.info('Ersatzschriften zu breit, aber nicht angepasst: Zeichen ohne passende Glyphe (#1697)', {
+              schriften: r.ausgelassen.slice(0, 10),
+            });
+          if (!r?.pdf) return pdf;
           log.info('Ersatzschriften in der Breite des Originals gezeichnet (#1697)', { schriften: r.schriften.slice(0, 10) });
           return Buffer.from(r.pdf);
         },
@@ -233,5 +237,6 @@ export function renderKopie(pdf: Buffer): Promise<Buffer> {
 export async function breitenAbweichung(pdf: Buffer): Promise<string[] | null> {
   const d = await ersatzDateien();
   if (!d['sans-normal']) return null;
-  return (await passeErsatzBreitenAn(pdf, d))?.schriften ?? [];
+  const r = await passeErsatzBreitenAn(pdf, d);
+  return r?.pdf ? r.schriften : [];
 }
