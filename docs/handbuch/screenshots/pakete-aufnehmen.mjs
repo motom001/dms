@@ -13,7 +13,9 @@
  * Veröffentlicht mit dem Benutzerhandbuch unter bilder/pakete/; die Katalog-Webseite liest index.json und zeigt die
  * Bilder auf der Seite des Pakets. Schärfe und Fenstergröße wie im Handbuch (aufnehmen.mjs).
  */
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { execFileSync } from 'node:child_process';
+import { copyFile, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { chromium } from '../../../web/rauchtest/playwright.mjs';
 
@@ -107,21 +109,68 @@ function auswahl(katalog) {
     const p = nachId.get(id);
     if (!p) throw new Error(`Abhängigkeit ${id} fehlt im Katalog`);
     const v = aktuell(p);
-    alle.set(id, { id, name: p.name, version: v.version, spiegel: v.spiegel, code: v.code, inhalt: v.inhalt ?? {} });
+    alle.set(id, {
+      id,
+      name: p.name,
+      version: v.version,
+      spiegel: v.spiegel,
+      sha256: v.sha256,
+      groesse: v.groesse,
+      code: v.code,
+      inhalt: v.inhalt ?? {},
+    });
     for (const d of Object.keys(v.abhaengigkeiten ?? {})) nimm(d);
   };
   for (const p of mitBildern) nimm(p.id);
   return { alle: [...alle.values()], mitBildern: mitBildern.map((p) => p.id) };
 }
 
-async function installieren(pakete) {
-  const uploads = [];
+/**
+ * Sammeldatei (#461) wie von der Katalog-Webseite: Verzeichnis, der signierte Katalog Byte für Byte und je Paket das
+ * unveränderte Archiv. Mit gültiger Signatur gelten die Pakete als offiziell – auch ohne Internet.
+ */
+async function sammeldatei(pakete, gewaehlt) {
+  const ordner = await mkdtemp(join(tmpdir(), 'sammel-'));
+  await mkdir(join(ordner, 'pakete'));
+  const eintraege = [];
   for (const p of pakete) {
     if (!p.spiegel) throw new Error(`${p.id} ${p.version}: kein Archiv auf der Katalog-Webseite`);
-    const daten = await readFile(join(KATALOG, p.spiegel));
-    const r = await api('POST', '/api/werkbank/pakete/hochladen', daten, true);
-    uploads.push(r.upload ?? r.uploads?.[0]);
+    const archiv = `pakete/${p.id}-${p.version}.zip`;
+    await copyFile(join(KATALOG, p.spiegel), join(ordner, archiv));
+    eintraege.push({
+      id: p.id,
+      version: p.version,
+      name: p.name,
+      archiv,
+      sha256: p.sha256,
+      groesse: p.groesse,
+      gewaehlt: gewaehlt.includes(p.id),
+    });
   }
+  const verzeichnis = {
+    format: 1,
+    art: 'dms-sammeldatei',
+    erstellt: new Date().toISOString().replace(/\.\d+Z$/, 'Z'),
+    quelle: 'https://github.com/motom001/dms-registry',
+    katalog: 'https://catalog.ablago.app/katalog.json',
+    dms: null,
+    pakete: eintraege,
+  };
+  await writeFile(join(ordner, 'sammeldatei.json'), JSON.stringify(verzeichnis, null, 2) + '\n');
+  await copyFile(join(KATALOG, 'katalog.json'), join(ordner, 'katalog.json'));
+  await copyFile(join(KATALOG, 'katalog.sig'), join(ordner, 'katalog.sig'));
+  execFileSync('zip', ['-q', '-X', '-0', '-r', 'sammel.zip', 'sammeldatei.json', 'katalog.json', 'katalog.sig', 'pakete'], { cwd: ordner });
+  const daten = await readFile(join(ordner, 'sammel.zip'));
+  await rm(ordner, { recursive: true, force: true });
+  return daten;
+}
+
+async function installieren(pakete, gewaehlt) {
+  const r = await api('POST', '/api/werkbank/pakete/hochladen', await sammeldatei(pakete, gewaehlt), true);
+  if (!r.sammeldatei) throw new Error('Ablago hat die Sammeldatei nicht als solche erkannt');
+  const pruefung = r.sammeldatei.datei.pruefung;
+  console.log(`Sammeldatei: ${r.sammeldatei.pakete.length} Pakete, Herkunft ${JSON.stringify(pruefung)}`);
+  const uploads = r.sammeldatei.pakete.map((p) => p.upload);
   const plan = await api('POST', '/api/werkbank/pakete/ablauf/plan', { uploads });
   if (plan.probleme?.length) throw new Error(`Pakete lassen sich nicht installieren: ${plan.probleme.join(' · ')}`);
   const ids = plan.pakete.map((p) => p.id);
@@ -150,7 +199,7 @@ async function main() {
   await warteAufServer();
   await einrichten();
   // Rundgänge beim ersten Besuch lägen sonst über jedem Bild – auch die der Pakete.
-  const installiert = await installieren(alle);
+  const installiert = await installieren(alle, mitBildern);
   const entdecken = await api('GET', '/api/entdecken').catch(() => null);
   const rundgaenge = new Set(['ablago', 'werkbank', 'mappe', 'konto']);
   for (const r of entdecken?.rundgaenge ?? []) if (r?.schluessel) rundgaenge.add(r.schluessel);
