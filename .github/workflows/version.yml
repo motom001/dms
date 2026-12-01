@@ -1,7 +1,14 @@
-# Versionsnummer erst beim Merge (#952): Pull Requests bringen einen Notizschnipsel docs/releases/neu/<name>.md
-# mit („art: patch|minor|keine“). Nach dem Merge vergibt dieser Workflow die nächste Nummer, setzt die drei
+# Versionsnummer erst beim Release (#952): Pull Requests bringen einen Notizschnipsel docs/releases/neu/<name>.md
+# mit („art: patch|minor|keine“). Die Schnipsel sammeln sich auf main; dieser Workflow vergibt die nächste Nummer, setzt die drei
 # package.json und package-lock.json (#1272), fasst die Schnipsel zu docs/releases/vX.Y.Z.md zusammen und schreibt das als eigenen Commit auf
 # main. Dieser Push startet „Prüfen und Image bauen“ – dort entstehen wie bisher Images, Tag und Release.
+#
+# Wochen-Release (Entscheidung Thomas 01.12.2026): nicht mehr ein Release je Merge, sondern eines pro Woche aus allem,
+# was bis dahin auf main liegt – und nur, wenn seitdem ein Schnipsel mit patch/minor dazugekommen ist. Den Takt
+# bestimmt allein der cron-Eintrag unten. Sofort ein Release gibt es
+#  - von Hand: Actions → „Version vergeben“ → Run workflow (Notfall, etwa eine Sicherheitslücke),
+#  - automatisch beim Merge eines Pull Requests mit dem Label „sofort-stabil“ (dann wandert auch :stabil gleich mit).
+# Den Stand von main zum Testen gibt es bei jedem Merge als Image :main (image.yml).
 #
 # Schreibrecht: nur dieser Job, nur über die GitHub-App „Ablago Version“ (Repository-Rechte: nur Contents
 # lesen/schreiben, nur in motom001/dms installiert). Ihr Schlüssel liegt in der Umgebung „versionieren“, die
@@ -9,10 +16,16 @@
 name: Version vergeben
 
 on:
+  # Wochen-Release: dienstags 03:00 Uhr Berlin (Sommerzeit 04:00 Uhr); cron rechnet in UTC.
+  # Täglich wäre '0 2 * * *', dienstags und freitags '0 2 * * 2,5'.
+  schedule:
+    - cron: '0 2 * * 2'
+  # Notfall-Knopf: sofort ein Release aus allem, was auf main liegt.
+  workflow_dispatch:
+  # Nur für Pull Requests mit „sofort-stabil“ (Schritt „Schnipsel vorhanden?“); alle anderen Merges warten auf den Wochenlauf.
   push:
     branches: [main]
     paths: ['docs/releases/neu/**']
-  workflow_dispatch:
 
 permissions: {}
 
@@ -44,13 +57,32 @@ jobs:
       # Erst nachsehen, ob es etwas zu vergeben gibt – das Token der App gibt es nur dann.
       - id: noetig
         name: Schnipsel vorhanden?
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          EREIGNIS: ${{ github.event_name }}
         run: |
           treffer=$(find docs/releases/neu -maxdepth 1 -name '*.md' ! -name README.md -exec grep -lE '^art: *(patch|minor) *$' {} + 2>/dev/null || true)
-          if [ -n "$treffer" ]; then
-            echo "ja=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "Keine Schnipsel mit Release – nichts zu tun."; echo "ja=false" >> "$GITHUB_OUTPUT"
+          if [ -z "$treffer" ]; then
+            echo "Keine Schnipsel mit Release – nichts zu tun."; echo "ja=false" >> "$GITHUB_OUTPUT"; exit 0
           fi
+          # Beim Merge (push) nur dann sofort, wenn ein Pull Request zu den Schnipseln „sofort-stabil“ trägt;
+          # sonst wartet alles auf den Wochenlauf oder den Notfall-Knopf.
+          if [ "$EREIGNIS" = push ]; then
+            sofort=false
+            for f in $treffer; do
+              c=$(git log -n1 --diff-filter=A --format=%H -- "$f")
+              [ -n "$c" ] || continue
+              if gh api "repos/$REPO/commits/$c/pulls" -q '.[].labels[].name' | grep -qx sofort-stabil; then
+                sofort=true; echo "Label sofort-stabil am Pull Request zu $f – Release sofort."
+              fi
+            done
+            if [ "$sofort" != true ]; then
+              echo "Schnipsel gesammelt – das Release entsteht im Wochenlauf (oder von Hand)."
+              echo "ja=false" >> "$GITHUB_OUTPUT"; exit 0
+            fi
+          fi
+          echo "ja=true" >> "$GITHUB_OUTPUT"
       - id: app
         if: steps.noetig.outputs.ja == 'true'
         name: Token der App „Ablago Version“

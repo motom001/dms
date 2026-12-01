@@ -17,8 +17,11 @@ name: ":stabil befördern"
 
 on:
   schedule:
-    # Dienstag 04:23 UTC (05:23 bzw. 06:23 deutscher Zeit); nicht zur vollen Stunde, da drängeln sich die Läufe.
-    - cron: '23 4 * * 2'
+    # Täglich 04:23 UTC (05:23 bzw. 06:23 deutscher Zeit); nicht zur vollen Stunde, da drängeln sich die Läufe.
+    # Seit dem Wochen-Release (version.yml, dienstags) täglich statt wöchentlich: Das Dienstags-Release rückt so nach
+    # der Wartezeit gleich nach (bei 72 Stunden meist freitags), und ein zurückgehaltenes Release, sobald nichts mehr
+    # dagegen spricht. Ohne neuen Kandidaten passiert nichts.
+    - cron: '23 4 * * *'
   workflow_dispatch:
   workflow_call:
     inputs:

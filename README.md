@@ -111,7 +111,7 @@ Welches Image-Tag (gilt ebenso für `ghcr.io/motom001/dms-komplett`):
 | Tag | Zeigt auf | Für wen |
 |---|---|---|
 | `:stabil` | die geprüfte Version, wandert einmal pro Woche | Standard in allen Vorlagen |
-| `:latest` | die zuletzt veröffentlichte Version, wandert mit jedem Release | wer immer das Neueste möchte |
+| `:latest` | die zuletzt veröffentlichte Version, wandert mit dem Wochen-Release (dienstags) | wer immer das Neueste möchte |
 | `:<Version>` | genau diese Version, z. B. `:0.290.14` aus den [Releases](https://github.com/motom001/dms/releases) | wer selbst entscheidet, wann aktualisiert wird |
 | `:main` | jeden Stand auf `main`, auch ohne Release | nur zum Testen |
 

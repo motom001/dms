@@ -53,8 +53,8 @@ Die Vorlagen nutzen **`:stabil`**. So bekommst du beim Aktualisieren nur Version
 
 | Tag | Was du bekommst | Für wen |
 |---|---|---|
-| `ghcr.io/motom001/dms:stabil` (bzw. `dms-komplett:stabil`) | einmal pro Woche die neueste geprüfte Version mit Nummer und Release-Notes | **Empfehlung** für alle |
-| `ghcr.io/motom001/dms:latest` (bzw. `dms-komplett:latest`) | die zuletzt veröffentlichte Version mit Nummer und Release-Notes, gleich nach jedem Release | wer immer das Neueste möchte |
+| `ghcr.io/motom001/dms:stabil` (bzw. `dms-komplett:stabil`) | die geprüfte Version: das Wochen-Release, sobald es sich bewährt hat (meist freitags) | **Empfehlung** für alle |
+| `ghcr.io/motom001/dms:latest` (bzw. `dms-komplett:latest`) | das Wochen-Release mit Nummer und Release-Notes, jeden Dienstag früh (dazu seltene Notfall-Releases) | wer immer das Neueste möchte |
 | `ghcr.io/motom001/dms:0.158.0` (eine feste Nummer) | genau diese Version, bis du die Nummer selbst erhöhst | wer jedes Update selbst anstoßen möchte |
 | `ghcr.io/motom001/dms:main` | jeden Stand auf `main`, sofort nach jeder Änderung – auch Unveröffentlichtes ohne Nummer und Release-Notes | für Neugierige und zum Testen |
 
@@ -63,16 +63,18 @@ Ohne Tag (z. B. `docker pull ghcr.io/motom001/dms`) nimmt Docker `:latest`. Das 
 **Nur stabile Versionen als eigenes Image:** `ghcr.io/motom001/ablago:<Version>` ist dasselbe Image wie `ghcr.io/motom001/dms:<Version>` (gleicher Prüfwert, amd64 und arm64, gleicher Herkunftsnachweis), trägt aber nur Versionen, die zu `:stabil` befördert wurden – ohne `:latest` und ohne `:stabil`. Es ist für App-Kataloge gedacht, die selbst nach dem neuesten Versions-Tag suchen (etwa TrueNAS mit Renovate). Wird `:stabil` zurückgesetzt, verschwindet dort nichts; der Katalog bekommt mit der nächsten Beförderung wieder eine neuere Version. Für eine eigene Compose-Datei bleibt `ghcr.io/motom001/dms:stabil` die Empfehlung.
 
 !!! note "Zwei verschiedene „Latest“"
-    - Das **Image-Tag `:latest`** zeigt auf die **zuletzt veröffentlichte** Version. Es wandert mit jedem Release.
+    - Das **Image-Tag `:latest`** zeigt auf die **zuletzt veröffentlichte** Version, also das Release vom Dienstag. Es wandert mit jedem Release.
     - Die Markierung **„Latest“ bei den [Releases auf GitHub](https://github.com/motom001/dms/releases)** trägt die **stabile** Version, also dieselbe wie `:stabil`. Ihr Titel endet deshalb auf „(stabil)“, etwa „Ablago v0.339.0 (stabil)“. Nach ihr richtet sich der Hinweis auf eine neue Version in der Werkbank.
 
-    Zwischen zwei Wochenläufen zeigen beide deshalb meist auf verschiedene Versionen.
+    Vom Dienstag bis zur Beförderung (meist freitags) zeigen beide deshalb auf verschiedene Versionen, danach auf dieselbe.
 
-`:stabil` wandert **einmal pro Woche** weiter, dienstags früh: auf die neueste Version, die seit mindestens 24 Stunden veröffentlicht ist und alle Prüfungen bestanden hat – Release mit Nummer und Release-Notes, beide Images für amd64 und arm64 gebaut und mit Herkunftsnachweis, und ein **Update-Test** vom bisherigen `:stabil` auf die neue Version (mit Probedaten, allen Migrationen und einer Probe-Wiederherstellung der alten Sicherung). Neue Versionen erscheinen weiter mit jeder neuen Nummer auf `main`; bei `:stabil` kommen sie gesammelt, und das Release der neuen stabilen Version nennt unter *Seit der letzten stabilen Version* alle Versionen, die seitdem dazugekommen sind – die Änderungen der Woche auf einen Blick. Der Maintainer kann eine Version zurückhalten; dann wandert `:stabil` auf die vorige.
+**Releases erscheinen einmal pro Woche**, dienstags früh: aus allem, was seit dem letzten Release dazugekommen ist, und nur, wenn sich etwas geändert hat. Die Release-Notes fassen alle Änderungen der Woche zusammen.
 
-**Dringende Fehlerbehebungen** (etwa bei einer Sicherheitslücke) warten nicht auf die Woche: Mit dem Label `sofort-stabil` am Pull Request wandert `:stabil` direkt nach dem Release mit – mit denselben Prüfungen.
+`:stabil` rückt danach nach (geprüft wird täglich): auf die neueste Version, die seit mindestens 24 Stunden veröffentlicht ist und alle Prüfungen bestanden hat – Release mit Nummer und Release-Notes, beide Images für amd64 und arm64 gebaut und mit Herkunftsnachweis, und ein **Update-Test** vom bisherigen `:stabil` auf die neue Version (mit Probedaten, allen Migrationen und einer Probe-Wiederherstellung der alten Sicherung). Wurde eine Version übersprungen, kommen die Versionen bei `:stabil` gesammelt, und das Release der neuen stabilen Version nennt unter *Seit der letzten stabilen Version* alle Versionen, die seitdem dazugekommen sind. Der Maintainer kann eine Version zurückhalten; dann wandert `:stabil` auf die vorige.
 
-Wer neue Versionen früher haben möchte, nimmt `:latest`; wer jeden Stand vor dem Release sehen möchte, `:main`. Der Hinweis auf eine neue Version unter **Werkbank → Systemzustand → Version und Updates** richtet sich nach der stabilen Version: Mit `:stabil` erscheint er einmal pro Woche. Mit `:latest` oder `:main` läuft meist eine Version über der stabilen; dann nennt er wie bisher neuere Stände auf `main`.
+**Dringende Fehlerbehebungen** (etwa bei einer Sicherheitslücke) warten nicht auf den Dienstag: Mit dem Label `sofort-stabil` am Pull Request entsteht das Release gleich nach dem Merge, und `:stabil` wandert direkt mit – mit denselben Prüfungen. Der Maintainer kann ein Release auch von Hand sofort auslösen.
+
+Wer neue Versionen früher haben möchte, nimmt `:latest`; wer jeden Stand vor dem Release sehen möchte, `:main`. Der Hinweis auf eine neue Version unter **Werkbank → Systemzustand → Version und Updates** richtet sich nach der stabilen Version: Mit `:stabil` erscheint er etwa einmal pro Woche. Mit `:latest` oder `:main` läuft meist eine Version über der stabilen; dann nennt er wie bisher neuere Stände auf `main`.
 
 Bei zwei Containern bekommt PostgreSQL seine Sicherheits-Updates über sein eigenes Image (`postgres:18` für die Reihe 18) – unabhängig vom Tag von Ablago.
 
@@ -208,14 +210,14 @@ Kleinere Versionen (18.x) bekommst du durch Neuziehen des Images `postgres:18`. 
 
 ## Wie neue Versionen entstehen
 
-Jede Version von Ablago hat eine Nummer wie `0.8.1`. Sobald auf `main` eine neue Nummer steht und alle Prüfungen bestanden sind, entsteht automatisch:
+Jede Version von Ablago hat eine Nummer wie `0.8.1`. Änderungen sammeln sich auf `main`. Jeden Dienstag früh (03:00 Uhr) bekommt alles, was seit dem letzten Release dazugekommen ist, eine neue Nummer – nur wenn sich am Programm etwas geändert hat. Sind alle Prüfungen bestanden, entsteht automatisch:
 
 - ein **Release** auf GitHub mit dem Changelog – [Releases](https://github.com/motom001/dms/releases),
 - ein **Image** mit dieser Nummer, z. B. `ghcr.io/motom001/dms:0.8.1`,
 - gleich danach das Tag **`:latest`** auf dieser Version (für `dms` und `dms-komplett`, amd64 und arm64),
-- beim nächsten Wochenlauf (dienstags früh), wenn der Update-Test bestanden ist, das Tag **`:stabil`** auf der neuesten Version, die mindestens 24 Stunden alt ist – bei einer dringenden Fehlerbehebung (Label `sofort-stabil`) gleich nach dem Release.
+- nach der Wartezeit (geprüft wird täglich), wenn der Update-Test bestanden ist, das Tag **`:stabil`** auf der neuesten Version, die mindestens 24 Stunden alt ist – bei einer dringenden Fehlerbehebung (Label `sofort-stabil`) gleich nach dem Release, das dann auch nicht auf den Dienstag wartet.
 
-Änderungen ohne neue Nummer (kleine Korrekturen, Doku) und der wöchentliche Neubau mit frischen Alpine-Paketen landen nur im Image `main`, nie in `:stabil` oder `:latest`. Mehrere Wünsche lassen sich so zu einem Release bündeln: Die Nummer wird erst mit dem letzten erhöht.
+Bis zum nächsten Dienstag landet jede Änderung nur im Image `main` (bei jedem Merge neu gebaut), ebenso der wöchentliche Neubau mit frischen Alpine-Paketen – nie in `:stabil` oder `:latest`.
 
 ## Sichern
 
