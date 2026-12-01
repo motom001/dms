@@ -161,7 +161,7 @@ function HilfeOnline({ b }: { b: BetriebZustand }) {
         hinweis={t('werkbank.betrieb.hilfe-online-hinweis')}
       />
       <p>
-        <a href="/hilfe/?eingebaut" target="_blank" rel="noopener">
+        <a className="verweis" href="/hilfe/?eingebaut" target="_blank" rel="noopener">
           {t('werkbank.betrieb.eingebautes-handbuch-oeffnen')}
         </a>
       </p>
