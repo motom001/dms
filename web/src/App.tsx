@@ -48,6 +48,7 @@ export function App() {
     abmelden,
     vertretung,
     hinweise,
+    linkHinweise,
     aktualisieren,
     version,
     zweifaktor,
@@ -140,7 +141,7 @@ export function App() {
           </Knopf>
         </div>
       )}
-      {!vertretung && hinweise.length > 0 && <Hinweise />}
+      {!vertretung && (hinweise.length > 0 || linkHinweise.length > 0) && <Hinweise />}
       {/* Technische Aufgaben (#719, #819): außerhalb des Modus nur, dass etwas anliegt – keine Einzelheiten. */}
       {!vertretung && verwaltung && !admin && (
         <div className="hinweisbanner" role="status" id="verwaltung-hinweis">
@@ -260,30 +261,46 @@ function OhneModus({ paket }: { paket: boolean }) {
 
 const uhrzeit = (iso: string) => new Date(iso).toLocaleString(gebietsschema(), { dateStyle: 'short', timeStyle: 'short' });
 
-/** Hinweis an den Benutzer: Ein Administrator hat als er agiert. */
+/** Hinweis an den Benutzer: Ein Administrator hat als er agiert, oder für sein Konto wurde ein Passwort-Link angezeigt. */
 function Hinweise() {
-  const { hinweise, aktualisieren } = useKonto();
+  const { hinweise, linkHinweise, aktualisieren } = useKonto();
   const [weg, setWeg] = useState(false);
   if (weg) return null;
   return (
     <div className="hinweisbanner" role="status">
       <div>
-        <p>
-          {tn('oberflaeche.app.um-einen-fehler-nachzustellen', {
-            b: <strong>{t('konten.verwaltende.vertretung', { anzahl: hinweise.length })}</strong>,
-          })}
-        </p>
-        <ul>
-          {hinweise.map((h) => (
-            <li key={h.id}>
-              {t('oberflaeche.app.bis', {
-                adminName: h.adminName,
-                uhrzeit: uhrzeit(h.beginn),
-                wert: h.ende ? uhrzeit(h.ende) : t('oberflaeche.app.jetzt-noch-nicht-beendet'),
+        {linkHinweise.length > 0 && (
+          <>
+            <p>
+              <strong>{t('oberflaeche.app.passwort-link.titel')}</strong> {t('oberflaeche.app.passwort-link.text')}
+            </p>
+            <ul>
+              {linkHinweise.map((h) => (
+                <li key={h.am}>{t('oberflaeche.app.passwort-link.eintrag', { uhrzeit: uhrzeit(h.am), von: h.von })}</li>
+              ))}
+            </ul>
+          </>
+        )}
+        {hinweise.length > 0 && (
+          <>
+            <p>
+              {tn('oberflaeche.app.um-einen-fehler-nachzustellen', {
+                b: <strong>{t('konten.verwaltende.vertretung', { anzahl: hinweise.length })}</strong>,
               })}
-            </li>
-          ))}
-        </ul>
+            </p>
+            <ul>
+              {hinweise.map((h) => (
+                <li key={h.id}>
+                  {t('oberflaeche.app.bis', {
+                    adminName: h.adminName,
+                    uhrzeit: uhrzeit(h.beginn),
+                    wert: h.ende ? uhrzeit(h.ende) : t('oberflaeche.app.jetzt-noch-nicht-beendet'),
+                  })}
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
       </div>
       <Knopf
         groesse="klein"

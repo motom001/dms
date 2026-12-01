@@ -126,7 +126,11 @@ export function benutzerVerwaltenRouten(k: RoutenKontext): Route[] {
       zugang: 'admin',
       handler: async (a) => {
         await konten.pruefeKontoVon(ich(a), a.params.id);
-        const r = await konten.neuerLink(a.params.id);
+        // Wird ein Passwort-Link für ein bestehendes Konto angezeigt statt verschickt: nur mit frischer Anmeldung.
+        const r = await konten.neuerLink(a.params.id, {
+          frisch: () => verlangeFrisch(konten, a, 'passwort-link'),
+          von: ich(a).name || ich(a).email,
+        });
         L.konto.info('Passwort-Link erzeugt', { email: r.benutzer.email, mail: r.mailVerschickt });
         return ok(r);
       },

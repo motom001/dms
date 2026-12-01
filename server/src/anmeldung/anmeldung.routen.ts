@@ -119,6 +119,8 @@ function kontoStatusRouten(k: RoutenKontext): Route[] {
           vertretung: await konten.vertretungZu(a.sitzungsDaten),
           // Hinweise für den Benutzer selbst (nicht, solange jemand als er agiert):
           hinweise: a.benutzer && !a.sitzungsDaten?.vertretungId ? await konten.hinweise(a.benutzer.id) : [],
+          // Für das eigene Konto wurde der Verwaltung ein Passwort-Link angezeigt (noch nicht gesehen):
+          linkHinweise: a.benutzer && !a.sitzungsDaten?.vertretungId ? await konten.linkHinweise(a.benutzer.id) : [],
           // Favoriten benachrichtigen (#506): von der Werkbank für diesen Benutzer erlaubt? Sonst kein Schalter.
           favoritenBenachrichtigung: a.benutzer ? await dienst.ohneEmpfaenger.favoritenBenachrichtigungErlaubt(a.benutzer.id) : null,
           // Laufwerk (#720): eingeschaltet? Nur dann zeigt die Oberfläche „Als Laufwerk einbinden“.

@@ -50,7 +50,8 @@ const HANDLUNGEN: Handlung[] = [
   },
   { name: 'Benutzer sperren', methode: 'PUT', url: (j) => `/api/benutzer/${j}`, body: { aktiv: false }, frisch: false },
   { name: 'Sitzungen beenden', methode: 'DELETE', url: (j) => `/api/benutzer/${j}/sitzungen`, frisch: false },
-  { name: 'Passwort-Link erzeugen', methode: 'POST', url: (j) => `/api/benutzer/${j}/link`, frisch: false },
+  // Ohne Mailversand zeigt Ablago den Passwort-Link an: für ein bestehendes Konto nur mit frischer Anmeldung.
+  { name: 'Passwort-Link erzeugen', methode: 'POST', url: (j) => `/api/benutzer/${j}/link`, frisch: true, inDerRoute: true },
   { name: 'Wartungsmodus sofort an', methode: 'POST', url: () => '/api/werkbank/wartung/jetzt', frisch: false },
   { name: 'Wartungsmodus aus', methode: 'POST', url: () => '/api/werkbank/wartung/aus', frisch: false },
   {

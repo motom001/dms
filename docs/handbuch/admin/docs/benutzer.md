@@ -42,7 +42,7 @@ Manche Aufgaben haben keinen einzelnen Empfänger: Aufgaben ohne Empfänger, Pos
 
 ## Passwort vergessen
 
-Mit E-Mail-Versand fordern Benutzer den Link selbst an. Ohne E-Mail-Versand erzeugst du ihn beim Benutzer mit **Passwort-Link erzeugen** und gibst ihn weiter. Ein Passwort-Link ist eine Stunde gültig; das bisherige Passwort gilt, bis ein neues gesetzt ist.
+Mit E-Mail-Versand fordern Benutzer den Link selbst an. Ohne E-Mail-Versand erzeugst du ihn beim Benutzer mit **Passwort-Link erzeugen** und gibst ihn weiter. Ein Passwort-Link ist eine Stunde gültig; das bisherige Passwort gilt, bis ein neues gesetzt ist. Zeigt Ablago dir den Passwort-Link an, statt ihn zu verschicken, bestätigst du vorher deine Anmeldung; die Person sieht beim nächsten Anmelden einen Hinweis darauf.
 
 ## Ändern, deaktivieren, löschen
 

@@ -123,6 +123,8 @@ export interface KontoStatus {
   vertretung?: { adminName: string; beginn: string } | null;
   /** Wer hat als dieser Benutzer agiert (noch nicht gesehen)? */
   hinweise?: Vertretung[];
+  /** Für das eigene Konto wurde der Verwaltung ein Passwort-Link angezeigt (noch nicht gesehen). */
+  linkHinweise?: Array<{ am: string; von: string }>;
   /** Logo und Schriftzug des Standard-Designs (#72) für die Anmeldeseite. */
   marke?: { schriftzug: string | null; logo: string | null } | null;
   /** Wartungsmodus (#102). */
