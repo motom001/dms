@@ -33,7 +33,7 @@ Anyone who used Ablago before this update does not get the Library tour again; t
 
 ### Create your own view { #eigene-ansicht }
 
-The tour **Create your own view** never starts by itself. You find it under **Discover Ablago → Tours**; if you may administer Ablago, it is also offered now and then as a tip. It opens an empty form for a new view in the Workbench and, using “Open invoices” as an example, shows the name and the place on the left in the Library, the folder type, a condition (“Paid on” is empty) and **Save**. Only what you save yourself is saved. If you may not administer views, it only shows a sentence telling you whom to ask. More in the [Administrator manual under Views](https://help.ablago.app/admin/aktuell/en/sichten/).
+The tour **Create your own view** never starts by itself. You find it under **Discover Ablago → Tours**; if you may administer Ablago, it is also offered now and then as a tip. It opens an empty form for a new view in the Workbench and, using “Open invoices” as an example, shows the name and the place on the left in the Library, the folder type, a condition (“Paid on” is empty) and creating the view. Only what you save yourself is saved. The finished view is seen by everyone its permissions allow. If you may not administer views, it only shows a sentence telling you whom to ask. More in the [Administrator manual under Views](https://help.ablago.app/admin/aktuell/en/sichten/).
 
 ### Tours from packages { #paket-rundgaenge }
 

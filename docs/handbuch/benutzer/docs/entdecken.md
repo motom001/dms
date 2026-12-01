@@ -33,7 +33,7 @@ Wer Ablago schon vor diesem Update benutzt hat, bekommt den Rundgang der Ablage 
 
 ### Eigene Ansicht anlegen { #eigene-ansicht }
 
-Der Rundgang **Eigene Ansicht anlegen** startet nie von selbst. Du findest ihn unter **Ablago entdecken → Rundgänge**; wer Ablago verwalten darf, bekommt ihn ab und zu auch als Tipp angeboten. Er öffnet in der Werkbank ein leeres Formular für eine neue Ansicht und zeigt am Beispiel „Offene Rechnungen“ den Namen und den Platz links in der Ablage, den Mappentyp, eine Bedingung („Bezahlt am“ ist leer) und **Speichern**. Gespeichert wird nur, was du selbst speicherst. Darfst du keine Ansichten verwalten, steht dort nur ein Satz, wen du fragen kannst. Mehr dazu im [Administratorhandbuch unter Ansichten](https://help.ablago.app/admin/aktuell/sichten/).
+Der Rundgang **Eigene Ansicht anlegen** startet nie von selbst. Du findest ihn unter **Ablago entdecken → Rundgänge**; wer Ablago verwalten darf, bekommt ihn ab und zu auch als Tipp angeboten. Er öffnet in der Werkbank ein leeres Formular für eine neue Ansicht und zeigt am Beispiel „Offene Rechnungen“ den Namen und den Platz links in der Ablage, den Mappentyp, eine Bedingung („Bezahlt am“ ist leer) und **Ansicht anlegen**. Gespeichert wird nur, was du selbst speicherst. Die fertige Ansicht sehen alle, die sie laut ihren Berechtigungen sehen dürfen. Darfst du keine Ansichten verwalten, steht dort nur ein Satz, wen du fragen kannst. Mehr dazu im [Administratorhandbuch unter Ansichten](https://help.ablago.app/admin/aktuell/sichten/).
 
 ### Rundgänge aus Paketen { #paket-rundgaenge }
 
