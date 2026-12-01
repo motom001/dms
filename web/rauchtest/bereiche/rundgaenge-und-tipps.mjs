@@ -161,6 +161,29 @@ rauchtest(
   },
 );
 
+rauchtest('Tipp bearbeiten: Mappentyp beim Ziel, „Für wen“ unverändert (#1534)', { als: LENA }, async (s) => {
+  await s.goto(BASIS + '/ablage/start');
+  await verwalten(s);
+  await s.goto(BASIS + '/werkbank/tipps/neu');
+  const bearbeitung = s.getByRole('region', { name: 'Bearbeitung' });
+  const typ = bearbeitung.getByRole('combobox', { name: /In einer Mappe vom Typ/ });
+  await typ.waitFor();
+  // Ohne Typ: nur Stellen der Oberfläche; „Für wen“ fragt nicht nach dem Mappentyp.
+  assert.equal(await bearbeitung.getByRole('combobox', { name: /Nur, wer diesen Mappentyp lesen darf/ }).count(), 0);
+  const wert = await typ.locator('option').nth(1).getAttribute('value');
+  const name = (await typ.locator('option').nth(1).innerText()).trim();
+  await typ.selectOption(wert);
+  // Mit Typ: Felder dieses Typs als Ziel, ohne „Für wen“ zu ändern; darunter der Hinweis zur Sichtbarkeit.
+  const stelle = bearbeitung.getByRole('combobox', { name: 'Stelle' });
+  const feld = await stelle.locator('option[value^="mappe.feld:"]').first().getAttribute('value');
+  await stelle.selectOption(feld);
+  assert.equal(await bearbeitung.getByRole('combobox', { name: 'Für wen' }).inputValue(), 'lesen');
+  await bearbeitung.getByText(`Zusätzlich nur für Personen, die „${name}“ lesen dürfen – wegen des Ziels.`).waitFor();
+  // Rundgang: Der Mappentyp steht wieder bei „Für wen“ (bestehende Tipps bleiben einstellbar).
+  await bearbeitung.getByRole('radio', { name: 'in einen Rundgang' }).check();
+  assert.equal(await bearbeitung.getByRole('combobox', { name: /Nur, wer diesen Mappentyp lesen darf/ }).inputValue(), wert);
+});
+
 rauchtest('Handy: Werkbank → Tipps, Tippflächen (#942)', { handy: true, als: LENA }, async (s) => {
   await s.goto(BASIS + '/ablage/start');
   await verwalten(s);
