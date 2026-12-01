@@ -162,7 +162,7 @@ function kommtInFrage(font: PDFDict): { art: string; fd?: PDFDict; breiten: PDFA
 }
 
 /** Codes, Breiten und Glyphen einer einfachen, nicht eingebetteten Schrift – null, wenn sie nicht in Frage kommt. */
-function zeichenVon(ctx: PDFContext, font: PDFDict, dateien: ErsatzDateien): { zeichen: Zeichen[]; einheit: number } | null {
+function zeichenVon(ctx: PDFContext, font: PDFDict, dateien: ErsatzDateien): { zeichen: Zeichen[]; einheit: number; ohne: number } | null {
   const q = kommtInFrage(font);
   if (!q) return null;
   const datei = dateien[schnittFuer(name(font.get(PDFName.of('BaseFont'))) ?? '', q.fd)] ?? dateien['sans-normal'];
@@ -170,11 +170,15 @@ function zeichenVon(ctx: PDFContext, font: PDFDict, dateien: ErsatzDateien): { z
   const s = lade(datei);
   const k = kodierungVon(font, q.art);
   const zeichen: Zeichen[] = [];
+  let ohne = 0;
   for (let i = 0; i < q.breiten.size() && i < 256; i++) {
+    const breite = zahl(ctx.lookup(q.breiten.get(i))) ?? 0;
     const glyphe = glypheFuer(q.erster + i, k, s);
-    if (glyphe) zeichen.push({ code: q.erster + i, breite: zahl(ctx.lookup(q.breiten.get(i))) ?? 0, glyphe });
+    if (glyphe) zeichen.push({ code: q.erster + i, breite, glyphe });
+    // Ein Code mit Breite, aber ohne Glyphe stünde in der Type-3-Schrift gar nicht da (Qualität, #1697).
+    else if (breite > 0) ohne++;
   }
-  return { zeichen, einheit: 1000 / s.schrift.unitsPerEm };
+  return { zeichen, einheit: 1000 / s.schrift.unitsPerEm, ohne };
 }
 
 const f = (x: number) => String(Math.round(x * 10) / 10);
@@ -244,15 +248,20 @@ function type3(ctx: PDFContext, alt: PDFDict, zeichen: Zeichen[], einheit: numbe
   return neu;
 }
 
+/** Ergebnis: die Kopie (null, wenn keine Schrift ersetzt wurde), die ersetzten und die ausgelassenen Schriften. */
+export interface ErsatzErgebnis {
+  pdf: Uint8Array | null;
+  schriften: string[];
+  /** Zu breit, aber nicht ersetzt: so viele Codes mit Breite fanden keine Glyphe in der Ersatzschrift. */
+  ausgelassen: Array<{ schrift: string; ohneGlyphe: number }>;
+}
+
 /**
  * Kopie zum Rendern: nicht eingebettete Schriften, deren Ersatz deutlich zu breit wäre, als Type-3-Schrift in der Breite
- * des Originals. Liefert null, wenn es nichts zu ändern gibt (oder das PDF nicht lesbar ist); sonst die Kopie und die
- * Namen der ersetzten Schriften.
+ * des Originals – nur, wenn jedes Zeichen der Schrift eine Glyphe bekommt. Liefert null, wenn es nichts zu ändern gibt
+ * (oder das PDF nicht lesbar ist).
  */
-export async function passeErsatzBreitenAn(
-  pdf: Uint8Array,
-  dateien: ErsatzDateien,
-): Promise<{ pdf: Uint8Array; schriften: string[] } | null> {
+export async function passeErsatzBreitenAn(pdf: Uint8Array, dateien: ErsatzDateien): Promise<ErsatzErgebnis | null> {
   let doc: PDFDocument;
   try {
     doc = await ladePdf(pdf, { ignoreEncryption: false, updateMetadata: false, throwOnInvalidObject: false });
@@ -261,6 +270,7 @@ export async function passeErsatzBreitenAn(
   }
   const ctx = doc.context;
   const schriften: string[] = [];
+  const ausgelassen: ErsatzErgebnis['ausgelassen'] = [];
   for (const [ref, obj] of ctx.enumerateIndirectObjects()) {
     if (!(obj instanceof PDFDict) || name(obj.get(PDFName.of('Type'))) !== 'Font') continue;
     let z: ReturnType<typeof zeichenVon>;
@@ -275,9 +285,15 @@ export async function passeErsatzBreitenAn(
       return c.breite > 0 && breit > c.breite * ZU_BREIT_ANTEIL && breit - c.breite > ZU_BREIT_EINHEITEN;
     });
     if (!zuBreit) continue;
+    const schrift = (name(obj.get(PDFName.of('BaseFont'))) ?? '?').replace(/^[A-Z]{6}\+/, '');
+    // Fände ein Zeichen keine Glyphe, fehlte es im Bild ganz – dann lieber poppler mit zu breitem Ersatz.
+    if (z.ohne) {
+      ausgelassen.push({ schrift, ohneGlyphe: z.ohne });
+      continue;
+    }
     ctx.assign(ref, type3(ctx, obj, z.zeichen, z.einheit));
-    schriften.push((name(obj.get(PDFName.of('BaseFont'))) ?? '?').replace(/^[A-Z]{6}\+/, ''));
+    schriften.push(schrift);
   }
-  if (!schriften.length) return null;
-  return { pdf: await doc.save({ useObjectStreams: false, updateFieldAppearances: false }), schriften };
+  if (!schriften.length) return ausgelassen.length ? { pdf: null, schriften, ausgelassen } : null;
+  return { pdf: await doc.save({ useObjectStreams: false, updateFieldAppearances: false }), schriften, ausgelassen };
 }

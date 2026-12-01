@@ -33,8 +33,11 @@ function kodiere(text: string): string {
 export const ZEILEN = ['01.07.2012', '31.07.2012', '1.000,00'];
 
 /** `toUnicode`: zusätzlich eine ToUnicode-Tabelle (wie viele Erzeuger); ohne liest poppler die Glyphennamen. */
-export function schmaleEinsPdf(o: { toUnicode?: boolean; schrift?: string } = {}): Buffer {
+export function schmaleEinsPdf(o: { toUnicode?: boolean; schrift?: string; fantasie?: boolean } = {}): Buffer {
   const schrift = o.schrift ?? 'RFont0';
+  // `fantasie`: noch ein Code mit Breite, aber unbekanntem Glyphennamen und ohne ToUnicode – findet keine Glyphe.
+  const breiten = [...ZEICHEN.map(([, , w]) => w), ...(o.fantasie ? [500] : [])];
+  const namen = [...ZEICHEN.map(([, n]) => `/${n}`), ...(o.fantasie ? ['/rfontglyphe17'] : [])];
   const inhalt = `BT /F1 40 Tf 40 220 Td ${ZEILEN.map((z) => `${kodiere(z)} Tj 0 -60 Td`).join(' ')} ET`;
   const cmap = [
     '/CIDInit /ProcSet findresource begin 12 dict begin begincmap',
@@ -48,9 +51,9 @@ export function schmaleEinsPdf(o: { toUnicode?: boolean; schrift?: string } = {}
   objekte[2] = '<< /Type /Pages /Kids [3 0 R] /Count 1 >>';
   objekte[3] = '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 360 280] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>';
   objekte[4] =
-    `<< /Type /Font /Subtype /TrueType /BaseFont /${schrift} /FirstChar ${ERSTER} /LastChar ${ERSTER + ZEICHEN.length - 1}` +
-    ` /Widths [${ZEICHEN.map(([, , w]) => w).join(' ')}] /FontDescriptor 6 0 R` +
-    ` /Encoding << /Type /Encoding /Differences [${ERSTER} ${ZEICHEN.map(([, n]) => `/${n}`).join(' ')}] >>` +
+    `<< /Type /Font /Subtype /TrueType /BaseFont /${schrift} /FirstChar ${ERSTER} /LastChar ${ERSTER + breiten.length - 1}` +
+    ` /Widths [${breiten.join(' ')}] /FontDescriptor 6 0 R` +
+    ` /Encoding << /Type /Encoding /Differences [${ERSTER} ${namen.join(' ')}] >>` +
     `${o.toUnicode ? ' /ToUnicode 7 0 R' : ''} >>`;
   objekte[5] = `<< /Length ${inhalt.length} >>\nstream\n${inhalt}\nendstream`;
   objekte[6] =

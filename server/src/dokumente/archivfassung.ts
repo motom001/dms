@@ -63,6 +63,8 @@ interface NachlaufArt {
   beginn: string;
   ende: string;
   eins: string;
+  /** Nur Dokumente, die vor dem ersten Lauf hochgeladen wurden. */
+  nurAeltere?: boolean;
 }
 export interface SchriftNachlaufStand {
   bis: string;
@@ -155,6 +157,8 @@ export class DokumentArchivfassung {
       beginn: 'Archivfassungen und Vorschaubilder von PDFs mit zu breiten Ersatzschriften werden einmalig neu erzeugt (#1697)',
       ende: 'PDFs mit zu breiten Ersatzschriften: einmalige Neuerzeugung abgeschlossen (#1697)',
       eins: 'PDF mit zu breiten Ersatzschriften: neu erzeugt',
+      // Nach dem Update hochgeladene PDFs sind schon richtig gezeichnet (Qualität, #1697).
+      nurAeltere: true,
     });
   }
 
@@ -167,7 +171,7 @@ export class DokumentArchivfassung {
     if (!alt) SCHRIFT_LOG.info(art.beginn);
     const jeSha = new Map<string, Dokument[]>();
     for (const d of await this.repo.dokumenteMitTyp(['application/pdf'])) {
-      if (d.sha256 > stand.bis) jeSha.set(d.sha256, [...(jeSha.get(d.sha256) ?? []), d]);
+      if (d.sha256 > stand.bis && (!art.nurAeltere || d.erstellt < stand.seit)) jeSha.set(d.sha256, [...(jeSha.get(d.sha256) ?? []), d]);
     }
     const offen = [...jeSha.keys()].sort();
     const pause = o.pauseMs ?? SCHRIFT_PAUSE_MS;

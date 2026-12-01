@@ -94,12 +94,21 @@ describe('Ersatzschriften in der Breite des Originals (#1697)', () => {
     const d = await mitSchriften(t);
     const r = await passeErsatzBreitenAn(schmaleEinsPdf({ toUnicode: true }), d);
     assert.deepEqual(r?.schriften, ['RFont0']);
-    const kaesten = await glyphenkaesten(r.pdf);
+    const kaesten = await glyphenkaesten(r!.pdf!);
     assert.equal(kaesten.length, 8);
     for (const k of kaesten) {
       assert.equal(k.w, k.soll, `Code ${k.code}: Breite wie im Original`);
       assert.ok(k.x1 >= 0 && k.x2 <= k.soll, `Code ${k.code}: Glyphe ragt über ihre Breite (${k.x1}…${k.x2} von ${k.soll})`);
     }
+  });
+
+  it('Zeichen ohne Glyphe in der Ersatzschrift: Schrift bleibt, wie sie ist – sonst fehlte das Zeichen ganz', async (t) => {
+    const d = await mitSchriften(t);
+    const r = await passeErsatzBreitenAn(schmaleEinsPdf({ fantasie: true }), d);
+    assert.deepEqual(r, { pdf: null, schriften: [], ausgelassen: [{ schrift: 'RFont0', ohneGlyphe: 1 }] });
+    assert.deepEqual(await breitenAbweichung(schmaleEinsPdf({ fantasie: true })), []);
+    const pdf = schmaleEinsPdf({ fantasie: true });
+    assert.equal(await renderKopie(pdf), pdf);
   });
 
   it('nichts zu tun: Standardschriften ohne /Widths, eingebettete Schriften, kaputte Dateien', async (t) => {
