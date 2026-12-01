@@ -184,9 +184,9 @@
 .ue-baum ul { list-style: none; margin: 2px 0 0; padding: 0; display: flex; flex-direction: column; }
 .ue-baum-eintrag { display: flex; align-items: baseline; gap: 4px; padding: 3px 6px; border-radius: 6px; cursor: pointer; overflow-wrap: anywhere; }
 .ue-baum-eintrag:hover, .ue-baum-eintrag:focus-visible { background: var(--flaeche); }
-.ue-baum-eintrag.ebene2 { padding-left: 30px; }
-.ue-baum-eintrag.ebene1.mehr { padding-left: 30px; }
-.ue-baum-eintrag.ebene2.mehr { padding-left: 54px; }
+.ue-baum-eintrag.ebene-2 { padding-left: 30px; }
+.ue-baum-eintrag.ebene-1.mehr { padding-left: 30px; }
+.ue-baum-eintrag.ebene-2.mehr { padding-left: 54px; }
 .ue-baum-pfeil { border: 0; background: none; padding: 0 4px; color: var(--leise); cursor: pointer; min-width: 20px; }
 @media (pointer: coarse) {
   .ue-baum-eintrag { min-height: 44px; align-items: center; }

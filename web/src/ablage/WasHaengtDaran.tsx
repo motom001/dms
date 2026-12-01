@@ -196,7 +196,7 @@ function BaumZeile(p: {
       aria-expanded={klappbar ? offen : undefined}
       aria-selected={false}
       tabIndex={p.aktiv ? 0 : -1}
-      className={`ue-baum-eintrag ebene${z.ebene}${z.art === 'mehr' ? ' mehr' : ''}`}
+      className={`ue-baum-eintrag ebene-${z.ebene}${z.art === 'mehr' ? ' mehr' : ''}`}
       onFocus={p.fokus}
       onKeyDown={p.taste}
       onClick={p.tu}>
