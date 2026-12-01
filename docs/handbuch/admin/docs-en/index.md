@@ -28,7 +28,7 @@ This manual is for everyone who **installs, sets up and runs** Ablago. How to wo
 | Find errors, handle users' reports | Workbench → Maintenance and troubleshooting | [Troubleshooting](fehlersuche.md) |
 | Connect other programs | create a separate user for the program, sign in as that user, then My account → Security → API keys (keys always work with everyday permissions) | [Interface](api.md) |
 
-How Ablago is built technically and why is described in [Technology](technik.md) and [Decisions](entscheidungen.md).
+How Ablago is built technically and why is described in [Technology](technik.md) and [Decisions](entscheidungen.md). How the project continuously checks and measures Ablago is under [How Ablago checks itself](selbstpruefung.md).
 
 ## Roles in Ablago { #rollen-im-dms }
 

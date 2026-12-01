@@ -1,5 +1,7 @@
 # Oberfläche messen – gespeicherte Ergebnisse (#1276)
 
+Überblick über alle Messergebnisse im Verlauf (Lasttest und Oberfläche) für Admins: Administratorhandbuch → [So prüft Ablago sich selbst](https://help.ablago.app/admin/aktuell/selbstpruefung/#messergebnisse). Neue Basis hier ablegen und dort eine Zeile ergänzen.
+
 Ergebnisse von `web/rauchtest/messen/oberflaeche.mjs` zum Vergleichen (Entwicklerhandbuch → Leistung → Oberfläche messen). Je Lauf eine JSON-Datei (für `--vorher`) und der Bericht als Markdown; im Namen Datum und Gerät. Alte Dateien bleiben, eine neue Basis kommt als neue Datei dazu.
 
 | Datei | Was |
