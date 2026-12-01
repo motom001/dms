@@ -101,13 +101,14 @@ A test that depends on “today” fixes the day itself instead of calculating w
 ```ts
 import { festeUhr } from './hilfe-uhr.ts';
 
-it('Frist am Monatsende', (t) => {
-  festeUhr(t, '2027-04-30T21:45:00Z'); // Date and Date.now() stand at this moment, only in this test
-  // …
+it('Frist endet am Monatsletzten', (t) => {
+  const jetzt = festeUhr(t, '2027-04-30T21:45:00Z'); // Date and Date.now() stand at this moment, only in this test
+  const erwartet = new Date(jetzt.getFullYear(), jetzt.getMonth() + 1, 0).getDate(); // calculated from jetzt
+  assert.equal(fristTag(jetzt), erwartet);
 });
 ```
 
-`festeUhr` (`server/test/hilfe-uhr.ts`) only fixes `Date` (`mock.timers` of the Node test runner); timers keep running normally. In the workflow it gets the same moment as the system clock through `TEST_JETZT`.
+`festeUhr` (`server/test/hilfe-uhr.ts`) only fixes `Date` (`mock.timers` of the Node test runner); timers keep running normally. In the workflow it gets the same moment as the system clock through `TEST_JETZT` – even when the test names a different one. So calculate the expectation from the return value of `festeUhr` instead of writing it down as a fixed value: only then does the workflow check the test on every key date instead of turning red on four of them without a fault in the code. PostgreSQL runs with the real clock in the workflow; `now()` and column defaults therefore return the real date. If a key date is red, first check whether the test compares a database timestamp with “today” from JavaScript before turning it into an issue.
 
 ### Test coverage { #testabdeckung }
 

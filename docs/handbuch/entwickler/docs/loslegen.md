@@ -101,13 +101,14 @@ Ein Test, der von „heute“ abhängt, legt den Tag selbst fest, statt mit der 
 ```ts
 import { festeUhr } from './hilfe-uhr.ts';
 
-it('Frist am Monatsende', (t) => {
-  festeUhr(t, '2027-04-30T21:45:00Z'); // Date und Date.now() stehen auf diesem Zeitpunkt, nur in diesem Test
-  // …
+it('Frist endet am Monatsletzten', (t) => {
+  const jetzt = festeUhr(t, '2027-04-30T21:45:00Z'); // Date und Date.now() stehen auf diesem Zeitpunkt, nur in diesem Test
+  const erwartet = new Date(jetzt.getFullYear(), jetzt.getMonth() + 1, 0).getDate(); // aus jetzt berechnet
+  assert.equal(fristTag(jetzt), erwartet);
 });
 ```
 
-`festeUhr` (`server/test/hilfe-uhr.ts`) stellt nur `Date` fest (`mock.timers` des Node-Testläufers), Zeitgeber laufen normal weiter. Im Workflow bekommt sie über `TEST_JETZT` denselben Zeitpunkt wie die Systemuhr.
+`festeUhr` (`server/test/hilfe-uhr.ts`) stellt nur `Date` fest (`mock.timers` des Node-Testläufers), Zeitgeber laufen normal weiter. Im Workflow bekommt sie über `TEST_JETZT` denselben Zeitpunkt wie die Systemuhr – auch dann, wenn der Test einen anderen nennt. Darum die Erwartung aus dem Rückgabewert von `festeUhr` berechnen, nicht fest hinschreiben: Nur dann prüft der Workflow den Test an allen Stichtagen, statt an vier davon ohne Fehler im Code rot zu werden. PostgreSQL läuft im Workflow mit der echten Uhr; `now()` und Vorgabewerte von Spalten liefern also das echte Datum. Ist ein Stichtag rot, zuerst prüfen, ob der Test einen Zeitstempel der Datenbank mit „heute“ aus JavaScript vergleicht, bevor daraus ein Issue wird.
 
 ### Testabdeckung
 
