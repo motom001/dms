@@ -15,6 +15,8 @@ import { ZahlWarte } from '../ZahlWarte';
  * Verwaltete Sichten als Baum (#38). Untersichten lassen sich zuklappen; gemerkt je Gerät
  * und Benutzer. Wird eine Sicht geöffnet, klappen ihre Vorfahren auf. Der Pfeil klappt danach immer, auch über der
  * gewählten Sicht (#1495); liegt sie dann verborgen, ist der zugeklappte Bereich als gewählt markiert.
+ * Ordner ohne eigene Mappentypen (#1517, z. B. „Fristen“ aus Basis): Ein Klick zeigt wie bei jeder Ansicht die Liste
+ * (dort alles aus den Unteransichten) und klappt den Ordner zusätzlich auf; ohne Unteransichten erscheint er gar nicht.
  */
 export function SichtBaum({ aktiv, ohne = [] }: { aktiv?: string; ohne?: string[] }) {
   const d = useDaten();
@@ -45,9 +47,11 @@ export function SichtBaum({ aktiv, ohne = [] }: { aktiv?: string; ohne?: string[
   const vorfahren: string[] = [];
   for (let s = d.sicht(aktiv); s?.elternId && !vorfahren.includes(s.elternId); s = d.sicht(s.elternId)) vorfahren.unshift(s.elternId);
   // Eine Sicht öffnen (#1495): ihre Vorfahren klappen auf – einmal, danach entscheidet nur der Pfeil.
-  const vorfahrenKey = vorfahren.join(',');
+  // Ein Ordner (#1517) klappt dabei selbst mit auf.
+  const aufklappen = d.sicht(aktiv)?.typen.length === 0 && aktiv ? [...vorfahren, aktiv] : vorfahren;
+  const vorfahrenKey = aufklappen.join(',');
   useEffect(() => {
-    if (vorfahren.some((id) => zu.has(id))) merke(new Set([...zu].filter((id) => !vorfahren.includes(id))));
+    if (aufklappen.some((id) => zu.has(id))) merke(new Set([...zu].filter((id) => !aufklappen.includes(id))));
   }, [aktiv, vorfahrenKey]); // eslint-disable-line react-hooks/exhaustive-deps -- nur, wenn eine andere Sicht gewählt wird
   // Zugeklappt über der gewählten Sicht (#1495): der äußerste zugeklappte Vorfahr steht für sie und ist markiert.
   const steht = vorfahren.find((id) => zu.has(id));
@@ -57,6 +61,7 @@ export function SichtBaum({ aktiv, ohne = [] }: { aktiv?: string; ohne?: string[
     for (const s of kinderVon(d.sichten, eltern)) {
       if (ohne.includes(s.id)) continue;
       const kinder = kinderVon(d.sichten, s.id).length > 0;
+      if (!s.typen.length && !kinder) continue;
       const offen = kinder && !zu.has(s.id);
       zeilen.push({ s, tiefe, kinder, offen });
       if (offen) gehe(s.id, tiefe + 1);
