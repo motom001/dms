@@ -4,7 +4,7 @@ import { t } from '../../sprache';
 import { Knopf } from '../../bausteine';
 
 /** Länger steht der Code nicht offen (#1478). */
-export const QR_SICHTBAR_MS = 5 * 60 * 1000;
+const QR_SICHTBAR_MS = 5 * 60 * 1000;
 
 /**
  * Einladungs- oder Passwort-Link als QR-Code (#1478), zum Scannen mit dem Handy der neuen Person. Erst fragt der Server
