@@ -1,3 +1,4 @@
+// Reihenfolge im Gesamtlauf (#1775): 40
 /**
  * Rauchtests: Reiter der Paketseite (#996 Übersicht liest, Einstellungen ändern; #1003 Verlauf; #1004 Ausprobieren) mit einem KI-Paket als Attrappe –
  * ohne Paket-Läufer und ohne Internet.

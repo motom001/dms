@@ -39,7 +39,9 @@ export function umschalten(alt: unknown, id: string): string[] {
 /**
  * Abschnitte der Auswahl. Mit Suchbegriff: alle passenden Ansichten (auch ausgeblendete) flach, mit dem
  * Namen der Elternansicht davor. Ohne: „Meine Ansichten“, „Zuletzt benutzt“, dann je Ansicht der obersten
- * Ebene mit Unteransichten eine Gruppe (Paket bzw. Bereich), die übrigen unter „Weitere Ansichten“.
+ * Ebene mit Unteransichten eine Gruppe (Paket bzw. Bereich), die übrigen unter „Weitere Ansichten“. Ein Ordner ohne
+ * eigene Mappentypen (#1517, z. B. „Fristen“) ist ein Eintrag wie jede Ansicht (seine Liste zeigt alles aus den
+ * Unteransichten); ohne Unteransichten fehlt er, wie in der Seitenleiste.
  */
 export function ansichtAbschnitte(
   sichten: Sicht[],
@@ -51,6 +53,7 @@ export function ansichtAbschnitte(
   treffer: Array<{ sicht: Sicht; pfad: string }> | null;
   ausgeblendet: number;
 } {
+  sichten = sichten.filter((s) => s.typen.length || kinderVon(sichten, s.id).length);
   const nachId = new Map(sichten.map((s) => [s.id, s] as const));
   const weg = new Set(liste(o.ausgeblendet).filter((id) => nachId.has(id)));
   const such = normal((o.suche ?? '').trim());

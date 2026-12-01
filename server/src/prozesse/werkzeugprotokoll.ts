@@ -24,8 +24,13 @@ export interface Auftrag {
 
 /** Eingebauter Auftrag: Benutzer und Grenzen, unter denen die Werkzeuge laufen (für Systemzustand und Probe). */
 export const STAND_AUFTRAG = '__stand';
-/** Was der Stand-Auftrag ausgibt: „uid gid ulimit-v ulimit-t ulimit-f“ – so, wie ein Werkzeug sie sieht. */
-export const STAND_SKRIPT = 'echo "$(id -u) $(id -g) $(ulimit -v) $(ulimit -t) $(ulimit -f)"';
+/**
+ * Was der Stand-Auftrag ausgibt: „uid gid ulimit-v ulimit-t ulimit-f netz“ – so, wie ein Werkzeug sie sieht. `netz` ist
+ * „netz:gesperrt“ oder „netz:offen“ (ohne-netz --pruefen, #1448), ohne gebautes ohne-netz (Entwicklung) „netz:unbekannt“.
+ */
+export const STAND_SKRIPT =
+  'n=/usr/local/lib/ablago/ohne-netz; if [ -x "$n" ]; then z=$("$n" --pruefen | cut -d" " -f1); else z=netz:unbekannt; fi; ' +
+  'echo "$(id -u) $(id -g) $(ulimit -v) $(ulimit -t) $(ulimit -f) $z"';
 
 export const RAHMEN = { aus: 1, err: 2, ende: 3, fehler: 4, ein: 5, einEnde: 6 } as const;
 export type RahmenArt = (typeof RAHMEN)[keyof typeof RAHMEN];

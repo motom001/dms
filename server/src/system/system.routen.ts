@@ -116,6 +116,12 @@ function mailOauthRouten(k: RoutenKontext): Route[] {
       handler: async (a) => ok(await betrieb().speichereAdresse(b(a).adresse)),
     },
     {
+      methode: 'PUT',
+      pfad: '/api/werkbank/betrieb/hilfe',
+      zugang: 'admin',
+      handler: async (a) => ok(await betrieb().speichereHilfeOnline(b(a).online)),
+    },
+    {
       methode: 'POST',
       pfad: '/api/werkbank/betrieb/mail/pruefen',
       zugang: 'admin',

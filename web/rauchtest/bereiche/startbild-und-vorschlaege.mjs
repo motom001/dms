@@ -1,3 +1,4 @@
+// Reihenfolge im Gesamtlauf (#1775): 200
 /**
  * Rauchtests: Startbild und „antwortet gerade nicht“ (#1198, #1199), Datum vorschlagen (#1180), allgemeine Suche (#1220).
  * Allein starten (frisch gestartetes Ablago, siehe rauchtest.mjs): node web/rauchtest/bereiche/startbild-und-vorschlaege.mjs [fehlerordner] [musterordner]

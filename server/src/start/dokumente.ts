@@ -19,6 +19,7 @@ import type { verbindeDatenbank } from './datenbank';
 import type { vorbereiten } from './vorbereiten';
 import type { baueDienst } from './dienst';
 import { pgAuftraege, textAnbieter } from '../leistungen';
+import { pgNachsehen } from '../nachsehen';
 
 /** Was richteDokumenteEin von früher braucht. */
 type Bisher = Pick<Awaited<ReturnType<typeof richteBetriebEin>>, 'messung' | 'tresor'> &
@@ -39,6 +40,8 @@ export async function richteDokumenteEin(bisher: Bisher) {
   wartung.beimAusschalten(() => texterkennung.anstossen());
   // Leistungen (#1569): Aufträge in der Datenbank; der Wartungsmodus hält den Hintergrund an, danach geht es weiter.
   dienst.leistungen.verbindeSpeicher(pgAuftraege(sql, cfg.haushalt));
+  // „Zum Nachsehen“ (#1568): Einträge in der Datenbank.
+  dienst.nachsehen.verbindeSpeicher(pgNachsehen(sql, cfg.haushalt));
   // „Text aus PDF und Texterkennung“ (#1570): Die Textebene liest die Texterkennung – als Anbieter; selbst ruft sie
   // sie über die Leistung „Text lesen“ ab.
   dienst.leistungen.anbieter.melde(textAnbieter((d, o) => texterkennung.alsAnbieter(d, o)));

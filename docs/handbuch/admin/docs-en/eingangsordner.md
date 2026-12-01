@@ -6,7 +6,7 @@ Ablago can watch a folder and **take over every file that lands there as new [po
 
 ## Mounting {#einbinden}
 
-The intake folder is a separate folder in the container: **`/eingang`**. The templates for Synology, UGREEN, QNAP, TrueNAS, Unraid and `dms-komplett` already mount it, e.g.
+The intake folder is a separate folder in the container: **`/eingang`**. The templates for Synology, UGREEN, QNAP, TrueNAS, Unraid (with its own database) and `dms-komplett` already mount it, e.g.
 
 ```yaml
       # Intake folder (optional): scanner and NAS put files here → new post
@@ -14,6 +14,8 @@ The intake folder is a separate folder in the container: **`/eingang`**. The tem
 ```
 
 If the line is missing, there is no intake folder and the workbench doesn't show it – existing installations keep running unchanged. After adding it, recreate the project.
+
+The Unraid template **Ablago** (database built in) does not mount an intake folder; how to add it is described under [Unraid](https://help.ablago.app/installieren/aktuell/en/unraid/#2-container-anlegen).
 
 The app from the [TrueNAS catalogue](https://help.ablago.app/installieren/aktuell/en/truenas/#aus-dem-app-katalog) does not mount an intake folder. There you add it under **Apps → Ablago → Edit** as additional storage (*Additional Storage*) with the path `/eingang` in the container.
 

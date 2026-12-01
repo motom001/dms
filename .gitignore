@@ -18,3 +18,7 @@ docs/handbuch/admin/docs/vorlagen/
 # Python-Zwischendateien (Scorecard „Binary-Artifacts“)
 __pycache__/
 *.pyc
+
+# Lokale Rauchtests (npm run rauchtest, #1779): Fehlerbilder und Musterseite
+rauchtest-fehler/
+rauchtest-muster/

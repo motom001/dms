@@ -1,12 +1,21 @@
 # Submitting a contribution {#beitrag-einreichen}
 
+## First contribution in 30 minutes { #erster-beitrag-in-30-minuten }
+
+1. **Install the prerequisites** from [Getting started](loslegen.md#voraussetzungen): Node.js 26, Docker (for PostgreSQL), `qpdf` and `poppler-utils`.
+2. **Fetch and start:** `git clone`, `npm install`, `docker compose up -d db`, then `npm run dev` – Ablago runs at http://localhost:5173.
+3. **Pick an issue:** ideally one labelled `good first issue` that is already `freigegeben` (approved). Say briefly in the issue that you are taking it.
+4. **Create a branch** and make your change. The terms in the code are German; the [developer glossary](woerterbuch.md) gives the English word for each.
+5. **Check:** `npm run pruefen` (one minute: release snippet, formatting, baseline lists), then `npm test -w server` or just the affected test file, `npm run typecheck` and `npm run lint`. For changes to the interface `npm run rauchtest -- <area>`.
+6. **Open the pull request** – the points below show what belongs to it.
+
 ## Before the pull request {#vor-dem-pull-request}
 
 - The issue carries the label **`freigegeben`**.
 - **Guard rails kept** ([What every contribution keeps to](index.md#was-jeder-beitrag-einhalt)): no new way outside without explicit consent and without a line in [Ways outside](nach-draussen.md#wege-nach-draussen), no telemetry, nothing from outside servers, open formats in the export, no secret change on updates.
 - A branch of its own, e.g. `abwesenheit-vertreter`, from current `main`.
 - **Tests** for what is new, in memory and, where data is stored, also against PostgreSQL.
-- `npm test` and `npm run typecheck` pass locally, `npm run lint` and `npm run lint:abh` report no errors. Existing violations are on a list that must not grow – move yes, add no ([Style and dependencies](stil.md#bestand)).
+- `npm run pruefen` is green (#1777), `npm test` and `npm run typecheck` pass locally, `npm run lint` and `npm run lint:abh` report no errors. Existing violations are on a list that must not grow – move yes, add no ([Style and dependencies](stil.md#bestand)).
 - **No new dependency without justification:** whoever adds an npm package under `dependencies` or an Alpine package in the `Dockerfile` answers the questions under [Dependencies](abhaengigkeiten.md) in the PR description. The check in the PR points this out.
 - **Manual** updated wherever something visible changes: User, Administrator or Installation manual. New ? symbols need an entry in `shared/src/hilfe.ts`.
 - **English manual** maintained too (#730): next to `docs/`, every manual has the folder `docs-en/` with the same structure. Whoever changes a German page changes the English one too – or notes in the pull request that the translation is still missing. `python3 docs/handbuch/werkzeuge/anker.py en` enters the German anchors into new English headings, `--pruefen` reports pages whose structure differs.

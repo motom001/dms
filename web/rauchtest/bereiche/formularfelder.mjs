@@ -1,3 +1,4 @@
+// Reihenfolge im Gesamtlauf (#1775): 190
 /**
  * Rauchtests: Formularfelder (KW47) – Anlegen ohne verborgene Werte (#1492), leeres Betragsfeld ohne Minus (#1493),
  * Datumsfeld mit Kalender und Kalenderwochen (#1496).

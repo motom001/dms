@@ -1,0 +1,49 @@
+# Roter Lauf auf main (#1772): Schlägt „Prüfen und Image bauen“ auf main fehl (Push, Zeitplan oder von Hand), legt
+# dieser Workflow ein Issue „main ist rot“ an – mit Lauf, fehlgeschlagenen Jobs und auslösendem Commit. Gibt es schon
+# ein offenes, kommt ein Kommentar dazu. Wird main wieder grün, schließt er es. Regel dazu: Entwicklerhandbuch →
+# Loslegen → Prüfen („main ist rot“): den verursachenden PR zurücknehmen, wenn der Fehler nicht rasch behoben ist.
+#
+# Ohne `strict` im Ruleset (bewusst, Code-Analyse 01.12.2026) können zwei grüne PRs zusammen main rot machen; offene
+# PRs erben den Fehler dann. Dieser Alarm macht das sofort sichtbar.
+name: main ist rot
+
+on:
+  workflow_run:
+    workflows: ['Prüfen und Image bauen']
+    types: [completed]
+    branches: [main]
+
+# Grundsätzlich nur lesen (#221); Schreibrechte bekommt nur der Job, der sie braucht.
+permissions:
+  contents: read
+
+concurrency:
+  group: main-rot
+  cancel-in-progress: false
+
+jobs:
+  melden:
+    # Nur Läufe auf main selbst (kein PR aus einem Fork mit Branch „main“), und nur grün oder rot – abgebrochene
+    # Läufe (neuer Push) sagen nichts.
+    if: >-
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      (github.event.workflow_run.conclusion == 'failure' || github.event.workflow_run.conclusion == 'success')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+      actions: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      ERGEBNIS: ${{ github.event.workflow_run.conclusion }}
+      LAUF_ID: ${{ github.event.workflow_run.id }}
+      LAUF_URL: ${{ github.event.workflow_run.html_url }}
+      SHA: ${{ github.event.workflow_run.head_sha }}
+      ANLASS: ${{ github.event.workflow_run.event }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: .github/werkzeuge
+      - name: Issue anlegen, ergänzen oder schließen
+        run: bash .github/werkzeuge/main-rot.sh

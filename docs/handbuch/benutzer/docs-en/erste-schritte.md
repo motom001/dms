@@ -26,11 +26,11 @@ At the top you see the areas:
 
 - **Filing** – this is where you work with folders. For most users it is the only area.
 - **Workbench** – only for people who may administer Ablago, and only after **Administer Ablago** in the menu under your name; this is where Ablago is set up.
-- **+ New** – creates new [post](post.md) from anywhere (choose files or take a photo with your phone) or a new folder of a folder type you may create.
+- **+ New** – creates new [post](post.md) from anywhere (choose files or take a photo with your phone) or a new folder of a folder type you may create. Which way is easiest for letters on paper is described under [How paper gets into Ablago](papier.md).
 - **Your name** – opens a menu with *My account* (also appearance and absence), *Report a problem*, *About Ablago* and sign-out.
 - **The assistant at the bottom right** – in the same place on every page: tips, questions and the manual, see [Assistant](assistent.md).
 
-The first time you open the Library, a short [tour](entdecken.md#rundgang) shows you these places; there are separate short tours for your first folder and for My account. You can find them again at any time in the assistant under **Tips** → *All tips and tours*.
+The first time you open the Library, a short [tour](entdecken.md#rundgang) shows you these places. Before that, Ablago asks once per device how well you can read the text, and makes it larger right away if you want; there are separate short tours for your first folder and for My account. You can find them again at any time in the assistant under **Tips** → *All tips and tours*.
 
 What the different buttons mean – blue, green, with a border, dashed – is shown on the page [What buttons look like](knoepfe.md).
 

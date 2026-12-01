@@ -16,6 +16,37 @@ permissions:
   contents: read
 
 jobs:
+  # Schnelle Regeln zuerst (#1777): Release-Schnipsel, Bestandslisten, Formatierung der geänderten Dateien, Reihenfolge
+  # der Rauchtest-Bereiche – in rund einer Minute, damit ein PR nicht erst nach 25 Minuten an einer Formsache scheitert.
+  # Dasselbe Skript wie lokal `npm run pruefen`. Läuft parallel zu den anderen Jobs; „pruefen“ wartet auch auf ihn.
+  regeln:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: package.json
+      # Basis ist der erste Elternteil des Merge-Refs (das aktuelle main), nicht die Basis beim letzten Push: Sonst
+      # zählen Schnipsel mit, die inzwischen auf main gekommen sind (Fund Entwicklung 08.11.2026, #952).
+      - name: Basis bestimmen
+        id: basis
+        run: |
+          git fetch -q --depth=2 origin "$GITHUB_SHA"
+          echo "sha=$(git rev-parse HEAD^1)" >> "$GITHUB_OUTPUT"
+      - name: Tests der Werkzeuge
+        run: |
+          node --test .github/werkzeuge/version.test.mjs
+          node --test .github/werkzeuge/regeln.test.mjs
+      - run: npm ci --no-audit --no-fund --ignore-scripts
+      # Dependabot bringt keinen Schnipsel mit (ausgenommen wie bisher); die übrigen Regeln gelten auch für ihn.
+      - name: Regeln
+        env:
+          OHNE_SCHNIPSEL: ${{ github.event.pull_request.user.login == 'dependabot[bot]' && '1' || '' }}
+          BASIS: ${{ steps.basis.outputs.sha }}
+        run: node .github/werkzeuge/regeln.mjs "$BASIS"
+
   # Server-Tests in drei Teilen parallel (#1056): Jeder Teil hat seine eigene PostgreSQL und seinen IMAP-Testserver;
   # `node --test --test-shard` verteilt die Testdateien fest. Die Quarantäne (#900) wertet jeder Teil für sich aus.
   tests:
@@ -102,7 +133,7 @@ jobs:
         env:
           TEST_DATABASE_URL: postgres://dms:dms@localhost:5432/dms_test
 
-  # Alles außer den Server-Tests (#1056): Release-Notiz, Sicherheitslücken, Typen, Tests von Oberfläche und Gemeinsamem (#1282), Bau, Rauchtests – parallel zu „tests“.
+  # Alles außer den Server-Tests (#1056): Sicherheitslücken, Typen, Tests von Oberfläche und Gemeinsamem (#1282), Bau, Rauchtests – parallel zu „tests“.
   # Die Rauchtests legen ihre Datenbank im PostgreSQL dieses Jobs an.
   rauchtests:
     runs-on: ubuntu-latest
@@ -125,18 +156,7 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version-file: package.json
-      # Genau die Versionen aus package-lock.json (#215).
-      # Versionsnummer erst beim Merge (#952): Wer das Programm ändert, bringt genau einen Schnipsel
-      # docs/releases/neu/<name>.md mit („art: patch|minor|keine“). Dependabot ist ausgenommen.
-      - name: Release-Notiz
-        if: github.event_name == 'pull_request' && github.event.pull_request.user.login != 'dependabot[bot]'
-        # Basis ist der erste Elternteil des Merge-Refs (das aktuelle main), nicht die Basis beim letzten Push: Sonst
-        # zählen Schnipsel mit, die inzwischen auf main gekommen sind (Fund Entwicklung 08.11.2026, #952).
-        run: |
-          git fetch -q --depth=2 origin "$GITHUB_SHA"
-          BASIS=$(git rev-parse HEAD^1)
-          node --test .github/werkzeuge/version.test.mjs
-          node .github/werkzeuge/version.mjs pruefen "$BASIS"
+      # Genau die Versionen aus package-lock.json (#215). Die Release-Notiz prüft seit #1777 der Job „regeln“.
       - run: npm ci --no-audit --no-fund
       # Bekannte Sicherheitslücken in den Abhängigkeiten, die im Image landen (#215): ab „hoch“ schlägt die Prüfung fehl.
       - name: Sicherheitslücken in Abhängigkeiten
@@ -385,20 +405,22 @@ jobs:
           retention-days: 7
 
   # Sammel-Job (#1056): Der Name „pruefen“ ist Pflichtprüfung im Ruleset „main schützen“, und „version“/„image“ warten
-  # auf ihn. Grün nur, wenn alle Teile der Tests und die Rauchtests (auch mit zwei Prozessen) grün sind.
+  # auf ihn. Grün nur, wenn die Regeln (#1777), alle Teile der Tests und die Rauchtests (auch mit zwei Prozessen) grün sind.
   pruefen:
     runs-on: ubuntu-latest
-    needs: [tests, rauchtests, rauchtests-zwei-prozesse]
+    needs: [regeln, tests, rauchtests, rauchtests-zwei-prozesse]
     if: always()
     steps:
       - name: Alle Teile grün?
         env:
+          # „regeln“ läuft nur im Pull Request (#1777); auf main gilt übersprungen als erfüllt.
+          REGELN: ${{ needs.regeln.result }}
           TESTS: ${{ needs.tests.result }}
           RAUCHTESTS: ${{ needs.rauchtests.result }}
           ZWEI: ${{ needs.rauchtests-zwei-prozesse.result }}
         run: |
-          echo "tests: $TESTS · rauchtests: $RAUCHTESTS · zwei Prozesse: $ZWEI"
-          [ "$TESTS" = success ] && [ "$RAUCHTESTS" = success ] && [ "$ZWEI" = success ]
+          echo "regeln: $REGELN · tests: $TESTS · rauchtests: $RAUCHTESTS · zwei Prozesse: $ZWEI"
+          { [ "$REGELN" = success ] || [ "$REGELN" = skipped ]; } && [ "$TESTS" = success ] && [ "$RAUCHTESTS" = success ] && [ "$ZWEI" = success ]
 
   # Stil und Abhängigkeiten (#899), parallel zu „pruefen“: Prettier (#1280), ESLint (mit Typinformation) und dependency-cruiser.
   # Bestand steht in eslint-suppressions.json bzw. .dependency-cruiser-known-violations.json und meldet sich nicht;
@@ -598,12 +620,25 @@ jobs:
           docker run --rm --entrypoint setpriv dms:probe --version | grep -q util-linux || { echo "::error::setpriv im Image ist nicht das aus util-linux"; exit 1; }
           docker run -d --name ohne-root -p 18091:3000 dms:probe >/dev/null
           for _ in $(seq 1 60); do curl -fsS --connect-timeout 5 --max-time 10 http://127.0.0.1:18091/api/konto/status >/dev/null 2>&1 && break; sleep 1; done
-          uid() { docker exec ohne-root sh -c 'for p in $(pgrep -f "^node .*$1"); do awk "/^Uid:/ {print \$2}" /proc/$p/status; done | sort -u' uid "$1"; }
+          uid() { docker exec ohne-root sh -c 'for p in $(pgrep -f "^[^ ]*node .*$1"); do awk "/^Uid:/ {print \$2}" /proc/$p/status; done | sort -u' uid "$1"; }
           [ "$(uid server/dist/index.js)" = 1000 ] || { echo "::error::Ablago läuft nicht als Benutzer 1000: $(uid server/dist/index.js | tr '\n' ' ')"; docker logs --tail 40 ohne-root; exit 1; }
           [ "$(uid server/dist/werkzeugdienst.js)" = 61000 ] || { echo "::error::Werkzeugdienst läuft nicht als Benutzer 61000"; docker logs --tail 40 ohne-root; exit 1; }
+          # Der Dienst läuft unter der Kennung der Werkzeuge, also ebenfalls mit dem Filter von ohne-netz (#1448). Docker setzt
+          # schon selbst einen Filter (Seccomp: 2 bei allen); darum: ein Filter mehr als bei Ablago (Seccomp_filters).
+          filter() { docker exec ohne-root sh -c 'for p in $(pgrep -f "^[^ ]*node .*$1"); do awk "/^Seccomp_filters:/ {print \$2}" /proc/$p/status; done | sort -u' filter "$1"; }
+          f_ablago=$(filter server/dist/index.js); f_dienst=$(filter server/dist/werkzeugdienst.js)
+          [ -n "$f_dienst" ] && [ -n "$f_ablago" ] && [ "$f_dienst" -gt "$f_ablago" ] \
+            || { echo "::error::Werkzeugdienst ohne Filter von ohne-netz (Seccomp_filters: Dienst ${f_dienst:-?}, Ablago ${f_ablago:-?})"; docker logs --tail 40 ohne-root; exit 1; }
           docker cp .github/werkzeuge/werkzeuge-pruefen.mjs ohne-root:/tmp/werkzeuge-pruefen.mjs
           ergebnis=$(docker exec ohne-root ablago-als node /tmp/werkzeuge-pruefen.mjs) || { echo "$ergebnis"; docker logs --tail 40 ohne-root; exit 1; }
           echo "::notice title=Dokumentwerkzeuge ${{ matrix.plattform }}::$ergebnis"
+          # Ordner je Auftrag (#1448): Den Arbeitsordner kann der Benutzer der Werkzeuge nicht auflisten (3730), nur einen
+          # Ordner anlegen bzw. betreten, dessen Namen er kennt. Nach der Probe liegt dort nichts mehr.
+          [ "$(docker exec ohne-root stat -c %a /run/ablago-werkzeuge/arbeit)" = 3730 ] || { echo "::error::Arbeitsordner der Werkzeuge nicht 3730"; exit 1; }
+          if docker exec ohne-root setpriv --reuid=61000 --regid=61000 --clear-groups ls /run/ablago-werkzeuge/arbeit >/dev/null 2>&1; then
+            echo "::error::Die Werkzeuge können den Arbeitsordner auflisten (#1448)"; exit 1
+          fi
+          [ -z "$(docker exec ohne-root find /run/ablago-werkzeuge/arbeit -mindepth 1 -maxdepth 1)" ] || { echo "::error::Arbeitsordner nach der Probe nicht leer"; exit 1; }
           curl -fsS --max-time 10 http://127.0.0.1:18091/api/konto/status >/dev/null || { echo "::error::Ablago antwortet nach dem riesigen PDF nicht mehr"; exit 1; }
           docker rm -f ohne-root >/dev/null
       # Benutzer aus dem Datenordner (#1466), Image dms auf beiden Architekturen (dms-komplett: komplett-probe, Schritt 2e):
@@ -644,7 +679,7 @@ jobs:
       # Einrichtungsskript für den Raspberry Pi (#578); shellcheck ist auf den GitHub-Rechnern vorinstalliert.
       - name: Einrichtungsskript prüfen
         if: matrix.plattform == 'linux/amd64'
-        run: shellcheck deploy/image/einstieg.sh deploy/image/start-hilfen.sh deploy/image/ablago-als.sh deploy/image/werkzeug-grenzen.sh deploy/raspberry-pi/einrichten.sh .github/werkzeuge/update-test.sh .github/werkzeuge/stabil-pruefen.sh .github/werkzeuge/stabil-pruefen.test.sh .github/werkzeuge/stabil-bisher.sh .github/werkzeuge/stabil-auswahl.sh .github/werkzeuge/stabil-titel.sh .github/werkzeuge/stabil-titel.test.sh .github/werkzeuge/pr-labels.sh .github/werkzeuge/apk-versionen-vergleichen.sh .github/werkzeuge/apk-versionen-vergleichen.test.sh .github/werkzeuge/apt-pakete.sh .github/werkzeuge/apt-pakete.test.sh .github/werkzeuge/apt-spiegel.sh
+        run: shellcheck deploy/image/einstieg.sh deploy/image/start-hilfen.sh deploy/image/ablago-als.sh deploy/image/werkzeug-grenzen.sh deploy/raspberry-pi/einrichten.sh .github/werkzeuge/update-test.sh .github/werkzeuge/stabil-pruefen.sh .github/werkzeuge/stabil-pruefen.test.sh .github/werkzeuge/stabil-bisher.sh .github/werkzeuge/stabil-auswahl.sh .github/werkzeuge/stabil-titel.sh .github/werkzeuge/stabil-titel.test.sh .github/werkzeuge/pr-labels.sh .github/werkzeuge/apk-versionen-vergleichen.sh .github/werkzeuge/apk-versionen-vergleichen.test.sh .github/werkzeuge/apt-pakete.sh .github/werkzeuge/apt-pakete.test.sh .github/werkzeuge/apt-spiegel.sh .github/werkzeuge/main-rot.sh
       # dms-komplett (#208): Ablago und PostgreSQL in einem Container – auf beiden Architekturen.
       - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:

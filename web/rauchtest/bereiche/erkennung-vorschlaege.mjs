@@ -1,3 +1,4 @@
+// Reihenfolge im Gesamtlauf (#1775): 120
 /**
  * Rauchtests: Erkennung beim Sortieren der Post (KW49) – Rechnungsnummer direkt hinter „Rechnung“ (#1657), Zeitraum
  * aus zwei Daten (#1646), Steuerjahr aus „Bis“ (#1648, von Hand #1678), „Wie sicher ist Ablago?“ samt Schwelle (#1645) und

@@ -1,3 +1,4 @@
+// Reihenfolge im Gesamtlauf (#1775): 150
 /**
  * Rauchtests: Dreiteilung fest im Fenster (#1063), Werte vorschlagen, Systemzustand (mit automatisch verkleinern, #1190),
  * Passkey, API-Schlüssel nach neuem Passwort, Ansichten-Baum, Debug- und Wartungsmodus im Systemzustand (#1528, #1549).

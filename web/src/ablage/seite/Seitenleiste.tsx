@@ -8,13 +8,14 @@ import { t, tn } from '../../sprache';
 import { Symbol, type SymbolName } from '../../Symbol';
 import { AnsichtFilter, AnsichtWahl } from '../AnsichtWahl';
 import { ZahlWarte } from '../ZahlWarte';
+import { useNachsehenAnzahl } from '../Nachsehen';
 import { Zahl } from '../../bausteine';
 import { SichtBaum } from '../liste/SichtBaum';
 
 type Daten = ReturnType<typeof useDaten>;
 
 /** Feste Einträge links (#507, #725): Erweiterte Suche · Start · Zu erledigen · Neue Post · Favoriten · Papierkorb. */
-function festeEintraege(d: Daten, sicht: string | undefined, istSuche: boolean, mitStart: boolean) {
+function festeEintraege(d: Daten, sicht: string | undefined, istSuche: boolean, mitStart: boolean, nachsehen = 0) {
   const neuePost = d.zaehler.neuePost ? d.sicht(d.zaehler.neuePost) : undefined;
   const favSicht = d.zaehler.favoritenSicht ? d.sicht(d.zaehler.favoritenSicht) : undefined;
   // Zahlen kommen nach (#512): bis dahin ein Platzhalter (warte) bei den Einträgen, die aus dem Zähler kommen.
@@ -89,6 +90,19 @@ function festeEintraege(d: Daten, sicht: string | undefined, istSuche: boolean, 
           an: sicht === 'favoriten',
           anker: 'navigation.favoriten',
         },
+    // „Zum Nachsehen“ (#1568): sichtbar, solange Ablago etwas von sich aus übernommen hat, das noch niemand angesehen hat.
+    ...(nachsehen > 0 || sicht === 'nachsehen'
+      ? [
+          {
+            pfad: '/ablage/nachsehen',
+            name: t('ablage.nachsehen.titel'),
+            symbol: 'auge' as const,
+            zahl: nachsehen,
+            warte,
+            an: sicht === 'nachsehen',
+          },
+        ]
+      : []),
     // Papierkorb (#43): sichtbar, solange er an ist oder noch etwas darin liegt.
     ...(!!d.zaehler.papierkorbTage || !!d.zaehler.papierkorb
       ? [
@@ -118,9 +132,11 @@ function aktuellerName(sicht: string | undefined, istSuche: boolean, name: strin
           ? t('ablage.ablage.favoriten')
           : sicht === 'papierkorb'
             ? t('ablage.ablage.papierkorb')
-            : sicht === 'zuletzt'
-              ? t('ablage.startseite.zuletzt-geoeffnet')
-              : (name ?? t('ablage.ablage.ansicht-waehlen'));
+            : sicht === 'nachsehen'
+              ? t('ablage.nachsehen.titel')
+              : sicht === 'zuletzt'
+                ? t('ablage.startseite.zuletzt-geoeffnet')
+                : (name ?? t('ablage.ablage.ansicht-waehlen'));
 }
 
 export function Seitenleiste({
@@ -137,7 +153,8 @@ export function Seitenleiste({
 }) {
   const d = useDaten();
   const { ich } = useKonto();
-  const { feste, neuePost, favSicht } = festeEintraege(d, sicht, istSuche, mitStart);
+  const nachsehen = useNachsehenAnzahl();
+  const { feste, neuePost, favSicht } = festeEintraege(d, sicht, istSuche, mitStart, nachsehen);
   return (
     <aside className="spalte sichten" aria-label={t('ablage.ablage.ansichten')} data-anker="navigation.ansichten">
       {/* Handy (#498): ein Knopf „<Ansicht> ▾“ mit Suche und Gruppen statt der Reiterleiste. */}

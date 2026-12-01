@@ -1,3 +1,4 @@
+// Reihenfolge im Gesamtlauf (#1775): 50
 /**
  * Rauchtests: Einrichtung und Nachweise für Pakete (#1054) auf der Paketseite – Haken je Bereich, Vorgabe nichts,
  * gesperrt mit Grund, „wirkt nicht“ am Haken, Speichern; axe hell/dunkel und Tippflächen am Handy. Katalog und Paket

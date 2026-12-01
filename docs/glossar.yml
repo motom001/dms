@@ -932,6 +932,14 @@ begriffe:
     nicht_verwenden: [Vertrauensstufe, Stufe 1/2/3, Sicherheitsstufe]
     verwandt: [Paket, Übersicht]
     code: darf, DarfStand, PAKETE_GRENZEN, SELBST_STUFEN (intern Vertrauensstufen)
+  - begriff: Zum Nachsehen
+    bereich: ablage
+    beschreibung: Liste in der Ablage mit allem, was Ablago bei „Alles erledigen, ich prüfe danach“ von sich aus übernommen hat – Post zugeordnet, leere Felder ausgefüllt, Mappe angelegt –, neueste oben, mit Grund. Je Eintrag „Passt“, „Falsch“ (macht rückgängig und notiert, dass es falsch war) und „Rückgängig“. Links bei den Ansichten, solange etwas offen ist, und als Hinweis auf der Startseite.
+    einsteiger: erklaeren
+    begegnet: alle
+    nicht_verwenden: [Prüfliste, Review-Queue, Protokoll (für diese Liste)]
+    verwandt: [Was Ablago darf, Neue Post, Historie]
+    code: nachsehen, NachsehenEintrag
   - begriff: Werkbank anpassen
     bereich: werkbank
     beschreibung: Legt fest, welche Bereiche links in der Werkbank stehen – nach einer Stufe („Einsteiger“, „Haushalt“, „Selbständig“, „Betrieb“ oder „Alles“) und mit Abweichungen. Unter „Meine Leiste“ wählt jede Person, die verwaltet, für sich eine andere Stufe. Ausblenden schaltet nichts ab. Neue Installationen starten mit der Stufe aus dem Einrichtungsassistenten; Installationen von vor dieser Einstellung zeigen alles.

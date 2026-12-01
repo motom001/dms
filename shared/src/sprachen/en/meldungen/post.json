@@ -120,5 +120,17 @@
   "leerseiten.versendet": "All pages stay in sent emails.",
   "leerseiten.weglassen-ja-nein": "weglassen: true or false expected.",
   "leerseiten.entfernt_one": "One blank page removed",
-  "leerseiten.entfernt_other": "{anzahl} blank pages removed"
+  "leerseiten.entfernt_other": "{anzahl} blank pages removed",
+  "nachsehen.gibt-es-nicht": "This entry does not exist (any more).",
+  "nachsehen.schon-rueckgaengig": "This has already been undone.",
+  "nachsehen.post-fehlt": "The mail item no longer exists – the assignment cannot be undone.",
+  "nachsehen.historie-rueckgaengig": "Undone under “To review”",
+  "nachsehen.mappe-bleibt-geaendert": "The documents are back in the mail item. “{titel}” stays because someone has changed it since.",
+  "nachsehen.mappe-bleibt": "The documents are back in the mail item. “{titel}” stays: {grund}",
+  "nachsehen.felder-geaendert": "Nothing undone: someone has changed {felder} since.",
+  "nachsehen.felder-teilweise": "Undone. Someone has changed {felder} since – that stays.",
+  "nachsehen.bewertung-ungueltig": "Please choose “correct” or “wrong”.",
+  "nachsehen.grund-angelegt": "Folder type “{typ}” recognised with certainty, no matching folder yet",
+  "nachsehen.grund-ausgefuellt": "Empty fields filled from the document",
+  "nachsehen.historie-ausgefuellt": "filled in automatically from the document"
 }

@@ -11,6 +11,7 @@ import { Listenkopf } from '../../Listenkopf';
 import { t } from '../../sprache';
 import { PapierkorbListe, type usePapierkorb } from '../Papierkorb';
 import { Startseite } from '../Startseite';
+import { NachsehenListe } from '../Nachsehen';
 import { ErledigenUmschalter, MeineAufgabenWeitergeben, TermineSicht, type useErledigenAnsicht } from '../Termine';
 import { ZuletztListe } from '../Zuletzt';
 import { exportOhneSicht } from '../liste/hilfen';
@@ -60,6 +61,7 @@ function festeMitte({ sicht, dritt, papierkorb, kalender, ansicht }: MitteProps)
   if (sicht === 'start') return <Startseite offen={dritt} breit={!dritt} />;
   if (sicht === 'zuletzt') return <ZuletztListe offen={dritt} />;
   if (sicht === 'papierkorb') return <PapierkorbListe z={papierkorb} werkbank={false} offen={dritt} />;
+  if (sicht === 'nachsehen') return <NachsehenListe />;
   if (sicht === 'eingang' && kalender) return <TermineSicht offen={dritt} a={ansicht} />;
   if (sicht === 'eingang')
     return (

@@ -2,7 +2,8 @@
 import type { Kern } from '../kern';
 import type { ZugriffDienst } from '../zugriff';
 import type { MappentypenDienst, KiTypen } from '../mappentypen';
-import type { MappenEingaben } from '../mappen';
+import type { MappenDienst, MappenEingaben } from '../mappen';
+import type { Nachsehen } from '../nachsehen';
 import type { PostDienst } from '../post';
 import type { DokumenteDienst, DokumentArchivfassung } from '../dokumente';
 import type { SucheDienst } from '../suche';
@@ -47,7 +48,10 @@ export interface ErkennungDienst {
   readonly rechtepruefung: Pick<ZugriffDienst, 'pruefeRecht' | 'rechteAn' | 'lesbare'>;
   readonly mappentypen: Pick<MappentypenDienst, 'ausDokumentVon' | 'ausPostZiele'>;
   readonly mappenEingaben: Pick<MappenEingaben, 'vorbelegenVorschlaege' | 'folgeVorschlaege' | 'ausDatumVorschlaege'>;
-  readonly post: Pick<PostDienst, 'automatischZuordnen'>;
+  readonly post: Pick<PostDienst, 'automatischZuordnen' | 'automatischErlaubt' | 'legeAusPostAn'>;
+  /** „Alles erledigen“ (#1568): Mappe anlegen, leere Felder füllen – wie von Hand, ohne Person. */
+  readonly mappen: Pick<MappenDienst, 'legeMappeAn' | 'aendereMappe'>;
+  readonly nachsehen: Pick<Nachsehen, 'notiere'>;
   readonly ki: Pick<KiTypen, 'kiSperreFuer'>;
   readonly dokumente: Pick<DokumenteDienst, 'textAusDatei'>;
   readonly dokumentArchiv: Pick<DokumentArchivfassung, 'wortpositionen'>;

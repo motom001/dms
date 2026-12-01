@@ -1,3 +1,4 @@
+// Reihenfolge im Gesamtlauf (#1775): 280
 /**
  * Rauchtests: Navigation – Assistent immer an derselben Stelle (#1283), schlankes Benutzermenü und „Meine Meldungen“
  * (#1331), erster Rundgang mit sechstem Schritt und Karte an festem Platz (#1300, #1301), Weg zurück aus „Mein Konto“
@@ -242,9 +243,11 @@ for (const handy of [false, true])
             reihe,
             `nicht von links nach rechts: ${reihe.join(', ')}`,
           );
-        const kopfUnten = Math.max(...licht.slice(0, 4).map((l) => l.y + l.height));
+        // Mitten vergleichen: Die Hervorhebung ist mindestens 64 px hoch (#1738) und ragt bei der Kopfzeile darunter.
+        const mitte = (l) => l.y + l.height / 2;
+        const kopfUnten = Math.max(...licht.slice(0, 4).map(mitte));
         assert.ok(
-          licht.slice(4).every((l) => l.y >= kopfUnten - 8),
+          licht.slice(4).every((l) => mitte(l) >= kopfUnten),
           'die Spalten kommen nach der Kopfzeile',
         );
       }

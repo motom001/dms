@@ -3,7 +3,7 @@
  */
 import { createHash } from 'node:crypto';
 import { zieleVon, type Feld, type Mappentyp } from '../../../../shared/src/model';
-import { ALLE_TYPEN, type HerkunftPruefung, type InstalliertesPaket } from '../../../../shared/src/pakete';
+import { ALLE_TYPEN, type HerkunftPruefung, type InstalliertesPaket, type Katalog } from '../../../../shared/src/pakete';
 import { type Archiv } from '../../../../shared/src/archiv';
 import { typKennung } from '../../../../shared/src/kennungen';
 import { type Bedingung } from '../../../../shared/src/sichten';
@@ -12,7 +12,7 @@ import { istVerschluesselt } from '../../geheimnisse/tresor';
 import { t } from '../../sprache/sprache';
 import { zeitText as regionZeitText } from '../../../../shared/src/region';
 import { type UmbauLage } from '../index';
-import { type Manifest, type Paket, type PaketCodeTeil, type PaketSicht, type PaketTyp } from './format';
+import { fremdeEltern, type Manifest, type Paket, type PaketCodeTeil, type PaketSicht, type PaketTyp } from './format';
 import { bedingungAus } from './inhalt-pruefen';
 import { type TypPlan } from './plan';
 
@@ -77,6 +77,39 @@ export const freierName = (name: string, paket: string, belegt: Set<string>) => 
   for (let i = 2; belegt.has(k(v)); i++) v = `${name} (${paket} ${i})`;
   return v;
 };
+
+/**
+ * Elternsicht aus einem anderen Paket (#1517, `basis:fristen`): Id der Ansicht, wenn das Paket installiert ist und es
+ * die Ansicht hier noch gibt; sonst null (gelöscht – die Ansicht kommt nach oben). `undefined` bei eigener oder ohne.
+ */
+export function fremdeElternId(
+  eltern: string | undefined,
+  installierte: ReadonlyArray<{ id: string; sichten: Record<string, string> }>,
+  sichten: ReadonlyArray<{ id: string }>,
+): string | null | undefined {
+  const fe = fremdeEltern(eltern);
+  if (!fe) return undefined;
+  const id = installierte.find((p) => p.id === fe[0])?.sichten[fe[1]];
+  return id && sichten.some((s) => s.id === id) ? id : null;
+}
+
+/**
+ * Name einer Ansicht eines anderen Pakets für Hinweise (#1517): „Fristen“ statt der Kennung `fristen`. Aus dem Katalog,
+ * am liebsten aus der installierten Version; null, wenn der Katalog sie nicht kennt (die Kennung sagt Lena nichts).
+ */
+export function fremderSichtName(
+  katalog: Katalog | undefined,
+  p: Pick<InstalliertesPaket, 'id' | 'version'>,
+  kennung: string,
+): string | null {
+  const versionen = katalog?.pakete.find((k) => k.id === p.id)?.versionen ?? [];
+  const reihe = [...versionen.filter((v) => v.version === p.version), ...versionen];
+  for (const v of reihe) {
+    const n = v.inhalt?.sichten?.find((x) => x.schluessel === kennung)?.name;
+    if (n) return n;
+  }
+  return null;
+}
 
 /** Sichten so sortieren, dass Elternsichten zuerst kommen. */
 export function nachEltern(sichten: PaketSicht[]): PaketSicht[] {

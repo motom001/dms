@@ -67,6 +67,7 @@ import { LeistungenDienst, eingebauteAnbieter, pruefeEinschraenkung } from '../l
 import { leseERechnungDatei } from '../erkennung/erechnung';
 import { eingebetteteERechnung } from '../pdf';
 import { AusfuellAngebote, PaketAktionen } from '../paketaktionen';
+import { Nachsehen } from '../nachsehen';
 import type { MailText } from '../mail/mail';
 import type { Repo } from '../repo';
 import type { Dateispeicher } from '../dateien/dateispeicher';
@@ -328,6 +329,26 @@ export class Dienst extends DienstBauteile {
       legeMappeAn: (typId, werte, von, z) => this.mappen.legeMappeAn({ typId, werte }, von, false, z),
       ausgabe: (mappeId, d, ich) => this.ausgang.dateiFuerAusgabe(mappeId, d, ich),
       kurzzustand: () => this.kurzzustand,
+    }));
+  }
+  private nachsehenDienst?: Nachsehen;
+  /**
+   * „Zum Nachsehen“ (#1568): was Ablago bei „Alles erledigen, ich prüfe danach“ von sich aus übernommen hat, mit
+   * Rückgängig über den normalen Änderungsweg. Den Speicher in der Datenbank verbindet der Start.
+   */
+  get nachsehen(): Nachsehen {
+    return (this.nachsehenDienst ??= new Nachsehen({
+      holeMappe: (id) => this.repo.holeMappe(id),
+      holeTyp: (id) => this.repo.holeTyp(id),
+      bezuege: (ids) => this.repo.bezuege(ids),
+      lesbare: (z, ids) => this.rechtepruefung.lesbare(z, ids),
+      pruefeRecht: (z, id, recht) => this.rechtepruefung.pruefeRecht(z, id, recht),
+      aendereMappe: (id, werte, von, z, anlass) => this.mappen.aendereMappe(id, { werte }, von, z, anlass),
+      zuordnungZurueck: async (postId, ich, z) => (await this.post.zuordnungZurueck(postId, ich, z)).dokumente,
+      inPapierkorb: (id, von, z) => this.loeschen.loescheMappe(id, von, z),
+      texte: async (typ, werte) =>
+        Object.fromEntries((await this.mappenHistorie.aenderungen(typ, {}, werte)).map((x) => [x.feld, x.geheim ? '••••' : (x.neu ?? '')])),
+      erledigeAufgabe: (id, von) => this.repo.erledigeAufgabe(id, von),
     }));
   }
   private angeboteDienst?: AusfuellAngebote;

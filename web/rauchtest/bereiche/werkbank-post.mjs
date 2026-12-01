@@ -1,3 +1,4 @@
+// Reihenfolge im Gesamtlauf (#1775): 230
 /**
  * Rauchtests: Werkbank-Seiten rund um die Post – Stempel ohne rote Schrift mit offener Vorschau (#1185), Postfach-Stand
  * in einem Satz mit „Frühere Störungen“ (#1186), Eingangsordner mit der kurzen Zeile am Haken (#1187).

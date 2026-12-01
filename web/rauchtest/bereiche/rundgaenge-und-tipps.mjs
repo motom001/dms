@@ -1,3 +1,4 @@
+// Reihenfolge im Gesamtlauf (#1775): 240
 /**
  * Rauchtests: Werkbank → Rundgänge (#941) und Tipps (#942).
  * Allein starten (frisch gestartetes Ablago, siehe rauchtest.mjs): node web/rauchtest/bereiche/rundgaenge-und-tipps.mjs [fehlerordner] [musterordner]
@@ -217,8 +218,9 @@ async function durchgehen(s, titel, anzahl) {
   return licht;
 }
 
-const vonLinksNachRechts = (licht) => licht.every((l, i) => i === 0 || l.x >= licht[i - 1].x - 4);
-const vonObenNachUnten = (licht) => licht.every((l, i) => i === 0 || l.y >= licht[i - 1].y - 4);
+// Die Hervorhebung ist mindestens 64 px groß (#1738): Um kleine Ziele steht sie bis zu 20 px weiter hinaus als um große.
+const vonLinksNachRechts = (licht) => licht.every((l, i) => i === 0 || l.x >= licht[i - 1].x - 24);
+const vonObenNachUnten = (licht) => licht.every((l, i) => i === 0 || l.y >= licht[i - 1].y - 24);
 
 rauchtest(
   'Erster Besuch: Ablage, dann Mappe, Mein Konto nur als stiller Hinweis – in Leserichtung (#1512, #1522, #1523)',

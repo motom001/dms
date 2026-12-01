@@ -49,7 +49,9 @@
     },
     // Eigenes Lockfile, kein npm-Workspace (#1272): Playwright für Rauchtests und Handbuchbilder.
     "web/rauchtest": {
-      "entry": ["rauchtest.mjs", "bereiche/*.mjs", "messen/*.mjs", "playwright.mjs"],
+      // Bereiche lädt rauchtest.mjs per import() in der Reihenfolge ihrer Kopfzeile (#1775); lokal.mjs startet
+      // `npm run rauchtest` (#1779), *.test.mjs der Job „regeln“ (#1777).
+      "entry": ["rauchtest.mjs", "bereiche/*.mjs", "messen/*.mjs", "playwright.mjs", "lokal.mjs", "*.test.mjs"],
       "project": ["**/*.mjs"],
     },
   },

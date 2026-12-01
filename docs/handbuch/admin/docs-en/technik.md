@@ -125,6 +125,8 @@ With **SIGTERM** or **SIGINT** (e.g. `docker stop`, Ctrl+C) Ablago shuts down in
 
 The image brings the manuals of its version with it, in German and English: start page, How do I get a DMS?, User, Administrator and Developer manual, reachable under `/hilfe/` of your own installation (e.g. `http://<NAS>:8080/hilfe/`, in English under `/hilfe/en/`), without signing in and already in the setup assistant. The question mark next to a heading and the links to the manual open this version, in the language of the person signed in. It works without internet; only the screenshots are missing – in their place is a link to the same page online. In the footer of every page you get to the online help and to the newest version.
 
+**Prefer pictures?** Under **Workbench → Email and address**, [Open help online](installation.md#hilfe-online-offnen) switches this for the whole installation: question marks, the assistant, tips and tours then open the online help on help.ablago.app, with screenshots. The default is off. The built-in manual stays reachable through the link **Open built-in manual** next to the switch (`/hilfe/?eingebaut`); the setup assistant does not use the setting yet.
+
 ## Modules {#module}
 
 Every line in the [log](fehlersuche.md#protokoll) belongs to a module. For every request to the server, Ablago writes a line with method, path, status, duration and database accesses – in the module of the area the request belongs to (e.g. `ablage` for folders). Requests that only read – including previews, counts and test runs that the interface sends by POST – are only at level `debug`, i.e. only in debug mode.

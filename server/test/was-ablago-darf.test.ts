@@ -284,6 +284,24 @@ describe('Was Ablago darf (#1562): Stand und Ändern', () => {
     assert.equal(liesDarf(await einst.lies('darf'))!.selbst, 'vorschlag');
   });
 
+  it('Erhöhen auf „Alles erledigen“ nennt vorher, was direkt ändert; gespeichert erst nach Bestätigung (#1568)', async () => {
+    const einst = speicherEinstellungen();
+    await einst.schreibe('darf', { pakete: 'lokal', selbst: 'vorschlag', hoechstens: {}, herkunft: 'neu' });
+    const liste = ['Ablago selbst: Post zuordnen, leere Felder füllen, Mappen anlegen', 'Paket „Texterkennung“'];
+    const a = kontext({ direkt: async () => liste });
+    await assert.rejects(setzeDarf(einst, { selbst: 'alles' }, a.k), (e: unknown) => {
+      const f = e as Fachfehler;
+      return f.status === 409 && JSON.stringify((f.details as { direkt: string[] }).direkt) === JSON.stringify(liste);
+    });
+    assert.equal(liesDarf(await einst.lies('darf'))!.selbst, 'vorschlag', 'nichts gespeichert');
+    assert.deepEqual(a.mails, []);
+    await setzeDarf(einst, { selbst: 'alles', bestaetigt: true }, a.k);
+    assert.equal(liesDarf(await einst.lies('darf'))!.selbst, 'alles');
+    assert.equal(a.frisch(), 2, 'frische Anmeldung bei beiden Versuchen geprüft');
+    // Schon „alles“: ein weiteres Speichern fragt nicht noch einmal.
+    await setzeDarf(einst, { pakete: 'vorlagen', selbst: 'alles' }, kontext({ direkt: async () => liste }).k);
+  });
+
   it('Senken nennt vorher die Pakete über der neuen Grenze, mit Grund in Worten', async () => {
     const { p, d, einst } = await aufbau([ARTEN.netz, ARTEN.vorlagen], 'netz');
     await installiere(p, 'dienst');

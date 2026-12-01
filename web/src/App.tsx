@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { abwesenheitWirkt } from '../../shared/src/model';
 import { heuteIn } from '../../shared/src/sichten';
-import { leseSchrift, setzeSchrift } from './design';
+import { leseSchrift, wendeSchriftAn } from './design';
 import { kontoApi } from './api/konto';
 import { Etikett, Knopf, KnopfLink } from './bausteine';
 import { Symbol } from './Symbol';
@@ -90,9 +90,10 @@ export function App() {
   useEffect(() => {
     if (bereich === 'ablage' && !entdeckenSeite && teile[0] === 'ablage') merkeAblage(pfad + suche);
   }, [pfad, suche, bereich, entdeckenSeite]); // eslint-disable-line react-hooks/exhaustive-deps -- teile folgt aus pfad
-  // Schriftgröße dieses Geräts (#69: gewählt in Profil → Darstellung).
+  // Schriftgröße dieses Geräts (#69: gewählt in Profil → Darstellung). Nur anwenden, nicht speichern: Ob schon eine
+  // gewählt wurde, entscheidet über die Frage vor dem ersten Rundgang (#1737).
   useEffect(() => {
-    setzeSchrift(ich.id, leseSchrift(ich.id));
+    wendeSchriftAn(leseSchrift(ich.id));
   }, [ich.id]);
 
   useEffect(() => {

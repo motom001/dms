@@ -17,6 +17,7 @@ import { darfPostAnlegen } from '../../../shared/src/model';
 import { gebietsschema } from '../../../shared/src/sprache';
 import { sichtName } from '../../../shared/src/beschriftung';
 import { Kachel, Kacheln, Knopf } from '../bausteine';
+import { useNachsehenAnzahl } from './Nachsehen';
 
 /**
  * Startseite der Ablage (#334), ruhig seit #1219: Begrüßung, vier Kacheln mit je einer Zahl und „Zuletzt geöffnet“.
@@ -118,6 +119,8 @@ export function Startseite({ offen, breit = false }: { offen?: string; breit?: b
     };
   }, [d.stand, d.frisch]);
 
+  // „Zum Nachsehen“ (#1568): ein Hinweis, solange Ablago etwas von sich aus übernommen hat, das noch niemand angesehen hat.
+  const nachsehen = useNachsehenAnzahl();
   const postSicht = d.zaehler.neuePost ? d.sicht(d.zaehler.neuePost) : undefined;
   // Zahlen kommen nach (#512): bis dahin „…“ in der Kachel.
   const z = (n: number) => (d.zahlenDa ? n : null);
@@ -135,6 +138,16 @@ export function Startseite({ offen, breit = false }: { offen?: string; breit?: b
           <Knopf art="haupt" className="pk-start" onClick={() => postFotografieren()}>
             {tn('ablage.startseite.post-fotografieren', { symbol: <Symbol name="kamera" /> })}
           </Knopf>
+        )}
+        {nachsehen > 0 && (
+          <div className="hinweis nachsehen-hinweis" role="status">
+            <p>
+              {t('ablage.startseite.nachsehen', { anzahl: nachsehen })}{' '}
+              <Link to="/ablage/nachsehen" className="verweis">
+                {t('ablage.startseite.nachsehen-link')}
+              </Link>
+            </p>
+          </div>
         )}
         {daten?.leer ? (
           <div className="einstiege">

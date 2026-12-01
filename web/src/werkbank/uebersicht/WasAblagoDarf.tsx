@@ -68,17 +68,20 @@ function DarfAendern({ d, u, schliessen }: { d: DarfStand; u: UebersichtZustand;
   const [sendet, setSendet] = useState(false);
   const [fehler, setFehler] = useState<string>();
   const [betroffen, setBetroffen] = useState<Betroffen[] | null>(null);
+  // „Alles erledigen“ (#1568): erst die Liste dessen, was dann direkt ändert, dann mit Bestätigung speichern.
+  const [direkt, setDirekt] = useState<string[] | null>(null);
   const speichern = async () => {
     setSendet(true);
     setFehler(undefined);
     try {
       // Senken (#1563): erst die Liste, dann mit Bestätigung anhalten und speichern.
-      await betriebApi.darfSetzen({ ...wahl, ...(betroffen ? { bestaetigt: true } : {}) });
+      await betriebApi.darfSetzen({ ...wahl, ...(betroffen || direkt ? { bestaetigt: true } : {}) });
       await u.laden();
       schliessen();
     } catch (e) {
-      const b = e instanceof ApiFehler ? (e.details as { betroffen?: Betroffen[] } | undefined)?.betroffen : undefined;
-      if (b?.length) setBetroffen(b);
+      const d = e instanceof ApiFehler ? (e.details as { betroffen?: Betroffen[]; direkt?: string[] } | undefined) : undefined;
+      if (d?.betroffen?.length) setBetroffen(d.betroffen);
+      else if (d?.direkt?.length) setDirekt(d.direkt);
       else setFehler((e as Error).message);
     } finally {
       setSendet(false);
@@ -103,6 +106,7 @@ function DarfAendern({ d, u, schliessen }: { d: DarfStand; u: UebersichtZustand;
         heisst={t.frei(`werkbank.darf.pakete.${wahl.pakete}.heisst`)}
         setze={(pakete) => {
           setBetroffen(null);
+          setDirekt(null);
           setWahl((w) => ({ ...w, pakete }));
         }}
       />
@@ -115,8 +119,23 @@ function DarfAendern({ d, u, schliessen }: { d: DarfStand; u: UebersichtZustand;
         vorgabe={DARF_VORGABE.selbst}
         gesperrt={(a) => ueberHoechstwert(d.hoechstens, { selbst: a })}
         heisst={t('werkbank.darf.selbst.heisst')}
-        setze={(selbst) => setWahl((w) => ({ ...w, selbst }))}
+        setze={(selbst) => {
+          setDirekt(null);
+          setWahl((w) => ({ ...w, selbst }));
+        }}
       />
+      {direkt && (
+        <div className="hinweis" role="alert">
+          <p>
+            <strong>{t('werkbank.darf.direkt.titel')}</strong>
+          </p>
+          <ul>
+            {direkt.map((x) => (
+              <li key={x}>{x}</li>
+            ))}
+          </ul>
+        </div>
+      )}
       {betroffen && (
         <div className="hinweis warn" role="alert">
           <p>
@@ -133,7 +152,11 @@ function DarfAendern({ d, u, schliessen }: { d: DarfStand; u: UebersichtZustand;
       {fehler && <p className="fehlertext">{fehler}</p>}
       <div className="knoepfe">
         <Knopf art="haupt" type="submit" laeuft={sendet}>
-          {betroffen ? t('werkbank.darf.senken.bestaetigen') : t('werkbank.darf.speichern')}
+          {betroffen
+            ? t('werkbank.darf.senken.bestaetigen')
+            : direkt
+              ? t('werkbank.darf.direkt.bestaetigen')
+              : t('werkbank.darf.speichern')}
         </Knopf>
         <Knopf onClick={schliessen}>{t('werkbank.darf.abbrechen')}</Knopf>
       </div>

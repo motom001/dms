@@ -80,6 +80,9 @@ Die Bibliotheken der Oberfläche bündelt Vite beim Bauen in eine Datei; im Imag
 | `postgresql18-contrib` | Erweiterungen pg_trgm und unaccent für die unscharfe Suche und die Suche in Wortteilen. | `dms-komplett` |
 | `tini` | Erster Prozess im Container: gibt Signale weiter und beendet Ablago (und in dms-komplett PostgreSQL) sauber. | `dms`, `dms-komplett` |
 | `su-exec` | Startet PostgreSQL unter einem eigenen Benutzer statt als root (dms-komplett). | `dms`, `dms-komplett` |
+| `gcc` | Nur beim Bau: übersetzt die Netzsperre der Dokumentwerkzeuge (ohne-netz). Kommt nicht ins Image. |  |
+| `musl-dev` | Nur beim Bau: C-Bibliothek zum Übersetzen von ohne-netz. Kommt nicht ins Image. |  |
+| `linux-headers` | Nur beim Bau: Kopfdateien für seccomp in ohne-netz. Kommt nicht ins Image. |  |
 | `setpriv` | Startet Ablago und die Dokumentwerkzeuge als eigene Benutzer statt als root, mit „no new privileges“ (aus util-linux). | `dms`, `dms-komplett` |
 
 Was die Systemprogramme ihrerseits mitbringen, zeigt erst das fertige Image: in der CSV am Release die Spalten *Ebene* und *Eingebracht durch*; Pakete, die keins dieser Programme braucht, kommen mit dem Basis-Image (`node` für Alpine).

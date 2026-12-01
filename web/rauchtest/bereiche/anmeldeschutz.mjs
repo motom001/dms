@@ -1,3 +1,4 @@
+// Reihenfolge im Gesamtlauf (#1775): 270
 /**
  * Rauchtests: Gesperrte Anmeldungen (#1481) – eine Sperre je E-Mail-Adresse und IP entsteht durch falsche Passwörter,
  * erscheint in Werkbank → Anmeldeschutz und an der Person, „Entsperren“ hebt sie auf, danach ist sie weg und die

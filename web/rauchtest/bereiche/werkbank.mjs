@@ -1,3 +1,4 @@
+// Reihenfolge im Gesamtlauf (#1775): 80
 /**
  * Rauchtests: Werkbank: Mappentyp, Stempel, Sprungleiste, Notfallblatt, Sicherung, Stufen der Leiste, Beispiel-Ablage; Rundgang und
  * Abmelden.
@@ -510,19 +511,29 @@ rauchtest('Handy: Werkbank → Beispiel-Ablage, Tippflächen (#988)', { handy: t
   assert.deepEqual(zuKlein, [], `Zu kleine Tippflächen:\n${zuKlein.join('\n')}`);
 });
 
-rauchtest('Rundgang beim ersten Anmelden und „Ablago entdecken“', {}, async (s) => {
+rauchtest('Rundgang beim ersten Anmelden und „Ablago entdecken“', { schriftFrage: true }, async (s) => {
   await s.goto(BASIS + '/');
   await s.getByLabel('E-Mail-Adresse').fill(JONAS.email);
   await s.getByLabel('Passwort', { exact: true }).fill(JONAS.passwort);
   await s.getByRole('button', { name: 'Anmelden', exact: true }).click();
   const rundgang = s.getByRole('dialog');
-  // #1300, #1522: sieben Schritte in Leserichtung, der erste zeigt auf das Logo oben links, der letzte auf den Assistenten.
+  // #1737: Erst die Schriftgröße – die Wahl wirkt sofort, auch auf den Rundgang.
   await rundgang.getByText(/Deine Ablage im Überblick/).waitFor();
+  await rundgang.getByRole('heading', { name: 'Wie gut kannst du die Schrift lesen?' }).waitFor();
+  await rundgang.getByText('Schritt 1 von 8').waitFor();
+  await rundgang.getByRole('radio', { name: 'Groß' }).click();
+  assert.equal(await s.evaluate(() => document.documentElement.style.getPropertyValue('--skala')), '1.15');
+  // #1300, #1522: dann sieben Schritte in Leserichtung, der erste zeigt auf das Logo oben links, der letzte auf den Assistenten.
+  await rundgang.getByRole('button', { name: 'Weiter' }).click();
   await rundgang.getByRole('heading', { name: 'Zurück zum Anfang' }).waitFor();
-  await rundgang.getByText('Schritt 1 von 7').waitFor();
-  for (let i = 2; i <= 7; i++) {
+  await rundgang.getByText('Schritt 2 von 8').waitFor();
+  // #1738: Das Logo ist klein – rund hervorgehoben, mindestens 64 px, der Ort steht sichtbar auf der Karte.
+  const licht = await s.locator('.rg-licht.klein').boundingBox();
+  assert.ok(licht && licht.width >= 64 && licht.height >= 64, `Hervorhebung des Logos zu klein: ${JSON.stringify(licht)}`);
+  await rundgang.locator('.rg-ort').getByText('Das Logo steht oben links.').waitFor();
+  for (let i = 3; i <= 8; i++) {
     await rundgang.getByRole('button', { name: 'Weiter' }).click();
-    await rundgang.getByText(`Schritt ${i} von 7`).waitFor();
+    await rundgang.getByText(`Schritt ${i} von 8`).waitFor();
   }
   await rundgang.getByRole('heading', { name: 'Hilfe ist immer da' }).waitFor();
   await rundgang.getByRole('button', { name: 'Fertig' }).click();
@@ -686,4 +697,29 @@ rauchtest('Werkbank → Region: Formate wählen, Vorschau zeigt den Entwurf (#16
   }
   // Nicht speichern: Die übrigen Rauchtests erwarten die Formate der Sprache.
   assert.deepEqual(funde, [], `axe meldet Verstöße:\n${funde.join('\n')}`);
+});
+
+/* ---------- Werkbank → Betrieb: Hilfe online öffnen (#1560) ---------- */
+
+rauchtest('Werkbank → Betrieb: „Hilfe online öffnen“ leitet /hilfe/… auf help.ablago.app um (#1560)', { als: LENA }, async (s) => {
+  await s.goto(BASIS + '/ablage/start');
+  await verwalten(s);
+  await s.goto(BASIS + '/werkbank/betrieb');
+  const bearbeitung = s.getByRole('region', { name: 'Bearbeitung' });
+  const schalter = bearbeitung.getByRole('switch', { name: 'Hilfe online öffnen' });
+  assert.equal(await schalter.getAttribute('aria-checked'), 'false', 'Vorgabe: aus');
+  assert.equal(await bearbeitung.getByRole('link', { name: 'Eingebautes Handbuch öffnen' }).getAttribute('href'), '/hilfe/?eingebaut');
+  await schalter.click();
+  await bearbeitung.locator('[role="switch"][aria-checked="true"]').waitFor();
+  try {
+    // Nur die Umleitung prüfen, nicht laden. Ohne gebaute Handbücher (wie hier) leitet Ablago ohnehin um; den Unterschied
+    // zwischen an und aus prüft server/test/hilfe.test.ts.
+    const r = await fetch(BASIS + '/hilfe/benutzer/knoepfe/', { redirect: 'manual' });
+    assert.equal(r.status, 302);
+    assert.equal(r.headers.get('location'), 'https://help.ablago.app/benutzer/aktuell/knoepfe/');
+  } finally {
+    // Zurück auf aus: Die übrigen Rauchtests erwarten die Vorgabe.
+    await schalter.click();
+    await bearbeitung.locator('[role="switch"][aria-checked="false"]').waitFor();
+  }
 });

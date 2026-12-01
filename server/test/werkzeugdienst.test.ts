@@ -213,18 +213,21 @@ describe('Werkzeugdienst (#1354)', () => {
       speicherMb: 256,
       cpuS: 900,
       dateiMb: 2048,
+      // Ohne gebautes ohne-netz (Entwicklung) nicht feststellbar; im Image prüft es werkzeuge-pruefen.mjs (#1448).
+      ohneNetz: null,
     });
     assert.match(abschirmungText(a), /getrennt als Benutzer \d+, je Aufruf höchstens 256 MB Arbeitsspeicher/);
   });
 
-  it('Arbeitsordner: unter DMS_WERKZEUG_ARBEIT, für die Gruppe (2770)', async () => {
+  it('Arbeitsordner: unter DMS_WERKZEUG_ARBEIT, für die Gruppe (2770), je Auftrag ein eigener', async () => {
     const arbeit = join(tmp, 'arbeit');
     mkdirSync(arbeit);
     process.env.DMS_WERKZEUG_ARBEIT = arbeit;
     try {
       const d = await werkzeugOrdner('dms-probe-');
-      assert.ok(d.startsWith(`${arbeit}/dms-probe-`), d);
+      assert.match(d, new RegExp(`^${arbeit}/dms-probe-[0-9a-f]{32}$`), 'je Auftrag ein Ordner mit 128 Bit Zufall (#1448)');
       assert.equal(statSync(d).mode & 0o7777, 0o2770);
+      assert.notEqual(await werkzeugOrdner('dms-probe-'), d);
     } finally {
       delete process.env.DMS_WERKZEUG_ARBEIT;
     }

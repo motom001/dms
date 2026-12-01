@@ -202,5 +202,6 @@
   "vollexport.nicht-enthalten-messwerte-extern": "nicht enthalten: Messwerte externer Dienste und KI-Kosten (technisch, ohne Inhalte)",
   "vollexport.struktur-notfallkontakte-json": "struktur/notfallkontakte.json (#812, Notfallkontakte)",
   "vollexport.nicht-enthalten-ausgang": "nicht enthalten: Zustellungen nach außen (#671, Protokoll, technisch)",
-  "vollexport.nicht-enthalten-aussen-geheimnisse": "nicht enthalten: Geheimnisse von „URL aufrufen“ (#671) – nach dem Übernehmen neu anlegen"
+  "vollexport.nicht-enthalten-aussen-geheimnisse": "nicht enthalten: Geheimnisse von „URL aufrufen“ (#671) – nach dem Übernehmen neu anlegen",
+  "vollexport.nicht-enthalten-nachsehen": "nicht enthalten: „Zum Nachsehen“ (#1568, was Ablago von sich aus übernommen hat – steht in der Historie der Mappen)"
 }

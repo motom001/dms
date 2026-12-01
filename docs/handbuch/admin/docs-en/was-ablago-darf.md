@@ -1,4 +1,4 @@
-# What Ablago may do
+# What Ablago may do {#was-ablago-darf}
 
 Instead of asking separately for every package and every folder type, you decide **once** what Ablago may do. Ablago keeps to this in the server – even if someone bypasses the interface – and during setup no longer asks each time within this limit. If you later install a new package with code in the workbench, the preview shows its permissions and you confirm them once with a tick – also within the limit. That way you know what each package may do.
 
@@ -39,7 +39,15 @@ The tour **Keep areas away from services on the network** (assistant → Tips) s
 - **Recognise and propose** (recommended, default)
 - **Do everything, I check afterwards**
 
-Ablago already remembers the answer. For post it already takes effect: only with **Do everything, I check afterwards** does Ablago assign recognised post on its own – see below. The rest takes effect once Ablago recognises documents on its own; until then it changes nothing.
+| Answer | What Ablago does |
+| --- | --- |
+| **Nothing on its own** | Ablago recognises nothing and proposes nothing; you assign post yourselves. What bundled routines do keeps running: reminders from packages, “Post for you” and exactly read values that a routine applies. |
+| **Recognise and propose** | Ablago recognises post and proposes in **Where does this belong?** where it belongs and what goes into the fields. Nothing is applied until you confirm it. |
+| **Do everything, I check afterwards** | Ablago assigns post recognised with certainty on its own, fills **only empty fields** there from the document (never overwrites) and creates a new folder if the folder type is recognised with certainty and there is no fitting folder yet. All of it is listed under [To review](https://help.ablago.app/benutzer/aktuell/en/nachsehen/) – with **Correct**, **Wrong** and **Undo**. |
+
+Values Ablago is unsure about are never applied on its own. Folder types with **Never assign automatically here** and folder types in archive mode stay with the proposal even with “Do everything”.
+
+Before you raise to **Do everything, I check afterwards**, Ablago shows what will then change directly: Ablago itself (with the folder types that are excluded) and the packages that recognise or classify documents. It is saved only with **Understood, save**.
 
 ### Assign post automatically { #post-zuordnen }
 

@@ -1,3 +1,4 @@
+// Reihenfolge im Gesamtlauf (#1775): 320
 /**
  * Rauchtests: Listenansicht nach der Vorgabe aus #1212 (#1285: „⋯“ im Kopf, Anzahl mit Typ, Auswahlleiste statt der
  * Zeile mit der Anzahl, Spalte „Mappentyp“ nur bei verschiedenen Typen) und ruhige Verweisfelder (#1288: Anlegen in der
