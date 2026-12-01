@@ -176,7 +176,7 @@ function Fuehrung({ rundgang, vonSelbst, probe }: { rundgang: Rundgang; vonSelbs
     }
   };
 
-  const licht = rechteck ? lichtFuer(rechteck) : undefined;
+  const licht = rechteck ? lichtFuer(rechteck, schriftSkala()) : undefined;
   const karte = lageDerKarte(rechteck, schmal, karteRef.current?.offsetHeight ?? 240);
 
   return (
@@ -413,4 +413,9 @@ function HandbuchVerweis({ verweis }: { verweis: string }) {
       </a>
     </p>
   );
+}
+
+/** Gewählte Schriftgröße (#1737) als Faktor, wie `wendeSchriftAn` sie setzt; ohne Angabe 1. */
+function schriftSkala(): number {
+  return Number.parseFloat(document.documentElement.style.getPropertyValue('--skala')) || 1;
 }

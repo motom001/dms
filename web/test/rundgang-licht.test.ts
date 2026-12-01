@@ -23,8 +23,14 @@ describe('Rundgang: Hervorhebung (#1738)', () => {
   });
 
   it('breit, aber niedrig (Suchfeld): mindestens 64 px hoch, nicht klein', () => {
-    const l = lichtFuer({ left: 100, top: 10, width: 240, height: 30 });
+    const l = lichtFuer({ left: 100, top: 10, width: 400, height: 30 });
     assert.equal(l.klein, false);
-    assert.deepEqual(l.lage, { left: 88, top: -7, width: 264, height: 64 });
+    assert.deepEqual(l.lage, { left: 88, top: -7, width: 424, height: 64 });
+  });
+
+  it('Schriftgröße „Groß“ (#1737): Logo mit langem Namen (200 × 30) bleibt klein, Grenzen wachsen mit', () => {
+    assert.equal(lichtFuer({ left: 16, top: 10, width: 200, height: 30 }, 1.15).klein, true);
+    assert.equal(lichtFuer({ left: 16, top: 10, width: 300, height: 30 }, 1).klein, false);
+    assert.equal(lichtFuer({ left: 16, top: 10, width: 300, height: 30 }, 1.15).klein, true);
   });
 });
