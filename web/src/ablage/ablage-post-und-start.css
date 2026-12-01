@@ -194,3 +194,13 @@
 
 .ad-hinweis.folgt [data-etikett] { background: var(--akzent-zart); color: var(--akzent); }
 .ad-hinweis.vorbelegt [data-etikett] { white-space: normal; text-align: left; }
+/* „Zum Nachsehen“ (#1568): je Eintrag ein Blatt – was, warum, welche Felder, dann Passt · Falsch · Rückgängig. */
+.nachsehen-liste { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.nachsehen-eintrag { display: flex; flex-direction: column; gap: 6px; }
+.nachsehen-eintrag p { margin: 0; }
+.nachsehen-kopf { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; }
+.nachsehen-felder { margin: 0; display: grid; grid-template-columns: max-content 1fr; gap: 2px 12px; }
+.nachsehen-felder > div { display: contents; }
+.nachsehen-felder dt { font-weight: 600; }
+.nachsehen-felder dd { margin: 0; overflow-wrap: anywhere; }
+.nachsehen-hinweis { margin-bottom: 12px; }

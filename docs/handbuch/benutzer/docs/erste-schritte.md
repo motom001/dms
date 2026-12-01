@@ -2,9 +2,9 @@
 
 ## Zugang bekommen
 
-Einen Zugang legt ein Administrator für dich an. Du bekommst dann eine **Einladung** – per E-Mail oder, wenn Ablago keine E-Mails verschickt, als Link vom Administrator. Über den Link legst du dein Passwort fest (mindestens 10 Zeichen) und bist sofort angemeldet.
+Einen Zugang legt für dich an, wer Ablago verwaltet. Du bekommst dann eine **Einladung** – per E-Mail oder, wenn Ablago keine E-Mails verschickt, als Link von dieser Person. Über den Link legst du dein Passwort fest (mindestens 10 Zeichen) und bist sofort angemeldet.
 
-Eine Einladung ist 7 Tage gültig und funktioniert nur einmal. Ist sie abgelaufen, bitte den Administrator um eine neue.
+Eine Einladung ist 7 Tage gültig und funktioniert nur einmal. Ist sie abgelaufen, bitte um eine neue.
 
 ## Anmelden
 
@@ -18,14 +18,14 @@ Nach mehreren falschen Versuchen wartet Ablago kurz, bevor es einen weiteren zul
 
 Klicke unter der Anmeldung auf **Passwort vergessen?** und gib deine E-Mail-Adresse ein. Du bekommst einen Link, mit dem du ein neues Passwort festlegst. Der Link ist eine Stunde gültig und funktioniert einmal.
 
-Verschickt dein Ablago keine E-Mails, steht das dort. Dann erzeugt dir ein Administrator den Link.
+Verschickt dein Ablago keine E-Mails, steht das dort. Dann erzeugt dir den Link, wer Ablago verwaltet.
 
 ## Die Oberfläche
 
 Oben siehst du die Bereiche:
 
 - **Ablage** – hier arbeitest du mit Mappen. Das ist für die meisten Benutzer der einzige Bereich.
-- **Werkbank** – nur für Administratoren; hier wird Ablago eingerichtet.
+- **Werkbank** – nur für Personen, die Ablago verwalten dürfen, und erst nach **Ablago verwalten** im Menü unter deinem Namen; hier wird Ablago eingerichtet.
 - **+ Neu** – legt von überall neue [Post](post.md) an (Dateien wählen oder am Handy fotografieren) oder eine neue Mappe eines Mappentyps, den du anlegen darfst.
 - **Dein Name** – öffnet ein Menü mit *Mein Konto* (dort auch Darstellung und Abwesenheit), *Fehler melden*, *Über Ablago* und Abmelden.
 - **Der Assistent unten rechts** – auf jeder Seite an derselben Stelle: Tipps, Fragen und das Handbuch, siehe [Assistent](assistent.md).

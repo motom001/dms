@@ -135,7 +135,8 @@ function typAenderung(eintrag: Typ): string {
     mitListe(eintrag.abschnitte, (map) => t('werkbank.pakete.abschnitte', { map })),
   ].filter(Boolean);
   // Änderungen an Vorhandenem (#1658) stehen darunter in eigenen Zeilen.
-  if (!teile.length && (eintrag.aenderungen?.length || eintrag.entfaellt?.length)) return t('werkbank.pakete.update.vorhanden');
+  if (!teile.length && (eintrag.aenderungen?.length || eintrag.entfaellt?.length || eintrag.fremdeFelder?.length))
+    return t('werkbank.pakete.update.vorhanden');
   return teile.length ? teile.join('; ') : t('werkbank.pakete.keine-aenderung');
 }
 

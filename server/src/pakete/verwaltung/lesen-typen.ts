@@ -11,7 +11,17 @@ import { SCHLUESSEL, TYP_KENNUNG } from '../../../../shared/src/kennungen';
 import { musterProblem, musterText } from '../../../../shared/src/muster';
 import { DATUM_GENAUIGKEITEN } from '../../../../shared/src/monatsdatum';
 import { t } from '../../sprache/sprache';
-import { type FremderTyp, istObjekt, type PaketFeld, type PaketRegister, type PaketSicht, type PaketTyp, paketZiele, str } from './format';
+import {
+  fremdeEltern,
+  type FremderTyp,
+  istObjekt,
+  type PaketFeld,
+  type PaketRegister,
+  type PaketSicht,
+  type PaketTyp,
+  paketZiele,
+  str,
+} from './format';
 import {
   anzeigenFehler,
   sichtBedingungenFehler,
@@ -144,6 +154,18 @@ function pruefeAusText(l: LeseLauf, f: PaketFeld, felder: PaketFeld[], wo: strin
   delete roh.aus_text;
 }
 
+/**
+ * Elternsicht aus einem anderen Paket (#1517): nur aus einem Paket unter abhaengigkeiten; die eigene Id zählt wie ohne.
+ * Dazu `oben` (#1518) nur als true/false.
+ */
+function pruefeSichtEltern(l: LeseLauf, s: Record<string, unknown>, i: number): [string, string] | null {
+  const fe = fremdeEltern(s.eltern ? str(s.eltern) : undefined);
+  if (fe && fe[0] !== l.id && !(fe[0] in l.abh))
+    l.fehler.push(t('meldungen.pakete.sichten-eltern-ohne-abhaengigkeit', { wert: i + 1, eltern: str(s.eltern), paket: fe[0] }));
+  if (s.oben !== undefined && typeof s.oben !== 'boolean') l.fehler.push(t('meldungen.pakete.sichten-oben-ungueltig', { wert: i + 1 }));
+  return fe;
+}
+
 /** Alle Ansichten: Kennung, Name, Bedingungen, fremde Typen und Symbol. */
 export function liesSichten(l: LeseLauf): PaketSicht[] {
   const { fehler } = l;
@@ -151,11 +173,13 @@ export function liesSichten(l: LeseLauf): PaketSicht[] {
     if (!SCHLUESSEL.test(str(s.schluessel))) fehler.push(t('meldungen.pakete.sichten-ungueltige-kennung', { wert: i + 1 }));
     if (!str(s.name).trim()) fehler.push(t('meldungen.pakete.sichten-name-fehlt', { wert: i + 1 }));
     fehler.push(...sichtBedingungenFehler(s.bedingungen, `sichten[${i + 1}] „${str(s.schluessel)}“`));
+    const fe = pruefeSichtEltern(l, s, i);
     return {
       schluessel: str(s.schluessel),
       name: str(s.name).trim(),
       beschreibung: s.beschreibung ? str(s.beschreibung) : undefined,
-      eltern: s.eltern ? str(s.eltern) : undefined,
+      eltern: s.eltern ? (fe && fe[0] === l.id ? fe[1] : str(s.eltern)) : undefined,
+      ...(s.oben === true ? { oben: true } : {}),
       ...(istObjekt(s.beschriftungen) ? { beschriftungen: s.beschriftungen as Beschriftungen<TypTeile> } : {}),
       typen: Array.isArray(s.typen) ? s.typen.map(str) : [],
       trefferliste: s.trefferliste ? str(s.trefferliste) : undefined,

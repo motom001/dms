@@ -255,6 +255,7 @@ export const HILFE = {
   // Ablage und Profil: Benutzerhandbuch
   'ablage.eingang': benutzer('eingang/', 'Zu erledigen und Aufgaben'),
   'ablage.start': benutzer('startseite/', 'Startseite'),
+  'ablage.nachsehen': benutzer('nachsehen/', 'Zum Nachsehen'),
   'profil.laufwerk': benutzer('laufwerk/', 'Als Laufwerk einbinden'),
   'stempel.weitergeben': benutzer('versenden/', 'Weitergeben mit Stempel', 'weitergeben-mit-stempel'),
   'ablage.email': benutzer('versenden/', 'mehreren Mappen per E-Mail', 'mehrere-mappen-per-e-mail'),

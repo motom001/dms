@@ -56,7 +56,7 @@
   "sichtrechte.sieht-ein-benutzer-diese": "Does a user see this view, and do they get “+ New”? The rules are checked as they stand above, together with the inherited ones.",
   "sichtrechte.waehle-einen-benutzer-das": "Pick a user – the result appears immediately.",
   "sichtrechte.pruefen": "Check",
-  "sichtrechte.ist-administrator-fuer-ihn": "{b} is an administrator – the rules don’t apply to them, they see everything.",
+  "sichtrechte.ist-administrator-fuer-ihn": "{b} administers Ablago – the test run shows their everyday permissions; only in administration mode do they see everything.",
   "sichtrechte.dieser-ansicht": "this view",
   "sichtrechte.an": "{b} on “{wert}”:",
   "sichtrechte.die-ansicht-fehlt-in": "– the view is missing from their tree, its folders also from the parent views.",

@@ -189,7 +189,7 @@ for (const pg of [false, ...(process.env.TEST_DATABASE_URL ? [true] : [])]) {
       const dok = await x.hochladen();
       x.antworten.set(dok, JSON.stringify({ codes: [{ art: 'qr', inhalt: LINK, seite: 1 }] }));
       const v = await x.fuellen(dok);
-      assert.deepEqual(v.bericht, { wert: LINK, sicherheit: 'hoch', fundstelle: 'QR-Code auf Seite 1' });
+      assert.deepEqual(v.bericht, { wert: LINK, sicherheit: 'hoch', fundstelle: 'QR-Code auf Seite 1', exakt: true });
       assert.deepEqual(x.aufrufe, [{ paket: 'qrcode', eingang: { datei: dok, mime: 'application/pdf' } }]);
       assert.deepEqual(await x.d.kern.repo.liesCodes(dok), {
         sha256: (await x.d.kern.repo.holeDokument(dok))!.sha256,
@@ -227,7 +227,7 @@ for (const pg of [false, ...(process.env.TEST_DATABASE_URL ? [true] : [])]) {
       await x.d.dokumentVersionen.neueFassung(dok, {}, Buffer.from('%PDF-1.4 zwei'), x.lena.id);
       await x.d.volltexte.schreibeVolltext(dok, { text: BERICHT }, { id: x.lena.id, herkunft: 'Test', paket: false });
       const v = await x.fuellen(dok);
-      assert.deepEqual(v.bericht, { wert: LINK, sicherheit: 'hoch', fundstelle: 'QR-Code auf Seite 2' });
+      assert.deepEqual(v.bericht, { wert: LINK, sicherheit: 'hoch', fundstelle: 'QR-Code auf Seite 2', exakt: true });
     });
 
     it('im Hintergrund nach „Volltext fertig“; neu gelesen nur bei geänderter Datei', async () => {

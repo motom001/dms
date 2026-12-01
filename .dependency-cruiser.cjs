@@ -114,6 +114,7 @@ const OHNE_TUER = {
     erkennung-hilfen
     erkennung-positionen
     erkennung-post
+    erledigen
     gelerntes
     klassifizierung
     klassifizierung-wege

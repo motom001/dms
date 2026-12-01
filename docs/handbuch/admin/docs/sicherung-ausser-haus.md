@@ -1,6 +1,6 @@
 # Sicherung außer Haus
 
-Eine Sicherung im eigenen Sicherungsordner schützt vor versehentlichem Löschen und vor einem kaputten Update. Gegen **Brand, Diebstahl oder einen Plattenausfall** hilft nur eine Kopie an einem anderen Ort – die „1“ der [3-2-1-Regel](sicherung.md#speicherort). Seit Version 0.142 bringt Ablago jede Sicherung auf Wunsch **selbst** dorthin und **prüft**, dass sie heil angekommen ist.
+Eine Sicherung im eigenen Sicherungsordner schützt vor versehentlichem Löschen und vor einem kaputten Update. Gegen **Brand, Diebstahl oder einen Plattenausfall** hilft nur eine Kopie an einem anderen Ort – die „1“ der [3-2-1-Regel](sicherung.md#speicherort). Ablago bringt jede Sicherung auf Wunsch **selbst** dorthin und **prüft**, dass sie heil angekommen ist.
 
 ## Welcher Weg passt?
 
@@ -34,7 +34,7 @@ Unter **Werkbank → Sicherung** steht je Sicherung in der Spalte **Wo**, was es
 | lokal · extern hochgeladen, Größe bestätigt | Das Ziel bestätigt nur die Größe, zurücklesen geht nicht (z. B. eine [Dateiablage](#loschschutz)). |
 | lokal · extern fehlgeschlagen | Mit Grund im Titel, z. B. „Passwort falsch“ oder „Speicher voll“. |
 
-Der Abschnitt **Außer Haus** nennt das Ziel und die letzte Kopie (**Letzte Kopie außer Haus**: Datum der Sicherung, Ziel und Stand). Ist diese Sicherung lokal schon weggeräumt, steht sie trotzdem dort, mit dem Zusatz „lokal schon weggeräumt“ – die Kopie außer Haus gibt es ja noch (siehe [Sicherungen, die es nur noch außer Haus gibt](#nur-ausser-haus)). Die Übersicht der Werkbank zeigt einen Hinweis, und alle Administratoren bekommen **eine E-Mail je Vorfall**, wenn
+Der Abschnitt **Außer Haus** nennt das Ziel und die letzte Kopie (**Letzte Kopie außer Haus**: Datum der Sicherung, Ziel und Stand). Ist diese Sicherung lokal schon weggeräumt, steht sie trotzdem dort, mit dem Zusatz „lokal schon weggeräumt“ – die Kopie außer Haus gibt es ja noch (siehe [Sicherungen, die es nur noch außer Haus gibt](#nur-ausser-haus)). Die Übersicht der Werkbank zeigt einen Hinweis, und alle, die die Sicherung verwalten, bekommen **eine E-Mail je Vorfall**, wenn
 
 - eine Kopie **endgültig fehlgeschlagen** ist (Prüfsumme am Ziel falsch, Anmeldung abgelehnt, nach allen Wiederholungen aufgegeben) oder
 - seit mehr als **2 Tagen** keine neuere Sicherung außer Haus angekommen ist.

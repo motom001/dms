@@ -324,7 +324,7 @@ Lass das Fenster offen, du brauchst den **Einrichtungscode** gleich. Das Skript 
     docker compose logs app | grep -A1 Einrichtungscode
     ```
 
-    Zum Ausprobieren geht auch [ein Container (dms-komplett)](komplett.md) – für den Dauerbetrieb empfehlen wir zwei, siehe [Ein oder zwei Container?](index.md#ein-oder-zwei-container).
+    Es geht auch mit [einem Container (dms-komplett)](komplett.md), ohne Passwort für die Datenbank, siehe [Ein oder zwei Container?](index.md#ein-oder-zwei-container).
 
 ## 6. Im Browser einrichten { #im-browser-einrichten }
 
@@ -341,7 +341,7 @@ Lass das Fenster offen, du brauchst den **Einrichtungscode** gleich. Das Skript 
 
     ![Diese Pakete richtet Ablago für euch ein – Schritt Pakete im Einrichtungsassistenten](bilder/einrichtung-pakete.png)
 
-5. **Anmelden:** Am Ende meldest du dich mit dem Administrator an, den du im Assistenten angelegt hast.
+5. **Anmelden:** Am Ende meldest du dich mit dem Konto an, das du im Assistenten angelegt hast.
 
     ![Anmeldung](bilder/anmelden.png)
 
@@ -425,7 +425,7 @@ Hier misst du, wie lange das Paket **Texterkennung** auf dem Pi für eine Seite 
     ![Werkbank → Lasttest-Daten](bilder/werkbank-demo.png)
 
 4. **Lasttest-Daten erzeugen** klicken. Sobald darunter „… Lasttest-Mappen und … Dokumente erzeugt“ steht, **Uhrzeit notieren**.
-5. **Werkbank → Suche und Volltext** öffnen und ab und zu neu laden. Wenn unter *Texterkennung für Scans und Bilder* **nichts mehr wartet**, wieder **Uhrzeit notieren**.
+5. **Werkbank → Pakete → Text aus PDF und Texterkennung** öffnen und ab und zu neu laden. Wenn unter *Texterkennung für Scans und Bilder* **nichts mehr wartet**, wieder **Uhrzeit notieren**.
 6. **Rechnen:** Minuten × 60 ÷ Seiten = **Sekunden je Seite**. Beispiel: 6 Minuten für 45 Seiten → 360 ÷ 45 = 8 Sekunden je Seite.
 
 ### Zurückmelden

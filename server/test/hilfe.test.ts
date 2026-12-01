@@ -94,6 +94,59 @@ describe('Offline-Hilfe (#219)', () => {
     }
   });
 
+  it('„Hilfe online öffnen“ (#1560): an → online („aktuell“), aus → eingebaut; ?eingebaut und Klicks im Handbuch bleiben eingebaut', async () => {
+    const web = await mkdtemp(join(tmpdir(), 'dms-hilfe-'));
+    await mkdir(join(web, 'hilfe', 'benutzer', 'knoepfe'), { recursive: true });
+    await mkdir(join(web, 'hilfe', 'benutzer', 'en', 'knoepfe'), { recursive: true });
+    await writeFile(join(web, 'hilfe', 'index.html'), 'START');
+    await writeFile(join(web, 'hilfe', 'benutzer', 'knoepfe', 'index.html'), 'KNOEPFE');
+    await writeFile(join(web, 'hilfe', 'benutzer', 'en', 'knoepfe', 'index.html'), 'BUTTONS');
+    const an = { online: true };
+    // Seite
+    assert.deepEqual(hilfeAntwort('/hilfe/benutzer/knoepfe/', web, an), {
+      umleiten: 'https://help.ablago.app/benutzer/aktuell/knoepfe/',
+      status: 302,
+    });
+    assert.deepEqual(hilfeAntwort('/hilfe/benutzer/knoepfe/', web, { online: false }), {
+      datei: join('hilfe', 'benutzer', 'knoepfe', 'index.html'),
+    });
+    assert.deepEqual(hilfeAntwort('/hilfe/benutzer/knoepfe/', web), { datei: join('hilfe', 'benutzer', 'knoepfe', 'index.html') });
+    // Startseite
+    assert.deepEqual(hilfeAntwort('/hilfe/', web, an), { umleiten: 'https://help.ablago.app/', status: 302 });
+    assert.deepEqual(hilfeAntwort('/hilfe/', web), { datei: join('hilfe', 'index.html') });
+    // Sprache
+    assert.deepEqual(hilfeAntwort('/hilfe/benutzer/en/knoepfe/', web, an), {
+      umleiten: 'https://help.ablago.app/benutzer/aktuell/en/knoepfe/',
+      status: 302,
+    });
+    assert.deepEqual(hilfeAntwort('/hilfe/en/', web, an), { umleiten: 'https://help.ablago.app/en/', status: 302 });
+    assert.deepEqual(hilfeAntwort('/hilfe/benutzer/en/knoepfe/', web), { datei: join('hilfe', 'benutzer', 'en', 'knoepfe', 'index.html') });
+    // Unbekannte Seite: online gibt es dieselbe Suche „nicht gefunden“
+    assert.deepEqual(hilfeAntwort('/hilfe/benutzer/gibtsnicht/', web, an), {
+      umleiten: 'https://help.ablago.app/benutzer/aktuell/gibtsnicht/',
+      status: 302,
+    });
+    assert.deepEqual(hilfeAntwort('/hilfe/benutzer/gibtsnicht/', web), { fehlt: true });
+    // Ausnahmen: Link „Eingebautes Handbuch öffnen“ und Klicks innerhalb des eingebauten Handbuchs
+    assert.deepEqual(hilfeAntwort('/hilfe/?eingebaut', web, an), { datei: join('hilfe', 'index.html') });
+    assert.deepEqual(
+      hilfeAntwort('/hilfe/benutzer/knoepfe/', web, { online: true, referer: 'http://nas.example.org:8080/hilfe/?eingebaut' }),
+      {
+        datei: join('hilfe', 'benutzer', 'knoepfe', 'index.html'),
+      },
+    );
+    assert.deepEqual(
+      hilfeAntwort('/hilfe/benutzer/knoepfe/', web, { online: true, referer: 'http://nas.example.org:8080/ablage' }),
+      { umleiten: 'https://help.ablago.app/benutzer/aktuell/knoepfe/', status: 302 },
+      'aus der Oberfläche heraus: online',
+    );
+    assert.deepEqual(
+      hilfeAntwort('/hilfe/benutzer/knoepfe/', web, { online: true, referer: 'kein url' }),
+      { umleiten: 'https://help.ablago.app/benutzer/aktuell/knoepfe/', status: 302 },
+      'kaputter Referer zählt nicht',
+    );
+  });
+
   describe('Sprache der Person (#730)', () => {
     it('Deutsch ohne Unterordner, Englisch unter …/en/ – lokal und online, mit demselben Anker', () => {
       assert.equal(hilfeUrl(HILFE['werkbank.sicherung'], '0.44.4', 'de'), '/hilfe/admin/sicherung/');

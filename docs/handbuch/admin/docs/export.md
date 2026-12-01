@@ -61,7 +61,7 @@ Vollexporte, [Meine Daten exportieren](#meine-daten-exportieren) und die [Auskü
 
     Eine Umgebungsvariable dafür gibt es nicht – wie bei den anderen Ordnern bestimmt nur das Volume, wo er liegt.
 
-- **Liegt der Export-Ordner doch im Sicherungsordner** (auch über ein Volume auf einen Unterordner davon), warnen die Übersicht der Werkbank und **Werkbank → Vollexport**, und die Administratoren bekommen ihn mit der täglichen E-Mail zum [Technischen beim Admin-Konto](benutzer.md#aufgaben-ohne-empfanger). Lege das Volume dann an einen anderen Ort.
+- **Liegt der Export-Ordner doch im Sicherungsordner** (auch über ein Volume auf einen Unterordner davon), warnen die Übersicht der Werkbank und **Werkbank → Vollexport**, und alle, die verwalten, bekommen ihn mit der täglichen E-Mail zum [Technischen beim Admin-Konto](benutzer.md#aufgaben-ohne-empfanger). Lege das Volume dann an einen anderen Ort.
 
 ## Aufbau
 
@@ -71,7 +71,7 @@ dms-export-2026-10-31-14-05-00/
   manifest.json          Formatversion, Anzahlen, Größe und SHA-256 jeder Datei, wo jede Tabelle steht
   SHA256SUMS             SHA-256 jeder Datei im Standardformat (sha256sum -c), siehe Download prüfen
   struktur/              Mappentypen, Ansichten, Nummernkreise, Pakete (pakete.json), Designs, Automatisierungen und -vorlagen, Benutzer (ohne Passwörter), Notfallkontakte,
-                         Fassungen der Werkbank (fassungen.json, #1006), aus Korrekturen Gelerntes (gelerntes.json, #1681)
+                         Fassungen der Werkbank (fassungen.json), aus Korrekturen Gelerntes (gelerntes.json)
   daten/
     <typ>.csv  .jsonl  .xlsx   je Mappentyp (Kennung, aus Paketen paket.schluessel): eine Zeile je Mappe, eine Spalte je Kennung eines Felds
     verweise.csv           Mappe → Feld → Mappe
@@ -96,10 +96,10 @@ dms-export-2026-10-31-14-05-00/
 - **Datum** `JJJJ-MM-TT`, Zeitpunkte ISO 8601 in UTC; **Zahlen** mit Punkt; **Beträge** als Spalten `<feld>` und `<feld>_waehrung`; **Zeiträume** nach ISO 8601 (`P3M` = 3 Monate; in JSON `{ "anzahl": 3, "einheit": "monate" }`); **Prozent** als Zahl (`19` für 19 %).
 - **Ids** als UUID; **Verweise** doppelt: als Id (`<feld>`) und als Titel (`<feld>_titel`).
 - **JSON Lines**: eine Mappe bzw. ein Eintrag je Zeile, verlustfrei.
-- **Dokumente im Original**, nicht umgewandelt; ältere Versionen unter `Versionen/` (`v1 Rechnung.pdf`). Hat ein Paket eine Datei [umgewandelt](texterkennung.md#andere-dateitypen) (z. B. einen TIFF-Scan in ein PDF), liegt die Fassung daneben als `<Datei>.fassung.pdf` (bzw. `.png`, `.jpg`); `dokumente.csv` nennt sie in der Spalte `fassung` (seit 0.140.1).
-- **Archivfassung (PDF/A)** (seit 0.149): Hat ein Paket zu einem Dokument eine [Archivfassung](texterkennung.md#archivfassung-pdfa) abgelegt, liegt sie als `<Datei>.pdfa.pdf` daneben; in `daten/dokumente.csv` steht ihr Pfad in der Spalte `archivfassung` (`original`, wenn das Original schon PDF/A ist). Die Auskunft nach Art. 15 enthält keine Archivfassungen.
-- **Anlagen** (seit 0.264): Ist ein Dokument eine [Anlage](https://help.ablago.app/benutzer/aktuell/dokumente/#anlagen), nennt `daten/dokumente.csv` in den letzten Spalten `anlage_zu` (Id des Hauptdokuments) und `anlage_nr` (1, 2 …); bei eigenen Dokumenten sind sie leer. Programme, die ältere Exporte lesen, übergehen die Spalten einfach. Die [Sicherung](sicherung.md) nimmt die Zuordnung ohnehin mit.
-- **E-Mail-Postfach** (seit 0.265): Dahinter folgen `eingang_nr` (Platz eines Anhangs in der Reihenfolge seiner E-Mail, 1, 2 …) und `original_email` (`ja` bei der abgeholten E-Mail selbst, der [Original-E-Mail](https://help.ablago.app/benutzer/aktuell/post/#original-e-mail)); sonst leer.
+- **Dokumente im Original**, nicht umgewandelt; ältere Versionen unter `Versionen/` (`v1 Rechnung.pdf`). Hat ein Paket eine Datei [umgewandelt](texterkennung.md#andere-dateitypen) (z. B. einen TIFF-Scan in ein PDF), liegt die Fassung daneben als `<Datei>.fassung.pdf` (bzw. `.png`, `.jpg`); `dokumente.csv` nennt sie in der Spalte `fassung`.
+- **Archivfassung (PDF/A)**: Hat ein Paket zu einem Dokument eine [Archivfassung](texterkennung.md#archivfassung-pdfa) abgelegt, liegt sie als `<Datei>.pdfa.pdf` daneben; in `daten/dokumente.csv` steht ihr Pfad in der Spalte `archivfassung` (`original`, wenn das Original schon PDF/A ist). Die Auskunft nach Art. 15 enthält keine Archivfassungen.
+- **Anlagen**: Ist ein Dokument eine [Anlage](https://help.ablago.app/benutzer/aktuell/dokumente/#anlagen), nennt `daten/dokumente.csv` in den letzten Spalten `anlage_zu` (Id des Hauptdokuments) und `anlage_nr` (1, 2 …); bei eigenen Dokumenten sind sie leer. Programme, die ältere Exporte lesen, übergehen die Spalten einfach. Die [Sicherung](sicherung.md) nimmt die Zuordnung ohnehin mit.
+- **E-Mail-Postfach**: Dahinter folgen `eingang_nr` (Platz eines Anhangs in der Reihenfolge seiner E-Mail, 1, 2 …) und `original_email` (`ja` bei der abgeholten E-Mail selbst, der [Original-E-Mail](https://help.ablago.app/benutzer/aktuell/post/#original-e-mail)); sonst leer.
 - **Formatversion** steht im Manifest; Änderungen am Format stehen in den Release Notes.
 
 `manifest.json` nennt unter `tabellen` für jede Tabelle der Datenbank, wo sie im Export steht – oder warum nicht (z. B. Sitzungen, API-Schlüssel, Zugangsdaten für Mail und Postfächer). Ein Test sorgt dafür, dass keine neue Tabelle unbemerkt fehlt.
@@ -114,7 +114,7 @@ Ablago schlägt Mappentypen vor, die nach Kontakten aussehen (Felder wie Name, E
 
 ## Meine Daten exportieren
 
-Jeder Benutzer kann unter **Mein Konto → Konto → Meine Daten exportieren** (oben rechts auf deinen Namen klicken) einen eigenen Export anstoßen – im selben Aufbau, aber nur mit den Mappen, die er lesen darf, seinen eigenen Aufgaben, Erinnerungen, Favoriten und Papierkorb-Einträgen. Ansichten, Nummernkreise und andere Benutzer fehlen; Passwörter nur aus Mappen, in denen er Passwörter sehen darf, und nur mit Bestätigung. Er liegt im [Export-Ordner](#export-ordner) unter `persoenlich/<Benutzer-Id>/`; ein neuer Export ersetzt den alten. Nach dem Herunterladen wird er gelöscht, spätestens nach 7 Tagen. **Ab Werk ist das aus.** Einschalten kannst du es unter **Werkbank → Daten sichern → [Einstellungen](daten-einstellungen.md#was-benutzer-selbst-durfen)** im Abschnitt *Was Benutzer selbst dürfen* mit dem Schalter **Benutzer dürfen ihre eigenen Daten exportieren**; schaltest du ihn wieder aus, ist es wieder aus. Solange es aus ist, sehen Benutzer unter *Meine Daten exportieren* nur den Hinweis, dass sie eine Auskunft über ihre Daten bei dir bekommen – die erteilst du wie unter [Auskunft an einen Benutzer](datenschutz.md#auskunft-an-einen-benutzer) beschrieben. Solange ein Administrator über [Fehler nachstellen](benutzer.md#fehler-nachstellen) als ein Benutzer arbeitet, gibt es für diesen Benutzer keinen eigenen Export.
+Jeder Benutzer kann unter **Mein Konto → Konto → Meine Daten exportieren** (oben rechts auf deinen Namen klicken) einen eigenen Export anstoßen – im selben Aufbau, aber nur mit den Mappen, die er lesen darf, seinen eigenen Aufgaben, Erinnerungen, Favoriten und Papierkorb-Einträgen. Ansichten, Nummernkreise und andere Benutzer fehlen; Passwörter nur aus Mappen, in denen er Passwörter sehen darf, und nur mit Bestätigung. Er liegt im [Export-Ordner](#export-ordner) unter `persoenlich/<Benutzer-Id>/`; ein neuer Export ersetzt den alten. Nach dem Herunterladen wird er gelöscht, spätestens nach 7 Tagen. **Ab Werk ist das aus.** Einschalten kannst du es unter **Werkbank → Daten sichern → [Einstellungen](daten-einstellungen.md#was-benutzer-selbst-durfen)** im Abschnitt *Was Benutzer selbst dürfen* mit dem Schalter **Benutzer dürfen ihre eigenen Daten exportieren**; schaltest du ihn wieder aus, ist es wieder aus. Solange es aus ist, sehen Benutzer unter *Meine Daten exportieren* nur den Hinweis, dass sie eine Auskunft über ihre Daten bei dir bekommen – die erteilst du wie unter [Auskunft an einen Benutzer](datenschutz.md#auskunft-an-einen-benutzer) beschrieben. Solange jemand über [Fehler nachstellen](benutzer.md#fehler-nachstellen) als ein Benutzer arbeitet, gibt es für diesen Benutzer keinen eigenen Export.
 
 ## Weiterverarbeiten
 

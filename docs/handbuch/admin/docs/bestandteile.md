@@ -25,7 +25,7 @@ Ablago besteht nicht nur aus eigenem Code: Im Image stecken Alpine Linux mit ein
 
 Die Links in der Tabelle führen immer zur **stabilen Version** (`:stabil`) – bei GitHub ist das das Release mit der Markierung *Latest*. Für eine bestimmte Version ersetzt du `latest/download` durch `download/v<Version>`, z. B. `…/releases/download/v0.291.0/ablago-bestandteile.csv`. Releases von vor dieser Funktion haben keine Anhänge; bis die erste Version mit Liste stabil ist, führen die Links ins Leere.
 
-Die Spalten der CSV: *Art*, *Name*, *Version*, *Lizenz*, *Varianten* (`dms`, `dms-komplett`), *Architekturen*, *Herkunftspaket* (bei Alpine das Quellpaket, aus dem das Paket gebaut ist; bei der Oberfläche „im Bündel“), *Quelle* und, seit #1412, der Baum:
+Die Spalten der CSV: *Art*, *Name*, *Version*, *Lizenz*, *Varianten* (`dms`, `dms-komplett`), *Architekturen*, *Herkunftspaket* (bei Alpine das Quellpaket, aus dem das Paket gebaut ist; bei der Oberfläche „im Bündel“), *Quelle* und,, der Baum:
 
 - *Ebene:* 0 = Ablago selbst, 1 = direkt eingebunden, 2 und mehr = mitgebracht.
 - *Eingebracht durch:* die Pakete der Ebene 1, über die ein mitgebrachtes Paket kommt, z. B. `poppler-utils` oder `fastify`. Alpine-Pakete, die keins der eigens installierten Programme braucht, kommen mit dem *Basis-Image (node, Alpine)*.

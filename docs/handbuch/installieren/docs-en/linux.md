@@ -60,7 +60,16 @@ Other distributions (Fedora, RHEL, …) have their own guides in the [Docker doc
 
 ## 3. Start Ablago { #3-dms-starten }
 
-**Recommended: two containers** (Ablago and PostgreSQL, see [One or two containers?](index.md#ein-oder-zwei-container)):
+**To get started: one container** ([dms-komplett](komplett.md)), without `.env` and password:
+
+```sh
+mkdir -p ~/dms && cd ~/dms
+curl -fsSLo docker-compose.yml https://raw.githubusercontent.com/motom001/dms/main/deploy/komplett/docker-compose.yml
+docker compose up -d
+docker compose logs dms | grep -A1 Einrichtungscode
+```
+
+**For advanced users: two containers** (Ablago and PostgreSQL separately, see [One or two containers?](index.md#ein-oder-zwei-container)):
 
 ```sh
 mkdir -p ~/dms && cd ~/dms
@@ -71,14 +80,6 @@ docker compose up -d
 docker compose logs app | grep -A1 Einrichtungscode
 ```
 
-**Alternative: one container** ([dms-komplett](komplett.md), e.g. for trying out), without `.env` and password:
-
-```sh
-mkdir -p ~/dms && cd ~/dms
-curl -fsSLo docker-compose.yml https://raw.githubusercontent.com/motom001/dms/main/deploy/komplett/docker-compose.yml
-docker compose up -d
-docker compose logs dms | grep -A1 Einrichtungscode
-```
 
 With two containers, the data is then in `~/dms/daten`; with dms-komplett directly in `~/dms` (`files`, `geheim`, `sicherung`, `postgres`). If you have a separate disk for documents or backups, enter its paths in `docker-compose.yml`. Continue in the browser at `http://<computer>:8080`, as described under [Any server with Docker](docker.md).
 

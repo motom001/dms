@@ -10,7 +10,7 @@ Hinter jedem Begriff steht, wie gut ihn jemand versteht, der zum ersten Mal mit 
 - **~ mit Erklärung**: Die Oberfläche erklärt es kurz, zum Beispiel mit **?**.
 - **✗ Fachwort**: Dafür gibt es kein besseres Wort, oder es betrifft nur Fortgeschrittene.
 
-Außerdem steht dort, wer dem Begriff begegnet: alle, nur Administratoren oder nur Fortgeschrittene (Expertenmodus, Technik).
+Außerdem steht dort, wer dem Begriff begegnet: alle, nur wer Ablago verwaltet (Verwaltung) oder nur Fortgeschrittene (Expertenmodus, Technik).
 
 ## Grundbegriffe
 
@@ -38,7 +38,7 @@ Siehe auch: [Dokument](#dokument), [Post](#post), [Version](#version).
 Eine gespeicherte Auswahl von Mappen – welche Mappentypen, mit welchen Bedingungen. Ansichten stehen im Baum links in der Ablage. Wie etwas aussieht, heißt dagegen „Darstellung“.  
 Siehe auch: [Unteransicht](#unteransicht), [Bedingung](#bedingung), [Trefferliste](#trefferliste).
 
-<a id="anzeigen-wenn"></a>**Anzeigen, wenn …** · ~ mit Erklärung · Administratoren  
+<a id="anzeigen-wenn"></a>**Anzeigen, wenn …** · ~ mit Erklärung · Verwaltung  
 Einstellung an einem Feld oder Abschnitt eines Mappentyps – die Mappe zeigt es nur, wenn die Bedingungen zutreffen, z. B. Abschnitt „Miete“ nur bei Vertragsart Miete. Ein ausgeblendeter Abschnitt blendet alle Felder bis zum nächsten Abschnitt aus. Ausblenden ist Ordnung, kein Schutz – Werte bleiben gespeichert und stehen in Schnittstelle, Export und Auskunft; Pflicht ist ein Feld nur, solange es zu sehen ist.  
 Siehe auch: [Bedingung](#bedingung), [Beruflich genutzt](#beruflich-genutzt), [Mappentyp](#mappentyp).
 
@@ -47,17 +47,17 @@ Nummer auf einem Aufkleber am Papieroriginal (z. B. A-000123), dieselbe steht am
 Siehe auch: [Ablageort](#ablageort), [Nummernkreis](#nummernkreis), [Dokument](#dokument).
 
 <a id="assistent"></a>**Assistent** · ✓ Alltagswort · alle  
-Der runde Knopf unten rechts auf jeder Seite (eine Mappe mit Gesicht) mit dem Fenster „Fragen · Tipps · Handbuch“ (#1219). Öffnet sich nie von selbst.  
+Der runde Knopf unten rechts auf jeder Seite (eine Mappe mit Gesicht) mit dem Fenster „Fragen · Tipps · Handbuch“. Öffnet sich nie von selbst.  
 Siehe auch: [Tipp](#tipp), [Ablago entdecken](#ablago-entdecken).
 
-<a id="bedingung"></a>**Bedingung** · ~ mit Erklärung · Administratoren  
+<a id="bedingung"></a>**Bedingung** · ~ mit Erklärung · Verwaltung  
 Ein Filter einer Ansicht auf Feldwerte, Anzahlen, Fristen, Persönliches oder das Merkmal der Ablage, z. B. ein Feld gleich „aktueller Benutzer“, „ist mein Favorit“ oder „Ablage wird beruflich genutzt“.
 
 <a id="berechnetes-feld"></a>**Berechnetes Feld** · ~ mit Erklärung · alle  
 Ein Feld, dessen Wert ein Paket ausrechnet, z. B. „Kündigen bis“ oder der Status eines Vertrags. In der Mappe ist es nur lesbar, darunter steht „berechnet von …“ mit dem Namen des Pakets. Rechnet das Paket nicht mehr, bleibt der letzte Wert stehen („nicht mehr berechnet“), bis der Administrator das Feld wieder freigibt.  
 Siehe auch: [Feld](#feld), [Paket](#paket), [Hinweis von Paketen](#hinweis-von-paketen).
 
-<a id="beruflich-genutzt"></a>**Beruflich genutzt** · ✓ Alltagswort · Administratoren  
+<a id="beruflich-genutzt"></a>**Beruflich genutzt** · ✓ Alltagswort · Verwaltung  
 Das eine Merkmal der Ablage – die Ablage wird auch beruflich genutzt (Selbständige, Verein, Betrieb). Vorgabe nein. Mappentypen zeigen damit ihre beruflichen Felder und Abschnitte; Rechte, Ansichten und Automatisierungen können darauf schauen. Gilt für die ganze Ablage, nicht je Person; einstellen in Werkbank → Nutzung.  
 Siehe auch: [Anzeigen, wenn …](#anzeigen-wenn), [Bedingung](#bedingung).
 
@@ -69,11 +69,11 @@ Siehe auch: [Design](#design), [Mein Konto](#mein-konto).
 Eine Datei, die in Ablago in einem Dokumentenregister einer Mappe liegt. Hochgeladen wird eine Datei; in Ablago ist sie ein Dokument. An einer E-Mail heißt sie Anhang.  
 Siehe auch: [Version](#version).
 
-<a id="eigene-organisation"></a>**Eigene Organisation** · ✓ Alltagswort · Administratoren  
-Die Organisation in der Ablage, die „wir“ sind – der eigene Betrieb, die eigene Firma oder das Gewerbe. Gekennzeichnet über das Feld „Eigene Organisation“ (Paket Basis); setzen darf es nur, wer die eigene Organisation verwaltet. Name, Anschrift, Kontakt, Verantwortlicher und Datenschutzbeauftragter werden dort einmal gepflegt und von Auskünften und Löschkonzept genutzt; die Erkennung nimmt sie nie als Absender („von“); steht sie als Aussteller drin, schlägt sie „ausgehend“ nur mit Hinweis vor (#1043). Mehrere sind möglich.  
+<a id="eigene-organisation"></a>**Eigene Organisation** · ✓ Alltagswort · Verwaltung  
+Die Organisation in der Ablage, die „wir“ sind – der eigene Betrieb, die eigene Firma oder das Gewerbe. Gekennzeichnet über das Feld „Eigene Organisation“ (Paket Basis); setzen darf es nur, wer die eigene Organisation verwaltet. Name, Anschrift, Kontakt, Verantwortlicher und Datenschutzbeauftragter werden dort einmal gepflegt und von Auskünften und Löschkonzept genutzt; die Erkennung nimmt sie nie als Absender („von“); steht sie als Aussteller drin, schlägt sie „ausgehend“ nur mit Hinweis vor. Mehrere sind möglich.  
 Siehe auch: [Beruflich genutzt](#beruflich-genutzt).
 
-<a id="eindeutig"></a>**Eindeutig** · ~ mit Erklärung · Administratoren  
+<a id="eindeutig"></a>**Eindeutig** · ~ mit Erklärung · Verwaltung  
 Ein Feldwert, der in diesem Mappentyp nur einmal vorkommen darf, z. B. eine Rechnungsnummer.
 
 <a id="favoriten"></a>**Favoriten** · ✓ Alltagswort · alle  
@@ -83,14 +83,14 @@ Mappen, die ein Benutzer mit dem Stern markiert hat – „das interessiert mich
 Eine Angabe in einer Mappe, z. B. die Vertragsnummer. Jedes Feld hat eine Feldart – Text, Langtext, Formatierter Text, Zahl, Betrag, Datum, Ja/Nein, Auswahlliste, Verweis, Passwort, Zeitraum oder Prozent.  
 Siehe auch: [Feldart](#feldart), [Pflichtfeld](#pflichtfeld), [Standardwert](#standardwert).
 
-<a id="feldart"></a>**Feldart** · ~ mit Erklärung · Administratoren  
+<a id="feldart"></a>**Feldart** · ~ mit Erklärung · Verwaltung  
 Welche Art von Angabe ein Feld aufnimmt, z. B. Datum oder Betrag. Die Oberfläche schreibt „Feldart“.
 
-<a id="filter-titel"></a>**Filter (Titel)** · ~ mit Erklärung · Administratoren  
+<a id="filter-titel"></a>**Filter (Titel)** · ~ mit Erklärung · Verwaltung  
 Formatiert einen Platzhalter in der Titel-Vorlage, z. B. nur das Jahr eines Datums oder gekürzter Text. Steht hinter einem senkrechten Strich, z. B. {datum|jahr}.  
 Siehe auch: [Titel](#titel).
 
-<a id="format"></a>**Format** · ✓ Alltagswort · Administratoren  
+<a id="format"></a>**Format** · ✓ Alltagswort · Verwaltung  
 Was in einem Textfeld stehen darf – E-Mail, Telefon, Internetseite, IBAN oder PLZ. Neue und geänderte Angaben müssen passen, am Handy erscheint die passende Tastatur, E-Mail und Telefon lassen sich antippen. Gespeicherte Angaben bleiben gültig. Datumsfelder haben stattdessen Grenzen (frühestens, spätestens, auch „heute“).  
 Siehe auch: [Feld](#feld), [Feldart](#feldart).
 
@@ -98,8 +98,8 @@ Siehe auch: [Feld](#feld), [Feldart](#feldart).
 Ein kurzer Satz, den ein Paket an eine Mappe setzt, z. B. „Die Positionen ergeben 118,40 €, die Rechnung sagt 120,80 €“. Er steht gelb in der Hinweiszeile über den Registern, immer mit dem Namen des Pakets, und hindert das Speichern nie.  
 Siehe auch: [Berechnetes Feld](#berechnetes-feld), [Paket](#paket).
 
-<a id="kennung"></a>**Kennung** · ✗ Fachwort · Administratoren  
-Der feste, technische Name eines Felds, Registers, Mappentyps oder Nummernkreises, z. B. vertragsnummer (bis 60 Zeichen). Nach dem Speichern bleibt er gleich, damit gespeicherte Werte, Links und Pakete passen. Mappentypen aus Paketen haben die Kennung Paket:Kennung, z. B. basis:person (#1084); eigene Mappentypen eine ohne Doppelpunkt.
+<a id="kennung"></a>**Kennung** · ✗ Fachwort · Verwaltung  
+Der feste, technische Name eines Felds, Registers, Mappentyps oder Nummernkreises, z. B. vertragsnummer (bis 60 Zeichen). Nach dem Speichern bleibt er gleich, damit gespeicherte Werte, Links und Pakete passen. Mappentypen aus Paketen haben die Kennung Paket:Kennung, z. B. basis:person; eigene Mappentypen eine ohne Doppelpunkt.
 
 <a id="leerseite"></a>**Leerseite** · ✓ Alltagswort · alle  
 Eine Seite in neuer Post, die ein Paket wie „Leerseiten“ als leer erkannt hat, z. B. die Rückseite eines beidseitigen Scans. Sie ist in der Seitenleiste blass („Leerseite – fällt beim Übernehmen weg“); mit „Doch behalten“ bleibt sie. Weggelassen wird sie erst beim Übernehmen in eine Mappe, das Original bleibt als frühere Version.  
@@ -109,7 +109,7 @@ Siehe auch: [Post](#post), [Paket](#paket), [Version](#version).
 Die Grundeinheit von Ablago, wie eine Pappmappe im Regal. Sie fasst Angaben, Dokumente und Verweise zu einem Ding zusammen, z. B. zu einem Vertrag, einer Rechnung oder einem Vertragspartner.  
 Siehe auch: [Mappentyp](#mappentyp), [Register](#register), [Dokument](#dokument).
 
-<a id="mappentyp"></a>**Mappentyp** · ~ mit Erklärung · Administratoren  
+<a id="mappentyp"></a>**Mappentyp** · ~ mit Erklärung · Verwaltung  
 Der Bauplan einer Mappe – welche Felder und Register sie hat, wie ihr Titel entsteht und wer was darf.  
 Siehe auch: [Mappe](#mappe), [Feld](#feld), [Systemmappentyp](#systemmappentyp).
 
@@ -117,7 +117,7 @@ Siehe auch: [Mappe](#mappe), [Feld](#feld), [Systemmappentyp](#systemmappentyp).
 Die persönlichen Einstellungen des angemeldeten Benutzers – ein Klick oben rechts auf den eigenen Namen, dann „Mein Konto“. Wege beschreiben wir so, wie man klickt, z. B. „Mein Konto → Sicherheit → API-Schlüssel“.
 
 <a id="niederlassung"></a>**Niederlassung** · ✓ Alltagswort · alle  
-Filiale, Zweigstelle, Praxis oder Außenstelle einer Organisation – mit eigener Anschrift und eigenem Telefon. Mappentyp aus dem Paket Basis (ab 1.1.0); gehört zu genau einer Organisation.  
+Filiale, Zweigstelle, Praxis oder Außenstelle einer Organisation – mit eigener Anschrift und eigenem Telefon. Mappentyp aus dem Paket Basis; gehört zu genau einer Organisation.  
 Siehe auch: [Organisation](#organisation), [Person](#person).
 
 <a id="organisation"></a>**Organisation** · ✓ Alltagswort · alle  
@@ -132,7 +132,7 @@ Siehe auch: [Anlage](#anlage), [Post](#post), [Postfach](#postfach).
 Gelöschte Mappen. Sie lassen sich wiederherstellen, bis die eingestellte Zahl an Tagen abgelaufen ist.
 
 <a id="person"></a>**Person** · ✓ Alltagswort · alle  
-Ein Mensch, mit dem man zu tun hat – Ansprechpartnerin, Arzt, Vermieter, Verwandte. Mappentyp aus dem Paket Basis (ab 1.1.0). Eine Person ist **kein Benutzer** und kann sich nicht anmelden.  
+Ein Mensch, mit dem man zu tun hat – Ansprechpartnerin, Arzt, Vermieter, Verwandte. Mappentyp aus dem Paket Basis. Eine Person ist **kein Benutzer** und kann sich nicht anmelden.  
 Siehe auch: [Benutzer](#benutzer), [Organisation](#organisation), [Niederlassung](#niederlassung).
 
 <a id="pflichtfeld"></a>**Pflichtfeld** · ✓ Alltagswort · alle  
@@ -150,10 +150,10 @@ Ein Trennblatt in einer Mappe, z. B. Allgemein (mit Feldern), Dokumente, Verknü
 Kurze Führung an der echten Oberfläche in wenigen Schritten, jeder Schritt hebt eine Stelle hervor. Ablagos eigene Rundgänge starten beim ersten Besuch einer Seite (Ablage, Mappe, Werkbank; Mein Konto nur mit einem stillen Hinweis); alle finden sie unter „Ablago entdecken“.  
 Siehe auch: [Tipp](#tipp), [Ablago entdecken](#ablago-entdecken).
 
-<a id="standardwert"></a>**Standardwert** · ~ mit Erklärung · Administratoren  
+<a id="standardwert"></a>**Standardwert** · ~ mit Erklärung · Verwaltung  
 Die Vorbelegung eines Feldes beim Anlegen einer Mappe, auch mit Platzhaltern wie einem Nummernkreis.
 
-<a id="systemmappentyp"></a>**Systemmappentyp** · ~ mit Erklärung · Administratoren  
+<a id="systemmappentyp"></a>**Systemmappentyp** · ~ mit Erklärung · Verwaltung  
 Ein Mappentyp, den Ablago selbst mitbringt – Benutzer, Rolle und Post.  
 Siehe auch: [Mappentyp](#mappentyp).
 
@@ -168,10 +168,10 @@ Siehe auch: [Rundgang](#rundgang), [Ablago entdecken](#ablago-entdecken), [Assis
 <a id="titel"></a>**Titel** · ✓ Alltagswort · alle  
 Der Anzeigename einer Mappe. Er wird aus einer Vorlage mit Feldwerten gebildet.
 
-<a id="trefferliste"></a>**Trefferliste** · ✗ Fachwort · Administratoren  
+<a id="trefferliste"></a>**Trefferliste** · ✗ Fachwort · Verwaltung  
 Legt fest, welche Spalten eine Liste zeigt. Ein Mappentyp hat eine oder mehrere Trefferlisten; eine davon ist der Standard. Eine Ansicht oder ein Verknüpfungsregister wählt eine davon, sonst gilt der Standard. Zeigt eine Ansicht mehrere Mappentypen, stehen nur Trefferlisten mit gleicher Kennung in allen zur Wahl, mit den gemeinsamen Spalten.
 
-<a id="unteransicht"></a>**Unteransicht** · ~ mit Erklärung · Administratoren  
+<a id="unteransicht"></a>**Unteransicht** · ~ mit Erklärung · Verwaltung  
 Eine Ansicht unterhalb einer anderen. Sie erbt deren Berechtigungen.
 
 <a id="verbleib-originaldokumente"></a>**Verbleib Originaldokumente** · ✓ Alltagswort · alle  
@@ -190,19 +190,19 @@ Siehe auch: [Dokument](#dokument), [Archivmodus](#archivmodus), [Version von Abl
 Ein Feld, das auf andere Mappen zeigt, z. B. von einer Rechnung auf den Vertrag. Es kann auf Mappen eines oder mehrerer Mappentypen zeigen (z. B. „betrifft“ auf Fahrzeug, Wohnung oder Vertrag).  
 Siehe auch: [Verknüpfungen](#verknupfungen), [Verweisart](#verweisart), [Zieltyp](#zieltyp).
 
-<a id="verweisart"></a>**Verweisart** · ~ mit Erklärung · Administratoren  
+<a id="verweisart"></a>**Verweisart** · ~ mit Erklärung · Verwaltung  
 Ob ein Verweis eine Zugehörigkeit ist („gehört zu“, z. B. eine Rechnung zum Vertrag) oder nur ein Bezug (z. B. der Aussteller). Die Mappe zeigt die Art am Verweis und in den Verknüpfungen.  
 Siehe auch: [Verweis](#verweis).
 
-<a id="werkbank"></a>**Werkbank** · ~ mit Erklärung · Administratoren  
-Der Arbeitsbereich der Administratoren. Hier werden Mappentypen, Ansichten, Benutzer und Einstellungen gepflegt und Ablago betrieben.  
-Siehe auch: [Ablage](#ablage), [Administrator](#administrator), [Werkbank anpassen](#werkbank-anpassen).
+<a id="werkbank"></a>**Werkbank** · ~ mit Erklärung · Verwaltung  
+Der Arbeitsbereich zum Verwalten, erreichbar im Verwaltungsmodus. Hier werden Mappentypen, Ansichten, Benutzer und Einstellungen gepflegt und Ablago betrieben.  
+Siehe auch: [Ablage](#ablage), [Verwaltungsmodus](#verwaltungsmodus), [Werkbank anpassen](#werkbank-anpassen).
 
 <a id="zeitraum"></a>**Zeitraum** · ✓ Alltagswort · alle  
 Feldart für eine Dauer aus ganzer Zahl und Einheit – Tage, Wochen, Monate oder Jahre, z. B. die Kündigungsfrist „3 Monate“ oder die Laufzeit „1 Jahr“. Sortiert und verglichen wird nach der Länge. Nicht zu verwechseln mit „im Zeitraum“ bei Datumsbedingungen (Jahr, Monat).  
 Siehe auch: [Feldart](#feldart), [Frist](#frist).
 
-<a id="zieltyp"></a>**Zieltyp** · ~ mit Erklärung · Administratoren  
+<a id="zieltyp"></a>**Zieltyp** · ~ mit Erklärung · Verwaltung  
 Ein Mappentyp, auf dessen Mappen ein Verweis zeigen darf; ein Verweis hat einen oder mehrere. Mit „alle vom selben Typ“ bleiben mehrere gewählte Mappen beim Typ der ersten. Aus Paketen gibt es auch optionale Zieltypen – Typen eines anderen Pakets, die Ablago aufnimmt, sobald es installiert ist.  
 Siehe auch: [Verweis](#verweis), [Mappentyp](#mappentyp).
 
@@ -223,7 +223,7 @@ Die Suche über alle Mappentypen – das Suchfeld oben und die erweiterte Suche 
 Siehe auch: [Suchfeld oben](#suchfeld-oben), [Erweiterte Suche](#erweiterte-suche), [Mappentyp](#mappentyp).
 
 <a id="an-post"></a>**An (Post)** · ✓ Alltagswort · alle  
-Für wen eingehende Post im Haushalt ist – eine Person (Benutzer). Solange die Post neu ist, steht sie bei ihr unter „Zu erledigen“ mit der Aufgabe „Post für dich“; die gibt es nur, wenn „An“ ein Benutzer ist. Die Adressen einer versendeten E-Mail stehen in „An (Adresse)“. Bis 0.240 hieß das Feld „Für“.  
+Für wen eingehende Post im Haushalt ist – eine Person (Benutzer). Solange die Post neu ist, steht sie bei ihr unter „Zu erledigen“ mit der Aufgabe „Post für dich“; die gibt es nur, wenn „An“ ein Benutzer ist. Die Adressen einer versendeten E-Mail stehen in „An (Adresse)“. Früher hieß das Feld „Für“.  
 Siehe auch: [Post](#post), [Von (Post)](#von-post).
 
 <a id="archivfassung"></a>**Archivfassung** · ~ mit Erklärung · alle  
@@ -243,7 +243,7 @@ Rechnung als strukturierte Daten (XML) nach EN 16931 – XRechnung (UBL oder CII
 Siehe auch: [Archivfassung](#archivfassung).
 
 <a id="erinnerung"></a>**Erinnerung** · ✓ Alltagswort · alle  
-Eine von Hand gesetzte Aufgabe für einen bestimmten Tag (Mappe ▾ → Erinnern). Bis zum Tag steht sie an der Mappe unter „Geplant“; seit 0.256 ein Ablauf der Automatisierungsvorlage „Erinnern“.  
+Eine von Hand gesetzte Aufgabe für einen bestimmten Tag (Mappe ▾ → Erinnern). Bis zum Tag steht sie an der Mappe unter „Geplant“; technisch ein Ablauf der Automatisierungsvorlage „Erinnern“.  
 Siehe auch: [Geplant](#geplant), [Automatisierungsvorlage](#automatisierungsvorlage).
 
 <a id="erweiterte-suche"></a>**Erweiterte Suche** · ✓ Alltagswort · alle  
@@ -268,7 +268,7 @@ Bereich oben in einer Mappe mit allem, was dort noch kommt – Erinnerungen, Wie
 Siehe auch: [Erinnerung](#erinnerung), [Automatisierungsvorlage](#automatisierungsvorlage).
 
 <a id="gutschrift"></a>**Gutschrift** · ✓ Alltagswort · alle  
-Ein Betrag, den man zurückbekommt (auch Erstattung) – in Ablago ein Betrag mit Minus, z. B. „−25,00 €“. Das geht nur bei Betragsfeldern, an denen der Administrator „Negative Beträge erlauben“ angehakt hat; dort steht der Hinweis „Mit Minus eintragen“.  
+Ein Betrag, den man zurückbekommt (auch Erstattung) – in Ablago ein Betrag mit Minus, z. B. „−25,00 €“. Das geht nur bei Betragsfeldern, an denen die Verwaltung „Negative Beträge erlauben“ angehakt hat; dort steht der Hinweis „Mit Minus eintragen“.  
 Siehe auch: [Feld](#feld).
 
 <a id="historie"></a>**Historie** · ✓ Alltagswort · alle  
@@ -299,11 +299,11 @@ Wie weit Post bearbeitet ist – Neu (noch nicht bearbeitet), Zugeordnet (liegt 
 Siehe auch: [Post](#post), [Neue Post](#neue-post).
 
 <a id="suchfeld-oben"></a>**Suchfeld oben** · ✓ Alltagswort · alle  
-Das eine Suchfeld in der Kopfzeile, auf jeder Seite der Ablage (#1218). Enter zeigt alle Treffer in der erweiterten Suche; in einer Ansicht filtert es die Liste und zeigt den Bereich als Chip „in: …“.  
+Das eine Suchfeld in der Kopfzeile, auf jeder Seite der Ablage. Enter zeigt alle Treffer in der erweiterten Suche; in einer Ansicht filtert es die Liste und zeigt den Bereich als Chip „in: …“.  
 Siehe auch: [Erweiterte Suche](#erweiterte-suche), [Ansicht](#ansicht).
 
 <a id="teil"></a>**Teil** · ✓ Alltagswort · alle  
-Eine Mappe, die immer zu einer anderen gehört und nur dort erscheint – etwa eine Rechnungsposition an ihrer Rechnung (#1031). Teile stehen nicht in Ansichten, Suche und „Zuletzt geöffnet“; was in einem Teil steht, findet die übergeordnete Mappe („gefunden in …“), wenn man beide lesen darf. Öffnet man einen Teil direkt, steht oben „Teil von …“. Mit der übergeordneten Mappe gelöscht und wiederhergestellt. Kein Schutz – über Schnittstelle, Export und Links bleibt er erreichbar.  
+Eine Mappe, die immer zu einer anderen gehört und nur dort erscheint – etwa eine Rechnungsposition an ihrer Rechnung. Teile stehen nicht in Ansichten, Suche und „Zuletzt geöffnet“; was in einem Teil steht, findet die übergeordnete Mappe („gefunden in …“), wenn man beide lesen darf. Öffnet man einen Teil direkt, steht oben „Teil von …“. Mit der übergeordneten Mappe gelöscht und wiederhergestellt. Kein Schutz – über Schnittstelle, Export und Links bleibt er erreichbar.  
 Siehe auch: [Übergeordnete Mappe](#ubergeordnete-mappe), [Ist Teil einer anderen Mappe](#ist-teil-einer-anderen-mappe), [Tabelle](#tabelle).
 
 <a id="vertretung"></a>**Vertretung** · ✓ Alltagswort · alle  
@@ -314,7 +314,7 @@ Der durchsuchbare Text in den Dokumenten – aus der Textebene der Datei oder au
 Siehe auch: [Texterkennung](#texterkennung), [Erweiterte Suche](#erweiterte-suche).
 
 <a id="von-post"></a>**Von (Post)** · ✓ Alltagswort · alle  
-Wer die Post geschickt hat – bei eingehender Post der Absender, bei versendeter E-Mail Ablago mit „Antworten an“. Dieselbe Kennung `von` wie bei Vertrag und Rechnung, damit eine Trefferliste über mehrere Typen dieselbe Spalte zeigen kann. Bis 0.240 hieß das Feld „Absender“.  
+Wer die Post geschickt hat – bei eingehender Post der Absender, bei versendeter E-Mail Ablago mit „Antworten an“. Dieselbe Kennung `von` wie bei Vertrag und Rechnung, damit eine Trefferliste über mehrere Typen dieselbe Spalte zeigen kann. Früher hieß das Feld „Absender“.  
 Siehe auch: [Post](#post), [An (Post)](#an-post).
 
 <a id="vorschaubild"></a>**Vorschaubild** · ✓ Alltagswort · alle  
@@ -328,237 +328,250 @@ Eine Aufgabe einem anderen Benutzer übertragen.
 Die oberste Ansicht – als Liste die Mappen, an denen ich etwas tun soll (meine offenen Aufgaben), als Monat und Jahr meine Termine im Kalender.  
 Siehe auch: [Aufgabe](#aufgabe), [Frist](#frist).
 
+<a id="zum-nachsehen"></a>**Zum Nachsehen** · ~ mit Erklärung · alle  
+Liste in der Ablage mit allem, was Ablago bei „Alles erledigen, ich prüfe danach“ von sich aus übernommen hat – Post zugeordnet, leere Felder ausgefüllt, Mappe angelegt –, neueste oben, mit Grund. Je Eintrag „Passt“, „Falsch“ (macht rückgängig und notiert, dass es falsch war) und „Rückgängig“. Links bei den Ansichten, solange etwas offen ist, und als Hinweis auf der Startseite.  
+Siehe auch: [Was Ablago darf](#was-ablago-darf), [Neue Post](#neue-post), [Historie](#historie).
+
 <a id="zuordnen"></a>**Zuordnen** · ✓ Alltagswort · alle  
 Post einer vorhandenen oder neuen Mappe zuweisen. Die Dokumente wandern dabei in das Register der Mappe.
 
 <a id="ubergeordnete-mappe"></a>**Übergeordnete Mappe** · ✓ Alltagswort · alle  
-Die Mappe, zu der ein Teil gehört – etwa die Rechnung ihrer Positionen (#1031). An ihr stehen die Teile (meist als Tabelle), an ihr legt man neue an, und mit ihr gehen sie beim Löschen und Wiederherstellen.  
+Die Mappe, zu der ein Teil gehört – etwa die Rechnung ihrer Positionen. An ihr stehen die Teile (meist als Tabelle), an ihr legt man neue an, und mit ihr gehen sie beim Löschen und Wiederherstellen.  
 Siehe auch: [Teil](#teil).
 
 ## Verwaltung (Werkbank)
 
 <a id="administrator"></a>**Administrator** · ✓ Alltagswort · alle  
-Ein Benutzer mit Zugang zur Werkbank. Für ihn gelten keine Einschränkungen durch Berechtigungen.
+Ein eigenes Konto oder eine Rolle „Administrator“ gibt es nicht mehr. Gemeint ist meist eine Person mit Verwaltungsrecht; alle Mappen sieht sie nur im Verwaltungsmodus.  
+Siehe auch: [Verwaltungsrecht](#verwaltungsrecht), [Verwaltungsmodus](#verwaltungsmodus).
 
-<a id="anmeldeschutz"></a>**Anmeldeschutz** · ~ mit Erklärung · Administratoren  
+<a id="anmeldeschutz"></a>**Anmeldeschutz** · ~ mit Erklärung · Verwaltung  
 Sperre nach Fehlversuchen, gesperrte IP-Adressen, Vorgaben zur Zwei-Faktor-Anmeldung und zu Passkeys und die Anmeldung über einen Anbieter.
 
 <a id="anmeldung-uber-einen-anbieter"></a>**Anmeldung über einen Anbieter** · ~ mit Erklärung · alle  
 Anmelden mit einem fremden Konto, z. B. Microsoft 365 (OpenID Connect).
 
-<a id="archivmodus"></a>**Archivmodus** · ~ mit Erklärung · Administratoren  
+<a id="archivmodus"></a>**Archivmodus** · ~ mit Erklärung · Verwaltung  
 Eine Einstellung je Mappentyp für Aufbewahrungspflichten – mit Versionen und einer Löschsperre bis zum Fristende.
 
-<a id="aufbewahrung-abgelaufen"></a>**Aufbewahrung abgelaufen** · ✓ Alltagswort · Administratoren  
+<a id="aufbewahrung-abgelaufen"></a>**Aufbewahrung abgelaufen** · ✓ Alltagswort · Verwaltung  
 Die Liste der Mappen, deren Aufbewahrungsfrist abgelaufen ist (Werkbank → Benutzer und Sicherheit). Früher „Darf weg“.
 
-<a id="aufruf-von-auen"></a>**Aufruf von außen** · ~ mit Erklärung · Administratoren  
+<a id="aufruf-von-auen"></a>**Aufruf von außen** · ~ mit Erklärung · Verwaltung  
 Wenn-Karte einer Automatisierung mit eigener Adresse und Geheimnis – ein anderes System (Monitoring, Hausautomatisierung) löst sie per POST mit Signatur aus. Die Verwaltung legt die Adresse ausdrücklich an; die Antwort enthält nur „angenommen“. Mitgeschickte Parameter stehen als Platzhalter bereit, nur als Text. Werkbank-Übersicht und Notfallblatt nennen alle Adressen, die Aufrufe annehmen.  
 Siehe auch: [Werkbank-Karte](#werkbank-karte), [Notfallblatt](#notfallblatt).
 
-<a id="aus-dokument-fullen"></a>**Aus Dokument füllen** · ~ mit Erklärung · Administratoren  
-Haken an einem Feld (#938, früher „Für die Erkennung nutzen“) – der Knopf „Aus Dokument ausfüllen“ darf dieses Feld aus einem Foto oder Dokument als Vorschlag füllen. Mit Art („Was steht im Feld?“) und Erkennungshinweis.  
+<a id="aus-dokument-fullen"></a>**Aus Dokument füllen** · ~ mit Erklärung · Verwaltung  
+Haken an einem Feld (früher „Für die Erkennung nutzen“) – der Knopf „Aus Dokument ausfüllen“ darf dieses Feld aus einem Foto oder Dokument als Vorschlag füllen. Mit Art („Was steht im Feld?“) und Erkennungshinweis.  
 Siehe auch: [Zum Wiederfinden nutzen](#zum-wiederfinden-nutzen).
 
-<a id="automatisierungsvorlage"></a>**Automatisierungsvorlage** · ~ mit Erklärung · Administratoren  
+<a id="automatisierungsvorlage"></a>**Automatisierungsvorlage** · ~ mit Erklärung · Verwaltung  
 Eine Automatisierung mit Lücken, die man an einer Mappe anwendet – „Aufgabe vergeben“, „Erinnern“, „Wiedervorlage“. Sie läuft sofort, am gewählten Datum oder in einigen Tagen, Wochen oder Monaten (fest oder als Vorschlag, den man beim Anwenden ändern darf), fragt beim Anwenden nach Empfänger, Text oder Datum und kennt nur die Karte „Aufgabe / Benachrichtigung“. Eine angewendete Vorlage (Mappen-Ablauf) läuft mit den Rechten der Person, die sie angelegt hat – geprüft, wenn sie läuft. Werkbank → Ablage aufbauen → Automatisierungsvorlagen.  
 Siehe auch: [Geplant](#geplant), [Erinnerung](#erinnerung), [Paket](#paket).
 
-<a id="beim-auswahlen-ubernehmen"></a>**Beim Auswählen übernehmen** · ~ mit Erklärung · Administratoren  
-Einstellung an einem Verweisfeld (#1037) – Paare „Feld der verwiesenen Mappe → Feld dieser Mappe“. Wählt man eine Mappe, schlägt Ablago deren Werte in leeren Feldern vor, markiert „vorgeschlagen aus …“ (z. B. Kündigungsfrist aus der Vertragsart). Nie überschreiben, nie Passwörter, nur Werte, die man lesen darf.  
+<a id="beim-auswahlen-ubernehmen"></a>**Beim Auswählen übernehmen** · ~ mit Erklärung · Verwaltung  
+Einstellung an einem Verweisfeld – Paare „Feld der verwiesenen Mappe → Feld dieser Mappe“. Wählt man eine Mappe, schlägt Ablago deren Werte in leeren Feldern vor, markiert „vorgeschlagen aus …“ (z. B. Kündigungsfrist aus der Vertragsart). Nie überschreiben, nie Passwörter, nur Werte, die man lesen darf.  
 Siehe auch: [Aus Dokument füllen](#aus-dokument-fullen).
 
-<a id="beispiel-ablage"></a>**Beispiel-Ablage** · ✓ Alltagswort · Administratoren  
+<a id="beispiel-ablage"></a>**Beispiel-Ablage** · ✓ Alltagswort · Verwaltung  
 Eine kleine, stimmige Ablage einer erfundenen Familie zum Umsehen – die Beispiel-Mappen der installierten Pakete auf einen Klick, ohne Automatisierungen und Benachrichtigungen. Mit einem Klick wieder weg; eigene Daten und geänderte Beispiele bleiben.  
 Siehe auch: [Beispiel-Mappe](#beispiel-mappe), [Lasttest-Daten](#lasttest-daten).
 
-<a id="beispiel-mappe"></a>**Beispiel-Mappe** · ✓ Alltagswort · Administratoren  
+<a id="beispiel-mappe"></a>**Beispiel-Mappe** · ✓ Alltagswort · Verwaltung  
 Eine Mappe mit erfundenen Daten, die ein Paket auf Wunsch beim Installieren anlegt (Haken „Beispiel-Mappen anlegen“), damit man sieht, was in eine Mappe gehört – zum Ausprobieren, nicht zum Behalten. Unveränderte Beispiele lassen sich samt Dokumenten wieder entfernen. Anders als eine Vorgabe.  
 Siehe auch: [Paket](#paket), [Vorgabe](#vorgabe), [Beispiel-Ablage](#beispiel-ablage), [Lasttest-Daten](#lasttest-daten).
 
 <a id="benutzer"></a>**Benutzer** · ✓ Alltagswort · alle  
 Ein Konto, mit dem sich jemand anmeldet. Liegt als Systemmappe in Ablago. Personen und Firmen, mit denen man zu tun hat (Kontakte), sind keine Benutzer, sondern gewöhnliche Mappen vom Mappentyp „Person“ bzw. „Organisation“ aus dem Paket Basis.
 
-<a id="berechtigungen"></a>**Berechtigungen** · ✓ Alltagswort · Administratoren  
+<a id="berechtigungen"></a>**Berechtigungen** · ✓ Alltagswort · Verwaltung  
 Wer was darf. Am Mappentyp – Anlegen, Lesen, Bearbeiten, Löschen, Passwörter sehen – mit einem Standard plus Regeln; an der Ansicht – Sehen, Anlegen, Exportieren – mit Vererbung an die Unteransichten. Für Administratoren gelten sie nicht.
 
-<a id="betrieb"></a>**Betrieb** · ✓ Alltagswort · Administratoren  
+<a id="betrieb"></a>**Betrieb** · ✓ Alltagswort · Verwaltung  
 Die Stufe unter „Werkbank anpassen“ für Betriebe mit mehreren Leuten – alles aus „Selbständig“ und dazu Designs.  
 Siehe auch: [Werkbank anpassen](#werkbank-anpassen), [Stufe](#stufe).
 
-<a id="darf-an-dienste-im-netz-gehen"></a>**Darf an Dienste im Netz gehen** · ~ mit Erklärung · Administratoren  
+<a id="darf-an-dienste-im-netz-gehen"></a>**Darf an Dienste im Netz gehen** · ~ mit Erklärung · Verwaltung  
 Haken am Mappentyp, im Abschnitt Berechtigungen direkt unter „Standard“ – Inhalte dieses Mappentyps dürfen Ablago über ein Paket mit Netz verlassen, etwa für „Frag deine Ablage“ oder eine Übersetzung. Ohne Haken bleibt der Mappentyp in Ablago. Gilt für jedes Paket mit Netz, das Inhalte bekommt, nicht nur für KI. Kurz in Listen „im Netz erlaubt“ bzw. „bleibt in Ablago“. Keine Regel der Berechtigungen – die regeln, wer eine Mappe sieht, der Haken, wohin Inhalte fließen.  
 Siehe auch: [Was Ablago darf](#was-ablago-darf), [Berechtigungen](#berechtigungen), [Paket](#paket).
 
-<a id="design"></a>**Design** · ✓ Alltagswort · Administratoren  
-Wie die Oberfläche aussieht – Logo, Schriftzug, Farben (hell, dunkel, hoher Kontrast oder nach Gerät) und eigenes CSS. Administratoren legen Designs unter Werkbank → Designs an und bestimmen den Standard; jeder Benutzer wählt seines unter Mein Konto unter „Darstellung“.  
+<a id="design"></a>**Design** · ✓ Alltagswort · Verwaltung  
+Wie die Oberfläche aussieht – Logo, Schriftzug, Farben (hell, dunkel, hoher Kontrast oder nach Gerät) und eigenes CSS. Wer verwaltet, legt Designs unter Werkbank → Designs an und bestimmen den Standard; jeder Benutzer wählt seines unter Mein Konto unter „Darstellung“.  
 Siehe auch: [Darstellung](#darstellung).
 
-<a id="dienstkonto"></a>**Dienstkonto** · ~ mit Erklärung · Administratoren  
+<a id="dienstkonto"></a>**Dienstkonto** · ~ mit Erklärung · Verwaltung  
 Das Konto, mit dem ein Paket mit Code in Ablago arbeitet, z. B. „Paket Texterkennung“. Es meldet sich nie an, steht nicht unter Benutzer, löscht nie und hat nur die Rechte aus dem Paket. In der Historie steht es dort, wo das Paket etwas geändert hat.  
 Siehe auch: [Paket-Läufer](#paket-laufer), [Benutzer](#benutzer).
 
-<a id="eingangsordner"></a>**Eingangsordner** · ~ mit Erklärung · Administratoren  
+<a id="eingangsordner"></a>**Eingangsordner** · ~ mit Erklärung · Verwaltung  
 Ein Ordner, den Ablago beobachtet, z. B. für „Scan to Folder“. Jede Datei darin wird Post.
 
 <a id="expertenmodus"></a>**Expertenmodus** · ✗ Fachwort · Fortgeschrittene  
 Ein aufklappbarer Abschnitt unter Werkbank → Pakete, direkt unter den Knöpfen. Aufgeklappt zeigt er „Weitere Quellen“ und „Paket hochladen“ – für Paketentwickler und Ablago ohne Internet. Zu Beginn zugeklappt; der Browser merkt sich je Benutzer, ob er offen ist.  
 Siehe auch: [Paket](#paket), [Paketkatalog](#paketkatalog).
 
-<a id="fassung"></a>**Fassung** · ~ mit Erklärung · Administratoren  
+<a id="fassung"></a>**Fassung** · ~ mit Erklärung · Verwaltung  
 Ein gespeicherter Stand eines Eintrags der Werkbank – Mappentyp (mit Rechte-Regeln), Ansicht, Nummernkreis, Stempel-Vorlage, Postfach, Paket-Einstellungen oder Automatisierung – mit Zeitpunkt, wer gespeichert hat (Person, Paket mit Version, Automatisierung, Update von Ablago) und einer lesbaren Liste der Änderungen. Jedes Speichern ergibt eine Fassung; dieselbe Person innerhalb von 10 Minuten bleibt eine. Zwei Fassungen lassen sich vergleichen, eine frühere wiederherstellen – das ist selbst eine neue Fassung. Wird ein Eintrag gelöscht, bleibt seine letzte Fassung mit Löschvermerk als Nachweis.  
 Siehe auch: [Version](#version), [Version von Ablago](#version-von-ablago).
 
-<a id="fehler-nachstellen"></a>**Fehler nachstellen** · ~ mit Erklärung · Administratoren  
-Ein Administrator arbeitet vorübergehend unter dem Konto eines anderen Benutzers, um einen Fehler zu sehen. Zurück geht es mit „Zurück zum eigenen Konto“.
+<a id="fehler-nachstellen"></a>**Fehler nachstellen** · ~ mit Erklärung · Verwaltung  
+Wer verwaltet, arbeitet vorübergehend unter dem Konto eines anderen Benutzers, um einen Fehler zu sehen. Zurück geht es mit „Zurück zum eigenen Konto“.
 
-<a id="gleich-eingeschaltet"></a>**Gleich eingeschaltet** · ~ mit Erklärung · Administratoren  
-Eine mitgelieferte Automatisierung, deren Schalter das Paket beim Installieren auf „an“ stellt. Angelegt werden immer alle mitgelieferten; der Administrator wählt per Schalter, welche gleich laufen. Ein Update ändert an oder aus danach nie.  
+<a id="gleich-eingeschaltet"></a>**Gleich eingeschaltet** · ~ mit Erklärung · Verwaltung  
+Eine mitgelieferte Automatisierung, deren Schalter das Paket beim Installieren auf „an“ stellt. Angelegt werden immer alle mitgelieferten; die Verwaltung wählt per Schalter, welche gleich laufen. Ein Update ändert an oder aus danach nie.  
 Siehe auch: [Paket](#paket), [Paket nach Zeitplan ausführen](#paket-nach-zeitplan-ausfuhren).
 
-<a id="herausgeber"></a>**Herausgeber** · ~ mit Erklärung · Administratoren  
-Wer ein Paket herausgibt, als umgedrehte Domain, z. B. app.ablago für die offiziellen Pakete (#1084). Steht neben dem Namen, z. B. „Verträge · app.ablago“. Ablago ersetzt ein installiertes Paket nie durch eines mit derselben Id von einem anderen Herausgeber.  
+<a id="herausgeber"></a>**Herausgeber** · ~ mit Erklärung · Verwaltung  
+Wer ein Paket herausgibt, als umgedrehte Domain, z. B. app.ablago für die offiziellen Pakete. Steht neben dem Namen, z. B. „Verträge · app.ablago“. Ablago ersetzt ein installiertes Paket nie durch eines mit derselben Id von einem anderen Herausgeber.  
 Siehe auch: [Paket](#paket), [Paketkatalog](#paketkatalog).
 
-<a id="ist-teil-einer-anderen-mappe"></a>**Ist Teil einer anderen Mappe** · ~ mit Erklärung · Administratoren  
-Haken in den Grunddaten eines Mappentyps mit dem Verweisfeld, über das die Mappe dazugehört („Gehört dazu über“,  
+<a id="ist-teil-einer-anderen-mappe"></a>**Ist Teil einer anderen Mappe** · ~ mit Erklärung · Verwaltung  
+Haken in den Grunddaten eines Mappentyps mit dem Verweisfeld, über das die Mappe dazugehört („Gehört dazu über“). Seine Mappen sind dann Teile, z. B. Rechnungspositionen einer Rechnung – nur an der übergeordneten Mappe, ohne eigene Ansicht, nicht in Suche und „+ Neu“. Das Feld wird Pflicht; keine Ketten. Die Leserechte der übergeordneten übernimmt der Typ einmal beim Einschalten als Vorgabe, danach gelten Änderungen dort nicht mit. Im Paketformat gehoertZu.  
 Siehe auch: [Teil](#teil), [Übergeordnete Mappe](#ubergeordnete-mappe), [Tabelle](#tabelle), [Mappentyp](#mappentyp).
 
-<a id="kann-aus-post-angelegt-werden"></a>**Kann aus Post angelegt werden** · ~ mit Erklärung · Administratoren  
-Haken in den Grunddaten eines Mappentyps (#937). Nur Mappentypen damit stehen beim Übernehmen eines Dokuments aus der Post unter „Wohin gehört das?“ zur Wahl – für alle, die dort Mappen anlegen dürfen. Vorgabe an bei Mappentypen mit Dokumentenregister; Systemmappentypen nie.  
+<a id="kann-aus-post-angelegt-werden"></a>**Kann aus Post angelegt werden** · ~ mit Erklärung · Verwaltung  
+Haken in den Grunddaten eines Mappentyps. Nur Mappentypen damit stehen beim Übernehmen eines Dokuments aus der Post unter „Wohin gehört das?“ zur Wahl – für alle, die dort Mappen anlegen dürfen. Vorgabe an bei Mappentypen mit Dokumentenregister; Systemmappentypen nie.  
 Siehe auch: [Mappentyp](#mappentyp), [Post](#post), [Woran man ihn erkennt](#woran-man-ihn-erkennt).
 
-<a id="nummernkreis"></a>**Nummernkreis** · ✗ Fachwort · Administratoren  
+<a id="nummernkreis"></a>**Nummernkreis** · ✗ Fachwort · Verwaltung  
 Fortlaufende Nummern nach einem Muster wie {jjjj}-R{zaehler:4} (ergibt z. B. 2026-R0001), etwa für Rechnungsnummern.
 
-<a id="paket"></a>**Paket** · ~ mit Erklärung · Administratoren  
+<a id="paket"></a>**Paket** · ~ mit Erklärung · Verwaltung  
 Ein installierbares Bündel aus Mappentypen, Ansichten und Beispielen aus einem Paketkatalog, z. B. „Basis“. Ein Update bringt, was im Paket neu oder anders ist; was die Verwaltung selbst geändert hat, bleibt. Was entfällt oder umgebaut wird, zeigt die Vorschau vorher.  
 Siehe auch: [Paketkatalog](#paketkatalog), [Expertenmodus](#expertenmodus), [Paket-Läufer](#paket-laufer), [Herausgeber](#herausgeber).
 
-<a id="paket-nach-zeitplan-ausfuhren"></a>**Paket nach Zeitplan ausführen** · ~ mit Erklärung · Administratoren  
+<a id="paket-nach-zeitplan-ausfuhren"></a>**Paket nach Zeitplan ausführen** · ~ mit Erklärung · Verwaltung  
 Dann-Karte einer Automatisierung mit dem Auslöser „Zeitplan“ – sie sagt einem Paket, dass sein Zeitpunkt erreicht ist (z. B. „Verträge täglich prüfen“ um 5 Uhr), damit es etwas neu rechnet, das nur am Datum hängt. Das Paket arbeitet dabei mit seinen eigenen Rechten; eine mitgelieferte Automatisierung ruft nur ihr eigenes Paket.  
 Siehe auch: [Paket](#paket), [Berechnetes Feld](#berechnetes-feld), [Gleich eingeschaltet](#gleich-eingeschaltet).
 
 <a id="paket-laufer"></a>**Paket-Läufer** · ✗ Fachwort · Fortgeschrittene  
-Der Teil von Ablago, der den Code von Paketen ausführt – abgeschottet in einem eigenen Prozess, mit Grenzen für Speicher und Zeit und nur mit den Rechten, die ein Administrator bei der Installation bestätigt hat. Netzwerk und Internet erreicht der Code nur unter den Adressen, die das Paket nennt – die Vorschau zeigt das als „kein Zugriff auf Netzwerk und Internet“ oder „Zugriff auf Netzwerk/Internet nur zu …“. Seinen Stand zeigt Werkbank → Pakete → Paket im Abschnitt „Paket-Läufer“.  
+Der Teil von Ablago, der den Code von Paketen ausführt – abgeschottet in einem eigenen Prozess, mit Grenzen für Speicher und Zeit und nur mit den Rechten, die die Verwaltung bei der Installation bestätigt hat. Netzwerk und Internet erreicht der Code nur unter den Adressen, die das Paket nennt – die Vorschau zeigt das als „kein Zugriff auf Netzwerk und Internet“ oder „Zugriff auf Netzwerk/Internet nur zu …“. Seinen Stand zeigt Werkbank → Pakete → Paket im Abschnitt „Paket-Läufer“.  
 Siehe auch: [Paket](#paket), [Dienstkonto](#dienstkonto).
 
-<a id="paketkatalog"></a>**Paketkatalog** · ~ mit Erklärung · Administratoren  
+<a id="paketkatalog"></a>**Paketkatalog** · ~ mit Erklärung · Verwaltung  
 Die Liste der Pakete, die ein DMS installieren kann (eine Datei katalog.json im Internet). Ablago fragt den offiziellen Katalog nur auf Knopfdruck ab („Katalog abrufen“, mit installierten Paketen „Nach neuen Versionen suchen“). Weitere Kataloge trägt man im Expertenmodus unter „Weitere Quellen“ ein.  
 Siehe auch: [Paket](#paket), [Expertenmodus](#expertenmodus), [Was mitkommt](#was-mitkommt).
 
 <a id="passkey"></a>**Passkey** · ~ mit Erklärung · alle  
-Anmelden ohne Passwort, mit Fingerabdruck, Gesicht oder der PIN von Handy oder Rechner (#811). Gilt nur für die Adresse von Ablago, unter der er angelegt wurde, und geht nur über HTTPS. Mehrere je Person; auch als zweiter Faktor und für die erneute Anmeldung.  
+Anmelden ohne Passwort, mit Fingerabdruck, Gesicht oder der PIN von Handy oder Rechner. Gilt nur für die Adresse von Ablago, unter der er angelegt wurde, und geht nur über HTTPS. Mehrere je Person; auch als zweiter Faktor und für die erneute Anmeldung.  
 Siehe auch: [Zwei-Faktor-Anmeldung](#zwei-faktor-anmeldung).
 
-<a id="platzhalter"></a>**Platzhalter** · ~ mit Erklärung · Administratoren  
+<a id="platzhalter"></a>**Platzhalter** · ~ mit Erklärung · Verwaltung  
 Ein Feld oder Wert in geschweiften Klammern, den Ablago beim Anwenden einsetzt – etwa {titel} oder {kuendigung} in der Titel-Vorlage, einem zusammengesetzten Feld, einer Automatisierung oder Automatisierungsvorlage. Unter dem Text stehen sie mit verständlichem Namen zum Anklicken, gruppiert nach „Allgemein“ und Mappentyp; ein Klick setzt sie an der Schreibmarke ein.  
 Siehe auch: [Automatisierungsvorlage](#automatisierungsvorlage).
 
-<a id="postfach"></a>**Postfach** · ~ mit Erklärung · Administratoren  
+<a id="postfach"></a>**Postfach** · ~ mit Erklärung · Verwaltung  
 Ein angebundenes E-Mail-Konto (IMAP), aus dem Ablago Post abholt.
 
-<a id="probelauf"></a>**Probelauf** · ~ mit Erklärung · Administratoren  
+<a id="probelauf"></a>**Probelauf** · ~ mit Erklärung · Verwaltung  
 Eine Automatisierung mit einer gewählten Mappe ausprobieren, ohne dass etwas geändert oder jemand benachrichtigt wird – Ablago zeigt nur, was passieren würde. Bei einer Automatisierungsvorlage öffnet „Ausprobieren“ denselben Dialog wie an der Mappe, gekennzeichnet als „Probe – es wird nichts angelegt“, und zeigt danach, was die Empfänger sähen. Bei Paketen, die es anbieten, heißt der Reiter ebenso „Ausprobieren“ – Dokument hochladen und sehen, was das Paket damit tun würde (im Probemodus darf das Paket nichts schreiben, die Datei wird danach verworfen).  
 Siehe auch: [Testlauf](#testlauf).
 
-<a id="regel"></a>**Regel** · ~ mit Erklärung · Administratoren  
+<a id="regel"></a>**Regel** · ~ mit Erklärung · Verwaltung  
 Ein Wenn-dann-Baustein der Berechtigungen – Bedingung, dann Recht erteilen oder entziehen, auf Wunsch mit Stopp.
 
-<a id="region"></a>**Region** · ~ mit Erklärung · Administratoren  
+<a id="region"></a>**Region** · ~ mit Erklärung · Verwaltung  
 Wo die Ablage zu Hause ist – Land, Bundesland und Zeitzone (Werkbank → Einstellungen → Region). Danach richten sich die Feiertage, „heute“ bei Fristen und alle Uhrzeiten von Erinnerungen, Zeitplänen und der Täglichen Zusammenfassung.  
 Siehe auch: [Tägliche Zusammenfassung](#tagliche-zusammenfassung).
 
-<a id="rolle"></a>**Rolle** · ~ mit Erklärung · Administratoren  
+<a id="rolle"></a>**Rolle** · ~ mit Erklärung · Verwaltung  
 Eine Gruppe von Benutzern, z. B. „Eltern“. Grundlage für Berechtigungsregeln. Nicht zu verwechseln mit der Systemrolle.  
 Siehe auch: [Systemrolle](#systemrolle).
 
-<a id="sonst"></a>**Sonst** · ~ mit Erklärung · Administratoren  
+<a id="sonst"></a>**Sonst** · ~ mit Erklärung · Verwaltung  
 Vierter Bereich einer Automatisierung – Karten, die laufen, wenn die Und-Bedingungen nicht zutreffen (dieselben Karten wie bei Dann). Je Lauf läuft entweder Dann oder Sonst.  
 Siehe auch: [Werkbank-Karte](#werkbank-karte), [Automatisierungsvorlage](#automatisierungsvorlage).
 
-<a id="stichtag"></a>**Stichtag** · ~ mit Erklärung · Administratoren  
+<a id="stichtag"></a>**Stichtag** · ~ mit Erklärung · Verwaltung  
 Das Datumsfeld, ab dem die Frist im Archivmodus läuft – bis zum 31.12. seines Jahres plus die Jahre. Ist es leer, zählt das Anlagedatum der Mappe oder, mit „läuft noch nicht ab“, die Frist beginnt erst, wenn es gefüllt ist.  
 Siehe auch: [Archivmodus](#archivmodus).
 
-<a id="stufe"></a>**Stufe** · ✓ Alltagswort · Administratoren  
+<a id="stufe"></a>**Stufe** · ✓ Alltagswort · Verwaltung  
 Wie viel die Werkbank-Leiste zeigt – fünf Stufen, jede enthält die vorige - Einsteiger (nur das Nötigste), Haushalt, Selbständig, Betrieb und Alles. Nur Ordnung in der Leiste, kein Recht. Löst den früheren Expertenmodus der Werkbank ab.  
 Siehe auch: [Werkbank anpassen](#werkbank-anpassen), [Haushalt](#haushalt), [Betrieb](#betrieb).
 
-<a id="storung"></a>**Störung** · ✓ Alltagswort · Administratoren  
+<a id="storung"></a>**Störung** · ✓ Alltagswort · Verwaltung  
 Ein Abruf eines Postfachs schlägt gerade fehl – rot im Bereich „Stand“ mit „Gestört seit …“ und dem Weg zur Abhilfe. Klappt der Abruf wieder, wird sie zur früheren Störung mit „behoben am …“, leise und zugeklappt.  
 Siehe auch: [Postfach](#postfach).
 
-<a id="suche-und-volltext"></a>**Suche und Volltext** · ~ mit Erklärung · Administratoren  
-Früherer Werkbank-Bereich unter Post und Eingänge für Texterkennung, Archivfassung, Tippfehler und den Weg zu den gleichbedeutenden Wörtern. Seit Version 0.318 heißt die Seite „Text aus PDF und Texterkennung“ und steht unter Pakete → Von Ablago mitgeliefert; Archivfassung und andere Dateitypen haben dort eigene Seiten. Fasste die früheren Bereiche „Texterkennung“ und „Suche“ zusammen.  
+<a id="suche-und-volltext"></a>**Suche und Volltext** · ~ mit Erklärung · Verwaltung  
+Früherer Werkbank-Bereich unter Post und Eingänge für Texterkennung, Archivfassung, Tippfehler und den Weg zu den gleichbedeutenden Wörtern. Heute heißt die Seite „Text aus PDF und Texterkennung“ und steht unter Pakete → Von Ablago mitgeliefert; Archivfassung und andere Dateitypen haben dort eigene Seiten. Fasste die früheren Bereiche „Texterkennung“ und „Suche“ zusammen.  
 Siehe auch: [Von Ablago mitgeliefert](#von-ablago-mitgeliefert).
 
-<a id="systemrolle"></a>**Systemrolle** · ~ mit Erklärung · Administratoren  
-Ob ein Benutzer Administrator oder Mitglied ist. Nur Administratoren kommen in die Werkbank.  
-Siehe auch: [Rolle](#rolle), [Administrator](#administrator).
+<a id="systemrolle"></a>**Systemrolle** · ~ mit Erklärung · Verwaltung  
+Die feste Rolle „Mitglied“, die jede Person hat. Früher gab es daneben „Administrator“; heute ist Verwalten ein Recht an der Person.  
+Siehe auch: [Rolle](#rolle), [Verwaltungsrecht](#verwaltungsrecht).
 
-<a id="testlauf"></a>**Testlauf** · ~ mit Erklärung · Administratoren  
+<a id="testlauf"></a>**Testlauf** · ~ mit Erklärung · Verwaltung  
 Prüft, welche Rechte ein bestimmter Benutzer am Ende hat.
 
-<a id="texterkennung"></a>**Texterkennung** · ~ mit Erklärung · Administratoren  
+<a id="texterkennung"></a>**Texterkennung** · ~ mit Erklärung · Verwaltung  
 Erkennt Text in Bildern und gescannten PDFs, damit er durchsuchbar wird.
 
 <a id="tagliche-zusammenfassung"></a>**Tägliche Zusammenfassung** · ✓ Alltagswort · alle  
-Eine E-Mail, die einmal am Tag die offenen Aufgaben eines Benutzers auflistet – nur, wenn er welche hat und nicht abwesend ist. Administratoren schalten sie unter Werkbank → Einstellungen → Benachrichtigungen und Aufgaben ein; Uhrzeit und Wochentage wählt jeder unter Mein Konto.  
+Eine E-Mail, die einmal am Tag die offenen Aufgaben eines Benutzers auflistet – nur, wenn er welche hat und nicht abwesend ist. Wer verwaltet, schaltet sie unter Werkbank → Einstellungen → Benachrichtigungen und Aufgaben ein; Uhrzeit und Wochentage wählt jeder unter Mein Konto.  
 Siehe auch: [Aufgabe](#aufgabe), [Zu erledigen](#zu-erledigen).
 
-<a id="umbau"></a>**Umbau** · ~ mit Erklärung · Administratoren  
-Ein Paket-Update, das vorhandene Mappentypen in ein anderes Paket zieht – mit allen Mappen und Werten (#1041). Ein Typ wird übernommen (gleiche Id) oder geht in einem anderen auf; was in kein Feld passt, steht in einer Notiz. Mit Vorschau und Rückfragen, nur „Gesamte Verwaltung“, ganz oder gar nicht. Rechte werden dabei nie breiter.  
+<a id="umbau"></a>**Umbau** · ~ mit Erklärung · Verwaltung  
+Ein Paket-Update, das vorhandene Mappentypen in ein anderes Paket zieht – mit allen Mappen und Werten. Ein Typ wird übernommen (gleiche Id) oder geht in einem anderen auf; was in kein Feld passt, steht in einer Notiz. Mit Vorschau und Rückfragen, nur „Gesamte Verwaltung“, ganz oder gar nicht. Rechte werden dabei nie breiter.  
 Siehe auch: [Paket](#paket), [Herausgeber](#herausgeber).
 
-<a id="verlauf"></a>**Verlauf** · ~ mit Erklärung · Administratoren  
+<a id="verlauf"></a>**Verlauf** · ~ mit Erklärung · Verwaltung  
 Reiter auf der Seite eines Pakets mit Code (Werkbank → Pakete → Paket → Verlauf), den Ablago selbst pflegt – was Ablago dem Paket zugestellt hat, wie es lief (ok, Fehler, Zeit- oder Speichergrenze erreicht), Dauer, Speicher, Netzaufrufe, die Protokollzeilen des Pakets sowie Installieren, Aktualisieren, geänderte Einstellungen und Ausprobieren. Oben die Auslastung der letzten 7 bzw. 30 Tage mit einer Ampel („läuft unauffällig“, „stößt oft an seine Grenzen“, „scheitert häufig“). Nie Inhalte aus Dokumenten; Einträge bleiben 30 Tage. Die Geschichte einer Mappe heißt dagegen „Historie“.  
 Siehe auch: [Paket-Läufer](#paket-laufer), [Historie](#historie), [Protokoll](#protokoll).
 
-<a id="von-ablago-mitgeliefert"></a>**Von Ablago mitgeliefert** · ~ mit Erklärung · Administratoren  
+<a id="verwaltungsmodus"></a>**Verwaltungsmodus** · ~ mit Erklärung · Verwaltung  
+Bewusst eingeschalteter Modus zum Verwalten, über „Ablago verwalten“ im Menü unter dem eigenen Namen. Man sieht alle Mappen, und was man öffnet, das man sonst nicht sehen dürfte, steht in deren Historie. Endet spätestens um Mitternacht.  
+Siehe auch: [Verwaltungsrecht](#verwaltungsrecht), [Werkbank](#werkbank).
+
+<a id="verwaltungsrecht"></a>**Verwaltungsrecht** · ✓ Alltagswort · alle  
+Erlaubt, Ablago im Verwaltungsmodus einzurichten – ganz („Gesamte Verwaltung“) oder für einzelne Bereiche. Im Alltag gelten auch für diese Person die Regeln der Mappentypen. Mindestens eine Person hat immer „Gesamte Verwaltung“.  
+Siehe auch: [Verwaltungsmodus](#verwaltungsmodus), [Werkbank](#werkbank).
+
+<a id="von-ablago-mitgeliefert"></a>**Von Ablago mitgeliefert** · ~ mit Erklärung · Verwaltung  
 Abschnitt unter Werkbank → Pakete für das, was Ablago selbst mit Dokumenten macht – Text aus PDF und Texterkennung, Archivfassung (PDF/A), Umwandeln, PDF bearbeiten, Briefsatz, E-Rechnung lesen. Jedes steht wie ein Paket da, mit Schalter an/aus und seinen Einstellungen; entfernen lässt es sich nicht. Kann eine Tätigkeit auch ein Paket, wählt man unter „Wer macht das?“, wer sie macht.  
 Siehe auch: [Paket](#paket).
 
-<a id="vorgabe"></a>**Vorgabe** · ~ mit Erklärung · Administratoren  
+<a id="vorgabe"></a>**Vorgabe** · ~ mit Erklärung · Verwaltung  
 Eine Mappe, die ein Paket zum Behalten mitbringt – etwa die Vertragsarten „Strom“ oder „Miete“ aus dem Paket Verträge, oft mit Vorlagen. Kommt immer mit, trägt die Kennzeichnung „Vorgabe aus dem Paket …“ und ist sonst eine gewöhnliche Mappe. Updates bringen neue Fassungen nur, solange niemand sie geändert hat; Gelöschtes bleibt gelöscht. Anders als ein Beispiel (erfundene Daten zum Ausprobieren, auf Wunsch, entfernbar).  
 Siehe auch: [Paket](#paket), [Beispiel-Mappe](#beispiel-mappe), [Vorlage](#vorlage).
 
-<a id="vorlage"></a>**Vorlage** · ✓ Alltagswort · Administratoren  
+<a id="vorlage"></a>**Vorlage** · ✓ Alltagswort · Verwaltung  
 Schlichter Text (Markdown) mit Platzhaltern wie {vertragsnummer}, etwa ein Kündigungsschreiben an einer Vertragsart. Pakete bringen Vorlagen an ihren Vorgaben mit; sie liegen als Dokument im Register der Mappe. Kein HTML, keine Bilder, Links nur https://. Mit „Brief aus Vorlage“ (Mappe ▾) wird daraus ein Brief als PDF mit den Angaben der Mappe.  
 Siehe auch: [Vorgabe](#vorgabe), [Paket](#paket), [Brief aus Vorlage](#brief-aus-vorlage).
 
-<a id="was-ablago-darf"></a>**Was Ablago darf** · ~ mit Erklärung · Administratoren  
+<a id="was-ablago-darf"></a>**Was Ablago darf** · ~ mit Erklärung · Verwaltung  
 Zwei Antworten für die ganze Installation – welche Pakete Ablago nutzen darf (keine, nur Vorlagen, auch Helfer, die nur hier arbeiten, auch Helfer, die Dienste im Netz nutzen) und wie viel es von sich aus tut (nichts, erkennen und vorlegen, alles erledigen). Ablago hält sich im Server daran und fragt innerhalb dieser Grenze nicht mehr einzeln nach. Was Ablago mitbringt, etwa die Texterkennung, arbeitet auf jeder Antwort. Festgelegt im Einrichtungsassistenten („Was darf Ablago?“), danach wählt Ablago dort die Pakete; später als Karte oben in der Übersicht der Werkbank, erhöhen geht nur mit frischer Anmeldung.  
 Siehe auch: [Paket](#paket), [Übersicht](#ubersicht).
 
-<a id="was-mitkommt"></a>**Was mitkommt** · ✓ Alltagswort · Administratoren  
+<a id="was-mitkommt"></a>**Was mitkommt** · ✓ Alltagswort · Verwaltung  
 Alles, was ein Paket mitbringt – Mappentypen, Ansichten, mitgelieferte Mappen, Beispiele, Wortlisten, Automatisierungen, Automatisierungsvorlagen, Aktionen im Menü „Mappe“, Einstellungen, Rechte und Netz – in derselben Reihenfolge wie im Katalog. Steht auf der Paketseite und in der Vorschau; beim Update ist Neues als „neu in dieser Version“ markiert. Dazu die Kurzanleitung „So nutzt du es“, die Ablago einmal direkt nach der Installation zeigt.  
 Siehe auch: [Paket](#paket), [Paketkatalog](#paketkatalog).
 
-<a id="werkbank-anpassen"></a>**Werkbank anpassen** · ~ mit Erklärung · Administratoren  
+<a id="werkbank-anpassen"></a>**Werkbank anpassen** · ~ mit Erklärung · Verwaltung  
 Legt fest, welche Bereiche links in der Werkbank stehen – nach einer Stufe („Einsteiger“, „Haushalt“, „Selbständig“, „Betrieb“ oder „Alles“) und mit Abweichungen. Unter „Meine Leiste“ wählt jede Person, die verwaltet, für sich eine andere Stufe. Ausblenden schaltet nichts ab. Neue Installationen starten mit der Stufe aus dem Einrichtungsassistenten; Installationen von vor dieser Einstellung zeigen alles.  
 Siehe auch: [Werkbank](#werkbank), [Übersicht](#ubersicht), [Stufe](#stufe).
 
-<a id="werkbank-karte"></a>**Werkbank-Karte** · ~ mit Erklärung · Administratoren  
+<a id="werkbank-karte"></a>**Werkbank-Karte** · ~ mit Erklärung · Verwaltung  
 Karte einer Automatisierung, die den Betrieb von Ablago betrifft statt einer Mappe – Wenn „Fehler gemeldet“, „Protokollmeldung“, „Neue Version verfügbar“ und Dann „Sicherung anstoßen“. Das Systemkonto „Automatisierung“ hat dafür genau festgelegte Werkbank-Rechte; einrichten darf sie nur, wer den Bereich selbst verwaltet.  
 Siehe auch: [Sonst](#sonst), [Sicherung](#sicherung).
 
-<a id="woran-man-ihn-erkennt"></a>**Woran man ihn erkennt** · ~ mit Erklärung · Administratoren  
-Kurzer Satz in den Grunddaten eines Mappentyps (#937, höchstens 300 Zeichen), z. B. „Enthält Rechnungsnummer, Betrag und Zahlungsziel“. Hilft der Erkennung, ein Dokument dem richtigen Mappentyp zuzuordnen. Die Beschreibung ist für Menschen, dieser Satz für die Erkennung.  
+<a id="woran-man-ihn-erkennt"></a>**Woran man ihn erkennt** · ~ mit Erklärung · Verwaltung  
+Kurzer Satz in den Grunddaten eines Mappentyps (höchstens 300 Zeichen), z. B. „Enthält Rechnungsnummer, Betrag und Zahlungsziel“. Hilft der Erkennung, ein Dokument dem richtigen Mappentyp zuzuordnen. Die Beschreibung ist für Menschen, dieser Satz für die Erkennung.  
 Siehe auch: [Kann aus Post angelegt werden](#kann-aus-post-angelegt-werden).
 
-<a id="ziel-nach-auen"></a>**Ziel nach außen** · ~ mit Erklärung · Administratoren  
+<a id="ziel-nach-auen"></a>**Ziel nach außen** · ~ mit Erklärung · Verwaltung  
 Freigegebener Anfang einer Adresse (Rechner und Pfad), an den die Dann-Karte „URL aufrufen“ einer Automatisierung melden darf – unter Werkbank → Automatisierungen → Ziele nach außen. Nur https; „Im Heimnetz“ erlaubt ausdrücklich auch http und Geräte im eigenen Netz. Andere Adressen ruft Ablago nicht auf, Weiterleitungen folgt es nie. Das Notfallblatt nennt die Rechner.  
 Siehe auch: [Aufruf von außen](#aufruf-von-auen), [Notfallblatt](#notfallblatt).
 
-<a id="zum-wiederfinden-nutzen"></a>**Zum Wiederfinden nutzen** · ~ mit Erklärung · Administratoren  
-Haken an einem Feld (#938) – über diesen Wert findet Ablago vorhandene Mappen in einem Dokument wieder, z. B. Kundennummer, Vertragsnummer, Rechnungsnummer oder Kennzeichen. Daraus entstehen Vorschläge mit Belegen („Woran Ablago das erkennt“) und die Warnung, wenn es eine Mappe schon gibt. Unabhängig von „Eindeutig“.  
+<a id="zum-wiederfinden-nutzen"></a>**Zum Wiederfinden nutzen** · ~ mit Erklärung · Verwaltung  
+Haken an einem Feld – über diesen Wert findet Ablago vorhandene Mappen in einem Dokument wieder, z. B. Kundennummer, Vertragsnummer, Rechnungsnummer oder Kennzeichen. Daraus entstehen Vorschläge mit Belegen („Woran Ablago das erkennt“) und die Warnung, wenn es eine Mappe schon gibt. Unabhängig von „Eindeutig“.  
 Siehe auch: [Aus Dokument füllen](#aus-dokument-fullen).
 
 <a id="zwei-faktor-anmeldung"></a>**Zwei-Faktor-Anmeldung** · ~ mit Erklärung · alle  
 Ein zusätzlicher Code aus einer App bei der Anmeldung.
 
-<a id="ubersicht"></a>**Übersicht** · ✓ Alltagswort · Administratoren  
+<a id="ubersicht"></a>**Übersicht** · ✓ Alltagswort · Verwaltung  
 Die erste Seite der Werkbank – was in Ablago gerade zu tun ist, mit Hinweisen, Stand und Bestand.  
 Siehe auch: [Werkbank](#werkbank).
 
@@ -567,69 +580,69 @@ Siehe auch: [Werkbank](#werkbank).
 <a id="api"></a>**API** · ✗ Fachwort · Fortgeschrittene  
 Die Schnittstelle, über die Programme mit Ablago arbeiten. Zugang mit einem persönlichen API-Schlüssel.
 
-<a id="auftrag"></a>**Auftrag** · ✗ Fachwort · Administratoren  
+<a id="auftrag"></a>**Auftrag** · ✗ Fachwort · Verwaltung  
 Arbeit, die Ablago im Hintergrund erledigt und deren Fortschritt man sieht, z. B. Lasttest-Daten erzeugen, Vollexport, Nummern nachträglich vergeben. Es läuft immer nur ein Auftrag. Arbeit für Menschen heißt Aufgabe.
 
 <a id="debug-modus"></a>**Debug-Modus** · ✗ Fachwort · Fortgeschrittene  
 Ein ausführlicheres technisches Protokoll für die Fehlersuche.
 
-<a id="eingebautes-werkzeug"></a>**Eingebautes Werkzeug** · ~ mit Erklärung · Administratoren  
+<a id="eingebautes-werkzeug"></a>**Eingebautes Werkzeug** · ~ mit Erklärung · Verwaltung  
 Ein Programm, das das Ablago-Image mitbringt und das Ablago selbst aufruft – zum Lesen von PDFs (Poppler) und zum Bearbeiten von PDFs (qpdf). Die Werkbank nennt es nur, wenn eins fehlt, dann mit Folge und Abhilfe (Text aus PDF und Texterkennung, Systemzustand).  
 Siehe auch: [Systemzustand](#systemzustand).
 
-<a id="einrichtungsassistent"></a>**Einrichtungsassistent** · ✓ Alltagswort · Administratoren  
+<a id="einrichtungsassistent"></a>**Einrichtungsassistent** · ✓ Alltagswort · Verwaltung  
 Die Schritte beim ersten Start von Ablago.  
 Siehe auch: [Einrichtungscode](#einrichtungscode).
 
-<a id="einrichtungscode"></a>**Einrichtungscode** · ~ mit Erklärung · Administratoren  
+<a id="einrichtungscode"></a>**Einrichtungscode** · ~ mit Erklärung · Verwaltung  
 Der Code aus dem Protokoll des Containers, der die Einrichtung freischaltet.
 
-<a id="fingerabdruck"></a>**Fingerabdruck** · ~ mit Erklärung · Administratoren  
+<a id="fingerabdruck"></a>**Fingerabdruck** · ~ mit Erklärung · Verwaltung  
 Eine kurze Prüfkennung, an der man einen Schlüssel wiedererkennt.
 
-<a id="gemeldete-fehler"></a>**Gemeldete Fehler** · ✓ Alltagswort · Administratoren  
+<a id="gemeldete-fehler"></a>**Gemeldete Fehler** · ✓ Alltagswort · Verwaltung  
 Fehler, die Benutzer über „Fehler melden“ eingereicht haben (Werkbank → Gemeldete Fehler).
 
-<a id="haushalt"></a>**Haushalt** · ✓ Alltagswort · Administratoren  
-Die Stufe unter „Werkbank anpassen“ für einen Haushalt, der mehr selbst einrichtet – Mappentypen, Automatisierungen, Post und Suche. Für die ganze Installation heißt es seit 04.11.2026 neutral „Ablage“; „Mandant“ steht nur im Code.  
+<a id="haushalt"></a>**Haushalt** · ✓ Alltagswort · Verwaltung  
+Die Stufe unter „Werkbank anpassen“ für einen Haushalt, der mehr selbst einrichtet – Mappentypen, Automatisierungen, Post und Suche. Für die ganze Installation heißt es neutral „Ablage“; „Mandant“ steht nur im Code.  
 Siehe auch: [Betrieb](#betrieb), [Werkbank anpassen](#werkbank-anpassen), [Ablage](#ablage).
 
 <a id="konsole"></a>**Konsole** · ✗ Fachwort · Fortgeschrittene  
 Der Befehl „dms“ im Container für Notfall und Betrieb.
 
-<a id="lasttest-daten"></a>**Lasttest-Daten** · ✓ Alltagswort · Administratoren  
+<a id="lasttest-daten"></a>**Lasttest-Daten** · ✓ Alltagswort · Verwaltung  
 Viele erzeugte Mappen mit zufälligen Werten für Lasttests und Messungen, nur in der Stufe „Alles“. Früher „Demo-Daten“. Wer sehen will, wie eine gefüllte Ablage aussieht, nimmt die Beispiel-Ablage.
 
 <a id="meine-daten-exportieren"></a>**Meine Daten exportieren** · ✓ Alltagswort · alle  
 Ein Benutzer lädt unter Mein Konto seine eigenen Daten herunter.
 
-<a id="notfallblatt"></a>**Notfallblatt** · ✓ Alltagswort · Administratoren  
+<a id="notfallblatt"></a>**Notfallblatt** · ✓ Alltagswort · Verwaltung  
 Ein PDF mit dem Schlüssel und einer Anleitung zur Wiederherstellung.
 
-<a id="notfallkontakt"></a>**Notfallkontakt** · ✓ Alltagswort · Administratoren  
+<a id="notfallkontakt"></a>**Notfallkontakt** · ✓ Alltagswort · Verwaltung  
 Eine Vertrauensperson, die im Ernstfall gefragt ist. Sie steht auf dem Notfallblatt und bekommt eine kurze Info-Mail, aber keinen Zugang.  
 Siehe auch: [Notfallblatt](#notfallblatt).
 
-<a id="probe-wiederherstellung"></a>**Probe-Wiederherstellung** · ~ mit Erklärung · Administratoren  
+<a id="probe-wiederherstellung"></a>**Probe-Wiederherstellung** · ~ mit Erklärung · Verwaltung  
 Prüft eine Sicherung, ohne die echten Daten anzutasten.
 
 <a id="protokoll"></a>**Protokoll** · ~ mit Erklärung · Fortgeschrittene  
 Das laufende Betriebsprotokoll des Servers mit Modulen und Stufen (Werkbank → Protokoll). Die Geschichte einer Mappe heißt dagegen Historie.  
 Siehe auch: [Historie](#historie).
 
-<a id="schlussel"></a>**Schlüssel** · ~ mit Erklärung · Administratoren  
+<a id="schlussel"></a>**Schlüssel** · ~ mit Erklärung · Verwaltung  
 Der geheime Schlüssel, mit dem Passwortfelder und Sicherungen verschlüsselt sind. Er liegt nie in der Datenbank. Der feste Name eines Felds heißt dagegen Kennung.  
 Siehe auch: [Fingerabdruck](#fingerabdruck), [Notfallblatt](#notfallblatt).
 
-<a id="sicherung"></a>**Sicherung** · ✓ Alltagswort · Administratoren  
+<a id="sicherung"></a>**Sicherung** · ✓ Alltagswort · Verwaltung  
 Eine verschlüsselte Gesamtsicherung, die sich in Ablago zurückspielen lässt. Kein Export – ohne Ablago nicht lesbar. Mit einem Ziel außer Haus gibt es sie lokal, am Ziel oder an beiden Orten; eine Sicherung „nur außer Haus“ holt Ablago zum Herunterladen, Prüfen oder Wiederherstellen erst zurück.  
 Siehe auch: [Wiederherstellen](#wiederherstellen), [Probe-Wiederherstellung](#probe-wiederherstellung), [Vollexport](#vollexport).
 
-<a id="speicherplatz"></a>**Speicherplatz** · ✓ Alltagswort · Administratoren  
+<a id="speicherplatz"></a>**Speicherplatz** · ✓ Alltagswort · Verwaltung  
 Wie voll die Datenordner sind, mit Schwellen für Warnungen (unter Systemzustand).  
 Siehe auch: [Systemzustand](#systemzustand).
 
-<a id="systemzustand"></a>**Systemzustand** · ~ mit Erklärung · Administratoren  
+<a id="systemzustand"></a>**Systemzustand** · ~ mit Erklärung · Verwaltung  
 Wie es dem Server gerade geht – Speicherplatz mit Warnschwellen, große PDFs verkleinern und die Auslastung von CPU, Arbeitsspeicher und Netzwerk (Werkbank → Wartung und Fehlersuche → Systemzustand). Gemeint ist der Zustand im Betrieb, nicht die Konfiguration.  
 Siehe auch: [Speicherplatz](#speicherplatz).
 
@@ -637,16 +650,16 @@ Siehe auch: [Speicherplatz](#speicherplatz).
 Der Stand des Programms, z. B. 0.73. Ein Update bringt eine neue Version von Ablago; an Dokumenten und ihren Versionen ändert das nichts. Was neu ist, steht unter „Neu in dieser Version“.  
 Siehe auch: [Version](#version).
 
-<a id="vollexport"></a>**Vollexport** · ~ mit Erklärung · Administratoren  
+<a id="vollexport"></a>**Vollexport** · ~ mit Erklärung · Verwaltung  
 Alle Daten in offenen Formaten, lesbar auch ohne Ablago – damit niemand an Ablago hängen bleibt.
 
-<a id="wartungsmodus"></a>**Wartungsmodus** · ~ mit Erklärung · Administratoren  
+<a id="wartungsmodus"></a>**Wartungsmodus** · ~ mit Erklärung · Verwaltung  
 Eine vorübergehende Sperre für Benutzer mit Ankündigung, z. B. während einer Wiederherstellung.
 
-<a id="wartungsoperationen"></a>**Wartungsoperationen** · ✗ Fachwort · Administratoren  
+<a id="wartungsoperationen"></a>**Wartungsoperationen** · ✗ Fachwort · Verwaltung  
 Einmalige Pflegearbeiten, z. B. Nummern nachträglich vergeben.
 
-<a id="wiederherstellen"></a>**Wiederherstellen** · ✓ Alltagswort · Administratoren  
+<a id="wiederherstellen"></a>**Wiederherstellen** · ✓ Alltagswort · Verwaltung  
 Eine Sicherung in Ablago zurückspielen.
 
 ## Noch offen
@@ -685,7 +698,7 @@ Feldart „Verweis“, Register „Verknüpfungen“; Adressen heißen nur „Li
 Überall „Meine Daten exportieren“; die Sicherung steht im Handbuch klar als „kein Export“.
 
 <a id="offen-10"></a>**10. „Wartung“ dreifach – Werkbank-Gruppe „Wartung und Fehlersuche“, Wartungsmodus, Wartungsoperationen** (1.11.2026)  
-Die Gruppe heißt weiter „Wartung und Fehlersuche“ (#354,
+Die Gruppe heißt weiter „Wartung und Fehlersuche“; „Betrieb“ bleibt der Name der Werkbank-Vorlage und des Sprachprofils. Wartungsmodus und Wartungsoperationen behalten ihre Namen.
 
 <a id="offen-11"></a>**11. „Trefferliste“ am Mappentyp und an der Ansicht** (31.10.2026)  
 Kein neues Wort. Der Mappentyp legt seine Trefferlisten fest, eine davon ist der Standard; eine Ansicht wählt eine davon, sonst gilt der Standard (siehe „Trefferliste“).
@@ -712,7 +725,7 @@ Datei = was hochgeladen oder heruntergeladen wird, Dokument = was in Ablago in e
 Zwei Begriffe – „Version“ gehört zu einem Dokument, „Version von Ablago“ ist der Stand des Programms. Erklärt auf der Seite „Versionen verstehen“.
 
 <a id="offen-19"></a>**19. Design, Darstellung, Theme** (31.10.2026)  
-„Design“ legen Administratoren in der Werkbank an (Logo, Farben, eigenes CSS); „Darstellung“ ist der Bereich im Profil, in dem jeder sein Design, die Schriftgröße und die Breiten wählt. „Theme“ nicht verwenden.
+„Design“ legt die Verwaltung in der Werkbank an (Logo, Farben, eigenes CSS); „Darstellung“ ist der Bereich im Profil, in dem jeder sein Design, die Schriftgröße und die Breiten wählt. „Theme“ nicht verwenden.
 
 <a id="offen-20"></a>**20. „Neue Post“ als Ansicht und als Art einer Aufgabe** (31.10.2026)  
 Die Aufgabenart heißt „Post für dich“; die Ansicht „Neue Post“ bleibt.
@@ -736,7 +749,7 @@ Wer Oberfläche, Handbuch, Hilfetexte oder Release-Notizen schreibt, verwendet d
 | Ablageort | – | `basis:ablageort` |
 | Ablago | Ablago DMS, ABLAGO, „das DMS“ für das eigene Programm | – |
 | Abwesenheit | – | `Abwesenheit` |
-| Administrator | Admin (in der Oberfläche) | – |
+| Administrator | Admin (in der Oberfläche), Administrator (für eine Person mit Verwaltungsrecht) | – |
 | Allgemeine Suche | – | `inSuche, inAllgemeinerSuche` |
 | An (Post) | Für (als Feldname), Empfänger (als Feldname) | `an` |
 | Anlage | Anhang, Beilage, Unterdokument | `Dokument.anlageZu, Dokument.anlageNr, dms:anlagen` |
@@ -823,7 +836,7 @@ Wer Oberfläche, Handbuch, Hilfetexte oder Release-Notizen schreibt, verwendet d
 | Stufe | Expertenmodus (für die Werkbank-Leiste) | `STUFEN, Vorlage` |
 | Suchfeld oben | Schnellsuche, Schnell finden | `KopfSuche, SucheOben` |
 | Systemmappentyp | – | `Systemtyp` |
-| Systemrolle | Rolle (für Administrator/Mitglied) | `Rolle, Benutzer.rolle` |
+| Systemrolle | Rolle (für Mitglied) | `Rolle, Benutzer.rolle` |
 | Systemzustand | Systemumgebung | – |
 | Tabelle | Unterformular, Liste (als Feldart), Positionstabelle | `tabelle, Feld.quelle, shared/src/tabelle.ts` |
 | Teil | Untertyp, Untermappe, Kindmappe, Teil-Mappe | `shared/src/teile.ts` |
@@ -854,6 +867,7 @@ Wer Oberfläche, Handbuch, Hilfetexte oder Release-Notizen schreibt, verwendet d
 | Ziel nach außen | Webhook-Ziel, Allowlist, Whitelist | `AussenZiel, automatisierung_ziele, zielFuer` |
 | Zieltyp | Zielklasse, Referenztyp | `Feld.zielTypen, Feld.gleicherTyp, Feld.zielOptional, zielOptional (Paket)` |
 | Zu erledigen | Eingang, Inbox, Posteingang, Anstehend | `eingang` |
+| Zum Nachsehen | Prüfliste, Review-Queue, Protokoll (für diese Liste) | `nachsehen, NachsehenEintrag` |
 | Zum Wiederfinden nutzen | – | `Feld.wiederfinden` |
 | Zusammengesetztes Feld | Schlüsselfeld, Kombifeld, Verkettung | `Feld typ: zusammengesetzt, vorlage` |
 | Zwei-Faktor-Anmeldung | 2FA, MFA (in der Oberfläche) | – |

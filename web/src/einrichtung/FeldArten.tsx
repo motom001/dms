@@ -48,6 +48,8 @@ export interface FeldZeileProps {
   registerAusgeblendet: boolean;
   /** Berechnete Felder (#1034): je Paket Name und ob es noch rechnet. */
   berechnung?: Mappentyp['berechnung'];
+  /** Herkunft je Feld (#1760): aus welchem Paket bzw. selbst angelegt; fehlt bei eigenen Typen. */
+  herkunft?: Mappentyp['herkunft'];
   zieh: { className: string };
   griff: ReactNode;
 }

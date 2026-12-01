@@ -35,7 +35,7 @@ Wo das Handbuch sonst `geheim` und `sicherung` nennt, heißen die Ordner bei der
 6. **Install.** Nach ein bis zwei Minuten steht die App unter **Apps → Installed** auf *Running*.
 
 !!! warning "Einrichtung sofort abschließen"
-    Die App aus dem Katalog hat **keinen Einrichtungscode**. Bis das erste Administratorkonto angelegt ist, könnte deshalb jedes Gerät in deinem Heimnetz die Einrichtung übernehmen (aus dem Internet geht das nicht). Öffne gleich nach der Installation `http://<TrueNAS>:30607` und schließe die Einrichtung ab, bevor du die App länger unbeaufsichtigt laufen lässt.
+    Die App aus dem Katalog hat **keinen Einrichtungscode**. Bis das erste Konto angelegt ist, könnte deshalb jedes Gerät in deinem Heimnetz die Einrichtung übernehmen (aus dem Internet geht das nicht). Öffne gleich nach der Installation `http://<TrueNAS>:30607` und schließe die Einrichtung ab, bevor du die App länger unbeaufsichtigt laufen lässt.
 
 Dann im Browser `http://<TrueNAS>:30607` öffnen. Die Datenbank fragt der Assistent nicht ab, sie ist schon angebunden; einen Einrichtungscode gibt es nicht.
 

@@ -171,6 +171,11 @@ export interface Mappentyp extends MappentypDaten {
    * Fehlt, wenn der Typ keine berechneten Felder hat.
    */
   berechnung?: Record<string, import('./angaben').Berechnung>;
+  /**
+   * Herkunft je Feld (#1760), nur für Administratoren beim Lesen ergänzt: aus welchem Paket bzw. selbst angelegt. Fehlt
+   * bei Typen, für die kein Paket einen Paketstand hat (eigene Typen, Installationen vor #653).
+   */
+  herkunft?: Record<string, import('../feldherkunft').FeldHerkunft>;
 }
 
 /* ---------- Systemmappentypen: Benutzer und Rollen (#26, #27) ---------- */

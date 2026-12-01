@@ -36,15 +36,15 @@ Mein Konto hat links fünf Bereiche (am Smartphone oben als Knöpfe):
 
 - **Name** – so erscheinst du bei „angelegt von“ und „zuletzt geändert von“ – und als Titel deiner Benutzer-Mappe.
 - **E-Mail-Adresse** – damit meldest du dich an. Zum Ändern brauchst du dein aktuelles Passwort. Verschickt Ablago E-Mails, bekommt die bisherige Adresse einen Hinweis – falls jemand anderes die Adresse geändert hat, merkst du es so.
-- <span id="sprache"></span>**Sprache** – in welcher Sprache Ablago mit dir spricht: Oberfläche, Meldungen und E-Mails an dich. **Wie die Ablage** folgt der Sprache, die der Administrator für alle eingestellt hat. Zur Wahl stehen die Sprachen, die er erlaubt hat. Die Seite lädt nach dem Wechsel neu. Bei maschinell übersetzten Sprachen steht ein Hinweis mit einem Link, wie du Verbesserungen beitragen kannst. Datumsangaben und Zahlen richten sich nach der Sprache. Nimmt der Administrator deine Sprache wieder heraus (z. B. weil er ihr Sprachpaket entfernt), siehst du Ablago in der Sprache der Ablage; ein Hinweis hier sagt es dir, und deine Wahl gilt wieder, sobald es die Sprache wieder gibt.
+- <span id="sprache"></span>**Sprache** – in welcher Sprache Ablago mit dir spricht: Oberfläche, Meldungen und E-Mails an dich. **Wie die Ablage** folgt der Sprache, die in der Werkbank für alle eingestellt ist. Zur Wahl stehen die Sprachen, die er erlaubt hat. Die Seite lädt nach dem Wechsel neu. Bei maschinell übersetzten Sprachen steht ein Hinweis mit einem Link, wie du Verbesserungen beitragen kannst. Datumsangaben und Zahlen richten sich nach der Sprache. Wird deine Sprache wieder herausgenommen (z. B. weil ihr Sprachpaket entfernt wird), siehst du Ablago in der Sprache der Ablage; ein Hinweis hier sagt es dir, und deine Wahl gilt wieder, sobald es die Sprache wieder gibt.
 - <span id="ubersetzung-anzeigen"></span>**„Übersetzung anzeigen“ anbieten** – gibt es nur, wenn deine Ablage ein Paket zum Übersetzen hat. Ist der Schalter an, siehst du an langen Texten, Notizen und Volltexten den Knopf [Übersetzung anzeigen](mappen.md#inhalte-ubersetzen); ist er aus, nicht. Darunter steht, womit übersetzt wird und ob der Text dafür das Gerät deiner Ablage verlässt.
 
 #### Meine Daten { #meine-daten }
 
 Dein Ablago läuft bei dir zu Hause oder in deinem Betrieb, nicht bei einem Cloud-Anbieter, und es sendet keine Nutzungsdaten – auch keine anonymen. Was es über dich speichert, sind dein Konto, die Mappen und Dokumente, die du und andere anlegen, und wer wann was geändert hat.
 
-- **Eine Kopie deiner Daten** holst du dir selbst unter [Meine Daten exportieren](#meine-daten-exportieren) – wenn der Administrator das eingeschaltet hat. Sonst bekommst du eine Auskunft über deine Daten bei ihm.
-- **Soll etwas gelöscht werden** – oder willst du wissen, was sonst noch über dich gespeichert ist –, frag den Administrator deines Ablago. Er kann Mappen löschen, die du selbst nicht löschen darfst. Manches muss eine Zeit lang aufbewahrt werden (z. B. Rechnungen); dann bleibt es gesperrt, bis die Frist abgelaufen ist. Dein Konto wird nicht gelöscht, sondern deaktiviert, sobald du es einmal benutzt hast – dein Name bleibt bei dem stehen, was du angelegt hast.
+- **Eine Kopie deiner Daten** holst du dir selbst unter [Meine Daten exportieren](#meine-daten-exportieren) – wenn das in der Werkbank eingeschaltet ist. Sonst bekommst du eine Auskunft über deine Daten bei ihm.
+- **Soll etwas gelöscht werden** – oder willst du wissen, was sonst noch über dich gespeichert ist –, frag, wer euer Ablago verwaltet. Dort lassen sich Mappen löschen, die du selbst nicht löschen darfst. Manches muss eine Zeit lang aufbewahrt werden (z. B. Rechnungen); dann bleibt es gesperrt, bis die Frist abgelaufen ist. Dein Konto wird nicht gelöscht, sondern deaktiviert, sobald du es einmal benutzt hast – dein Name bleibt bei dem stehen, was du angelegt hast.
 
 #### Meine Daten exportieren
 
@@ -54,13 +54,13 @@ Unter **Konto → Meine Daten exportieren** bekommst du eine Kopie von allem, wa
 - deine eigenen Aufgaben, Erinnerungen, Favoriten und was du in den Papierkorb gelegt hast,
 - dein eigenes Benutzerkonto (ohne Passwort).
 
-Was dem ganzen Haushalt gehört – Löschprotokoll, gleichbedeutende Wörter der Suche, Automatisierungen –, steht nur im Vollexport des Administrators. Verweist eine Mappe auf eine, die du nicht lesen darfst, steht dort statt des Titels „nicht sichtbare Mappe“.
+Was dem ganzen Haushalt gehört – Löschprotokoll, gleichbedeutende Wörter der Suche, Automatisierungen –, steht nur im Vollexport, den nur machen kann, wer Ablago verwaltet. Verweist eine Mappe auf eine, die du nicht lesen darfst, steht dort statt des Titels „nicht sichtbare Mappe“.
 
-**Der Export ist unverschlüsselt** – bewahre die Datei sicher auf. Passwortfelder stehen nur dabei, wenn du sie sehen darfst und das ausdrücklich bestätigst; sie liegen dann im Klartext in der Datei `passwoerter.csv`. Mit Passwörtern fragt Ablago vor dem Start und vor dem Herunterladen noch einmal nach deinem Passwort (und Code) oder einem [Passkey](#passkeys), wenn deine Anmeldung länger als zehn Minuten zurückliegt. Der Export läuft im Hintergrund; ist er fertig, lädst du ihn als ZIP herunter. Es gibt immer nur deinen letzten Export – ein neuer ersetzt den alten. **Nach dem Herunterladen wird er gelöscht**, spätestens nach 7 Tagen; bis wann er bereitliegt, steht neben dem Knopf. Brauchst du ihn länger, bewahre die ZIP-Datei auf. Solange jemand [in deinem Namen arbeitet](#in-deinem-namen), lässt sich kein Export starten und keiner mit Passwörtern herunterladen. **Ab Werk ist der eigene Export aus**; der Administrator schaltet ihn in der Werkbank ein. Solange er aus ist, steht an dieser Stelle ein Hinweis statt des Knopfs – eine Auskunft über deine Daten bekommst du dann beim Administrator.
+**Der Export ist unverschlüsselt** – bewahre die Datei sicher auf. Passwortfelder stehen nur dabei, wenn du sie sehen darfst und das ausdrücklich bestätigst; sie liegen dann im Klartext in der Datei `passwoerter.csv`. Mit Passwörtern fragt Ablago vor dem Start und vor dem Herunterladen noch einmal nach deinem Passwort (und Code) oder einem [Passkey](#passkeys), wenn deine Anmeldung länger als zehn Minuten zurückliegt. Der Export läuft im Hintergrund; ist er fertig, lädst du ihn als ZIP herunter. Es gibt immer nur deinen letzten Export – ein neuer ersetzt den alten. **Nach dem Herunterladen wird er gelöscht**, spätestens nach 7 Tagen; bis wann er bereitliegt, steht neben dem Knopf. Brauchst du ihn länger, bewahre die ZIP-Datei auf. Solange jemand [in deinem Namen arbeitet](#in-deinem-namen), lässt sich kein Export starten und keiner mit Passwörtern herunterladen. **Ab Werk ist der eigene Export aus**; eingeschaltet wird er in der Werkbank. Solange er aus ist, steht an dieser Stelle ein Hinweis statt des Knopfs – eine Auskunft über deine Daten bekommst du dann von der Person, die Ablago verwaltet.
 
 ### Meine Rechte
 
-Unten im Bereich *Konto*, unter Name und E-Mail-Adresse, steht, was du je Mappentyp darfst: **anlegen, lesen, bearbeiten, löschen** und **Passwörter sehen** – jeweils mit „ja“, „nein“ oder „je nach Mappe“. „Je nach Mappe“ heißt: Es hängt von der einzelnen Mappe ab, zum Beispiel davon, ob du dort verantwortlich bist oder eine Aufgabe dazu hast. Festgelegt werden die Rechte von einem Administrator; mehr unter [Was du sehen und ändern darfst](mappen.md#was-du-sehen-und-andern-darfst).
+Unten im Bereich *Konto*, unter Name und E-Mail-Adresse, steht, was du je Mappentyp darfst: **anlegen, lesen, bearbeiten, löschen** und **Passwörter sehen** – jeweils mit „ja“, „nein“ oder „je nach Mappe“. „Je nach Mappe“ heißt: Es hängt von der einzelnen Mappe ab, zum Beispiel davon, ob du dort verantwortlich bist oder eine Aufgabe dazu hast. Festgelegt werden die Rechte in der Werkbank; mehr unter [Was du sehen und ändern darfst](mappen.md#was-du-sehen-und-andern-darfst).
 
 ![Meine Rechte](bilder/meine-rechte.png){ loading=lazy }
 
@@ -83,7 +83,7 @@ Unten im Bereich *Konto*, unter Name und E-Mail-Adresse, steht, was du je Mappen
     Einen Schlüssel **nur lesen** oder **lesen und schreiben** erzeugst du nur mit Bestätigung: Liegt deine Anmeldung länger als zehn Minuten zurück, fragt Ablago noch einmal nach Passwort (und Code) oder einem [Passkey](#passkeys). Dasselbe gilt, wenn ein Schlüssel **mehr** bekommt – ein höheres Recht, den Haken **Passwörter lesen** oder einen späteren oder gar keinen Ablauf. **Nur Zähler** braucht keine Bestätigung. Für jeden neuen Schlüssel **nur lesen** oder **lesen und schreiben** bekommst du eine Mail.
 
     Wie du damit zum Beispiel einen Homey Pro einbindest, steht unter [Ablago in die Hausautomatisierung einbinden](hausautomatisierung.md); die Technik beschreibt das [Administratorhandbuch](https://help.ablago.app/admin/aktuell/api/#zaehler).
-- <span id="papierkorb"></span>**Papierkorb** – **Beim Abmelden leeren** löscht deine gelöschten Mappen endgültig, sobald du dich abmeldest. Ist der Schalter aus, bleiben sie so lange im [Papierkorb](ablage.md#papierkorb), wie der Administrator es eingestellt hat.
+- <span id="papierkorb"></span>**Papierkorb** – **Beim Abmelden leeren** löscht deine gelöschten Mappen endgültig, sobald du dich abmeldest. Ist der Schalter aus, bleiben sie so lange im [Papierkorb](ablage.md#papierkorb), wie es in der Werkbank eingestellt ist.
 
 !!! note "Anmelden mit dem Firmenkonto"
     Steht auf der Anmeldeseite ein Knopf wie **Mit Firmenkonto anmelden**, meldest du dich darüber mit dem Konto deiner Firma oder deines Anmeldedienstes an. Dein Passwort für Ablago brauchst du dann nicht; Passwort und Abmelden verwaltet der Anbieter. Er sieht dabei, wann du dich anmeldest – deine Unterlagen sieht er nicht.
@@ -130,14 +130,14 @@ Liegt deine Anmeldung länger als zehn Minuten zurück, fragt Ablago vor dem Ein
 
 Ab jetzt meldest du dich mit Passwort **und** Code an – oder, wenn du einen [Passkey](#passkeys) hast, mit dem Passkey allein. Ist das Handy nicht zur Hand, klickst du bei der Anmeldung auf **Wiederherstellungscode verwenden**; jeder Code gilt nur einmal. Gehen sie zur Neige, erzeugst du mit **Neue Wiederherstellungscodes** frische (die alten gelten dann nicht mehr). **Abschalten** schaltet die Zwei-Faktor-Anmeldung wieder aus; beides bestätigst du mit deinem Passwort, vor dem Abschalten fragt Ablago außerdem noch einmal nach.
 
-Auch ein Link zum Zurücksetzen des Passworts fragt danach den Code ab. Handy verloren und keine Codes mehr? Dann setzt ein Administrator die Zwei-Faktor-Anmeldung bei deinem Benutzer zurück.
+Auch ein Link zum Zurücksetzen des Passworts fragt danach den Code ab. Handy verloren und keine Codes mehr? Dann setzt die Person, die Ablago verwaltet, die Zwei-Faktor-Anmeldung bei deinem Benutzer zurück.
 
 !!! note "Vorgeschrieben"
-    Kann ein Administrator für deine Systemrolle (Administrator oder Mitglied) vorschreiben. Dann richtest du sie nach der Anmeldung ein, bevor es weitergeht, und kannst sie nicht selbst abschalten. Ein [Passkey](#passkeys) erfüllt die Pflicht ebenfalls: Statt der App kannst du auch einen Passkey hinzufügen; er gehört dann beim Anmelden mit Passwort als zweiter Schritt dazu. Mit Passkey darfst du die Code-App wieder abschalten – den letzten Passkey aber erst entfernen, wenn es einen neuen gibt oder die Code-App eingerichtet ist.
+    Kann in der Werkbank vorgeschrieben sein – für alle, die verwalten dürfen, und für alle anderen getrennt. Dann richtest du sie nach der Anmeldung ein, bevor es weitergeht, und kannst sie nicht selbst abschalten. Ein [Passkey](#passkeys) erfüllt die Pflicht ebenfalls: Statt der App kannst du auch einen Passkey hinzufügen; er gehört dann beim Anmelden mit Passwort als zweiter Schritt dazu. Mit Passkey darfst du die Code-App wieder abschalten – den letzten Passkey aber erst entfernen, wenn es einen neuen gibt oder die Code-App eingerichtet ist.
 
 ### Darstellung
 
-- **Design** – wie Ablago für dich aussieht. **Standard** folgt dem Design, das der Administrator festgelegt hat. Gilt für dein Konto auf allen Geräten.
+- **Design** – wie Ablago für dich aussieht. **Standard** folgt dem Design, das in der Werkbank festgelegt ist. Gilt für dein Konto auf allen Geräten.
 - **Schriftgröße auf diesem Gerät** – klein, normal oder groß. Gilt nur für das Gerät, an dem du gerade sitzt; am Smartphone kannst du eine andere Größe wählen als am PC.
 - <span id="startseite"></span>**Startseite** – **Mit der Startseite beginnen** schaltet die [Startseite](startseite.md) ein oder aus; ohne sie geht es nach der Anmeldung direkt zu *Zu erledigen*. **Vierte Kachel** wählt, was neben Zu erledigen, Neue Post und Nächster Termin steht: deine Favoriten oder eine Ansicht. **Tipp des Tages** schaltet den Punkt am [Assistenten](assistent.md#tipps) für den [Tipp des Tages](entdecken.md#tipps) ein oder aus.
 - <span id="geaenderte"></span>**Geänderte Mappen** – **Geänderte Favoriten und eigene Mappen in Listen hervorheben** (Standard: an) setzt einen Punkt vor den Titel, bis du die Mappe öffnest. Was dahintersteckt, steht unter [Favoriten als Abo](ablage.md#favoriten-als-abo).
@@ -152,11 +152,11 @@ Auch ein Link zum Zurücksetzen des Passworts fragt danach den Code ab. Handy ve
 <span id="benachrichtigungen-und-ablage"></span>
 
 - **Aufgaben** – Mappen mit offenen [Aufgaben](eingang.md) für dich stehen unter „Zu erledigen“. Zusätzlich schickt Ablago dir die **Tägliche Zusammenfassung** per E-Mail, solange du welche hast. **Tägliche Zusammenfassung meiner Aufgaben per E-Mail** bestellt sie ab oder wieder an. Sie enthält Mappentitel und Links, keine Dokumente, und geht über den Mailserver deiner Ablage. Darunter wählst du:
-    - **Uhrzeit** – im 15-Minuten-Raster; *Standard* ist die Uhrzeit, die der Administrator eingestellt hat.
+    - **Uhrzeit** – im 15-Minuten-Raster; *Standard* ist die Uhrzeit, die in der Werkbank eingestellt ist.
     - **Wochentage** – Standard Montag bis Freitag. Ohne Wochentag kommt keine Zusammenfassung.
-    - **Nicht an Feiertagen** – an gesetzlichen Feiertagen des Bundeslands, das der Administrator gewählt hat, kommt keine (Standard: an). Ohne Bundesland ist der Haken ausgegraut.
+    - **Nicht an Feiertagen** – an gesetzlichen Feiertagen des Bundeslands, das in der Werkbank gewählt ist, kommt keine (Standard: an). Ohne Bundesland ist der Haken ausgegraut.
 
-- **Favoriten** – **Bei Änderungen an meinen Favoriten benachrichtigen** (Standard: an); das Hervorheben geänderter Mappen steht unter [Darstellung](#geaenderte). Was dahintersteckt, steht unter [Favoriten als Abo](ablage.md#favoriten-als-abo). Hat ein Administrator die Benachrichtigung für deine Rolle abgeschaltet, steht hier statt des ersten Schalters ein Hinweis. Darunter **Wenn ein Favorit erwähnt wird**: *sofort* (eine Aufgabe), *in der täglichen Zusammenfassung* (Vorgabe) oder *nie* – siehe [Mappen erwähnen](zusammenarbeit.md#mappen-erwahnen).
+- **Favoriten** – **Bei Änderungen an meinen Favoriten benachrichtigen** (Standard: an); das Hervorheben geänderter Mappen steht unter [Darstellung](#geaenderte). Was dahintersteckt, steht unter [Favoriten als Abo](ablage.md#favoriten-als-abo). Ist die Benachrichtigung für deine Rolle abgeschaltet, steht hier statt des ersten Schalters ein Hinweis. Darunter **Wenn ein Favorit erwähnt wird**: *sofort* (eine Aufgabe), *in der täglichen Zusammenfassung* (Vorgabe) oder *nie* – siehe [Mappen erwähnen](zusammenarbeit.md#mappen-erwahnen).
 
 ![Mein Konto → Benachrichtigungen](bilder/profil-benachrichtigungen.png){ loading=lazy }
 
@@ -169,7 +169,7 @@ Damit während deines Urlaubs nichts liegen bleibt, trägst du unter **Abwesenhe
 - **Alle offenen Aufgaben an ‹Vertreter› geben** gibt auch die schon vorhandenen ab. Nach deiner Rückkehr bleiben sie beim Vertreter.
 - Schaltest du die Abwesenheit ein und hast noch offene Aufgaben, erinnert dich ein Hinweis daran: Neue Aufgaben gehen an den Vertreter, die bestehenden bleiben bei dir, bis du sie weitergibst.
 - Dein Vertreter bekommt einen Hinweis unter „Zu erledigen“ („Du wurdest für … als Vertreter hinterlegt“). Abwesende bekommen keine tägliche Zusammenfassung.
-- Ein Administrator kann deine Abwesenheit auch für dich eintragen, etwa bei Krankheit. Eintragen, Ändern und Beenden stehen in der Historie deiner Benutzer-Mappe.
+- Wer Ablago verwaltet, kann deine Abwesenheit auch für dich eintragen, etwa bei Krankheit. Eintragen, Ändern und Beenden stehen in der Historie deiner Benutzer-Mappe.
 
 #### Meine offenen Aufgaben { #meine-offenen-aufgaben }
 

@@ -101,3 +101,6 @@ nav:
       - Administratorhandbuch: https://help.ablago.app/admin/aktuell/
       - Benutzerhandbuch: https://help.ablago.app/benutzer/aktuell/
       - Entwicklerhandbuch: https://help.ablago.app/entwickler/aktuell/
+# Klick auf ein Bildschirmfoto öffnet es groß (werkzeuge/bild_gross_hook.py).
+hooks:
+  - ../werkzeuge/bild_gross_hook.py

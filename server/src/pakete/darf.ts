@@ -105,6 +105,11 @@ export interface DarfKontext {
    * Gibt die Ids der angehaltenen Pakete zurück.
    */
   anhalten?: (betroffen: Array<{ id: string; stufe: PaketStufe }>) => Promise<string[]>;
+  /**
+   * Erhöhen auf „Alles erledigen, ich prüfe danach“ (#1568): was dann direkt ändert, in Worten (Ablago selbst, Pakete
+   * mit Erkennung). Mit: erst nach Bestätigung (`bestaetigt`), sonst 409 mit der Liste `direkt`.
+   */
+  direkt?: () => Promise<string[]>;
   von: string;
 }
 
@@ -141,6 +146,8 @@ export async function setzeDarf(einst: Einstellungen | undefined, e: unknown, k:
   const hoechstens = await hoechstwerte(x, alt, k);
   if (ueberHoechstwert(hoechstens, neu)) throw new Fachfehler(422, t('werkbank.darf.fehler.anbieter'), { hoechstens });
   if (hoeher(alt, neu)) k.frisch();
+  if (neu.selbst === 'alles' && alt.selbst !== 'alles' && k.direkt && x.bestaetigt !== true)
+    throw new Fachfehler(409, t('werkbank.darf.fehler.direkt'), { direkt: await k.direkt() });
   let angehalten: string[] = [];
   if (strenger(alt, neu)) {
     const alle = await k.pakete();

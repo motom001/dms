@@ -17,7 +17,7 @@ Eingerichtet wird dafür nichts: Jeder Link, der dem Aufbau unten folgt, funktio
 
 ![Trefferliste eines Links über Mappentyp und Feldwerte](bilder/direktlink.png)
 
-Die Adresse im Browser bleibt der Link, auch wenn eine Mappe geöffnet ist oder die Liste umsortiert wird. Wer nicht angemeldet ist, meldet sich an und landet danach direkt beim Link – Administratoren nur bei Links in die Werkbank; ein Link in die Ablage führt sie in die Werkbank-Übersicht (die Ablage ist von dort einen Klick entfernt). Es gelten die Rechte des Empfängers: Er sieht nur, was er auch in der Ablage sieht.
+Die Adresse im Browser bleibt der Link, auch wenn eine Mappe geöffnet ist oder die Liste umsortiert wird. Wer nicht angemeldet ist, meldet sich an und landet danach direkt beim Link – wer verwaltet, nur bei Links in die Werkbank; ein Link in die Ablage führt sie in die Werkbank-Übersicht (die Ablage ist von dort einen Klick entfernt). Es gelten die Rechte des Empfängers: Er sieht nur, was er auch in der Ablage sieht.
 
 ## Aufbau
 
@@ -27,7 +27,7 @@ Die Adresse im Browser bleibt der Link, auch wenn eine Mappe geöffnet ist oder 
 
 | Teil | Bedeutung |
 | --- | --- |
-| `typ=rechnung` | **Kennung** des Mappentyps (siehe [Mappentypen](mappentypen.md#grunddaten)). Auch der **Name** geht (Groß- und Kleinschreibung zählen nicht) – aber nur die Kennung bleibt gültig, wenn der Mappentyp umbenannt wird. „Link kopieren“ nutzt die Kennung. Mappentypen aus Paketen: `typ=basis:person` (bis 0.228 `basis_person` – solche älteren Links bitte neu kopieren, #1084). |
+| `typ=rechnung` | **Kennung** des Mappentyps (siehe [Mappentypen](mappentypen.md#grunddaten)). Auch der **Name** geht (Groß- und Kleinschreibung zählen nicht) – aber nur die Kennung bleibt gültig, wenn der Mappentyp umbenannt wird. „Link kopieren“ nutzt die Kennung. Mappentypen aus Paketen: `typ=basis:person` (früher `basis_person` – solche älteren Links bitte neu kopieren). |
 | `rechnungsnummer=A-2020-11380` | **Kennung** eines Feldes und der Wert: „ist gleich“. |
 | `betrag.groesser=100` | Feld mit **Operator**. |
 | `sortierung=-rechnungsdatum` | Reihenfolge der Trefferliste; `-` = absteigend. Ohne: nach Titel. |

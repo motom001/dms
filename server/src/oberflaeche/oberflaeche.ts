@@ -1,4 +1,4 @@
-import { hilfeAntwort, hilfeSenden } from './hilfe';
+import { hilfeAntwort, hilfeSenden, type HilfeOptionen } from './hilfe';
 import { t } from '../sprache/sprache';
 
 /**
@@ -56,12 +56,12 @@ type Antwort = Parameters<typeof hilfeSenden>[0] & {
  * Für `setNotFoundHandler`: Datei der Oberfläche aus der festen Liste (#1468, nur GET und HEAD), sonst Handbuch (eigene
  * Regeln), fehlende Datei (404) oder index.html.
  */
-export function oberflaecheSenden(url: string, reply: Antwort, webDir: string | undefined) {
+export function oberflaecheSenden(url: string, reply: Antwort, webDir: string | undefined, hilfe: HilfeOptionen = {}) {
   const m = reply.request.method;
   const rel = m === 'GET' || m === 'HEAD' ? reply.dateiZurAdresse(url) : null;
   if (rel) return reply.sendFile(rel);
-  const hilfe = hilfeAntwort(url, webDir);
-  if (hilfe) return hilfeSenden(reply, hilfe);
+  const h = hilfeAntwort(url, webDir, hilfe);
+  if (h) return hilfeSenden(reply, h);
   if (istDateipfad(url)) return reply.code(404).type('text/plain; charset=utf-8').send(t('meldungen.http.diese-datei-gibt-es'));
   return reply.sendFile('index.html');
 }

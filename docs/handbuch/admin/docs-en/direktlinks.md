@@ -17,7 +17,7 @@ Nothing needs to be set up for this: every link that follows the structure below
 
 ![Result list of a link via folder type and field values](bilder/direktlink.png)
 
-The address in the browser stays the link, even when a folder is open or the list is re-sorted. Whoever isn't signed in signs in and then lands directly at the link – administrators only for links into the workbench; a link into the Library leads them to the workbench overview (the Library is one click away from there). The recipient's permissions apply: they only see what they also see in the Library.
+The address in the browser stays the link, even when a folder is open or the list is re-sorted. Whoever isn't signed in signs in and then lands directly at the link – people who administer Ablago only for links into the workbench; a link into the Library leads them to the workbench overview (the Library is one click away from there). The recipient's permissions apply: they only see what they also see in the Library.
 
 ## Structure { #aufbau }
 
@@ -27,7 +27,7 @@ The address in the browser stays the link, even when a folder is open or the lis
 
 | Part | Meaning |
 | --- | --- |
-| `typ=rechnung` | **identifier** of the folder type (see [Folder types](mappentypen.md#grunddaten)). The **name** works too (upper and lower case don't matter) – but only the identifier stays valid if the folder type is renamed. "Copy link" uses the identifier. Folder types from packages: `typ=basis:person` (up to 0.228 `basis_person` – please copy such older links again, #1084). |
+| `typ=rechnung` | **identifier** of the folder type (see [Folder types](mappentypen.md#grunddaten)). The **name** works too (upper and lower case don't matter) – but only the identifier stays valid if the folder type is renamed. "Copy link" uses the identifier. Folder types from packages: `typ=basis:person` (formerly `basis_person` – please copy such older links again). |
 | `rechnungsnummer=A-2020-11380` | **identifier** of a field and the value: "is equal". |
 | `betrag.groesser=100` | field with an **operator**. |
 | `sortierung=-rechnungsdatum` | order of the result list; `-` = descending. Without: by title. |

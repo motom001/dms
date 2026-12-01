@@ -101,7 +101,7 @@ At the bottom of the emergency sheet, in the box **Locked out?**, there is a lon
 Everyone who may administer Ablago and the account's previous email address immediately get an email: "Your Library's emergency access was used …" – even before anything changes. Many failed attempts are reported bundled. In the workbench there is a red notice until someone chooses **Read**, and the [log](fehlersuche.md#protokoll) records everything.
 
 !!! warning "Emergency sheet lost or stolen?"
-    Whoever has the sheet can take over an account with the administration permission via the emergency code – not unnoticed, because all administrators then get an e-mail. Download a new emergency sheet immediately under **Workbench → Encryption**: then the old code no longer works. Also change the key, because it was on the sheet too.
+    Whoever has the sheet can take over an account with the administration permission via the emergency code – not unnoticed, because everyone who administers that area then gets an e-mail. Download a new emergency sheet immediately under **Workbench → Encryption**: then the old code no longer works. Also change the key, because it was on the sheet too.
 
 ## Someone else has to take over { #uebernehmen }
 

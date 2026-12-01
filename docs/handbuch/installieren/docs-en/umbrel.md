@@ -30,7 +30,7 @@ In the **Ablago App Store**, open the app **Ablago** and choose **Install**. umb
 --8<-- "assistent-weiter.md"
 
 !!! warning "Set up right after the installation"
-    Set up Ablago straight away – then you are the first to create the administrator.
+    Set up Ablago straight away – then you are the first to create your account; it may administer Ablago.
 
 !!! info "No Umbrel sign-in in front of Ablago"
     umbrelOS puts **no** Umbrel sign-in in front of Ablago, because only the owner of the device has one. Family members sign in with their own Ablago account. Links from emails and the [interface (API)](https://help.ablago.app/admin/aktuell/en/api/) work this way too.

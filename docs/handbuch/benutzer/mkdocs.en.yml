@@ -28,6 +28,7 @@ plugins:
 
 hooks:
   - ../werkzeuge/sprache_hook.py
+  - ../werkzeuge/bild_gross_hook.py
 
 # Die Anker sind dieselben wie im Deutschen (werkzeuge/anker.py) – ein falscher fällt beim Bauen auf.
 validation:
@@ -69,6 +70,7 @@ extra:
 nav:
   - Welcome: index.md
   - What is a DMS for?: wofuer.md
+  - What Ablago can do: kann.md
   - Keep or destroy the original?: original.md
   - New in this version: neu.md
   - First steps: erste-schritte.md
@@ -78,6 +80,7 @@ nav:
       - Assistant: assistent.md
       - Views and lists: ablage.md
       - Post: post.md
+      - To review: nachsehen.md
       - Folders: mappen.md
       - Documents: dokumente.md
       - Understanding versions: versionen.md

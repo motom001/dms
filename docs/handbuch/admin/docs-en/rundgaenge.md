@@ -55,7 +55,7 @@ Targets are fixed **anchor points** – no names to learn by heart:
 
 - **Check** checks the file as when installing a package and names every error with its **line** and cause – unknown field, unknown anchor, a field or register the folder type does not have, texts that are too long, more than 8 steps. A click on the line moves the cursor there.
 - **Try it** starts the tour in a new window, only for you – even unsaved. Nothing changes for others.
-- **Save** only works without errors. If two administrators have the same tour open at the same time, neither overwrites the other: whoever saves second gets a note and sees the new state with **Discard**.
+- **Save** only works without errors. If two people have the same tour open at the same time, neither overwrites the other: whoever saves second gets a note and sees the new state with **Discard**.
 
 If something an own tour points to disappears later (such as a folder type), it is marked red in the list and does not apply until you repair it.
 

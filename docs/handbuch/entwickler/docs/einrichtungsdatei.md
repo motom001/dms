@@ -1,6 +1,6 @@
 # Einrichtungsdatei
 
-Die Konfigurationsdatei des Einrichtungsassistenten (#806) beschreibt eine Einrichtung maschinenlesbar: YAML, geprüft gegen ein veröffentlichtes JSON Schema (2020-12). JSON wird ebenfalls angenommen. Wie Administratoren sie nutzen, steht im Administratorhandbuch unter [Einrichtung als Datei](https://help.ablago.app/admin/aktuell/einrichtungsdatei/).
+Die Konfigurationsdatei des Einrichtungsassistenten (#806) beschreibt eine Einrichtung maschinenlesbar: YAML, geprüft gegen ein veröffentlichtes JSON Schema (2020-12). JSON wird ebenfalls angenommen. Wie man sie beim Verwalten nutzt, steht im Administratorhandbuch unter [Einrichtung als Datei](https://help.ablago.app/admin/aktuell/einrichtungsdatei/).
 
 ## Format und Versionen
 

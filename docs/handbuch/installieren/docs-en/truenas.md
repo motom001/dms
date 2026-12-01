@@ -35,7 +35,7 @@ Where the manual otherwise says `geheim` and `sicherung`, the folders of the cat
 6. **Install.** After one or two minutes the app shows *Running* under **Apps → Installed**.
 
 !!! warning "Finish the setup right away"
-    The app from the catalogue has **no setup code**. Until the first administrator account exists, any device in your home network could therefore take over the setup (from the internet this is not possible). Open `http://<TrueNAS>:30607` right after installing and finish the setup before you leave the app running unattended for long.
+    The app from the catalogue has **no setup code**. Until the first account exists, any device in your home network could therefore take over the setup (from the internet this is not possible). Open `http://<TrueNAS>:30607` right after installing and finish the setup before you leave the app running unattended for long.
 
 Then open `http://<TrueNAS>:30607` in your browser. The wizard does not ask for the database; it is already connected. There is no setup code.
 

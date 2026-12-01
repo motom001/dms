@@ -244,7 +244,8 @@ export async function baueApp(dienst: Dienst, konten: Konten, opt: Optionen = {}
     // Alle Nicht-API-Pfade liefern die Oberfläche aus (Routing im Browser) – fehlende Dateien nicht (#932).
     app.setNotFoundHandler((req, reply) => {
       if (req.url.startsWith('/api/')) return reply.code(404).send({ fehler: t('meldungen.http.diese-schnittstelle-gibt-es') });
-      return oberflaecheSenden(req.url, reply, opt.webDir);
+      // Hilfe online öffnen (#1560): nur im Normalbetrieb – Einrichtungsmodus und Startmodus bleiben eingebaut.
+      return oberflaecheSenden(req.url, reply, opt.webDir, { online: opt.betrieb?.hilfeOnlineAn(), referer: req.headers.referer });
     });
   }
 

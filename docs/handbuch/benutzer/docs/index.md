@@ -1,6 +1,6 @@
 # Willkommen bei Ablago
 
-Ablago ordnet deine Unterlagen, zu Hause oder im Betrieb: Verträge, Rechnungen, Zahlungen, Versicherungen, Geräte – und die Dokumente dazu. Dieses Handbuch zeigt dir, wie du damit arbeitest. Wofür sich das lohnt – mit einem kleinen Selbstcheck –, steht unter [Wofür ein DMS?](wofuer.md).
+Ablago ordnet deine Unterlagen, zu Hause oder im Betrieb: Verträge, Rechnungen, Zahlungen, Versicherungen, Geräte – und die Dokumente dazu. Dieses Handbuch zeigt dir, wie du damit arbeitest. Was Ablago alles kann, steht auf einer Seite unter [Was Ablago kann](kann.md). Wofür sich das lohnt – mit einem kleinen Selbstcheck –, steht unter [Wofür ein DMS?](wofuer.md).
 
 ![Die Ablage mit Ansichten, Liste und geöffneter Mappe](bilder/ablage.png)
 
@@ -12,7 +12,7 @@ In Ablago gibt es keine Ordner, in die du Dateien sortierst. Stattdessen gibt es
 - Eine Mappe hat **Register** – wie die Trennblätter einer echten Mappe: eines mit den Angaben, eines mit den Dokumenten, eines mit allem, was dazugehört.
 - Mappen **verweisen aufeinander**: Eine Rechnung gehört zu einem Vertrag, der Vertrag zu einem Vertragspartner. Von jeder Mappe aus findest du so alles, was damit zusammenhängt – die Stadtwerke zeigen dir ihre Verträge und Rechnungen, ohne dass du irgendetwas doppelt ablegst.
 
-Welche Mappentypen es gibt und welche Angaben sie haben, richtet ein Administrator ein. Du arbeitest in der **Ablage**.
+Welche Mappentypen es gibt und welche Angaben sie haben, richtet ein, wer Ablago verwaltet. Du arbeitest in der **Ablage**.
 
 ## Was du hier findest
 
