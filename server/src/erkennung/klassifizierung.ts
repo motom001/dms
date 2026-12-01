@@ -36,6 +36,7 @@ import {
   type Kandidat,
   type Klassbeleg,
   type Klassifizierung as Ergebnis,
+  type NenntSich,
   type Typgrund,
   type Wegstand,
 } from '../../../shared/src/klassifizierung';
@@ -48,7 +49,7 @@ import { protokoll } from '../protokoll/protokoll';
 import type { Repo } from '../repo';
 import { t } from '../sprache/sprache';
 import { ohneErkennung } from '../../../shared/src/anlagen';
-import { namenVon, perAbsender, perAuswahl, perErkennbar, type Kurzform } from './klassifizierung-wege';
+import { namenVon, nenntSichPruefer, perAbsender, perAuswahl, perErkennbar, type Kurzform } from './klassifizierung-wege';
 import type { Gelerntes } from './gelerntes';
 import type { DokumentCodes } from './codes';
 import { codeBelege } from '../../../shared/src/klassifizierung-code';
@@ -141,7 +142,9 @@ export class Klassifizierung {
     ]);
     // Namen mit Mehrzahl und gleichbedeutenden Wörtern (#1673): „Police“ als Überschrift spricht für „Vertrag“.
     const namen = new Map(ziele.map((x) => [x.id, namenVon(x, gruppen)] as const));
-    const erkennbar = perErkennbar(text, ziele);
+    // Nennt sich das Dokument selbst wie eine Dokumentart aus „Woran man ihn erkennt“ (#1793)? Für Beleg und Gründe gleich.
+    const nenntSich = nenntSichPruefer(text);
+    const erkennbar = perErkennbar(text, ziele, nenntSich);
     // Code auf dem Dokument (#1728): nur gemerkte Codes – fehlen sie, liest Ablago im Hintergrund nach und rechnet die Vorberechnung neu.
     const code = await this.perCode(ziele, ids);
     const belege: Array<Klassbeleg & { typId: string }> = [
@@ -172,7 +175,7 @@ export class Klassifizierung {
     ];
     const schwelle = await this.erkennung.schwelle();
     // Wie sicher ist Ablago? (#1645): je möglichem Typ, was fehlte – nur Kennungen und Zahlen, nichts davon ins Protokoll.
-    const gruende = await this.gruende(text, ziele, { gefunden: abgleich.gefunden, naehe: paketWege.naehe, namen });
+    const gruende = await this.gruende(text, ziele, { gefunden: abgleich.gefunden, naehe: paketWege.naehe, namen, nenntSich });
     const typen = verbindeWege(belege, name, gesenkt(gruende, schwelle));
     const vorschlag = typen[0] && typen[0].sicherheit >= schwelle ? typen[0] : null;
     const genutzt = (id: string) => typen.some((x) => x.belege.some((b) => b.mappeId === id));
@@ -207,6 +210,7 @@ export class Klassifizierung {
       gefunden: ReadonlySet<string>;
       naehe: ReadonlyMap<string, Naehe>;
       namen: ReadonlyMap<string, Array<Pick<Mappentyp, 'id' | 'name'>>>;
+      nenntSich: NenntSich;
     },
   ): Promise<Record<string, Typgrund[]>> {
     const alle = new Map((await this.repo().listeTypen()).map((x) => [x.id, x] as const));
@@ -221,7 +225,9 @@ export class Klassifizierung {
         if (ziel && !o.gefunden.has(ziel.id))
           g.push({ art: 'merkmal-fehlt', feld: f.key, typId: ziel.id, ...(f.pflicht ? { pflicht: true } : {}) });
       }
-      g.push(zt.erkennbarAn?.trim() ? { art: 'erkennbar', ...erkennbarImText(zt.erkennbarAn, text) } : { art: 'erkennbar-leer' });
+      g.push(
+        zt.erkennbarAn?.trim() ? { art: 'erkennbar', ...erkennbarImText(zt.erkennbarAn, text, o.nenntSich) } : { art: 'erkennbar-leer' },
+      );
       const n = o.naehe.get(zt.id);
       if (n) g.push({ art: 'aehnlich', anzahl: n.anzahl, sehr: n.sehr, beste: n.beste });
       // Noch keine Mappe dieses Typs (#1673): höchstens „wahrscheinlich“.

@@ -56,7 +56,8 @@ export function liesSchwelle(v: unknown): number {
  * - `ueberschrift-fehlt`: Der Name des Typs steht nicht als Überschrift im Dokument.
  * - `merkmal-fehlt`: Der Typ verweist über `feld` auf Mappen vom Typ `typId` (z. B. Konto), aber keine bekannte davon
  *   steht im Dokument (gesucht über „Zum Wiederfinden nutzen“, z. B. IBAN). `pflicht`: Das Feld ist ein Pflichtfeld.
- * - `erkennbar`: Von den Wörtern aus „Woran man ihn erkennt“ stehen `gefunden` von `von` im Dokument.
+ * - `erkennbar`: Von den Angaben aus „Woran man ihn erkennt“ stehen `gefunden` von `von` im Dokument (eine Oder-Liste
+ *   zählt als eine Angabe, #1793); `dokumentart`: Eine der Arten vom Anfang steht als Überschrift im Dokument.
  * - `erkennbar-leer`: „Woran man ihn erkennt“ ist leer.
  * - `aehnlich`: ähnlich zu `anzahl` abgelegten Mappen dieses Typs (nur mit einem Paket für Ähnlichkeit), davon `sehr`
  *   sehr ähnlich (#1672); `beste` ist die größte Ähnlichkeit (0–1).
@@ -66,7 +67,7 @@ export function liesSchwelle(v: unknown): number {
 export type Typgrund =
   | { art: 'ueberschrift-fehlt' }
   | { art: 'merkmal-fehlt'; feld: string; typId: string; pflicht?: boolean }
-  | { art: 'erkennbar'; gefunden: number; von: number }
+  | { art: 'erkennbar'; gefunden: number; von: number; dokumentart?: true }
   | { art: 'erkennbar-leer' }
   | { art: 'aehnlich'; anzahl: number; sehr?: number; beste?: number }
   | { art: 'ohne-beispiele' }
@@ -78,21 +79,78 @@ const FUELLWOERTER = new Set(
     ' ',
   ),
 );
+/** Eine Angabe aus „Woran man ihn erkennt“: eine oder mehrere Möglichkeiten, jede aus einem oder mehreren Wörtern. */
+interface Angabe {
+  moeglich: string[][];
+  /** Aufzählung mit „oder“ ganz vorn: die Arten des Dokuments selbst („Impfpass, Mutterpass oder Untersuchungsheft“). */
+  dokumentart: boolean;
+}
+
+const normKlein = (s: string) => s.toLocaleLowerCase('de-DE');
+/** Wörter ab 4 Buchstaben ohne Füllwörter und reine Zahlen, jedes einmal. */
+const wichtigeWoerter = (s: string) => [
+  ...new Set(s.split(/[^\p{L}\p{N}]+/u).filter((w) => w.length >= 4 && !FUELLWOERTER.has(w) && !/^\d+$/.test(w))),
+];
+
 /**
- * Wörter aus „Woran man ihn erkennt“, die im Dokument stehen (#1645): nur Wörter ab 4 Buchstaben, ohne Füllwörter,
- * jedes einmal; Groß- und Kleinschreibung egal. Nur Zahlen – was im Dokument steht, verlässt die Funktion nicht.
+ * „Woran man ihn erkennt“ in Angaben zerlegen (#1793): Abschnitte trennen „:“, „;“ und „mit“. Steht vorn eine Aufzählung
+ * mit „oder“, ist sie eine Oder-Liste der Dokumentarten und zählt als **eine** Angabe („Ausweis, Reisepass oder
+ * Führerschein“) – ein Dokument enthält naturgemäß nur eine davon. Dahinter ist „IBAN oder Kontonummer“ eine Angabe,
+ * sonst zählt jedes Wort für sich („Kontostand, Buchungen, Saldo“).
  */
-export function erkennbarImText(erkennbarAn: string | undefined, text: string): { gefunden: number; von: number } {
-  const norm = (s: string) => s.toLocaleLowerCase('de-DE');
-  const woerter = [
-    ...new Set(
-      norm(erkennbarAn ?? '')
-        .split(/[^\p{L}\p{N}]+/u)
-        .filter((w) => w.length >= 4 && !FUELLWOERTER.has(w) && !/^\d+$/.test(w)),
-    ),
-  ];
-  const t = norm(text);
-  return { gefunden: woerter.filter((w) => t.includes(w)).length, von: woerter.length };
+function angaben(erkennbarAn: string): Angabe[] {
+  const erg: Angabe[] = [];
+  const gesehen = new Set<string>();
+  const dazu = (a: Angabe) => {
+    const k = JSON.stringify(a.moeglich);
+    if (gesehen.has(k)) return;
+    gesehen.add(k);
+    erg.push(a);
+  };
+  const oder = /\s(?:oder|or)\s/u;
+  const abschnitte = normKlein(erkennbarAn).split(/[:;]|\s(?:mit|with)\s/u);
+  for (const [i, abschnitt] of abschnitte.entries()) {
+    // Vorn: Die ganze Aufzählung sind Arten des Dokuments. Dahinter bindet „oder“ nur seine Nachbarn („Zeitraum, IBAN
+    // oder Kontonummer“ sind zwei Angaben).
+    const teile = i === 0 && oder.test(abschnitt) ? [abschnitt] : abschnitt.split(',');
+    for (const teil of teile) {
+      if (oder.test(teil)) {
+        const moeglich = teil
+          .split(i === 0 ? /,|\s(?:oder|or)\s/u : oder)
+          .map(wichtigeWoerter)
+          .filter((x) => x.length);
+        if (moeglich.length) dazu({ moeglich, dokumentart: i === 0 });
+      } else for (const w of wichtigeWoerter(teil)) dazu({ moeglich: [[w]], dokumentart: false });
+    }
+  }
+  return erg;
+}
+
+/**
+ * Prüft, ob sich das Dokument selbst so nennt (#1793): ob die Dokumentart `art` (klein geschrieben, ein Wort) als
+ * Überschrift steht. Der Server prüft das mit `typAusText` (Zeilenanfang oder Betreff auf der ersten Seite).
+ */
+export type NenntSich = (art: string) => boolean;
+
+/**
+ * Angaben aus „Woran man ihn erkennt“, die im Dokument stehen (#1645, #1793): Wörter ab 4 Buchstaben ohne Füllwörter,
+ * als Wortteil gesucht („Buchung“ trifft „Buchungstag“), Groß- und Kleinschreibung egal. Eine Oder-Liste zählt als eine
+ * Angabe; sie ist gefunden, wenn eine Möglichkeit ganz im Dokument steht (`angaben`). `dokumentart`: Eine der Arten
+ * vom Anfang (ein Wort) steht als Überschrift im Dokument (`nenntSich`) – das Dokument nennt sich selbst so; im
+ * Fließtext („Ihre Bestellung“, „Ihre Kontaktdaten“) zählt sie nur als Angabe. Nur Zahlen – was im Dokument steht,
+ * verlässt die Funktion nicht.
+ */
+export function erkennbarImText(
+  erkennbarAn: string | undefined,
+  text: string,
+  nenntSich?: NenntSich,
+): { gefunden: number; von: number; dokumentart?: true } {
+  const liste = angaben(erkennbarAn ?? '');
+  const t = normKlein(text);
+  const gefunden = liste.filter((a) => a.moeglich.some((m) => m.every((w) => t.includes(w)))).length;
+  const art =
+    !!nenntSich && liste.some((a) => a.dokumentart && a.moeglich.some((m) => m.length === 1 && t.includes(m[0]) && nenntSich(m[0])));
+  return { gefunden, von: liste.length, ...(art ? { dokumentart: true as const } : {}) };
 }
 
 /** Wie gut passt „Woran man ihn erkennt“? Ab der Hälfte der Wörter gut, unter 30 % kaum (#1645, #1672). */
@@ -437,15 +495,22 @@ export function aehnlichkeitJeTyp(liste: ReadonlyArray<{ typ: string; aehnlichke
   return erg;
 }
 
-/** Woran man ihn erkennt (#1673): ab so vielen Wörtern und diesem Anteil ein eigener Beleg, höchstens so sicher. */
+/** Woran man ihn erkennt (#1673): ab so vielen Angaben und diesem Anteil ein eigener Beleg, höchstens so sicher. */
 const ERKENNBAR_WOERTER = 2;
 const ERKENNBAR_ANTEIL = 0.4;
 const ERKENNBAR_HOECHSTENS = 0.5;
+/** Nennt sich das Dokument selbst wie eine der Arten vom Anfang (#1793), ist das allein ein Beleg, so sicher. */
+const ERKENNBAR_DOKUMENTART = 0.3;
 
-/** Sicherheit des Belegs „Woran man ihn erkennt“ (#1673); 0 = kein Beleg. */
-export function erkennbarSicherheit(gefunden: number, von: number): number {
-  if (!von || gefunden < ERKENNBAR_WOERTER || gefunden / von < ERKENNBAR_ANTEIL) return 0;
-  return Math.round(Math.min(ERKENNBAR_HOECHSTENS, 0.1 + 0.5 * (gefunden / von)) * 100) / 100;
+/**
+ * Sicherheit des Belegs „Woran man ihn erkennt“ (#1673); 0 = kein Beleg. Mehrere Angaben und ein guter Anteil – oder
+ * allein eine der Dokumentarten vom Anfang als Überschrift im Dokument (#1793, „Impfpass“ beim Gesundheitspass).
+ */
+export function erkennbarSicherheit(gefunden: number, von: number, dokumentart = false): number {
+  if (!von) return 0;
+  const s = Math.min(ERKENNBAR_HOECHSTENS, 0.1 + 0.5 * (gefunden / von));
+  if (gefunden >= ERKENNBAR_WOERTER && gefunden / von >= ERKENNBAR_ANTEIL) return Math.round(s * 100) / 100;
+  return dokumentart ? ERKENNBAR_DOKUMENTART : 0;
 }
 
 /** Absender (#1680): Post desselben Absenders zählt höchstens so viel – ein Hinweis, kein Beweis. */
@@ -472,7 +537,8 @@ const GEGEN_FAKTOR = 0.8;
 export function gegenanzeichen(g: readonly Typgrund[]): { zahl: number; pflicht: boolean } {
   const pflicht = g.some((x) => x.art === 'merkmal-fehlt' && x.pflicht);
   const ueberschrift = g.some((x) => x.art === 'ueberschrift-fehlt');
-  const kaum = g.some((x) => x.art === 'erkennbar' && x.von >= 3 && erkennbarStufe(x.gefunden, x.von) === 'kaum');
+  // Nennt sich das Dokument selbst wie eine der Arten (#1793), spricht der kleine Anteil nicht dagegen.
+  const kaum = g.some((x) => x.art === 'erkennbar' && !x.dokumentart && x.von >= 3 && erkennbarStufe(x.gefunden, x.von) === 'kaum');
   return { zahl: [pflicht, ueberschrift, kaum].filter(Boolean).length, pflicht };
 }
 
