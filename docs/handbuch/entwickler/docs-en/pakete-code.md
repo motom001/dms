@@ -1314,7 +1314,7 @@ code:
 
 If the answer is invalid or no entry is left, Ablago shows "*Package* didn’t deliver anything usable"; an error code or no answer after **45 s**: "*Package* didn’t answer". In both cases the other sources apply. What was dropped is in the log with the reason, without values; the Workbench only shows "Folder type suggested" and the length for the package.
 
-**Combined:** per type, Ablago combines the confidence of all sources (1 − Π(1 − s), at most 0.95 per source; the heading counts 0.6). Built in are also the **sender** (#1680: in which types the post of the recognised sender was filed so far, at most 0.7) and **How to recognise it** (#1673: from two words and 40 % of them in the document, at most 0.5). From 0.3 the best type is the suggestion.
+**Combined:** per type, Ablago combines the confidence of all sources (1 − Π(1 − s), at most 0.95 per source; the heading counts 0.6). Built in are also the **sender** (#1680: in which types the post of the recognised sender was filed so far, at most 0.7) and **How to recognise it** (#1673: from two items and 40 % of them in the document, at most 0.5; a list joined with “oder” counts as one item, and if the document calls itself like one of the document kinds at the start, as a heading, that alone gives 0.3, #1793). From 0.3 the best type is the suggestion.
 
 **Closeness instead of quantity (#1672):** Ablago itself limits the evidence of a package with `aehnliche`: per type only similar folders from 0.5 count, at most the three closest, weighted by their similarity; if the closest folder of a type is not very similar (below 0.8), the limit drops. Ten moderately similar bank statements thus don't make "sure".
 
