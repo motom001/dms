@@ -179,6 +179,11 @@ export function TippsRechts({ z, schluessel }: { z: TippsZustand; schluessel?: s
 }
 
 const LEER: TippDaten = { text: '', bereich: 'mappen', fuer: 'lesen' };
+/**
+ * Gehört der Mappentyp zum Ziel (#1534)? Ja, außer ein gespeicherter Tipp verbindet einen Typ mit einer Stelle der
+ * Oberfläche (nicht `mappe.…`) – dann steht der Typ wie bisher bei „Für wen“.
+ */
+const typAmZiel = (d: TippDaten) => !(d.typ && d.ziel && !/^mappe\./.test(d.ziel));
 /** Wohin der Satz führt: eine Stelle, ein Rundgang oder eine Handbuchseite (#1524). */
 type ZielArt = 'stelle' | 'rundgang' | 'handbuch';
 const artVon = (x: TippDaten): ZielArt => (x.rundgang ? 'rundgang' : x.handbuch ? 'handbuch' : 'stelle');
@@ -327,7 +332,7 @@ function TippFormular({ z, stand, tipp }: { z: TippsZustand; stand: WerkbankTipp
             </select>
           </Feld>
         )}
-        <FuerWen d={d} stand={stand} setze={setze} feldFehler={feldFehler} typAmZiel={art === 'stelle'} />
+        <FuerWen d={d} stand={stand} setze={setze} feldFehler={feldFehler} stelle={art === 'stelle'} />
         {tipp?.funktion && <p className="leise klein">{t('werkbank.tipps.ui.funktion', { funktion: tipp.funktion })}</p>}
         {ohneFeld.length > 0 && (
           <div className="hinweis schlecht">
@@ -401,27 +406,28 @@ function FuerWen({
   stand,
   setze,
   feldFehler,
-  typAmZiel,
+  stelle,
 }: {
   d: TippDaten;
   stand: WerkbankTippsStand;
   setze(x: Partial<TippDaten>): void;
   feldFehler(feld: string): string | undefined;
-  typAmZiel: boolean;
+  stelle: boolean;
 }) {
+  const amZiel = stelle && typAmZiel(d);
   const typ = stand.typen.find((x) => x.kennung === d.typ);
   return (
     <>
       <Feld
         beschriftung={t('werkbank.tipps.ui.fuer')}
         fehler={feldFehler('fuer')}
-        hinweis={typAmZiel && d.typ ? t('werkbank.tipps.ui.typ.wegen-ziel', { typ: typ?.name ?? d.typ }) : undefined}>
+        hinweis={amZiel && d.typ ? t('werkbank.tipps.ui.typ.wegen-ziel', { typ: typ?.name ?? d.typ }) : undefined}>
         <select value={d.fuer} onChange={(e) => setze({ fuer: e.target.value === 'verwalten' ? 'verwalten' : 'lesen' })}>
           <option value="lesen">{t('werkbank.tipps.ui.fuer.lesen')}</option>
           <option value="verwalten">{t('werkbank.tipps.ui.fuer.verwalten')}</option>
         </select>
       </Feld>
-      {!typAmZiel && (
+      {!amZiel && (
         <TypWahl
           d={d}
           stand={stand}
@@ -479,7 +485,9 @@ function ZielWahl({
         beschriftung={t('werkbank.tipps.ui.ziel.typ')}
         hinweis={t('werkbank.tipps.ui.ziel.typ.hinweis')}
         fehler={feldFehler('typ')}
-        setze={(x) => setze(d.ziel && /^mappe\.(feld|register):/.test(d.ziel) ? { ...x, ziel: undefined } : x)}
+        wert={typAmZiel(d) ? d.typ : undefined}
+        // Ein anderer Typ leert ein Feld- oder Register-Ziel des alten und eine Stelle der Oberfläche.
+        setze={(x) => setze(d.ziel && !/^mappe\.[^:]*$/.test(d.ziel) ? { ...x, ziel: undefined } : x)}
       />
       <Feld
         beschriftung={t('werkbank.tipps.ui.ziel')}
@@ -496,7 +504,13 @@ function ZielWahl({
             {t('werkbank.rundgaenge.ui.ziel-zeigen')}
           </Knopf>
         }>
-        <select value={d.ziel ?? ''} onChange={(e) => setze({ ziel: e.target.value || undefined })}>
+        <select
+          value={d.ziel ?? ''}
+          onChange={(e) => {
+            const ziel = e.target.value || undefined;
+            // Eine Stelle der Oberfläche führt in keine Mappe: Sie leert den Typ am Ziel.
+            setze(ziel && !/^mappe\./.test(ziel) && typAmZiel(d) ? { ziel, typ: undefined } : { ziel });
+          }}>
           <option value="">{t('werkbank.tipps.ui.ziel.waehlen')}</option>
           {d.ziel && !stellen.some((a) => a.anker === d.ziel) && !(typ && /^mappe\.(feld|register):/.test(d.ziel)) && (
             <option value={d.ziel}>{d.ziel}</option>
@@ -534,6 +548,7 @@ function TypWahl({
   stand,
   setze,
   leer,
+  wert = d.typ,
   beschriftung,
   hinweis,
   fehler,
@@ -542,13 +557,15 @@ function TypWahl({
   stand: WerkbankTippsStand;
   setze(x: Partial<TippDaten>): void;
   leer: string;
+  /** Angezeigter Wert, wenn er vom gespeicherten abweicht (#1534: Typ steht bei „Für wen“). */
+  wert?: string;
   beschriftung: string;
   hinweis?: string;
   fehler?: string;
 }) {
   return (
     <Feld beschriftung={beschriftung} hinweis={hinweis} fehler={fehler} optional>
-      <select value={d.typ ?? ''} onChange={(e) => setze({ typ: e.target.value || undefined })}>
+      <select value={wert ?? ''} onChange={(e) => setze({ typ: e.target.value || undefined })}>
         <option value="">{leer}</option>
         {stand.typen.map((x) => (
           <option key={x.kennung} value={x.kennung}>
