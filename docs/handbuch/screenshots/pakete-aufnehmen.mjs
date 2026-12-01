@@ -239,12 +239,14 @@ async function main() {
     const kandidaten = (p.inhalt.mappentypen ?? []).map((m) => typen.find((t) => t.schluessel === `${id}:${m.schluessel}`)).filter(Boolean);
     let fertig = false;
     for (const t of kandidaten) {
+      // Die Beispiel-Mappen dieses Typs; die mit den meisten Werten zeigt am meisten.
+      const mappen = await api('GET', `/api/mappen?typ=${encodeURIComponent(t.id)}`);
+      if (!Array.isArray(mappen) || mappen.length === 0) continue;
+      const werte = (m) => Object.values(m.werte ?? {}).filter((x) => x !== null && x !== '' && !(Array.isArray(x) && !x.length)).length;
+      const mappe = [...mappen].sort((a, b) => werte(b) - werte(a))[0];
       await geheZu(`/ablage/${t.id}`);
-      const zeile = s.locator(`a[href^="/ablage/${t.id}/"]`).first();
-      if (!(await zeile.isVisible().catch(() => false))) continue;
       await s.screenshot({ path: join(ZIEL, `${id}-liste.png`) });
-      const href = await zeile.getAttribute('href');
-      await geheZu(href);
+      await geheZu(`/ablage/${t.id}/${mappe.id}`);
       await s.screenshot({ path: join(ZIEL, `${id}.png`) });
       index.pakete[id] = { version: p.version, mappentyp: t.name, bilder: [`${id}.png`, `${id}-liste.png`] };
       console.log(`  ${id} ${p.version}: ${t.name}`);
