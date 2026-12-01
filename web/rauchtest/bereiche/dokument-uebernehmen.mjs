@@ -200,6 +200,47 @@ rauchtest(
   },
 );
 
+// #1690: Treffer unter „Vorhandene Mappe“ je Mappentyp, Stammdaten zuerst, je Typ drei und „Weitere anzeigen (…)“.
+rauchtest('Dokument übernehmen: Treffer nach Art gruppiert, Stammdaten zuerst (#1690)', { als: LENA }, async (s) => {
+  const verwaltung = await sitzung(LENA);
+  await api('POST', '/api/konto/verwaltung', { cookie: verwaltung, body: { passwort: LENA.passwort } });
+  const typ = async (name, felder) =>
+    (
+      await api('POST', '/api/typen', {
+        cookie: verwaltung,
+        body: { name, titelVorlage: '{name}', felder: [{ key: 'name', label: 'Name', typ: 'text', pflicht: true }, ...felder] },
+      })
+    ).daten;
+  // Auf die Bank zeigen zwei andere Typen (Depot und Auszug) – sie zählt als Stammdaten.
+  const bank = await typ('Rauchbank');
+  const verweis = { key: 'bank', label: 'Bank', typ: 'referenz', zielTypen: [bank.id] };
+  const depot = await typ('Rauchdepot', [verweis]);
+  const auszug = await typ('Rauchauszug', [verweis]);
+  const lege = (typId, titel) => api('POST', '/api/mappen', { cookie: verwaltung, body: { typId, werte: { name: titel } } });
+  for (let i = 1; i <= 5; i++) await lege(auszug.id, `Zebrabank Auszug ${i}`);
+  await lege(depot.id, 'Zebrabank Depot');
+  await lege(bank.id, 'Zebrabank');
+  const brief = await eigenePost('Brief Zebrabank Beispiel', ['Brief Zebrabank Beispiel']);
+  await s.goto(BASIS + `/ablage/eingang/${brief.id}`);
+  await s.waitForURL(new RegExp(`/${brief.id}/uebernehmen$`));
+  const mappe = s.getByRole('region', { name: 'Mappe' });
+  await mappe.getByRole('radio', { name: 'Vorhandene Mappe' }).click();
+  await mappe.getByRole('combobox', { name: 'Mappe suchen …' }).fill('Zebrabank');
+  const liste = mappe.getByRole('listbox');
+  await liste.getByRole('group', { name: 'Rauchauszug (5)' }).waitFor();
+  // Die Bank steht ganz oben, vor Depot und Auszügen; von den Auszügen drei und „Weitere anzeigen (2)“.
+  const gruppen = await liste.getByRole('group').evaluateAll((l) => l.map((x) => x.getAttribute('aria-label')));
+  assert.deepEqual(gruppen.slice(0, 1), ['Rauchbank (1)'], `Stammdaten zuerst: ${gruppen.join(', ')}`);
+  assert.ok(gruppen.indexOf('Rauchbank (1)') < gruppen.indexOf('Rauchauszug (5)'));
+  assert.equal(await liste.getByRole('group', { name: 'Rauchauszug (5)' }).getByRole('option').count(), 4);
+  // Tastatur: Pfeil nach unten läuft über alle sichtbaren Treffer; Enter auf „Weitere anzeigen“ klappt die Gruppe auf.
+  await liste.getByRole('option', { name: 'Weitere anzeigen (2)' }).click();
+  assert.equal(await liste.getByRole('group', { name: 'Rauchauszug (5)' }).getByRole('option').count(), 5);
+  await s.keyboard.press('ArrowDown');
+  await s.keyboard.press('Enter');
+  await mappe.getByRole('button', { name: 'Zu „Zebrabank“ legen' }).waitFor();
+});
+
 /** Die drei Wahlen auf „Dokument übernehmen“ (#1217) und worauf je Wahl gewartet wird. */
 const UEBERNEHMEN_WAHLEN = [
   ['Neue Mappe', (m) => m.getByRole('combobox', { name: 'Mappentyp suchen …' }).waitFor()],

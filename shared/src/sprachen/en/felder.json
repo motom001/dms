@@ -57,6 +57,8 @@
   "wartung.spalte.grund": "What doesn’t match",
   "paket.formate": "Format or limits: {felder}",
   "auswahl.lade": "Loading …",
+  "auswahl.weitere": "Show more ({zahl})",
+  "auswahl.gruppe-anzahl": "{gruppe} ({zahl})",
   "verweis.gewaehlt": "Selected folders",
   "verweis.suchen": "Find {typ} …",
   "verweis.leer": "No folder in “{typ}” yet.",

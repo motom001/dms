@@ -57,6 +57,8 @@
   "wartung.spalte.grund": "Was nicht passt",
   "paket.formate": "Format bzw. Grenzen: {felder}",
   "auswahl.lade": "Lade …",
+  "auswahl.weitere": "Weitere anzeigen ({zahl})",
+  "auswahl.gruppe-anzahl": "{gruppe} ({zahl})",
   "verweis.gewaehlt": "Gewählte Mappen",
   "verweis.suchen": "{typ} suchen …",
   "verweis.leer": "Noch keine Mappe in „{typ}“.",

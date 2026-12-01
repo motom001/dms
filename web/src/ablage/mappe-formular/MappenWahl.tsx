@@ -70,6 +70,11 @@ export interface MappenWahlProps {
    * Ist sie eingestellt, gilt sie auch bei mehreren Zieltypen – „zuletzt geöffnet zuerst“ (#1036) nur ohne Einstellung.
    */
   reihenfolge?: FeldDef['auswahlReihenfolge'];
+  /**
+   * Zuordnen (#1690): je Mappentyp höchstens so viele Treffer, darunter „Weitere anzeigen (Anzahl)“; die Überschrift
+   * nennt die Anzahl, wenn `quelle` sie je Typ liefert. Die Reihenfolge der Gruppen ist die von `ziele`.
+   */
+  jeGruppe?: number;
 }
 
 /* ---------- Auswahl verwiesener Mappen (mit Suche statt langer Klappliste) ---------- */
@@ -84,7 +89,17 @@ export function MappenWahlKern(p: MappenWahlProps) {
   const zuletzt = useZuletzt(mehrere, offen, p.reihenfolge);
   useFehlendeTitel(gewaehlt, bekannt, merke);
   const quelle = p.quelle;
-  const { treffer, gesamt } = useTreffer({ offen, eingabe, ziel, sicht, eigeneText, quelle, mehrere, alleIds, reihenfolge: p.reihenfolge });
+  const { treffer, gesamt, jeTyp } = useTreffer({
+    offen,
+    eingabe,
+    ziel,
+    sicht,
+    eigeneText,
+    quelle,
+    mehrere,
+    alleIds,
+    reihenfolge: p.reihenfolge,
+  });
   // Passen die gewählten Mappen noch zu den Werten dieser Mappe (#173, #886)? Hinweis mit Grund (#887) schon vor dem Speichern.
   const { unpassend, gruende } = useLivePruefung(p, gewaehlt.join(','), eigeneText);
 
@@ -143,7 +158,7 @@ export function MappenWahlKern(p: MappenWahlProps) {
       ohneSuche={!zeigeSuche}
       vorschlaege={treffer === null ? null : vorschlaegeVon(auswahl, mehrere ? alle : null, ziel)}
       leerText={leerVon(text, mehrere ? null : ziel, p.leer ?? leerStandard(!!ebene, namen))}
-      fuss={fussVon(gesamt, treffer)}
+      {...gruppenLage(p.jeGruppe, alle, jeTyp, fussVon(gesamt, treffer))}
       anlegen={anlegenListe(anlegbar, text, gesperrt)}
       legeAn={(tid) => {
         const x = anlegbar.find((y) => y.id === tid);
@@ -303,6 +318,18 @@ function auswahlLage({
   const auswahl = mehrere ? moeglich.flatMap((typ) => roh.filter((m) => m.typId === typ.id).sort((a, b) => rang(a.id) - rang(b.id))) : roh;
   return { moeglich, auswahl };
 }
+
+/**
+ * Zuordnen (#1690): je Typ höchstens `jeGruppe` Treffer und die Anzahl je Typ (nach Typnamen, wie die Gruppen heißen);
+ * „Weitere anzeigen (…)“ ersetzt dann den Fuß „… insgesamt“. Ohne `jeGruppe` nur der Fuß.
+ */
+const gruppenLage = (jeGruppe: number | undefined, alle: Mappentyp[], jeTyp: Record<string, number> | undefined, fuss: ReactNode) =>
+  jeGruppe
+    ? {
+        jeGruppe,
+        gruppenAnzahl: alle.length > 1 && jeTyp ? Object.fromEntries(alle.map((x) => [typName(x), jeTyp[x.id] ?? 0])) : undefined,
+      }
+    : { fuss };
 
 /** Vorschläge in der Klappliste; bei mehreren Zieltypen (`alle`) je Typ eine Gruppe. */
 const vorschlaegeVon = (auswahl: Mappe[], alle: Mappentyp[] | null, ziel: Mappentyp) =>

@@ -21,15 +21,32 @@ export interface Vorschlag {
   gruppe?: string;
 }
 
-/** Vorschläge nach Gruppe, in der Reihenfolge ihres ersten Auftretens; ohne Gruppen eine einzige ohne Namen. */
-function gruppiert(v: Vorschlag[]): Array<{ name: string | null; eintraege: Vorschlag[] }> {
-  if (!v.some((x) => x.gruppe)) return [{ name: null, eintraege: v }];
+/** Eine Gruppe der Liste; `mehr` (#1690): so viele Treffer sind zugeklappt – dafür steht „Weitere anzeigen (…)“ darunter. */
+interface Gruppe {
+  name: string | null;
+  eintraege: Vorschlag[];
+  anzahl?: number;
+  mehr: number;
+}
+
+/**
+ * Vorschläge nach Gruppe, in der Reihenfolge ihres ersten Auftretens; ohne Gruppen eine einzige ohne Namen. Mit
+ * `jeGruppe` (#1690) zeigt eine zugeklappte Gruppe nur so viele Einträge, `mehr` zählt den Rest (aus `anzahl`, sonst
+ * aus den geladenen).
+ */
+function gruppiert(v: Vorschlag[], o: { jeGruppe?: number; anzahl?: Record<string, number>; auf?: string[] } = {}): Gruppe[] {
+  if (!v.some((x) => x.gruppe)) return [{ name: null, eintraege: v, mehr: 0 }];
   const aus = new Map<string, Vorschlag[]>();
   for (const x of v) {
     const g = x.gruppe ?? '';
     aus.set(g, [...(aus.get(g) ?? []), x]);
   }
-  return [...aus].map(([name, eintraege]) => ({ name: name || null, eintraege }));
+  return [...aus].map(([name, alle]) => {
+    const anzahl = o.anzahl?.[name];
+    const zu = !!o.jeGruppe && !o.auf?.includes(name) && alle.length > o.jeGruppe;
+    const eintraege = zu ? alle.slice(0, o.jeGruppe) : alle;
+    return { name: name || null, eintraege, anzahl, mehr: zu ? Math.max(anzahl ?? 0, alle.length) - eintraege.length : 0 };
+  });
 }
 
 export interface MehrfachauswahlProps {
@@ -62,6 +79,13 @@ export interface MehrfachauswahlProps {
   entferne(id: string): void;
   /** Suchfeld ausblenden (Einzelwahl mit gesetztem Wert). */
   ohneSuche?: boolean;
+  /**
+   * Je Gruppe höchstens so viele Vorschläge (#1690); darunter „Weitere anzeigen (Anzahl)“, das die Gruppe aufklappt –
+   * wie eine Option mit Pfeiltasten und Enter erreichbar. Neue Eingabe klappt wieder zu.
+   */
+  jeGruppe?: number;
+  /** Treffer je Gruppe insgesamt (#1690): Die Überschrift nennt sie, und Bildschirmleser sagen Gruppe und Anzahl an. */
+  gruppenAnzahl?: Record<string, number>;
   /** Unter der Auswahl, z. B. die Meldung „… angelegt“. */
   darunter?: ReactNode;
   className?: string;
@@ -69,8 +93,8 @@ export interface MehrfachauswahlProps {
   imFluss?: boolean;
 }
 
-/** Eine Option der Liste: Vorschlag oder Eintrag zum Anlegen. */
-type Option = { id: string; neu: boolean };
+/** Eine Option der Liste: Vorschlag, Eintrag zum Anlegen oder „Weitere anzeigen“ einer Gruppe (#1690, id = Gruppe). */
+type Option = { id: string; art: 'wahl' | 'neu' | 'mehr' };
 
 /**
  * Aktive Option für die Tastatur (#1288): Pfeiltasten wandern durch Vorschläge und Anlegen-Einträge, Enter wählt die
@@ -93,31 +117,33 @@ function useAktiv(optionen: Option[], listeId: string) {
 /** Die Vorschlagsliste: Vorschläge (in Gruppen), „Nicht gefunden“, der Fuß und zuletzt die Einträge zum Anlegen. */
 function Liste({
   p,
+  gruppen,
   listeId,
   aktiv,
   optionId,
   nimm,
 }: {
   p: MehrfachauswahlProps;
+  gruppen: Gruppe[];
   listeId: string;
   aktiv: number;
   optionId(i: number): string;
   nimm(o: Option): void;
 }) {
   let i = 0;
-  const option = (v: Vorschlag, neu: boolean) => {
+  const option = (v: Vorschlag, art: Option['art']) => {
     const nr = i++;
     return (
       <button
-        key={`${neu ? 'n' : 'v'}${v.id}`}
+        key={`${art}${v.id}`}
         id={optionId(nr)}
         type="button"
         role="option"
         tabIndex={-1}
         aria-selected={nr === aktiv}
-        className={[s.option, neu && s.neu, nr === aktiv && 'an'].filter(Boolean).join(' ')}
+        className={[s.option, art === 'neu' && s.neu, art === 'mehr' && s.mehr, nr === aktiv && 'an'].filter(Boolean).join(' ')}
         onMouseDown={(e) => e.preventDefault()}
-        onClick={() => nimm({ id: v.id, neu })}>
+        onClick={() => nimm({ id: v.id, art })}>
         {v.text}
       </button>
     );
@@ -129,23 +155,25 @@ function Liste({
       ) : (
         <>
           {!p.vorschlaege.length && <p className="leise klein">{p.leerText}</p>}
-          {gruppiert(p.vorschlaege).map((g, j) => {
-            const knoepfe = g.eintraege.map((v) => option(v, false));
+          {gruppen.map((g, j) => {
+            const knoepfe = g.eintraege.map((v) => option(v, 'wahl'));
+            if (g.mehr) knoepfe.push(option({ id: g.name ?? '', text: t('felder.auswahl.weitere', { zahl: g.mehr }) }, 'mehr'));
+            const titel = g.anzahl === undefined ? g.name : t('felder.auswahl.gruppe-anzahl', { gruppe: g.name ?? '', zahl: g.anzahl });
             return g.name === null ? (
               <span key={j} className="wahlgruppe-ohne">
                 {knoepfe}
               </span>
             ) : (
-              <div key={j} role="group" aria-label={g.name} className="wahlgruppe">
+              <div key={j} role="group" aria-label={titel ?? undefined} className="wahlgruppe">
                 <p className="wahlgruppe-titel" aria-hidden="true">
-                  {g.name}
+                  {titel}
                 </p>
                 {knoepfe}
               </div>
             );
           })}
           {p.vorschlaege.length > 0 && p.fuss}
-          {(p.anlegen ?? []).map((v) => option(v, true))}
+          {(p.anlegen ?? []).map((v) => option(v, 'neu'))}
         </>
       )}
     </div>
@@ -219,7 +247,8 @@ function useFokusNachEntfernen(eingabe: RefObject<HTMLInputElement | null>) {
  * - Ohne Treffer steht oben leise `leerText`; die Einträge zum Anlegen (`anlegen`) stehen immer zuletzt.
  * - Die gewählten Einträge stehen **unter** dem Suchfeld, je mit einem kleinen Knopf ✕. So bleibt das Suchfeld direkt
  *   unter der Beschriftung und auf einer Höhe mit Nachbarfeldern. Nach ✕ steht der Fokus im Suchfeld.
- * - Vorschläge mit `gruppe` (#1036, z. B. je Mappentyp) stehen unter einer Überschrift; die Liste nennt keine Anzahl.
+ * - Vorschläge mit `gruppe` (#1036, z. B. je Mappentyp) stehen unter einer Überschrift; die Liste nennt keine Anzahl –
+ *   außer mit `gruppenAnzahl` (#1690). Mit `jeGruppe` zeigt jede Gruppe nur so viele, darunter „Weitere anzeigen (…)“.
  * - Die Vorschläge klappen nach der Regel der Menüs auf (#1670, `aufklapplage`): nach unten, wenn dort Platz ist, sonst
  *   nach oben; höchstens 280 px hoch und im sichtbaren Teil der Spalte, der Rest rollt in der Liste. Sie bleiben am Feld
  *   und rollen mit ihm. Tastatur und Bildschirmleser wie gehabt.
@@ -235,13 +264,16 @@ export function Mehrfachauswahl(p: MehrfachauswahlProps) {
   const eingabeRef = useRef<HTMLInputElement>(null);
   const wahlRef = useRef<HTMLDivElement>(null);
   useVorschlagLage(offen && !p.ohneSuche && !p.imFluss, wahlRef);
-  const optionen: Option[] =
-    vorschlaege === null
-      ? []
-      : [
-          ...gruppiert(vorschlaege).flatMap((g) => g.eintraege.map((v) => ({ id: v.id, neu: false }))),
-          ...(p.anlegen ?? []).map((v) => ({ id: v.id, neu: true })),
-        ];
+  // Aufgeklappte Gruppen (#1690); neue Eingabe klappt wieder zu.
+  const [auf, setAuf] = useState<string[]>([]);
+  const gruppen = vorschlaege === null ? [] : gruppiert(vorschlaege, { jeGruppe: p.jeGruppe, anzahl: p.gruppenAnzahl, auf });
+  const optionen: Option[] = [
+    ...gruppen.flatMap((g) => [
+      ...g.eintraege.map((v): Option => ({ id: v.id, art: 'wahl' })),
+      ...(g.mehr ? [{ id: g.name ?? '', art: 'mehr' as const }] : []),
+    ]),
+    ...(vorschlaege === null ? [] : (p.anlegen ?? []).map((v): Option => ({ id: v.id, art: 'neu' }))),
+  ];
   const { aktiv, setAktiv, wandere, optionId } = useAktiv(offen ? optionen : [], listeId);
   const { still, nachEntfernen } = useFokusNachEntfernen(eingabeRef);
   const zu = () => {
@@ -250,8 +282,10 @@ export function Mehrfachauswahl(p: MehrfachauswahlProps) {
     p.schliessen?.();
   };
   const nimm = (o: Option) => {
+    // „Weitere anzeigen“ (#1690): Die Gruppe klappt auf, die aktive Option bleibt an ihrer Stelle (dann der nächste Treffer).
+    if (o.art === 'mehr') return setAuf((a) => [...a, o.id]);
     setAktiv(-1);
-    if (o.neu) {
+    if (o.art === 'neu') {
       setOffen(false);
       p.legeAn?.(o.id);
     } else p.waehle(o.id);
@@ -271,7 +305,7 @@ export function Mehrfachauswahl(p: MehrfachauswahlProps) {
       else wandere(e.key === 'ArrowDown' ? 1 : -1);
     } else if (e.key === 'Enter') {
       e.preventDefault();
-      const erster = optionen.find((o) => !o.neu);
+      const erster = optionen.find((o) => o.art === 'wahl');
       if (aktiv >= 0) nimm(optionen[aktiv]);
       else if (erster) nimm(erster);
     }
@@ -305,11 +339,12 @@ export function Mehrfachauswahl(p: MehrfachauswahlProps) {
             onChange={(e) => {
               p.setEingabe(e.target.value);
               setAktiv(-1);
+              setAuf([]);
               setOffen(true);
             }}
             onKeyDown={taste}
           />
-          {offen && <Liste p={p} listeId={listeId} aktiv={aktiv} optionId={optionId} nimm={nimm} />}
+          {offen && <Liste p={p} gruppen={gruppen} listeId={listeId} aktiv={aktiv} optionId={optionId} nimm={nimm} />}
         </div>
       )}
       <Gewaehlt

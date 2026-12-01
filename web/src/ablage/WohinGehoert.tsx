@@ -12,6 +12,7 @@ import { FEIN_ZIEL } from '../werkbank/uebersicht/Feinabstimmung';
 import { titelOder } from '../seiten';
 import { t } from '../sprache';
 import { MappenWahl } from './MappeFormular';
+import { stammdatenZuerst } from './stammdaten';
 import { belegText, WieSicher } from './WieSicher';
 
 /**
@@ -31,6 +32,9 @@ export interface MappenVorschlag {
 
 /** Höchstens so viele Vorschläge als Chips (Vorgabe Thomas: immer die besten drei). */
 const CHIPS = 3;
+/** Zuordnen (#1690): je Mappentyp so viele Treffer, darunter „Weitere anzeigen (…)“; geladen werden bis zu `JE_TYP_LADEN`. */
+const JE_GRUPPE = 3;
+const JE_TYP_LADEN = 10;
 /** Kurzansicht einer vorhandenen Mappe: so viele gefüllte Felder. */
 const KURZ_FELDER = 4;
 /** Felder, die sich in einer Zeile nicht sinnvoll zeigen lassen. */
@@ -213,6 +217,10 @@ function TypBelege({ e, vorgeschlagen, bezuege }: { e: Einschaetzung; vorgeschla
  * Vorhandene Mappe: „Mappe suchen …“ über alle Mappentypen, in die Dokumente passen – ohne vorherige Typwahl; als
  * Chips die Mappen, die die Erkennung im Brief wiedergefunden hat (Absender, Vertrags- oder Kundennummer). Nach der
  * Wahl eine Kurzansicht der Mappe.
+ *
+ * Die Treffer stehen je Mappentyp unter einer Überschrift mit Anzahl (#1690), Stammdaten (Organisation, Person, Konto,
+ * Vertrag …) vor Belegen, je Typ drei und darunter „Weitere anzeigen (…)“. So geht die Bank nicht unter 200
+ * Kontoauszügen unter.
  */
 export function VorhandeneMappeWahl({
   ziele,
@@ -229,13 +237,19 @@ export function VorhandeneMappeWahl({
   bekannt: Bezuege;
   merke(id: string, b: { titel: string; typId: string }): void;
 }) {
-  const zieleKey = ziele.map((x) => x.id).join(',');
-  // Eine Anfrage über alle Typen (erweiterte Suche ohne Bedingungen); nur Typen, in die Dokumente passen.
+  const d = useDaten();
+  const geordnet = stammdatenZuerst(ziele, d.typen);
+  const zieleKey = geordnet.map((x) => x.id).join(',');
+  // Je Typ eine Seite (#1690), damit jeder Typ seine Treffer und seine Anzahl bekommt; nur Typen, in die Dokumente passen.
   const quelle = useCallback(
     async (suche: string) => {
-      const r = await mappenApi.seite('suche', 0, 30, suche, { link: '' });
-      const erlaubt = new Set(zieleKey.split(','));
-      return { mappen: r.mappen.filter((m) => erlaubt.has(m.typId)), gesamt: r.gesamt };
+      const ids = zieleKey.split(',').filter(Boolean);
+      const seiten = await Promise.all(ids.map((id) => mappenApi.seite(`typ:${id}`, 0, JE_TYP_LADEN, suche)));
+      return {
+        mappen: seiten.flatMap((r) => r.mappen),
+        gesamt: seiten.reduce((n, r) => n + r.gesamt, 0),
+        jeTyp: Object.fromEntries(ids.map((id, i) => [id, seiten[i].gesamt])),
+      };
     },
     [zieleKey],
   );
@@ -253,8 +267,9 @@ export function VorhandeneMappeWahl({
     <div className="ue-wahl">
       <MappenWahl
         id="ue-vorhanden"
-        ziel={ziele[0]}
-        ziele={ziele}
+        ziel={geordnet[0]}
+        ziele={geordnet}
+        jeGruppe={JE_GRUPPE}
         mehrfach={false}
         wert={wahl || undefined}
         bekannt={bekannt}
