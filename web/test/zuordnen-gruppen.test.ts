@@ -124,7 +124,7 @@ describe('Zuordnen: Stammdaten zuerst (#1690)', () => {
 });
 
 describe('Zuordnen: Was hängt daran? (#1691)', async () => {
-  const { nachbarnVon } = await import(WEB + 'ablage/WasHaengtDaran.tsx');
+  const { nachbarnVon } = await import(WEB + 'ablage/stammdaten.ts');
   const typ = (id: string, verweise: string[] = []) => ({
     id,
     name: id,
