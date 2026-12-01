@@ -122,3 +122,44 @@ describe('Zuordnen: Stammdaten zuerst (#1690)', () => {
     );
   });
 });
+
+describe('Zuordnen: Was hängt daran? (#1691)', async () => {
+  const { nachbarnVon } = await import(WEB + 'ablage/WasHaengtDaran.tsx');
+  const typ = (id: string, verweise: string[] = []) => ({
+    id,
+    name: id,
+    felder: verweise.map((z) => ({ key: z, label: z, typ: 'referenz', zielTypen: [z] })),
+    register: [],
+  });
+  const alle = [
+    typ('organisation'),
+    typ('konto', ['organisation']),
+    typ('vertrag', ['organisation']),
+    typ('kontoauszug', ['konto']),
+    typ('ort'),
+  ];
+  const ziele = alle.filter((x) => x.id !== 'ort');
+  const konto = {
+    mappe: { id: 'k1', typId: 'konto', werte: { organisation: 'o1' } },
+    bezuege: { o1: { titel: 'Musterbank', typId: 'organisation' } },
+    rueckverweise: [
+      { quelleId: 'a1', quelleTypId: 'kontoauszug', feldKey: 'konto', titel: 'Auszug 1' },
+      { quelleId: 'a2', quelleTypId: 'kontoauszug', feldKey: 'konto', titel: 'Auszug 2' },
+      { quelleId: 'x', quelleTypId: 'kontoauszug', feldKey: 'konto', titel: '', verborgen: true },
+      { quelleId: 'k1', quelleTypId: 'konto', feldKey: 'selbst', titel: 'selbst' },
+      { quelleId: 'p1', quelleTypId: 'ort', feldKey: 'konto', titel: 'Schrank' },
+    ],
+  };
+  it('Verweise und Rückverweise, ohne sich selbst, ohne nicht lesbare und nur Typen für Dokumente; Stammdaten zuerst, neueste Belege vorn', () => {
+    assert.deepEqual(
+      nachbarnVon(konto as never, alle[1] as never, ziele as never, alle as never).map((x: { id: string }) => x.id),
+      ['o1', 'a2', 'a1'],
+    );
+  });
+  it('ohne die Ebene darüber (zweite Ebene)', () => {
+    assert.deepEqual(
+      nachbarnVon(konto as never, alle[1] as never, ziele as never, alle as never, ['o1']).map((x: { id: string }) => x.id),
+      ['a2', 'a1'],
+    );
+  });
+});

@@ -13,6 +13,7 @@ import { titelOder } from '../seiten';
 import { t } from '../sprache';
 import { MappenWahl } from './MappeFormular';
 import { stammdatenZuerst } from './stammdaten';
+import { WasHaengtDaran } from './WasHaengtDaran';
 import { belegText, WieSicher } from './WieSicher';
 
 /**
@@ -289,13 +290,35 @@ export function VorhandeneMappeWahl({
       ) : (
         <p className="leise klein">{t('ablage.uebernehmen.keine-mappe-vorschlag')}</p>
       )}
-      {wahl ? <Kurzansicht id={wahl} /> : <p className="leise klein ue-leer">{t('ablage.uebernehmen.erst-mappe-waehlen')}</p>}
+      {wahl ? (
+        <Kurzansicht
+          id={wahl}
+          ziele={geordnet}
+          waehle={(n) => {
+            merke(n.id, { titel: n.titel, typId: n.typId });
+            setze(n.id);
+          }}
+        />
+      ) : (
+        <p className="leise klein ue-leer">{t('ablage.uebernehmen.erst-mappe-waehlen')}</p>
+      )}
     </div>
   );
 }
 
-/** Kurzansicht der gewählten Mappe: Typ, Titel, ein paar gefüllte Felder und wohin die Dokumente kommen. */
-function Kurzansicht({ id }: { id: string }) {
+/**
+ * Kurzansicht der gewählten Mappe: Typ, Titel, ein paar gefüllte Felder und wohin die Dokumente kommen; darunter „Was
+ * hängt daran?“ (#1691) – verwandte Mappen, direkt als Ziel wählbar.
+ */
+function Kurzansicht({
+  id,
+  ziele,
+  waehle,
+}: {
+  id: string;
+  ziele: Mappentyp[];
+  waehle(n: { id: string; typId: string; titel: string }): void;
+}) {
   const d = useDaten();
   const [x, setX] = useState<MappeDetails | 'fehlt' | null>(null);
   useEffect(() => {
@@ -337,6 +360,7 @@ function Kurzansicht({ id }: { id: string }) {
         </p>
       )}
       <p className="leise klein">{t('ablage.uebernehmen.vorhanden-aufloesen')}</p>
+      <WasHaengtDaran details={x} ziele={ziele} waehle={waehle} />
     </div>
   );
 }
