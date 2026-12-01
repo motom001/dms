@@ -125,6 +125,8 @@ Mit **SIGTERM** oder **SIGINT** (z. B. `docker stop`, Strg+C) beendet sich Ablag
 
 Das Image bringt die Handbücher seiner Version mit, auf Deutsch und Englisch: Startseite, Wie komme ich an ein DMS?, Benutzer-, Administrator- und Entwicklerhandbuch, erreichbar unter `/hilfe/` der eigenen Installation (z. B. `http://<NAS>:8080/hilfe/`, auf Englisch unter `/hilfe/en/`), ohne Anmeldung und schon im Einrichtungsassistenten. Das Fragezeichen neben einer Überschrift und die Links auf das Handbuch öffnen diese Version, in der Sprache der angemeldeten Person. Sie kommt ohne Internet aus; nur die Bildschirmfotos fehlen – an ihrer Stelle steht ein Link auf dieselbe Seite online. Im Fuß jeder Seite geht es zur Online-Hilfe und zur neuesten Version.
 
+**Lieber mit Bildern?** Unter **Werkbank → E-Mail und Adresse** schaltet [Hilfe online öffnen](installation.md#hilfe-online-offnen) für die ganze Installation um: Fragezeichen, Assistent, Tipps und Rundgänge öffnen dann die Online-Hilfe auf help.ablago.app, mit Bildschirmfotos. Vorgabe ist aus. Das eingebaute Handbuch bleibt trotzdem erreichbar, über den Link **Eingebautes Handbuch öffnen** neben dem Schalter (`/hilfe/?eingebaut`); im Einrichtungsassistenten gilt die Einstellung noch nicht.
+
 ## Module
 
 Jede Zeile im [Protokoll](fehlersuche.md#protokoll) gehört zu einem Modul. Für jede Anfrage an den Server schreibt Ablago eine Zeile mit Methode, Pfad, Status, Dauer und Datenbankzugriffen – im Modul des Bereichs, zu dem die Anfrage gehört (z. B. `ablage` für Mappen). Anfragen, die nur lesen – auch Vorschauen, Zählungen und Testläufe, die die Oberfläche per POST schickt –, stehen nur auf Stufe `debug`, also nur im Debug-Modus.

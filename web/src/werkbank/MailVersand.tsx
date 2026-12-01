@@ -69,6 +69,7 @@ export function MailSammeln({
     adresse: '',
     vorschlag: null,
     passwoerterMoeglich: true,
+    hilfeOnline: false,
     ablage: ablage.trim() || null,
     verbindungen: Object.fromEntries(PLAN_VERBINDUNGEN.map((v) => [v, t(`einrichtung.optional.mail.verbindung.${v}`)])) as Record<
       Verbindung,

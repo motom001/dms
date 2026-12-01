@@ -145,6 +145,22 @@ describe('Adresse von Ablago', () => {
   });
 });
 
+describe('Hilfe online öffnen (#1560)', () => {
+  it('ist aus, speichert nur true oder false und gilt nach dem Neuladen', async () => {
+    const speicher = speicherBetrieb();
+    const b = new Betrieb(speicher);
+    await b.laden();
+    assert.equal(b.hilfeOnlineAn(), false, 'Vorgabe aus');
+    assert.equal(b.ansicht().hilfeOnline, false);
+    await assert.rejects(b.speichereHilfeOnline('ja'), Fachfehler);
+    assert.equal(b.hilfeOnlineAn(), false);
+    assert.equal((await b.speichereHilfeOnline(true)).hilfeOnline, true);
+    const neu = new Betrieb(speicher);
+    await neu.laden();
+    assert.equal(neu.hilfeOnlineAn(), true);
+  });
+});
+
 describe('E-Mail-Versand (#37)', () => {
   const smtp = smtpServer();
   const mitPw = smtpServer({ passwort: 'geheim' });

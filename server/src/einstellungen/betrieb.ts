@@ -229,6 +229,8 @@ export interface MailProbe {
 export class Betrieb {
   private mail: MailEinstellungen = { ...LEER };
   private adresse = '';
+  /** „Hilfe online öffnen“ (#1560): /hilfe/… leitet auf help.ablago.app um; Vorgabe aus. */
+  private hilfeOnline = false;
   private aktuellerMailer: Mailer | null = null;
   private oauth?: PostfachOAuth;
   /**
@@ -337,6 +339,7 @@ export class Betrieb {
   async laden() {
     this.mail = { ...LEER, ...(((await this.speicher.lies('mail')) as Partial<MailEinstellungen> | null) ?? {}) };
     this.adresse = String((await this.speicher.lies('adresse')) ?? '');
+    this.hilfeOnline = (await this.speicher.lies('hilfe_online')) === true;
     await this.verschluesseleAltes();
     if (this.mail.passwort && !istVerschluesselt(this.mail.passwort)) {
       protokoll
@@ -354,7 +357,13 @@ export class Betrieb {
   async nachladen() {
     this.mail = { ...LEER, ...(((await this.speicher.lies('mail')) as Partial<MailEinstellungen> | null) ?? {}) };
     this.adresse = String((await this.speicher.lies('adresse')) ?? '');
+    this.hilfeOnline = (await this.speicher.lies('hilfe_online')) === true;
     this.baueMailer();
+  }
+
+  /** Öffnet Ablago die Hilfe online statt aus dem eingebauten Handbuch (#1560)? */
+  hilfeOnlineAn(): boolean {
+    return this.hilfeOnline;
   }
 
   /**
@@ -496,6 +505,7 @@ export class Betrieb {
     vorschlag: string | null;
     verbindungen: typeof VERBINDUNGEN;
     passwoerterMoeglich: boolean;
+    hilfeOnline: boolean;
   } {
     const { passwort, ...ohne } = this.mail;
     return {
@@ -509,6 +519,7 @@ export class Betrieb {
       vorschlag: kontext.getStore()?.ursprung ?? null,
       verbindungen: VERBINDUNGEN,
       passwoerterMoeglich: !!this.tresor?.bereit,
+      hilfeOnline: this.hilfeOnline,
     };
   }
 
@@ -560,6 +571,15 @@ export class Betrieb {
     this.adresse = pruefeAdresse(e);
     await this.speicher.schreibe('adresse', this.adresse);
     protokoll.modul('werkbank').info('Adresse von Ablago geändert', { adresse: this.adresse || '(nicht gepflegt)' });
+    return this.stand();
+  }
+
+  /** „Hilfe online öffnen“ (#1560): nur true oder false. */
+  async speichereHilfeOnline(e: unknown) {
+    if (typeof e !== 'boolean') throw new Fachfehler(400, t('meldungen.betrieb.hilfe-online-ungueltig'));
+    await this.speicher.schreibe('hilfe_online', e);
+    this.hilfeOnline = e;
+    protokoll.modul('werkbank').info('Hilfe online geändert', { an: e });
     return this.stand();
   }
 

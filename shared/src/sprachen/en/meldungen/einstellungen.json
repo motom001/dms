@@ -1,4 +1,5 @@
 {
+  "betrieb.hilfe-online-ungueltig": "The setting “Open help online” is either on or off.",
   "betrieb.starttls-meist-port-587": "STARTTLS (usually port 587)",
   "betrieb.ssl-tls-meist-port": "SSL/TLS (usually port 465)",
   "betrieb.unverschluesselt-nur-im-heimnetz": "unencrypted (home network only)",
