@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { feldLabel, registerName, typBeschreibung, typName } from '../../../shared/src/beschriftung';
 import type { Einschaetzung, Klassbeleg, Klassifizierung } from '../../../shared/src/klassifizierung';
 import { formatiere, istLeer, type Feld, type Mappentyp } from '../../../shared/src/model';
@@ -321,6 +321,15 @@ function Kurzansicht({
 }) {
   const d = useDaten();
   const [x, setX] = useState<MappeDetails | 'fehlt' | null>(null);
+  // Nach einer Wahl im Baum (#1691) springt der Fokus auf den Titel der neuen Mappe – der Baum wird neu aufgebaut, und
+  // Tastatur und Bildschirmleser sollen gleich hören, was jetzt gewählt ist.
+  const titel = useRef<HTMLParagraphElement>(null);
+  const fokusNachLaden = useRef(false);
+  useEffect(() => {
+    if (!x || x === 'fehlt' || !fokusNachLaden.current) return;
+    fokusNachLaden.current = false;
+    titel.current?.focus();
+  }, [x]);
   useEffect(() => {
     let aktuell = true;
     setX(null);
@@ -340,7 +349,9 @@ function Kurzansicht({
   return (
     <div className="ue-kurz" aria-label={titelOder(x.mappe.titel)}>
       <p className="ueber">{typName(typ)}</p>
-      <p className="ue-kurz-titel">{titelOder(x.mappe.titel)}</p>
+      <p className="ue-kurz-titel" ref={titel} tabIndex={-1}>
+        {titelOder(x.mappe.titel)}
+      </p>
       {felder.length > 0 && (
         <dl className="ue-kurz-felder">
           {felder.map((f) => (
@@ -360,7 +371,14 @@ function Kurzansicht({
         </p>
       )}
       <p className="leise klein">{t('ablage.uebernehmen.vorhanden-aufloesen')}</p>
-      <WasHaengtDaran details={x} ziele={ziele} waehle={waehle} />
+      <WasHaengtDaran
+        details={x}
+        ziele={ziele}
+        waehle={(n) => {
+          fokusNachLaden.current = true;
+          waehle(n);
+        }}
+      />
     </div>
   );
 }

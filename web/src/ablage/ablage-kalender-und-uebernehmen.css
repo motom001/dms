@@ -188,7 +188,11 @@
 .ue-baum-eintrag.ebene1.mehr { padding-left: 30px; }
 .ue-baum-eintrag.ebene2.mehr { padding-left: 54px; }
 .ue-baum-pfeil { border: 0; background: none; padding: 0 4px; color: var(--leise); cursor: pointer; min-width: 20px; }
-@media (pointer: coarse) { .ue-baum-eintrag { min-height: 44px; align-items: center; } }
+@media (pointer: coarse) {
+  .ue-baum-eintrag { min-height: 44px; align-items: center; }
+  /* Aufklappen am Handy: eigene Tippfläche von 44 × 44 px, damit der Daumen nicht die Zeile (= wählen) trifft. */
+  .ue-baum-pfeil { min-width: 44px; align-self: stretch; display: flex; align-items: center; justify-content: center; margin: -3px 0 -3px -6px; }
+}
 .ue-erledigen { margin: 0; line-height: 1.5; }
 .ue-leiste { margin-top: 12px; }
 .ue-doppelt-zeile { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
