@@ -64,7 +64,7 @@ Ohne Tag (z. B. `docker pull ghcr.io/motom001/dms`) nimmt Docker `:latest`. Das 
 
 !!! note "Zwei verschiedene „Latest“"
     - Das **Image-Tag `:latest`** zeigt auf die **zuletzt veröffentlichte** Version. Es wandert mit jedem Release.
-    - Die Markierung **„Latest“ bei den [Releases auf GitHub](https://github.com/motom001/dms/releases)** trägt die **stabile** Version, also dieselbe wie `:stabil`. Nach ihr richtet sich der Hinweis auf eine neue Version in der Werkbank.
+    - Die Markierung **„Latest“ bei den [Releases auf GitHub](https://github.com/motom001/dms/releases)** trägt die **stabile** Version, also dieselbe wie `:stabil`. Ihr Titel endet deshalb auf „(stabil)“, etwa „Ablago v0.339.0 (stabil)“. Nach ihr richtet sich der Hinweis auf eine neue Version in der Werkbank.
 
     Zwischen zwei Wochenläufen zeigen beide deshalb meist auf verschiedene Versionen.
 
