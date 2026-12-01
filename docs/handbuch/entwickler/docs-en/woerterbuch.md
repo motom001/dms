@@ -110,6 +110,7 @@ Ablago's code, interface and manuals use the same German words. This list gives,
 | Ziel nach außen | `AussenZiel`, `automatisierung_ziele`, `zielFuer` | Destination outside |
 | Zieltyp | `Feld.zielTypen`, `Feld.gleicherTyp`, `Feld.zielOptional`, `zielOptional (Paket)` | Target type |
 | Zu erledigen | `eingang` | To do |
+| Zum Nachsehen | `nachsehen`, `NachsehenEintrag` | To review |
 | Zum Wiederfinden nutzen | `Feld.wiederfinden` | Use to find existing folders |
 | Zusammengesetztes Feld | `Feld typ: zusammengesetzt`, `vorlage` | Combined field |
 | Übergeordnete Mappe | `uebergeordneteId`, `shared/src/teile.ts` | Parent folder |
