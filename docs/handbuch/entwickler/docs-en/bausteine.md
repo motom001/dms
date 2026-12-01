@@ -2,6 +2,8 @@
 
 Building blocks are the small parts every page of the interface is made of: a field, a button, a message. Each building block looks the same everywhere, behaves the same everywhere and brings accessibility along with it. When you build a page, you put building blocks together instead of writing the label, error display or `aria` attributes from scratch each time (#967).
 
+What the building blocks put into practice is described in the [usability principles](grundsaetze.md) and the [pattern catalogue](musterkatalog.md).
+
 ## Where they live { #ort }
 
 All building blocks are in `web/src/bausteine/`:
@@ -29,13 +31,13 @@ Buttons mean the same everywhere, and nothing startles without need (#1210). Who
 
 1. **Blue is the main action.** Save, create after filling in, next and apply are blue (`Knopf art="haupt"`), at most one per area. Blue is also the accent colour (links, focus, selection) – this looks calm and coherent.
 2. **Green means “start something new”**, and only that: “+ New”, “+ Post”, “+ Row”, “+ Emergency contact” (`art="anlegen"`). The label begins with “+”. Otherwise green is kept for states (active, done, went well).
-3. **Discard is a button with a border** (`art="neben"`) next to the blue main button – it does something, so it is a button (pattern catalogue C8). No icon, not red on hover, no confirmation on click (only Esc with changes asks); faded without changes.
+3. **Discard is a button with a border** (`art="neben"`) next to the blue main button – it does something, so it is a button ([pattern catalogue C8](musterkatalog.md#c8)). No icon, not red on hover, no confirmation on click (only Esc with changes asks); faded without changes.
 4. **Nothing on the page is red.** Dangerous buttons (delete, lock, sign out, remove a package …) look like a secondary button with an icon (`art="gefahr"`). On hover and keyboard focus text and border turn red.
 5. **Solid red only at the moment of decision:** on the confirm button of the confirmation. No danger button without a confirmation – type checking only allows `art="gefahr"` with `rueckfrage` and `symbol`. Whatever can be undone (removing a link from a field, a row from a list before saving) is a normal “Remove” or “×”, not red.
 6. **Two kinds of “not possible”.** *Nothing to do* (save or discard without changes, empty selection): `gesperrt` – faded, no explanation. *Locked for a reason* (delete with links, missing permission, archive mode): `gesperrt="<reason>"` or a `KnopfSperre` – dashed border with a padlock and a small ⓘ next to it; a click on the button or the ⓘ opens the explanation at the button (reason, affected entries, “Instead” as buttons). No long sentence in the row; for screen readers the reason is attached to the button (`aria-describedby`). Dashed means “locked for you” everywhere, like “read only” on a field (C4). No “?” – that leads to the manual (C7); ⓘ explains exactly this case.
-7. **Links take you somewhere, actions are buttons** (pattern catalogue C8, #1277). Whatever does something – “Clear selection”, “Hide”, “Expand all”, “Remove” – is a `Knopf` (mostly `neben`, small in lists and bars). Only a way looks like a link: a page in Ablago (`KnopfLink to`), a file to download or an address outside (`KnopfLink href`). There is no kind `link` on `Knopf`; special forms such as column headers, disclosure toggles, menu entries, stars, handles and tiles are `art="eigen"` with the class of their owner (#1270); expanders are a component of their own ([expander](bausteine-aufklapper.md)).
-8. **A border means “button”** (pattern catalogue C14, #1289). A border means “can be clicked” (secondary, danger), a solid fill means main action or create. Plain labels – kind, link kind, state such as “Warning”, “Note”, “from package” – are **tags** ([tag](bausteine-etikett.md)): small text, at most a light background, **no border**, not clickable. Chosen entries with ✕ (A1) are tags with a ✕ button in them. Whatever is clickable is a button or a link, never a tag.
-9. **Numbers in the navigation are quiet** (pattern catalogue C14, #1287). Yellow only for real warnings (Overview, Automations in the workbench); what is waiting for you (To do, New post) bold in text colour without background; plain amounts quiet grey. 0 is always shown – only while loading a placeholder. Component [Number](bausteine-zahl.md).
+7. **Links take you somewhere, actions are buttons** ([pattern catalogue C8](musterkatalog.md#c8), #1277). Whatever does something – “Clear selection”, “Hide”, “Expand all”, “Remove” – is a `Knopf` (mostly `neben`, small in lists and bars). Only a way looks like a link: a page in Ablago (`KnopfLink to`), a file to download or an address outside (`KnopfLink href`). There is no kind `link` on `Knopf`; special forms such as column headers, disclosure toggles, menu entries, stars, handles and tiles are `art="eigen"` with the class of their owner (#1270); expanders are a component of their own ([expander](bausteine-aufklapper.md)).
+8. **A border means “button”** ([pattern catalogue C14](musterkatalog.md#c14), #1289). A border means “can be clicked” (secondary, danger), a solid fill means main action or create. Plain labels – kind, link kind, state such as “Warning”, “Note”, “from package” – are **tags** ([tag](bausteine-etikett.md)): small text, at most a light background, **no border**, not clickable. Chosen entries with ✕ (A1) are tags with a ✕ button in them. Whatever is clickable is a button or a link, never a tag.
+9. **Numbers in the navigation are quiet** ([pattern catalogue C14](musterkatalog.md#c14), #1287). Yellow only for real warnings (Overview, Automations in the workbench); what is waiting for you (To do, New post) bold in text colour without background; plain amounts quiet grey. 0 is always shown – only while loading a placeholder. Component [Number](bausteine-zahl.md).
 
 **Checked** in three places: type checking requires symbol and confirmation for `art="gefahr"` and allows no kind `link` on `Knopf` (`web/src/bausteine/knopf/typpruefung.ts`). ESLint forbids colour classes via `className` on the button (`ablago/knopf-farben`) and elements that look like a button through the class `knopf` or `textknopf` (`ablago/bausteine`, #1269; [Style and dependencies](stil.md#regeln)). The smoke tests report, on every page they visit, create buttons without “+”, danger buttons without a confirmation, solid red outside a confirmation, anything that looks like a link but has no target, and every small element with a border that is neither button nor link nor field (principle 8) ([Smoke test and screenshots](#rauchtest)).
 
@@ -45,7 +47,7 @@ For users, the user manual explains the same rules on one page: [What buttons lo
 
 ## Pattern: note in the overview { #hinweis-uebersicht }
 
-All notes under "Notes" in the workbench overview follow one pattern (#1511, entry in the pattern catalogue). New notes are created in `web/src/werkbank/uebersicht/hinweise.tsx` or `hinweise-betrieb.tsx` as a `Hinweis` and keep to it:
+All notes under "Notes" in the workbench overview follow one pattern (#1511, entry [B8](musterkatalog.md#b8) in the pattern catalogue). New notes are created in `web/src/werkbank/uebersicht/hinweise.tsx` or `hinweise-betrieb.tsx` as a `Hinweis` and keep to it:
 
 - **Structure:** title in bold, then one or two sentences. Below, **one** main button with the action (verb and object, e.g. "Set up email", "Install package") and next to it, as a secondary button, **"Acknowledge"** (`Akzeptieren.tsx`), for plain notices (`art: 'info'`) **"Hide"**. The button takes effect immediately, then **"Undo"** is shown at the top for a few seconds; a reason is optional and can be added afterwards (#1587). Acknowledged notes are collapsed at the bottom under "Consciously accepted (n)".
 - **"No, thanks"** only where the note asks a real yes/no question (e.g. "second person with administration rights?"); plus the variant **"Read"** for red messages you can only acknowledge. Both via `erledigen`. A note that only comes once (e.g. after an update) closes with `erledigen: "Acknowledge"`, a plain notice with `erledigen: "Hide"`.
@@ -55,7 +57,7 @@ All notes under "Notes" in the workbench overview follow one pattern (#1511, ent
 
 ## On a phone { #handy }
 
-On a phone the finger hits, not the mouse pointer. So every control of a building block gets a **touch target of at least 44 × 44 px** with **`(pointer: coarse)`** (touch as the primary pointer) (pattern catalogue D6, #1027; WCAG 2.5.8 asks for 24 px). With a mouse (`pointer: fine`) everything stays as it is.
+On a phone the finger hits, not the mouse pointer. So every control of a building block gets a **touch target of at least 44 × 44 px** with **`(pointer: coarse)`** (touch as the primary pointer) ([pattern catalogue D6](musterkatalog.md#d6), #1027; WCAG 2.5.8 asks for 24 px). With a mouse (`pointer: fine`) everything stays as it is.
 
 | Building block | On a phone |
 | --- | --- |

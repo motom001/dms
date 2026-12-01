@@ -28,6 +28,12 @@ Sätze baut der Client selbst, die Schnittstelle liefert Zahlen: Bei einer Tabel
 
 Ein Client soll aussehen und sich bedienen wie Ablago selbst: Name **Ablago**, Begriffe aus dem [Glossar](https://help.ablago.app/benutzer/aktuell/begriffe/) in Du-Form, Wege so, wie man klickt („Klick oben rechts auf deinen Namen → Mein Konto → Sicherheit → API-Schlüssel“), Symbole aus [Lucide](https://lucide.dev) in denselben Formen wie die Oberfläche, Logo und Farben nur aus dem Ordner `marke/` von [dms-website](https://github.com/motom001/dms-website). Die genauen Namen der Zahlen und Auslöser stehen im CONTRIBUTING von `dms-clients`.
 
+Dazu drei Grundsätze für jeden neuen Client:
+
+- **Erst verstehen, was gebraucht wird, dann zeigen, wie es aussieht, erst dann Technik.** Ein Client beginnt mit den Situationen, in denen jemand ihn braucht, nicht mit der Frage nach dem Werkzeug.
+- **Ein Begleiter, keine Kopie.** Die Weboberfläche bleibt der Hauptclient, die Werkbank bleibt im Browser. Ein Client macht, was unterwegs oder auf seiner Plattform besser geht.
+- **Gleich in Sprache und Bedeutung, wie die Plattform in der Bedienung**, mit Tipps und Rundgängen, wo sie passen, und einem Erscheinungsbild je Client ([Grundsätze der Bedienung 11–13](grundsaetze.md#tipps-und-rundgaenge), [Musterkatalog](musterkatalog.md)).
+
 ## Heimnetz und Datenschutz
 
 - Ablago läuft meist im Heimnetz. Ein Client muss mit Adressen wie `http://ablago.home.arpa:8080` umgehen können und sagt verständlich, wenn er Ablago nicht erreicht.

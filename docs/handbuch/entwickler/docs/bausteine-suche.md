@@ -39,7 +39,7 @@ const z = useListenSuche(liste, {
 
 ## Suchfeld in der Kopfzeile (`KopfSuche`) { #kopfsuche }
 
-`KopfSuche` (#1218, Musterkatalog C16) ist das Suchfeld oben in der Kopfzeile, auf jeder Seite gleich. Die Ablage setzt es in `web/src/ablage/SucheOben.tsx` ein; in der Werkbank steht es nicht (Schalter `SUCHE_OBEN_IN_DER_WERKBANK` in `web/src/App.tsx`).
+`KopfSuche` (#1218, [Musterkatalog C16](musterkatalog.md#c16)) ist das Suchfeld oben in der Kopfzeile, auf jeder Seite gleich. Die Ablage setzt es in `web/src/ablage/SucheOben.tsx` ein; in der Werkbank steht es nicht (Schalter `SUCHE_OBEN_IN_DER_WERKBANK` in `web/src/App.tsx`).
 
 | Eigenschaft | Wofür |
 | --- | --- |

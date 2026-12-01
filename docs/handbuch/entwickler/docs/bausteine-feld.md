@@ -6,7 +6,7 @@
 
 ## Aufbau { #aufbau }
 
-Jedes Feld belegt dieselben Reihen (Grundregel „Formularzeilen“ im Musterkatalog, #801):
+Jedes Feld belegt dieselben Reihen (Grundregel „Formularzeilen“ im [Musterkatalog](musterkatalog.md#c4), #801):
 
 1. **Beschriftung** – kurz, ohne Doppelpunkt; dahinter bei Bedarf **„(optional)“** und das **Hilfesymbol** „?“.
 2. **Eingabe** – Textfeld, Auswahlliste, mehrzeiliges Feld …; ein Haken steht mit seiner Beschriftung in dieser Reihe.

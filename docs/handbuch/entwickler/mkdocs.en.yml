@@ -71,6 +71,7 @@ extra:
 nav:
   - Contributing: index.md
   - Who we build for: personas.md
+  - Usability principles: grundsaetze.md
   - Getting started: loslegen.md
   - Our repositories: repositories.md
   - Adding something new: checklisten.md
@@ -79,6 +80,7 @@ nav:
   - Style and dependencies: stil.md
   - Design and building blocks:
       - Overview: bausteine.md
+      - Pattern catalogue: musterkatalog.md
       - Field: bausteine-feld.md
       - Button: bausteine-knopf.md
       - Save bar: bausteine-speicherleiste.md

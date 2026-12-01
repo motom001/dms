@@ -39,7 +39,7 @@ const z = useListenSuche(liste, {
 
 ## Search box in the header (`KopfSuche`) {#kopfsuche}
 
-`KopfSuche` (#1218, pattern catalogue C16) is the search box at the top of the header, the same on every page. The Library uses it in `web/src/ablage/SucheOben.tsx`; it is not shown in the Workbench (switch `SUCHE_OBEN_IN_DER_WERKBANK` in `web/src/App.tsx`).
+`KopfSuche` (#1218, [pattern catalogue C16](musterkatalog.md#c16)) is the search box at the top of the header, the same on every page. The Library uses it in `web/src/ablage/SucheOben.tsx`; it is not shown in the Workbench (switch `SUCHE_OBEN_IN_DER_WERKBANK` in `web/src/App.tsx`).
 
 | Property | What for |
 | --- | --- |
