@@ -49,7 +49,6 @@ jobs:
     permissions:
       contents: read
     env:
-      GH_TOKEN: ${{ github.token }}
       REPO: ${{ github.repository }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -59,29 +58,42 @@ jobs:
         with:
           node-version-file: package.json
       - run: node --test .github/werkzeuge/risikosteckbrief.test.mjs
-      - name: Steckbrief erstellen
+      # Nur dieser Schritt bekommt das Token (Prüfung Sicherheit): Listen der Releases laden, keine fremden Dienste.
+      - name: Listen der Bestandteile laden
+        id: listen
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          aus="$RUNNER_TEMP/aus"; mkdir -p "$aus"
           csv() { # Release, Ziel: ablago-bestandteile.csv laden (über die REST-Schnittstelle)
             id=$(gh api "repos/$REPO/releases/tags/$1" --jq '.assets[] | select(.name == "ablago-bestandteile.csv") | .id')
             [ -n "$id" ] && gh api -H 'Accept: application/octet-stream' "repos/$REPO/releases/assets/$id" > "$2"
           }
           tag=$(gh api "repos/$REPO/releases/latest" --jq .tag_name)
           csv "$tag" "$RUNNER_TEMP/release.csv" || { echo "::error title=Risikosteckbrief::$tag hat keine Liste der Bestandteile"; exit 1; }
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
           # Vergleich: das neueste Release, das mindestens 80 Tage alt ist und eine Liste hat (ältere ohne Liste: kein Vergleich).
           grenze=$(date -u -d '80 days ago' +%Y-%m-%dT%H:%M:%SZ)
-          vorher=()
           for seite in 1 2 3; do
             while IFS=$'\t' read -r t datum; do
               if csv "$t" "$RUNNER_TEMP/vorher.csv" 2>/dev/null; then
-                vorher=(--vorher-csv "$RUNNER_TEMP/vorher.csv" --vorher-tag "$t" --vorher-datum "$datum"); break 2
+                { echo "vorher-tag=$t"; echo "vorher-datum=$datum"; } >> "$GITHUB_OUTPUT"; break 2
               fi
             done < <(gh api "repos/$REPO/releases?per_page=100&page=$seite" \
               --jq ".[] | select(.draft | not) | select(.published_at <= \"$grenze\") | [.tag_name, .published_at] | @tsv")
           done
-          node .github/werkzeuge/risikosteckbrief.mjs --csv "$RUNNER_TEMP/release.csv" --tag "$tag" "${vorher[@]}" --aus "$aus/steckbrief.md"
-          echo "Steckbrief aus $tag${vorher:+ (Vergleich ${vorher[3]})}." >> "$GITHUB_STEP_SUMMARY"
+      - name: Steckbrief erstellen
+        env:
+          TAG: ${{ steps.listen.outputs.tag }}
+          VORHER_TAG: ${{ steps.listen.outputs.vorher-tag }}
+          VORHER_DATUM: ${{ steps.listen.outputs.vorher-datum }}
+        run: |
+          set -euo pipefail
+          aus="$RUNNER_TEMP/aus"; mkdir -p "$aus"
+          vorher=()
+          if [ -n "$VORHER_TAG" ]; then vorher=(--vorher-csv "$RUNNER_TEMP/vorher.csv" --vorher-tag "$VORHER_TAG" --vorher-datum "$VORHER_DATUM"); fi
+          node .github/werkzeuge/risikosteckbrief.mjs --csv "$RUNNER_TEMP/release.csv" --tag "$TAG" "${vorher[@]}" --aus "$aus/steckbrief.md"
+          echo "Steckbrief aus $TAG${VORHER_TAG:+ (Vergleich $VORHER_TAG)}." >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: risikosteckbrief

@@ -17,6 +17,7 @@ import {
   quartal,
   sammeln,
   tarDateien,
+  versionOderNull,
   zweigVon,
 } from './risikosteckbrief.mjs';
 
@@ -136,6 +137,12 @@ test('Upstream, Debian, endoflife.date', () => {
     '26.01.0',
   );
   assert.equal(ausAnitya({ items: [] }, 'x'), null);
+  // Nur der exakte Name, nur Versionen ohne Text, Links oder Erwähnungen (Prüfung Sicherheit)
+  assert.equal(ausAnitya({ items: [{ name: 'poppler-fremd', stable_versions: ['99.0'] }] }, 'poppler'), null);
+  assert.equal(ausAnitya({ items: [{ name: 'poppler', stable_versions: ['1.0 @jemand [x](https://example.org)'] }] }, 'poppler'), null);
+  assert.equal(ausDebian({ versions: [{ version: '<b>1</b>', suites: ['sid'] }] }), null);
+  assert.equal(ausDebian({ versions: [{ version: '1.0-1', suites: ['sid', '@x y'] }] }), '1.0-1 (sid)');
+  assert.equal(versionOderNull('2:12.3.2-1+b1~deb13'), '2:12.3.2-1+b1~deb13');
   assert.equal(ausDebian({ versions: [{ version: '12.3.2-1', suites: ['sid', 'forky'] }] }), '12.3.2-1 (sid, forky)');
   const eol = [
     { cycle: '26', eol: '2029-04-30', latest: '26.14.0' },
@@ -186,7 +193,7 @@ const VORHER = BESTAND.filter((b) => b.name !== 'neuling');
 function nachgestellt({ ohne = [] } = {}) {
   const abgefragt = [];
   const hole = async (url, o = {}) => {
-    abgefragt.push(o.inhalt ? `${url} ${o.inhalt.package.ecosystem}:${o.inhalt.package.name}` : url);
+    abgefragt.push(o.inhalt ? `${url} ${JSON.stringify(o.inhalt)}` : url);
     const host = new URL(url).host;
     if (ohne.includes(host)) throw new Error('kein Netz');
     if (url.includes('registry.npmjs.org/pdf-lib')) return npmDoc({ name: 'pdf-lib', versionen: { '1.17.1': 1800 }, latest: '1.17.1' });
@@ -229,7 +236,12 @@ test('sammeln und markdown: alle Quellen, Markierungen, nichts zu „unserer Ver
   // Werkzeuge (nicht im Image) fragt der Steckbrief nicht ab
   assert.ok(!abgefragt.some((u) => u.includes('eslint')));
   // OSV fragt nie nach einer Version (sonst stünde im Ergebnis, was uns betrifft)
-  assert.ok(abgefragt.filter((u) => u.includes('api.osv.dev')).every((u) => !/version/.test(u)));
+  const osv = abgefragt.filter((u) => u.includes('api.osv.dev'));
+  assert.ok(osv.length > 0);
+  for (const u of osv) {
+    assert.doesNotMatch(u, /"version"/);
+    for (const b of BESTAND) assert.ok(!u.includes(`"${b.version}"`), `${u} enthält ${b.version}`);
+  }
   const [popp] = daten.alpine;
   assert.equal(popp.neueste.version, '25.12.1-r0');
   assert.deepEqual(popp.osv, { jahr: 2, seit: 1 }); // zwei Seiten bei OSV

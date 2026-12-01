@@ -63,6 +63,14 @@ const zelle = (s) =>
     .replace(/\|/g, '\\|')
     .replace(/\n/g, ' ');
 
+/**
+ * Versionen aus fremden Quellen nur in dieser Form ins Issue (Prüfung Sicherheit, #1469): kein Text, keine Links,
+ * keine @-Erwähnungen. Sonst null.
+ */
+export function versionOderNull(v) {
+  return typeof v === 'string' && /^[\w.+~:-]{1,40}$/.test(v) ? v : null;
+}
+
 /** Quartal eines Zeitpunkts: „Q1/2027“. */
 export function quartal(ms) {
   const d = new Date(ms);
@@ -89,7 +97,7 @@ const majorNeuer = (a, b) => {
 /** Steckbrief-Daten aus dem vollständigen Dokument der npm-Registry. */
 export function ausNpm(doc, version, { jetzt, vorherVersion = null }) {
   const zeit = doc.time ?? {};
-  const latest = doc['dist-tags']?.latest ?? version;
+  const latest = versionOderNull(doc['dist-tags']?.latest) ?? version;
   const latestZeit = Date.parse(zeit[latest]);
   const veroeffentlicht = Object.entries(zeit)
     .filter(([v]) => v !== 'created' && v !== 'modified' && doc.versions?.[v] && !/-/.test(v))
@@ -161,6 +169,7 @@ export function apkIndex(gz) {
     if (!f.P) continue;
     const alt = pakete.get(f.P);
     if (alt && apkVergleich(alt.version, f.V) >= 0) continue;
+    if (!versionOderNull(f.V)) continue;
     pakete.set(f.P, { version: f.V, zeit: Number(f.t) * 1000, herkunft: f.o || f.P, pflege: (f.m ?? '').replace(/\s*<[^>]*>/, '') });
   }
   return pakete;
@@ -168,21 +177,27 @@ export function apkIndex(gz) {
 
 /** Neueste stabile Upstream-Version aus release-monitoring.org (Antwort von /api/v2/projects/?name=…). */
 export function ausAnitya(antwort, name) {
-  const p = (antwort?.items ?? []).find((i) => i.name?.toLowerCase() === name.toLowerCase()) ?? antwort?.items?.[0];
-  return p ? (p.stable_versions?.[0] ?? p.latest_version ?? null) : null;
+  // Nur der exakte Name: Projekte auf release-monitoring.org kann jeder anlegen (Prüfung Sicherheit, #1469).
+  const p = (antwort?.items ?? []).find((i) => typeof i.name === 'string' && i.name.toLowerCase() === name.toLowerCase());
+  return p ? versionOderNull(p.stable_versions?.[0] ?? p.latest_version) : null;
 }
 
 /** Neueste Version in Debian (sources.debian.org, /api/src/<paket>/) mit ihren Suiten. */
 export function ausDebian(antwort) {
   const v = antwort?.versions?.[0];
-  return v ? `${v.version} (${(v.suites ?? []).join(', ') || '–'})` : null;
+  const version = versionOderNull(v?.version);
+  if (!version) return null;
+  const suiten = (Array.isArray(v.suites) ? v.suites : []).filter((x) => typeof x === 'string' && /^[a-z][a-z0-9-]{0,19}$/.test(x));
+  return `${version} (${suiten.join(', ') || '–'})`;
 }
 
 /** Zyklus von endoflife.date zu einer Version: { zyklus, eol, latest }. */
 export function ausEol(liste, version) {
   const passt = (c) => String(version).startsWith(`${c.cycle}.`) || String(version) === String(c.cycle);
   const c = (liste ?? []).filter(passt).sort((a, b) => String(b.cycle).length - String(a.cycle).length)[0];
-  return c ? { zyklus: String(c.cycle), eol: typeof c.eol === 'string' ? Date.parse(c.eol) : null, latest: c.latest ?? null } : null;
+  return c
+    ? { zyklus: String(c.cycle), eol: typeof c.eol === 'string' ? Date.parse(c.eol) : null, latest: versionOderNull(c.latest) }
+    : null;
 }
 
 /** Markierungen eines npm-Pakets. */
@@ -403,7 +418,7 @@ export function markdown({ daten, tag, vorherTag, jetzt, seit, bewertung }) {
   z.push('');
   z.push('- [ ] **Sicherheit** bewertet die Zeilen mit „neu bewerten“ (Risiko, Vorschlag, kurze Begründung als Kommentar).');
   z.push(
-    '- [ ] **Sicherheit** gleicht offene Meldungen ab, die **unsere** Versionen betreffen: Sicherheits-Reiter (#1417) und Dependabot. Sie stehen bewusst nicht hier.',
+    '- [ ] **Sicherheit** gleicht offene Meldungen ab, die **unsere** Versionen betreffen: Sicherheits-Reiter (#1417) und Dependabot. Sie stehen bewusst nicht hier. Dazu die festen Auslöser „Meldung ohne Korrektur“ für `postgres` und `pdf-lib`, die der Entwurf nicht markiert.',
   );
   z.push('- [ ] **Thomas** entscheidet über die Vorschläge; jede Änderung bekommt ein eigenes Issue.');
   z.push('- [ ] Neue Bewertungen in `.github/risikosteckbrief.json` eintragen (Pull Request), dann dieses Issue schließen.');
