@@ -114,7 +114,7 @@ Den Umschalter bedienst du auch mit der Tastatur: Tab springt auf die gewählte 
 
 **Neue Mappe:** Unter **Mappentyp suchen …** stehen als **Vorschläge** die drei Mappentypen, die am besten passen – auch wenn Ablago sich nicht sicher ist. Ein Klick wählt einen, ein zweiter Klick wählt ihn wieder ab. Den besten wählt Ablago schon vor und sagt darunter, woran es ihn erkennt:
 
-- Der Name des Mappentyps steht als **Überschrift** im Dokument (etwa „Rechnung“ oben im Brief oder in der Betreffzeile) – auch in der Mehrzahl oder als gleichbedeutendes Wort, das in der Werkbank unter *Gleichbedeutende Wörter* eingetragen ist (etwa „Police“ für „Vertrag“).
+- Der Name des Mappentyps steht als **Überschrift** im Dokument (etwa „Rechnung“ oben im Brief oder in der Betreffzeile) – auch in der Mehrzahl oder als gleichbedeutendes Wort, das in der Werkbank unter *Gleichbedeutende Wörter* eingetragen ist (etwa „Police“ für „Vertrag“). Steht kein Mappentyp als Überschrift da, zählt schwächer auch ein Name in einem zusammengesetzten Wort am Zeilenanfang („Geburtsurkunde“ für „Urkunde“) oder in einer kurzen Zeile („Ihr Freistellungsauftrag wurde angepasst“).
 - Eine **vorhandene Mappe** steht im Dokument, auf die dieser Mappentyp verweist – etwa die Vertragsnummer deines Wartungsvertrags auf einer Rechnung.
 - Mit einem **KI-Paket**, das eingerichtet ist: Begründung und ein Zitat aus dem Dokument.
 - Mit **KI lokal – Ähnlichkeit**: in welchen Mappentypen ähnliche Dokumente liegen, die du lesen darfst. Es zählt, wie ähnlich sie sind, nicht wie viele es gibt – viele mäßig ähnliche Kontoauszüge machen einen Versicherungsschein nicht zum Kontoauszug.

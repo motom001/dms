@@ -71,6 +71,11 @@ export const AEHNLICHE_MAX = 10;
 export const VORSCHLAG_AB = SCHWELLE_STANDARD;
 /** Gewicht der Kern-Erkennung (Name des Typs als Überschrift). */
 export const KERN_SICHERHEIT = 0.6;
+/**
+ * Gewicht des schwachen Funds (#1794): Kein Typ steht als Überschrift, der Name steht aber als Teil eines Worts am
+ * Zeilenanfang („Geburtsurkunde“) oder in einer kurzen Zeile. Das Gegenanzeichen „Überschrift fehlt“ bleibt.
+ */
+export const KERN_SCHWACH = 0.4;
 /** Gewicht des Abgleichs (starkes Merkmal bzw. nur schwache), geteilt durch die Zahl der Kandidaten mit passendem Verweis. */
 export const ABGLEICH_STARK = 0.45;
 export const ABGLEICH_SCHWACH = 0.2;
@@ -148,8 +153,15 @@ export class Klassifizierung {
       ...auswahl.belege,
       ...code,
     ];
-    const kern = typAusText(text, [...namen.values()].flat());
-    if (kern) belege.push({ typId: kern.typId, weg: 'kern', sicherheit: KERN_SICHERHEIT, wort: kern.wort, fundstelle: kern.fundstelle });
+    const kern = typAusText(text, [...namen.values()].flat(), { schwach: true });
+    if (kern)
+      belege.push({
+        typId: kern.typId,
+        weg: 'kern',
+        sicherheit: kern.schwach ? KERN_SCHWACH : KERN_SICHERHEIT,
+        wort: kern.wort,
+        fundstelle: kern.fundstelle,
+      });
     const wege: Wegstand[] = [
       ...paketWege.wege,
       { weg: 'kern', stand: stand(kern) },

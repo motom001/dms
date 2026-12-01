@@ -99,3 +99,44 @@ describe('Überschrift auf der ersten Seite (#1713)', () => {
     assert.equal(typAusText('Stadtwerke\nRechnung Nr. 1\nIhr Vertrag WV-1', TYPEN)?.typId, 'r');
   });
 });
+
+describe('Schwacher Fund ohne Überschrift (#1794)', () => {
+  const T = [
+    ...TYPEN,
+    { id: 'u', name: 'Urkunde' },
+    { id: 'f', name: 'Freistellungsauftrag' },
+    { id: 'nk', name: 'Nebenkostenabrechnung' },
+  ];
+  const s = (text: string) => typAusText(text, T, { schwach: true });
+
+  it('Name am Ende eines zusammengesetzten Worts am Zeilenanfang', () => {
+    assert.equal(typAusText('Standesamt Musterstadt\nGeburtsurkunde\nLena Muster', T), null, 'ohne „schwach“ wie bisher');
+    assert.deepEqual(s('Standesamt Musterstadt\nGeburtsurkunde\nLena Muster'), {
+      typId: 'u',
+      wort: 'Geburtsurkunde',
+      fundstelle: 'Geburtsurkunde',
+      schwach: true,
+    });
+    assert.equal(s('Stadtwerke\nBetreff: Mietvertrag WV-1')?.typId, 'v');
+  });
+
+  it('Name als eigenes Wort in einer kurzen Zeile oder Spalte', () => {
+    const brief = `${'Beispielbank AG'.padEnd(50)}Musterstadt, 01.12.2026\nLena Muster\n\nIhr Freistellungsauftrag wurde angepasst\n\nSehr geehrte Frau Muster,`;
+    assert.equal(s(brief)?.typId, 'f');
+    assert.equal(s(brief)?.schwach, true);
+  });
+
+  it('eine echte Überschrift hat Vorrang, auch wenn sie später steht', () => {
+    assert.deepEqual(s('Ihr Mietvertrag WV-1\nRechnung Nr. 4711'), { typId: 'r', wort: 'Rechnung', fundstelle: 'Rechnung Nr. 4711' });
+    // Volles Wort vor Wortteil an derselben Stelle.
+    assert.equal(s('Nebenkostenabrechnung 2025')?.typId, 'nk');
+  });
+
+  it('nicht im Fließtext, nicht als Wortanfang, nicht in Tabellenzeilen mit Betrag', () => {
+    const satz =
+      'Sehr geehrte Frau Muster, wie besprochen senden wir Ihnen anbei die Unterlagen zu Ihrem Vertrag und bitten um Rücksendung.';
+    assert.equal(s(`Lena Muster\n${satz}`), null);
+    assert.equal(s('Lena Muster\nVertragsnummer WV-1\nRechnungsdatum 01.12.2026'), null);
+    assert.equal(s('Lena Muster\nPos. 1   Mietvertrag Garage      120,00 €'), null);
+  });
+});

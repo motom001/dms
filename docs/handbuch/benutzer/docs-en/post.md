@@ -114,7 +114,7 @@ You can also use the toggle with the keyboard: Tab jumps to the chosen option, t
 
 **New folder:** Below **Search folder types …** the three folder types that fit best appear as **Suggestions** – even if Ablago is not sure. One click chooses one, a second click deselects it. Ablago already chooses the best one and says below how it recognises it:
 
-- The name of the folder type appears as a **heading** in the document (say "Invoice" at the top of the letter or in the subject line) – also in the plural or as a synonym whoever administers your Ablago added under *Search* (say "Policy" for "Contract").
+- The name of the folder type appears as a **heading** in the document (say "Invoice" at the top of the letter or in the subject line) – also in the plural or as a synonym whoever administers your Ablago added under *Search* (say "Policy" for "Contract"). If no folder type appears as a heading, a name inside a compound word at the start of a line ("Geburtsurkunde" for "Urkunde") or in a short line ("Ihr Freistellungsauftrag wurde angepasst") counts as a weaker hint.
 - An **existing folder** that this folder type links to appears in the document – such as the contract number of your maintenance contract on an invoice.
 - With an **AI package** that whoever administers your Ablago has set up: a reason and a quote from the document.
 - With **Local AI – similarity**: which folder types similar documents you may read are in. What counts is how similar they are, not how many there are – many moderately similar bank statements don't turn an insurance certificate into a bank statement.

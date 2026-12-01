@@ -322,6 +322,8 @@ export interface TypFund {
   typId: string;
   wort: string;
   fundstelle: string;
+  /** Kein Typ steht als Überschrift; der Name steht nur als Teil eines Worts oder in einer kurzen Zeile (#1794). */
+  schwach?: true;
 }
 
 /** So viele Zeichen vom Anfang des Texts durchsucht `typAusText` immer (bis #1713 das ganze Fenster). */
@@ -393,26 +395,84 @@ function fundbereich(text: string): { bereich: string; wz: Set<string> } {
  * und nicht „Ihr Vertrag …“ mitten im Satz. Es zählt die früheste Stelle auf der ersten Seite (#1713, `fundbereich`);
  * Wasserzeichen-Wörter vor dem Namen am Zeilenanfang stören nicht. Kürzere Namen als 4 Zeichen nie. Nur ein Vorschlag
  * mit Fundstelle – die Klassifizierung aus Paketen (#939) ersetzt ihn später. Reine Funktion.
+ *
+ * Mit `schwach` (#1794): Steht kein Typ als Überschrift, zählt auch der Name am Ende eines zusammengesetzten Worts am
+ * Zeilenanfang („Geburtsurkunde“ für „Urkunde“) oder als eigenes Wort in einer kurzen, überschriftartigen Zeile („Ihr
+ * Freistellungsauftrag wurde angepasst“) – als schwacher Fund. Fließtext und Tabellenzeilen zählen weiter nicht.
  */
-export function typAusText(text: string, typen: Array<Pick<Mappentyp, 'id' | 'name' | 'beschriftungen'>>): TypFund | null {
+export function typAusText(
+  text: string,
+  typen: Array<Pick<Mappentyp, 'id' | 'name' | 'beschriftungen'>>,
+  o: { schwach?: boolean } = {},
+): TypFund | null {
   const { bereich: kopf, wz } = fundbereich(text ?? '');
   // Am Zeilenanfang dürfen Wasserzeichen-Wörter (mit Satzzeichen dazwischen) vor dem Namen stehen (#1713).
   const vor = wz.size ? `(?:(?:${[...wz].map(esc).join('|')})[^\\p{L}\\p{N}\\n]*)*` : '';
-  let best: (TypFund & { i: number }) | null = null;
-  for (const x of typen) {
-    const namen = [
+  const namenJeTyp = typen.map((x) => ({
+    id: x.id,
+    namen: [
       ...new Set(
         [x.name, ...Object.values(x.beschriftungen ?? {}).map((b) => (b as { name?: string } | undefined)?.name ?? '')]
           .map((n) => n.trim())
           .filter((n) => n.length >= 4),
       ),
-    ];
-    for (const n of namen) {
-      const f = ersterFund(kopf, n, vor);
-      if (f && (!best || f.i < best.i)) best = { typId: x.id, wort: f.wort, fundstelle: ausschnitt(kopf, f.i, f.wort.length), i: f.i };
+    ],
+  }));
+  const suche = (finde: (n: string) => { i: number; wort: string } | null): TypFund | null => {
+    let best: (TypFund & { i: number; n: number }) | null = null;
+    for (const x of namenJeTyp)
+      for (const n of x.namen) {
+        const f = finde(n);
+        // Früheste Stelle; an derselben Stelle der längere Name („Nebenkostenabrechnung“ vor „Rechnung“).
+        if (f && (!best || f.i < best.i || (f.i === best.i && n.length > best.n)))
+          best = { typId: x.id, wort: f.wort, fundstelle: ausschnitt(kopf, f.i, f.wort.length), i: f.i, n: n.length };
+      }
+    return best ? { typId: best.typId, wort: best.wort, fundstelle: best.fundstelle } : null;
+  };
+  const stark = suche((n) => ersterFund(kopf, n, vor));
+  if (stark || !o.schwach) return stark;
+  const schwach = suche((n) => schwacherFund(kopf, n, vor));
+  return schwach ? { ...schwach, schwach: true } : null;
+}
+
+/** Höchstens so viele Wörter hat eine kurze, überschriftartige Zeile (bzw. Spalte einer Zeile) für den schwachen Fund. */
+const KURZ_WOERTER = 8;
+
+/**
+ * Schwacher Fund (#1794): der Name am Ende eines zusammengesetzten Worts am Zeilenanfang oder nach „Betreff:“
+ * („Geburtsurkunde“), sonst als eigenes Wort in einer kurzen Zeile bzw. Spalte (höchstens `KURZ_WOERTER` Wörter, durch
+ * mindestens drei Leerzeichen getrennt wie bei pdftotext -layout). Wie bei der Überschrift nie im fortgesetzten Satz und
+ * nie in einer Zeile mit Betrag am Ende (`wieUeberschrift`).
+ */
+function schwacherFund(kopf: string, n: string, vor: string): { i: number; wort: string } | null {
+  let best: { i: number; wort: string } | null = null;
+  const zusammen = new RegExp(
+    `(^[ \\t]*${vor}|(?:betreff|betr\\.|subject|re)\\s*:\\s*)(\\p{L}{3,}${esc(n)}(?:en|e|n|s)?)(?![\\p{L}\\p{N}])`,
+    'gimu',
+  );
+  for (const m of kopf.matchAll(zusammen)) {
+    const i = m.index + m[1].length;
+    if (m[1].includes(':') || wieUeberschrift(kopf, i)) {
+      best = { i, wort: m[2] };
+      break;
     }
   }
-  return best ? { typId: best.typId, wort: best.wort, fundstelle: best.fundstelle } : null;
+  const wort = new RegExp(`(?<![\\p{L}\\p{N}])${esc(n)}(?:en|e|n|s)?(?![\\p{L}\\p{N}])`, 'iu');
+  let pos = 0;
+  for (const zeile of kopf.split('\n')) {
+    if (best && pos > best.i) break;
+    for (const z of zeile.matchAll(/\S+(?:[ \t]{1,2}\S+)*/g)) {
+      if (z[0].split(/\s+/).length > KURZ_WOERTER || /[,;-]$/.test(z[0])) continue;
+      const f = wort.exec(z[0]);
+      const i = pos + z.index + (f?.index ?? 0);
+      if (f && (!best || i < best.i) && wieUeberschrift(kopf, i)) {
+        best = { i, wort: f[0] };
+        break;
+      }
+    }
+    pos += zeile.length + 1;
+  }
+  return best;
 }
 
 /** Die früheste Stelle, an der `n` als Überschrift steht (Zeilenanfang oder nach „Betreff:“). */
