@@ -40,7 +40,7 @@ Next to every PDF and image (JPEG, PNG) there is a **small preview of the first 
 
 ### Without the export permission { #ohne-exportrecht }
 
-In Ablago the rule is: **reading means viewing, exporting means taking along.** Downloading, sharing, copies with a stamp, sending by email, exporting and the [network drive](laufwerk.md) therefore need the permission **Export (E)**, which an administrator grants on the views. If you lack it for a folder, you can still view its documents here; **Download** in the **⋯** menu is locked, with the reason below it, and sharing and **With stamp …** are missing. Word or Excel files that the browser can't display then can't be opened.
+In Ablago the rule is: **reading means viewing, exporting means taking along.** Downloading, sharing, copies with a stamp, sending by email, exporting and the [network drive](laufwerk.md) therefore need the permission **Export (E)**, which whoever administers Ablago grants on the views. If you lack it for a folder, you can still view its documents here; **Download** in the **⋯** menu is locked, with the reason below it, and sharing and **With stamp …** are missing. Word or Excel files that the browser can't display then can't be opened.
 
 Saving while viewing can never be prevented entirely – a browser can save a displayed page, and a screenshot always works. The permission ensures that documents can't be taken along with one click.
 
@@ -48,7 +48,7 @@ Saving while viewing can never be prevented entirely – a browser can save a di
 
 ### Archive version (PDF/A) { #archivfassung-pdfa }
 
-If a package such as **PDF/A** is installed (an administrator does this), every document additionally gets an **archive version**: a searchable PDF/A that can still be opened and searched in many years and without Ablago – handy when you pass documents on to a tax adviser or an authority. The original stays unchanged.
+If a package such as **PDF/A** is installed (whoever administers Ablago does this), every document additionally gets an **archive version**: a searchable PDF/A that can still be opened and searched in many years and without Ablago – handy when you pass documents on to a tax adviser or an authority. The original stays unchanged.
 
 - **Display:** if there is an archive version, Ablago shows it. Above the viewer, **PDF/A · Original** switches between the archive version and the original. Without an archive version you see the reading version (for TIFF and co.) or the original; while the package is still working, it says "Archive version being created".
 - **Download:** with an archive version, the **⋯** menu lists both under *Download*: **As PDF** (the archive version) and the **Original** with its kind, e.g. **Original email (.eml)** or **Original (.docx)**. For **e-invoices** (ZUGFeRD, Factur-X) take the original – only there is the invoice included as XML.
@@ -176,7 +176,7 @@ Good to know:
 - **If it saves less than 10 %**, the document stays unchanged, and you get a message. That is normal for PDFs without large images (e.g. invoices straight from a program).
 - Black-and-white scans (1 bit) and images with special colours stay as they are – a JPEG would be larger or blurrier there.
 - Encrypted PDFs can't be shrunk.
-- When **passing on** (email, export, download with stamp) there is additionally the box **Send PDFs shrunk** – see [Share shrunk](versenden.md#verkleinert-weitergeben). The administrator shrinks large PDFs in bulk in the workbench.
+- When **passing on** (email, export, download with stamp) there is additionally the box **Send PDFs shrunk** – see [Share shrunk](versenden.md#verkleinert-weitergeben). Whoever administers Ablago shrinks large PDFs in bulk in the workbench.
 
 ## Redact {#schwaerzen}
 
@@ -218,11 +218,11 @@ So that the [full-text search](ablage.md#im-text-der-dokumente-suchen) finds a d
 | Display | Meaning |
 | --- | --- |
 | *Full text: waiting* / *running* | The text is being read; it usually takes seconds. |
-| *Full text: waiting for text recognition* | The document has no readable text (e.g. a scan or photo); text recognition – a package – is recognising it. For long scans this takes a few minutes; next to it, it says how far it has got. If it says "no package installed", ask your administrator to install the package "Text recognition (German and English)". |
+| *Full text: waiting for text recognition* | The document has no readable text (e.g. a scan or photo); text recognition – a package – is recognising it. For long scans this takes a few minutes; next to it, it says how far it has got. If it says "no package installed", ask whoever administers your Ablago to install the package "Text recognition (German and English)". |
 | *Full text: done* | The document is searchable. **Show** (or **⋯ → Show text**) shows what was recognised. |
 | *Full text: error* | Something went wrong, e.g. a damaged file. **Try again** starts it once more. |
 | *Full text: waiting for package* | Ablago doesn't read the file type itself; a package is on it. Next to it, it says what it is doing: "waiting for conversion (package …)" – it makes a version of the file (e.g. TIFF) from which preview and text are created –, or "waiting for full text (package …)" – it reads the text from the file (e.g. Word, Excel, email). A text from before remains for the search in the meantime. |
-| *Full text: skipped* | There is no full text for this file type or this size. If there is a package that can read it (e.g. "Office and email" for Word), its name is shown next to it – ask your administrator. If the package couldn't read the file, its reason is shown, e.g. "Word can't be read: encrypted with a password". |
+| *Full text: skipped* | There is no full text for this file type or this size. If there is a package that can read it (e.g. "Office and email" for Word), its name is shown next to it – ask whoever administers your Ablago. If the package couldn't read the file, its reason is shown, e.g. "Word can't be read: encrypted with a password". |
 
 Next to it, it says **where the text comes from**: "Text from the PDF" (the text layer that e.g. a program or the scanner supplied), "Text recognition by package …" (recognised from the image) or "Full text by package …" (read out of a file such as Word or email). For files Ablago doesn't read itself (e.g. TIFF scans), it additionally says "from the converted version (package …)": a package has made a PDF or image from it, from which preview and text come. **View version** opens this version; the document itself remains the original file. With **Generate again** you have a document's text read and recognised once more – for instance if the recognition was poor.
 
@@ -243,11 +243,11 @@ If the language changes completely in the middle of the document – page 1 Germ
 
 Ablago **never splits by itself**. The notice only exists for PDFs and only if you may edit the post. A page with both languages (such as a German letter with a French paragraph) doesn't count as a change.
 
-How well the languages are recognised depends on the package Text recognition and its languages: German and English are always included; for further languages your administrator installs additional languages (such as "Text recognition – additional language French"). For PDFs with a text layer, Ablago recognises the language per page itself.
+How well the languages are recognised depends on the package Text recognition and its languages: German and English are always included; for further languages whoever administers your Ablago installs additional languages (such as "Text recognition – additional language French"). For PDFs with a text layer, Ablago recognises the language per page itself.
 
 ## Similar documents { #aehnliche-dokumente }
 
-If your administrator has installed a package such as **AI local – similarity**, **"Similar documents"** appears below a folder's documents: up to five other folders whose documents are similar in content – for example, for the heating engineer's invoice, the folder with the gas boiler's maintenance contract. After each folder are the similar document and how similar it is (in per cent). You only see folders you may read.
+If whoever administers your Ablago has installed a package such as **AI local – similarity**, **"Similar documents"** appears below a folder's documents: up to five other folders whose documents are similar in content – for example, for the heating engineer's invoice, the folder with the gas boiler's maintenance contract. After each folder are the similar document and how similar it is (in per cent). You only see folders you may read.
 
 The package calculates the similarity from the [full text](#volltext), in Ablago and without data leaving it. If it says "not calculated yet", the package is catching up in the background. Without such a package, the section doesn't exist.
 
@@ -255,13 +255,13 @@ The package calculates the similarity from the [full text](#volltext), in Ablago
 
 Why you no longer have to rename anything to `_v2` or `_final` in Ablago is explained with pictures on the page [Understanding versions](versionen.md). In short:
 
-If **versioning** is switched on for a document tab (an administrator does this), the old edition is kept when replacing:
+If **versioning** is switched on for a document tab (whoever administers Ablago does this), the old edition is kept when replacing:
 
 - **⋯ → Upload new version …** uploads a new file as a **new version** – immediately, without "Save folder". Name and file type may change, e.g. `receipt.jpg` → `receipt.pdf`. The folder then only shows the newest version.
 - The document shows **Version 3**. **⋯ → Versions** (or **Versions** under "About this document") shows all versions with date, who saved them, origin, file name and size. Every older version can be viewed (in a new tab) and downloaded.
 - **Restore** takes over an older version as the new, highest version – version 1 becomes e.g. version 4. The previous versions remain.
 - The full-text search only finds the current version.
-- If the administrator has set **only keep the last … versions**, Ablago deletes older versions beyond that by itself – they can then no longer be restored.
+- If whoever administers Ablago has set **only keep the last … versions**, Ablago deletes older versions beyond that by itself – they can then no longer be restored.
 - The folder's history records every new version, e.g. "Version 3 (replaces receipt.jpg)" or "Version 1 restored".
 
 **Same file name when uploading:** if the tab already has a document with the same name, Ablago asks in the list:
@@ -288,7 +288,7 @@ If you keep paper originals, the **archive number** connects the paper with the 
 - **Find:** type the number into the **search field** of a list and press ++enter++ – or scan the sticker with a hand scanner (it types like a keyboard and presses ++enter++ itself). Ablago opens the folder with the tab and shows the document. If it is a folder you may not see, it continues searching normally.
 - The folder's [history](zusammenarbeit.md#historie) records every change of the archive number.
 
-An administrator prints the stickers (Workbench → number sequences → *Archive number*). The number's field belongs to the **document**, not to the folder: a folder can have several papers.
+Whoever administers Ablago prints the stickers (Workbench → number sequences → *Archive number*). The number's field belongs to the **document**, not to the folder: a folder can have several papers.
 
 !!! tip "Together with the storage location"
     The [storage location](original.md) says **where** the paper is ("Box 2026"), the archive number **which** sheet. Write on the box which numbers are in it – e.g. "Box 2026: A-000100 to A-000180" – then you find every original in one go.

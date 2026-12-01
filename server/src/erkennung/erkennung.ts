@@ -192,7 +192,7 @@ export class Erkennung extends ErkennungPost {
       if (!er && (istXmlDatei(d.name, d.mime) || d.mime === 'application/pdf'))
         er = await this.erechnungAus(() => this.d.kern.liesGanz(d.sha256), d.name, d.mime, d.groesse);
       const eintrag = await this.repo().volltext(id);
-      // Eine E-Rechnung als XML hat keinen Volltext – dann ist ihr Text der lesbare Auszug.
+      // Eine E-Rechnung als XML ohne Volltext (etwa von vor #1746): dann ist ihr Text der lesbare Auszug.
       if (!eintrag?.trim() && er && istXmlDatei(d.name, d.mime)) {
         teile.push(erechnungText(er));
         continue;

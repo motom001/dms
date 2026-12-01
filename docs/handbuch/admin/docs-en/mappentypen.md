@@ -27,8 +27,8 @@ The editor is built in the order in which you create a folder type: **Basics →
 ## Basics {#grunddaten}
 
 - **Name** – this is what the view in the Library is called, e.g. "Contract". It can be changed at any time.
-- **Key** – a fixed, technical name, e.g. `vertrag`. It is suggested from the name, can be changed when creating and is **fixed** after the first save. [Links via folder type and field values](direktlinks.md) and scripts via the [interface](api.md) can use it – so they stay valid even if the folder type is renamed. The system types are called `benutzer`, `rolle` and `post` (up to 0.40, *Post* was still *E-Mail* with the key `email`). Folder types from [packages](pakete.md) have the identifier `package:key`, e.g. `basis:person` (up to 0.228 `basis_person`, #1084); your own folder types one without a colon, at most 60 characters.
-- **Plural** – optional, e.g. "Verträge". The list then says "12 Verträge" instead of "12 × Vertrag" (with one folder still "1 Vertrag"). If it is empty, it stays "12 × Vertrag". Like the name, it can be given in [other languages](#beschriftungen-je-sprache), e.g. "Contracts"; if it is missing there, the other language shows "12 × Contract". Users and roles already have their plural, as do the example folder types; a [package](pakete.md) can bring it along (#1446).
+- **Key** – a fixed, technical name, e.g. `vertrag`. It is suggested from the name, can be changed when creating and is **fixed** after the first save. [Links via folder type and field values](direktlinks.md) and scripts via the [interface](api.md) can use it – so they stay valid even if the folder type is renamed. The system types are called `benutzer`, `rolle` and `post`. Folder types from [packages](pakete.md) have the identifier `package:key`, e.g. `basis:person`; your own folder types one without a colon, at most 60 characters.
+- **Plural** – optional, e.g. "Verträge". The list then says "12 Verträge" instead of "12 × Vertrag" (with one folder still "1 Vertrag"). If it is empty, it stays "12 × Vertrag". Like the name, it can be given in [other languages](#beschriftungen-je-sprache), e.g. "Contracts"; if it is missing there, the other language shows "12 × Contract". Users and roles already have their plural, as do the example folder types; a [package](pakete.md) can bring it along.
 - **Description** – is shown above the list and helps with classification.
 - **Can be created from post** – then the folder type can be chosen when someone takes over a document from the post and is asked: *Where does this belong?* More under [Taking over documents](#dokument-ubernehmen).
 - **Is part of another folder** – folders of this type always belong to another folder, e.g. invoice items to their invoice, and only appear there. More under [Is part of another folder](#ist-teil-einer-anderen-mappe).
@@ -36,11 +36,11 @@ The editor is built in the order in which you create a folder type: **Basics →
 
 When **creating** there is additionally **Create its own view in the Library** (on by default): then the new folder type appears in the Library as a view of its own. Deselect it if its folders should only appear in an existing [view](sichten.md).
 
-Who may create or delete folders is governed by the [permissions](berechtigungen.md) (permissions C and D). The former ticks *Allow new folders* and *Allow deleting* no longer exist since version 0.32; they were taken over into the permissions on the update.
+Who may create or delete folders is governed by the [permissions](berechtigungen.md) (permissions C and D).
 
 ### Taking over documents {#dokument-ubernehmen}
 
-Post first lands under *Post*. From there, a document is taken over into a folder. Two entries tell Ablago which folder types are possible for this – the first is in the basics, the second since version 0.321 in the [Recognition](#erkennung) section:
+Post first lands under *Post*. From there, a document is taken over into a folder. Two entries tell Ablago which folder types are possible for this – the first is in the basics, the second in the [Recognition](#erkennung) section:
 
 - **Can be created from post** – only folder types with this tick can be chosen under *Where does this belong?*, and only for people who may create folders there ([permissions](berechtigungen.md), permission C). Default: on for folder types with a documents tab, otherwise off. Remove the tick if post never belongs to this type, e.g. for *Storage location*.
 - **How to recognise it** – a short sentence that helps to assign a document to the right folder type, e.g. for *Invoice*: "Contains invoice number, amount and payment deadline; the sender is a contract partner". The description is meant for people; this sentence is for recognition and may be brief. A package that suggests the folder type (such as the *AI assistant*) gets it together with the name and short description – only for folder types that may go to [services on the network](pakete.md#ki-dienste) (see [Where does this belong? by packages](pakete.md#wohin-gehoert-das)). Like name and description, it can be given in [further languages](#beschriftungen-je-sprache).
@@ -234,7 +234,7 @@ With **Postcode** you choose the **field with the country** (a text or choice fi
 
 A **date field** can have **Earliest** and **Latest** – a fixed date or **today**. Typical is *Latest: today* for a birthday or a first registration.
 
-**Month only** (since version 0.336): some dates only exist as a month – the next vehicle inspection ("04/2028"), the expiry of a card, a warranty "until March 2027". A package can set a date field to this (you don't set it in the workbench). Then you type month and year, it shows as "04/2028", and Ablago stores the **last day of the month** (30.04.2028) – so deadlines, reminders, calendar, filters and sorting end at the end of the month without any other setting. For such fields "Fill from document" also reads "April 2028", "Apr. 2028", "04/2028" and "04.2028", after a package's recognition words also "042028". All other date fields stay precise to the day: there a month without a day gives no suggestion. If a package update brings the setting to an existing field, the stored dates stay; their month is shown.
+**Month only**: Some dates only exist as a month – the next vehicle inspection ("04/2028"), the expiry of a card, a warranty "until March 2027". A package can set a date field to this (you don't set it in the workbench). Then you type month and year, it shows as "04/2028", and Ablago stores the **last day of the month** (30.04.2028) – so deadlines, reminders, calendar, filters and sorting end at the end of the month without any other setting. For such fields "Fill from document" also reads "April 2028", "Apr. 2028", "04/2028" and "04.2028", after a package's recognition words also "042028". All other date fields stay precise to the day: there a month without a day gives no suggestion. If a package update brings the setting to an existing field, the stored dates stay; their month is shown.
 
 The error messages say what to do, e.g. "A phone number only contains digits, + at the start, spaces, /, - and brackets." The same checks apply to the [interface](api.md), to packages and their examples; the message names the fields.
 
@@ -244,25 +244,25 @@ Recognition uses the format: a field with format Phone counts as a phone number 
 
 ### Fill from document {#aus-dokument-fullen}
 
-With the tick **Fill from document** on a field, the button [Fill in from document](#erkennung) in a folder may fill this field from a photo or document as a suggestion. Up to version 0.216, the tick was called **Use for recognition**; the settings have stayed the same. Recognition runs in Ablago itself, without AI and without internet.
+With the tick **Fill from document** on a field, the button [Fill in from document](#erkennung) in a folder may fill this field from a photo or document as a suggestion. Recognition runs in Ablago itself, without AI and without internet.
 
 If a folder type has no field with this tick at all, it fills all fields whose kind it recognises from the label. Link fields suggest an existing folder of the target type that is in the text – by its fields with [Use to find existing folders](#zum-wiederfinden-nutzen), otherwise by its title.
 
 Suitable are text, long text, number, amount, date, choice list, link, period and percentage – password fields never. Recognition looks for a period next to the field's label first ("Notice period: 3 months"), otherwise it takes the first one in the text (with low confidence); the same for a percentage ("19% VAT"). If the tick is on, you optionally choose **What is in the field?** (name or company, number, IBAN, email address, phone, street, postcode, town …). Without an entry, Ablago infers it from field kind, key and label ("Kundennummer" → number, "E-Mail" → email address); what it recognised is shown in the selection after *automatic*. The **recognition hint** is a free text, e.g. "Customer number at the top right, pattern 100-####" – a pattern after the word *pattern* (`#` = digit, `A` = capital letter) is searched for specifically by recognition.
 
-Recognition finds **numbers** by their label ("Invoice number: 2026/0815", "Rechnungs-Nr. R-42") and since version 0.321 also directly after the field's word: "Rechnung R-2026-1120", "Rechnung Nr. 4711", "Invoice INV-123". The word comes from the field's label, key and translations ("Invoice number" → "Invoice") and from the [words with the same meaning](suche.md) – if "Rechnung" is in a group with "Beleg", "Beleg-Nr. B-77" counts too. The number must be on the same line; a date, an IBAN or an amount never counts as a number.
+Recognition finds **numbers** by their label ("Invoice number: 2026/0815", "Rechnungs-Nr. R-42") and also directly after the field's word: "Rechnung R-2026-1120", "Rechnung Nr. 4711", "Invoice INV-123". The word comes from the field's label, key and translations ("Invoice number" → "Invoice") and from the [words with the same meaning](suche.md) – if "Rechnung" is in a group with "Beleg", "Beleg-Nr. B-77" counts too. The number must be on the same line; a date, an IBAN or an amount never counts as a number.
 
-**Periods:** if the document shows a period made of two dates – "vom 01.07.2012 – 31.07.2012", "01.01.2026 bis 28.02.2026", "1 January 2026 to 31 March 2026", also across a line break –, the date field for the start gets the first date and the one for the end the second (since version 0.321; before, both got the same). Ablago infers which date fields form a pair from key and label: *Start*/*End*, *From*/*To*, *Beginn*/*Ende*, *Von*/*Bis*, *Rent start*/*Rent end*. If that doesn't fit, choose the start field on the end field under **End of the period starting at**; the selection shows after *automatic* what Ablago would assume otherwise. In packages the entry is `erkennung: { endeVon: beginn }`.
+**Periods:** if the document shows a period made of two dates – "vom 01.07.2012 – 31.07.2012", "01.01.2026 bis 28.02.2026", "1 January 2026 to 31 March 2026", also across a line break –, the date field for the start gets the first date and the one for the end the second. Ablago infers which date fields form a pair from key and label: *Start*/*End*, *From*/*To*, *Beginn*/*Ende*, *Von*/*Bis*, *Rent start*/*Rent end*. If that doesn't fit, choose the start field on the end field under **End of the period starting at**; the selection shows after *automatic* what Ablago would assume otherwise. In packages the entry is `erkennung: { endeVon: beginn }`.
 
-**Code on the document** (since version 0.337): with this kind a text or long text field gets the content of a QR code or barcode on the document – such as the link to the digital inspection report on a German MOT report. This needs an installed package that reads codes (right [Read codes on documents](pakete.md#recht-codes), e.g. *QR-Code lesen*); without it the field stays empty. Which code matches is usually set by the package that brings the folder type (in packages `erkennung: { art: code, codeart: qr, muster: 'https://www\.kba-online\.de/dub/#/zugriffsdaten/.+' }` – a regular expression on the whole content, with the same limits as the check pattern on text fields); without a pattern Ablago takes the first code. If several match, the one on the earlier page wins. The suggestion shows "QR code on page 1" as its source; Ablago never fills such a field from the text.
+**Code on the document**: With this kind a text or long text field gets the content of a QR code or barcode on the document – such as the link to the digital inspection report on a German MOT report. This needs an installed package that reads codes (right [Read codes on documents](pakete.md#recht-codes), e.g. *QR-Code lesen*); without it the field stays empty. Which code matches is usually set by the package that brings the folder type (in packages `erkennung: { art: code, codeart: qr, muster: 'https://www\.kba-online\.de/dub/#/zugriffsdaten/.+' }` – a regular expression on the whole content, with the same limits as the check pattern on text fields); without a pattern Ablago takes the first code. If several match, the one on the earlier page wins. The suggestion shows "QR code on page 1" as its source; Ablago never fills such a field from the text.
 
-**Choice fields** (since version 0.335): if several values of a choice list appear in the document, the recognition takes the one that comes **first** – not the one first in the list. A place on page 1 therefore beats any on later pages, for instance in the small print. Places in sentences that only describe a condition ("Weist das Ergebnis geringe Mängel aus, …", "Wenn …", "Falls …") don't count.
+**Choice fields**: If several values of a choice list appear in the document, the recognition takes the one that comes **first** – not the one first in the list. A place on page 1 therefore beats any on later pages, for instance in the small print. Places in sentences that only describe a condition ("Weist das Ergebnis geringe Mängel aus, …", "Wenn …", "Falls …") don't count.
 
-**Recognition words from packages** (since version 0.335): a package can bring words on a field after which the value stands ("(4) km-St. 9363" → mileage) and, for choice fields, further words per value ("ohne festgestellte Mängel" → "ohne Mängel"). The value after the words then wins over other places. If it doesn't fit the field – "8867 Betriebsstunden" in the mileage field, only a dash or a month without a day ("April 2028") in a date field precise to the day –, the field stays empty; a field with precision *month* (see [Formats and date limits](#formate-und-datumsgrenzen)) takes the month. You don't set these words in the workbench; if you remove the tick **Fill from document**, they are gone until an update of the package brings them back.
+**Recognition words from packages**: A package can bring words on a field after which the value stands ("(4) km-St. 9363" → mileage) and, for choice fields, further words per value ("ohne festgestellte Mängel" → "ohne Mängel"). The value after the words then wins over other places. If it doesn't fit the field – "8867 Betriebsstunden" in the mileage field, only a dash or a month without a day ("April 2028") in a date field precise to the day –, the field stays empty; a field with precision *month* (see [Formats and date limits](#formate-und-datumsgrenzen)) takes the month. You don't set these words in the workbench; if you remove the tick **Fill from document**, they are gone until an update of the package brings them back.
 
 The registry's packages (e.g. *Basis*) set the tick themselves. On an update, Ablago only takes it over on fields where you haven't set anything yet; the preview names them under "Fill from document".
 
-**What recognition takes into account by itself** (#1043):
+**What recognition takes into account by itself**:
 
 - **from and to:** link fields with the key `von` (issuer, invoice issuer, supplier) never get an [own organisation](organisation.md) and never a person of the household – person folders whose name or email address is that of an account in this Library. If one of them is the issuer in the sender line or the seller in an e-invoice, Ablago suggests it for `von` with low certainty and the note "outgoing?", and the other party for `an`. For incoming documents `an` stays empty ("empty means us"). Ablago never assigns post with your own issuer automatically.
 - **Credit note:** if "Gutschrift", "Erstattung" or "Rückzahlung" (credit note, refund, repayment) is in the header or next to the amount, positive amounts in amount fields with **allow negative amounts** become negative – also when a package does the recognition.
@@ -295,6 +295,10 @@ With the update that brought the tick, Ablago set it on the fields it used to fi
 ### The key { #die-kennung }
 
 Ablago stores the values under the key, and the [interface](api.md) uses it. That's why it is fixed after the first save. You can change the label at any time.
+
+### Where a field comes from { #herkunft }
+
+For folder types from a [package](pakete.md), every field shows where it comes from: **from Basis** (or the package's name) or **added by you**. A package update only takes care of its own fields; it does not touch what you added yourself – not even if the package brings a field with the same key ([Folder types during an update](pakete.md#mappentypen-beim-update)). Keys are never renamed. Your own folder types show nothing here, since everything there was added by you.
 
 ### Links: connecting folders { #verweise-mappen-verbinden }
 
@@ -348,7 +352,7 @@ Some links follow from another one: a branch belongs to exactly one organisation
 - **Existing folders** aren't rewritten. If their details don't match, the folder shows the yellow line above the tabs.
 - **The same everywhere:** in the interface, via the [API](api.md) (Ablago fills in on saving if the request doesn't name the field itself) and with **Fill in from document** – if Ablago recognises the branch, the organisation comes along as a suggestion.
 - When saving the folder type Ablago checks: both fields exist, the source is a link field with **one** folder, the value points to the same folder type as this field, and no field follows from another in a circle. Chains work (contact → organisation, contract → contact).
-- In [packages](pakete.md) the property is called `folgtAus: { feld: niederlassung, zielFeld: organisation }` (from Ablago 0.225).
+- In [packages](pakete.md) the property is called `folgtAus: { feld: niederlassung, zielFeld: organisation }`.
 
 #### Derive from a date { #aus-datum }
 
@@ -358,7 +362,7 @@ Some links follow from a date: a bank statement from July 2012 belongs to *Tax y
 - **No fitting folder:** Ablago offers "Create “Tax year” with these details". It is only created after the click and the confirmation; then the new folder is in the field. If several fit, Ablago suggests none.
 - **When:** when creating from post (*Fill in from document*, also on the *Take over document* page) and whenever the date changes – as long as the link field is empty or still shows the suggestion. Anything you chose by hand stays.
 - **Only what you may read**, and "create" only for people who may create folders of the target type. Saving never fills anything by itself, not via the [API](api.md) either.
-- In [packages](pakete.md) the property is called `ausDatum: { datumFeld: ende, zielFeld: jahr }` (from Ablago 0.321).
+- In [packages](pakete.md) the property is called `ausDatum: { datumFeld: ende, zielFeld: jahr }`.
 
 #### Order of the choice { #reihenfolge-der-auswahl }
 
@@ -381,7 +385,7 @@ Some folders carry typical details: a *contract type* "Mobile" knows the usual n
 - **Several target types:** a pair applies to every target type that has the field (same key); types without it skip it. You can choose from the fields of all target types.
 - **Saving fills nothing by itself:** these are suggestions in the interface. Folders saved via the [API](api.md) stay as the request sends them.
 - When saving the folder type Ablago checks: the fields exist, they fit together, none is a password field, each target field appears only once.
-- In [packages](pakete.md) the property is called `vorbelegen: [{ von: kuendigungsfrist, nach: kuendigungsfrist }]` (from Ablago 0.234).
+- In [packages](pakete.md) the property is called `vorbelegen: [{ von: kuendigungsfrist, nach: kuendigungsfrist }]`.
 
 Nobody can delete a folder that is still linked to.
 
@@ -415,7 +419,6 @@ On a **date field** such as "Cancel by" or "MOT due" you can switch on **Is a de
 
 Packages bring matching automations, for example "Cancellation due soon". They always come with it; when installing you choose with a switch which run straight away. For a folder type of your own you create the automation yourself.
 
-**Since version 0.177 only the automation reminds.** Formerly, advance notice, recipient and text were set directly on the field. On the update, Ablago took over each of these reminders **once** as a switched-on automation *Reminder: field (folder type)* – with the same advance notice, the same recipient (if the field is empty: the creator), the same text and the same recurrence. So everything reminds as before; the Workbench overview says once what has moved. A taken-over automation that you delete doesn't come back. If a package update later brings its own automation for the same field, it replaces the taken-over one as long as you haven't changed it – nothing ever reminds twice.
 
 This is how deadlines behave:
 
@@ -459,7 +462,7 @@ After a vertical bar `|` you can **format** a placeholder without creating an ad
 
 `jahr`, `monat` and `datum` work with date fields and with `{angelegt}` and `{geaendert}`, `ohne_waehrung` only with amounts. The filter names are the same in every language.
 
-**Empty parts are dropped.** If a field is empty, it disappears together with its separator (` – `, ` · `, ` | `, ` / `, `, `, ` › `). With a missing contract number, `{bezeichnung} – {vertragsnummer} – {beginn|jahr}` becomes "Electricity – 2026" instead of "Electricity –  – 2026". Since version 0.321 also before a punctuation mark: without an invoice number, `{von} {rechnungsnummer}: {datum}` becomes "Garage: 20.11.2026" instead of "Garage : 20.11.2026", and if *von* is missing too, the title doesn't start with ":".
+**Empty parts are dropped.** If a field is empty, it disappears together with its separator (` – `, ` · `, ` | `, ` / `, `, `, ` › `). With a missing contract number, `{bezeichnung} – {vertragsnummer} – {beginn|jahr}` becomes "Electricity – 2026" instead of "Electricity –  – 2026". Also before a punctuation mark: without an invoice number, `{von} {rechnungsnummer}: {datum}` becomes "Garage: 20.11.2026" instead of "Garage : 20.11.2026", and if *von* is missing too, the title doesn't start with ":".
 
 Deliberately there are **no** conditions, loops or calculations in the title. The editor immediately reports unknown filters or a filter on the wrong field; the preview shows the result.
 
@@ -501,13 +504,13 @@ Tabs are a folder's dividers, in the given order:
 !!! tip "Why switch on versioning?"
     Whoever has filed in the file manager so far expects a new file to overwrite the old one – and therefore adds `_v2` or `_final` to the name. With versioning you simply file the new version, the old one stays below it and can be brought back. For tabs such as *Contract documents* or *Receipts* it is almost always worth it. You only need **Only keep the last … versions** if storage space is tight: Ablago then deletes older versions by itself, and they can no longer be brought back.
 
-**What a history tab shows** (*suggestion implemented*, issue #800): Ablago **always records everything** in the history – no checkbox switches recording off, not even in [archive mode](archiv.md). On the tab you only set what it **shows**: *Creation, bin and post*, *Fields changed*, *Documents*, *Notes*, *Tasks*, *Email, passing on and information requests*, *Temporary rights*, *Downloads*, *Retrievals via the API* and *Retrievals via the drive (WebDAV)*. **Ablago's preselection** is everything except the three kinds of retrievals – so the history looks as before in everyday use. Entries **in administration mode** are shown by every history tab, however it is set. With several tabs you separate what belongs together, for example *History* (preselection) and *Retrievals* (only downloads, API and drive). Anyone who may read the folder can, for now, choose **Show everything** on the tab.
+**What a history tab shows**: Ablago **always records everything** in the history – no checkbox switches recording off, not even in [archive mode](archiv.md). On the tab you only set what it **shows**: *Creation, bin and post*, *Fields changed*, *Documents*, *Notes*, *Tasks*, *Email, passing on and information requests*, *Temporary rights*, *Downloads*, *Retrievals via the API* and *Retrievals via the drive (WebDAV)*. **Ablago's preselection** is everything except the three kinds of retrievals – so the history looks as before in everyday use. Entries **in administration mode** are shown by every history tab, however it is set. With several tabs you separate what belongs together, for example *History* (preselection) and *Retrievals* (only downloads, API and drive). Anyone who may read the folder can, for now, choose **Show everything** on the tab.
 
 A **retrieval** is a real retrieval of a file's content: downloading in the interface (also with a stamp, as an older version, archive or converted version, as an export with documents), every retrieval with a person's API key (also page images) and every read via the [drive](webdav.md). Viewing in the browser, folder queries of the drive and packages that process files in Ablago (such as text recognition) don't count. So that Explorer, Finder and Office don't fill the history, the same retrieval – the same person, file and version the same way – appears **once per calendar day** (time zone of the [region](region.md)); a retrieval on a later day gets its own entry. The history stays complete as long as the folder exists, for all kinds of entries; it goes with [backup](sicherung.md), [full export](export.md) and [information request](datenschutz.md).
 
 Tabs have fixed keys so that documents keep their tab when it is renamed. A documents tab that already contains documents can't be removed.
 
-**Hiding tabs** (#655): with **Hide** ticked on a tab, the folder no longer shows it. The fields on it count as hidden – with everything described under [Hiding fields](#felder-ausblenden): values stay, never required, a question if they are still used. Documents tabs can’t be hidden (uploaded files and assigned post go there), nor can tabs with system fields; one tab has to stay visible. A package update doesn’t show anything again.
+**Hiding tabs**: with **Hide** ticked on a tab, the folder no longer shows it. The fields on it count as hidden – with everything described under [Hiding fields](#felder-ausblenden): values stay, never required, a question if they are still used. Documents tabs can’t be hidden (uploaded files and assigned post go there), nor can tabs with system fields; one tab has to stay visible. A package update doesn’t show anything again.
 
 ### Sections in a field tab { #abschnitte }
 
@@ -543,9 +546,7 @@ This only changes the draft; it is taken over like everything else with **Save f
     - Ablago records *Channel*; **Assign** sets *Assigned to*. For sent emails, subject, *To (address)*, *From*, date, message and direction are fixed too.
     - *Assigned to* is the only field allowed to point to folders of *any* folder type, also to several. If one of these folders is deleted, the post stays; only the link goes.
     - *To* links to a user: as long as the post is new, they have the task *Post for you* under "To do" – only a user gets it. *To (address)* records the addresses of sent emails.
-    - **From and To (0.242, #1042):** until 0.241 the fields were called *Sender* (key `absender`), *For* (`fuer`) and *Recipient* (`an`, now `an_adresse`). Now they are called `von` and `an`, as on contracts and invoices. The update moves everything that names the old keys: values, views and their conditions, hit lists, title template, [permissions](berechtigungen.md), [automations](automatisierungen.md) including placeholders (`{absender}` → `{von}`, `{fuer}` → `{an}`) and link tabs of other types. Permission rules work exactly as before afterwards. Your own labels stay; the old default labels become *From*, *To* and *To (address)*. If you had created a field `von` on the type Post yourself, it is called `von_alt` afterwards. The [interface](api.md#post-von-und-an) understands the old names until 1.0.0.
     - At the first start, Ablago creates the views **New post** (at the very top, status *New*) and under **Post** the views **Incoming** and **Sent**. You can change, move or delete them; deleted ones don't come back.
-    - **Email becomes post (0.41):** the former system type *E-Mail* becomes *Post* on the update. Existing emails get channel *Email*, direction *Outgoing* and status *Done*. Fields, documents and links stay; your own fields and labels too. Links with `typ=email` keep working.
 
 More on this in [Users and roles](benutzer.md).
 
@@ -554,7 +555,7 @@ More on this in [Users and roles](benutzer.md).
 The folder type **Storage location** comes with the **Basis** package (from Basis 1.6.0, alongside organisation, branch and person). With it you record where the paper for a scanned document is – or that it has been destroyed. It is a normal folder type from a package: you can rename it, extend it with fields and tabs and change its permissions as with every folder type.
 
 - **Without Basis there is no storage location** – that is intended. A new Library only brings the [system folder types](#systemmappentypen-benutzer-rolle-und-post); everything subject-specific you choose via [packages](pakete.md). Packages such as Household, House, Letting and Vehicles need Basis anyway and refer to Basis's storage location in the field *Whereabouts of original documents*.
-- **Older Libraries** (before 0.212) still have the storage location that Ablago used to create itself (key `ablageort`). When you install Basis or update it to 1.6.0, Basis **takes it over**: same folder type ID, all storage locations, links and the view stay; only the origin is "Basis" afterwards. No second storage location is created; the preview mentions the takeover. Until then you can edit it like any folder type of your own and – without folders and links – delete it too.
+- **Older Libraries** still have the storage location that Ablago used to create itself (key `ablageort`). When you install Basis or update it to 1.6.0, Basis **takes it over**: same folder type ID, all storage locations, links and the view stay; only the origin is "Basis" afterwards. No second storage location is created; the preview mentions the takeover. Until then you can edit it like any folder type of your own and – without folders and links – delete it too.
 - **For package authors:** references are written `basis:ablageort` (dependency `basis: ">=1.6.0"`). The former `dms:ablageort` still applies until Ablago 1.0 and points to the same folder type; the package check gives a notice about it.
 
 - **Fields:** *Name*, *Is in* (a link to another storage location) and *Description*.
@@ -571,7 +572,7 @@ The folder type **Storage location** comes with the **Basis** package (from Basi
 
 Under **Recognition** (not for system folder types) you set up the button **Fill in from document** that users see at the top of every folder of this type:
 
-- **How to recognise it** – a short sentence for *Where does this belong?*, at most 300 characters (not for parts of other folders). Up to version 0.320 it was in the basics. More under [Taking over documents](#dokument-ubernehmen).
+- **How to recognise it** – a short sentence for *Where does this belong?*, at most 300 characters (not for parts of other folders). More under [Taking over documents](#dokument-ubernehmen).
 - **Show button** (default: on) – deselecting hides it, e.g. for folder types without paper.
 - **Label** – e.g. "Scan business card" for the folder type *Person* or "Photograph receipt"; empty it is called "Fill in from document".
 - **Recognition** – only if a package with the permission [Suggest fields from documents](pakete.md#recht-erkennen) is installed: **Default from the Workbench** (default), **built in (without AI)** or a **package**, for instance an AI assistant. A package that may go to the network is listed with "sends text over the network"; if you choose it, Ablago asks, and you confirm the data outflow. More under [Recognition by a package](pakete.md#erkennung-durch-ein-paket).

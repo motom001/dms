@@ -19,7 +19,7 @@ Das ist bewusst **nur dieses eine Merkmal**. Alles Weitere ergibt sich aus Feldw
 
 - **Mappentypen** zeigen damit ihre beruflichen Felder und Abschnitte – über [Anzeigen, wenn …](mappentypen.md#anzeigen-wenn) mit der Bedingung *Ablage wird beruflich genutzt*. In einer rein privaten Ablage sieht Lena davon nichts; der Mappentyp ist derselbe. Das Paket Basis zeigt so auch den Haken *Eigene Organisation* an der Organisation nur bei beruflicher Nutzung.
 - **Eigene Organisation:** Ohne „beruflich“ verwendet Ablago eine trotzdem gespeicherte eigene Organisation **nicht** – weder in [Auskünften](datenschutz.md) und im [Löschkonzept](loeschkonzept.md) noch im Briefkopf oder in der Erkennung. Der Teil darunter bleibt sichtbar, aber blass, mit dem Satz „Nur nötig, wenn die Ablage auch beruflich genutzt wird“. Schaltest du „beruflich“ aus, sagt die Seite: „Deine eigene Organisation … bleibt gespeichert, wird aber nicht verwendet.“ Gelöscht wird nichts; mit dem Haken gilt sie wieder.
-- **Gruppe Datenschutz:** Ob die Gruppe *Datenschutz* (Datenschutz-Auskünfte, Löschkonzept, Löschprotokoll) in der Leiste der Werkbank steht, entscheidet seit #1319 nur die [Stufe](uebersicht.md#werkbank-anpassen) (ab Selbständig) – nicht der Haken. Ohne „beruflich“ nennen Auskünfte keine eigene Organisation; das sagt ein Satz unter dem Haken. Öffnet jemand eine dieser Seiten in einer privaten Ablage, steht derselbe Satz oben, mit dem Weg **Zur Nutzung**.
+- **Gruppe Datenschutz:** Ob die Gruppe *Datenschutz* (Datenschutz-Auskünfte, Löschkonzept, Löschprotokoll) in der Leiste der Werkbank steht, entscheidet nur die [Stufe](uebersicht.md#werkbank-anpassen) (ab Selbständig) – nicht der Haken. Ohne „beruflich“ nennen Auskünfte keine eigene Organisation; das sagt ein Satz unter dem Haken. Öffnet jemand eine dieser Seiten in einer privaten Ablage, steht derselbe Satz oben, mit dem Weg **Zur Nutzung**.
 - **Bedingungen** von [Berechtigungen](berechtigungen.md), [Ansichten](sichten.md#bedingungen) und [Automatisierungen](automatisierungen.md) können darauf schauen („Ablage wird beruflich genutzt“, umkehrbar). Es gilt für alle Mappen gleich.
 - Die **Vorlage der Werkbank** (welche Bereiche links stehen) richtet sich danach: beruflich → *Betrieb*, sonst *Haushalt*. Sie folgt dem Merkmal, solange niemand die Leiste angepasst hat. Die Vorlage bleibt eine Einstellung der Werkbank, das Merkmal gilt für die Ablage.
 - **Pakete** können für ihre neuen Mappentypen eine längere [Aufbewahrung bei beruflicher Nutzung](archiv.md#archivmodus-aus-einem-paket) vorschlagen; sie gilt, wenn das Merkmal beim Installieren gesetzt ist. Schaltest du es später um, bleibt der Archivmodus, wie er ist – ändern kannst du ihn am Mappentyp.
@@ -74,7 +74,7 @@ Unter dem Abschnitt zu den Rollen stehen die **Vorgaben für jede Auskunft**: zu
 
 Die Werkbank listet das unter **Wo Ablago diese Angaben verwendet**; Stellen mit eigenem Bereich in der Werkbank (Datenschutz-Auskünfte, Löschkonzept, Mappentypen) sind Links dorthin:
 
-| Stelle | Ergebnis der Bestandsaufnahme (#995) |
+| Stelle | Ergebnis der Bestandsaufnahme |
 | --- | --- |
 | [Datenschutz-Auskunft](datenschutz.md): Absender auf dem Deckblatt, E-Mail an die Person | verweist hierher |
 | [Löschkonzept](loeschkonzept.md): Verantwortlicher, Ansprechpartner Datenschutz | verweist hierher |
@@ -82,8 +82,8 @@ Die Werkbank listet das unter **Wo Ablago diese Angaben verwendet**; Stellen mit
 | Mappentypen mit [Anzeigen, wenn …](mappentypen.md#anzeigen-wenn) „zeigt auf eine eigene Organisation“ (z. B. Ausgangsrechnung) | verweist hierher |
 | Absendername beim E-Mail-Versand ([Betrieb](installation.md#e-mail-und-adresse)) | bleibt bewusst eigen – technischer Absender von Ablago, auch ohne Betrieb |
 | Deckblätter von Exporten und Auskünften: Name der Installation | bleibt bewusst eigen (Name der Ablage); der Verantwortliche kommt von hier |
-| [Brief aus Vorlage](https://help.ablago.app/benutzer/aktuell/versenden/#brief-aus-vorlage) (#1040): Briefkopf | verweist hierher – wenn der Brief nicht für eine bestimmte Person ist (Feld *Kunde* leer); nur Name, Anschrift, Telefon, E-Mail |
-| [Notfallblatt](verschluesselung.md) „Wen fragen?“ (#812) | bleibt bewusst eigen – dort stehen Vertrauenspersonen, nicht der Betrieb |
+| [Brief aus Vorlage](https://help.ablago.app/benutzer/aktuell/versenden/#brief-aus-vorlage): Briefkopf | verweist hierher – wenn der Brief nicht für eine bestimmte Person ist (Feld *Kunde* leer); nur Name, Anschrift, Telefon, E-Mail |
+| [Notfallblatt](verschluesselung.md) „Wen fragen?“ | bleibt bewusst eigen – dort stehen Vertrauenspersonen, nicht der Betrieb |
 
 ## Gut zu wissen
 

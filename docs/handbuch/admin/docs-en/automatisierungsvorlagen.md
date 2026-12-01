@@ -64,7 +64,7 @@ Below:
 ## Security {#sicherheit}
 
 - **Only tasks and notifications.** A template has no card that sends data outside – no email to a freely typed address, no web call. This also applies to templates from packages and to their updates; the preview when installing lists every template with its cards.
-- **With the rights of the person who set up the run – at run time.** A run due in six months checks the rights of **then**. If the person is deactivated, no longer a user or may no longer read the folder, it does not run but is shown as **paused**: on the folder under “Planned”, in the workbench overview and in the email to the administrators. Under **In use on** you continue it with **Resume** – Ablago checks the rights again. Runs never use a system account.
+- **With the rights of the person who set up the run – at run time.** A run due in six months checks the rights of **then**. If the person is deactivated, no longer a user or may no longer read the folder, it does not run but is shown as **paused**: on the folder under “Planned”, in the workbench overview and in the email to everyone who administers Ablago. Under **In use on** you continue it with **Resume** – Ablago checks the rights again. Runs never use a system account.
 - **Recipients** are active users. If someone may not read the folder, they still get the task but only see a note (as with [tasks for people without read access](aufgaben.md)); hand-written text stays visible. Ablago fills placeholders with the recipient’s rights – whatever they may not see appears as “(not visible)”.
 - **Brake:** at most 20 open runs per person and folder, at most 30 applied templates per person per minute. So nobody can plan thousands of tasks for others through the API.
 

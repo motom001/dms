@@ -51,15 +51,17 @@ Whether it suits you is shown in [Is Ablago right for me?](https://help.ablago.a
 - **Safely kept:** Encrypted backups, an emergency sheet to print and a test restore that shows the backup actually works.
 - **Your data belongs to you:** Everything can be exported at any time in open formats and is readable without Ablago.
 
+Everything on one page: **[What Ablago can do](https://help.ablago.app/benutzer/aktuell/en/kann/)**.
+
 ## Privacy built in
 
 Ablago is designed for data protection (Art. 25 GDPR) – for your family's data just as for tenants and customers:
 
-- **No telemetry:** Ablago sends no usage data, not even anonymous data and not periodically. It never connects to the internet on its own; you start the version check against GitHub yourself at the push of a button.
+- **No telemetry:** Ablago sends no usage data, not even anonymous data and not periodically. It never connects to the internet on its own: you start the version check against GitHub yourself at the push of a button, and it fetches the package catalogue when you look for packages. It uses services on the internet, such as an AI helper, only if you allow helpers with internet under **What Ablago may do** and set up such a package with its address. Without an address entered, no content leaves.
 - **Self-hosted:** Your documents live on your device – no tracking, no advertising, no AI services. Who sees what is controlled by permissions per Mappe type.
 - **Access request under Art. 15:** Everything about a tenant, customer or contact as a ZIP with a cover sheet – reviewed, redacted, with a record.
-- **Retain, lock, delete:** Archive mode with deletion lock until the retention period ends, the list "May go" and a recycle bin – building blocks for your deletion concept, with a template.
-- **Take your data with you:** Every user exports their own data, administrators everything – in open formats.
+- **Retain, lock, delete:** Archive mode with deletion lock until the retention period ends, the list "Retention expired" and a recycle bin – building blocks for your deletion concept, with a template.
+- **Take your data with you:** Every person gets their data – by exporting it themselves if you allow it, otherwise as an access request under Art. 15. Whoever manages Ablago exports everything (full export) – in open formats.
 
 Software alone does not make data protection – your processes are part of it. What Ablago offers and what you handle yourself: **[Data protection in Ablago](https://help.ablago.app/admin/aktuell/en/datenschutz/)**.
 
@@ -69,7 +71,7 @@ Software alone does not make data protection – your processes are part of it. 
 | --- | --- |
 | a home server with **umbrelOS, ZimaOS or CasaOS** | from the [Ablago App Store](https://github.com/motom001/dms-appstore) with one click: [umbrelOS](https://help.ablago.app/installieren/aktuell/en/umbrel/), [ZimaOS](https://help.ablago.app/installieren/aktuell/en/zimaos/), [CasaOS](https://help.ablago.app/installieren/aktuell/en/casaos/) |
 | a **NAS** from Synology, UGREEN, QNAP, TrueNAS or Unraid | paste a ready-made template into the Docker interface: [guides](https://help.ablago.app/installieren/aktuell/en/) |
-| a **PC, Raspberry Pi or server with Docker** | [Docker Compose](https://help.ablago.app/installieren/aktuell/en/docker/) or, to try it out, [a single container](https://help.ablago.app/installieren/aktuell/en/komplett/) |
+| a **PC, Raspberry Pi or server with Docker** | [a single container](https://help.ablago.app/installieren/aktuell/en/komplett/), for advanced users [two containers with Docker Compose](https://help.ablago.app/installieren/aktuell/en/docker/) |
 | **no server of your own** | [Without your own server: Ablago at a provider](https://help.ablago.app/installieren/aktuell/en/anbieter/) – three ways and a checklist of what to look for in a provider |
 
 All ways at a glance: **[How do I get a DMS?](https://help.ablago.app/installieren/aktuell/en/)**
@@ -104,11 +106,12 @@ Inside Ablago, **Hilfe** (help) in the menu under your own name leads there. Wha
 
 ## Quick start with Docker Compose
 
-The image `ghcr.io/motom001/dms` is public – you do not need to sign in to the registry.
+The images under `ghcr.io/motom001` are public – you do not need to sign in to the registry.
 
-1. Create the template [`deploy/nas/docker-compose.yml`](deploy/nas/docker-compose.yml) as a Compose project and adjust the paths (folders `postgres`, `files`, `geheim` and `sicherung`).
-2. Next to it, put a file `.env` with `DB_PASSWORD=<long random password>`.
-3. Start it and open `http://<NAS>:8080`. A wizard guides you through the setup: setup code (shown in the container log and in `geheim/EINRICHTUNGSCODE`), database, then **set up new** or **restore from a backup**, name of your filing system, administrator, first user, key and emergency sheet.
+1. Create the template [`deploy/komplett/docker-compose.yml`](deploy/komplett/docker-compose.yml) as a Compose project: **one container** with Ablago and the database, no password. It creates the folders `files`, `geheim`, `sicherung` and `postgres` next to it; enter your own paths there if you like.
+2. Start it and open `http://<NAS>:8080`. A wizard guides you through the setup: setup code (shown in the container log and in `geheim/EINRICHTUNGSCODE`), then **set up new** or **restore from a backup**, name of your filing system, your account, key and emergency sheet.
+
+For advanced users there are **two containers** (Ablago and `postgres:18` separately): template [`deploy/nas/docker-compose.yml`](deploy/nas/docker-compose.yml) with a `.env` next to it containing `DB_PASSWORD=<long random password>`. How the two differ: [One or two containers?](https://help.ablago.app/installieren/aktuell/en/#ein-oder-zwei-container)
 
 Which image tag (the same applies to `ghcr.io/motom001/dms-komplett`):
 
@@ -119,7 +122,7 @@ Which image tag (the same applies to `ghcr.io/motom001/dms-komplett`):
 | `:<version>` | exactly this version, e.g. `:0.290.14` from the [releases](https://github.com/motom001/dms/releases) | anyone who decides when to update |
 | `:main` | every state of `main`, even without a release | for testing only |
 
-Without a tag, Docker uses `:latest`. Don't mix them up: the “Latest” marker on the releases on GitHub is on the stable version (`:stabil`), the image tag `:latest` on the newest. Everything else is in the administrator manual under [Setup and operation](https://help.ablago.app/admin/aktuell/en/installation/) and [Updating and backing up](https://help.ablago.app/admin/aktuell/en/aktualisieren/#image-tag).
+Without a tag, Docker uses `:latest`. Don't mix them up: the “Latest” marker on the releases on GitHub is on the stable version (`:stabil`, “(stabil)” in its title), the image tag `:latest` on the newest. Everything else is in the administrator manual under [Setup and operation](https://help.ablago.app/admin/aktuell/en/installation/) and [Updating and backing up](https://help.ablago.app/admin/aktuell/en/aktualisieren/#image-tag).
 
 ## Security and openness
 

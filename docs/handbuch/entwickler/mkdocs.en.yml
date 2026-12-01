@@ -28,6 +28,7 @@ plugins:
 
 hooks:
   - ../werkzeuge/sprache_hook.py
+  - ../werkzeuge/bild_gross_hook.py
 
 # Die Anker sind dieselben wie im Deutschen (werkzeuge/anker.py) – ein falscher fällt beim Bauen auf.
 validation:

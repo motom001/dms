@@ -179,7 +179,7 @@ Three steps; the commands are in boxes to copy. After each box, wait until `lena
 sudo apt update && sudo apt full-upgrade -y
 ```
 
-`sudo` means: run as administrator. The first time, the Pi asks for your password (again with nothing shown while typing). This takes a few minutes.
+`sudo` means: run in administration mode. The first time, the Pi asks for your password (again with nothing shown while typing). This takes a few minutes.
 
 **Official guide:** [Updating Raspberry Pi OS](https://www.raspberrypi.com/documentation/computers/os.html)
 
@@ -327,7 +327,7 @@ Leave the window open; you'll need the **setup code** (*Einrichtungscode*) in a 
     docker compose logs app | grep -A1 Einrichtungscode
     ```
 
-    For trying out, [one container (dms-komplett)](komplett.md) also works – for long-term operation we recommend two, see [One or two containers?](index.md#ein-oder-zwei-container).
+    It also works with [one container (dms-komplett)](komplett.md), without a database password, see [One or two containers?](index.md#ein-oder-zwei-container).
 
 ## 6. Set up in the browser { #im-browser-einrichten }
 
@@ -344,7 +344,7 @@ Leave the window open; you'll need the **setup code** (*Einrichtungscode*) in a 
 
     ![Adding packages in the setup wizard](bilder/einrichtung-pakete.png)
 
-5. **Sign in:** at the end you sign in with the administrator you created in the wizard.
+5. **Sign in:** at the end you sign in with whoever administers Ablago you created in the wizard.
 
     ![Sign-in](bilder/anmelden.png)
 
@@ -428,7 +428,7 @@ Here you measure how long the **Text recognition** package needs per page on the
     ![Workbench → Load test data](bilder/werkbank-demo.png)
 
 4. Click **Create load test data**. As soon as "… load test folders and … documents created" appears below, **note the time**.
-5. Open **Workbench → Search and full text** and reload now and then. When **nothing is waiting any more** under *Text recognition for scans and images*, **note the time** again.
+5. Open **Workbench → Packages → Text from PDF and text recognition** and reload now and then. When **nothing is waiting any more** under *Text recognition for scans and images*, **note the time** again.
 6. **Calculate:** minutes × 60 ÷ pages = **seconds per page**. Example: 6 minutes for 45 pages → 360 ÷ 45 = 8 seconds per page.
 
 ### Report back {#zuruckmelden}

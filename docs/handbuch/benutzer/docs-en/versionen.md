@@ -7,7 +7,7 @@ In Ablago you don't have to rename anything any more. A document stays **one** d
 ![In the past, many files with additions in their names; today one document with its versions 1 to 4](grafiken/versionen-frueher-heute.en.svg){ .grafik }
 
 !!! info "Only where versioning is switched on"
-    Versions exist in tabs where an administrator has switched on **versioning**. You can tell by the button **Replace** next to a document. If it is missing, there are no versions there – or you may only read the folder.
+    Versions exist in tabs where whoever administers Ablago has switched on **versioning**. You can tell by the button **Replace** next to a document. If it is missing, there are no versions there – or you may only read the folder.
 
 ## Filing a new edition {#eine-neue-fassung-ablegen}
 
@@ -34,7 +34,7 @@ The folder's [history](zusammenarbeit.md#historie) lists every new version, e.g.
 ## What you should know {#was-du-wissen-solltest}
 
 - **Search** only finds text in the current version.
-- **Limited number:** an administrator can set that only the last so-many versions are kept. Ablago then deletes older ones by itself; they can no longer be restored.
+- **Limited number:** whoever administers Ablago can set that only the last so-many versions are kept. Ablago then deletes older ones by itself; they can no longer be restored.
 - **Deleting a document** removes it with **all** its versions. If it has older versions, Ablago asks first and names their number. It goes into the [Bin](ablage.md#papierkorb) with all versions and can be restored from there.
 - **In archive mode** (retention obligation), documents cannot be deleted before the end of the period; you file a new edition there as a new version.
 
@@ -46,7 +46,7 @@ The word "version" turns up in two places:
 | --- | --- | --- |
 | What is it? | an edition of a file in a folder | the state of the program itself, e.g. 0.73 |
 | Where is it shown? | on the document: **Version 3** | under [New in this version](neu.md) and in the help |
-| Who changes it? | you, with **Replace** or **Restore** | an administrator, with an update |
+| Who changes it? | you, with **Replace** or **Restore** | whoever administers Ablago, with an update |
 
 An update of Ablago doesn't change anything about your documents and their versions.
 

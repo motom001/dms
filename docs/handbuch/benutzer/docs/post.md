@@ -6,7 +6,7 @@ Alles, was in Ablago kommt oder hinausgeht, ist **Post**: ein eingescannter Brie
 
 ## Neue Post
 
-In der Ablage steht die Ansicht **Neue Post** über den übrigen Ansichten (ein Administrator kann sie verschieben). Sie zeigt alle Post, die noch niemand zugeordnet oder erledigt hat. Gibt es welche, ist die Zahl daneben farbig hervorgehoben, wie bei [Zu erledigen](eingang.md).
+In der Ablage steht die Ansicht **Neue Post** über den übrigen Ansichten (in der Werkbank lässt sie sich verschieben). Sie zeigt alle Post, die noch niemand zugeordnet oder erledigt hat. Gibt es welche, ist die Zahl daneben farbig hervorgehoben, wie bei [Zu erledigen](eingang.md).
 
 ### Neue Post anlegen – von überall
 
@@ -47,13 +47,13 @@ So erfasst du mehrere Briefe hintereinander, ohne eine Mappe zu öffnen – zuor
 
 ### Per E-Mail in Ablago { #per-e-mail-ins-dms }
 
-Hat dein Administrator ein [Postfach](https://help.ablago.app/admin/aktuell/postfaecher/) eingerichtet (z. B. `dms@…`), **leitest du Mails einfach dorthin weiter** – oder lässt Rechnungen gleich dorthin schicken. Jede Mail wird **genau eine** neue Post mit Kanal *E-Mail*: Betreff, Absender (bei *Von*) und Datum aus der Mail, der Text der Mail an der Post – und **jeder Anhang ein eigenes Dokument**. Drei Anhänge ergeben also drei Dokumente, jedes mit seinem Dateinamen und **in der Reihenfolge, in der sie in der Mail stehen** (nicht nach Namen sortiert). Kleine eingebettete Bilder wie Logos in der Signatur werden kein Dokument.
+Ist ein [Postfach](https://help.ablago.app/admin/aktuell/postfaecher/) eingerichtet (z. B. `dms@…`), **leitest du Mails einfach dorthin weiter** – oder lässt Rechnungen gleich dorthin schicken. Jede Mail wird **genau eine** neue Post mit Kanal *E-Mail*: Betreff, Absender (bei *Von*) und Datum aus der Mail, der Text der Mail an der Post – und **jeder Anhang ein eigenes Dokument**. Drei Anhänge ergeben also drei Dokumente, jedes mit seinem Dateinamen und **in der Reihenfolge, in der sie in der Mail stehen** (nicht nach Namen sortiert). Kleine eingebettete Bilder wie Logos in der Signatur werden kein Dokument.
 
 ![E-Mail mit drei Anhängen als eine Post, ganz hinten die Original-E-Mail](bilder/post-email-anhaenge.png)
 
 #### Original-E-Mail { #original-e-mail }
 
-Ganz hinten steht die Mail selbst als `.eml` mit dem Kennzeichen **Original-E-Mail** – einmal je Post. Sie hängt als letzte [Anlage](dokumente.md#anlagen) am letzten Anhang und geht mit ihm mit, wenn du die Post zuordnest oder dieses Dokument übernimmst. Kam die Mail ohne Anhänge, ist sie selbst das Dokument der Post. Erkennung, Klassifizieren und KI lesen die Original-E-Mail nie – ihr Text steht ja schon an der Post. Soll sie woanders hin, machst du sie mit **Zum eigenen Dokument machen** frei oder hängst sie mit **Als Anlage an …** um. Beim [Übernehmen](#zuordnen), Herunterladen „mit Anlagen“ und beim [Versand](versenden.md) steht sie mit ihrem Kennzeichen in der Liste dessen, was mitgeht, und lässt sich dort mit einem Haken abwählen. Ob die Original-E-Mail mitkommt, stellt dein Administrator am Postfach ein (Standard: ja).
+Ganz hinten steht die Mail selbst als `.eml` mit dem Kennzeichen **Original-E-Mail** – einmal je Post. Sie hängt als letzte [Anlage](dokumente.md#anlagen) am letzten Anhang und geht mit ihm mit, wenn du die Post zuordnest oder dieses Dokument übernimmst. Kam die Mail ohne Anhänge, ist sie selbst das Dokument der Post. Erkennung, Klassifizieren und KI lesen die Original-E-Mail nie – ihr Text steht ja schon an der Post. Soll sie woanders hin, machst du sie mit **Zum eigenen Dokument machen** frei oder hängst sie mit **Als Anlage an …** um. Beim [Übernehmen](#zuordnen), Herunterladen „mit Anlagen“ und beim [Versand](versenden.md) steht sie mit ihrem Kennzeichen in der Liste dessen, was mitgeht, und lässt sich dort mit einem Haken abwählen. Ob die Original-E-Mail mitkommt, ist am Postfach eingestellt (Standard: ja).
 
 **Aufteilen tust du selbst:** Ablago macht aus einer Mail nie von allein mehrere Posts – auch ein [Trennblatt](#sammelscan-teilen) gilt im Postfach nicht. Gehören die Anhänge zu verschiedenen Vorgängen, nimm **⋯ → Post ab hier teilen …** am ersten Dokument, das woandershin gehört (siehe [Post teilen ab einem Dokument](#post-ab-hier-teilen)); ein langes PDF teilst du über **⋯ → Seiten …** (siehe [Sammelscan teilen](#sammelscan-teilen)).
 
@@ -61,7 +61,7 @@ Ganz hinten steht die Mail selbst als `.eml` mit dem Kennzeichen **Original-E-Ma
 
 ### Scannen in den Eingangsordner
 
-Hat dein Administrator einen [Eingangsordner](https://help.ablago.app/admin/aktuell/eingangsordner/) eingerichtet, scannst du einfach in diesen Ordner („Scan to Folder“ am Scanner). **Jede Datei wird eine eigene neue Post** mit Kanal *Ordner*; den Betreff nimmt Ablago aus dem Dateinamen. Scannst du in deinen eigenen Unterordner, z. B. `eingang/lena@example.org/`, steht die Post gleich **für dich** bei dir unter „Zu erledigen“. Die Datei verschwindet danach aus dem Ordner: Je nach Einstellung liegt sie in `erledigt/` oder ist gelöscht. Was Ablago nicht übernehmen kann (z. B. eine leere oder zu große Datei), landet in `fehler/`.
+Ist ein [Eingangsordner](https://help.ablago.app/admin/aktuell/eingangsordner/) eingerichtet, scannst du einfach in diesen Ordner („Scan to Folder“ am Scanner). **Jede Datei wird eine eigene neue Post** mit Kanal *Ordner*; den Betreff nimmt Ablago aus dem Dateinamen. Scannst du in deinen eigenen Unterordner, z. B. `eingang/lena@example.org/`, steht die Post gleich **für dich** bei dir unter „Zu erledigen“. Die Datei verschwindet danach aus dem Ordner: Je nach Einstellung liegt sie in `erledigt/` oder ist gelöscht. Was Ablago nicht übernehmen kann (z. B. eine leere oder zu große Datei), landet in `fehler/`.
 
 ![+ Neu](bilder/neu-knopf.png)
 
@@ -82,11 +82,11 @@ Unter der Ansicht **Post** findest du alle Post, auch die zugeordnete und erledi
 
 Kanal und *Zugeordnet zu* setzt Ablago selbst. Alles andere kannst du ändern wie bei jeder Mappe.
 
-**Von** und **An** heißen so wie bei Verträgen und Rechnungen (dieselben Kennungen `von` und `an`). Bis Version 0.240 hießen die Felder **Absender** und **Für**.
+**Von** und **An** heißen so wie bei Verträgen und Rechnungen (dieselben Kennungen `von` und `an`). Früher hießen die Felder **Absender** und **Für**.
 
 ## An jemanden { #fur-jemanden }
 
-Trägst du bei **An** einen Benutzer ein, steht die Post bei ihm unter [Zu erledigen](eingang.md) mit der Aufgabe **Post für dich – bitte zuordnen**. Wird sie zugeordnet, erledigt oder an jemand anderen gegeben, erledigt sich die Aufgabe von selbst. Ist der Benutzer abwesend, bekommt sie sein Vertreter. Die Aufgabe legt die Automatisierung *Post für dich* an (Paket Benachrichtigungen); ist sie bei euch aus, steht neue Post nur unter **Neue Post**, nicht unter „Zu erledigen“ – frag dann deinen Administrator.
+Trägst du bei **An** einen Benutzer ein, steht die Post bei ihm unter [Zu erledigen](eingang.md) mit der Aufgabe **Post für dich – bitte zuordnen**. Wird sie zugeordnet, erledigt oder an jemand anderen gegeben, erledigt sich die Aufgabe von selbst. Ist der Benutzer abwesend, bekommt sie sein Vertreter. Die Aufgabe legt die Automatisierung *Post für dich* an (Paket Benachrichtigungen); ist sie bei euch aus, steht neue Post nur unter **Neue Post**, nicht unter „Zu erledigen“ – frag dann, wer Ablago verwaltet.
 
 ## Dokument übernehmen { #zuordnen }
 
@@ -114,16 +114,16 @@ Den Umschalter bedienst du auch mit der Tastatur: Tab springt auf die gewählte 
 
 **Neue Mappe:** Unter **Mappentyp suchen …** stehen als **Vorschläge** die drei Mappentypen, die am besten passen – auch wenn Ablago sich nicht sicher ist. Ein Klick wählt einen, ein zweiter Klick wählt ihn wieder ab. Den besten wählt Ablago schon vor und sagt darunter, woran es ihn erkennt:
 
-- Der Name des Mappentyps steht als **Überschrift** im Dokument (etwa „Rechnung“ oben im Brief oder in der Betreffzeile) – auch in der Mehrzahl oder als gleichbedeutendes Wort, das dein Administrator unter *Suche* eingetragen hat (etwa „Police“ für „Vertrag“).
+- Der Name des Mappentyps steht als **Überschrift** im Dokument (etwa „Rechnung“ oben im Brief oder in der Betreffzeile) – auch in der Mehrzahl oder als gleichbedeutendes Wort, das in der Werkbank unter *Gleichbedeutende Wörter* eingetragen ist (etwa „Police“ für „Vertrag“).
 - Eine **vorhandene Mappe** steht im Dokument, auf die dieser Mappentyp verweist – etwa die Vertragsnummer deines Wartungsvertrags auf einer Rechnung.
-- Mit einem **KI-Paket**, das dein Administrator eingerichtet hat: Begründung und ein Zitat aus dem Dokument.
+- Mit einem **KI-Paket**, das eingerichtet ist: Begründung und ein Zitat aus dem Dokument.
 - Mit **KI lokal – Ähnlichkeit**: in welchen Mappentypen ähnliche Dokumente liegen, die du lesen darfst. Es zählt, wie ähnlich sie sind, nicht wie viele es gibt – viele mäßig ähnliche Kontoauszüge machen einen Versicherungsschein nicht zum Kontoauszug.
 - Der **Absender** ist bekannt: Seine Post lag bisher in diesem Mappentyp, etwa „Post von „Musterbank“ lag bisher 11-mal in diesem Mappentyp“. Lag sie in mehreren Typen, zählen alle, je nachdem wie oft. Es zählen nur Mappen, die du sehen darfst.
-- **Gelernt:** Du oder jemand aus deiner Familie hat bei Post dieses Absenders schon einmal einen anderen Mappentyp gewählt – „Gelernt aus einer Korrektur vom …“. Ebenso merkt sich Ablago bei Feldern, die du korrigierst oder vom Dokument holst, das Wort davor (etwa „Vertragskonto:“) und sucht beim nächsten Brief dieses Absenders dort zuerst; am Feld steht dann „gelernt aus einer Korrektur vom …“. Wird es zweimal in Folge nicht genommen, vergisst Ablago es von selbst; dein Administrator sieht und löscht alles unter *Gelerntes* ([mehr](https://help.ablago.app/admin/aktuell/texterkennung/#gelerntes)).
-- Ein **QR-Code oder Barcode** auf dem Dokument passt zu einem Feld des Mappentyps – etwa der Link zum Digitalen Untersuchungsbericht auf dem HU-Bericht: „Erkannt an QR-Code auf Seite 1“. Das geht, wenn dein Administrator ein Paket eingerichtet hat, das Codes liest (z. B. *QR-Code lesen*), und zählt viel.
+- **Gelernt:** Du oder jemand aus deiner Familie hat bei Post dieses Absenders schon einmal einen anderen Mappentyp gewählt – „Gelernt aus einer Korrektur vom …“. Ebenso merkt sich Ablago bei Feldern, die du korrigierst oder vom Dokument holst, das Wort davor (etwa „Vertragskonto:“) und sucht beim nächsten Brief dieses Absenders dort zuerst; am Feld steht dann „gelernt aus einer Korrektur vom …“. Wird es zweimal in Folge nicht genommen, vergisst Ablago es von selbst; in der Werkbank sieht und löscht man alles unter *Gelerntes* ([mehr](https://help.ablago.app/admin/aktuell/texterkennung/#gelerntes)).
+- Ein **QR-Code oder Barcode** auf dem Dokument passt zu einem Feld des Mappentyps – etwa der Link zum Digitalen Untersuchungsbericht auf dem HU-Bericht: „Erkannt an QR-Code auf Seite 1“. Das geht, wenn ein Paket eingerichtet ist, das Codes liest (z. B. *QR-Code lesen*), und zählt viel.
 - Viele Wörter aus **Woran man ihn erkennt** stehen im Dokument. So schlägt Ablago einen Mappentyp auch vor, wenn es noch keine Mappe davon gibt – dann höchstens als *wahrscheinlich*.
 
-Darunter klappst du **Wie sicher ist Ablago?** auf: Dort stehen die besten Mappentypen – und der, den du gewählt hast, falls er nicht dabei ist – mit *sicher*, *wahrscheinlich* oder *unsicher*; mit **Als Zahl zeigen** auch in Prozent, etwa „48 % – unter der Schwelle von 60 %“. Unter der Schwelle wählt Ablago keinen Typ vor. Je Typ steht, was dafür sprach und was fehlte, etwa „Kontoauszug steht nicht als Überschrift im Dokument“, „Kein bekanntes „Konto“ im Dokument gefunden (gesucht über IBAN)“ oder „Passt kaum zu „Woran man ihn erkennt““. Was dagegen spricht, **senkt die Sicherheit**: Fehlt die Überschrift, steht kein bekanntes Pflicht-Merkmal im Dokument (ein Kontoauszug ohne bekanntes Konto) oder passt *Woran man ihn erkennt* kaum, ist Ablago vorsichtiger – dann steht dort „Weil etwas dagegen spricht, ist Ablago hier vorsichtiger.“ Kommt mehreres zusammen, ist der Typ *unsicher*. Fehlt ein Pflicht-Merkmal oder gibt es noch keine Mappe dieses Typs, ist er nie *sicher*. Bei ähnlichen Dokumenten steht dabei, wie ähnlich sie sind („Sehr ähnlich zu 3 von 10 …“ oder „Nur entfernt ähnlich …“). So siehst du, warum ein Typ fehlt – und dein Administrator, was er am Mappentyp ergänzen kann. Diese Angaben stehen nur hier, nicht in einem Protokoll.
+Darunter klappst du **Wie sicher ist Ablago?** auf: Dort stehen die besten Mappentypen – und der, den du gewählt hast, falls er nicht dabei ist – mit *sicher*, *wahrscheinlich* oder *unsicher*; mit **Als Zahl zeigen** auch in Prozent, etwa „48 % – unter der Schwelle von 60 %“. Unter der Schwelle wählt Ablago keinen Typ vor. Je Typ steht, was dafür sprach und was fehlte, etwa „Kontoauszug steht nicht als Überschrift im Dokument“, „Kein bekanntes „Konto“ im Dokument gefunden (gesucht über IBAN)“ oder „Passt kaum zu „Woran man ihn erkennt““. Was dagegen spricht, **senkt die Sicherheit**: Fehlt die Überschrift, steht kein bekanntes Pflicht-Merkmal im Dokument (ein Kontoauszug ohne bekanntes Konto) oder passt *Woran man ihn erkennt* kaum, ist Ablago vorsichtiger – dann steht dort „Weil etwas dagegen spricht, ist Ablago hier vorsichtiger.“ Kommt mehreres zusammen, ist der Typ *unsicher*. Fehlt ein Pflicht-Merkmal oder gibt es noch keine Mappe dieses Typs, ist er nie *sicher*. Bei ähnlichen Dokumenten steht dabei, wie ähnlich sie sind („Sehr ähnlich zu 3 von 10 …“ oder „Nur entfernt ähnlich …“). So siehst du, warum ein Typ fehlt – und wer Ablago verwaltet, was am Mappentyp zu ergänzen ist. Diese Angaben stehen nur hier, nicht in einem Protokoll.
 
 Passt keiner der Vorschläge, suchst du den Mappentyp im Suchfeld. Zur Wahl stehen nur Mappentypen, die man aus Post anlegen kann und in denen du Mappen anlegen darfst – nie Benutzer, Rollen oder Post. Ein anderer Typ tauscht die Mappe darunter aus.
 
@@ -194,11 +194,11 @@ Sobald der Text einer Post da ist (aus der Texterkennung, der Textebene eines PD
 - **Ausgehend?** Steht deine eigene Organisation oder jemand aus deinem Haushalt in der Absenderzeile, ist es wohl eigene Post. Ablago sagt das nur – die Richtung der Post änderst du selbst, und solche Post ordnet Ablago nie automatisch zu. Als Absender schlägt Ablago deine eigene Organisation nie vor, auch wenn sie im Anschriftfeld steht.
 - **Gutschrift:** Steht „Gutschrift“, „Erstattung“ oder „Rückzahlung“ auf dem Beleg, kommt der Betrag in der neuen Mappe mit Minus an – wo das Feld negative Beträge erlaubt.
 
-Woran Ablago Absender und andere Mappen wiedererkennt, legt der Mappentyp fest: Felder, an denen ein Administrator „Zum Wiederfinden nutzen“ eingestellt hat (die Pakete *Basis* & Co. bringen das mit). Hast du gerade eine Organisation angelegt oder eine Kundennummer nachgetragen, klick im Kasten auf **Neu erkennen**. Vorgeschlagen werden nur Mappen, die du sehen darfst.
+Woran Ablago Absender und andere Mappen wiedererkennt, legt der Mappentyp fest: Felder, an denen „Zum Wiederfinden nutzen“ eingestellt ist (die Pakete *Basis* & Co. bringen das mit). Hast du gerade eine Organisation angelegt oder eine Kundennummer nachgetragen, klick im Kasten auf **Neu erkennen**. Vorgeschlagen werden nur Mappen, die du sehen darfst.
 
 ### Automatisch zugeordnet
 
-Ist die Erkennung **sicher**, kann Ablago Post selbst zuordnen – aber nur, wenn ein Administrator das für den Mappentyp der Zielmappe eingeschaltet hat (Standard: aus). Sicher heißt: Der Absender ist eindeutig erkannt (z. B. an Kundennummer oder IBAN) **und** es gibt genau eine passende Mappe dieses Typs – oder genau eine, deren Nummer (z. B. Vertragsnummer) im Brief steht. Neue Mappen legt Ablago dabei nie an.
+Ist die Erkennung **sicher**, kann Ablago Post selbst zuordnen – aber nur, wenn das für den Mappentyp der Zielmappe eingeschaltet ist (Standard: aus). Sicher heißt: Der Absender ist eindeutig erkannt (z. B. an Kundennummer oder IBAN) **und** es gibt genau eine passende Mappe dieses Typs – oder genau eine, deren Nummer (z. B. Vertragsnummer) im Brief steht. Neue Mappen legt Ablago dabei nie an.
 
 Danach steht bei dir unter [Zu erledigen](eingang.md) die Aufgabe **Automatisch zugeordnet zu „…“ – bitte prüfen** – bei der Person aus *An*, sonst bei der, die die Post in Ablago gebracht hat (ist sie abwesend, bei ihrer Vertretung). In der Post steht dieselbe Aufgabe oben mit zwei Knöpfen:
 
@@ -217,7 +217,7 @@ Unnötige Post löschst du wie jede Mappe.
 
 ![Seitenleiste mit Leerseiten auf der Seite „Dokument übernehmen“](bilder/post-leerseiten.png)
 
-Beidseitig gescannte Briefe haben oft leere Rückseiten. Ist das Paket **Leerseiten** installiert (das richtet ein Administrator ein), prüft es jede Seite neuer Post und markiert leere Seiten. Auf der Seite *Dokument übernehmen* steht dann über dem Dokument eine Zeile wie **„3 leere Seiten erkannt · 3 fallen beim Übernehmen weg“**, und links neben den Seiten eine **Seitenleiste** mit kleinen Bildern aller Seiten, die mit den Seiten rollt (am Handy waagerecht über dem Dokument). Die markierten Seiten sind blass und tragen **„Leerseite – fällt beim Übernehmen weg“**.
+Beidseitig gescannte Briefe haben oft leere Rückseiten. Ist das Paket **Leerseiten** installiert (das geschieht in der Werkbank), prüft es jede Seite neuer Post und markiert leere Seiten. Auf der Seite *Dokument übernehmen* steht dann über dem Dokument eine Zeile wie **„3 leere Seiten erkannt · 3 fallen beim Übernehmen weg“**, und links neben den Seiten eine **Seitenleiste** mit kleinen Bildern aller Seiten, die mit den Seiten rollt (am Handy waagerecht über dem Dokument). Die markierten Seiten sind blass und tragen **„Leerseite – fällt beim Übernehmen weg“**.
 
 - **Doch behalten:** Die Seite ist doch nicht leer, etwa wegen einer Bleistiftnotiz? Dann bleibt sie.
 - **Auch weglassen:** Eine Seite, die das Paket nicht markiert hat, soll trotzdem weg – z. B. ein Deckblatt.

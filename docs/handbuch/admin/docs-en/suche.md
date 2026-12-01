@@ -1,6 +1,6 @@
 # Search {#suche}
 
-The Library's search forgives typos and other spellings. What it does in the process you set under **Workbench → Packages → Included with Ablago → Text from PDF and text recognition → Search** (up to version 0.317 *Search and full text*), the synonyms under **Workbench → Synonyms** (in the group *Post and intake*; from the level [*Household*](uebersicht.md#werkbank-anpassen), in *Business* and *Everything* always). How users search is described in the [User manual](https://help.ablago.app/benutzer/aktuell/en/ablage/#suchen).
+The Library's search forgives typos and other spellings. What it does in the process you set under **Workbench → Packages → Included with Ablago → Text from PDF and text recognition → Search** (formerly *Search and full text*), the synonyms under **Workbench → Synonyms** (in the group *Post and intake*; from the level [*Household*](uebersicht.md#werkbank-anpassen), in *Business* and *Everything* always). How users search is described in the [User manual](https://help.ablago.app/benutzer/aktuell/en/ablage/#suchen).
 
 ## What always applies {#was-immer-gilt}
 
@@ -8,7 +8,7 @@ Without any setting, the search evens out:
 
 - **Umlauts, accents and ß:** "Gebuhr" finds "Gebühr", "Strasse" finds "Straße", "Ozdemir" finds "Özdemir" – in titles, details, notes and the full text.
 - **Hyphens:** "Kfzversicherung" finds "Kfz-Versicherung" and vice versa.
-- **Word forms** in the full text: "invoices" finds "invoice" – in the document's language (German if none is recognised). For documents in several languages (since 0.139.0) per page in its language; the search covers all of the document's languages (see [Text recognition → Documents in several languages](texterkennung.md#mehrere-sprachen)).
+- **Word forms** in the full text: "invoices" finds "invoice" – in the document's language (German if none is recognised). For documents in several languages per page in its language; the search covers all of the document's languages (see [Text recognition → Documents in several languages](texterkennung.md#mehrere-sprachen)).
 
 ## Typos and "Did you mean …?" { #tippfehler-und-meintest-du }
 
@@ -16,7 +16,7 @@ If the search finds **nothing**, it continues with similar words from your Libra
 
 ![Workbench → Packages → Text from PDF and text recognition → Search: typos](bilder/werkbank-suche.png)
 
-Under **Suggest “Did you mean …?”** you choose when the suggestion appears (since #1191):
+Under **Suggest “Did you mean …?”** you choose when the suggestion appears:
 
 - **only when nothing was found** (default) – as above.
 - **also when a similar spelling finds more** – even with exact hits, the search looks for the best similar spelling and suggests it if it finds **more** folders: "Did you mean 'washing machine'? That finds 12 folders." The hits stay the exact ones; only folders the person may read are counted. This helps when some things are filed with a different spelling (e.g. from text recognition). In return, the search counts once more on the first page and can take a little longer.
@@ -27,7 +27,7 @@ Similar-sounding names (Meier, Mayer, Maier) are only found if they are also spe
 
 ## Synonyms { #gleichbedeutende-worter }
 
-A **group** of synonyms, e.g. *car, auto, vehicle* or *service charges, operating costs*, makes sure that searching for one of the words also finds the others. The groups have an area of their own: **Workbench → Post and intake → Synonyms** (since #992; before, they were at the bottom of the page *Search and full text*, which now has a link). It is laid out like the other collections in the Workbench:
+A **group** of synonyms, e.g. *car, auto, vehicle* or *service charges, operating costs*, makes sure that searching for one of the words also finds the others. The groups have an area of their own: **Workbench → Post and intake → Synonyms** (before, they were at the bottom of the page *Search and full text*, which now has a link). It is laid out like the other collections in the Workbench:
 
 ![Workbench → Synonyms](bilder/werkbank-woerter.png)
 
@@ -60,7 +60,7 @@ The search uses two PostgreSQL extensions:
 | `pg_trgm` | typos and "Did you mean …?", fast search for parts of words ("oven" finds "microwave oven") | no similar spellings, parts of words without an index (slower) |
 | `unaccent` | umlauts, accents and ß ("Muller" finds "Müller") | Ablago folds itself, only the common letters |
 
-Both are "trusted" from PostgreSQL 13: the owner of the database creates them without superuser rights – also with [your own database](installation.md#datenbank-anbindung). `postgres:18` and `dms-komplett` include them. Ablago creates them in its own schema **`erweiterungen_dms`**. That matters for [restoring](wiederherstellen.md): it swaps the schema `public` and deletes the old one including its content – an extension there would disappear with it. Up to 0.131.0, `pg_trgm` was still in `public`; after a restore the typo search was then silently off. The update to 0.131.1 moves it and creates it anew if it is already missing.
+Both are "trusted" from PostgreSQL 13: the owner of the database creates them without superuser rights – also with [your own database](installation.md#datenbank-anbindung). `postgres:18` and `dms-komplett` include them. Ablago creates them in its own schema **`erweiterungen_dms`**. That matters for [restoring](wiederherstellen.md): it swaps the schema `public` and deletes the old one including its content – an extension there would disappear with it. In older libraries, `pg_trgm` was still in `public`; after a restore the typo search was then silently off. The update to 0.131.1 moves it and creates it anew if it is already missing.
 
 **Check:** on every start, Ablago creates a missing `pg_trgm` anew and moves extensions from `public` to `erweiterungen_dms` (the indexes for them are then created in the background). If that doesn't work, there is a notice with a remedy under **Workbench → system health**, plus a notice in the overview and in the [log](fehlersuche.md#protokoll) (module *datenbank*). The [test restore](wiederherstellen.md#probe-wiederherstellung) also reports missing extensions.
 

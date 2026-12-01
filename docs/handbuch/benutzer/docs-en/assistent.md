@@ -12,7 +12,7 @@ At the bottom right of every page there is a round button with a small **folder 
 
 ## Ask: Ask your Library {#frag-deine-ablage}
 
-If your administrator has set up a package such as **AI assistant**, there is the **Ask** tab. Here you ask a question in your own words – for example "When does the car insurance run out?" – and get an answer with links to the matching folders. Without such a package there are only **Tips · Manual**.
+If whoever administers your Ablago has set up a package such as **AI assistant**, there is the **Ask** tab. Here you ask a question in your own words – for example "When does the car insurance run out?" – and get an answer with links to the matching folders. Without such a package there are only **Tips · Manual**.
 
 The conversation is at the top of the window, the box below it. It stays when you change pages – it is only gone when you reload. Below it, a small line says which AI service writes the answer.
 
@@ -24,9 +24,9 @@ The conversation is at the top of the window, the box below it. It stays when yo
 - **"… 6 of 9 excerpts (shortened)":** the AI service can only read a certain amount of text at once. If it was too much, the package shortened it – expanded, you then only see the passages that really went there. In long chats it may also leave out older questions and answers; that is then noted below the answer. If something is missing from the answer, a **New chat** often helps.
 - **Follow-up questions:** you can keep asking in the same chat ("And when is the notice period?"). For every question, Ablago looks for new passages. **New chat** starts from the beginning.
 - **Nothing is saved.** The chat only stays in this browser window and is gone on reloading. Ablago's log only records *that* a question was asked – not what. For the cost overview Ablago only keeps, per question, who asked when, how long it took and how many tokens the AI service reported – again without question and answer.
-- **"AI features paused until …":** your administrator has set a monthly budget for the AI service, and it has been used up. From the date shown it works again – or as soon as your administrator raises the budget.
+- **"AI features paused until …":** whoever administers your Ablago has set a monthly budget for the AI service, and it has been used up. From the date shown it works again – or as soon as whoever administers your Ablago raises the budget.
 
-The answer is written by an AI service. It can be wrong or fail to find something – check important things in the sources. The answer is only text: it doesn't change anything in your Library. The excerpts go to the AI service your administrator has set up – either a computer on your home network, then everything stays with you, or a provider. Which one it is your administrator sees under Workbench → Packages at the package's service address.
+The answer is written by an AI service. It can be wrong or fail to find something – check important things in the sources. The answer is only text: it doesn't change anything in your Library. The excerpts go to the AI service whoever administers your Ablago has set up – either a computer on your home network, then everything stays with you, or a provider. Which one it is whoever administers your Ablago sees under Workbench → Packages at the package's service address.
 
 ## Tips {#tipps}
 

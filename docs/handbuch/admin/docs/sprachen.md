@@ -26,7 +26,7 @@ Weitere Sprachen – etwa Französisch, Niederländisch, Spanisch, Italienisch, 
 |---|---|
 | Oberfläche, Meldungen, Hilfetexte | die der Person, sonst die der Installation |
 | E-Mails an eine Person (Einladung, Passwort, Hinweise, Tägliche Zusammenfassung) | die der Person, sonst die der Installation |
-| E-Mails an alle Administratoren | je Empfänger in seiner Sprache |
+| E-Mails an alle, die verwalten | je Empfänger in seiner Sprache |
 | Notfallblatt | die Sprache dessen, der es herunterlädt |
 | Texte für Dritte (Auskunft nach Art. 15 DSGVO, Abruf-Link, Stempel) | die der Installation |
 | Titel und Namen, die der Server einmal für alle bildet (z. B. Systemmappentypen, Ansichten der Pakete) | die der Installation |

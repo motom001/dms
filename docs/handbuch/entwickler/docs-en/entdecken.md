@@ -27,7 +27,7 @@ The server reads the YAML files at runtime (in the image under `/app/shared/entd
       ziel: kopf.logo
     - schluessel: ansichten
       ziel: [navigation.ansichten, startseite.zu-erledigen]   # the first visible anchor wins
-      fuer: lesen               # verwalten: step only for administrators (e.g. Workbench)
+      fuer: lesen               # verwalten: step only for whoever administers Ablago (e.g. Workbench)
     # bild: dreiteilung         # built-in picture instead of a target (unused today, #1522)
 ```
 
@@ -67,7 +67,7 @@ A package names `inhalt.rundgaenge: inhalt/rundgaenge.yaml` in its manifest. The
 - **At runtime** Ablago checks again against its own anchors and the installed folder types (a package for a newer version may name anchors that do not exist here yet): faulty tours are dropped and logged once; if a target is missing, the step is dropped silently.
 - **`oeffne`:** `mappe` opens the most recently changed folder of the type that the person may read; `neu` an empty form, only if they may create the type – nothing is saved, and at the end Ablago goes back. Otherwise `ersatz` (or a general sentence) is shown instead of the steps. `GET /api/entdecken/rundgaenge/:schluessel/oeffnen` returns the path.
 - **Quiet:** tours from packages never start by themselves. With `nach_installation` or `nach_update` Ablago offers them as a tip for 30 days after installing or updating (`ANGEBOT_TAGE` in `shared/src/entdecken.ts`; “Contracts at a glance – a short tour”, `angebot:<tour>`, “new”); the tip-of-the-day rule applies (at most one a day). All of them are on “Discover Ablago”.
-- **Own tours** (#941) are written by administrators under Workbench → Tours in the same format (one tour per file, `start` always `manuell`, key `eigen:<key>`); together with the on/off of all tours they are stored in the setting `entdecken_werkbank` (`server/src/entdecken/entdecken-werkbank.ts`) and go into a package as `inhalt/rundgaenge.yaml` with “Create package”. The check reports the location of each error (`orte` of `pruefeRundgaenge`), which the Workbench turns into the line.
+- **Own tours** (#941) are written by whoever administers Ablago under Workbench → Tours in the same format (one tour per file, `start` always `manuell`, key `eigen:<key>`); together with the on/off of all tours they are stored in the setting `entdecken_werkbank` (`server/src/entdecken/entdecken-werkbank.ts`) and go into a package as `inhalt/rundgaenge.yaml` with “Create package”. The check reports the location of each error (`orte` of `pruefeRundgaenge`), which the Workbench turns into the line.
 
 #### Languages { #paket-rundgaenge-sprachen }
 

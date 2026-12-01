@@ -9,7 +9,7 @@
  * Ein XML, das kein bekanntes Format hat oder sich nicht lesen lässt, ergibt null – dann arbeitet die Erkennung wie
  * bisher mit dem Text.
  */
-import type { ERechnung, ERechnungPartei, ERechnungPosition } from '../../../shared/src/erechnung';
+import { istXmlDatei, type ERechnung, type ERechnungPartei, type ERechnungPosition } from '../../../shared/src/erechnung';
 import { ERECHNUNG_ELEMENTE_MAX, ERECHNUNG_POSITIONEN_MAX, ERECHNUNG_TIEFE_MAX, ERECHNUNG_XML_MAX } from '../grundlagen/grenzen';
 import { kind, kinder, liesXml, pfad, textAm, XmlFehler, type XmlKnoten } from '../formate/xml';
 import { Fachfehler } from '../grundlagen/fehler';
@@ -113,7 +113,7 @@ export function liesERechnung(xml: string): { er: ERechnung | null; fehler?: str
 }
 
 /** Ist das wohl eine E-Rechnung als Datei (Name oder Art)? */
-export const istXmlDatei = (name: string, mime: string) => /\.xml$/i.test(name) || /^(application|text)\/([\w.+-]+\+)?xml$/i.test(mime);
+export { istXmlDatei };
 
 /**
  * E-Rechnung aus einer Datei für die Leistung „E-Rechnung lesen“ (#1570, eingebauter Anbieter): XML direkt (bis

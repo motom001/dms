@@ -3,13 +3,13 @@
 !!! info "Geprüft: Vorlage automatisch, Gerät noch nicht"
     Die Vorlage auf dieser Seite startet bei jeder Änderung probehalber auf den Rechnern von GitHub (Linux mit Docker, amd64). Von einem echten Gerät gibt es noch keine Meldung. Was das heißt, steht unter [Geprüfte Plattformen](plattformen.md).
 
-So richtest du Ablago auf **Unraid 6.12 oder neuer** ein. Weil Ablago zwei Container braucht (Ablago und Datenbank), geht es am einfachsten mit dem Plugin **Docker Compose Manager**.
+So richtest du Ablago auf **Unraid 6.12 oder neuer** ein. Mit einem Container geht es direkt in der Docker-Oberfläche (siehe unten). Für zwei Container (Ablago und Datenbank) brauchst du das Plugin **Docker Compose Manager**.
 
 !!! info "Bald in Community Applications?"
     Ablago soll in *Community Applications* ([#183](https://github.com/motom001/dms/issues/183)). Bis dahin geht es so.
 
-!!! note "Alternative: ein Container"
-    Empfohlen ist das Projekt mit zwei Containern unten. Zum schnellen Ausprobieren geht auch **ein Container** aus dem Image `ghcr.io/motom001/dms-komplett:stabil` – ohne Projekt und Passwort, siehe [Ein Container: dms-komplett](komplett.md#in-der-oberflache-eines-nas) und [Ein oder zwei Container?](index.md#ein-oder-zwei-container).
+!!! tip "Am einfachsten: ein Container"
+    Für den Anfang empfehlen wir **einen Container** aus dem Image `ghcr.io/motom001/dms-komplett:stabil` – ohne Projekt und Passwort, siehe [Ein Container: dms-komplett](komplett.md#in-der-oberflache-eines-nas) und [Ein oder zwei Container?](index.md#ein-oder-zwei-container). Das Projekt mit zwei Containern unten ist der Weg für Fortgeschrittene.
 
 ## 1. Compose Manager installieren
 

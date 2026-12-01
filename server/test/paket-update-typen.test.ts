@@ -18,6 +18,7 @@ import { speicherRepo } from '../src/repo/speicher';
 import { zipPuffer } from '../src/formate/zip';
 import { Fachfehler } from '../src/grundlagen/fehler';
 import { eigeneDatenbank } from './hilfe-db';
+import { feldHerkunft } from '../../shared/src/feldherkunft';
 
 const ICH = { id: '00000000-0000-4000-8000-0000000000ab', email: 'admin@example.org' };
 const HAUSHALT_ID = '00000000-0000-4000-8000-000000000002';
@@ -80,6 +81,18 @@ const FINANZEN_3_UMBENANNT = FINANZEN_3(
   'umbau:\n  - von: kontoauszug\n    nach: kontoauszug\n    felder: { zeitraum: abrechnungszeitraum }\n',
   '    - { key: abrechnungszeitraum, label: Abrechnungszeitraum, typ: text }',
 );
+
+/** Finanzen 3.1.0 mit einem Feld „iban“, dessen Kennung Lena schon selbst vergeben hat (#1760). */
+function mitIban() {
+  const d = FINANZEN_3();
+  d['inhalt/mappentypen.yaml'] = d['inhalt/mappentypen.yaml']
+    .replace(
+      '    - { key: saldo, label: Saldo, typ: betrag, hilfe: Stand am Ende., min: 0 }\n',
+      '    - { key: saldo, label: Saldo, typ: betrag, hilfe: Stand am Ende., min: 0 }\n    - { key: iban, label: IBAN, typ: text, hilfe: Aus dem Paket., format: iban }\n',
+    )
+    .replace('felder: [datum, konto, art, saldo]', 'felder: [datum, konto, art, saldo, iban]');
+  return d;
+}
 
 async function repo(pg: boolean): Promise<Repo> {
   if (!pg) return speicherRepo();
@@ -301,6 +314,40 @@ for (const pg of [false, true]) {
         assert.equal(await x.d.kern.einstellungen!.lies(UPDATE_WERTE), null, 'keine Werte zu übertragen');
         const nochmal = await x.hoch(FINANZEN_3());
         assert.deepEqual(nochmal.vorschau.typen[0].entfaellt ?? [], []);
+      });
+
+      it('Herkunft je Feld; Update übergeht ein selbst angelegtes Feld mit derselben Kennung und sagt es (#1760)', async () => {
+        const x = await aufbau();
+        await x.installiere(FINANZEN_2);
+        const vorher = await x.typ();
+        await x.d.mappentypen.aendereTyp(vorher.id, {
+          ...vorher,
+          felder: [...vorher.felder, { key: 'iban', label: 'Meine IBAN', typ: 'text' }],
+        });
+        const herkunft = async () => feldHerkunft(await x.typ(), await x.p.installierte());
+        assert.deepEqual((await herkunft())?.konto, { art: 'paket', paket: 'finanzen', name: 'Finanzen' });
+        assert.deepEqual((await herkunft())?.iban, { art: 'selbst' });
+        const { vorschau, upload } = await x.hoch(mitIban());
+        const t = vorschau.typen[0];
+        assert.deepEqual(
+          t.fremdeFelder?.map((f) => [f.label, f.herkunft]),
+          [['Meine IBAN', { art: 'selbst' }]],
+        );
+        assert.ok(!t.neueFelder.includes('IBAN'));
+        assert.ok(!t.aenderungen?.some((a) => a.teil === 'kontoauszug/feld:iban'), 'kein „Trotzdem ersetzen“');
+        assert.ok(!t.formate?.includes('Meine IBAN'), 'auch kein Format aus dem Paket');
+        await x.p.installiere({ upload, bestaetigt: true }, ICH);
+        const iban = (await x.typ()).felder.find((f) => f.key === 'iban')!;
+        assert.deepEqual([iban.label, iban.hilfe || '', iban.format ?? null], ['Meine IBAN', '', null], 'unverändert');
+        assert.equal((await x.typ()).titelVorlage, '{konto} {datum}', 'der Rest des Updates läuft');
+        const stand = (await x.p.installierte()).find((y) => y.id === 'finanzen')!.typStand![vorher.id];
+        assert.ok(!stand.felder.some((f) => f.key === 'iban'), 'nicht im Paketstand');
+        assert.deepEqual((await herkunft())?.iban, { art: 'selbst' });
+        const nochmal = await x.hoch(mitIban());
+        assert.deepEqual(
+          nochmal.vorschau.typen[0].fremdeFelder?.map((f) => f.key),
+          ['iban'],
+        );
       });
 
       it('umbenennen per Umbau-Schritt: Werte ziehen ins neue Feld, nichts in die Notiz; ein belegtes neues Feld bleibt', async () => {
