@@ -202,5 +202,9 @@ export function setzeSchrift(benutzer: string, s: Schrift) {
   } catch {
     /* nur für jetzt */
   }
+  wendeSchriftAn(s);
+}
+/** Schriftgröße auf die Seite anwenden, ohne sie zu speichern. */
+export function wendeSchriftAn(s: Schrift) {
   document.documentElement.style.setProperty('--skala', String(SCHRIFTEN[s].skala));
 }
