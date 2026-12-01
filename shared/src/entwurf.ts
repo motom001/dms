@@ -60,14 +60,13 @@ export interface Leistenknoepfe {
  * („Nummernkreis anlegen“, „Postfach speichern“); ohne Gegenstand nur „Anlegen“/„Speichern“.
  */
 export function leistenknoepfe(s: Entwurfsstand, gegenstand?: string): Leistenknoepfe {
-  const verb = s.neu ? 'anlegen' : 'speichern';
   const text = s.sendet
     ? s.neu
       ? t('gemeinsam.entwurf.lege-an')
       : t('gemeinsam.entwurf.speichere')
     : gegenstand
-      ? `${gegenstand} ${verb}`
-      : verb[0].toUpperCase() + verb.slice(1);
+      ? t(s.neu ? 'gemeinsam.entwurf.gegenstand-anlegen' : 'gemeinsam.entwurf.gegenstand-speichern', { gegenstand })
+      : t(s.neu ? 'gemeinsam.entwurf.anlegen' : 'gemeinsam.entwurf.speichern');
   return {
     haupt: { text, aktiv: !s.sendet && !s.ungueltig && (s.neu || s.geaendert || !!s.speicherbar) },
     verwerfen: s.neu
