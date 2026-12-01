@@ -61,6 +61,8 @@ export const FEHLERMELDUNG_KOERPER_MAX = 30 * MB;
 export const FEHLER_BILD_BYTES = 10 * MB;
 /** Datei für „Aus Dokument ausfüllen“ ohne Ablage (Vorschläge zu einem Mappentyp). */
 export const VORSCHLAG_DATEI_MAX = 30 * MB;
+/** Größer bekommt ein PDF keine Kopie zum Rendern mit angepassten Ersatzschriften (#1697) – fast immer Scans. */
+export const ERSATZBREITEN_KOPIE_MAX = 30 * MB;
 /** Logo eines Designs. */
 export const LOGO_MAX = MB;
 /** Einrichtungsdatei (`ablago-einrichtung.json`). */

@@ -18,7 +18,7 @@ import { createHash } from 'node:crypto';
 import { rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { protokoll } from '../protokoll/protokoll';
-import { AUSGABE_KLEIN } from '../grundlagen/grenzen';
+import { AUSGABE_KLEIN, ERSATZBREITEN_KOPIE_MAX } from '../grundlagen/grenzen';
 import { passeErsatzBreitenAn, type ErsatzDateien, type ErsatzSchnitt } from '../pdf';
 
 // Rendern von Seiten- und Vorschaubildern: im Protokoll beim Modul „vorschau“.
@@ -191,8 +191,6 @@ export function ersatzDateien(): Promise<ErsatzDateien> {
   return dateien;
 }
 
-/** Größer wird keine Kopie zum Rendern angelegt – große PDFs sind fast immer Scans mit eingebetteten Schriften. */
-const KOPIE_MAX_BYTES = 30 * 1024 * 1024;
 /** Zuletzt angepasste PDFs (Archivfassung und Texterkennung rendern Seite für Seite). */
 const kopien = new Map<string, Promise<Buffer>>();
 const KOPIEN_MAX = 4;
@@ -203,7 +201,7 @@ const KOPIEN_MAX = 4;
  */
 export function renderKopie(pdf: Buffer): Promise<Buffer> {
   // Ohne Schriften (reine Scans ohne Textebene) gibt es nichts anzupassen.
-  if (pdf.length > KOPIE_MAX_BYTES || (!pdf.includes('/Font') && !pdf.includes('/ObjStm'))) return Promise.resolve(pdf);
+  if (pdf.length > ERSATZBREITEN_KOPIE_MAX || (!pdf.includes('/Font') && !pdf.includes('/ObjStm'))) return Promise.resolve(pdf);
   const sha = createHash('sha256').update(pdf).digest('hex');
   let p = kopien.get(sha);
   if (!p) {
