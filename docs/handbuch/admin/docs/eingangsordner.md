@@ -6,7 +6,7 @@ Ablago kann einen Ordner überwachen und **jede Datei, die dort landet, als neue
 
 ## Einbinden
 
-Der Eingangsordner ist ein eigener Ordner im Container: **`/eingang`**. Die Vorlagen für Synology, UGREEN, QNAP, TrueNAS, Unraid und `dms-komplett` binden ihn schon ein, z. B.
+Der Eingangsordner ist ein eigener Ordner im Container: **`/eingang`**. Die Vorlagen für Synology, UGREEN, QNAP, TrueNAS, Unraid (mit eigener Datenbank) und `dms-komplett` binden ihn schon ein, z. B.
 
 ```yaml
       # Eingangsordner (optional): Scanner und NAS legen hier Dateien ab → neue Post
@@ -14,6 +14,8 @@ Der Eingangsordner ist ein eigener Ordner im Container: **`/eingang`**. Die Vorl
 ```
 
 Fehlt die Zeile, gibt es keinen Eingangsordner und die Werkbank zeigt ihn nicht an – bestehende Installationen laufen unverändert weiter. Nach dem Hinzufügen das Projekt neu erstellen.
+
+Die Unraid-Vorlage **Ablago** (Datenbank eingebaut) bindet keinen Eingangsordner ein; wie du ihn ergänzt, steht unter [Unraid](https://help.ablago.app/installieren/aktuell/unraid/#2-container-anlegen).
 
 Die App aus dem [TrueNAS-Katalog](https://help.ablago.app/installieren/aktuell/truenas/#aus-dem-app-katalog) bindet keinen Eingangsordner ein. Dort ergänzt du ihn unter **Apps → Ablago → Edit** als zusätzlichen Speicher (*Additional Storage*) mit dem Pfad `/eingang` im Container.
 
