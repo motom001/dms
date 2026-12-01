@@ -42,7 +42,7 @@ Some tasks have no single recipient: tasks without a recipient, post without **T
 
 ## Forgotten password {#passwort-vergessen}
 
-With email sending, users request the link themselves. Without email sending, you create it on the user with **Create password link** and pass it on. A password link is valid for one hour; the previous password applies until a new one is set. If Ablago shows you the password link instead of sending it, you confirm your sign-in first; the person sees a notice about it the next time they sign in.
+With email sending, users request the link themselves. Without email sending, you create it on the user with **Create password link** and pass it on. A password link is valid for one hour; the previous password applies until a new one is set. If Ablago shows you the password link instead of sending it, you confirm your sign-in first; the person sees a notice about it the next time they sign in, and the entry stays under **My account** → **Security**.
 
 ## Changing, deactivating, deleting {#andern-deaktivieren-loschen}
 
