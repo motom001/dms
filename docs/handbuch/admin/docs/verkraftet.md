@@ -1,5 +1,7 @@
 # Was Ablago verkraftet
 
+Alle Messergebnisse im Verlauf – Lasttest und Oberfläche – stehen gesammelt unter [So prüft Ablago sich selbst](selbstpruefung.md#messergebnisse); hier die vollständigen Tabellen des Lasttests je Gerät.
+
 Gemessen mit dem [Lasttest](lasttest.md) in drei Stufen: **klein** (Haushalt, 25 gleichzeitige Anfragen, 5.000 Mappen), **mittel** (Kleinbetrieb, 100 gleichzeitig mit Export nebenher, 50.000 Mappen) und **groß** (Last steigern bis zur Grenze, 200.000 Mappen). Die Spalten zeigen p95 – 95 % der Antworten waren schneller – und bei groß die Grenze in gleichzeitigen Anfragen, bei der 95 % der Antworten noch unter 3 s blieben.
 
 Jede Stufe misst zusätzlich **mit Speichern** (gleiche Last, rund 10 % schreibende Anfragen) und es gibt die Stufe **extrem** (wie groß, mit 500.000 oder 1 Million Mappen). Die bisherigen Spalten messen genau wie vorher und bleiben mit den älteren Zeilen vergleichbar; die neuen Werte stehen in einer eigenen Tabelle darunter. Ältere Messungen haben dort keine Zeile.

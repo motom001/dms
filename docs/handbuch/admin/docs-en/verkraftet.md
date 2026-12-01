@@ -1,5 +1,7 @@
 # What Ablago can handle {#was-ablago-verkraftet}
 
+All measurement results over time – load test and interface – are collected under [How Ablago checks itself](selbstpruefung.md#messergebnisse); here are the complete load test tables per device.
+
 Measured with the [load test](lasttest.md) in three levels: **small** (household, 25 simultaneous requests, 5,000 folders), **medium** (small business, 100 simultaneous with an export running alongside, 50,000 folders) and **large** (increasing the load up to the limit, 200,000 folders). The columns show p95 – 95 % of the answers were faster – and for large the limit in simultaneous requests at which 95 % of the answers still stayed below 3 s.
 
 Every level additionally measures **with saving** (same load, about 10 % writing requests), and there is the level **extreme** (like large, with 500,000 or 1 million folders). The previous columns measure exactly as before and remain comparable with the older rows; the new values are in a separate table below. Older measurements have no row there.

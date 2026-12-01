@@ -126,7 +126,7 @@ Without a tag, Docker uses `:latest`. Don't mix them up: the “Latest” marker
 
 ## Security and openness
 
-Ablago manages personal documents – which is why everything can be checked openly: the source code, how it is built and what is checked along the way. Automatically checked are our code (CodeQL), the libraries (Dependabot, `npm audit`), the finished images (Trivy) and secrets committed by accident (secret scanning with push protection). Every image carries a signed **provenance attestation** and a **bill of materials** (SBOM); how to verify them and how to **report a vulnerability confidentially** is described in [SECURITY.en.md](SECURITY.en.md). The [OpenSSF Scorecard](https://scorecard.dev/viewer/?uri=github.com/motom001/dms) regularly and publicly rates how the project handles security.
+Ablago manages personal documents – which is why everything can be checked openly: the source code, how it is built and what is checked along the way. Automatically checked are our code (CodeQL), the libraries (Dependabot, `npm audit`), the finished images (Trivy) and secrets committed by accident (secret scanning with push protection). Every image carries a signed **provenance attestation** and a **bill of materials** (SBOM); how to verify them and how to **report a vulnerability confidentially** is described in [SECURITY.en.md](SECURITY.en.md). The [OpenSSF Scorecard](https://scorecard.dev/viewer/?uri=github.com/motom001/dms) regularly and publicly rates how the project handles security. Which other checks and measurements there are – smoke tests, accessibility, load test – and where the results are: **[How Ablago checks itself](https://help.ablago.app/admin/aktuell/en/selbstpruefung/)**.
 
 ## Requests and bugs
 
