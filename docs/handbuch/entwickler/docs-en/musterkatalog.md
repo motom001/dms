@@ -1,6 +1,6 @@
 # Pattern catalogue { #musterkatalog }
 
-This is how things look the same everywhere. The pattern catalogue is the yardstick for everyone building interfaces, in the core and in clients. It puts the [usability principles](grundsaetze.md) into practice; the patterns are built with the [building blocks](bausteine.md), and the pattern page (`/muster` in the test build) shows them. Every pattern has a fixed number so that issues, pull requests and code can refer to it.
+This is how things look the same everywhere. The pattern catalogue is the yardstick for everyone building interfaces, in the core and in clients. It puts the [usability principles](grundsaetze.md) into practice; the patterns are built with the [building blocks](bausteine.md), and the pattern page (`/muster` in the test build) shows them. Every pattern has a fixed number so that issues, pull requests and code can refer to it. Below a pattern are the **Building blocks** for it; in turn, every building block page names its matching patterns ([Structure of every building block page](bausteine.md#schema)).
 
 A **new pattern** or a change is proposed in an issue; the maintainer decides. If a pattern does not yet apply everywhere, that is an issue against the place that deviates, not against the catalogue.
 
@@ -17,25 +17,37 @@ See [#602](https://github.com/motom001/dms/issues/602), [#1288](https://github.c
 - Note and error are also attached via `aria-describedby` to the search field of a multi-select.
 - Model: reference fields in the folder (`MappenWahl`), folder types in the advanced search.
 
+**Building blocks:** [Tag](bausteine-etikett.md#wofuer), [Multiple selection](bausteine-mehrfachauswahl.md#wofuer).
+
 ### A2 · Multi-select { #a2 }
 
 The selection sits below the input field so fields stay at one height; excluding works the same way ([Multi-select](bausteine-mehrfachauswahl.md)).
+
+**Building blocks:** [Selection checkbox](bausteine-wahlhaken.md#wofuer), [Multiple selection](bausteine-mehrfachauswahl.md#wofuer).
 
 ### A3 · Phrase things positively { #a3 }
 
 Instead of a negated switch with a long explanation, tick **what** should happen; a short help text per option, file extensions for files ([#660](https://github.com/motom001/dms/issues/660)).
 
+**Building blocks:** [Field](bausteine-feld.md#wofuer).
+
 ### A4 · What someone enters stays as it is { #a4 }
 
 Own values are not reformatted (retrieval code "198405" stays "198405"); generated values may be grouped. If the spelling does not matter, it says so ([#666](https://github.com/motom001/dms/issues/666)).
+
+**Building blocks:** [Field](bausteine-feld.md#wofuer), [Inputs with a unit](bausteine-einheit.md#wofuer).
 
 ### A5 · Number and choice fields check immediately { #a5 }
 
 Limits (min/max) and "digits only" apply while typing; they may offer suggestions. Versions and licences are a choice, not free text ([#657](https://github.com/motom001/dms/issues/657), [#651](https://github.com/motom001/dms/issues/651)).
 
+**Building blocks:** [Field](bausteine-feld.md#wofuer), [Inputs with a unit](bausteine-einheit.md#wofuer).
+
 ### A6 · Required only when really needed { #a6 }
 
 Voluntary fields say "(optional)", no asterisk for required. A checkbox that makes a field required starts off unticked ([#666](https://github.com/motom001/dms/issues/666)).
+
+**Building blocks:** [Field](bausteine-feld.md#wofuer).
 
 ### A7 · Switch or checkbox { #a7 }
 
@@ -46,6 +58,8 @@ See [Switch](bausteine-schalter.md), [Field](bausteine-feld.md).
 - **Check question:** Does it switch something on that keeps running afterwards? → switch. Does it choose how *this* action or *this* entry should be? → checkbox. Two to four equal choices → segmented control ([C17](#c17)). Always phrase checkboxes positively ([A3](#a3)).
 - A state is in exactly one place ([C9](#c9)): where there is a switch at the top, "Status" does not repeat it.
 
+**Building blocks:** [Field](bausteine-feld.md#wofuer), [Switch](bausteine-schalter.md#wofuer), [Selection checkbox](bausteine-wahlhaken.md#wofuer).
+
 ### A8 · Date field with calendar and calendar week { #a8 }
 
 See [Date](bausteine-datum.md), [#1496](https://github.com/motom001/dms/issues/1496).
@@ -54,6 +68,8 @@ See [Date](bausteine-datum.md), [#1496](https://github.com/motom001/dms/issues/1
 - Each week starts with its ISO 8601 calendar week (enter "end of week 50" quickly).
 - On a phone, tapping into the field opens the system picker; the calendar with calendar weeks comes via the button, as a sheet from the bottom.
 - The calendar opens like any menu ([C18](#c18)).
+
+**Building blocks:** [Date](bausteine-datum.md#wofuer).
 
 ## B · Notes, results, confirmations { #b }
 
@@ -65,13 +81,19 @@ Sentence at the top, list and buttons below, left-aligned. Never text on the lef
 
 In place of the button that triggered it, nothing jumps; the next steps below, main button first. Visible even on a scrolled page, never at the top of the page out of sight. No accidental second trigger ("Create again" instead of a button that stays active). A button or link leads exactly to what it names ([Button](bausteine-knopf.md), [#986](https://github.com/motom001/dms/issues/986)).
 
+**Building blocks:** [Button](bausteine-knopf.md#wofuer).
+
 ### B3 · Messages say why and what to do { #b3 }
 
 A blocked action explains itself with ⓘ on the dashed button; the explanation comes on click ([Principles for buttons](bausteine.md#leitsaetze), point 6). Gaps name their reason and jump to the place. Success says clearly what happened ("sent by email" or "not sent"). Warnings first reassure and then say what to do.
 
+**Building blocks:** [Save bar](bausteine-speicherleiste.md#wofuer), [Confirmation](bausteine-rueckfrage.md#wofuer).
+
 ### B4 · Confirmations in Ablago's own dialog { #b4 }
 
 Never in the browser's `confirm()` window. **Red only here:** for dangerous actions the confirm button of the dialog is filled red, and focus starts on "Cancel". Nothing on the page before is red ([C14](#c14)).
+
+**Building blocks:** [Button](bausteine-knopf.md#wofuer), [Versions](bausteine-fassungen.md#wofuer), [Menu](bausteine-menue.md#wofuer), [Confirmation](bausteine-rueckfrage.md#wofuer).
 
 ### B5 · One error does not silently stop everything else { #b5 }
 
@@ -81,19 +103,27 @@ What was skipped is stated ([#646](https://github.com/motom001/dms/issues/646), 
 
 No red for things that can be solved. The cause is given in everyday language, and there is always a way out (camera: "A little more light helps" + "Take it yourself"). Red only for real errors and security. **Distinction:** a wrong entry in a field and a failed action on a button are errors: red with an icon and one sentence on how to get it right. B6 means notes during a flow (camera, state, "nothing here yet"): no red for those.
 
+**Building blocks:** [Field](bausteine-feld.md#wofuer).
+
 ### B7 · Messages by severity, accepting is logged { #b7 }
 
 Order red → yellow → note. Only yellow messages and notes can be **acknowledged**, with an optional reason; red never. Accepted ones are collapsed at the bottom ("Consciously accepted (n)"), with an entry in the log, and come back up when the message becomes more severe or occurs again ([#816](https://github.com/motom001/dms/issues/816)).
 
+**Building blocks:** [Number](bausteine-zahl.md#wofuer).
+
 ### B8 · Note in the overview { #b8 }
 
 All notes in the workbench overview follow one structure ([Pattern: note in the overview](bausteine.md#hinweis-uebersicht), [#1511](https://github.com/motom001/dms/issues/1511)).
+
+**Building blocks:** [Tile](bausteine-kachel.md#wofuer).
 
 ## C · Page structure { #c }
 
 ### C1 · Three columns left · middle · right { #c1 }
 
 For everything that grows: list in the middle, "+ …" at the top, the single item or the assistant on the right. Small settings do without a middle. **Every collection you create and edit gets the middle**, even if it starts small (model: stamps) ([principle 1](grundsaetze.md#dreiteilung)).
+
+**Building blocks:** [Search](bausteine-suche.md#wofuer), [Areas](bausteine-bereiche.md#wofuer).
 
 ### C2 · One topic per workbench entry { #c2 }
 
@@ -105,6 +135,8 @@ In the same look as the rest of the interface ([Step bar](bausteine-schrittleist
 
 - **No separate save buttons:** "Next" takes over the visible suggestions (marked "suggested – taken over with 'Next'"). Empty optional fields stay empty, no hidden defaults. Back and Next are always at the bottom. Things are only created after the summary, with "Set up now".
 
+**Building blocks:** [Step bar](bausteine-schrittleiste.md#wofuer).
+
 ### C4 · Form rows { #c4 }
 
 Label and field stay together, nothing breaks apart in narrow windows.
@@ -112,41 +144,61 @@ Label and field stay together, nothing breaks apart in narrow windows.
 - **Structure per field:** label · input · error · note. The error is directly below the input. A checkbox sits in the input row, its description in the note row; the "?" belongs to the label.
 - **Every input element sits in the field frame** ([Field](bausteine-feld.md)). No page builds label, note, error or `aria` itself. States: empty, filled, note, optional, error, disabled with the reason in the note, read only (dashed), choice, multi-line, checkbox, group, hover, focus – all on the pattern page.
 
+**Building blocks:** [Field](bausteine-feld.md#wofuer), [Inputs with a unit](bausteine-einheit.md#wofuer), [Date](bausteine-datum.md#wofuer).
+
 ### C5 · Save via the save bar { #c5 }
 
 Main button and "Discard", not mixed with immediate switches on one page. **One bar for filing and workbench:** main button blue ("Save <item>" or "Create"), "Discard" as a button with a border (not red, no confirmation on click), faded without a change. On the left a fixed place for "Delete …" as a danger button in normal size, in line with the others. See [Save bar](bausteine-speicherleiste.md).
+
+**Building blocks:** [Save bar](bausteine-speicherleiste.md#wofuer), [Switch](bausteine-schalter.md#wofuer), [Areas](bausteine-bereiche.md#wofuer).
 
 ### C6 · "+ …" only where you create something { #c6 }
 
 A create button sits only above a list in which you really create something, not on pages that only show settings ([#649](https://github.com/motom001/dms/issues/649)).
 
+**Building blocks:** [Button](bausteine-knopf.md#wofuer), [Multiple selection](bausteine-mehrfachauswahl.md#wofuer).
+
 ### C7 · Help "?" in the heading { #c7 }
 
 It leads into the handbook, to the matching place ([#601](https://github.com/motom001/dms/issues/601)).
+
+**Building blocks:** [Field](bausteine-feld.md#wofuer).
 
 ### C8 · A link goes somewhere else, a button does something { #c8 }
 
 Actions such as "Switch off", "Copy", "Delete" are buttons, styled alike and side by side; a link only changes the page ([#706](https://github.com/motom001/dms/issues/706), point 7 of the [button principles](bausteine.md#leitsaetze)).
 
+**Building blocks:** [Button](bausteine-knopf.md#wofuer), [Tile](bausteine-kachel.md#wofuer), [Table](bausteine-tabelle.md#wofuer), [Expander](bausteine-aufklapper.md#wofuer).
+
 ### C9 · A state is shown and changed in exactly one place { #c9 }
 
 Example: on and off of an automation do not appear as a checkbox at the bottom when creating and as a button at the top afterwards. Related: every setting has exactly one place ([principle 3](grundsaetze.md#ein-ort)).
+
+**Building blocks:** [Switch](bausteine-schalter.md#wofuer).
 
 ### C10 · Same things the same: repeat patterns, do not reinvent them { #c10 }
 
 Within a client there is **one** version of each element: search field, list row, field card, reference field ([A1](#a1)), section with a count ([C11](#c11)), main button ([C12](#c12)). The search field is the same everywhere; you go back via the navigation, not via a button of its own in the search field ([principle 13](grundsaetze.md#gleiches-gleich)).
 
+**Building blocks:** [Tabs](bausteine-reiter.md#wofuer), [Placeholders](bausteine-platzhalter.md#wofuer).
+
 ### C11 · Links as sections with a count { #c11 }
 
 Link tabs appear as sections with a heading and a count; with more than two entries "Show all n".
+
+**Building blocks:** [Tabs](bausteine-reiter.md#wofuer), [Table](bausteine-tabelle.md#wofuer).
 
 ### C12 · Main button at the bottom { #c12 }
 
 Even if the platform allows top right; at the top right it is easily overlooked. Applies to clients and to assistants and dialogs of the interface; in the interface's forms it is the save bar ([C5](#c5)).
 
+**Building blocks:** [Button](bausteine-knopf.md#wofuer), [Save bar](bausteine-speicherleiste.md#wofuer), [Step bar](bausteine-schrittleiste.md#wofuer).
+
 ### C13 · Special cases as a collapsed group at the top { #c13 }
 
 Header with count and composition ("System accounts (5) · 4 packages · 1 automation"). Anything unusual is visible as a marker even when collapsed; open or closed is remembered per person ([#817](https://github.com/motom001/dms/issues/817)).
+
+**Building blocks:** [Areas](bausteine-bereiche.md#wofuer), [Expander](bausteine-aufklapper.md#wofuer).
 
 ### C14 · Kinds of buttons: fixed, the same everywhere { #c14 }
 
@@ -163,6 +215,8 @@ See [Button](bausteine-knopf.md).
 - **0 is always shown in the navigation** (quiet grey), so you can see that there really is nothing left. Entries that do not exist right now (recycle bin switched off) stay away.
 - States the same everywhere: hover and focus visible for **all** kinds, light and dark; "running" stays in its place; result and error directly at the button ([B2](#b2)), including errors of an asynchronous click. A button with only an icon has a label for screen readers.
 
+**Building blocks:** [Button](bausteine-knopf.md#wofuer), [Save bar](bausteine-speicherleiste.md#wofuer), [Tag](bausteine-etikett.md#wofuer), [Number](bausteine-zahl.md#wofuer), [Package chip](bausteine-paketchip.md#wofuer), [Menu](bausteine-menue.md#wofuer), [Step bar](bausteine-schrittleiste.md#wofuer), [Confirmation](bausteine-rueckfrage.md#wofuer).
+
 ### C15 · Editor on the right: jump bar + sections { #c15 }
 
 See [Sections](bausteine-bereiche.md).
@@ -177,17 +231,25 @@ See [Sections](bausteine-bereiche.md).
 - **On a phone:** jumps at least 44 px high, the bar wraps and scrolls along ([D6](#d6)).
 - **Header above the title:** only the kind in the singular ("Number range", "Mailbox", "User" …). References to sections are jumps, not "above under …".
 
+**Building blocks:** [Areas](bausteine-bereiche.md#wofuer), [Expander](bausteine-aufklapper.md#wofuer).
+
 ### C16 · List in the middle: search field at the top, filters below { #c16 }
 
 One search field for all lists (magnifier, "×" and Esc clear it, search while typing, umlaut variants). Below it the list's filters, below them the number ("12 hits", without a search "30 folder types"). Each hit highlights where it was found ("+ 3 more"). Without hits one sentence and "Reset search and filters". On a phone the search stays at the top while scrolling. See [Search](bausteine-suche.md).
+
+**Building blocks:** [Search](bausteine-suche.md#wofuer).
 
 ### C17 · Segmented control for two to four equal choices { #c17 }
 
 Exactly one choice is on; it changes **how** something works (start page "Ask · Search"). For content below it there are tabs, not the segmented control. Short choices (one word), unobtrusive next to the field; the chosen one is recognisable not only by colour. Keyboard like radio buttons (arrow keys, Tab only onto the chosen choice); on a phone 44 × 44 px per choice. See [Segmented control](bausteine-umschalter.md).
 
+**Building blocks:** [Tabs](bausteine-reiter.md#wofuer), [Toggle](bausteine-umschalter.md#wofuer).
+
 ### C18 · Position of menus: below if there is room, otherwise above, never over the assistant { #c18 }
 
 Menus are fixed in the window and create no page scroll bar. They open downwards if there is enough room (the assistant's space at the bottom right does not count), otherwise upwards. Applies to everything that drops down (menus "⋯", "Folder ▾", the calendar from [A8](#a8)). See [Menu](bausteine-menue.md), [#1488](https://github.com/motom001/dms/issues/1488).
+
+**Building blocks:** [Date](bausteine-datum.md#wofuer), [Menu](bausteine-menue.md#wofuer), [Multiple selection](bausteine-mehrfachauswahl.md#wofuer).
 
 ## D · Texts and presentation { #d }
 
@@ -195,17 +257,25 @@ Menus are fixed in the window and create no page scroll bar. They open downwards
 
 It is "1 folder" and "2 folders". Folder types have a "Plural" field for this: lists show "12 contracts", with one folder "1 contract"; without a plural it stays "12 × contract". Post deliberately has no plural ([#1446](https://github.com/motom001/dms/issues/1446)).
 
+**Building blocks:** [Number](bausteine-zahl.md#wofuer), [Inputs with a unit](bausteine-einheit.md#wofuer), [Search](bausteine-suche.md#wofuer).
+
 ### D2 · No internal abbreviations { #d2 }
 
 No module names like "konto" in the interface, but understandable names from the language file ([#682](https://github.com/motom001/dms/issues/682)).
+
+**Building blocks:** [Placeholders](bausteine-platzhalter.md#wofuer).
 
 ### D3 · Sentences that are true { #d3 }
 
 No placeholder sentences ("This will be created …") that do not fit the content ([#643](https://github.com/motom001/dms/issues/643)).
 
+**Building blocks:** [Tile](bausteine-kachel.md#wofuer), [Versions](bausteine-fassungen.md#wofuer), [Confirmation](bausteine-rueckfrage.md#wofuer).
+
 ### D4 · Show state without changing data { #d4 }
 
 E.g. deactivated users struck through instead of renamed ([#663](https://github.com/motom001/dms/issues/663)).
+
+**Building blocks:** [Tag](bausteine-etikett.md#wofuer).
 
 ### D5 · Terms from the glossary { #d5 }
 
@@ -216,9 +286,13 @@ Addressing the user as "you", technical terms only with an explanation, dates an
 - **Audience in texts:** "at home and small businesses", not only households. Terms have to fit Lena **and** a business (e.g. "Retention expired" instead of "Can go").
 - **One word, one number:** the same terms count the same everywhere.
 
+**Building blocks:** [Placeholders](bausteine-platzhalter.md#wofuer).
+
 ### D6 · On the phone { #d6 }
 
 Nothing wider than the screen, menus stay on screen, touch targets at least 44 × 44 px; drag and drop always with an alternative for keyboard and finger. The touch area belongs in the building blocks (`pointer: coarse`), not in single rules per page ([On the phone](bausteine.md#handy)).
+
+**Building blocks:** [Button](bausteine-knopf.md#wofuer), [Table](bausteine-tabelle.md#wofuer), [Toggle](bausteine-umschalter.md#wofuer), [Menu](bausteine-menue.md#wofuer), [Selection checkbox](bausteine-wahlhaken.md#wofuer).
 
 ## E · Behaviour { #e }
 
@@ -230,9 +304,13 @@ Nothing in the background blocks the work; at most a note.
 
 Differences are shown. When fixed reminders are taken down, the behaviour stays the same. If something disappears from the API, it is stated explicitly in the changelog, and the clients follow beforehand.
 
+**Building blocks:** [Package chip](bausteine-paketchip.md#wofuer), [Versions](bausteine-fassungen.md#wofuer).
+
 ### E3 · Visibility creates trust { #e3 }
 
 Whatever happens automatically has a history ([#675](https://github.com/motom001/dms/issues/675), [#707](https://github.com/motom001/dms/issues/707)).
+
+**Building blocks:** [Package chip](bausteine-paketchip.md#wofuer), [Versions](bausteine-fassungen.md#wofuer).
 
 ### E4 · Paths to the outside are named { #e4 }
 
