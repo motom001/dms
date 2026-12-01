@@ -103,6 +103,7 @@ nav:
       - Placeholders: bausteine-platzhalter.md
       - Expander: bausteine-aufklapper.md
       - Step bar: bausteine-schrittleiste.md
+      - Confirmation: bausteine-rueckfrage.md
   - Release: release.md
   - Core:
       - Architecture: aufbau.md
