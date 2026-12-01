@@ -128,6 +128,7 @@ export function SichtEditor({ id }: { id: string }) {
 
       <Speicherleiste
         ent={ent}
+        anker="werkbank.sicht.speichern"
         gegenstand={t('werkbank.sichten.ansicht')}
         sendet={x.sendet}
         meldung={x.meldung}
@@ -175,6 +176,7 @@ function grunddaten({
   return (
     <Bereich
       id="grunddaten"
+      anker="werkbank.sicht.grunddaten"
       titel={t('werkbank.sichten.grunddaten')}
       klappe={klappe}
       kurz={e.elternId ? t('werkbank.sichten.unter-2', { wert: d.sicht(e.elternId)?.name ?? '…' }) : t('werkbank.sichten.oberste-ebene')}>
@@ -265,6 +267,7 @@ function mappentypen({
   return (
     <Bereich
       id="mappentypen"
+      anker="werkbank.sicht.mappentypen"
       titel={t('werkbank.sichten.mappentypen')}
       klappe={klappe}
       kurz={

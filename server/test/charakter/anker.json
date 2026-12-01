@@ -58,5 +58,10 @@
   "werkbank.pakete.mitgeliefert.schalter",
   "werkbank.darf",
   "werkbank.darf.feinabstimmung",
-  "werkbank.darf.zuordnen"
+  "werkbank.darf.zuordnen",
+  "werkbank.sichten.neu",
+  "werkbank.sicht.grunddaten",
+  "werkbank.sicht.mappentypen",
+  "werkbank.sicht.bedingungen",
+  "werkbank.sicht.speichern"
 ]

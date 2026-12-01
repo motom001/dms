@@ -20,6 +20,12 @@ labels: bug
 <!-- Schritte zum Nachstellen, was du erwartet hast, was stattdessen passiert ist, Meldung oder Bildschirmfoto.
      Steps to reproduce, what you expected, what happened instead, message or screenshot. -->
 
+### Ablago-Version · Ablago version
+<!-- Steht in Ablago unter „Über Ablago“ (Menü unter deinem Namen) oder Werkbank → Technik, z. B. 0.291.3.
+     Shown in Ablago under "About Ablago" (menu under your name) or Workbench → Technology, e.g. 0.291.3.
+     Danach richtet sich, welche Version :stabil wird · It decides which version becomes :stabil. -->
+Ablago-Version · Ablago version: 
+
 ### Installationsart · Installation type
 <!-- Eine davon stehen lassen · Keep one of them:
      TrueNAS-Katalog (Port 30607, Ordner keys/backups) · TrueNAS catalogue (port 30607, folders keys/backups)

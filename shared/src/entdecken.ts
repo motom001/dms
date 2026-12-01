@@ -58,8 +58,20 @@ export type TippBereich = (typeof TIPP_BEREICHE)[number];
 export const FUNKTIONEN = ['fragen', 'laufwerk', 'mail'] as const;
 export type Funktion = (typeof FUNKTIONEN)[number];
 /** Seiten, die ein Rundgang vor dem ersten Schritt öffnen kann (`oeffne: { seite }`). */
-export const OEFFNE_SEITEN = { start: '/ablage/start', werkbank: '/werkbank', konto: '/profil', mappe: '/ablage/start' } as const;
+export const OEFFNE_SEITEN = {
+  start: '/ablage/start',
+  werkbank: '/werkbank',
+  konto: '/profil',
+  mappe: '/ablage/start',
+  // Leeres Formular „Neue Ansicht“ (#1520): gespeichert wird nur, was die Person selbst speichert.
+  ansicht_neu: '/werkbank/sichten/neu',
+} as const;
 export type OeffneSeite = keyof typeof OEFFNE_SEITEN;
+/**
+ * Seiten, die einen Bereich der Werkbank brauchen (#1520): Wer ihn nicht verwalten darf, liest statt des Rundgangs den
+ * Text `ersatz`.
+ */
+export const OEFFNE_BEREICH: Partial<Record<OeffneSeite, string>> = { ansicht_neu: 'sichten' };
 /**
  * Was ein Rundgang vor dem ersten Schritt öffnet: eine Seite, die erste Mappe eines Mappentyps, die die Person lesen
  * darf (`mappe`), oder ein leeres Formular dieses Typs, ohne etwas zu speichern (`neu`). Gibt es keine solche Mappe
@@ -531,8 +543,12 @@ export function pruefeRundgaenge(roh: unknown, o: RundgangPruefung): { rundgaeng
       beschreibung = text('beschreibung', RUNDGANG_TEXT_MAX, true);
     const schluss = text('ende', RUNDGANG_TEXT_MAX, false),
       ersatz = text('ersatz', RUNDGANG_TEXT_MAX, false);
-    if (r.ersatz !== undefined && !oeffneTyp(oeffne) && !(oeffne && 'seite' in oeffne && oeffne.seite === OEFFNE_LETZTE_MAPPE))
-      m(`${o2}: „ersatz“ gibt es nur mit „oeffne: mappe“ oder „oeffne: neu“.`, 'ersatz');
+    if (
+      r.ersatz !== undefined &&
+      !oeffneTyp(oeffne) &&
+      !(oeffne && 'seite' in oeffne && (oeffne.seite === OEFFNE_LETZTE_MAPPE || OEFFNE_BEREICH[oeffne.seite]))
+    )
+      m(`${o2}: „ersatz“ gibt es nur mit „oeffne: mappe“, „oeffne: neu“ oder einer Seite der Werkbank wie ansicht_neu.`, 'ersatz');
     const schritte: RundgangSchritt[] = [];
     if (!Array.isArray(r.schritte) || r.schritte.length === 0)
       m(`${o2}: „schritte“ fehlt oder ist leer.`, r.schritte === undefined ? undefined : 'schritte');
