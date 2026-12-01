@@ -10,6 +10,8 @@ In the Library, the view **New post** is above the other views (an administrator
 
 ### Creating new post – from anywhere {#neue-post-anlegen-von-uberall}
 
+Which way suits letters on paper best, phone or scanner, and which scanner settings work well is described under [How paper gets into Ablago](papier.md).
+
 - **Drag files into the window:** drag one or more files **anywhere** into Ablago's browser window, no matter which page. The area **"Drop new documents here"** appears. When you let go, all files go **together into one new post**, which opens straight away.
 - **+ New** in the header → **Post**: choose files. On the phone and tablet the entry is called **Post – choose file or photo**; above it is **Photograph post** (see [Capturing post with your phone](#post-erfassen-am-handy)).
 - **+ Post** at the top of the views with post does the same.
@@ -59,7 +61,7 @@ At the very end is the email itself as `.eml`, marked **Original email** – onc
 
 ### Scanning into the intake folder {#scannen-in-den-eingangsordner}
 
-If your administrator has set up an [Intake folder](https://help.ablago.app/admin/aktuell/en/eingangsordner/), you simply scan into this folder ("Scan to Folder" on the scanner). **Every file becomes a separate new post** with the channel *Folder*; Ablago takes the subject from the file name. If you scan into your own subfolder, e.g. `eingang/thomas/`, the post is **for you** straight away and appears under "To do" for you. The file then disappears from the folder: depending on the setting, it is in `erledigt/` or deleted. What Ablago can't take over (e.g. an empty or too large file) ends up in `fehler/`.
+If your administrator has set up an [Intake folder](https://help.ablago.app/admin/aktuell/en/eingangsordner/), you simply scan into this folder ("Scan to Folder" on the scanner). **Every file becomes a separate new post** with the channel *Folder*; Ablago takes the subject from the file name. If you scan into your own subfolder, e.g. `eingang/lena@example.org/`, the post is **for you** straight away and appears under "To do" for you. The file then disappears from the folder: depending on the setting, it is in `erledigt/` or deleted. What Ablago can't take over (e.g. an empty or too large file) ends up in `fehler/`.
 
 ![+ New](bilder/neu-knopf.png)
 

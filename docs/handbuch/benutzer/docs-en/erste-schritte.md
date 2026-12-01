@@ -26,7 +26,7 @@ At the top you see the areas:
 
 - **Filing** – this is where you work with folders. For most users it is the only area.
 - **Workbench** – for administrators only; this is where Ablago is set up.
-- **+ New** – creates new [post](post.md) from anywhere (choose files or take a photo with your phone) or a new folder of a folder type you may create.
+- **+ New** – creates new [post](post.md) from anywhere (choose files or take a photo with your phone) or a new folder of a folder type you may create. Which way is easiest for letters on paper is described under [How paper gets into Ablago](papier.md).
 - **Your name** – opens a menu with *My account* (also appearance and absence), *Report a problem*, *About Ablago* and sign-out.
 - **The assistant at the bottom right** – in the same place on every page: tips, questions and the manual, see [Assistant](assistent.md).
 

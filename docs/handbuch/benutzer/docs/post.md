@@ -10,6 +10,8 @@ In der Ablage steht die Ansicht **Neue Post** über den übrigen Ansichten (ein 
 
 ### Neue Post anlegen – von überall
 
+Welcher Weg für Briefe auf Papier am besten passt, Handy oder Scanner, und welche Einstellungen am Scanner gut sind, steht unter [So kommt Papier in Ablago](papier.md).
+
 - **Dateien ins Fenster ziehen:** Zieh eine oder mehrere Dateien **irgendwo** ins Browserfenster von Ablago, egal auf welcher Seite. Es erscheint die Fläche **„Hier neue Dokumente ablegen“**. Lässt du los, kommen alle Dateien **zusammen in eine neue Post**, und die öffnet sich gleich.
 - **+ Neu** in der Kopfzeile → **Post**: Dateien auswählen. Am Handy und Tablet heißt der Eintrag **Post – Datei oder Foto wählen**; darüber steht **Post fotografieren** (siehe [Post erfassen am Handy](#post-erfassen-am-handy)).
 - **+ Post** oben in den Ansichten mit Post macht dasselbe.
@@ -59,7 +61,7 @@ Ganz hinten steht die Mail selbst als `.eml` mit dem Kennzeichen **Original-E-Ma
 
 ### Scannen in den Eingangsordner
 
-Hat dein Administrator einen [Eingangsordner](https://help.ablago.app/admin/aktuell/eingangsordner/) eingerichtet, scannst du einfach in diesen Ordner („Scan to Folder“ am Scanner). **Jede Datei wird eine eigene neue Post** mit Kanal *Ordner*; den Betreff nimmt Ablago aus dem Dateinamen. Scannst du in deinen eigenen Unterordner, z. B. `eingang/thomas/`, steht die Post gleich **für dich** bei dir unter „Zu erledigen“. Die Datei verschwindet danach aus dem Ordner: Je nach Einstellung liegt sie in `erledigt/` oder ist gelöscht. Was Ablago nicht übernehmen kann (z. B. eine leere oder zu große Datei), landet in `fehler/`.
+Hat dein Administrator einen [Eingangsordner](https://help.ablago.app/admin/aktuell/eingangsordner/) eingerichtet, scannst du einfach in diesen Ordner („Scan to Folder“ am Scanner). **Jede Datei wird eine eigene neue Post** mit Kanal *Ordner*; den Betreff nimmt Ablago aus dem Dateinamen. Scannst du in deinen eigenen Unterordner, z. B. `eingang/lena@example.org/`, steht die Post gleich **für dich** bei dir unter „Zu erledigen“. Die Datei verschwindet danach aus dem Ordner: Je nach Einstellung liegt sie in `erledigt/` oder ist gelöscht. Was Ablago nicht übernehmen kann (z. B. eine leere oder zu große Datei), landet in `fehler/`.
 
 ![+ Neu](bilder/neu-knopf.png)
 

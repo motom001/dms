@@ -26,7 +26,7 @@ Oben siehst du die Bereiche:
 
 - **Ablage** – hier arbeitest du mit Mappen. Das ist für die meisten Benutzer der einzige Bereich.
 - **Werkbank** – nur für Administratoren; hier wird Ablago eingerichtet.
-- **+ Neu** – legt von überall neue [Post](post.md) an (Dateien wählen oder am Handy fotografieren) oder eine neue Mappe eines Mappentyps, den du anlegen darfst.
+- **+ Neu** – legt von überall neue [Post](post.md) an (Dateien wählen oder am Handy fotografieren) oder eine neue Mappe eines Mappentyps, den du anlegen darfst. Welcher Weg für Briefe auf Papier am einfachsten ist, steht unter [So kommt Papier in Ablago](papier.md).
 - **Dein Name** – öffnet ein Menü mit *Mein Konto* (dort auch Darstellung und Abwesenheit), *Fehler melden*, *Über Ablago* und Abmelden.
 - **Der Assistent unten rechts** – auf jeder Seite an derselben Stelle: Tipps, Fragen und das Handbuch, siehe [Assistent](assistent.md).
 
