@@ -60,6 +60,7 @@ const monatJahr = (ms) =>
   Number.isFinite(ms) ? `${String(new Date(ms).getUTCMonth() + 1).padStart(2, '0')}/${new Date(ms).getUTCFullYear()}` : '–';
 const zelle = (s) =>
   String(s ?? '')
+    .replace(/\\/g, '\\\\')
     .replace(/\|/g, '\\|')
     .replace(/\n/g, ' ');
 
@@ -143,7 +144,7 @@ export function osvZaehlung(vulns, { jetzt, seit }) {
 /** Dateien eines tar-Archivs (ustar, nur reguläre Dateien). */
 export function tarDateien(buf) {
   const dateien = {};
-  for (let o = 0; o + 512 <= buf.length;) {
+  for (let o = 0; o + 512 <= buf.length; ) {
     const kopf = buf.subarray(o, o + 512);
     if (kopf.every((b) => b === 0)) break;
     const name = kopf.subarray(0, 100).toString('latin1').replace(/\0.*$/s, '');
@@ -170,7 +171,15 @@ export function apkIndex(gz) {
     const alt = pakete.get(f.P);
     if (alt && apkVergleich(alt.version, f.V) >= 0) continue;
     if (!versionOderNull(f.V)) continue;
-    pakete.set(f.P, { version: f.V, zeit: Number(f.t) * 1000, herkunft: f.o || f.P, pflege: (f.m ?? '').replace(/\s*<[^>]*>/, '') });
+    pakete.set(f.P, {
+      version: f.V,
+      zeit: Number(f.t) * 1000,
+      herkunft: f.o || f.P,
+      pflege: (f.m ?? '')
+        .replace(/<[^>]*>/g, '')
+        .replace(/[<>]/g, '')
+        .trim(),
+    });
   }
   return pakete;
 }
@@ -293,7 +302,7 @@ export async function sammeln({ bestandteile, vorher = null, hole, jetzt, seit }
   const eindeutig = [...new Map(npmZeilen.map((b) => [`${b.name}@${b.version}`, b])).values()];
   const npm = await Promise.all(
     eindeutig.map(async (b) => {
-      const doc = await versuch('npm-Registry', () => hole(`${QUELLEN.npm}/${b.name.replace('/', '%2F')}`));
+      const doc = await versuch('npm-Registry', () => hole(`${QUELLEN.npm}/${b.name.replace(/\//g, '%2F')}`));
       const n = doc ? ausNpm(doc, b.version, { jetzt, vorherVersion: vorherNpm.get(b.name) }) : null;
       const ebene1 = b.ebene === 1;
       const vulns = await versuch('OSV', () => osvAlle(hole, b.name, 'npm'));
