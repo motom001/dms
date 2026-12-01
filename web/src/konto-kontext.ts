@@ -19,6 +19,7 @@ export interface Konto {
   passwoerterMoeglich: boolean;
   vertretung: KontoStatus['vertretung'];
   hinweise: NonNullable<KontoStatus['hinweise']>;
+  linkHinweise: NonNullable<KontoStatus['linkHinweise']>;
   /** Version der Installation – für Links ins passende Handbuch (#111). */
   version: string | null;
   /** Zwei-Faktor (#242, #416): eingerichtet? Vorgeschrieben, aber erst ab der nächsten Anmeldung (Hinweis oben)? */

@@ -245,6 +245,7 @@ export function KontoProvider({ children }: { children: ReactNode }) {
         aktualisieren: laden,
         vertretung: status.vertretung ?? null,
         hinweise: status.hinweise ?? [],
+        linkHinweise: status.linkHinweise ?? [],
         version: status.version ?? null,
         zweifaktor: { aktiv: !!status.zweifaktor?.aktiv, ausstehend: !!status.zweifaktor?.ausstehend },
         passkey: { aktiv: !!status.passkey?.aktiv, ausstehend: !!status.passkey?.ausstehend },

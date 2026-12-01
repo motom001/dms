@@ -111,7 +111,10 @@ export function verwaltungsmodusRouten(k: RoutenKontext): Route[] {
       pfad: '/api/konto/hinweise/gesehen',
       zugang: 'angemeldet',
       handler: async (a) => {
-        if (!a.sitzungsDaten?.vertretungId) await konten.hinweiseGesehen(ich(a).id);
+        if (!a.sitzungsDaten?.vertretungId) {
+          await konten.hinweiseGesehen(ich(a).id);
+          await konten.linkHinweiseGesehen(ich(a).id);
+        }
         return leer;
       },
     },
