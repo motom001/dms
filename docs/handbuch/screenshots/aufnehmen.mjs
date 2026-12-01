@@ -30,11 +30,12 @@ import { chromium } from '../../../web/rauchtest/playwright.mjs';
 import { musterAufnehmen } from '../../../web/rauchtest/muster.mjs';
 import { imapAttrappe } from './imap-attrappe.mjs';
 
-// Bildschirmfotos (Entscheidung 30.11.2026): Fenster 1536 × 864, doppelte Schärfe. Im Handbuch stehen sie
-// textbreit; ein Klick öffnet sie groß (werkzeuge/bild_gross_hook.py).
-const BREITE = 1536;
-const HOEHE = 864;
-const SCHAERFE = 2;
+// Bildschirmfotos (Entscheidung 01.12.2026): breites Fenster wie auf einem großen Bildschirm, 2048 × 1024 mit
+// Skalierung 125 % (Bilder 2560 × 1280) – Liste, Mappe und Post haben Luft. Im Handbuch stehen sie textbreit; ein
+// Klick öffnet sie groß (werkzeuge/bild_gross_hook.py, dort dieselbe SCHAERFE).
+const BREITE = 2048;
+const HOEHE = 1024;
+const SCHAERFE = 1.25;
 
 const BASIS = process.env.DMS_URL ?? 'http://localhost:3000';
 const ZIEL = process.argv[2] ?? 'bilder';

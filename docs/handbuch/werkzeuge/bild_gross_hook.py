@@ -1,8 +1,8 @@
 """
 mkdocs-Hook: Bildschirmfotos scharf zeigen und groß ansehen.
 
-Die Bildschirmfotos (bilder/…) entstehen mit doppelter Schärfe (aufnehmen.mjs, SCHAERFE = 2). Damit sie im
-Handbuch nicht doppelt so groß erscheinen, bekommt jedes Bild die halbe Pixelbreite als `width` – auf
+Die Bildschirmfotos (bilder/…) entstehen mit Skalierung 125 % (aufnehmen.mjs, SCHAERFE = 1.25). Damit sie im
+Handbuch nicht größer erscheinen als im Fenster, bekommt jedes Bild seine Pixelbreite geteilt durch SCHAERFE als `width` – auf
 schmalen Bildschirmen schrumpft es weiter auf Textbreite. Ein Klick öffnet das Bild in voller Größe: Der Hook
 legt um jedes Bild aus bilder/ einen Link auf dieselbe Datei. Keine Bibliothek, kein Skript – ein normaler
 Link, der auch ohne JavaScript funktioniert. Die Offline-Hilfe hat keine Bilder und braucht den Hook nicht.
@@ -13,7 +13,7 @@ import posixpath
 import re
 import struct
 
-SCHAERFE = 2
+SCHAERFE = 1.25
 TITEL = {'de': 'Groß ansehen', 'en': 'View full size'}
 
 BILD = re.compile(r'<img\b[^>]*\bsrc="([^"]*bilder/[^"]+?\.png)(#[^"]*)?"[^>]*>')
@@ -65,7 +65,7 @@ def on_page_content(html, page, config, **_):
         if ' width=' not in img:
             breite = _breite(_pfade.get(posixpath.normpath(posixpath.join(seite, src))))
             if breite:
-                img = img.replace('<img', f'<img width="{breite // SCHAERFE}"', 1)
+                img = img.replace('<img', f'<img width="{round(breite / SCHAERFE)}"', 1)
         teile.append(html[letzte:m.start()])
         if _in_link(html, m.start()):
             teile.append(img)
