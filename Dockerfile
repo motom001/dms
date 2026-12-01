@@ -84,9 +84,10 @@ COPY web/package.json web/
 # bringen eigene Bibliotheken mit, deren Lücken sonst im Image stünden. Nur node selbst bleibt.
 # Abhängigkeiten verschlanken (#1399): Browser-Bündel von pdf-lib, Typdeklarationen und Source-Maps der Pakete –
 # in derselben Schicht, sonst stünden die Dateien weiter in der Schicht darunter. Die Lizenzdateien bleiben.
-COPY deploy/image/abhaengigkeiten-verschlanken.sh /tmp/abhaengigkeiten-verschlanken.sh
-RUN npm ci --omit=dev --workspace server --no-audit --no-fund && npm cache clean --force \
-  && sh /tmp/abhaengigkeiten-verschlanken.sh /app/node_modules && rm /tmp/abhaengigkeiten-verschlanken.sh \
+# Das Skript kommt nur eingehängt dazu (--mount), so bleibt es in keiner Schicht.
+RUN --mount=type=bind,source=deploy/image/abhaengigkeiten-verschlanken.sh,target=/tmp/abhaengigkeiten-verschlanken.sh \
+  npm ci --omit=dev --workspace server --no-audit --no-fund && npm cache clean --force \
+  && sh /tmp/abhaengigkeiten-verschlanken.sh /app/node_modules \
   && rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack /opt/yarn-* \
      /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack /usr/local/bin/yarn /usr/local/bin/yarnpkg /root/.npm
 COPY --from=bau /app/server/dist server/dist

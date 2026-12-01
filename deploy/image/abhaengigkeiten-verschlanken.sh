@@ -18,4 +18,8 @@ rm -rf "$nm/@pdf-lib/fontkit/es" "$nm/@pdf-lib/fontkit/dist/fontkit.es.js" "$nm/
 
 # Alle Pakete: Typdeklarationen und Source-Maps der Abhängigkeiten. Node.js liest keine .d.ts; Stacktraces zeigen
 # für Ablagos eigenen Code weiter Datei und Zeile (dessen Maps liegen in server/dist, nicht hier).
-find "$nm" -type f \( -name '*.d.ts' -o -name '*.d.cts' -o -name '*.d.mts' -o -name '*.map' \) -delete
+# Source-Maps nur, wenn die Datei auch eine ist (beginnt mit {"version":3): Eine Datendatei, die nur zufällig auf .map
+# endet, bleibt so stehen.
+find "$nm" -type f -name '*.map' -exec sh -c '
+  for m; do case $(head -c 16 "$m" | tr -d " \t\r\n") in "{\"version\":3"*) rm "$m" ;; esac; done' sh {} +
+find "$nm" -type f \( -name '*.d.ts' -o -name '*.d.cts' -o -name '*.d.mts' \) -delete
