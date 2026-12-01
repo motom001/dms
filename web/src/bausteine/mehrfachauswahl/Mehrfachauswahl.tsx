@@ -1,4 +1,5 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode, type RefObject } from 'react';
+import { gebietsschema } from '../../../../shared/src/sprache';
 import { t } from '../../sprache';
 import { Symbol } from '../../Symbol';
 import { Knopf } from '../knopf/Knopf';
@@ -21,21 +22,26 @@ export interface Vorschlag {
   gruppe?: string;
 }
 
-/** Eine Gruppe der Liste; `mehr` (#1690): so viele Treffer sind zugeklappt – dafür steht „Weitere anzeigen (…)“ darunter. */
+/**
+ * Eine Gruppe der Liste; `mehr` (#1690): so viele geladene Treffer sind zugeklappt – dafür steht „Weitere anzeigen (…)“
+ * darunter. `nichtGeladen`: Ist die Gruppe aufgeklappt und gibt es mehr Treffer als geladen, steht darunter „… insgesamt –
+ * tippe, um einzugrenzen.“
+ */
 interface Gruppe {
   name: string | null;
   eintraege: Vorschlag[];
   anzahl?: number;
   mehr: number;
+  nichtGeladen: boolean;
 }
 
 /**
  * Vorschläge nach Gruppe, in der Reihenfolge ihres ersten Auftretens; ohne Gruppen eine einzige ohne Namen. Mit
- * `jeGruppe` (#1690) zeigt eine zugeklappte Gruppe nur so viele Einträge, `mehr` zählt den Rest (aus `anzahl`, sonst
- * aus den geladenen).
+ * `jeGruppe` (#1690) zeigt eine zugeklappte Gruppe nur so viele Einträge, `mehr` zählt die übrigen geladenen – so viele
+ * kommen beim Aufklappen wirklich dazu.
  */
 function gruppiert(v: Vorschlag[], o: { jeGruppe?: number; anzahl?: Record<string, number>; auf?: string[] } = {}): Gruppe[] {
-  if (!v.some((x) => x.gruppe)) return [{ name: null, eintraege: v, mehr: 0 }];
+  if (!v.some((x) => x.gruppe)) return [{ name: null, eintraege: v, mehr: 0, nichtGeladen: false }];
   const aus = new Map<string, Vorschlag[]>();
   for (const x of v) {
     const g = x.gruppe ?? '';
@@ -45,7 +51,13 @@ function gruppiert(v: Vorschlag[], o: { jeGruppe?: number; anzahl?: Record<strin
     const anzahl = o.anzahl?.[name];
     const zu = !!o.jeGruppe && !o.auf?.includes(name) && alle.length > o.jeGruppe;
     const eintraege = zu ? alle.slice(0, o.jeGruppe) : alle;
-    return { name: name || null, eintraege, anzahl, mehr: zu ? Math.max(anzahl ?? 0, alle.length) - eintraege.length : 0 };
+    return {
+      name: name || null,
+      eintraege,
+      anzahl,
+      mehr: alle.length - eintraege.length,
+      nichtGeladen: !zu && !!o.jeGruppe && (anzahl ?? 0) > alle.length,
+    };
   });
 }
 
@@ -169,6 +181,9 @@ function Liste({
                   {titel}
                 </p>
                 {knoepfe}
+                {g.nichtGeladen && (
+                  <p className="leise klein">{t('felder.verweis.mehr', { zahl: (g.anzahl ?? 0).toLocaleString(gebietsschema()) })}</p>
+                )}
               </div>
             );
           })}
