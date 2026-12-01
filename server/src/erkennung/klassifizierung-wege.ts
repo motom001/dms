@@ -2,7 +2,7 @@
  * Weitere Wege für „Wohin gehört das?“ (#939): Absender (#1680), „Woran man ihn erkennt“ (#1673), die Namen eines Typs
  * mit Mehrzahl und gleichbedeutenden Wörtern (#1673) und Einträge von Auswahllisten (#1689). Nur Kennungen und Zahlen verlassen diese Teile – keine Inhalte.
  */
-import { AUSWAHL_EINTRAEGE_MAX, findeWort, istAbsenderTyp, istAuswahlliste, woerterVon } from '../../../shared/src/erkennung';
+import { AUSWAHL_EINTRAEGE_MAX, findeWort, istAbsenderTyp, istAuswahlliste, typAusText, woerterVon } from '../../../shared/src/erkennung';
 import {
   absenderSicherheit,
   AUSWAHL_KURZ_MAX,
@@ -11,6 +11,7 @@ import {
   erkennbarSicherheit,
   kurzText,
   type Klassbeleg,
+  type NenntSich,
 } from '../../../shared/src/klassifizierung';
 import { zieleVon, type MappenBezug, type Mappentyp } from '../../../shared/src/model';
 import type { Zugriff } from '../kern';
@@ -39,14 +40,31 @@ export function namenVon(zt: Mappentyp, gruppen: readonly string[][]): Array<Pic
 }
 
 /**
+ * Nennt sich das Dokument selbst so (#1793)? Die Dokumentart steht genau so (ohne Endung, nicht als Teil eines Worts)
+ * als Überschrift wie bei `typAusText` und ist kein Feldname („Kontaktdaten:“). Je Text und Art nur einmal gerechnet.
+ */
+export function nenntSichPruefer(text: string): NenntSich {
+  const schon = new Map<string, boolean>();
+  return (art) => {
+    let ja = schon.get(art);
+    if (ja === undefined) {
+      const f = typAusText(text, [{ id: art, name: art }]);
+      ja = !!f && f.wort.toLocaleLowerCase('de-DE') === art && !/^[ \t]*:/u.test(f.fundstelle.slice(f.wort.length));
+      schon.set(art, ja);
+    }
+    return ja;
+  };
+}
+
+/**
  * Beleg „Woran man ihn erkennt“ je Kandidat (#1673): viele seiner Angaben im Dokument oder eine der Dokumentarten vom
  * Anfang (#1793) – auch ohne abgelegte Mappen.
  */
-export function perErkennbar(text: string, ziele: Mappentyp[]): Beleg[] {
+export function perErkennbar(text: string, ziele: Mappentyp[], nenntSich: NenntSich = nenntSichPruefer(text)): Beleg[] {
   const erg: Beleg[] = [];
   for (const zt of ziele) {
     if (!zt.erkennbarAn?.trim()) continue;
-    const { gefunden, von, dokumentart } = erkennbarImText(zt.erkennbarAn, text);
+    const { gefunden, von, dokumentart } = erkennbarImText(zt.erkennbarAn, text, nenntSich);
     const s = erkennbarSicherheit(gefunden, von, dokumentart);
     if (s > 0) erg.push({ typId: zt.id, weg: 'erkennbar', sicherheit: s, gefunden, von });
   }

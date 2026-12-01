@@ -57,7 +57,7 @@ export function liesSchwelle(v: unknown): number {
  * - `merkmal-fehlt`: Der Typ verweist über `feld` auf Mappen vom Typ `typId` (z. B. Konto), aber keine bekannte davon
  *   steht im Dokument (gesucht über „Zum Wiederfinden nutzen“, z. B. IBAN). `pflicht`: Das Feld ist ein Pflichtfeld.
  * - `erkennbar`: Von den Angaben aus „Woran man ihn erkennt“ stehen `gefunden` von `von` im Dokument (eine Oder-Liste
- *   zählt als eine Angabe, #1793); `dokumentart`: Eine der Arten vom Anfang steht als eigenes Wort im Dokument.
+ *   zählt als eine Angabe, #1793); `dokumentart`: Eine der Arten vom Anfang steht als Überschrift im Dokument.
  * - `erkennbar-leer`: „Woran man ihn erkennt“ ist leer.
  * - `aehnlich`: ähnlich zu `anzahl` abgelegten Mappen dieses Typs (nur mit einem Paket für Ähnlichkeit), davon `sehr`
  *   sehr ähnlich (#1672); `beste` ist die größte Ähnlichkeit (0–1).
@@ -126,22 +126,30 @@ function angaben(erkennbarAn: string): Angabe[] {
   return erg;
 }
 
-const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-/** Als eigenes Wort (mit Endung wie „Impfpässe“ nicht, „Urkunden“ schon) – nicht als Teil von „Abrechnung“. */
-const alsWort = (t: string, w: string) => new RegExp(`(?<![\\p{L}\\p{N}])${esc(w)}(?:en|es|e|n|s)?(?![\\p{L}\\p{N}])`, 'u').test(t);
+/**
+ * Prüft, ob sich das Dokument selbst so nennt (#1793): ob die Dokumentart `art` (klein geschrieben, ein Wort) als
+ * Überschrift steht. Der Server prüft das mit `typAusText` (Zeilenanfang oder Betreff auf der ersten Seite).
+ */
+export type NenntSich = (art: string) => boolean;
 
 /**
  * Angaben aus „Woran man ihn erkennt“, die im Dokument stehen (#1645, #1793): Wörter ab 4 Buchstaben ohne Füllwörter,
  * als Wortteil gesucht („Buchung“ trifft „Buchungstag“), Groß- und Kleinschreibung egal. Eine Oder-Liste zählt als eine
  * Angabe; sie ist gefunden, wenn eine Möglichkeit ganz im Dokument steht (`angaben`). `dokumentart`: Eine der Arten
- * vom Anfang steht als eigenes Wort im Dokument – das Dokument nennt sich selbst so. Nur Zahlen – was im Dokument steht,
+ * vom Anfang (ein Wort) steht als Überschrift im Dokument (`nenntSich`) – das Dokument nennt sich selbst so; im
+ * Fließtext („Ihre Bestellung“, „Ihre Kontaktdaten“) zählt sie nur als Angabe. Nur Zahlen – was im Dokument steht,
  * verlässt die Funktion nicht.
  */
-export function erkennbarImText(erkennbarAn: string | undefined, text: string): { gefunden: number; von: number; dokumentart?: true } {
+export function erkennbarImText(
+  erkennbarAn: string | undefined,
+  text: string,
+  nenntSich?: NenntSich,
+): { gefunden: number; von: number; dokumentart?: true } {
   const liste = angaben(erkennbarAn ?? '');
   const t = normKlein(text);
   const gefunden = liste.filter((a) => a.moeglich.some((m) => m.every((w) => t.includes(w)))).length;
-  const art = liste.some((a) => a.dokumentart && a.moeglich.some((m) => m.every((w) => alsWort(t, w))));
+  const art =
+    !!nenntSich && liste.some((a) => a.dokumentart && a.moeglich.some((m) => m.length === 1 && t.includes(m[0]) && nenntSich(m[0])));
   return { gefunden, von: liste.length, ...(art ? { dokumentart: true as const } : {}) };
 }
 
@@ -491,18 +499,18 @@ export function aehnlichkeitJeTyp(liste: ReadonlyArray<{ typ: string; aehnlichke
 const ERKENNBAR_WOERTER = 2;
 const ERKENNBAR_ANTEIL = 0.4;
 const ERKENNBAR_HOECHSTENS = 0.5;
-/** Nennt sich das Dokument selbst wie eine der Arten vom Anfang (#1793), ist das allein ein Beleg, mindestens so sicher. */
+/** Nennt sich das Dokument selbst wie eine der Arten vom Anfang (#1793), ist das allein ein Beleg, so sicher. */
 const ERKENNBAR_DOKUMENTART = 0.3;
 
 /**
  * Sicherheit des Belegs „Woran man ihn erkennt“ (#1673); 0 = kein Beleg. Mehrere Angaben und ein guter Anteil – oder
- * eine der Dokumentarten vom Anfang als eigenes Wort im Dokument (#1793, „Impfpass“ beim Gesundheitspass).
+ * allein eine der Dokumentarten vom Anfang als Überschrift im Dokument (#1793, „Impfpass“ beim Gesundheitspass).
  */
 export function erkennbarSicherheit(gefunden: number, von: number, dokumentart = false): number {
   if (!von) return 0;
   const s = Math.min(ERKENNBAR_HOECHSTENS, 0.1 + 0.5 * (gefunden / von));
   if (gefunden >= ERKENNBAR_WOERTER && gefunden / von >= ERKENNBAR_ANTEIL) return Math.round(s * 100) / 100;
-  return dokumentart ? Math.round(Math.max(ERKENNBAR_DOKUMENTART, s) * 100) / 100 : 0;
+  return dokumentart ? ERKENNBAR_DOKUMENTART : 0;
 }
 
 /** Absender (#1680): Post desselben Absenders zählt höchstens so viel – ein Hinweis, kein Beweis. */
