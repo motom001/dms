@@ -1,0 +1,29 @@
+{
+  "$kommentar": "Letzte Bewertung je Paket für den Risikosteckbrief (#1469, Vorlage #1413). Der Workflow „Risikosteckbrief“ übernimmt Risiko und Vorschlag von hier; markierte Zeilen und Pakete ohne Eintrag stehen als „neu bewerten“. Nach jeder Bewertung (Sicherheit prüft, Thomas entscheidet) hier nachtragen und „stand“ setzen. Schlüssel: npm-Name, Alpine-Paketname, „Node.js“ oder „Alpine (Basis)“.",
+  "stand": "17.11.2026 (#1413), Entscheidungen vom 19.11.2026",
+  "pakete": {
+    "fastify": { "risiko": "niedrig", "vorschlag": "behalten" },
+    "postgres": { "risiko": "mittel (eine Person)", "vorschlag": "behalten, beobachten" },
+    "pdf-lib": { "risiko": "mittel", "vorschlag": "behalten (#823), einschränken wie heute" },
+    "@pdf-lib/fontkit": { "risiko": "mittel", "vorschlag": "behalten (#826)" },
+    "nodemailer": { "risiko": "mittel", "vorschlag": "behalten, zügig nachziehen (Gruppe mail, #1472)" },
+    "imapflow": { "risiko": "niedrig–mittel", "vorschlag": "behalten" },
+    "mailparser": { "risiko": "mittel (fremde Eingaben)", "vorschlag": "behalten, zügig nachziehen" },
+    "@simplewebauthn/server": { "risiko": "niedrig", "vorschlag": "behalten, feste Version (Kryptografie)" },
+    "yaml": { "risiko": "niedrig", "vorschlag": "behalten" },
+    "react": { "risiko": "niedrig", "vorschlag": "behalten" },
+    "react-dom": { "risiko": "niedrig", "vorschlag": "behalten" },
+    "qrcode": { "risiko": "niedrig", "vorschlag": "behalten" },
+    "poppler-utils": { "risiko": "hoch (fremde PDFs)", "vorschlag": "behalten, eingeschränkt (#1354, #1448)" },
+    "qpdf": { "risiko": "mittel", "vorschlag": "behalten, eingeschränkt (#1354, #1448)" },
+    "fontconfig": { "risiko": "niedrig", "vorschlag": "behalten" },
+    "font-liberation": { "risiko": "niedrig", "vorschlag": "behalten" },
+    "font-dejavu": { "risiko": "niedrig", "vorschlag": "behalten" },
+    "postgresql18": { "risiko": "niedrig", "vorschlag": "behalten (Wechsel auf 18, #1464)" },
+    "postgresql18-contrib": { "risiko": "niedrig", "vorschlag": "behalten" },
+    "tini": { "risiko": "niedrig", "vorschlag": "behalten" },
+    "su-exec": { "risiko": "niedrig", "vorschlag": "behalten" },
+    "Node.js": { "risiko": "niedrig", "vorschlag": "behalten (Node.js 26, #1473)" },
+    "Alpine (Basis)": { "risiko": "mittel", "vorschlag": "behalten, Stand prüfen" }
+  }
+}
