@@ -1,0 +1,91 @@
+name: Lizenzen prüfen
+
+# Lizenzen überwachen (#1395), wöchentlich: Das Image des letzten Releases („Latest“, also :stabil) wird mit Trivy neu
+# gelesen – beide Varianten, beide Architekturen. Ist ein Bestandteil in derselben Version heute anders erkannt als in
+# der Stückliste des Releases, oder steht seine Lizenz nicht (mehr) auf der Liste .github/lizenzen-erlaubt.json, gibt es
+# ein Issue (bzw. einen Kommentar am offenen) und die Kennzeichnung oben im Abschnitt „Bestandteile und Lizenzen“ des
+# Releases wird erneuert. Bei jedem Release prüft release.yml dasselbe gegen die Vorversion.
+#
+# Rot ist der Lauf nur, wenn die Prüfung selbst nicht ging (Trivy, Download); ungeprüfte Lizenzen machen ihn nicht rot.
+
+on:
+  schedule:
+    # Donnerstag 05:17 UTC – nach „:stabil befördern“ (dienstags) und dem Sicherheitsabgleich (mittwochs).
+    - cron: '17 5 * * 4'
+  workflow_dispatch:
+  # Änderungen an der Prüfung selbst: nur die Tests.
+  pull_request:
+    paths:
+      - .github/workflows/lizenzen.yml
+      - .github/werkzeuge/lizenzen*
+      - .github/lizenzen-erlaubt.json
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lizenzen-${{ github.event_name }}
+
+jobs:
+  pruefen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      # Kennzeichnung im Release-Text
+      contents: write
+      # Issue je ungeprüfter Lizenz
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: package.json
+      - name: Werkzeug testen
+        run: node --test .github/werkzeuge/lizenzen.test.mjs
+      - name: Trivy installieren
+        if: github.event_name != 'pull_request'
+        run: .github/werkzeuge/trivy-installieren.sh
+      - name: Letztes Release neu lesen
+        if: github.event_name != 'pull_request'
+        run: |
+          set -euo pipefail
+          tag=$(gh api "repos/$REPO/releases/latest" -q .tag_name)
+          echo "TAG=$tag" >> "$GITHUB_ENV"
+          stand="$RUNNER_TEMP/stand"
+          mkdir -p "$stand"
+          gh release download "$tag" -R "$REPO" -p ablago-bestandteile.csv -O "$RUNNER_TEMP/release.csv" ||
+            { echo "::notice title=Lizenzen::$tag hat keine Liste der Bestandteile – nichts zu prüfen."; echo "OHNE=1" >> "$GITHUB_ENV"; exit 0; }
+          for variante in dms dms-komplett; do
+            for arch in amd64 arm64; do
+              trivy image --quiet --image-src remote --platform "linux/$arch" --format spdx-json \
+                --output "$stand/$variante-$arch.spdx.json" "ghcr.io/$REPO_OWNER/$variante:${tag#v}"
+            done
+          done
+          node .github/werkzeuge/lizenzen.mjs --woche --csv "$RUNNER_TEMP/release.csv" --stand "$stand" --tag "$tag" --aus "$RUNNER_TEMP/aus"
+        env:
+          REPO_OWNER: ${{ github.repository_owner }}
+      - name: Melden und kennzeichnen
+        if: github.event_name != 'pull_request' && env.OHNE != '1'
+        run: |
+          set -euo pipefail
+          befunde="$RUNNER_TEMP/aus/befunde.json"
+          issues="$RUNNER_TEMP/issues.json"
+          if [ "$(jq length "$befunde")" -gt 0 ]; then
+            echo "::warning title=Lizenzen::$(jq -r 'map(.name) | join(", ")' "$befunde") – Lizenz noch nicht geprüft."
+            node .github/werkzeuge/lizenzen.mjs --melden "$befunde" --tag "$TAG" > "$issues" || echo '{}' > "$issues"
+          else
+            echo '{}' > "$issues"
+          fi
+          gh release view "$TAG" -R "$REPO" --json body -q .body > "$RUNNER_TEMP/text.md"
+          if node .github/werkzeuge/lizenzen.mjs --block "$befunde" --tag "$TAG" --issues "$issues" \
+            --datum "$(date -u +%Y-%m-%d)" --text "$RUNNER_TEMP/text.md" > "$RUNNER_TEMP/neu.md"; then
+            if ! cmp -s "$RUNNER_TEMP/text.md" "$RUNNER_TEMP/neu.md"; then
+              gh release edit "$TAG" -R "$REPO" --notes-file "$RUNNER_TEMP/neu.md"
+            fi
+          fi
+          echo "$TAG: $(jq length "$befunde") Lizenzbefunde." >> "$GITHUB_STEP_SUMMARY"

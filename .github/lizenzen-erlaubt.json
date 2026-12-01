@@ -1,0 +1,91 @@
+{
+  "$kommentar": [
+    "Erlaubte Lizenzen (#1395): Grundsatzentscheidung des Projekts, keine rechtliche Bewertung. Geprüft wird bei jedem Release",
+    "und wöchentlich (.github/werkzeuge/lizenzen.mjs). Erster Stand aus dem Entwurf in #1395 (Images 0.290.14 und 0.313.1).",
+    "erlaubt: auch im Code von Ablago bzw. in der Weboberfläche gebündelt.",
+    "eigenstaendig: nur als eigenständiges Programm oder Systembibliothek im Image, nicht in Ablagos Code eingebunden – und nur",
+    "für die unter „pakete“ genannten Alpine-Pakete (mit Grund).",
+    "gesperrt: nie im Image; „*“ am Ende steht für beliebige Fortsetzung.",
+    "ausnahmen: je Bestandteil (Name) genau dieser Lizenzausdruck, mit Grund und bei wahlweiser Lizenz der gewählten.",
+    "Ändert sich der Ausdruck, gilt die Ausnahme nicht mehr und die Prüfung meldet den Bestandteil."
+  ],
+  "erlaubt": [
+    "0BSD",
+    "Apache-2.0",
+    "Beerware",
+    "Bitstream-Vera",
+    "BlueOak-1.0.0",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "blessing",
+    "bzip-2-1.0.6",
+    "bzip2-1.0.6",
+    "FTL",
+    "ICU",
+    "IJG",
+    "ISC",
+    "Libpng",
+    "libtiff",
+    "MIT",
+    "MIT-0",
+    "OFL-1.1",
+    "OLDAP-2.8",
+    "PostgreSQL",
+    "Public Domain",
+    "Unlicense",
+    "X-11",
+    "X11",
+    "Zlib"
+  ],
+  "eigenstaendig": {
+    "lizenzen": ["GPL-2.0-only", "GPL-2.0-or-later", "GPL-3.0-or-later", "LGPL-2.1-or-later", "LGPL-3.0-or-later", "MPL-1.1", "MPL-2.0"],
+    "pakete": {
+      "alpine-baselayout": "Basis-Image",
+      "alpine-baselayout-data": "Basis-Image",
+      "apk-tools": "Basis-Image",
+      "busybox": "Basis-Image",
+      "busybox-binsh": "Basis-Image",
+      "ca-certificates-bundle": "Basis-Image (Zertifikate)",
+      "cairo": "über poppler (Seitenbilder)",
+      "freetype": "Schriften für fontconfig und poppler",
+      "gdbm": "nur dms-komplett (PostgreSQL)",
+      "gmp": "über gnutls",
+      "gnutls": "über poppler",
+      "libapk": "Basis-Image",
+      "libatomic": "Laufzeit von Node.js (GCC-Laufzeit mit Ausnahme)",
+      "libcap-ng": "über setpriv",
+      "libgcc": "Laufzeit von Node.js (GCC-Laufzeit mit Ausnahme)",
+      "libidn2": "über gnutls",
+      "libintl": "über poppler",
+      "libstdc++": "Laufzeit von Node.js (GCC-Laufzeit mit Ausnahme)",
+      "libtasn1": "über gnutls",
+      "libunistring": "über libidn2",
+      "liburing": "nur dms-komplett (PostgreSQL)",
+      "lz4-libs": "nur dms-komplett (PostgreSQL)",
+      "musl-utils": "Basis-Image",
+      "nettle": "über gnutls",
+      "nspr": "über poppler (nss)",
+      "nss": "über poppler",
+      "poppler": "Seitenbilder und Text aus PDF (eigenständiges Programm)",
+      "poppler-utils": "Seitenbilder und Text aus PDF (eigenständiges Programm)",
+      "readline": "nur dms-komplett (psql)",
+      "scanelf": "Basis-Image",
+      "setpriv": "Rechte beim Start abgeben",
+      "ssl_client": "Basis-Image",
+      "xz-libs": "nur dms-komplett (PostgreSQL)",
+      "zstd-libs": "über apk-tools und PostgreSQL"
+    }
+  },
+  "gesperrt": ["AGPL-*", "SSPL-*", "BUSL-*", "Elastic-*", "Commons-Clause", "CC-BY-NC-*", "CC-BY-NC-SA-*", "CC-BY-NC-ND-*"],
+  "ausnahmen": {
+    "@zone-eu/mailsplit": {
+      "lizenz": "MIT OR EUPL-1.1",
+      "gewaehlt": "MIT",
+      "grund": "Wahlweise Lizenz; Ablago nutzt das Paket unter MIT."
+    },
+    "libsasl": {
+      "lizenz": "BSD-3-Clause-Attribution AND BSD-4-Clause",
+      "grund": "Nur dms-komplett (über libldap von PostgreSQL), eigenständige Systembibliothek; Werbeklausel betrifft Ablago nicht."
+    }
+  }
+}

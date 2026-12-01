@@ -64,6 +64,24 @@ With every new version, after both images have been built and merged:
 
 The tool for this is in the repository at [`.github/werkzeuge/bestandteile.mjs`](https://github.com/motom001/dms/blob/main/.github/werkzeuge/bestandteile.mjs), what the system programs and the directly included libraries are for at [`bestandteile-wozu.json`](https://github.com/motom001/dms/blob/main/.github/werkzeuge/bestandteile-wozu.json). If the list can't be generated once, the release still appears – with a note in place of the overview.
 
+## License check {#lizenzpruefung}
+
+Every license in the image is checked against a fixed list: [`.github/lizenzen-erlaubt.json`](https://github.com/motom001/dms/blob/main/.github/lizenzen-erlaubt.json). It is a policy decision of the project, not a legal assessment. The list has three groups:
+
+- **Allowed:** also in Ablago's code or bundled into the web interface, e.g. MIT, BSD, Apache-2.0, ISC.
+- **Standalone only:** only for programs and system libraries in the image that are not linked into Ablago's code, e.g. GPL for busybox or poppler. Each such package is listed with a reason.
+- **Blocked:** never goes into the image, e.g. AGPL.
+
+On top of that there are exceptions per package with a reason. For a choice of licenses, the chosen one is noted there.
+
+The check runs **with every release** against the list and against the previous version, and **every week** again on the latest release: Trivy reads the image again so that a license detected differently later also stands out. If something differs – changed license, license not on the list, no license detected – three things happen:
+
+- There is an **issue** “Lizenz prüfen: …” (only one per package; later findings become comments).
+- The release still appears so that security fixes do not get stuck. But it carries the notice **“Lizenz noch nicht geprüft”** (license not yet checked) **at the very top of the section “Bestandteile und Lizenzen”**, with package, version, license and issue. When everything is checked, it says **“Alle Lizenzen geprüft”** (all licenses checked) with a link to the list in exactly this version.
+- The CSV has the column **“Prüfstatus”** (check status): `geprüft` (checked) or `nicht geprüft (#issue)` (not checked). Your audit tool can filter by it. Tools for development and test have no check status; they are not in the image.
+
+A license is confirmed once it has been added to the list or entered as an exception and the issue is closed. From the next release on, the notice is gone.
+
 ## Verifying {#nachprufen}
 
 Overview and attachments are a **readable view**. The proof is the **signed attestation** on the image: the provenance (which commit and which workflow the image comes from) and a bill of materials in SPDX format. Both are next to the image in the registry, see also [Where does the image come from?](aktualisieren.md).
