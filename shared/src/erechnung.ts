@@ -18,6 +18,8 @@ import { zahlformat } from './region';
 import { t } from './texte';
 
 /** Dateinamen eingebetteter E-Rechnungen im PDF (ZUGFeRD, Factur-X, XRechnung im PDF, Order-X). */
+/** XML-Datei nach Name oder Typ (#1043) – E-Rechnungen kommen als .xml. */
+export const istXmlDatei = (name: string, mime: string) => /\.xml$/i.test(name) || /^(application|text)\/([\w.+-]+\+)?xml$/i.test(mime);
 export const ERECHNUNG_DATEINAME = /^(factur-x|zugferd-invoice|zugferd|xrechnung|order-x)\.xml$/i;
 
 export interface ERechnungPartei {
