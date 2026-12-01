@@ -2,6 +2,8 @@
 
 `Schrittleiste` is the bar above a **flow in steps** (#1515): number and name per step, a tick on finished steps, the current one highlighted. The setup assistant, “Create package” and “Install package” all use exactly this component.
 
+![“Step bar” section of the pattern page: in the middle of a flow and at the start](bilder/muster-schrittleiste.png){ loading=lazy }
+
 ```tsx
 import { Schrittleiste } from '../bausteine';
 

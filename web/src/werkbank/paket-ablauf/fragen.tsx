@@ -1,11 +1,12 @@
 import { inMB, type AblaufEingabe, type AblaufErgebnis, type AblaufPlan } from '../../../../shared/src/pakete';
 import type { EinstellungFeld } from '../../../../shared/src/paketeinstellungen';
 import { useState } from 'react';
-import { Aufklapper, Feld, HakenFeld, Knopf, Schrittleiste } from '../../bausteine';
+import { Aufklapper, Feld, HakenFeld, Knopf, KnopfLink, Schrittleiste } from '../../bausteine';
 import type { PaketVorschau } from '../../api/pakete';
 import { Hilfe } from '../../Hilfe';
 import { t } from '../../sprache';
 import { HerkunftZeile } from '../Herkunft';
+import { FEIN_ZIEL } from '../uebersicht/Feinabstimmung';
 import { NamenskonfliktHinweis } from '../Namenskonflikt';
 import { automatisierungHinweis, AutomatisierungenSchalter } from '../PaketAutomatisierungen';
 import { MitkommtAufklappen } from '../PaketMitkommt';
@@ -92,7 +93,7 @@ function Herkunft({ z, plan }: { z: Z; plan: Plan }) {
       <h2 className="h3">{t('pakete.ablauf.herkunft')}</h2>
       {plan.herkunftBestaetigen && <HerkunftZeile p={plan.herkunft} />}
       <div className="hinweis warn">
-        {plan.herkunftBestaetigen && <p>{t('pakete.ablauf.herkunft.text')}</p>}
+        <p>{plan.herkunftBestaetigen ? t('pakete.ablauf.herkunft.text') : t('pakete.ablauf.herausgeber.text')}</p>
         <HakenFeld beschriftung={ja}>
           <input
             type="checkbox"
@@ -146,11 +147,20 @@ function PaketRechte({ p, pk }: { p: AblaufPaketV; pk: AblaufPaketV[] }) {
   );
 }
 
-/** Heikle Punkte (Prüfung Sicherheit, Punkt 3) aller Pakete, deren Rechte neu zu erlauben sind – bei mehreren mit Namen. */
+/**
+ * Heikle Punkte (Prüfung Sicherheit, Punkt 3) aller Pakete, deren Rechte neu zu erlauben sind – bei mehreren mit Namen.
+ * Nennt der Server für ein Paket genau, welche Bereiche an welches Ziel gehen (Dienste im Netz, #1635), steht sein Satz
+ * statt des allgemeinen „Schickt Inhalte … an einen Dienst“ da – Text von Ablago, nicht vom Paketautor.
+ */
 function heikleSaetze(z: Z): string[] {
+  const allgemein = t('pakete.ablauf.kurz.ki');
   return z.mitCode
     .filter((p) => p.vorschau.laeufer!.bestaetigen)
-    .flatMap((p) => kurzfassung(p.vorschau.laeufer!.rechte).heikel.map((h) => (z.mitCode.length > 1 ? `${p.name}: ${h}` : h)));
+    .flatMap((p) => {
+      const satz = p.vorschau.dienste?.satz;
+      const h = kurzfassung(p.vorschau.laeufer!.rechte).heikel.filter((x) => !satz || x !== allgemein);
+      return (satz ? [...h, satz] : h).map((x) => (z.mitCode.length > 1 ? `${p.name}: ${x}` : x));
+    });
 }
 
 /**
@@ -187,6 +197,13 @@ function Rechte({ z, plan, heikel, letzter }: { z: Z; plan: Plan; heikel: string
               <li key={h}>{h}</li>
             ))}
           </ul>
+          {z.mitCode.some((p) => p.vorschau.dienste?.satz) && (
+            <div className="knoepfe">
+              <KnopfLink to={FEIN_ZIEL} groesse="klein">
+                {t('pakete.ki.zur-feinabstimmung')}
+              </KnopfLink>
+            </div>
+          )}
           <HakenFeld beschriftung={t('pakete.ablauf.heikel.ja')}>
             <input type="checkbox" checked={z.heikelOk} onChange={(e) => z.setHeikelOk(e.target.checked)} />
           </HakenFeld>
@@ -435,6 +452,19 @@ function Zusammenfassung({ z }: { z: Z }) {
           <ReihenEintrag key={p.schluessel} p={p} pk={z.pk} />
         ))}
       </ol>
+      {/* Dienste im Netz (#1635): der Hinweis beim Paket Gesundheit – es hat selbst keinen Rechte-Schritt. */}
+      {z.pk
+        .filter((p) => p.vorschau.dienste?.gesundheit)
+        .map((p) => (
+          <div key={p.schluessel} className="hinweis info">
+            <p>{p.vorschau.dienste!.gesundheit}</p>
+            <div className="knoepfe">
+              <KnopfLink to={FEIN_ZIEL} groesse="klein">
+                {t('pakete.ki.zur-feinabstimmung')}
+              </KnopfLink>
+            </div>
+          </div>
+        ))}
       <AblaufMeldung m={z.meldung} />
       {z.nochKonflikt && z.namenskonflikte.length > 0 && <NamenskonfliktHinweis liste={z.namenskonflikte} />}
     </section>

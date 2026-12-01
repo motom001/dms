@@ -91,7 +91,7 @@ export const DMS_VEKTOREN_AB = '0.120.0';
  */
 export const DMS_ANTWORTEN_AB = '0.124.0';
 /** Hilfe-Ort je Schnittstelle (Administratorhandbuch, Pakete mit Code). */
-export const SCHNITTSTELLE_HILFE: Record<Schnittstelle, Hilfeort> = {
+export const SCHNITTSTELLE_HILFE = {
   'dms:vektoren': 'pakete.recht.vektoren',
   'dms:antworten': 'pakete.recht.antworten',
   'dms:erkennen': 'pakete.recht.erkennen',
@@ -107,7 +107,7 @@ export const SCHNITTSTELLE_HILFE: Record<Schnittstelle, Hilfeort> = {
   'dms:leerseiten': 'pakete.recht.leerseiten',
   'dms:anlagen': 'pakete.recht.anlagen',
   'dms:codes': 'pakete.recht.codes',
-};
+} as const satisfies Record<Schnittstelle, Hilfeort>;
 /**
  * Ab dieser Version (#585) kennt das DMS das Ereignis `sicherung.fertig` und die Schnittstelle `dms:sicherung-lesen`:
  * Ein Paket liest die verschlüsselte Sicherung in Stücken, kopiert sie außer Haus und meldet je Sicherung zurück.

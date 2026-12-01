@@ -97,10 +97,28 @@ export function vorausgewaehlt(autos: ReadonlyArray<{ schluessel: string; einges
   return autos.filter((a) => (angegeben ? a.eingeschaltet === true : true)).map((a) => a.schluessel);
 }
 
+/**
+ * Alle Arten von Rechte-Punkten (Handbuch-Stelle je Punkt). Die Kurzfassung beim Installieren (#1515) stuft jede Art ein;
+ * ein neues Recht ohne Einstufung kompiliert dort nicht (Prüfung Sicherheit).
+ */
+export type RechtHilfe =
+  | 'pakete.recht.lesen'
+  | 'pakete.recht.schreiben'
+  | 'pakete.recht.dokumente'
+  | 'pakete.recht.berechnet'
+  | 'pakete.recht.einrichtung'
+  | 'pakete.recht.nachweise'
+  | 'pakete.recht.netz'
+  | 'pakete.recht.adresse'
+  | 'pakete.ki'
+  | 'pakete.ereignisse'
+  | 'pakete.zeitplan'
+  | (typeof SCHNITTSTELLE_HILFE)[Schnittstelle];
+
 /** Ein Punkt der Rechte-Liste in der Vorschau (#449): Text, Handbuch-Stelle, ggf. Unterliste (Ereignisse). */
 export interface RechtePunkt {
   text: string;
-  hilfe: Hilfeort;
+  hilfe: RechtHilfe;
   unter?: Array<{ text: string; hilfe: Hilfeort }>;
   /**
    * Nur am Punkt „Netzwerk“ (#1515): wohin das Paket darf – feste Adressen und die Namen der Dienst-Adressen; leer = kein

@@ -2,6 +2,8 @@
 
 `Schrittleiste` ist die Leiste über einem **Ablauf in Schritten** (#1515): je Schritt Nummer und Name, ein Haken bei erledigten Schritten, der aktuelle markiert. Einrichtungsassistent, „Paket erstellen“ und „Paket installieren“ nutzen genau diesen Baustein.
 
+![Bereich „Schrittleiste“ der Musterseite: mitten im Ablauf und am Anfang](bilder/muster-schrittleiste.png){ loading=lazy }
+
 ```tsx
 import { Schrittleiste } from '../bausteine';
 
