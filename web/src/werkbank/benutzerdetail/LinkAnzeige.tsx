@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import type { LinkErgebnis } from '../../api/konto';
+import { useCallback, useRef, useState } from 'react';
+import { kontoApi, type LinkErgebnis } from '../../api/konto';
 import { t } from '../../sprache';
 import { Feld, Knopf } from '../../bausteine';
 import { LinkQrCode } from './LinkQrCode';
@@ -7,6 +7,13 @@ import { LinkQrCode } from './LinkQrCode';
 export function LinkAnzeige({ e, schliessen }: { e: LinkErgebnis; schliessen?: () => void }) {
   const [kopiert, setKopiert] = useState(false);
   const [qr, setQr] = useState(false);
+  // Je Link fragt nur der erste QR-Code den Server (Gültigkeit kürzen, Mail, Protokoll); erneut öffnen zeichnet nur neu.
+  const gezeigt = useRef<string | null>(null);
+  const bestaetigt = useCallback(async () => {
+    if (gezeigt.current === e.link) return;
+    await kontoApi.linkAlsQrCode(e.benutzer.id);
+    gezeigt.current = e.link ?? null;
+  }, [e.benutzer.id, e.link]);
   if (e.mailVerschickt)
     return (
       <div className="hinweis gut">
@@ -44,7 +51,9 @@ export function LinkAnzeige({ e, schliessen }: { e: LinkErgebnis; schliessen?: (
           {t('werkbank.benutzer.qr.zeigen')}
         </Knopf>
       </div>
-      {qr && e.link && <LinkQrCode benutzerId={e.benutzer.id} link={e.link} schliessen={() => setQr(false)} />}
+      {qr && e.link && (
+        <LinkQrCode link={e.link} passwortLink={!!e.benutzer.hatPasswort} bestaetigt={bestaetigt} schliessen={() => setQr(false)} />
+      )}
       {schliessen && <Knopf onClick={schliessen}>{t('werkbank.benutzer.schliessen')}</Knopf>}
     </div>
   );

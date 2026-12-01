@@ -1,6 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import QRCode from 'qrcode';
-import { kontoApi } from '../../api/konto';
 import { t } from '../../sprache';
 import { Knopf } from '../../bausteine';
 
@@ -13,7 +12,19 @@ export const QR_SICHTBAR_MS = 5 * 60 * 1000;
  * Person), dann zeichnet der Browser den Code selbst – nichts geht nach außen. Kein Herunterladen, kein Teilen. Der Dialog
  * schließt sich mit „Schließen“, Esc, beim Verlassen der Seite und spätestens nach 5 Minuten.
  */
-export function LinkQrCode({ benutzerId, link, schliessen }: { benutzerId: string; link: string; schliessen: () => void }) {
+export function LinkQrCode({
+  link,
+  passwortLink,
+  bestaetigt,
+  schliessen,
+}: {
+  link: string;
+  /** Passwort-Link für ein bestehendes Konto statt Einladung: anderer Hinweis. */
+  passwortLink: boolean;
+  /** Der Server hat diesen Link schon als QR-Code bestätigt – nicht noch einmal fragen (keine zweite Mail). */
+  bestaetigt: () => Promise<void>;
+  schliessen: () => void;
+}) {
   const ref = useRef<HTMLDialogElement>(null);
   const bild = useRef<HTMLCanvasElement>(null);
   const knopf = useRef<HTMLButtonElement>(null);
@@ -43,7 +54,7 @@ export function LinkQrCode({ benutzerId, link, schliessen }: { benutzerId: strin
     let aus = false;
     void (async () => {
       try {
-        await kontoApi.linkAlsQrCode(benutzerId);
+        await bestaetigt();
         if (aus || !bild.current) return;
         await QRCode.toCanvas(bild.current, link, { margin: 2, width: 240, errorCorrectionLevel: 'M' });
         if (!aus) setBereit(true);
@@ -54,7 +65,7 @@ export function LinkQrCode({ benutzerId, link, schliessen }: { benutzerId: strin
     return () => {
       aus = true;
     };
-  }, [benutzerId, link]);
+  }, [bestaetigt, link]);
 
   return (
     <dialog
@@ -68,7 +79,7 @@ export function LinkQrCode({ benutzerId, link, schliessen }: { benutzerId: strin
       }}>
       <h2 id={`${id}-t`}>{t('werkbank.benutzer.qr.titel')}</h2>
       <div id={`${id}-x`} className="rueckfrage-text">
-        <p>{t('werkbank.benutzer.qr.hinweis')}</p>
+        <p>{t(passwortLink ? 'werkbank.benutzer.qr.hinweis-passwort' : 'werkbank.benutzer.qr.hinweis')}</p>
         {bereit && <p className="leise klein">{t('werkbank.benutzer.qr.gueltig')}</p>}
       </div>
       {fehler ? (

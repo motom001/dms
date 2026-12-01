@@ -182,6 +182,7 @@
   "benutzer.qr.zeigen": "Als QR-Code zeigen",
   "benutzer.qr.titel": "Link als QR-Code",
   "benutzer.qr.hinweis": "Zeig den Code nur der Person, für die er bestimmt ist. Wer ihn scannt, kann das Konto einrichten.",
+  "benutzer.qr.hinweis-passwort": "Zeig den Code nur der Person, für die er bestimmt ist. Wer ihn scannt, kann ein neues Passwort für dieses Konto festlegen.",
   "benutzer.qr.gueltig": "Der Link gilt jetzt nur noch 1 Stunde und funktioniert nur einmal. Der Code verschwindet nach spätestens 5 Minuten.",
   "benutzer.qr.erzeuge": "QR-Code wird erzeugt …",
   "benutzer.qr.bild": "QR-Code mit dem Link",
