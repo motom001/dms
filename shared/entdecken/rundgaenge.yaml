@@ -99,6 +99,8 @@
       ziel: mappe.speicherleiste
 
 # Mein Konto (#1523): startet nicht von selbst – beim ersten Besuch nur ein stiller Hinweis (Thomas, 20.11.2026).
+# Seit #1826 dreigeteilt: Die Schritte zeigen die Bereiche links; /profil zeigt sie am Handy als eigenen Schritt.
+# „Schnittstellen“ (API-Schlüssel, Laufwerk) bleibt bewusst draußen – nicht auf Lenas Weg (Grundsatz 4).
 - schluessel: konto
   start: erster_besuch
   seite: konto
@@ -118,6 +120,8 @@
       ziel: konto.bereich:benachrichtigungen
     - schluessel: abwesenheit
       ziel: konto.abwesenheit
+    - schluessel: meine_daten
+      ziel: konto.bereich:meine-daten
     - schluessel: fehler
       ziel: konto.bereich:fehler-melden
 

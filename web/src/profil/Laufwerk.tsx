@@ -142,7 +142,7 @@ function SchluesselSchritt() {
           <Knopf art="haupt" laeuft={sendet} onClick={schluessel}>
             {t('profil.laufwerk.schluessel.anlegen')}
           </Knopf>
-          <KnopfLink to="/profil/sicherheit">{t('profil.laufwerk.schluessel.alle')}</KnopfLink>
+          <KnopfLink to="/profil/schnittstellen/api-schluessel">{t('profil.laufwerk.schluessel.alle')}</KnopfLink>
         </div>
       )}
     </Schritt>

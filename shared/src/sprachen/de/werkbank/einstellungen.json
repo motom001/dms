@@ -117,7 +117,7 @@
   "anmeldeschutz.trotzdem-vorschreiben": "Trotzdem vorschreiben",
   "anmeldeschutz.jetzt-einrichten": "Jetzt einrichten",
   "anmeldeschutz.zwei-faktor-anmeldung": "Zwei-Faktor-Anmeldung",
-  "anmeldeschutz.jeder-kann-sie-unter": "Jeder kann sie unter Mein Konto → Sicherheit für sich einrichten. Hier schreibst du sie für eine Rolle vor: Wer sie noch nicht hat, richtet sie bei der nächsten Anmeldung ein, bevor es weitergeht – wer gerade angemeldet ist, arbeitet weiter und sieht einen Hinweis. Ein Passkey erfüllt die Pflicht ebenfalls; er gehört dann beim Anmelden mit Passwort als zweiter Schritt dazu. Ein verlorenes Handy setzt du unter Benutzer zurück.",
+  "anmeldeschutz.jeder-kann-sie-unter": "Jeder kann sie unter Mein Konto → Sicherheit → Zwei-Faktor-Anmeldung für sich einrichten. Hier schreibst du sie für eine Rolle vor: Wer sie noch nicht hat, richtet sie bei der nächsten Anmeldung ein, bevor es weitergeht – wer gerade angemeldet ist, arbeitet weiter und sieht einen Hinweis. Ein Passkey erfüllt die Pflicht ebenfalls; er gehört dann beim Anmelden mit Passwort als zweiter Schritt dazu. Ein verlorenes Handy setzt du unter Benutzer zurück.",
   "anmeldeschutz.fuer-mitglieder-vorschreiben": "Für Mitglieder vorschreiben",
   "anmeldeschutz.abmelden-beim-anbieter-moeglich": ", Abmelden beim Anbieter möglich",
   "anmeldeschutz.ohne-abmelden-beim-anbieter": ", ohne Abmelden beim Anbieter",

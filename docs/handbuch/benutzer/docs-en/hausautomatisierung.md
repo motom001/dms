@@ -22,7 +22,7 @@ The apps and integrations are in the repository [motom001/dms-clients](https://g
 The home automation signs in with an **API key**. Use the level **counters only** for it:
 
 1. Sign in as the person whose numbers should be shown – the numbers always apply to the key's user and within their permissions.
-2. Open **My account → Security → API keys** (click your name at the top right) and create a new key, e.g. "Homey".
+2. Open **My account → Connections → API keys** (click your name at the top right) and create a new key, e.g. "Homey".
 3. Under **Permissions**, choose the level **counters only**.
 4. Copy the key straight away (it begins with `dms_`) – it is only shown in full now – and enter it in the home automation together with the address of your Ablago (e.g. `https://dms.home.arpa`).
 
@@ -31,7 +31,7 @@ Why *counters only*: this key **only retrieves the numbers**; Ablago rejects eve
 !!! tip "For several people"
     If the family should see Lena's and Jonas's numbers separately, each person creates their own *counters only* key. How the individual app handles that is described in its README.
 
-If you no longer need the key, delete it under **My account → Security → API keys**; the home automation then reports "key invalid".
+If you no longer need the key, delete it under **My account → Connections → API keys**; the home automation then reports "key invalid".
 
 ## How quickly the home automation notices something new {#wie-schnell-die-hausautomatisierung-neues-bemerkt}
 

@@ -154,7 +154,7 @@ rauchtest('„+ Neu“ in Listen: überall Knopfart „Anlegen“ (#989)', { als
     .waitFor();
   await pruefe('Ablage → Vertrag');
   // Mein Konto: API-Schlüssel.
-  for (const b of ['sicherheit', 'benachrichtigungen']) {
+  for (const b of ['schnittstellen/api-schluessel', 'benachrichtigungen/favoriten']) {
     await s.goto(BASIS + `/profil/${b}`);
     await s.getByRole('heading', { level: 1 }).first().waitFor();
     await s.waitForLoadState('networkidle');

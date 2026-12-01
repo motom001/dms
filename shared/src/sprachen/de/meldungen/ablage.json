@@ -21,7 +21,7 @@
   "webdav.zu-viele-anfragen-bitte": "Zu viele Anfragen. Bitte kurz warten.",
   "webdav.basic-realm-ablago-charset": "Basic realm=\"Ablago\", charset=\"UTF-8\"",
   "webdav.bitte-mit-e-mail": "Bitte mit E-Mail-Adresse und API-Schlüssel anmelden.",
-  "webdav.e-mail-adresse-oder": "E-Mail-Adresse oder API-Schlüssel stimmen nicht. Das Laufwerk braucht einen API-Schlüssel (Mein Konto → API-Schlüssel), nicht dein Passwort.",
+  "webdav.e-mail-adresse-oder": "E-Mail-Adresse oder API-Schlüssel stimmen nicht. Das Laufwerk braucht einen API-Schlüssel (Mein Konto → Schnittstellen → API-Schlüssel), nicht dein Passwort.",
   "webdav.ordner-lassen-sich-ueber": "Ordner lassen sich über das Laufwerk nicht anlegen. Mappen legst du in der Ablage von Ablago an.",
   "webdav.loeschen-geht-ueber-das": "Löschen geht über das Laufwerk (noch) nicht. Bitte lösche in Ablago selbst.",
   "webdav.umbenennen-und-verschieben-gehen": "Umbenennen und Verschieben gehen über das Laufwerk (noch) nicht. Bitte in Ablago selbst.",

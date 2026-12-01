@@ -7,54 +7,53 @@ import { t, tn, wechsleSprache } from '../sprache';
 import { sprachname } from '../../../shared/src/beschriftung';
 import { MITMACHEN_URL } from '../../../shared/src/sprachwahl';
 import { Feld, Knopf, Schalter } from '../bausteine';
-import { MeinExport } from './MeinExport';
 import type { ProfilZustand } from './useProfil';
 
-/** Profil → Konto (#1279 aus Profil.tsx gezogen): Name, Sprache, E-Mail-Adresse, Rechte und eigener Export. */
-export function KontoTeil({ z }: { z: ProfilZustand }) {
-  const { ich, mail } = useKonto();
-  const { name, setName, email, setEmail, pwEmail, setPwEmail, fName, fEmail } = z;
+/**
+ * Mein Konto → Konto (#1279 aus Profil.tsx gezogen, seit #1826 je Unterpunkt): Name, Sprache, E-Mail-Adresse, Rechte.
+ * Der eigene Export steht seit #1826 unter „Meine Daten“.
+ */
+export function NameBlatt({ z }: { z: ProfilZustand }) {
+  const { ich } = useKonto();
+  const { name, setName, fName } = z;
   return (
-    <>
-      <form className="blatt" onSubmit={fName.absenden}>
-        <h2 className="h3">{t('profil.profil.name')}</h2>
-        <Feld beschriftung={t('profil.profil.so-erscheinst-du-bei')}>
-          <input value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" />
+    <form className="blatt" onSubmit={fName.absenden}>
+      <h2 className="h3">{t('profil.profil.name')}</h2>
+      <Feld beschriftung={t('profil.profil.so-erscheinst-du-bei')}>
+        <input value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" />
+      </Feld>
+      {fName.anzeige}
+      <div className="knoepfe">
+        <Knopf art="haupt" type="submit" laeuft={fName.sendet} gesperrt={!name.trim() || name === ich.name}>
+          {t('profil.profil.speichern')}
+        </Knopf>
+      </div>
+    </form>
+  );
+}
+
+export function EmailBlatt({ z }: { z: ProfilZustand }) {
+  const { ich, mail } = useKonto();
+  const { email, setEmail, pwEmail, setPwEmail, fEmail } = z;
+  return (
+    <form className="blatt" onSubmit={fEmail.absenden}>
+      <h2 className="h3">{t('profil.profil.e-mail-adresse')}</h2>
+      <p className="leise">{t('profil.profil.damit-meldest-du-dich', { wert: mail ? t('profil.profil.und-bekommst-links-zum') : '' })}</p>
+      <div className="raster">
+        <Feld beschriftung={t('profil.profil.neue-adresse')}>
+          <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" required />
         </Feld>
-        {fName.anzeige}
-        <div className="knoepfe">
-          <Knopf art="haupt" type="submit" laeuft={fName.sendet} gesperrt={!name.trim() || name === ich.name}>
-            {t('profil.profil.speichern')}
-          </Knopf>
-        </div>
-      </form>
-
-      <SpracheWaehlen />
-
-      <form className="blatt" onSubmit={fEmail.absenden}>
-        <h2 className="h3">{t('profil.profil.e-mail-adresse')}</h2>
-        <p className="leise">{t('profil.profil.damit-meldest-du-dich', { wert: mail ? t('profil.profil.und-bekommst-links-zum') : '' })}</p>
-        <div className="raster">
-          <Feld beschriftung={t('profil.profil.neue-adresse')}>
-            <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" required />
-          </Feld>
-          <Feld beschriftung={t('profil.profil.aktuelles-passwort')}>
-            <input type="password" value={pwEmail} onChange={(e) => setPwEmail(e.target.value)} autoComplete="current-password" required />
-          </Feld>
-        </div>
-        {fEmail.anzeige}
-        <div className="knoepfe">
-          <Knopf art="haupt" type="submit" laeuft={fEmail.sendet} gesperrt={email === ich.email || !pwEmail}>
-            {t('profil.profil.adresse-aendern')}
-          </Knopf>
-        </div>
-      </form>
-
-      {/* Nur zum Nachlesen – deshalb unter den Formularen (#198). */}
-      <MeineRechte admin={ich.rolle === 'admin'} />
-
-      <MeinExport />
-    </>
+        <Feld beschriftung={t('profil.profil.aktuelles-passwort')}>
+          <input type="password" value={pwEmail} onChange={(e) => setPwEmail(e.target.value)} autoComplete="current-password" required />
+        </Feld>
+      </div>
+      {fEmail.anzeige}
+      <div className="knoepfe">
+        <Knopf art="haupt" type="submit" laeuft={fEmail.sendet} gesperrt={email === ich.email || !pwEmail}>
+          {t('profil.profil.adresse-aendern')}
+        </Knopf>
+      </div>
+    </form>
   );
 }
 
@@ -65,7 +64,8 @@ const STUFE = {
 } as const;
 
 /** Was darf ich? (#126) Je Mappentyp und Recht: ja, nein oder je nach Mappe – ohne die Regeln selbst. */
-function MeineRechte({ admin }: { admin: boolean }) {
+export function MeineRechte() {
+  const admin = useKonto().ich.rolle === 'admin';
   const [liste, setListe] = useState<Awaited<ReturnType<typeof kontoApi.meineRechte>>>();
   useEffect(() => {
     kontoApi
@@ -119,7 +119,7 @@ function MeineRechte({ admin }: { admin: boolean }) {
  * Sprache (#729): Jede Person wählt aus den Sprachen, die der Administrator erlaubt hat; „Wie die Ablage“ folgt der
  * Sprache der Installation. Die Oberfläche lädt danach neu, damit alle Texte in der neuen Sprache entstehen.
  */
-function SpracheWaehlen() {
+export function SpracheWaehlen() {
   const { ich, sprachen } = useKonto();
   const [wahl, setWahl] = useState(ich.sprache && sprachen.erlaubt.includes(ich.sprache) ? ich.sprache : '');
   const [fehler, setFehler] = useState<string>();

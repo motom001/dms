@@ -324,10 +324,11 @@ function kontoSeiten() {
     },
   });
   return [
-    seite('Konto', '/profil/konto', (p) => p.getByRole('heading', { name: /^Meine Rechte/ }).waitFor()),
-    seite('Sicherheit', '/profil/sicherheit', (p) => p.locator('.sitzungsliste').first().waitFor()),
-    seite('Darstellung', '/profil/darstellung', (p) => p.getByRole('radiogroup', { name: 'Schriftgröße' }).waitFor()),
-    seite('Benachrichtigungen', '/profil/benachrichtigungen', (p) => p.getByRole('switch').first().waitFor()),
+    seite('Konto', '/profil/konto/rechte', (p) => p.getByRole('heading', { name: /^Meine Rechte/ }).waitFor()),
+    seite('Sicherheit', '/profil/sicherheit/geraete', (p) => p.locator('.sitzungsliste').first().waitFor()),
+    seite('Darstellung', '/profil/darstellung/schrift', (p) => p.getByRole('radiogroup', { name: 'Schriftgröße' }).waitFor()),
+    seite('Benachrichtigungen', '/profil/benachrichtigungen/zusammenfassung', (p) => p.getByRole('switch').first().waitFor()),
+    seite('Schnittstellen', '/profil/schnittstellen/api-schluessel', (p) => p.getByRole('heading', { name: 'API-Schlüssel' }).waitFor()),
     seite('Abwesenheit', '/profil/abwesenheit', (p) => p.getByRole('switch', { name: 'Abwesend' }).waitFor()),
     seite('Fehler melden', '/profil/fehler-melden', (p) => p.getByLabel('Was ist passiert?').waitFor()),
     seite('Ablago entdecken', '/entdecken', (p) => p.getByRole('region', { name: 'Tipps' }).getByRole('link').first().waitFor()),

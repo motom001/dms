@@ -151,7 +151,7 @@
   "webdav.anfragen-seit-dem-start": "Anfragen seit dem Start",
   "webdav.grenze": "Grenze",
   "webdav.anfragen-je-benutzer-und": "{grenze} Anfragen je Benutzer und Minute",
-  "webdav.benutzer-erzeugen-den-schluessel": "Benutzer erzeugen den Schlüssel selbst unter Mein Konto → Sicherheit → API-Schlüssel („lesen und schreiben“, damit sie ablegen können). Auch wer verwaltet, nutzt das Laufwerk mit seinen Alltagsrechten – ein Schlüssel bekommt nie Verwaltungsrechte.",
+  "webdav.benutzer-erzeugen-den-schluessel": "Benutzer erzeugen den Schlüssel selbst unter Mein Konto → Schnittstellen → API-Schlüssel („lesen und schreiben“, damit sie ablegen können). Auch wer verwaltet, nutzt das Laufwerk mit seinen Alltagsrechten – ein Schlüssel bekommt nie Verwaltungsrechte.",
   "webdav.letzte-zugriffe": "Letzte Zugriffe",
   "webdav.seit-dem-letzten-start": "Seit dem letzten Start noch keine Zugriffe.",
   "webdav.http-status": "HTTP-Status",

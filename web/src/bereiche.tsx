@@ -26,8 +26,11 @@ import { Knopf } from './bausteine';
  * eine neu geöffnete Mappe klappt die rechte Spalte aber immer auf.
  * Auf schmalen Bildschirmen (Handy) bleibt die Einzelansicht ohne Griffe.
  */
-/** `uebernehmen` (#934): Seite „Dokument übernehmen“ – eigene Breiten, die Mitte (das Dokument) ist breiter. */
-export type Ort = 'ablage' | 'werkbank' | 'uebernehmen';
+/**
+ * `uebernehmen` (#934): Seite „Dokument übernehmen“ – eigene Breiten, die Mitte (das Dokument) ist breiter.
+ * `konto` (#1826): Mein Konto.
+ */
+export type Ort = 'ablage' | 'werkbank' | 'uebernehmen' | 'konto';
 interface Stand {
   l: number;
   m: number;
@@ -76,7 +79,7 @@ function lies(k: string, ort?: Ort): Stand {
 
 /** Für das Profil: gemerkte Breiten dieses Benutzers auf diesem Gerät löschen. */
 export function bereicheZuruecksetzen(benutzer: string) {
-  for (const ort of ['ablage', 'werkbank', 'uebernehmen'] as Ort[]) {
+  for (const ort of ['ablage', 'werkbank', 'uebernehmen', 'konto'] as Ort[]) {
     try {
       localStorage.removeItem(schluessel(ort, benutzer));
     } catch {

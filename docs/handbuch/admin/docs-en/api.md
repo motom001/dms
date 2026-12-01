@@ -6,7 +6,7 @@ Other programs – a scanner, a script, a household app – access Ablago via th
 
 The complete description in **OpenAPI format** (version 3.1):
 
-- **Readable** in every installation under **My account → Security → API keys** (click your name at the top right) via the link **API documentation** – matching the installed version.
+- **Readable** in every installation under **My account → Connections → API keys** (click your name at the top right) via the link **API documentation** – matching the installed version.
 - **Machine-readable** under `/api/openapi.json` or `/api/v1/openapi.json` of your own installation, e.g. `http://<NAS>:8080/api/openapi.json`. This can be loaded into tools such as Swagger UI, Postman or a code generator. The exact Ablago version (`info.version`) is only included when you are signed in or send an API key; without, it says `1`, the API version.
 - The description of the current version is also here: [openapi.json](api/openapi.json).
 
@@ -14,7 +14,7 @@ The complete description in **OpenAPI format** (version 3.1):
 
 ## API keys {#api-schlussel}
 
-Every user creates their keys themselves under **My account → Security → API keys**, at most 50 per user. Via the interface every person works with their **everyday permissions**, never with administration permissions – even someone who manages Ablago and creates the key in administration mode. Best create a user of its own for a program (e.g. "Scanner"), sign in as that user and create the key there.
+Every user creates their keys themselves under **My account → Connections → API keys**, at most 50 per user. Via the interface every person works with their **everyday permissions**, never with administration permissions – even someone who manages Ablago and creates the key in administration mode. Best create a user of its own for a program (e.g. "Scanner"), sign in as that user and create the key there.
 
 - **Name** – what the key is for, e.g. "Scanner study".
 - **Permission** (level) – one of three:

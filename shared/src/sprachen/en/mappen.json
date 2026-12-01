@@ -70,7 +70,7 @@
   "entsperren.historie.gemerkt": "unlocked with the remembered password “{name}”",
   "entsperren.gemerkt.aus": "Passwords for documents are not set up here.",
   "entsperren.gemerkt.ohne-schluessel": "Passwords can only be remembered once a key has been created in the Workbench under “Encryption”.",
-  "entsperren.gemerkt.voll": "You have already remembered {max} passwords for documents. First delete one under “My account → Security”.",
+  "entsperren.gemerkt.voll": "You have already remembered {max} passwords for documents. First delete one under “My account → Security → Passwords for documents”.",
   "entsperren.gemerkt.unbekannt": "This remembered password doesn’t exist.",
   "entsperren.gemerkt.unlesbar": "This password is encrypted with a different key and can’t be read. Please delete it and remember it again.",
   "entsperren.gemerkt.nur-browser": "Passwords for documents only exist in your own sign-in in the browser or the app, not with an API key.",

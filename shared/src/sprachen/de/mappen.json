@@ -70,7 +70,7 @@
   "entsperren.historie.gemerkt": "entsperrt mit gemerktem Passwort „{name}“",
   "entsperren.gemerkt.aus": "Passwörter für Dokumente sind hier nicht eingerichtet.",
   "entsperren.gemerkt.ohne-schluessel": "Passwörter lassen sich erst merken, wenn in der Werkbank unter „Verschlüsselung“ ein Schlüssel erzeugt ist.",
-  "entsperren.gemerkt.voll": "Du hast schon {max} Passwörter für Dokumente gemerkt. Lösche erst eins unter „Mein Konto → Sicherheit“.",
+  "entsperren.gemerkt.voll": "Du hast schon {max} Passwörter für Dokumente gemerkt. Lösche erst eins unter „Mein Konto → Sicherheit → Passwörter für Dokumente“.",
   "entsperren.gemerkt.unbekannt": "Dieses gemerkte Passwort gibt es nicht.",
   "entsperren.gemerkt.unlesbar": "Dieses Passwort ist mit einem anderen Schlüssel verschlüsselt und nicht lesbar. Bitte lösche es und merke es neu.",
   "entsperren.gemerkt.nur-browser": "Passwörter für Dokumente gibt es nur in der eigenen Anmeldung im Browser oder in der App, nicht mit einem API-Schlüssel.",

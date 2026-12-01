@@ -305,7 +305,7 @@ function ZweifaktorPflichtBlatt() {
         gefahr: true,
       });
       if (!trotzdem) {
-        geheZu('/profil/sicherheit');
+        geheZu('/profil/sicherheit/zwei-faktor');
         return;
       }
     }
@@ -392,7 +392,7 @@ function PasskeyPflichtBlatt() {
         gefahr: true,
       });
       if (!trotzdem) {
-        geheZu('/profil/sicherheit');
+        geheZu('/profil/sicherheit/passkeys');
         return;
       }
     }

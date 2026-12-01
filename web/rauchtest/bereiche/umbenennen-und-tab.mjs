@@ -138,7 +138,7 @@ rauchtest(
         document.dispatchEvent(new Event('visibilitychange'));
       }, an);
     // Neue Post aus der Einrichtung: Mit der Vorgabe steht die Zahl vorn im Titel, im Hintergrund fragt Ablago nach.
-    await s.goto(BASIS + '/profil/darstellung');
+    await s.goto(BASIS + '/profil/darstellung/hervorheben');
     await s.waitForFunction(() => /^\(\d+\+?\) /.test(document.title));
     const schalter = s.getByRole('switch', { name: 'Offene Aufgaben und neue Post im Tab zeigen' });
     assert.equal(await schalter.getAttribute('aria-checked'), 'true', 'Vorgabe an');

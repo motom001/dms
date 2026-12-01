@@ -1,6 +1,6 @@
 # WebDAV drive {#webdav-laufwerk}
 
-With the **WebDAV drive**, users connect Ablago's Library like a network drive – in Windows Explorer, in the Finder on the Mac and in the Files app on iPhone and iPad. They browse through views, folders and tabs, open documents and simply put new files into it. How users connect the drive is described in the User manual under [Connect as a network drive](https://help.ablago.app/benutzer/aktuell/en/laufwerk/). Once it is switched on, users find the address, username, a suitable key and a short guide themselves – their name at the top right → **My account** → **Drive**. When it is switched off, their interface doesn't mention the drive anywhere.
+With the **WebDAV drive**, users connect Ablago's Library like a network drive – in Windows Explorer, in the Finder on the Mac and in the Files app on iPhone and iPad. They browse through views, folders and tabs, open documents and simply put new files into it. How users connect the drive is described in the User manual under [Connect as a network drive](https://help.ablago.app/benutzer/aktuell/en/laufwerk/). Once it is switched on, users find the address, username, a suitable key and a short guide themselves – their name at the top right → **My account** → **Connections** → **Drive**. When it is switched off, their interface doesn't mention the drive anywhere.
 
 This is **stage 1: reading and filing**. Deleting, renaming, moving and editing Office files directly come later. The drive is a way out like downloading, export and email: opening needs the export permission **E**, and documents come out stamped if you wish.
 
@@ -37,7 +37,7 @@ There is no distinction per user or role in this stage.
 !!! warning "Only via HTTPS"
     Only switch on the drive if Ablago can be reached via **HTTPS**. Username and API key go along with every request (HTTP Basic) – without HTTPS, readable in the open on the network. **Windows** doesn't connect a drive with sign-in via plain HTTP anyway. The workbench warns if Ablago's address doesn't begin with `https://`.
 
-- **Sign-in with an API key:** every user creates their own key under **My account → Security → API keys** (click your name at the top right), ideally one per device ("Thomas's laptop"). The username is the email address, the password the key. The **user's password is never accepted** – that way two-factor sign-in stays effective, and you lock out a lost device by deleting only its key.
+- **Sign-in with an API key:** every user creates their own key under **My account → Connections → API keys** (click your name at the top right), ideally one per device ("Thomas's laptop"). The username is the email address, the password the key. The **user's password is never accepted** – that way two-factor sign-in stays effective, and you lock out a lost device by deleting only its key.
 - For **filing**, the key needs the permission **read and write**; with **read only** you can browse and open, but not put anything in.
 - **Whoever administers Ablago** uses the drive like everyone else with their own API key – always with everyday permissions, never with administration rights.
 

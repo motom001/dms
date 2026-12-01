@@ -254,7 +254,7 @@ rauchtest('Passkey: hinzufügen, damit anmelden, entfernen (#811)', { als: LENA 
       automaticPresenceSimulation: true,
     },
   });
-  await s.goto(BASIS + '/profil/sicherheit');
+  await s.goto(BASIS + '/profil/sicherheit/passkeys');
   const blatt = s.locator('#passkeys');
   await blatt.getByRole('heading', { name: 'Passkeys' }).waitFor();
   await blatt.getByRole('button', { name: 'Passkey hinzufügen' }).click();
@@ -268,7 +268,7 @@ rauchtest('Passkey: hinzufügen, damit anmelden, entfernen (#811)', { als: LENA 
   await s.getByRole('heading', { name: 'Anmelden' }).waitFor();
   await s.getByRole('button', { name: 'Mit Passkey anmelden' }).click();
   await s.getByRole('heading', { name: 'Guten Tag, Lena', level: 1 }).waitFor();
-  await s.goto(BASIS + '/profil/sicherheit');
+  await s.goto(BASIS + '/profil/sicherheit/passkeys');
   await blatt.getByText(/zuletzt benutzt am/).waitFor();
   await blatt.getByRole('button', { name: 'Entfernen' }).click();
   await s.getByRole('alertdialog', { name: '„Rauchtest-Laptop“ entfernen?' }).getByRole('button', { name: 'Entfernen' }).click();
@@ -279,7 +279,8 @@ rauchtest('Passkey: hinzufügen, damit anmelden, entfernen (#811)', { als: LENA 
 // „Passwörter lesen“ und ändert sein Passwort. Danach zeigt Ablago seine Schlüssel – dieser ist vorausgewählt – und
 // löscht ihn nach der Rückfrage. Zum Schluss bekommt Jonas sein bisheriges Passwort zurück.
 rauchtest('Mein Konto: API-Schlüssel nach neuem Passwort löschen (#1352)', { als: JONAS }, async (s) => {
-  await s.goto(BASIS + '/profil/sicherheit');
+  // Seit #1826 stehen die Schlüssel unter Schnittstellen, das Passwort unter Sicherheit.
+  await s.goto(BASIS + '/profil/schnittstellen/api-schluessel');
   await s.getByText('+ Neuer Schlüssel').click();
   const formular = s.locator('form.schluesselformular').last();
   await formular.getByLabel('Name').fill('Rauchtest-Skript');
@@ -287,6 +288,7 @@ rauchtest('Mein Konto: API-Schlüssel nach neuem Passwort löschen (#1352)', { a
   await formular.getByRole('button', { name: 'Erzeugen' }).click();
   await s.getByRole('button', { name: 'Habe ihn gesichert' }).click();
   await s.locator('.sitzungsliste').getByText('Rauchtest-Skript', { exact: true }).waitFor();
+  await s.goto(BASIS + '/profil/sicherheit/passwort');
   const passwort = s.locator('form.blatt').filter({ has: s.getByRole('heading', { name: 'Passwort', exact: true }) });
   const aendern = async (alt, neu) => {
     await passwort.getByLabel('Aktuelles Passwort').fill(alt);
@@ -303,8 +305,11 @@ rauchtest('Mein Konto: API-Schlüssel nach neuem Passwort löschen (#1352)', { a
     await pruefen.getByRole('button', { name: 'Ausgewählte löschen' }).click();
     await s.getByRole('alertdialog').getByRole('button', { name: 'Löschen' }).click();
     await passwort.getByText('1 Schlüssel gelöscht.').waitFor();
-    // Die Liste im Blatt „API-Schlüssel“ lädt danach neu: Der Schlüssel ist weg.
+    // Unter Schnittstellen → API-Schlüssel ist der Schlüssel danach weg.
+    await s.goto(BASIS + '/profil/schnittstellen/api-schluessel');
+    await s.getByRole('heading', { name: 'API-Schlüssel' }).waitFor();
     await s.locator('.sitzungsliste').getByText('Rauchtest-Skript', { exact: true }).waitFor({ state: 'detached' });
+    await s.goto(BASIS + '/profil/sicherheit/passwort');
   } finally {
     await aendern(neu, JONAS.passwort);
   }

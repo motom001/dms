@@ -400,7 +400,7 @@ function CodeSchritt({
           <Knopf
             art="haupt"
             onClick={() => {
-              geheZu('/profil/sicherheit', true);
+              geheZu('/profil/sicherheit/zwei-faktor', true);
               void fertig();
             }}>
             {t('anmeldung.code.verbraucht.profil')}

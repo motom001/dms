@@ -194,10 +194,13 @@ rauchtest('Mein Konto: „Zurück zur Ablage“ führt zur zuletzt besuchten Sei
 
 rauchtest('Handy: Mein Konto mit „Zurück zur Ablage“, Tippflächen (#1302)', { als: JONAS, handy: true }, async (s) => {
   await ohneErstenRundgang();
-  await s.goto(BASIS + '/profil/darstellung');
+  // Am Handy steht „Zurück zur Ablage“ bei den Bereichen (#1826); jeder Schritt darunter führt oben einen zurück.
+  await s.goto(BASIS + '/profil/darstellung/schrift');
+  await s.getByRole('link', { name: 'Darstellung', exact: true }).click();
+  await s.getByRole('link', { name: 'Mein Konto', exact: true }).click();
   await s.getByRole('link', { name: 'Zurück zur Ablage' }).waitFor();
   await keineWaagerechteRolle(s);
-  const zuKlein = await tippflaechenPruefen(s, ['.zurueck-ablage']);
+  const zuKlein = await tippflaechenPruefen(s, ['.zurueck-ablage', '.kontoleiste']);
   assert.deepEqual(zuKlein, [], `Zu kleine Tippflächen:\n${zuKlein.join('\n')}`);
 });
 
@@ -280,7 +283,7 @@ async function mitLaufwerk(ablauf) {
 
 rauchtest('Mein Konto → Laufwerk: oben Erklärung und Gerätewahl, darunter die Schritte der Reihe nach (#1332)', { als: LENA }, async (s) =>
   mitLaufwerk(async () => {
-    await s.goto(BASIS + '/profil/laufwerk');
+    await s.goto(BASIS + '/profil/schnittstellen/laufwerk');
     const geraet = s.getByRole('radiogroup', { name: 'Dein Gerät' });
     await geraet.waitFor();
     // Reihenfolge: Erklärung, Gerät, dann die drei Schritte.
@@ -320,7 +323,7 @@ rauchtest('Mein Konto → Laufwerk: oben Erklärung und Gerätewahl, darunter di
 
 rauchtest('Handy: Laufwerk ohne waagerechtes Rollen, Gerätewahl mit 44-px-Tippflächen (#1332)', { handy: true, als: LENA }, async (s) =>
   mitLaufwerk(async () => {
-    await s.goto(BASIS + '/profil/laufwerk');
+    await s.goto(BASIS + '/profil/schnittstellen/laufwerk');
     await s.getByRole('radiogroup', { name: 'Dein Gerät' }).waitFor();
     await keineWaagerechteRolle(s);
     const funde = await tippflaechenPruefen(s, ['main']);

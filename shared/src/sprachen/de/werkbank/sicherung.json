@@ -55,7 +55,7 @@
   "daten.papierkorb.titel": "Papierkorb",
   "daten.benutzer.titel": "Was Benutzer selbst dürfen",
   "daten.export.schalter": "Benutzer dürfen ihre eigenen Daten exportieren",
-  "daten.export.hinweis": "Unter Mein Konto → Konto → Meine Daten exportieren: Mappen, die sie lesen dürfen, ihre Aufgaben und Erinnerungen – im Format des Vollexports (Recht auf Datenübertragbarkeit, DSGVO Art. 20). Ab Werk aus.",
+  "daten.export.hinweis": "Unter Mein Konto → Meine Daten: Mappen, die sie lesen dürfen, ihre Aufgaben und Erinnerungen – im Format des Vollexports (Recht auf Datenübertragbarkeit, DSGVO Art. 20). Ab Werk aus.",
   "daten.export.an": "Benutzer dürfen ihre eigenen Daten exportieren.",
   "daten.export.aus": "Meine Daten exportieren ist abgeschaltet.",
   "vollexport.einstellung": "Ob Benutzer ihre eigenen Daten exportieren dürfen, stellst du unter {link} ein.",

@@ -5,6 +5,8 @@
   "name.werkbank.rechts": "Editing",
   "name.uebernehmen.links": "Views",
   "name.uebernehmen.rechts": "Folder",
+  "name.konto.links": "Areas",
+  "name.konto.rechts": "Setting",
   "griff.einklappen": "Collapse {name}",
   "griff.ziehen": "Collapse {name}. Drag to change the width; the Home key restores the default width.",
   "lasche.aufklappen": "Expand {name}",

@@ -6,7 +6,7 @@ Andere Programme – ein Scanner, ein Skript, eine Haushalts-App – greifen üb
 
 Die vollständige Beschreibung im **OpenAPI-Format** (Version 3.1):
 
-- **Lesbar** in jeder Installation unter **Mein Konto → Sicherheit → API-Schlüssel** (oben rechts auf deinen Namen klicken) über den Link **API-Dokumentation** – passend zur installierten Version.
+- **Lesbar** in jeder Installation unter **Mein Konto → Schnittstellen → API-Schlüssel** (oben rechts auf deinen Namen klicken) über den Link **API-Dokumentation** – passend zur installierten Version.
 - **Maschinenlesbar** unter `/api/openapi.json` oder `/api/v1/openapi.json` der eigenen Installation, z. B. `http://<NAS>:8080/api/openapi.json`. Das lässt sich in Werkzeuge wie Swagger UI, Postman oder einen Code-Generator laden. Die genaue Version von Ablago (`info.version`) steht nur darin, wenn du angemeldet bist oder einen API-Schlüssel mitschickst; ohne Anmeldung steht dort `1`, die Version der API.
 - Die Beschreibung der aktuellen Version liegt auch hier: [openapi.json](api/openapi.json).
 
@@ -14,7 +14,7 @@ Die vollständige Beschreibung im **OpenAPI-Format** (Version 3.1):
 
 ## API-Schlüssel
 
-Jeder Benutzer erzeugt seine Schlüssel selbst unter **Mein Konto → Sicherheit → API-Schlüssel**, höchstens 50 je Benutzer. Über die Schnittstelle arbeitet jede Person mit ihren **Alltagsrechten**, nie mit Verwaltungsrechten – auch wer Ablago verwaltet und den Schlüssel im Verwaltungsmodus anlegt. Lege für ein Programm am besten einen eigenen Benutzer an (z. B. „Scanner“), melde dich als dieser an und erzeuge den Schlüssel dort.
+Jeder Benutzer erzeugt seine Schlüssel selbst unter **Mein Konto → Schnittstellen → API-Schlüssel**, höchstens 50 je Benutzer. Über die Schnittstelle arbeitet jede Person mit ihren **Alltagsrechten**, nie mit Verwaltungsrechten – auch wer Ablago verwaltet und den Schlüssel im Verwaltungsmodus anlegt. Lege für ein Programm am besten einen eigenen Benutzer an (z. B. „Scanner“), melde dich als dieser an und erzeuge den Schlüssel dort.
 
 - **Name** – wofür der Schlüssel ist, z. B. „Scanner Arbeitszimmer“.
 - **Recht** (Stufe) – eine von dreien:

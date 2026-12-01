@@ -5,6 +5,8 @@
   "name.werkbank.rechts": "Bearbeitung",
   "name.uebernehmen.links": "Ansichten",
   "name.uebernehmen.rechts": "Mappe",
+  "name.konto.links": "Bereiche",
+  "name.konto.rechts": "Einstellung",
   "griff.einklappen": "{name} einklappen",
   "griff.ziehen": "{name} einklappen. Ziehen ändert die Breite, die Taste Pos1 stellt die Standardbreite her.",
   "lasche.aufklappen": "{name} aufklappen",

@@ -22,7 +22,7 @@ Die Apps und Anbindungen liegen im Repository [motom001/dms-clients](https://git
 Die Hausautomatisierung meldet sich mit einem **API-Schlüssel** an. Nimm dafür die Stufe **nur Zähler**:
 
 1. Melde dich als die Person an, deren Zahlen angezeigt werden sollen – die Zahlen gelten immer für den Benutzer des Schlüssels und in seinen Rechten.
-2. Öffne **Mein Konto → Sicherheit → API-Schlüssel** (oben rechts auf deinen Namen klicken) und erzeuge einen neuen Schlüssel, z. B. „Homey“.
+2. Öffne **Mein Konto → Schnittstellen → API-Schlüssel** (oben rechts auf deinen Namen klicken) und erzeuge einen neuen Schlüssel, z. B. „Homey“.
 3. Wähle unter **Rechte** die Stufe **nur Zähler**.
 4. Kopiere den Schlüssel gleich (er beginnt mit `dms_`) – er ist nur jetzt ganz zu sehen – und trag ihn zusammen mit der Adresse deines Ablago (z. B. `https://dms.home.arpa`) in der Hausautomatisierung ein.
 
@@ -31,7 +31,7 @@ Warum *nur Zähler*: Dieser Schlüssel ruft **nur die Zahlen** ab; alles andere 
 !!! tip "Für mehrere Personen"
     Soll die Familie die Zahlen von Lena und Jonas getrennt sehen, legt jede Person ihren eigenen Schlüssel *nur Zähler* an. Wie die einzelne App das abbildet, steht in ihrem README.
 
-Brauchst du den Schlüssel nicht mehr, löschst du ihn unter **Mein Konto → Sicherheit → API-Schlüssel**; die Hausautomatisierung meldet dann „Schlüssel ungültig“.
+Brauchst du den Schlüssel nicht mehr, löschst du ihn unter **Mein Konto → Schnittstellen → API-Schlüssel**; die Hausautomatisierung meldet dann „Schlüssel ungültig“.
 
 ## Wie schnell die Hausautomatisierung Neues bemerkt
 

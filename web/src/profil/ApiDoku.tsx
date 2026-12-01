@@ -41,7 +41,7 @@ export function ApiDoku() {
         <p className="ueber">
           {tn('profil.apidoku.api', {
             link: (
-              <Link to="/profil/sicherheit" className="verweis">
+              <Link to="/profil/schnittstellen/api-schluessel" className="verweis">
                 {t('profil.apidoku.profil')}
               </Link>
             ),

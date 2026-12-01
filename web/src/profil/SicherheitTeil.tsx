@@ -1,21 +1,20 @@
 import { useCallback, useEffect, useState } from 'react';
 import { geraetText, istGeradeAktiv, PASSWORT_MINDESTLAENGE, type Sitzung } from '../../../shared/src/model';
 import { kontoApi } from '../api/konto';
-import { ApiSchluesselBlatt, ApiSchluesselPruefen } from './ApiSchluessel';
+import { ApiSchluesselPruefen } from './ApiSchluessel';
 import { useDaten } from '../daten';
-import { ZweifaktorBlatt } from './Zweifaktor';
-import { PasskeyBlatt } from './Passkeys';
-import { DokumentPasswoerter } from './DokumentPasswoerter';
 import { useKonto } from '../konto';
 import { t } from '../sprache';
 import { gebietsschema } from '../../../shared/src/sprache';
 import { Etikett, Feld, Knopf, Schalter } from '../bausteine';
 import type { ProfilZustand } from './useProfil';
 
-/** Profil → Sicherheit (#1279 aus Profil.tsx gezogen): Passwort, Passkeys, Zwei-Faktor, Geräte, API-Schlüssel, Papierkorb. */
-export function SicherheitTeil({ z }: { z: ProfilZustand }) {
+/**
+ * Mein Konto → Sicherheit (#1279 aus Profil.tsx gezogen, seit #1826 je Unterpunkt): Passwort, Passkeys, Zwei-Faktor,
+ * Geräte, Passwörter für Dokumente, Papierkorb. Die API-Schlüssel stehen seit #1826 unter „Schnittstellen“.
+ */
+export function PasswortBlatt({ z }: { z: ProfilZustand }) {
   const { ich } = useKonto();
-  const d = useDaten();
   const { alt, setAlt, neu, setNeu, neu2, setNeu2, fPw, schluesselPruefen, setSchluesselPruefen } = z;
   const [schluesselMeldung, setSchluesselMeldung] = useState<string>();
   return (
@@ -58,38 +57,34 @@ export function SicherheitTeil({ z }: { z: ProfilZustand }) {
       </form>
 
       <AngezeigtePasswortLinks />
-
-      <PasskeyBlatt />
-
-      <ZweifaktorBlatt />
-
-      <MeineGeraete />
-
-      <DokumentPasswoerter />
-
-      <ApiSchluesselBlatt />
-
-      {/* #420: Löschen gehört zur Sicherheit. */}
-      {(!!d.zaehler.papierkorbTage || d.einstellungen.papierkorb_beim_abmelden === true) && (
-        <div className="blatt">
-          <h2 className="h3">{t('profil.profil.papierkorb')}</h2>
-          <p className="leise">
-            {t('profil.profil.was-du-loeschst-bleibt', {
-              wert:
-                d.zaehler.papierkorbTage === 1
-                  ? t('profil.profil.einen-tag')
-                  : t('profil.profil.tage', { wert: d.zaehler.papierkorbTage ?? 0 }),
-            })}
-          </p>
-          <Schalter
-            an={d.einstellungen.papierkorb_beim_abmelden === true}
-            setze={(an) => d.setzeEinstellung('papierkorb_beim_abmelden', an || null)}
-            beschriftung={t('profil.profil.beim-abmelden-leeren')}
-            hinweis={t('profil.profil.deine-geloeschten-mappen-werden')}
-          />
-        </div>
-      )}
     </>
+  );
+}
+
+/** Papierkorb (#420: Löschen gehört zur Sicherheit) – nur, wenn es einen Papierkorb gibt oder der Schalter an ist. */
+export const papierkorbZeigen = (d: ReturnType<typeof useDaten>) =>
+  !!d.zaehler.papierkorbTage || d.einstellungen.papierkorb_beim_abmelden === true;
+
+export function PapierkorbBlatt() {
+  const d = useDaten();
+  return (
+    <div className="blatt">
+      <h2 className="h3">{t('profil.profil.papierkorb')}</h2>
+      <p className="leise">
+        {t('profil.profil.was-du-loeschst-bleibt', {
+          wert:
+            d.zaehler.papierkorbTage === 1
+              ? t('profil.profil.einen-tag')
+              : t('profil.profil.tage', { wert: d.zaehler.papierkorbTage ?? 0 }),
+        })}
+      </p>
+      <Schalter
+        an={d.einstellungen.papierkorb_beim_abmelden === true}
+        setze={(an) => d.setzeEinstellung('papierkorb_beim_abmelden', an || null)}
+        beschriftung={t('profil.profil.beim-abmelden-leeren')}
+        hinweis={t('profil.profil.deine-geloeschten-mappen-werden')}
+      />
+    </div>
   );
 }
 
@@ -97,7 +92,7 @@ const datumZeit = (iso: string | null | undefined) =>
   iso ? new Date(iso).toLocaleString(gebietsschema(), { dateStyle: 'medium', timeStyle: 'short' }) : '–';
 
 /** Meine angemeldeten Geräte (#69): ansehen, einzeln oder alle anderen abmelden. */
-function MeineGeraete() {
+export function MeineGeraete() {
   const { vertretung } = useKonto();
   const [liste, setListe] = useState<Sitzung[] | null>(null);
   const [meldung, setMeldung] = useState<{ art: 'gut' | 'schlecht'; text: string }>();

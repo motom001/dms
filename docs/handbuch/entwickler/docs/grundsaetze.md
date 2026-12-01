@@ -12,7 +12,7 @@ Prüfmaßstab Nr. 1 ist **Lena**: kein IT-Hintergrund, sie kennt Ordner und Bank
 - **Mitte:** Überblick, die Liste dessen, was es dort gibt.
 - **Rechts:** das Einzelne ansehen und bearbeiten. Hier ist man fertig.
 - Wer Ablago benutzt, weiß immer: **links anfangen, nach rechts durcharbeiten, rechts fertig.**
-- Das gilt in der Ablage, in der Werkbank und in Mein Konto. Ablage und Werkbank nutzen dieselbe Komponente (`Dreiteilung`); Mein Konto ist noch zweispaltig und soll ihr folgen.
+- Das gilt in der Ablage, in der Werkbank und in Mein Konto. Alle drei nutzen dieselbe Komponente (`Dreiteilung`).
 - Am Handy werden die drei Bereiche zu Schritten nacheinander, mit Zurück.
 
 **Drei Ebenen statt vier.** Links steht die Gruppe, in der Mitte stehen ihre Unterkategorien oder Einträge, rechts die Einstellung selbst. Steckt eine Liste *in* einer Gruppe, droht eine vierte Ebene (Gruppe → Postfächer → Postfach → Einstellung). Dann gilt:

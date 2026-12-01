@@ -117,7 +117,7 @@
   "anmeldeschutz.trotzdem-vorschreiben": "Require anyway",
   "anmeldeschutz.jetzt-einrichten": "Set up now",
   "anmeldeschutz.zwei-faktor-anmeldung": "Two-factor sign-in",
-  "anmeldeschutz.jeder-kann-sie-unter": "Everyone can set it up for themselves under My account → Security. Here you require it for a role: whoever doesn’t have it yet sets it up at the next sign-in before it continues – whoever is signed in right now keeps working and sees a notice. A passkey fulfils the requirement as well; it is then needed as a second step when signing in with a password. You reset a lost phone under Users.",
+  "anmeldeschutz.jeder-kann-sie-unter": "Everyone can set it up for themselves under My account → Security → Two-factor sign-in. Here you require it for a role: whoever doesn’t have it yet sets it up at the next sign-in before it continues – whoever is signed in right now keeps working and sees a notice. A passkey fulfils the requirement as well; it is then needed as a second step when signing in with a password. You reset a lost phone under Users.",
   "anmeldeschutz.fuer-mitglieder-vorschreiben": "Require for members",
   "anmeldeschutz.abmelden-beim-anbieter-moeglich": ", signing out at the provider possible",
   "anmeldeschutz.ohne-abmelden-beim-anbieter": ", without signing out at the provider",

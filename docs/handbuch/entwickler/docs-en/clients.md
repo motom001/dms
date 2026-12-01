@@ -26,7 +26,7 @@ The client builds sentences itself; the API returns numbers: for a table (`GET /
 
 ## The same in all clients { #gleich-in-allen-clients }
 
-A client should look and work like Ablago itself: name **Ablago**, terms from the [glossary](https://help.ablago.app/benutzer/aktuell/en/begriffe/) addressing the user as "you", paths the way you click ("Click your name at the top right → My account → Security → API keys"), icons from [Lucide](https://lucide.dev) in the same shapes as the interface, logo and colours only from the folder `marke/` of [dms-website](https://github.com/motom001/dms-website). The exact names of the numbers and triggers are in the CONTRIBUTING of `dms-clients`.
+A client should look and work like Ablago itself: name **Ablago**, terms from the [glossary](https://help.ablago.app/benutzer/aktuell/en/begriffe/) addressing the user as "you", paths the way you click ("Click your name at the top right → My account → Connections → API keys"), icons from [Lucide](https://lucide.dev) in the same shapes as the interface, logo and colours only from the folder `marke/` of [dms-website](https://github.com/motom001/dms-website). The exact names of the numbers and triggers are in the CONTRIBUTING of `dms-clients`.
 
 On top of that, three principles for every new client:
 

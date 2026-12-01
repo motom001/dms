@@ -12,7 +12,7 @@ The first yardstick is **Lena**: no IT background, she knows folders and her ban
 - **Middle:** the overview, the list of what is there.
 - **Right:** look at and edit the single item. This is where you finish.
 - Anyone using Ablago always knows: **start on the left, work through to the right, finish on the right.**
-- This applies in the filing, in the workbench and in My account. Filing and workbench use the same component (`Dreiteilung`); My account still has two columns and is to follow it.
+- This applies in the filing, in the workbench and in My account. All three use the same component (`Dreiteilung`).
 - On a phone the three columns become steps one after another, with Back.
 
 **Three levels, not four.** The group is on the left, its subcategories or entries in the middle, the setting itself on the right. If a list sits *inside* a group, a fourth level threatens (group → mailboxes → mailbox → setting). Then:

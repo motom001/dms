@@ -215,7 +215,7 @@ export function AbwesenheitFelder({
   );
 }
 
-/** Profil → Abwesenheit (/profil/abwesenheit). */
+/** Mein Konto → Abwesenheit (/profil/abwesenheit); Rahmen und Kopf setzt seit #1826 Profil.tsx. */
 export function MeineAbwesenheit() {
   const { ich, aktualisieren } = useKonto();
   const [stand, setStand] = useState<{ abwesenheit: Abwesenheit | null; offeneAufgaben: number } | null>(null);
@@ -232,11 +232,7 @@ export function MeineAbwesenheit() {
     void laden();
   }, []);
   return (
-    <div className="einspaltig schmal">
-      <div className="mappenkopf">
-        <p className="ueber">{t('profil.abwesenheit.mein-konto-abwesenheit')}</p>
-        <h1>{ich.name || ich.email}</h1>
-      </div>
+    <>
       {fehler && (
         <div className="hinweis schlecht">
           <p>{fehler}</p>
@@ -271,7 +267,7 @@ export function MeineAbwesenheit() {
           })}
         </p>
       )}
-    </div>
+    </>
   );
 }
 

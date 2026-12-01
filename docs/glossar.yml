@@ -50,7 +50,7 @@ begriffe:
     verwandt: [Ablage, Verwaltungsmodus, Werkbank anpassen]
   - begriff: Mein Konto
     bereich: grundbegriffe
-    beschreibung: Die persönlichen Einstellungen des angemeldeten Benutzers – ein Klick oben rechts auf den eigenen Namen, dann „Mein Konto“. Wege beschreiben wir so, wie man klickt, z. B. „Mein Konto → Sicherheit → API-Schlüssel“.
+    beschreibung: Die persönlichen Einstellungen des angemeldeten Benutzers – ein Klick oben rechts auf den eigenen Namen, dann „Mein Konto“. Wege beschreiben wir so, wie man klickt, z. B. „Mein Konto → Sicherheit → Passkeys“.
     nicht_verwenden: [Profil]
     einsteiger: alltag
     begegnet: alle
