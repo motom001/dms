@@ -38,8 +38,12 @@ fe=$(mktemp)
 fehler() { printf '%b' "$1" > "$fe"; FE="$fe" auswahl "$2" "$3" "$liste"; }
 fehler $'7\t0.201.0\t2026-11-08T10:00:00Z\tschwere: hoch' 0.200.0 0.199.0      # Fehler mit Version: zurück auf die ältere
 fehler $'7\tv0.200.0\t2026-11-08T10:00:00Z\tschwere: kritisch' - 0.199.0      # gilt für 0.200.0 und alles darüber
-fehler $'7\t-\t2026-11-08T10:00:00Z\tschwere: hoch' - 0.199.0                  # ohne Version: nach beiden entstanden
-fehler $'7\t-\t2026-11-05T10:00:00Z\tschwere: hoch' 0.201.0 0.199.0            # ohne Version: vor 0.201.0 entstanden
+# Ohne Version gilt die neueste Version, die beim Anlegen schon veröffentlicht war.
+fehler $'7\t-\t2026-11-07T12:00:00Z\tschwere: hoch' 0.200.0 0.199.0            # damals neueste 0.201.0 → 0.200.0 geht
+fehler $'7\t-\t2026-11-08T10:00:00Z\tschwere: hoch' 0.201.0 0.199.0            # damals neueste 0.202.0 → 0.201.0 geht
+fehler $'7\t-\t2026-11-05T10:00:00Z\tschwere: hoch' - 0.199.0                  # damals neueste 0.200.0 → alle gesperrt
+fehler $'7\t-\t2026-10-01T10:00:00Z\tschwere: hoch' - 0.199.0                  # vor allen Releases → alle gesperrt
+fehler $'7\t-\t2026-11-09T21:00:00Z\tschwere: hoch' 0.201.0 0.200.0            # nur 0.203.0 betroffen
 fehler $'7\t0.201.0\t2026-11-08T10:00:00Z\tschwere: mittel' 0.201.0 0.199.0   # mittel zählt nicht
 fehler '' 0.201.0 0.199.0                                                     # geschlossen: steht nicht in der Liste
 fehler $'7\t0.199.5\t2026-11-08T10:00:00Z\tschwere: hoch' - 0.200.0           # nie unter oder gleich dem bisherigen Stand
