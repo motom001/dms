@@ -102,6 +102,11 @@ export const mailtexte = {
     betreff: t('mail.notfall.fehlversuche.betreff'),
     text: `${[t('mail.verwaltung.anrede'), t('mail.notfall.fehlversuche.text', { anzahl, ip }), t('mail.notfall.fehlversuche.rat')].join('\n\n')}\n`,
   }),
+  /** #1478: Ein Passwort-Link für das Konto wurde als QR-Code gezeigt – an die Person selbst, ohne den Link. */
+  passwortLinkGezeigt: (name: string, email: string) => ({
+    betreff: t('mail.passwort-link-gezeigt.betreff'),
+    text: brief(name || email, t('mail.passwort-link-gezeigt.text'), t('mail.nicht-du')),
+  }),
   zuruecksetzen: (name: string, email: string, link: string, stunden: number) => ({
     betreff: t('mail.zuruecksetzen.betreff'),
     text: brief(

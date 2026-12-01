@@ -4,7 +4,7 @@
  */
 import { Fachfehler } from '../grundlagen/fehler';
 import { t } from '../sprache/sprache';
-import { L, ok, leer, b, ich } from '../http/routen-hilfen';
+import { L, ok, leer, b, ich, verlangeFrisch } from '../http/routen-hilfen';
 import type { RoutenKontext } from '../http/routen-kontext';
 import type { Route } from '../http/routen-typen';
 
@@ -129,6 +129,22 @@ export function benutzerVerwaltenRouten(k: RoutenKontext): Route[] {
         const r = await konten.neuerLink(a.params.id);
         L.konto.info('Passwort-Link erzeugt', { email: r.benutzer.email, mail: r.mailVerschickt });
         return ok(r);
+      },
+    },
+    // Link als QR-Code (#1478): Den Code zeichnet der Browser; hier gilt der Link ab jetzt höchstens 1 Stunde. Für ein
+    // bestehendes Konto nur mit frischer Anmeldung (und Mail an die Person). Im Protokoll ohne den Link.
+    {
+      methode: 'POST',
+      pfad: '/api/benutzer/:id/link/qr',
+      zugang: 'admin',
+      handler: async (a) => {
+        await konten.pruefeKontoVon(ich(a), a.params.id);
+        const r = await konten.linkAlsQrCode(a.params.id, {
+          frisch: () => verlangeFrisch(konten, a, 'passwort-link'),
+          mailFehler: (m) => L.mail.warn(m),
+        });
+        L.konto.info('Einladungs-/Passwort-Link als QR-Code gezeigt', { von: ich(a).email, fuer: r.benutzer.email, zweck: r.zweck });
+        return leer;
       },
     },
   ];

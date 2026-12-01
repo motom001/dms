@@ -9,6 +9,8 @@
   "neuer-zugang.passkey": "a new passkey has just been added to your Ablago account: “{name}”. From now on it can be used to sign in as you.",
   "neuer-zugang.zweifaktor": "two-factor sign-in with an app has just been set up for your Ablago account. From now on only the code from this app is valid; an app connected before is no longer valid.",
   "neuer-zugang.api-schluessel": "an API key “{name}” ({recht}) has just been created for your Ablago account. With it, a program can access Ablago in your name until it expires or is deleted.",
+  "passwort-link-gezeigt.betreff": "Password link for your Ablago account",
+  "passwort-link-gezeigt.text": "a password link was created for your account and shown as a QR code. Whoever opens it within one hour can set a new password for you.",
   "einladung.betreff": "Your Ablago account",
   "einladung.text": "an Ablago account has been created for you.",
   "einladung.mit": "Sign in with: {email}",

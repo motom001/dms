@@ -2,9 +2,11 @@ import { useState } from 'react';
 import type { LinkErgebnis } from '../../api/konto';
 import { t } from '../../sprache';
 import { Feld, Knopf } from '../../bausteine';
+import { LinkQrCode } from './LinkQrCode';
 
 export function LinkAnzeige({ e, schliessen }: { e: LinkErgebnis; schliessen?: () => void }) {
   const [kopiert, setKopiert] = useState(false);
+  const [qr, setQr] = useState(false);
   if (e.mailVerschickt)
     return (
       <div className="hinweis gut">
@@ -37,7 +39,12 @@ export function LinkAnzeige({ e, schliessen }: { e: LinkErgebnis; schliessen?: (
           }}>
           {kopiert ? t('werkbank.benutzer.kopiert') : t('werkbank.benutzer.kopieren')}
         </Knopf>
+        {/* #1478: zum Scannen mit dem Handy der Person – nur auf Klick, nur kurz. */}
+        <Knopf groesse="klein" onClick={() => setQr(true)}>
+          {t('werkbank.benutzer.qr.zeigen')}
+        </Knopf>
       </div>
+      {qr && e.link && <LinkQrCode benutzerId={e.benutzer.id} link={e.link} schliessen={() => setQr(false)} />}
       {schliessen && <Knopf onClick={schliessen}>{t('werkbank.benutzer.schliessen')}</Knopf>}
     </div>
   );

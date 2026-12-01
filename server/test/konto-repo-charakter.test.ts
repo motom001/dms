@@ -66,6 +66,7 @@ async function folge(repo: KontoRepo) {
   await f('systemkonto', 'automatik');
   await f('listeSystemkonten');
   const morgen = new Date(Date.now() + 86_400_000);
+  const bald = new Date(Date.now() + 3_600_000);
   // Sitzungen sortieren nach „zuletzt aktiv“: Zeitpunkte nie im selben Augenblick.
   const pause = () => new Promise((r) => setTimeout(r, 5));
   await f('legeSitzungAn', 's1', A, morgen, { geraet: 'Browser', ip: '127.0.0.1', voll: true });
@@ -130,6 +131,11 @@ async function folge(repo: KontoRepo) {
   await f('holeLink', 'gibt-es-nicht');
   await f('loescheLinksVon', B);
   await f('holeLink', 'l1');
+  // #1478: als QR-Code gezeigt – gilt höchstens bis `bald`; benutzte und abgelaufene zählen nicht.
+  await f('legeLinkAn', 'l3', B, 'einladung', morgen);
+  await f('kuerzeLinksVon', B, bald);
+  await f('verbraucheLink', 'l3');
+  await f('kuerzeLinksVon', B, bald);
   await f('notfallcode');
   await f('setzeNotfallcode', 'nh');
   await f('notfallcode');
