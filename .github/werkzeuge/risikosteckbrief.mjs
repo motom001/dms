@@ -144,7 +144,7 @@ export function osvZaehlung(vulns, { jetzt, seit }) {
 /** Dateien eines tar-Archivs (ustar, nur reguläre Dateien). */
 export function tarDateien(buf) {
   const dateien = {};
-  for (let o = 0; o + 512 <= buf.length; ) {
+  for (let o = 0; o + 512 <= buf.length;) {
     const kopf = buf.subarray(o, o + 512);
     if (kopf.every((b) => b === 0)) break;
     const name = kopf.subarray(0, 100).toString('latin1').replace(/\0.*$/s, '');
@@ -175,10 +175,7 @@ export function apkIndex(gz) {
       version: f.V,
       zeit: Number(f.t) * 1000,
       herkunft: f.o || f.P,
-      pflege: (f.m ?? '')
-        .replace(/<[^>]*>/g, '')
-        .replace(/[<>]/g, '')
-        .trim(),
+      pflege: (f.m ?? '').split('<')[0].trim(),
     });
   }
   return pakete;
