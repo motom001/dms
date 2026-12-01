@@ -54,7 +54,7 @@ export function SichtenListe({ offen, pakete = [] }: { offen?: string; pakete?: 
         titel={t('werkbank.sichten.ansichten')}
         hilfe="werkbank.sichten"
         beschreibung={t('werkbank.sichten.was-die-ablage-links')}>
-        <KnopfLink to="/werkbank/sichten/neu" art="anlegen" groesse="klein">
+        <KnopfLink to="/werkbank/sichten/neu" art="anlegen" groesse="klein" anker="werkbank.sichten.neu">
           {t('werkbank.sichten.neu')}
         </KnopfLink>
       </Listenkopf>

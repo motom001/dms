@@ -183,5 +183,22 @@
   "rundgang.dienste-im-netz.darf.ort": "The card “What Ablago may do” is at the top of the workbench overview.",
   "rundgang.dienste-im-netz.fein.titel": "Exclude health and post",
   "rundgang.dienste-im-netz.fein.text": "Open the fine-tuning and remove the tick for health and post. This takes effect immediately: no package with network access gets anything from them.",
-  "rundgang.dienste-im-netz.fein.ort": "The fine-tuning is in the card “What Ablago may do” below the two sentences."
+  "rundgang.dienste-im-netz.fein.ort": "The fine-tuning is in the card “What Ablago may do” below the two sentences.",
+  "tipp.eigene-ansicht": "Create your own views, for example “Open invoices”. In the Workbench under Views it only takes a few clicks.",
+  "rundgang.eigene-ansicht.titel": "Create your own view",
+  "rundgang.eigene-ansicht.beschreibung": "Using “Open invoices” as an example: name, folder type, one condition, save. Only what you save yourself is saved.",
+  "rundgang.eigene-ansicht.ersatz": "Views are created by whoever may administer views in Ablago. Ask the person who set up Ablago for you.",
+  "rundgang.eigene-ansicht.ende": "Done. Once saved, your view appears on the left in the Library. You can change or delete it here at any time.",
+  "rundgang.eigene-ansicht.grunddaten.titel": "Name and place",
+  "rundgang.eigene-ansicht.grunddaten.text": "Give the view a name, such as “Open invoices”. Under “Parent view in the tree” you choose where it appears on the left in the Library.",
+  "rundgang.eigene-ansicht.grunddaten.ort": "The basics are at the top of the form.",
+  "rundgang.eigene-ansicht.mappentypen.titel": "Which folders",
+  "rundgang.eigene-ansicht.mappentypen.text": "Choose which folders the view shows – for our example “Invoice”.",
+  "rundgang.eigene-ansicht.mappentypen.ort": "The folder types are below the basics.",
+  "rundgang.eigene-ansicht.bedingungen.titel": "Only the open ones",
+  "rundgang.eigene-ansicht.bedingungen.text": "A condition narrows it down: “Paid on” is empty. Then the view only shows invoices that are still open.",
+  "rundgang.eigene-ansicht.bedingungen.ort": "The conditions are further down in the form.",
+  "rundgang.eigene-ansicht.speichern.titel": "Save",
+  "rundgang.eigene-ansicht.speichern.text": "The view only exists once you save it. If you cancel, everything stays as it was.",
+  "rundgang.eigene-ansicht.speichern.ort": "The bar for saving is at the bottom of the form."
 }

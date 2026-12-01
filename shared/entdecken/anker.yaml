@@ -256,6 +256,27 @@
   beschreibung: Suchfeld mit Filter „Paket“ über der Liste der Ansichten
   handy: true
   clients: false
+- anker: werkbank.sichten.neu
+  seite: /werkbank/sichten
+  beschreibung: Knopf „+ Ansicht“ über der Liste der Ansichten (#1520)
+  handy: true
+  clients: false
+- anker: werkbank.sicht.grunddaten
+  beschreibung: Bereich „Grunddaten“ einer Ansicht – Name, Platz im Baum, Beschreibung (#1520)
+  handy: true
+  clients: false
+- anker: werkbank.sicht.mappentypen
+  beschreibung: Bereich „Mappentypen“ einer Ansicht (#1520)
+  handy: true
+  clients: false
+- anker: werkbank.sicht.bedingungen
+  beschreibung: Bereich „Bedingungen“ einer Ansicht, z. B. „Bezahlt am“ ist leer (#1520)
+  handy: true
+  clients: false
+- anker: werkbank.sicht.speichern
+  beschreibung: Leiste unten im Formular einer Ansicht – Ansicht speichern (#1520)
+  handy: true
+  clients: false
 - anker: werkbank.nummernkreise.suche
   seite: /werkbank/nummernkreise
   beschreibung: Suchfeld mit Filter „Paket“ über der Liste der Nummernkreise

@@ -8,6 +8,8 @@ You maintain views under **Workbench → Views**. On the left is the tree, on th
 
 As with the [Folder type](mappentypen.md#aufbau-des-editors), the editor is divided into areas: **Basics → folder types → Result list → Conditions → Permissions → Test run → Versions** ([who changed what](fassungen.md)). Every area can be collapsed and then shows a short summary, e.g. the parent view, the folder types or "inherits from "House" · 1 own rule". A new view is fully expanded, an existing one starts collapsed; your device remembers what you expand. The jump bar at the top leads to every area and marks areas with errors.
 
+**Tip and tour:** Under **Discover Ablago** there is the tour **Create your own view**. It opens an empty form and, using “Open invoices” as an example, shows name and place, folder type, a condition (“Paid on” is empty) and saving; only what you save yourself is saved. Anyone who may administer Ablago is offered it now and then as tip of the day. Anyone who may not administer views reads a sentence about whom to ask instead of the steps.
+
 ## Basics {#grunddaten}
 
 - **Name** and **description** – appear in the Library on the left and above the list respectively.

@@ -49,9 +49,12 @@ export function Bereich({
   beschreibung,
   klappe,
   className,
+  anker,
   children,
 }: {
   id: string;
+  /** Sprungziel für Rundgänge und Tipps (`data-anker`, #1520). */
+  anker?: string;
   titel: string;
   hilfe?: ReactNode;
   kurz?: ReactNode;
@@ -67,7 +70,8 @@ export function Bereich({
       className={klassen('blatt', s.bereich, !offen && s.zu, fehler && s.mitfehler, className)}
       id={id}
       aria-labelledby={`${id}-kopf`}
-      data-bereich={id}>
+      data-bereich={id}
+      data-anker={anker}>
       <div className={s.kopf}>
         <h2 className="h3">
           {fest ? (

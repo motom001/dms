@@ -46,6 +46,7 @@ export function Bedingungen({
   return (
     <Bereich
       id="bedingungen"
+      anker="werkbank.sicht.bedingungen"
       titel={t('werkbank.sichten.bedingungen-2')}
       hilfe={<Hilfe ort="sicht.bedingungen" />}
       klappe={klappe}

@@ -183,5 +183,22 @@
   "rundgang.dienste-im-netz.darf.ort": "Die Karte „Was Ablago darf“ steht oben in der Übersicht der Werkbank.",
   "rundgang.dienste-im-netz.fein.titel": "Gesundheit und Post ausnehmen",
   "rundgang.dienste-im-netz.fein.text": "Klappt die Feinabstimmung auf und nehmt den Haken bei Gesundheit und Post weg. Das wirkt sofort: Kein Paket mit Netz bekommt dann etwas daraus.",
-  "rundgang.dienste-im-netz.fein.ort": "Die Feinabstimmung steht in der Karte „Was Ablago darf“ unter den beiden Sätzen."
+  "rundgang.dienste-im-netz.fein.ort": "Die Feinabstimmung steht in der Karte „Was Ablago darf“ unter den beiden Sätzen.",
+  "tipp.eigene-ansicht": "Leg dir eigene Ansichten an, zum Beispiel „Offene Rechnungen“. In der Werkbank unter Ansichten ist das schnell zusammengeklickt.",
+  "rundgang.eigene-ansicht.titel": "Eigene Ansicht anlegen",
+  "rundgang.eigene-ansicht.beschreibung": "Am Beispiel „Offene Rechnungen“: Name, Mappentyp, eine Bedingung, speichern. Gespeichert wird nur, was du selbst speicherst.",
+  "rundgang.eigene-ansicht.ersatz": "Eigene Ansichten legt an, wer in Ablago Ansichten verwalten darf. Frag die Person, die Ablago bei euch eingerichtet hat.",
+  "rundgang.eigene-ansicht.ende": "Fertig. Deine Ansicht steht nach dem Speichern links in der Ablage. Ändern oder löschen kannst du sie hier jederzeit.",
+  "rundgang.eigene-ansicht.grunddaten.titel": "Name und Platz",
+  "rundgang.eigene-ansicht.grunddaten.text": "Gib der Ansicht einen Namen, etwa „Offene Rechnungen“. Unter „Elternsicht im Baum“ wählst du, wo sie links in der Ablage steht.",
+  "rundgang.eigene-ansicht.grunddaten.ort": "Die Grunddaten stehen oben im Formular.",
+  "rundgang.eigene-ansicht.mappentypen.titel": "Welche Mappen",
+  "rundgang.eigene-ansicht.mappentypen.text": "Wähle, welche Mappen die Ansicht zeigt – für unser Beispiel „Rechnung“.",
+  "rundgang.eigene-ansicht.mappentypen.ort": "Die Mappentypen stehen unter den Grunddaten.",
+  "rundgang.eigene-ansicht.bedingungen.titel": "Nur die offenen",
+  "rundgang.eigene-ansicht.bedingungen.text": "Eine Bedingung grenzt ein: „Bezahlt am“ ist leer. Dann zeigt die Ansicht nur Rechnungen, die noch offen sind.",
+  "rundgang.eigene-ansicht.bedingungen.ort": "Die Bedingungen stehen weiter unten im Formular.",
+  "rundgang.eigene-ansicht.speichern.titel": "Speichern",
+  "rundgang.eigene-ansicht.speichern.text": "Erst mit „Speichern“ gibt es die Ansicht. Brichst du ab, bleibt alles, wie es war.",
+  "rundgang.eigene-ansicht.speichern.ort": "Die Leiste zum Speichern steht unten am Formular."
 }

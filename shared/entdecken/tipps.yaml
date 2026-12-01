@@ -87,6 +87,11 @@
   bereich: verwalten
   ziel: benutzermenue
   fuer: verwalten
+# Eigene Ansichten (#1520): Pakete bringen nur wenige Ansichten mit – der Tipp startet den Rundgang dazu.
+- schluessel: eigene_ansicht
+  bereich: verwalten
+  rundgang: eigene_ansicht
+  fuer: verwalten
 - schluessel: meintest_auch_bei_treffern
   bereich: suche
   ziel: werkbank.suche.meintest

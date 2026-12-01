@@ -63,6 +63,8 @@ describe('Format und Inhalt (Build-Test, #831, #832)', () => {
         mappe: ['kopf', 'stern', 'menue', 'register', 'speichern'],
         konto: ['zurueck', 'konto', 'sicherheit', 'darstellung', 'benachrichtigungen', 'abwesenheit', 'fehler'],
         dienste_im_netz: ['darf', 'fein'],
+        // Eigene Ansicht anlegen (#1520): im Formular von oben nach unten.
+        eigene_ansicht: ['grunddaten', 'mappentypen', 'bedingungen', 'speichern'],
       });
       assert.deepEqual(
         x.rundgaenge.map((r) => [r.schluessel, r.start, r.seite, !!r.leise]),
@@ -72,6 +74,7 @@ describe('Format und Inhalt (Build-Test, #831, #832)', () => {
           ['mappe', 'erster_besuch', 'mappe', false],
           ['konto', 'erster_besuch', 'konto', true],
           ['dienste_im_netz', 'manuell', undefined, false],
+          ['eigene_ansicht', 'manuell', undefined, false],
         ],
       );
       assert.ok(x.tipps.length >= 15, `${spr}: rund 15 Tipps, sind ${x.tipps.length}`);
