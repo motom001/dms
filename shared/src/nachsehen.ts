@@ -11,8 +11,7 @@
  */
 import type { Wert } from './model';
 
-const NACHSEHEN_ARTEN = ['zugeordnet', 'angelegt', 'ausgefuellt'] as const;
-type NachsehenArt = (typeof NACHSEHEN_ARTEN)[number];
+type NachsehenArt = 'zugeordnet' | 'angelegt' | 'ausgefuellt';
 const BEWERTUNGEN = ['passt', 'falsch'] as const;
 export type Bewertung = (typeof BEWERTUNGEN)[number];
 export const istBewertung = (x: unknown): x is Bewertung => (BEWERTUNGEN as readonly unknown[]).includes(x);
