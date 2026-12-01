@@ -36,19 +36,22 @@ function Inhalt({
   schliesse,
   sicher,
   ja,
+  vorschau,
 }: {
   r: Rueckfrage & { nurHinweis?: boolean };
   id: string;
   schliesse(ok: boolean): void;
   sicher?: Ref<HTMLButtonElement>;
   ja?: Ref<HTMLButtonElement>;
+  /** Musterseite: kein Fokus aufs Eingabefeld, damit die Seite beim Laden nicht dorthin rollt. */
+  vorschau?: boolean;
 }) {
   const [eingabe, setEingabe] = useState('');
   const feld = useRef<HTMLInputElement>(null);
   const passt = !r.bestaetigeMit || eingabe.trim().toLowerCase() === r.bestaetigeMit.toLowerCase();
   useEffect(() => {
-    if (r.bestaetigeMit) feld.current?.focus();
-  }, [r.bestaetigeMit]);
+    if (r.bestaetigeMit && !vorschau) feld.current?.focus();
+  }, [r.bestaetigeMit, vorschau]);
   return (
     <form
       method="dialog"
@@ -111,11 +114,11 @@ function Dialog({ r, schliesse }: { r: OffeneRueckfrage; schliesse(ok: boolean):
 }
 
 /** Die Rückfrage stehend, ohne Fenster (Musterseite): sieht aus wie das Fenster, tut nichts. */
-export function RueckfrageVorschau({ r }: { r: Rueckfrage }) {
+export function RueckfrageVorschau({ r }: { r: Rueckfrage & { nurHinweis?: boolean } }) {
   const id = useId();
   return (
     <div className={klassen('rueckfrage', r.gefahr && 'gefahr', s.vorschau)} role="group" aria-labelledby={`${id}-t`}>
-      <Inhalt r={r} id={id} schliesse={() => {}} />
+      <Inhalt r={r} id={id} schliesse={() => {}} vorschau />
     </div>
   );
 }

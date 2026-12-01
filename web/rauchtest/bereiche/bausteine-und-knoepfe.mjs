@@ -26,8 +26,8 @@ test('Musterseite der Bausteine: Bilder, axe ohne Verstoß (#967)', { timeout: 4
     k.on('weberror', (e) => fehler.push(`Fehler in der Seite: ${e.error().message}`));
   };
   const { bilder, verstoesse } = await musterAufnehmen(browser, { basis: BASIS, ziel: MUSTERORDNER, beobachte });
-  // 42 der Musterseite und 18 fürs Benutzerhandbuch „So sehen Knöpfe aus“ (#1524, je hell und dunkel).
-  assert.equal(bilder.length, 60, `Bilder der Musterseite: ${bilder.join(', ')}`);
+  // 52 der Musterseite und 18 fürs Benutzerhandbuch „So sehen Knöpfe aus“ (#1524, je hell und dunkel).
+  assert.equal(bilder.length, 70, `Bilder der Musterseite: ${bilder.join(', ')}`);
   assert.deepEqual(verstoesse, [], `axe meldet Verstöße auf der Musterseite:\n${verstoesse.join('\n')}`);
   assert.deepEqual(fehler, [], 'Fehler im Browser auf der Musterseite');
 });
@@ -75,9 +75,15 @@ test('Baustein Knopf: Gefahr mit Rückfrage, gesperrt mit Erklärung (#1210)', {
     const loeschen = karte.getByRole('button', { name: 'Löschen' });
     assert.equal(await loeschen.getAttribute('aria-haspopup'), 'dialog');
     assert.equal(
-      await s.locator('[data-knopf="entscheidung"]').filter({ visible: true }).count(),
+      await s.locator('#knopf [data-knopf="entscheidung"]').filter({ visible: true }).count(),
       1,
-      'rot gefüllt nur die stehende Rückfrage der Musterseite',
+      'rot gefüllt im Bereich Knopf nur die stehende Rückfrage der Musterseite',
+    );
+    // Der Bereich Rückfrage zeigt die Formen mit Gefahr stehend: Gefahr, Wort zum Eintippen, mit Grund.
+    assert.equal(
+      await s.locator('#rueckfrage [data-knopf="entscheidung"]').filter({ visible: true }).count(),
+      3,
+      'rot gefüllt im Bereich Rückfrage nur die drei stehenden Rückfragen mit Gefahr',
     );
     await loeschen.click();
     const frage = s.getByRole('alertdialog', { name: 'Notiz löschen?' });

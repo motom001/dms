@@ -753,5 +753,21 @@
   "muster.platzhalter.kuendigung": "Cancel by",
   "muster.platzhalter.anbieter": "Provider",
   "muster.platzhalter.nur-vertrag": "only for Contract",
-  "muster.platzhalter.mappentitel": "Folder title"
+  "muster.platzhalter.mappentitel": "Folder title",
+  "muster.rueckfrage.titel": "Confirmation",
+  "muster.rueckfrage.text": "The window that asks before a step: the title as a question, one or two sentences on the consequences, the verb on the confirm button. Filled red only for danger, then focus starts on “Cancel”; Esc cancels.",
+  "muster.rueckfrage.gefahr": "Danger",
+  "muster.rueckfrage.normal": "Without danger",
+  "muster.rueckfrage.normal.titel": "Create a new address?",
+  "muster.rueckfrage.normal.text": "The previous address will no longer accept mail.",
+  "muster.rueckfrage.normal.ja": "Create",
+  "muster.rueckfrage.eintippen": "Word to type",
+  "muster.rueckfrage.eintippen.titel": "Delete all data?",
+  "muster.rueckfrage.eintippen.text": "All folders, documents and settings will be gone.",
+  "muster.rueckfrage.eintippen.ja": "Delete everything",
+  "muster.rueckfrage.eintippen.wort": "DELETE",
+  "muster.rueckfrage.grund": "With a reason for the deletion log",
+  "muster.rueckfrage.hinweis": "Just a notice",
+  "muster.rueckfrage.hinweis.titel": "Saved",
+  "muster.rueckfrage.hinweis.text": "The settings apply right away."
 }

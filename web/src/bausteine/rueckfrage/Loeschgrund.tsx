@@ -9,7 +9,7 @@ import { Feld } from '../feld/Feld';
  * Personenbezug, weil das Protokoll bleibt, wenn die Daten weg sind. Seit #1211 im Baustein: Ein Gefahr-Knopf fragt
  * mit `rueckfrage.mitGrund` selbst danach und gibt den Anlass an `onClick` weiter.
  */
-function GrundWahl({ wahl }: { wahl: { grund: Loeschgrund; text: string } }) {
+export function GrundWahl({ wahl }: { wahl: { grund: Loeschgrund; text: string } }) {
   const [g, setG] = useState(wahl.grund);
   const [text, setT] = useState(wahl.text);
   return (

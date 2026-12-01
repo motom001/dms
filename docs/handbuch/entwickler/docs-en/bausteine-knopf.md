@@ -2,9 +2,35 @@
 
 `Knopf` (button) is the building block for every button (#968, sharpened in #1210). It fixes the kind (main, create, secondary, danger, special form), shows disabled, “working” and the result the same way everywhere and sets `aria` itself – so that every button shows the same way what it does, whether it is working or why it can't be used. The [principles](bausteine.md#leitsaetze) apply to every button.
 
-![“Button” section of the pattern page: kinds, small, mouse over, keyboard focus, danger at rest, on hover and focus, the confirmation, disabled in two forms, the opened explanation, working, icon only, result, error, row of buttons](bilder/muster-knopf.png){ loading=lazy }
+## What it is for { #wofuer }
 
-## Kinds { #arten }
+A button **does something**: save, check, create, delete. A way to another page, a file or an address outside is a `KnopfLink` from the same building block ([pattern catalogue C8](musterkatalog.md#c8)).
+
+### When to use it, when not { #wann }
+
+**Use it** for every new button – above all for actions that do something on the server (“Check”, “Test”, “… now”). Existing buttons are converted by whoever changes the place anyway; converting all existing code to the principles follows in #1211–#1215. Converted so far: the create buttons of the lists in the Workbench, Library and My account (#989), the buttons “Check”, “Test” and “… now” of the Workbench (#986), the locked buttons “Delete folder” and “Download” (#1210).
+
+**Don't use it**
+
+- for menu entries (`role="menuitem"`), disclosure headers and tiles – they have their own building blocks ([Menu](bausteine-menue.md), [Expander](bausteine-aufklapper.md), [Tile](bausteine-kachel.md)); for tabs use the building block [Tabs](bausteine-reiter.md);
+- for ways: use `KnopfLink` (`to`, `href`); links in running text and into the manual stay `<a className="verweis">`;
+- for buttons whose look is fully defined by a design (substitution and administration bars).
+
+**Matching patterns in the pattern catalogue:** [B2 · The result appears where the click happened](musterkatalog.md#b2), [B4 · Confirmations in Ablago's own dialog](musterkatalog.md#b4), [C6 · “+ …” only where you create something](musterkatalog.md#c6), [C8 · A link goes somewhere else, a button does something](musterkatalog.md#c8), [C12 · Main button at the bottom](musterkatalog.md#c12), [C14 · Kinds of buttons: fixed, the same everywhere](musterkatalog.md#c14), [D6 · On the phone](musterkatalog.md#d6).
+
+## How to use it { #bedienung }
+
+| With | How it works |
+| --- | --- |
+| **Mouse** | A click triggers the button. A danger button first opens its [confirmation](bausteine-rueckfrage.md). A button locked for a reason opens the explanation on click (on the button or the ⓘ next to it); a click elsewhere closes it. While a button is working it accepts no second click. |
+| **Keyboard** | Tab reaches every button – also one locked for a reason, so the reason can be heard; a faded button (“nothing to do”) is skipped. Enter and Space trigger it. In the confirmation, focus starts on “Cancel”, Esc cancels. Esc also closes the explanation and returns focus to the button. |
+| **Touch** | Every button has a touch target of at least 44 × 44 px, the small one and the icon-only one, too ([On a phone](bausteine.md#handy)). |
+
+## What it means { #bedeutung }
+
+The kind tells the person **what a click does** – the same everywhere (principles 1–5). A border means “can be clicked”, a solid surface the main action or creating (principle 8).
+
+### Kinds { #arten }
 
 | Kind | Looks | What for | Example |
 | --- | --- | --- | --- |
@@ -18,52 +44,13 @@
 
 The colours come from the tokens (`--akzent`, `--gruen`, `--schlecht`) and apply in every design. **Colour classes via `className`** (`gefahr`, `gefahr-rand`, `gruen`, `primaer`) do not exist on the button – the colour comes from the kind; ESLint reports it (`ablago/knopf-farben`). Size: `groesse="klein"` in list headers, table rows and bars, otherwise normal. **Height (#1589):** every button is at least as tall as one line of text with padding – normal `--hoehe-bedienung`, small `--hoehe-bedienung-klein` (tokens.css) –, also with an icon only (⋯) and in every state. A select or input in a [field](bausteine-feld.md) has the same height as the normal button; in a row, button, ⋯ and select are equally tall without a rule of their own at that place. On a phone every button has a touch target of at least 44 × 44 px, the small one, too ([On a phone](bausteine.md#handy)).
 
-**Solid red** is only the confirm button of a confirmation – the moment of decision (principle 5). The building block `Rueckfragen` (`web/src/bausteine/rueckfrage/`) sets it; it does not exist on a page.
+**Solid red** is only the confirm button of a confirmation – the moment of decision (principle 5). The building block [Confirmation](bausteine-rueckfrage.md) (`web/src/bausteine/rueckfrage/`) sets it; it does not exist on a page.
 
 **Whatever can be undone** – taking a link out of a field, removing a row from a list before saving – is not a danger button but a normal “Remove” (kind secondary, small) or an “×”.
 
 **“+ New” (#989):** If a page has only one thing to create, the button is called exactly “+ New”. If several things can be created on one page, it is “+ New …” with the item, e.g. “+ New key”.
 
-```tsx
-import { Knopf, KnopfLink, type KnopfErgebnis } from '../bausteine';
-
-<KnopfLink to="/werkbank/benutzer/neu" art="anlegen" groesse="klein">{t('werkbank.benutzer.neu')}</KnopfLink>
-
-<Knopf onClick={jetztPruefen} laeuftText={t('…prueft')}>{t('…jetzt-pruefen')}</Knopf>
-
-// Danger: icon and confirmation are required; onClick only runs after “Delete”.
-<Knopf art="gefahr" symbol="geloescht" onClick={() => api.notizLoeschen(n.id)}
-  rueckfrage={{ titel: t('…notiz-loeschen'), text: t('…laesst-sich-nicht-rueckgaengig'), ja: t('…loeschen') }}>
-  {t('…loeschen')}
-</Knopf>
-```
-
-## Variants { #varianten }
-
-| Variant | When |
-| --- | --- |
-| `Knopf` | a `<button>`: every action |
-| `KnopfLink` | a way that looks like a button (kinds `haupt`, `anlegen`, `neben`) or, with `art="link"`, like a link – never danger. Within Ablago `to` (e.g. “+ New”, which opens the page for creating); a file to download or an address outside `href` (#1269) with `download` or `neuesFenster`; `onClick` only with `href` and only as an aftercare (e.g. reload the list after the download) |
-| `knopfAussehen({ art, groesse })` | only classes and `data-knopf` for elements that cannot be a `<button>`, such as the `<summary>` of a disclosure (never danger – that needs the confirmation on the button) |
-| `ErgebnisBlock` | detailed result below a button (e.g. a checklist): `aria-live`, scrolls gently into view |
-| `rueckfrage()`, `hinweis()` | a confirmation without a danger button (e.g. “Create a new address?”) and a notice window, from `web/src/rueckfrage.tsx`; shown by the building block `Rueckfragen` |
-
-| Property (`Knopf`) | Meaning |
-| --- | --- |
-| `art` | `haupt`, `anlegen`, `neben` (default), `gefahr`, `eigen` (special form with its own class) |
-| `groesse` | `normal` (default) or `klein` |
-| `symbol` | icon before the label (name from `Symbol.tsx`, Lucide); **required for danger** |
-| `rueckfrage` | **only and required for danger:** `{ titel, text?, ja, nein?, bestaetigeMit?, mitGrund? }` – title as a question, consequences, verb on the confirm button; `mitGrund` (`true` or a suggestion) asks for the reason for the deletion log, `onClick(e, anlass)` receives it |
-| `onClick` | may return a promise – see [Asynchronous handlers](#asynchron); for danger only after “yes” |
-| `gesperrt` | `true` = nothing to do (faded); a **reason as text** or a `KnopfSperre` = locked for a reason (dashed, padlock, ⓘ) – see [Disabled](#gesperrt) |
-| `laeuft`, `laeuftText` | “working” from outside (form is sending, job in the background) and its text (default “Working …”) |
-| `ergebnis` | result from outside, e.g. when a background job has finished |
-| `nurSymbol` | icon-only button: the name for screen readers (required) and the tooltip at the same time |
-| `ref`, `type`, others | as with `<button>`; default `type` is `button` (danger and locked for a reason are always `button`) |
-
-Type checking does not allow `art="gefahr"` without `rueckfrage` or without `symbol`, nor `rueckfrage` on another kind (`web/src/bausteine/knopf/typpruefung.ts` pins this down).
-
-## Disabled { #gesperrt }
+### Disabled { #gesperrt }
 
 There are exactly two forms (principle 6):
 
@@ -86,7 +73,18 @@ A click on the locked button or the ⓘ opens the **explanation at the button**:
 }}>{t('mappen.loeschen.knopf')}</Knopf>
 ```
 
-![Disabled in two forms and the opened explanation, dark](bilder/muster-knopf-dunkel.png){ loading=lazy }
+### Result at the button { #ergebnis }
+
+A result appears **where the click happened** (pattern [B2](musterkatalog.md#b2) in the pattern catalogue, #986): right below the button; in a row of buttons (`<div className="knoepfe">`) below all buttons of the row, so the buttons stay side by side. Nothing above it moves. If the place is not fully visible, the page scrolls there gently for a new result (without animation with “reduce motion”); a result that is already there when the page opens doesn't make the page scroll (#1027). The result area is always in the document (`role="status"`, empty without taking space), so screen readers announce a new result.
+
+For more than one sentence – a checklist, a text with details – the result goes into an `ErgebnisBlock` right below the row of buttons:
+
+```tsx
+<div className="knoepfe"><Knopf type="submit" laeuft={laeuft}>{t('…verbindung-pruefen')}</Knopf></div>
+<ErgebnisBlock anlass={pruefung}>{pruefung && <PruefungAnzeige p={pruefung} />}</ErgebnisBlock>
+```
+
+Messages about **saving** stay with the [save bar](bausteine-speicherleiste.md); at the top of the page there are only notices about the state of the whole page.
 
 ## States { #zustaende }
 
@@ -100,13 +98,76 @@ A click on the locked button or the ⓘ opens the **explanation at the button**:
 | result | return value `KnopfErgebnis` or `ergebnis` | below the button in the style of notices: `gut`, `info`, `warn`, `schlecht`, with an icon |
 | error | the promise fails | like a result `schlecht`, with the error's message |
 
-## Confirmation { #rueckfrage }
+![“Button” section of the pattern page: kinds, small, mouse over, keyboard focus, danger at rest, on hover and focus, the confirmation, disabled in two forms, the opened explanation, working, icon only, result, error, row of buttons](bilder/muster-knopf.png){ loading=lazy }
+
+![“Button” section, dark, with disabled in two forms and the opened explanation](bilder/muster-knopf-dunkel.png){ loading=lazy }
+
+### Confirmation { #rueckfrage }
 
 A danger button asks its confirmation itself: title as a question (“Delete note?”), one or two sentences on the consequences, the verb on the confirm button (“Delete”). Focus starts on **“Cancel”** (kind secondary) so that Enter destroys nothing; Esc cancels. Only the confirm button is **solid red**. For very dangerous actions `bestaetigeMit` asks for a word to be typed. Only after “yes” does `onClick` run – with “working”, result and error like any button.
 
-Confirmations without danger (such as “Create a new address?”) are asked as before with `rueckfrage()` from `web/src/rueckfrage.tsx`; their confirm button is blue. All of them are shown by the building block `Rueckfragen`, which `start.tsx` includes once.
+Confirmations without danger (such as “Create a new address?”) are asked as before with `rueckfrage()` from `web/src/rueckfrage.tsx`; their confirm button is blue. All of them are shown by the building block `Rueckfragen`, which `start.tsx` includes once. Everything about the window itself is under [Confirmation](bausteine-rueckfrage.md).
 
-## Asynchronous handlers { #asynchron }
+## Accessibility { #barrierefreiheit }
+
+The building block sets itself:
+
+- `aria-busy="true"` and `aria-disabled="true"` while it is working – the button keeps keyboard focus (no `disabled`, which would lose focus); the label stays its name, “Working …” is only visible;
+- for danger `aria-haspopup="dialog"` – the button opens the confirmation (`role="alertdialog"`, focus on “Cancel”);
+- for locked for a reason `aria-disabled="true"`, `aria-describedby` pointing to the reason (also while the explanation is closed), `aria-expanded` and `aria-controls` for the explanation; the ⓘ is called “Why is this locked? <button>” and is 44 × 44 px on a phone; the button stays reachable with Tab so the reason can be heard;
+- `aria-describedby` pointing to a shown result and a result area with `role="status"`;
+- for `nurSymbol` `aria-label` and `title`; icons themselves are `aria-hidden`;
+- `data-knopf` with the kind – the smoke tests use it on every page they visit: create begins with “+”, danger opens a confirmation, solid red (`data-knopf="entscheidung"`) only in a confirmation ([Smoke test and screenshots](bausteine.md#rauchtest)).
+
+Hover and focus are visible for all kinds in light and dark mode; the pattern page shows them statically, the smoke tests check them with axe-core (including `color-contrast`).
+
+## Code { #code }
+
+```tsx
+import { Knopf, KnopfLink, type KnopfErgebnis } from '../bausteine';
+
+<KnopfLink to="/werkbank/benutzer/neu" art="anlegen" groesse="klein">{t('werkbank.benutzer.neu')}</KnopfLink>
+
+<Knopf onClick={jetztPruefen} laeuftText={t('…prueft')}>{t('…jetzt-pruefen')}</Knopf>
+
+// Danger: icon and confirmation are required; onClick only runs after “Delete”.
+<Knopf art="gefahr" symbol="geloescht" onClick={() => api.notizLoeschen(n.id)}
+  rueckfrage={{ titel: t('…notiz-loeschen'), text: t('…laesst-sich-nicht-rueckgaengig'), ja: t('…loeschen') }}>
+  {t('…loeschen')}
+</Knopf>
+
+async function jetztPruefen(): Promise<KnopfErgebnis> {
+  const r = await api.eingangsordnerPruefen();
+  return { art: 'gut', text: r.uebernommen ? t('…uebernommen', { anzahl: r.uebernommen }) : t('…nichts-gefunden') };
+}
+```
+
+### Variants { #varianten }
+
+| Variant | When |
+| --- | --- |
+| `Knopf` | a `<button>`: every action |
+| `KnopfLink` | a way that looks like a button (kinds `haupt`, `anlegen`, `neben`) or, with `art="link"`, like a link – never danger. Within Ablago `to` (e.g. “+ New”, which opens the page for creating); a file to download or an address outside `href` (#1269) with `download` or `neuesFenster`; `onClick` only with `href` and only as an aftercare (e.g. reload the list after the download) |
+| `knopfAussehen({ art, groesse })` | only classes and `data-knopf` for elements that cannot be a `<button>`, such as the `<summary>` of a disclosure (never danger – that needs the confirmation on the button) |
+| `ErgebnisBlock` | detailed result below a button (e.g. a checklist): `aria-live`, scrolls gently into view |
+| `rueckfrage()`, `hinweis()` | a confirmation without a danger button (e.g. “Create a new address?”) and a notice window, from `web/src/rueckfrage.tsx`; shown by the building block [Confirmation](bausteine-rueckfrage.md) |
+
+| Property (`Knopf`) | Meaning |
+| --- | --- |
+| `art` | `haupt`, `anlegen`, `neben` (default), `gefahr`, `eigen` (special form with its own class) |
+| `groesse` | `normal` (default) or `klein` |
+| `symbol` | icon before the label (name from `Symbol.tsx`, Lucide); **required for danger** |
+| `rueckfrage` | **only and required for danger:** `{ titel, text?, ja, nein?, bestaetigeMit?, mitGrund? }` – title as a question, consequences, verb on the confirm button; `mitGrund` (`true` or a suggestion) asks for the reason for the deletion log, `onClick(e, anlass)` receives it |
+| `onClick` | may return a promise – see [Asynchronous handlers](#asynchron); for danger only after “yes” |
+| `gesperrt` | `true` = nothing to do (faded); a **reason as text** or a `KnopfSperre` = locked for a reason (dashed, padlock, ⓘ) – see [Disabled](#gesperrt) |
+| `laeuft`, `laeuftText` | “working” from outside (form is sending, job in the background) and its text (default “Working …”) |
+| `ergebnis` | result from outside, e.g. when a background job has finished |
+| `nurSymbol` | icon-only button: the name for screen readers (required) and the tooltip at the same time |
+| `ref`, `type`, others | as with `<button>`; default `type` is `button` (danger and locked for a reason are always `button`) |
+
+Type checking does not allow `art="gefahr"` without `rueckfrage` or without `symbol`, nor `rueckfrage` on another kind (`web/src/bausteine/knopf/typpruefung.ts` pins this down).
+
+### Asynchronous handlers { #asynchron }
 
 `onClick` may be `async`. The button
 
@@ -125,43 +186,7 @@ The error text is the interface's message; without one it says “That didn't wo
 
 ESLint checks this strictly (`@typescript-eslint/no-misused-promises`, `no-floating-promises`); since #1011 there is no exception for the interface in `eslint-suppressions.json` any more. A loading function that shows its errors itself is attached to an event or timer with `() => void laden()`.
 
-## Result at the button { #ergebnis }
-
-A result appears **where the click happened** (pattern [B2](musterkatalog.md#b2) in the pattern catalogue, #986): right below the button; in a row of buttons (`<div className="knoepfe">`) below all buttons of the row, so the buttons stay side by side. Nothing above it moves. If the place is not fully visible, the page scrolls there gently for a new result (without animation with “reduce motion”); a result that is already there when the page opens doesn't make the page scroll (#1027). The result area is always in the document (`role="status"`, empty without taking space), so screen readers announce a new result.
-
-For more than one sentence – a checklist, a text with details – the result goes into an `ErgebnisBlock` right below the row of buttons:
-
-```tsx
-<div className="knoepfe"><Knopf type="submit" laeuft={laeuft}>{t('…verbindung-pruefen')}</Knopf></div>
-<ErgebnisBlock anlass={pruefung}>{pruefung && <PruefungAnzeige p={pruefung} />}</ErgebnisBlock>
-```
-
-Messages about **saving** stay with the [save bar](bausteine-speicherleiste.md); at the top of the page there are only notices about the state of the whole page.
-
-## When to use it, when not { #wann }
-
-**Use it** for every new button – above all for actions that do something on the server (“Check”, “Test”, “… now”). Existing buttons are converted by whoever changes the place anyway; converting all existing code to the principles follows in #1211–#1215. Converted so far: the create buttons of the lists in the Workbench, Library and My account (#989), the buttons “Check”, “Test” and “… now” of the Workbench (#986), the locked buttons “Delete folder” and “Download” (#1210).
-
-**Don't use it**
-
-- for menu entries (`role="menuitem"`), disclosure headers and tiles – they have their own patterns; for tabs use the building block [Tabs](bausteine-reiter.md);
-- for ways: use `KnopfLink` (`to`, `href`); links in running text and into the manual stay `<a className="verweis">`;
-- for buttons whose look is fully defined by a design (substitution and administration bars).
-
-## Accessibility { #barrierefreiheit }
-
-The building block sets itself:
-
-- `aria-busy="true"` and `aria-disabled="true"` while it is working – the button keeps keyboard focus (no `disabled`, which would lose focus); the label stays its name, “Working …” is only visible;
-- for danger `aria-haspopup="dialog"` – the button opens the confirmation (`role="alertdialog"`, focus on “Cancel”);
-- for locked for a reason `aria-disabled="true"`, `aria-describedby` pointing to the reason (also while the explanation is closed), `aria-expanded` and `aria-controls` for the explanation; the ⓘ is called “Why is this locked? <button>” and is 44 × 44 px on a phone; the button stays reachable with Tab so the reason can be heard;
-- `aria-describedby` pointing to a shown result and a result area with `role="status"`;
-- for `nurSymbol` `aria-label` and `title`; icons themselves are `aria-hidden`;
-- `data-knopf` with the kind – the smoke tests use it on every page they visit: create begins with “+”, danger opens a confirmation, solid red (`data-knopf="entscheidung"`) only in a confirmation ([Smoke test and screenshots](bausteine.md#rauchtest)).
-
-Hover and focus are visible for all kinds in light and dark mode; the pattern page shows them statically, the smoke tests check them with axe-core (including `color-contrast`).
-
-## Right and wrong { #richtig-falsch }
+### Right and wrong { #richtig-falsch }
 
 | Right | Wrong |
 | --- | --- |
@@ -177,10 +202,10 @@ Hover and focus are visible for all kinds in light and dark mode; the pattern pa
 | `<KnopfLink href={url} download groesse="klein">As PDF</KnopfLink>` | `<a className="knopf klein" href={url}>` – ESLint reports it (`ablago/bausteine`) |
 | `<Knopf groesse="klein" onClick={leeren}>Clear selection</Knopf>` | “Clear selection” as a text link |
 
-## Code { #code }
+### Files and tests { #dateien }
 
 - Building block: `web/src/bausteine/knopf/Knopf.tsx`, explanation when locked: `Erklaerung.tsx`, look: `Knopf.module.css` (basic shape, colours and states per kind; global button classes such as `.knopf`, `.primaer` or `.textknopf` no longer exist since #1270 – surroundings adjust a button via `[data-knopf="…"]`)
-- Confirmation: `web/src/bausteine/rueckfrage/Rueckfrage.tsx` (window, preview for the pattern page), queue `web/src/rueckfrage.tsx`
+- Confirmation: `web/src/bausteine/rueckfrage/Rueckfrage.tsx` (window, preview for the pattern page), queue `web/src/rueckfrage.tsx` – see [Confirmation](bausteine-rueckfrage.md)
 - Pattern page: `web/src/bausteine/knopf/muster.tsx`; type check: `web/src/bausteine/knopf/typpruefung.ts`
 - Lint: `ablago/knopf-farben` and `ablago/bausteine` (also `knopf`/`textknopf` on `<a>`, `<Link>`, `<label>`, `<span>`, #1269) in `.github/werkzeuge/eslint-ablago.mjs` (test `eslint-ablago.test.mjs`)
 - Tests: `web/test/baustein-knopf.test.ts` (renders with react-dom/server and checks kinds, danger, disabled in two forms, `aria-*` and `data-knopf`); smoke tests in `web/rauchtest/bereiche/bausteine-und-knoepfe.mjs`: button on the pattern page (working, result, error; danger with a confirmation; locked with an explanation), the guard on every page, “+ New” in lists (#989), inbox folder “Check now” (#986)

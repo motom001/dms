@@ -17,7 +17,10 @@
  *   muster-paketchip, muster-paketchip-dunkel – der Bereich „PaketChip“ (#1192);
  *   muster-menue, muster-wahlhaken, muster-mehrfachauswahl (je auch -dunkel) – die Bereiche „Menü“, „Wahlhaken“
  *     und „Mehrfachauswahl“ (#1211);
- *   muster-platzhalter, muster-platzhalter-dunkel – der Bereich „Platzhalter“ (#1177).
+ *   muster-platzhalter, muster-platzhalter-dunkel – der Bereich „Platzhalter“ (#1177);
+ *   muster-etikett, muster-zahl, muster-kachel, muster-aufklapper, muster-schrittleiste, muster-datum, muster-einheit,
+ *     muster-tabelle, muster-suche, muster-umschalter, muster-rueckfrage (je auch -dunkel) – je ein Bereich, damit jede
+ *     Bausteinseite im Entwicklerhandbuch ihre Zustände hell und dunkel zeigt (#1825).
  *
  * Im Handy-Kontext (390 px, Touch: `pointer: coarse`) misst `tippflaechenPruefen` jedes Bedienelement der Seite
  * (#1027, Musterkatalog D6): Jedes muss eine eigene Tippfläche von mindestens 44 × 44 px haben.
@@ -478,6 +481,11 @@ export async function musterAufnehmen(browser, { basis, ziel, gebiet = 'de-DE', 
           'aufklapper',
           'schrittleiste',
           'datum',
+          'einheit',
+          'tabelle',
+          'suche',
+          'umschalter',
+          'rueckfrage',
         ])
           await foto(s.locator(`#${b}`), `muster-${b}${suffix}`);
         // Benutzerhandbuch „So sehen Knöpfe aus“ (#1524): einzelne Karten der Musterseite, damit die Bilder von selbst

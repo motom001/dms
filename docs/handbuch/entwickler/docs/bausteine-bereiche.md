@@ -2,9 +2,21 @@
 
 `useBereiche` und `Bereich` (#1000) bauen das Muster **„Editor rechts: Sprungleiste + Bereiche“**: oben die Sprungleiste mit allen Bereichen und **Alle aufklappen / Alle zuklappen**, darunter die Bereiche zum Auf- und Zuklappen. Es begann beim Mappentyp (#144) und bei den Ansichten (#148); seit #1000 haben es auch Nummernkreise, Automatisierungen, Benutzer, Stempel, Postfächer und die Datenschutz-Auskünfte.
 
-![Bereich „Bereiche“ der Musterseite: mit Sprungleiste und einem Bereich mit Fehler, zugeklappt mit Kurzinfo, unter drei Bereichen ohne Leiste](bilder/muster-bereiche.png){ loading=lazy }
+## Wofür { #wofuer }
 
-## Verhalten { #verhalten }
+Für einen Editor rechts mit drei oder mehr Bereichen (Grunddaten, Verbindung, Stand …). Ein einzelner Abschnitt zum Auf- und Zuklappen ist ein [Aufklapper](bausteine-aufklapper.md); verschiedene Inhalte an derselben Stelle sind [Reiter](bausteine-reiter.md). Gespeichert wird mit einer [Speicherleiste](bausteine-speicherleiste.md) für den ganzen Editor.
+
+**Passende Muster im Musterkatalog:** [C15 Editor rechts: Sprungleiste + Bereiche](musterkatalog.md#c15), [C1 Dreiteilung](musterkatalog.md#c1), [C5 Speichern über die Speicherleiste](musterkatalog.md#c5), [C13 Sonderfälle als eingeklappte Gruppe](musterkatalog.md#c13).
+
+## So bedient man es { #bedienung }
+
+| Mit | So geht es |
+| --- | --- |
+| **Maus** | Ein Klick auf den Kopf eines Bereichs klappt ihn auf oder zu. Ein Sprung in der Sprungleiste öffnet seinen Bereich und rollt dorthin. „Alle aufklappen“ / „Alle zuklappen“ wirken auf alle Bereiche. |
+| **Tastatur** | Tab erreicht die Sprünge und die Köpfe der Bereiche; Enter oder Leertaste klappen. Nach einem Sprung steht der Fokus auf dem Kopf des Bereichs, Tab geht danach im Bereich weiter. Ein **Anker in der Adresse** (`…#verbindung`) öffnet seinen Bereich und springt hin. |
+| **Finger** | Sprünge und der Kopf eines Bereichs sind mindestens 44 px hoch; die Leiste bricht um und rollt mit ([Am Handy](#handy)). |
+
+### Verhalten { #verhalten }
 
 - **Neu** (`id` ist `null`): alles offen, nichts wird gemerkt.
 - **Bestehend:** wie zuletzt auf diesem Gerät (`localStorage`, je Editor die zuletzt bearbeiteten 200 Einträge); ohne Gedächtnis zugeklappt. **Editoren ohne Speichern** (nur Ansehen und Sofortaktionen, z. B. die Datenschutz-Auskunft) übergeben `{ offen: true }` und starten offen, solange das Gerät nichts gemerkt hat. Bereiche in `{ immerOffen: [...] }` stehen bei jedem Anzeigen offen, zusätzlich zu den gemerkten – etwa die Vorschau des Stempels, damit jede Änderung in Grunddaten oder Aussehen sofort darunter sichtbar ist. Mappentypen und Ansichten behalten ihre bisherigen Speicherorte (`dms.typeditor.offen`, `dms.sichteditor.offen`), alle anderen heißen `dms.<editor>editor.offen`.
@@ -13,7 +25,45 @@
 - **Unter drei Bereichen** (`SPRUNGLEISTE_AB`) gibt es weder Leiste noch Klappen: Die Bereiche stehen fest offen, nur mit ihrem Titel.
 - **Eingeklappt** bleibt der Inhalt im Dokument (nur verborgen) – Eingaben, Ergebnisse und laufende Abfragen gehen nicht verloren. Die Kurzinfo (`kurz`) steht dann unter dem Titel.
 
-## Benutzen { #benutzen }
+### Am Handy { #handy }
+
+Sprünge und der Kopf eines Bereichs sind bei `(pointer: coarse)` mindestens 44 px hoch ([Am Handy](bausteine.md#handy)); „Alle aufklappen“ ist ein kleiner `Knopf` (Neben). Die Leiste bricht um und rollt mit.
+
+## Was es bedeutet { #bedeutung }
+
+Der **Pfeil** am Kopf zeigt, ob ein Bereich offen ist; zugeklappt steht eine **Kurzinfo** unter dem Titel, damit man ohne Aufklappen sieht, was darin steht. **Rot mit „!“** in der Sprungleiste heißt: In diesem Bereich ist beim Speichern etwas schiefgegangen.
+
+### Regeln { #regeln }
+
+- **Ein Speichern für den ganzen Editor.** Unten steht eine `Speicherleiste` (`web/src/Speicherleiste.tsx`) für alles, was gespeichert wird. Liegen Bereiche mit eigenen Sofortaktionen dazwischen oder dahinter (eigene kleine Formulare, z. B. „Zählerstand setzen“), stehen sie **außerhalb** des Formulars – Formulare dürfen nicht ineinander stecken – und die Leiste verbindet sich über `formular="<id>"` mit ihm.
+- **Sofortaktionen bleiben sofort:** Testen, Abrufen, Zurücksetzen, Abmelden, Sperren – alles, was eine eigene Handlung ist und nicht zum Entwurf gehört.
+- **Fehler öffnen ihren Bereich.** Prüft die Oberfläche selbst (z. B. ein unbekannter Platzhalter), markiert `klappe(k, true)` den Bereich schon beim Tippen. Was erst der Server findet, nennt er als `details.orte` (`Fachfehler(422, text, { orte: ['verbindung'] })`); `fehlerBereiche` liest es, `oeffne(orte)` klappt auf und springt hin.
+- **Bereichsnamen kurz und gleich:** *Grunddaten* zuerst, dann in der Reihenfolge, in der man den Eintrag einrichtet; Ausprobieren, Stand und Verlauf ans Ende.
+- **Überschriften:** Der Bereich trägt die `h2`; Abschnitte darin nehmen `h3` (`className="h4"`), nicht noch ein `blatt` oder einen Kasten mit derselben Überschrift.
+- **Rot heißt Fehler.** Bereiche werden nicht als Gefahrenzone gefärbt – Rot bedeutet im Editor „hier ist beim Speichern etwas schiefgegangen“. Gefährliches zeigen der rote Knopf (`art="gefahr"`) und die Rückfrage.
+- **Verweise auf einen anderen Bereich** („wähle einen im Bereich *Vertretung*“) sind ein Sprung: ein `Knopf` (Neben), der `oeffne([k], true, true)` ruft.
+
+## Zustände { #zustaende }
+
+| Zustand | So entsteht er | So sieht er aus |
+| --- | --- | --- |
+| mit Sprungleiste | drei oder mehr Bereiche | Leiste mit allen Bereichen und „Alle aufklappen“ |
+| offen | `klappe(k)`, Sprung, Anker | Pfeil nach unten, Inhalt sichtbar |
+| zugeklappt | Gedächtnis, Klick | Pfeil nach rechts, Kurzinfo unter dem Titel |
+| mit Fehler | `klappe(k, true)` | Sprung rot mit „!“ |
+| unter drei Bereichen | weniger als `SPRUNGLEISTE_AB` | ohne Leiste und Klappen, fest offen |
+
+![Bereich „Bereiche“ der Musterseite: mit Sprungleiste und einem Bereich mit Fehler, zugeklappt mit Kurzinfo, unter drei Bereichen ohne Leiste](bilder/muster-bereiche.png){ loading=lazy }
+
+![Bereich „Bereiche“ dunkel](bilder/muster-bereiche-dunkel.png){ loading=lazy }
+
+## Barrierefreiheit { #barrierefreiheit }
+
+Der Kopf eines Bereichs ist ein Knopf mit `aria-expanded`, der seinen Inhalt steuert, und trägt die Überschrift `h2`. Ein Sprung setzt den Fokus auf diesen Kopf (`focus({ preventScroll: true })`), damit Tastatur und Screenreader dort weitermachen. Die Sprungleiste ist eine Navigation (`nav`) mit Namen (`leiste(fehler, beschriftung)`). Ein Bereich mit Fehler ist in der Sprungleiste nicht nur rot, sondern trägt „!“ mit einem Namen für Screenreader („mit Fehler“). Eingeklappte Inhalte bleiben im Dokument, sind aber verborgen und werden nicht vorgelesen.
+
+## Code { #code }
+
+### Benutzen { #benutzen }
 
 ```tsx
 import { Bereich, fehlerBereiche, useBereiche, type BereichListe } from '../bausteine';
@@ -45,20 +95,8 @@ const hatFehler = (k: PfBereich) => fehlerOrte.has(k);
 | `fehlerBereiche(fehler, liste, ersatz)` | Bereiche eines Fehlers beim Speichern: `details.orte` der Antwort des Servers, nur bekannte; sonst `ersatz` |
 | `liesOffen`, `merkeOffen` | das Gedächtnis direkt, z. B. für Tests |
 
-## Regeln { #regeln }
+### Dateien und Tests { #dateien }
 
-- **Ein Speichern für den ganzen Editor.** Unten steht eine `Speicherleiste` (`web/src/Speicherleiste.tsx`) für alles, was gespeichert wird. Liegen Bereiche mit eigenen Sofortaktionen dazwischen oder dahinter (eigene kleine Formulare, z. B. „Zählerstand setzen“), stehen sie **außerhalb** des Formulars – Formulare dürfen nicht ineinander stecken – und die Leiste verbindet sich über `formular="<id>"` mit ihm.
-- **Sofortaktionen bleiben sofort:** Testen, Abrufen, Zurücksetzen, Abmelden, Sperren – alles, was eine eigene Handlung ist und nicht zum Entwurf gehört.
-- **Fehler öffnen ihren Bereich.** Prüft die Oberfläche selbst (z. B. ein unbekannter Platzhalter), markiert `klappe(k, true)` den Bereich schon beim Tippen. Was erst der Server findet, nennt er als `details.orte` (`Fachfehler(422, text, { orte: ['verbindung'] })`); `fehlerBereiche` liest es, `oeffne(orte)` klappt auf und springt hin.
-- **Bereichsnamen kurz und gleich:** *Grunddaten* zuerst, dann in der Reihenfolge, in der man den Eintrag einrichtet; Ausprobieren, Stand und Verlauf ans Ende.
-- **Überschriften:** Der Bereich trägt die `h2`; Abschnitte darin nehmen `h3` (`className="h4"`), nicht noch ein `blatt` oder einen Kasten mit derselben Überschrift.
-- **Rot heißt Fehler.** Bereiche werden nicht als Gefahrenzone gefärbt – Rot bedeutet im Editor „hier ist beim Speichern etwas schiefgegangen“. Gefährliches zeigen der rote Knopf (`art="gefahr"`) und die Rückfrage.
-- **Verweise auf einen anderen Bereich** („wähle einen im Bereich *Vertretung*“) sind ein Sprung: ein `Knopf` (Neben), der `oeffne([k], true, true)` ruft.
-
-## Am Handy { #handy }
-
-Sprünge und der Kopf eines Bereichs sind bei `(pointer: coarse)` mindestens 44 px hoch ([Am Handy](bausteine.md#handy)); „Alle aufklappen“ ist ein kleiner `Knopf` (Neben). Die Leiste bricht um und rollt mit.
-
-Die Musterseite zeigt den Baustein im Bereich **Bereiche**: mit Sprungleiste (ein Bereich mit Fehler), zugeklappt mit Kurzinfo und unter drei Bereichen.
-
-![Bereich „Bereiche“ dunkel](bilder/muster-bereiche-dunkel.png){ loading=lazy }
+- Baustein: `web/src/bausteine/bereiche/Bereiche.tsx`, Aussehen: `Bereiche.module.css`
+- Musterseite: `web/src/bausteine/bereiche/muster.tsx` – Bereich **Bereiche**: mit Sprungleiste (ein Bereich mit Fehler), zugeklappt mit Kurzinfo und unter drei Bereichen
+- Test: `web/test/baustein-bereiche.test.ts`

@@ -2,7 +2,22 @@
 
 Bausteine sind die kleinen Teile, aus denen jede Seite der Oberfläche besteht: ein Feld, ein Knopf, eine Meldung. Jeder Baustein sieht überall gleich aus, verhält sich überall gleich und bringt die Barrierefreiheit gleich mit. Wer eine Seite baut, setzt Bausteine zusammen, statt Beschriftung, Fehleranzeige oder `aria`-Attribute jedes Mal neu zu schreiben (#967).
 
-Was die Bausteine umsetzen, steht in den [Grundsätzen der Bedienung](grundsaetze.md) und im [Musterkatalog](musterkatalog.md).
+Was die Bausteine umsetzen, steht in den [Grundsätzen der Bedienung](grundsaetze.md) und im [Musterkatalog](musterkatalog.md). Der Musterkatalog hält die übergreifenden Regeln fest (Auswahl, Meldungen, Seitenaufbau, Texte, Verhalten, Marke); die Bausteinseiten sind der **Katalog der Bedienelemente**: Wer eine Oberfläche baut, schlägt dort nach, wie ein Element bedient wird, was es bedeutet und wie es im Code heißt (#1825).
+
+## Aufbau jeder Bausteinseite { #schema }
+
+Jede Bausteinseite hat dieselben Abschnitte in derselben Reihenfolge, mit denselben Ankern – auf Deutsch und Englisch. So lässt sich beim Programmieren, in einem Issue oder in einer Prüfung genau auf eine Stelle verweisen, etwa [`bausteine-knopf.md#bedienung`](bausteine-knopf.md#bedienung).
+
+| Abschnitt | Anker | Was darin steht |
+| --- | --- | --- |
+| **Wofür** | `#wofuer` | Was der Baustein ist, wann man ihn nimmt und wann nicht, welcher Baustein stattdessen passt, und die **passenden Muster im Musterkatalog** |
+| **So bedient man es** | `#bedienung` | Bedienung mit **Maus**, **Tastatur** und **Finger** – so, wie die Person es erlebt |
+| **Was es bedeutet** | `#bedeutung` | Was Farben, Formen, Wörter und Zeichen der Person sagen; die Regeln dazu |
+| **Zustände** | `#zustaende` | Jeder Zustand: wie er entsteht und wie er aussieht; dazu das Bild der Musterseite **hell und dunkel** |
+| **Barrierefreiheit** | `#barrierefreiheit` | Was der Baustein für Screenreader und Tastatur selbst setzt (`role`, `aria-*`, Fokus) und was der Aufrufer noch angeben muss |
+| **Code** | `#code` | Beispiel, Eigenschaften, Varianten, Richtig und falsch; am Ende **Dateien und Tests** (`#dateien`) |
+
+Was nur einen Baustein betrifft (etwa „Gesperrt“ beim Knopf, „Lage“ beim Menü), steht als Unterabschnitt im passenden Abschnitt und behält seinen Anker. Eine neue Bausteinseite übernimmt dieses Schema; die Bilder `muster-<baustein>.png` und `muster-<baustein>-dunkel.png` nimmt `musterAufnehmen` (`web/rauchtest/muster.mjs`) aus dem Bereich der Musterseite auf.
 
 ## Wo sie liegen { #ort }
 
@@ -93,7 +108,7 @@ Es gibt sie nur
 
 Im **Produktivbau** (`npm run build` ohne `VITE_MUSTER`, auch im Image) fehlt sie ganz: `web/src/start.tsx` lädt sie nur, wenn `import.meta.env.DEV` oder `import.meta.env.VITE_MUSTER === '1'`. Vite setzt beide Werte beim Bauen fest ein, die Bedingung ist dann immer falsch, und der Code fällt heraus. Der Job **pruefen** baut die Oberfläche einmal ohne `VITE_MUSTER` und bricht ab, wenn darin noch etwas von der Musterseite steckt.
 
-**Neuer Baustein:** Ordner unter `web/src/bausteine/` mit Baustein, Stylesheet und `muster.tsx` anlegen, in `index.ts` ausgeben und in `BAUSTEINE` in `web/src/bausteine/muster.tsx` eintragen. Texte der Musterseite stehen wie alle Texte in den Sprachdateien (`oberflaeche.muster.*`, Deutsch und Englisch).
+**Neuer Baustein:** Ordner unter `web/src/bausteine/` mit Baustein, Stylesheet und `muster.tsx` anlegen, in `index.ts` ausgeben und in `BAUSTEINE` in `web/src/bausteine/muster.tsx` eintragen. Texte der Musterseite stehen wie alle Texte in den Sprachdateien (`oberflaeche.muster.*`, Deutsch und Englisch). Den Bereich in die Liste der Bilder in `musterAufnehmen` (`web/rauchtest/muster.mjs`) aufnehmen, die Bausteinseite nach dem [Schema](#schema) schreiben (Deutsch und Englisch), in `mkdocs.yml` und `mkdocs.en.yml` eintragen und unten in die [Liste](#liste) setzen.
 
 ## Rauchtest und Bilder { #rauchtest }
 
@@ -105,10 +120,12 @@ Dieselben Bilder nimmt der Workflow **Handbuch** in den Jobs `bilder (de)` und `
 
 ## Bausteine { #liste }
 
+Jede Seite folgt dem [Schema](#schema): Wofür · So bedient man es · Was es bedeutet · Zustände · Barrierefreiheit · Code.
+
 | Baustein | Wofür |
 | --- | --- |
 | [Feld](bausteine-feld.md) | Rahmen für jedes Eingabeelement: Beschriftung, Eingabe, Fehler, Hinweis, Hilfesymbol |
-| [Knopf](bausteine-knopf.md) | Jeder Knopf: Arten Haupt (blau), Anlegen (grün, „+ …“), Neben, Gefahr (mit Rückfrage), Sonderform; Wege als `KnopfLink` (auch Downloads und Adressen außerhalb); gesperrt in zwei Formen, „läuft“, Ergebnis und Fehler am Knopf; dazu die Rückfrage |
+| [Knopf](bausteine-knopf.md) | Jeder Knopf: Arten Haupt (blau), Anlegen (grün, „+ …“), Neben, Gefahr (mit Rückfrage), Sonderform; Wege als `KnopfLink` (auch Downloads und Adressen außerhalb); gesperrt in zwei Formen, „läuft“, Ergebnis und Fehler am Knopf |
 | [Speicherleiste](bausteine-speicherleiste.md) | Unten in jedem Formular: „… löschen“ links, Status, „Verwerfen“ mit Rand und der blaue Hauptknopf; Entwurf mit Esc und Warnung beim Verlassen |
 | [Reiter](bausteine-reiter.md) | Register über einem Inhalt, ein aktives Aussehen, Tastatur und `aria` nach WAI-ARIA |
 | [Schalter](bausteine-schalter.md) | Etwas ist an oder aus (Funktion, Dienst, Automatisierung) – Schiebeschalter; für Auswahl und Optionen bleibt der Haken |
@@ -129,3 +146,4 @@ Dieselben Bilder nimmt der Workflow **Handbuch** in den Jobs `bilder (de)` und `
 | [Platzhalter](bausteine-platzhalter.md) | Platzhalter eines Texts zum Anklicken: verständlicher Name, gruppiert nach „Allgemein“ und Mappentyp, Einsetzen an der Schreibmarke |
 | [Aufklapper](bausteine-aufklapper.md) | Kopf eines Abschnitts oder Zeile einer Liste, die einen Inhalt auf- und zuklappt – Pfeil, `aria-expanded` und `aria-controls` eingebaut |
 | [Schrittleiste](bausteine-schrittleiste.md) | Leiste über einem Ablauf in Schritten: Nummer, Name, Haken bei erledigten, gesperrte mit Grund, „Schritt 2 von 3: Rechte“ für Screenreader |
+| [Rückfrage](bausteine-rueckfrage.md) | Das Fenster vor einem Schritt mit Folgen: Titel als Frage, Verb auf dem Knopf, rot gefüllt nur bei Gefahr, Fokus auf „Abbrechen“; Wort zum Eintippen, Grund fürs Löschprotokoll, Hinweis mit einem Knopf |

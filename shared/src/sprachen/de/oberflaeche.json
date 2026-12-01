@@ -753,5 +753,21 @@
   "muster.platzhalter.kuendigung": "Kündigung bis",
   "muster.platzhalter.anbieter": "Anbieter",
   "muster.platzhalter.nur-vertrag": "nur bei Vertrag",
-  "muster.platzhalter.mappentitel": "Titel der Mappe"
+  "muster.platzhalter.mappentitel": "Titel der Mappe",
+  "muster.rueckfrage.titel": "Rückfrage",
+  "muster.rueckfrage.text": "Das Fenster, das vor einem Schritt nachfragt: Titel als Frage, ein oder zwei Sätze zu den Folgen, auf dem Bestätigungsknopf das Verb. Rot gefüllt nur bei Gefahr, dann startet der Fokus auf „Abbrechen“; Esc bricht ab.",
+  "muster.rueckfrage.gefahr": "Gefahr",
+  "muster.rueckfrage.normal": "Ohne Gefahr",
+  "muster.rueckfrage.normal.titel": "Neue Adresse erzeugen?",
+  "muster.rueckfrage.normal.text": "Die bisherige Adresse nimmt danach keine Post mehr an.",
+  "muster.rueckfrage.normal.ja": "Erzeugen",
+  "muster.rueckfrage.eintippen": "Wort zum Eintippen",
+  "muster.rueckfrage.eintippen.titel": "Alle Daten löschen?",
+  "muster.rueckfrage.eintippen.text": "Alle Mappen, Dokumente und Einstellungen sind danach weg.",
+  "muster.rueckfrage.eintippen.ja": "Alles löschen",
+  "muster.rueckfrage.eintippen.wort": "LÖSCHEN",
+  "muster.rueckfrage.grund": "Mit Grund fürs Löschprotokoll",
+  "muster.rueckfrage.hinweis": "Nur ein Hinweis",
+  "muster.rueckfrage.hinweis.titel": "Gespeichert",
+  "muster.rueckfrage.hinweis.text": "Die Einstellungen gelten ab sofort."
 }

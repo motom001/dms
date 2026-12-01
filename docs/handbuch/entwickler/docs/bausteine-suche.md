@@ -1,6 +1,10 @@
 # Suche
 
-Der Baustein **Suche** (#978, #994) ist das eine Suchfeld aller Listen – in den Trefferlisten der Ablage wie in der Mitte der Werkbank. Dazu gehört das Muster **„Liste in der Mitte: Suchfeld oben, Filter darunter“**: Suchfeld, darunter die Filter der Liste, darunter die Trefferzahl; jeder Treffer zeigt, wo er gefunden wurde.
+Der Baustein **Suche** (#978, #994) ist das eine Suchfeld aller Listen – in den Trefferlisten der Ablage wie in der Mitte der Werkbank. Dazu gehört das Muster **„Liste in der Mitte: Suchfeld oben, Filter darunter“**: Suchfeld, darunter die Filter der Liste, darunter die Trefferzahl; jeder Treffer zeigt, wo er gefunden wurde. Oben in der Kopfzeile steht das Suchfeld `KopfSuche`.
+
+## Wofür { #wofuer }
+
+Für jede Liste, in der man etwas sucht, und für das Suchfeld der Kopfzeile. Eine Auswahl aus Vorschlägen beim Tippen ist eine [Mehrfachauswahl](bausteine-mehrfachauswahl.md); ein Eingabefeld mit Beschriftung im Formular ein [Feld](bausteine-feld.md).
 
 | Teil | Wofür |
 | --- | --- |
@@ -11,8 +15,49 @@ Der Baustein **Suche** (#978, #994) ist das eine Suchfeld aller Listen – in de
 | `KeineTreffer` | Leerer Zustand, wenn Suche oder Filter alles ausblenden: Satz und Knopf „Suche und Filter zurücksetzen“ (beides anpassbar, z. B. „Keine offenen Auskünfte. Alle zeigen“). |
 | `Hervorgehoben`, `Fundstellen` | Name mit hervorgehobenem Suchwort; darunter die ersten zwei Fundstellen („Feld „Kündigen bis“ · Hilfetext: … **kündigen** …“), dann „+ 3 weitere“. |
 | `useListenSuche(eintraege, { quellen, herkunft?, varianten? })` | Zustand von Eingabe und Paketfilter, die passenden Einträge mit Fundstellen, `paketeDa`/`eigeneDa` für den Filter, `zuruecksetzen()`. |
+| `KopfSuche` | Das Suchfeld oben in der Kopfzeile, siehe [unten](#kopfsuche). |
+
+**Passende Muster im Musterkatalog:** [C16 Liste in der Mitte: Suchfeld oben, Filter darunter](musterkatalog.md#c16), [C1 Dreiteilung links · Mitte · rechts](musterkatalog.md#c1), [D1 Einzahl und Mehrzahl](musterkatalog.md#d1) (Trefferzahl).
+
+## So bedient man es { #bedienung }
+
+| Mit | So geht es |
+| --- | --- |
+| **Maus** | Ins Feld klicken und tippen – gesucht wird beim Tippen, ohne Knopf „Suchen“. Das „×“ leert das Feld. Filter darunter (Haken, Auswahl „Paket“) grenzen weiter ein. Ohne Treffer setzt „Suche und Filter zurücksetzen“ alles zurück. |
+| **Tastatur** | Tab erreicht das Feld, danach die Filter. **Esc** leert das Feld; Enter führt einen eigenen Weg aus, wo es einen gibt (`onEnter`, z. B. Archivnummer). In der Kopfzeile springt die Taste **„/“** ins Suchfeld. |
+| **Finger** | Das Feld ist so hoch wie ein [Feld](bausteine-feld.md), das „×“ ein Knopf nur mit Symbol, Auswahl „Paket“ und Haken sind mindestens 44 px hoch ([Am Handy](bausteine.md#handy)). Die Bildschirmtastatur zeigt „Suchen“. Beim Rollen bleibt die Suche oben. |
+
+## Was es bedeutet { #bedeutung }
+
+Unter dem Feld steht immer, **wie viele es sind**: ohne Suche die Menge („30 Mappentypen“), mit Suche oder Filter die Treffer („12 Treffer“). **Hervorgehoben** ist, was zum Suchwort passt, und darunter steht, **wo** es gefunden wurde. Ohne Treffer sagt ein Satz, dass nichts passt, und bietet den Weg zurück an.
 
 Gesucht wird beim Tippen im Browser, in dem, was die Seite ohnehin geladen hat – ohne Anfrage an den Server. Die Logik steht ohne Oberfläche in `shared/src/listensuche.ts` (`durchsuche`, `ausschnitt`, `herkunftPasst`): ohne Groß- und Kleinschreibung, Akzente und mit Umlaut-Varianten (ü = u = ue, ß = ss); mehrere Wörter müssen alle vorkommen, jedes in irgendeiner Quelle des Eintrags.
+
+## Zustände { #zustaende }
+
+| Zustand | So entsteht er | So sieht er aus |
+| --- | --- | --- |
+| leer | kein Suchwort | Lupe, Platzhalter, darunter die Menge |
+| gefüllt | Suchwort | „×“ zum Leeren, Trefferzahl, Treffer mit Fundstellen |
+| Tastaturfokus | – | Ring 2 px in `--akzent` |
+| mit Filtern | `filter` | Haken und Auswahl „Paket“ unter dem Feld |
+| ohne Treffer | Suche oder Filter blenden alles aus | `KeineTreffer`: Satz und „Suche und Filter zurücksetzen“ |
+| Kopfzeile ohne Bereich | `KopfSuche` | Feld mit Hinweis `/` |
+| Kopfzeile mit Bereich | `bereich`, `suchenIn` | Chip „in: Verträge ×“ und „Suchen in ▾“ im Feld |
+
+![Bereich „Suche“ der Musterseite: Kopfzeile ohne und mit Bereich, leer, gefüllt, Liste mit Filtern, ohne Treffer](bilder/muster-suche.png){ loading=lazy }
+
+![Bereich „Suche“ dunkel](bilder/muster-suche-dunkel.png){ loading=lazy }
+
+## Barrierefreiheit { #barrierefreiheit }
+
+- Das Suchfeld hat einen Namen für Bildschirmleser (`beschriftung`); der Platzhalter allein ist kein Name.
+- `ListenSuche` und `KopfSuche` sind eine Suchregion (`role="search"`); die Filter sind eine Gruppe „Filter“.
+- Die Trefferzahl wird angesagt (`aria-live`), ohne den Fokus zu verlassen.
+- Das „×“ ist ein `Knopf` nur mit Symbol und Namen.
+- „Suchen in ▾“ ist eine aufklappende Gruppe mit Haken und Links, kein ARIA-Menü; Esc oder ein Klick daneben klappt zu.
+
+## Code { #code }
 
 ```tsx
 import { Fundstellen, Hervorgehoben, KeineTreffer, ListenSuche, PaketFilter, useListenSuche } from '../bausteine';
@@ -35,9 +80,8 @@ const z = useListenSuche(liste, {
 - **Worin die Werkbank-Listen suchen** (Mappentypen, Ansichten, Nummernkreise) steht in `web/src/werkbank/listensuche.ts`, ebenso, aus welchem Paket ein Eintrag stammt.
 - **Varianten** (`varianten: (wort) => string[]`) geben je Suchwort weitere Wörter dazu – vorgesehen für die gleichbedeutenden Wörter (#992); markiert wird jede gefundene Form.
 - **Am Handy** ist die Auswahl „Paket“ und jeder Haken mindestens 44 px hoch ([Am Handy](bausteine.md#handy)); das „×“ ist ein `Knopf` nur mit Symbol.
-- Die Musterseite zeigt den Baustein im Bereich **Suche**: leer, gefüllt, als Liste mit Filtern zum Ausprobieren und ohne Treffer.
 
-## Suchfeld in der Kopfzeile (`KopfSuche`) { #kopfsuche }
+### Suchfeld in der Kopfzeile (`KopfSuche`) { #kopfsuche }
 
 `KopfSuche` (#1218, [Musterkatalog C16](musterkatalog.md#c16)) ist das Suchfeld oben in der Kopfzeile, auf jeder Seite gleich. Die Ablage setzt es in `web/src/ablage/SucheOben.tsx` ein; in der Werkbank steht es nicht (Schalter `SUCHE_OBEN_IN_DER_WERKBANK` in `web/src/App.tsx`).
 
@@ -59,3 +103,9 @@ const z = useListenSuche(liste, {
   bereich={{ text: t('ablage.kopfsuche.chip', { name }), weg: bereichWeg }}
   suchenIn={{ text: t('ablage.kopfsuche.suchen-in'), inhalt: <>{/* HakenFeld …, Link „Mehr Filter …“ */}</> }} />
 ```
+
+### Dateien und Tests { #dateien }
+
+- Baustein: `web/src/bausteine/suche/Suche.tsx`, `KopfSuche.tsx`, Aussehen: `Suche.module.css`, `KopfSuche.module.css`; Logik ohne Oberfläche: `shared/src/listensuche.ts`
+- Musterseite: `web/src/bausteine/suche/muster.tsx` – Bereich **Suche**: leer, gefüllt, als Liste mit Filtern zum Ausprobieren, ohne Treffer, dazu die Kopfzeile ohne und mit Bereich
+- Tests: `web/test/listensuche.test.ts`, `web/test/baustein-kopfsuche.test.ts`

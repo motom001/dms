@@ -27,6 +27,7 @@ import { MehrfachauswahlMuster } from './mehrfachauswahl/muster';
 import { MenueMuster } from './menue/muster';
 import { PlatzhalterMuster } from './platzhalter/muster';
 import { Rueckfragen } from './rueckfrage/Rueckfrage';
+import { RueckfrageMuster } from './rueckfrage/muster';
 import s from './muster.module.css';
 
 /**
@@ -146,6 +147,12 @@ const BAUSTEINE: Musterbereich[] = [
     titel: () => t('oberflaeche.muster.platzhalter.titel'),
     text: () => t('oberflaeche.muster.platzhalter.text'),
     Muster: PlatzhalterMuster,
+  },
+  {
+    id: 'rueckfrage',
+    titel: () => t('oberflaeche.muster.rueckfrage.titel'),
+    text: () => t('oberflaeche.muster.rueckfrage.text'),
+    Muster: RueckfrageMuster,
   },
 ];
 

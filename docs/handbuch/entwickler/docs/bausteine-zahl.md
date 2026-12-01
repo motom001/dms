@@ -2,7 +2,53 @@
 
 `Zahl` ist die Zahl hinter einem Eintrag der Navigation – in der Ablage (Zu erledigen, Neue Post, Favoriten, Ansichten) und in der Werkbank (Bereiche). Grundlage ist Leitsatz 9 ([Musterkatalog C14](musterkatalog.md#c14), #1287): **Gelb nur für Warnungen, die 0 steht immer da.**
 
+## Wofür { #wofuer }
+
+Für die Zahl hinter einem Eintrag der Navigation: was wartet, wie viel darin steht oder dass dort eine Warnung anliegt. Eine Zahl auf einer Seite mit Weg dorthin ist eine [Kachel](bausteine-kachel.md); ein Merkmal an einem Eintrag ein [Etikett](bausteine-etikett.md); die Anzahl in einem Register trägt der [Reiter](bausteine-reiter.md) selbst.
+
+**Passende Muster im Musterkatalog:** [C14 Knopfarten (Leitsatz 9: Zahlen ruhig)](musterkatalog.md#c14), [B7 Meldungen nach Schwere](musterkatalog.md#b7), [D1 Einzahl und Mehrzahl](musterkatalog.md#d1).
+
+## So bedient man es { #bedienung }
+
+Die Zahl selbst lässt sich nicht bedienen – sie gehört zum Eintrag der Navigation, und der ist der Link.
+
+| Mit | So geht es |
+| --- | --- |
+| **Maus** | Ein Klick auf den Eintrag (samt Zahl) öffnet ihn; ein Tooltip (`title`) erscheint beim Darüberfahren. |
+| **Tastatur** | Tab erreicht den Eintrag; die Zahl wird mit ihm vorgelesen. |
+| **Finger** | Die Tippfläche ist die des Eintrags. |
+
+## Was es bedeutet { #bedeutung }
+
+**Regeln (Leitsatz 9):**
+
+- **Gelb nur für echte Warnungen** – „Übersicht“ und „Automatisierungen“ in der Werkbank, wenn dort Hinweise anliegen.
+- **Was auf dich wartet** (Zu erledigen, Neue Post): fett in Textfarbe, solange es mehr als 0 sind; für Screenreader mit Text, nicht nur über die Schriftstärke.
+- **Reine Mengen** (Favoriten, Papierkorb, Ansichten, Zahlen in der Werkbank): leise grau.
+- **Die 0 steht immer da**, leise grau. Nur während des Ladens steht der Platzhalter `ZahlWarte`; ein Eintrag, den es gerade nicht gibt (Papierkorb ausgeschaltet), fehlt ganz.
+
+Für die Person heißt das: **Fett** – hier wartet etwas auf dich. **Grau** – so viele sind es, nichts zu tun. **Gelb** – hier stimmt etwas nicht, schau nach.
+
+## Zustände { #zustaende }
+
+| Zustand | So entsteht er | So sieht er aus |
+| --- | --- | --- |
+| Menge | `art="menge"` (Vorgabe) | leise grau, auch 0 |
+| wartet | `art="wartet"` | fett in Textfarbe, ohne Fläche; bei 0 wie eine Menge |
+| Warnung | `art="warnung"` | gelbe Pille |
+| lädt | `ZahlWarte` | Platzhalter, bis die Zahl da ist |
+
 ![Bereich „Zahl“ der Musterseite: wartet, leere Neue Post, Mengen und eine Warnung](bilder/muster-zahl.png){ loading=lazy }
+
+![Bereich „Zahl“ dunkel](bilder/muster-zahl-dunkel.png){ loading=lazy }
+
+## Barrierefreiheit { #barrierefreiheit }
+
+Gibt es einen Text, ist die sichtbare Zahl `aria-hidden` und vorgelesen wird der Text: `beschriftung` (z. B. „1 – Hinweis in Automatisierungen“), bei `wartet` ohne Angabe „{anzahl} warten auf dich“. Sonst wird die Zahl selbst vorgelesen. So hängt „wartet“ nicht nur an der Schriftstärke und die Warnung nicht nur an der Farbe.
+
+**Geprüft wird das** im Rauchtest „Navigation: Zahlen ruhig“ (`web/rauchtest/bereiche/ruhige-werkbank.mjs`): keine Warnung in der Navigation der Ablage, „0“ bei leerer Neuer Post, axe hell und dunkel. Die frühere globale Klasse `.zaehler` (gelbe Pille für alles) gibt es nicht mehr.
+
+## Code { #code }
 
 ```tsx
 import { Zahl } from '../bausteine';
@@ -19,18 +65,7 @@ import { Zahl } from '../bausteine';
 | `beschriftung` | Text für Screenreader statt der sichtbaren Zahl; bei `wartet` steht ohne Angabe „{anzahl} warten auf dich“ |
 | `title` | Tooltip |
 
-**Regeln (Leitsatz 9):**
-
-- **Gelb nur für echte Warnungen** – „Übersicht“ und „Automatisierungen“ in der Werkbank, wenn dort Hinweise anliegen.
-- **Was auf dich wartet** (Zu erledigen, Neue Post): fett in Textfarbe, solange es mehr als 0 sind; für Screenreader mit Text, nicht nur über die Schriftstärke.
-- **Reine Mengen** (Favoriten, Papierkorb, Ansichten, Zahlen in der Werkbank): leise grau.
-- **Die 0 steht immer da**, leise grau. Nur während des Ladens steht der Platzhalter `ZahlWarte`; ein Eintrag, den es gerade nicht gibt (Papierkorb ausgeschaltet), fehlt ganz.
-
-**Geprüft wird das** im Rauchtest „Navigation: Zahlen ruhig“ (`web/rauchtest/bereiche/ruhige-werkbank.mjs`): keine Warnung in der Navigation der Ablage, „0“ bei leerer Neuer Post, axe hell und dunkel. Die frühere globale Klasse `.zaehler` (gelbe Pille für alles) gibt es nicht mehr.
-
-![Bereich „Zahl“ dunkel](bilder/muster-zahl-dunkel.png){ loading=lazy }
-
-## Code { #code }
+### Dateien und Tests { #dateien }
 
 - Baustein: `web/src/bausteine/zahl/Zahl.tsx`, Aussehen: `Zahl.module.css`
 - Musterseite: `web/src/bausteine/zahl/muster.tsx`

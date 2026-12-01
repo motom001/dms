@@ -2,7 +2,22 @@
 
 Building blocks are the small parts every page of the interface is made of: a field, a button, a message. Each building block looks the same everywhere, behaves the same everywhere and brings accessibility along with it. When you build a page, you put building blocks together instead of writing the label, error display or `aria` attributes from scratch each time (#967).
 
-What the building blocks put into practice is described in the [usability principles](grundsaetze.md) and the [pattern catalogue](musterkatalog.md).
+What the building blocks put into practice is described in the [usability principles](grundsaetze.md) and the [pattern catalogue](musterkatalog.md). The pattern catalogue holds the overarching rules (choosing, messages, page layout, texts, behaviour, brand); the building block pages are the **catalogue of controls**: whoever builds an interface looks up there how a control is used, what it means and what it is called in the code (#1825).
+
+## Structure of every building block page { #schema }
+
+Every building block page has the same sections in the same order, with the same anchors – in German and English. That way you can point to an exact place while programming, in an issue or in a review, for example [`bausteine-knopf.md#bedienung`](bausteine-knopf.md#bedienung).
+
+| Section | Anchor | What it contains |
+| --- | --- | --- |
+| **What it is for** | `#wofuer` | What the building block is, when to use it and when not, which building block fits instead, and the **matching patterns in the pattern catalogue** |
+| **How to use it** | `#bedienung` | Use with **mouse**, **keyboard** and **touch** – as the person experiences it |
+| **What it means** | `#bedeutung` | What colours, shapes, words and signs tell the person; the rules for it |
+| **States** | `#zustaende` | Every state: how it comes about and how it looks; plus the picture of the pattern page **light and dark** |
+| **Accessibility** | `#barrierefreiheit` | What the building block sets itself for screen readers and keyboard (`role`, `aria-*`, focus) and what the caller still has to provide |
+| **Code** | `#code` | Example, properties, variants, right and wrong; at the end **Files and tests** (`#dateien`) |
+
+What concerns only one building block (such as “Disabled” for the button, “Position” for the menu) is a subsection in the matching section and keeps its anchor. A new building block page follows this structure; the pictures `muster-<baustein>.png` and `muster-<baustein>-dunkel.png` are taken by `musterAufnehmen` (`web/rauchtest/muster.mjs`) from the section of the pattern page.
 
 ## Where they live { #ort }
 
@@ -47,13 +62,13 @@ For users, the user manual explains the same rules on one page: [What buttons lo
 
 ## Pattern: note in the overview { #hinweis-uebersicht }
 
-All notes under "Notes" in the workbench overview follow one pattern (#1511, entry [B8](musterkatalog.md#b8) in the pattern catalogue). New notes are created in `web/src/werkbank/uebersicht/hinweise.tsx` or `hinweise-betrieb.tsx` as a `Hinweis` and keep to it:
+All notes under “Notes” in the workbench overview follow one pattern (#1511, entry [B8](musterkatalog.md#b8) in the pattern catalogue). New notes are created in `web/src/werkbank/uebersicht/hinweise.tsx` or `hinweise-betrieb.tsx` as a `Hinweis` and keep to it:
 
-- **Structure:** title in bold, then one or two sentences. Below, **one** main button with the action (verb and object, e.g. "Set up email", "Install package") and next to it, as a secondary button, **"Acknowledge"** (`Akzeptieren.tsx`), for plain notices (`art: 'info'`) **"Hide"**. The button takes effect immediately, then **"Undo"** is shown at the top for a few seconds; a reason is optional and can be added afterwards (#1587). Acknowledged notes are collapsed at the bottom under "Consciously accepted (n)".
-- **"No, thanks"** only where the note asks a real yes/no question (e.g. "second person with administration rights?"); plus the variant **"Read"** for red messages you can only acknowledge. Both via `erledigen`. A note that only comes once (e.g. after an update) closes with `erledigen: "Acknowledge"`, a plain notice with `erledigen: "Hide"`.
-- **List in a note:** several identical actions are rows in **one** note, not several notes – per row a name, one sentence and the same secondary button with equal width below each other, then a link to all (`eigeneKnoepfe`, example "Recommended packages"). No tiles, no pictures. If the list is empty, the note disappears completely.
-- **Migration notes** ("… is now a package") only for installations that come from an older version (`umstieg` in the overview response), never after a fresh setup.
-- After an action, the overview reloads its notes by itself when you come back (#1513); completed notes disappear without "Reload".
+- **Structure:** title in bold, then one or two sentences. Below, **one** main button with the action (verb and object, e.g. “Set up email”, “Install package”) and next to it, as a secondary button, **“Acknowledge”** (`Akzeptieren.tsx`), for plain notices (`art: 'info'`) **“Hide”**. The button takes effect immediately, then **“Undo”** is shown at the top for a few seconds; a reason is optional and can be added afterwards (#1587). Acknowledged notes are collapsed at the bottom under “Consciously accepted (n)”.
+- **“No, thanks”** only where the note asks a real yes/no question (e.g. “second person with administration rights?”); plus the variant **“Read”** for red messages you can only acknowledge. Both via `erledigen`. A note that only comes once (e.g. after an update) closes with `erledigen: "Acknowledge"`, a plain notice with `erledigen: "Hide"`.
+- **List in a note:** several identical actions are rows in **one** note, not several notes – per row a name, one sentence and the same secondary button with equal width below each other, then a link to all (`eigeneKnoepfe`, example “Recommended packages”). No tiles, no pictures. If the list is empty, the note disappears completely.
+- **Migration notes** (“… is now a package”) only for installations that come from an older version (`umstieg` in the overview response), never after a fresh setup.
+- After an action, the overview reloads its notes by itself when you come back (#1513); completed notes disappear without “Reload”.
 
 ## On a phone { #handy }
 
@@ -93,7 +108,7 @@ It only exists
 
 The **production build** (`npm run build` without `VITE_MUSTER`, also in the image) does not contain it at all: `web/src/start.tsx` only loads it if `import.meta.env.DEV` or `import.meta.env.VITE_MUSTER === '1'`. Vite fixes both values at build time, the condition is then always false and the code drops out. The job **pruefen** builds the interface once without `VITE_MUSTER` and fails if anything of the pattern page is still in it.
 
-**New building block:** create a folder under `web/src/bausteine/` with the building block, its stylesheet and `muster.tsx`, export it from `index.ts` and add it to `BAUSTEINE` in `web/src/bausteine/muster.tsx`. Texts of the pattern page live in the language files like all texts (`oberflaeche.muster.*`, German and English).
+**New building block:** create a folder under `web/src/bausteine/` with the building block, its stylesheet and `muster.tsx`, export it from `index.ts` and add it to `BAUSTEINE` in `web/src/bausteine/muster.tsx`. Texts of the pattern page live in the language files like all texts (`oberflaeche.muster.*`, German and English). Add the section to the list of pictures in `musterAufnehmen` (`web/rauchtest/muster.mjs`), write the building block page following the [structure](#schema) (German and English), add it to `mkdocs.yml` and `mkdocs.en.yml` and to the [list](#liste) below.
 
 ## Smoke test and screenshots { #rauchtest }
 
@@ -105,10 +120,12 @@ The workflow **Handbuch** takes the same screenshots in the jobs `bilder (de)` a
 
 ## Building blocks { #liste }
 
+Every page follows the [structure](#schema): What it is for · How to use it · What it means · States · Accessibility · Code.
+
 | Building block | Purpose |
 | --- | --- |
 | [Field](bausteine-feld.md) | Frame for every input: label, input, error, hint, help icon |
-| [Button](bausteine-knopf.md) | Every button: kinds main (blue), create (green, “+ …”), secondary, danger (with a confirmation), special form; ways as `KnopfLink` (also downloads and addresses outside); disabled in two forms, “working”, result and error at the button; plus the confirmation |
+| [Button](bausteine-knopf.md) | Every button: kinds main (blue), create (green, “+ …”), secondary, danger (with a confirmation), special form; ways as `KnopfLink` (also downloads and addresses outside); disabled in two forms, “working”, result and error at the button |
 | [Save bar](bausteine-speicherleiste.md) | At the bottom of every form: “… delete” on the left, state, “Discard” with a border and the blue main button; draft with Esc and a warning when leaving |
 | [Tabs](bausteine-reiter.md) | Tabs above some content, one active look, keyboard and `aria` following WAI-ARIA |
 | [Switch](bausteine-schalter.md) | Something is on or off (function, service, automation) – sliding switch; choices and options stay checkboxes |
@@ -129,3 +146,4 @@ The workflow **Handbuch** takes the same screenshots in the jobs `bilder (de)` a
 | [Placeholders](bausteine-platzhalter.md) | A text’s placeholders as clickable buttons: understandable name, grouped by “General” and folder type, inserted at the cursor |
 | [Expander](bausteine-aufklapper.md) | Heading of a section or row of a list that expands and collapses content – arrow, `aria-expanded` and `aria-controls` built in |
 | [Step bar](bausteine-schrittleiste.md) | Bar above a flow in steps: number, name, tick on finished ones, locked ones with a reason, “Step 2 of 3: Permissions” for screen readers |
+| [Confirmation](bausteine-rueckfrage.md) | The window before a step with consequences: title as a question, verb on the button, filled red only with danger, focus on “Cancel”; word to type, reason for the deletion log, notice with one button |
