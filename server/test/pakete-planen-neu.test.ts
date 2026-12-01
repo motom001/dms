@@ -2,6 +2,7 @@
  * Paket-Vorschau (#1278, #1774): neue Pakete – leere Ablage, Abhängigkeit aus dem Katalog, zu neue Ablago-Version, Code
  * ohne Modul, im Ablauf, Basis ohne Ablageort, beruflich, schon installiert. Gemeinsames in hilfe-pakete-planen.ts.
  */
+import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import type { Dateien } from './hilfe-pakete-planen';
 import { basis, basisOhneOrt, dms, installiere, katalog, katalogVersion, plane, probe, pruefe } from './hilfe-pakete-planen';
@@ -168,6 +169,15 @@ describe('Paket-Vorschau: leere Ablage', () => {
     });
   });
 
+  it('Angaben aus dem Katalog: Liesmich, Änderungen und Quelle', async () => {
+    const v = (await plane(x, probe('1.0.0'), katalogVersion('1.0.0'), k)) as { paket: Record<string, unknown> };
+    const { readme, changelog, quelle } = v.paket;
+    assert.deepEqual(
+      { readme, changelog, quelle },
+      { readme: '# Liesmich', changelog: '## Änderungen', quelle: 'https://example.org/quelle' },
+    );
+  });
+
   it('zu neue Ablago-Version und Code ohne gebautes Modul', async () => {
     const ohneModul: Dateien = probe('1.0.0');
     delete ohneModul['code/modul.wasm'];
@@ -278,6 +288,7 @@ describe('Paket-Vorschau: mit Basis', () => {
     await bereit;
     pruefe(await plane(x, basis()), {
       installiert: '1.0.0',
+      herkunft: { art: 'hochgeladen', von: 'admin@example.org', am: 'ZEIT' },
       update: true,
       typen: [
         {

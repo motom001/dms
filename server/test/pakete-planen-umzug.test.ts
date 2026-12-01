@@ -79,6 +79,7 @@ describe('Paket-Vorschau: Umzug', () => {
       await aendere(x, 'alt_extra', (p) => ({ ...p, herkunft: ausKatalog }));
       pruefe(await plane(x, neu('herausgeber: org.example\n'), undefined, undefined, {}, {}, quelle(ausKatalog, { art: 'unsigniert' })), {
         umzug: 'alt_extra',
+        herkunft: { art: 'katalog', url: 'https://katalog.test/katalog.json' },
         probleme: [
           '„neu_extra“ würde das installierte Paket „alt_extra“ übernehmen, kommt aber aus einer anderen Quelle. Ein Umzug auf eine neue Id geht nur aus derselben Quelle (demselben Katalog bzw. wieder hochgeladen).',
         ],
