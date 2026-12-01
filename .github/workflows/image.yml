@@ -922,7 +922,7 @@ jobs:
         if: steps.trivy.outcome == 'success'
         run: .github/werkzeuge/image-pruefen.sh "${{ steps.digest.outputs.ref }}" --sarif "$RUNNER_TEMP/trivy.sarif" --nur-melden
       # Ohne Trivy gibt es keine SARIF-Datei; der Upload würde sonst ins Leere laufen und den Job abbrechen.
-      - uses: github/codeql-action/upload-sarif@1bd86f2fdb4b86187fa4059f16f31a3202acc9ea # v4.39.4
+      - uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         if: steps.trivy.outcome == 'success'
         with:
           sarif_file: ${{ runner.temp }}/trivy.sarif
