@@ -287,7 +287,11 @@ jobs:
           # Ohne pipefail: Ein grep ohne Treffer bräche den Schritt sonst vor dem Protokoll von Ablago ab (QS-Runde 11/2026).
           # Der Testläufer meldet Fehlschläge mit „✖“, TAP mit „not ok“.
           set +o pipefail
-          grep -n -A12 -E "^(not ok|✖)" "$RUNNER_TEMP/rauchtest.log" 2>/dev/null | head -80 | sed 's/%/%25/g' | awk 'BEGIN{ORS="%0A"} {print}' | sed 's/^/::error title=Rauchtests::/'; echo
+          # Erste Ursache zuerst (#1773): Spätere Fehlschläge sind oft Folgefehler am selben Zustand und stehen nur als
+          # Zusammenfassung da; ihre Einzelheiten bleiben im Protokoll des Schritts „Rauchtests der Oberfläche“.
+          grep -E "^Erste Ursache: " "$RUNNER_TEMP/rauchtest.log" 2>/dev/null | head -1 | sed 's/%/%25/g' | sed 's/^/::error title=Rauchtests – erste Ursache::/'
+          grep -m1 -n -A12 -E "^(not ok|✖)" "$RUNNER_TEMP/rauchtest.log" 2>/dev/null | sed 's/%/%25/g' | awk 'BEGIN{ORS="%0A"} {print}' | sed 's/^/::error title=Rauchtests::/'; echo
+          grep -E "^Danach rot " "$RUNNER_TEMP/rauchtest.log" 2>/dev/null | head -1 | cut -c1-3000 | sed 's/%/%25/g' | sed 's/^/::warning title=Rauchtests – mögliche Folgefehler::/'
           grep -E "ERROR|WARN" "$RUNNER_TEMP/rauchtest-dms.log" 2>/dev/null | tail -n 30 | sed 's/%/%25/g' | awk 'BEGIN{ORS="%0A"} {print}' | sed 's/^/::error title=Ablago-Protokoll (Rauchtests)::/'; echo
           # Das ganze Protokoll von Ablago kommt zu den Bildern: den Ablauf neben dem Fehler nachlesen.
           mkdir -p "$RUNNER_TEMP/rauchtest-fehler" && cp "$RUNNER_TEMP/rauchtest-dms.log" "$RUNNER_TEMP/rauchtest-fehler/" 2>/dev/null || true

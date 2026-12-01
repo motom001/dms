@@ -1,0 +1,79 @@
+# Tests mit verstellter Uhr (#1778): Die Server-Tests laufen an Tagen, an denen Kalenderlogik gern bricht – Monatsende,
+# 29. Februar, Jahreswechsel, Beginn und Ende der Sommerzeit (Europe/Berlin). Die Systemuhr stellt libfaketime vor
+# (sie läuft von dort normal weiter); Tests mit der Hilfe `festeUhr` (server/test/hilfe-uhr.ts) bekommen denselben
+# Zeitpunkt über TEST_JETZT. So fällt ein Fehler wie #1742 auf, bevor ein echter Monatsletzter alle PRs rot macht.
+#
+# Kein Pflicht-Check: wöchentlich und von Hand. Ein roter Lauf ist ein Fund für ein Issue, kein Grund zum Warten.
+name: Tests mit verstellter Uhr
+
+on:
+  schedule:
+    - cron: '41 4 * * 3'
+  workflow_dispatch:
+
+# Grundsätzlich nur lesen (#221).
+permissions:
+  contents: read
+
+concurrency:
+  group: uhr-verstellt
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    name: tests (${{ matrix.tag }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - tag: Monatsende
+            jetzt: '2027-04-30T21:45:00Z'
+          - tag: 29. Februar
+            jetzt: '2028-02-29T10:00:00Z'
+          - tag: Jahreswechsel
+            jetzt: '2026-12-31T22:45:00Z'
+          - tag: Sommerzeit Beginn
+            jetzt: '2027-03-28T00:45:00Z'
+          - tag: Sommerzeit Ende
+            jetzt: '2027-10-31T00:45:00Z'
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: dms
+          POSTGRES_PASSWORD: dms
+          POSTGRES_DB: dms_test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U dms -d dms_test"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: package.json
+      - run: npm ci --no-audit --no-fund
+      - name: poppler, qpdf und faketime installieren
+        run: bash "$GITHUB_WORKSPACE/.github/werkzeuge/apt-pakete.sh" poppler-utils qpdf faketime
+      - name: Server-Tests am ${{ matrix.tag }}
+        shell: bash
+        env:
+          TZ: Europe/Berlin
+          TEST_DATABASE_URL: postgres://dms:dms@localhost:5432/dms_test
+          TEST_JETZT: ${{ matrix.jetzt }}
+          JETZT: ${{ matrix.jetzt }}
+        run: |
+          set -o pipefail
+          # „@“: Start zu diesem Zeitpunkt (Ortszeit, TZ oben), danach läuft die Uhr normal (Timer und Zeitgrenzen funktionieren).
+          start=$(date -d "$JETZT" '+%Y-%m-%d %H:%M:%S')
+          faketime -f "@$start" npm test -w server 2>&1 | tee "$RUNNER_TEMP/test.log"
+      - name: Fehler melden
+        if: failure()
+        shell: bash
+        env:
+          TAG: ${{ matrix.tag }}
+        run: |
+          set +o pipefail
+          grep -n -B2 -A20 "^ *not ok" "$RUNNER_TEMP/test.log" | head -120 | sed 's/%/%25/g' | awk 'BEGIN{ORS="%0A"} {print}' | sed "s/^/::error title=Tests am $TAG::/"

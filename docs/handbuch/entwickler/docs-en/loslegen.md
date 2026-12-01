@@ -57,6 +57,7 @@ Apart from `deploy/komplett/start.sh`, `deploy/` is excluded from the Docker bui
 | `npm run pruefen` | the quick rules of a pull request in about a minute (#1777): release snippet, baseline lists, formatting of the changed files, order of the smoke test areas – the same script as the job “regeln” in CI |
 | `npm run lint`, `npm run lint:abh` | check ESLint (errors only) and dependencies – see [Style and dependencies](stil.md); `npm run lint:hinweise` also shows the complexity hints (#1779) |
 | `npm run rauchtest -- <area>` | one area of the [smoke tests](#rauchtests-der-oberflache) locally: test build, fresh Ablago, Playwright – all in one command (#1779); without an area all of them |
+| `npm run abdeckung -w server` | the server tests with [test coverage](#testabdeckung) measured (#1781): a table per domain folder, weakest first |
 | `npm run build` | build interface and server as in the image |
 
 CI on GitHub runs all of this plus the [smoke tests of the interface](#rauchtests-der-oberflache), builds both images (`dms`, `dms-komplett`) for amd64 and arm64, records the manuals' screenshots and checks the interface at iPhone size.
@@ -91,6 +92,28 @@ A test that is sometimes red and sometimes green without any change goes into `s
 
 It keeps running but does not fail CI; its result (passed, failed, not found) appears in the run summary. A name can also be a whole section (`describe`). Once the due date has passed, CI fails – then fix the test and remove the entry, or extend the date deliberately (90 days at most). The TAP log is evaluated with `node --import tsx server/test/quarantaene.ts test.log <exit code>`. Before quarantining, look for the cause: usually it is a fixed wait where the test should wait for an event.
 
+### Tests with a shifted clock { #tests-mit-verstellter-uhr }
+
+Calendar logic likes to break on particular days: the last day of a month, 29 February, the turn of the year, the start or end of daylight saving time. The workflow “Tests mit verstellter Uhr” (#1778, weekly and on demand) therefore runs the server tests at five such moments: `faketime` sets the system clock forward, the time zone is `Europe/Berlin`. It is not a required check; a red run is a finding for an issue.
+
+A test that depends on “today” fixes the day itself instead of calculating with the real clock:
+
+```ts
+import { festeUhr } from './hilfe-uhr.ts';
+
+it('Frist endet am Monatsletzten', (t) => {
+  const jetzt = festeUhr(t, '2027-04-30T21:45:00Z'); // Date and Date.now() stand at this moment, only in this test
+  const erwartet = new Date(jetzt.getFullYear(), jetzt.getMonth() + 1, 0).getDate(); // calculated from jetzt
+  assert.equal(fristTag(jetzt), erwartet);
+});
+```
+
+`festeUhr` (`server/test/hilfe-uhr.ts`) only fixes `Date` (`mock.timers` of the Node test runner); timers keep running normally. In the workflow it gets the same moment as the system clock through `TEST_JETZT` – even when the test names a different one. So calculate the expectation from the return value of `festeUhr` instead of writing it down as a fixed value: only then does the workflow check the test on every key date instead of turning red on four of them without a fault in the code. PostgreSQL runs with the real clock in the workflow; `now()` and column defaults therefore return the real date. If a key date is red, first check whether the test compares a database timestamp with “today” from JavaScript before turning it into an issue.
+
+### Test coverage { #testabdeckung }
+
+`npm run abdeckung -w server` runs the server tests with coverage measured (`--experimental-test-coverage`), writes `server/lcov.info` and shows a table per domain folder under `server/src/`, weakest first (`server/werkzeuge/abdeckung.mjs`). The workflow “Testabdeckung” (#1781) does this weekly and on demand; the table is in the run summary. There is deliberately no threshold: the report shows where tests are missing and turns no run red. It is not measured in every pull request because the tests take about 70 % longer with it.
+
 ### Smoke tests of the interface { #rauchtests-der-oberflache }
 
 The smoke tests under `web/rauchtest/` walk through the most important paths once in the browser (Chromium with Playwright): setup in the wizard, signing in and the start page, “Take over document” (opening new post, choosing a folder type, taking values from the document; at the end splitting off a following document and turning post into a new or existing folder and just marking it as done), “+ New”, changing and saving a folder, search, admin mode with Workbench → Packages, editing a folder type, the tour and “Discover Ablago” for a new account, signing out – and three paths at phone size. Each test checks the visible result and that there were no errors in the console, no failed request and no response of 400 or above (apart from expected ones). They run in the `rauchtests` job after the build, one after another against one Ablago, and take a good quarter of an hour altogether (in November 2026 just under 200 tests). When working on one place, [one area on its own](#ein-bereich-allein) is therefore usually worth it.
@@ -113,6 +136,8 @@ For a second run, stop Ablago and delete the data root and the database `dms_rau
 <span id="ein-bereich-allein"></span>**One area on its own (#1234):** `web/rauchtest/rauchtest.mjs` only starts the setup and then the areas under `web/rauchtest/bereiche/` in a fixed order. Every area includes the setup first itself (wizard and the data from `vorbereiten()`) and so also runs on its own against a freshly started Ablago, e.g. `node web/rauchtest/bereiche/werkbank-post.mjs` with the same variables as above – that takes seconds to a few minutes instead of a quarter of an hour. In the full run all areas share one Ablago: a test therefore does not rely on what another area created or changed; data it needs is created by `vorbereiten()` or by the test itself. If an area only fails in the full run, it depends on the state of an earlier one – then fix exactly that. For another area afterwards, restart Ablago with an empty data root and without the database `dms_rauchtest`. Do not use `node --test` on the folder: it starts the files in parallel against the same Ablago.
 
 <span id="neuer-bereich"></span>**A new area (#1775):** a new file under `web/rauchtest/bereiche/` whose first line is `// Reihenfolge im Gesamtlauf (#1775): <number>`. `rauchtest.mjs` finds the areas itself and starts them by this number, smaller first; there is no shared list for two pull requests to collide on. The numbers go in steps of ten; a new area takes a free number at the place where it belongs in the run. `npm run pruefen` reports a missing or duplicate number. Locally `npm run rauchtest -- <area>` starts one area with everything it needs (test build, fresh Ablago with its own database, Playwright); `--ohne-bau` skips the build.
+
+<span id="erste-ursache"></span>**First cause and follow-on failures (#1773):** Because all areas share one Ablago, one failure often drags others along. From the second red test on, the message therefore starts with “Möglicher Folgefehler (erste Ursache: …)”, and at the end of the run come “Erste Ursache” and the list of tests that turned red afterwards. In CI the first cause appears as an error annotation at the top of the run, the others as a warning. Fix the first cause first; the follow-on failures usually disappear with it.
 
 <span id="zwei-prozesse"></span>**With two processes (QA round 11/2026):** `web/rauchtest/zwei-prozesse.mjs` is a quick subset (setup, start and search, workbench, post, mentions; about one minute) for an Ablago with `DMS_PROZESSE=2`. It first checks that two processes really run; after that every request goes to one of them in turn, and what one writes the other must see. In CI it runs in its own job `rauchtests-zwei-prozesse` in parallel to the full run, which stays at `DMS_PROZESSE=1`. Locally: start a fresh Ablago with `DMS_PROZESSE=2`, then `node web/rauchtest/zwei-prozesse.mjs` with the same variables as above.
 

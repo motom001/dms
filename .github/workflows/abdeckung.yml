@@ -1,0 +1,59 @@
+# Testabdeckung des Servers (#1781): wöchentlich und von Hand, nicht in jedem PR (der Lauf mit Messung dauert rund 70 %
+# länger). Die Tabelle je Fachordner steht in der Zusammenfassung des Laufs, der lcov-Bericht als Artefakt.
+# Ohne Schwelle: Der Bericht zeigt, wo Tests fehlen, und macht keinen Lauf rot. Lokal: npm run abdeckung -w server.
+name: Testabdeckung
+
+on:
+  schedule:
+    - cron: '17 5 * * 1'
+  workflow_dispatch:
+
+# Grundsätzlich nur lesen (#221).
+permissions:
+  contents: read
+
+concurrency:
+  group: abdeckung
+  cancel-in-progress: true
+
+jobs:
+  messen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: dms
+          POSTGRES_PASSWORD: dms
+          POSTGRES_DB: dms_test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U dms -d dms_test"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: package.json
+      - run: npm ci --no-audit --no-fund
+      - name: poppler und qpdf installieren
+        run: bash "$GITHUB_WORKSPACE/.github/werkzeuge/apt-pakete.sh" poppler-utils qpdf
+      - name: Server-Tests mit Messung
+        shell: bash
+        env:
+          TEST_DATABASE_URL: postgres://dms:dms@localhost:5432/dms_test
+        # Rote Tests brechen hier nicht ab: Gemessen wird trotzdem, rot melden die Tests in „Prüfen und Image bauen“.
+        run: npm run abdeckung -w server | tail -n 40 || true
+      - name: Tabelle in die Zusammenfassung
+        if: always()
+        run: |
+          test -s server/lcov.info || { echo "::warning::Kein lcov-Bericht"; exit 0; }
+          node server/werkzeuge/abdeckung.mjs server/lcov.info >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: lcov
+          path: server/lcov.info
+          if-no-files-found: ignore
+          retention-days: 14
