@@ -17,6 +17,10 @@ import { Knopf } from '../bausteine';
 import { Symbol } from '../Symbol';
 import { DreiteilungBild } from './Bild';
 import { besuchSeiten } from './besuch';
+import { lichtFuer } from './licht';
+import { SCHRIFT_SCHRITT, SchriftFrage, schriftSchritt } from './SchriftFrage';
+import { merkeSchriftGefragt } from '../design';
+import { useKontoOptional } from '../konto-kontext';
 import { beendeRundgang, findeAnker, istSchmal, useAktiverRundgang, warteAufAnker, wenigBewegung } from './stand';
 
 /**
@@ -62,6 +66,7 @@ function Fuehrung({ rundgang, vonSelbst, probe }: { rundgang: Rundgang; vonSelbs
   const karteRef = useRef<HTMLDivElement>(null);
   // Leeres Formular (`oeffne.neu`): danach zurück, wo die Person war – angelegt wird nichts.
   const zurueckNach = useRef<string | null>(null);
+  const benutzer = useKontoOptional()?.ich.id;
 
   // Seite öffnen, dann prüfen, welche Ziele es gibt; Schritte ohne sichtbares Ziel fallen weg.
   useEffect(() => {
@@ -71,45 +76,20 @@ function Fuehrung({ rundgang, vonSelbst, probe }: { rundgang: Rundgang; vonSelbs
       if (aus) return;
       // Nichts zu öffnen: statt der Schritte ein Satz (`ersatz`).
       if (vorher === 'ersatz') {
-        setSchritte([
-          {
-            schritt: {
-              schluessel: 'ersatz',
-              ziel: [],
-              fuer: 'lesen',
-              titel: rundgang.titel,
-              text: rundgang.ersatz ?? t('entdecken.fuehrung.ersatz'),
-            },
-            anker: null,
-          },
-        ]);
+        setSchritte([{ schritt: ersatzSchritt(rundgang), anker: null }]);
         return;
       }
       zurueckNach.current = vorher;
-      const liste: Ziel[] = [];
-      for (const s of rundgang.schritte) {
-        if (!s.ziel.length) {
-          liste.push({ schritt: s, anker: null });
-          continue;
-        }
-        const z = await warteAufAnker(s.ziel, liste.length ? 600 : 2500);
-        if (z) liste.push({ schritt: s, anker: z.anker });
-        else
-          console.debug(
-            `Rundgang „${rundgang.schluessel}“: Schritt „${s.schluessel}“ übersprungen – kein Ziel sichtbar (${s.ziel.join(', ')}).`,
-          );
-      }
+      // Erst die Schriftgröße (#1737), bevor der Rundgang Text zeigt – nur beim ersten von selbst gestarteten auf dem Gerät.
+      const liste = await sichtbareSchritte(rundgang, schriftSchritt(benutzer, vonSelbst));
       if (aus) return;
-      if (!liste.length) {
-        beendeRundgang(null);
-        return;
-      }
-      setSchritte(liste);
+      if (!liste) beendeRundgang(null);
+      else setSchritte(liste);
     })();
     return () => {
       aus = true;
     };
-  }, [rundgang, probe]);
+  }, [rundgang, probe]); // eslint-disable-line react-hooks/exhaustive-deps -- benutzer und vonSelbst stehen beim Start fest
 
   // Dialog öffnen; beim Schließen den Fokus zurückgeben.
   useEffect(() => {
@@ -167,11 +147,17 @@ function Fuehrung({ rundgang, vonSelbst, probe }: { rundgang: Rundgang; vonSelbs
   const s = aktuell.schritt;
   const text = schmal && s.textHandy ? s.textHandy : s.text;
   const zumEntwurf = probeImEigenenFenster(probe);
+  // Die Frage nach der Schrift (#1737) gilt als beantwortet, sobald die Person sie verlässt – wie auch immer.
+  const schriftGesehen = () => s.schluessel === SCHRIFT_SCHRITT && benutzer && merkeSchriftGefragt(benutzer);
   const ende = (stand: 'gesehen' | 'spaeter') => {
+    schriftGesehen();
     beendeRundgang(stand);
     nachDemEnde(zumEntwurf, zurueckNach.current);
   };
-  const weiter = () => (letzter ? ende('gesehen') : setNr(nr + 1));
+  const weiter = () => {
+    schriftGesehen();
+    return letzter ? ende('gesehen') : setNr(nr + 1);
+  };
   const zurueck = () => setNr(Math.max(0, nr - 1));
 
   // Tab bleibt im Dialog (auch in Browsern, die den Fokus aus einem modalen Dialog herauslassen).
@@ -190,10 +176,7 @@ function Fuehrung({ rundgang, vonSelbst, probe }: { rundgang: Rundgang; vonSelbs
     }
   };
 
-  const rand = 6;
-  const licht: CSSProperties | undefined = rechteck
-    ? { left: rechteck.left - rand, top: rechteck.top - rand, width: rechteck.width + rand * 2, height: rechteck.height + rand * 2 }
-    : undefined;
+  const licht = rechteck ? lichtFuer(rechteck) : undefined;
   const karte = lageDerKarte(rechteck, schmal, karteRef.current?.offsetHeight ?? 240);
 
   return (
@@ -207,23 +190,26 @@ function Fuehrung({ rundgang, vonSelbst, probe }: { rundgang: Rundgang; vonSelbs
         ende(vonSelbst ? 'spaeter' : 'gesehen');
       }}
       onKeyDown={taste}>
-      {licht && <div className="rg-licht" style={licht} aria-hidden="true" />}
+      {licht && (
+        <div className={`rg-licht${licht.klein ? ' klein' : ''}`} style={licht.lage} aria-hidden="true">
+          {/* Kurzer Puls bei jedem Schritt (#1738); mit „Bewegung reduzieren“ ohne (entdecken.css). */}
+          <span key={nr} className="rg-puls" />
+        </div>
+      )}
       <div ref={karteRef} className="rg-karte" style={karte}>
         <p className="ueber rg-kopf">
           <span>{t('entdecken.fuehrung.titel', { titel: rundgang.titel })}</span>
           <span>{t('entdecken.fuehrung.schritt', { nr: nr + 1, anzahl: schritte.length })}</span>
         </p>
-        <div className="rg-inhalt" aria-live="polite">
-          <h2 id={`${id}-t`} className="h3">
-            {s.titel}
-          </h2>
-          {s.bild === 'dreiteilung' && <DreiteilungBild schmal={schmal} />}
-          <div id={`${id}-x`}>
-            <p>{text}</p>
-            <SchrittZusatz s={s} />
-            {letzter && rundgang.ende && <p className="rg-ende">{rundgang.ende}</p>}
-          </div>
-        </div>
+        <SchrittInhalt
+          id={id}
+          s={s}
+          text={text}
+          schmal={schmal}
+          benutzer={benutzer}
+          ortSichtbar={!!licht?.klein}
+          ende={letzter ? rundgang.ende : undefined}
+        />
         <div className="rg-knoepfe">
           <div className="rg-neben">
             {vonSelbst && (
@@ -251,6 +237,36 @@ function Fuehrung({ rundgang, vonSelbst, probe }: { rundgang: Rundgang; vonSelbs
       </div>
     </dialog>
   );
+}
+
+const ersatzSchritt = (rundgang: Rundgang): RundgangSchritt => ({
+  schluessel: 'ersatz',
+  ziel: [],
+  fuer: 'lesen',
+  titel: rundgang.titel,
+  text: rundgang.ersatz ?? t('entdecken.fuehrung.ersatz'),
+});
+
+/**
+ * Schritte, deren Ziel sichtbar ist (oder die keins haben), samt der Frage nach der Schrift vorweg. `null`, wenn vom
+ * Rundgang selbst nichts übrig bleibt – dann startet er gar nicht, auch nicht mit der Frage.
+ */
+async function sichtbareSchritte(rundgang: Rundgang, schrift: RundgangSchritt | null): Promise<Ziel[] | null> {
+  const liste: Ziel[] = [];
+  for (const s of rundgang.schritte) {
+    if (!s.ziel.length) {
+      liste.push({ schritt: s, anker: null });
+      continue;
+    }
+    const z = await warteAufAnker(s.ziel, liste.length ? 600 : 2500);
+    if (z) liste.push({ schritt: s, anker: z.anker });
+    else
+      console.debug(
+        `Rundgang „${rundgang.schluessel}“: Schritt „${s.schluessel}“ übersprungen – kein Ziel sichtbar (${s.ziel.join(', ')}).`,
+      );
+  }
+  if (!liste.length) return null;
+  return schrift ? [{ schritt: schrift, anker: null }, ...liste] : liste;
 }
 
 /**
@@ -344,12 +360,42 @@ function zielInDenBlick(el: Element, schmal: boolean, kartenHoehe: number) {
   if (r.bottom > unten - kartenHoehe - 8 && r.top < unten) el.scrollIntoView({ block: 'start', behavior });
 }
 
-/** Unter dem Text eines Schritts: Satz für Personen ohne Verwaltungsrecht, Ort für Screenreader, Verweis ins Handbuch. */
-function SchrittZusatz({ s }: { s: RundgangSchritt }) {
+/** Titel, Bild und Text eines Schritts; beim Schritt der Schriftgröße (#1737) der Umschalter. */
+function SchrittInhalt(p: {
+  id: string;
+  s: RundgangSchritt;
+  text: string;
+  schmal: boolean;
+  benutzer: string | undefined;
+  ortSichtbar: boolean;
+  ende?: string;
+}) {
+  const { id, s } = p;
+  return (
+    <div className="rg-inhalt" aria-live="polite">
+      <h2 id={`${id}-t`} className="h3">
+        {s.titel}
+      </h2>
+      {s.bild === 'dreiteilung' && <DreiteilungBild schmal={p.schmal} />}
+      <div id={`${id}-x`}>
+        <p>{p.text}</p>
+        {s.schluessel === SCHRIFT_SCHRITT && p.benutzer && <SchriftFrage benutzer={p.benutzer} />}
+        <SchrittZusatz s={s} ortSichtbar={p.ortSichtbar} />
+        {p.ende && <p className="rg-ende">{p.ende}</p>}
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Unter dem Text eines Schritts: Satz für Personen ohne Verwaltungsrecht, Ort, Verweis ins Handbuch. Den Ort („Das Logo
+ * steht oben links.“) hören sonst nur Screenreader; bei kleinen Zielen steht er sichtbar da (#1738).
+ */
+function SchrittZusatz({ s, ortSichtbar }: { s: RundgangSchritt; ortSichtbar: boolean }) {
   return (
     <>
       {s.sonstVerwalten && <p>{s.sonstVerwalten}</p>}
-      {s.ort && <p className="sr">{s.ort}</p>}
+      {s.ort && <p className={ortSichtbar ? 'rg-ort' : 'sr'}>{s.ort}</p>}
       {s.handbuch && <HandbuchVerweis verweis={s.handbuch} />}
     </>
   );

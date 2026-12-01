@@ -15,7 +15,9 @@ Besuchst du eine Seite zum ersten Mal, zeigt dir ein kurzer Rundgang direkt an d
 
 ![Erster Schritt des Rundgangs durch die Ablage](bilder/rundgang.png)
 
-Jeder Schritt hebt die Stelle hervor, um die es geht; der Rest der Seite ist so lange abgedunkelt. Du kannst dabei nichts versehentlich ändern. Die Karte mit dem Text bleibt an ihrem Platz – am Rechner unten in der Mitte, am Handy unten über dem Assistenten –, nur die Hervorhebung wandert. Nur wenn die Karte eine Stelle verdecken würde, etwa die Leiste mit **Mappe speichern** am Handy, rückt sie gerade so weit nach oben, dass die Stelle frei bleibt.
+Jeder Schritt hebt die Stelle hervor, um die es geht; der Rest der Seite ist so lange abgedunkelt. Du kannst dabei nichts versehentlich ändern. Die Karte mit dem Text bleibt an ihrem Platz – am Rechner unten in der Mitte, am Handy unten über dem Assistenten –, nur die Hervorhebung wandert. Nur wenn die Karte eine Stelle verdecken würde, etwa die Leiste mit **Mappe speichern** am Handy, rückt sie gerade so weit nach oben, dass die Stelle frei bleibt. Kleine Stellen wie das Logo bekommen eine runde, etwas größere Hervorhebung, die kurz pulsiert, und die Karte sagt dazu, wo sie stehen (etwa „Das Logo steht oben links.“). Hast du in deinem Betriebssystem „Bewegung reduzieren“ eingestellt, pulsiert nichts.
+
+**Schriftgröße zuerst:** Startet auf einem Gerät zum ersten Mal ein Rundgang von selbst, fragt Ablago vorher: *Wie gut kannst du die Schrift lesen?* Du wählst klein, normal oder groß; die Wahl wirkt sofort, auch auf den Rundgang. Mit **Weiter** geht es los. Ablago fragt auf diesem Gerät danach nicht wieder; ändern kannst du die Größe jederzeit unter [Mein Konto → Darstellung](profil.md).
 
 - **Weiter** und **Zurück** blättern, **Fertig** im letzten Schritt schließt den Rundgang.
 - **Überspringen** beendet ihn – er erscheint dann nicht wieder von selbst.

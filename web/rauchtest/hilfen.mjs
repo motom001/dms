@@ -251,12 +251,22 @@ export async function archivfassungAblegen(sha, pdf) {
  * optionen.neustart: Pfade, bei denen eine abgelehnte Verbindung erwartet ist, weil Ablago gerade neu startet.
  * optionen.timeout: eigene Zeitgrenze in ms (Vorgabe und höchstens 120 s).
  * optionen.geraet: eigener Kontext statt Desktop oder Handy (z. B. TABLET_HOCH, #1292).
+ * optionen.schriftFrage: Frage nach der Schriftgröße vor dem ersten Rundgang zeigen (#1737). Sonst gilt sie in jedem
+ *   frischen Kontext als schon beantwortet – die übrigen Rundgänge sollen so viele Schritte haben wie im Browser danach.
  * Nicht als Fehler zählen:
  *   - „Failed to load resource“ in der Konsole: Chromium meldet so jede Antwort ab 400 – die prüft der Test selbst
  *     (mit den erwarteten Ausnahmen);
  *   - net::ERR_ABORTED: abgebrochene Anfragen (Seitenwechsel, Download abgebrochen) und Antworten ohne gelesenen
  *     Inhalt (z. B. 204 auf einen Merker) meldet Chromium so, obwohl Ablago geantwortet hat.
  */
+/** Im Browser (#1737): `dms:schrift-gefragt:<benutzer>` liest sich als gesetzt – die Frage erscheint nicht. */
+function schriftFrageBeantwortet() {
+  const lies = Storage.prototype.getItem;
+  Storage.prototype.getItem = function (schluessel) {
+    return String(schluessel).startsWith('dms:schrift-gefragt:') ? '1' : lies.call(this, schluessel);
+  };
+}
+
 export function rauchtest(name, optionen, ablauf) {
   test(name, { timeout: Math.min(optionen.timeout ?? 120_000, 120_000) }, async (t) => {
     if (!optionen.einrichtung && !bereit) {
@@ -299,6 +309,7 @@ export function rauchtest(name, optionen, ablauf) {
       else fehler.push(`Knopf (#1210): ${f.art} „${f.text}“ auf ${f.pfad}`);
     });
     await k.addInitScript(knopfWaechter);
+    if (!optionen.schriftFrage) await k.addInitScript(schriftFrageBeantwortet);
     if (optionen.als) {
       const c = await sitzung(optionen.als);
       const i = c.indexOf('=');

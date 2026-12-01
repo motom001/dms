@@ -176,6 +176,26 @@ export function leseSchrift(benutzer: string): Schrift {
   }
   return 'normal';
 }
+/**
+ * Schriftgröße beim ersten Rundgang auf einem Gerät angeboten (#1737)? Gilt als gefragt, sobald die Person dort schon
+ * eine Größe gewählt hat oder die Frage weitergeklickt hat. Ohne Speicher im Browser: nicht fragen (sonst bei jedem Laden).
+ */
+const gefragtSchluessel = (benutzer: string) => `dms:schrift-gefragt:${benutzer}`;
+export function schriftGefragt(benutzer: string): boolean {
+  try {
+    return localStorage.getItem(schriftSchluessel(benutzer)) !== null || localStorage.getItem(gefragtSchluessel(benutzer)) !== null;
+  } catch {
+    return true;
+  }
+}
+export function merkeSchriftGefragt(benutzer: string) {
+  try {
+    localStorage.setItem(gefragtSchluessel(benutzer), '1');
+  } catch {
+    /* egal */
+  }
+}
+
 export function setzeSchrift(benutzer: string, s: Schrift) {
   try {
     localStorage.setItem(schriftSchluessel(benutzer), s);
