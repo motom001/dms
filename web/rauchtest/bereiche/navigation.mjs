@@ -1,3 +1,4 @@
+// Reihenfolge im Gesamtlauf (#1775): 280
 /**
  * Rauchtests: Navigation – Assistent immer an derselben Stelle (#1283), schlankes Benutzermenü und „Meine Meldungen“
  * (#1331), erster Rundgang mit sechstem Schritt und Karte an festem Platz (#1300, #1301), Weg zurück aus „Mein Konto“

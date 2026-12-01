@@ -16,6 +16,37 @@ permissions:
   contents: read
 
 jobs:
+  # Schnelle Regeln zuerst (#1777): Release-Schnipsel, Bestandslisten, Formatierung der geänderten Dateien, Reihenfolge
+  # der Rauchtest-Bereiche – in rund einer Minute, damit ein PR nicht erst nach 25 Minuten an einer Formsache scheitert.
+  # Dasselbe Skript wie lokal `npm run pruefen`. Läuft parallel zu den anderen Jobs; „pruefen“ wartet auch auf ihn.
+  regeln:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: package.json
+      # Basis ist der erste Elternteil des Merge-Refs (das aktuelle main), nicht die Basis beim letzten Push: Sonst
+      # zählen Schnipsel mit, die inzwischen auf main gekommen sind (Fund Entwicklung 08.11.2026, #952).
+      - name: Basis bestimmen
+        id: basis
+        run: |
+          git fetch -q --depth=2 origin "$GITHUB_SHA"
+          echo "sha=$(git rev-parse HEAD^1)" >> "$GITHUB_OUTPUT"
+      - name: Tests der Werkzeuge
+        run: |
+          node --test .github/werkzeuge/version.test.mjs
+          node --test .github/werkzeuge/regeln.test.mjs
+      - run: npm ci --no-audit --no-fund --ignore-scripts
+      # Dependabot bringt keinen Schnipsel mit (ausgenommen wie bisher); die übrigen Regeln gelten auch für ihn.
+      - name: Regeln
+        env:
+          OHNE_SCHNIPSEL: ${{ github.event.pull_request.user.login == 'dependabot[bot]' && '1' || '' }}
+          BASIS: ${{ steps.basis.outputs.sha }}
+        run: node .github/werkzeuge/regeln.mjs "$BASIS"
+
   # Server-Tests in drei Teilen parallel (#1056): Jeder Teil hat seine eigene PostgreSQL und seinen IMAP-Testserver;
   # `node --test --test-shard` verteilt die Testdateien fest. Die Quarantäne (#900) wertet jeder Teil für sich aus.
   tests:
@@ -102,7 +133,7 @@ jobs:
         env:
           TEST_DATABASE_URL: postgres://dms:dms@localhost:5432/dms_test
 
-  # Alles außer den Server-Tests (#1056): Release-Notiz, Sicherheitslücken, Typen, Tests von Oberfläche und Gemeinsamem (#1282), Bau, Rauchtests – parallel zu „tests“.
+  # Alles außer den Server-Tests (#1056): Sicherheitslücken, Typen, Tests von Oberfläche und Gemeinsamem (#1282), Bau, Rauchtests – parallel zu „tests“.
   # Die Rauchtests legen ihre Datenbank im PostgreSQL dieses Jobs an.
   rauchtests:
     runs-on: ubuntu-latest
@@ -125,18 +156,7 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version-file: package.json
-      # Genau die Versionen aus package-lock.json (#215).
-      # Versionsnummer erst beim Merge (#952): Wer das Programm ändert, bringt genau einen Schnipsel
-      # docs/releases/neu/<name>.md mit („art: patch|minor|keine“). Dependabot ist ausgenommen.
-      - name: Release-Notiz
-        if: github.event_name == 'pull_request' && github.event.pull_request.user.login != 'dependabot[bot]'
-        # Basis ist der erste Elternteil des Merge-Refs (das aktuelle main), nicht die Basis beim letzten Push: Sonst
-        # zählen Schnipsel mit, die inzwischen auf main gekommen sind (Fund Entwicklung 08.11.2026, #952).
-        run: |
-          git fetch -q --depth=2 origin "$GITHUB_SHA"
-          BASIS=$(git rev-parse HEAD^1)
-          node --test .github/werkzeuge/version.test.mjs
-          node .github/werkzeuge/version.mjs pruefen "$BASIS"
+      # Genau die Versionen aus package-lock.json (#215). Die Release-Notiz prüft seit #1777 der Job „regeln“.
       - run: npm ci --no-audit --no-fund
       # Bekannte Sicherheitslücken in den Abhängigkeiten, die im Image landen (#215): ab „hoch“ schlägt die Prüfung fehl.
       - name: Sicherheitslücken in Abhängigkeiten
@@ -382,20 +402,22 @@ jobs:
           retention-days: 7
 
   # Sammel-Job (#1056): Der Name „pruefen“ ist Pflichtprüfung im Ruleset „main schützen“, und „version“/„image“ warten
-  # auf ihn. Grün nur, wenn alle Teile der Tests und die Rauchtests (auch mit zwei Prozessen) grün sind.
+  # auf ihn. Grün nur, wenn die Regeln (#1777), alle Teile der Tests und die Rauchtests (auch mit zwei Prozessen) grün sind.
   pruefen:
     runs-on: ubuntu-latest
-    needs: [tests, rauchtests, rauchtests-zwei-prozesse]
+    needs: [regeln, tests, rauchtests, rauchtests-zwei-prozesse]
     if: always()
     steps:
       - name: Alle Teile grün?
         env:
+          # „regeln“ läuft nur im Pull Request (#1777); auf main gilt übersprungen als erfüllt.
+          REGELN: ${{ needs.regeln.result }}
           TESTS: ${{ needs.tests.result }}
           RAUCHTESTS: ${{ needs.rauchtests.result }}
           ZWEI: ${{ needs.rauchtests-zwei-prozesse.result }}
         run: |
-          echo "tests: $TESTS · rauchtests: $RAUCHTESTS · zwei Prozesse: $ZWEI"
-          [ "$TESTS" = success ] && [ "$RAUCHTESTS" = success ] && [ "$ZWEI" = success ]
+          echo "regeln: $REGELN · tests: $TESTS · rauchtests: $RAUCHTESTS · zwei Prozesse: $ZWEI"
+          { [ "$REGELN" = success ] || [ "$REGELN" = skipped ]; } && [ "$TESTS" = success ] && [ "$RAUCHTESTS" = success ] && [ "$ZWEI" = success ]
 
   # Stil und Abhängigkeiten (#899), parallel zu „pruefen“: Prettier (#1280), ESLint (mit Typinformation) und dependency-cruiser.
   # Bestand steht in eslint-suppressions.json bzw. .dependency-cruiser-known-violations.json und meldet sich nicht;
@@ -641,7 +663,7 @@ jobs:
       # Einrichtungsskript für den Raspberry Pi (#578); shellcheck ist auf den GitHub-Rechnern vorinstalliert.
       - name: Einrichtungsskript prüfen
         if: matrix.plattform == 'linux/amd64'
-        run: shellcheck deploy/image/einstieg.sh deploy/image/start-hilfen.sh deploy/image/ablago-als.sh deploy/image/werkzeug-grenzen.sh deploy/raspberry-pi/einrichten.sh .github/werkzeuge/update-test.sh .github/werkzeuge/stabil-pruefen.sh .github/werkzeuge/stabil-pruefen.test.sh .github/werkzeuge/stabil-bisher.sh .github/werkzeuge/stabil-auswahl.sh .github/werkzeuge/pr-labels.sh .github/werkzeuge/apk-versionen-vergleichen.sh .github/werkzeuge/apk-versionen-vergleichen.test.sh .github/werkzeuge/apt-pakete.sh .github/werkzeuge/apt-pakete.test.sh .github/werkzeuge/apt-spiegel.sh
+        run: shellcheck deploy/image/einstieg.sh deploy/image/start-hilfen.sh deploy/image/ablago-als.sh deploy/image/werkzeug-grenzen.sh deploy/raspberry-pi/einrichten.sh .github/werkzeuge/update-test.sh .github/werkzeuge/stabil-pruefen.sh .github/werkzeuge/stabil-pruefen.test.sh .github/werkzeuge/stabil-bisher.sh .github/werkzeuge/stabil-auswahl.sh .github/werkzeuge/pr-labels.sh .github/werkzeuge/apk-versionen-vergleichen.sh .github/werkzeuge/apk-versionen-vergleichen.test.sh .github/werkzeuge/apt-pakete.sh .github/werkzeuge/apt-pakete.test.sh .github/werkzeuge/apt-spiegel.sh .github/werkzeuge/main-rot.sh
       # dms-komplett (#208): Ablago und PostgreSQL in einem Container – auf beiden Architekturen.
       - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:

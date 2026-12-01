@@ -5,6 +5,7 @@
 - **Node.js 26** (LTS) und npm
 - **Docker** (für PostgreSQL 18; oder eine eigene PostgreSQL-Installation)
 - optional **poppler-utils** für die Textebene von PDFs, Vorschaubilder und Schwärzen (die Texterkennung ist ein Paket, siehe [Pakete mit Code](pakete-code.md#texterkennung))
+- **qpdf** und **poppler-utils** für alle Tests (Debian/Ubuntu: `sudo apt install qpdf poppler-utils`, macOS: `brew install qpdf poppler`). Fehlt eines, überspringen die Tests, die es brauchen, lokal mit Hinweis (#1779); in der CI fehlt nie etwas.
 - optional **Python 3** mit `mkdocs-material` für die Handbücher
 
 ## Projekt holen und starten
@@ -53,10 +54,14 @@ deploy/vorlagen-probe.sh dms                           # NAS-Vorlagen mit dem sc
 | `npm run test:datei -w server -- test/<datei>.test.ts` | eine einzelne Testdatei, ebenso mit `-w web` oder `--prefix shared`; im Ordner `web` gleichwertig `node --import tsx --import ./test/lader.mjs --test test/<datei>.test.ts`. Der Lader `web/test/lader.mjs` lässt Tests Module der Oberfläche laden, die CSS importieren (`*.css?raw`, `*.module.css`) – ohne ihn scheitern diese Tests mit „Unknown file extension .css“. Die Skripte des Servers laden `server/test/schnell.ts` (#1358): schnelle scrypt-Parameter, damit Tests mit Passwörtern nicht länger laufen; ohne ihn (etwa `node --import tsx --test …` direkt) gelten die Parameter des Betriebs – richtig, nur langsamer |
 | `TEST_DATABASE_URL=postgres://… npm test` | zusätzlich die Tests gegen PostgreSQL – jede Testdatei legt daneben ihre eigene Datenbank an (siehe unten); die Rolle braucht das Recht, Datenbanken anzulegen |
 | `npm run typecheck` | TypeScript für `shared`, `server` und `web` |
-| `npm run lint`, `npm run lint:abh` | ESLint und Abhängigkeiten prüfen – siehe [Stil und Abhängigkeiten](stil.md) |
+| `npm run pruefen` | die schnellen Regeln eines Pull Requests in rund einer Minute (#1777): Release-Schnipsel, Bestandslisten, Formatierung der geänderten Dateien, Reihenfolge der Rauchtest-Bereiche – dasselbe Skript wie der Job „regeln“ in der CI |
+| `npm run lint`, `npm run lint:abh` | ESLint (nur Fehler) und Abhängigkeiten prüfen – siehe [Stil und Abhängigkeiten](stil.md); `npm run lint:hinweise` zeigt dazu die Komplexitäts-Hinweise (#1779) |
+| `npm run rauchtest -- <bereich>` | einen Bereich der [Rauchtests](#rauchtests-der-oberflache) lokal: Testbau, frisches Ablago, Playwright – alles in einem Befehl (#1779); ohne Bereich alle |
 | `npm run build` | Oberfläche und Server bauen wie im Image |
 
 Die CI auf GitHub führt all das aus, dazu die [Rauchtests der Oberfläche](#rauchtests-der-oberflache), baut beide Images (`dms`, `dms-komplett`) für amd64 und arm64, nimmt die Screenshots der Handbücher auf und prüft die Oberfläche in iPhone-Größe.
+
+<span id="main-ist-rot"></span>**main ist rot (#1772):** Ein Pull Request muss vor dem Merge nicht auf dem neuesten Stand von `main` sein. So können zwei grüne Pull Requests zusammen `main` rot machen, und alle offenen erben den Fehler. Schlägt „Prüfen und Image bauen“ auf `main` fehl, legt der Workflow „main ist rot“ deshalb ein Issue an (oder ergänzt das offene) und schließt es, sobald `main` wieder grün ist. Die Regel dazu: Wer den Fehler verursacht hat, behebt ihn sofort – geht das nicht rasch, wird der Pull Request zurückgenommen (Revert), und der Fix kommt danach als neuer Pull Request.
 
 ### Tests mit PostgreSQL: eigene Datenbank
 
@@ -106,6 +111,8 @@ Playwright steht mit fester Version in `web/rauchtest/package.json` und hat dort
 Für einen zweiten Lauf Ablago beenden, die Datenwurzel und die Datenbank `dms_rauchtest` löschen (oder `DB_NAME` ändern). Bei einem Fehler liegt ein Bild der Seite in `rauchtest-fehler/` (in der CI als Artefakt `rauchtest-fehler`).
 
 <span id="ein-bereich-allein"></span>**Ein Bereich allein (#1234):** `web/rauchtest/rauchtest.mjs` startet nur die Einrichtung und danach die Bereiche unter `web/rauchtest/bereiche/` in fester Reihenfolge. Jeder Bereich bindet die Einrichtung selbst zuerst ein (Assistent und die Daten aus `vorbereiten()`) und läuft so auch allein gegen ein frisch gestartetes Ablago, z. B. `node web/rauchtest/bereiche/werkbank-post.mjs` mit denselben Variablen wie oben – das dauert Sekunden bis wenige Minuten statt einer Viertelstunde. Im Gesamtlauf teilen sich alle Bereiche ein Ablago: Ein Test verlässt sich deshalb nicht darauf, was ein anderer Bereich angelegt oder geändert hat; Daten, die er braucht, legt `vorbereiten()` an oder er selbst. Schlägt ein Bereich nur im Gesamtlauf fehl, hängt er am Zustand eines früheren – dann genau das beheben. Für einen weiteren Bereich danach Ablago neu starten, mit leerer Datenwurzel und ohne die Datenbank `dms_rauchtest`. Nicht `node --test` über den Ordner: Das startet die Dateien parallel gegen dasselbe Ablago.
+
+<span id="neuer-bereich"></span>**Ein neuer Bereich (#1775):** eine neue Datei unter `web/rauchtest/bereiche/`, deren erste Zeile `// Reihenfolge im Gesamtlauf (#1775): <Zahl>` ist. `rauchtest.mjs` findet die Bereiche selbst und startet sie nach dieser Zahl, kleinere zuerst; es gibt keine gemeinsame Liste, an der sich zwei Pull Requests stoßen. Die Zahlen stehen in Zehnerschritten, ein neuer Bereich nimmt eine freie Zahl an der Stelle, an der er im Ablauf stehen soll. Eine fehlende oder doppelte Zahl meldet `npm run pruefen`. Lokal startet `npm run rauchtest -- <bereich>` einen Bereich mit allem, was er braucht (Testbau, frisches Ablago mit eigener Datenbank, Playwright); `--ohne-bau` überspringt den Bau.
 
 <span id="zwei-prozesse"></span>**Mit zwei Prozessen (QS-Runde 11/2026):** `web/rauchtest/zwei-prozesse.mjs` ist eine schnelle Teilmenge (Einrichtung, Start und Suche, Werkbank, Post, Erwähnen; etwa eine Minute) für ein Ablago mit `DMS_PROZESSE=2`. Sie prüft zuerst, dass wirklich zwei Prozesse laufen; danach geht jede Anfrage reihum an einen davon, und was einer schreibt, muss der andere sehen. In der CI läuft sie im eigenen Job `rauchtests-zwei-prozesse` parallel zum vollen Lauf, der bei `DMS_PROZESSE=1` bleibt. Lokal: Ablago mit `DMS_PROZESSE=2` frisch starten, dann `node web/rauchtest/zwei-prozesse.mjs` mit denselben Variablen wie oben.
 

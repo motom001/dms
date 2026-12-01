@@ -1,3 +1,4 @@
+// Reihenfolge im Gesamtlauf (#1775): 160
 /**
  * Rauchtests: Suche in Werkbank-Listen (#978, #994), gleichbedeutende Wörter (#992), Suche und Volltext aufgeräumt (#1189,
  * #1190, #1191), Vorschaubild der Archivfassung (#1216), Zeitgrenze der Texterkennung (#1550).

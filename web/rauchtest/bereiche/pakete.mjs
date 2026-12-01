@@ -1,3 +1,4 @@
+// Reihenfolge im Gesamtlauf (#1775): 30
 /**
  * Rauchtests: Werkbank → Pakete ohne Internet: Katalog und Pakete als Attrappe (#1167, #1168, #1047, #1048).
  * Allein starten (frisch gestartetes Ablago, siehe rauchtest.mjs): node web/rauchtest/bereiche/pakete.mjs [fehlerordner] [musterordner]

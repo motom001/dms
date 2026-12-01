@@ -1,3 +1,4 @@
+// Reihenfolge im Gesamtlauf (#1775): 110
 /**
  * Rauchtests: Dokument übernehmen und Verweisfelder – Wege, die den gemeinsamen Zustand ändern (Post wird zur Mappe).
  * Allein starten (frisch gestartetes Ablago, siehe rauchtest.mjs): node web/rauchtest/bereiche/dokument-uebernehmen.mjs [fehlerordner] [musterordner]

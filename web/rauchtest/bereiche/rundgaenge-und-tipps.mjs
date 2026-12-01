@@ -1,3 +1,4 @@
+// Reihenfolge im Gesamtlauf (#1775): 240
 /**
  * Rauchtests: Werkbank → Rundgänge (#941) und Tipps (#942).
  * Allein starten (frisch gestartetes Ablago, siehe rauchtest.mjs): node web/rauchtest/bereiche/rundgaenge-und-tipps.mjs [fehlerordner] [musterordner]

@@ -1,3 +1,4 @@
+// Reihenfolge im Gesamtlauf (#1775): 10
 /**
  * Rauchtests: Werkbank-Übersicht nach der Einrichtung – ein Hinweis „Empfohlene Pakete“ (#1511), Hinweise ohne
  * „Neu laden“ aktuell (#1513) und die Karte „Was Ablago darf“ (#1562). Läuft direkt nach der Einrichtung (ohne Pakete).

@@ -1,3 +1,4 @@
+// Reihenfolge im Gesamtlauf (#1775): 60
 /**
  * Rauchtest (#1619): Ein Paket ruft über den Paket-Läufer wirklich einen Dienst im Netz ab – im Betriebsmodus des
  * Läufers (gebautes Ablago, Berechtigungsmodell von Node mit `--permission`). Seit Node 25 sperrt das Modell ohne

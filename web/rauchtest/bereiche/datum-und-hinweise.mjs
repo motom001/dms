@@ -1,3 +1,4 @@
+// Reihenfolge im Gesamtlauf (#1775): 380
 /**
  * Rauchtests des Oberflächen-Bündels KW48 (Teil 2): Kalender nach der Lage-Regel der Menüs, auch am rechten Rand
  * (#1556, #1532), Datumsfeld nur mit Monat (#1722), Symbolsuche mit gleichbedeutenden Wörtern (#1548), Betrag mit zwei Nachkommastellen (#1608), kein

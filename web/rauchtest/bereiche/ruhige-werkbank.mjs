@@ -1,3 +1,4 @@
+// Reihenfolge im Gesamtlauf (#1775): 310
 /**
  * Rauchtests der QS-Runde 11/2026 für Navigation und Werkbank: ruhige Zahlen (#1287, Leitsatz 9), Werkbank-Übersicht
  * zweigeteilt (#1284), kleine Funde der Abnahme (#1271), ruhige Zeile des Verwaltungsmodus (#1252), Anlegen-Knöpfe mit

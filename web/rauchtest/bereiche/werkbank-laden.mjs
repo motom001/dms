@@ -1,3 +1,4 @@
+// Reihenfolge im Gesamtlauf (#1775): 260
 /**
  * Rauchtests: Werkbank, während Listen und Einstellungen noch laden (#1418) – ein neuer Nummernkreis und eine neue
  * Stempel-Vorlage behalten ihre Eingaben, wenn die Liste nachlädt (wie das neue Postfach seit #1409); die Leiste zeigt

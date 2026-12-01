@@ -1,3 +1,4 @@
+// Reihenfolge im Gesamtlauf (#1775): 350
 /**
  * Rauchtests für die Werkbank am Handy, Teil 2 (#1291): Die Handgriffe für unterwegs sind am Handy voll bedienbar –
  * alle Felder erreichbar, Tippflächen ab 44 px, nichts breiter als der Bildschirm, Ergebnis am Knopf –, Rückfragen bei

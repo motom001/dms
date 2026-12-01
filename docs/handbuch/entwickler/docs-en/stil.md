@@ -56,7 +56,7 @@ The settings are in `eslint.config.js` (flat config, ESLint 10). The basis is th
 
 Lengths are counted without blank lines and comments – explanations in the code should cost nothing.
 
-- **Two thresholds for complexity:** in ESLint, a rule has only one level. `ablago/komplexitaet-hinweis` is the same `complexity` rule again, with 15 as a warning; CI shows the warnings only for the files a pull request changes, as an annotation on the line. The custom rules are in `.github/werkzeuge/eslint-ablago.mjs`.
+- **Two thresholds for complexity:** in ESLint, a rule has only one level. `ablago/komplexitaet-hinweis` is the same `complexity` rule again, with 15 as a warning; CI shows the warnings only for the files a pull request changes, as an annotation on the line. Locally `npm run lint` shows errors only; `npm run lint:hinweise` shows the warnings (#1779). The custom rules are in `.github/werkzeuge/eslint-ablago.mjs`.
 - **Route files (`*.routen.ts`, #960):** each handler is measured on its own. Only the outer registration function is exempt – an exported top-level function that registers the handlers. If the routes are a list at module level, each handler counts on its own anyway.
 - **Tests (`server/test/`, `web/test/`, `shared/test/`):** without `max-lines` and `max-lines-per-function`, otherwise the same rules. `test()`, `describe()` and `it()` from `node:test` do not count as "not awaited".
 - **Tool scripts** (`.github/werkzeuge/*.mjs`, `server/test/*.mjs`, `web/test/*.mjs`, `web/rauchtest/**/*.mjs`): only ESLint's basic rules, without type information; the smoke tests additionally with `max-lines` 700 per file (#1234). For the styles, `npm run lint:farben` limits every CSS file under `web/src/` to 400 lines, also without blank lines and comments.

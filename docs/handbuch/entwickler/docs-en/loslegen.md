@@ -5,6 +5,7 @@
 - **Node.js 26** (LTS) and npm
 - **Docker** (for PostgreSQL 18; or your own PostgreSQL installation)
 - optionally **poppler-utils** for the text layer of PDFs, thumbnails and redacting (text recognition is a package, see [Packages with code](pakete-code.md#texterkennung))
+- **qpdf** and **poppler-utils** for all tests (Debian/Ubuntu: `sudo apt install qpdf poppler-utils`, macOS: `brew install qpdf poppler`). If one is missing, the tests that need it are skipped locally with a note (#1779); in CI nothing is ever missing.
 - optionally **Python 3** with `mkdocs-material` for the manuals
 
 ## Fetching and starting the project { #projekt-holen-und-starten }
@@ -53,10 +54,14 @@ Apart from `deploy/komplett/start.sh`, `deploy/` is excluded from the Docker bui
 | `npm run test:datei -w server -- test/<file>.test.ts` | a single test file, likewise with `-w web` or `--prefix shared`; in the `web` folder equivalently `node --import tsx --import ./test/lader.mjs --test test/<file>.test.ts`. The loader `web/test/lader.mjs` lets tests load interface modules that import CSS (`*.css?raw`, `*.module.css`) – without it these tests fail with “Unknown file extension .css”. The server's scripts load `server/test/schnell.ts` (#1358): fast scrypt parameters so that tests with passwords don't take longer; without it (e.g. `node --import tsx --test …` directly) the production parameters apply – correct, just slower |
 | `TEST_DATABASE_URL=postgres://… npm test` | additionally the tests against PostgreSQL – every test file creates its own database next to it (see below); the role needs the right to create databases |
 | `npm run typecheck` | TypeScript for `shared`, `server` and `web` |
-| `npm run lint`, `npm run lint:abh` | check ESLint and dependencies – see [Style and dependencies](stil.md) |
+| `npm run pruefen` | the quick rules of a pull request in about a minute (#1777): release snippet, baseline lists, formatting of the changed files, order of the smoke test areas – the same script as the job “regeln” in CI |
+| `npm run lint`, `npm run lint:abh` | check ESLint (errors only) and dependencies – see [Style and dependencies](stil.md); `npm run lint:hinweise` also shows the complexity hints (#1779) |
+| `npm run rauchtest -- <area>` | one area of the [smoke tests](#rauchtests-der-oberflache) locally: test build, fresh Ablago, Playwright – all in one command (#1779); without an area all of them |
 | `npm run build` | build interface and server as in the image |
 
 CI on GitHub runs all of this plus the [smoke tests of the interface](#rauchtests-der-oberflache), builds both images (`dms`, `dms-komplett`) for amd64 and arm64, records the manuals' screenshots and checks the interface at iPhone size.
+
+<span id="main-ist-rot"></span>**main is red (#1772):** A pull request does not have to be up to date with `main` before it is merged. So two green pull requests together can turn `main` red, and every open one inherits the failure. When “Prüfen und Image bauen” fails on `main`, the workflow “main ist rot” therefore opens an issue (or adds to the open one) and closes it as soon as `main` is green again. The rule: whoever caused the failure fixes it right away – if that cannot be done quickly, the pull request is reverted and the fix follows as a new pull request.
 
 ### Tests with PostgreSQL: own database { #tests-mit-postgresql-eigene-datenbank }
 
@@ -106,6 +111,8 @@ Playwright is pinned in `web/rauchtest/package.json` with its own lockfile (#127
 For a second run, stop Ablago and delete the data root and the database `dms_rauchtest` (or change `DB_NAME`). If a test fails, a picture of the page is in `rauchtest-fehler/` (in CI as the artefact `rauchtest-fehler`).
 
 <span id="ein-bereich-allein"></span>**One area on its own (#1234):** `web/rauchtest/rauchtest.mjs` only starts the setup and then the areas under `web/rauchtest/bereiche/` in a fixed order. Every area includes the setup first itself (wizard and the data from `vorbereiten()`) and so also runs on its own against a freshly started Ablago, e.g. `node web/rauchtest/bereiche/werkbank-post.mjs` with the same variables as above – that takes seconds to a few minutes instead of a quarter of an hour. In the full run all areas share one Ablago: a test therefore does not rely on what another area created or changed; data it needs is created by `vorbereiten()` or by the test itself. If an area only fails in the full run, it depends on the state of an earlier one – then fix exactly that. For another area afterwards, restart Ablago with an empty data root and without the database `dms_rauchtest`. Do not use `node --test` on the folder: it starts the files in parallel against the same Ablago.
+
+<span id="neuer-bereich"></span>**A new area (#1775):** a new file under `web/rauchtest/bereiche/` whose first line is `// Reihenfolge im Gesamtlauf (#1775): <number>`. `rauchtest.mjs` finds the areas itself and starts them by this number, smaller first; there is no shared list for two pull requests to collide on. The numbers go in steps of ten; a new area takes a free number at the place where it belongs in the run. `npm run pruefen` reports a missing or duplicate number. Locally `npm run rauchtest -- <area>` starts one area with everything it needs (test build, fresh Ablago with its own database, Playwright); `--ohne-bau` skips the build.
 
 <span id="zwei-prozesse"></span>**With two processes (QA round 11/2026):** `web/rauchtest/zwei-prozesse.mjs` is a quick subset (setup, start and search, workbench, post, mentions; about one minute) for an Ablago with `DMS_PROZESSE=2`. It first checks that two processes really run; after that every request goes to one of them in turn, and what one writes the other must see. In CI it runs in its own job `rauchtests-zwei-prozesse` in parallel to the full run, which stays at `DMS_PROZESSE=1`. Locally: start a fresh Ablago with `DMS_PROZESSE=2`, then `node web/rauchtest/zwei-prozesse.mjs` with the same variables as above.
 

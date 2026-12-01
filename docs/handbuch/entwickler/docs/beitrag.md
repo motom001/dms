@@ -1,12 +1,21 @@
 # Beitrag einreichen
 
+## Erster Beitrag in 30 Minuten
+
+1. **Voraussetzungen** aus [Loslegen](loslegen.md#voraussetzungen) installieren: Node.js 26, Docker (für PostgreSQL), `qpdf` und `poppler-utils`.
+2. **Holen und starten:** `git clone`, `npm install`, `docker compose up -d db`, dann `npm run dev` – Ablago läuft unter http://localhost:5173.
+3. **Ein Issue aussuchen:** am besten eines mit dem Label `good first issue`, das schon `freigegeben` ist. Im Issue kurz sagen, dass du es übernimmst.
+4. **Einen Branch anlegen** und ändern. Die Begriffe im Code sind deutsch; das [Wörterbuch für Entwickler](woerterbuch.md) nennt zu jedem das englische Wort.
+5. **Prüfen:** `npm run pruefen` (eine Minute: Release-Schnipsel, Formatierung, Bestandslisten), dann `npm test -w server` oder nur die betroffene Testdatei, `npm run typecheck` und `npm run lint`. Für Änderungen an der Oberfläche `npm run rauchtest -- <bereich>`.
+6. **Pull Request** öffnen – die Punkte unten zeigen, was dazugehört.
+
 ## Vor dem Pull Request
 
 - Das Issue trägt das Label **`freigegeben`**.
 - **Leitplanken eingehalten** ([Was jeder Beitrag einhält](index.md#was-jeder-beitrag-einhalt)): kein neuer Weg nach draußen ohne ausdrückliche Zustimmung und ohne Zeile in [Wege nach draußen](nach-draussen.md#wege-nach-draussen), keine Telemetrie, nichts von fremden Servern, offene Formate im Export, keine heimliche Änderung bei Updates.
 - Ein eigener Branch, z. B. `abwesenheit-vertreter`, von aktuellem `main`.
 - **Tests** für das Neue, im Arbeitsspeicher und, wo Daten gespeichert werden, auch gegen PostgreSQL.
-- `npm test` und `npm run typecheck` laufen lokal durch, `npm run lint` und `npm run lint:abh` melden keine Fehler. Bestehende Verstöße stehen in einer Liste, die nicht wachsen darf – umtragen ja, hinzufügen nein ([Stil und Abhängigkeiten](stil.md#bestand)).
+- `npm run pruefen` ist grün (#1777), `npm test` und `npm run typecheck` laufen lokal durch, `npm run lint` und `npm run lint:abh` melden keine Fehler. Bestehende Verstöße stehen in einer Liste, die nicht wachsen darf – umtragen ja, hinzufügen nein ([Stil und Abhängigkeiten](stil.md#bestand)).
 - **Keine neue Abhängigkeit ohne Begründung:** Wer ein npm-Paket unter `dependencies` oder ein Alpine-Paket im `Dockerfile` ergänzt, beantwortet in der PR-Beschreibung die Fragen unter [Abhängigkeiten](abhaengigkeiten.md). Die Prüfung im PR weist darauf hin.
 - **Handbuch** angepasst, wo sich etwas Sichtbares ändert: Benutzer-, Administrator- oder Installationshandbuch. Neue ?-Symbole brauchen einen Eintrag in `shared/src/hilfe.ts`.
 - **Englisches Handbuch** mitgepflegt (#730): Jedes Handbuch hat neben `docs/` den Ordner `docs-en/` mit derselben Gliederung. Wer eine deutsche Seite ändert, ändert die englische mit – oder vermerkt im Pull Request, dass die Übersetzung noch fehlt. `python3 docs/handbuch/werkzeuge/anker.py en` trägt die deutschen Anker in neue englische Überschriften ein, `--pruefen` meldet Seiten, deren Gliederung abweicht.

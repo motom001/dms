@@ -22,6 +22,13 @@
  * .github/werkzeuge/ausnahmen-zaehlen.mjs). Das Abhängigkeitsbild fürs Entwicklerhandbuch: `npm run abhaengigkeitsbild`.
  */
 /**
+ * Namen je Zeile (#1776): Ein neuer Eintrag ist eine neue Zeile an seiner Stelle im Alphabet – zwei Pull Requests ändern
+ * so nicht dieselbe Zeile. Ergibt das Muster `a|b|c`.
+ */
+function namen(text) {
+  return text.trim().split(/\s+/).join('|');
+}
+/**
  * Dateien, die bis #1278 (Schritt 4a) direkt in server/src/ lagen und jetzt in ihrem Ordner liegen, aber noch keine Tür
  * haben: je Ordner ihre Namen (ohne .ts). Für die Regeln gelten sie wie vorher eine Datei direkt in server/src/: Jeder
  * darf sie direkt einbinden (`fachordner` prüft für sie nicht „nur über index.ts“), sie selbst binden ein, was sie
@@ -31,51 +38,235 @@
  * sicherung/wiederherstellung-*, erkennung/erkennung-*, export/vollexport-*), stehen mit ihr hier.
  */
 const OHNE_TUER = {
-  anmeldung: 'anmeldesperre|zweifaktor|passkeys|oidc|apischluessel|passwort',
+  anmeldung: namen(`
+    anmeldesperre
+    apischluessel
+    oidc
+    passkeys
+    passwort
+    zweifaktor
+  `),
   aufgaben: 'aufgabenmail',
   ausgang: 'ausgabe',
-  automatisierung: 'automatisierung-aussen|automatisierung-karten|automatisierung-werkbank',
+  automatisierung: namen(`
+    automatisierung-aussen
+    automatisierung-karten
+    automatisierung-werkbank
+  `),
   beispiele: 'beispiele|beispielablage',
-  dateien:
-    'dateispeicher|hochladen|verkleinern|schwaerzen|dateiumwandlung|archivfassung|entsperren|ersatzschriften|vorschau|pdfanzeige|pdfseiten|graubild|ordner|speicherplatz',
-  datenbank: 'db|anbindung|anmeldeverfahren|mandant|erweiterungen|sperrverbindung|poolmessung|messung|pg-version',
+  dateien: namen(`
+    archivfassung
+    dateispeicher
+    dateiumwandlung
+    entsperren
+    ersatzschriften
+    graubild
+    hochladen
+    ordner
+    pdfanzeige
+    pdfseiten
+    schwaerzen
+    speicherplatz
+    verkleinern
+    vorschau
+  `),
+  datenbank: namen(`
+    anbindung
+    anmeldeverfahren
+    db
+    erweiterungen
+    mandant
+    messung
+    pg-version
+    poolmessung
+    sperrverbindung
+  `),
   datenschutz: 'abruf|auskunft',
-  demo: 'demo|demo-dokumente|demo-text|zufall',
+  demo: namen(`
+    demo
+    demo-dokumente
+    demo-text
+    zufall
+  `),
   dienst: 'dienst|bauteile',
-  einrichtung: 'einrichtung|einrichtungscode|einrichtungsdatei|einrichtungsmodus|startmodus|startfehler|dienstbenutzer',
-  einstellungen: 'einstellungen|region|betrieb',
+  einrichtung: namen(`
+    dienstbenutzer
+    einrichtung
+    einrichtungscode
+    einrichtungsdatei
+    einrichtungsmodus
+    startfehler
+    startmodus
+  `),
+  einstellungen: namen(`
+    betrieb
+    einstellungen
+    region
+  `),
   entdecken: 'entdecken|entdecken-werkbank',
   ereignisse: 'ereignisse',
-  erkennung:
-    'erkennung|klassifizierung|klassifizierung-wege|gelerntes|vorberechnung|erechnung|erkennung-hilfen|erkennung-basis|erkennung-positionen|erkennung-abgleich|erkennung-post|codes',
-  export:
-    'export|vollexport|vollexport-pruefsummen|exportordner|vollexport-quelle|vollexport-formate|vollexport-schreiben|vollexport-verwaltung|vollexport-lauf|vollexport-tabellen|vollexport-ablage',
-  formate: 'xlsx|zip|xml|schriftstueck',
-  geheimnisse: 'geheimnisse|geheimnis-sperre|tresor',
-  grundlagen: 'fehler|grenzen|uebergaenge|netzadressen',
-  http: 'http|routen|koepfe|proxy|ueberlast',
+  erkennung: namen(`
+    codes
+    erechnung
+    erkennung
+    erkennung-abgleich
+    erkennung-basis
+    erkennung-hilfen
+    erkennung-positionen
+    erkennung-post
+    gelerntes
+    klassifizierung
+    klassifizierung-wege
+    vorberechnung
+  `),
+  export: namen(`
+    export
+    exportordner
+    vollexport
+    vollexport-ablage
+    vollexport-formate
+    vollexport-lauf
+    vollexport-pruefsummen
+    vollexport-quelle
+    vollexport-schreiben
+    vollexport-tabellen
+    vollexport-verwaltung
+  `),
+  formate: namen(`
+    schriftstueck
+    xlsx
+    xml
+    zip
+  `),
+  geheimnisse: namen(`
+    geheimnis-sperre
+    geheimnisse
+    tresor
+  `),
+  grundlagen: namen(`
+    fehler
+    grenzen
+    netzadressen
+    uebergaenge
+  `),
+  http: namen(`
+    http
+    koepfe
+    proxy
+    routen
+    ueberlast
+  `),
   konten: 'konto-repo',
-  lasttest: 'lasttestmodus|speicherart|protokollsammlung|abfragestatistik|prozessgruppen',
+  lasttest: namen(`
+    abfragestatistik
+    lasttestmodus
+    protokollsammlung
+    prozessgruppen
+    speicherart
+  `),
   loeschen: 'baum',
   mail: 'mail|mailsuche',
   mappen: 'aufkleber|erwaehnungen',
-  notfall: 'notfall|notfallcode|notfallblatt|notfallqr',
-  oberflaeche: 'oberflaeche|designs|hilfe|auslieferer',
-  pakete: 'katalogsignatur|projektschluessel|lizenztexte|paketpruefung|umwandlung',
-  post: 'postfach|postfach-typen|postfach-anhaenge|postfach-oauth|imap|eingangsordner|fotostapel',
-  protokoll: 'protokoll|nachweisjournal|alleprozesse|debugmodus',
-  prozesse: 'prozesse|aufteilung|auftrag|beenden|hintergrund|werkzeugdienst|werkzeugverbindung|werkzeuggrenzen|werkzeugprotokoll',
-  sicherung:
-    'sicherung|sicherung-entfernt|sicherungsformat|datenbankabzug|wiederherstellung|sicherung-hilfen|sicherung-basis|sicherung-anlegen|sicherung-extern|wiederherstellung-hilfen|wiederherstellung-basis|wiederherstellung-ausfuehren|wiederherstellung-einspielen|betriebsangaben|erste-sicherung',
-  sprache: 'sprache|sprachpakete|sprachwahl|uebersetzung',
+  notfall: namen(`
+    notfall
+    notfallblatt
+    notfallcode
+    notfallqr
+  `),
+  oberflaeche: namen(`
+    auslieferer
+    designs
+    hilfe
+    oberflaeche
+  `),
+  pakete: namen(`
+    katalogsignatur
+    lizenztexte
+    paketpruefung
+    projektschluessel
+    umwandlung
+  `),
+  post: namen(`
+    eingangsordner
+    fotostapel
+    imap
+    postfach
+    postfach-anhaenge
+    postfach-oauth
+    postfach-typen
+  `),
+  protokoll: namen(`
+    alleprozesse
+    debugmodus
+    nachweisjournal
+    protokoll
+  `),
+  prozesse: namen(`
+    aufteilung
+    auftrag
+    beenden
+    hintergrund
+    prozesse
+    werkzeugdienst
+    werkzeuggrenzen
+    werkzeugprotokoll
+    werkzeugverbindung
+  `),
+  sicherung: namen(`
+    betriebsangaben
+    datenbankabzug
+    erste-sicherung
+    sicherung
+    sicherung-anlegen
+    sicherung-basis
+    sicherung-entfernt
+    sicherung-extern
+    sicherung-hilfen
+    sicherungsformat
+    wiederherstellung
+    wiederherstellung-ausfuehren
+    wiederherstellung-basis
+    wiederherstellung-einspielen
+    wiederherstellung-hilfen
+  `),
+  sprache: namen(`
+    sprache
+    sprachpakete
+    sprachwahl
+    uebersetzung
+  `),
   suche: 'fragen|vektoren',
-  system: 'system|systemlast|externmessung|fehlermeldungen|konsole',
+  system: namen(`
+    externmessung
+    fehlermeldungen
+    konsole
+    system
+    systemlast
+  `),
   volltext: 'paketvolltext|texterkennung',
   wartung: 'wartung',
-  webdav: 'webdav|webdav-baum|webdav-hilfen|webdav-basis|webdav-ordner|webdav-methoden',
-  werkbank: 'verwaltung|verwaltungsbereiche|meldungen|werkbankzahlen|dateien-pruefplan',
+  webdav: namen(`
+    webdav
+    webdav-basis
+    webdav-baum
+    webdav-hilfen
+    webdav-methoden
+    webdav-ordner
+  `),
+  werkbank: namen(`
+    dateien-pruefplan
+    meldungen
+    verwaltung
+    verwaltungsbereiche
+    werkbankzahlen
+  `),
   zeitplan: 'zeitplan|streuung',
-  zwischenspeicher: 'zaehlerspeicher|lesespeicher|kurzzustand|zwischenspeicher',
+  zwischenspeicher: namen(`
+    kurzzustand
+    lesespeicher
+    zaehlerspeicher
+    zwischenspeicher
+  `),
 };
 /** Alle Dateien ohne Tür als ein Muster: Pfad ab server/src/ ohne .ts. */
 const LOSE = Object.entries(OHNE_TUER)
@@ -90,8 +281,21 @@ const LOSE_DATEI = `^server/src/(?:${LOSE})\\.ts$`;
  * hinein). Diese Module binden selbst keinen Dienst und keinen Fachbereich ein. Wie alle Dateilisten unten als Pfad ab
  * server/src/ ohne .ts (#1278: früher direkt in server/src/).
  */
-const BASIS =
-  'datenbank/db|protokoll/protokoll|sprache/sprache|einstellungen/einstellungen|dateien/dateispeicher|zwischenspeicher/zaehlerspeicher|zwischenspeicher/lesespeicher|zwischenspeicher/kurzzustand|grundlagen/fehler|grundlagen/grenzen|grundlagen/netzadressen|geheimnisse/geheimnis-sperre|protokoll/nachweisjournal';
+const BASIS = namen(`
+  dateien/dateispeicher
+  datenbank/db
+  einstellungen/einstellungen
+  geheimnisse/geheimnis-sperre
+  grundlagen/fehler
+  grundlagen/grenzen
+  grundlagen/netzadressen
+  protokoll/nachweisjournal
+  protokoll/protokoll
+  sprache/sprache
+  zwischenspeicher/kurzzustand
+  zwischenspeicher/lesespeicher
+  zwischenspeicher/zaehlerspeicher
+`);
 /**
  * Basis als Ordner (#1278): das Repo – Schnittstelle in repo/index.ts, PostgreSQL in repo/pg/, Arbeitsspeicher in
  * repo/speicher/. Von außen nur über diese drei index.ts (`repo-nur-ueber-index`); wie die Basis bindet es selbst
@@ -113,11 +317,36 @@ const BASIS_ORDNER = 'repo';
  * geheimnisse.ts, die PDF-Stelle, den Arbeiter-Pool und die Werkzeuge oben ein.
  */
 const WERKZEUGE = {
-  dateien:
-    'datenbank/messung|suche/vektoren|dateien/hochladen|dateien/verkleinern|dateien/dateiumwandlung|dateien/archivfassung|dateien/entsperren|volltext/paketvolltext|dateien/ersatzschriften',
-  ausgang: 'dateien/pdfseiten|dateien/graubild|dateien/schwaerzen|ausgang/ausgabe|export/export|formate/xlsx|formate/zip|mail/mail',
-  datenschutz:
-    'loeschen/baum|formate/schriftstueck|datenschutz/auskunft|export/vollexport|datenschutz/abruf|anmeldung/passwort|geheimnisse/tresor',
+  dateien: namen(`
+    dateien/archivfassung
+    dateien/dateiumwandlung
+    dateien/entsperren
+    dateien/ersatzschriften
+    dateien/hochladen
+    dateien/verkleinern
+    datenbank/messung
+    suche/vektoren
+    volltext/paketvolltext
+  `),
+  ausgang: namen(`
+    ausgang/ausgabe
+    dateien/graubild
+    dateien/pdfseiten
+    dateien/schwaerzen
+    export/export
+    formate/xlsx
+    formate/zip
+    mail/mail
+  `),
+  datenschutz: namen(`
+    anmeldung/passwort
+    datenschutz/abruf
+    datenschutz/auskunft
+    export/vollexport
+    formate/schriftstueck
+    geheimnisse/tresor
+    loeschen/baum
+  `),
   ordner: 'pdf|arbeit',
 };
 
@@ -154,8 +383,18 @@ const TECHNIK = ['http', 'pdf', 'arbeit', 'laeufer', BASIS_ORDNER, 'start'];
  */
 const UEBER_DEM_DIENST = {
   ordner: ['pakete/verwaltung', 'pakete/erstellung', 'automatisierung/motor'],
-  dateien:
-    'dienst/dienst|pakete/katalogsignatur|pakete/projektschluessel|entdecken/entdecken|entdecken/entdecken-werkbank|pakete/lizenztexte|zeitplan/zeitplan|system/system|aufgaben/aufgabenmail|automatisierung/automatisierung-werkbank',
+  dateien: namen(`
+    aufgaben/aufgabenmail
+    automatisierung/automatisierung-werkbank
+    dienst/dienst
+    entdecken/entdecken
+    entdecken/entdecken-werkbank
+    pakete/katalogsignatur
+    pakete/lizenztexte
+    pakete/projektschluessel
+    system/system
+    zeitplan/zeitplan
+  `),
 };
 const UNTERORDNER = UEBER_DEM_DIENST.ordner.join('|');
 /**
@@ -163,7 +402,13 @@ const UNTERORDNER = UEBER_DEM_DIENST.ordner.join('|');
  * jeden Ordner seiner Schicht.
  */
 const NACHBARN = {
-  konten: 'anmeldung/anmeldesperre|konten/konto-repo|anmeldung/zweifaktor|anmeldung/passkeys|anmeldung/oidc',
+  konten: namen(`
+    anmeldung/anmeldesperre
+    anmeldung/oidc
+    anmeldung/passkeys
+    anmeldung/zweifaktor
+    konten/konto-repo
+  `),
 };
 const MIT_NACHBARN = Object.keys(NACHBARN).join('|');
 
