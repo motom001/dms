@@ -12,7 +12,7 @@ The first yardstick is **Lena**: no IT background, she knows folders and her ban
 - **Middle:** the overview, the list of what is there.
 - **Right:** look at and edit the single item. This is where you finish.
 - Anyone using Ablago always knows: **start on the left, work through to the right, finish on the right.**
-- This applies in the filing, in the workbench and in My account. Filing and workbench use the same component (`Dreiteilung`).
+- This applies in the filing, in the workbench and in My account. Filing and workbench use the same component (`Dreiteilung`); My account still has two columns and is to follow it.
 - On a phone the three columns become steps one after another, with Back.
 
 **Three levels, not four.** The group is on the left, its subcategories or entries in the middle, the setting itself on the right. If a list sits *inside* a group, a fourth level threatens (group → mailboxes → mailbox → setting). Then:
@@ -49,7 +49,7 @@ Workbench groups are named after what you want to get done (setting up the filin
 ### 6 · Who we write for: the personas { #personas }
 
 - For every topic, go back to the [personas](personas.md): For whom? Does it go too far? Turn it back? Keep the focus or shift it on purpose?
-- Does Lena understand every word on her path without explanation? Classify new terms before the release: everyday word, with explanation, or technical term. Avoid technical terms on her path or always explain them.
+- Does Lena understand every word on her path without explanation? Classify new terms before the release: everyday word, with explanation, or technical term. Avoid technical terms on her path or always explain them. When in doubt, try it out with people without an IT background.
 - Terms have to fit Lena **and** a business.
 
 ### 7 · Consistent patterns { #muster }
@@ -83,6 +83,7 @@ Administering is a right of a person, split by the areas of the workbench ([Who 
 - The server checks the same as the interface, on every route, with a test. Hiding a page is no protection.
 - Whatever leads to all data by a detour carries the mark "Gives access to all data".
 - API and console follow the same rules.
+- At least one person always keeps full administration; emergency access remains.
 
 ### 11 · Think of tips and tours in every client { #tipps-und-rundgaenge }
 
@@ -93,7 +94,7 @@ Ablago can do a lot. People should get to know it **along the way and at their o
 - **Only what the person can use:** tips and steps depend on rights, installed packages and enabled functions. Jonas gets no workbench tips.
 - **Everyday language, not release notes:** "Did you know? You can …" or "New: …", at most two sentences, terms from the glossary, addressing the user as "you".
 - **Short:** a tour shows the most important places, not everything. At most eight steps.
-- **Data, not code:** tips and tours are descriptive files (YAML) with **fixed anchor points** instead of HTML IDs. Sharpening them is a small patch. Packages bring both along.
+- **Data, not code:** tips and tours are descriptive files (YAML) with **fixed anchor points** instead of HTML IDs. Sharpening them is a small patch. Packages bring both along. Administrators adapt tips or write their own tips and tours and pass them on in a package of their own.
 - **New functions:** every visible new function brings its tip in the same pull request. Existing tips and tours that a change would make wrong are updated or removed in the same pull request.
 - **Merging:** at every review ([checklist](#pruefliste), point 15) tips and tours that belong together by topic are merged, so that many small tips do not turn into a long list.
 - **No telemetry:** what someone has seen or hidden stays in their own Ablago or on the device.
@@ -131,8 +132,8 @@ A usability review happens on request, not on a fixed schedule. Before version 1
 11. **Help icons:** Do they lead to the right place in terms of content?
 12. **Screenshots in the handbook:** Do they still show the current interface?
 13. **Size of the workbench:** How many entries are on the left? If it gets confusing, regroup.
-14. **Terms from Lena's view:** Does she understand every word on her path without explanation?
-15. **Tips and tours:** Do they still point to the right place and fit the rights? Does every client offer them where it makes sense? Can tips or tours that belong together by topic be merged ([principle 11](#tipps-und-rundgaenge))?
+14. **Terms from Lena's view:** Does she understand every word on her path without explanation? Comprehension test with people without an IT background.
+15. **Tips and tours:** Does every visible new function have its tip? Do they still point to the right place and fit the rights? Does every client offer them where it makes sense? Can tips or tours that belong together by topic be merged ([principle 11](#tipps-und-rundgaenge))?
 16. **Same things the same:** Are there two presentations of the same thing in the same client ([principle 13](#gleiches-gleich))?
 
 ### What is already checked automatically { #automatisch }

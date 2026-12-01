@@ -12,7 +12,7 @@ Prüfmaßstab Nr. 1 ist **Lena**: kein IT-Hintergrund, sie kennt Ordner und Bank
 - **Mitte:** Überblick, die Liste dessen, was es dort gibt.
 - **Rechts:** das Einzelne ansehen und bearbeiten. Hier ist man fertig.
 - Wer Ablago benutzt, weiß immer: **links anfangen, nach rechts durcharbeiten, rechts fertig.**
-- Das gilt in der Ablage, in der Werkbank und in Mein Konto. Ablage und Werkbank nutzen dieselbe Komponente (`Dreiteilung`).
+- Das gilt in der Ablage, in der Werkbank und in Mein Konto. Ablage und Werkbank nutzen dieselbe Komponente (`Dreiteilung`); Mein Konto ist noch zweispaltig und soll ihr folgen.
 - Am Handy werden die drei Bereiche zu Schritten nacheinander, mit Zurück.
 
 **Drei Ebenen statt vier.** Links steht die Gruppe, in der Mitte stehen ihre Unterkategorien oder Einträge, rechts die Einstellung selbst. Steckt eine Liste *in* einer Gruppe, droht eine vierte Ebene (Gruppe → Postfächer → Postfach → Einstellung). Dann gilt:
@@ -49,7 +49,7 @@ Die Gruppen der Werkbank heißen nach dem, was man erledigen will (Ablage aufbau
 ### 6 · Für wen wir schreiben: die Personas { #personas }
 
 - Bei jedem Thema zurück zu den [Personas](personas.md): Für wen? Geht es zu weit? Zurückdrehen? Fokus halten oder bewusst verschieben?
-- Versteht Lena jedes Wort auf ihrem Weg ohne Erklärung? Neue Begriffe vor dem Release einstufen: Alltagswort, mit Erklärung oder Fachwort. Fachwörter auf ihrem Weg vermeiden oder immer erklären.
+- Versteht Lena jedes Wort auf ihrem Weg ohne Erklärung? Neue Begriffe vor dem Release einstufen: Alltagswort, mit Erklärung oder Fachwort. Fachwörter auf ihrem Weg vermeiden oder immer erklären. Im Zweifel mit Menschen ohne IT-Hintergrund ausprobieren.
 - Begriffe müssen für Lena **und** einen Betrieb passen.
 
 ### 7 · Einheitliche Muster { #muster }
@@ -83,6 +83,7 @@ Verwalten ist ein Recht an einer Person, aufgeteilt nach den Bereichen der Werkb
 - Der Server prüft dasselbe wie die Oberfläche, auf jeder Route, mit Test. Eine Seite auszublenden ist kein Schutz.
 - Was auf Umwegen an alle Daten führt, trägt das Zeichen „Gibt Zugriff auf alle Daten“.
 - Schnittstelle und Konsole halten dieselben Regeln ein.
+- Mindestens eine Person behält immer die gesamte Verwaltung; der Notfallzugang bleibt.
 
 ### 11 · Tipps und Rundgänge in jedem Client mitdenken { #tipps-und-rundgaenge }
 
@@ -93,7 +94,7 @@ Ablago kann viel. Menschen sollen es **nebenbei und in Ruhe kennenlernen**, ohne
 - **Nur, was die Person nutzen kann:** Tipps und Schritte richten sich nach Rechten, installierten Paketen und eingeschalteten Funktionen. Jonas bekommt keine Werkbank-Tipps.
 - **Alltagssprache statt Release-Notiz:** „Wusstest du schon? Du kannst …“ bzw. „Neu: …“, höchstens zwei Sätze, Begriffe aus dem Glossar, Du-Form.
 - **Kurz:** Ein Rundgang zeigt die wichtigsten Stellen, nicht alles. Höchstens acht Schritte.
-- **Daten statt Code:** Tipps und Rundgänge sind beschreibende Dateien (YAML) mit **festen Ankerpunkten** statt HTML-IDs. Nachschärfen ist ein kleiner Patch. Pakete liefern beides mit.
+- **Daten statt Code:** Tipps und Rundgänge sind beschreibende Dateien (YAML) mit **festen Ankerpunkten** statt HTML-IDs. Nachschärfen ist ein kleiner Patch. Pakete liefern beides mit. Verwaltende passen Tipps an oder schreiben eigene Tipps und Rundgänge und geben sie mit einem eigenen Paket weiter.
 - **Neue Funktionen:** Jede sichtbare neue Funktion bringt ihren Tipp im selben Pull Request mit. Bestehende Tipps und Rundgänge, die durch eine Änderung falsch würden, zieht derselbe Pull Request mit oder streicht sie.
 - **Zusammenfassen:** Bei jeder Durchsicht ([Prüfliste](#pruefliste), Punkt 15) werden Tipps und Rundgänge, die thematisch zusammengehören, zusammengefasst, damit aus vielen kleinen Tipps keine lange Liste wird.
 - **Keine Telemetrie:** Was jemand gesehen oder ausgeblendet hat, bleibt in der eigenen Ablago bzw. auf dem Gerät.
@@ -131,8 +132,8 @@ Eine Durchsicht der Bedienbarkeit gibt es auf Zuruf, nicht nach festem Takt. Vor
 11. **Hilfe-Symbole:** Führen sie zur inhaltlich richtigen Stelle?
 12. **Bildschirmfotos im Handbuch:** Zeigen sie noch die aktuelle Oberfläche?
 13. **Umfang der Werkbank:** Wie viele Einträge stehen links? Wird es unübersichtlich, wird umgruppiert.
-14. **Begriffe aus Lenas Sicht:** Versteht sie jedes Wort auf ihrem Weg ohne Erklärung?
-15. **Tipps und Rundgänge:** Zeigen sie noch auf die richtige Stelle und passen sie zu den Rechten? Bietet jeder Client sie an, wo es sinnvoll ist? Lassen sich Tipps oder Rundgänge, die thematisch zusammengehören, zusammenfassen ([Grundsatz 11](#tipps-und-rundgaenge))?
+14. **Begriffe aus Lenas Sicht:** Versteht sie jedes Wort auf ihrem Weg ohne Erklärung? Verständnistest mit Menschen ohne IT-Hintergrund.
+15. **Tipps und Rundgänge:** Hat jede sichtbare neue Funktion ihren Tipp? Zeigen sie noch auf die richtige Stelle und passen sie zu den Rechten? Bietet jeder Client sie an, wo es sinnvoll ist? Lassen sich Tipps oder Rundgänge, die thematisch zusammengehören, zusammenfassen ([Grundsatz 11](#tipps-und-rundgaenge))?
 16. **Gleiches gleich:** Gibt es im selben Client für dieselbe Sache zwei Darstellungen ([Grundsatz 13](#gleiches-gleich))?
 
 ### Was schon automatisch geprüft wird { #automatisch }
