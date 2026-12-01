@@ -1,6 +1,6 @@
 # Welcome to Ablago {#willkommen-bei-ablago}
 
-Ablago organises your paperwork, at home or at work: contracts, invoices, payments, insurance policies, appliances – and the documents that go with them. This manual shows you how to work with it. What it is worth – with a small self-check – is described under [What is a DMS for?](wofuer.md).
+Ablago organises your paperwork, at home or at work: contracts, invoices, payments, insurance policies, appliances – and the documents that go with them. This manual shows you how to work with it. Everything Ablago can do is on one page under [What Ablago can do](kann.md). What it is worth – with a small self-check – is described under [What is a DMS for?](wofuer.md).
 
 ![The Library with views, list and an open folder](bilder/ablage.png)
 
@@ -12,7 +12,7 @@ In Ablago you don't sort files into a tree of directories. Instead there are **f
 - A folder has **tabs** – like the dividers in a cardboard folder: one with the details, one with the documents, one with everything that belongs to it.
 - Folders **link to each other**: an invoice belongs to a contract, the contract to a contract partner. From every folder you find everything connected to it – the local utility shows you its contracts and invoices without you filing anything twice.
 
-An administrator sets up which folder types exist and which details they have. You work in the **Library**.
+Whoever administers Ablago sets up which folder types exist and which details they have. You work in the **Library**.
 
 ## What you'll find here {#was-du-hier-findest}
 

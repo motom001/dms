@@ -14,7 +14,7 @@ In the list, each folder shows what needs to be done. In the folder itself, at t
 
 | Kind | When | How is it completed? |
 | --- | --- | --- |
-| **Doesn't fit** | An administrator has changed the folder type – e.g. a new required field –, and your folder no longer fits it. | Add or correct the marked details and save. Then it completes itself. |
+| **Doesn't fit** | Whoever administers Ablago has changed the folder type – e.g. a new required field –, and your folder no longer fits it. | Add or correct the marked details and save. Then it completes itself. |
 | **Mention** | Someone has mentioned you with **@** in a formatted text or a note – or one of your favourites (*Your favourite was mentioned*, if you chose "right away"). | Click **Done** in the notice. |
 | **Assigned** | Someone has given you something to do via **Folder ▾ → Assign task**. | Click **Done** in the notice. |
 | **Deadline** | A date in a folder is approaching, e.g. "Notice by 30.09.2027" – when and for whom is set by an automation. Next to it, it says how many days are left. | Click **Done**. If the date changes or is cleared, it completes itself. If the date repeats (e.g. yearly), Ablago suggests the next one: **Set date to …**. |
@@ -27,9 +27,9 @@ With "Doesn't fit", Ablago doesn't delete or change anything by itself; the affe
 
 ### Tasks without a recipient {#aufgaben-ohne-empfanger}
 
-If a task has no single recipient – such as post without **To** –, the administrators get it, plus one person the management has chosen for this. If that is you, such tasks appear under **To do** for you, and you complete them or pass them on like any other.
+If a task has no single recipient – such as post without **To** –, one person chosen in the workbench gets it; in administration mode everyone who administers Ablago sees it. If that is you, such tasks appear under **To do** for you, and you complete them or pass them on like any other.
 
-You may then also sometimes see the notice at the top **"Something needs attention for administration. Sign in as an administrator."** This concerns technical matters such as the backup. If you have the admin account, click **Sign in as administrator**. Otherwise let the person who administers Ablago know. The notice disappears as soon as everything is done.
+You may then also sometimes see the notice at the top **"Something is waiting for the administration."** This concerns technical matters such as the backup. If you may administer Ablago, click **Administer Ablago**. Otherwise let the person who administers Ablago know. The notice disappears as soon as everything is done.
 
 ## Assigning a task {#eine-aufgabe-vergeben}
 
@@ -37,9 +37,9 @@ To the right of a folder's title, next to the star, is the menu **Folder ▾**; 
 
 ![Assign task](bilder/aufgabe-vergeben.png)
 
-The task reaches the recipient straight away. Tasks always go to a user, not to a role – so it is clear who takes care of it. If the recipient may not read the folder under the [permissions](mappen.md#was-du-sehen-und-andern-darfst), Ablago asks first: "Jonas may not see this folder. The task reaches Jonas, but the folder doesn't. The admin will be informed." With **Assign anyway** it goes out, with **Cancel** it doesn't. You can't give permissions here – the administrator does that.
+The task reaches the recipient straight away. Tasks always go to a user, not to a role – so it is clear who takes care of it. If the recipient may not read the folder under the [permissions](mappen.md#was-du-sehen-und-andern-darfst), Ablago asks first: "Jonas may not see this folder. The task reaches Jonas, but the folder doesn't. The admin will be informed." With **Assign anyway** it goes out, with **Cancel** it doesn't. You can't give permissions here – whoever administers Ablago does that.
 
-If you see a **Folder you can't see** under "To do", you have a task on a folder you may not read. If someone gave it to you by hand, its text is shown. If it was created automatically, you only see "Task on a folder you may not see – ask Lena" and the due date – the same in the Daily summary. For a deadline the date is left out too, as it comes from the folder. When you open it, you can complete the task or pass it on to someone who may see the folder. If the administrator gives you read permission for the duration of the task, you can read the folder until the task is done or passed on.
+If you see a **Folder you can't see** under "To do", you have a task on a folder you may not read. If someone gave it to you by hand, its text is shown. If it was created automatically, you only see "Task on a folder you may not see – ask Lena" and the due date – the same in the Daily summary. For a deadline the date is left out too, as it comes from the folder. When you open it, you can complete the task or pass it on to someone who may see the folder. If whoever administers Ablago gives you read permission for the duration of the task, you can read the folder until the task is done or passed on.
 
 ## Remind { #erinnern }
 
@@ -49,9 +49,9 @@ Via **Folder ▾ → Remind** in a folder you have yourself – or someone else 
 
 ### Planned, follow-up and other templates { #geplant }
 
-"Assign task" and "Remind" are **automation templates**: small runs you apply to a folder. The administrators can set up more or get them from a package – the **Notifications** package, for example, brings **Follow-up**: one click, and in six months the folder is back in your "To do". Such templates appear in the **Folder ▾** menu below "Remind"; the small dialog asks exactly what the template needs. If it suggests a date (say "in 14 days"), the date field is already filled in – you can change it.
+"Assign task" and "Remind" are **automation templates**: small runs you apply to a folder. Whoever administers Ablago can set up more or get them from a package – the **Notifications** package, for example, brings **Follow-up**: one click, and in six months the folder is back in your "To do". Such templates appear in the **Folder ▾** menu below "Remind"; the small dialog asks exactly what the template needs. If it suggests a date (say "in 14 days"), the date field is already filled in – you can change it.
 
-Everything still to come on a folder is listed at the top under **Planned** – with date, for whom and which template. Once something has run, it disappears there; the folder history keeps what happened. A run always uses **your** rights as they are on the day itself: if by then you are deactivated or may no longer read the folder, it is shown as **paused**, and the administrators decide how to continue.
+Everything still to come on a folder is listed at the top under **Planned** – with date, for whom and which template. Once something has run, it disappears there; the folder history keeps what happened. A run always uses **your** rights as they are on the day itself: if by then you are deactivated or may no longer read the folder, it is shown as **paused**, and the administration decides how to continue.
 
 ## Month and year {#monat-und-jahr}
 
@@ -106,4 +106,4 @@ If someone has entered an [absence](profil.md#abwesenheit), it is shown in the s
 
 ## Daily summary {#tagliche-zusammenfassung}
 
-If you have open tasks, Ablago sends you the **Daily summary**: an email with the list and links to the folders – no email for every single task. The usual time is **on working days at 7 am**; you set the time and weekdays in your [profile under Notifications](profil.md#benachrichtigungen), where you can also unsubscribe. The email contains the titles of your folders and links to them and goes via the mail server your administrator has set up – the documents themselves are not included.
+If you have open tasks, Ablago sends you the **Daily summary**: an email with the list and links to the folders – no email for every single task. The usual time is **on working days at 7 am**; you set the time and weekdays in your [profile under Notifications](profil.md#benachrichtigungen), where you can also unsubscribe. The email contains the titles of your folders and links to them and goes via the mail server whoever administers your Ablago has set up – the documents themselves are not included.

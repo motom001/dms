@@ -61,6 +61,9 @@ describe('Prüfstand: Satz lesen (#1679)', () => {
     assert.equal(ps.satz.absenderMappe(satz, 'unbekannt'), null);
     assert.equal(ps.satz.typKennung(satz, 'rechnungen:rechnung'), 'rechnung_bestellung:rechnung');
     assert.deepEqual(ps.satz.noetigePakete(satz), ['basis', 'haus', 'rechnung_bestellung', 'vertraege']);
+    // E-Mails im Satz (#1746): dazu „Office und E-Mail“, das ihren Text liest.
+    const mitMail = { ...satz, dokumente: [...satz.dokumente, { ...satz.dokumente[0], datei: 'x/01-kuendigung.eml' }] };
+    assert.deepEqual(ps.satz.noetigePakete(mitMail), ['basis', 'haus', 'office_email', 'rechnung_bestellung', 'vertraege']);
   });
   it('Ungleichgewicht misst die häufigen Stücke des aufgefüllten Typs nicht', () => {
     const a = ps.cli.auswahl(satz, {}, 'vertraege:vertrag');

@@ -1,6 +1,6 @@
 # What Ablago may do
 
-Instead of asking separately for every package and every folder type, you decide **once** what Ablago may do. Ablago keeps to this in the server – even if someone bypasses the interface – and no longer asks each time within this limit.
+Instead of asking separately for every package and every folder type, you decide **once** what Ablago may do. Ablago keeps to this in the server – even if someone bypasses the interface – and during setup no longer asks each time within this limit. If you later install a new package with code in the workbench, the preview shows its permissions and you confirm them once with a tick – also within the limit. That way you know what each package may do.
 
 The card **What Ablago may do** is at the very top of the [workbench overview](uebersicht.md). It shows your two answers as two sentences. **Change …** shows the two questions; under the chosen answer there is one sentence on what it means, and below that "What this means for you". Only people with **Full administration** may change it; everyone who administers can see the card.
 

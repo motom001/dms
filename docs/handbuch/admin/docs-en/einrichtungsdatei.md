@@ -81,12 +81,12 @@ optionales:
 - `konto` is the person who sets up: they get "Full administration" and also work in the Library. You invite further people after the setup under Workbench → Users.
 - Without a list `pakete` Ablago chooses the packages in the wizard according to `darf` (see [What may Ablago do?](installation.md#was-darf-ablago)); `pakete: []` means "none". The wizard does not take over a package above the answer in `darf` without asking.
 - `optionales.beispiele: true` means: start with an example Library. Examples per package (`beispiele` under `pakete`) count the same.
-- **Files from version 0.191 and 0.192** are still loaded: the section `administrator` counts as `konto`. Ablago skips a section `erster-benutzer` with a notice – the first user no longer exists in the wizard. When saving, only `konto` is in the file.
+- **Older files** are still loaded: the section `administrator` counts as `konto`. Ablago skips a section `erster-benutzer` with a notice – the first user no longer exists in the wizard. When saving, only `konto` is in the file.
 - `nutzung` is the answer to "What will you use Ablago for?": `privat` (home), `beruflich` (work) or `beides` (both) ([Use](installation.md#nutzung)). `beruflich` and `beides` set the attribute [used for work](organisation.md#nutzung). Without it, the wizard asks.
 - `organisation` only exists with `beruflich` and `beides`: `name` is required, plus optionally `strasse`, `hausnummer`, `plz`, `ort`, `email` and `telefon`. "Set up now" creates your [own organisation](organisation.md) from it; the package `basis` must then be in the list.
 - `werkbank` is the [workbench level](uebersicht.md#werkbank-anpassen) for the whole installation: `einsteiger`, `haushalt`, `selbstaendig`, `organisation` (Business) or `alles`. If missing, the default for the use applies as before (Self-employed for work, otherwise Beginner).
 - `darf` sets [what Ablago may do](was-ablago-darf.md): `pakete` (`keine`, `vorlagen`, `lokal`, `netz`) and `selbst` (`nichts`, `vorschlag`, `alles`). Anything missing takes the default `lokal` and `vorschlag`. With `hoechstens`, a provider sets maximum values: higher answers can then not be chosen in Ablago, and the server rejects them. Maximum values only come from the file, not from the workbench.
-- **Files up to version 0.237** don't know `nutzung` yet and set the attribute with `optionales: beruflich: true`. Ablago still reads this; the wizard then suggests "Both" in the "Use" step. If both are in the file, they must match.
+- **Older files** don't know `nutzung` yet and set the attribute with `optionales: beruflich: true`. Ablago still reads this; the wizard then suggests "Both" in the "Use" step. If both are in the file, they must match.
 - A package's automations are keys with `true` (switched on) or `false` (off); if one is missing, it is switched on as in the wizard.
 
 ## References instead of passwords {#verweise-statt-passworter}

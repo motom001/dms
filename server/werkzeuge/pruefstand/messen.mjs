@@ -133,7 +133,9 @@ export async function messeDokument(api, bau, satz, d, o) {
     })
     .catch((x) => fehler.push(`klassifizieren: ${x.message}`));
   e.feldInfo = {};
-  e.felder = await felderMessen(api, bau, d, dokId, e.text.zeichen > 0, e.feldInfo).catch((x) => (fehler.push(`felder: ${x.message}`), {}));
+  // Eine XRechnung füllt Ablago auch ohne Volltext aus der E-Rechnung (#1746): immer fragen.
+  const mitText = e.text.zeichen > 0 || /\.xml$/i.test(d.datei);
+  e.felder = await felderMessen(api, bau, d, dokId, mitText, e.feldInfo).catch((x) => (fehler.push(`felder: ${x.message}`), {}));
   e.ms = Date.now() - start;
   await nachDemMessen(api, bau, d, { post: post.id, dokId, e, o });
   return e;

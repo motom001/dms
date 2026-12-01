@@ -2,9 +2,9 @@
 
 ## Ansichten
 
-Links stehen die **Ansichten**. Ganz oben stehen fest, jeweils mit einem Symbol: [Erweiterte Suche](#erweiterte-suche), [Start](startseite.md), [Zu erledigen](eingang.md), [Neue Post](post.md), deine [Favoriten](#favoriten) und der [Papierkorb](#papierkorb) (solange er an ist oder etwas darin liegt). Unter dem Trenner stehen die Ansichten, die ein Administrator eingerichtet hat – mit dem Symbol, das er gewählt hat, oder ohne – zum Beispiel *Vertrag*, *Rechnung*, *Vertragspartner* oder *Kündigung in den nächsten 12 Monaten*. Die Zahl dahinter sagt, wie viele Mappen die Ansicht gerade zeigt. Die Ablage wartet nicht auf die Zahlen: Bis sie da sind, steht an ihrer Stelle kurz „…“. Bei **Zu erledigen** und **Neue Post** steht die Zahl fett, solange dort etwas auf dich wartet; alle Zahlen stehen auch bei 0 da – leise grau. Dann ist die Liste wirklich leer.
+Links stehen die **Ansichten**. Ganz oben stehen fest, jeweils mit einem Symbol: [Erweiterte Suche](#erweiterte-suche), [Start](startseite.md), [Zu erledigen](eingang.md), [Neue Post](post.md), deine [Favoriten](#favoriten) und der [Papierkorb](#papierkorb) (solange er an ist oder etwas darin liegt). Unter dem Trenner stehen die Ansichten, die eingerichtet wurden – mit dem Symbol, das dafür gewählt hat, oder ohne – zum Beispiel *Vertrag*, *Rechnung*, *Vertragspartner* oder *Kündigung in den nächsten 12 Monaten*. Die Zahl dahinter sagt, wie viele Mappen die Ansicht gerade zeigt. Die Ablage wartet nicht auf die Zahlen: Bis sie da sind, steht an ihrer Stelle kurz „…“. Bei **Zu erledigen** und **Neue Post** steht die Zahl fett, solange dort etwas auf dich wartet; alle Zahlen stehen auch bei 0 da – leise grau. Dann ist die Liste wirklich leer.
 
-Ein Klick auf eine Ansicht zeigt ihre Mappen in der Liste. Welche Ansichten du siehst, kann ein Administrator festlegen; eine Ansicht, die für dich verborgen ist, fehlt samt ihrer Mappen auch in der Elternansicht. Mappen findest du trotzdem über die Suche, wenn du sie lesen darfst.
+Ein Klick auf eine Ansicht zeigt ihre Mappen in der Liste. Welche Ansichten du siehst, kann festlegen, wer Ablago verwaltet; eine Ansicht, die für dich verborgen ist, fehlt samt ihrer Mappen auch in der Elternansicht. Mappen findest du trotzdem über die Suche, wenn du sie lesen darfst.
 
 ![Ansichten als Baum: Finanzen mit Unteransichten](bilder/sichten-baum.png)
 
@@ -29,7 +29,7 @@ Auch die Liste ist am Handy kompakter: Die Kopfzeile passt in eine Zeile; gesuch
 - **Manche Ansichten filtern:** *Offene Rechnungen* zeigt nur Rechnungen, die noch nicht bezahlt sind. Werte wie „heute“ oder „du selbst“ rechnet Ablago bei jedem Öffnen neu – eine Ansicht *Kündigung in den nächsten 12 Monaten* ist also immer aktuell.
 - **Zeigt eine Ansicht mehrere Mappentypen**, stehen *Titel* und *Mappentyp* vorn, und es gibt keinen Knopf zum Anlegen. Neue Mappen legst du dann in der Ansicht des einzelnen Mappentyps an.
 
-Welche Ansichten es gibt, legt ein Administrator fest. Wünschst du dir eine, sag ihm Bescheid.
+Welche Ansichten es gibt, legt fest, wer Ablago verwaltet. Wünschst du dir eine, sag dort Bescheid.
 
 ## Die Liste
 
@@ -52,7 +52,7 @@ Zieh die Liste einfach am Griff zwischen Liste und Mappe breiter, oder klapp die
 
 ![Breite Liste als Tabelle](bilder/tabelle.png)
 
-Welche Angaben als Spalten erscheinen, legt der Administrator fest – je Mappentyp, und eine Ansicht kann eine eigene Auswahl zeigen (z. B. eine kurze Liste).
+Welche Angaben als Spalten erscheinen, legt fest, wer Ablago verwaltet – je Mappentyp, und eine Ansicht kann eine eigene Auswahl zeigen (z. B. eine kurze Liste).
 
 ### Sortieren
 
@@ -99,7 +99,7 @@ Mit Anführungszeichen suchst du nur **ganze Wörter** bzw. eine genaue Wortfolg
 
 Findet die Suche **nichts**, sucht sie mit ähnlich geschriebenen Wörtern aus deiner Ablage weiter – „Waschmaschiene“ findet dann die Waschmaschine. Über den Treffern steht das als Hinweis, dazu **Meintest du „waschmaschine“?** – ein Klick sucht genau dieses Wort. Gibt es genaue Treffer, siehst du nur diese. Hat die Verwaltung es eingestellt, schlägt die Suche **Meintest du …?** auch bei Treffern vor, wenn eine ähnliche Schreibweise mehr findet – mit der Zahl, z. B. „Meintest du „waschmaschine“? Das findet 12 Mappen.“; die Treffer bleiben die genauen.
 
-Hat ein Administrator **gleichbedeutende Wörter** eingerichtet (z. B. *Kfz, Auto, PKW* – manche Pakete bringen solche Listen mit), findet die Suche nach einem Wort auch die anderen. Mit Anführungszeichen oder Minus suchst du dagegen genau das Eingegebene.
+Sind **gleichbedeutende Wörter** eingerichtet (z. B. *Kfz, Auto, PKW* – manche Pakete bringen solche Listen mit), findet die Suche nach einem Wort auch die anderen. Mit Anführungszeichen oder Minus suchst du dagegen genau das Eingegebene.
 
 ### In Notizen suchen
 
@@ -185,7 +185,7 @@ In der Liste einer Ansicht wählst du mehrere Mappen aus, um sie in einem Schrit
 - **ZIP mit Dokumenten** – die Tabelle als Excel und CSV und je Mappe ein Ordner mit ihren Dokumenten.
 - **PDF** – je Mappe eine Seite mit ihren Feldern und der Liste der Dokumente, wahlweise vorne eine Übersicht als Tabelle. PDF-Dokumente werden danach eingebunden, Bilder (JPEG, PNG) als eigene Seite; andere Dateien werden nur genannt.
 
-Als Spalten nimmst du die der Liste oder alle Felder. Verweise erscheinen mit dem Titel der Mappe. **Passwörter werden nie exportiert.** Jeder Export steht im Protokoll. Ob du aus einer Ansicht exportieren darfst, legt der Administrator fest; fehlt das Recht, gibt es den Knopf nicht. In der erweiterten Suche und bei **Als PDF exportieren** an einer Mappe gilt dasselbe: Exportiert werden nur Mappen, die du in mindestens einer Ansicht mit Exportrecht sehen würdest. Treffer ohne dieses Recht lässt der Export aus und nennt ihre Zahl.
+Als Spalten nimmst du die der Liste oder alle Felder. Verweise erscheinen mit dem Titel der Mappe. **Passwörter werden nie exportiert.** Jeder Export steht im Protokoll. Ob du aus einer Ansicht exportieren darfst, steht in den Rechten der Ansicht; fehlt das Recht, gibt es den Knopf nicht. In der erweiterten Suche und bei **Als PDF exportieren** an einer Mappe gilt dasselbe: Exportiert werden nur Mappen, die du in mindestens einer Ansicht mit Exportrecht sehen würdest. Treffer ohne dieses Recht lässt der Export aus und nennt ihre Zahl.
 
 ## Favoriten
 
@@ -194,16 +194,16 @@ Mappen, die du oft brauchst, markierst du mit dem **Stern** – oben rechts in d
 ![Die Ansicht Favoriten mit geöffneter Mappe](bilder/favoriten.png)
 
 - Favoriten sind **persönlich**: Jeder Benutzer hat seine eigenen. Das Markieren ändert weder „zuletzt geändert“ noch die Historie der Mappe.
-- *Favoriten* ist eine **mitgelieferte Ansicht** über alle Mappentypen mit der Bedingung **ist mein Favorit** – wie *Neue Post* steht sie oben bei den festen Einträgen. Ein Administrator kann sie wie jede Ansicht umbenennen, mit Spalten versehen oder löschen; dann steht dort wieder die einfache Liste deiner Favoriten.
+- *Favoriten* ist eine **mitgelieferte Ansicht** über alle Mappentypen mit der Bedingung **ist mein Favorit** – wie *Neue Post* steht sie oben bei den festen Einträgen. Wer Ablago verwaltet, kann sie wie jede Ansicht umbenennen, mit Spalten versehen oder löschen; dann steht dort wieder die einfache Liste deiner Favoriten.
 - Löschst du eine Mappe, verschwindet sie aus den Favoriten; stellst du sie aus dem Papierkorb wieder her, ist sie wieder Favorit.
-- Ein Administrator kann Ansichten mit der Bedingung **ist mein Favorit** einrichten, etwa *Meine wichtigen Verträge*. Jeder sieht darin seine eigenen Favoriten.
+- Wer Ablago verwaltet, kann Ansichten mit der Bedingung **ist mein Favorit** einrichten, etwa *Meine wichtigen Verträge*. Jeder sieht darin seine eigenen Favoriten.
 
 ### Favoriten als Abo { #favoriten-als-abo }
 
 Ein Stern heißt auch: **Sag mir, wenn sich hier etwas tut.** Ändert jemand anderes einen deiner Favoriten – Felder, Dokumente, Notizen, Register oder Aufgaben –, bekommst du unter [Zu erledigen](eingang.md) **eine** Benachrichtigung der Art **Geändert**, etwa „3 Änderungen von Anna und Paul seit 01.11.“. Weitere Änderungen zählen nur hoch, solange du sie nicht gesehen hast. Sobald du die Mappe öffnest (oder bei der Benachrichtigung **Erledigt** klickst), ist sie weg; die nächste Änderung bringt wieder eine neue. Eigene Änderungen melden sich nie.
 
 - **Hervorhebung:** In allen Listen steht ein **Punkt** vor dem Titel von Favoriten und von Mappen, die du selbst angelegt hast, wenn andere sie seit deinem letzten Öffnen geändert haben – wie „ungelesen“ im E-Mail-Programm. Eigene Mappen werden nur hervorgehoben, eine Benachrichtigung gibt es für sie nur, wenn sie auch Favorit sind. Über der Liste steht dann „2 geändert“ mit dem Knopf **Alle gesehen**.
-- **Stumm schalten:** In der Ansicht *Favoriten* steht unter jedem Eintrag **Bei Änderungen benachrichtigen**. Schalte ihn aus bei Mappen, die du oft brauchst, die sich aber ständig ändern – der Stern bleibt. Fehlt der Schalter, hat ein Administrator die Benachrichtigung für deine Rolle abgeschaltet; deine Einstellung bleibt gespeichert.
+- **Stumm schalten:** In der Ansicht *Favoriten* steht unter jedem Eintrag **Bei Änderungen benachrichtigen**. Schalte ihn aus bei Mappen, die du oft brauchst, die sich aber ständig ändern – der Stern bleibt. Fehlt der Schalter, ist die Benachrichtigung für deine Rolle abgeschaltet; deine Einstellung bleibt gespeichert.
 - **Erwähnt:** Erwähnt jemand einen deiner Favoriten mit **@** in einer Notiz oder einem formatierten Feld, erfährst du es – Vorgabe: in der täglichen Zusammenfassung, wahlweise sofort als Aufgabe oder nie (siehe [Mappen erwähnen](zusammenarbeit.md#mappen-erwahnen)). Favoriten heißen also: *Das interessiert mich.* Das sagt auch der Hinweis am Stern.
 - **Ganz abschalten:** unter Mein Konto → [Benachrichtigungen](profil.md#benachrichtigungen) – Benachrichtigung und Hervorhebung getrennt.
 - Benachrichtigt wird nur, wer die Mappe lesen darf; die Benachrichtigung verrät nichts, was du nicht sehen darfst. Hat jemand eine [Auskunft](https://help.ablago.app/admin/aktuell/datenschutz/) zu einer Person abgerufen, deren Mappe dein Favorit ist, bekommst du dazu eine eigene Benachrichtigung *Auskunft* – ebenfalls nur, solange die Benachrichtigung für diesen Favoriten an ist.
@@ -227,7 +227,7 @@ Gelöschte Mappen und einzeln gelöschte Dokumente kommen in den **Papierkorb** 
 - **Endgültig löschen** entfernt sie für immer, **Papierkorb leeren** alle auf einmal – Mappen und Dokumente.
 - **Suchen und filtern:** Über der Liste suchst du nach Titel oder Dateiname und filterst nach *Art* (Mappen oder Dokumente), *Mappentyp* und wann gelöscht (*heute*, *in den letzten 7 Tagen* …).
 - **Mehrere auf einmal:** Setze die Haken vor den Einträgen oder **Alle auswählen** (wählt alle, die gerade zu sehen sind). **Wiederherstellen (n)** und **Endgültig löschen (n)** gelten dann für alle gewählten, eins nach dem anderen; was nicht ging, bleibt ausgewählt und steht mit Grund darüber.
-- Nach einer Frist, die der Administrator festlegt (meist 30 Tage), löscht Ablago gelöschte Mappen von selbst endgültig. Wie lange, steht über der Liste.
+- Nach einer Frist, die in der Werkbank eingestellt ist (meist 30 Tage), löscht Ablago gelöschte Mappen von selbst endgültig. Wie lange, steht über der Liste.
 - Unter Mein Konto kannst du einstellen, dass dein Papierkorb **beim Abmelden geleert** wird.
 
 Ist der Papierkorb ausgeschaltet, fehlt er links, und Löschen ist sofort endgültig.

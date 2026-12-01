@@ -1,6 +1,6 @@
 # Suche
 
-Die Suche der Ablage verzeiht Tippfehler und andere Schreibweisen. Was sie dabei tut, stellst du unter **Werkbank → Pakete → Von Ablago mitgeliefert → Text aus PDF und Texterkennung → Suche** ein (bis Version 0.317 *Suche und Volltext*), die gleichbedeutenden Wörter unter **Werkbank → Gleichbedeutende Wörter** (in der Gruppe *Post und Eingänge*; ab der Stufe [*Haushalt*](uebersicht.md#werkbank-anpassen), in *Betrieb* und *Alles* immer). Wie Benutzer suchen, steht im [Benutzerhandbuch](https://help.ablago.app/benutzer/aktuell/ablage/#suchen).
+Die Suche der Ablage verzeiht Tippfehler und andere Schreibweisen. Was sie dabei tut, stellst du unter **Werkbank → Pakete → Von Ablago mitgeliefert → Text aus PDF und Texterkennung → Suche** ein (früher *Suche und Volltext*), die gleichbedeutenden Wörter unter **Werkbank → Gleichbedeutende Wörter** (in der Gruppe *Post und Eingänge*; ab der Stufe [*Haushalt*](uebersicht.md#werkbank-anpassen), in *Betrieb* und *Alles* immer). Wie Benutzer suchen, steht im [Benutzerhandbuch](https://help.ablago.app/benutzer/aktuell/ablage/#suchen).
 
 ## Was immer gilt
 
@@ -8,7 +8,7 @@ Ohne Einstellung gleicht die Suche aus:
 
 - **Umlaute, Akzente und ß:** „Gebuhr“ findet „Gebühr“, „Strasse“ findet „Straße“, „Ozdemir“ findet „Özdemir“ – in Titeln, Angaben, Notizen und im Volltext.
 - **Bindestriche:** „Kfzversicherung“ findet „Kfz-Versicherung“ und umgekehrt.
-- **Wortformen** im Volltext: „Rechnungen“ findet „Rechnung“ – in der Sprache des Dokuments (Deutsch, wenn keine erkannt ist). Bei Dokumenten in mehreren Sprachen (seit 0.139.0) je Seite in ihrer Sprache; gesucht wird über alle Sprachen des Dokuments (siehe [Texterkennung → Dokumente in mehreren Sprachen](texterkennung.md#mehrere-sprachen)).
+- **Wortformen** im Volltext: „Rechnungen“ findet „Rechnung“ – in der Sprache des Dokuments (Deutsch, wenn keine erkannt ist). Bei Dokumenten in mehreren Sprachen je Seite in ihrer Sprache; gesucht wird über alle Sprachen des Dokuments (siehe [Texterkennung → Dokumente in mehreren Sprachen](texterkennung.md#mehrere-sprachen)).
 
 ## Tippfehler und „Meintest du …?“ { #tippfehler-und-meintest-du }
 
@@ -16,7 +16,7 @@ Findet die Suche **nichts**, sucht sie mit ähnlichen Wörtern aus deiner Ablage
 
 ![Werkbank → Pakete → Text aus PDF und Texterkennung → Suche: Tippfehler](bilder/werkbank-suche.png)
 
-Unter **„Meintest du …?“ vorschlagen** wählst du, wann der Vorschlag kommt (seit #1191):
+Unter **„Meintest du …?“ vorschlagen** wählst du, wann der Vorschlag kommt:
 
 - **nur, wenn nichts gefunden wurde** (Vorgabe) – wie oben.
 - **auch, wenn eine ähnliche Schreibweise mehr findet** – auch bei genauen Treffern schaut die Suche nach der besten ähnlichen Schreibweise und schlägt sie vor, wenn sie **mehr** Mappen findet: „Meintest du ‚waschmaschine‘? Das findet 12 Mappen.“ Die Treffer bleiben die genauen; gezählt werden nur Mappen, die die Person lesen darf. Das nützt, wenn manches mit anderer Schreibweise abgelegt ist (z. B. aus der Texterkennung). Dafür zählt die Suche auf der ersten Seite einmal mehr und kann etwas länger dauern.
@@ -27,7 +27,7 @@ Die ähnlichen Wörter kommen aus dem **Wörterverzeichnis**: allen Wörtern ab 
 
 ## Gleichbedeutende Wörter
 
-Eine **Gruppe** gleichbedeutender Wörter, z. B. *Kfz, Auto, PKW* oder *Nebenkosten, Betriebskosten*, sorgt dafür, dass die Suche nach einem der Wörter auch die anderen findet. Die Gruppen haben einen eigenen Bereich: **Werkbank → Post und Eingänge → Gleichbedeutende Wörter** (seit #992; vorher standen sie unten auf der Seite *Suche und Volltext*, dort steht jetzt ein Link). Aufgebaut ist er wie die anderen Sammlungen der Werkbank:
+Eine **Gruppe** gleichbedeutender Wörter, z. B. *Kfz, Auto, PKW* oder *Nebenkosten, Betriebskosten*, sorgt dafür, dass die Suche nach einem der Wörter auch die anderen findet. Die Gruppen haben einen eigenen Bereich: **Werkbank → Post und Eingänge → Gleichbedeutende Wörter** (früher standen sie unten auf der Seite *Suche und Volltext*, dort steht jetzt ein Link). Aufgebaut ist er wie die anderen Sammlungen der Werkbank:
 
 ![Werkbank → Gleichbedeutende Wörter](bilder/werkbank-woerter.png)
 
@@ -60,7 +60,7 @@ Die Suche nutzt zwei Erweiterungen von PostgreSQL:
 | `pg_trgm` | Tippfehler und „Meintest du …?“, schnelle Suche nach Wortteilen („Ofen“ findet „Backofen“) | keine ähnlichen Schreibweisen, Wortteile ohne Index (langsamer) |
 | `unaccent` | Umlaute, Akzente und ß („Muller“ findet „Müller“) | Ablago faltet selbst, nur die häufigen Buchstaben |
 
-Beide sind ab PostgreSQL 13 „vertrauenswürdig“: Der Eigentümer der Datenbank legt sie ohne Superuser-Rechte an – auch bei einer [eigenen Datenbank](installation.md#datenbank-anbindung). `postgres:18` und `dms-komplett` bringen sie mit. Ablago legt sie im eigenen Schema **`erweiterungen_dms`** an. Das ist wichtig fürs [Wiederherstellen](wiederherstellen.md): Es tauscht das Schema `public` aus und löscht das alte samt Inhalt – eine Erweiterung dort verschwände mit. Bis 0.131.0 lag `pg_trgm` noch in `public`; nach einer Wiederherstellung war die Tippfehler-Suche dann still aus. Das Update auf 0.131.1 zieht sie um und legt sie neu an, wenn sie schon fehlt.
+Beide sind ab PostgreSQL 13 „vertrauenswürdig“: Der Eigentümer der Datenbank legt sie ohne Superuser-Rechte an – auch bei einer [eigenen Datenbank](installation.md#datenbank-anbindung). `postgres:18` und `dms-komplett` bringen sie mit. Ablago legt sie im eigenen Schema **`erweiterungen_dms`** an. Das ist wichtig fürs [Wiederherstellen](wiederherstellen.md): Es tauscht das Schema `public` aus und löscht das alte samt Inhalt – eine Erweiterung dort verschwände mit. In älteren Ablagen lag `pg_trgm` noch in `public`; nach einer Wiederherstellung war die Tippfehler-Suche dann still aus. Das Update auf 0.131.1 zieht sie um und legt sie neu an, wenn sie schon fehlt.
 
 **Prüfung:** Bei jedem Start legt Ablago eine fehlende `pg_trgm` neu an und zieht Erweiterungen aus `public` nach `erweiterungen_dms` um (die Indizes dazu entstehen danach im Hintergrund). Klappt das nicht, steht unter **Werkbank → Systemzustand** ein Hinweis mit Abhilfe, dazu ein Hinweis in der Übersicht und im [Protokoll](fehlersuche.md#protokoll) (Modul *datenbank*). Auch die [Probe-Wiederherstellung](wiederherstellen.md#probe-wiederherstellung) meldet fehlende Erweiterungen.
 

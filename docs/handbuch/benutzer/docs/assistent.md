@@ -12,7 +12,7 @@ Unten rechts steht auf jeder Seite ein runder Knopf mit einer kleinen **Mappe mi
 
 ## Fragen: Frag deine Ablage { #frag-deine-ablage }
 
-Hat dein Administrator ein Paket wie **KI-Assistent** eingerichtet, gibt es den Reiter **Fragen**. Hier stellst du eine Frage in eigenen Worten – zum Beispiel „Wann läuft die Kfz-Versicherung aus?“ – und bekommst eine Antwort mit Links zu den passenden Mappen. Ohne ein solches Paket gibt es nur **Tipps · Handbuch**.
+Ist ein Paket wie **KI-Assistent** eingerichtet, gibt es den Reiter **Fragen**. Hier stellst du eine Frage in eigenen Worten – zum Beispiel „Wann läuft die Kfz-Versicherung aus?“ – und bekommst eine Antwort mit Links zu den passenden Mappen. Ohne ein solches Paket gibt es nur **Tipps · Handbuch**.
 
 Das Gespräch steht oben im Fenster, das Feld darunter. Es bleibt erhalten, wenn du die Seite wechselst – erst beim Neuladen ist es weg. Darunter steht in einer kleinen Zeile, welcher KI-Dienst die Antwort schreibt.
 
@@ -24,9 +24,9 @@ Das Gespräch steht oben im Fenster, das Feld darunter. Es bleibt erhalten, wenn
 - **„… 6 von 9 Ausschnitten (gekürzt)“:** Der KI-Dienst kann nur eine bestimmte Menge Text auf einmal lesen. War es zu viel, hat das Paket gekürzt – aufgeklappt siehst du dann nur die Stellen, die wirklich hingingen. Bei langen Chats kann es auch ältere Fragen und Antworten weglassen; das steht dann unter der Antwort. Fehlt etwas in der Antwort, hilft oft ein **Neuer Chat**.
 - **Nachfragen:** Du kannst im selben Chat weiterfragen („Und wann ist die Kündigungsfrist?“). Für jede Frage sucht Ablago neue Stellen. **Neuer Chat** fängt von vorn an.
 - **Nichts wird gespeichert.** Der Chat bleibt nur in diesem Browser-Fenster und ist beim Neuladen weg. Im Protokoll von Ablago steht nur, *dass* gefragt wurde – nicht was. Für die Übersicht der Kosten merkt sich Ablago je Frage nur, wer wann gefragt hat, wie lange es dauerte und wie viele Token der KI-Dienst meldete – ebenfalls ohne Frage und Antwort.
-- **„KI-Funktionen pausiert bis …“:** Dein Administrator hat für den KI-Dienst ein Budget je Monat festgelegt, und es ist aufgebraucht. Ab dem genannten Tag geht es wieder – oder sobald dein Administrator das Budget erhöht.
+- **„KI-Funktionen pausiert bis …“:** Für den KI-Dienst ist ein Budget je Monat festgelegt, und es ist aufgebraucht. Ab dem genannten Tag geht es wieder – oder sobald das Budget in der Werkbank erhöht wird.
 
-Die Antwort schreibt ein KI-Dienst. Er kann sich irren oder etwas nicht finden – prüfe Wichtiges in den Quellen. Die Antwort ist nur Text: Sie ändert nichts in deiner Ablage. Die Ausschnitte gehen an den KI-Dienst, den dein Administrator eingerichtet hat – entweder ein Rechner bei dir im Heimnetz, dann bleibt alles bei dir, oder ein Anbieter. Welcher es ist, sieht dein Administrator unter Werkbank → Pakete an der Dienst-Adresse des Pakets.
+Die Antwort schreibt ein KI-Dienst. Er kann sich irren oder etwas nicht finden – prüfe Wichtiges in den Quellen. Die Antwort ist nur Text: Sie ändert nichts in deiner Ablage. Die Ausschnitte gehen an den KI-Dienst, der in der Werkbank eingerichtet ist – entweder ein Rechner bei dir im Heimnetz, dann bleibt alles bei dir, oder ein Anbieter. Welcher es ist, sieht man unter Werkbank → Pakete an der Dienst-Adresse des Pakets.
 
 ## Tipps { #tipps }
 

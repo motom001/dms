@@ -77,7 +77,7 @@ Die Werte kommen vom Server im Header `Server-Timing` (`vor`, `app`, `db`, `rech
 
 ### Liegt es am Zwischenspeicher? { #zwischenspeicher }
 
-Damit Ablago auch bei vielen Mappen und vielen gleichzeitigen Änderungen flüssig bleibt, merkt es sich teure Ergebnisse: die Zahlen je Mappentyp und Ansicht, die Zahl der Treffer einer Liste und die Termine in *Zu erledigen* und auf der Startseite (#918). Der Grundsatz dabei: **Nachhinken ja, falsch nie.**
+Damit Ablago auch bei vielen Mappen und vielen gleichzeitigen Änderungen flüssig bleibt, merkt es sich teure Ergebnisse: die Zahlen je Mappentyp und Ansicht, die Zahl der Treffer einer Liste und die Termine in *Zu erledigen* und auf der Startseite. Der Grundsatz dabei: **Nachhinken ja, falsch nie.**
 
 - Was du selbst änderst, siehst du sofort – auch wenn Ablago mit [mehreren Prozessen](technik.md#mehrere-prozesse) läuft.
 - Ändert jemand anderes etwas, können die Zahlen der Ablage bei dir einige Sekunden später nachziehen. Die Zahl der Treffer einer Liste ist immer genau.
@@ -146,7 +146,7 @@ Scheitert der Start, nennt die Seite unter der Adresse von Ablago den Grund in K
     Unter **Werkbank → E-Mail und Adresse** zuerst **Verbindung prüfen**, dann **Testmail senden** – darunter steht die Meldung des Mailservers. Typisch: falsches Passwort (bei vielen Anbietern braucht es ein App-Passwort), Verbindungsart passt nicht zum Port (STARTTLS ↔ 587, SSL/TLS ↔ 465), Port vom Netz gesperrt. Im Protokoll (Modul `mail`) steht jeder Versand mit Fehler. Auch im Spam-Ordner nachsehen.
 
 ??? question "Ablago ist zäh, während jemand exportiert oder viele PDFs bearbeitet."
-    Schwere Arbeiten laufen in eigenen [Arbeitern](speicherplatz.md#arbeiter-fur-pdf-und-exporte) (#542); andere Benutzer sollten davon kaum etwas merken. Unter **Werkbank → Systemzustand → Auslastung** siehst du, ob die Arbeiter beschäftigt sind, wie viele Aufträge warten und wie hoch die **Wartezeit des Servers** ist. Ist die CPU des Containers dauerhaft am Anschlag, fehlen Kerne – gib dem Container mehr (`cpus:`) oder setze `DMS_ARBEITER` niedriger, damit Anfragen und Datenbank mehr Rechenzeit bekommen. Steht im Protokoll „Hohe Wartezeit des Servers“, obwohl die Arbeiter nichts tun, rechnet etwas im Hauptfaden: Bitte als Issue melden, mit dem Protokolleintrag.
+    Schwere Arbeiten laufen in eigenen [Arbeitern](speicherplatz.md#arbeiter-fur-pdf-und-exporte); andere Benutzer sollten davon kaum etwas merken. Unter **Werkbank → Systemzustand → Auslastung** siehst du, ob die Arbeiter beschäftigt sind, wie viele Aufträge warten und wie hoch die **Wartezeit des Servers** ist. Ist die CPU des Containers dauerhaft am Anschlag, fehlen Kerne – gib dem Container mehr (`cpus:`) oder setze `DMS_ARBEITER` niedriger, damit Anfragen und Datenbank mehr Rechenzeit bekommen. Steht im Protokoll „Hohe Wartezeit des Servers“, obwohl die Arbeiter nichts tun, rechnet etwas im Hauptfaden: Bitte als Issue melden, mit dem Protokolleintrag.
 
 ??? question "Eine PDF-Bearbeitung oder ein Export bricht mit „dauerte länger als 10 Minuten“ oder „mehr Arbeitsspeicher als erlaubt“ ab."
     Ein Auftrag im Arbeiter darf höchstens 10 Minuten dauern und 1,5 GB Arbeitsspeicher belegen – damit ein einzelnes riesiges PDF Ablago nicht lahmlegt. Exportiere weniger Mappen auf einmal oder teile ein großes PDF vorher („Seiten“). Läuft der Arbeiter an der Grenze des Containers (`mem_limit`), hilft mehr Arbeitsspeicher für den Container.

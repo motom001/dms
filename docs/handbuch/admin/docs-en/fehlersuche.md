@@ -77,7 +77,7 @@ The values come from the server in the header `Server-Timing` (`vor`, `app`, `db
 
 ### Is it the cache? { #zwischenspeicher }
 
-So that Ablago stays smooth even with many folders and many simultaneous changes, it remembers expensive results: the counts per folder type and view, the number of results in a list and the dates in *To do* and on the start page (#918). The principle: **lagging behind is fine, wrong never.**
+So that Ablago stays smooth even with many folders and many simultaneous changes, it remembers expensive results: the counts per folder type and view, the number of results in a list and the dates in *To do* and on the start page. The principle: **lagging behind is fine, wrong never.**
 
 - What you change yourself you see straight away – also when Ablago runs with [several processes](technik.md#mehrere-prozesse).
 - If someone else changes something, the counts in your Library may catch up a few seconds later. The number of results in a list is always exact.
@@ -146,7 +146,7 @@ If the start fails, the page at Ablago's address gives the reason in plain langu
     Under **Workbench → email and address**, first **Check connection**, then **Send test email** – the mail server's message is shown below. Typical: wrong password (many providers need an app password), connection type doesn't match the port (STARTTLS ↔ 587, SSL/TLS ↔ 465), port blocked by the network. The log (module `mail`) records every sending with an error. Also look in the spam folder.
 
 ??? question "Ablago is sluggish while someone is exporting or editing many PDFs."
-    Heavy work runs in separate [workers](speicherplatz.md#arbeiter-fur-pdf-und-exporte) (#542); other users should hardly notice. Under **Workbench → system health → Load** you see whether the workers are busy, how many jobs are waiting and how high the **server's waiting time** is. If the container's CPU is permanently at the limit, cores are missing – give the container more (`cpus:`) or set `DMS_ARBEITER` lower, so that requests and database get more computing time. If the log says "Hohe Wartezeit des Servers" (high server waiting time) although the workers are idle, something is calculating in the main thread: please report it as an issue, with the log entry.
+    Heavy work runs in separate [workers](speicherplatz.md#arbeiter-fur-pdf-und-exporte); other users should hardly notice. Under **Workbench → system health → Load** you see whether the workers are busy, how many jobs are waiting and how high the **server's waiting time** is. If the container's CPU is permanently at the limit, cores are missing – give the container more (`cpus:`) or set `DMS_ARBEITER` lower, so that requests and database get more computing time. If the log says "Hohe Wartezeit des Servers" (high server waiting time) although the workers are idle, something is calculating in the main thread: please report it as an issue, with the log entry.
 
 ??? question "A PDF edit or an export aborts with "took longer than 10 minutes" or "more memory than allowed"."
     A job in the worker may take at most 10 minutes and use 1.5 GB of memory – so that a single huge PDF doesn't paralyse Ablago. Export fewer folders at once or split a large PDF beforehand ("Pages"). If the worker runs at the container's limit (`mem_limit`), more memory for the container helps.

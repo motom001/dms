@@ -24,7 +24,7 @@ Schön, dass du mitmachen möchtest! Ablago ist ein kleines Projekt mit einem Ma
 
 Diese Leitplanken kommen aus der Mission von Ablago und gelten für Kern, Pakete und Clients gleichermaßen:
 
-- **Nichts verlässt das Gerät ohne ausdrückliche Zustimmung.** Jeder Weg nach draußen ist abgeschaltet, bis ein Mensch ihn auslöst oder ein Administrator ihn einschaltet – und das Handbuch sagt, was hinausgeht und wohin (siehe [Wege nach draußen](nach-draussen.md#wege-nach-draussen)).
+- **Nichts verlässt das Gerät ohne ausdrückliche Zustimmung.** Jeder Weg nach draußen ist abgeschaltet, bis ein Mensch ihn auslöst oder die Verwaltung ihn einschaltet – und das Handbuch sagt, was hinausgeht und wohin (siehe [Wege nach draußen](nach-draussen.md#wege-nach-draussen)).
 - **Keine Telemetrie,** auch nicht anonym, keine Absturzberichte, nichts von fremden Servern in Oberfläche und Handbuch.
 - **Offene Formate:** Was hineinkommt, muss in offenen Formaten wieder herauskommen (Vollexport, Archivfassung).
 - **Updates ändern nichts heimlich:** Jede Änderung hat eine Version und Release-Notizen; Daten werden nur mit Migration und nachvollziehbar umgebaut.

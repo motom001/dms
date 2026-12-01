@@ -2,9 +2,9 @@
 
 ## Views {#ansichten}
 
-On the left are the **views**. At the very top are fixed entries, each with an icon: [Advanced search](#erweiterte-suche), [Start](startseite.md), [To do](eingang.md), [New post](post.md), your [favourites](#favoriten) and the [Bin](#papierkorb) (as long as it is on or something is in it). Below the divider are the views an administrator has set up – with the icon chosen for them, or without, for example *Contract*, *Invoice*, *Contract partner* or *Notice within the next 12 months*. The number after it says how many folders the view currently shows. The Library doesn't wait for the numbers: until they're there, "…" briefly appears in their place. For **To do** and **New post** the number is bold while something is waiting for you; every number is shown at 0 too – quiet grey. Then the list really is empty.
+On the left are the **views**. At the very top are fixed entries, each with an icon: [Advanced search](#erweiterte-suche), [Start](startseite.md), [To do](eingang.md), [New post](post.md), your [favourites](#favoriten) and the [Bin](#papierkorb) (as long as it is on or something is in it). Below the divider are the views whoever administers Ablago has set up – with the icon chosen for them, or without, for example *Contract*, *Invoice*, *Contract partner* or *Notice within the next 12 months*. The number after it says how many folders the view currently shows. The Library doesn't wait for the numbers: until they're there, "…" briefly appears in their place. For **To do** and **New post** the number is bold while something is waiting for you; every number is shown at 0 too – quiet grey. Then the list really is empty.
 
-A click on a view shows its folders in the list. An administrator can set which views you see; a view that is hidden for you is also missing, together with its folders, from the parent view. You still find folders via the search if you may read them.
+A click on a view shows its folders in the list. Whoever administers Ablago can set which views you see; a view that is hidden for you is also missing, together with its folders, from the parent view. You still find folders via the search if you may read them.
 
 ![Views as a tree: Finances with sub-views](bilder/sichten-baum.png)
 
@@ -29,7 +29,7 @@ The list is also more compact on the phone: the header fits in one line; you sea
 - **Some views filter:** *Open invoices* only shows invoices that are not yet paid. Ablago recalculates values like "today" or "yourself" every time it is opened – so a view *Notice within the next 12 months* is always up to date.
 - **If a view shows several folder types**, *Title* and *Folder type* are in front, and there is no button for creating. You then create new folders in the view of the individual folder type.
 
-Which views exist is set by an administrator. If you'd like one, let them know.
+Which views exist is set by whoever administers Ablago. If you'd like one, let them know.
 
 ## The list {#die-liste}
 
@@ -52,7 +52,7 @@ Simply drag the list wider at the handle between list and folder, or collapse th
 
 ![Wide list as a table](bilder/tabelle.png)
 
-Which details appear as columns is set by the administrator – per folder type, and a view can show its own selection (e.g. a short list).
+Which details appear as columns is set by whoever administers Ablago – per folder type, and a view can show its own selection (e.g. a short list).
 
 ### Sorting { #sortieren }
 
@@ -99,7 +99,7 @@ With quotation marks you only search for **whole words** or an exact phrase, e.g
 
 If the search finds **nothing**, it continues with similarly spelled words from your Library – "washing machien" then finds the washing machine. Above the hits there is a notice about this, plus **Did you mean "washing machine"?** – a click searches for exactly this word. If there are exact hits, you only see those. If the administration has set it up, the search also suggests **Did you mean …?** when there are hits but a similar spelling finds more – with the number, e.g. “Did you mean “washing machine”? That finds 12 folders.”; the hits stay the exact ones.
 
-If an administrator has set up **synonyms** (e.g. *car, auto, vehicle* – some packages bring such lists), searching for one word also finds the others. With quotation marks or a minus, on the other hand, you search for exactly what you entered.
+If whoever administers Ablago has set up **synonyms** (e.g. *car, auto, vehicle* – some packages bring such lists), searching for one word also finds the others. With quotation marks or a minus, on the other hand, you search for exactly what you entered.
 
 ### Searching in notes {#in-notizen-suchen}
 
@@ -127,7 +127,7 @@ The search form is **at the top in the middle**, the hits below it; the views st
 
 This is how the form works:
 
-- **Folder types**: you choose them in the same way as several folders in a [link field](mappen.md#auf-andere-mappen-verweisen) – type, choose a suggestion (or **Enter** for the first one). The chosen folder types appear **below** the search field, each with a small **cross** to remove it; the search field stays level with *Full text* next to it. Only folder types you may read are offered. If you choose none, Ablago searches all of them – then there are only the general fields (created on/by, changed on/by). Folder types that the administrators have taken out of the general search (such as pure choice lists like “Contract type”) are then not included; they are listed below the field (“Not included: …”) and are found as soon as you choose them.
+- **Folder types**: you choose them in the same way as several folders in a [link field](mappen.md#auf-andere-mappen-verweisen) – type, choose a suggestion (or **Enter** for the first one). The chosen folder types appear **below** the search field, each with a small **cross** to remove it; the search field stays level with *Full text* next to it. Only folder types you may read are offered. If you choose none, Ablago searches all of them – then there are only the general fields (created on/by, changed on/by). Folder types that the administration has taken out of the general search (such as pure choice lists like “Contract type”) are then not included; they are listed below the field (“Not included: …”) and are found as soon as you choose them.
 - **Conditions**: at first there is no field. With **+ Condition** you choose a field; the fields that **all chosen folder types have in common** are offered. The cross on the right removes the condition again. Each field gets the matching input:
     - **Date**: from–to in one line; either may stay empty. Under **Period …** there are "this year", "last year", "last 12 months", "this month" and "last month".
     - **Number, amount, percentage**: from–to.
@@ -185,7 +185,7 @@ In a view's list you select several folders to handle them in one step.
 - **ZIP with documents** – the table as Excel and CSV and one folder per folder with its documents.
 - **PDF** – one page per folder with its fields and the list of documents, optionally with an overview table at the front. PDF documents are then included, images (JPEG, PNG) as a separate page; other files are only named.
 
-As columns you take those of the list or all fields. Links appear with the folder's title. **Passwords are never exported.** Every export is recorded in the log. Whether you may export from a view is set by the administrator; without the permission, the button isn't there. In the advanced search and with **Export as PDF** on a folder, the same applies: only folders you would see in at least one view with the export permission are exported. The export leaves out hits without this permission and names their number.
+As columns you take those of the list or all fields. Links appear with the folder's title. **Passwords are never exported.** Every export is recorded in the log. Whether you may export from a view is set by whoever administers Ablago; without the permission, the button isn't there. In the advanced search and with **Export as PDF** on a folder, the same applies: only folders you would see in at least one view with the export permission are exported. The export leaves out hits without this permission and names their number.
 
 ## Favourites { #favoriten }
 
@@ -194,16 +194,16 @@ You mark folders you need often with the **star** – at the top right of the fo
 ![The view Favourites with an open folder](bilder/favoriten.png)
 
 - Favourites are **personal**: every user has their own. Marking changes neither "last changed" nor the folder's history.
-- *Favourites* is a **built-in view** across all folder types with the condition **is my favourite** – like *New post*, it is at the top among the fixed entries. An administrator can rename it like any view, give it columns or delete it; then the simple list of your favourites appears there again.
+- *Favourites* is a **built-in view** across all folder types with the condition **is my favourite** – like *New post*, it is at the top among the fixed entries. Whoever administers Ablago can rename it like any view, give it columns or delete it; then the simple list of your favourites appears there again.
 - If you delete a folder, it disappears from the favourites; if you restore it from the bin, it is a favourite again.
-- An administrator can set up views with the condition **is my favourite**, such as *My important contracts*. Everyone sees their own favourites in them.
+- Whoever administers Ablago can set up views with the condition **is my favourite**, such as *My important contracts*. Everyone sees their own favourites in them.
 
 ### Favourites as a subscription { #favoriten-als-abo }
 
 A star also means: **tell me when something happens here.** If someone else changes one of your favourites – fields, documents, notes, tabs or tasks –, you get **one** notification of the kind **Changed** under [To do](eingang.md), such as "3 changes by Anna and Paul since 01.11.". Further changes only count up as long as you haven't seen them. As soon as you open the folder (or click **Done** on the notification), it's gone; the next change brings a new one. Your own changes never notify you.
 
 - **Highlighting:** in all lists, a **dot** appears in front of the title of favourites and of folders you created yourself if others have changed them since you last opened them – like "unread" in your email program. Your own folders are only highlighted; you only get a notification for them if they are also favourites. Above the list it then says "2 changed" with the button **All seen**.
-- **Muting:** in the view *Favourites*, below each entry, there is **Notify on changes**. Switch it off for folders you need often but which change constantly – the star stays. If the switch is missing, an administrator has switched off the notification for your role; your setting stays saved.
+- **Muting:** in the view *Favourites*, below each entry, there is **Notify on changes**. Switch it off for folders you need often but which change constantly – the star stays. If the switch is missing, whoever administers Ablago has switched off the notification for your role; your setting stays saved.
 - **Mentioned:** if someone mentions one of your favourites with **@** in a note or a formatted field, you hear about it – by default in the daily summary, alternatively right away as a task or never (see [Mentioning folders](zusammenarbeit.md#mappen-erwahnen)). So favourites mean: *this interests me.* The hint on the star says so too.
 - **Switching off completely:** under My account → [Notifications](profil.md#benachrichtigungen) – notification and highlighting separately.
 - Only those who may read the folder are notified; the notification reveals nothing you may not see. If someone has retrieved an [access copy](https://help.ablago.app/admin/aktuell/en/datenschutz/) for a person whose folder is your favourite, you get a separate notification *Access request* about it – likewise only as long as the notification for this favourite is on.
@@ -227,7 +227,7 @@ Deleted folders and individually deleted documents go into the **Bin** below "To
 - **Delete permanently** removes it forever, **Empty bin** all at once – folders and documents.
 - **Search and filter:** above the list you search by title or file name and filter by *Kind* (folders or documents), *Folder type* and when deleted (*today*, *in the last 7 days* …).
 - **Several at once:** tick the entries or **Select all** (selects everything currently shown). **Restore (n)** and **Delete for good (n)** then apply to all selected ones, one after the other; whatever didn't work stays selected and is listed with the reason above.
-- After a period set by the administrator (usually 30 days), Ablago permanently deletes deleted folders by itself. How long is shown above the list.
+- After a period set by whoever administers Ablago (usually 30 days), Ablago permanently deletes deleted folders by itself. How long is shown above the list.
 - Under My account you can set that your bin is **emptied on sign-out**.
 
 If the bin is switched off, it is missing on the left, and deleting is permanent immediately.

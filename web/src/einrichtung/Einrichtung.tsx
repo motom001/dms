@@ -291,6 +291,7 @@ function FeldZeileImEditor({
       }
       registerAusgeblendet={!!e.register.find((r) => r.key === f._register)?.ausgeblendet}
       berechnung={z.typ?.berechnung}
+      herkunft={z.typ?.herkunft}
       setze={(patch) => {
         const p = { ...patch };
         if ('label' in p && f._neu && !f._schluesselGetippt) p.key = a.eindeutigerSchluessel(schluesselAus(p.label ?? ''), i);

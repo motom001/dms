@@ -136,7 +136,7 @@ mkdocs serve -f docs/handbuch/benutzer/mkdocs.yml
 mkdocs serve -f docs/handbuch/benutzer/mkdocs.en.yml   # the English version (#730)
 ```
 
-The images (`bilder/*.png`) are created in CI with `docs/handbuch/screenshots/aufnehmen.mjs` and aren't in the repository. So they are missing locally; you can ignore the warnings about them. English screenshots go to `bilder/en/` (`DMS_SPRACHE=en`); until they exist, English pages show the German ones with a notice.
+The images (`bilder/*.png`) are created in CI with `docs/handbuch/screenshots/aufnehmen.mjs` and aren't in the repository. They are taken in a 1536 × 864 window at double sharpness; `werkzeuge/bild_gross_hook.py` shows them at text width in the manual and opens them full size on click. They are missing locally; you can ignore the warnings about them. English screenshots go to `bilder/en/` (`DMS_SPRACHE=en`); until they exist, English pages show the German ones with a notice.
 
 ### Offline help in the image { #offline-hilfe-im-image }
 

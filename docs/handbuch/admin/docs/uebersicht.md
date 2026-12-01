@@ -16,7 +16,7 @@ Die **Werkbank** gibt es nur im [Verwaltungsmodus](verwalten.md#der-verwaltungsm
 
 Jede Einstellung hat genau einen Ort. Die Adressen der Bereiche (`/werkbank/sicherung` …) sind beim Umsortieren in Version 0.116 gleich geblieben; Lesezeichen und eine gespeicherte Auswahl unter *Werkbank anpassen* gelten weiter.
 
-Beim Aufräumen der Werkbank sind einige Bereiche zusammengezogen: **Wiederherstellen** steht als Abschnitt unter *Sicherung*, **Technik** als *Version und Updates* und die langen Datenbankzugriffe unter *Systemzustand*, **Wartungsmodus** und **Wartungsoperationen** zusammen unter *Wartung*, **Suche** unter *Suche und Volltext*, und „Darf weg“ heißt jetzt **Aufbewahrung abgelaufen**. Alte Adressen wie `/werkbank/darfweg`, `/werkbank/technik` oder `/werkbank/wartungsmodus` führen an die neue Stelle. Das Suchfeld oben in der Leiste findet einen Bereich auch unter seinem alten Namen. Seit Version 0.318 steht **Suche und Volltext** als *Text aus PDF und Texterkennung* unter [Pakete → Von Ablago mitgeliefert](pakete.md#von-ablago-mitgeliefert), ebenso „Neue PDFs automatisch verkleinern“ (bei *PDF bearbeiten*); `/werkbank/texterkennung` führt dorthin.
+Beim Aufräumen der Werkbank sind einige Bereiche zusammengezogen: **Wiederherstellen** steht als Abschnitt unter *Sicherung*, **Technik** als *Version und Updates* und die langen Datenbankzugriffe unter *Systemzustand*, **Wartungsmodus** und **Wartungsoperationen** zusammen unter *Wartung*, **Suche** unter *Suche und Volltext*, und „Darf weg“ heißt jetzt **Aufbewahrung abgelaufen**. Alte Adressen wie `/werkbank/darfweg`, `/werkbank/technik` oder `/werkbank/wartungsmodus` führen an die neue Stelle. Das Suchfeld oben in der Leiste findet einen Bereich auch unter seinem alten Namen. **Suche und Volltext** steht als *Text aus PDF und Texterkennung* unter [Pakete → Von Ablago mitgeliefert](pakete.md#von-ablago-mitgeliefert), ebenso „Neue PDFs automatisch verkleinern“ (bei *PDF bearbeiten*); `/werkbank/texterkennung` führt dorthin.
 
 Welche Bereiche dort stehen, legst du unter [Werkbank anpassen](#werkbank-anpassen) fest. Ganz unten in der Leiste stehen *Projekt unterstützen* und der Link zu diesem Handbuch. Am Handy gehst du in Schritten, siehe [Werkbank am Handy](#am-handy).
 
@@ -170,8 +170,8 @@ Zwei Hinweise schließt du stattdessen mit einem eigenen Knopf ab – sie kommen
 | Paket braucht noch Einstellungen | gelb | `paket-einstellungen` |
 | Pakete angehalten – je mit Grund in Worten ([Anhalten](pakete.md#anhalten)) | gelb | `pakete.angehalten` |
 | Pakete nicht vollständig – Lösungen am Paket ([Beschädigtes Paket](pakete.md#beschaedigt)) | gelb | `pakete.beschaedigt` |
-| Bisher gehen nur diese Bereiche an Dienste im Netz – alle erlauben? (einmal, bei bestehenden Installationen mit „Auch Helfer, die Dienste im Netz nutzen“ und ihrer bisherigen Liste, #1635; „Ausblenden“) | Hinweis | `ki.typen` |
-| Post automatisch zuordnen richtet sich jetzt nach „Was Ablago darf“ (einmal, bei bestehenden Installationen mit Mappentypen, deren Schalter aus war, #1639; „Ausnahmen ansehen“, „Ausblenden“) | Hinweis | `post.zuordnen` |
+| Bisher gehen nur diese Bereiche an Dienste im Netz – alle erlauben? (einmal, bei bestehenden Installationen mit „Auch Helfer, die Dienste im Netz nutzen“ und ihrer bisherigen Liste; „Ausblenden“) | Hinweis | `ki.typen` |
+| Post automatisch zuordnen richtet sich jetzt nach „Was Ablago darf“ (einmal, bei bestehenden Installationen mit Mappentypen, deren Schalter aus war; „Ausnahmen ansehen“, „Ausblenden“) | Hinweis | `post.zuordnen` |
 | Neu: Was Ablago darf – bitte einmal ansehen (einmal nach dem Update; „Ausblenden“) | Hinweis | `darf.neu` |
 | Aus der Einrichtung übersprungen (Adresse und E-Mail-Versand; Pakete stehen unter „Empfohlene Pakete“) | Hinweis | `einrichtung` |
 | Gut, wenn noch jemand verwalten kann – nur eine Person darf verwalten | Hinweis | `verwaltung.zweite-person` |
@@ -213,7 +213,7 @@ Nicht jeder braucht jeden Bereich. Ein Haushalt fasst Nummernkreise, Postfächer
 - **Haushalt**: dazu, was ein Haushalt selbst einrichtet – Mappentypen, Ansichten, Automatisierungen, Post und Eingänge, Suche, Protokoll und Wartung.
 - **Selbständig**: dazu Nummernkreise, Aufbewahrung abgelaufen und Datenschutz – für Selbständige und Vermieter. Vorgabe bei beruflicher Nutzung.
 - **Betrieb**: dazu Designs und Rundgänge – für Betriebe mit mehreren Leuten. Wer schon eigene Rundgänge geschrieben oder einen mitgelieferten ausgeschaltet hat, behält „Rundgänge“ auch in einer kleineren Stufe in der Leiste.
-- **Alles**: jeder Bereich, auch Datenbank-Anbindung und Daten für Messungen. So bleibt es bei Installationen, die vor Version 0.70 eingerichtet wurden, bis du etwas anderes wählst.
+- **Alles**: jeder Bereich, auch Datenbank-Anbindung und Daten für Messungen. So bleibt es bei älteren Installationen bis du etwas anderes wählst.
 
 Die Stufe wählst du im Einrichtungsassistenten im Schritt „Nutzung“ und später hier. Bestehende Installationen behalten ihre Vorlage (Haushalt, Betrieb oder Alles).
 

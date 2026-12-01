@@ -134,3 +134,6 @@ nav:
       - Issues auf GitHub: https://github.com/motom001/dms/issues
       - Administratorhandbuch: https://help.ablago.app/admin/aktuell/
       - "Wie komme ich an ein DMS?": https://help.ablago.app/installieren/aktuell/
+# Klick auf ein Bildschirmfoto öffnet es groß (werkzeuge/bild_gross_hook.py).
+hooks:
+  - ../werkzeuge/bild_gross_hook.py

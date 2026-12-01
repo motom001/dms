@@ -2,17 +2,17 @@
 
 ## Wege nach draußen { #wege-nach-draussen }
 
-Ablago baut **von sich aus keine Verbindung** ins Internet auf. Jeder Weg nach draußen ist abgeschaltet, bis ein Mensch ihn auslöst oder ein Administrator ihn einschaltet. Die Übersicht für Nutzer steht im Administratorhandbuch unter [Was deine Ablage verlässt](https://help.ablago.app/admin/aktuell/datenschutz/#was-deine-ablage-verlasst).
+Ablago baut **von sich aus keine Verbindung** ins Internet auf. Jeder Weg nach draußen ist abgeschaltet, bis ein Mensch ihn auslöst oder die Verwaltung ihn einschaltet. Die Übersicht für Nutzer steht im Administratorhandbuch unter [Was deine Ablage verlässt](https://help.ablago.app/admin/aktuell/datenschutz/#was-deine-ablage-verlasst).
 
 | Weg | Wer schaltet ihn ein | Was geht hinaus | Wo im Code |
 | --- | --- | --- | --- |
-| Paketkatalog | Administrator auf Knopfdruck, Einrichtungsassistent im Schritt „Pakete“ | nur die Anfrage an den Katalog | `server/src/pakete/verwaltung/kataloge.ts`, `katalogsignatur.ts` |
-| Versionsabgleich | Administrator auf Knopfdruck (Werkbank → Technik) | Commit-Kennung, keine Daten der Ablage | `server/src/system/system.ts` |
-| E-Mail | Administrator richtet den Mailserver ein; Benutzer versenden | versandte Mappen und Dokumente, Tägliche Zusammenfassung (Titel, Links), Einladungen, Auskünfte, Info-Mail an Notfallkontakte (#812: nur Text, kein Link, nur drei Namen; höchstens 20 je Tag) | `server/src/mail/mail.ts`, `aufgabenmail.ts`, `notfallkontakte/` |
-| Postfach | Administrator richtet es ein | Abruf beim eigenen Mailserver | `server/src/post/postfach.ts`, `postfach-oauth.ts` |
-| Anmeldung über einen Anbieter | Administrator | Anmeldevorgang beim Anbieter | `server/src/anmeldung/oidc.ts` |
-| Paket-Netz | Administrator bestätigt bei der Installation | nur an die Adressen aus Manifest bzw. Dienst-Adresse | Paket-Läufer, Recht `netzwerk` |
-| Abruf-Links (Auskunft) | Administrator erzeugt den Link | die Auskunft, nur nach Abrufcode | `server/src/datenschutz/abruf.ts` |
+| Paketkatalog | Verwaltung auf Knopfdruck, Einrichtungsassistent im Schritt „Pakete“ | nur die Anfrage an den Katalog | `server/src/pakete/verwaltung/kataloge.ts`, `katalogsignatur.ts` |
+| Versionsabgleich | Verwaltung auf Knopfdruck (Werkbank → Technik) | Commit-Kennung, keine Daten der Ablage | `server/src/system/system.ts` |
+| E-Mail | Verwaltung richtet den Mailserver ein; Benutzer versenden | versandte Mappen und Dokumente, Tägliche Zusammenfassung (Titel, Links), Einladungen, Auskünfte, Info-Mail an Notfallkontakte (#812: nur Text, kein Link, nur drei Namen; höchstens 20 je Tag) | `server/src/mail/mail.ts`, `aufgabenmail.ts`, `notfallkontakte/` |
+| Postfach | Verwaltung richtet es ein | Abruf beim eigenen Mailserver | `server/src/post/postfach.ts`, `postfach-oauth.ts` |
+| Anmeldung über einen Anbieter | Verwaltung | Anmeldevorgang beim Anbieter | `server/src/anmeldung/oidc.ts` |
+| Paket-Netz | Verwaltung bestätigt bei der Installation | nur an die Adressen aus Manifest bzw. Dienst-Adresse | Paket-Läufer, Recht `netzwerk` |
+| Abruf-Links (Auskunft) | Verwaltung erzeugt den Link | die Auskunft, nur nach Abrufcode | `server/src/datenschutz/abruf.ts` |
 | Automatisierung: URL aufrufen (#671) | Verwaltende von *Automatisierungen* geben ein Ziel frei (frische Anmeldung) und richten die Karte ein | je nach Inhaltsstufe Meldung, Kennungen oder Werte (nur POST, nach Bestätigung) – nur an freigegebene Ziele | `server/src/automatisierung/ausleitung.ts`, `sicherer-abruf.ts`, `server/src/automatisierung/automatisierung-aussen.ts` |
 | Automatisierung: E-Mail senden (#671) | Verwaltende von *Automatisierungen* | Betreff und Text mit Platzhaltern, an Personen, Rollen, Felder oder beliebige Adressen; Bremse je Tag | dieselben, Versand über `mail.ts` |
 

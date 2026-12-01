@@ -92,7 +92,7 @@
   "vollexport.daten-papierkorb-dokumente-jsonl": "daten/papierkorb-dokumente.jsonl (ohne Datei)",
   "vollexport.daten-loeschprotokoll-csv-470": "daten/loeschprotokoll.csv (#470, Nachweis gelöschter Mappen und Dokumente ohne Inhalte)",
   "vollexport.nicht-enthalten-aufgaben-bei": "nicht enthalten: Aufgaben bei Personen ohne Leserecht (#798, Übersicht für den Admin; Vergabe und Entzug eines Leserechts auf Zeit stehen in daten/historie.jsonl)",
-  "vollexport.nicht-enthalten-gemeldete-fehler": "nicht enthalten: gemeldete Fehler an die Administratoren (technisch)",
+  "vollexport.nicht-enthalten-gemeldete-fehler": "nicht enthalten: gemeldete Fehler an die Verwaltung (technisch)",
   "vollexport.nicht-enthalten-messwerte-langsamer": "nicht enthalten: Messwerte langsamer Datenbankzugriffe (technisch)",
   "vollexport.nicht-enthalten": "nicht enthalten: Betriebseinstellungen mit Zugangsdaten (Mail, Postfächer, Schlüssel, Anmeldung); die Region (#726) steht in struktur/region.json",
   "vollexport.nicht-enthalten-geheimnisse": "nicht enthalten: Geheimnisse",

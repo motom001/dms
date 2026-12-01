@@ -326,7 +326,7 @@
   "muster.hinweis.wochentage": "An diesen Tagen kommt die Erinnerung.",
   "muster.hinweis.ausprobieren": "Zum Ausprobieren: mit der Maus darüberfahren oder mit der Tab-Taste hineinspringen.",
   "muster.hinweis.zusammengesetzt": "setzt sich zusammen aus Bereich, Zeitraum",
-  "muster.hinweis.geschuetzt": "ändert ein Administrator in der Benutzerverwaltung",
+  "muster.hinweis.geschuetzt": "ändert, wer die Benutzer verwaltet",
   "muster.fehler.plz": "Bitte genau fünf Ziffern eingeben.",
   "muster.fehler.email": "Bitte eine vollständige Adresse eingeben, z. B. lena@example.org.",
   "muster.fehler.gelesen": "Bitte bestätigen, dass du die Bedingungen gelesen hast.",

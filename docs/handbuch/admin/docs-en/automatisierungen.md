@@ -37,10 +37,10 @@ The administration is to learn when a document is added anywhere – bundled, no
 
 1. **+ Automation**, name "Report new documents".
 2. **If:** **Document uploaded**. Without a folder type it applies to all; with a folder type (e.g. *Invoice*) or a field condition under **And** you narrow it down.
-3. **Then:** **+ Card → Task / notification**, as *Notification*, recipient the role *Administrator* (or a role of your own such as *Office*), text `New document on {titel}.`
+3. **Then:** **+ Card → Task / notification**, as *Notification*, recipient a role of your own such as *Office*), text `New document on {titel}.`
 4. **Save**.
 
-Ablago itself no longer brings ready-made automations (since 0.212): subject-specific automations come from [packages](#aus-paketen), everything else you build as in these examples.
+Ablago itself no longer brings ready-made automations: subject-specific automations come from [packages](#aus-paketen), everything else you build as in these examples.
 
 ## Date reached {#datum-erreicht}
 
@@ -96,15 +96,15 @@ The stock only shows what matches the If card: **Change field**, for instance, o
 ## What the Then cards do {#was-die-dann-karten-tun}
 
 - **Change field** only sets the chosen fields and leaves all others unchanged. Text with placeholders; for date fields `heute`, `heute+7` or `heute-3`. Ablago checks the value as in the form (required fields, choice lists, archive mode). The folder's history says "by automation '…'".
-- **Set field in linked folder** (from the version the changelog names under #1557) sets fields of the folder that a **reference field** of the triggering folder points to – with a reference to several folders, in each. First choose the reference field, then fields of the target type. Values as with *Change field*; a placeholder on its own, such as `{naechste_hu}`, takes over the value unchanged (a date stays a date – the field kinds must match; a text field takes anything). **Overwrite:** *always*, *only if the field there is empty*, *only if the new value is later or larger* or *earlier or smaller* (dates and numbers only). Example: when a **main inspection** (Hauptuntersuchung) is created, set "HU due" on the **vehicle** to `{naechste_hu}`, only if later – so an old inspection report entered afterwards does not overwrite a newer date. Ablago writes with the rights of the system account "Automation"; if it may not change a target folder, that folder stays as it is and the history notes it (no error, without the folder's title). The target folder's history shows the automation.
+- **Set field in linked folder** sets fields of the folder that a **reference field** of the triggering folder points to – with a reference to several folders, in each. First choose the reference field, then fields of the target type. Values as with *Change field*; a placeholder on its own, such as `{naechste_hu}`, takes over the value unchanged (a date stays a date – the field kinds must match; a text field takes anything). **Overwrite:** *always*, *only if the field there is empty*, *only if the new value is later or larger* or *earlier or smaller* (dates and numbers only). Example: when a **main inspection** (Hauptuntersuchung) is created, set "HU due" on the **vehicle** to `{naechste_hu}`, only if later – so an old inspection report entered afterwards does not overwrite a newer date. Ablago writes with the rights of the system account "Automation"; if it may not change a target folder, that folder stays as it is and the history notes it (no error, without the folder's title). The target folder's history shows the automation.
 - **Task / notification** goes to people, to **all active members of a role**, to the **person in a field** of the folder (optionally "otherwise whoever created the folder"), to **whoever created the folder** or to a **person from the event** (e.g. the stand-in for *Absence set*). A *task* can have a due date; Ablago bundles *notifications* so that nobody is flooded by many runs in a row.
 - **Placeholders with the recipient's permissions:** Ablago fills in the text for every recipient individually – for a role per person, for a stand-in with the stand-in's permissions. What the person may not see appears as "(not visible)", for instance the title of a linked contact. That way the daily summary doesn't give anything away either. The **test run** in the editor says who may not see something ("Jonas may not see everything …").
 - **Without read permission on the folder**, the task still arrives. But the person only sees "Task on a folder you may not see – ask …" and the due date (for tasks on a date field not even that). You find the case under [Tasks with people without read permission](aufgaben.md#aufgaben-bei-personen-ohne-leserecht).
-- Tasks from automations behave like the built-in ones: if someone is **absent or deactivated**, the task goes to their **Stand-in** (the history says "passed on because of absence …"). If there is none, the administrators get it – the run doesn't stop.
+- Tasks from automations behave like the built-in ones: if someone is **absent or deactivated**, the task goes to their **Stand-in** (the history says "passed on because of absence …"). If there is none, it goes to the person for tasks without recipient – the run doesn't stop.
 - A task **completes itself** when its reason goes away: with **Date reached** when the date is changed or cleared; with **New post** and with *post created or saved* when the post is assigned or completed; with **Absence set** when the absence ends.
 - If a task on a post goes to the **person under “To”**, it is a **Post for you** task: only one per post and person, and it also completes itself as soon as the post goes to someone else (see [Post for you](#post-fur-dich)).
 - **Send daily summary** (only with *Schedule for every user*) sends the person their open tasks by email – the same content as before. Whoever has unsubscribed under My account, is absent or has nothing open gets none; the run history names the reason.
-- **Report favourite changes** (only with *Favourite changed*) gives everyone who has the folder as a favourite the bundled notification "Changed" – as before. **Only to members of these roles** narrows it down (no role = everyone), **New users get the notification** sets the default – both were under Workbench → Tasks up to 0.256 ([Notify about favourites](aufgaben.md#favoriten-benachrichtigen)). The switch under My account still applies; one's own changes are never reported.
+- **Report favourite changes** (only with *Favourite changed*) gives everyone who has the folder as a favourite the bundled notification "Changed" – as before. **Only to members of these roles** narrows it down (no role = everyone), **New users get the notification** sets the default – both were under Workbench → Tasks earlier ([Notify about favourites](aufgaben.md#favoriten-benachrichtigen)). The switch under My account still applies; one's own changes are never reported.
 - **Report sign-in protection** sends everyone who manages sign-in protection either the **summary** of the blocks (with *Schedule*, not per user) or immediately an email when a **user account was blocked** (with *User account blocked*, at most once a day per account). See [Sign-in protection](anmeldeschutz.md#mail-an-die-administratoren).
 - **Run package on schedule** (only with *Schedule*, not per user) tells a package that its time has been reached – see [below](#paket-nach-zeitplan).
 - **Start a backup** starts a new backup – see [Workbench cards](#sicherung-anstossen).
@@ -125,7 +125,7 @@ Some packages have to calculate regularly because their result changes only with
 - **Only its own package:** an automation supplied with a package only ever calls the package that brings it – the field *Package* is fixed there. In an automation you create yourself, only packages that accept schedules can be chosen.
 - **Package removed:** the card then has nothing to run. The automation stays on and shows "Package … is not installed"; the run history lists the run as *skipped* – no error, no notice about failed runs.
 - You see every run in the automation's **run history**; the package receives it like any other event (with retries if it is not reachable at the moment).
-- **Cards from packages** (since 0.287): a package with code can offer its own cards. They appear in the store as "*package*: *name*" (e.g. "Compliance: File monthly report"), with a help text and fields you fill in (text, number, yes/no). Like this card they only run on schedule; the package gets the task and your values – with its confirmed permissions, nothing more.
+- **Cards from packages**: a package with code can offer its own cards. They appear in the store as "*package*: *name*" (e.g. "Compliance: File monthly report"), with a help text and fields you fill in (text, number, yes/no). Like this card they only run on schedule; the package gets the task and your values – with its confirmed permissions, nothing more.
 
 ## Otherwise { #sonst }
 
@@ -343,7 +343,7 @@ If there are several automations for the same trigger, they run by their **order
 - **Try out:** choose a folder and **Run** – as if the event had happened. You choose the folder as in a link field: type part of the title and click a hit. Only folders of the If card's folder type that the account "Automation" may see are offered – with all others the automation couldn't run anyway. With **Dry run**, Ablago only shows what would happen ("Would send task to 1 person: …") and changes nothing. With [Workbench cards](#werkbank-karten) there is no folder to choose – Ablago tries it with a sample message, with [Call from outside](#aufruf-von-aussen) with "Sample value" for every parameter.
 - **Run history:** looks like a folder's history: per run one line with date and time, the trigger (e.g. "Folder created", "Dry run", "Repetition"), a summary, the result (*completed*, *doesn't apply*, *skipped*, *failed*) and the number of cards. Expanded, a table **Card · Result · Details** shows what every card did; if something went wrong, the reason is at the card that failed. With **Expand all entries** / **Collapse all entries** you see everything at once. If the automation is running right now while the editor is open, this run is expanded and the cards are ticked off **live**; cards not yet reached show "waiting".
 - **Failed runs** remain. Above the list of automations it then says, for example, "1 run has failed: Report new users, 04.11.26, 04:48"; with several runs, **Show** only shows the affected automations. **Repeat all** runs them again, **Don't repeat** removes them from the notice – in the run history they remain as "failed – not repeated (who, when)"; nothing is deleted. You have the same choice per run in the expanded run history. **Dry runs** don't count; their result is only in the run history. The [Workbench overview](uebersicht.md) also reports failed runs.
-- **Versions** (until 0.254 "Change history"): every saved version with time, who and what changed ("Then: 'Task to Markus' added"); the newest is marked **Current**. Two versions can be compared and an earlier one **restored** – after a confirmation that says what changes, it becomes a new version; the current state is kept. If the earlier version no longer fits (e.g. a field is missing), Ablago says so as when saving and does not restore it. How this works for all Workbench settings: [Versions](fassungen.md).
+- **Versions**: every saved version with time, who and what changed ("Then: 'Task to Markus' added"); the newest is marked **Current**. Two versions can be compared and an earlier one **restored** – after a confirmation that says what changes, it becomes a new version; the current state is kept. If the earlier version no longer fits (e.g. a field is missing), Ablago says so as when saving and does not restore it. How this works for all Workbench settings: [Versions](fassungen.md).
 
 ## When something no longer fits {#wenn-etwas-nicht-mehr-passt}
 
@@ -369,11 +369,9 @@ If an **absence with a stand-in** is entered for someone, the stand-in gets a ta
 
 The **daily summary**, reporting changed **favourites**, the task **Post for you** and the emails of **sign-in protection** are automations – they are set only here, no longer under [Workbench → Tasks](aufgaben.md#werkbank-aufgaben). The package **Notifications** brings them; in the setup assistant it is preselected. Without an automation with *Send daily summary*, the Workbench overview points this out: "No automatic notifications" with **Install package**; if only *Post for you* is missing (or switched off), the notice reads “No ‘Post for you’ task”.
 
-On the update to this version, Ablago created four automations **once** in existing libraries with the previous values: *Daily summary* (time from My account, on or off as before), *Report favourite changes*, *Sign-in protection summary* and *Report account block immediately* (on if the ticks in sign-in protection were set). Nothing changes for users. If you install the package, they merge into its automations as long as you haven't changed them.
-
 ### Post for you {#post-fur-dich}
 
-If someone is under **To** on new [post](https://help.ablago.app/benutzer/aktuell/en/post/), they get the task **Post for you – please assign**. Up to version 0.256 this was built in; since 0.257 the automation **Post for you** from the package **Notifications** (1.3.0 or later) does it:
+If someone is under **To** on new [post](https://help.ablago.app/benutzer/aktuell/en/post/), they get the task **Post for you – please assign**. The automation **Post for you** from the package **Notifications** does this:
 
 | Card | Content |
 | --- | --- |
@@ -381,23 +379,11 @@ If someone is under **To** on new [post](https://help.ablago.app/benutzer/aktuel
 | And | *To* is not empty, *Status* is *New* |
 | Then | *Task* to the person in **To**, text “Post for you – please assign” |
 
-The behaviour is the same as before: if the person is away, the task goes to their **stand-in**. It **completes itself** as soon as the post is assigned or completed or someone else is under *To* – who then gets their own. There is **only one** per post and person, even if the post is saved several times. The number **New post** on the start page still counts the post, not the tasks – it does not change.
-
-**When updating to 0.257:** if the Notifications package is installed, Ablago creates a switched-on automation *Post for you* with these cards **once**; updating the package to 1.3.0 replaces it as long as you haven't changed it (on or off stays). Open “Post for you” tasks from before stay and complete themselves as before. **If the package is not installed, nobody gets this task on new post any more** – the workbench overview points this out; if you install the package, it is back.
-
-### Reminders from earlier versions {#erinnerungen-aus-fruheren-versionen}
-
-Up to version 0.176, advance notice, recipient and text of a reminder were set directly on the date field, and the stand-in task was built in. On the update, Ablago took over each of these reminders **once** as a switched-on automation *Reminder: field (folder type)* – with the same behaviour. The Workbench overview points this out once (*Got it* hides the notice). If a package later brings its own automation for the same field, it replaces the taken-over one as long as you haven't changed it. That way nothing ever reminds twice.
+If the person is away, the task goes to their **stand-in**. It **completes itself** as soon as the post is assigned or completed or someone else is under *To* – who then gets their own. There is **only one** per post and person, even if the post is saved several times. The number **New post** on the start page still counts the post, not the tasks – it does not change.
 
 ## Examples {#beispiele}
 
-Up to version 0.211, Ablago created three **switched-off examples** (origin "from Ablago"): *Remind of the notice period*, *Report account block* and *Report new documents*. Since 0.212 there are no automations from the core any more (issue #883):
-
-- An example you have **never switched on and never changed** is removed silently by the update.
-- An example that is **switched on or changed** stays and becomes a normal automation of **your own** – you can now delete it as well.
-- On the first start, the [log](fehlersuche.md#protokoll) names what was removed and what was taken over.
-
-The reminder of the notice period comes with the **Household** package ("Cancellation due soon"); reporting new documents is shown above as an [example](#beispiel-neue-dokumente-an-die-verwaltung-melden). For locked accounts there is [sign-in protection](anmeldeschutz.md) and the **Notifications** package.
+Ablago itself brings no ready-made automations. The reminder of the notice period comes with the **Household** package ("Cancellation due soon"); reporting new documents is shown above as an [example](#beispiel-neue-dokumente-an-die-verwaltung-melden). For locked accounts there is [sign-in protection](anmeldeschutz.md) and the **Notifications** package.
 
 ![Editor in dark appearance](bilder/werkbank-automatisierung-dunkel.png)
 

@@ -7,7 +7,7 @@ In Ablago musst du nichts mehr umbenennen. Ein Dokument bleibt **ein** Dokument,
 ![Früher viele Dateien mit Zusätzen im Namen, heute ein Dokument mit seinen Versionen 1 bis 4](grafiken/versionen-frueher-heute.svg){ .grafik }
 
 !!! info "Nur wo die Versionierung eingeschaltet ist"
-    Versionen gibt es in Registern, in denen ein Administrator die **Versionierung** eingeschaltet hat. Ob das so ist, siehst du am Knopf **Ersetzen** neben einem Dokument. Fehlt er, gibt es dort keine Versionen – oder du darfst die Mappe nur lesen.
+    Versionen gibt es in Registern, in denen die **Versionierung** eingeschaltet ist. Ob das so ist, siehst du am Knopf **Ersetzen** neben einem Dokument. Fehlt er, gibt es dort keine Versionen – oder du darfst die Mappe nur lesen.
 
 ## Eine neue Fassung ablegen
 
@@ -34,7 +34,7 @@ In der [Historie](zusammenarbeit.md#historie) der Mappe steht jede neue Version,
 ## Was du wissen solltest
 
 - **Die Suche** findet Text nur in der aktuellen Version.
-- **Begrenzte Zahl:** Ein Administrator kann einstellen, dass nur die letzten soundso viele Versionen bleiben. Ältere löscht Ablago dann von selbst; sie lassen sich nicht mehr zurückholen.
+- **Begrenzte Zahl:** In der Werkbank lässt sich einstellen, dass nur die letzten soundso viele Versionen bleiben. Ältere löscht Ablago dann von selbst; sie lassen sich nicht mehr zurückholen.
 - **Dokument löschen** entfernt es mit **allen** Versionen. Hat es ältere Versionen, fragt Ablago vorher nach und nennt ihre Zahl. Es kommt mit allen Versionen in den [Papierkorb](ablage.md#papierkorb) und lässt sich von dort zurückholen.
 - **Im Archivmodus** (Aufbewahrungspflicht) lassen sich Dokumente vor Fristende nicht löschen; eine neue Fassung legst du dort als neue Version ab.
 
@@ -46,7 +46,7 @@ Das Wort „Version“ begegnet dir an zwei Stellen:
 | --- | --- | --- |
 | Was ist das? | eine Fassung einer Datei in einer Mappe | der Stand des Programms selbst, z. B. 0.73 |
 | Wo steht es? | am Dokument: **Version 3** | unter [Neu in dieser Version](neu.md) und bei der Hilfe |
-| Wer ändert es? | du, mit **Ersetzen** oder **Zurückholen** | ein Administrator, mit einem Update |
+| Wer ändert es? | du, mit **Ersetzen** oder **Zurückholen** | wer Ablago verwaltet, mit einem Update |
 
 Ein Update von Ablago ändert nichts an deinen Dokumenten und ihren Versionen.
 

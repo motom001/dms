@@ -48,7 +48,7 @@ Deshalb gilt: **Im Zweifel behalten.** Mit der [Kiste je Jahr](#die-kiste-je-jah
 
 - **Rechnungen von Handwerkern an Haus oder Wohnung** musst du als Privatperson **zwei Jahre** aufbewahren ([§ 14b UStG](https://www.gesetze-im-internet.de/ustg_1980/__14b.html)). Die Frist beginnt mit dem Ende des Jahres, in dem die Rechnung ausgestellt wurde. Erlaubt sind die Rechnung, ein Zahlungsbeleg oder eine andere beweiskräftige Unterlage. Lege deshalb **Scan und Kontoauszug zusammen** in derselben Mappe ab. Bei Mängeln am Bau gilt meist eine Verjährung von fünf Jahren. Die Landesarchive empfehlen Eigentümern und privaten Vermietern deshalb, Handwerkerrechnungen **sechs Jahre** aufzuheben. Mit der [Kiste je Jahr](#die-kiste-je-jahr) kostet das kaum etwas.
 - **Garantie und Gewährleistung:** Manche Hersteller verlangen für die Garantie den **Original-Kaufbeleg**. Heb ihn für die Gewährleistung mindestens zwei Jahre auf, bei längerer Garantie entsprechend länger.
-- **Vor dem Vernichten die Sicherung prüfen.** Ein Scan nützt nur, wenn er nicht mit der Festplatte verloren geht. Frag deinen Administrator, ob die [Sicherung von Ablago](https://help.ablago.app/admin/aktuell/sicherung/) läuft und wann sie zuletzt geprüft wurde.
+- **Vor dem Vernichten die Sicherung prüfen.** Ein Scan nützt nur, wenn er nicht mit der Festplatte verloren geht. Frag, wer Ablago verwaltet, ob die [Sicherung von Ablago](https://help.ablago.app/admin/aktuell/sicherung/) läuft und wann sie zuletzt geprüft wurde.
 - **Für lange Zeit lesbar:** Gibt es zu einem Dokument eine [Archivfassung (PDF/A)](dokumente.md#archivfassung-pdfa), öffnet es auch in vielen Jahren noch jedes Programm. Und unter [Meine Daten exportieren](profil.md#meine-daten-exportieren) holst du dir jederzeit eine Kopie in offenen Formaten, die du ohne Ablago lesen kannst.
 
 ## Auch wenn du das Original behältst – Ablago hilft { #auch-wenn-du-das-original-behaltst-das-dms-hilft }
@@ -76,7 +76,7 @@ Brauchst du doch einmal ein Original, findest du es in Ablago. Am Datum siehst d
 Ist das Paket **Basis** installiert (oder hat deine Ablage den Ablageort aus einer älteren Version), gibt es die Ansicht **Ablageorte** (in älteren Ablagen *Ablageort*). Ein Ablageort ist eine kleine Mappe für einen Platz, an dem Papier liegt – und er kann in einem anderen liegen: „zu Hause › Arbeitszimmer Schrank › roter Ordner“, „Kiste 2026“, „Bankschließfach Sparkasse“, „beim Notar“ oder einfach „vernichtet“.
 
 1. In der Ansicht *Ablageorte* mit **+ Neu** einen Ort anlegen: *Name* eintragen und bei *Liegt in* den Ort wählen, in dem er liegt (z. B. der Schrank für den Ordner). Ganz oben bleibt *Liegt in* leer.
-2. In der Mappe, deren Papier du aufhebst, im Feld **Verbleib Originaldokumente** den Ort wählen – sofern dein Administrator das Feld eingerichtet hat.
+2. In der Mappe, deren Papier du aufhebst, im Feld **Verbleib Originaldokumente** den Ort wählen – sofern das Feld eingerichtet ist.
 3. Zieht der Ordner um, änderst du nur *Liegt in* am Ordner. Alle Mappen darin zeigen danach den neuen Ort.
 
 Am Ablageort selbst zeigt das Register **Liegt hier**, welche Mappen dort liegen, und **Enthält**, welche Orte darin liegen.

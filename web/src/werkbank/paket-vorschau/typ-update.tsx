@@ -25,13 +25,15 @@ const umschalten = (liste: string[], k: string, an: boolean) => (an ? [...liste,
 
 /**
  * Update eines vorhandenen Mappentyps (#1658): was sich ändert und was entfällt, je ein Satz; was die Verwaltung geändert
- * hat, bleibt – mit „Trotzdem …“. „Feld behalten“ gibt es nur aufgeklappt (Kommentar Entwicklung: für Fortgeschrittene).
+ * hat, bleibt – mit „Trotzdem …“. Felder, die einem anderen Paket gehören oder selbst angelegt sind (#1760), nennt sie
+ * nur: Das Update übernimmt daran nichts. „Feld behalten“ gibt es nur aufgeklappt (Kommentar Entwicklung: für Fortgeschrittene).
  */
 export function TypUpdateZeilen({ eintrag, z }: { eintrag: Typ; z: Z }) {
   const [offen, setOffen] = useState(false);
   const aen = eintrag.aenderungen ?? [];
   const weg = eintrag.entfaellt ?? [];
-  if (!aen.length && !weg.length) return null;
+  const fremd = eintrag.fremdeFelder ?? [];
+  if (!aen.length && !weg.length && !fremd.length) return null;
   const neu = aen.filter((a) => a.zustand === 'aktualisiert');
   const entfaellt = weg.filter((e) => e.zustand === 'aktualisiert');
   const bleibt = [...aen.filter((a) => a.zustand !== 'aktualisiert'), ...weg.filter((e) => e.zustand !== 'aktualisiert')];
@@ -41,6 +43,13 @@ export function TypUpdateZeilen({ eintrag, z }: { eintrag: Typ; z: Z }) {
       {neu.length > 0 && <p>{t('werkbank.pakete.update.aendert', { liste: neu.map(teil).join('; ') })}</p>}
       {entfaellt.map((e) => (
         <p key={e.teil}>{entfallText(e)}</p>
+      ))}
+      {fremd.map((f) => (
+        <p key={`fremd-${f.key}`} className="leise">
+          {f.herkunft.art === 'paket'
+            ? t('werkbank.pakete.update.fremd-paket', { feld: f.label, paket: f.herkunft.name })
+            : t('werkbank.pakete.update.fremd-selbst', { feld: f.label })}
+        </p>
       ))}
       {bleibt.map((b) => {
         const feld = 'key' in b;

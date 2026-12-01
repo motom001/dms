@@ -15,7 +15,7 @@ If you take a language off the list, people who had chosen it see Ablago in the 
 |---|---|
 | Interface, messages, help texts | the person's, otherwise the installation's |
 | Emails to a person (invitation, password, notices, daily summary) | the person's, otherwise the installation's |
-| Emails to all administrators | for each recipient in their language |
+| Emails to everyone who administers that area | for each recipient in their language |
 | Emergency sheet | the language of whoever downloads it |
 | Texts for third parties (access copy under Art. 15 GDPR, retrieval link, stamp) | the installation's |
 | Titles and names that the server forms once for everyone (e.g. system folder types, the packages' views) | the installation's |
