@@ -483,6 +483,44 @@ export class PostDienst {
     return liesDarf(await this.kern.einstellungen?.lies(DARF_EINSTELLUNG))?.selbst === 'alles';
   }
 
+  /** Darf Ablago von sich aus Post diesem Mappentyp zuordnen bzw. dort anlegen (#337, #1568, „Alles erledigen“)? */
+  async automatischErlaubt(typId: string): Promise<boolean> {
+    return (await this.allesErledigen()) && (await this.autoTypen()).has(typId);
+  }
+
+  /**
+   * „Alles erledigen“ (#1568): Mappe aus der Post anlegen (`lege`) und die Post ihr zuordnen – in einer Transaktion, wie
+   * #337 an der Erkennung festgehalten (für Rückgängig), aber ohne Aufgabe: dafür steht es unter „Zum Nachsehen“. Nur
+   * für neue, eingehende Post, die noch nie automatisch zugeordnet war; sonst null.
+   */
+  async legeAusPostAn(postId: string, grund: string, lege: () => Promise<Mappe>): Promise<Mappe | null> {
+    const post = await this.repo.holeMappe(postId);
+    if (!post || auswahlText(post.werte.stand) !== POST_STAND.neu || auswahlText(post.werte.richtung) === POST_RICHTUNG.ausgehend)
+      return null;
+    const gespeichert = (await this.repo.erkennungLies(postId))?.ergebnis as PostErkennung | undefined;
+    if (!gespeichert || gespeichert.auto) return null;
+    const dokumente = await this.repo.listeDokumente(postId);
+    return this.inTransaktion(async () => {
+      const ziel = await lege();
+      await this.ordneZu(postId, { ziel: ziel.id }, null, undefined, { grund });
+      await this.repo.erkennungSchreibe(
+        postId,
+        {
+          ...gespeichert,
+          auto: {
+            ziel: ziel.id,
+            zeit: new Date().toISOString(),
+            grund,
+            dokumente: dokumente.map((d) => ({ id: d.id, register: d.registerKey })),
+            aufgabe: null,
+          },
+        },
+        gespeichert.eindeutig,
+      );
+      return ziel;
+    });
+  }
+
   /**
    * Erkannte Post automatisch zuordnen (#337), wenn „Was Ablago darf“ auf „Alles erledigen, ich prüfe danach“ steht
    * (#1639), die Erkennung sicher ist (siehe sichereZuordnung) und der Zieltyp keine Ausnahme ist. Nie: neue Mappen anlegen, Post ohne Leserecht des Empfängers zuordnen,
@@ -561,7 +599,15 @@ export class PostDienst {
   async automatikRueckgaengig(aufgabeId: string, ich: { id: string; rolle: string }, z?: Zugriff) {
     const a = await this.eigeneAufgabe(aufgabeId, ich);
     if (a.art !== 'zugeordnet' || a.erledigt) throw new Fachfehler(409, t('meldungen.dienst.diese-aufgabe-gehoert-zu'));
-    const post = await this.pruefeRecht(z, a.mappeId, 'U');
+    return this.zuordnungZurueck(a.mappeId, ich, z, a.id);
+  }
+
+  /**
+   * Automatische Zuordnung einer Post zurücknehmen (#337) – aus der Aufgabe oder aus „Zum Nachsehen“ (#1568, dort ohne
+   * Aufgabe; die erledigt „Zum Nachsehen“ selbst). Braucht Bearbeiten an der Post.
+   */
+  async zuordnungZurueck(postId: string, ich: { id: string; rolle: string }, z?: Zugriff, aufgabeId?: string) {
+    const post = await this.pruefeRecht(z, postId, 'U');
     const typ = (await this.repo.holeTyp(post.typId))!;
     const gespeichert = (await this.repo.erkennungLies(post.id))?.ergebnis as PostErkennung | undefined;
     const auto = gespeichert?.auto;
@@ -603,7 +649,8 @@ export class PostDienst {
           rueckgaengig: true,
           dokumente: zurueck,
         });
-      await this.repo.erledigeAufgabe(a.id, ich.id);
+      const aufgabe = aufgabeId ?? auto.aufgabe;
+      if (aufgabe) await this.repo.erledigeAufgabe(aufgabe, ich.id);
       await this.repo.erkennungSchreibe(
         post.id,
         { ...gespeichert, auto: { ...auto, rueckgaengig: { zeit: new Date().toISOString(), von: ich.id } } },

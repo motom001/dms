@@ -119,5 +119,18 @@
   "leerseiten.versendet": "Bei versendeten E-Mails bleiben alle Seiten.",
   "leerseiten.weglassen-ja-nein": "weglassen: true oder false erwartet.",
   "leerseiten.entfernt_one": "Eine leere Seite entfernt",
-  "leerseiten.entfernt_other": "{anzahl} leere Seiten entfernt"
+  "leerseiten.entfernt_other": "{anzahl} leere Seiten entfernt",
+  "nachsehen.gibt-es-nicht": "Diesen Eintrag gibt es nicht (mehr).",
+  "nachsehen.schon-rueckgaengig": "Das ist schon rückgängig gemacht.",
+  "nachsehen.post-fehlt": "Die Post dazu gibt es nicht mehr – die Zuordnung lässt sich nicht zurücknehmen.",
+  "nachsehen.historie-rueckgaengig": "Rückgängig gemacht unter „Zum Nachsehen“",
+  "nachsehen.mappe-bleibt-geaendert": "Die Dokumente sind zurück in der Post. „{titel}“ bleibt, weil sie seitdem jemand geändert hat.",
+  "nachsehen.mappe-bleibt": "Die Dokumente sind zurück in der Post. „{titel}“ bleibt: {grund}",
+  "nachsehen.felder-geaendert": "Nichts zurückgenommen: {felder} hat seitdem jemand geändert.",
+  "nachsehen.felder-teilweise": "Zurückgenommen. {felder} hat seitdem jemand geändert – das bleibt.",
+  "nachsehen.bewertung-ungueltig": "Bitte „passt“ oder „falsch“ wählen.",
+  "nachsehen.grund-angelegt": "Mappentyp „{typ}“ sicher erkannt, keine passende Mappe vorhanden",
+  "nachsehen.grund-ausgefuellt": "Leere Felder aus dem Dokument gefüllt",
+  "nachsehen.historie-angelegt": "automatisch aus der Post „{betreff}“ angelegt",
+  "nachsehen.historie-ausgefuellt": "automatisch aus dem Dokument ausgefüllt"
 }

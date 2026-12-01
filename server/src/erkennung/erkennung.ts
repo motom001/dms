@@ -46,6 +46,7 @@ import { ohneErkennung } from '../../../shared/src/anlagen';
 import { Vorberechnung } from './vorberechnung';
 import { istXmlDatei } from './erechnung';
 import { DokumentCodes } from './codes';
+import { Erledigen } from './erledigen';
 
 export { sichereZuordnung, type PostErkennung } from './erkennung-hilfen';
 
@@ -67,6 +68,9 @@ export class Erkennung extends ErkennungPost {
       repo,
       einst,
     );
+    // „Alles erledigen“ (#1568): nach der Vorberechnung bei sicherem Mappentyp eine Mappe anlegen.
+    this.erledigen = new Erledigen(d, repo, (typId, e) => this.fuerTyp(typId, e));
+    this.vorberechnung.danach = (postId, v) => this.erledigen.nachVorberechnung(postId, v);
     this.codes = new DokumentCodes(d, repo, () => this.standard());
     // Mappentyp am Code (#1728): Codes nach der Vorberechnung rechnen sie neu.
     this.codes.gelesen = (mappe) => void this.vorberechnung.nachCodes(mappe);
@@ -78,21 +82,32 @@ export class Erkennung extends ErkennungPost {
   readonly gelerntes: Gelerntes;
   /** Erkennung im Hintergrund vorberechnen (#1567): Beim Öffnen der Post wird nur gelesen. */
   readonly vorberechnung: Vorberechnung;
+  /** „Alles erledigen, ich prüfe danach“ (#1568): zuordnen, leere Felder füllen, Mappe anlegen – alles unter „Zum Nachsehen“. */
+  readonly erledigen: Erledigen;
   /** Codes auf Dokumenten (#1723): von einem Paket mit dms:codes gelesen, für Felder mit der Erkennungsart „code“. */
   readonly codes: DokumentCodes;
 
   /** Wird gesetzt, sobald der Paket-Läufer läuft (index.ts). */
   anbieter?: ErkennAnbieter;
 
-  /** Hörer auf „Volltext fertig“: Gehört das Dokument zu Post, die Erkennung dieser Post neu rechnen. */
+  /**
+   * Hörer auf „Volltext fertig“: Gehört das Dokument zu Post, die Erkennung dieser Post neu rechnen. Bei „Was Ablago darf“
+   * → „Nichts von sich aus“ nicht (#1567); Texterkennung, Volltext und Codes laufen trotzdem.
+   */
   async nachVolltext(e: { dokument: string; mappe: string }): Promise<PostErkennung | null> {
     const m = await this.repo().holeMappe(e.mappe);
     if (!m) return null;
     const t = await this.repo().holeTyp(m.typId);
     if (t?.system !== 'post') return null;
+    // „Nichts von sich aus“ (#1567): Ablago erkennt nichts von selbst – erst, wenn jemand „Neu erkennen“ oder „Zuordnen …“ anstößt.
+    if (!(await this.vorberechnung.an())) return null;
     const ergebnis = await this.fuerPost(m.id);
     // Automatisch zuordnen (#337): nur nach neuem Volltext, nie beim bloßen Lesen.
-    if (ergebnis) await this.d.post.automatischZuordnen(m.id, ergebnis);
+    if (ergebnis) {
+      const auto = await this.d.post.automatischZuordnen(m.id, ergebnis);
+      // „Zum Nachsehen“ (#1568): die Zuordnung, dann leere Felder der Zielmappe aus den Dokumenten der Post.
+      if ('ziel' in auto) await this.erledigen.nachZuordnung(m.id, auto.ziel);
+    }
     // Ereigniskatalog (#670): eigene Schritte lassen sich hinten an die Erkennung hängen.
     if (ergebnis) await this.d.kern.ereignis('erkennung.fertig', { mappe: m.id, typ: m.typId, dokument: e.dokument });
     // Vorberechnen (#1567): erst, wenn alle Dokumente der Post ihren Volltext haben und die Post noch nicht zugeordnet ist.
@@ -290,12 +305,16 @@ export class Erkennung extends ErkennungPost {
         hinweise.set(k, v.hinweis);
       }
     // Codes auf dem Dokument (#1723): exakt gelesen – gehen in Feldern mit der Erkennungsart „code“ vor Text, Paket und Gelerntem.
+    const vorCodes = { ...roh };
     await this.codes.trageEin(typ, dokIds, erlaubt, roh, hinweise);
+    // Exakt gelesen (#1567): E-Rechnung und Codes – keine Deutung. Alles andere ist ein Vorschlag.
+    const exakt = new Set([...Object.keys(ausER), ...Object.keys(roh).filter((k) => roh[k] !== vorCodes[k])]);
     // Jede Antwort – eingebaut oder vom Paket – geht durch die Prüfung gegen die Feldtypen; verworfen wird mit Grund protokolliert (ohne Werte).
     const { vorschlaege, verworfen } = pruefeVorschlaege(typ, roh, erlaubt);
     for (const [k, v] of Object.entries(vorschlaege)) {
       const h = hinweise.get(k);
       if (h) v.hinweis = h;
+      if (exakt.has(k)) v.exakt = true;
     }
     // Gutschrift (#1043): positive Beträge negativ, wo das Feld es erlaubt – auch bei Antworten aus Paketen.
     wendeGutschriftAn(typ, vorschlaege, angaben.gutschrift, new Set(Object.keys(ausER)));

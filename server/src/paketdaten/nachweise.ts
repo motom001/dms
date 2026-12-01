@@ -45,7 +45,7 @@ const imMonat = (zeit: string | null | undefined, g: { von: string; bis: string 
 /** Welche Journal-Arten zu welchem Bereich gehören. */
 const JOURNAL: Partial<Record<PaketdatenBereich, JournalArt[]>> = {
   zugang: ['zugang.rechte', 'zugang.fehlanmeldung', 'zugang.entsperrt'],
-  betrieb: ['betrieb.update', 'betrieb.paket', 'betrieb.wartung'],
+  betrieb: ['betrieb.update', 'betrieb.paket', 'betrieb.wartung', 'betrieb.automatisch'],
   sicherung: ['sicherung.fehlgeschlagen'],
   unveraenderbarkeit: ['unveraenderbarkeit.pruefung'],
   datenschutz: ['datenschutz.papierkorb', 'datenschutz.auskunft'],

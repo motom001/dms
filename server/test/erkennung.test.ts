@@ -760,3 +760,68 @@ describe('Post automatisch zuordnen: eine Entscheidung in „Was Ablago darf“ 
     assert.deepEqual((await d.mappen.holeMappe((await post(BRIEF, 'Angeglichen')).id)).mappe.werte.bezug, [strom.id]);
   });
 });
+
+describe('„Zum Nachsehen“ (#1568) und „Nichts von sich aus“ (#1567)', () => {
+  it('„Nichts von sich aus“: nach dem Volltext erkennt Ablago nichts – erst auf Wunsch', async () => {
+    const { d, post } = await aufbau();
+    await selbst(d, 'nichts');
+    const p = await post(BRIEF);
+    assert.equal(await d.kern.repo.erkennungLies(p.id), undefined, 'nichts im Hintergrund');
+    assert.equal((await d.mappen.holeMappe(p.id)).mappe.werte.stand, 'Neu');
+    // Auf ausdrücklichen Wunsch („Neu erkennen“) schon.
+    assert.ok(await d.erkennung.fuerPost(p.id));
+  });
+
+  it('„Alles erledigen“: zugeordnet und leere Felder gefüllt; „falsch“ macht rückgängig, Rückgängig nimmt die Zuordnung zurück', async () => {
+    const { d, A, anna, vertrag, strom, post } = await aufbau();
+    await selbst(d, 'alles');
+    const typ = (await d.mappentypen.typenFuer(await d.rechtepruefung.zugriff(A))).find((t) => t.id === vertrag.id)!;
+    await d.mappentypen.aendereTyp(vertrag.id, { ...typ, autoZuordnen: true });
+    const p = await post(`${BRIEF}\nVertragsnummer SV-445566`, 'Abschlag');
+    assert.deepEqual((await d.mappen.holeMappe(p.id)).mappe.werte.bezug, [strom.id]);
+    const nachher = (await d.mappen.holeMappe(strom.id)).mappe;
+    assert.equal(nachher.werte.vertragsnummer, 'SV-445566', 'leeres Feld gefüllt');
+    assert.equal(nachher.werte.titel, 'Strom Haus', 'nichts überschrieben');
+    const z = await d.rechtepruefung.zugriff(A);
+    const liste = await d.nachsehen.liste({ ich: A, z });
+    assert.deepEqual(
+      liste.map((e) => [e.art, e.mappe, e.post]),
+      [
+        ['ausgefuellt', strom.id, p.id],
+        ['zugeordnet', strom.id, p.id],
+      ],
+    );
+    assert.deepEqual(liste[0].felder.map((f) => f.key), ['vertragsnummer']);
+    assert.equal(liste[0].labels.vertragsnummer, 'Vertragsnummer');
+    assert.equal(liste[0].darf, true);
+    assert.ok((await d.mappenHistorie.historie(strom.id)).some((h) => h.daten.automatisch === true && h.art === 'geaendert'));
+
+    // „Falsch“ am Ausfüllen: das Feld ist wieder leer, die Rückmeldung gespeichert.
+    const f = await d.nachsehen.bewerte(liste[0].id, 'falsch', { ich: A, z });
+    assert.equal(f.eintrag.bewertung?.wert, 'falsch');
+    assert.ok(f.eintrag.rueckgaengig);
+    assert.equal((await d.mappen.holeMappe(strom.id)).mappe.werte.vertragsnummer ?? null, null);
+    await assert.rejects(d.nachsehen.rueckgaengig(liste[0].id, { ich: A, z }), (x: Error & { status?: number }) => x.status === 409);
+
+    // Rückgängig der Zuordnung: Dokument zurück in der Post, Aufgabe „bitte prüfen“ erledigt.
+    const r = await d.nachsehen.rueckgaengig(liste[1].id, { ich: A, z });
+    assert.ok(r.eintrag.rueckgaengig);
+    assert.equal((await d.mappen.holeMappe(p.id)).mappe.werte.stand, 'Neu');
+    assert.ok(!(await d.mappen.holeMappe(p.id)).aufgaben.some((a) => a.art === 'zugeordnet' && !a.erledigt));
+    assert.deepEqual(await d.nachsehen.liste({ ich: A, z }, { offen: true }), []);
+    void anna;
+  });
+
+  it('Ausfüllen rückgängig: ein Feld, das seitdem jemand geändert hat, bleibt – mit Grund in Worten', async () => {
+    const { d, A, anna, vertrag, strom, post } = await aufbau();
+    await selbst(d, 'alles');
+    const typ = (await d.mappentypen.typenFuer(await d.rechtepruefung.zugriff(A))).find((t) => t.id === vertrag.id)!;
+    await d.mappentypen.aendereTyp(vertrag.id, { ...typ, autoZuordnen: true });
+    await post(`${BRIEF}\nVertragsnummer SV-445566`, 'Abschlag');
+    const z = await d.rechtepruefung.zugriff(A);
+    await d.mappen.aendereMappe(strom.id, { werte: { vertragsnummer: 'SV-1' } }, anna.id, z);
+    const [aus] = await d.nachsehen.liste({ ich: A, z });
+    await assert.rejects(d.nachsehen.rueckgaengig(aus.id, { ich: A, z }), /„Vertragsnummer“ hat seitdem jemand geändert/);
+    assert.equal((await d.mappen.holeMappe(strom.id)).mappe.werte.vertragsnummer, 'SV-1');
+  });
+});
