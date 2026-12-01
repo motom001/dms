@@ -104,6 +104,7 @@ nav:
       - Mehrfachauswahl: bausteine-mehrfachauswahl.md
       - Platzhalter: bausteine-platzhalter.md
       - Aufklapper: bausteine-aufklapper.md
+      - Schrittleiste: bausteine-schrittleiste.md
   - Release: release.md
   - Kern:
       - Aufbau: aufbau.md

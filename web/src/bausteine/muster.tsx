@@ -21,6 +21,7 @@ import { EtikettMuster } from './etikett/muster';
 import { ZahlMuster } from './zahl/muster';
 import { KachelMuster } from './kachel/muster';
 import { AufklapperMuster } from './aufklapper/muster';
+import { SchrittleisteMuster } from './schrittleiste/muster';
 import { WahlhakenMuster } from './wahlhaken/muster';
 import { MehrfachauswahlMuster } from './mehrfachauswahl/muster';
 import { MenueMuster } from './menue/muster';
@@ -133,6 +134,12 @@ const BAUSTEINE: Musterbereich[] = [
     titel: () => t('oberflaeche.muster.aufklapper.titel'),
     text: () => t('oberflaeche.muster.aufklapper.text'),
     Muster: AufklapperMuster,
+  },
+  {
+    id: 'schrittleiste',
+    titel: () => t('oberflaeche.muster.schrittleiste.titel'),
+    text: () => t('oberflaeche.muster.schrittleiste.text'),
+    Muster: SchrittleisteMuster,
   },
   {
     id: 'platzhalter',

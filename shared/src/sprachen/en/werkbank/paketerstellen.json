@@ -9,7 +9,6 @@
   "paketerstellen.werkbank-pakete": "Workbench · Packages",
   "paketerstellen.paket-erstellen": "Create package",
   "paketerstellen.mach-aus-deinen-eigenen": "Make a package from your own folder types and views that you install in another Ablago installation with “Upload package”. Users and passwords never come along, folders and documents only as examples you choose explicitly.",
-  "paketerstellen.schritt-von": "Step {wert} of {SCHRITTE}: {SCHRITTE2}",
   "paketerstellen.pruefung": "Check",
   "paketerstellen.automatische-pruefung": "Automatic check",
   "paketerstellen.pruefe": "Checking …",

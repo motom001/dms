@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Etikett, Feld, HakenFeld, Knopf } from '../../bausteine';
 import { Angehalten } from './angehalten';
 import { Beschaedigt } from './beschaedigt';
@@ -296,15 +297,21 @@ function GehoertDazu({ x }: { x: DetailZustand }) {
   );
 }
 
-/** Version wählen, Installieren, Aktualisieren, Beispiele entfernen (#878), Entfernen (mit Einstellungen erst die Wahl, #197). */
-function Knoepfe({ x }: { x: DetailZustand }) {
-  const { inst, kp, version, setVersion, setVorschau, laeuft, ablauf, katalog, neuer } = x;
+/**
+ * Version vor dem Installieren (#1515): als Text „1.1.4 · neueste“ – eine Auswahlliste gibt es erst nach „Andere Version“,
+ * damit niemand meint, er müsse noch etwas wählen. Eine ältere Version sagt dazu, dass ihr Korrekturen fehlen.
+ */
+function VersionText({ x }: { x: DetailZustand }) {
+  const { kp, version, setVersion, setVorschau } = x;
+  const [andere, setAndere] = useState(false);
+  if (!kp) return null;
+  const v = version || kp.aktuell;
   return (
-    <div className={`knoepfe${kp && kp.versionen.length > 1 && !inst ? ' feld-buendig' : ''}`}>
-      {kp && kp.versionen.length > 1 && !inst && (
+    <div className="stapel">
+      {andere ? (
         <Feld beschriftung={t('werkbank.pakete.version-6')}>
           <select
-            value={version || kp.aktuell}
+            value={v}
             onChange={(e) => {
               setVersion(e.target.value);
               setVorschau(null);
@@ -316,19 +323,42 @@ function Knoepfe({ x }: { x: DetailZustand }) {
             ))}
           </select>
         </Feld>
+      ) : (
+        <p>
+          {t('werkbank.pakete.version-5', { aktuell: v })}{' '}
+          {v === kp.aktuell && <Etikett art="gut">{t('werkbank.pakete.version-neueste')}</Etikett>}{' '}
+          {kp.versionen.length > 1 && (
+            <Knopf art="neben" groesse="klein" onClick={() => setAndere(true)}>
+              {t('werkbank.pakete.version-andere')}
+            </Knopf>
+          )}
+        </p>
       )}
-      {!inst && kp && (
-        <Knopf art="haupt" gesperrt={laeuft || ablauf || !katalog} onClick={() => x.setAblauf(true)}>
-          {t('werkbank.pakete.installieren')}
-        </Knopf>
-      )}
-      {inst && neuer && (
-        <Knopf art="haupt" gesperrt={laeuft} onClick={() => void x.zeigeVorschau(neuer)}>
-          {t('werkbank.pakete.auf-aktualisieren', { neuer })}
-        </Knopf>
-      )}
-      {inst && <Entfernen x={x} inst={inst} />}
+      {v !== kp.aktuell && <p className="leise klein">{t('werkbank.pakete.version-aelter')}</p>}
     </div>
+  );
+}
+
+/** Version (als Text), Installieren, Aktualisieren, Beispiele entfernen (#878), Entfernen (mit Einstellungen erst die Wahl, #197). */
+function Knoepfe({ x }: { x: DetailZustand }) {
+  const { inst, kp, laeuft, ablauf, katalog, neuer } = x;
+  return (
+    <>
+      {kp && !inst && !ablauf && <VersionText x={x} />}
+      <div className="knoepfe">
+        {!inst && kp && (
+          <Knopf art="haupt" gesperrt={laeuft || ablauf || !katalog} onClick={() => x.setAblauf(true)}>
+            {t('werkbank.pakete.installieren')}
+          </Knopf>
+        )}
+        {inst && neuer && (
+          <Knopf art="haupt" gesperrt={laeuft} onClick={() => void x.zeigeVorschau(neuer)}>
+            {t('werkbank.pakete.auf-aktualisieren', { neuer })}
+          </Knopf>
+        )}
+        {inst && <Entfernen x={x} inst={inst} />}
+      </div>
+    </>
   );
 }
 
@@ -415,6 +445,7 @@ function Installieren({ z, x, id }: { z: PaketeZustand; x: DetailZustand; id: st
         {tx('pakete.ablauf.titel', { name: kp.name })} <Hilfe ort="werkbank.pakete.ablauf" />
       </h2>
       <PaketAblauf
+        sofort
         direkt
         quelle={{
           art: 'katalog',

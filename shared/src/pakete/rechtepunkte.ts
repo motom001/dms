@@ -102,6 +102,11 @@ export interface RechtePunkt {
   text: string;
   hilfe: Hilfeort;
   unter?: Array<{ text: string; hilfe: Hilfeort }>;
+  /**
+   * Nur am Punkt „Netzwerk“ (#1515): wohin das Paket darf – feste Adressen und die Namen der Dienst-Adressen; leer = kein
+   * Netz. Daraus entsteht die Kurzfassung („Kommt nicht ins Internet.“) und der Haken bei heiklen Rechten.
+   */
+  ziele?: string[];
 }
 
 /**
@@ -111,6 +116,16 @@ export interface RechtePunkt {
 export interface BerechneteFelder {
   typ: string;
   felder: string[];
+}
+
+/** Netz (#449) mit festen Zielen und Dienst-Adressen; `ziele` für die Kurzfassung beim Installieren (#1515). */
+function netzPunkt(c: PaketCode): RechtePunkt {
+  const adressen = (c.adressen ?? []).map((a) => a.name);
+  return {
+    text: netzText(c.netz, adressen),
+    hilfe: adressen.length ? 'pakete.recht.adresse' : 'pakete.recht.netz',
+    ziele: [...c.netz, ...adressen],
+  };
 }
 
 /**
@@ -160,13 +175,7 @@ export function rechtePunkte(
   if (mitFeldern.length || hatSchnittstelle(c, 'dms:hinweise'))
     z.push({ text: t('gemeinsam.pakete.berechnet-sichtbar'), hilfe: 'pakete.recht.berechnet' });
   z.push(...paketdatenPunkte(c));
-  z.push({
-    text: netzText(
-      c.netz,
-      (c.adressen ?? []).map((a) => a.name),
-    ),
-    hilfe: c.adressen?.length ? 'pakete.recht.adresse' : 'pakete.recht.netz',
-  });
+  z.push(netzPunkt(c));
   // KI-Dienst (#796): Inhalte nur aus Mappentypen, die für KI-Dienste zugelassen sind.
   if (istKiPaket(c)) z.push({ text: t('gemeinsam.pakete.ki-nur-zugelassene'), hilfe: 'pakete.ki' });
   // Mappen-Ereignisse (#670) mit den Mappentypen, zu denen das Paket sie bekommt.

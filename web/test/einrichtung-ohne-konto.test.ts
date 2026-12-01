@@ -207,7 +207,7 @@ describe('Einrichtungsassistent ohne KontoProvider (#881)', () => {
     setzeStand((x: Record<string, unknown>) => ({ ...x, neu: false, lauf: null }));
   });
 
-  it('Pakete: Herkunft, Rechte (mit Hilfe) und Pflicht-Einstellungen zeichnen ohne Konto', () => {
+  it('Pakete in Schritten (#1515): Leiste, erster Schritt Herkunft und „Weiter: Rechte“ zeichnen ohne Konto', () => {
     const html = zeichne(
       h(
         PaketApiKontext.Provider,
@@ -216,9 +216,13 @@ describe('Einrichtungsassistent ohne KontoProvider (#881)', () => {
       ),
     );
     assert.match(html, /class="herkunft klein warn"/, 'Herkunft');
-    assert.ok((html.match(/class="hilfesymbol"/g) ?? []).length >= 3, 'Hilfe bei Herkunft und Rechten');
-    assert.match(html, /Dienst-Adresse/, 'Einstellungen');
-    assert.match(html, /pa-einstellungen/);
+    assert.match(html, /class="hilfesymbol"/, 'Hilfe bei der Herkunft');
+    assert.match(html, /class="assistent-schritte"/, 'Schrittleiste');
+    assert.match(html, /aria-current="step"/);
+    assert.match(html, /Rechte/);
+    assert.match(html, /Einstellungen/);
+    assert.match(html, /Weiter: Rechte/, 'Knopf nennt den nächsten Schritt');
+    assert.doesNotMatch(html, /pa-einstellungen/, 'Einstellungen erst in ihrem Schritt');
   });
 
   it('Pakete aus einer Sammeldatei: Herkunft und Auswahl zeichnen ohne Konto', () => {

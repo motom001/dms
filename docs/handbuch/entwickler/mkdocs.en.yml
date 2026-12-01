@@ -100,6 +100,7 @@ nav:
       - Multiple selection: bausteine-mehrfachauswahl.md
       - Placeholders: bausteine-platzhalter.md
       - Expander: bausteine-aufklapper.md
+      - Step bar: bausteine-schrittleiste.md
   - Release: release.md
   - Core:
       - Architecture: aufbau.md

@@ -8,7 +8,6 @@ import {
 } from '../../../../shared/src/pakete';
 import { ApiFehler } from '../../api/anfrage';
 import { paketeApi, type PaketVorschau } from '../../api/pakete';
-import { t } from '../../sprache';
 import { PaketApiKontext, type PaketVorgabe, type PaketWahl } from './kontext';
 
 /**
@@ -101,35 +100,20 @@ function useEinstellungen(pk: AblaufPaketV[]) {
   return { adresseOk, setAdresseOk, mitEinstellungen, werte, setWerte, spaeter, setSpaeter };
 }
 
-/** Was noch fehlt, bevor installiert werden kann – je Grund ein Satz. */
-function fehltVon(x: {
-  plan: Plan;
-  herkunftOk: boolean;
-  rechteOk: boolean;
-  erstmals: number;
-  herausgeberOk: boolean;
-  namen: boolean;
-  offenePflicht: AblaufPaketV[];
-  adressen: number;
-  adresseOk: boolean;
-}) {
-  return [
-    x.plan.herkunftBestaetigen && !x.herkunftOk ? t('pakete.ablauf.fehlt.herkunft') : '',
-    x.plan.rechte.bestaetigen && !x.rechteOk ? t('pakete.ablauf.fehlt.rechte') : '',
-    x.erstmals && !x.herausgeberOk ? t('pakete.ablauf.fehlt.herausgeber') : '',
-    x.namen ? t('pakete.ablauf.fehlt.namen') : '',
-    x.offenePflicht.length ? t('pakete.ablauf.fehlt.einstellungen', { namen: x.offenePflicht.map((p) => p.name).join(', ') }) : '',
-    x.adressen && !x.adresseOk ? t('pakete.ablauf.fehlt.adresse') : '',
-  ].filter(Boolean);
-}
-
 export function useFragen({ plan, vorgabe, eingabe }: { plan: Plan; vorgabe?: PaketVorgabe; eingabe(): AblaufEingabe }) {
   const pk = plan.pakete;
   const pa = useContext(PaketApiKontext);
   const n = useNamen(pk);
   const b = useBeispieleUndAutomatisierungen(pk, vorgabe);
   const [herkunftOk, setHerkunftOk] = useState(false);
-  const [rechteOk, setRechteOk] = useState(false);
+  // Rechte (#1515): erlaubt mit „Weiter“ im Schritt „Rechte“, heikle Rechte zusätzlich mit einem eigenen Haken. Beides
+  // gilt nur für den Stand, den die Person gesehen hat: Kommt ein neuer Plan mit anderen Rechten, ist es wieder offen.
+  const [rechteFuer, setRechteFuer] = useState<string | null>(null);
+  const [heikelFuer, setHeikelFuer] = useState<string | null>(null);
+  const rechteOk = rechteFuer === plan.rechte.stand;
+  const heikelOk = heikelFuer === plan.rechte.stand;
+  const setRechteOk = (ja: boolean) => setRechteFuer(ja ? plan.rechte.stand : null);
+  const setHeikelOk = (ja: boolean) => setHeikelFuer(ja ? plan.rechte.stand : null);
   // Erstmals gesetzte Herausgeber von Bestandspaketen (#1084): ein eigener Haken.
   const [herausgeberOk, setHerausgeberOk] = useState(false);
   const erstmals = pk.filter((p) => p.vorschau.herausgeberBestaetigen);
@@ -149,17 +133,6 @@ export function useFragen({ plan, vorgabe, eingabe }: { plan: Plan; vorgabe?: Pa
   const offenePflicht = e.mitEinstellungen.filter(
     (p) => !e.spaeter.includes(p.id) && p.einstellungen.some((f) => leer(e.werte[p.id]?.[f.schluessel])),
   );
-  const fehlt = fehltVon({
-    plan,
-    herkunftOk,
-    rechteOk,
-    erstmals: erstmals.length,
-    herausgeberOk,
-    namen: n.leereNamen || n.nochKonflikt,
-    offenePflicht,
-    adressen: adressen.length,
-    adresseOk: e.adresseOk,
-  });
   // Namenskonflikte (#1123) stehen auch in den Problemen; umbenannt wird oben, dann verhindern sie nichts.
   const probleme = [
     ...plan.probleme,
@@ -170,7 +143,8 @@ export function useFragen({ plan, vorgabe, eingabe }: { plan: Plan; vorgabe?: Pa
   const neueSichten = pk.reduce((m, p) => m + p.vorschau.sichten.filter((x) => !x.vorhanden).length, 0);
   const updates = pk.filter((p) => p.vorschau.update);
 
-  const antworten = (): AblaufInstallation => ({
+  /** `extra`: was der letzte Schritt mit „Installieren“ erlaubt (#1515), bevor der Zustand nachzieht. */
+  const antworten = (extra: Partial<AblaufInstallation> = {}): AblaufInstallation => ({
     ...eingabe(),
     namen: n.namen,
     sichtNamen: n.sichtNamen,
@@ -182,6 +156,7 @@ export function useFragen({ plan, vorgabe, eingabe }: { plan: Plan; vorgabe?: Pa
     einstellungen: Object.fromEntries(Object.entries(e.werte).filter(([id]) => !e.spaeter.includes(id))),
     spaeter: e.spaeter,
     ...(e.adresseOk ? { adresseBestaetigt: true } : {}),
+    ...extra,
   });
   return {
     pk,
@@ -193,6 +168,8 @@ export function useFragen({ plan, vorgabe, eingabe }: { plan: Plan; vorgabe?: Pa
     setHerkunftOk,
     rechteOk,
     setRechteOk,
+    heikelOk,
+    setHeikelOk,
     herausgeberOk,
     setHerausgeberOk,
     erstmals,
@@ -204,7 +181,7 @@ export function useFragen({ plan, vorgabe, eingabe }: { plan: Plan; vorgabe?: Pa
     setLaeuft,
     mitCode,
     adressen,
-    fehlt,
+    offenePflicht,
     probleme,
     namenskonflikte,
     neueTypen,
@@ -216,9 +193,9 @@ export function useFragen({ plan, vorgabe, eingabe }: { plan: Plan; vorgabe?: Pa
 export type FragenZustand = ReturnType<typeof useFragen>;
 
 /** Wahl für den Einrichtungsassistenten (#804): nur merken – installiert wird erst mit „Jetzt einrichten“. */
-export function wahlVon(z: FragenZustand): PaketWahl {
+export function wahlVon(z: FragenZustand, extra: Partial<AblaufInstallation> = {}): PaketWahl {
   return {
-    eingabe: z.antworten(),
+    eingabe: z.antworten(extra),
     neueTypen: z.neueTypen,
     mitEinstellungen: z.mitEinstellungen.some((p) => !z.spaeter.includes(p.id)),
     pakete: z.pk.map((p) => ({
@@ -240,12 +217,13 @@ export function wahlVon(z: FragenZustand): PaketWahl {
 export async function installiere(
   z: FragenZustand,
   x: { plan: Plan; eingabe(): AblaufEingabe; neuerPlan(p: Plan): void; fertig(e: AblaufErgebnis): void },
+  extra: Partial<AblaufInstallation> = {},
 ) {
   z.setLaeuft(true);
   z.setMeldung(undefined);
   z.setFehler({});
   try {
-    const e = await paketeApi.paketAblaufInstallieren(z.antworten());
+    const e = await paketeApi.paketAblaufInstallieren(z.antworten(extra));
     x.fertig(e);
   } catch (f) {
     const d =

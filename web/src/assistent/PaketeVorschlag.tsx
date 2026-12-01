@@ -118,6 +118,7 @@ export function PaketeVorschlag({
   if (fragen)
     return (
       <Fragen
+        key={fragen.rechte.stand}
         plan={fragen}
         eingabe={() => ({ pakete: fragen.pakete.filter((p) => p.gewaehlt).map((p) => p.id) })}
         zurueck={() => setFragen(null)}

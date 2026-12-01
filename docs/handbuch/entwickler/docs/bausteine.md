@@ -126,3 +126,4 @@ Dieselben Bilder nimmt der Workflow **Handbuch** in den Jobs `bilder (de)` und `
 | [Mehrfachauswahl](bausteine-mehrfachauswahl.md) | Einen oder mehrere Einträge wählen: Suchfeld mit Vorschlägen und „+ … anlegen“, Gewähltes darunter mit ✕ |
 | [Platzhalter](bausteine-platzhalter.md) | Platzhalter eines Texts zum Anklicken: verständlicher Name, gruppiert nach „Allgemein“ und Mappentyp, Einsetzen an der Schreibmarke |
 | [Aufklapper](bausteine-aufklapper.md) | Kopf eines Abschnitts oder Zeile einer Liste, die einen Inhalt auf- und zuklappt – Pfeil, `aria-expanded` und `aria-controls` eingebaut |
+| [Schrittleiste](bausteine-schrittleiste.md) | Leiste über einem Ablauf in Schritten: Nummer, Name, Haken bei erledigten, gesperrte mit Grund, „Schritt 2 von 3: Rechte“ für Screenreader |

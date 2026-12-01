@@ -65,6 +65,12 @@
 .pd-ergaenzungsliste .haken > span { font-weight: normal; overflow-wrap: anywhere; }
 .pa-rechte h3 { margin: 8px 0 2px; }
 .pa-rechte ul { margin: 2px 0; padding-left: 18px; }
+/* Paket installieren in Schritten (#1515): Kurzfassung der Rechte; Knöpfe bleiben unten stehen, auch am Handy. */
+.pa-kurz h3 { margin: 8px 0 2px; }
+.pa-kurz ul { margin: 2px 0; padding-left: 18px; }
+.pa-knoepfe { position: sticky; bottom: 0; z-index: var(--ebene-leiste); padding: 10px 0 calc(10px + env(safe-area-inset-bottom)); background: var(--flaeche); border-top: 1px solid var(--linie); }
+.pa-knoepfe ul { margin: 0 0 8px; padding-left: 18px; }
+.pa-knoepfe .knoepfe { justify-content: space-between; margin: 0; }
 .pa-einstellungen { border: 1px solid var(--linie); border-radius: 10px; padding: 8px 12px 12px; margin: 0; min-width: 0; }
 /* Mitgelieferte Automatisierungen beim Installieren (#1174): je eine mit Schalter untereinander; Update: selbst geänderte. */
 /* Ablaufvorlage, Wann (#1175): Anzahl und Einheit direkt hinter „In“, blass (nicht gesperrt), solange „In“ nicht gewählt
