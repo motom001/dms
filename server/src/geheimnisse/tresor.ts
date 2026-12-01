@@ -4,7 +4,7 @@ import { chmod, mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
 import { dirname, resolve } from 'node:path';
 import { Fachfehler } from '../grundlagen/fehler';
 import { bestandAus, type ArtStand, type Betroffen, type Fundstelle, type GeheimArt } from './geheimnisse';
-import { protokoll } from '../protokoll/protokoll';
+import { fehlerText, protokoll } from '../protokoll/protokoll';
 import { t } from '../sprache/sprache';
 
 /**
@@ -304,7 +304,9 @@ export class Tresor {
       try {
         await mkdir(dirname(this.datei), { recursive: true, mode: 0o700 });
         await writeFile(this.neueDatei, `${k.toString('base64url')}\n`, { mode: 0o600 });
-        await chmod(this.neueDatei, 0o600).catch(() => {});
+        await chmod(this.neueDatei, 0o600).catch((e: unknown) =>
+          log.warn('Schlüsseldatei: Rechte 600 nicht gesetzt', { fehler: fehlerText(e) }),
+        );
       } catch (e) {
         throw new Fachfehler(
           500,
@@ -416,7 +418,7 @@ export class Tresor {
       await mkdir(dirname(this.datei), { recursive: true, mode: 0o700 });
       // wx: niemals eine vorhandene Datei überschreiben.
       await writeFile(this.datei, `${k.toString('base64url')}\n`, { mode: 0o600, flag: 'wx' });
-      await chmod(this.datei, 0o600).catch(() => {});
+      await chmod(this.datei, 0o600).catch((e: unknown) => log.warn('Schlüsseldatei: Rechte 600 nicht gesetzt', { fehler: fehlerText(e) }));
     } catch (e) {
       const f = e as NodeJS.ErrnoException;
       if (f.code === 'EEXIST') throw new Fachfehler(409, t('meldungen.tresor.unter-liegt-schon-eine', { datei: this.datei }));

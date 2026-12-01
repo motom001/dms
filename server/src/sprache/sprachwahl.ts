@@ -10,7 +10,7 @@ import {
 import { hoechstens } from '../datenbank/db';
 import type { Einstellungen } from '../einstellungen/einstellungen';
 import { Fachfehler } from '../grundlagen/fehler';
-import { protokoll } from '../protokoll/protokoll';
+import { leise, protokoll } from '../protokoll/protokoll';
 import { t } from './sprache';
 import type { Sprachpakete, SprachpaketStand } from './sprachpakete';
 
@@ -56,7 +56,7 @@ export class SprachDienst {
 
   starte() {
     this.uhr ??= setInterval(() => {
-      void this.lade().catch(() => {});
+      void this.lade().catch(leise('Sprache neu laden'));
     }, SPRACHEN_NEU_LESEN_MS);
     this.uhr.unref?.();
   }

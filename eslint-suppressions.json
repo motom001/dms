@@ -1,12 +1,30 @@
 {
+  "server/src/ablago.ts": {
+    "ablago/fehler-nicht-verschlucken": {
+      "count": 2
+    }
+  },
   "server/src/anmeldung/anmeldung.routen.ts": {
     "complexity": {
       "count": 1
     }
   },
   "server/src/anmeldung/oidc.ts": {
+    "ablago/fehler-nicht-verschlucken": {
+      "count": 3
+    },
     "complexity": {
       "count": 3
+    }
+  },
+  "server/src/arbeit/pool.ts": {
+    "ablago/fehler-nicht-verschlucken": {
+      "count": 1
+    }
+  },
+  "server/src/aufgaben/ablaeufe.ts": {
+    "ablago/fehler-nicht-verschlucken": {
+      "count": 1
     }
   },
   "server/src/aufgaben/fristen.ts": {
@@ -34,8 +52,16 @@
     }
   },
   "server/src/ausgang/ausgabe.ts": {
+    "ablago/fehler-nicht-verschlucken": {
+      "count": 1
+    },
     "complexity": {
       "count": 1
+    }
+  },
+  "server/src/ausgang/ausgang.routen.ts": {
+    "ablago/fehler-nicht-verschlucken": {
+      "count": 3
     }
   },
   "server/src/ausgang/email.ts": {
@@ -51,6 +77,21 @@
       "count": 1
     }
   },
+  "server/src/automatisierung/automatisierung-werkbank.ts": {
+    "ablago/fehler-nicht-verschlucken": {
+      "count": 2
+    }
+  },
+  "server/src/automatisierung/motor/automatisierungen.ts": {
+    "ablago/fehler-nicht-verschlucken": {
+      "count": 1
+    }
+  },
+  "server/src/automatisierung/motor/bearbeiten.ts": {
+    "ablago/fehler-nicht-verschlucken": {
+      "count": 1
+    }
+  },
   "server/src/automatisierung/motor/fuellen.ts": {
     "complexity": {
       "count": 1
@@ -62,7 +103,15 @@
     }
   },
   "server/src/automatisierung/motor/uebernehmen.ts": {
+    "ablago/fehler-nicht-verschlucken": {
+      "count": 1
+    },
     "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "server/src/automatisierung/motor/wiederholen.ts": {
+    "ablago/fehler-nicht-verschlucken": {
       "count": 1
     }
   },
@@ -77,6 +126,9 @@
     }
   },
   "server/src/dateien/archivfassung.ts": {
+    "ablago/fehler-nicht-verschlucken": {
+      "count": 18
+    },
     "complexity": {
       "count": 1
     },
@@ -87,7 +139,35 @@
       "count": 1
     }
   },
+  "server/src/dateien/dateiumwandlung.ts": {
+    "ablago/fehler-nicht-verschlucken": {
+      "count": 7
+    }
+  },
+  "server/src/dateien/entsperren.ts": {
+    "ablago/fehler-nicht-verschlucken": {
+      "count": 8
+    }
+  },
+  "server/src/dateien/hochladen.ts": {
+    "ablago/fehler-nicht-verschlucken": {
+      "count": 1
+    }
+  },
+  "server/src/dateien/speicherplatz.ts": {
+    "ablago/fehler-nicht-verschlucken": {
+      "count": 1
+    }
+  },
+  "server/src/dateien/vorschau.ts": {
+    "ablago/fehler-nicht-verschlucken": {
+      "count": 11
+    }
+  },
   "server/src/datenbank/anbindung.ts": {
+    "ablago/fehler-nicht-verschlucken": {
+      "count": 5
+    },
     "max-params": {
       "count": 1
     },
@@ -95,12 +175,28 @@
       "count": 1
     }
   },
+  "server/src/datenbank/db.ts": {
+    "ablago/fehler-nicht-verschlucken": {
+      "count": 2
+    }
+  },
   "server/src/datenbank/messung.ts": {
     "@typescript-eslint/no-this-alias": {
       "count": 1
+    },
+    "ablago/fehler-nicht-verschlucken": {
+      "count": 1
+    }
+  },
+  "server/src/datenbank/sperrverbindung.ts": {
+    "ablago/fehler-nicht-verschlucken": {
+      "count": 9
     }
   },
   "server/src/datenschutz/auskunft.ts": {
+    "ablago/fehler-nicht-verschlucken": {
+      "count": 1
+    },
     "complexity": {
       "count": 1
     }
@@ -116,7 +212,20 @@
       "count": 1
     }
   },
+  "server/src/datenschutz/datenschutz.routen.ts": {
+    "ablago/fehler-nicht-verschlucken": {
+      "count": 4
+    }
+  },
+  "server/src/datenschutz/zustellen.ts": {
+    "ablago/fehler-nicht-verschlucken": {
+      "count": 1
+    }
+  },
   "server/src/demo/demo.ts": {
+    "ablago/fehler-nicht-verschlucken": {
+      "count": 2
+    },
     "complexity": {
       "count": 1
     }
@@ -127,8 +236,16 @@
     }
   },
   "server/src/dms.ts": {
+    "ablago/fehler-nicht-verschlucken": {
+      "count": 2
+    },
     "no-useless-assignment": {
       "count": 1
+    }
+  },
+  "server/src/dokumente/archivfassung.ts": {
+    "ablago/fehler-nicht-verschlucken": {
+      "count": 4
     }
   },
   "server/src/dokumente/dokumente.dienst.ts": {
@@ -136,6 +253,21 @@
       "count": 1
     },
     "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "server/src/dokumente/dokumente.routen.ts": {
+    "ablago/fehler-nicht-verschlucken": {
+      "count": 1
+    }
+  },
+  "server/src/dokumente/fehlende-dateien.ts": {
+    "ablago/fehler-nicht-verschlucken": {
+      "count": 2
+    }
+  },
+  "server/src/dokumente/geschuetzte-pdf.ts": {
+    "ablago/fehler-nicht-verschlucken": {
       "count": 1
     }
   },
@@ -154,6 +286,11 @@
       "count": 1
     }
   },
+  "server/src/einrichtung/einrichtungsmodus.ts": {
+    "ablago/fehler-nicht-verschlucken": {
+      "count": 1
+    }
+  },
   "server/src/einstellungen/betrieb.ts": {
     "complexity": {
       "count": 2
@@ -163,6 +300,9 @@
     }
   },
   "server/src/ereignisse/ereignisse.dienst.ts": {
+    "ablago/fehler-nicht-verschlucken": {
+      "count": 1
+    },
     "complexity": {
       "count": 1
     }
@@ -172,12 +312,22 @@
       "count": 2
     }
   },
+  "server/src/erkennung/codes.ts": {
+    "ablago/fehler-nicht-verschlucken": {
+      "count": 2
+    }
+  },
   "server/src/erkennung/erkennung-abgleich.ts": {
     "complexity": {
       "count": 1
     },
     "max-lines-per-function": {
       "count": 1
+    }
+  },
+  "server/src/erkennung/erkennung-positionen.ts": {
+    "ablago/fehler-nicht-verschlucken": {
+      "count": 2
     }
   },
   "server/src/erkennung/erkennung-post.ts": {
@@ -194,7 +344,15 @@
     }
   },
   "server/src/erkennung/klassifizierung.ts": {
+    "ablago/fehler-nicht-verschlucken": {
+      "count": 2
+    },
     "complexity": {
+      "count": 1
+    }
+  },
+  "server/src/erkennung/vorberechnung.ts": {
+    "ablago/fehler-nicht-verschlucken": {
       "count": 1
     }
   },
@@ -203,8 +361,23 @@
       "count": 1
     }
   },
+  "server/src/export/exportordner.ts": {
+    "ablago/fehler-nicht-verschlucken": {
+      "count": 2
+    }
+  },
+  "server/src/export/vollexport-ablage.ts": {
+    "ablago/fehler-nicht-verschlucken": {
+      "count": 2
+    }
+  },
   "server/src/export/vollexport-schreiben.ts": {
     "max-params": {
+      "count": 1
+    }
+  },
+  "server/src/export/vollexport.ts": {
+    "ablago/fehler-nicht-verschlucken": {
       "count": 1
     }
   },
@@ -226,22 +399,46 @@
       "count": 1
     }
   },
+  "server/src/geheimnisse/tresor.ts": {
+    "ablago/fehler-nicht-verschlucken": {
+      "count": 3
+    }
+  },
   "server/src/http/api-v1/openapi.ts": {
     "complexity": {
       "count": 1
     }
   },
+  "server/src/http/api-v1/routen.ts": {
+    "ablago/fehler-nicht-verschlucken": {
+      "count": 1
+    }
+  },
+  "server/src/http/http.ts": {
+    "ablago/fehler-nicht-verschlucken": {
+      "count": 1
+    }
+  },
   "server/src/http/routen-hilfen.ts": {
+    "ablago/fehler-nicht-verschlucken": {
+      "count": 3
+    },
     "complexity": {
       "count": 2
     }
   },
   "server/src/http/routen-kontext-betrieb.ts": {
+    "ablago/fehler-nicht-verschlucken": {
+      "count": 2
+    },
     "ablago/gemerkte-formate": {
       "count": 1
     }
   },
   "server/src/http/routen.ts": {
+    "ablago/fehler-nicht-verschlucken": {
+      "count": 1
+    },
     "complexity": {
       "count": 1
     },
@@ -259,8 +456,18 @@
       "count": 1
     }
   },
+  "server/src/konten/konten-benutzer.routen.ts": {
+    "ablago/fehler-nicht-verschlucken": {
+      "count": 1
+    }
+  },
   "server/src/konten/notfall.ts": {
     "ablago/gemerkte-formate": {
+      "count": 1
+    }
+  },
+  "server/src/konten/sitzungen.ts": {
+    "ablago/fehler-nicht-verschlucken": {
       "count": 1
     }
   },
@@ -269,8 +476,23 @@
       "count": 1
     }
   },
+  "server/src/laeufer/fern.ts": {
+    "ablago/fehler-nicht-verschlucken": {
+      "count": 1
+    }
+  },
   "server/src/laeufer/modul.ts": {
     "max-depth": {
+      "count": 2
+    }
+  },
+  "server/src/laeufer/prozess.ts": {
+    "ablago/fehler-nicht-verschlucken": {
+      "count": 2
+    }
+  },
+  "server/src/laeufer/verwaltung-basis.ts": {
+    "ablago/fehler-nicht-verschlucken": {
       "count": 2
     }
   },
@@ -279,8 +501,23 @@
       "count": 1
     }
   },
+  "server/src/laeufer/verwaltung-pakete.ts": {
+    "ablago/fehler-nicht-verschlucken": {
+      "count": 1
+    }
+  },
+  "server/src/laeufer/verwaltung-zustellen.ts": {
+    "ablago/fehler-nicht-verschlucken": {
+      "count": 1
+    }
+  },
   "server/src/laeufer/webassembly.d.ts": {
     "@typescript-eslint/no-unsafe-function-type": {
+      "count": 2
+    }
+  },
+  "server/src/lasttest/lasttestmodus.ts": {
+    "ablago/fehler-nicht-verschlucken": {
       "count": 2
     }
   },
@@ -297,6 +534,11 @@
       "count": 1
     }
   },
+  "server/src/leistungen/eingebaut.ts": {
+    "ablago/fehler-nicht-verschlucken": {
+      "count": 1
+    }
+  },
   "server/src/loeschen/loeschen.dienst.ts": {
     "complexity": {
       "count": 1
@@ -310,9 +552,19 @@
       "count": 1
     }
   },
+  "server/src/mappen/archiv.ts": {
+    "ablago/fehler-nicht-verschlucken": {
+      "count": 1
+    }
+  },
   "server/src/mappen/eingaben.ts": {
     "max-params": {
       "count": 1
+    }
+  },
+  "server/src/mappen/mappen-post.routen.ts": {
+    "ablago/fehler-nicht-verschlucken": {
+      "count": 2
     }
   },
   "server/src/mappen/mappen.dienst.ts": {
@@ -341,17 +593,46 @@
     }
   },
   "server/src/notfall/notfallcode.ts": {
+    "ablago/fehler-nicht-verschlucken": {
+      "count": 2
+    },
     "ablago/gemerkte-formate": {
       "count": 1
     }
   },
+  "server/src/paketdaten/freigabe.ts": {
+    "ablago/fehler-nicht-verschlucken": {
+      "count": 1
+    }
+  },
   "server/src/pakete/umwandlung.ts": {
+    "ablago/fehler-nicht-verschlucken": {
+      "count": 1
+    },
     "complexity": {
       "count": 2
     }
   },
   "server/src/pakete/verwaltung/abruf.ts": {
+    "ablago/fehler-nicht-verschlucken": {
+      "count": 2
+    },
     "max-depth": {
+      "count": 1
+    }
+  },
+  "server/src/pakete/verwaltung/anlegen.ts": {
+    "ablago/fehler-nicht-verschlucken": {
+      "count": 13
+    }
+  },
+  "server/src/pakete/verwaltung/basis.ts": {
+    "ablago/fehler-nicht-verschlucken": {
+      "count": 1
+    }
+  },
+  "server/src/pakete/verwaltung/beispiel-mappen.ts": {
+    "ablago/fehler-nicht-verschlucken": {
       "count": 1
     }
   },
@@ -364,21 +645,33 @@
     }
   },
   "server/src/pakete/verwaltung/einstellungen.ts": {
+    "ablago/fehler-nicht-verschlucken": {
+      "count": 2
+    },
     "complexity": {
       "count": 1
     }
   },
   "server/src/pakete/verwaltung/entfernen.ts": {
+    "ablago/fehler-nicht-verschlucken": {
+      "count": 1
+    },
     "complexity": {
       "count": 1
     }
   },
   "server/src/pakete/verwaltung/ergaenzen.ts": {
+    "ablago/fehler-nicht-verschlucken": {
+      "count": 1
+    },
     "complexity": {
       "count": 1
     }
   },
   "server/src/pakete/verwaltung/hochladen.ts": {
+    "ablago/fehler-nicht-verschlucken": {
+      "count": 1
+    },
     "complexity": {
       "count": 1
     },
@@ -389,6 +682,11 @@
   "server/src/pakete/verwaltung/installieren.ts": {
     "max-params": {
       "count": 1
+    }
+  },
+  "server/src/pakete/verwaltung/kataloge.ts": {
+    "ablago/fehler-nicht-verschlucken": {
+      "count": 4
     }
   },
   "server/src/pakete/verwaltung/paketverwaltung.ts": {
@@ -406,6 +704,11 @@
       "count": 1
     }
   },
+  "server/src/pakete/verwaltung/uploads.ts": {
+    "ablago/fehler-nicht-verschlucken": {
+      "count": 3
+    }
+  },
   "server/src/pakete/verwaltung/zip-lesen.ts": {
     "complexity": {
       "count": 1
@@ -420,6 +723,9 @@
     }
   },
   "server/src/pdf-bearbeiten/schwaerzen.ts": {
+    "ablago/fehler-nicht-verschlucken": {
+      "count": 1
+    },
     "complexity": {
       "count": 1
     },
@@ -428,11 +734,17 @@
     }
   },
   "server/src/pdf-bearbeiten/verkleinern.ts": {
+    "ablago/fehler-nicht-verschlucken": {
+      "count": 1
+    },
     "complexity": {
       "count": 1
     }
   },
   "server/src/pdf/archiv.ts": {
+    "ablago/fehler-nicht-verschlucken": {
+      "count": 1
+    },
     "complexity": {
       "count": 1
     }
@@ -482,11 +794,19 @@
     }
   },
   "server/src/post/eingangsordner.ts": {
+    "ablago/fehler-nicht-verschlucken": {
+      "count": 3
+    },
     "complexity": {
       "count": 1
     },
     "max-params": {
       "count": 1
+    }
+  },
+  "server/src/post/imap.ts": {
+    "ablago/fehler-nicht-verschlucken": {
+      "count": 3
     }
   },
   "server/src/post/post.dienst.ts": {
@@ -498,11 +818,17 @@
     }
   },
   "server/src/post/postfach-oauth.ts": {
+    "ablago/fehler-nicht-verschlucken": {
+      "count": 3
+    },
     "complexity": {
       "count": 2
     }
   },
   "server/src/post/postfach.ts": {
+    "ablago/fehler-nicht-verschlucken": {
+      "count": 4
+    },
     "complexity": {
       "count": 3
     },
@@ -521,8 +847,23 @@
       "count": 1
     }
   },
+  "server/src/prozesse/auftrag.ts": {
+    "ablago/fehler-nicht-verschlucken": {
+      "count": 3
+    }
+  },
+  "server/src/prozesse/prozesse.ts": {
+    "ablago/fehler-nicht-verschlucken": {
+      "count": 2
+    }
+  },
   "server/src/repo/pg/historie.ts": {
     "max-params": {
+      "count": 1
+    }
+  },
+  "server/src/repo/pg/kontext.ts": {
+    "ablago/fehler-nicht-verschlucken": {
       "count": 1
     }
   },
@@ -562,11 +903,27 @@
     }
   },
   "server/src/sicherung/sicherung-anlegen.ts": {
+    "ablago/fehler-nicht-verschlucken": {
+      "count": 3
+    },
     "max-lines-per-function": {
       "count": 1
     }
   },
+  "server/src/sicherung/sicherung-basis.ts": {
+    "ablago/fehler-nicht-verschlucken": {
+      "count": 6
+    }
+  },
+  "server/src/sicherung/sicherung-entfernt.ts": {
+    "ablago/fehler-nicht-verschlucken": {
+      "count": 3
+    }
+  },
   "server/src/sicherung/sicherung-extern.ts": {
+    "ablago/fehler-nicht-verschlucken": {
+      "count": 8
+    },
     "ablago/gemerkte-formate": {
       "count": 3
     },
@@ -574,7 +931,20 @@
       "count": 1
     }
   },
+  "server/src/sicherung/sicherung-hilfen.ts": {
+    "ablago/fehler-nicht-verschlucken": {
+      "count": 1
+    }
+  },
+  "server/src/sicherung/sicherung.routen.ts": {
+    "ablago/fehler-nicht-verschlucken": {
+      "count": 1
+    }
+  },
   "server/src/sicherung/sicherung.ts": {
+    "ablago/fehler-nicht-verschlucken": {
+      "count": 1
+    },
     "no-useless-assignment": {
       "count": 1
     }
@@ -582,6 +952,11 @@
   "server/src/sicherung/sicherungsformat.ts": {
     "preserve-caught-error": {
       "count": 1
+    }
+  },
+  "server/src/sicherung/wiederherstellung-ausfuehren.ts": {
+    "ablago/fehler-nicht-verschlucken": {
+      "count": 3
     }
   },
   "server/src/sicherung/wiederherstellung-basis.ts": {
@@ -592,16 +967,29 @@
       "count": 1
     }
   },
+  "server/src/sicherung/wiederherstellung.ts": {
+    "ablago/fehler-nicht-verschlucken": {
+      "count": 1
+    }
+  },
   "server/src/sichten/verwalten.ts": {
     "complexity": {
       "count": 1
     }
   },
   "server/src/sprache/uebersetzung.ts": {
+    "ablago/fehler-nicht-verschlucken": {
+      "count": 1
+    },
     "complexity": {
       "count": 1
     },
     "no-control-regex": {
+      "count": 1
+    }
+  },
+  "server/src/start/laufen.ts": {
+    "ablago/fehler-nicht-verschlucken": {
       "count": 1
     }
   },
@@ -611,16 +999,35 @@
     }
   },
   "server/src/suche/suche.dienst.ts": {
+    "ablago/fehler-nicht-verschlucken": {
+      "count": 5
+    },
     "max-params": {
       "count": 1
     }
   },
+  "server/src/suche/suche.routen.ts": {
+    "ablago/fehler-nicht-verschlucken": {
+      "count": 1
+    }
+  },
+  "server/src/system/konsole.ts": {
+    "ablago/fehler-nicht-verschlucken": {
+      "count": 2
+    }
+  },
   "server/src/system/system.routen.ts": {
+    "ablago/fehler-nicht-verschlucken": {
+      "count": 5
+    },
     "complexity": {
       "count": 1
     }
   },
   "server/src/system/system.ts": {
+    "ablago/fehler-nicht-verschlucken": {
+      "count": 1
+    },
     "complexity": {
       "count": 1
     }
@@ -636,15 +1043,26 @@
     }
   },
   "server/src/volltext/texterkennung.ts": {
+    "ablago/fehler-nicht-verschlucken": {
+      "count": 15
+    },
     "complexity": {
       "count": 2
     }
   },
   "server/src/volltext/volltext.dienst.ts": {
+    "ablago/fehler-nicht-verschlucken": {
+      "count": 1
+    },
     "complexity": {
       "count": 3
     },
     "no-control-regex": {
+      "count": 1
+    }
+  },
+  "server/src/vorstart.ts": {
+    "ablago/fehler-nicht-verschlucken": {
       "count": 1
     }
   },
@@ -671,6 +1089,11 @@
       "count": 1
     }
   },
+  "server/src/werkbank/dateien-pruefplan.ts": {
+    "ablago/fehler-nicht-verschlucken": {
+      "count": 1
+    }
+  },
   "server/src/werkbank/werkbank.routen.ts": {
     "ablago/gemerkte-formate": {
       "count": 1
@@ -682,7 +1105,15 @@
     }
   },
   "server/src/zwischenspeicher/kurzzustand.ts": {
+    "ablago/fehler-nicht-verschlucken": {
+      "count": 1
+    },
     "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "server/src/zwischenspeicher/zaehlerspeicher.ts": {
+    "ablago/fehler-nicht-verschlucken": {
       "count": 1
     }
   },

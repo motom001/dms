@@ -23,7 +23,7 @@ import { feiertagsquelle, type Feiertagsquelle } from '../../../shared/src/feier
 // Telefonnummern (#1609): meldet die Anzeige an (formatiere, tel:-Link) – im Server, nicht im Paket-Läufer.
 import '../../../shared/src/telefon';
 import { Fachfehler } from '../grundlagen/fehler';
-import { protokoll } from '../protokoll/protokoll';
+import { leise, protokoll } from '../protokoll/protokoll';
 import { t } from '../sprache/sprache';
 
 /**
@@ -55,7 +55,7 @@ export class RegionDienst {
 
   starte() {
     this.uhr ??= setInterval(() => {
-      void this.lade().catch(() => {});
+      void this.lade().catch(leise('Region neu laden'));
     }, REGION_NEU_LESEN_MS);
     this.uhr.unref?.();
   }

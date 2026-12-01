@@ -8,7 +8,7 @@ import type { Einstellungen } from '../einstellungen/einstellungen';
 import { Fachfehler } from '../grundlagen/fehler';
 import { ohne } from '../../../shared/src/fassungen';
 import { legeAnhaengeAb, type AnhaengeDienst } from './postfach-anhaenge';
-import { protokoll } from '../protokoll/protokoll';
+import { leise, protokoll } from '../protokoll/protokoll';
 import { imapGemessen } from '../system/externmessung';
 import { AnmeldungAbgelaufen, OAUTH_ANBIETER, type OAuthAnbieter, type OAuthStatus, type PostfachOAuth } from './postfach-oauth';
 import { t } from '../sprache/sprache';
@@ -484,7 +484,8 @@ export class Postfaecher {
       if (n && n > this.jetzt()) continue;
       // OAuth (#358): abgelaufen oder noch nicht angemeldet – nicht immer wieder versuchen; die Werkbank warnt.
       if (p.anmeldung === 'oauth' && this.d.oauth && (await this.d.oauth.status(p.id)).zustand !== 'ok') continue;
-      await this.abrufen(p.id).catch(() => {});
+      // Fehler hält die anderen Postfächer nicht auf; abrufen() hält den Stand des Postfachs selbst fest.
+      await this.abrufen(p.id).catch(leise('Postfach abrufen', 'mail'));
     }
   }
 
@@ -652,7 +653,7 @@ export class Postfaecher {
       }
       m.gesehen = [...m.gesehen, j.schluessel].slice(-MAX_GESEHEN);
       await this.d.einstellungen.schreibe(`postfach_merker_${p.id}`, m);
-      await this.nachher(p, s, j.uid).catch(() => {});
+      await this.nachher(p, s, j.uid).catch(leise('Postfach: Nachricht nach dem Abruf behandeln', 'mail'));
       log.warn('Postfach: nach einem Abbruch aufgeräumt – keine doppelte Post', { postfach: p.name, mappe: j.mappeId });
     }
     await this.d.einstellungen.schreibe('postfach_journal', null);

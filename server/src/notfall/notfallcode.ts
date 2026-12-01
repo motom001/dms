@@ -10,7 +10,7 @@ import { hashe, speicherKurzzustand, type Kurzzustand } from '../zwischenspeiche
 import { pruefePasswortRegeln, type Konten } from '../konten';
 import type { Mailer } from '../mail/mail';
 import { mailtexte } from '../mail/mail';
-import { protokoll } from '../protokoll/protokoll';
+import { fehlerText, protokoll } from '../protokoll/protokoll';
 import { ausdruecklichVertraut, type ProxyVertrauen } from '../http/proxy';
 import { eigeneGateways, type Gateways } from '../http/gateway';
 import { mitSpracheVon, t } from '../sprache/sprache';
@@ -253,7 +253,9 @@ export class Notfallcode {
   /** Falscher Code: 30 s Sperre für den Bereich, Anmeldeschutz, Protokoll, gebündelte Meldung. */
   private async falsch(a: NotfallAnfrage, bereich: string): Promise<never> {
     await this.sperre.fehlschlag(bereich);
-    await this.d.konten.sperre.fehlschlag('notfallzugang', a.ip).catch(() => {});
+    await this.d.konten.sperre
+      .fehlschlag('notfallzugang', a.ip)
+      .catch((e: unknown) => log.warn('Notfallzugang: Fehlversuch nicht im Anmeldeschutz gezählt', { fehler: fehlerText(e) }));
     log.warn('Notfallzugang: falscher Notfallcode', { ip: kuerzeIp(a.ip) });
     // Über alle Prozesse gezählt (#744), festes Fenster von einer Stunde; die Meldung höchstens einmal je Stunde.
     const { anzahl } = await this.zustand.zaehle(FEHLVERSUCHE, 'alle', STUNDE);

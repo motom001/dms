@@ -21,7 +21,7 @@ import { Fachfehler } from '../grundlagen/fehler';
 import { MB } from '../grundlagen/grenzen';
 import type { Kern, Zugreifender, Zugriff } from '../kern';
 import type { ZugriffDienst } from '../zugriff';
-import { protokoll } from '../protokoll/protokoll';
+import { leise, protokoll } from '../protokoll/protokoll';
 import { KonfigurationVeraltet, WOERTER_JE_LAUF, type Repo } from '../repo';
 import { liesStand } from '../mappentypen';
 import { t } from '../sprache/sprache';
@@ -359,7 +359,7 @@ export class SucheDienst {
       protokoll.modul('werkbank').info('Vektoren eines alten Modells entfernt', { paket, modell, entfernt: weg });
     }
     // Zwischenspeicher schon jetzt im Hintergrund laden (bei 100 000 Dokumenten gut eine Sekunde).
-    void this.vektorIndex(modell).catch(() => {});
+    void this.vektorIndex(modell).catch(leise('Vektoren vorab laden', 'werkbank'));
   }
 
   private pruefeVektorRecht(z: Zugriff | undefined): string {
