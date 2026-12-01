@@ -408,6 +408,8 @@ export const kontoApi = {
   systemkonten: () => anfrage<Systemkonto[]>('GET', '/api/benutzer/systemkonten'),
   benutzerLoeschen: (id: string) => anfrage<null>('DELETE', `/api/benutzer/${id}`),
   neuerLink: (id: string) => anfrage<LinkErgebnis>('POST', `/api/benutzer/${id}/link`),
+  /** #1478: Der gerade erzeugte Link gilt ab jetzt höchstens 1 Stunde; den QR-Code zeichnet der Browser. */
+  linkAlsQrCode: (id: string) => anfrage<void>('POST', `/api/benutzer/${id}/link/qr`),
   sitzungen: (id: string) => anfrage<Sitzung[]>('GET', `/api/benutzer/${id}/sitzungen`),
   meineSitzungen: () => anfrage<Sitzung[]>('GET', '/api/konto/sitzungen'),
   /** Passwörter für Dokumente (#827, Mein Konto → Sicherheit). */

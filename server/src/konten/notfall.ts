@@ -7,7 +7,7 @@ import { NOTFALLCODE_LAENGE, NOTFALLCODE_ZEICHEN, normiereNotfallcode } from '..
 import { hashePasswort, pruefePasswort, neuerSchluessel, hasheSchluessel } from '../anmeldung/passwort';
 import { type Benutzer, istPerson } from '../../../shared/src/model';
 import { darfVerwalten, GESAMT } from '../../../shared/src/verwaltungsrecht';
-import { pruefePasswortRegeln, type Ergebnis, EINLADUNG_TAGE, TAG, ZURUECKSETZEN_STUNDEN } from './hilfen';
+import { pruefePasswortRegeln, type Ergebnis, EINLADUNG_TAGE, TAG, ZURUECKSETZEN_STUNDEN, QR_LINK_STUNDEN } from './hilfen';
 import { Fachfehler } from '../grundlagen/fehler';
 import { t, mitSpracheVon } from '../sprache/sprache';
 import { zeitzone } from '../../../shared/src/region';
@@ -110,6 +110,29 @@ export abstract class KontenNotfall extends KontenProfil {
     const b = await this.person(id);
     if (!b) throw new Fachfehler(404, t('meldungen.konten.diesen-benutzer-gibt-es'));
     return this.verschickeLink(b, b.hatPasswort ? 'zuruecksetzen' : 'einladung');
+  }
+
+  /**
+   * Link als QR-Code zeigen (#1478): Den Code erzeugt der Browser; hier gilt der gerade erzeugte Link der Person ab jetzt
+   * höchstens {@link QR_LINK_STUNDEN} Stunde. Bei einem bestehenden Konto (Passwort-Link) bekommt die Person eine Mail
+   * ohne Link; vorher verlangt `frisch` eine frische Anmeldung (wirft sonst). Ohne gültigen Link 410 – dann zuerst einen
+   * neuen erzeugen.
+   */
+  async linkAlsQrCode(
+    id: string,
+    { frisch, mailFehler }: { frisch: () => void; mailFehler: (m: string) => void },
+  ): Promise<{ benutzer: Benutzer; zweck: Zweck }> {
+    const b = await this.person(id);
+    if (!b) throw new Fachfehler(404, t('meldungen.konten.diesen-benutzer-gibt-es'));
+    if (b.hatPasswort) frisch();
+    const n = await this.repo.kuerzeLinksVon(b.id, new Date(Date.now() + QR_LINK_STUNDEN * 60 * 60 * 1000));
+    if (!n) throw new Fachfehler(410, t('meldungen.konten.qr-link-abgelaufen'));
+    const zweck: Zweck = b.hatPasswort ? 'zuruecksetzen' : 'einladung';
+    if (zweck === 'zuruecksetzen' && this.mailer) {
+      const m = mitSpracheVon(b, () => mailtexte.passwortLinkGezeigt(b.name, b.email));
+      await this.mailer.sende(b.email, m.betreff, m.text).catch((e: Error) => mailFehler(e.message));
+    }
+    return { benutzer: b, zweck };
   }
 
   protected async verschickeLink(b: Benutzer, zweck: Zweck): Promise<Ergebnis> {

@@ -164,6 +164,11 @@ export interface KontoRepo {
   /** Markiert den Link als benutzt; false, wenn er schon benutzt war. */
   verbraucheLink(hash: string): Promise<boolean>;
   loescheLinksVon(benutzerId: string): Promise<void>;
+  /**
+   * Als QR-Code gezeigt (#1478): Die noch gültigen, unbenutzten Links der Person gelten höchstens bis `bis`.
+   * Gibt zurück, wie viele es davon gab (0 = kein gültiger Link mehr).
+   */
+  kuerzeLinksVon(benutzerId: string, bis: Date): Promise<number>;
 
   /** Notfallcode vom Notfallblatt (#815): nur der Hash; null = keiner (noch kein Blatt oder schon benutzt). */
   notfallcode(): Promise<{ hash: string; erstellt: Date } | null>;

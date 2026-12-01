@@ -221,3 +221,6 @@ ul.sitzungsliste.festhoehe { border: 1px solid var(--linie); border-radius: var(
 @media (pointer: coarse) {
   .wertgruppe .haken, .stapel > li > .haken { display: flex; align-items: center; min-height: 48px; }
 }
+/* Link als QR-Code (#1478): Code mittig auf Papiergrund wie beim Zwei-Faktor-Code. */
+.link-qr-bild { display: flex; justify-content: center; margin: 8px 0 4px; }
+.link-qr-bild canvas { background: var(--papier); padding: 6px; border-radius: var(--r); border: 1px solid var(--linie); max-width: 100%; height: auto; }

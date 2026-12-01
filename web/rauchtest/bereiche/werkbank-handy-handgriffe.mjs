@@ -8,8 +8,8 @@
  */
 import assert from 'node:assert/strict';
 import '../einrichtung.mjs';
-import { api, BASIS, JONAS, LENA, rauchtest, sitzung, verwalten, WERKBANK_BEREICHE } from '../hilfen.mjs';
-import { seiteRuhig, tippflaechenPruefen } from '../muster.mjs';
+import { api, BASIS, JONAS, LENA, rauchtest, schemaWechseln, sitzung, verwalten, WERKBANK_BEREICHE } from '../hilfen.mjs';
+import { axePruefen, seiteRuhig, tippflaechenPruefen } from '../muster.mjs';
 
 /** Lena im Verwaltungsmodus über die Schnittstelle (für Vorbereitungen, nicht für die geprüften Handgriffe). */
 async function lenaVerwaltet() {
@@ -424,6 +424,57 @@ async function katalogAttrappe(s) {
   await s.route('**/api/werkbank/pakete/*/umwandlungen', (r) => r.fulfill({ json: { felder: [], vorgaenge: [] } }));
   return z;
 }
+
+rauchtest(
+  'Handy: Einladungs-Link als QR-Code – nur im Browser erzeugt, Hinweis, per Tastatur zu, axe hell und dunkel (#1478)',
+  { handy: true, als: LENA },
+  async (s) => {
+    await s.goto(BASIS + '/ablage/start');
+    await verwalten(s);
+    // Jede Anfrage nach außen fiele hier auf: Der Code entsteht nur im Browser.
+    const fremd = [];
+    s.on('request', (r) => {
+      if (!r.url().startsWith(BASIS) && !r.url().startsWith('data:') && !r.url().startsWith('blob:')) fremd.push(r.url());
+    });
+    await s.goto(BASIS + '/werkbank/benutzer/neu');
+    await s.getByLabel('Name', { exact: true }).fill('Mia Beispiel');
+    const email = s.getByLabel('E-Mail-Adresse', { exact: true });
+    await email.fill(`mia-${Date.now()}@example.org`);
+    await email.press('Enter');
+    await s.getByRole('heading', { name: 'Mia Beispiel ist angelegt' }).waitFor();
+    const link = await s.getByRole('textbox', { name: 'Link zum Passwort setzen' }).inputValue();
+    await s.getByRole('button', { name: 'Als QR-Code zeigen' }).click();
+    const dialog = s.getByRole('dialog', { name: 'Link als QR-Code' });
+    await dialog.waitFor();
+    await dialog.getByText('Zeig den Code nur der Person, für die er bestimmt ist.', { exact: false }).waitFor();
+    const bild = dialog.getByRole('img', { name: 'QR-Code mit dem Link' });
+    await bild.waitFor();
+    await dialog.getByText('Der Link gilt jetzt nur noch 1 Stunde', { exact: false }).waitFor();
+    // Ganz auf dem Bildschirm, der Code mindestens so groß, dass eine Handykamera ihn liest.
+    const [d, b] = await Promise.all([dialog.boundingBox(), bild.boundingBox()]);
+    assert.ok(
+      d.x >= 0 && d.x + d.width <= 391 && d.y >= 0 && d.y + d.height <= 845,
+      `Dialog ragt über den Bildschirm: ${JSON.stringify(d)}`,
+    );
+    assert.ok(b.width >= 160, `QR-Code zu klein: ${b.width} px`);
+    // Kein Herunterladen, kein Teilen: keine Links oder Knöpfe außer „Schließen“.
+    assert.deepEqual(await dialog.getByRole('button').allTextContents(), ['Schließen']);
+    assert.equal(await dialog.getByRole('link').count(), 0);
+    const funde = [];
+    for (const schema of ['light', 'dark']) {
+      await schemaWechseln(s, schema);
+      for (const v of await axePruefen(s, ['dialog[open]'])) funde.push(`${schema}: ${v}`);
+    }
+    await schemaWechseln(s, 'light');
+    assert.deepEqual(funde, [], `axe meldet Verstöße:\n${funde.join('\n')}`);
+    // Fokus auf „Schließen“, Esc schließt.
+    assert.equal(await s.evaluate(() => document.activeElement?.textContent), 'Schließen');
+    await s.keyboard.press('Escape');
+    await dialog.waitFor({ state: 'detached' });
+    assert.deepEqual(fremd, [], 'Anfragen nach außen');
+    assert.ok(link.includes('/passwort/'), 'Der Link steht weiter zum Kopieren da');
+  },
+);
 
 rauchtest(
   'Handy: Paket aus dem Katalog installieren – Vorschau, Rechte bestätigen, fertig (#1291)',

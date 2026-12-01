@@ -389,6 +389,15 @@ function speicherLinksUndNotfall(s: Stand) {
     async loescheLinksVon(id) {
       for (const [k, l] of links) if (l.benutzerId === id) links.delete(k);
     },
+    async kuerzeLinksVon(id, bis) {
+      let n = 0;
+      for (const l of links.values())
+        if (l.benutzerId === id && !l.benutzt && l.ablauf > new Date()) {
+          if (bis < l.ablauf) l.ablauf = bis;
+          n++;
+        }
+      return n;
+    },
     async notfallcode() {
       return s.notfall && { ...s.notfall };
     },

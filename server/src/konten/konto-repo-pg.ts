@@ -410,6 +410,11 @@ function pgLinksUndNotfall(sql: postgres.Sql, haushaltId: string) {
     async loescheLinksVon(id) {
       await sql`DELETE FROM passwort_links WHERE benutzer_id = ${id}`;
     },
+    async kuerzeLinksVon(id, bis) {
+      const r = await sql`UPDATE passwort_links SET ablauf = LEAST(ablauf, ${bis})
+        WHERE benutzer_id = ${id} AND benutzt IS NULL AND ablauf > now() RETURNING 1`;
+      return r.length;
+    },
     async notfallcode() {
       const [r] = await sql`SELECT hash, erstellt FROM notfallcode WHERE haushalt_id = ${haushaltId} AND hash IS NOT NULL`;
       return r ? { hash: r.hash as string, erstellt: new Date(r.erstellt as string) } : null;

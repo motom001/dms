@@ -9,6 +9,8 @@
   "neuer-zugang.passkey": "für deinen Zugang zu Ablago wurde soeben ein neuer Passkey hinzugefügt: „{name}“. Mit ihm kann man sich ab jetzt bei dir anmelden.",
   "neuer-zugang.zweifaktor": "für deinen Zugang zu Ablago wurde soeben die Zwei-Faktor-Anmeldung mit einer App eingerichtet. Ab jetzt gilt nur der Code aus dieser App; eine bisher verbundene App gilt nicht mehr.",
   "neuer-zugang.api-schluessel": "für deinen Zugang zu Ablago wurde soeben ein API-Schlüssel „{name}“ ({recht}) angelegt. Mit ihm kann ein Programm in deinem Namen auf Ablago zugreifen, bis er abläuft oder gelöscht wird.",
+  "passwort-link-gezeigt.betreff": "Passwort-Link für dein Konto in Ablago",
+  "passwort-link-gezeigt.text": "für dein Konto wurde ein Passwort-Link erzeugt und als QR-Code gezeigt. Wer ihn innerhalb einer Stunde öffnet, kann ein neues Passwort für dich festlegen.",
   "einladung.betreff": "Dein Zugang zu Ablago",
   "einladung.text": "für dich wurde ein Zugang zu Ablago angelegt.",
   "einladung.mit": "Anmeldung mit: {email}",

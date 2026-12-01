@@ -80,6 +80,7 @@
   "konten.das-passwort-stimmt-nicht": "The password is wrong.",
   "konten.heikle-handlung": "sensitive action",
   "konten.diesen-benutzer-gibt-es": "This user doesn’t exist.",
+  "konten.qr-link-abgelaufen": "This link is no longer valid. Create a new link and show it as a QR code.",
   "konten.diese-sitzung-gibt-es": "This session doesn’t exist (any more).",
   "konten.du-bist-bereits-du": "You are already yourself.",
   "konten.der-benutzer-ist-deaktiviert": "The user is deactivated.",

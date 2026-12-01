@@ -80,6 +80,7 @@
   "konten.das-passwort-stimmt-nicht": "Das Passwort stimmt nicht.",
   "konten.heikle-handlung": "heikle Handlung",
   "konten.diesen-benutzer-gibt-es": "Diesen Benutzer gibt es nicht.",
+  "konten.qr-link-abgelaufen": "Dieser Link gilt nicht mehr. Erzeuge einen neuen Link und zeig ihn als QR-Code.",
   "konten.diese-sitzung-gibt-es": "Diese Sitzung gibt es nicht (mehr).",
   "konten.du-bist-bereits-du": "Du bist bereits du selbst.",
   "konten.der-benutzer-ist-deaktiviert": "Der Benutzer ist deaktiviert.",

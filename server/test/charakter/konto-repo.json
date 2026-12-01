@@ -748,6 +748,10 @@
     ["holeLink", null],
     ["loescheLinksVon", null],
     ["holeLink", null],
+    ["legeLinkAn", null],
+    ["kuerzeLinksVon", 1],
+    ["verbraucheLink", true],
+    ["kuerzeLinksVon", 0],
     ["notfallcode", null],
     ["setzeNotfallcode", null],
     [
@@ -1599,6 +1603,10 @@
     ["holeLink", null],
     ["loescheLinksVon", null],
     ["holeLink", null],
+    ["legeLinkAn", null],
+    ["kuerzeLinksVon", 1],
+    ["verbraucheLink", true],
+    ["kuerzeLinksVon", 0],
     ["notfallcode", null],
     ["setzeNotfallcode", null],
     [

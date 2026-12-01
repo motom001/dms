@@ -16,6 +16,8 @@ export const TAG = 24 * 60 * 60 * 1000;
 export const SITZUNG_TAGE = 30;
 export const EINLADUNG_TAGE = 7;
 export const ZURUECKSETZEN_STUNDEN = 1;
+/** Ein als QR-Code gezeigter Link (#1478) gilt höchstens so lange – der längere Weg bleibt beim Versand per E-Mail. */
+export const QR_LINK_STUNDEN = 1;
 
 export const text = (v: unknown) => (v == null ? '' : String(v)).trim();
 export const MINUTE = 60_000;

@@ -23,6 +23,8 @@ Ein Benutzer ist rechts wie ein [Mappentyp](mappentypen.md#aufbau-des-editors) g
 
 Ist E-Mail-Versand eingerichtet, bekommt der Benutzer eine Einladung. Sonst zeigt Ablago den Einladungslink zum Kopieren – schick ihn auf einem sicheren Weg weiter. Der Link ist 7 Tage gültig und funktioniert einmal. **Einladung erneut senden** macht den alten Link ungültig.
 
+**Als QR-Code zeigen** neben dem Link zeigt ihn als Code, den die Person mit dem Handy scannt – praktisch, wenn ihr nebeneinandersteht. Der so gezeigte Link gilt nur noch eine Stunde; bei einem Passwort-Link für ein bestehendes Konto bestätigst du vorher deine Anmeldung, und die Person bekommt eine E-Mail darüber.
+
 ## Aufgaben ohne Empfänger { #aufgaben-ohne-empfanger }
 
 Manche Aufgaben haben keinen einzelnen Empfänger: Aufgaben ohne Empfänger, Post ohne **An** und Fristen ohne Zuständige. Im [Verwaltungsmodus](verwalten.md#der-verwaltungsmodus) sieht sie jede Person, die verwaltet. Weil man im Alltag nicht im Verwaltungsmodus arbeitet, bekommt sie zusätzlich **eine Person** – gern auch du selbst.

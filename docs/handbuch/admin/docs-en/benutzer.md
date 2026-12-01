@@ -23,6 +23,8 @@ On the right, a user is organised like a [folder type](mappentypen.md#aufbau-des
 
 If email sending is set up, the user gets an invitation. Otherwise Ablago shows the invitation link to copy – pass it on in a safe way. The link is valid for 7 days and works once. **Send invitation again** makes the old link invalid.
 
+**Show as QR code** next to the link shows it as a code that the person scans with their phone – handy when you are standing next to each other. A link shown this way is then valid for one hour only; for a password link to an existing account you confirm your sign-in first, and the person gets an email about it.
+
 ## Tasks without a recipient {#aufgaben-ohne-empfanger}
 
 Some tasks have no single recipient: tasks without a recipient, post without **To** and deadlines without anyone responsible. In [Administration mode](verwalten.md#der-verwaltungsmodus) everyone who manages sees them. Because you don't work in administration mode in everyday life, **one person** gets them in addition – it may well be you.
