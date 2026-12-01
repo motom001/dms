@@ -25,7 +25,7 @@ import type { Mappe, Mappentyp, MappenBezug, Wert } from '../../../shared/src/mo
 import type { Zugriff } from '../kern';
 import { Fachfehler } from '../grundlagen/fehler';
 import { nachweisJeTag } from '../protokoll/nachweisjournal';
-import { protokoll } from '../protokoll/protokoll';
+import { leise, protokoll } from '../protokoll/protokoll';
 import { t } from '../sprache/sprache';
 import { speicherNachsehen, type Nachsehspeicher } from './speicher';
 
@@ -159,7 +159,7 @@ export class Nachsehen {
     const hinweis = await this.macheRueckgaengig(e, w);
     const rueckgaengig = { von: w.ich.id, zeit: new Date().toISOString(), ...(hinweis ? { hinweis } : {}) };
     await this.speicher.setze(e.id, { rueckgaengig });
-    if (e.aufgabe) await this.a.erledigeAufgabe(e.aufgabe, w.ich.id).catch(() => {});
+    if (e.aufgabe) await this.a.erledigeAufgabe(e.aufgabe, w.ich.id).catch(leise('Aufgabe zum Nachsehen erledigen', 'ablage'));
     void nachweisJeTag('betrieb.automatisch', { art: e.art, aktion: 'rueckgaengig' });
     log.info('Zum Nachsehen: rückgängig gemacht', { art: e.art, mappe: e.mappe, teilweise: hinweis ? true : undefined });
     return { eintrag: { ...e, rueckgaengig }, ...(hinweis ? { hinweis } : {}) };
@@ -238,7 +238,7 @@ export class Nachsehen {
     if (wert === 'falsch' && !e.rueckgaengig) ({ eintrag: e, hinweis } = await this.rueckgaengig(id, w));
     const bewertung = { wert, von: w.ich.id, zeit: new Date().toISOString() };
     await this.speicher.setze(e.id, { bewertung });
-    if (e.aufgabe) await this.a.erledigeAufgabe(e.aufgabe, w.ich.id).catch(() => {});
+    if (e.aufgabe) await this.a.erledigeAufgabe(e.aufgabe, w.ich.id).catch(leise('Aufgabe zum Nachsehen erledigen', 'ablage'));
     log.info('Zum Nachsehen bewertet', { art: e.art, bewertung: wert });
     return { eintrag: { ...e, bewertung }, ...(hinweis ? { hinweis } : {}) };
   }

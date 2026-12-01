@@ -378,3 +378,13 @@ export const protokoll = new Protokoll(
   // Unter dem Test-Runner von Node nichts ausgeben (NODE_TEST_CONTEXT setzt node --test).
   process.env.NODE_ENV === 'test' || process.env.NODE_TEST_CONTEXT ? () => {} : undefined,
 );
+
+/**
+ * Bewusst ignorierter Fehler (#1782): statt `.catch(() => {})` schreibt `.catch(leise('Postfach abrufen', 'post'))` den
+ * Fehler auf Stufe debug ins Protokoll – mit Grund, warum er den Ablauf nicht aufhält. Im Betrieb bleibt das Protokoll
+ * ruhig; im Debug-Modus sieht man, was passiert ist. Wer einen Fehler ganz bewusst nicht protokolliert (Aufräumen nach
+ * einem anderen Fehler), schreibt einen Kommentar mit dem Grund in den sonst leeren Block.
+ */
+export function leise(grund: string, modul: Modul = 'system'): (e: unknown) => void {
+  return (e) => protokoll.schreibe('debug', modul, `Fehler ignoriert: ${grund}`, { fehler: fehlerText(e) });
+}

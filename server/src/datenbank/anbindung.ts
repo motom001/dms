@@ -3,7 +3,7 @@ import { chmod, readFile, rename, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import postgres from 'postgres';
 import { Fachfehler } from '../grundlagen/fehler';
-import { protokoll } from '../protokoll/protokoll';
+import { fehlerText, protokoll } from '../protokoll/protokoll';
 import { t } from '../sprache/sprache';
 import { aufVolume } from '../geheimnisse/tresor';
 import { anmeldeverfahren, type Anmeldeverfahren } from './anmeldeverfahren';
@@ -170,7 +170,9 @@ export async function schreibeAnbindung(ordner: string, a: Anbindung) {
     ...(a.mandant ? { mandant: a.mandant } : {}),
   };
   await writeFile(tmp, `${JSON.stringify(inhalt, null, 2)}\n`, { mode: 0o600 });
-  await chmod(tmp, 0o600).catch(() => {});
+  await chmod(tmp, 0o600).catch((e: unknown) =>
+    protokoll.modul('datenbank').warn('Anbindungsdatei: Rechte 600 nicht gesetzt', { fehler: fehlerText(e) }),
+  );
   await rename(tmp, ziel);
 }
 

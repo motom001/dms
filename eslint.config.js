@@ -101,6 +101,10 @@ export default defineConfig([
     ignores: ['shared/src/region.ts'],
     rules: { 'ablago/gemerkte-formate': 'error' },
   },
+  // Fehler nicht verschlucken (#1782): kein `.catch(() => {})` ohne Grund im Server – `leise(grund, modul)` aus
+  // protokoll/protokoll.ts schreibt den Fehler auf Stufe debug ins Protokoll. Bestand beim Einführen in
+  // eslint-suppressions.json (Regel ablago/fehler-nicht-verschlucken).
+  { files: ['server/src/**/*.ts'], rules: { 'ablago/fehler-nicht-verschlucken': 'error' } },
   // Komponenten sind länger als Funktionen im Server: 260 Zeilen je Funktion.
   { files: ['web/src/**/*.tsx'], rules: { 'max-lines-per-function': ['error', { max: 260, ...ZEILEN }] } },
   // Routendateien (#960): 105 Zeilen je Handler, die äußere Registrierfunktion ist ausgenommen.

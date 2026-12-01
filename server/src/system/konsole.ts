@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { Benutzer } from '../../../shared/src/model';
 import { Fachfehler } from '../grundlagen/fehler';
+import { fehlerText, protokoll } from '../protokoll/protokoll';
 import { t } from '../sprache/sprache';
 
 /**
@@ -51,7 +52,9 @@ export class Konsolenzugang {
     const inhalt: KonsolenDatei = { schluessel: this.schluessel, url, pid: process.pid };
     await rm(this.datei, { force: true }).catch(() => {});
     await writeFile(this.datei, `${JSON.stringify(inhalt)}\n`, { mode: 0o600, flag: 'wx' });
-    await chmod(this.datei, 0o600).catch(() => {});
+    await chmod(this.datei, 0o600).catch((e: unknown) =>
+      protokoll.modul('system').warn('Konsolendatei: Rechte 600 nicht gesetzt', { fehler: fehlerText(e) }),
+    );
   }
 
   async entferne() {

@@ -220,6 +220,35 @@ const gemerkteFormate = {
   },
 };
 
+/** Leerer Fehlerbehandler: `() => {}` ohne Kommentar, `() => undefined`, `() => null`, `function () {}`. */
+function leererBehandler(f, quelltext) {
+  if (f?.type !== 'ArrowFunctionExpression' && f?.type !== 'FunctionExpression') return false;
+  const k = f.body;
+  if (k.type === 'BlockStatement') return k.body.length === 0 && quelltext.getCommentsInside(k).length === 0;
+  return (k.type === 'Identifier' && k.name === 'undefined') || (k.type === 'Literal' && k.value === null);
+}
+
+const fehlerNichtVerschlucken = {
+  meta: {
+    type: 'problem',
+    docs: { description: 'Fehler nicht stillschweigend verschlucken (#1782)' },
+    schema: [],
+    messages: {
+      leer: "Leerer Fehlerbehandler verschluckt den Fehler spurlos (#1782). Bitte `.catch(leise('Grund', modul))` aus protokoll/protokoll.ts nehmen – oder den Grund als Kommentar in den Block schreiben.",
+    },
+  },
+  create(context) {
+    const quelltext = context.sourceCode;
+    return {
+      CallExpression(knoten) {
+        const name = eigenschaft(knoten.callee);
+        const behandler = name === 'catch' ? knoten.arguments[0] : name === 'then' ? knoten.arguments[1] : null;
+        if (behandler && leererBehandler(behandler, quelltext)) context.report({ node: behandler, messageId: 'leer' });
+      },
+    };
+  },
+};
+
 export default {
   meta: { name: 'ablago' },
   rules: {
@@ -228,5 +257,6 @@ export default {
     bausteine,
     'knopf-farben': knopfFarben,
     'gemerkte-formate': gemerkteFormate,
+    'fehler-nicht-verschlucken': fehlerNichtVerschlucken,
   },
 };

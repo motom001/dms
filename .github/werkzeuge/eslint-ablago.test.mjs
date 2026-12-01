@@ -98,3 +98,24 @@ test('ablago/gemerkte-formate: Formate gemerkt statt je Aufruf neu (#1335)', () 
     ],
   });
 });
+
+test('ablago/fehler-nicht-verschlucken: kein leerer Fehlerbehandler (#1782)', () => {
+  const leer = { messageId: 'leer' };
+  pruefer.run('fehler-nicht-verschlucken', ablago.rules['fehler-nicht-verschlucken'], {
+    valid: [
+      "p.catch(leise('Postfach abrufen', 'post'))",
+      'p.catch((e) => log.warn("x", { e }))',
+      'p.catch(() => { /* Aufräumen nach dem eigentlichen Fehler */ })',
+      'p.catch(() => false)',
+      'p.then(() => {})',
+      'p.finally(() => {})',
+    ],
+    invalid: [
+      { code: 'p.catch(() => {})', errors: [leer] },
+      { code: 'p.catch(() => undefined)', errors: [leer] },
+      { code: 'p.catch(() => null)', errors: [leer] },
+      { code: 'p.catch(function () {})', errors: [leer] },
+      { code: 'p.then(ok, () => {})', errors: [leer] },
+    ],
+  });
+});
