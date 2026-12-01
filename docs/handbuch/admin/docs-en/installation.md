@@ -196,6 +196,15 @@ Only emails that someone triggers or switches on go via the mail server: sent fo
 - The **sender** is also the sender when users [send a folder by email](https://help.ablago.app/benutzer/aktuell/en/versenden/). Ablago enters the user's address as **Reply-To** – so replies reach them without Ablago faking outside senders (many recipients would classify that as spam). The [daily summary of tasks](aufgaben.md#tagliche-zusammenfassung) needs the same setting.
 - Without email sending (switch "Sending emails" off), user management shows the invitation and password links to copy; "Forgotten password" is then reset by the administrator.
 
+### Open help online {#hilfe-online-offnen}
+
+Ablago opens help from the [built-in manual](technik.md#hilfe-ohne-internet): it works without internet but shows no screenshots. With the switch **Open help online**, question marks, the assistant, tips and tours open the online help on help.ablago.app instead, with pictures, in the person's language. This applies to all users.
+
+- **Default: off.** Your browser loads the online help from the internet; the site's host (GitHub Pages) sees your IP address ([What leaves your Library](datenschutz.md#was-deine-ablage-verlasst)).
+- Online there is only the **current** edition of the manual. If you have not installed the newest version, it may already describe something newer.
+- **Open built-in manual** next to the switch always opens the built-in manual, even without internet. Clicking on inside it stays in the built-in manual.
+- The setting does not apply in the setup assistant or on the emergency pages.
+
 !!! note "Password encrypted"
     Ablago stores the SMTP password encrypted; you create the key for this once under **Workbench → [Encryption](verschluesselung.md)**. As long as there is none, no password can be saved. The password is never returned to the interface. Still, best use a password of its own just for sending, for instance an app password from your mail provider.
 

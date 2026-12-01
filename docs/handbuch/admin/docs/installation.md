@@ -196,6 +196,15 @@ Unter **Werkbank → E-Mail und Adresse** stellst du ein, was früher Umgebungsv
 - Der **Absender** ist auch der Absender, wenn Benutzer eine Mappe [per E-Mail versenden](https://help.ablago.app/benutzer/versenden/). Ablago trägt dabei die Adresse des Benutzers als **Antworten an** ein – so kommen Antworten bei ihm an, ohne dass Ablago fremde Absender vortäuscht (das würden viele Empfänger als Spam einstufen). Dieselbe Einstellung braucht die [tägliche Zusammenfassung der Aufgaben](aufgaben.md#tagliche-zusammenfassung).
 - Ohne E-Mail-Versand (Schalter „E-Mail-Versand“ aus) zeigt die Benutzerverwaltung die Einladungs- und Passwort-Links zum Kopieren an; „Passwort vergessen“ setzt dann der Administrator zurück.
 
+### Hilfe online öffnen
+
+Ablago öffnet die Hilfe aus dem [eingebauten Handbuch](technik.md#hilfe-ohne-internet): Es kommt ohne Internet aus, zeigt aber keine Bildschirmfotos. Mit dem Schalter **Hilfe online öffnen** öffnen Fragezeichen, Assistent, Tipps und Rundgänge stattdessen die Online-Hilfe auf help.ablago.app, mit Bildern, in der Sprache der Person. Das gilt für alle Benutzer.
+
+- **Vorgabe: aus.** Dein Browser lädt die Online-Hilfe aus dem Internet; der Anbieter der Seite (GitHub Pages) sieht dabei deine IP-Adresse ([Was deine Ablage verlässt](datenschutz.md#was-deine-ablage-verlasst)).
+- Online gibt es nur die **aktuelle** Fassung des Handbuchs. Hast du nicht die neueste Version installiert, kann dort schon etwas Neueres stehen.
+- **Eingebautes Handbuch öffnen** neben dem Schalter öffnet immer das eingebaute Handbuch, auch ohne Internet. Wer darin weiterklickt, bleibt im eingebauten Handbuch.
+- Im Einrichtungsassistenten und auf den Notfallseiten gilt die Einstellung nicht.
+
 !!! note "Passwort verschlüsselt"
     Das SMTP-Passwort speichert Ablago verschlüsselt; den Schlüssel dazu erzeugst du einmal unter **Werkbank → [Verschlüsselung](verschluesselung.md)**. Solange es keinen gibt, lässt sich kein Passwort speichern. Das Passwort wird nie an die Oberfläche zurückgegeben. Nimm trotzdem am besten ein eigenes Passwort nur für den Versand, etwa ein App-Passwort deines Mailanbieters.
 

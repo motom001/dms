@@ -572,6 +572,8 @@ export interface BetriebAnsicht {
   oauth?: OAuthStatus | null;
   oauthMoeglich?: boolean;
   ablage?: string | null;
+  /** #1560: Hilfe online (help.ablago.app) statt eingebaut öffnen. */
+  hilfeOnline: boolean;
 }
 export interface TresorStatus {
   zustand: 'vorhanden' | 'fehlt' | 'verloren' | 'falsch';
@@ -741,6 +743,7 @@ export const betriebApi = {
   betrieb: () => anfrage<BetriebAnsicht>('GET', '/api/werkbank/betrieb'),
   mailSpeichern: (m: MailEingabe) => anfrage<BetriebAnsicht>('PUT', '/api/werkbank/betrieb/mail', m),
   adresseSpeichern: (adresse: string) => anfrage<BetriebAnsicht>('PUT', '/api/werkbank/betrieb/adresse', { adresse }),
+  hilfeOnlineSpeichern: (online: boolean) => anfrage<BetriebAnsicht>('PUT', '/api/werkbank/betrieb/hilfe', { online }),
   mailPruefen: (m: MailEingabe) => anfrage<Probe>('POST', '/api/werkbank/betrieb/mail/pruefen', m),
   testmail: (m: MailEingabe, an: string) => anfrage<Probe>('POST', '/api/werkbank/betrieb/mail/testmail', { mail: m, an }),
   /* E-Mail-Versand leicht einrichten (#813) */

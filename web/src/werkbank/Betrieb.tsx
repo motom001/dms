@@ -5,7 +5,7 @@ import { MailVersand } from './MailVersand';
 import type { BetriebZustand } from './betriebZustand';
 import { Speicherleiste, useEntwurf } from '../Speicherleiste';
 import { t, tn } from '../sprache';
-import { abfangen, Feld, Knopf } from '../bausteine';
+import { abfangen, Feld, Knopf, Schalter } from '../bausteine';
 import { Kopf } from './Kopf';
 
 /**
@@ -31,6 +31,7 @@ export function BetriebPanel({ b }: { b: BetriebZustand }) {
       <Adresse b={b} />
       {/* #813: Adresse und Passwort genügen; Vorschläge, Server finden, Erweitert, OAuth. */}
       <MailVersand key={JSON.stringify(b.stand.mail)} b={b} />
+      <HilfeOnline b={b} />
     </div>
   );
 }
@@ -140,5 +141,30 @@ function Adresse({ b }: { b: BetriebZustand }) {
       )}
       <Speicherleiste ent={ent} gegenstand={t('werkbank.betrieb.adresse-2')} />
     </form>
+  );
+}
+
+/**
+ * Hilfe online öffnen (#1560): Der Server leitet /hilfe/… dann auf help.ablago.app um (mit Bildern). Vorgabe aus. Der
+ * Link darunter öffnet immer das eingebaute Handbuch (`?eingebaut`), damit es auch ohne Internet erreichbar bleibt.
+ */
+function HilfeOnline({ b }: { b: BetriebZustand }) {
+  const s = b.stand!;
+  return (
+    <section className="blatt" id="hilfe-online">
+      <h2 className="h3">{t('werkbank.betrieb.hilfe')}</h2>
+      <Schalter
+        id="hilfe-online-schalter"
+        an={s.hilfeOnline}
+        setze={async (an) => b.setStand({ ...b.stand!, ...(await betriebApi.hilfeOnlineSpeichern(an)) })}
+        beschriftung={t('werkbank.betrieb.hilfe-online-oeffnen')}
+        hinweis={t('werkbank.betrieb.hilfe-online-hinweis')}
+      />
+      <p>
+        <a href="/hilfe/?eingebaut" target="_blank" rel="noopener">
+          {t('werkbank.betrieb.eingebautes-handbuch-oeffnen')}
+        </a>
+      </p>
+    </section>
   );
 }

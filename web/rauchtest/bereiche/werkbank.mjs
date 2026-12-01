@@ -687,3 +687,28 @@ rauchtest('Werkbank → Region: Formate wählen, Vorschau zeigt den Entwurf (#16
   // Nicht speichern: Die übrigen Rauchtests erwarten die Formate der Sprache.
   assert.deepEqual(funde, [], `axe meldet Verstöße:\n${funde.join('\n')}`);
 });
+
+/* ---------- Werkbank → Betrieb: Hilfe online öffnen (#1560) ---------- */
+
+rauchtest('Werkbank → Betrieb: „Hilfe online öffnen“ leitet /hilfe/… auf help.ablago.app um (#1560)', { als: LENA }, async (s) => {
+  await s.goto(BASIS + '/ablage/start');
+  await verwalten(s);
+  await s.goto(BASIS + '/werkbank/betrieb');
+  const bearbeitung = s.getByRole('region', { name: 'Bearbeitung' });
+  const schalter = bearbeitung.getByRole('switch', { name: 'Hilfe online öffnen' });
+  assert.equal(await schalter.getAttribute('aria-checked'), 'false', 'Vorgabe: aus');
+  assert.equal(await bearbeitung.getByRole('link', { name: 'Eingebautes Handbuch öffnen' }).getAttribute('href'), '/hilfe/?eingebaut');
+  await schalter.click();
+  await bearbeitung.locator('[role="switch"][aria-checked="true"]').waitFor();
+  try {
+    // Nur die Umleitung prüfen, nicht laden. Ohne gebaute Handbücher (wie hier) leitet Ablago ohnehin um; den Unterschied
+    // zwischen an und aus prüft server/test/hilfe.test.ts.
+    const r = await fetch(BASIS + '/hilfe/benutzer/knoepfe/', { redirect: 'manual' });
+    assert.equal(r.status, 302);
+    assert.equal(r.headers.get('location'), 'https://help.ablago.app/benutzer/aktuell/knoepfe/');
+  } finally {
+    // Zurück auf aus: Die übrigen Rauchtests erwarten die Vorgabe.
+    await schalter.click();
+    await bearbeitung.locator('[role="switch"][aria-checked="false"]').waitFor();
+  }
+});
