@@ -5,7 +5,8 @@ name: ":stabil befördern"
 # dessen Pull Request nicht das Label „nicht-stabil“ trägt (sonst das nächstältere). Dieselben
 # Prüfungen wie bisher (#714): beide Images für amd64 und arm64 mit Herkunftsnachweis, Update-Test
 # vom bisherigen :stabil. Das beförderte Release wird auf GitHub „Latest“ – danach richtet sich der
-# Hinweis „neue Version“ in Ablago – und bekommt die Liste der Versionen seit dem letzten :stabil.
+# Hinweis „neue Version“ in Ablago – und bekommt die Liste der Versionen seit dem letzten :stabil, dazu „(stabil)“
+# im Titel (#1656).
 #
 # Aufrufe:
 #  - Zeitplan und Handstart (Actions → „:stabil befördern“ → Run workflow): Auswahl wie oben,
@@ -155,6 +156,14 @@ jobs:
           } >> notizen.md
           gh release edit "v$VERSION" -R "$REPO" --latest --notes-file notizen.md
           echo "::notice title=Release::v$VERSION ist jetzt „Latest“ ($(wc -l < versionen.md) Versionen seit ${BISHER:-?})"
+      # „Latest“ lässt sich nicht umbenennen und klingt wie „neueste“ (#1656): Das stabile Release heißt „Ablago vX.Y.Z
+      # (stabil)“ und beginnt mit einem Satz dazu; die zuvor stabile Version verliert beides wieder. Keine Pre-releases:
+      # image.yml, dieser Workflow und Renovate in App-Katalogen suchen unter „kein Pre-release“.
+      - name: Stabile Version im Titel kennzeichnen
+        if: steps.auswahl.outputs.version
+        env:
+          VERSION: ${{ steps.auswahl.outputs.version }}
+        run: .github/werkzeuge/stabil-titel.sh setzen "$REPO" "$VERSION"
       # Image nur mit stabilen Versionen (#1480): ghcr.io/<owner>/ablago:<version> zeigt auf genau denselben Digest wie
       # dms:<version> (kein neuer Bau, beide Architekturen, derselbe Herkunftsnachweis). App-Kataloge mit eigener
       # Aktualisierung (Renovate bei TrueNAS) sehen dort nur beförderte Versionen. Bewusst ohne :latest und :stabil; beim

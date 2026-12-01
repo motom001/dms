@@ -1,6 +1,6 @@
 # Was Ablago darf
 
-Statt bei jedem Paket und jedem Mappentyp einzeln nachzufragen, legst du **einmal** fest, was Ablago darf. Ablago hält sich im Server daran – auch, wenn jemand die Oberfläche umgeht – und fragt innerhalb dieser Grenze nicht mehr einzeln nach.
+Statt bei jedem Paket und jedem Mappentyp einzeln nachzufragen, legst du **einmal** fest, was Ablago darf. Ablago hält sich im Server daran – auch, wenn jemand die Oberfläche umgeht – und fragt innerhalb dieser Grenze bei der Einrichtung nicht mehr einzeln nach. Installierst du später in der Werkbank ein neues Paket mit Code, zeigt die Vorschau seine Rechte, und du bestätigst sie einmal mit einem Haken – auch innerhalb der Grenze. So weißt du bei jedem Paket, was es darf.
 
 Die Karte **Was Ablago darf** steht ganz oben in der [Übersicht der Werkbank](uebersicht.md). Sie zeigt deine beiden Antworten als zwei Sätze. Mit **Ändern …** siehst du die beiden Fragen; unter der gewählten Antwort steht ein Satz, was sie bedeutet, darunter „Das heißt für euch“. Ändern darf nur, wer **Gesamte Verwaltung** hat; sehen können die Karte alle, die verwalten.
 

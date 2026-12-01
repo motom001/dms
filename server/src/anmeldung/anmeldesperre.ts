@@ -629,7 +629,7 @@ export class Anmeldesperre {
   }
 
   /**
-   * Dann-Karte „Kontosperre an Administratoren melden“ (#678): Mail wie bisher die Sofortmeldung (#368), je Konto
+   * Dann-Karte „Kontosperre an die Verwaltung melden“ (#678): Mail wie bisher die Sofortmeldung (#368), je Konto
    * höchstens einmal am Tag. Liefert false, wenn heute zu diesem Konto schon gemeldet wurde oder niemand da ist.
    */
   async kontoMelden(email: string, ip: string, versuche: number, trocken = false): Promise<boolean> {

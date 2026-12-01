@@ -121,9 +121,24 @@ export function typKennung(satz, typ) {
   return s && e.paketAlias?.[p] ? `${e.paketAlias[p]}:${s}` : typ;
 }
 
-/** Pakete, die der Satz braucht: aus den Typen, dazu `pakete` aus pruefstand.yaml. */
+/** Pakete für Dateiformen, deren Text Ablago nicht selbst liest (#1746): E-Mails über „Office und E-Mail“. */
+const FORM_PAKETE = { eml: 'office_email', msg: 'office_email' };
+
+/**
+ * Pakete, die der Satz braucht: aus den Typen und den Dateiformen (#1746), dazu `pakete` aus pruefstand.yaml.
+ */
 export function noetigePakete(satz) {
   const ids = new Set(satz.einstellungen?.pakete ?? []);
   for (const m of satz.mappen.values()) ids.add(typKennung(satz, m.typ).split(':')[0]);
+  for (const d of satz.dokumente ?? []) {
+    const p =
+      FORM_PAKETE[
+        String(d.datei ?? '')
+          .split('.')
+          .pop()
+          .toLowerCase()
+      ];
+    if (p) ids.add(p);
+  }
   return [...ids].sort();
 }

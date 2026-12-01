@@ -8,6 +8,7 @@ import { execFileSync } from 'node:child_process';
 import { describe, it } from 'node:test';
 import { TREFFER_ANFANG, TREFFER_ENDE } from '../../shared/src/model';
 import { speicherDateien } from '../src/dateien/dateispeicher';
+import { leseERechnungDatei } from '../src/erkennung/erechnung';
 import { Dienst } from '../src/dienst/dienst';
 import { speicherEinstellungen } from '../src/einstellungen/einstellungen';
 import { speicherRepo } from '../src/repo/speicher';
@@ -47,6 +48,26 @@ async function aufbau(engine: Engine, opt: { volltext?: boolean } = {}) {
   return { d, t, repo, typ };
 }
 const ich = { id: 'x', rolle: 'admin' };
+/** XRechnung in CII, erfunden und gekürzt auf das, was Ablago liest. */
+const XRECHNUNG = `<?xml version="1.0" encoding="UTF-8"?>
+<rsm:CrossIndustryInvoice xmlns:rsm="urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100" xmlns:ram="urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100" xmlns:udt="urn:un:unece:uncefact:data:standard:UnqualifiedDataType:100">
+  <rsm:ExchangedDocumentContext><ram:GuidelineSpecifiedDocumentContextParameter><ram:ID>urn:cen.eu:en16931:2017</ram:ID></ram:GuidelineSpecifiedDocumentContextParameter></rsm:ExchangedDocumentContext>
+  <rsm:ExchangedDocument><ram:ID>R-2026-0815</ram:ID><ram:TypeCode>380</ram:TypeCode>
+    <ram:IssueDateTime><udt:DateTimeString format="102">20261105</udt:DateTimeString></ram:IssueDateTime></rsm:ExchangedDocument>
+  <rsm:SupplyChainTradeTransaction>
+    <ram:ApplicableHeaderTradeAgreement>
+      <ram:SellerTradeParty><ram:Name>Gartenbau Beispiel GmbH</ram:Name>
+        <ram:PostalTradeAddress><ram:PostcodeCode>01067</ram:PostcodeCode><ram:LineOne>Am Wasserturm 3</ram:LineOne><ram:CityName>Musterstadt</ram:CityName><ram:CountryID>DE</ram:CountryID></ram:PostalTradeAddress></ram:SellerTradeParty>
+      <ram:BuyerTradeParty><ram:Name>Lena Muster</ram:Name></ram:BuyerTradeParty>
+    </ram:ApplicableHeaderTradeAgreement>
+    <ram:ApplicableHeaderTradeSettlement>
+      <ram:InvoiceCurrencyCode>EUR</ram:InvoiceCurrencyCode>
+      <ram:SpecifiedTradeSettlementHeaderMonetarySummation>
+        <ram:TaxBasisTotalAmount>220.00</ram:TaxBasisTotalAmount><ram:TaxTotalAmount currencyID="EUR">41.80</ram:TaxTotalAmount><ram:GrandTotalAmount>261.80</ram:GrandTotalAmount>
+      </ram:SpecifiedTradeSettlementHeaderMonetarySummation>
+    </ram:ApplicableHeaderTradeSettlement>
+  </rsm:SupplyChainTradeTransaction>
+</rsm:CrossIndustryInvoice>`;
 
 describe('Texterkennung (#45)', () => {
   it('reiht neue Dokumente ein, arbeitet sie ab, übernimmt Text bei gleichem Inhalt und findet ihn in der Suche', async () => {
@@ -126,6 +147,30 @@ describe('Texterkennung (#45)', () => {
       { aktiv: false, auftraege: 2, zeitgrenze: { minuten: 5, jeSeiteSekunden: 30 } },
     );
     assert.deepEqual(ocrAusGespeichert({ auftraege: 99 }), { aktiv: true, auftraege: 1, zeitgrenze: { minuten: 5, jeSeiteSekunden: 30 } });
+  });
+
+  it('XRechnung als XML (#1746): Volltext aus der E-Rechnung, ein anderes XML bleibt ausgelassen', async () => {
+    const { d, t, repo, typ } = await aufbau(async () => {
+      throw new Error('XML geht nicht an die Textebene');
+    });
+    // Wie die eingebaute Leistung „E-Rechnung lesen“ (#1570).
+    t.leistung = async (_name, e) =>
+      ({
+        daten: {},
+        intern: { er: (await leseERechnungDatei(e.datei as { inhalt: Uint8Array; mime: string; name: string }, async () => null)).er },
+        anbieter: 'ablago.erechnung',
+      }) as never;
+    const m = await d.mappen.legeMappeAn({ typId: typ.id, werte: { nr: 'R-1' } });
+    const hoch = async (name: string, inhalt: string) =>
+      (await d.dokumente.ladeHoch(m.id, { register: 'dokumente', name, typ: 'application/xml' }, Buffer.from(inhalt), null)).dokument.id;
+    const er = await hoch('rechnung.xml', XRECHNUNG);
+    await warte(async () => (await repo.holeDokument(er))?.ocr?.stand === 'fertig');
+    const text = (await d.volltexte.volltext(er)).text ?? '';
+    assert.match(text, /Gartenbau Beispiel GmbH/);
+    assert.match(text, /Rechnungsnummer: R-2026-0815/);
+    assert.match((await repo.holeDokument(er))!.ocr!.info!, /E-Rechnung/);
+    const anderes = await hoch('liste.xml', '<?xml version="1.0"?><liste><eintrag>Kein Beleg</eintrag></liste>');
+    await warte(async () => (await repo.holeDokument(anderes))?.ocr?.stand === 'ausgelassen');
   });
 
   it('holt Volltext für vorhandene Dokumente nach – nur in Registern mit Volltext', async () => {
@@ -211,6 +256,6 @@ describe('Aufträge der Texterkennung in der Werkbank (#61)', () => {
     await warte(async () => (await repo.holeDokument(h))?.ocr?.stand === 'laeuft');
     assert.equal((await t.abbrechen([h], 'admin')).abgebrochen, 1);
     await warte(async () => (await repo.holeDokument(h))?.ocr?.stand === 'ausgelassen');
-    assert.equal((await repo.holeDokument(h))!.ocr!.info, 'Vom Administrator abgebrochen.');
+    assert.equal((await repo.holeDokument(h))!.ocr!.info, 'In der Verwaltung abgebrochen.');
   });
 });

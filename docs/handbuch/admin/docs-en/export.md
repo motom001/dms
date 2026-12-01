@@ -61,7 +61,7 @@ Full exports, [Export my data](#meine-daten-exportieren) and the [access copies 
 
     There is no environment variable for this – as with the other folders, only the volume determines where it is.
 
-- **If the export folder is in the backup folder after all** (also via a volume onto a subfolder of it), the workbench overview and **Workbench → Full export** warn, and the administrators get it with the daily email about [technical matters for the admin account](benutzer.md#aufgaben-ohne-empfanger). Then put the volume somewhere else.
+- **If the export folder is in the backup folder after all** (also via a volume onto a subfolder of it), the workbench overview and **Workbench → Full export** warn, and everyone who administers Ablago gets it with the daily email about [technical matters for the admin account](benutzer.md#aufgaben-ohne-empfanger). Then put the volume somewhere else.
 
 ## Structure { #aufbau }
 
@@ -73,7 +73,7 @@ dms-export-2026-10-31-14-05-00/
   manifest.json          format version, counts, size and SHA-256 of every file, where every table is
   SHA256SUMS             SHA-256 of every file in the standard format (sha256sum -c), see Checking the download
   struktur/              Folder types, views, number sequences, packages (pakete.json), designs, automations and templates, users (without passwords), emergency contacts,
-                         versions of the Workbench (fassungen.json, #1006), what was learned from corrections (gelerntes.json, #1681)
+                         versions of the Workbench (fassungen.json), what was learned from corrections (gelerntes.json)
   daten/
     <typ>.csv  .jsonl  .xlsx   per folder type (identifier, from packages package.key): one row per folder, one column per field identifier
     verweise.csv           folder → field → folder
@@ -98,10 +98,10 @@ dms-export-2026-10-31-14-05-00/
 - **Date** `YYYY-MM-DD`, points in time ISO 8601 in UTC; **numbers** with a point; **amounts** as columns `<field>` and `<field>_waehrung`; **periods** as ISO 8601 (`P3M` = 3 months; in JSON `{ "anzahl": 3, "einheit": "monate" }`); **percentages** as a number (`19` for 19%).
 - **Ids** as UUID; **links** twice: as id (`<field>`) and as title (`<field>_titel`).
 - **JSON Lines**: one folder or one entry per line, lossless.
-- **Documents in the original**, not converted; older versions under `Versionen/` (`v1 Rechnung.pdf`). If a package has [converted](texterkennung.md#andere-dateitypen) a file (e.g. a TIFF scan into a PDF), the version lies next to it as `<file>.fassung.pdf` (or `.png`, `.jpg`); `dokumente.csv` names it in the column `fassung` (since 0.140.1).
-- **Archive version (PDF/A)** (since 0.149): if a package has stored an [archive version](texterkennung.md#archivfassung-pdfa) for a document, it lies next to it as `<file>.pdfa.pdf`; in `daten/dokumente.csv` its path is in the column `archivfassung` (`original` if the original is already PDF/A). The access copy under Art. 15 contains no archive versions.
-- **Enclosures** (since 0.264): if a document is an [enclosure](https://help.ablago.app/benutzer/aktuell/dokumente/#anlagen), `daten/dokumente.csv` names in its last columns `anlage_zu` (id of the main document) and `anlage_nr` (1, 2 …); for documents of their own they are empty. Programs reading older exports simply skip the columns. The [backup](sicherung.md) takes the link along anyway.
-- **Email inbox** (since 0.265): after them come `eingang_nr` (position of an attachment in the order of its email, 1, 2 …) and `original_email` (`ja` for the fetched email itself, the [original email](https://help.ablago.app/benutzer/aktuell/post/#original-e-mail)); empty otherwise.
+- **Documents in the original**, not converted; older versions under `Versionen/` (`v1 Rechnung.pdf`). If a package has [converted](texterkennung.md#andere-dateitypen) a file (e.g. a TIFF scan into a PDF), the version lies next to it as `<file>.fassung.pdf` (or `.png`, `.jpg`); `dokumente.csv` names it in the column `fassung`.
+- **Archive version (PDF/A)**: if a package has stored an [archive version](texterkennung.md#archivfassung-pdfa) for a document, it lies next to it as `<file>.pdfa.pdf`; in `daten/dokumente.csv` its path is in the column `archivfassung` (`original` if the original is already PDF/A). The access copy under Art. 15 contains no archive versions.
+- **Enclosures**: if a document is an [enclosure](https://help.ablago.app/benutzer/aktuell/dokumente/#anlagen), `daten/dokumente.csv` names in its last columns `anlage_zu` (id of the main document) and `anlage_nr` (1, 2 …); for documents of their own they are empty. Programs reading older exports simply skip the columns. The [backup](sicherung.md) takes the link along anyway.
+- **Email inbox**: after them come `eingang_nr` (position of an attachment in the order of its email, 1, 2 …) and `original_email` (`ja` for the fetched email itself, the [original email](https://help.ablago.app/benutzer/aktuell/post/#original-e-mail)); empty otherwise.
 - **Format version** is in the manifest; changes to the format are in the release notes.
 
 `manifest.json` names under `tabellen`, for every table of the database, where it is in the export – or why not (e.g. sessions, API keys, credentials for mail and mailboxes). A test makes sure that no new table goes missing unnoticed.
@@ -116,7 +116,7 @@ Ablago suggests folder types that look like contacts (fields such as name, email
 
 ## Export my data { #meine-daten-exportieren }
 
-Every user can start their own export under **My account → Account → Export my data** (click your name at the top right) – in the same structure, but only with the folders they may read, their own tasks, reminders, favourites and bin entries. Views, number sequences and other users are missing; passwords only from folders in which they may see passwords, and only with confirmation. It is stored in the [export folder](#export-ordner) under `persoenlich/<user id>/`; a new export replaces the old one. After downloading it is deleted, at the latest after 7 days. **It is off by default.** You can switch it on under **Workbench → Back up data → [Settings](daten-einstellungen.md#was-benutzer-selbst-durfen)** in the section *What users may do themselves* with the switch **Users may export their own data**; switch it off and it is off again. While it is off, users only see a note under *Export my data* that they can ask you for information about their data – you provide it as described under [Access for a user](datenschutz.md#auskunft-an-einen-benutzer). While an administrator is working as a user via [Reproduce a problem](benutzer.md#fehler-nachstellen), there is no own export for this user.
+Every user can start their own export under **My account → Account → Export my data** (click your name at the top right) – in the same structure, but only with the folders they may read, their own tasks, reminders, favourites and bin entries. Views, number sequences and other users are missing; passwords only from folders in which they may see passwords, and only with confirmation. It is stored in the [export folder](#export-ordner) under `persoenlich/<user id>/`; a new export replaces the old one. After downloading it is deleted, at the latest after 7 days. **It is off by default.** You can switch it on under **Workbench → Back up data → [Settings](daten-einstellungen.md#was-benutzer-selbst-durfen)** in the section *What users may do themselves* with the switch **Users may export their own data**; switch it off and it is off again. While it is off, users only see a note under *Export my data* that they can ask you for information about their data – you provide it as described under [Access for a user](datenschutz.md#auskunft-an-einen-benutzer). While whoever administers Ablago is working as a user via [Reproduce a problem](benutzer.md#fehler-nachstellen), there is no own export for this user.
 
 ## Processing further {#weiterverarbeiten}
 

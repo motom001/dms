@@ -246,7 +246,7 @@
   "berechtigungen.den-testlauf-gibt-es": "Den Testlauf gibt es, sobald der Mappentyp gespeichert ist und Mappen hat.",
   "berechtigungen.waehle-benutzer-und-testmappe": "Wähle Benutzer und Testmappe – das Ergebnis erscheint sofort.",
   "berechtigungen.pruefen": "Prüfen",
-  "berechtigungen.ist-administrator-fuer-ihn": "{b} ist Administrator – für ihn gelten die Regeln nicht, er darf alles.",
+  "berechtigungen.ist-administrator-fuer-ihn": "{b} verwaltet Ablago – der Testlauf zeigt die Alltagsrechte; nur im Verwaltungsmodus darf er alles.",
   "berechtigungen.ohne-titel": "ohne Titel",
   "berechtigungen.an": "{b} an „{wert}“:",
   "berechtigungen.schritt": "Schritt",

@@ -7,7 +7,7 @@ This manual is for everyone who **installs, sets up and runs** Ablago. How to wo
 
 ![Workbench: editing a folder type](bilder/werkbank-mappentyp.png)
 
-## An administrator's tasks {#aufgaben-eines-administrators}
+## What administering involves {#aufgaben-eines-administrators}
 
 | Task | Where | Chapter |
 | --- | --- | --- |
@@ -26,22 +26,21 @@ This manual is for everyone who **installs, sets up and runs** Ablago. How to wo
 | Back up and restore data | Workbench → Backup, Restore | [Backup](sicherung.md), [Restoring](wiederherstellen.md) |
 | Take all data along, readable even without Ablago | Workbench → Full export | [Exporting data](export.md) |
 | Find errors, handle users' reports | Workbench → Maintenance and troubleshooting | [Troubleshooting](fehlersuche.md) |
-| Connect other programs | create a separate user for the program, sign in as that user, then My account → Security → API keys (administrators don't get keys) | [Interface](api.md) |
+| Connect other programs | create a separate user for the program, sign in as that user, then My account → Security → API keys (keys always work with everyday permissions) | [Interface](api.md) |
 
 How Ablago is built technically and why is described in [Technology](technik.md) and [Decisions](entscheidungen.md).
 
 ## Roles in Ablago { #rollen-im-dms }
 
-- **Administrator** – additionally sees the **workbench** and may set up everything. There is always at least one active administrator.
-- **Member** – works in the Library.
+**Administering** is a right of a person – for everything ("Full administration") or for individual areas. In everyday use the folder type rules apply to them too. They only see all folders in **administration mode**; if they open a folder there that they otherwise couldn't see, it is recorded in its history. At least one person always has "Full administration". More under [Who may manage Ablago?](verwalten.md)
 
-This is a user's **system role**. In addition there are freely creatable **roles** (such as "Parents" or "Taxes and finances"). They give no permissions by themselves – but via rules in the [permissions](berechtigungen.md) they do. See [Users and roles](benutzer.md).
+Every person has the **system role** *Member*. In addition there are freely creatable **roles** (such as "Parents" or "Taxes and finances"). They give no permissions by themselves – but via rules in the [permissions](berechtigungen.md) they do. See [Users and roles](benutzer.md).
 
 !!! info "Who may see what?"
     - **Without rules, everyone may do everything.** Every Ablago installation starts this way; for a family that is often enough.
     - **Per folder type**, you set in the [permissions](berechtigungen.md) who may create, read, edit and delete folders and see passwords – with rules, e.g. via roles, and a test run.
     - **Per view**, you set on the view who sees it, may create there and may export from it ([Views → Permissions](sichten.md#berechtigungen)).
-    - **The rules don't apply to administrators:** they always see and may do everything in the Library.
+    - **The rules apply to everyone**, including people who administer Ablago. You only see all folders in administration mode, and that is recorded in the folder's history.
     - What applies to a user in the end is shown to them under "My account" in **My permissions**.
 
 ## New versions {#neue-versionen}

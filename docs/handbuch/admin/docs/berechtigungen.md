@@ -4,8 +4,8 @@ Mit Berechtigungen legst du je Mappentyp fest, **wer welche Mappen anlegen, lese
 
 ![Berechtigungen am Mappentyp Vertrag](bilder/werkbank-berechtigungen.png)
 
-!!! info "Für Administratoren gelten die Regeln nicht"
-    Ein Administrator sieht und darf in der Ablage immer alles. Deshalb steht dort für ihn oben ein roter Hinweis, und er bekommt keine API-Schlüssel: Für die tägliche Arbeit und für Programme legst du normale Benutzer an und gibst ihnen über Rollen und Regeln genau die Rechte, die sie brauchen.
+!!! info "Die Regeln gelten für alle"
+    Die Regeln gelten für alle – auch für Personen, die Ablago verwalten. Nur im [Verwaltungsmodus](verwalten.md) sieht man alle Mappen, und was man dort öffnet, steht in der Historie der Mappe.
 
 ## Die fünf Rechte
 
@@ -19,9 +19,9 @@ Mit Berechtigungen legst du je Mappentyp fest, **wer welche Mappen anlegen, lese
 
 - **Mitnehmen braucht E:** Herunterladen, Teilen, Versenden per E-Mail, Exportieren und das [WebDAV-Laufwerk](webdav.md) verlangen außer Lesen das Recht **E** (Exportieren), das du an den [Ansichten](sichten.md#berechtigungen) vergibst. Kurz: **R heißt ansehen, E heißt mitnehmen.** Auch eine Kopie in eine **andere Mappe** zählt als Mitnehmen (z. B. PDFs zusammenfügen oder ein Dokument verkleinern, umwandeln oder schwärzen mit dem Ergebnis woanders): Dafür braucht es E an der Quelle, und hat deren Mappentyp einen Pflicht-Stempel, geht die Kopie nur in eine Mappe vom selben Typ. Ganz verhindern lässt sich das Abspeichern beim Ansehen nie (Browser, Bildschirmfoto) – E macht es nur nicht einfach.
 - **Ohne Lesen wirkt nichts außer Anlegen.** Wer eine Mappe nicht lesen darf, darf sie auch nicht bearbeiten, löschen oder ihre Passwörter sehen – egal was die Regeln sonst sagen.
-- **Systemregeln** gelten für alle, auch für Administratoren, und lassen sich nicht ändern: Benutzer-Mappen entstehen und verschwinden nur über die Benutzerverwaltung (kein C, kein D). In der Standard-Zeile sind diese Rechte deshalb gesperrt. Bei *Post* regelt C, wer über **+ Post** oder die Schnittstelle neue Post anlegen darf; versendete E-Mails legt Ablago immer an.
+- **Systemregeln** gelten für alle, auch im Verwaltungsmodus, und lassen sich nicht ändern: Benutzer-Mappen entstehen und verschwinden nur über die Benutzerverwaltung (kein C, kein D). In der Standard-Zeile sind diese Rechte deshalb gesperrt. Bei *Post* regelt C, wer über **+ Post** oder die Schnittstelle neue Post anlegen darf; versendete E-Mails legt Ablago immer an.
 - **Systemfelder** von Benutzern (Systemrolle, Rollen, Aktiv) ändern sich weiterhin nur in der Benutzerverwaltung und im eigenen Profil.
-- **Archivmodus:** Ist er am Mappentyp eingeschaltet, lassen sich Mappen und Dokumente bis zum Ende ihrer Aufbewahrungsfrist nicht löschen – auch nicht mit dem Recht **D** und auch nicht von Administratoren. Siehe [Archivmodus](archiv.md).
+- **Archivmodus:** Ist er am Mappentyp eingeschaltet, lassen sich Mappen und Dokumente bis zum Ende ihrer Aufbewahrungsfrist nicht löschen – auch nicht mit dem Recht **D** und auch nicht im Verwaltungsmodus. Siehe [Archivmodus](archiv.md).
 - Den **eigenen Papierkorb** sieht jeder Benutzer immer und kann daraus wiederherstellen – auch wenn er die Mappe danach nach den Regeln nicht mehr sehen darf. Er bekommt dann einen Hinweis.
 
 ## Standard
@@ -31,9 +31,6 @@ Mit Berechtigungen legst du je Mappentyp fest, **wer welche Mappen anlegen, lese
 - **✓ C R U D P** – jeder darf alles; Regeln *schränken ein*. So startet jeder neue Mappentyp.
 - **✗ C R U D P** – niemand darf etwas; Regeln *geben frei*. Das passt für vertrauliche Mappentypen wie Gehaltsabrechnungen.
 - Auch gemischt, z. B. **✓ R U P, ✗ C D**: Jeder darf lesen und bearbeiten, anlegen und löschen nur, wem eine Regel es erlaubt.
-
-!!! note "Früher: Haken am Mappentyp"
-    Bis Version 0.31 gab es am Mappentyp die Haken *Neue Mappen erlauben* und *Löschen erlauben*. Beim Update wurden sie in die Berechtigungen übernommen: War ein Haken aus, steht im Standard **✗ C** bzw. **✗ D**, und Regeln erteilen dieses Recht nicht mehr. Niemand bekommt dadurch mehr Rechte als vorher.
 
 ## Regeln
 
@@ -50,7 +47,7 @@ Eine Regel heißt: **Wenn** alle Bedingungen zutreffen, **dann** setze diese Rec
 
 | Bedingung | trifft zu, wenn … |
 |---|---|
-| **Benutzer hat Rolle** | der angemeldete Benutzer eine der gewählten Rollen hat (auch die Systemrollen *Administrator* und *Mitglied*) |
+| **Benutzer hat Rolle** | der angemeldete Benutzer eine der gewählten Rollen hat (auch die Systemrolle *Mitglied*) |
 | **Benutzer ist** | der angemeldete Benutzer einer der gewählten Benutzer ist |
 | **Feld der Mappe** | ein Feld der Mappe die Bedingung erfüllt – genau wie in [Ansichten](sichten.md#bedingungen), z. B. „Verantwortlich zeigt auf aktueller Benutzer“, „Verantwortliche Rolle zeigt auf Rollen des aktuellen Benutzers“, „Privat ist ja“ oder „Angelegt von ist aktueller Benutzer“ |
 | **Offene Aufgabe für den Benutzer** | die Mappe eine offene Aufgabe für den angemeldeten Benutzer hat |
@@ -73,7 +70,7 @@ Mit **In andere Mappentypen kopieren …** an einer gespeicherten Regel übernim
 
 Die Regeln werden mit **Mappentyp speichern** gespeichert, zusammen mit Feldern, Registern und Trefferlisten. Eine Regel darf deshalb auch ein Feld nutzen, das du im selben Zug neu anlegst. Passt eine Regel nicht (z. B. auf ein Feld, das du gerade entfernst), speichert Ablago nichts und nennt die Regel.
 
-Beim Speichern prüft Ablago außerdem, ob danach Mappen dieses Mappentyps **niemand mehr lesen** könnte (außer Administratoren), und fragt in diesem Fall nach. Jede Änderung steht im [Protokoll](fehlersuche.md) mit der vollständigen Regelliste.
+Beim Speichern prüft Ablago außerdem, ob danach Mappen dieses Mappentyps **niemand mehr lesen** könnte (außer im Verwaltungsmodus), und fragt in diesem Fall nach. Jede Änderung steht im [Protokoll](fehlersuche.md) mit der vollständigen Regelliste.
 
 ## Systemkonten und Pakete
 
@@ -89,7 +86,7 @@ Im **Testlauf** stehen die Systemkonten als eingeklappte Gruppe über der Auswah
 
 ## Pakete am Mappentyp { #pakete-am-mappentyp }
 
-Unter dem Testlauf steht der Abschnitt **Pakete**. Er zeigt jedes installierte Paket mit Code, das Mappen dieses Mappentyps nach seinen bestätigten Rechten lesen darf – mit dem Zusatz, ob es sie nur liest oder auch ändert und ob es [Ereignisse dazu](pakete.md#ereignis-mappe) bekommt. Nimmst du bei einem Paket den Haken **darf diesen Mappentyp sehen** weg, sieht es den Mappentyp gar nicht mehr: Es liest und ändert keine solchen Mappen und bekommt keine Ereignisse dazu. Übernommen wird das wie alle Felder des Editors mit **Mappentyp speichern** (seit #1640; **Änderungen verwerfen** nimmt es zurück) und steht im Protokoll. Setzt du den Haken wieder, gilt wieder, was bei der Installation bestätigt wurde.
+Unter dem Testlauf steht der Abschnitt **Pakete**. Er zeigt jedes installierte Paket mit Code, das Mappen dieses Mappentyps nach seinen bestätigten Rechten lesen darf – mit dem Zusatz, ob es sie nur liest oder auch ändert und ob es [Ereignisse dazu](pakete.md#ereignis-mappe) bekommt. Nimmst du bei einem Paket den Haken **darf diesen Mappentyp sehen** weg, sieht es den Mappentyp gar nicht mehr: Es liest und ändert keine solchen Mappen und bekommt keine Ereignisse dazu. Übernommen wird das wie alle Felder des Editors mit **Mappentyp speichern** (**Änderungen verwerfen** nimmt es zurück) und steht im Protokoll. Setzt du den Haken wieder, gilt wieder, was bei der Installation bestätigt wurde.
 
 Beispiel: Ein Paket zur Vertragsverwaltung möchte erfahren, wenn mit einem Vertragspartner etwas passiert – etwa wenn er gesperrt wird –, und liest dafür auch Organisationen. Ein Paket *Installation Heizung* braucht weder Verträge noch Vertragspartner: Am Mappentyp *Vertrag* und am Mappentyp *Organisation* nimmst du ihm den Haken.
 
@@ -97,7 +94,7 @@ Feiner – nur einzelne Mappen eines Typs – geht es mit einer Regel für die R
 
 ## Testlauf
 
-Unter den Regeln steht der **Testlauf**: Welche Rechte hätte ein bestimmter Benutzer an einer bestimmten Mappe? **Benutzer** und **Testmappe** wählst du genauso wie in einem Verweisfeld einer Mappe: Tippe einen Teil des Namens bzw. Titels und klicke auf einen Treffer; mit **Ändern** wählst du neu. Ist ein Administrator gewählt, steht das gleich daneben – für ihn gelten die Regeln nicht. Sobald beides gewählt ist, erscheint das Ergebnis von selbst. Die Tabelle zeigt Schritt für Schritt, welche Regel zutraf, was sie gesetzt hat und wie der Stand danach war.
+Unter den Regeln steht der **Testlauf**: Welche Rechte hätte ein bestimmter Benutzer an einer bestimmten Mappe? **Benutzer** und **Testmappe** wählst du genauso wie in einem Verweisfeld einer Mappe: Tippe einen Teil des Namens bzw. Titels und klicke auf einen Treffer; mit **Ändern** wählst du neu. Für Personen, die Ablago verwalten, zeigt der Testlauf ihre Alltagsrechte – so, wie sie außerhalb des Verwaltungsmodus arbeiten. Sobald beides gewählt ist, erscheint das Ergebnis von selbst. Die Tabelle zeigt Schritt für Schritt, welche Regel zutraf, was sie gesetzt hat und wie der Stand danach war.
 
 Der Testlauf nutzt die Regeln, **wie sie gerade im Editor stehen** – auch ungespeicherte. So probierst du eine Änderung aus, bevor du *Mappentyp speichern* klickst. Das Ergebnis gehört immer genau zu Benutzer, Testmappe und Regeln, wie sie gerade gewählt sind: Wechselst du Benutzer oder Testmappe, wird sofort neu geprüft; änderst du eine Regel, verschwindet das alte Ergebnis, und du prüfst mit **Prüfen** erneut. Den Testlauf gibt es, sobald der Mappentyp gespeichert ist; prüfen kannst du erst, wenn es Mappen dieses Mappentyps gibt.
 

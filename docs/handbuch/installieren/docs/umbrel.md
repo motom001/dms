@@ -30,7 +30,7 @@ Im **Ablago App Store** die App **Ablago** öffnen und **Installieren** wählen.
 --8<-- "assistent-weiter.md"
 
 !!! warning "Gleich nach der Installation einrichten"
-    Richte Ablago gleich ein – dann legst du als Erste oder Erster den Administrator an.
+    Richte Ablago gleich ein – dann legst du als Erste oder Erster dein Konto an; es darf Ablago verwalten.
 
 !!! info "Keine Umbrel-Anmeldung vor Ablago"
     umbrelOS schaltet vor Ablago **keine** Umbrel-Anmeldung, denn die hat nur der Besitzer des Geräts. Familienmitglieder melden sich mit ihrem eigenen Ablago-Konto an. Auch Links aus E-Mails und die [Schnittstelle](https://help.ablago.app/admin/aktuell/api/) funktionieren so.

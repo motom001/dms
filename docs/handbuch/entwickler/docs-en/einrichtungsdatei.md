@@ -1,6 +1,6 @@
 # Setup file {#einrichtungsdatei}
 
-The setup assistant's configuration file (#806) describes a setup in a machine-readable way: YAML, checked against a published JSON Schema (2020-12). JSON is accepted too. How administrators use it is in the Administrator manual under [Setup as a file](https://help.ablago.app/admin/aktuell/en/einrichtungsdatei/).
+The setup assistant's configuration file (#806) describes a setup in a machine-readable way: YAML, checked against a published JSON Schema (2020-12). JSON is accepted too. How whoever administers Ablago use it is in the Administrator manual under [Setup as a file](https://help.ablago.app/admin/aktuell/en/einrichtungsdatei/).
 
 ## Format and versions { #format-und-versionen }
 

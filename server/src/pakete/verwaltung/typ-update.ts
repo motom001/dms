@@ -20,8 +20,31 @@ import { liesFeldErkennung } from '../../../../shared/src/erkennung';
 import { type Feld, type Mappentyp } from '../../../../shared/src/model';
 import { type TypBild, typBild } from '../../../../shared/src/typvergleich';
 import type { EntfallPlan, TeilPlan, TeilZustand } from '../../../../shared/src/pakete';
+import { fremdeFelder } from '../../../../shared/src/feldherkunft';
 import { pruefwert } from '../vorgaben';
 import { type PaketTyp } from './format';
+
+/**
+ * Konfliktprüfung (#1760): der Paket-Typ ohne die Felder, deren Kennung am Typ schon steht, die aber nicht zu diesem
+ * Paket gehören (selbst angelegt oder aus einem anderen Paket, siehe `fremdeFelder`). Was das Update damit plant und
+ * schreibt – Eigenschaften, Erkennung, Formate, Beschriftungen, berechnet, Reihenfolge im Register –, lässt sie aus.
+ */
+export function ohneFremdeFelder<T extends Pick<PaketTyp, 'felder' | 'register'>>(
+  paketTyp: T,
+  aktuell: Pick<Mappentyp, 'felder'>,
+  stand: TypBild | undefined,
+): { paketTyp: T; fremd: Set<string> } {
+  const fremd = fremdeFelder(paketTyp.felder, aktuell, stand);
+  if (!fremd.size) return { paketTyp, fremd };
+  return {
+    paketTyp: {
+      ...paketTyp,
+      felder: paketTyp.felder.filter((f) => !fremd.has(f.key)),
+      register: paketTyp.register.map((r) => (r.felder ? { ...r, felder: r.felder.filter((k) => !fremd.has(k)) } : r)),
+    },
+    fremd,
+  };
+}
 
 /** Feld-Eigenschaften, die ein Update übernimmt (#1658, Punkt 3). */
 const FELD_UPDATE = ['label', 'hilfe', 'min', 'max', 'minLen', 'maxLen', 'erkennung', 'optionen', 'beschriftungen'] as const;

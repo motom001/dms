@@ -25,7 +25,7 @@ Ablago isn't only its own code: the image contains Alpine Linux with a few syste
 
 The links in the table always lead to the **stable version** (`:stabil`) – on GitHub that is the release marked *Latest*. For a specific version, replace `latest/download` with `download/v<version>`, e.g. `…/releases/download/v0.291.0/ablago-bestandteile.csv`. Releases from before this feature have no attachments; until the first version with a list is stable, the links lead nowhere.
 
-The CSV columns (German headings): *Art* (kind), *Name*, *Version*, *Lizenz* (licence), *Varianten* (`dms`, `dms-komplett`), *Architekturen*, *Herkunftspaket* (for Alpine the source package it was built from; for the web interface „im Bündel“, in the bundle), *Quelle* (source) and, since #1412, the tree:
+The CSV columns (German headings): *Art* (kind), *Name*, *Version*, *Lizenz* (licence), *Varianten* (`dms`, `dms-komplett`), *Architekturen*, *Herkunftspaket* (for Alpine the source package it was built from; for the web interface „im Bündel“, in the bundle), *Quelle* (source) and, the tree:
 
 - *Ebene* (level): 0 = Ablago itself, 1 = directly included, 2 and more = brought along.
 - *Eingebracht durch* (brought in by): the level-1 packages through which a transitive package comes, e.g. `poppler-utils` or `fastify`. Alpine packages that none of the specially installed programs needs come with the *Basis-Image (node, Alpine)* (base image).

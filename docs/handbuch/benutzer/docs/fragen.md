@@ -1,16 +1,16 @@
 # Häufige Fragen
 
 ??? question "Ich sehe die Werkbank nicht."
-    Die Werkbank ist Administratoren vorbehalten. Als Mitglied arbeitest du nur in der Ablage.
+    Die Werkbank gibt es nur für Personen, die Ablago verwalten dürfen – und auch für sie erst nach **Ablago verwalten** im Menü unter ihrem Namen. Sonst arbeitest du nur in der Ablage.
 
 ??? question "Es gibt keine Ansicht für die Unterlagen, die ich ablegen will."
-    Neue Mappentypen richtet ein Administrator ein. Beschreib ihm, was du ablegen willst und welche Angaben dazugehören.
+    Neue Mappentypen richtet ein, wer Ablago verwaltet. Beschreib dort, was du ablegen willst und welche Angaben dazugehören.
 
 ??? question "Der Knopf zum Anlegen (z. B. „+ Rechnung“) fehlt."
     Dafür gibt es mehrere Gründe:
 
-    - Von diesem Mappentyp legt man in der Ablage keine Mappen an – zum Beispiel *Benutzer*. Die legt ein Administrator in der Benutzerverwaltung an.
-    - Du darfst Mappen dieses Mappentyps nicht anlegen, oder du darfst in dieser Ansicht nicht anlegen. Beides legt ein Administrator in den Berechtigungen fest; was für dich gilt, steht unter Mein Konto unter [Meine Rechte](profil.md#meine-rechte).
+    - Von diesem Mappentyp legt man in der Ablage keine Mappen an – zum Beispiel *Benutzer*. Die entstehen in der Werkbank unter *Benutzer*.
+    - Du darfst Mappen dieses Mappentyps nicht anlegen, oder du darfst in dieser Ansicht nicht anlegen. Beides steht in den Berechtigungen; was für dich gilt, steht unter Mein Konto unter [Meine Rechte](profil.md#meine-rechte).
     - Die Ansicht zeigt mehrere Mappentypen. Lege die Mappe dann in der Ansicht des einzelnen Mappentyps an.
     - Bei *Post* heißt der Knopf **+ Post** (siehe [Post](post.md)).
 
@@ -18,7 +18,7 @@
     **Mappe löschen** ist dann gesperrt (gestrichelt, mit Schloss). Ein Klick darauf oder auf das **ⓘ** daneben zeigt den Grund:
 
     - Es verweisen noch andere Mappen auf sie – dann zeigt Ablago, welche. Entferne dort zuerst den Verweis.
-    - Du darfst Mappen dieses Mappentyps nicht löschen. Das legt ein Administrator in den Berechtigungen fest.
+    - Du darfst Mappen dieses Mappentyps nicht löschen. Das steht in den Berechtigungen.
     - Der Mappentyp ist im **Archivmodus**, und die Aufbewahrungsfrist der Mappe läuft noch. Dann lässt sie sich erst nach dem Fristende löschen – von niemandem.
 
 ??? question "Ich kann ein Feld nicht ändern."
@@ -28,7 +28,7 @@
     - Bei *Post* setzt Ablago *Kanal* und *Zugeordnet zu* selbst.
 
 ??? question "Ich sehe eine Mappe oder Ansicht nicht, die andere sehen."
-    Ein Administrator kann festlegen, wer welche Mappen lesen und welche Ansichten sehen darf – zum Beispiel nur die „Eltern“. Was du je Mappentyp darfst, steht unter Mein Konto unter [Meine Rechte](profil.md#meine-rechte). Brauchst du Zugriff, frag den Administrator.
+    Wer Ablago verwaltet, kann festlegen, wer welche Mappen lesen und welche Ansichten sehen darf – zum Beispiel nur die „Eltern“. Was du je Mappentyp darfst, steht unter Mein Konto unter [Meine Rechte](profil.md#meine-rechte). Brauchst du Zugriff, frag, wer Ablago verwaltet.
 
 ??? question "Eine Mappe ist plötzlich unter „Zu erledigen“."
     Dann hast du an ihr eine offene Aufgabe. Was zu tun ist, steht oben in der Mappe. Mögliche Gründe:
@@ -59,7 +59,7 @@
     Menü unter deinem Namen → **Mein Konto** → **Darstellung** → **Schriftgröße auf diesem Gerät** → *groß*.
 
 ??? question "Ich sehe einen Hinweis „Wartung“."
-    Ein Administrator wartet Ablago, z. B. für ein Update. Bis zur Wartung bleibt Zeit zum Speichern; danach meldet dich Ablago kurz ab. Anmelden kannst du dich wieder, sobald die Wartung vorbei ist; die Anmeldeseite sagt, wie lange es voraussichtlich dauert.
+    Ablago wird gerade gewartet, z. B. für ein Update. Bis zur Wartung bleibt Zeit zum Speichern; danach meldet dich Ablago kurz ab. Anmelden kannst du dich wieder, sobald die Wartung vorbei ist; die Anmeldeseite sagt, wie lange es voraussichtlich dauert.
 
 ??? question "Oben steht „Ablago ist gerade nicht erreichbar“."
     Ablago startet gerade neu, meist wegen eines Updates. Lass die Seite offen: Der Browser fragt selbst nach und zeigt „Ablago ist wieder erreichbar“, sobald es weitergeht. Was du eingetragen hast, bleibt stehen. Speichere danach noch einmal, falls Speichern während der Pause nicht geklappt hat. Zeigt die Ansicht danach noch Fehler, wähle in der Leiste „Ansicht neu laden“.
@@ -68,10 +68,10 @@
     Ablago wurde aktualisiert, während die Seite offen war. Sichere ungespeicherte Eingaben und wähle „Seite neu laden“ – erst dann passt die Oberfläche zur neuen Version.
 
 ??? question "Ich bin abgemeldet und meine letzten Änderungen fehlen."
-    Ein Administrator hat vermutlich eine Sicherung wiederhergestellt. Dann gilt der Stand der Sicherung – auch das Passwort aus dieser Zeit. Frag ihn, von wann die Sicherung ist; was danach geändert wurde, musst du ggf. noch einmal eintragen.
+    Vermutlich wurde eine Sicherung wiederhergestellt. Dann gilt der Stand der Sicherung – auch das Passwort aus dieser Zeit. Frag, wer Ablago verwaltet, von wann die Sicherung ist; was danach geändert wurde, musst du ggf. noch einmal eintragen.
 
 ??? question "Ich habe mein Passwort vergessen."
-    **Passwort vergessen?** unter der Anmeldung. Verschickt Ablago keine E-Mails, erzeugt dir ein Administrator einen Link.
+    **Passwort vergessen?** unter der Anmeldung. Verschickt Ablago keine E-Mails, erzeugt dir einen Link, wer Ablago verwaltet.
 
 ??? question "Ich habe einen Fehler gefunden oder einen Wunsch."
     Im Menü unter deinem Namen → **Fehler melden** (siehe [Mein Konto und Einstellungen](profil.md#fehler-melden)); dort siehst du unter *Meine Meldungen* auch, was daraus geworden ist. Wünsche gern auch direkt als [Issue auf GitHub](https://github.com/motom001/dms/issues/new?template=wunsch.md).

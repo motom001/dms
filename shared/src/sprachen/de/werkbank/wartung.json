@@ -205,7 +205,7 @@
   "speicherplatz.werkbank": "Werkbank",
   "speicherplatz.systemzustand": "Systemzustand",
   "speicherplatz.speicherplatz": "Speicherplatz:",
-  "speicherplatz.wie-es-dem-server": "Wie es dem Server gerade geht. {b} Ablago misst jede Minute und vor jedem Hochladen, wie viel Platz in seinen Ordnern frei ist. Unter der {b2} gibt es einen Hinweis hier und in der Übersicht sowie eine Mail an alle Administratoren. Unter der {b3} ist das Hochladen sofort gesperrt, und nach 5 Minuten Vorlauf beginnt der Wartungsmodus („Speicherplatzlimit erreicht“).",
+  "speicherplatz.wie-es-dem-server": "Wie es dem Server gerade geht. {b} Ablago misst jede Minute und vor jedem Hochladen, wie viel Platz in seinen Ordnern frei ist. Unter der {b2} gibt es einen Hinweis hier und in der Übersicht sowie eine Mail an alle, die den Systemzustand verwalten. Unter der {b3} ist das Hochladen sofort gesperrt, und nach 5 Minuten Vorlauf beginnt der Wartungsmodus („Speicherplatzlimit erreicht“).",
   "speicherplatz.speicherplatzlimit-erreicht": "Speicherplatzlimit erreicht.",
   "speicherplatz.papierkorb": "Papierkorb",
   "speicherplatz.grosse-pdfs-verkleinern": "große PDFs verkleinern",

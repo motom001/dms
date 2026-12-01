@@ -7,8 +7,8 @@ So richtest du Ablago auf einem Synology-NAS mit DSM 7.2 oder neuer ein, ganz oh
 
 --8<-- "ausgeblendet-schritt.md"
 
-!!! note "Alternative: ein Container"
-    Empfohlen ist das Projekt mit zwei Containern unten. Zum schnellen Ausprobieren geht auch **ein Container** aus dem Image `ghcr.io/motom001/dms-komplett:stabil` – ohne Projekt und Passwort, siehe [Ein Container: dms-komplett](komplett.md#in-der-oberflache-eines-nas) und [Ein oder zwei Container?](index.md#ein-oder-zwei-container).
+!!! tip "Am einfachsten: ein Container"
+    Für den Anfang empfehlen wir **einen Container** aus dem Image `ghcr.io/motom001/dms-komplett:stabil` – ohne Projekt und Passwort, siehe [Ein Container: dms-komplett](komplett.md#in-der-oberflache-eines-nas) und [Ein oder zwei Container?](index.md#ein-oder-zwei-container). Das Projekt mit zwei Containern unten ist der Weg für Fortgeschrittene.
 
 ## 1. Container Manager installieren
 

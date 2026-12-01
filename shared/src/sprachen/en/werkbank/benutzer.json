@@ -246,7 +246,7 @@
   "berechtigungen.den-testlauf-gibt-es": "The test run is available as soon as the folder type is saved and has folders.",
   "berechtigungen.waehle-benutzer-und-testmappe": "Choose user and test folder – the result appears immediately.",
   "berechtigungen.pruefen": "Check",
-  "berechtigungen.ist-administrator-fuer-ihn": "{b} is an administrator – the rules don’t apply to them; they may do everything.",
+  "berechtigungen.ist-administrator-fuer-ihn": "{b} administers Ablago – the test run shows their everyday permissions; only in administration mode may they do everything.",
   "berechtigungen.ohne-titel": "untitled",
   "berechtigungen.an": "{b} on “{wert}”:",
   "berechtigungen.schritt": "Step",

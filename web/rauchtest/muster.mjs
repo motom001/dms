@@ -410,7 +410,7 @@ const KNOEPFE_BILDER = [
   ['haken', '#feld [data-zustand="haken"]'],
 ];
 
-export async function musterAufnehmen(browser, { basis, ziel, gebiet = 'de-DE', pruefen = true, beobachte } = {}) {
+export async function musterAufnehmen(browser, { basis, ziel, gebiet = 'de-DE', pruefen = true, beobachte, schaerfe = 1 } = {}) {
   const bilder = [];
   const verstoesse = [];
   const foto = async (was, name, optionen) => {
@@ -423,7 +423,7 @@ export async function musterAufnehmen(browser, { basis, ziel, gebiet = 'de-DE', 
       colorScheme: a.schema,
       locale: gebiet,
       timezoneId: 'Europe/Berlin',
-      deviceScaleFactor: 1,
+      deviceScaleFactor: schaerfe,
       ...(a.handy ? { isMobile: true, hasTouch: true } : {}),
     });
     beobachte?.(k);

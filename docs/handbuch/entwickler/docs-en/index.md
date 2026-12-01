@@ -24,7 +24,7 @@ Great that you want to contribute! Ablago is a small project with one maintainer
 
 These guard rails come from Ablago's mission and apply to core, packages and clients alike:
 
-- **Nothing leaves the device without explicit consent.** Every way outside is switched off until a person triggers it or an administrator switches it on – and the manual says what goes out and where (see [Ways outside](nach-draussen.md#wege-nach-draussen)).
+- **Nothing leaves the device without explicit consent.** Every way outside is switched off until a person triggers it or the administration switches it on – and the manual says what goes out and where (see [Ways outside](nach-draussen.md#wege-nach-draussen)).
 - **No telemetry,** not even anonymous, no crash reports, nothing from outside servers in interface and manual.
 - **Open formats:** what comes in must come out again in open formats (full export, archive version).
 - **Updates change nothing secretly:** every change has a version and release notes; data is only restructured with a migration and traceably.
