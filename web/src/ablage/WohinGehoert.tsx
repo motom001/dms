@@ -244,11 +244,13 @@ export function VorhandeneMappeWahl({
   const quelle = useCallback(
     async (suche: string) => {
       const ids = zieleKey.split(',').filter(Boolean);
-      const seiten = await Promise.all(ids.map((id) => mappenApi.seite(`typ:${id}`, 0, JE_TYP_LADEN, suche)));
+      // Scheitert ein Typ, fehlt nur er – die übrigen Treffer bleiben.
+      const geladen = await Promise.allSettled(ids.map((id) => mappenApi.seite(`typ:${id}`, 0, JE_TYP_LADEN, suche)));
+      const seiten = geladen.flatMap((r, i) => (r.status === 'fulfilled' ? [{ id: ids[i], ...r.value }] : []));
       return {
         mappen: seiten.flatMap((r) => r.mappen),
         gesamt: seiten.reduce((n, r) => n + r.gesamt, 0),
-        jeTyp: Object.fromEntries(ids.map((id, i) => [id, seiten[i].gesamt])),
+        jeTyp: Object.fromEntries(seiten.map((r) => [r.id, r.gesamt])),
       };
     },
     [zieleKey],

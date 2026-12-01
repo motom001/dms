@@ -68,7 +68,17 @@ const optionen = (html: string) => [...html.matchAll(/role="option"[^>]*>([^<]*)
 describe('Zuordnen: Treffer nach Art gruppieren (#1690)', () => {
   it('je Gruppe höchstens drei Treffer, darunter „Weitere anzeigen (Anzahl)“ als Option', () => {
     const html = zeichne({ jeGruppe: 3, gruppenAnzahl: { Organisation: 1, Kontoauszug: 209 } });
-    assert.deepEqual(optionen(html), ['Musterbank', 'Kontoauszug 1', 'Kontoauszug 2', 'Kontoauszug 3', 'Weitere anzeigen (206)']);
+    // Die Zahl nennt, was beim Aufklappen wirklich dazukommt (7 von 10 geladenen), nicht alle 209.
+    assert.deepEqual(optionen(html), ['Musterbank', 'Kontoauszug 1', 'Kontoauszug 2', 'Kontoauszug 3', 'Weitere anzeigen (7)']);
+    assert.doesNotMatch(html, /insgesamt/);
+  });
+
+  it('aufgeklappt mit mehr Treffern als geladen: darunter „… insgesamt – tippe, um einzugrenzen.“', () => {
+    // Ohne Zustand von außen: jeGruppe größer als die Gruppe wirkt wie aufgeklappt.
+    const html = zeichne({ jeGruppe: 20, gruppenAnzahl: { Organisation: 1, Kontoauszug: 209 } });
+    assert.equal(optionen(html).length, 11);
+    assert.match(html, /aria-label="Kontoauszug \(209\)"[\s\S]*209 insgesamt – tippe, um einzugrenzen\./);
+    assert.equal(html.match(/insgesamt/g)?.length, 1, 'Nur unter der Gruppe mit mehr Treffern');
   });
 
   it('Überschrift und Gruppe nennen Typ und Anzahl (Bildschirmleser sagen beides an)', () => {

@@ -321,14 +321,12 @@ function auswahlLage({
 
 /**
  * Zuordnen (#1690): je Typ höchstens `jeGruppe` Treffer und die Anzahl je Typ (nach Typnamen, wie die Gruppen heißen);
- * „Weitere anzeigen (…)“ ersetzt dann den Fuß „… insgesamt“. Ohne `jeGruppe` nur der Fuß.
+ * mit Gruppen (mehrere Typen) steht „… insgesamt“ unter der aufgeklappten Gruppe statt als Fuß. Bei nur einem Typ und
+ * ohne `jeGruppe` bleibt der Fuß.
  */
 const gruppenLage = (jeGruppe: number | undefined, alle: Mappentyp[], jeTyp: Record<string, number> | undefined, fuss: ReactNode) =>
-  jeGruppe
-    ? {
-        jeGruppe,
-        gruppenAnzahl: alle.length > 1 && jeTyp ? Object.fromEntries(alle.map((x) => [typName(x), jeTyp[x.id] ?? 0])) : undefined,
-      }
+  jeGruppe && alle.length > 1
+    ? { jeGruppe, gruppenAnzahl: jeTyp ? Object.fromEntries(alle.map((x) => [typName(x), jeTyp[x.id] ?? 0])) : undefined }
     : { fuss };
 
 /** Vorschläge in der Klappliste; bei mehreren Zieltypen (`alle`) je Typ eine Gruppe. */
