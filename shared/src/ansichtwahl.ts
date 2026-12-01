@@ -39,7 +39,8 @@ export function umschalten(alt: unknown, id: string): string[] {
 /**
  * Abschnitte der Auswahl. Mit Suchbegriff: alle passenden Ansichten (auch ausgeblendete) flach, mit dem
  * Namen der Elternansicht davor. Ohne: „Meine Ansichten“, „Zuletzt benutzt“, dann je Ansicht der obersten
- * Ebene mit Unteransichten eine Gruppe (Paket bzw. Bereich), die übrigen unter „Weitere Ansichten“.
+ * Ebene mit Unteransichten eine Gruppe (Paket bzw. Bereich), die übrigen unter „Weitere Ansichten“. Ordner ohne
+ * eigene Mappentypen (#1517, z. B. „Fristen“) sind nur Überschrift ihrer Gruppe, kein Eintrag zum Wählen.
  */
 export function ansichtAbschnitte(
   sichten: Sicht[],
@@ -66,6 +67,7 @@ export function ansichtAbschnitte(
       return teile.join(' › ');
     };
     const treffer = sichten
+      .filter((s) => s.typen.length)
       .filter((s) => normal(s.name).includes(such) || normal(s.beschreibung ?? '').includes(such))
       .map((s) => ({ sicht: s, pfad: pfad(s) }))
       .sort(
@@ -77,7 +79,7 @@ export function ansichtAbschnitte(
   }
   // Feste Einträge (#507, z. B. „Neue Post“) ohne Unteransichten stehen oben und nicht noch einmal in den Gruppen.
   const fest = new Set((o.ohne ?? []).filter((id) => !kinderVon(sichten, id).length));
-  const sichtbar = (s: Sicht | undefined): s is Sicht => !!s && !weg.has(s.id) && !fest.has(s.id);
+  const sichtbar = (s: Sicht | undefined): s is Sicht => !!s && !weg.has(s.id) && !fest.has(s.id) && !!s.typen.length;
   const meine = liste(o.angeheftet)
     .map((id) => nachId.get(id))
     .filter(sichtbar);
@@ -92,7 +94,7 @@ export function ansichtAbschnitte(
     const eintraege: WahlEintrag[] = [];
     const gehe = (s: Sicht, tiefe: number) => {
       if (weg.has(s.id) || fest.has(s.id)) return;
-      eintraege.push({ sicht: s, tiefe });
+      if (s.typen.length) eintraege.push({ sicht: s, tiefe });
       for (const k of kinderVon(sichten, s.id)) gehe(k, tiefe + 1);
     };
     gehe(wurzel, 0);

@@ -12,8 +12,8 @@ import { t } from '../../sprache/sprache';
 import { sichtFassung, sichtZustand } from '../index';
 import { abhaengigeTypen, abhaengigkeitsKonflikte, Namensherkunft } from '../index';
 import { beispielVerweise } from './beispiele';
-import { fremderTyp, type Manifest, type Paket, type PaketSicht, str } from './format';
-import { freierName, sichtAusPaket } from './hilfen';
+import { fremdeEltern, fremderTyp, type Manifest, type Paket, type PaketSicht, str } from './format';
+import { freierName, fremdeElternId, sichtAusPaket } from './hilfen';
 import { type PlanQuelle, type SichtPlan } from './plan';
 
 /** Was `plane` außer dem Paket bekommt (#405: `geplant`, #1084: `quelle`, `sammel`, `ablauf`). */
@@ -228,11 +228,19 @@ function vorhandeneSicht(l: PlanLauf, s: PaketSicht, vorhanden: Sicht | undefine
 /** Neue Ansicht: Name (umbenannt), Konflikt nur auf oberster Ebene – Untersichten stehen unter der neuen Elternsicht. */
 function neueSicht(l: PlanLauf, s: PaketSicht, ohne: string[]): SichtPlan {
   const name = (l.sichtNamen[s.schluessel] ?? s.name).trim();
-  const geschwister = s.eltern
-    ? []
-    : [...l.sichten.filter((x) => !x.elternId).map((x) => x.name.trim().toLowerCase()), ...(l.geplant?.sichten ?? [])];
+  // Elternsicht aus einem installierten anderen Paket, die es hier nicht mehr gibt (#1517): Die Ansicht kommt nach oben.
+  const fe = fremdeEltern(s.eltern);
+  const elternWeg = !!fe && fremdeElternId(s.eltern, l.installierte, l.sichten) === null && l.installierte.some((p) => p.id === fe[0]);
+  if (elternWeg) {
+    const p = l.installierte.find((x) => x.id === fe[0])!;
+    l.hinweise.push(t('meldungen.pakete.ansicht-elternsicht-anderes-paket-fehlt', { name, eltern: fe[1], paket: p.name }));
+  }
+  const geschwister =
+    s.eltern && !elternWeg
+      ? []
+      : [...l.sichten.filter((x) => !x.elternId).map((x) => x.name.trim().toLowerCase()), ...(l.geplant?.sichten ?? [])];
   const konflikt = geschwister.includes(name.toLowerCase()) ? t('meldungen.pakete.eine-ansicht-gibt-es', { name }) : null;
-  if (!s.eltern) l.geplant?.sichten.add(name.toLowerCase());
+  if (!s.eltern || elternWeg) l.geplant?.sichten.add(name.toLowerCase());
   return {
     schluessel: s.schluessel,
     name,

@@ -13,7 +13,7 @@ import { KB, VORLAGE_MAX } from '../../grundlagen/grenzen';
 import { legeVorgaben, passwortFelder } from '../index';
 import { fuehreUmbauAus, uebernahmeDaten } from '../index';
 import { fremderTyp, type PaketSicht, type PaketTyp } from './format';
-import { meldungen, nachEltern, sichtAusPaket } from './hilfen';
+import { fremdeElternId, meldungen, nachEltern, sichtAusPaket } from './hilfen';
 import { log } from './optionen';
 import { type SichtPlan, type TypPlan } from './plan';
 import {
@@ -51,6 +51,20 @@ const ersetzt = (sp: SichtPlan, gewuenscht: Set<string>, schluessel: string) =>
   sp.zustand === 'aktualisiert' || ((sp.zustand === 'geaendert' || sp.zustand === 'unbekannt') && gewuenscht.has(schluessel));
 
 /** Schritte beim Anlegen bzw. ergänzen. */
+/**
+ * Ort einer neuen Ansicht: am Ende ihrer Ebene (mit `oben` danach an den Anfang, `stelleNachOben`). Eine vorhandene
+ * behält Eltern und Position – ein Update verschiebt nichts (#1518, Thomas 20.11.2026), auch wenn das Paket sie jetzt
+ * woanders haben möchte. Elternsicht aus einem anderen Paket (#1517): fehlt sie hier (gelöscht), kommt die Ansicht nach
+ * oben – mit Hinweis in der Vorschau, ohne Abbruch.
+ */
+function ortNeuerSicht(l: AnlegeLauf, s: PaketSicht, alle: Sicht[]): { elternId: string | null; position: number } {
+  const fremd = fremdeElternId(s.eltern, l.installierte, alle);
+  const elternId = fremd !== undefined ? fremd : s.eltern ? (l.sichtMap[s.eltern] ?? null) : null;
+  if (s.eltern && fremd === undefined && !elternId)
+    throw new Fachfehler(422, t('meldungen.pakete.ansicht-elternsicht-fehlt', { name: s.name, eltern: s.eltern }));
+  return { elternId, position: Math.max(0, ...kinderVon(alle, elternId).map((x) => x.position)) + 10 };
+}
+
 export abstract class PaketAnlegenSchritte extends PaketErgaenzen {
   /**
    * Umbau (#1041): Alles läuft in einer Transaktion (legeMitUmbau). Was andere Verbindungen lesen (Läufer, Sprachen,
@@ -271,13 +285,9 @@ export abstract class PaketAnlegenSchritte extends PaketErgaenzen {
     const alle = await this.d.sichtenVerwaltung.listeSichten();
     const vorhanden = sp.vorhanden ? alle.find((x) => x.id === sichtMap[s.schluessel]) : undefined;
     if (sp.vorhanden && !vorhanden) return;
-    const elternId = s.eltern ? (sichtMap[s.eltern] ?? vorhanden?.elternId ?? null) : null;
-    if (s.eltern && !elternId)
-      throw new Fachfehler(422, t('meldungen.pakete.ansicht-elternsicht-fehlt', { name: s.name, eltern: s.eltern }));
-    const position =
-      vorhanden && vorhanden.elternId === elternId
-        ? vorhanden.position
-        : Math.max(0, ...kinderVon(alle, elternId).map((x) => x.position)) + 10;
+    const { elternId, position } = vorhanden
+      ? { elternId: vorhanden.elternId ?? null, position: vorhanden.position }
+      : ortNeuerSicht(l, s, alle);
     // „*“ (#725): Ansicht über alle Mappentypen – bleibt, wie es ist.
     const jetzt = await this.d.mappentypen.listeTypen();
     const daten = sichtAusPaket(s, {
@@ -288,9 +298,24 @@ export abstract class PaketAnlegenSchritte extends PaketErgaenzen {
     if (!daten.typen.length && (s.fremdeTypen ?? []).length) return;
     try {
       await this.schreibeSicht(l, s, sp, { alle, vorhanden, elternId, position, daten });
+      if (!vorhanden && s.oben) await this.stelleNachOben(sichtMap[s.schluessel], elternId);
     } catch (f) {
       throw new Fachfehler(422, t('meldungen.pakete.ansicht', { name: sp.name, meldungen: meldungen(f) }));
     }
+  }
+
+  /**
+   * `oben` (#1518): neue Ansicht an den Anfang ihrer Ebene, nach den festen Einträgen von Ablago („Neue Post“,
+   * „Favoriten“). Die übrigen behalten ihre Reihenfolge untereinander.
+   */
+  private async stelleNachOben(id: string, elternId: string | null) {
+    const fest = new Set([await this.d.systemsichten.neuePostSicht(), await this.d.systemsichten.favoritenSicht()]);
+    const ebene = kinderVon(await this.d.sichtenVerwaltung.listeSichten(), elternId).filter((x) => x.id !== id);
+    await this.d.sichtenVerwaltung.ordneSichten(elternId, [
+      ...ebene.filter((x) => fest.has(x.id)).map((x) => x.id),
+      id,
+      ...ebene.filter((x) => !fest.has(x.id)).map((x) => x.id),
+    ]);
   }
 
   /** Ansicht ersetzen bzw. neu anlegen; merkt sich, was zum Zurückrollen und für den Stand nötig ist. */

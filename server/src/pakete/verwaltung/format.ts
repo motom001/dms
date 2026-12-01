@@ -133,7 +133,14 @@ export interface PaketSicht {
   name: string;
   beschreibung?: string;
   beschriftungen?: Beschriftungen<TypTeile>;
+  /**
+   * Elternsicht: Kennung einer Ansicht dieses Pakets oder `paket:kennung` einer Ansicht eines Pakets aus
+   * `abhaengigkeiten` (#1517, z. B. `basis:fristen`).
+   */
   eltern?: string;
+  /** #1518: beim Anlegen an den Anfang ihrer Ebene (nach „Neue Post“ und „Favoriten“); ein Update verschiebt nichts. */
+  oben?: boolean;
+  /** Ohne Typen (und ohne fremde Typen) ist die Ansicht ein reiner Ordner (#1517). */
   typen?: string[];
   fremdeTypen?: FremderTyp[];
   bedingungen?: Array<{ feld: string; operator: string; wert?: unknown }>;
@@ -143,6 +150,12 @@ export interface PaketSicht {
 
 /** Ab dieser Version verstehen DMS Ansichten mit `fremde_typen` (#656). */
 export const FREMDE_TYPEN_AB = '0.178.0';
+
+/** Elternsicht eines anderen Pakets (`paket:kennung`): [paket, kennung], sonst null (#1517). */
+export const fremdeEltern = (eltern: string | undefined): [string, string] | null => {
+  const i = eltern?.indexOf(':') ?? -1;
+  return eltern && i > 0 ? [eltern.slice(0, i), eltern.slice(i + 1)] : null;
+};
 
 /** Beispiel-Mappe (#347): optional mit Schlüssel; Verweisfelder dürfen { beispiel: schluessel } bzw. { beispiel: paket:schluessel } sein. */
 export interface PaketBeispiel {

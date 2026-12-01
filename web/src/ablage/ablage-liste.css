@@ -45,6 +45,12 @@
   background-image: repeating-linear-gradient(to right, transparent 0 13px, var(--linie-stark) 13px 14px, transparent 14px 20px); }
 .sichtzeile .sicht.oben .nm { font-weight: 600; }
 .sichtzeile .sicht { flex: 1; min-width: 0; }
+/* Ordner ohne eigene Mappentypen (#1517): sieht aus wie die übrigen Ansichten, klappt aber nur auf und zu. */
+[data-knopf="eigen"].sicht.ordner { font: inherit; color: inherit; text-align: start; cursor: pointer; border: 0; background: none; }
+[data-knopf="eigen"].sicht.ordner:hover { background: var(--flaeche); }
+@media (max-width: 820px) {
+  [data-knopf="eigen"].sicht.ordner:where(:not(.rahmen.werkbank *)) { border: 1px solid var(--linie); background: var(--flaeche); }
+}
 [data-knopf="eigen"].aufklapper { display: inline-flex; align-items: center; justify-content: center; padding: 0; border: 0; background: none; color: var(--leise); cursor: pointer; border-radius: 6px; text-decoration: none; }
 [data-knopf="eigen"].aufklapper:hover { background: var(--flaeche); color: var(--tinte); text-decoration: none; }
 /* Der Pfeil hängt links vor dem Namen (auf der ersten Ebene im Rand), damit die Namen bündig mit „Eingang“ stehen. */

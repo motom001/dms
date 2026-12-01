@@ -5,13 +5,13 @@ import { ansichtAbschnitte, merkeZuletzt, umschalten, ZULETZT_MAX } from '../../
 import type { Sicht } from '../../shared/src/sichten';
 
 let pos = 0;
-const s = (id: string, name: string, elternId: string | null = null) =>
+const s = (id: string, name: string, elternId: string | null = null, typen: string[] = ['typ']) =>
   ({
     id,
     name,
     elternId,
     position: (pos += 10),
-    typen: [],
+    typen,
     bedingungen: [],
     beschreibung: '',
     erstellt: '',
@@ -28,6 +28,24 @@ const SICHTEN = [
 ];
 
 describe('Ansicht wählen (#498)', () => {
+  it('Ordner ohne eigene Mappentypen (#1517) sind nur Überschrift, kein Eintrag', () => {
+    const mit = [
+      ...SICHTEN,
+      s('fristen', 'Fristen', null, []),
+      s('kb', 'Kündigen bald', 'fristen'),
+      s('hu', 'HU fällig', 'fristen'),
+      s('leer', 'Leer', null, []),
+    ];
+    const a = ansichtAbschnitte(mit, { angeheftet: ['fristen'], zuletzt: ['leer'] });
+    assert.deepEqual(
+      a.gruppen.find((g) => g.name === 'Fristen')?.eintraege.map((e) => `${e.sicht.id}:${e.tiefe}`),
+      ['kb:1', 'hu:1'],
+    );
+    assert.ok(!a.gruppen.some((g) => g.eintraege.some((e) => e.sicht.id === 'leer' || e.sicht.id === 'fristen')));
+    assert.deepEqual([a.meine, a.zuletzt], [[], []]);
+    assert.deepEqual(ansichtAbschnitte(mit, { suche: 'fristen' }).treffer, []);
+  });
+
   it('gruppiert nach oberster Ebene, Einzelne unter „Weitere Ansichten“', () => {
     const a = ansichtAbschnitte(SICHTEN, {});
     assert.deepEqual(

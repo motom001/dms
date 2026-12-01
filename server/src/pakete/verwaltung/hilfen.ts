@@ -12,7 +12,7 @@ import { istVerschluesselt } from '../../geheimnisse/tresor';
 import { t } from '../../sprache/sprache';
 import { zeitText as regionZeitText } from '../../../../shared/src/region';
 import { type UmbauLage } from '../index';
-import { type Manifest, type Paket, type PaketCodeTeil, type PaketSicht, type PaketTyp } from './format';
+import { fremdeEltern, type Manifest, type Paket, type PaketCodeTeil, type PaketSicht, type PaketTyp } from './format';
 import { bedingungAus } from './inhalt-pruefen';
 import { type TypPlan } from './plan';
 
@@ -77,6 +77,21 @@ export const freierName = (name: string, paket: string, belegt: Set<string>) => 
   for (let i = 2; belegt.has(k(v)); i++) v = `${name} (${paket} ${i})`;
   return v;
 };
+
+/**
+ * Elternsicht aus einem anderen Paket (#1517, `basis:fristen`): Id der Ansicht, wenn das Paket installiert ist und es
+ * die Ansicht hier noch gibt; sonst null (gelöscht – die Ansicht kommt nach oben). `undefined` bei eigener oder ohne.
+ */
+export function fremdeElternId(
+  eltern: string | undefined,
+  installierte: ReadonlyArray<{ id: string; sichten: Record<string, string> }>,
+  sichten: ReadonlyArray<{ id: string }>,
+): string | null | undefined {
+  const fe = fremdeEltern(eltern);
+  if (!fe) return undefined;
+  const id = installierte.find((p) => p.id === fe[0])?.sichten[fe[1]];
+  return id && sichten.some((s) => s.id === id) ? id : null;
+}
 
 /** Sichten so sortieren, dass Elternsichten zuerst kommen. */
 export function nachEltern(sichten: PaketSicht[]): PaketSicht[] {
