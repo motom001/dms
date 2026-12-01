@@ -37,6 +37,7 @@
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
+import { block as lizenzBlock, listeLesen, pruefen as lizenzenPruefen, pruefstatus } from './lizenzen.mjs';
 
 export const REPO = 'motom001/dms';
 export const HANDBUCH = 'https://help.ablago.app/admin/aktuell/bestandteile/';
@@ -584,7 +585,10 @@ export function vergleiche(alt, neu) {
 
 /** Spalten bis #1393; ältere Anhänge haben nur diese (Vergleich mit der Vorversion). */
 const SPALTEN_1393 = ['Art', 'Name', 'Version', 'Lizenz', 'Varianten', 'Architekturen', 'Herkunftspaket', 'Quelle'];
-export const SPALTEN = [...SPALTEN_1393, 'Ebene', 'Eingebracht durch', 'Einsatz', 'Zweck'];
+/** Spalten bis #1395 (ohne Prüfstatus). */
+const SPALTEN_1412 = [...SPALTEN_1393, 'Ebene', 'Eingebracht durch', 'Einsatz', 'Zweck'];
+/** „Prüfstatus“ (#1395): geprüft bzw. nicht geprüft (mit Issue) – nur bei Bestandteilen im Image. */
+export const SPALTEN = [...SPALTEN_1412, 'Prüfstatus'];
 const FELDER = [
   'art',
   'name',
@@ -598,6 +602,7 @@ const FELDER = [
   'durch',
   'einsatz',
   'zweck',
+  'pruefstatus',
 ];
 /** Trennzeichen je Listenfeld: Namen der Herkunft enthalten Leerzeichen und Kommas. */
 const TRENNER = { varianten: ' ', architekturen: ' ', durch: '; ', einsatz: ', ' };
@@ -635,14 +640,14 @@ function zerlegen(text) {
 /** Liest die eigene CSV, auch die ältere Form aus #1393 (ohne Ebene, Herkunft, Einsatz, Zweck). */
 export function ausCsv(text) {
   const [kopf, ...zeilen] = zerlegen(text);
-  const spalten = [SPALTEN, SPALTEN_1393].find((s) => kopf?.join(',') === s.join(','));
+  const spalten = [SPALTEN, SPALTEN_1412, SPALTEN_1393].find((s) => kopf?.join(',') === s.join(','));
   if (!spalten) return null;
   return zeilen
     .filter((z) => z.length === spalten.length)
     .map((z) => {
       const b = Object.fromEntries(FELDER.slice(0, spalten.length).map((f, i) => [f, z[i]]));
       for (const [f, t] of Object.entries(TRENNER)) b[f] = (b[f] ?? '').split(t).filter(Boolean);
-      if (spalten === SPALTEN) b.ebene = b.ebene === '' ? null : Number(b.ebene);
+      if (spalten !== SPALTEN_1393) b.ebene = b.ebene === '' ? null : Number(b.ebene);
       else b.einsatz = ['Betrieb'];
       return b;
     });
@@ -956,12 +961,14 @@ function abschnittNachpruefen(stand) {
   ];
 }
 
-export function markdown({ tag, commit, datum, stand, bestandteile: alle, aenderungen, vorherTag, wozu, trivy }) {
+export function markdown({ tag, commit, datum, stand, bestandteile: alle, aenderungen, vorherTag, wozu, trivy, lizenzen }) {
   const bestandteile = alle.filter(imBetrieb);
   const werkzeugZahl = alle.length - bestandteile.length;
   return [
     '## Bestandteile und Lizenzen',
     '',
+    // Lizenzprüfung (#1395) vor allem anderen; die wöchentliche Neuprüfung ersetzt diesen Block.
+    ...(lizenzen ? [lizenzen, ''] : []),
     `Automatisch aus den fertigen Images erzeugt (Trivy ${trivy || 'unbekannt'}, ergänzt um Node.js, die Bibliotheken der Weboberfläche, Schriften und das Offline-Handbuch). ` +
       'Diese Übersicht ist eine **lesbare Ansicht**; den Nachweis liefert das **signierte Attest** am Image (Stückliste und Herkunftsnachweis), abrufbar über den Digest. ' +
       'Sie ist eine technische Auflistung und **keine rechtliche Bewertung**.',
@@ -1309,15 +1316,22 @@ export function main(argv) {
   const bestandteile = zweckEintragen(zusammenfuehren([betrieb, dazu]), wozu);
   const alt = a.vorher && existsSync(a.vorher) ? ausCsv(readFileSync(a.vorher, 'utf8')) : null;
   const aenderungen = alt ? vergleiche(alt, bestandteile) : null;
+  // Lizenzen überwachen (#1395): Befunde gegen Liste und Vorversion; Issues legt release.yml zwischen zwei Läufen an
+  // (--lizenz-issues), dann tragen Text und CSV die Nummern.
+  const befunde = lizenzenPruefen(bestandteile, listeLesen(), aenderungen?.lizenz ?? []);
+  const issues = a['lizenz-issues'] && existsSync(a['lizenz-issues']) ? jsonLesen(a['lizenz-issues']) : {};
+  for (const b of bestandteile) b.pruefstatus = pruefstatus(b, befunde, issues);
+  const lizenzen = lizenzBlock(befunde, { tag: a.tag, issues });
   const daten = { tag: a.tag, commit: a.commit, datum: a.datum, stand, bestandteile, trivy };
   mkdirSync(a.aus, { recursive: true });
-  writeFileSync(join(a.aus, 'bestandteile.md'), markdown({ ...daten, aenderungen, vorherTag: a['vorher-tag'], wozu }));
+  writeFileSync(join(a.aus, 'lizenz-befunde.json'), `${JSON.stringify(befunde, null, 1)}\n`);
+  writeFileSync(join(a.aus, 'bestandteile.md'), markdown({ ...daten, aenderungen, vorherTag: a['vorher-tag'], wozu, lizenzen }));
   writeFileSync(join(a.aus, DATEIEN.csv), csv(bestandteile));
   writeFileSync(join(a.aus, DATEIEN.spdx), `${JSON.stringify(spdxDokument(daten), null, 1)}\n`);
   writeFileSync(join(a.aus, DATEIEN.cdx), `${JSON.stringify(cyclonedx(daten), null, 1)}\n`);
   const n = bestandteile.filter(imBetrieb).length;
   console.log(
-    `${n} Bestandteile im Image, ${bestandteile.length - n} Werkzeuge, ${aenderungen ? 'mit' : 'ohne'} Vergleich zur Vorversion.`,
+    `${n} Bestandteile im Image, ${bestandteile.length - n} Werkzeuge, ${aenderungen ? 'mit' : 'ohne'} Vergleich zur Vorversion, ${befunde.length} Lizenzbefunde.`,
   );
   return 0;
 }

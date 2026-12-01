@@ -271,6 +271,7 @@ test('CSV: Hin und zurück, auch mit Komma und Anführungszeichen', () => {
       durch: [],
       einsatz: ['Betrieb'],
       zweck: 'Symbole, „übernommen“',
+      pruefstatus: 'nicht geprüft (#12)',
     },
     {
       art: 'npm (Server)',
@@ -285,6 +286,7 @@ test('CSV: Hin und zurück, auch mit Komma und Anführungszeichen', () => {
       durch: ['Basis-Image (node, Alpine)', 'fastify'],
       einsatz: ['Entwicklung', 'Test'],
       zweck: '',
+      pruefstatus: '',
     },
   ];
   const zurueck = ausCsv(csv(liste));
@@ -295,6 +297,14 @@ test('CSV: Hin und zurück, auch mit Komma und Anführungszeichen', () => {
     'Art,Name,Version,Lizenz,Varianten,Architekturen,Herkunftspaket,Quelle\nAlpine-Paket,qpdf,12,Apache-2.0,dms,amd64,qpdf,x\n',
   );
   assert.deepEqual([alt[0].name, alt[0].einsatz, alt[0].durch], ['qpdf', ['Betrieb'], []]);
+  // Anhang aus #1412 (ohne Prüfstatus, #1395): ebenfalls lesbar.
+  const ohnePruefstatus = csv(liste)
+    .replace(',Prüfstatus\n', '\n')
+    .replace(/,[^,\n]*$/gm, (m, i, t) => (i < t.indexOf('\n') ? m : ''));
+  assert.deepEqual(
+    ausCsv(ohnePruefstatus).map((b) => [b.name, b.ebene, b.pruefstatus]),
+    liste.map((b) => [b.name, b.ebene, undefined]),
+  );
 });
 
 const STAND = [

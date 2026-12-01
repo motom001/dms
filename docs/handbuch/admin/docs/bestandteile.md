@@ -64,6 +64,24 @@ Bei jeder neuen Version, nachdem beide Images gebaut und zusammengeführt sind:
 
 Das Werkzeug dafür liegt im Repository unter [`.github/werkzeuge/bestandteile.mjs`](https://github.com/motom001/dms/blob/main/.github/werkzeuge/bestandteile.mjs), wozu die Systemprogramme und die direkt eingebundenen Bibliotheken da sind unter [`bestandteile-wozu.json`](https://github.com/motom001/dms/blob/main/.github/werkzeuge/bestandteile-wozu.json). Lässt sich die Liste einmal nicht erzeugen, erscheint das Release trotzdem – mit einem Hinweis an der Stelle der Übersicht.
 
+## Lizenzprüfung
+
+Jede Lizenz im Image wird gegen eine feste Liste geprüft: [`.github/lizenzen-erlaubt.json`](https://github.com/motom001/dms/blob/main/.github/lizenzen-erlaubt.json). Sie ist eine Grundsatzentscheidung des Projekts und keine rechtliche Bewertung. Die Liste kennt drei Gruppen:
+
+- **Erlaubt:** auch im Code von Ablago oder in der Weboberfläche gebündelt, z. B. MIT, BSD, Apache-2.0, ISC.
+- **Nur eigenständig:** nur für Programme und Systembibliotheken im Image, die nicht in Ablagos Code eingebunden sind, z. B. GPL bei busybox oder poppler. Jedes solche Paket steht mit Grund in der Liste.
+- **Gesperrt:** kommt nie ins Image, z. B. AGPL.
+
+Dazu gibt es Ausnahmen je Paket mit Begründung. Bei wahlweiser Lizenz steht dort die gewählte.
+
+Geprüft wird **bei jedem Release** gegen die Liste und gegen die Vorversion, und **jede Woche** noch einmal am letzten Release: Trivy liest das Image neu, damit auch eine nachträglich anders erkannte Lizenz auffällt. Weicht etwas ab – geänderte Lizenz, Lizenz nicht auf der Liste, keine Lizenz erkannt –, passiert dreierlei:
+
+- Es gibt ein **Issue** „Lizenz prüfen: …“ (zum selben Paket nur eines, später als Kommentar).
+- Das Release erscheint trotzdem, damit Sicherheitskorrekturen nicht hängen bleiben. Es trägt aber **ganz oben im Abschnitt „Bestandteile und Lizenzen“** den Hinweis **„Lizenz noch nicht geprüft“** mit Paket, Version, Lizenz und Issue. Ist alles geprüft, steht dort **„Alle Lizenzen geprüft“** mit Verweis auf die Liste in genau dieser Version.
+- Die CSV hat die Spalte **„Prüfstatus“**: `geprüft` oder `nicht geprüft (#Issue)`. Danach kann dein Prüfwerkzeug filtern. Werkzeuge für Entwicklung und Test haben keinen Prüfstatus, sie stecken nicht im Image.
+
+Bestätigt ist eine Lizenz, wenn sie in die Liste aufgenommen oder als Ausnahme eingetragen und das Issue geschlossen ist. Ab dem nächsten Release ist die Kennzeichnung dann weg.
+
 ## Nachprüfen
 
 Übersicht und Anhänge sind eine **lesbare Ansicht**. Den Nachweis liefert das **signierte Attest** am Image: der Herkunftsnachweis (aus welchem Commit und welchem Workflow das Image stammt) und eine Stückliste im SPDX-Format. Beides liegt neben dem Image in der Registry, siehe auch [Woher kommt das Image?](aktualisieren.md).

@@ -38,9 +38,11 @@ jobs:
   release:
     permissions:
       contents: write
-      # Herkunftsnachweis der Anhänge „Bestandteile und Lizenzen“ (#1405); sonst keine weiteren Rechte.
+      # Herkunftsnachweis der Anhänge „Bestandteile und Lizenzen“ (#1405)
       id-token: write
       attestations: write
+      # Lizenzen überwachen (#1395): Issue je ungeprüfter Lizenz; sonst keine weiteren Rechte.
+      issues: write
     runs-on: ubuntu-latest
     # Zeitgrenze (#1369): gewöhnlich 10–60 s.
     timeout-minutes: 10
@@ -99,8 +101,20 @@ jobs:
               gh release download "$VORHER" -p ablago-bestandteile.csv -O "$vorher_csv" 2>/dev/null ||
                 echo "::notice title=Bestandteile::$VORHER hat keine Liste der Bestandteile – kein Vergleich."
             fi
-            if node .github/werkzeuge/bestandteile.mjs --stand "$stand" --tag "$TAG" --commit "$(git rev-parse "$ZIEL")" \
-              --datum "$(date -u +%Y-%m-%dT%H:%M:%SZ)" --aus "$aus" --vorher "$vorher_csv" --vorher-tag "$VORHER"; then
+            datum=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+            bestandteile() {
+              node .github/werkzeuge/bestandteile.mjs --stand "$stand" --tag "$TAG" --commit "$(git rev-parse "$ZIEL")" \
+                --datum "$datum" --aus "$aus" --vorher "$vorher_csv" --vorher-tag "$VORHER" "$@"
+            }
+            if bestandteile; then
+              # Lizenzen überwachen (#1395): je Befund ein Issue (oder ein Kommentar am offenen), dann Text und CSV noch
+              # einmal mit den Issue-Nummern. Scheitert das Melden, bleibt die Kennzeichnung ohne Nummer stehen.
+              if [ "$(jq length "$aus/lizenz-befunde.json")" -gt 0 ]; then
+                echo "::warning title=Lizenzen::$(jq -r 'map(.name) | join(", ")' "$aus/lizenz-befunde.json") – Lizenz noch nicht geprüft, Release gekennzeichnet."
+                node .github/werkzeuge/lizenzen.mjs --melden "$aus/lizenz-befunde.json" --tag "$TAG" > "$RUNNER_TEMP/lizenz-issues.json" ||
+                  echo '{}' > "$RUNNER_TEMP/lizenz-issues.json"
+                bestandteile --lizenz-issues "$RUNNER_TEMP/lizenz-issues.json" || true
+              fi
               { echo; cat "$aus/bestandteile.md"; } >> notizen.md
               echo "ANHAENGE=$aus" >> "$GITHUB_ENV"
               exit 0

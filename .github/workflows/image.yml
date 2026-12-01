@@ -466,10 +466,11 @@ jobs:
       # Werkzeug für „Bestandteile und Lizenzen“ im Release-Text (#1393); prüft auch, dass jedes Paket aus „apk add“
       # im Dockerfile und jedes direkt eingebundene npm-Paket einen Zweck in bestandteile-wozu.json hat (#1412), und
       # dass die erzeugte Seite „Aufbau aus Bestandteilen“ im Entwicklerhandbuch aktuell ist (Fehler bei Ebene 1,
-      # Zweck oder Einsatz; nur Hinweis, wenn sich bloß Mitgebrachtes geändert hat, etwa durch Dependabot).
+      # Zweck oder Einsatz; nur Hinweis, wenn sich bloß Mitgebrachtes geändert hat, etwa durch Dependabot). Dazu die
+      # Lizenzprüfung gegen .github/lizenzen-erlaubt.json (#1395).
       - name: Bestandteile und Lizenzen (Werkzeug)
         run: |
-          node --test .github/werkzeuge/bestandteile.test.mjs
+          node --test .github/werkzeuge/bestandteile.test.mjs .github/werkzeuge/lizenzen.test.mjs
           node .github/werkzeuge/bestandteile.mjs --handbuch-pruefen
       - run: npm ci --no-audit --no-fund
       # Formatierung (#1280): Prettier in fester Version aus npm ci; Einstellungen in .prettierrc.json, Ausnahmen in
@@ -1027,6 +1028,8 @@ jobs:
       # Herkunftsnachweis der Anhänge „Bestandteile und Lizenzen“ (#1405)
       id-token: write
       attestations: write
+      # Lizenzen überwachen (#1395): release.yml meldet ungeprüfte Lizenzen als Issue.
+      issues: write
     uses: ./.github/workflows/release.yml
     with:
       tag: v${{ needs.version.outputs.version }}
