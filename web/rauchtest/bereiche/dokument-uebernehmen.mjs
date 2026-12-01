@@ -204,7 +204,7 @@ rauchtest(
 rauchtest('Dokument übernehmen: Treffer nach Art gruppiert, Stammdaten zuerst (#1690)', { als: LENA }, async (s) => {
   const verwaltung = await sitzung(LENA);
   await api('POST', '/api/konto/verwaltung', { cookie: verwaltung, body: { passwort: LENA.passwort } });
-  const typ = async (name, felder) =>
+  const typ = async (name, felder = []) =>
     (
       await api('POST', '/api/typen', {
         cookie: verwaltung,
