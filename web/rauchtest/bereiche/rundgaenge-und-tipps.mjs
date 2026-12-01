@@ -327,6 +327,8 @@ rauchtest(
     await rundgaengeGesehen(cookie);
     const ansichten = async () => Object.keys((await api('GET', '/api/sichten', { cookie })).daten.sichten).sort();
     const vorher = await ansichten();
+    // Verwaltungsmodus über das Menü unter dem eigenen Namen – dafür muss erst eine Seite von Ablago offen sein.
+    await s.goto(BASIS + '/ablage/start');
     await verwalten(s);
     await eigeneAnsichtStarten(s);
     const licht = await durchgehen(s, 'Eigene Ansicht anlegen', 4);
