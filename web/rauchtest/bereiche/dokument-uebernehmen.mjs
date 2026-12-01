@@ -256,12 +256,57 @@ rauchtest('Dokument übernehmen: Treffer nach Art gruppiert, Stammdaten zuerst (
     .split('·')[0]
     .trim();
   await mappe.getByRole('button', { name: `Zu „${titel}“ legen` }).waitFor();
+  // Der Fokus geht nicht verloren: Er steht auf dem Titel der neu gewählten Mappe (Bildschirmleser sagt ihn an).
+  await s.waitForFunction((t) => document.activeElement?.textContent?.trim() === t, titel);
   // Der Baum zeigt jetzt die Nachbarn der neuen Wahl – die Bank, zurück in einem Klick.
   await mappe
     .getByRole('tree', { name: 'Was hängt daran?' })
     .getByRole('treeitem', { name: /^Zebrabank · / })
     .click();
   await mappe.getByRole('button', { name: 'Zu „Zebrabank“ legen' }).waitFor();
+});
+
+// #1691 am Handy: Der Pfeil zum Aufklappen hat eine eigene Tippfläche von 44 × 44 px – ein Tipp darauf klappt auf und
+// lässt die Wahl, wie sie ist.
+rauchtest('Handy: „Was hängt daran?“ – Aufklappen über den Pfeil mit 44-px-Tippfläche (#1691)', { als: LENA, handy: true }, async (s) => {
+  const verwaltung = await sitzung(LENA);
+  await api('POST', '/api/konto/verwaltung', { cookie: verwaltung, body: { passwort: LENA.passwort } });
+  const typ = async (name, felder = []) =>
+    (
+      await api('POST', '/api/typen', {
+        cookie: verwaltung,
+        body: { name, titelVorlage: '{name}', felder: [{ key: 'name', label: 'Name', typ: 'text', pflicht: true }, ...felder] },
+      })
+    ).daten;
+  const verweis = (key, ziel) => ({ key, label: key, typ: 'referenz', zielTypen: [ziel.id] });
+  const bank = await typ('Handybank');
+  const konto = await typ('Handykonto', [verweis('bank', bank)]);
+  const beleg = await typ('Handybeleg', [verweis('konto', konto)]);
+  const lege = async (typId, werte) => (await api('POST', '/api/mappen', { cookie: verwaltung, body: { typId, werte } })).daten;
+  const quokka = await lege(bank.id, { name: 'Quokkabank' });
+  const k = await lege(konto.id, { name: 'Quokkakonto', bank: quokka.id });
+  await lege(beleg.id, { name: 'Quokkabeleg', konto: k.id });
+  const brief = await eigenePost('Brief Quokkabank Beispiel', ['Brief Quokkabank Beispiel']);
+  await s.goto(BASIS + `/ablage/eingang/${brief.id}`);
+  await s.waitForURL(new RegExp(`/${brief.id}/uebernehmen$`));
+  const mappe = s.getByRole('region', { name: 'Mappe' });
+  await mappe.getByRole('radio', { name: 'Vorhandene Mappe' }).click();
+  await mappe.getByRole('combobox', { name: 'Mappe suchen …' }).fill('Quokkabank');
+  await mappe
+    .getByRole('listbox')
+    .getByRole('option', { name: /^Quokkabank/ })
+    .first()
+    .click();
+  await mappe.getByRole('button', { name: 'Zu „Quokkabank“ legen' }).waitFor();
+  const eintrag = mappe.getByRole('tree', { name: 'Was hängt daran?' }).getByRole('treeitem', { name: /Quokkakonto/ });
+  const pfeil = eintrag.locator('.ue-baum-pfeil');
+  const box = await pfeil.boundingBox();
+  assert.ok(box.width >= 44 && box.height >= 44, `Pfeil ${Math.round(box.width)} × ${Math.round(box.height)} px`);
+  await pfeil.tap();
+  await mappe.getByRole('treeitem', { name: /Quokkabeleg/ }).waitFor();
+  assert.equal(await eintrag.getAttribute('aria-expanded'), 'true');
+  // Aufgeklappt, nicht gewählt: Ziel ist weiter die Bank.
+  await mappe.getByRole('button', { name: 'Zu „Quokkabank“ legen' }).waitFor();
 });
 
 /** Die drei Wahlen auf „Dokument übernehmen“ (#1217) und worauf je Wahl gewartet wird. */

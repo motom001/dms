@@ -68,8 +68,8 @@ export function nachbarnVon(
 
 /** Ein sichtbarer Eintrag des Baums, in der Reihenfolge auf dem Bildschirm (für die Pfeiltasten). */
 type Zeile =
-  | { art: 'mappe'; n: Nachbar; ebene: 1 | 2; eltern?: string; offen?: boolean }
-  | { art: 'mehr'; schluessel: string; zahl: number; ebene: 1 | 2; eltern?: string };
+  | { art: 'mappe'; n: Nachbar; ebene: 1 | 2; eltern?: string; offen?: boolean; pos: number; von: number }
+  | { art: 'mehr'; schluessel: string; zahl: number; ebene: 1 | 2; eltern?: string; pos: number; von: number };
 
 export function WasHaengtDaran({ details, ziele, waehle }: { details: MappeDetails; ziele: Mappentyp[]; waehle(n: Nachbar): void }) {
   const d = useDaten();
@@ -94,11 +94,13 @@ export function WasHaengtDaran({ details, ziele, waehle }: { details: MappeDetai
   const zeilen: Zeile[] = [];
   const liste = (l: Nachbar[], schluessel: string, ebene: 1 | 2, eltern?: string) => {
     const zeige = alle.includes(schluessel) ? l : l.slice(0, JE_EBENE);
-    for (const n of zeige) {
-      zeilen.push({ art: 'mappe', n, ebene, eltern, offen: ebene === 1 ? offen.includes(n.id) : undefined });
+    // Position je Liste für Bildschirmleser („2 von 6“), „Weitere anzeigen“ zählt mit.
+    const von = zeige.length + (zeige.length < l.length ? 1 : 0);
+    for (const [i, n] of zeige.entries()) {
+      zeilen.push({ art: 'mappe', n, ebene, eltern, offen: ebene === 1 ? offen.includes(n.id) : undefined, pos: i + 1, von });
       if (ebene === 1 && offen.includes(n.id) && kinder[n.id]) liste(kinder[n.id]!, n.id, 2, n.id);
     }
-    if (zeige.length < l.length) zeilen.push({ art: 'mehr', schluessel, zahl: l.length - zeige.length, ebene, eltern });
+    if (zeige.length < l.length) zeilen.push({ art: 'mehr', schluessel, zahl: l.length - zeige.length, ebene, eltern, pos: von, von });
   };
   liste(ebene1, wurzel, 1);
   if (!ebene1.length) return null;
@@ -110,7 +112,8 @@ export function WasHaengtDaran({ details, ziele, waehle }: { details: MappeDetai
     if (kinder[n.id] !== undefined) return;
     setKinder((k) => ({ ...k, [n.id]: null }));
     mappenApi.mappe(n.id).then(
-      (x) => setKinder((k) => ({ ...k, [n.id]: nachbarnVon(x, d.typ(x.mappe.typId), ziele, d.typen, [wurzel]) })),
+      (x) =>
+        setKinder((k) => ({ ...k, [n.id]: nachbarnVon(x, d.typ(x.mappe.typId), ziele, d.typen, [wurzel, ...ebene1.map((e) => e.id)]) })),
       () => setKinder((k) => ({ ...k, [n.id]: [] })),
     );
   };
@@ -188,6 +191,8 @@ function BaumZeile(p: {
       id={p.id}
       role="treeitem"
       aria-level={z.ebene}
+      aria-setsize={z.von}
+      aria-posinset={z.pos}
       aria-expanded={klappbar ? offen : undefined}
       aria-selected={false}
       tabIndex={p.aktiv ? 0 : -1}
