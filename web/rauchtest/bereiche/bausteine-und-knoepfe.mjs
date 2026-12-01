@@ -79,6 +79,12 @@ test('Baustein Knopf: Gefahr mit Rückfrage, gesperrt mit Erklärung (#1210)', {
       1,
       'rot gefüllt im Bereich Knopf nur die stehende Rückfrage der Musterseite',
     );
+    // Der Bereich Rückfrage zeigt die Formen mit Gefahr stehend: Gefahr, Wort zum Eintippen, mit Grund.
+    assert.equal(
+      await s.locator('#rueckfrage [data-knopf="entscheidung"]').filter({ visible: true }).count(),
+      3,
+      'rot gefüllt im Bereich Rückfrage nur die drei stehenden Rückfragen mit Gefahr',
+    );
     await loeschen.click();
     const frage = s.getByRole('alertdialog', { name: 'Notiz löschen?' });
     await frage.waitFor();

@@ -37,7 +37,7 @@ Every row is a way to a page. Numbers and amounts are right-aligned. If the tabl
 ## Accessibility { #barrierefreiheit }
 
 - Table or list carry `beschriftung` as `aria-label` ("Items").
-- The **first column** is the link (keyboard, screen readers); the click on the whole row is only a shortcut for the mouse – nobody needs it.
+- The **first column** is the link (keyboard, screen readers); the click on the whole row is only a shortcut for the mouse – nobody depends on it.
 - When wide it is a real `<table>` with column headers, when narrow a `<ul>`.
 
 ## Code { #code }

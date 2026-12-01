@@ -12,7 +12,7 @@ Für jeden Eintrag der Werkbank, der Fassungen hat: als letzter [Bereich](bauste
 
 | Mit | So geht es |
 | --- | --- |
-| **Maus** | Ein Klick auf eine Fassung klappt sie auf: alle Änderungen und die Knöpfe „Wählen“ und „Diese Fassung wiederherstellen“. Zwei gewählte Fassungen zeigt der Vergleich über der Liste. „Alle aufklappen“ / „Alle zuklappen“ wirken auf die ganze Liste. Wiederherstellen fragt erst nach ([Rückfrage](bausteine-rueckfrage.md)) und zeigt, was sich ändert. |
+| **Maus** | Ein Klick auf eine Fassung klappt sie auf: alle Änderungen und die Knöpfe „Zum Vergleich wählen“ und „Diese Fassung wiederherstellen“. Zwei gewählte Fassungen zeigt der Vergleich über der Liste. „Alle aufklappen“ / „Alle zuklappen“ wirken auf die ganze Liste. Wiederherstellen fragt erst nach ([Rückfrage](bausteine-rueckfrage.md)) und zeigt, was sich ändert. |
 | **Tastatur** | Tab erreicht jede Fassung; Enter oder Leertaste klappen sie auf. Die Knöpfe darin folgen mit Tab. |
 | **Finger** | Die Knöpfe sind kleine [Knöpfe](bausteine-knopf.md) mit 44 × 44 px Tippfläche; eine Fassung klappt mit einem Tippen auf. |
 
@@ -32,8 +32,8 @@ Jede Zeile ist ein Stand des Eintrags, die neueste oben. **Aktuell** (grün) ist
 | Zustand | So entsteht er | So sieht er aus |
 | --- | --- | --- |
 | Liste | Fassungen vorhanden | je Zeile Zeit, wer, erste Änderung und Etikett |
-| aufgeklappt | Klick auf eine Fassung | alle Änderungen, „Wählen“ und „Diese Fassung wiederherstellen“ |
-| gewählt | „Wählen“ | Knopf gedrückt (`aria-pressed`), „Abwählen“ |
+| aufgeklappt | Klick auf eine Fassung | alle Änderungen, „Zum Vergleich wählen“ und „Diese Fassung wiederherstellen“ |
+| gewählt | „Zum Vergleich wählen“ | Knopf gedrückt (`aria-pressed`), „Nicht mehr vergleichen“ |
 | Vergleich | zwei Fassungen gewählt | Änderungen von der älteren zur neueren über der Liste |
 | leer | noch keine Fassung | ein ruhiger Satz („Noch keine Fassung.“) |
 | gelöschte Einträge | `GeloeschteEintraege` | Liste der gelöschten Einträge unter den Einträgen |
@@ -45,7 +45,7 @@ Jede Zeile ist ein Stand des Eintrags, die neueste oben. **Aktuell** (grün) ist
 ## Barrierefreiheit { #barrierefreiheit }
 
 - Jede Fassung ist ein `<details>` mit `<summary>` – Tastatur und Screenreader kennen es als aufklappbar.
-- „Wählen“ ist ein Knopf mit `aria-pressed`; der Vergleich ist eine Region mit Namen („Von Fassung 2 zu Fassung 3“).
+- „Zum Vergleich wählen“ ist ein Knopf mit `aria-pressed`; der Vergleich ist eine Region mit Namen („Von Fassung 2 zu Fassung 3“).
 - Ergebnis und Fehler des Wiederherstellens stehen als `role="status"` bzw. `role="alert"` unter der Liste und werden angesagt.
 - Die Etiketten „Aktuell“ und „Gelöscht“ sagen es in Worten, nicht nur in Farbe.
 

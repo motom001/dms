@@ -12,7 +12,7 @@ For every entry of the Workbench that has versions: as the last [area](bausteine
 
 | With | How it works |
 | --- | --- |
-| **Mouse** | A click on a version expands it: all changes and the buttons "Select" and "Restore this version". Two selected versions are compared above the list. "Expand all" / "Collapse all" act on the whole list. Restoring asks first ([Confirmation](bausteine-rueckfrage.md)) and shows what changes. |
+| **Mouse** | A click on a version expands it: all changes and the buttons “Select for comparison” and "Restore this version". Two selected versions are compared above the list. "Expand all" / "Collapse all" act on the whole list. Restoring asks first ([Confirmation](bausteine-rueckfrage.md)) and shows what changes. |
 | **Keyboard** | Tab reaches every version; Enter or Space expand it. The buttons inside follow with Tab. |
 | **Finger** | The buttons are small [buttons](bausteine-knopf.md) with a 44 × 44 px touch area; a version expands with one tap. |
 
@@ -32,8 +32,8 @@ Every row is a state of the entry, the newest at the top. **Current** (green) is
 | State | How it comes about | How it looks |
 | --- | --- | --- |
 | list | versions exist | per row time, who, first change and tag |
-| expanded | click on a version | all changes, "Select" and "Restore this version" |
-| selected | "Select" | button pressed (`aria-pressed`), "Deselect" |
+| expanded | click on a version | all changes, “Select for comparison” and "Restore this version" |
+| selected | “Select for comparison” | button pressed (`aria-pressed`), “Stop comparing” |
 | comparison | two versions selected | changes from the older to the newer one above the list |
 | empty | no version yet | a quiet sentence ("No version yet.") |
 | deleted entries | `GeloeschteEintraege` | list of deleted entries below the entries |
@@ -45,7 +45,7 @@ Every row is a state of the entry, the newest at the top. **Current** (green) is
 ## Accessibility { #barrierefreiheit }
 
 - Every version is a `<details>` with `<summary>` – keyboard and screen readers know it as expandable.
-- "Select" is a button with `aria-pressed`; the comparison is a region with a name ("From version 2 to version 3").
+- “Select for comparison” is a button with `aria-pressed`; the comparison is a region with a name ("From version 2 to version 3").
 - Result and error of restoring are shown as `role="status"` or `role="alert"` below the list and are announced.
 - The tags "Current" and "Deleted" say it in words, not only in colour.
 

@@ -37,7 +37,7 @@ Jede Zeile ist ein Weg zu einer Seite. Zahlen und Beträge stehen rechtsbündig.
 ## Barrierefreiheit { #barrierefreiheit }
 
 - Tabelle bzw. Liste tragen `beschriftung` als `aria-label` („Positionen“).
-- Die **erste Spalte** ist der Verweis (Tastatur, Bildschirmleser); der Klick auf die ganze Zeile ist nur eine Abkürzung für die Maus – niemand braucht ihn.
+- Die **erste Spalte** ist der Verweis (Tastatur, Bildschirmleser); der Klick auf die ganze Zeile ist nur eine Abkürzung für die Maus – niemand ist darauf angewiesen.
 - Breit ist es eine echte `<table>` mit Spaltenköpfen, schmal eine `<ul>`.
 
 ## Code { #code }
