@@ -47,6 +47,11 @@ export interface Vorschlag {
    * eigene Organisation – ausgehend?“. Steht neben dem Vorschlag; ändert nichts von selbst.
    */
   hinweis?: string;
+  /**
+   * Exakt gelesen (#1567, „Was Ablago darf“): aus einer E-Rechnung oder einem Code – keine Deutung. Ablago übernimmt
+   * solche Werte direkt, wo es von sich aus füllt; gedeutete Werte nur bei „Alles erledigen, ich prüfe danach“.
+   */
+  exakt?: true;
 }
 export type Vorschlaege = Record<string, Vorschlag>;
 

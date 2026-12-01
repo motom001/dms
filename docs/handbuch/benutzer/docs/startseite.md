@@ -25,6 +25,8 @@ Darunter stehen die **zuletzt geöffneten** Mappen – die letzten fünf, die du
 
 ![Startseite mit geöffneter Mappe](bilder/startseite-mappe.png)
 
+**Zum Nachsehen.** Hat Ablago Post von sich aus zugeordnet, Felder gefüllt oder eine Mappe angelegt – das geht nur mit der Antwort „Alles erledigen, ich prüfe danach“ –, steht über den Kacheln ein Hinweis wie „Ablago hat 3 Sachen von sich aus erledigt. Zum Nachsehen ›“. Er führt zur Liste [Zum Nachsehen](nachsehen.md) und verschwindet, sobald nichts mehr offen ist.
+
 ## Zuletzt geöffnet { #zuletzt-geoeffnet }
 
 **Alle anzeigen ›** neben der Überschrift **Zuletzt geöffnet** öffnet die Liste der **letzten 25** Mappen – die neueste oben, je mit Mappentyp und Zeitpunkt, z. B. „Vertrag · geöffnet heute, 10:30“. Ein Klick öffnet die Mappe rechts; **← Start** führt zurück zur Startseite.

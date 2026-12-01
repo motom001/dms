@@ -46,6 +46,11 @@ export type JournalArt =
   | 'betrieb.update'
   | 'betrieb.paket'
   | 'betrieb.wartung'
+  /**
+   * Was Ablago bei „Alles erledigen, ich prüfe danach“ von sich aus übernommen oder jemand rückgängig gemacht hat
+   * (#1568, „Zum Nachsehen“): je Tag, Art und Aktion mit Anzahl – die Einzelheiten stehen in der Historie der Mappe.
+   */
+  | 'betrieb.automatisch'
   | 'unveraenderbarkeit.pruefung'
   | 'datenschutz.auskunft'
   | 'datenschutz.papierkorb'

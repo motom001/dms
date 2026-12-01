@@ -67,14 +67,25 @@ function aufgabenMappeRouten(k: RoutenKontext): Route[] {
       methode: 'POST',
       pfad: '/api/aufgaben/:id/erledigt',
       zugang: 'angemeldet',
-      handler: async (a) => ok(await dienst.vertretung.erledigeAufgabe(a.params.id, ich(a))),
+      handler: async (a) => {
+        const r = await dienst.vertretung.erledigeAufgabe(a.params.id, ich(a));
+        // „Passt“ an „Automatisch zugeordnet – bitte prüfen“ gilt auch unter „Zum Nachsehen“ (#1568).
+        await dienst.nachsehen.passtAusAufgabe(a.params.id, ich(a).id);
+        return ok(r);
+      },
     },
-    // Automatisch zugeordnet (#337): Rückgängig direkt aus der Aufgabe.
+    // Automatisch zugeordnet (#337): Rückgängig direkt aus der Aufgabe – „Zum Nachsehen“ zieht mit (#1568).
     {
       methode: 'POST',
       pfad: '/api/aufgaben/:id/rueckgaengig',
       zugang: 'angemeldet',
-      handler: async (a) => ok(await dienst.post.automatikRueckgaengig(a.params.id, ich(a), await zg(a))),
+      handler: async (a) => {
+        const z = await zg(a);
+        const r = await dienst.post.automatikRueckgaengig(a.params.id, ich(a), z);
+        // Auch die Felder, die Ablago aus dieser Post gefüllt hat (#1568); was bleibt, steht im Hinweis.
+        const hinweis = await dienst.nachsehen.rueckgaengigAusAufgabe(a.params.id, { ich: ich(a), z });
+        return ok(hinweis ? { ...r, hinweis } : r);
+      },
     },
   ];
 }

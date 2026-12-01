@@ -66,6 +66,9 @@ export class Vorberechnung {
     private einst: () => Einstellungen | undefined,
   ) {}
 
+  /** Danach (#1568, „Alles erledigen“): die Erkennung legt bei sicherem Mappentyp eine Mappe an. Fehler hier kosten nichts. */
+  danach?: (postId: string, v: Vorberechnet) => Promise<void>;
+
   /** Laufende Rechnungen je Post – im Hintergrund, damit Texterkennung und Volltext nicht auf ein KI-Paket warten. */
   private laeuft = new Map<string, Promise<boolean>>();
 
@@ -151,6 +154,9 @@ export class Vorberechnung {
       const vorberechnet: Vorberechnet = { schluessel, dokumente, zeit: new Date().toISOString(), ms: Date.now() - start, klass, je };
       await this.repo().erkennungSchreibe(postId, { ...ergebnis, vorberechnet }, ergebnis.eindeutig ?? null);
       log.info('Erkennung vorberechnet', { post: postId, typen: Object.keys(je).length, ms: vorberechnet.ms });
+      await this.danach?.(postId, vorberechnet).catch((x: Error) =>
+        log.warn('Nach der Vorberechnung nichts erledigt', { post: postId, fehler: x.message.slice(0, 300) }),
+      );
       return true;
     } catch (x) {
       log.warn('Erkennung nicht vorberechnet', { post: postId, fehler: (x as Error).message.slice(0, 300) });

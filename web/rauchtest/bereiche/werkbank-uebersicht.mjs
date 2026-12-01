@@ -187,6 +187,29 @@ rauchtest('Werkbank-Übersicht: Was Ablago darf senken und wieder erhöhen (#156
   await karte.getByText('Ablago nutzt auch Helfer mit eigenem Code, die nur hier arbeiten.', { exact: false }).waitFor();
 });
 
+// #1568: Erhöhen auf „Alles erledigen“ nennt erst, was dann direkt ändert; gespeichert wird mit „Verstanden und speichern“.
+rauchtest(
+  'Werkbank-Übersicht: „Alles erledigen“ zeigt vorher, was direkt ändert (#1568)',
+  { als: LENA, erwartet: [{ status: 409, pfad: /^\/api\/werkbank\/darf$/ }] },
+  async (s) => {
+    await zurUebersicht(s);
+    const karte = s.getByRole('region', { name: 'Was Ablago darf' });
+    await karte.getByRole('button', { name: 'Ändern …' }).click();
+    await karte.getByRole('radio', { name: /Alles erledigen, ich prüfe danach/ }).check();
+    await karte.getByText('Unter „Zum Nachsehen“ seht ihr', { exact: false }).waitFor();
+    await karte.getByRole('button', { name: 'Speichern' }).click();
+    const liste = karte.getByRole('alert').filter({ hasText: 'Das ändert dann direkt' });
+    await liste.getByText('Ablago selbst: ordnet Post zu, füllt leere Felder und legt Mappen an', { exact: false }).waitFor();
+    await karte.getByRole('button', { name: 'Verstanden und speichern' }).click();
+    await karte.getByText('Von sich aus erledigt Ablago alles, ihr prüft danach.').waitFor();
+    // Zurück auf die Vorgabe für die übrigen Tests: Senken fragt nichts.
+    await karte.getByRole('button', { name: 'Ändern …' }).click();
+    await karte.getByRole('radio', { name: /Erkennen und vorlegen/ }).check();
+    await karte.getByRole('button', { name: 'Speichern' }).click();
+    await karte.getByText('Von sich aus erkennt Ablago und legt euch vor.').waitFor();
+  },
+);
+
 /* ---------- Dienste im Netz (#1635): eine Entscheidung, Feinabstimmung unter „Was Ablago darf“ ---------- */
 
 rauchtest('Werkbank-Übersicht: Feinabstimmung „Dienste im Netz“ – alle Bereiche, Post ausnehmen, axe (#1635)', { als: LENA }, async (s) => {

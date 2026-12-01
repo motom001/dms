@@ -202,5 +202,6 @@
   "vollexport.nicht-enthalten-messwerte-extern": "not included: measurements of external services and AI costs (technical, without content)",
   "vollexport.struktur-notfallkontakte-json": "struktur/notfallkontakte.json (#812, emergency contacts)",
   "vollexport.nicht-enthalten-ausgang": "not included: deliveries to the outside (#671, log, technical)",
-  "vollexport.nicht-enthalten-aussen-geheimnisse": "not included: secrets of \"Call URL\" (#671) – create new ones after importing"
+  "vollexport.nicht-enthalten-aussen-geheimnisse": "not included: secrets of \"Call URL\" (#671) – create new ones after importing",
+  "vollexport.nicht-enthalten-nachsehen": "not included: “To review” (#1568, what Ablago applied on its own – recorded in the folders’ history)"
 }
