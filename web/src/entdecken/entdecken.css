@@ -12,7 +12,11 @@ dialog.rundgang { position: fixed; inset: 0; width: 100%; height: 100%; max-widt
 dialog.rundgang[open] { display: flex; align-items: center; justify-content: center; }
 dialog.rundgang::backdrop { background: var(--schleier-stark); }
 dialog.rundgang.mit-ziel::backdrop { background: transparent; }
-.rg-licht { position: fixed; border-radius: 10px; pointer-events: none; box-shadow: 0 0 0 3px var(--akzent), 0 0 0 9999px var(--schleier-stark); }
+.rg-licht { position: fixed; border-radius: 12px; pointer-events: none; box-shadow: inset 0 0 0 2px var(--flaeche), 0 0 0 4px var(--akzent), 0 0 0 9999px var(--schleier-stark); }
+/* Kleine Ziele (#1738): rund – Kreis um ein Symbol, Pille um das Logo; der Ort steht sichtbar auf der Karte. */
+.rg-licht.klein { border-radius: 999px; }
+.rg-puls { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; }
+.rg-ort { color: var(--leise); }
 .rg-karte { position: relative; width: min(440px, calc(100vw - 32px)); background: var(--flaeche); color: var(--tinte); border: 1px solid var(--linie-stark); border-radius: 10px; box-shadow: 0 12px 40px var(--schatten-stark); padding: 16px 20px 14px; display: flex; flex-direction: column; gap: 6px; }
 /* Fester Platz (#1301): in allen Schritten unten in der Mitte, mit Abstand zum Assistenten unten rechts; am Handy über
    seinem Streifen. Nur die Hervorhebung wandert (Rundgang.tsx, lageDerKarte). */
@@ -26,7 +30,10 @@ dialog.rundgang.schmal .rg-karte { left: 16px; right: 16px; width: auto; }
 .rg-neben, .rg-haupt { display: flex; gap: 8px; align-items: center; }
 .rg-haupt { margin-left: auto; }
 @media (prefers-reduced-motion: no-preference) {
-  .rg-licht { transition: left .2s ease, top .2s ease, width .2s ease, height .2s ease; }
+  .rg-licht { transition: left .2s ease, top .2s ease, width .2s ease, height .2s ease, border-radius .2s ease; }
+  /* Zweimal kurz pulsieren, wenn ein Schritt erscheint (#1738). */
+  .rg-puls { animation: rg-puls .9s ease-out .2s 2; }
+  @keyframes rg-puls { from { box-shadow: 0 0 0 4px var(--akzent); opacity: 1; } to { box-shadow: 0 0 0 18px var(--akzent); opacity: 0; } }
   .anker-hervor { transition: outline-color .2s ease; }
 }
 /* Die Dreiteilung als Skizze (#1301): flach, eigener Rahmen mit Beschriftung, nur Spaltennamen und graue Balken – nichts

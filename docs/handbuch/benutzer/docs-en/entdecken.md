@@ -15,7 +15,9 @@ When you visit a page for the first time, a short tour shows you what is there �
 
 ![First step of the tour through the Library](bilder/rundgang.png)
 
-Each step highlights the place it is about; the rest of the page is dimmed meanwhile. You cannot change anything by accident. The card with the text stays in its place – at the bottom centre on a computer, at the bottom above the assistant on a phone –, only the highlight moves. Only if the card would cover a place, such as the bar with **Save folder** on a phone, does it move up just far enough to leave the place free.
+Each step highlights the place it is about; the rest of the page is dimmed meanwhile. You cannot change anything by accident. The card with the text stays in its place – at the bottom centre on a computer, at the bottom above the assistant on a phone –, only the highlight moves. Only if the card would cover a place, such as the bar with **Save folder** on a phone, does it move up just far enough to leave the place free. Small places such as the logo get a round, somewhat larger highlight that pulses briefly, and the card says where they are (e.g. “The logo is at the top left.”). If you have set “reduce motion” in your operating system, nothing pulses.
+
+**Text size first:** The first time a tour starts by itself on a device, Ablago asks beforehand: *How well can you read the text?* You choose small, normal or large; the choice applies right away, to the tour as well. **Next** starts the tour. Ablago does not ask again on this device; you can change the size at any time under [My account → Appearance](profil.md).
 
 - **Next** and **Back** move through the steps; **Done** in the last step closes the tour.
 - **Skip** ends it – it will not appear again by itself.
