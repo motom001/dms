@@ -13,13 +13,13 @@ Ablago verwaltet Dokumente, die man nicht verlieren will. Deshalb prüft das Pro
 | [Leistung](#leistung) | Ablago bleibt schnell – auf dem Server (Lasttest) und im Browser (Oberfläche messen). | wöchentlich und vor größeren Versionen |
 | [Sicherheit](#sicherheit) | Keine bekannten Lücken in Ablago und in dem, was es mitbringt. | bei jeder Änderung und wöchentlich |
 | [Update und `:stabil`](#update-und-stabil) | Ein Update von der bisherigen Version klappt, und `:stabil` bekommt nur, was sich bewährt hat. | bei jeder Version und wöchentlich |
-| [Menschen](#usability-tests-und-abnahme) | Neue Abläufe sind für Einsteiger verständlich. | bei neuen Abläufen |
+| [Menschen](#usability-tests-und-abnahme) | Neue Abläufe sind für Einsteiger verständlich. | auf Zuruf |
 
-Was bei jeder Änderung läuft, muss grün sein, bevor die Änderung übernommen wird. Was wöchentlich läuft, meldet einen Fund; daraus wird ein öffentliches Issue.
+Die Pflicht-Prüfungen müssen grün sein, bevor eine Änderung übernommen wird. Was wöchentlich läuft, meldet Funde in der Zusammenfassung des Laufs; das Projekt macht daraus ein Issue – Sicherheitslücken erst mit dem Fix.
 
 ## Tests
 
-- **Bei jeder Änderung** laufen rund 400 Testdateien für Server, Oberfläche und die gemeinsamen Teile (Node.js-Testrunner) – gegen eine echte Datenbank (PostgreSQL) und gegen die Ablage im Speicher. Dazu prüft die CI feste Regeln, etwa: alle Texte auf Deutsch und Englisch, jede Begrenzung an einer Stelle, keine wachsenden Ausnahmelisten (Workflow *Prüfen und Image bauen*).
+- **Bei jeder Änderung** laufen über 400 Testdateien für Server, Oberfläche und die gemeinsamen Teile (Node.js-Testrunner) – gegen eine echte Datenbank (PostgreSQL) und gegen die Ablage im Speicher. Dazu prüft die CI feste Regeln, etwa: alle Texte auf Deutsch und Englisch, jede Begrenzung an einer Stelle, keine wachsenden Ausnahmelisten (Workflow *Prüfen und Image bauen*).
 - **Wöchentlich** kommen Sonderfälle dazu:
     - **Kaputte PDFs:** Ablago bekommt Tausende absichtlich beschädigte PDF-Dateien und darf dabei weder abstürzen noch hängen bleiben (Fuzz-Tests, Workflow *Tests mit kaputten PDFs*).
     - **Verstellte Uhr:** Alle Server-Tests laufen noch einmal an Tagen, an denen Kalenderrechnungen gern brechen – Monatsende, 29. Februar, Jahreswechsel, Beginn und Ende der Sommerzeit (Workflow *Tests mit verstellter Uhr*).
@@ -47,8 +47,8 @@ Die Oberfläche entsteht aus einer festen Sammlung von Bausteinen – Knopf, Fel
 
 Leistung misst das Projekt an zwei Stellen, beide wöchentlich und von Hand vor größeren Versionen:
 
-- **Lasttest (Server):** Viele gleichzeitige Anfragen gegen eine Ablage mit 5.000, 50.000 und 200.000 Mappen. Für einen Haushalt soll die Antwort in 95 % der Fälle unter 0,3 s liegen, für einen kleinen Betrieb mit großem Export nebenher unter 1 s. Verfehlt der wöchentliche Lauf das, wird er rot (Workflow *Lasttest*). Du kannst den [Lasttest selbst durchführen](lasttest.md) – auf deinem eigenen Gerät.
-- **Oberfläche messen (Browser):** Die häufigsten Abläufe – Startseite, Suche, Mappe öffnen, Neue Post zuordnen, Werkbank – werden im Browser bedient und je Schritt gemessen: wie lange bis zum Ergebnis, wie schnell die Seite auf Eingaben reagiert, und das auch mit vierfach gebremstem Prozessor (wie ein älteres Handy). Ziel: bedienbar unter 1 s, Reaktion auf Eingaben unter 0,2 s. Wird ein Ablauf um mehr als 20 % langsamer, wird der Lauf rot (Workflow *Oberfläche messen*).
+- **Lasttest (Server):** Viele gleichzeitige Anfragen gegen eine Ablage mit 5.000, 50.000 und 200.000 Mappen. Für einen Haushalt soll die Antwort in 95 % der Fälle unter 0,3 s liegen, für einen kleinen Betrieb mit großem Export nebenher unter 1 s. Wird der wöchentliche Lauf deutlich langsamer als bei der ersten Messung (mehr als 20 %), wird er rot; ob die Ziele erreicht sind, steht im Bericht (Workflow *Lasttest*). Du kannst den [Lasttest selbst durchführen](lasttest.md) – auf deinem eigenen Gerät.
+- **Oberfläche messen (Browser):** Die häufigsten Abläufe – Startseite, Suche, Mappe öffnen, Neue Post zuordnen, Werkbank – werden im Browser bedient und je Schritt gemessen: wie lange bis zum Ergebnis, wie schnell die Seite auf Eingaben reagiert, und das auch mit vierfach gebremstem Prozessor (wie ein älteres Handy). Ziel: bedienbar unter 1 s, Reaktion auf Eingaben unter 0,2 s. Wird ein Ablauf um mehr als 20 % und mindestens 100 ms langsamer, wird der Lauf rot (Workflow *Oberfläche messen*).
 
 ### Messergebnisse im Verlauf { #messergebnisse }
 
@@ -74,15 +74,15 @@ Die wöchentlichen Läufe auf den Rechnern von GitHub zeigen ihr Ergebnis in der
 ## Update und `:stabil`
 
 - Jedes neue Image wird beim Bau als **Update von der bisherigen Version** gestartet: Die Datenbank wird umgestellt, die Ablage muss danach vollständig da sein.
-- **`:stabil`** rückt höchstens einmal pro Woche vor und nur auf eine Version, die eine Weile veröffentlicht war, deren Update getestet ist und die niemand als „nicht stabil“ markiert hat (Workflow *:stabil befördern*). Wie du zwischen `:stabil` und `:latest` wählst, steht unter [Aktualisieren und Sichern](aktualisieren.md).
+- **`:stabil`** rückt höchstens einmal pro Woche vor und nur auf eine Version, die mindestens drei Tage alt ist, gegen die kein schwerer Fehler offen ist, deren Update getestet ist und die niemand als „nicht stabil“ markiert hat (Workflow *:stabil befördern*). Wie du zwischen `:stabil` und `:latest` wählst, steht unter [Aktualisieren und Sichern](aktualisieren.md).
 - Wird `main` rot, legt die CI sofort ein Issue an (Workflow *main ist rot*).
 
 ## Usability-Tests und Abnahme { #usability-tests-und-abnahme }
 
 Maschinen prüfen, ob etwas funktioniert – nicht, ob man es versteht. Deshalb:
 
-- **Neue Abläufe beobachtet das Projekt mit Testpersonen**, vor allem mit Einsteigern ohne Erfahrung mit Dokumentenverwaltung. Was ihnen schwerfällt, wird zu einem öffentlichen Issue. Namen und Aufzeichnungen der Testpersonen werden nicht veröffentlicht.
-- **Jede größere Änderung bekommt eine Abnahme:** Bilder am Rechner (hell und dunkel), am Tablet und am Handy, gezählte Klicks für den Ablauf, die Prüfung der Barrierefreiheit und ein Durchgang nur mit der Tastatur. Erst dann wird sie übernommen.
+- **Ab und zu beobachtet das Projekt Testpersonen**, vor allem Einsteiger ohne Erfahrung mit Dokumentenverwaltung. Was ihnen schwerfällt, wird zu einem öffentlichen Issue. Namen und Aufzeichnungen der Testpersonen werden nicht veröffentlicht.
+- **Größere Änderungen an der Oberfläche prüft vor dem Übernehmen eine zweite Person** gegen die Personas – Ablauf, Wortlaut, Handy und Tastatur.
 - Maßstab sind die [Personas](https://help.ablago.app/entwickler/aktuell/personas/) des Projekts – allen voran eine Familie, die zum ersten Mal ihre Papiere ordnet.
 
 ## Wo du die Ergebnisse findest
