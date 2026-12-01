@@ -166,6 +166,9 @@ jobs:
       # Auswahl im Wochenlauf (mindestens 24 Stunden alt, nie zurück).
       - name: Regeln für :stabil
         run: .github/werkzeuge/stabil-pruefen.test.sh
+      # „(stabil)“ im Release-Titel und der Satz am Anfang der Notizen (#1656): setzen, nicht verdoppeln, wieder entfernen.
+      - name: Kennzeichnung der stabilen Version
+        run: .github/werkzeuge/stabil-titel.test.sh
       # Vergleich der Alpine-Pakete beider Varianten (#1397), angewandt in image-probe.
       - name: Vergleich der Alpine-Pakete
         run: .github/werkzeuge/apk-versionen-vergleichen.test.sh
@@ -641,7 +644,7 @@ jobs:
       # Einrichtungsskript für den Raspberry Pi (#578); shellcheck ist auf den GitHub-Rechnern vorinstalliert.
       - name: Einrichtungsskript prüfen
         if: matrix.plattform == 'linux/amd64'
-        run: shellcheck deploy/image/einstieg.sh deploy/image/start-hilfen.sh deploy/image/ablago-als.sh deploy/image/werkzeug-grenzen.sh deploy/raspberry-pi/einrichten.sh .github/werkzeuge/update-test.sh .github/werkzeuge/stabil-pruefen.sh .github/werkzeuge/stabil-pruefen.test.sh .github/werkzeuge/stabil-bisher.sh .github/werkzeuge/stabil-auswahl.sh .github/werkzeuge/pr-labels.sh .github/werkzeuge/apk-versionen-vergleichen.sh .github/werkzeuge/apk-versionen-vergleichen.test.sh .github/werkzeuge/apt-pakete.sh .github/werkzeuge/apt-pakete.test.sh .github/werkzeuge/apt-spiegel.sh
+        run: shellcheck deploy/image/einstieg.sh deploy/image/start-hilfen.sh deploy/image/ablago-als.sh deploy/image/werkzeug-grenzen.sh deploy/raspberry-pi/einrichten.sh .github/werkzeuge/update-test.sh .github/werkzeuge/stabil-pruefen.sh .github/werkzeuge/stabil-pruefen.test.sh .github/werkzeuge/stabil-bisher.sh .github/werkzeuge/stabil-auswahl.sh .github/werkzeuge/stabil-titel.sh .github/werkzeuge/stabil-titel.test.sh .github/werkzeuge/pr-labels.sh .github/werkzeuge/apk-versionen-vergleichen.sh .github/werkzeuge/apk-versionen-vergleichen.test.sh .github/werkzeuge/apt-pakete.sh .github/werkzeuge/apt-pakete.test.sh .github/werkzeuge/apt-spiegel.sh
       # dms-komplett (#208): Ablago und PostgreSQL in einem Container – auf beiden Architekturen.
       - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
@@ -921,7 +924,7 @@ jobs:
       - name: Sicherheitslücken im Image
         if: steps.trivy.outcome == 'success'
         run: .github/werkzeuge/image-pruefen.sh "${{ steps.digest.outputs.ref }}" --sarif "$RUNNER_TEMP/trivy.sarif" --nur-melden
-      - uses: github/codeql-action/upload-sarif@1bd86f2fdb4b86187fa4059f16f31a3202acc9ea # v4.39.4
+      - uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         with:
           sarif_file: ${{ runner.temp }}/trivy.sarif
           category: image-${{ matrix.image }}

@@ -1,6 +1,6 @@
 # Pakete mit Code
 
-Ein Paket kann neben Mappentypen und Ansichten **Code** mitbringen: ein WebAssembly-Modul, das auf Ereignisse in Ablago reagiert (neue Post, hochgeladenes Dokument, fertiger Volltext, geänderte Einstellungen) und Aktionen aus der Werkbank ausführt. Ablago führt es im **Paket-Läufer** aus – abgeschottet und nur mit den Rechten, die der Administrator bei der Installation bestätigt hat.
+Ein Paket kann neben Mappentypen und Ansichten **Code** mitbringen: ein WebAssembly-Modul, das auf Ereignisse in Ablago reagiert (neue Post, hochgeladenes Dokument, fertiger Volltext, geänderte Einstellungen) und Aktionen aus der Werkbank ausführt. Ablago führt es im **Paket-Läufer** aus – abgeschottet und nur mit den Rechten, die die Verwaltung bei der Installation bestätigt hat.
 
 Diese Seite beschreibt die Schnittstelle („Ablago-Paket-ABI 1“). Wie ein Paket aufgebaut ist und wie es in den Katalog kommt, steht unter [Pakete entwickeln](pakete.md).
 
@@ -31,7 +31,7 @@ Neben Ereignissen und der [API v1](#nutzliche-endpunkte-der-api-v1) bietet der K
 - **WebAssembly, kein Node, kein Python:** Das Paket liefert ein gebautes Modul `code/modul.wasm` (WASI Preview 1, 32 Bit). Den Quelltext legst du daneben unter `code/` – Ablago liest ihn nicht, er gehört aber in den Pull Request (Lizenz, Prüfung).
 - **Die tragende Grenze ist WebAssembly:** Das Modul kann nur seinen eigenen Speicher lesen und schreiben und nur die Funktionen aufrufen, die der Läufer ihm übergibt: eine kleine WASI-Schicht (Zeit, Zufall, Ausgabe ins Protokoll) und die Funktionen unter `dms`. Dateisystem, Netz und Programme gibt es in dieser Schicht nicht – Datei- und Netzaufrufe aus WASI enden mit einem Fehler. Dateien des eigenen Pakets liest es mit `dms.datei` (aus dem Speicher des Läufers, nicht von der Festplatte), das Netz erreicht es nur mit `dms.netz` und nur unter den Adressen aus dem Manifest. Jede Funktion prüft Zeiger und Längen gegen den Speicher des Moduls.
 - **Eigener Prozess als zweite Schicht:** Der Paket-Läufer ist ein Kindprozess von Ablago ohne dessen Umgebungsvariablen (keine Datenbank-Adresse, keine Schlüssel). Jeder Aufruf läuft in einem frischen Worker mit Grenzen für Speicher, Zeit und gleichzeitige Aufrufe. Im Betrieb startet der Läufer zusätzlich unter dem Berechtigungsmodell von Node (nur den eigenen Programmordner lesen, nichts schreiben, keine Programme starten). Das Netz gibt er mit `--allow-net` frei – seit Node 25 sperrt das Modell es sonst, und jeder Abruf eines Pakets scheiterte mit „fetch failed“; welche Adressen ein Paket erreichen darf, prüft der Läufer selbst (siehe [Netzaufrufe im Protokoll](#netzprotokoll)). Scheitert ein Abruf, nennt die Meldung die Ursache, z. B. „Netzfehler: fetch failed (Keine Verbindung zu 2001:db8::1 – Netz ohne IPv6?)“. Das Berechtigungsmodell ist laut Node ein Sicherheitsgurt und **kein Schutz gegen bösartigen Code** – es greift erst, wenn jemand aus der WebAssembly-Umgebung ausbricht, und soll den Schaden dann begrenzen.
-- **Dienstkonto:** Zu jedem Paket mit Code legt Ablago ein **Dienstkonto** an („Paket *Name*“). Es meldet sich nie an, erscheint nicht in der Benutzerverwaltung und hat einen API-Schlüssel, der Ablago nie verlässt. Alle Anfragen des Pakets an die API laufen mit diesem Konto – mit den Rechten aus dem Manifest, nicht mit Rollen oder Ansichten. Löschen darf ein Dienstkonto nie, Passwörter und Benutzer sieht es nie, E-Mails versenden kann es nicht. In der Historie steht es mit seinem Namen. Das Dienstkonto hat die Systemrolle **Paket** (#673): Ein Administrator kann mit Regeln am Mappentyp, die diese Rolle nennen, die bestätigten Rechte weiter einschränken (nie erweitern) – z. B. „Pakete lesen keine Gesundheitsmappen“. Rechne also damit, dass eine Anfrage auf einen Typ, den dein Manifest nennt, trotzdem 404 bzw. 403 bekommt.
+- **Dienstkonto:** Zu jedem Paket mit Code legt Ablago ein **Dienstkonto** an („Paket *Name*“). Es meldet sich nie an, erscheint nicht in der Benutzerverwaltung und hat einen API-Schlüssel, der Ablago nie verlässt. Alle Anfragen des Pakets an die API laufen mit diesem Konto – mit den Rechten aus dem Manifest, nicht mit Rollen oder Ansichten. Löschen darf ein Dienstkonto nie, Passwörter und Benutzer sieht es nie, E-Mails versenden kann es nicht. In der Historie steht es mit seinem Namen. Das Dienstkonto hat die Systemrolle **Paket** (#673): Die Verwaltung kann mit Regeln am Mappentyp, die diese Rolle nennen, die bestätigten Rechte weiter einschränken (nie erweitern) – z. B. „Pakete lesen keine Gesundheitsmappen“. Rechne also damit, dass eine Anfrage auf einen Typ, den dein Manifest nennt, trotzdem 404 bzw. 403 bekommt.
 
 ## Im Manifest
 
@@ -77,7 +77,7 @@ code:
   ```
 
 - **Netzwerk/Internet (`netz`):** nur `https://`, ohne Zugangsdaten. Weiterleitungen folgt der Läufer nicht. Die Vorschau zeigt „kein Zugriff auf Netzwerk und Internet“ bzw. „Zugriff auf Netzwerk/Internet nur zu: …“ (#449). Adressen aus `netz` sind für Dienste im Internet: Zeigt der Name auf eine Adresse im Heimnetz, auf den Rechner selbst oder auf eine Metadaten-Adresse, lehnt der Läufer den Abruf ab (#1628, geprüft beim Verbinden wie bei „URL aufrufen“). Dienste im Heimnetz gehen nur über die Dienst-Adresse.
-- **Dienst-Adresse als Einstellung** (seit 0.124.0): Statt einer festen Adresse in `netz` kann ein Paket eine Einstellung vom Typ `adresse` verlangen – etwa für einen KI-Dienst, den jeder Haushalt woanders betreibt. Der Administrator trägt sie ein und bestätigt beim Speichern einen Hinweis; erst dann erlaubt der Läufer Netz dorthin (und zu Pfaden darunter), auch mit `http://` (Dienste im Heimnetz). Höchstens eine je Paket, nur in einem Abschnitt, **ohne** `standard` – höchstens mit `beispiel`, das im leeren Feld steht:
+- **Dienst-Adresse als Einstellung** (seit 0.124.0): Statt einer festen Adresse in `netz` kann ein Paket eine Einstellung vom Typ `adresse` verlangen – etwa für einen KI-Dienst, den jeder Haushalt woanders betreibt. Die Verwaltung trägt sie ein und bestätigt beim Speichern einen Hinweis; erst dann erlaubt der Läufer Netz dorthin (und zu Pfaden darunter), auch mit `http://` (Dienste im Heimnetz). Höchstens eine je Paket, nur in einem Abschnitt, **ohne** `standard` – höchstens mit `beispiel`, das im leeren Feld steht:
 
   ```yaml
   einstellungen:
@@ -87,8 +87,8 @@ code:
         - { schluessel: schluessel, name: Schlüssel, typ: geheim }
   ```
 
-  Die Vorschau bei der Installation nennt die Einstellung unter „Zugriff auf Netzwerk/Internet nur zu: …“; kommt in einem Update eine Adress-Einstellung dazu oder fällt weg, muss der Administrator neu bestätigen. Das Paket liest die Adresse wie jede Einstellung aus `einstellungen`.
-- Bei der **Installation** zeigt Ablago diese Rechte und lässt sie bestätigen; die Ereignisse stehen dort als Unterliste mit Link ins Administratorhandbuch. Ändern sich Rechte oder Adressen in einem Update, muss der Administrator neu bestätigen.
+  Die Vorschau bei der Installation nennt die Einstellung unter „Zugriff auf Netzwerk/Internet nur zu: …“; kommt in einem Update eine Adress-Einstellung dazu oder fällt weg, muss die Verwaltung neu bestätigen. Das Paket liest die Adresse wie jede Einstellung aus `einstellungen`.
+- Bei der **Installation** zeigt Ablago diese Rechte und lässt sie bestätigen; die Ereignisse stehen dort als Unterliste mit Link ins Administratorhandbuch. Ändern sich Rechte oder Adressen in einem Update, muss die Verwaltung neu bestätigen.
 
 ## Ereignisse
 
@@ -100,7 +100,7 @@ Seit #724 kommen alle Ereignisse aus dem einen Ereigniskatalog und Ausgangskorb 
 | `dokument.hochgeladen` | Jedes neue Dokument: Hochladen (Oberfläche, API, Eingangskanäle) und die neuen Dokumente beim **PDF teilen**, **Zusammenfügen** und **Post teilen**. Eine neue Version eines vorhandenen Dokuments ist kein neues Dokument. | `dokument`, `mappe`, `name`, `mime`, `groesse`, `volltextGeplant` (ob die Texterkennung von Ablago noch läuft) |
 | `volltext.fertig` | **Volltext fertig.** Der Volltext eines Dokuments steht fest – nach dem Schritt des Kerns (Textebene des PDFs, bis 0.133 auch die eingebaute Texterkennung), von einem Paket, über die API oder übernommen (seit 0.120.0). Seit 0.133.0 für **jedes** gelesene Dokument, **auch ohne Text** (`text: false`) – siehe unten. Für Pakete mit `dms:vektoren` schickt Ablago es auch für den Bestand nach (`nachberechnung: true`). | `dokument`, `mappe`, `quelle`, `text`, `mime`, `seiten`, ggf. `seitenOhneText`, `neu`, `paket`, `nachberechnung` |
 | `texterkennung.fertig` | **Veraltet** (bleibt für Pakete von vor 0.133.0): Seit #724 meldet der Kern es nicht mehr selbst. Ein Paket, das es abonniert hat, bekommt den Volltext der eingebauten Texterkennung (`volltext.fertig` mit `quelle: kern`) unter diesem Namen, mit denselben Daten und `seiten`. Neue Pakete nehmen `volltext.fertig`. |
-| `paket.einstellungen_geaendert` | Ein Administrator hat die Einstellungen des Pakets gespeichert | `felder` (geänderte Kennungen) |
+| `paket.einstellungen_geaendert` | Die Verwaltung hat die Einstellungen des Pakets gespeichert | `felder` (geänderte Kennungen) |
 | `datei.umwandeln` | Seit 0.137.0, nur mit `dms:umwandeln`: Eine Datei eines Typs aus `code.umwandeln` braucht eine Fassung – siehe [Dateien umwandeln](#dateien-umwandeln) | `dokument`, `mappe`, `name`, `mime`, `groesse`, `sha256` |
 | `datei.volltext` | Seit 0.145.0, nur mit `dms:volltext`: Eine Datei eines Typs aus `code.volltext` braucht ihren Volltext – siehe [Volltext liefern](#volltext-liefern) | `dokument`, `mappe`, `name`, `mime`, `groesse`, `sha256`, ggf. `neu` |
 | `datei.archivfassung` | Seit 0.149.0, nur mit `dms:archivfassung`: Ein Dokument eines Typs aus `code.archivfassung.typen` hat einen feststehenden Volltext und braucht seine Archivfassung – siehe [Archivfassung ablegen](#archivfassung) | `dokument`, `mappe`, `name`, `mime`, `groesse`, `sha256`, `quelle`, ggf. `lesefassung`, `seiten`, `textebene`, `wortpositionen`, `sprache`, `signiert`, `erechnung`, `formular`, `extern`, `zeitzone` (seit 0.221.0), ggf. `neu` |
@@ -124,7 +124,7 @@ Seit 0.133.0 (#458) liest der Kern bei PDFs nur die **Textebene** (poppler); die
 | `neu` | `true`, wenn jemand den Volltext **ausdrücklich neu** erzeugen lässt (Werkbank → Wartung → Wartungsoperationen → *Volltext neu erzeugen → Für alle Dokumente*, *Neu erzeugen* am Dokument, *Neu starten* in den Aufträgen). Eine Texterkennung erkennt dann auch Dokumente mit Text neu. |
 | `fassung`, `original` | Seit 0.137.0: Das Dokument ist eine Datei, die der Kern nicht selbst liest; gelesen hat er ihre [umgewandelte Fassung](#dateien-umwandeln). Dann ist `fassung: true`, `mime` der Typ der Fassung (PDF, PNG oder JPEG) und `original` der Typ des Dokuments (z. B. `image/tiff`). Seiten (`/seiten/{nr}/scan`) kommen aus der Fassung – eine Texterkennung muss nichts weiter beachten. |
 
-**Wer es ohne Text bekommt:** Pakete mit der Schnittstelle `dms:texterkennung` und Pakete, deren Manifest mindestens `dms: ">=0.133.0"` verlangt. Ältere Pakete (z. B. für Vektoren) bekommen es weiter nur mit Text. Ein Paket bekommt nie das Ereignis zu einem Volltext, den es selbst geschrieben hat. Nicht gemeldet wird ein Dokument, wenn der Kern es nicht lesen konnte (Fehler, ausgelassen, z. B. Passwort oder Dateityp) oder ein Administrator abgebrochen hat.
+**Wer es ohne Text bekommt:** Pakete mit der Schnittstelle `dms:texterkennung` und Pakete, deren Manifest mindestens `dms: ">=0.133.0"` verlangt. Ältere Pakete (z. B. für Vektoren) bekommen es weiter nur mit Text. Ein Paket bekommt nie das Ereignis zu einem Volltext, den es selbst geschrieben hat. Nicht gemeldet wird ein Dokument, wenn der Kern es nicht lesen konnte (Fehler, ausgelassen, z. B. Passwort oder Dateityp) oder die Verwaltung abgebrochen hat.
 
 **Wiederholung:** wie jedes Ereignis (1, 5, 30, 120, 360 Minuten). Bei einem Paket mit `dms:texterkennung` steht das Dokument so lange auf „wartet auf Texterkennung“; gibt der Läufer auf, steht es auf *Fehler* mit der Meldung des Pakets und lässt sich in der Werkbank neu starten.
 
@@ -227,7 +227,7 @@ Alle Funktionen sind synchron; Zeiger und Längen beziehen sich auf den importie
 | `antwort_lesen(ziel, max)` | Kopiert die letzte Antwort, gibt die Anzahl Bytes zurück. |
 | `speicher_lesen(schluessel, len)` | Länge oder `-1`: ein Wert aus dem **Speicher des Pakets** (Text je Schlüssel, zusammen höchstens 64 KB; bleibt zwischen Aufrufen und Updates). |
 | `speicher_schreiben(schluessel, len, wert, wlen)` | `0` oder `-1`. |
-| `ergebnis(text, len)` | Kurzer Text für die Übersicht (bei Aktionen: die Antwort, die der Administrator sieht). Mit einem Fehlercode ist der Text seit 0.124.0 die Fehlermeldung (sonst „Das Paket meldet Fehler n“). |
+| `ergebnis(text, len)` | Kurzer Text für die Übersicht (bei Aktionen: die Antwort, die die Verwaltung sieht). Mit einem Fehlercode ist der Text seit 0.124.0 die Fehlermeldung (sonst „Das Paket meldet Fehler n“). |
 | `log(stufe, text, len)` | Zeile ins Protokoll des Pakets (`0` Debug, `1` Info, `2` Warnung, `3` Fehler), zu sehen im Verlauf des Pakets (höchstens 60 Zeilen je Stunde). `stdout`/`stderr` landen ebenfalls dort. |
 
 ### Grenzen
@@ -249,11 +249,11 @@ Ein Paket, das die Grenzen reißt, beeinträchtigt Ablago nicht; der Aufruf bric
 
 Jeden Aufruf von `netz` bzw. `netz_strom` hält der Läufer fest (#807) – im Verlauf des Pakets in der Werkbank (#1003, beim Aufruf) und als Summe je Aufruf im Protokoll von Ablago (Stufe *info*, „Paket *id*: Netzaufrufe“ mit `anfragen`, `abgelehnt`, `hosts`, `hin`, `zurueck`). Je Eintrag: Zeit, Methode, **Host mit Port**, Bytes hin (Körper) und zurück (bei `netz_strom` alle mit `netz_weiter` gelesenen Stücke), Status bzw. „keine Antwort“. Gleiche Anfragen (Methode, Host, Status) eines Aufrufs und kurz hintereinander (innerhalb einer Minute, auch über Aufrufe) stehen in **einem** Eintrag mit Anzahl. Abgelehnte Adressen stehen als Warnung darin, ebenso eine Methode, die nicht auf `^[A-Z]{1,10}$` passt (nach Großschreibung; ohne Angabe `GET`) – sie wird nicht ausgeführt und steht als `?` im Protokoll. **Nie** Pfad, Query, Zugangsdaten, Köpfe oder Inhalte – trotzdem gehören Schlüssel in Köpfe (`kopf`), nicht in die Adresse. Ein Paket muss dafür nichts tun.
 
-**Messung (#565):** Außerdem stoppt der Läufer je Aufruf die Netzaufrufe – Zeit bis zur Antwort (Kopf) und gesamt, Bytes, Fehler (keine Antwort, Status 5xx), Zeitüberschreitungen – und gibt die Summe mit dem Ergebnis an Ablago (`messung` in der Meldung `ergebnis`). Ablago zeigt das in der Werkbank unter Systemzustand → Externe Dienste und beim Paket; ein KI-Paket (siehe unten) zählt als *KI-Dienst*, jedes andere als *Netz eines Pakets*. Bei Antworten mit `content-type` JSON, NDJSON oder `text/event-stream` liest der Läufer die **Token** aus `usage` (Namen wie bei OpenAI, Anthropic, Ollama und Gemini: `prompt_tokens`/`completion_tokens`, `input_tokens`/`output_tokens`, `prompt_eval_count`/`eval_count`, `promptTokenCount`/`candidatesTokenCount`; bei Strömen zählt der letzte Wert) – nur die Zahlen, gespeichert wird nichts aus der Antwort. Für Kosten und Budget sollte ein KI-Paket die Zählung beim Dienst also nicht abschalten (z. B. bei OpenAI im Strom `stream_options: { include_usage: true }`). Hat der Administrator ein Budget mit harter Grenze gesetzt und ist es erreicht, ruft Ablago Pakete mit Preis nicht mehr auf (Schnittstellen melden „KI-Funktionen pausiert bis …“, Ereignisse warten bis zum Monatsanfang).
+**Messung (#565):** Außerdem stoppt der Läufer je Aufruf die Netzaufrufe – Zeit bis zur Antwort (Kopf) und gesamt, Bytes, Fehler (keine Antwort, Status 5xx), Zeitüberschreitungen – und gibt die Summe mit dem Ergebnis an Ablago (`messung` in der Meldung `ergebnis`). Ablago zeigt das in der Werkbank unter Systemzustand → Externe Dienste und beim Paket; ein KI-Paket (siehe unten) zählt als *KI-Dienst*, jedes andere als *Netz eines Pakets*. Bei Antworten mit `content-type` JSON, NDJSON oder `text/event-stream` liest der Läufer die **Token** aus `usage` (Namen wie bei OpenAI, Anthropic, Ollama und Gemini: `prompt_tokens`/`completion_tokens`, `input_tokens`/`output_tokens`, `prompt_eval_count`/`eval_count`, `promptTokenCount`/`candidatesTokenCount`; bei Strömen zählt der letzte Wert) – nur die Zahlen, gespeichert wird nichts aus der Antwort. Für Kosten und Budget sollte ein KI-Paket die Zählung beim Dienst also nicht abschalten (z. B. bei OpenAI im Strom `stream_options: { include_usage: true }`). Hat die Verwaltung ein Budget mit harter Grenze gesetzt und ist es erreicht, ruft Ablago Pakete mit Preis nicht mehr auf (Schnittstellen melden „KI-Funktionen pausiert bis …“, Ereignisse warten bis zum Monatsanfang).
 
 ### KI-Pakete und Mappentypen { #ki-pakete }
 
-Ein Paket, das **ins Netz darf** (`code.netz` oder eine Dienst-Adresse) und **Inhalte bekommt** (`rechte.lesen`, `rechte.dokumente` oder eine der Schnittstellen `dms:antworten`, `dms:erkennen`, `dms:klassifizieren`, `dms:uebersetzen`, `dms:vektoren`, `dms:texterkennung`, `dms:volltext`, `dms:umwandeln`, `dms:archivfassung` – oder ein Ereignis aus `INHALT_EREIGNISSE`, also jedes außer `sicherung.fertig` und `paket.einstellungen_geaendert`; neue Ereignisarten zählen von selbst dazu), ist ein **KI-Paket** (`istKiPaket` in `shared/src/pakete/schnittstellen.ts`, #796). Es bekommt nur Inhalte aus Mappentypen, die der Administrator für KI-Dienste zugelassen hat; neue Mappentypen – auch die eines Pakets – erst nach Zulassung. Für das Paket heißt das:
+Ein Paket, das **ins Netz darf** (`code.netz` oder eine Dienst-Adresse) und **Inhalte bekommt** (`rechte.lesen`, `rechte.dokumente` oder eine der Schnittstellen `dms:antworten`, `dms:erkennen`, `dms:klassifizieren`, `dms:uebersetzen`, `dms:vektoren`, `dms:texterkennung`, `dms:volltext`, `dms:umwandeln`, `dms:archivfassung` – oder ein Ereignis aus `INHALT_EREIGNISSE`, also jedes außer `sicherung.fertig` und `paket.einstellungen_geaendert`; neue Ereignisarten zählen von selbst dazu), ist ein **KI-Paket** (`istKiPaket` in `shared/src/pakete/schnittstellen.ts`, #796). Es bekommt nur Inhalte aus Mappentypen, die an Dienste im Netz gehen dürfen ([Was Ablago darf → Feinabstimmung](https://help.ablago.app/admin/aktuell/was-ablago-darf/#feinabstimmung)): bei neuen Installationen alle Bereiche außer den ausgenommenen, auch Mappentypen, die später dazukommen – auch die eines Pakets. Installationen von vor #1644 behalten ihre Liste; dort gehen neue Mappentypen erst nach Zulassung hinaus. Für das Paket heißt das:
 
 - Mappen und Dokumente gesperrter Typen gibt es für sein Dienstkonto nicht (404 bzw. nicht in Listen und Suche) – wie bei einem verwehrten Mappentyp.
 - Ereignisse und Aufträge dazu kommen nicht an; `volltext.fertig` der Nachberechnung (Vektoren) ebenso.
@@ -323,7 +323,7 @@ Seit Ablago 0.231 (#1034) kann ein Paket Felder seines Mappentyps **berechnen** 
 - Das Paket durchläuft **dieselben Prüfungen** wie jeder andere: Rechte (Schreibrecht auf den Typ, Regeln für die Rolle „Paket“), Formular (Feldart, Länge, Formate, Datumsgrenzen; 422), gleichzeitig bearbeiten (409) und alles, was ein Mappentyp sonst verlangt. Es schreibt nur in **seine** berechneten Felder; berechnete Felder anderer Pakete lehnt Ablago mit 400 ab – gewöhnliche Felder gehen mit dem Schreibrecht wie bisher.
 - Alle anderen Wege (Oberfläche, API-Schlüssel von Personen, andere Pakete, Automatisierungen, „Aus Dokument ausfüllen“, Erkennung) lehnt Ablago mit **400** ab, mit dem Namen des Pakets in der Meldung und `details.berechnet: [{ feld, label, paket, paketName }]`.
 - **Historie:** Ändert das Paket nur berechnete Felder, fasst Ablago das je Mappe und Kalendertag zu einem Eintrag zusammen („Berechnet vom Paket …“); je Feld bleibt der Wert vom Tagesbeginn als „vorher“. Das Ereignis `mappe.geaendert` kommt trotzdem jedes Mal. Rechne deshalb **nur bei Abweichung** und schreibe nichts, was schon so dasteht – sonst weckt jedes Schreiben andere Pakete und Automatisierungen.
-- **Nicht mehr berechnet:** Ohne Code oder ohne Schreibrecht auf den Typ (z. B. nach einem Update) bleibt der letzte Wert stehen und das Feld zeigt „nicht mehr berechnet“; der Administrator kann es freigeben. In `GET /typen` steht dazu am Mappentyp `berechnung: { <paket>: { name, aktiv } }`.
+- **Nicht mehr berechnet:** Ohne Code oder ohne Schreibrecht auf den Typ (z. B. nach einem Update) bleibt der letzte Wert stehen und das Feld zeigt „nicht mehr berechnet“; die Verwaltung kann es freigeben. In `GET /typen` steht dazu am Mappentyp `berechnung: { <paket>: { name, aktiv } }`.
 
 **Hinweise** (`code.rechte.schnittstellen: [dms:hinweise]`, braucht `schreiben`):
 
@@ -424,7 +424,7 @@ Antwort:          { "codes": [ { "art": "qr", "inhalt": "https://www.kba-online.
 
 ## Ausprobieren anbieten { #ausprobieren-anbieten }
 
-Mit `code.ausprobieren` zeigt Ablago bei deinem Paket den Reiter **Ausprobieren** (#1004): Der Administrator lädt eine Datei hoch, und dein Paket zeigt, was es damit tun würde – ohne etwas zu ändern.
+Mit `code.ausprobieren` zeigt Ablago bei deinem Paket den Reiter **Ausprobieren** (#1004): Die Verwaltung lädt eine Datei hoch, und dein Paket zeigt, was es damit tun würde – ohne etwas zu ändern.
 
 ```yaml
 code:
@@ -480,7 +480,7 @@ mappenaktionen:
 
 ```json
 { "aktion": "dms:mappenaktion", "mappenaktion": "bezahlt", "schritt": 1, "kennung": "…",
-  "mappe": { "id": "…", "typ": "rechnungen:rechnung", "titel": "…", "werte": { … }, "dokumente": [ … ] },
+  "mappe": { "id": "…", "typ": "rechnung_bestellung:rechnung", "titel": "…", "werte": { … }, "dokumente": [ … ] },
   "paket": { … }, "einstellungen": { … } }
 ```
 
@@ -918,7 +918,7 @@ code:
 ```
 
 - `code.archivfassung.typen`, `dms:archivfassung`, `datei.archivfassung` und `dokumente: lesen` gehören zusammen; fehlt eins, lehnen Ablago und `pruefen.py` das Paket ab. **PDF, JPEG und PNG sind erlaubt** (anders als bei `dms:umwandeln`).
-- `auswahl` (ersetzt `nur_scans`): je Art der Schlüssel einer Ja/Nein-Einstellung des Pakets. Der Kern bestimmt die Art je Dokument – bei PDFs an der Textebene (`voll` → `pdf_text`, `teilweise`/`keine` → `pdf_scan`), E-Mails sind `emails`, alle anderen Typen sind `bilder` – und meldet es nur, wenn die Einstellung **an** ist. Fehlt ein Schlüssel, ist die Art immer an. Abgewähltes steht am Dokument als „ausgelassen – laut Einstellung“ (kein Fehler); kreuzt der Administrator eine Art später an, meldet der Kern den Bestand nach.
+- `auswahl` (ersetzt `nur_scans`): je Art der Schlüssel einer Ja/Nein-Einstellung des Pakets. Der Kern bestimmt die Art je Dokument – bei PDFs an der Textebene (`voll` → `pdf_text`, `teilweise`/`keine` → `pdf_scan`), E-Mails sind `emails`, alle anderen Typen sind `bilder` – und meldet es nur, wenn die Einstellung **an** ist. Fehlt ein Schlüssel, ist die Art immer an. Abgewähltes steht am Dokument als „ausgelassen – laut Einstellung“ (kein Fehler); kreuzt die Verwaltung eine Art später an, meldet der Kern den Bestand nach.
 - Die Rückfrage bei der Installation zeigt „Archivfassung (PDF/A) ablegen – … (dms:archivfassung): PDF, JPEG, PNG, TIFF“. Andere Dateitypen bei einem Update heißen neu bestätigen; neue Dateitypen meldet der Kern für den Bestand.
 - **Zuständig** ist je Dateityp ein Paket – bei mehreren das erste nach Id.
 - **E-Mails** (seit 0.221.0, Art `emails`): `message/rfc822` (`.eml`) und `application/vnd.ms-outlook` (`.msg`); Dateien, die als `application/octet-stream` abgelegt sind, zählen nur mit der Endung `.eml` bzw. `.msg` im Namen – sonst bekommt ein Paket sie nie gemeldet, auch wenn es `application/octet-stream` in `typen` nennt. Ein Paket, das nur `message/rfc822` und `application/vnd.ms-outlook` nennt, ist auch für solche Dateien zuständig. Wer `emails` in `auswahl` nutzt, gibt `dms: ">=0.221.0"` an – ältere Versionen kennen die Art nicht und lehnen das Paket ab.
@@ -931,7 +931,7 @@ code:
 2. **Nicht gemeldet:** Dokumente ohne Quelle (andere Typen ohne Lesefassung), über 50 MB, solche mit Archivfassung (außer `neu`), **verschlüsselte PDFs** (Stand *keine* mit Grund am Dokument), PDFs, die **schon gültiges PDF/A** sind (das Original gilt als Archivfassung, keine zweite Datei) und Dokumente einer Art, die in `auswahl` abgewählt ist. Dieselbe Datei meldet der Kern höchstens alle 30 Minuten (außer `neu`).
 3. **Warten:** Bevor das Ereignis hinausgeht, steht der Stand „wartet“ in der Ablage – am Dokument „Archivfassung wird erstellt“. Die Anzeige zeigt bis dahin das Original.
 4. **Ablegen:** Das Paket liest die Quelle, die Wortpositionen und ggf. den Volltext und gibt das PDF/A mit `PUT /dokumente/{id}/archivfassung?sha256=…` zurück (Rohdaten mit `api_binaer`). Danach: Stand *fertig*, Eintrag in der Historie („PNG → PDF/A-2b (PDF/A 1.0.0)“), Anzeige der Archivfassung. Hat die Datei noch kein Vorschaubild (z. B. eine E-Mail), macht der Kern es aus der ersten Seite der Archivfassung (seit #1216; die Datei selbst und eine Lesefassung gehen vor) – ein eigenes Vorschaubild braucht dein Paket dafür nicht.
-5. **Ohne Archivfassung:** Endet der Aufruf mit Code `0` ohne Archivfassung, steht das `ergebnis` am Dokument („Archivfassung durch Paket *Name*: …“, *keine*); hat der Kern das PDF/A abgelehnt, steht der Grund der Ablehnung dort (*Fehler*), auch in Werkbank → Suche und Volltext → Archivfassung. Gibt der Läufer auf: *Fehler*.
+5. **Ohne Archivfassung:** Endet der Aufruf mit Code `0` ohne Archivfassung, steht das `ergebnis` am Dokument („Archivfassung durch Paket *Name*: …“, *keine*); hat der Kern das PDF/A abgelehnt, steht der Grund der Ablehnung dort (*Fehler*), auch in Werkbank → Pakete → Archivfassung (PDF/A). Gibt der Läufer auf: *Fehler*.
 
 **Mehrere Server, mindestens einmal:** Das Ereignis liegt im Ausgangskorb der Datenbank und kommt **mindestens einmal** – nach Fehlern, Neustarts oder Bestand und neuer Meldung auch zweimal. Erkenne eine Wiederholung am **`sha256`**: Gibt es für diese Datei schon deine Archivfassung (z. B. `GET /dokumente/{id}/archivfassung` → 200 mit deinem Paket und deiner Version im Kopf `x-dms-archivfassung`) und ist `neu` nicht gesetzt, antworte mit Code `0` („schon vorhanden“). Ein zweites `PUT` mit demselben Ergebnis schadet nicht – es ersetzt die vorhandene. Antwortet der Kern mit 409, hat das Dokument inzwischen eine andere Datei; dafür kommt ein eigenes Ereignis.
 
@@ -1063,7 +1063,7 @@ code:
     | `status` | `laeuft` (gern mit `bytes`, `gesamt`), `hochgeladen`, `geprueft`, `fehlgeschlagen` |
     | `pruefung` | bei `geprueft`: `pruefsumme` oder `stichprobe`; bei `hochgeladen`: `groesse` oder `keine` |
     | `grund` | verständlich, Pflicht bei `fehlgeschlagen` („Passwort falsch“, „Speicher voll“, „Prüfsumme am Ziel weicht ab“) |
-    | `endgueltig` | bei `fehlgeschlagen`: Eine Wiederholung hilft nicht – die Administratoren bekommen eine E-Mail. Vorübergehendes (Netz weg) meldest du besser als `laeuft` mit `grund`. |
+    | `endgueltig` | bei `fehlgeschlagen`: Eine Wiederholung hilft nicht – die Verwaltung bekommt eine E-Mail. Vorübergehendes (Netz weg) meldest du besser als `laeuft` mit `grund`. |
     | `ziel` | Ziel in Worten, ohne Zugangsdaten (der Kern entfernt `benutzer:passwort@` aus Adressen) |
 
     Ohne `extern` zählt der Rückgabewert: **2** heißt `fehlgeschlagen` und endgültig, ein anderer Fehler `laeuft` mit dem Text aus `dms.ergebnis` als `grund` – der Läufer wiederholt in beiden Fällen. Ein Erfolg ohne `extern` ändert den Stand nicht.
@@ -1143,7 +1143,7 @@ Das ist die ganze Änderung am Paketformat: ein neuer Wert für `code.rechte.sch
 
 ### Netz und Hinweis { #uebersetzen-netz }
 
-Ein Paket, das auf dem Gerät übersetzt (z. B. mit einem WebAssembly-Modell), braucht kein `code.netz`. Darf ein Paket ins Netz (feste Adresse in `code.netz` oder eine Dienst-Adresse als Einstellung, siehe [Im Manifest](#im-manifest)), nimmt Ablago es **nie automatisch**: Der Administrator wählt es unter **Werkbank → Sprachen → Inhalte übersetzen** und bestätigt den Datenabfluss. Dann steht an jeder Übersetzung und in Mein Konto, wohin der Text geht.
+Ein Paket, das auf dem Gerät übersetzt (z. B. mit einem WebAssembly-Modell), braucht kein `code.netz`. Darf ein Paket ins Netz (feste Adresse in `code.netz` oder eine Dienst-Adresse als Einstellung, siehe [Im Manifest](#im-manifest)), nimmt Ablago es **nie automatisch**: Die Verwaltung wählt es unter **Werkbank → Sprachen → Inhalte übersetzen** und bestätigt den Datenabfluss. Dann steht an jeder Übersetzung und in Mein Konto, wohin der Text geht.
 
 ### Ausprobieren { #uebersetzen-ausprobieren }
 
@@ -1151,7 +1151,7 @@ Ein kleines Test-Paket steht in `server/test/uebersetzung.test.ts`: ein WebAssem
 
 ## Einrichtung und Nachweise lesen { #einrichtung-und-nachweise }
 
-Ein Paket wie „Compliance“ hält eine Verfahrensdokumentation aktuell, ohne dass jemand Einstellungen abschreibt: Es liest den **Stand der Einrichtung** je Bereich und die **Nachweise eines Monats** als JSON (#1053). Was es lesen darf, hakt der Administrator je Bereich an (#1054, siehe unten); Passwörter und andere Geheimnisse sind nie enthalten (#1055).
+Ein Paket wie „Compliance“ hält eine Verfahrensdokumentation aktuell, ohne dass jemand Einstellungen abschreibt: Es liest den **Stand der Einrichtung** je Bereich und die **Nachweise eines Monats** als JSON (#1053). Was es lesen darf, hakt die Verwaltung je Bereich an (#1054, siehe unten); Passwörter und andere Geheimnisse sind nie enthalten (#1055).
 
 ### Bereiche { #einrichtung-bereiche }
 
@@ -1196,7 +1196,7 @@ code:
 
 - **Nur ohne Netz:** Mit `code.netz` oder einer Dienst-Adresse lehnt die Paketprüfung beide Rechte ab – die Daten sind eine Landkarte der Sicherheit des Hauses (Ergänzung Sicherheit).
 - **Nachweise** gibt es für `belegeingang`, `zugang`, `betrieb`, `sicherung`, `unveraenderbarkeit` und `datenschutz`.
-- **Freigabe:** Die Installation gibt noch nichts frei. Der Administrator hakt in den Einstellungen des Pakets je Bereich an – Vorgabe nichts, auch für Bereiche, die ein Update neu anfragt. Anhaken darf nur, wer den Bereich verwaltet; `zugang` und alle Nachweise nur mit Gesamter Verwaltung. Wirksam ist bei **jedem** Abruf die Schnittmenge aus Haken und den Verwaltungsrechten der Person, die zuletzt gespeichert hat. Rechne also jederzeit mit 403.
+- **Freigabe:** Die Installation gibt noch nichts frei. Die Verwaltung hakt in den Einstellungen des Pakets je Bereich an – Vorgabe nichts, auch für Bereiche, die ein Update neu anfragt. Anhaken darf nur, wer den Bereich verwaltet; `zugang` und alle Nachweise nur mit Gesamter Verwaltung. Wirksam ist bei **jedem** Abruf die Schnittmenge aus Haken und den Verwaltungsrechten der Person, die zuletzt gespeichert hat. Rechne also jederzeit mit 403.
 - **Nur über das Dienstkonto:** Personen und ihre API-Schlüssel bekommen 403. Schreiben in die Einrichtung geht mit diesen Rechten nie.
 
 ### Endpunkte { #einrichtung-endpunkte }
@@ -1240,7 +1240,7 @@ So sieht die Antwort von `POST /api/v1/typen/{id}/vorschlaege` aus (unter `vorsc
 
 ### Erkennung als Paket (`dms:erkennen`)
 
-Seit 0.125.0 (#511) kann ein Paket mit dem Recht `dms:erkennen` die Erkennung für **Aus Dokument ausfüllen** übernehmen, wenn der Administrator es wählt (Werkbank als Standard oder am Mappentyp). Es braucht keine Rechte an Mappen oder Dokumenten:
+Seit 0.125.0 (#511) kann ein Paket mit dem Recht `dms:erkennen` die Erkennung für **Aus Dokument ausfüllen** übernehmen, wenn die Verwaltung es wählt (Werkbank als Standard oder am Mappentyp). Es braucht keine Rechte an Mappen oder Dokumenten:
 
 ```yaml
 dms: ">=0.125.0"
@@ -1286,7 +1286,7 @@ code:
     schnittstellen: ["dms:klassifizieren"]
 ```
 
-**Wann Ablago fragt:** ein Paket **mit Netz** nur, wenn der Administrator es als Standard für *Aus Dokument ausfüllen* gewählt und den Datenabfluss bestätigt hat; ein Paket **ohne Netz** immer. Ein Paket mit Netz ist ein [KI-Paket](#ki-pakete). Liegt ein Dokument in einem Mappentyp, der nicht für KI-Dienste zugelassen ist, ruft Ablago dafür **kein Paket mit Netz** auf; ein Paket ohne Netz sperrt diese Einstellung nie (#1635, dieselbe Regel wie auf allen Wegen).
+**Wann Ablago fragt:** ein Paket **mit Netz** nur, wenn die Verwaltung es als Standard für *Aus Dokument ausfüllen* gewählt und den Datenabfluss bestätigt hat; ein Paket **ohne Netz** immer. Ein Paket mit Netz ist ein [KI-Paket](#ki-pakete). Liegt ein Dokument in einem Mappentyp, der nicht an Dienste im Netz gehen darf, ruft Ablago dafür **kein Paket mit Netz** auf; ein Paket ohne Netz sperrt diese Einstellung nie (#1635, dieselbe Regel wie auf allen Wegen).
 
 **Aufruf:** `dms_aktion` mit
 

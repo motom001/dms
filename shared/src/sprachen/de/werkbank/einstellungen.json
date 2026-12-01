@@ -113,7 +113,7 @@
   "anmeldeschutz.selbst-noch-ohne-zwei": "Selbst noch ohne Zwei-Faktor-Anmeldung",
   "anmeldeschutz.naechsten-anmeldung": "nächsten Anmeldung",
   "anmeldeschutz.dms-zweifaktor-zuruecksetzen": "dms zweifaktor-zuruecksetzen",
-  "anmeldeschutz.du-hast-die-zwei": "Du hast die Zwei-Faktor-Anmeldung selbst noch nicht eingerichtet. Schreibst du sie vor, arbeitest du jetzt weiter – richtest sie aber bei deiner {b} ein, bevor es weitergeht. Ohne Handy hilft dann nur noch ein anderer Administrator oder {code}.",
+  "anmeldeschutz.du-hast-die-zwei": "Du hast die Zwei-Faktor-Anmeldung selbst noch nicht eingerichtet. Schreibst du sie vor, arbeitest du jetzt weiter – richtest sie aber bei deiner {b} ein, bevor es weitergeht. Ohne Handy hilft dann nur noch eine andere Person mit Verwaltungsrecht oder {code}.",
   "anmeldeschutz.trotzdem-vorschreiben": "Trotzdem vorschreiben",
   "anmeldeschutz.jetzt-einrichten": "Jetzt einrichten",
   "anmeldeschutz.zwei-faktor-anmeldung": "Zwei-Faktor-Anmeldung",

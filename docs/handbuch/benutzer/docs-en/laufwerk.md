@@ -3,7 +3,7 @@
 You prefer working with Explorer, Finder or the Files app? Then connect Ablago's Library as a **network drive**. You browse through views, folders and tabs like folders, open documents with any program and put new post simply into it – by dragging or "Save as".
 
 !!! note "Have it switched on first"
-    The network drive is initially **switched off** in Ablago; your administrator switches it on in the workbench. Once it is on, you'll find everything you need yourself: click your name at the top right → **My account** → **Drive**. If it is off, this area doesn't exist.
+    The network drive is initially **switched off** in Ablago; whoever administers your Ablago switches it on in the workbench. Once it is on, you'll find everything you need yourself: click your name at the top right → **My account** → **Drive**. If it is off, this area doesn't exist.
 
 ## What you need {#was-du-brauchst}
 
@@ -33,7 +33,7 @@ Under **My account → Drive** (click your name at the top right → **My accoun
 The drive appears under **This PC**.
 
 !!! info "Only via HTTPS"
-    Windows only connects with sign-in via an address with `https://`. If the connection doesn't work, ask your administrator. Windows doesn't download files over **50 MB** without a change in the registry – open large files in the browser then.
+    Windows only connects with sign-in via an address with `https://`. If the connection doesn't work, ask whoever administers your Ablago. Windows doesn't download files over **50 MB** without a change in the registry – open large files in the browser then.
 
 ## Mac (Finder)
 
@@ -48,7 +48,7 @@ The drive appears on the left in the sidebar under **Locations**. With the **+**
 !!! warning "The Files app cannot do WebDAV"
     Under **Browse → … → Connect to Server** the Files app only connects to **SMB** shares, not to WebDAV. The address with `/webdav/` does not work there. There are two ways:
 
-**Just filing post – on your home network via SMB to the intake folder.** If your administrator has set up the [intake folder](https://help.ablago.app/admin/aktuell/en/eingangsordner/), there is a folder named after your e-mail address, e.g. `eingang/lena@example.org/`. Connect to it via SMB:
+**Just filing post – on your home network via SMB to the intake folder.** If whoever administers your Ablago has set up the [intake folder](https://help.ablago.app/admin/aktuell/en/eingangsordner/), there is a folder named after your e-mail address, e.g. `eingang/lena@example.org/`. Connect to it via SMB:
 
 1. Open the app **Files**, tap **Browse** at the bottom, **…** at the top right and then **Connect to Server**.
 2. Enter your NAS's address, e.g. `smb://nas.example.org`, tap **Connect** and sign in with your account **on the NAS** (not with the Ablago key).
@@ -87,7 +87,7 @@ The folder names follow the language of your Library; the example above shows a 
 
 A double click opens the document with the matching program. This only works for folders you may also **export** (like downloading, exporting and sending by email) – otherwise Ablago refuses, and your program reports an error. In the browser you can still view such documents.
 
-PDFs usually come out of the network drive with a small footer "From Ablago" and the date – so a printed or forwarded sheet shows where it comes from. If a folder type requires a stamp, all its files carry this stamp; images then come as PDF. The original in Ablago always stays unchanged. What exactly is stamped is set by your administrator.
+PDFs usually come out of the network drive with a small footer "From Ablago" and the date – so a printed or forwarded sheet shows where it comes from. If a folder type requires a stamp, all its files carry this stamp; images then come as PDF. The original in Ablago always stays unchanged. What exactly is stamped is set by whoever administers your Ablago.
 
 ## Filing files {#dateien-ablegen}
 
@@ -96,7 +96,7 @@ PDFs usually come out of the network drive with a small footer "From Ablago" and
 - Nothing can be put directly into a folder, into a view or under "Filing", and new folders aren't possible.
 - **Deleting, renaming and moving** don't work via the network drive (yet). You do that in the browser.
 - **Stamped documents** cannot be overwritten via the network drive – otherwise the stamp would come back as a new version. Save your change under a new name or upload the new version in the browser. Folders whose type requires a stamp are completely read-only in the network drive.
-- If your administrator has set the network drive to **read only**, you can't file anything at all; Explorer and Finder then report "Access denied" or show the drive as read-only.
+- If whoever administers your Ablago has set the network drive to **read only**, you can't file anything at all; Explorer and Finder then report "Access denied" or show the drive as read-only.
 - Files like `desktop.ini`, `Thumbs.db` or `.DS_Store`, which Windows and macOS create themselves, are silently accepted and thrown away by Ablago.
 
 ## If something doesn't work {#wenn-etwas-nicht-klappt}

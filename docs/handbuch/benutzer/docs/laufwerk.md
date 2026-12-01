@@ -3,7 +3,7 @@
 Du arbeitest lieber mit dem Explorer, dem Finder oder der Dateien-App? Dann binde die Ablage von Ablago als **Laufwerk** ein. Du blätterst durch Ansichten, Mappen und Register wie durch Ordner, öffnest Dokumente mit jedem Programm und legst neue Post einfach hinein – per Ziehen oder „Sichern unter“.
 
 !!! note "Erst einschalten lassen"
-    Das Laufwerk ist in Ablago zunächst **ausgeschaltet**; dein Administrator schaltet es in der Werkbank ein. Ist es eingeschaltet, findest du alles Nötige selbst: Klick oben rechts auf deinen Namen → **Mein Konto** → **Laufwerk**. Ist es aus, gibt es diesen Bereich nicht.
+    Das Laufwerk ist in Ablago zunächst **ausgeschaltet**; wer Ablago verwaltet, schaltet es in der Werkbank ein. Ist es eingeschaltet, findest du alles Nötige selbst: Klick oben rechts auf deinen Namen → **Mein Konto** → **Laufwerk**. Ist es aus, gibt es diesen Bereich nicht.
 
 ## Was du brauchst
 
@@ -33,7 +33,7 @@ Unter **Mein Konto → Laufwerk** (Klick oben rechts auf deinen Namen → **Mein
 Das Laufwerk erscheint unter **Dieser PC**.
 
 !!! info "Nur über HTTPS"
-    Windows verbindet sich mit Anmeldung nur über eine Adresse mit `https://`. Klappt die Verbindung nicht, frag deinen Administrator. Dateien über **50 MB** lädt Windows ohne eine Änderung in der Registry nicht herunter – öffne große Dateien dann im Browser.
+    Windows verbindet sich mit Anmeldung nur über eine Adresse mit `https://`. Klappt die Verbindung nicht, frag, wer Ablago verwaltet. Dateien über **50 MB** lädt Windows ohne eine Änderung in der Registry nicht herunter – öffne große Dateien dann im Browser.
 
 ## Mac (Finder)
 
@@ -48,7 +48,7 @@ Das Laufwerk erscheint links in der Seitenleiste unter **Orte**. Mit dem **+** i
 !!! warning "Die Dateien-App kann kein WebDAV"
     Unter **Durchsuchen → … → Mit Server verbinden** verbindet sich die Dateien-App nur mit **SMB**-Freigaben, nicht mit WebDAV. Die Adresse mit `/webdav/` funktioniert dort nicht. Es gibt zwei Wege:
 
-**Nur Post ablegen – im Heimnetz per SMB auf den Eingangsordner.** Hat dein Administrator den [Eingangsordner](https://help.ablago.app/admin/aktuell/eingangsordner/) eingerichtet, gibt es dort einen Ordner mit deiner E-Mail-Adresse, z. B. `eingang/lena@example.org/`. Diesen verbindest du per SMB:
+**Nur Post ablegen – im Heimnetz per SMB auf den Eingangsordner.** Ist der [Eingangsordner](https://help.ablago.app/admin/aktuell/eingangsordner/) eingerichtet, gibt es dort einen Ordner mit deiner E-Mail-Adresse, z. B. `eingang/lena@example.org/`. Diesen verbindest du per SMB:
 
 1. Öffne die App **Dateien**, tippe unten auf **Durchsuchen**, oben rechts auf **…** und dann auf **Mit Server verbinden**.
 2. Trage die Adresse deines NAS ein, z. B. `smb://nas.example.org`, tippe auf **Verbinden** und melde dich mit deinem Konto **am NAS** an (nicht mit dem Ablago-Schlüssel).
@@ -85,7 +85,7 @@ Ablage/
 
 Doppelklick öffnet das Dokument mit dem passenden Programm. Das geht nur bei Mappen, die du auch **exportieren** darfst (wie Herunterladen, Export und Versenden per E-Mail) – sonst lehnt das Ablago ab, und dein Programm meldet einen Fehler. Im Browser kannst du solche Dokumente weiterhin ansehen.
 
-PDFs kommen über das Laufwerk meist mit einer kleinen Fußzeile „Aus Ablago“ und dem Datum heraus – so sieht man einem ausgedruckten oder weitergeschickten Blatt an, woher es stammt. Verlangt ein Mappentyp einen Stempel, tragen alle seine Dateien diesen Stempel; Bilder kommen dann als PDF. Das Original in Ablago bleibt immer unverändert. Was genau gestempelt wird, legt dein Administrator fest.
+PDFs kommen über das Laufwerk meist mit einer kleinen Fußzeile „Aus Ablago“ und dem Datum heraus – so sieht man einem ausgedruckten oder weitergeschickten Blatt an, woher es stammt. Verlangt ein Mappentyp einen Stempel, tragen alle seine Dateien diesen Stempel; Bilder kommen dann als PDF. Das Original in Ablago bleibt immer unverändert. Was genau gestempelt wird, ist in der Werkbank eingestellt.
 
 ## Dateien ablegen
 
@@ -94,7 +94,7 @@ PDFs kommen über das Laufwerk meist mit einer kleinen Fußzeile „Aus Ablago�
 - Direkt in eine Mappe, in eine Ansicht oder unter „Ablage“ lässt sich nichts legen, und neue Ordner gehen nicht.
 - **Löschen, Umbenennen und Verschieben** gehen über das Laufwerk (noch) nicht. Das machst du im Browser.
 - **Gestempelte Dokumente** lassen sich über das Laufwerk nicht überschreiben – sonst käme der Stempel als neue Version zurück. Speichere deine Änderung unter einem neuen Namen oder lade die neue Version im Browser hoch. Mappen, deren Typ einen Stempel verlangt, sind im Laufwerk ganz schreibgeschützt.
-- Hat dein Administrator das Laufwerk auf **nur lesend** gestellt, kannst du gar nichts ablegen; Explorer und Finder melden dann „Zugriff verweigert“ bzw. zeigen das Laufwerk schreibgeschützt.
+- Ist das Laufwerk auf **nur lesend** gestellt, kannst du gar nichts ablegen; Explorer und Finder melden dann „Zugriff verweigert“ bzw. zeigen das Laufwerk schreibgeschützt.
 - Dateien wie `desktop.ini`, `Thumbs.db` oder `.DS_Store`, die Windows und macOS selbst anlegen, nimmt Ablago still an und wirft sie weg.
 
 ## Wenn etwas nicht klappt

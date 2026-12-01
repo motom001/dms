@@ -135,7 +135,7 @@ pip install -r docs/handbuch/requirements.txt   # dieselben Versionen wie CI und
 mkdocs serve -f docs/handbuch/benutzer/mkdocs.yml
 ```
 
-Die Bilder (`bilder/*.png`) entstehen in der CI mit `docs/handbuch/screenshots/aufnehmen.mjs` und liegen nicht im Repository. Lokal fehlen sie deshalb; die Warnungen dazu kannst du ignorieren.
+Die Bilder (`bilder/*.png`) entstehen in der CI mit `docs/handbuch/screenshots/aufnehmen.mjs` und liegen nicht im Repository. Sie entstehen im Fenster 1536 × 864 mit doppelter Schärfe; `werkzeuge/bild_gross_hook.py` zeigt sie im Handbuch textbreit und öffnet sie auf Klick groß. Lokal fehlen sie; die Warnungen dazu kannst du ignorieren.
 
 ### Offline-Hilfe im Image
 

@@ -19,6 +19,7 @@ import {
   type KatalogVersion,
 } from '../../../../shared/src/pakete';
 import { archivAusPaket } from '../../../../shared/src/archiv';
+import { feldHerkunft } from '../../../../shared/src/feldherkunft';
 import { hauptpaket, istOffiziellerHerausgeber, typKennung } from '../../../../shared/src/kennungen';
 import { einstellungsAenderung } from '../../../../shared/src/paketeinstellungen';
 import { t } from '../../sprache/sprache';
@@ -45,7 +46,7 @@ import {
 import { freierName, gleicheQuelle, installierteErsetzt, offiziellBelegt, paketFelderAus, uebernahmePlan, vertrauen } from './hilfen';
 import { log } from './optionen';
 import { type AbhaengigkeitPlan, type SichtPlan, type TypPlan, type Vorschau } from './plan';
-import { genutzteOptionen, planeTypUpdate } from './typ-update';
+import { genutzteOptionen, ohneFremdeFelder, planeTypUpdate } from './typ-update';
 import { problem, type PlanLauf, type PlanMehr, type TypIdVon, type Uebernahme } from './planen-lauf';
 import {
   abschnitteNeu,
@@ -339,12 +340,16 @@ export abstract class PaketPlanSchritte extends PaketVorschauTeile {
   }
 
   /** Vorhandener Typ (Update): was neu dazukommt, und Angaben im alten Textfeld, die ein Verweis übernimmt (#534). */
-  private async vorhandenerTypPlan(l: PlanLauf, paketTyp: PaketTyp, vorhanden: Mappentyp, dmsSchluessel: string): Promise<TypPlan> {
+  private async vorhandenerTypPlan(l: PlanLauf, roh: PaketTyp, vorhanden: Mappentyp, dmsSchluessel: string): Promise<TypPlan> {
+    const stand = l.ich?.typStand?.[vorhanden.id];
+    // Konfliktprüfung (#1760): Felder, die schon einem anderen Paket gehören oder selbst angelegt sind, fasst das Update nicht an.
+    const { paketTyp, fremd } = ohneFremdeFelder(roh, vorhanden, stand);
+    const herkunft = fremd.size ? feldHerkunft(vorhanden, l.installierte) : undefined;
     // Änderungen an Vorhandenem (#1658): je Teil gegen den Paketstand; entfallende Felder mit der Zahl der Mappen mit Wert.
     const upd = planeTypUpdate({
       paketTyp,
       aktuell: vorhanden,
-      stand: l.ich?.typStand?.[vorhanden.id],
+      stand,
       umbenennen: umbenennenIn(l.paket, paketTyp.schluessel),
       belegung: await this.d.kern.repo.belegung(vorhanden.id),
       genutzt: await genutzteOptionen(paketTyp, vorhanden, () => this.d.mappen.listeMappen(vorhanden.id)),
@@ -354,7 +359,7 @@ export abstract class PaketPlanSchritte extends PaketVorschauTeile {
       schluessel: paketTyp.schluessel,
       dmsSchluessel,
       name: vorhanden.name,
-      felder: paketTyp.felder.length,
+      felder: roh.felder.length,
       vorhanden: true,
       neueFelder: paketTyp.felder.filter((f) => !vorhanden.felder.some((g) => g.key === f.key)).map((f) => f.label),
       neueRegister: paketTyp.register.filter((r) => !vorhanden.register.some((g) => g.key === r.key)).map((r) => r.name),
@@ -370,6 +375,13 @@ export abstract class PaketPlanSchritte extends PaketVorschauTeile {
       ),
       ...(upd.aenderungen.length ? { aenderungen: upd.aenderungen } : {}),
       ...(upd.entfaellt.length ? { entfaellt: upd.entfaellt } : {}),
+      ...(fremd.size
+        ? {
+            fremdeFelder: vorhanden.felder
+              .filter((f) => fremd.has(f.key))
+              .map((f) => ({ key: f.key, label: f.label, herkunft: herkunft?.[f.key] ?? { art: 'selbst' as const } })),
+          }
+        : {}),
       konflikt: null,
       vorschlag: null,
     };

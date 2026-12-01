@@ -55,7 +55,7 @@ It also follows that:
 
 ## Target groups on issues { #zielgruppen-an-issues }
 
-Every issue gets one or more **labels with the target group's name** (the labels are German): `Einsteiger-Familie` (beginner family), `Familienmitglied` (family member), `Haushalts-Admin` (household admin), `Für die Eltern sorgen` (looking after parents), `Vermieter` (landlord), `Selbständige` (self-employed), `Kleinbetrieb` (small business), `Mittelstand` (mid-sized company), `Großunternehmen` (large enterprise). When you submit a request, state who it is for. The maintainer sets the labels.
+Every issue gets one or more **labels with the target group's name** (the labels are German): `Einsteiger-Familie` (beginner family), `Familienmitglied` (family member), `Haushalts-Admin` (household admin), `Für die Eltern sorgen` (looking after parents), `Vermieter` (landlord), `Selbständige` (self-employed), `Kleinbetrieb` (small business), `Mittelstand` (mid-sized company), `Großunternehmen` (large enterprise). In addition, `Entwickler` (developers) marks anything that mainly concerns developers (API, package format, contributing to the project). The labels are the same in all Ablago repositories. When you submit a request, state who it is for. The maintainer sets the labels.
 
 ## The personas { #die-personas }
 

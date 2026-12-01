@@ -55,7 +55,7 @@ Daraus folgt außerdem:
 
 ## Zielgruppen an Issues
 
-Jedes Issue bekommt ein oder mehrere **Labels mit dem Namen der Zielgruppe**: `Einsteiger-Familie`, `Familienmitglied`, `Haushalts-Admin`, `Für die Eltern sorgen`, `Vermieter`, `Selbständige`, `Kleinbetrieb`, `Mittelstand`, `Großunternehmen`. Wenn du einen Wunsch einreichst, schreib dazu, für wen er ist. Die Labels setzt der Maintainer.
+Jedes Issue bekommt ein oder mehrere **Labels mit dem Namen der Zielgruppe**: `Einsteiger-Familie`, `Familienmitglied`, `Haushalts-Admin`, `Für die Eltern sorgen`, `Vermieter`, `Selbständige`, `Kleinbetrieb`, `Mittelstand`, `Großunternehmen`. Dazu kommt `Entwickler` für alles, was vor allem Entwicklerinnen und Entwickler betrifft (API, Paketformat, Mitarbeit am Projekt). Die Labels heißen in allen Repositories von Ablago gleich. Wenn du einen Wunsch einreichst, schreib dazu, für wen er ist. Die Labels setzt der Maintainer.
 
 ## Die Personas
 

@@ -36,15 +36,15 @@ My account has five areas on the left (on a smartphone as buttons at the top):
 
 - **Name** – this is how you appear under "created by" and "last changed by" – and as the title of your user folder.
 - **Email address** – you sign in with it. To change it you need your current password. If Ablago sends emails, the previous address gets a notice – so if someone else changed the address, you'll notice.
-- <span id="sprache"></span>**Language** – in which language Ablago talks to you: interface, messages and emails to you. **Like the library** follows the language the administrator has set for everyone. You can choose from the languages they have allowed. The page reloads after the change. For machine-translated languages there is a notice with a link to how you can contribute improvements. Dates and numbers follow the language.
+- <span id="sprache"></span>**Language** – in which language Ablago talks to you: interface, messages and emails to you. **Like the library** follows the language whoever administers Ablago has set for everyone. You can choose from the languages they have allowed. The page reloads after the change. For machine-translated languages there is a notice with a link to how you can contribute improvements. Dates and numbers follow the language.
 - <span id="ubersetzung-anzeigen"></span>**Offer "Show translation"** – only exists if your library has a translation package. When the switch is on, you see the button [Show translation](mappen.md#inhalte-ubersetzen) on long texts, notes and full texts; when it is off, you don't. Below it you can read what translates and whether the text leaves your library's device for this.
 
 #### My data { #meine-daten }
 
 Your Ablago runs at your home or in your business, not at a cloud provider, and it sends no usage data – not even anonymous data. What it stores about you is your account, the folders and documents you and others create, and who changed what when.
 
-- **A copy of your data** you get yourself under [Export my data](#meine-daten-exportieren) – if the administrator has switched it on. Otherwise, ask them for information about your data.
-- **If something should be deleted** – or you want to know what else is stored about you –, ask the administrator of your Ablago. They can delete folders that you yourself may not delete. Some things must be kept for a while (e.g. invoices); they then stay locked until the period has expired. Your account is not deleted but deactivated once you have used it – your name stays with what you created.
+- **A copy of your data** you get yourself under [Export my data](#meine-daten-exportieren) – if whoever administers Ablago has switched it on. Otherwise, ask them for information about your data.
+- **If something should be deleted** – or you want to know what else is stored about you –, ask whoever administers your Ablago. They can delete folders that you yourself may not delete. Some things must be kept for a while (e.g. invoices); they then stay locked until the period has expired. Your account is not deleted but deactivated once you have used it – your name stays with what you created.
 
 #### Export my data { #meine-daten-exportieren }
 
@@ -54,13 +54,13 @@ Under **Account → Export my data** you get a copy of everything you may see �
 - your own tasks, reminders, favourites and what you put in the bin,
 - your own user account (without password).
 
-What belongs to the whole household – deletion log, synonyms for the search, automations – is only in the administrator's full export. If a folder links to one you may not read, it says "Folder not visible" instead of the title.
+What belongs to the whole household – deletion log, synonyms for the search, automations – is only in the administration's full export. If a folder links to one you may not read, it says "Folder not visible" instead of the title.
 
-**The export is unencrypted** – keep the file safe. Password fields are only included if you may see them and explicitly confirm it; they are then in plain text in the file `passwoerter.csv`. With passwords, Ablago asks once more for your password (and code) or a [passkey](#passkeys) before starting and before downloading if you signed in more than ten minutes ago. The export runs in the background; when it's ready, you download it as a ZIP. There is only ever your latest export – a new one replaces the old one. **After downloading it is deleted**, at the latest after 7 days; until when it is available is shown next to the button. If you need it longer, keep the ZIP file. While someone is [working in your name](#in-deinem-namen), no export can be started and none with passwords downloaded. **The personal export is off by default**; the administrator switches it on in the Workbench. While it is off, you see a note here instead of the button – you then get information about your data from the administrator.
+**The export is unencrypted** – keep the file safe. Password fields are only included if you may see them and explicitly confirm it; they are then in plain text in the file `passwoerter.csv`. With passwords, Ablago asks once more for your password (and code) or a [passkey](#passkeys) before starting and before downloading if you signed in more than ten minutes ago. The export runs in the background; when it's ready, you download it as a ZIP. There is only ever your latest export – a new one replaces the old one. **After downloading it is deleted**, at the latest after 7 days; until when it is available is shown next to the button. If you need it longer, keep the ZIP file. While someone is [working in your name](#in-deinem-namen), no export can be started and none with passwords downloaded. **The personal export is off by default**; whoever administers Ablago switches it on in the Workbench. While it is off, you see a note here instead of the button – you then get information about your data from whoever administers Ablago.
 
 ### My permissions { #meine-rechte }
 
-At the bottom of the area *Account*, below name and email address, it says what you may do per folder type: **create, read, edit, delete** and **see passwords** – each with "yes", "no" or "depends on the folder". "Depends on the folder" means: it depends on the individual folder, for example on whether you are responsible there or have a task on it. The permissions are set by an administrator; more under [What you may see and change](mappen.md#was-du-sehen-und-andern-darfst).
+At the bottom of the area *Account*, below name and email address, it says what you may do per folder type: **create, read, edit, delete** and **see passwords** – each with "yes", "no" or "depends on the folder". "Depends on the folder" means: it depends on the individual folder, for example on whether you are responsible there or have a task on it. The permissions are set by whoever administers Ablago; more under [What you may see and change](mappen.md#was-du-sehen-und-andern-darfst).
 
 ![My permissions](bilder/meine-rechte.png){ loading=lazy }
 
@@ -83,7 +83,7 @@ At the bottom of the area *Account*, below name and email address, it says what 
     You create a key **read only** or **read and write** only with confirmation: if you signed in more than ten minutes ago, Ablago asks once more for your password (and code) or a [passkey](#passkeys). The same applies when a key gets **more** – a higher permission, the tick **Read passwords**, or a later expiry or none at all. **Counters only** needs no confirmation. For every new key **read only** or **read and write** you get an email.
 
     How to connect, for example, a Homey Pro with it is described under [Connecting Ablago to home automation](hausautomatisierung.md); the [Administrator manual](https://help.ablago.app/admin/aktuell/en/api/#zaehler) describes the technology.
-- <span id="papierkorb"></span>**Bin** – **Empty when signing out** deletes your deleted folders permanently as soon as you sign out. When the switch is off, they stay in the [Bin](ablage.md#papierkorb) for as long as the administrator has set.
+- <span id="papierkorb"></span>**Bin** – **Empty when signing out** deletes your deleted folders permanently as soon as you sign out. When the switch is off, they stay in the [Bin](ablage.md#papierkorb) for as long as whoever administers Ablago has set.
 
 !!! note "Signing in with your company account"
     If the sign-in page has a button like **Sign in with company account**, you sign in through it with the account of your company or your sign-in service. You then don't need your Ablago password; the provider manages password and sign-out. It sees when you sign in – it doesn't see your paperwork.
@@ -130,14 +130,14 @@ If you signed in more than ten minutes ago, Ablago asks once more for your passw
 
 From now on you sign in with password **and** code – or, if you have a [passkey](#passkeys), with the passkey alone. If your phone isn't at hand, click **Use recovery code** when signing in; each code only works once. When they run low, **New recovery codes** creates fresh ones (the old ones then no longer work). **Switch off** switches two-factor sign-in off again; you confirm both with your password, and before switching off Ablago also asks once more.
 
-A link to reset the password also asks for the code afterwards. Lost your phone and no codes left? Then an administrator resets two-factor sign-in for your user.
+A link to reset the password also asks for the code afterwards. Lost your phone and no codes left? Then whoever administers Ablago resets two-factor sign-in for your user.
 
 !!! note "Required"
-    An administrator can require it for your system role (administrator or member). Then you set it up after signing in before you can continue, and you can't switch it off yourself. A [passkey](#passkeys) fulfils the requirement as well: instead of the app you can add a passkey; it is then needed as a second step when signing in with a password. With a passkey you may switch off the code app again – but you can only remove the last passkey once there is a new one or the code app is set up.
+    Whoever administers Ablago can require it – separately for everyone who may administer Ablago and for everyone else. Then you set it up after signing in before you can continue, and you can't switch it off yourself. A [passkey](#passkeys) fulfils the requirement as well: instead of the app you can add a passkey; it is then needed as a second step when signing in with a password. With a passkey you may switch off the code app again – but you can only remove the last passkey once there is a new one or the code app is set up.
 
 ### Appearance { #darstellung }
 
-- **Design** – how Ablago looks for you. **Default** follows the design the administrator has set. Applies to your account on all devices.
+- **Design** – how Ablago looks for you. **Default** follows the design whoever administers Ablago has set. Applies to your account on all devices.
 - **Font size on this device** – small, normal or large. Only applies to the device you are sitting at; on your smartphone you can choose a different size than on your PC. Before the first [tour](entdecken.md#rundgang) on a device, Ablago asks about it once.
 - <span id="startseite"></span>**Home page** – **Start with the home page** switches the [home page](startseite.md) on or off; without it you go directly to *To do* after signing in. **Fourth tile** chooses what appears next to To do, New post and Next date: your favourites or a view. **Tip of the day** switches the dot on the [assistant](assistent.md#tipps) for the [tip of the day](entdecken.md#tipps) on or off.
 - <span id="geaenderte"></span>**Changed folders** – **Highlight changed favourites and own folders in lists** (default: on) puts a dot in front of the title until you open the folder. What's behind it is described under [Favourites as a subscription](ablage.md#favoriten-als-abo).
@@ -152,11 +152,11 @@ A link to reset the password also asks for the code afterwards. Lost your phone 
 <span id="benachrichtigungen-und-ablage"></span>
 
 - **Tasks** – folders with open [tasks](eingang.md) for you appear under "To do". In addition, Ablago sends you the **Daily summary** by email as long as you have some. **Daily summary of my tasks by email** unsubscribes or subscribes again. It contains folder titles and links, no documents, and goes via your Library's mail server. Below that you choose:
-    - **Time** – in 15-minute steps; *Default* is the time the administrator has set.
+    - **Time** – in 15-minute steps; *Default* is the time whoever administers Ablago has set.
     - **Weekdays** – default Monday to Friday. Without a weekday, no summary comes.
-    - **Not on public holidays** – on public holidays of the region the administrator has chosen, none comes (default: on). Without a region, the tick is greyed out.
+    - **Not on public holidays** – on public holidays of the region whoever administers Ablago has chosen, none comes (default: on). Without a region, the tick is greyed out.
 
-- **Favourites** – **Notify me of changes to my favourites** (default: on); highlighting changed folders is under [Appearance](#geaenderte). What's behind it is described under [Favourites as a subscription](ablage.md#favoriten-als-abo). If an administrator has switched off the notification for your role, a notice appears here instead of the first switch. Below it, **When a favourite is mentioned**: *right away* (a task), *in the daily summary* (default) or *never* – see [Mentioning folders](zusammenarbeit.md#mappen-erwahnen).
+- **Favourites** – **Notify me of changes to my favourites** (default: on); highlighting changed folders is under [Appearance](#geaenderte). What's behind it is described under [Favourites as a subscription](ablage.md#favoriten-als-abo). If whoever administers Ablago has switched off the notification for your role, a notice appears here instead of the first switch. Below it, **When a favourite is mentioned**: *right away* (a task), *in the daily summary* (default) or *never* – see [Mentioning folders](zusammenarbeit.md#mappen-erwahnen).
 
 ![My account → Notifications](bilder/profil-benachrichtigungen.png){ loading=lazy }
 
@@ -169,7 +169,7 @@ So that nothing is left lying during your holiday, you enter a **Stand-in** unde
 - **Give all open tasks to ‹stand-in›** also hands over the existing ones. After your return they stay with the stand-in.
 - If you switch the absence on and still have open tasks, a notice reminds you: new tasks go to the stand-in, the existing ones stay with you until you pass them on.
 - Your stand-in gets a notice under "To do" ("You have been entered as stand-in for …"). Absent people don't get a daily summary.
-- An administrator can also enter your absence for you, for instance in case of illness. Entering, changing and ending are recorded in the history of your user folder.
+- Whoever administers Ablago can also enter your absence for you, for instance in case of illness. Entering, changing and ending are recorded in the history of your user folder.
 
 #### My open tasks { #meine-offenen-aufgaben }
 
@@ -196,7 +196,7 @@ If something doesn't work, choose **Report a problem** in the menu – it is als
 
 Whoever administers Ablago sees your report in the workbench and gets in touch if there are questions.
 
-Below the form are **My reports** – only your own, newest first: date, the beginning of the text and **open** or **done on …**. *Done* means the administrators have taken care of it. If they delete a report, you still see it as *done*, but only with its date – text, images and technical details are then really deleted. There is deliberately nothing more: no replies, no “read”, no notifications.
+Below the form are **My reports** – only your own, newest first: date, the beginning of the text and **open** or **done on …**. *Done* means the administration has taken care of it. If they delete a report, you still see it as *done*, but only with its date – text, images and technical details are then really deleted. There is deliberately nothing more: no replies, no “read”, no notifications.
 
 ## Administering Ablago { #ablago-verwalten }
 

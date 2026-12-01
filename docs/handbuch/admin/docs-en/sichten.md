@@ -117,7 +117,7 @@ With permissions you decide **who sees a view**, **who can create new folders th
     With the read permission, users look at folders and documents **in Ablago** – including PDFs and images in the browser. Downloading, sharing, sending, exporting and the drive additionally need **E**. All these ways are checked by the same place; they can't drift apart. Saving while viewing can never be prevented entirely, though: a browser can save or print a displayed page, and a screenshot always works. E doesn't make taking things along impossible, but it doesn't make it easy either.
 
 !!! info "View rules govern the view, not the folders"
-    Whether someone may read a **folder** is decided solely by the [permissions on the folder type](berechtigungen.md). A folder from a hidden view can therefore still turn up via the search, another view or a link. If someone opens it via a link or a mention, the list next to it is the list of the folder type – headed **All folders: <folder type>**, never with the name, conditions or export of the hidden view. Whoever wants to hide folders does so on the folder type. The rules on views don't apply to administrators.
+    Whether someone may read a **folder** is decided solely by the [permissions on the folder type](berechtigungen.md). A folder from a hidden view can therefore still turn up via the search, another view or a link. If someone opens it via a link or a mention, the list next to it is the list of the folder type – headed **All folders: <folder type>**, never with the name, conditions or export of the hidden view. Whoever wants to hide folders does so on the folder type. The rules on views don't apply to people who administer Ablago.
 
 - **No reload needed:** When you end administration mode, the tree immediately shows what you see without it. When you change views, the others see the new state after a few seconds without reloading the page.
 
@@ -147,7 +147,6 @@ Below the permissions you check what a user may do on the view – with the rule
 - A **new folder type** gets a view of its own – unless you untick **Create its own view in the Library** when creating it. It is at the top of the first level, before *User* and *Role*.
 - **Renaming** a folder type renames its own view too, as long as it is still called exactly like it.
 - **Deleting** a folder type removes it from all views; a view that only had it and no subviews disappears with it.
-- The views from version 0.9 and earlier (one per folder type) were taken over on the update. They have the same address as before, so bookmarks and remembered sort orders stay valid.
 
 ## Deleting a view {#ansicht-loschen}
 

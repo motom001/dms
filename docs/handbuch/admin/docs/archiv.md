@@ -33,7 +33,7 @@ Beispiel: Ein Mietvertrag mit dem Stichtag *Beendet am* und 6 Jahren steht, sola
 ## Während der Frist
 
 - An jeder Mappe steht **Archiv · aufbewahren bis 31.12.JJJJ**, in der Liste ein Hinweis **Archiv**. Ändert sich das Datumsfeld, ändert sich die Frist – das steht in der Historie der Mappe.
-- **Keine Löschung vor Fristende:** weder die Mappe noch einzelne Dokumente, auch nicht durch Administratoren, über Mehrfachauswahl, Papierkorb oder die [Schnittstelle](api.md) (409 mit Datum, bei „läuft noch nicht ab“ mit dem Stichtag-Feld). Mappen, die schon vor dem Einschalten im Papierkorb lagen, bleiben dort bis Fristende und werden nicht automatisch geleert.
+- **Keine Löschung vor Fristende:** weder die Mappe noch einzelne Dokumente, auch nicht im Verwaltungsmodus, über Mehrfachauswahl, Papierkorb oder die [Schnittstelle](api.md) (409 mit Datum, bei „läuft noch nicht ab“ mit dem Stichtag-Feld). Mappen, die schon vor dem Einschalten im Papierkorb lagen, bleiben dort bis Fristende und werden nicht automatisch geleert.
 - **Dokumente ändern sich nur als neue Version:** Die [Versionierung](mappentypen.md#register) ist für alle Dokumentenregister des Mappentyps Pflicht; ältere Versionen bleiben bis Fristende („nur die letzten N“ gilt hier nicht).
 - **Feldänderungen** bleiben möglich und stehen wie immer in der Historie. Die Historie dieser Mappen wird nie aufgeräumt.
 

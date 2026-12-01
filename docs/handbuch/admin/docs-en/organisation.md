@@ -19,7 +19,7 @@ This is deliberately **only this one attribute**. Everything else follows from t
 
 - **Folder types** use it to show their work-related fields and sections – via [Show if …](mappentypen.md#anzeigen-wenn) with the condition *Library is also used for work*. In a purely private Library Lena sees none of it; the folder type is the same. This is also how the Basis package shows the tick *Own organisation* on an organisation only when the Library is used for work.
 - **Own organisation:** without “for work”, Ablago does **not** use an own organisation that is still saved – not in [data access requests](datenschutz.md), the [deletion concept](loeschkonzept.md), the letterhead or recognition. The part below stays visible but faded, with the sentence “Only needed if the Library is also used for work”. If you switch “for work” off, the page says: “Your own organisation … stays saved but is not used.” Nothing is deleted; with the tick it applies again.
-- **Data protection group:** whether the group *Data protection* (data protection requests, deletion concept, deletion log) is in the Workbench sidebar is decided since #1319 only by the [level](uebersicht.md#werkbank-anpassen) (from Self-employed) – not by the tick. Without “for work”, disclosures name no organisation of your own; a sentence below the tick says so. If someone opens one of these pages in a private Library, the same sentence is at the top, with the way **To the usage**.
+- **Data protection group:** whether the group *Data protection* (data protection requests, deletion concept, deletion log) is in the Workbench sidebar is decided only by the [level](uebersicht.md#werkbank-anpassen) (from Self-employed) – not by the tick. Without “for work”, disclosures name no organisation of your own; a sentence below the tick says so. If someone opens one of these pages in a private Library, the same sentence is at the top, with the way **To the usage**.
 - **Conditions** of [permissions](berechtigungen.md), [views](sichten.md#bedingungen) and [automations](automatisierungen.md) can look at it (“Library is also used for work”, reversible). It applies to all folders alike.
 - The **Workbench template** (which areas are listed on the left) follows it: for work → *Business*, otherwise *Household*. It follows the attribute as long as nobody has adjusted the sidebar. The template stays a Workbench setting; the attribute applies to the Library.
 - **Packages** can suggest a longer [retention when used for work](archiv.md#archivmodus-aus-einem-paket) for their new folder types; it applies if the attribute is set when installing. If you switch it later, the archive mode stays as it is – you can change it on the folder type.
@@ -74,7 +74,7 @@ Below the roles are the **defaults for every access request**: first the form of
 
 The Workbench lists this under **Where Ablago uses these details**; places with their own Workbench area (data access requests, deletion concept, folder types) are links there:
 
-| Place | Result of the inventory (#995) |
+| Place | Result of the inventory |
 | --- | --- |
 | [Data protection request](datenschutz.md): sender on the cover sheet, email to the person | refers here |
 | [Deletion concept](loeschkonzept.md): controller, data protection contact | refers here |
@@ -82,8 +82,8 @@ The Workbench lists this under **Where Ablago uses these details**; places with 
 | Folder types with [Show if …](mappentypen.md#anzeigen-wenn) “refers to an own organisation” (e.g. outgoing invoice) | refers here |
 | Sender name for sending email ([Operation](installation.md#e-mail-und-adresse)) | deliberately stays separate – Ablago’s technical sender, also without a business |
 | Cover sheets of exports and requests: name of the installation | deliberately stays separate (name of the Library); the controller comes from here |
-| [Letter from template](https://help.ablago.app/benutzer/aktuell/en/versenden/#brief-aus-vorlage) (#1040): letterhead | refers here – when the letter is not for a particular person (*Customer* field empty); only name, address, phone, email |
-| [Emergency sheet](verschluesselung.md) “Whom to ask?” (#812) | deliberately stays separate – it lists trusted people, not the business |
+| [Letter from template](https://help.ablago.app/benutzer/aktuell/en/versenden/#brief-aus-vorlage): letterhead | refers here – when the letter is not for a particular person (*Customer* field empty); only name, address, phone, email |
+| [Emergency sheet](verschluesselung.md) “Whom to ask?” | deliberately stays separate – it lists trusted people, not the business |
 
 ## Good to know
 

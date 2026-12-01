@@ -6,19 +6,19 @@ Aufgaben entstehen auf diesen Wegen:
 
 | Art | Entsteht | Empfänger | Erledigt |
 | --- | --- | --- | --- |
-| **Passt nicht** | wenn eine Mappe nach einer Änderung am [Mappentyp](mappentypen.md#wenn-sich-ein-mappentyp-andert) nicht mehr passt | wer die Mappe angelegt hat (sonst die Administratoren) | von selbst, sobald die Mappe wieder passt |
+| **Passt nicht** | wenn eine Mappe nach einer Änderung am [Mappentyp](mappentypen.md#wenn-sich-ein-mappentyp-andert) nicht mehr passt | wer die Mappe angelegt hat (sonst die Person für Aufgaben ohne Empfänger) | von selbst, sobald die Mappe wieder passt |
 | **Erwähnung** | wenn jemand in einem formatierten Text mit **@** einen Benutzer erwähnt | der Erwähnte | per Knopf *Erledigt* |
 | **Zugewiesen** | von Hand über *Mappe ▾ →* **Aufgabe vergeben** an der Mappe | ein gewählter Benutzer | per Knopf *Erledigt* |
 | **Frist** | vor dem Datum eines Datumsfelds, das eine [Frist](mappentypen.md#fristen-erinnerungen-an-datumsfeldern) ist – angelegt von einer Automatisierung *Datum erreicht* | wie in der Automatisierung eingestellt, z. B. der Benutzer in einem Feld, sonst wer die Mappe angelegt hat | per Knopf *Erledigt*, oder von selbst, wenn sich das Datum ändert |
 | **Erinnerung** | am gewählten Tag nach *Mappe ▾ →* **Erinnern** an der Mappe | der gewählte Benutzer | per Knopf *Erledigt* |
-| **Vertretung** | wenn für einen Benutzer eine [Abwesenheit](benutzer.md#abwesenheit) mit Vertreter eingetragen wird – seit Version 0.177 über die [Automatisierung](automatisierungen.md) *Vertretung eingetragen* (Paket Benachrichtigungen bzw. beim Update übernommen) | der Vertreter (*Vertreter aus dem Ereignis*); die Aufgabe hängt an der Benutzer-Mappe des Abwesenden | von selbst, sobald die Abwesenheit endet oder sich Zeitraum oder Vertreter ändern; oder per Knopf *Erledigt* |
-| **Post für dich** | wenn bei neuer [Post](https://help.ablago.app/benutzer/aktuell/post/) ein Benutzer unter *An* steht oder *An* sich ändert – seit Version 0.257 über die [Automatisierung](automatisierungen.md#post-fur-dich) *Post für dich* (Paket Benachrichtigungen) | der Benutzer bei *An*, bei Abwesenheit seine Vertretung | von selbst, sobald die Post zugeordnet, erledigt oder an jemand anderen gegeben ist |
+| **Vertretung** | wenn für einen Benutzer eine [Abwesenheit](benutzer.md#abwesenheit) mit Vertreter eingetragen wird – über die [Automatisierung](automatisierungen.md) *Vertretung eingetragen* (Paket Benachrichtigungen bzw. beim Update übernommen) | der Vertreter (*Vertreter aus dem Ereignis*); die Aufgabe hängt an der Benutzer-Mappe des Abwesenden | von selbst, sobald die Abwesenheit endet oder sich Zeitraum oder Vertreter ändern; oder per Knopf *Erledigt* |
+| **Post für dich** | wenn bei neuer [Post](https://help.ablago.app/benutzer/aktuell/post/) ein Benutzer unter *An* steht oder *An* sich ändert – über die [Automatisierung](automatisierungen.md#post-fur-dich) *Post für dich* (Paket Benachrichtigungen) | der Benutzer bei *An*, bei Abwesenheit seine Vertretung | von selbst, sobald die Post zugeordnet, erledigt oder an jemand anderen gegeben ist |
 | **Auskunft** | wenn eine Person ihre [Auskunft](datenschutz.md#auskunft-zustellen) über den Abruf-Link heruntergeladen hat oder der Link nach Fehlversuchen gesperrt wurde | wer den Link bzw. die Auskunft erstellt hat und wer die Mappe der Person als Favorit hat (sofern die Benachrichtigung für den Favoriten an ist) | per Knopf *Erledigt*; solange sie offen ist, kommt für denselben Link keine zweite |
 | **Geändert** | wenn jemand eine Mappe ändert, die andere als Favorit haben ([Favorit = Abo](https://help.ablago.app/benutzer/aktuell/ablage/#favoriten-als-abo)) | wer die Mappe als Favorit hat, lesen darf und die Benachrichtigung nicht abgeschaltet hat – nie der, der geändert hat | von selbst beim Öffnen der Mappe, oder per Knopf *Erledigt*; bis dahin zählt sie nur hoch |
 
 - Empfänger sind immer **Benutzer**, keine Rollen – eine Aufgabe für alle bleibt sonst gern liegen.
 - Wer sich selbst erwähnt, bekommt keine Aufgabe; erneutes Speichern erzeugt keine zweite. Wird eine Erwähnung wieder entfernt, bleibt die Aufgabe offen; in der Historie der Mappe steht, dass sie entfernt wurde.
-- **Weitergeben** dürfen der Empfänger selbst und Administratoren; das steht in der Historie der Mappe. Mehrere auf einmal gehen in [Werkbank → Aufgaben](#mehrere-aufgaben-auf-einmal-weitergeben) und für die eigenen unter Mein Konto → [Abwesenheit](https://help.ablago.app/benutzer/aktuell/profil/#abwesenheit).
+- **Weitergeben** dürfen der Empfänger selbst und wer im Verwaltungsmodus ist; das steht in der Historie der Mappe. Mehrere auf einmal gehen in [Werkbank → Aufgaben](#mehrere-aufgaben-auf-einmal-weitergeben) und für die eigenen unter Mein Konto → [Abwesenheit](https://help.ablago.app/benutzer/aktuell/profil/#abwesenheit).
 
 ## Werkbank → Aufgaben { #werkbank-aufgaben }
 
@@ -26,11 +26,11 @@ Alle offenen Aufgaben aller Benutzer stehen unter **Werkbank → Einstellungen �
 
 ![Werkbank → Aufgaben](bilder/werkbank-aufgaben.png)
 
-In der Mitte steht die Liste aller offenen Aufgaben aller Benutzer mit Mappe, Art, Datum und Empfänger – kompakt, ohne Auswahl je Zeile (#1605). Wählst du eine Aufgabe, steht rechts ihre Mappe mit den wichtigsten Feldern, **In der Ablage öffnen** und daneben **Weitergeben an**: So gibst du eine Aufgabe an jemand anderen weiter; mehrere auf einmal über Ankreuzen (unten). Danach stimmen Empfänger rechts und in der Liste sofort.
+In der Mitte steht die Liste aller offenen Aufgaben aller Benutzer mit Mappe, Art, Datum und Empfänger – kompakt, ohne Auswahl je Zeile. Wählst du eine Aufgabe, steht rechts ihre Mappe mit den wichtigsten Feldern, **In der Ablage öffnen** und daneben **Weitergeben an**: So gibst du eine Aufgabe an jemand anderen weiter; mehrere auf einmal über Ankreuzen (unten). Danach stimmen Empfänger rechts und in der Liste sofort.
 
 Oben steht das **Suchfeld** – es sucht im Titel der Mappe und im Text der Aufgabe, **Esc** oder **×** leeren es. Darunter grenzen die **Filter** ein nach:
 
-- **Empfänger** – ein Benutzer, *Administratoren* oder *abwesend, ohne Vertretung* (Aufgaben von Benutzern, die abwesend oder deaktiviert sind und für die niemand eingetragen ist – sie bleiben sonst liegen),
+- **Empfänger** – ein Benutzer, *ohne Empfänger* oder *abwesend, ohne Vertretung* (Aufgaben von Benutzern, die abwesend oder deaktiviert sind und für die niemand eingetragen ist – sie bleiben sonst liegen),
 - **Art** (Passt nicht, Erwähnung, Zugewiesen, Frist …), **Mappentyp**,
 - **Fälligkeit** nach dem Datum von Frist oder Erinnerung: *überfällig*, *diese Woche* (bis Sonntag), *später*, *ohne Datum*.
 
@@ -59,17 +59,17 @@ Grundsatz: **Wer eine Aufgabe bekommt, darf die Mappe lesen.** Ablago hält die 
 - **Von Hand zugewiesen:** Wer eine Aufgabe vergibt oder weitergibt, bekommt vorher den Hinweis „Jonas darf diese Mappe nicht sehen …“ mit **Trotzdem zuweisen** und **Abbrechen**. Rechte geben kann dabei niemand – das machst nur du in der Werkbank. Der Text bleibt für den Empfänger sichtbar.
 - **Automatisch entstanden** (Fristen, Automatisierungen, Vertretung): Die Aufgabe kommt an, der Empfänger sieht aber nur „Aufgabe zu einer Mappe, die du nicht sehen darfst – frag Lena“ (wer die Mappe angelegt hat) und die Fälligkeit – unter „Zu erledigen“ wie in der Täglichen Zusammenfassung. Bei Fristen und Aufgaben zu einem Datumsfeld fehlt auch das Datum: Es ist ein Wert der Mappe.
 
-**Werkbank → Aufgaben → Aufgaben bei Personen ohne Leserecht** zeigt oben die offenen Fälle („3 Aufgaben liegen bei Personen ohne Leserecht“) und darunter die **früheren Fälle** mit Zeitraum, Person, Mappe und ob ein Leserecht auf Zeit gegeben wurde. So siehst du, wo das schon öfter vorkam. Je Fall springst du **zur Mappe** oder mit **Rechte prüfen** in den [Testlauf](berechtigungen.md#testlauf) des Mappentyps, Person und Mappe schon gewählt. Von neuen Fällen erfährst du wie von den anderen [technischen Aufgaben](benutzer.md#aufgaben-ohne-empfanger): Hinweis in der Werkbank und die gebündelte E-Mail an die Administratoren.
+**Werkbank → Aufgaben → Aufgaben bei Personen ohne Leserecht** zeigt oben die offenen Fälle („3 Aufgaben liegen bei Personen ohne Leserecht“) und darunter die **früheren Fälle** mit Zeitraum, Person, Mappe und ob ein Leserecht auf Zeit gegeben wurde. So siehst du, wo das schon öfter vorkam. Je Fall springst du **zur Mappe** oder mit **Rechte prüfen** in den [Testlauf](berechtigungen.md#testlauf) des Mappentyps, Person und Mappe schon gewählt. Von neuen Fällen erfährst du wie von den anderen [technischen Aufgaben](benutzer.md#aufgaben-ohne-empfanger): Hinweis in der Werkbank und die gebündelte E-Mail an alle, die diesen Bereich verwalten.
 
 **Leserecht für die Dauer der Aufgabe geben:** Der Knopf steht bei jedem offenen Fall. Das Recht gilt nur zum **Lesen**, nur für **diese Mappe** und endet von selbst, wenn die Aufgabe erledigt, gelöscht oder an jemand anderen gegeben wird. In der Historie der Mappe stehen beide Schritte, etwa „Leserecht an Jonas wegen Aufgabe „Bitte unterschreiben“ vergeben (von Markus)“ und „Leserecht von Jonas nach Erledigen der Aufgabe wieder entzogen“. Der Testlauf der Rechte zeigt das Recht auf Zeit mit seinem Grund. Dauerhaft richtest du es über die Berechtigungen des Mappentyps; erlauben die das Lesen, endet der Fall von selbst.
 
-Ablago gleicht die Fälle nach jedem Vergeben, Weitergeben und Erledigen ab und sonst alle fünf Minuten (etwa nach geänderten Berechtigungen). Aufgaben ohne einzelnen Empfänger (für die Administratoren) zählen nicht als Fall.
+Ablago gleicht die Fälle nach jedem Vergeben, Weitergeben und Erledigen ab und sonst alle fünf Minuten (etwa nach geänderten Berechtigungen). Aufgaben ohne einzelnen Empfänger zählen nicht als Fall.
 
 ## Tägliche Zusammenfassung
 
 Statt bei jeder neuen Aufgabe eine E-Mail zu schicken, verschickt Ablago **einmal am Tag** eine Übersicht an jeden, der offene Aufgaben hat – mit Links zu den Mappen. Sie enthält die Titel der Mappen (keine Dokumente) und geht über den eingerichteten [Mailserver](installation.md#e-mail-und-adresse) hinaus; jeder bestellt sie in Mein Konto selbst ab.
 
-Seit Version 0.257 gibt es dafür **keinen eigenen Abschnitt mehr unter Werkbank → Aufgaben** – alles steht in der Automatisierung **Tägliche Zusammenfassung** (Werkbank → [Automatisierungen](automatisierungen.md#benachrichtigungen), Paket **Benachrichtigungen**):
+Gibt es dafür **keinen eigenen Abschnitt mehr unter Werkbank → Aufgaben** – alles steht in der Automatisierung **Tägliche Zusammenfassung** (Werkbank → [Automatisierungen](automatisierungen.md#benachrichtigungen), Paket **Benachrichtigungen**):
 
 | Bisher unter Werkbank → Aufgaben | Jetzt |
 | --- | --- |
@@ -86,7 +86,7 @@ Seit Version 0.257 gibt es dafür **keinen eigenen Abschnitt mehr unter Werkbank
 
 ## Favoriten benachrichtigen
 
-Wer eine Mappe als **Favorit** markiert, bekommt eine Benachrichtigung „Geändert“ unter *Zu erledigen*, wenn jemand anderes sie ändert (siehe Benutzerhandbuch, [Favoriten als Abo](https://help.ablago.app/benutzer/aktuell/ablage/#favoriten-als-abo)). Für wen es das gibt, stellst du seit Version 0.257 in der Automatisierung **Favoriten-Änderungen melden** ein (Werkbank → [Automatisierungen](automatisierungen.md#benachrichtigungen), Dann-Karte *Favoriten-Änderungen melden*):
+Wer eine Mappe als **Favorit** markiert, bekommt eine Benachrichtigung „Geändert“ unter *Zu erledigen*, wenn jemand anderes sie ändert (siehe Benutzerhandbuch, [Favoriten als Abo](https://help.ablago.app/benutzer/aktuell/ablage/#favoriten-als-abo)). Für wen es das gibt, stellst du in der Automatisierung **Favoriten-Änderungen melden** ein (Werkbank → [Automatisierungen](automatisierungen.md#benachrichtigungen), Dann-Karte *Favoriten-Änderungen melden*):
 
 | Bisher unter Werkbank → Aufgaben | Jetzt in der Automatisierung |
 | --- | --- |

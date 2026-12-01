@@ -2,23 +2,23 @@
 
 ## Routes to the outside { #wege-nach-draussen }
 
-Ablago **never opens a connection** to the internet on its own. Every route to the outside is switched off until a person triggers it or an administrator switches it on. The overview for users is in the administrator handbook under [What leaves your library](https://help.ablago.app/admin/aktuell/en/datenschutz/#was-deine-ablage-verlasst).
+Ablago **never opens a connection** to the internet on its own. Every route to the outside is switched off until a person triggers it or the administration switches it on. The overview for users is in the administration handbook under [What leaves your library](https://help.ablago.app/admin/aktuell/en/datenschutz/#was-deine-ablage-verlasst).
 
 | Route | Who switches it on | What goes out | Where in the code |
 | --- | --- | --- | --- |
-| Package catalogue | Administrator at the push of a button, setup assistant in the "Packages" step | only the request to the catalogue | `server/src/pakete/verwaltung/kataloge.ts`, `katalogsignatur.ts` |
-| Version check | Administrator at the push of a button (Workbench → Technology) | commit identifier, no data from the Library | `server/src/system/system.ts` |
-| Email | Administrator sets up the mail server; users send | sent folders and documents, daily summary (titles, links), invitations, data protection requests, info email to emergency contacts (#812: text only, no link, only three names; at most 20 per day) | `server/src/mail/mail.ts`, `aufgabenmail.ts`, `notfallkontakte/` |
-| Mailbox | Administrator sets it up | fetching from your own mail server | `server/src/post/postfach.ts`, `postfach-oauth.ts` |
-| Sign-in via a provider | Administrator | sign-in process with the provider | `server/src/anmeldung/oidc.ts` |
-| Package network | Administrator confirms on installation | only to the addresses from the manifest or service address | package runner, right `netzwerk` |
-| Retrieval links (data protection request) | Administrator creates the link | the request, only after the retrieval code | `server/src/datenschutz/abruf.ts` |
+| Package catalogue | Administration at the push of a button, setup assistant in the "Packages" step | only the request to the catalogue | `server/src/pakete/verwaltung/kataloge.ts`, `katalogsignatur.ts` |
+| Version check | Administration at the push of a button (Workbench → Technology) | commit identifier, no data from the Library | `server/src/system/system.ts` |
+| Email | Administration sets up the mail server; users send | sent folders and documents, daily summary (titles, links), invitations, data protection requests, info email to emergency contacts (#812: text only, no link, only three names; at most 20 per day) | `server/src/mail/mail.ts`, `aufgabenmail.ts`, `notfallkontakte/` |
+| Mailbox | Administration sets it up | fetching from your own mail server | `server/src/post/postfach.ts`, `postfach-oauth.ts` |
+| Sign-in via a provider | Administration | sign-in process with the provider | `server/src/anmeldung/oidc.ts` |
+| Package network | Administration confirms on installation | only to the addresses from the manifest or service address | package runner, right `netzwerk` |
+| Retrieval links (data protection request) | Administration creates the link | the request, only after the retrieval code | `server/src/datenschutz/abruf.ts` |
 | Automation: Call URL (#671) | managers of *Automations* approve a destination (fresh sign-in) and set up the card | depending on the content level notification, IDs or values (POST only, after confirmation) – only to approved destinations | `server/src/automatisierung/ausleitung.ts`, `sicherer-abruf.ts`, `server/src/automatisierung/automatisierung-aussen.ts` |
 | Automation: Send e-mail (#671) | managers of *Automations* | subject and text with placeholders, to people, roles, fields or any addresses; limited per day | the same, sending via `mail.ts` |
 
 Download (also a letter from template, #1040), email, export and the WebDAV drive ask one **shared checkpoint** in `server/src/ausgang/` (#723, [outgoing](fachbereiche.md#ausgang)): read and export permission per folder, through `dienst.ausgang.pruefeAusgang` or `dienst.ausgang.mitnehmbar`. "With enclosures?" (#998, default yes) only widens the selection afterwards via `dienst.ausgang.mitAnlagen` – only by enclosures of the same folder, so with the same permissions; `originalEmail: false` (#999) leaves the original email out unless it is chosen itself; downloading with enclosures (`dokumentMitAnlagenFuerAusgabe`) hands out each file as it would singly (stamp, archive version) and packs them into a ZIP.
 
-**Rule for new routes:** a new route to the outside needs an approved issue, is **switched off** until someone explicitly switches it on, sends as little as possible (numbers instead of content where that's enough), is listed in this table and in the overview in the administrator handbook, and gets a security review.
+**Rule for new routes:** a new route to the outside needs an approved issue, is **switched off** until someone explicitly switches it on, sends as little as possible (numbers instead of content where that's enough), is listed in this table and in the overview in the administration handbook, and gets a security review.
 
 ## Counter endpoint and key levels (#625) { #zaehler-endpunkt }
 
@@ -76,4 +76,4 @@ Something comes in without signing in only via the If card **Call from outside**
 - **Placeholders:** `fuelleMit` sets `{zeitpunkt}` and the parameters as text in one pass (a value containing `{titel}` is not replaced again; `Object.hasOwn`). Run data: `laufFuer` → `aufrufLaufFuer` omits `parameter` if the person does not manage *Automations*.
 - **Visible:** `warnungen().aufrufe` for the overview (message `automatisierung.aufrufe` with "Switch all off" via `POST /api/werkbank/uebersicht/erledigt` → `aufrufeAbschalten`), `aufrufListe()` for the emergency sheet (`aufrufZeile`, identifier shortened).
 
-More background in the administrator handbook: [Technology](https://help.ablago.app/admin/aktuell/en/technik/) and [Decisions](https://help.ablago.app/admin/aktuell/en/entscheidungen/).
+More background in the administration handbook: [Technology](https://help.ablago.app/admin/aktuell/en/technik/) and [Decisions](https://help.ablago.app/admin/aktuell/en/entscheidungen/).

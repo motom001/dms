@@ -38,7 +38,7 @@ At the top of *Status*, one sentence says whether fetching works:
 - **Failing** – in red: "Failing since 09/11/2026, 14:02 – 3 attempts failed: …" with the reason for the last error and the next attempt. Next to it, **Check connection** leads to the area *Connection* (with an expired OAuth sign-in, **Go to sign-in** leads to the area *Sign-in via OAuth 2.0*). Collapsed, *Status* then shows "failing since …".
 - **Not fetched yet**, or **Off** if the checkbox *Fetch* is off.
 
-Below are **Fetch now** and the emails taken over most recently with a link to the post. Errors after which fetching worked again are not red: they are collapsed under **Earlier problems**, each with "resolved on …" (the time of the next successful fetch; for errors from older versions "resolved since"). If fetching fails several times in a row, Ablago waits longer and longer between attempts (up to 6 hours) and writes an email to the administrators after the third error.
+Below are **Fetch now** and the emails taken over most recently with a link to the post. Errors after which fetching worked again are not red: they are collapsed under **Earlier problems**, each with "resolved on …" (the time of the next successful fetch; for errors from older versions "resolved since"). If fetching fails several times in a row, Ablago waits longer and longer between attempts (up to 6 hours) and writes an email to everyone who administers Ablago after the third error.
 
 ## App passwords { #app-passworter }
 
@@ -73,7 +73,7 @@ For this you need **your own app registration** at the provider – the Ablago p
 The *State* shows when and by whom the sign-in happened. **Sign out** deletes the stored tokens (with Google, Ablago additionally revokes them at the provider); after that Ablago fetches nothing more there. If you change the mailbox's server, port or encryption, or the app's tenant or token endpoint, Ablago signs the affected mailboxes out too – sign them in anew afterwards. OAuth only works with encryption (SSL/TLS or STARTTLS).
 
 !!! note "Security"
-    Ablago only stores tokens and client secret encrypted with the [key](verschluesselung.md). They never appear in the interface, not in the [full export](export.md) and not in the log; in the [backup](sicherung.md) only encrypted. Signing in in the browser is protected with PKCE and a one-time value valid for 10 minutes and only applies to the administrator and the browser that started it.
+    Ablago only stores tokens and client secret encrypted with the [key](verschluesselung.md). They never appear in the interface, not in the [full export](export.md) and not in the log; in the [backup](sicherung.md) only encrypted. Signing in in the browser is protected with PKCE and a one-time value valid for 10 minutes and only applies to whoever administers Ablago and the browser that started it.
 
 ### Expired sign-in { #abgelaufene-anmeldung }
 
@@ -81,7 +81,7 @@ Ablago renews the sign-in itself before it expires. If the provider refuses – 
 
 - the mailbox shows *expired or revoked* with the reason,
 - the **overview** and the workbench sidebar warn (*Mailboxes* with "!"),
-- the administrators get **one** email (not again with every attempt),
+- everyone who administers Ablago gets **one** email (not again with every attempt),
 - fetching this mailbox rests until you **sign in anew**.
 
 ### Microsoft Entra (Microsoft 365, Outlook.com)
@@ -114,10 +114,10 @@ For other providers with IMAP and OAuth 2.0 you enter the *authorization endpoin
 ## What happens when taking over { #was-beim-ubernehmen-passiert }
 
 - **Every email becomes a post**: channel *Email*, direction incoming, status *New*; subject, date and sender (name and address, under *From*) from the email; *To* from the mailbox. It was created by the *mailbox*, not by a user. The history names mailbox, sender and time.
-- **One email, one post** (since 0.265): every **attachment** becomes a document of its own with its file name, in the order of the email (MIME structure) – no sorting, no naming rule; only an equal name in the tab gets "(2)" as when uploading. Small embedded images (logos, signatures: embedded or `inline` under 100 KB) are skipped; attached emails stay an `.eml` document.
+- **One email, one post**: every **attachment** becomes a document of its own with its file name, in the order of the email (MIME structure) – no sorting, no naming rule; only an equal name in the tab gets "(2)" as when uploading. Small embedded images (logos, signatures: embedded or `inline` under 100 KB) are skipped; attached emails stay an `.eml` document.
 - The **original email** (`.eml`, if switched on) comes at the very end: as the last [enclosure](https://help.ablago.app/benutzer/aktuell/dokumente/#anlagen) on the last attachment, without attachments as the post's document. It is marked "Original email", goes along when assigning and is never read by recognition, classifying or AI. A [package for the archive version](texterkennung.md#archivfassung-pdfa) makes a PDF/A of it next to it, as for every document.
 - **No splitting:** separator sheets do not apply to the inbox. Ablago lets no package split a post with channel *E-Mail* (409); packages like *Trennblatt* leave the channel out anyway. Users split it themselves – **Split post from here** or **Pages** → split.
-- Post from before 0.265 stays as it is: its `.eml` has no mark (it cannot be told apart safely from attached emails); its documents stand in the order of arrival.
+- Post from older versions stays as it is: its `.eml` has no mark (it cannot be told apart safely from attached emails); its documents stand in the order of arrival.
 - **Duplicate attachments:** if an attachment is already in Ablago (same checksum), it is taken over anyway; the post's history says "Duplicate: "Invoice.pdf" is already in Ablago – check before assigning." Where, **Assign** shows to everyone who may read the other folder.
 - The **Email's text** appears as plain text on the post. HTML is converted into text; Ablago never loads images or other content from the internet.
 - The same limits as for uploading apply. A too-large attachment is recorded with the reason in the history; the others are taken over. If the [storage space](speicherplatz.md) limit is reached, the email stays in the mailbox.

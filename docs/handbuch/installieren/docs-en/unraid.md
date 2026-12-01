@@ -3,13 +3,13 @@
 !!! info "Tested: template automatically, device not yet"
     The template on this page is started as a trial on GitHub's machines with every change (Linux with Docker, amd64). There is no report from a real device yet. What that means is described under [Tested platforms](plattformen.md).
 
-This is how you set up Ablago on **Unraid 6.12 or newer**. Because Ablago needs two containers (Ablago and the database), the easiest way is the plugin **Docker Compose Manager**.
+This is how you set up Ablago on **Unraid 6.12 or newer**. With one container it works directly in the Docker interface (see below). For two containers (Ablago and the database) you need the plugin **Docker Compose Manager**.
 
 !!! info "Soon in Community Applications?"
     Ablago is meant to go into *Community Applications* ([#183](https://github.com/motom001/dms/issues/183)). Until then, it works like this.
 
-!!! note "Alternative: one container"
-    The project with two containers below is recommended. For a quick try, **one container** from the image `ghcr.io/motom001/dms-komplett:stabil` also works – without a project and password, see [One container: dms-komplett](komplett.md#in-der-oberflache-eines-nas) and [One or two containers?](index.md#ein-oder-zwei-container).
+!!! tip "Simplest: one container"
+    To get started, we recommend **one container** from the image `ghcr.io/motom001/dms-komplett:stabil` – without a project and password, see [One container: dms-komplett](komplett.md#in-der-oberflache-eines-nas) and [One or two containers?](index.md#ein-oder-zwei-container). The project with two containers below is the path for advanced users.
 
 ## 1. Install Compose Manager {#1-compose-manager-installieren}
 

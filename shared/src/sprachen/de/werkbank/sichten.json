@@ -56,7 +56,7 @@
   "sichtrechte.sieht-ein-benutzer-diese": "Sieht ein Benutzer diese Ansicht, und bekommt er „+ Neu“? Geprüft werden die Regeln, wie sie oben stehen, mit den geerbten.",
   "sichtrechte.waehle-einen-benutzer-das": "Wähle einen Benutzer – das Ergebnis erscheint sofort.",
   "sichtrechte.pruefen": "Prüfen",
-  "sichtrechte.ist-administrator-fuer-ihn": "{b} ist Administrator – für ihn gelten die Regeln nicht, er sieht alles.",
+  "sichtrechte.ist-administrator-fuer-ihn": "{b} verwaltet Ablago – der Testlauf zeigt die Alltagsrechte; nur im Verwaltungsmodus sieht er alles.",
   "sichtrechte.dieser-ansicht": "dieser Ansicht",
   "sichtrechte.an": "{b} an „{wert}“:",
   "sichtrechte.die-ansicht-fehlt-in": "– die Ansicht fehlt in seinem Baum, ihre Mappen auch in den Elternsichten.",
