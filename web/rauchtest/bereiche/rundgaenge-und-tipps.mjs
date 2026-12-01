@@ -182,6 +182,11 @@ rauchtest('Tipp bearbeiten: Mappentyp beim Ziel, „Für wen“ unverändert (#1
   // Rundgang: Der Mappentyp steht wieder bei „Für wen“ (bestehende Tipps bleiben einstellbar).
   await bearbeitung.getByRole('radio', { name: 'in einen Rundgang' }).check();
   assert.equal(await bearbeitung.getByRole('combobox', { name: /Nur, wer diesen Mappentyp lesen darf/ }).inputValue(), wert);
+  // Zurück zur Stelle: Eine Stelle der Oberfläche führt in keine Mappe und leert den Typ – kein Hinweis „wegen des Ziels“.
+  await bearbeitung.getByRole('radio', { name: 'an eine Stelle in Ablago' }).check();
+  await stelle.selectOption('startseite.suche');
+  assert.equal(await typ.inputValue(), '');
+  assert.equal(await bearbeitung.getByText(/wegen des Ziels/).count(), 0);
 });
 
 rauchtest('Handy: Werkbank → Tipps, Tippflächen (#942)', { handy: true, als: LENA }, async (s) => {
