@@ -80,6 +80,9 @@ Vite bundles the web interface libraries into one file at build time; they are n
 | `postgresql18-contrib` | Extensions pg_trgm and unaccent for fuzzy search and searching within words. | `dms-komplett` |
 | `tini` | First process in the container: passes on signals and shuts down Ablago (and PostgreSQL in dms-komplett) cleanly. | `dms`, `dms-komplett` |
 | `su-exec` | Starts PostgreSQL as its own user instead of root (dms-komplett). | `dms`, `dms-komplett` |
+| `gcc` | Build only: compiles the network block of the document tools (ohne-netz). Not part of the image. |  |
+| `musl-dev` | Build only: C library for compiling ohne-netz. Not part of the image. |  |
+| `linux-headers` | Build only: header files for seccomp in ohne-netz. Not part of the image. |  |
 | `setpriv` | Starts Ablago and the document tools as their own users instead of root, with “no new privileges” (from util-linux). | `dms`, `dms-komplett` |
 
 What the system programs bring along in turn is only visible in the finished image: in the CSV attached to the release, columns *Ebene* and *Eingebracht durch*; packages that none of these programs needs come with the base image (`node` for Alpine).

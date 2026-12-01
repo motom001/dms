@@ -64,7 +64,14 @@ export function abschirmungZeile(a: WerkzeugAbschirmung | null | undefined): Arr
   const art = a.getrennt ? t('systemzustand.werkzeuge.getrennt') : t('systemzustand.werkzeuge.gemeinsam');
   const grenze =
     a.speicherMb === null ? t('systemzustand.werkzeuge.ohne-grenze') : t('systemzustand.werkzeuge.grenze', { mb: a.speicherMb });
-  return [[t('systemzustand.werkzeuge'), `${art}, ${grenze}`]];
+  // Netzsperre (#1448): nur nennen, wenn gemessen.
+  const netz =
+    a.ohneNetz === true
+      ? `, ${t('systemzustand.werkzeuge.ohne-netz')}`
+      : a.ohneNetz === false
+        ? `, ${t('systemzustand.werkzeuge.mit-netz')}`
+        : '';
+  return [[t('systemzustand.werkzeuge'), `${art}, ${grenze}${netz}`]];
 }
 
 /**
