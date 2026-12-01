@@ -16,6 +16,7 @@ ZUSATZ=' (stabil)'
 
 # jq-Filter: Text ohne die Zeile (samt Leerzeilen dahinter) bzw. mit ihr; Titel mit bzw. ohne Zusatz.
 # Zeilenenden \r\n (im Browser bearbeitete Notizen) zählen wie \n.
+# shellcheck disable=SC2016 # $b, $z und $s sind jq-Variablen, keine der Shell.
 ohne='def ohne: (.body // "") as $b
   | if ($b | startswith($z)) and (($b | length) == ($z | length) or ($b[($z | length):] | test("^\r?\n")))
     then $b[($z | length):] | sub("^(\r?\n)+"; "") else $b end;
@@ -30,7 +31,7 @@ case "${1:-}" in
   entfernen) entfernen ;;
   setzen)
     repo=${2:?owner/repo fehlt}; version=${3:?Version fehlt}
-    [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::„$version“ ist keine Versionsnummer X.Y.Z" >&2; exit 1; }
+    [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::Version ${version} ist keine Versionsnummer X.Y.Z" >&2; exit 1; }
     # Die letzten 100 veröffentlichten Releases genügen: Gekennzeichnet ist höchstens das bisher stabile, und
     # :stabil liegt nie so weit zurück. Bei einem Fehler auf halbem Weg setzt ein erneuter Lauf alles richtig.
     gh api "repos/$repo/releases?per_page=100" -q '.[] | select(.draft | not) | select(.prerelease | not) | {id, tag_name, name, body} | @json' |
