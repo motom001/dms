@@ -251,7 +251,10 @@ rauchtest('Dokument übernehmen: Treffer nach Art gruppiert, Stammdaten zuerst (
   await s.keyboard.press('ArrowDown');
   const zweiter = await baum.getByRole('treeitem').nth(1).innerText();
   await s.keyboard.press('Enter');
-  const titel = zweiter.replace(/^[▸▾]\s*/, '').split('·')[0].trim();
+  const titel = zweiter
+    .replace(/^[▸▾]\s*/, '')
+    .split('·')[0]
+    .trim();
   await mappe.getByRole('button', { name: `Zu „${titel}“ legen` }).waitFor();
   // Der Baum zeigt jetzt die Nachbarn der neuen Wahl – die Bank, zurück in einem Klick.
   await mappe
