@@ -359,10 +359,21 @@ rauchtest(
     await s.goto(BASIS + '/ablage/start');
     await verwalten(s);
     await eigeneAnsichtStarten(s);
+    // Reihenfolge im Formular in einem Zug messen: Die Hervorhebung allein misst je Schritt nach dem Scrollen. Die
+    // Leiste „Speichern“ klebt unten und zählt hier nicht mit.
+    await s.getByRole('dialog').getByText('Schritt 1 von 4').waitFor();
+    const oben = await s.evaluate(() =>
+      ['grunddaten', 'mappentypen', 'bedingungen'].map(
+        (a) => document.querySelector(`[data-anker="werkbank.sicht.${a}"]`)?.getBoundingClientRect().top ?? null,
+      ),
+    );
+    assert.ok(
+      oben.every((y, i) => y !== null && (i === 0 || y > oben[i - 1])),
+      `Formular nicht von oben nach unten: ${oben.map((y) => (y === null ? '–' : Math.round(y))).join(', ')}`,
+    );
     const licht = await durchgehen(s, 'Eigene Ansicht anlegen', 4);
     assert.match(new URL(s.url()).pathname, /^\/werkbank\/sichten\/neu/);
     assert.ok(licht.every(Boolean), 'jeder Schritt hebt etwas im Formular hervor');
-    assert.ok(vonObenNachUnten(licht), `Formular nicht von oben nach unten: ${licht.map((l) => Math.round(l.y)).join(', ')}`);
     assert.deepEqual(await ansichten(), vorher, 'nichts gespeichert');
   },
 );
