@@ -297,7 +297,15 @@ function TippFormular({ z, stand, tipp }: { z: TippsZustand; stand: WerkbankTipp
           </label>
         </FeldGruppe>
         {art === 'stelle' && (
-          <ZielWahl d={d} stand={stand} typName={typ?.name} setze={setze} fehler={feldFehler('ziel')} setMeldung={setMeldung} />
+          <ZielWahl
+            d={d}
+            stand={stand}
+            typName={typ?.name}
+            setze={setze}
+            fehler={feldFehler('ziel')}
+            feldFehler={feldFehler}
+            setMeldung={setMeldung}
+          />
         )}
         {art === 'handbuch' && (
           <Feld
@@ -319,7 +327,7 @@ function TippFormular({ z, stand, tipp }: { z: TippsZustand; stand: WerkbankTipp
             </select>
           </Feld>
         )}
-        <FuerWen d={d} stand={stand} setze={setze} feldFehler={feldFehler} />
+        <FuerWen d={d} stand={stand} setze={setze} feldFehler={feldFehler} typAmZiel={art === 'stelle'} />
         {tipp?.funktion && <p className="leise klein">{t('werkbank.tipps.ui.funktion', { funktion: tipp.funktion })}</p>}
         {ohneFeld.length > 0 && (
           <div className="hinweis schlecht">
@@ -383,36 +391,46 @@ function Kopf({ z, tipp }: { z: TippsZustand; tipp?: WerkbankTipp }) {
   );
 }
 
-/** Für wen: alle oder nur Verwaltende, optional nur, wer einen Mappentyp lesen darf. */
+/**
+ * Für wen: alle oder nur Verwaltende. Führt der Tipp an eine Stelle, wählt man den Mappentyp beim Ziel (#1534) – hier
+ * steht dann nur, dass Ablago die Sichtbarkeit daraus ergänzt. Bei Rundgang und Handbuch bleibt die Wahl „Nur, wer
+ * diesen Mappentyp lesen darf“ hier, damit bestehende Tipps sich weiter einstellen lassen.
+ */
 function FuerWen({
   d,
   stand,
   setze,
   feldFehler,
+  typAmZiel,
 }: {
   d: TippDaten;
   stand: WerkbankTippsStand;
   setze(x: Partial<TippDaten>): void;
   feldFehler(feld: string): string | undefined;
+  typAmZiel: boolean;
 }) {
+  const typ = stand.typen.find((x) => x.kennung === d.typ);
   return (
     <>
-      <Feld beschriftung={t('werkbank.tipps.ui.fuer')} fehler={feldFehler('fuer')}>
+      <Feld
+        beschriftung={t('werkbank.tipps.ui.fuer')}
+        fehler={feldFehler('fuer')}
+        hinweis={typAmZiel && d.typ ? t('werkbank.tipps.ui.typ.wegen-ziel', { typ: typ?.name ?? d.typ }) : undefined}>
         <select value={d.fuer} onChange={(e) => setze({ fuer: e.target.value === 'verwalten' ? 'verwalten' : 'lesen' })}>
           <option value="lesen">{t('werkbank.tipps.ui.fuer.lesen')}</option>
           <option value="verwalten">{t('werkbank.tipps.ui.fuer.verwalten')}</option>
         </select>
       </Feld>
-      <Feld beschriftung={t('werkbank.tipps.ui.typ')} fehler={feldFehler('typ')} optional>
-        <select value={d.typ ?? ''} onChange={(e) => setze({ typ: e.target.value || undefined })}>
-          <option value="">{t('werkbank.tipps.ui.typ.alle')}</option>
-          {stand.typen.map((x) => (
-            <option key={x.kennung} value={x.kennung}>
-              {x.name}
-            </option>
-          ))}
-        </select>
-      </Feld>
+      {!typAmZiel && (
+        <TypWahl
+          d={d}
+          stand={stand}
+          setze={setze}
+          leer={t('werkbank.tipps.ui.typ.alle')}
+          beschriftung={t('werkbank.tipps.ui.typ')}
+          fehler={feldFehler('typ')}
+        />
+      )}
     </>
   );
 }
@@ -438,6 +456,7 @@ function ZielWahl({
   typName,
   setze,
   fehler,
+  feldFehler,
   setMeldung,
 }: {
   d: TippDaten;
@@ -445,52 +464,97 @@ function ZielWahl({
   typName?: string;
   setze(x: Partial<TippDaten>): void;
   fehler?: string;
+  feldFehler(feld: string): string | undefined;
   setMeldung(m: { art: 'gut' | 'schlecht'; text: string }): void;
 }) {
   const typ = stand.typen.find((x) => x.kennung === d.typ);
   const stellen = stand.anker.filter((a) => !a.muster && a.seite);
   return (
-    <Feld
-      beschriftung={t('werkbank.tipps.ui.ziel')}
-      hinweis={t('werkbank.tipps.ui.ziel.hinweis')}
-      fehler={fehler}
-      kopfZusatz={
-        <Knopf
-          groesse="klein"
-          onClick={() => {
-            if (!zielZeigen()) setMeldung({ art: 'schlecht', text: t('werkbank.rundgaenge.ui.fenster.blockiert') });
-            else void holeAnker().then((a) => a && setze({ ziel: a }));
-          }}
-          title={t('werkbank.rundgaenge.ui.ziel-zeigen.titel')}>
-          {t('werkbank.rundgaenge.ui.ziel-zeigen')}
-        </Knopf>
-      }>
-      <select value={d.ziel ?? ''} onChange={(e) => setze({ ziel: e.target.value || undefined })}>
-        <option value="">{t('werkbank.tipps.ui.ziel.waehlen')}</option>
-        {d.ziel && !stellen.some((a) => a.anker === d.ziel) && !(typ && /^mappe\.(feld|register):/.test(d.ziel)) && (
-          <option value={d.ziel}>{d.ziel}</option>
-        )}
-        <optgroup label={t('werkbank.tipps.ui.ziel.stellen')}>
-          {stellen.map((a) => (
-            <option key={a.anker} value={a.anker}>
-              {a.beschreibung} ({a.anker})
-            </option>
-          ))}
-        </optgroup>
-        {typ && (
-          <optgroup label={t('werkbank.tipps.ui.ziel.mappe', { typ: typName ?? typ.name })}>
-            {typ.felder.map((f) => (
-              <option key={`f${f.key}`} value={`mappe.feld:${f.key}`}>
-                {t('werkbank.rundgaenge.hilfe.feld', { name: f.name })}
-              </option>
-            ))}
-            {typ.register.map((r) => (
-              <option key={`r${r.key}`} value={`mappe.register:${r.key}`}>
-                {t('werkbank.rundgaenge.hilfe.register', { name: r.name })}
+    <>
+      {/* #1534: Der Mappentyp gehört zum Ziel („In einer Mappe vom Typ … → Feld …“), nicht zu „Für wen“. */}
+      <TypWahl
+        d={d}
+        stand={stand}
+        leer={t('werkbank.tipps.ui.ziel.typ.keiner')}
+        beschriftung={t('werkbank.tipps.ui.ziel.typ')}
+        hinweis={t('werkbank.tipps.ui.ziel.typ.hinweis')}
+        fehler={feldFehler('typ')}
+        setze={(x) => setze(d.ziel && /^mappe\.(feld|register):/.test(d.ziel) ? { ...x, ziel: undefined } : x)}
+      />
+      <Feld
+        beschriftung={t('werkbank.tipps.ui.ziel')}
+        hinweis={t('werkbank.tipps.ui.ziel.hinweis')}
+        fehler={fehler}
+        kopfZusatz={
+          <Knopf
+            groesse="klein"
+            onClick={() => {
+              if (!zielZeigen()) setMeldung({ art: 'schlecht', text: t('werkbank.rundgaenge.ui.fenster.blockiert') });
+              else void holeAnker().then((a) => a && setze({ ziel: a }));
+            }}
+            title={t('werkbank.rundgaenge.ui.ziel-zeigen.titel')}>
+            {t('werkbank.rundgaenge.ui.ziel-zeigen')}
+          </Knopf>
+        }>
+        <select value={d.ziel ?? ''} onChange={(e) => setze({ ziel: e.target.value || undefined })}>
+          <option value="">{t('werkbank.tipps.ui.ziel.waehlen')}</option>
+          {d.ziel && !stellen.some((a) => a.anker === d.ziel) && !(typ && /^mappe\.(feld|register):/.test(d.ziel)) && (
+            <option value={d.ziel}>{d.ziel}</option>
+          )}
+          <optgroup label={t('werkbank.tipps.ui.ziel.stellen')}>
+            {stellen.map((a) => (
+              <option key={a.anker} value={a.anker}>
+                {a.beschreibung} ({a.anker})
               </option>
             ))}
           </optgroup>
-        )}
+          {typ && (
+            <optgroup label={t('werkbank.tipps.ui.ziel.mappe', { typ: typName ?? typ.name })}>
+              {typ.felder.map((f) => (
+                <option key={`f${f.key}`} value={`mappe.feld:${f.key}`}>
+                  {t('werkbank.rundgaenge.hilfe.feld', { name: f.name })}
+                </option>
+              ))}
+              {typ.register.map((r) => (
+                <option key={`r${r.key}`} value={`mappe.register:${r.key}`}>
+                  {t('werkbank.rundgaenge.hilfe.register', { name: r.name })}
+                </option>
+              ))}
+            </optgroup>
+          )}
+        </select>
+      </Feld>
+    </>
+  );
+}
+
+/** Mappentyp wählen (am Ziel oder bei „Für wen“) im Feldrahmen; leer = keiner. */
+function TypWahl({
+  d,
+  stand,
+  setze,
+  leer,
+  beschriftung,
+  hinweis,
+  fehler,
+}: {
+  d: TippDaten;
+  stand: WerkbankTippsStand;
+  setze(x: Partial<TippDaten>): void;
+  leer: string;
+  beschriftung: string;
+  hinweis?: string;
+  fehler?: string;
+}) {
+  return (
+    <Feld beschriftung={beschriftung} hinweis={hinweis} fehler={fehler} optional>
+      <select value={d.typ ?? ''} onChange={(e) => setze({ typ: e.target.value || undefined })}>
+        <option value="">{leer}</option>
+        {stand.typen.map((x) => (
+          <option key={x.kennung} value={x.kennung}>
+            {x.name}
+          </option>
+        ))}
       </select>
     </Feld>
   );
