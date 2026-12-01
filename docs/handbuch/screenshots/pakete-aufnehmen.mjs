@@ -11,7 +11,8 @@
  *
  * Ergebnis in <zielordner>: <id>-liste.png, <id>.png und index.json (welche Pakete in welcher Version Bilder haben).
  * Veröffentlicht mit dem Benutzerhandbuch unter bilder/pakete/; die Katalog-Webseite liest index.json und zeigt die
- * Bilder auf der Seite des Pakets. Schärfe und Fenstergröße wie im Handbuch (aufnehmen.mjs).
+ * Bilder auf der Seite des Pakets. Breites Fenster wie auf einem großen Bildschirm (2048 × 1024, Skalierung 125 %):
+ * Liste, Mappe und Post haben Luft; die Bilder sind 2560 × 1280 Pixel groß.
  */
 import { execFileSync } from 'node:child_process';
 import { copyFile, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
@@ -19,9 +20,9 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { chromium } from '../../../web/rauchtest/playwright.mjs';
 
-const BREITE = 1536;
-const HOEHE = 864;
-const SCHAERFE = 2;
+const BREITE = 2048;
+const HOEHE = 1024;
+const SCHAERFE = 1.25;
 const BASIS = process.env.DMS_URL ?? 'http://localhost:3000';
 const KATALOG = process.env.DMS_KATALOG;
 const ZIEL = process.argv[2] ?? 'bilder/pakete';
