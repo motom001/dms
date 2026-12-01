@@ -1,5 +1,4 @@
-import type { RechtePunkt } from '../../../../shared/src/pakete';
-import type { Hilfeort } from '../../../../shared/src/hilfe';
+import type { RechtePunkt, RechtHilfe } from '../../../../shared/src/pakete';
 import { t } from '../../sprache';
 
 /**
@@ -69,21 +68,39 @@ export function ablaufSchritte(e: SchrittEingabe): AblaufSchritt[] {
 // ---------------------------------------------------------------------------------------------------------------
 // Kurzfassung der Rechte
 
-/** Feste Sätze je Art des Rechts (Hilfe-Ort aus rechtePunkte); was hier fehlt, fasst „sonst“ zusammen. */
-const KURZ: Partial<Record<Hilfeort, () => string>> = {
-  'pakete.recht.lesen': () => t('pakete.ablauf.kurz.lesen'),
-  'pakete.recht.schreiben': () => t('pakete.ablauf.kurz.schreiben'),
-  'pakete.recht.dokumente': () => t('pakete.ablauf.kurz.dokumente'),
-  'pakete.recht.berechnet': () => t('pakete.ablauf.kurz.berechnet'),
-  'pakete.ereignisse': () => t('pakete.ablauf.kurz.ereignisse'),
-  'pakete.zeitplan': () => t('pakete.ablauf.kurz.zeitplan'),
-};
-/** Heikel (Prüfung Sicherheit, Punkt 3): eigener Satz im Haken, nie nur im Aufklapper. */
-const HEIKEL: Partial<Record<Hilfeort, () => string>> = {
-  'pakete.recht.einrichtung': () => t('pakete.ablauf.kurz.einrichtung'),
-  'pakete.recht.nachweise': () => t('pakete.ablauf.kurz.nachweise'),
-  'pakete.recht.sicherung': () => t('pakete.ablauf.kurz.sicherung'),
-  'pakete.ki': () => t('pakete.ablauf.kurz.ki'),
+/**
+ * Einstufung je Art des Rechts (Prüfung Sicherheit, Punkt A): vollständig über alle Arten – ein neues Recht ohne
+ * Einstufung kompiliert nicht. `satz`: harmlos, ein fester Satz; `heikel`: eigener Satz über dem Haken, nie nur im
+ * Aufklapper; `netz`: hängt an den Zielen. Die Schnittstellen arbeiten im Haus und fassen sich in „weitere Funktionen“.
+ */
+type Einstufung = { satz: () => string } | { heikel: () => string } | 'netz';
+const sonst = { satz: () => t('pakete.ablauf.kurz.sonst') };
+const EINSTUFUNG: Record<RechtHilfe, Einstufung> = {
+  'pakete.recht.lesen': { satz: () => t('pakete.ablauf.kurz.lesen') },
+  'pakete.recht.schreiben': { satz: () => t('pakete.ablauf.kurz.schreiben') },
+  'pakete.recht.dokumente': { satz: () => t('pakete.ablauf.kurz.dokumente') },
+  'pakete.recht.berechnet': { satz: () => t('pakete.ablauf.kurz.berechnet') },
+  'pakete.ereignisse': { satz: () => t('pakete.ablauf.kurz.ereignisse') },
+  'pakete.zeitplan': { satz: () => t('pakete.ablauf.kurz.zeitplan') },
+  'pakete.recht.netz': 'netz',
+  'pakete.recht.adresse': 'netz',
+  'pakete.recht.einrichtung': { heikel: () => t('pakete.ablauf.kurz.einrichtung') },
+  'pakete.recht.nachweise': { heikel: () => t('pakete.ablauf.kurz.nachweise') },
+  'pakete.recht.sicherung': { heikel: () => t('pakete.ablauf.kurz.sicherung') },
+  'pakete.ki': { heikel: () => t('pakete.ablauf.kurz.ki') },
+  'pakete.recht.vektoren': sonst,
+  'pakete.recht.antworten': sonst,
+  'pakete.recht.erkennen': sonst,
+  'pakete.recht.texterkennung': sonst,
+  'pakete.recht.umwandeln': sonst,
+  'pakete.recht.volltext': sonst,
+  'pakete.recht.archivfassung': sonst,
+  'pakete.recht.uebersetzen': sonst,
+  'pakete.recht.klassifizieren': sonst,
+  'pakete.recht.hinweise': sonst,
+  'pakete.recht.leerseiten': sonst,
+  'pakete.recht.anlagen': sonst,
+  'pakete.recht.codes': sonst,
 };
 
 export interface Kurzfassung {
@@ -98,14 +115,17 @@ export function kurzfassung(punkte: readonly RechtePunkt[]): Kurzfassung {
   const heikel: string[] = [];
   const dazu = (l: string[], x: string) => void (l.includes(x) || l.push(x));
   for (const p of punkte) {
-    if (p.hilfe === 'pakete.recht.netz' || p.hilfe === 'pakete.recht.adresse') {
+    const e = Object.hasOwn(EINSTUFUNG, p.hilfe) ? EINSTUFUNG[p.hilfe] : undefined;
+    if (e === 'netz') {
       const ziele = p.ziele ?? [];
       if (ziele.length) dazu(heikel, t('pakete.ablauf.kurz.netz', { ziele: ziele.join(', ') }));
       else if (p.ziele) dazu(saetze, t('pakete.ablauf.kurz.ohne-netz'));
-      // Ohne Angabe (älterer Server): nicht raten – der Punkt steht vollständig im Aufklapper, und er gilt als heikel.
+      // Ohne Angabe (älterer Server): nicht raten – der Punkt steht vollständig da, und er gilt als heikel.
       else dazu(heikel, p.text);
-    } else if (HEIKEL[p.hilfe]) dazu(heikel, HEIKEL[p.hilfe]!());
-    else dazu(saetze, (KURZ[p.hilfe] ?? (() => t('pakete.ablauf.kurz.sonst')))());
+    } else if (e && 'satz' in e) dazu(saetze, e.satz());
+    else if (e) dazu(heikel, e.heikel());
+    // Unbekannt (neuerer Server): nicht still harmlos, sondern heikel mit vollem Text.
+    else dazu(heikel, p.text);
   }
   // „Nutzt weitere Funktionen“ ans Ende, „Kommt nicht ins Internet“ ganz ans Ende.
   const ende = [t('pakete.ablauf.kurz.sonst'), t('pakete.ablauf.kurz.ohne-netz')];

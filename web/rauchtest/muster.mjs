@@ -467,7 +467,18 @@ export async function musterAufnehmen(browser, { basis, ziel, gebiet = 'de-DE', 
         await foto(s.locator('#reiter'), `muster-reiter${suffix}`);
         await foto(s.locator('#schalter'), `muster-schalter${suffix}`);
         await foto(s.locator('#paketchip'), `muster-paketchip${suffix}`);
-        for (const b of ['menue', 'wahlhaken', 'mehrfachauswahl', 'platzhalter', 'etikett', 'zahl', 'kachel', 'aufklapper', 'datum'])
+        for (const b of [
+          'menue',
+          'wahlhaken',
+          'mehrfachauswahl',
+          'platzhalter',
+          'etikett',
+          'zahl',
+          'kachel',
+          'aufklapper',
+          'schrittleiste',
+          'datum',
+        ])
           await foto(s.locator(`#${b}`), `muster-${b}${suffix}`);
         // Benutzerhandbuch „So sehen Knöpfe aus“ (#1524): einzelne Karten der Musterseite, damit die Bilder von selbst
         // stimmen, wenn sich ein Baustein ändert.

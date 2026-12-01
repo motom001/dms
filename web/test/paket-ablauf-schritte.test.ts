@@ -88,17 +88,22 @@ describe('Kurzfassung der Rechte (#1515)', () => {
     assert.deepEqual(k.heikel, ['Technisch: pakete.recht.netz']);
   });
 
-  it('Inhalte an Dienste, Einrichtung, Nachweise und Sicherungen sind heikel; Unbekanntes wird ein Satz', () => {
+  it('Inhalte an Dienste, Einrichtung, Nachweise und Sicherungen sind heikel; Schnittstellen werden ein Satz', () => {
     const k = kurzfassung([
       punkt('pakete.ki'),
       punkt('pakete.recht.einrichtung'),
       punkt('pakete.recht.nachweise'),
       punkt('pakete.recht.sicherung'),
       punkt('pakete.zeitplan'),
-      punkt('werkbank.pakete.ablauf'),
-      punkt('werkbank.pakete'),
+      punkt('pakete.recht.vektoren'),
+      punkt('pakete.recht.codes'),
     ]);
     assert.equal(k.heikel.length, 4);
     assert.equal(k.saetze.length, 2, 'Zeitplan und einmal „weitere Funktionen“');
+  });
+
+  it('unbekanntes Recht (neuerer Server) ist nicht still harmlos: heikel mit vollem Text', () => {
+    const k = kurzfassung([{ text: 'Darf etwas Neues', hilfe: 'pakete.recht.neu' as RechtePunkt['hilfe'] }]);
+    assert.deepEqual(k, { saetze: [], heikel: ['Darf etwas Neues'] });
   });
 });
