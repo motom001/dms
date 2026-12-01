@@ -28,6 +28,12 @@ The client builds sentences itself; the API returns numbers: for a table (`GET /
 
 A client should look and work like Ablago itself: name **Ablago**, terms from the [glossary](https://help.ablago.app/benutzer/aktuell/en/begriffe/) addressing the user as "you", paths the way you click ("Click your name at the top right → My account → Security → API keys"), icons from [Lucide](https://lucide.dev) in the same shapes as the interface, logo and colours only from the folder `marke/` of [dms-website](https://github.com/motom001/dms-website). The exact names of the numbers and triggers are in the CONTRIBUTING of `dms-clients`.
 
+On top of that, three principles for every new client:
+
+- **First understand what is needed, then show what it looks like, only then technology.** A client starts with the situations in which someone needs it, not with the choice of tool.
+- **A companion, not a copy.** The web interface stays the main client, the workbench stays in the browser. A client does what works better on the go or on its platform.
+- **The same in language and meaning, like the platform in how it is used**, with tips and tours where they fit, and one look per client ([Usability principles 12–14](grundsaetze.md#tipps-und-rundgaenge), [pattern catalogue](musterkatalog.md)).
+
 ## Home network and data protection { #heimnetz-und-datenschutz }
 
 - Ablago usually runs in the home network. A client must be able to handle addresses such as `http://ablago.home.arpa:8080` and says understandably when it can't reach Ablago.

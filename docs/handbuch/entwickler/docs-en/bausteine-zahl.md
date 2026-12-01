@@ -1,6 +1,6 @@
 # Number
 
-`Zahl` is the number after an entry of the navigation – in the filing area (To do, New post, Favourites, views) and in the workbench (areas). It follows principle 9 (pattern catalogue C14, #1287): **yellow only for warnings, 0 is always shown.**
+`Zahl` is the number after an entry of the navigation – in the filing area (To do, New post, Favourites, views) and in the workbench (areas). It follows principle 9 ([pattern catalogue C14](musterkatalog.md#c14), #1287): **yellow only for warnings, 0 is always shown.**
 
 ![“Number” section of the pattern page: waiting, empty new post, amounts and a warning](bilder/muster-zahl.png){ loading=lazy }
 

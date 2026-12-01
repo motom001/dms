@@ -1,6 +1,6 @@
 # Zahl
 
-`Zahl` ist die Zahl hinter einem Eintrag der Navigation – in der Ablage (Zu erledigen, Neue Post, Favoriten, Ansichten) und in der Werkbank (Bereiche). Grundlage ist Leitsatz 9 (Musterkatalog C14, #1287): **Gelb nur für Warnungen, die 0 steht immer da.**
+`Zahl` ist die Zahl hinter einem Eintrag der Navigation – in der Ablage (Zu erledigen, Neue Post, Favoriten, Ansichten) und in der Werkbank (Bereiche). Grundlage ist Leitsatz 9 ([Musterkatalog C14](musterkatalog.md#c14), #1287): **Gelb nur für Warnungen, die 0 steht immer da.**
 
 ![Bereich „Zahl“ der Musterseite: wartet, leere Neue Post, Mengen und eine Warnung](bilder/muster-zahl.png){ loading=lazy }
 

@@ -6,7 +6,7 @@
 
 ## Structure { #aufbau }
 
-Every field uses the same rows (basic rule “form rows” in the pattern catalogue, #801):
+Every field uses the same rows (basic rule “form rows” in the [pattern catalogue](musterkatalog.md#c4), #801):
 
 1. **Label** – short, without a colon; followed if needed by **“(optional)”** and the **help icon** “?”.
 2. **Input** – text box, drop-down list, multi-line box …; a checkbox sits in this row together with its label.

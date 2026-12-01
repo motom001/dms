@@ -75,6 +75,7 @@ extra:
 nav:
   - Mitmachen: index.md
   - Für wen wir bauen: personas.md
+  - Grundsätze der Bedienung: grundsaetze.md
   - Loslegen: loslegen.md
   - Unsere Repositories: repositories.md
   - Neues einbauen: checklisten.md
@@ -83,6 +84,7 @@ nav:
   - Stil und Abhängigkeiten: stil.md
   - Gestaltung und Bausteine:
       - Überblick: bausteine.md
+      - Musterkatalog: musterkatalog.md
       - Feld: bausteine-feld.md
       - Knopf: bausteine-knopf.md
       - Speicherleiste: bausteine-speicherleiste.md
