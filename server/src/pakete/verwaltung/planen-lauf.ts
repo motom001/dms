@@ -13,7 +13,7 @@ import { sichtFassung, sichtZustand } from '../index';
 import { abhaengigeTypen, abhaengigkeitsKonflikte, Namensherkunft } from '../index';
 import { beispielVerweise } from './beispiele';
 import { fremdeEltern, fremderTyp, type Manifest, type Paket, type PaketSicht, str } from './format';
-import { freierName, fremdeElternId, sichtAusPaket } from './hilfen';
+import { freierName, fremdeElternId, fremderSichtName, sichtAusPaket } from './hilfen';
 import { type PlanQuelle, type SichtPlan } from './plan';
 
 /** Was `plane` außer dem Paket bekommt (#405: `geplant`, #1084: `quelle`, `sammel`, `ablauf`). */
@@ -233,7 +233,12 @@ function neueSicht(l: PlanLauf, s: PaketSicht, ohne: string[]): SichtPlan {
   const elternWeg = !!fe && fremdeElternId(s.eltern, l.installierte, l.sichten) === null && l.installierte.some((p) => p.id === fe[0]);
   if (elternWeg) {
     const p = l.installierte.find((x) => x.id === fe[0])!;
-    l.hinweise.push(t('meldungen.pakete.ansicht-elternsicht-anderes-paket-fehlt', { name, eltern: fe[1], paket: p.name }));
+    const eltern = fremderSichtName(l.katalog, p, fe[1]);
+    l.hinweise.push(
+      eltern
+        ? t('meldungen.pakete.ansicht-elternsicht-anderes-paket-fehlt', { name, eltern, paket: p.name })
+        : t('meldungen.pakete.ansicht-elternsicht-anderes-paket-fehlt-ohne-name', { name, paket: p.name }),
+    );
   }
   const geschwister =
     s.eltern && !elternWeg

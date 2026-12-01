@@ -28,7 +28,7 @@ const SICHTEN = [
 ];
 
 describe('Ansicht wählen (#498)', () => {
-  it('Ordner ohne eigene Mappentypen (#1517) sind nur Überschrift, kein Eintrag', () => {
+  it('Ordner ohne eigene Mappentypen (#1517) sind Einträge; ohne Unteransichten fehlen sie', () => {
     const mit = [
       ...SICHTEN,
       s('fristen', 'Fristen', null, []),
@@ -36,14 +36,20 @@ describe('Ansicht wählen (#498)', () => {
       s('hu', 'HU fällig', 'fristen'),
       s('leer', 'Leer', null, []),
     ];
-    const a = ansichtAbschnitte(mit, { angeheftet: ['fristen'], zuletzt: ['leer'] });
+    const a = ansichtAbschnitte(mit, { angeheftet: ['fristen', 'leer'] });
     assert.deepEqual(
       a.gruppen.find((g) => g.name === 'Fristen')?.eintraege.map((e) => `${e.sicht.id}:${e.tiefe}`),
-      ['kb:1', 'hu:1'],
+      ['fristen:0', 'kb:1', 'hu:1'],
     );
-    assert.ok(!a.gruppen.some((g) => g.eintraege.some((e) => e.sicht.id === 'leer' || e.sicht.id === 'fristen')));
-    assert.deepEqual([a.meine, a.zuletzt], [[], []]);
-    assert.deepEqual(ansichtAbschnitte(mit, { suche: 'fristen' }).treffer, []);
+    assert.ok(!a.gruppen.some((g) => g.eintraege.some((e) => e.sicht.id === 'leer')));
+    assert.deepEqual(
+      a.meine.map((x) => x.id),
+      ['fristen'],
+    );
+    assert.deepEqual(
+      ansichtAbschnitte(mit, { suche: 'fristen' }).treffer?.map((x) => x.sicht.id),
+      ['fristen'],
+    );
   });
 
   it('gruppiert nach oberster Ebene, Einzelne unter „Weitere Ansichten“', () => {

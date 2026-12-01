@@ -15,8 +15,8 @@ import { ZahlWarte } from '../ZahlWarte';
  * Verwaltete Sichten als Baum (#38). Untersichten lassen sich zuklappen; gemerkt je Gerät
  * und Benutzer. Wird eine Sicht geöffnet, klappen ihre Vorfahren auf. Der Pfeil klappt danach immer, auch über der
  * gewählten Sicht (#1495); liegt sie dann verborgen, ist der zugeklappte Bereich als gewählt markiert.
- * Ordner ohne eigene Mappentypen (#1517, z. B. „Fristen“ aus Basis): Ein Klick klappt sie auf und zu, statt eine Liste
- * zu öffnen; ohne Unteransichten erscheinen sie gar nicht.
+ * Ordner ohne eigene Mappentypen (#1517, z. B. „Fristen“ aus Basis): Ein Klick zeigt wie bei jeder Ansicht die Liste
+ * (dort alles aus den Unteransichten) und klappt den Ordner zusätzlich auf; ohne Unteransichten erscheint er gar nicht.
  */
 export function SichtBaum({ aktiv, ohne = [] }: { aktiv?: string; ohne?: string[] }) {
   const d = useDaten();
@@ -47,22 +47,23 @@ export function SichtBaum({ aktiv, ohne = [] }: { aktiv?: string; ohne?: string[
   const vorfahren: string[] = [];
   for (let s = d.sicht(aktiv); s?.elternId && !vorfahren.includes(s.elternId); s = d.sicht(s.elternId)) vorfahren.unshift(s.elternId);
   // Eine Sicht öffnen (#1495): ihre Vorfahren klappen auf – einmal, danach entscheidet nur der Pfeil.
-  const vorfahrenKey = vorfahren.join(',');
+  // Ein Ordner (#1517) klappt dabei selbst mit auf.
+  const aufklappen = d.sicht(aktiv)?.typen.length === 0 && aktiv ? [...vorfahren, aktiv] : vorfahren;
+  const vorfahrenKey = aufklappen.join(',');
   useEffect(() => {
-    if (vorfahren.some((id) => zu.has(id))) merke(new Set([...zu].filter((id) => !vorfahren.includes(id))));
+    if (aufklappen.some((id) => zu.has(id))) merke(new Set([...zu].filter((id) => !aufklappen.includes(id))));
   }, [aktiv, vorfahrenKey]); // eslint-disable-line react-hooks/exhaustive-deps -- nur, wenn eine andere Sicht gewählt wird
   // Zugeklappt über der gewählten Sicht (#1495): der äußerste zugeklappte Vorfahr steht für sie und ist markiert.
   const steht = vorfahren.find((id) => zu.has(id));
 
-  const zeilen: Array<{ s: Sicht; tiefe: number; kinder: boolean; offen: boolean; ordner: boolean }> = [];
+  const zeilen: Array<{ s: Sicht; tiefe: number; kinder: boolean; offen: boolean }> = [];
   const gehe = (eltern: string | null, tiefe: number) => {
     for (const s of kinderVon(d.sichten, eltern)) {
       if (ohne.includes(s.id)) continue;
       const kinder = kinderVon(d.sichten, s.id).length > 0;
-      const ordner = !s.typen.length;
-      if (ordner && !kinder) continue;
+      if (!s.typen.length && !kinder) continue;
       const offen = kinder && !zu.has(s.id);
-      zeilen.push({ s, tiefe, kinder, offen, ordner });
+      zeilen.push({ s, tiefe, kinder, offen });
       if (offen) gehe(s.id, tiefe + 1);
     }
   };
@@ -70,10 +71,9 @@ export function SichtBaum({ aktiv, ohne = [] }: { aktiv?: string; ohne?: string[
 
   return (
     <>
-      {zeilen.map(({ s, tiefe, kinder, offen, ordner }) => {
+      {zeilen.map(({ s, tiefe, kinder, offen }) => {
+        const n = d.zaehler.sichten?.[s.id];
         const unter = kinder ? mitNachkommen(d.sichten, s.id).length - 1 : 0;
-        const klasse = `sicht ${aktiv === s.id || steht === s.id ? 'an' : ''}${tiefe === 0 ? ' oben' : ''}`;
-        const inhalt = <SichtInhalt s={s} />;
         return (
           <div key={s.id} className="sichtzeile" style={{ '--tiefe': tiefe } as CSSProperties}>
             {/* Aufklapper (#1212): 28 × 28 px, Lucide-Pfeil dreht sich; ohne Unteransichten bleibt der Platz frei. */}
@@ -92,43 +92,23 @@ export function SichtBaum({ aktiv, ohne = [] }: { aktiv?: string; ohne?: string[
             ) : (
               <span className="aufklapper-platz" aria-hidden="true" />
             )}
-            {ordner ? (
-              // Ordner (#1517): klappt auf und zu wie der Pfeil daneben.
-              <Knopf
-                art="eigen"
-                className={`${klasse} ordner`}
-                aria-expanded={offen}
-                title={s.beschreibung || undefined}
-                onClick={() => umschalten(s.id)}>
-                {inhalt}
-              </Knopf>
-            ) : (
-              <Link to={`/ablage/${s.id}`} className={klasse} title={s.beschreibung || undefined}>
-                {inhalt}
-              </Link>
-            )}
+            <Link
+              to={`/ablage/${s.id}`}
+              className={`sicht ${aktiv === s.id || steht === s.id ? 'an' : ''}${tiefe === 0 ? ' oben' : ''}`}
+              title={s.beschreibung || undefined}>
+              <span className="nm">
+                {s.symbol && (
+                  <>
+                    <AnsichtSymbol name={s.symbol} className="fest-sym" />{' '}
+                  </>
+                )}
+                {sichtName(s)}
+              </span>
+              {!d.zahlenDa ? <ZahlWarte /> : n !== undefined && <Zahl wert={n} art={s.id === d.zaehler.neuePost ? 'wartet' : 'menge'} />}
+            </Link>
           </div>
         );
       })}
-    </>
-  );
-}
-
-/** Symbol, Name und Zahl einer Zeile – gleich für Ansicht (Verweis) und Ordner (Knopf). */
-function SichtInhalt({ s }: { s: Sicht }) {
-  const d = useDaten();
-  const n = d.zaehler.sichten?.[s.id];
-  return (
-    <>
-      <span className="nm">
-        {s.symbol && (
-          <>
-            <AnsichtSymbol name={s.symbol} className="fest-sym" />{' '}
-          </>
-        )}
-        {sichtName(s)}
-      </span>
-      {!d.zahlenDa ? <ZahlWarte /> : n !== undefined && <Zahl wert={n} art={s.id === d.zaehler.neuePost ? 'wartet' : 'menge'} />}
     </>
   );
 }

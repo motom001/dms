@@ -5,11 +5,13 @@
  */
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
+import { type Katalog } from '../../shared/src/pakete';
 import { kinderVon } from '../../shared/src/sichten';
 import { speicherDateien } from '../src/dateien/dateispeicher';
 import { Dienst } from '../src/dienst/dienst';
 import { speicherEinstellungen } from '../src/einstellungen/einstellungen';
 import { Fachfehler } from '../src/grundlagen/fehler';
+import { fremderSichtName } from '../src/pakete/verwaltung/hilfen';
 import { liesPaket, liesZip, Paketverwaltung } from '../src/pakete/verwaltung/index';
 import { speicherRepo } from '../src/repo/speicher';
 import { zipPuffer } from '../src/formate/zip';
@@ -171,11 +173,35 @@ describe('Ansichten aus Paketen: Ordner, Eltern aus Abhängigkeit, oben (#1517, 
     const { vorschau } = await x.hoch(vertraege());
     assert.deepEqual(vorschau.probleme, []);
     assert.ok(
-      vorschau.hinweise.some((h: string) => h.includes('Kündigen bald') && h.includes('fristen') && h.includes('Basis')),
+      vorschau.hinweise.some((h: string) => h.includes('Kündigen bald') && !h.includes('fristen') && h.includes('Basis')),
       vorschau.hinweise.join('\n'),
     );
     const v = await x.installiere(vertraege());
     assert.equal((await x.sichten()).find((s) => s.id === v.sichten.kuendigen)?.elternId ?? null, null);
+  });
+
+  it('Hinweis nennt den Namen der Ansicht aus dem Katalog, nie die Kennung', () => {
+    const v = (version: string, sichten: Array<{ schluessel: string; name: string }>) =>
+      ({
+        version,
+        dms: '>=0.230.0',
+        abhaengigkeiten: {},
+        inhalt: { mappentypen: [], sichten, beispiele: 0 },
+        code: false,
+        archiv: '',
+      }) as const;
+    const katalog = {
+      pakete: [
+        {
+          id: 'basis',
+          versionen: [v('2.0.0', [{ schluessel: 'fristen', name: 'Termine' }]), v('1.0.0', [{ schluessel: 'fristen', name: 'Fristen' }])],
+        },
+      ],
+    } as unknown as Katalog;
+    assert.equal(fremderSichtName(katalog, { id: 'basis', version: '1.0.0' }, 'fristen'), 'Fristen', 'installierte Version zuerst');
+    assert.equal(fremderSichtName(katalog, { id: 'basis', version: '0.9.0' }, 'fristen'), 'Termine');
+    assert.equal(fremderSichtName(katalog, { id: 'basis', version: '1.0.0' }, 'weg'), null);
+    assert.equal(fremderSichtName(undefined, { id: 'basis', version: '1.0.0' }, 'fristen'), null);
   });
 
   it('Eltern aus einem Paket, das nicht unter abhaengigkeiten steht: verständlicher Fehler beim Lesen', () => {
