@@ -33,9 +33,6 @@ If you want to know anyway, switch on one or both automations under **Workbench 
 
 The emails go to all active people with the management permission for *Sign-in protection* (or "Full administration") and an email address, and need a set-up [Email sending](installation.md#e-mail-und-adresse).
 
-!!! note "Up to version 0.84.7"
-    Previously, by default an email came immediately for every blocked IP. With 0.84.8 the email is off by default – also in existing installations in which nobody changed the tick themselves. Whoever switches it on since 0.84.8 gets the daily summary instead of one email per block.
-
 ## Locked sign-ins {#gesperrte-adressen}
 
 At the very bottom of the page, the section **Locked sign-ins** shows every block that applies right now – from all three [blocks](#zwei-sperren), with many in a list of fixed height that you scroll. Each entry shows:
@@ -96,7 +93,7 @@ The remedy is a **local DNS entry** (split DNS): in the home network the same na
 
 In some Docker setups Ablago doesn't see the device's address but the **gateway address of the Docker network** (e.g. `172.17.0.1`) – for requests from the home network just as for requests from the internet. This happens with Docker's userland proxy (often with IPv6 on a NAS), with Docker Desktop and with rootless Docker. Ablago reads the gateways from its own routing table and recognises such requests:
 
-- The **gateway doesn't count as a proxy by itself**: with `TRUST_PROXY` not set or `auto`, Ablago believes proxy information (`X-Forwarded-For`, `X-Forwarded-Proto`) from private addresses, but not from the gateway – a request from the internet could come that way too. If the gateway is entered explicitly in `TRUST_PROXY` (as an address or network), it counts as a proxy. Enter only your proxy's address, e.g. `172.17.0.1` – a whole network (such as `172.16.0.0/12` or `172.17.0.0/16`) also believes requests that merely come through the gateway. If a network covers the gateway and requests come directly from the gateway, the Workbench points this out – in the overview and here at the emergency access (#1465).
+- The **gateway doesn't count as a proxy by itself**: with `TRUST_PROXY` not set or `auto`, Ablago believes proxy information (`X-Forwarded-For`, `X-Forwarded-Proto`) from private addresses, but not from the gateway – a request from the internet could come that way too. If the gateway is entered explicitly in `TRUST_PROXY` (as an address or network), it counts as a proxy. Enter only your proxy's address, e.g. `172.17.0.1` – a whole network (such as `172.16.0.0/12` or `172.17.0.0/16`) also believes requests that merely come through the gateway. If a network covers the gateway and requests come directly from the gateway, the Workbench points this out – in the overview and here at the emergency access.
 - Such requests **don't count as the home network** – for the emergency access, for setup without a setup code and for the "home network" detail in the records of failed sign-ins. With the box **Allow emergency access from the internet** ticked, the emergency access still works.
 - Under **Sign-in protection → Emergency access** the Workbench shows which address Ablago sees. The [overview](uebersicht.md#meldungen) reports it in yellow as long as such requests arrived in the last 24 hours – whichever process served them; under **System health → Version and updates** the row **Home network** then appears.
 
@@ -120,9 +117,9 @@ Under **Workbench → Sign-in protection** in the block **Two-factor sign-in** y
 
 If you require it for everyone who may manage and don't have it yourself yet, Ablago asks beforehand: **Set up now** takes you to **My account → Security**, **Require anyway** switches on the requirement – you then set it up at your next sign-in. The setting itself always stays reachable for people who administer Ablago: switching it off also works while the setup is still ahead of you; the setup page after signing in offers **Turn off the requirement for administrators** for this.
 
-**A passkey fulfils the requirement as well** (#811) – but only a passkey for the maintained HTTPS address (see [Requiring them](#vorschreiben)); without it only the code app counts. Anyone required can add a [passkey](#passkeys) instead of the code app – it is then needed as a second step when signing in with a password, and the person cannot remove the last one themselves. With a passkey they may switch off the code app. The passkey requirement further down stays separate: it demands a passkey; the code app is not enough there.
+**A passkey fulfils the requirement as well** – but only a passkey for the maintained HTTPS address (see [Requiring them](#vorschreiben)); without it only the code app counts. Anyone required can add a [passkey](#passkeys) instead of the code app – it is then needed as a second step when signing in with a password, and the person cannot remove the last one themselves. With a passkey they may switch off the code app. The passkey requirement further down stays separate: it demands a passkey; the code app is not enough there.
 
-Setting up and replacing the app require a [fresh sign-in](verwalten.md#frische-anmeldung) (#1356); the person then gets an email. Wrong codes count like wrong passwords for [sign-in protection](#zwei-sperren). A link for resetting the password only replaces the password; Ablago still asks for the code.
+Setting up and replacing the app require a [fresh sign-in](verwalten.md#frische-anmeldung); the person then gets an email. Wrong codes count like wrong passwords for [sign-in protection](#zwei-sperren). A link for resetting the password only replaces the password; Ablago still asks for the code.
 
 **Lost your phone?** Under **Workbench → Users** it says for the user whether two-factor sign-in is set up; **Reset** removes it. Afterwards the password is enough again – if it is required, the user sets it up anew at the next sign-in. Every setup, reset and every sign-in with a recovery code is in the [log](fehlersuche.md#protokoll).
 

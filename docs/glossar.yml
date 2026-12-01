@@ -1,4 +1,4 @@
-# Glossar von Ablago (#276) – die eine Quelle für alle Begriffe.
+# Glossar von Ablago – die eine Quelle für alle Begriffe.
 #
 # Daraus entsteht die Seite „Begriffe“ im Benutzerhandbuch:
 #     python3 docs/handbuch/werkzeuge/glossar.py
@@ -117,7 +117,7 @@ begriffe:
     code: tabelle, Feld.quelle, shared/src/tabelle.ts
   - begriff: Teil
     bereich: ablage
-    beschreibung: Eine Mappe, die immer zu einer anderen gehört und nur dort erscheint – etwa eine Rechnungsposition an ihrer Rechnung (#1031). Teile stehen nicht in Ansichten, Suche und „Zuletzt geöffnet“; was in einem Teil steht, findet die übergeordnete Mappe („gefunden in …“), wenn man beide lesen darf. Öffnet man einen Teil direkt, steht oben „Teil von …“. Mit der übergeordneten Mappe gelöscht und wiederhergestellt. Kein Schutz – über Schnittstelle, Export und Links bleibt er erreichbar.
+    beschreibung: Eine Mappe, die immer zu einer anderen gehört und nur dort erscheint – etwa eine Rechnungsposition an ihrer Rechnung. Teile stehen nicht in Ansichten, Suche und „Zuletzt geöffnet“; was in einem Teil steht, findet die übergeordnete Mappe („gefunden in …“), wenn man beide lesen darf. Öffnet man einen Teil direkt, steht oben „Teil von …“. Mit der übergeordneten Mappe gelöscht und wiederhergestellt. Kein Schutz – über Schnittstelle, Export und Links bleibt er erreichbar.
     einsteiger: alltag
     begegnet: alle
     nicht_verwenden: [Untertyp, Untermappe, Kindmappe, Teil-Mappe]
@@ -125,7 +125,7 @@ begriffe:
     code: shared/src/teile.ts
   - begriff: Übergeordnete Mappe
     bereich: ablage
-    beschreibung: Die Mappe, zu der ein Teil gehört – etwa die Rechnung ihrer Positionen (#1031). An ihr stehen die Teile (meist als Tabelle), an ihr legt man neue an, und mit ihr gehen sie beim Löschen und Wiederherstellen.
+    beschreibung: Die Mappe, zu der ein Teil gehört – etwa die Rechnung ihrer Positionen. An ihr stehen die Teile (meist als Tabelle), an ihr legt man neue an, und mit ihr gehen sie beim Löschen und Wiederherstellen.
     einsteiger: alltag
     begegnet: alle
     nicht_verwenden: [Elternmappe, Hauptmappe]
@@ -147,7 +147,7 @@ begriffe:
     code: Feld.negativ
   - begriff: Kennung
     bereich: grundbegriffe
-    beschreibung: Der feste, technische Name eines Felds, Registers, Mappentyps oder Nummernkreises, z. B. vertragsnummer (bis 60 Zeichen). Nach dem Speichern bleibt er gleich, damit gespeicherte Werte, Links und Pakete passen. Mappentypen aus Paketen haben die Kennung Paket:Kennung, z. B. basis:person (#1084); eigene Mappentypen eine ohne Doppelpunkt.
+    beschreibung: Der feste, technische Name eines Felds, Registers, Mappentyps oder Nummernkreises, z. B. vertragsnummer (bis 60 Zeichen). Nach dem Speichern bleibt er gleich, damit gespeicherte Werte, Links und Pakete passen. Mappentypen aus Paketen haben die Kennung Paket:Kennung, z. B. basis:person; eigene Mappentypen eine ohne Doppelpunkt.
     einsteiger: fachwort
     begegnet: admin
     nicht_verwenden: [Schlüssel (für Felder), Key]
@@ -322,7 +322,7 @@ begriffe:
     code: merkmale.beruflich
   - begriff: Eigene Organisation
     bereich: grundbegriffe
-    beschreibung: Die Organisation in der Ablage, die „wir“ sind – der eigene Betrieb, die eigene Firma oder das Gewerbe. Gekennzeichnet über das Feld „Eigene Organisation“ (Paket Basis); setzen darf es nur, wer die eigene Organisation verwaltet. Name, Anschrift, Kontakt, Verantwortlicher und Datenschutzbeauftragter werden dort einmal gepflegt und von Auskünften und Löschkonzept genutzt; die Erkennung nimmt sie nie als Absender („von“); steht sie als Aussteller drin, schlägt sie „ausgehend“ nur mit Hinweis vor (#1043). Mehrere sind möglich.
+    beschreibung: Die Organisation in der Ablage, die „wir“ sind – der eigene Betrieb, die eigene Firma oder das Gewerbe. Gekennzeichnet über das Feld „Eigene Organisation“ (Paket Basis); setzen darf es nur, wer die eigene Organisation verwaltet. Name, Anschrift, Kontakt, Verantwortlicher und Datenschutzbeauftragter werden dort einmal gepflegt und von Auskünften und Löschkonzept genutzt; die Erkennung nimmt sie nie als Absender („von“); steht sie als Aussteller drin, schlägt sie „ausgehend“ nur mit Hinweis vor. Mehrere sind möglich.
     einsteiger: alltag
     begegnet: admin
     nicht_verwenden: [Mandant, Betrieb und Verantwortliche, Impressum]
@@ -399,7 +399,7 @@ begriffe:
     verwandt: [Post]
   - begriff: Von (Post)
     bereich: ablage
-    beschreibung: Wer die Post geschickt hat – bei eingehender Post der Absender, bei versendeter E-Mail Ablago mit „Antworten an“. Dieselbe Kennung `von` wie bei Vertrag und Rechnung, damit eine Trefferliste über mehrere Typen dieselbe Spalte zeigen kann. Bis 0.240 hieß das Feld „Absender“.
+    beschreibung: Wer die Post geschickt hat – bei eingehender Post der Absender, bei versendeter E-Mail Ablago mit „Antworten an“. Dieselbe Kennung `von` wie bei Vertrag und Rechnung, damit eine Trefferliste über mehrere Typen dieselbe Spalte zeigen kann. Früher hieß das Feld „Absender“.
     einsteiger: alltag
     begegnet: alle
     nicht_verwenden: [Absender (als Feldname)]
@@ -407,7 +407,7 @@ begriffe:
     code: von
   - begriff: An (Post)
     bereich: ablage
-    beschreibung: Für wen eingehende Post im Haushalt ist – eine Person (Benutzer). Solange die Post neu ist, steht sie bei ihr unter „Zu erledigen“ mit der Aufgabe „Post für dich“; die gibt es nur, wenn „An“ ein Benutzer ist. Die Adressen einer versendeten E-Mail stehen in „An (Adresse)“. Bis 0.240 hieß das Feld „Für“.
+    beschreibung: Für wen eingehende Post im Haushalt ist – eine Person (Benutzer). Solange die Post neu ist, steht sie bei ihr unter „Zu erledigen“ mit der Aufgabe „Post für dich“; die gibt es nur, wenn „An“ ein Benutzer ist. Die Adressen einer versendeten E-Mail stehen in „An (Adresse)“. Früher hieß das Feld „Für“.
     einsteiger: alltag
     begegnet: alle
     nicht_verwenden: [Für (als Feldname), Empfänger (als Feldname)]
@@ -448,7 +448,7 @@ begriffe:
     verwandt: [Erinnerung, Zu erledigen]
   - begriff: Erinnerung
     bereich: ablage
-    beschreibung: Eine von Hand gesetzte Aufgabe für einen bestimmten Tag (Mappe ▾ → Erinnern). Bis zum Tag steht sie an der Mappe unter „Geplant“; seit 0.256 ein Ablauf der Automatisierungsvorlage „Erinnern“.
+    beschreibung: Eine von Hand gesetzte Aufgabe für einen bestimmten Tag (Mappe ▾ → Erinnern). Bis zum Tag steht sie an der Mappe unter „Geplant“; technisch ein Ablauf der Automatisierungsvorlage „Erinnern“.
     einsteiger: alltag
     begegnet: alle
     verwandt: [Geplant, Automatisierungsvorlage]
@@ -518,7 +518,7 @@ begriffe:
     code: Suchformular
   - begriff: Suchfeld oben
     bereich: ablage
-    beschreibung: 'Das eine Suchfeld in der Kopfzeile, auf jeder Seite der Ablage (#1218). Enter zeigt alle Treffer in der erweiterten Suche; in einer Ansicht filtert es die Liste und zeigt den Bereich als Chip „in: …“.'
+    beschreibung: 'Das eine Suchfeld in der Kopfzeile, auf jeder Seite der Ablage. Enter zeigt alle Treffer in der erweiterten Suche; in einer Ansicht filtert es die Liste und zeigt den Bereich als Chip „in: …“.'
     einsteiger: alltag
     begegnet: alle
     nicht_verwenden: [Schnellsuche, Schnell finden]
@@ -568,7 +568,7 @@ begriffe:
     code: Benutzer
   - begriff: Person
     bereich: grundbegriffe
-    beschreibung: Ein Mensch, mit dem man zu tun hat – Ansprechpartnerin, Arzt, Vermieter, Verwandte. Mappentyp aus dem Paket Basis (ab 1.1.0). Eine Person ist **kein Benutzer** und kann sich nicht anmelden.
+    beschreibung: Ein Mensch, mit dem man zu tun hat – Ansprechpartnerin, Arzt, Vermieter, Verwandte. Mappentyp aus dem Paket Basis. Eine Person ist **kein Benutzer** und kann sich nicht anmelden.
     einsteiger: alltag
     begegnet: alle
     verwandt: [Benutzer, Organisation, Niederlassung]
@@ -583,7 +583,7 @@ begriffe:
     code: basis:organisation
   - begriff: Niederlassung
     bereich: grundbegriffe
-    beschreibung: Filiale, Zweigstelle, Praxis oder Außenstelle einer Organisation – mit eigener Anschrift und eigenem Telefon. Mappentyp aus dem Paket Basis (ab 1.1.0); gehört zu genau einer Organisation.
+    beschreibung: Filiale, Zweigstelle, Praxis oder Außenstelle einer Organisation – mit eigener Anschrift und eigenem Telefon. Mappentyp aus dem Paket Basis; gehört zu genau einer Organisation.
     einsteiger: alltag
     begegnet: alle
     verwandt: [Organisation, Person]
@@ -591,14 +591,14 @@ begriffe:
     code: basis:niederlassung
   - begriff: Kann aus Post angelegt werden
     bereich: werkbank
-    beschreibung: Haken in den Grunddaten eines Mappentyps (#937). Nur Mappentypen damit stehen beim Übernehmen eines Dokuments aus der Post unter „Wohin gehört das?“ zur Wahl – für alle, die dort Mappen anlegen dürfen. Vorgabe an bei Mappentypen mit Dokumentenregister; Systemmappentypen nie.
+    beschreibung: Haken in den Grunddaten eines Mappentyps. Nur Mappentypen damit stehen beim Übernehmen eines Dokuments aus der Post unter „Wohin gehört das?“ zur Wahl – für alle, die dort Mappen anlegen dürfen. Vorgabe an bei Mappentypen mit Dokumentenregister; Systemmappentypen nie.
     einsteiger: erklaeren
     begegnet: admin
     verwandt: [Mappentyp, Post, Woran man ihn erkennt]
     code: Mappentyp.ausPost
   - begriff: Ist Teil einer anderen Mappe
     bereich: werkbank
-    beschreibung: Haken in den Grunddaten eines Mappentyps mit dem Verweisfeld, über das die Mappe dazugehört („Gehört dazu über“, #1031). Seine Mappen sind dann Teile, z. B. Rechnungspositionen einer Rechnung – nur an der übergeordneten Mappe, ohne eigene Ansicht, nicht in Suche und „+ Neu“. Das Feld wird Pflicht; keine Ketten. Die Leserechte der übergeordneten übernimmt der Typ einmal beim Einschalten als Vorgabe, danach gelten Änderungen dort nicht mit. Im Paketformat gehoertZu.
+    beschreibung: Haken in den Grunddaten eines Mappentyps mit dem Verweisfeld, über das die Mappe dazugehört („Gehört dazu über“). Seine Mappen sind dann Teile, z. B. Rechnungspositionen einer Rechnung – nur an der übergeordneten Mappe, ohne eigene Ansicht, nicht in Suche und „+ Neu“. Das Feld wird Pflicht; keine Ketten. Die Leserechte der übergeordneten übernimmt der Typ einmal beim Einschalten als Vorgabe, danach gelten Änderungen dort nicht mit. Im Paketformat gehoertZu.
     einsteiger: erklaeren
     begegnet: admin
     nicht_verwenden: [Untertyp, Untermappentyp, Vererbung]
@@ -606,14 +606,14 @@ begriffe:
     code: Mappentyp.teilVon, gehoertZu, shared/src/teile.ts
   - begriff: Woran man ihn erkennt
     bereich: werkbank
-    beschreibung: Kurzer Satz in den Grunddaten eines Mappentyps (#937, höchstens 300 Zeichen), z. B. „Enthält Rechnungsnummer, Betrag und Zahlungsziel“. Hilft der Erkennung, ein Dokument dem richtigen Mappentyp zuzuordnen. Die Beschreibung ist für Menschen, dieser Satz für die Erkennung.
+    beschreibung: Kurzer Satz in den Grunddaten eines Mappentyps (höchstens 300 Zeichen), z. B. „Enthält Rechnungsnummer, Betrag und Zahlungsziel“. Hilft der Erkennung, ein Dokument dem richtigen Mappentyp zuzuordnen. Die Beschreibung ist für Menschen, dieser Satz für die Erkennung.
     einsteiger: erklaeren
     begegnet: admin
     verwandt: [Kann aus Post angelegt werden]
     code: Mappentyp.erkennbarAn
   - begriff: Aus Dokument füllen
     bereich: werkbank
-    beschreibung: Haken an einem Feld (#938, früher „Für die Erkennung nutzen“) – der Knopf „Aus Dokument ausfüllen“ darf dieses Feld aus einem Foto oder Dokument als Vorschlag füllen. Mit Art („Was steht im Feld?“) und Erkennungshinweis.
+    beschreibung: Haken an einem Feld (früher „Für die Erkennung nutzen“) – der Knopf „Aus Dokument ausfüllen“ darf dieses Feld aus einem Foto oder Dokument als Vorschlag füllen. Mit Art („Was steht im Feld?“) und Erkennungshinweis.
     einsteiger: erklaeren
     begegnet: admin
     nicht_verwenden: [Für die Erkennung nutzen (alter Name)]
@@ -621,14 +621,14 @@ begriffe:
     code: Feld.erkennung
   - begriff: Zum Wiederfinden nutzen
     bereich: werkbank
-    beschreibung: Haken an einem Feld (#938) – über diesen Wert findet Ablago vorhandene Mappen in einem Dokument wieder, z. B. Kundennummer, Vertragsnummer, Rechnungsnummer oder Kennzeichen. Daraus entstehen Vorschläge mit Belegen („Woran Ablago das erkennt“) und die Warnung, wenn es eine Mappe schon gibt. Unabhängig von „Eindeutig“.
+    beschreibung: Haken an einem Feld – über diesen Wert findet Ablago vorhandene Mappen in einem Dokument wieder, z. B. Kundennummer, Vertragsnummer, Rechnungsnummer oder Kennzeichen. Daraus entstehen Vorschläge mit Belegen („Woran Ablago das erkennt“) und die Warnung, wenn es eine Mappe schon gibt. Unabhängig von „Eindeutig“.
     einsteiger: erklaeren
     begegnet: admin
     verwandt: [Aus Dokument füllen]
     code: Feld.wiederfinden
   - begriff: Beim Auswählen übernehmen
     bereich: werkbank
-    beschreibung: Einstellung an einem Verweisfeld (#1037) – Paare „Feld der verwiesenen Mappe → Feld dieser Mappe“. Wählt man eine Mappe, schlägt Ablago deren Werte in leeren Feldern vor, markiert „vorgeschlagen aus …“ (z. B. Kündigungsfrist aus der Vertragsart). Nie überschreiben, nie Passwörter, nur Werte, die man lesen darf.
+    beschreibung: Einstellung an einem Verweisfeld – Paare „Feld der verwiesenen Mappe → Feld dieser Mappe“. Wählt man eine Mappe, schlägt Ablago deren Werte in leeren Feldern vor, markiert „vorgeschlagen aus …“ (z. B. Kündigungsfrist aus der Vertragsart). Nie überschreiben, nie Passwörter, nur Werte, die man lesen darf.
     einsteiger: erklaeren
     begegnet: admin
     nicht_verwenden: [Vorbelegen (in der Oberfläche), Erben]
@@ -636,7 +636,7 @@ begriffe:
     code: Feld.vorbelegen
   - begriff: Administrator
     bereich: werkbank
-    beschreibung: Ein eigenes Konto oder eine Rolle „Administrator“ gibt es nicht mehr (seit #818). Gemeint ist meist eine Person mit Verwaltungsrecht; alle Mappen sieht sie nur im Verwaltungsmodus.
+    beschreibung: Ein eigenes Konto oder eine Rolle „Administrator“ gibt es nicht mehr. Gemeint ist meist eine Person mit Verwaltungsrecht; alle Mappen sieht sie nur im Verwaltungsmodus.
     einsteiger: alltag
     begegnet: alle
     nicht_verwenden: [Admin (in der Oberfläche), Administrator (für eine Person mit Verwaltungsrecht)]
@@ -663,7 +663,7 @@ begriffe:
     code: rolle (Systemtyp), Benutzer.rollen
   - begriff: Systemrolle
     bereich: werkbank
-    beschreibung: Die feste Rolle „Mitglied“, die jede Person hat. Bis #818 gab es daneben „Administrator“; heute ist Verwalten ein Recht an der Person.
+    beschreibung: Die feste Rolle „Mitglied“, die jede Person hat. Früher gab es daneben „Administrator“; heute ist Verwalten ein Recht an der Person.
     einsteiger: erklaeren
     begegnet: admin
     nicht_verwenden: [Rolle (für Mitglied)]
@@ -801,7 +801,7 @@ begriffe:
     code: Tipp, tipps.yaml
   - begriff: Assistent
     bereich: grundbegriffe
-    beschreibung: Der runde Knopf unten rechts auf jeder Seite (eine Mappe mit Gesicht) mit dem Fenster „Fragen · Tipps · Handbuch“ (#1219). Öffnet sich nie von selbst.
+    beschreibung: Der runde Knopf unten rechts auf jeder Seite (eine Mappe mit Gesicht) mit dem Fenster „Fragen · Tipps · Handbuch“. Öffnet sich nie von selbst.
     einsteiger: alltag
     begegnet: alle
     nicht_verwenden: [Chatbot, Helferlein, Büroklammer]
@@ -856,7 +856,7 @@ begriffe:
     code: textsatz, Text setzen
   - begriff: Herausgeber
     bereich: werkbank
-    beschreibung: Wer ein Paket herausgibt, als umgedrehte Domain, z. B. app.ablago für die offiziellen Pakete (#1084). Steht neben dem Namen, z. B. „Verträge · app.ablago“. Ablago ersetzt ein installiertes Paket nie durch eines mit derselben Id von einem anderen Herausgeber.
+    beschreibung: Wer ein Paket herausgibt, als umgedrehte Domain, z. B. app.ablago für die offiziellen Pakete. Steht neben dem Namen, z. B. „Verträge · app.ablago“. Ablago ersetzt ein installiertes Paket nie durch eines mit derselben Id von einem anderen Herausgeber.
     einsteiger: erklaeren
     begegnet: admin
     nicht_verwenden: [Anbieter (für Pakete), Autor (ist die Person, die es geschrieben hat), Publisher]
@@ -864,7 +864,7 @@ begriffe:
     code: herausgeber, InstalliertesPaket.herausgeber
   - begriff: Umbau
     bereich: werkbank
-    beschreibung: Ein Paket-Update, das vorhandene Mappentypen in ein anderes Paket zieht – mit allen Mappen und Werten (#1041). Ein Typ wird übernommen (gleiche Id) oder geht in einem anderen auf; was in kein Feld passt, steht in einer Notiz. Mit Vorschau und Rückfragen, nur „Gesamte Verwaltung“, ganz oder gar nicht. Rechte werden dabei nie breiter.
+    beschreibung: Ein Paket-Update, das vorhandene Mappentypen in ein anderes Paket zieht – mit allen Mappen und Werten. Ein Typ wird übernommen (gleiche Id) oder geht in einem anderen auf; was in kein Feld passt, steht in einer Notiz. Mit Vorschau und Rückfragen, nur „Gesamte Verwaltung“, ganz oder gar nicht. Rechte werden dabei nie breiter.
     einsteiger: erklaeren
     begegnet: admin
     nicht_verwenden: [Migration (ist die Datenbank), Umzug (ist eine neue Paket-Id)]
@@ -997,7 +997,7 @@ begriffe:
     nicht_verwenden: [Darf weg]
   - begriff: Suche und Volltext
     bereich: werkbank
-    beschreibung: Früherer Werkbank-Bereich unter Post und Eingänge für Texterkennung, Archivfassung, Tippfehler und den Weg zu den gleichbedeutenden Wörtern. Seit Version 0.318 heißt die Seite „Text aus PDF und Texterkennung“ und steht unter Pakete → Von Ablago mitgeliefert; Archivfassung und andere Dateitypen haben dort eigene Seiten. Fasste die früheren Bereiche „Texterkennung“ und „Suche“ zusammen.
+    beschreibung: Früherer Werkbank-Bereich unter Post und Eingänge für Texterkennung, Archivfassung, Tippfehler und den Weg zu den gleichbedeutenden Wörtern. Heute heißt die Seite „Text aus PDF und Texterkennung“ und steht unter Pakete → Von Ablago mitgeliefert; Archivfassung und andere Dateitypen haben dort eigene Seiten. Fasste die früheren Bereiche „Texterkennung“ und „Suche“ zusammen.
     einsteiger: erklaeren
     begegnet: admin
     verwandt: [Von Ablago mitgeliefert]
@@ -1044,7 +1044,7 @@ begriffe:
     nicht_verwenden: [2FA, MFA (in der Oberfläche)]
   - begriff: Passkey
     bereich: werkbank
-    beschreibung: Anmelden ohne Passwort, mit Fingerabdruck, Gesicht oder der PIN von Handy oder Rechner (#811). Gilt nur für die Adresse von Ablago, unter der er angelegt wurde, und geht nur über HTTPS. Mehrere je Person; auch als zweiter Faktor und für die erneute Anmeldung.
+    beschreibung: Anmelden ohne Passwort, mit Fingerabdruck, Gesicht oder der PIN von Handy oder Rechner. Gilt nur für die Adresse von Ablago, unter der er angelegt wurde, und geht nur über HTTPS. Mehrere je Person; auch als zweiter Faktor und für die erneute Anmeldung.
     einsteiger: erklaeren
     begegnet: alle
     nicht_verwenden: [Passschlüssel, Zugangsschlüssel, FIDO2-Schlüssel, WebAuthn (in der Oberfläche)]
@@ -1075,7 +1075,7 @@ begriffe:
   # ---------- Betrieb und Sicherheit ----------
   - begriff: Haushalt
     bereich: betrieb
-    beschreibung: Die Stufe unter „Werkbank anpassen“ für einen Haushalt, der mehr selbst einrichtet – Mappentypen, Automatisierungen, Post und Suche. Für die ganze Installation heißt es seit 04.11.2026 neutral „Ablage“; „Mandant“ steht nur im Code.
+    beschreibung: Die Stufe unter „Werkbank anpassen“ für einen Haushalt, der mehr selbst einrichtet – Mappentypen, Automatisierungen, Post und Suche. Für die ganze Installation heißt es neutral „Ablage“; „Mandant“ steht nur im Code.
     einsteiger: alltag
     begegnet: admin
     verwandt: [Betrieb, Werkbank anpassen, Ablage]
@@ -1271,7 +1271,7 @@ konflikte:
     titel: „Wartung“ dreifach – Werkbank-Gruppe „Wartung und Fehlersuche“, Wartungsmodus, Wartungsoperationen
     vorschlag: Werkbank-Gruppe neu benennen („Betrieb“), „Wartungsoperationen“ → „Pflegearbeiten“.
     entschieden: '2026-11-01'
-    entscheidung: Die Gruppe heißt weiter „Wartung und Fehlersuche“ (#354, #408); „Betrieb“ bleibt der Name der Werkbank-Vorlage und des Sprachprofils. Wartungsmodus und Wartungsoperationen behalten ihre Namen.
+    entscheidung: Die Gruppe heißt weiter „Wartung und Fehlersuche“; „Betrieb“ bleibt der Name der Werkbank-Vorlage und des Sprachprofils. Wartungsmodus und Wartungsoperationen behalten ihre Namen.
   - nr: 11
     titel: „Trefferliste“ am Mappentyp und an der Ansicht
     vorschlag: Beschreiben, wie beide zusammenspielen; für Einsteiger ggf. „Spalten“.
@@ -1334,6 +1334,6 @@ konflikte:
     entscheidung: „Organisation“ bleibt nur für den Mappentyp im Paket Basis. Die Werkbank-Vorlage und das geplante Sprachprofil für Firmen heißen „Betrieb“ (Paar Haushalt ↔ Betrieb).
   - nr: 24
     titel: „Absender“ und „Für“ an der Post, „Anbieter“ und „Rechnungssteller“ in Paketen
-    vorschlag: Überall dieselben Wörter „von“ und „an“ (#1042, dms-registry #157).
+    vorschlag: Überall dieselben Wörter „von“ und „an“.
     entschieden: '2026-11-10'
     entscheidung: Die Felder der Post heißen „Von“ und „An“ (Kennungen von und an), das frühere „Empfänger“ heißt „An (Adresse)“. Beschriftungen beginnen groß, in Sätzen klein („von Stadtwerke“). Die Aufgabenart bleibt „Post für dich“. In erklärendem Text darf „Absender“ für die Rolle stehen (z. B. bei der Erkennung oder der Absenderadresse des E-Mail-Versands).

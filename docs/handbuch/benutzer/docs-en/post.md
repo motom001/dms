@@ -80,7 +80,7 @@ Under the view **Post** you find all post, including assigned and completed post
 
 Ablago sets channel and *Assigned to* itself. You can change everything else as with any folder.
 
-**From** and **To** are called the same as on contracts and invoices (the same keys `von` and `an`). Up to version 0.240 the fields were called **Sender** and **For**.
+**From** and **To** are called the same as on contracts and invoices (the same keys `von` and `an`). Formerly the fields were called **Sender** and **For**.
 
 ## To someone { #fur-jemanden }
 

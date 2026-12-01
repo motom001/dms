@@ -11,8 +11,8 @@ Aufgaben entstehen auf diesen Wegen:
 | **Zugewiesen** | von Hand über *Mappe ▾ →* **Aufgabe vergeben** an der Mappe | ein gewählter Benutzer | per Knopf *Erledigt* |
 | **Frist** | vor dem Datum eines Datumsfelds, das eine [Frist](mappentypen.md#fristen-erinnerungen-an-datumsfeldern) ist – angelegt von einer Automatisierung *Datum erreicht* | wie in der Automatisierung eingestellt, z. B. der Benutzer in einem Feld, sonst wer die Mappe angelegt hat | per Knopf *Erledigt*, oder von selbst, wenn sich das Datum ändert |
 | **Erinnerung** | am gewählten Tag nach *Mappe ▾ →* **Erinnern** an der Mappe | der gewählte Benutzer | per Knopf *Erledigt* |
-| **Vertretung** | wenn für einen Benutzer eine [Abwesenheit](benutzer.md#abwesenheit) mit Vertreter eingetragen wird – seit Version 0.177 über die [Automatisierung](automatisierungen.md) *Vertretung eingetragen* (Paket Benachrichtigungen bzw. beim Update übernommen) | der Vertreter (*Vertreter aus dem Ereignis*); die Aufgabe hängt an der Benutzer-Mappe des Abwesenden | von selbst, sobald die Abwesenheit endet oder sich Zeitraum oder Vertreter ändern; oder per Knopf *Erledigt* |
-| **Post für dich** | wenn bei neuer [Post](https://help.ablago.app/benutzer/aktuell/post/) ein Benutzer unter *An* steht oder *An* sich ändert – seit Version 0.257 über die [Automatisierung](automatisierungen.md#post-fur-dich) *Post für dich* (Paket Benachrichtigungen) | der Benutzer bei *An*, bei Abwesenheit seine Vertretung | von selbst, sobald die Post zugeordnet, erledigt oder an jemand anderen gegeben ist |
+| **Vertretung** | wenn für einen Benutzer eine [Abwesenheit](benutzer.md#abwesenheit) mit Vertreter eingetragen wird – über die [Automatisierung](automatisierungen.md) *Vertretung eingetragen* (Paket Benachrichtigungen bzw. beim Update übernommen) | der Vertreter (*Vertreter aus dem Ereignis*); die Aufgabe hängt an der Benutzer-Mappe des Abwesenden | von selbst, sobald die Abwesenheit endet oder sich Zeitraum oder Vertreter ändern; oder per Knopf *Erledigt* |
+| **Post für dich** | wenn bei neuer [Post](https://help.ablago.app/benutzer/aktuell/post/) ein Benutzer unter *An* steht oder *An* sich ändert – über die [Automatisierung](automatisierungen.md#post-fur-dich) *Post für dich* (Paket Benachrichtigungen) | der Benutzer bei *An*, bei Abwesenheit seine Vertretung | von selbst, sobald die Post zugeordnet, erledigt oder an jemand anderen gegeben ist |
 | **Auskunft** | wenn eine Person ihre [Auskunft](datenschutz.md#auskunft-zustellen) über den Abruf-Link heruntergeladen hat oder der Link nach Fehlversuchen gesperrt wurde | wer den Link bzw. die Auskunft erstellt hat und wer die Mappe der Person als Favorit hat (sofern die Benachrichtigung für den Favoriten an ist) | per Knopf *Erledigt*; solange sie offen ist, kommt für denselben Link keine zweite |
 | **Geändert** | wenn jemand eine Mappe ändert, die andere als Favorit haben ([Favorit = Abo](https://help.ablago.app/benutzer/aktuell/ablage/#favoriten-als-abo)) | wer die Mappe als Favorit hat, lesen darf und die Benachrichtigung nicht abgeschaltet hat – nie der, der geändert hat | von selbst beim Öffnen der Mappe, oder per Knopf *Erledigt*; bis dahin zählt sie nur hoch |
 
@@ -26,7 +26,7 @@ Alle offenen Aufgaben aller Benutzer stehen unter **Werkbank → Einstellungen �
 
 ![Werkbank → Aufgaben](bilder/werkbank-aufgaben.png)
 
-In der Mitte steht die Liste aller offenen Aufgaben aller Benutzer mit Mappe, Art, Datum und Empfänger – kompakt, ohne Auswahl je Zeile (#1605). Wählst du eine Aufgabe, steht rechts ihre Mappe mit den wichtigsten Feldern, **In der Ablage öffnen** und daneben **Weitergeben an**: So gibst du eine Aufgabe an jemand anderen weiter; mehrere auf einmal über Ankreuzen (unten). Danach stimmen Empfänger rechts und in der Liste sofort.
+In der Mitte steht die Liste aller offenen Aufgaben aller Benutzer mit Mappe, Art, Datum und Empfänger – kompakt, ohne Auswahl je Zeile. Wählst du eine Aufgabe, steht rechts ihre Mappe mit den wichtigsten Feldern, **In der Ablage öffnen** und daneben **Weitergeben an**: So gibst du eine Aufgabe an jemand anderen weiter; mehrere auf einmal über Ankreuzen (unten). Danach stimmen Empfänger rechts und in der Liste sofort.
 
 Oben steht das **Suchfeld** – es sucht im Titel der Mappe und im Text der Aufgabe, **Esc** oder **×** leeren es. Darunter grenzen die **Filter** ein nach:
 
@@ -69,7 +69,7 @@ Ablago gleicht die Fälle nach jedem Vergeben, Weitergeben und Erledigen ab und 
 
 Statt bei jeder neuen Aufgabe eine E-Mail zu schicken, verschickt Ablago **einmal am Tag** eine Übersicht an jeden, der offene Aufgaben hat – mit Links zu den Mappen. Sie enthält die Titel der Mappen (keine Dokumente) und geht über den eingerichteten [Mailserver](installation.md#e-mail-und-adresse) hinaus; jeder bestellt sie in Mein Konto selbst ab.
 
-Seit Version 0.257 gibt es dafür **keinen eigenen Abschnitt mehr unter Werkbank → Aufgaben** – alles steht in der Automatisierung **Tägliche Zusammenfassung** (Werkbank → [Automatisierungen](automatisierungen.md#benachrichtigungen), Paket **Benachrichtigungen**):
+Gibt es dafür **keinen eigenen Abschnitt mehr unter Werkbank → Aufgaben** – alles steht in der Automatisierung **Tägliche Zusammenfassung** (Werkbank → [Automatisierungen](automatisierungen.md#benachrichtigungen), Paket **Benachrichtigungen**):
 
 | Bisher unter Werkbank → Aufgaben | Jetzt |
 | --- | --- |
@@ -86,7 +86,7 @@ Seit Version 0.257 gibt es dafür **keinen eigenen Abschnitt mehr unter Werkbank
 
 ## Favoriten benachrichtigen
 
-Wer eine Mappe als **Favorit** markiert, bekommt eine Benachrichtigung „Geändert“ unter *Zu erledigen*, wenn jemand anderes sie ändert (siehe Benutzerhandbuch, [Favoriten als Abo](https://help.ablago.app/benutzer/aktuell/ablage/#favoriten-als-abo)). Für wen es das gibt, stellst du seit Version 0.257 in der Automatisierung **Favoriten-Änderungen melden** ein (Werkbank → [Automatisierungen](automatisierungen.md#benachrichtigungen), Dann-Karte *Favoriten-Änderungen melden*):
+Wer eine Mappe als **Favorit** markiert, bekommt eine Benachrichtigung „Geändert“ unter *Zu erledigen*, wenn jemand anderes sie ändert (siehe Benutzerhandbuch, [Favoriten als Abo](https://help.ablago.app/benutzer/aktuell/ablage/#favoriten-als-abo)). Für wen es das gibt, stellst du in der Automatisierung **Favoriten-Änderungen melden** ein (Werkbank → [Automatisierungen](automatisierungen.md#benachrichtigungen), Dann-Karte *Favoriten-Änderungen melden*):
 
 | Bisher unter Werkbank → Aufgaben | Jetzt in der Automatisierung |
 | --- | --- |

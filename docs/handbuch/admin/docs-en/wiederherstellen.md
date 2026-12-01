@@ -94,7 +94,7 @@ The result is shown per backup in the list and as a traffic light in the overvie
 
 ## How long it takes { #dauer }
 
-Measured with the data of the [load test](lasttest.md) level *groß* (#1464): **200,000 folders**, almost 4,000 documents, database 461 MB, PostgreSQL 18, computer with 2 cores, Ablago 0.305:
+Measured with the data of the [load test](lasttest.md) level *groß*: **200,000 folders**, almost 4,000 documents, database 461 MB, PostgreSQL 18, computer with 2 cores, Ablago 0.305:
 
 | Step | Duration |
 | --- | ---: |

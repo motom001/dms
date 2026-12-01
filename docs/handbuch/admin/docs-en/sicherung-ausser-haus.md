@@ -1,6 +1,6 @@
 # Off-site backup {#sicherung-auer-haus}
 
-A backup in your own backup folder protects against accidental deletion and against a broken update. Only a copy in another place helps against **fire, theft or a disk failure** – the "1" of the [3-2-1 rule](sicherung.md#speicherort). Since version 0.142, Ablago brings every backup there **itself** if you wish and **checks** that it arrived intact.
+A backup in your own backup folder protects against accidental deletion and against a broken update. Only a copy in another place helps against **fire, theft or a disk failure** – the "1" of the [3-2-1 rule](sicherung.md#speicherort). Ablago brings every backup there **itself** if you wish and **checks** that it arrived intact.
 
 ## Which way suits you? {#welcher-weg-passt}
 

@@ -27,7 +27,7 @@ The number on a sticker on the paper original (e.g. A-000123); the same number i
 See also: [Storage location](#ablageort), [Number sequence](#nummernkreis), [Document](#dokument).
 
 <a id="assistent"></a>**Assistant** (*Assistent*) · ✓ everyday word · everyone  
-The round button at the bottom right of every page (a folder with a face) with the window “Ask · Tips · Manual” (#1219). It never opens by itself.  
+The round button at the bottom right of every page (a folder with a face) with the window “Ask · Tips · Manual”. It never opens by itself.  
 See also: [Tip](#tipp), [Discover Ablago](#ablago-entdecken).
 
 <a id="papierkorb"></a>**Bin** (*Papierkorb*) · ✓ everyday word · everyone  
@@ -38,7 +38,7 @@ A page in new post that a package such as "Leerseiten" has detected as blank, e.
 See also: [Post](#post), [Package](#paket), [Version](#version).
 
 <a id="niederlassung"></a>**Branch** (*Niederlassung*) · ✓ everyday word · everyone  
-A branch, office, practice or outpost of an organisation – with its own address and phone. Folder type from the package Basis (from 1.1.0); belongs to exactly one organisation.  
+A branch, office, practice or outpost of an organisation – with its own address and phone. Folder type from the package Basis; belongs to exactly one organisation.  
 See also: [Organisation](#organisation), [Person](#person).
 
 <a id="berechnetes-feld"></a>**Calculated field** (*Berechnetes Feld*) · ~ with explanation · everyone  
@@ -94,7 +94,7 @@ What may be in a text field – email, phone, website, IBAN or postcode. New and
 See also: [Field](#feld), [Field kind](#feldart).
 
 <a id="kennung"></a>**Identifier** (*Kennung*) · ✗ technical term · administration  
-The fixed, technical name of a field, tab, folder type or number sequence, e.g. vertragsnummer (up to 60 characters). After saving it stays the same, so that saved values, links and packages fit. Folder types from packages have the identifier package:identifier, e.g. basis:person (#1084); your own folder types one without a colon.
+The fixed, technical name of a field, tab, folder type or number sequence, e.g. vertragsnummer (up to 60 characters). After saving it stays the same, so that saved values, links and packages fit. Folder types from packages have the identifier package:identifier, e.g. basis:person; your own folder types one without a colon.
 
 <a id="ablage"></a>**Library** (*Ablage*) · ✓ everyday word · everyone  
 The work area for all users – with views, lists and folders. At the same time the word for the whole installation, at home as at work ("name of your Library", "Library id"); one installation is one Library.  
@@ -128,7 +128,7 @@ The email itself (.eml) fetched from a mailbox, at the very end of its post – 
 See also: [Enclosure](#anlage), [Post](#post), [Mailbox](#postfach).
 
 <a id="eigene-organisation"></a>**Own organisation** (*Eigene Organisation*) · ✓ everyday word · administration  
-The organisation in the Library that is "us" – your own business, company or trade. Marked by the field "Own organisation" (package Basis); only someone managing the own organisation may set it. Name, address, contact, controller and data protection officer are kept there once and used by requests and the deletion concept; recognition never takes it as sender ("from"); if it is the issuer, recognition only suggests "outgoing" with a note (#1043). Several are possible.  
+The organisation in the Library that is "us" – your own business, company or trade. Marked by the field "Own organisation" (package Basis); only someone managing the own organisation may set it. Name, address, contact, controller and data protection officer are kept there once and used by requests and the deletion concept; recognition never takes it as sender ("from"); if it is the issuer, recognition only suggests "outgoing" with a note. Several are possible.  
 See also: [Used for work](#beruflich-genutzt).
 
 <a id="prozent"></a>**Percentage** (*Prozent*) · ✓ everyday word · everyone  
@@ -140,7 +140,7 @@ Field kind for a length of time made of a whole number and a unit – days, week
 See also: [Field kind](#feldart), [Deadline](#frist).
 
 <a id="person"></a>**Person** · ✓ everyday word · everyone  
-A human you deal with – contact person, doctor, landlord, relatives. Folder type from the package Basis (from 1.1.0). A person is **not a user** and can't sign in.  
+A human you deal with – contact person, doctor, landlord, relatives. Folder type from the package Basis. A person is **not a user** and can't sign in.  
 See also: [User](#benutzer), [Organisation](#organisation), [Branch](#niederlassung).
 
 <a id="pflichtfeld"></a>**Required field** (*Pflichtfeld*) · ✓ everyday word · everyone  
@@ -255,7 +255,7 @@ See also: [Full export](#vollexport), [Export my data](#meine-daten-exportieren)
 Text with headings, lists and emphasis (Markdown) – as a field kind and in notes.
 
 <a id="von-post"></a>**From (post)** (*Von (Post)*) · ✓ everyday word · everyone  
-Who sent the post – for incoming post the sender, for a sent email Ablago with “Reply to”. The same key `von` as on contract and invoice, so that a list across several types can show the same column. Until 0.240 the field was called “Sender”.  
+Who sent the post – for incoming post the sender, for a sent email Ablago with “Reply to”. The same key `von` as on contract and invoice, so that a list across several types can show the same column. Formerly the field was called “Sender”.  
 See also: [Post](#post), [To (post)](#an-post).
 
 <a id="volltext"></a>**Full text** (*Volltext*) · ✗ technical term · everyone  
@@ -286,11 +286,11 @@ The view with post that has not yet been assigned or completed. Whoever is given
 A comment on a folder.
 
 <a id="ubergeordnete-mappe"></a>**Parent folder** (*Übergeordnete Mappe*) · ✓ everyday word · everyone  
-The folder a part belongs to – such as the invoice of its items (#1031). The parts are shown at it (usually as a table), new ones are created there, and they go with it when it is deleted and restored.  
+The folder a part belongs to – such as the invoice of its items. The parts are shown at it (usually as a table), new ones are created there, and they go with it when it is deleted and restored.  
 See also: [Part](#teil).
 
 <a id="teil"></a>**Part** (*Teil*) · ✓ everyday word · everyone  
-A folder that always belongs to another one and only appears there – such as an invoice item at its invoice (#1031). Parts are not shown in views, search and "Recently opened"; what is in a part finds the parent folder ("found in …") if you may read both. If you open a part directly, "Part of …" is shown at the top. Deleted and restored with the parent folder. No protection – it remains reachable through the API, export and links.  
+A folder that always belongs to another one and only appears there – such as an invoice item at its invoice. Parts are not shown in views, search and "Recently opened"; what is in a part finds the parent folder ("found in …") if you may read both. If you open a part directly, "Part of …" is shown at the top. Deleted and restored with the parent folder. No protection – it remains reachable through the API, export and links.  
 See also: [Parent folder](#ubergeordnete-mappe), [Is part of another folder](#ist-teil-einer-anderen-mappe), [Table](#tabelle).
 
 <a id="weitergeben"></a>**Pass on** (*Weitergeben*) · ✓ everyday word · everyone  
@@ -309,11 +309,11 @@ A small image of the first page next to a PDF or image in the document list; cre
 See also: [Document](#dokument).
 
 <a id="erinnerung"></a>**Reminder** (*Erinnerung*) · ✓ everyday word · everyone  
-A to do set by hand for a particular day (folder ▾ → Remind). Until that day it is listed on the folder under “Planned”; since 0.256 a run of the automation template “Remind”.  
+A to do set by hand for a particular day (folder ▾ → Remind). Until that day it is listed on the folder under “Planned”; technically a run of the automation template “Remind”.  
 See also: [Planned](#geplant), [Automation template](#automatisierungsvorlage).
 
 <a id="suchfeld-oben"></a>**Search box at the top** (*Suchfeld oben*) · ✓ everyday word · everyone  
-The one search box in the header, on every page of the Library (#1218). Enter shows all hits in the advanced search; in a view it filters the list and shows the scope as a chip “in: …”.  
+The one search box in the header, on every page of the Library. Enter shows all hits in the advanced search; in a view it filters the list and shows the scope as a chip “in: …”.  
 See also: [Advanced search](#erweiterte-suche), [View](#ansicht).
 
 <a id="vertretung"></a>**Stand-in** (*Vertretung*) · ✓ everyday word · everyone  
@@ -328,7 +328,7 @@ Something a person should do on a folder. Kinds are Doesn't fit, Mention, Assign
 See also: [To do](#zu-erledigen), [Deadline](#frist), [Reminder](#erinnerung), [Job](#auftrag).
 
 <a id="an-post"></a>**To (post)** (*An (Post)*) · ✓ everyday word · everyone  
-Who incoming post in the household is for – a person (user). While the post is new, it is listed under “To do” for them with the task “Post for you”; that only happens when “To” is a user. The addresses of a sent email are in “To (address)”. Until 0.240 the field was called “For”.  
+Who incoming post in the household is for – a person (user). While the post is new, it is listed under “To do” for them with the task “Post for you”; that only happens when “To” is a user. The addresses of a sent email are in “To (address)”. Formerly the field was called “For”.  
 See also: [Post](#post), [From (post)](#von-post).
 
 <a id="zu-erledigen"></a>**To do** (*Zu erledigen*) · ✓ everyday word · everyone  
@@ -350,7 +350,7 @@ Allows setting up Ablago in administration mode – entirely ("Full administrati
 See also: [Administration mode](#verwaltungsmodus), [Workbench](#werkbank).
 
 <a id="administrator"></a>**Administrator** · ✓ everyday word · everyone  
-There is no separate account or role "Administrator" any more (since  
+There is no separate account or role "Administrator" any more. What is usually meant is a person with administration rights; they only see all folders in administration mode.  
 See also: [Administration right](#verwaltungsrecht), [Administration mode](#verwaltungsmodus).
 
 <a id="archivmodus"></a>**Archive mode** (*Archivmodus*) · ~ with explanation · administration  
@@ -369,15 +369,15 @@ When card of an automation with its own address and secret – another system (m
 See also: [Workbench card](#werkbank-karte), [Emergency sheet](#notfallblatt).
 
 <a id="kann-aus-post-angelegt-werden"></a>**Can be created from post** (*Kann aus Post angelegt werden*) · ~ with explanation · administration  
-Tick in the basics of a folder type (#937). Only folder types with it can be chosen under "Where does this belong?" when a document is taken over from the post – for everyone who may create folders there. On by default for folder types with a documents tab; never for system folder types.  
+Tick in the basics of a folder type. Only folder types with it can be chosen under "Where does this belong?" when a document is taken over from the post – for everyone who may create folders there. On by default for folder types with a documents tab; never for system folder types.  
 See also: [Folder type](#mappentyp), [Post](#post), [How to recognise it](#woran-man-ihn-erkennt).
 
 <a id="umbau"></a>**Conversion** (*Umbau*) · ~ with explanation · administration  
-A package update that moves existing folder types into another package – with all folders and values (#1041). A type is taken over (same ID) or merged into another; whatever fits no field is kept in a note. With preview and questions, only "Full administration", all or nothing. Permissions never become broader.  
+A package update that moves existing folder types into another package – with all folders and values. A type is taken over (same ID) or merged into another; whatever fits no field is kept in a note. With preview and questions, only "Full administration", all or nothing. Permissions never become broader.  
 See also: [Package](#paket), [Publisher](#herausgeber).
 
 <a id="beim-auswahlen-ubernehmen"></a>**Copy when selected** (*Beim Auswählen übernehmen*) · ~ with explanation · administration  
-Setting on a link field (#1037) – pairs "field of the referenced folder → field of this folder". When a folder is chosen, Ablago suggests its values in empty fields, marked "suggested from …" (e.g. the notice period from the contract type). Never overwrites, never passwords, only values you may read.  
+Setting on a link field – pairs "field of the referenced folder → field of this folder". When a folder is chosen, Ablago suggests its values in empty fields, marked "suggested from …" (e.g. the notice period from the contract type). Never overwrites, never passwords, only values you may read.  
 See also: [Fill from document](#aus-dokument-fullen).
 
 <a id="werkbank-anpassen"></a>**Customise the workbench** (*Werkbank anpassen*) · ~ with explanation · administration  
@@ -405,11 +405,11 @@ An expandable section under Workbench → Packages, directly below the buttons. 
 See also: [Package](#paket), [Package catalogue](#paketkatalog).
 
 <a id="aus-dokument-fullen"></a>**Fill from document** (*Aus Dokument füllen*) · ~ with explanation · administration  
-Tick on a field (#938, formerly "Use for recognition") – the button "Fill in from document" may fill this field from a photo or document as a suggestion. With kind ("What is in the field?") and recognition hint.  
+Tick on a field (formerly "Use for recognition") – the button "Fill in from document" may fill this field from a photo or document as a suggestion. With kind ("What is in the field?") and recognition hint.  
 See also: [Use to find existing folders](#zum-wiederfinden-nutzen).
 
 <a id="woran-man-ihn-erkennt"></a>**How to recognise it** (*Woran man ihn erkennt*) · ~ with explanation · administration  
-Short sentence in the basics of a folder type (#937, at most 300 characters), e.g. "Contains invoice number, amount and payment deadline". Helps recognition assign a document to the right folder type. The description is for people, this sentence for recognition.  
+Short sentence in the basics of a folder type (at most 300 characters), e.g. "Contains invoice number, amount and payment deadline". Helps recognition assign a document to the right folder type. The description is for people, this sentence for recognition.  
 See also: [Can be created from post](#kann-aus-post-angelegt-werden).
 
 <a id="von-ablago-mitgeliefert"></a>**Included with Ablago** (*Von Ablago mitgeliefert*) · ~ with explanation · administration  
@@ -420,7 +420,7 @@ See also: [Package](#paket).
 A folder that Ablago watches, e.g. for "Scan to Folder". Every file in it becomes post.
 
 <a id="ist-teil-einer-anderen-mappe"></a>**Is part of another folder** (*Ist Teil einer anderen Mappe*) · ~ with explanation · administration  
-Tick in the basics of a folder type with the link field through which the folder belongs ("Belongs to it through",  
+Tick in the basics of a folder type with the link field through which the folder belongs ("Belongs to it through"). Its folders are then parts, e.g. invoice items of an invoice – only at the parent folder, without a view of their own, not in search and "+ New". The field becomes required; no chains. The type takes over the read permissions of the parent once as a default when it is switched on; later changes there do not apply. In the package format gehoertZu.  
 See also: [Part](#teil), [Parent folder](#ubergeordnete-mappe), [Table](#tabelle), [Folder type](#mappentyp).
 
 <a id="stufe"></a>**Level** (*Stufe*) · ✓ everyday word · administration  
@@ -458,7 +458,7 @@ The part of Ablago that runs the code of packages – isolated in its own proces
 See also: [Package](#paket), [Service account](#dienstkonto).
 
 <a id="passkey"></a>**Passkey** · ~ with explanation · everyone  
-Signing in without a password, with the fingerprint, face or PIN of a phone or computer (#811). Only works for the address of Ablago it was created under, and only over HTTPS. Several per person; also as a second factor and for signing in again.  
+Signing in without a password, with the fingerprint, face or PIN of a phone or computer. Only works for the address of Ablago it was created under, and only over HTTPS. Several per person; also as a second factor and for signing in again.  
 See also: [Two-factor sign-in](#zwei-faktor-anmeldung).
 
 <a id="berechtigungen"></a>**Permissions** (*Berechtigungen*) · ✓ everyday word · administration  
@@ -477,7 +477,7 @@ Fetching a mailbox is currently failing – shown in red in the area "Status" wi
 See also: [Mailbox](#postfach).
 
 <a id="herausgeber"></a>**Publisher** (*Herausgeber*) · ~ with explanation · administration  
-Who publishes a package, as a reversed domain, e.g. app.ablago for the official packages (#1084). It is shown next to the name, e.g. "Contracts · app.ablago". Ablago never replaces an installed package with one of the same ID from a different publisher.  
+Who publishes a package, as a reversed domain, e.g. app.ablago for the official packages. It is shown next to the name, e.g. "Contracts · app.ablago". Ablago never replaces an installed package with one of the same ID from a different publisher.  
 See also: [Package](#paket), [Package catalogue](#paketkatalog).
 
 <a id="stichtag"></a>**Reference date** (*Stichtag*) · ~ with explanation · administration  
@@ -510,7 +510,7 @@ A folder with invented data that a package creates on request when installing (t
 See also: [Package](#paket), [Preset](#vorgabe), [Example Library](#beispiel-ablage), [Load test data](#lasttest-daten).
 
 <a id="suche-und-volltext"></a>**Search and full text** (*Suche und Volltext*) · ~ with explanation · administration  
-Former workbench area under Post and incoming for text recognition, archive version, typos and the way to the synonyms. Since version 0.318 the page is called "Text from PDF and text recognition" and is under Packages → Included with Ablago; archive version and other file types have their own pages there. Combined the former areas "Text recognition" and "Search".  
+Former workbench area under Post and incoming for text recognition, archive version, typos and the way to the synonyms. Today the page is called "Text from PDF and text recognition" and is under Packages → Included with Ablago; archive version and other file types have their own pages there. Combined the former areas "Text recognition" and "Search".  
 See also: [Included with Ablago](#von-ablago-mitgeliefert).
 
 <a id="dienstkonto"></a>**Service account** (*Dienstkonto*) · ~ with explanation · administration  
@@ -528,7 +528,7 @@ An automation supplied with a package whose switch the package sets to “on” 
 See also: [Package](#paket), [Run package on schedule](#paket-nach-zeitplan-ausfuhren).
 
 <a id="systemrolle"></a>**System role** (*Systemrolle*) · ~ with explanation · administration  
-The fixed role "Member" that every person has. Until  
+The fixed role "Member" that every person has. Formerly there was also "Administrator"; today administering is a right of the person.  
 See also: [Role](#rolle), [Administration right](#verwaltungsrecht).
 
 <a id="vorlage"></a>**Template** (*Vorlage*) · ✓ everyday word · administration  
@@ -549,7 +549,7 @@ See also: [Test run](#testlauf).
 An additional code from an app when signing in.
 
 <a id="zum-wiederfinden-nutzen"></a>**Use to find existing folders** (*Zum Wiederfinden nutzen*) · ~ with explanation · administration  
-Tick on a field (#938) – Ablago uses this value to find existing folders again in a document, e.g. customer number, contract number, invoice number or registration number. This results in suggestions with evidence ("How Ablago recognises it") and the warning if a folder already exists. Independent of "Unique".  
+Tick on a field – Ablago uses this value to find existing folders again in a document, e.g. customer number, contract number, invoice number or registration number. This results in suggestions with evidence ("How Ablago recognises it") and the warning if a folder already exists. Independent of "Unique".  
 See also: [Fill from document](#aus-dokument-fullen).
 
 <a id="benutzer"></a>**User** (*Benutzer*) · ✓ everyday word · everyone  
@@ -607,7 +607,7 @@ A short check code by which you recognise a key.
 All data in open formats, readable even without Ablago – so that nobody is tied to Ablago.
 
 <a id="haushalt"></a>**Household** (*Haushalt*) · ✓ everyday word · administration  
-The level under "Customise the workbench" for a household that sets up more itself – folder types, automations, post and search. Since 04.11.2026 the whole installation is neutrally called "Library" (Ablage); "Mandant" only appears in the code.  
+The level under "Customise the workbench" for a household that sets up more itself – folder types, automations, post and search. The whole installation is neutrally called "Library" (Ablage); "Mandant" only appears in the code.  
 See also: [Business](#betrieb), [Customise the workbench](#werkbank-anpassen), [Library](#ablage).
 
 <a id="auftrag"></a>**Job** (*Auftrag*) · ✗ technical term · administration  

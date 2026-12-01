@@ -32,9 +32,6 @@ Above the rules is the row **Default** with the five permissions **C R U D P**. 
 - **✗ C R U D P** – nobody may do anything; rules *unlock*. This suits confidential folder types such as payslips.
 - Mixed too, e.g. **✓ R U P, ✗ C D**: everyone may read and edit, create and delete only whoever a rule allows.
 
-!!! note "Previously: ticks on the folder type"
-    Up to version 0.31 the folder type had the ticks *Allow new folders* and *Allow deleting*. On the update they were taken over into the permissions: if a tick was off, the default says **✗ C** or **✗ D**, and rules no longer grant this permission. Nobody gets more permissions than before as a result.
-
 ## Rules {#regeln}
 
 A rule means: **if** all conditions apply, **then** set these permissions.
@@ -89,7 +86,7 @@ In the **test run**, the system accounts are a collapsed group above the selecti
 
 ## Packages on the folder type {#pakete-am-mappentyp}
 
-Below the test run is the section **Packages**. It shows every installed package with code that may read folders of this folder type according to its confirmed permissions – with the addition whether it only reads them or also changes them and whether it gets [events about them](pakete.md#ereignis-mappe). If you remove the tick **may see this folder type** for a package, it no longer sees the folder type at all: it reads and changes no such folders and gets no events about them. Like all fields of the editor, this is saved with **Save folder type** (since #1640; **Discard changes** undoes it) and is in the log. If you set the tick again, what was confirmed at installation applies again.
+Below the test run is the section **Packages**. It shows every installed package with code that may read folders of this folder type according to its confirmed permissions – with the addition whether it only reads them or also changes them and whether it gets [events about them](pakete.md#ereignis-mappe). If you remove the tick **may see this folder type** for a package, it no longer sees the folder type at all: it reads and changes no such folders and gets no events about them. Like all fields of the editor, this is saved with **Save folder type** (**Discard changes** undoes it) and is in the log. If you set the tick again, what was confirmed at installation applies again.
 
 Example: a contract management package wants to know when something happens with a contract partner – for instance when it is blocked – and therefore also reads organisations. A package *Heating installation* needs neither contracts nor contract partners: on the folder type *Contract* and on the folder type *Organisation* you remove its tick.
 
