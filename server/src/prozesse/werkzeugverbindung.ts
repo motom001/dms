@@ -303,13 +303,15 @@ export interface WerkzeugAbschirmung {
   speicherMb: number | null;
   cpuS: number | null;
   dateiMb: number | null;
+  /** Ohne Netzzugang (#1448, seccomp)? null = nicht feststellbar (Entwicklung ohne ohne-netz, älterer Dienst). */
+  ohneNetz: boolean | null;
 }
 
 const zahl = (s: string | undefined) => (s === undefined || s === 'unlimited' || !/^\d+$/.test(s) ? null : Number(s));
 
-/** Ausgabe des Stand-Auftrags „uid gid ulimit-v ulimit-t ulimit-f“ lesen. */
+/** Ausgabe des Stand-Auftrags „uid gid ulimit-v ulimit-t ulimit-f netz“ lesen. */
 export function abschirmungAus(zeile: string, getrennt: boolean): WerkzeugAbschirmung {
-  const [uid, gid, v, t, f] = zeile.trim().split(/\s+/);
+  const [uid, gid, v, t, f, netz] = zeile.trim().split(/\s+/);
   const kb = zahl(v);
   const bl = zahl(f);
   return {
@@ -319,6 +321,7 @@ export function abschirmungAus(zeile: string, getrennt: boolean): WerkzeugAbschi
     speicherMb: kb === null ? null : Math.round(kb / KB_JE_MB),
     cpuS: zahl(t),
     dateiMb: bl === null ? null : Math.round(bl / BLOECKE_JE_MB),
+    ohneNetz: netz === 'netz:gesperrt' ? true : netz === 'netz:offen' ? false : null,
   };
 }
 
@@ -337,5 +340,6 @@ export function abschirmungText(a: WerkzeugAbschirmung): string {
   const wer = a.getrennt
     ? `getrennt als Benutzer ${a.benutzer ?? '?'}`
     : `als Benutzer von Ablago (${a.benutzer ?? '?'}), ohne Werkzeugdienst`;
-  return `Dokumentwerkzeuge laufen ${wer}, je Aufruf ${speicher}, ${a.cpuS ?? '∞'} s Rechenzeit, Dateien bis ${a.dateiMb ?? '∞'} MB`;
+  const netz = a.ohneNetz === true ? ', ohne Netz' : a.ohneNetz === false ? ', mit Netzzugang' : '';
+  return `Dokumentwerkzeuge laufen ${wer}, je Aufruf ${speicher}, ${a.cpuS ?? '∞'} s Rechenzeit, Dateien bis ${a.dateiMb ?? '∞'} MB${netz}`;
 }

@@ -385,7 +385,8 @@ test('Jedes Paket aus „apk add“ im Dockerfile hat einen Eintrag „Wozu“',
     [],
   );
   for (const [name, w] of Object.entries(wozu)) {
-    assert.ok(w.wozu && w.issues.length && w.varianten.length, `${name}: wozu, issues und varianten nötig`);
+    // Nur zum Bauen (#1448, z. B. gcc für ohne-netz): ohne Variante, weil nicht im Image.
+    assert.ok(w.wozu && w.issues.length && (w.varianten.length || w.bau === true), `${name}: wozu, issues und varianten nötig`);
     assert.ok(!/[<>]/.test(w.wozu), `${name}: keine spitzen Klammern (GitHub liest sie als HTML)`);
   }
 });

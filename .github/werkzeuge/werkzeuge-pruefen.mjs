@@ -10,6 +10,7 @@
  * 2. Ein absichtlich riesiges PDF (eine Seite von 4 × 4 m, gerastert mit 150 dpi braucht rund 1,7 GB): Nur dieser
  *    Aufruf scheitert, rasch und mit Meldung; der Dienst arbeitet danach weiter.
  * 3. Andere Programme als Dokumentwerkzeuge lehnt der Dienst ab.
+ * 4. Ohne Netz (#1448): Unter dem Werkzeugdienst lässt sich kein IPv4- oder IPv6-Socket öffnen (ohne-netz --pruefen).
  * Nur node, keine Abhängigkeiten. Ausgabe: eine Zeile JSON; bei einem Fehler ::error:: und Code 1.
  */
 import { chmodSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
@@ -56,13 +57,14 @@ const fehler = [];
 const pruefe = (bedingung, text) => bedingung || fehler.push(text);
 
 const stand = await aufruf('__stand', []);
-const [uid, gid, kb] = stand.aus.trim().split(/\s+/);
+const [uid, gid, kb, , , netz] = stand.aus.trim().split(/\s+/);
 pruefe(stand.art === 'ende' && stand.code === 0, `Stand: ${JSON.stringify(stand)}`);
 pruefe(
   uid !== '0' && uid !== String(process.getuid()),
   `Werkzeuge laufen als Benutzer ${uid} (Ablago: ${process.getuid()}) – nicht getrennt`,
 );
 pruefe(/^\d+$/.test(kb ?? ''), `keine Speichergrenze für die Werkzeuge (ulimit -v: ${kb})`);
+pruefe(netz === 'netz:gesperrt', `Werkzeuge haben Netzzugang (#1448): ${netz}`);
 
 const dir = mkdtempSync(join(WURZEL, 'arbeit', 'probe-'));
 chmodSync(dir, 0o2770);
@@ -94,7 +96,7 @@ try {
 const kurz = (r) => r && { art: r.art, code: r.code, signal: r.signal, ms: r.ms, err: r.err.trim().split('\n').slice(-1)[0] };
 console.log(
   JSON.stringify({
-    werkzeuge: { benutzer: Number(uid), gruppe: Number(gid), speicherMb: Math.round(Number(kb) / 1024) },
+    werkzeuge: { benutzer: Number(uid), gruppe: Number(gid), speicherMb: Math.round(Number(kb) / 1024), netz },
     riesig: kurz(riesig),
     danach: kurz(danach),
   }),

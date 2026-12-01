@@ -598,12 +598,25 @@ jobs:
           docker run --rm --entrypoint setpriv dms:probe --version | grep -q util-linux || { echo "::error::setpriv im Image ist nicht das aus util-linux"; exit 1; }
           docker run -d --name ohne-root -p 18091:3000 dms:probe >/dev/null
           for _ in $(seq 1 60); do curl -fsS --connect-timeout 5 --max-time 10 http://127.0.0.1:18091/api/konto/status >/dev/null 2>&1 && break; sleep 1; done
-          uid() { docker exec ohne-root sh -c 'for p in $(pgrep -f "^node .*$1"); do awk "/^Uid:/ {print \$2}" /proc/$p/status; done | sort -u' uid "$1"; }
+          uid() { docker exec ohne-root sh -c 'for p in $(pgrep -f "^[^ ]*node .*$1"); do awk "/^Uid:/ {print \$2}" /proc/$p/status; done | sort -u' uid "$1"; }
           [ "$(uid server/dist/index.js)" = 1000 ] || { echo "::error::Ablago läuft nicht als Benutzer 1000: $(uid server/dist/index.js | tr '\n' ' ')"; docker logs --tail 40 ohne-root; exit 1; }
           [ "$(uid server/dist/werkzeugdienst.js)" = 61000 ] || { echo "::error::Werkzeugdienst läuft nicht als Benutzer 61000"; docker logs --tail 40 ohne-root; exit 1; }
+          # Der Dienst läuft unter der Kennung der Werkzeuge, also ebenfalls mit dem Filter von ohne-netz (#1448). Docker setzt
+          # schon selbst einen Filter (Seccomp: 2 bei allen); darum: ein Filter mehr als bei Ablago (Seccomp_filters).
+          filter() { docker exec ohne-root sh -c 'for p in $(pgrep -f "^[^ ]*node .*$1"); do awk "/^Seccomp_filters:/ {print \$2}" /proc/$p/status; done | sort -u' filter "$1"; }
+          f_ablago=$(filter server/dist/index.js); f_dienst=$(filter server/dist/werkzeugdienst.js)
+          [ -n "$f_dienst" ] && [ -n "$f_ablago" ] && [ "$f_dienst" -gt "$f_ablago" ] \
+            || { echo "::error::Werkzeugdienst ohne Filter von ohne-netz (Seccomp_filters: Dienst ${f_dienst:-?}, Ablago ${f_ablago:-?})"; docker logs --tail 40 ohne-root; exit 1; }
           docker cp .github/werkzeuge/werkzeuge-pruefen.mjs ohne-root:/tmp/werkzeuge-pruefen.mjs
           ergebnis=$(docker exec ohne-root ablago-als node /tmp/werkzeuge-pruefen.mjs) || { echo "$ergebnis"; docker logs --tail 40 ohne-root; exit 1; }
           echo "::notice title=Dokumentwerkzeuge ${{ matrix.plattform }}::$ergebnis"
+          # Ordner je Auftrag (#1448): Den Arbeitsordner kann der Benutzer der Werkzeuge nicht auflisten (3730), nur einen
+          # Ordner anlegen bzw. betreten, dessen Namen er kennt. Nach der Probe liegt dort nichts mehr.
+          [ "$(docker exec ohne-root stat -c %a /run/ablago-werkzeuge/arbeit)" = 3730 ] || { echo "::error::Arbeitsordner der Werkzeuge nicht 3730"; exit 1; }
+          if docker exec ohne-root setpriv --reuid=61000 --regid=61000 --clear-groups ls /run/ablago-werkzeuge/arbeit >/dev/null 2>&1; then
+            echo "::error::Die Werkzeuge können den Arbeitsordner auflisten (#1448)"; exit 1
+          fi
+          [ -z "$(docker exec ohne-root find /run/ablago-werkzeuge/arbeit -mindepth 1 -maxdepth 1)" ] || { echo "::error::Arbeitsordner nach der Probe nicht leer"; exit 1; }
           curl -fsS --max-time 10 http://127.0.0.1:18091/api/konto/status >/dev/null || { echo "::error::Ablago antwortet nach dem riesigen PDF nicht mehr"; exit 1; }
           docker rm -f ohne-root >/dev/null
       # Benutzer aus dem Datenordner (#1466), Image dms auf beiden Architekturen (dms-komplett: komplett-probe, Schritt 2e):

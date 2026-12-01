@@ -67,6 +67,27 @@
       "varianten": ["dms", "dms-komplett"],
       "en": "Starts PostgreSQL as its own user instead of root (dms-komplett)."
     },
+    "gcc": {
+      "wozu": "Nur beim Bau: übersetzt die Netzsperre der Dokumentwerkzeuge (ohne-netz). Kommt nicht ins Image.",
+      "issues": [1448],
+      "varianten": [],
+      "bau": true,
+      "en": "Build only: compiles the network block of the document tools (ohne-netz). Not part of the image."
+    },
+    "musl-dev": {
+      "wozu": "Nur beim Bau: C-Bibliothek zum Übersetzen von ohne-netz. Kommt nicht ins Image.",
+      "issues": [1448],
+      "varianten": [],
+      "bau": true,
+      "en": "Build only: C library for compiling ohne-netz. Not part of the image."
+    },
+    "linux-headers": {
+      "wozu": "Nur beim Bau: Kopfdateien für seccomp in ohne-netz. Kommt nicht ins Image.",
+      "issues": [1448],
+      "varianten": [],
+      "bau": true,
+      "en": "Build only: header files for seccomp in ohne-netz. Not part of the image."
+    },
     "setpriv": {
       "wozu": "Startet Ablago und die Dokumentwerkzeuge als eigene Benutzer statt als root, mit „no new privileges“ (aus util-linux).",
       "issues": [1354],

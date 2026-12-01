@@ -22,7 +22,8 @@
  */
 import * as kp from 'node:child_process';
 import { readdirSync } from 'node:fs';
-import { chmod, mkdtemp, open, readdir, rm, writeFile } from 'node:fs/promises';
+import { randomBytes } from 'node:crypto';
+import { chmod, mkdir, mkdtemp, open, readdir, rm, writeFile } from 'node:fs/promises';
 import { constants as fsKonstanten } from 'node:fs';
 import { getPriority, setPriority, tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -199,14 +200,19 @@ const dienst = () => process.env.DMS_WERKZEUG_DIENST || null;
 const grenzen = () => werkzeugGrenzenAus(process.env);
 
 /**
- * Arbeitsordner für ein Werkzeug (statt `mkdtemp(join(tmpdir(), …))`): mit dem Werkzeugdienst unter
+ * Arbeitsordner für einen Auftrag (statt `mkdtemp(join(tmpdir(), …))`): mit dem Werkzeugdienst unter
  * DMS_WERKZEUG_ARBEIT, für die gemeinsame Gruppe les- und schreibbar (2770) – sonst wie bisher im Ordner für
  * temporäre Dateien. Der Aufrufer räumt ihn wie bisher mit `rm` auf.
+ *
+ * Je Auftrag ein eigener Ordner (#1448): DMS_WERKZEUG_ARBEIT lässt sich nicht auflisten (3730, start-hilfen.sh), und der
+ * Name trägt 128 Bit Zufall statt der sechs Zeichen von mkdtemp. Ein Werkzeug, das ein präpariertes PDF übernommen hat,
+ * findet so die Ordner anderer Aufträge nicht durch Auflisten oder Raten.
  */
 export async function werkzeugOrdner(vorsilbe: string): Promise<string> {
   const arbeit = process.env.DMS_WERKZEUG_ARBEIT;
   if (!dienst() || !arbeit) return mkdtemp(join(tmpdir(), vorsilbe));
-  const d = await mkdtemp(join(arbeit, vorsilbe));
+  const d = join(arbeit, `${vorsilbe}${randomBytes(16).toString('hex')}`);
+  await mkdir(d, { mode: 0o700 });
   await chmod(d, 0o2770);
   return d;
 }

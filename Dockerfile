@@ -22,6 +22,13 @@ COPY server server
 COPY web web
 RUN npm run build
 
+# Netzsperre der Dokumentwerkzeuge (#1448): kleines C-Programm mit seccomp-Filter (deploy/image/ohne-netz.c), statisch
+# gebaut für die Plattform des Images (amd64, arm64). Der Compiler bleibt in dieser Stufe, ins Image kommt nur das Programm.
+FROM node-basis AS ohne-netz
+RUN apk add --no-cache gcc musl-dev linux-headers
+COPY deploy/image/ohne-netz.c /src/ohne-netz.c
+RUN gcc -O2 -Wall -Wextra -Werror -static -o /ohne-netz /src/ohne-netz.c && strip /ohne-netz
+
 # Handbücher für die Offline-Hilfe (#219): alle vier und die Startseite, ohne Screenshots,
 # ausgeliefert unter /hilfe/. Nur der gebaute Ordner kommt ins Image, nicht Python.
 FROM python:3.15-alpine@sha256:0f9552bb28711333da16915ec146f5e6bb44a7fdac9ced15dc17c2e0206346dd AS hilfe
@@ -90,16 +97,17 @@ COPY shared/entdecken shared/entdecken
 COPY --from=bau /app/web/dist web/dist
 COPY --from=hilfe /hilfe web/dist/hilfe
 # Ohne root (#1354): Start-Hilfen beider Images, Einstieg von dms, Befehle als Benutzer von Ablago (ablago-als),
-# Startprogramm mit den Grenzen der Dokumentwerkzeuge (werkzeug-grenzen).
+# Startprogramm mit den Grenzen der Dokumentwerkzeuge (werkzeug-grenzen) und ihre Netzsperre (ohne-netz, #1448).
 COPY deploy/image/start-hilfen.sh /usr/local/lib/ablago/start-hilfen.sh
 COPY deploy/image/einstieg.sh /usr/local/bin/ablago-einstieg
 COPY deploy/image/ablago-als.sh /usr/local/bin/ablago-als
 COPY deploy/image/werkzeug-grenzen.sh /usr/local/lib/ablago/werkzeug-grenzen
+COPY --from=ohne-netz /ohne-netz /usr/local/lib/ablago/ohne-netz
 # Benutzer (#1354): ablago (1000, statt node aus dem Basis-Image) für Ablago, ablago-werkzeug (61000) für die
 # Dokumentwerkzeuge; ablago gehört zusätzlich dessen Gruppe an (gemeinsamer Arbeitsordner). /data gehört ablago – so
 # übernimmt ein neues benanntes Docker-Volume die Rechte schon beim Anlegen.
 RUN chmod 644 /usr/local/lib/ablago/start-hilfen.sh \
-  && chmod 755 /usr/local/bin/ablago-einstieg /usr/local/bin/ablago-als /usr/local/lib/ablago/werkzeug-grenzen \
+  && chmod 755 /usr/local/bin/ablago-einstieg /usr/local/bin/ablago-als /usr/local/lib/ablago/werkzeug-grenzen /usr/local/lib/ablago/ohne-netz \
   && { deluser --remove-home node 2>/dev/null || true; } && { delgroup node 2>/dev/null || true; } \
   && addgroup -S -g 1000 ablago && adduser -S -D -H -u 1000 -G ablago -h /tmp -s /sbin/nologin ablago \
   && addgroup -S -g 61000 ablago-werkzeug \

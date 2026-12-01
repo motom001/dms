@@ -529,6 +529,8 @@ export interface WerkzeugAbschirmung {
   speicherMb: number | null;
   cpuS: number | null;
   dateiMb: number | null;
+  /** Ohne Netzzugang (#1448)? null = nicht feststellbar. Fehlt bei älteren Servern. */
+  ohneNetz?: boolean | null;
 }
 export interface Vergleich {
   komponente: string;

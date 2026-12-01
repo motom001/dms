@@ -218,6 +218,8 @@
   "werkzeuge.gemeinsam": "without a user of their own",
   "werkzeuge.grenze": "memory limit {mb} MB",
   "werkzeuge.ohne-grenze": "no memory limit",
+  "werkzeuge.ohne-netz": "no network",
+  "werkzeuge.mit-netz": "with network access",
   "werkzeuge.gemeinsam.titel": "The document tools run without a user of their own.",
   "werkzeuge.gemeinsam.text": "The programs Ablago uses to read and rasterise PDFs run as Ablago’s user – usually because the container starts with “docker run --user” or “user:” in the Compose file. The limits still apply, the separation doesn’t: a crafted PDF could then reach Ablago’s files. Without “--user” or “user:”, the image starts the tools separately; Ablago’s user is then determined by the owner of the folders or by PUID and PGID.",
   "werkzeuge.gemeinsam.mehr": "Learn more",
