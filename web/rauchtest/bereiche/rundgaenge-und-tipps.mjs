@@ -9,9 +9,11 @@ import {
   api,
   BASIS,
   daten,
+  JONAS,
   keineWaagerechteRolle,
   LENA,
   rauchtest,
+  rundgaengeGesehen,
   schemaWechseln,
   sitzung,
   verwalten,
@@ -303,3 +305,42 @@ for (const handy of [false, true])
       assert.equal(await tipp.getAttribute('target'), '_blank');
     },
   );
+
+/* ---------- #1520: Rundgang „Eigene Ansicht anlegen“ ---------- */
+
+/** Startet den Rundgang unter „Ablago entdecken“. */
+async function eigeneAnsichtStarten(s) {
+  await s.goto(BASIS + '/entdecken');
+  await s
+    .getByRole('region', { name: 'Rundgänge' })
+    .getByRole('listitem')
+    .filter({ hasText: 'Eigene Ansicht anlegen' })
+    .getByRole('button', { name: 'Rundgang starten' })
+    .click();
+}
+
+rauchtest(
+  'Rundgang „Eigene Ansicht anlegen“ öffnet ein leeres Formular, von oben nach unten, gespeichert wird nichts (#1520)',
+  { als: LENA, timeout: 60_000 },
+  async (s) => {
+    const cookie = await sitzung(LENA);
+    await rundgaengeGesehen(cookie);
+    const ansichten = async () => Object.keys((await api('GET', '/api/sichten', { cookie })).daten.sichten).sort();
+    const vorher = await ansichten();
+    await verwalten(s);
+    await eigeneAnsichtStarten(s);
+    const licht = await durchgehen(s, 'Eigene Ansicht anlegen', 4);
+    assert.match(new URL(s.url()).pathname, /^\/werkbank\/sichten\/neu/);
+    assert.ok(licht.every(Boolean), 'jeder Schritt hebt etwas im Formular hervor');
+    assert.ok(vonObenNachUnten(licht), `Formular nicht von oben nach unten: ${licht.map((l) => Math.round(l.y)).join(', ')}`);
+    assert.deepEqual(await ansichten(), vorher, 'nichts gespeichert');
+  },
+);
+
+rauchtest('Ohne Recht auf Ansichten: Ersatztext statt Formular (#1520)', { als: JONAS }, async (s) => {
+  await rundgaengeGesehen(await sitzung(JONAS));
+  await eigeneAnsichtStarten(s);
+  const rundgang = s.getByRole('dialog');
+  await rundgang.getByText('Eigene Ansichten legt an, wer in Ablago Ansichten verwalten darf.', { exact: false }).waitFor();
+  assert.ok(!new URL(s.url()).pathname.startsWith('/werkbank'), 'keine Werkbank geöffnet');
+});

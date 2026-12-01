@@ -3,6 +3,7 @@ import {
   HANDBUCH_VERWEIS,
   oeffneTyp,
   OEFFNE_LETZTE_MAPPE,
+  OEFFNE_BEREICH,
   OEFFNE_SEITEN,
   type Rundgang,
   type RundgangSchritt,
@@ -21,6 +22,7 @@ import { lichtFuer } from './licht';
 import { SCHRIFT_SCHRITT, SchriftFrage, schriftSchritt } from './SchriftFrage';
 import { merkeSchriftGefragt } from '../design';
 import { useKontoOptional } from '../konto-kontext';
+import { darfBereich } from '../../../shared/src/verwaltungsrecht';
 import { beendeRundgang, findeAnker, istSchmal, useAktiverRundgang, warteAufAnker, wenigBewegung } from './stand';
 
 /**
@@ -66,13 +68,14 @@ function Fuehrung({ rundgang, vonSelbst, probe }: { rundgang: Rundgang; vonSelbs
   const karteRef = useRef<HTMLDivElement>(null);
   // Leeres Formular (`oeffne.neu`): danach zurück, wo die Person war – angelegt wird nichts.
   const zurueckNach = useRef<string | null>(null);
-  const benutzer = useKontoOptional()?.ich.id;
+  const konto = useKontoOptional();
+  const benutzer = konto?.ich.id;
 
   // Seite öffnen, dann prüfen, welche Ziele es gibt; Schritte ohne sichtbares Ziel fallen weg.
   useEffect(() => {
     let aus = false;
     void (async () => {
-      const vorher = await oeffneVorher(rundgang, probe);
+      const vorher = await oeffneVorher(rundgang, probe, (bereich) => darfBereich(konto?.ich ?? null, bereich));
       if (aus) return;
       // Nichts zu öffnen: statt der Schritte ein Satz (`ersatz`).
       if (vorher === 'ersatz') {
@@ -288,10 +291,17 @@ const hauptText = (letzter: boolean, zumEntwurf: boolean) =>
  * Vor dem ersten Schritt öffnen, was der Rundgang nennt: eine Seite, die erste lesbare Mappe eines Typs oder ein leeres
  * Formular. Liefert, wohin es am Ende zurückgeht (nur beim leeren Formular), oder 'ersatz', wenn es nichts zu öffnen gibt.
  */
-async function oeffneVorher(rundgang: Rundgang, probe?: { pfad: string | null }): Promise<string | null | 'ersatz'> {
+async function oeffneVorher(
+  rundgang: Rundgang,
+  probe: { pfad: string | null } | undefined,
+  darf: (bereich: string) => boolean,
+): Promise<string | null | 'ersatz'> {
   const o = rundgang.oeffne;
   if (o && 'seite' in o && o.seite === OEFFNE_LETZTE_MAPPE) return oeffneLetzteMappe();
   if (o && 'seite' in o) {
+    // Seite eines Bereichs der Werkbank (#1520, „Neue Ansicht“): ohne das Recht dazu der Ersatztext.
+    const bereich = OEFFNE_BEREICH[o.seite];
+    if (bereich && !darf(bereich)) return 'ersatz';
     if (location.pathname !== OEFFNE_SEITEN[o.seite]) geheZu(OEFFNE_SEITEN[o.seite]);
     return null;
   }

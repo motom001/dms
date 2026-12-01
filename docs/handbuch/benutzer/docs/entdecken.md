@@ -31,6 +31,10 @@ Am Handy sind die Rundgänge kürzer: Die Spalten stehen dort untereinander, und
 
 Wer Ablago schon vor diesem Update benutzt hat, bekommt den Rundgang der Ablage nicht noch einmal; die neuen Rundgänge durch die Mappe, Mein Konto und die Werkbank erscheinen einmal beim ersten Besuch. Alle Rundgänge findest du jederzeit unter **Ablago entdecken → Rundgänge**.
 
+### Eigene Ansicht anlegen { #eigene-ansicht }
+
+Der Rundgang **Eigene Ansicht anlegen** startet nie von selbst. Du findest ihn unter **Ablago entdecken → Rundgänge**; wer Ablago verwalten darf, bekommt ihn ab und zu auch als Tipp angeboten. Er öffnet in der Werkbank ein leeres Formular für eine neue Ansicht und zeigt am Beispiel „Offene Rechnungen“ den Namen und den Platz links in der Ablage, den Mappentyp, eine Bedingung („Bezahlt am“ ist leer) und **Speichern**. Gespeichert wird nur, was du selbst speicherst. Darfst du keine Ansichten verwalten, steht dort nur ein Satz, wen du fragen kannst. Mehr dazu im [Administratorhandbuch unter Ansichten](https://help.ablago.app/admin/aktuell/sichten/).
+
 ### Rundgänge aus Paketen { #paket-rundgaenge }
 
 Manche Pakete bringen eigene Rundgänge mit, zum Beispiel „Verträge im Überblick“. Sie führen durch eine Aufgabe und zeigen die Stellen an einer echten Mappe – an der ersten Mappe dieser Art, die du sehen darfst – oder an einem leeren Formular, ohne etwas zu speichern. Gibt es noch keine passende Mappe, steht dort nur ein Satz, was dich erwartet.
