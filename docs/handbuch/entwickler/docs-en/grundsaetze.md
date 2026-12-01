@@ -104,7 +104,8 @@ Ablago can do a lot. People should get to know it **along the way and at their o
 - **Everyday language, not release notes:** "Did you know? You can …" or "New: …", at most two sentences, terms from the glossary, addressing the user as "you".
 - **Short:** a tour shows the most important places, not everything. At most eight steps.
 - **Data, not code:** tips and tours are descriptive files (YAML) with **fixed anchor points** instead of HTML IDs. Sharpening them is a small patch. Packages bring both along.
-- **New functions:** a new tip in the same pull request is currently not required. Existing tips and tours that a change would make wrong are updated or removed in the same pull request.
+- **New functions:** every visible new function brings its tip in the same pull request. Existing tips and tours that a change would make wrong are updated or removed in the same pull request.
+- **Merging:** at every review ([checklist](#pruefliste), point 15) tips and tours that belong together by topic are merged, so that many small tips do not turn into a long list.
 - **No telemetry:** what someone has seen or hidden stays in their own Ablago or on the device.
 - **Accessible:** keyboard, screen reader, visible focus; "reduce motion" is respected.
 - **In clients:** tips and tours come from Ablago through the API, filtered for the person. A client shows them in its own calm form, e.g. the app as a quiet line on its home screen and as a tour on first launch. Its own texts only for what exists only in the client (e.g. share target, scanning).
@@ -141,7 +142,7 @@ A usability review happens on request, not on a fixed schedule. Before version 1
 12. **Screenshots in the handbook:** Do they still show the current interface?
 13. **Size of the workbench:** How many entries are on the left? If it gets confusing, regroup.
 14. **Terms from Lena's view:** Does she understand every word on her path without explanation?
-15. **Tips and tours:** Do they still point to the right place and fit the rights? Does every client offer them where it makes sense ([principle 12](#tipps-und-rundgaenge))?
+15. **Tips and tours:** Do they still point to the right place and fit the rights? Does every client offer them where it makes sense? Can tips or tours that belong together by topic be merged ([principle 12](#tipps-und-rundgaenge))?
 16. **Same things the same:** Are there two presentations of the same thing in the same client ([principle 14](#gleiches-gleich))?
 
 ### What is already checked automatically { #automatisch }

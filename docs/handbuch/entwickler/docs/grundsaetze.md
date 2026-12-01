@@ -104,7 +104,8 @@ Ablago kann viel. Menschen sollen es **nebenbei und in Ruhe kennenlernen**, ohne
 - **Alltagssprache statt Release-Notiz:** „Wusstest du schon? Du kannst …“ bzw. „Neu: …“, höchstens zwei Sätze, Begriffe aus dem Glossar, Du-Form.
 - **Kurz:** Ein Rundgang zeigt die wichtigsten Stellen, nicht alles. Höchstens acht Schritte.
 - **Daten statt Code:** Tipps und Rundgänge sind beschreibende Dateien (YAML) mit **festen Ankerpunkten** statt HTML-IDs. Nachschärfen ist ein kleiner Patch. Pakete liefern beides mit.
-- **Neue Funktionen:** Ein neuer Tipp im selben Pull Request ist derzeit keine Pflicht. Bestehende Tipps und Rundgänge, die durch eine Änderung falsch würden, zieht derselbe Pull Request mit oder streicht sie.
+- **Neue Funktionen:** Jede sichtbare neue Funktion bringt ihren Tipp im selben Pull Request mit. Bestehende Tipps und Rundgänge, die durch eine Änderung falsch würden, zieht derselbe Pull Request mit oder streicht sie.
+- **Zusammenfassen:** Bei jeder Durchsicht ([Prüfliste](#pruefliste), Punkt 15) werden Tipps und Rundgänge, die thematisch zusammengehören, zusammengefasst, damit aus vielen kleinen Tipps keine lange Liste wird.
 - **Keine Telemetrie:** Was jemand gesehen oder ausgeblendet hat, bleibt in der eigenen Ablago bzw. auf dem Gerät.
 - **Barrierefrei:** Tastatur, Screenreader, sichtbarer Fokus; „Bewegung reduzieren“ wird beachtet.
 - **In Clients:** Tipps und Rundgänge kommen aus Ablago über die Schnittstelle, gefiltert nach der Person. Ein Client zeigt sie in seiner eigenen, ruhigen Form, z. B. die App als leise Zeile auf dem Startbildschirm und als Rundgang beim ersten Start. Eigene Texte nur für das, was es nur im Client gibt (z. B. Teilen-Ziel, Scannen).
@@ -141,7 +142,7 @@ Eine Durchsicht der Bedienbarkeit gibt es auf Zuruf, nicht nach festem Takt. Vor
 12. **Bildschirmfotos im Handbuch:** Zeigen sie noch die aktuelle Oberfläche?
 13. **Umfang der Werkbank:** Wie viele Einträge stehen links? Wird es unübersichtlich, wird umgruppiert.
 14. **Begriffe aus Lenas Sicht:** Versteht sie jedes Wort auf ihrem Weg ohne Erklärung?
-15. **Tipps und Rundgänge:** Zeigen sie noch auf die richtige Stelle und passen sie zu den Rechten? Bietet jeder Client sie an, wo es sinnvoll ist ([Grundsatz 12](#tipps-und-rundgaenge))?
+15. **Tipps und Rundgänge:** Zeigen sie noch auf die richtige Stelle und passen sie zu den Rechten? Bietet jeder Client sie an, wo es sinnvoll ist? Lassen sich Tipps oder Rundgänge, die thematisch zusammengehören, zusammenfassen ([Grundsatz 12](#tipps-und-rundgaenge))?
 16. **Gleiches gleich:** Gibt es im selben Client für dieselbe Sache zwei Darstellungen ([Grundsatz 14](#gleiches-gleich))?
 
 ### Was schon automatisch geprüft wird { #automatisch }
