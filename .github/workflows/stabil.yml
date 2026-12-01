@@ -85,14 +85,22 @@ jobs:
             # Offene schwere Fehler (#1401); schlägt die Abfrage fehl, wird nichts befördert.
             .github/werkzeuge/stabil-fehler.sh "$REPO" > fehler.tsv || { echo "::error::Offene schwere Fehler nicht abrufbar"; exit 1; }
             export FEHLER=fehler.tsv
-            # Veröffentlichte Releases X.Y.Z über dem bisherigen; nur für die werden die Labels abgefragt.
-            gh api "repos/$REPO/releases?per_page=100" -q '.[] | select(.draft | not) | select(.prerelease | not) | [.tag_name, .published_at] | @tsv' |
-              while IFS=$'\t' read -r tag zeit; do
-                v="${tag#v}"
-                [[ "$v" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] && ueber "$v" "$bisher" || continue
-                l=$(labels "$v") || { echo "::error::Labels zu v$v nicht abrufbar"; exit 1; }
-                printf '%s\t%s\t%s\n' "$v" "$zeit" "$l"
-              done > liste.tsv
+            # Veröffentlichte Releases X.Y.Z über dem bisherigen; nur für die werden die Labels abgefragt. Seitenweise bis
+            # zum bisherigen :stabil (100 Releases sind nur gut eine Woche) – sonst fehlten ältere Kandidaten, und das
+            # Stillstand-Issue nach 14 Tagen käme zu spät. Höchstens 30 Seiten.
+            : > releases.tsv
+            for seite in $(seq 1 30); do
+              gh api "repos/$REPO/releases?per_page=100&page=$seite" -q '.[] | select(.draft | not) | select(.prerelease | not) | [.tag_name, .published_at] | @tsv' > seite.tsv
+              cat seite.tsv >> releases.tsv
+              [ -s seite.tsv ] || break   # keine weiteren Releases
+              [ -n "$bisher" ] && grep -q "^v$bisher"$'\t' seite.tsv && break
+            done
+            while IFS=$'\t' read -r tag zeit; do
+              v="${tag#v}"
+              [[ "$v" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] && ueber "$v" "$bisher" || continue
+              l=$(labels "$v") || { echo "::error::Labels zu v$v nicht abrufbar"; exit 1; }
+              printf '%s\t%s\t%s\n' "$v" "$zeit" "$l"
+            done < releases.tsv > liste.tsv
           fi
           gewaehlt=""
           if v=$(.github/werkzeuge/stabil-auswahl.sh "$bisher" < liste.tsv 2> gruende.txt); then gewaehlt=1; fi
