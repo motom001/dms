@@ -11,7 +11,7 @@ Ablago besteht nicht nur aus eigenem Code: Im Image stecken Alpine Linux mit ein
 
 - **Stand:** Version, Datum, Commit und die Digests beider Images (`dms` und `dms-komplett`), je Architektur (amd64, arm64) und für den gemeinsamen Index.
 - **Geändert gegenüber der Vorversion:** zuerst Bestandteile mit **geänderter Lizenz**, dann neue, entfernte und solche mit neuer Version.
-- **Lizenzen:** wie viele Bestandteile welche Lizenz tragen, je Lizenz zum Aufklappen mit den Namen (direkt eingebundene fett). Einzeln aufgeführt sind die mit **besonderen Pflichten** (Copyleft, z. B. GPL, LGPL, MPL) – mit dem Paket, über das sie kommen, und dem Verweis auf den Quelltext – und die **ohne erkannte Lizenz**.
+- **Lizenzen:** wie viele Bestandteile im Image stecken. Name, Version und Lizenz jedes Bestandteils stehen in der CSV (siehe unten). Einzeln aufgeführt sind, ganz unten zum Aufklappen, die mit **besonderen Pflichten** (Copyleft, z. B. GPL, LGPL, MPL) – mit dem Paket, über das sie kommen, und dem Verweis auf den Quelltext – und die **ohne erkannte Lizenz**.
 - **Direkt eingebundene Bibliotheken und Systemprogramme:** wozu jede da ist und wie viele Pakete sie mitbringt.
 - Gezählt wird nur, was **im Image** steckt. Werkzeuge für Entwicklung und Test stehen nur in den Anhängen.
 
