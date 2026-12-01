@@ -140,9 +140,9 @@ Beim Einrichten hat Ablago einen neuen **Schlüssel** erzeugt. Er verschlüsselt
 
 Das Notfallblatt herunterzuladen ist eine [heikle Handlung](verwalten.md#frische-anmeldung): Dauerte „Jetzt einrichten“ länger als 10 Minuten (etwa mit vielen Paketen), fragt Ablago vorher noch einmal dein Passwort ab.
 
-Darunter bietet der Assistent die **Zwei-Faktor-Anmeldung** an – mit **Jetzt einrichten** (Authenticator-App am Handy, danach die Wiederherstellungscodes sichern) oder **Später**. Sie ist freiwillig; einrichten lässt sie sich jederzeit unter **Mein Konto → Sicherheit**. Richtest du sie jetzt ein, fragt Ablago beim Abschließen einmal Passwort und Code ab, weil sich deine Anmeldung geändert hat.
+Darunter bietet der Assistent die **Zwei-Faktor-Anmeldung** an – mit **Jetzt einrichten** (Authenticator-App am Handy, danach die Wiederherstellungscodes sichern) oder **Später**. Sie ist freiwillig; einrichten lässt sie sich jederzeit unter **Mein Konto → Sicherheit → Zwei-Faktor-Anmeldung**. Richtest du sie jetzt ein, fragt Ablago beim Abschließen einmal Passwort und Code ab, weil sich deine Anmeldung geändert hat.
 
-Läuft der Assistent über **HTTPS** (oder auf `localhost`), bietet er danach einen **Passkey** an: **Jetzt hinzufügen** legt ihn auf diesem Gerät an (Fingerabdruck, Gesicht oder PIN), **Später** geht auch – jederzeit unter **Mein Konto → Sicherheit**. Ohne HTTPS fehlt das Angebot, weil Passkeys dort nicht gehen (siehe [Passkeys](anmeldeschutz.md#passkeys)).
+Läuft der Assistent über **HTTPS** (oder auf `localhost`), bietet er danach einen **Passkey** an: **Jetzt hinzufügen** legt ihn auf diesem Gerät an (Fingerabdruck, Gesicht oder PIN), **Später** geht auch – jederzeit unter **Mein Konto → Sicherheit → Passkeys**. Ohne HTTPS fehlt das Angebot, weil Passkeys dort nicht gehen (siehe [Passkeys](anmeldeschutz.md#passkeys)).
 
 Dazu Links zu beiden Handbüchern, „Problem melden“ als vorbereitetes GitHub-Issue und der Hinweis auf GitHub Sponsors.
 

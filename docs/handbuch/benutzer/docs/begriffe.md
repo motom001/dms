@@ -114,7 +114,7 @@ Der Bauplan einer Mappe – welche Felder und Register sie hat, wie ihr Titel en
 Siehe auch: [Mappe](#mappe), [Feld](#feld), [Systemmappentyp](#systemmappentyp).
 
 <a id="mein-konto"></a>**Mein Konto** · ✓ Alltagswort · alle  
-Die persönlichen Einstellungen des angemeldeten Benutzers – ein Klick oben rechts auf den eigenen Namen, dann „Mein Konto“. Wege beschreiben wir so, wie man klickt, z. B. „Mein Konto → Schnittstellen → API-Schlüssel“.
+Die persönlichen Einstellungen des angemeldeten Benutzers – ein Klick oben rechts auf den eigenen Namen, dann „Mein Konto“. Wege beschreiben wir so, wie man klickt, z. B. „Mein Konto → Sicherheit → Passkeys“.
 
 <a id="niederlassung"></a>**Niederlassung** · ✓ Alltagswort · alle  
 Filiale, Zweigstelle, Praxis oder Außenstelle einer Organisation – mit eigener Anschrift und eigenem Telefon. Mappentyp aus dem Paket Basis; gehört zu genau einer Organisation.  

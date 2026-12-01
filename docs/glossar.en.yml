@@ -18,7 +18,7 @@ begriffe:
     beschreibung: The work area for administering Ablago, reachable in administration mode. Folder types, views, users and settings are maintained and Ablago is operated here.
   Mein Konto:
     begriff: My account
-    beschreibung: The personal settings of the signed-in user – one click on your own name at the top right, then "My account". We describe paths the way you click, e.g. "My account → Security → API keys".
+    beschreibung: The personal settings of the signed-in user – one click on your own name at the top right, then "My account". We describe paths the way you click, e.g. "My account → Security → Passkeys".
   Mappe:
     begriff: Folder
     beschreibung: The basic unit of Ablago, like a cardboard folder on the shelf. It brings together details, documents and links about one thing, e.g. a contract, an invoice or a contract partner. A folder in Ablago is not a directory on a disk – it has fields and tabs, and other folders can link to it.

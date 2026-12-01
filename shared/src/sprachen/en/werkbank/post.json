@@ -151,7 +151,7 @@
   "webdav.anfragen-seit-dem-start": "Requests since start",
   "webdav.grenze": "Limit",
   "webdav.anfragen-je-benutzer-und": "{grenze} requests per user and minute",
-  "webdav.benutzer-erzeugen-den-schluessel": "Users create the key themselves under My account → Security → API keys (“read and write”, so they can file). Administrators also use the drive with their everyday permissions – a key never gets administration rights.",
+  "webdav.benutzer-erzeugen-den-schluessel": "Users create the key themselves under My account → Connections → API keys (“read and write”, so they can file). Administrators also use the drive with their everyday permissions – a key never gets administration rights.",
   "webdav.letzte-zugriffe": "Recent access",
   "webdav.seit-dem-letzten-start": "No access since the last start yet.",
   "webdav.http-status": "HTTP status",

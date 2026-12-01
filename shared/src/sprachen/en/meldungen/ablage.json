@@ -21,7 +21,7 @@
   "webdav.zu-viele-anfragen-bitte": "Too many requests. Please wait a moment.",
   "webdav.basic-realm-ablago-charset": "Basic realm=\"Ablago\", charset=\"UTF-8\"",
   "webdav.bitte-mit-e-mail": "Please sign in with email address and API key.",
-  "webdav.e-mail-adresse-oder": "Email address or API key is wrong. The drive needs an API key (My account → API keys), not your password.",
+  "webdav.e-mail-adresse-oder": "Email address or API key is wrong. The drive needs an API key (My account → Connections → API keys), not your password.",
   "webdav.ordner-lassen-sich-ueber": "Folders can’t be created via the drive. You create folders in Ablago’s library.",
   "webdav.loeschen-geht-ueber-das": "Deleting doesn’t work via the drive (yet). Please delete in Ablago itself.",
   "webdav.umbenennen-und-verschieben-gehen": "Renaming and moving don’t work via the drive (yet). Please do it in Ablago itself.",

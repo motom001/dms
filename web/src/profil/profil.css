@@ -16,7 +16,7 @@
 /* Mein Konto in der Dreiteilung (#1826); Höhe und Schritte am Handy stehen bei `.rahmen.profil` in stile/rahmen.css.
    Links: Weg zur Ablage, wer ich bin, die Gruppen – am Handy untereinander als eigener Schritt. */
 .konto-wer { display: flex; flex-direction: column; gap: 2px; padding: 0 10px; }
-.konto-wer h1 { margin: 0; }
+.konto-wer h2 { margin: 0; }
 .konto-wer p { margin: 0; overflow-wrap: anywhere; }
 .kontoleiste .sicht .nm { white-space: normal; }
 /* Ohne Wahl (am Rechner /profil bzw. /profil/<gruppe>) ist das Erste geöffnet: am Rechner hervorgehoben, am Handy nicht,
@@ -27,6 +27,9 @@
 }
 /* Rechts: das Formular beginnt links an der Spalte, nicht in ihrer Mitte. */
 .konto-formular.einspaltig.schmal { margin: 0; }
+/* Der Satz über den Punkten bleibt auch am Handy stehen (sonst blendet die Liste ihn unter 600 px aus): Er sagt zum
+   Beispiel, dass man „Schnittstellen“ übergehen kann. */
+.konto-kopf.konto-kopf.konto-kopf.listenkopf p.leise { display: block; }
 /* Weg einen Schritt zurück: nur am Handy, oben in der Mitte und rechts. */
 .konto-zurueck { display: none; margin: 0; }
 @media (max-width: 820px) {

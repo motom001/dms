@@ -172,7 +172,7 @@
   "abschluss.zweifaktor.text": "In addition to the password, Ablago then asks for a code from an app on your phone when you sign in. Anyone who only knows your password can’t get in. Voluntary – you can also set it up later under My account → Security.",
   "abschluss.zweifaktor.jetzt": "Set up now",
   "abschluss.zweifaktor.spaeter": "Later",
-  "abschluss.zweifaktor.spaeter.text": "All right – you’ll find it at any time under My account → Security.",
+  "abschluss.zweifaktor.spaeter.text": "All right – you’ll find it at any time under My account → Security → Two-factor sign-in.",
   "abschluss.zweifaktor.fertig": "Two-factor sign-in set up. From now on Ablago also asks for the code when you sign in.",
   "abschluss.link.fuenf": "Set up in five steps ↗",
   "abschluss.link.fuenf.text": "what you should do now so that everything runs safely.",
@@ -349,5 +349,5 @@
   "abschluss.passkey.text": "From now on, sign in with your fingerprint, face or your device's PIN – without a password and protected against fake sites. Your password stays as a fallback.",
   "abschluss.passkey.jetzt": "Add now",
   "abschluss.passkey.fertig": "Passkey added.",
-  "abschluss.passkey.spaeter.text": "You can add one at any time under My account → Security."
+  "abschluss.passkey.spaeter.text": "You can add one at any time under My account → Security → Passkeys."
 }

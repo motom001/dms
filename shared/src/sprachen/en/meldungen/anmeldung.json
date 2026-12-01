@@ -54,7 +54,7 @@
   "geheimnisse.zwei-faktor-anmeldung": "Two-factor sign-in",
   "geheimnisse.unter-benutzer-zuruecksetzen-der": "reset under “Users”; the user sets it up again",
   "geheimnisse.gemerkte-passwoerter-fuer-dokumente": "Remembered passwords for documents",
-  "geheimnisse.der-benutzer-loescht-sie": "the user deletes them under “My account → Security” and remembers them again",
+  "geheimnisse.der-benutzer-loescht-sie": "the user deletes them under “My account → Security → Passwords for documents” and remembers them again",
   "geheimnisse.paket-einstellungen-geheimnisse": "Package settings (secrets)",
   "geheimnisse.in-den-einstellungen-des": "enter again in the package’s settings",
   "geheimnisse.aufruf": "Calls from outside (secret for the signature)",

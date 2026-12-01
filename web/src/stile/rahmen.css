@@ -52,7 +52,8 @@
 .rahmen.profil .rumpf { padding-top: 24px; }
 /* Mein Konto in der Dreiteilung (#1826): ganze Höhe wie Ablage und Werkbank, jede Spalte rollt für sich. */
 .rahmen.profil:has(.drei) { height: 100vh; height: 100dvh; display: flex; flex-direction: column; }
-.rahmen.profil:has(.drei) .rumpf { flex: 1; min-height: 0; max-width: none; width: 100%; padding-top: 0; padding-bottom: 0; }
+.rahmen.profil:has(.drei) .rumpf { flex: 1; min-height: 0; max-width: none; width: 100%; padding-top: 0; }
+/* Unten bleibt am Handy der Streifen für den Assistenten (76 px, oben); am Rechner liegt der Freiraum in den Spalten. */
 @media (min-width: 821px) {
   .rahmen.profil:has(.drei) .rumpf.rumpf.rumpf { padding-bottom: 0; }
 }

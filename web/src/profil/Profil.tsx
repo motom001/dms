@@ -69,7 +69,7 @@ function Wer() {
   const { ich } = useKonto();
   return (
     <div className="konto-wer">
-      <h1 className="h3">{t('oberflaeche.app.mein-konto')}</h1>
+      <h2 className="h3">{t('oberflaeche.app.mein-konto')}</h2>
       <p className="leise klein">
         <strong>{ich.name || ich.email}</strong>
         {ich.name && (
@@ -97,7 +97,7 @@ function Unterpunkte({ gruppe, offen, erster }: { gruppe: Gruppe; offen?: string
   if (!gruppe.punkte.length) return null;
   return (
     <>
-      <Listenkopf titel={gruppe.name} beschreibung={gruppe.beschreibung} />
+      <Listenkopf titel={gruppe.name} beschreibung={gruppe.beschreibung} className="konto-kopf" />
       <ul className="mappenliste kontopunkte">
         {gruppe.punkte.map((x) => (
           <li key={x.k}>

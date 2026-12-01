@@ -316,7 +316,7 @@ rauchtest(
     await hinweis.getByRole('button', { name: 'Hinweis ausblenden' }).click();
     await hinweis.waitFor({ state: 'detached' });
     await s.reload();
-    await s.getByRole('heading', { name: 'Mein Konto', level: 1 }).waitFor();
+    await s.getByRole('heading', { name: 'Mein Konto', level: 2 }).waitFor();
     assert.equal(await hinweis.count(), 0);
   },
 );

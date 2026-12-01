@@ -111,11 +111,11 @@ Afterwards **Sign-in protection → Emergency access** no longer shows a gateway
 
 ## Two-factor sign-in {#zwei-faktor-anmeldung}
 
-Every user can set up two-factor sign-in with an authenticator app under **My account → Security** (click your name at the top right) (TOTP, 6 digits, 30 seconds) and gets ten recovery codes with it. What this looks like for users is described in the [User manual](https://help.ablago.app/benutzer/aktuell/en/profil/#zwei-faktor-anmeldung).
+Every user can set up two-factor sign-in with an authenticator app under **My account → Security → Two-factor sign-in** (click your name at the top right) (TOTP, 6 digits, 30 seconds) and gets ten recovery codes with it. What this looks like for users is described in the [User manual](https://help.ablago.app/benutzer/aktuell/en/profil/#zwei-faktor-anmeldung).
 
 Under **Workbench → Sign-in protection** in the block **Two-factor sign-in** you **require it per system role**: with the ticks **Require for everyone who may manage** and **Require for members**. The requirement takes effect **at the next sign-in**: whoever doesn't have it yet only sees the setup after signing in and only gets further afterwards. They can no longer switch it off themselves. Whoever is signed in right now keeps working and sees a notice at the top with the way to the setup.
 
-If you require it for everyone who may manage and don't have it yourself yet, Ablago asks beforehand: **Set up now** takes you to **My account → Security**, **Require anyway** switches on the requirement – you then set it up at your next sign-in. The setting itself always stays reachable for people who administer Ablago: switching it off also works while the setup is still ahead of you; the setup page after signing in offers **Turn off the requirement for administrators** for this.
+If you require it for everyone who may manage and don't have it yourself yet, Ablago asks beforehand: **Set up now** takes you to **My account → Security → Two-factor sign-in**, **Require anyway** switches on the requirement – you then set it up at your next sign-in. The setting itself always stays reachable for people who administer Ablago: switching it off also works while the setup is still ahead of you; the setup page after signing in offers **Turn off the requirement for administrators** for this.
 
 **A passkey fulfils the requirement as well** – but only a passkey for the maintained HTTPS address (see [Requiring them](#vorschreiben)); without it only the code app counts. Anyone required can add a [passkey](#passkeys) instead of the code app – it is then needed as a second step when signing in with a password, and the person cannot remove the last one themselves. With a passkey they may switch off the code app. The passkey requirement further down stays separate: it demands a passkey; the code app is not enough there.
 
@@ -133,7 +133,7 @@ The secret is stored in the database encrypted with [Ablago's key](verschluessel
 
 ## Passkeys {#passkeys}
 
-With a **passkey** (WebAuthn) someone signs in without a password: phone, computer or security key ask for fingerprint, face or PIN. Each passkey only works for the address of Ablago it was created under – a fake sign-in page cannot use it (protection against phishing). Everyone creates, names and removes their own passkeys under **My account → Security**; several per person are possible. What this looks like is described in the [User manual](https://help.ablago.app/benutzer/aktuell/en/profil/#passkeys).
+With a **passkey** (WebAuthn) someone signs in without a password: phone, computer or security key ask for fingerprint, face or PIN. Each passkey only works for the address of Ablago it was created under – a fake sign-in page cannot use it (protection against phishing). Everyone creates, names and removes their own passkeys under **My account → Security → Passkeys**; several per person are possible. What this looks like is described in the [User manual](https://help.ablago.app/benutzer/aktuell/en/profil/#passkeys).
 
 A passkey is good for three ways:
 
@@ -146,7 +146,7 @@ A passkey is good for three ways:
 
 Passkeys only work when Ablago can be reached over **HTTPS** with a name (e.g. `https://ablago.example.org`, not via an IP address); for trying out also on `http://localhost`. Ablago uses [Ablago's address](installation.md#e-mail-und-adresse) from **Workbench → Email and address** for this; if none is maintained there, the address the page was just called under. Without HTTPS, the button is replaced by the notice "Passkeys work as soon as Ablago can be reached over HTTPS", and the setup assistant offers no passkey at the end. How to run Ablago behind a proxy with a certificate is described under [HTTPS and certificates](installation.md#https-und-zertifikate).
 
-**Address changed?** If Ablago gets a different name, existing passkeys no longer fit – that is intended, because exactly this protects against fake sites. The Workbench points this out when you change the address. Everyone then signs in with their password; in **My account → Security** each old passkey shows which address it was for, and they add a new one.
+**Address changed?** If Ablago gets a different name, existing passkeys no longer fit – that is intended, because exactly this protects against fake sites. The Workbench points this out when you change the address. Everyone then signs in with their password; in **My account → Security → Passkeys** each old passkey shows which address it was for, and they add a new one.
 
 ### Requiring them {#vorschreiben}
 

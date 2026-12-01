@@ -84,7 +84,7 @@ Alle Einzelheiten stehen unter [Neues NAS, alte Sicherung](wiederherstellen.md#n
 - **Passwort vergessen:** Wähle auf der Anmeldeseite **Passwort vergessen** – das geht, wenn der E-Mail-Versand eingerichtet ist. Sonst erzeugt eine andere Person, die Ablago verwalten darf, unter **Werkbank → Benutzer** einen Passwort-Link für dich.
 - **Niemand kommt mehr hinein, der verwalten darf:** Nimm den **Notfallcode** vom Notfallblatt – siehe unten. Ohne Notfallblatt hilft die [RESCUE-Datei auf dem Gerät](notfall.md).
 - **Handy für die Zwei-Faktor-Anmeldung verloren:** Eine andere Person mit „Gesamte Verwaltung“ setzt sie zurück, du nimmst einen Wiederherstellungscode – oder den Notfallcode (er setzt die Zwei-Faktor-Anmeldung zurück).
-- **Gerät mit dem Passkey verloren:** Melde dich mit Passwort an und entferne den Passkey unter **Mein Konto → Sicherheit**. Ist ein Passkey vorgeschrieben und du hast keinen anderen, setzt eine andere Person mit „Gesamte Verwaltung“ deine Passkeys zurück – oder der Notfallcode (er entfernt auch die Passkeys).
+- **Gerät mit dem Passkey verloren:** Melde dich mit Passwort an und entferne den Passkey unter **Mein Konto → Sicherheit → Passkeys**. Ist ein Passkey vorgeschrieben und du hast keinen anderen, setzt eine andere Person mit „Gesamte Verwaltung“ deine Passkeys zurück – oder der Notfallcode (er entfernt auch die Passkeys).
 
 ### Mit dem Notfallcode wieder hinein { #notfallcode }
 

@@ -140,9 +140,9 @@ During setup, Ablago created a new **key**. It encrypts stored passwords and all
 
 Downloading the emergency sheet is a [sensitive action](verwalten.md#frische-anmeldung): if "Set up now" took longer than 10 minutes (for instance with many packages), Ablago asks for your password once more beforehand.
 
-Below it, the assistant offers **two-factor sign-in** – with **Set up now** (authenticator app on the phone, then keep the recovery codes safe) or **Later**. It is voluntary; it can be set up at any time under **My account → Security**. If you set it up now, Ablago asks for password and code once when completing, because your sign-in has changed.
+Below it, the assistant offers **two-factor sign-in** – with **Set up now** (authenticator app on the phone, then keep the recovery codes safe) or **Later**. It is voluntary; it can be set up at any time under **My account → Security → Two-factor sign-in**. If you set it up now, Ablago asks for password and code once when completing, because your sign-in has changed.
 
-If the assistant runs over **HTTPS** (or on `localhost`), it then offers a **passkey**: **Add now** creates it on this device (fingerprint, face or PIN); **Later** works too – at any time under **My account → Security**. Without HTTPS the offer is missing, because passkeys do not work there (see [Passkeys](anmeldeschutz.md#passkeys)).
+If the assistant runs over **HTTPS** (or on `localhost`), it then offers a **passkey**: **Add now** creates it on this device (fingerprint, face or PIN); **Later** works too – at any time under **My account → Security → Passkeys**. Without HTTPS the offer is missing, because passkeys do not work there (see [Passkeys](anmeldeschutz.md#passkeys)).
 
 Plus links to both manuals, "Report a problem" as a prepared GitHub issue and the note about GitHub Sponsors.
 

@@ -172,7 +172,7 @@
   "abschluss.zweifaktor.text": "Neben dem Passwort fragt Ablago dann bei der Anmeldung einen Code aus einer App auf deinem Handy ab. Wer nur dein Passwort kennt, kommt so nicht hinein. Freiwillig – einrichten kannst du sie auch später unter Mein Konto → Sicherheit.",
   "abschluss.zweifaktor.jetzt": "Jetzt einrichten",
   "abschluss.zweifaktor.spaeter": "Später",
-  "abschluss.zweifaktor.spaeter.text": "In Ordnung – du findest sie jederzeit unter Mein Konto → Sicherheit.",
+  "abschluss.zweifaktor.spaeter.text": "In Ordnung – du findest sie jederzeit unter Mein Konto → Sicherheit → Zwei-Faktor-Anmeldung.",
   "abschluss.zweifaktor.fertig": "Zwei-Faktor-Anmeldung eingerichtet. Ab jetzt fragt Ablago bei der Anmeldung auch den Code ab.",
   "abschluss.link.fuenf": "Einrichten in fünf Schritten ↗",
   "abschluss.link.fuenf.text": "was du jetzt noch tun solltest, damit alles sicher läuft.",
@@ -349,5 +349,5 @@
   "abschluss.passkey.text": "Melde dich künftig mit Fingerabdruck, Gesicht oder der PIN deines Geräts an – ohne Passwort und geschützt vor gefälschten Seiten. Das Passwort bleibt als Rückfall.",
   "abschluss.passkey.jetzt": "Jetzt hinzufügen",
   "abschluss.passkey.fertig": "Passkey hinzugefügt.",
-  "abschluss.passkey.spaeter.text": "Du kannst ihn jederzeit unter Mein Konto → Sicherheit hinzufügen."
+  "abschluss.passkey.spaeter.text": "Du kannst ihn jederzeit unter Mein Konto → Sicherheit → Passkeys hinzufügen."
 }

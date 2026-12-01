@@ -386,7 +386,7 @@ function Benutzermenue({ an, abmelden }: { an: boolean; abmelden: () => Promise<
               „Mein Konto“ das Konto des vertretenen Benutzers; damit es nicht verwechselt wird, heißt es dann so. */}
           {/* Jeder Weg nur einmal (#175, #1331): Darstellung, Abwesenheit, Laufwerk usw. sind Bereiche unter „Mein Konto“;
               Handbuch und „Ablago entdecken“ stehen im Assistenten unten rechts. */}
-          <Link to="/profil/konto" className="menuepunkt">
+          <Link to="/profil" className="menuepunkt">
             <Pikto name="person" />
             {vertretung ? t('oberflaeche.app.konto-von', { wert: ich.name || ich.email }) : t('oberflaeche.app.mein-konto')}
           </Link>

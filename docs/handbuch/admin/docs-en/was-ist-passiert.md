@@ -84,7 +84,7 @@ All details are under [New NAS, old backup](wiederherstellen.md#neues-nas-alte-s
 - **Forgotten password:** on the sign-in page, choose **Forgot your password?** – this works if email sending is set up. Otherwise another person who may administer Ablago creates a password link for you under **Workbench → Users**.
 - **Nobody who may administer can get in any more:** use the **emergency code** from the emergency sheet – see below. Without an emergency sheet, the [RESCUE file on the device](notfall.md) helps.
 - **Lost the phone for two-factor sign-in:** another person with "Full administration" resets it, you use a recovery code – or the emergency code (it resets two-factor sign-in).
-- **Lost the device with your passkey:** sign in with your password and remove the passkey under **My account → Security**. If a passkey is required and you have no other one, another person with "Full administration" resets your passkeys – or the emergency code (it removes the passkeys too).
+- **Lost the device with your passkey:** sign in with your password and remove the passkey under **My account → Security → Passkeys**. If a passkey is required and you have no other one, another person with "Full administration" resets your passkeys – or the emergency code (it removes the passkeys too).
 
 ### Getting back in with the emergency code { #notfallcode }
 
