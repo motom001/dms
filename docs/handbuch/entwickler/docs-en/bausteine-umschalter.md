@@ -14,7 +14,7 @@ For two to four equal choices of which exactly one applies, and which change **h
 | --- | --- |
 | **Mouse** | A click on a choice chooses it; the chosen one stays calm, the others get a surface on hover. |
 | **Keyboard** | As with radio buttons: Tab only reaches the chosen choice; the arrow keys (left/right and up/down, wrapping round) as well as Home and End choose and stay in the group; Tab moves on. |
-| **Finger** | Each choice is at least 44 × 44 px ([On the phone](bausteine.md#handy)). Long choices are stacked on a phone with `schmalUntereinander`, as wide as the column. |
+| **Touch** | Each choice is at least 44 × 44 px ([On the phone](bausteine.md#handy)). Long choices are stacked on a phone with `schmalUntereinander`, as wide as the column. |
 
 ## What it means { #bedeutung }
 

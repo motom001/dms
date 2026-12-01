@@ -16,7 +16,7 @@ The number itself cannot be operated – it belongs to the navigation entry, and
 | --- | --- |
 | **Mouse** | A click on the entry (number included) opens it; a tooltip (`title`) appears on hover. |
 | **Keyboard** | Tab reaches the entry; the number is read with it. |
-| **Finger** | The touch target is that of the entry. |
+| **Touch** | The touch target is that of the entry. |
 
 ## What it means { #bedeutung }
 

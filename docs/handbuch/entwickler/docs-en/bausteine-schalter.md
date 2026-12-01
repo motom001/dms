@@ -21,7 +21,7 @@ For something that runs or doesn't run. For a choice or option the checkbox stay
 | --- | --- |
 | **Mouse** | A click on the switch **or its label** toggles it. On hover the track gets a soft ring. |
 | **Keyboard** | Tab reaches the switch; Space and Enter toggle. |
-| **Finger** | The switch is at least 44 px high, the label toggles it, too ([On a phone](bausteine.md#handy)). |
+| **Touch** | The switch is at least 44 px high, the label toggles it, too ([On a phone](bausteine.md#handy)). |
 
 A switch takes effect either **when saving** (part of a form) or **at once** (`setze` returns a promise): then it is busy until the server has answered, and an error appears below it.
 

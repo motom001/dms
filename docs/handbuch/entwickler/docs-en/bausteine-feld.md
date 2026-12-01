@@ -18,7 +18,7 @@ Wherever someone enters or chooses something: text, number, date, drop-down list
 - as a frame around several independent fields – each field gets its own frame; inputs that belong together under one label are a `FeldGruppe`;
 - for something that is on or off (a function, a service) – that is a [Switch](bausteine-schalter.md); the checkbox stays for choices and options ([pattern catalogue A7](musterkatalog.md#a7)).
 
-**Matching patterns in the pattern catalogue:** [A3 · Phrase things positively](musterkatalog.md#a3), [A4 · What someone enters stays as it is](musterkatalog.md#a4), [A5 · Number and choice fields check immediately](musterkatalog.md#a5), [A6 · Required only when really needed](musterkatalog.md#a6), [A7 · Switch or checkbox](musterkatalog.md#a7), [B6 · Calm error messages](musterkatalog.md#b6), [C4 · Form rows](musterkatalog.md#c4), [C7 · Help "?" in the heading](musterkatalog.md#c7).
+**Matching patterns in the pattern catalogue:** [A3 · Phrase things positively](musterkatalog.md#a3), [A4 · What someone enters stays as it is](musterkatalog.md#a4), [A5 · Number and choice fields check immediately](musterkatalog.md#a5), [A6 · Required only when really needed](musterkatalog.md#a6), [A7 · Switch or checkbox](musterkatalog.md#a7), [B6 · Calm error messages](musterkatalog.md#b6), [C4 · Form rows](musterkatalog.md#c4), [C7 · Help “?” in the heading](musterkatalog.md#c7).
 
 ## How to use it { #bedienung }
 
@@ -26,7 +26,7 @@ Wherever someone enters or chooses something: text, number, date, drop-down list
 | --- | --- |
 | **Mouse** | A click on the label puts the focus into the input; for a checkbox the label toggles it, too. The “?” after the label opens the matching place in the manual in a new tab. |
 | **Keyboard** | Tab moves from input to input in the visible order; the “?” is a stop of its own. A checkbox toggles with Space. What is wrong is heard when entering the input (error, then hint). |
-| **Finger** | Inputs and drop-down lists are at least 44 px high, the whole row of a checkbox too; the “?” has an invisible touch target of 44 × 44 px ([On a phone](bausteine.md#handy)). Number fields bring up the matching on-screen keyboard with `inputMode`. |
+| **Touch** | Inputs and drop-down lists are at least 44 px high, the whole row of a checkbox too; the “?” has an invisible touch target of 44 × 44 px ([On a phone](bausteine.md#handy)). Number fields bring up the matching on-screen keyboard with `inputMode`. |
 
 ## What it means { #bedeutung }
 

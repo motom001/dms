@@ -25,7 +25,7 @@ For every list in which you search, and for the search box of the header. Choosi
 | --- | --- |
 | **Mouse** | Click into the field and type – the search runs as you type, without a “Search” button. The “×” clears the field. Filters below (tick boxes, “Package” choice) narrow it down further. Without results, “Reset search and filters” resets everything. |
 | **Keyboard** | Tab reaches the field, then the filters. **Esc** clears the field; Enter runs an own way where there is one (`onEnter`, e.g. archive number). In the header the **“/”** key jumps into the search box. |
-| **Finger** | The field is as high as a [field](bausteine-feld.md), the “×” is an icon-only button, the “Package” choice and tick boxes are at least 44 px high ([On a phone](bausteine.md#handy)). The on-screen keyboard shows “Search”. The search stays at the top while scrolling. |
+| **Touch** | The field is as high as a [field](bausteine-feld.md), the “×” is an icon-only button, the “Package” choice and tick boxes are at least 44 px high ([On a phone](bausteine.md#handy)). The on-screen keyboard shows “Search”. The search stays at the top while scrolling. |
 
 ## What it means { #bedeutung }
 

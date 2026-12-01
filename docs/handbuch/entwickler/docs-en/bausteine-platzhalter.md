@@ -14,7 +14,7 @@ Below every input that accepts placeholders such as `{titel}`. The placeholders 
 | --- | --- |
 | **Mouse** | A click inserts the placeholder in the **last used field at the cursor** (replacing a selection) and puts the cursor after it. If no field has been used yet, it goes to the end of the last registered one. On hover the tooltip shows the technical placeholder (`{key}`). |
 | **Keyboard** | Tab reaches every placeholder as a small button; Enter or Space insert it. Afterwards the cursor is in the field after the placeholder. |
-| **Finger** | The buttons are small `Knopf` (kind secondary); **on phones** they have the invisible 44 × 44 px tap area. |
+| **Touch** | The buttons are small `Knopf` (kind secondary); **on phones** they have the invisible 44 × 44 px tap area. |
 
 ## What it means { #bedeutung }
 

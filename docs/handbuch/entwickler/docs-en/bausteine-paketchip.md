@@ -16,7 +16,7 @@ For the origin of an entry from a package or from Ablago itself – on folder ty
 | --- | --- |
 | **Mouse** | On hover the tooltip with package and version appears. A click on the chip opens the package page in the workbench. In a list row the whole row is the link and the chip has none of its own. “Ablago” leads nowhere. |
 | **Keyboard** | As a link of its own, Tab reaches the chip, Enter opens the package page. In a list row it is not a stop of its own. |
-| **Finger** | As a link it stays small to look at and has an invisible touch target 44 px high ([On a phone](bausteine.md#handy)). |
+| **Touch** | As a link it stays small to look at and has an invisible touch target 44 px high ([On a phone](bausteine.md#handy)). |
 
 ## What it means { #bedeutung }
 

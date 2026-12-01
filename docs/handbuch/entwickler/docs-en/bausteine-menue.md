@@ -14,7 +14,7 @@ For several actions on one thing that should not all stand there as buttons – 
 | --- | --- |
 | **Mouse** | A click on the button opens the list, a click on an item runs it. A click outside closes it. An item with danger asks first ([Confirmation](bausteine-rueckfrage.md)). |
 | **Keyboard** | Following WAI-ARIA (menu button): Enter, Space or Arrow down open it and focus the first item; arrow keys, Home and End move; Esc closes and returns focus to the button. |
-| **Finger** | On the phone the menu opens as a sheet from the bottom; every item is at least 48 px high. |
+| **Touch** | On the phone the menu opens as a sheet from the bottom; every item is at least 48 px high. |
 
 ## What it means { #bedeutung }
 

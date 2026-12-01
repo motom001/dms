@@ -16,7 +16,7 @@ A button **does something**: save, check, create, delete. A way to another page,
 - for ways: use `KnopfLink` (`to`, `href`); links in running text and into the manual stay `<a className="verweis">`;
 - for buttons whose look is fully defined by a design (substitution and administration bars).
 
-**Matching patterns in the pattern catalogue:** [B2 · The result appears where the click happened](musterkatalog.md#b2), [B4 · Confirmations in Ablago's own dialog](musterkatalog.md#b4), [C6 · "+ …" only where you create something](musterkatalog.md#c6), [C8 · A link goes somewhere else, a button does something](musterkatalog.md#c8), [C12 · Main button at the bottom](musterkatalog.md#c12), [C14 · Kinds of buttons: fixed, the same everywhere](musterkatalog.md#c14), [D6 · On the phone](musterkatalog.md#d6).
+**Matching patterns in the pattern catalogue:** [B2 · The result appears where the click happened](musterkatalog.md#b2), [B4 · Confirmations in Ablago's own dialog](musterkatalog.md#b4), [C6 · “+ …” only where you create something](musterkatalog.md#c6), [C8 · A link goes somewhere else, a button does something](musterkatalog.md#c8), [C12 · Main button at the bottom](musterkatalog.md#c12), [C14 · Kinds of buttons: fixed, the same everywhere](musterkatalog.md#c14), [D6 · On the phone](musterkatalog.md#d6).
 
 ## How to use it { #bedienung }
 
@@ -24,7 +24,7 @@ A button **does something**: save, check, create, delete. A way to another page,
 | --- | --- |
 | **Mouse** | A click triggers the button. A danger button first opens its [confirmation](bausteine-rueckfrage.md). A button locked for a reason opens the explanation on click (on the button or the ⓘ next to it); a click elsewhere closes it. While a button is working it accepts no second click. |
 | **Keyboard** | Tab reaches every button – also one locked for a reason, so the reason can be heard; a faded button (“nothing to do”) is skipped. Enter and Space trigger it. In the confirmation, focus starts on “Cancel”, Esc cancels. Esc also closes the explanation and returns focus to the button. |
-| **Finger** | Every button has a touch target of at least 44 × 44 px, the small one and the icon-only one, too ([On a phone](bausteine.md#handy)). |
+| **Touch** | Every button has a touch target of at least 44 × 44 px, the small one and the icon-only one, too ([On a phone](bausteine.md#handy)). |
 
 ## What it means { #bedeutung }
 

@@ -14,7 +14,7 @@ For a short feature of an entry: kind (“Required”), state (“active now”,
 | --- | --- |
 | **Mouse** | A tag cannot be clicked. A tooltip (`title`) appears on hover. For a chosen entry only the ✕ is a button: a click takes the entry out. |
 | **Keyboard** | A tag is not a Tab stop. The ✕ of a chosen entry can be reached and is triggered with Enter or Space. |
-| **Finger** | Only the ✕ is a touch target. |
+| **Touch** | Only the ✕ is a touch target. |
 
 ## What it means { #bedeutung }
 

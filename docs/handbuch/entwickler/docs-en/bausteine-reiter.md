@@ -16,7 +16,7 @@ For different content in the same place that you switch between – such as the 
 | --- | --- |
 | **Mouse** | A click on a tab shows its content. If not all tabs fit the width, the row scrolls sideways – the page does not. |
 | **Keyboard** | Following WAI-ARIA: Tab only reaches the active tab, the arrow keys (also Home/End) choose the next one; Tab moves on to the first control in the panel. |
-| **Finger** | Every tab is at least 44 px high; the row can be swiped sideways ([On a phone](bausteine.md#handy)). |
+| **Touch** | Every tab is at least 44 px high; the row can be swiped sideways ([On a phone](bausteine.md#handy)). |
 
 ## What it means { #bedeutung }
 

@@ -20,7 +20,7 @@ For a flow in several steps that you go through in order (assistant). With only 
 | --- | --- |
 | **Mouse** | A click on a finished step leads back there (`klick`). A click on a locked step shows the reason below the bar. Forward goes with the main button at the bottom (“Next: Permissions”). |
 | **Keyboard** | Tab reaches the clickable and locked steps as buttons; Enter or Space trigger them. Steps that can't be clicked are not a stop. |
-| **Finger** | Clickable steps have the touch area of a [button](bausteine-knopf.md). |
+| **Touch** | Clickable steps have the touch area of a [button](bausteine-knopf.md). |
 
 ## What it means { #bedeutung }
 

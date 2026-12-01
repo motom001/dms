@@ -6,7 +6,7 @@
 
 For choosing folders, people, organisations or other entries from a longer list – like a link field: search while typing, choose from suggestions, create one right away if needed. A few fixed choices are a select in a [Field](bausteine-feld.md) or ticks in a `FeldGruppe`; searching in a list is the [Search](bausteine-suche.md).
 
-**Matching patterns in the pattern catalogue:** [A1 · Choosing folders, people, organisations = like a reference field](musterkatalog.md#a1), [A2 · Multi-select](musterkatalog.md#a2), [C18 · Position of menus: below if there is room, otherwise above, never over the assistant](musterkatalog.md#c18), [C6 · "+ …" only where you create something](musterkatalog.md#c6).
+**Matching patterns in the pattern catalogue:** [A1 · Choosing folders, people, organisations = like a reference field](musterkatalog.md#a1), [A2 · Multi-select](musterkatalog.md#a2), [C18 · Position of menus: below if there is room, otherwise above, never over the assistant](musterkatalog.md#c18), [C6 · “+ …” only where you create something](musterkatalog.md#c6).
 
 ## How to use it { #bedienung }
 
@@ -14,7 +14,7 @@ For choosing folders, people, organisations or other entries from a longer list 
 | --- | --- |
 | **Mouse** | Type into the search field and click one of the suggestions below. “+ Create …” is the last entry of the list. The ✕ on a chosen entry removes it. |
 | **Keyboard** | Arrow keys move through suggestions and create entries (focus stays in the search field, `aria-activedescendant`), **Enter** takes the highlighted one – without a highlight the first suggestion. **Esc** with the list open only closes the list (#1311): focus stays in the field, the input stays, and the key press goes no further – it discards no changes of the save bar and closes no window. Only another Esc with the list closed acts as everywhere else (save bar: discard, window: close). After the ✕ the focus is in the search field. |
-| **Finger** | Search field, suggestions, create entries and ✕ are at least 44 px high. The suggestions stay at the field and scroll with it (no sheet from below, the search field stays visible). |
+| **Touch** | Search field, suggestions, create entries and ✕ are at least 44 px high. The suggestions stay at the field and scroll with it (no sheet from below, the search field stays visible). |
 
 ## What it means { #bedeutung }
 

@@ -14,7 +14,7 @@ For every form that is saved: creating or editing an entry, in the Library and t
 | --- | --- |
 | **Mouse** | The blue main button saves, “Discard” takes the changes back – without a confirmation, its label is clear. “… delete” on the left asks first ([Confirmation](bausteine-rueckfrage.md)). Whoever wants to leave the form with unsaved changes is asked. |
 | **Keyboard** | Tab reaches all buttons of the bar; Enter in a field submits the form. **Esc** in the form discards – with a confirmation if something would be lost. While saving, the main button keeps the focus. |
-| **Finger** | All buttons stand on one line and have the touch target of the [button](bausteine-knopf.md) (44 × 44 px); “… delete” only shows its icon. |
+| **Touch** | All buttons stand on one line and have the touch target of the [button](bausteine-knopf.md) (44 × 44 px); “… delete” only shows its icon. |
 
 ## What it means { #bedeutung }
 

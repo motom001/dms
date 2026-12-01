@@ -19,7 +19,7 @@
 | --- | --- |
 | **Mouse** | The confirm button runs the step, “Cancel” closes without doing anything. If the confirmation asks for a word to type, the confirm button stays disabled until it matches. |
 | **Keyboard** | The window holds the focus (modal). **With danger the focus starts on “Cancel”**, so Enter destroys nothing; otherwise on the confirm button; with a word to type in the input. Tab moves between the buttons, **Esc cancels**. |
-| **Finger** | The buttons have the touch area of a [button](bausteine-knopf.md) (44 × 44 px). |
+| **Touch** | The buttons have the touch area of a [button](bausteine-knopf.md) (44 × 44 px). |
 
 Several confirmations come one after the other, never on top of each other.
 

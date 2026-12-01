@@ -14,7 +14,7 @@ For an overview that is a way at the same time: “To do 3” leads to To do. A 
 | --- | --- |
 | **Mouse** | A click anywhere on the tile opens its target; on hover the border turns blue. |
 | **Keyboard** | Tab reaches every tile as one link; Enter opens it. |
-| **Finger** | The whole tile is the touch target; on a narrow screen every tile is a row across the full width. |
+| **Touch** | The whole tile is the touch target; on a narrow screen every tile is a row across the full width. |
 
 ## What it means { #bedeutung }
 

@@ -14,7 +14,7 @@ For selecting rows, to then do something with all selected ones (move, delete, d
 | --- | --- |
 | **Mouse** | A click sets or clears the tick. With **Shift** held, a click selects all rows from the last choice up to here. A click on the checkbox doesn't open the row – even if the whole row is clickable. The checkbox in the header of the list selects all or none. |
 | **Keyboard** | Tab reaches the checkbox, Space sets or clears it. |
-| **Finger** | Touch target at least 24 px on the computer, 44 × 44 px around the box on the phone (`pointer: coarse`). |
+| **Touch** | Touch target at least 24 px on the computer, 44 × 44 px around the box on the phone (`pointer: coarse`). |
 
 ## What it means { #bedeutung }
 

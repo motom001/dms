@@ -13,12 +13,12 @@ For a short list of entries with several details per entry, where every row lead
 | With | How it works |
 | --- | --- |
 | **Mouse** | A click anywhere in the row opens its target; the row under the mouse gets a surface, the link in the first column is underlined. |
-| **Keyboard** | Tab reaches the link in the **first column** of each row; Enter opens it. Buttons in the footer ("+ Item") follow after that. |
-| **Finger** | When narrow every row is a list entry; the links are at least 44 px high ([On a phone](bausteine.md#handy)). |
+| **Keyboard** | Tab reaches the link in the **first column** of each row; Enter opens it. Buttons in the footer (“+ Item”) follow after that. |
+| **Touch** | When narrow every row is a list entry; the links are at least 44 px high ([On a phone](bausteine.md#handy)). |
 
 ## What it means { #bedeutung }
 
-Every row is a way to a page. Numbers and amounts are right-aligned. If the table is empty, a quiet sentence says what is missing ("No items yet") – no empty table with column headers. When narrow the list only shows the first two columns; everything else is on the page behind it.
+Every row is a way to a page. Numbers and amounts are right-aligned. If the table is empty, a quiet sentence says what is missing (“No items yet”) – no empty table with column headers. When narrow the list only shows the first two columns; everything else is on the page behind it.
 
 ## States { #zustaende }
 
@@ -30,13 +30,13 @@ Every row is a way to a page. Numbers and amounts are right-aligned. If the tabl
 | row under the mouse | – | surface `--senke`, link underlined |
 | keyboard focus | – | 2 px ring in `--akzent` on the link |
 
-![Section "Table" of the pattern page: wide, narrow and empty](bilder/muster-tabelle.png){ loading=lazy }
+![Section “Table” of the pattern page: wide, narrow and empty](bilder/muster-tabelle.png){ loading=lazy }
 
-![Section "Table" dark](bilder/muster-tabelle-dunkel.png){ loading=lazy }
+![Section “Table” dark](bilder/muster-tabelle-dunkel.png){ loading=lazy }
 
 ## Accessibility { #barrierefreiheit }
 
-- Table or list carry `beschriftung` as `aria-label` ("Items").
+- Table or list carry `beschriftung` as `aria-label` (“Items”).
 - The **first column** is the link (keyboard, screen readers); the click on the whole row is only a shortcut for the mouse – nobody depends on it.
 - When wide it is a real `<table>` with column headers, when narrow a `<ul>`.
 
@@ -51,11 +51,11 @@ import { Knopf, Tabelle } from '../bausteine';
 
 | Prop | Purpose |
 | --- | --- |
-| `beschriftung` | name for screen readers, e.g. "Items" (`aria-label` on the table or list) |
+| `beschriftung` | name for screen readers, e.g. “Items” (`aria-label` on the table or list) |
 | `spalten` | `{ key, titel, rechts? }` – `rechts` for numbers and amounts |
 | `zeilen` | `{ key, ziel, zellen, ersatz }` – `ziel` is a path in Ablago; `ersatz` is shown in the first column when it is empty |
-| `leer` | sentence without rows, e.g. "No items yet" |
-| `fuss` | below the rows, e.g. "+ Item" and "Show more" |
+| `leer` | sentence without rows, e.g. “No items yet” |
+| `fuss` | below the rows, e.g. “+ Item” and “Show more” |
 | `breitAb` | from this width on a table; default 480 px or 110 px per column |
 
 - The component measures **narrow or wide** itself (`ResizeObserver` on its own frame) – not the width of the window.

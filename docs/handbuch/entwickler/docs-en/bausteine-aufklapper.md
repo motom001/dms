@@ -14,7 +14,7 @@
 | --- | --- |
 | **Mouse** | A click on the heading or row expands or collapses the content; on hover it gets a light background. |
 | **Keyboard** | Tab reaches the expander, Enter or Space expand and collapse. |
-| **Finger** | The expander is a [button](bausteine-knopf.md) (special form) with the touch area of a button (44 px high). |
+| **Touch** | The expander is a [button](bausteine-knopf.md) (special form) with the touch area of a button (44 px high). |
 
 ## What it means { #bedeutung }
 

@@ -11,7 +11,7 @@ Every building block page has the same sections in the same order, with the same
 | Section | Anchor | What it contains |
 | --- | --- | --- |
 | **What it is for** | `#wofuer` | What the building block is, when to use it and when not, which building block fits instead, and the **matching patterns in the pattern catalogue** |
-| **How to use it** | `#bedienung` | Use with **mouse**, **keyboard** and **finger** – as the person experiences it |
+| **How to use it** | `#bedienung` | Use with **mouse**, **keyboard** and **touch** – as the person experiences it |
 | **What it means** | `#bedeutung` | What colours, shapes, words and signs tell the person; the rules for it |
 | **States** | `#zustaende` | Every state: how it comes about and how it looks; plus the picture of the pattern page **light and dark** |
 | **Accessibility** | `#barrierefreiheit` | What the building block sets itself for screen readers and keyboard (`role`, `aria-*`, focus) and what the caller still has to provide |
@@ -62,13 +62,13 @@ For users, the user manual explains the same rules on one page: [What buttons lo
 
 ## Pattern: note in the overview { #hinweis-uebersicht }
 
-All notes under "Notes" in the workbench overview follow one pattern (#1511, entry [B8](musterkatalog.md#b8) in the pattern catalogue). New notes are created in `web/src/werkbank/uebersicht/hinweise.tsx` or `hinweise-betrieb.tsx` as a `Hinweis` and keep to it:
+All notes under “Notes” in the workbench overview follow one pattern (#1511, entry [B8](musterkatalog.md#b8) in the pattern catalogue). New notes are created in `web/src/werkbank/uebersicht/hinweise.tsx` or `hinweise-betrieb.tsx` as a `Hinweis` and keep to it:
 
-- **Structure:** title in bold, then one or two sentences. Below, **one** main button with the action (verb and object, e.g. "Set up email", "Install package") and next to it, as a secondary button, **"Acknowledge"** (`Akzeptieren.tsx`), for plain notices (`art: 'info'`) **"Hide"**. The button takes effect immediately, then **"Undo"** is shown at the top for a few seconds; a reason is optional and can be added afterwards (#1587). Acknowledged notes are collapsed at the bottom under "Consciously accepted (n)".
-- **"No, thanks"** only where the note asks a real yes/no question (e.g. "second person with administration rights?"); plus the variant **"Read"** for red messages you can only acknowledge. Both via `erledigen`. A note that only comes once (e.g. after an update) closes with `erledigen: "Acknowledge"`, a plain notice with `erledigen: "Hide"`.
-- **List in a note:** several identical actions are rows in **one** note, not several notes – per row a name, one sentence and the same secondary button with equal width below each other, then a link to all (`eigeneKnoepfe`, example "Recommended packages"). No tiles, no pictures. If the list is empty, the note disappears completely.
-- **Migration notes** ("… is now a package") only for installations that come from an older version (`umstieg` in the overview response), never after a fresh setup.
-- After an action, the overview reloads its notes by itself when you come back (#1513); completed notes disappear without "Reload".
+- **Structure:** title in bold, then one or two sentences. Below, **one** main button with the action (verb and object, e.g. “Set up email”, “Install package”) and next to it, as a secondary button, **“Acknowledge”** (`Akzeptieren.tsx`), for plain notices (`art: 'info'`) **“Hide”**. The button takes effect immediately, then **“Undo”** is shown at the top for a few seconds; a reason is optional and can be added afterwards (#1587). Acknowledged notes are collapsed at the bottom under “Consciously accepted (n)”.
+- **“No, thanks”** only where the note asks a real yes/no question (e.g. “second person with administration rights?”); plus the variant **“Read”** for red messages you can only acknowledge. Both via `erledigen`. A note that only comes once (e.g. after an update) closes with `erledigen: "Acknowledge"`, a plain notice with `erledigen: "Hide"`.
+- **List in a note:** several identical actions are rows in **one** note, not several notes – per row a name, one sentence and the same secondary button with equal width below each other, then a link to all (`eigeneKnoepfe`, example “Recommended packages”). No tiles, no pictures. If the list is empty, the note disappears completely.
+- **Migration notes** (“… is now a package”) only for installations that come from an older version (`umstieg` in the overview response), never after a fresh setup.
+- After an action, the overview reloads its notes by itself when you come back (#1513); completed notes disappear without “Reload”.
 
 ## On a phone { #handy }
 
