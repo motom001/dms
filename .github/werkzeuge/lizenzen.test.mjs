@@ -9,6 +9,7 @@ import {
   blockErsetzen,
   gruendeNachListe,
   issueTitel,
+  kennung,
   listeLesen,
   melden,
   pruefen,
@@ -87,7 +88,7 @@ test('Kennzeichnung im Release-Text: oben, mit Issue; alles geprüft mit Verweis
   const text = block(befunde, { tag: 'v1.2.3', issues: { 'npm (Server) c|x': 7 } });
   assert.ok(text.startsWith(MARKE_AN) && text.endsWith(MARKE_AUS));
   assert.match(text, /Lizenz noch nicht geprüft/);
-  assert.match(text, /\| c\\\|x \(npm \(Server\)\) \| 1\.0 \| EUPL-1\.2 \| Lizenz nicht auf der Liste \| #7 \|/);
+  assert.match(text, /\| `c\\\|x` \(npm \(Server\)\) \| 1\.0 \| EUPL-1\.2 \| Lizenz nicht auf der Liste \| #7 \|/);
   assert.match(text, /blob\/v1\.2\.3\/\.github\/lizenzen-erlaubt\.json/);
   const gut = block([], { tag: 'v1.2.3', datum: '2026-12-07' });
   assert.match(gut, /\*\*Alle Lizenzen geprüft\*\*/);
@@ -103,34 +104,44 @@ test('Kennzeichnung im Release-Text: oben, mit Issue; alles geprüft mit Verweis
   assert.equal(blockErsetzen('## Neu\n', gut), null);
 });
 
-test('Melden: neues Issue mit Labels, offenes mit gleichem Titel bekommt einen Kommentar, Fehler halten nicht auf', () => {
+test('Melden: neues Issue mit Labels, offenes bekommt nur bei Neuem einen Kommentar, Fehler halten nicht auf', () => {
   const befunde = pruefen(
-    [b('npm (Server)', 'neu', 'EUPL-1.2'), b('npm (Server)', 'alt', 'EUPL-1.2'), b('npm (Server)', 'kaputt', 'EUPL-1.2')],
+    ['neu', 'alt', 'gleich', 'kaputt', '@scope/x'].map((n) => b('npm (Server)', n, 'EUPL-1.2')),
     LISTE,
   );
+  const f = (n) => befunde.find((x) => x.name === n);
   const aufrufe = [];
   const gh = (args, eingabe) => {
-    aufrufe.push([args[1], eingabe ? JSON.parse(eingabe) : null]);
-    if (args[1].includes('/issues?state=open'))
+    const pfad = args[1];
+    if (eingabe) aufrufe.push([pfad, JSON.parse(eingabe)]);
+    if (pfad.includes('/issues?state=open'))
       return JSON.stringify([
-        { number: 5, title: issueTitel(befunde.find((f) => f.name === 'alt')) },
-        { number: 6, title: issueTitel(befunde.find((f) => f.name === 'neu')), pull_request: {} },
+        { number: 5, title: issueTitel(f('alt')) },
+        { number: 7, title: issueTitel(f('gleich')) },
+        { number: 6, title: issueTitel(f('neu')), pull_request: {} },
       ]);
+    // #5: zuletzt für eine andere Version gemeldet; #7: genau dieser Befund steht schon im letzten Kommentar.
+    if (pfad === 'repos/x/y/issues/5') return JSON.stringify({ body: kennung(f('alt'), 'v1.2.2') });
+    if (pfad === 'repos/x/y/issues/7') return JSON.stringify({ body: kennung(f('gleich'), 'v1.2.2') });
+    if (pfad.startsWith('repos/x/y/issues/7/comments?')) return JSON.stringify([{ body: `x\n${kennung(f('gleich'), 'v1.2.3')}` }]);
+    if (pfad.includes('/comments?')) return '[]';
     if (eingabe && JSON.parse(eingabe).title?.includes('kaputt')) throw new Error('kein Recht');
     return JSON.stringify({ number: 9 });
   };
   const warnungen = [];
   const issues = melden(befunde, { tag: 'v1.2.3', repo: 'x/y', gh, warnen: (w) => warnungen.push(w) });
-  assert.deepEqual(issues, { 'npm (Server) alt': 5, 'npm (Server) neu': 9 });
+  assert.deepEqual(issues, { 'npm (Server) alt': 5, 'npm (Server) gleich': 7, 'npm (Server) neu': 9, 'npm (Server) @scope/x': 9 });
   assert.deepEqual(
-    aufrufe.slice(1).map(([pfad, e]) => [pfad, e.title ?? null, e.labels ?? null]),
+    aufrufe.map(([pfad, e]) => [pfad, e.title ?? null, e.labels ?? null]),
     [
+      ['repos/x/y/issues', 'Lizenz prüfen: `@scope/x` (npm (Server))', ['bug', 'Kleinbetrieb', 'Mittelstand']],
       ['repos/x/y/issues/5/comments', null, null],
-      ['repos/x/y/issues', 'Lizenz prüfen: kaputt (npm (Server))', ['bug', 'Kleinbetrieb', 'Mittelstand']],
-      ['repos/x/y/issues', 'Lizenz prüfen: neu (npm (Server))', ['bug', 'Kleinbetrieb', 'Mittelstand']],
+      ['repos/x/y/issues', 'Lizenz prüfen: `kaputt` (npm (Server))', ['bug', 'Kleinbetrieb', 'Mittelstand']],
+      ['repos/x/y/issues', 'Lizenz prüfen: `neu` (npm (Server))', ['bug', 'Kleinbetrieb', 'Mittelstand']],
     ],
   );
-  assert.match(aufrufe[1][1].body, /v1\.2\.3/);
+  assert.match(aufrufe[0][1].body, /`@scope\/x`/);
+  assert.ok(aufrufe[0][1].body.includes(kennung(f('@scope/x'), 'v1.2.3')));
   assert.equal(warnungen.length, 1);
   assert.deepEqual(melden([], { tag: 'v1', gh: () => assert.fail('kein Aufruf') }), {});
 });

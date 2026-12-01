@@ -128,6 +128,8 @@ export function pruefstatus(b, befunde, issues = {}) {
 }
 
 const zelle = (s) => String(s ?? '').replace(/\|/g, '\\|');
+/** Paketnamen immer als Code: „@scope/name“ wäre sonst eine Erwähnung auf GitHub. */
+const code = (s) => `\`${String(s ?? '').replace(/`/g, "'")}\``;
 
 /** Kennzeichnung für den Release-Text, ganz oben im Abschnitt „Bestandteile und Lizenzen“, zwischen den Marken. */
 export function block(befunde, { tag, issues = {}, datum = '' }) {
@@ -145,7 +147,7 @@ export function block(befunde, { tag, issues = {}, datum = '' }) {
       ...befunde.map((f) => {
         const nr = issues[schluessel(f)];
         const lizenz = f.vorher !== undefined ? `${zelle(f.vorher) || '–'} → ${zelle(f.lizenz) || '–'}` : zelle(f.lizenz) || '–';
-        return `| ${zelle(f.name)} (${zelle(f.art)}) | ${zelle(f.version)} | ${lizenz} | ${f.gruende.map((g) => GRUENDE[g] ?? g).join('; ')} | ${nr ? `#${nr}` : '–'} |`;
+        return `| ${zelle(code(f.name))} (${zelle(f.art)}) | ${zelle(f.version)} | ${lizenz} | ${f.gruende.map((g) => GRUENDE[g] ?? g).join('; ')} | ${nr ? `#${nr}` : '–'} |`;
       }),
     );
   }
@@ -167,19 +169,26 @@ export function blockErsetzen(text, neu) {
 
 /** Titel und Text eines Issues bzw. Kommentars zu einem Befund. */
 export function issueTitel(f) {
-  return `Lizenz prüfen: ${f.name} (${f.art})`;
+  return `Lizenz prüfen: ${code(f.name)} (${f.art})`;
+}
+/** Kennung eines Befunds in Issue und Kommentar: Gleiche Kennung = nichts Neues, kein weiterer Kommentar. */
+export function kennung(f, tag) {
+  const k = [tag, f.vorher ?? '', f.lizenz, f.gruende.join(',')].join('|').replace(/--/g, '- -');
+  return `<!-- lizenzbefund: ${k} -->`;
 }
 export function issueText(f, tag) {
   const lizenz = f.vorher !== undefined ? `${f.vorher || '–'} → ${f.lizenz || '–'}` : f.lizenz || '–';
   return [
     `Die Lizenzprüfung (#1395) meldet für **${tag}**:`,
     '',
-    `- **Bestandteil:** ${f.name} (${f.art}), Version ${f.version}`,
+    `- **Bestandteil:** ${code(f.name)} (${f.art}), Version ${f.version}`,
     `- **Lizenz:** ${lizenz}`,
     `- **Grund:** ${f.gruende.map((g) => GRUENDE[g] ?? g).join('; ')}`,
     `- **Variante, Architektur:** ${[f.varianten.join(' '), f.architekturen.join(' ')].filter(Boolean).join(' · ') || '–'}`,
     '',
     `Prüfen und bestätigen: Lizenz in \`${LISTE}\` aufnehmen oder eine Ausnahme mit Grund eintragen, dann dieses Issue mit Verweis auf den Pull Request schließen. Ab dem nächsten Release ist die Kennzeichnung weg. Das ist eine Grundsatzentscheidung des Projekts und keine rechtliche Bewertung.`,
+    '',
+    kennung(f, tag),
   ].join('\n');
 }
 
@@ -195,8 +204,21 @@ function offeneIssues(gh, repo, titel) {
   return gefunden;
 }
 
+/** Letzte Kennung eines Befunds in Text und Kommentaren eines Issues (Kommentare: Seiten zu je 100, höchstens 10). */
+function letzteKennung(gh, repo, nr) {
+  const texte = [JSON.parse(gh(['api', `repos/${repo}/issues/${nr}`])).body ?? ''];
+  for (let seite = 1; seite <= 10; seite++) {
+    const liste = JSON.parse(gh(['api', `repos/${repo}/issues/${nr}/comments?per_page=100&page=${seite}`]));
+    texte.push(...liste.map((c) => c.body ?? ''));
+    if (liste.length < 100) break;
+  }
+  const alle = texte.join('\n').match(/<!-- lizenzbefund: .*? -->/g);
+  return alle ? alle[alle.length - 1] : null;
+}
+
 /**
- * Je Befund ein Issue anlegen oder das offene mit demselben Titel kommentieren. `gh(args, eingabe)` ruft die GitHub-CLI
+ * Je Befund ein Issue anlegen oder das offene mit demselben Titel kommentieren – nur, wenn sich Tag, Lizenz oder Grund
+ * seit der letzten Meldung geändert haben (sonst käme jede Woche derselbe Kommentar). `gh(args, eingabe)` ruft die GitHub-CLI
  * (im Test ersetzt). Liefert {"<art> <name>": nummer}; ein Fehler bei einem Befund hält die übrigen nicht auf.
  */
 export function melden(befunde, { tag, repo = REPO, gh = ghAufruf, warnen = console.error }) {
@@ -208,7 +230,8 @@ export function melden(befunde, { tag, repo = REPO, gh = ghAufruf, warnen = cons
     const text = `${issueText(f, tag)}\n\n---\n_Automatisch gemeldet vom Workflow._`;
     try {
       if (offen[titel]) {
-        gh(['api', `repos/${repo}/issues/${offen[titel]}/comments`, '--input', '-'], JSON.stringify({ body: text }));
+        if (letzteKennung(gh, repo, offen[titel]) !== kennung(f, tag))
+          gh(['api', `repos/${repo}/issues/${offen[titel]}/comments`, '--input', '-'], JSON.stringify({ body: text }));
         issues[schluessel(f)] = offen[titel];
       } else {
         const neu = JSON.parse(

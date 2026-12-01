@@ -7,7 +7,8 @@
     "für die unter „pakete“ genannten Alpine-Pakete (mit Grund).",
     "gesperrt: nie im Image; „*“ am Ende steht für beliebige Fortsetzung.",
     "ausnahmen: je Bestandteil (Name) genau dieser Lizenzausdruck, mit Grund und bei wahlweiser Lizenz der gewählten.",
-    "Ändert sich der Ausdruck, gilt die Ausnahme nicht mehr und die Prüfung meldet den Bestandteil."
+    "Ändert sich der Ausdruck, gilt die Ausnahme nicht mehr und die Prüfung meldet den Bestandteil.",
+    "Einige Kennungen sind keine SPDX-Kennungen (z. B. „bzip-2-1.0.6“, „X-11“, „Public Domain“): So liefern Alpine und Trivy sie."
   ],
   "erlaubt": [
     "0BSD",
@@ -38,7 +39,18 @@
     "Zlib"
   ],
   "eigenstaendig": {
-    "lizenzen": ["GPL-2.0-only", "GPL-2.0-or-later", "GPL-3.0-or-later", "LGPL-2.1-or-later", "LGPL-3.0-or-later", "MPL-1.1", "MPL-2.0"],
+    "lizenzen": [
+      "GPL-2.0-only",
+      "GPL-2.0-or-later",
+      "GPL-3.0-only",
+      "GPL-3.0-or-later",
+      "LGPL-2.1-only",
+      "LGPL-2.1-or-later",
+      "LGPL-3.0-only",
+      "LGPL-3.0-or-later",
+      "MPL-1.1",
+      "MPL-2.0"
+    ],
     "pakete": {
       "alpine-baselayout": "Basis-Image",
       "alpine-baselayout-data": "Basis-Image",
@@ -76,7 +88,7 @@
       "zstd-libs": "über apk-tools und PostgreSQL"
     }
   },
-  "gesperrt": ["AGPL-*", "SSPL-*", "BUSL-*", "Elastic-*", "Commons-Clause", "CC-BY-NC-*", "CC-BY-NC-SA-*", "CC-BY-NC-ND-*"],
+  "gesperrt": ["AGPL-*", "SSPL-*", "BUSL-*", "Elastic-*", "Commons-Clause", "CC-BY-NC-*", "OSL-3.0", "RPL-*", "CPAL-1.0"],
   "ausnahmen": {
     "@zone-eu/mailsplit": {
       "lizenz": "MIT OR EUPL-1.1",
