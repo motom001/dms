@@ -9,7 +9,9 @@
  *   bleiben, die Feldart eines Felds mit Werten ebenso. Solche Änderungen stehen rot in der Vorschau und werden nicht
  *   übernommen; Verschärfen ist erlaubt. Felder und Register, die nicht in der Datei stehen, bleiben; Rechte,
  *   Trefferlisten und die übrigen Einstellungen des Typs auch.
- * - Neue Typen sind wie jeder neue Typ für Dienste im Netz gesperrt (#796) – die Datei kann daran nichts ändern.
+ * - Ob neue Typen an Dienste im Netz gehen, regelt wie bei jedem neuen Typ „Was Ablago darf“ (#796, #1635): Mit der
+ *   Liste der zugelassenen Bereiche (bestehende Installationen) bleiben sie gesperrt, mit „alle außer den ausgenommenen“
+ *   (neue Installationen) gehen sie mit. Die Datei kann daran nichts ändern.
  */
 import { type Archiv, type Feld, type Mappentyp, type MappentypDaten, type Register } from '../../../../shared/src/model';
 import type { InstalliertesPaket } from '../../../../shared/src/pakete';

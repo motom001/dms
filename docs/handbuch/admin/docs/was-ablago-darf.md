@@ -30,7 +30,7 @@ Den Weg zeigt auch der Rundgang **Bereiche nicht an Dienste im Netz geben** (Ass
 
 - **Pakete ohne Netz** – etwa *KI lokal – Ähnlichkeit* oder die Texterkennung – betrifft die Feinabstimmung nie: Sie bekommen alle Bereiche, nach ihren Rechten.
 - **Beim Installieren** eines Pakets mit Netz sagt die Vorschau, wer was bekommt, etwa „„KI-Assistent“ schickt Inhalte aus allen Bereichen an die Adresse aus der Einstellung „Dienst-Adresse“, ausgenommen: Gesundheit.“ Beim Paket *Gesundheit* steht ein Hinweis, wenn schon ein Paket mit Netz aktiv ist.
-- **Bestehende Installationen** behalten ihre bisherige Liste; neue Mappentypen gehen dort erst nach Zulassung hinaus. Die Übersicht fragt einmal „Bisher gehen nur diese Bereiche an Dienste im Netz – alle erlauben?“. **Alle Bereiche erlauben** in der Feinabstimmung stellt auf „alle Bereiche“ um; einzelne nimmst du danach wieder aus.
+- **Bestehende Installationen** behalten ihre bisherige Liste; neue Mappentypen gehen dort erst nach Zulassung hinaus. Die Übersicht fragt einmal „Bisher gehen nur diese Bereiche an Dienste im Netz – alle erlauben?“. **Alle Bereiche erlauben** in der Feinabstimmung stellt auf „alle Bereiche“ um (mit [frischer Anmeldung](verwalten.md#frische-anmeldung)); einzelne nimmst du danach wieder aus.
 - Wer eine Mappe *sieht*, regeln weiter die [Berechtigungen](berechtigungen.md) – eine zweite, versteckte Sperre für Dienste im Netz gibt es dort nicht.
 
 ## Frage 2: Wie viel soll Ablago von sich aus tun? { #selbst }

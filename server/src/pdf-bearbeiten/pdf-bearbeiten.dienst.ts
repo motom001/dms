@@ -466,7 +466,11 @@ export class PdfBearbeiten {
    * kommen in den Papierkorb (ohne Papierkorb nur mit `bestaetigt`); eine Post, die dadurch kein
    * Dokument mehr hat, ist erledigt und verweist auf das Ziel.
    */
-  async fuegePdfZusammen(eingabe: unknown, von: string | null, z?: Zugriff) {
+  /**
+   * `kopie`: prüft, ob die Person aus den Quellmappen in das Ziel kopieren darf (Mitnehmen und Pflicht-Stempel,
+   * Entscheidung 30.11.2026) – wirft sonst, bevor etwas passiert.
+   */
+  async fuegePdfZusammen(eingabe: unknown, von: string | null, z?: Zugriff, kopie?: (quellen: string[], ziel: string) => Promise<void>) {
     const e = (eingabe ?? {}) as Record<string, unknown>;
     const ids = Array.isArray(e.dokumente) ? [...new Set(e.dokumente.map(String))] : [];
     if (ids.length < 2) throw new Fachfehler(422, t('meldungen.dienst.bitte-mindestens-zwei-pdf'));
@@ -482,6 +486,10 @@ export class PdfBearbeiten {
     const zielId = istUuid(text(e.ziel)) ? text(e.ziel) : quellen[0].d.mappeId;
     const ziel = z ? await this.pruefeRecht(z, zielId, 'U') : await this.repo.holeMappe(zielId);
     if (!ziel) throw new Fachfehler(404, t('meldungen.dienst.die-gewaehlte-mappe-gibt'));
+    await kopie?.(
+      quellen.map((q) => q.d.mappeId),
+      ziel.id,
+    );
     const zielTyp = await this.repo.holeTyp(ziel.typId);
     const regs = zielTyp?.register.filter((r) => r.art === 'dokumente') ?? [];
     const reg = e.register

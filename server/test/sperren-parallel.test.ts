@@ -123,3 +123,13 @@ describe('Fehlversuche über Prozesse und gleichzeitige Anfragen (#956)', () => 
     }
   });
 });
+
+describe('Zähler im Kurzzustand (#1358)', () => {
+  it('Zurücknehmen fällt nie unter 0', async () => {
+    const zustand = speicherKurzzustand();
+    await zustand.zaehle('probe', 'k', 60_000);
+    assert.equal(await zustand.erhoehe('probe', 'k', -1), 0);
+    assert.equal(await zustand.erhoehe('probe', 'k', -1), 0);
+    assert.equal(await zustand.erhoehe('probe', 'k'), 1);
+  });
+});

@@ -32,6 +32,7 @@ function testAnbieter(o: { falsch?: boolean; haengt?: boolean; aufrufe?: string[
       'text.uebersetzen@1': {},
       'nachricht.senden.mail@1': {},
       'dokument.lesen.text@1': { dateitypen: ['application/pdf'] },
+      'dokument.bearbeiten.verkleinern@1': { dateitypen: ['application/pdf'] },
     },
     async fuehreAus(a) {
       o.aufrufe?.push(a.leistung);
@@ -40,6 +41,10 @@ function testAnbieter(o: { falsch?: boolean; haengt?: boolean; aufrufe?: string[
       if (a.leistung === 'text.uebersetzen@1') return { daten: { text: String(a.eingabe.text).toUpperCase() } };
       if (a.leistung === 'nachricht.senden.mail@1') return { daten: { kennung: 'm-1' } };
       if (a.leistung === 'dokument.lesen.text@1') return { daten: { text: `${(a.eingabe.datei as Datei).name} gelesen`, seiten: 1 } };
+      if (a.leistung === 'dokument.bearbeiten.verkleinern@1') {
+        const d = a.eingabe.datei as Datei;
+        return { daten: { vorher: d.inhalt.length, nachher: d.inhalt.length }, datei: { inhalt: d.inhalt, mime: d.mime, name: d.name } };
+      }
       return { daten: { seiten: 1 }, datei: { inhalt: pdfMitText([String(a.eingabe.text)]), mime: 'application/pdf', name: 'Brief.pdf' } };
     },
   };
@@ -47,7 +52,8 @@ function testAnbieter(o: { falsch?: boolean; haengt?: boolean; aufrufe?: string[
 
 async function aufbau() {
   const d = new Dienst(speicherRepo(), speicherDateien(), { einstellungen: speicherEinstellungen() });
-  const konten = new Konten(speicherKontoRepo(), null, 'http://nas', d.systemtypen.benutzerspiegel());
+  const kontoRepo = speicherKontoRepo();
+  const konten = new Konten(kontoRepo, null, 'http://nas', d.systemtypen.benutzerspiegel());
   d.verbindeKonten(konten.papierkorbHaken());
   const { benutzer: admin } = await konten.einrichten({ email: 'katrin@example.org', name: 'Katrin', passwort: 'ein-langes-passwort' });
   const lena = (await konten.legeBenutzerAn({ email: 'lena@example.org', name: 'Lena' }, admin.id)).benutzer;
@@ -71,6 +77,32 @@ async function aufbau() {
     true,
   );
   const mappe = (await d.mappen.legeMappeAn({ typId: typ.id, werte: { name: 'Haus' } }, admin.id)).id;
+  // Lenas eigene Mappe: lesen, ablegen, mitnehmen.
+  const eigen = await d.mappentypen.legeTypAn({
+    name: 'Eigenes',
+    felder: [{ key: 'name', label: 'Name', typ: 'text', pflicht: true }],
+    register: [
+      { key: 'daten', name: 'Daten', art: 'felder', felder: ['name'] },
+      { key: 'dokumente', name: 'Dokumente', art: 'dokumente' },
+    ],
+  } as never);
+  await d.berechtigungen.setzeBerechtigungen(
+    eigen.id,
+    {
+      grund: NICHTS,
+      regeln: [
+        {
+          id: 'm',
+          name: 'Mitglieder alles',
+          wenn: [{ art: 'rolle', rollen: [mitglied] }],
+          dann: { R: 'erteilen', U: 'erteilen', E: 'erteilen' },
+          stopp: false,
+        },
+      ],
+    },
+    true,
+  );
+  const meins = (await d.mappen.legeMappeAn({ typId: eigen.id, werte: { name: 'Meins' } }, admin.id)).id;
   const brief = (
     await d.dokumente.ladeHoch(mappe, { register: 'dokumente', name: 'brief.pdf', typ: 'application/pdf' }, pdfMitText(['Hallo']), admin.id)
   ).dokument.id;
@@ -101,7 +133,7 @@ async function aufbau() {
         ...x,
         benutzer: x.benutzer ?? (b.id === admin.id ? imModus(await ich(b.id)) : await ich(b.id)),
       });
-  return { d, admin, lena, katrin, lenaWer, mappe, brief, speicher, ereignisse, rufe };
+  return { d, admin, lena, katrin, lenaWer, mappe, meins, typ, eigen, brief, speicher, ereignisse, rufe, kontoRepo, wer };
 }
 
 /** Warten, bis der Hintergrund nichts mehr tut. */
@@ -421,5 +453,74 @@ describe('Leistungen: Vermittlung (#1569)', () => {
       },
     ]);
     assert.deepEqual(k.find((e) => e.name === 'text.vektor@1')!.anbieter, []);
+  });
+});
+
+describe('Leistungen: Rechte beim Kopieren und im Hintergrund (Entscheidung 30.11.2026)', () => {
+  it('Kopie in eine andere Mappe nur mit Mitnehmen (E) und ohne Pflicht-Stempel zu verlieren', async () => {
+    const x = await aufbau();
+    const aufrufe: string[] = [];
+    x.d.leistungen.anbieter.melde(testAnbieter({ aufrufe }));
+    const verkleinern = (wer: Wer, ziel: string, datei = x.brief) =>
+      x.d.leistungen.abrufen(wer, 'dokument.bearbeiten.verkleinern@1', { eingabe: { datei }, ziel: { mappe: ziel } });
+    // Lena darf „Haus“ lesen, aber nicht mitnehmen (E an den Ansichten entzogen): keine Kopie in ihre eigene Mappe –
+    // nichts aufgerufen, nichts abgelegt.
+    for (const s of (await x.d.sichtenVerwaltung.listeSichten()).filter((v) => v.typen.includes(x.typ.id)))
+      await x.d.sichtenVerwaltung.aendereSicht(s.id, {
+        ...s,
+        berechtigungen: {
+          grund: { R: true, C: true, E: true },
+          regeln: [
+            { id: 'e', name: 'kein Export', wenn: [{ art: 'benutzer', benutzer: [x.lena.id] }], dann: { E: 'entziehen' }, stopp: false },
+          ],
+        },
+      });
+    const lenaJetzt = await x.wer({ id: x.lena.id, rolle: 'mitglied' });
+    await assert.rejects(verkleinern(lenaJetzt, x.meins), (e: unknown) => e instanceof Fachfehler && e.status === 403);
+    assert.deepEqual(aufrufe, []);
+    // Aus der eigenen Mappe in die eigene Mappe geht.
+    const eigenesDok = (
+      await x.d.dokumente.ladeHoch(
+        x.meins,
+        { register: 'dokumente', name: 'eigen.pdf', typ: 'application/pdf' },
+        pdfMitText(['x']),
+        x.lena.id,
+      )
+    ).dokument.id;
+    assert.ok((await verkleinern(lenaJetzt, x.meins, eigenesDok)).dokument);
+    // Katrin darf alles mitnehmen – aber hat „Haus“ einen Pflicht-Stempel, nur in eine Mappe vom selben Typ.
+    assert.ok((await verkleinern(x.katrin, x.meins)).dokument);
+    const typ = (await x.d.kern.repo.holeTyp(x.typ.id))!;
+    await x.d.mappentypen.aendereTyp(typ.id, { ...typ, stempel: { modus: 'pflicht', vorlage: 'entwurf' } } as never);
+    await assert.rejects(verkleinern(x.katrin, x.meins), (e: unknown) => e instanceof Fachfehler && e.status === 403);
+    assert.ok((await verkleinern(x.katrin, x.mappe)).dokument, 'in derselben Mappe bleibt der Stempel');
+  });
+
+  it('Auftrag im Hintergrund: Rolle und Konto von jetzt, nicht vom Zeitpunkt des Auftrags', async () => {
+    const x = await aufbau();
+    const aufrufe: string[] = [];
+    x.d.leistungen.anbieter.melde(testAnbieter({ aufrufe }));
+    let wartung = true;
+    x.d.leistungen.pause = () => wartung;
+    await x.d.leistungen.start({ zurueckstellen: false });
+    try {
+      const mail = await x.d.leistungen.beauftragen(x.katrin, 'nachricht.senden.mail@1', {
+        eingabe: { an: ['lena@example.org'], betreff: 'b', text: 't' },
+      });
+      const lenas = await x.d.leistungen.beauftragen(x.lenaWer, 'text.uebersetzen@1', { eingabe: { text: 'a', nach: 'en' } });
+      await x.kontoRepo.aendereBenutzer(x.admin.id, { verwaltung: [] } as never);
+      // Katrin verliert das Verwaltungsrecht, Lenas Konto wird abgeschaltet – beides nach dem Auftrag.
+      await x.kontoRepo.aendereBenutzer(x.lena.id, { aktiv: false });
+      wartung = false;
+      x.d.leistungen.anstossen();
+      await ruhig(x.d);
+      const stand = new Map(x.speicher.alle().map((z) => [z.id, z]));
+      assert.equal(stand.get(mail.auftrag)?.zustand, 'fehlgeschlagen', 'ohne Verwaltungsrecht keine Wirkung nach außen');
+      assert.equal(stand.get(mail.auftrag)?.fehler?.code, 'nur-verwaltung');
+      assert.equal(stand.get(lenas.auftrag)?.zustand, 'fehlgeschlagen', 'Konto nicht mehr aktiv');
+      assert.deepEqual(aufrufe, []);
+    } finally {
+      x.d.leistungen.stop();
+    }
   });
 });

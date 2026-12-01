@@ -3,6 +3,8 @@
  * und startet die Prozesse, die dann wieder hier beginnen; sonst – und in jedem dieser Prozesse – läuft Ablago selbst
  * (`ablago.ts`). Der Hauptprozess lädt Ablago nicht, damit er kaum Arbeitsspeicher braucht.
  */
+// Zuerst (#1315): lange rechnende reguläre Ausdrücke auf die lineare Auswertung umleiten.
+import './grundlagen/regex-grenze';
 import cluster from 'node:cluster';
 import { leite, prozesseAus } from './prozesse/prozesse';
 

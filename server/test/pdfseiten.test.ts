@@ -165,6 +165,22 @@ describe('PDF bearbeiten (#335)', () => {
     assert.equal((await d.mappen.holeMappe(p1.id)).dokumente.length, 1);
   });
 
+  it('zusammenfügen in eine andere Mappe: erst die Prüfung der Kopie (Mitnehmen, Pflicht-Stempel), sonst nichts', async () => {
+    const { d, m, doc } = await aufbau();
+    const p1 = await d.post.legePostAn({ betreff: 'Brief' }, { id: ANNA, name: 'Anna' });
+    const reg = await postRegister(d, p1.typId);
+    const a = (await d.dokumente.ladeHoch(p1.id, { register: reg, name: 'Brief.pdf', typ: 'application/pdf' }, await pdf(1, 5), ANNA))
+      .dokument;
+    const gefragt: Array<[string[], string]> = [];
+    const nein = async (quellen: string[], ziel: string) => {
+      gefragt.push([quellen, ziel]);
+      throw new Fachfehler(403, 'nicht mitnehmen');
+    };
+    await assert.rejects(d.pdfBearbeiten.fuegePdfZusammen({ dokumente: [a.id, doc.id], ziel: m.id }, ANNA, undefined, nein), status(403));
+    assert.deepEqual(gefragt, [[[p1.id, m.id], m.id]]);
+    assert.equal((await d.mappen.holeMappe(m.id)).dokumente.length, 1, 'nichts abgelegt');
+  });
+
   it('zusammenfügen ohne Entfernen lässt die Originale; Nicht-PDFs werden abgelehnt', async () => {
     const { d, m, doc } = await aufbau();
     const b = (await d.dokumente.ladeHoch(m.id, { register: 'dokumente', name: 'b.pdf', typ: 'application/pdf' }, await pdf(1, 9), ANNA))

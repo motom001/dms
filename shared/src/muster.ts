@@ -7,15 +7,20 @@
  * - keine verschachtelten Wiederholungen: Eine Gruppe, die selbst wiederholt wird (`*`, `+`, `{n,}`, `{n,m}` mit m > 1),
  *   darf keine unbegrenzte Wiederholung und keine Alternative enthalten – `(a+)+`, `(a*)*`, `(a|aa)+` gehen nicht,
  *   `(\d{3}-)+` und `(DE|AT)?` gehen;
+ * - keine Rückverweise (`\1`, `\k<name>`) und keine Lookarounds (`(?=`, `(?!`, `(?<=`, `(?<!`): Nur ohne sie kann der
+ *   Server auf die Auswertung in linearer Zeit ausweichen (siehe unten);
  * - statt einer Zeitgrenze (ein regulärer Ausdruck lässt sich in JavaScript nicht abbrechen) prüft Ablago nur Eingaben
  *   bis {@link MUSTER_EINGABE_MAX} Zeichen gegen das Muster; längere sind ungültig.
+ *
+ * Mehrere Wiederholungen hintereinander (`\d*\d*\d*\d*`) erkennt die Prüfung nicht – sie rechnen polynomiell lange. Dafür
+ * weicht der Server bei zu viel Zurückgehen auf die lineare Auswertung von V8 aus (`server/src/grundlagen/regex-grenze.ts`).
  */
 import { t } from './texte';
 
 const FELD_MUSTER_MAX = 200;
 export const MUSTER_EINGABE_MAX = 1000;
 
-export type MusterProblem = 'ungueltig' | 'lang' | 'verschachtelt';
+export type MusterProblem = 'ungueltig' | 'lang' | 'verschachtelt' | 'rueckverweis';
 
 /** Steht an Stelle `i` ein Quantor? Liefert seine Länge und ob er wiederholt (Obergrenze > 1) bzw. unbegrenzt ist. */
 function quantor(s: string, i: number): { laenge: number; wiederholt: boolean; unbegrenzt: boolean } | null {
@@ -86,7 +91,29 @@ export function musterProblem(muster: string): MusterProblem | null {
   } catch {
     return 'ungueltig';
   }
+  if (rueckverweis(muster)) return 'rueckverweis';
   return verschachtelt(muster) ? 'verschachtelt' : null;
+}
+
+/**
+ * Rückverweis oder Lookaround? Mit ihnen kann V8 nicht linear auswerten. Zeichenklassen werden übersprungen (dort sind
+ * `(?=` und `\1` nur Zeichen), ebenso andere Escapes.
+ */
+function rueckverweis(s: string): boolean {
+  for (let i = 0; i < s.length;) {
+    if (s[i] === '[') {
+      i = atomEnde(s, i);
+      continue;
+    }
+    if (s[i] === '\\') {
+      if (/[1-9k]/.test(s[i + 1] ?? '')) return true;
+      i += 2;
+      continue;
+    }
+    if (s.startsWith('(?=', i) || s.startsWith('(?!', i) || s.startsWith('(?<=', i) || s.startsWith('(?<!', i)) return true;
+    i++;
+  }
+  return false;
 }
 
 /** Meldung zu einem Problem mit einem Prüfmuster – im Editor der Mappentypen und beim Lesen eines Pakets gleich. */
@@ -95,4 +122,6 @@ export const musterText = (p: MusterProblem): string =>
     ? t('gemeinsam.model.muster-zu-lang', { max: FELD_MUSTER_MAX })
     : p === 'verschachtelt'
       ? t('gemeinsam.model.muster-verschachtelt')
-      : t('gemeinsam.model.das-muster-ist-kein');
+      : p === 'rueckverweis'
+        ? t('gemeinsam.model.muster-rueckverweis')
+        : t('gemeinsam.model.das-muster-ist-kein');

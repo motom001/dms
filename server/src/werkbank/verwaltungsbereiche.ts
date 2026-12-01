@@ -218,6 +218,8 @@ const HEIKEL: Record<string, HeikleHandlung> = {
   // Nach außen (#671): Ziele freigeben (wohin Daten gehen dürfen) und Geheimnis für die Signatur – Entfernen geht ohne.
   'PUT /api/werkbank/automatisierungen/ziele': 'aussen',
   'POST /api/werkbank/automatisierungen/:id/geheimnis/:karte': 'aussen',
+  // Dienste im Netz (#1635, Entscheidung 30.11.2026): „Alle Bereiche erlauben“ öffnet den Weg nach außen für alles.
+  'POST /api/werkbank/ki-typen-alle': 'aussen',
 };
 
 /**

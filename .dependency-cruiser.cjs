@@ -148,6 +148,7 @@ const OHNE_TUER = {
     fehler
     grenzen
     netzadressen
+    regex-grenze
     uebergaenge
   `),
   http: namen(`

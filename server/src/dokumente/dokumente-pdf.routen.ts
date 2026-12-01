@@ -64,7 +64,12 @@ function pdfBearbeitenRouten(k: RoutenKontext): Route[] {
       methode: 'POST',
       pfad: '/api/dokumente/zusammenfuegen',
       zugang: 'angemeldet',
-      handler: async (a) => ok(await dienst.pdfBearbeiten.fuegePdfZusammen(a.body, ich(a).id, await zg(a)), 201),
+      handler: async (a) => {
+        const z = await zg(a);
+        // Ziel in einer anderen Mappe: eine Kopie hinaus – Mitnehmen und Pflicht-Stempel wie beim Herunterladen.
+        const kopie = (quellen: string[], ziel: string) => dienst.ausgang.pruefeKopie(ich(a), z, quellen, ziel);
+        return ok(await dienst.pdfBearbeiten.fuegePdfZusammen(a.body, ich(a).id, z, kopie), 201);
+      },
     },
   ];
 }

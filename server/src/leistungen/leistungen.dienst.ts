@@ -61,6 +61,16 @@ export interface LeistungenAnschluss {
     von: string | null,
   ): Promise<{ dokument: Dokument }>;
   darfAblegen(z: Zugriff, mappeId: string): Promise<boolean>;
+  /**
+   * Darf eine Kopie aus diesen Mappen in die Mappe `ziel` (Recht E #723, Pflicht-Stempel)? Sonst wäre die Kopie ein Weg
+   * am Mitnehmen, am Stempel und am Abruf vorbei. Wirft 403.
+   */
+  pruefeKopie?(ich: { id: string; rolle: string }, z: Zugriff, quellen: string[], ziel: string): Promise<void>;
+  /**
+   * Rolle der Person jetzt (Aufträge im Hintergrund): `admin` nur, wenn sie noch verwalten darf; null = kein aktives
+   * Konto mehr. Ohne diese Angabe gilt die Rolle beim Auftrag.
+   */
+  rolleJetzt?(id: string, rolle: string): Promise<'admin' | 'mitglied' | null>;
 }
 
 /** Wer fragt; Personen und Pakete mit ihrem Zugriff (Ablago selbst ohne). */
@@ -75,6 +85,8 @@ interface Angenommen {
   l: Leistung;
   anbieter: Anbieter;
   eingabe: Record<string, unknown>;
+  /** Mappen der Dokumente in der Eingabe. */
+  quellen: Set<string>;
 }
 
 export interface LeistungenEinstellungen {
@@ -145,7 +157,7 @@ export class LeistungenDienst {
   /* ---------- Annehmen und prüfen ---------- */
 
   /** Datei eines Dokuments – mit Leserecht der Person (Ablago selbst ohne Prüfung). */
-  private async datei(wer: Wer, id: string): Promise<Datei> {
+  private async datei(wer: Wer, id: string, quellen?: Set<string>): Promise<Datei> {
     const weg = () => new Leistungsfehler('kein-leserecht', t('meldungen.leistungen.kein-leserecht'), { dokument: id });
     const d = istUuid(id) ? await this.kern.repo.holeDokument(id) : undefined;
     if (!d) throw weg();
@@ -155,6 +167,7 @@ export class LeistungenDienst {
         throw weg();
       });
     }
+    quellen?.add(d.mappeId);
     return { inhalt: await this.kern.liesGanz(d.sha256), mime: d.mime, name: d.name };
   }
 
@@ -173,6 +186,16 @@ export class LeistungenDienst {
   }
 
   /**
+   * Eine Datei aus einer Mappe in eine andere (Entscheidung 30.11.2026): nur, wenn die Person die Quellen mitnehmen darf
+   * (Recht E, #723) und kein Pflicht-Stempel dabei verloren geht. In derselben Mappe bleibt es wie beim Bearbeiten dort.
+   * Ablago selbst und Pakete prüfen das hier nicht.
+   */
+  private async pruefeMitnehmen(wer: Wer, quellen: Set<string>, ziel: Ziel | undefined): Promise<void> {
+    if (!ziel || !quellen.size || wer.fragender.art !== 'person' || !wer.fragender.ich || !wer.z || !this.anschluss.pruefeKopie) return;
+    await this.anschluss.pruefeKopie(wer.fragender.ich, wer.z, [...quellen], ziel.mappe);
+  }
+
+  /**
    * Alles, was vor der Arbeit feststehen muss – in dieser Reihenfolge, ohne etwas zu ändern. `intern`: Ablago selbst
    * darf statt Dokument-Ids Dateien geben.
    */
@@ -187,12 +210,14 @@ export class LeistungenDienst {
     if (l.ergebnis === 'wirkung' && wer.fragender.art === 'person' && !wer.z?.admin)
       throw new Leistungsfehler('nur-verwaltung', t('meldungen.leistungen.nur-verwaltung'));
     await this.pruefeZiel(wer, l, a.ziel);
-    const eingabe = (await loeseDokumente(l.eingabe, a.eingabe, (id) => this.datei(wer, id))) as Record<string, unknown>;
+    const quellen = new Set<string>();
+    const eingabe = (await loeseDokumente(l.eingabe, a.eingabe, (id) => this.datei(wer, id, quellen))) as Record<string, unknown>;
+    await this.pruefeMitnehmen(wer, quellen, a.ziel);
     const dateien = dateienIn(l, eingabe);
     await this.wahl.laden();
     const wahl = await this.anbieter.waehle(name, dateien, this.pruefeEinschraenkung);
     if ('grund' in wahl) throw keinAnbieter(name, wahl.grund, dateien[0]?.mime);
-    return { name, l, anbieter: wahl.anbieter, eingabe };
+    return { name, l, anbieter: wahl.anbieter, eingabe, quellen };
   }
 
   /* ---------- Arbeiten ---------- */
@@ -436,7 +461,8 @@ export class LeistungenDienst {
     let anbieter: string | null = null;
     try {
       if (z.versuche > VERSUCHE_MAX) throw new Leistungsfehler('abgebrochen', t('meldungen.leistungen.abgebrochen', { n: VERSUCHE_MAX }));
-      const wer: Wer = { fragender: z.wer, z: z.wer.ich ? await this.rechte.zugriff(z.wer.ich) : undefined };
+      const fragender = await this.fragenderJetzt(z.wer);
+      const wer: Wer = { fragender, z: fragender.ich ? await this.rechte.zugriff(fragender.ich) : undefined };
       const a = { eingabe: z.eingabe ?? {}, kontext: z.kontext, ...(z.ziel ? { ziel: z.ziel } : {}) };
       const x = await this.nimmAn(wer, z.leistung, a);
       anbieter = x.anbieter.id;
@@ -449,6 +475,18 @@ export class LeistungenDienst {
       await this.kern.ereignis('leistung.fehlgeschlagen', { auftrag: z.id, leistung: z.leistung, fehler: f?.code ?? null }, z.wer.ich?.id);
       log.warn('Auftrag fehlgeschlagen', { auftrag: z.id, leistung: z.leistung, anbieter, fehler: f?.code });
     }
+  }
+
+  /**
+   * Wer den Auftrag gegeben hat, mit der Rolle von jetzt (Entscheidung 30.11.2026): Ein Auftrag aus dem
+   * Verwaltungsmodus läuft nur dann mit allen Rechten, wenn die Person noch verwalten darf; ein Konto, das nicht mehr
+   * aktiv ist, bekommt nichts mehr erledigt.
+   */
+  private async fragenderJetzt(f: Fragender): Promise<Fragender> {
+    if (f.art !== 'person' || !f.ich || !this.anschluss.rolleJetzt) return f;
+    const rolle = await this.anschluss.rolleJetzt(f.ich.id, f.ich.rolle);
+    if (!rolle) throw new Leistungsfehler('kein-leserecht', t('meldungen.leistungen.konto-inaktiv'));
+    return { ...f, ich: { ...f.ich, rolle } };
   }
 
   /** Der Katalog mit Anzeigenamen und wer was macht (für die Oberfläche und `GET /api/leistungen`). */

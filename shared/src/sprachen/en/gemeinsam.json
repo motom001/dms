@@ -1117,6 +1117,7 @@
   "model.das-muster-ist-kein": "The pattern isn’t a valid regular expression.",
   "model.muster-zu-lang": "The pattern is too long (at most {max} characters).",
   "model.muster-verschachtelt": "The pattern repeats a group that itself contains a repetition or a “|” (such as “(a+)+”). Such patterns can take a very long time – please simplify it.",
+  "model.muster-rueckverweis": "The pattern contains a backreference (such as “\\1”) or a lookahead or lookbehind (such as “(?=…)”). Such patterns can take a very long time – please write it without them.",
   "model.einen-nummernkreis-gibt-es": "A number sequence only exists for text fields.",
   "model.den-nummernkreis-gibt-es": "The number sequence “{kreis}” doesn’t exist.",
   "model.pflichtfeld-bitte-ausfuellen": "Required field – please fill in.",

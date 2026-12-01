@@ -1,4 +1,5 @@
 import type { Benutzer, Systemkonto } from '../../../shared/src/model';
+import { darfVerwalten } from '../../../shared/src/verwaltungsrecht';
 import { type Tresor, istVerschluesselt } from '../geheimnisse/tresor';
 import type { Einstellungen } from '../einstellungen/einstellungen';
 import { type Kurzzustand, speicherKurzzustand } from '../zwischenspeicher/kurzzustand';
@@ -296,6 +297,13 @@ export class Dienst extends DienstBauteile {
       darfAblegen: async (z, id) => {
         const m = await this.repo.holeMappe(id);
         return !!m && (await this.rechtepruefung.rechteAn(z, m)).U;
+      },
+      pruefeKopie: (ich, z, quellen, ziel) => this.ausgang.pruefeKopie(ich, z, quellen, ziel),
+      rolleJetzt: async (id, rolle) => {
+        if (!this.konten?.benutzer) return rolle === 'admin' ? 'admin' : 'mitglied';
+        const b = (await this.konten.benutzer()).find((x) => x.id === id);
+        if (!b?.aktiv) return null;
+        return rolle === 'admin' && darfVerwalten(b) ? 'admin' : 'mitglied';
       },
     });
     // Eingebaute Anbieter (#1570); „Text aus PDF“ meldet der Start mit der Texterkennung an.

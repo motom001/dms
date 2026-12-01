@@ -238,6 +238,25 @@ export function pruefeSperrEinstellung(x: unknown, alt: SperrEinstellung): Sperr
   };
 }
 
+/**
+ * Schwächt `neu` den Anmeldeschutz gegenüber `alt` ab? Mehr Fehlversuche, kürzere Sperre (0 = dauerhaft zählt als
+ * längste), eine neue Ausnahme oder eine abgeschaltete Meldung. Dann braucht das Speichern eine frische Anmeldung
+ * (Entscheidung Thomas 30.11.2026): Wer kurz an einer fremden Sitzung sitzt, soll den Schutz nicht lockern können.
+ * Verschärfen und Entsperren gehen ohne.
+ */
+export function schwaecher(alt: SperrEinstellung, neu: SperrEinstellung): boolean {
+  const dauer = (m: number) => (m === 0 ? Infinity : m);
+  const lockerer = (a: Grenze, n: Grenze) => n.versuche > a.versuche || dauer(n.minuten) < dauer(a.minuten);
+  const bisher = new Set(alt.ausnahmen);
+  return (
+    lockerer(alt.konto, neu.konto) ||
+    lockerer(alt.ip, neu.ip) ||
+    neu.ausnahmen.some((x) => !bisher.has(x)) ||
+    (alt.mail && !neu.mail) ||
+    (alt.mailKonto && !neu.mailKonto)
+  );
+}
+
 /** Arten im Kurzzustand (#744). Schlüssel der Konten: „IP|E-Mail“, damit Entsperren einer IP alle ihre Konten trifft. */
 const KONTO = 'anmeldung-konto';
 const KONTO_GESAMT_ART = 'anmeldung-konto-gesamt';
@@ -295,11 +314,14 @@ export class Anmeldesperre {
     await this.lade();
     return this.e;
   }
-  async speichere(x: unknown, von: string): Promise<SperrEinstellung> {
+  /** `frisch`: wirft, wenn die Anmeldung nicht frisch ist – nur aufgerufen, wenn die Änderung den Schutz abschwächt. */
+  async speichere(x: unknown, von: string, frisch?: () => void): Promise<SperrEinstellung> {
     this.geladen = 0;
     await this.lade();
     const vorher = this.e.mail;
-    this.e = pruefeSperrEinstellung(x, this.e);
+    const neu = pruefeSperrEinstellung(x, this.e);
+    if (frisch && schwaecher(this.e, neu)) frisch();
+    this.e = neu;
     this.ausnahmen = liste(this.e.ausnahmen);
     // Nur ein umgelegter Schalter zählt als eigene Wahl; wer den Standard bloß mitspeichert, behält den Standard (#368).
     if (this.e.mail !== vorher) this.mailGewaehlt = true;

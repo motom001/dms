@@ -5,6 +5,7 @@
   "ausgabe.laesst-sich-nicht-stempeln": "„{name}“ lässt sich nicht stempeln – das geht nur bei PDFs und Bildern (JPEG, PNG).",
   "ausgabe.der-mappentyp-verlangt-beim": "{grund} Der Mappentyp verlangt beim Weitergeben einen Stempel.",
   "ausgang.diese-mappe-gibt-es": "Diese Mappe gibt es nicht oder du darfst sie nicht sehen.",
+  "ausgang.kopie-pflichtstempel": "Aus dieser Mappe gibt es Dokumente nur mit Stempel. Lege die Kopie in eine Mappe vom selben Typ.",
   "eingangsordner.pruefabstand-5-bis-3600": "Prüfabstand: 5 bis 3600 Sekunden.",
   "eingangsordner.nach-dem-uebernehmen-verschieben": "Nach dem Übernehmen: verschieben (erledigt) oder löschen.",
   "eingangsordner.die-datei-ist-leer": "Die Datei ist leer.",
