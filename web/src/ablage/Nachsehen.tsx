@@ -124,26 +124,23 @@ function Eintrag({ e, fertig }: { e: NachsehenAnsicht; fertig(): Promise<void> }
           <Etikett art="gut">{t('ablage.nachsehen.passt-bestaetigt')}</Etikett>
         </p>
       ) : null}
-      {istOffen(e) && (
+      {/* Bewerten und Rückgängig nur mit Bearbeiten an der Mappe (#1568): Es schließt den Eintrag für alle. */}
+      {istOffen(e) && e.darf && (
         <div className="knoepfe">
           <Knopf groesse="klein" symbol="haken" laeuft={laeuft === 'passt'} gesperrt={!!laeuft} onClick={() => tun('passt')}>
             {t('ablage.nachsehen.passt')}
           </Knopf>
-          {e.darf && (
-            <>
-              <Knopf
-                groesse="klein"
-                laeuft={laeuft === 'falsch'}
-                gesperrt={!!laeuft}
-                title={t('ablage.nachsehen.falsch-titel')}
-                onClick={() => tun('falsch')}>
-                {t('ablage.nachsehen.falsch')}
-              </Knopf>
-              <Knopf groesse="klein" laeuft={laeuft === 'rueckgaengig'} gesperrt={!!laeuft} onClick={() => tun('rueckgaengig')}>
-                {t('ablage.nachsehen.rueckgaengig')}
-              </Knopf>
-            </>
-          )}
+          <Knopf
+            groesse="klein"
+            laeuft={laeuft === 'falsch'}
+            gesperrt={!!laeuft}
+            title={t('ablage.nachsehen.falsch-titel')}
+            onClick={() => tun('falsch')}>
+            {t('ablage.nachsehen.falsch')}
+          </Knopf>
+          <Knopf groesse="klein" laeuft={laeuft === 'rueckgaengig'} gesperrt={!!laeuft} onClick={() => tun('rueckgaengig')}>
+            {t('ablage.nachsehen.rueckgaengig')}
+          </Knopf>
           <Hilfe ort="ablage.nachsehen" />
         </div>
       )}

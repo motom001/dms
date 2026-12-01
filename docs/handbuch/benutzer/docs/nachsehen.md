@@ -14,19 +14,20 @@ Du findest die Liste links bei den Ansichten unter **Zum Nachsehen** (sie steht 
 
 Je Eintrag steht, **warum** Ablago so entschieden hat, und welche Felder es gesetzt hat. „genau gelesen“ heißt: Der Wert stammt aus einer E-Rechnung oder einem Code auf dem Dokument, nicht aus einer Deutung des Texts.
 
-Werte, bei denen sich Ablago unsicher ist, trägt es nie von selbst ein. Mappentypen mit **Hier nie automatisch zuordnen** und Mappentypen im Archivmodus lässt es aus.
+Eine neue Mappe legt Ablago nur an, wenn der Empfänger der Post sie auch sehen darf. Werte, bei denen sich Ablago unsicher ist, trägt es nie von selbst ein. Mappentypen mit **Hier nie automatisch zuordnen** und Mappentypen im Archivmodus lässt es aus.
 
 ## Prüfen { #pruefen }
 
 - **Passt** – alles richtig. Der Eintrag ist erledigt.
-- **Falsch** – Ablago macht es rückgängig und merkt sich, dass es falsch war.
+- **Falsch** – Ablago macht es rückgängig und notiert, dass es falsch war.
 - **Rückgängig** – nur zurücknehmen, ohne Rückmeldung.
 
-Rückgängig geht denselben Weg wie eine Änderung von Hand: Du brauchst das Recht, die Mappe zu bearbeiten, und Archivmodus und Fristsperre gelten. Geht etwas nicht mehr zurück, steht es in Worten darunter:
+Die Knöpfe siehst du nur, wenn du die Mappe bearbeiten darfst; wer sie nur lesen darf, sieht die Liste ohne Knöpfe. Rückgängig geht denselben Weg wie eine Änderung von Hand: Archivmodus und Fristsperre gelten. Geht etwas nicht mehr zurück, steht es in Worten darunter:
 
+- Nimmst du eine zugeordnete Post zurück, gehen auch die Felder mit zurück, die Ablago aus dieser Post in die Mappe gefüllt hat.
 - Ein Feld, das seitdem jemand geändert hat, bleibt, wie es ist.
 - Eine angelegte Mappe, die seitdem jemand geändert hat, bleibt; die Dokumente kommen trotzdem zurück in die Post.
-- Sonst liegt die angelegte Mappe danach im [Papierkorb](ablage.md), und die Post steht wieder unter *Neue Post*.
+- Sonst liegt die angelegte Mappe danach im [Papierkorb](ablage.md#papierkorb), und die Post steht wieder unter *Neue Post*.
 
 Bei zugeordneter Post bekommt der Empfänger außerdem die Aufgabe **Automatisch zugeordnet – bitte prüfen**. *Passt* und *Rückgängig* dort und hier gehören zusammen: Was du an einer Stelle erledigst, ist auch an der anderen erledigt.
 

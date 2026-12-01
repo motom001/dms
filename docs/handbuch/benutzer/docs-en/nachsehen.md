@@ -14,19 +14,20 @@ You find the list on the left among the views under **To review** (it is there w
 
 Each entry says **why** Ablago decided so and which fields it set. “read exactly” means the value comes from an e-invoice or a code on the document, not from interpreting the text.
 
-Ablago never enters values it is unsure about on its own. It leaves out folder types set to **Never assign automatically here** and folder types in archive mode.
+Ablago only creates a new folder if the recipient of the post may see it too. Ablago never enters values it is unsure about on its own. It leaves out folder types set to **Never assign automatically here** and folder types in archive mode.
 
 ## Checking { #pruefen }
 
 - **Correct** – all right. The entry is done.
-- **Wrong** – Ablago undoes it and remembers that it was wrong.
+- **Wrong** – Ablago undoes it and notes that it was wrong.
 - **Undo** – only undo, without feedback.
 
-Undo takes the same path as a change by hand: you need the right to edit the folder, and archive mode and the deadline lock apply. If something cannot be undone any more, it says so in words below:
+You only see the buttons if you may edit the folder; whoever may only read it sees the list without buttons. Undo takes the same path as a change by hand: archive mode and the deadline lock apply. If something cannot be undone any more, it says so in words below:
 
+- If you undo assigned post, the fields Ablago filled into the folder from this post are undone as well.
 - A field someone has changed since stays as it is.
 - A created folder someone has changed since stays; the documents still go back to the post.
-- Otherwise the created folder goes to the [recycle bin](ablage.md), and the post is back under *New post*.
+- Otherwise the created folder goes to the [recycle bin](ablage.md#papierkorb), and the post is back under *New post*.
 
 For assigned post the recipient also gets the task **Assigned automatically – please check**. *Correct* and *Undo* there and here belong together: what you settle in one place is settled in the other too.
 

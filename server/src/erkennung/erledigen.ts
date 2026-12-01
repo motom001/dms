@@ -96,7 +96,7 @@ export class Erledigen {
     const vorschlag = v.klass.vorschlag;
     if (!vorschlag || vorschlag.sicherheit < SICHER_AB) return;
     const typ = await this.repo().holeTyp(vorschlag.typId);
-    if (!typ || !darfErstellen(typ) || !typ.register.some((r) => r.art === 'dokumente')) return;
+    if (!typ || typ.archiv || !darfErstellen(typ) || !typ.register.some((r) => r.art === 'dokumente')) return;
     if (!(await this.d.post.automatischErlaubt(typ.id))) return;
     const je = v.je[typ.id];
     const abgleich = je?.abgleich as Abgleich | null | undefined;

@@ -921,7 +921,7 @@ begriffe:
     code: darf, DarfStand, PAKETE_GRENZEN, SELBST_STUFEN (intern Vertrauensstufen)
   - begriff: Zum Nachsehen
     bereich: ablage
-    beschreibung: Liste in der Ablage mit allem, was Ablago bei „Alles erledigen, ich prüfe danach“ von sich aus übernommen hat – Post zugeordnet, leere Felder ausgefüllt, Mappe angelegt –, neueste oben, mit Grund. Je Eintrag „Passt“, „Falsch“ (macht rückgängig und merkt sich die Rückmeldung) und „Rückgängig“. Links bei den Ansichten, solange etwas offen ist, und als Hinweis auf der Startseite.
+    beschreibung: Liste in der Ablage mit allem, was Ablago bei „Alles erledigen, ich prüfe danach“ von sich aus übernommen hat – Post zugeordnet, leere Felder ausgefüllt, Mappe angelegt –, neueste oben, mit Grund. Je Eintrag „Passt“, „Falsch“ (macht rückgängig und notiert, dass es falsch war) und „Rückgängig“. Links bei den Ansichten, solange etwas offen ist, und als Hinweis auf der Startseite.
     einsteiger: erklaeren
     begegnet: alle
     nicht_verwenden: [Prüfliste, Review-Queue, Protokoll (für diese Liste)]

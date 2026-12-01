@@ -61,7 +61,7 @@ async function aufbau(darf?: { pakete: string; selbst: string }) {
   await d.erkennung.vorberechnung.fertig();
   const vorberechnet = async () =>
     ((await d.kern.repo.erkennungLies(post.id))?.ergebnis as { vorberechnet?: Vorberechnet } | undefined)?.vorberechnet;
-  return { d, lena, A, rechnung, post, dok, vorberechnet };
+  return { d, konten, lena, A, rechnung, post, dok, vorberechnet };
 }
 
 describe('Erkennung vorberechnen (#1567)', () => {
@@ -154,6 +154,35 @@ describe('Erkennung vorberechnen (#1567)', () => {
     assert.equal((await x.d.dokumente.holeDokument(x.dok.id)).mappeId, x.post.id);
     await assert.rejects(x.d.mappen.holeMappe(neu), (f: Error & { status?: number }) => f.status === 404);
     assert.deepEqual(await x.d.nachsehen.liste(w), [], 'Mappe im Papierkorb: Eintrag ausgeblendet');
+  });
+
+  it('„Alles erledigen“: darf der Empfänger der Post die neue Mappe nicht lesen, legt Ablago keine an (wie #337)', async () => {
+    const x = await aufbau();
+    await x.d.mappen.legeMappeAn({ typId: x.rechnung.id, werte: { nr: 'RE-2026-0001' } }, x.lena.id);
+    const { benutzer: ben } = await x.konten.legeBenutzerAn({ email: 'ben@example.org', name: 'Ben' }, x.lena.id);
+    await x.d.postSystemmappen.gleicheBenutzerAb(await x.konten.listeBenutzer());
+    await x.d.mappen.aendereMappe(x.post.id, { werte: { an: ben.id } }, x.lena.id, x.A);
+    // Rechnungen sieht nur, wer sie angelegt hat – Ben also keine neue Mappe ohne Ersteller.
+    await x.d.berechtigungen.setzeBerechtigungen(
+      x.rechnung.id,
+      { grund: { C: true, R: false, U: false, D: false, P: false }, regeln: [] },
+      true,
+    );
+    await x.d.kern.einstellungen!.schreibe(DARF_EINSTELLUNG, { pakete: 'lokal', selbst: 'alles', hoechstens: {}, herkunft: 'neu' });
+    const typ = (await x.d.mappentypen.typenFuer(x.A)).find((t) => t.id === x.rechnung.id)!;
+    await x.d.mappentypen.aendereTyp(x.rechnung.id, { ...typ, autoZuordnen: true });
+    const k = x.d.erkennung.klassifizierung;
+    const echt = k.klassifiziere.bind(k);
+    k.klassifiziere = async (e, z) => {
+      const r = await echt(e, z);
+      return r.vorschlag ? { ...r, vorschlag: { ...r.vorschlag, sicherheit: 0.9 } } : r;
+    };
+    await x.d.erkennung.vorberechnung.rechne(x.post.id);
+    assert.equal((await x.d.mappen.holeMappe(x.post.id)).mappe.werte.stand, 'Neu', 'bleibt beim Vorschlag');
+    assert.equal((await x.d.dokumente.holeDokument(x.dok.id)).mappeId, x.post.id);
+    const rechnungen = await x.d.kern.repo.listeMappen(x.rechnung.id);
+    assert.equal(rechnungen.length, 1, 'keine Mappe angelegt (Transaktion zurückgerollt)');
+    assert.deepEqual(await x.d.nachsehen.liste({ ich: { id: x.lena.id, rolle: 'admin' }, z: x.A }), []);
   });
 
   it('„Alles erledigen“: gibt es die Rechnung schon (gleiche Nummer), legt Ablago keine zweite an', async () => {

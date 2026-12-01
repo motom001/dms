@@ -815,6 +815,44 @@ describe('„Zum Nachsehen“ (#1568) und „Nichts von sich aus“ (#1567)', ()
     void anna;
   });
 
+  it('Zuordnung rückgängig nimmt die daraus gefüllten Felder mit – hier und aus der Aufgabe; „Passt“ nur mit Bearbeiten', async () => {
+    const { d, A, B, vertrag, strom, post, rufe } = await aufbau();
+    await selbst(d, 'alles');
+    const typ = (await d.mappentypen.typenFuer(await d.rechtepruefung.zugriff(A))).find((t) => t.id === vertrag.id)!;
+    await d.mappentypen.aendereTyp(vertrag.id, { ...typ, autoZuordnen: true });
+    const z = await d.rechtepruefung.zugriff(A);
+    const w = { ich: A, z };
+
+    // Über „Zum Nachsehen“: „Falsch“ an der Zuordnung – das Feld aus dieser Post wird wieder leer.
+    await post(`${BRIEF}\nVertragsnummer SV-445566`, 'Erste');
+    assert.equal((await d.mappen.holeMappe(strom.id)).mappe.werte.vertragsnummer, 'SV-445566');
+    const [aus1, zu1] = await d.nachsehen.liste(w);
+    assert.deepEqual([aus1.art, zu1.art], ['ausgefuellt', 'zugeordnet']);
+    // Ben darf Verträge nur lesen: Er sieht die Einträge, bewerten darf er nicht.
+    await d.berechtigungen.setzeBerechtigungen(vertrag.id, { grund: { ...NICHTS, R: true }, regeln: [] }, true);
+    const wb = { ich: B, z: await d.rechtepruefung.zugriff(B) };
+    const sichtBen = (await d.nachsehen.liste(wb)).find((e) => e.id === zu1.id);
+    assert.equal(sichtBen?.darf, false);
+    await assert.rejects(
+      d.nachsehen.bewerte(zu1.id, 'passt', wb),
+      (x: Error & { status?: number }) => x.status === 403 || x.status === 404,
+    );
+    assert.equal((await d.nachsehen.liste(w, { offen: true })).length, 2, 'nichts erledigt');
+    const f = await d.nachsehen.bewerte(zu1.id, 'falsch', w);
+    assert.equal(f.hinweis, undefined);
+    assert.equal((await d.mappen.holeMappe(strom.id)).mappe.werte.vertragsnummer ?? null, null, 'Feld mit zurück');
+    assert.deepEqual(await d.nachsehen.liste(w, { offen: true }), [], 'beide Einträge erledigt');
+
+    // Aus der Aufgabe „Automatisch zugeordnet – bitte prüfen“: ebenso.
+    const p2 = await post(`${BRIEF}\nVertragsnummer SV-778899`, 'Zweite');
+    assert.equal((await d.mappen.holeMappe(strom.id)).mappe.werte.vertragsnummer, 'SV-778899');
+    const aufgabe = (await d.mappen.holeMappe(p2.id)).aufgaben.find((a) => a.art === 'zugeordnet' && !a.erledigt)!;
+    await rufe(A, 'POST', '/api/aufgaben/:id/rueckgaengig', { params: { id: aufgabe.id } });
+    assert.equal((await d.mappen.holeMappe(p2.id)).mappe.werte.stand, 'Neu');
+    assert.equal((await d.mappen.holeMappe(strom.id)).mappe.werte.vertragsnummer ?? null, null, 'Feld mit zurück');
+    assert.deepEqual(await d.nachsehen.liste(w, { offen: true }), []);
+  });
+
   it('Ausfüllen rückgängig: ein Feld, das seitdem jemand geändert hat, bleibt – mit Grund in Worten', async () => {
     const { d, A, anna, vertrag, strom, post } = await aufbau();
     await selbst(d, 'alles');

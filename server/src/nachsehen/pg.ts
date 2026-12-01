@@ -1,6 +1,7 @@
 /** „Zum Nachsehen“ (#1568) in PostgreSQL: Tabelle `nachsehen` (Migration 128). */
 import type postgres from 'postgres';
 import type { NachsehenEintrag } from '../../../shared/src/nachsehen';
+import { istUuid } from '../repo';
 import type { Nachsehspeicher } from './speicher';
 
 type Zeile = Record<string, unknown>;
@@ -31,10 +32,13 @@ export function pgNachsehen(sql: postgres.Sql, haushaltId: string): Nachsehspeic
           ${json(e.bewertung)}, ${json(e.rueckgaengig)})`;
     },
     async hole(id) {
+      // Ungültige Kennung aus der Anfrage: „gibt es nicht“ statt eines Datenbankfehlers.
+      if (!istUuid(id)) return undefined;
       const [r] = await sql`SELECT * FROM nachsehen WHERE haushalt_id = ${haushaltId} AND id = ${id}`;
       return r ? alsEintrag(r) : undefined;
     },
     async liste(o) {
+      if (o.mappe && !istUuid(o.mappe)) return [];
       const rows = await sql`
         SELECT * FROM nachsehen WHERE haushalt_id = ${haushaltId}
           ${o.offen ? sql`AND bewertung IS NULL AND rueckgaengig IS NULL` : sql``}
@@ -43,6 +47,7 @@ export function pgNachsehen(sql: postgres.Sql, haushaltId: string): Nachsehspeic
       return rows.map(alsEintrag);
     },
     async setze(id, teil) {
+      if (!istUuid(id)) return;
       if (teil.bewertung !== undefined)
         await sql`UPDATE nachsehen SET bewertung = ${json(teil.bewertung)} WHERE haushalt_id = ${haushaltId} AND id = ${id}`;
       if (teil.rueckgaengig !== undefined)

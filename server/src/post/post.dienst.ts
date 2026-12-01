@@ -499,9 +499,14 @@ export class PostDienst {
       return null;
     const gespeichert = (await this.repo.erkennungLies(postId))?.ergebnis as PostErkennung | undefined;
     if (!gespeichert || gespeichert.auto) return null;
+    // Wie #337: nur, wenn der Empfänger der Post die neue Mappe lesen darf – sonst wäre seine Post für ihn verschwunden.
+    const empfaenger = alsListe(post.werte.an)[0] ?? post.erstelltVon;
+    if (!empfaenger) return null;
     const dokumente = await this.repo.listeDokumente(postId);
     return this.inTransaktion(async () => {
       const ziel = await lege();
+      if (!(await this.sichtbarFuer(empfaenger, [ziel.id])).has(ziel.id))
+        throw new Fachfehler(409, t('meldungen.dienst.der-empfaenger-darf-die'));
       await this.ordneZu(postId, { ziel: ziel.id }, null, undefined, { grund });
       await this.repo.erkennungSchreibe(
         postId,

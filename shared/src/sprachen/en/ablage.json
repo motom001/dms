@@ -1613,9 +1613,9 @@
   "nachsehen.exakt": "read exactly",
   "nachsehen.passt": "Correct",
   "nachsehen.falsch": "Wrong",
-  "nachsehen.falsch-titel": "Undoes it and remembers that it was wrong",
+  "nachsehen.falsch-titel": "Undoes it and notes that it was wrong",
   "nachsehen.rueckgaengig": "Undo",
   "nachsehen.ist-rueckgaengig": "Undone",
-  "nachsehen.rueckmeldung": "Thanks, Ablago has noted your feedback.",
+  "nachsehen.rueckmeldung": "Thanks, noted.",
   "nachsehen.passt-bestaetigt": "Correct"
 }

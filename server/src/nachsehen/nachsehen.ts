@@ -172,7 +172,7 @@ export class Nachsehen {
       if (!e.post) throw new Fachfehler(409, t('meldungen.nachsehen.post-fehlt'));
       await this.a.pruefeRecht(w.z, e.mappe, 'U');
       await this.a.zuordnungZurueck(e.post, w.ich, w.z);
-      return undefined;
+      return this.ausgefuelltMit(e, w);
     }
     // Angelegt: erst die Zuordnung zurück, dann die Mappe in den Papierkorb – wenn sie seitdem niemand geändert hat.
     const m = await this.a.pruefeRecht(w.z, e.mappe, 'U');
@@ -185,6 +185,30 @@ export class Nachsehen {
     } catch (x) {
       return t('meldungen.nachsehen.mappe-bleibt', { titel: m.titel ?? '', grund: (x as Error).message });
     }
+  }
+
+  /**
+   * Zur zurückgenommenen Zuordnung gehören die Felder, die Ablago aus derselben Post in dieselbe Mappe gefüllt hat: Sie
+   * gehen mit zurück (gleiche Regel – nur, was noch den Wert von Ablago hat), sonst blieben Werte aus dem falschen
+   * Dokument stehen. Gibt einen Hinweis zurück, wenn etwas bleibt.
+   */
+  private async ausgefuelltMit(e: NachsehenEintrag, w: NachsehenWer): Promise<string | undefined> {
+    if (!e.post) return undefined;
+    const anlass = { automatisch: true, rueckgaengig: true, system: 'Zum Nachsehen', text: t('meldungen.nachsehen.historie-rueckgaengig') };
+    const hinweise: string[] = [];
+    for (const f of await this.speicher.liste({ offen: true, mappe: e.mappe, grenze: NACHSEHEN_SEITE })) {
+      if (f.art !== 'ausgefuellt' || f.post !== e.post || f.mappe !== e.mappe) continue;
+      let hinweis: string | undefined;
+      try {
+        hinweis = await this.felderZurueck(f, w, anlass);
+      } catch (x) {
+        if (!(x instanceof Fachfehler) || x.status !== 409) throw x;
+        hinweis = x.message;
+      }
+      await this.speicher.setze(f.id, { rueckgaengig: { von: w.ich.id, zeit: new Date().toISOString(), ...(hinweis ? { hinweis } : {}) } });
+      if (hinweis) hinweise.push(hinweis);
+    }
+    return hinweise.join(' ') || undefined;
   }
 
   /** Nur Felder, die noch den Wert von Ablago haben, werden wieder leer; geänderte bleiben – mit Namen im Hinweis. */
@@ -208,6 +232,8 @@ export class Nachsehen {
   async bewerte(id: string, wert: unknown, w: NachsehenWer): Promise<{ eintrag: NachsehenEintrag; hinweis?: string }> {
     if (!istBewertung(wert)) throw new Fachfehler(422, t('meldungen.nachsehen.bewertung-ungueltig'));
     let e = await this.eintrag(id, w);
+    // Bewerten schließt den Eintrag für alle (und die Aufgabe dazu): nur, wer die Mappe bearbeiten darf.
+    await this.a.pruefeRecht(w.z, e.mappe, 'U');
     let hinweis: string | undefined;
     if (wert === 'falsch' && !e.rueckgaengig) ({ eintrag: e, hinweis } = await this.rueckgaengig(id, w));
     const bewertung = { wert, von: w.ich.id, zeit: new Date().toISOString() };
@@ -223,9 +249,21 @@ export class Nachsehen {
       if (e.aufgabe === aufgabe) await this.speicher.setze(e.id, { bewertung: { wert: 'passt', von, zeit: new Date().toISOString() } });
   }
 
-  /** Rückgängig aus der Aufgabe: Eintrag mitziehen, damit „Zum Nachsehen“ nicht noch einmal anbietet. */
-  async rueckgaengigAusAufgabe(aufgabe: string, von: string) {
-    for (const e of await this.speicher.liste({ offen: true, grenze: NACHSEHEN_SEITE }))
-      if (e.aufgabe === aufgabe) await this.speicher.setze(e.id, { rueckgaengig: { von, zeit: new Date().toISOString() } });
+  /**
+   * Rückgängig aus der Aufgabe (die Zuordnung hat die Aufgabe schon zurückgenommen): Eintrag mitziehen, damit „Zum
+   * Nachsehen“ es nicht noch einmal anbietet, und die aus dieser Post gefüllten Felder zurücknehmen.
+   */
+  async rueckgaengigAusAufgabe(aufgabe: string, w: NachsehenWer): Promise<string | undefined> {
+    const hinweise: string[] = [];
+    for (const e of await this.speicher.liste({ offen: true, grenze: NACHSEHEN_SEITE })) {
+      if (e.aufgabe !== aufgabe) continue;
+      const hinweis = await this.ausgefuelltMit(e, w).catch((x: Error) => {
+        log.info('Felder nach Rückgängig aus der Aufgabe nicht zurückgenommen', { mappe: e.mappe, grund: x.message.slice(0, 300) });
+        return x.message;
+      });
+      await this.speicher.setze(e.id, { rueckgaengig: { von: w.ich.id, zeit: new Date().toISOString(), ...(hinweis ? { hinweis } : {}) } });
+      if (hinweis) hinweise.push(hinweis);
+    }
+    return hinweise.join(' ') || undefined;
   }
 }

@@ -80,9 +80,11 @@ function aufgabenMappeRouten(k: RoutenKontext): Route[] {
       pfad: '/api/aufgaben/:id/rueckgaengig',
       zugang: 'angemeldet',
       handler: async (a) => {
-        const r = await dienst.post.automatikRueckgaengig(a.params.id, ich(a), await zg(a));
-        await dienst.nachsehen.rueckgaengigAusAufgabe(a.params.id, ich(a).id);
-        return ok(r);
+        const z = await zg(a);
+        const r = await dienst.post.automatikRueckgaengig(a.params.id, ich(a), z);
+        // Auch die Felder, die Ablago aus dieser Post gefüllt hat (#1568); was bleibt, steht im Hinweis.
+        const hinweis = await dienst.nachsehen.rueckgaengigAusAufgabe(a.params.id, { ich: ich(a), z });
+        return ok(hinweis ? { ...r, hinweis } : r);
       },
     },
   ];

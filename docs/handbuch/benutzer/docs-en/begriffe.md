@@ -336,7 +336,7 @@ The top view – as a list, the folders where I should do something (my open tas
 See also: [Task](#aufgabe), [Deadline](#frist).
 
 <a id="zum-nachsehen"></a>**To review** (*Zum Nachsehen*) · ~ with explanation · everyone  
-List in the Library with everything Ablago applied on its own with “Do everything, I check afterwards” – post assigned, empty fields filled, folder created –, newest first, with the reason. Each entry has “Correct”, “Wrong” (undoes it and remembers the feedback) and “Undo”. On the left among the views while something is open, and as a notice on the home page.  
+List in the Library with everything Ablago applied on its own with “Do everything, I check afterwards” – post assigned, empty fields filled, folder created –, newest first, with the reason. Each entry has “Correct”, “Wrong” (undoes it and notes that it was wrong) and “Undo”. On the left among the views while something is open, and as a notice on the home page.  
 See also: [What Ablago may do](#was-ablago-darf), [New post](#neue-post), [History](#historie).
 
 ## Administration (workbench) {#verwaltung-werkbank}
