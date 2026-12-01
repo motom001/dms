@@ -452,6 +452,8 @@ function schwacherFund(kopf: string, n: string, vor: string): { i: number; wort:
   );
   for (const m of kopf.matchAll(zusammen)) {
     const i = m.index + m[1].length;
+    // „…abrechnung“ ist keine Rechnung (Gehalts-, Jahres-, Zinsabrechnung); „Kundenkonto:“ ist ein Feldname, kein Titel.
+    if (abgeleitet(m[2], n) || feldname(kopf, i + m[2].length)) continue;
     if (m[1].includes(':') || wieUeberschrift(kopf, i)) {
       best = { i, wort: m[2] };
       break;
@@ -465,7 +467,7 @@ function schwacherFund(kopf: string, n: string, vor: string): { i: number; wort:
       if (z[0].split(/\s+/).length > KURZ_WOERTER || /[,;-]$/.test(z[0])) continue;
       const f = wort.exec(z[0]);
       const i = pos + z.index + (f?.index ?? 0);
-      if (f && (!best || i < best.i) && wieUeberschrift(kopf, i)) {
+      if (f && (!best || i < best.i) && !feldname(kopf, i + f[0].length) && wieUeberschrift(kopf, i)) {
         best = { i, wort: f[0] };
         break;
       }
@@ -473,6 +475,20 @@ function schwacherFund(kopf: string, n: string, vor: string): { i: number; wort:
     pos += zeile.length + 1;
   }
   return best;
+}
+
+/**
+ * Der Teil vor dem Namen macht ein anderes Wort daraus (#1794): „Ab|rechnung“ ist keine Rechnung (Gehalts-, Jahres-,
+ * Zinsabrechnung). `wort` ist der ganze Fund, `n` der Name.
+ */
+function abgeleitet(wort: string, n: string): boolean {
+  const i = wort.toLocaleLowerCase('de-DE').lastIndexOf(n.toLocaleLowerCase('de-DE'));
+  return i > 0 && /ab$/iu.test(wort.slice(0, i));
+}
+
+/** Folgt auf das Wort ein Doppelpunkt („Kundenkonto: 98765“), ist es ein Feldname, keine Überschrift (#1794). */
+function feldname(kopf: string, ende: number): boolean {
+  return /^[ \t]*:/u.test(kopf.slice(ende, ende + 8));
 }
 
 /** Die früheste Stelle, an der `n` als Überschrift steht (Zeilenanfang oder nach „Betreff:“). */

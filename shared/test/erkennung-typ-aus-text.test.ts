@@ -139,4 +139,12 @@ describe('Schwacher Fund ohne Überschrift (#1794)', () => {
     assert.equal(s('Lena Muster\nVertragsnummer WV-1\nRechnungsdatum 01.12.2026'), null);
     assert.equal(s('Lena Muster\nPos. 1   Mietvertrag Garage      120,00 €'), null);
   });
+
+  it('Gegenbeispiele aus der Prüfung: „…abrechnung“ ist keine Rechnung, Feldnamen sind keine Überschrift', () => {
+    for (const kopf of ['Gehaltsabrechnung November 2026', 'Jahresabrechnung 2025', 'Zinsabrechnung Tagesgeldkonto'])
+      assert.equal(s(`Beispiel GmbH\n${kopf}\nLena Muster`)?.typId, undefined, kopf);
+    assert.equal(s('Beispielshop\nKundenkonto: 98765\nLena Muster'), null);
+    assert.equal(s('Beispielshop\nAnsprechperson: Herr Muster'), null);
+    assert.equal(s('Beispielshop\nIhr Konto: 98765'), null);
+  });
 });
