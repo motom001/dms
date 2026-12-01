@@ -75,17 +75,7 @@ Die Gruppen der Werkbank heißen nach dem, was man erledigen will (Ablage aufbau
 
 Tastatur, sichtbarer Fokus, Beschriftungen für Screenreader und ausreichende Kontraste gehören in die [Bausteine](bausteine.md#regeln). Wer sie benutzt, bekommt sie mit; wer daran vorbeibaut, verliert sie.
 
-### 10 · Sprachprofile: dieselbe Sprache, andere Worte { #sprachprofile }
-
-*Geplant.* Gebaut ist heute die Sie-Fassung des Deutschen (`de-formal`, [Texte und Sprachen](texte.md)).
-
-- Neben Deutsch und Englisch soll es innerhalb einer Sprache **Profile je Zielgruppe** geben: „Privat“ für Familien und „Betrieb“ für Firmen.
-- Ein Profil ist **keine eigene Übersetzung**, sondern Grundtext plus eine kleine Ersetzungsliste (etwa 20 bis 40 Begriffe), z. B. Haushalt / Betrieb, du / Sie, „Name des Haushalts“ / „Name des Betriebs“, Beispiele wie Waschmaschine / Firmenwagen.
-- Es wird **einmal je Installation** gewählt, im Einrichtungsassistenten, später in der Werkbank änderbar, nicht je Person.
-- Quelle ist das Glossar: je Begriff eine Spalte je Profil.
-- Texte möglichst **neutral formulieren** („Mappe anlegen“, „Speichern“), damit der Unterschied klein bleibt.
-
-### 11 · Verwalten in Bereichen { #verwalten }
+### 10 · Verwalten in Bereichen { #verwalten }
 
 Verwalten ist ein Recht an einer Person, aufgeteilt nach den Bereichen der Werkbank ([Wer darf Ablago verwalten?](https://help.ablago.app/admin/aktuell/verwalten/)). Für neue Werkbank-Seiten heißt das:
 
@@ -94,7 +84,7 @@ Verwalten ist ein Recht an einer Person, aufgeteilt nach den Bereichen der Werkb
 - Was auf Umwegen an alle Daten führt, trägt das Zeichen „Gibt Zugriff auf alle Daten“.
 - Schnittstelle und Konsole halten dieselben Regeln ein.
 
-### 12 · Tipps und Rundgänge in jedem Client mitdenken { #tipps-und-rundgaenge }
+### 11 · Tipps und Rundgänge in jedem Client mitdenken { #tipps-und-rundgaenge }
 
 Ablago kann viel. Menschen sollen es **nebenbei und in Ruhe kennenlernen**, ohne Handbuch und ohne Unterbrechung. Deshalb prüft **jeder Client** (Weboberfläche, Handy-Apps, Office-Add-ins, Homey, Home Assistant …) beim Entwurf und bei jeder größeren Änderung, ob und wie er Tipps und Rundgänge anbietet. Wo es nicht sinnvoll ist (z. B. reine Zähler in Homey), steht kurz im Issue, warum nicht. Technik: [Rundgänge und Tipps](entdecken.md).
 
@@ -110,14 +100,14 @@ Ablago kann viel. Menschen sollen es **nebenbei und in Ruhe kennenlernen**, ohne
 - **Barrierefrei:** Tastatur, Screenreader, sichtbarer Fokus; „Bewegung reduzieren“ wird beachtet.
 - **In Clients:** Tipps und Rundgänge kommen aus Ablago über die Schnittstelle, gefiltert nach der Person. Ein Client zeigt sie in seiner eigenen, ruhigen Form, z. B. die App als leise Zeile auf dem Startbildschirm und als Rundgang beim ersten Start. Eigene Texte nur für das, was es nur im Client gibt (z. B. Teilen-Ziel, Scannen).
 
-### 13 · Clients: Gewohnheiten der Plattform achten { #plattform }
+### 12 · Clients: Gewohnheiten der Plattform achten { #plattform }
 
 - **Die Persona ist auch Nutzerin ihrer Plattform.** Bei jedem Client prüfen wir zusätzlich: Was ist sie dort gewohnt, womit kommt sie klar, was schreckt sie ab?
 - **Gleich in Sprache und Bedeutung, wie die Plattform in der Bedienung.** Begriffe, Inhalte, Logo, Bedeutung der Farben und Ruhe sind überall gleich. Navigation, Gesten, Zurück, Bedienelemente, Systemsymbole, Einstellungen, Teilen und Anmeldung folgen der jeweiligen Plattform (Apple HIG, Material Design, Homey, Home Assistant, Fluent).
 - **Kein Bedienkonzept einer Plattform auf eine andere übertragen**, nur weil eine gemeinsame Codebasis es leicht machen würde. Gemeinsamer Code ja, gemeinsame Bedienung nur, wo beide Plattformen es so erwarten.
 - Prüffrage: Fühlt sich der Client auf seiner Plattform zu Hause an?
 
-### 14 · Ein Erscheinungsbild je Client: Muster wiederholen, nicht neu erfinden { #gleiches-gleich }
+### 13 · Ein Erscheinungsbild je Client: Muster wiederholen, nicht neu erfinden { #gleiches-gleich }
 
 - **Was einmal gelöst ist, sieht überall im Client gleich aus und verhält sich gleich:** Suchfeld (gleiche Symbole, gleicher Ort, gleiches Leeren), Listenzeilen, Feldkarten, Verweisfelder, Abschnitte mit Anzahl, Hauptknopf unten, Bestätigungen, leere Zustände.
 - **Kein Bildschirm bekommt eine eigene Spielart**, nur weil er später entstanden ist.
@@ -142,8 +132,8 @@ Eine Durchsicht der Bedienbarkeit gibt es auf Zuruf, nicht nach festem Takt. Vor
 12. **Bildschirmfotos im Handbuch:** Zeigen sie noch die aktuelle Oberfläche?
 13. **Umfang der Werkbank:** Wie viele Einträge stehen links? Wird es unübersichtlich, wird umgruppiert.
 14. **Begriffe aus Lenas Sicht:** Versteht sie jedes Wort auf ihrem Weg ohne Erklärung?
-15. **Tipps und Rundgänge:** Zeigen sie noch auf die richtige Stelle und passen sie zu den Rechten? Bietet jeder Client sie an, wo es sinnvoll ist? Lassen sich Tipps oder Rundgänge, die thematisch zusammengehören, zusammenfassen ([Grundsatz 12](#tipps-und-rundgaenge))?
-16. **Gleiches gleich:** Gibt es im selben Client für dieselbe Sache zwei Darstellungen ([Grundsatz 14](#gleiches-gleich))?
+15. **Tipps und Rundgänge:** Zeigen sie noch auf die richtige Stelle und passen sie zu den Rechten? Bietet jeder Client sie an, wo es sinnvoll ist? Lassen sich Tipps oder Rundgänge, die thematisch zusammengehören, zusammenfassen ([Grundsatz 11](#tipps-und-rundgaenge))?
+16. **Gleiches gleich:** Gibt es im selben Client für dieselbe Sache zwei Darstellungen ([Grundsatz 13](#gleiches-gleich))?
 
 ### Was schon automatisch geprüft wird { #automatisch }
 

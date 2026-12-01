@@ -134,7 +134,7 @@ Beispiel: An und aus einer Automatisierung stehen nicht als Haken unten beim Anl
 
 ### C10 · Gleiches gleich: Muster wiederholen, nicht neu erfinden { #c10 }
 
-Innerhalb eines Clients gibt es **eine** Ausführung je Element: Suchfeld, Listenzeile, Feldkarte, Verweisfeld ([A1](#a1)), Abschnitt mit Anzahl ([C11](#c11)), Hauptknopf ([C12](#c12)). Das Suchfeld ist überall dasselbe; zurück geht es über die Navigation, nicht über einen eigenen Knopf im Suchfeld ([Grundsatz 14](grundsaetze.md#gleiches-gleich)).
+Innerhalb eines Clients gibt es **eine** Ausführung je Element: Suchfeld, Listenzeile, Feldkarte, Verweisfeld ([A1](#a1)), Abschnitt mit Anzahl ([C11](#c11)), Hauptknopf ([C12](#c12)). Das Suchfeld ist überall dasselbe; zurück geht es über die Navigation, nicht über einen eigenen Knopf im Suchfeld ([Grundsatz 13](grundsaetze.md#gleiches-gleich)).
 
 ### C11 · Verknüpfungen als Abschnitte mit Anzahl { #c11 }
 

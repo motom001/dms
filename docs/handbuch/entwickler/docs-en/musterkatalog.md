@@ -134,7 +134,7 @@ Example: on and off of an automation do not appear as a checkbox at the bottom w
 
 ### C10 · Same things the same: repeat patterns, do not reinvent them { #c10 }
 
-Within a client there is **one** version of each element: search field, list row, field card, reference field ([A1](#a1)), section with a count ([C11](#c11)), main button ([C12](#c12)). The search field is the same everywhere; you go back via the navigation, not via a button of its own in the search field ([principle 14](grundsaetze.md#gleiches-gleich)).
+Within a client there is **one** version of each element: search field, list row, field card, reference field ([A1](#a1)), section with a count ([C11](#c11)), main button ([C12](#c12)). The search field is the same everywhere; you go back via the navigation, not via a button of its own in the search field ([principle 13](grundsaetze.md#gleiches-gleich)).
 
 ### C11 · Links as sections with a count { #c11 }
 

@@ -32,7 +32,7 @@ Dazu drei Grundsätze für jeden neuen Client:
 
 - **Erst verstehen, was gebraucht wird, dann zeigen, wie es aussieht, erst dann Technik.** Ein Client beginnt mit den Situationen, in denen jemand ihn braucht, nicht mit der Frage nach dem Werkzeug.
 - **Ein Begleiter, keine Kopie.** Die Weboberfläche bleibt der Hauptclient, die Werkbank bleibt im Browser. Ein Client macht, was unterwegs oder auf seiner Plattform besser geht.
-- **Gleich in Sprache und Bedeutung, wie die Plattform in der Bedienung**, mit Tipps und Rundgängen, wo sie passen, und einem Erscheinungsbild je Client ([Grundsätze der Bedienung 12–14](grundsaetze.md#tipps-und-rundgaenge), [Musterkatalog](musterkatalog.md)).
+- **Gleich in Sprache und Bedeutung, wie die Plattform in der Bedienung**, mit Tipps und Rundgängen, wo sie passen, und einem Erscheinungsbild je Client ([Grundsätze der Bedienung 11–13](grundsaetze.md#tipps-und-rundgaenge), [Musterkatalog](musterkatalog.md)).
 
 ## Heimnetz und Datenschutz
 

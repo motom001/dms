@@ -75,17 +75,7 @@ Workbench groups are named after what you want to get done (setting up the filin
 
 Keyboard, visible focus, labels for screen readers and sufficient contrast belong in the [building blocks](bausteine.md#regeln). Whoever uses them gets them for free; whoever builds around them loses them.
 
-### 10 · Language profiles: same language, different words { #sprachprofile }
-
-*Planned.* What exists today is the formal "Sie" version of German (`de-formal`, [Texts and languages](texte.md)).
-
-- Besides German and English there are meant to be **profiles per audience** within one language: "Private" for families and "Business" for companies.
-- A profile is **not a separate translation** but the base text plus a small replacement list (about 20 to 40 terms), e.g. household / business, du / Sie, "name of the household" / "name of the business", examples such as washing machine / company car.
-- It is chosen **once per installation**, in the setup assistant, and can be changed later in the workbench, not per person.
-- The source is the glossary: one column per profile for each term.
-- Phrase texts **neutrally** where possible ("Create folder", "Save") so the difference stays small.
-
-### 11 · Administration in areas { #verwalten }
+### 10 · Administration in areas { #verwalten }
 
 Administering is a right of a person, split by the areas of the workbench ([Who may administer Ablago?](https://help.ablago.app/admin/aktuell/en/verwalten/)). For new workbench pages this means:
 
@@ -94,7 +84,7 @@ Administering is a right of a person, split by the areas of the workbench ([Who 
 - Whatever leads to all data by a detour carries the mark "Gives access to all data".
 - API and console follow the same rules.
 
-### 12 · Think of tips and tours in every client { #tipps-und-rundgaenge }
+### 11 · Think of tips and tours in every client { #tipps-und-rundgaenge }
 
 Ablago can do a lot. People should get to know it **along the way and at their own pace**, without the handbook and without interruptions. That is why **every client** (web interface, phone apps, office add-ins, Homey, Home Assistant …) checks at design time and with every larger change whether and how it offers tips and tours. Where it makes no sense (e.g. pure counters in Homey), the issue says briefly why not. Technical details: [Tours and tips](entdecken.md).
 
@@ -110,14 +100,14 @@ Ablago can do a lot. People should get to know it **along the way and at their o
 - **Accessible:** keyboard, screen reader, visible focus; "reduce motion" is respected.
 - **In clients:** tips and tours come from Ablago through the API, filtered for the person. A client shows them in its own calm form, e.g. the app as a quiet line on its home screen and as a tour on first launch. Its own texts only for what exists only in the client (e.g. share target, scanning).
 
-### 13 · Clients: respect the platform's habits { #plattform }
+### 12 · Clients: respect the platform's habits { #plattform }
 
 - **The persona is also a user of her platform.** For every client we also check: what is she used to there, what can she cope with, what puts her off?
 - **The same in language and meaning, like the platform in how it is used.** Terms, content, logo, meaning of colours and calm are the same everywhere. Navigation, gestures, back, controls, system icons, settings, sharing and sign-in follow the respective platform (Apple HIG, Material Design, Homey, Home Assistant, Fluent).
 - **Do not carry one platform's interaction concept over to another** just because a shared code base would make it easy. Shared code yes, shared interaction only where both platforms expect it.
 - Check question: does the client feel at home on its platform?
 
-### 14 · One look per client: repeat patterns, do not reinvent them { #gleiches-gleich }
+### 13 · One look per client: repeat patterns, do not reinvent them { #gleiches-gleich }
 
 - **What has been solved once looks and behaves the same everywhere in the client:** search field (same icons, same place, same clearing), list rows, field cards, reference fields, sections with a count, main button at the bottom, confirmations, empty states.
 - **No screen gets a variant of its own** just because it was built later.
@@ -142,8 +132,8 @@ A usability review happens on request, not on a fixed schedule. Before version 1
 12. **Screenshots in the handbook:** Do they still show the current interface?
 13. **Size of the workbench:** How many entries are on the left? If it gets confusing, regroup.
 14. **Terms from Lena's view:** Does she understand every word on her path without explanation?
-15. **Tips and tours:** Do they still point to the right place and fit the rights? Does every client offer them where it makes sense? Can tips or tours that belong together by topic be merged ([principle 12](#tipps-und-rundgaenge))?
-16. **Same things the same:** Are there two presentations of the same thing in the same client ([principle 14](#gleiches-gleich))?
+15. **Tips and tours:** Do they still point to the right place and fit the rights? Does every client offer them where it makes sense? Can tips or tours that belong together by topic be merged ([principle 11](#tipps-und-rundgaenge))?
+16. **Same things the same:** Are there two presentations of the same thing in the same client ([principle 13](#gleiches-gleich))?
 
 ### What is already checked automatically { #automatisch }
 

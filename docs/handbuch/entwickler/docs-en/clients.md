@@ -32,7 +32,7 @@ On top of that, three principles for every new client:
 
 - **First understand what is needed, then show what it looks like, only then technology.** A client starts with the situations in which someone needs it, not with the choice of tool.
 - **A companion, not a copy.** The web interface stays the main client, the workbench stays in the browser. A client does what works better on the go or on its platform.
-- **The same in language and meaning, like the platform in how it is used**, with tips and tours where they fit, and one look per client ([Usability principles 12–14](grundsaetze.md#tipps-und-rundgaenge), [pattern catalogue](musterkatalog.md)).
+- **The same in language and meaning, like the platform in how it is used**, with tips and tours where they fit, and one look per client ([Usability principles 11–13](grundsaetze.md#tipps-und-rundgaenge), [pattern catalogue](musterkatalog.md)).
 
 ## Home network and data protection { #heimnetz-und-datenschutz }
 
