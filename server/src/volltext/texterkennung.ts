@@ -22,6 +22,7 @@ import { wiederkehrend } from '../zeitplan/streuung';
 import type { Leistungsweg } from '../../../shared/src/leistungen';
 import { gebietsschema } from '../../../shared/src/sprache';
 import { zahlformat } from '../../../shared/src/region';
+import { erechnungVolltext } from './erechnung-volltext';
 
 /**
  * Volltext (#45, #458, #459).
@@ -623,6 +624,10 @@ export class Texterkennung {
     // Volltext aus einem Paket (#614) geht vor: Es liest das Original, nicht die Fassung.
     const vp = await this.volltextPaket?.paketFuer(d.mime).catch(() => null);
     if (vp) return this.volltextAusPaket(d, vp, neu);
+    // E-Rechnung als XML (#1746, XRechnung): ihr Volltext ist der lesbare Auszug – so findet die Suche sie, und „Wohin
+    // gehört das?“ und die Erkennung beim Zuordnen haben Text. Ein anderes XML bleibt ausgelassen wie bisher.
+    const er = await erechnungVolltext(d, () => this.dateien.lies(d.sha256).then(alsBuffer), this.leistung, signal);
+    if (er) return er;
     const f = await this.umwandlung?.lies(d.sha256).catch(() => null);
     if (f && DATEITYPEN[f.info.mime]) {
       const r = await this.nurTextebene({ ...d, mime: f.info.mime }, await this.paket().catch(() => null), neu, signal, f);
