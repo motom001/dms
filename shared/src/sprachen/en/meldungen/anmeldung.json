@@ -86,6 +86,7 @@
   "konten.der-benutzer-ist-deaktiviert": "The user is deactivated.",
   "konten.du-agierst-gerade-nicht": "You aren’t acting as another user right now.",
   "konten.ungueltiger-name-der-einstellung": "Invalid setting name.",
+  "konten.einstellung-nur-intern": "Ablago sets this setting itself.",
   "konten.die-einstellung-ist-zu": "The setting is too large.",
   "konten.das-aktuelle-passwort-stimmt": "The current password is wrong.",
   "konten.bitte-einen-namen-angeben": "Please enter a name.",

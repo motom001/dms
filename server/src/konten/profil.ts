@@ -10,6 +10,9 @@ import { hashePasswort } from '../anmeldung/passwort';
 import { erlaubteSprachen } from '../../../shared/src/beschriftung';
 import { mailtexte } from '../mail/mail';
 
+/** Präfix der Konto-Einstellungen, die nur Ablago selbst schreibt (über das Repo, nicht über setzeEinstellung). */
+export const NUR_INTERN = 'hinweis:';
+
 /** Persönliche Einstellungen, Hinweise und eigenes Profil. */
 export abstract class KontenProfil extends KontenSitzungen {
   /* ---------- Persönliche Einstellungen ---------- */
@@ -29,6 +32,8 @@ export abstract class KontenProfil extends KontenSitzungen {
 
   async setzeEinstellung(ich: Benutzer, schluessel: string, wert: unknown) {
     if (!/^[a-z][a-z0-9:_-]{0,80}$/i.test(schluessel)) throw new Fachfehler(422, t('meldungen.konten.ungueltiger-name-der-einstellung'));
+    // Schlüssel mit „hinweis:“ schreibt nur Ablago selbst (z. B. angezeigte Passwort-Links), nicht die Person über die API.
+    if (schluessel.toLowerCase().startsWith(NUR_INTERN)) throw new Fachfehler(422, t('meldungen.konten.einstellung-nur-intern'));
     if (wert !== null && JSON.stringify(wert ?? null).length > 4000)
       throw new Fachfehler(422, t('meldungen.konten.die-einstellung-ist-zu'));
     await this.repo.setzeEinstellung(ich.id, schluessel, wert ?? null);

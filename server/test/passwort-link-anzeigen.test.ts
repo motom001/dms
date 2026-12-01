@@ -46,7 +46,7 @@ async function aufbau() {
     return ([] as string[]).concat(an.headers['set-cookie'] as string | string[])[0].split(';')[0];
   };
   const cookie = await anmelden('lena@example.org');
-  const rufe = (method: 'GET' | 'POST', url: string, payload?: unknown, mehr: Record<string, string> = {}, c = cookie) =>
+  const rufe = (method: 'GET' | 'POST' | 'PUT', url: string, payload?: unknown, mehr: Record<string, string> = {}, c = cookie) =>
     app.inject({ method, url, ...(payload === undefined ? {} : { payload: payload as object }), headers: { ...kopf, cookie: c, ...mehr } });
   assert.equal((await rufe('POST', '/api/konto/verwaltung', {})).statusCode, 200);
   /** Verwaltungsmodus läuft weiter, die Anmeldung ist aber nicht mehr frisch (#819). */
@@ -99,6 +99,12 @@ describe('Passwort-Link für ein bestehendes Konto anzeigen', () => {
       assert.deepEqual(danach.linkHinweise, [], 'bestätigt: Hinweis beim Anmelden weg');
       assert.equal(danach.linkVerlauf.length, 2, 'unter Mein Konto → Sicherheit bleiben die Einträge');
       assert.equal(danach.linkVerlauf[1].von, 'Lena');
+      // Den Verlauf schreibt nur Ablago: über die Einstellungen der Person lässt er sich weder löschen noch ändern.
+      for (const schluessel of ['hinweis:passwort-links', 'Hinweis:passwort-links', 'hinweis%3Apasswort-links']) {
+        const weg = await x.rufe('PUT', `/api/konto/einstellungen/${schluessel}`, { wert: null }, {}, jonas);
+        assert.equal(weg.statusCode, 422, schluessel);
+      }
+      assert.equal((await x.konten.linkVerlauf(x.jonas)).length, 2, 'Verlauf bleibt');
     } finally {
       await x.app.close();
     }
