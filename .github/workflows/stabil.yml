@@ -1,8 +1,10 @@
 name: ":stabil befördern"
 
 # :stabil im Wochentakt (#907): Releases entstehen weiter mit jedem Merge, :stabil wandert aber nur
-# einmal pro Woche (dienstags früh) – auf das neueste Release, das mindestens 24 Stunden alt ist und
-# dessen Pull Request nicht das Label „nicht-stabil“ trägt (sonst das nächstältere). Dieselben
+# einmal pro Woche (dienstags früh) – auf das neueste Release, das sich bewährt hat (#1401): mindestens 72 Stunden alt,
+# kein offener schwerer Fehler dagegen (Issue mit „bug“ und „schwere: hoch“ oder „schwere: kritisch“), und sein Pull
+# Request trägt nicht das Label „nicht-stabil“ (sonst das nächstältere). Die Gründe je übersprungener Version stehen in
+# der Zusammenfassung des Laufs; wartet ein Release zwei Wochen, legt der Lauf ein Issue an (stabil-stockt.sh). Dieselben
 # Prüfungen wie bisher (#714): beide Images für amd64 und arm64 mit Herkunftsnachweis, Update-Test
 # vom bisherigen :stabil. Das beförderte Release wird auf GitHub „Latest“ – danach richtet sich der
 # Hinweis „neue Version“ in Ablago – und bekommt die Liste der Versionen seit dem letzten :stabil, dazu „(stabil)“
@@ -11,7 +13,7 @@ name: ":stabil befördern"
 # Aufrufe:
 #  - Zeitplan und Handstart (Actions → „:stabil befördern“ → Run workflow): Auswahl wie oben,
 #  - „Prüfen und Image bauen“ nach einem Release mit dem Label „sofort-stabil“ am Pull Request
-#    (dringende Fehlerbehebung): genau diese Version, ohne 24 Stunden Wartezeit.
+#    (dringende Fehlerbehebung): genau diese Version, ohne Ruhezeit und ohne Fehlerprüfung.
 # Zurückrollen in beide Richtungen bleibt beim Workflow „:stabil zurücksetzen“.
 # Dazu bekommt das Image ghcr.io/<owner>/ablago (#1480) den Versions-Tag – nur hier, nie beim Zurücksetzen.
 
@@ -40,6 +42,8 @@ jobs:
       packages: write
       # Labels der Pull Requests („nicht-stabil“)
       pull-requests: read
+      # Offene schwere Fehler lesen; Issue „:stabil rückt nicht vor“ anlegen, kommentieren, schließen (#1401)
+      issues: write
       # Herkunftsnachweis der Images prüfen
       attestations: read
     concurrency:
@@ -78,6 +82,9 @@ jobs:
             printf '%s\t%s\t%s\n' "$SOFORT" "$zeit" "$l" > liste.tsv
             export MINDESTALTER=0
           else
+            # Offene schwere Fehler (#1401); schlägt die Abfrage fehl, wird nichts befördert.
+            .github/werkzeuge/stabil-fehler.sh "$REPO" > fehler.tsv || { echo "::error::Offene schwere Fehler nicht abrufbar"; exit 1; }
+            export FEHLER=fehler.tsv
             # Veröffentlichte Releases X.Y.Z über dem bisherigen; nur für die werden die Labels abgefragt.
             gh api "repos/$REPO/releases?per_page=100" -q '.[] | select(.draft | not) | select(.prerelease | not) | [.tag_name, .published_at] | @tsv' |
               while IFS=$'\t' read -r tag zeit; do
@@ -87,7 +94,19 @@ jobs:
                 printf '%s\t%s\t%s\n' "$v" "$zeit" "$l"
               done > liste.tsv
           fi
-          if ! v=$(.github/werkzeuge/stabil-auswahl.sh "$bisher" < liste.tsv); then
+          gewaehlt=""
+          if v=$(.github/werkzeuge/stabil-auswahl.sh "$bisher" < liste.tsv 2> gruende.txt); then gewaehlt=1; fi
+          # Nachvollziehbar (#1401): je übersprungener Version der Grund in der Zusammenfassung.
+          {
+            echo "### :stabil – Auswahl"
+            echo
+            echo "Bisher stabil: ${bisher:-?} · gewählt: ${v:-keine}"
+            if [ -s gruende.txt ]; then echo; sed 's/^/- /' gruende.txt; fi
+          } >> "$GITHUB_STEP_SUMMARY"
+          cat gruende.txt >&2
+          [ -n "$SOFORT" ] || echo "pruefen=1" >> "$GITHUB_OUTPUT"
+          echo "stockt=$([ -n "$gewaehlt" ] && echo nein || echo ja)" >> "$GITHUB_OUTPUT"
+          if [ -z "$gewaehlt" ]; then
             # Nichts zu befördern: ablago (#1480) bekommt trotzdem den Tag der jetzigen stabilen Version (erster Handstart).
             [ -z "$bisher" ] || echo "ablago=$bisher" >> "$GITHUB_OUTPUT"
             echo "::notice title=:stabil::bleibt auf ${bisher:-?} – nichts zu tun"; exit 0
@@ -101,6 +120,19 @@ jobs:
           if [ "$neu" = "$(d stabil || true)" ]; then echo "::notice title=:stabil::zeigt schon auf $v"; exit 0; fi
           echo "version=$v" >> "$GITHUB_OUTPUT"
           echo ":stabil wandert von ${bisher:-?} auf $v"
+      # Zwei Wochen ohne Vorrücken (#1401): Issue anlegen bzw. kommentieren; rückt :stabil vor, wird es geschlossen.
+      # Nur im Wochenlauf und beim Handstart, nicht beim Sofort-Weg. Läuft vor dem Befördern, damit ein späterer Fehler
+      # dort das Issue nicht fälschlich schließt: geschlossen wird erst im letzten Schritt.
+      - name: ":stabil stockt? Issue anlegen oder kommentieren"
+        if: steps.auswahl.outputs.pruefen && steps.auswahl.outputs.stockt == 'ja'
+        env:
+          GH_REPO: ${{ github.repository }}
+          ERGEBNIS: stockt
+          BISHER: ${{ steps.auswahl.outputs.bisher }}
+          LISTE: liste.tsv
+          GRUENDE: gruende.txt
+          LAUF_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: .github/werkzeuge/stabil-stockt.sh
       - name: Beide Images für beide Architekturen, mit Herkunftsnachweis
         if: steps.auswahl.outputs.version
         env:
@@ -183,3 +215,13 @@ jobs:
             || { echo "::error::$ziel hat nicht beide Architekturen"; exit 1; }
           gh attestation verify "oci://$ziel" -R "$REPO" >/dev/null || { echo "::error::$ziel: Herkunftsnachweis nicht prüfbar"; exit 1; }
           echo "::notice title=Stabiles Image::ablago:$VERSION – derselbe Digest wie dms:$VERSION ($(d "$ziel"))"
+      - name: ":stabil vorgerückt – offenes Issue schließen"
+        if: steps.auswahl.outputs.pruefen && steps.auswahl.outputs.version
+        env:
+          GH_REPO: ${{ github.repository }}
+          ERGEBNIS: vorgerueckt
+          BISHER: ${{ steps.auswahl.outputs.bisher }}
+          LISTE: liste.tsv
+          GRUENDE: gruende.txt
+          LAUF_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: .github/werkzeuge/stabil-stockt.sh
