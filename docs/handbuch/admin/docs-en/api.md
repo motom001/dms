@@ -17,10 +17,11 @@ The complete description in **OpenAPI format** (version 3.1):
 Every user creates their keys themselves under **My account → Connections → API keys**, at most 50 per user. Via the interface every person works with their **everyday permissions**, never with administration permissions – even someone who manages Ablago and creates the key in administration mode. Best create a user of its own for a program (e.g. "Scanner"), sign in as that user and create the key there.
 
 - **Name** – what the key is for, e.g. "Scanner study".
-- **Permission** (level) – one of three:
+- **Permission** (level) – one of four:
     - *read only* – reads everything the user may read (only `GET`). It may also record which tips and tours the user has seen or hidden (`POST /api/v1/entdecken/…`) – it changes nothing else.
     - *read and write* – reads and changes everything the user may.
     - *counters only* – **only** retrieves the [numbers](#zaehler) (`GET /api/v1/ich/zaehler`): new post, To do and overdue items. Every other call, including the [drive](webdav.md), gets `403`. Intended for home automation, wall tablets and displays: if the key gets lost, someone learns at most how much post and how many tasks the user has – no titles, names or content. "Read passwords" doesn't exist for this level.
+    - *system status* – **only** retrieves the [system status](#betriebszustand) (`GET /api/v1/betrieb/zustand`): version of Ablago and the packages, backup and the overview's warnings as codes. Intended for Home Assistant and monitoring. Only someone who manages something in the Workbench can create it, and only with a fresh sign-in. It gets no administration rights either, changes nothing and has no drive.
 - **Expiry date** – optional.
 - **Read passwords** – a permission of its own for [password fields](mappentypen.md#passwortfelder): only with it does `GET /api/v1/mappen…?passwoerter=anzeigen` return them in plain text; every retrieval is in the log. Without the parameter, it always only says `{"gesetzt": true, "lesbar": true}` there.
 
@@ -154,6 +155,35 @@ The post is then in **New post** with channel *API* and status *New*. `POST /api
 The fields of post are called the same as on contracts and invoices: `von` (who sent the post, text; formerly `absender`) and `an` (id of the user the post is for; formerly `fuer`). The former text field `an` with the addresses of a sent email is now called `an_adresse`. **Transition until 1.0.0:** the interface still accepts `absender` and `fuer` when writing (`POST /api/v1/post`, `POST /api/v1/post/fotos`, `PUT /api/v1/mappen/{id}`; the new name takes precedence) and returns them in addition with the same value when reading a post. The event `post.angelegt` carries `an` and `fuer`. Links via folder type and field values also understand `absender` and `fuer`. The [counter](#zaehler) stays as it is.
 
 Deleted folders are in the [Bin](papierkorb.md): `GET /api/v1/papierkorb` (own), `POST /api/v1/papierkorb/<id>/wiederherstellen`, `DELETE /api/v1/papierkorb/<id>` and `DELETE /api/v1/papierkorb` (empty).
+
+## System status: for Home Assistant and monitoring { #betriebszustand }
+
+`GET /api/v1/betrieb/zustand` tells how the installation is doing – **codes and numbers only**, no free text: no error messages, paths, addresses or names. Home Assistant shows the device *Ablago · System* with it; a monitoring tool can raise an alarm on it.
+
+- **Key:** only with the level *system status*. Other keys get `403`, as does every other call with this key and the [drive](webdav.md).
+- **Creating:** only someone who manages something in the Workbench, and only with a fresh sign-in; the person also gets an email.
+- **What it sees:** the areas the person manages **at the time of the request**. `pakete` only with the area *Packages*, `sicherung` only with the area *Backup* (otherwise `null`), `warnungen` only from their own areas, like the Workbench [overview](uebersicht.md). If the person no longer manages anything, Ablago deletes their *system status* keys; they do not become valid again if the person gets the right back later.
+
+```json
+{
+  "ablago": { "version": "0.349.0" },
+  "pakete": [{ "id": "rechnungen", "name": "Rechnungen", "version": "1.4.0", "katalog": "https://katalog.example.org/katalog.json" }],
+  "sicherung": { "zustand": "ok", "letzteErfolgreiche": "2026-12-02T03:00:12.000Z" },
+  "warnungen": { "kritisch": 0, "warnung": 1, "hinweis": 0, "codes": [{ "code": "mail", "stufe": "warnung", "anzahl": 1 }] }
+}
+```
+
+| Field | Meaning |
+| --- | --- |
+| `ablago.version` | installed version of Ablago |
+| `pakete` | installed packages with version; `katalog` is the catalogue the package came from, without query and credentials in the address (`null` for uploaded ones) |
+| `sicherung.zustand` | `ok`, `zu-alt` (too old), `fehlgeschlagen` (failed) or `keine` (no backup yet or no key set up) |
+| `sicherung.letzteErfolgreiche` | end of the last successful backup |
+| `warnungen` | open messages of the overview per level – `kritisch` (red), `warnung` (yellow), `hinweis`; deliberately accepted ones do not count. `codes` names each message's fixed key (e.g. `sicherung.fehler`, `mail`, `postfach.abgelaufen`) with level and count, without the id or name behind it |
+
+**The client checks for new versions itself.** Ablago makes no outbound connection for this. Ablago's newest version is in the releases on GitHub (`releases/latest` of `motom001/dms`), a package's in the catalogue under `katalog`. Home Assistant checks both at most once a day.
+
+With `If-None-Match` and the `ETag` of the last request you get `304 Not Modified` without content, as with the [counters](#zaehler). The system status reads the same data as the Workbench overview; querying every few minutes (e.g. every 5 minutes) is fine.
 
 ## Changes to the API { #aenderungen }
 

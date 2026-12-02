@@ -158,13 +158,14 @@ Passing on only works to people who may read the respective folder; what doesn't
 
 ### Connections { #schnittstellen }
 
-<span id="api-schluessel"></span>**API keys** – with them, other programs can access Ablago in your name, for example a scanner. If you don't need this, you can skip this section. A key only delivers password fields if you tick **Read passwords** when creating it. Under **Permissions** you choose one of three levels:
+<span id="api-schluessel"></span>**API keys** – with them, other programs can access Ablago in your name, for example a scanner. If you don't need this, you can skip this section. A key only delivers password fields if you tick **Read passwords** when creating it. Under **Permissions** you choose a level:
 
 - **read only** – the program reads everything you may read and changes nothing.
 - **read and write** – the program reads and changes everything you may, e.g. a scanner that files post.
 - **counters only** – for home automation and displays, e.g. a lamp for new post or the number on the wall tablet. The key only retrieves your numbers: new post, To do and overdue deadlines. If it is lost, someone learns at most how much post and how many tasks you have – no titles, senders or contents. Ablago rejects everything else.
+- **System status** – only if you manage something in the Workbench: for Home Assistant or monitoring. The key only retrieves which version of Ablago and which packages are installed, how the backup is doing and which warnings the Workbench overview shows – as codes, without text. It sees only the areas you currently manage and changes nothing. How this looks in Home Assistant is described under [Ablago · System](hausautomatisierung.md#ablago-system).
 
-You create a key **read only** or **read and write** only with confirmation: if you signed in more than ten minutes ago, Ablago asks once more for your password (and code) or a [passkey](#passkeys). The same applies when a key gets **more** – a higher permission, the tick **Read passwords**, or a later expiry or none at all. **Counters only** needs no confirmation. For every new key **read only** or **read and write** you get an email.
+You create a key **read only** or **read and write** only with confirmation: if you signed in more than ten minutes ago, Ablago asks once more for your password (and code) or a [passkey](#passkeys). The same applies when a key gets **more** – a higher permission, the tick **Read passwords**, or a later expiry or none at all. **System status** also needs confirmation. **Counters only** needs none. For every new key except **counters only** you get an email.
 
 How to connect, for example, a Homey Pro with it is described under [Connecting Ablago to home automation](hausautomatisierung.md); the [Administrator manual](https://help.ablago.app/admin/aktuell/en/api/#zaehler) describes the technology.
 
