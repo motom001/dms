@@ -151,65 +151,109 @@ export function versionVergleich(a, b) {
   return apkVergleich(x, y);
 }
 
+/** Platzhalter für „keine Untergrenze“ in CVE-Einträgen. */
+const OHNE_UNTERGRENZE = ['', '0', '*', 'n/a', 'unspecified'];
+
 /**
  * Stand einer Version laut einem Eintrag in „affected“ (CVE JSON 5): 'affected', 'unaffected' oder 'unknown'.
  * Versteht Bereiche (version … lessThan/lessThanOrEqual, mit „changes“), einzelne Versionen und die verbreiteten
- * Kurzformen „< 1.2.3“, „<= 1.2.3“ und „26.x“. Nennt der Eintrag betroffene Versionen, aber die ausgelieferte ist nicht
- * darunter und es fehlt „defaultStatus“, gilt sie als nicht betroffen: So schreiben die meldenden Stellen behobene
+ * Kurzformen „< 1.2.3“, „<= 1.2.3“ und „26.x“/„26.*“ (ganze Reihe). Nicht Verstandenes (Freitext wie „before 1.2“,
+ * Platzhalter in Grenzen, git-Stände, kaputte Angaben) macht das Ergebnis 'unknown' – es sei denn, eine verstandene
+ * Angabe nennt die Version ausdrücklich als betroffen. Nur wenn alle Angaben verstanden sind, die ausgelieferte Version
+ * in keiner liegt und „defaultStatus“ fehlt, gilt sie als nicht betroffen: So schreiben die meldenden Stellen behobene
  * Versionen in der Praxis (nur die betroffenen Bereiche).
  */
 export function versionStand(eintrag, version) {
+  if (eintrag.versions !== undefined && !Array.isArray(eintrag.versions)) return 'unknown';
+  const eigen = String(version).replace(/^v(?=\d)/, '');
   let nenntBetroffene = false;
+  let unverstanden = false;
+  const treffer = [];
   for (const v of eintrag.versions ?? []) {
-    if (v.versionType === 'git') continue;
-    const status = v.status ?? 'unknown';
+    if (!v || typeof v !== 'object') {
+      unverstanden = true;
+      continue;
+    }
+    const status = typeof v.status === 'string' ? v.status : 'unknown';
     if (status === 'affected') nenntBetroffene = true;
+    if (v.versionType === 'git') {
+      unverstanden = true;
+      continue;
+    }
     const text = String(v.version ?? '').trim();
     let unten = text;
     let oben = v.lessThan ?? v.lessThanOrEqual;
     let mitOben = v.lessThanOrEqual !== undefined && v.lessThan === undefined;
+    const reihe = /^v?(\d+)\.(x|\*)$/i.exec(text);
+    if (reihe && oben === undefined) {
+      if (eigen.split('.')[0] === reihe[1]) treffer.push(status);
+      continue;
+    }
     const kurz = /^(<=?)\s*(\S+)$/.exec(text);
     if (kurz && oben === undefined) {
       unten = '0';
       oben = kurz[2];
       mitOben = kurz[1] === '<=';
     }
-    const reihe = /^v?(\d+)\.x$/i.exec(text);
-    if (reihe && oben === undefined) {
-      if (String(version).replace(/^v/, '').split('.')[0] === reihe[1]) return status;
-      continue;
-    }
     if (oben === undefined) {
-      if (versionVergleich(version, text) === 0) return status;
+      const gleich = versionVergleich(version, text);
+      if (gleich === null) unverstanden = true;
+      else if (gleich === 0) treffer.push(status);
       continue;
     }
-    const ab = ['', '0', '*', 'n/a', 'unspecified'].includes(unten) ? -1 : versionVergleich(unten, version);
+    oben = String(oben).trim();
+    // Platzhalter nur als ganze Obergrenze „*“; „22.*“, „22.x“ und Ähnliches gelten als nicht lesbar.
+    if (oben !== '*' && /(^|\.)(x|\*)(\.|$)/i.test(oben.replace(/^v/, ''))) {
+      unverstanden = true;
+      continue;
+    }
+    const ab = OHNE_UNTERGRENZE.includes(unten) ? -1 : versionVergleich(unten, version);
     const bis = oben === '*' ? -1 : versionVergleich(version, oben);
-    if (ab === null || bis === null || ab > 0 || bis > 0 || (bis === 0 && !mitOben)) continue;
+    if (ab === null || bis === null) {
+      unverstanden = true;
+      continue;
+    }
+    if (ab > 0 || bis > 0 || (bis === 0 && !mitOben)) continue;
+    if (v.changes !== undefined && !Array.isArray(v.changes)) {
+      unverstanden = true;
+      continue;
+    }
     let stand = status;
-    const wechsel = [...(v.changes ?? [])].sort((p, q) => versionVergleich(p.at, q.at) ?? 0);
-    for (const w of wechsel) if ((versionVergleich(version, w.at) ?? -1) >= 0) stand = w.status;
-    return stand;
+    const wechsel = (v.changes ?? []).filter((w) => w && typeof w === 'object');
+    if (wechsel.length !== (v.changes ?? []).length || wechsel.some((w) => versionVergleich(w.at, w.at) === null)) {
+      unverstanden = true;
+      continue;
+    }
+    wechsel.sort((p, q) => versionVergleich(p.at, q.at));
+    for (const w of wechsel) if (versionVergleich(version, w.at) >= 0) stand = w.status;
+    treffer.push(stand);
   }
-  if (eintrag.defaultStatus) return eintrag.defaultStatus;
+  if (treffer.includes('affected')) return 'affected';
+  if (unverstanden) return 'unknown';
+  if (treffer.length) return treffer.every((s) => s === 'unaffected') ? 'unaffected' : 'unknown';
+  if (typeof eintrag.defaultStatus === 'string') return eintrag.defaultStatus;
   return nenntBetroffene ? 'unaffected' : 'unknown';
 }
+
+const liste = (x) => (Array.isArray(x) ? x : []);
+const name = (x) => {
+  const s = typeof x === 'string' ? x.trim() : '';
+  return ['', 'n/a', 'unknown'].includes(s.toLowerCase()) ? '' : s;
+};
 
 /**
  * Betrifft ein CVE-Eintrag (CVE JSON 5) das Programm in dieser Version?
  * 'betroffen' | 'nicht betroffen' | 'fremd' (nur andere Produkte genannt) | 'unklar' (keine verwertbaren Angaben).
+ * Das Programm kann unter „product“ oder „packageName“ stehen (manche Distributionen führen sich selbst als Produkt).
  */
 export function cnaStand(programm, eintrag, version) {
   const c = eintrag?.containers ?? {};
-  const angaben = [...(c.cna?.affected ?? []), ...(c.adp ?? []).flatMap((a) => a.affected ?? [])].filter((a) => {
-    const p = String(a.product ?? '')
-      .trim()
-      .toLowerCase();
-    return p && p !== 'n/a' && p !== 'unknown';
-  });
+  const angaben = [...liste(c.cna?.affected), ...liste(c.adp).flatMap((a) => liste(a?.affected))].filter(
+    (a) => a && typeof a === 'object' && (name(a.product) || name(a.packageName)),
+  );
   if (!angaben.length) return 'unklar';
   const produkt = new RegExp(`^(${programm.produkt})$`, 'i');
-  const passend = angaben.filter((a) => produkt.test(String(a.product).trim()));
+  const passend = angaben.filter((a) => produkt.test(name(a.product)) || produkt.test(name(a.packageName)));
   if (!passend.length) return 'fremd';
   const staende = passend.map((a) => versionStand(a, version));
   if (staende.includes('affected')) return 'betroffen';
@@ -318,7 +362,14 @@ export async function abgleich(treffer, fixes, hole, jetzt = Date.now(), statist
         if (gesehen.has(k) || (t.herkunft && behoben(fixes, t.herkunft, t.version, cve.id))) continue;
         let cna = '';
         if (art === 'neu') {
-          cna = cnaStand(t.programm, await eintrag(cve.id), upstream);
+          const e = await eintrag(cve.id);
+          try {
+            cna = cnaStand(t.programm, e, upstream);
+          } catch {
+            // Unerwartete Form im Eintrag: nicht den ganzen Lauf abbrechen, Meldung bleibt zur Prüfung von Hand.
+            cna = 'unklar';
+            statistik.cveorgFehler = (statistik.cveorgFehler ?? 0) + 1;
+          }
           if (cna === 'fremd' || cna === 'nicht betroffen') {
             statistik.verworfen = (statistik.verworfen ?? 0) + 1;
             continue;
@@ -423,7 +474,7 @@ export async function main(argv = process.argv.slice(2), hole = holer()) {
   // Nur eine Zahl, keine CVE-Nummern: Das Protokoll ist öffentlich.
   if (statistik.cveorgFehler)
     console.log(
-      `::warning title=Upstream-Abgleich::${statistik.cveorgFehler} CVE-Einträge bei cve.org nicht abrufbar – diese Meldungen stehen ungeprüft im Sicherheits-Reiter.`,
+      `::warning title=Upstream-Abgleich::${statistik.cveorgFehler} CVE-Einträge bei cve.org nicht abrufbar oder nicht lesbar – diese Meldungen stehen ungeprüft im Sicherheits-Reiter.`,
     );
   // Bewusst ohne Anzahl und ohne Namen: Das Protokoll ist öffentlich.
   console.log(`Abgleich fertig: ${treffer.size} Programmversionen in ${listen.length} Images geprüft. Ergebnis im Sicherheits-Reiter.`);

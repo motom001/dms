@@ -181,6 +181,64 @@ test('CVE-Eintrag: fremdes Produkt, behoben, betroffen, ohne Angaben', () => {
   assert.equal(cnaStand(node, { containers: { cna: {}, adp: [{ affected: [{ vendor: 'x', product: 'vm2' }] }] } }, '26.13.1'), 'fremd');
 });
 
+test('CVE-Eintrag: im Zweifel unklar statt nicht betroffen (Prüfung Sicherheit)', () => {
+  const poppler = prog('poppler');
+  const node = prog('Node.js');
+  // 1. Distribution als product, Programm nur unter packageName
+  const distro = eintrag(
+    { vendor: 'Beispiel', product: 'Beispiel-Linux 9', packageName: 'poppler', defaultStatus: 'affected' },
+    { vendor: 'Beispiel', product: 'Beispiel-Linux 10', packageName: 'poppler', defaultStatus: 'affected' },
+  );
+  assert.equal(cnaStand(poppler, distro, '26.02.0'), 'betroffen');
+  assert.equal(cnaStand(poppler, eintrag({ packageName: 'poppler', defaultStatus: 'affected' }), '26.02.0'), 'betroffen');
+  assert.equal(cnaStand(poppler, eintrag({ product: 'Beispiel-Linux 9', packageName: 'evince' }), '26.02.0'), 'fremd');
+  // 2. nicht lesbare Versionsangaben (Freitext) → unklar, nicht „nicht betroffen“
+  const frei = (text) => eintrag({ vendor: 'freedesktop', product: 'poppler', versions: [{ version: text, status: 'affected' }] });
+  assert.equal(cnaStand(poppler, frei('before 26.01.0'), '26.02.0'), 'unklar');
+  assert.equal(cnaStand(poppler, frei('>= 21.0, < 26.01'), '26.02.0'), 'unklar');
+  // ein lesbarer und ein unlesbarer Bereich: Version außerhalb des lesbaren → trotzdem unklar
+  const gemischt = eintrag({
+    product: 'poppler',
+    versions: [
+      { version: '0', lessThan: '24.01.0', status: 'affected' },
+      { version: 'before 26.03.0 (Reihe 26)', status: 'affected' },
+    ],
+  });
+  assert.equal(cnaStand(poppler, gemischt, '26.02.0'), 'unklar');
+  // 3. Platzhalter in der Obergrenze → nicht lesbar → unklar
+  const reihe = eintrag({
+    vendor: 'nodejs',
+    product: 'node',
+    versions: [{ version: '22.0.0', lessThan: '22.*', status: 'affected', versionType: 'semver' }],
+  });
+  assert.equal(cnaStand(node, reihe, '22.12.0'), 'unklar');
+  assert.equal(
+    cnaStand(node, eintrag({ product: 'node', versions: [{ version: '22.0.0', lessThan: '22.x', status: 'affected' }] }), '22.12.0'),
+    'unklar',
+  );
+  assert.equal(versionStand({ versions: [{ version: '26.*', status: 'affected' }] }, '26.13.1'), 'affected');
+  // 4. unerwartete Formen werfen nicht
+  assert.equal(cnaStand(node, { containers: { cna: { affected: { product: 'node' } } } }, '26.13.1'), 'unklar');
+  assert.equal(
+    cnaStand(
+      node,
+      eintrag({ product: 'node', versions: [null, { version: '26.0.0', lessThan: '26.13.1', status: 'affected' }] }),
+      '26.13.1',
+    ),
+    'unklar',
+  );
+  assert.equal(cnaStand(node, eintrag({ product: 'node', versions: { version: '26.0.0' } }), '26.13.1'), 'unklar');
+  assert.equal(
+    cnaStand(
+      node,
+      eintrag({ product: 'node', versions: [{ version: '26.0.0', lessThan: '*', status: 'affected', changes: 'x' }] }),
+      '26.13.1',
+    ),
+    'unklar',
+  );
+  assert.equal(cnaStand(node, { containers: { cna: {}, adp: { affected: [] } } }, '26.13.1'), 'unklar');
+});
+
 /** NVD und secdb aus Testdaten: eine Meldung ohne Einordnung bei NVD und ohne Korrektur in der secdb muss anschlagen. */
 function nvdTestdaten(url) {
   if (url.startsWith(CVEORG)) return cveorgTestdaten(url);
@@ -198,6 +256,7 @@ function nvdTestdaten(url) {
         cve('CVE-1999-9011', { text: 'zerox passes the file to poppler unchecked', konfig: false }),
         cve('CVE-1999-9012', { text: 'Poppler through 24.01.0 crashes', konfig: false }),
         cve('CVE-1999-9013', { text: 'Poppler: crafted font', konfig: false }),
+        cve('CVE-1999-9014', { text: 'Poppler: odd record', konfig: false }),
       ],
     };
   return { vulnerabilities: [] };
@@ -215,6 +274,12 @@ function cveorgTestdaten(url) {
     });
   if (id === 'CVE-1999-9013')
     return eintrag({ vendor: 'freedesktop', product: 'poppler', versions: [{ version: '0', lessThan: '24.03.0', status: 'affected' }] });
+  if (id === 'CVE-1999-9014')
+    return {
+      get containers() {
+        throw new TypeError('unerwartete Form');
+      },
+    };
   throw new Error('Abruf gescheitert (503)');
 }
 
@@ -229,8 +294,9 @@ test('Abgleich: bekannter Fall schlägt an, behobene und fremde fallen weg', asy
     'CVE-1999-9003 poppler version',
     'CVE-1999-9010 poppler neu unklar',
     'CVE-1999-9013 poppler neu betroffen',
+    'CVE-1999-9014 poppler neu unklar',
   ]);
-  assert.deepEqual(statistik, { cveorgFehler: 1, verworfen: 2 });
+  assert.deepEqual(statistik, { cveorgFehler: 2, verworfen: 2 });
   const p = funde.find((f) => f.cve === 'CVE-1999-9010');
   assert.equal(p.stufe, 'HIGH');
   assert.deepEqual(p.orte, ['stabil/dms', 'stabil/dms-komplett']);
