@@ -251,9 +251,12 @@ export function cnaStand(programm, eintrag, version) {
   const angaben = [...liste(c.cna?.affected), ...liste(c.adp).flatMap((a) => liste(a?.affected))].filter(
     (a) => a && typeof a === 'object' && (name(a.product) || name(a.packageName)),
   );
-  if (!angaben.length) return 'unklar';
+  if (!angaben.length || !programm.produkt) return 'unklar';
   const produkt = new RegExp(`^(${programm.produkt})$`, 'i');
-  const passend = angaben.filter((a) => produkt.test(name(a.product)) || produkt.test(name(a.packageName)));
+  // packageName darf auch ein Unterpaket sein (poppler-glib, postgresql18-contrib …): Paketnamen aus „pakete“ zählen mit.
+  const paket = programm.pakete ? new RegExp(`^(${programm.pakete})$`, 'i') : null;
+  const passendesPaket = (a) => produkt.test(name(a.packageName)) || Boolean(paket?.test(name(a.packageName)));
+  const passend = angaben.filter((a) => produkt.test(name(a.product)) || passendesPaket(a));
   if (!passend.length) return 'fremd';
   const staende = passend.map((a) => versionStand(a, version));
   if (staende.includes('affected')) return 'betroffen';
@@ -450,6 +453,8 @@ function argumente(argv) {
 export async function main(argv = process.argv.slice(2), hole = holer()) {
   const a = argumente(argv);
   const { programme } = JSON.parse(readFileSync(PROGRAMME, 'utf8'));
+  const ohneProdukt = programme.filter((p) => !p.produkt).map((p) => p.name);
+  if (ohneProdukt.length) throw new Error(`Ohne „produkt“: ${ohneProdukt.join(', ')} – upstream-programme.json prüfen.`);
   if (a.probe) {
     const funde = await abgleich(inventar([PROBE], programme), new Map(), hole);
     const n = funde.filter((f) => f.art === 'version').length;

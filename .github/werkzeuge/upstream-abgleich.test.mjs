@@ -192,6 +192,12 @@ test('CVE-Eintrag: im Zweifel unklar statt nicht betroffen (Prüfung Sicherheit)
   assert.equal(cnaStand(poppler, distro, '26.02.0'), 'betroffen');
   assert.equal(cnaStand(poppler, eintrag({ packageName: 'poppler', defaultStatus: 'affected' }), '26.02.0'), 'betroffen');
   assert.equal(cnaStand(poppler, eintrag({ product: 'Beispiel-Linux 9', packageName: 'evince' }), '26.02.0'), 'fremd');
+  // Unterpaket unter packageName (Paketnamen aus „pakete“), Programm ohne „produkt“ → unklar statt fremd
+  assert.equal(
+    cnaStand(poppler, eintrag({ product: 'Beispiel-Linux 9', packageName: 'poppler-glib', defaultStatus: 'affected' }), '26.02.0'),
+    'betroffen',
+  );
+  assert.equal(cnaStand({ ...poppler, produkt: undefined }, eintrag({ product: 'poppler' }), '26.02.0'), 'unklar');
   // 2. nicht lesbare Versionsangaben (Freitext) → unklar, nicht „nicht betroffen“
   const frei = (text) => eintrag({ vendor: 'freedesktop', product: 'poppler', versions: [{ version: text, status: 'affected' }] });
   assert.equal(cnaStand(poppler, frei('before 26.01.0'), '26.02.0'), 'unklar');
