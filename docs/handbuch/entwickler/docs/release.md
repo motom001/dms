@@ -83,6 +83,7 @@ Dazu kommt bei jedem Bau der Kurz-Hash des Commits (`:sha-…`).
 - *Version vergeben* (`version.yml`) ist der **Notfall-Knopf**: vergibt sofort eine Nummer für alles, was auf `main` gesammelt ist; daraus entstehen Images, Release und `:latest` wie dienstags. Ohne Schnipsel mit `patch`/`minor` passiert nichts.
 - *Handbuch* (`handbuch.yml`) baut von Hand auf `main` und veröffentlicht neu unter `aktuell` – etwa nach einer Störung. Die Version gibt nur an, welche Release-Notizen *Neu in dieser Version* zeigt.
 - *Lockfile erzeugen* (`lockfile.yml`) lässt sich ebenfalls von Hand starten.
+- *Web-Scanner* (`web-scanner.yml`) prüft von Hand ein veröffentlichtes `dms-komplett`, vorgegeben ist `:main` (siehe [Web-Scanner](#web-scanner)).
 - *Release* (`release.yml`) startet außerdem bei einem von Hand gepushten Tag `v*` (legt das Release an) und bei einem von Hand veröffentlichten Release (setzt nur den Text).
 
 ## Qualitätskontrolle: weiche Zeitangaben

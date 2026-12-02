@@ -58,6 +58,7 @@ On top of that, every build gets the short hash of the commit (`:sha-…`).
 - *Version vergeben* (`version.yml`) is the **emergency button**: it immediately assigns a number to everything collected on `main`; images, release and `:latest` follow as on Tuesdays. Without a snippet with `patch`/`minor` nothing happens.
 - *Handbuch* (`handbuch.yml`) builds by hand on `main` and republishes under `aktuell` – for instance after a disruption. The version only states which release notes *Neu in dieser Version* shows.
 - *Lockfile erzeugen* (`lockfile.yml`) can also be started by hand.
+- *Web-Scanner* (`web-scanner.yml`) checks a published `dms-komplett` by hand, `:main` by default (see [Web scanner](#web-scanner)).
 - *Release* (`release.yml`) also starts on a manually pushed tag `v*` (creates the release) and on a manually published release (only sets the text).
 
 ## Quality control: vague time statements { #qualitatskontrolle-weiche-zeitangaben }
