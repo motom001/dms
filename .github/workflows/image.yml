@@ -771,7 +771,10 @@ jobs:
   # Neue Versionsnummer in package.json auf main? Dann gibt es ein Release (#34).
   version:
     needs: pruefen
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    # always() (#1777): „regeln“ läuft nur im Pull Request. Ohne always() gilt ein übersprungener Vorgänger – auch über
+    # „pruefen“ hinweg – als nicht erfüllt, und version, release, latest, stabil und handbuch fielen auf main stumm weg
+    # (so vom 1.12. bis zum 2.12.2026: Versionen 0.344.0 bis 0.348.1 ohne Release).
+    if: always() && needs.pruefen.result == 'success' && github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     # Zeitgrenze (#1369): gewöhnlich 5–12 s.
     timeout-minutes: 5
@@ -1027,7 +1030,7 @@ jobs:
   # Workflows; deshalb trägt das Image oben schon die Versionsnummer.
   release:
     needs: [version, image-zusammen]
-    if: needs.version.outputs.neu == 'true' && needs.image-zusammen.result == 'success'
+    if: always() && needs.version.outputs.neu == 'true' && needs.image-zusammen.result == 'success'
     permissions:
       contents: write
       # Herkunftsnachweis der Anhänge „Bestandteile und Lizenzen“ (#1405)
@@ -1047,7 +1050,7 @@ jobs:
   # Release X.Y.Z existiert.
   latest:
     needs: [version, release]
-    if: needs.release.result == 'success' && needs.version.outputs.neu == 'true'
+    if: always() && needs.release.result == 'success' && needs.version.outputs.neu == 'true'
     runs-on: ubuntu-latest
     # Zeitgrenze: zwei Manifeste umhängen, gewöhnlich unter einer Minute.
     timeout-minutes: 10
@@ -1094,7 +1097,7 @@ jobs:
   # :stabil). „nicht-stabil“ hält auch dann zurück; zurückrollen mit dem Workflow „:stabil zurücksetzen“.
   stabil:
     needs: [version, release]
-    if: needs.release.result == 'success' && needs.version.outputs.sofort == 'true'
+    if: always() && needs.release.result == 'success' && needs.version.outputs.sofort == 'true'
     permissions:
       contents: write
       packages: write
@@ -1109,7 +1112,7 @@ jobs:
   # Handbuch online (#846): nur „aktuell“, veröffentlicht über GitHub Actions.
   handbuch:
     needs: [version, release]
-    if: needs.release.result == 'success'
+    if: always() && needs.release.result == 'success'
     permissions:
       contents: read
       pages: write
