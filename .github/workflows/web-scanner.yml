@@ -152,7 +152,11 @@ jobs:
         run: |
           rm -f "$RUNNER_TEMP/zap/plan.yaml" "$RUNNER_TEMP/sitzung"
           ernst=0
-          node .github/web-scanner/bericht.mjs "$RUNNER_TEMP/zap/bericht/web-scanner.json" --streng >> "$GITHUB_STEP_SUMMARY" || ernst=1
+          # Die Zahl je Stufe auch ins Protokoll (wie in der Zusammenfassung, ohne Einzelheiten).
+          rc=0
+          node .github/web-scanner/bericht.mjs "$RUNNER_TEMP/zap/bericht/web-scanner.json" --streng > "$RUNNER_TEMP/zahlen.md" || rc=$?
+          cat "$RUNNER_TEMP/zahlen.md" | tee -a "$GITHUB_STEP_SUMMARY"
+          [ "$rc" = 0 ] || ernst=1
           if ! curl -fsS --max-time 10 "$DMS_URL/api/gesundheit" >/dev/null; then
             echo "::error title=Web-Scanner::Ablago antwortet nach dem Scan nicht mehr"; docker logs --tail 60 ablago; exit 1
           fi
