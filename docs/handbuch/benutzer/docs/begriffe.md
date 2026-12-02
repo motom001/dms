@@ -478,6 +478,10 @@ Siehe auch: [Tägliche Zusammenfassung](#tagliche-zusammenfassung).
 Eine Gruppe von Benutzern, z. B. „Eltern“. Grundlage für Berechtigungsregeln. Nicht zu verwechseln mit der Systemrolle.  
 Siehe auch: [Systemrolle](#systemrolle).
 
+<a id="selbsttest"></a>**Selbsttest** · ✗ Fachwort · Fortgeschrittene  
+Misst im Expertenmodus der Seite „Text aus PDF und Texterkennung“, wie gut Ablago die eigene Ablage erkennt. Ablago tut je abgelegter Mappe so, als wären ihre Dokumente neue Post, und vergleicht Mappentyp und Felder mit dem Abgelegten. Nur lesen, nur Zahlen, nichts verlässt das Gerät (#1675).  
+Siehe auch: [Trefferquote](#trefferquote), [Expertenmodus](#expertenmodus).
+
 <a id="sonst"></a>**Sonst** · ~ mit Erklärung · Verwaltung  
 Vierter Bereich einer Automatisierung – Karten, die laufen, wenn die Und-Bedingungen nicht zutreffen (dieselben Karten wie bei Dann). Je Lauf läuft entweder Dann oder Sonst.  
 Siehe auch: [Werkbank-Karte](#werkbank-karte), [Automatisierungsvorlage](#automatisierungsvorlage).
@@ -507,6 +511,10 @@ Prüft, welche Rechte ein bestimmter Benutzer am Ende hat.
 
 <a id="texterkennung"></a>**Texterkennung** · ~ mit Erklärung · Verwaltung  
 Erkennt Text in Bildern und gescannten PDFs, damit er durchsuchbar wird.
+
+<a id="trefferquote"></a>**Trefferquote** · ~ mit Erklärung · Verwaltung  
+Wie oft Ablagos Vorschläge beim Zuordnen von Post gepasst haben – Mappentyp, Mappe und Felder, die letzten 30 Tage. Grundlage ist das Korrektur-Protokoll, das nur Namen von Mappentypen und Feldern speichert, keine Werte (#1676).  
+Siehe auch: [Selbsttest](#selbsttest).
 
 <a id="tagliche-zusammenfassung"></a>**Tägliche Zusammenfassung** · ✓ Alltagswort · alle  
 Eine E-Mail, die einmal am Tag die offenen Aufgaben eines Benutzers auflistet – nur, wenn er welche hat und nicht abwesend ist. Wer verwaltet, schaltet sie unter Werkbank → Einstellungen → Benachrichtigungen und Aufgaben ein; Uhrzeit und Wochentage wählt jeder unter Mein Konto.  
@@ -829,6 +837,7 @@ Wer Oberfläche, Handbuch, Hilfetexte oder Release-Notizen schreibt, verwendet d
 | Register | Tab, Reiter | `Register` |
 | Rolle | Gruppe, Weitere Rollen | `rolle (Systemtyp), Benutzer.rollen` |
 | Rundgang | Tour, Onboarding, Tutorial | `Rundgang, rundgaenge.yaml` |
+| Selbsttest | – | `Selbsttest` |
 | Sicherung | Backup (in der Oberfläche) | – |
 | Sonst | Else-Zweig, Andernfalls | `sonst` |
 | Standardwert | Defaultwert | – |
@@ -843,6 +852,7 @@ Wer Oberfläche, Handbuch, Hilfetexte oder Release-Notizen schreibt, verwendet d
 | Texterkennung | OCR (in der Oberfläche) | `OcrStand` |
 | Tipp | Hinweis (für Tipps), Hilfe-Tipp | `Tipp, tipps.yaml` |
 | Trefferliste | – | `Trefferliste` |
+| Trefferquote | – | `Korrekturen` |
 | Tägliche Zusammenfassung | Übersicht per E-Mail, Digest | – |
 | Umbau | Migration (ist die Datenbank), Umzug (ist eine neue Paket-Id) | `umbau, shared/src/umbau.ts` |
 | Unteransicht | Untersicht | – |

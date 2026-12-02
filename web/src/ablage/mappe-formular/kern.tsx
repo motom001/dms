@@ -2,6 +2,7 @@ import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'rea
 import { abschnittEinstellung, abschnittId, ausgeblendeteFelder, gruppiere } from '../../../../shared/src/darstellung';
 import { type Anzeigestand } from '../../../../shared/src/anzeige';
 import { ausDokumentKnopf } from '../../../../shared/src/erkennung';
+import type { Sicherheit } from '../../../../shared/src/erkennung';
 import { mitNotizen, startRegister, type AnsichtsRegister } from '../../../../shared/src/mappenansicht';
 import {
   darfLoeschen,
@@ -152,9 +153,11 @@ function useAusDokument() {
   const angelegtAus = useRef(new Map<string, string>());
   /** Felder, deren Wert vom Dokument kam – gezogen, angeklickt oder markiert (#1681: daraus lernt die Erkennung). */
   const vomDokument = useRef(new Set<string>());
+  /** Zurückgenommene Vorschläge mit ihrer Stufe (#1676: im Korrektur-Protokoll „abgelehnt“). */
+  const abgelehnt = useRef(new Map<string, Sicherheit>());
   return {
     ...{ adOffen, setAdOffen, vorschlaege, setVorschlaege, adNeu, setAdNeu, adMeldung, setAdMeldung },
-    ...{ adPositionen, setAdPositionen, adDazu, setAdDazu, angelegtAus, vomDokument, adAngebote, setAdAngebote },
+    ...{ adPositionen, setAdPositionen, adDazu, setAdDazu, angelegtAus, vomDokument, abgelehnt, adAngebote, setAdAngebote },
   };
 }
 

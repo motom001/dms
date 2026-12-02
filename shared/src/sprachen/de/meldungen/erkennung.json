@@ -67,5 +67,10 @@
   "erkennung.ausgehend-an": "Gegenseite eines ausgehenden Belegs",
   "erkennung.schwelle-ungueltig": "Die Schwelle muss zwischen {min} und {max} Prozent liegen.",
   "erkennung.gelernt": "gelernt aus einer Korrektur vom {datum}: steht hinter „{kennwort}“",
-  "erkennung.gelernt-gibt-es-nicht": "Diesen gelernten Eintrag gibt es nicht (mehr)."
+  "erkennung.gelernt-gibt-es-nicht": "Diesen gelernten Eintrag gibt es nicht (mehr).",
+  "erkennung.selbsttest-titel": "Selbsttest der Erkennung",
+  "erkennung.selbsttest-phase": "Mappen prüfen",
+  "erkennung.selbsttest-einheit": "Mappen",
+  "erkennung.selbsttest-ki-ohne-paket": "Mit Sprachmodell geht der Selbsttest nur, wenn unter „Aus Dokument ausfüllen“ ein Paket gewählt ist.",
+  "erkennung.selbsttest-ohne-einstellungen": "Der Selbsttest braucht die Einstellungen der Ablage – sie sind gerade nicht erreichbar."
 }

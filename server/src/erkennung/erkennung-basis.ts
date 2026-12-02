@@ -9,6 +9,7 @@ import type { DokumenteDienst, DokumentArchivfassung } from '../dokumente';
 import type { SucheDienst } from '../suche';
 import type { Repo } from '../repo';
 import type { Einstellungen } from '../einstellungen/einstellungen';
+import type { Auftrag, Fortschritt, PhasenPlan } from '../../../shared/src/auftrag';
 import {
   type ErkennAnbieter,
   type EngineWahl,
@@ -39,6 +40,17 @@ import { merkmalFeld, istEigeneOrganisation } from '../../../shared/src/organisa
 import { ohneErkennung } from '../../../shared/src/anlagen';
 import { liesSchwelle, SCHWELLE_MAX, SCHWELLE_MIN } from '../../../shared/src/klassifizierung';
 
+/** Aufträge im Hintergrund für den Selbsttest (#1675; prozesse/auftrag.ts). */
+export interface SelbsttestAuftraege {
+  starte(
+    art: string,
+    titel: string,
+    arbeit: (fortschritt: Fortschritt, signal?: AbortSignal) => Promise<unknown>,
+    phasen?: PhasenPlan[],
+    opt?: { abbrechbar?: boolean },
+  ): Auftrag;
+}
+
 /**
  * Was Erkennung und Klassifizierung vom Dienst brauchen (#1278, Schritt 5b: schmaler Anschluss statt der ganzen Klasse `Dienst`): der Dienst bindet die Erkennung ein, sie
  * bekommt ihn herein.
@@ -56,6 +68,8 @@ export interface ErkennungDienst {
   readonly dokumente: Pick<DokumenteDienst, 'textAusDatei'>;
   readonly dokumentArchiv: Pick<DokumentArchivfassung, 'wortpositionen'>;
   readonly suche: Pick<SucheDienst, 'aehnlicheTypen' | 'typAnzahlen' | 'gleichbedeutendeWoerter'>;
+  /** Selbsttest (#1675) als Auftrag im Hintergrund. */
+  readonly auftraege: SelbsttestAuftraege;
 }
 
 export abstract class ErkennungBasis {

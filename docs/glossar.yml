@@ -892,6 +892,20 @@ begriffe:
     nicht_verwenden: [Erweiterte Ansicht]
     verwandt: [Paket, Paketkatalog]
     code: useExperteOffen
+  - begriff: Selbsttest
+    bereich: werkbank
+    beschreibung: Misst im Expertenmodus der Seite „Text aus PDF und Texterkennung“, wie gut Ablago die eigene Ablage erkennt. Ablago tut je abgelegter Mappe so, als wären ihre Dokumente neue Post, und vergleicht Mappentyp und Felder mit dem Abgelegten. Nur lesen, nur Zahlen, nichts verlässt das Gerät (#1675).
+    einsteiger: fachwort
+    begegnet: fortgeschritten
+    verwandt: [Trefferquote, Expertenmodus]
+    code: Selbsttest
+  - begriff: Trefferquote
+    bereich: werkbank
+    beschreibung: Wie oft Ablagos Vorschläge beim Zuordnen von Post gepasst haben – Mappentyp, Mappe und Felder, die letzten 30 Tage. Grundlage ist das Korrektur-Protokoll, das nur Namen von Mappentypen und Feldern speichert, keine Werte (#1676).
+    einsteiger: erklaeren
+    begegnet: admin
+    verwandt: [Selbsttest]
+    code: Korrekturen
   - begriff: Paket-Läufer
     bereich: werkbank
     beschreibung: Der Teil von Ablago, der den Code von Paketen ausführt – abgeschottet in einem eigenen Prozess, mit Grenzen für Speicher und Zeit und nur mit den Rechten, die die Verwaltung bei der Installation bestätigt hat. Netzwerk und Internet erreicht der Code nur unter den Adressen, die das Paket nennt – die Vorschau zeigt das als „kein Zugriff auf Netzwerk und Internet“ oder „Zugriff auf Netzwerk/Internet nur zu …“. Seinen Stand zeigt Werkbank → Pakete → Paket im Abschnitt „Paket-Läufer“.

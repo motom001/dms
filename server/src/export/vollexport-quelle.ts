@@ -132,6 +132,8 @@ export interface ExportQuelle {
   entdecken?(): Promise<unknown>;
   /** Aus Korrekturen Gelerntes (#1681) als struktur/gelerntes.json; fehlt bei Auskunft und persönlichem Export. */
   gelerntes?(): Promise<unknown[]>;
+  /** Korrektur-Protokoll (#1676) als struktur/korrekturen.json; fehlt bei Auskunft und persönlichem Export. */
+  korrekturen?(): Promise<unknown[]>;
   /** Fassungen der Werkbank (#1006) samt Löschvermerken; fehlt bei Auskunft und persönlichem Export. */
   fassungen?(): Promise<unknown[]>;
   mappen(typId: string): Promise<Mappe[]>;

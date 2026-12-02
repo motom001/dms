@@ -118,6 +118,8 @@ const OHNE_TUER = {
     gelerntes
     klassifizierung
     klassifizierung-wege
+    korrekturen
+    selbsttest
     vorberechnung
   `),
   export: namen(`

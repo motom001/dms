@@ -10,6 +10,8 @@ import { PauseHinweis, Warteschlange, zahl } from './texterkennung/teile';
 import { Auftraege } from './texterkennung/Auftraege';
 import { Zeitgrenze } from './texterkennung/Zeitgrenze';
 import { Gelerntes } from './texterkennung/Gelerntes';
+import { Selbsttest } from './texterkennung/Selbsttest';
+import { Trefferquote } from './texterkennung/Trefferquote';
 import { Schwelle } from './texterkennung/Schwelle';
 import type { TexterkennungZustand } from './texterkennung/zustand';
 import { KnopfLink } from '../bausteine';
@@ -97,6 +99,12 @@ export function TexterkennungPanel({
 
       {/* Gelerntes (#1681): aus Korrekturen gelernt – ansehen und löschen. */}
       <Gelerntes />
+
+      {/* Korrektur-Protokoll (#1676): Trefferquote der letzten 30 Tage beim Zuordnen von Post. */}
+      <Trefferquote />
+
+      {/* Selbsttest (#1675): Erkennung an der eigenen Ablage messen – nur lesen, nur Zahlen. */}
+      <Selbsttest />
     </>
   );
 }

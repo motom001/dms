@@ -144,6 +144,34 @@ Ablago lernt aus Korrekturen – immer, ohne Schalter, aber nachvollziehbar und 
 
 Unter **Gelerntes** auf dieser Seite steht alles je Absender: was gelernt wurde, wann, von wem und aus welcher Mappe, Zurückgenommenes mit Datum. Ein Filter sucht nach Absender, Mappentyp oder Wort. **Löschen** entfernt einen Eintrag, **Alles für diesen Absender vergessen** alle eines Absenders. Gelerntes enthält keine Inhalte aus Dokumenten außer dem Wort vor einem Wert. Es ist in der [Sicherung](sicherung.md) und im [Vollexport](export.md) (`struktur/gelerntes.json`).
 
+## Trefferquote { #trefferquote }
+
+Beim Zuordnen von Post hält Ablago fest, was es vorgeschlagen hat und was gewählt wurde (Korrektur-Protokoll):
+
+- **Mappentyp:** der Vorschlag von *Wohin gehört das?* mit seiner Stufe (*sicher*, *wahrscheinlich* oder kein Vorschlag) und dem Weg, der am stärksten dafür sprach – und der gewählte Typ.
+- **Mappe:** die vorgeschlagene Zielmappe und die gewählte, und ob die Mappe neu angelegt wurde.
+- **Felder** einer neuen Mappe: je Vorschlag aus *Aus Dokument ausfüllen*, ob er **übernommen**, **geändert** oder **abgelehnt** (zurückgenommen) wurde.
+
+Unter **Trefferquote** auf dieser Seite steht daraus, wie oft die Vorschläge in den **letzten 30 Tagen** gepasst haben – insgesamt, je Stufe, je Weg, je Mappentyp und je Feld. So sieht man, ob *sicher* wirklich sicher ist und welcher Mappentyp oder welches Feld Hilfe braucht (oft ein besserer Satz unter *Woran man ihn erkennt*). Automatische Zuordnungen und *Alles erledigen* zählen nicht mit – dort hat niemand gewählt.
+
+Das Protokoll speichert **nur Kennungen** (Mappentyp, Mappe, Feld), die Stufe und das Ergebnis – **keine Werte aus Dokumenten**. Es bleibt höchstens **zwölf Monate**, steht in der [Sicherung](sicherung.md) und im [Vollexport](export.md) (`struktur/korrekturen.json`) und lässt sich mit **Protokoll löschen** leeren. Gelerntes bleibt davon unberührt.
+
+## Expertenmodus: Selbsttest { #selbsttest }
+
+Wie gut erkennt Ablago **die eigene Ablage**? Erfundene Prüfsätze zeigen vor allem, ob sich etwas verschlechtert – wie gut es im echten Leben ist, zeigen erst die eigenen Mappen. Der **Selbsttest** misst das:
+
+1. Ablago nimmt die abgelegten Mappen mit Dokumenten – eine **Stichprobe** von 200 (bei jedem Lauf dieselben, damit sich Läufe vergleichen lassen) oder **alle** – und tut je Mappe so, als wären ihre Dokumente neue Post: *Wohin gehört das?* und *Aus Dokument ausfüllen* für den abgelegten Mappentyp.
+2. Verglichen wird mit dem, was abgelegt ist. **Die Mappe selbst zählt dabei nicht als Beispiel** – weder beim Wiederfinden, bei der Ähnlichkeit, beim Absender, beim Gelernten noch bei der Zahl der Mappen ihres Typs.
+3. Es läuft als Auftrag im Hintergrund und lässt sich **abbrechen**. Es wird **nur gelesen**: keine Mappe, kein Gelerntes, nichts an der Post ändert sich.
+
+Das Ergebnis zeigt oben die Zahlen: wie oft der richtige Mappentyp **vorn** steht, wie oft unter den **ersten drei** und – am wichtigsten – **„sicher, aber falsch“**: Ablago war *sicher* und lag trotzdem daneben. Das ist die Stelle, an der man sich auf Ablago verlässt. Darunter stehen die Zahlen je Mappentyp, die häufigsten **Verwechslungen**, je Feld *richtig*, *falsch* und *fehlt* und die **Fehlgriffe** mit Link zur Mappe (nur Mappen, die du lesen darfst).
+
+**Schwelle:** Liegt „sicher, aber falsch“ über 1 %, schlägt der Selbsttest eine höhere [Schwelle](#schwelle) vor, bei der es darunter läge – und sagt dazu, wie viele Dokumente dann noch einen Vorschlag bekämen. **Schwelle auf … setzen** übernimmt sie; zurück geht es jederzeit mit *Zurück zur Vorgabe*.
+
+**Nichts verlässt das Gerät.** Ohne Haken bei **Mit Sprachmodell** misst Ablago nur, was es selbst kann – auch wenn ein Sprachmodell gewählt ist. Mit Haken gelten dieselben Regeln wie bei neuer Post: Ein Paket mit Internet bekommt den Text nur mit bestätigtem Datenabfluss und nur aus Mappentypen, die für KI-Dienste zugelassen sind. Ablago sendet keine Zahlen irgendwohin. **Zahlen kopieren** legt nur die Zahlen in die Zwischenablage – ohne Titel oder Inhalte; eigene Mappentypen und Felder stehen dort nur nummeriert („eigener Typ 1“), weil ihre Namen Persönliches verraten können. So lassen sie sich in einem Issue teilen.
+
+Gespeichert wird nur das letzte Ergebnis, mit Kennungen und Zahlen; **Ergebnis löschen** entfernt es.
+
 ## Aufträge
 
 Unter **Aufträge** siehst du in einer Liste mit fester Höhe die Dokumente je Stand (*Fehler*, *wartet*, *läuft*, *wartet auf Texterkennung*, *ausgelassen*, *fertig*) – mit Mappe (als Link), Größe, Zeitpunkt und dem **Grund** bei Fehlern oder ausgelassenen Dokumenten.
