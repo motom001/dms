@@ -107,6 +107,8 @@ function vollexportStartenRouten(k: RoutenKontext): Route[] {
           organisation: () => dienst.organisation.einstellung(),
           // Aus Korrekturen Gelerntes (#1681) als struktur/gelerntes.json.
           gelerntes: () => dienst.erkennung.gelerntes.alle(),
+          // Korrektur-Protokoll (#1676) als struktur/korrekturen.json.
+          korrekturen: () => dienst.erkennung.korrekturen.alle(),
           // Rundgänge und Tipps der Werkbank (#941, #942) als struktur/entdecken.json.
           entdecken: async () => (await dienst.kern.einstellungen?.lies(WERKBANK_EINSTELLUNG)) ?? null,
         });

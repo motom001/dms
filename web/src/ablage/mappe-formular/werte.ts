@@ -1,5 +1,6 @@
 import { istLeer, type Mappentyp, type Wert } from '../../../../shared/src/model';
 import type { Sicherheit } from '../../../../shared/src/erkennung';
+import type { Weg } from '../../../../shared/src/klassifizierung';
 import { ersteId } from '../../../../shared/src/folgtaus';
 import type { TypVorschlaege } from '../../api/werkbank';
 import { ausRoh, standardRoh, zuRoh, type Roh, type RohWerte } from '../../werte';
@@ -109,5 +110,5 @@ export interface ZuordnenNachher {
   aufloesen?: boolean;
   /** Original-E-Mail (#999): false = bleibt in der Post. */ originalEmail?: false;
   /** Was „Wohin gehört das?“ vorgeschlagen hat (#1681) – fehlt, wenn es nichts geliefert hat. */
-  vorgeschlagen?: { typId: string | null; sicherheit: number };
+  vorgeschlagen?: { typId: string | null; sicherheit: number; weg?: Weg };
 }

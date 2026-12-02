@@ -16,6 +16,8 @@ import type { Repo } from '../repo';
 import type { Einstellungen } from '../einstellungen/einstellungen';
 import { Klassifizierung } from './klassifizierung';
 import { Gelerntes } from './gelerntes';
+import { Korrekturen } from './korrekturen';
+import { Selbsttest } from './selbsttest';
 import {
   type ErkennAnbieter,
   type PostErkennung,
@@ -74,6 +76,19 @@ export class Erkennung extends ErkennungPost {
     this.codes = new DokumentCodes(d, repo, () => this.standard());
     // Mappentyp am Code (#1728): Codes nach der Vorberechnung rechnen sie neu.
     this.codes.gelesen = (mappe) => void this.vorberechnung.nachCodes(mappe);
+    this.korrekturen = new Korrekturen(einst, repo, () => this.schwelle());
+    this.selbsttest = new Selbsttest(
+      d,
+      {
+        klassifiziere: (e, z, o) => this.klassifizierung.klassifiziere(e, z, o),
+        fuerTyp: (typId, e, z, zusatz) => this.fuerTyp(typId, e, z, zusatz),
+        schwelle: () => this.schwelle(),
+        standard: () => this.standard(),
+      },
+      repo,
+      einst,
+      () => d.auftraege,
+    );
   }
 
   /** „Wohin gehört das?“ mehrstufig (#939): Pakete mit dms:klassifizieren, Kern-Erkennung und Abgleich. */
@@ -86,6 +101,10 @@ export class Erkennung extends ErkennungPost {
   readonly erledigen: Erledigen;
   /** Codes auf Dokumenten (#1723): von einem Paket mit dms:codes gelesen, für Felder mit der Erkennungsart „code“. */
   readonly codes: DokumentCodes;
+  /** Korrektur-Protokoll (#1676): „vorgeschlagen → gewählt“ beim Zuordnen, Trefferquote der letzten 30 Tage. */
+  readonly korrekturen: Korrekturen;
+  /** Selbsttest (#1675): Erkennung an der eigenen Ablage messen – nur lesen, nur Zahlen. */
+  readonly selbsttest: Selbsttest;
 
   /** Wird gesetzt, sobald der Paket-Läufer läuft (index.ts). */
   anbieter?: ErkennAnbieter;
@@ -187,7 +206,16 @@ export class Erkennung extends ErkennungPost {
    * dürfen). Verweisfelder: vorhandene Mappe des Zieltyps, die sich im Text wiederfindet – sonst ein Vorschlag
    * „neu anlegen“. Jede Antwort geht durch die Prüfung gegen die Feldtypen; nichts wird gespeichert.
    */
-  async fuerTyp(typId: string, eingabe: unknown, z?: Zugriff, zusatz?: { erechnung?: ERechnung | null }): Promise<TypVorschlaege> {
+  async fuerTyp(
+    typId: string,
+    eingabe: unknown,
+    z?: Zugriff,
+    /**
+     * `ohne` und `eingebaut` für den Selbsttest (#1675): Gelerntes aus dieser Mappe zählt nicht; nur die eingebaute
+     * Erkennung, auch wenn ein Paket gewählt ist.
+     */
+    zusatz?: { erechnung?: ERechnung | null; ohne?: string; eingebaut?: boolean },
+  ): Promise<TypVorschlaege> {
     const e = (eingabe ?? {}) as { text?: unknown; dokumente?: unknown; mappe?: unknown; positionen?: unknown };
     const { typ, mappe } = await this.typFuer(typId, typeof e.mappe === 'string' && e.mappe ? e.mappe : undefined, z);
     const teile: string[] = [];
@@ -227,7 +255,7 @@ export class Erkennung extends ErkennungPost {
     let hinweis: string | undefined;
     let ausPaket: Record<string, unknown> | null = null;
     let gekuerzt = false;
-    const wahl = text.trim() ? await this.wahlFuer(typ.id) : { engine: ENGINE_EINGEBAUT, abfluss: false };
+    const wahl = text.trim() && !zusatz?.eingebaut ? await this.wahlFuer(typ.id) : { engine: ENGINE_EINGEBAUT, abfluss: false };
     if (wahl.engine !== ENGINE_EINGEBAUT) {
       const p = this.anbieter?.pakete().find((x) => x.id === wahl.engine);
       const gesperrt = p ? await this.d.ki.kiSperreFuer(p.id) : () => false;
@@ -299,7 +327,7 @@ export class Erkennung extends ErkennungPost {
     }
     if (aussteller && !roh.von) hinweis = [hinweis, t('meldungen.erkennung.ausgehend-allgemein')].filter(Boolean).join(' ');
     // Gelernt aus Korrekturen (#1681): der Wert hinter dem Kennwort dieses Absenders geht vor – mit Hinweis.
-    for (const [k, v] of Object.entries(await this.gelerntes.feldVorschlaege([...quellMappen], typ, text)))
+    for (const [k, v] of Object.entries(await this.gelerntes.feldVorschlaege([...quellMappen], typ, text, zusatz?.ohne)))
       if (!ausER[k]) {
         roh[k] = { wert: v.wert, sicherheit: 'hoch', fundstelle: v.fundstelle };
         hinweise.set(k, v.hinweis);

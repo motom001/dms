@@ -108,3 +108,12 @@
   handbuch: benutzer/hausautomatisierung/#ablago-system
   fuer: verwalten
   ab_version: 0.349.0
+# Selbsttest (#1675) und Trefferquote (#1676): wie gut die Erkennung mit den eigenen Dokumenten ist.
+- schluessel: trefferquote
+  bereich: verwalten
+  ziel: werkbank.erkennung.trefferquote
+  fuer: verwalten
+- schluessel: selbsttest
+  bereich: verwalten
+  ziel: werkbank.erkennung.selbsttest
+  fuer: verwalten

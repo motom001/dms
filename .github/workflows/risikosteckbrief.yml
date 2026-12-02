@@ -1,7 +1,7 @@
 name: Risikosteckbrief
 
 # Risikosteckbrief der Abhängigkeiten einmal im Quartal, halb automatisch (#1469, Vorlage #1413): Bestandteile des
-# letzten Releases (ablago-bestandteile.csv, #1412) gegen npm-Registry, OSV, OpenSSF-Scorecard, Alpine,
+# neuesten Releases (ablago-bestandteile.csv, #1412; nicht `:stabil`, das GitHub als „Latest“ führt, #1819) gegen npm-Registry, OSV, OpenSSF-Scorecard, Alpine,
 # release-monitoring.org, Debian und endoflife.date. Ergebnis ist ein Entwurf im Issue „Risikosteckbrief Qn/JJJJ“;
 # bewerten von Hand (Sicherheit prüft, Thomas entscheidet), Ablauf im Entwicklerhandbuch unter „Abhängigkeiten“.
 # Ob eine Meldung unsere Version betrifft, steht nicht im Issue (öffentlich), sondern im Sicherheits-Reiter (#1417).
@@ -69,9 +69,15 @@ jobs:
             id=$(gh api "repos/$REPO/releases/tags/$1" --jq '.assets[] | select(.name == "ablago-bestandteile.csv") | .id')
             [ -n "$id" ] && gh api -H 'Accept: application/octet-stream' "repos/$REPO/releases/assets/$id" > "$2"
           }
-          tag=$(gh api "repos/$REPO/releases/latest" --jq .tag_name)
+          # Grundlage: das neueste Release (höchste Version, ohne Entwürfe und Vorabversionen), #1819. Das GitHub-„Latest“
+          # ist `:stabil` und steht nur in der Kopfzeile.
+          tag=$(gh api "repos/$REPO/releases?per_page=100" \
+            --jq '[.[] | select((.draft or .prerelease) | not) | .tag_name | select(test("^v[0-9]+\\.[0-9]+\\.[0-9]+$"))]
+                  | sort_by(ltrimstr("v") | split(".") | map(tonumber)) | last // empty')
+          [ -n "$tag" ] || { echo "::error title=Risikosteckbrief::kein Release gefunden"; exit 1; }
           csv "$tag" "$RUNNER_TEMP/release.csv" || { echo "::error title=Risikosteckbrief::$tag hat keine Liste der Bestandteile"; exit 1; }
-          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          stabil=$(gh api "repos/$REPO/releases/latest" --jq .tag_name)
+          { echo "tag=$tag"; echo "stabil-tag=$stabil"; } >> "$GITHUB_OUTPUT"
           # Vergleich: das neueste Release, das mindestens 80 Tage alt ist und eine Liste hat (ältere ohne Liste: kein Vergleich).
           grenze=$(date -u -d '80 days ago' +%Y-%m-%dT%H:%M:%SZ)
           for seite in 1 2 3; do
@@ -85,6 +91,7 @@ jobs:
       - name: Steckbrief erstellen
         env:
           TAG: ${{ steps.listen.outputs.tag }}
+          STABIL_TAG: ${{ steps.listen.outputs.stabil-tag }}
           VORHER_TAG: ${{ steps.listen.outputs.vorher-tag }}
           VORHER_DATUM: ${{ steps.listen.outputs.vorher-datum }}
         run: |
@@ -92,8 +99,8 @@ jobs:
           aus="$RUNNER_TEMP/aus"; mkdir -p "$aus"
           vorher=()
           if [ -n "$VORHER_TAG" ]; then vorher=(--vorher-csv "$RUNNER_TEMP/vorher.csv" --vorher-tag "$VORHER_TAG" --vorher-datum "$VORHER_DATUM"); fi
-          node .github/werkzeuge/risikosteckbrief.mjs --csv "$RUNNER_TEMP/release.csv" --tag "$TAG" "${vorher[@]}" --aus "$aus/steckbrief.md"
-          echo "Steckbrief aus $TAG${VORHER_TAG:+ (Vergleich $VORHER_TAG)}." >> "$GITHUB_STEP_SUMMARY"
+          node .github/werkzeuge/risikosteckbrief.mjs --csv "$RUNNER_TEMP/release.csv" --tag "$TAG" --stabil-tag "$STABIL_TAG" "${vorher[@]}" --aus "$aus/steckbrief.md"
+          echo "Steckbrief aus $TAG (:stabil $STABIL_TAG)${VORHER_TAG:+ (Vergleich $VORHER_TAG)}." >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: risikosteckbrief

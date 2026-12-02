@@ -2,6 +2,9 @@
 import { messung } from '../messung';
 import type { Meintest, Wortgruppe } from '../../../shared/src/suche';
 import type { GelerntFuerWerkbank } from '../../../shared/src/gelerntes';
+import type { Trefferquote } from '../../../shared/src/korrekturen';
+import type { SelbsttestErgebnis, SelbsttestUmfang } from '../../../shared/src/selbsttest';
+import type { Auftrag } from '../../../shared/src/auftrag';
 import type { Dokument, OcrStandArt } from '../../../shared/src/model';
 import type { KiUebersicht } from '../../../shared/src/pakete';
 import type { FrageZeile, FragenGrenzen, VerlaufEintrag } from '../../../shared/src/fragen';
@@ -187,6 +190,14 @@ export const sucheApi = {
   gelerntLoeschen: (id: string) => anfrage<{ geloescht: number }>('DELETE', `/api/werkbank/erkennung/gelerntes/${encodeURIComponent(id)}`),
   gelerntVergessen: (absender: string) =>
     anfrage<{ geloescht: number }>('DELETE', `/api/werkbank/erkennung/gelerntes/absender/${encodeURIComponent(absender)}`),
+  /** Selbsttest (#1675): letztes Ergebnis (Fehlgriffe mit Titeln, nur lesbare), starten, löschen. */
+  selbsttest: () => anfrage<(SelbsttestErgebnis & { titel: Record<string, string> }) | null>('GET', '/api/werkbank/erkennung/selbsttest'),
+  selbsttestStarten: (umfang: SelbsttestUmfang, ki: boolean) =>
+    anfrage<Auftrag>('POST', '/api/werkbank/erkennung/selbsttest', { umfang, ...(ki ? { ki: true } : {}) }),
+  selbsttestLoeschen: () => anfrage<{ geloescht: boolean }>('DELETE', '/api/werkbank/erkennung/selbsttest'),
+  /** Korrektur-Protokoll (#1676): Trefferquote der letzten 30 Tage; alles löschen. */
+  korrekturen: () => anfrage<Trefferquote>('GET', '/api/werkbank/erkennung/korrekturen'),
+  korrekturenLoeschen: () => anfrage<{ geloescht: number }>('DELETE', '/api/werkbank/erkennung/korrekturen'),
   /* „Frag deine Ablage“ (#444) */
   fragenVerfuegbar: () => anfrage<{ verfuegbar: boolean; paket: string | null }>('GET', '/api/fragen'),
   fragenStand: () => anfrage<FragenStand>('GET', '/api/werkbank/fragen'),

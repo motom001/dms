@@ -6,6 +6,13 @@ import { MAX_DATEIGROESSE, POST_KANAL } from '../../../shared/src/model';
 import { ok, b, quelle, ich } from '../http/routen-hilfen';
 import type { RoutenKontext } from '../http/routen-kontext';
 import type { Route } from '../http/routen-typen';
+import { leise } from '../protokoll/protokoll';
+
+/** Wie `leise`, liefert danach null (Korrektur-Protokoll #1676: Ohne „vorher“ zählt nur, was die Oberfläche schickt). */
+const leiseNull = (grund: string) => (e: unknown) => {
+  leise(grund, 'ablage')(e);
+  return null;
+};
 
 /** Post (#192) anlegen und fotografieren (#490). */
 export function mappenPostRouten(k: RoutenKontext): Route[] {
@@ -91,8 +98,11 @@ export function zuordnenRouten(k: RoutenKontext): Route[] {
       handler: async (a) => {
         // Aus Korrekturen lernen (#1681): den Absender vor dem Zuordnen lesen – danach ist die Post womöglich aufgelöst.
         const absender = await dienst.erkennung.gelerntes.absenderVon(a.params.id).catch(() => null);
+        // Korrektur-Protokoll (#1676): vorgeschlagene Zielmappe und vorberechneter Typ – ebenfalls vor dem Zuordnen.
+        const vorher = await dienst.erkennung.korrekturen.vorher(a.params.id).catch(leiseNull('Korrektur-Protokoll: vorher'));
         const r = await dienst.post.ordneZu(a.params.id, b(a), ich(a).id, await zg(a), undefined, quelle(a));
         await dienst.erkennung.gelerntes.lerneAusZuordnen(absender, a.params.id, b(a), ich(a).id).catch(() => undefined);
+        await dienst.erkennung.korrekturen.merke(vorher, b(a), ich(a).id).catch(leise('Korrektur-Protokoll: merken', 'ablage'));
         return ok(r);
       },
     },

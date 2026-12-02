@@ -79,6 +79,7 @@ Code, Oberfläche und Handbuch von Ablago benutzen dieselben deutschen Wörter. 
 | Register | `Register` | Tab |
 | Rolle | `rolle (Systemtyp)`, `Benutzer.rollen` | Role |
 | Rundgang | `Rundgang`, `rundgaenge.yaml` | Tour |
+| Selbsttest | `Selbsttest` | Self-test |
 | Sonst | `sonst` | Otherwise |
 | Stichtag | `stichtag` | Reference date |
 | Stufe | `STUFEN`, `Vorlage` | Level |
@@ -90,6 +91,7 @@ Code, Oberfläche und Handbuch von Ablago benutzen dieselben deutschen Wörter. 
 | Texterkennung | `OcrStand` | Text recognition |
 | Tipp | `Tipp`, `tipps.yaml` | Tip |
 | Trefferliste | `Trefferliste` | Result list |
+| Trefferquote | `Korrekturen` | Hit rate |
 | Umbau | `umbau`, `shared/src/umbau.ts` | Conversion |
 | Verbleib Originaldokumente | `verbleib_original` | Whereabouts of original documents |
 | Verlauf | `paket_verlauf`, `PaketVerlauf` | Activity |

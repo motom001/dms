@@ -595,6 +595,8 @@ export class SucheDienst {
     typen: ReadonlySet<string>,
     anzahl: number,
     ms: number,
+    /** Selbsttest (#1675): diese Mappe nicht als ähnliche zählen. */
+    ohne?: string,
   ): Promise<Array<{ typ: string; aehnlichkeit: number }> | null> {
     if (this.vektorAnbieter?.paket() !== paket || text.trim().length < 3 || !typen.size) return null;
     const start = Date.now();
@@ -617,7 +619,9 @@ export class SucheDienst {
     );
     const ids = [...new Set(roh.map((x) => x.mappeId))];
     const [person, paketDarf, bezuege] = await Promise.all([this.lesbare(z, ids), this.lesbare(zp, ids), this.repo.bezuege(ids)]);
-    const ok = roh.filter((x) => person.has(x.mappeId) && paketDarf.has(x.mappeId) && typen.has(bezuege.get(x.mappeId)?.typId ?? ''));
+    const ok = roh.filter(
+      (x) => x.mappeId !== ohne && person.has(x.mappeId) && paketDarf.has(x.mappeId) && typen.has(bezuege.get(x.mappeId)?.typId ?? ''),
+    );
     return jeMappe(ok, anzahl).map((x) => ({ typ: bezuege.get(x.mappeId)!.typId, aehnlichkeit: Math.round(x.aehnlichkeit * 100) / 100 }));
   }
 

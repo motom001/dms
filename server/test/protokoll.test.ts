@@ -226,9 +226,34 @@ describe('Versionsübersicht', () => {
       url.endsWith('/releases/latest')
         ? { tag_name: 'v0.1.0', published_at: '2026-10-29T10:00:00Z', target_commitish: 'ccccccc3333333' }
         : abruf(url);
-    const m = (await versionsabgleich(u, {}, vorStabil)).find((x) => x.komponente === 'Ablago')!;
+    const uMain = { ...u, dms: { ...u.dms, version: `${u.dms.version}+aaaaaaa` } };
+    const m = (await versionsabgleich(uMain, {}, vorStabil)).find((x) => x.komponente === 'Ablago')!;
     assert.equal(m.status, 'aktuell');
     assert.match(m.hinweis!, /Auf main gibt es 3 neuere Änderungen, die noch in keiner stabilen Version sind/);
+    // Ein Release über der stabilen Version (`:latest`, #1401): Hinweis auf neuere Releases, nicht auf main.
+    const latest = async (url: string): Promise<unknown> =>
+      url.includes('/releases?')
+        ? [
+            { tag_name: `v${ma}.${mi + 2}.0` },
+            { tag_name: `v${ma}.${mi + 3}.0`, prerelease: true },
+            { tag_name: `v${ma}.${mi + 1}.0` },
+            { tag_name: `v${u.dms.version}` },
+            { tag_name: 'v0.1.0' },
+          ]
+        : vorStabil(url);
+    const l = (await versionsabgleich(u, {}, latest)).find((x) => x.komponente === 'Ablago')!;
+    assert.equal(l.status, 'aktuell');
+    assert.equal(
+      l.hinweis,
+      `Es gibt 2 neuere Releases (bis ${ma}.${mi + 2}.0), noch nicht stabil. Mit :latest kommen sie beim nächsten Neuziehen des Images.`,
+    );
+    const eins = async (url: string): Promise<unknown> =>
+      url.includes('/releases?') ? [{ tag_name: `v${ma}.${mi + 1}.0` }, { tag_name: `v${u.dms.version}` }] : vorStabil(url);
+    assert.match((await versionsabgleich(u, {}, eins)).find((x) => x.komponente === 'Ablago')!.hinweis!, /^Es gibt 1 neueres Release \(/);
+    // Schon auf dem neuesten Release: kein Hinweis, auch wenn main weiter ist.
+    const neuestes = async (url: string): Promise<unknown> =>
+      url.includes('/releases?') ? [{ tag_name: `v${u.dms.version}` }, { tag_name: 'v0.1.0' }] : vorStabil(url);
+    assert.equal((await versionsabgleich(u, {}, neuestes)).find((x) => x.komponente === 'Ablago')!.hinweis, undefined);
     // Dieselbe Nummer wie die stabile, aber aus einem anderen Commit (`:main` nach einem Merge ohne neue Nummer).
     const andererCommit = async (url: string): Promise<unknown> =>
       url.endsWith('/releases/latest') ? { tag_name: `v${u.dms.version}`, target_commitish: 'ddddddd4444444' } : abruf(url);

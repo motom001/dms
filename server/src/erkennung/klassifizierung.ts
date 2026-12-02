@@ -62,6 +62,16 @@ export interface KlassifizierAnbieter {
   klassifiziere(paket: string, eingang: Record<string, unknown>, ms: number): Promise<{ text: string; ms: number }>;
 }
 
+/**
+ * Selbsttest (#1675): eine abgelegte Mappe so klassifizieren, als wären ihre Dokumente neue Post. `ohne` – die Mappe selbst
+ * zählt auf keinem Weg als Beispiel (Abgleich, Ähnlichkeit, Absender, Gelerntes, Zahl der Mappen ihres Typs). `ohneNetz` –
+ * kein Paket mit Netz (Sprachmodell), auch wenn es gewählt ist.
+ */
+export interface KlassOptionen {
+  ohne?: { id: string; typId: string };
+  ohneNetz?: boolean;
+}
+
 /** Zeitgrenze je Paket (ms); danach gelten die übrigen Wege. */
 export const KLASSIFIZIEREN_MS = 45_000;
 /** Zeitgrenze für den Vektor des Texts (Ähnlichkeit). */
@@ -100,7 +110,8 @@ export class Klassifizierung {
    * Klassifizieren für Dokumente (höchstens 10, Lesen nötig): alle Wege, verbunden zu einem Vorschlag mit Belegen.
    * Antwortet ein Paket nicht oder unbrauchbar, gelten die übrigen Wege (mit Hinweis in `wege`).
    */
-  async klassifiziere(eingabe: unknown, z?: Zugriff): Promise<Ergebnis & { bezuege: Record<string, MappenBezug> }> {
+  async klassifiziere(eingabe: unknown, z?: Zugriff, opt?: KlassOptionen): Promise<Ergebnis & { bezuege: Record<string, MappenBezug> }> {
+    const ohne = ohneVon(opt);
     const e = (eingabe ?? {}) as { dokumente?: unknown };
     const ids = [...new Set((Array.isArray(e.dokumente) ? e.dokumente : []).filter((x): x is string => typeof x === 'string'))].slice(
       0,
@@ -133,12 +144,12 @@ export class Klassifizierung {
     // Vor den Paketen: Die Einträge der Auswahllisten gehen in Kurzform mit den Kandidaten an ein Sprachmodell (#1689).
     const auswahl = await perAuswahl(this.d, this.repo(), text, ziele, z);
     const [paketWege, abgleich, absender, gruppen, gelernt] = await Promise.all([
-      this.perPaketen(text, ziele, quellTypen, z, auswahl.kurz),
-      this.perAbgleich(text, ziele, z),
-      perAbsender(this.d, this.repo(), [...mappen], ziele, z).catch(() => leer),
+      this.perPaketen(text, ziele, quellTypen, z, { kurz: auswahl.kurz, ohne: ohne.mappe, ohneNetz: ohne.netz }),
+      this.perAbgleich(text, ziele, z, ohne.id),
+      perAbsender(this.d, this.repo(), [...mappen], ziele, { z, ohne: ohne.id }).catch(() => leer),
       this.d.suche.gleichbedeutendeWoerter().catch(() => [] as string[][]),
       // Aus Korrekturen gelernt (#1681): ein starker Beleg je gelerntem Typ dieses Absenders.
-      this.gelerntes?.typBelege([...mappen], ziele, z).catch(() => leer) ?? leer,
+      this.gelerntes?.typBelege([...mappen], ziele, z, ohne.id).catch(() => leer) ?? leer,
     ]);
     // Namen mit Mehrzahl und gleichbedeutenden Wörtern (#1673): „Police“ als Überschrift spricht für „Vertrag“.
     const namen = new Map(ziele.map((x) => [x.id, namenVon(x, gruppen)] as const));
@@ -175,7 +186,13 @@ export class Klassifizierung {
     ];
     const schwelle = await this.erkennung.schwelle();
     // Wie sicher ist Ablago? (#1645): je möglichem Typ, was fehlte – nur Kennungen und Zahlen, nichts davon ins Protokoll.
-    const gruende = await this.gruende(text, ziele, { gefunden: abgleich.gefunden, naehe: paketWege.naehe, namen, nenntSich });
+    const gruende = await this.gruende(text, ziele, {
+      gefunden: abgleich.gefunden,
+      naehe: paketWege.naehe,
+      namen,
+      nenntSich,
+      ohneTyp: ohne.typId,
+    });
     const typen = verbindeWege(belege, name, gesenkt(gruende, schwelle));
     const vorschlag = typen[0] && typen[0].sicherheit >= schwelle ? typen[0] : null;
     const genutzt = (id: string) => typen.some((x) => x.belege.some((b) => b.mappeId === id));
@@ -211,6 +228,8 @@ export class Klassifizierung {
       naehe: ReadonlyMap<string, Naehe>;
       namen: ReadonlyMap<string, Array<Pick<Mappentyp, 'id' | 'name'>>>;
       nenntSich: NenntSich;
+      /** Selbsttest (#1675): Die geprüfte Mappe zählt nicht mit. */
+      ohneTyp?: string;
     },
   ): Promise<Record<string, Typgrund[]>> {
     const alle = new Map((await this.repo().listeTypen()).map((x) => [x.id, x] as const));
@@ -231,7 +250,7 @@ export class Klassifizierung {
       const n = o.naehe.get(zt.id);
       if (n) g.push({ art: 'aehnlich', anzahl: n.anzahl, sehr: n.sehr, beste: n.beste });
       // Noch keine Mappe dieses Typs (#1673): höchstens „wahrscheinlich“.
-      if (!(await this.repo().zaehleMappen(zt.id))) g.push({ art: 'ohne-beispiele' });
+      if ((await this.repo().zaehleMappen(zt.id)) - (zt.id === o.ohneTyp ? 1 : 0) <= 0) g.push({ art: 'ohne-beispiele' });
       erg[zt.id] = g;
     }
     return erg;
@@ -247,8 +266,11 @@ export class Klassifizierung {
     ziele: Mappentyp[],
     quellTypen: Set<string>,
     z?: Zugriff,
-    /** Einträge der Auswahllisten je Kandidat in Kurzform (#1689); gesperrte Listen gehen wie gesperrte Typen nicht hinaus. */
-    kurz?: ReadonlyMap<string, Kurzform[]>,
+    /**
+     * `kurz`: Einträge der Auswahllisten je Kandidat in Kurzform (#1689); gesperrte Listen gehen wie gesperrte Typen nicht
+     * hinaus. `ohne`/`ohneNetz`: Selbsttest (#1675).
+     */
+    opt: KlassOptionen & { kurz?: ReadonlyMap<string, Kurzform[]> } = {},
   ): Promise<{ belege: Array<Klassbeleg & { typId: string }>; wege: Wegstand[]; naehe: Map<string, Naehe> }> {
     let naehe = new Map<string, Naehe>();
     const pakete = this.anbieter?.pakete() ?? [];
@@ -261,7 +283,7 @@ export class Klassifizierung {
       pakete.map(async (p) => {
         const paket = { id: p.id, name: p.name };
         const weg = p.netz ? ('ki' as const) : ('aehnlichkeit' as const);
-        if (p.netz && !(wahl.paket === p.id && wahl.abfluss)) {
+        if (p.netz && (opt.ohneNetz || !(wahl.paket === p.id && wahl.abfluss))) {
           wege.push({ weg, paket, stand: 'aus' });
           return;
         }
@@ -271,7 +293,7 @@ export class Klassifizierung {
         const kandidaten: Kandidat[] = ziele
           .filter((x) => !gesperrt(x.id))
           .slice(0, KANDIDATEN_MAX)
-          .map((x) => alsKandidat(x, kurzFuer(kurz?.get(x.id), gesperrt)));
+          .map((x) => alsKandidat(x, kurzFuer(opt.kurz?.get(x.id), gesperrt)));
         const ids = new Set(kandidaten.map((x) => x.id));
         if (!kandidaten.length) {
           wege.push({ weg, paket, stand: 'gesperrt', hinweis: t('meldungen.klassifizierung.keine-zugelassenen', { name: p.name }) });
@@ -296,7 +318,7 @@ export class Klassifizierung {
         // Ähnlichkeit: nur ein Paket ohne Netz, das selbst die Vektoren liefert – nur Typ und Maß, mit den Rechten beider.
         let deckel: ((typ: string, s: number) => number) | null = null;
         if (!p.netz && p.vektoren) {
-          naehe = await this.aehnlichFuer(p.id, eingang, kandidaten, text, z);
+          naehe = await this.aehnlichFuer(p.id, eingang, kandidaten, { text, z, ohne: opt.ohne });
           // Nähe je Typ (#1672): Obergrenze für den Beleg des Pakets.
           deckel = (typ, s) => Math.min(s, naehe.get(typ)?.wert ?? 0);
         }
@@ -362,16 +384,15 @@ export class Klassifizierung {
     paket: string,
     eingang: Record<string, unknown>,
     kandidaten: Kandidat[],
-    text: string,
-    z?: Zugriff,
+    { text, z, ohne }: { text: string; z?: Zugriff; ohne?: { id: string; typId: string } },
   ): Promise<Map<string, Naehe>> {
     const ids = new Set(kandidaten.map((x) => x.id));
     const [liste, anzahl] = await Promise.all([
-      this.d.suche.aehnlicheTypen(z, paket, text, ids, AEHNLICHE_MAX, AEHNLICH_MS).catch(() => null),
+      this.d.suche.aehnlicheTypen(z, paket, text, ids, AEHNLICHE_MAX, AEHNLICH_MS, ohne?.id).catch(() => null),
       this.d.suche.typAnzahlen(paket, ids).catch(() => ({}) as Record<string, number>),
     ]);
     eingang.aehnliche = liste ?? [];
-    for (const k of kandidaten) k.anzahl = anzahl[k.id] ?? 0;
+    for (const k of kandidaten) k.anzahl = Math.max(0, (anzahl[k.id] ?? 0) - (k.id === ohne?.typId ? 1 : 0));
     return aehnlichkeitJeTyp(liste ?? []);
   }
 
@@ -384,12 +405,14 @@ export class Klassifizierung {
     text: string,
     ziele: Mappentyp[],
     z?: Zugriff,
+    /** Selbsttest (#1675): die geprüfte Mappe selbst nie als Treffer. */
+    ohne?: string,
   ): Promise<{ belege: Array<Klassbeleg & { typId: string }>; bezuege: Record<string, MappenBezug>; gefunden: Set<string> }> {
     const a = await this.erkennung.abgleich(text, undefined, z).catch(() => null);
     if (!a?.treffer.length) return { belege: [], bezuege: {}, gefunden: new Set() };
     const belege: Array<Klassbeleg & { typId: string }> = [];
     // Eigene Organisation und Haushalt (#1043) stehen auf fast jedem Dokument – kein Beleg für einen Mappentyp.
-    const treffer = a.treffer.filter((x) => !x.unsicher && !a.eigene?.includes(x.mappeId));
+    const treffer = a.treffer.filter((x) => !x.unsicher && !a.eigene?.includes(x.mappeId) && x.mappeId !== ohne);
     // Typen der wiedergefundenen Mappen (#1645): Was hier fehlt, nennt „Wie sicher ist Ablago?“.
     const gefunden = new Set(treffer.map((x) => x.typId));
     for (const tr of treffer) {
@@ -435,6 +458,9 @@ function gesenkt(gruende: Record<string, Typgrund[]>, schwelle: number) {
     return x;
   };
 }
+
+/** Selbsttest (#1675): was ausgenommen ist – ohne Optionen nichts. */
+const ohneVon = (o?: KlassOptionen) => ({ mappe: o?.ohne, id: o?.ohne?.id, typId: o?.ohne?.typId, netz: !!o?.ohneNetz });
 
 /** Wege, die nur mit Belegen erscheinen (Gelerntes #1681, Auswahllisten #1689) – ohne bleiben sie unsichtbar. */
 const nurMitBelegen = (n: Partial<Record<'gelernt' | 'auswahl' | 'code', number>>): Wegstand[] =>

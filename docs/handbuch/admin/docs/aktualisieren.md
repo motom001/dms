@@ -74,7 +74,7 @@ Ohne Tag (z. B. `docker pull ghcr.io/motom001/dms`) nimmt Docker `:latest`. Das 
 
 **Dringende Fehlerbehebungen** (etwa bei einer Sicherheitslücke) warten nicht auf den Dienstag: Mit dem Label `sofort-stabil` am Pull Request entsteht das Release gleich nach dem Merge, und `:stabil` wandert direkt mit – mit denselben Prüfungen. Der Maintainer kann ein Release auch von Hand sofort auslösen.
 
-Wer neue Versionen früher haben möchte, nimmt `:latest`; wer jeden Stand vor dem Release sehen möchte, `:main`. Der Hinweis auf eine neue Version unter **Werkbank → Systemzustand → Version und Updates** richtet sich nach der stabilen Version: Mit `:stabil` erscheint er etwa einmal pro Woche. Mit `:latest` oder `:main` läuft meist eine Version über der stabilen; dann nennt er wie bisher neuere Stände auf `main`.
+Wer neue Versionen früher haben möchte, nimmt `:latest`; wer jeden Stand vor dem Release sehen möchte, `:main`. Der Hinweis auf eine neue Version unter **Werkbank → Systemzustand → Version und Updates** richtet sich nach der stabilen Version: Mit `:stabil` erscheint er etwa einmal pro Woche. Mit `:latest` oder `:main` läuft meist eine Version über der stabilen. Dann nennt er bei `:latest` neuere Releases, die noch nicht stabil sind, und bei `:main` neuere Stände auf `main`.
 
 Bei zwei Containern bekommt PostgreSQL seine Sicherheits-Updates über sein eigenes Image (`postgres:18` für die Reihe 18) – unabhängig vom Tag von Ablago.
 

@@ -412,6 +412,10 @@ See also: [Package](#paket), [Package catalogue](#paketkatalog).
 Tick on a field (formerly "Use for recognition") – the button "Fill in from document" may fill this field from a photo or document as a suggestion. With kind ("What is in the field?") and recognition hint.  
 See also: [Use to find existing folders](#zum-wiederfinden-nutzen).
 
+<a id="trefferquote"></a>**Hit rate** (*Trefferquote*) · ~ with explanation · administration  
+How often Ablago's suggestions fitted when mail was assigned – folder type, folder and fields, the last 30 days. It is based on the correction log, which stores only names of folder types and fields, no values (#1676).  
+See also: [Self-test](#selbsttest).
+
 <a id="woran-man-ihn-erkennt"></a>**How to recognise it** (*Woran man ihn erkennt*) · ~ with explanation · administration  
 Short sentence in the basics of a folder type (at most 300 characters), e.g. "Contains invoice number, amount and payment deadline". Helps recognition assign a document to the right folder type. The description is for people, this sentence for recognition.  
 See also: [Can be created from post](#kann-aus-post-angelegt-werden).
@@ -516,6 +520,10 @@ See also: [Package](#paket), [Preset](#vorgabe), [Example Library](#beispiel-abl
 <a id="suche-und-volltext"></a>**Search and full text** (*Suche und Volltext*) · ~ with explanation · administration  
 Former workbench area under Post and incoming for text recognition, archive version, typos and the way to the synonyms. Today the page is called "Text from PDF and text recognition" and is under Packages → Included with Ablago; archive version and other file types have their own pages there. Combined the former areas "Text recognition" and "Search".  
 See also: [Included with Ablago](#von-ablago-mitgeliefert).
+
+<a id="selbsttest"></a>**Self-test** (*Selbsttest*) · ✗ technical term · advanced users  
+Measures in expert mode of the page "Text from PDF and text recognition" how well Ablago recognises your own Library. For each filed folder Ablago pretends its documents are new mail and compares folder type and fields with what is filed. Read-only, numbers only, nothing leaves the device (#1675).  
+See also: [Hit rate](#trefferquote), [Expert mode](#expertenmodus).
 
 <a id="dienstkonto"></a>**Service account** (*Dienstkonto*) · ~ with explanation · administration  
 The account with which a package with code works in Ablago, e.g. "Package Text recognition". It never signs in, isn't listed under Users, never deletes and only has the permissions from the package. In the history it appears where the package changed something.  
