@@ -21,7 +21,8 @@ The required checks must be green before a change is accepted. Whatever runs wee
 
 - **On every change** more than 400 test files run for the server, the interface and the shared parts (Node.js test runner) – against a real database (PostgreSQL) and against the in-memory store. The CI also checks fixed rules, for example: all texts in German and English, every limit in one place, no growing exception lists (workflow *Prüfen und Image bauen*).
 - **Weekly** special cases are added:
-    - **Broken PDFs:** Ablago gets thousands of deliberately damaged PDF files and must neither crash nor hang (fuzz tests, workflow *Tests mit kaputten PDFs*).
+    - **Broken PDFs:** Ablago gets thousands of deliberately damaged PDF files and must neither crash nor hang (fuzz tests, workflow *Fuzz-Tests*).
+    - **Odd texts and e-invoices:** document recognition gets thousands of randomly altered texts, e-invoices and package answers and must neither throw errors, hang nor become noticeably slow (workflow *Fuzz-Tests*).
     - **Clock set ahead:** All server tests run again on days when calendar calculations tend to break – end of month, 29 February, New Year, start and end of daylight saving time (workflow *Tests mit verstellter Uhr*).
     - **Test coverage:** A report shows where tests are still missing in the server (workflow *Testabdeckung*). It doesn't turn anything red; it shows where to add more.
 

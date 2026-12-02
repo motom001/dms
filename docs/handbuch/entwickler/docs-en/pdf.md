@@ -76,10 +76,20 @@ If such languages are added, the fonts belong in **language packs** ([#731](http
 
 - **Corpus:** `server/test/pdf-korpus/*.pdf` – small, broken examples (circular page tree, deep nesting, wrong cross-references and lengths, truncated, references into nothing, broken encryption, no header). The test generates the object stream bomb itself.
 - **Randomness:** a small mutator of our own (flipping bytes, truncating, deleting or duplicating ranges, falsifying numbers, swapping streams, sprinkling in syntax, bending `startxref`) with a fixed seed – without a new dependency.
-- **Running it:** `cd server && node --import tsx --test test/pdf-fuzz.test.ts`. In the normal CI 120 cases (default). More: `DMS_FUZZ_FAELLE=5000`, another seed: `DMS_FUZZ_SEED=7`. On a schedule, `.github/workflows/fuzz.yml` (weekly and by hand) runs with 5,000 cases and a changing seed.
+- **Running it:** `cd server && node --import tsx --test test/pdf-fuzz.test.ts`. In the normal CI 120 cases (default). More: `DMS_FUZZ_FAELLE=5000`, another seed: `DMS_FUZZ_SEED=7`. On a schedule, `.github/workflows/fuzz.yml` (weekly on Mondays and by hand) runs with 5,000 cases and a changing seed.
 - **Reproducing a finding:** the message names seed, case and starting PDF. With `DMS_FUZZ_AUSGABE=/tmp/funde` the triggering PDF is there afterwards.
 - **Adding a new broken example:** put the file (keep it small, a few KB) under a telling name into `server/test/pdf-korpus/` – it is then automatically part of the corpus and goes into all read points. Only examples without real data, with persona names.
 - **Errors found:** vulnerabilities with a security aspect (crash, memory, hang) only get a public issue with details once the fix is merged; before that, report to security (`SECURITY.md`).
+
+### Fuzz tests of document recognition { #erkennung-fuzz }
+
+`server/test/erkennung-fuzz.test.ts` feeds recognition with randomly altered inputs, as they come from foreign documents and packages: **text** (from PDF, text recognition, email) into details, periods, type from the heading, finding again, matching and suggestions per type; **e-invoices** (XRechnung as CII and UBL) into our own XML reader and `liesERechnung`; **package answers** (recognition and codes) into their check. Expected: no error (the XML reader only throws `XmlFehler`), no hang, no case over 5 seconds, and whatever the check of suggestions lets through fits the field.
+
+- **Worker thread:** every case runs in its own thread (`server/test/fuzz/erkennung-arbeiter.ts`). If a case hangs for more than 20 seconds – say a regular expression with backtracking – the test ends the thread and reports the case.
+- **Long repetitions:** a fixed part repeats characters from addresses, numbers, dates and amounts up to the maximum text length (200,000 characters). That way quadratic running time shows up at once, which chance rarely hits.
+- **Source material:** invented letters, folder types, folders and e-invoices in `server/test/fuzz/erkennung-vorlagen.ts` – persona names, example.org and test IBANs only.
+- **Running it:** `cd server && node --import tsx --test test/erkennung-fuzz.test.ts`, scope and seed as above (`DMS_FUZZ_FAELLE`, `DMS_FUZZ_SEED`). With `DMS_FUZZ_AUSGABE=/tmp/funde` the triggering input lands there. `.github/workflows/fuzz.yml` runs both fuzz tests on Mondays with 5,000 cases, before the Tuesday release.
+- **Errors found:** as with PDFs – security-related ones confidentially first, publicly with the fix.
 
 **Scorecard "Fuzzing":** the check recognises OSS-Fuzz, ClusterFuzzLite and fuzz functions of some languages, for JavaScript and TypeScript property-based tests with `fast-check`. It doesn't recognise our own mutator; so the check stays unmet as long as `fast-check` (only `devDependencies`) isn't added. The maintainer decides that, as well as the details at Scorecard and for the OpenSSF Best Practices badge.
 

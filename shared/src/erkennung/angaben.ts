@@ -191,22 +191,33 @@ export function istIban(s: string): boolean {
   return rest === 1;
 }
 
+/**
+ * Zeile vor der Stelle `i`, höchstens `max` Zeichen zurück. Nie bis zum Zeilenanfang suchen: In einem langen Text ohne
+ * Zeilenumbruch wäre das bei jedem Fund der ganze Text davor – quadratische Laufzeit über alle Funde.
+ */
+function zeileVor(text: string, i: number, max = 200): string {
+  const vor = text.slice(Math.max(0, i - max), i);
+  return vor.slice(vor.lastIndexOf('\n') + 1);
+}
+
 /** Textstelle um einen Fund: seine Zeile, höchstens 40 Zeichen davor und danach, an Wortgrenzen mit „…“ gekürzt. */
 export const ausschnitt = (text: string, i: number, laenge: number) => {
-  const zeile = text.lastIndexOf('\n', i) + 1;
-  const ende = (() => {
-    const n = text.indexOf('\n', i + laenge);
-    return n < 0 ? text.length : n;
-  })();
+  // Zeilenanfang und -ende nur im Umkreis suchen (siehe zeileVor); liegen sie weiter weg, wird ohnehin gekürzt.
+  const ab = Math.max(0, i - 41);
+  const zurueck = text.slice(ab, i + 1).lastIndexOf('\n');
+  const zeile = zurueck >= 0 ? ab + zurueck + 1 : ab === 0 ? 0 : ab - 1;
+  const bis = Math.min(text.length, i + laenge + 41);
+  const vor = text.slice(i + laenge, bis).indexOf('\n');
+  const ende = vor >= 0 ? i + laenge + vor : bis === text.length ? text.length : bis + 1;
   let a = Math.max(zeile, i - 40);
   let e = Math.min(ende, i + laenge + 40);
   if (a > zeile) {
-    const l = text.indexOf(' ', a);
-    a = l >= 0 && l < i ? l + 1 : a;
+    const l = text.slice(a, i).indexOf(' ');
+    a = l >= 0 ? a + l + 1 : a;
   }
   if (e < ende) {
-    const l = text.lastIndexOf(' ', e);
-    e = l > i + laenge ? l : e;
+    const l = text.slice(i + laenge + 1, e + 1).lastIndexOf(' ');
+    e = l >= 0 ? i + laenge + 1 + l : e;
   }
   return `${a > zeile ? '… ' : ''}${text.slice(a, e).replace(/\s+/g, ' ').trim()}${e < ende ? ' …' : ''}`;
 };
@@ -280,9 +291,21 @@ export function findeAngaben(roh: string): Angaben {
     person: null,
   };
   if (ausVcard(text, a)) return a;
-  const doppelt = (l: Fund[], w: string) => l.some((x) => x.wert.toLowerCase() === w.toLowerCase());
+  // Schon gefunden? Über eine Menge je Liste statt die Liste zu durchsuchen: Bei Tausenden verschiedener Funde in einem
+  // Text wäre das quadratisch. Jeder Aufruf mit „nicht doppelt“ legt den Fund danach in die Liste.
+  const gesehen = new Map<unknown, Set<string>>();
+  const doppelt = (l: unknown, w: string, genau = false) => {
+    let s = gesehen.get(l);
+    if (!s) gesehen.set(l, (s = new Set()));
+    const k = genau ? w : w.toLowerCase();
+    if (s.has(k)) return true;
+    s.add(k);
+    return false;
+  };
 
-  for (const m of text.matchAll(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g)) {
+  // Lokaler Teil höchstens 64, Domain höchstens 255 Zeichen (wie im Standard) und kein Beginn mitten im Wort: Sonst
+  // probiert der Ausdruck an jeder Stelle einer langen Zeichenkette ohne „@“ bis zu deren Ende – quadratische Laufzeit.
+  for (const m of text.matchAll(/(?<![A-Za-z0-9._%+-])[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9.-]{1,255}\.[A-Za-z]{2,63}/g)) {
     const w = m[0].replace(/\.$/, '');
     if (!doppelt(a.emails, w)) a.emails.push({ wert: w, sicherheit: 'hoch', fundstelle: ausschnitt(text, m.index!, w.length) });
   }
@@ -320,7 +343,7 @@ export function findeAngaben(roh: string): Angaben {
     const w = m[2].replace(/[.\-/]+$/, '').trim();
     if (!/\d/.test(w) || w.length < 3 || w.length > 40) continue;
     const label = beschriftung(m[1]);
-    if (!a.nummern.some((x) => x.label === label && x.wert === w))
+    if (!doppelt(a.nummern, `${label}\u0000${w}`, true))
       a.nummern.push({ label, wert: w, sicherheit: 'hoch', fundstelle: ausschnitt(text, m.index!, m[0].length) });
   }
   a.datum = findeDatum(text);
@@ -371,7 +394,7 @@ function findeDatum(text: string): Fund | null {
   const kandidaten: Array<{ wert: string; punkte: number; i: number; laenge: number }> = [];
   for (const { wert: iso, i, laenge } of alleDaten(text)) {
     const vorher = text.slice(Math.max(0, i - 40), i);
-    const zeile = text.slice(text.lastIndexOf('\n', i) + 1, i);
+    const zeile = zeileVor(text, i);
     let punkte = 1 - i / Math.max(1, text.length);
     if (/(Datum|Date|Rechnungsdatum|Briefdatum)\s*[:.]?\s*$/i.test(vorher)) punkte += 3;
     else if (/^[A-ZÄÖÜ][\wäöüß. \-()]{1,40},\s*(den)?$/.test(zeile.trim())) punkte += 3;
@@ -426,7 +449,7 @@ function findeBetrag(text: string): Fund<Betrag> | null {
     if (zahl == null || Math.abs(zahl) < 0.01 || Math.abs(zahl) > 10_000_000) continue;
     const zeichen = m[1] ?? m[3];
     const waehrung = !zeichen || /€|EUR|Euro/i.test(zeichen) ? 'EUR' : zeichen === '$' ? 'USD' : zeichen.toUpperCase();
-    const zeile = text.slice(text.lastIndexOf('\n', m.index!) + 1, m.index!);
+    const zeile = zeileVor(text, m.index!);
     let punkte = zeichen ? 1 : 0;
     for (const [re, p] of STUFEN)
       if (re.test(zeile)) {
