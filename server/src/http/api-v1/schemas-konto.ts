@@ -264,7 +264,7 @@ export const SCHEMAS_KONTO: Record<string, Schema> = {
       },
     },
     example: {
-      ablago: { version: '0.349.0' },
+      ablago: { version: '9.9.9' }, // bewusst keine echte Version: openapi-version.test.ts sucht die laufende Version im Text
       pakete: [{ id: 'rechnungen', name: 'Rechnungen', version: '1.4.0', katalog: 'https://katalog.example.org/katalog.json' }],
       sicherung: { zustand: 'ok', letzteErfolgreiche: '2026-12-02T03:00:12.000Z' },
       warnungen: { kritisch: 0, warnung: 1, hinweis: 0, codes: [{ code: 'mail', stufe: 'warnung', anzahl: 1 }] },
