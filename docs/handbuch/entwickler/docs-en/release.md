@@ -141,7 +141,7 @@ Before every release, **OWASP ZAP** checks the freshly built image while it runs
 - **False positives:** in the plan's `alertFilter` job, each with a reason (rule id from the report, narrowed to URL or parameter). Weaknesses accepted on purpose (such as `style-src 'unsafe-inline'`) get a lower level there instead of *false positive*, so they stay visible in the report.
 - **In a pull request** the scanner only runs when the scanner itself changes (`.github/web-scanner/`, `web-scanner.yml`), then with an image built from the PR. By hand: **Actions → Web-Scanner → Run workflow**, for instance against `ghcr.io/motom001/dms-komplett:main`.
 - **ZAP version:** fixed in `.github/web-scanner/Dockerfile` (tag and digest); Dependabot raises it weekly via pull request, and the scanner then runs in the PR with the new version.
-- **Reproduce locally:** start Ablago (`DMS_EINRICHTUNGSCODE=aus`, fresh database), then
+- **Reproduce locally:** start Ablago with a fresh database (directly on the machine with `DMS_EINRICHTUNGSCODE=aus`; in a container pass the code from `/data/geheim/EINRICHTUNGSCODE` to `vorbereiten.mjs` as environment variable `DMS_EINRICHTUNGSCODE` instead), then
 
     ```sh
     DMS_URL=http://127.0.0.1:3000 node .github/web-scanner/vorbereiten.mjs /tmp/sitzung

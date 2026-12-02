@@ -4,7 +4,10 @@
  * eine Familie nach dem Assistenten vor sich hat – Haushalt, Administrator, Schlüssel und Notfallblatt, Beispiele –,
  * und die Sitzung für den Scanner ausgeben. Nur gegen einen Wegwerf-Container im Workflow „Web-Scanner“.
  *
- *   DMS_URL=http://127.0.0.1:3000 node .github/web-scanner/vorbereiten.mjs <datei-für-den-cookie>
+ *   DMS_URL=http://127.0.0.1:3000 [DMS_EINRICHTUNGSCODE=…] node .github/web-scanner/vorbereiten.mjs <datei-für-den-cookie>
+ *
+ * Einrichtungscode: Im Container kommt die Anfrage über das Docker-Netz, nicht aus dem Heimnetz; dann verlangt Ablago
+ * den Code wie bei jeder Einrichtung von außen (/data/geheim/EINRICHTUNGSCODE). Ohne Variable geht es nur im Heimnetz.
  *
  * Schreibt die Kopfzeile „Cookie: dms_sitzung=…“ (ohne „Cookie: “) in die Datei; das Passwort ist zufällig und wird
  * nirgends gespeichert. Der Verwaltungsmodus ist an, damit der Scanner auch die Werkbank sieht.
@@ -20,13 +23,16 @@ if (!ZIEL) {
   process.exit(2);
 }
 
-async function anfrage(m, pfad, { cookie, body } = {}) {
+const CODE = process.env.DMS_EINRICHTUNGSCODE?.trim();
+
+async function anfrage(m, pfad, { cookie, body, koepfe } = {}) {
   const r = await fetch(BASIS + pfad, {
     method: m,
     headers: {
       'x-dms': '1',
       ...(cookie ? { cookie } : {}),
       ...(body !== undefined ? { 'content-type': 'application/json' } : {}),
+      ...(koepfe ?? {}),
     },
     body: body === undefined ? undefined : JSON.stringify(body),
     signal: AbortSignal.timeout(60_000),
@@ -54,6 +60,7 @@ try {
   const passwort = randomBytes(24).toString('base64url');
   const { r } = await anfrage('POST', '/api/konto/einrichten', {
     body: { mandant: 'Familie Beispiel', email: 'lena@example.org', name: 'Lena Beispiel', passwort },
+    koepfe: CODE ? { 'x-einrichtungscode': CODE } : {},
   });
   const cookie = r.headers.get('set-cookie')?.split(';')[0];
   if (!cookie) throw new Error('Einrichtung ohne Sitzungs-Cookie');

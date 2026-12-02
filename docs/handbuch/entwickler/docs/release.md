@@ -166,7 +166,7 @@ Vor jedem Release prüft **OWASP ZAP** das eben gebaute Image im laufenden Betri
 - **Fehlalarme:** im Job `alertFilter` des Plans, jeder mit Begründung (Regel-Id aus dem Bericht, eingeschränkt auf Adresse oder Parameter). Bewusst hingenommene Schwächen (etwa `style-src 'unsafe-inline'`) bekommen dort eine niedrigere Stufe statt *Fehlalarm*, damit sie im Bericht sichtbar bleiben.
 - **Im Pull Request** läuft der Scanner nur, wenn sich der Scanner selbst ändert (`.github/web-scanner/`, `web-scanner.yml`), dann mit einem Image aus dem Stand des PR. Von Hand: **Actions → Web-Scanner → Run workflow**, etwa gegen `ghcr.io/motom001/dms-komplett:main`.
 - **ZAP-Version:** fest in `.github/web-scanner/Dockerfile` (Tag und Prüfwert); Dependabot hebt sie wöchentlich per Pull Request, der Scanner läuft dann im PR mit der neuen Version.
-- **Lokal nachstellen:** Ablago starten (`DMS_EINRICHTUNGSCODE=aus`, frische Datenbank), dann
+- **Lokal nachstellen:** Ablago mit frischer Datenbank starten (direkt auf dem Rechner mit `DMS_EINRICHTUNGSCODE=aus`; im Container stattdessen den Code aus `/data/geheim/EINRICHTUNGSCODE` als Umgebungsvariable `DMS_EINRICHTUNGSCODE` an `vorbereiten.mjs` geben), dann
 
     ```sh
     DMS_URL=http://127.0.0.1:3000 node .github/web-scanner/vorbereiten.mjs /tmp/sitzung

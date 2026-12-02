@@ -77,17 +77,24 @@ jobs:
           [[ "$EINGABE" =~ ^ghcr\.io/motom001/dms-komplett(:[A-Za-z0-9._-]+|@sha256:[0-9a-f]{64})$ ]] \
             || { echo "::error::Kein Image von dms-komplett: $EINGABE"; exit 1; }
           echo "ref=$EINGABE" >> "$GITHUB_OUTPUT"
-      # Wegwerf-Container: frische Datenbank, kein Einrichtungscode (nur auf diesem Rechner erreichbar).
+      # Wegwerf-Container: frische Datenbank, nur auf diesem Rechner erreichbar. Eingerichtet wird wie von außen mit dem
+      # Einrichtungscode: Die Anfragen kommen über das Docker-Netz, nicht aus dem Heimnetz (erster Lauf im PR #1842).
       - name: Ablago starten
         env:
           IMAGE: ${{ steps.image.outputs.ref }}
         run: |
-          docker run -d --name ablago -p 127.0.0.1:3000:3000 -e DMS_EINRICHTUNGSCODE=aus "$IMAGE" >/dev/null
+          docker run -d --name ablago -p 127.0.0.1:3000:3000 "$IMAGE" >/dev/null
           docker inspect ablago --format 'Image {{.Config.Image}}, Version {{range .Config.Env}}{{println .}}{{end}}' | grep -E '^Image|^DMS_VERSION=' || true
       - name: Ablago einrichten und anmelden
         run: |
           mkdir -p "$RUNNER_TEMP/zap/bericht"
-          node .github/web-scanner/vorbereiten.mjs "$RUNNER_TEMP/sitzung" || { docker logs --tail 60 ablago; exit 1; }
+          for _ in $(seq 1 120); do
+            code=$(docker exec ablago cat /data/geheim/EINRICHTUNGSCODE 2>/dev/null) && [ -n "$code" ] && break
+            sleep 1
+          done
+          [ -n "${code:-}" ] || { echo "::error title=Web-Scanner::Kein Einrichtungscode im Container"; docker logs --tail 60 ablago; exit 1; }
+          echo "::add-mask::$code"
+          DMS_EINRICHTUNGSCODE="$code" node .github/web-scanner/vorbereiten.mjs "$RUNNER_TEMP/sitzung" || { docker logs --tail 60 ablago; exit 1; }
           echo "::add-mask::$(cut -d= -f2- "$RUNNER_TEMP/sitzung")"
       # Die Sitzung kommt in die Kopie des Plans (ZAP setzt Umgebungsvariablen in Ersetzungsregeln nicht ein). Die Kopie
       # liegt nur auf diesem Rechner und nie im Anhang; der Container ist danach ohnehin weg.
@@ -143,6 +150,9 @@ jobs:
           node .github/web-scanner/bericht.mjs "$RUNNER_TEMP/zap/bericht/web-scanner.json" --streng >> "$GITHUB_STEP_SUMMARY" || ernst=1
           if ! curl -fsS --max-time 10 "$DMS_URL/api/gesundheit" >/dev/null; then
             echo "::error title=Web-Scanner::Ablago antwortet nach dem Scan nicht mehr"; docker logs --tail 60 ablago; exit 1
+          fi
+          if [ -z "$CODE" ]; then
+            echo "::error title=Web-Scanner::Der Scan lief nicht – siehe den ersten roten Schritt"; exit 1
           fi
           # ZAP: 0 nichts ab Mittel, 1 Funde ab Mittel oder Fehler im Plan. Unabhängig davon zählt der Bericht selbst.
           if [ "$CODE" != 0 ] || [ "$ernst" = 1 ]; then
