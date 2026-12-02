@@ -86,7 +86,8 @@ export function sicherheitsKoepfe(a: Antwort, e: Einbetten): Record<string, stri
   if (a.https) k['strict-transport-security'] = 'max-age=31536000';
   if (!a.csp) {
     // Die Handbücher (/hilfe, mkdocs) brauchen eigene Inline-Skripte: eigene Richtlinie (HILFE).
-    if (a.html) k['content-security-policy'] = [...(a.pfad.startsWith('/hilfe') ? HILFE : OBERFLAECHE), vorfahren].join('; ');
+    if (a.html)
+      k['content-security-policy'] = [...(a.pfad === '/hilfe' || a.pfad.startsWith('/hilfe/') ? HILFE : OBERFLAECHE), vorfahren].join('; ');
     else k['content-security-policy'] = vorfahren;
   }
   return k;

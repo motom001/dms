@@ -26,6 +26,9 @@ describe('Sicherheits-Header (#239)', () => {
     assert.match(hilfe, /form-action 'self'/);
     assert.match(hilfe, /frame-ancestors 'self'$/);
     assert.doesNotMatch(hilfe, /https?:|\*/);
+    // Nur /hilfe selbst und darunter, nicht etwa /hilfeX (das ist die Oberfläche).
+    const nichtHilfe = sicherheitsKoepfe({ pfad: '/hilfeX', https: false, html: true, csp: false }, ohne)['content-security-policy'];
+    assert.match(nichtHilfe, /script-src 'self';/);
     assert.equal(
       sicherheitsKoepfe({ pfad: '/api/dokumente/x', https: false, html: false, csp: true }, ohne)['content-security-policy'],
       undefined,

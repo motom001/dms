@@ -19,29 +19,33 @@ const bericht = {
 };
 
 test('zählt Regeln je Stufe', () => {
-  assert.deepEqual(zaehlen(bericht), { 3: 0, 2: 2, 1: 0, 0: 1, '-1': 1 });
-  assert.deepEqual(zaehlen({}), { 3: 0, 2: 0, 1: 0, 0: 0, '-1': 0 });
+  assert.deepEqual(zaehlen(bericht, 'http://127.0.0.1:3000'), { 3: 0, 2: 2, 1: 0, 0: 1, '-1': 1 });
+  assert.deepEqual(zaehlen({}, ''), { 3: 0, 2: 0, 1: 0, 0: 0, '-1': 0 });
 });
 
 test('nennt keine Einzelheiten (öffentliches Repository)', () => {
-  const md = zusammenfassen(bericht);
+  const md = zusammenfassen(bericht, 'http://127.0.0.1:3000');
   assert.match(md, /\| Mittel \| 2 \|/);
   assert.doesNotMatch(md, /Geheim|127\.0\.0\.1/);
 });
 
 test('ernst: nur Hoch und Mittel ohne Fehlalarm', () => {
-  assert.equal(ernst(bericht), true);
+  assert.equal(ernst(bericht, 'http://127.0.0.1:3000'), true);
   assert.equal(
-    ernst({
-      site: [
-        {
-          alerts: [
-            { riskcode: '1', confidence: '3' },
-            { riskcode: '2', confidence: '0' },
-          ],
-        },
-      ],
-    }),
+    ernst(
+      {
+        site: [
+          {
+            '@name': 'http://127.0.0.1:3000',
+            alerts: [
+              { riskcode: '1', confidence: '3' },
+              { riskcode: '2', confidence: '0' },
+            ],
+          },
+        ],
+      },
+      'http://127.0.0.1:3000',
+    ),
     false,
   );
 });
@@ -52,4 +56,9 @@ test('zählt nur den geprüften Host', () => {
   assert.equal(zaehlen(mitFremdem, '')['3'], 1);
   assert.match(zusammenfassen(mitFremdem, 'http://127.0.0.1:3000'), /1 andere Hosts/);
   assert.doesNotMatch(zusammenfassen(mitFremdem, 'http://127.0.0.1:3000'), /example\.org/);
+});
+
+test('ernst, wenn der geprüfte Host im Bericht fehlt', () => {
+  assert.equal(ernst({ site: [{ '@name': 'http://localhost:3000', alerts: [] }] }, 'http://127.0.0.1:3000'), true);
+  assert.equal(ernst({ site: [{ '@name': 'http://127.0.0.1:3000', alerts: [] }] }, 'http://127.0.0.1:3000'), false);
 });

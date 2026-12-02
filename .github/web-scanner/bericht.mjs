@@ -41,8 +41,10 @@ export function zaehlen(bericht, ziel = process.env.DMS_URL) {
   return zahl;
 }
 
-/** Ist ein Fund ab Mittel übrig (kein Fehlalarm)? */
+/** Ist ein Fund ab Mittel übrig (kein Fehlalarm) – oder fehlt der geprüfte Ablago im Bericht? */
 export function ernst(bericht, ziel = process.env.DMS_URL) {
+  // Kein Abschnitt zum geprüften Ablago (etwa andere Schreibweise des Hosts): nicht stumm grün (Prüfung #1842).
+  if (!(bericht.site ?? []).some((x) => gehoertDazu(x, ziel))) return true;
   const zahl = zaehlen(bericht, ziel);
   return zahl['3'] + zahl['2'] > 0;
 }
