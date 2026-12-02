@@ -195,7 +195,7 @@ export function istIban(s: string): boolean {
  * Zeile vor der Stelle `i`, höchstens `max` Zeichen zurück. Nie bis zum Zeilenanfang suchen: In einem langen Text ohne
  * Zeilenumbruch wäre das bei jedem Fund der ganze Text davor – quadratische Laufzeit über alle Funde.
  */
-export function zeileVor(text: string, i: number, max = 200): string {
+function zeileVor(text: string, i: number, max = 200): string {
   const vor = text.slice(Math.max(0, i - max), i);
   return vor.slice(vor.lastIndexOf('\n') + 1);
 }
