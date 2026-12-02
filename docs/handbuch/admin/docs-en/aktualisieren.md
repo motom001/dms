@@ -74,7 +74,7 @@ Without a tag (e.g. `docker pull ghcr.io/motom001/dms`), Docker uses `:latest`. 
 
 **Urgent fixes** (for example for a security vulnerability) don't wait for Tuesday: with the label `sofort-stabil` on the pull request, the release is created right after the merge and `:stabil` moves along immediately – with the same checks. The maintainer can also trigger a release by hand at any time.
 
-If you want new versions earlier, use `:latest`; if you want to see every state before the release, `:main`. The notice about a new version under **Workbench → System health → Version and updates** follows the stable version: with `:stabil` it appears about once a week. With `:latest` or `:main` you usually run a version above the stable one; then it names newer states on `main` as before.
+If you want new versions earlier, use `:latest`; if you want to see every state before the release, `:main`. The notice about a new version under **Workbench → System health → Version and updates** follows the stable version: with `:stabil` it appears about once a week. With `:latest` or `:main` you usually run a version above the stable one. Then, with `:latest`, it names newer releases that aren’t stable yet, and with `:main`, newer states on `main`.
 
 With two containers, PostgreSQL gets its security updates through its own image (`postgres:18` for the 18 series) – independently of Ablago's tag.
 

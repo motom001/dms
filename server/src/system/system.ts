@@ -412,12 +412,26 @@ const datumDe = (iso: string) =>
 const installiertMitCommit = (d: { version: string; commit: string | null }) =>
   d.commit && !d.version.includes('+') ? `${d.version} (${d.commit.slice(0, 7)})` : d.version;
 
+/** Versionsnummern aller Releases ohne Entwürfe und Vorabversionen, neueste zuerst. */
+async function releaseNummern(abruf: Abruf): Promise<string[]> {
+  const liste = (await abruf(`https://api.github.com/repos/${REPO}/releases?per_page=100`)) as Array<{
+    tag_name?: string;
+    draft?: boolean;
+    prerelease?: boolean;
+  }>;
+  return liste
+    .map((r) => (r.draft || r.prerelease ? '' : (r.tag_name ?? '').replace(/^v/, '')))
+    .filter((v) => /^\d+\.\d+/.test(v))
+    .sort((a, b) => vergleicheVersion(b, a));
+}
+
 /**
  * Das DMS selbst (#206): mit dem neuesten Release auf GitHub vergleichen (Versionsnummer). Seit #907 ist „Latest“
  * die stabile Version (`:stabil`, im Wochentakt) – Releases dazwischen sind nicht „Latest“. So heißt es nur bei
- * einer neuen stabilen Version „neuer“. Wer neuer als die stabile Version ist (`:main` oder eine feste neuere
- * Nummer), bekommt wie bisher den Hinweis auf neuere Stände auf main. Ohne Release-Abfrage wie bisher der
- * Vergleich mit main.
+ * einer neuen stabilen Version „neuer“. Wer neuer als die stabile Version ist, bekommt einen Hinweis, der zu
+ * seinem Image passt (#1401): ein Bau von `:main` (Commit in der Version, #1613) den auf neuere Stände auf main,
+ * ein Release (`:latest` oder eine feste neuere Nummer) den auf neuere Releases – `:latest` bekommt nur Releases.
+ * Ohne Release-Abfrage wie bisher der Vergleich mit main.
  */
 async function dmsSelbst(abruf: Abruf, u: Uebersicht): Promise<Vergleich> {
   const installiert = installiertMitCommit(u.dms);
@@ -434,23 +448,18 @@ async function dmsSelbst(abruf: Abruf, u: Uebersicht): Promise<Vergleich> {
     const hinweise: string[] = [];
     if (neuer) {
       try {
-        const liste = (await abruf(`https://api.github.com/repos/${REPO}/releases?per_page=100`)) as Array<{
-          tag_name?: string;
-          draft?: boolean;
-          prerelease?: boolean;
-        }>;
-        const dazwischen = liste
-          .map((r) => (r.draft || r.prerelease ? '' : (r.tag_name ?? '').replace(/^v/, '')))
-          // Nur bis zur stabilen Version: neuere Releases sind noch nicht stabil.
-          .filter((v) => /^\d+\.\d+/.test(v) && vergleicheVersion(v, u.dms.version) > 0 && vergleicheVersion(v, version) <= 0);
+        // Nur bis zur stabilen Version: neuere Releases sind noch nicht stabil.
+        const dazwischen = (await releaseNummern(abruf)).filter(
+          (v) => vergleicheVersion(v, u.dms.version) > 0 && vergleicheVersion(v, version) <= 0,
+        );
         if (dazwischen.length > 1) hinweise.push(t('meldungen.system.neuere-versionen-bis', { dazwischen: dazwischen.length, version }));
       } catch {
         /* nur Zusatzinfo */
       }
       hinweise.push(t('meldungen.system.was-neu-ist-steht'));
     }
-    // Stände auf main nur für alle, die schon über der stabilen Version sind (#907): höhere Nummer, oder dieselbe
-    // Nummer aus einem anderen Commit als dem des Releases (`:main` nach einem Merge ohne neue Nummer).
+    // Nur für alle, die schon über der stabilen Version sind (#907): höhere Nummer, oder dieselbe Nummer aus einem
+    // anderen Commit als dem des Releases (`:main` nach einem Merge ohne neue Nummer).
     const ziel = release!.target_commitish ?? '';
     const c = u.dms.commit ?? '';
     const ueberStabil =
@@ -461,7 +470,17 @@ async function dmsSelbst(abruf: Abruf, u: Uebersicht): Promise<Vergleich> {
         !!c &&
         !ziel.startsWith(c) &&
         !c.startsWith(ziel));
-    if (c && ueberStabil)
+    // Ein Release über der stabilen Version (`:latest` oder eine feste Nummer, #1401): ohne Commit in der Version
+    // (#1613) und mit höherer Nummer. Es bekommt nur Releases, also zählen nur sie – nicht main.
+    const alsRelease = ueberStabil && !u.dms.version.includes('+') && vergleicheVersion(u.dms.version, version) > 0;
+    if (alsRelease)
+      try {
+        const neuere = (await releaseNummern(abruf)).filter((v) => vergleicheVersion(v, u.dms.version) > 0);
+        if (neuere.length) hinweise.push(t('meldungen.system.neuere-releases', { anzahl: neuere.length, version: neuere[0] }));
+      } catch {
+        /* nur Zusatzinfo */
+      }
+    else if (c && ueberStabil)
       try {
         const m = await mainStand(abruf, c);
         if (!m.gleich) {

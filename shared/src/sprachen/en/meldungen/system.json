@@ -103,6 +103,8 @@
   "system.auf-main": "There are newer changes on main that aren’t in a stable version yet (state {sha} of {datumDe}).",
   "system.auf-main-anzahl_one": "There is {anzahl} newer change on main that isn’t in a stable version yet (state {sha} of {datumDe}).",
   "system.auf-main-anzahl_other": "There are {anzahl} newer changes on main that aren’t in a stable version yet (state {sha} of {datumDe}).",
+  "system.neuere-releases_one": "There is {anzahl} newer release ({version}), not yet stable. With :latest it arrives the next time you pull the image.",
+  "system.neuere-releases_other": "There are {anzahl} newer releases (up to {version}), not yet stable. With :latest they arrive the next time you pull the image.",
   "system.main-vom": "main ({sha} of {date})",
   "system.ohne-commit-kennung-im": "Without a commit identifier in the image (DMS_COMMIT) the state can’t be compared.",
   "system.neuester-stand": "Newest state: {split}",

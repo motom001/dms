@@ -93,7 +93,7 @@ Zeigt Ablago eine Zahl oder einen Termin, die dauerhaft nicht stimmen, setze im 
 ![Technik und Versionen](bilder/werkbank-technik.png)
 
 - **Für den Support:** Übersicht kopieren und in ein [GitHub-Issue](https://github.com/motom001/dms/issues/new?template=wunsch.md) einfügen. Passwörter und Zugangsdaten stehen nicht darin.
-- **Neuere Versionen:** Ein Knopfdruck fragt nach, ob es neuere Versionen gibt – bei GitHub für Ablago, bei endoflife.date für Node.js, PostgreSQL und Alpine, bei npm für die Bibliotheken. Ohne Knopfdruck fragt Ablago nirgends nach. Bei Ablago selbst steht unter *Aktuell* die neueste stabile Version mit Datum – die, auf die `:stabil` zeigt (sie wandert einmal pro Woche, siehe [Welches Image-Tag?](aktualisieren.md#image-tag)); „neuer“ heißt es erst bei einer neuen stabilen Version. Läuft schon ein neuerer Stand (`:main` oder eine höhere feste Nummer) und liegen auf `main` weitere Änderungen, nennt sie der Hinweis.
+- **Neuere Versionen:** Ein Knopfdruck fragt nach, ob es neuere Versionen gibt – bei GitHub für Ablago, bei endoflife.date für Node.js, PostgreSQL und Alpine, bei npm für die Bibliotheken. Ohne Knopfdruck fragt Ablago nirgends nach. Bei Ablago selbst steht unter *Aktuell* die neueste stabile Version mit Datum – die, auf die `:stabil` zeigt (sie wandert einmal pro Woche, siehe [Welches Image-Tag?](aktualisieren.md#image-tag)); „neuer“ heißt es erst bei einer neuen stabilen Version. Läuft schon ein neuerer Stand, nennt der Hinweis, was danach kommt: bei einem Release (`:latest` oder eine höhere feste Nummer) neuere Releases, bei `:main` weitere Änderungen auf `main`.
 
 Wie die Bausteine zusammenhängen, beschreibt [Technik](technik.md).
 

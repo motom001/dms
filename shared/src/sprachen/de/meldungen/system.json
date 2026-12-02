@@ -103,6 +103,8 @@
   "system.auf-main": "Auf main gibt es neuere Änderungen, die noch in keiner stabilen Version sind (Stand {sha} vom {datumDe}).",
   "system.auf-main-anzahl_one": "Auf main gibt es {anzahl} neuere Änderung, die noch in keiner stabilen Version ist (Stand {sha} vom {datumDe}).",
   "system.auf-main-anzahl_other": "Auf main gibt es {anzahl} neuere Änderungen, die noch in keiner stabilen Version sind (Stand {sha} vom {datumDe}).",
+  "system.neuere-releases_one": "Es gibt {anzahl} neueres Release ({version}), noch nicht stabil. Mit :latest kommt es beim nächsten Neuziehen des Images.",
+  "system.neuere-releases_other": "Es gibt {anzahl} neuere Releases (bis {version}), noch nicht stabil. Mit :latest kommen sie beim nächsten Neuziehen des Images.",
   "system.main-vom": "main ({sha} vom {date})",
   "system.ohne-commit-kennung-im": "Ohne Commit-Kennung im Image (DMS_COMMIT) lässt sich der Stand nicht vergleichen.",
   "system.neuester-stand": "Neuester Stand: {split}",
