@@ -224,7 +224,8 @@ export const SCHEMAS_KONTO: Record<string, Schema> = {
             katalog: {
               type: 'string',
               nullable: true,
-              description: 'Katalog, aus dem das Paket stammt (dort steht die neueste Version); null bei hochgeladenen',
+              description:
+                'Katalog, aus dem das Paket stammt (dort steht die neueste Version), ohne Query und Zugangsdaten; null bei hochgeladenen',
             },
           },
         },

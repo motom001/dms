@@ -13,6 +13,7 @@ import { speicherKontoRepo } from '../src/konten/konto-repo';
 import { speicherRepo } from '../src/repo/speicher';
 import { ApiSchluesselDienst, brauchtBestaetigung, speicherApiSchluesselRepo, type ApiSchluessel } from '../src/anmeldung/apischluessel';
 import type { Benutzer } from '../../shared/src/model';
+import { katalogOhneZugang } from '../src/werkbank/betriebszustand.routen';
 
 const PW = 'ein-langes-passwort';
 const MIN = 60_000;
@@ -165,5 +166,32 @@ describe('Schlüssel-Stufe „Betriebszustand“ (#1822)', () => {
     const ohne = await mitSchluessel(s);
     assert.equal(ohne.statusCode, 403);
     assert.match(ohne.json().fehler, /verwaltet nichts/);
+    // Der Schlüssel ist damit weg: Bekommt Markus das Recht zurück, gilt er nicht von selbst wieder.
+    markus = await konten.setzeVerwaltung(lena, markus.id, ['pakete']);
+    assert.equal((await mitSchluessel(s)).statusCode, 401);
+    markus = await konten.setzeVerwaltung(lena, markus.id, []);
+  });
+
+  it('entzieht die Verwaltung das Recht über die Oberfläche, sind die Schlüssel sofort gelöscht', async () => {
+    markus = await konten.setzeVerwaltung(lena, markus.id, ['sicherung']);
+    await schluessel.lege(markus, { name: 'HA', recht: 'betrieb' });
+    const anzeige = await schluessel.lege(markus, { name: 'Anzeige', recht: 'zaehler' });
+    assert.equal((await rufe('POST', '/api/konto/verwaltung', {})).statusCode, 200);
+    assert.equal((await rufe('POST', '/api/konto/verwaltung/bestaetigen', { passwort: PW })).statusCode, 200);
+    const r = await rufe('PUT', `/api/benutzer/${markus.id}/verwaltung`, { verwaltung: [] });
+    assert.equal(r.statusCode, 200, r.body);
+    const uebrig = await schluessel.liste(markus);
+    assert.ok(!uebrig.some((x) => x.recht === 'betrieb'), 'Schlüssel „Betriebszustand“ gelöscht');
+    assert.ok(
+      uebrig.some((x) => x.id === anzeige.id),
+      'andere Schlüssel bleiben',
+    );
+  });
+
+  it('Katalog-Adresse ohne Zugangsmerkmal', () => {
+    assert.equal(katalogOhneZugang('https://katalog.example.org/k.json?token=geheim#x'), 'https://katalog.example.org/k.json');
+    assert.equal(katalogOhneZugang('https://lena:geheim@katalog.example.org/k.json'), 'https://katalog.example.org/k.json');
+    assert.equal(katalogOhneZugang('file:///etc/passwd'), null);
+    assert.equal(katalogOhneZugang('kaputt'), null);
   });
 });

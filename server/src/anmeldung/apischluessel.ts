@@ -172,6 +172,17 @@ export class ApiSchluesselDienst {
     return this.repo.aendere(id, d);
   }
 
+  /**
+   * Verwaltet die Person nichts mehr, werden ihre Schlüssel „Betriebszustand“ gelöscht (#1822) – nicht nur gesperrt,
+   * damit sie beim erneuten Vergeben des Verwaltungsrechts nicht von selbst wieder gültig werden. Liefert die Zahl.
+   */
+  async entziehBetrieb(b: Benutzer): Promise<number> {
+    if (darfVerwalten(b)) return 0;
+    const weg = (await this.repo.liste(b.id)).filter((s) => s.recht === BETRIEB);
+    for (const s of weg) await this.repo.loesche(s.id);
+    return weg.length;
+  }
+
   async loesche(ich: Benutzer, id: string) {
     await this.eigener(ich, id);
     await this.repo.loesche(id);

@@ -162,7 +162,7 @@ Gelöschte Mappen liegen im [Papierkorb](papierkorb.md): `GET /api/v1/papierkorb
 
 - **Schlüssel:** nur mit der Stufe *Betriebszustand*. Andere Schlüssel bekommen `403`, ebenso jeder andere Aufruf mit diesem Schlüssel und das [Laufwerk](webdav.md).
 - **Anlegen:** nur, wer in der Werkbank etwas verwaltet, und nur mit frischer Anmeldung; dazu kommt eine Mail an die Person.
-- **Was er sieht:** die Bereiche, die die Person **bei dieser Abfrage** verwaltet. `pakete` nur mit dem Bereich *Pakete*, `sicherung` nur mit dem Bereich *Sicherung* (sonst `null`), `warnungen` nur aus den eigenen Bereichen, wie die [Übersicht](uebersicht.md) der Werkbank. Verwaltet die Person nichts mehr, bekommt der Schlüssel `403`.
+- **Was er sieht:** die Bereiche, die die Person **bei dieser Abfrage** verwaltet. `pakete` nur mit dem Bereich *Pakete*, `sicherung` nur mit dem Bereich *Sicherung* (sonst `null`), `warnungen` nur aus den eigenen Bereichen, wie die [Übersicht](uebersicht.md) der Werkbank. Verwaltet die Person nichts mehr, löscht Ablago ihre Schlüssel „Betriebszustand“; sie werden auch nicht wieder gültig, wenn sie das Recht später zurückbekommt.
 
 ```json
 {
@@ -176,7 +176,7 @@ Gelöschte Mappen liegen im [Papierkorb](papierkorb.md): `GET /api/v1/papierkorb
 | Feld | Bedeutung |
 | --- | --- |
 | `ablago.version` | installierte Version von Ablago |
-| `pakete` | installierte Pakete mit Version; `katalog` ist der Katalog, aus dem das Paket stammt (`null` bei hochgeladenen) |
+| `pakete` | installierte Pakete mit Version; `katalog` ist der Katalog, aus dem das Paket stammt, ohne Query und Zugangsdaten in der Adresse (`null` bei hochgeladenen) |
 | `sicherung.zustand` | `ok`, `zu-alt`, `fehlgeschlagen` oder `keine` (noch keine Sicherung oder kein Schlüssel eingerichtet) |
 | `sicherung.letzteErfolgreiche` | Ende der letzten erfolgreichen Sicherung |
 | `warnungen` | offene Meldungen der Übersicht je Stufe – `kritisch` (rot), `warnung` (gelb), `hinweis`; bewusst akzeptierte zählen nicht. `codes` nennt je Meldung ihren festen Schlüssel (z. B. `sicherung.fehler`, `mail`, `postfach.abgelaufen`) mit Stufe und Anzahl, ohne Id oder Namen dahinter |

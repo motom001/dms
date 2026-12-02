@@ -24,11 +24,34 @@ import type { Route } from '../http/routen-typen';
 /** Pfad der eigenen Schnittstelle; über /api/v1 als GET /api/v1/betrieb/zustand. */
 const BETRIEB_INTERN = '/api/betrieb/zustand';
 
+/**
+ * Adresse des Katalogs ohne Query, Fragment und Zugangsdaten: Eigene Kataloge können ein Zugangsmerkmal in der Adresse
+ * tragen (`?token=…`); das gehört nicht in Home Assistant, dessen Verlauf oder Logs.
+ */
+export function katalogOhneZugang(url: string): string | null {
+  try {
+    const u = new URL(url);
+    if (u.protocol !== 'https:' && u.protocol !== 'http:') return null;
+    u.search = '';
+    u.hash = '';
+    u.username = '';
+    u.password = '';
+    return u.toString();
+  } catch {
+    return null;
+  }
+}
+
 /** Antwort aus den Daten der Übersicht und den installierten Paketen – ohne freien Text. */
 async function betriebszustand(k: RoutenKontext, wer: Benutzer, u: UebersichtEingabe & { version?: { version?: string } }) {
   const pakete = darfBereich(wer, 'pakete')
     ? (await k.dienst.kern.repo.listePakete())
-        .map((p) => ({ id: p.id, name: p.name, version: p.version, katalog: p.herkunft.art === 'katalog' ? p.herkunft.url : null }))
+        .map((p) => ({
+          id: p.id,
+          name: p.name,
+          version: p.version,
+          katalog: p.herkunft.art === 'katalog' ? katalogOhneZugang(p.herkunft.url) : null,
+        }))
         .sort((a, b) => a.id.localeCompare(b.id))
     : null;
   const z: Betriebszustand = {
@@ -52,7 +75,11 @@ export function betriebszustandRouten(k: RoutenKontext, uebersicht: (wer: Benutz
         if (a.apiSchluessel && a.apiSchluessel.recht !== BETRIEB) throw new Fachfehler(403, t('api.betrieb.nur-schluessel'));
         // Bei jeder Abfrage neu (#818): Rechte der Person jetzt, nie Verwaltungsrechte des Schlüssels.
         const wer = ich(a);
-        if (!darfVerwalten(wer)) throw new Fachfehler(403, t('api.betrieb.nicht-verwaltend'));
+        if (!darfVerwalten(wer)) {
+          // Falls das Recht auf einem anderen Weg wegfiel: der Schlüssel wird nicht von selbst wieder gültig (#1822).
+          if (a.apiSchluessel) await k.x.apiSchluessel?.entziehBetrieb(wer);
+          throw new Fachfehler(403, t('api.betrieb.nicht-verwaltend'));
+        }
         const z = await betriebszustand(k, wer, (await uebersicht(wer)) as UebersichtEingabe);
         const etag = `"${createHash('sha256').update(JSON.stringify(z)).digest('base64url').slice(0, 27)}"`;
         const koepfe = { etag, 'cache-control': 'private, no-cache' };
