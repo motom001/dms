@@ -80,6 +80,45 @@ export function sucheRouten(k: RoutenKontext): Route[] {
       zugang: 'admin',
       handler: async (a) => ok(await dienst.erkennung.gelerntes.vergiss(a.params.id, ich(a).email)),
     },
+    // Selbsttest (#1675): Erkennung an der eigenen Ablage messen – als Auftrag, nur lesen, Ergebnis nur Zahlen.
+    {
+      methode: 'GET',
+      pfad: '/api/werkbank/erkennung/selbsttest',
+      zugang: 'admin',
+      handler: async (a) => ok(await dienst.erkennung.selbsttest.letztes(await zg(a))),
+    },
+    {
+      methode: 'POST',
+      pfad: '/api/werkbank/erkennung/selbsttest',
+      zugang: 'admin',
+      handler: async (a) => {
+        const i = ich(a);
+        const auftrag = dienst.erkennung.selbsttest.starte(a.body, await zg(a), { id: i.id, email: i.email });
+        return ok(await dienst.auftraege.angemeldet(auftrag), 202);
+      },
+    },
+    {
+      methode: 'DELETE',
+      pfad: '/api/werkbank/erkennung/selbsttest',
+      zugang: 'admin',
+      handler: async (a) => {
+        await dienst.erkennung.selbsttest.loesche(ich(a).email);
+        return ok({ geloescht: true });
+      },
+    },
+    // Korrektur-Protokoll (#1676): Trefferquote der letzten 30 Tage; alles löschen.
+    {
+      methode: 'GET',
+      pfad: '/api/werkbank/erkennung/korrekturen',
+      zugang: 'admin',
+      handler: async () => ok(await dienst.erkennung.korrekturen.quote()),
+    },
+    {
+      methode: 'DELETE',
+      pfad: '/api/werkbank/erkennung/korrekturen',
+      zugang: 'admin',
+      handler: async (a) => ok(await dienst.erkennung.korrekturen.loesche(ich(a).email)),
+    },
     // „Frag deine Ablage“ (#444): Höchstmenge je Frage (Ausschnitte, Zeichen).
     { methode: 'GET', pfad: '/api/werkbank/fragen', zugang: 'admin', handler: async () => ok(await dienst.fragen.stand()) },
     {

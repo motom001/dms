@@ -144,6 +144,34 @@ Ablago learns from corrections – always, without a switch, but traceable and d
 
 **Learned** on this page lists everything per sender: what was learned, when, by whom and from which folder, withdrawn entries with their date. A filter searches by sender, folder type or word. **Delete** removes one entry, **Forget everything for this sender** all entries of a sender. Learned entries contain nothing from documents except the word in front of a value. They are in the [backup](sicherung.md) and in the [full export](export.md) (`struktur/gelerntes.json`).
 
+## Hit rate { #trefferquote }
+
+When mail is assigned, Ablago notes what it suggested and what was chosen (correction log):
+
+- **Folder type:** the suggestion of *Where does this belong?* with its level (*sure*, *likely* or no suggestion) and the route that spoke for it most strongly – and the type chosen.
+- **Folder:** the suggested target folder and the one chosen, and whether the folder was newly created.
+- **Fields** of a new folder: for each suggestion from *Fill in from document*, whether it was **taken over**, **changed** or **rejected** (withdrawn).
+
+Under **Hit rate** on this page you see how often the suggestions fitted in the **last 30 days** – overall, per level, per route, per folder type and per field. This shows whether *sure* really is sure and which folder type or field needs help (often a better sentence under *How to recognise it*). Automatic assignments and *Do everything* do not count – nobody chose there.
+
+The log stores **only identifiers** (folder type, folder, field), the level and the result – **no values from documents**. It is kept for at most **twelve months**, is part of the [backup](sicherung.md) and the [full export](export.md) (`struktur/korrekturen.json`) and can be emptied with **Delete log**. What was learned is not affected.
+
+## Expert mode: self-test { #selbsttest }
+
+How well does Ablago recognise **your own Library**? Made-up test sets mainly show whether something gets worse – how good it is in real life only your own folders show. The **self-test** measures this:
+
+1. Ablago takes the filed folders with documents – a **sample** of 200 (the same on every run, so runs can be compared) or **all** – and for each folder pretends its documents are new mail: *Where does this belong?* and *Fill in from document* for the filed folder type.
+2. The result is compared with what is filed. **The folder itself does not count as an example** – not when finding folders again, for similarity, for the sender, for what was learned, nor in the number of folders of its type.
+3. It runs as a background job and can be **cancelled**. It **only reads**: no folder, nothing learned, nothing about the mail changes.
+
+At the top the result shows how often the right folder type comes **first**, how often among the **first three** and – most important – **“sure, but wrong”**: Ablago was *sure* and still wrong. That is where people rely on Ablago. Below are the numbers per folder type, the most frequent **mix-ups**, per field *right*, *wrong* and *missing*, and the **misses** with a link to the folder (only folders you may read).
+
+**Threshold:** If “sure, but wrong” is above 1 %, the self-test suggests a higher [threshold](#schwelle) at which it would be below – and says how many documents would then still get a suggestion. **Set threshold to …** applies it; *Back to the default* undoes it at any time.
+
+**Nothing leaves the device.** Without the tick at **With language model**, Ablago only measures what it can do itself – even if a language model is selected. With the tick the same rules apply as for new mail: a package with internet access only gets text with confirmed data transfer and only from folder types allowed for AI services. Ablago sends no numbers anywhere. **Copy numbers** puts only the numbers on the clipboard – without titles or content; your own folder types and fields are only numbered (“eigener Typ 1”), because their names can reveal personal things. That way they can be shared in an issue.
+
+Only the latest result is stored, with identifiers and numbers; **Delete result** removes it.
+
 ## Jobs {#auftrage}
 
 Under **Jobs** you see, in a list of fixed height, the documents per status (*error*, *waiting*, *running*, *waiting for text recognition*, *skipped*, *ready*) – with folder (as a link), size, time and the **reason** for errors or skipped documents.

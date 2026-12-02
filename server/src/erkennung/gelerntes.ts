@@ -125,11 +125,15 @@ export class Gelerntes {
     mappen: readonly string[],
     ziele: Mappentyp[],
     z?: Zugriff,
+    /** Selbsttest (#1675): nichts, was aus dieser Mappe gelernt wurde. */
+    ohne?: string,
   ): Promise<{ belege: Array<Klassbeleg & { typId: string }>; bezuege: Record<string, MappenBezug> }> {
     const absender = await this.absenderUnter(mappen);
     if (!absender) return { belege: [], bezuege: {} };
     const ids = new Set(ziele.map((x) => x.id));
-    const liste = (await this.alle()).filter((g) => aktiv(g) && g.art === 'typ' && g.absender === absender && ids.has(g.typId));
+    const liste = (await this.alle()).filter(
+      (g) => aktiv(g) && g.art === 'typ' && g.absender === absender && ids.has(g.typId) && (!ohne || g.post !== ohne),
+    );
     if (!liste.length) return { belege: [], bezuege: {} };
     const lesbar = await this.d.rechtepruefung.lesbare(
       z,
@@ -154,12 +158,14 @@ export class Gelerntes {
     mappen: readonly string[],
     typ: Mappentyp,
     text: string,
+    /** Selbsttest (#1675): nichts, was aus dieser Mappe gelernt wurde. */
+    ohne?: string,
   ): Promise<Record<string, { wert: Wert; fundstelle: string; hinweis: string }>> {
     const absender = text.trim() ? await this.absenderUnter(mappen) : null;
     if (!absender) return {};
     const erg: Record<string, { wert: Wert; fundstelle: string; hinweis: string }> = {};
     const liste = (await this.alle())
-      .filter((g) => aktiv(g) && g.art === 'feld' && g.absender === absender && g.typId === typ.id)
+      .filter((g) => aktiv(g) && g.art === 'feld' && g.absender === absender && g.typId === typ.id && (!ohne || g.post !== ohne))
       .sort((a, b) => b.am.localeCompare(a.am));
     for (const g of liste) {
       const f = typ.felder.find((x) => x.key === g.feld);

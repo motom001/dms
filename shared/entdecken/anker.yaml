@@ -342,3 +342,13 @@
   beschreibung: Satz mit Link „Wer wann benachrichtigt wird, stellst du unter Automatisierungen ein.“ über der Liste der Aufgaben
   handy: true
   clients: false
+- anker: werkbank.erkennung.selbsttest
+  seite: /werkbank/pakete/ablago.text
+  beschreibung: Aufklappbarer Abschnitt „Selbsttest“ im Expertenmodus unter „Text aus PDF und Texterkennung“ – Erkennung an der eigenen Ablage messen (#1675)
+  handy: true
+  clients: false
+- anker: werkbank.erkennung.trefferquote
+  seite: /werkbank/pakete/ablago.text
+  beschreibung: Aufklappbarer Abschnitt „Trefferquote“ unter „Text aus PDF und Texterkennung“ – wie oft Vorschläge beim Zuordnen gepasst haben (#1676)
+  handy: true
+  clients: false

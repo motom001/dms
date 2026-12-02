@@ -1,6 +1,7 @@
 import { useCallback, useMemo, useState, type ReactNode } from 'react';
 import { darfErstellen, kannAusPost, type Mappentyp, type Wert, type Werte } from '../../../../shared/src/model';
 import { eingangsreihenfolge, gruppiere, nurHauptdokumente } from '../../../../shared/src/anlagen';
+import { staerksterWeg } from '../../../../shared/src/korrekturen';
 import type { Bezuege, MappeDetails } from '../../api/mappen';
 import { Dreiteilung } from '../../bereiche';
 import { useDaten } from '../../daten';
@@ -89,7 +90,15 @@ export function Uebernehmen({
   const vorschlagStart = useVorschlagStart(zielTyp, erkannt, post, m.werte);
   const marken = useMarken(zielTyp, vorschlagStart, erkannt, woerter, doks);
   const { bruecke, hervor, setHervor, meldung, setMeldung, insAktive } = useBrueckeZustand(zielTyp, erkannt, marken);
-  const wege = usePostWege({ details, typ, sicht, doks, mitDoks, emlAus, neuLaden, setMeldung });
+  // Was „Wohin gehört das?“ vorgeschlagen hat (#1681, #1676): Daraus lernt die Erkennung; das Korrektur-Protokoll hält es fest.
+  const vorgeschlagen = useMemo(
+    () =>
+      klass
+        ? { typId: klass.vorschlag?.typId ?? null, sicherheit: klass.vorschlag?.sicherheit ?? 0, weg: staerksterWeg(klass.vorschlag) }
+        : undefined,
+    [klass],
+  );
+  const wege = usePostWege({ details, typ, sicht, doks, mitDoks, emlAus, neuLaden, setMeldung, vorgeschlagen });
   const wohin = useWohin(details, post, erkennKey);
   const folge = useFolge(post, doks, dokKey, zielId, ziele);
   const reihe = useReihe(post, m.id);
@@ -113,9 +122,9 @@ export function Uebernehmen({
       vorschlag: {} as Record<string, Wert>,
       ...(eml ? {} : { originalEmail: false as const }),
       // Was „Wohin gehört das?“ vorgeschlagen hat (#1681): Daraus lernt die Erkennung, wenn du einen anderen Typ wählst.
-      ...(klass ? { vorgeschlagen: { typId: klass.vorschlag?.typId ?? null, sicherheit: klass.vorschlag?.sicherheit ?? 0 } } : {}),
+      ...(vorgeschlagen ? { vorgeschlagen } : {}),
     };
-  }, [m.id, mitDoks, zielTyp, eml, klass]);
+  }, [m.id, mitDoks, zielTyp, eml, vorgeschlagen]);
   // Original herunterladen, wenn es sich nicht anzeigen lässt (#1211): mit Exportrecht, ohne Pflicht-Stempel.
   const herunterladen = details.exportierbar !== false && typ.stempel?.modus !== 'pflicht';
 

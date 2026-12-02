@@ -81,7 +81,8 @@ export async function perAbsender(
   repo: Repo,
   posten: readonly string[],
   ziele: Mappentyp[],
-  z?: Zugriff,
+  /** `ohne` – Selbsttest (#1675): Diese Mappe zählt nicht als frühere Post des Absenders. */
+  { z, ohne }: { z?: Zugriff; ohne?: string } = {},
 ): Promise<{ belege: Beleg[]; bezuege: Record<string, MappenBezug> }> {
   const leer = { belege: [], bezuege: {} };
   let absender: string | null = null;
@@ -96,7 +97,7 @@ export async function perAbsender(
   const kandidaten = new Map(ziele.filter((x) => !istAbsenderTyp(x)).map((x) => [x.id, x] as const));
   const frueher = (await repo.erkennungenMitAbsender(absender, FRUEHERE_POST_MAX)).filter((id) => !posten.includes(id));
   const jePost = (await repo.holeMappen(frueher)).map((p) => alsListe(p.werte.bezug));
-  const ziel = await repo.holeMappen([...new Set(jePost.flat())]);
+  const ziel = await repo.holeMappen([...new Set(jePost.flat())].filter((id) => id !== ohne));
   const lesbar = await d.rechtepruefung.lesbare(z, [...ziel.map((m) => m.id), absender]);
   const typVon = new Map(ziel.filter((m) => lesbar.has(m.id) && kandidaten.has(m.typId)).map((m) => [m.id, m.typId] as const));
   const zaehler = new Map<string, number>();

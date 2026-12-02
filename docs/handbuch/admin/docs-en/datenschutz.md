@@ -21,6 +21,16 @@ Ablago is **designed for data protection** – "data protection by design and by
 
 Ablago sends **no usage data** – neither to the project nor to anyone else: no anonymous statistics, no regular "signs of life", no crash reports, no tracking in the interface. Out of the box, the interface loads nothing from outside servers – no fonts, scripts or images.
 
+### What recognition keeps { #erkennung }
+
+So that suggestions get better and you can see how good they are, Ablago keeps on your own device – never elsewhere:
+
+- **[What was learned](texterkennung.md#gelerntes):** per sender the folder type chosen and the word before a value (such as “Vertragskonto:”) – nothing else from documents.
+- **[Correction log](texterkennung.md#trefferquote):** per assigned mail, who assigned it when, suggested and chosen folder type with level and route, suggested and chosen folder, and per field *taken over*, *changed* or *rejected*. Only identifiers, **no values from documents**; for at most twelve months.
+- **[Self-test](texterkennung.md#selbsttest):** the latest result, only identifiers and numbers.
+
+All three are part of the backup and full export and can be deleted in the Workbench.
+
 ### What leaves your Library – and when { #was-deine-ablage-verlasst }
 
 **Ablago doesn't open any connection to the internet by itself.** It only looks for new versions by itself if you switch on an [automation](automatisierungen.md#neue-version) with **New version available** – there is none by default. Things only go outside when you trigger or set them up. This table is the one place to look things up; the linked pages say more in each case:

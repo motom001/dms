@@ -21,6 +21,16 @@ Ablago ist **auf Datenschutz ausgelegt** – „Datenschutz durch Technikgestalt
 
 Ablago sendet **keine Nutzungsdaten** – weder an das Projekt noch an sonst jemanden: keine anonymen Statistiken, keine regelmäßigen „Lebenszeichen“, keine Absturzberichte, kein Tracking in der Oberfläche. Die Oberfläche lädt von Haus aus nichts von fremden Servern – keine Schriften, Skripte oder Bilder.
 
+### Was die Erkennung festhält { #erkennung }
+
+Damit Vorschläge besser werden und man sieht, wie gut sie sind, hält Ablago auf dem eigenen Gerät fest – nie anderswo:
+
+- **[Gelerntes](texterkennung.md#gelerntes):** je Absender den gewählten Mappentyp und das Wort vor einem Wert (etwa „Vertragskonto:“) – sonst nichts aus Dokumenten.
+- **[Korrektur-Protokoll](texterkennung.md#trefferquote):** je zugeordneter Post, wer wann zugeordnet hat, vorgeschlagener und gewählter Mappentyp mit Stufe und Weg, vorgeschlagene und gewählte Mappe und je Feld *übernommen*, *geändert* oder *abgelehnt*. Nur Kennungen, **keine Werte aus Dokumenten**; höchstens zwölf Monate.
+- **[Selbsttest](texterkennung.md#selbsttest):** das letzte Ergebnis, nur Kennungen und Zahlen.
+
+Alles drei steht in Sicherung und Vollexport und lässt sich in der Werkbank löschen.
+
 ### Was deine Ablage verlässt – und wann { #was-deine-ablage-verlasst }
 
 **Von sich aus baut Ablago keine Verbindung ins Internet auf.** Nach neuen Versionen sucht es von selbst nur, wenn du eine [Automatisierung](automatisierungen.md#neue-version) mit **Neue Version verfügbar** einschaltest – von Haus aus gibt es keine. Nach außen geht es nur, wenn du es auslöst oder einrichtest. Diese Tabelle ist die eine Stelle zum Nachschlagen; die verlinkten Seiten sagen jeweils mehr:

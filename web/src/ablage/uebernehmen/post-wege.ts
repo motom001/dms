@@ -1,5 +1,6 @@
 import { typName } from '../../../../shared/src/beschriftung';
 import { POST_STAND, type Dokument, type Mappentyp } from '../../../../shared/src/model';
+import type { ProtokollEingabe } from '../../../../shared/src/korrekturen';
 import { mappenApi, type MappeDetails } from '../../api/mappen';
 import { useDaten } from '../../daten';
 import { geheZu, loeseWache } from '../../ort';
@@ -20,13 +21,15 @@ interface PostLage {
   emlAus: { originalEmail?: false };
   neuLaden: () => Promise<void>;
   setMeldung(m: UeMeldung): void;
+  /** Was „Wohin gehört das?“ vorgeschlagen hat – fürs Korrektur-Protokoll (#1676). */
+  vorgeschlagen?: ProtokollEingabe['vorgeschlagen'];
 }
 
 /**
  * Wege der Post (#934, #936, #1217): ab hier abtrennen, weitere Dokumente dazu (auch per Ziehen auf „Neue Post“), in
  * eine vorhandene Mappe legen, ohne Mappe erledigen – und danach weiter mit der nächsten Post.
  */
-export function usePostWege({ details, typ, sicht, doks, mitDoks, emlAus, neuLaden, setMeldung }: PostLage) {
+export function usePostWege({ details, typ, sicht, doks, mitDoks, emlAus, neuLaden, setMeldung, vorgeschlagen }: PostLage) {
   const d = useDaten();
   const m = details.mappe;
   const post = typ.system === 'post';
@@ -103,6 +106,8 @@ export function usePostWege({ details, typ, sicht, doks, mitDoks, emlAus, neuLad
         kopieren: false,
         aufloesen: true,
         ...emlAus,
+        // Korrektur-Protokoll (#1676): vorgeschlagen → gewählt (vorhandene Mappe), nur Kennungen.
+        protokoll: { vorgeschlagen: vorgeschlagen ?? null },
       });
       if (r.hinweis) await hinweis({ titel: t('ablage.mappeformular.post-bleibt-zugeordnet'), text: r.hinweis });
       await weiter(r.aufgeloest ? { ...ziel, titel: r.ziel.titel ?? ziel.titel, vorhanden: true, leerseiten: r.leerseiten } : undefined);

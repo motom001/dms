@@ -67,5 +67,10 @@
   "erkennung.ausgehend-an": "Other party of an outgoing document",
   "erkennung.schwelle-ungueltig": "The threshold must be between {min} and {max} per cent.",
   "erkennung.gelernt": "learned from a correction on {datum}: follows “{kennwort}”",
-  "erkennung.gelernt-gibt-es-nicht": "This learned entry does not exist (any more)."
+  "erkennung.gelernt-gibt-es-nicht": "This learned entry does not exist (any more).",
+  "erkennung.selbsttest-titel": "Recognition self-test",
+  "erkennung.selbsttest-phase": "Check folders",
+  "erkennung.selbsttest-einheit": "folders",
+  "erkennung.selbsttest-ki-ohne-paket": "The self-test can only use a language model if a package is selected under “Fill in from document”.",
+  "erkennung.selbsttest-ohne-einstellungen": "The self-test needs the Library's settings – they cannot be reached right now."
 }

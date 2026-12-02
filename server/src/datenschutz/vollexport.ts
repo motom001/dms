@@ -71,6 +71,7 @@ export class VollexportQuellen {
     organisation?: ExportQuelle['organisation'];
     entdecken?: ExportQuelle['entdecken'];
     gelerntes?: ExportQuelle['gelerntes'];
+    korrekturen?: ExportQuelle['korrekturen'];
     z?: Zugriff;
   }): ExportQuelle {
     const r = this.repo;

@@ -86,6 +86,8 @@ export function ausDokumentWege(z: Kern, setze: (k: string, v: Roh) => void) {
   }
   function vorschlagZuruecknehmen(k: string) {
     const v = z.vorschlaege[k];
+    // Korrektur-Protokoll (#1676): Zurückgenommen heißt abgelehnt.
+    if (v) z.abgelehnt.current.set(k, v.sicherheit);
     if (v?.art === 'eingetragen')
       z.setRoh((x) => ({
         ...x,

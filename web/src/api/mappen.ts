@@ -1,4 +1,5 @@
 /** Schnittstelle (#1234): Mappen: laden, speichern, Notizen, Erkennung beim Zuordnen, Startseite, Archivnummern, Übersetzen, Papierkorb. */
+import type { ProtokollEingabe } from '../../../shared/src/korrekturen';
 import type { TextGesetzt, VorlagenListe } from '../../../shared/src/textsatz';
 import type { AktionenAnMappe, AktionsSchritt } from '../../../shared/src/paketaktionen';
 import type { StempelWunsch } from '../../../shared/src/stempel';
@@ -335,6 +336,8 @@ export const mappenApi = {
       aufloesen?: boolean;
       leerseiten?: LeerseitenWahl;
       originalEmail?: boolean;
+      /** Korrektur-Protokoll (#1676): vorgeschlagen → gewählt, nur Kennungen. */
+      protokoll?: ProtokollEingabe;
       /** Aus Korrekturen lernen (#1681). */
       lernen?: {
         vorgeschlagen: { typId: string | null; sicherheit: number } | null;

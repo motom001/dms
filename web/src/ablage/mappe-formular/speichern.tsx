@@ -3,6 +3,7 @@ import { anzeigestand } from '../../../../shared/src/anzeige';
 import { pruefeFormate } from '../../../../shared/src/feldformate';
 import { istLeer, istOk, type Mappe, type Mappenkonflikt, type Pruefergebnis, type Wert, type Werte } from '../../../../shared/src/model';
 import type { LoeschAnlass } from '../../../../shared/src/loeschprotokoll';
+import type { FeldKorrektur } from '../../../../shared/src/korrekturen';
 import type { ApiFehler } from '../../api/anfrage';
 import { dokumenteApi } from '../../api/dokumente';
 import { mappenApi } from '../../api/mappen';
@@ -273,6 +274,8 @@ function nachDemSpeichern(z: Kern) {
         ...(zu.originalEmail === false ? { originalEmail: false } : {}),
         // Aus Korrekturen lernen (#1681): gewählter statt vorgeschlagener Typ, korrigierte und übernommene Felder.
         lernen: { vorgeschlagen: zu.vorgeschlagen ?? null, ...lernFelder(z) },
+        // Korrektur-Protokoll (#1676): Typ mit Stufe und Weg, je Feld übernommen, geändert oder abgelehnt – keine Werte.
+        protokoll: { vorgeschlagen: zu.vorgeschlagen ?? null, neu: true, felder: protokollFelder(z) },
       });
       if (r.hinweis) await hinweis({ titel: t('ablage.mappeformular.post-bleibt-zugeordnet'), text: r.hinweis });
       return { aufgeloest: r.aufgeloest, leerseiten: r.leerseiten };
@@ -378,6 +381,23 @@ export function loeschWege(z: Kern) {
  * Was die Erkennung lernen kann (#1681): Felder, deren Wert vom Dokument kam oder die vom Vorschlag aus dem Dokument
  * abweichen (korrigiert), und unverändert übernommene Vorschläge (bestätigt). Verweise, Ja/Nein und Passwörter nicht.
  */
+/**
+ * Korrektur-Protokoll (#1676): je Feld mit einem Vorschlag aus dem Dokument, ob er so gespeichert wird (übernommen), geändert
+ * oder zurückgenommen wurde (abgelehnt) – mit der Stufe des Vorschlags. Nur Feldnamen, keine Werte.
+ */
+function protokollFelder(z: Kern): FeldKorrektur[] {
+  const erg: FeldKorrektur[] = [];
+  for (const f of z.p.typ.felder) {
+    if (f.typ === 'passwort') continue;
+    const v = z.vorschlaege[f.key];
+    if (v) {
+      const gleich = JSON.stringify(zuRoh(f, v.wert)) === JSON.stringify(z.roh[f.key]);
+      erg.push({ feld: f.key, ergebnis: gleich ? 'uebernommen' : 'geaendert', stufe: v.sicherheit });
+    } else if (z.abgelehnt.current.has(f.key)) erg.push({ feld: f.key, ergebnis: 'abgelehnt', stufe: z.abgelehnt.current.get(f.key) });
+  }
+  return erg;
+}
+
 function lernFelder(z: Kern): { felder: Array<{ feld: string; wert: Wert }>; bestaetigt: string[] } {
   const felder: Array<{ feld: string; wert: Wert }> = [];
   const bestaetigt: string[] = [];
