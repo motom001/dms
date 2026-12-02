@@ -14,15 +14,18 @@ describe('Sicherheits-Header (#239)', () => {
     assert.match(k['content-security-policy'], /frame-ancestors 'self'$/);
     assert.equal(k['strict-transport-security'], undefined, 'ohne HTTPS kein HSTS');
   });
-  it('HSTS bei HTTPS, Hilfe ohne strenge CSP, vorhandene CSP bleibt', () => {
+  it('HSTS bei HTTPS, Hilfe mit eigener CSP, vorhandene CSP bleibt', () => {
     assert.equal(
       sicherheitsKoepfe({ pfad: '/', https: true, html: true, csp: false }, ohne)['strict-transport-security'],
       'max-age=31536000',
     );
-    assert.equal(
-      sicherheitsKoepfe({ pfad: '/hilfe/admin/', https: false, html: true, csp: false }, ohne)['content-security-policy'],
-      "frame-ancestors 'self'",
-    );
+    // Hilfe (#1841): Inline-Skripte erlaubt, sonst eng – mit Rückfall default-src und ohne fremde Server.
+    const hilfe = sicherheitsKoepfe({ pfad: '/hilfe/admin/', https: false, html: true, csp: false }, ohne)['content-security-policy'];
+    assert.match(hilfe, /^default-src 'self'; script-src 'self' 'unsafe-inline';/);
+    assert.match(hilfe, /object-src 'none'/);
+    assert.match(hilfe, /form-action 'self'/);
+    assert.match(hilfe, /frame-ancestors 'self'$/);
+    assert.doesNotMatch(hilfe, /https?:|\*/);
     assert.equal(
       sicherheitsKoepfe({ pfad: '/api/dokumente/x', https: false, html: false, csp: true }, ohne)['content-security-policy'],
       undefined,

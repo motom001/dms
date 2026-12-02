@@ -49,14 +49,22 @@ jobs:
       # eingeschleustes CSS allein führt keinen Code aus. Bleibt als „Niedrig“ im Bericht.
       - ruleId: 10055-6
         newRisk: Low
-      # „Private IP Disclosure“ in den Skripten der Oberfläche: Beispiel-Netze im Anmeldeschutz („z. B. 192.168.0.0/16 –
-      # dein Heimnetz“, Platzhalter „192.168.0.0/16, 10.0.0.0/8“), keine Adresse eines Rechners.
+      # „Private IP Disclosure“ in den Skripten der Oberfläche und in der eingebauten Hilfe: Beispiel-Netze im
+      # Anmeldeschutz („z. B. 192.168.0.0/16 – dein Heimnetz“, Platzhalter „192.168.0.0/16, 10.0.0.0/8“) und im
+      # Administratorhandbuch (Docker-Netz 172.18.0.0/16), keine Adresse eines Rechners.
       - ruleId: 2
         newRisk: False Positive
-        url: .*/assets/[^/]*\.js
+        url: .*/(assets/[^/]*\.js|hilfe/.*)
         urlRegex: true
-        evidence: (192\.168|10\.0|172\.16)\.0\.0
+        evidence: (192\.168|10\.0|172\.(1[6-9]|2[0-9]|3[01]))\.0\.0
         evidenceRegex: true
+      # CSP der eingebauten Hilfe mit script-src 'unsafe-inline' (server/src/http/koepfe.ts, HILFE): Material for MkDocs
+      # braucht eigene Inline-Skripte. Die Seiten sind statisch aus dem Image, ohne Inhalte von Nutzern; alles andere
+      # ist eng (default-src 'self', object-src 'none', form-action 'self'). Bleibt als „Niedrig“ im Bericht.
+      - ruleId: 10055-5
+        newRisk: Low
+        url: .*/hilfe/.*
+        urlRegex: true
       # „Sensitive Information in URL“ für den Parameter passwoerter (/api/v1/mappen): ein Schalter, ob Passwortfelder
       # mitkommen (Wert true/false), kein Passwort. ZAP schlägt nur auf das Wort an.
       - ruleId: 10024

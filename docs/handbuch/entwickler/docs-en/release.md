@@ -138,7 +138,7 @@ Before every release, **OWASP ZAP** checks the freshly built image while it runs
 - **Against what:** a throwaway container from `dms-komplett` with the new version number, reachable only on the runner. `.github/web-scanner/vorbereiten.mjs` sets it up as after the wizard (household, administrator with a random password, key, emergency sheet, examples) and switches on administration mode. The scanner gets this session and so also sees everything behind the login, including the workbench. Logging out is excluded.
 - **When red:** if a finding of level *Medium* or *High* remains, the run is red. Then there is no release, no `:latest` and no `:stabil`. The images with the version number are already in the registry, but nothing points to them. The next run on `main` catches up on the release. Findings of level *Low* and *Info* are only in the report.
 - **Not public:** findings appear only under **Security → Code scanning** (category `web-scanner`), as with the security comparison. The run only shows the count per level; there is no attachment with the report. Before the upload, request (with the scanner's session) and response per finding are removed from the SARIF; in a pull request nothing is uploaded. The run also turns red if the session is no longer valid after the scan or the browser spider found fewer than 500 URLs: then it may have run logged out.
-- **False positives:** in the plan's `alertFilter` job, each with a reason (rule id from the report, narrowed to URL or parameter). Weaknesses accepted on purpose (such as `style-src 'unsafe-inline'`) get a lower level there instead of *false positive*, so they stay visible in the report.
+- **False positives:** in the plan's `alertFilter` job, each with a reason (rule id from the report, narrowed to URL or parameter). Weaknesses accepted on purpose (such as `style-src 'unsafe-inline'` and, in the built-in help, `script-src 'unsafe-inline'`) get a lower level there instead of *false positive*, so they stay visible in the report.
 - **In a pull request** the scanner only runs when the scanner itself changes (`.github/web-scanner/`, `web-scanner.yml`), then with an image built from the PR. By hand: **Actions → Web-Scanner → Run workflow**, for instance against `ghcr.io/motom001/dms-komplett:main`.
 - **ZAP version:** fixed in `.github/web-scanner/Dockerfile` (tag and digest); Dependabot raises it weekly via pull request, and the scanner then runs in the PR with the new version.
 - **Reproduce locally:** start Ablago with a fresh database (directly on the machine with `DMS_EINRICHTUNGSCODE=aus`; in a container pass the code from `/data/geheim/EINRICHTUNGSCODE` to `vorbereiten.mjs` as environment variable `DMS_EINRICHTUNGSCODE` instead), then
@@ -151,7 +151,7 @@ Before every release, **OWASP ZAP** checks the freshly built image while it runs
     docker run --rm --network host -v /tmp/zap:/zap/wrk:rw -e DMS_URL=http://127.0.0.1:3000 web-scanner zap.sh -cmd -autorun /zap/wrk/plan.yaml
     ```
 
-    The report is then in `/tmp/zap/bericht/web-scanner.html`.
+    The report is then in `/tmp/zap/bericht/web-scanner.html`. The built-in help (`/hilfe`) only exists in the image; directly on the machine it is missing until built with `python3 docs/handbuch/werkzeuge/offline.py web/dist/hilfe` (Python packages from `docs/handbuch/requirements.txt`).
 - **Duration:** about 15 minutes (browser spider at most 6, rating at most 10).
 
 ### OpenSSF Scorecard and rules for workflows { #openssf-scorecard-und-regeln-fur-workflows }

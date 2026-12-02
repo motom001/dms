@@ -46,6 +46,24 @@ const OBERFLAECHE = [
   "base-uri 'self'",
   "form-action 'self'",
 ];
+/**
+ * Handbücher unter /hilfe (mkdocs, offline im Image): Material for MkDocs braucht eigene Inline-Skripte (Einstellungen,
+ * Farbschema), daher 'unsafe-inline' bei Skripten – sonst so eng wie die Oberfläche: nichts von fremden Servern, keine
+ * Plugins, kein fremdes Formularziel. Die Seiten sind statisch aus dem Image, ohne Inhalte von Nutzern. Vorher stand
+ * hier nur frame-ancestors (Fund des Web-Scanners, #1841).
+ */
+const HILFE = [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-inline'",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob:",
+  "font-src 'self' data:",
+  "connect-src 'self'",
+  "worker-src 'self' blob:",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+];
 /** Schnittstellen des Browsers, die Ablago nie braucht (#1264: Konstante, nicht aus den Sprachdateien). */
 const BERECHTIGUNGEN = 'geolocation=(), microphone=(), payment=(), usb=()';
 
@@ -67,8 +85,8 @@ export function sicherheitsKoepfe(a: Antwort, e: Einbetten): Record<string, stri
   if (!e.urspruenge.length) k['x-frame-options'] = 'SAMEORIGIN';
   if (a.https) k['strict-transport-security'] = 'max-age=31536000';
   if (!a.csp) {
-    // Die Handbücher (/hilfe, mkdocs) brauchen eigene Inline-Skripte: dort nur frame-ancestors.
-    if (a.html && !a.pfad.startsWith('/hilfe')) k['content-security-policy'] = [...OBERFLAECHE, vorfahren].join('; ');
+    // Die Handbücher (/hilfe, mkdocs) brauchen eigene Inline-Skripte: eigene Richtlinie (HILFE).
+    if (a.html) k['content-security-policy'] = [...(a.pfad.startsWith('/hilfe') ? HILFE : OBERFLAECHE), vorfahren].join('; ');
     else k['content-security-policy'] = vorfahren;
   }
   return k;

@@ -163,7 +163,7 @@ Vor jedem Release prüft **OWASP ZAP** das eben gebaute Image im laufenden Betri
 - **Wogegen:** ein Wegwerf-Container aus `dms-komplett` mit der neuen Versionsnummer, nur auf dem Rechner des Laufs erreichbar. `.github/web-scanner/vorbereiten.mjs` richtet ihn wie nach dem Assistenten ein (Haushalt, Administratorin mit Zufallspasswort, Schlüssel, Notfallblatt, Beispiele) und schaltet den Verwaltungsmodus ein. Der Scanner bekommt diese Sitzung und sieht so auch alles hinter der Anmeldung, die Werkbank eingeschlossen. Abmelden ist ausgenommen.
 - **Wann rot:** Bleibt ein Fund der Stufe *Mittel* oder *Hoch* übrig, ist der Lauf rot. Dann gibt es kein Release, kein `:latest` und kein `:stabil`. Die Images mit der Versionsnummer liegen schon in der Registry, aber nichts zeigt auf sie. Der nächste Lauf auf `main` holt das Release nach. Funde der Stufen *Niedrig* und *Info* stehen nur im Bericht.
 - **Nicht öffentlich:** Funde stehen nur unter **Security → Code scanning** (Kategorie `web-scanner`), wie beim Sicherheitsabgleich. Am Lauf steht nur die Zahl je Stufe, einen Anhang mit dem Bericht gibt es nicht. Vor dem Hochladen fallen Anfrage (mit der Sitzung des Scanners) und Antwort je Fund aus dem SARIF weg; im Pull Request wird nichts hochgeladen. Rot wird der Lauf auch, wenn die Sitzung nach dem Scan nicht mehr gilt oder der Browser-Spider weniger als 500 Adressen fand: Dann lief er womöglich abgemeldet.
-- **Fehlalarme:** im Job `alertFilter` des Plans, jeder mit Begründung (Regel-Id aus dem Bericht, eingeschränkt auf Adresse oder Parameter). Bewusst hingenommene Schwächen (etwa `style-src 'unsafe-inline'`) bekommen dort eine niedrigere Stufe statt *Fehlalarm*, damit sie im Bericht sichtbar bleiben.
+- **Fehlalarme:** im Job `alertFilter` des Plans, jeder mit Begründung (Regel-Id aus dem Bericht, eingeschränkt auf Adresse oder Parameter). Bewusst hingenommene Schwächen (etwa `style-src 'unsafe-inline'` und in der eingebauten Hilfe `script-src 'unsafe-inline'`) bekommen dort eine niedrigere Stufe statt *Fehlalarm*, damit sie im Bericht sichtbar bleiben.
 - **Im Pull Request** läuft der Scanner nur, wenn sich der Scanner selbst ändert (`.github/web-scanner/`, `web-scanner.yml`), dann mit einem Image aus dem Stand des PR. Von Hand: **Actions → Web-Scanner → Run workflow**, etwa gegen `ghcr.io/motom001/dms-komplett:main`.
 - **ZAP-Version:** fest in `.github/web-scanner/Dockerfile` (Tag und Prüfwert); Dependabot hebt sie wöchentlich per Pull Request, der Scanner läuft dann im PR mit der neuen Version.
 - **Lokal nachstellen:** Ablago mit frischer Datenbank starten (direkt auf dem Rechner mit `DMS_EINRICHTUNGSCODE=aus`; im Container stattdessen den Code aus `/data/geheim/EINRICHTUNGSCODE` als Umgebungsvariable `DMS_EINRICHTUNGSCODE` an `vorbereiten.mjs` geben), dann
@@ -176,7 +176,7 @@ Vor jedem Release prüft **OWASP ZAP** das eben gebaute Image im laufenden Betri
     docker run --rm --network host -v /tmp/zap:/zap/wrk:rw -e DMS_URL=http://127.0.0.1:3000 web-scanner zap.sh -cmd -autorun /zap/wrk/plan.yaml
     ```
 
-    Der Bericht liegt dann in `/tmp/zap/bericht/web-scanner.html`.
+    Der Bericht liegt dann in `/tmp/zap/bericht/web-scanner.html`. Die eingebaute Hilfe (`/hilfe`) gibt es nur im Image; direkt auf dem Rechner fehlt sie, bis sie mit `python3 docs/handbuch/werkzeuge/offline.py web/dist/hilfe` gebaut ist (Python-Pakete aus `docs/handbuch/requirements.txt`).
 - **Dauer:** rund 15 Minuten (Browser-Spider höchstens 6, Bewerten höchstens 10).
 
 ### OpenSSF Scorecard und Regeln für Workflows
