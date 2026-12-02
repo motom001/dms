@@ -174,11 +174,17 @@
       "wozu": "QR-Codes, z. B. für die Zwei-Faktor-Anmeldung und das Notfallblatt.",
       "en": "QR codes, e.g. for two-factor sign-in and the emergency sheet."
     },
+    "@typescript/native": {
+      "einsatz": "Entwicklung",
+      "teil": "Werkzeug",
+      "wozu": "Typprüfung für Server, Oberfläche und shared (TypeScript 7, Befehl tsc).",
+      "en": "Type checking for server, web interface and shared (TypeScript 7, command tsc)."
+    },
     "typescript": {
       "einsatz": "Entwicklung",
       "teil": "Werkzeug",
-      "wozu": "Typprüfung für Server, Oberfläche und shared.",
-      "en": "Type checking for server, web interface and shared."
+      "wozu": "TypeScript 6 mit JS-Schnittstelle für typescript-eslint und dependency-cruiser; TypeScript 7 hat sie noch nicht.",
+      "en": "TypeScript 6 with its JS API for typescript-eslint and dependency-cruiser; TypeScript 7 does not have one yet."
     },
     "tsx": {
       "einsatz": "Entwicklung",

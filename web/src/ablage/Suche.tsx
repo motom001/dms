@@ -16,7 +16,7 @@ import {
   zeitraumVon,
   ZEITRAEUME,
   type Feldeingabe,
-  type Suchformular,
+  type Suchformular as SuchDaten,
   type Zeitraum,
 } from '../../../shared/src/erweitertesuche';
 import { heuteIn, type Bedingungsfeld } from '../../../shared/src/sichten';
@@ -143,7 +143,7 @@ export function Suchformular({
   const d = useDaten();
   const lesbar = useLesbareTypen();
   const adresse = suche.toString();
-  const [f, setF] = useState<Suchformular>(() => liesSuche(suche));
+  const [f, setF] = useState<SuchDaten>(() => liesSuche(suche));
   // Bedingungen nur bei Bedarf (#426): sichtbar sind die Felder, die man mit „+ Bedingung“ gewählt hat.
   const [aktiv, setAktiv] = useState<string[]>(() => Object.keys(liesSuche(suche).felder));
   // Zurück/Vor oder ein entfernter Chip: Formular folgt der Adresse.

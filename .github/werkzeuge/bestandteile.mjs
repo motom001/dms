@@ -211,6 +211,8 @@ export function lockBaum(lock, wurzeln) {
         };
         knoten.set(id(ort), k);
         k.ebene = Math.min(k.ebene, ebene);
+        // npm-Alias (#1843): Ebene 1 heißt wie in package.json (etwa „@typescript/native“ für typescript@7).
+        if (ebene === 1) k.wurzel = name;
         if (ebene > 1) k.durch.add(name);
         for (const kind of kinderVon(pakete, ort)) {
           k.braucht.add(id(kind));
@@ -1002,7 +1004,7 @@ function wurzelnMit(baum, namen) {
   const knoten = [...baum.values()];
   return sortiert(namen).map((name) => ({
     name,
-    lizenz: knoten.find((k) => k.name === name && k.ebene === 1)?.lizenz ?? '',
+    lizenz: knoten.find((k) => k.ebene === 1 && (k.wurzel ?? k.name) === name)?.lizenz ?? '',
     mit: sortiert(knoten.filter((k) => k.durch.has(name)).map((k) => k.name)),
   }));
 }

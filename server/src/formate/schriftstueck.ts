@@ -59,7 +59,7 @@ function pdfBlock(b: Block): Anweisung[] {
 
 const xml = (s: string) =>
   s
-    .replace(/[^\x09\x0a\x0d\x20-퟿-�\u{10000}-\u{10ffff}]/gu, '')
+    .replace(/[^\x09\x0a\x0d\x20-\u{d7ff}\u{e000}-\u{fffd}\u{10000}-\u{10ffff}]/gu, '')
     .replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 
 /** Text als Läufe; [eckige Klammern] gelb markiert (zum Ergänzen). */
