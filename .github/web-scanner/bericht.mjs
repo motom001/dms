@@ -26,10 +26,13 @@ const STUFEN = [
   ['-1', 'Fehlalarme (im Plan begründet)'],
 ];
 
-/** Regeln (nicht Fundstellen) je Stufe. */
-export function zaehlen(bericht) {
+/** Nur der geprüfte Ablago zählt (DMS_URL); ohne Angabe alle Hosts. */
+const gehoertDazu = (site, ziel) => !ziel || String(site['@name'] ?? '').replace(/\/$/, '') === ziel.replace(/\/$/, '');
+
+/** Regeln (nicht Fundstellen) je Stufe, nur für den Host `ziel`. */
+export function zaehlen(bericht, ziel = process.env.DMS_URL) {
   const zahl = Object.fromEntries(STUFEN.map(([code]) => [code, 0]));
-  for (const s of bericht.site ?? []) {
+  for (const s of (bericht.site ?? []).filter((x) => gehoertDazu(x, ziel))) {
     for (const a of s.alerts ?? []) {
       const code = String(a.confidence) === '0' ? '-1' : String(a.riskcode);
       if (code in zahl) zahl[code]++;
@@ -39,15 +42,17 @@ export function zaehlen(bericht) {
 }
 
 /** Ist ein Fund ab Mittel übrig (kein Fehlalarm)? */
-export function ernst(bericht) {
-  const zahl = zaehlen(bericht);
+export function ernst(bericht, ziel = process.env.DMS_URL) {
+  const zahl = zaehlen(bericht, ziel);
   return zahl['3'] + zahl['2'] > 0;
 }
 
-export function zusammenfassen(bericht) {
-  const zahl = zaehlen(bericht);
+export function zusammenfassen(bericht, ziel = process.env.DMS_URL) {
+  const zahl = zaehlen(bericht, ziel);
+  const fremd = (bericht.site ?? []).filter((x) => !gehoertDazu(x, ziel)).length;
   const zeilen = ['## Web-Scanner (ZAP Baseline)', '', '| Stufe | Regeln mit Fund |', '|---|---|'];
   for (const [code, name] of STUFEN) zeilen.push(`| ${name} | ${zahl[code]} |`);
+  if (fremd) zeilen.push('', `Nicht gezählt: ${fremd} andere Hosts im Bericht.`);
   zeilen.push('', 'Einzelheiten nur unter Security → Code scanning (Kategorie `web-scanner`).');
   return zeilen.join('\n');
 }

@@ -4,8 +4,12 @@ import { ernst, zaehlen, zusammenfassen } from './bericht.mjs';
 
 const bericht = {
   site: [
-    { alerts: [{ riskcode: '2', alert: 'Geheim', instances: [{ uri: 'http://127.0.0.1:3000/geheim' }] }, { riskcode: '0' }] },
     {
+      '@name': 'http://127.0.0.1:3000',
+      alerts: [{ riskcode: '2', alert: 'Geheim', instances: [{ uri: 'http://127.0.0.1:3000/geheim' }] }, { riskcode: '0' }],
+    },
+    {
+      '@name': 'http://127.0.0.1:3000',
       alerts: [
         { riskcode: '1', confidence: '0' },
         { riskcode: '2', confidence: '2' },
@@ -40,4 +44,12 @@ test('ernst: nur Hoch und Mittel ohne Fehlalarm', () => {
     }),
     false,
   );
+});
+
+test('zählt nur den geprüften Host', () => {
+  const mitFremdem = { site: [...bericht.site, { '@name': 'https://example.org', alerts: [{ riskcode: '3', confidence: '2' }] }] };
+  assert.equal(zaehlen(mitFremdem, 'http://127.0.0.1:3000/')['3'], 0);
+  assert.equal(zaehlen(mitFremdem, '')['3'], 1);
+  assert.match(zusammenfassen(mitFremdem, 'http://127.0.0.1:3000'), /1 andere Hosts/);
+  assert.doesNotMatch(zusammenfassen(mitFremdem, 'http://127.0.0.1:3000'), /example\.org/);
 });

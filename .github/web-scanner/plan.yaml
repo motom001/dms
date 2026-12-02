@@ -96,23 +96,39 @@ jobs:
       maxDuration: 10
 
   - type: report
+    # Nur Ablago: Der Browser des Spiders spricht auf dem Runner auch mit fremden Hosts (Firefox), deren Antworten ZAP
+    # sonst mit in den Bericht nähme (fünfter Lauf im PR #1842).
+    contexts:
+      - ablago
     parameters:
       template: traditional-html
       reportDir: /zap/wrk/bericht
       reportFile: web-scanner.html
       reportTitle: Ablago – Web-Scanner (ZAP Baseline)
   - type: report
+    # Nur Ablago: Der Browser des Spiders spricht auf dem Runner auch mit fremden Hosts (Firefox), deren Antworten ZAP
+    # sonst mit in den Bericht nähme (fünfter Lauf im PR #1842).
+    contexts:
+      - ablago
     parameters:
       template: traditional-md
       reportDir: /zap/wrk/bericht
       reportFile: web-scanner.md
       reportTitle: Ablago – Web-Scanner (ZAP Baseline)
   - type: report
+    # Nur Ablago: Der Browser des Spiders spricht auf dem Runner auch mit fremden Hosts (Firefox), deren Antworten ZAP
+    # sonst mit in den Bericht nähme (fünfter Lauf im PR #1842).
+    contexts:
+      - ablago
     parameters:
       template: sarif-json
       reportDir: /zap/wrk/bericht
       reportFile: web-scanner.sarif
   - type: report
+    # Nur Ablago: Der Browser des Spiders spricht auf dem Runner auch mit fremden Hosts (Firefox), deren Antworten ZAP
+    # sonst mit in den Bericht nähme (fünfter Lauf im PR #1842).
+    contexts:
+      - ablago
     parameters:
       template: traditional-json
       reportDir: /zap/wrk/bericht
