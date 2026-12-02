@@ -91,11 +91,11 @@ export interface VorDemZuordnen {
 }
 
 /** Vorschlag für den Typ aus der Eingabe der Oberfläche; ohne Eingabe der vorberechnete. */
-function vorschlagAus(v: unknown, vorher: VorDemZuordnen | null): VorDemZuordnen['typ'] {
+function vorschlagAus(v: unknown, vorher: VorDemZuordnen | null, typen: ReadonlySet<string>): VorDemZuordnen['typ'] {
   if (!istObjekt(v)) return vorher?.typ ?? null;
   const s = v.sicherheit;
   return {
-    typId: kennung(v.typId) ? v.typId : null,
+    typId: kennung(v.typId) && typen.has(v.typId) ? v.typId : null,
     stufe: typeof s === 'number' && s >= 0 && s <= 1 ? Math.round(s * 100) / 100 : 0,
     weg: bereinigeWeg(v.weg),
   };
@@ -103,7 +103,7 @@ function vorschlagAus(v: unknown, vorher: VorDemZuordnen | null): VorDemZuordnen
 
 /**
  * Ein Eintrag aus der Eingabe der Oberfläche (`protokoll`) und dem, was vor dem Zuordnen an der Post lag. Felder nur bei einer
- * neuen Mappe und nur Felder des Typs (`felder`).
+ * neuen Mappe und nur Felder des Typs (`felder`); der vorgeschlagene Typ nur, wenn es ihn gibt (`typen`) – sonst `null`.
  */
 export function korrekturAus(
   roh: unknown,
@@ -114,11 +114,12 @@ export function korrekturAus(
     ziel: string;
     typId: string;
     felder: ReadonlySet<string>;
+    typen: ReadonlySet<string>;
     vorher: VorDemZuordnen | null;
   },
 ): Korrektur {
   const p = istObjekt(roh) ? roh : {};
-  const v = vorschlagAus(p.vorgeschlagen, o.vorher);
+  const v = vorschlagAus(p.vorgeschlagen, o.vorher, o.typen);
   const neu = p.neu === true;
   const felder = neu ? bereinigeFelder(p.felder, o.felder) : [];
   return {

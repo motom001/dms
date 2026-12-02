@@ -82,6 +82,7 @@ export class Korrekturen {
       ziel: ziel.id,
       typId: typ.id,
       felder: new Set(typ.felder.filter((f) => !f.system).map((f) => f.key)),
+      typen: new Set((await this.repo().listeTypen()).map((t) => t.id)),
       vorher,
     });
     if (await this.aendere((l) => aufgeraeumt([...l, k], jetzt)))

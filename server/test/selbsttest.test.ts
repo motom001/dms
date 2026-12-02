@@ -10,7 +10,8 @@ import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { Auftrag } from '../../shared/src/auftrag';
-import { aufgeraeumt, bereinigeFelder, KORREKTUREN_MAX, trefferquote, type Korrektur } from '../../shared/src/korrekturen';
+import { DARF_EINSTELLUNG } from '../../shared/src/darf';
+import { aufgeraeumt, bereinigeFelder, korrekturAus, KORREKTUREN_MAX, trefferquote, type Korrektur } from '../../shared/src/korrekturen';
 import type { Register } from '../../shared/src/model';
 import {
   fasseZusammen,
@@ -153,6 +154,13 @@ describe('Korrektur-Protokoll (rein, #1676)', () => {
     assert.equal(q.gesamt, 4);
     assert.equal(q.seit, '2026-10-01T00:00:00Z');
   });
+  it('vorgeschlagener Typ nur, wenn es ihn gibt – kein freier Text im Protokoll', () => {
+    const o = { id: 'k', am: '2026-12-02T00:00:00Z', von: 'u', ziel: 'z', typId: 'vertrag', felder: new Set<string>(), vorher: null };
+    const roh = (typId: string) => ({ vorgeschlagen: { typId, sicherheit: 0.5, weg: 'kern' } });
+    const typen = new Set(['rechnung', 'vertrag']);
+    assert.equal(korrekturAus(roh('rechnung'), { ...o, typen }).typ?.vorgeschlagen, 'rechnung');
+    assert.equal(korrekturAus(roh('Frei erfundener Text'), { ...o, typen }).typ?.vorgeschlagen, null);
+  });
   it('Aufbewahrung höchstens zwölf Monate und höchstens KORREKTUREN_MAX; Felder nur des Typs', () => {
     const r = aufgeraeumt([k('2025-11-01T00:00:00Z'), k('2026-01-01T00:00:00Z')], jetzt);
     assert.deepEqual(
@@ -271,6 +279,59 @@ describe('Selbsttest im Kern (#1675)', () => {
     );
     await x.d.erkennung.selbsttest.loesche('lena@example.org');
     assert.equal(await x.d.erkennung.selbsttest.letztes(x.A), null);
+  });
+
+  it('Rechte: nur lesbare Mappen werden gezogen; Titel und Fehlgriffe nur, wo die anzeigende Person lesen darf', async () => {
+    const x = await aufbau();
+    for (const nr of ['R-2026-001', 'R-2026-002']) await x.ablegen(x.rechnung.id, { nr }, RECHNUNG(nr));
+    // Abgelegt als Vertrag, steht aber „Rechnung“ drauf: ein Fehlgriff – aber nur für Leute, die Verträge lesen dürfen.
+    const v = await x.ablegen(x.vertrag.id, { nr: 'V-77' }, RECHNUNG('R-2026-004'));
+    // Eine verwaltende Person, die nur Rechnungen lesen darf.
+    const nurRechnung = { ...x.A, admin: false, lesen: { offen: [x.rechnung.id], je: [] } };
+    assert.deepEqual([...(await x.d.rechtepruefung.lesbare(nurRechnung, [v.mappe.id]))], [], 'Vertrag nicht lesbar');
+    const eng = await x.d.erkennung.selbsttest.starte({ umfang: 'alle' }, nurRechnung, { id: x.lena.id, email: 'lena@example.org' });
+    await fertig(eng);
+    const e1 = (await x.d.erkennung.selbsttest.letztes(x.A))!;
+    assert.equal(e1.bestand, 2, 'die nicht lesbare Mappe wird nicht gezogen');
+    assert.equal(e1.geprueft, 2);
+    assert.ok(!e1.fehlgriffe.some((f) => f.mappe === v.mappe.id));
+    // Mit allen Rechten gerechnet, eng angezeigt: kein Titel und kein Fehlgriff zur nicht lesbaren Mappe.
+    await fertig(await x.d.erkennung.selbsttest.starte({ umfang: 'alle' }, x.A, { id: x.lena.id, email: 'lena@example.org' }));
+    const voll = (await x.d.erkennung.selbsttest.letztes(x.A))!;
+    assert.ok(voll.fehlgriffe.some((f) => f.mappe === v.mappe.id));
+    assert.ok(voll.titel[v.mappe.id] !== undefined);
+    const e2 = (await x.d.erkennung.selbsttest.letztes(nurRechnung))!;
+    assert.equal(e2.titel[v.mappe.id], undefined, 'kein Titel ohne Leserecht');
+    assert.ok(!e2.fehlgriffe.some((f) => f.mappe === v.mappe.id), 'kein Fehlgriff ohne Leserecht');
+  });
+
+  it('ohne Haken kein Paket mit Netz, auch wenn eins gewählt und der Datenabfluss bestätigt ist', async () => {
+    const x = await aufbau();
+    for (const nr of ['R-2026-001', 'R-2026-002']) await x.ablegen(x.rechnung.id, { nr }, RECHNUNG(nr));
+    const aufrufe: string[] = [];
+    x.d.erkennung.klassifizierung.anbieter = {
+      pakete: () => [{ id: 'ki_assistent', name: 'KI-Assistent', netz: true, vektoren: false }],
+      klassifiziere: async (p) => {
+        aufrufe.push(`klassifiziere:${p}`);
+        return { text: '{"typen":[]}', ms: 1 };
+      },
+    };
+    x.d.erkennung.anbieter = {
+      pakete: () => [{ id: 'ki_assistent', name: 'KI-Assistent', netz: true }],
+      erkenne: async (p) => {
+        aufrufe.push(`erkenne:${p}`);
+        return { text: '{}', ms: 1 };
+      },
+    };
+    // Gewählt und Datenabfluss bestätigt; Pakete mit Netz erlaubt, beide Typen dürfen hinaus.
+    await x.d.kern.einstellungen!.schreibe('erkennung_engine', { paket: 'ki_assistent', abfluss: true });
+    await x.d.kern.einstellungen!.schreibe(DARF_EINSTELLUNG, { pakete: 'netz', selbst: 'nichts', hoechstens: {}, herkunft: 'neu' });
+    for (const t of [x.rechnung.id, x.vertrag.id]) await x.d.ki.setzeKiTyp(t, true, null);
+    await fertig(await x.d.erkennung.selbsttest.starte({ umfang: 'alle' }, x.A, { id: x.lena.id, email: 'lena@example.org' }));
+    assert.deepEqual(aufrufe, [], 'ohne Haken geht nichts hinaus');
+    // Gegenprobe: mit Haken fragt der Selbsttest das gewählte Paket.
+    await fertig(await x.d.erkennung.selbsttest.starte({ umfang: 'alle', ki: true }, x.A, { id: x.lena.id, email: 'lena@example.org' }));
+    assert.ok(aufrufe.length > 0);
   });
 
   it('Routen nur mit Verwaltungsrecht', async () => {
