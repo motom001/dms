@@ -21,7 +21,7 @@ import {
 import { t } from '../sprache/sprache';
 import { zerlege, istHilfsdatei, basic, proppatchAntwort, proppatchNamen } from './webdav-baum';
 import { Fachfehler } from '../grundlagen/fehler';
-import { type ApiSchluessel, PRAEFIX, NUR_ZAEHLER } from '../anmeldung/apischluessel';
+import { type ApiSchluessel, PRAEFIX, NUR_ZAEHLER, BETRIEB } from '../anmeldung/apischluessel';
 import type { Benutzer } from '../../../shared/src/model';
 import { WEBDAV_XML_MAX as XML_MAX } from '../grundlagen/grenzen';
 
@@ -133,6 +133,11 @@ export class Webdav extends WebdavMethoden {
     if (s.recht === NUR_ZAEHLER) {
       logKonto.info('WebDAV: Anmeldung abgelehnt', { email: kurz, ip: a.ip, grund: 'Schlüssel nur Zähler' });
       return { status: true, wer: kurz, antwort: text(403, t('api.schluessel.nur-zaehler-laufwerk')) };
+    }
+    // „Betriebszustand“ (#1822): ebenso.
+    if (s.recht === BETRIEB) {
+      logKonto.info('WebDAV: Anmeldung abgelehnt', { email: kurz, ip: a.ip, grund: 'Schlüssel Betriebszustand' });
+      return { status: true, wer: kurz, antwort: text(403, t('api.schluessel.nur-betrieb-laufwerk')) };
     }
     return {
       b,

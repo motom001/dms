@@ -48,3 +48,17 @@ Ablago keeps the two directions apart:
     Previously, every person could enter a webhook under **My account** that reported their numbers instantly; it came with the **Webhooks** area in the Workbench with approved destinations. Both have been removed; Ablago removed any webhooks during the update. Querying with the *counters only* key stays as it is.
 
 Technical details of the interface are in the [Administrator manual](https://help.ablago.app/admin/aktuell/en/api/#zaehler).
+
+## Ablago · System: updates, backup and warnings { #ablago-system }
+
+If you manage Ablago, you can also set up the device **Ablago · System** in Home Assistant. It shows:
+
+- under **Settings → Updates** when there is a new version of Ablago or a package – only as a notice with a link to what's new; installing happens in Ablago;
+- whether the **backup** is fine and when it last succeeded;
+- how many **warnings** the Workbench overview currently shows, red and yellow separately.
+
+With it, Home Assistant can for example notify your phone when the backup has failed.
+
+You need a separate key of the level **System status** for this. You create it as above under **My account → Connections → API keys**. The level is only available if you manage something in the Workbench, and Ablago asks for your password once more. The key only sees the areas you currently manage: someone who only manages packages sees no backup. If you no longer manage anything, Ablago deletes the key. If it gets lost, someone learns which versions are installed and whether there are warnings – no content, no names, no error texts.
+
+Home Assistant itself checks GitHub and the package catalogue for a new version, at most once a day. Ablago itself makes no connection to the internet for this. Details are in the [Administrator manual](https://help.ablago.app/admin/aktuell/en/api/#betriebszustand).

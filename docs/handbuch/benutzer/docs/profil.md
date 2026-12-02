@@ -158,13 +158,14 @@ Weitergeben geht nur an Personen, die die jeweilige Mappe lesen dürfen; was nic
 
 ### Schnittstellen { #schnittstellen }
 
-<span id="api-schluessel"></span>**API-Schlüssel** – damit können andere Programme in deinem Namen auf Ablago zugreifen, etwa ein Scanner. Brauchst du das nicht, kannst du diesen Bereich übergehen. Passwortfelder liefert ein Schlüssel nur, wenn du beim Erzeugen **Passwörter lesen** ankreuzt. Unter **Rechte** wählst du eine von drei Stufen:
+<span id="api-schluessel"></span>**API-Schlüssel** – damit können andere Programme in deinem Namen auf Ablago zugreifen, etwa ein Scanner. Brauchst du das nicht, kannst du diesen Bereich übergehen. Passwortfelder liefert ein Schlüssel nur, wenn du beim Erzeugen **Passwörter lesen** ankreuzt. Unter **Rechte** wählst du eine Stufe:
 
 - **nur lesen** – das Programm liest alles, was du lesen darfst, und ändert nichts.
 - **lesen und schreiben** – das Programm liest und ändert alles, was du darfst, z. B. ein Scanner, der Post ablegt.
 - **nur Zähler** – für Hausautomatisierung und Anzeigen, z. B. eine Lampe bei neuer Post oder die Zahl auf dem Wand-Tablet. Der Schlüssel ruft nur deine Zahlen ab: neue Post, Zu erledigen und überfällige Fristen. Geht er verloren, erfährt jemand höchstens, wie viel Post und Aufgaben du hast – keine Titel, Absender oder Inhalte. Alles andere lehnt das Ablago ab.
+- **Betriebszustand** – nur, wenn du in der Werkbank etwas verwaltest: für Home Assistant oder ein Monitoring. Der Schlüssel ruft nur ab, welche Version von Ablago und welche Pakete installiert sind, wie es um die Sicherung steht und welche Warnungen die Übersicht der Werkbank zeigt – als Codes, ohne Text. Er sieht nur die Bereiche, die du gerade verwaltest, und ändert nichts. Wie das in Home Assistant aussieht, steht unter [Ablago · System](hausautomatisierung.md#ablago-system).
 
-Einen Schlüssel **nur lesen** oder **lesen und schreiben** erzeugst du nur mit Bestätigung: Liegt deine Anmeldung länger als zehn Minuten zurück, fragt Ablago noch einmal nach Passwort (und Code) oder einem [Passkey](#passkeys). Dasselbe gilt, wenn ein Schlüssel **mehr** bekommt – ein höheres Recht, den Haken **Passwörter lesen** oder einen späteren oder gar keinen Ablauf. **Nur Zähler** braucht keine Bestätigung. Für jeden neuen Schlüssel **nur lesen** oder **lesen und schreiben** bekommst du eine Mail.
+Einen Schlüssel **nur lesen** oder **lesen und schreiben** erzeugst du nur mit Bestätigung: Liegt deine Anmeldung länger als zehn Minuten zurück, fragt Ablago noch einmal nach Passwort (und Code) oder einem [Passkey](#passkeys). Dasselbe gilt, wenn ein Schlüssel **mehr** bekommt – ein höheres Recht, den Haken **Passwörter lesen** oder einen späteren oder gar keinen Ablauf. Auch **Betriebszustand** gibt es nur mit Bestätigung. **Nur Zähler** braucht keine. Für jeden neuen Schlüssel außer **nur Zähler** bekommst du eine Mail.
 
 Wie du damit zum Beispiel einen Homey Pro einbindest, steht unter [Ablago in die Hausautomatisierung einbinden](hausautomatisierung.md); die Technik beschreibt das [Administratorhandbuch](https://help.ablago.app/admin/aktuell/api/#zaehler).
 

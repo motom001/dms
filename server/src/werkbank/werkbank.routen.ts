@@ -2,7 +2,7 @@
  * Werkbank (#960: aus routen.ts): Protokoll und Debug-Modus, Designs, Texterkennung; Ansicht, Übersicht und
  * Systemübersicht; Region, Sprachen, Übersetzen, Aufgaben-Mail und Favoriten-Freigabe; Beispiel-Ablage (#988).
  */
-import { istPerson } from '../../../shared/src/model';
+import { istPerson, type Benutzer } from '../../../shared/src/model';
 import { hatMerkmalBedingung } from '../../../shared/src/anzeige';
 import { taugtAlsAufgabenEmpfaenger } from '../aufgaben';
 import { Fachfehler } from '../grundlagen/fehler';
@@ -32,6 +32,7 @@ import { darfHinweisGesehen, darfUebersicht } from './darf.routen';
 import { DARF_HINWEIS } from '../pakete/index';
 import { liesDateienErgebnis } from '../mappen';
 import { liesLauf, liesPruefplan, speicherePruefplan } from './dateien-pruefplan';
+import { betriebszustandRouten } from './betriebszustand.routen';
 
 export function werkbankRouten(k: RoutenKontext): Route[] {
   return [...beispielUndProtokollRouten(k), ...designRouten(k), ...logoRouten(k), ...texterkennungRouten(k), ...pruefplanRouten(k)];
@@ -292,7 +293,13 @@ function texterkennungRouten(k: RoutenKontext): Route[] {
 }
 
 export function werkbankUebersichtRouten(k: RoutenKontext): Route[] {
-  return [...ansichtRouten(k), ...uebersichtRouten(k), ...meldungenRouten(k), ...systemuebersichtRouten(k)];
+  return [
+    ...ansichtRouten(k),
+    ...uebersichtRouten(k),
+    ...betriebszustandRouten(k, (wer) => uebersichtDaten(k, wer)),
+    ...meldungenRouten(k),
+    ...systemuebersichtRouten(k),
+  ];
 }
 
 /** Ansicht der Werkbank (#281), Merkmale der Ablage (#1032) und wer gerade im Verwaltungsmodus ist (#921). */
@@ -358,76 +365,72 @@ function ansichtRouten(k: RoutenKontext): Route[] {
 
 /** Übersicht als Startseite der Werkbank (#68). */
 function uebersichtRouten(k: RoutenKontext): Route[] {
-  const { dienst, konten, x, system } = k;
   return [
-    {
-      methode: 'GET',
-      pfad: '/api/werkbank/uebersicht',
-      zugang: 'admin',
-      handler: async (a) => {
-        const sicher = async <T>(f: () => Promise<T>): Promise<T | null> => {
-          try {
-            return await f();
-          } catch {
-            return null;
-          }
-        };
-        const ts = x.tresor ? await sicher(() => x.tresor!.status()) : null;
-        // Anbindung (#1341): einmal lesen – „Neustart nötig“ aus der Datei, in allen Prozessen gleich.
-        const anb = x.anbindung ? await sicher(() => x.anbindung!.stand()) : null;
-        const z = await dienst.sichten.zaehler(ich(a));
-        const aufgaben = await dienst.ohneLeserecht.alleAufgaben(false);
-        const korb = await dienst.papierkorbVerwaltung.papierkorb(ich(a), true);
-        const sys = await uebersicht(system, x.betrieb?.kurz());
-        // Eingebaute Werkzeuge (#1189, #1312): einmal lesen (zwischengespeichert; „Erneut prüfen“ im Systemzustand prüft neu).
-        const werkzeuge = x.texterkennung ? await sicher(() => x.texterkennung!.werkzeugeLaden()) : null;
-        return ok(
-          nurEigeneBereiche(ich(a), {
-            tresor: ts ? { zustand: ts.zustand, eingebunden: ts.eingebunden, betroffen: ts.betroffen.length } : null,
-            mail: !!x.betrieb?.mailer(),
-            adresse: x.betrieb ? !!x.betrieb.ansicht().adresse : true,
-            texterkennung: x.texterkennung ? await sicher(() => x.texterkennung!.zaehler()) : null,
-            // #1550: Abbrüche wegen der Zeitgrenze in den letzten 24 Stunden, sobald sie sich häufen (sonst 0).
-            texterkennungZeitgrenze: x.texterkennung ? ((await sicher(() => x.texterkennung!.zeitgrenzeHaeufung())) ?? 0) : 0,
-            // #459: Ist ein Paket für die Texterkennung installiert? Sonst Hinweis „Texterkennung ist jetzt ein Paket“.
-            texterkennungPaket: !!(await sicher(() => dienst.volltexte.texterkennungPaket())),
-            // #1329: poppler findet für nicht eingebettete Schriften keinen Ersatz – Seiten-, Vorschaubilder und Archivfassung ohne Text.
-            schriftenFehlen: werkzeuge?.schriften === false,
-            // #1312: welche eingebauten Werkzeuge fehlen (poppler, qpdf, schriften) – auch auf der Startseite der Werkbank.
-            werkzeugeFehlen: fehlendeWerkzeuge(werkzeuge),
-            aufgaben: { offen: aufgaben.length, ohneEmpfaenger: aufgaben.filter((y) => !y.empfaengerId).length },
-            // #798: Aufgaben bei Personen ohne Leserecht (offene Fälle, abgeglichen alle fünf Minuten und beim Öffnen).
-            ohneLeserecht: (await sicher(async () => (await dienst.ohneLeserecht.offeneFaelle()).length)) ?? 0,
-            // Eingangsordner (#915): Warnungen (zu alt, zu groß, fehler/, zu viele), Ordner ohne Person, nicht umbenannte Ordner.
-            eingangsordner: x.eingangsordner?.vorhanden ? await sicher(() => x.eingangsordner!.meldungen()) : null,
-            // #877: Dokumentdateien, die beim Lesen fehlten (und noch fehlen) – Volume vergessen, Datei gelöscht, Platte defekt.
-            dateienFehlen: (await sicher(() => dienst.dateienFehlen.fehlendeDateien())) ?? 0,
-            // #1316: Letzter Lauf von „Alle Dateien prüfen“ (auch nach Zeitplan) mit Befund.
-            dateienBefund: await sicher(async () => {
-              const e = await liesDateienErgebnis(dienst.kern.einstellungen);
-              return e?.abweichungen ? e : null;
-            }),
-            // #719: Wer im Alltag die Aufgaben ohne Empfänger bekommt; `moeglich` = aktive Benutzer ohne Admin-Rechte.
-            aufgabenEmpfaenger: await sicher(async () => ({
-              benutzerId: (await dienst.ohneEmpfaenger.alltagsEmpfaenger()).wirksam,
-              moeglich: (await konten.listeBenutzer()).filter(taugtAlsAufgabenEmpfaenger).length,
-            })),
-            unpassend: Object.values(z.typen).reduce((s, t) => s + (t.unpassend ?? 0), 0),
-            papierkorb: {
-              anzahl: korb.length,
-              aeltester: korb.reduce<string | null>((m, e) => (!m || e.geloescht < m ? e.geloescht : m), null),
-              tage: await dienst.kern.papierkorbTage(),
-            },
-            version: sys.dms,
-            bestand: 'fehler' in sys.datenbank ? null : sys.datenbank,
-            fehlermeldungen: x.fehlermeldungen ? await sicher(() => x.fehlermeldungen!.offen()) : null,
-            ...(await uebersichtHinweise(k, sicher)),
-            ...(await uebersichtBetrieb(k, sicher, anb)),
-          }),
-        );
-      },
-    },
+    { methode: 'GET', pfad: '/api/werkbank/uebersicht', zugang: 'admin', handler: async (a) => ok(await uebersichtDaten(k, ich(a))) },
   ];
+}
+
+/** Daten der Übersicht (#68) in den Bereichen der Person – auch für den Betriebszustand (#1822). */
+async function uebersichtDaten(k: RoutenKontext, wer: Benutzer) {
+  const { dienst, konten, x, system } = k;
+  const sicher = async <T>(f: () => Promise<T>): Promise<T | null> => {
+    try {
+      return await f();
+    } catch {
+      return null;
+    }
+  };
+  const ts = x.tresor ? await sicher(() => x.tresor!.status()) : null;
+  // Anbindung (#1341): einmal lesen – „Neustart nötig“ aus der Datei, in allen Prozessen gleich.
+  const anb = x.anbindung ? await sicher(() => x.anbindung!.stand()) : null;
+  const z = await dienst.sichten.zaehler(wer);
+  const aufgaben = await dienst.ohneLeserecht.alleAufgaben(false);
+  const korb = await dienst.papierkorbVerwaltung.papierkorb(wer, true);
+  const sys = await uebersicht(system, x.betrieb?.kurz());
+  // Eingebaute Werkzeuge (#1189, #1312): einmal lesen (zwischengespeichert; „Erneut prüfen“ im Systemzustand prüft neu).
+  const werkzeuge = x.texterkennung ? await sicher(() => x.texterkennung!.werkzeugeLaden()) : null;
+  return nurEigeneBereiche(wer, {
+    tresor: ts ? { zustand: ts.zustand, eingebunden: ts.eingebunden, betroffen: ts.betroffen.length } : null,
+    mail: !!x.betrieb?.mailer(),
+    adresse: x.betrieb ? !!x.betrieb.ansicht().adresse : true,
+    texterkennung: x.texterkennung ? await sicher(() => x.texterkennung!.zaehler()) : null,
+    // #1550: Abbrüche wegen der Zeitgrenze in den letzten 24 Stunden, sobald sie sich häufen (sonst 0).
+    texterkennungZeitgrenze: x.texterkennung ? ((await sicher(() => x.texterkennung!.zeitgrenzeHaeufung())) ?? 0) : 0,
+    // #459: Ist ein Paket für die Texterkennung installiert? Sonst Hinweis „Texterkennung ist jetzt ein Paket“.
+    texterkennungPaket: !!(await sicher(() => dienst.volltexte.texterkennungPaket())),
+    // #1329: poppler findet für nicht eingebettete Schriften keinen Ersatz – Seiten-, Vorschaubilder und Archivfassung ohne Text.
+    schriftenFehlen: werkzeuge?.schriften === false,
+    // #1312: welche eingebauten Werkzeuge fehlen (poppler, qpdf, schriften) – auch auf der Startseite der Werkbank.
+    werkzeugeFehlen: fehlendeWerkzeuge(werkzeuge),
+    aufgaben: { offen: aufgaben.length, ohneEmpfaenger: aufgaben.filter((y) => !y.empfaengerId).length },
+    // #798: Aufgaben bei Personen ohne Leserecht (offene Fälle, abgeglichen alle fünf Minuten und beim Öffnen).
+    ohneLeserecht: (await sicher(async () => (await dienst.ohneLeserecht.offeneFaelle()).length)) ?? 0,
+    // Eingangsordner (#915): Warnungen (zu alt, zu groß, fehler/, zu viele), Ordner ohne Person, nicht umbenannte Ordner.
+    eingangsordner: x.eingangsordner?.vorhanden ? await sicher(() => x.eingangsordner!.meldungen()) : null,
+    // #877: Dokumentdateien, die beim Lesen fehlten (und noch fehlen) – Volume vergessen, Datei gelöscht, Platte defekt.
+    dateienFehlen: (await sicher(() => dienst.dateienFehlen.fehlendeDateien())) ?? 0,
+    // #1316: Letzter Lauf von „Alle Dateien prüfen“ (auch nach Zeitplan) mit Befund.
+    dateienBefund: await sicher(async () => {
+      const e = await liesDateienErgebnis(dienst.kern.einstellungen);
+      return e?.abweichungen ? e : null;
+    }),
+    // #719: Wer im Alltag die Aufgaben ohne Empfänger bekommt; `moeglich` = aktive Benutzer ohne Admin-Rechte.
+    aufgabenEmpfaenger: await sicher(async () => ({
+      benutzerId: (await dienst.ohneEmpfaenger.alltagsEmpfaenger()).wirksam,
+      moeglich: (await konten.listeBenutzer()).filter(taugtAlsAufgabenEmpfaenger).length,
+    })),
+    unpassend: Object.values(z.typen).reduce((s, t) => s + (t.unpassend ?? 0), 0),
+    papierkorb: {
+      anzahl: korb.length,
+      aeltester: korb.reduce<string | null>((m, e) => (!m || e.geloescht < m ? e.geloescht : m), null),
+      tage: await dienst.kern.papierkorbTage(),
+    },
+    version: sys.dms,
+    bestand: 'fehler' in sys.datenbank ? null : sys.datenbank,
+    fehlermeldungen: x.fehlermeldungen ? await sicher(() => x.fehlermeldungen!.offen()) : null,
+    ...(await uebersichtHinweise(k, sicher)),
+    ...(await uebersichtBetrieb(k, sicher, anb)),
+  });
 }
 
 /** Lesen, bei dem ein Fehler `null` ergibt (Übersicht der Werkbank). */

@@ -17,10 +17,11 @@ Die vollständige Beschreibung im **OpenAPI-Format** (Version 3.1):
 Jeder Benutzer erzeugt seine Schlüssel selbst unter **Mein Konto → Schnittstellen → API-Schlüssel**, höchstens 50 je Benutzer. Über die Schnittstelle arbeitet jede Person mit ihren **Alltagsrechten**, nie mit Verwaltungsrechten – auch wer Ablago verwaltet und den Schlüssel im Verwaltungsmodus anlegt. Lege für ein Programm am besten einen eigenen Benutzer an (z. B. „Scanner“), melde dich als dieser an und erzeuge den Schlüssel dort.
 
 - **Name** – wofür der Schlüssel ist, z. B. „Scanner Arbeitszimmer“.
-- **Recht** (Stufe) – eine von dreien:
+- **Recht** (Stufe) – eine von vieren:
     - *nur lesen* – liest alles, was der Benutzer lesen darf (nur `GET`). Dazu darf er sich merken, welche Tipps und Rundgänge der Benutzer gesehen oder ausgeblendet hat (`POST /api/v1/entdecken/…`) – sonst ändert er nichts.
     - *lesen und schreiben* – liest und ändert alles, was der Benutzer darf.
     - *nur Zähler* – ruft **nur** die [Zahlen](#zaehler) ab (`GET /api/v1/ich/zaehler`): neue Post, Zu erledigen und Überfälliges. Jeder andere Aufruf, auch das [Laufwerk](webdav.md), bekommt `403`. Gedacht für Hausautomatisierung, Wand-Tablets und Anzeigen: Geht der Schlüssel verloren, erfährt jemand höchstens, wie viel Post und Aufgaben der Benutzer hat – keine Titel, Namen oder Inhalte. „Passwörter lesen“ gibt es für diese Stufe nicht.
+    - *Betriebszustand* – ruft **nur** den [Betriebszustand](#betriebszustand) ab (`GET /api/v1/betrieb/zustand`): Version von Ablago und der Pakete, Sicherung und Warnungen der Übersicht als Codes. Gedacht für Home Assistant und Monitoring. Anlegen kann ihn nur, wer in der Werkbank etwas verwaltet, und nur mit frischer Anmeldung. Auch er bekommt keine Verwaltungsrechte, nichts ändern und kein Laufwerk.
 - **Ablaufdatum** – optional.
 - **Passwörter lesen** – eigenes Recht für [Passwortfelder](mappentypen.md#passwortfelder): Nur damit liefert `GET /api/v1/mappen…?passwoerter=anzeigen` sie im Klartext; jeder Abruf steht im Protokoll. Ohne den Parameter steht dort immer nur `{"gesetzt": true, "lesbar": true}`.
 
@@ -154,6 +155,35 @@ Die Post steht dann mit Kanal *API* und Stand *Neu* in **Neue Post**. `POST /api
 Die Felder der Post heißen wie bei Verträgen und Rechnungen: `von` (wer die Post geschickt hat, Text; früher `absender`) und `an` (Id eines Benutzers, für den die Post ist; früher `fuer`). Das frühere Textfeld `an` mit den Adressen einer versendeten E-Mail heißt jetzt `an_adresse`. **Übergang bis 1.0.0:** `absender` und `fuer` nimmt die Schnittstelle beim Schreiben weiter an (`POST /api/v1/post`, `POST /api/v1/post/fotos`, `PUT /api/v1/mappen/{id}`; der neue Name geht vor) und liefert sie beim Lesen einer Post zusätzlich mit demselben Wert. Das Ereignis `post.angelegt` trägt `an` und `fuer`. Links über Mappentyp und Feldwerte verstehen `absender` und `fuer` ebenfalls. Der [Zähler](#zaehler) bleibt, wie er ist.
 
 Gelöschte Mappen liegen im [Papierkorb](papierkorb.md): `GET /api/v1/papierkorb` (eigener), `POST /api/v1/papierkorb/<Id>/wiederherstellen`, `DELETE /api/v1/papierkorb/<Id>` und `DELETE /api/v1/papierkorb` (leeren).
+
+## Betriebszustand: für Home Assistant und Monitoring { #betriebszustand }
+
+`GET /api/v1/betrieb/zustand` sagt, wie es um die Installation steht – **nur Codes und Zahlen**, kein freier Text: keine Fehlermeldungen, Pfade, Adressen oder Namen. Home Assistant zeigt damit das Gerät *Ablago · System*, ein Monitoring-Werkzeug kann darauf Alarm schlagen.
+
+- **Schlüssel:** nur mit der Stufe *Betriebszustand*. Andere Schlüssel bekommen `403`, ebenso jeder andere Aufruf mit diesem Schlüssel und das [Laufwerk](webdav.md).
+- **Anlegen:** nur, wer in der Werkbank etwas verwaltet, und nur mit frischer Anmeldung; dazu kommt eine Mail an die Person.
+- **Was er sieht:** die Bereiche, die die Person **bei dieser Abfrage** verwaltet. `pakete` nur mit dem Bereich *Pakete*, `sicherung` nur mit dem Bereich *Sicherung* (sonst `null`), `warnungen` nur aus den eigenen Bereichen, wie die [Übersicht](uebersicht.md) der Werkbank. Verwaltet die Person nichts mehr, löscht Ablago ihre Schlüssel „Betriebszustand“; sie werden auch nicht wieder gültig, wenn sie das Recht später zurückbekommt.
+
+```json
+{
+  "ablago": { "version": "0.349.0" },
+  "pakete": [{ "id": "rechnungen", "name": "Rechnungen", "version": "1.4.0", "katalog": "https://katalog.example.org/katalog.json" }],
+  "sicherung": { "zustand": "ok", "letzteErfolgreiche": "2026-12-02T03:00:12.000Z" },
+  "warnungen": { "kritisch": 0, "warnung": 1, "hinweis": 0, "codes": [{ "code": "mail", "stufe": "warnung", "anzahl": 1 }] }
+}
+```
+
+| Feld | Bedeutung |
+| --- | --- |
+| `ablago.version` | installierte Version von Ablago |
+| `pakete` | installierte Pakete mit Version; `katalog` ist der Katalog, aus dem das Paket stammt, ohne Query und Zugangsdaten in der Adresse (`null` bei hochgeladenen) |
+| `sicherung.zustand` | `ok`, `zu-alt`, `fehlgeschlagen` oder `keine` (noch keine Sicherung oder kein Schlüssel eingerichtet) |
+| `sicherung.letzteErfolgreiche` | Ende der letzten erfolgreichen Sicherung |
+| `warnungen` | offene Meldungen der Übersicht je Stufe – `kritisch` (rot), `warnung` (gelb), `hinweis`; bewusst akzeptierte zählen nicht. `codes` nennt je Meldung ihren festen Schlüssel (z. B. `sicherung.fehler`, `mail`, `postfach.abgelaufen`) mit Stufe und Anzahl, ohne Id oder Namen dahinter |
+
+**Neue Versionen fragt der Client selbst.** Ablago baut dafür keine Verbindung nach außen auf. Die neueste Version von Ablago steht unter den Releases auf GitHub (`releases/latest` von `motom001/dms`), die eines Pakets im Katalog unter `katalog`. Home Assistant fragt beides höchstens einmal am Tag.
+
+Mit `If-None-Match` und dem `ETag` des letzten Abrufs kommt `304 Not Modified` ohne Inhalt, wie beim [Zähler](#zaehler). Der Betriebszustand liest dieselben Angaben wie die Übersicht der Werkbank; alle paar Minuten abzufragen (z. B. alle 5 Minuten) ist unbedenklich.
 
 ## Änderungen der API { #aenderungen }
 

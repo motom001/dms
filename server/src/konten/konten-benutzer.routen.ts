@@ -104,6 +104,9 @@ export function benutzerVerwaltenRouten(k: RoutenKontext): Route[] {
       zugang: 'admin',
       handler: async (a) => {
         const r = await konten.setzeVerwaltung(ich(a), a.params.id, b(a).verwaltung, (m) => L.mail.warn(m));
+        // Ohne Verwaltungsrecht gilt kein Schlüssel „Betriebszustand“ mehr (#1822).
+        const weg = (await k.x.apiSchluessel?.entziehBetrieb(r)) ?? 0;
+        if (weg) L.konto.info('Schlüssel „Betriebszustand“ gelöscht', { email: r.email, anzahl: weg });
         return ok(await mitRollen(r));
       },
     },

@@ -5,7 +5,7 @@ import { Fachfehler } from '../grundlagen/fehler';
 import type { Konten } from '../konten';
 import type { SitzungIntern } from '../konten/konto-repo';
 import { API_VERSION_OHNE_ANMELDUNG, openapi, v1Routen } from './api-v1';
-import { NUR_ZAEHLER, ZAEHLER_PFAD, type ApiSchluesselDienst } from '../anmeldung/apischluessel';
+import { BETRIEB, BETRIEB_PFAD, NUR_ZAEHLER, ZAEHLER_PFAD, type ApiSchluesselDienst } from '../anmeldung/apischluessel';
 import { t } from '../sprache/sprache';
 import { ALS_KOPF, KONSOLE_KOPF, istLoopback, konsolenBenutzer, type Konsolenzugang } from '../system/konsole';
 import { bereicheDerRoute, heikleHandlung, JEDER, NUR_GESAMT } from '../werkbank/verwaltungsbereiche';
@@ -269,6 +269,9 @@ export async function pruefeZugang(
     // „Nur Zähler“ (#625): genau eine Adresse, alles andere 403.
     if (s.recht === NUR_ZAEHLER && !(r.methode === 'GET' && r.pfad === ZAEHLER_PFAD))
       throw new Fachfehler(403, t('api.schluessel.nur-zaehler'));
+    // „Betriebszustand“ (#1822): ebenso genau eine Adresse.
+    if (s.recht === BETRIEB && !(r.methode === 'GET' && r.pfad === BETRIEB_PFAD))
+      throw new Fachfehler(403, t('api.schluessel.nur-betrieb'));
     // Übergang (#636): Pakete für die Kopie außer Haus haben seit 0.158.1 nur noch einen Leseschlüssel und melden ihren
     // Stand in der Antwort auf das Ereignis. Ältere Fassungen dürfen noch per PUT melden (die Route prüft, ob ein Paket
     // mit dms:sicherung-lesen fragt). Entfällt mit 1.0.0 (uebergaenge.ts, #902).
@@ -286,6 +289,7 @@ export async function pruefeZugang(
   if (auth && schluessel && /^Bearer\s+dms_/i.test(auth)) {
     const s = await schluessel.pruefe(auth).catch(() => undefined);
     if (s?.recht === NUR_ZAEHLER) throw new Fachfehler(403, t('api.schluessel.nur-zaehler'));
+    if (s?.recht === BETRIEB) throw new Fachfehler(403, t('api.schluessel.nur-betrieb'));
   }
   if (r.methode !== 'GET' && kopf('x-dms') !== '1') throw new Fachfehler(403, t('meldungen.routen.anfrage-ohne-kennung-der'));
   type Sitzung = { benutzer?: Benutzer; sitzungsDaten?: SitzungIntern; verwaltungsmodus?: boolean };

@@ -21,7 +21,7 @@ export interface Parameter {
 export interface V1 {
   methode: Route['methode'];
   pfad: string;
-  gruppe: 'Konto' | 'Ablage' | 'Dokumente' | 'Werkbank';
+  gruppe: 'Konto' | 'Ablage' | 'Dokumente' | 'Werkbank' | 'Betrieb';
   zusammenfassung: string;
   beschreibung?: string;
   /** Interne Route, deren Handler genutzt wird. */

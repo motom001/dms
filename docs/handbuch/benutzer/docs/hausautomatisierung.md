@@ -48,3 +48,17 @@ Ablago trennt die beiden Richtungen:
     Früher konnte jede Person unter **Mein Konto** einen Webhook eintragen, der ihre Zahlen sofort meldete; dazu gehörte in der Werkbank der Bereich **Webhooks** mit freigegebenen Zielen. Beides ist entfallen, eingetragene Webhooks hat Ablago beim Update entfernt. Die Abfrage mit dem Schlüssel *nur Zähler* bleibt, wie sie ist.
 
 Technische Einzelheiten zur Schnittstelle stehen im [Administratorhandbuch](https://help.ablago.app/admin/aktuell/api/#zaehler).
+
+## Ablago · System: Updates, Sicherung und Warnungen { #ablago-system }
+
+Wer Ablago verwaltet, kann in Home Assistant zusätzlich das Gerät **Ablago · System** einrichten. Es zeigt:
+
+- unter **Einstellungen → Updates**, wenn es eine neue Version von Ablago oder einem Paket gibt – nur als Hinweis mit Link zu den Neuerungen, installiert wird in Ablago;
+- ob die **Sicherung** in Ordnung ist und wann sie zuletzt geklappt hat;
+- wie viele **Warnungen** die Übersicht der Werkbank gerade zeigt, rot und gelb getrennt.
+
+Damit kann Home Assistant dich zum Beispiel aufs Handy benachrichtigen, wenn die Sicherung fehlgeschlagen ist.
+
+Dafür brauchst du einen eigenen Schlüssel der Stufe **Betriebszustand**. Du legst ihn wie oben unter **Mein Konto → Schnittstellen → API-Schlüssel** an. Die Stufe gibt es nur, wenn du in der Werkbank etwas verwaltest, und Ablago fragt dabei noch einmal nach deinem Passwort. Der Schlüssel sieht nur die Bereiche, die du gerade verwaltest: Wer nur die Pakete verwaltet, sieht keine Sicherung. Verwaltest du gar nichts mehr, löscht Ablago den Schlüssel. Geht er verloren, erfährt jemand, welche Versionen installiert sind und ob es Warnungen gibt – keine Inhalte, keine Namen, keine Fehlertexte.
+
+Ob es eine neue Version gibt, fragt Home Assistant selbst bei GitHub und im Paketkatalog nach, höchstens einmal am Tag. Ablago selbst baut dafür keine Verbindung ins Internet auf. Einzelheiten stehen im [Administratorhandbuch](https://help.ablago.app/admin/aktuell/api/#betriebszustand).
