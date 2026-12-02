@@ -119,6 +119,13 @@ export function monatsAbstand(neu, alt) {
 export const grenzeNeuUeberschritten = (letzte, grenze, { jetzt, seit }) =>
   monate(letzte, jetzt) > grenze && !(monate(letzte, seit) > grenze);
 
+/**
+ * Fenster für die Zeitgrenzen: mindestens 3,5 Monate zurück. `seit` ist das Datum des Vergleichsreleases (80 bis
+ * 86 Tage alt), die Läufe liegen 90 bis 92 Tage auseinander; ohne Zuschlag fiele, was in der Lücke über die Grenze
+ * geht, durch beide Läufe (Prüfung Sicherheit, #1830). Doppelt markiert ist harmlos, gar nicht markiert nicht.
+ */
+export const zeitfensterSeit = (seit, jetzt) => Math.min(seit, jetzt - 3.5 * MONAT);
+
 // ---------------------------------------------------------------------------------------------------------------
 // Quellen auswerten (reine Funktionen, getestet)
 
@@ -142,6 +149,7 @@ export function ausNpm(doc, version, { jetzt, vorherVersion = null }) {
   const gleichePerson = jetztKonten.some((m) => m.email && mails.has(String(m.email).toLowerCase()));
   // Veröffentlicht über GitHub Actions (Trusted Publishing) mit Herkunftsnachweis: eine Verbesserung (#1819).
   const ueberActions = Boolean(doc.versions?.[latest]?._npmUser?.trustedPublisher && doc.versions?.[latest]?.dist?.attestations);
+  const schonDabei = (m) => vorher.includes(m.name) || (m.email && mails.has(String(m.email).toLowerCase()));
   const ohneUeberschneidung = vorher.length > 0 && jetztPflege.length > 0 && !jetztPflege.some((n) => vorher.includes(n)) && !gleichePerson;
   // Major-Sprünge in 3 Jahren: Hauptversionen, deren erste Version in diesem Zeitraum erschien (außer der allerersten).
   const erste = new Map();
@@ -157,9 +165,11 @@ export function ausNpm(doc, version, { jetzt, vorherVersion = null }) {
     majors36: majorSpruenge,
     pflegende: jetztPflege,
     gewechselt: ohneUeberschneidung && !ueberActions ? vorher : null,
-    // Kein Wechsel gezählt, aber genannt: andere Konten, neueste Version über Actions mit Herkunftsnachweis.
+    // Kein Wechsel gezählt, aber genannt: andere Konten, neueste Version über Actions mit Herkunftsnachweis. Die
+    // neuen Konten markieren trotzdem („neu Pflegende“): der Nachweis belegt, wo gebaut wurde, nicht wer (#1830).
     jetztMitNachweis: ohneUeberschneidung && ueberActions,
-    neuePflegende: vorher.length && !gleichePerson ? jetztPflege.filter((n) => !vorher.includes(n)) : [],
+    // Neu ist jedes Konto, dessen Name und E-Mail vorher nicht dabei waren, auch neben einem umbenannten (#1830).
+    neuePflegende: vorher.length ? namen(jetztKonten.filter((m) => !schonDabei(m))) : [],
     veraltet: doc.versions?.[version]?.deprecated || doc.versions?.[latest]?.deprecated || '',
     nachweis: Boolean(doc.versions?.[version]?.dist?.attestations),
     github: githubVon(repo),
@@ -321,6 +331,7 @@ export const zweigVon = (quelle) => /[?&]branch=(v\d+\.\d+)/.exec(quelle ?? '')?
  * Ergebnis: { npm, alpine, laufzeit, mitgebracht, fehler } für markdown().
  */
 export async function sammeln({ bestandteile, vorher = null, hole, jetzt, seit }) {
+  const zeitSeit = zeitfensterSeit(seit, jetzt);
   const betrieb = bestandteile.filter(imBetrieb);
   const fehler = new Set();
   const versuch = async (quelle, f) => {
@@ -355,7 +366,7 @@ export async function sammeln({ bestandteile, vorher = null, hole, jetzt, seit }
         score: score?.score ?? null,
         mit,
         markiert: n
-          ? markierenNpm(n, { name: b.name, jetzt, seit, neu: neuImBaum(b), meldungenSeit: osv?.seit ?? 0 })
+          ? markierenNpm(n, { name: b.name, jetzt, seit: zeitSeit, neu: neuImBaum(b), meldungenSeit: osv?.seit ?? 0 })
           : ['npm nicht abrufbar'],
       };
     }),
@@ -394,14 +405,18 @@ export async function sammeln({ bestandteile, vorher = null, hole, jetzt, seit }
         : null;
       const m = [];
       if (neueste && apkVergleich(neueste.version, b.version) > 0) m.push(`Alpine hat ${neueste.version}`);
-      if (kalender) {
-        if (abstand !== null && abstand >= kalender) m.push(`upstream ${abstand} Monate neuer`);
+      // Feste Projekt-ID ohne Treffer oder unlesbare Kalender-Version: sichtbar statt still (Prüfung Sicherheit, #1830).
+      const ohneZuordnung = anitya !== undefined && upstream === null && ANITYA_ID[upstreamName] !== undefined;
+      if (ohneZuordnung) m.push('Upstream-Projekt nicht zuzuordnen');
+      if (kalender && upstream) {
+        if (abstand === null) m.push('Upstream-Version nicht lesbar');
+        else if (abstand >= kalender) m.push(`upstream ${abstand} Monate neuer`);
       } else if (upstream && majorNeuer(upstream, upstreamVersion(b.version))) m.push(`neue Major-Version upstream ${upstream}`);
-      if (neueste && !istSchrift(b.name) && grenzeNeuUeberschritten(neueste.zeit, 24, { jetzt, seit }))
+      if (neueste && !istSchrift(b.name) && grenzeNeuUeberschritten(neueste.zeit, 24, { jetzt, seit: zeitSeit }))
         m.push(`seit ${monatJahr(neueste.zeit)} kein Paketbau`);
       if (neuImBaum(b)) m.push('neu im Baum');
       if (fremd && (osv?.seit ?? 0) > 0) m.push('**fester Auslöser:** neue Meldung (fremde Dateien)');
-      return { b, herkunft, zweig, neueste, osv, upstream, abstand, debian, markiert: m };
+      return { b, herkunft, zweig, neueste, osv, upstream, abstand, ohneZuordnung, debian, markiert: m };
     }),
   );
 
@@ -507,7 +522,7 @@ export function markdown({ daten, tag, stabilTag = null, vorherTag, jetzt, seit,
   for (const a of [...daten.alpine].sort((p, q) => p.b.name.localeCompare(q.b.name))) {
     const bw = bewertet(bewertung, a.b.name, a.markiert);
     z.push(
-      `| ${a.b.name}${a.herkunft !== a.b.name ? ` (${a.herkunft})` : ''}${a.b.varianten.length === 1 ? ` – nur ${a.b.varianten[0]}` : ''} | ${a.b.version} | ${a.zweig ?? '–'} (${a.neueste?.version ?? '?'}) | ${a.upstream === undefined ? nichtAbrufbar : `${a.upstream ?? '–'}${a.abstand ? ` (${a.abstand} Mon. neuer)` : ''}`} | ${a.debian === undefined ? nichtAbrufbar : (a.debian ?? '–')} | ${a.osv ? `${a.osv.jahr} Meldungen in 12 Mon.` : `OSV ${nichtAbrufbar}`} | ${zelle(a.markiert.join('; ') || '–')} | ${bw.risiko} | ${zelle(bw.vorschlag)} |`,
+      `| ${a.b.name}${a.herkunft !== a.b.name ? ` (${a.herkunft})` : ''}${a.b.varianten.length === 1 ? ` – nur ${a.b.varianten[0]}` : ''} | ${a.b.version} | ${a.zweig ?? '–'} (${a.neueste?.version ?? '?'}) | ${a.upstream === undefined ? nichtAbrufbar : `${a.upstream ?? (a.ohneZuordnung ? 'nicht zuzuordnen' : '–')}${a.abstand ? ` (${a.abstand} Mon. neuer)` : ''}`} | ${a.debian === undefined ? nichtAbrufbar : (a.debian ?? '–')} | ${a.osv ? `${a.osv.jahr} Meldungen in 12 Mon.` : `OSV ${nichtAbrufbar}`} | ${zelle(a.markiert.join('; ') || '–')} | ${bw.risiko} | ${zelle(bw.vorschlag)} |`,
     );
   }
   for (const l of daten.laufzeit) {
@@ -536,7 +551,7 @@ export function markdown({ daten, tag, stabilTag = null, vorherTag, jetzt, seit,
   );
   z.push('- Meldungen sind die bei OSV veröffentlichten zum Paket insgesamt, unabhängig von unserer Version.');
   z.push(
-    `- „Keine Version“ und „kein Paketbau“ markieren nur, wenn die Grenze seit ${datum(seit)} überschritten wurde; das Alter steht sonst in der Spalte „Pflege“. Schriftpakete (\`font-\`) bekommen keine Markierung „kein Paketbau“.`,
+    `- „Keine Version“ und „kein Paketbau“ markieren nur, wenn die Grenze seit ${datum(zeitfensterSeit(seit, jetzt))} überschritten wurde; das Alter steht sonst in der Spalte „Pflege“. Schriftpakete (\`font-\`) bekommen keine Markierung „kein Paketbau“.`,
   );
   if (daten.fehler.length)
     z.push(

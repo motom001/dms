@@ -14,6 +14,7 @@ import {
   grenzeNeuUeberschritten,
   major,
   monatsAbstand,
+  zeitfensterSeit,
   markdown,
   markierenNpm,
   osvZaehlung,
@@ -147,9 +148,41 @@ test('Pflegende: umbenanntes Konto und GitHub Actions mit Herkunftsnachweis sind
   const n2 = ausNpm(doc, '10.0.0', { jetzt: JETZT });
   assert.equal(n2.gewechselt, null);
   assert.equal(n2.jetztMitNachweis, true);
+  // … aber die neuen Konten markieren weiter: der Nachweis belegt, wo gebaut wurde, nicht wer (Prüfung Sicherheit, #1830)
+  assert.deepEqual(n2.neuePflegende, ['neu']);
+  assert.ok(
+    markierenNpm(n2, { name: 'htmlparser2', jetzt: JETZT, seit: SEIT, neu: false, meldungenSeit: 0 }).includes('neu Pflegende: neu'),
+  );
   // Andere Konten ohne Actions: Wechsel wie bisher
   delete doc.versions['12.0.0']._npmUser;
   assert.deepEqual(ausNpm(doc, '10.0.0', { jetzt: JETZT }).gewechselt, ['feedic']);
+});
+
+test('Pflegende: neues Konto neben einem bleibenden oder umbenannten markiert (Prüfung Sicherheit, #1830)', () => {
+  const doc = npmDoc({ name: 'p', versionen: { '1.0.0': 300, '1.1.0': 10 }, latest: '1.1.0' });
+  doc.versions['1.0.0'].maintainers = [{ name: 'alice', email: 'alice@example.org' }];
+  // alice bleibt, mallory kommt dazu
+  doc.versions['1.1.0'].maintainers = [
+    { name: 'alice', email: 'alice@example.org' },
+    { name: 'mallory', email: 'm@example.org' },
+  ];
+  const n = ausNpm(doc, '1.0.0', { jetzt: JETZT });
+  assert.equal(n.gewechselt, null);
+  assert.deepEqual(markierenNpm(n, { name: 'p', jetzt: JETZT, seit: SEIT, neu: false, meldungenSeit: 0 }), ['neu Pflegende: mallory']);
+  // alice umbenannt (gleiche E-Mail), mallory kommt dazu: nur mallory ist neu
+  doc.versions['1.1.0'].maintainers[0].name = 'alice2';
+  assert.deepEqual(ausNpm(doc, '1.0.0', { jetzt: JETZT }).neuePflegende, ['mallory']);
+});
+
+test('Zeitfenster der Grenzen: keine Lücke zwischen zwei Läufen (Prüfung Sicherheit, #1830)', () => {
+  // Läufe am 02.10.2026 und 02.01.2027, Vergleichsrelease 84 Tage alt (10.10.2026); 12 Monate am 05.10.2026 überschritten
+  const okt = Date.parse('2026-10-02T06:00:00Z');
+  const seit = JETZT - 84 * 86400e3;
+  const letzte = Date.parse('2025-10-05T00:00:00Z') - 2 * 86400e3; // so, dass die 12 Monate (30,44 Tage) Anfang Oktober enden
+  assert.equal(grenzeNeuUeberschritten(letzte, 12, { jetzt: okt, seit: zeitfensterSeit(okt - 84 * 86400e3, okt) }), false);
+  assert.equal(grenzeNeuUeberschritten(letzte, 12, { jetzt: JETZT, seit }), false); // ohne Zuschlag: durchgefallen
+  assert.equal(grenzeNeuUeberschritten(letzte, 12, { jetzt: JETZT, seit: zeitfensterSeit(seit, JETZT) }), true);
+  assert.equal(zeitfensterSeit(SEIT - 200 * 86400e3, JETZT), SEIT - 200 * 86400e3); // längeres Fenster bleibt
 });
 
 test('Kalender-Versionen und feste Projekt-IDs bei release-monitoring.org (#1819, Punkte 2 und 4)', () => {
@@ -385,4 +418,21 @@ test('sammeln: fehlende Quellen → „nicht abrufbar“, kein Abbruch', async (
   assert.match(md, /OSV nicht abrufbar/);
   assert.match(md, /\*\*Nicht abrufbar in diesem Lauf:\*\* Alpine \(APKINDEX\), OSV, endoflife\.date, release-monitoring\.org/);
   assert.match(md, /\*\*Neu im Baum:\*\* kein Vergleich/);
+});
+
+test('Upstream ohne feste Projekt-ID oder unlesbare Kalender-Version: sichtbar markiert (Prüfung Sicherheit, #1830)', async () => {
+  const { hole: basis } = nachgestellt();
+  const hole = async (url, o) => {
+    if (new URL(url).host !== 'release-monitoring.org') return basis(url, o);
+    if (url.includes('qpdf')) return { items: [{ id: 19075, name: 'qpdf', stable_versions: ['1.4.1'] }] }; // 5542 fehlt
+    if (url.includes('poppler')) return { items: [{ id: 3686, name: 'poppler', stable_versions: ['v2027'] }] };
+    return basis(url, o);
+  };
+  const daten = await sammeln({ bestandteile: BESTAND, vorher: VORHER, hole, jetzt: JETZT, seit: SEIT });
+  const qpdf = daten.alpine.find((a) => a.b.name === 'qpdf');
+  assert.deepEqual(qpdf.markiert, ['Upstream-Projekt nicht zuzuordnen']);
+  const popp = daten.alpine.find((a) => a.b.name === 'poppler-utils');
+  assert.ok(popp.markiert.includes('Upstream-Version nicht lesbar'));
+  const md = markdown({ daten, tag: 'v1.0.0', vorherTag: 'v0.9.0', jetzt: JETZT, seit: SEIT, bewertung: { pakete: {} } });
+  assert.match(md, /\| qpdf \| 12\.3\.2-r0 \| v3\.24 \(12\.3\.2-r0\) \| nicht zuzuordnen \|/);
 });
