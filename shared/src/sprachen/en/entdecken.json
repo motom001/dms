@@ -173,6 +173,7 @@
   "tipp.sicherung": "Now and then, check under “Administer Ablago” → “Backup” when Ablago last backed everything up.",
   "tipp.meintest-auch-bei-treffern": "The search can suggest “Did you mean …?” even when it has already found something. You set this under Packages → “Text from PDF and text recognition”.",
   "tipp.mitgeliefert-umzug": "“Search and full text” and “Shrink new PDFs automatically” are now under Packages → Included with Ablago.",
+  "tipp.ablago-system": "With a “system status” key, Home Assistant shows new versions, the backup and warnings of Ablago. The manual explains how.",
   "ziel-zeigen.leiste": "Show target: click a highlighted place – its anchor goes into the file. Esc cancels.",
   "ziel-zeigen.abbrechen": "Cancel",
   "hinweis.rundgang": "New here? A short tour shows you what you can set up here.",

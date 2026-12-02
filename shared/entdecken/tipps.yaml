@@ -102,3 +102,9 @@
   ziel: werkbank.pakete.mitgeliefert
   fuer: verwalten
   ab_version: 0.318.0
+# Betriebszustand (#1822): Updates, Sicherung und Warnungen in Home Assistant – Seite im Benutzerhandbuch.
+- schluessel: ablago_system
+  bereich: verwalten
+  handbuch: benutzer/hausautomatisierung/#ablago-system
+  fuer: verwalten
+  ab_version: 0.349.0

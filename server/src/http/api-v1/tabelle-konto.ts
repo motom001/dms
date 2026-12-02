@@ -38,6 +38,17 @@ export const V1_KONTO: V1[] = [
   },
   {
     methode: 'GET',
+    pfad: '/betrieb/zustand',
+    gruppe: 'Betrieb',
+    zusammenfassung: 'Betriebszustand: Version, Pakete, Sicherung, Warnungen (nur Codes und Zahlen)',
+    beschreibung:
+      'Für Hausautomatisierung und Monitoring (#1822). Nur mit einem Schlüssel der Stufe „Betriebszustand“ (betrieb), den nur anlegt, wer in der Werkbank etwas verwaltet – und nur mit frischer Anmeldung; andere Schlüssel bekommen 403. Die Bereiche gelten bei jeder Abfrage neu, der Schlüssel bekommt nie Verwaltungsrechte: pakete nur mit dem Bereich Pakete, sicherung nur mit dem Bereich Sicherung (sonst null), warnungen nur aus den eigenen Bereichen wie die Übersicht der Werkbank, ohne bewusst akzeptierte. Verwaltet die Person nichts mehr, kommt 403. Kein freier Text: warnungen nennt je Code (z. B. sicherung.fehler, mail, postfach.abgelaufen) die Stufe (kritisch, warnung, hinweis) und die Anzahl. Ablago fragt dafür nicht nach außen: Ob es eine neuere Version gibt, fragt der Client selbst – Ablago unter den Releases auf GitHub, Pakete im Katalog unter katalog (null bei hochgeladenen Paketen). Die Antwort trägt ein ETag: Mit If-None-Match und gleichem ETag kommt 304 ohne Inhalt.',
+    intern: { methode: 'GET', pfad: '/api/betrieb/zustand' },
+    antwort: 'Betriebszustand',
+    nichtGeaendert: true,
+  },
+  {
+    methode: 'GET',
     pfad: '/entdecken',
     gruppe: 'Konto',
     zusammenfassung: 'Rundgänge und Tipps für die Person (Ablago entdecken)',

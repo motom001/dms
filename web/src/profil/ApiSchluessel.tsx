@@ -5,13 +5,19 @@ import { Link } from '../ort';
 import { useKonto } from '../konto';
 import { t, tn } from '../sprache';
 import { gebietsschema } from '../../../shared/src/sprache';
+import { darfVerwalten } from '../../../shared/src/verwaltungsrecht';
 import { DatumEingabe, abfangen, Etikett, etikettArt, Feld, HakenFeld, Knopf, knopfAussehen } from '../bausteine';
 
 /** API-Schlüssel im eigenen Profil (#20): erzeugen, ändern, löschen; ganz sichtbar nur beim Erzeugen. */
 const datum = (iso: string | null) =>
   iso ? new Date(iso).toLocaleString(gebietsschema(), { dateStyle: 'medium', timeStyle: 'short' }) : '–';
-/** Stufen (#625: „nur Zähler“ für Hausautomatisierung und Anzeigen). */
-const STUFEN: ApiSchluesselRecht[] = ['lesen', 'schreiben', 'zaehler'];
+/**
+ * Stufen (#625: „nur Zähler“ für Hausautomatisierung und Anzeigen; #1822: „Betriebszustand“ nur für Personen, die
+ * verwalten – der Server prüft das ebenso).
+ */
+const STUFEN: ApiSchluesselRecht[] = ['lesen', 'schreiben', 'zaehler', 'betrieb'];
+/** Stufen, die genau eine Adresse lesen – ohne Mappen, also auch ohne Passwörter. */
+const nurEineAdresse = (r: ApiSchluesselRecht) => r === 'zaehler' || r === 'betrieb';
 const stufe = (r: ApiSchluesselRecht) => t.frei(`api.stufe.${r}`);
 const alsDatum = (iso: string | null) => (iso ? iso.slice(0, 10) : '');
 const ausDatum = (text: string) => (text ? new Date(`${text}T23:59:59`).toISOString() : null);
@@ -185,9 +191,11 @@ function SchluesselFormular({
   const [recht, setRecht] = useState<ApiSchluesselRecht>(start?.recht ?? 'lesen');
   const [ablauf, setAblauf] = useState(alsDatum(start?.ablauf ?? null));
   const [passwoerter, setPasswoerter] = useState(start?.passwoerter ?? false);
+  const { ich } = useKonto();
+  const stufen = STUFEN.filter((r) => r !== 'betrieb' || darfVerwalten(ich) || start?.recht === 'betrieb');
   async function los(e: FormEvent) {
     e.preventDefault();
-    if ((await senden({ name, recht, passwoerter: recht !== 'zaehler' && passwoerter, ablauf: ausDatum(ablauf) })) && !start) {
+    if ((await senden({ name, recht, passwoerter: !nurEineAdresse(recht) && passwoerter, ablauf: ausDatum(ablauf) })) && !start) {
       setName('');
       setAblauf('');
       setPasswoerter(false);
@@ -200,7 +208,7 @@ function SchluesselFormular({
       </Feld>
       <Feld beschriftung={t('profil.apischluessel.rechte')} hinweis={t.frei(`api.stufe.hilfe.${recht}`)}>
         <select value={recht} onChange={(e) => setRecht(e.target.value as ApiSchluesselRecht)}>
-          {STUFEN.map((r) => (
+          {stufen.map((r) => (
             <option key={r} value={r}>
               {stufe(r)}
             </option>
@@ -210,7 +218,7 @@ function SchluesselFormular({
       <Feld beschriftung={t('profil.apischluessel.gueltig-bis-2')} optional hinweis={t('profil.apischluessel.leer-ohne-ablauf')}>
         <DatumEingabe wert={ablauf} min={new Date().toISOString().slice(0, 10)} setze={setAblauf} />
       </Feld>
-      {recht !== 'zaehler' && (
+      {!nurEineAdresse(recht) && (
         <HakenFeld
           className="breit"
           beschriftung={t('profil.apischluessel.passwoerter-lesen-2')}

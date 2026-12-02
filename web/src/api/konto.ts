@@ -287,7 +287,7 @@ export interface Diagnose {
   vertretung: boolean;
 }
 /** Stufe eines API-Schlüssels; „zaehler“ = nur Zähler (#625). */
-export type ApiSchluesselRecht = 'lesen' | 'schreiben' | 'zaehler';
+export type ApiSchluesselRecht = 'lesen' | 'schreiben' | 'zaehler' | 'betrieb';
 export interface ApiSchluessel {
   id: string;
   name: string;

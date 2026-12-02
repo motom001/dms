@@ -1,6 +1,7 @@
 import { randomBytes, randomUUID } from 'node:crypto';
 import type postgres from 'postgres';
 import type { Benutzer } from '../../../shared/src/model';
+import { darfVerwalten } from '../../../shared/src/verwaltungsrecht';
 import { Fachfehler } from '../grundlagen/fehler';
 import { hasheSchluessel } from './passwort';
 import { istUuid } from '../repo';
@@ -8,13 +9,13 @@ import { t } from '../sprache/sprache';
 
 /**
  * API-Schlüssel (#20). Ein Schlüssel gehört einem Benutzer und hat höchstens
- * dessen Rechte; zusätzlich „nur lesen“, „lesen und schreiben“ oder „nur Zähler“ (#625) und ein
+ * dessen Rechte; zusätzlich „nur lesen“, „lesen und schreiben“, „nur Zähler“ (#625) oder „Betriebszustand“ (#1822) und ein
  * optionales Ablaufdatum. Der vollständige Schlüssel ist nur beim Erzeugen
  * sichtbar, danach nur sein Anfang. Gespeichert wird ein SHA-256-Hash.
  *
  * Verwendung: Header „Authorization: Bearer dms_…“ an /api/v1/….
  */
-export type Recht = 'lesen' | 'schreiben' | 'zaehler';
+export type Recht = 'lesen' | 'schreiben' | 'zaehler' | 'betrieb';
 /**
  * Stufe „nur Zähler“ (#625): darf nur GET /api/v1/ich/zaehler aufrufen (Zahlen ohne Inhalte), alles andere
  * – auch das Laufwerk und die internen Schnittstellen – beantwortet das DMS mit 403.
@@ -22,6 +23,15 @@ export type Recht = 'lesen' | 'schreiben' | 'zaehler';
 export const NUR_ZAEHLER: Recht = 'zaehler';
 /** Die einzige Adresse, die ein Schlüssel „nur Zähler“ aufrufen darf. */
 export const ZAEHLER_PFAD = '/api/v1/ich/zaehler';
+/**
+ * Stufe „Betriebszustand“ (#1822): darf nur GET /api/v1/betrieb/zustand aufrufen (Version, Pakete, Sicherung, Warnungen
+ * als Codes). Anlegen nur, wer verwaltet, und immer mit frischer Anmeldung; die Bereiche gelten bei jeder Abfrage neu.
+ */
+export const BETRIEB: Recht = 'betrieb';
+/** Die einzige Adresse, die ein Schlüssel „Betriebszustand“ aufrufen darf. */
+export const BETRIEB_PFAD = '/api/v1/betrieb/zustand';
+/** Stufen, die genau eine Adresse lesen und sonst nichts – keine Mappen, kein Laufwerk, keine Passwörter. */
+export const nurEineAdresse = (r: Recht) => r === NUR_ZAEHLER || r === BETRIEB;
 export interface ApiSchluessel {
   id: string;
   benutzerId: string;
@@ -56,8 +66,8 @@ function daten(e: unknown): Pick<ApiSchluessel, 'name' | 'recht' | 'ablauf' | 'p
   const recht: Recht | null =
     x.recht === 'schreiben'
       ? 'schreiben'
-      : x.recht === NUR_ZAEHLER
-        ? NUR_ZAEHLER
+      : x.recht === NUR_ZAEHLER || x.recht === BETRIEB
+        ? (x.recht as Recht)
         : x.recht === 'lesen' || x.recht === undefined
           ? 'lesen'
           : null;
@@ -69,20 +79,27 @@ function daten(e: unknown): Pick<ApiSchluessel, 'name' | 'recht' | 'ablauf' | 'p
     if (zahl < Date.now()) throw new Fachfehler(422, t('meldungen.apischluessel.das-ablaufdatum-liegt-in'));
     ablauf = new Date(zahl).toISOString();
   }
-  // „Nur Zähler“ liest keine Mappen, also auch keine Passwörter.
-  return { name, recht, ablauf, passwoerter: recht !== NUR_ZAEHLER && x.passwoerter === true };
+  // „Nur Zähler“ und „Betriebszustand“ lesen keine Mappen, also auch keine Passwörter.
+  return { name, recht, ablauf, passwoerter: !nurEineAdresse(recht) && x.passwoerter === true };
 }
 
-const STUFE: Record<Recht, number> = { zaehler: 0, lesen: 1, schreiben: 2 };
+const STUFE: Record<Recht, number> = { zaehler: 0, betrieb: 0, lesen: 1, schreiben: 2 };
 
 /**
  * Braucht das Anlegen oder Ändern eine erneute Bestätigung (#1352)? Neu: jeder Schlüssel außer „nur Zähler“. Bestehend:
- * sobald er mehr darf als vorher – höheres Recht, Haken „Passwörter“ an, Ablauf entfernt oder später.
+ * sobald er mehr darf als vorher – höheres Recht, Haken „Passwörter“ an, Ablauf entfernt oder später. „Betriebszustand“
+ * (#1822) liegt neben den anderen Stufen: Der Wechsel dorthin braucht immer eine frische Anmeldung.
  */
 export function brauchtBestaetigung(alt: ApiSchluessel | null, neu: Pick<ApiSchluessel, 'recht' | 'passwoerter' | 'ablauf'>): boolean {
   if (!alt) return neu.recht !== NUR_ZAEHLER;
+  if (neu.recht === BETRIEB && alt.recht !== BETRIEB) return true;
   if (STUFE[neu.recht] > STUFE[alt.recht] || (neu.passwoerter && !alt.passwoerter)) return true;
   return alt.ablauf !== null && (neu.ablauf === null || Date.parse(neu.ablauf) > Date.parse(alt.ablauf));
+}
+
+/** „Betriebszustand“ (#1822) legt nur an, wer in der Werkbank etwas verwaltet – unabhängig vom Verwaltungsmodus. */
+function nurVerwaltende(ich: Benutzer, recht: Recht) {
+  if (recht === BETRIEB && !darfVerwalten(ich)) throw new Fachfehler(403, t('api.schluessel.betrieb-nur-verwaltende'));
 }
 
 export class ApiSchluesselDienst {
@@ -101,6 +118,7 @@ export class ApiSchluesselDienst {
     // #128, #818: Über die API arbeitet die Person immer mit ihren Alltagsrechten – ein Schlüssel bekommt nie
     // Verwaltungsrechte (pruefeZugang), auch wenn sie ihn im Verwaltungsmodus anlegt.
     const d = daten(e);
+    nurVerwaltende(ich, d.recht);
     if (brauchtBestaetigung(null, d)) bestaetigt();
     if ((await this.repo.liste(ich.id)).length >= 50) throw new Fachfehler(409, t('meldungen.apischluessel.hoechstens-50-schluessel-je'));
     const schluessel = `${PRAEFIX}${randomBytes(30).toString('base64url')}`;
@@ -149,6 +167,7 @@ export class ApiSchluesselDienst {
   async aendere(ich: Benutzer, id: string, e: unknown, bestaetigt: () => void = () => {}) {
     const alt = await this.eigener(ich, id);
     const d = daten(e);
+    if (d.recht !== alt.recht) nurVerwaltende(ich, d.recht);
     if (brauchtBestaetigung(alt, d)) bestaetigt();
     return this.repo.aendere(id, d);
   }

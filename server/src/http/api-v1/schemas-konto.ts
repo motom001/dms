@@ -204,6 +204,71 @@ export const SCHEMAS_KONTO: Record<string, Schema> = {
     },
     example: { neuePost: 2, zuErledigen: 5, ueberfaellig: 1, stand: 42, geaendert: '2026-11-03T07:15:00.000Z' },
   },
+  Betriebszustand: {
+    type: 'object',
+    required: ['ablago', 'pakete', 'sicherung', 'warnungen'],
+    additionalProperties: false,
+    properties: {
+      ablago: { type: 'object', required: ['version'], properties: { version: { type: 'string', description: 'Installierte Version' } } },
+      pakete: {
+        type: 'array',
+        nullable: true,
+        description: 'Installierte Pakete; null ohne den Bereich Pakete',
+        items: {
+          type: 'object',
+          required: ['id', 'name', 'version', 'katalog'],
+          properties: {
+            id: { type: 'string' },
+            name: { type: 'string' },
+            version: { type: 'string', description: 'Installierte Version' },
+            katalog: {
+              type: 'string',
+              nullable: true,
+              description: 'Katalog, aus dem das Paket stammt (dort steht die neueste Version); null bei hochgeladenen',
+            },
+          },
+        },
+      },
+      sicherung: {
+        type: 'object',
+        nullable: true,
+        description: 'null ohne den Bereich Sicherung',
+        required: ['zustand', 'letzteErfolgreiche'],
+        properties: {
+          zustand: { type: 'string', enum: ['ok', 'zu-alt', 'fehlgeschlagen', 'keine'] },
+          letzteErfolgreiche: { ...zeit, nullable: true, description: 'Ende der letzten erfolgreichen Sicherung' },
+        },
+      },
+      warnungen: {
+        type: 'object',
+        required: ['kritisch', 'warnung', 'hinweis', 'codes'],
+        description: 'Offene Meldungen der Übersicht der Werkbank in den eigenen Bereichen (bewusst akzeptierte zählen nicht)',
+        properties: {
+          kritisch: { type: 'integer', minimum: 0, description: 'Rot' },
+          warnung: { type: 'integer', minimum: 0, description: 'Gelb' },
+          hinweis: { type: 'integer', minimum: 0 },
+          codes: {
+            type: 'array',
+            items: {
+              type: 'object',
+              required: ['code', 'stufe', 'anzahl'],
+              properties: {
+                code: { type: 'string', description: 'Fester Code ohne Ids und Namen, z. B. sicherung.fehler' },
+                stufe: { type: 'string', enum: ['kritisch', 'warnung', 'hinweis'] },
+                anzahl: { type: 'integer', minimum: 1 },
+              },
+            },
+          },
+        },
+      },
+    },
+    example: {
+      ablago: { version: '0.349.0' },
+      pakete: [{ id: 'rechnungen', name: 'Rechnungen', version: '1.4.0', katalog: 'https://katalog.example.org/katalog.json' }],
+      sicherung: { zustand: 'ok', letzteErfolgreiche: '2026-12-02T03:00:12.000Z' },
+      warnungen: { kritisch: 0, warnung: 1, hinweis: 0, codes: [{ code: 'mail', stufe: 'warnung', anzahl: 1 }] },
+    },
+  },
   Ich: {
     type: 'object',
     properties: {
@@ -215,8 +280,9 @@ export const SCHEMAS_KONTO: Record<string, Schema> = {
           name: { type: 'string' },
           recht: {
             type: 'string',
-            enum: ['lesen', 'schreiben', 'zaehler'],
-            description: 'zaehler = „nur Zähler“ (#625): nur GET /ich/zaehler',
+            enum: ['lesen', 'schreiben', 'zaehler', 'betrieb'],
+            description:
+              'zaehler = „nur Zähler“ (#625): nur GET /ich/zaehler; betrieb = „Betriebszustand“ (#1822): nur GET /betrieb/zustand',
           },
           passwoerter: { type: 'boolean', description: 'Recht „Passwörter lesen“' },
           ablauf: { ...zeit, nullable: true },
