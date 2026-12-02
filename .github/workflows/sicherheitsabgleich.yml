@@ -107,7 +107,47 @@ jobs:
       - name: Abgleich mit NVD
         if: github.event_name != 'pull_request'
         run: node .github/werkzeuge/upstream-abgleich.mjs --inventar "$INVENTAR" --sarif "$SARIF/upstream.sarif"
-      - uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+      # Hochladen (#1820): upload-sarif fasst alle Dateien zu einer Lieferung zusammen. Lehnt GitHub sie ab oder ist
+      # der Dienst gestört, bricht es oft ohne Begründung ab (so am 25.11.2026: rund 64 KiB, weit unter allen Grenzen,
+      # derselbe Upload ging am 2.12. durch). Deshalb: vorher die Grenzen prüfen und den Grund nennen, bei einer Störung
+      # nach einer Pause ein zweiter Versuch, und erst dann rot mit Hinweis. Das Protokoll nennt nur Größen, keine Funde.
+      - name: Ergebnisse vor dem Hochladen prüfen
         if: github.event_name != 'pull_request'
+        run: |
+          set -euo pipefail
+          gesamt=0
+          zu_gross=0
+          for f in "$SARIF"/*.sarif; do
+            gesamt=$((gesamt + $(gzip -9c "$f" | wc -c)))
+            if ! jq -e '[.runs[] | (.results // [] | length) > 25000 or (.tool.driver.rules // [] | length) > 25000] | any | not' "$f" > /dev/null; then
+              echo "::error title=Hochladen::$(basename "$f") hat in einem Lauf mehr als 25.000 Ergebnisse oder Regeln – mehr nimmt GitHub nicht an."
+              zu_gross=1
+            fi
+          done
+          echo "$(ls "$SARIF"/*.sarif | wc -l) Dateien, zusammen gepackt $((gesamt / 1024)) KiB (Grenze von GitHub: 10 MiB je Upload)."
+          if [ "$gesamt" -gt $((10 * 1024 * 1024)) ]; then
+            echo "::error title=Hochladen::Die Ergebnisse sind gepackt größer als 10 MiB – GitHub nimmt sie nicht an."
+            zu_gross=1
+          fi
+          exit "$zu_gross"
+      - id: hochladen
+        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        if: github.event_name != 'pull_request'
+        continue-on-error: true
         with:
           sarif_file: ${{ env.SARIF }}
+      - name: Pause vor dem zweiten Versuch
+        if: steps.hochladen.outcome == 'failure'
+        run: |
+          echo "::warning title=Hochladen::Erster Versuch abgelehnt, obwohl die Ergebnisse innerhalb der Grenzen liegen – zweiter Versuch in 3 Minuten."
+          sleep 180
+      - id: hochladen2
+        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        if: steps.hochladen.outcome == 'failure'
+        with:
+          sarif_file: ${{ env.SARIF }}
+      - name: Hochladen fehlgeschlagen
+        if: failure() && steps.hochladen2.outcome == 'failure'
+        run: |
+          echo "::error title=Hochladen::Auch der zweite Versuch ist gescheitert. Größe und Anzahl liegen innerhalb der Grenzen (siehe „Ergebnisse vor dem Hochladen prüfen“); wahrscheinlich ist der Dienst von GitHub gestört (https://www.githubstatus.com). Später von Hand starten."
+          exit 1
