@@ -21,7 +21,8 @@ Die Pflicht-Prüfungen müssen grün sein, bevor eine Änderung übernommen wird
 
 - **Bei jeder Änderung** laufen über 400 Testdateien für Server, Oberfläche und die gemeinsamen Teile (Node.js-Testrunner) – gegen eine echte Datenbank (PostgreSQL) und gegen die Ablage im Speicher. Dazu prüft die CI feste Regeln, etwa: alle Texte auf Deutsch und Englisch, jede Begrenzung an einer Stelle, keine wachsenden Ausnahmelisten (Workflow *Prüfen und Image bauen*).
 - **Wöchentlich** kommen Sonderfälle dazu:
-    - **Kaputte PDFs:** Ablago bekommt Tausende absichtlich beschädigte PDF-Dateien und darf dabei weder abstürzen noch hängen bleiben (Fuzz-Tests, Workflow *Tests mit kaputten PDFs*).
+    - **Kaputte PDFs:** Ablago bekommt Tausende absichtlich beschädigte PDF-Dateien und darf dabei weder abstürzen noch hängen bleiben (Fuzz-Tests, Workflow *Fuzz-Tests*).
+    - **Seltsame Texte und E-Rechnungen:** Die Dokument-Erkennung bekommt Tausende zufällig veränderte Texte, E-Rechnungen und Antworten von Paketen und darf weder Fehler werfen noch hängen bleiben oder auffällig langsam werden (Workflow *Fuzz-Tests*).
     - **Verstellte Uhr:** Alle Server-Tests laufen noch einmal an Tagen, an denen Kalenderrechnungen gern brechen – Monatsende, 29. Februar, Jahreswechsel, Beginn und Ende der Sommerzeit (Workflow *Tests mit verstellter Uhr*).
     - **Testabdeckung:** Ein Bericht zeigt, wo im Server noch Tests fehlen (Workflow *Testabdeckung*). Er macht nichts rot, sondern zeigt, wo nachzulegen ist.
 

@@ -183,7 +183,7 @@ Erster Lauf am 31.10.2026: **6,1 von 10**. So gehen wir mit den einzelnen Prüfu
 | Code-Review | 0 | Mit einem Maintainer nicht erfüllbar, siehe oben. |
 | CII-Best-Practices | 0 | Selbstauskunft auf [bestpractices.dev](https://www.bestpractices.dev/) ausfüllen (Maintainer, gut eine Stunde); danach Abzeichen in der README. |
 | Contributors | 3 | Zählt Firmen und Organisationen der Mitwirkenden – kein Handlungsbedarf. |
-| Fuzzing | 0 | Bewusst nicht: Eingaben prüfen Schemas und Tests; Fuzzing lohnt erst für eigene Parser. |
+| Fuzzing | 0 | Eigene Fuzz-Tests für PDFs und die Dokument-Erkennung laufen in jeder CI kurz und montags lang ([PDFs](pdf.md#pdf-fuzz), [Erkennung](pdf.md#erkennung-fuzz)). Scorecard erkennt den eigenen Mutator nicht. |
 | Signed-Releases | ? | GitHub-Releases haben keine Dateien – die Images sind das Release und tragen Herkunftsnachweis und SBOM. |
 
 ### Vorschlag: Regel für den Branch `main`

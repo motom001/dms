@@ -282,7 +282,9 @@ export function findeAngaben(roh: string): Angaben {
   if (ausVcard(text, a)) return a;
   const doppelt = (l: Fund[], w: string) => l.some((x) => x.wert.toLowerCase() === w.toLowerCase());
 
-  for (const m of text.matchAll(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g)) {
+  // Lokaler Teil höchstens 64, Domain höchstens 255 Zeichen (wie im Standard) und kein Beginn mitten im Wort: Sonst
+  // probiert der Ausdruck an jeder Stelle einer langen Zeichenkette ohne „@“ bis zu deren Ende – quadratische Laufzeit.
+  for (const m of text.matchAll(/(?<![A-Za-z0-9._%+-])[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9.-]{1,255}\.[A-Za-z]{2,63}/g)) {
     const w = m[0].replace(/\.$/, '');
     if (!doppelt(a.emails, w)) a.emails.push({ wert: w, sicherheit: 'hoch', fundstelle: ausschnitt(text, m.index!, w.length) });
   }

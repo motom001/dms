@@ -118,7 +118,7 @@ Tests live in `server/test/`, `web/test/` and `shared/test/` ([checking](loslege
 | --- | --- |
 | [Server: folders and patterns](server.md) | all folders, patterns (repos, routes, migrations, start, uploads, home network, deadlocks), dms-komplett, worker pool, short-term state, several processes |
 | [Subject areas of the server](fachbereiche.md) | core, system setup, hook points and every subject folder; tree via links, writing folders at the same time, system accounts, passkeys |
-| [PDFs](pdf.md) | PDF place, fonts, tests with broken PDFs, limits, protected PDFs, display in the browser |
+| [PDFs](pdf.md) | PDF place, fonts, tests with broken PDFs, fuzz tests of recognition, limits, protected PDFs, display in the browser |
 | [Texts and languages](texte.md) | language files, areas, placeholders, plurals, labels, documents for third parties |
 | [Tours and tips](entdecken.md) | tours, tips, anchor points, also from packages |
 | [Events and automations](ereignisse.md) | event catalogue, automations, automation templates |

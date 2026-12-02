@@ -158,7 +158,7 @@ First run on 31/10/2026: **6.1 out of 10**. This is how we deal with the individ
 | Code-Review | 0 | Can't be met with one maintainer, see above. |
 | CII-Best-Practices | 0 | Fill in the self-assessment on [bestpractices.dev](https://www.bestpractices.dev/) (maintainer, a good hour); then a badge in the README. |
 | Contributors | 3 | Counts the contributors' companies and organisations – no action needed. |
-| Fuzzing | 0 | Deliberately not: schemas and tests check inputs; fuzzing only pays off for parsers of our own. |
+| Fuzzing | 0 | Our own fuzz tests for PDFs and document recognition run briefly in every CI and at length on Mondays ([PDFs](pdf.md#pdf-fuzz), [recognition](pdf.md#erkennung-fuzz)). Scorecard doesn't recognise our own mutator. |
 | Signed-Releases | ? | GitHub releases have no files – the images are the release and carry provenance and SBOM. |
 
 ### Suggestion: rule for the branch `main` { #vorschlag-regel-fur-den-branch-main }

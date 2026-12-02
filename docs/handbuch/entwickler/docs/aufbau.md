@@ -118,7 +118,7 @@ Tests stehen in `server/test/`, `web/test/` und `shared/test/` ([Prüfen](losleg
 | --- | --- |
 | [Server: Ordner und Muster](server.md) | alle Ordner, Muster (Repos, Routen, Migrationen, Start, Uploads, Heimnetz, Verklemmungen), dms-komplett, Arbeiter-Pool, Kurzzustand, mehrere Prozesse |
 | [Fachbereiche des Servers](fachbereiche.md) | Kern, Systemausstattung, Anschlusspunkte und jeder Fachordner; Baum über Verweise, Mappen gleichzeitig schreiben, Systemkonten, Passkeys |
-| [PDFs](pdf.md) | PDF-Stelle, Schriften, Tests mit kaputten PDFs, Grenzen, geschützte PDFs, Anzeige im Browser |
+| [PDFs](pdf.md) | PDF-Stelle, Schriften, Tests mit kaputten PDFs, Fuzz-Tests der Erkennung, Grenzen, geschützte PDFs, Anzeige im Browser |
 | [Texte und Sprachen](texte.md) | Sprachdateien, Bereiche, Platzhalter, Mehrzahl, Beschriftungen, Unterlagen für Dritte |
 | [Rundgänge und Tipps](entdecken.md) | Rundgänge, Tipps, Ankerpunkte, auch aus Paketen |
 | [Ereignisse und Automatisierungen](ereignisse.md) | Ereigniskatalog, Automatisierungen, Automatisierungsvorlagen |
