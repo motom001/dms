@@ -124,7 +124,7 @@ export const V1_MAPPEN: V1[] = [
     intern: { methode: 'GET', pfad: '/api/mappen/:id/tabelle/:feld' },
     parameter: [
       id('der Mappe'),
-      { name: 'feld', wo: 'path', typ: 'string', beschreibung: 'Kennung des Tabellenfelds' },
+      { name: 'feld', wo: 'path', typ: 'string', pflicht: true, beschreibung: 'Kennung des Tabellenfelds' },
       { name: 'von', wo: 'query', typ: 'integer', beschreibung: 'Ab der wievielten Zeile (0 = erste)' },
       {
         name: 'gesamt',

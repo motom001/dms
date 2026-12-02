@@ -1028,9 +1028,23 @@ jobs:
 
   # Tag und Release anlegen. Ein vom Workflow angelegter Tag startet keine weiteren
   # Workflows; deshalb trägt das Image oben schon die Versionsnummer.
-  release:
+  # Web-Scanner vor dem Release (#1841): OWASP ZAP (Baseline, angemeldet) gegen ein frisches Ablago aus dem eben
+  # gebauten dms-komplett dieser Version. Bleibt ab Mittel ein Fund übrig, gibt es kein Release, kein :latest und kein
+  # :stabil; die Images mit der Versionsnummer liegen dann schon in der Registry, aber nichts zeigt auf sie. Der nächste
+  # Lauf auf main (Fix oder begründeter Fehlalarm in .github/web-scanner/plan.yaml) holt das Release nach.
+  web-scanner:
     needs: [version, image-zusammen]
     if: always() && needs.version.outputs.neu == 'true' && needs.image-zusammen.result == 'success'
+    permissions:
+      contents: read
+      security-events: write
+    uses: ./.github/workflows/web-scanner.yml
+    with:
+      image: ghcr.io/${{ github.repository_owner }}/dms-komplett:${{ needs.version.outputs.version }}
+
+  release:
+    needs: [version, image-zusammen, web-scanner]
+    if: always() && needs.version.outputs.neu == 'true' && needs.image-zusammen.result == 'success' && needs.web-scanner.result == 'success'
     permissions:
       contents: write
       # Herkunftsnachweis der Anhänge „Bestandteile und Lizenzen“ (#1405)

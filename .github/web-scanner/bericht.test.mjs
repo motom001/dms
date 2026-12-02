@@ -1,0 +1,26 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { zaehlen, zusammenfassen } from './bericht.mjs';
+
+const bericht = {
+  site: [
+    { alerts: [{ riskcode: '2', alert: 'Geheim', instances: [{ uri: 'http://127.0.0.1:3000/geheim' }] }, { riskcode: '0' }] },
+    {
+      alerts: [
+        { riskcode: '1', confidence: '0' },
+        { riskcode: '2', confidence: '2' },
+      ],
+    },
+  ],
+};
+
+test('zählt Regeln je Stufe', () => {
+  assert.deepEqual(zaehlen(bericht), { 3: 0, 2: 2, 1: 0, 0: 1, '-1': 1 });
+  assert.deepEqual(zaehlen({}), { 3: 0, 2: 0, 1: 0, 0: 0, '-1': 0 });
+});
+
+test('nennt keine Einzelheiten (öffentliches Repository)', () => {
+  const md = zusammenfassen(bericht);
+  assert.match(md, /\| Mittel \| 2 \|/);
+  assert.doesNotMatch(md, /Geheim|127\.0\.0\.1/);
+});

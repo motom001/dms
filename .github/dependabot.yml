@@ -50,6 +50,11 @@ updates:
       # Nur LTS-Versionen von Node (gerade Hauptversionen); der Wechsel kommt gezielt (#236).
       - dependency-name: "node"
         update-types: ["version-update:semver-major"]
+  # Web-Scanner (#1841): OWASP ZAP in .github/web-scanner/Dockerfile.
+  - package-ecosystem: docker
+    directory: "/.github/web-scanner"
+    schedule: { interval: weekly, day: monday, time: "05:00", timezone: Europe/Berlin }
+    commit-message: { prefix: "Web-Scanner" }
   # Beispiel „lokaler KI-Dienst“ (#564): neue Ollama-Versionen in deploy/beispiele/ki-ollama/docker-compose.yml.
   # Dependabot liest nur Dateien mit „compose“ im Namen – amd.yml (Tag mit -rocm) und intel-grafik.yml (FROM im
   # eingebetteten Dockerfile) zieht man im selben PR von Hand nach; die Probe im Workflow KI-Beispiel meldet

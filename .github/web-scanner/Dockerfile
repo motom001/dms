@@ -1,0 +1,3 @@
+# Web-Scanner (#1841): OWASP ZAP mit fester Version. Dependabot (Eintrag „/.github/web-scanner“) hebt die Version
+# samt Prüfwert per Pull Request; der Workflow „Web-Scanner“ läuft dann im PR mit der neuen Version.
+FROM zaproxy/zap-stable:2.17.1@sha256:d0fa70b1d435b883ed66ab97f8b50a5406dc75e9fbaeef80a8884293c8f9437c
