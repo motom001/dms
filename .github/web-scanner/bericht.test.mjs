@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { zaehlen, zusammenfassen } from './bericht.mjs';
+import { ernst, zaehlen, zusammenfassen } from './bericht.mjs';
 
 const bericht = {
   site: [
@@ -23,4 +23,21 @@ test('nennt keine Einzelheiten (öffentliches Repository)', () => {
   const md = zusammenfassen(bericht);
   assert.match(md, /\| Mittel \| 2 \|/);
   assert.doesNotMatch(md, /Geheim|127\.0\.0\.1/);
+});
+
+test('ernst: nur Hoch und Mittel ohne Fehlalarm', () => {
+  assert.equal(ernst(bericht), true);
+  assert.equal(
+    ernst({
+      site: [
+        {
+          alerts: [
+            { riskcode: '1', confidence: '3' },
+            { riskcode: '2', confidence: '0' },
+          ],
+        },
+      ],
+    }),
+    false,
+  );
 });

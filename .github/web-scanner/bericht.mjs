@@ -5,7 +5,9 @@
  * (Kategorie web-scanner) – wie beim Sicherheitsabgleich (#1417). Nachstellen lässt sich ein Fund lokal (Entwickler-
  * handbuch: Release → Web-Scanner).
  *
- *   node .github/web-scanner/bericht.mjs <web-scanner.json>
+ *   node .github/web-scanner/bericht.mjs <web-scanner.json> [--streng]
+ *
+ * Mit --streng Code 1, wenn ein Fund ab Mittel übrig ist oder der Bericht fehlt – unabhängig vom Exit-Code von ZAP.
  *
  * Nur node, keine Abhängigkeiten.
  */
@@ -36,6 +38,12 @@ export function zaehlen(bericht) {
   return zahl;
 }
 
+/** Ist ein Fund ab Mittel übrig (kein Fehlalarm)? */
+export function ernst(bericht) {
+  const zahl = zaehlen(bericht);
+  return zahl['3'] + zahl['2'] > 0;
+}
+
 export function zusammenfassen(bericht) {
   const zahl = zaehlen(bericht);
   const zeilen = ['## Web-Scanner (ZAP Baseline)', '', '| Stufe | Regeln mit Fund |', '|---|---|'];
@@ -45,9 +53,14 @@ export function zusammenfassen(bericht) {
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
+  const streng = process.argv.includes('--streng');
+  let bericht;
   try {
-    console.log(zusammenfassen(JSON.parse(readFileSync(process.argv[2], 'utf8'))));
+    bericht = JSON.parse(readFileSync(process.argv[2], 'utf8'));
   } catch (e) {
     console.log(`## Web-Scanner (ZAP Baseline)\n\nKein Bericht (${e.message}) – siehe Protokoll des Schritts „ZAP Baseline“.`);
+    process.exit(streng ? 1 : 0);
   }
+  console.log(zusammenfassen(bericht));
+  if (streng && ernst(bericht)) process.exit(1);
 }
