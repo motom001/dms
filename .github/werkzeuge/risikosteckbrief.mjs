@@ -2,23 +2,25 @@
 /**
  * Risikosteckbrief der Abhängigkeiten, einmal im Quartal halb automatisch (#1469, Vorlage #1413).
  *
- * Grundlage sind die Bestandteile des letzten Releases (ablago-bestandteile.csv, #1412): alles im Betrieb, mit Ebene
- * und Herkunft. Je Paket der Ebene 1 kommen dazu:
+ * Grundlage sind die Bestandteile des neuesten Releases (ablago-bestandteile.csv, #1412; nicht `:stabil`, #1819): alles
+ * im Betrieb, mit Ebene und Herkunft. Die Kopfzeile nennt zusätzlich die Version, die gerade `:stabil` ist. Je Paket der Ebene 1 kommen dazu:
  *   npm:    npm-Registry (Versionen, Daten, Pflegende, „deprecated“, Herkunftsnachweis), OSV, OpenSSF-Scorecard
  *   Alpine: APKINDEX des Alpine-Zweigs (dasselbe wie pkgs.alpinelinux.org), OSV (Alpine), Upstream-Version über
  *           release-monitoring.org; für Programme, die fremde Dateien lesen, zusätzlich die Version in Debian
  *   Node.js und Alpine-Basis: endoflife.date
  * Von den mitgebrachten Paketen (Ebene 2+) nennt der Steckbrief nur die auffälligen.
  *
- * Automatisch markiert: als veraltet markiert, länger als 24 Monate ohne Version, neue Major-Version, neu im Baum,
- * Wechsel der Pflegenden, feste Auslöser (FESTE_AUSLOESER, FREMDE_DATEIEN). Bewertung und Vorschlag kommen aus
+ * Automatisch markiert: als veraltet markiert, neue Major-Version (bei Kalender-Versionen: Abstand in Monaten), neu im
+ * Baum, Wechsel der Pflegenden, feste Auslöser (FESTE_AUSLOESER, FREMDE_DATEIEN). Zeitgrenzen („24 Monate ohne
+ * Version“, „12 Monate ohne Version“) markieren nur in dem Steckbrief, in dem sie überschritten werden; danach steht das
+ * Alter nur noch in der Zeile, die Bewertung bleibt (#1819). Bewertung und Vorschlag kommen aus
  * .github/risikosteckbrief.json (letzter Stand von Hand); wo etwas markiert ist oder die Bewertung fehlt, steht
  * „neu bewerten“. Ob eine Meldung **unsere** Version betrifft, steht bewusst nicht im Steckbrief (öffentliches Issue):
  * das zeigen der Sicherheits-Reiter (#1417) und die Dependabot-Hinweise. Gezählt werden nur veröffentlichte Meldungen
  * zum Paket insgesamt.
  *
  * Aufruf (risikosteckbrief.yml):
- *   node .github/werkzeuge/risikosteckbrief.mjs --csv <release.csv> --tag v1.2.3
+ *   node .github/werkzeuge/risikosteckbrief.mjs --csv <release.csv> --tag v1.2.3 [--stabil-tag v1.1.5]
  *        [--vorher-csv <älteres.csv> --vorher-tag v1.1.0 --vorher-datum <ISO>] --aus <steckbrief.md>
  * Ohne Netz zu einer Quelle steht dort „nicht abrufbar“, und die Quelle steht unter „Grenzen“.
  *
@@ -45,6 +47,15 @@ const BEWERTUNG = join(import.meta.dirname, '..', 'risikosteckbrief.json');
 export const FESTE_AUSLOESER = { postgres: 12, 'pdf-lib': 12 };
 /** Programme und Pakete, die fremde Dateien lesen (Herkunftsname bei Alpine): jede neue Meldung → neu bewerten. */
 export const FREMDE_DATEIEN = ['poppler', 'qpdf', 'mailparser', 'pdf-lib', 'yaml'];
+/**
+ * Projekte bei release-monitoring.org, wo die Namenssuche mehrere Treffer hat: feste Projekt-ID (#1819). Beim Namen
+ * „qpdf“ steht dort zuerst das gleichnamige R-Paket (1.4.1), bei „poppler“ auch das Ruby-Gem.
+ */
+export const ANITYA_ID = { qpdf: 5542, poppler: 3686 };
+/** Upstream zählt nach Jahr.Monat (25.12 → 26.11): kein Major-Vergleich, sondern Abstand in Monaten (#1819). */
+export const KALENDER_VERSION = { poppler: 12 };
+/** Schriftpakete brauchen keine neuen Bauten: kein „kein Paketbau“ (#1819). */
+const istSchrift = (name) => name.startsWith('font-');
 /** Upstream-Namen bei release-monitoring.org, wo der Alpine-Herkunftsname abweicht. */
 const UPSTREAM = {
   'util-linux': 'util-linux',
@@ -92,6 +103,22 @@ const majorNeuer = (a, b) => {
   return p[0] > q[0] || (p[0] === q[0] && (p[1] ?? 0) > (q[1] ?? 0));
 };
 
+/** Abstand in Monaten zweier Kalender-Versionen („25.12.0-r1“, „26.11.0“), sonst null. */
+export function monatsAbstand(neu, alt) {
+  const m = (v) => /^(\d{2,4})\.(\d{1,2})(?:\D|$)/.exec(String(v ?? ''));
+  const [a, b] = [m(neu), m(alt)];
+  if (!a || !b) return null;
+  const n = (x) => (Number(x[1]) % 100) * 12 + Number(x[2]);
+  return n(a) - n(b);
+}
+
+/**
+ * Zeitgrenze „mehr als `grenze` Monate ohne Version“: nur markieren, wenn sie seit dem letzten Steckbrief (`seit`)
+ * überschritten wurde. War sie schon damals überschritten, ist die Zeile bewertet und bleibt es (#1819).
+ */
+export const grenzeNeuUeberschritten = (letzte, grenze, { jetzt, seit }) =>
+  monate(letzte, jetzt) > grenze && !(monate(letzte, seit) > grenze);
+
 // ---------------------------------------------------------------------------------------------------------------
 // Quellen auswerten (reine Funktionen, getestet)
 
@@ -104,9 +131,18 @@ export function ausNpm(doc, version, { jetzt, vorherVersion = null }) {
     .filter(([v]) => v !== 'created' && v !== 'modified' && doc.versions?.[v] && !/-/.test(v))
     .map(([v, t]) => ({ v, t: Date.parse(t) }));
   const letzte = Math.max(...veroeffentlicht.map((x) => x.t).filter(Number.isFinite), latestZeit);
-  const namen = (v) => (doc.versions?.[v]?.maintainers ?? []).map((m) => m.name).sort();
-  const jetztPflege = namen(latest).length ? namen(latest) : (doc.maintainers ?? []).map((m) => m.name).sort();
-  const vorher = namen(vorherVersion ?? version);
+  const konten = (v) => doc.versions?.[v]?.maintainers ?? [];
+  const jetztKonten = konten(latest).length ? konten(latest) : (doc.maintainers ?? []);
+  const vorherKonten = konten(vorherVersion ?? version);
+  const namen = (k) => k.map((m) => m.name).sort();
+  const jetztPflege = namen(jetztKonten);
+  const vorher = namen(vorherKonten);
+  // Umbenanntes Konto (gleiche E-Mail, z. B. feedic → fb55 bei htmlparser2) ist kein Wechsel (#1819).
+  const mails = new Set(vorherKonten.map((m) => String(m.email ?? '').toLowerCase()).filter(Boolean));
+  const gleichePerson = jetztKonten.some((m) => m.email && mails.has(String(m.email).toLowerCase()));
+  // Veröffentlicht über GitHub Actions (Trusted Publishing) mit Herkunftsnachweis: eine Verbesserung (#1819).
+  const ueberActions = Boolean(doc.versions?.[latest]?._npmUser?.trustedPublisher && doc.versions?.[latest]?.dist?.attestations);
+  const ohneUeberschneidung = vorher.length > 0 && jetztPflege.length > 0 && !jetztPflege.some((n) => vorher.includes(n)) && !gleichePerson;
   // Major-Sprünge in 3 Jahren: Hauptversionen, deren erste Version in diesem Zeitraum erschien (außer der allerersten).
   const erste = new Map();
   for (const x of [...veroeffentlicht].sort((a, b) => a.t - b.t)) if (!erste.has(major(x.v))) erste.set(major(x.v), x.t);
@@ -120,8 +156,10 @@ export function ausNpm(doc, version, { jetzt, vorherVersion = null }) {
     versionen24: veroeffentlicht.filter((x) => monate(x.t, jetzt) <= 24).length,
     majors36: majorSpruenge,
     pflegende: jetztPflege,
-    gewechselt: vorher.length > 0 && jetztPflege.length > 0 && !jetztPflege.some((n) => vorher.includes(n)) ? vorher : null,
-    neuePflegende: vorher.length ? jetztPflege.filter((n) => !vorher.includes(n)) : [],
+    gewechselt: ohneUeberschneidung && !ueberActions ? vorher : null,
+    // Kein Wechsel gezählt, aber genannt: andere Konten, neueste Version über Actions mit Herkunftsnachweis.
+    jetztMitNachweis: ohneUeberschneidung && ueberActions,
+    neuePflegende: vorher.length && !gleichePerson ? jetztPflege.filter((n) => !vorher.includes(n)) : [],
     veraltet: doc.versions?.[version]?.deprecated || doc.versions?.[latest]?.deprecated || '',
     nachweis: Boolean(doc.versions?.[version]?.dist?.attestations),
     github: githubVon(repo),
@@ -182,9 +220,12 @@ export function apkIndex(gz) {
 }
 
 /** Neueste stabile Upstream-Version aus release-monitoring.org (Antwort von /api/v2/projects/?name=…). */
-export function ausAnitya(antwort, name) {
-  // Nur der exakte Name: Projekte auf release-monitoring.org kann jeder anlegen (Prüfung Sicherheit, #1469).
-  const p = (antwort?.items ?? []).find((i) => typeof i.name === 'string' && i.name.toLowerCase() === name.toLowerCase());
+export function ausAnitya(antwort, name, id = ANITYA_ID[name]) {
+  // Nur der exakte Name: Projekte auf release-monitoring.org kann jeder anlegen (Prüfung Sicherheit, #1469). Ist die
+  // Projekt-ID bekannt, nur dieses Projekt (#1819).
+  const p = (antwort?.items ?? []).find(
+    (i) => typeof i.name === 'string' && i.name.toLowerCase() === name.toLowerCase() && (id === undefined || i.id === id),
+  );
   return p ? versionOderNull(p.stable_versions?.[0] ?? p.latest_version) : null;
 }
 
@@ -207,17 +248,17 @@ export function ausEol(liste, version) {
 }
 
 /** Markierungen eines npm-Pakets. */
-export function markierenNpm(n, { name, jetzt, neu, meldungenSeit, fehlt = false }) {
+export function markierenNpm(n, { name, jetzt, seit, neu, meldungenSeit, fehlt = false }) {
   const m = [];
   if (fehlt) return ['npm nicht abrufbar'];
   if (n.veraltet) m.push('als veraltet markiert');
-  const ohne = monate(n.letzteVersion, jetzt);
-  if (ohne > 24) m.push(`seit ${monatJahr(n.letzteVersion)} keine Version`);
+  const neuUeber = (grenze) => grenzeNeuUeberschritten(n.letzteVersion, grenze, { jetzt, seit });
+  if (neuUeber(24)) m.push(`seit ${monatJahr(n.letzteVersion)} keine Version`);
   if (majorNeuer(n.latest, n.version)) m.push(`neue Major-Version ${n.latest}`);
   if (neu) m.push('neu im Baum');
   if (n.gewechselt) m.push('Pflegende gewechselt');
   else if (n.neuePflegende.length) m.push(`neu Pflegende: ${n.neuePflegende.join(', ')}`);
-  if (FESTE_AUSLOESER[name] && ohne > FESTE_AUSLOESER[name]) m.push(`**fester Auslöser:** ${FESTE_AUSLOESER[name]} Monate ohne Version`);
+  if (FESTE_AUSLOESER[name] && neuUeber(FESTE_AUSLOESER[name])) m.push(`**fester Auslöser:** ${FESTE_AUSLOESER[name]} Monate ohne Version`);
   if (FREMDE_DATEIEN.includes(name) && meldungenSeit > 0) m.push('**fester Auslöser:** neue Meldung (fremde Dateien)');
   return m;
 }
@@ -313,7 +354,9 @@ export async function sammeln({ bestandteile, vorher = null, hole, jetzt, seit }
         osv,
         score: score?.score ?? null,
         mit,
-        markiert: n ? markierenNpm(n, { name: b.name, jetzt, neu: neuImBaum(b), meldungenSeit: osv?.seit ?? 0 }) : ['npm nicht abrufbar'],
+        markiert: n
+          ? markierenNpm(n, { name: b.name, jetzt, seit, neu: neuImBaum(b), meldungenSeit: osv?.seit ?? 0 })
+          : ['npm nicht abrufbar'],
       };
     }),
   );
@@ -342,18 +385,23 @@ export async function sammeln({ bestandteile, vorher = null, hole, jetzt, seit }
       const osv = vulns ? osvZaehlung(vulns, { jetzt, seit }) : null;
       const upstreamName = UPSTREAM[herkunft] ?? UPSTREAM[b.name] ?? herkunft;
       const anitya = await versuch('release-monitoring.org', () => hole(`${QUELLEN.anitya}?name=${encodeURIComponent(upstreamName)}`));
-      const upstream = anitya === undefined ? undefined : ausAnitya(anitya, upstreamName);
+      const upstream = anitya === undefined ? undefined : ausAnitya(anitya, upstreamName, ANITYA_ID[upstreamName]);
+      const kalender = KALENDER_VERSION[herkunft];
+      const abstand = kalender && upstream ? monatsAbstand(upstream, upstreamVersion(b.version)) : null;
       const fremd = FREMDE_DATEIEN.includes(herkunft);
       const debian = fremd
         ? await versuch('Debian (sources.debian.org)', async () => ausDebian(await hole(`${QUELLEN.debian}/${herkunft}/`)))
         : null;
       const m = [];
       if (neueste && apkVergleich(neueste.version, b.version) > 0) m.push(`Alpine hat ${neueste.version}`);
-      if (upstream && majorNeuer(upstream, upstreamVersion(b.version))) m.push(`neue Major-Version upstream ${upstream}`);
-      if (neueste && monate(neueste.zeit, jetzt) > 24) m.push(`seit ${monatJahr(neueste.zeit)} kein Paketbau`);
+      if (kalender) {
+        if (abstand !== null && abstand >= kalender) m.push(`upstream ${abstand} Monate neuer`);
+      } else if (upstream && majorNeuer(upstream, upstreamVersion(b.version))) m.push(`neue Major-Version upstream ${upstream}`);
+      if (neueste && !istSchrift(b.name) && grenzeNeuUeberschritten(neueste.zeit, 24, { jetzt, seit }))
+        m.push(`seit ${monatJahr(neueste.zeit)} kein Paketbau`);
       if (neuImBaum(b)) m.push('neu im Baum');
       if (fremd && (osv?.seit ?? 0) > 0) m.push('**fester Auslöser:** neue Meldung (fremde Dateien)');
-      return { b, herkunft, zweig, neueste, osv, upstream, debian, markiert: m };
+      return { b, herkunft, zweig, neueste, osv, upstream, abstand, debian, markiert: m };
     }),
   );
 
@@ -379,6 +427,7 @@ export async function sammeln({ bestandteile, vorher = null, hole, jetzt, seit }
     veraltet: tiefer.filter((x) => x.n?.veraltet),
     lange: tiefer.filter((x) => x.n && monate(x.n.letzteVersion, jetzt) > 24),
     gewechselt: tiefer.filter((x) => x.n?.gewechselt),
+    mitNachweis: tiefer.filter((x) => x.n?.jetztMitNachweis),
     neu: tiefer.filter((x) => neuImBaum(x.b)),
     meldung: tiefer.filter((x) => (x.osv?.seit ?? 0) > 0),
     ohneNachweis: npm.filter((x) => x.n && !x.n.nachweis).length,
@@ -409,12 +458,13 @@ const namen = (liste) =>
     : 'keins';
 const nichtAbrufbar = 'nicht abrufbar';
 
-export function markdown({ daten, tag, vorherTag, jetzt, seit, bewertung }) {
+export function markdown({ daten, tag, stabilTag = null, vorherTag, jetzt, seit, bewertung }) {
   const z = [];
   z.push(`## Risikosteckbrief der Abhängigkeiten – ${quartal(jetzt)}`);
   z.push('');
   z.push(
-    `Entwurf, erstellt am ${datum(jetzt)} vom Workflow „Risikosteckbrief“ (#1469) aus den Bestandteilen von **${tag}**` +
+    `Entwurf, erstellt am ${datum(jetzt)} vom Workflow „Risikosteckbrief“ (#1469) aus den Bestandteilen von **${tag}** (neuestes Release` +
+      (stabilTag && stabilTag !== tag ? `; \`:stabil\` ist gerade **${stabilTag}**)` : stabilTag ? `, zugleich \`:stabil\`)` : ')') +
       (vorherTag ? `, verglichen mit **${vorherTag}** (Meldungen und Änderungen seit ${datum(seit)}).` : '.') +
       ` Vorlage und Begründungen: #1413. Bewertung und Vorschlag stammen aus dem letzten Steckbrief (${bewertung?.stand ?? '–'}); ` +
       'markierte Zeilen und Pakete ohne Bewertung sind **neu zu bewerten**.',
@@ -436,7 +486,8 @@ export function markdown({ daten, tag, vorherTag, jetzt, seit, bewertung }) {
   for (const x of [...daten.npm].sort((a, b) => a.b.name.localeCompare(b.b.name))) {
     const n = x.n;
     const pflege = n
-      ? `letzte ${monatJahr(n.letzteVersion)}, ${n.versionen24} Versionen in 2 J., ${n.majors36} Major in 3 J., ${n.pflegende.length} Pflegende`
+      ? `letzte ${monatJahr(n.letzteVersion)}, ${n.versionen24} Versionen in 2 J., ${n.majors36} Major in 3 J., ${n.pflegende.length} Pflegende` +
+        (n.jetztMitNachweis ? ', jetzt über GitHub Actions mit Herkunftsnachweis' : '')
       : nichtAbrufbar;
     const sicher = [
       x.osv ? `${x.osv.jahr} Meldungen in 12 Mon.` : `OSV ${nichtAbrufbar}`,
@@ -456,7 +507,7 @@ export function markdown({ daten, tag, vorherTag, jetzt, seit, bewertung }) {
   for (const a of [...daten.alpine].sort((p, q) => p.b.name.localeCompare(q.b.name))) {
     const bw = bewertet(bewertung, a.b.name, a.markiert);
     z.push(
-      `| ${a.b.name}${a.herkunft !== a.b.name ? ` (${a.herkunft})` : ''}${a.b.varianten.length === 1 ? ` – nur ${a.b.varianten[0]}` : ''} | ${a.b.version} | ${a.zweig ?? '–'} (${a.neueste?.version ?? '?'}) | ${a.upstream === undefined ? nichtAbrufbar : (a.upstream ?? '–')} | ${a.debian === undefined ? nichtAbrufbar : (a.debian ?? '–')} | ${a.osv ? `${a.osv.jahr} Meldungen in 12 Mon.` : `OSV ${nichtAbrufbar}`} | ${zelle(a.markiert.join('; ') || '–')} | ${bw.risiko} | ${zelle(bw.vorschlag)} |`,
+      `| ${a.b.name}${a.herkunft !== a.b.name ? ` (${a.herkunft})` : ''}${a.b.varianten.length === 1 ? ` – nur ${a.b.varianten[0]}` : ''} | ${a.b.version} | ${a.zweig ?? '–'} (${a.neueste?.version ?? '?'}) | ${a.upstream === undefined ? nichtAbrufbar : `${a.upstream ?? '–'}${a.abstand ? ` (${a.abstand} Mon. neuer)` : ''}`} | ${a.debian === undefined ? nichtAbrufbar : (a.debian ?? '–')} | ${a.osv ? `${a.osv.jahr} Meldungen in 12 Mon.` : `OSV ${nichtAbrufbar}`} | ${zelle(a.markiert.join('; ') || '–')} | ${bw.risiko} | ${zelle(bw.vorschlag)} |`,
     );
   }
   for (const l of daten.laufzeit) {
@@ -471,6 +522,8 @@ export function markdown({ daten, tag, vorherTag, jetzt, seit, bewertung }) {
   z.push('');
   z.push(`- **Als veraltet markiert:** ${namen(a.veraltet)}.`);
   z.push(`- **Pflegende gewechselt:** ${namen(a.gewechselt)}.`);
+  if (a.mitNachweis.length)
+    z.push(`- **Andere Konten, jetzt über GitHub Actions mit Herkunftsnachweis** (kein Wechsel gezählt): ${namen(a.mitNachweis)}.`);
   z.push(`- **Neu im Baum${vorherTag ? ` seit ${vorherTag}` : ''}:** ${vorherTag ? namen(a.neu) : 'kein Vergleich'}.`);
   z.push(`- **Neue Meldung seit ${datum(seit)}:** ${namen(a.meldung)}.`);
   z.push(`- **Länger als 24 Monate ohne Version** (meist klein und fertig, nur beobachten): ${namen(a.lange)}.`);
@@ -479,9 +532,12 @@ export function markdown({ daten, tag, vorherTag, jetzt, seit, bewertung }) {
   z.push('### Grenzen');
   z.push('');
   z.push(
-    '- Die Oberfläche zählt die Pakete im Bündel (#1470). „Pflegende“ sind Konten mit Veröffentlichungsrecht auf npm; ein Wechsel heißt: keins der Konten der früheren Version veröffentlicht die neueste. Größen im Image: siehe #1399.',
+    '- Die Oberfläche zählt die Pakete im Bündel (#1470). „Pflegende“ sind Konten mit Veröffentlichungsrecht auf npm; ein Wechsel heißt: keins der Konten der früheren Version (nach Name oder E-Mail) steht bei der neuesten, und die neueste kam nicht über GitHub Actions mit Herkunftsnachweis. Größen im Image: siehe #1399.',
   );
   z.push('- Meldungen sind die bei OSV veröffentlichten zum Paket insgesamt, unabhängig von unserer Version.');
+  z.push(
+    `- „Keine Version“ und „kein Paketbau“ markieren nur, wenn die Grenze seit ${datum(seit)} überschritten wurde; das Alter steht sonst in der Spalte „Pflege“. Schriftpakete (\`font-\`) bekommen keine Markierung „kein Paketbau“.`,
+  );
   if (daten.fehler.length)
     z.push(
       `- **Nicht abrufbar in diesem Lauf:** ${daten.fehler.join(', ')}. Die Zellen dazu sind leer; der Lauf lässt sich von Hand wiederholen.`,
@@ -508,7 +564,9 @@ function argumente(argv) {
 export async function main(argv = process.argv.slice(2), hole = holer()) {
   const a = argumente(argv);
   if (!a.csv || !a.tag || !a.aus)
-    throw new Error('Aufruf: --csv <datei> --tag <tag> --aus <datei> [--vorher-csv … --vorher-tag … --vorher-datum …]');
+    throw new Error(
+      'Aufruf: --csv <datei> --tag <tag> --aus <datei> [--stabil-tag <tag>] [--vorher-csv … --vorher-tag … --vorher-datum …]',
+    );
   const bestandteile = ausCsv(readFileSync(a.csv, 'utf8'));
   if (!bestandteile) throw new Error(`${a.csv}: keine Liste der Bestandteile`);
   const vorher = a['vorher-csv'] ? ausCsv(readFileSync(a['vorher-csv'], 'utf8')) : null;
@@ -516,7 +574,10 @@ export async function main(argv = process.argv.slice(2), hole = holer()) {
   const seit = a['vorher-datum'] ? Date.parse(a['vorher-datum']) : jetzt - 3 * MONAT;
   const bewertung = JSON.parse(readFileSync(BEWERTUNG, 'utf8'));
   const daten = await sammeln({ bestandteile, vorher, hole, jetzt, seit });
-  writeFileSync(a.aus, markdown({ daten, tag: a.tag, vorherTag: vorher ? a['vorher-tag'] : null, jetzt, seit, bewertung }));
+  writeFileSync(
+    a.aus,
+    markdown({ daten, tag: a.tag, stabilTag: a['stabil-tag'] ?? null, vorherTag: vorher ? a['vorher-tag'] : null, jetzt, seit, bewertung }),
+  );
   // Nur Zahlen ins öffentliche Protokoll.
   const markiert = [...daten.npm, ...daten.alpine, ...daten.laufzeit].filter((x) => x.markiert.length).length;
   console.log(

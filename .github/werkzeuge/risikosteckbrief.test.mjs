@@ -9,8 +9,11 @@ import {
   ausEol,
   ausNpm,
   bewertet,
+  ANITYA_ID,
   githubVon,
+  grenzeNeuUeberschritten,
   major,
+  monatsAbstand,
   markdown,
   markierenNpm,
   osvZaehlung,
@@ -91,17 +94,77 @@ test('markierenNpm: Alter, Major, neu, Wechsel, feste Auslöser', () => {
     gewechselt: null,
     veraltet: '',
   };
-  assert.deepEqual(markierenNpm(basis, { name: 'yaml', jetzt: JETZT, neu: false, meldungenSeit: 0 }), []);
-  const pdf = markierenNpm(basis, { name: 'pdf-lib', jetzt: JETZT, neu: false, meldungenSeit: 1 });
+  assert.deepEqual(markierenNpm(basis, { name: 'yaml', jetzt: JETZT, seit: SEIT, neu: false, meldungenSeit: 0 }), []);
+  // 400 Tage: die 12 Monate wurden seit dem letzten Steckbrief (SEIT, vor 93 Tagen) überschritten
+  const pdf = markierenNpm(basis, { name: 'pdf-lib', jetzt: JETZT, seit: SEIT, neu: false, meldungenSeit: 1 });
   assert.ok(pdf.some((m) => m.includes('12 Monate ohne Version')));
   assert.ok(pdf.some((m) => m.includes('neue Meldung (fremde Dateien)')));
   const alt = markierenNpm(
     { ...basis, letzteVersion: Date.parse(tage(800)), latest: '2.0.0', gewechselt: ['anna'], veraltet: 'x' },
-    { name: 'p', jetzt: JETZT, neu: true, meldungenSeit: 3 },
+    { name: 'p', jetzt: JETZT, seit: SEIT, neu: true, meldungenSeit: 3 },
   );
   assert.deepEqual(alt.slice(0, 2), ['als veraltet markiert', 'seit 10/2024 keine Version']);
   assert.ok(alt.includes('neue Major-Version 2.0.0') && alt.includes('neu im Baum') && alt.includes('Pflegende gewechselt'));
   assert.ok(!alt.some((m) => m.includes('fremde Dateien'))); // p liest keine fremden Dateien
+});
+
+test('Zeitgrenzen markieren nur beim Überschreiten seit dem letzten Steckbrief (#1819, Punkt 6)', () => {
+  // pdf-lib: letzte Version 11/2021, seit Jahren über beiden Grenzen → keine Markierung mehr, Alter bleibt sichtbar
+  const alt = {
+    version: '1.17.1',
+    latest: '1.17.1',
+    letzteVersion: Date.parse('2021-11-06T00:00:00Z'),
+    neuePflegende: [],
+    gewechselt: null,
+    veraltet: '',
+  };
+  assert.deepEqual(markierenNpm(alt, { name: 'pdf-lib', jetzt: JETZT, seit: SEIT, neu: false, meldungenSeit: 0 }), []);
+  // Neue Meldung seit dem letzten Steckbrief markiert weiterhin (fremde Dateien)
+  assert.deepEqual(markierenNpm(alt, { name: 'pdf-lib', jetzt: JETZT, seit: SEIT, neu: false, meldungenSeit: 1 }), [
+    '**fester Auslöser:** neue Meldung (fremde Dateien)',
+  ]);
+  // Als veraltet markiert: weiterhin
+  assert.deepEqual(markierenNpm({ ...alt, veraltet: 'x' }, { name: 'pdf-lib', jetzt: JETZT, seit: SEIT, neu: false, meldungenSeit: 0 }), [
+    'als veraltet markiert',
+  ]);
+  assert.equal(grenzeNeuUeberschritten(Date.parse(tage(750)), 24, { jetzt: JETZT, seit: SEIT }), true);
+  assert.equal(grenzeNeuUeberschritten(Date.parse(tage(900)), 24, { jetzt: JETZT, seit: SEIT }), false);
+  assert.equal(grenzeNeuUeberschritten(Date.parse(tage(300)), 12, { jetzt: JETZT, seit: SEIT }), false);
+});
+
+test('Pflegende: umbenanntes Konto und GitHub Actions mit Herkunftsnachweis sind kein Wechsel (#1819, Punkt 5)', () => {
+  // htmlparser2: Konto feedic heißt jetzt fb55 (gleiche E-Mail), neueste Version über Trusted Publishing
+  const doc = npmDoc({ name: 'htmlparser2', versionen: { '10.0.0': 300, '12.0.0': 10 }, latest: '12.0.0', nachweis: ['12.0.0'] });
+  doc.versions['10.0.0'].maintainers = [{ name: 'feedic', email: 'me@example.org' }];
+  doc.versions['12.0.0'].maintainers = [{ name: 'fb55', email: 'me@example.org' }];
+  doc.versions['12.0.0']._npmUser = { name: 'GitHub Actions', trustedPublisher: { id: 'github' } };
+  const n = ausNpm(doc, '10.0.0', { jetzt: JETZT });
+  assert.equal(n.gewechselt, null);
+  assert.deepEqual(n.neuePflegende, []);
+  assert.equal(n.jetztMitNachweis, false);
+  // Andere Konten, aber über Actions mit Herkunftsnachweis: kein Wechsel, getrennt genannt
+  doc.versions['12.0.0'].maintainers = [{ name: 'neu', email: 'neu@example.org' }];
+  const n2 = ausNpm(doc, '10.0.0', { jetzt: JETZT });
+  assert.equal(n2.gewechselt, null);
+  assert.equal(n2.jetztMitNachweis, true);
+  // Andere Konten ohne Actions: Wechsel wie bisher
+  delete doc.versions['12.0.0']._npmUser;
+  assert.deepEqual(ausNpm(doc, '10.0.0', { jetzt: JETZT }).gewechselt, ['feedic']);
+});
+
+test('Kalender-Versionen und feste Projekt-IDs bei release-monitoring.org (#1819, Punkte 2 und 4)', () => {
+  assert.equal(monatsAbstand('26.11.0', '25.12.0'), 11);
+  assert.equal(monatsAbstand('27.01.0', '25.12.0'), 13);
+  assert.equal(monatsAbstand('1.4.1', '25.12.0'), null);
+  // qpdf: zuerst das gleichnamige R-Paket, gewählt wird das Projekt mit der festen ID
+  const qpdf = {
+    items: [
+      { id: 19075, name: 'qpdf', stable_versions: ['1.4.1'] },
+      { id: ANITYA_ID.qpdf, name: 'qpdf', stable_versions: ['12.4.2'] },
+    ],
+  };
+  assert.equal(ausAnitya(qpdf, 'qpdf'), '12.4.2');
+  assert.equal(ausAnitya({ items: [qpdf.items[0]] }, 'qpdf'), null);
 });
 
 test('osvZaehlung: 12 Monate und seit dem letzten Steckbrief, zurückgezogene nicht', () => {
@@ -133,13 +196,23 @@ test('apkIndex: zwei gzip-Glieder (Signatur, Index), neueste Version je Paket', 
 
 test('Upstream, Debian, endoflife.date', () => {
   assert.equal(
-    ausAnitya({ items: [{ name: 'Poppler', stable_versions: ['26.01.0'], latest_version: '26.02.0-rc' }] }, 'poppler'),
+    ausAnitya(
+      { items: [{ id: ANITYA_ID.poppler, name: 'Poppler', stable_versions: ['26.01.0'], latest_version: '26.02.0-rc' }] },
+      'poppler',
+    ),
     '26.01.0',
   );
   assert.equal(ausAnitya({ items: [] }, 'x'), null);
   // Nur der exakte Name, nur Versionen ohne Text, Links oder Erwähnungen (Prüfung Sicherheit)
   assert.equal(ausAnitya({ items: [{ name: 'poppler-fremd', stable_versions: ['99.0'] }] }, 'poppler'), null);
-  assert.equal(ausAnitya({ items: [{ name: 'poppler', stable_versions: ['1.0 @jemand [x](https://example.org)'] }] }, 'poppler'), null);
+  assert.equal(
+    ausAnitya(
+      { items: [{ id: ANITYA_ID.poppler, name: 'poppler', stable_versions: ['1.0 @jemand [x](https://example.org)'] }] },
+      'poppler',
+    ),
+    null,
+  );
+  assert.equal(ausAnitya({ items: [{ name: 'tini', stable_versions: ['0.19.0'] }] }, 'tini'), '0.19.0'); // ohne feste ID: Name
   assert.equal(ausDebian({ versions: [{ version: '<b>1</b>', suites: ['sid'] }] }), null);
   assert.equal(ausDebian({ versions: [{ version: '1.0-1', suites: ['sid', '@x y'] }] }), '1.0-1 (sid)');
   assert.equal(versionOderNull('2:12.3.2-1+b1~deb13'), '2:12.3.2-1+b1~deb13');
@@ -186,6 +259,10 @@ const BESTAND = [
     herkunft: 'poppler',
     quelle: 'https://pkgs.alpinelinux.org/packages?name=poppler-utils&branch=v3.24',
   }),
+  zeile('Alpine-Paket', 'font-liberation', '2.1.5-r2', 1, {
+    quelle: 'https://pkgs.alpinelinux.org/packages?name=font-liberation&branch=v3.24',
+  }),
+  zeile('Alpine-Paket', 'qpdf', '12.3.2-r0', 1, { quelle: 'https://pkgs.alpinelinux.org/packages?name=qpdf&branch=v3.24' }),
   zeile('Laufzeit', 'node', '26.13.1', 1),
 ];
 const VORHER = BESTAND.filter((b) => b.name !== 'neuling');
@@ -210,10 +287,22 @@ function nachgestellt({ ohne = [] } = {}) {
     if (host === 'api.securityscorecards.dev') return { score: 4.2 };
     if (host === 'dl-cdn.alpinelinux.org') {
       if (url.includes('/community/')) return null;
-      const t = 'P:poppler-utils\nV:25.12.1-r0\nt:1765000000\no:poppler\n\n';
+      const t =
+        'P:poppler-utils\nV:25.12.1-r0\nt:1765000000\no:poppler\n\nP:font-liberation\nV:2.1.5-r2\nt:1655000000\no:font-liberation\n\n' +
+        'P:qpdf\nV:12.3.2-r0\nt:1765000000\no:qpdf\n\n';
       return gzipSync(Buffer.concat([tarEintrag('APKINDEX', Buffer.from(t)), Buffer.alloc(1024)]));
     }
-    if (host === 'release-monitoring.org') return { items: [{ name: 'poppler', stable_versions: ['26.01.0'] }] };
+    if (host === 'release-monitoring.org')
+      return url.includes('qpdf')
+        ? {
+            items: [
+              { id: 19075, name: 'qpdf', stable_versions: ['1.4.1'] },
+              { id: 5542, name: 'qpdf', stable_versions: ['12.4.2'] },
+            ],
+          }
+        : url.includes('liberation')
+          ? { items: [{ name: 'liberation-fonts', stable_versions: ['2.1.5'] }] }
+          : { items: [{ id: 3686, name: 'poppler', stable_versions: ['27.01.0'] }] };
     if (host === 'sources.debian.org') return { versions: [{ version: '25.03.0-5', suites: ['sid'] }] };
     if (url.endsWith('/nodejs.json')) return [{ cycle: '26', eol: '2027-04-30', latest: '26.14.0' }];
     if (url.endsWith('/alpine.json')) return [{ cycle: '3.24', eol: '2028-05-01', latest: '3.24.1' }];
@@ -231,8 +320,8 @@ test('sammeln und markdown: alle Quellen, Markierungen, nichts zu „unserer Ver
   assert.equal(pdf.mit, 2);
   assert.equal(pdf.score, 4.2);
   assert.deepEqual(pdf.osv, { jahr: 1, seit: 1 });
-  assert.ok(pdf.markiert.some((m) => m.includes('12 Monate ohne Version')));
-  assert.ok(pdf.markiert.some((m) => m.includes('fremde Dateien')));
+  // Seit Jahren ohne Version, das war schon beim letzten Steckbrief so: nur die neue Meldung markiert
+  assert.deepEqual(pdf.markiert, ['**fester Auslöser:** neue Meldung (fremde Dateien)']);
   // Werkzeuge (nicht im Image) fragt der Steckbrief nicht ab
   assert.ok(!abgefragt.some((u) => u.includes('eslint')));
   // OSV fragt nie nach einer Version (sonst stünde im Ergebnis, was uns betrifft)
@@ -242,15 +331,20 @@ test('sammeln und markdown: alle Quellen, Markierungen, nichts zu „unserer Ver
     assert.doesNotMatch(u, /"version"/);
     for (const b of BESTAND) assert.ok(!u.includes(`"${b.version}"`), `${u} enthält ${b.version}`);
   }
-  const [popp] = daten.alpine;
+  const popp = daten.alpine.find((a) => a.b.name === 'poppler-utils');
   assert.equal(popp.neueste.version, '25.12.1-r0');
   assert.deepEqual(popp.osv, { jahr: 2, seit: 1 }); // zwei Seiten bei OSV
   assert.deepEqual(popp.markiert, [
     'Alpine hat 25.12.1-r0',
-    'neue Major-Version upstream 26.01.0',
+    'upstream 13 Monate neuer',
     '**fester Auslöser:** neue Meldung (fremde Dateien)',
   ]);
   assert.equal(popp.debian, '25.03.0-5 (sid)');
+  // Schrift ohne Paketbau seit 2022: keine Markierung; qpdf: richtiges Projekt, keine Markierung
+  assert.deepEqual(daten.alpine.find((a) => a.b.name === 'font-liberation').markiert, []);
+  const qpdf = daten.alpine.find((a) => a.b.name === 'qpdf');
+  assert.equal(qpdf.upstream, '12.4.2');
+  assert.deepEqual(qpdf.markiert, []);
   const node = daten.laufzeit.find((l) => l.name === 'Node.js');
   assert.deepEqual(node.markiert, ['Pflege endet 2027-04-30', '26.14.0 erschienen']);
   assert.equal(daten.laufzeit.find((l) => l.name === 'Alpine (Basis)').eol.zyklus, '3.24');
@@ -266,12 +360,15 @@ test('sammeln und markdown: alle Quellen, Markierungen, nichts zu „unserer Ver
   const md = markdown({
     daten,
     tag: 'v1.0.0',
+    stabilTag: 'v0.8.2',
     vorherTag: 'v0.9.0',
     jetzt: JETZT,
     seit: SEIT,
     bewertung: { stand: 'Test', pakete: { 'pdf-lib': { risiko: 'mittel', vorschlag: 'behalten' } } },
   });
   assert.match(md, /^## Risikosteckbrief der Abhängigkeiten – Q1\/2027/);
+  assert.match(md, /Bestandteilen von \*\*v1\.0\.0\*\* \(neuestes Release; `:stabil` ist gerade \*\*v0\.8\.2\*\*\)/);
+  assert.match(md, /\| 27\.01\.0 \(13 Mon\. neuer\) \|/);
   assert.match(md, /\| `pdf-lib` \| 1\.17\.1 \(1\.17\.1\) \| PDFs \\\| zusammenstellen \| 2 \|/);
   assert.match(md, /mittel · \*\*neu bewerten\*\* \| behalten \|/);
   assert.match(md, /\*\*Als veraltet markiert:\*\* `pako`/);
