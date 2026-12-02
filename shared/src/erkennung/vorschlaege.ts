@@ -513,7 +513,10 @@ function imBedingtenSatz(text: string, i: number): boolean {
   const teile = text.slice(ab, i).split(/[.!?:;](?=\s)|\n[ \t]*\n|\f/);
   // Ohne Satzanfang im Ausschnitt ist das erste Wort nur ein Wort mitten im Satz.
   const satz = teile.length > 1 || ab === 0 ? teile[teile.length - 1].trimStart() : '';
-  const zeile = text.slice(Math.max(text.lastIndexOf('\n', i - 1) + 1, text.lastIndexOf('\f', i - 1) + 1), i).trimStart();
+  // Der Zeilenanfang zählt nur, wenn er in diesen 200 Zeichen liegt – nie bis zum Anfang eines langen Texts zurück.
+  const vor = text.slice(ab, i);
+  const umbruch = Math.max(vor.lastIndexOf('\n'), vor.lastIndexOf('\f'));
+  const zeile = umbruch >= 0 || ab === 0 ? vor.slice(umbruch + 1).trimStart() : '';
   return BEDINGT.test(satz) || BEDINGT.test(zeile);
 }
 

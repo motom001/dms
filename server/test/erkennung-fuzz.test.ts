@@ -28,6 +28,11 @@ const SEED = Number(process.env.DMS_FUZZ_SEED) || 1043;
 const HAENGT_MS = 20_000;
 /** Ab hier gilt ein Fall als auffällig langsam (bis 200.000 Zeichen Text, alle Typen, Abgleich und Vorschläge). */
 const LANGSAM_MS = 5_000;
+/**
+ * Strenger bei den langen Wiederholungen und Folgen: Linear dauert jeder um 0,1 s, quadratisch Sekunden. Die Grenze
+ * lässt Platz für langsamere CI-Rechner und fängt trotzdem, was bei 200.000 Zeichen quadratisch wächst.
+ */
+const WIEDERHOLUNG_MS = 1_500;
 
 /** Ein Thread für die Fälle; nach einem Hänger ein neuer. */
 class Pruefer {
@@ -71,14 +76,14 @@ class Pruefer {
 
 const pruefer = new Pruefer();
 
-async function pruefe(f: Fall, wo: string) {
+async function pruefe(f: Fall, wo: string, langsam = LANGSAM_MS) {
   const e = await pruefer.pruefe(f);
   const fund =
     e === 'haengt'
       ? `hängt (über ${HAENGT_MS / 1000} s)`
       : !e.gut
         ? e.fehler
-        : e.ms > LANGSAM_MS
+        : e.ms > langsam
           ? `zu langsam: ${Math.round(e.ms)} ms bei ${f.eingabe.length} Zeichen`
           : null;
   if (!fund) return;
@@ -157,6 +162,11 @@ function zufallsAntwort(z: Zufall, tiefe = 0): unknown {
 /** Bausteine für lange Wiederholungen: Zeichen, die in Adressen, Nummern, Daten und Beträgen vorkommen. */
 const LANG = [
   'a',
+  '1,00 € ',
+  '12,34 EUR ',
+  '12.12.',
+  '12.12.2026 ',
+  'Betrag 1,00 € ',
   'a.',
   'a-',
   'a_',
@@ -195,6 +205,16 @@ const LANG = [
   'BEISPIELPRÜF ',
 ];
 
+/** Folgen verschiedener Funde ohne Zeilenumbruch: Nummern, Adressen, Beträge, Daten. */
+const FOLGEN: Array<[string, (k: number) => string]> = [
+  ['Kundennummern', (k) => `Kundennummer ${100000 + k} `],
+  ['E-Mail-Adressen', (k) => `a${k}@example.org `],
+  ['Internetseiten', (k) => `www.a${k}.example.org `],
+  ['Telefonnummern', (k) => `Tel. 0351 ${100000 + k} `],
+  ['Beträge', (k) => `${(k % 9000) + 1},${String(k % 100).padStart(2, '0')} € `],
+  ['Daten', (k) => `${(k % 28) + 1}.${(k % 12) + 1}.${2000 + (k % 50)} `],
+];
+
 describe('Fuzz-Tests der Dokument-Erkennung', () => {
   after(() => pruefer.ende());
 
@@ -212,7 +232,14 @@ describe('Fuzz-Tests der Dokument-Erkennung', () => {
       await pruefe(
         { art: 'text', eingabe: `Rechnung\n${s.repeat(Math.floor(TEXT_MAX / s.length) - 2)}` },
         `Wiederholung ${JSON.stringify(s)}`,
+        WIEDERHOLUNG_MS,
       );
+    // Viele verschiedene Funde in einer langen Zeile: Jeder Fund bekommt eine Fundstelle aus seiner Zeile.
+    for (const [name, f] of FOLGEN) {
+      let t = 'Rechnung\n';
+      for (let k = 0; t.length < TEXT_MAX - 60; k++) t += f(k);
+      await pruefe({ art: 'text', eingabe: t }, `Folge ${name}`, WIEDERHOLUNG_MS);
+    }
   });
 
   it(`zufällig veränderte Texte (${FAELLE} Fälle, Startwert ${SEED}): kein Fehler, kein Hänger, passende Vorschläge`, async () => {

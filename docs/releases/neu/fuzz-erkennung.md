@@ -2,7 +2,7 @@ art: patch
 
 ## Behoben
 
-- **Erkennung bei sehr langen Texten** (#1839): Ablago findet Angaben auch in sehr langen Texten ohne Leerzeichen schnell; vorher konnte die Erkennung bei solchen Dokumenten spürbar dauern.
+- **Erkennung bei sehr langen Texten** (#1839): Ablago findet Angaben auch in sehr langen Texten und sehr langen Zeilen schnell; vorher konnte die Erkennung bei solchen Dokumenten spürbar dauern.
 
 ## Für Entwickler
 
