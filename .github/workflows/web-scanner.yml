@@ -77,13 +77,15 @@ jobs:
           [[ "$EINGABE" =~ ^ghcr\.io/motom001/dms-komplett(:[A-Za-z0-9._-]+|@sha256:[0-9a-f]{64})$ ]] \
             || { echo "::error::Kein Image von dms-komplett: $EINGABE"; exit 1; }
           echo "ref=$EINGABE" >> "$GITHUB_OUTPUT"
-      # Wegwerf-Container: frische Datenbank, nur auf diesem Rechner erreichbar. Eingerichtet wird wie von außen mit dem
-      # Einrichtungscode: Die Anfragen kommen über das Docker-Netz, nicht aus dem Heimnetz (erster Lauf im PR #1842).
+      # Wegwerf-Container: frische Datenbank, nur auf diesem Rechner erreichbar. Im Netz des Rechners (--network host), damit
+      # Ablago die Anfragen wie zu Hause aus dem Heimnetz sieht: Über das Docker-Netz käme alles vom Gateway, das Ablago
+      # nicht zuordnen kann (#1355) – der Scanner sähe dann eine andere Oberfläche als eine Familie (zweiter Lauf im PR
+      # #1842: 121 statt rund 2.700 Adressen). Den Einrichtungscode schickt vorbereiten.mjs trotzdem mit (erster Lauf: 403).
       - name: Ablago starten
         env:
           IMAGE: ${{ steps.image.outputs.ref }}
         run: |
-          docker run -d --name ablago -p 127.0.0.1:3000:3000 "$IMAGE" >/dev/null
+          docker run -d --name ablago --network host -e HOST=127.0.0.1 -e PORT=3000 "$IMAGE" >/dev/null
           docker inspect ablago --format 'Image {{.Config.Image}}, Version {{range .Config.Env}}{{println .}}{{end}}' | grep -E '^Image|^DMS_VERSION=' || true
       - name: Ablago einrichten und anmelden
         run: |
