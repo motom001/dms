@@ -1,19 +1,21 @@
 {
-  "$kommentar": "Programme, deren ausgelieferte Versionen der Sicherheitsabgleich (#1417) direkt bei NVD nachschlägt – unabhängig davon, ob Alpine den Fall schon führt. pakete: Namen der Alpine-Pakete (regulärer Ausdruck, ganzer Name); binaer: Name eines Programms, das Grype als Binärdatei erkennt; cpe: Hersteller und Produkt bei NVD; muster/ohne: woran eine noch nicht eingeordnete Meldung in ihrer Beschreibung erkennbar ist.",
+  "$kommentar": "Programme, deren ausgelieferte Versionen der Sicherheitsabgleich (#1417) direkt bei NVD nachschlägt – unabhängig davon, ob Alpine den Fall schon führt. pakete: Namen der Alpine-Pakete (regulärer Ausdruck, ganzer Name); binaer: Name eines Programms, das Grype als Binärdatei erkennt; cpe: Hersteller und Produkt bei NVD; muster/ohne: woran eine noch nicht eingeordnete Meldung in ihrer Beschreibung erkennbar ist; produkt: Produktname im CVE-Eintrag (regulärer Ausdruck, ganzer Name, ohne Groß-/Kleinschreibung) – nennt der Eintrag nur andere Produkte, fällt die Meldung weg.",
   "programme": [
     {
       "name": "poppler",
       "pakete": "poppler|poppler-utils|poppler-glib",
       "cpe": "cpe:2.3:a:freedesktop:poppler",
       "suchwort": "poppler",
-      "muster": "\\bpoppler\\b"
+      "muster": "\\bpoppler\\b",
+      "produkt": "poppler"
     },
     {
       "name": "qpdf",
       "pakete": "qpdf|qpdf-libs",
       "cpe": "cpe:2.3:a:qpdf_project:qpdf",
       "suchwort": "qpdf",
-      "muster": "\\bqpdf\\b"
+      "muster": "\\bqpdf\\b",
+      "produkt": "qpdf"
     },
     {
       "name": "Node.js",
@@ -21,7 +23,8 @@
       "cpe": "cpe:2.3:a:nodejs:node.js",
       "suchwort": "Node.js",
       "muster": "\\b(in|of) Node\\.js\\b|\\bNode\\.js (core|runtime|versions?|before|through|\\d)",
-      "ohne": "\\b(npm|package|module|library|plugin|extension)\\b"
+      "ohne": "\\b(npm|package|module|library|plugin|extension)\\b",
+      "produkt": "node|node\\.js|nodejs"
     },
     {
       "name": "PostgreSQL",
@@ -29,7 +32,8 @@
       "cpe": "cpe:2.3:a:postgresql:postgresql",
       "suchwort": "PostgreSQL",
       "muster": "\\b(in|of) PostgreSQL\\b|\\bPostgreSQL (server|versions?|before|through|\\d)",
-      "ohne": "\\b(JDBC|driver|pgAdmin|plugin|extension|connector|ORM)\\b"
+      "ohne": "\\b(JDBC|driver|pgAdmin|plugin|extension|connector|ORM)\\b",
+      "produkt": "postgresql|postgresql server"
     }
   ]
 }

@@ -7,7 +7,10 @@
  * der Programme aus upstream-programme.json direkt bei NVD nach:
  *   1. Meldungen, deren CPE-Angaben die Version betreffen (`cpeName` mit `isVulnerable`),
  *   2. Meldungen der letzten 120 Tage, die NVD noch nicht eingeordnet hat (ohne CPE-Angaben), über ein Suchwort und ein
- *      Muster in der Beschreibung – genau der Fall, in dem auch NVD-basierte Scanner nichts sehen.
+ *      Muster in der Beschreibung – genau der Fall, in dem auch NVD-basierte Scanner nichts sehen. Für diese Meldungen
+ *      liest das Werkzeug zusätzlich den CVE-Eintrag bei cve.org (Angaben der meldenden Stelle, „affected“): Nennt er
+ *      ein anderes Produkt (etwa ein npm-Paket „für Node.js“) oder die ausgelieferte Version als nicht betroffen, fällt
+ *      die Meldung weg. Ohne verwertbare Angaben bleibt sie zur Prüfung von Hand stehen.
  * Was die secdb für das Paket schon als behoben führt (gleiche oder ältere Paketversion), fällt weg.
  *
  * Ergebnis ist eine SARIF-Datei für den Sicherheits-Reiter von GitHub (nur mit Schreibrecht sichtbar). Auf der
@@ -25,6 +28,8 @@ import { join } from 'node:path';
 
 export const NVD = 'https://services.nvd.nist.gov/rest/json/cves/2.0';
 export const SECDB = 'https://secdb.alpinelinux.org';
+/** CVE-Einträge im Format CVE JSON 5 (mit den Angaben der meldenden Stelle zu Produkt und Versionen). */
+export const CVEORG = 'https://cveawg.mitre.org/api/cve';
 /** Längster Zeitraum, den NVD für pubStartDate/pubEndDate erlaubt. */
 export const TAGE = 120;
 const PROGRAMME = join(import.meta.dirname, 'upstream-programme.json');
@@ -134,6 +139,84 @@ export function betrifft(programm, cve) {
   return !(programm.ohne && new RegExp(programm.ohne, 'i').test(text));
 }
 
+/** Versionen für den Abgleich mit CVE-Einträgen vergleichen; null, wenn eine Seite keine Versionsnummer ist. */
+export function versionVergleich(a, b) {
+  const x = String(a ?? '')
+    .trim()
+    .replace(/^v(?=\d)/, '');
+  const y = String(b ?? '')
+    .trim()
+    .replace(/^v(?=\d)/, '');
+  if (!/^\d/.test(x) || !/^\d/.test(y)) return null;
+  return apkVergleich(x, y);
+}
+
+/**
+ * Stand einer Version laut einem Eintrag in „affected“ (CVE JSON 5): 'affected', 'unaffected' oder 'unknown'.
+ * Versteht Bereiche (version … lessThan/lessThanOrEqual, mit „changes“), einzelne Versionen und die verbreiteten
+ * Kurzformen „< 1.2.3“, „<= 1.2.3“ und „26.x“. Nennt der Eintrag betroffene Versionen, aber die ausgelieferte ist nicht
+ * darunter und es fehlt „defaultStatus“, gilt sie als nicht betroffen: So schreiben die meldenden Stellen behobene
+ * Versionen in der Praxis (nur die betroffenen Bereiche).
+ */
+export function versionStand(eintrag, version) {
+  let nenntBetroffene = false;
+  for (const v of eintrag.versions ?? []) {
+    if (v.versionType === 'git') continue;
+    const status = v.status ?? 'unknown';
+    if (status === 'affected') nenntBetroffene = true;
+    const text = String(v.version ?? '').trim();
+    let unten = text;
+    let oben = v.lessThan ?? v.lessThanOrEqual;
+    let mitOben = v.lessThanOrEqual !== undefined && v.lessThan === undefined;
+    const kurz = /^(<=?)\s*(\S+)$/.exec(text);
+    if (kurz && oben === undefined) {
+      unten = '0';
+      oben = kurz[2];
+      mitOben = kurz[1] === '<=';
+    }
+    const reihe = /^v?(\d+)\.x$/i.exec(text);
+    if (reihe && oben === undefined) {
+      if (String(version).replace(/^v/, '').split('.')[0] === reihe[1]) return status;
+      continue;
+    }
+    if (oben === undefined) {
+      if (versionVergleich(version, text) === 0) return status;
+      continue;
+    }
+    const ab = ['', '0', '*', 'n/a', 'unspecified'].includes(unten) ? -1 : versionVergleich(unten, version);
+    const bis = oben === '*' ? -1 : versionVergleich(version, oben);
+    if (ab === null || bis === null || ab > 0 || bis > 0 || (bis === 0 && !mitOben)) continue;
+    let stand = status;
+    const wechsel = [...(v.changes ?? [])].sort((p, q) => versionVergleich(p.at, q.at) ?? 0);
+    for (const w of wechsel) if ((versionVergleich(version, w.at) ?? -1) >= 0) stand = w.status;
+    return stand;
+  }
+  if (eintrag.defaultStatus) return eintrag.defaultStatus;
+  return nenntBetroffene ? 'unaffected' : 'unknown';
+}
+
+/**
+ * Betrifft ein CVE-Eintrag (CVE JSON 5) das Programm in dieser Version?
+ * 'betroffen' | 'nicht betroffen' | 'fremd' (nur andere Produkte genannt) | 'unklar' (keine verwertbaren Angaben).
+ */
+export function cnaStand(programm, eintrag, version) {
+  const c = eintrag?.containers ?? {};
+  const angaben = [...(c.cna?.affected ?? []), ...(c.adp ?? []).flatMap((a) => a.affected ?? [])].filter((a) => {
+    const p = String(a.product ?? '')
+      .trim()
+      .toLowerCase();
+    return p && p !== 'n/a' && p !== 'unknown';
+  });
+  if (!angaben.length) return 'unklar';
+  const produkt = new RegExp(`^(${programm.produkt})$`, 'i');
+  const passend = angaben.filter((a) => produkt.test(String(a.product).trim()));
+  if (!passend.length) return 'fremd';
+  const staende = passend.map((a) => versionStand(a, version));
+  if (staende.includes('affected')) return 'betroffen';
+  if (staende.every((s) => s === 'unaffected')) return 'nicht betroffen';
+  return 'unklar';
+}
+
 const nvdZeit = (t) => new Date(t).toISOString().replace('Z', '');
 
 /** Abfrage-Adressen für ein Programm in einer Version. */
@@ -180,9 +263,10 @@ export function holer({ fetchen = fetch, warte = schlafe, schluessel = process.e
 }
 
 /** Ein Fund für die SARIF-Datei. */
-function fund(t, cve, art) {
+function fund(t, cve, art, cna = '') {
   const { stufe, punkte } = schwere(cve);
   return {
+    cna,
     cve: cve.id,
     programm: t.programm.name,
     version: t.version,
@@ -199,16 +283,30 @@ function fund(t, cve, art) {
  * Abgleich für alle gefundenen Programme. Jede Upstream-Version wird nur einmal abgefragt.
  * @returns {Promise<Array<ReturnType<typeof fund>>>}
  */
-export async function abgleich(treffer, fixes, hole, jetzt = Date.now()) {
+export async function abgleich(treffer, fixes, hole, jetzt = Date.now(), statistik = {}) {
   const cache = new Map();
   const abrufen = async (url) => {
     if (!cache.has(url)) cache.set(url, await hole(url));
     return cache.get(url);
   };
+  // CVE-Eintrag bei cve.org; fehlt er oder ist der Dienst gestört, bleibt die Meldung stehen (lieber ein Fund zu viel).
+  const eintraege = new Map();
+  const eintrag = async (id) => {
+    if (!eintraege.has(id))
+      eintraege.set(
+        id,
+        await hole(`${CVEORG}/${encodeURIComponent(id)}`).catch(() => {
+          statistik.cveorgFehler = (statistik.cveorgFehler ?? 0) + 1;
+          return null;
+        }),
+      );
+    return eintraege.get(id);
+  };
   const funde = [];
   const gesehen = new Set();
   for (const t of treffer.values()) {
-    const q = abfragen(t.programm, upstreamVersion(t.version), jetzt);
+    const upstream = upstreamVersion(t.version);
+    const q = abfragen(t.programm, upstream, jetzt);
     const version = (await abrufen(q.version)).vulnerabilities ?? [];
     const neu = ((await abrufen(q.neu)).vulnerabilities ?? []).filter(({ cve }) => ohneEinordnung(cve) && betrifft(t.programm, cve));
     for (const [liste, art] of [
@@ -218,8 +316,16 @@ export async function abgleich(treffer, fixes, hole, jetzt = Date.now()) {
       for (const { cve } of liste) {
         const k = `${cve.id}|${t.programm.name}|${t.version}`;
         if (gesehen.has(k) || (t.herkunft && behoben(fixes, t.herkunft, t.version, cve.id))) continue;
+        let cna = '';
+        if (art === 'neu') {
+          cna = cnaStand(t.programm, await eintrag(cve.id), upstream);
+          if (cna === 'fremd' || cna === 'nicht betroffen') {
+            statistik.verworfen = (statistik.verworfen ?? 0) + 1;
+            continue;
+          }
+        }
         gesehen.add(k);
-        funde.push(fund(t, cve, art));
+        funde.push(fund(t, cve, art, cna));
       }
   }
   return funde.sort((a, b) => b.punkte - a.punkte || a.cve.localeCompare(b.cve));
@@ -235,7 +341,11 @@ export function sarif(funde, kategorie = 'upstream-abgleich') {
   const ergebnisse = funde.map((f) => {
     const id = `${f.cve}/${f.programm}`;
     const art =
-      f.art === 'neu' ? 'NVD noch ohne Einordnung – bitte von Hand prüfen' : `NVD: ${f.programm} ${upstreamVersion(f.version)} betroffen`;
+      f.art !== 'neu'
+        ? `NVD: ${f.programm} ${upstreamVersion(f.version)} betroffen`
+        : f.cna === 'betroffen'
+          ? `NVD noch ohne Einordnung – laut CVE-Eintrag ist ${f.programm} ${upstreamVersion(f.version)} betroffen`
+          : 'NVD noch ohne Einordnung, CVE-Eintrag ohne klare Angabe zu Produkt und Version – bitte von Hand prüfen';
     regeln.set(id, {
       id,
       name: f.cve,
@@ -307,8 +417,14 @@ export async function main(argv = process.argv.slice(2), hole = holer()) {
   if (fehlen.length) throw new Error(`Nicht in den Images gefunden: ${fehlen.join(', ')} – upstream-programme.json prüfen.`);
   const dbs = [];
   for (const z of alpineZweige(listen)) for (const r of ['main', 'community']) dbs.push(await hole(`${SECDB}/${z}/${r}.json`));
-  const funde = await abgleich(treffer, secfixes(dbs), hole);
+  const statistik = {};
+  const funde = await abgleich(treffer, secfixes(dbs), hole, Date.now(), statistik);
   writeFileSync(a.sarif, `${JSON.stringify(sarif(funde), null, 1)}\n`);
+  // Nur eine Zahl, keine CVE-Nummern: Das Protokoll ist öffentlich.
+  if (statistik.cveorgFehler)
+    console.log(
+      `::warning title=Upstream-Abgleich::${statistik.cveorgFehler} CVE-Einträge bei cve.org nicht abrufbar – diese Meldungen stehen ungeprüft im Sicherheits-Reiter.`,
+    );
   // Bewusst ohne Anzahl und ohne Namen: Das Protokoll ist öffentlich.
   console.log(`Abgleich fertig: ${treffer.size} Programmversionen in ${listen.length} Images geprüft. Ergebnis im Sicherheits-Reiter.`);
   return funde;
