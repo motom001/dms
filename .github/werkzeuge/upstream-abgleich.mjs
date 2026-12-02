@@ -167,10 +167,11 @@ export function holer({ fetchen = fetch, warte = schlafe, schluessel = process.e
       let antwort;
       try {
         antwort = await fetchen(url, { headers: istNvd && schluessel ? { apiKey: schluessel } : {}, signal: AbortSignal.timeout(60_000) });
+        // Auch das Lesen der Antwort kann abreißen („terminated“, #1820) – dann wie ein Netzfehler wiederholen.
+        if (antwort.ok) return await antwort.json();
       } catch (e) {
         antwort = { ok: false, status: `Netz (${e.message})` };
       }
-      if (antwort.ok) return antwort.json();
       const nochmal = typeof antwort.status !== 'number' || [403, 429, 500, 502, 503, 504].includes(antwort.status);
       if (!nochmal || versuch >= 5) throw new Error(`Abruf gescheitert (${antwort.status}): ${url.split('?')[0]}`);
       await warte(15_000 * versuch);
