@@ -378,10 +378,6 @@ export function loeschWege(z: Kern) {
 }
 
 /**
- * Was die Erkennung lernen kann (#1681): Felder, deren Wert vom Dokument kam oder die vom Vorschlag aus dem Dokument
- * abweichen (korrigiert), und unverändert übernommene Vorschläge (bestätigt). Verweise, Ja/Nein und Passwörter nicht.
- */
-/**
  * Korrektur-Protokoll (#1676): je Feld mit einem Vorschlag aus dem Dokument, ob er so gespeichert wird (übernommen), geändert
  * oder zurückgenommen wurde (abgelehnt) – mit der Stufe des Vorschlags. Nur Feldnamen, keine Werte.
  */
@@ -398,6 +394,10 @@ function protokollFelder(z: Kern): FeldKorrektur[] {
   return erg;
 }
 
+/**
+ * Was die Erkennung lernen kann (#1681): Felder, deren Wert vom Dokument kam oder die vom Vorschlag aus dem Dokument
+ * abweichen (korrigiert), und unverändert übernommene Vorschläge (bestätigt). Verweise, Ja/Nein und Passwörter nicht.
+ */
 function lernFelder(z: Kern): { felder: Array<{ feld: string; wert: Wert }>; bestaetigt: string[] } {
   const felder: Array<{ feld: string; wert: Wert }> = [];
   const bestaetigt: string[] = [];
