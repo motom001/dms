@@ -161,6 +161,18 @@ test('Abruf: wiederholt bei Überlast, bricht sonst ab, wartet zwischen NVD-Abfr
   const hole = holer({ fetchen: async () => antworten.shift(), warte: async (ms) => gewartet.push(ms), schluessel: '' });
   assert.deepEqual(await hole(`${NVD}?x`), { a: 1 });
   assert.ok(gewartet.includes(15_000));
+  // Antwort reißt beim Lesen ab (#1820): wiederholen statt abbrechen.
+  const abriss = [
+    {
+      ok: true,
+      json: async () => {
+        throw new TypeError('terminated');
+      },
+    },
+    { ok: true, json: async () => ({ b: 2 }) },
+  ];
+  const zaeh = holer({ fetchen: async () => abriss.shift(), warte: async () => {}, schluessel: '' });
+  assert.deepEqual(await zaeh(`${NVD}?z`), { b: 2 });
   const kaputt = holer({ fetchen: async () => ({ ok: false, status: 404 }), warte: async () => {}, schluessel: '' });
   await assert.rejects(kaputt(`${NVD}?y`), /Abruf gescheitert \(404\)/);
 });
