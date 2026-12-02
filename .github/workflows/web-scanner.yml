@@ -1,0 +1,173 @@
+name: Web-Scanner
+
+# Dynamische Analyse vor jedem Release (#1841): OWASP ZAP im Baseline-Modus prüft ein frisches Ablago aus dem eben
+# gebauten Image dms-komplett im laufenden Betrieb – Kopfzeilen, Cookies, Fehlerseiten, Inhalte, die OpenAPI-
+# Beschreibung. Baseline heißt: aufrufen und Antworten bewerten, kein Angriff. Angemeldet als Administratorin im
+# Verwaltungsmodus, damit auch alles hinter der Anmeldung geprüft wird (.github/web-scanner/vorbereiten.mjs).
+# Plan, Fehlalarme und Grenzen: .github/web-scanner/plan.yaml. Bleibt ab Mittel etwas übrig, wird der Lauf rot – vor einem
+# Release hält das das Release, :latest und :stabil auf (image.yml, Job „web-scanner“).
+#
+# Aufrufe:
+#  - aus image.yml vor dem Release, mit dem eben gebauten Image (Tag mit der neuen Versionsnummer),
+#  - im Pull Request, wenn sich der Scanner selbst ändert: dann mit einem Image aus dem Stand des PR,
+#  - von Hand: Actions → Web-Scanner → Run workflow, etwa gegen :latest oder :main.
+# Entwicklerhandbuch: Release → Web-Scanner.
+
+on:
+  workflow_call:
+    inputs:
+      image:
+        description: 'Image, das geprüft wird (dms-komplett mit Tag oder Prüfwert)'
+        required: true
+        type: string
+  workflow_dispatch:
+    inputs:
+      image:
+        description: 'Image, das geprüft wird (dms-komplett mit Tag oder Prüfwert)'
+        required: false
+        default: 'ghcr.io/motom001/dms-komplett:main'
+        type: string
+  pull_request:
+    paths:
+      - '.github/web-scanner/**'
+      - '.github/workflows/web-scanner.yml'
+
+# Grundsätzlich nur lesen (#221).
+permissions:
+  contents: read
+
+jobs:
+  scannen:
+    runs-on: ubuntu-latest
+    # Gewöhnlich 12–15 Minuten: Einrichten 1, Spider 1, Browser-Spider 6, Bewerten bis 10 (#1841).
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      # Funde im Sicherheits-Reiter (Code scanning, Kategorie web-scanner)
+      security-events: write
+    env:
+      DMS_URL: http://127.0.0.1:3000
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Tests der Werkzeuge
+        run: node --test .github/web-scanner/bericht.test.mjs .github/web-scanner/sarif-bereinigen.test.mjs
+      # Im Pull Request gibt es kein veröffentlichtes Image zum Stand des PR: hier gebaut, wie in image-probe.
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+        if: github.event_name == 'pull_request'
+      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        if: github.event_name == 'pull_request'
+        with:
+          context: .
+          target: komplett
+          platforms: linux/amd64
+          load: true
+          push: false
+          tags: dms-komplett:web-scanner
+          cache-from: type=gha,scope=linux/amd64
+      - name: Image bestimmen
+        id: image
+        env:
+          EINGABE: ${{ inputs.image }}
+          EREIGNIS: ${{ github.event_name }}
+        run: |
+          if [ "$EREIGNIS" = pull_request ]; then echo "ref=dms-komplett:web-scanner" >> "$GITHUB_OUTPUT"; exit 0; fi
+          # Nur Images von Ablago (Eingabe von Hand nie ungeprüft in einen Befehl).
+          [[ "$EINGABE" =~ ^ghcr\.io/motom001/dms-komplett(:[A-Za-z0-9._-]+|@sha256:[0-9a-f]{64})$ ]] \
+            || { echo "::error::Kein Image von dms-komplett: $EINGABE"; exit 1; }
+          echo "ref=$EINGABE" >> "$GITHUB_OUTPUT"
+      # Wegwerf-Container: frische Datenbank, nur auf diesem Rechner erreichbar. Im Netz des Rechners (--network host), damit
+      # Ablago die Anfragen wie zu Hause aus dem Heimnetz sieht: Über das Docker-Netz käme alles vom Gateway, das Ablago
+      # nicht zuordnen kann (#1355) – der Scanner sähe dann eine andere Oberfläche als eine Familie (zweiter Lauf im PR
+      # #1842: 121 statt rund 2.700 Adressen). Den Einrichtungscode schickt vorbereiten.mjs trotzdem mit (erster Lauf: 403).
+      - name: Ablago starten
+        env:
+          IMAGE: ${{ steps.image.outputs.ref }}
+        run: |
+          docker run -d --name ablago --network host -e HOST=127.0.0.1 -e PORT=3000 "$IMAGE" >/dev/null
+          docker inspect ablago --format 'Image {{.Config.Image}}, Version {{range .Config.Env}}{{println .}}{{end}}' | grep -E '^Image|^DMS_VERSION=' || true
+      - name: Ablago einrichten und anmelden
+        run: |
+          mkdir -p "$RUNNER_TEMP/zap/bericht"
+          for _ in $(seq 1 120); do
+            code=$(docker exec ablago cat /data/geheim/EINRICHTUNGSCODE 2>/dev/null) && [ -n "$code" ] && break
+            sleep 1
+          done
+          [ -n "${code:-}" ] || { echo "::error title=Web-Scanner::Kein Einrichtungscode im Container"; docker logs --tail 60 ablago; exit 1; }
+          echo "::add-mask::$code"
+          DMS_EINRICHTUNGSCODE="$code" node .github/web-scanner/vorbereiten.mjs "$RUNNER_TEMP/sitzung" || { docker logs --tail 60 ablago; exit 1; }
+          echo "::add-mask::$(cut -d= -f2- "$RUNNER_TEMP/sitzung")"
+      # Die Sitzung kommt in die Kopie des Plans (ZAP setzt Umgebungsvariablen in Ersetzungsregeln nicht ein). Die Kopie
+      # liegt nur auf diesem Rechner und nie im Anhang; der Container ist danach ohnehin weg.
+      - name: Plan mit Sitzung
+        run: |
+          node -e '
+            const fs = require("node:fs");
+            const [plan, sitzung, ziel] = process.argv.slice(1);
+            fs.writeFileSync(ziel, fs.readFileSync(plan, "utf8").replaceAll("${DMS_COOKIE}", fs.readFileSync(sitzung, "utf8").trim()));
+          ' .github/web-scanner/plan.yaml "$RUNNER_TEMP/sitzung" "$RUNNER_TEMP/zap/plan.yaml"
+          chmod -R a+rwX "$RUNNER_TEMP/zap"
+      - name: ZAP bauen
+        run: docker build -q -t web-scanner .github/web-scanner
+      - name: ZAP Baseline
+        id: zap
+        run: |
+          set +e
+          docker run --rm --network host -v "$RUNNER_TEMP/zap:/zap/wrk:rw" -e DMS_URL web-scanner \
+            zap.sh -cmd -autorun /zap/wrk/plan.yaml > "$RUNNER_TEMP/zap.log" 2>&1
+          code=$?
+          # ZAP schreibt als eigener Benutzer im Container; ohne das kann der Runner den Bericht nicht lesen (dritter Lauf im
+          # PR #1842: Bericht da, aber „Kein Bericht“).
+          sudo chown -R "$(id -u):$(id -g)" "$RUNNER_TEMP/zap"
+          grep -vE '^Job .* set |^[0-9]+ \[' "$RUNNER_TEMP/zap.log" | tail -n 60
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          exit 0
+      # Stummes Grün verhindern (Prüfung #1842): Die Sitzung muss nach dem Scan noch gelten, und der Browser-Spider muss
+      # angemeldet genug gefunden haben (lokal rund 2.700 Adressen, abgemeldet nur 27).
+      - name: Angemeldet gescannt?
+        run: |
+          status=$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 -H "Cookie: $(cat "$RUNNER_TEMP/sitzung")" "$DMS_URL/api/benutzer")
+          [ "$status" = 200 ] || { echo "::error title=Web-Scanner::Sitzung des Scanners nach dem Lauf ungültig (HTTP $status) – der Scan lief womöglich abgemeldet"; exit 1; }
+          gefunden=$(grep -oE 'Job spiderAjax found [0-9,]+ URLs' "$RUNNER_TEMP/zap.log" | grep -oE '[0-9,]+' | tr -d , | tail -1)
+          [ "${gefunden:-0}" -ge 500 ] || { echo "::error title=Web-Scanner::Browser-Spider fand nur ${gefunden:-0} Adressen (erwartet mindestens 500) – Anmeldung oder Oberfläche prüfen"; exit 1; }
+          echo "Browser-Spider: $gefunden Adressen, Sitzung gilt noch."
+      # Nicht öffentlich (wie der Sicherheitsabgleich, #1417): Das Repository ist öffentlich, also stehen Funde nur unter
+      # Security → Code scanning (Kategorie web-scanner). Am Lauf nur die Zahl je Stufe, kein Anhang mit dem Bericht.
+      # Im Pull Request kein Upload: Die Prüfung am PR zeigte die Funde öffentlich. Vor dem Upload fallen Anfrage (mit der
+      # Sitzung) und Antwort je Fund weg (sarif-bereinigen.mjs).
+      - name: SARIF bereinigen
+        id: sarif
+        if: always() && steps.zap.outputs.code != '' && github.event_name != 'pull_request'
+        run: node .github/web-scanner/sarif-bereinigen.mjs "$RUNNER_TEMP/zap/bericht/web-scanner.sarif.json"
+      - uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        if: always() && steps.sarif.outcome == 'success'
+        with:
+          sarif_file: ${{ runner.temp }}/zap/bericht/web-scanner.sarif.json
+          category: web-scanner
+      - name: Ergebnis
+        if: always()
+        env:
+          CODE: ${{ steps.zap.outputs.code }}
+        run: |
+          rm -f "$RUNNER_TEMP/zap/plan.yaml" "$RUNNER_TEMP/sitzung"
+          ernst=0
+          # Die Zahl je Stufe auch ins Protokoll (wie in der Zusammenfassung, ohne Einzelheiten).
+          rc=0
+          node .github/web-scanner/bericht.mjs "$RUNNER_TEMP/zap/bericht/web-scanner.json" --streng > "$RUNNER_TEMP/zahlen.md" || rc=$?
+          cat "$RUNNER_TEMP/zahlen.md" | tee -a "$GITHUB_STEP_SUMMARY"
+          [ "$rc" = 0 ] || ernst=1
+          if ! curl -fsS --max-time 10 "$DMS_URL/api/gesundheit" >/dev/null; then
+            echo "::error title=Web-Scanner::Ablago antwortet nach dem Scan nicht mehr"; docker logs --tail 60 ablago; exit 1
+          fi
+          if [ -z "$CODE" ]; then
+            echo "::error title=Web-Scanner::Der Scan lief nicht – siehe den ersten roten Schritt"; exit 1
+          fi
+          if [ ! -r "$RUNNER_TEMP/zap/bericht/web-scanner.json" ]; then
+            echo "::error title=Web-Scanner::Kein lesbarer Bericht von ZAP"; exit 1
+          fi
+          # ZAP: 0 nichts ab Mittel, 1 Funde ab Mittel oder Fehler im Plan. Unabhängig davon zählt der Bericht selbst.
+          if [ "$CODE" != 0 ] || [ "$ernst" = 1 ]; then
+            echo "::error title=Web-Scanner::Funde ab Mittel oder ein Fehler im Plan (ZAP-Code ${CODE:-?}) – Einzelheiten unter Security → Code scanning, Kategorie web-scanner"
+            exit 1
+          fi

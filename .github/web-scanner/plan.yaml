@@ -1,0 +1,149 @@
+# Web-Scanner (#1841): OWASP ZAP im Baseline-Modus gegen ein frisches Ablago aus dem eben gebauten Image.
+# „Baseline“ heißt: ZAP ruft Seiten und Schnittstellen nur auf (Spider, Browser-Spider, OpenAPI) und bewertet die
+# Antworten (passiver Scan) – Kopfzeilen, Cookies, Fehlerseiten, Inhalte. Er greift nicht an.
+# Angemeldet als Administratorin im Verwaltungsmodus, damit auch alles hinter der Anmeldung geprüft wird: Die Sitzung aus
+# vorbereiten.mjs setzt der Workflow vor dem Lauf in die Regel „Sitzung“ ein (ZAP selbst setzt dort keine Variablen ein).
+# Fehlalarme stehen begründet im Job „alertFilter“. Was danach als Mittel oder Hoch übrig bleibt, macht den Lauf rot
+# (Job „exitStatus“ und bericht.mjs --streng) – und hält damit das Release auf. Niedrig und Info stehen nur im Bericht.
+# Aufbau des Plans: https://www.zaproxy.org/docs/automate/automation-framework/
+env:
+  contexts:
+    - name: ablago
+      urls:
+        - ${DMS_URL}
+      includePaths:
+        - ${DMS_URL}.*
+      excludePaths:
+        # Abmelden beendete die Sitzung des Scanners mitten im Lauf.
+        - .*/api/konto/abmelden.*
+  parameters:
+    failOnError: true
+    failOnWarning: false
+    progressToStdout: true
+
+jobs:
+  # Jede Anfrage des Scanners trägt die Sitzung und die Kennung der Oberfläche (x-dms, sonst lehnt Ablago alles außer
+  # GET ab) – auch die des Browser-Spiders.
+  - type: replacer
+    parameters:
+      deleteAllRules: true
+    rules:
+      - description: Sitzung
+        matchType: req_header
+        matchString: Cookie
+        replacementString: ${DMS_COOKIE}
+      - description: Kennung der Oberfläche
+        matchType: req_header
+        matchString: x-dms
+        replacementString: '1'
+
+  # Fehlalarme und bewusst hingenommene Schwächen, jede mit Begründung. ruleId: Regel oder genauer die alertRef aus dem
+  # Bericht. Steht vor den Scans, weil ZAP die Filter beim Melden anwendet. Hingenommenes bekommt eine niedrigere Stufe
+  # statt „False Positive“, damit es im Bericht sichtbar bleibt.
+  - type: alertFilter
+    parameters:
+      deleteGlobalAlerts: true
+    alertFilters:
+      # CSP mit style-src 'unsafe-inline' (server/src/http/koepfe.ts): bewusst – die Oberfläche setzt Inline-Styles
+      # (React-Attribut style, Designs). Skripte sind streng auf 'self' begrenzt, ohne 'unsafe-inline' und 'unsafe-eval';
+      # eingeschleustes CSS allein führt keinen Code aus. Bleibt als „Niedrig“ im Bericht.
+      - ruleId: 10055-6
+        newRisk: Low
+      # „Private IP Disclosure“ in den Skripten der Oberfläche und in der eingebauten Hilfe: Beispiel-Netze im
+      # Anmeldeschutz („z. B. 192.168.0.0/16 – dein Heimnetz“, Platzhalter „192.168.0.0/16, 10.0.0.0/8“) und im
+      # Administratorhandbuch (Docker-Netz 172.18.0.0/16), keine Adresse eines Rechners.
+      - ruleId: 2
+        newRisk: False Positive
+        url: .*/(assets/[^/]*\.js|hilfe/.*)
+        urlRegex: true
+        evidence: (192\.168|10\.0|172\.(1[6-9]|2[0-9]|3[01]))\.0\.0
+        evidenceRegex: true
+      # CSP der eingebauten Hilfe mit script-src 'unsafe-inline' (server/src/http/koepfe.ts, HILFE): Material for MkDocs
+      # braucht eigene Inline-Skripte. Die Seiten sind statisch aus dem Image, ohne Inhalte von Nutzern; alles andere
+      # ist eng (default-src 'self', object-src 'none', form-action 'self'). Bleibt als „Niedrig“ im Bericht.
+      - ruleId: 10055-5
+        newRisk: Low
+        url: .*/hilfe/.*
+        urlRegex: true
+      # „Sensitive Information in URL“ für den Parameter passwoerter (/api/v1/mappen): ein Schalter, ob Passwortfelder
+      # mitkommen (Wert true/false), kein Passwort. ZAP schlägt nur auf das Wort an.
+      - ruleId: 10024
+        newRisk: False Positive
+        parameter: passwoerter
+
+  - type: passiveScan-config
+    parameters:
+      maxAlertsPerRule: 10
+      scanOnlyInScope: true
+
+  # Alle Wege der öffentlichen Schnittstelle /api/v1 aus der OpenAPI-Beschreibung, je einmal mit Platzhaltern aufgerufen
+  # (auch POST, PUT, DELETE – gegen den Wegwerf-Container, die Platzhalter treffen meist nichts).
+  - type: openapi
+    parameters:
+      apiUrl: ${DMS_URL}/api/v1/openapi.json
+      targetUrl: ${DMS_URL}
+      context: ablago
+
+  - type: spider
+    parameters:
+      context: ablago
+      url: ${DMS_URL}
+      maxDuration: 3
+
+  # Die Oberfläche ist eine Single-Page-App: Erst ein Browser findet die Seiten hinter den Knöpfen.
+  - type: spiderAjax
+    parameters:
+      context: ablago
+      url: ${DMS_URL}
+      maxDuration: 6
+      browserId: firefox-headless
+      numberOfBrowsers: 2
+
+  - type: passiveScan-wait
+    parameters:
+      maxDuration: 10
+
+  - type: report
+    # Nur Ablago: Der Browser des Spiders spricht auf dem Runner auch mit fremden Hosts (Firefox), deren Antworten ZAP
+    # sonst mit in den Bericht nähme (fünfter Lauf im PR #1842).
+    contexts:
+      - ablago
+    parameters:
+      template: traditional-html
+      reportDir: /zap/wrk/bericht
+      reportFile: web-scanner.html
+      reportTitle: Ablago – Web-Scanner (ZAP Baseline)
+  - type: report
+    # Nur Ablago: Der Browser des Spiders spricht auf dem Runner auch mit fremden Hosts (Firefox), deren Antworten ZAP
+    # sonst mit in den Bericht nähme (fünfter Lauf im PR #1842).
+    contexts:
+      - ablago
+    parameters:
+      template: traditional-md
+      reportDir: /zap/wrk/bericht
+      reportFile: web-scanner.md
+      reportTitle: Ablago – Web-Scanner (ZAP Baseline)
+  - type: report
+    # Nur Ablago: Der Browser des Spiders spricht auf dem Runner auch mit fremden Hosts (Firefox), deren Antworten ZAP
+    # sonst mit in den Bericht nähme (fünfter Lauf im PR #1842).
+    contexts:
+      - ablago
+    parameters:
+      template: sarif-json
+      reportDir: /zap/wrk/bericht
+      reportFile: web-scanner.sarif
+  - type: report
+    # Nur Ablago: Der Browser des Spiders spricht auf dem Runner auch mit fremden Hosts (Firefox), deren Antworten ZAP
+    # sonst mit in den Bericht nähme (fünfter Lauf im PR #1842).
+    contexts:
+      - ablago
+    parameters:
+      template: traditional-json
+      reportDir: /zap/wrk/bericht
+      reportFile: web-scanner.json
+
+  # Ab Mittel Code 1. Ohne warnLevel: Mit ihm endete ZAP bei jedem Niedrig-Fund mit 2 (Prüfung #1842). Der Workflow
+  # prüft zusätzlich selbst im Bericht (bericht.mjs --streng).
+  - type: exitStatus
+    parameters:
+      errorLevel: Medium

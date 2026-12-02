@@ -58,6 +58,7 @@ On top of that, every build gets the short hash of the commit (`:sha-…`).
 - *Version vergeben* (`version.yml`) is the **emergency button**: it immediately assigns a number to everything collected on `main`; images, release and `:latest` follow as on Tuesdays. Without a snippet with `patch`/`minor` nothing happens.
 - *Handbuch* (`handbuch.yml`) builds by hand on `main` and republishes under `aktuell` – for instance after a disruption. The version only states which release notes *Neu in dieser Version* shows.
 - *Lockfile erzeugen* (`lockfile.yml`) can also be started by hand.
+- *Web-Scanner* (`web-scanner.yml`) checks a published `dms-komplett` by hand, `:main` by default (see [Web scanner](#web-scanner)).
 - *Release* (`release.yml`) also starts on a manually pushed tag `v*` (creates the release) and on a manually published release (only sets the text).
 
 ## Quality control: vague time statements { #qualitatskontrolle-weiche-zeitangaben }
@@ -128,6 +129,30 @@ Since version 0.306 Ablago runs on **Node.js 26** (#1473; before that 24). Node 
     ```
 
 - **Components and licences in the release text** (#1393): for a new version, `image-zusammen` creates a bill of materials with Trivy per variant and architecture and records the digests and the Node version (artifacts `bestandteile-dms`, `bestandteile-dms-komplett`). From this, `release.yml` uses `.github/werkzeuge/bestandteile.mjs` to write the section *Bestandteile und Lizenzen* in the release text and attaches the complete list as CSV, SPDX and CycloneDX; the comparison is with the CSV attached to the previous release. What Trivy can't see (web interface libraries, fonts, manual, Node.js) is added by the tool. If the `Dockerfile` adds a new package with `apk add` or a new npm dependency is added (including `devDependencies`), it needs a purpose in `.github/werkzeuge/bestandteile-wozu.json`, and the page [Composition from components](bestandteile-aufbau.md) is regenerated with `node .github/werkzeuge/bestandteile.mjs --handbuch` (otherwise the job `stil` fails, #1412). Every component carries level, origin and use; tools for development and test are only in the attachments. If the data is missing, the release still appears, with a note. For operators: [Components and licences](https://help.ablago.app/admin/aktuell/en/bestandteile/).
+
+### Web scanner before every release (dynamic analysis) { #web-scanner }
+
+Before every release, **OWASP ZAP** checks the freshly built image while it runs (#1841, workflow `web-scanner.yml`, called from `image.yml` as job `web-scanner` between `image-zusammen` and `release`).
+
+- **What it does:** ZAP in *baseline* mode via the Automation Framework (`.github/web-scanner/plan.yaml`). It requests pages and rates the responses (passive scan): security headers, cookies, error pages, content. It does not attack. Sources are the OpenAPI description of `/api/v1`, a classic spider and a browser spider for the web interface.
+- **Against what:** a throwaway container from `dms-komplett` with the new version number, reachable only on the runner. `.github/web-scanner/vorbereiten.mjs` sets it up as after the wizard (household, administrator with a random password, key, emergency sheet, examples) and switches on administration mode. The scanner gets this session and so also sees everything behind the login, including the workbench. Logging out is excluded.
+- **When red:** if a finding of level *Medium* or *High* remains, the run is red. Then there is no release, no `:latest` and no `:stabil`. The images with the version number are already in the registry, but nothing points to them. The next run on `main` catches up on the release. Findings of level *Low* and *Info* are only in the report.
+- **Not public:** findings appear only under **Security → Code scanning** (category `web-scanner`), as with the security comparison. The run only shows the count per level; there is no attachment with the report. Before the upload, request (with the scanner's session) and response per finding are removed from the SARIF; in a pull request nothing is uploaded. The run also turns red if the session is no longer valid after the scan or the browser spider found fewer than 500 URLs: then it may have run logged out.
+- **False positives:** in the plan's `alertFilter` job, each with a reason (rule id from the report, narrowed to URL or parameter). Weaknesses accepted on purpose (such as `style-src 'unsafe-inline'` and, in the built-in help, `script-src 'unsafe-inline'`) get a lower level there instead of *false positive*, so they stay visible in the report.
+- **In a pull request** the scanner only runs when the scanner itself changes (`.github/web-scanner/`, `web-scanner.yml`), then with an image built from the PR. By hand: **Actions → Web-Scanner → Run workflow**, for instance against `ghcr.io/motom001/dms-komplett:main`.
+- **ZAP version:** fixed in `.github/web-scanner/Dockerfile` (tag and digest); Dependabot raises it weekly via pull request, and the scanner then runs in the PR with the new version.
+- **Reproduce locally:** start Ablago with a fresh database (directly on the machine with `DMS_EINRICHTUNGSCODE=aus`; in a container pass the code from `/data/geheim/EINRICHTUNGSCODE` to `vorbereiten.mjs` as environment variable `DMS_EINRICHTUNGSCODE` instead), then
+
+    ```sh
+    DMS_URL=http://127.0.0.1:3000 node .github/web-scanner/vorbereiten.mjs /tmp/sitzung
+    mkdir -p /tmp/zap/bericht && chmod -R a+rwX /tmp/zap
+    sed "s|\${DMS_COOKIE}|$(cat /tmp/sitzung)|" .github/web-scanner/plan.yaml > /tmp/zap/plan.yaml
+    docker build -q -t web-scanner .github/web-scanner
+    docker run --rm --network host -v /tmp/zap:/zap/wrk:rw -e DMS_URL=http://127.0.0.1:3000 web-scanner zap.sh -cmd -autorun /zap/wrk/plan.yaml
+    ```
+
+    The report is then in `/tmp/zap/bericht/web-scanner.html`. The built-in help (`/hilfe`) only exists in the image; directly on the machine it is missing until built with `python3 docs/handbuch/werkzeuge/offline.py web/dist/hilfe` (Python packages from `docs/handbuch/requirements.txt`).
+- **Duration:** about 15 minutes (browser spider at most 6, rating at most 10).
 
 ### OpenSSF Scorecard and rules for workflows { #openssf-scorecard-und-regeln-fur-workflows }
 

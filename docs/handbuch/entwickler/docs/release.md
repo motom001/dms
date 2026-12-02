@@ -83,6 +83,7 @@ Dazu kommt bei jedem Bau der Kurz-Hash des Commits (`:sha-…`).
 - *Version vergeben* (`version.yml`) ist der **Notfall-Knopf**: vergibt sofort eine Nummer für alles, was auf `main` gesammelt ist; daraus entstehen Images, Release und `:latest` wie dienstags. Ohne Schnipsel mit `patch`/`minor` passiert nichts.
 - *Handbuch* (`handbuch.yml`) baut von Hand auf `main` und veröffentlicht neu unter `aktuell` – etwa nach einer Störung. Die Version gibt nur an, welche Release-Notizen *Neu in dieser Version* zeigt.
 - *Lockfile erzeugen* (`lockfile.yml`) lässt sich ebenfalls von Hand starten.
+- *Web-Scanner* (`web-scanner.yml`) prüft von Hand ein veröffentlichtes `dms-komplett`, vorgegeben ist `:main` (siehe [Web-Scanner](#web-scanner)).
 - *Release* (`release.yml`) startet außerdem bei einem von Hand gepushten Tag `v*` (legt das Release an) und bei einem von Hand veröffentlichten Release (setzt nur den Text).
 
 ## Qualitätskontrolle: weiche Zeitangaben
@@ -153,6 +154,30 @@ Ablago läuft seit Version 0.306 auf **Node.js 26** (#1473; vorher 24). Node 24 
     ```
 
 - **Bestandteile und Lizenzen im Release-Text** (#1393): Bei einer neuen Version erzeugt `image-zusammen` je Variante und Architektur eine Stückliste mit Trivy und hält Digests und Node-Version fest (Artefakte `bestandteile-dms`, `bestandteile-dms-komplett`). `release.yml` macht daraus mit `.github/werkzeuge/bestandteile.mjs` den Abschnitt *Bestandteile und Lizenzen* im Release-Text und hängt die vollständige Liste als CSV, SPDX und CycloneDX an; verglichen wird mit der CSV am vorigen Release. Was Trivy nicht sieht (Bibliotheken der Oberfläche, Schriften, Handbuch, Node.js), ergänzt das Werkzeug. Holt das `Dockerfile` ein neues Paket mit `apk add` oder kommt eine npm-Abhängigkeit dazu (auch `devDependencies`), braucht sie einen Zweck in `.github/werkzeuge/bestandteile-wozu.json`, und die Seite [Aufbau aus Bestandteilen](bestandteile-aufbau.md) wird mit `node .github/werkzeuge/bestandteile.mjs --handbuch` neu erzeugt (sonst schlägt der Job `stil` fehl, #1412). Jeder Bestandteil trägt Ebene, Herkunft und Einsatz; Werkzeuge für Entwicklung und Test stehen nur in den Anhängen. Fehlen die Daten, erscheint das Release trotzdem, mit Hinweis. Für Betreiber: [Bestandteile und Lizenzen](https://help.ablago.app/admin/aktuell/bestandteile/).
+
+### Web-Scanner vor jedem Release (dynamische Analyse) { #web-scanner }
+
+Vor jedem Release prüft **OWASP ZAP** das eben gebaute Image im laufenden Betrieb (#1841, Workflow `web-scanner.yml`, aus `image.yml` als Job `web-scanner` zwischen `image-zusammen` und `release`).
+
+- **Was er tut:** ZAP im *Baseline*-Modus über das Automation Framework (`.github/web-scanner/plan.yaml`). Er ruft auf und bewertet die Antworten (passiver Scan): Sicherheits-Kopfzeilen, Cookies, Fehlerseiten, Inhalte. Er greift nicht an. Quellen sind die OpenAPI-Beschreibung von `/api/v1`, ein klassischer Spider und ein Browser-Spider für die Oberfläche.
+- **Wogegen:** ein Wegwerf-Container aus `dms-komplett` mit der neuen Versionsnummer, nur auf dem Rechner des Laufs erreichbar. `.github/web-scanner/vorbereiten.mjs` richtet ihn wie nach dem Assistenten ein (Haushalt, Administratorin mit Zufallspasswort, Schlüssel, Notfallblatt, Beispiele) und schaltet den Verwaltungsmodus ein. Der Scanner bekommt diese Sitzung und sieht so auch alles hinter der Anmeldung, die Werkbank eingeschlossen. Abmelden ist ausgenommen.
+- **Wann rot:** Bleibt ein Fund der Stufe *Mittel* oder *Hoch* übrig, ist der Lauf rot. Dann gibt es kein Release, kein `:latest` und kein `:stabil`. Die Images mit der Versionsnummer liegen schon in der Registry, aber nichts zeigt auf sie. Der nächste Lauf auf `main` holt das Release nach. Funde der Stufen *Niedrig* und *Info* stehen nur im Bericht.
+- **Nicht öffentlich:** Funde stehen nur unter **Security → Code scanning** (Kategorie `web-scanner`), wie beim Sicherheitsabgleich. Am Lauf steht nur die Zahl je Stufe, einen Anhang mit dem Bericht gibt es nicht. Vor dem Hochladen fallen Anfrage (mit der Sitzung des Scanners) und Antwort je Fund aus dem SARIF weg; im Pull Request wird nichts hochgeladen. Rot wird der Lauf auch, wenn die Sitzung nach dem Scan nicht mehr gilt oder der Browser-Spider weniger als 500 Adressen fand: Dann lief er womöglich abgemeldet.
+- **Fehlalarme:** im Job `alertFilter` des Plans, jeder mit Begründung (Regel-Id aus dem Bericht, eingeschränkt auf Adresse oder Parameter). Bewusst hingenommene Schwächen (etwa `style-src 'unsafe-inline'` und in der eingebauten Hilfe `script-src 'unsafe-inline'`) bekommen dort eine niedrigere Stufe statt *Fehlalarm*, damit sie im Bericht sichtbar bleiben.
+- **Im Pull Request** läuft der Scanner nur, wenn sich der Scanner selbst ändert (`.github/web-scanner/`, `web-scanner.yml`), dann mit einem Image aus dem Stand des PR. Von Hand: **Actions → Web-Scanner → Run workflow**, etwa gegen `ghcr.io/motom001/dms-komplett:main`.
+- **ZAP-Version:** fest in `.github/web-scanner/Dockerfile` (Tag und Prüfwert); Dependabot hebt sie wöchentlich per Pull Request, der Scanner läuft dann im PR mit der neuen Version.
+- **Lokal nachstellen:** Ablago mit frischer Datenbank starten (direkt auf dem Rechner mit `DMS_EINRICHTUNGSCODE=aus`; im Container stattdessen den Code aus `/data/geheim/EINRICHTUNGSCODE` als Umgebungsvariable `DMS_EINRICHTUNGSCODE` an `vorbereiten.mjs` geben), dann
+
+    ```sh
+    DMS_URL=http://127.0.0.1:3000 node .github/web-scanner/vorbereiten.mjs /tmp/sitzung
+    mkdir -p /tmp/zap/bericht && chmod -R a+rwX /tmp/zap
+    sed "s|\${DMS_COOKIE}|$(cat /tmp/sitzung)|" .github/web-scanner/plan.yaml > /tmp/zap/plan.yaml
+    docker build -q -t web-scanner .github/web-scanner
+    docker run --rm --network host -v /tmp/zap:/zap/wrk:rw -e DMS_URL=http://127.0.0.1:3000 web-scanner zap.sh -cmd -autorun /zap/wrk/plan.yaml
+    ```
+
+    Der Bericht liegt dann in `/tmp/zap/bericht/web-scanner.html`. Die eingebaute Hilfe (`/hilfe`) gibt es nur im Image; direkt auf dem Rechner fehlt sie, bis sie mit `python3 docs/handbuch/werkzeuge/offline.py web/dist/hilfe` gebaut ist (Python-Pakete aus `docs/handbuch/requirements.txt`).
+- **Dauer:** rund 15 Minuten (Browser-Spider höchstens 6, Bewerten höchstens 10).
 
 ### OpenSSF Scorecard und Regeln für Workflows
 

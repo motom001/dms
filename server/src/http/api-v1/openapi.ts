@@ -42,7 +42,8 @@ export function openapi(version: string, serverUrl?: string): Schema {
               ...(e.parameter ?? []).map((p) => ({
                 name: p.name,
                 in: p.wo,
-                required: !!p.pflicht,
+                // Pfadparameter sind nach OpenAPI immer Pflicht (Fund des Web-Scanners, #1841).
+                required: p.wo === 'path' || !!p.pflicht,
                 description: p.beschreibung,
                 schema: { type: p.typ },
               })),
