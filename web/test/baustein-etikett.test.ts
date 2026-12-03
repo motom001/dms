@@ -110,7 +110,7 @@ describe('Baustein Zahl (#1287)', () => {
 
   it('Platzhalter (#1878): „…“ leise wie eine Menge, Screenreader „wird gezählt“, ohne laufende Ansage', () => {
     const html = zeichne(h(ZahlWarte));
-    assert.match(html, /^<span class="zahl menge warte" data-zahl="warte" title="Wird gerade neu gezählt">/);
+    assert.match(html, /^<span class="zahl menge warte" data-zahl="warte" title="Wird gerade gezählt">/);
     assert.match(html, /<span aria-hidden="true">(<span class="punkt">\.<\/span>){3}<\/span>/);
     assert.match(html, /<span class="sr">wird gezählt<\/span>/);
     assert.doesNotMatch(html, /aria-live|role="status"/);
@@ -149,6 +149,11 @@ describe('Baustein Kachel (#1271)', () => {
     assert.doesNotMatch(leise, /<svg/);
   });
   it('lädt: „…“', () => {
-    assert.match(k({ wert: null }), /class="wert laedt">…</);
+    // #1878: dieselben Punkte und derselbe Screenreader-Text wie der Platzhalter der Zahl.
+    const laedt = k({ wert: null });
+    assert.match(
+      laedt,
+      /class="wert laedt" title="Wird gerade gezählt"><span aria-hidden="true">(<span class="punkt">\.<\/span>){3}<\/span><span class="sr">wird gezählt<\/span>/,
+    );
   });
 });

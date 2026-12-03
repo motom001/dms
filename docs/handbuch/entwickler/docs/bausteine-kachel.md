@@ -29,7 +29,7 @@ Für die Person heißt das: **Blaue Zahl** – so viele sind es, ein Klick führ
 | mit Zahl | `wert` | Zahl groß in `--akzent`, darunter leise `unter` |
 | leer und erledigt | `wert={0}`, `leer`, `leerGut` | grün mit Haken und dem Satz aus `leer` |
 | leer ohne Erfolg | `wert={0}`, `leer` | Satz aus `leer` leise |
-| lädt | `wert={null}` | „…“ leise |
+| lädt oder wird gezählt | `wert={null}` | „…“ leise, dieselben Punkte wie beim [Baustein Zahl](bausteine-zahl.md#zustaende), Screenreader „wird gezählt“ |
 | Text | `wert` als Text (Datum, Version) | wie eine Zahl |
 | Maus darüber | – | Rand `--akzent` |
 | Tastaturfokus | – | Ring 2 px in `--akzent` mit Abstand |
@@ -61,7 +61,7 @@ import { Kachel, Kacheln } from '../bausteine';
 | --- | --- |
 | `to` | Ziel der Kachel |
 | `titel` | Titel oben (auch mit Symbol) |
-| `wert` | Zahl (im Gebietsschema geschrieben) oder kurzer Text (Datum, Version); `null` = lädt noch, „…“ |
+| `wert` | Zahl (im Gebietsschema geschrieben) oder kurzer Text (Datum, Version); `null` = lädt oder wird nach einer eigenen Änderung gezählt, „…“ |
 | `leer`, `leerGut` | Text statt der 0; mit `leerGut` grün mit Haken – nur, wenn leer „erledigt“ heißt (Zu erledigen, Neue Post) |
 | `unter`, `zusatz` | leise Zeilen darunter; `unter` fehlt bei 0 mit `leer` |
 | `name`, `anker` | `data-kachel` (fester Schlüssel, #421) und `data-anker` (Rundgänge) |

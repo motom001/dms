@@ -55,12 +55,21 @@ export function Zahl({ wert, art = 'menge', beschriftung, title }: ZahlProps) {
 export function ZahlWarte() {
   return (
     <span className={`${s.zahl} ${s.menge} ${s.warte}`} data-zahl="warte" title={t('oberflaeche.zahl.wird-gezaehlt-titel')}>
+      <WartePunkte />
+    </span>
+  );
+}
+
+/** Die Punkte samt Text für Screenreader – auch in der Kachel (#1878: gleiche Sache, gleicher Platzhalter). */
+export function WartePunkte() {
+  return (
+    <>
       <span aria-hidden="true">
         <span className={s.punkt}>.</span>
         <span className={s.punkt}>.</span>
         <span className={s.punkt}>.</span>
       </span>
       <span className={s.sr}>{t('oberflaeche.zahl.wird-gezaehlt')}</span>
-    </span>
+    </>
   );
 }

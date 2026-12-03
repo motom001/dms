@@ -47,7 +47,7 @@ Für die Person heißt das: **Fett** – hier wartet etwas auf dich. **Grau** �
 
 Gibt es einen Text, ist die sichtbare Zahl `aria-hidden` und vorgelesen wird der Text: `beschriftung` (z. B. „1 – Hinweis in Automatisierungen“), bei `wartet` ohne Angabe „{anzahl} warten auf dich“. Sonst wird die Zahl selbst vorgelesen. So hängt „wartet“ nicht nur an der Schriftstärke und die Warnung nicht nur an der Farbe.
 
-Der Platzhalter `ZahlWarte` liest „wird gezählt“ mit dem Eintrag vor (Tooltip „Wird gerade neu gezählt“), ohne laufende Ansage (`aria-live`). Die Punkte stehen die erste Sekunde still – meist ist die Zahl dann schon da – und bewegen sich danach langsam, damit es nicht wie ein Fehler wirkt. Bei „Bewegung reduzieren“ im System bleiben sie still.
+Der Platzhalter `ZahlWarte` liest „wird gezählt“ mit dem Eintrag vor (Tooltip „Wird gerade gezählt“), ohne laufende Ansage (`aria-live`). Die [Kachel](bausteine-kachel.md) zeigt dieselben Punkte (`WartePunkte`). Die Punkte stehen die erste Sekunde still – meist ist die Zahl dann schon da – und bewegen sich danach langsam, damit es nicht wie ein Fehler wirkt. Bei „Bewegung reduzieren“ im System bleiben sie still.
 
 **Geprüft wird das** im Rauchtest „Navigation: Zahlen ruhig“ (`web/rauchtest/bereiche/ruhige-werkbank.mjs`): keine Warnung in der Navigation der Ablage, „0“ bei leerer Neuer Post, axe hell und dunkel. Die frühere globale Klasse `.zaehler` (gelbe Pille für alles) gibt es nicht mehr.
 

@@ -47,7 +47,7 @@ For the person this means: **bold** – something is waiting for you here. **Gre
 
 If there is a text, the visible number is `aria-hidden` and the text is read instead: `beschriftung` (e.g. “1 – note in automations”), for `wartet` without one “{anzahl} waiting for you”. Otherwise the number itself is read. So “waiting” doesn't depend on the font weight alone, and the warning not on the colour alone.
 
-The placeholder `ZahlWarte` reads “being counted” with the entry (tooltip “Being counted again”), without a live announcement (`aria-live`). The dots stay still for the first second – usually the number is there by then – and then move slowly so it does not look like an error. With “reduce motion” in the system they stay still.
+The placeholder `ZahlWarte` reads “being counted” with the entry (tooltip “Being counted”), without a live announcement (`aria-live`). The [tile](bausteine-kachel.md) shows the same dots (`WartePunkte`). The dots stay still for the first second – usually the number is there by then – and then move slowly so it does not look like an error. With “reduce motion” in the system they stay still.
 
 **Checked** in the smoke test “Navigation: Zahlen ruhig” (`web/rauchtest/bereiche/ruhige-werkbank.mjs`): no warning in the filing navigation, “0” for empty new post, axe light and dark. The former global class `.zaehler` (yellow pill for everything) no longer exists.
 
