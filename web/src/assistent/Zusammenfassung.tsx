@@ -173,6 +173,12 @@ function ZfOptional({ s }: { s: Sammlung }) {
       </dd>
       <dt>{t('einrichtung.optional.beispiele.titel')}</dt>
       <dd>{s.optional.beispielablage ? t('einrichtung.zf.beispielablage') : t('einrichtung.zf.nein')}</dd>
+      {s.optional.hilfeOnline && (
+        <>
+          <dt>{t('einrichtung.zf.hilfe-online')}</dt>
+          <dd>{t('einrichtung.zf.hilfe-online.an')}</dd>
+        </>
+      )}
       <dt>{t('einrichtung.optional.notfall.titel')}</dt>
       <dd>
         {s.optional.notfallkontakte?.length ? (

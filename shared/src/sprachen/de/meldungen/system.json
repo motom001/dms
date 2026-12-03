@@ -123,6 +123,7 @@
   "wartung.ablago-automatisch": "Ablago (automatisch)",
   "wartung.alle-jetzt-abmelden-von": "„Alle jetzt abmelden“ von {email}",
   "einrichtungsdatei.beruflich": "Die Ablage wird auch beruflich genutzt (Merkmal „beruflich genutzt“, Vorgabe nein): Mappentypen zeigen dann ihre beruflichen Felder und Abschnitte, die Werkbank startet mit der Stufe „Selbständig“.",
+  "einrichtungsdatei.hilfe-online": "„Hilfe online öffnen“ (Vorgabe nein): Die Hilfe öffnet sich auf help.ablago.app statt der eingebauten Hilfe. Der Browser lädt sie aus dem Internet; der Anbieter der Seite (GitHub Pages) sieht dabei die IP-Adresse.",
   "einrichtungsdatei.nutzung": "Wofür Ablago genutzt wird: privat, beruflich oder beides. Beruflich und beides setzen das Merkmal „beruflich genutzt“ und wählen im Assistenten passende Pakete vor; fehlt die Angabe, fragt der Assistent.",
   "einrichtungsdatei.organisation": "Deine Organisation (nur bei beruflich und beides): Name Pflicht, Anschrift, E-Mail und Telefon freiwillig. „Jetzt einrichten“ legt sie mit dem Paket Basis als eigene Organisation an.",
   "einrichtungsdatei.werkbank": "Stufe der Werkbank für die ganze Installation (Einsteiger, Haushalt, Selbständig, Betrieb, Alles). Fehlt sie, gilt die Vorgabe zur Nutzung: beruflich Selbständig, sonst Einsteiger.",

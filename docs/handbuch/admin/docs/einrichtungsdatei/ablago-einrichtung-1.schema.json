@@ -262,6 +262,10 @@
           "type": "boolean",
           "description": "Die Ablage wird auch beruflich genutzt (Merkmal „beruflich genutzt“, Vorgabe nein): Mappentypen zeigen dann ihre beruflichen Felder und Abschnitte, die Werkbank startet mit der Stufe „Selbständig“."
         },
+        "hilfe-online": {
+          "type": "boolean",
+          "description": "„Hilfe online öffnen“ (Vorgabe nein): Die Hilfe öffnet sich auf help.ablago.app statt der eingebauten Hilfe. Der Browser lädt sie aus dem Internet; der Anbieter der Seite (GitHub Pages) sieht dabei die IP-Adresse."
+        },
         "e-mail": {
           "type": "object",
           "additionalProperties": false,

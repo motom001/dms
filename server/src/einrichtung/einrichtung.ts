@@ -75,6 +75,23 @@ function nutzungAus(n: unknown, beruflich: unknown): { nutzung?: Nutzung; berufl
   return istNutzung(n) ? { nutzung: n, beruflich: beruflichBei(n) } : { beruflich: ja(beruflich) };
 }
 
+/** Paketliste aus der Oberfläche: höchstens 100, nur gültige Kennungen und Automatisierungen mit ja/nein. */
+function paketeAus(v: unknown): Einrichtungsplan['pakete'] {
+  if (!Array.isArray(v)) return null;
+  return v.slice(0, 100).flatMap((p) => {
+    const q = (p ?? {}) as Record<string, unknown>;
+    const id = text(q.id, 64);
+    if (!/^[a-z0-9][a-z0-9-]*$/.test(id)) return [];
+    const auto =
+      q.automatisierungen && typeof q.automatisierungen === 'object'
+        ? Object.entries(q.automatisierungen as Record<string, unknown>).filter(
+            ([k, w]) => /^[a-z0-9][a-z0-9_-]{0,63}$/.test(k) && typeof w === 'boolean',
+          )
+        : [];
+    return [{ id, beispiele: ja(q.beispiele), automatisierungen: Object.fromEntries(auto) as Record<string, boolean> }];
+  });
+}
+
 /** Ein Plan aus der Oberfläche (JSON) in fester Form; Unbekanntes fällt weg, Passwörter nur als Verweis. */
 export function planAusEingabe(x: unknown): Einrichtungsplan {
   const o = (x ?? {}) as Record<string, unknown>;
@@ -106,25 +123,13 @@ export function planAusEingabe(x: unknown): Einrichtungsplan {
         : null,
     ablage: text(o.ablage, 100).replace(/\s+/g, ' '),
     konto: { name: text(ko.name, 100), email: text(ko.email, 254), ...verweis(ko.passwort) },
-    pakete: Array.isArray(o.pakete)
-      ? o.pakete.slice(0, 100).flatMap((p) => {
-          const q = (p ?? {}) as Record<string, unknown>;
-          const id = text(q.id, 64);
-          if (!/^[a-z0-9][a-z0-9-]*$/.test(id)) return [];
-          const auto =
-            q.automatisierungen && typeof q.automatisierungen === 'object'
-              ? Object.entries(q.automatisierungen as Record<string, unknown>).filter(
-                  ([k, v]) => /^[a-z0-9][a-z0-9_-]{0,63}$/.test(k) && typeof v === 'boolean',
-                )
-              : [];
-          return [{ id, beispiele: ja(q.beispiele), automatisierungen: Object.fromEntries(auto) as Record<string, boolean> }];
-        })
-      : null,
+    pakete: paketeAus(o.pakete),
     optional: {
       adresse: text(op.adresse) || null,
       bundesland: typeof op.bundesland === 'string' && op.bundesland in BUNDESLAENDER ? op.bundesland : null,
       beispiele: ja(op.beispiele),
       ...(beruflich ? { beruflich: true } : {}),
+      ...(ja(op.hilfeOnline) ? { hilfeOnline: true } : {}),
       mail:
         m && typeof m === 'object'
           ? {
