@@ -66,7 +66,8 @@ function MailOriginal({ x, herunterladen }: { x: Dokument; herunterladen: boolea
   ];
   return (
     <article className="mailansicht" aria-label={t('ablage.dokumente.mail.ansicht', { name: x.name })}>
-      <h3>{m.betreff || t('ablage.dokumente.mail.ohne-betreff')}</h3>
+      {/* Keine Überschrift: Die Ansicht steht unter verschiedenen Ebenen (Liste, Übernehmen) – axe heading-order. */}
+      <p className="mailansicht-betreff">{m.betreff || t('ablage.dokumente.mail.ohne-betreff')}</p>
       <dl className="dok-ueber">
         {kopf
           .filter(([, w]) => w)
@@ -82,8 +83,8 @@ function MailOriginal({ x, herunterladen }: { x: Dokument; herunterladen: boolea
       </div>
       {m.gekuerzt && <p className="leise klein">{t('ablage.dokumente.mail.gekuerzt')}</p>}
       {m.anhaenge.length > 0 && (
-        <section>
-          <h4>{t('ablage.dokumente.mail.anhaenge', { anzahl: m.anhaenge.length })}</h4>
+        <section aria-label={t('ablage.dokumente.mail.anhaenge', { anzahl: m.anhaenge.length })}>
+          <p className="mailansicht-anhaenge">{t('ablage.dokumente.mail.anhaenge', { anzahl: m.anhaenge.length })}</p>
           <ul>
             {m.anhaenge.map((a, i) => (
               <li key={i}>

@@ -188,7 +188,8 @@ th[aria-sort] .spaltenknopf .pfeil { opacity: 1; }
 }
 /* Lese-Ansicht einer E-Mail unter „Original“ (#1322): nur Text, Zeilenumbrüche wie in der Mail. */
 .mailansicht { padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; background: var(--flaeche); }
-.mailansicht h3, .mailansicht h4 { margin: 0; overflow-wrap: anywhere; }
+.mailansicht-betreff, .mailansicht-anhaenge { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+.mailansicht-betreff { font-size: 1.1em; }
 .mailansicht .dok-ueber { padding: 0; background: none; border-top: 0; }
 .mailansicht-text { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.5; border-top: 1px solid var(--linie); padding-top: 10px; }
 .mailansicht-text:focus-visible { outline: 2px solid var(--akzent); outline-offset: 2px; }
