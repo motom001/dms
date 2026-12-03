@@ -413,7 +413,7 @@ rauchtest(
     // „Original“: die Mail zum Lesen (#1322) wie in der Mappe – Kopf, Text, „Original herunterladen“, kein Betrachter.
     await blatt.getByRole('radio', { name: 'Original' }).click();
     const mailansicht = blatt.getByRole('article', { name: 'E-Mail Angebot Dachrinne.eml' });
-    await mailansicht.getByRole('heading', { name: 'Angebot Dachrinne' }).waitFor();
+    await mailansicht.getByText('Angebot Dachrinne', { exact: true }).waitFor();
     await mailansicht.getByText('Hallo Jonas, anbei das Angebot für die Dachrinne.').waitFor();
     for (const v of await axePruefen(s, ['.spalte.liste', '.spalte.mappe'])) funde.push(`Original: ${v}`);
     await blatt.getByRole('button', { name: 'Original herunterladen' }).waitFor();

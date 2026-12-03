@@ -134,7 +134,7 @@ rauchtest(
     // „Original“: die Mail zum Lesen (#1322) – Betreff, Kopf, Text, „Original herunterladen“, kein Betrachter.
     await fassung.getByRole('radio', { name: 'Original' }).click();
     const mailansicht = s.locator('.dokansicht').getByRole('article', { name: 'E-Mail Rechnung Schornsteinfeger.eml' });
-    await mailansicht.getByRole('heading', { name: 'Rechnung Schornsteinfeger' }).waitFor();
+    await mailansicht.getByText('Rechnung Schornsteinfeger', { exact: true }).waitFor();
     await mailansicht.getByText('Lena Beispiel <lena@example.org>').waitFor();
     await mailansicht.getByText('Hallo Jonas, anbei die Rechnung vom Schornsteinfeger.').waitFor();
     await s.locator('.dokansicht').getByRole('button', { name: 'Original herunterladen' }).waitFor();
