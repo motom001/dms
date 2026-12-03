@@ -9,7 +9,7 @@ import { t, tn } from './sprache';
 import { nachDemLaden, nimmDatei, ladeDatei } from './assistent/datei';
 import { Rahmen, Sammelassistent, SprachSchritt, unterbrochenerLauf, VOR, zurSprache, type Leiste } from './assistent/Schritte';
 import { setzeStand, useAssistent } from './assistent/stand';
-import { useNeuLadenBeiNeuerVersion } from './erreichbar';
+import { erreichbarkeit, useNeuLadenBeiNeuerVersion } from './erreichbar';
 import { Feld, Knopf } from './bausteine';
 
 /**
@@ -408,6 +408,8 @@ function DatenbankSchritt({ status, weiter }: { status: KontoStatus; weiter: () 
               gesperrt={s.sendet}
               onClick={() =>
                 void tu(async () => {
+                  // Geplanter Neustart (#1747): Die Seite zeigt „Ablago startet“, danach kein grünes „Wieder erreichbar“.
+                  erreichbarkeit.geplanterNeustart();
                   await einrichtungApi.einrichtungDbUebernehmen(a);
                   setStartet(true);
                   await warteBisGestartet();

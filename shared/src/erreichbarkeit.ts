@@ -48,6 +48,8 @@ export interface Umgebung {
 export const ZURUECK_MS = 8000;
 /** Beim Zurückkehren ins Fenster höchstens so oft nachsehen, ob ein neuer Stand läuft. */
 export const PRUEF_ABSTAND_MS = 60_000;
+/** So lange nach der Ankündigung gilt ein Ausfall als geplanter Neustart (#1747). */
+export const GEPLANT_MS = 5 * 60_000;
 /** 2, 4, 8, 16, 30, 30 … Sekunden. */
 export const wartezeit = (versuch: number) => Math.min(30_000, 2000 * 2 ** versuch);
 
@@ -77,6 +79,7 @@ export class Erreichbarkeit {
   private timer: unknown = null;
   private laeuft: Promise<void> | null = null;
   private zuletzt = Number.NEGATIVE_INFINITY;
+  private geplantBis = Number.NEGATIVE_INFINITY;
   private hoerer = new Set<() => void>();
 
   constructor(
@@ -139,6 +142,15 @@ export class Erreichbarkeit {
     if (this.z.stufe === 'weg' || this.u.jetzt() - this.zuletzt >= PRUEF_ABSTAND_MS) void this.pruefe();
   }
 
+  /**
+   * Ablago startet gleich planmäßig neu (#1747), etwa nach „Übernehmen und weiter“ bei der Datenbank in der Einrichtung.
+   * Die Seite sagt dann selbst, dass Ablago startet; ein grünes „Wieder erreichbar“ danach sähe nach einer Störung aus.
+   * Gilt für das nächste Zurückkommen innerhalb von GEPLANT_MS, danach wieder wie gewohnt.
+   */
+  geplanterNeustart() {
+    this.geplantBis = this.u.jetzt() + GEPLANT_MS;
+  }
+
   /** „Wieder erreichbar“ ausblenden. */
   schliessen() {
     if (this.z.stufe !== 'zurueck') return;
@@ -174,6 +186,13 @@ export class Erreichbarkeit {
     if (this.z.stufe !== 'weg') return;
     this.stoppe();
     this.versuch = 0;
+    const geplant = this.u.jetzt() <= this.geplantBis;
+    this.geplantBis = Number.NEGATIVE_INFINITY;
+    if (geplant) {
+      this.setze({ stufe: 'ok', naechsterVersuch: null, datenbank: false });
+      this.wiederDa();
+      return;
+    }
     this.setze({ stufe: 'zurueck', naechsterVersuch: null, datenbank: false });
     this.wiederDa();
     this.timer = this.u.spaeter(() => {
