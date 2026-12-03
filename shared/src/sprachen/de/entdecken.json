@@ -174,6 +174,7 @@
   "tipp.meintest-auch-bei-treffern": "„Meintest du …?“ kann die Suche auch vorschlagen, wenn sie schon etwas gefunden hat. Das stellst du unter Pakete → „Text aus PDF und Texterkennung“ ein.",
   "tipp.mitgeliefert-umzug": "„Suche und Volltext“ und „Neue PDFs automatisch verkleinern“ stehen jetzt unter Pakete → Von Ablago mitgeliefert.",
   "tipp.ablago-system": "Mit einem Schlüssel „Betriebszustand“ zeigt Home Assistant neue Versionen, die Sicherung und Warnungen von Ablago. Wie das geht, steht im Handbuch.",
+  "tipp.auskunftsanfrage-melden": "Anfragen nach Art. 15 DSGVO kommen oft am Telefon an: Mit der Karte „Auskunftsanfrage melden“ läuft die Frist ab dem Eingang, und die Mappe sieht den Stand.",
   "ziel-zeigen.leiste": "Ziel zeigen: Klicke auf eine hervorgehobene Stelle – ihr Anker kommt in die Datei. Esc bricht ab.",
   "ziel-zeigen.abbrechen": "Abbrechen",
   "hinweis.rundgang": "Neu hier? Ein kurzer Rundgang zeigt dir, was du hier einstellen kannst.",
@@ -207,6 +208,8 @@
   "rundgang.eigene-ansicht.speichern.ort": "Die Knöpfe stehen unten am Formular.",
   "tipp.trefferquote": "Wie oft passen Ablagos Vorschläge beim Zuordnen von Post? Das siehst du unter Pakete → „Text aus PDF und Texterkennung“ → Trefferquote.",
   "tipp.selbsttest": "Wie gut erkennt Ablago deine Post? Der Selbsttest unter Pakete → „Text aus PDF und Texterkennung“ misst es an deinen eigenen Mappen.",
+  "tipp.mail-original": "Eine abgelegte E-Mail liest du direkt in Ablago: Unter „Original“ stehen Absender, Text und Anhänge – ohne Herunterladen.",
+  "tipp.klingt-aehnlich": "Du kennst einen Namen nur vom Hören? Die Suche nach „Meier“ findet auch „Mayer“ und „Meyer“.",
   "tipp.archivfassungen-neu": "Nach einem Update des Pakets PDF/A erstellt „Archivfassungen neu erstellen“ unter Werkbank → Wartung die vorhandenen neu – ohne neue Texterkennung.",
   "tipp.auskunft-benutzer": "Fragt ein Benutzer – auch ein ehemaliger – nach seinen Daten? Am Benutzer unter Werkbank → Benutzer stellt „Auskunft erstellen …“ sein Konto zusammen."
 }

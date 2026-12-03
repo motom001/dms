@@ -440,6 +440,8 @@
   "dienst.das-passwort-fuer-die": "Das Passwort für die ZIP-Datei braucht mindestens {AUSKUNFT_PASSWORT_MIN} Zeichen.",
   "dienst.auskunft-nach-art-15": "Auskunft nach Art. 15 DSGVO erstellt: {mappen} {wert}, {dokumente} {wert2}",
   "dienst.auskunft-nach-art-15-2": "Auskunft nach Art. 15 DSGVO an {wert} bis {datumText} (Anfrage vom {datumText2})",
+  "dienst.auskunft-kanal": " – eingegangen über: {kanal}",
+  "dienst.auskunft-zurueckgezogen": "Anfrage zurückgezogen: {text}",
   "dienst.auskunft-heruntergeladen": "Auskunft heruntergeladen",
   "dienst.auskunft-geloescht": "Auskunft gelöscht",
   "dienst.der-e-mail-versand-2": "Der E-Mail-Versand ist nicht eingerichtet (Werkbank → E-Mail und Adresse). Nutze den Abruf-Link oder gib die Datei selbst weiter.",

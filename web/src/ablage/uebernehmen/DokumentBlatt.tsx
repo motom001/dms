@@ -2,8 +2,8 @@ import { useEffect, useState, type PointerEvent as ReactPointerEvent } from 'rea
 import type { Dokument } from '../../../../shared/src/model';
 import type { Bereich, SchwaerzSeite } from '../../../../shared/src/schwaerzen';
 import { wegfallendeSeiten, type Leerseiten } from '../../../../shared/src/leerseiten';
-import { dokumentUrl, schwaerzBildUrl } from '../../api/dokumente';
-import { Knopf, Umschalter } from '../../bausteine';
+import { schwaerzBildUrl } from '../../api/dokumente';
+import { Umschalter } from '../../bausteine';
 import { Hilfe } from '../../Hilfe';
 import { t } from '../../sprache';
 import { Symbol } from '../../Symbol';
@@ -13,6 +13,7 @@ import { GrosseSeiteMarke, grosseSeite, MitLeerseiten } from '../Leerseiten';
 import { klebenderKopf, SeiteFigur, SeitenSprung, useSeitenlage, type Seitenlage } from '../Seitenbetrachter';
 import { BereichFlaeche, BereichKnopf, BereichZeilen, type BereichLage } from './bereich';
 import type { Woerter } from './hilfen';
+import { OhneBrowseransicht } from '../dokumente/MailOriginal';
 
 /**
  * Ein Dokument in der Mitte: Seitenbilder mit Rahmen und markierbarem Text. Kopf wie in der Mappe (#1211, #1217):
@@ -95,7 +96,7 @@ export function DokumentBlatt({
           {ansicht.pdf ? <iframe src={ansicht.url} title={x.name} /> : <img src={ansicht.url} alt={x.name} />}
         </div>
       ) : (
-        <NichtAnzeigbar x={x} herunterladen={herunterladen} />
+        <OhneBrowseransicht x={x} herunterladen={herunterladen} />
       )}
     </article>
   );
@@ -161,25 +162,6 @@ function DokKopf({
           aria-label={t('ablage.dokumente.in-neuem-tab-oeffnen-2', { name: x.name })}>
           {t('ablage.dokumente.in-neuem-tab')} <Symbol name="extern" />
         </a>
-      )}
-    </div>
-  );
-}
-
-/** Original, das der Browser nicht zeigt (#946, #1211, z. B. eine E-Mail): ein Satz und „Original herunterladen“. */
-function NichtAnzeigbar({ x, herunterladen }: { x: Dokument; herunterladen: boolean }) {
-  const endung = /\.([^.]{1,8})$/.exec(x.name)?.[1]?.toLowerCase();
-  return (
-    <div className="dokansicht-leer">
-      <p>{endung ? t('ablage.dokumente.original-nicht-anzeigbar', { endung }) : t('ablage.dokumente.original-nicht-anzeigbar-ohne')}</p>
-      {herunterladen && (
-        <Knopf
-          symbol="herunterladen"
-          onClick={() => {
-            location.assign(dokumentUrl(x.id, true));
-          }}>
-          {t('ablage.dokumente.original-herunterladen')}
-        </Knopf>
       )}
     </div>
   );

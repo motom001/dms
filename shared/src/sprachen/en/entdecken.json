@@ -174,6 +174,7 @@
   "tipp.meintest-auch-bei-treffern": "The search can suggest “Did you mean …?” even when it has already found something. You set this under Packages → “Text from PDF and text recognition”.",
   "tipp.mitgeliefert-umzug": "“Search and full text” and “Shrink new PDFs automatically” are now under Packages → Included with Ablago.",
   "tipp.ablago-system": "With a “system status” key, Home Assistant shows new versions, the backup and warnings of Ablago. The manual explains how.",
+  "tipp.auskunftsanfrage-melden": "GDPR access requests often arrive by phone: with the card “Report access request” the deadline runs from receipt, and the folder shows the status.",
   "ziel-zeigen.leiste": "Show target: click a highlighted place – its anchor goes into the file. Esc cancels.",
   "ziel-zeigen.abbrechen": "Cancel",
   "hinweis.rundgang": "New here? A short tour shows you what you can set up here.",
@@ -207,6 +208,8 @@
   "rundgang.eigene-ansicht.speichern.ort": "The buttons are at the bottom of the form.",
   "tipp.trefferquote": "How often do Ablago's suggestions fit when you assign mail? See Packages → “Text from PDF and text recognition” → Hit rate.",
   "tipp.selbsttest": "How well does Ablago recognise your mail? The self-test under Packages → “Text from PDF and text recognition” measures it on your own folders.",
+  "tipp.mail-original": "You can read a filed email right in Ablago: “Original” shows sender, text and attachments – no download needed.",
+  "tipp.klingt-aehnlich": "Only know a name from hearing it? Searching for “Meier” also finds “Mayer” and “Meyer”.",
   "tipp.archivfassungen-neu": "After a PDF/A package update, “Recreate archive versions” under Workbench → Maintenance recreates existing ones – without new text recognition.",
   "tipp.auskunft-benutzer": "Is a user – even a former one – asking for their data? “Create access copy …” at the user under Workbench → Users puts their account together."
 }

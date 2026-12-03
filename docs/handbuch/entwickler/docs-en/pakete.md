@@ -311,6 +311,23 @@ The format is described by the JSON schemas in the registry: [`schema/manifest.s
           nur_wenn: spaeter
     ```
 
+    **Report access request** (dms #669, Then card `auskunft`): reports a GDPR access request (Art. 15) to Workbench → Data protection requests. `was` is `melden` (default) or `zurueckziehen`, `person` the reference field with the person concerned, `eingang` a date field (empty = today), `kanal` any field (its value appears in the task). Ablago creates the response deadline (received + 1 month) on the person as a task for the administrators – at most one open one per reporting folder; `zurueckziehen` closes it as long as there is no access report for the person yet. Only the status comes back: When card `auskunft.zustand` (on the reporting folder, with `typ`) and the placeholder `{auskunft_zustand}` – a package never sees content of the report and needs no code for it. Packages using it require `dms: ">=<version>"` – the changelog names the version under #669. Example (dms-registry #107):
+
+    ```yaml
+    - schluessel: anfrage_melden
+      name: Report access request
+      eingeschaltet: true
+      wenn: { art: mappe.angelegt, typ: auskunftsersuchen }
+      dann:
+        - { art: auskunft, was: melden, person: person, eingang: eingang, kanal: kanal }
+    - schluessel: zustand_uebernehmen
+      name: Take over the status
+      eingeschaltet: true
+      wenn: { art: auskunft.zustand, typ: auskunftsersuchen }
+      dann:
+        - { art: feld, werte: { zustand: "{auskunft_zustand}" } }
+    ```
+
 - **Dependencies** (`abhaengigkeiten: { <package>: "<range>" }`): packages that must be installed beforehand. When installing, missing dependencies come along in the same process – since Ablago 0.151.0 (#405) also those **with code**: the administration sees the permissions of all packages on one page and confirms them once; every package keeps its own service account and its own permissions. An update that changes the permissions needs a new confirmation as before.
 - **Add-ons** (`ergaenzt`, dms #405, from 0.151.0): a package that extends another – for instance an additional language for text recognition – says so with `ergaenzt`. The extended package must also be under `abhaengigkeiten`. The installation shows add-ons as **ticks below the extended package** (on first installation, in the setup assistant, from a bundle file and later on the installed package), grouped by `gruppe` – without a group under "Add-ons". The group is a short question without a question mark (at most 40 characters); Ablago adds "?". Every add-on stays a package of its own with its own version and its own update. Older Ablago ignore the field; a package doesn't need a higher `dms` for it. Without `ergaenzt` a dependent package only appears as a normal package in the list.
 
