@@ -2,7 +2,9 @@
  * Wartung (#960: aus routen.ts): Nummernkreise, Datenpflege (Nummern, Absender, Formate, Volltext, Vorschaubilder) und
  * Wartungsmodus.
  */
-import { ok, b, ich } from '../http/routen-hilfen';
+import { ok, b, ich, verlangeFrisch } from '../http/routen-hilfen';
+import { archivNeuAuswahl } from '../dokumente';
+import { t } from '../sprache/sprache';
 import type { RoutenKontext } from '../http/routen-kontext';
 import type { Route } from '../http/routen-typen';
 
@@ -117,6 +119,39 @@ export function wartungRouten(k: RoutenKontext): Route[] {
       zugang: 'admin',
       handler: async (a) =>
         ok(await dienst.auftraege.angemeldet(dienst.volltexte.volltextNeu((b(a) as { umfang?: unknown }).umfang, ich(a).email)), 202),
+    },
+    // „Archivfassungen neu erstellen“ (#1165): erst Anzahl, Versionen und Paket für die Rückfrage, dann mit frischer
+    // Anmeldung als Auftrag mit Fortschritt (abbrechbar). Keine neue Texterkennung.
+    {
+      methode: 'GET',
+      pfad: '/api/werkbank/wartung/archiv-neu',
+      zugang: 'admin',
+      handler: async (a) => {
+        const r = await dienst.dokumentArchiv.archivNeuKandidaten(archivNeuAuswahl(a.query));
+        return ok({ anzahl: r.dokumente.length, versionen: r.versionen, paket: r.paket });
+      },
+    },
+    {
+      methode: 'POST',
+      pfad: '/api/werkbank/wartung/archiv-neu',
+      zugang: 'admin',
+      handler: async (a) => {
+        verlangeFrisch(konten, a, 'archivfassungen-neu');
+        const auswahl = archivNeuAuswahl(b(a));
+        const von = ich(a).email;
+        return ok(
+          await dienst.auftraege.angemeldet(
+            dienst.auftraege.starte(
+              'archiv-neu',
+              t('pakete.archiv.neu.titel'),
+              (fortschritt, signal) => dienst.dokumentArchiv.archivNeu(auswahl, { fortschritt, signal, von }),
+              [{ key: 'dokumente', name: t('pakete.archiv.neu.phase'), einheit: t('pakete.archiv.neu.einheit') }],
+              { abbrechbar: true },
+            ),
+          ),
+          202,
+        );
+      },
     },
     {
       methode: 'POST',

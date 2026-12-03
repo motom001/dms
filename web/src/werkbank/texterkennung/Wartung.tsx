@@ -14,6 +14,7 @@ import { fortschrittText } from '../../../../shared/src/auftrag';
 import { t as tx, t } from '../../sprache';
 import type { TexterkennungZustand } from './zustand';
 import { PauseHinweis, Warteschlange, zahl } from './teile';
+import { ArchivNeu } from './ArchivNeu';
 
 /* ---------- Wartungsoperationen ---------- */
 
@@ -24,6 +25,7 @@ export function WartungPanel({ t: eintrag, wartungAn, abschnitt }: { t: Texterke
         <p className="leise">{t('werkbank.texterkennung.arbeiten-am-ganzen-bestand')}</p>
       </Kopf>
       <VolltextNeu t={eintrag} wartungAn={wartungAn} />
+      <ArchivNeu />
       <VorschauNachholen />
       <DateienPruefen />
       <NummernNachtragen />

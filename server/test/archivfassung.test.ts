@@ -35,7 +35,8 @@ import { pruefeZugang, routen, type Anfrage, type Route } from '../src/http/rout
 import { Texterkennung, type Engine } from '../src/volltext/texterkennung';
 import { vollexport } from '../src/export/vollexport';
 import { setzePaketEinstellungen } from '../src/pakete/index';
-import { SCHRIFT_NEU_JE_LAUF } from '../src/dokumente';
+import { archivNeuAuswahl, SCHRIFT_NEU_JE_LAUF } from '../src/dokumente';
+import { Fachfehler } from '../src/grundlagen/fehler';
 import { ersatzDateien, probePdf } from '../src/dateien/ersatzschriften';
 import { schmaleEinsPdf } from './hilfen-ersatzbreiten';
 
@@ -1153,5 +1154,60 @@ describe('Archivfassung (#1697): einmalig neu erzeugen, wenn Ersatzschriften bre
     assert.deepEqual(bilder, [schmal]);
     assert.ok(await x.einstellungen.lies('schrift_breiten_nachlauf'));
     assert.equal(await x.d.dokumentArchiv.breitenNachlauf({ pruefe: async () => true, pauseMs: 0 }), null);
+  });
+});
+
+describe('Archivfassungen neu erstellen (#1165): Werkbank → Wartung', () => {
+  it('Auswahl alle / vor einem Tag / Paketversion, gedrosselt neu angefordert, alte bleibt bis zum Ersatz, Grund in der Historie', async () => {
+    const x = await aufbau();
+    const a = await x.hoch('rechnung.pdf', probePdf());
+    await x.hoch('leer.pdf', await pdf({}));
+    await warte(async () => (await x.offen()).length === 2);
+    await x.laeufer();
+    const shaA = (await x.dok(a)).sha256;
+    const alt = x.ablage.fassungen.get(shaA)!.info.erstellt;
+    const version = x.ablage.fassungen.get(shaA)!.info.paket!.version;
+    const k = await x.d.dokumentArchiv.archivNeuKandidaten();
+    assert.equal(k.dokumente.length, 2);
+    assert.deepEqual(k.versionen, [version]);
+    assert.equal(k.paket?.name, 'PDF/A');
+    assert.equal((await x.d.dokumentArchiv.archivNeuKandidaten({ vor: '2000-01-01' })).dokumente.length, 0);
+    assert.equal((await x.d.dokumentArchiv.archivNeuKandidaten({ vor: '2999-01-01' })).dokumente.length, 2);
+    assert.equal((await x.d.dokumentArchiv.archivNeuKandidaten({ version: '0.0.0-nie' })).dokumente.length, 0);
+    assert.equal((await x.d.dokumentArchiv.archivNeuKandidaten({ version })).dokumente.length, 2);
+    // Anfordern: je Datei ein Ereignis mit neu; Fortschritt bis 2 von 2.
+    const schritte: string[] = [];
+    const r = await x.d.dokumentArchiv.archivNeu({}, { pauseMs: 0, fortschritt: (f, g) => schritte.push(`${f}/${g}`) });
+    assert.deepEqual(r, { dokumente: 2, gemeldet: 2, abgebrochen: false });
+    assert.deepEqual(schritte, ['0/2', '1/2', '2/2']);
+    const e = await x.offen();
+    assert.equal(e.length, 2);
+    assert.ok(e.every((y) => y.daten.neu === true));
+    // Bis das Paket liefert, bleibt die bisherige Archivfassung.
+    assert.equal(x.ablage.fassungen.get(shaA)!.info.erstellt, alt);
+    await x.laeufer();
+    assert.notEqual(x.ablage.fassungen.get(shaA)!.info.erstellt, alt);
+    const h = await x.d.mappenHistorie.historie(x.m.id);
+    assert.ok(
+      h.some((y) => y.art === 'archivfassung' && /^Archivfassung neu erzeugt \(Werkbank → Wartung\)/.test(String(y.daten?.text))),
+      JSON.stringify(h.map((y) => y.daten?.text)),
+    );
+    // Abgebrochen: nichts mehr angefordert.
+    const stopp = new AbortController();
+    stopp.abort();
+    assert.deepEqual(await x.d.dokumentArchiv.archivNeu({}, { pauseMs: 0, signal: stopp.signal }), {
+      dokumente: 2,
+      gemeldet: 0,
+      abgebrochen: true,
+    });
+  });
+
+  it('ohne Paket: keine Kandidaten-Angabe zum Paket, Anfordern abgelehnt; Auswahl aus der Anfrage geprüft', async () => {
+    const x = await aufbau({ mitPaket: false });
+    assert.equal((await x.d.dokumentArchiv.archivNeuKandidaten()).paket, null);
+    await assert.rejects(x.d.dokumentArchiv.archivNeu({}, { pauseMs: 0 }), (e: unknown) => e instanceof Fachfehler && e.status === 409);
+    assert.deepEqual(archivNeuAuswahl({ vor: '2026-12-01', version: '1.3.0' }), { vor: '2026-12-01', version: '1.3.0' });
+    assert.deepEqual(archivNeuAuswahl({ vor: 'gestern', version: 'x'.repeat(41) }), {});
+    assert.deepEqual(archivNeuAuswahl(null), {});
   });
 });
