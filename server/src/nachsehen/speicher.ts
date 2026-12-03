@@ -5,7 +5,7 @@
 import type { NachsehenEintrag } from '../../../shared/src/nachsehen';
 
 /** Was `liste` filtert. `vor`: nur Einträge älter als dieser (Zeit, dann Id) – zum seitenweisen Lesen (#1784). */
-export interface NachsehFilter {
+interface NachsehFilter {
   offen?: boolean;
   mappe?: string;
   aufgabe?: string;
