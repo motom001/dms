@@ -4,8 +4,7 @@ import { describe, it } from 'node:test';
 import { NACHSEHEN_SEITE, type NachsehenEintrag } from '../../shared/src/nachsehen';
 import type { KatalogEreignis } from '../../shared/src/ereignisse';
 import type { Mappentyp, MappenBezug } from '../../shared/src/model';
-import { Nachsehen, NACHSEHEN_SEITEN, type NachsehenAnschluss } from '../src/nachsehen/nachsehen';
-import { speicherNachsehen } from '../src/nachsehen/speicher';
+import { Nachsehen, NACHSEHEN_SEITEN, speicherNachsehen, type NachsehenAnschluss } from '../src/nachsehen';
 
 /**
  * „Zum Nachsehen“ (#1784): Einträge gehen beim endgültigen Löschen mit, die Grenze gilt nach dem Rechtefilter, und
@@ -107,7 +106,7 @@ const url = process.env.TEST_DATABASE_URL;
 describe('Zum Nachsehen in PostgreSQL (#1784)', { skip: !url && 'TEST_DATABASE_URL fehlt' }, () => {
   it('seitenweise mit „vor“, Filter „aufgabe“, endgültig gelöscht zu Mappe und Post – nur im eigenen Haushalt', async () => {
     const { eigeneDatenbank } = await import('./hilfe-db');
-    const { pgNachsehen } = await import('../src/nachsehen/pg');
+    const { pgNachsehen } = await import('../src/nachsehen');
     const db = await eigeneDatenbank('nachsehen', { jeTest: true });
     const [H, ANDERER] = [randomUUID(), randomUUID()];
     await db.sql`INSERT INTO haushalte (id, name) VALUES (${H}, 'Test'), (${ANDERER}, 'Anderer')`;
