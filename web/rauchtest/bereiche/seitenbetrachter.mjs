@@ -104,6 +104,8 @@ rauchtest(
       }
       assert.deepEqual(funde, [], `axe meldet Verstöße:\n${funde.join('\n')}`);
     } finally {
+      // Erst die Seite verlassen: Sonst lädt sie nach dem Löschen noch die Vorschau nach und bekommt 404.
+      await s.goto('about:blank');
       await api('DELETE', `/api/mappen/${brief.id}?grund=nicht_noetig`, { cookie });
     }
   },
@@ -201,6 +203,8 @@ rauchtest(
       );
       assert.ok(!anfragen.some((p) => p.endsWith('/wortpositionen')), 'Mappe lädt keine Wortpositionen');
     } finally {
+      // Erst die Seite verlassen: Sonst lädt sie nach dem Löschen noch die Vorschau nach und bekommt 404.
+      await s.goto('about:blank');
       await api('DELETE', `/api/mappen/${mappe.id}?grund=nicht_noetig`, { cookie });
     }
     // Übernehmen in breiter Spalte: Seite füllt ihre Fläche, die Wörter zum Markieren liegen auf dem Bild.
@@ -224,6 +228,8 @@ rauchtest(
       });
       assert.equal(aussen, 0, 'Wörter zum Markieren liegen außerhalb des Seitenbilds');
     } finally {
+      // Erst die Seite verlassen: Sonst lädt sie nach dem Löschen noch die Vorschau nach und bekommt 404.
+      await s.goto('about:blank');
       await api('DELETE', `/api/mappen/${brief.id}?grund=nicht_noetig`, { cookie });
     }
   },
@@ -248,6 +254,8 @@ rauchtest(
       assert.deepEqual(funde, [], `Zu kleine Tippflächen am Handy:\n${funde.join('\n')}`);
       await keineWaagerechteRolle(s);
     } finally {
+      // Erst die Seite verlassen: Sonst lädt sie nach dem Löschen noch die Vorschau nach und bekommt 404.
+      await s.goto('about:blank');
       await api('DELETE', `/api/mappen/${brief.id}?grund=nicht_noetig`, { cookie });
     }
   },
