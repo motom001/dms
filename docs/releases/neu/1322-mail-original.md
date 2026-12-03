@@ -7,3 +7,5 @@ art: minor
 ## Behoben
 
 - **Post aus reinen HTML-Mails ohne Text** (#1322): Kam eine Mail nur als HTML mit eingebetteten Bildern oder Anhängen, blieb der Text der Post leer. Jetzt steht er da.
+
+- **Textbereinigung robuster** (#1322): Sehr lange Zeilen in Mails und im Volltext werden jetzt gleichmäßig schnell bereinigt.

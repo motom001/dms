@@ -73,6 +73,18 @@ describe('E-Mail lesen (#1322)', () => {
     assert.match(m.text, /Hallo Jonas/);
     assert.doesNotMatch(m.text, /<|alert|pixel\.gif/);
   });
+  it('Textbereinigung bleibt bei langen Zeilen schnell', async () => {
+    const lang = [' '.repeat(80_000) + 'x', '[http://a.a'.repeat(30_000), 'Ende'].join('\r\n');
+    for (const lies of [mailAnsicht, liesMail]) {
+      const start = performance.now();
+      const m = await lies(Buffer.from(`From: lena@example.org\r\nSubject: Lang\r\n\r\n${lang}\r\n`));
+      assert.ok(performance.now() - start < 1500, `${lies.name}: ${Math.round(performance.now() - start)} ms`);
+      assert.ok(m.text.length > 100_000);
+    }
+    // Leerzeichen vor dem Zeilenende fallen weg, Bild-Adressen auch – wie bisher.
+    const m = await mailAnsicht(Buffer.from('From: lena@example.org\r\n\r\nHallo   \r\n[https://example.org/logo.png?x=1] Gruß\r\n'));
+    assert.equal(m.text, 'Hallo\n Gruß');
+  });
   it('ohne Betreff, Datum und Text; sehr langer Text wird gekürzt', async () => {
     const leer = await mailAnsicht(Buffer.from('From: lena@example.org\r\n\r\n'));
     assert.deepEqual([leer.betreff, leer.datum, leer.text, leer.an], ['', null, '', []]);

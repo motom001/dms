@@ -197,7 +197,7 @@ export type Engine = (
 const sauber = (t: string) =>
   t
     .replace(/\r/g, '')
-    .replace(/[ \t]+\n/g, '\n')
+    .replace(/(?<![ \t])[ \t]+\n/g, '\n')
     .replace(/\n{3,}/g, '\n\n')
     .trim();
 /** Seite mit nennenswertem Text (sonst: gescannt). */

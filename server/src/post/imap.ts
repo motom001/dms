@@ -102,9 +102,9 @@ export const liesMail: MailLeser = async (quelle) => {
           .text ?? '')
       : '');
   const text = roh
-    .replace(/\[https?:\/\/[^\]\s]*\.(gif|png|jpe?g|webp|svg|bmp)(\?[^\]\s]*)?\]/gi, '')
+    .replace(/\[https?:\/\/[^\]\s]{0,512}\.(gif|png|jpe?g|webp|svg|bmp)(\?[^\]\s]{0,512})?\]/gi, '')
     .replace(/\r/g, '')
-    .replace(/[ \t]+\n/g, '\n')
+    .replace(/(?<![ \t])[ \t]+\n/g, '\n')
     .replace(/\n{3,}/g, '\n\n')
     .trim();
   return {

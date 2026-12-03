@@ -15,9 +15,9 @@ const adressen = (a: AddressObject | AddressObject[] | undefined): string[] =>
 /** Bild-Adressen (Logos, Zählpixel) aus dem umgewandelten Text entfernen – wie beim Abholen aus dem Postfach. */
 const bereinige = (text: string) =>
   text
-    .replace(/\[https?:\/\/[^\]\s]*\.(gif|png|jpe?g|webp|svg|bmp)(\?[^\]\s]*)?\]/gi, '')
+    .replace(/\[https?:\/\/[^\]\s]{0,512}\.(gif|png|jpe?g|webp|svg|bmp)(\?[^\]\s]{0,512})?\]/gi, '')
     .replace(/\r/g, '')
-    .replace(/[ \t]+\n/g, '\n')
+    .replace(/(?<![ \t])[ \t]+\n/g, '\n')
     .replace(/\n{3,}/g, '\n\n')
     .trim();
 
