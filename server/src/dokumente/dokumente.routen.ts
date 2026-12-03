@@ -7,6 +7,7 @@ import { MAX_DATEIGROESSE } from '../../../shared/src/model';
 import { mailTyp } from '../../../shared/src/archivfassung';
 
 import { Fachfehler } from '../grundlagen/fehler';
+import { MAIL_ANSICHT_MAX } from '../grundlagen/grenzen';
 import { t } from '../sprache/sprache';
 
 import { L, ok, ich, privatZwischenspeichern } from '../http/routen-hilfen';
@@ -17,9 +18,6 @@ import { dokumenteVolltextRouten } from './dokumente-volltext.routen';
 import { dokumenteVersionenRouten } from './dokumente-versionen.routen';
 import { dokumentePdfRouten } from './dokumente-pdf.routen';
 import { mailAnsicht } from './mailansicht';
-
-/** Größere Mails zeigt die Lese-Ansicht nicht (#1322); dann bleibt „Original herunterladen“. */
-const MAIL_ANSICHT_MAX = 50 * 1024 * 1024;
 
 export function dokumenteRouten(k: RoutenKontext): Route[] {
   return [
