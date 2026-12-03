@@ -151,6 +151,7 @@ export const OHNE_FOLGEN = new Set<string>([
   'holeAufgabe',
   'aufgabenVon',
   'aufgabenVonMappen',
+  'aufgabenDurch',
   'offeneAufgaben',
   'erledigteAufgaben',
   'fristAufgaben',
@@ -167,6 +168,7 @@ export const OHNE_FOLGEN = new Set<string>([
   'holeNotiz',
   'historie',
   'historieVon',
+  'historieDurch',
   'letzterAbruf',
   // schreiben, ohne Folgen für die Zahlen
   'legeEreignisseAn',

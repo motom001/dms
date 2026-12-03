@@ -207,5 +207,6 @@
   "rundgang.eigene-ansicht.speichern.ort": "Die Knöpfe stehen unten am Formular.",
   "tipp.trefferquote": "Wie oft passen Ablagos Vorschläge beim Zuordnen von Post? Das siehst du unter Pakete → „Text aus PDF und Texterkennung“ → Trefferquote.",
   "tipp.selbsttest": "Wie gut erkennt Ablago deine Post? Der Selbsttest unter Pakete → „Text aus PDF und Texterkennung“ misst es an deinen eigenen Mappen.",
-  "tipp.archivfassungen-neu": "Nach einem Update des Pakets PDF/A erstellt „Archivfassungen neu erstellen“ unter Werkbank → Wartung die vorhandenen neu – ohne neue Texterkennung."
+  "tipp.archivfassungen-neu": "Nach einem Update des Pakets PDF/A erstellt „Archivfassungen neu erstellen“ unter Werkbank → Wartung die vorhandenen neu – ohne neue Texterkennung.",
+  "tipp.auskunft-benutzer": "Fragt ein Benutzer – auch ein ehemaliger – nach seinen Daten? Am Benutzer unter Werkbank → Benutzer stellt „Auskunft erstellen …“ sein Konto zusammen."
 }

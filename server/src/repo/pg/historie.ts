@@ -71,6 +71,13 @@ export function pgHistorie(k: PgKontext) {
         await sql`SELECT * FROM historie WHERE haushalt_id = ${haushaltId} AND art = ${art} ORDER BY zeit DESC, id DESC LIMIT ${max}`
       ).map(alsHistorie);
     },
+    async historieDurch(benutzerId, max) {
+      if (!istUuid(benutzerId)) return [];
+      return (
+        await sql`SELECT id, mappe_id, benutzer_id, art, zeit FROM historie WHERE haushalt_id = ${haushaltId} AND benutzer_id = ${benutzerId}
+        ORDER BY zeit DESC, id DESC LIMIT ${max}`
+      ).map(alsHistorie);
+    },
     async historieAufraeumen(vor) {
       const r = await sql`
         DELETE FROM historie WHERE haushalt_id = ${haushaltId} AND mappe_id IN (

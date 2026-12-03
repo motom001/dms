@@ -54,6 +54,15 @@ export function pgAufgaben(k: PgKontext) {
         await sql`SELECT * FROM aufgaben WHERE haushalt_id = ${haushaltId} AND mappe_id = ANY(${gueltig}::uuid[]) ORDER BY mappe_id, erledigt IS NOT NULL, erstellt DESC, id`
       ).map(alsAufgabe);
     },
+    async aufgabenDurch(benutzerId) {
+      if (!istUuid(benutzerId)) return [];
+      return (
+        await sql`
+        SELECT a.*, m.typ_id FROM aufgaben a JOIN mappen m ON m.id = a.mappe_id
+        WHERE a.haushalt_id = ${haushaltId} AND (a.empfaenger_id = ${benutzerId} OR a.erstellt_von = ${benutzerId} OR a.erledigt_von = ${benutzerId})
+        ORDER BY a.erstellt DESC, a.id`
+      ).map(alsAufgabe);
+    },
     async offeneAufgaben(f = {}) {
       const wer = f.benutzerId
         ? sql`AND (a.empfaenger_id = ${istUuid(f.benutzerId) ? f.benutzerId : null}::uuid ${f.admin ? sql`OR a.empfaenger_id IS NULL` : sql``})`

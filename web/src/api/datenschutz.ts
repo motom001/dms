@@ -9,6 +9,7 @@ import type {
   AuskunftLink,
   AuskunftStand,
   AuskunftVorschau,
+  BenutzerAuskunftVorschau,
   Datenschutz,
 } from '../../../shared/src/auskunft';
 import { anfrage } from './anfrage';
@@ -57,6 +58,11 @@ export const datenschutzApi = {
     empfaenger: string;
     anmerkung: string;
   }) => anfrage<Auftrag>('POST', '/api/werkbank/auskunft', e),
+  /** Auskunft für Benutzer (#471): Vorschau als Zahlen, dann der Auftrag. */
+  benutzerAuskunftVorschau: (id: string) =>
+    anfrage<BenutzerAuskunftVorschau>('POST', `/api/werkbank/auskunft/benutzer/${encodeURIComponent(id)}/vorschau`),
+  benutzerAuskunftStarten: (id: string, e: { geprueft: boolean; passwort: string; empfaenger: string; anmerkung: string }) =>
+    anfrage<Auftrag>('POST', `/api/werkbank/auskunft/benutzer/${encodeURIComponent(id)}`, e),
   auskunftFrist: (e: { mappeId: string; eingang: string }) => anfrage<Aufgabe>('POST', '/api/werkbank/auskunft/frist', e),
   auskunftLoeschen: (id: string) => anfrage<null>('DELETE', `/api/werkbank/auskunft/${id}`),
 };

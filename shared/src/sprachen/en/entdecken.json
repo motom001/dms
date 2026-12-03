@@ -207,5 +207,6 @@
   "rundgang.eigene-ansicht.speichern.ort": "The buttons are at the bottom of the form.",
   "tipp.trefferquote": "How often do Ablago's suggestions fit when you assign mail? See Packages → “Text from PDF and text recognition” → Hit rate.",
   "tipp.selbsttest": "How well does Ablago recognise your mail? The self-test under Packages → “Text from PDF and text recognition” measures it on your own folders.",
-  "tipp.archivfassungen-neu": "After a PDF/A package update, “Recreate archive versions” under Workbench → Maintenance recreates existing ones – without new text recognition."
+  "tipp.archivfassungen-neu": "After a PDF/A package update, “Recreate archive versions” under Workbench → Maintenance recreates existing ones – without new text recognition.",
+  "tipp.auskunft-benutzer": "Is a user – even a former one – asking for their data? “Create access copy …” at the user under Workbench → Users puts their account together."
 }

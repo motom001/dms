@@ -8,6 +8,7 @@
 import { createHash, randomUUID } from 'node:crypto';
 import type { AufgabenVertretung } from '../aufgaben';
 import type { AuskunftDaten } from './auskunft';
+import { kontoAuskunft, kontoVorschau, type KontoAngaben } from './benutzer-auskunft';
 import { dateiname, type DokumentArchivfassung, type DokumenteDienst, type DokumentUmwandlung, erkenneAnzeigbar } from '../dokumente';
 import type { EreignisseDienst } from '../ereignisse/index';
 import { Fachfehler } from '../grundlagen/fehler';
@@ -33,6 +34,7 @@ import {
   type AuskunftStand,
   auskunftVerzeichnis,
   type AuskunftVorschau,
+  type BenutzerAuskunftVorschau,
   auswahlProbleme as auskunftProbleme,
   type Datenschutz,
   FRIST_SCHLUESSEL,
@@ -451,6 +453,116 @@ export class DatenschutzDienst {
         };
       }),
     };
+  }
+
+  /**
+   * Auskunft für Benutzer (#471), klar getrennt von der über Mappen: das Konto (aus den Konten, `k`) und was in der
+   * Ablage an der Person hängt – die Benutzer-Mappe mit ihren Dokumenten, Notizen und ihrer Historie, Aufgaben,
+   * Favoriten und Tätigkeiten ohne Inhalte fremder Mappen. Ohne `x` nur die Vorschau; mit `x` auch die Daten der ZIP.
+   */
+  async benutzerAuskunft(
+    k: KontoAngaben,
+    e: unknown,
+    x?: { mandant: string; version: string },
+  ): Promise<{ vorschau: BenutzerAuskunftVorschau; daten: AuskunftDaten | null }> {
+    const o = (e ?? {}) as Record<string, unknown>;
+    const b = k.benutzer;
+    const sys = await this.kern.system();
+    const alleTypen = new Map((await this.repo.listeTypen()).map((ty) => [ty.id, ty] as const));
+    const konto = await kontoAuskunft(this.repo, alleTypen, k);
+    const roh = await this.repo.holeMappe(b.id);
+    const m = roh?.typId === sys.benutzer.id ? roh : undefined;
+    const [dokumente, notizen, historie] = m
+      ? await Promise.all([this.repo.dokumenteVon([m.id]), this.repo.notizenVon([m.id]), this.repo.historieVon([m.id])])
+      : [[], [], []];
+    const hist = historie.filter((h) => h.art !== 'auskunft');
+    const vorschau = kontoVorschau(konto, b, {
+      vorhanden: !!m,
+      dokumente: dokumente.length,
+      notizen: notizen.length,
+      historie: hist.length,
+    });
+    if (!x) return { vorschau, daten: null };
+    if (o.geprueft !== true) throw new Fachfehler(422, t('meldungen.dienst.bitte-bestaetige-dass-du'));
+    const passwort = typeof o.passwort === 'string' && o.passwort ? o.passwort : null;
+    if (passwort && passwort.length < AUSKUNFT_PASSWORT_MIN)
+      throw new Fachfehler(422, t('meldungen.dienst.das-passwort-fuer-die', { AUSKUNFT_PASSWORT_MIN }));
+    const typ = sys.benutzer;
+    const felder = typ.felder.filter((f) => f.typ !== 'passwort');
+    const { berechtigungen: _b, stempel: _s, darfAnlegen: _d, ...rest } = typ;
+    const typen = m ? [{ ...rest, felder } as Mappentyp] : [];
+    const mappen = m
+      ? [
+          {
+            ...m,
+            werte: Object.fromEntries(
+              Object.entries(m.werte).filter(([key, v]) => !istVerschluesselt(v) && felder.some((f) => f.key === key)),
+            ),
+          },
+        ]
+      : [];
+    const ziele = mappen.flatMap((mp) => [...verweiseVon(typ, mp.werte).map((v) => v.zielId), mp.erstelltVon, mp.geaendertVon]);
+    const bezuege = await this.repo.bezuege([...new Set(ziele.filter((v): v is string => !!v))]);
+    const titel = Object.fromEntries([...bezuege].map(([id, bz]) => [id, bz.titel]));
+    const ds = await this.datenschutzFuerUnterlagen();
+    const voll = this.vollexportQuelle({
+      mandant: x.mandant,
+      version: x.version,
+      benutzer: async () => ({ benutzer: [], vertretungen: [] }),
+      designs: async () => [],
+      protokoll: () => [],
+    });
+    const quelle: ExportQuelle = {
+      ...voll,
+      typen: async () => typen,
+      sichten: async () => [],
+      nummernkreise: async () => [],
+      pakete: async () => [],
+      mappen: async (typId) => mappen.filter((mp) => mp.typId === typId),
+      papierkorb: async () => [],
+      papierkorbDokumente: async () => [],
+      loeschprotokoll: undefined,
+      synonyme: undefined,
+      automatisierungen: undefined,
+      fassungen: undefined,
+      notfallkontakte: undefined,
+      dokumente: async () => dokumente,
+      versionen: async () => [],
+      fassung: undefined,
+      archivfassung: undefined,
+      notizen: async () => notizen,
+      aufgaben: async () => [],
+      ablaeufe: async () => [],
+      favoriten: async () => [],
+      historie: async () => hist,
+      passwort: () => null,
+    };
+    const daten: AuskunftDaten = {
+      titel,
+      start: { id: b.id, titel: b.name || b.email, typ: typ.name },
+      datenschutz: ds,
+      quelle,
+      mappen,
+      typen,
+      kanaele: {},
+      passwort,
+      erwaehnungen: [],
+      anzahl: {
+        mappen: mappen.length,
+        dokumente: dokumente.length,
+        bytes: dokumente.reduce((sum, d) => sum + d.groesse, 0),
+        notizen: notizen.length,
+        historie: hist.length,
+        ohneNotizen: 0,
+        erwaehnungen: 0,
+      },
+      gruende: [],
+      empfaenger: typeof o.empfaenger === 'string' ? o.empfaenger.trim().slice(0, 2000) : ds.empfaenger,
+      anmerkung: typeof o.anmerkung === 'string' ? o.anmerkung.trim().slice(0, 2000) : '',
+      aufbewahrung: [],
+      konto,
+    };
+    return { vorschau, daten };
   }
 
   /** Nachweis (#396): Historie des Betroffenen und Protokoll – nur Zahlen, keine Inhalte. */

@@ -85,12 +85,19 @@ Ablago gives you tools. These points stay with you as the controller:
 
 ### Access for a user { #auskunft-an-einen-benutzer }
 
-A family member or someone from the business who has an account in Ablago wants to know what is stored about them.
+A family member or someone from the business who has or had an account in Ablago wants to know what is stored about them.
 
-1. **Let them export it themselves:** under **My account → My data** (click your name at the top right) they get everything they may read – folders with documents, their tasks, reminders, favourites and their bin, their user account without password ([Export my data](export.md#meine-daten-exportieren)). This only works if you have switched on the personal export under **Workbench → Full export** – **it is off by default**. If you leave it off, you put the information together yourself: from a [full export](export.md) as for former users (step 3) or as an [access copy as for a person who isn't a user](#auskunft-an-eine-person-die-kein-benutzer-ist).
-2. **You add what is missing:** folders about them that they may not read (e.g. a personnel file), and entries in the [log](fehlersuche.md#protokoll) (sign-ins, errors). If they are also recorded as a person – for instance as a folder *Employee* –, give access for that [as for a person who isn't a user](#auskunft-an-eine-person-die-kein-benutzer-ist).
-3. **Former users** can no longer sign in and so can't export themselves. Then take the details from a [full export](export.md): the user account under `struktur/`, their entries in `daten/historie.jsonl` and the folders concerning them.
-4. **Deadline:** answer within one month (Art. 12(3) GDPR).
+1. **Create an access copy for a user:** at the user under **Workbench → Users** (at the top, **Create access copy …**) or under **Workbench → Data protection requests → + Access request → Access copy for a user**. This also works for **deactivated** users – they can no longer sign in and so can't export themselves.
+2. **See what goes in:** Ablago shows it as numbers – the user's folder with its documents, notes and history, sign-ins, passkeys and API keys, tasks and favourites, and their **activities** (what they did in which folder and when).
+3. **Create and deliver:** preferably with a password, then via [retrieval link or email](#auskunft-zustellen) like any access copy. The record is in the user's history.
+4. **You add what is missing:** folders about them, such as a personnel file or a folder *Employee* – for those, also give access [as for a person who isn't a user](#auskunft-an-eine-person-die-kein-benutzer-ist) –, and entries in the [log](fehlersuche.md#protokoll) (sign-ins, errors).
+5. **Deadline:** answer within one month (Art. 12(3) GDPR).
+
+**What goes in:** `Konto.html` with profile, administration rights, absence, two-factor sign-in (only "on" or "off"), passkeys and API keys (only name and times), signed-in devices, locks on the account, times an administrator acted as them, tasks to and from them, favourites and a summary of activities. Every single activity is in `Taetigkeiten.csv`, everything machine-readable in `konto.json`.
+
+**What never goes in:** password, keys, codes and other secrets – and contents of other people's folders. Tasks, favourites and activities only show the kind of folder with its number (e.g. "Invoice R-2026-0042"), never its title. The text of a task is included – read it before delivering.
+
+If an active user only wants their folders, they can export them under **My account → My data** ([Export my data](export.md#meine-daten-exportieren)), provided you have switched on the personal export under **Workbench → Full export** – **it is off by default**.
 
 ### Access for a person who isn't a user { #auskunft-an-eine-person-die-kein-benutzer-ist }
 

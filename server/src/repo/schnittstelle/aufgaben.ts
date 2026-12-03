@@ -33,6 +33,8 @@ export interface RepoAufgaben {
   aufgabenVon(mappeId: string): Promise<Aufgabe[]>;
   /** Aufgaben mehrerer Mappen (#367), je Mappe wie `aufgabenVon`. */
   aufgabenVonMappen(mappeIds: string[]): Promise<Aufgabe[]>;
+  /** Auskunft für Benutzer (#471): Aufgaben an diese Person oder von ihr angelegt bzw. erledigt, mit Typ der Mappe; neueste zuerst. */
+  aufgabenDurch(benutzerId: string): Promise<Aufgabe[]>;
   /** Offene Aufgaben: alle, oder die eines Benutzers (mit admin auch die der Administratoren). */
   offeneAufgaben(f?: { benutzerId?: string; admin?: boolean; mappeIds?: string[] }): Promise<Aufgabe[]>;
   /** Erledigte Aufgaben (Werkbank), neueste zuerst. */
@@ -117,6 +119,11 @@ export interface RepoAufgaben {
   aufgeloesteIn(ids: string[]): Promise<Map<string, { ziel: string; zielTyp: string }>>;
   /** Alle Einträge einer Art, neueste zuerst (#668: Verzeichnis der Auskünfte). */
   historieArt(art: Historienart, max: number): Promise<Historieneintrag[]>;
+  /**
+   * Auskunft für Benutzer (#471): was diese Person getan hat – Mappe, Zeitpunkt und Art, neueste zuerst, höchstens `max`.
+   * Ohne Daten der Einträge (`daten` bleibt leer): Inhalte von Mappen anderer gehören nicht in ihre Auskunft.
+   */
+  historieDurch(benutzerId: string, max: number): Promise<Historieneintrag[]>;
   /** Löscht die Historie von Mappen, die vor diesem Zeitpunkt endgültig gelöscht wurden. */
   historieAufraeumen(vor: string): Promise<number>;
 }
