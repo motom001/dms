@@ -1,4 +1,4 @@
-import { feldLabel } from '../../../shared/src/beschriftung';
+import { feldLabel, wertZuOption } from '../../../shared/src/beschriftung';
 import { istAufruf, istBetrieb, type DannKarte, type PaketKarte } from '../../../shared/src/automatisierung';
 import { formatiere, tagVon, type AufgabenAnlass, type Feld } from '../../../shared/src/model';
 import { heuteIn, verschiebe } from '../../../shared/src/sichten';
@@ -38,9 +38,16 @@ import './automatisierung-auskunft';
  */
 const uebersetzer2 = uebersetzer({ automatisierung: texte });
 
-/** Wert für ein Feld: Text mit Platzhaltern, Datum auch relativ zu heute; alles andere unverändert. */
+/**
+ * Wert für ein Feld: Text mit Platzhaltern, Datum auch relativ zu heute; eine Auswahl mit Platzhalter (#669, z. B.
+ * `{auskunft_zustand}`) gefüllt und auf die Option abgebildet, deren Wert oder Beschriftung passt; alles andere unverändert.
+ */
 async function wertFuer(f: Feld, roh: unknown, c: KartenKontext): Promise<unknown> {
   if (typeof roh !== 'string') return roh;
+  if (f.typ === 'auswahl' && roh.includes('{')) {
+    const v = (await c.fuelle(roh)).trim();
+    return wertZuOption(f, v) ?? v;
+  }
   if (f.typ === 'datum') {
     const m = /^heute\s*([+-])\s*(\d{1,4})$/.exec(roh.trim()) ?? (roh.trim() === 'heute' ? ['', '+', '0'] : null);
     return m ? verschiebe(heuteIn(), (m[1] === '-' ? -1 : 1) * Number(m[2])) : roh;

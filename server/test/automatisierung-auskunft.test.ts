@@ -36,7 +36,14 @@ async function aufbau() {
       { key: 'person', label: 'Person', typ: 'referenz', zielTyp: person.id },
       { key: 'eingang', label: 'Eingang', typ: 'datum' },
       { key: 'kanal', label: 'Kanal', typ: 'auswahl', optionen: ['Telefon', 'E-Mail', 'Brief'] },
-      { key: 'zustand', label: 'Zustand', typ: 'text' },
+      // Auswahl (#669): Der Platzhalter füllt die Option, deren Wert oder Beschriftung passt.
+      {
+        key: 'zustand',
+        label: 'Zustand',
+        typ: 'auswahl',
+        optionen: ['angefragt', 'Auskunft erstellt', 'zugestellt', 'abgerufen', 'Auskunft gelöscht', 'erledigt', 'zurückgezogen'],
+        beschriftungen: { en: { optionen: { 'Auskunft erstellt': 'access report created' } } },
+      },
     ],
   });
   const motor = new Automatisierungen({ dienst: d, repo: speicherAutomatisierungRepo() });

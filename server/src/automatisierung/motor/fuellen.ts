@@ -167,6 +167,11 @@ export abstract class AutomatisierungFuellen extends AutomatisierungUebernehmen 
         if (w.verdeckt) verdeckt.add(k);
       }
     ausDemEreignis(c.art, daten, fest);
+    // Zustand einer Auskunft (#669) gehört zur Mappe: ohne Leserecht an ihr „(nicht sichtbar)“.
+    if (!mappeSichtbar && fest.auskunft_zustand) {
+      fest.auskunft_zustand = versteckt;
+      verdeckt.add('auskunft_zustand');
+    }
     let verborgen = 0;
     // Post (#1042): {absender} und {fuer} gelten bis 1.0.0 als {von} und {an} (uebergaenge.ts).
     const alias = typ?.system === 'post';

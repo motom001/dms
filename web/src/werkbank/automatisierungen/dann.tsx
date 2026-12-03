@@ -106,7 +106,7 @@ function FeldKarte({
             <li key={key} className="bedingungszeile">
               <strong>{f ? feldLabel(f) : key}</strong>
               <Feld beschriftung={f ? feldLabel(f) : key} beschriftungVerbergen>
-                {f?.typ === 'auswahl' ? (
+                {f?.typ === 'auswahl' && !String(v ?? '').includes('{') ? (
                   <select value={String(v ?? '')} onChange={(x) => setze({ ...karte, werte: { ...karte.werte, [key]: x.target.value } })}>
                     <option value="">–</option>
                     {(f.optionen ?? []).map((o) => (

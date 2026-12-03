@@ -106,12 +106,12 @@ export class AuskunftAnfragen {
   async zurueckziehen(anfrage: string, von: string, trocken = false): Promise<{ erledigt: number; bleibt: number }> {
     const offen = (await this.kern.repo.offeneAufgaben({})).filter((a) => istAnfrageVon(a, anfrage));
     if (!offen.length) return { erledigt: 0, bleibt: 0 };
-    const historie = await this.kern.repo.historieArt('auskunft', 2000);
     let erledigt = 0,
       bleibt = 0;
     for (const a of offen) {
-      const beantwortet = historie.some(
-        (h) => h.mappeId === a.mappeId && h.zeit >= a.erstellt && zustandAusHistorie(h.daten as Record<string, unknown>) !== null,
+      // Je Person alle Einträge zur Auskunft seit der Anfrage – ohne Obergrenze über alle Personen.
+      const beantwortet = (await this.kern.repo.historie(a.mappeId, { arten: ['auskunft'] })).some(
+        (h) => h.zeit >= a.erstellt && zustandAusHistorie(h.daten as Record<string, unknown>) !== null,
       );
       if (beantwortet) {
         bleibt++;
