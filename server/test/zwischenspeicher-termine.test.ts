@@ -710,3 +710,78 @@ describe('PostgreSQL: Vorfilter, Pflege und Migration (#918)', { skip: url ? fal
     await pruefeTrefferzahl(mitProtokollDienst(h, aufrufe), aufrufe);
   });
 });
+
+/** Repo, das zählt, wie oft eine Methode gerufen wurde (#1133). */
+function mitZaehler(roh: Repo, name: keyof Repo, n: { wert: number }): Repo {
+  return new Proxy(roh, {
+    get(z, p, e) {
+      const w = Reflect.get(z, p, e);
+      if (p === name)
+        return (...a: unknown[]) => {
+          n.wert++;
+          return (w as (...x: unknown[]) => unknown).apply(z, a);
+        };
+      return w;
+    },
+  });
+}
+
+describe('Nach dem Speichern rechnet nicht jede Person alles neu (#1133)', () => {
+  const als = <T>(benutzerId: string, f: () => Promise<T>) => kontext.run({ anfrage: benutzerId, db: { anzahl: 0, ms: 0 }, benutzerId }, f);
+
+  it('Zahl der Treffer: Änderung anderer darf bis zu 3 s nachhinken, die eigene gilt sofort', async () => {
+    const aufrufe: SeitenAnfrage[] = [];
+    const h = mitProtokollDienst(await aufbau(speicherRepo(), speicherKontoRepo(), speicherEinstellungen()), aufrufe);
+    const { d, lena, jonas, vertrag } = h;
+    const gezaehlt = () => aufrufe.filter((a) => a.zahl === undefined).length;
+    const seite = (ich: { id: string; rolle: string }) =>
+      als(
+        ich.id,
+        async () => (await d.sichten.seite(ich, { sicht: `typ:${vertrag.id}`, anzahl: 5 }, await d.rechtepruefung.zugriff(ich))).gesamt,
+      );
+    for (let i = 0; i < 3; i++) await d.mappen.legeMappeAn({ typId: vertrag.id, werte: { nr: `S${i}` } }, lena.id);
+    await ruhe();
+    d.mindestensMs = MINDESTENS_MS;
+    const n = await seite(jonas);
+    const x = gezaehlt();
+    // Lena speichert: Jonas' Liste zählt nicht sofort neu (sonst bei vielen Speichernden bei jedem Aufruf).
+    await als(lena.id, () => d.mappen.legeMappeAn({ typId: vertrag.id, werte: { nr: 'S3' } }, lena.id));
+    await ruhe();
+    assert.equal(await seite(jonas), n, 'Änderung anderer: bisherige Zahl');
+    assert.equal(gezaehlt(), x, 'nicht neu gezählt');
+    // Jonas speichert selbst: seine Zahl sofort, mit Lenas Mappe.
+    await als(jonas.id, () => d.mappen.legeMappeAn({ typId: vertrag.id, werte: { nr: 'S4' } }, jonas.id));
+    assert.equal(await seite(jonas), n + 2, 'eigene Änderung sofort');
+    assert.equal(gezaehlt(), x + 1);
+  });
+
+  it('Termine: die Suche über die Frist-Felder läuft einmal für alle Personen, Ergebnis wie frisch', async () => {
+    const n = { wert: 0 };
+    const roh = speicherRepo();
+    const h = await aufbau(mitZaehler(roh, 'fristKandidaten', n), speicherKontoRepo(), speicherEinstellungen());
+    const { d, lena, jonas, vertrag } = h;
+    const von = HEUTE;
+    const bis = verschiebe(HEUTE, 365);
+    await d.mappen.legeMappeAn({ typId: vertrag.id, werte: { nr: 'F1', jahr: verschiebe(HEUTE, 40), monat: HEUTE } }, lena.id);
+    await ruhe();
+    const termine = async (ich: { id: string; rolle: string }) => d.fristen.termine(await d.rechtepruefung.zugriff(ich), { von, bis });
+    const tl = await termine(lena);
+    const vorher = n.wert;
+    assert.ok(vorher >= 1);
+    const tj = await termine(jonas);
+    assert.equal(n.wert, vorher, 'Jonas nutzt die Suche von Lena');
+    const frisch = await h.neu().fristen.termine(await h.neu().rechtepruefung.zugriff(jonas), { von, bis });
+    assert.deepEqual(gesehen(tj, vertrag.id), gesehen(frisch, vertrag.id));
+    assert.deepEqual(gesehen(tl, vertrag.id), gesehen(frisch, vertrag.id));
+    // Neue Mappe: einmal neu gesucht, dann wieder für beide.
+    await d.mappen.legeMappeAn({ typId: vertrag.id, werte: { nr: 'F2', jahr: verschiebe(HEUTE, 50) } }, lena.id);
+    await ruhe();
+    const j2 = await termine(jonas);
+    const nach = n.wert;
+    assert.ok(nach > vorher, 'nach der Änderung neu gesucht');
+    const l2 = await termine(lena);
+    assert.equal(n.wert, nach, 'Lena nutzt die neue Suche');
+    assert.deepEqual(gesehen(l2, vertrag.id), gesehen(j2, vertrag.id));
+    assert.equal(gesehen(j2, vertrag.id).filter((s) => s.includes(verschiebe(HEUTE, 50))).length, 1, 'neue Mappe dabei');
+  });
+});

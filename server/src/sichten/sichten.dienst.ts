@@ -446,9 +446,11 @@ export class SichtenDienst {
 
   /**
    * Eine Seite mit der Zahl der Treffer aus dem Zwischenspeicher (#918): Die Zahl gilt je Anfrage ohne Blatt und
-   * Reihenfolge – Ansicht bzw. Bedingungen, Lesefilter, Suche samt Varianten, Eingang oder Favoriten der Person – und nur
-   * bei gleichem Mappenstand (mit Favoriten: Haushaltsstand), ohne Mindestgültigkeit: Sie bleibt genau. Einmal gezählt,
-   * holt jede weitere Anfrage nur die Seite. Nicht zwischengespeichert wird die Suche in Dokumenten und Notizen: Deren
+   * Reihenfolge – Ansicht bzw. Bedingungen, Lesefilter, Suche samt Varianten, Eingang oder Favoriten der Person – und
+   * bei gleichem Mappenstand (mit Favoriten: Haushaltsstand). Seit #1133 mit derselben Mindestgültigkeit wie die Zahlen
+   * der Ansichten (#742): Nach einer Änderung anderer gilt sie noch bis zu 3 s, nach einer eigenen nicht. Sonst zählte
+   * bei vielen Speichernden jede Liste bei jedem Aufruf neu (Lasttest: 732 × 257 ms in 2 Minuten bei 500.000 Mappen).
+   * Einmal gezählt, holt jede weitere Anfrage nur die Seite. Nicht zwischengespeichert wird die Suche in Dokumenten und Notizen: Deren
    * Texte (Texterkennung, Notizen) ändern keinen Stand.
    */
   /**
@@ -483,10 +485,14 @@ export class SichtenDienst {
     const { von: _von, anzahl: _anzahl, sortierung: _sortierung, gesamt: _gesamt, zahl: _zahl, ...was } = anfrage;
     const speicher = mitFavoriten(was) ? this.trefferFavSpeicher : this.trefferSpeicher;
     let r: Awaited<ReturnType<Repo['seite']>> | undefined;
-    const z = await speicher.hole(fingerabdruck({ v: 1, ...was, varianten }), async () => {
-      r = await this.repo.seite({ ...anfrage, varianten });
-      return { wert: r.gesamt, zeitabhaengig: zeitabhaengig(anfrage.klauseln) };
-    });
+    const z = await speicher.hole(
+      fingerabdruck({ v: 1, ...was, varianten }),
+      async () => {
+        r = await this.repo.seite({ ...anfrage, varianten });
+        return { wert: r.gesamt, zeitabhaengig: zeitabhaengig(anfrage.klauseln) };
+      },
+      this.gueltigkeit(),
+    );
     return r ?? this.repo.seite({ ...anfrage, varianten, zahl: z.wert });
   }
 

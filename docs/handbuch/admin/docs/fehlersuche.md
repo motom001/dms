@@ -80,7 +80,7 @@ Die Werte kommen vom Server im Header `Server-Timing` (`vor`, `app`, `db`, `rech
 Damit Ablago auch bei vielen Mappen und vielen gleichzeitigen Änderungen flüssig bleibt, merkt es sich teure Ergebnisse: die Zahlen je Mappentyp und Ansicht, die Zahl der Treffer einer Liste und die Termine in *Zu erledigen* und auf der Startseite. Der Grundsatz dabei: **Nachhinken ja, falsch nie.**
 
 - Was du selbst änderst, siehst du sofort – auch wenn Ablago mit [mehreren Prozessen](technik.md#mehrere-prozesse) läuft.
-- Ändert jemand anderes etwas, können die Zahlen der Ablage bei dir einige Sekunden später nachziehen. Die Zahl der Treffer einer Liste ist immer genau.
+- Ändert jemand anderes etwas, können die Zahlen der Ablage, die Zahl der Treffer einer Liste und die Termine bei dir bis zu drei Sekunden später nachziehen. Die Mappen in der Liste selbst sind immer aktuell.
 - Ein Stern (Favorit), eine Notiz, die Historie und „gesehen“ rechnen die Zahlen je Mappentyp und Ansicht nicht neu.
 - Die Termine wiederkehrender Fristen rechnet Ablago bei jedem Abruf aus Datum und Rhythmus des Mappentyps; ein Vorfilter in der Datenbank sucht nur die Mappen heraus, die im Zeitraum einen Termin haben können. Es gibt keinen nächtlichen Lauf, von dem die Termine abhängen.
 

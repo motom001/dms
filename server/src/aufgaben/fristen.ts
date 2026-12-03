@@ -54,6 +54,12 @@ export class Fristen {
   private readonly termineSpeicher: Zaehlerspeicher<Termin[]>;
   /** Termine „nur Favoriten“ (bzw. ein Lesefilter mit Favoriten): am Haushaltsstand (#918). */
   private readonly termineFavSpeicher: Zaehlerspeicher<Termin[]>;
+  /**
+   * Vorfilter der Frist-Felder (#1133): für alle Personen gemeinsam je Typ, Felder und Zeitraum. Er hängt nur an den
+   * Mappen, nicht an Rechten – geprüft wird danach je Person (`lesbare`). So rechnet nach einer Änderung nicht jede
+   * Person dieselbe Suche über alle Mappen des Typs neu (Lasttest: 382 × 489 ms in 2 Minuten bei 500.000 Mappen).
+   */
+  private readonly kandidatenSpeicher: Zaehlerspeicher<FristKandidat[]>;
 
   constructor(
     private readonly kern: Kern,
@@ -63,6 +69,7 @@ export class Fristen {
   ) {
     this.termineSpeicher = new Zaehlerspeicher<Termin[]>(staende.mappenstand);
     this.termineFavSpeicher = new Zaehlerspeicher<Termin[]>(staende.stand);
+    this.kandidatenSpeicher = new Zaehlerspeicher<FristKandidat[]>(staende.mappenstand);
   }
 
   private get repo(): Repo {
@@ -230,6 +237,17 @@ export class Fristen {
     return { heute, von, bis, eintraege: r.wert, feiertage: feiertage?.zwischen(von, bis) ?? {} };
   }
 
+  /** Vorfilter der Frist-Felder aus dem gemeinsamen Zwischenspeicher (#1133); gleiche Gültigkeit wie die Termine. */
+  private async fristKandidaten(...a: Parameters<Repo['fristKandidaten']>): Promise<FristKandidat[]> {
+    const [typId, felder, ab, bis] = a;
+    const r = await this.kandidatenSpeicher.hole(
+      `${typId}|${fingerabdruck(felder)}|${ab}|${bis}`,
+      async () => ({ wert: await this.repo.fristKandidaten(typId, felder, ab, bis), zeitabhaengig: true }),
+      this.gueltigkeit(),
+    );
+    return r.wert;
+  }
+
   /**
    * Startseite (#725): der nächste Termin ab heute (innerhalb eines Jahres) und die Zahl des Überfälligen.
    *
@@ -291,7 +309,7 @@ export class Fristen {
       };
       // Nur Mappen, die im Zeitraum einen Termin haben können (#477, #918: Vorfilter fristtermine, auch für
       // wiederkehrende Fristen), und von ihnen nur Titel und Datumswerte. Entschieden wird hier, mit `termine`.
-      const kandidaten = await this.repo.fristKandidaten(
+      const kandidaten = await this.fristKandidaten(
         typ.id,
         felder.map((f) => ({ key: f.key, monate: f.frist!.wiederholung ?? null })),
         ab,
