@@ -62,6 +62,8 @@
  * Grenzen und ihre Begründung: Entwicklerhandbuch → Leistung → Lasttest.
  */
 import { randomInt } from 'node:crypto';
+import { lookup } from 'node:dns/promises';
+import { isIP } from 'node:net';
 import { crc32 } from 'node:zlib';
 import { readFile, writeFile } from 'node:fs/promises';
 import { realpathSync } from 'node:fs';
@@ -2256,6 +2258,32 @@ async function flutGruppe({ ende, parallel, netz, einBereich }) {
   return { anfragen: k, beantwortet: zeiten.length, median: rund(quantil(zeiten, 0.5)), p95: rund(quantil(zeiten, 0.95)), status };
 }
 
+/** Adresse im eigenen Rechner oder Heimnetz (Loopback, privat, Link-Local, IPv6 ULA)? */
+export function adresseIstPrivat(ip) {
+  const a = ip.replace(/^::ffff:(\d+\.\d+\.\d+\.\d+)$/i, '$1').replace(/%.*$/, '');
+  if (isIP(a) === 4) {
+    const [x, y] = a.split('.').map(Number);
+    return x === 127 || x === 10 || (x === 172 && y >= 16 && y <= 31) || (x === 192 && y === 168) || (x === 169 && y === 254);
+  }
+  if (isIP(a) === 6) return a === '::1' || /^f[cd]/i.test(a) || /^fe[89ab]/i.test(a);
+  return false;
+}
+
+/**
+ * Die Flut geht nur an Ablago im eigenen Rechner oder Heimnetz (#1206): Alle Adressen des Ziels müssen privat sein.
+ * Sonst entfällt der Durchgang mit Hinweis – auch wenn `--ziel` auf eine Installation im Internet zeigt.
+ */
+export async function flutErlaubt(basis = BASIS) {
+  const host = new URL(basis).hostname.replace(/^\[|\]$/g, '');
+  const adressen = isIP(host)
+    ? [host]
+    : await lookup(host, { all: true }).then(
+        (l) => l.map((x) => x.address),
+        () => [],
+      );
+  return adressen.length > 0 && adressen.every(adresseIstPrivat);
+}
+
 /** Beide Gruppen der Flut nebeneinander bis `ende` (#1206). */
 export async function flutOhneAnmeldung({ ende, parallel = ZUSATZ.offenParallel }) {
   const netz = randomInt(200);
@@ -2311,7 +2339,11 @@ async function zusatz(v, lauf, { name, n, dauer }, stufe) {
   });
   anmeldung.anmeldung = { ...anmeldung.neben, verloren: verloreneNachweise(anmeldung.protokoll), gefuellt: journalGefuellt };
   zielPruefen(stufe, 'anmeldeschutz', anmeldung);
-  // #1206: Flut ohne Anmeldung nebenher – Messung ohne Ziel.
+  // #1206: Flut ohne Anmeldung nebenher – Messung ohne Ziel; nur gegen Ablago im eigenen Rechner oder Heimnetz.
+  if (!(await flutErlaubt())) {
+    console.log(`Durchgang „${name} + ohne Anmeldung“ entfällt: ${BASIS} liegt nicht im eigenen Rechner oder Heimnetz.`);
+    return { pakete, anmeldung, zusatzAufgeraeumt: aufgeraeumt };
+  }
   const offen = await lauf({
     name: `${name} + ohne Anmeldung`,
     n,

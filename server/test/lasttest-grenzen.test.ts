@@ -267,6 +267,8 @@ describe('Lasttest (#1254): Pakete, Tabellenfeld, Anmeldeschutz mit vollem Journ
     OFFENE_ROUTEN: Array<{ art: string; m: string; pfad: (nr: number) => string }>;
     flutAdresse(netz: number, nr: number, einBereich: boolean): string;
     arbeitsfaehig(d: Record<string, unknown>): boolean;
+    adresseIstPrivat(ip: string): boolean;
+    flutErlaubt(basis: string): Promise<boolean>;
   }
   const z = lt as unknown as Zusatz;
 
@@ -356,6 +358,14 @@ describe('Lasttest (#1254): Pakete, Tabellenfeld, Anmeldeschutz mit vollem Journ
         .replace('/api/konto/link/:kennung', '/api/konto/link/:schluessel')}'`;
       assert.ok(quelle.includes(muster), `${muster} steht in OFFEN`);
     }
+    for (const ip of ['127.0.0.1', '10.1.2.3', '172.20.0.5', '192.168.178.2', '::1', 'fd00::1', 'fe80::1', '::ffff:192.168.1.1'])
+      assert.ok(z.adresseIstPrivat(ip), ip);
+    for (const ip of ['192.0.2.1', '172.32.0.1', '8.8.8.8', '2001:db8::1', '::ffff:198.51.100.1']) assert.ok(!z.adresseIstPrivat(ip), ip);
+    assert.ok(await z.flutErlaubt('http://127.0.0.1:3000'));
+    assert.ok(await z.flutErlaubt('http://[::1]:3000'));
+    assert.ok(await z.flutErlaubt('http://localhost:3000'));
+    assert.ok(!(await z.flutErlaubt('https://192.0.2.10')), 'Ziel im Internet: Flut entfällt');
+    assert.ok(!(await z.flutErlaubt('https://gibt-es-nicht.invalid')), 'nicht auflösbar: Flut entfällt');
     const bereich = (a: string) => a.split('.').slice(0, 3).join('.');
     const ein = new Set(Array.from({ length: 600 }, (_, i) => bereich(z.flutAdresse(5, i, true))));
     const viele = new Set(Array.from({ length: 600 }, (_, i) => bereich(z.flutAdresse(6, i, false))));
