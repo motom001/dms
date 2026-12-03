@@ -2,6 +2,7 @@
  * Verwaltungsmodus (#819, #1278 Teil von `Konten`): beginnen, bestätigen, beenden; dazu Abmelden, Anmeldung zu einer
  * Sitzung und das Nachschlagen von Konten (Dienst-, System- und Personenkonten).
  */
+import { bekannteAnmeldungen } from './bekannte-anmeldungen';
 import { randomUUID } from 'node:crypto';
 import { KontenPasskeys } from './passkeys';
 import { type Benutzer, type Systemkonto, SYSTEMKONTEN, istPerson } from '../../../shared/src/model';
@@ -260,6 +261,8 @@ export abstract class KontenVerwaltungsmodus extends KontenPasskeys {
     if (!b || !b.aktiv || b.art === 'system') return undefined;
     // Abfragen im Hintergrund (#919, `still`) zählen nicht als Aktivität: „zuletzt aktiv“ bleibt, wie es war.
     if (!o.still && Date.now() - s.zuletztAktiv.getTime() > BERUEHREN_MS) await this.repo.beruehreSitzung(hash);
+    // Überlastschutz (#1870): diese Sitzung zählt in diesem Prozess wieder als angemeldet.
+    bekannteAnmeldungen.merke(schluessel);
     return { benutzer: b, sitzung: s };
   }
 

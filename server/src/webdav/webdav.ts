@@ -2,6 +2,7 @@
  * WebDAV-Laufwerk (#346; #1278: aufgeteilt in webdav-hilfen, webdav-basis, webdav-ordner, webdav-methoden): die Klasse,
  * die alle Teile zusammensetzt; hier selbst Anfrage, Anmeldung und Verteilung auf die Methoden.
  */
+import { bekannteAnmeldungen } from '../konten/bekannte-anmeldungen';
 import { WebdavMethoden } from './webdav-methoden';
 import {
   type WebdavAnfrage,
@@ -129,6 +130,7 @@ export class Webdav extends WebdavMethoden {
       return { status: true, wer: kurz, antwort: nein(t('meldungen.webdav.e-mail-adresse-oder')) };
     }
     await this.d.konten.sperre.erfolg(kurz, a.ip);
+    bekannteAnmeldungen.merke(a.kopf('authorization'));
     // „Nur Zähler“ (#625): Schlüssel stimmt, öffnet aber das Laufwerk nicht.
     if (s.recht === NUR_ZAEHLER) {
       logKonto.info('WebDAV: Anmeldung abgelehnt', { email: kurz, ip: a.ip, grund: 'Schlüssel nur Zähler' });

@@ -19,6 +19,7 @@ import { isIP } from 'node:net';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { ipv6Netz64 } from '../anmeldung/anmeldesperre';
 import { istPrivat } from '../datenschutz/abruf';
+import { bekannteAnmeldungen, type BekannteAnmeldungen } from '../konten/bekannte-anmeldungen';
 import { kontext, protokoll } from '../protokoll/protokoll';
 import { t } from '../sprache/sprache';
 
@@ -36,7 +37,12 @@ export const anteilOhneAnmeldung = (max: number) => Math.max(10, Math.floor(max 
 export const ohneAnmeldungZusammen = (max: number) => max - Math.ceil(max * RESERVE_ANGEMELDET);
 /** Plätze je IP-Bereich mit Anmeldungsangaben: die Hälfte der Grenze, mindestens 10. */
 export const anteilAngemeldet = (max: number) => Math.max(10, Math.ceil(max / 2));
-const SITZUNG_COOKIE = /(?:^|;\s*)dms_sitzung=[^;\s]/;
+const SITZUNG_COOKIE = /(?:^|;\s*)dms_sitzung=([^;]*)/;
+/**
+ * Anfragen ganz ohne Anmeldungsangaben (#1870): so lange dürfen sie einen Platz halten, dann trennt Ablago die
+ * Verbindung (langsam gesendete Rümpfe). Ausgenommen ist WebDAV – Programme melden sich dort erst nach einer Absage an.
+ */
+const OHNE_ANMELDUNG_MAX_MS = 60_000;
 
 /** IP-Bereich für die Zählung: IPv4 /24, IPv6 /64, sonst die Angabe selbst. */
 export function ueberlastBereich(ip: string | undefined): string {
@@ -50,9 +56,34 @@ export function fuersProtokoll(bereich: string): string {
   return bereich.includes(':') ? `${bereich.split(':').slice(0, 3).join(':')}::/48` : bereich;
 }
 
-/** Bringt die Anfrage Anmeldungsangaben mit (Sitzungs-Cookie, API-Schlüssel, WebDAV-Passwort)? Geprüft wird hier nichts. */
-export function mitAnmeldung(kopf: { cookie?: string; authorization?: string }): boolean {
-  return !!kopf.authorization?.trim() || SITZUNG_COOKIE.test(kopf.cookie ?? '');
+/** Wert des Sitzungs-Cookies, so dekodiert wie in der Route (`leseCookie`). */
+function sitzungAus(cookie: string | undefined): string | undefined {
+  const roh = SITZUNG_COOKIE.exec(cookie ?? '')?.[1]?.trim();
+  if (!roh) return undefined;
+  try {
+    return decodeURIComponent(roh);
+  } catch {
+    return undefined;
+  }
+}
+
+/** Welche Anmeldungsangaben bringt die Anfrage mit (Sitzungs-Cookie, API-Schlüssel, WebDAV)? */
+function anmeldungsangaben(kopf: { cookie?: string; authorization?: string }): { sitzung?: string; authorization?: string } {
+  const sitzung = sitzungAus(kopf.cookie);
+  const authorization = kopf.authorization?.trim() || undefined;
+  return { ...(sitzung ? { sitzung } : {}), ...(authorization ? { authorization } : {}) };
+}
+
+/**
+ * Zählt die Anfrage als angemeldet? Nur, wenn ihre Angaben in diesem Prozess kürzlich geprüft und gültig waren (#1870):
+ * Ungeprüfte oder gefälschte Angaben zählen wie Anfragen ohne Anmeldung.
+ */
+export function mitAnmeldung(
+  kopf: { cookie?: string; authorization?: string },
+  bekannt: Pick<BekannteAnmeldungen, 'kennt'> = bekannteAnmeldungen,
+): boolean {
+  const a = anmeldungsangaben(kopf);
+  return bekannt.kennt(a.sitzung) || bekannt.kennt(a.authorization);
 }
 
 /** Woher die Anfrage kommt; ohne Angabe zählt nur die gemeinsame Grenze. */
@@ -91,10 +122,15 @@ export function maxAnfragenAus(env: Record<string, string | undefined>): Ueberla
   return { max: n, quelle: 'umgebung' };
 }
 
+const istWebdav = (url: string) => {
+  const pfad = url.split('?')[0];
+  return pfad === '/webdav' || pfad.startsWith('/webdav/');
+};
+
 /** Zählt diese Anfrage mit? */
 export function zaehlt(url: string): boolean {
   const pfad = url.split('?')[0];
-  return (pfad.startsWith('/api/') || pfad === '/webdav' || pfad.startsWith('/webdav/')) && !AUSGENOMMEN.has(pfad);
+  return (pfad.startsWith('/api/') || istWebdav(pfad)) && !AUSGENOMMEN.has(pfad);
 }
 
 export class Ueberlastschutz {
@@ -117,6 +153,8 @@ export class Ueberlastschutz {
     readonly max: number,
     readonly quelle: UeberlastEinstellung['quelle'] = 'vorgabe',
     private uhr: () => number = Date.now,
+    /** Zeitgrenze für Anfragen ganz ohne Anmeldungsangaben (Tests kürzer). */
+    readonly ohneAnmeldungMaxMs = OHNE_ANMELDUNG_MAX_MS,
   ) {}
 
   /** Darf die Anfrage hinein? Wenn ja, zählt sie bis `fertig()` (ohne Herkunft nur die gemeinsame Grenze). */
@@ -251,7 +289,18 @@ export class Ueberlastschutz {
           .header('cache-control', 'no-store')
           .send({ fehler: t('systemzustand.ueberlast.meldung') });
       }
-      reply.raw.once('close', frei);
+      // #1870: Anfragen ganz ohne Anmeldungsangaben halten ihren Platz nicht unbegrenzt (außer WebDAV).
+      const ohneAngaben = !Object.keys(anmeldungsangaben(req.headers)).length && !istWebdav(req.url);
+      const zeitgrenze = ohneAngaben
+        ? setTimeout(() => {
+            if (!reply.raw.writableEnded) req.raw.destroy();
+          }, this.ohneAnmeldungMaxMs)
+        : null;
+      zeitgrenze?.unref?.();
+      reply.raw.once('close', () => {
+        if (zeitgrenze) clearTimeout(zeitgrenze);
+        frei();
+      });
     });
   }
 }

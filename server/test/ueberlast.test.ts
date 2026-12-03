@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import Fastify from 'fastify';
 import { verbindungenAus, VERBINDUNGEN_VORGABE } from '../src/datenbank/db';
+import { BEKANNT_MS, BekannteAnmeldungen, bekannteAnmeldungen } from '../src/konten/bekannte-anmeldungen';
 import {
   anteilAngemeldet,
   anteilOhneAnmeldung,
@@ -67,6 +68,7 @@ describe('Überlastschutz (#544)', () => {
     try {
       // Mit Anmeldungsangaben: sonst greift schon der Anteil ohne Anmeldung (#1205).
       const headers = { authorization: 'Basic eDp5' };
+      bekannteAnmeldungen.merke(headers.authorization);
       const a = fetch(`${basis}/api/langsam`, { headers });
       const abbruch = new AbortController();
       const b = fetch(`${basis}/api/langsam`, { signal: abbruch.signal, headers }).catch(() => null);
@@ -260,11 +262,22 @@ describe('Überlastschutz je IP-Bereich (#1205)', () => {
     assert.equal(ueberlastBereich('2001:db8:1:2::9'), ueberlastBereich('2001:db8:1:2:ffff::1'));
     assert.equal(fuersProtokoll('2001:db8:1:2::/64'), '2001:db8:1::/48');
     assert.equal(fuersProtokoll('192.0.2.0/24'), '192.0.2.0/24');
-    assert.ok(mitAnmeldung({ cookie: 'a=1; dms_sitzung=abc' }));
-    assert.ok(mitAnmeldung({ authorization: 'Bearer dms_x' }));
-    assert.ok(!mitAnmeldung({ cookie: 'dms_sitzung=; a=1' }), 'leeres Cookie (abgemeldet) zählt nicht');
-    assert.ok(!mitAnmeldung({ cookie: 'x_dms_sitzung=abc' }));
-    assert.ok(!mitAnmeldung({}));
+    // #1870: nur geprüfte Angaben zählen als angemeldet.
+    let uhr = 1_000_000;
+    const bekannt = new BekannteAnmeldungen(() => uhr);
+    assert.ok(!mitAnmeldung({ cookie: 'a=1; dms_sitzung=abc' }, bekannt), 'ungeprüftes Cookie zählt wie ohne Anmeldung');
+    assert.ok(!mitAnmeldung({ authorization: 'Bearer dms_x' }, bekannt));
+    bekannt.merke('abc');
+    bekannt.merke('Bearer dms_x');
+    assert.ok(mitAnmeldung({ cookie: 'a=1; dms_sitzung=abc' }, bekannt));
+    assert.ok(mitAnmeldung({ authorization: 'Bearer dms_x' }, bekannt));
+    assert.ok(!mitAnmeldung({ cookie: 'dms_sitzung=abd' }, bekannt), 'anderer Wert');
+    assert.ok(!mitAnmeldung({ cookie: 'dms_sitzung=; a=1' }, bekannt), 'leeres Cookie (abgemeldet) zählt nicht');
+    assert.ok(!mitAnmeldung({ cookie: 'x_dms_sitzung=abc' }, bekannt));
+    assert.ok(!mitAnmeldung({ cookie: 'dms_sitzung=%E0%A4%A' }, bekannt), 'kaputt kodiert');
+    assert.ok(!mitAnmeldung({}, bekannt));
+    uhr += BEKANNT_MS + 1;
+    assert.ok(!mitAnmeldung({ cookie: 'dms_sitzung=abc' }, bekannt), 'nach Ablauf wieder ungeprüft');
     assert.deepEqual([anteilOhneAnmeldung(250), ohneAnmeldungZusammen(250), anteilAngemeldet(250)], [25, 187, 125]);
     assert.deepEqual([anteilOhneAnmeldung(20), ohneAnmeldungZusammen(20), anteilAngemeldet(20)], [10, 15, 10]);
   });
@@ -339,11 +352,15 @@ describe('Überlastschutz je IP-Bereich (#1205)', () => {
       const abgewiesen = await app.inject({ method: 'GET', url: '/api/schnell' });
       assert.equal(abgewiesen.statusCode, 503);
       assert.equal(abgewiesen.headers['retry-after'], String(WIEDER_IN_S));
-      const angemeldet = await app.inject({ method: 'GET', url: '/api/schnell', headers: { cookie: 'dms_sitzung=abc' } });
+      const gefaelscht = await app.inject({ method: 'GET', url: '/api/schnell', headers: { cookie: 'dms_sitzung=gefaelscht-1870' } });
+      assert.equal(gefaelscht.statusCode, 503, 'ungeprüftes Cookie zählt wie ohne Anmeldung (#1870)');
+      bekannteAnmeldungen.merke('geprueft-1870');
+      const angemeldet = await app.inject({ method: 'GET', url: '/api/schnell', headers: { cookie: 'dms_sitzung=geprueft-1870' } });
       assert.equal(angemeldet.statusCode, 200);
       const zeile = protokoll.eintraege({ seit: vorher, modul: 'system' }).find((x) => x.text.startsWith('Überlast'));
       assert.match(zeile!.text, /IP-Bereich/);
       assert.deepEqual(zeile!.daten?.bereiche, { '127.0.0.0/24': 1 });
+      assert.equal(schutz.stand().abgewiesenJeBereich, 2);
       loslassen();
       await Promise.all(flut);
       for (let i = 0; i < 50 && schutz.laufend > 0; i++) await new Promise((r) => setTimeout(r, 10));
@@ -353,5 +370,64 @@ describe('Überlastschutz je IP-Bereich (#1205)', () => {
       schutz.leeren();
       await app.close();
     }
+  });
+});
+
+describe('Überlastschutz: Zeitgrenze ohne Anmeldungsangaben (#1870)', () => {
+  it('ohne Angaben trennt Ablago nach der Zeitgrenze; mit Angaben und WebDAV nicht; der Platz wird frei', async () => {
+    const schutz = new Ueberlastschutz(100, 'vorgabe', Date.now, 150);
+    const app = Fastify();
+    schutz.haengeEin(app);
+    let loslassen!: () => void;
+    const tor = new Promise<void>((r) => {
+      loslassen = r;
+    });
+    app.get('/api/langsam', async () => {
+      await tor;
+      return { ok: true };
+    });
+    app.get('/webdav/langsam', async () => {
+      await tor;
+      return { ok: true };
+    });
+    await app.listen({ port: 0, host: '127.0.0.1' });
+    const basis = `http://127.0.0.1:${(app.server.address() as { port: number }).port}`;
+    try {
+      const ohne = fetch(`${basis}/api/langsam`).then(
+        (r) => r.status,
+        () => 'getrennt',
+      );
+      const mit = fetch(`${basis}/api/langsam`, { headers: { cookie: 'dms_sitzung=irgendwas' } }).then((r) => r.status);
+      const dav = fetch(`${basis}/webdav/langsam`).then((r) => r.status);
+      assert.equal(await ohne, 'getrennt');
+      for (let i = 0; i < 50 && schutz.laufend > 2; i++) await new Promise((r) => setTimeout(r, 10));
+      assert.equal(schutz.laufend, 2, 'Platz der getrennten Anfrage ist frei');
+      await new Promise((r) => setTimeout(r, 200));
+      loslassen();
+      assert.equal(await mit, 200, 'mit Angaben (auch ungeprüft) keine Zeitgrenze – große Uploads');
+      assert.equal(await dav, 200, 'WebDAV ohne Zeitgrenze');
+    } finally {
+      loslassen();
+      schutz.leeren();
+      await app.close();
+    }
+  });
+});
+
+describe('Geprüfte Anmeldungsangaben (#1870)', () => {
+  it('eine gültige Sitzung merkt sich der Prozess, eine unbekannte nicht; Zahl begrenzt', async () => {
+    const { Konten } = await import('../src/konten');
+    const { speicherKontoRepo } = await import('../src/konten/konto-repo');
+    const { BEKANNT_MAX } = await import('../src/konten/bekannte-anmeldungen');
+    const k = new Konten(speicherKontoRepo(), null, 'http://nas:3000');
+    const { schluessel } = await k.einrichten({ email: 'admin@example.org', name: 'Lena', passwort: 'ein-langes-passwort' });
+    assert.ok(await k.anmeldungZu(schluessel));
+    assert.ok(mitAnmeldung({ cookie: `dms_sitzung=${encodeURIComponent(schluessel)}` }));
+    assert.equal(await k.anmeldungZu('erfunden-1870'), undefined);
+    assert.ok(!mitAnmeldung({ cookie: 'dms_sitzung=erfunden-1870' }));
+    const b = new BekannteAnmeldungen();
+    for (let i = 0; i <= BEKANNT_MAX; i++) b.merke(`s${i}`);
+    assert.ok(!b.kennt('s0'), 'die älteste fällt heraus');
+    assert.ok(b.kennt(`s${BEKANNT_MAX}`));
   });
 });
