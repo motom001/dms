@@ -4,7 +4,16 @@
  */
 import assert from 'node:assert/strict';
 import { afterEach, describe, it } from 'node:test';
-import { aehnlichkeit, falte, liesWortgruppe, normal, suchbegriffe, variantenVon, vorschlagAus } from '../../shared/src/suche';
+import {
+  aehnlichkeit,
+  falte,
+  koelnerPhonetik,
+  liesWortgruppe,
+  normal,
+  suchbegriffe,
+  variantenVon,
+  vorschlagAus,
+} from '../../shared/src/suche';
 import { speicherDateien } from '../src/dateien/dateispeicher';
 import { Dienst } from '../src/dienst/dienst';
 import { speicherEinstellungen } from '../src/einstellungen/einstellungen';
@@ -61,7 +70,55 @@ describe('Unscharfe Suche (#356): Hilfsfunktionen', () => {
     assert.equal(vorschlagAus(['Waschmaschiene', 'Garantie'], { waschmaschiene: ['waschmaschine'] }), 'waschmaschine Garantie');
     assert.equal(vorschlagAus(['Garantie'], {}), null);
   });
+  it('Kölner Phonetik (#510): Beispiele aus der Beschreibung des Verfahrens', () => {
+    for (const w of ['meier', 'mayer', 'maier', 'meyer']) assert.equal(koelnerPhonetik(w), '67');
+    assert.equal(koelnerPhonetik('wikipedia'), '3412');
+    assert.equal(koelnerPhonetik('breschnew'), '17863');
+    assert.equal(koelnerPhonetik(falte('Müller-Lüdenscheidt')), '65752682');
+    assert.equal(koelnerPhonetik('schmidt'), koelnerPhonetik('schmitt'));
+    assert.equal(koelnerPhonetik('christoph'), '47823');
+    assert.equal(koelnerPhonetik('axel'), '0485');
+    assert.equal(koelnerPhonetik(''), '');
+  });
 });
+
+/** Wörter mit allen Sonderfällen (c am Anfang und innen, x nach c/k/q, d/t vor c/s/z, ph) – für den Vergleich mit PostgreSQL. */
+const LAUT_WOERTER = [
+  'meier',
+  'mayer',
+  'wikipedia',
+  'breschnew',
+  'muller-ludenscheidt',
+  'christoph',
+  'xaver',
+  'axel',
+  'hexe',
+  'max',
+  'mackx',
+  'cafe',
+  'celle',
+  'ocker',
+  'sch',
+  'zcha',
+  'scho',
+  'stadt',
+  'ditz',
+  'philipp',
+  'c',
+  'cx',
+  '',
+  'a',
+  'h',
+  'heh',
+  'jens',
+  'quarz',
+  'vogel',
+  'bpb',
+  'aa1b2',
+  'cq',
+  'czc',
+  'tsch',
+];
 
 function faelle(pg: boolean) {
   describe(
@@ -193,6 +250,20 @@ function faelle(pg: boolean) {
         await d.suche.setzeSuche({ unscharf: false }, ICH.email);
         assert.deepEqual((await suche('Waschmashine')).titel, []);
         assert.equal((await d.suche.sucheStand()).unscharf, false);
+      });
+
+      it('#510: klingt ähnlich – „Meier“ findet „Mayer“ und „Meyer“, nach den Tippfehler-Treffern', async () => {
+        const { r, mappe, suche } = await aufbau();
+        await mappe('Brief', 'Schreiben von Herrn Mayer zur Nebenkostenabrechnung');
+        await mappe('Vertrag', 'Vermieterin Frau Meyer, Hauptstraße');
+        await mappe('Fremd', 'Malermeister Moll');
+        await suche('x'); // Wörter einarbeiten
+        const a = await r.aehnlicheWoerter(['Meier'], 5);
+        assert.deepEqual([...(a.meier ?? [])].sort(), ['mayer', 'meyer']);
+        const x = await suche('Meier');
+        assert.deepEqual(x.titel, ['Brief', 'Vertrag']);
+        // Tippfehler-Treffer zuerst, dann gleich klingende.
+        assert.deepEqual((await r.aehnlicheWoerter(['Meyerr'], 5)).meyerr, ['meyer', 'mayer']);
       });
 
       it('#1191: „Meintest du …?“ auch bei Treffern, wenn eine ähnliche Schreibweise mehr findet', async () => {
@@ -347,6 +418,15 @@ function faelle(pg: boolean) {
           assert.deepEqual((await suche('Warmepumpe')).titel, []);
           await r.stelleDokumentWiederHer(dok.id as string);
           assert.deepEqual((await suche('Warmepumpe')).titel, ['Zettel']);
+        });
+      if (pg)
+        it('#510: dms_koelner liefert dasselbe wie koelnerPhonetik', async () => {
+          const { sql } = await aufbau();
+          const z = await sql!`SELECT w, dms_koelner(w) AS k FROM unnest(${LAUT_WOERTER}::text[]) w`;
+          assert.deepEqual(
+            z.map((x) => [x.w, x.k]),
+            LAUT_WOERTER.map((w) => [w, koelnerPhonetik(w)]),
+          );
         });
     },
   );

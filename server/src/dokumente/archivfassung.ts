@@ -10,7 +10,7 @@ import { Fachfehler } from '../grundlagen/fehler';
 import type { Kern, Zugriff } from '../kern';
 import { liesPdfA, seitenGroessen, textebeneWoerter } from '../pdf';
 import { breitenAbweichung, nichtEingebettet, pruefeSchriften } from '../dateien/ersatzschriften';
-import { protokoll } from '../protokoll/protokoll';
+import { leise, protokoll } from '../protokoll/protokoll';
 import type { Repo } from '../repo';
 import { t } from '../sprache/sprache';
 import type { DokumentUmwandlung } from './umwandeln';
@@ -74,6 +74,22 @@ export interface SchriftNachlaufStand {
   fertig?: string;
 }
 
+/** Auswahl für „Archivfassungen neu erstellen“ (#1165): vor einem Tag (JJJJ-MM-TT) bzw. mit dieser Paketversion entstanden. */
+export interface ArchivNeuAuswahl {
+  vor?: string;
+  version?: string;
+}
+/** Pause zwischen zwei neu angeforderten Archivfassungen (#1165) – das Paket rechnet jede Seite mit 300 dpi. */
+const ARCHIV_NEU_PAUSE_MS = 300;
+
+/** Auswahl aus der Anfrage: `vor` nur als Datum, `version` nur kurz – sonst weggelassen. */
+export function archivNeuAuswahl(x: unknown): ArchivNeuAuswahl {
+  const o = (x && typeof x === 'object' ? x : {}) as Record<string, unknown>;
+  const vor = typeof o.vor === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(o.vor) ? o.vor : undefined;
+  const version = typeof o.version === 'string' && /^[\w.+-]{1,40}$/.test(o.version) ? o.version : undefined;
+  return { ...(vor ? { vor } : {}), ...(version ? { version } : {}) };
+}
+
 export class DokumentArchivfassung {
   constructor(
     private readonly kern: Kern,
@@ -120,6 +136,71 @@ export class DokumentArchivfassung {
   private vorschau?: VorschauAusArchiv;
   verbindeVorschau(v: VorschauAusArchiv) {
     this.vorschau = v;
+  }
+
+  /**
+   * „Archivfassungen neu erstellen“ (#1165, Werkbank → Wartung): Dateien mit eigener Archivfassung (nicht das
+   * Original selbst), wahlweise nur solche, die vor einem Tag oder mit einer bestimmten Version des Pakets entstanden
+   * sind – je Datei ein Dokument. Dazu die Paketversionen im Bestand (für die Auswahl) und das zuständige Paket.
+   */
+  async archivNeuKandidaten(auswahl: ArchivNeuAuswahl = {}): Promise<{
+    dokumente: Dokument[];
+    versionen: string[];
+    paket: { name: string; version: string } | null;
+  }> {
+    if (!this.archiv) return { dokumente: [], versionen: [], paket: null };
+    const p = (await this.archiv.pakete())[0];
+    const versionen = new Set<string>();
+    const dokumente: Dokument[] = [];
+    for (const sha of await this.archiv.alle()) {
+      const info = await this.archiv.info(sha).catch(leise('Archivfassung ohne lesbare Angaben', 'archivfassung'));
+      if (!info || info.imOriginal) continue;
+      if (info.paket?.version) versionen.add(info.paket.version);
+      if (auswahl.vor && !(info.erstellt < auswahl.vor)) continue;
+      if (auswahl.version && info.paket?.version !== auswahl.version) continue;
+      const d = (await this.repo.dokumenteMitSha(sha))[0];
+      if (d) dokumente.push(d);
+    }
+    return {
+      dokumente,
+      versionen: [...versionen].sort((a, b) => b.localeCompare(a, 'de', { numeric: true })),
+      paket: p ? { name: p.name, version: p.version } : null,
+    };
+  }
+
+  /**
+   * Die Kandidaten nacheinander neu beim Paket anfordern (#1165), gedrosselt, abbrechbar. Die vorhandene Archivfassung
+   * bleibt, bis die neue die Prüfung besteht (`setze`); die Historie nennt den Grund. Keine neue Texterkennung: Das
+   * Paket nutzt Volltext und Wortpositionen, die schon da sind.
+   */
+  async archivNeu(
+    auswahl: ArchivNeuAuswahl,
+    o: { fortschritt?: (fertig: number, gesamt: number) => void; signal?: AbortSignal; pauseMs?: number; von?: string } = {},
+  ): Promise<{ dokumente: number; gemeldet: number; abgebrochen: boolean }> {
+    const { dokumente, paket } = await this.archivNeuKandidaten(auswahl);
+    if (!paket) throw new Fachfehler(409, t('pakete.archiv.neu.ohne-paket'));
+    const grund = t('pakete.archiv.grund.werkbank');
+    SCHRIFT_LOG.info('Archivfassungen neu erstellen', { dokumente: dokumente.length, ...auswahl, von: o.von });
+    const pause = o.pauseMs ?? ARCHIV_NEU_PAUSE_MS;
+    let fertig = 0,
+      gemeldet = 0;
+    o.fortschritt?.(0, dokumente.length);
+    for (const d of dokumente) {
+      if (o.signal?.aborted) break;
+      if (fertig && pause)
+        await new Promise((ok) => {
+          setTimeout(ok, pause);
+        });
+      if (
+        await this.archiv!.anfordern(d, { neu: true, grund }).catch((x: Error) => {
+          SCHRIFT_LOG.warn('Archivfassung nicht neu angefordert', { dokument: d.id, fehler: x.message });
+          return false;
+        })
+      )
+        gemeldet++;
+      o.fortschritt?.(++fertig, dokumente.length);
+    }
+    return { dokumente: dokumente.length, gemeldet, abgebrochen: !!o.signal?.aborted };
   }
 
   /** Nachlauf (Zeitplan, #1216): Dateien mit Archivfassung und ohne Vorschaubild nachholen. Liefert, wie viele offen sind. */

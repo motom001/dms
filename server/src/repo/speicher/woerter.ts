@@ -2,7 +2,7 @@
 import { randomUUID } from 'node:crypto';
 import type { Mappe } from '../../../../shared/src/model';
 import { lesbar } from '../../../../shared/src/rechte';
-import { AEHNLICH_AB, aehnlichkeit, falte, TIPPFEHLER_MIN } from '../../../../shared/src/suche';
+import { AEHNLICH_AB, aehnlichkeit, falte, koelnerPhonetik, LAUT_MIN, TIPPFEHLER_MIN } from '../../../../shared/src/suche';
 import { KonfigurationVeraltet, type RepoTeil } from '..';
 import { jetzt, kopie, standWeiter } from './hilfen';
 import type { SpeicherKontext } from './kontext';
@@ -25,6 +25,15 @@ export function speicherWoerter(sp: SpeicherKontext) {
           .sort((p, q) => q.s - p.s || anzahl.get(q.x)! - anzahl.get(p.x)! || p.x.localeCompare(q.x))
           .slice(0, max)
           .map((y) => y.x);
+        // Klingt ähnlich (#510): gleicher Lautschlüssel, nach den Tippfehler-Treffern.
+        const laut = koelnerPhonetik(w);
+        if (a.length < max && laut.length >= LAUT_MIN)
+          a.push(
+            ...[...anzahl.keys()]
+              .filter((x) => x !== w && !a.includes(x) && koelnerPhonetik(x) === laut)
+              .sort((p, q) => anzahl.get(q)! - anzahl.get(p)! || p.localeCompare(q))
+              .slice(0, max - a.length),
+          );
         if (a.length) r[w] = a;
       }
       return r;

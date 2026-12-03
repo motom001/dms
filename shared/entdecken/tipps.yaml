@@ -117,6 +117,22 @@
   bereich: verwalten
   ziel: werkbank.erkennung.selbsttest
   fuer: verwalten
+# E-Mail als Original lesen (#1322): Kopf, Text und Anhänge in Ablago, ohne die .eml herunterzuladen.
+- schluessel: mail_original
+  bereich: post
+  handbuch: benutzer/dokumente/#archivfassung-pdfa
+  ab_version: 0.350.0
+# Klingt ähnlich (#510): gleich klingende Namen finden.
+- schluessel: klingt_aehnlich
+  bereich: suche
+  handbuch: benutzer/ablage/#tippfehler-und-andere-worter
+  ab_version: 0.350.0
+# Archivfassungen neu erstellen (#1165): nach einem Update des Pakets PDF/A, ohne neue Texterkennung.
+- schluessel: archivfassungen_neu
+  bereich: verwalten
+  handbuch: admin/texterkennung/#archivfassungen-neu-erstellen
+  fuer: verwalten
+  ab_version: 0.350.0
 # Auskunftsanfrage melden (#669): Anfragen nach Art. 15 DSGVO aus einer Mappe an die Datenschutz-Auskünfte.
 - schluessel: auskunftsanfrage_melden
   bereich: verwalten

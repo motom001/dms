@@ -652,6 +652,13 @@ export const betriebApi = {
       `/api/werkbank/wartung/volltext-neu?umfang=${umfang}`,
     ),
   volltextNeu: (umfang: 'ohne' | 'alle') => anfrage<Auftrag>('POST', '/api/werkbank/wartung/volltext-neu', { umfang }),
+  /** „Archivfassungen neu erstellen“ (#1165): Anzahl, Paketversionen im Bestand und Paket für die Rückfrage, dann Auftrag. */
+  archivNeuAnzahl: (a: { vor?: string; version?: string }) =>
+    anfrage<{ anzahl: number; versionen: string[]; paket: { name: string; version: string } | null }>(
+      'GET',
+      `/api/werkbank/wartung/archiv-neu?${new URLSearchParams(a as Record<string, string>).toString()}`,
+    ),
+  archivNeu: (a: { vor?: string; version?: string }) => anfrage<Auftrag>('POST', '/api/werkbank/wartung/archiv-neu', a),
   auftragAbbrechen: (id: string) => anfrage<Auftrag>('POST', '/api/werkbank/auftrag/abbrechen', { id }),
   vorschauNachholen: () => anfrage<{ eingereiht: number }>('POST', '/api/werkbank/wartung/vorschau'),
   auftrag: () => anfrage<Auftrag | null>('GET', '/api/werkbank/auftrag'),
