@@ -49,6 +49,29 @@ export function ohneFremdeFelder<T extends Pick<PaketTyp, 'felder' | 'register'>
 /** Feld-Eigenschaften, die ein Update übernimmt (#1658, Punkt 3). */
 const FELD_UPDATE = ['label', 'hilfe', 'min', 'max', 'minLen', 'maxLen', 'erkennung', 'optionen', 'beschriftungen'] as const;
 /** Typ-Eigenschaften, die ein Update übernimmt (#1658, Punkte 1 und 4). */
+/**
+ * Neue Register beim Update an ihrer Stelle (#1719): hinter das Register, das im Paket davor steht, wenn es dieses in
+ * der Installation gibt; sonst wie bisher ans Ende. Die übrige Reihenfolge (auch eine selbst umgestellte) bleibt.
+ * `paket` ist die Reihenfolge im Paket, `neu` die einzufügenden Register (Kennung `key`).
+ */
+export function fuegeRegisterEin<R extends { key: string }>(
+  vorhanden: readonly R[],
+  paket: readonly { key: string }[],
+  neu: readonly R[],
+): R[] {
+  const aus = [...vorhanden];
+  const reihe = paket.map((r) => r.key);
+  for (const r of neu) {
+    if (aus.some((g) => g.key === r.key)) continue;
+    const i = reihe.indexOf(r.key);
+    let stelle = -1;
+    for (let j = i - 1; j >= 0 && stelle < 0; j--) stelle = aus.findIndex((g) => g.key === reihe[j]);
+    if (i < 0 || stelle < 0) aus.push(r);
+    else aus.splice(stelle + 1, 0, r);
+  }
+  return aus;
+}
+
 export const TYP_UPDATE = ['titelVorlage', 'beschreibung', 'mehrzahl', 'erkennbarAn'] as const;
 /** Angaben, die frühere Updates nur ergänzt haben (leer → gesetzt) – das ist keine Änderung der Verwaltung. */
 const ERGAENZT = new Set(['erkennung', 'vorbelegen', 'format', 'min', 'max', 'minLen', 'maxLen', 'beschriftungen']);
