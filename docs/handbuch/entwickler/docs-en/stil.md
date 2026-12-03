@@ -87,13 +87,16 @@ For both lists – and for `knip-bestand.json` ([dead code](#toter-code)) – **
 - **Adding is not.** New or changed code that breaks a rule is fixed, not listed. `lint:umtragen` would include it, but then the number grows and CI reports for which rule.
 - **Switching on a new rule.** Whoever introduces a rule freezes only its existing violations: `npx eslint --suppress-rule <rule> --pass-on-unpruned-suppressions .` – the other entries stay as they are. The total rises without the code getting worse; `ausnahmen-zaehlen.mjs` therefore leaves the new rule out and shows its entries as “neue Regel … (Ausgangspunkt)”. A rule is new if it has no entry in the base **and** its name (`'rule'`) is newly added to `eslint.config.js` – so it shows up in the pull request, and a rule that has long been on without entries cannot be frozen silently. From the next state on, its entries count like any others.
 - **Changing a limit.** If the value of a rule changes in `eslint.config.js` (as with the [formatter](#formatierung): the lengths ×1.75, #1280), its entries also start afresh: `ausnahmen-zaehlen.mjs` leaves the rule out and shows “Grenze von … geändert (neuer Ausgangspunkt)”. Changed means: the lines naming the rule differ from the base, ignoring comments and whitespace.
-- **Fewer is welcome.** Whoever simplifies a function can shrink the list right away with `npx eslint --prune-suppressions .` – otherwise the workflow below does it.
+- **Fewer is cleaned up in the same pull request.** Whoever simplifies a function removes its entry in the same pull request: `npm run lint:aufraeumen` (see below).
 
-### Cleaning up on main { #aufraeumen }
+### Cleaning up in the pull request { #aufraeumen }
 
-The workflow **Bestandslisten aufräumen** (`.github/workflows/ausnahmen-aufraeumen.yml`) runs after every push to `main`: `eslint --prune-suppressions` drops entries that no longer occur in the code, and dependency-cruiser rewrites its list. If anything changes, it creates the branch `ausnahmen-aufraeumen` and opens a pull request – or updates the open one.
+Since #1754 the pull request that makes an entry unnecessary cleans it up – there is no bot pull request on `main` any more. The `stil` job fails if either list has an entry that no longer occurs in the code:
 
-By a GitHub rule, pull requests created with the `GITHUB_TOKEN` do not start any workflows; the required checks are then missing. So: **close this pull request once and reopen it** – then all checks run as usual. It needs no release note, as it only changes the two lists.
+- **ESLint** runs without `--pass-on-unpruned-suppressions` (like `npm run lint` locally) and reports “There are suppressions left that do not occur anymore”.
+- **dependency-cruiser:** the step “Bestandslisten ohne Überbleibsel” rewrites the list and compares.
+
+The fix in both cases: run **`npm run lint:aufraeumen`** (removes entries with `eslint --prune-suppressions`, rewrites the dependency-cruiser list, with a newline at the end) and commit the changed lists. This needs no release note of its own.
 
 ## Colours from tokens { #farben }
 
