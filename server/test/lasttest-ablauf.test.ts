@@ -43,6 +43,7 @@ describe('Lasttest-Ablauf (#1251)', () => {
       'aufraeumen',
       'vorbereiten',
       'klein + Anmeldeschutz',
+      'klein + ohne Anmeldung',
     ]);
     const gross = a.stufen[2].zeilen.map(kurz);
     const folge = lt.grenzFolge('gross');
@@ -53,8 +54,10 @@ describe('Lasttest-Ablauf (#1251)', () => {
     const klein = a.stufen[0].zeilen.find((z) => z.art === 'durchgang' && z.name === 'klein')!;
     assert.deepEqual([klein.art === 'durchgang' && klein.ziel, klein.art === 'durchgang' && klein.modus], [true, 'lesen']);
     // #1453: jeder Durchgang mit Ziel zeigt „Ziel erreicht“ – bei klein, mittel und groß auch die Zusatz-Durchgänge.
+    // Überlast und „+ ohne Anmeldung“ (#1206) sind Messungen ohne Ziel.
     for (const s of a.stufen)
-      for (const z of s.zeilen) if (z.art === 'durchgang' && z.modus !== 'ueberlast') assert.equal(z.ziel, true, `${z.name} hat ein Ziel`);
+      for (const z of s.zeilen)
+        if (z.art === 'durchgang') assert.equal(z.ziel, z.modus !== 'ueberlast' && z.modus !== 'ohne-anmeldung', `${z.name}: Ziel`);
     const extrem = ablaufAusPlan(lt.ablaufPlan(['extrem'], { dauer: 60 }))!;
     assert.ok(
       extrem.stufen[0].zeilen.some((z) => z.art === 'durchgang' && z.modus === 'speichern' && !z.ziel),

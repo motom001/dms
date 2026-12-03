@@ -7,9 +7,12 @@
  */
 import type { LasttestSchritt, LasttestStand, LasttestStufe } from './lasttest';
 
-/** Was ein Durchgang misst: lesen wie im Alltag, mit Speichern, Pakete und Tabellen, Anmeldeschutz, Überlast (groß). */
-type AblaufModus = 'lesen' | 'speichern' | 'pakete' | 'anmeldeschutz' | 'ueberlast';
-const MODI: readonly AblaufModus[] = ['lesen', 'speichern', 'pakete', 'anmeldeschutz', 'ueberlast'];
+/**
+ * Was ein Durchgang misst: lesen wie im Alltag, mit Speichern, Pakete und Tabellen, Anmeldeschutz, Flut ohne Anmeldung
+ * (#1206), Überlast (groß).
+ */
+type AblaufModus = 'lesen' | 'speichern' | 'pakete' | 'anmeldeschutz' | 'ohne-anmeldung' | 'ueberlast';
+const MODI: readonly AblaufModus[] = ['lesen', 'speichern', 'pakete', 'anmeldeschutz', 'ohne-anmeldung', 'ueberlast'];
 /** Schritte, die als eigene Zeile erscheinen (ohne „start“ und „messen“ – messen sind die Durchgänge). */
 const ZEILEN_SCHRITTE: readonly LasttestSchritt[] = [
   'pruefen',
