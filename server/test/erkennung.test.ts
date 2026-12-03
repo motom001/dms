@@ -783,6 +783,7 @@ describe('„Zum Nachsehen“ (#1568) und „Nichts von sich aus“ (#1567)', ()
     assert.equal(nachher.werte.vertragsnummer, 'SV-445566', 'leeres Feld gefüllt');
     assert.equal(nachher.werte.titel, 'Strom Haus', 'nichts überschrieben');
     const z = await d.rechtepruefung.zugriff(A);
+    assert.ok(d.ereignisse.namen.includes('nachsehen'), 'Abnehmer im Ereigniskatalog angemeldet (#1784)');
     const liste = await d.nachsehen.liste({ ich: A, z });
     assert.deepEqual(
       liste.map((e) => [e.art, e.mappe, e.post]),
