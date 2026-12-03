@@ -264,6 +264,11 @@ describe('Lasttest (#1254): Pakete, Tabellenfeld, Anmeldeschutz mit vollem Journ
     };
     verloreneNachweise(p: { eintraege: Array<{ text: string; anzahl: number }> } | null): number;
     zusatzZeilen(e: Record<string, unknown>): string[];
+    OFFENE_ROUTEN: Array<{ art: string; m: string; pfad: (nr: number) => string }>;
+    flutAdresse(netz: number, nr: number, einBereich: boolean): string;
+    arbeitsfaehig(d: Record<string, unknown>): boolean;
+    adresseIstPrivat(ip: string): boolean;
+    flutErlaubt(basis: string): Promise<boolean>;
   }
   const z = lt as unknown as Zusatz;
 
@@ -342,6 +347,51 @@ describe('Lasttest (#1254): Pakete, Tabellenfeld, Anmeldeschutz mit vollem Journ
       /Fehlversuche 19,5 je s .* Mappe öffnen p95 54 ms · verlorene Nachweise 0 – Journal vorher mit 1800 Fehlanmeldungen gefüllt/,
     );
     assert.deepEqual(z.zusatzZeilen({}), [], 'ohne Zusatz-Durchgänge (ältere Läufe, --ohne-zusatz) keine Zeile');
+  });
+
+  it('„+ ohne Anmeldung“ (#1206): offene Routen aus OFFEN, Adressen der Flut, Urteil und Zeile im Ergebnisblock', async () => {
+    const quelle = await import('node:fs/promises').then((fs) => fs.readFile(new URL('./routen-liste.test.ts', import.meta.url), 'utf8'));
+    for (const r of z.OFFENE_ROUTEN) {
+      const muster = `'${r.m} ${r
+        .pfad(7)
+        .replace(/lasttest-7$/, ':kennung')
+        .replace('/api/konto/link/:kennung', '/api/konto/link/:schluessel')}'`;
+      assert.ok(quelle.includes(muster), `${muster} steht in OFFEN`);
+    }
+    for (const ip of ['127.0.0.1', '10.1.2.3', '172.20.0.5', '192.168.178.2', '::1', 'fd00::1', 'fe80::1', '::ffff:192.168.1.1'])
+      assert.ok(z.adresseIstPrivat(ip), ip);
+    for (const ip of ['192.0.2.1', '172.32.0.1', '8.8.8.8', '2001:db8::1', '::ffff:198.51.100.1']) assert.ok(!z.adresseIstPrivat(ip), ip);
+    assert.ok(await z.flutErlaubt('http://127.0.0.1:3000'));
+    assert.ok(await z.flutErlaubt('http://[::1]:3000'));
+    assert.ok(await z.flutErlaubt('http://localhost:3000'));
+    assert.ok(!(await z.flutErlaubt('https://192.0.2.10')), 'Ziel im Internet: Flut entfällt');
+    assert.ok(!(await z.flutErlaubt('https://gibt-es-nicht.invalid')), 'nicht auflösbar: Flut entfällt');
+    const bereich = (a: string) => a.split('.').slice(0, 3).join('.');
+    const ein = new Set(Array.from({ length: 600 }, (_, i) => bereich(z.flutAdresse(5, i, true))));
+    const viele = new Set(Array.from({ length: 600 }, (_, i) => bereich(z.flutAdresse(6, i, false))));
+    assert.equal(ein.size, 1);
+    assert.equal(viele.size, 600);
+    const d = { fehler: 0, ohneAntwort: 0, abgewiesen: 0, p95: 120 };
+    assert.ok(z.arbeitsfaehig(d));
+    assert.ok(!z.arbeitsfaehig({ ...d, abgewiesen: 3 }));
+    assert.ok(!z.arbeitsfaehig({ ...d, p95: 3500 }));
+    const gruppe = (st: Record<string, number>) => ({ anfragen: 100, beantwortet: 60, median: 30, p95: 90, status: st });
+    const [zeile] = z.zusatzZeilen({
+      offen: {
+        name: 'klein + ohne Anmeldung',
+        n: 25,
+        median: 40,
+        p95: 150,
+        fehlerquote: 0,
+        abgewiesen: 0,
+        dbWartenP95: 2,
+        dbWartenMax: 8,
+        flut: { parallel: 100, einBereich: gruppe({ 503: 40, 200: 60 }), vieleBereiche: gruppe({ 200: 100 }), arbeitsfaehig: true },
+      },
+    });
+    assert.match(zeile, /^klein \+ ohne Anmeldung +25 gleichzeitig: Personen p50 40 ms, p95 150 ms/);
+    assert.match(zeile, /aus einem IP-Bereich: 100 Anfragen \(beantwortet p95 90 ms; 200 × 60, 503 × 40\)/);
+    assert.match(zeile, /Personen arbeitsfähig$/);
   });
 });
 
