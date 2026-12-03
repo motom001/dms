@@ -10,12 +10,14 @@ import type { KontoAngaben } from './benutzer-auskunft';
 import { eigeneVersion } from '../system/system';
 import { L, ok, ich } from '../http/routen-hilfen';
 import type { RoutenKontext } from '../http/routen-kontext';
-import type { Route } from '../http/routen-typen';
+import type { Anfrage, Route } from '../http/routen-typen';
 import { nachweis } from '../protokoll/nachweisjournal';
 
 /** Was die Konten über die Person wissen – ohne Passwort, Schlüssel und Codes. */
-async function kontoAngaben(k: RoutenKontext, id: string): Promise<KontoAngaben> {
+async function kontoAngaben(k: RoutenKontext, a: Anfrage, id: string): Promise<KontoAngaben> {
   const { konten, x } = k;
+  // Verwaltungsrecht (#818, #957): Das Konto einer Person mit Gesamter Verwaltung sieht nur, wer sie selbst hat.
+  await konten.pruefeKontoVon(ich(a), id);
   // Nur Personen (#673): Dienst- und Systemkonten sind keine betroffenen Personen.
   const benutzer = (await konten.listeBenutzer()).find((b) => b.id === id && !b.art);
   if (!benutzer) throw new Fachfehler(404, t('meldungen.routen.benutzer-gibt-es-nicht'));
@@ -50,7 +52,7 @@ export function benutzerAuskunftRouten(k: RoutenKontext): Route[] {
       pfad: '/api/werkbank/auskunft/benutzer/:id/vorschau',
       zugang: 'admin',
       lesend: true,
-      handler: async (a) => ok((await dienst.datenschutzDienst.benutzerAuskunft(await kontoAngaben(k, a.params.id), a.body)).vorschau),
+      handler: async (a) => ok((await dienst.datenschutzDienst.benutzerAuskunft(await kontoAngaben(k, a, a.params.id), a.body)).vorschau),
     },
     {
       methode: 'POST',
@@ -58,7 +60,7 @@ export function benutzerAuskunftRouten(k: RoutenKontext): Route[] {
       zugang: 'admin',
       handler: async (a) => {
         const mandant = (await x.mandantName?.()) ?? '';
-        const { daten } = await dienst.datenschutzDienst.benutzerAuskunft(await kontoAngaben(k, a.params.id), a.body, {
+        const { daten } = await dienst.datenschutzDienst.benutzerAuskunft(await kontoAngaben(k, a, a.params.id), a.body, {
           mandant,
           version: eigeneVersion(),
         });

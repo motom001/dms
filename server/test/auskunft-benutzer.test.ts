@@ -19,7 +19,7 @@ import { speicherKontoRepo } from '../src/konten/konto-repo';
 import type { Repo } from '../src/repo';
 import { speicherRepo } from '../src/repo/speicher';
 import { routen, type Anfrage } from '../src/http/routen';
-import { wieImModus } from './hilfen';
+import { imModus, wieImModus } from './hilfen';
 import { eigeneDatenbank } from './hilfe-db';
 
 const H = '00000000-0000-4000-8000-000000000001';
@@ -101,6 +101,27 @@ for (const pg of [false, ...(process.env.TEST_DATABASE_URL ? [true] : [])])
       const r = routen(d, konten, {}).filter((x) => x.pfad.startsWith('/api/werkbank/auskunft/benutzer'));
       assert.equal(r.length, 2);
       assert.ok(r.every((x) => x.zugang === 'admin'));
+    });
+
+    it('nur „Auskünfte“ reicht nicht für das Konto einer Person mit Gesamter Verwaltung (#818)', async () => {
+      const { d, konten, admin, anna } = await aufbau(pg);
+      const anna2 = (await konten.listeBenutzer()).find((b) => b.id === anna.id)!;
+      const nurAuskuenfte = imModus({ ...anna2, verwaltung: ['auskuenfte'] });
+      const r = routen(d, konten, {});
+      for (const pfad of [VORSCHAU, '/api/werkbank/auskunft/benutzer/:id'])
+        await assert.rejects(
+          r
+            .find((x) => x.methode === 'POST' && x.pfad === pfad)!
+            .handler({
+              body: { geprueft: true },
+              params: { id: admin.id },
+              query: {},
+              ip: '1',
+              benutzer: nurAuskuenfte,
+            } as Anfrage),
+          (e) => e instanceof Fachfehler && e.status === 403,
+          pfad,
+        );
     });
 
     it('Vorschau zählt, ZIP enthält Konto und Tätigkeiten ohne Geheimnisse und fremde Inhalte', async () => {
