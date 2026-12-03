@@ -1717,7 +1717,8 @@ export function liveAus(staende, letzteMs, { name, n, seit }) {
       return {
         stufe: m.stufe,
         modul: m.modul,
-        text: m.text,
+        // #1875: die zuletzt gemeldete mit ihren Zahlen (ältere Fassungen: nur der Text ohne Zahlen).
+        text: m.beispiel ?? m.text,
         ausnahme: m.ausnahme ?? null,
         anzahl: m.anzahl,
         letzte: m.letzte,

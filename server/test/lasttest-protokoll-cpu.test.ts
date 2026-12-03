@@ -195,6 +195,34 @@ describe('Protokoll sammeln (#895): gleiche Meldungen zusammen, ohne Innenleben'
     assert.equal(gesendet.length, 2, 'ein Fehler geht sofort – er übersteht so auch einen Absturz');
   });
 
+  it('#1875: zur Anzeige die zuletzt gemeldete mit ihren Zahlen, gezählt wird ohne Zahlen', async () => {
+    const { Protokollsammlung, rohAus, Buendel } = await import('../src/lasttest/protokollsammlung');
+    const m = (text: string, zeit: string) => rohAus({ stufe: 'warn', modul: 'datenbank', text, zeit }, { lasttest: false })!;
+    const a = m('Die Ereignisschleife war seit 3 Minuten bei 40 % der Messungen über 200 ms verzögert', '2026-12-03T17:12:00Z');
+    const b = m('Die Ereignisschleife war seit 5 Minuten bei 55 % der Messungen über 200 ms verzögert', '2026-12-03T17:13:00Z');
+    assert.equal(a.text, 'Die Ereignisschleife war seit # Minuten bei # % der Messungen über # ms verzögert');
+    assert.equal(b.beispiel, 'Die Ereignisschleife war seit 5 Minuten bei 55 % der Messungen über 200 ms verzögert');
+    const s = new Protokollsammlung();
+    s.nimm(b, 1);
+    s.nimm(a, 2); // älter: das Beispiel bleibt das neueste
+    const [e] = s.stand().eintraege;
+    assert.equal(e.anzahl, 2);
+    assert.equal(e.beispiel, b.beispiel);
+    // Einzelheiten bleiben auch im Beispiel weg – auch aus einem anderen Prozess.
+    const c = m('Datei /data/files/ab/x.pdf fehlt (Dokument 4711) für jonas@example.org', '2026-12-03T17:14:00Z');
+    assert.equal(c.beispiel, 'Datei <Pfad> fehlt (Dokument 4711) für <E-Mail>');
+    s.nimm({ ...c, beispiel: 'Datei /geheim/y fehlt (Dokument 4712)' }, 2);
+    assert.equal(s.stand().eintraege.find((x) => x.text.startsWith('Datei'))!.beispiel, 'Datei <Pfad> fehlt (Dokument 4712)');
+    // Ohne Zahlen kein Beispiel; im Bündel das neueste.
+    assert.equal(m('Etwas fehlt', '2026-12-03T17:15:00Z').beispiel, undefined);
+    const gesendet: Array<Array<{ beispiel?: string }>> = [];
+    const bu = new Buendel((x) => gesendet.push(x), 10_000);
+    bu.nimm(a);
+    bu.nimm(b);
+    bu.leeren();
+    assert.equal(gesendet[0][0].beispiel, b.beispiel);
+  });
+
   it('ein Prozess: Verbund sammelt im eigenen Prozess', async () => {
     const v = einzeln();
     const vorher = (await v.meldungen())!.gesamt;

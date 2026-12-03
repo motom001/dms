@@ -54,6 +54,11 @@ export interface Rohmeldung {
   dauer?: Sammeldauer | null;
   /** Routenmuster im Text (#909), damit es beim erneuten Bereinigen im Hauptprozess stehen bleibt. */
   muster?: string | null;
+  /**
+   * Die zuletzt gemeldete Meldung dieser Art mit ihren Zahlen (#1875), sonst ebenso ohne Einzelheiten – für die Anzeige
+   * („seit 5 Minuten bei 40 %“ statt „seit # Minuten bei # %“). Gezählt wird weiter nach `text`.
+   */
+  beispiel?: string;
 }
 
 export interface Sammeleintrag extends Rohmeldung {
@@ -76,8 +81,8 @@ export interface Sammelstand {
  * Einzelheiten aus einem Meldungstext entfernen: Adressen, E-Mail-Adressen, Pfade, Angaben in Anführungszeichen,
  * Ids und Prüfsummen, dann Zahlen. Leerraum zusammengezogen, höchstens {@link TEXT_MAX} Zeichen.
  */
-export function ohneEinzelheiten(text: string): string {
-  const t = String(text ?? '')
+export function ohneEinzelheiten(text: string, o: { zahlenLassen?: boolean } = {}): string {
+  const roh = String(text ?? '')
     .split('\n')[0]
     .replace(/\b[a-z][a-z0-9+.-]*:\/\/\S+/gi, '<Adresse>')
     .replace(/[\w.+-]+@[\w-]+(\.[\w-]+)+/g, '<E-Mail>')
@@ -85,10 +90,8 @@ export function ohneEinzelheiten(text: string): string {
     .replace(/(^|[\s(=:,[])(?:[A-Za-z]:)?[/\\][^\s,;)\]]+/g, '$1<Pfad>')
     .replace(/\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b/gi, '<Id>')
     .replace(/\b(?=[0-9a-f]*\d)(?=[0-9a-f]*[a-f])[0-9a-f]{8,}\b/gi, '<Prüfsumme>')
-    .replace(/\b(?=[A-Za-z0-9_-]*\d)[A-Za-z0-9_-]{24,}\b/g, '<Id>')
-    .replace(/\d+(?:[.,]\d+)*/g, '#')
-    .replace(/\s+/g, ' ')
-    .trim();
+    .replace(/\b(?=[A-Za-z0-9_-]*\d)[A-Za-z0-9_-]{24,}\b/g, '<Id>');
+  const t = (o.zahlenLassen ? roh : roh.replace(/\d+(?:[.,]\d+)*/g, '#')).replace(/\s+/g, ' ').trim();
   return t.length > TEXT_MAX ? `${t.slice(0, TEXT_MAX - 1).trimEnd()}…` : t;
 }
 
@@ -186,6 +189,7 @@ export function rohAus(
   if (muster && typeof d.anfrage === 'string' && d.anfrage && text.includes(d.anfrage)) text = text.replace(d.anfrage, muster);
   const ms = dauerZahl(d.dauerMs);
   if (ms !== null && text.includes(`${ms} ms`)) text = text.replace(`${ms} ms`, DAUER_PLATZHALTER);
+  const beispiel = sauber(text, muster, { zahlenLassen: true });
   text = sauber(text, muster);
   const summe = n !== null ? dauerZahl(d.summeMs) : ms;
   const seit =
@@ -204,18 +208,23 @@ export function rohAus(
       ? { dauer: { max: ms, summe: Math.max(summe, ms), n: n ?? 1 } }
       : {}),
     ...(muster && text.includes(muster) ? { muster } : {}),
+    ...(beispiel !== text ? { beispiel } : {}),
   };
 }
+
+/** Beispiel aus einer Rohmeldung (auch aus einem anderen Prozess): noch einmal ohne Einzelheiten, Zahlen bleiben. */
+const beispielAus = (m: Rohmeldung) =>
+  typeof m.beispiel === 'string' && m.beispiel ? sauber(m.beispiel, m.muster, { zahlenLassen: true }) : null;
 
 /**
  * Text ohne Einzelheiten (#909): ein gültiges Routenmuster im Text bleibt stehen – vor dem Bereinigen durch ein
  * Zeichen ersetzt, das es übersteht, danach wieder eingesetzt. Ohne Muster wie {@link ohneEinzelheiten}.
  */
-export function sauber(text: string, muster: unknown): string {
+export function sauber(text: string, muster: unknown, o: { zahlenLassen?: boolean } = {}): string {
   const t = String(text ?? '');
-  if (typeof muster !== 'string' || !MUSTER.test(muster) || !t.includes(muster)) return ohneEinzelheiten(t);
+  if (typeof muster !== 'string' || !MUSTER.test(muster) || !t.includes(muster)) return ohneEinzelheiten(t, o);
   const i = t.indexOf(muster);
-  return ohneEinzelheiten(`${t.slice(0, i)}${SPUR_MUSTER}${t.slice(i + muster.length)}`)
+  return ohneEinzelheiten(`${t.slice(0, i)}${SPUR_MUSTER}${t.slice(i + muster.length)}`, o)
     .replace(SPUR_MUSTER, muster)
     .replaceAll(SPUR_MUSTER, '');
 }
@@ -238,6 +247,11 @@ export class Protokollsammlung {
     if (alt) {
       alt.anzahl += n;
       if (m.erste < alt.erste) alt.erste = m.erste;
+      if (m.letzte >= alt.letzte) {
+        const b = beispielAus(m);
+        if (b) alt.beispiel = b;
+        else delete alt.beispiel;
+      }
       if (m.letzte > alt.letzte) alt.letzte = m.letzte;
       if (!alt.prozesse.includes(prozess)) alt.prozesse = [...alt.prozesse, prozess].sort((a, b) => a - b);
       const dauer = vereineDauer(alt.dauer, m.dauer);
@@ -249,6 +263,7 @@ export class Protokollsammlung {
       return;
     }
     const dauer = dauerAus(m.dauer);
+    const beispiel = beispielAus(m);
     this.arten.set(k, {
       stufe: m.stufe,
       modul: String(m.modul),
@@ -259,6 +274,7 @@ export class Protokollsammlung {
       letzte: m.letzte,
       prozesse: [prozess],
       ...(dauer ? { dauer } : {}),
+      ...(beispiel ? { beispiel } : {}),
     });
   }
 
@@ -288,6 +304,8 @@ export class Buendel {
     if (alt) {
       alt.anzahl += m.anzahl;
       alt.letzte = m.letzte;
+      if (m.beispiel) alt.beispiel = m.beispiel;
+      else delete alt.beispiel;
       const dauer = vereineDauer(alt.dauer, m.dauer);
       if (dauer) alt.dauer = dauer;
     } else this.offen.set(k, { ...m, ...(m.dauer ? { dauer: { ...m.dauer } } : {}) });
