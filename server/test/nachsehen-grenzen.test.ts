@@ -102,3 +102,53 @@ describe('Zum Nachsehen (#1784)', () => {
     assert.ok((await speicher.hole(nochEiner.id))!.rueckgaengig, 'Rückgängig aus der Aufgabe zieht den Eintrag mit');
   });
 });
+
+const url = process.env.TEST_DATABASE_URL;
+describe('Zum Nachsehen in PostgreSQL (#1784)', { skip: !url && 'TEST_DATABASE_URL fehlt' }, () => {
+  it('seitenweise mit „vor“, Filter „aufgabe“, endgültig gelöscht zu Mappe und Post – nur im eigenen Haushalt', async () => {
+    const { eigeneDatenbank } = await import('./hilfe-db');
+    const { pgNachsehen } = await import('../src/nachsehen/pg');
+    const db = await eigeneDatenbank('nachsehen', { jeTest: true });
+    const [H, ANDERER] = [randomUUID(), randomUUID()];
+    await db.sql`INSERT INTO haushalte (id, name) VALUES (${H}, 'Test'), (${ANDERER}, 'Anderer')`;
+    const s = pgNachsehen(db.sql, H);
+    const fremd = pgNachsehen(db.sql, ANDERER);
+    const [m1, m2, p1, a1] = [randomUUID(), randomUUID(), randomUUID(), randomUUID()];
+    const basis = Date.parse('2026-12-01T00:00:00Z');
+    const neu = (i: number, e: Partial<NachsehenEintrag> = {}): NachsehenEintrag => ({
+      id: randomUUID(),
+      zeit: new Date(basis + i * 1000).toISOString(),
+      art: 'zugeordnet',
+      mappe: m2,
+      post: null,
+      felder: [],
+      grund: '',
+      aufgabe: null,
+      bewertung: null,
+      rueckgaengig: null,
+      ...e,
+    });
+    await s.lege(neu(0, { mappe: m1, art: 'ausgefuellt', felder: [{ key: 'iban', neu: 'DE00 0000' }], aufgabe: a1 }));
+    await s.lege(neu(1, { post: p1 }));
+    for (let i = 2; i < 7; i++) await s.lege(neu(i));
+    await fremd.lege(neu(8, { mappe: m1 }));
+
+    const erste = await s.liste({ grenze: 3 });
+    const zweite = await s.liste({ grenze: 3, vor: erste.at(-1) });
+    const dritte = await s.liste({ grenze: 3, vor: zweite.at(-1) });
+    const alle = [...erste, ...zweite, ...dritte];
+    assert.equal(alle.length, 7);
+    assert.equal(new Set(alle.map((e) => e.id)).size, 7, 'keine doppelte, keine fehlt');
+    assert.deepEqual(
+      (await s.liste({ grenze: 10, offen: true, aufgabe: a1 })).map((e) => e.mappe),
+      [m1],
+    );
+    assert.deepEqual(await s.liste({ grenze: 10, aufgabe: 'keine-uuid' }), []);
+
+    assert.equal(await s.loescheZu(m1), 1);
+    assert.equal(await s.loescheZu(p1), 1);
+    assert.equal(await s.loescheZu('keine-uuid'), 0);
+    assert.equal((await s.liste({ grenze: 10 })).length, 5);
+    assert.equal((await fremd.liste({ grenze: 10 })).length, 1, 'anderer Haushalt unberührt');
+  });
+});
