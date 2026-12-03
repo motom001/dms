@@ -208,5 +208,6 @@
   "tipp.trefferquote": "Wie oft passen Ablagos Vorschläge beim Zuordnen von Post? Das siehst du unter Pakete → „Text aus PDF und Texterkennung“ → Trefferquote.",
   "tipp.selbsttest": "Wie gut erkennt Ablago deine Post? Der Selbsttest unter Pakete → „Text aus PDF und Texterkennung“ misst es an deinen eigenen Mappen.",
   "tipp.mail-original": "Eine abgelegte E-Mail liest du direkt in Ablago: Unter „Original“ stehen Absender, Text und Anhänge – ohne Herunterladen.",
+  "tipp.klingt-aehnlich": "Du kennst einen Namen nur vom Hören? Die Suche nach „Meier“ findet auch „Mayer“ und „Meyer“.",
   "tipp.archivfassungen-neu": "Nach einem Update des Pakets PDF/A erstellt „Archivfassungen neu erstellen“ unter Werkbank → Wartung die vorhandenen neu – ohne neue Texterkennung."
 }

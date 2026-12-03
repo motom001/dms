@@ -176,6 +176,47 @@ export const AEHNLICH_AB = 0.45;
 export const TIPPFEHLER_MIN = 4;
 
 /**
+ * Lautschlüssel nach der Kölner Phonetik (#510): „Meier“, „Mayer“, „Maier“ und „Meyer“ ergeben „67“. Für gefaltete
+ * Wörter (Kleinbuchstaben, ohne Umlaute); andere Zeichen zählen nicht. Genauso in der Datenbank (`dms_koelner`,
+ * Migration 130) – beide müssen dasselbe liefern.
+ */
+export function koelnerPhonetik(wort: string): string {
+  const w = wort.replace(/[^a-z]/g, '');
+  let roh = '';
+  for (let i = 0; i < w.length; i++) roh += KOELN_FEST[w[i]] ?? koelnMitNachbarn(w[i], w[i - 1] ?? '', w[i + 1] ?? '', i === 0);
+  let ohneDoppelte = '';
+  for (const z of roh) if (z !== ohneDoppelte[ohneDoppelte.length - 1]) ohneDoppelte += z;
+  return ohneDoppelte.slice(0, 1) + ohneDoppelte.slice(1).replace(/0/g, '');
+}
+/** Buchstaben, deren Ziffer nicht von den Nachbarn abhängt (h zählt nicht). */
+const KOELN_FEST: Record<string, string> = Object.fromEntries([
+  ...[...'aeijouy'].map((c) => [c, '0']),
+  ['b', '1'],
+  ...[...'fvw'].map((c) => [c, '3']),
+  ...[...'gkq'].map((c) => [c, '4']),
+  ['l', '5'],
+  ['m', '6'],
+  ['n', '6'],
+  ['r', '7'],
+  ['s', '8'],
+  ['z', '8'],
+  ['h', ''],
+]);
+/** p, d, t, c und x: je nach Nachbarn. */
+function koelnMitNachbarn(c: string, vor: string, nach: string, erster: boolean): string {
+  const vorIn = (m: string) => !!vor && m.includes(vor);
+  const nachIn = (m: string) => !!nach && m.includes(nach);
+  if (c === 'p') return nach === 'h' ? '3' : '1';
+  if (c === 'd' || c === 't') return nachIn('csz') ? '8' : '2';
+  if (c === 'x') return vorIn('ckq') ? '8' : '48';
+  if (c !== 'c') return '';
+  if (erster) return nachIn('ahkloqrux') ? '4' : '8';
+  return nachIn('ahkoqux') && !vorIn('sz') ? '4' : '8';
+}
+/** Kürzere Lautschlüssel sind zu ungenau für „klingt ähnlich“ (#510). */
+export const LAUT_MIN = 2;
+
+/**
  * Wann die Suche „Meintest du …?“ vorschlägt (#1191, Werkbank → Suche und Volltext): nur, wenn sie nichts gefunden hat
  * (Vorgabe), oder auch bei Treffern, wenn die Suche mit einer ähnlichen Schreibweise mehr Mappen findet – das kostet
  * eine Abfrage mehr.

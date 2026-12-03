@@ -122,6 +122,11 @@
   bereich: post
   handbuch: benutzer/dokumente/#archivfassung-pdfa
   ab_version: 0.350.0
+# Klingt ähnlich (#510): gleich klingende Namen finden.
+- schluessel: klingt_aehnlich
+  bereich: suche
+  handbuch: benutzer/ablage/#tippfehler-und-andere-worter
+  ab_version: 0.350.0
 # Archivfassungen neu erstellen (#1165): nach einem Update des Pakets PDF/A, ohne neue Texterkennung.
 - schluessel: archivfassungen_neu
   bereich: verwalten
