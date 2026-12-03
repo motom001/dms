@@ -3,7 +3,8 @@
 Closes #
 
 - [ ] Benutzer- und Administratorhandbuch angepasst (sofern sichtbar)
-- [ ] neue Version: Nummer in den drei `package.json` erhöht und `docs/releases/v<version>.md` geschrieben
+- [ ] Release-Notiz `docs/releases/neu/<branch>.md` mit `art:` angelegt (rein interne Änderungen: `art: keine`); die Versionsnummer vergibt das Release
+- [ ] Prüfung nötig: Sicherheit / Qualität / keine (wie das Label `prüfen: …` am Issue)
 - [ ] README geprüft: stimmen „Was es kann – in Kürze“ und der Schnellstart noch?
 
 ## Neue Abhängigkeiten
