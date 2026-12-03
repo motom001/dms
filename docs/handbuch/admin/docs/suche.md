@@ -14,6 +14,8 @@ Ohne Einstellung gleicht die Suche aus:
 
 Findet die Suche **nichts**, sucht sie mit ähnlichen Wörtern aus deiner Ablage weiter (Ähnlichkeit über Buchstabengruppen, pg_trgm) und sagt das über den Treffern: „Keine genauen Treffer für ‚Waschmaschiene‘. Gezeigt werden ähnliche Schreibweisen.“ Dazu schlägt sie **„Meintest du ‚waschmaschine‘?“** vor; ein Klick sucht genau dieses Wort. Gibt es genaue Treffer, bleibt es bei ihnen – genaue Treffer gehen immer vor.
 
+**Klingt ähnlich:** Dazu kommen Wörter, die gleich klingen – nach der *Kölner Phonetik*, einem Lautschlüssel für deutsche Namen: „Meier“ findet auch „Mayer“, „Maier“ und „Meyer“. Sie stehen nach den ähnlich geschriebenen. Ablago rechnet den Lautschlüssel selbst (Funktion `dms_koelner`), dafür braucht es keine weitere Erweiterung der Datenbank – auch ohne `pg_trgm` geht das.
+
 ![Werkbank → Pakete → Text aus PDF und Texterkennung → Suche: Tippfehler](bilder/werkbank-suche.png)
 
 Unter **„Meintest du …?“ vorschlagen** wählst du, wann der Vorschlag kommt:
