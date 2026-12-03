@@ -9,7 +9,7 @@
  * Mappentypen nur nummeriert, weil ihre Namen Persönliches verraten können.
  */
 import type { Weg } from './klassifizierung';
-import type { Katalog } from './pakete/katalog';
+import type { Katalog } from './pakete';
 
 /** Schlüssel der Einstellung mit dem letzten Ergebnis. */
 export const DIAGNOSE_EINSTELLUNG = 'postdiagnose_ergebnis';

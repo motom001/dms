@@ -119,6 +119,7 @@ const OHNE_TUER = {
     klassifizierung
     klassifizierung-wege
     korrekturen
+    postdiagnose
     selbsttest
     vorberechnung
   `),
