@@ -38,11 +38,13 @@ export function pgNachsehen(sql: postgres.Sql, haushaltId: string): Nachsehspeic
       return r ? alsEintrag(r) : undefined;
     },
     async liste(o) {
-      if (o.mappe && !istUuid(o.mappe)) return [];
+      if ((o.mappe && !istUuid(o.mappe)) || (o.aufgabe && !istUuid(o.aufgabe)) || (o.vor && !istUuid(o.vor.id))) return [];
       const rows = await sql`
         SELECT * FROM nachsehen WHERE haushalt_id = ${haushaltId}
           ${o.offen ? sql`AND bewertung IS NULL AND rueckgaengig IS NULL` : sql``}
           ${o.mappe ? sql`AND (mappe = ${o.mappe} OR post = ${o.mappe})` : sql``}
+          ${o.aufgabe ? sql`AND aufgabe = ${o.aufgabe}` : sql``}
+          ${o.vor ? sql`AND (zeit, id) < (${o.vor.zeit}::timestamptz, ${o.vor.id}::uuid)` : sql``}
         ORDER BY zeit DESC, id DESC LIMIT ${o.grenze}`;
       return rows.map(alsEintrag);
     },
@@ -52,6 +54,10 @@ export function pgNachsehen(sql: postgres.Sql, haushaltId: string): Nachsehspeic
         await sql`UPDATE nachsehen SET bewertung = ${json(teil.bewertung)} WHERE haushalt_id = ${haushaltId} AND id = ${id}`;
       if (teil.rueckgaengig !== undefined)
         await sql`UPDATE nachsehen SET rueckgaengig = ${json(teil.rueckgaengig)} WHERE haushalt_id = ${haushaltId} AND id = ${id}`;
+    },
+    async loescheZu(id) {
+      if (!istUuid(id)) return 0;
+      return (await sql`DELETE FROM nachsehen WHERE haushalt_id = ${haushaltId} AND (mappe = ${id} OR post = ${id})`).count;
     },
   };
 }
