@@ -8,6 +8,7 @@ import { t } from '../sprache/sprache';
 import { ok, ich } from '../http/routen-hilfen';
 import type { RoutenKontext } from '../http/routen-kontext';
 import type { Route } from '../http/routen-typen';
+import { katalogTypen } from '../../../shared/src/postdiagnose';
 
 export function sucheRouten(k: RoutenKontext): Route[] {
   const { dienst, x, zg } = k;
@@ -103,6 +104,41 @@ export function sucheRouten(k: RoutenKontext): Route[] {
       zugang: 'admin',
       handler: async (a) => {
         await dienst.erkennung.selbsttest.loesche(ich(a).email);
+        return ok({ geloescht: true });
+      },
+    },
+    // „Warum liegt das in Neue Post?“ (#1879): Gründe je Post – als Auftrag, nur lesen, Ergebnis nur Kennungen und Zahlen.
+    // Den Katalog ruft der Start ab (wie „Katalog abrufen“); ist er nicht erreichbar, läuft die Prüfung ohne ihn.
+    {
+      methode: 'GET',
+      pfad: '/api/werkbank/erkennung/neue-post',
+      zugang: 'admin',
+      handler: async (a) => ok(await dienst.erkennung.postdiagnose.letztes(await zg(a))),
+    },
+    {
+      methode: 'POST',
+      pfad: '/api/werkbank/erkennung/neue-post',
+      zugang: 'admin',
+      handler: async (a) => {
+        const i = ich(a);
+        const installiert = new Set((await dienst.kern.repo.listePakete()).map((p) => p.id));
+        const katalog = await k.pakete
+          .katalog()
+          .then((x) => katalogTypen(x.katalog, installiert))
+          .catch((e: Error) => {
+            protokoll.modul('werkbank').warn('Neue Post – Diagnose: Katalog nicht erreichbar', { grund: e.message.slice(0, 200) });
+            return null;
+          });
+        const auftrag = dienst.erkennung.postdiagnose.starte(await zg(a), { id: i.id, email: i.email }, katalog);
+        return ok(await dienst.auftraege.angemeldet(auftrag), 202);
+      },
+    },
+    {
+      methode: 'DELETE',
+      pfad: '/api/werkbank/erkennung/neue-post',
+      zugang: 'admin',
+      handler: async (a) => {
+        await dienst.erkennung.postdiagnose.loesche(ich(a).email);
         return ok({ geloescht: true });
       },
     },

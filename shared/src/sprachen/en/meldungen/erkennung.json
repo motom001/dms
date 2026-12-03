@@ -72,5 +72,8 @@
   "erkennung.selbsttest-phase": "Check folders",
   "erkennung.selbsttest-einheit": "folders",
   "erkennung.selbsttest-ki-ohne-paket": "The self-test can only use a language model if a package is selected under “Fill in from document”.",
-  "erkennung.selbsttest-ohne-einstellungen": "The self-test needs the Library's settings – they cannot be reached right now."
+  "erkennung.selbsttest-ohne-einstellungen": "The self-test needs the Library's settings – they cannot be reached right now.",
+  "erkennung.postdiagnose-titel": "Why is this still in New post?",
+  "erkennung.postdiagnose-phase": "Check post",
+  "erkennung.postdiagnose-einheit": "items"
 }

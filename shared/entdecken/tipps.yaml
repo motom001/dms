@@ -117,6 +117,12 @@
   bereich: verwalten
   ziel: werkbank.erkennung.selbsttest
   fuer: verwalten
+# Warum liegt das in Neue Post? (#1879): woran es hängt, wenn viel Post liegen bleibt (z. B. beim Aufarbeiten alter Akten).
+- schluessel: neue_post_gruende
+  bereich: post
+  ziel: werkbank.erkennung.neuepost
+  fuer: verwalten
+  ab_version: 0.350.0
 # E-Mail als Original lesen (#1322): Kopf, Text und Anhänge in Ablago, ohne die .eml herunterzuladen.
 - schluessel: mail_original
   bereich: post

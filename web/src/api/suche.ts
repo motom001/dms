@@ -4,6 +4,7 @@ import type { Meintest, Wortgruppe } from '../../../shared/src/suche';
 import type { GelerntFuerWerkbank } from '../../../shared/src/gelerntes';
 import type { Trefferquote } from '../../../shared/src/korrekturen';
 import type { SelbsttestErgebnis, SelbsttestUmfang } from '../../../shared/src/selbsttest';
+import type { DiagnoseErgebnis } from '../../../shared/src/postdiagnose';
 import type { Auftrag } from '../../../shared/src/auftrag';
 import type { Dokument, OcrStandArt } from '../../../shared/src/model';
 import type { KiUebersicht } from '../../../shared/src/pakete';
@@ -195,6 +196,10 @@ export const sucheApi = {
   selbsttestStarten: (umfang: SelbsttestUmfang, ki: boolean) =>
     anfrage<Auftrag>('POST', '/api/werkbank/erkennung/selbsttest', { umfang, ...(ki ? { ki: true } : {}) }),
   selbsttestLoeschen: () => anfrage<{ geloescht: boolean }>('DELETE', '/api/werkbank/erkennung/selbsttest'),
+  /** „Warum liegt das in Neue Post?“ (#1879): letztes Ergebnis, starten (Auftrag), löschen. */
+  postdiagnose: () => anfrage<(DiagnoseErgebnis & { titel: Record<string, string> }) | null>('GET', '/api/werkbank/erkennung/neue-post'),
+  postdiagnoseStarten: () => anfrage<Auftrag>('POST', '/api/werkbank/erkennung/neue-post', {}),
+  postdiagnoseLoeschen: () => anfrage<{ geloescht: boolean }>('DELETE', '/api/werkbank/erkennung/neue-post'),
   /** Korrektur-Protokoll (#1676): Trefferquote der letzten 30 Tage; alles löschen. */
   korrekturen: () => anfrage<Trefferquote>('GET', '/api/werkbank/erkennung/korrekturen'),
   korrekturenLoeschen: () => anfrage<{ geloescht: number }>('DELETE', '/api/werkbank/erkennung/korrekturen'),

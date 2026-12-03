@@ -11,6 +11,7 @@ import { Auftraege } from './texterkennung/Auftraege';
 import { Zeitgrenze } from './texterkennung/Zeitgrenze';
 import { Gelerntes } from './texterkennung/Gelerntes';
 import { Selbsttest } from './texterkennung/Selbsttest';
+import { NeuePost } from './texterkennung/NeuePost';
 import { Trefferquote } from './texterkennung/Trefferquote';
 import { Schwelle } from './texterkennung/Schwelle';
 import type { TexterkennungZustand } from './texterkennung/zustand';
@@ -102,6 +103,9 @@ export function TexterkennungPanel({
 
       {/* Korrektur-Protokoll (#1676): Trefferquote der letzten 30 Tage beim Zuordnen von Post. */}
       <Trefferquote />
+
+      {/* „Warum liegt das in Neue Post?“ (#1879): woran es hängt, wenn Post liegen bleibt – nur lesen, nur Zahlen. */}
+      <NeuePost />
 
       {/* Selbsttest (#1675): Erkennung an der eigenen Ablage messen – nur lesen, nur Zahlen. */}
       <Selbsttest />
