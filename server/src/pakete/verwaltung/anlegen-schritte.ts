@@ -28,7 +28,7 @@ import {
   wiederfindenNeu,
 } from './update-neu';
 import { anzeige, type AnlegeLauf, typEingabe, vorgabeId, ziel, zieltypenIn } from './anlegen-lauf';
-import { genutzteOptionen, ohneFremdeFelder, optionenSchreiben, schreibt, wendeTypUpdateAn } from './typ-update';
+import { fuegeRegisterEin, genutzteOptionen, ohneFremdeFelder, optionenSchreiben, schreibt, wendeTypUpdateAn } from './typ-update';
 import { PaketErgaenzen } from './ergaenzen';
 
 /**
@@ -200,7 +200,7 @@ export abstract class PaketAnlegenSchritte extends PaketErgaenzen {
       ),
     );
     if (abschnitte.size) abschnittRegister.set(aktuell.id, new Set(abschnitte.keys()));
-    const register = besch.typ.register.map((r) => {
+    let register = besch.typ.register.map((r) => {
       const dazu = neueFelderAuf(paketTyp, aktuell, r);
       const mit = dazu.length ? { ...r, felder: [...(r.felder ?? []), ...dazu] } : r;
       return abschnitte.has(r.key)
@@ -212,11 +212,11 @@ export abstract class PaketAnlegenSchritte extends PaketErgaenzen {
           }
         : mit;
     });
-    for (const r of neu.register)
-      if (!register.some((g) => g.key === r.key)) {
-        const { ausgeblendet: _a, ...ohne } = r as Register;
-        register.push(ohne);
-      }
+    // Neue Register an ihrer Stelle (#1719), nicht mehr ans Ende.
+    const dazu = neu.register
+      .filter((r) => !register.some((g) => g.key === r.key))
+      .map(({ ausgeblendet: _a, ...ohne }) => ohne as Register);
+    register = fuegeRegisterEin(register as Register[], neu.register, dazu) as typeof register;
     // #1658: Änderungen an Vorhandenem je Teil (Prüfwert gegen den Paketstand) und entfallende Felder.
     const upd = wendeTypUpdateAn({
       plan: p,
