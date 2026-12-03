@@ -398,7 +398,7 @@ POST /dokumente/{id}/seiten   { "seiten": [{"nr":1}, …, {"nr":5}], "teile": [0
 
 ## Reading codes { #codes }
 
-Since Ablago 0.337.0 (dms #1723) a package with `dms:codes` reads the **QR codes and barcodes** of a document – for example *QR-Code lesen* from the catalogue. Ablago keeps them on the document and, on **Fill in from document**, puts the matching content into fields with the recognition kind `code` (see [Packages](pakete.md): `erkennung: { art: code, muster: … }`), such as the link to the digital inspection report on a German MOT report.
+Since Ablago 0.337.0 (dms #1723) a package with `dms:codes` reads the **QR codes and barcodes** of a document – for example *Barcodes* from the catalogue (its README lists the code kinds such as `qr`, `ean13`, `code128`, `aztec`, `datamatrix`, `pdf417`). Ablago keeps them on the document and, on **Fill in from document**, puts the matching content into fields with the recognition kind `code` (see [Packages](pakete.md): `erkennung: { art: code, muster: … }`), such as the link to the digital inspection report on a German MOT report.
 
 ```yaml
 dms: ">=0.337.0"
