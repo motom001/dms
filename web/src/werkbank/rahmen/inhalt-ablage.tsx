@@ -169,7 +169,7 @@ function TypenListe({ offen, pakete }: { offen?: string; pakete: InstalliertesPa
                   </span>
                   <span className="unter">
                     {t('werkbank.werkbank.felder-register', { felder: mappentyp.felder.length, register: mappentyp.register.length })}
-                    {d.zahlenDa && (
+                    {d.zahlenDa && !d.zahlVeraltet('typ') && (
                       <>
                         {' '}
                         · {anzahl.toLocaleString(gebietsschema())} {t('werkbank.werkbank.mappen', { anzahl })}

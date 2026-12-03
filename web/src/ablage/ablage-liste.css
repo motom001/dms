@@ -60,7 +60,6 @@
 .listenkopf-knoepfe { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
 .listenzahl-geaendert { display: inline-flex; align-items: center; gap: 4px; }
 /* Zahl einer Ansicht kommt noch (#512): gleicher Platz, blass. */
-.sz-warte { opacity: .45; min-width: 2ch; text-align: right; }
 .fehlerpunkt { font-size: calc(11px * var(--skala, 1)); font-weight: 700; min-width: 18px; padding: 0 5px; border-radius: 999px; background: var(--schlecht); color: var(--flaeche); text-align: center; }
 .anzahl { font-size: calc(11px * var(--skala, 1)); font-weight: 600; padding: 0 6px; border-radius: 999px; background: var(--senke); color: var(--leise); }
 .registerinhalt { min-height: 120px; }

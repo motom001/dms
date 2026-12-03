@@ -38,6 +38,51 @@ describe('Zwischenspeicher der Zahlen (#512)', () => {
     assert.equal((await zs.hole('a', zaehle(false))).art, 'neu', 'um Mitternacht');
   });
 
+  it('nach der eigenen Änderung: bisheriger Wert als veraltet, neu gezählt im Hintergrund (#1878)', async () => {
+    const stand = new Haushaltsstand();
+    const zs = new Zaehlerspeicher<number>(stand);
+    let gezaehlt = 0;
+    const zaehle = async () => ({ wert: ++gezaehlt, zeitabhaengig: false });
+    const g = { mindestensMs: 3000, wer: 'anna', eigeneImHintergrund: true };
+    assert.deepEqual(await zs.hole('a', zaehle, g), { wert: 1, art: 'neu' });
+    // Eine fremde Änderung: innerhalb der Mindestgültigkeit gilt der Eintrag weiter, kein Zeichen nötig.
+    await kontext.run({ benutzerId: 'bert' } as Kontext, () => stand.erhoehe());
+    assert.deepEqual(await zs.hole('a', zaehle, g), { wert: 1, art: 'treffer' });
+    // Die eigene Änderung: sofort Antwort mit dem alten Wert, gekennzeichnet; gezählt wird nebenher, einmal.
+    await kontext.run({ benutzerId: 'anna' } as Kontext, () => stand.erhoehe());
+    let frei!: () => void;
+    const tor = new Promise<void>((r) => (frei = r));
+    const langsam = async () => {
+      await tor;
+      return zaehle();
+    };
+    assert.deepEqual(await zs.hole('a', langsam, g), { wert: 1, art: 'veraltet' });
+    assert.deepEqual(await zs.hole('a', langsam, g), { wert: 1, art: 'veraltet' }, 'noch nicht fertig: weiter veraltet');
+    frei();
+    await zs.hintergrundFertig();
+    assert.equal(gezaehlt, 2, 'im Hintergrund nur einmal gezählt');
+    assert.deepEqual(await zs.hole('a', zaehle, g), { wert: 2, art: 'treffer' }, 'danach die neue Zahl');
+    // Ohne den Schalter (z. B. API v1): nach der eigenen Änderung wie bisher sofort genau.
+    await kontext.run({ benutzerId: 'anna' } as Kontext, () => stand.erhoehe());
+    assert.deepEqual(await zs.hole('a', zaehle, { mindestensMs: 3000, wer: 'anna' }), { wert: 3, art: 'neu' });
+  });
+
+  it('Hintergrund-Zählung schlägt fehl: der alte Eintrag bleibt veraltet, nächstes Mal neu versucht (#1878)', async () => {
+    const stand = new Haushaltsstand();
+    const zs = new Zaehlerspeicher<number>(stand);
+    const g = { mindestensMs: 3000, wer: 'anna', eigeneImHintergrund: true };
+    await zs.hole('a', async () => ({ wert: 5, zeitabhaengig: false }), g);
+    await kontext.run({ benutzerId: 'anna' } as Kontext, () => stand.erhoehe());
+    const kaputt = async (): Promise<{ wert: number; zeitabhaengig: boolean }> => {
+      throw new Error('weg');
+    };
+    assert.deepEqual(await zs.hole('a', kaputt, g), { wert: 5, art: 'veraltet' });
+    await zs.hintergrundFertig();
+    assert.deepEqual(await zs.hole('a', async () => ({ wert: 6, zeitabhaengig: false }), g), { wert: 5, art: 'veraltet' });
+    await zs.hintergrundFertig();
+    assert.deepEqual(await zs.hole('a', async () => ({ wert: 7, zeitabhaengig: false }), g), { wert: 6, art: 'treffer' });
+  });
+
   it('gleichzeitige Aufrufe zählen einmal; ein Fehler bleibt nicht im Speicher', async () => {
     const zs = new Zaehlerspeicher<number>(new Haushaltsstand());
     let n = 0;
@@ -165,6 +210,8 @@ async function aufbau() {
   return { d, admin, max, fibu, rechnung, privatNurFibu, alle, privat, faellig, zahlen, frisch };
 }
 
+const ich = async (h: Awaited<ReturnType<typeof aufbau>>) => ({ id: h.admin.id, rolle: 'admin' });
+
 const teil = (z: Awaited<ReturnType<Dienst['sichten']['zaehler']>>) => ({
   typen: z.typen,
   eingang: z.eingang,
@@ -190,6 +237,30 @@ describe('Dienst: Zahlen der Ansichten (#512)', () => {
       await h.d.rechtepruefung.zugriff({ id: h.max.id, rolle: 'mitglied' }),
     );
     assert.equal((await h.zahlen(h.max.id)).art, 'treffer');
+  });
+
+  it('nach der eigenen Änderung: Ablage-Zahlen als veraltet gekennzeichnet, nie die alte Zahl als gültig (#1878)', async () => {
+    const h = await aufbau();
+    const b = await ich(h);
+    const mitZeichen = async () => {
+      const k: Kontext = { anfrage: 't', db: { anzahl: 0, ms: 0 }, benutzerId: h.admin.id };
+      return kontext.run(k, async () => h.d.sichten.zaehler(b, await h.d.rechtepruefung.zugriff(b), { eigeneImHintergrund: true }));
+    };
+    await h.d.mappen.legeMappeAn({ typId: h.rechnung.id, werte: { nr: 'R1' } }, h.admin.id);
+    const vorher = await mitZeichen();
+    assert.equal(vorher.sichten[h.alle.id], 1);
+    assert.equal(vorher.veraltet, undefined);
+    await kontext.run({ anfrage: 't', db: { anzahl: 0, ms: 0 }, benutzerId: h.admin.id }, () =>
+      h.d.mappen.legeMappeAn({ typId: h.rechnung.id, werte: { nr: 'R2' } }, h.admin.id),
+    );
+    const danach = await mitZeichen();
+    assert.ok(danach.veraltet, 'gekennzeichnet');
+    assert.ok(danach.veraltet.sichten.includes(h.alle.id));
+    assert.equal(danach.veraltet.typen, true);
+    await (h.d.sichten as unknown as { bestand: Zaehlerspeicher<unknown> }).bestand.hintergrundFertig();
+    const neu = await mitZeichen();
+    assert.equal(neu.veraltet, undefined);
+    assert.equal(neu.sichten[h.alle.id], 2);
   });
 
   it('nach Änderungen stimmen die Zahlen beim nächsten Laden – je Benutzer mit seinen Rechten', async () => {

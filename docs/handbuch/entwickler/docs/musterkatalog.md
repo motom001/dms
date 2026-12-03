@@ -211,6 +211,7 @@ Siehe [Knopf](bausteine-knopf.md).
 - **Link** nur für Wege ([C8](#c8)).
 - Größen normal und klein. Keine freien Klassen, auch keine Farbklassen über `className`.
 - Die **Leitsätze für Farbe und Zustände** (Blau ist die Hauptaktion, Grün heißt „etwas Neues anfangen“, Verwerfen mit Rand, auf der Seite nichts rot, Rot gefüllt nur in der Rückfrage, zwei Arten von „geht nicht“, ein Rand heißt Knopf, ruhige Zahlen in der Navigation) stehen mit Begründung unter [Leitsätze für Knöpfe](bausteine.md#leitsaetze).
+- **Nach einer eigenen Änderung steht bis zur neuen Zahl der Platzhalter, nie die alte Zahl** ([Zahl](bausteine-zahl.md#bedeutung), #1878).
 - **Gestrichelt heißt „für dich gesperrt“**, wie „nur lesen“ am Feld ([C4](#c4)). Einzige Ausnahme: Flächen zum Hineinziehen von Dateien („Datei hierher ziehen“) dürfen gestrichelt sein, weil man das von überall so kennt.
 - **0 wird in der Navigation immer gezeigt** (leise grau), damit man sieht, dass wirklich nichts mehr da ist. Einträge, die es gerade nicht gibt (Papierkorb ausgeschaltet), bleiben weg.
 - Zustände überall gleich: Hover und Fokus sichtbar für **alle** Arten, hell und dunkel; „läuft“ bleibt an seinem Platz; Ergebnis und Fehler direkt am Knopf ([B2](#b2)), auch Fehler eines asynchronen Klicks. Ein Knopf nur mit Symbol hat eine Beschriftung für Screenreader.

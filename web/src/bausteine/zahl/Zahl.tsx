@@ -12,7 +12,7 @@ import s from './Zahl.module.css';
  *   Schriftstärke.
  * - `warnung`: echte Warnung (Übersicht, Automatisierungen in der Werkbank) – gelbe Pille. Gelb heißt bei uns Warnung.
  *
- * Die 0 steht immer da (leise grau); nur während des Ladens steht der Platzhalter `ZahlWarte`. `beschriftung` ersetzt den
+ * Die 0 steht immer da (leise grau); nur während des Ladens oder Neuzählens steht der Platzhalter `ZahlWarte`. `beschriftung` ersetzt den
  * Text für Screenreader (z. B. „1 – Hinweis in Automatisierungen“), `title` den Tooltip.
  */
 export type ZahlArt = 'menge' | 'wartet' | 'warnung';
@@ -41,6 +41,26 @@ export function Zahl({ wert, art = 'menge', beschriftung, title }: ZahlProps) {
       ) : (
         anzeige(wert)
       )}
+    </span>
+  );
+}
+
+/**
+ * Platzhalter statt der Zahl (#512, #1878): solange die Zahlen beim Öffnen noch nachkommen und nach einer eigenen Änderung,
+ * bis der Server neu gezählt hat – nie die alte Zahl („Nachhinken ja, falsch nie“). Ruhig: „…“ leise grau wie eine Menge.
+ * Die erste Sekunde stehen die Punkte still (meist ist die Zahl dann schon da); danach wächst langsam ein Punkt nach dem
+ * anderen und wird wieder klein, damit es nicht wie ein Fehler wirkt. Bei „Bewegung reduzieren“ bleiben sie still. Keine
+ * laufende Ansage; Screenreader lesen „wird gezählt“ mit dem Eintrag.
+ */
+export function ZahlWarte() {
+  return (
+    <span className={`${s.zahl} ${s.menge} ${s.warte}`} data-zahl="warte" title={t('oberflaeche.zahl.wird-gezaehlt-titel')}>
+      <span aria-hidden="true">
+        <span className={s.punkt}>.</span>
+        <span className={s.punkt}>.</span>
+        <span className={s.punkt}>.</span>
+      </span>
+      <span className={s.sr}>{t('oberflaeche.zahl.wird-gezaehlt')}</span>
     </span>
   );
 }

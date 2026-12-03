@@ -81,6 +81,11 @@ export interface Zaehler {
   merkmale?: Merkmale;
   /** Ids der eigenen Organisationen (#995) für „zeigt auf eine eigene Organisation“; fehlt bei älteren Servern. */
   eigeneOrganisationen?: string[];
+  /**
+   * Nach eigener Änderung (#1878): Diese Zahlen sind noch die von vorher, der Server zählt im Hintergrund. Die Oberfläche
+   * zeigt statt ihrer ein Zeichen und fragt nach.
+   */
+  veraltet?: { typen: boolean; sichten: string[]; gruppen: string[] };
 }
 /** Werkbank → Sprachen (#729). */
 export interface SprachenStand {

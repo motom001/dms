@@ -25,7 +25,8 @@ Die Zahl selbst lässt sich nicht bedienen – sie gehört zum Eintrag der Navig
 - **Gelb nur für echte Warnungen** – „Übersicht“ und „Automatisierungen“ in der Werkbank, wenn dort Hinweise anliegen.
 - **Was auf dich wartet** (Zu erledigen, Neue Post): fett in Textfarbe, solange es mehr als 0 sind; für Screenreader mit Text, nicht nur über die Schriftstärke.
 - **Reine Mengen** (Favoriten, Papierkorb, Ansichten, Zahlen in der Werkbank): leise grau.
-- **Die 0 steht immer da**, leise grau. Nur während des Ladens steht der Platzhalter `ZahlWarte`; ein Eintrag, den es gerade nicht gibt (Papierkorb ausgeschaltet), fehlt ganz.
+- **Die 0 steht immer da**, leise grau. Nur während des Ladens oder Neuzählens steht der Platzhalter `ZahlWarte`; ein Eintrag, den es gerade nicht gibt (Papierkorb ausgeschaltet), fehlt ganz.
+- **Nach einer eigenen Änderung steht bis zur neuen Zahl der Platzhalter, nie die alte Zahl** (#1878). Nur die betroffenen Zahlen; Änderungen anderer dürfen ohne Zeichen einige Sekunden nachhinken.
 
 Für die Person heißt das: **Fett** – hier wartet etwas auf dich. **Grau** – so viele sind es, nichts zu tun. **Gelb** – hier stimmt etwas nicht, schau nach.
 
@@ -36,7 +37,7 @@ Für die Person heißt das: **Fett** – hier wartet etwas auf dich. **Grau** �
 | Menge | `art="menge"` (Vorgabe) | leise grau, auch 0 |
 | wartet | `art="wartet"` | fett in Textfarbe, ohne Fläche; bei 0 wie eine Menge |
 | Warnung | `art="warnung"` | gelbe Pille |
-| lädt | `ZahlWarte` | Platzhalter, bis die Zahl da ist |
+| lädt oder wird neu gezählt | `ZahlWarte` | „…“ leise grau wie eine Menge, bis die Zahl da ist; nach 1 s wächst langsam ein Punkt nach dem anderen |
 
 ![Bereich „Zahl“ der Musterseite: wartet, leere Neue Post, Mengen und eine Warnung](bilder/muster-zahl.png){ loading=lazy }
 
@@ -46,16 +47,19 @@ Für die Person heißt das: **Fett** – hier wartet etwas auf dich. **Grau** �
 
 Gibt es einen Text, ist die sichtbare Zahl `aria-hidden` und vorgelesen wird der Text: `beschriftung` (z. B. „1 – Hinweis in Automatisierungen“), bei `wartet` ohne Angabe „{anzahl} warten auf dich“. Sonst wird die Zahl selbst vorgelesen. So hängt „wartet“ nicht nur an der Schriftstärke und die Warnung nicht nur an der Farbe.
 
+Der Platzhalter `ZahlWarte` liest „wird gezählt“ mit dem Eintrag vor (Tooltip „Wird gerade neu gezählt“), ohne laufende Ansage (`aria-live`). Die Punkte stehen die erste Sekunde still – meist ist die Zahl dann schon da – und bewegen sich danach langsam, damit es nicht wie ein Fehler wirkt. Bei „Bewegung reduzieren“ im System bleiben sie still.
+
 **Geprüft wird das** im Rauchtest „Navigation: Zahlen ruhig“ (`web/rauchtest/bereiche/ruhige-werkbank.mjs`): keine Warnung in der Navigation der Ablage, „0“ bei leerer Neuer Post, axe hell und dunkel. Die frühere globale Klasse `.zaehler` (gelbe Pille für alles) gibt es nicht mehr.
 
 ## Code { #code }
 
 ```tsx
-import { Zahl } from '../bausteine';
+import { Zahl, ZahlWarte } from '../bausteine';
 
 <Zahl wert={d.zaehler.eingang} art="wartet" />            // Zu erledigen: fett in Textfarbe, „2 warten auf dich“
 <Zahl wert={d.zaehler.favoriten} />                       // reine Menge, leise grau – auch 0
 <Zahl wert="!" art="warnung" beschriftung="! – Automatisierungen angehalten" />
+{d.zahlVeraltet('sicht', id) ? <ZahlWarte /> : <Zahl wert={n} />}   // nach eigener Änderung: „…“ bis zur neuen Zahl
 ```
 
 | Eigenschaft | Bedeutung |
