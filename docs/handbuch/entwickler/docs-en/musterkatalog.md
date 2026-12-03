@@ -211,6 +211,7 @@ See [Button](bausteine-knopf.md).
 - **Link** only for paths ([C8](#c8)).
 - Sizes normal and small. No free classes, not even colour classes via `className`.
 - The **principles for colour and states** (blue is the main action, green means “start something new”, discard with a border, nothing red on the page, filled red only in the confirmation, two kinds of “not possible”, a border means button, calm numbers in the navigation) are explained with their reasons under [Principles for buttons](bausteine.md#leitsaetze).
+- **After your own change the placeholder stands until the new number arrives, never the old number** ([Number](bausteine-zahl.md#bedeutung), #1878).
 - **Dashed means “blocked for you”**, like “read only” on a field ([C4](#c4)). The only exception: areas for dragging in files (“Drag file here”) may be dashed, because people know that from everywhere.
 - **0 is always shown in the navigation** (quiet grey), so you can see that there really is nothing left. Entries that do not exist right now (recycle bin switched off) stay away.
 - States the same everywhere: hover and focus visible for **all** kinds, light and dark; “running” stays in its place; result and error directly at the button ([B2](#b2)), including errors of an asynchronous click. A button with only an icon has a label for screen readers.

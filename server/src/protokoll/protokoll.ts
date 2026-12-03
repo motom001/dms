@@ -66,7 +66,7 @@ export interface Kontext {
    */
   rechte?: { ms: number; dbMs: number; offen: number; seit: number };
   /** Zahlen der Ansichten (#512): aus dem Zwischenspeicher („treffer“) oder neu gezählt, mit Dauer. */
-  zwischenspeicher?: { art: 'treffer' | 'neu'; ms: number };
+  zwischenspeicher?: { art: 'treffer' | 'neu' | 'veraltet'; ms: number };
   /** Adresse, unter der die Anfrage kam, z. B. https://dms.example.org (für Links, solange keine Adresse gepflegt ist). */
   ursprung?: string;
   /** Wer anfragt (#742): Id der Person – eigene Änderungen zeigen die Zahlen sofort. */

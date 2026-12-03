@@ -50,7 +50,7 @@ export { Aufklapper } from './aufklapper/Aufklapper';
 export { Schrittleiste } from './schrittleiste/Schrittleiste';
 export { Etikett, etikettArt, type EtikettArt } from './etikett/Etikett';
 export { Kachel, Kacheln } from './kachel/Kachel';
-export { Zahl } from './zahl/Zahl';
+export { Zahl, ZahlWarte } from './zahl/Zahl';
 export { PaketChip, type PaketChipProps, type PaketHerkunft } from './paketchip/PaketChip';
 export { flaecheId, Reiter, ReiterFlaeche, reiterId, type ReiterProps, type ReiterWahl } from './reiter/Reiter';
 export { Mehrfachauswahl, type GewaehlterEintrag, type Vorschlag } from './mehrfachauswahl/Mehrfachauswahl';

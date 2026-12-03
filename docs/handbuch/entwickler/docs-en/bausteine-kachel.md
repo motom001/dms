@@ -29,7 +29,7 @@ For the person this means: **blue number** – that's how many, a click leads th
 | with a number | `wert` | large number in `--akzent`, `unter` quietly below |
 | empty and done | `wert={0}`, `leer`, `leerGut` | green with a tick and the sentence from `leer` |
 | empty without success | `wert={0}`, `leer` | sentence from `leer`, quiet |
-| loading | `wert={null}` | “…” quiet |
+| loading or being counted | `wert={null}` | “…” quiet, the same dots as the [number component](bausteine-zahl.md#zustaende), screen reader “being counted” |
 | text | `wert` as text (date, version) | like a number |
 | mouse over | – | border `--akzent` |
 | keyboard focus | – | 2 px ring in `--akzent` with offset |
@@ -61,7 +61,7 @@ import { Kachel, Kacheln } from '../bausteine';
 | --- | --- |
 | `to` | target of the tile |
 | `titel` | title at the top (also with a symbol) |
-| `wert` | number (written in the locale) or short text (date, version); `null` = still loading, “…” |
+| `wert` | number (written in the locale) or short text (date, version); `null` = loading or being counted after your own change, “…” |
 | `leer`, `leerGut` | text instead of 0; with `leerGut` green with a tick – only when empty means “done” (To do, New post) |
 | `unter`, `zusatz` | quiet lines below; `unter` is left out at 0 with `leer` |
 | `name`, `anker` | `data-kachel` (fixed key, #421) and `data-anker` (tours) |

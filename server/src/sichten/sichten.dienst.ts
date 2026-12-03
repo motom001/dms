@@ -502,7 +502,7 @@ export class SichtenDienst {
    * (`Haushaltsstand`); zeitabhängige Ansichten laufen nach Minuten bzw. um Mitternacht ab. Ob der
    * Zwischenspeicher traf, steht im Header Server-Timing (`zs`).
    */
-  async zaehler(ich: { id: string; rolle: string }, zg?: Zugriff) {
+  async zaehler(ich: { id: string; rolle: string }, zg?: Zugriff, o: { eigeneImHintergrund?: boolean } = {}) {
     const lesen = zg?.lesen ?? null;
     const alleSichten = await this.repo.listeSichten();
     // Verborgene Sichten (#148): kein Zähler, und ihre Mappen zählen auch in der Elternsicht nicht.
@@ -539,6 +539,8 @@ export class SichtenDienst {
     const ichSchluessel = `${ich.id}|${ohneEmpfaenger ? 'o' : ''}|${fingerabdruck({ v: 2, admin, lesen, sichten: persoenlich.map((x) => [x.id, x.k]) })}`;
     const beginn = performance.now();
     const g = this.gueltigkeit();
+    // #1878: Nach der eigenen Änderung zählt der Hintergrund; die Oberfläche zeigt bis dahin ein Zeichen statt der Zahl.
+    const gb = o.eigeneImHintergrund && g.wer ? { ...g, eigeneImHintergrund: true } : g;
     // #918: Der Mappenstand genügt, solange der Lesefilter keine Favoriten meint (die Ansichten mit „ist mein Favorit“
     // zählen bei den Zahlen der Person).
     const bestand = mitFavoriten(lesen) ? this.bestandFav : this.bestand;
@@ -560,7 +562,7 @@ export class SichtenDienst {
           ]);
           return { wert: { ...w, sichten: [...w.sichten, ...gruppen] }, zeitabhaengig: zeitabh };
         },
-        g,
+        gb,
       ),
       this.persoenlich.hole(
         ichSchluessel,
@@ -595,6 +597,19 @@ export class SichtenDienst {
       // Papierkorb (#43): eigene gelöschte Mappen.
       papierkorb: p.wert.papierkorb,
       ...rahmen,
+      // #1878: Diese Zahlen sind noch die von vor der eigenen Änderung – die Oberfläche zeigt ein Zeichen und fragt nach.
+      ...(b.art === 'veraltet'
+        ? {
+            veraltet: {
+              typen: true,
+              sichten: gemeinsam.filter((x) => !x.gruppe).map((x) => x.id),
+              gruppen: [
+                ...gz.wieAnsicht.filter((x) => gemeinsam.some((y) => y.id === x.sicht)).map((x) => x.gruppe),
+                ...gz.eigene.map((x) => x.gruppe),
+              ],
+            },
+          }
+        : {}),
     };
   }
 

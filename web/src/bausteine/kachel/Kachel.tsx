@@ -2,6 +2,8 @@ import type { MouseEvent, ReactNode } from 'react';
 import { gebietsschema } from '../../../../shared/src/sprache';
 import { Link } from '../../ort';
 import { Symbol } from '../../Symbol';
+import { t } from '../../sprache';
+import { WartePunkte } from '../zahl/Zahl';
 import s from './Kachel.module.css';
 
 /**
@@ -9,7 +11,8 @@ import s from './Kachel.module.css';
  * Werkbank gleich. Fläche wie der Inhalt, Rand, oben der Titel, groß die Zahl in der Akzentfarbe, darunter leise eine
  * Zeile. Die ganze Kachel ist ein Link (Musterkatalog C8: ein Weg).
  *
- * - `wert`: Zahl (im Gebietsschema geschrieben) oder kurzer Text (Datum, Version); `null` = lädt noch („…“).
+ * - `wert`: Zahl (im Gebietsschema geschrieben) oder kurzer Text (Datum, Version); `null` = lädt oder wird gezählt – dieselben
+ *   Punkte wie der Baustein Zahl (`WartePunkte`, #1878).
  * - `leer`: Text statt der 0 („Nichts zu erledigen“). Mit `leerGut` grün mit Haken – nur, wenn leer wirklich „erledigt“
  *   heißt; sonst leise (#1271: leer ist kein Erfolg, z. B. „Noch keine Favoriten“).
  * - `unter`, `zusatz`: Zeilen darunter (`zusatz` z. B. „2 überfällig“ in eigener Farbe des Aufrufers).
@@ -37,7 +40,9 @@ export function Kachel({ to, titel, wert, leer, leerGut, unter, zusatz, name, an
       <Link to={to} className={s.kachel}>
         <span className={s.titel}>{titel}</span>
         {wert === null ? (
-          <span className={`${s.wert} ${s.laedt}`}>…</span>
+          <span className={`${s.wert} ${s.laedt}`} title={t('oberflaeche.zahl.wird-gezaehlt-titel')}>
+            <WartePunkte />
+          </span>
         ) : nichts ? (
           <span className={leerGut ? `${s.leer} ${s.gut}` : s.leer} data-leer={leerGut ? 'gut' : 'leise'}>
             {leerGut && (
