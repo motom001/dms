@@ -6,6 +6,7 @@ import {
   istDatenbankAusfall,
   wartezeit,
   ZURUECK_MS,
+  GEPLANT_MS,
   PRUEF_ABSTAND_MS,
   type Gesundheit,
 } from '../../shared/src/erreichbarkeit';
@@ -83,6 +84,39 @@ test('Ausfall, Nachfragen mit wachsendem Abstand, wieder erreichbar', async () =
   assert.equal(wieder(), 1);
   await warte(ZURUECK_MS);
   assert.equal(e.zustand.stufe, 'ok');
+});
+
+test('geplanter Neustart (#1747): kein „Wieder erreichbar“, Ereignis kommt trotzdem; der nächste echte Ausfall wieder mit', async () => {
+  const { e, server, warte, wieder } = aufbau();
+  await e.pruefe();
+  e.geplanterNeustart();
+  server.antwort = null;
+  e.ausfall();
+  assert.equal(e.zustand.stufe, 'weg');
+  server.antwort = { ok: true, stand: 'a' };
+  await warte(2000);
+  assert.equal(e.zustand.stufe, 'ok', 'kein grüner Balken nach dem geplanten Neustart');
+  assert.equal(e.zustand.naechsterVersuch, null);
+  assert.equal(wieder(), 1, 'wer auf „wieder da“ wartet, erfährt es trotzdem');
+  // Unerwartete Unterbrechung danach: Balken wie gewohnt.
+  server.antwort = null;
+  e.ausfall();
+  server.antwort = { ok: true, stand: 'a' };
+  await warte(2000);
+  assert.equal(e.zustand.stufe, 'zurueck');
+  assert.equal(wieder(), 2);
+});
+
+test('geplanter Neustart (#1747): Ankündigung verfällt, ein späterer Ausfall zeigt den Balken', async () => {
+  const { e, server, warte } = aufbau();
+  await e.pruefe();
+  e.geplanterNeustart();
+  await warte(GEPLANT_MS + 1);
+  server.antwort = null;
+  e.ausfall();
+  server.antwort = { ok: true, stand: 'a' };
+  await warte(2000);
+  assert.equal(e.zustand.stufe, 'zurueck');
 });
 
 test('anderer Stand nach dem Neustart: neue Version', async () => {
