@@ -13,6 +13,13 @@ on:
   schedule:
     - cron: '41 3 * * 1'
 
+# Überholte Läufe abbrechen (#1753): Ein neuer Push auf einen PR-Branch bricht den vorigen Lauf desselben PR ab.
+# Läufe auf main, Tags, Zeitpläne und von Hand bekommen je eine eigene Gruppe (run_id): nichts wird abgebrochen
+# und nichts wartet, auch kein zweiter Lauf auf main (eine gemeinsame Gruppe würde wartende Läufe verdrängen).
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 permissions: {}
 
 jobs:
