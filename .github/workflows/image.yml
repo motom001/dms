@@ -433,11 +433,11 @@ jobs:
           echo "regeln: $REGELN · tests: $TESTS · rauchtests: $RAUCHTESTS · zwei Prozesse: $ZWEI"
           { [ "$REGELN" = success ] || [ "$REGELN" = skipped ]; } && [ "$TESTS" = success ] && [ "$RAUCHTESTS" = success ] && [ "$ZWEI" = success ]
 
-  # Stil und Abhängigkeiten (#899), parallel zu „pruefen“: Prettier (#1280), ESLint (mit Typinformation) und dependency-cruiser.
-  # Bestand steht in eslint-suppressions.json bzw. .dependency-cruiser-known-violations.json und meldet sich nicht;
+  # Stil und Abhängigkeiten (#899), parallel zu „pruefen“: Prettier (#1280), OXLint (mit Typinformation, #1844) und
+  # dependency-cruiser. Bestand steht in lint-bestand.json bzw. .dependency-cruiser-known-violations.json und meldet sich nicht;
   # neuer Code ist voll streng. Die beiden Listen dürfen nie wachsen – umtragen ja, hinzufügen nein.
   # Einträge, die nicht mehr vorkommen, räumt der Pull Request ab, der sie überflüssig macht (#1754, `npm run lint:aufraeumen`):
-  # ESLint scheitert ohne `--pass-on-unpruned-suppressions` selbst, dependency-cruiser prüft „Bestandslisten ohne Überbleibsel“.
+  # der Lint-Schritt scheitert dann selbst, dependency-cruiser prüft „Bestandslisten ohne Überbleibsel“.
   stil:
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -499,15 +499,12 @@ jobs:
         run: |
           node --test .github/werkzeuge/bestandslisten-aufraeumen.test.mjs
           node .github/werkzeuge/bestandslisten-aufraeumen.mjs --pruefen
-      # Nur Fehler; jeder erscheint als Anmerkung an der Zeile im Pull Request. Steht in eslint-suppressions.json ein
+      # Nur Fehler; jeder erscheint als Anmerkung an der Zeile im Pull Request. Steht in lint-bestand.json ein
       # Eintrag, der nicht mehr vorkommt, scheitert der Schritt auch (#1754) – `npm run lint:aufraeumen` streicht ihn.
-      - name: ESLint
+      - name: Lint (OXLint)
         run: |
-          node --test .github/werkzeuge/eslint-ablago.test.mjs
-          npx eslint --quiet --format ./.github/werkzeuge/eslint-github.mjs . || {
-            echo "::error title=ESLint::Fehler oben – oder Einträge in eslint-suppressions.json, die nicht mehr vorkommen: dann \`npm run lint:aufraeumen\` ausführen und mit einchecken (#1754)."
-            exit 1
-          }
+          node --test .github/werkzeuge/lint-ablago.test.mjs .github/werkzeuge/lint.test.mjs
+          node .github/werkzeuge/lint.mjs --github
       # Toter Code (#1286): knip meldet ungenutzte Dateien, Exporte und Abhängigkeiten. Bestand in knip-bestand.json
       # (wächst nie, siehe „Bestandslisten wachsen nicht“), begründete Ausnahmen in knip.jsonc. Rot bei neuen Funden.
       - name: Toter Code (knip)
@@ -524,7 +521,7 @@ jobs:
           BASIS=$(git rev-parse HEAD^1)
           mapfile -t dateien < <(git diff --name-only --diff-filter=d "$BASIS" HEAD -- 'server/src/*.ts' 'server/test/*.ts' 'web/src/*.ts' 'web/src/*.tsx' 'web/test/*.ts' 'shared/src/*.ts' 'shared/test/*.ts')
           if [ "${#dateien[@]}" -eq 0 ]; then echo "Keine geänderten Dateien mit Hinweisen."; exit 0; fi
-          npx eslint --pass-on-unpruned-suppressions --format ./.github/werkzeuge/eslint-github.mjs "${dateien[@]}"
+          node .github/werkzeuge/lint.mjs --github --hinweise "${dateien[@]}"
 
   # Pakete aus dms-registry main gegen diesen Stand (#1124): Bricht eine strengere Prüfung im Kern Pakete aus dem Katalog
   # (wie #1108 Basis, Verträge und Rechnungen), steht das hier als Warnung – kein Blocker, nicht in „pruefen“: Die

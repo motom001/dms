@@ -4,11 +4,10 @@
  * sie überflüssig macht – nicht mehr ein Bot-PR auf main (früher Workflow „Bestandslisten aufräumen“, #899).
  *
  * - `node .github/werkzeuge/bestandslisten-aufraeumen.mjs` (auch `npm run lint:aufraeumen`): streicht in
- *   eslint-suppressions.json, was nicht mehr vorkommt (`eslint --prune-suppressions`), und schreibt die Liste von
- *   dependency-cruiser neu. Danach endet jede Datei mit einem Zeilenumbruch (ESLint schreibt keinen, #1483).
+ *   lint-bestand.json, was nicht mehr vorkommt (`lint.mjs --aufraeumen`, #1844), und schreibt die Liste von
+ *   dependency-cruiser neu. Danach endet jede Datei mit einem Zeilenumbruch (#1483).
  * - `… --pruefen` (CI, Job „stil“): nur dependency-cruiser – schreibt die Liste in eine Zwischendatei und vergleicht.
- *   Für ESLint braucht es keinen eigenen Lauf: Ohne `--pass-on-unpruned-suppressions` scheitert der ESLint-Schritt
- *   selbst, wenn ein Eintrag übrig ist.
+ *   Für den Lint-Bestand braucht es keinen eigenen Lauf: Der Lint-Schritt scheitert selbst, wenn ein Eintrag übrig ist.
  */
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
@@ -16,7 +15,6 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 const DEPCRUISE = '.dependency-cruiser-known-violations.json';
-const ESLINT = 'eslint-suppressions.json';
 const ORDNER = ['server/src', 'server/test', 'web/src', 'web/test', 'shared/src', 'shared/test'];
 
 /** Zeilenumbruch am Ende ergänzen, wenn er fehlt. */
@@ -47,12 +45,7 @@ function pruefen() {
 }
 
 function aufraeumen() {
-  try {
-    execFileSync('npx', ['eslint', '--prune-suppressions', '--quiet', '.'], { stdio: 'inherit' });
-  } catch {
-    // Übrige Fehler meldet `npm run lint`; die Liste ist trotzdem bereinigt.
-  }
-  writeFileSync(ESLINT, mitUmbruch(readFileSync(ESLINT, 'utf8')));
+  execFileSync('node', ['.github/werkzeuge/lint.mjs', '--aufraeumen'], { stdio: 'inherit' });
   depcruise(DEPCRUISE);
   console.log('Bestandslisten aufgeräumt. Bitte mit einchecken.');
 }

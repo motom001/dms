@@ -42,7 +42,7 @@ Die Art sagt der Person, **was ein Klick tut** – überall gleich (Leitsätze 1
 
 **Links führen woanders hin, Aktionen sind Knöpfe** (Leitsatz 7, [Musterkatalog C8](musterkatalog.md#c8), #1277): Eine Art `link` gibt es am `Knopf` nicht – die Typprüfung lässt sie nicht zu. Was etwas tut („Auswahl aufheben“, „Ausblenden“, „Alle aufklappen“, „Entfernen“), ist ein Knopf der Art `neben`, in Listenköpfen, Zeilen, Leisten und Meldungen klein. Ein Weg, der wie ein Verweis aussehen soll („Zur Liste“, „Herunterladen“ in einer Zeile), ist ein `KnopfLink art="link"`.
 
-Die Farben kommen aus den Tokens (`--akzent`, `--gruen`, `--schlecht`) und gelten in jedem Design. **Farbklassen über `className`** (`gefahr`, `gefahr-rand`, `gruen`, `primaer`) gibt es am Knopf nicht – die Farbe kommt aus der Art; ESLint meldet es (`ablago/knopf-farben`). Größe: `groesse="klein"` in Listenköpfen, Tabellenzeilen und Leisten, sonst normal. **Höhe (#1589):** Jeder Knopf ist mindestens so hoch wie eine Zeile Text mit Innenabstand – normal `--hoehe-bedienung`, klein `--hoehe-bedienung-klein` (tokens.css) –, auch nur mit Symbol (⋯) und in jedem Zustand. Eine Auswahl oder Eingabe im [Feld](bausteine-feld.md) hat dieselbe Höhe wie der normale Knopf; in einer Zeile stehen Knopf, ⋯ und Auswahl gleich hoch, ohne eigene Regel an der Stelle. Am Handy hat jeder Knopf eine Tippfläche von mindestens 44 × 44 px, auch der kleine ([Am Handy](bausteine.md#handy)).
+Die Farben kommen aus den Tokens (`--akzent`, `--gruen`, `--schlecht`) und gelten in jedem Design. **Farbklassen über `className`** (`gefahr`, `gefahr-rand`, `gruen`, `primaer`) gibt es am Knopf nicht – die Farbe kommt aus der Art; OXLint meldet es (`ablago/knopf-farben`). Größe: `groesse="klein"` in Listenköpfen, Tabellenzeilen und Leisten, sonst normal. **Höhe (#1589):** Jeder Knopf ist mindestens so hoch wie eine Zeile Text mit Innenabstand – normal `--hoehe-bedienung`, klein `--hoehe-bedienung-klein` (tokens.css) –, auch nur mit Symbol (⋯) und in jedem Zustand. Eine Auswahl oder Eingabe im [Feld](bausteine-feld.md) hat dieselbe Höhe wie der normale Knopf; in einer Zeile stehen Knopf, ⋯ und Auswahl gleich hoch, ohne eigene Regel an der Stelle. Am Handy hat jeder Knopf eine Tippfläche von mindestens 44 × 44 px, auch der kleine ([Am Handy](bausteine.md#handy)).
 
 **Rot gefüllt** ist nur der Bestätigungsknopf einer Rückfrage – der Moment der Entscheidung (Leitsatz 5). Ihn setzt der Baustein [Rückfrage](bausteine-rueckfrage.md) (`web/src/bausteine/rueckfrage/`); auf einer Seite gibt es ihn nicht.
 
@@ -184,7 +184,7 @@ Der Text des Fehlers ist die Meldung der Schnittstelle; ohne eine heißt es „D
 <input type="checkbox" onChange={abfangen(async (e: ChangeEvent<HTMLInputElement>) => { … })} />
 ```
 
-ESLint prüft das streng (`@typescript-eslint/no-misused-promises`, `no-floating-promises`); seit #1011 steht für die Oberfläche keine Ausnahme mehr dafür in `eslint-suppressions.json`. Eine Ladefunktion, die ihre Fehler selbst zeigt, hängt man mit `() => void laden()` an ein Ereignis oder einen Takt.
+OXLint prüft das streng (`@typescript-eslint/no-misused-promises`, `no-floating-promises`); seit #1011 steht für die Oberfläche keine Ausnahme mehr dafür in der Bestandsliste (`lint-bestand.json`). Eine Ladefunktion, die ihre Fehler selbst zeigt, hängt man mit `() => void laden()` an ein Ereignis oder einen Takt.
 
 ### Richtig und falsch { #richtig-falsch }
 
@@ -199,7 +199,7 @@ ESLint prüft das streng (`@typescript-eslint/no-misused-promises`, `no-floating
 | Ergebnis am Knopf (Rückgabe oder `ErgebnisBlock`) | Ergebnis oben auf der Seite, während der Knopf unten steht |
 | `<Knopf nurSymbol={t('…neu-laden')}><Symbol name="neu-laden" /></Knopf>` | ein Symbolknopf ohne Namen |
 | `<KnopfLink to="…" art="link">Zur Liste</KnopfLink>` | `<Knopf art="link" onClick={…}>` – gibt es nicht mehr; eine Handlung in Linkoptik |
-| `<KnopfLink href={url} download groesse="klein">Als PDF</KnopfLink>` | `<a className="knopf klein" href={url}>` – ESLint meldet es (`ablago/bausteine`) |
+| `<KnopfLink href={url} download groesse="klein">Als PDF</KnopfLink>` | `<a className="knopf klein" href={url}>` – OXLint meldet es (`ablago/bausteine`) |
 | `<Knopf groesse="klein" onClick={leeren}>Auswahl aufheben</Knopf>` | „Auswahl aufheben“ als Textlink |
 
 ### Dateien und Tests { #dateien }
@@ -207,5 +207,5 @@ ESLint prüft das streng (`@typescript-eslint/no-misused-promises`, `no-floating
 - Baustein: `web/src/bausteine/knopf/Knopf.tsx`, Erklärung bei gesperrt: `Erklaerung.tsx`, Aussehen: `Knopf.module.css` (Grundform, Farben und Zustände je Art; globale Knopf-Klassen wie `.knopf`, `.primaer` oder `.textknopf` gibt es seit #1270 nicht mehr – eine Umgebung passt einen Knopf über `[data-knopf="…"]` an)
 - Rückfrage: `web/src/bausteine/rueckfrage/Rueckfrage.tsx` (Fenster, Vorschau der Musterseite), Warteschlange `web/src/rueckfrage.tsx` – siehe [Rückfrage](bausteine-rueckfrage.md)
 - Musterseite: `web/src/bausteine/knopf/muster.tsx`; Typprüfung: `web/src/bausteine/knopf/typpruefung.ts`
-- Lint: `ablago/knopf-farben` und `ablago/bausteine` (auch `knopf`/`textknopf` an `<a>`, `<Link>`, `<label>`, `<span>`, #1269) in `.github/werkzeuge/eslint-ablago.mjs` (Test `eslint-ablago.test.mjs`)
+- Lint: `ablago/knopf-farben` und `ablago/bausteine` (auch `knopf`/`textknopf` an `<a>`, `<Link>`, `<label>`, `<span>`, #1269) in `.github/werkzeuge/lint-ablago.mjs` (Test `lint-ablago.test.mjs`)
 - Tests: `web/test/baustein-knopf.test.ts` (zeichnet mit react-dom/server und prüft Arten, Gefahr, gesperrt in zwei Formen, `aria-*` und `data-knopf`); Rauchtests in `web/rauchtest/bereiche/bausteine-und-knoepfe.mjs`: Knopf auf der Musterseite (läuft, Ergebnis, Fehler; Gefahr mit Rückfrage; gesperrt mit Erklärung), Wächter auf jeder Seite, „+ Neu“ in Listen (#989), Eingangsordner „Jetzt prüfen“ (#986)

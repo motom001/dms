@@ -94,7 +94,7 @@ export function pruefe(wurzel = 'web/src', ausnahmen = AUSNAHMEN) {
   return alle;
 }
 
-/** CSS-Dateien unter `wurzel` mit mehr als `grenze` Zeilen (#1234) – wie max-lines in ESLint ohne Leerzeilen und Kommentare. */
+/** CSS-Dateien unter `wurzel` mit mehr als `grenze` Zeilen (#1234) – wie max-lines (OXLint) ohne Leerzeilen und Kommentare. */
 export function zuLangeCss(wurzel = 'web/src', grenze = CSS_HOECHSTENS) {
   return dateien(wurzel)
     .filter((d) => d.endsWith('.css'))

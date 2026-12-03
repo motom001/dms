@@ -18,7 +18,7 @@
  *   index.ts, Schichten nur abwärts (SCHICHTEN unten). Routen (*.routen.ts) gehören zur HTTP-Schicht: http/routen.ts holt
  *   sie direkt, und sie dürfen den Dienst und ihren eigenen Fachordner einbinden.
  *
- * Bestand: .dependency-cruiser-known-violations.json (wie eslint-suppressions.json: die Zahl darf nie steigen,
+ * Bestand: .dependency-cruiser-known-violations.json (wie lint-bestand.json: die Zahl darf nie steigen,
  * .github/werkzeuge/ausnahmen-zaehlen.mjs). Das Abhängigkeitsbild fürs Entwicklerhandbuch: `npm run abhaengigkeitsbild`.
  */
 /**

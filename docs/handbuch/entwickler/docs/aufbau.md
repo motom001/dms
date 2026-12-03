@@ -85,7 +85,7 @@ Die Oberfläche hat keinen fremden Router: `ort.tsx` hält den Pfad als Zustand,
 | `stile/`, `tokens.css` | Gestaltung: Einstieg, gemeinsame Klassen, Farben und Ebenen |
 | `sprache.ts` | `t()` und `tn()` für Texte aus `shared/src/sprachen/` |
 
-Die Oberfläche ist nach Bereichen in kleine Dateien geteilt – man liest und ändert nur die Stelle, um die es geht, und parallele Arbeiten stoßen seltener zusammen. Eine Datei hat höchstens 700 Zeilen, eine Funktion in `*.tsx` höchstens 260 (ESLint, ohne Leerzeilen und Kommentare), eine CSS-Datei höchstens 400 (`npm run lint:farben`).
+Die Oberfläche ist nach Bereichen in kleine Dateien geteilt – man liest und ändert nur die Stelle, um die es geht, und parallele Arbeiten stoßen seltener zusammen. Eine Datei hat höchstens 700 Zeilen, eine Funktion in `*.tsx` höchstens 260 (OXLint, ohne Leerzeilen und Kommentare), eine CSS-Datei höchstens 400 (`npm run lint:farben`).
 
 | Was | Wo | Hinweis |
 |---|---|---|

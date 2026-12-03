@@ -42,7 +42,7 @@ The kind tells the person **what a click does** – the same everywhere (princip
 
 **Links take you somewhere, actions are buttons** (principle 7, [pattern catalogue C8](musterkatalog.md#c8), #1277): there is no kind `link` on `Knopf` – type checking does not allow it. Whatever does something (“Clear selection”, “Hide”, “Expand all”, “Remove”) is a button of kind `neben`, small in list headers, rows, bars and messages. A way that should look like a link (“Back to the list”, “Download” in a row) is a `KnopfLink art="link"`.
 
-The colours come from the tokens (`--akzent`, `--gruen`, `--schlecht`) and apply in every design. **Colour classes via `className`** (`gefahr`, `gefahr-rand`, `gruen`, `primaer`) do not exist on the button – the colour comes from the kind; ESLint reports it (`ablago/knopf-farben`). Size: `groesse="klein"` in list headers, table rows and bars, otherwise normal. **Height (#1589):** every button is at least as tall as one line of text with padding – normal `--hoehe-bedienung`, small `--hoehe-bedienung-klein` (tokens.css) –, also with an icon only (⋯) and in every state. A select or input in a [field](bausteine-feld.md) has the same height as the normal button; in a row, button, ⋯ and select are equally tall without a rule of their own at that place. On a phone every button has a touch target of at least 44 × 44 px, the small one, too ([On a phone](bausteine.md#handy)).
+The colours come from the tokens (`--akzent`, `--gruen`, `--schlecht`) and apply in every design. **Colour classes via `className`** (`gefahr`, `gefahr-rand`, `gruen`, `primaer`) do not exist on the button – the colour comes from the kind; OXLint reports it (`ablago/knopf-farben`). Size: `groesse="klein"` in list headers, table rows and bars, otherwise normal. **Height (#1589):** every button is at least as tall as one line of text with padding – normal `--hoehe-bedienung`, small `--hoehe-bedienung-klein` (tokens.css) –, also with an icon only (⋯) and in every state. A select or input in a [field](bausteine-feld.md) has the same height as the normal button; in a row, button, ⋯ and select are equally tall without a rule of their own at that place. On a phone every button has a touch target of at least 44 × 44 px, the small one, too ([On a phone](bausteine.md#handy)).
 
 **Solid red** is only the confirm button of a confirmation – the moment of decision (principle 5). The building block [Confirmation](bausteine-rueckfrage.md) (`web/src/bausteine/rueckfrage/`) sets it; it does not exist on a page.
 
@@ -184,7 +184,7 @@ The error text is the interface's message; without one it says “That didn't wo
 <input type="checkbox" onChange={abfangen(async (e: ChangeEvent<HTMLInputElement>) => { … })} />
 ```
 
-ESLint checks this strictly (`@typescript-eslint/no-misused-promises`, `no-floating-promises`); since #1011 there is no exception for the interface in `eslint-suppressions.json` any more. A loading function that shows its errors itself is attached to an event or timer with `() => void laden()`.
+OXLint checks this strictly (`@typescript-eslint/no-misused-promises`, `no-floating-promises`); since #1011 there is no exception for the interface in the baseline list (`lint-bestand.json`) any more. A loading function that shows its errors itself is attached to an event or timer with `() => void laden()`.
 
 ### Right and wrong { #richtig-falsch }
 
@@ -199,7 +199,7 @@ ESLint checks this strictly (`@typescript-eslint/no-misused-promises`, `no-float
 | result at the button (return value or `ErgebnisBlock`) | result at the top of the page while the button is at the bottom |
 | `<Knopf nurSymbol={t('…neu-laden')}><Symbol name="neu-laden" /></Knopf>` | an icon button without a name |
 | `<KnopfLink to="…" art="link">Back to the list</KnopfLink>` | `<Knopf art="link" onClick={…}>` – no longer exists; an action that looks like a link |
-| `<KnopfLink href={url} download groesse="klein">As PDF</KnopfLink>` | `<a className="knopf klein" href={url}>` – ESLint reports it (`ablago/bausteine`) |
+| `<KnopfLink href={url} download groesse="klein">As PDF</KnopfLink>` | `<a className="knopf klein" href={url}>` – OXLint reports it (`ablago/bausteine`) |
 | `<Knopf groesse="klein" onClick={leeren}>Clear selection</Knopf>` | “Clear selection” as a text link |
 
 ### Files and tests { #dateien }
@@ -207,5 +207,5 @@ ESLint checks this strictly (`@typescript-eslint/no-misused-promises`, `no-float
 - Building block: `web/src/bausteine/knopf/Knopf.tsx`, explanation when locked: `Erklaerung.tsx`, look: `Knopf.module.css` (basic shape, colours and states per kind; global button classes such as `.knopf`, `.primaer` or `.textknopf` no longer exist since #1270 – surroundings adjust a button via `[data-knopf="…"]`)
 - Confirmation: `web/src/bausteine/rueckfrage/Rueckfrage.tsx` (window, preview for the pattern page), queue `web/src/rueckfrage.tsx` – see [Confirmation](bausteine-rueckfrage.md)
 - Pattern page: `web/src/bausteine/knopf/muster.tsx`; type check: `web/src/bausteine/knopf/typpruefung.ts`
-- Lint: `ablago/knopf-farben` and `ablago/bausteine` (also `knopf`/`textknopf` on `<a>`, `<Link>`, `<label>`, `<span>`, #1269) in `.github/werkzeuge/eslint-ablago.mjs` (test `eslint-ablago.test.mjs`)
+- Lint: `ablago/knopf-farben` and `ablago/bausteine` (also `knopf`/`textknopf` on `<a>`, `<Link>`, `<label>`, `<span>`, #1269) in `.github/werkzeuge/lint-ablago.mjs` (test `lint-ablago.test.mjs`)
 - Tests: `web/test/baustein-knopf.test.ts` (renders with react-dom/server and checks kinds, danger, disabled in two forms, `aria-*` and `data-knopf`); smoke tests in `web/rauchtest/bereiche/bausteine-und-knoepfe.mjs`: button on the pattern page (working, result, error; danger with a confirmation; locked with an explanation), the guard on every page, “+ New” in lists (#989), inbox folder “Check now” (#986)

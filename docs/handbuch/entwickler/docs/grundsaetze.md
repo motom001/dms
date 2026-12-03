@@ -141,5 +141,5 @@ Eine Durchsicht der Bedienbarkeit gibt es auf Zuruf, nicht nach festem Takt. Vor
 - Jede Hilfe-Stelle der Oberfläche zeigt auf eine vorhandene Seite und einen vorhandenen Anker im Handbuch (`shared/src/hilfe.ts`, Prüfung `docs/handbuch/werkzeuge/hilfe-pruefen.ts`).
 - Die Handbücher bauen mit `--strict`, also ohne tote Links untereinander.
 - Weiche Zeitangaben („kommt später“ u. a.) listet `docs/handbuch/werkzeuge/zeitangaben.py` auf.
-- Knöpfe, Felder und Farben prüfen Typprüfung, ESLint und Rauchtests ([Leitsätze für Knöpfe](bausteine.md#leitsaetze)).
+- Knöpfe, Felder und Farben prüfen Typprüfung, OXLint und Rauchtests ([Leitsätze für Knöpfe](bausteine.md#leitsaetze)).
 - Nicht automatisch: ob das Handbuch etwas beschreibt, das es nicht mehr gibt (Punkt 3), und ob neue Einstellungen beschrieben sind (Punkt 4).

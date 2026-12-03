@@ -11,7 +11,7 @@
  * Der Bestand darf nie wachsen (ausnahmen-zaehlen.mjs, „Umtragen ja, Hinzufügen nein“).
  *
  * `--umtragen` schreibt den Bestand neu (z. B. nach einem Umzug oder wenn Einträge weggefallen sind); es gilt dasselbe
- * wie bei eslint-suppressions.json: Der Pull Request zeigt, was dazukommt, und die Summe darf nicht steigen.
+ * wie bei lint-bestand.json: Der Pull Request zeigt, was dazukommt, und die Summe darf nicht steigen.
  */
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
