@@ -1,5 +1,5 @@
 /**
- * Codes auf Dokumenten (#1723): QR-Codes und Barcodes, die ein Paket mit `dms:codes` (z. B. „QR-Code lesen“) auf den
+ * Codes auf Dokumenten (#1723): QR-Codes und Barcodes, die ein Paket mit `dms:codes` (z. B. „Barcodes“) auf den
  * Seiten eines Dokuments liest. Ablago merkt sie sich am Dokument (Art, Inhalt, Seite) und trägt beim „Aus Dokument
  * ausfüllen“ den passenden Inhalt in Felder mit der Erkennungsart `code` ein – etwa den Link zum Digitalen
  * Untersuchungsbericht auf dem HU-Bericht. Eigene Datei ohne Abhängigkeiten zur Laufzeit, damit Fachmodell, Erkennung,
