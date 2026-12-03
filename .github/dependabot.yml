@@ -23,8 +23,11 @@ updates:
       # Node bleibt auf der LTS-Reihe des Images (26, #1473); die Typen gehören dazu. Wechsel gezielt (#236).
       - dependency-name: "@types/node"
         update-types: ["version-update:semver-major"]
-      # TypeScript 7 (neuer Compiler) kommt gezielt, sobald Werkzeuge und Editoren damit sauber laufen (#236).
+      # TypeScript (#1843): `tsc` ist TypeScript 7 (`@typescript/native`, Alias auf typescript@7). `typescript` selbst ist
+      # ein Alias auf TypeScript 6 für Werkzeuge, die die JS-Schnittstelle brauchen (typescript-eslint, dependency-cruiser);
+      # TS 7 hat sie noch nicht. Der Alias bleibt fest, bis diese Werkzeuge TS 7 können.
       - dependency-name: "typescript"
+      - dependency-name: "@typescript/native"
         update-types: ["version-update:semver-major"]
       # 0.x: jede Minor-Version kann brechen.
       - dependency-name: "esbuild"
