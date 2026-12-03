@@ -36,6 +36,9 @@ describe('Zählung der Ansichten ohne JIT (#1631)', { skip: url ? false : 'TEST_
     const gesehen: string[] = [];
     const sql = postgres(db.url, { max: 1, onnotice: () => {}, debug: (_c, q) => gesehen.push(q.trim()) });
     offen.push(sql);
+    // JIT ist ab PostgreSQL 19 standardmäßig aus (#1860): Verglichen wird mit der Einstellung vor der Zählung.
+    const jitVorher = (await sql`SHOW jit`)[0].jit;
+    gesehen.length = 0;
     const repo = pgRepo(sql as never, h);
     const offenFilter = { art: 'feld', key: 'status', feldart: 'text', op: 'gleich', a: 'offen' };
     const r = await repo.zaehleBestand([[{ typen: [t1], filter: [] }], [{ typen: [t1, t2], filter: [offenFilter] }]] as never, null);
@@ -44,6 +47,6 @@ describe('Zählung der Ansichten ohne JIT (#1631)', { skip: url ? false : 'TEST_
     const i = gesehen.findIndex((q) => /^SET LOCAL jit = off$/i.test(q));
     assert.ok(i >= 0, 'jit aus');
     assert.match(gesehen[i + 1], /^SELECT typ_id/, 'gleich danach die Zählung');
-    assert.equal((await sql`SHOW jit`)[0].jit, 'on', 'die Verbindung behält JIT');
+    assert.equal((await sql`SHOW jit`)[0].jit, jitVorher, 'die Verbindung behält ihre Einstellung');
   });
 });
