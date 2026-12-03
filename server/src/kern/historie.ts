@@ -1,5 +1,6 @@
 import type { Feldaenderung, Historienart, Historieneintrag } from '../../../shared/src/model';
 import type { KatalogArt } from '../../../shared/src/ereignisse';
+import { ANFRAGE_NACHLAUF_TAGE, zustandAusHistorie, type AnfrageZustand } from '../../../shared/src/auskunft';
 import { protokoll } from '../protokoll/protokoll';
 import type { Repo } from '../repo';
 
@@ -8,7 +9,7 @@ import type { Repo } from '../repo';
  * Historie an und gibt sich selbst herein; bände historie.ts kern.ts ein, entstünde ein Kreis.
  */
 interface HistorieAnschluss {
-  readonly repo: Pick<Repo, 'historieSchreibe' | 'favoritenDerMappe'>;
+  readonly repo: Pick<Repo, 'historieSchreibe' | 'favoritenDerMappe' | 'aufgabenVon' | 'holeAufgabe'>;
   ereignis(art: KatalogArt, daten: Record<string, unknown>, von?: string | null): Promise<void>;
   typVon(mappeId: string): Promise<string | null>;
 }
@@ -59,6 +60,7 @@ export class Historie {
           benutzerId,
         );
     }
+    await this.auskunftZustand(mappeId, benutzerId, art, daten ?? {});
     // Favoriten (#422, #678): Das Melden übernimmt die Automatisierung „Favoriten-Änderungen melden“ (Paket
     // „Benachrichtigungen“). Ein Ereignis gibt es nur, wenn jemand anderes die Mappe als Favorit mit „benachrichtigen“ hat.
     if (benutzerId && (ABO_ARTEN as readonly string[]).includes(art) && daten?.aufgabenart !== 'aenderung') {
@@ -73,5 +75,44 @@ export class Historie {
         protokoll.modul('ablage').warn('Benachrichtigung zu Favoriten nicht angelegt', { mappeId, fehler: (e as Error).message });
       }
     }
+  }
+
+  /**
+   * Auskunftsanfragen (#669): Was in der Historie der Person über ihre Auskunft steht (erstellt, zugestellt, abgerufen,
+   * gelöscht) bzw. das Erledigen der Antwortfrist geht als `auskunft.zustand` an die Mappe(n), die die Anfrage gemeldet
+   * haben – an offene Anfragen und an erledigte der letzten ANFRAGE_NACHLAUF_TAGE Tage (der Abruf kommt oft später).
+   */
+  private async auskunftZustand(mappeId: string, benutzerId: string | null, art: Historienart, daten: Record<string, unknown>) {
+    if (art !== 'auskunft' && !(art === 'aufgabe' && daten.aufgabenart === 'manuell' && !daten.zurueckgezogen)) return;
+    try {
+      await this.meldeAuskunftZustand(mappeId, benutzerId, art, daten);
+    } catch (e) {
+      protokoll.modul('datenschutz').warn('Zustand der Auskunftsanfrage nicht gemeldet', { mappeId, fehler: (e as Error).message });
+    }
+  }
+
+  private async meldeAuskunftZustand(mappeId: string, benutzerId: string | null, art: Historienart, daten: Record<string, unknown>) {
+    let zustand: AnfrageZustand | null = null;
+    let anfragen: string[] = [];
+    if (art === 'auskunft') {
+      zustand = zustandAusHistorie(daten);
+      if (!zustand) return;
+      const grenze = new Date(Date.now() - ANFRAGE_NACHLAUF_TAGE * 86_400_000).toISOString();
+      anfragen = (await this.kern.repo.aufgabenVon(mappeId)).flatMap((a) =>
+        a.anlass?.art === 'auskunft' && (!a.erledigt || a.erledigt >= grenze) ? [a.anlass.anfrage] : [],
+      );
+    } else if (typeof daten.aufgabe === 'string') {
+      const a = await this.kern.repo.holeAufgabe(daten.aufgabe);
+      if (!a?.erledigt || a.anlass?.art !== 'auskunft') return;
+      zustand = 'erledigt';
+      anfragen = [a.anlass.anfrage];
+    }
+    const auskunft = typeof daten.auskunft === 'string' ? daten.auskunft : null;
+    for (const id of new Set(anfragen))
+      await this.kern.ereignis(
+        'auskunft.zustand',
+        { mappe: id, typ: await this.kern.typVon(id), person: mappeId, zustand, auskunft },
+        benutzerId,
+      );
   }
 }

@@ -133,3 +133,9 @@
   handbuch: admin/texterkennung/#archivfassungen-neu-erstellen
   fuer: verwalten
   ab_version: 0.350.0
+# Auskunftsanfrage melden (#669): Anfragen nach Art. 15 DSGVO aus einer Mappe an die Datenschutz-Auskünfte.
+- schluessel: auskunftsanfrage_melden
+  bereich: verwalten
+  handbuch: admin/automatisierungen/#auskunftsanfrage-melden
+  fuer: verwalten
+  ab_version: 0.350.0

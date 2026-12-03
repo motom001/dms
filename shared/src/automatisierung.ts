@@ -24,6 +24,7 @@ import { bereinigeBetrieb, betriebKurz, betriebPlatzhalter, betriebProbleme, ist
 import { aufrufKurz, aufrufPlatzhalter, bereinigeAufruf, istAufruf } from './automatisierung-aufruf';
 import { aussenKurz, aussenProbleme, bereinigeAussen, istAussenKarte } from './automatisierung-aussen';
 import { bereinigeVerknuepft, verknuepftKurz, verknuepftProbleme } from './automatisierung-verknuepft';
+import { auskunftKurz, auskunftProbleme, bereinigeAuskunft } from './automatisierung-auskunft';
 import type {
   AussenZiel,
   AutomatisierungDaten,
@@ -81,6 +82,7 @@ export * from './automatisierung-werkbank';
 export * from './automatisierung-aufruf';
 export * from './automatisierung-aussen';
 export * from './automatisierung-verknuepft';
+export * from './automatisierung-auskunft';
 
 /** Reihenfolge (1–99): kleiner = früher; Vorgaben je Herkunft. */
 export const REIHENFOLGE = { min: 1, max: 99, eigen: 50, dms: 10, paket: 30 } as const;
@@ -114,6 +116,7 @@ export const DANN_ARTEN: DannArt[] = [
   'feld',
   'feld_verknuepft',
   'aufgabe',
+  'auskunft',
   'zusammenfassung',
   'favoriten',
   'anmeldeschutz',
@@ -248,6 +251,8 @@ export function platzhalterFuer(w: WennKarte, typ: Mappentyp | null): Array<{ ke
   if (w.art === 'zeitplan' && w.jeBenutzer) fest.push({ key: 'benutzer', label: t('gemeinsam.automatisierung.benutzer') });
   // Aus dem Ereignis (#678/#712): Personen mit Namen, Zeitraum einer Abwesenheit.
   for (const p of PERSONEN_IM_EREIGNIS[w.art] ?? []) fest.push({ key: p, label: EREIGNIS_PERSON[p] ?? p });
+  // Zustand einer Auskunft (#669) – eigener Name, damit ein Feld „Zustand“ der Mappe Platzhalter bleibt.
+  if (w.art === 'auskunft.zustand') fest.push({ key: 'auskunft_zustand', label: t('gemeinsam.automatisierung.zustand-der-auskunft') });
   if (w.art === 'zeitplan')
     return [...fest, ...(typ?.felder ?? []).filter((f) => f.typ !== 'passwort').map((f) => ({ key: f.key, label: f.label }))];
   if (w.art === 'benutzer.abwesenheit_gesetzt')
@@ -422,6 +427,7 @@ const OHNE_EINSTELLUNG = new Set(['stopp', 'zusammenfassung', 'sicherung']);
 const EIGENE_BEREINIGUNG: Record<string, (x: Record<string, unknown>, kid: string) => DannKarte> = {
   favoriten: bereinigeFavoriten,
   feld_verknuepft: (x, kid) => bereinigeVerknuepft(x, kid, id, AUTOMATISIERUNG_GRENZEN.text),
+  auskunft: (x, kid) => bereinigeAuskunft(x, kid, id),
 };
 function bereinigeDann(e: unknown, i: number): DannKarte | null {
   const x = (e ?? {}) as Record<string, unknown>;
@@ -597,6 +603,7 @@ export function automatisierungsProblemOrte(a: AutomatisierungDaten, k: Kontextd
         }
     }
     if (d.art === 'feld_verknuepft') p.push(...verknuepftProbleme(d, typ, k.typen));
+    if (d.art === 'auskunft') p.push(...auskunftProbleme(d, typ));
     if (d.art === 'zusammenfassung' && !(w.art === 'zeitplan' && w.jeBenutzer))
       p.push(t('gemeinsam.automatisierung.taegliche-zusammenfassung-senden'));
     if (d.art === 'favoriten' && w.art !== 'favorit.geaendert') p.push(t('gemeinsam.automatisierung.favoriten-aenderungen-melden-braucht'));
@@ -681,6 +688,19 @@ function feldKarteText(d: Extract<DannKarte, { art: 'feld' | 'feld_verknuepft' }
     .join(', ')} setzen`;
 }
 
+/** „Favoriten-Änderungen melden“ und Meldungen des Anmeldeschutzes kurz. */
+function meldungKurz(d: Extract<DannKarte, { art: 'favoriten' | 'anmeldeschutz' }>, k: Pick<Kontextdaten, 'rollen'>): string {
+  if (d.art === 'anmeldeschutz')
+    return d.was === 'sammel'
+      ? t('gemeinsam.automatisierung.sammelmeldung-anmeldeschutz-senden')
+      : t('gemeinsam.automatisierung.kontosperre-an-administratoren');
+  return d.rollen?.length
+    ? t('gemeinsam.automatisierung.favoriten-aenderungen-melden-an', {
+        rollen: d.rollen.map((r) => k.rollen.find((x) => x.id === r)?.name ?? '?').join(', '),
+      })
+    : t('gemeinsam.automatisierung.favoriten-aenderungen-melden');
+}
+
 /** Eine Dann- oder Sonst-Karte kurz, z. B. „Aufgabe an Markus“ – Kurzform und Fassungen (#1006). */
 export function dannText(
   d: DannKarte,
@@ -701,25 +721,19 @@ export function dannText(
     ? t('gemeinsam.automatisierung.danach-keine-weiteren')
     : d.art === 'zusammenfassung'
       ? t('gemeinsam.automatisierung.taegliche-zusammenfassung-senden-2')
-      : d.art === 'favoriten'
-        ? d.rollen?.length
-          ? t('gemeinsam.automatisierung.favoriten-aenderungen-melden-an', {
-              rollen: d.rollen.map((r) => k.rollen.find((x) => x.id === r)?.name ?? '?').join(', '),
-            })
-          : t('gemeinsam.automatisierung.favoriten-aenderungen-melden')
-        : d.art === 'anmeldeschutz'
-          ? d.was === 'sammel'
-            ? t('gemeinsam.automatisierung.sammelmeldung-anmeldeschutz-senden')
-            : t('gemeinsam.automatisierung.kontosperre-an-administratoren')
-          : d.art === 'sicherung'
-            ? t('gemeinsam.automatisierung.sicherung-anstossen')
-            : d.art === 'url' || d.art === 'email'
-              ? aussenKurz(d, wer)
-              : d.art === 'paket'
-                ? t('gemeinsam.automatisierung.paket-ausfuehren', {
-                    name: k.pakete?.find((x) => x.id === d.paket)?.name ?? (d.paket || '?'),
-                    wert: d.aufgabe ? ` (${aufgabeName(d.paket, d.aufgabe, k.pakete)})` : '',
-                  })
+      : d.art === 'favoriten' || d.art === 'anmeldeschutz'
+        ? meldungKurz(d, k)
+        : d.art === 'sicherung'
+          ? t('gemeinsam.automatisierung.sicherung-anstossen')
+          : d.art === 'url' || d.art === 'email'
+            ? aussenKurz(d, wer)
+            : d.art === 'paket'
+              ? t('gemeinsam.automatisierung.paket-ausfuehren', {
+                  name: k.pakete?.find((x) => x.id === d.paket)?.name ?? (d.paket || '?'),
+                  wert: d.aufgabe ? ` (${aufgabeName(d.paket, d.aufgabe, k.pakete)})` : '',
+                })
+              : d.art === 'auskunft'
+                ? auskunftKurz(d, typ)
                 : istFeldKarte(d)
                   ? feldKarteText(d, typ, k.typen)
                   : `${d.als === 'aufgabe' ? 'Aufgabe' : 'Benachrichtigung'} an ${d.empfaenger.map(wer).join(', ') || '?'}`;

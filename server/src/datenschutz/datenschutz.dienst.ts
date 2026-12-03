@@ -60,6 +60,7 @@ import { heuteIn } from '../../../shared/src/sichten';
 import type { VollexportQuellen } from './vollexport';
 import type { DatenschutzAnschluss } from './anschluss';
 import type { OrganisationDienst } from '../organisation';
+import { AuskunftAnfragen } from './anfragen';
 
 /** Die Teile, die der Datenschutz ruft – dazu alle Klassen dieses Ordners (zusammengesetzt im Dienst). */
 export interface DatenschutzTeile {
@@ -86,6 +87,12 @@ export class DatenschutzDienst {
     private readonly teile: DatenschutzTeile,
     private readonly anschluss: DatenschutzAnschluss,
   ) {}
+
+  /** Auskunftsanfragen aus Automatisierungen (#669). */
+  private _anfragen?: AuskunftAnfragen;
+  get anfragen(): AuskunftAnfragen {
+    return (this._anfragen ??= new AuskunftAnfragen(this.kern, this.teile));
+  }
 
   private get repo(): Repo {
     return this.kern.repo;

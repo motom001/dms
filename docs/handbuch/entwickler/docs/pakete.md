@@ -309,6 +309,23 @@ Das Format beschreiben die JSON-Schemas in der Registry: [`schema/manifest.schem
           nur_wenn: spaeter
     ```
 
+    **Auskunftsanfrage melden** (dms #669, Dann-Karte `auskunft`): meldet eine Anfrage nach Art. 15 DSGVO an Werkbank → Datenschutz-Auskünfte. `was` ist `melden` (Vorgabe) oder `zurueckziehen`, `person` das Verweisfeld mit der betroffenen Person, `eingang` ein Datumsfeld (leer = heute), `kanal` ein beliebiges Feld (sein Wert steht in der Aufgabe). Ablago legt an der Person die Antwortfrist (Eingang + 1 Monat) als Aufgabe für die Administratoren an – höchstens eine offene je meldender Mappe; `zurueckziehen` erledigt sie, solange es für die Person noch keine Auskunft gibt. Zurück kommt nur der Zustand: Wenn-Karte `auskunft.zustand` (an der meldenden Mappe, mit `typ`) und der Platzhalter `{auskunft_zustand}` – ein Paket sieht nie Inhalte der Auskunft und braucht dafür keinen Code. Pakete damit verlangen `dms: ">=<Version>"` – die Version nennt das Änderungsprotokoll unter #669. Beispiel (dms-registry #107):
+
+    ```yaml
+    - schluessel: anfrage_melden
+      name: Auskunftsanfrage melden
+      eingeschaltet: true
+      wenn: { art: mappe.angelegt, typ: auskunftsersuchen }
+      dann:
+        - { art: auskunft, was: melden, person: person, eingang: eingang, kanal: kanal }
+    - schluessel: zustand_uebernehmen
+      name: Zustand der Auskunft übernehmen
+      eingeschaltet: true
+      wenn: { art: auskunft.zustand, typ: auskunftsersuchen }
+      dann:
+        - { art: feld, werte: { zustand: "{auskunft_zustand}" } }
+    ```
+
 - **Abhängigkeiten** (`abhaengigkeiten: { <paket>: "<bereich>" }`): Pakete, die vorher installiert sein müssen. Beim Installieren kommen fehlende Abhängigkeiten im selben Ablauf mit – seit Ablago 0.151.0 (#405) auch solche **mit Code**: Die Verwaltung sieht die Rechte aller Pakete auf einer Seite und bestätigt sie einmal; jedes Paket behält sein eigenes Dienstkonto und seine eigenen Rechte. Ein Update, das die Rechte ändert, braucht wie bisher eine neue Bestätigung.
 - **Ergänzungen** (`ergaenzt`, dms #405, ab 0.151.0): Ein Paket, das ein anderes erweitert – etwa eine Zusatzsprache der Texterkennung –, sagt das mit `ergaenzt`. Das ergänzte Paket muss auch unter `abhaengigkeiten` stehen. Die Installation zeigt Ergänzungen als **Häkchen unter dem ergänzten Paket** (beim ersten Installieren, im Einrichtungsassistenten, aus einer Sammeldatei und nachträglich am installierten Paket), gruppiert nach `gruppe` – ohne Gruppe unter „Ergänzungen“. Die Gruppe ist eine kurze Frage ohne Fragezeichen (höchstens 40 Zeichen), Ablago hängt „?“ an. Jede Ergänzung bleibt ein eigenes Paket mit eigener Version und eigenem Update. Ältere Ablago ignorieren das Feld; ein Paket braucht dafür kein höheres `dms`. Ohne `ergaenzt` erscheint ein abhängiges Paket nur als normales Paket in der Liste.
 

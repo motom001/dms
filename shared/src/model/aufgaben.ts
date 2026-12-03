@@ -68,6 +68,8 @@ export type FallEnde = 'erledigt' | 'geloescht' | 'weitergegeben' | 'lesbar';
  * - `post`: Die Post ist neu – zugeordnet oder erledigt → erledigt.
  * - `abwesenheit`: Der Benutzer ist abwesend – Abwesenheit beendet → erledigt.
  * - `favorit` (#889): Ein Favorit (`mappe`) wurde erwähnt – nur zur Unterscheidung, erledigt sich nicht selbst.
+ * - `auskunft` (#669): Antwortfrist einer Auskunftsanfrage, gemeldet von der Mappe `anfrage` (Dann-Karte „Auskunftsanfrage
+ *   melden“) – zurückgezogen → erledigt; ihre Zustände gehen als `auskunft.zustand` an diese Mappe.
  * `automatisierung`: Id der Automatisierung, die die Aufgabe angelegt hat (zur Anzeige und zum Erkennen).
  */
 export type AufgabenAnlass = (
@@ -75,6 +77,7 @@ export type AufgabenAnlass = (
   | { art: 'post' }
   | { art: 'abwesenheit'; benutzer: string }
   | { art: 'favorit'; mappe: string }
+  | { art: 'auskunft'; anfrage: string }
 ) & { automatisierung?: string };
 
 /* ---------- Notizen (#55) ---------- */

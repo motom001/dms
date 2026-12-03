@@ -41,6 +41,8 @@ export type MitkommtDann =
   | { art: 'feld'; felder: string[] }
   /** Felder in der verknüpften Mappe setzen (#1557): über das Verweisfeld `ueber`. */
   | { art: 'feld_verknuepft'; ueber: string; felder: string[] }
+  /** Auskunftsanfrage melden bzw. zurückziehen (#669): Person aus dem Verweisfeld `person`. */
+  | { art: 'auskunft'; zurueckziehen: boolean; person: string }
   | { art: 'zusammenfassung' | 'favoriten' | 'sammelmeldung' | 'kontosperre' | 'paket' | 'stopp' | 'sonst' };
 export interface MitkommtAutomatisierung extends MitkommtEintrag {
   wenn: MitkommtWenn;
@@ -111,6 +113,10 @@ function dannText(d: MitkommtDann): string {
     return t('gemeinsam.mitkommt.felder-verknuepft-setzen', {
       felder: d.felder.map((f) => t('gemeinsam.mitkommt.feld', { feld: f })).join(', '),
       ueber: t('gemeinsam.mitkommt.feld', { feld: d.ueber }),
+    });
+  if (d.art === 'auskunft')
+    return t(d.zurueckziehen ? 'gemeinsam.mitkommt.auskunft-zurueckziehen' : 'gemeinsam.mitkommt.auskunft-melden', {
+      person: t('gemeinsam.mitkommt.feld', { feld: d.person }),
     });
   if (d.art === 'feld')
     return t('gemeinsam.mitkommt.felder-setzen', { felder: d.felder.map((f) => t('gemeinsam.mitkommt.feld', { feld: f })).join(', ') });
