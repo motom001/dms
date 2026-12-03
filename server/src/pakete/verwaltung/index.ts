@@ -17,3 +17,5 @@ export { type InstallierenEingabe, type UmbauEingabe } from './plan';
 export { fremderSichtName, zeitText } from './hilfen';
 // Dienste im Netz (#1635): wer was bekommt – die Vorschau prüft der Test von außen.
 export { diensteImNetz } from './dienste-im-netz';
+// Neue Register beim Update an ihrer Stelle (#1719) – der Test prüft das von außen.
+export { fuegeRegisterEin } from './typ-update';

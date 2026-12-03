@@ -1,7 +1,7 @@
 /** Neue Register beim Paket-Update an ihrer Stelle (#1719), nicht mehr am Ende. */
 import assert from 'node:assert/strict';
 import { it } from 'node:test';
-import { fuegeRegisterEin } from '../src/pakete/verwaltung/typ-update';
+import { fuegeRegisterEin } from '../src/pakete/verwaltung';
 
 const r = (...keys: string[]) => keys.map((key) => ({ key }));
 const keys = (x: { key: string }[]) => x.map((y) => y.key);
