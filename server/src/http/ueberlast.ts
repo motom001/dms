@@ -307,13 +307,15 @@ export class Ueberlastschutz {
           .header('cache-control', 'no-store')
           .send({ fehler: t('systemzustand.ueberlast.meldung') });
       }
-      // #1870: Was beim Eingang nicht als angemeldet gilt, hält seinen Platz nicht unbegrenzt (außer WebDAV) – es sei denn,
-      // die Route hat die Angaben inzwischen geprüft.
+      // #1870: Was beim Eingang nicht als angemeldet gilt, darf seinen Rumpf nicht unbegrenzt langsam senden (außer
+      // WebDAV) – es sei denn, die Route hat die Angaben inzwischen geprüft.
       const zeitgrenze =
         angemeldet || istWebdav(req.url)
           ? null
           : setTimeout(() => {
-              if (!reply.raw.writableEnded && !mitAnmeldung(req.headers)) req.raw.destroy();
+              // Ist die Anfrage ganz empfangen (etwa ein langer Download für Externe), bleibt sie: Es geht nur um langsam
+              // gesendete Rümpfe.
+              if (!reply.raw.writableEnded && !req.raw.complete && !mitAnmeldung(req.headers)) req.raw.destroy();
             }, this.ohneAnmeldungMaxMs);
       zeitgrenze?.unref?.();
       reply.raw.once('close', () => {

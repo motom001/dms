@@ -374,7 +374,8 @@ describe('Überlastschutz je IP-Bereich (#1205)', () => {
 });
 
 describe('Überlastschutz: Zeitgrenze ohne Anmeldungsangaben (#1870)', () => {
-  it('was beim Eingang nicht angemeldet ist, trennt Ablago nach der Zeitgrenze – außer geprüft (auch unterwegs) und WebDAV', async () => {
+  it('ungeprüft und Rumpf nach der Zeitgrenze nicht ganz da: getrennt – nicht bei geprüften (auch unterwegs), WebDAV und fertig empfangenen', async () => {
+    const http = await import('node:http');
     const schutz = new Ueberlastschutz(100, 'vorgabe', Date.now, 150);
     const app = Fastify();
     schutz.haengeEin(app);
@@ -382,43 +383,55 @@ describe('Überlastschutz: Zeitgrenze ohne Anmeldungsangaben (#1870)', () => {
     const tor = new Promise<void>((r) => {
       loslassen = r;
     });
+    app.post('/api/rumpf', async () => ({ ok: true }));
+    app.post('/webdav/rumpf', async () => ({ ok: true }));
+    // Langer Download für Externe (/api/abruf/datei): Anfrage ganz empfangen, Antwort dauert.
     app.get('/api/langsam', async () => {
       await tor;
       return { ok: true };
     });
-    // Wie die Route: prüft die Angaben gleich am Anfang und merkt sie.
-    app.get('/api/langsam-mit-pruefung', async () => {
-      bekannteAnmeldungen.merke('unterwegs-1870');
-      await tor;
-      return { ok: true };
-    });
-    app.get('/webdav/langsam', async () => {
-      await tor;
-      return { ok: true };
-    });
     await app.listen({ port: 0, host: '127.0.0.1' });
-    const basis = `http://127.0.0.1:${(app.server.address() as { port: number }).port}`;
-    const status = (r: Promise<Response>) =>
-      r.then(
-        (x) => x.status,
-        () => 'getrennt',
-      );
+    const port = (app.server.address() as { port: number }).port;
+    // Schickt Kopf und 1 von 10 Byte; den Rest erst auf Zuruf.
+    const langsam = (pfad: string, cookie?: string) => {
+      const q = http.request({
+        port,
+        host: '127.0.0.1',
+        method: 'POST',
+        path: pfad,
+        headers: { 'content-type': 'application/json', 'content-length': '10', ...(cookie ? { cookie } : {}) },
+      });
+      const status = new Promise<number | string>((r) => {
+        q.on('response', (x) => {
+          x.resume();
+          r(x.statusCode ?? 0);
+        });
+        q.on('error', () => r('getrennt'));
+      });
+      q.write('{');
+      return { status, rest: () => q.end('"a":"bc"}') };
+    };
     bekannteAnmeldungen.merke('bekannt-zeit-1870');
     try {
-      const ohne = status(fetch(`${basis}/api/langsam`));
-      const gefaelscht = status(fetch(`${basis}/api/langsam`, { headers: { cookie: 'dms_sitzung=gefaelscht-zeit-1870' } }));
-      const bekannt = status(fetch(`${basis}/api/langsam`, { headers: { cookie: 'dms_sitzung=bekannt-zeit-1870' } }));
-      const unterwegs = status(fetch(`${basis}/api/langsam-mit-pruefung`, { headers: { cookie: 'dms_sitzung=unterwegs-1870' } }));
-      const dav = status(fetch(`${basis}/webdav/langsam`));
-      assert.equal(await ohne, 'getrennt');
-      assert.equal(await gefaelscht, 'getrennt', 'ungeprüfte Angaben heben die Zeitgrenze nicht auf');
-      for (let i = 0; i < 50 && schutz.laufend > 3; i++) await new Promise((r) => setTimeout(r, 10));
-      assert.equal(schutz.laufend, 3, 'Plätze der getrennten Anfragen sind frei');
+      const ohne = langsam('/api/rumpf');
+      const gefaelscht = langsam('/api/rumpf', 'dms_sitzung=gefaelscht-zeit-1870');
+      const bekannt = langsam('/api/rumpf', 'dms_sitzung=bekannt-zeit-1870');
+      const unterwegs = langsam('/api/rumpf', 'dms_sitzung=unterwegs-1870');
+      const dav = langsam('/webdav/rumpf');
+      const download = fetch(`http://127.0.0.1:${port}/api/langsam`).then((r) => r.status);
+      for (let i = 0; i < 50 && schutz.laufend < 6; i++) await new Promise((r) => setTimeout(r, 10));
+      bekannteAnmeldungen.merke('unterwegs-1870');
+      assert.equal(await ohne.status, 'getrennt');
+      assert.equal(await gefaelscht.status, 'getrennt', 'ungeprüfte Angaben heben die Zeitgrenze nicht auf');
+      for (let i = 0; i < 50 && schutz.laufend > 4; i++) await new Promise((r) => setTimeout(r, 10));
+      assert.equal(schutz.laufend, 4, 'Plätze der getrennten Anfragen sind frei');
       await new Promise((r) => setTimeout(r, 200));
+      for (const x of [bekannt, unterwegs, dav]) x.rest();
       loslassen();
-      assert.equal(await bekannt, 200, 'geprüfte Sitzung ohne Zeitgrenze – große Uploads');
-      assert.equal(await unterwegs, 200, 'von der Route unterwegs geprüft');
-      assert.equal(await dav, 200, 'WebDAV ohne Zeitgrenze');
+      assert.equal(await bekannt.status, 200, 'geprüfte Sitzung ohne Zeitgrenze – große Uploads');
+      assert.equal(await unterwegs.status, 200, 'unterwegs geprüft');
+      assert.equal(await dav.status, 200, 'WebDAV ohne Zeitgrenze');
+      assert.equal(await download, 200, 'ganz empfangen: langer Download bleibt');
     } finally {
       loslassen();
       schutz.leeren();
