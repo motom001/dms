@@ -7,8 +7,18 @@
  * Gezählt werden Anfragen an `/api/` und `/webdav`, vom Eingang bis die Antwort fertig oder die Verbindung
  * zu ist. Nie abgewiesen werden die Gesundheitsprüfung des Containers und die Messwerte für den Lasttest.
  * Grenze: `DMS_MAX_ANFRAGEN` (Vorgabe 250 – das Zweieinhalbfache der realistischen Obergrenze von 100).
+ *
+ * Je IP-Bereich (#1205): Anfragen ohne Anmeldung (weder Sitzungs-Cookie noch `Authorization`) belegen je Bereich
+ * (IPv4 /24, IPv6 /64) höchstens `anteilOhneAnmeldung` Plätze und zusammen nie den Teil, der für Angemeldete frei
+ * bleibt (`RESERVE_ANGEMELDET`). So kann eine fremde Adresse mit vielen langsamen Anfragen die Familie nicht
+ * aussperren. Anfragen mit Anmeldungsangaben aus öffentlichen Bereichen belegen je Bereich höchstens die Hälfte – ein
+ * gefälschtes Cookie kostet nichts, darf also nicht alles öffnen. Aus dem Heimnetz (private Adressen, auch ein Proxy
+ * ohne `TRUST_PROXY`) gilt für sie nur die gemeinsame Grenze. Die Grenzen gelten je Prozess (#745).
  */
+import { isIP } from 'node:net';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
+import { ipv6Netz64 } from '../anmeldung/anmeldesperre';
+import { istPrivat } from '../datenschutz/abruf';
 import { kontext, protokoll } from '../protokoll/protokoll';
 import { t } from '../sprache/sprache';
 
@@ -17,6 +27,41 @@ export const MAX_ANFRAGEN_MIN = 20;
 export const MAX_ANFRAGEN_MAX = 10_000;
 /** Sekunden bis zum nächsten Versuch (Kopfzeile Retry-After). */
 export const WIEDER_IN_S = 5;
+
+/** Anteil der Plätze, der Anfragen mit Anmeldungsangaben vorbehalten bleibt (#1205). */
+const RESERVE_ANGEMELDET = 0.25;
+/** Plätze je IP-Bereich ohne Anmeldung: 10 % der Grenze, mindestens 10 (#1205). */
+export const anteilOhneAnmeldung = (max: number) => Math.max(10, Math.floor(max * 0.1));
+/** Plätze aller Anfragen ohne Anmeldung zusammen. */
+export const ohneAnmeldungZusammen = (max: number) => max - Math.ceil(max * RESERVE_ANGEMELDET);
+/** Plätze je IP-Bereich mit Anmeldungsangaben: die Hälfte der Grenze, mindestens 10. */
+export const anteilAngemeldet = (max: number) => Math.max(10, Math.ceil(max / 2));
+const SITZUNG_COOKIE = /(?:^|;\s*)dms_sitzung=[^;\s]/;
+
+/** IP-Bereich für die Zählung: IPv4 /24, IPv6 /64, sonst die Angabe selbst. */
+export function ueberlastBereich(ip: string | undefined): string {
+  const a = (ip ?? '').replace(/^::ffff:(\d+\.\d+\.\d+\.\d+)$/i, '$1').trim();
+  if (isIP(a) === 4) return `${a.replace(/\.\d+$/, '.0')}/24`;
+  return ipv6Netz64(a) ?? (a || '–');
+}
+
+/** Für das Protokoll gekürzt wie bei `kuerzeIp` (Datenschutz): IPv4 /24, IPv6 /48. */
+export function fuersProtokoll(bereich: string): string {
+  return bereich.includes(':') ? `${bereich.split(':').slice(0, 3).join(':')}::/48` : bereich;
+}
+
+/** Bringt die Anfrage Anmeldungsangaben mit (Sitzungs-Cookie, API-Schlüssel, WebDAV-Passwort)? Geprüft wird hier nichts. */
+export function mitAnmeldung(kopf: { cookie?: string; authorization?: string }): boolean {
+  return !!kopf.authorization?.trim() || SITZUNG_COOKIE.test(kopf.cookie ?? '');
+}
+
+/** Woher die Anfrage kommt; ohne Angabe zählt nur die gemeinsame Grenze. */
+export interface Herkunft {
+  bereich: string;
+  angemeldet: boolean;
+  /** Private Adresse: Anfragen mit Anmeldungsangaben ohne Anteil je Bereich. */
+  privat?: boolean;
+}
 
 const AUSGENOMMEN = new Set(['/api/gesundheit', '/api/werkbank/last']);
 /** Zusammenfassung der Abweisungen im Protokoll (#920): höchstens eine Zeile je Minute. */
@@ -56,6 +101,13 @@ export class Ueberlastschutz {
   laufend = 0;
   abgewiesen = 0;
   hoechstens = 0;
+  /** Davon ohne Anmeldungsangaben (#1205). */
+  ohneAnmeldung = 0;
+  /** Abgewiesen, weil ein IP-Bereich seinen Anteil ausgeschöpft hatte (#1205). */
+  abgewiesenJeBereich = 0;
+  private jeBereich = new Map<string, { ohne: number; mit: number }>();
+  /** Bereiche (gekürzt) mit Abweisungen seit der letzten Zeile im Protokoll. */
+  private bereicheGemeldet = new Map<string, number>();
   private gemeldet = 0;
   /** Wann zuletzt abgewiesen wurde (für den Engpass-Hinweis im Systemzustand). */
   zuletztAbgewiesen: number | null = null;
@@ -67,21 +119,58 @@ export class Ueberlastschutz {
     private uhr: () => number = Date.now,
   ) {}
 
-  /** Darf die Anfrage hinein? Wenn ja, zählt sie bis `fertig()`. */
+  /** Darf die Anfrage hinein? Wenn ja, zählt sie bis `fertig()` (ohne Herkunft nur die gemeinsame Grenze). */
   herein(): boolean {
-    if (this.laufend >= this.max) {
-      this.abgewiesen++;
-      this.zuletztAbgewiesen = this.uhr();
-      this.melde();
-      return false;
-    }
-    this.laufend++;
-    if (this.laufend > this.hoechstens) this.hoechstens = this.laufend;
-    return true;
+    return this.eintreten() !== null;
   }
 
   fertig() {
     if (this.laufend > 0) this.laufend--;
+  }
+
+  /**
+   * Wie `herein()`, aber mit Herkunft (#1205): Gibt die Funktion zum Freigeben zurück (einmal wirksam), oder `null`,
+   * wenn die Anfrage abgewiesen ist.
+   */
+  eintreten(h?: Herkunft): (() => void) | null {
+    const z = h ? (this.jeBereich.get(h.bereich) ?? { ohne: 0, mit: 0 }) : null;
+    const bereichVoll =
+      !!h && !!z && (h.angemeldet ? !h.privat && z.mit >= anteilAngemeldet(this.max) : z.ohne >= anteilOhneAnmeldung(this.max));
+    const ohneVoll = !!h && !h.angemeldet && this.ohneAnmeldung >= ohneAnmeldungZusammen(this.max);
+    if (this.laufend >= this.max || bereichVoll || ohneVoll) {
+      this.abgewiesen++;
+      if (bereichVoll && h) {
+        this.abgewiesenJeBereich++;
+        const k = fuersProtokoll(h.bereich);
+        this.bereicheGemeldet.set(k, (this.bereicheGemeldet.get(k) ?? 0) + 1);
+      }
+      this.zuletztAbgewiesen = this.uhr();
+      this.melde();
+      return null;
+    }
+    this.laufend++;
+    if (this.laufend > this.hoechstens) this.hoechstens = this.laufend;
+    if (h && z) {
+      if (h.angemeldet) z.mit++;
+      else {
+        z.ohne++;
+        this.ohneAnmeldung++;
+      }
+      this.jeBereich.set(h.bereich, z);
+    }
+    let frei = false;
+    return () => {
+      if (frei) return;
+      frei = true;
+      this.fertig();
+      if (!h || !z) return;
+      if (h.angemeldet) z.mit--;
+      else {
+        z.ohne--;
+        this.ohneAnmeldung--;
+      }
+      if (!z.mit && !z.ohne) this.jeBereich.delete(h.bereich);
+    };
   }
 
   /**
@@ -118,11 +207,16 @@ export class Ueberlastschutz {
   }
 
   private schreibe(n: number, erste: boolean) {
+    const bereiche = Object.fromEntries([...this.bereicheGemeldet].sort((a, b) => b[1] - a[1]).slice(0, 10));
+    const jeBereich = this.bereicheGemeldet.size > 0;
+    this.bereicheGemeldet.clear();
     log.info(
       erste
-        ? `Überlast: ${this.max} Anfragen gleichzeitig – weitere werden mit 503 abgewiesen (gewollt, mit Retry-After)`
+        ? jeBereich
+          ? `Überlast: ein IP-Bereich hat seinen Anteil der ${this.max} Plätze ausgeschöpft – weitere Anfragen von dort werden mit 503 abgewiesen (gewollt, mit Retry-After)`
+          : `Überlast: ${this.max} Anfragen gleichzeitig – weitere werden mit 503 abgewiesen (gewollt, mit Retry-After)`
         : `Überlast: in der letzten Minute weitere ${n} Anfragen mit 503 abgewiesen (Grenze ${this.max} gleichzeitig)`,
-      { abgewiesen: this.abgewiesen, seitLetzterMeldung: n },
+      { abgewiesen: this.abgewiesen, seitLetzterMeldung: n, ...(jeBereich ? { bereiche } : {}) },
     );
   }
 
@@ -131,8 +225,10 @@ export class Ueberlastschutz {
       max: this.max,
       quelle: this.quelle,
       laufend: this.laufend,
+      ohneAnmeldung: this.ohneAnmeldung,
       hoechstens: this.hoechstens,
       abgewiesen: this.abgewiesen,
+      abgewiesenJeBereich: this.abgewiesenJeBereich,
       zuletztAbgewiesen: this.zuletztAbgewiesen === null ? null : new Date(this.zuletztAbgewiesen).toISOString(),
     };
   }
@@ -141,7 +237,13 @@ export class Ueberlastschutz {
   haengeEin(app: FastifyInstance) {
     app.addHook('onRequest', async (req, reply) => {
       if (!zaehlt(req.url)) return;
-      if (!this.herein()) {
+      // req.ip folgt der Einstellung TRUST_PROXY – wie bei der Anmeldesperre.
+      const frei = this.eintreten({
+        bereich: ueberlastBereich(req.ip),
+        angemeldet: mitAnmeldung(req.headers),
+        privat: istPrivat(req.ip),
+      });
+      if (!frei) {
         abgewiesene.add(req);
         return reply
           .code(503)
@@ -149,13 +251,7 @@ export class Ueberlastschutz {
           .header('cache-control', 'no-store')
           .send({ fehler: t('systemzustand.ueberlast.meldung') });
       }
-      let zu = false;
-      reply.raw.once('close', () => {
-        if (!zu) {
-          zu = true;
-          this.fertig();
-        }
-      });
+      reply.raw.once('close', frei);
     });
   }
 }

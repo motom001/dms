@@ -6,7 +6,19 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import Fastify from 'fastify';
 import { verbindungenAus, VERBINDUNGEN_VORGABE } from '../src/datenbank/db';
-import { MAX_ANFRAGEN_VORGABE, maxAnfragenAus, Ueberlastschutz, WIEDER_IN_S, zaehlt } from '../src/http/ueberlast';
+import {
+  anteilAngemeldet,
+  anteilOhneAnmeldung,
+  fuersProtokoll,
+  MAX_ANFRAGEN_VORGABE,
+  maxAnfragenAus,
+  mitAnmeldung,
+  ohneAnmeldungZusammen,
+  ueberlastBereich,
+  Ueberlastschutz,
+  WIEDER_IN_S,
+  zaehlt,
+} from '../src/http/ueberlast';
 
 describe('Einstellungen (#544)', () => {
   it('DMS_DB_VERBINDUNGEN: Vorgabe 10, 2–100, sonst Hinweis', () => {
@@ -53,9 +65,11 @@ describe('Überlastschutz (#544)', () => {
     await app.listen({ port: 0, host: '127.0.0.1' });
     const basis = `http://127.0.0.1:${(app.server.address() as { port: number }).port}`;
     try {
-      const a = fetch(`${basis}/api/langsam`);
+      // Mit Anmeldungsangaben: sonst greift schon der Anteil ohne Anmeldung (#1205).
+      const headers = { authorization: 'Basic eDp5' };
+      const a = fetch(`${basis}/api/langsam`, { headers });
       const abbruch = new AbortController();
-      const b = fetch(`${basis}/api/langsam`, { signal: abbruch.signal }).catch(() => null);
+      const b = fetch(`${basis}/api/langsam`, { signal: abbruch.signal, headers }).catch(() => null);
       for (let i = 0; i < 50 && schutz.laufend < 2; i++) await new Promise((r) => setTimeout(r, 20));
       assert.equal(schutz.laufend, 2);
       const voll = await fetch(`${basis}/api/schnell`);
@@ -73,7 +87,16 @@ describe('Überlastschutz (#544)', () => {
       for (let i = 0; i < 50 && schutz.laufend > 0; i++) await new Promise((r) => setTimeout(r, 20));
       assert.deepEqual(
         { ...schutz.stand(), hoechstens: undefined, zuletztAbgewiesen: undefined },
-        { max: 2, quelle: 'vorgabe', laufend: 0, hoechstens: undefined, abgewiesen: 1, zuletztAbgewiesen: undefined },
+        {
+          max: 2,
+          quelle: 'vorgabe',
+          laufend: 0,
+          ohneAnmeldung: 0,
+          hoechstens: undefined,
+          abgewiesen: 1,
+          abgewiesenJeBereich: 0,
+          zuletztAbgewiesen: undefined,
+        },
       );
     } finally {
       loslassen();
@@ -184,7 +207,16 @@ describe('Systemzustand: Werte und Engpässe nennen die Variable (#544)', () => 
     assert.equal(u.herein(), false);
     assert.deepEqual(
       { ...u.stand() },
-      { max: 1, quelle: 'umgebung', laufend: 1, hoechstens: 1, abgewiesen: 1, zuletztAbgewiesen: '2026-11-02T12:00:01.000Z' },
+      {
+        max: 1,
+        quelle: 'umgebung',
+        laufend: 1,
+        ohneAnmeldung: 0,
+        hoechstens: 1,
+        abgewiesen: 1,
+        abgewiesenJeBereich: 0,
+        zuletztAbgewiesen: '2026-11-02T12:00:01.000Z',
+      },
     );
   });
 
@@ -215,6 +247,110 @@ describe('Systemzustand: Werte und Engpässe nennen die Variable (#544)', () => 
       assert.equal(s.grenzen.arbeiter.variable, 'DMS_ARBEITER');
       assert.deepEqual(s.engpaesse, []);
     } finally {
+      await app.close();
+    }
+  });
+});
+
+describe('Überlastschutz je IP-Bereich (#1205)', () => {
+  it('Bereiche, Anmeldungsangaben und Anteile', () => {
+    assert.equal(ueberlastBereich('192.0.2.17'), '192.0.2.0/24');
+    assert.equal(ueberlastBereich('::ffff:192.0.2.17'), '192.0.2.0/24');
+    assert.equal(ueberlastBereich('2001:db8:1:2:3:4:5:6'), '2001:db8:1:2::/64');
+    assert.equal(ueberlastBereich('2001:db8:1:2::9'), ueberlastBereich('2001:db8:1:2:ffff::1'));
+    assert.equal(fuersProtokoll('2001:db8:1:2::/64'), '2001:db8:1::/48');
+    assert.equal(fuersProtokoll('192.0.2.0/24'), '192.0.2.0/24');
+    assert.ok(mitAnmeldung({ cookie: 'a=1; dms_sitzung=abc' }));
+    assert.ok(mitAnmeldung({ authorization: 'Bearer dms_x' }));
+    assert.ok(!mitAnmeldung({ cookie: 'dms_sitzung=; a=1' }), 'leeres Cookie (abgemeldet) zählt nicht');
+    assert.ok(!mitAnmeldung({ cookie: 'x_dms_sitzung=abc' }));
+    assert.ok(!mitAnmeldung({}));
+    assert.deepEqual([anteilOhneAnmeldung(250), ohneAnmeldungZusammen(250), anteilAngemeldet(250)], [25, 187, 125]);
+    assert.deepEqual([anteilOhneAnmeldung(20), ohneAnmeldungZusammen(20), anteilAngemeldet(20)], [10, 15, 10]);
+  });
+
+  it('Flut ohne Anmeldung aus einem Bereich: nur dieser Bereich bekommt 503, Angemeldete und andere Bereiche kommen durch', () => {
+    const u = new Ueberlastschutz(250);
+    const fremd = { bereich: ueberlastBereich('203.0.113.9'), angemeldet: false };
+    const frei: Array<() => void> = [];
+    for (let i = 0; i < 25; i++) frei.push(u.eintreten(fremd)!);
+    assert.ok(frei.every(Boolean));
+    assert.equal(u.eintreten({ ...fremd, bereich: ueberlastBereich('203.0.113.200') }), null, 'gleicher /24-Bereich');
+    assert.equal(u.stand().abgewiesenJeBereich, 1);
+    assert.ok(u.eintreten({ bereich: ueberlastBereich('203.0.113.9'), angemeldet: true }), 'mit Anmeldung');
+    assert.ok(u.eintreten({ bereich: ueberlastBereich('198.51.100.4'), angemeldet: false }), 'anderer Bereich');
+    // Freigeben wirkt einmal: zweimal aufrufen zählt nicht doppelt.
+    frei[0]();
+    frei[0]();
+    assert.equal(u.stand().ohneAnmeldung, 25);
+    assert.ok(u.eintreten(fremd), 'ein Platz wieder frei');
+    u.leeren();
+  });
+
+  it('viele Bereiche ohne Anmeldung: der Anteil für Angemeldete bleibt frei, die gemeinsame Grenze greift weiter', () => {
+    const u = new Ueberlastschutz(100);
+    let rein = 0;
+    for (let b = 0; b < 20; b++) for (let i = 0; i < 10; i++) if (u.eintreten({ bereich: `198.51.${b}.0/24`, angemeldet: false })) rein++;
+    assert.equal(rein, ohneAnmeldungZusammen(100));
+    assert.equal(rein, 75);
+    // Angemeldete aus verschiedenen Bereichen füllen den Rest bis zur gemeinsamen Grenze.
+    let angemeldet = 0;
+    for (let b = 0; b < 5; b++)
+      for (let i = 0; i < 10; i++) if (u.eintreten({ bereich: `192.0.${b}.0/24`, angemeldet: true })) angemeldet++;
+    assert.equal(angemeldet, 25);
+    assert.equal(u.laufend, 100);
+    assert.equal(u.eintreten({ bereich: '192.0.9.0/24', angemeldet: true }), null, 'Notbremse');
+    u.leeren();
+  });
+
+  it('gefälschtes Cookie aus einem öffentlichen Bereich: höchstens die Hälfte; aus dem Heimnetz nur die gemeinsame Grenze', () => {
+    const u = new Ueberlastschutz(100);
+    let rein = 0;
+    for (let i = 0; i < 100; i++) if (u.eintreten({ bereich: '203.0.113.0/24', angemeldet: true })) rein++;
+    assert.equal(rein, 50);
+    assert.ok(u.eintreten({ bereich: '192.0.2.0/24', angemeldet: true }));
+    const heim = new Ueberlastschutz(100);
+    rein = 0;
+    for (let i = 0; i < 120; i++) if (heim.eintreten({ bereich: '192.168.1.0/24', angemeldet: true, privat: true })) rein++;
+    assert.equal(rein, 100, 'Lasttest und Proxy ohne TRUST_PROXY: wie bisher');
+    u.leeren();
+    heim.leeren();
+  });
+
+  it('über HTTP: Flut ohne Anmeldung, danach angemeldete Anfrage → 200; Protokoll nennt den Bereich gekürzt', async () => {
+    const { protokoll } = await import('../src/protokoll/protokoll');
+    const schutz = new Ueberlastschutz(100);
+    const app = Fastify();
+    schutz.haengeEin(app);
+    let loslassen!: () => void;
+    const tor = new Promise<void>((r) => {
+      loslassen = r;
+    });
+    app.get('/api/langsam', async () => {
+      await tor;
+      return { ok: true };
+    });
+    app.get('/api/schnell', async () => ({ ok: true }));
+    const vorher = protokoll.letzteNr;
+    try {
+      const flut = Array.from({ length: anteilOhneAnmeldung(100) }, () => app.inject({ method: 'GET', url: '/api/langsam' }));
+      for (let i = 0; i < 50 && schutz.laufend < 10; i++) await new Promise((r) => setTimeout(r, 10));
+      assert.equal(schutz.stand().ohneAnmeldung, 10);
+      const abgewiesen = await app.inject({ method: 'GET', url: '/api/schnell' });
+      assert.equal(abgewiesen.statusCode, 503);
+      assert.equal(abgewiesen.headers['retry-after'], String(WIEDER_IN_S));
+      const angemeldet = await app.inject({ method: 'GET', url: '/api/schnell', headers: { cookie: 'dms_sitzung=abc' } });
+      assert.equal(angemeldet.statusCode, 200);
+      const zeile = protokoll.eintraege({ seit: vorher, modul: 'system' }).find((x) => x.text.startsWith('Überlast'));
+      assert.match(zeile!.text, /IP-Bereich/);
+      assert.deepEqual(zeile!.daten?.bereiche, { '127.0.0.0/24': 1 });
+      loslassen();
+      await Promise.all(flut);
+      for (let i = 0; i < 50 && schutz.laufend > 0; i++) await new Promise((r) => setTimeout(r, 10));
+      assert.equal(schutz.stand().ohneAnmeldung, 0);
+    } finally {
+      loslassen();
+      schutz.leeren();
       await app.close();
     }
   });
