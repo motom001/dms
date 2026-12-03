@@ -30,10 +30,12 @@ Die Vorlagen laufen dabei auf einem gewöhnlichen Linux mit Docker, nicht auf de
 
 ### Datenbank: PostgreSQL { #postgresql }
 
-Ablago startet mit **PostgreSQL 16, 17 und 18**. **Geprüft wird nur mit 18:** Die ganze Qualitätssicherung – automatische Tests, Lasttests, Update-Prüfungen – läuft ausschließlich auf 18. Nimm deshalb 18, wenn du eine eigene Datenbank wählst.
+Ablago startet ab **PostgreSQL 16**. **Geprüft wird mit 18 und 19:** Auf 18 läuft die ganze Qualitätssicherung – automatische Tests, Lasttests, Update-Prüfungen –, auf 19 laufen zusätzlich alle automatischen Tests des Servers. Nimm 18, wenn du eine eigene Datenbank wählst; 19 geht ebenso.
 
 | Hauptversion | Stand | Wo |
 | --- | --- | --- |
+| 20 und neuer | noch nicht geprüft; Ablago startet mit Hinweis im Protokoll | – |
+| 19 | **geprüft:** alle automatischen Tests des Servers (seit Dezember 2026). Lasttests und Vorlagen bleiben bei 18. Im Vergleich zu 18: im Alltag gleich schnell, Suche und Export etwas schneller, die Datenbank etwa 8 % größer. | eigene Datenbank |
 | **18** | **geprüft:** alle automatischen Tests, die Vorlagen, `dms-komplett` (seit Ablago 0.306) | Vorlagen, `dms-komplett`, App aus dem [TrueNAS-Katalog](truenas.md) |
 | 17 | **nicht mehr geprüft** (seit Ablago 0.306; bis 0.305 alle Tests). Ablago startet und schreibt einen Hinweis ins Protokoll. Geprüft bleibt nur der Umzug: Sicherung auf 17 ziehen, auf 18 einspielen, Daten gleich. | ältere Installationen mit zwei Containern |
 | 16 | nicht geprüft; Ablago startet mit Hinweis im Protokoll. Korrekturen von PostgreSQL gibt es laut PostgreSQL-Projekt bis zum 09.11.2028. | eigene Datenbank |
