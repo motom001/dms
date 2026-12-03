@@ -1,5 +1,5 @@
 /** Fragen an die Ablage, Wörterbuch für ähnliche Schreibweisen (#356) und Synonyme (PostgreSQL). */
-import { AEHNLICH_AB, falte, TIPPFEHLER_MIN } from '../../../../shared/src/suche';
+import { AEHNLICH_AB, falte, koelnerPhonetik, LAUT_MIN, TIPPFEHLER_MIN } from '../../../../shared/src/suche';
 import { istUuid, KonfigurationVeraltet, type RepoTeil, WOERTER_JE_LAUF } from '..';
 import type { PgKontext } from './kontext';
 import { MAPPEN_SPALTEN } from './spalten';
@@ -59,16 +59,29 @@ export function pgWoerter(k: PgKontext) {
       const liste = [...new Set(woerter.map(falte).filter((w) => w.length >= TIPPFEHLER_MIN && w.length <= 40))];
       if (!liste.length) return r;
       // pg_trgm kann fehlen (keine Rechte) oder in einem anderen Schema liegen: Funktion und Operator mit Schema.
+      // Ohne pg_trgm (keine Rechte) gibt es keine Tippfehler-Treffer – „klingt ähnlich“ geht trotzdem.
       const trgm = await trigrammSchema();
-      if (!trgm) return r;
-      const aehnl = sql.unsafe(`${trgm}.similarity`);
-      const op = sql.unsafe(`OPERATOR(${trgm}.%)`);
+      const aehnl = trgm ? sql.unsafe(`${trgm}.similarity`) : null;
+      const op = trgm ? sql.unsafe(`OPERATOR(${trgm}.%)`) : null;
       for (const w of liste) {
-        const z = await sql`
+        const z =
+          aehnl && op
+            ? await sql`
           SELECT wort FROM suchwoerter
           WHERE haushalt_id = ${haushaltId} AND wort ${op} ${w}::text AND wort <> ${w} AND ${aehnl}(wort, ${w}::text) >= ${AEHNLICH_AB}
-          ORDER BY ${aehnl}(wort, ${w}::text) DESC, anzahl DESC, wort LIMIT ${max}`;
-        if (z.length) r[w] = z.map((x) => x.wort as string);
+          ORDER BY ${aehnl}(wort, ${w}::text) DESC, anzahl DESC, wort LIMIT ${max}`
+            : [];
+        const treffer = z.map((x) => x.wort as string);
+        // Klingt ähnlich (#510): gleicher Lautschlüssel, nach den Tippfehler-Treffern.
+        const laut = koelnerPhonetik(w);
+        if (treffer.length < max && laut.length >= LAUT_MIN) {
+          const l = await sql`
+            SELECT wort FROM suchwoerter
+            WHERE haushalt_id = ${haushaltId} AND dms_koelner(wort) = ${laut} AND wort <> ${w} AND NOT (wort = ANY(${treffer}::text[]))
+            ORDER BY anzahl DESC, wort LIMIT ${max - treffer.length}`;
+          treffer.push(...l.map((x) => x.wort as string));
+        }
+        if (treffer.length) r[w] = treffer;
       }
       return r;
     },

@@ -117,3 +117,8 @@
   bereich: verwalten
   ziel: werkbank.erkennung.selbsttest
   fuer: verwalten
+# Klingt ähnlich (#510): gleich klingende Namen finden.
+- schluessel: klingt_aehnlich
+  bereich: suche
+  handbuch: benutzer/ablage/#tippfehler-und-andere-worter
+  ab_version: 0.350.0

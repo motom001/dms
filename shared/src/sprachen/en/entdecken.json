@@ -206,5 +206,6 @@
   "rundgang.eigene-ansicht.speichern.text": "The view only exists once you create it with the main button at the bottom. With “Discard draft” everything stays as it was.",
   "rundgang.eigene-ansicht.speichern.ort": "The buttons are at the bottom of the form.",
   "tipp.trefferquote": "How often do Ablago's suggestions fit when you assign mail? See Packages → “Text from PDF and text recognition” → Hit rate.",
-  "tipp.selbsttest": "How well does Ablago recognise your mail? The self-test under Packages → “Text from PDF and text recognition” measures it on your own folders."
+  "tipp.selbsttest": "How well does Ablago recognise your mail? The self-test under Packages → “Text from PDF and text recognition” measures it on your own folders.",
+  "tipp.klingt-aehnlich": "Only know a name from hearing it? Searching for “Meier” also finds “Mayer” and “Meyer”."
 }
