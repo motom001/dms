@@ -177,23 +177,28 @@ export function DatenProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     vergissSichtbarkeit();
   }, [personen]);
-  // #1878: Veraltete Zahlen erneut holen, bis der Server fertig gezählt hat – in wachsenden Abständen.
+  // #1878: Veraltete Zahlen erneut holen, bis der Server fertig gezählt hat – in wachsenden Abständen. Gleich, woher die
+  // Antwort kam (auch beim Öffnen der Ablage direkt nach dem eigenen Speichern): Jede veraltete Antwort plant die nächste.
   const nachfragen = useRef(0);
-  const nachfrageUhr = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const zahlenAuffrischen = useCallback(() => {
     const nr = ++zahlenNr.current;
-    clearTimeout(nachfrageUhr.current);
     werkbankApi.sichten().then(
       (z) => {
-        if (nr !== zahlenNr.current) return;
-        setZaehler((alt) => ({ ...alt, ...z, veraltet: z.veraltet }));
-        if (z.veraltet) nachfrageUhr.current = setTimeout(() => zahlenAuffrischen(), nachfrageAbstand(nachfragen.current++));
-        else nachfragen.current = 0;
+        if (nr === zahlenNr.current) setZaehler((alt) => ({ ...alt, ...z, veraltet: z.veraltet }));
       },
-      () => {},
+      // Nicht erreichbar: weiter nachfragen, solange die Zahl veraltet ist (neues Kennzeichen plant die nächste Frage).
+      () => setZaehler((alt) => (alt.veraltet ? { ...alt, veraltet: { ...alt.veraltet } } : alt)),
     );
   }, []);
-  useEffect(() => () => clearTimeout(nachfrageUhr.current), []);
+  const veraltet = zaehler.veraltet;
+  useEffect(() => {
+    if (!veraltet) {
+      nachfragen.current = 0;
+      return;
+    }
+    const uhr = setTimeout(zahlenAuffrischen, nachfrageAbstand(nachfragen.current++));
+    return () => clearTimeout(uhr);
+  }, [veraltet, zahlenAuffrischen]);
   // Nach jeder eigenen Änderung die Zahlen gleich nachfragen (gebündelt), nicht erst beim nächsten Stand (#919).
   useEffect(() => {
     let uhr: ReturnType<typeof setTimeout> | undefined;
