@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import Fastify from 'fastify';
 import { verbindungenAus, VERBINDUNGEN_VORGABE } from '../src/datenbank/db';
-import { BEKANNT_MS, BekannteAnmeldungen, bekannteAnmeldungen } from '../src/konten/bekannte-anmeldungen';
+import { BEKANNT_MS, BekannteAnmeldungen, bekannteAnmeldungen } from '../src/konten';
 import {
   anteilAngemeldet,
   anteilOhneAnmeldung,
@@ -374,7 +374,7 @@ describe('Überlastschutz je IP-Bereich (#1205)', () => {
 });
 
 describe('Überlastschutz: Zeitgrenze ohne Anmeldungsangaben (#1870)', () => {
-  it('ohne Angaben trennt Ablago nach der Zeitgrenze; mit Angaben und WebDAV nicht; der Platz wird frei', async () => {
+  it('was beim Eingang nicht angemeldet ist, trennt Ablago nach der Zeitgrenze – außer geprüft (auch unterwegs) und WebDAV', async () => {
     const schutz = new Ueberlastschutz(100, 'vorgabe', Date.now, 150);
     const app = Fastify();
     schutz.haengeEin(app);
@@ -386,28 +386,86 @@ describe('Überlastschutz: Zeitgrenze ohne Anmeldungsangaben (#1870)', () => {
       await tor;
       return { ok: true };
     });
+    // Wie die Route: prüft die Angaben gleich am Anfang und merkt sie.
+    app.get('/api/langsam-mit-pruefung', async () => {
+      bekannteAnmeldungen.merke('unterwegs-1870');
+      await tor;
+      return { ok: true };
+    });
     app.get('/webdav/langsam', async () => {
       await tor;
       return { ok: true };
     });
     await app.listen({ port: 0, host: '127.0.0.1' });
     const basis = `http://127.0.0.1:${(app.server.address() as { port: number }).port}`;
-    try {
-      const ohne = fetch(`${basis}/api/langsam`).then(
-        (r) => r.status,
+    const status = (r: Promise<Response>) =>
+      r.then(
+        (x) => x.status,
         () => 'getrennt',
       );
-      const mit = fetch(`${basis}/api/langsam`, { headers: { cookie: 'dms_sitzung=irgendwas' } }).then((r) => r.status);
-      const dav = fetch(`${basis}/webdav/langsam`).then((r) => r.status);
+    bekannteAnmeldungen.merke('bekannt-zeit-1870');
+    try {
+      const ohne = status(fetch(`${basis}/api/langsam`));
+      const gefaelscht = status(fetch(`${basis}/api/langsam`, { headers: { cookie: 'dms_sitzung=gefaelscht-zeit-1870' } }));
+      const bekannt = status(fetch(`${basis}/api/langsam`, { headers: { cookie: 'dms_sitzung=bekannt-zeit-1870' } }));
+      const unterwegs = status(fetch(`${basis}/api/langsam-mit-pruefung`, { headers: { cookie: 'dms_sitzung=unterwegs-1870' } }));
+      const dav = status(fetch(`${basis}/webdav/langsam`));
       assert.equal(await ohne, 'getrennt');
-      for (let i = 0; i < 50 && schutz.laufend > 2; i++) await new Promise((r) => setTimeout(r, 10));
-      assert.equal(schutz.laufend, 2, 'Platz der getrennten Anfrage ist frei');
+      assert.equal(await gefaelscht, 'getrennt', 'ungeprüfte Angaben heben die Zeitgrenze nicht auf');
+      for (let i = 0; i < 50 && schutz.laufend > 3; i++) await new Promise((r) => setTimeout(r, 10));
+      assert.equal(schutz.laufend, 3, 'Plätze der getrennten Anfragen sind frei');
       await new Promise((r) => setTimeout(r, 200));
       loslassen();
-      assert.equal(await mit, 200, 'mit Angaben (auch ungeprüft) keine Zeitgrenze – große Uploads');
+      assert.equal(await bekannt, 200, 'geprüfte Sitzung ohne Zeitgrenze – große Uploads');
+      assert.equal(await unterwegs, 200, 'von der Route unterwegs geprüft');
       assert.equal(await dav, 200, 'WebDAV ohne Zeitgrenze');
     } finally {
       loslassen();
+      schutz.leeren();
+      await app.close();
+    }
+  });
+
+  it('unbekannte Angaben prüft der Eingang über wenige eigene Plätze; sind sie belegt, zählen sie wie ohne Anmeldung', async () => {
+    const schutz = new Ueberlastschutz(100);
+    const geprueft: string[] = [];
+    const wartend: Array<() => void> = [];
+    let halten = false;
+    schutz.pruefer = async (a) => {
+      geprueft.push(a.sitzung ?? a.authorization ?? '');
+      if (halten) await new Promise<void>((r) => wartend.push(r));
+      return a.sitzung === 'echt-1870';
+    };
+    const app = Fastify();
+    schutz.haengeEin(app);
+    app.get('/api/schnell', async () => ({ ok: true }));
+    try {
+      // Anteil ohne Anmeldung aus 127.0.0.0/24 voll belegen.
+      const frei = Array.from({ length: anteilOhneAnmeldung(100) }, () =>
+        schutz.eintreten({ bereich: '127.0.0.0/24', angemeldet: false })!,
+      );
+      const echt = await app.inject({ method: 'GET', url: '/api/schnell', headers: { cookie: 'dms_sitzung=echt-1870' } });
+      assert.equal(echt.statusCode, 200, 'nach Neustart oder langer Pause: beim Eingang geprüft statt abgewiesen');
+      assert.ok(mitAnmeldung({ cookie: 'dms_sitzung=echt-1870' }) || geprueft.includes('echt-1870'));
+      const falsch = await app.inject({ method: 'GET', url: '/api/schnell', headers: { cookie: 'dms_sitzung=falsch-1870' } });
+      assert.equal(falsch.statusCode, 503);
+      // Alle Prüfplätze belegt (2 bei 100): weitere werden nicht geprüft.
+      halten = true;
+      const haengend = [1, 2].map((i) =>
+        app.inject({ method: 'GET', url: '/api/schnell', headers: { cookie: `dms_sitzung=haengt-${i}` } }),
+      );
+      for (let i = 0; i < 50 && schutz.pruefend < 2; i++) await new Promise((r) => setTimeout(r, 5));
+      assert.equal(schutz.pruefend, 2);
+      const n = geprueft.length;
+      const ohnePruefung = await app.inject({ method: 'GET', url: '/api/schnell', headers: { cookie: 'dms_sitzung=echt-1870x' } });
+      assert.equal(ohnePruefung.statusCode, 503);
+      assert.equal(geprueft.length, n, 'nicht geprüft');
+      halten = false;
+      for (const w of wartend) w();
+      await Promise.all(haengend);
+      assert.equal(schutz.pruefend, 0);
+      for (const f of frei) f();
+    } finally {
       schutz.leeren();
       await app.close();
     }
@@ -418,7 +476,7 @@ describe('Geprüfte Anmeldungsangaben (#1870)', () => {
   it('eine gültige Sitzung merkt sich der Prozess, eine unbekannte nicht; Zahl begrenzt', async () => {
     const { Konten } = await import('../src/konten');
     const { speicherKontoRepo } = await import('../src/konten/konto-repo');
-    const { BEKANNT_MAX } = await import('../src/konten/bekannte-anmeldungen');
+    const { BEKANNT_MAX } = await import('../src/konten');
     const k = new Konten(speicherKontoRepo(), null, 'http://nas:3000');
     const { schluessel } = await k.einrichten({ email: 'admin@example.org', name: 'Lena', passwort: 'ein-langes-passwort' });
     assert.ok(await k.anmeldungZu(schluessel));
@@ -429,5 +487,33 @@ describe('Geprüfte Anmeldungsangaben (#1870)', () => {
     for (let i = 0; i <= BEKANNT_MAX; i++) b.merke(`s${i}`);
     assert.ok(!b.kennt('s0'), 'die älteste fällt heraus');
     assert.ok(b.kennt(`s${BEKANNT_MAX}`));
+  });
+
+  it('Prüfer beim Eingang: Sitzung über Konten, API-Schlüssel als Bearer und im WebDAV-Passwort', async () => {
+    const { Konten } = await import('../src/konten');
+    const { speicherKontoRepo } = await import('../src/konten/konto-repo');
+    const { anmeldungsPruefer } = await import('../src/http/ueberlast-pruefer');
+    const k = new Konten(speicherKontoRepo(), null, 'http://nas:3000');
+    const { schluessel } = await k.einrichten({ email: 'admin@example.org', name: 'Lena', passwort: 'ein-langes-passwort' });
+    const gefragt: string[] = [];
+    const p = anmeldungsPruefer(k, {
+      pruefe: async (kopf: string | undefined) => {
+        gefragt.push(kopf ?? '');
+        if (kopf === 'Bearer dms_gut') return { id: 's' } as never;
+        throw new Error('401');
+      },
+    });
+    assert.equal(await p({ sitzung: schluessel }), true);
+    assert.equal(await p({ sitzung: 'erfunden-pruefer-1870' }), false);
+    assert.equal(await p({ authorization: 'Bearer dms_gut' }), true);
+    assert.ok(mitAnmeldung({ authorization: 'Bearer dms_gut' }));
+    const basicGut = `Basic ${Buffer.from('lena@example.org:dms_gut').toString('base64')}`;
+    assert.equal(await p({ authorization: basicGut }), true, 'WebDAV: Schlüssel im Passwort');
+    assert.ok(mitAnmeldung({ authorization: basicGut }));
+    assert.equal(await p({ authorization: 'Bearer dms_schlecht' }), false);
+    const n = gefragt.length;
+    assert.equal(await p({ authorization: `Basic ${Buffer.from('lena@example.org:passwort').toString('base64')}` }), false);
+    assert.equal(await p({ authorization: 'Bearer anderes' }), false);
+    assert.equal(gefragt.length, n, 'Passwörter und fremde Formate fragen die Datenbank nicht');
   });
 });

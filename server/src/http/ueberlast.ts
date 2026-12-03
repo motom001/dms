@@ -19,8 +19,8 @@ import { isIP } from 'node:net';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { ipv6Netz64 } from '../anmeldung/anmeldesperre';
 import { istPrivat } from '../datenschutz/abruf';
-import { bekannteAnmeldungen, type BekannteAnmeldungen } from '../konten/bekannte-anmeldungen';
-import { kontext, protokoll } from '../protokoll/protokoll';
+import { bekannteAnmeldungen, type BekannteAnmeldungen } from '../konten';
+import { kontext, leise, protokoll } from '../protokoll/protokoll';
 import { t } from '../sprache/sprache';
 
 export const MAX_ANFRAGEN_VORGABE = 250;
@@ -39,10 +39,16 @@ export const ohneAnmeldungZusammen = (max: number) => max - Math.ceil(max * RESE
 export const anteilAngemeldet = (max: number) => Math.max(10, Math.ceil(max / 2));
 const SITZUNG_COOKIE = /(?:^|;\s*)dms_sitzung=([^;]*)/;
 /**
- * Anfragen ganz ohne Anmeldungsangaben (#1870): so lange dürfen sie einen Platz halten, dann trennt Ablago die
- * Verbindung (langsam gesendete Rümpfe). Ausgenommen ist WebDAV – Programme melden sich dort erst nach einer Absage an.
+ * Anfragen, die beim Eingang nicht als angemeldet gelten (#1870): so lange dürfen sie einen Platz halten, dann trennt
+ * Ablago die Verbindung (langsam gesendete Rümpfe) – außer ihre Angaben sind inzwischen geprüft. Ausgenommen ist
+ * WebDAV: Programme melden sich dort erst nach einer Absage an.
  */
 const OHNE_ANMELDUNG_MAX_MS = 60_000;
+/** Plätze für das Prüfen unbekannter Angaben schon beim Eingang (#1870): 2 % der Grenze, mindestens 2. */
+const pruefPlaetze = (max: number) => Math.max(2, Math.ceil(max * 0.02));
+
+/** Prüft unbekannte Angaben beim Eingang (Sitzung, API-Schlüssel); merkt gültige in `bekannteAnmeldungen`. */
+export type AnmeldungsPruefer = (a: { sitzung?: string; authorization?: string }) => Promise<boolean>;
 
 /** IP-Bereich für die Zählung: IPv4 /24, IPv6 /64, sonst die Angabe selbst. */
 export function ueberlastBereich(ip: string | undefined): string {
@@ -139,6 +145,10 @@ export class Ueberlastschutz {
   hoechstens = 0;
   /** Davon ohne Anmeldungsangaben (#1205). */
   ohneAnmeldung = 0;
+  /** Prüfer für unbekannte Angaben beim Eingang (#1870); ohne ihn zählen sie wie ohne Anmeldung. */
+  pruefer: AnmeldungsPruefer | null = null;
+  /** Gerade laufende Prüfungen beim Eingang. */
+  pruefend = 0;
   /** Abgewiesen, weil ein IP-Bereich seinen Anteil ausgeschöpft hatte (#1205). */
   abgewiesenJeBereich = 0;
   private jeBereich = new Map<string, { ohne: number; mit: number }>();
@@ -275,12 +285,20 @@ export class Ueberlastschutz {
   haengeEin(app: FastifyInstance) {
     app.addHook('onRequest', async (req, reply) => {
       if (!zaehlt(req.url)) return;
+      const angaben = anmeldungsangaben(req.headers);
+      let angemeldet = mitAnmeldung(req.headers);
+      // #1870: Unbekannte Angaben (Neustart, anderer Prozess, lange nicht da) gleich prüfen – über wenige eigene Plätze,
+      // damit gefälschte Angaben die Datenbank nicht beliebig oft fragen lassen. Sind sie belegt: wie ohne Anmeldung.
+      if (!angemeldet && (angaben.sitzung || angaben.authorization) && this.pruefer && this.pruefend < pruefPlaetze(this.max)) {
+        this.pruefend++;
+        try {
+          angemeldet = !!(await this.pruefer(angaben).catch(leise('Überlastschutz: Prüfung beim Eingang')));
+        } finally {
+          this.pruefend--;
+        }
+      }
       // req.ip folgt der Einstellung TRUST_PROXY – wie bei der Anmeldesperre.
-      const frei = this.eintreten({
-        bereich: ueberlastBereich(req.ip),
-        angemeldet: mitAnmeldung(req.headers),
-        privat: istPrivat(req.ip),
-      });
+      const frei = this.eintreten({ bereich: ueberlastBereich(req.ip), angemeldet, privat: istPrivat(req.ip) });
       if (!frei) {
         abgewiesene.add(req);
         return reply
@@ -289,13 +307,14 @@ export class Ueberlastschutz {
           .header('cache-control', 'no-store')
           .send({ fehler: t('systemzustand.ueberlast.meldung') });
       }
-      // #1870: Anfragen ganz ohne Anmeldungsangaben halten ihren Platz nicht unbegrenzt (außer WebDAV).
-      const ohneAngaben = !Object.keys(anmeldungsangaben(req.headers)).length && !istWebdav(req.url);
-      const zeitgrenze = ohneAngaben
-        ? setTimeout(() => {
-            if (!reply.raw.writableEnded) req.raw.destroy();
-          }, this.ohneAnmeldungMaxMs)
-        : null;
+      // #1870: Was beim Eingang nicht als angemeldet gilt, hält seinen Platz nicht unbegrenzt (außer WebDAV) – es sei denn,
+      // die Route hat die Angaben inzwischen geprüft.
+      const zeitgrenze =
+        angemeldet || istWebdav(req.url)
+          ? null
+          : setTimeout(() => {
+              if (!reply.raw.writableEnded && !mitAnmeldung(req.headers)) req.raw.destroy();
+            }, this.ohneAnmeldungMaxMs);
       zeitgrenze?.unref?.();
       reply.raw.once('close', () => {
         if (zeitgrenze) clearTimeout(zeitgrenze);

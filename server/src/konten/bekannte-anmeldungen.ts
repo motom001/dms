@@ -1,15 +1,15 @@
 /**
  * Geprüfte Anmeldungsangaben für den Überlastschutz (#1870): Der Überlastschutz zählt im `onRequest`, bevor die Route
  * Cookie oder Schlüssel prüft. Damit ungeprüfte Angaben nicht die Plätze für Angemeldete belegen, merkt sich jeder
- * Prozess hier, welche Sitzungs-Cookies und `Authorization`-Köpfe zuletzt gültig waren – nur als Hash, mit kurzer
- * Gültigkeit und begrenzter Zahl. Das entscheidet nur, wie eine Anfrage gezählt wird, nie über den Zugang: Sperren,
+ * Prozess hier, welche Sitzungs-Cookies und `Authorization`-Köpfe zuletzt gültig waren – nur als Hash, höchstens
+ * 24 Stunden und in begrenzter Zahl. Das entscheidet nur, wie eine Anfrage gezählt wird, nie über den Zugang: Sperren,
  * Abmelden und Löschen prüft die Route weiter mit jeder Anfrage. Unbekannte Angaben (neuer Prozess, abgelaufen,
  * gefälscht) zählen wie Anfragen ohne Anmeldung.
  */
 import { hasheSchluessel } from '../anmeldung/passwort';
 
-/** So lange gilt eine geprüfte Angabe als bekannt (danach prüft die nächste Anfrage sie wieder). */
-export const BEKANNT_MS = 5 * 60_000;
+/** So lange gilt eine geprüfte Angabe als bekannt; jede Prüfung verlängert (danach prüft der Eingang sie wieder). */
+export const BEKANNT_MS = 24 * 60 * 60_000;
 /** Höchstens so viele je Prozess; darüber fallen die ältesten heraus. */
 export const BEKANNT_MAX = 20_000;
 

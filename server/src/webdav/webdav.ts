@@ -2,7 +2,7 @@
  * WebDAV-Laufwerk (#346; #1278: aufgeteilt in webdav-hilfen, webdav-basis, webdav-ordner, webdav-methoden): die Klasse,
  * die alle Teile zusammensetzt; hier selbst Anfrage, Anmeldung und Verteilung auf die Methoden.
  */
-import { bekannteAnmeldungen } from '../konten/bekannte-anmeldungen';
+import { bekannteAnmeldungen } from '../konten';
 import { WebdavMethoden } from './webdav-methoden';
 import {
   type WebdavAnfrage,

@@ -2,4 +2,4 @@ art: minor
 
 ## Verbessert
 
-- **Überlastschutz zählt nur geprüfte Anmeldungen** (#1870): Die Plätze für angemeldete Personen nutzen nur Sitzungen und Schlüssel, die Ablago kurz vorher geprüft hat. Anfragen ganz ohne Anmeldung halten einen Platz höchstens 60 Sekunden.
+- **Überlastschutz zählt nur geprüfte Anmeldungen** (#1870): Die Plätze für angemeldete Personen nutzen nur Sitzungen und Schlüssel, die Ablago geprüft hat, unbekannte prüft es gleich beim Eingang. Anfragen ohne geprüfte Anmeldung halten einen Platz höchstens 60 Sekunden.
