@@ -28,8 +28,9 @@ Damit Vorschläge besser werden und man sieht, wie gut sie sind, hält Ablago au
 - **[Gelerntes](texterkennung.md#gelerntes):** je Absender den gewählten Mappentyp und das Wort vor einem Wert (etwa „Vertragskonto:“) – sonst nichts aus Dokumenten.
 - **[Korrektur-Protokoll](texterkennung.md#trefferquote):** je zugeordneter Post, wer wann zugeordnet hat, vorgeschlagener und gewählter Mappentyp mit Stufe und Weg, vorgeschlagene und gewählte Mappe und je Feld *übernommen*, *geändert* oder *abgelehnt*. Nur Kennungen, **keine Werte aus Dokumenten**; höchstens zwölf Monate.
 - **[Selbsttest](texterkennung.md#selbsttest):** das letzte Ergebnis, nur Kennungen und Zahlen.
+- **[Warum liegt das in Neue Post?](texterkennung.md#neue-post):** das letzte Ergebnis, nur Kennungen, Zahlen und Gründe.
 
-Alles drei steht in der Sicherung, Gelerntes und Korrektur-Protokoll auch im Vollexport; alles lässt sich in der Werkbank löschen.
+Das alles steht in der Sicherung, Gelerntes und Korrektur-Protokoll auch im Vollexport; alles lässt sich in der Werkbank löschen.
 
 ### Was deine Ablage verlässt – und wann { #was-deine-ablage-verlasst }
 

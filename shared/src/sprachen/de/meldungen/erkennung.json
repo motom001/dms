@@ -72,5 +72,8 @@
   "erkennung.selbsttest-phase": "Mappen prüfen",
   "erkennung.selbsttest-einheit": "Mappen",
   "erkennung.selbsttest-ki-ohne-paket": "Mit Sprachmodell geht der Selbsttest nur, wenn unter „Aus Dokument ausfüllen“ ein Paket gewählt ist.",
-  "erkennung.selbsttest-ohne-einstellungen": "Der Selbsttest braucht die Einstellungen der Ablage – sie sind gerade nicht erreichbar."
+  "erkennung.selbsttest-ohne-einstellungen": "Der Selbsttest braucht die Einstellungen der Ablage – sie sind gerade nicht erreichbar.",
+  "erkennung.postdiagnose-titel": "Warum liegt das in Neue Post?",
+  "erkennung.postdiagnose-phase": "Post prüfen",
+  "erkennung.postdiagnose-einheit": "Post"
 }

@@ -156,6 +156,23 @@ Unter **Trefferquote** auf dieser Seite steht daraus, wie oft die Vorschläge in
 
 Das Protokoll speichert **nur Kennungen** (Mappentyp, Mappe, Feld), die Stufe und das Ergebnis – **keine Werte aus Dokumenten**. Es bleibt höchstens **zwölf Monate**, steht in der [Sicherung](sicherung.md) und im [Vollexport](export.md) (`struktur/korrekturen.json`) und lässt sich mit **Protokoll löschen** leeren. Gelerntes bleibt davon unberührt.
 
+## Warum liegt das in Neue Post? { #neue-post }
+
+Bleibt viel Post in **Neue Post** liegen – etwa, wenn du alte Akten auf einmal einscannst –, zeigt dieser Abschnitt, **woran es hängt**. Ablago geht jede Post in *Neue Post* durch, als würdest du sie gerade zuordnen, und hält je Post die Gründe fest:
+
+- **Dokument ohne Text:** Die Texterkennung fehlt oder ist noch nicht fertig.
+- **Kein Mappentyp erkannt**, **nur wahrscheinlich** oder **zwei Mappentypen fast gleich**.
+- **Passender Mappentyp nur in einem Paket:** Der Brief passt zu einem Mappentyp eines Pakets, das noch nicht installiert ist (etwa *Zählerstand* aus *Haus*). Dafür ruft Ablago beim Start einmal den [Katalog](pakete.md) ab – wie beim Öffnen des Katalogs; aus deiner Ablage geht dabei nichts hinaus.
+- **Nummer erkannt, aber keine Mappe dazu:** Im Brief steht z. B. eine Vertrags- oder Versicherungsnummer, aber es gibt keine Mappe, in der sie steht.
+- **Noch keine Mappe dieses Typs**, **Absender noch nicht in Ablago** oder **kein Absender erkannt**.
+- **Pflichtfelder nicht im Dokument** oder **Felder nur unsicher erkannt**.
+
+Je Post zählt als **Hauptgrund** der, der zuerst gelöst sein muss (ohne Text kein Mappentyp, ohne Mappentyp keine Felder). Oben steht, welcher Grund am häufigsten ist, darunter die passenden Pakete mit Link in den Katalog, die Nummernarten ohne Mappe, die Verteilung nach dem Jahr im Brief und die einzelne Post mit Link.
+
+**Nur lesen:** Es ändert sich nichts – keine Post, keine Mappe, nichts Gelerntes. Ablago rechnet ohne Sprachmodell. Es läuft als Auftrag im Hintergrund und lässt sich abbrechen. Gespeichert wird nur das letzte Ergebnis, mit Kennungen, Zahlen und Gründen; **Ergebnis löschen** entfernt es.
+
+**Bericht kopieren** und **Bericht speichern** geben die Zahlen und je Post eine Zeile aus – **ohne Titel, Namen, Nummern oder Beträge** und ohne Kennungen der Post. Eigene Mappentypen stehen dort nur nummeriert („eigener Typ 1“). So lässt sich der Bericht weitergeben, ohne dass ein Dokument das Gerät verlässt.
+
 ## Expertenmodus: Selbsttest { #selbsttest }
 
 Wie gut erkennt Ablago **die eigene Ablage**? Erfundene Prüfsätze zeigen vor allem, ob sich etwas verschlechtert – wie gut es im echten Leben ist, zeigen erst die eigenen Mappen. Der **Selbsttest** misst das:

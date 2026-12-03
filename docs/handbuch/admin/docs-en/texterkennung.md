@@ -156,6 +156,23 @@ Under **Hit rate** on this page you see how often the suggestions fitted in the 
 
 The log stores **only identifiers** (folder type, folder, field), the level and the result – **no values from documents**. It is kept for at most **twelve months**, is part of the [backup](sicherung.md) and the [full export](export.md) (`struktur/korrekturen.json`) and can be emptied with **Delete log**. What was learned is not affected.
 
+## Why is this still in New post? { #neue-post }
+
+If a lot of post stays in **New post** – for example when you scan old files all at once –, this section shows **what holds it up**. Ablago goes through every item in *New post* as if you were filing it right now and records the reasons for each:
+
+- **Document without text:** text recognition is missing or not finished yet.
+- **No folder type recognised**, **only likely**, or **two folder types almost equal**.
+- **Matching folder type only in a package:** the letter fits a folder type of a package that is not installed yet (such as *Meter reading* from *House*). For this, Ablago fetches the [catalogue](pakete.md) once when you start – as when you open the catalogue; nothing from your Library leaves the device.
+- **Number recognised, but no folder for it:** the letter contains, say, a contract or policy number, but no folder holds it.
+- **No folder of this type yet**, **sender not in Ablago yet** or **no sender recognised**.
+- **Required fields not in the document** or **fields only recognised with doubt**.
+
+For each item, the **main reason** is the one that has to be solved first (no text, no folder type; no folder type, no fields). At the top you see which reason is most common, below that the matching packages with a link to the catalogue, the kinds of numbers without a folder, the split by year in the letter and the individual items with a link.
+
+**Read only:** nothing changes – no post, no folder, nothing learned. Ablago works without a language model. It runs as a background job and can be cancelled. Only the latest result is stored, with identifiers, numbers and reasons; **Delete result** removes it.
+
+**Copy report** and **Save report** output the numbers and one line per item – **without titles, names, numbers or amounts** and without identifiers of the post. Your own folder types are only numbered (“eigener Typ 1”). So you can pass the report on without any document leaving the device.
+
 ## Expert mode: self-test { #selbsttest }
 
 How well does Ablago recognise **your own Library**? Made-up test sets mainly show whether something gets worse – how good it is in real life only your own folders show. The **self-test** measures this:

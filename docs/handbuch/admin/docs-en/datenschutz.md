@@ -28,8 +28,9 @@ So that suggestions get better and you can see how good they are, Ablago keeps o
 - **[What was learned](texterkennung.md#gelerntes):** per sender the folder type chosen and the word before a value (such as “Vertragskonto:”) – nothing else from documents.
 - **[Correction log](texterkennung.md#trefferquote):** per assigned mail, who assigned it when, suggested and chosen folder type with level and route, suggested and chosen folder, and per field *taken over*, *changed* or *rejected*. Only identifiers, **no values from documents**; for at most twelve months.
 - **[Self-test](texterkennung.md#selbsttest):** the latest result, only identifiers and numbers.
+- **[Why is this still in New post?](texterkennung.md#neue-post):** the latest result, only identifiers, numbers and reasons.
 
-All three are in the backup; what was learned and the correction log are in the full export too. All of it can be deleted in the Workbench.
+All of this is in the backup; what was learned and the correction log are in the full export too. All of it can be deleted in the Workbench.
 
 ### What leaves your Library – and when { #was-deine-ablage-verlasst }
 
