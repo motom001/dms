@@ -63,6 +63,13 @@ export function speicherHistorie(sp: SpeicherKontext) {
         .map(kopie)
         .reverse();
     },
+    async historieDurch(benutzerId, max) {
+      return historie
+        .filter((h) => h.benutzerId === benutzerId)
+        .map((h) => ({ ...kopie(h), daten: {} }))
+        .reverse()
+        .slice(0, max);
+    },
     async historieArt(art, max) {
       return historie
         .filter((h) => h.art === art)

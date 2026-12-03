@@ -303,5 +303,6 @@
   "benutzer.bereich.zugang.kurz": "Fehler nachstellen, Zugang sperren",
   "benutzer.bereich.passwort": "Passwort und Einladung",
   "benutzer.abmelden.frage": "Gerät abmelden?",
-  "benutzer.abmelden.frage.text": "{geraet} wird sofort abgemeldet. Wer dort angemeldet war, muss sich neu anmelden."
+  "benutzer.abmelden.frage.text": "{geraet} wird sofort abgemeldet. Wer dort angemeldet war, muss sich neu anmelden.",
+  "benutzer.auskunft-erstellen": "Auskunft erstellen …"
 }

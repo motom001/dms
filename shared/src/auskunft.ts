@@ -119,6 +119,28 @@ export interface AuskunftMappe {
   /** Passwortfelder werden nie mitgegeben (Bezeichnungen). */
   ohneFelder: string[];
 }
+/** Auskunft für Benutzer (#471): was hineinkommt – als Zahlen, ohne Inhalte. */
+export interface BenutzerAuskunftVorschau {
+  benutzer: { id: string; name: string; email: string; aktiv: boolean; deaktiviert: string | null };
+  /** Gibt es die Benutzer-Mappe noch (bei Papierkorb liegt sie nach dem Deaktivieren dort)? */
+  mappe: boolean;
+  zweiFaktor: boolean;
+  /** Mehr Tätigkeiten als aufgenommen werden (nur die neuesten). */
+  gekuerzt: boolean;
+  anzahl: {
+    aufgaben: number;
+    favoriten: number;
+    taetigkeiten: number;
+    sitzungen: number;
+    apiSchluessel: number;
+    passkeys: number;
+    vertretungen: number;
+    dokumente: number;
+    notizen: number;
+    historie: number;
+  };
+}
+
 /**
  * Prüfliste (#396, #472): Baum ab der Person – nach unten alles, nach oben nur weiter nach oben – und nur
  * über Verweise der Art „Zugehörigkeit“ weiter. Mappen, die nur über „Bezug“ verbunden sind

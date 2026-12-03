@@ -139,3 +139,9 @@
   handbuch: admin/automatisierungen/#auskunftsanfrage-melden
   fuer: verwalten
   ab_version: 0.350.0
+# Auskunft für Benutzer (#471): Daten eines Benutzerkontos nach Art. 15 DSGVO, auch für deaktivierte.
+- schluessel: auskunft_benutzer
+  bereich: verwalten
+  handbuch: admin/datenschutz/#auskunft-an-einen-benutzer
+  fuer: verwalten
+  ab_version: 0.350.0

@@ -85,12 +85,19 @@ Ablago gibt dir Werkzeuge. Diese Punkte bleiben bei dir als Verantwortlichem:
 
 ### Auskunft an einen Benutzer { #auskunft-an-einen-benutzer }
 
-Ein Familienmitglied oder jemand aus dem Betrieb, der ein Konto in Ablago hat, möchte wissen, was über ihn gespeichert ist.
+Ein Familienmitglied oder jemand aus dem Betrieb, der ein Konto in Ablago hat oder hatte, möchte wissen, was über ihn gespeichert ist.
 
-1. **Selbst exportieren lassen:** Unter **Mein Konto → Meine Daten** (oben rechts auf deinen Namen klicken) bekommt er alles, was er lesen darf – Mappen mit Dokumenten, seine Aufgaben, Erinnerungen, Favoriten und seinen Papierkorb, sein Benutzerkonto ohne Passwort ([Meine Daten exportieren](export.md#meine-daten-exportieren)). Das geht nur, wenn du den persönlichen Export unter **Werkbank → Vollexport** eingeschaltet hast – **ab Werk ist er aus**. Lässt du ihn aus, stellst du die Auskunft selbst zusammen: aus einem [Vollexport](export.md) wie bei ehemaligen Benutzern (Schritt 3) oder als [Auskunft wie für eine Person, die kein Benutzer ist](#auskunft-an-eine-person-die-kein-benutzer-ist).
-2. **Was darin fehlt, ergänzt du:** Mappen über ihn, die er nicht lesen darf (z. B. eine Personalakte), und Einträge im [Protokoll](fehlersuche.md#protokoll) (Anmeldungen, Fehler). Ist er auch als Person erfasst – etwa als Mappe *Mitarbeiter* –, erteile dafür eine [Auskunft wie für eine Person, die kein Benutzer ist](#auskunft-an-eine-person-die-kein-benutzer-ist).
-3. **Ehemalige Benutzer** können sich nicht mehr anmelden und also nicht selbst exportieren. Nimm dann die Angaben aus einem [Vollexport](export.md): das Benutzerkonto unter `struktur/`, seine Einträge in `daten/historie.jsonl` und die Mappen, die ihn betreffen.
-4. **Frist:** Antworte innerhalb eines Monats (Art. 12 Abs. 3 DSGVO).
+1. **Auskunft für Benutzer erstellen:** am Benutzer unter **Werkbank → Benutzer** (oben **Auskunft erstellen …**) oder unter **Werkbank → Datenschutz-Auskünfte → + Auskunft → Auskunft für Benutzer**. Das geht auch für **deaktivierte** Benutzer – sie können sich nicht mehr anmelden und also nicht selbst exportieren.
+2. **Ansehen, was hineinkommt:** Ablago zeigt es als Zahlen – die Mappe des Benutzers mit ihren Dokumenten, Notizen und ihrer Historie, Anmeldungen, Passkeys und API-Schlüssel, Aufgaben und Favoriten und seine **Tätigkeiten** (was er wann in welcher Mappe getan hat).
+3. **Erzeugen und zustellen:** am besten mit Passwort, dann per [Abruf-Link oder E-Mail](#auskunft-zustellen) wie jede Auskunft. Der Nachweis steht in der Historie des Benutzers.
+4. **Was darin fehlt, ergänzt du:** Mappen über ihn, etwa eine Personalakte oder eine Mappe *Mitarbeiter* – dafür erteilst du zusätzlich eine [Auskunft wie für eine Person, die kein Benutzer ist](#auskunft-an-eine-person-die-kein-benutzer-ist) –, und Einträge im [Protokoll](fehlersuche.md#protokoll) (Anmeldungen, Fehler).
+5. **Frist:** Antworte innerhalb eines Monats (Art. 12 Abs. 3 DSGVO).
+
+**Was hineinkommt:** `Konto.html` mit Profil, Verwaltungsrecht, Abwesenheit, Zwei-Faktor-Anmeldung (nur „an“ oder „aus“), Passkeys und API-Schlüsseln (nur Name und Zeitpunkte), angemeldeten Geräten, Sperren des Kontos, Vertretungen durch einen Administrator, Aufgaben an ihn und von ihm, Favoriten und einer Zusammenfassung der Tätigkeiten. Jede Tätigkeit einzeln steht in `Taetigkeiten.csv`, alles maschinenlesbar in `konto.json`.
+
+**Was nie hineinkommt:** Passwort, Schlüssel, Codes und andere Geheimnisse – und Inhalte der Mappen anderer Personen. Bei Aufgaben, Favoriten und Tätigkeiten steht nur die Art der Mappe mit ihrer Nummer (z. B. „Rechnung R-2026-0042“), nie ihr Titel. Der Text einer Aufgabe steht drin – lies ihn vor dem Zustellen durch.
+
+Will ein aktiver Benutzer nur seine Mappen haben, kann er sie unter **Mein Konto → Meine Daten** selbst exportieren ([Meine Daten exportieren](export.md#meine-daten-exportieren)), sofern du den persönlichen Export unter **Werkbank → Vollexport** eingeschaltet hast – **ab Werk ist er aus**.
 
 ### Auskunft an eine Person, die kein Benutzer ist { #auskunft-an-eine-person-die-kein-benutzer-ist }
 

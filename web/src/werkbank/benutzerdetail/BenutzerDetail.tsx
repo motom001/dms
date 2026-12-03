@@ -194,6 +194,15 @@ function kopf(b: Benutzer, d: Daten) {
           <Link to={`/ablage/${benutzerTyp.id}/${b.id}`} className="verweis">
             {t('werkbank.benutzer.mappe-in-der-ablage')}
           </Link>
+          {/* Auskunft für Benutzer (#471): Daten des Kontos nach Art. 15 DSGVO, auch für deaktivierte. */}
+          {!b.art && (
+            <>
+              {' · '}
+              <Link to={`/werkbank/auskuenfte/benutzer?id=${encodeURIComponent(b.id)}`} className="verweis">
+                {t('werkbank.benutzer.auskunft-erstellen')}
+              </Link>
+            </>
+          )}
         </p>
       )}
     </div>

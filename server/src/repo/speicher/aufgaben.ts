@@ -172,3 +172,16 @@ export function speicherFaelle(sp: SpeicherKontext) {
     },
   } satisfies RepoTeil;
 }
+
+/** Auskunft für Benutzer (#471): Aufgaben an eine Person oder von ihr. */
+export function speicherAufgabenDurch(sp: SpeicherKontext) {
+  const { mappen, aufgaben, mitMappe } = sp;
+  return {
+    async aufgabenDurch(benutzerId) {
+      return [...aufgaben.values()]
+        .filter((a) => mappen.has(a.mappeId) && [a.empfaengerId, a.erstelltVon, a.erledigtVon].includes(benutzerId))
+        .sort((a, b) => b.erstellt.localeCompare(a.erstellt))
+        .map(mitMappe);
+    },
+  } satisfies RepoTeil;
+}

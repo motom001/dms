@@ -39,6 +39,7 @@ import { datumsformat, zahlformat, zeitText } from '../../../shared/src/region';
 import { mitSprache, t } from '../sprache/sprache';
 import { gebietsschema, sprache } from '../../../shared/src/sprache';
 import { KB, MB } from '../grundlagen/grenzen';
+import { kontoDateien, type KontoAuskunft } from './benutzer-auskunft';
 
 export interface AuskunftDaten {
   start: { id: string; titel: string; typ: string };
@@ -71,6 +72,8 @@ export interface AuskunftDaten {
   /** Speicherdauer je Mappentyp: Archivmodus (#212) und spätestes „aufbewahren bis“. */
   /** offen (#1051): Bei mindestens einer Mappe läuft die Frist noch nicht (Stichtag leer). */
   aufbewahrung: Array<{ typ: string; archiv: { jahre: number; stichtag: string | null } | null; bis: string | null; offen?: boolean }>;
+  /** Auskunft für Benutzer (#471): das Konto – Konto.html, Taetigkeiten.csv, konto.json. */
+  konto?: KontoAuskunft;
 }
 
 /** Phasen des Auftrags. */
@@ -163,6 +166,14 @@ async function deckblattRoh(d: AuskunftDaten, x: { von: string; jetzt: Date; man
       ...(n.historie ? [t('meldungen.auskunft.umfang.historie', { anzahl: n.historie })] : []),
     ]),
   );
+  if (d.konto)
+    punkt(
+      t('meldungen.auskunft.konto.deckblatt.umfang', {
+        aufgaben: d.konto.aufgaben.length,
+        taetigkeiten: d.konto.taetigkeiten.length,
+        sitzungen: d.konto.sitzungen.length,
+      }),
+    );
   if (d.erwaehnungen.length) {
     punkt(eintrag('auskunft.deckblatt.erwaehnungen', { anzahl: d.erwaehnungen.length }));
     for (const e of d.erwaehnungen.slice(0, 15)) s.text(`– ${erwaehnungText(e)}`, { groesse: 10, abstand: 1, x: 72 });
@@ -170,13 +181,19 @@ async function deckblattRoh(d: AuskunftDaten, x: { von: string; jetzt: Date; man
   }
 
   abschnitt(t('meldungen.auskunft.2-zwecke-der-verarbeitung'));
-  const zwecke = d.typen.map((ty) => [ty.name, d.datenschutz.typen[ty.id]?.zweck ?? ''] as const);
+  // Benutzer (#471): Der Zweck des Kontos steht fest, die Mappentypen der Ablage zählen nicht.
+  const zwecke = d.konto ? [] : d.typen.map((ty) => [ty.name, d.datenschutz.typen[ty.id]?.zweck ?? ''] as const);
   for (const [name, zweck] of zwecke) punkt(`${name}: ${zweck || t('meldungen.auskunft.kein-zweck-hinterlegt')}`);
+  if (d.konto) punkt(t('meldungen.auskunft.konto.deckblatt.zweck'));
 
   abschnitt(t('meldungen.auskunft.3-herkunft-der-daten'));
   const k = Object.entries(d.kanaele);
   if (k.length) punkt(t('meldungen.auskunft.post-und-schriftverkehr', { map: k.map(([kanal, z]) => `${kanal} (${z})`).join(', ') }));
-  punkt(eintrag(k.length ? 'auskunft.deckblatt.herkunft.uebrige' : 'auskunft.deckblatt.herkunft.alle'));
+  punkt(
+    d.konto
+      ? t('meldungen.auskunft.konto.deckblatt.herkunft')
+      : eintrag(k.length ? 'auskunft.deckblatt.herkunft.uebrige' : 'auskunft.deckblatt.herkunft.alle'),
+  );
 
   abschnitt(t('meldungen.auskunft.4-empfaenger'));
   s.text(d.empfaenger || t('meldungen.auskunft.keine-empfaenger-ausserhalb-unseres'), { groesse: 10, abstand: 2 });
@@ -197,6 +214,8 @@ async function deckblattRoh(d: AuskunftDaten, x: { von: string; jetzt: Date; man
     );
   }
 
+  if (d.konto) punkt(t('meldungen.auskunft.konto.deckblatt.speicher'));
+
   abschnitt(eintrag('auskunft.deckblatt.rechte'));
   s.text(d.datenschutz.rechte, { groesse: 10, abstand: 2 });
 
@@ -208,6 +227,7 @@ async function deckblattRoh(d: AuskunftDaten, x: { von: string; jetzt: Date; man
   abschnitt(t('meldungen.auskunft.inhalt-dieser-datei'));
   punkt(t('meldungen.auskunft.uebersicht-html-alle-eintraege'));
   punkt(t('meldungen.auskunft.uebersicht-csv-dasselbe-als'));
+  if (d.konto) punkt(t('meldungen.auskunft.konto.deckblatt.dateien'));
   punkt(t('meldungen.auskunft.ablage-je-eintrag-ein'));
   punkt(t('meldungen.auskunft.daten-struktur-manifest-json'));
   return textdokumentPdf({ titel: t('meldungen.auskunft.auskunft-nach-art-15-2', { titel: d.start.titel }), anweisungen: s.anweisungen });
@@ -361,6 +381,7 @@ export async function erzeugeAuskunft(
       { name: 'Deckblatt.pdf', daten: await deckblatt(d, { von: x.von.name || x.von.email, jetzt, mandant: d.quelle.mandant }) },
       { name: 'Uebersicht.html', daten: uebersichtHtml(d, { jetzt, dokumente: dokListe, pfade: r.pfade }) },
       { name: 'Uebersicht.csv', daten: uebersichtCsv(d, r.pfade.mappen) },
+      ...(d.konto ? mitSprache(undefined, () => kontoDateien(d.konto!, d.start.titel)) : []),
     ];
     const dateien = await exportDateien(r.ordner);
     const eintraege: ZipEintrag[] = [

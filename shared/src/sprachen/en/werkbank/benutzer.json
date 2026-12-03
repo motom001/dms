@@ -303,5 +303,6 @@
   "benutzer.bereich.zugang.kurz": "Reproduce an error, lock access",
   "benutzer.bereich.passwort": "Password and invitation",
   "benutzer.abmelden.frage": "Sign out this device?",
-  "benutzer.abmelden.frage.text": "{geraet} is signed out at once. Whoever was signed in there has to sign in again."
+  "benutzer.abmelden.frage.text": "{geraet} is signed out at once. Whoever was signed in there has to sign in again.",
+  "benutzer.auskunft-erstellen": "Create access copy …"
 }

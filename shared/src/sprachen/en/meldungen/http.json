@@ -86,5 +86,6 @@
   "ueberlast.dms-max-anfragen-ist": "DMS_MAX_ANFRAGEN={roh} isn’t a number from {MAX_ANFRAGEN_MIN} to {MAX_ANFRAGEN_MAX} and is ignored.",
   "apiv1.sicht-angeben": "Please give “sicht”: the ID of a folder type or “eingang”.",
   "routen.keine-eml": "This document is not an email in .eml format.",
-  "routen.mail-zu-gross": "This email is too large for the reading view. Download the original."
+  "routen.mail-zu-gross": "This email is too large for the reading view. Download the original.",
+  "routen.benutzer-gibt-es-nicht": "This user does not exist."
 }
