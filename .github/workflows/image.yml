@@ -429,7 +429,8 @@ jobs:
   # Stil und Abhängigkeiten (#899), parallel zu „pruefen“: Prettier (#1280), ESLint (mit Typinformation) und dependency-cruiser.
   # Bestand steht in eslint-suppressions.json bzw. .dependency-cruiser-known-violations.json und meldet sich nicht;
   # neuer Code ist voll streng. Die beiden Listen dürfen nie wachsen – umtragen ja, hinzufügen nein.
-  # Einträge, die nicht mehr vorkommen, räumt der Workflow „Bestandslisten aufräumen“ auf main ab.
+  # Einträge, die nicht mehr vorkommen, räumt der Pull Request ab, der sie überflüssig macht (#1754, `npm run lint:aufraeumen`):
+  # ESLint scheitert ohne `--pass-on-unpruned-suppressions` selbst, dependency-cruiser prüft „Bestandslisten ohne Überbleibsel“.
   stil:
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -487,11 +488,19 @@ jobs:
           bash .github/werkzeuge/formatierung-nachpruefen.sh --neu "$BASIS"
       - name: Abhängigkeiten (dependency-cruiser)
         run: npm run lint:abh
-      # Nur Fehler; jeder erscheint als Anmerkung an der Zeile im Pull Request.
+      - name: Bestandslisten ohne Überbleibsel
+        run: |
+          node --test .github/werkzeuge/bestandslisten-aufraeumen.test.mjs
+          node .github/werkzeuge/bestandslisten-aufraeumen.mjs --pruefen
+      # Nur Fehler; jeder erscheint als Anmerkung an der Zeile im Pull Request. Steht in eslint-suppressions.json ein
+      # Eintrag, der nicht mehr vorkommt, scheitert der Schritt auch (#1754) – `npm run lint:aufraeumen` streicht ihn.
       - name: ESLint
         run: |
           node --test .github/werkzeuge/eslint-ablago.test.mjs
-          npx eslint --pass-on-unpruned-suppressions --quiet --format ./.github/werkzeuge/eslint-github.mjs .
+          npx eslint --quiet --format ./.github/werkzeuge/eslint-github.mjs . || {
+            echo "::error title=ESLint::Fehler oben – oder Einträge in eslint-suppressions.json, die nicht mehr vorkommen: dann \`npm run lint:aufraeumen\` ausführen und mit einchecken (#1754)."
+            exit 1
+          }
       # Toter Code (#1286): knip meldet ungenutzte Dateien, Exporte und Abhängigkeiten. Bestand in knip-bestand.json
       # (wächst nie, siehe „Bestandslisten wachsen nicht“), begründete Ausnahmen in knip.jsonc. Rot bei neuen Funden.
       - name: Toter Code (knip)

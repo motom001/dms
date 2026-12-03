@@ -87,13 +87,16 @@ Für beide Listen – und für `knip-bestand.json` ([Toter Code](#toter-code)) �
 - **Hinzufügen nicht.** Neuer oder geänderter Code, der eine Regel verletzt, wird korrigiert, nicht eingetragen. `lint:umtragen` würde ihn zwar aufnehmen, aber dann wächst die Zahl, und die CI meldet, bei welcher Regel.
 - **Neue Regel einschalten.** Wer eine Regel neu einführt, friert nur ihren Bestand ein: `npx eslint --suppress-rule <regel> --pass-on-unpruned-suppressions .` – die übrigen Einträge bleiben, wie sie sind. Die Gesamtzahl steigt dabei, ohne dass Code schlechter wird; `ausnahmen-zaehlen.mjs` rechnet die neue Regel deshalb heraus und zeigt ihren Bestand als „neue Regel … (Ausgangspunkt)“. Neu ist eine Regel, wenn sie in der Basis keinen Eintrag hat **und** ihr Name (`'regel'`) in `eslint.config.js` neu dazukommt – so steht sie sichtbar im Pull Request, und eine längst eingeschaltete Regel ohne Bestand lässt sich nicht still einfrieren. Ab dem nächsten Stand zählt ihr Bestand wie jeder andere.
 - **Grenze ändern.** Ändert sich der Wert einer Regel in `eslint.config.js` (so mit dem [Formatierer](#formatierung) die Längen ×1,75, #1280), gilt ihr Bestand ebenfalls neu: `ausnahmen-zaehlen.mjs` rechnet die Regel heraus und zeigt „Grenze von … geändert (neuer Ausgangspunkt)“. Geändert heißt: Die Zeilen, die die Regel nennen, unterscheiden sich ohne Kommentare und Leerraum von der Basis.
-- **Weniger ist willkommen.** Wer eine Funktion vereinfacht, kann die Liste mit `npx eslint --prune-suppressions .` gleich mit verkleinern – sonst erledigt das der Workflow unten.
+- **Weniger räumt der Pull Request gleich mit ab.** Wer eine Funktion vereinfacht, streicht ihren Eintrag im selben Pull Request: `npm run lint:aufraeumen` (siehe unten).
 
-### Aufräumen auf main { #aufraeumen }
+### Aufräumen im Pull Request { #aufraeumen }
 
-Der Workflow **Bestandslisten aufräumen** (`.github/workflows/ausnahmen-aufraeumen.yml`) läuft nach jedem Push auf `main`: `eslint --prune-suppressions` streicht Einträge, die im Code nicht mehr vorkommen, dependency-cruiser schreibt seine Liste neu. Ändert sich etwas, legt er den Branch `ausnahmen-aufraeumen` an und öffnet einen Pull Request – oder aktualisiert den offenen.
+Seit #1754 räumt der Pull Request auf, der einen Eintrag überflüssig macht – einen Bot-PR auf `main` gibt es nicht mehr. Der Job `stil` scheitert, wenn eine der beiden Listen einen Eintrag hat, der im Code nicht mehr vorkommt:
 
-Mit dem `GITHUB_TOKEN` angelegte Pull Requests starten nach einer Regel von GitHub keine Workflows; die Pflichtprüfungen fehlen dann. Darum: diesen Pull Request einmal **schließen und wieder öffnen** – dann laufen alle Prüfungen wie sonst. Eine Release-Notiz braucht er nicht, er ändert nur die beiden Listen.
+- **ESLint** läuft ohne `--pass-on-unpruned-suppressions` (wie lokal `npm run lint`) und meldet „There are suppressions left that do not occur anymore“.
+- **dependency-cruiser:** Der Schritt „Bestandslisten ohne Überbleibsel“ schreibt die Liste neu und vergleicht.
+
+Abhilfe in beiden Fällen: **`npm run lint:aufraeumen`** ausführen (streicht mit `eslint --prune-suppressions`, schreibt die Liste von dependency-cruiser neu, mit Zeilenumbruch am Ende) und die geänderten Listen mit einchecken. Eine eigene Release-Notiz braucht das nicht.
 
 ## Farben aus Tokens { #farben }
 
