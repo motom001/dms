@@ -122,3 +122,9 @@
   bereich: post
   handbuch: benutzer/dokumente/#archivfassung-pdfa
   ab_version: 0.350.0
+# Archivfassungen neu erstellen (#1165): nach einem Update des Pakets PDF/A, ohne neue Texterkennung.
+- schluessel: archivfassungen_neu
+  bereich: verwalten
+  handbuch: admin/texterkennung/#archivfassungen-neu-erstellen
+  fuer: verwalten
+  ab_version: 0.350.0
