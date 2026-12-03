@@ -108,7 +108,8 @@ export function sucheRouten(k: RoutenKontext): Route[] {
       },
     },
     // „Warum liegt das in Neue Post?“ (#1879): Gründe je Post – als Auftrag, nur lesen, Ergebnis nur Kennungen und Zahlen.
-    // Den Katalog ruft der Start ab (wie „Katalog abrufen“); ist er nicht erreichbar, läuft die Prüfung ohne ihn.
+    // Den Katalog ruft der Start ab (wie „Katalog abrufen“); ist er nicht erreichbar oder nicht gültig signiert, läuft die
+    // Prüfung ohne ihn.
     {
       methode: 'GET',
       pfad: '/api/werkbank/erkennung/neue-post',
@@ -124,7 +125,8 @@ export function sucheRouten(k: RoutenKontext): Route[] {
         const installiert = new Set((await dienst.kern.repo.listePakete()).map((p) => p.id));
         const katalog = await k.pakete
           .katalog()
-          .then((x) => katalogTypen(x.katalog, installiert))
+          // Nur ein gültig signierter offizieller Katalog zählt; sonst wie „nicht erreichbar“.
+          .then((x) => (x.pruefung.offiziell ? katalogTypen(x.katalog, installiert) : null))
           .catch((e: Error) => {
             protokoll.modul('werkbank').warn('Neue Post – Diagnose: Katalog nicht erreichbar', { grund: e.message.slice(0, 200) });
             return null;

@@ -85,9 +85,11 @@ export function katalogTreffer(text: string, typen: readonly KatalogTyp[], schwe
     typen.map((k) => ({ id: id(k), name: k.name })),
   );
   const nennt = nenntSichPruefer(text);
+  // Einmal je Post klein schreiben statt je Katalog-Typ (erkennbarImText schreibt selbst noch einmal klein – dann ohne Änderung).
+  const klein = text.toLocaleLowerCase('de-DE');
   const aus: DiagnoseFall['katalog'] = [];
   for (const k of typen) {
-    const er = k.erkennbarAn ? erkennbarImText(k.erkennbarAn, text, nennt) : null;
+    const er = k.erkennbarAn ? erkennbarImText(k.erkennbarAn, klein, nennt) : null;
     const s = Math.max(kopf?.typId === id(k) ? KATALOG_KOPF : 0, er ? erkennbarSicherheit(er.gefunden, er.von, er.dokumentart) : 0);
     if (s >= schwelle) aus.push({ paket: k.paket, typ: k.schluessel, name: k.name, sicherheit: s });
   }
@@ -134,7 +136,23 @@ export class PostDiagnose {
     const [lesbar, b] = await Promise.all([this.d.rechtepruefung.lesbare(z, ids), this.repo().bezuege(ids)]);
     const titel: Record<string, string> = {};
     for (const id of ids) if (lesbar.has(id) && b.has(id)) titel[id] = b.get(id)!.titel ?? '';
-    return { ...e, faelle: e.faelle.filter((f) => f.post in titel), titel };
+    const sichtbar = e.faelle.filter((f) => f.post in titel);
+    if (sichtbar.length === e.faelle.length && e.faelle.length === e.geprueft) return { ...e, titel };
+    // Darf die anzeigende Person nicht alles lesen (oder fehlt Post inzwischen), zählen nur die Fälle, die sie sieht – sonst
+    // verrieten Gründe, Nummernarten, Pakete und Mappentypen etwas über Post, die sie nicht lesen darf.
+    const { am, von, dauerMs, katalog, schwelle, abgebrochen } = e;
+    return {
+      ...fasseDiagnoseZusammen(sichtbar, {
+        am,
+        von,
+        dauerMs,
+        katalog,
+        schwelle,
+        bestand: sichtbar.length,
+        ...(abgebrochen ? { abgebrochen } : {}),
+      }),
+      titel,
+    };
   }
 
   async loesche(von: string): Promise<void> {

@@ -238,17 +238,30 @@ describe('Neue Post – Diagnose im Kern (#1879)', () => {
     assert.ok(!e.gruende.some((g) => g.grund === 'paket-passt'));
   });
 
-  it('Rechte: nur Post, die die Person lesen darf; Fälle nur, wo die anzeigende Person lesen darf', async () => {
+  it('Rechte: nur Post, die die Person lesen darf; Fälle und Zahlen nur aus Post, die die anzeigende Person lesen darf', async () => {
     const x = await aufbau();
     const p = await x.post(VERSICHERUNG);
     const nichts = { ...x.A, admin: false, lesen: { offen: [x.rechnung.id], je: [] } };
     await fertig(await x.d.erkennung.postdiagnose.starte(nichts, { id: x.lena.id, email: 'lena@example.org' }, []));
     assert.equal((await x.d.erkennung.postdiagnose.letztes(x.A))!.bestand, 0, 'die nicht lesbare Post wird nicht gezogen');
     await fertig(await x.d.erkennung.postdiagnose.starte(x.A, { id: x.lena.id, email: 'lena@example.org' }, []));
+    const voll = (await x.d.erkennung.postdiagnose.letztes(x.A))!;
+    assert.equal(voll.geprueft, 1);
+    assert.ok(voll.nummernArten.length > 0);
+    // Eine zweite verwaltende Person, die die Post nicht lesen darf: weder Fall noch Zahlen daraus.
     const eng = (await x.d.erkennung.postdiagnose.letztes(nichts))!;
-    assert.equal(eng.geprueft, 1, 'die Zahlen bleiben');
     assert.ok(!eng.faelle.some((f) => f.post === p.id), 'kein Fall ohne Leserecht');
     assert.equal(eng.titel[p.id], undefined);
+    assert.deepEqual(
+      [eng.bestand, eng.geprueft, eng.gruende, eng.nummernArten, eng.jeTyp, eng.jePaket, eng.jeJahr, eng.jeAbsender],
+      [0, 0, [], [], [], [], [], []],
+      'Zahlen nur aus sichtbarer Post',
+    );
+    assert.doesNotMatch(
+      berichtText(eng, () => null),
+      /versicherung/i,
+      'auch nicht im Bericht',
+    );
   });
 
   it('Routen nur mit Verwaltungsrecht', async () => {
