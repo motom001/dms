@@ -148,10 +148,15 @@ describe('Lasttest-Modus Ende zu Ende (#612)', { skip: !URL_DB && 'TEST_DATABASE
     }
     assert.equal(s.zustand, 'fertig', `${s.meldung}\n${d.log()}`);
     assert.deepEqual(s.fertigeStufen, ['klein']);
-    // Der bisherige Durchgang, danach „mit Speichern“ (#739) und die Zusatz-Durchgänge (#1254) als eigene Zeilen.
+    // Der bisherige Durchgang, danach „mit Speichern“ (#739) und die Zusatz-Durchgänge (#1254, #1206) als eigene Zeilen.
     assert.deepEqual(
       s.durchgaenge.map((x) => x.name),
-      ['klein', 'klein + Speichern', 'klein + Pakete und Tabellen', 'klein + Anmeldeschutz'],
+      ['klein', 'klein + Speichern', 'klein + Pakete und Tabellen', 'klein + Anmeldeschutz', 'klein + ohne Anmeldung'],
+    );
+    // #1206: Ergebnis der Flut im Ergebnisblock.
+    assert.match(
+      s.ergebnis!.vorlage,
+      /klein \+ ohne Anmeldung\s+25 gleichzeitig: Personen p50 [^\n]*Flut je 100 gleichzeitig aus einem IP-Bereich/,
     );
     assert.match(
       s.ergebnis!.vorlage,
