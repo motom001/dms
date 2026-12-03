@@ -2,12 +2,13 @@
 import type { ReactNode } from 'react';
 import type { Dokument } from '../../../../shared/src/model';
 import { t } from '../../sprache';
-import { dokumentUrl, schwaerzBildUrl } from '../../api/dokumente';
+import { schwaerzBildUrl } from '../../api/dokumente';
 import { Hilfe } from '../../Hilfe';
 import { Symbol } from '../../Symbol';
-import { Knopf, Umschalter } from '../../bausteine';
+import { Umschalter } from '../../bausteine';
 import { klebenderKopf, Seitenbilder, SeitenSprung, useSeitenlage, useSeitenmasse, type Seitenlage } from '../Seitenbetrachter';
 import type { Sicht } from './hilfen';
+import { OhneBrowseransicht } from './MailOriginal';
 
 /**
  * Die geöffnete Anzeige (#1211): Umschalter „PDF/A · Original“, „In neuem Tab“, das Dokument, „Über dieses Dokument“.
@@ -98,23 +99,9 @@ function Kopf({
   );
 }
 
-/** Ohne Seiten: der Browser zeigt PDF oder Bild – oder, wenn er das Original nicht zeigt, ein Satz und „Original herunterladen“. */
+/** Ohne Seiten: der Browser zeigt PDF oder Bild, eine E-Mail die Lese-Ansicht (#1322) – sonst ein Satz und „Original herunterladen“. */
 function Browseranzeige({ x, sicht, laden }: { x: Dokument; sicht: Sicht; laden: boolean }) {
-  const endung = /\.([^.]{1,8})$/.exec(x.name)?.[1]?.toLowerCase();
   if (sicht) return sicht.pdf ? <iframe src={sicht.url} title={x.name} /> : <img src={sicht.url} alt={x.name} />;
-  // Original, das der Browser nicht zeigt (#946, z. B. eine E-Mail): kein Link, der heimlich herunterlädt.
-  return (
-    <div className="dokansicht-leer">
-      <p>{endung ? t('ablage.dokumente.original-nicht-anzeigbar', { endung }) : t('ablage.dokumente.original-nicht-anzeigbar-ohne')}</p>
-      {laden && (
-        <Knopf
-          symbol="herunterladen"
-          onClick={() => {
-            location.assign(dokumentUrl(x.id, true));
-          }}>
-          {t('ablage.dokumente.original-herunterladen')}
-        </Knopf>
-      )}
-    </div>
-  );
+  // Original, das der Browser nicht zeigt (#946): kein Link, der heimlich herunterlädt.
+  return <OhneBrowseransicht x={x} herunterladen={laden} />;
 }

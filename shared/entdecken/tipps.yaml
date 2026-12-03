@@ -117,6 +117,11 @@
   bereich: verwalten
   ziel: werkbank.erkennung.selbsttest
   fuer: verwalten
+# E-Mail als Original lesen (#1322): Kopf, Text und Anhänge in Ablago, ohne die .eml herunterzuladen.
+- schluessel: mail_original
+  bereich: post
+  handbuch: benutzer/dokumente/#archivfassung-pdfa
+  ab_version: 0.350.0
 # Klingt ähnlich (#510): gleich klingende Namen finden.
 - schluessel: klingt_aehnlich
   bereich: suche
