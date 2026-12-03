@@ -206,5 +206,6 @@
   "rundgang.eigene-ansicht.speichern.text": "Erst mit „Ansicht anlegen“ gibt es die Ansicht. Mit „Entwurf verwerfen“ bleibt alles, wie es war.",
   "rundgang.eigene-ansicht.speichern.ort": "Die Knöpfe stehen unten am Formular.",
   "tipp.trefferquote": "Wie oft passen Ablagos Vorschläge beim Zuordnen von Post? Das siehst du unter Pakete → „Text aus PDF und Texterkennung“ → Trefferquote.",
-  "tipp.selbsttest": "Wie gut erkennt Ablago deine Post? Der Selbsttest unter Pakete → „Text aus PDF und Texterkennung“ misst es an deinen eigenen Mappen."
+  "tipp.selbsttest": "Wie gut erkennt Ablago deine Post? Der Selbsttest unter Pakete → „Text aus PDF und Texterkennung“ misst es an deinen eigenen Mappen.",
+  "tipp.mail-original": "Eine abgelegte E-Mail liest du direkt in Ablago: Unter „Original“ stehen Absender, Text und Anhänge – ohne Herunterladen."
 }

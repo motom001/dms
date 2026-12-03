@@ -4,6 +4,7 @@
  */
 
 import { MAX_DATEIGROESSE } from '../../../shared/src/model';
+import { mailTyp } from '../../../shared/src/archivfassung';
 
 import { Fachfehler } from '../grundlagen/fehler';
 import { t } from '../sprache/sprache';
@@ -15,6 +16,10 @@ import { dokumenteFassungenRouten } from './dokumente-fassungen.routen';
 import { dokumenteVolltextRouten } from './dokumente-volltext.routen';
 import { dokumenteVersionenRouten } from './dokumente-versionen.routen';
 import { dokumentePdfRouten } from './dokumente-pdf.routen';
+import { mailAnsicht } from './mailansicht';
+
+/** Größere Mails zeigt die Lese-Ansicht nicht (#1322); dann bleibt „Original herunterladen“. */
+const MAIL_ANSICHT_MAX = 50 * 1024 * 1024;
 
 export function dokumenteRouten(k: RoutenKontext): Route[] {
   return [
@@ -95,6 +100,20 @@ function ablegenRouten(k: RoutenKontext): Route[] {
 function inhaltRouten(k: RoutenKontext): Route[] {
   const { dienst, weitergabe, mitnehmen, abgerufen, fuerAnzeige, ausgabeDatei, darf } = k;
   return [
+    // Lese-Ansicht einer E-Mail unter „Original“ (#1322): Anzeigen wie beim Inhalt, kein Herunterladen – nur Text, nie HTML.
+    {
+      methode: 'GET',
+      pfad: '/api/dokumente/:id/mail',
+      zugang: 'angemeldet',
+      handler: async (a) => {
+        await darf(a, await dienst.rechtepruefung.mappeVon('dokument', a.params.id), 'R');
+        const d0 = await dienst.dokumente.holeDokument(a.params.id);
+        if (mailTyp(d0.mime, d0.name) !== 'message/rfc822') throw new Fachfehler(415, t('meldungen.routen.keine-eml'));
+        if (d0.groesse > MAIL_ANSICHT_MAX) throw new Fachfehler(413, t('meldungen.routen.mail-zu-gross'));
+        const { inhalt } = await dienst.dokumente.dokumentInhalt(a.params.id);
+        return ok(await mailAnsicht(inhalt));
+      },
+    },
     {
       methode: 'GET',
       pfad: '/api/dokumente/:id/inhalt',

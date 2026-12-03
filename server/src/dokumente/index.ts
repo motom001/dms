@@ -7,3 +7,4 @@ export { DokumentArchivfassung, SCHRIFT_NEU_JE_LAUF, type ArchivfassungAnschluss
 export { FehlendeDateien } from './fehlende-dateien';
 export { DokumentVersionen, type VersionenAnschluss } from './versionen';
 export { DokumentAnlagen, type AnlagenStand } from './anlagen';
+export { mailAnsicht } from './mailansicht';

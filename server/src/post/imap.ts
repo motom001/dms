@@ -93,7 +93,15 @@ export const liesMail: MailLeser = async (quelle) => {
   });
   // Nur Text: HTML wandelt mailparser in Text um; externe Inhalte werden nie geladen.
   // Bild-Adressen (Logos, Zählpixel) aus der Umwandlung entfernen; Links bleiben lesbar.
-  const text = (m.text ?? '')
+  // Reine HTML-Mail mit eingebetteten Bildern oder Anhängen: mailparser macht dann keinen Text daraus (#1322) –
+  // das HTML allein noch einmal umwandeln, sonst bliebe die Post ohne Text.
+  const roh =
+    m.text ||
+    (typeof m.html === 'string'
+      ? ((await simpleParser(Buffer.from(`Content-Type: text/html; charset=utf-8\r\n\r\n${m.html}`, 'utf8'), { skipImageLinks: true }))
+          .text ?? '')
+      : '');
+  const text = roh
     .replace(/\[https?:\/\/[^\]\s]*\.(gif|png|jpe?g|webp|svg|bmp)(\?[^\]\s]*)?\]/gi, '')
     .replace(/\r/g, '')
     .replace(/[ \t]+\n/g, '\n')

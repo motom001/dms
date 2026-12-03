@@ -131,9 +131,12 @@ rauchtest(
       for (const v of await axePruefen(s, ['.spalte.mappe'])) funde.push(`PDF/A (${schema}): ${v}`);
     }
     await schemaWechseln(s, 'light');
-    // „Original“: Die Mail kann der Browser nicht zeigen – ein Satz und „Original herunterladen“, kein Betrachter.
+    // „Original“: die Mail zum Lesen (#1322) – Betreff, Kopf, Text, „Original herunterladen“, kein Betrachter.
     await fassung.getByRole('radio', { name: 'Original' }).click();
-    await s.getByText('Ein Original im Format .eml kann Ablago nicht direkt anzeigen.').waitFor();
+    const mailansicht = s.locator('.dokansicht').getByRole('article', { name: 'E-Mail Rechnung Schornsteinfeger.eml' });
+    await mailansicht.getByRole('heading', { name: 'Rechnung Schornsteinfeger' }).waitFor();
+    await mailansicht.getByText('Lena Beispiel <lena@example.org>').waitFor();
+    await mailansicht.getByText('Hallo Jonas, anbei die Rechnung vom Schornsteinfeger.').waitFor();
     await s.locator('.dokansicht').getByRole('button', { name: 'Original herunterladen' }).waitFor();
     assert.equal(await s.locator('.dokansicht figure[data-seite], .dokansicht iframe').count(), 0, 'kein Betrachter für das Original');
     for (const v of await axePruefen(s, ['.spalte.mappe'])) funde.push(`Original: ${v}`);

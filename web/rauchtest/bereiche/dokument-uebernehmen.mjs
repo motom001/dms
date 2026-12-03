@@ -410,9 +410,12 @@ rauchtest(
       for (const v of await axePruefen(s, ['.spalte.liste', '.spalte.mappe'])) funde.push(`PDF/A (${schema}): ${v}`);
     }
     const blatt = s.getByRole('region', { name: 'Dokument' }).getByRole('article', { name: 'Angebot Dachrinne.eml' });
-    // „Original“: Der Browser zeigt die Mail nicht – Satz und „Original herunterladen“ wie in der Mappe, kein Betrachter.
+    // „Original“: die Mail zum Lesen (#1322) wie in der Mappe – Kopf, Text, „Original herunterladen“, kein Betrachter.
     await blatt.getByRole('radio', { name: 'Original' }).click();
-    await blatt.getByText('Ein Original im Format .eml kann Ablago nicht direkt anzeigen.').waitFor();
+    const mailansicht = blatt.getByRole('article', { name: 'E-Mail Angebot Dachrinne.eml' });
+    await mailansicht.getByRole('heading', { name: 'Angebot Dachrinne' }).waitFor();
+    await mailansicht.getByText('Hallo Jonas, anbei das Angebot für die Dachrinne.').waitFor();
+    for (const v of await axePruefen(s, ['.spalte.liste', '.spalte.mappe'])) funde.push(`Original: ${v}`);
     await blatt.getByRole('button', { name: 'Original herunterladen' }).waitFor();
     assert.equal(await blatt.locator('iframe, img').count(), 0);
     await blatt.getByRole('radio', { name: 'PDF/A' }).click();

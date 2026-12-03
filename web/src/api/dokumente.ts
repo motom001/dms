@@ -9,6 +9,7 @@ import type { Dokument, DokumentVersion, Mappe } from '../../../shared/src/model
 import type { Auftrag } from '../../../shared/src/auftrag';
 import type { LoeschAnlass } from '../../../shared/src/loeschprotokoll';
 import type { WortSeite } from '../../../shared/src/archivfassung';
+import type { MailAnsicht } from '../../../shared/src/mailansicht';
 import { anfrage, sendeDatei, speichereDatei } from './anfrage';
 import { anlassQuery } from './mappen';
 
@@ -117,6 +118,8 @@ export const dokumenteApi = {
     ),
   /* Volltext und Texterkennung (#45) */
   volltext: (id: string) => anfrage<{ id: string; name: string; text: string | null }>('GET', `/api/dokumente/${id}/volltext`),
+  /** Lese-Ansicht einer E-Mail unter „Original“ (#1322). */
+  mail: (id: string) => anfrage<MailAnsicht>('GET', `/api/dokumente/${id}/mail`),
   texterkennungErneut: (id: string) => anfrage<Dokument>('POST', `/api/dokumente/${id}/texterkennung`),
   /** Post (#192): anlegen (Dokumente danach mit ladeHoch) und einer Mappe zuordnen. */
   postAnlegen: (e: { betreff?: string; an?: string | null }) => anfrage<Mappe>('POST', '/api/post', e),
