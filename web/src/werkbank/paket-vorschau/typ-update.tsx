@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Aufklapper, HakenFeld } from '../../bausteine';
-import type { EntfallPlan, TeilPlan } from '../../../../shared/src/pakete';
+import type { EntfallPlan, RegisterEntfallPlan, TeilPlan } from '../../../../shared/src/pakete';
 import type { PaketVorschau } from '../../api/pakete';
 import { t } from '../../sprache';
 import type { VorschauZustand } from './zustand';
@@ -23,6 +23,12 @@ function entfallText(e: EntfallPlan): string {
 
 const umschalten = (liste: string[], k: string, an: boolean) => (an ? [...liste, k] : liste.filter((x) => x !== k));
 
+/** Ein Register, das das Paket nicht mehr mitbringt (Folge #1719), in einem Satz – mit den Feldern, die dann umziehen. */
+const registerText = (r: RegisterEntfallPlan) =>
+  r.felder.length
+    ? t('werkbank.pakete.update.register-entfaellt-felder', { name: r.name, felder: r.felder.join(', ') })
+    : t('werkbank.pakete.update.register-entfaellt', { name: r.name });
+
 /**
  * Update eines vorhandenen Mappentyps (#1658): was sich ändert und was entfällt, je ein Satz; was die Verwaltung geändert
  * hat, bleibt – mit „Trotzdem …“. Felder, die einem anderen Paket gehören oder selbst angelegt sind (#1760), nennt sie
@@ -33,7 +39,8 @@ export function TypUpdateZeilen({ eintrag, z }: { eintrag: Typ; z: Z }) {
   const aen = eintrag.aenderungen ?? [];
   const weg = eintrag.entfaellt ?? [];
   const fremd = eintrag.fremdeFelder ?? [];
-  if (!aen.length && !weg.length && !fremd.length) return null;
+  const registerWeg = eintrag.registerEntfaellt ?? [];
+  if (!aen.length && !weg.length && !fremd.length && !registerWeg.length) return null;
   const neu = aen.filter((a) => a.zustand === 'aktualisiert');
   const entfaellt = weg.filter((e) => e.zustand === 'aktualisiert');
   const bleibt = [...aen.filter((a) => a.zustand !== 'aktualisiert'), ...weg.filter((e) => e.zustand !== 'aktualisiert')];
@@ -70,6 +77,19 @@ export function TypUpdateZeilen({ eintrag, z }: { eintrag: Typ; z: Z }) {
           </div>
         );
       })}
+      {/* Folge #1719: Register, die das Paket nicht mehr mitbringt – nur auf Wunsch entfernen (Haken aus). */}
+      {registerWeg.map((r) => (
+        <div key={r.teil} className="stapel">
+          <span className="leise">{registerText(r)}</span>
+          <HakenFeld beschriftung={t('werkbank.pakete.update.register-entfernen', { name: r.name })}>
+            <input
+              type="checkbox"
+              checked={z.typErsetzen.includes(r.teil)}
+              onChange={(e) => z.setTypErsetzen(umschalten(z.typErsetzen, r.teil, e.target.checked))}
+            />
+          </HakenFeld>
+        </div>
+      ))}
       {entfaellt.length > 0 && (
         <section className="aufklappbereich">
           <Aufklapper offen={offen} steuert={kennung} umschalten={() => setOffen(!offen)}>

@@ -244,6 +244,8 @@ Bringt das Update ein Feld mit einer Kennung, die du am Mappentyp schon selbst v
 - Hast du das Feld geändert, bleibt es (mit **Trotzdem entfernen** auf Wunsch). Willst du es als eigenes Feld behalten, setze unter **Für Fortgeschrittene: Felder behalten** den Haken; das Paket kümmert sich danach nicht mehr darum.
 - **Rückweg:** Die Fassung des Mappentyps vor dem Update bleibt unter [Fassungen](fassungen.md) erhalten. **Wiederherstellen** holt das Feld zurück – mit seinen Werten; die Notizen bleiben zum Nachsehen.
 
+**Register, die das Paket nicht mehr mitbringt**, bleiben – außer du entfernst sie. Die Vorschau nennt jedes („Das Register „Garantie“ bringt das Paket nicht mehr mit …“) mit dem Haken **Register „Garantie“ entfernen**; er ist aus. Setzt du ihn, geht das Register weg, und seine übrigen Felder rücken ans Ende des ersten Registers – kein Feld verschwindet mit dem Register. Lässt du den Haken aus, bleibt das Register und gehört danach dir: Das nächste Update fragt nicht wieder. Das gilt nur für Register mit Feldern; Dokumente, Verknüpfungen und Historie bleiben immer.
+
 **Ansichten des Pakets**: Unter **Ansichten** sagt die Vorschau je vorhandener Ansicht, was geschieht:
 
 - „wird durch die neue Fassung im Paket ersetzt“ – du hast sie nicht geändert. Es bleibt dieselbe Ansicht (Links, Rechte an der Ansicht, Platz im Baum), nur Mappentypen, Bedingungen, Name und Beschreibung kommen aus dem Paket.

@@ -388,3 +388,16 @@ export interface EntfallPlan {
   /** Umbau-Schritt in denselben Typ (#1041): Die Werte ziehen in dieses Feld. */
   nach?: { key: string; label: string };
 }
+
+/**
+ * Ein Feldregister, das das Paket nicht mehr mitbringt (Folge #1719): Die Verwaltung kann es beim Update entfernen
+ * (`typTeileErsetzen`, Haken aus). Seine übrigen Felder rücken dann ins erste Feldregister.
+ */
+export interface RegisterEntfallPlan {
+  /** Kennung `<Typ-Schlüssel>/register:<key>`. */
+  teil: string;
+  key: string;
+  name: string;
+  /** Beschriftungen der Felder, die bleiben und ins erste Feldregister rücken. */
+  felder: string[];
+}

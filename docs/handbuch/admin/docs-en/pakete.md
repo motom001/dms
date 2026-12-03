@@ -244,6 +244,8 @@ If the update brings a field with a key you already used yourself in the folder 
 - If you changed the field, it stays (with **Remove anyway** if you wish). If you want to keep it as your own field, tick it under **For advanced users: keep fields**; the package then no longer looks after it.
 - **Way back:** the version of the folder type before the update is kept under [Versions](fassungen.md). **Restore** brings the field back – with its values; the notes stay for reference.
 
+**Tabs the package no longer brings** stay – unless you remove them. The preview names each one (“The package no longer brings the tab “Warranty” …”) with the checkbox **Remove tab “Warranty”**; it is unticked. If you tick it, the tab goes, and its remaining fields move to the end of the first tab – no field disappears with the tab. If you leave it unticked, the tab stays and belongs to you from then on: the next update does not ask again. This only applies to tabs with fields; documents, links and history always stay.
+
 **The package's views**: under **Views**, the preview says for each existing view what happens:
 
 - "will be replaced with the new version in the package" – you have not changed it. It stays the same view (links, permissions on the view, place in the tree); only folder types, conditions, name and description come from the package.
