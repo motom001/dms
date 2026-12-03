@@ -5,3 +5,4 @@
  */
 export { Konten } from './konten';
 export { pruefeEmail, pruefePasswortRegeln, schutzGesamt, SITZUNG_TAGE, zaehltAlsGesamt, ZULETZT_LISTE } from './hilfen';
+export { BEKANNT_MAX, BEKANNT_MS, BekannteAnmeldungen, bekannteAnmeldungen } from './bekannte-anmeldungen';

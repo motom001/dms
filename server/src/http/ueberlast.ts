@@ -19,7 +19,8 @@ import { isIP } from 'node:net';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { ipv6Netz64 } from '../anmeldung/anmeldesperre';
 import { istPrivat } from '../datenschutz/abruf';
-import { kontext, protokoll } from '../protokoll/protokoll';
+import { bekannteAnmeldungen, type BekannteAnmeldungen } from '../konten';
+import { kontext, leise, protokoll } from '../protokoll/protokoll';
 import { t } from '../sprache/sprache';
 
 export const MAX_ANFRAGEN_VORGABE = 250;
@@ -36,7 +37,18 @@ export const anteilOhneAnmeldung = (max: number) => Math.max(10, Math.floor(max 
 export const ohneAnmeldungZusammen = (max: number) => max - Math.ceil(max * RESERVE_ANGEMELDET);
 /** Plätze je IP-Bereich mit Anmeldungsangaben: die Hälfte der Grenze, mindestens 10. */
 export const anteilAngemeldet = (max: number) => Math.max(10, Math.ceil(max / 2));
-const SITZUNG_COOKIE = /(?:^|;\s*)dms_sitzung=[^;\s]/;
+const SITZUNG_COOKIE = /(?:^|;\s*)dms_sitzung=([^;]*)/;
+/**
+ * Anfragen, die beim Eingang nicht als angemeldet gelten (#1870): so lange dürfen sie einen Platz halten, dann trennt
+ * Ablago die Verbindung (langsam gesendete Rümpfe) – außer ihre Angaben sind inzwischen geprüft. Ausgenommen ist
+ * WebDAV: Programme melden sich dort erst nach einer Absage an.
+ */
+const OHNE_ANMELDUNG_MAX_MS = 60_000;
+/** Plätze für das Prüfen unbekannter Angaben schon beim Eingang (#1870): 2 % der Grenze, mindestens 2. */
+const pruefPlaetze = (max: number) => Math.max(2, Math.ceil(max * 0.02));
+
+/** Prüft unbekannte Angaben beim Eingang (Sitzung, API-Schlüssel); merkt gültige in `bekannteAnmeldungen`. */
+export type AnmeldungsPruefer = (a: { sitzung?: string; authorization?: string }) => Promise<boolean>;
 
 /** IP-Bereich für die Zählung: IPv4 /24, IPv6 /64, sonst die Angabe selbst. */
 export function ueberlastBereich(ip: string | undefined): string {
@@ -50,9 +62,34 @@ export function fuersProtokoll(bereich: string): string {
   return bereich.includes(':') ? `${bereich.split(':').slice(0, 3).join(':')}::/48` : bereich;
 }
 
-/** Bringt die Anfrage Anmeldungsangaben mit (Sitzungs-Cookie, API-Schlüssel, WebDAV-Passwort)? Geprüft wird hier nichts. */
-export function mitAnmeldung(kopf: { cookie?: string; authorization?: string }): boolean {
-  return !!kopf.authorization?.trim() || SITZUNG_COOKIE.test(kopf.cookie ?? '');
+/** Wert des Sitzungs-Cookies, so dekodiert wie in der Route (`leseCookie`). */
+function sitzungAus(cookie: string | undefined): string | undefined {
+  const roh = SITZUNG_COOKIE.exec(cookie ?? '')?.[1]?.trim();
+  if (!roh) return undefined;
+  try {
+    return decodeURIComponent(roh);
+  } catch {
+    return undefined;
+  }
+}
+
+/** Welche Anmeldungsangaben bringt die Anfrage mit (Sitzungs-Cookie, API-Schlüssel, WebDAV)? */
+function anmeldungsangaben(kopf: { cookie?: string; authorization?: string }): { sitzung?: string; authorization?: string } {
+  const sitzung = sitzungAus(kopf.cookie);
+  const authorization = kopf.authorization?.trim() || undefined;
+  return { ...(sitzung ? { sitzung } : {}), ...(authorization ? { authorization } : {}) };
+}
+
+/**
+ * Zählt die Anfrage als angemeldet? Nur, wenn ihre Angaben in diesem Prozess kürzlich geprüft und gültig waren (#1870):
+ * Ungeprüfte oder gefälschte Angaben zählen wie Anfragen ohne Anmeldung.
+ */
+export function mitAnmeldung(
+  kopf: { cookie?: string; authorization?: string },
+  bekannt: Pick<BekannteAnmeldungen, 'kennt'> = bekannteAnmeldungen,
+): boolean {
+  const a = anmeldungsangaben(kopf);
+  return bekannt.kennt(a.sitzung) || bekannt.kennt(a.authorization);
 }
 
 /** Woher die Anfrage kommt; ohne Angabe zählt nur die gemeinsame Grenze. */
@@ -91,10 +128,15 @@ export function maxAnfragenAus(env: Record<string, string | undefined>): Ueberla
   return { max: n, quelle: 'umgebung' };
 }
 
+const istWebdav = (url: string) => {
+  const pfad = url.split('?')[0];
+  return pfad === '/webdav' || pfad.startsWith('/webdav/');
+};
+
 /** Zählt diese Anfrage mit? */
 export function zaehlt(url: string): boolean {
   const pfad = url.split('?')[0];
-  return (pfad.startsWith('/api/') || pfad === '/webdav' || pfad.startsWith('/webdav/')) && !AUSGENOMMEN.has(pfad);
+  return (pfad.startsWith('/api/') || istWebdav(pfad)) && !AUSGENOMMEN.has(pfad);
 }
 
 export class Ueberlastschutz {
@@ -103,6 +145,10 @@ export class Ueberlastschutz {
   hoechstens = 0;
   /** Davon ohne Anmeldungsangaben (#1205). */
   ohneAnmeldung = 0;
+  /** Prüfer für unbekannte Angaben beim Eingang (#1870); ohne ihn zählen sie wie ohne Anmeldung. */
+  pruefer: AnmeldungsPruefer | null = null;
+  /** Gerade laufende Prüfungen beim Eingang. */
+  pruefend = 0;
   /** Abgewiesen, weil ein IP-Bereich seinen Anteil ausgeschöpft hatte (#1205). */
   abgewiesenJeBereich = 0;
   private jeBereich = new Map<string, { ohne: number; mit: number }>();
@@ -117,6 +163,8 @@ export class Ueberlastschutz {
     readonly max: number,
     readonly quelle: UeberlastEinstellung['quelle'] = 'vorgabe',
     private uhr: () => number = Date.now,
+    /** Zeitgrenze für Anfragen ganz ohne Anmeldungsangaben (Tests kürzer). */
+    readonly ohneAnmeldungMaxMs = OHNE_ANMELDUNG_MAX_MS,
   ) {}
 
   /** Darf die Anfrage hinein? Wenn ja, zählt sie bis `fertig()` (ohne Herkunft nur die gemeinsame Grenze). */
@@ -237,12 +285,20 @@ export class Ueberlastschutz {
   haengeEin(app: FastifyInstance) {
     app.addHook('onRequest', async (req, reply) => {
       if (!zaehlt(req.url)) return;
+      const angaben = anmeldungsangaben(req.headers);
+      let angemeldet = mitAnmeldung(req.headers);
+      // #1870: Unbekannte Angaben (Neustart, anderer Prozess, lange nicht da) gleich prüfen – über wenige eigene Plätze,
+      // damit gefälschte Angaben die Datenbank nicht beliebig oft fragen lassen. Sind sie belegt: wie ohne Anmeldung.
+      if (!angemeldet && (angaben.sitzung || angaben.authorization) && this.pruefer && this.pruefend < pruefPlaetze(this.max)) {
+        this.pruefend++;
+        try {
+          angemeldet = !!(await this.pruefer(angaben).catch(leise('Überlastschutz: Prüfung beim Eingang')));
+        } finally {
+          this.pruefend--;
+        }
+      }
       // req.ip folgt der Einstellung TRUST_PROXY – wie bei der Anmeldesperre.
-      const frei = this.eintreten({
-        bereich: ueberlastBereich(req.ip),
-        angemeldet: mitAnmeldung(req.headers),
-        privat: istPrivat(req.ip),
-      });
+      const frei = this.eintreten({ bereich: ueberlastBereich(req.ip), angemeldet, privat: istPrivat(req.ip) });
       if (!frei) {
         abgewiesene.add(req);
         return reply
@@ -251,7 +307,21 @@ export class Ueberlastschutz {
           .header('cache-control', 'no-store')
           .send({ fehler: t('systemzustand.ueberlast.meldung') });
       }
-      reply.raw.once('close', frei);
+      // #1870: Was beim Eingang nicht als angemeldet gilt, darf seinen Rumpf nicht unbegrenzt langsam senden (außer
+      // WebDAV) – es sei denn, die Route hat die Angaben inzwischen geprüft.
+      const zeitgrenze =
+        angemeldet || istWebdav(req.url)
+          ? null
+          : setTimeout(() => {
+              // Ist die Anfrage ganz empfangen (etwa ein langer Download für Externe), bleibt sie: Es geht nur um langsam
+              // gesendete Rümpfe.
+              if (!reply.raw.writableEnded && !req.raw.complete && !mitAnmeldung(req.headers)) req.raw.destroy();
+            }, this.ohneAnmeldungMaxMs);
+      zeitgrenze?.unref?.();
+      reply.raw.once('close', () => {
+        if (zeitgrenze) clearTimeout(zeitgrenze);
+        frei();
+      });
     });
   }
 }

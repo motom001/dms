@@ -2,7 +2,7 @@ import { hoechstens } from '../datenbank/db';
 import type { Benutzer } from '../../../shared/src/model';
 import type { Dienst } from '../dienst/dienst';
 import { Fachfehler } from '../grundlagen/fehler';
-import type { Konten } from '../konten';
+import { bekannteAnmeldungen, type Konten } from '../konten';
 import type { SitzungIntern } from '../konten/konto-repo';
 import { API_VERSION_OHNE_ANMELDUNG, openapi, v1Routen } from './api-v1';
 import { BETRIEB, BETRIEB_PFAD, NUR_ZAEHLER, ZAEHLER_PFAD, type ApiSchluesselDienst } from '../anmeldung/apischluessel';
@@ -266,6 +266,7 @@ export async function pruefeZugang(
     if (!s || !b) throw new Fachfehler(401, t('meldungen.routen.der-benutzer-dieses-schluessels'));
     a.benutzer = b;
     a.apiSchluessel = s;
+    bekannteAnmeldungen.merke(auth);
     // „Nur Zähler“ (#625): genau eine Adresse, alles andere 403.
     if (s.recht === NUR_ZAEHLER && !(r.methode === 'GET' && r.pfad === ZAEHLER_PFAD))
       throw new Fachfehler(403, t('api.schluessel.nur-zaehler'));
