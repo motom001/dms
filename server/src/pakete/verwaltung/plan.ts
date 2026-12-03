@@ -9,6 +9,7 @@ import {
   type SichtZustand,
   type KatalogVersion,
   type EntfallPlan,
+  type RegisterEntfallPlan,
   type TeilPlan,
 } from '../../../../shared/src/pakete';
 import { type Archiv } from '../../../../shared/src/archiv';
@@ -49,6 +50,8 @@ export interface TypPlan {
   aenderungen?: TeilPlan[];
   /** Bei Update (#1658): Felder, die das Paket nicht mehr mitbringt – mit der Zahl der Mappen mit Wert. */
   entfaellt?: EntfallPlan[];
+  /** Bei Update (Folge #1719): Feldregister, die das Paket nicht mehr mitbringt – auf Wunsch entfernen. */
+  registerEntfaellt?: RegisterEntfallPlan[];
   /**
    * Bei Update (#1760): Felder, die das Paket mitbringt, deren Kennung am Typ aber schon einem anderen Paket gehört
    * oder selbst angelegt ist – nicht übernommen.

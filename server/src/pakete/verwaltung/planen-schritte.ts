@@ -375,6 +375,7 @@ export abstract class PaketPlanSchritte extends PaketVorschauTeile {
       ),
       ...(upd.aenderungen.length ? { aenderungen: upd.aenderungen } : {}),
       ...(upd.entfaellt.length ? { entfaellt: upd.entfaellt } : {}),
+      ...(upd.registerEntfaellt.length ? { registerEntfaellt: upd.registerEntfaellt } : {}),
       ...(fremd.size
         ? {
             fremdeFelder: vorhanden.felder

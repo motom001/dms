@@ -289,13 +289,16 @@ export function typStandNach(l: AnlegeLauf, nachher: Map<string, Mappentyp>): Re
             ),
           ],
           register: [
-            ...vorBild.register.map((r) => {
-              const jetzt = jetztBild.register.find((x) => x.key === r.key);
-              if (g?.register.has(r.key) && jetzt) return jetzt;
-              const ohne = g?.entfernt.size ? ohneEntfernte(r, g.entfernt) : r;
-              if (!abschnittRegister.get(tid)?.has(r.key)) return ohne;
-              return jetzt?.werte.abschnitte ? { ...ohne, werte: { ...ohne.werte, abschnitte: jetzt.werte.abschnitte } } : ohne;
-            }),
+            // Feldregister, die das Paket nicht mehr mitbringt (Folge #1719): entfernt oder behalten – beides fällt heraus.
+            ...vorBild.register
+              .filter((r) => !g?.registerWeg.has(r.key))
+              .map((r) => {
+                const jetzt = jetztBild.register.find((x) => x.key === r.key);
+                if (g?.register.has(r.key) && jetzt) return jetzt;
+                const ohne = g?.entfernt.size ? ohneEntfernte(r, g.entfernt) : r;
+                if (!abschnittRegister.get(tid)?.has(r.key)) return ohne;
+                return jetzt?.werte.abschnitte ? { ...ohne, werte: { ...ohne.werte, abschnitte: jetzt.werte.abschnitte } } : ohne;
+              }),
             ...jetztBild.register.filter(
               (r) => !vorBild.register.some((g) => g.key === r.key) && !vorher.get(tid)?.register.some((g) => g.key === r.key),
             ),

@@ -40,10 +40,15 @@ function vorhandenOhneFremde(l: AnlegeLauf, roh: PaketTyp, p: TypPlan): { vorab:
   return { vorab, paketTyp: vorab ? ohneFremdeFelder(roh, vorab, l.a.alt?.typStand?.[vorab.id]).paketTyp : roh };
 }
 
+/** Schreibt das Update etwas an Vorhandenem (#1658, Folge #1719: Teile ersetzen, Felder bzw. Register entfernen)? */
+const aendertVorhandenes = (p: TypPlan, wahl: AnlegeLauf['typWahl']) =>
+  !!p.aenderungen?.some((a) => schreibt(a, wahl.ersetzen)) ||
+  !!p.entfaellt?.some((e) => wahl.behalten.has(e.teil) || schreibt(e, wahl.ersetzen)) ||
+  !!p.registerEntfaellt?.some((r) => wahl.ersetzen.has(r.teil));
+
 /** Bringt das Update für einen vorhandenen Typ nichts mit (keine neuen Felder, Register, Angaben …)? */
 const nichtsNeu = (p: TypPlan, berechnetNeu: Map<string, string | null>, wahl: AnlegeLauf['typWahl']) =>
-  !p.aenderungen?.some((a) => schreibt(a, wahl.ersetzen)) &&
-  !p.entfaellt?.some((e) => wahl.behalten.has(e.teil) || schreibt(e, wahl.ersetzen)) &&
+  !aendertVorhandenes(p, wahl) &&
   !p.neueFelder.length &&
   !p.neueRegister.length &&
   !p.erkennung?.length &&
