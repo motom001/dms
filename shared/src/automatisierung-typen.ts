@@ -52,6 +52,20 @@ export interface DannVerknuepft {
   werte: Record<string, unknown>;
   nurWenn?: NurWenn;
 }
+/**
+ * Dann-Karte „Auskunftsanfrage melden“ (#669): `melden` legt für die Person im Verweisfeld `person` die Antwortfrist
+ * (Eingang + 1 Monat) als Aufgabe für die Administratoren an – wie „Anfrage eingegangen am“ in der Werkbank;
+ * `zurueckziehen` erledigt sie wieder, solange noch keine Auskunft erstellt ist. `eingang`: Datumsfeld (leer = heute),
+ * `kanal`: Feld, dessen Wert in der Aufgabe steht.
+ */
+export interface DannAuskunft {
+  id: string;
+  art: 'auskunft';
+  was: 'melden' | 'zurueckziehen';
+  person: string;
+  eingang?: string | null;
+  kanal?: string | null;
+}
 /** „An“ der E-Mail: wie bei Aufgaben, dazu beliebige Adressen; `feld` auch ein Textfeld mit Format E-Mail. */
 export type MailEmpfaenger = Empfaenger | { art: 'adresse'; adresse: string };
 /** Dann-Karte „E-Mail senden“ (nur Text). */
@@ -138,6 +152,8 @@ export type DannKarte =
    * Zieltyps (fest oder mit Platzhaltern wie bei `feld`), `nurWenn` wann überschrieben wird (automatisierung-verknuepft.ts).
    */
   | DannVerknuepft
+  /** Auskunftsanfrage melden bzw. zurückziehen (#669, automatisierung-auskunft.ts). */
+  | DannAuskunft
   /** Aufgabe (mit Fälligkeit in Tagen) oder Benachrichtigung an Personen, Rollen oder ein Feld (#676). */
   | { id: string; art: 'aufgabe'; empfaenger: Empfaenger[]; text: string; als: 'aufgabe' | 'benachrichtigung'; faellig?: number | null }
   /** Tägliche Zusammenfassung der offenen Aufgaben an den Benutzer des Laufs senden (#678; Zeitplan „für jeden Benutzer“). */

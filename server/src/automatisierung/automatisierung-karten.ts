@@ -12,6 +12,8 @@ import { t } from '../sprache/sprache';
 import './automatisierung-aussen';
 // Feld in verknüpfter Mappe setzen (#1557).
 import './automatisierung-verknuepft';
+// Auskunftsanfrage melden bzw. zurückziehen (#669).
+import './automatisierung-auskunft';
 
 /**
  * Dann-Karten der Automatisierungen, Stufe 1 (#676).

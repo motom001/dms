@@ -19,6 +19,21 @@ import { istBetriebWenn } from '../../../../shared/src/ereignisse';
 import { zeitpunktText, alsText, istStufe } from './hilfen';
 import { postKennung, postVorlageNeu } from '../../../../shared/src/postfelder';
 import { darfBereich } from '../../../../shared/src/verwaltungsrecht';
+import { istAnfrageZustand } from '../../../../shared/src/auskunft';
+
+/**
+ * Platzhalter aus dem Ereignis: Aufruf von außen (#679) mit Zeitpunkt und Parametern – nur Text, nie als Feld oder Code
+ * (Ersetzen in einem Durchgang); Zustand einer Auskunft (#669) nur als Text des Zustands.
+ */
+function ausDemEreignis(art: string | undefined, daten: Record<string, unknown>, fest: Record<string, string>) {
+  if (art === 'aufruf') {
+    fest.zeitpunkt = zeitpunktText(daten.zeitpunkt);
+    const p = daten.parameter && typeof daten.parameter === 'object' ? (daten.parameter as Record<string, unknown>) : {};
+    for (const [k, w] of Object.entries(p)) if (typeof w === 'string' && !Object.hasOwn(fest, k)) fest[k] = w;
+  }
+  if (art === 'auskunft.zustand')
+    fest.auskunft_zustand = istAnfrageZustand(daten.zustand) ? t.frei(`automatisierung.platzhalter.zustand.${daten.zustand}`) : '';
+}
 
 /** Und-Karten und Platzhalter. */
 export abstract class AutomatisierungFuellen extends AutomatisierungUebernehmen {
@@ -151,12 +166,7 @@ export abstract class AutomatisierungFuellen extends AutomatisierungUebernehmen 
         fest[k] = w.wert;
         if (w.verdeckt) verdeckt.add(k);
       }
-    // Aufruf von außen (#679): Zeitpunkt und die Parameter – nur Text, nie als Feld oder Code (Ersetzen in einem Durchgang).
-    if (c.art === 'aufruf') {
-      fest.zeitpunkt = zeitpunktText(daten.zeitpunkt);
-      const p = daten.parameter && typeof daten.parameter === 'object' ? (daten.parameter as Record<string, unknown>) : {};
-      for (const [k, w] of Object.entries(p)) if (typeof w === 'string' && !Object.hasOwn(fest, k)) fest[k] = w;
-    }
+    ausDemEreignis(c.art, daten, fest);
     let verborgen = 0;
     // Post (#1042): {absender} und {fuer} gelten bis 1.0.0 als {von} und {an} (uebergaenge.ts).
     const alias = typ?.system === 'post';

@@ -440,6 +440,8 @@
   "dienst.das-passwort-fuer-die": "The password for the ZIP file needs at least {AUSKUNFT_PASSWORT_MIN} characters.",
   "dienst.auskunft-nach-art-15": "Access request under Art. 15 GDPR created: {mappen} {wert}, {dokumente} {wert2}",
   "dienst.auskunft-nach-art-15-2": "Access request under Art. 15 GDPR to {wert} until {datumText} (request of {datumText2})",
+  "dienst.auskunft-kanal": " – received via: {kanal}",
+  "dienst.auskunft-zurueckgezogen": "Request withdrawn: {text}",
   "dienst.auskunft-heruntergeladen": "Access request downloaded",
   "dienst.auskunft-geloescht": "Access request deleted",
   "dienst.der-e-mail-versand-2": "Email sending is not set up (Workbench → Email and address). Use the download link or pass the file on yourself.",

@@ -50,6 +50,9 @@ export const EREIGNISKATALOG = {
   'mappe.geloescht_verknuepft': { gruppe: 'mappe', felder: ['mappe', 'typ', 'vorgang', 'start'] },
   'mappe.endgueltig_geloescht': { gruppe: 'mappe', felder: ['mappe', 'typ'] },
   'mappe.wiederhergestellt': { gruppe: 'mappe', felder: ['mappe', 'typ'], paket: true, mappentyp: true },
+  // #669: Zustand einer Auskunft (Art. 15 DSGVO) geändert – an der Mappe, die die Anfrage gemeldet hat (Dann-Karte
+  // „Auskunftsanfrage melden“). person = Mappe der betroffenen Person, zustand siehe ANFRAGE_ZUSTAENDE (shared/src/auskunft.ts).
+  'auskunft.zustand': { gruppe: 'mappe', felder: ['mappe', 'typ', 'person', 'zustand', 'auskunft'], mappentyp: true },
   // Zeit
   'frist.erreicht': { gruppe: 'zeit', felder: ['mappe', 'typ', 'feld', 'datum', 'zeitpunkt', 'empfaenger'], paket: true, mappentyp: true },
   // Für Personen

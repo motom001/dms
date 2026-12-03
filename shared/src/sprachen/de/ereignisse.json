@@ -17,6 +17,8 @@
   "text.mappe.endgueltig-geloescht": "Eine Mappe ist endgültig gelöscht (Papierkorb geleert oder ohne Papierkorb).",
   "name.mappe.wiederhergestellt": "Mappe wiederhergestellt",
   "text.mappe.wiederhergestellt": "Eine Mappe ist aus dem Papierkorb zurück.",
+  "name.auskunft.zustand": "Zustand einer Auskunft geändert",
+  "text.auskunft.zustand": "Eine Auskunft nach Art. 15 DSGVO, die diese Mappe angefragt hat (Karte „Auskunftsanfrage melden“), ist weiter: angefragt, erstellt, zugestellt, abgerufen, gelöscht, erledigt oder zurückgezogen. Platzhalter {auskunft_zustand}. Nur der Zustand, nie Inhalte.",
   "name.frist.erreicht": "Frist erreicht",
   "text.frist.erreicht": "Ein Datumsfeld mit Erinnerung ist erreicht: zum Erinnerungszeitpunkt (Vorlauf) und am Tag selbst – je Zeitpunkt einmal.",
   "name.aufgabe.neu": "Etwas ist zu erledigen",

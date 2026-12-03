@@ -1,6 +1,7 @@
 import { feldLabel, optionText } from '../../../../shared/src/beschriftung';
 import {
   AUTOMATISIERUNG_GRENZEN,
+  auskunftKurz,
   paketKarteLeer,
   verknuepftKurz,
   zielHost,
@@ -19,6 +20,7 @@ import { RollenWahl } from '../RollenWahl';
 import { grundArt, neueId, ohneMappeWenn, PAKET_KARTE } from './hilfen';
 import { EmpfaengerWahl, empfaengerName } from './und';
 import { VerknuepftKarte } from './verknuepft';
+import { AuskunftKarte } from './auskunft';
 
 /**
  * Dann- und Sonst-Karten einer Automatisierung (#675, #677, #678; #1279 aus Automatisierungen.tsx gezogen): neue Karten,
@@ -37,6 +39,8 @@ export function neueDann(art: string, w?: WennKarte, k?: Kontextdaten): DannKart
   if (grundArt(art) === 'paket') return neuePaketKarte(art, k);
   if (art === 'feld') return { id: neueId(), art: 'feld', werte: {} };
   if (art === 'feld_verknuepft') return { id: neueId(), art: 'feld_verknuepft', ueber: '', werte: {} };
+  if (art === 'auskunft')
+    return { id: neueId(), art: 'auskunft', was: w?.art === 'mappe.geloescht' ? 'zurueckziehen' : 'melden', person: '' };
   if (art === 'zusammenfassung' || art === 'favoriten' || art === 'sicherung') return { id: neueId(), art };
   // Nach außen (#671): Adresse vorbelegt mit dem ersten freigegebenen Ziel; Inhalt „nur Meldung“.
   if (art === 'url')
@@ -65,6 +69,7 @@ export function dannKurz(k: DannKarte, typ: Mappentyp | null, kx: Kontextdaten):
   if (k.art === 'email')
     return `${k.betreff || '?'} → ${k.an.map((e) => (e.art === 'adresse' ? e.adresse : empfaengerName(e, typ, kx))).join(', ') || '?'}`;
   if (k.art === 'feld_verknuepft') return verknuepftKurz(k, typ, kx.typen);
+  if (k.art === 'auskunft') return auskunftKurz(k, typ);
   if (k.art === 'feld')
     return Object.entries(k.werte)
       .map(([key, v]) => `${typ?.felder.find((f) => f.key === key)?.label ?? key} = ${String(v ?? '')}`)
@@ -333,6 +338,7 @@ export function DannEditor({
   if (karte.art === 'anmeldeschutz') return <AnmeldeschutzKarte karte={karte} setze={setze} />;
   if (karte.art === 'feld') return <FeldKarte karte={karte} typ={typ} wenn={wenn} setze={setze} />;
   if (karte.art === 'feld_verknuepft') return <VerknuepftKarte karte={karte} typ={typ} wenn={wenn} k={k} setze={setze} />;
+  if (karte.art === 'auskunft') return <AuskunftKarte karte={karte} typ={typ} setze={setze} />;
   return <AufgabeKarte karte={karte} typ={typ} wenn={wenn} k={k} setze={setze} />;
 }
 
