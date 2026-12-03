@@ -204,6 +204,7 @@ Ablago opens help from the [built-in manual](technik.md#hilfe-ohne-internet): it
 - Online there is only the **current** edition of the manual. If you have not installed the newest version, it may already describe something newer.
 - **Open built-in manual** next to the switch always opens the built-in manual, even without internet. Clicking on inside it stays in the built-in manual.
 - The setting does not apply in the setup assistant or on the emergency pages.
+- In the [setup file](einrichtungsdatei.md) the switch is called `optionales.hilfe-online` – handy when you set up several Ablagos the same way.
 
 !!! note "Password encrypted"
     Ablago stores the SMTP password encrypted; you create the key for this once under **Workbench → [Encryption](verschluesselung.md)**. As long as there is none, no password can be saved. The password is never returned to the interface. Still, best use a password of its own just for sending, for instance an app password from your mail provider.

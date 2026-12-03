@@ -135,6 +135,8 @@ export interface Einrichtungsplan {
      * (`nutzung`); ältere Dateien ohne `nutzung` setzen es hier direkt.
      */
     beruflich?: boolean;
+    /** „Hilfe online öffnen“ (#1560, #1783); fehlt = aus, wie in der Werkbank. */
+    hilfeOnline?: boolean;
   };
   /** „Wofür nutzt du Ablago?“ (#1045); fehlt = noch nicht beantwortet (ältere Datei), der Assistent fragt. */
   nutzung?: Nutzung;

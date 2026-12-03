@@ -183,6 +183,26 @@ describe('Konfigurationsdatei: Nutzung und eigene Organisation (#1045)', () => {
     );
   });
 
+  it('„Hilfe online öffnen“ (#1783): hin und zurück mit Kommentar zur IP-Adresse, fehlt = aus, nur ja/nein', () => {
+    const kopf = 'ablago-einrichtung: 1\nablage: X\nkonto: { email: a@example.org }\n';
+    const plan: Einrichtungsplan = { ...BEISPIEL, optional: { ...BEISPIEL.optional, hilfeOnline: true } };
+    const text = schreibeEinrichtungsdatei(plan);
+    assert.match(text, /^ {2}# Hilfe online öffnen .*IP-Adresse\.\n {2}hilfe-online: true$/m);
+    const gelesen = liesEinrichtungsdatei(text);
+    assert.deepEqual(gelesen.fehler, []);
+    assert.equal(gelesen.plan!.optional.hilfeOnline, true);
+    assert.equal(schreibeEinrichtungsdatei(gelesen.plan!), text, 'Speichern und Laden ergeben dieselbe Datei');
+    assert.doesNotMatch(schreibeEinrichtungsdatei(BEISPIEL), /hilfe-online/, 'aus = steht nicht in der Datei');
+    assert.equal(planAusEingabe(plan).optional.hilfeOnline, true, 'von der Oberfläche zum Speichern übernommen');
+    assert.equal(planAusEingabe({ ...plan, optional: { ...plan.optional, hilfeOnline: 'ja' } }).optional.hilfeOnline, undefined);
+    assert.equal(liesEinrichtungsdatei(kopf).plan!.optional.hilfeOnline, undefined, 'fehlt = aus');
+    assert.equal(liesEinrichtungsdatei(`${kopf}optionales:\n  hilfe-online: false\n`).plan!.optional.hilfeOnline, undefined);
+    assert.deepEqual(
+      fehlerVon(`${kopf}optionales:\n  hilfe-online: ja\n`).map((x) => x.feld),
+      ['optionales.hilfe-online'],
+    );
+  });
+
   it('Widersprüche und fehlende Angaben mit Zeile und Feld', () => {
     const kopf = 'ablago-einrichtung: 1\nablage: X\nkonto: { email: a@example.org }\n';
     const f1 = fehlerVon(`${kopf}nutzung: privat\noptionales:\n  beruflich: true\n`);

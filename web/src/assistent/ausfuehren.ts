@@ -73,6 +73,11 @@ const AUSFUEHREN: Record<Stufe, () => Promise<string | void | 'ausgelassen'>> = 
     if (!b) return 'ausgelassen';
     await werkbankApi.regionSetzen({ bundesland: b as never });
   },
+  // „Hilfe online öffnen“ (#1783): nur aus der Konfigurationsdatei; aus ist die Vorgabe, dann nichts zu tun.
+  async hilfe() {
+    if (!holeStand().sammlung.optional.hilfeOnline) return 'ausgelassen';
+    await betriebApi.hilfeOnlineSpeichern(true);
+  },
   // Merkmal „beruflich genutzt“ (#1032) aus dem Schritt „Nutzung“ (#1045), danach die Stufe der Werkbank (#987) – die
   // gewählte oder die Vorgabe zur Nutzung.
   async nutzung() {

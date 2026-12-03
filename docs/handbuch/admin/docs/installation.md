@@ -204,6 +204,7 @@ Ablago öffnet die Hilfe aus dem [eingebauten Handbuch](technik.md#hilfe-ohne-in
 - Online gibt es nur die **aktuelle** Fassung des Handbuchs. Hast du nicht die neueste Version installiert, kann dort schon etwas Neueres stehen.
 - **Eingebautes Handbuch öffnen** neben dem Schalter öffnet immer das eingebaute Handbuch, auch ohne Internet. Wer darin weiterklickt, bleibt im eingebauten Handbuch.
 - Im Einrichtungsassistenten und auf den Notfallseiten gilt die Einstellung nicht.
+- In der [Einrichtungsdatei](einrichtungsdatei.md) heißt der Schalter `optionales.hilfe-online` – praktisch, wenn du mehrere Ablagos gleich einrichtest.
 
 !!! note "Passwort verschlüsselt"
     Das SMTP-Passwort speichert Ablago verschlüsselt; den Schlüssel dazu erzeugst du einmal unter **Werkbank → [Verschlüsselung](verschluesselung.md)**. Solange es keinen gibt, lässt sich kein Passwort speichern. Das Passwort wird nie an die Oberfläche zurückgegeben. Nimm trotzdem am besten ein eigenes Passwort nur für den Versand, etwa ein App-Passwort deines Mailanbieters.

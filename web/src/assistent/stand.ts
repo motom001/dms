@@ -51,6 +51,7 @@ export const STUFEN = [
   'schluessel',
   'adresse',
   'region',
+  'hilfe',
   'nutzung',
   'darf',
   'mail',
@@ -100,6 +101,8 @@ export interface Sammlung {
     beispiele: boolean;
     mail: MailSammlung | null;
     beruflich?: boolean;
+    /** „Hilfe online öffnen“ (#1783): nur aus der Konfigurationsdatei, steht in der Zusammenfassung; gesetzt bei „Jetzt einrichten“. */
+    hilfeOnline?: boolean;
     notfallkontakte?: NotfallkontaktEingabe[];
     beispielablage?: boolean;
   };
@@ -262,6 +265,7 @@ export function planAus(s: Sammlung, db: PlanDatenbank | null = s.datenbank): Ei
       // Eine Frage nach Beispielen (#1592): „Mit einer Beispiel-Ablage starten?“.
       beispiele: !!s.optional.beispielablage,
       ...(s.optional.beruflich ? { beruflich: true } : {}),
+      ...(s.optional.hilfeOnline ? { hilfeOnline: true } : {}),
       mail: m
         ? {
             aktiv: m.aktiv,
@@ -316,6 +320,7 @@ export function sammlungAus(p: Einrichtungsplan, hinweise: string[]): Sammlung {
       beispiele: false,
       ...(mitBeispielen(p) ? { beispielablage: true } : {}),
       ...(p.optional.beruflich ? { beruflich: true } : {}),
+      ...(p.optional.hilfeOnline ? { hilfeOnline: true } : {}),
       mail: m
         ? {
             aktiv: m.aktiv,
