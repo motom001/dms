@@ -214,6 +214,8 @@ describe('PDF bearbeiten (#335)', () => {
 
   it('Ereignisse (#404): teilen, zusammenfügen und Post teilen melden jedes neue Dokument – nicht die eigenen eines Pakets', async () => {
     const { d, m, doc } = await aufbau(false);
+    // Erst das Hochladen aus dem Aufbau fertig verteilen – sonst läuft es noch und trifft schon das Paket unten.
+    await d.ereignisse.verteile();
     await d.kern.repo.speicherePaket({
       id: 'ocr',
       name: 'OCR',
