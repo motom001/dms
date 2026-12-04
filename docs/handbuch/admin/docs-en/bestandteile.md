@@ -45,7 +45,7 @@ In SPDX the dependencies are `DEPENDS_ON` relationships (level-1 tools as `DEV_D
 | npm (Oberfläche) (web interface) | Build of the web interface (Vite) | React, qrcode – bundled into one file in the image, so invisible to Trivy |
 | Schrift, Oberfläche (fonts, interface) | Repository | Noto Sans and Noto Sans Mono (Ablago's own PDFs), Lucide (icons) |
 | Handbuch (manual) | Repository | Texts and images of the offline manual, Material for MkDocs |
-| npm (Werkzeug) (tool) | `package-lock.json`, `web/rauchtest/package-lock.json` | TypeScript, Vite, ESLint, Playwright – development and test only, not in the image |
+| npm (Werkzeug) (tool) | `package-lock.json`, `web/rauchtest/package-lock.json` | TypeScript, Vite, OXLint, Playwright – development and test only, not in the image |
 
 Two limits:
 

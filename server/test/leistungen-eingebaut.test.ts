@@ -61,7 +61,7 @@ describe('Eingebaute Anbieter (#1570)', () => {
       datei: { inhalt: await lies('rechnung.xml'), mime: 'application/xml', name: 'rechnung.xml' },
     });
     assert.deepEqual(r.daten.steuern, [{ satz: 19, ust: 41.8 }]);
-    assert.equal((r.intern?.er as { nummer: string }).nummer, 'R-2026-0815');
+    assert.equal((r.intern!.er as { nummer: string }).nummer, 'R-2026-0815');
   });
 
   it('außerhalb der Meldung: „kein Anbieter“ mit Grund und Katalog-Adresse; Dateityp ebenso', async () => {

@@ -94,7 +94,7 @@ describe('Dann-Karte „Feld ändern“ (#676)', () => {
     assert.match(String(neu.bemerkung), /^Geprüft: Strom am \d{2}\.\d{2}\.\d{4}$/);
     assert.equal(neu.kuendbar_bis, '2031-09-30', 'nicht gewählte Felder bleiben');
     const h = (await d.mappenHistorie.historie(m.id)).find((x) => x.art === 'geaendert');
-    assert.equal((h?.daten as { automatisierung?: { name: string } }).automatisierung?.name, 'Erledigt');
+    assert.equal((h!.daten as { automatisierung?: { name: string } }).automatisierung?.name, 'Erledigt');
     const laeufe = await motor.laeufe(a.id);
     assert.deepEqual(
       laeufe.filter((l) => !l.test).map((l) => l.zustand),

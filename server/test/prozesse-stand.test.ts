@@ -92,7 +92,7 @@ describe('Stand der Läufe im Leiter, aus jedem Prozess (#1341)', () => {
         for (const nr of [1, 2]) {
           const a = await rufe(nr, 'GET', '/anbindung');
           assert.equal(a?.neustartNoetig, true, `Neustart nötig in Prozess ${nr}`);
-          assert.equal((a?.anbindung as { host: string }).host, 'db-neu');
+          assert.equal((a!.anbindung as { host: string }).host, 'db-neu');
         }
       } finally {
         p.kill('SIGTERM');

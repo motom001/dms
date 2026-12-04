@@ -170,7 +170,7 @@ describe('Schriften der eigenen PDFs (#826)', () => {
     const e = protokoll.eintraege({ seit, stufe: 'warn' }).filter((x) => x.modul === 'dokumente' && /Schrift/.test(x.text));
     assert.equal(e.length, 1, 'genau ein Hinweis');
     assert.equal(e[0].daten?.vorgang, 'briefPdf');
-    assert.ok((e[0].daten?.zeichen as string[]).includes('U+4F60'), JSON.stringify(e[0].daten));
+    assert.ok((e[0].daten!.zeichen as string[]).includes('U+4F60'), JSON.stringify(e[0].daten));
   });
 
   it('alle Erzeuger: Stempel, Textdokument, Export, Aufkleber und Textebene beim Schwärzen', { skip: ohnePoppler }, async () => {

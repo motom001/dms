@@ -1,18 +1,23 @@
 /**
- * Eigene ESLint-Regeln `ablago/knopf-farben` (#1210): keine Farbklassen über `className` am Baustein Knopf; `ablago/bausteine`
+ * Eigene Lint-Regeln (JS-Plugin für OXLint, #1844): `ablago/knopf-farben` (#1210): keine Farbklassen über `className` am Baustein Knopf; `ablago/bausteine`
  * (#968, #1215): unsichtbare Eingaben ohne Feldrahmen; Links und andere Elemente mit Knopf-Klasse (#1269).
- * Aufruf: `node --test .github/werkzeuge/eslint-ablago.test.mjs` (CI-Job „pruefen“, Schritt ESLint).
+ * `ablago/handler-laenge` (#960) und `ablago/ausnahme-begruenden` (#1844).
+ * Aufruf: `node --test .github/werkzeuge/lint-ablago.test.mjs` (CI-Job „stil“, Schritt Lint).
  */
-import { test } from 'node:test';
-import { RuleTester } from 'eslint';
-import ablago from './eslint-ablago.mjs';
+import { describe, it } from 'node:test';
+import { RuleTester } from 'oxlint/plugins-dev';
+import ablago from './lint-ablago.mjs';
+
+RuleTester.describe = describe;
+RuleTester.it = it;
 
 const pruefer = new RuleTester({
-  languageOptions: { ecmaVersion: 2022, sourceType: 'module', parserOptions: { ecmaFeatures: { jsx: true } } },
+  eslintCompat: true,
+  languageOptions: { sourceType: 'module', parserOptions: { lang: 'jsx' } },
 });
 const fehler = (klasse) => ({ messageId: 'farbe', data: { klasse } });
 
-test('ablago/knopf-farben: Farbe nur über die Art', () => {
+describe('ablago/knopf-farben: Farbe nur über die Art', () => {
   pruefer.run('knopf-farben', ablago.rules['knopf-farben'], {
     valid: [
       '<Knopf art="haupt">Speichern</Knopf>',
@@ -36,7 +41,7 @@ test('ablago/knopf-farben: Farbe nur über die Art', () => {
   });
 });
 
-test('ablago/bausteine: unsichtbare Eingaben brauchen keinen Feldrahmen (#1215)', () => {
+describe('ablago/bausteine: unsichtbare Eingaben brauchen keinen Feldrahmen (#1215)', () => {
   pruefer.run('bausteine', ablago.rules.bausteine, {
     valid: [
       '<input type="hidden" value="x" />',
@@ -54,7 +59,7 @@ test('ablago/bausteine: unsichtbare Eingaben brauchen keinen Feldrahmen (#1215)'
   });
 });
 
-test('ablago/bausteine: Links und andere Elemente mit Knopf-Klasse (#1269)', () => {
+describe('ablago/bausteine: Links und andere Elemente mit Knopf-Klasse (#1269)', () => {
   const klasse = (name, k) => ({ messageId: 'klasse', data: { name, klasse: k } });
   pruefer.run('bausteine', ablago.rules.bausteine, {
     valid: [
@@ -74,7 +79,7 @@ test('ablago/bausteine: Links und andere Elemente mit Knopf-Klasse (#1269)', () 
   });
 });
 
-test('ablago/gemerkte-formate: Formate gemerkt statt je Aufruf neu (#1335)', () => {
+describe('ablago/gemerkte-formate: Formate gemerkt statt je Aufruf neu (#1335)', () => {
   pruefer.run('gemerkte-formate', ablago.rules['gemerkte-formate'], {
     valid: [
       // Ohne Optionen merkt sich V8 das Format selbst.
@@ -99,7 +104,7 @@ test('ablago/gemerkte-formate: Formate gemerkt statt je Aufruf neu (#1335)', () 
   });
 });
 
-test('ablago/fehler-nicht-verschlucken: kein leerer Fehlerbehandler (#1782)', () => {
+describe('ablago/fehler-nicht-verschlucken: kein leerer Fehlerbehandler (#1782)', () => {
   const leer = { messageId: 'leer' };
   pruefer.run('fehler-nicht-verschlucken', ablago.rules['fehler-nicht-verschlucken'], {
     valid: [
@@ -116,6 +121,44 @@ test('ablago/fehler-nicht-verschlucken: kein leerer Fehlerbehandler (#1782)', ()
       { code: 'p.catch(() => null)', errors: [leer] },
       { code: 'p.catch(function () {})', errors: [leer] },
       { code: 'p.then(ok, () => {})', errors: [leer] },
+    ],
+  });
+});
+
+describe('ablago/handler-laenge: jeder Handler für sich, die Registrierfunktion zählt nicht (#960)', () => {
+  const zeilen = (n) => Array.from({ length: n }, (_, i) => `  x(${i});`).join('\n');
+  const lang = { messageId: 'lang' };
+  pruefer.run('handler-laenge', ablago.rules['handler-laenge'], {
+    valid: [
+      { code: `export function routen(app) {\n${zeilen(6)}\n}`, options: [{ max: 3 }] },
+      { code: `export const routen = (app) => {\n  app.get('/', () => {\n    a();\n  });\n${zeilen(4)}\n};`, options: [{ max: 3 }] },
+      // Leerzeilen und Kommentarzeilen zählen nicht mit.
+      {
+        code: 'function h() {\n\n  // Erklärung\n  /* noch eine */\n  a(); // dahinter zählt\n}',
+        options: [{ max: 3, skipBlankLines: true, skipComments: true }],
+      },
+    ],
+    invalid: [
+      { code: `export function routen(app) {\n  app.get('/', () => {\n${zeilen(3)}\n  });\n}`, options: [{ max: 3 }], errors: [lang] },
+      { code: `function hilfe() {\n${zeilen(2)}\n}`, options: [{ max: 3 }], errors: [lang] },
+      { code: `const o = { m() {\n${zeilen(2)}\n} };`, options: [{ max: 3 }], errors: [lang] },
+    ],
+  });
+});
+
+describe('ablago/ausnahme-begruenden: Regel und Grund (#1844)', () => {
+  pruefer.run('ausnahme-begruenden', ablago.rules['ausnahme-begruenden'], {
+    valid: [
+      '// eslint-disable-next-line no-control-regex -- Steuerzeichen absichtlich\n/\\x00/;',
+      '/* eslint-disable max-lines -- erzeugte Tabelle */\nx();\n/* eslint-enable max-lines */',
+      '// oxlint-disable-next-line no-debugger, no-console -- Grund\nx();',
+      '// Ein Kommentar über eslint-disable ist keine Ausnahme.\nx();',
+    ],
+    invalid: [
+      { code: '// eslint-disable-next-line no-debugger\nx();', errors: [{ messageId: 'grund' }] },
+      { code: '/* eslint-disable */\nx();', errors: [{ messageId: 'regel' }] },
+      { code: '// eslint-disable-line -- Grund ohne Regel\nx();', errors: [{ messageId: 'regel' }] },
+      { code: 'x(); // oxlint-disable-line no-debugger --', errors: [{ messageId: 'grund' }] },
     ],
   });
 });

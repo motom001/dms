@@ -45,7 +45,7 @@ In SPDX stehen die Abhängigkeiten als Beziehungen `DEPENDS_ON` (Werkzeuge der E
 | npm (Oberfläche) | Bau der Oberfläche (Vite) | React, qrcode – im Image zu einer Datei gebündelt, daher für Trivy unsichtbar |
 | Schrift, Oberfläche | Repository | Noto Sans und Noto Sans Mono (eigene PDFs), Lucide (Symbole) |
 | Handbuch | Repository | Texte und Bilder des Offline-Handbuchs, Material for MkDocs |
-| npm (Werkzeug) | `package-lock.json`, `web/rauchtest/package-lock.json` | TypeScript, Vite, ESLint, Playwright – nur Entwicklung und Test, nicht im Image |
+| npm (Werkzeug) | `package-lock.json`, `web/rauchtest/package-lock.json` | TypeScript, Vite, OXLint, Playwright – nur Entwicklung und Test, nicht im Image |
 
 Zwei Grenzen:
 

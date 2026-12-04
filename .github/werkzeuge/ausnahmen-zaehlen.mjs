@@ -4,20 +4,21 @@
  *
  * `node .github/werkzeuge/ausnahmen-zaehlen.mjs [basis]` vergleicht die Zahl der Einträge mit dem Stand der Basis
  * (im Pull Request dessen Basis, sonst `git merge-base origin/main HEAD`):
- * - eslint-suppressions.json: Summe der `count` über alle Dateien und Regeln,
+ * - lint-bestand.json (OXLint, bis #1844 eslint-suppressions.json): Summe der `count` über alle Dateien und Regeln,
  * - .dependency-cruiser-known-violations.json: Zahl der bekannten Verstöße,
  * - knip-bestand.json: Zahl der ungenutzten Exporte und Typen von heute (#1286, Namen je Datei).
  * Steigt eine der beiden Zahlen, schlägt der Aufruf fehl. Zieht Code in eine andere Datei um, dürfen die Einträge
  * mitwandern – solange die Summe gleich bleibt oder sinkt. Gibt es die Datei in der Basis noch nicht, gilt der
- * jetzige Stand als Ausgangspunkt.
+ * jetzige Stand als Ausgangspunkt – außer beim Lint-Bestand: Fehlt lint-bestand.json in der Basis, gilt deren
+ * eslint-suppressions.json (Wechsel auf OXLint, #1844).
  *
- * Geänderte Grenze (#1280): Wer den Wert einer Regel in eslint.config.js ändert (etwa die Längen ×1,75 mit dem
- * Formatierer), friert ihren Bestand ebenso neu ein. Geändert heißt: Die Zeilen, die die Regel (`'regel'`) nennen,
+ * Geänderte Grenze (#1280): Wer den Wert einer Regel in oxlint.config.ts (vorher eslint.config.js) ändert (etwa die
+ * Längen ×1,75 mit dem Formatierer), friert ihren Bestand ebenso neu ein. Geändert heißt: Die Zeilen, die die Regel (`'regel'`) nennen,
  * unterscheiden sich ohne Kommentare und Leerraum von denen der Basis – die Änderung steht so im Pull Request.
  *
- * Neue Regel (#968): Wer eine Regel neu einführt und ihren Bestand einfriert (`eslint --suppress-rule <regel> .`),
+ * Neue Regel (#968): Wer eine Regel neu einführt und ihren Bestand einfriert (`npm run lint:umtragen`),
  * lässt die Summe steigen, ohne dass Code schlechter wird. Eine Regel gilt als neu, wenn sie in der Basis keinen
- * Eintrag hat **und** ihr Name (`'regel'`) in eslint.config.js neu dazukommt – so ist sie im Pull Request sichtbar,
+ * Eintrag hat **und** ihr Name (`'regel'`) in oxlint.config.ts neu dazukommt – so ist sie im Pull Request sichtbar,
  * und eine längst eingeschaltete Regel ohne Bestand (etwa aus `recommended`) kann nicht still eingefroren werden.
  * Ihr Bestand zählt nicht zur Summe und steht als „neu“ (Ausgangspunkt) daneben; ab dem nächsten Stand gilt er mit.
  */
@@ -25,13 +26,16 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { zaehleKnip } from './knip-pruefen.mjs';
 
+const KONFIG_BESTAND = 'lint-bestand.json';
+const KONFIG = 'oxlint.config.ts';
+
 export const LISTEN = [
-  { datei: 'eslint-suppressions.json', name: 'ESLint-Bestand', zaehle: zaehleEslint },
+  { datei: 'lint-bestand.json', vorher: 'eslint-suppressions.json', name: 'Lint-Bestand', zaehle: zaehleEslint },
   { datei: '.dependency-cruiser-known-violations.json', name: 'Bestand dependency-cruiser', zaehle: (j) => j.length },
   { datei: 'knip-bestand.json', name: 'Bestand knip', zaehle: zaehleKnip },
 ];
 
-/** Summe der Einträge in eslint-suppressions.json, gesamt und je Regel. */
+/** Summe der Einträge in lint-bestand.json (Format wie eslint-suppressions.json), gesamt und je Regel. */
 export function zaehleEslint(j) {
   return Object.values(j).reduce((s, regeln) => s + Object.values(regeln).reduce((t, r) => t + (r.count ?? 0), 0), 0);
 }
@@ -43,15 +47,15 @@ export function jeRegel(j) {
 }
 
 /**
- * Regeln, die dieser Stand neu einführt: ohne Eintrag in der Basis, ihr Name neu in eslint.config.js.
- * @param vorherJ Bestand der Basis, jetztJ jetziger Bestand, konfigVorher/konfigJetzt Text von eslint.config.js
+ * Regeln, die dieser Stand neu einführt: ohne Eintrag in der Basis, ihr Name neu in oxlint.config.ts.
+ * @param vorherJ Bestand der Basis, jetztJ jetziger Bestand, konfigVorher/konfigJetzt Text von oxlint.config.ts
  */
 export function neueRegeln(vorherJ, jetztJ, konfigVorher, konfigJetzt) {
   const bisher = jeRegel(vorherJ ?? {});
   return Object.keys(jeRegel(jetztJ)).filter((r) => !(r in bisher) && konfigJetzt.includes(`'${r}'`) && !konfigVorher.includes(`'${r}'`));
 }
 
-/** Zeilen von eslint.config.js, die die Regel nennen – ohne Kommentare und Leerraum. */
+/** Zeilen von oxlint.config.ts, die die Regel nennen – ohne Kommentare und Leerraum. */
 function nennungen(konfig, regel) {
   return konfig
     .split('\n')
@@ -61,8 +65,8 @@ function nennungen(konfig, regel) {
 }
 
 /**
- * Regeln mit Bestand in der Basis, deren Wert in eslint.config.js geändert ist (#1280): Ihr Bestand gilt neu.
- * @param vorherJ Bestand der Basis, jetztJ jetziger Bestand, konfigVorher/konfigJetzt Text von eslint.config.js
+ * Regeln mit Bestand in der Basis, deren Wert in oxlint.config.ts geändert ist (#1280): Ihr Bestand gilt neu.
+ * @param vorherJ Bestand der Basis, jetztJ jetziger Bestand, konfigVorher/konfigJetzt Text von oxlint.config.ts
  */
 export function geaenderteRegeln(vorherJ, jetztJ, konfigVorher, konfigJetzt) {
   const bisher = jeRegel(vorherJ ?? {});
@@ -107,10 +111,10 @@ function main() {
       fehler = true;
       continue;
     }
-    let vorherJ = ausBasis(basis, l.datei);
-    if (l.datei === 'eslint-suppressions.json' && vorherJ) {
-      const konfigVorher = ausBasis(basis, 'eslint.config.js', true);
-      const konfigJetzt = readFileSync('eslint.config.js', 'utf8');
+    let vorherJ = ausBasis(basis, l.datei) ?? (l.vorher ? ausBasis(basis, l.vorher) : null);
+    if (l.datei === KONFIG_BESTAND && vorherJ) {
+      const konfigVorher = ausBasis(basis, KONFIG, true) || ausBasis(basis, 'eslint.config.js', true);
+      const konfigJetzt = readFileSync(KONFIG, 'utf8');
       const neu = neueRegeln(vorherJ, jetzt, konfigVorher, konfigJetzt);
       const geaendert = geaenderteRegeln(vorherJ, jetzt, konfigVorher, konfigJetzt);
       const z = jeRegel(jetzt),
@@ -125,7 +129,7 @@ function main() {
     if (!v.ok) {
       fehler = true;
       let mehr = '';
-      if (l.datei === 'eslint-suppressions.json') {
+      if (l.datei === KONFIG_BESTAND) {
         const a = jeRegel(vorherJ),
           b = jeRegel(jetzt);
         mehr =

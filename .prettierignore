@@ -18,8 +18,8 @@ docs/messungen/
 # Lockfiles schreibt npm, nicht wir.
 **/package-lock.json
 
-# Erzeugte Dateien: Bestandslisten von ESLint, knip und dependency-cruiser.
-eslint-suppressions.json
+# Erzeugte Dateien: Bestandslisten von OXLint, knip und dependency-cruiser.
+lint-bestand.json
 knip-bestand.json
 .dependency-cruiser-known-violations.json
 

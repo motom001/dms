@@ -384,9 +384,6 @@
   "server/src/formate/schriftstueck.ts": {
     "no-control-regex": {
       "count": 1
-    },
-    "no-irregular-whitespace": {
-      "count": 2
     }
   },
   "server/src/formate/xlsx.ts": {
@@ -834,9 +831,6 @@
     },
     "no-control-regex": {
       "count": 1
-    },
-    "no-useless-assignment": {
-      "count": 1
     }
   },
   "server/src/protokoll/protokoll.ts": {
@@ -1177,11 +1171,6 @@
       "count": 1
     }
   },
-  "server/test/pakete.test.ts": {
-    "no-regex-spaces": {
-      "count": 1
-    }
-  },
   "server/test/paketvolltext.test.ts": {
     "max-params": {
       "count": 1
@@ -1200,11 +1189,6 @@
   "server/test/sprachpakete.test.ts": {
     "complexity": {
       "count": 1
-    }
-  },
-  "server/test/vollexport.test.ts": {
-    "no-irregular-whitespace": {
-      "count": 2
     }
   },
   "server/test/zwischenspeicher-termine.test.ts": {
@@ -1268,17 +1252,11 @@
   "shared/src/erkennung/abgleich.ts": {
     "complexity": {
       "count": 1
-    },
-    "no-irregular-whitespace": {
-      "count": 1
     }
   },
   "shared/src/erkennung/angaben.ts": {
     "complexity": {
       "count": 3
-    },
-    "no-irregular-whitespace": {
-      "count": 1
     },
     "no-useless-assignment": {
       "count": 1
@@ -1320,9 +1298,6 @@
   },
   "shared/src/fragen.ts": {
     "no-control-regex": {
-      "count": 1
-    },
-    "no-irregular-whitespace": {
       "count": 1
     }
   },
@@ -1431,9 +1406,6 @@
     }
   },
   "shared/src/uebernehmen.ts": {
-    "no-irregular-whitespace": {
-      "count": 2
-    },
     "no-useless-escape": {
       "count": 1
     }
@@ -1481,11 +1453,6 @@
   "web/src/ablage/Post.tsx": {
     "complexity": {
       "count": 2
-    }
-  },
-  "web/src/ablage/PostKamera.tsx": {
-    "react-hooks/exhaustive-deps": {
-      "count": 1
     }
   },
   "web/src/ablage/Startseite.tsx": {
@@ -1542,11 +1509,6 @@
       "count": 1
     },
     "max-params": {
-      "count": 1
-    }
-  },
-  "web/src/werkbank/Anmeldeschutz.tsx": {
-    "react-hooks/exhaustive-deps": {
       "count": 1
     }
   },

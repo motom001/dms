@@ -141,5 +141,5 @@ A usability review happens on request, not on a fixed schedule. Before version 1
 - Every help spot in the interface points to an existing page and an existing anchor in the handbook (`shared/src/hilfe.ts`, check `docs/handbuch/werkzeuge/hilfe-pruefen.ts`).
 - The handbooks build with `--strict`, so without dead links between them.
 - Vague time references ("coming later" etc.) are listed by `docs/handbuch/werkzeuge/zeitangaben.py`.
-- Buttons, fields and colours are checked by type checking, ESLint and smoke tests ([Principles for buttons](bausteine.md#leitsaetze)).
+- Buttons, fields and colours are checked by type checking, OXLint and smoke tests ([Principles for buttons](bausteine.md#leitsaetze)).
 - Not automatic: whether the handbook describes something that no longer exists (point 3), and whether new settings are described (point 4).

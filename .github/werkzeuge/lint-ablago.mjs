@@ -1,13 +1,12 @@
 /**
- * Eigene ESLint-Regeln für Ablago (#899). Beide verwenden eingebaute Regeln von ESLint wieder, damit Messung und
- * Meldung genau gleich bleiben – sie ändern nur, *was* gemessen wird bzw. mit welcher Stufe.
+ * Eigene Lint-Regeln für Ablago (#899), als JS-Plugin für OXLint (#1844; vorher ESLint). Die Schnittstelle ist die von
+ * ESLint – die Regeln liefen unverändert unter beiden.
  *
- * - `ablago/komplexitaet-hinweis`: dieselbe Regel wie `complexity`, aber als zweite Schwelle. Eine Regel hat in
- *   ESLint nur eine Stufe; so gilt `complexity` 20 als Fehler und zusätzlich diese Regel mit 15 als Warnung.
- * - `ablago/handler-laenge`: `max-lines-per-function` für Routendateien (`*.routen.ts`, #960). Gemessen wird jede
- *   Funktion **außer** der äußeren Registrierfunktion – das ist eine Funktion auf oberster Ebene, die exportiert
- *   wird (`export function bereichRouten(app) { app.get(…, async () => {…}) }`). Jeder Handler darin zählt für
- *   sich, ebenso nicht exportierte Hilfsfunktionen der Datei.
+ * - `ablago/handler-laenge`: Zeilen je Funktion für Routendateien (`*.routen.ts`, #960), gezählt wie
+ *   `max-lines-per-function` (ohne Leerzeilen und Kommentarzeilen). Gemessen wird jede Funktion **außer** der äußeren
+ *   Registrierfunktion – das ist eine Funktion auf oberster Ebene, die exportiert wird
+ *   (`export function bereichRouten(app) { app.get(…, async () => {…}) }`). Jeder Handler darin zählt für sich,
+ *   ebenso nicht exportierte Hilfsfunktionen der Datei.
  * - `ablago/bausteine`: rohe Bedienelemente in der Oberfläche (#968, „Neues streng“). `<button>` ist ein Fehler –
  *   dafür gibt es `Knopf`; `<input>`, `<select>` und `<textarea>` sind es, wenn sie nicht in einem Feldrahmen stehen
  *   (`Feld`, `HakenFeld`, `FeldGruppe`). Ausgenommen sind unsichtbare Eingaben (`type="hidden"`, `type="file"` – der
@@ -15,23 +14,26 @@
  *   Passwortmanager neben einem Passwortfeld, #1215) und alles unter `web/src/bausteine/` (dort entstehen die Bausteine).
  *   Seit #1269 auch jedes andere Element, das per `className` wie ein Knopf aussieht (`knopf`, `textknopf` an `<a>`,
  *   `<Link>`, `<label>`, `<span>` …): Wege und Downloads nimmt `KnopfLink` (`to` bzw. `href`), Handlungen `Knopf`.
- *   Der Bestand beim Einführen steht in `eslint-suppressions.json`; begründete Ausnahmen im Code wie sonst
+ *   Der Bestand beim Einführen steht in `lint-bestand.json`; begründete Ausnahmen im Code wie sonst
  *   (`// eslint-disable-next-line ablago/bausteine -- Suchfeld ohne sichtbare Beschriftung`).
  * - `ablago/knopf-farben`: keine Farbklassen über `className` am Baustein Knopf (#1210) – `gefahr`, `gefahr-rand`,
  *   `gruen`, `primaer` an `Knopf`, `KnopfLink` und `knopfAussehen({ className })`. Die Farbe kommt aus der Art: `haupt`
  *   (blau), `anlegen` (grün, „+ …“), `gefahr` (mit Rückfrage). Geprüft werden alle festen Texte im Wert (auch in
- *   Bedingungen und Vorlagen-Texten). Der Bestand beim Einführen steht in `eslint-suppressions.json`.
+ *   Bedingungen und Vorlagen-Texten). Der Bestand beim Einführen steht in `lint-bestand.json`.
  * - `ablago/gemerkte-formate`: auf dem Server und im gemeinsamen Code kein `toLocaleString(…, {…})` (auch
  *   `toLocaleDateString`, `toLocaleTimeString`) mit Optionen und kein `new Intl.DateTimeFormat`/`Intl.NumberFormat` (#1335).
  *   Jeder solche Aufruf baut ein neues Format; in Schleifen (Export, Titel, Auskunft) wächst so Speicher außerhalb der
  *   Halde (#970). Dafür gibt es die gemerkten Formate aus `shared/src/region.ts` (`datumsformat`, `zahlformat`,
  *   `zeitText`, `tagIn`). Ohne Optionen merkt sich V8 das Format selbst – das bleibt erlaubt. Der Bestand beim
- *   Einführen steht in `eslint-suppressions.json`; begründete Ausnahmen im Code wie sonst.
+ *   Einführen steht in `lint-bestand.json`; begründete Ausnahmen im Code wie sonst.
+ * - `ablago/fehler-nicht-verschlucken`: kein leerer Fehlerbehandler (#1782).
+ * - `ablago/ausnahme-begruenden`: Ausnahmen im Code (`eslint-disable…` bzw. `oxlint-disable…`) nennen die Regel und
+ *   einen Grund nach „--“ (`// eslint-disable-next-line regel -- Grund`). Ersetzt `require-description` und
+ *   `no-unlimited-disable` aus eslint-plugin-eslint-comments (#1844).
+ *
+ * Die zweite Schwelle der Komplexität (15 als Hinweis, 20 als Fehler) ist keine eigene Regel mehr: `complexity` meldet
+ * ab 15, und `.github/werkzeuge/lint.mjs` teilt die Funde nach ihrer Zahl auf (#1844).
  */
-import { builtinRules } from 'eslint/use-at-your-own-risk';
-
-const complexity = builtinRules.get('complexity');
-const maxLinesPerFunction = builtinRules.get('max-lines-per-function');
 
 /** Ist `knoten` eine exportierte Funktion auf oberster Ebene (die Registrierfunktion einer Routendatei)? */
 function istRegistrierfunktion(knoten) {
@@ -41,18 +43,104 @@ function istRegistrierfunktion(knoten) {
   return p?.type === 'ExportNamedDeclaration' || p?.type === 'ExportDefaultDeclaration';
 }
 
+/** Zeilen, die nur aus Kommentar bestehen (wie max-lines-per-function in ESLint mit skipComments). */
+function kommentarZeilen(quelltext) {
+  const zeilen = new Set();
+  for (const k of quelltext.getAllComments()) {
+    const vor = quelltext.getTokenBefore(k, { includeComments: false });
+    const nach = quelltext.getTokenAfter(k, { includeComments: false });
+    let von = k.loc.start.line;
+    let bis = k.loc.end.line;
+    if (vor && vor.loc.end.line === von) von++;
+    if (nach && nach.loc.start.line === bis) bis--;
+    for (let z = von; z <= bis; z++) zeilen.add(z);
+  }
+  return zeilen;
+}
+
+/** Methode, Getter oder Setter: gemessen wird die Definition samt Name (wie in ESLint). */
+function eingebettet(f) {
+  const p = f.parent;
+  if (!p || p.value !== f) return false;
+  return p.type === 'MethodDefinition' || (p.type === 'Property' && (p.method === true || p.kind === 'get' || p.kind === 'set'));
+}
+
+const istIIFE = (f) => f.parent?.type === 'CallExpression' && f.parent.callee === f;
+
 const handlerLaenge = {
   meta: {
-    ...maxLinesPerFunction.meta,
-    docs: { description: 'max-lines-per-function je Handler in Routendateien (Registrierfunktion ausgenommen)' },
+    type: 'suggestion',
+    docs: { description: 'Zeilen je Handler in Routendateien (Registrierfunktion ausgenommen), #960' },
+    schema: [
+      {
+        type: 'object',
+        properties: { max: { type: 'integer' }, skipBlankLines: { type: 'boolean' }, skipComments: { type: 'boolean' } },
+        additionalProperties: false,
+      },
+    ],
+    messages: { lang: '{{name}} hat zu viele Zeilen ({{zahl}}). Erlaubt sind {{max}} (#960).' },
   },
   create(context) {
-    const lauscher = maxLinesPerFunction.create(context);
-    const gefiltert = {};
-    for (const [art, f] of Object.entries(lauscher)) {
-      gefiltert[art] = (knoten) => (istRegistrierfunktion(knoten) ? undefined : f(knoten));
-    }
-    return gefiltert;
+    const { max = 50, skipBlankLines = false, skipComments = false } = context.options[0] ?? {};
+    const quelltext = context.sourceCode;
+    let kommentare = null;
+    const pruefe = (f) => {
+      if (istRegistrierfunktion(f) || istIIFE(f)) return;
+      const knoten = eingebettet(f) ? f.parent : f;
+      if (skipComments && !kommentare) kommentare = kommentarZeilen(quelltext);
+      let zahl = 0;
+      for (let z = knoten.loc.start.line; z <= knoten.loc.end.line; z++) {
+        if (skipComments && kommentare.has(z)) continue;
+        if (skipBlankLines && /^\s*$/u.test(quelltext.lines[z - 1])) continue;
+        zahl++;
+      }
+      if (zahl <= max) return;
+      const name = f.id?.name ?? (knoten.key?.name ? `Methode ${knoten.key.name}` : 'Funktion');
+      context.report({ node: knoten, messageId: 'lang', data: { name, zahl, max } });
+    };
+    return { FunctionDeclaration: pruefe, FunctionExpression: pruefe, ArrowFunctionExpression: pruefe };
+  },
+};
+
+/** `eslint-disable…`/`oxlint-disable…` am Anfang eines Kommentars: Art, Regeln und Grund. */
+const AUSNAHME = /^\s*(?:eslint|oxlint)-(disable(?:-next-line|-line)?|enable)(?=\s|$)(.*)$/su;
+
+/** Zerlegt einen Kommentartext in Art, Regeln und Grund – oder null, wenn er keine Ausnahme ist. */
+export function ausnahmeIn(text) {
+  const m = AUSNAHME.exec(text);
+  if (!m) return null;
+  const [regeln, ...grund] = m[2].split(/\s--\s|\s--$/u);
+  return {
+    art: m[1],
+    regeln: regeln
+      .split(',')
+      .map((r) => r.trim())
+      .filter(Boolean),
+    grund: grund.join(' -- ').trim(),
+  };
+}
+
+const ausnahmeBegruenden = {
+  meta: {
+    type: 'suggestion',
+    docs: { description: 'Ausnahmen im Code nennen Regel und Grund (#899, #1844)' },
+    schema: [],
+    messages: {
+      regel: 'Ausnahme ohne Regel schaltet alles ab: Bitte die Regel nennen (`// eslint-disable-next-line regel -- Grund`).',
+      grund: 'Ausnahme ohne Grund: Bitte nach „--“ begründen (`// eslint-disable-next-line regel -- Grund`).',
+    },
+  },
+  create(context) {
+    return {
+      Program() {
+        for (const k of context.sourceCode.getAllComments()) {
+          const a = ausnahmeIn(k.value);
+          if (!a || a.art === 'enable') continue;
+          if (!a.regeln.length) context.report({ loc: k.loc, messageId: 'regel' });
+          else if (!a.grund) context.report({ loc: k.loc, messageId: 'grund' });
+        }
+      },
+    };
   },
 };
 
@@ -252,8 +340,8 @@ const fehlerNichtVerschlucken = {
 export default {
   meta: { name: 'ablago' },
   rules: {
-    'komplexitaet-hinweis': complexity,
     'handler-laenge': handlerLaenge,
+    'ausnahme-begruenden': ausnahmeBegruenden,
     bausteine,
     'knopf-farben': knopfFarben,
     'gemerkte-formate': gemerkteFormate,
