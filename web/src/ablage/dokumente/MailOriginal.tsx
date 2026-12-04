@@ -88,7 +88,7 @@ function MailOriginal({ x, herunterladen }: { x: Dokument; herunterladen: boolea
           <ul>
             {m.anhaenge.map((a, i) => (
               <li key={i}>
-                {a.name} <span className="leise">· {groesse(a.groesse)}</span>
+                {a.name} {a.groesse > 0 && <span className="leise">· {groesse(a.groesse)}</span>}
               </li>
             ))}
           </ul>

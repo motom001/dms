@@ -100,10 +100,31 @@ function htmlAus(f: Felder): string | null {
   return f.html instanceof Uint8Array && f.html.length ? new TextDecoder('utf-8').decode(f.html) : null;
 }
 
-function anhang(leser: Leser, a: Felder, i: number, mitInhalt: boolean): MsgInhalt['anhaenge'][number] {
+/**
+ * Obergrenze für die Bytes, die beim Lesen der Anhänge entstehen dürfen: Eine echte Datei enthält ihre Anhänge, mehr
+ * als ihre eigene Größe (Spielraum für eingebettete Nachrichten, die neu zusammengesetzt werden) ist nie nötig.
+ */
+const MSG_AUSGABE_FAKTOR = 2;
+
+class Budget {
+  private rest: number;
+  constructor(dateigroesse: number) {
+    this.rest = MSG_AUSGABE_FAKTOR * dateigroesse;
+  }
+  nimm(n: number) {
+    this.rest -= n;
+    if (this.rest < 0) throw new Error('Outlook-Nachricht nicht lesbar: Anhänge größer als die Datei');
+  }
+}
+
+function anhang(leser: Leser, a: Felder, i: number, mitInhalt: boolean, budget: Budget): MsgInhalt['anhaenge'][number] {
   const eingebettetMsg = a.innerMsgContent === true;
-  const datei = mitInhalt || eingebettetMsg ? leser.getAttachment(a) : null;
-  const roh = eingebettetMsg ? (datei?.fileName ?? '') : zeichen(a.fileName) || zeichen(a.fileNameShort) || zeichen(a.name);
+  // Ohne Inhalt (Lese-Ansicht) wird eine eingebettete Nachricht nicht zusammengesetzt: Name genügt, Größe bleibt offen.
+  const datei = mitInhalt ? leser.getAttachment(a) : null;
+  if (datei) budget.nimm(datei.content.length);
+  const roh = eingebettetMsg
+    ? (datei?.fileName ?? (zeichen(a.name) ? `${zeichen(a.name)}.msg` : ''))
+    : zeichen(a.fileName) || zeichen(a.fileNameShort) || zeichen(a.name);
   const name = sauberName(roh) || `Anhang ${i + 1}${eingebettetMsg ? '.msg' : ''}`;
   const mime = eingebettetMsg ? 'application/vnd.ms-outlook' : zeichen(a.attachMimeTag).toLowerCase() || mimeAusName(name);
   const groesse = datei ? datei.content.length : (a.contentLength ?? 0);
@@ -126,7 +147,12 @@ export function liesMsg(quelle: Uint8Array, mitInhalt = true): MsgInhalt {
   const f = leser.getFileData();
   if (f.error) throw new Error(`Outlook-Nachricht nicht lesbar: ${f.error}`);
   if (f.dataType !== 'msg') throw new Error('Keine Outlook-Nachricht (.msg)');
-  const liste = f.attachments ?? [];
+  const liste = (f.attachments ?? []).slice(0, MSG_ANHAENGE_MAX);
+  // Vor dem Lesen: Laut Verzeichnis dürfen die Anhänge zusammen nicht größer sein als die Datei. Sonst zeigen mehrere
+  // Einträge auf dieselben Daten, und jedes Lesen legte sie erneut im Speicher an.
+  const angegeben = liste.filter((a) => a.innerMsgContent !== true).reduce((n, a) => n + (a.contentLength ?? 0), 0);
+  if (angegeben > b.byteLength) throw new Error('Outlook-Nachricht nicht lesbar: Anhänge größer als die Datei');
+  const budget = new Budget(b.byteLength);
   const messageId = zeichen(f.messageId);
   return {
     ...(messageId ? { messageId } : {}),
@@ -138,7 +164,7 @@ export function liesMsg(quelle: Uint8Array, mitInhalt = true): MsgInhalt {
     cc: empfaenger(f, 'cc'),
     text: zeichen(f.body),
     html: htmlAus(f),
-    anhaenge: liste.slice(0, MSG_ANHAENGE_MAX).map((a, i) => anhang(leser, a, i, mitInhalt)),
-    weggelassen: Math.max(0, liste.length - MSG_ANHAENGE_MAX),
+    anhaenge: liste.map((a, i) => anhang(leser, a, i, mitInhalt, budget)),
+    weggelassen: Math.max(0, (f.attachments?.length ?? 0) - MSG_ANHAENGE_MAX),
   };
 }

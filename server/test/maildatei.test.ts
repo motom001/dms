@@ -81,6 +81,26 @@ describe('Outlook-Nachricht lesen (#1884)', () => {
     assert.ok(performance.now() - start < 10_000, `${Math.round(performance.now() - start)} ms`);
   });
 
+  it('mehrere Einträge auf denselben Daten: scheitert sofort, ohne die Daten vielfach anzulegen', () => {
+    const gross = Buffer.alloc(200_000, 7);
+    const klein = Array.from({ length: 50 }, (_, i) => ({ name: `k${i}.bin`, inhalt: Buffer.alloc(4096, i) }));
+    const b = baueMsg({ ...RECHNUNG, anhaenge: [{ name: 'gross.bin', inhalt: gross }, ...klein] });
+    // Verzeichniseinträge der Anhangsdaten (__substg1.0_37010102) suchen und alle auf die Kette des großen setzen.
+    const name = Buffer.from('__substg1.0_37010102', 'utf16le');
+    const eintraege: number[] = [];
+    for (let o = 0; o + 128 <= b.length; o += 128) if (b.subarray(o, o + name.length).equals(name)) eintraege.push(o);
+    const grossEintrag = eintraege.find((o) => b.readUInt32LE(o + 120) === gross.length)!;
+    assert.ok(grossEintrag !== undefined && eintraege.length === 51);
+    for (const o of eintraege) {
+      b.writeUInt32LE(b.readUInt32LE(grossEintrag + 116), o + 116);
+      b.writeUInt32LE(gross.length, o + 120);
+    }
+    const start = performance.now();
+    assert.throws(() => liesMsg(b), /größer als die Datei/);
+    assert.throws(() => liesMsg(b, false), /größer als die Datei/);
+    assert.ok(performance.now() - start < 2000);
+  });
+
   it('Dateiname entscheidet nur über das Zerlegen in „Neue Post“', () => {
     assert.deepEqual(['a.MSG', 'b.eml ', 'c.pdf', 'msg'].map(istMailDateiname), [true, true, false, false]);
     assert.ok(MSG_ANHAENGE_MAX >= 100);
