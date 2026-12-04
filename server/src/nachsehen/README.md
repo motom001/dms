@@ -25,3 +25,7 @@ Rückgängig über den normalen Änderungsweg. Schicht 3 der Zielaufteilung – 
   in Worten im Hinweis.
 - Das Nachweis-Journal zählt je Tag (`betrieb.automatisch`), nicht je Eintrag. Der Vollexport enthält die Einträge
   nicht (Grund in `export/vollexport-quelle.ts`).
+- Die Liste zeigt höchstens 200 Einträge (`NACHSEHEN_SEITE`) – gezählt **nach** dem Rechtefilter; dafür liest sie
+  seitenweise, höchstens `NACHSEHEN_SEITEN` Seiten (#1784). Aufgabe und Eintrag finden sich direkt über `aufgabe`.
+- Endgültig gelöscht (Ereignis `mappe.endgueltig_geloescht`, Abnehmer `nachsehen`): Einträge mit dieser Mappe oder
+  Post gehen mit, denn sie enthalten übernommene Werte (#1784). Im Papierkorb bleiben sie für das Wiederherstellen.

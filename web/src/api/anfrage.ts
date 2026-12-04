@@ -104,6 +104,20 @@ export function beiAktivitaet(f: () => void): () => void {
   aktivHoerer.add(f);
   return () => void aktivHoerer.delete(f);
 }
+/**
+ * Eigene Änderung (#1878): Nach jeder erfolgreichen ändernden Anfrage der Oberfläche fragen die Zahlen der Seitenleiste
+ * gleich nach – der Server meldet sie als veraltet, bis er im Hintergrund neu gezählt hat.
+ */
+const aenderungHoerer = new Set<() => void>();
+export function beiEigenerAenderung(f: () => void): () => void {
+  aenderungHoerer.add(f);
+  return () => void aenderungHoerer.delete(f);
+}
+/** Nach einer erfolgreichen Anfrage: Aktivität merken und eigene Änderungen melden (#1878). */
+function nachErfolg(methode: string, url: string, gesendetAktiv: boolean, still: boolean) {
+  if (gesendetAktiv) aktivMerken(url);
+  if (methode !== 'GET' && !still) for (const f of aenderungHoerer) f();
+}
 function aktivMerken(url: string) {
   if (/^\/api\/konto\/verwaltung/.test(url)) return;
   aktivGesendet = Date.now();
@@ -226,7 +240,7 @@ async function anfrageEinmal<T>(methode: string, url: string, body?: unknown, st
     merkeAnfrage(methode, url, r.status, daten?.fehler ?? t('oberflaeche.api.fehler', { status: r.status }));
     throw new ApiFehler(r.status, daten?.fehler ?? t('oberflaeche.api.fehler', { status: r.status }), daten?.details);
   }
-  if (gesendetAktiv) aktivMerken(url);
+  nachErfolg(methode, url, gesendetAktiv, still);
   return daten as T;
 }
 export async function sendeDatei(url: string, datei: Blob): Promise<unknown> {

@@ -41,13 +41,24 @@ export interface AnhaengeDienst {
  */
 export async function legeAnhaengeAb(
   dienst: AnhaengeDienst,
-  x: { postId: string; mail: GeleseneMail; quelle: Buffer; original: boolean; von: string; fuer?: string | null },
+  x: {
+    postId: string;
+    mail: GeleseneMail;
+    quelle: Buffer;
+    original: boolean;
+    von: string;
+    fuer?: string | null;
+    /** Abgelegte Mail-Datei (#1884): ihr Name und Typ für das Original (sonst Betreff.eml), wer sie abgelegt hat. */
+    originalDatei?: { name: string; mime: string };
+    benutzerId?: string | null;
+  },
   abgelehnt: string[] = [],
 ): Promise<number> {
   const { postId, mail, von } = x;
   const register = (await dienst.eingangskanaele.postTyp()).register.find((r) => r.art === 'dokumente')?.key;
   const dateien: Array<{ name: string; mime: string; inhalt: Buffer; original?: true }> = anhaengeInReihenfolge(mail);
-  if (x.original) dateien.push({ name: emlName(mail.betreff), mime: 'message/rfc822', inhalt: x.quelle, original: true });
+  if (x.original)
+    dateien.push({ ...(x.originalDatei ?? { name: emlName(mail.betreff), mime: 'message/rfc822' }), inhalt: x.quelle, original: true });
   let n = 0;
   let letzter: Dokument | null = null;
   let original: Dokument | null = null;
@@ -74,7 +85,7 @@ export async function legeAnhaengeAb(
           eingang: { nr: n + 1, ...(a.original ? { originalEmail: true } : {}), ...(x.fuer ? { fuer: x.fuer } : {}) },
         },
         a.inhalt,
-        null,
+        x.benutzerId ?? null,
       );
       n++;
       if (a.original) original = r.dokument;

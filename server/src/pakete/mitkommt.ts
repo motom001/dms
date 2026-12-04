@@ -118,6 +118,10 @@ function dannAus(d: unknown, typ: string, n: MitkommtNamen): MitkommtDann {
     const felder = Object.keys(istObjekt(d.werte) ? d.werte : {}).map((k) => (ziel ? n.feld(ziel, k) : k));
     return { art: 'feld_verknuepft', ueber: typ ? n.feld(typ, ueber) : ueber, felder };
   }
+  if (d.art === 'auskunft') {
+    const person = text(d.person);
+    return { art: 'auskunft', zurueckziehen: d.was === 'zurueckziehen', person: typ ? n.feld(typ, person) : person };
+  }
   if (d.art === 'anmeldeschutz') return { art: d.was === 'sammel' ? 'sammelmeldung' : 'kontosperre' };
   if (d.art === 'zusammenfassung' || d.art === 'favoriten' || d.art === 'paket' || d.art === 'stopp') return { art: d.art };
   return { art: 'sonst' };

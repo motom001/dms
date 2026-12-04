@@ -13,7 +13,7 @@ updates:
       # der ersten passenden Gruppe zuordnet. Einen eigenen Takt kann eine Gruppe nicht haben (sie erbt den Takt des
       # Eintrags), es bleibt wöchentlich; Sicherheitsupdates kommen ohnehin sofort.
       mail:
-        patterns: ["nodemailer", "imapflow", "mailparser"]
+        patterns: ["nodemailer", "imapflow", "mailparser", "@kenjiuno/msgreader"]
         update-types: [major, minor, patch]
       # Kleine Updates gesammelt in einem PR; Hauptversionen einzeln, weil sie Anpassungen brauchen können.
       klein:

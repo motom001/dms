@@ -28,8 +28,9 @@ So that suggestions get better and you can see how good they are, Ablago keeps o
 - **[What was learned](texterkennung.md#gelerntes):** per sender the folder type chosen and the word before a value (such as “Vertragskonto:”) – nothing else from documents.
 - **[Correction log](texterkennung.md#trefferquote):** per assigned mail, who assigned it when, suggested and chosen folder type with level and route, suggested and chosen folder, and per field *taken over*, *changed* or *rejected*. Only identifiers, **no values from documents**; for at most twelve months.
 - **[Self-test](texterkennung.md#selbsttest):** the latest result, only identifiers and numbers.
+- **[Why is this still in New post?](texterkennung.md#neue-post):** the latest result, only identifiers, numbers and reasons.
 
-All three are in the backup; what was learned and the correction log are in the full export too. All of it can be deleted in the Workbench.
+All of this is in the backup; what was learned and the correction log are in the full export too. All of it can be deleted in the Workbench.
 
 ### What leaves your Library – and when { #was-deine-ablage-verlasst }
 
@@ -85,12 +86,19 @@ Ablago gives you tools. These points stay with you as the controller:
 
 ### Access for a user { #auskunft-an-einen-benutzer }
 
-A family member or someone from the business who has an account in Ablago wants to know what is stored about them.
+A family member or someone from the business who has or had an account in Ablago wants to know what is stored about them.
 
-1. **Let them export it themselves:** under **My account → My data** (click your name at the top right) they get everything they may read – folders with documents, their tasks, reminders, favourites and their bin, their user account without password ([Export my data](export.md#meine-daten-exportieren)). This only works if you have switched on the personal export under **Workbench → Full export** – **it is off by default**. If you leave it off, you put the information together yourself: from a [full export](export.md) as for former users (step 3) or as an [access copy as for a person who isn't a user](#auskunft-an-eine-person-die-kein-benutzer-ist).
-2. **You add what is missing:** folders about them that they may not read (e.g. a personnel file), and entries in the [log](fehlersuche.md#protokoll) (sign-ins, errors). If they are also recorded as a person – for instance as a folder *Employee* –, give access for that [as for a person who isn't a user](#auskunft-an-eine-person-die-kein-benutzer-ist).
-3. **Former users** can no longer sign in and so can't export themselves. Then take the details from a [full export](export.md): the user account under `struktur/`, their entries in `daten/historie.jsonl` and the folders concerning them.
-4. **Deadline:** answer within one month (Art. 12(3) GDPR).
+1. **Create an access copy for a user:** at the user under **Workbench → Users** (at the top, **Create access copy …**) or under **Workbench → Data protection requests → + Access request → Access copy for a user**. This also works for **deactivated** users – they can no longer sign in and so can't export themselves.
+2. **See what goes in:** Ablago shows it as numbers – the user's folder with its documents, notes and history, sign-ins, passkeys and API keys, tasks and favourites, and their **activities** (what they did in which folder and when).
+3. **Create and deliver:** preferably with a password, then via [retrieval link or email](#auskunft-zustellen) like any access copy. The record is in the user's history.
+4. **You add what is missing:** folders about them, such as a personnel file or a folder *Employee* – for those, also give access [as for a person who isn't a user](#auskunft-an-eine-person-die-kein-benutzer-ist) –, and entries in the [log](fehlersuche.md#protokoll) (sign-ins, errors).
+5. **Deadline:** answer within one month (Art. 12(3) GDPR).
+
+**What goes in:** `Konto.html` with profile, administration rights, absence, two-factor sign-in (only "on" or "off"), passkeys and API keys (only name and times), signed-in devices, locks on the account, times an administrator acted as them, tasks to and from them, favourites and a summary of activities. Every single activity is in `Taetigkeiten.csv`, everything machine-readable in `konto.json`.
+
+**What never goes in:** password, keys, codes and other secrets – and contents of other people's folders. Tasks, favourites and activities only show the kind of folder with its number (e.g. "Invoice R-2026-0042"), never its title. The text of a task is included – read it before delivering.
+
+If an active user only wants their folders, they can export them under **My account → My data** ([Export my data](export.md#meine-daten-exportieren)), provided you have switched on the personal export under **Workbench → Full export** – **it is off by default**.
 
 ### Access for a person who isn't a user { #auskunft-an-eine-person-die-kein-benutzer-ist }
 
@@ -164,6 +172,10 @@ In the middle are all access copies with person, date and **status**:
 As long as an access copy is open (requested, in progress, ready), the **response deadline** is shown with it ("12 days left", overdue in red). Above the list is the search field (person and status, [as everywhere in the Workbench](uebersicht.md#suchen-und-filtern)), below it the tick box **Only show open ones** – it is ticked by default. Untick it to see delivered and deleted ones too. If the tick box hides something and the list is empty, Ablago says so: “No open access requests. **Show all**”. At the top right is **+ Access request**: the assistant opens on the right (see [below](#auskunft-nach-art-15-dsgvo)).
 
 If you choose an access copy, everything is in one place on the right – organised like a [folder type](mappentypen.md#aufbau-des-editors), with a **jump bar** and **Expand all / Collapse all**: **Details** (person, created, response deadline, content), **Deliver** (as long as the file is available: **Deliver …**, **Download** and **Delete** – the proof stays), the **retrieval links** with status and **Withdraw** (once there are any), and the **history** – created, delivered, retrieved, wrong code. Collapsed, each area shows a summary, such as "Available until …" or "2 links"; at first all areas are expanded; your device remembers what you collapse per access copy. With fewer than three areas (for instance for a request) they are open without a jump bar. Everything here takes effect immediately – there is nothing to save. The history comes from the person's history and only contains numbers, no content.
+
+### Requests from folders { #anfragen-aus-mappen }
+
+Requests often reach someone else – by phone, by letter or through the contact form of a website. So that the response deadline still runs from receipt, a **folder** can report the request: with the Then card [Report access request](automatisierungen.md#auskunftsanfrage-melden), for example from the package **Access requests** (Auskunftsersuchen, "+ New → Access request"). The person then appears here as *requested* with the response deadline, and the deadline is a task for the administrators. You create and deliver as always here; the folder only learns the status (*access report created*, *delivered*, *retrieved*, *done* …), never content. If the folder is deleted before you create an access report, the request is withdrawn. There is deliberately no public page for submitting requests: it would have to be reachable from the internet and could not verify identity.
 
 ### Defaults for every access request { #einstellungen }
 

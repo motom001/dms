@@ -19,6 +19,7 @@ import { bildAlsA4Pdf, stempelePdf } from '../pdf/stempel';
 import { fehlendeZeichen } from '../pdf/schrift';
 import { analysiere as analysiereVerkleinern, verkleinere as verkleinerePdf } from '../pdf/verkleinern';
 import { csvAus, xlsxAus, type Zelle } from '../formate/xlsx';
+import { liesMsg } from '../formate/msg';
 import { readFile } from 'node:fs/promises';
 import { Zufall } from '../demo/zufall';
 import { setzeZeitzone } from '../../../shared/src/region';
@@ -91,6 +92,7 @@ export const VORGAENGE = {
   demoDokument,
   exportTabellen,
   exportTabelleAusDatei,
+  liesMsg,
 };
 
 /** Zeichen, die seit dem letzten Aufruf in einem PDF fehlten (#826) – der Arbeiter fragt nach jedem Auftrag. */

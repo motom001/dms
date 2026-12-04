@@ -342,6 +342,11 @@
   beschreibung: Satz mit Link „Wer wann benachrichtigt wird, stellst du unter Automatisierungen ein.“ über der Liste der Aufgaben
   handy: true
   clients: false
+- anker: werkbank.erkennung.neuepost
+  seite: /werkbank/pakete/ablago.text
+  beschreibung: Aufklappbarer Abschnitt „Warum liegt das in Neue Post?“ unter „Text aus PDF und Texterkennung“ – woran es hängt, wenn Post liegen bleibt (#1879)
+  handy: true
+  clients: false
 - anker: werkbank.erkennung.selbsttest
   seite: /werkbank/pakete/ablago.text
   beschreibung: Aufklappbarer Abschnitt „Selbsttest“ im Expertenmodus unter „Text aus PDF und Texterkennung“ – Erkennung an der eigenen Ablage messen (#1675)

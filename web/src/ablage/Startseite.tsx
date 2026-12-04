@@ -122,8 +122,9 @@ export function Startseite({ offen, breit = false }: { offen?: string; breit?: b
   // „Zum Nachsehen“ (#1568): ein Hinweis, solange Ablago etwas von sich aus übernommen hat, das noch niemand angesehen hat.
   const nachsehen = useNachsehenAnzahl();
   const postSicht = d.zaehler.neuePost ? d.sicht(d.zaehler.neuePost) : undefined;
-  // Zahlen kommen nach (#512): bis dahin „…“ in der Kachel.
-  const z = (n: number) => (d.zahlenDa ? n : null);
+  // Zahlen kommen nach (#512): bis dahin „…“ in der Kachel – ebenso, solange sie nach der eigenen Änderung neu gezählt
+  // werden (#1878).
+  const z = (n: number, sicht?: string) => (d.zahlenDa && !(sicht && d.zahlVeraltet('sicht', sicht)) ? n : null);
   const wahl = typeof d.einstellungen.startseite_kachel === 'string' ? d.einstellungen.startseite_kachel : 'favoriten';
   const lieblings = wahl !== 'favoriten' ? d.sicht(wahl) : undefined;
   const postTyp = d.typen.find((mappentyp) => mappentyp.system === 'post');
@@ -198,7 +199,7 @@ export function Startseite({ offen, breit = false }: { offen?: string; breit?: b
                 anker="startseite.neue-post"
                 to={`/ablage/${postSicht.id}`}
                 titel={sichtName(postSicht)}
-                wert={z(d.zaehler.sichten?.[postSicht.id] ?? 0)}
+                wert={z(d.zaehler.sichten?.[postSicht.id] ?? 0, postSicht.id)}
                 leer={t('ablage.startseite.keine-neue-post')}
                 leerGut
                 unter={t('ablage.startseite.noch-nicht-zugeordnet')}
@@ -218,7 +219,7 @@ export function Startseite({ offen, breit = false }: { offen?: string; breit?: b
                     lieblings.name
                   )
                 }
-                wert={z(d.zaehler.sichten?.[lieblings.id] ?? 0)}
+                wert={z(d.zaehler.sichten?.[lieblings.id] ?? 0, lieblings.id)}
                 leer={t('ablage.startseite.leer')}
               />
             ) : (

@@ -24,6 +24,7 @@ const STUFE_TEXT: Record<Stufe, string> = {
   schluessel: 'einrichtung.lauf.schluessel',
   adresse: 'einrichtung.lauf.adresse',
   region: 'einrichtung.lauf.region',
+  hilfe: 'einrichtung.lauf.hilfe',
   nutzung: 'einrichtung.lauf.nutzung',
   darf: 'einrichtung.lauf.darf',
   mail: 'einrichtung.lauf.mail',

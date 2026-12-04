@@ -11,6 +11,7 @@ Ablago includes only a few packages **directly** (**level 1**). What they need c
 
 | Package | Purpose | Licence | Brings along |
 | --- | --- | --- | ---: |
+| `@kenjiuno/msgreader` | Splitting Outlook messages (.msg) dragged from Outlook into “New post” into text and attachments (#1884); only in the worker thread. | Apache-2.0 | 3 |
 | `@pdf-lib/fontkit` | Embedding own fonts (Noto Sans) as a subset in PDFs. | MIT | 1 |
 | `@simplewebauthn/server` | Verifying passkeys (WebAuthn: CBOR, COSE keys, signatures, counters). | MIT | 23 |
 | `fastify` | HTTP server: routes, request validation, responses. | MIT | 46 |
@@ -23,6 +24,9 @@ Ablago includes only a few packages **directly** (**level 1**). What they need c
 | `yaml` | Reading and writing packages, tours and setup files in YAML. | ISC | 0 |
 
 <!-- mitgebracht:anfang -->
+
+??? note "@kenjiuno/msgreader brings along 3 packages"
+    @kenjiuno/decompressrtf, iconv-lite, safer-buffer
 
 ??? note "@pdf-lib/fontkit brings along 1 package"
     pako

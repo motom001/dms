@@ -87,6 +87,9 @@ export function zielVon(a: Pick<AutomatisierungAnsicht, 'dann'>): string {
   if (k.art === 'aufgabe') return k.als === 'benachrichtigung' ? 'benachrichtigen' : 'aufgabe';
   if (k.art === 'zusammenfassung' || k.art === 'favoriten' || k.art === 'anmeldeschutz') return 'benachrichtigen';
   if (k.art === 'url' || k.art === 'email') return 'aussen';
+  // Verknüpfte Mappe (#1557) setzt auch Felder; die Auskunftsanfrage (#669) stellt den Administratoren eine Aufgabe.
+  if (k.art === 'feld_verknuepft') return 'feld';
+  if (k.art === 'auskunft') return 'aufgabe';
   return k.art;
 }
 
@@ -120,6 +123,8 @@ const VORRAT: Array<{ bereich: 'wenn' | 'und' | 'dann'; art: string }> = [
   // #1557: Felder der Mappe, auf die ein Verweisfeld zeigt.
   { bereich: 'dann', art: 'feld_verknuepft' },
   { bereich: 'dann', art: 'aufgabe' },
+  // #669: Auskunftsanfrage an die Datenschutz-Auskünfte melden – braucht ein Verweisfeld (die Person).
+  { bereich: 'dann', art: 'auskunft' },
   // #678: Benachrichtigungen – passen nur zu ihrer Wenn-Karte (Zeitplan je Benutzer, Favorit geändert, Zeitplan bzw. Kontosperre).
   { bereich: 'dann', art: 'zusammenfassung' },
   { bereich: 'dann', art: 'favoriten' },
@@ -158,9 +163,8 @@ export const passt = (v: { art: string }, typ: Mappentyp | null, k: Kontextdaten
 /** Karten aus Paketen (#680) passen wie „Paket nach Zeitplan ausführen“. */
 export const grundArt = (art: string) => (PAKET_KARTE.test(art) ? 'paket' : art);
 /** „Feld ändern“ braucht einen Mappentyp, „Feld in verknüpfter Mappe setzen“ (#1557) dazu ein Verweisfeld. */
-const MIT_TYP = new Set(['feld', 'feld_verknuepft']);
-const passtMitTyp = (art: string, typ: Mappentyp | null) =>
-  art === 'feld_verknuepft' ? !!typ?.felder.some((f) => f.typ === 'referenz') : !!typ;
+const MIT_TYP = new Set(['feld', 'feld_verknuepft', 'auskunft']);
+const passtMitTyp = (art: string, typ: Mappentyp | null) => (art === 'feld' ? !!typ : !!typ?.felder.some((f) => f.typ === 'referenz'));
 const passtArt = (v: { art: string }, typ: Mappentyp | null, k: Kontextdaten, w?: WennKarte) =>
   w && ohneMappeWenn(w) && ['bedingung', 'ansicht', 'favorit', 'gruppe'].includes(v.art)
     ? false

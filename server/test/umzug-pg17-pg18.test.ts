@@ -168,7 +168,9 @@ describe('Umzug PostgreSQL 17 → 18 über die Sicherung', { skip: ZIEL && QUELL
     const name = meta.datei.replace('.dms-sicherung', '');
 
     const ziel = await system(ZIEL!, false);
-    if (process.env.CI) assert.match(ziel.pg, /^18\./, `Ziel soll PostgreSQL 18 sein, ist ${ziel.pg}`);
+    // Ziel ist der Datenbank-Dienst des Testlaufs: in der CI 18 oder 19 (#1860, TEST_PG_HAUPT).
+    const haupt = process.env.TEST_PG_HAUPT ?? '18';
+    if (process.env.CI) assert.ok(ziel.pg.startsWith(`${haupt}.`), `Ziel soll PostgreSQL ${haupt} sein, ist ${ziel.pg}`);
     await cp(quelle.sicherung.ordner, ziel.sicherung.ordner, { recursive: true });
     const a = await ziel.w.abgleich(name);
     assert.deepEqual(a.probleme, []);

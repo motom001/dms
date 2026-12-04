@@ -60,7 +60,6 @@
 .listenkopf-knoepfe { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
 .listenzahl-geaendert { display: inline-flex; align-items: center; gap: 4px; }
 /* Zahl einer Ansicht kommt noch (#512): gleicher Platz, blass. */
-.sz-warte { opacity: .45; min-width: 2ch; text-align: right; }
 .fehlerpunkt { font-size: calc(11px * var(--skala, 1)); font-weight: 700; min-width: 18px; padding: 0 5px; border-radius: 999px; background: var(--schlecht); color: var(--flaeche); text-align: center; }
 .anzahl { font-size: calc(11px * var(--skala, 1)); font-weight: 600; padding: 0 6px; border-radius: 999px; background: var(--senke); color: var(--leise); }
 .registerinhalt { min-height: 120px; }
@@ -186,3 +185,11 @@ th[aria-sort] .spaltenknopf .pfeil { opacity: 1; }
   .dokzeile .dokname > :is([data-knopf="link"], [data-knopf="eigen"]) { min-height: 44px; text-align: left; font-size: 16px; }
   .dokzeile .dokname a, .dokzeile .dokname button { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; }
 }
+/* Lese-Ansicht einer E-Mail unter „Original“ (#1322): nur Text, Zeilenumbrüche wie in der Mail. */
+.mailansicht { padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; background: var(--flaeche); }
+.mailansicht-betreff, .mailansicht-anhaenge { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+.mailansicht-betreff { font-size: 1.1em; }
+.mailansicht .dok-ueber { padding: 0; background: none; border-top: 0; }
+.mailansicht-text { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.5; border-top: 1px solid var(--linie); padding-top: 10px; }
+.mailansicht-text:focus-visible { outline: 2px solid var(--akzent); outline-offset: 2px; }
+.mailansicht ul { margin: 4px 0 0; padding-left: 20px; overflow-wrap: anywhere; }

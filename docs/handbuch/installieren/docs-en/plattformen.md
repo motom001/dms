@@ -30,10 +30,12 @@ The templates run on an ordinary Linux with Docker, not on the NAS itself. Wheth
 
 ### Database: PostgreSQL { #postgresql }
 
-Ablago starts with **PostgreSQL 16, 17 and 18**. **Only 18 is tested:** all quality assurance – automated tests, load tests, update checks – runs on 18 only. So choose 18 if you pick your own database.
+Ablago starts from **PostgreSQL 16** on. **Tested with 18 and 19:** all quality assurance – automated tests, load tests, update checks – runs on 18; all automated server tests also run on 19. Choose 18 if you pick your own database; 19 works as well.
 
 | Major version | Status | Where |
 | --- | --- | --- |
+| 20 and newer | not tested yet; Ablago starts with a note in the log | – |
+| 19 | **tested:** all automated server tests (since December 2026). Load tests and templates stay on 18. Compared with 18: the same speed in everyday use, search and export a little faster, the database about 8 % larger. | your own database |
 | **18** | **tested:** all automated tests, the templates, `dms-komplett` (since Ablago 0.306) | templates, `dms-komplett`, app from the [TrueNAS catalogue](truenas.md) |
 | 17 | **no longer tested** (since Ablago 0.306; up to 0.305 all tests). Ablago starts and writes a note to the log. Only the move stays tested: back up on 17, restore on 18, data the same. | older installations with two containers |
 | 16 | not tested; Ablago starts with a note in the log. According to the PostgreSQL project, 16 gets fixes until 9 Nov 2028. | your own database |

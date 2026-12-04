@@ -56,17 +56,20 @@ jobs:
 
   # Server-Tests in drei Teilen parallel (#1056): Jeder Teil hat seine eigene PostgreSQL und seinen IMAP-Testserver;
   # `node --test --test-shard` verteilt die Testdateien fest. Die Quarantäne (#900) wertet jeder Teil für sich aus.
+  # Jeder Teil läuft mit PostgreSQL 18 (Vorlagen, dms-komplett) und 19 (eigene Datenbank, #1860) – sechs Jobs
+  # nebeneinander, die Dauer der CI bleibt gleich.
   tests:
-    name: tests (${{ matrix.teil }}/3)
+    name: tests (PG ${{ matrix.pg }}, ${{ matrix.teil }}/3)
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
         teil: [1, 2, 3]
+        pg: [18, 19]
     services:
       postgres:
-        image: postgres:18
+        image: postgres:${{ matrix.pg }}
         env:
           POSTGRES_USER: dms
           POSTGRES_PASSWORD: dms
@@ -75,8 +78,8 @@ jobs:
         options: >-
           --health-cmd "pg_isready -U dms -d dms_test"
           --health-interval 5s --health-timeout 5s --health-retries 10
-      # Nur als Quelle für den Umzug 17 → 18 über die Sicherung (#1464, server/test/umzug-pg17-pg18.test.ts). Getestet
-      # wird Ablago selbst nur noch mit 18 (Entscheidung Thomas 21.11.2026, #1544).
+      # Nur als Quelle für den Umzug von 17 über die Sicherung (#1464, server/test/umzug-pg17-pg18.test.ts); Ziel ist
+      # der Dienst oben, also 18 oder 19. Getestet wird Ablago selbst mit 18 und 19 (#1544, #1860).
       postgres17:
         image: postgres:17
         env:
@@ -123,12 +126,14 @@ jobs:
         env:
           TEST_DATABASE_URL: postgres://dms:dms@localhost:5432/dms_test
           TEST_DATABASE_URL_PG17: postgres://dms:dms@localhost:5433/dms_test
+          TEST_PG_HAUPT: ${{ matrix.pg }}
           TEST_TEIL: ${{ matrix.teil }}/3
       # Ungelesene Datei-Ströme (#1456, Vorbereitung auf Node 26): die Testdateien, die echte Dateien lesen, noch einmal
       # mit regelmäßiger Speicherbereinigung (server/test/offene-dateien.ts). Nur in Teil 1 – etwa 2 Minuten, und die
-      # Teile sind lange vor den Rauchtests fertig, die Dauer der CI bleibt also gleich.
+      # Teile sind lange vor den Rauchtests fertig, die Dauer der CI bleibt also gleich. Hängt nicht an PostgreSQL:
+      # nur mit 18.
       - name: Ungelesene Datei-Ströme (Node 26)
-        if: matrix.teil == 1
+        if: matrix.teil == 1 && matrix.pg == 18
         shell: bash
         run: |
           set -o pipefail

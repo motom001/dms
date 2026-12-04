@@ -62,6 +62,8 @@
  * Grenzen und ihre Begründung: Entwicklerhandbuch → Leistung → Lasttest.
  */
 import { randomInt } from 'node:crypto';
+import { lookup } from 'node:dns/promises';
+import { isIP } from 'node:net';
 import { crc32 } from 'node:zlib';
 import { readFile, writeFile } from 'node:fs/promises';
 import { realpathSync } from 'node:fs';
@@ -1715,7 +1717,8 @@ export function liveAus(staende, letzteMs, { name, n, seit }) {
       return {
         stufe: m.stufe,
         modul: m.modul,
-        text: m.text,
+        // #1875: die zuletzt gemeldete mit ihren Zahlen (ältere Fassungen: nur der Text ohne Zahlen).
+        text: m.beispiel ?? m.text,
         ausnahme: m.ausnahme ?? null,
         anzahl: m.anzahl,
         letzte: m.letzte,
@@ -1865,7 +1868,17 @@ async function anmeldeschutz() {
  *   (#1253: Größenordnung der Obergrenze von 2000; `--journal <n>`), dann Fehlversuche nebenher (bekannte und unbekannte Konten, je
  *   Versuch eine eigene vorgetäuschte Adresse, damit nichts sperrt), während die Personen wie gewohnt lesen.
  */
-export const ZUSATZ = { paket: 'lasttest_paket', feld: 'lasttest_rechnungen', fehlParallel: 10, journalFuellen: 1800, fuellenParallel: 10 };
+export const ZUSATZ = {
+  paket: 'lasttest_paket',
+  feld: 'lasttest_rechnungen',
+  fehlParallel: 10,
+  journalFuellen: 1800,
+  fuellenParallel: 10,
+  // #1206: „+ ohne Anmeldung“ – je Gruppe so viele gleichzeitig, Pause nach 503/429, Grenze für „arbeitsfähig“.
+  offenParallel: 100,
+  offenPauseMs: 100,
+  offenArbeitsfaehigMs: 3000,
+};
 /** Gewichte im Durchgang „+ Pakete und Tabellen“: das Leseprofil zu 85 %, dazu Tabelle und Mappe ändern. */
 export const PROFIL_PAKETE = [...PROFIL.map(([a, g]) => [a, g * 0.85]), ['Tabelle', 10], ['Mappe ändern', 5]];
 
@@ -2186,6 +2199,108 @@ export async function fehlversuche({ ende = Infinity, anzahl = Infinity, paralle
   };
 }
 
+/*
+ * „+ ohne Anmeldung“ (#1206): Füllt eine Flut offener Anfragen ohne Anmeldung den Datenbank-Pool (wie bei #1198)?
+ * Nebenher schicken zwei Gruppen je `ZUSATZ.offenParallel` Anfragen ohne Cookie an die offenen Routen mit
+ * Datenbank-Zugriff (aus OFFEN in server/test/routen-liste.test.ts), reihum: eine Gruppe aus **einem** IP-Bereich, eine
+ * aus **vielen** (jede Anfrage ein eigener /24). So greift einmal der Überlastschutz je IP-Bereich (#1205) und einmal
+ * nur die gemeinsame Grenze für Anfragen ohne Anmeldung. Wie ein Angreifer wartet die Flut nicht auf Retry-After,
+ * nur kurz (`ZUSATZ.offenPauseMs`). Gemessen: die Personen wie sonst (p95, Fehler, 503), Wartezeit und Verbindungen des
+ * Pools (wie in jedem Durchgang) und die Antworten der Flut je Gruppe (Status, p50, p95). Messung ohne Ziel: Das
+ * Ergebnis zeigt, ob angemeldete Personen arbeitsfähig bleiben; wenn nicht, entsteht ein Folge-Issue.
+ */
+export const OFFENE_ROUTEN = [
+  { art: 'Status', m: 'GET', pfad: () => '/api/konto/status' },
+  {
+    art: 'Anmelden',
+    m: 'POST',
+    pfad: () => '/api/konto/anmelden',
+    body: (nr) => ({ email: `lasttest-niemand-${nr}@example.org`, passwort: `lasttest-falsch-${nr}` }),
+  },
+  { art: 'Passkey-Optionen', m: 'POST', pfad: () => '/api/konto/passkey/optionen', body: () => ({}) },
+  { art: 'Link prüfen', m: 'GET', pfad: (nr) => `/api/konto/link/lasttest-${nr}` },
+  { art: 'Abruf', m: 'POST', pfad: () => '/api/abruf', body: (nr) => ({ schluessel: `lasttest-${nr}`, code: '000000' }) },
+  { art: 'Aufruf', m: 'POST', pfad: (nr) => `/api/aufruf/lasttest-${nr}`, body: () => ({}) },
+];
+
+/** Vorgetäuschte Adresse der Flut (#1206): `einBereich` immer derselbe /24, sonst je Anfrage ein eigener. */
+export function flutAdresse(netz, nr, einBereich) {
+  return einBereich ? `10.${netz}.0.${(nr % 254) + 1}` : `10.${(netz + 1 + (nr >> 8)) % 256}.${nr & 255}.1`;
+}
+
+/** Eine Gruppe der Flut bis `ende`: Antworten je Status und Zeiten der beantworteten (nicht abgewiesenen) Anfragen. */
+async function flutGruppe({ ende, parallel, netz, einBereich }) {
+  let k = 0;
+  const zeiten = [];
+  const status = {};
+  await Promise.all(
+    Array.from({ length: parallel }, async () => {
+      while (Date.now() < ende) {
+        const nr = k++;
+        const r0 = OFFENE_ROUTEN[nr % OFFENE_ROUTEN.length];
+        const t = performance.now();
+        try {
+          const r = await anfrage(r0.m, r0.pfad(nr), {
+            ...(r0.body ? { body: r0.body(nr) } : {}),
+            koepfe: { 'x-forwarded-for': flutAdresse(netz, nr, einBereich) },
+            zeit: 30_000,
+          });
+          await r.arrayBuffer();
+          status[r.status] = (status[r.status] ?? 0) + 1;
+          if (r.status === 503 || r.status === 429) await warte(ZUSATZ.offenPauseMs);
+          else zeiten.push(performance.now() - t);
+        } catch (e) {
+          status[e.name] = (status[e.name] ?? 0) + 1;
+          await warte(200);
+        }
+      }
+    }),
+  );
+  return { anfragen: k, beantwortet: zeiten.length, median: rund(quantil(zeiten, 0.5)), p95: rund(quantil(zeiten, 0.95)), status };
+}
+
+/** Adresse im eigenen Rechner oder Heimnetz (Loopback, privat, Link-Local, IPv6 ULA)? */
+export function adresseIstPrivat(ip) {
+  const a = ip.replace(/^::ffff:(\d+\.\d+\.\d+\.\d+)$/i, '$1').replace(/%.*$/, '');
+  if (isIP(a) === 4) {
+    const [x, y] = a.split('.').map(Number);
+    return x === 127 || x === 10 || (x === 172 && y >= 16 && y <= 31) || (x === 192 && y === 168) || (x === 169 && y === 254);
+  }
+  if (isIP(a) === 6) return a === '::1' || /^f[cd]/i.test(a) || /^fe[89ab]/i.test(a);
+  return false;
+}
+
+/**
+ * Die Flut geht nur an Ablago im eigenen Rechner oder Heimnetz (#1206): Alle Adressen des Ziels müssen privat sein.
+ * Sonst entfällt der Durchgang mit Hinweis – auch wenn `--ziel` auf eine Installation im Internet zeigt.
+ */
+export async function flutErlaubt(basis = BASIS) {
+  const host = new URL(basis).hostname.replace(/^\[|\]$/g, '');
+  const adressen = isIP(host)
+    ? [host]
+    : await lookup(host, { all: true }).then(
+        (l) => l.map((x) => x.address),
+        () => [],
+      );
+  return adressen.length > 0 && adressen.every(adresseIstPrivat);
+}
+
+/** Beide Gruppen der Flut nebeneinander bis `ende` (#1206). */
+export async function flutOhneAnmeldung({ ende, parallel = ZUSATZ.offenParallel }) {
+  const netz = randomInt(200);
+  const [einBereich, vieleBereiche] = await Promise.all([
+    flutGruppe({ ende, parallel, netz, einBereich: true }),
+    flutGruppe({ ende, parallel, netz: netz + 1, einBereich: false }),
+  ]);
+  return { parallel, einBereich, vieleBereiche };
+}
+
+/**
+ * Bleiben angemeldete Personen arbeitsfähig (#1206)? Ja, wenn keine ihrer Anfragen fehlschlägt, ohne Antwort bleibt oder
+ * abgewiesen wird und p95 unter `ZUSATZ.offenArbeitsfaehigMs` liegt (die Abbruchgrenze von groß).
+ */
+export const arbeitsfaehig = (d) => !d.fehler && !d.ohneAntwort && !d.abgewiesen && d.p95 !== null && d.p95 < ZUSATZ.offenArbeitsfaehigMs;
+
 /** Verlorene Nachweis-Einträge eines Durchgangs: Warnungen „Nachweis … nicht eingetragen“ im Protokoll (#1253). */
 export const verloreneNachweise = (protokoll) =>
   (protokoll?.eintraege ?? []).filter((m) => /^Nachweis.*nicht eingetragen/.test(m.text)).reduce((s, m) => s + m.anzahl, 0);
@@ -2225,7 +2340,21 @@ async function zusatz(v, lauf, { name, n, dauer }, stufe) {
   });
   anmeldung.anmeldung = { ...anmeldung.neben, verloren: verloreneNachweise(anmeldung.protokoll), gefuellt: journalGefuellt };
   zielPruefen(stufe, 'anmeldeschutz', anmeldung);
-  return { pakete, anmeldung, zusatzAufgeraeumt: aufgeraeumt };
+  // #1206: Flut ohne Anmeldung nebenher – Messung ohne Ziel; nur gegen Ablago im eigenen Rechner oder Heimnetz.
+  if (!(await flutErlaubt())) {
+    console.log(`Durchgang „${name} + ohne Anmeldung“ entfällt: ${BASIS} liegt nicht im eigenen Rechner oder Heimnetz.`);
+    return { pakete, anmeldung, zusatzAufgeraeumt: aufgeraeumt };
+  }
+  const offen = await lauf({
+    name: `${name} + ohne Anmeldung`,
+    n,
+    dauer: Math.min(dauer, 60),
+    mitExport: false,
+    zusatz: 'ohne-anmeldung',
+    neben: (ende) => flutOhneAnmeldung({ ende }),
+  });
+  offen.flut = { ...offen.neben, arbeitsfaehig: arbeitsfaehig(offen) };
+  return { pakete, anmeldung, offen, zusatzAufgeraeumt: aufgeraeumt };
 }
 /** Ergebnis des Füllens (einmal je Lauf). */
 let journalGefuellt = null;
@@ -2658,7 +2787,7 @@ export function bericht(ergebnisse, x) {
       if (e.speicher) z.push(`Arbeitsspeicher (Pflicht): ${speicherText(e.speicher)}.`);
     }
     if (e.speichern) z.push('', ...speichernBericht(e));
-    if (e.pakete || e.anmeldung) z.push('', ...zusatzBericht(e));
+    if (e.pakete || e.anmeldung || e.offen) z.push('', ...zusatzBericht(e));
     if (e.daten) z.push('', datenText(e));
   }
   const verfehlt = ergebnisse.flatMap((e) => e.verfehlt);
@@ -2826,7 +2955,22 @@ export function zusatzZeilen(e) {
       `${a.name} ${String(a.n).padStart(4)} gleichzeitig: Fehlversuche ${String(m.jeSekunde).replace('.', ',')} je s (p50 ${f(m.median)} ms, p95 ${f(m.p95)} ms; ${m.bekannt} bekannte, ${m.unbekannt} unbekannte Konten, ${ZUSATZ.fehlParallel} gleichzeitig) · Mappe öffnen p95 ${f(mo?.p95)} ms · verlorene Nachweise ${m.verloren}${m.gefuellt ? ` – Journal vorher mit ${m.gefuellt.versuche} Fehlanmeldungen gefüllt (${String(m.gefuellt.jeSekunde).replace('.', ',')} je s)` : ''}${a.ziel ? ` · p95 ${f(a.p95)} ms – ${zielUrteil(a.ziel)}` : ''}`,
     );
   }
+  if (e.offen?.flut) z.push(offenZeile(e.offen));
   return z;
+}
+
+/** Status der Flut kurz: „200 × 812, 429 × 40, 503 × 3100“ (#1206). */
+export const statusText = (st) =>
+  Object.entries(st ?? {})
+    .sort((a, b) => b[1] - a[1])
+    .map(([k, n]) => `${k} × ${n}`)
+    .join(', ') || '–';
+
+/** „klein + ohne Anmeldung  25 gleichzeitig: Personen p95 …; Flut aus einem Bereich …, aus vielen … – arbeitsfähig“ (#1206). */
+export function offenZeile(d) {
+  const fl = d.flut;
+  const g = (x) => `${x.anfragen} Anfragen (beantwortet p95 ${f(x.p95)} ms; ${statusText(x.status)})`;
+  return `${d.name} ${String(d.n).padStart(4)} gleichzeitig: Personen p50 ${f(d.median)} ms, p95 ${f(d.p95)} ms, Fehler ${prozent(d.fehlerquote)}, 503 ${d.abgewiesen ?? 0} · Pool warten p95 ${f(d.dbWartenP95)} ms, höchstens ${f(d.dbWartenMax)} ms · Flut je ${fl.parallel} gleichzeitig aus einem IP-Bereich: ${g(fl.einBereich)}; aus vielen: ${g(fl.vieleBereiche)} – ${fl.arbeitsfaehig ? 'Personen arbeitsfähig' : 'PERSONEN NICHT ARBEITSFÄHIG (Folge-Issue)'}`;
 }
 
 /** Zusatz-Durchgänge im Bericht (#1254). */
@@ -2860,6 +3004,15 @@ function zusatzBericht(e) {
     z.push(
       '',
       `**${a.name}** (${a.n} gleichzeitig lesend, dazu ${ZUSATZ.fehlParallel} Fehlanmeldungen gleichzeitig, halb bekannte, halb unbekannte Konten): ${m.versuche} Fehlversuche, ${String(m.jeSekunde).replace('.', ',')} je s, p50 ${f(m.median)} ms, p95 ${f(m.p95)} ms; Mappe öffnen anderer Personen p95 ${f(a.jeArt?.['Mappe öffnen']?.p95)} ms; verlorene Nachweis-Einträge: ${m.verloren}; alle Anfragen p95 ${f(a.p95)} ms – ${a.ziel ? zielUrteil(a.ziel) : 'Messung ohne Ziel'}.${m.gefuellt ? ` Nachweis-Journal vorher gefüllt: ${m.gefuellt.versuche} Fehlanmeldungen in ${dauerText(m.gefuellt.sekunden)} (${String(m.gefuellt.jeSekunde).replace('.', ',')} je s, p95 ${f(m.gefuellt.p95)} ms).` : ''}`,
+    );
+  }
+  if (e.offen?.flut) {
+    const d = e.offen;
+    z.push(
+      '',
+      `**${d.name}** (${d.n} Personen lesend, dazu je ${d.flut.parallel} Anfragen ohne Anmeldung gleichzeitig an die offenen Routen mit Datenbank-Zugriff, einmal aus einem IP-Bereich, einmal aus vielen; Messung ohne Ziel):`,
+      '',
+      offenZeile(d),
     );
   }
   return z;
@@ -2954,6 +3107,7 @@ export function ablaufPlan(stufen, { dauer = 120, speichern = true, zusatz = tru
         schritt('aufraeumen'),
         schritt('vorbereiten', true),
         d(`${name} + Anmeldeschutz`, n, 'anmeldeschutz', Math.min(messDauer, 60), mitZiel('anmeldeschutz')),
+        d(`${name} + ohne Anmeldung`, n, 'ohne-anmeldung', Math.min(messDauer, 60), { ziel: false }),
       );
     if (i === stufen.length - 1) zeilen.push(schritt('auswerten'));
     return { stufe: st, zeilen };
@@ -2963,7 +3117,7 @@ export function ablaufPlan(stufen, { dauer = 120, speichern = true, zusatz = tru
 /* ---------- Ablauf ---------- */
 
 /** Ganze Durchgänge stehen schon unter `laeufe` – in `stufen` des JSON nur der Rest (#1254: auch die Zusatz-Durchgänge). */
-const OHNE_JSON = ['durchgang', 'schritte', 'ueberlast', 'speichern', 'pakete', 'anmeldung'];
+const OHNE_JSON = ['durchgang', 'schritte', 'ueberlast', 'speichern', 'pakete', 'anmeldung', 'offen'];
 
 async function messen(stufen) {
   const dauer = Number(arg('--dauer', 120));

@@ -11,6 +11,7 @@ Ablago bindet nur wenige Pakete **direkt** ein (**Ebene 1**). Was diese brauchen
 
 | Paket | Wozu | Lizenz | Bringt mit |
 | --- | --- | --- | ---: |
+| `@kenjiuno/msgreader` | Outlook-Nachrichten (.msg) in Text und Anhänge zerlegen, die man aus Outlook in „Neue Post“ zieht (#1884); nur im Arbeiter-Faden. | Apache-2.0 | 3 |
 | `@pdf-lib/fontkit` | Eigene Schriften (Noto Sans) als Teilmenge in PDFs einbetten. | MIT | 1 |
 | `@simplewebauthn/server` | Passkeys prüfen (WebAuthn: CBOR, COSE-Schlüssel, Signaturen, Zähler). | MIT | 23 |
 | `fastify` | HTTP-Server: Routen, Prüfung der Anfragen, Antworten. | MIT | 46 |
@@ -23,6 +24,9 @@ Ablago bindet nur wenige Pakete **direkt** ein (**Ebene 1**). Was diese brauchen
 | `yaml` | Pakete, Rundgänge und Einrichtungsdateien im YAML-Format lesen und schreiben. | ISC | 0 |
 
 <!-- mitgebracht:anfang -->
+
+??? note "@kenjiuno/msgreader bringt 3 Pakete mit"
+    @kenjiuno/decompressrtf, iconv-lite, safer-buffer
 
 ??? note "@pdf-lib/fontkit bringt 1 Paket mit"
     pako

@@ -28,7 +28,7 @@ import {
   wiederfindenNeu,
 } from './update-neu';
 import { anzeige, type AnlegeLauf, typEingabe, vorgabeId, ziel, zieltypenIn } from './anlegen-lauf';
-import { genutzteOptionen, ohneFremdeFelder, optionenSchreiben, schreibt, wendeTypUpdateAn } from './typ-update';
+import { fuegeRegisterEin, genutzteOptionen, ohneFremdeFelder, optionenSchreiben, schreibt, wendeTypUpdateAn } from './typ-update';
 import { PaketErgaenzen } from './ergaenzen';
 
 /**
@@ -40,10 +40,15 @@ function vorhandenOhneFremde(l: AnlegeLauf, roh: PaketTyp, p: TypPlan): { vorab:
   return { vorab, paketTyp: vorab ? ohneFremdeFelder(roh, vorab, l.a.alt?.typStand?.[vorab.id]).paketTyp : roh };
 }
 
+/** Schreibt das Update etwas an Vorhandenem (#1658, Folge #1719: Teile ersetzen, Felder bzw. Register entfernen)? */
+const aendertVorhandenes = (p: TypPlan, wahl: AnlegeLauf['typWahl']) =>
+  !!p.aenderungen?.some((a) => schreibt(a, wahl.ersetzen)) ||
+  !!p.entfaellt?.some((e) => wahl.behalten.has(e.teil) || schreibt(e, wahl.ersetzen)) ||
+  !!p.registerEntfaellt?.some((r) => wahl.ersetzen.has(r.teil));
+
 /** Bringt das Update für einen vorhandenen Typ nichts mit (keine neuen Felder, Register, Angaben …)? */
 const nichtsNeu = (p: TypPlan, berechnetNeu: Map<string, string | null>, wahl: AnlegeLauf['typWahl']) =>
-  !p.aenderungen?.some((a) => schreibt(a, wahl.ersetzen)) &&
-  !p.entfaellt?.some((e) => wahl.behalten.has(e.teil) || schreibt(e, wahl.ersetzen)) &&
+  !aendertVorhandenes(p, wahl) &&
   !p.neueFelder.length &&
   !p.neueRegister.length &&
   !p.erkennung?.length &&
@@ -200,7 +205,7 @@ export abstract class PaketAnlegenSchritte extends PaketErgaenzen {
       ),
     );
     if (abschnitte.size) abschnittRegister.set(aktuell.id, new Set(abschnitte.keys()));
-    const register = besch.typ.register.map((r) => {
+    let register = besch.typ.register.map((r) => {
       const dazu = neueFelderAuf(paketTyp, aktuell, r);
       const mit = dazu.length ? { ...r, felder: [...(r.felder ?? []), ...dazu] } : r;
       return abschnitte.has(r.key)
@@ -212,11 +217,11 @@ export abstract class PaketAnlegenSchritte extends PaketErgaenzen {
           }
         : mit;
     });
-    for (const r of neu.register)
-      if (!register.some((g) => g.key === r.key)) {
-        const { ausgeblendet: _a, ...ohne } = r as Register;
-        register.push(ohne);
-      }
+    // Neue Register an ihrer Stelle (#1719), nicht mehr ans Ende.
+    const dazu = neu.register
+      .filter((r) => !register.some((g) => g.key === r.key))
+      .map(({ ausgeblendet: _a, ...ohne }) => ohne as Register);
+    register = fuegeRegisterEin(register as Register[], neu.register, dazu) as typeof register;
     // #1658: Änderungen an Vorhandenem je Teil (Prüfwert gegen den Paketstand) und entfallende Felder.
     const upd = wendeTypUpdateAn({
       plan: p,

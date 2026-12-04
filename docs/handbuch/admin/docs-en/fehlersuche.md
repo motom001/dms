@@ -80,7 +80,7 @@ The values come from the server in the header `Server-Timing` (`vor`, `app`, `db
 So that Ablago stays smooth even with many folders and many simultaneous changes, it remembers expensive results: the counts per folder type and view, the number of results in a list and the dates in *To do* and on the start page. The principle: **lagging behind is fine, wrong never.**
 
 - What you change yourself you see straight away – also when Ablago runs with [several processes](technik.md#mehrere-prozesse).
-- If someone else changes something, the counts in your Library may catch up a few seconds later. The number of results in a list is always exact.
+- If someone else changes something, the counts in your Library, the number of results in a list and the dates may catch up up to three seconds later. The folders in the list itself are always current.
 - A star (favourite), a note, the history and "seen" do not recalculate the counts per folder type and view.
 - Ablago calculates the dates of recurring deadlines on every request from the date and the rhythm of the folder type; a pre-filter in the database only picks out the folders that can have a date in the period. There is no nightly run the dates depend on.
 

@@ -14,6 +14,7 @@
  * Schicht 3; was es vom Dienst braucht, bekommt es über den Anschluss.
  */
 import { randomUUID } from 'node:crypto';
+import type { KatalogEreignis } from '../../../shared/src/ereignisse';
 import {
   NACHSEHEN_SEITE,
   istBewertung,
@@ -30,6 +31,8 @@ import { t } from '../sprache/sprache';
 import { speicherNachsehen, type Nachsehspeicher } from './speicher';
 
 const log = protokoll.modul('ablage');
+/** So viele Seiten liest `liste` höchstens, bis genug sichtbare Einträge da sind (#1784). */
+export const NACHSEHEN_SEITEN = 10;
 
 /** Wer handelt: die Person (Id, Rolle) und ihr Zugriff. */
 export interface NachsehenWer {
@@ -98,13 +101,34 @@ export class Nachsehen {
     }
   }
 
-  /** Einträge für die Person: neueste oben; nur, was sie lesen darf. */
+  /**
+   * Einträge für die Person: neueste oben; nur, was sie lesen darf. Die Grenze (NACHSEHEN_SEITE) gilt nach dem
+   * Rechtefilter (#1784): Wer wenig sehen darf, bekommt trotzdem seine Einträge, auch wenn viele andere neuer sind.
+   * Gelesen wird seitenweise, höchstens NACHSEHEN_SEITEN Seiten.
+   */
   async liste(w: NachsehenWer, o: { offen?: boolean; mappe?: string; nurZahl?: boolean } = {}): Promise<NachsehenAnsicht[]> {
-    const roh = await this.speicher.liste({ ...o, grenze: NACHSEHEN_SEITE });
+    const typen = new Map<string, Mappentyp | undefined>();
+    const aus: NachsehenAnsicht[] = [];
+    let vor: NachsehenEintrag | undefined;
+    for (let seite = 0; seite < NACHSEHEN_SEITEN && aus.length < NACHSEHEN_SEITE; seite++) {
+      const roh = await this.speicher.liste({ offen: o.offen, mappe: o.mappe, vor, grenze: NACHSEHEN_SEITE });
+      for (const x of await this.sichtbare(w, roh, typen, o.nurZahl)) if (aus.length < NACHSEHEN_SEITE) aus.push(x);
+      if (roh.length < NACHSEHEN_SEITE) break;
+      vor = roh.at(-1);
+    }
+    return aus;
+  }
+
+  /** Eine Seite roher Einträge: was die Person lesen darf, mit Titel, Feldnamen und lesbaren Werten. */
+  private async sichtbare(
+    w: NachsehenWer,
+    roh: NachsehenEintrag[],
+    typen: Map<string, Mappentyp | undefined>,
+    nurZahl?: boolean,
+  ): Promise<NachsehenAnsicht[]> {
     const ids = [...new Set(roh.flatMap((e) => [e.mappe, ...(e.post ? [e.post] : [])]))];
     const lesbar = await this.a.lesbare(w.z, ids);
     const bezuege = await this.a.bezuege(ids.filter((id) => lesbar.has(id)));
-    const typen = new Map<string, Mappentyp | undefined>();
     const aus: NachsehenAnsicht[] = [];
     for (const e of roh) {
       const b = bezuege.get(e.mappe);
@@ -114,7 +138,7 @@ export class Nachsehen {
       const typ = typen.get(b.typId);
       const labels = Object.fromEntries(e.felder.map((f) => [f.key, typ?.felder.find((x) => x.key === f.key)?.label ?? f.key]));
       const texte =
-        o.nurZahl || !typ || !e.felder.length ? {} : await this.a.texte(typ, Object.fromEntries(e.felder.map((f) => [f.key, f.neu])));
+        nurZahl || !typ || !e.felder.length ? {} : await this.a.texte(typ, Object.fromEntries(e.felder.map((f) => [f.key, f.neu])));
       aus.push({
         ...e,
         titel: b.titel ?? '',
@@ -122,7 +146,7 @@ export class Nachsehen {
         ...(e.post && bezuege.get(e.post) ? { postTitel: bezuege.get(e.post)!.titel ?? '' } : {}),
         labels,
         texte,
-        darf: o.nurZahl ? false : await this.darf(w, e.mappe),
+        darf: nurZahl ? false : await this.darf(w, e.mappe),
       });
     }
     return aus;
@@ -245,8 +269,9 @@ export class Nachsehen {
 
   /** „Passt“ aus der Aufgabe „Automatisch zugeordnet – bitte prüfen“: den passenden Eintrag mit bewerten. */
   async passtAusAufgabe(aufgabe: string, von: string) {
-    for (const e of await this.speicher.liste({ offen: true, grenze: NACHSEHEN_SEITE }))
-      if (e.aufgabe === aufgabe) await this.speicher.setze(e.id, { bewertung: { wert: 'passt', von, zeit: new Date().toISOString() } });
+    // Direkt nach der Aufgabe suchen (#1784), nicht nur unter den neuesten Einträgen.
+    for (const e of await this.speicher.liste({ offen: true, aufgabe, grenze: NACHSEHEN_SEITE }))
+      await this.speicher.setze(e.id, { bewertung: { wert: 'passt', von, zeit: new Date().toISOString() } });
   }
 
   /**
@@ -255,8 +280,7 @@ export class Nachsehen {
    */
   async rueckgaengigAusAufgabe(aufgabe: string, w: NachsehenWer): Promise<string | undefined> {
     const hinweise: string[] = [];
-    for (const e of await this.speicher.liste({ offen: true, grenze: NACHSEHEN_SEITE })) {
-      if (e.aufgabe !== aufgabe) continue;
+    for (const e of await this.speicher.liste({ offen: true, aufgabe, grenze: NACHSEHEN_SEITE })) {
       const hinweis = await this.ausgefuelltMit(e, w).catch((x: Error) => {
         log.info('Felder nach Rückgängig aus der Aufgabe nicht zurückgenommen', { mappe: e.mappe, grund: x.message.slice(0, 300) });
         return x.message;
@@ -265,5 +289,16 @@ export class Nachsehen {
       if (hinweis) hinweise.push(hinweis);
     }
     return hinweise.join(' ') || undefined;
+  }
+
+  /**
+   * Abnehmer im Ereigniskatalog (#1784): Ist eine Mappe oder Post endgültig gelöscht, gehen ihre Einträge mit – darin
+   * stehen übernommene Werte (etwa eine IBAN). Im Papierkorb bleiben sie (die Liste blendet sie aus), damit
+   * Wiederherstellen alles zurückbringt.
+   */
+  async nachEreignis(e: KatalogEreignis) {
+    if (e.art !== 'mappe.endgueltig_geloescht' || typeof e.daten.mappe !== 'string') return;
+    const n = await this.speicher.loescheZu(e.daten.mappe);
+    if (n) log.info('Zum Nachsehen: Einträge zur endgültig gelöschten Mappe entfernt', { mappe: e.daten.mappe, anzahl: n });
   }
 }

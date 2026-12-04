@@ -159,6 +159,7 @@
   "tipp.schriftgroesse": "Is the text too small? Under “My account” → “Appearance” you can make it bigger.",
   "tipp.archivnummer": "Is there an archive number on a paper? Type it into the search box at the top and press Enter to open exactly that document.",
   "tipp.post-ablegen": "Use “+ New” to file post. On a phone you can photograph a letter straight away with the camera.",
+  "tipp.mail-ins-fenster": "Drag an email straight from Outlook into the window. Every attachment becomes a document, sender and date are already on the post.",
   "tipp.frag-deine-ablage": "In the assistant at the bottom right, “Ask” takes a question in full sentences, for example: When does the phone contract end?",
   "tipp.fragen-oder-suchen": "Ask questions in the assistant at the bottom right and search in the box at the top – Enter there shows all hits.",
   "tipp.erinnern": "In any folder, choose “Folder ▾” → “Remind” to set a date. Ablago then lets you know in “To do”.",
@@ -174,6 +175,7 @@
   "tipp.meintest-auch-bei-treffern": "The search can suggest “Did you mean …?” even when it has already found something. You set this under Packages → “Text from PDF and text recognition”.",
   "tipp.mitgeliefert-umzug": "“Search and full text” and “Shrink new PDFs automatically” are now under Packages → Included with Ablago.",
   "tipp.ablago-system": "With a “system status” key, Home Assistant shows new versions, the backup and warnings of Ablago. The manual explains how.",
+  "tipp.auskunftsanfrage-melden": "GDPR access requests often arrive by phone: with the card “Report access request” the deadline runs from receipt, and the folder shows the status.",
   "ziel-zeigen.leiste": "Show target: click a highlighted place – its anchor goes into the file. Esc cancels.",
   "ziel-zeigen.abbrechen": "Cancel",
   "hinweis.rundgang": "New here? A short tour shows you what you can set up here.",
@@ -206,5 +208,10 @@
   "rundgang.eigene-ansicht.speichern.text": "The view only exists once you create it with the main button at the bottom. With “Discard draft” everything stays as it was.",
   "rundgang.eigene-ansicht.speichern.ort": "The buttons are at the bottom of the form.",
   "tipp.trefferquote": "How often do Ablago's suggestions fit when you assign mail? See Packages → “Text from PDF and text recognition” → Hit rate.",
-  "tipp.selbsttest": "How well does Ablago recognise your mail? The self-test under Packages → “Text from PDF and text recognition” measures it on your own folders."
+  "tipp.selbsttest": "How well does Ablago recognise your mail? The self-test under Packages → “Text from PDF and text recognition” measures it on your own folders.",
+  "tipp.neue-post-gruende": "Is a lot of post stuck in “New post”? Under Packages → “Text from PDF and text recognition”, Ablago shows what holds it up.",
+  "tipp.mail-original": "You can read a filed email right in Ablago: “Original” shows sender, text and attachments – no download needed.",
+  "tipp.klingt-aehnlich": "Only know a name from hearing it? Searching for “Meier” also finds “Mayer” and “Meyer”.",
+  "tipp.archivfassungen-neu": "After a PDF/A package update, “Recreate archive versions” under Workbench → Maintenance recreates existing ones – without new text recognition.",
+  "tipp.auskunft-benutzer": "Is a user – even a former one – asking for their data? “Create access copy …” at the user under Workbench → Users puts their account together."
 }

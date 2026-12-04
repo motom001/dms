@@ -159,6 +159,7 @@
   "tipp.schriftgroesse": "Ist dir die Schrift zu klein? Unter „Mein Konto“ → „Darstellung“ stellst du sie größer.",
   "tipp.archivnummer": "Steht auf einem Papier eine Archivnummer? Tippe sie oben ins Suchfeld und drück Enter, dann öffnet sich genau dieses Dokument.",
   "tipp.post-ablegen": "Über „+ Neu“ legst du Post ab. Am Handy fotografierst du einen Brief dabei direkt mit der Kamera.",
+  "tipp.mail-ins-fenster": "Zieh eine Mail direkt aus Outlook ins Fenster. Jeder Anhang wird ein Dokument, Absender und Datum stehen gleich an der Post.",
   "tipp.frag-deine-ablage": "Im Assistenten unten rechts stellst du unter „Fragen“ eine Frage in ganzen Sätzen, zum Beispiel: Wann endet der Handyvertrag?",
   "tipp.fragen-oder-suchen": "Fragen stellst du im Assistenten unten rechts, gesucht wird im Feld oben – Enter zeigt dort alle Treffer.",
   "tipp.erinnern": "In jeder Mappe legst du über „Mappe ▾“ → „Erinnern“ ein Datum fest. Ablago meldet sich dann unter „Zu erledigen“.",
@@ -174,6 +175,7 @@
   "tipp.meintest-auch-bei-treffern": "„Meintest du …?“ kann die Suche auch vorschlagen, wenn sie schon etwas gefunden hat. Das stellst du unter Pakete → „Text aus PDF und Texterkennung“ ein.",
   "tipp.mitgeliefert-umzug": "„Suche und Volltext“ und „Neue PDFs automatisch verkleinern“ stehen jetzt unter Pakete → Von Ablago mitgeliefert.",
   "tipp.ablago-system": "Mit einem Schlüssel „Betriebszustand“ zeigt Home Assistant neue Versionen, die Sicherung und Warnungen von Ablago. Wie das geht, steht im Handbuch.",
+  "tipp.auskunftsanfrage-melden": "Anfragen nach Art. 15 DSGVO kommen oft am Telefon an: Mit der Karte „Auskunftsanfrage melden“ läuft die Frist ab dem Eingang, und die Mappe sieht den Stand.",
   "ziel-zeigen.leiste": "Ziel zeigen: Klicke auf eine hervorgehobene Stelle – ihr Anker kommt in die Datei. Esc bricht ab.",
   "ziel-zeigen.abbrechen": "Abbrechen",
   "hinweis.rundgang": "Neu hier? Ein kurzer Rundgang zeigt dir, was du hier einstellen kannst.",
@@ -206,5 +208,10 @@
   "rundgang.eigene-ansicht.speichern.text": "Erst mit „Ansicht anlegen“ gibt es die Ansicht. Mit „Entwurf verwerfen“ bleibt alles, wie es war.",
   "rundgang.eigene-ansicht.speichern.ort": "Die Knöpfe stehen unten am Formular.",
   "tipp.trefferquote": "Wie oft passen Ablagos Vorschläge beim Zuordnen von Post? Das siehst du unter Pakete → „Text aus PDF und Texterkennung“ → Trefferquote.",
-  "tipp.selbsttest": "Wie gut erkennt Ablago deine Post? Der Selbsttest unter Pakete → „Text aus PDF und Texterkennung“ misst es an deinen eigenen Mappen."
+  "tipp.selbsttest": "Wie gut erkennt Ablago deine Post? Der Selbsttest unter Pakete → „Text aus PDF und Texterkennung“ misst es an deinen eigenen Mappen.",
+  "tipp.neue-post-gruende": "Bleibt viel Post in „Neue Post“ liegen? Unter Pakete → „Text aus PDF und Texterkennung“ zeigt Ablago, woran es hängt.",
+  "tipp.mail-original": "Eine abgelegte E-Mail liest du direkt in Ablago: Unter „Original“ stehen Absender, Text und Anhänge – ohne Herunterladen.",
+  "tipp.klingt-aehnlich": "Du kennst einen Namen nur vom Hören? Die Suche nach „Meier“ findet auch „Mayer“ und „Meyer“.",
+  "tipp.archivfassungen-neu": "Nach einem Update des Pakets PDF/A erstellt „Archivfassungen neu erstellen“ unter Werkbank → Wartung die vorhandenen neu – ohne neue Texterkennung.",
+  "tipp.auskunft-benutzer": "Fragt ein Benutzer – auch ein ehemaliger – nach seinen Daten? Am Benutzer unter Werkbank → Benutzer stellt „Auskunft erstellen …“ sein Konto zusammen."
 }

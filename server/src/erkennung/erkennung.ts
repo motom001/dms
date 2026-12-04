@@ -18,6 +18,7 @@ import { Klassifizierung } from './klassifizierung';
 import { Gelerntes } from './gelerntes';
 import { Korrekturen } from './korrekturen';
 import { Selbsttest } from './selbsttest';
+import { PostDiagnose } from './postdiagnose';
 import {
   type ErkennAnbieter,
   type PostErkennung,
@@ -89,6 +90,17 @@ export class Erkennung extends ErkennungPost {
       einst,
       () => d.auftraege,
     );
+    this.postdiagnose = new PostDiagnose(
+      d,
+      {
+        klassifiziere: (e, z, o) => this.klassifizierung.klassifiziere(e, z, o),
+        fuerTyp: (typId, e, z, zusatz) => this.fuerTyp(typId, e, z, zusatz),
+        schwelle: () => this.schwelle(),
+      },
+      repo,
+      einst,
+      () => d.auftraege,
+    );
   }
 
   /** „Wohin gehört das?“ mehrstufig (#939): Pakete mit dms:klassifizieren, Kern-Erkennung und Abgleich. */
@@ -105,6 +117,8 @@ export class Erkennung extends ErkennungPost {
   readonly korrekturen: Korrekturen;
   /** Selbsttest (#1675): Erkennung an der eigenen Ablage messen – nur lesen, nur Zahlen. */
   readonly selbsttest: Selbsttest;
+  /** „Warum liegt das in Neue Post?“ (#1879): Gründe je Post – nur lesen, nur Kennungen und Zahlen. */
+  readonly postdiagnose: PostDiagnose;
 
   /** Wird gesetzt, sobald der Paket-Läufer läuft (index.ts). */
   anbieter?: ErkennAnbieter;

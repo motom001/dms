@@ -3,6 +3,7 @@ import { type Mappentyp, type Pruefergebnis, type Werte } from '../../shared/src
 import { pruefeMitAnzeige } from '../../shared/src/anzeige';
 import { wirksameTypen, type Sicht } from '../../shared/src/sichten';
 import { kontoApi, type Person } from './api/konto';
+import { beiEigenerAenderung } from './api/anfrage';
 import { mappenApi } from './api/mappen';
 import { werkbankApi, type Zaehler } from './api/werkbank';
 import { rettungsweg, wendeAn, type Design } from './design';
@@ -29,6 +30,11 @@ interface Daten {
    * kommen danach. Beim Neuladen bleiben die alten stehen, bis die neuen da sind.
    */
   zahlenDa: boolean;
+  /**
+   * Wird diese Zahl nach der eigenen Änderung gerade neu gezählt (#1878)? Dann steht statt ihrer der Platzhalter, nie die
+   * alte Zahl. `typ` meint die Zahlen je Mappentyp, `sicht` die einer Ansicht, `gruppe` die einer Gruppe der Ansichtswahl.
+   */
+  zahlVeraltet(art: 'typ' | 'sicht' | 'gruppe', id?: string): boolean;
   geladen: boolean;
   fehler?: string;
   /** Zählt jedes Neuladen hoch; Ansichten können darauf reagieren. */
@@ -68,6 +74,15 @@ const Ctx = createContext<Daten | null>(null);
 /** Gleicher Inhalt? Für die kleinen Listen beim Auffrischen (Ansichten, Personen). */
 const gleich = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 const LEER: Zaehler = { typen: {}, eingang: 0 };
+/**
+ * #1878: Solange Zahlen veraltet sind, fragt die Oberfläche in wachsenden Abständen nach (0,6 s, 0,9 s, 1,35 s … höchstens
+ * 10 s) – nie zurück zur alten Zahl, der Platzhalter bleibt, bis die neue da ist.
+ */
+const NACHFRAGE_MS = 600;
+const NACHFRAGE_MAX_MS = 10_000;
+const nachfrageAbstand = (n: number) => Math.min(NACHFRAGE_MAX_MS, Math.round(NACHFRAGE_MS * 1.5 ** n));
+/** Mehrere Änderungen kurz hintereinander (z. B. Speichern und Historie): einmal nachfragen. */
+const BUENDELN_MS = 250;
 
 export function DatenProvider({ children }: { children: ReactNode }) {
   const [typen, setTypen] = useState<Mappentyp[]>([]);
@@ -162,14 +177,45 @@ export function DatenProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     vergissSichtbarkeit();
   }, [personen]);
-  const auffrischen = useCallback(() => {
+  // #1878: Veraltete Zahlen erneut holen, bis der Server fertig gezählt hat – in wachsenden Abständen. Gleich, woher die
+  // Antwort kam (auch beim Öffnen der Ablage direkt nach dem eigenen Speichern): Jede veraltete Antwort plant die nächste.
+  const nachfragen = useRef(0);
+  const zahlenAuffrischen = useCallback(() => {
     const nr = ++zahlenNr.current;
     werkbankApi.sichten().then(
       (z) => {
-        if (nr === zahlenNr.current) setZaehler((alt) => ({ ...alt, ...z }));
+        if (nr === zahlenNr.current) setZaehler((alt) => ({ ...alt, ...z, veraltet: z.veraltet }));
       },
-      () => {},
+      // Nicht erreichbar: weiter nachfragen, solange die Zahl veraltet ist (neues Kennzeichen plant die nächste Frage).
+      () => setZaehler((alt) => (alt.veraltet ? { ...alt, veraltet: { ...alt.veraltet } } : alt)),
     );
+  }, []);
+  const veraltet = zaehler.veraltet;
+  useEffect(() => {
+    if (!veraltet) {
+      nachfragen.current = 0;
+      return;
+    }
+    const uhr = setTimeout(zahlenAuffrischen, nachfrageAbstand(nachfragen.current++));
+    return () => clearTimeout(uhr);
+  }, [veraltet, zahlenAuffrischen]);
+  // Nach jeder eigenen Änderung die Zahlen gleich nachfragen (gebündelt), nicht erst beim nächsten Stand (#919).
+  useEffect(() => {
+    let uhr: ReturnType<typeof setTimeout> | undefined;
+    const weg = beiEigenerAenderung(() => {
+      clearTimeout(uhr);
+      uhr = setTimeout(() => {
+        nachfragen.current = 0;
+        zahlenAuffrischen();
+      }, BUENDELN_MS);
+    });
+    return () => {
+      clearTimeout(uhr);
+      weg();
+    };
+  }, [zahlenAuffrischen]);
+  const auffrischen = useCallback(() => {
+    zahlenAuffrischen();
     // Ansichten geändert (auch von anderen, #888): Baum und Personen hängen an Rechten und Ansichten. Beides ist klein;
     // nur bei einer Änderung neu setzen, sonst baut nichts neu auf.
     werkbankApi.sichtDefinitionen().then(
@@ -181,7 +227,7 @@ export function DatenProvider({ children }: { children: ReactNode }) {
       () => {},
     );
     setFrisch((n) => n + 1);
-  }, []);
+  }, [zahlenAuffrischen]);
 
   const wert = useMemo<Daten>(() => {
     const typNachId = new Map<string, Mappentyp>(typen.map((mappentyp) => [mappentyp.id, mappentyp] as const));
@@ -191,6 +237,12 @@ export function DatenProvider({ children }: { children: ReactNode }) {
       sichten,
       zaehler,
       zahlenDa,
+      zahlVeraltet: (art, id) => {
+        const v = zaehler.veraltet;
+        if (!v) return false;
+        if (art === 'typ') return v.typen;
+        return !!id && (art === 'sicht' ? v.sichten : v.gruppen).includes(id);
+      },
       sicht: (id) => (id ? sichtNachId.get(id) : undefined),
       typDerSicht: (id) => {
         if (!id || id === 'eingang' || id === 'favoriten') return undefined;

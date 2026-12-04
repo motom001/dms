@@ -125,7 +125,7 @@ The format is described by the JSON schemas in the registry: [`schema/manifest.s
         felder: { zeitraum: abrechnungszeitraum }   # values move into the new field, nothing goes into the note
     ```
 
-    Older Ablago reject such a step (“"von" and "nach" are the same folder type”) – packages using it set `dms` to the version in which dms #1658 appears. Fields without a conversion step are dropped; whether a package drops a field by mistake is checked by the registry (`pakete-pruefen`).
+    Older Ablago reject such a step (“"von" and "nach" are the same folder type”) – packages using it set `dms` to the version in which dms #1658 appears. Fields without a conversion step are dropped; whether a package drops a field by mistake is checked by the registry (`pakete-pruefen`). **Field tabs** the package no longer brings are removed by an update only if the administration chooses so in the preview (`registerEntfaellt`, identifier in `typTeileErsetzen`); their remaining fields then move to the first field tab. Without that choice they stay and drop out of the package state.
 - **Views with `fremde_typen`** (from Ablago 0.178.0, #656): folder types that the package doesn't bring, a view names with their key (`kennung`, like the `schluessel` of a folder type in Ablago, i.e. `package:key` for types from packages) and a name for messages. Older packages with the form `<package>_<key>` are assigned via the installed packages (not by splitting at the underscore). In a bundle file, a type that is found neither installed nor in the file is an error naming view and type – the bundle file is then not installed (#1084). Ablago assigns them to the type with this key when installing. If it doesn't exist, the view comes without it – if all its types are missing, it is skipped (with its subviews) and the preview says so beforehand; the rest of the package is installed. A later version of the package creates skipped views as soon as the type is there.
 - **Fields** as in the Workbench: `key`, `label`, `typ` (text, langtext, formatiert, zahl, betrag, datum, janein, auswahl, referenz, passwort, since dms #1035 zeitraum and prozent, since dms #1030 tabelle, since dms #1050 zusammengesetzt) and the usual properties (`pflicht`, `eindeutig`, `hilfe`, `standard`, `minLen`, `maxLen`, `muster`, `min`, `max`, `nachkomma`, `waehrung`, `negativ`, `optionen`, `mehrfach`, `verweisart`, `frist`, `erkennung`, `wiederfinden`, `format`, `landFeld`, `beschriftungen`).
 - **Taking over documents** (dms #937) on the folder type: `ausPost: true|false` ("Can be created from post"; missing = on for types with a documents tab) and `erkennbarAn` ("How to recognise it", a short sentence, at most 300 characters, e.g. "Contains invoice number, amount and payment deadline; the sender is a contract partner"; translations under `beschriftungen.<language>.erkennbarAn`). On an update, Ablago only takes over `ausPost` if the administration hasn't set it yet; since dms #1658 `erkennbarAn` is one of the type properties (see *Updating existing folder types*). Older Ablago ignore the entries; "Create package" includes them.
@@ -309,6 +309,23 @@ The format is described by the JSON schemas in the registry: [`schema/manifest.s
           ueber: fahrzeug
           werte: { hu_faellig: "{naechste_hu}" }
           nur_wenn: spaeter
+    ```
+
+    **Report access request** (dms #669, Then card `auskunft`): reports a GDPR access request (Art. 15) to Workbench → Data protection requests. `was` is `melden` (default) or `zurueckziehen`, `person` the reference field with the person concerned, `eingang` a date field (empty = today), `kanal` any field (its value appears in the task). Ablago creates the response deadline (received + 1 month) on the person as a task for the administrators – at most one open one per reporting folder; `zurueckziehen` closes it as long as there is no access report for the person yet. Only the status comes back: When card `auskunft.zustand` (on the reporting folder, with `typ`) and the placeholder `{auskunft_zustand}` – a package never sees content of the report and needs no code for it. Packages using it require `dms: ">=<version>"` – the changelog names the version under #669. Example (dms-registry #107):
+
+    ```yaml
+    - schluessel: anfrage_melden
+      name: Report access request
+      eingeschaltet: true
+      wenn: { art: mappe.angelegt, typ: auskunftsersuchen }
+      dann:
+        - { art: auskunft, was: melden, person: person, eingang: eingang, kanal: kanal }
+    - schluessel: zustand_uebernehmen
+      name: Take over the status
+      eingeschaltet: true
+      wenn: { art: auskunft.zustand, typ: auskunftsersuchen }
+      dann:
+        - { art: feld, werte: { zustand: "{auskunft_zustand}" } }
     ```
 
 - **Dependencies** (`abhaengigkeiten: { <package>: "<range>" }`): packages that must be installed beforehand. When installing, missing dependencies come along in the same process – since Ablago 0.151.0 (#405) also those **with code**: the administration sees the permissions of all packages on one page and confirms them once; every package keeps its own service account and its own permissions. An update that changes the permissions needs a new confirmation as before.

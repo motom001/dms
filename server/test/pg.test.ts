@@ -535,7 +535,8 @@ describe('PostgreSQL und HTTP', { skip: url ? false : 'TEST_DATABASE_URL nicht g
 
   it('zeigt Technik und Versionen und gleicht sie auf Knopfdruck ab', async () => {
     const u = (await anfrage('GET', '/api/werkbank/system')).body;
-    assert.match(u.datenbank.version, /^18/);
+    // Die CI testet mit 18 und 19 (#1860) und nennt die Hauptversion in TEST_PG_HAUPT; lokal gilt 18.
+    assert.match(u.datenbank.version, new RegExp(`^${process.env.TEST_PG_HAUPT ?? '18'}\\.`));
     assert.ok(u.datenbank.mappen >= 1);
     assert.equal(u.bibliotheken.fastify?.split('.')[0], '5');
     assert.ok(!JSON.stringify(u).includes('dms:dms'), 'keine Zugangsdaten');

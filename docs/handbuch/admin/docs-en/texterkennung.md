@@ -156,6 +156,23 @@ Under **Hit rate** on this page you see how often the suggestions fitted in the 
 
 The log stores **only identifiers** (folder type, folder, field), the level and the result – **no values from documents**. It is kept for at most **twelve months**, is part of the [backup](sicherung.md) and the [full export](export.md) (`struktur/korrekturen.json`) and can be emptied with **Delete log**. What was learned is not affected.
 
+## Why is this still in New post? { #neue-post }
+
+If a lot of post stays in **New post** – for example when you scan old files all at once –, this section shows **what holds it up**. Ablago goes through every item in *New post* as if you were filing it right now and records the reasons for each:
+
+- **Document without text:** text recognition is missing or not finished yet.
+- **No folder type recognised**, **only likely**, or **two folder types almost equal**.
+- **Matching folder type only in a package:** the letter fits a folder type of a package that is not installed yet (such as *Meter reading* from *House*). For this, Ablago fetches the [catalogue](pakete.md) once when you start – as when you open the catalogue; nothing from your Library leaves the device.
+- **Number recognised, but no folder for it:** the letter contains, say, a contract or policy number, but no folder holds it.
+- **No folder of this type yet**, **sender not in Ablago yet** or **no sender recognised**.
+- **Required fields not in the document** or **fields only recognised with doubt**.
+
+For each item, the **main reason** is the one that has to be solved first (no text, no folder type; no folder type, no fields). At the top you see which reason is most common, below that the matching packages with a link to the catalogue, the kinds of numbers without a folder, the split by year in the letter and the individual items with a link.
+
+**Read only:** nothing changes – no post, no folder, nothing learned. Ablago works without a language model. It runs as a background job and can be cancelled. Only the latest result is stored, with identifiers, numbers and reasons; **Delete result** removes it.
+
+**Copy report** and **Save report** output the numbers and one line per item – **without titles, names, numbers or amounts**. Each item only shows its running number (as in the list *Individual items*) and its identifier – a random ID you can use to find the letter again under `/ablage/mappe/<identifier>` when you talk about it. Your own folder types are only numbered (“eigener Typ 1”). So you can pass the report on without any document leaving the device.
+
 ## Expert mode: self-test { #selbsttest }
 
 How well does Ablago recognise **your own Library**? Made-up test sets mainly show whether something gets worse – how good it is in real life only your own folders show. The **self-test** measures this:
@@ -194,6 +211,7 @@ On the document, all users see the status (*waiting*, *running*, *waiting for te
 **Workbench → Maintenance → Maintenance operations** collects work on the whole stock that you start when needed:
 
 - **Regenerate full text** – for documents without text or for all, see below.
+- **Recreate archive versions** – e.g. after an update of the package for the [archive version](#archivfassung-pdfa), see below.
 - **Catch up thumbnails** creates, for older PDFs and images, the small image of the first page shown next to every document. New documents get it straight after upload, older ones otherwise on first display. The images are created one after the other with `pdftoppm` (poppler, included in the image). Files of other types without a version (e.g. TIFF) are given to the [package for converting](#andere-dateitypen), if one is installed; files with an [archive version](#archivfassung-pdfa) (e.g. emails) get their image from it.
 - **Check all files** reads every stored file, including older versions, and compares it with its checksum. That way it becomes apparent if a file was changed on the storage or is missing. More under [Check all files](archiv.md#alle-dateien-prufen).
 - **Assign numbers afterwards** gives a number to folders created before their field got a number sequence. More under [Assign numbers afterwards](nummernkreise.md#nummern-nachtraglich-vergeben).
@@ -212,6 +230,17 @@ Runs as for a new document: Ablago reads the text layer again and gives the docu
 Only documents in tabs that create a full text. It runs as a **job with progress** ("Reading text layer and passing to text recognition: 120 of 800") and can be **cancelled**; Ablago stays usable. The job itself is fast – the time is needed by text recognition afterwards: the package **Text recognition** manages about **10 pages in 35 seconds** (amd64, 2 cores), so 1,000 pages in about an hour. How far it is you see under **Workbench → Packages → Text from PDF and text recognition** ("waiting for text recognition").
 
 If no package for text recognition is installed, the page says so with the way to **Workbench → Packages**.
+
+### Recreate archive versions { #archivfassungen-neu-erstellen }
+
+For example after an update of the **PDF/A** package that makes better archive versions (e.g. in colour instead of grey), or after a fixed error: the package recreates existing [archive versions](#archivfassung-pdfa). It uses the full text and word positions that are already there – **text recognition does not run again**.
+
+- **Which archive versions?** **All**, only those **created before a certain day** or those **created with a certain version** of the package (the list shows the versions that occur in the stock). Below, it says how many match.
+- **Recreate archive versions** asks with the number and, like other sensitive actions, requires a **fresh sign-in**. It then runs as a **job with progress** and can be **cancelled**; Ablago stays usable. The files go to the package one after another, throttled.
+- The **previous archive version stays** until the new one passes the check. If the new one fails, the old one stays and the reason is shown on the document. Archive versions that are the original itself (it already was PDF/A) are left out.
+- Every new archive version appears in the folder's **history** with the reason: “Archive version recreated (Workbench → Maintenance): …”.
+
+Without a package for archive versions the button is disabled; the page names the reason and the way to **Workbench → Packages**.
 
 ### Clean up “From” { #absender-bereinigen }
 

@@ -12,9 +12,8 @@ import type { Sicht } from '../../../shared/src/sichten';
 import { useDaten } from '../daten';
 import { Link } from '../ort';
 import { AnsichtSymbol, Symbol } from '../Symbol';
-import { ZahlWarte } from './ZahlWarte';
 import { t, tn } from '../sprache';
-import { FeldGruppe, Knopf, Suchfeld, Zahl } from '../bausteine';
+import { FeldGruppe, Knopf, Suchfeld, Zahl, ZahlWarte } from '../bausteine';
 
 /**
  * Ansicht wählen am Handy (#498): ein Knopf „<Ansicht>“ mit Pfeil statt einer Reiterleiste mit 40 Ansichten.
@@ -63,7 +62,11 @@ function Zeile({
           )}
           {sichtName(s)}
         </span>
-        {!d.zahlenDa ? <ZahlWarte /> : n !== undefined && <Zahl wert={n} art={s.id === d.zaehler.neuePost ? 'wartet' : 'menge'} />}
+        {!d.zahlenDa || d.zahlVeraltet('sicht', s.id) ? (
+          <ZahlWarte />
+        ) : (
+          n !== undefined && <Zahl wert={n} art={s.id === d.zaehler.neuePost ? 'wartet' : 'menge'} />
+        )}
       </Link>
       <Knopf
         art="eigen"
@@ -256,7 +259,7 @@ export function AnsichtWahl({
                       <Knopf art="eigen" className="aw-gruppenkopf" aria-expanded={auf} onClick={() => klappe(g.schluessel)}>
                         <Symbol name="pfeil-rechts" className="aw-pfeil" /> {g.name}{' '}
                         {/* #1623: wie hinter jeder Ansicht die Zahl der Mappen (verschiedene, in allen Ansichten der Gruppe). */}
-                        {!d.zahlenDa ? (
+                        {!d.zahlenDa || d.zahlVeraltet('gruppe', g.schluessel) ? (
                           <ZahlWarte />
                         ) : (
                           d.zaehler.gruppen?.[g.schluessel] !== undefined && <Zahl wert={d.zaehler.gruppen[g.schluessel]} />
@@ -317,7 +320,7 @@ export function AnsichtFilter({ aktiv, baum }: { aktiv?: string; baum: ReactNode
               className={`sicht ${aktiv === eintrag.sicht.id ? 'an' : ''}`}
               title={eintrag.pfad || undefined}>
               <span className="nm">{sichtName(eintrag.sicht)}</span>
-              {!d.zahlenDa ? (
+              {!d.zahlenDa || d.zahlVeraltet('sicht', eintrag.sicht.id) ? (
                 <ZahlWarte />
               ) : (
                 d.zaehler.sichten?.[eintrag.sicht.id] !== undefined && <Zahl wert={d.zaehler.sichten[eintrag.sicht.id]} />

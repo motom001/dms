@@ -151,6 +151,7 @@ export const OHNE_FOLGEN = new Set<string>([
   'holeAufgabe',
   'aufgabenVon',
   'aufgabenVonMappen',
+  'aufgabenDurch',
   'offeneAufgaben',
   'erledigteAufgaben',
   'fristAufgaben',
@@ -167,6 +168,7 @@ export const OHNE_FOLGEN = new Set<string>([
   'holeNotiz',
   'historie',
   'historieVon',
+  'historieDurch',
   'letzterAbruf',
   // schreiben, ohne Folgen für die Zahlen
   'legeEreignisseAn',
@@ -292,6 +294,17 @@ export const OHNE_FOLGEN = new Set<string>([
   'loescheHinweiseVon',
   'letzteBerechnung',
   'historieDatenErsetzen',
+  // #1878: gelesene Codes (nur für „Wohin gehört das?“), Anlagen und Fassungen lesen – zählten sie, hielte z. B. die
+  // Diagnose „Warum liegt das in Neue Post?“ die Zahlen dauerhaft für neu gezählt (jede Post las die Codes).
+  'liesCodes',
+  'merkeCodes',
+  'anlagenVon',
+  'fassungen',
+  'zaehleFassungen',
+  'fassung',
+  'letzteFassungen',
+  'geloeschteFassungen',
+  'alleFassungen',
 ]);
 
 /**
@@ -503,7 +516,8 @@ interface Eintrag<T> {
   wert: Promise<T>;
 }
 
-export type Treffer = 'treffer' | 'neu';
+/** `veraltet` (#1878): der bisherige Wert, nach einer eigenen Änderung – die neue Zählung läuft im Hintergrund. */
+export type Treffer = 'treffer' | 'neu' | 'veraltet';
 
 /** Wie `hole` einen Eintrag nach einer Änderung behandelt (#742). */
 export interface Gueltigkeit {
@@ -511,6 +525,11 @@ export interface Gueltigkeit {
   mindestensMs?: number;
   /** Wer fragt: Nach seiner eigenen Änderung gilt die Mindestgültigkeit nicht. */
   wer?: string;
+  /**
+   * Nach einer eigenen Änderung nicht in der Anfrage zählen (#1878): den bisherigen Wert als `veraltet` liefern und im
+   * Hintergrund neu zählen (einmal je Schlüssel). Nur, wo die Oberfläche statt der Zahl ein Zeichen zeigt, bis sie gilt.
+   */
+  eigeneImHintergrund?: boolean;
 }
 
 /** Zwischenspeicher der Zahlen je Benutzer und Rechte. */
@@ -542,11 +561,12 @@ export class Zaehlerspeicher<T> {
     if (da && da.heute === heute && t < da.bis) {
       // Gleicher Stand – und in diesem Prozess seitdem nichts geändert (#918; die Datenbank zählt erst kurz danach).
       if (da.stand === stand && da.lokal === this.stand.stand) return { wert: await da.wert, art: 'treffer' };
-      // Mindestgültigkeit (#742): Änderungen anderer erst nach kurzer Zeit; eigene sofort.
-      const kurz = (g.mindestensMs ?? 0) > 0 && t - da.seit < g.mindestensMs! && this.stand.eigeneAenderung(g.wer) <= da.lokal;
-      // Eigene Änderung in einem anderen Prozess (#745)? Nur in diesem seltenen Fall eine kleine Abfrage mehr.
-      if (kurz && (da.stand === stand || (da.stand < stand && !(await this.stand.eigeneNach(g.wer, da.stand)))))
-        return { wert: await da.wert, art: 'treffer' };
+      if (await this.nochKurz(da, stand, t, g)) return { wert: await da.wert, art: 'treffer' };
+      // #1878: Nach der eigenen Änderung zählt der Hintergrund; die Anfrage bekommt den bisherigen Wert als veraltet.
+      if (g.eigeneImHintergrund && g.wer && (await this.eigeneSeit(g.wer, da, stand))) {
+        this.imHintergrund(schluessel, zaehle, stand, t, heute);
+        return { wert: await da.wert, art: 'veraltet' };
+      }
     }
     const e: Eintrag<T> = { stand, lokal: this.stand.stand, heute, seit: t, bis: t + HOECHSTENS_MS, wert: Promise.resolve(null as T) };
     e.wert = zaehle().then((z) => {
@@ -562,6 +582,51 @@ export class Zaehlerspeicher<T> {
       if (this.eintraege.get(schluessel) === e) this.eintraege.delete(schluessel);
       throw f;
     }
+  }
+
+  /**
+   * Mindestgültigkeit (#742): Änderungen anderer erst nach kurzer Zeit; eigene sofort. Eigene Änderung in einem anderen
+   * Prozess (#745)? Nur in diesem seltenen Fall eine kleine Abfrage mehr.
+   */
+  private async nochKurz(da: Eintrag<T>, stand: number, t: number, g: Gueltigkeit): Promise<boolean> {
+    const kurz = (g.mindestensMs ?? 0) > 0 && t - da.seit < g.mindestensMs! && this.stand.eigeneAenderung(g.wer) <= da.lokal;
+    return kurz && (da.stand === stand || (da.stand < stand && !(await this.stand.eigeneNach(g.wer, da.stand))));
+  }
+
+  /** Laufende Zählungen im Hintergrund (#1878), je Schlüssel höchstens eine. */
+  private hintergrund = new Map<string, Promise<void>>();
+
+  /** Hat `wer` seit diesem Eintrag selbst etwas geändert – in diesem oder einem anderen Prozess? */
+  private async eigeneSeit(wer: string, da: Eintrag<T>, stand: number): Promise<boolean> {
+    if (this.stand.eigeneAenderung(wer) > da.lokal) return true;
+    return stand > da.stand && (await this.stand.eigeneNach(wer, da.stand));
+  }
+
+  /** Neu zählen, ohne dass jemand darauf wartet; danach gilt der neue Eintrag. Fehler: der alte bleibt, nächstes Mal neu. */
+  private imHintergrund(
+    schluessel: string,
+    zaehle: () => Promise<{ wert: T; zeitabhaengig: boolean }>,
+    stand: number,
+    t: number,
+    heute: string,
+  ) {
+    if (this.hintergrund.has(schluessel)) return;
+    const lokal = this.stand.stand;
+    const lauf = zaehle()
+      .then((z) => {
+        const bis = z.zeitabhaengig ? t + ZEITABHAENGIG_MS : t + HOECHSTENS_MS;
+        this.eintraege.delete(schluessel);
+        this.eintraege.set(schluessel, { stand, lokal, heute, seit: t, bis, wert: Promise.resolve(z.wert) });
+        if (this.eintraege.size > MAX_EINTRAEGE) this.eintraege.delete(this.eintraege.keys().next().value!);
+      })
+      .catch((e: unknown) => log.warn('Zahlen im Hintergrund nicht gezählt', { fehler: (e as Error).message }))
+      .finally(() => this.hintergrund.delete(schluessel));
+    this.hintergrund.set(schluessel, lauf);
+  }
+
+  /** Für Tests: warten, bis alle Zählungen im Hintergrund fertig sind. */
+  async hintergrundFertig() {
+    await Promise.all([...this.hintergrund.values()]);
   }
 
   /** Für Tests und den Lasttest: Zahl der Einträge (höchstens MAX_EINTRAEGE). */

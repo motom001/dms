@@ -123,7 +123,7 @@ Das Format beschreiben die JSON-Schemas in der Registry: [`schema/manifest.schem
         felder: { zeitraum: abrechnungszeitraum }   # Werte ziehen ins neue Feld, nichts in die Notiz
     ```
 
-    Ältere Ablago lehnen einen solchen Schritt ab („„von“ und „nach“ sind derselbe Mappentyp“) – Pakete damit setzen `dms` auf die Version, mit der dms #1658 erscheint. Felder ohne Umbau-Schritt entfallen; ob ein Paket ein Feld aus Versehen fallen lässt, prüft die Registry (`pakete-pruefen`).
+    Ältere Ablago lehnen einen solchen Schritt ab („„von“ und „nach“ sind derselbe Mappentyp“) – Pakete damit setzen `dms` auf die Version, mit der dms #1658 erscheint. Felder ohne Umbau-Schritt entfallen; ob ein Paket ein Feld aus Versehen fallen lässt, prüft die Registry (`pakete-pruefen`). **Feldregister**, die das Paket nicht mehr mitbringt, entfernt ein Update nur, wenn die Verwaltung es in der Vorschau wählt (`registerEntfaellt`, Kennung in `typTeileErsetzen`); ihre übrigen Felder rücken dann ins erste Feldregister. Ohne diese Wahl bleiben sie und fallen aus dem Paketstand.
 - **Ansichten mit `fremde_typen`** (ab Ablago 0.178.0, #656): Mappentypen, die das Paket nicht mitbringt, nennt eine Ansicht mit ihrer Kennung (`kennung`, wie `schluessel` eines Mappentyps in Ablago, also `paket:schluessel` für Typen aus Paketen) und einem Namen für Meldungen. Ältere Pakete mit der Form `<paket>_<schluessel>` ordnet Ablago über die installierten Pakete zu (nicht am Unterstrich). In einer Sammeldatei ist ein Typ, der sich weder installiert noch in der Datei findet, ein Fehler mit Ansicht und Typ – die Sammeldatei wird dann nicht installiert (#1084). Ablago ordnet sie beim Installieren dem Typ mit dieser Kennung zu. Gibt es ihn nicht, kommt die Ansicht ohne ihn – fehlen alle ihre Typen, wird sie (mit ihren Unteransichten) übersprungen und die Vorschau sagt es vorher; das übrige Paket wird installiert. Eine spätere Version des Pakets legt übersprungene Ansichten an, sobald der Typ da ist.
 - **Felder** wie in der Werkbank: `key`, `label`, `typ` (text, langtext, formatiert, zahl, betrag, datum, janein, auswahl, referenz, passwort, seit dms #1035 zeitraum und prozent, seit dms #1030 tabelle, seit dms #1050 zusammengesetzt) und die üblichen Eigenschaften (`pflicht`, `eindeutig`, `hilfe`, `standard`, `minLen`, `maxLen`, `muster`, `min`, `max`, `nachkomma`, `waehrung`, `negativ`, `optionen`, `mehrfach`, `verweisart`, `frist`, `erkennung`, `wiederfinden`, `format`, `landFeld`, `beschriftungen`).
 - **Dokument übernehmen** (dms #937) am Mappentyp: `ausPost: true|false` („Kann aus Post angelegt werden“; fehlt = an bei Typen mit Dokumentenregister) und `erkennbarAn` („Woran man ihn erkennt“, ein kurzer Satz, höchstens 300 Zeichen, z. B. „Enthält Rechnungsnummer, Betrag und Zahlungsziel; Absender ist ein Vertragspartner“; Übersetzungen unter `beschriftungen.<sprache>.erkennbarAn`). Bei einem Update übernimmt Ablago `ausPost` nur, wenn die Verwaltung es noch nicht eingestellt hat; `erkennbarAn` gehört seit dms #1658 zu den Typ-Eigenschaften (siehe *Update vorhandener Mappentypen*). Ältere Ablago ignorieren die Angaben; „Paket erstellen“ übernimmt sie.
@@ -307,6 +307,23 @@ Das Format beschreiben die JSON-Schemas in der Registry: [`schema/manifest.schem
           ueber: fahrzeug
           werte: { hu_faellig: "{naechste_hu}" }
           nur_wenn: spaeter
+    ```
+
+    **Auskunftsanfrage melden** (dms #669, Dann-Karte `auskunft`): meldet eine Anfrage nach Art. 15 DSGVO an Werkbank → Datenschutz-Auskünfte. `was` ist `melden` (Vorgabe) oder `zurueckziehen`, `person` das Verweisfeld mit der betroffenen Person, `eingang` ein Datumsfeld (leer = heute), `kanal` ein beliebiges Feld (sein Wert steht in der Aufgabe). Ablago legt an der Person die Antwortfrist (Eingang + 1 Monat) als Aufgabe für die Administratoren an – höchstens eine offene je meldender Mappe; `zurueckziehen` erledigt sie, solange es für die Person noch keine Auskunft gibt. Zurück kommt nur der Zustand: Wenn-Karte `auskunft.zustand` (an der meldenden Mappe, mit `typ`) und der Platzhalter `{auskunft_zustand}` – ein Paket sieht nie Inhalte der Auskunft und braucht dafür keinen Code. Pakete damit verlangen `dms: ">=<Version>"` – die Version nennt das Änderungsprotokoll unter #669. Beispiel (dms-registry #107):
+
+    ```yaml
+    - schluessel: anfrage_melden
+      name: Auskunftsanfrage melden
+      eingeschaltet: true
+      wenn: { art: mappe.angelegt, typ: auskunftsersuchen }
+      dann:
+        - { art: auskunft, was: melden, person: person, eingang: eingang, kanal: kanal }
+    - schluessel: zustand_uebernehmen
+      name: Zustand der Auskunft übernehmen
+      eingeschaltet: true
+      wenn: { art: auskunft.zustand, typ: auskunftsersuchen }
+      dann:
+        - { art: feld, werte: { zustand: "{auskunft_zustand}" } }
     ```
 
 - **Abhängigkeiten** (`abhaengigkeiten: { <paket>: "<bereich>" }`): Pakete, die vorher installiert sein müssen. Beim Installieren kommen fehlende Abhängigkeiten im selben Ablauf mit – seit Ablago 0.151.0 (#405) auch solche **mit Code**: Die Verwaltung sieht die Rechte aller Pakete auf einer Seite und bestätigt sie einmal; jedes Paket behält sein eigenes Dienstkonto und seine eigenen Rechte. Ein Update, das die Rechte ändert, braucht wie bisher eine neue Bestätigung.

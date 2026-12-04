@@ -16,9 +16,16 @@ import { L, ok, leer, b, ich } from '../http/routen-hilfen';
 import type { RoutenKontext } from '../http/routen-kontext';
 import type { Route } from '../http/routen-typen';
 import { nachweis } from '../protokoll/nachweisjournal';
+import { benutzerAuskunftRouten } from './benutzer-auskunft.routen';
 
 export function datenschutzRouten(k: RoutenKontext): Route[] {
-  return [...baumUndUebersichtRouten(k), ...loeschprotokollRouten(k), ...auskunftRouten(k), ...auskunftZustellenRouten(k)];
+  return [
+    ...baumUndUebersichtRouten(k),
+    ...loeschprotokollRouten(k),
+    ...auskunftRouten(k),
+    ...benutzerAuskunftRouten(k),
+    ...auskunftZustellenRouten(k),
+  ];
 }
 
 /** Baum über Verweise (#396, #424), Übersicht Datenschutz und Löschkonzept. */

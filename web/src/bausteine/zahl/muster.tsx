@@ -1,9 +1,9 @@
 import type { ReactNode } from 'react';
 import { t } from '../../sprache';
-import { Zahl, type ZahlArt } from './Zahl';
+import { Zahl, ZahlWarte, type ZahlArt } from './Zahl';
 import s from '../muster.module.css';
 
-/** Zahl auf der Musterseite (#1287, Leitsatz 9): die drei Arten an Einträgen einer Navigation, dazu die 0. */
+/** Zahl auf der Musterseite (#1287, Leitsatz 9): die drei Arten an Einträgen einer Navigation, dazu die 0 und der Platzhalter (#1878). */
 
 function Karte({ zustand, titel, children }: { zustand: string; titel: string; children: ReactNode }) {
   return (
@@ -33,6 +33,10 @@ export function ZahlMuster() {
               <Zahl wert={z.wert} art={z.art} />
             </div>
           ))}
+          <div className="sicht" data-zustand="zahl-warte">
+            <span className="nm">{t('oberflaeche.muster.zahl.steuern')}</span>
+            <ZahlWarte />
+          </div>
         </div>
       </Karte>
     </div>

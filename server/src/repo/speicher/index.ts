@@ -6,7 +6,7 @@
 import type { Repo } from '..';
 import { schnappschuss, speicherKontext } from './kontext';
 import { speicherAblaeufe, speicherAblaufvorlagen } from './ablaeufe';
-import { speicherAufgaben, speicherFaelle } from './aufgaben';
+import { speicherAufgaben, speicherAufgabenDurch, speicherFaelle } from './aufgaben';
 import { speicherAuskunft } from './auskunft';
 import { speicherDemo } from './demo';
 import { speicherDateien, speicherDokumentAngaben, speicherDokumente, speicherVersionen } from './dokumente';
@@ -75,6 +75,7 @@ export function speicherRepo(): Repo {
     ...speicherWoerter(sp),
     ...speicherSynonyme(sp),
     ...speicherAufgaben(sp),
+    ...speicherAufgabenDurch(sp),
     ...speicherFaelle(sp),
     ...speicherGeheimnisse(sp),
     ...speicherAblaeufe(sp),

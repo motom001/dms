@@ -100,7 +100,7 @@ With two containers, PostgreSQL gets its security updates through its own image 
 
 From Ablago 0.306, **PostgreSQL 18** is the standard: `dms-komplett` includes 18, the templates suggest `postgres:18`, and all automated tests run with 18. On a NAS, Ablago handled a good third more requests under high load with 18, with shorter response times. PostgreSQL 18 can't open a database from 17; moving works via a backup.
 
-**Which versions work?** Ablago starts with PostgreSQL 16, 17 and 18, **but only 18 is tested**: tests, load tests and the update checks run on 18 only. With 16 or 17 there is a note in the log at start. According to the PostgreSQL project, PostgreSQL 16 gets fixes until 9 Nov 2028. Overview: [Platforms → PostgreSQL](https://help.ablago.app/installieren/aktuell/en/plattformen/#postgresql).
+**Which versions work?** Ablago starts from PostgreSQL 16 on, **tested with 18 and 19**: tests, load tests and the update checks run on 18, the automated server tests also on 19. With 16 or 17 there is a note in the log at start. According to the PostgreSQL project, PostgreSQL 16 gets fixes until 9 Nov 2028. Overview: [Platforms → PostgreSQL](https://help.ablago.app/installieren/aktuell/en/plattformen/#postgresql).
 
 !!! warning "Note when updating"
     **dms-komplett** no longer starts with its current database folder. The page at the usual address then shows "Ablago could not start" with the reason and the way out; nothing is deleted. This is how you move:
@@ -122,7 +122,7 @@ From Ablago 0.306, **PostgreSQL 18** is the standard: `dms-komplett` includes 18
 
 - **How long it takes:** backing up and restoring take a few minutes for a collection with 200,000 folders (measured: see [Restore](wiederherstellen.md#dauer)). Afterwards Ablago refreshes the database statistics (`ANALYZE`) so that it is fast again right away.
 - **Backups work for both versions:** Ablago's backup doesn't depend on PostgreSQL's major version. A backup from an installation with 18 (e.g. from the TrueNAS catalogue) can be restored into one with 17 and vice versa – as long as Ablago's version is the same as or newer than the backup's.
-- **Your own database:** Ablago needs at least **PostgreSQL 16**; it is tested with 18. With 15 or older Ablago doesn't start and states the reason. Let Ablago log in with **SCRAM**, not MD5: MD5 passwords are deprecated from PostgreSQL 18 (see [Database connection](installation.md#datenbank-anbindung)).
+- **Your own database:** Ablago needs at least **PostgreSQL 16**; it is tested with 18 and 19. With 15 or older Ablago doesn't start and states the reason. Let Ablago log in with **SCRAM**, not MD5: MD5 passwords are deprecated from PostgreSQL 18 (see [Database connection](installation.md#datenbank-anbindung)).
 
 ### Without administrator rights (root) { #ohne-root }
 

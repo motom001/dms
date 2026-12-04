@@ -183,7 +183,9 @@ function unterzeile(s: Sicht, typen: Mappentyp[], kinder: number, d: Daten) {
           : t('werkbank.sichten.nur-zum-gruppieren')}
       {s.bedingungen.length > 0 && t('werkbank.sichten.bedingungen', { anzahl: s.bedingungen.length })}
       {kinder > 0 && t('werkbank.sichten.unteransichten', { anzahl: kinder })}
-      {d.zahlenDa && t('werkbank.sichten.mappen', { wert: (d.zaehler.sichten?.[s.id] ?? 0).toLocaleString(gebietsschema()) })}
+      {d.zahlenDa &&
+        !d.zahlVeraltet('sicht', s.id) &&
+        t('werkbank.sichten.mappen', { wert: (d.zaehler.sichten?.[s.id] ?? 0).toLocaleString(gebietsschema()) })}
       {s.berechtigungen?.regeln.length ? t('werkbank.sichten.regeln-2', { anzahl: s.berechtigungen.regeln.length }) : ''}
     </>
   );

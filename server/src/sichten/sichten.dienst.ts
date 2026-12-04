@@ -446,9 +446,11 @@ export class SichtenDienst {
 
   /**
    * Eine Seite mit der Zahl der Treffer aus dem Zwischenspeicher (#918): Die Zahl gilt je Anfrage ohne Blatt und
-   * Reihenfolge – Ansicht bzw. Bedingungen, Lesefilter, Suche samt Varianten, Eingang oder Favoriten der Person – und nur
-   * bei gleichem Mappenstand (mit Favoriten: Haushaltsstand), ohne Mindestgültigkeit: Sie bleibt genau. Einmal gezählt,
-   * holt jede weitere Anfrage nur die Seite. Nicht zwischengespeichert wird die Suche in Dokumenten und Notizen: Deren
+   * Reihenfolge – Ansicht bzw. Bedingungen, Lesefilter, Suche samt Varianten, Eingang oder Favoriten der Person – und
+   * bei gleichem Mappenstand (mit Favoriten: Haushaltsstand). Seit #1133 mit derselben Mindestgültigkeit wie die Zahlen
+   * der Ansichten (#742): Nach einer Änderung anderer gilt sie noch bis zu 3 s, nach einer eigenen nicht. Sonst zählte
+   * bei vielen Speichernden jede Liste bei jedem Aufruf neu (Lasttest: 732 × 257 ms in 2 Minuten bei 500.000 Mappen).
+   * Einmal gezählt, holt jede weitere Anfrage nur die Seite. Nicht zwischengespeichert wird die Suche in Dokumenten und Notizen: Deren
    * Texte (Texterkennung, Notizen) ändern keinen Stand.
    */
   /**
@@ -483,10 +485,14 @@ export class SichtenDienst {
     const { von: _von, anzahl: _anzahl, sortierung: _sortierung, gesamt: _gesamt, zahl: _zahl, ...was } = anfrage;
     const speicher = mitFavoriten(was) ? this.trefferFavSpeicher : this.trefferSpeicher;
     let r: Awaited<ReturnType<Repo['seite']>> | undefined;
-    const z = await speicher.hole(fingerabdruck({ v: 1, ...was, varianten }), async () => {
-      r = await this.repo.seite({ ...anfrage, varianten });
-      return { wert: r.gesamt, zeitabhaengig: zeitabhaengig(anfrage.klauseln) };
-    });
+    const z = await speicher.hole(
+      fingerabdruck({ v: 1, ...was, varianten }),
+      async () => {
+        r = await this.repo.seite({ ...anfrage, varianten });
+        return { wert: r.gesamt, zeitabhaengig: zeitabhaengig(anfrage.klauseln) };
+      },
+      this.gueltigkeit(),
+    );
     return r ?? this.repo.seite({ ...anfrage, varianten, zahl: z.wert });
   }
 
@@ -496,7 +502,7 @@ export class SichtenDienst {
    * (`Haushaltsstand`); zeitabhängige Ansichten laufen nach Minuten bzw. um Mitternacht ab. Ob der
    * Zwischenspeicher traf, steht im Header Server-Timing (`zs`).
    */
-  async zaehler(ich: { id: string; rolle: string }, zg?: Zugriff) {
+  async zaehler(ich: { id: string; rolle: string }, zg?: Zugriff, o: { eigeneImHintergrund?: boolean } = {}) {
     const lesen = zg?.lesen ?? null;
     const alleSichten = await this.repo.listeSichten();
     // Verborgene Sichten (#148): kein Zähler, und ihre Mappen zählen auch in der Elternsicht nicht.
@@ -533,6 +539,8 @@ export class SichtenDienst {
     const ichSchluessel = `${ich.id}|${ohneEmpfaenger ? 'o' : ''}|${fingerabdruck({ v: 2, admin, lesen, sichten: persoenlich.map((x) => [x.id, x.k]) })}`;
     const beginn = performance.now();
     const g = this.gueltigkeit();
+    // #1878: Nach der eigenen Änderung zählt der Hintergrund; die Oberfläche zeigt bis dahin ein Zeichen statt der Zahl.
+    const gb = o.eigeneImHintergrund && g.wer ? { ...g, eigeneImHintergrund: true } : g;
     // #918: Der Mappenstand genügt, solange der Lesefilter keine Favoriten meint (die Ansichten mit „ist mein Favorit“
     // zählen bei den Zahlen der Person).
     const bestand = mitFavoriten(lesen) ? this.bestandFav : this.bestand;
@@ -554,7 +562,7 @@ export class SichtenDienst {
           ]);
           return { wert: { ...w, sichten: [...w.sichten, ...gruppen] }, zeitabhaengig: zeitabh };
         },
-        g,
+        gb,
       ),
       this.persoenlich.hole(
         ichSchluessel,
@@ -589,6 +597,19 @@ export class SichtenDienst {
       // Papierkorb (#43): eigene gelöschte Mappen.
       papierkorb: p.wert.papierkorb,
       ...rahmen,
+      // #1878: Diese Zahlen sind noch die von vor der eigenen Änderung – die Oberfläche zeigt ein Zeichen und fragt nach.
+      ...(b.art === 'veraltet'
+        ? {
+            veraltet: {
+              typen: true,
+              sichten: gemeinsam.filter((x) => !x.gruppe).map((x) => x.id),
+              gruppen: [
+                ...gz.wieAnsicht.filter((x) => gemeinsam.some((y) => y.id === x.sicht)).map((x) => x.gruppe),
+                ...gz.eigene.map((x) => x.gruppe),
+              ],
+            },
+          }
+        : {}),
     };
   }
 

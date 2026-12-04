@@ -59,6 +59,7 @@ import { teileArbeitAuf } from './start/aufteilung';
 import { starteHintergrund } from './start/hintergrund';
 import { bedieneProzessgruppen } from './start/prozessgruppen';
 import { laufe } from './start/laufen';
+import { anmeldungsPruefer } from './http/ueberlast-pruefer';
 
 const pfad = (rel: string) => fileURLToPath(new URL(rel, import.meta.url));
 const env = process.env;
@@ -211,6 +212,8 @@ const { postfachOAuth, postfaecher, anbindungVerwaltung, konsole, oidc, apiSchlu
   messung,
   sicherung,
 });
+// Überlastschutz (#1870): unbekannte Anmeldungsangaben schon beim Eingang prüfen.
+ueberlast.pruefer = anmeldungsPruefer(konten, apiSchluessel);
 let appFuerPakete: Awaited<ReturnType<typeof baueApp>> | null = null;
 // Mehrere Prozesse (#745): genau einmal, im Leiter (er hält die API-Schlüssel der Pakete). Die anderen fragen ihn (Fernlaeufer).
 const paketlaeufer: Paketlaeufer | null = !leiter

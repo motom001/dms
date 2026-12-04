@@ -119,6 +119,28 @@ export interface AuskunftMappe {
   /** Passwortfelder werden nie mitgegeben (Bezeichnungen). */
   ohneFelder: string[];
 }
+/** Auskunft für Benutzer (#471): was hineinkommt – als Zahlen, ohne Inhalte. */
+export interface BenutzerAuskunftVorschau {
+  benutzer: { id: string; name: string; email: string; aktiv: boolean; deaktiviert: string | null };
+  /** Gibt es die Benutzer-Mappe noch (bei Papierkorb liegt sie nach dem Deaktivieren dort)? */
+  mappe: boolean;
+  zweiFaktor: boolean;
+  /** Mehr Tätigkeiten als aufgenommen werden (nur die neuesten). */
+  gekuerzt: boolean;
+  anzahl: {
+    aufgaben: number;
+    favoriten: number;
+    taetigkeiten: number;
+    sitzungen: number;
+    apiSchluessel: number;
+    passkeys: number;
+    vertretungen: number;
+    dokumente: number;
+    notizen: number;
+    historie: number;
+  };
+}
+
 /**
  * Prüfliste (#396, #472): Baum ab der Person – nach unten alles, nach oben nur weiter nach oben – und nur
  * über Verweise der Art „Zugehörigkeit“ weiter. Mappen, die nur über „Bezug“ verbunden sind
@@ -532,4 +554,32 @@ export function auskunftVerzeichnis(q: VerzeichnisQuelle): AuskunftEintrag[] {
 /** Tage bis zur Frist (negativ = überfällig), gerechnet in Kalendertagen. */
 export function tageBisFrist(frist: string, heute: string): number {
   return Math.round((Date.parse(`${frist}T00:00:00Z`) - Date.parse(`${heute}T00:00:00Z`)) / 86400000);
+}
+
+/* ---------- Anfragen aus Automatisierungen (#669) ---------- */
+
+/**
+ * Zustände, die das Ereignis „Zustand einer Auskunft geändert“ (`auskunft.zustand`) an die Mappe der Anfrage meldet:
+ * angefragt (Frist angelegt), bereit (Auskunft erstellt), zugestellt (E-Mail, Abruf-Link, Herunterladen), abgerufen,
+ * geloescht (ZIP gelöscht), erledigt (Frist-Aufgabe erledigt), zurueckgezogen (Anfrage zurückgezogen, bevor eine Auskunft
+ * entstand). Nur der Zustand – nie Inhalte der Auskunft.
+ */
+const ANFRAGE_ZUSTAENDE = ['angefragt', 'bereit', 'zugestellt', 'abgerufen', 'geloescht', 'erledigt', 'zurueckgezogen'] as const;
+export type AnfrageZustand = (typeof ANFRAGE_ZUSTAENDE)[number];
+export const istAnfrageZustand = (z: unknown): z is AnfrageZustand => (ANFRAGE_ZUSTAENDE as readonly unknown[]).includes(z);
+
+/** Wie lange nach dem Erledigen der Frist-Aufgabe eine Anfrage noch Zustände bekommt (Abruf kommt oft später). */
+export const ANFRAGE_NACHLAUF_TAGE = 92;
+
+/**
+ * Zustand aus einem Historieneintrag der Art „auskunft“ (#669) – derselbe Maßstab wie die Liste der Auskünfte: Ein
+ * gescheiterter Abruf und ein zurückgezogener Link (ohne Ablauf) ändern nichts.
+ */
+export function zustandAusHistorie(d: Record<string, unknown>): AnfrageZustand | null {
+  if (typeof d.auskunft !== 'string') return null;
+  if (d.geloescht === true) return 'geloescht';
+  if (d.zustellung === 'abruf') return d.erfolg === true ? 'abgerufen' : null;
+  if (d.zustellung === 'link') return d.ablauf ? 'zugestellt' : null;
+  if (d.zustellung === 'email' || d.zustellung === 'download') return d.erfolg === false ? null : 'zugestellt';
+  return typeof d.mappen === 'number' ? 'bereit' : null;
 }

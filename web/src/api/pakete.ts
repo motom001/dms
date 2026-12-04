@@ -134,6 +134,8 @@ export interface PaketVorschau {
     /** Update (#1658): Änderungen an Typ, Feldern, Registern je Teil; entfallende Felder. */
     aenderungen?: import('../../../shared/src/pakete').TeilPlan[];
     entfaellt?: import('../../../shared/src/pakete').EntfallPlan[];
+    /** Update (Folge #1719): Feldregister, die das Paket nicht mehr mitbringt – auf Wunsch entfernen. */
+    registerEntfaellt?: import('../../../shared/src/pakete').RegisterEntfallPlan[];
     /** Update (#1760): Felder, die einem anderen Paket gehören oder selbst angelegt sind – nicht übernommen. */
     fremdeFelder?: Array<{ key: string; label: string; herkunft: import('../../../shared/src/feldherkunft').FeldHerkunft }>;
     konflikt: string | null;

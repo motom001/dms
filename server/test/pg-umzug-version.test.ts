@@ -11,6 +11,7 @@ import {
   hauptversion,
   pgUrteil,
   pruefePgVersion,
+  PG_GEPRUEFT_BIS,
   PG_GETESTET,
   PG_MINDESTVERSION,
   ZuAlteDatenbankFehler,
@@ -41,11 +42,13 @@ describe('Hauptversion von PostgreSQL beim Start (#1464)', () => {
   it('Mindestversion 16, getestet 18', () => {
     assert.equal(PG_MINDESTVERSION, 16);
     assert.equal(PG_GETESTET, 18);
+    assert.equal(PG_GEPRUEFT_BIS, 19);
     assert.equal(pgUrteil(15), 'zu-alt');
     assert.equal(pgUrteil(16), 'ungetestet');
     assert.equal(pgUrteil(17), 'ungetestet');
     assert.equal(pgUrteil(18), 'ok');
-    assert.equal(pgUrteil(19), 'ungetestet');
+    assert.equal(pgUrteil(19), 'ok');
+    assert.equal(pgUrteil(20), 'ungetestet');
   });
 
   it('lehnt zu alte ab, meldet ungetestete, schweigt bei 18', async () => {
@@ -61,9 +64,10 @@ describe('Hauptversion von PostgreSQL beim Start (#1464)', () => {
     assert.equal(await pruefePgVersion(mitVersion('170012'), (h) => hinweise.push(h)), 17);
     assert.equal(await pruefePgVersion(mitVersion('180001'), (h) => hinweise.push(h)), 18);
     assert.equal(await pruefePgVersion(mitVersion('190000'), (h) => hinweise.push(h)), 19);
+    assert.equal(await pruefePgVersion(mitVersion('200000'), (h) => hinweise.push(h)), 20);
     assert.equal(hinweise.length, 2);
-    assert.match(hinweise[0], /PostgreSQL 17 – Ablago startet mit 16 bis 18, geprüft wird aber nur mit 18;/);
-    assert.match(hinweise[1], /PostgreSQL 19\. .*noch nicht geprüft/);
+    assert.match(hinweise[0], /PostgreSQL 17 – Ablago startet ab 16, geprüft wird aber nur mit 18 und 19;/);
+    assert.match(hinweise[1], /PostgreSQL 20\. Ablago ist mit PostgreSQL 18 und 19 getestet; .*noch nicht geprüft/);
   });
 
   it('Startseite: zu alte Datenbank mit Mindestversion und Weg, ohne Version aus dem System', () => {

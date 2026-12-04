@@ -156,6 +156,23 @@ Unter **Trefferquote** auf dieser Seite steht daraus, wie oft die Vorschläge in
 
 Das Protokoll speichert **nur Kennungen** (Mappentyp, Mappe, Feld), die Stufe und das Ergebnis – **keine Werte aus Dokumenten**. Es bleibt höchstens **zwölf Monate**, steht in der [Sicherung](sicherung.md) und im [Vollexport](export.md) (`struktur/korrekturen.json`) und lässt sich mit **Protokoll löschen** leeren. Gelerntes bleibt davon unberührt.
 
+## Warum liegt das in Neue Post? { #neue-post }
+
+Bleibt viel Post in **Neue Post** liegen – etwa, wenn du alte Akten auf einmal einscannst –, zeigt dieser Abschnitt, **woran es hängt**. Ablago geht jede Post in *Neue Post* durch, als würdest du sie gerade zuordnen, und hält je Post die Gründe fest:
+
+- **Dokument ohne Text:** Die Texterkennung fehlt oder ist noch nicht fertig.
+- **Kein Mappentyp erkannt**, **nur wahrscheinlich** oder **zwei Mappentypen fast gleich**.
+- **Passender Mappentyp nur in einem Paket:** Der Brief passt zu einem Mappentyp eines Pakets, das noch nicht installiert ist (etwa *Zählerstand* aus *Haus*). Dafür ruft Ablago beim Start einmal den [Katalog](pakete.md) ab – wie beim Öffnen des Katalogs; aus deiner Ablage geht dabei nichts hinaus.
+- **Nummer erkannt, aber keine Mappe dazu:** Im Brief steht z. B. eine Vertrags- oder Versicherungsnummer, aber es gibt keine Mappe, in der sie steht.
+- **Noch keine Mappe dieses Typs**, **Absender noch nicht in Ablago** oder **kein Absender erkannt**.
+- **Pflichtfelder nicht im Dokument** oder **Felder nur unsicher erkannt**.
+
+Je Post zählt als **Hauptgrund** der, der zuerst gelöst sein muss (ohne Text kein Mappentyp, ohne Mappentyp keine Felder). Oben steht, welcher Grund am häufigsten ist, darunter die passenden Pakete mit Link in den Katalog, die Nummernarten ohne Mappe, die Verteilung nach dem Jahr im Brief und die einzelne Post mit Link.
+
+**Nur lesen:** Es ändert sich nichts – keine Post, keine Mappe, nichts Gelerntes. Ablago rechnet ohne Sprachmodell. Es läuft als Auftrag im Hintergrund und lässt sich abbrechen. Gespeichert wird nur das letzte Ergebnis, mit Kennungen, Zahlen und Gründen; **Ergebnis löschen** entfernt es.
+
+**Bericht kopieren** und **Bericht speichern** geben die Zahlen und je Post eine Zeile aus – **ohne Titel, Namen, Nummern oder Beträge**. Je Post stehen nur ihre laufende Nummer (wie in der Liste *Einzelne Post*) und ihre Kennung – eine zufällige Id, mit der du den Brief unter `/ablage/mappe/<Kennung>` wiederfindest, wenn ihr über ihn sprecht. Eigene Mappentypen stehen dort nur nummeriert („eigener Typ 1“). So lässt sich der Bericht weitergeben, ohne dass ein Dokument das Gerät verlässt.
+
 ## Expertenmodus: Selbsttest { #selbsttest }
 
 Wie gut erkennt Ablago **die eigene Ablage**? Erfundene Prüfsätze zeigen vor allem, ob sich etwas verschlechtert – wie gut es im echten Leben ist, zeigen erst die eigenen Mappen. Der **Selbsttest** misst das:
@@ -194,6 +211,7 @@ Am Dokument sehen alle Benutzer den Stand (*wartet*, *läuft*, *wartet auf Texte
 **Werkbank → Wartung → Wartungsoperationen** sammelt Arbeiten am ganzen Bestand, die du bei Bedarf anstößt:
 
 - **Volltext neu erzeugen** – für Dokumente ohne Text oder für alle, siehe unten.
+- **Archivfassungen neu erstellen** – etwa nach einem Update des Pakets für die [Archivfassung](#archivfassung-pdfa), siehe unten.
 - **Vorschaubilder nachholen** erzeugt für ältere PDFs und Bilder das kleine Bild der ersten Seite, das neben jedem Dokument steht. Neue Dokumente bekommen es gleich nach dem Hochladen, ältere sonst beim ersten Anzeigen. Die Bilder entstehen eins nach dem anderen mit `pdftoppm` (poppler, im Image enthalten). Dateien anderer Typen ohne Fassung (z. B. TIFF) gibt es dabei an das [Paket zum Umwandeln](#andere-dateitypen), falls eins installiert ist; Dateien mit [Archivfassung](#archivfassung-pdfa) (z. B. E-Mails) bekommen ihr Bild aus ihr.
 - **Alle Dateien prüfen** liest jede gespeicherte Datei, auch ältere Versionen, und vergleicht sie mit ihrem Prüfwert. So fällt auf, wenn eine Datei auf dem Speicher verändert wurde oder fehlt. Mehr dazu unter [Alle Dateien prüfen](archiv.md#alle-dateien-prufen).
 - **Nummern nachträglich vergeben** gibt Mappen eine Nummer, die angelegt wurden, bevor ihr Feld einen Nummernkreis bekam. Mehr dazu unter [Nummern nachträglich vergeben](nummernkreise.md#nummern-nachtraglich-vergeben).
@@ -212,6 +230,17 @@ Läuft wie bei einem neuen Dokument: Ablago liest die Textebene neu und gibt das
 Nur Dokumente in Registern, die einen Volltext erzeugen. Es läuft als **Auftrag mit Fortschritt** („Textebene lesen und an die Texterkennung geben: 120 von 800“) und lässt sich **abbrechen**; Ablago bleibt benutzbar. Der Auftrag selbst ist schnell – die Zeit braucht die Texterkennung danach: Das Paket **Texterkennung** schafft etwa **10 Seiten in 35 Sekunden** (amd64, 2 Kerne), 1.000 Seiten also in rund einer Stunde. Wie weit es ist, siehst du unter **Werkbank → Pakete → Text aus PDF und Texterkennung** („wartet auf Texterkennung“).
 
 Ist kein Paket für die Texterkennung installiert, sagt die Seite das mit dem Weg zu **Werkbank → Pakete**.
+
+### Archivfassungen neu erstellen { #archivfassungen-neu-erstellen }
+
+Etwa nach einem Update des Pakets **PDF/A**, das bessere Archivfassungen macht (z. B. farbig statt grau), oder nach einem behobenen Fehler: Das Paket erstellt vorhandene [Archivfassungen](#archivfassung-pdfa) neu. Es nutzt den Volltext und die Wortpositionen, die schon da sind – die **Texterkennung läuft nicht noch einmal**.
+
+- **Welche Archivfassungen?** **Alle**, nur die **vor einem bestimmten Tag erstellten** oder die **mit einer bestimmten Version** des Pakets erstellten (die Liste zeigt die Versionen, die im Bestand vorkommen). Darunter steht, wie viele passen.
+- **Archivfassungen neu erstellen** fragt mit der Anzahl nach und verlangt, wie andere heikle Handlungen, eine **frische Anmeldung**. Dann läuft es als **Auftrag mit Fortschritt** und lässt sich **abbrechen**; Ablago bleibt benutzbar. Die Dateien gehen gedrosselt nacheinander an das Paket.
+- Die **bisherige Archivfassung bleibt**, bis die neue die Prüfung besteht. Scheitert die neue, bleibt die alte, und der Grund steht am Dokument. Archivfassungen, die das Original selbst ist (es war schon PDF/A), bleiben außen vor.
+- Jede neue Archivfassung steht in der **Historie** der Mappe mit Grund: „Archivfassung neu erzeugt (Werkbank → Wartung): …“.
+
+Ohne Paket für die Archivfassung ist der Knopf gesperrt; die Seite nennt den Grund und den Weg zu **Werkbank → Pakete**.
 
 ### „Von“ bereinigen { #absender-bereinigen }
 

@@ -17,6 +17,8 @@
   "text.mappe.endgueltig-geloescht": "A folder has been permanently deleted (bin emptied or without a bin).",
   "name.mappe.wiederhergestellt": "Folder restored",
   "text.mappe.wiederhergestellt": "A folder is back from the bin.",
+  "name.auskunft.zustand": "Access request status changed",
+  "text.auskunft.zustand": "A GDPR access request (Art. 15) that this folder reported (card “Report access request”) has moved on: requested, created, delivered, retrieved, deleted, done or withdrawn. Placeholder {auskunft_zustand}. Only the status, never content.",
   "name.frist.erreicht": "Deadline reached",
   "text.frist.erreicht": "A date field with a reminder has been reached: at the reminder time (lead time) and on the day itself – once per point in time.",
   "name.aufgabe.neu": "Something to do",

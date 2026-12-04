@@ -132,6 +132,12 @@
       "wozu": "Abgeholte E-Mails in Text und Anhänge zerlegen.",
       "en": "Splitting fetched e-mails into text and attachments."
     },
+    "@kenjiuno/msgreader": {
+      "einsatz": "Betrieb",
+      "teil": "Server",
+      "wozu": "Outlook-Nachrichten (.msg) in Text und Anhänge zerlegen, die man aus Outlook in „Neue Post“ zieht (#1884); nur im Arbeiter-Faden.",
+      "en": "Splitting Outlook messages (.msg) dragged from Outlook into “New post” into text and attachments (#1884); only in the worker thread."
+    },
     "nodemailer": {
       "einsatz": "Betrieb",
       "teil": "Server",

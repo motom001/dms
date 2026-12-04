@@ -100,7 +100,7 @@ Bei zwei Containern bekommt PostgreSQL seine Sicherheits-Updates über sein eige
 
 Ab Ablago 0.306 ist **PostgreSQL 18** der Standard: `dms-komplett` bringt 18 mit, die Vorlagen schlagen `postgres:18` vor, und alle automatischen Tests laufen mit 18. Auf einem NAS schaffte Ablago mit 18 unter hoher Last gut ein Drittel mehr Anfragen bei kürzeren Antwortzeiten. Eine Datenbank von PostgreSQL 17 kann 18 nicht öffnen; der Umzug geht über eine Sicherung.
 
-**Welche Versionen gehen?** Ablago startet mit PostgreSQL 16, 17 und 18, **geprüft wird aber nur mit 18**: Tests, Lasttests und die Prüfung der Updates laufen ausschließlich auf 18. Mit 16 oder 17 steht beim Start ein Hinweis im Protokoll. PostgreSQL 16 bekommt laut PostgreSQL-Projekt bis zum 09.11.2028 Korrekturen. Übersicht: [Plattformen → PostgreSQL](https://help.ablago.app/installieren/aktuell/plattformen/#postgresql).
+**Welche Versionen gehen?** Ablago startet ab PostgreSQL 16, **geprüft wird mit 18 und 19**: Tests, Lasttests und die Prüfung der Updates laufen auf 18, die automatischen Tests des Servers zusätzlich auf 19. Mit 16 oder 17 steht beim Start ein Hinweis im Protokoll. PostgreSQL 16 bekommt laut PostgreSQL-Projekt bis zum 09.11.2028 Korrekturen. Übersicht: [Plattformen → PostgreSQL](https://help.ablago.app/installieren/aktuell/plattformen/#postgresql).
 
 !!! warning "Beim Update beachten"
     **dms-komplett** startet mit dem bisherigen Datenbank-Ordner nicht mehr. Die Seite unter der gewohnten Adresse zeigt dann „Ablago konnte nicht starten“ mit Grund und Weg; gelöscht wird nichts. So ziehst du um:
@@ -122,7 +122,7 @@ Ab Ablago 0.306 ist **PostgreSQL 18** der Standard: `dms-komplett` bringt 18 mit
 
 - **Wie lange es dauert:** Sichern und Einspielen gehen bei einer Ablage mit 200.000 Mappen in wenigen Minuten (gemessen: siehe [Wiederherstellen](wiederherstellen.md#dauer)). Danach frischt Ablago die Statistik der Datenbank auf (`ANALYZE`), damit sie gleich wieder schnell ist.
 - **Sicherungen gelten für beide Versionen:** Ablagos Sicherung hängt nicht an der Hauptversion von PostgreSQL. Eine Sicherung aus einer Installation mit 18 (z. B. aus dem TrueNAS-Katalog) lässt sich in eine mit 17 einspielen und umgekehrt – solange die Version von Ablago gleich oder neuer ist als die der Sicherung.
-- **Eigene Datenbank:** Ablago braucht mindestens **PostgreSQL 16**; getestet ist 18. Mit 15 oder älter startet Ablago nicht und nennt den Grund. Melde Ablago mit **SCRAM** an, nicht mit MD5: MD5-Passwörter sind ab PostgreSQL 18 abgekündigt (siehe [Datenbank-Anbindung](installation.md#datenbank-anbindung)).
+- **Eigene Datenbank:** Ablago braucht mindestens **PostgreSQL 16**; getestet sind 18 und 19. Mit 15 oder älter startet Ablago nicht und nennt den Grund. Melde Ablago mit **SCRAM** an, nicht mit MD5: MD5-Passwörter sind ab PostgreSQL 18 abgekündigt (siehe [Datenbank-Anbindung](installation.md#datenbank-anbindung)).
 
 ### Ohne Administratorrechte (root) { #ohne-root }
 

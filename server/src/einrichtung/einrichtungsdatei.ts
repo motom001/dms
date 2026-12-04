@@ -165,6 +165,7 @@ export const SCHEMA: Schema = {
         bundesland: { enum: Object.keys(BUNDESLAENDER), description: t('meldungen.einrichtungsdatei.fuer-die-feiertage-werkbank') },
         beispiele: { type: 'boolean', description: t('meldungen.einrichtungsdatei.beispiel-mappentypen-laden') },
         beruflich: { type: 'boolean', description: t('meldungen.einrichtungsdatei.beruflich') },
+        'hilfe-online': { type: 'boolean', description: t('meldungen.einrichtungsdatei.hilfe-online') },
         'e-mail': {
           type: 'object',
           additionalProperties: false,
@@ -300,12 +301,9 @@ const str = (v: unknown) => (typeof v === 'string' ? v : '');
 const organisationAus = (x: Roh): PlanOrganisation =>
   Object.fromEntries(ORGANISATION_ANGABEN.map((k) => [k, str(x[k]).trim()])) as unknown as PlanOrganisation;
 
-function planAus(o: Roh): Einrichtungsplan {
-  const db = o.datenbank as Roh | undefined;
-  const konto = o.konto as Roh;
-  const opt = (o.optionales ?? {}) as Roh;
-  const m = opt['e-mail'] as Roh | undefined;
-  const mail: PlanMail | null = m
+/** E-Mail-Versand aus `optionales.e-mail`; ohne Port der übliche zur Verbindung. */
+const mailAus = (m: Roh | undefined): PlanMail | null =>
+  m
     ? {
         aktiv: m.aktiv !== false,
         host: str(m.server),
@@ -317,6 +315,12 @@ function planAus(o: Roh): Einrichtungsplan {
         ...(typeof m.passwort === 'string' ? { passwort: m.passwort } : {}),
       }
     : null;
+
+function planAus(o: Roh): Einrichtungsplan {
+  const db = o.datenbank as Roh | undefined;
+  const konto = o.konto as Roh;
+  const opt = (o.optionales ?? {}) as Roh;
+  const mail = mailAus(opt['e-mail'] as Roh | undefined);
   // #1045: Mit `nutzung` folgt das Merkmal der Antwort; ältere Dateien setzen es mit `optionales.beruflich` direkt.
   const nutzung = o.nutzung as Nutzung | undefined;
   const beruflich = nutzung ? beruflichBei(nutzung) : opt.beruflich === true;
@@ -345,6 +349,7 @@ function planAus(o: Roh): Einrichtungsplan {
       beispiele: opt.beispiele === true,
       mail,
       ...(beruflich ? { beruflich: true } : {}),
+      ...(opt['hilfe-online'] === true ? { hilfeOnline: true } : {}),
     },
     ...(nutzung ? { nutzung } : {}),
     ...(o.organisation ? { organisation: organisationAus(o.organisation as Roh) } : {}),
@@ -504,6 +509,8 @@ export function schreibeEinrichtungsdatei(plan: Einrichtungsplan): string {
   opt.beispiele = plan.optional.beispiele;
   // Merkmal der Ablage (#1032): nur, wenn an – Vorgabe ist nein. Mit `nutzung` (#1045) steht es dort.
   if (plan.optional.beruflich && !plan.nutzung) opt.beruflich = true;
+  // „Hilfe online öffnen“ (#1783): nur, wenn an – Vorgabe ist aus.
+  if (plan.optional.hilfeOnline) opt['hilfe-online'] = true;
   const m = plan.optional.mail;
   if (m)
     opt['e-mail'] = {
@@ -533,6 +540,10 @@ export function schreibeEinrichtungsdatei(plan: Einrichtungsplan): string {
   ueber(doc, 'darf', t('einrichtung.datei.kommentar.darf'));
   ueber(doc, 'pakete', t('einrichtung.datei.kommentar.pakete'));
   ueber(doc, 'optionales', t('einrichtung.datei.kommentar.optionales'));
+  // Wer die Datei weitergibt, sieht am Schalter, was er bedeutet – mit dem Satz zur IP-Adresse aus der Werkbank.
+  const optNode = doc.get('optionales', true);
+  const hilfe = isMap(optNode) ? optNode.items.find((x) => isScalar(x.key) && x.key.value === 'hilfe-online') : undefined;
+  if (hilfe && isScalar(hilfe.key)) hilfe.key.commentBefore = ` ${t('einrichtung.datei.kommentar.hilfe-online')}`;
   return doc.toString({ lineWidth: 0 });
 }
 

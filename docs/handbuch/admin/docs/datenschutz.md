@@ -28,8 +28,9 @@ Damit Vorschläge besser werden und man sieht, wie gut sie sind, hält Ablago au
 - **[Gelerntes](texterkennung.md#gelerntes):** je Absender den gewählten Mappentyp und das Wort vor einem Wert (etwa „Vertragskonto:“) – sonst nichts aus Dokumenten.
 - **[Korrektur-Protokoll](texterkennung.md#trefferquote):** je zugeordneter Post, wer wann zugeordnet hat, vorgeschlagener und gewählter Mappentyp mit Stufe und Weg, vorgeschlagene und gewählte Mappe und je Feld *übernommen*, *geändert* oder *abgelehnt*. Nur Kennungen, **keine Werte aus Dokumenten**; höchstens zwölf Monate.
 - **[Selbsttest](texterkennung.md#selbsttest):** das letzte Ergebnis, nur Kennungen und Zahlen.
+- **[Warum liegt das in Neue Post?](texterkennung.md#neue-post):** das letzte Ergebnis, nur Kennungen, Zahlen und Gründe.
 
-Alles drei steht in der Sicherung, Gelerntes und Korrektur-Protokoll auch im Vollexport; alles lässt sich in der Werkbank löschen.
+Das alles steht in der Sicherung, Gelerntes und Korrektur-Protokoll auch im Vollexport; alles lässt sich in der Werkbank löschen.
 
 ### Was deine Ablage verlässt – und wann { #was-deine-ablage-verlasst }
 
@@ -85,12 +86,19 @@ Ablago gibt dir Werkzeuge. Diese Punkte bleiben bei dir als Verantwortlichem:
 
 ### Auskunft an einen Benutzer { #auskunft-an-einen-benutzer }
 
-Ein Familienmitglied oder jemand aus dem Betrieb, der ein Konto in Ablago hat, möchte wissen, was über ihn gespeichert ist.
+Ein Familienmitglied oder jemand aus dem Betrieb, der ein Konto in Ablago hat oder hatte, möchte wissen, was über ihn gespeichert ist.
 
-1. **Selbst exportieren lassen:** Unter **Mein Konto → Meine Daten** (oben rechts auf deinen Namen klicken) bekommt er alles, was er lesen darf – Mappen mit Dokumenten, seine Aufgaben, Erinnerungen, Favoriten und seinen Papierkorb, sein Benutzerkonto ohne Passwort ([Meine Daten exportieren](export.md#meine-daten-exportieren)). Das geht nur, wenn du den persönlichen Export unter **Werkbank → Vollexport** eingeschaltet hast – **ab Werk ist er aus**. Lässt du ihn aus, stellst du die Auskunft selbst zusammen: aus einem [Vollexport](export.md) wie bei ehemaligen Benutzern (Schritt 3) oder als [Auskunft wie für eine Person, die kein Benutzer ist](#auskunft-an-eine-person-die-kein-benutzer-ist).
-2. **Was darin fehlt, ergänzt du:** Mappen über ihn, die er nicht lesen darf (z. B. eine Personalakte), und Einträge im [Protokoll](fehlersuche.md#protokoll) (Anmeldungen, Fehler). Ist er auch als Person erfasst – etwa als Mappe *Mitarbeiter* –, erteile dafür eine [Auskunft wie für eine Person, die kein Benutzer ist](#auskunft-an-eine-person-die-kein-benutzer-ist).
-3. **Ehemalige Benutzer** können sich nicht mehr anmelden und also nicht selbst exportieren. Nimm dann die Angaben aus einem [Vollexport](export.md): das Benutzerkonto unter `struktur/`, seine Einträge in `daten/historie.jsonl` und die Mappen, die ihn betreffen.
-4. **Frist:** Antworte innerhalb eines Monats (Art. 12 Abs. 3 DSGVO).
+1. **Auskunft für Benutzer erstellen:** am Benutzer unter **Werkbank → Benutzer** (oben **Auskunft erstellen …**) oder unter **Werkbank → Datenschutz-Auskünfte → + Auskunft → Auskunft für Benutzer**. Das geht auch für **deaktivierte** Benutzer – sie können sich nicht mehr anmelden und also nicht selbst exportieren.
+2. **Ansehen, was hineinkommt:** Ablago zeigt es als Zahlen – die Mappe des Benutzers mit ihren Dokumenten, Notizen und ihrer Historie, Anmeldungen, Passkeys und API-Schlüssel, Aufgaben und Favoriten und seine **Tätigkeiten** (was er wann in welcher Mappe getan hat).
+3. **Erzeugen und zustellen:** am besten mit Passwort, dann per [Abruf-Link oder E-Mail](#auskunft-zustellen) wie jede Auskunft. Der Nachweis steht in der Historie des Benutzers.
+4. **Was darin fehlt, ergänzt du:** Mappen über ihn, etwa eine Personalakte oder eine Mappe *Mitarbeiter* – dafür erteilst du zusätzlich eine [Auskunft wie für eine Person, die kein Benutzer ist](#auskunft-an-eine-person-die-kein-benutzer-ist) –, und Einträge im [Protokoll](fehlersuche.md#protokoll) (Anmeldungen, Fehler).
+5. **Frist:** Antworte innerhalb eines Monats (Art. 12 Abs. 3 DSGVO).
+
+**Was hineinkommt:** `Konto.html` mit Profil, Verwaltungsrecht, Abwesenheit, Zwei-Faktor-Anmeldung (nur „an“ oder „aus“), Passkeys und API-Schlüsseln (nur Name und Zeitpunkte), angemeldeten Geräten, Sperren des Kontos, Vertretungen durch einen Administrator, Aufgaben an ihn und von ihm, Favoriten und einer Zusammenfassung der Tätigkeiten. Jede Tätigkeit einzeln steht in `Taetigkeiten.csv`, alles maschinenlesbar in `konto.json`.
+
+**Was nie hineinkommt:** Passwort, Schlüssel, Codes und andere Geheimnisse – und Inhalte der Mappen anderer Personen. Bei Aufgaben, Favoriten und Tätigkeiten steht nur die Art der Mappe mit ihrer Nummer (z. B. „Rechnung R-2026-0042“), nie ihr Titel. Der Text einer Aufgabe steht drin – lies ihn vor dem Zustellen durch.
+
+Will ein aktiver Benutzer nur seine Mappen haben, kann er sie unter **Mein Konto → Meine Daten** selbst exportieren ([Meine Daten exportieren](export.md#meine-daten-exportieren)), sofern du den persönlichen Export unter **Werkbank → Vollexport** eingeschaltet hast – **ab Werk ist er aus**.
 
 ### Auskunft an eine Person, die kein Benutzer ist { #auskunft-an-eine-person-die-kein-benutzer-ist }
 
@@ -164,6 +172,10 @@ In der Mitte stehen alle Auskünfte mit Person, Datum und **Zustand**:
 Solange eine Auskunft offen ist (angefragt, in Arbeit, bereit), steht die **Antwortfrist** dabei („noch 12 Tage“, überfällig rot). Über der Liste steht das Suchfeld (Person und Zustand, [wie überall in der Werkbank](uebersicht.md#suchen-und-filtern)), darunter der Haken **Nur offene zeigen** – er ist vorgegeben. Nimmst du ihn weg, siehst du auch Zugestelltes und Gelöschtes. Blendet der Haken etwas aus und die Liste ist leer, sagt Ablago das: „Keine offenen Auskünfte. **Alle zeigen**“. Oben rechts steht **+ Auskunft**: Rechts öffnet sich der Assistent (siehe [unten](#auskunft-nach-art-15-dsgvo)).
 
 Wählst du eine Auskunft, steht rechts alles an einer Stelle – gegliedert wie ein [Mappentyp](mappentypen.md#aufbau-des-editors), mit **Sprungleiste** und **Alle aufklappen / Alle zuklappen**: **Angaben** (Person, Erstellt, Antwortfrist, Inhalt), **Zustellen** (solange die Datei bereitliegt: **Zustellen …**, **Herunterladen** und **Löschen** – der Nachweis bleibt), die **Abruf-Links** mit Zustand und **Zurückziehen** (sobald es welche gibt) und der **Verlauf** – erstellt, zugestellt, abgerufen, falscher Code. Eingeklappt zeigt jeder Bereich eine Kurzinfo, etwa „Liegt bereit bis …“ oder „2 Links“; zu Beginn sind alle Bereiche offen; was du zuklappst, merkt sich dein Gerät je Auskunft. Gibt es weniger als drei Bereiche (etwa bei einer Anfrage), stehen sie ohne Sprungleiste offen da. Alles hier wirkt sofort – zu speichern gibt es nichts. Der Verlauf kommt aus der Historie der Person und enthält nur Zahlen, keine Inhalte.
+
+### Anfragen aus Mappen { #anfragen-aus-mappen }
+
+Anfragen kommen oft bei jemand anderem an – am Telefon, per Brief oder über das Kontaktformular der Website. Damit die Antwortfrist trotzdem ab dem Eingang läuft, kann eine **Mappe** die Anfrage melden: mit der Dann-Karte [Auskunftsanfrage melden](automatisierungen.md#auskunftsanfrage-melden), etwa aus dem Paket **Auskunftsersuchen** („+ Neu → Auskunftsersuchen“). Dann steht die Person hier als *angefragt* mit der Antwortfrist, und die Frist liegt als Aufgabe bei den Administratoren. Erstellen und Zustellen machst du wie immer hier; die Mappe erfährt nur den Zustand (*Auskunft erstellt*, *zugestellt*, *abgerufen*, *erledigt* …), nie Inhalte. Wird die Mappe gelöscht, bevor du eine Auskunft erstellt hast, ist die Anfrage zurückgezogen. Eine öffentliche Seite zum Stellen von Anfragen gibt es bewusst nicht: Sie müsste aus dem Internet erreichbar sein und könnte die Identität nicht prüfen.
 
 ### Vorgaben für jede Auskunft { #einstellungen }
 

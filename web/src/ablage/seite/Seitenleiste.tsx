@@ -7,9 +7,8 @@ import { Link } from '../../ort';
 import { t, tn } from '../../sprache';
 import { Symbol, type SymbolName } from '../../Symbol';
 import { AnsichtFilter, AnsichtWahl } from '../AnsichtWahl';
-import { ZahlWarte } from '../ZahlWarte';
 import { useNachsehenAnzahl } from '../Nachsehen';
-import { Zahl } from '../../bausteine';
+import { Zahl, ZahlWarte } from '../../bausteine';
 import { SichtBaum } from '../liste/SichtBaum';
 
 type Daten = ReturnType<typeof useDaten>;
@@ -18,7 +17,8 @@ type Daten = ReturnType<typeof useDaten>;
 function festeEintraege(d: Daten, sicht: string | undefined, istSuche: boolean, mitStart: boolean, nachsehen = 0) {
   const neuePost = d.zaehler.neuePost ? d.sicht(d.zaehler.neuePost) : undefined;
   const favSicht = d.zaehler.favoritenSicht ? d.sicht(d.zaehler.favoritenSicht) : undefined;
-  // Zahlen kommen nach (#512): bis dahin ein Platzhalter (warte) bei den Einträgen, die aus dem Zähler kommen.
+  // Zahlen kommen nach (#512): bis dahin ein Platzhalter (warte) bei den Einträgen, die aus dem Zähler kommen – ebenso,
+  // solange der Server eine Zahl nach der eigenen Änderung neu zählt (#1878).
   const warte = !d.zahlenDa;
   // `anker` (#831): fester Ankerpunkt für Rundgänge und Tipps.
   const feste: Array<{
@@ -62,7 +62,7 @@ function festeEintraege(d: Daten, sicht: string | undefined, istSuche: boolean, 
             symbol: 'posteingang' as const,
             titel: neuePost.beschreibung || undefined,
             zahl: d.zaehler.sichten?.[neuePost.id],
-            warte,
+            warte: warte || d.zahlVeraltet('sicht', neuePost.id),
             hervor: true,
             an: sicht === neuePost.id,
             anker: 'navigation.neue-post',
@@ -77,7 +77,7 @@ function festeEintraege(d: Daten, sicht: string | undefined, istSuche: boolean, 
           symbol: 'stern',
           titel: favSicht.beschreibung || undefined,
           zahl: d.zaehler.sichten?.[favSicht.id] ?? d.zaehler.favoriten,
-          warte,
+          warte: warte || d.zahlVeraltet('sicht', favSicht.id),
           an: sicht === favSicht.id,
           anker: 'navigation.favoriten',
         }

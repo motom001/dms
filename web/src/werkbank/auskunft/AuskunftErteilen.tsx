@@ -115,6 +115,13 @@ function personWaehlen(x: ErteilenZustand, personTypen: Mappentyp[]) {
         </Link>
         .
       </p>
+      {/* Auskunft für Benutzer (#471): eigener Weg, auch für deaktivierte Benutzer. */}
+      <p className="leise klein">
+        {t('werkbank.auskunft.benutzer.hinweis')}{' '}
+        <Link to="/werkbank/auskuenfte/benutzer" className="verweis">
+          {t('werkbank.auskunft.benutzer.titel')}
+        </Link>
+      </p>
     </>
   );
 }

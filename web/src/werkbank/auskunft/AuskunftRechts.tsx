@@ -8,6 +8,7 @@ import { VORGABEN_SEITE } from './hilfen';
 import type { DatenschutzZustand } from './zustand';
 import { AuskunftDetail } from './AuskunftDetail';
 import { AuskunftErteilen } from './AuskunftErteilen';
+import { BenutzerAuskunft } from './BenutzerAuskunft';
 
 /** Rechte Spalte: „neu“ = Assistent, ohne Auswahl der Weg zu den Vorgaben, sonst eine Auskunft (auch Anfrage oder Auftrag). */
 export function AuskunftRechts({ z, id }: { z: DatenschutzZustand; id?: string }) {
@@ -35,6 +36,20 @@ export function AuskunftRechts({ z, id }: { z: DatenschutzZustand; id?: string }
           </p>
         </Kopf>
         <AuskunftErteilen
+          einstellung={s.einstellung}
+          nachher={z.laden}
+          zustellen={(aid) => geheZu(`/werkbank/auskuenfte/${aid}?zustellen=1`)}
+        />
+      </div>
+    );
+  // Auskunft für Benutzer (#471): eigener Assistent, klar getrennt von der Auskunft über Mappen.
+  if (id === 'benutzer')
+    return (
+      <div className="einspaltig">
+        <Kopf titel={t('werkbank.auskunft.benutzer.titel')} ueber={bereichName('auskuenfte')} hilfe="werkbank.auskunft-benutzer">
+          <p className="leise">{t('werkbank.auskunft.benutzer.beschreibung')}</p>
+        </Kopf>
+        <BenutzerAuskunft
           einstellung={s.einstellung}
           nachher={z.laden}
           zustellen={(aid) => geheZu(`/werkbank/auskuenfte/${aid}?zustellen=1`)}
