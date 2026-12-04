@@ -236,8 +236,10 @@ function Einzelheiten({ e, typ }: { e: Anzeige; typ(id: string | null): string }
         <details>
           <summary>{t('werkbank.texterkennung.neuepost.faelle', { anzahl: e.faelle.length })}</summary>
           <ul>
-            {e.faelle.map((f) => (
+            {/* Nummer wie im Bericht (#1879): So lässt sich über einen Brief reden. */}
+            {e.faelle.map((f, i) => (
               <li key={f.post}>
+                <span className="leise klein">{i + 1}.</span>{' '}
                 <Link to={`/ablage/mappe/${f.post}`} className="verweis">
                   {titelOder(e.titel[f.post])}
                 </Link>{' '}

@@ -245,7 +245,7 @@
   "texterkennung.neuepost.kein-typ": "kein Mappentyp",
   "texterkennung.neuepost.kopieren": "Bericht kopieren",
   "texterkennung.neuepost.speichern": "Bericht speichern",
-  "texterkennung.neuepost.kopiert": "Kopiert – ohne Titel, Namen, Nummern oder Beträge. Eigene Mappentypen stehen nur nummeriert da.",
+  "texterkennung.neuepost.kopiert": "Kopiert – ohne Titel, Namen, Nummern oder Beträge; je Post nur ihre Kennung. Eigene Mappentypen stehen nur nummeriert da.",
   "texterkennung.neuepost.loeschen": "Ergebnis löschen",
   "texterkennung.neuepost.grund.ohne-dokument": "Post ohne Dokument",
   "texterkennung.neuepost.grund.ohne-text": "Dokument ohne Text",

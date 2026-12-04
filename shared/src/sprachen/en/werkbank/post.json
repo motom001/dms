@@ -245,7 +245,7 @@
   "texterkennung.neuepost.kein-typ": "no folder type",
   "texterkennung.neuepost.kopieren": "Copy report",
   "texterkennung.neuepost.speichern": "Save report",
-  "texterkennung.neuepost.kopiert": "Copied – without titles, names, numbers or amounts. Your own folder types are only numbered.",
+  "texterkennung.neuepost.kopiert": "Copied – without titles, names, numbers or amounts; only each post's ID. Your own folder types are only numbered.",
   "texterkennung.neuepost.loeschen": "Delete result",
   "texterkennung.neuepost.grund.ohne-dokument": "Post without a document",
   "texterkennung.neuepost.grund.ohne-text": "Document without text",

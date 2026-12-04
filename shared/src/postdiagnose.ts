@@ -5,8 +5,8 @@
  * kein oder kein sicherer Mappentyp, ein passender Mappentyp nur in einem nicht installierten Paket aus dem Katalog, eine
  * Bezugsnummer ohne Mappe, ein unbekannter Absender, Pflichtfelder, die sich nicht aus dem Dokument füllen lassen. Es wird
  * nichts geändert. Das Ergebnis enthält nur Kennungen, Zahlen und Gründe aus festen Listen – keine Titel, keine Werte,
- * keine Inhalte. Der Bericht zum Weitergeben (`berichtText`) lässt auch die Kennungen der Post weg und nennt eigene
- * Mappentypen nur nummeriert, weil ihre Namen Persönliches verraten können.
+ * keine Inhalte. Der Bericht zum Weitergeben (`berichtText`) nennt je Post nur ihre zufällige Kennung, damit man über einen
+ * Brief reden kann (#1879), und eigene Mappentypen nur nummeriert, weil ihre Namen Persönliches verraten können.
  */
 import type { Weg } from './klassifizierung';
 import type { Katalog } from './pakete';
@@ -336,8 +336,8 @@ const grundText = (g: Grund) => GRUND_TEXT[g];
 const prozent = (n: number, von: number) => (von ? Math.round((n / von) * 100) : 0);
 
 /**
- * Bericht zum Weitergeben: Zahlen, Gründe und je Post eine Zeile – ohne Kennungen der Post, ohne Titel, Namen, Nummern
- * oder Beträge. Mappentypen aus Paketen mit ihrer Kennung (`kennung`), eigene nur nummeriert.
+ * Bericht zum Weitergeben: Zahlen, Gründe und je Post eine Zeile mit ihrer Kennung (eine zufällige Id, mit der man die Post
+ * unter /ablage/mappe/<Kennung> wiederfindet) – ohne Titel, Namen, Nummern oder Beträge. Mappentypen aus Paketen mit ihrer Kennung (`kennung`), eigene nur nummeriert.
  */
 export function berichtText(e: DiagnoseErgebnis, kennung: (typId: string) => string | null, version?: string): string {
   const eigene = new Map<string, string>();
@@ -360,10 +360,14 @@ export function berichtText(e: DiagnoseErgebnis, kennung: (typId: string) => str
     z.push('', 'Bezugsnummern (Art · Anzahl · ohne Mappe):', ...e.nummernArten.map((n) => `- ${n.art}: ${n.anzahl} · ${n.ohneMappe}`));
   if (e.jeAbsender.length) z.push('', `Absender: ${e.jeAbsender.map((a) => `${a.absender} ${a.anzahl}`).join(' · ')}`);
   if (e.jeTyp.length) z.push('', 'Vorgeschlagene Mappentypen:', ...e.jeTyp.map((x) => `- ${typ(x.typ)}: ${x.anzahl}`));
-  z.push('', 'Je Post (Nr · Jahr · Eingang · Dokumente mit Text · Typ · Alternativen · Katalog · Nummern · Absender · Felder · Gründe):');
+  z.push(
+    '',
+    'Je Post (Nr · Kennung · Jahr · Eingang · Dokumente mit Text · Typ · Alternativen · Katalog · Nummern · Absender · Felder · Gründe):',
+  );
   e.faelle.forEach((f, i) => {
     const teile = [
       `${i + 1}`,
+      f.post,
       `${f.jahr ?? '–'}`,
       f.kanal ?? '–',
       `${f.mitText}/${f.dokumente}`,

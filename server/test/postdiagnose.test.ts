@@ -116,7 +116,7 @@ describe('Neue Post – Gründe (rein, #1879)', () => {
     assert.deepEqual(katalogTreffer('Rechnung\nRechnungsnummer: R-1', [ZAEHLER], 0.3), []);
   });
 
-  it('Zusammenfassung und Bericht: Anteile je Grund, je Jahr, Pakete – keine Kennungen der Post, eigene Typen nummeriert', () => {
+  it('Zusammenfassung und Bericht: Anteile je Grund, je Jahr, Pakete – Kennung der Post zum Wiederfinden, eigene Typen nummeriert', () => {
     const faelle = [
       fallAus('post-1', roh({ katalog: [{ paket: 'haus', typ: 'zaehlerstand', name: 'Zählerstand', sicherheit: 0.6 }] }), {
         jahr: 2024,
@@ -145,7 +145,10 @@ describe('Neue Post – Gründe (rein, #1879)', () => {
     const text = berichtText(e, () => null);
     assert.match(text, /haus:zaehlerstand/);
     assert.match(text, /eigener Typ 1/);
-    assert.doesNotMatch(text, /post-\d|eigen-uuid/, 'keine Kennungen');
+    assert.doesNotMatch(text, /eigen-uuid/, 'eigene Typen nur nummeriert');
+    // Je Post Nummer und Kennung in der Reihenfolge der Liste „Einzelne Post“ (zum Wiederfinden, #1879).
+    assert.match(text, new RegExp(`^1 · ${e.faelle[0].post} · `, 'm'));
+    assert.match(text, new RegExp(`^3 · ${e.faelle[2].post} · `, 'm'));
   });
 });
 

@@ -171,7 +171,7 @@ Je Post zählt als **Hauptgrund** der, der zuerst gelöst sein muss (ohne Text k
 
 **Nur lesen:** Es ändert sich nichts – keine Post, keine Mappe, nichts Gelerntes. Ablago rechnet ohne Sprachmodell. Es läuft als Auftrag im Hintergrund und lässt sich abbrechen. Gespeichert wird nur das letzte Ergebnis, mit Kennungen, Zahlen und Gründen; **Ergebnis löschen** entfernt es.
 
-**Bericht kopieren** und **Bericht speichern** geben die Zahlen und je Post eine Zeile aus – **ohne Titel, Namen, Nummern oder Beträge** und ohne Kennungen der Post. Eigene Mappentypen stehen dort nur nummeriert („eigener Typ 1“). So lässt sich der Bericht weitergeben, ohne dass ein Dokument das Gerät verlässt.
+**Bericht kopieren** und **Bericht speichern** geben die Zahlen und je Post eine Zeile aus – **ohne Titel, Namen, Nummern oder Beträge**. Je Post stehen nur ihre laufende Nummer (wie in der Liste *Einzelne Post*) und ihre Kennung – eine zufällige Id, mit der du den Brief unter `/ablage/mappe/<Kennung>` wiederfindest, wenn ihr über ihn sprecht. Eigene Mappentypen stehen dort nur nummeriert („eigener Typ 1“). So lässt sich der Bericht weitergeben, ohne dass ein Dokument das Gerät verlässt.
 
 ## Expertenmodus: Selbsttest { #selbsttest }
 
