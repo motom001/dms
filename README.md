@@ -41,7 +41,7 @@ Ob es zu dir passt, zeigt [Ist Ablago etwas für mich?](https://help.ablago.app/
 
 - **Schnell wiederfinden:** Die Suche findet Wörter auch in gescannten Papieren.
 - **Keine Frist verpassen:** Kündigungsfristen, Garantien und eigene Erinnerungen landen rechtzeitig unter „Zu erledigen“.
-- **Post schnell ablegen:** Hochladen, am Handy fotografieren, aus einem E-Mail-Postfach oder vom Scanner über einen Eingangsordner.
+- **Post schnell ablegen:** Hochladen, am Handy fotografieren, Mails aus Outlook ins Fenster ziehen, aus einem E-Mail-Postfach oder vom Scanner über einen Eingangsordner.
 - **Gemeinsam mit der Familie:** Jeder hat ein eigenes Konto und sieht, was er sehen soll.
 - **Sicher aufgehoben:** Verschlüsselte Sicherungen, ein Notfallblatt zum Ausdrucken und eine Probe-Wiederherstellung, die zeigt, dass die Sicherung auch funktioniert.
 - **Deine Daten gehören dir:** Alles lässt sich jederzeit in offenen Formaten exportieren und ist auch ohne Ablago lesbar.

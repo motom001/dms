@@ -1,6 +1,7 @@
 import { istTeiltyp } from '../../../shared/src/teile';
 import { useEffect, useRef, useState, type DragEvent as ReactDragEvent } from 'react';
 import { darfErstellen, darfPostAnlegen, MAX_DATEIGROESSE, type Mappentyp } from '../../../shared/src/model';
+import { istMailDateiname } from '../../../shared/src/archivfassung';
 import { dokumenteApi, type Fundstelle } from '../api/dokumente';
 import { mappenApi } from '../api/mappen';
 import { Fundstellen, fundstellenFuer } from './Doppelt';
@@ -198,20 +199,35 @@ export function PostAblage({ werkbank = false }: { werkbank?: boolean }) {
       setFehler(schief);
       return;
     }
-    setLaeuft(t('ablage.neuepost.lege-post-an'));
+    // E-Mails (.eml, Outlook .msg, #1884): jede wird eine eigene Post wie aus dem Postfach – Anhänge als Dokumente.
+    const mails = dateien.filter((f) => istMailDateiname(f.name));
+    const andere = dateien.filter((f) => !istMailDateiname(f.name));
+    let zuletzt: string | null = null;
     try {
-      const m = await dokumenteApi.postAnlegen({ betreff: ohneEndung(dateien[0].name).slice(0, 250) });
-      for (const [i, f] of dateien.entries()) {
-        setLaeuft(t('ablage.neuepost.lade-hoch-von', { name: f.name, wert: i + 1, dateien: dateien.length }));
+      for (const [i, f] of mails.entries()) {
+        setLaeuft(t('ablage.neuepost.lese-mail', { name: f.name, wert: i + 1, dateien: mails.length }));
         try {
-          await mappenApi.ladeHoch(m.id, register, f);
+          zuletzt = (await dokumenteApi.postAusMaildatei(f)).id;
         } catch (e) {
           schief.push(`„${f.name}“: ${(e as Error).message}`);
         }
       }
+      if (andere.length) {
+        setLaeuft(t('ablage.neuepost.lege-post-an'));
+        const m = await dokumenteApi.postAnlegen({ betreff: ohneEndung(andere[0].name).slice(0, 250) });
+        zuletzt = m.id;
+        for (const [i, f] of andere.entries()) {
+          setLaeuft(t('ablage.neuepost.lade-hoch-von', { name: f.name, wert: i + 1, dateien: andere.length }));
+          try {
+            await mappenApi.ladeHoch(m.id, register, f);
+          } catch (e) {
+            schief.push(`„${f.name}“: ${(e as Error).message}`);
+          }
+        }
+      }
       setFehler(schief);
       await d.neuLaden();
-      geheZu(`/ablage/${typ.id}/${m.id}`);
+      if (zuletzt) geheZu(`/ablage/${typ.id}/${zuletzt}`);
     } catch (e) {
       setFehler([...schief, (e as Error).message]);
     } finally {

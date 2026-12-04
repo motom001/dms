@@ -151,3 +151,9 @@
   handbuch: admin/datenschutz/#auskunft-an-einen-benutzer
   fuer: verwalten
   ab_version: 0.350.0
+# Mail aus Outlook ziehen (#1884): .msg/.eml in „Neue Post“ wird eine Post wie aus dem Postfach.
+- schluessel: mail_ins_fenster
+  bereich: post
+  handbuch: benutzer/post/#neue-post-anlegen-von-uberall
+  fuer: lesen
+  ab_version: 0.350.0

@@ -36,7 +36,7 @@ import { sucheRouten } from '../suche/suche.routen';
 import { wartungRouten } from '../wartung/wartung.routen';
 import { sicherungRouten } from '../sicherung/sicherung.routen';
 import { betriebRouten, systemRouten, systemzustandRouten } from '../system/system.routen';
-import { postfaecherRouten } from '../post/post.routen';
+import { maildateiRouten, postfaecherRouten } from '../post/post.routen';
 import { automatisierungRouten } from '../automatisierung/automatisierung.routen';
 import { fassungenRouten } from '../fassungen/fassungen.routen';
 import { ablageRouten } from '../sichten/sichten.routen';
@@ -101,6 +101,7 @@ const BEREICHE: Array<(k: RoutenKontext) => Route[]> = [
   berechtigungenRouten,
   systemRouten,
   postfaecherRouten,
+  maildateiRouten,
   automatisierungRouten,
   fassungenRouten,
   systemzustandRouten,

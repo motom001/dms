@@ -3,6 +3,8 @@
  * Verkleinern und Archivnummern.
  */
 
+import { buffer as alsPuffer } from 'node:stream/consumers';
+
 import { MAX_DATEIGROESSE } from '../../../shared/src/model';
 import { mailTyp } from '../../../shared/src/archivfassung';
 
@@ -17,7 +19,7 @@ import { dokumenteFassungenRouten } from './dokumente-fassungen.routen';
 import { dokumenteVolltextRouten } from './dokumente-volltext.routen';
 import { dokumenteVersionenRouten } from './dokumente-versionen.routen';
 import { dokumentePdfRouten } from './dokumente-pdf.routen';
-import { mailAnsicht } from './mailansicht';
+import { mailAnsicht, msgAnsicht } from './mailansicht';
 
 export function dokumenteRouten(k: RoutenKontext): Route[] {
   return [
@@ -98,7 +100,7 @@ function ablegenRouten(k: RoutenKontext): Route[] {
 function inhaltRouten(k: RoutenKontext): Route[] {
   const { dienst, weitergabe, mitnehmen, abgerufen, fuerAnzeige, ausgabeDatei, darf } = k;
   return [
-    // Lese-Ansicht einer E-Mail unter „Original“ (#1322): Anzeigen wie beim Inhalt, kein Herunterladen – nur Text, nie HTML.
+    // Lese-Ansicht einer E-Mail (.eml, Outlook .msg #1884) unter „Original“ (#1322): Anzeigen wie beim Inhalt, kein Herunterladen – nur Text, nie HTML.
     {
       methode: 'GET',
       pfad: '/api/dokumente/:id/mail',
@@ -106,9 +108,12 @@ function inhaltRouten(k: RoutenKontext): Route[] {
       handler: async (a) => {
         await darf(a, await dienst.rechtepruefung.mappeVon('dokument', a.params.id), 'R');
         const d0 = await dienst.dokumente.holeDokument(a.params.id);
-        if (mailTyp(d0.mime, d0.name) !== 'message/rfc822') throw new Fachfehler(415, t('meldungen.routen.keine-eml'));
+        const art = mailTyp(d0.mime, d0.name);
+        if (!art) throw new Fachfehler(415, t('meldungen.routen.keine-eml'));
         if (d0.groesse > MAIL_ANSICHT_MAX) throw new Fachfehler(413, t('meldungen.routen.mail-zu-gross'));
         const { inhalt } = await dienst.dokumente.dokumentInhalt(a.params.id);
+        // Outlook .msg (#1884): fremdes Binärformat – gelesen im Arbeiter (formate/msg.ts), nicht im Hauptfaden.
+        if (art === 'application/vnd.ms-outlook') return ok(await msgAnsicht(Buffer.isBuffer(inhalt) ? inhalt : await alsPuffer(inhalt)));
         return ok(await mailAnsicht(inhalt));
       },
     },

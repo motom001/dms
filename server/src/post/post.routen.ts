@@ -1,7 +1,12 @@
 /**
- * Postfächer (#960: aus routen.ts): Postfächer und ihre Anmeldung per OAuth 2.0.
+ * Postfächer (#960: aus routen.ts): Postfächer und ihre Anmeldung per OAuth 2.0. Dazu eine abgelegte Mail-Datei als
+ * Post (#1884), wie aus dem Postfach.
  */
+import { MAX_DATEIGROESSE, POST_KANAL } from '../../../shared/src/model';
 import { darfBereich } from '../../../shared/src/verwaltungsrecht';
+import { Fachfehler } from '../grundlagen/fehler';
+import { t } from '../sprache/sprache';
+import { postAusMaildatei } from './maildatei';
 import { RueckrufFehler, VERSAND_OAUTH_ID } from './postfach-oauth';
 import { L, ok, leer, b, ich, leseCookie, POSTFACH_BINDUNG_COOKIE, kurzCookie } from '../http/routen-hilfen';
 import type { RoutenKontext } from '../http/routen-kontext';
@@ -132,6 +137,35 @@ export function postfaecherRouten(k: RoutenKontext): Route[] {
             return { weiterleiten: `/werkbank/betrieb?oauthfehler=${code}`, cookies: raus };
           return { weiterleiten: `/werkbank/postfaecher${id}?oauthfehler=${code}`, cookies: raus };
         }
+      },
+    },
+  ];
+}
+
+/**
+ * Mail-Datei als Post (#1884): `.eml` oder Outlook-`.msg`, in „Neue Post“ gezogen. Der Körper sind die rohen Bytes,
+ * `name` der Dateiname. Recht wie beim Anlegen von Post (`legePostAn` prüft es).
+ */
+export function maildateiRouten(k: RoutenKontext): Route[] {
+  const { dienst, zg } = k;
+  return [
+    {
+      methode: 'POST',
+      pfad: '/api/post/maildatei',
+      zugang: 'angemeldet',
+      roh: MAX_DATEIGROESSE,
+      handler: async (a) => {
+        if (!Buffer.isBuffer(a.body)) throw new Fachfehler(422, t('meldungen.dienst.die-datei-ist-leer'));
+        const i = ich(a);
+        const r = await postAusMaildatei(
+          dienst,
+          a.body,
+          { name: a.query.name ?? '', kanal: a.apiSchluessel ? POST_KANAL.api : POST_KANAL.email },
+          { id: i.id, name: i.name },
+          await zg(a),
+        );
+        L.dokumente.info('Mail-Datei als Post abgelegt', { mappe: r.post.id, dokumente: r.dokumente });
+        return ok(r.post, 201);
       },
     },
   ];

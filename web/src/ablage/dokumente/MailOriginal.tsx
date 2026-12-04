@@ -1,6 +1,6 @@
 /**
  * „Original“ einer E-Mail (#1322): Kopf (Von, An, Cc, Datum, Betreff), Text und Anhänge zum Lesen, ohne die .eml
- * herunterzuladen. Nur Text – HTML-Mails zeigt Ablago als Text, ohne Skripte, Bilder oder Links, die sich selbst öffnen.
+ * oder .msg (#1884) herunterzuladen. Nur Text – HTML-Mails zeigt Ablago als Text, ohne Skripte, Bilder oder Links, die sich selbst öffnen.
  * Geht das Lesen schief, bleibt der Satz mit „Original herunterladen“ wie bisher (#946, #1211).
  */
 import { useEffect, useState } from 'react';
@@ -12,8 +12,8 @@ import { dokumenteApi, dokumentUrl } from '../../api/dokumente';
 import { Knopf } from '../../bausteine';
 import { groesse, zeit } from './hilfen';
 
-/** Zeigt Ablago dieses Original als Mail? Nur `.eml` – Outlook `.msg` bleibt zum Herunterladen. */
-const istLesbareMail = (x: Dokument) => mailTyp(x.mime, x.name) === 'message/rfc822';
+/** Zeigt Ablago dieses Original als Mail? `.eml` und Outlook `.msg` (#1884). */
+const istLesbareMail = (x: Dokument) => mailTyp(x.mime, x.name) !== null;
 
 /** Original, das der Browser nicht zeigt (#946, #1211): eine E-Mail zum Lesen (#1322), sonst ein Satz und „Original herunterladen“. */
 export function OhneBrowseransicht({ x, herunterladen }: { x: Dokument; herunterladen: boolean }) {
