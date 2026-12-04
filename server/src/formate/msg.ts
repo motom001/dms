@@ -117,14 +117,18 @@ class Budget {
   }
 }
 
+/** Name einer eingebetteten Nachricht: ihr Anzeigename mit `.msg`. */
+function msgName(a: Felder): string {
+  const basis = zeichen(a.name) || zeichen(a.fileName);
+  return basis && (basis.toLowerCase().endsWith('.msg') ? basis : `${basis}.msg`);
+}
+
 function anhang(leser: Leser, a: Felder, i: number, mitInhalt: boolean, budget: Budget): MsgInhalt['anhaenge'][number] {
   const eingebettetMsg = a.innerMsgContent === true;
   // Ohne Inhalt (Lese-Ansicht) wird eine eingebettete Nachricht nicht zusammengesetzt: Name genügt, Größe bleibt offen.
   const datei = mitInhalt ? leser.getAttachment(a) : null;
   if (datei) budget.nimm(datei.content.length);
-  const roh = eingebettetMsg
-    ? (datei?.fileName ?? (zeichen(a.name) ? `${zeichen(a.name)}.msg` : ''))
-    : zeichen(a.fileName) || zeichen(a.fileNameShort) || zeichen(a.name);
+  const roh = eingebettetMsg ? msgName(a) : zeichen(a.fileName) || zeichen(a.fileNameShort) || zeichen(a.name);
   const name = sauberName(roh) || `Anhang ${i + 1}${eingebettetMsg ? '.msg' : ''}`;
   const mime = eingebettetMsg ? 'application/vnd.ms-outlook' : zeichen(a.attachMimeTag).toLowerCase() || mimeAusName(name);
   const groesse = datei ? datei.content.length : (a.contentLength ?? 0);
@@ -136,6 +140,50 @@ function anhang(leser: Leser, a: Felder, i: number, mitInhalt: boolean, budget: 
   return { name, mime, groesse, inhalt, eingebettet };
 }
 
+const ENDE = 0xfffffffa;
+const kaputt = () => new Error('Outlook-Nachricht nicht lesbar: Inhalt größer als die Datei');
+
+/**
+ * Vor dem Lesen: das Verzeichnis der Compound-Datei selbst durchgehen und die Größen aller Ströme zusammenzählen. Mehr
+ * als die doppelte Dateigröße (große Ströme ≤ Datei, kleine im Mini-Strom ≤ Datei) ist nur möglich, wenn Einträge auf
+ * dieselben Daten zeigen – msgreader läse sie dann vielfach in den Speicher (Anhänge, eingebettete Nachrichten,
+ * Eigenschaften). Eigener kleiner Durchlauf, unabhängig vom Innenleben der Bibliothek.
+ */
+function pruefeVerzeichnis(b: Uint8Array): void {
+  const dv = new DataView(b.buffer, b.byteOffset, b.byteLength);
+  if (b.byteLength < 512) throw kaputt();
+  const shift = dv.getUint16(0x1e, true);
+  if (shift !== 9 && shift !== 12) throw kaputt();
+  const sek = 1 << shift;
+  const sektoren = Math.floor((b.byteLength - sek) / sek);
+  const je = sek / 4;
+  const versatz = (s: number) => (s + 1) * sek;
+  const anzFat = dv.getUint32(0x2c, true);
+  const fatSek: number[] = [];
+  for (let i = 0; i < 109 && fatSek.length < anzFat; i++) fatSek.push(dv.getUint32(0x4c + 4 * i, true));
+  let d = dv.getUint32(0x44, true);
+  for (let n = 0; fatSek.length < anzFat && d < sektoren && n <= sektoren; n++) {
+    for (let j = 0; j < je - 1 && fatSek.length < anzFat; j++) fatSek.push(dv.getUint32(versatz(d) + 4 * j, true));
+    d = dv.getUint32(versatz(d) + sek - 4, true);
+  }
+  const naechster = (s: number) => {
+    const f = fatSek[Math.floor(s / je)];
+    return f === undefined || f >= sektoren ? ENDE : dv.getUint32(versatz(f) + 4 * (s % je), true);
+  };
+  const grenze = 2 * b.byteLength;
+  const gesehen = new Set<number>();
+  let summe = 0;
+  for (let s = dv.getUint32(0x30, true); s < sektoren; s = naechster(s)) {
+    if (gesehen.has(s)) throw kaputt();
+    gesehen.add(s);
+    for (let o = versatz(s); o + 128 <= versatz(s) + sek; o += 128) {
+      if (b[o + 66] !== 2) continue;
+      summe += dv.getUint32(o + 120, true) + (shift === 12 ? dv.getUint32(o + 124, true) * 2 ** 32 : 0);
+      if (summe > grenze) throw kaputt();
+    }
+  }
+}
+
 /**
  * Eine .msg lesen. `mitInhalt` = false: Anhänge ohne ihre Bytes (Lese-Ansicht). Wirft bei kaputter oder fremder Datei.
  */
@@ -143,6 +191,7 @@ export function liesMsg(quelle: Uint8Array, mitInhalt = true): MsgInhalt {
   if (!istCfb(quelle)) throw new Error('Keine Outlook-Nachricht (.msg)');
   // Eigene Kopie, wenn die Bytes in einem größeren Speicher liegen (Buffer-Pool): msgreader liest den ganzen Speicher.
   const b = quelle.byteOffset === 0 && quelle.byteLength === quelle.buffer.byteLength ? quelle : Uint8Array.from(quelle);
+  pruefeVerzeichnis(b);
   const leser = new MsgReader(new DataView(b.buffer, b.byteOffset, b.byteLength));
   const f = leser.getFileData();
   if (f.error) throw new Error(`Outlook-Nachricht nicht lesbar: ${f.error}`);

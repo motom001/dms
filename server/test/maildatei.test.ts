@@ -101,6 +101,27 @@ describe('Outlook-Nachricht lesen (#1884)', () => {
     assert.ok(performance.now() - start < 2000);
   });
 
+  it('eingebettete Nachricht mit vielen Strömen auf denselben Daten: scheitert vor dem Lesen', () => {
+    const gross = Buffer.alloc(200_000, 7);
+    const b = baueMsg({ ...RECHNUNG, anhaenge: [], innen: [gross, ...Array.from({ length: 100 }, (_, i) => Buffer.alloc(4096, i))] });
+    // Alle Ströme der inneren Nachricht (__substg1.0_8xxx0102) auf die Kette des großen setzen.
+    const eintraege: number[] = [];
+    for (let o = 0; o + 128 <= b.length; o += 128) {
+      const n = b.subarray(o, o + 40).toString('utf16le');
+      if (/^__substg1\.0_8[0-9A-F]{3}0102/.test(n)) eintraege.push(o);
+    }
+    const grossEintrag = eintraege.find((o) => b.readUInt32LE(o + 120) === gross.length)!;
+    assert.ok(grossEintrag !== undefined && eintraege.length === 101);
+    for (const o of eintraege) {
+      b.writeUInt32LE(b.readUInt32LE(grossEintrag + 116), o + 116);
+      b.writeUInt32LE(gross.length, o + 120);
+    }
+    const start = performance.now();
+    assert.throws(() => liesMsg(b), /größer als die Datei/);
+    assert.throws(() => liesMsg(b, false), /größer als die Datei/);
+    assert.ok(performance.now() - start < 1000, `${Math.round(performance.now() - start)} ms`);
+  });
+
   it('Dateiname entscheidet nur über das Zerlegen in „Neue Post“', () => {
     assert.deepEqual(['a.MSG', 'b.eml ', 'c.pdf', 'msg'].map(istMailDateiname), [true, true, false, false]);
     assert.ok(MSG_ANHAENGE_MAX >= 100);

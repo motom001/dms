@@ -12,6 +12,8 @@ export interface TestMsg {
   html?: string;
   datum: Date;
   anhaenge?: Array<{ name: string; inhalt: Buffer; mime?: string; contentId?: string; versteckt?: boolean }>;
+  /** Eine eingebettete Nachricht (Anhang mit Unterordner __substg1.0_3701000D) mit diesen Eigenschaftsströmen. */
+  innen?: Buffer[];
 }
 
 const u16 = (s: string) => Buffer.from(s, 'utf16le');
@@ -89,5 +91,13 @@ export function baueMsg(m: TestMsg): Buffer {
       eigenschaften(Buffer.alloc(8), [[0x37050003, u32(1)], ...(a.versteckt ? [[0x7ffe000b, u32(1)] as [number, Buffer]] : [])]),
     );
   });
+  if (m.innen) {
+    const d = ordner(0, `__attach_version1.0_#${an.length.toString(16).toUpperCase().padStart(8, '0')}`);
+    strom(d, '__substg1.0_3707001F', u16('Weitergeleitet'));
+    strom(d, '__properties_version1.0', eigenschaften(Buffer.alloc(8), [[0x37050003, u32(5)]]));
+    const innen = ordner(d, '__substg1.0_3701000D');
+    m.innen.forEach((x, i) => strom(innen, `__substg1.0_${(0x8000 + i).toString(16).toUpperCase()}0102`, x));
+    strom(innen, '__properties_version1.0', eigenschaften(Buffer.alloc(24), []));
+  }
   return Buffer.from(burn(e));
 }
