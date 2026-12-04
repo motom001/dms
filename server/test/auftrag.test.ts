@@ -3,11 +3,36 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { fortschrittText, meldeFortschritt, neuerStand } from '../../shared/src/auftrag';
 import { Auftraege } from '../src/prozesse/auftrag';
+import { kontext } from '../src/protokoll/protokoll';
+import { Haushaltsstand } from '../src/zwischenspeicher/zaehlerspeicher';
 import { ladeBeispiele } from '../src/beispiele/beispiele';
 import { speicherDateien } from '../src/dateien/dateispeicher';
 import { demoPhasen, erzeugeDemo } from '../src/demo/demo';
 import { Dienst } from '../src/dienst/dienst';
 import { speicherRepo } from '../src/repo/speicher';
+
+describe('Auftrag im Hintergrund (#1878)', () => {
+  it('was er ändert, zählt nicht als eigene Änderung der Person, die ihn gestartet hat', async () => {
+    const stand = new Haushaltsstand();
+    const auftraege = new Auftraege();
+    let fertig!: () => void;
+    let los!: () => void;
+    const ende = new Promise<void>((r) => (fertig = r));
+    const tor = new Promise<void>((r) => (los = r));
+    await kontext.run({ anfrage: 't', db: { anzahl: 0, ms: 0 }, benutzerId: 'lena' }, async () => {
+      auftraege.starte('test', 'Test', async () => {
+        await tor;
+        await stand.erhoehe();
+        fertig();
+      });
+      await stand.erhoehe(); // die Anfrage selbst: eigene Änderung
+    });
+    los();
+    await ende;
+    assert.equal(stand.stand, 2);
+    assert.equal(stand.eigeneAenderung('lena'), 1, 'nur die Änderung der Anfrage selbst zählt als eigene');
+  });
+});
 
 describe('Auftragsstatus mit Phasen (#364)', () => {
   it('zählt je Phase, die Summe bleibt in fertig/gesamt', () => {

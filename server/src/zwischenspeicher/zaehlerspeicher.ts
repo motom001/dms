@@ -294,6 +294,17 @@ export const OHNE_FOLGEN = new Set<string>([
   'loescheHinweiseVon',
   'letzteBerechnung',
   'historieDatenErsetzen',
+  // #1878: gelesene Codes (nur für „Wohin gehört das?“), Anlagen und Fassungen lesen – zählten sie, hielte z. B. die
+  // Diagnose „Warum liegt das in Neue Post?“ die Zahlen dauerhaft für neu gezählt (jede Post las die Codes).
+  'liesCodes',
+  'merkeCodes',
+  'anlagenVon',
+  'fassungen',
+  'zaehleFassungen',
+  'fassung',
+  'letzteFassungen',
+  'geloeschteFassungen',
+  'alleFassungen',
 ]);
 
 /**

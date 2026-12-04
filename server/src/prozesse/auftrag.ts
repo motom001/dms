@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { Fachfehler } from '../grundlagen/fehler';
 import type { Kurzzustand } from '../zwischenspeicher/kurzzustand';
+import { kontext } from '../protokoll/protokoll';
 import { t } from '../sprache/sprache';
 import {
   meldeFortschritt,
@@ -12,6 +13,15 @@ import {
 } from '../../../shared/src/auftrag';
 
 export type { Auftrag, AuftragPhase, Fortschritt, PhasenPlan } from '../../../shared/src/auftrag';
+
+/**
+ * #1878: Was ein Auftrag im Hintergrund ändert, zählt bei den Zahlen wie eine Änderung anderer (kurz nachhinken ohne
+ * Zeichen) – sonst stünden bei der Person, die ihn gestartet hat, während des ganzen Laufs Punkte statt Zahlen.
+ */
+function imHintergrund<T>(f: () => Promise<T>): Promise<T> {
+  const k = kontext.getStore();
+  return k?.benutzerId ? kontext.run({ ...k, benutzerId: undefined }, f) : f();
+}
 
 /** Mehrere Prozesse (#745): Stand alle so viele ms in den Kurzzustand, Belegung mit dieser Frist (verlängert je Takt). */
 export const AUFTRAG_TAKT_MS = 1000;
@@ -100,7 +110,7 @@ export class Auftraege {
           angemeldet = r;
         }),
       );
-    void (async () => {
+    void imHintergrund(async () => {
       let takt: NodeJS.Timeout | null = null;
       try {
         if (z) {
@@ -153,7 +163,7 @@ export class Auftraege {
           await z.loesche(ART, 'lauf').catch(() => 0);
         }
       }
-    })();
+    });
     return a;
   }
 

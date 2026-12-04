@@ -22,6 +22,7 @@ import { speicherDateien } from '../src/dateien/dateispeicher';
 import { Dienst } from '../src/dienst/dienst';
 import { speicherEinstellungen } from '../src/einstellungen/einstellungen';
 import { katalogTreffer } from '../src/erkennung/postdiagnose';
+import { kontext } from '../src/protokoll/protokoll';
 import { routen } from '../src/http/routen';
 import { Konten } from '../src/konten';
 import { speicherKontoRepo } from '../src/konten/konto-repo';
@@ -230,6 +231,17 @@ describe('Neue Post – Diagnose im Kern (#1879)', () => {
     assert.ok(e.titel[lv.id] !== undefined, 'Titel erst beim Anzeigen');
     await x.d.erkennung.postdiagnose.loesche('lena@example.org');
     assert.equal(await x.d.erkennung.postdiagnose.letztes(x.A), null);
+  });
+
+  it('ändert keinen Stand: die Zahlen der Person bleiben gültig, keine Punkte während des Laufs (#1878)', async () => {
+    const x = await aufbau();
+    await x.post(ZAEHLERBRIEF);
+    await x.post(VERSICHERUNG);
+    const vorher = [x.d.stand.stand, x.d.mappenstand.stand];
+    await kontext.run({ anfrage: 't', db: { anzahl: 0, ms: 0 }, benutzerId: x.lena.id }, async () =>
+      fertig(await x.d.erkennung.postdiagnose.starte(x.A, { id: x.lena.id, email: 'lena@example.org' }, [ZAEHLER])),
+    );
+    assert.deepEqual([x.d.stand.stand, x.d.mappenstand.stand], vorher, 'Lesen der Codes zählt nicht als Änderung');
   });
 
   it('ohne Katalog: läuft trotzdem, sagt es, und nennt keinen Paketgrund', async () => {
