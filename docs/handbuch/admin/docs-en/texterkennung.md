@@ -171,7 +171,7 @@ For each item, the **main reason** is the one that has to be solved first (no te
 
 **Read only:** nothing changes – no post, no folder, nothing learned. Ablago works without a language model. It runs as a background job and can be cancelled. Only the latest result is stored, with identifiers, numbers and reasons; **Delete result** removes it.
 
-**Copy report** and **Save report** output the numbers and one line per item – **without titles, names, numbers or amounts** and without identifiers of the post. Your own folder types are only numbered (“eigener Typ 1”). So you can pass the report on without any document leaving the device.
+**Copy report** and **Save report** output the numbers and one line per item – **without titles, names, numbers or amounts**. Each item only shows its running number (as in the list *Individual items*) and its identifier – a random ID you can use to find the letter again under `/ablage/mappe/<identifier>` when you talk about it. Your own folder types are only numbered (“eigener Typ 1”). So you can pass the report on without any document leaving the device.
 
 ## Expert mode: self-test { #selbsttest }
 
