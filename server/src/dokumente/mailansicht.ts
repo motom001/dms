@@ -1,10 +1,13 @@
 /**
- * Lese-Ansicht einer E-Mail (#1322): Kopf, Text und Anhänge einer `.eml` mit mailparser (MIT).
- * Nur Text: HTML wandelt mailparser in Text um; Skripte, Bilder und andere externe Inhalte erreichen den Browser nie.
+ * Lese-Ansicht einer E-Mail (#1322): Kopf, Text und Anhänge einer `.eml` mit mailparser (MIT), einer Outlook-`.msg`
+ * (#1884) mit msgreader im Arbeiter (formate/msg.ts). Nur Text: HTML wandelt mailparser in Text um; Skripte, Bilder
+ * und andere externe Inhalte erreichen den Browser nie.
  */
 import type { Readable } from 'node:stream';
 import { simpleParser, type AddressObject } from 'mailparser';
 import { MAILTEXT_MAX, type MailAnsicht } from '../../../shared/src/mailansicht';
+import { arbeiteBis } from '../arbeit';
+import { MSG_LESEN_MS } from '../grundlagen/grenzen';
 
 const adressen = (a: AddressObject | AddressObject[] | undefined): string[] =>
   (Array.isArray(a) ? a : a ? [a] : [])
@@ -13,7 +16,7 @@ const adressen = (a: AddressObject | AddressObject[] | undefined): string[] =>
     .filter(Boolean);
 
 /** Bild-Adressen (Logos, Zählpixel) aus dem umgewandelten Text entfernen – wie beim Abholen aus dem Postfach. */
-const bereinige = (text: string) =>
+const bereinigeMailtext = (text: string) =>
   text
     .replace(/\[https?:\/\/[^\]\s]{0,512}\.(gif|png|jpe?g|webp|svg|bmp)(\?[^\]\s]{0,512})?\]/gi, '')
     .replace(/\r/g, '')
@@ -32,7 +35,7 @@ async function textAusHtml(html: string): Promise<string> {
 
 export async function mailAnsicht(quelle: Buffer | Readable): Promise<MailAnsicht> {
   const m = await simpleParser(quelle, { skipImageLinks: true });
-  const text = bereinige(m.text || (typeof m.html === 'string' ? await textAusHtml(m.html) : ''));
+  const text = bereinigeMailtext(m.text || (typeof m.html === 'string' ? await textAusHtml(m.html) : ''));
   return {
     betreff: (m.subject ?? '').trim(),
     von: adressen(m.from),
@@ -49,5 +52,29 @@ export async function mailAnsicht(quelle: Buffer | Readable): Promise<MailAnsich
         mime: a.contentType,
         groesse: a.size,
       })),
+  };
+}
+
+/** Text einer gelesenen .msg (#1884): der Textteil, sonst das HTML als Text – bereinigt wie bei der .eml. */
+export async function msgText(m: { text: string; html: string | null }): Promise<string> {
+  return bereinigeMailtext(m.text || (m.html ? await textAusHtml(m.html) : ''));
+}
+
+/** Lese-Ansicht einer Outlook-Nachricht (.msg, #1884): gelesen im Arbeiter, ohne die Bytes der Anhänge. */
+export async function msgAnsicht(quelle: Buffer): Promise<MailAnsicht> {
+  const m = await arbeiteBis(MSG_LESEN_MS, 'liesMsg', quelle, false);
+  const text = await msgText(m);
+  return {
+    betreff: m.betreff,
+    von:
+      m.absenderName || m.absenderAdresse
+        ? [m.absenderName && m.absenderAdresse ? `${m.absenderName} <${m.absenderAdresse}>` : m.absenderAdresse || m.absenderName]
+        : [],
+    an: m.an,
+    cc: m.cc,
+    datum: m.datum,
+    text: text.slice(0, MAILTEXT_MAX),
+    gekuerzt: text.length > MAILTEXT_MAX,
+    anhaenge: m.anhaenge.filter((a) => !a.eingebettet).map((a) => ({ name: a.name, mime: a.mime, groesse: a.groesse })),
   };
 }

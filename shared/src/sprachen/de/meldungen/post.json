@@ -132,5 +132,6 @@
   "nachsehen.bewertung-ungueltig": "Bitte „passt“ oder „falsch“ wählen.",
   "nachsehen.grund-angelegt": "Mappentyp „{typ}“ sicher erkannt, keine passende Mappe vorhanden",
   "nachsehen.grund-ausgefuellt": "Leere Felder aus dem Dokument gefüllt",
-  "nachsehen.historie-ausgefuellt": "automatisch aus dem Dokument ausgefüllt"
+  "nachsehen.historie-ausgefuellt": "automatisch aus dem Dokument ausgefüllt",
+  "maildatei.nicht-lesbar": "Diese Outlook-Nachricht (.msg) ließ sich nicht lesen: {grund}"
 }

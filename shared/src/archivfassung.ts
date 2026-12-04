@@ -30,6 +30,8 @@ export function mailTyp(mime: string, name?: string | null): string | null {
   const n = name.trim().toLowerCase();
   return n.endsWith('.eml') ? 'message/rfc822' : n.endsWith('.msg') ? 'application/vnd.ms-outlook' : null;
 }
+/** Mail-Datei nach dem Namen (#1884): „Neue Post“ macht aus einer abgelegten `.eml`/`.msg` eine Post wie aus dem Postfach. */
+export const istMailDateiname = (name: string) => /\.(eml|msg)$/i.test(name.trim());
 /** Höchstens so viele Dateitypen nennt ein Paket in `code.archivfassung.typen`. */
 export const ARCHIV_TYPEN_MAX = 40;
 /** Größere Dateien meldet der Kern nicht (das Paket hält Datei und Ergebnis im Speicher von 256 MB). */

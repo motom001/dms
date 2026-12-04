@@ -85,7 +85,7 @@
   "routen.bitte-zuerst-die-zwei": "Bitte zuerst die Zwei-Faktor-Anmeldung einrichten oder einen Passkey hinzufügen (Mein Konto).",
   "ueberlast.dms-max-anfragen-ist": "DMS_MAX_ANFRAGEN={roh} ist keine Zahl von {MAX_ANFRAGEN_MIN} bis {MAX_ANFRAGEN_MAX} und wird ignoriert.",
   "apiv1.sicht-angeben": "Bitte „sicht“ angeben: die Id eines Mappentyps oder „eingang“.",
-  "routen.keine-eml": "Dieses Dokument ist keine E-Mail im Format .eml.",
+  "routen.keine-eml": "Dieses Dokument ist keine E-Mail (.eml oder .msg).",
   "routen.mail-zu-gross": "Diese E-Mail ist zu groß für die Lese-Ansicht. Lade das Original herunter.",
   "routen.benutzer-gibt-es-nicht": "Diesen Benutzer gibt es nicht."
 }

@@ -46,7 +46,7 @@ Whether it suits you is shown in [Is Ablago right for me?](https://help.ablago.a
 
 - **Find things fast:** Search finds words even in scanned paper documents.
 - **Never miss a deadline:** Notice periods, warranties and your own reminders show up under "To do" in good time.
-- **File incoming mail quickly:** Upload, take a photo with your phone, from an e-mail mailbox or from the scanner via an inbox folder.
+- **File incoming mail quickly:** Upload, take a photo with your phone, drag e-mails from Outlook into the window, from an e-mail mailbox or from the scanner via an inbox folder.
 - **Together with your family:** Everyone has their own account and sees what they are meant to see.
 - **Safely kept:** Encrypted backups, an emergency sheet to print and a test restore that shows the backup actually works.
 - **Your data belongs to you:** Everything can be exported at any time in open formats and is readable without Ablago.

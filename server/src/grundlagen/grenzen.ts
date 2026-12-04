@@ -63,6 +63,8 @@ export const FEHLER_BILD_BYTES = 10 * MB;
 export const VORSCHLAG_DATEI_MAX = 30 * MB;
 /** Größere E-Mails zeigt die Lese-Ansicht unter „Original“ nicht (#1322); dann bleibt „Original herunterladen“. */
 export const MAIL_ANSICHT_MAX = 50 * MB;
+/** So lange darf das Lesen einer Outlook-Nachricht (.msg, #1884) im Arbeiter höchstens dauern. */
+export const MSG_LESEN_MS = 60_000;
 /** Größer bekommt ein PDF keine Kopie zum Rendern mit angepassten Ersatzschriften (#1697) – fast immer Scans. */
 export const ERSATZBREITEN_KOPIE_MAX = 30 * MB;
 /** Logo eines Designs. */

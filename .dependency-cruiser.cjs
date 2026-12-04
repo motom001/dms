@@ -137,6 +137,7 @@ const OHNE_TUER = {
     vollexport-verwaltung
   `),
   formate: namen(`
+    msg
     schriftstueck
     xlsx
     xml
@@ -195,6 +196,7 @@ const OHNE_TUER = {
     eingangsordner
     fotostapel
     imap
+    maildatei
     postfach
     postfach-anhaenge
     postfach-oauth
