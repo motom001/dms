@@ -1,11 +1,11 @@
 name: Handbuch
 
 # Baut alle vier Handbücher mit aktuellen Screenshots, auf Deutsch und Englisch (#730: …/<handbuch>/aktuell/en/).
-# Online gibt es nur noch „aktuell“ (#846),
-# veröffentlicht über GitHub Actions (Pages-Quelle „GitHub Actions“, kein Zweig gh-pages).
+# Online gibt es nur noch „aktuell“ (#846). Veröffentlicht wird nicht mehr hier, sondern in motom001/dms-grundlagen
+# (help.ablago.app seit 5.12.2026); dafür hängt jedes Release die Handbücher als handbuch.tar.gz an.
 # Ältere Fassungen bringt jede Installation unter /hilfe/ mit (#219).
-#   Release (image.yml)    → bauen und veröffentlichen
-#   von Hand auf main      → bauen und veröffentlichen (z. B. nach einer Störung)
+#   Release (image.yml)    → bauen (image.yml hängt das Ergebnis ans Release)
+#   von Hand auf main      → bauen
 #   PRs                    → nur bauen und prüfen; PRs legen die Screenshots als Artefakt ab.
 # Nach einem Merge auf main baut nichts mehr (#905) – veröffentlicht wird über die Release-Kette.
 #
@@ -37,7 +37,7 @@ permissions:
   contents: read
 
 # Neuer Stand im PR bricht den alten Lauf ganz ab (#905), alle Jobs zusammen. Release und Start von Hand bekommen
-# je Lauf eine eigene Gruppe; dort gilt weiter nur die Gruppe von „bauen“ (und „pages“ beim Veröffentlichen).
+# je Lauf eine eigene Gruppe; dort gilt weiter nur die Gruppe von „bauen“.
 concurrency:
   group: handbuch-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
   cancel-in-progress: true
@@ -427,49 +427,6 @@ jobs:
           path: site
           retention-days: 3
 
-  # Über GitHub Actions veröffentlichen (#846). Immer nur ein Lauf zur Zeit (#898): Die Gruppe „pages“ ohne
-  # cancel-in-progress bricht ein laufendes Deployment nie ab; ein neuerer Lauf wartet, und von mehreren wartenden
-  # behält GitHub nur den neuesten – veröffentlicht wird also immer der neueste Stand.
-  veroeffentlichen:
-    needs: bauen
-    # Aufgerufen aus image.yml (inputs.ref gesetzt) oder von Hand auf main – nie bei PRs oder einem einfachen Push.
-    if: github.event_name != 'pull_request' && (inputs.ref != '' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'))
-    permissions:
-      pages: write
-      id-token: write
-    runs-on: ubuntu-latest
-    # Zeitgrenze (#1369): gewöhnlich unter 1 Minute (Warten auf die Gruppe „pages“ zählt nicht mit).
-    timeout-minutes: 15
-    concurrency:
-      group: pages
-      cancel-in-progress: false
-    environment:
-      name: github-pages
-      url: ${{ steps.bereitstellen.outputs.page_url || steps.nochmal.outputs.page_url }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: ${{ inputs.ref || github.sha }}
-          path: quelle
-          persist-credentials: false
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: handbuch
-          path: gebaut
-      - name: Seite zusammenstellen
-        run: python3 quelle/docs/handbuch/werkzeuge/veroeffentlichen.py seite gebaut quelle/docs/handbuch/start/index.html
-      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
-        with:
-          path: seite
-      # Lehnt GitHub ab („in progress deployment“, etwa ein Deployment von außerhalb dieser Gruppe) oder läuft die Zeit
-      # ab: nach einer Pause genau ein zweiter Versuch (#898). Erst wenn auch der scheitert, wird der Lauf rot.
-      - id: bereitstellen
-        continue-on-error: true
-        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
-      - name: Pause vor dem zweiten Versuch
-        if: steps.bereitstellen.outcome == 'failure'
-        run: sleep 90
-      - id: nochmal
-        name: Zweiter Versuch
-        if: steps.bereitstellen.outcome == 'failure'
-        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+  # Veröffentlichen: nicht mehr hier. help.ablago.app kommt seit 5.12.2026 aus motom001/dms-grundlagen
+  # (site/KONZEPT.md dort); jedes Release hängt die hier gebauten Handbücher als handbuch.tar.gz an (image.yml,
+  # Job handbuch-anhaengen), dms-grundlagen holt sie ab.

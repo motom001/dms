@@ -1141,20 +1141,18 @@ jobs:
     with:
       version: ${{ needs.version.outputs.version }}
 
-  # Handbuch online (#846): nur „aktuell“, veröffentlicht über GitHub Actions.
+  # Handbücher bauen (#846); veröffentlicht werden sie über handbuch-anhaengen in motom001/dms-grundlagen.
   handbuch:
     needs: [version, release]
     if: always() && needs.release.result == 'success'
     permissions:
       contents: read
-      pages: write
-      id-token: write
     uses: ./.github/workflows/handbuch.yml
     with:
       version: ${{ needs.version.outputs.handbuch }}
       ref: ${{ github.sha }}
 
-  # Handbücher für die Hilfeseite: help.ablago.app entsteht künftig in motom001/dms-grundlagen (site/KONZEPT.md dort).
+  # Handbücher für die Hilfeseite: help.ablago.app entsteht seit 5.12.2026 in motom001/dms-grundlagen (site/KONZEPT.md dort).
   # Dafür hängt jedes Release die gebauten Handbücher (Artefakt „handbuch“ aus handbuch.yml, ohne Startseite) als
   # handbuch.tar.gz an; dms-grundlagen holt sie ohne Token ab. Scheitert das, bleibt das Release gültig – nur die
   # Hilfeseite zeigt dann bis zum nächsten Release den alten Stand.
