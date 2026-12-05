@@ -1,3 +1,5 @@
+art: minor
+
 ## Sicherheit
 
 - **Eingebaute Hilfe mit strenger Content-Security-Policy** (#1841): Die Handbücher unter `/hilfe` erlaubten bisher Inhalte aus beliebigen Quellen, nur das Einbetten war geregelt. Jetzt laden sie nur noch, was Ablago selbst ausliefert, wie die übrige Oberfläche. Gefunden hat das der neue Web-Scanner.
@@ -66,3 +68,5 @@
 ## Für Entwickler
 
 - **Fuzz-Tests der Dokument-Erkennung** (#1839): Zufällig veränderte Texte, E-Rechnungen und Antworten von Paketen gehen in die Erkennung, kurz in jeder CI und lang montags vor dem Release (Workflow *Fuzz-Tests*, vorher *Tests mit kaputten PDFs*).
+
+- **Web-Scanner: Fundorte für Code Scanning** (#1841): Code Scanning lehnte den Bericht ab, weil ZAP Adressen (`http://…`) als Fundort nennt. Das Release v0.350.0 ist daran gescheitert; sein Inhalt kommt mit dieser Version. Fundorte stehen jetzt als Pfad unter `web-scanner/`.
