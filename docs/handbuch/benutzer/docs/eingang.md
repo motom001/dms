@@ -1,8 +1,12 @@
 # Zu erledigen und Aufgaben
 
-**Zu erledigen** ist die oberste Ansicht in der Ablage. Sie zeigt die Mappen, an denen **du etwas tun sollst** – jede davon hat eine offene **Aufgabe** für dich. Die Zahl daneben sagt, wie viele es sind.
+**Zu erledigen** ist die oberste Ansicht in der Ablage. Hier steht alles, worum **du dich kümmern sollst**: je Mappe eine **Aufgabe**, die Zahl daneben sagt, wie viele. Öffne die Mappe, tu, was im gelben Hinweis steht, und klick **Erledigt**. Passt es besser zu jemand anderem, klick **Weitergeben**.
 
-<span id="im-tab"></span>**Auch im Hintergrund-Tab:** Gibt es etwas zu erledigen oder neue Post, steht die Zahl vorn im Titel des Browser-Tabs, z. B. „(3) Ablago – Ablage“, und das Symbol des Tabs trägt einen Punkt. Ablago zeigt dort nur die Zahl, nie, worum es geht – und nur, solange der Tab offen ist; im Hintergrund fragt Ablago einmal je Minute nach. Wen das ablenkt, schaltet es unter **Mein Konto → Darstellung → Neues im Tab** ab ([Profil](profil.md#im-tab)).
+![So kommt etwas zu dir unter „Zu erledigen“: Post, Fristen, Erinnerungen, vergebene Aufgaben, Erwähnungen und unpassende Mappen landen dort; von dort erledigst du es oder gibst es weiter](grafiken/zu-erledigen.svg){ .grafik }
+
+<span id="im-tab"></span>
+??? info "Die Zahl im Browser-Tab"
+    Gibt es etwas zu erledigen oder neue Post, steht die Zahl vorn im Titel des Browser-Tabs, z. B. „(3) Ablago – Ablage“, und das Symbol des Tabs trägt einen Punkt. Ablago zeigt dort nur die Zahl, nie, worum es geht – und nur, solange der Tab offen ist; im Hintergrund fragt Ablago einmal je Minute nach. Wen das ablenkt, schaltet es unter **Mein Konto → Darstellung → Neues im Tab** ab ([Profil](profil.md#im-tab)).
 
 Oben schaltest du um zwischen **Liste**, **Monat** und **Jahr**: Die Liste zeigt, was jetzt zu tun ist; [Monat und Jahr](#monat-und-jahr) zeigen deine Termine im Kalender. Eine Vorschau „demnächst“ gibt es nicht – Erinnerungen an Fristen kommen über [Automatisierungen](https://help.ablago.app/admin/aktuell/automatisierungen/) genau dann in die Liste, wenn es Zeit ist.
 
@@ -25,11 +29,11 @@ In der Liste steht bei jeder Mappe, was zu tun ist. In der Mappe selbst steht ob
 
 Bei „Passt nicht“ löscht oder ändert Ablago nichts von selbst; die betroffenen Felder sind in der Mappe markiert, und geprüft wird beim nächsten Speichern.
 
-### Aufgaben ohne Empfänger
+<span id="aufgaben-ohne-empfanger"></span>
+??? info "Aufgaben ohne Empfänger"
+    Hat eine Aufgabe keinen einzelnen Empfänger – etwa Post ohne **An** –, bekommt sie eine Person, die in der Werkbank dafür ausgewählt ist; im Verwaltungsmodus sieht sie jede Person, die verwaltet. Bist du das, stehen solche Aufgaben bei dir unter **Zu erledigen**, und du erledigst sie oder gibst sie weiter wie jede andere.
 
-Hat eine Aufgabe keinen einzelnen Empfänger – etwa Post ohne **An** –, bekommt sie eine Person, die in der Werkbank dafür ausgewählt ist; im Verwaltungsmodus sieht sie jede Person, die verwaltet. Bist du das, stehen solche Aufgaben bei dir unter **Zu erledigen**, und du erledigst sie oder gibst sie weiter wie jede andere.
-
-Außerdem siehst du dann manchmal oben den Hinweis **„Für die Verwaltung liegt etwas an.“** Das betrifft Technisches wie die Sicherung. Darfst du Ablago verwalten, klick auf **Ablago verwalten**. Sonst sag der Person Bescheid, die Ablago verwaltet. Der Hinweis verschwindet, sobald alles erledigt ist.
+    Außerdem siehst du dann manchmal oben den Hinweis **„Für die Verwaltung liegt etwas an.“** Das betrifft Technisches wie die Sicherung. Darfst du Ablago verwalten, klick auf **Ablago verwalten**. Sonst sag der Person Bescheid, die Ablago verwaltet. Der Hinweis verschwindet, sobald alles erledigt ist.
 
 ## Eine Aufgabe vergeben
 
@@ -39,7 +43,9 @@ Rechts neben dem Titel einer Mappe, neben dem Stern, steht das Menü **Mappe ▾
 
 Die Aufgabe steht sofort beim Empfänger. Aufgaben gehen immer an einen Benutzer, nicht an eine Rolle – damit klar ist, wer sich kümmert. Darf der Empfänger die Mappe nach den [Berechtigungen](mappen.md#was-du-sehen-und-andern-darfst) nicht lesen, fragt Ablago vorher: „Jonas darf diese Mappe nicht sehen. Die Aufgabe kommt bei Jonas an, die Mappe aber nicht. Der Admin wird informiert.“ Mit **Trotzdem zuweisen** geht sie raus, mit **Abbrechen** nicht. Rechte geben kannst du dabei nicht – das macht, wer Ablago verwaltet.
 
-Steht bei dir unter „Zu erledigen“ eine **nicht sichtbare Mappe**, hast du eine Aufgabe an einer Mappe, die du nicht lesen darfst. Hat jemand sie dir von Hand gegeben, steht ihr Text da. Ist sie automatisch entstanden, siehst du nur „Aufgabe zu einer Mappe, die du nicht sehen darfst – frag Lena“ und die Fälligkeit – in der Täglichen Zusammenfassung genauso. Bei einer Frist fehlt auch das Datum, denn es stammt aus der Mappe. Öffnest du sie, kannst du die Aufgabe erledigen oder an jemanden weitergeben, der die Mappe sehen darf. Bekommst du ein Leserecht für die Dauer der Aufgabe, kannst du die Mappe lesen, bis die Aufgabe erledigt oder weitergegeben ist.
+<span id="nicht-sichtbar"></span>
+??? info "Aufgabe an einer Mappe, die du nicht sehen darfst"
+    Steht bei dir unter „Zu erledigen“ eine **nicht sichtbare Mappe**, hast du eine Aufgabe an einer Mappe, die du nicht lesen darfst. Hat jemand sie dir von Hand gegeben, steht ihr Text da. Ist sie automatisch entstanden, siehst du nur „Aufgabe zu einer Mappe, die du nicht sehen darfst – frag Lena“ und die Fälligkeit – in der Täglichen Zusammenfassung genauso. Bei einer Frist fehlt auch das Datum, denn es stammt aus der Mappe. Öffnest du sie, kannst du die Aufgabe erledigen oder an jemanden weitergeben, der die Mappe sehen darf. Bekommst du ein Leserecht für die Dauer der Aufgabe, kannst du die Mappe lesen, bis die Aufgabe erledigt oder weitergegeben ist.
 
 ## Erinnern
 
@@ -47,11 +53,11 @@ Steht bei dir unter „Zu erledigen“ eine **nicht sichtbare Mappe**, hast du e
 
 ![Erinnerung an einer Mappe](bilder/erinnerung.png)
 
-### Geplant, Wiedervorlage und andere Vorlagen { #geplant }
+<span id="geplant"></span>
+??? info "Geplant, Wiedervorlage und andere Vorlagen"
+    „Aufgabe vergeben“ und „Erinnern“ sind **Automatisierungsvorlagen**: kleine Abläufe, die du an einer Mappe anwendest. Die Verwaltung kann weitere einrichten oder über ein Paket bekommen – mit dem Paket **Benachrichtigungen** etwa **Wiedervorlage**: ein Klick, und in sechs Monaten steht die Mappe wieder bei dir unter „Zu erledigen“. Solche Vorlagen stehen im Menü **Mappe ▾** unter „Erinnern“; der kleine Dialog fragt genau das, was die Vorlage braucht. Schlägt sie ein Datum vor (etwa „in 14 Tagen“), ist das Datumsfeld schon ausgefüllt – du kannst es ändern.
 
-„Aufgabe vergeben“ und „Erinnern“ sind **Automatisierungsvorlagen**: kleine Abläufe, die du an einer Mappe anwendest. Die Verwaltung kann weitere einrichten oder über ein Paket bekommen – mit dem Paket **Benachrichtigungen** etwa **Wiedervorlage**: ein Klick, und in sechs Monaten steht die Mappe wieder bei dir unter „Zu erledigen“. Solche Vorlagen stehen im Menü **Mappe ▾** unter „Erinnern“; der kleine Dialog fragt genau das, was die Vorlage braucht. Schlägt sie ein Datum vor (etwa „in 14 Tagen“), ist das Datumsfeld schon ausgefüllt – du kannst es ändern.
-
-Alles, was an einer Mappe noch kommt, steht oben unter **Geplant** – mit Datum, für wen und welcher Vorlage. Ist etwas gelaufen, verschwindet es dort; die Historie der Mappe behält, was passiert ist. Ein Ablauf läuft immer mit **deinen** Rechten, wie sie am Tag selbst sind: Bist du dann deaktiviert oder darfst die Mappe nicht mehr lesen, steht er als **angehalten** da, und die Verwaltung entscheidet, wie es weitergeht.
+    Alles, was an einer Mappe noch kommt, steht oben unter **Geplant** – mit Datum, für wen und welcher Vorlage. Ist etwas gelaufen, verschwindet es dort; die Historie der Mappe behält, was passiert ist. Ein Ablauf läuft immer mit **deinen** Rechten, wie sie am Tag selbst sind: Bist du dann deaktiviert oder darfst die Mappe nicht mehr lesen, steht er als **angehalten** da, und die Verwaltung entscheidet, wie es weitergeht.
 
 ## Monat und Jahr
 
@@ -64,35 +70,35 @@ Alles, was an einer Mappe noch kommt, steht oben unter **Geplant** – mit Datum
 
 Mit **Nur Favoriten** siehst du nur die Termine deiner [Favoriten](ablage.md#favoriten). Ein Klick auf einen Eintrag öffnet die Mappe; erledigt wird wie gewohnt in der Mappe oder in der Liste. Der Kalender zeigt nur an – Termine verschieben oder freie Termine ohne Mappe gibt es hier bewusst nicht. Ablago merkt sich deine Wahl; **Heute** springt zurück zum heutigen Tag.
 
-### Monat
+<span id="monat"></span>
+??? info "Monat im Einzelnen"
+    Der Monat zeigt die Wochen von Montag bis Sonntag, heute ist hervorgehoben. Feiertage stehen klein beim Tag. Jeder Eintrag ist eine kurze Zeile mit Symbol und Mappentitel; fährst du mit der Maus darüber, siehst du den ganzen Text. Stehen an einem Tag mehr als drei Einträge, zeigt **+2 weitere** die ganze Tagesliste darunter; ein Klick auf die Zahl des Tags tut dasselbe. Mit den Pfeilen neben dem Monat oder den Pfeiltasten blätterst du.
 
-Der Monat zeigt die Wochen von Montag bis Sonntag, heute ist hervorgehoben. Feiertage stehen klein beim Tag. Jeder Eintrag ist eine kurze Zeile mit Symbol und Mappentitel; fährst du mit der Maus darüber, siehst du den ganzen Text. Stehen an einem Tag mehr als drei Einträge, zeigt **+2 weitere** die ganze Tagesliste darunter; ein Klick auf die Zahl des Tags tut dasselbe. Mit den Pfeilen neben dem Monat oder den Pfeiltasten blätterst du.
+    Überfällige Einträge stehen rot an ihrem Tag und zusätzlich oben als **„1 überfällig“** – so gehen sie nicht verloren, wenn ihr Tag in einem früheren Monat liegt. Ein Klick darauf zeigt sie als Liste.
 
-Überfällige Einträge stehen rot an ihrem Tag und zusätzlich oben als **„1 überfällig“** – so gehen sie nicht verloren, wenn ihr Tag in einem früheren Monat liegt. Ein Klick darauf zeigt sie als Liste.
+    **Wiederkehrende Fristen** (z. B. jährlich kündbare Verträge) erscheinen auch mit ihren nächsten Terminen, etwas heller und gestrichelt: Sie sind berechnet und noch nicht in der Mappe eingetragen.
 
-**Wiederkehrende Fristen** (z. B. jährlich kündbare Verträge) erscheinen auch mit ihren nächsten Terminen, etwas heller und gestrichelt: Sie sind berechnet und noch nicht in der Mappe eingetragen.
+    ![Zu erledigen als Monat](bilder/anstehend-monat.png)
 
-![Zu erledigen als Monat](bilder/anstehend-monat.png)
+    Monat und Jahr nutzen die ganze Breite neben den Ansichten. Öffnest du einen Eintrag, steht die Mappe rechts und der Monat rückt kompakt in die Mitte: Tage mit Einträgen tragen einen Punkt, darunter stehen die Einträge des gewählten Tags.
 
-Monat und Jahr nutzen die ganze Breite neben den Ansichten. Öffnest du einen Eintrag, steht die Mappe rechts und der Monat rückt kompakt in die Mitte: Tage mit Einträgen tragen einen Punkt, darunter stehen die Einträge des gewählten Tags.
+    ![Monat mit geöffneter Mappe](bilder/anstehend-monat-mappe.png)
 
-![Monat mit geöffneter Mappe](bilder/anstehend-monat-mappe.png)
+<span id="jahr"></span>
+??? info "Jahr im Einzelnen"
+    Das Jahr zeigt zwölf kleine Monate. Tage mit Einträgen sind fett und tragen einen Punkt (heller, wenn dort nur berechnete Termine wiederkehrender Fristen stehen, rot bei Überfälligem); die Anzahl erscheint, wenn du mit der Maus darüberfährst. Ein Klick auf einen Tag oder einen Monat öffnet die Monatsansicht.
 
-### Jahr
+    ![Zu erledigen als Jahr](bilder/anstehend-jahr.png)
 
-Das Jahr zeigt zwölf kleine Monate. Tage mit Einträgen sind fett und tragen einen Punkt (heller, wenn dort nur berechnete Termine wiederkehrender Fristen stehen, rot bei Überfälligem); die Anzahl erscheint, wenn du mit der Maus darüberfährst. Ein Klick auf einen Tag oder einen Monat öffnet die Monatsansicht.
+<span id="am-handy"></span>
+??? info "Am Handy"
+    Am Handy gibt es **Liste** und **Monat**. Der Monat ist kompakt wie im Kalender des Handys: ein Punkt je Eintrag, darunter die Einträge des angetippten Tags. Wischen nach links oder rechts blättert den Monat. Die Jahresansicht gibt es nur am größeren Bildschirm.
 
-![Zu erledigen als Jahr](bilder/anstehend-jahr.png)
+    ![Monat am Handy](bilder/anstehend-handy.png)
 
-### Am Handy
+    Ein Abo für deinen Kalender (z. B. am Handy) gibt es noch nicht.
 
-Am Handy gibt es **Liste** und **Monat**. Der Monat ist kompakt wie im Kalender des Handys: ein Punkt je Eintrag, darunter die Einträge des angetippten Tags. Wischen nach links oder rechts blättert den Monat. Die Jahresansicht gibt es nur am größeren Bildschirm.
-
-![Monat am Handy](bilder/anstehend-handy.png)
-
-Ein Abo für deinen Kalender (z. B. am Handy) gibt es noch nicht.
-
-<span id="anstehend"></span>Früher hieß ein Teil davon **Anstehend**; alte Lesezeichen führen jetzt zum Monat.
+    <span id="anstehend"></span>Früher hieß ein Teil davon **Anstehend**; alte Lesezeichen führen jetzt zum Monat.
 
 ## Weitergeben
 

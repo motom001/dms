@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 440" width="420" height="440" role="img" aria-label="Schaubild: Post, Fristen, Erinnerungen, vergebene Aufgaben, Erwähnungen und unpassende Mappen landen unter Zu erledigen; von dort erledigst du sie oder gibst sie weiter." style="font-family:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif">
+<title>So kommt etwas zu dir</title>
+<rect x="0.5" y="0.5" width="419" height="439" rx="14" fill="#ffffff" stroke="#dde2e6"/>
+<text x="24" y="40" font-size="18" fill="#1c2328" font-weight="700">So kommt etwas zu dir</text>
+<rect x="24" y="60" width="182" height="38" rx="9" fill="#eef3f8" stroke="#1f4e79" stroke-opacity=".25"/>
+<text x="42" y="85" font-size="16" text-anchor="middle" fill="#1f4e79">✉</text>
+<text x="58" y="84" font-size="14.5" fill="#1c2328">Post für dich</text>
+<rect x="214" y="60" width="182" height="38" rx="9" fill="#eef3f8" stroke="#1f4e79" stroke-opacity=".25"/>
+<text x="232" y="85" font-size="16" text-anchor="middle" fill="#1f4e79">⏰</text>
+<text x="248" y="84" font-size="14.5" fill="#1c2328">Frist rückt näher</text>
+<rect x="24" y="108" width="182" height="38" rx="9" fill="#eef3f8" stroke="#1f4e79" stroke-opacity=".25"/>
+<text x="42" y="133" font-size="16" text-anchor="middle" fill="#1f4e79">🔔</text>
+<text x="58" y="132" font-size="14.5" fill="#1c2328">Erinnerung fällig</text>
+<rect x="214" y="108" width="182" height="38" rx="9" fill="#eef3f8" stroke="#1f4e79" stroke-opacity=".25"/>
+<text x="232" y="133" font-size="16" text-anchor="middle" fill="#1f4e79">👤</text>
+<text x="248" y="132" font-size="14.5" fill="#1c2328">Aufgabe vergeben</text>
+<rect x="24" y="156" width="182" height="38" rx="9" fill="#eef3f8" stroke="#1f4e79" stroke-opacity=".25"/>
+<text x="42" y="181" font-size="16" text-anchor="middle" fill="#1f4e79">@</text>
+<text x="58" y="180" font-size="14.5" fill="#1c2328">Du wirst erwähnt</text>
+<rect x="214" y="156" width="182" height="38" rx="9" fill="#eef3f8" stroke="#1f4e79" stroke-opacity=".25"/>
+<text x="232" y="181" font-size="16" text-anchor="middle" fill="#1f4e79">⚠</text>
+<text x="248" y="180" font-size="14.5" fill="#1c2328">Mappe passt nicht</text>
+<path d="M210 210 L210 238" stroke="#9aa7b2" stroke-width="2"/><path d="M202 230 L210 242 L218 230" fill="none" stroke="#9aa7b2" stroke-width="2"/>
+<rect x="100" y="248" width="220" height="70" rx="12" fill="#1f4e79"/>
+<text x="210" y="280" font-size="19" fill="#ffffff" font-weight="700" text-anchor="middle">Zu erledigen</text>
+<text x="210" y="302" font-size="13.5" fill="#dbe6f0" text-anchor="middle">eine Aufgabe je Mappe</text>
+<path d="M160 318 L110 350" stroke="#9aa7b2" stroke-width="2"/><path d="M260 318 L310 350" stroke="#9aa7b2" stroke-width="2"/>
+<rect x="24" y="352" width="182" height="64" rx="10" fill="#e8f5e9" stroke="#2e7d32" stroke-opacity=".4"/>
+<text x="46" y="392" font-size="22" fill="#2e7d32" font-weight="700" text-anchor="middle">✓</text>
+<text x="66" y="380" font-size="15.5" fill="#1c2328" font-weight="700">Erledigt</text>
+<text x="66" y="401" font-size="13" fill="#5b6670">fertig</text>
+<rect x="214" y="352" width="182" height="64" rx="10" fill="#fff4e0" stroke="#8a5a00" stroke-opacity=".4"/>
+<text x="236" y="392" font-size="22" fill="#8a5a00" font-weight="700" text-anchor="middle">→</text>
+<text x="256" y="380" font-size="15.5" fill="#1c2328" font-weight="700">Weitergeben</text>
+<text x="256" y="401" font-size="13" fill="#5b6670">an jemand anderen</text>
+</svg>

@@ -45,6 +45,7 @@ markdown_extensions:
   - tables
   - toc:
       permalink: true
+      title: On this page
   - pymdownx.details
   # Wiederkehrende Hinweise (#296): erst die englische Fassung aus snippets/en/, sonst die deutsche.
   - pymdownx.snippets:
