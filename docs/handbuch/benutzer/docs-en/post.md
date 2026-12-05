@@ -2,7 +2,7 @@
 
 Everything that comes into Ablago or goes out is **post**: a scanned letter, an uploaded PDF, an email sent, a scan from the intake folder, an email fetched from a mailbox. So you don't have to look for the right folder and choose the right tab first: file the document as post and **assign it** when you have time.
 
-![New post on the page “Take over document”](bilder/post-zuordnen.png)
+![How post gets into your folders: take a photo, drag into the window, forward an email or scan; in "New post" Ablago asks "Where does it belong?" – new folder, existing folder or just done](grafiken/post.en.svg){ .grafik }
 
 ## New post {#neue-post}
 
@@ -19,15 +19,17 @@ Which way suits letters on paper best, phone or scanner, and which scanner setti
 
 ![Dropping files](bilder/post-ablegen.png)
 
-**Does a file already exist?** Before the post is created, Ablago checks every file. If one is already in a folder you may see, it asks: for each file it says where it is (with a link), and you tick **file anyway** or leave it out. **Continue** creates the post with the remaining files, **Cancel** creates nothing at all, a click on the link takes you to the existing folder.
+??? info "File already there? Subject and sender"
+    **Does a file already exist?** Before the post is created, Ablago checks every file. If one is already in a folder you may see, it asks: for each file it says where it is (with a link), and you tick **file anyway** or leave it out. **Continue** creates the post with the remaining files, **Cancel** creates nothing at all, a click on the link takes you to the existing folder.
 
-Ablago takes the subject from the first file name; you can change it at any time. **From** stays empty until you enter the sender – after all, you only captured the letter, you didn't send it (who captured it is shown under "Created" and in the history). The list *New post* then shows "–". The channel is called *Uploaded*. Files over 100 MB or when the storage limit is reached are reported with a reason; the others are filed anyway.
+    Ablago takes the subject from the first file name; you can change it at any time. **From** stays empty until you enter the sender – after all, you only captured the letter, you didn't send it (who captured it is shown under "Created" and in the history). The list *New post* then shows "–". The channel is called *Uploaded*. Files over 100 MB or when the storage limit is reached are reported with a reason; the others are filed anyway.
 
-**On an open folder** with a document tab, the area splits: **Into this folder** puts the files into the tab as before (taken over with *Save folder*), **As new post** makes a new post from them.
+??? info "Dropping onto an open folder"
+    **On an open folder** with a document tab, the area splits: **Into this folder** puts the files into the tab as before (taken over with *Save folder*), **As new post** makes a new post from them.
 
-![Two targets on a folder](bilder/post-ablegen-mappe.png)
+    ![Two targets on a folder](bilder/post-ablegen-mappe.png)
 
-The area only appears when dragging files, not text or links, and only if you may create post. With Esc or when you leave the window, it disappears. In maintenance mode and while Ablago can't be reached, a short notice appears instead.
+    The area only appears when dragging files, not text or links, and only if you may create post. With Esc or when you leave the window, it disappears. In maintenance mode and while Ablago can't be reached, a short notice appears instead.
 
 **+ New → folder …** creates a new, empty folder of a folder type you may create.
 
@@ -40,11 +42,12 @@ The quickest way to photograph letters is **Photograph post** – as a large but
 3. **Done – save as post**: all pages become **one PDF** and from it **one post** with the subject "Post from 01.11.2026, 20:52" (instead of "image"). You change the subject later when assigning.
 4. **✓ Post saved** – tap **Photograph next receipt** to capture the next letter straight away as a separate post. **Assign now** opens the post, **Done** shows how many receipts you captured; they are under *New post*.
 
-This way you capture several letters one after another without opening a folder – you can assign them later on the computer or via *To do*. If you close the camera without a photo (or accidentally hit the library), the sheet stays open: **Take photo** or **Choose photo from library** – you don't start from the beginning. The phone shrinks every photo before uploading (longest side 2400 pixels); that saves time and space.
+??? info "Several letters, forgotten page, merging two posts"
+    This way you capture several letters one after another without opening a folder – you can assign them later on the computer or via *To do*. If you close the camera without a photo (or accidentally hit the library), the sheet stays open: **Take photo** or **Choose photo from library** – you don't start from the beginning. The phone shrinks every photo before uploading (longest side 2400 pixels); that saves time and space.
 
-**Forgot a page?** In a post, the phone shows **Add page**: the camera opens, and the new pages go **at the end of the PDF** of this post.
+    **Forgot a page?** In a post, the phone shows **Add page**: the camera opens, and the new pages go **at the end of the PDF** of this post.
 
-**Merging two posts:** if the back ended up as a separate post, open the post with the front and tap **Merge with another post …** (also on the computer). Choose the other post – its pages (PDFs and photos) go at the end of the PDF, and the other post goes into the bin. Files that are neither PDF nor photo can't be appended this way; assign such post instead.
+    **Merging two posts:** if the back ended up as a separate post, open the post with the front and tap **Merge with another post …** (also on the computer). Choose the other post – its pages (PDFs and photos) go at the end of the PDF, and the other post goes into the bin. Files that are neither PDF nor photo can't be appended this way; assign such post instead.
 
 ### Into Ablago by email { #per-e-mail-ins-dms }
 
@@ -52,11 +55,11 @@ If whoever administers your Ablago has set up a [mailbox](https://help.ablago.ap
 
 ![Email with three attachments as one post, the original email at the very end](bilder/post-email-anhaenge.png)
 
-#### Original email { #original-e-mail }
+<span id="original-e-mail"></span>
+??? info "Original email and splitting"
+    At the very end is the email itself as `.eml` (for a dropped Outlook email as `.msg`), marked **Original email** – once per post. It hangs as the last [enclosure](dokumente.md#anlagen) on the last attachment and goes along with it when you assign the post or take over that document. If the email came without attachments, it is the post's document itself. Recognition, classifying and AI never read the original email – its text is on the post already. To put it elsewhere, free it with **Make it a document of its own** or hang it elsewhere with **As enclosure of …**. When [taking over](#zuordnen), downloading "with enclosures" and [sending](versenden.md), it is listed with its label among what goes along and can be unticked there. Whether the original email comes along is set by whoever administers your Ablago on the mailbox (default: yes); for an email you drop yourself, it always comes along.
 
-At the very end is the email itself as `.eml` (for a dropped Outlook email as `.msg`), marked **Original email** – once per post. It hangs as the last [enclosure](dokumente.md#anlagen) on the last attachment and goes along with it when you assign the post or take over that document. If the email came without attachments, it is the post's document itself. Recognition, classifying and AI never read the original email – its text is on the post already. To put it elsewhere, free it with **Make it a document of its own** or hang it elsewhere with **As enclosure of …**. When [taking over](#zuordnen), downloading "with enclosures" and [sending](versenden.md), it is listed with its label among what goes along and can be unticked there. Whether the original email comes along is set by whoever administers your Ablago on the mailbox (default: yes); for an email you drop yourself, it always comes along.
-
-**You split it yourself:** Ablago never turns one email into several posts by itself – a [separator sheet](#sammelscan-teilen) does not apply to the inbox either. If the attachments belong to different matters, use **⋯ → Split post from here …** on the first document that belongs elsewhere (see [Splitting a post from a document](#post-ab-hier-teilen)); you split a long PDF via **⋯ → Pages …** (see [Splitting a batch scan](#sammelscan-teilen)).
+    **You split it yourself:** Ablago never turns one email into several posts by itself – a [separator sheet](#sammelscan-teilen) does not apply to the inbox either. If the attachments belong to different matters, use **⋯ → Split post from here …** on the first document that belongs elsewhere (see [Splitting a post from a document](#post-ab-hier-teilen)); you split a long PDF via **⋯ → Pages …** (see [Splitting a batch scan](#sammelscan-teilen)).
 
 **Scan to email:** many scanners and multifunction devices send scans by e-mail. Enter the mailbox's address as the target – every scan becomes new post.
 
@@ -115,16 +118,17 @@ You can also use the toggle with the keyboard: Tab jumps to the chosen option, t
 
 **New folder:** Below **Search folder types …** the three folder types that fit best appear as **Suggestions** – even if Ablago is not sure. One click chooses one, a second click deselects it. Ablago already chooses the best one and says below how it recognises it:
 
-- The name of the folder type appears as a **heading** in the document (say "Invoice" at the top of the letter or in the subject line) – also in the plural or as a synonym whoever administers your Ablago added under *Search* (say "Policy" for "Contract"). If no folder type appears as a heading, a name inside a compound word at the start of a line ("Geburtsurkunde" for "Urkunde") or in a short line ("Ihr Freistellungsauftrag wurde angepasst") counts as a weaker hint.
-- An **existing folder** that this folder type links to appears in the document – such as the contract number of your maintenance contract on an invoice.
-- With an **AI package** that whoever administers your Ablago has set up: a reason and a quote from the document.
-- With **Local AI – similarity**: which folder types similar documents you may read are in. What counts is how similar they are, not how many there are – many moderately similar bank statements don't turn an insurance certificate into a bank statement.
-- The **sender** is known: their post was filed in this folder type so far, for instance "Post from “Musterbank” was filed in this folder type 11 times so far". If it was filed in several types, all count, according to how often. Only folders you may see count.
-- **Learned:** You or someone in your household already picked a different folder type for post from this sender – "Learned from a correction on …". Likewise, for fields you correct or take from the document, Ablago remembers the word in front (such as "Vertragskonto:") and looks there first for the next letter from this sender; the field then says "learned from a correction on …". If it is not taken twice in a row, Ablago forgets it by itself; whoever administers your Ablago sees and deletes everything under *Learned* ([more](https://help.ablago.app/admin/aktuell/en/texterkennung/#gelerntes)).
-- A **QR code or barcode** on the document matches a field of the folder type – such as the link to the digital inspection report on a German MOT report: “Recognised by the QR code on page 1”. This works if whoever administers your Ablago has set up a package that reads codes (e.g. *Barcodes*), and it counts a lot.
-- Many words from **How to recognise it** are in the document – or a heading in the document calls it like one of the kinds listed there (say “Impfpass” for “Impfpass, Mutterpass oder Untersuchungsheft”). So Ablago also suggests a folder type that has no folder yet – then at most as *likely*.
+??? info "How Ablago recognises the folder type and how sure it is"
+    - The name of the folder type appears as a **heading** in the document (say "Invoice" at the top of the letter or in the subject line) – also in the plural or as a synonym whoever administers your Ablago added under *Search* (say "Policy" for "Contract"). If no folder type appears as a heading, a name inside a compound word at the start of a line ("Geburtsurkunde" for "Urkunde") or in a short line ("Ihr Freistellungsauftrag wurde angepasst") counts as a weaker hint.
+    - An **existing folder** that this folder type links to appears in the document – such as the contract number of your maintenance contract on an invoice.
+    - With an **AI package** that whoever administers your Ablago has set up: a reason and a quote from the document.
+    - With **Local AI – similarity**: which folder types similar documents you may read are in. What counts is how similar they are, not how many there are – many moderately similar bank statements don't turn an insurance certificate into a bank statement.
+    - The **sender** is known: their post was filed in this folder type so far, for instance "Post from “Musterbank” was filed in this folder type 11 times so far". If it was filed in several types, all count, according to how often. Only folders you may see count.
+    - **Learned:** You or someone in your household already picked a different folder type for post from this sender – "Learned from a correction on …". Likewise, for fields you correct or take from the document, Ablago remembers the word in front (such as "Vertragskonto:") and looks there first for the next letter from this sender; the field then says "learned from a correction on …". If it is not taken twice in a row, Ablago forgets it by itself; whoever administers your Ablago sees and deletes everything under *Learned* ([more](https://help.ablago.app/admin/aktuell/en/texterkennung/#gelerntes)).
+    - A **QR code or barcode** on the document matches a field of the folder type – such as the link to the digital inspection report on a German MOT report: “Recognised by the QR code on page 1”. This works if whoever administers your Ablago has set up a package that reads codes (e.g. *Barcodes*), and it counts a lot.
+    - Many words from **How to recognise it** are in the document – or a heading in the document calls it like one of the kinds listed there (say “Impfpass” for “Impfpass, Mutterpass oder Untersuchungsheft”). So Ablago also suggests a folder type that has no folder yet – then at most as *likely*.
 
-Below it, open **How sure is Ablago?**: it lists the best folder types – and the one you chose, if it isn't among them – as *sure*, *likely* or *unsure*; with **Show as a number** also in per cent, for instance "48 % – below the threshold of 60 %". Below the threshold Ablago doesn't preselect a type. For each type it says what spoke for it and what was missing, for instance "“Bank statement” is not a heading in the document", "No known “Account” found in the document (looked for IBAN)" or "Hardly fits “How to recognise it”". What speaks against a type **lowers the confidence**: if the heading is missing, no known required feature is in the document (a bank statement without a known account) or *How to recognise it* hardly fits, Ablago is more careful – then it says "Because something speaks against it, Ablago is more careful here." If several come together, the type is *unsure*. If a required feature is missing or there is no folder of this type yet, it is never *sure*. For similar documents it says how similar they are ("Very similar to 3 of 10 …" or "Only loosely similar …"). So you see why a type is missing – and whoever administers your Ablago sees what to add to the folder type. This information is only shown here, never in a log.
+    Below it, open **How sure is Ablago?**: it lists the best folder types – and the one you chose, if it isn't among them – as *sure*, *likely* or *unsure*; with **Show as a number** also in per cent, for instance "48 % – below the threshold of 60 %". Below the threshold Ablago doesn't preselect a type. For each type it says what spoke for it and what was missing, for instance "“Bank statement” is not a heading in the document", "No known “Account” found in the document (looked for IBAN)" or "Hardly fits “How to recognise it”". What speaks against a type **lowers the confidence**: if the heading is missing, no known required feature is in the document (a bank statement without a known account) or *How to recognise it* hardly fits, Ablago is more careful – then it says "Because something speaks against it, Ablago is more careful here." If several come together, the type is *unsure*. If a required feature is missing or there is no folder of this type yet, it is never *sure*. For similar documents it says how similar they are ("Very similar to 3 of 10 …" or "Only loosely similar …"). So you see why a type is missing – and whoever administers your Ablago sees what to add to the folder type. This information is only shown here, never in a log.
 
 If none of the suggestions fits, search for the folder type in the search box. Only folder types that can be created from post and in which you may create folders are offered – never users, roles or post. Choosing another type replaces the folder below.
 
@@ -143,28 +147,31 @@ The folder is already filled in: dates, amounts, numbers and links (e.g. the iss
 - **Choose a field, then click:** click into a field and then on a frame – the field takes the value.
 - **Select:** if the document has text (a PDF with text, text from text recognition or the archive version of an email), you select words with the mouse. The field you chose last takes them; Ablago reads dates and amounts correctly, e.g. "03.11.2026" or "1.284,20 €". Ablago leaves out spaces, line breaks, commas, semicolons and colons at the start and end, as well as brackets and quotation marks without a counterpart – "12," becomes "12". A full stop at the end stays with text ("Hauptstr.") and is only dropped for numbers, dates, amounts, postcodes and IBANs. If the field has a pattern (for instance for the house number), Ablago takes only the matching part: "No. 12a," becomes "12a". If nothing matches, the text goes into the field as selected, and a note says it doesn't match the pattern.
 
-If a folder for a link field is missing, choose **+ Create …** at the end of its list (if nothing matches, it says "No matching folder found." above it). The form of the new folder then appears **in the right column**, and the document stays visible in the middle. At the top there are breadcrumbs, e.g. **New post › Invoice › Contract partner (new)**, and below them the header with "New folder for "Issuer" in "Invoice". After saving you go back there." What Ablago recognised in the document – such as name, address and customer number from the letterhead – is already filled in and marked as **Suggestion** until you change the value. Dragging, clicking and selecting go into this folder: click into one of its fields and then onto the document.
+??? info "No folder yet for a link field?"
+    If a folder for a link field is missing, choose **+ Create …** at the end of its list (if nothing matches, it says "No matching folder found." above it). The form of the new folder then appears **in the right column**, and the document stays visible in the middle. At the top there are breadcrumbs, e.g. **New post › Invoice › Contract partner (new)**, and below them the header with "New folder for "Issuer" in "Invoice". After saving you go back there." What Ablago recognised in the document – such as name, address and customer number from the letterhead – is already filled in and marked as **Suggestion** until you change the value. Dragging, clicking and selecting go into this folder: click into one of its fields and then onto the document.
 
-- **Save and back to "Invoice"** creates the new folder and takes you back to the invoice: the field shows the new folder, next to it ""…" created and filled in." The invoice itself is not saved yet.
-- **Discard draft** goes back one level without asking; the field stays empty.
-- If the new folder has a link field itself, you create a folder there in the same way – **at most three levels** (the folder from the post is the first). On the third level the list shows the reason instead of "+ Create …": save this folder first, then create the next one from it.
-- Clicking an earlier breadcrumb asks first whether to discard the drafts above it (**Discard drafts** or **Keep editing**) – nothing is lost without asking.
-- **On a phone** the top shows "‹ Invoice · Contract partner (new)" and "Level 2 of 3" on the right; "‹ Invoice" goes back with the same question. Below it you switch between **Document** and the new folder; **Discard draft** and **Save and back** stay at the bottom.
+    - **Save and back to "Invoice"** creates the new folder and takes you back to the invoice: the field shows the new folder, next to it ""…" created and filled in." The invoice itself is not saved yet.
+    - **Discard draft** goes back one level without asking; the field stays empty.
+    - If the new folder has a link field itself, you create a folder there in the same way – **at most three levels** (the folder from the post is the first). On the third level the list shows the reason instead of "+ Create …": save this folder first, then create the next one from it.
+    - Clicking an earlier breadcrumb asks first whether to discard the drafts above it (**Discard drafts** or **Keep editing**) – nothing is lost without asking.
+    - **On a phone** the top shows "‹ Invoice · Contract partner (new)" and "Level 2 of 3" on the right; "‹ Invoice" goes back with the same question. Below it you switch between **Document** and the new folder; **Discard draft** and **Save and back** stay at the bottom.
 
-Elsewhere (e.g. in a new folder via **+ New**), **+ Create …** still opens the [window for a new folder](mappen.md#auf-andere-mappen-verweisen).
+    Elsewhere (e.g. in a new folder via **+ New**), **+ Create …** still opens the [window for a new folder](mappen.md#auf-andere-mappen-verweisen).
 
-**Mark area:** instead of selecting field by field, you drag a rectangle around a whole block. In the document header, to the right of the name, **Mark area** switches the mode on: below it you see which folder Ablago writes to, and the pointer becomes a crosshair. Drag a rectangle with the mouse, a pen or your finger – e.g. around the address. Ablago fills in only the matching fields of the **folder currently open** on the right (the invoice or e.g. the new contract partner), marks them as **Suggestion** and says what it recognised: "Address "Musterweg 1, 01234 Musterstadt" recognised – Street, House number, Postcode, Town filled in as suggestion. Please check." The mode then ends; **Undo** restores the fields as they were. Esc ends the mode without changes; very small rectangles are ignored.
+??? info "Mark an area (address, bank details …)"
+    **Mark area:** instead of selecting field by field, you drag a rectangle around a whole block. In the document header, to the right of the name, **Mark area** switches the mode on: below it you see which folder Ablago writes to, and the pointer becomes a crosshair. Drag a rectangle with the mouse, a pen or your finger – e.g. around the address. Ablago fills in only the matching fields of the **folder currently open** on the right (the invoice or e.g. the new contract partner), marks them as **Suggestion** and says what it recognised: "Address "Musterweg 1, 01234 Musterstadt" recognised – Street, House number, Postcode, Town filled in as suggestion. Please check." The mode then ends; **Undo** restores the fields as they were. Esc ends the mode without changes; very small rectangles are ignored.
 
-- Ablago recognises addresses (street with house number such as "12a" or "12-14", postcode and town, name or company before them), bank details (IBAN, BIC, bank), contact blocks (phone, fax, email) and invoice headers (invoice, customer and contract number, date). The small return line above the address ("Company · Street · Postcode Town") is not taken as the address.
-- If Ablago finds nothing in the rectangle, it says "Ablago found nothing in the area …" – drag the rectangle around the whole block. If the folder has no matching fields, Ablago says so too, e.g. "… but "Invoice" has no fields for an address."
-- Values are cleaned as when selecting (punctuation at the edges is dropped). Only text Ablago already has is read (the PDF's text layer or text recognition) – nothing leaves your Ablago.
-- **On a phone** you mark in the **Document** tab; afterwards the view switches to the folder with the note "Address filled in from the marked area – please check."
+    - Ablago recognises addresses (street with house number such as "12a" or "12-14", postcode and town, name or company before them), bank details (IBAN, BIC, bank), contact blocks (phone, fax, email) and invoice headers (invoice, customer and contract number, date). The small return line above the address ("Company · Street · Postcode Town") is not taken as the address.
+    - If Ablago finds nothing in the rectangle, it says "Ablago found nothing in the area …" – drag the rectangle around the whole block. If the folder has no matching fields, Ablago says so too, e.g. "… but "Invoice" has no fields for an address."
+    - Values are cleaned as when selecting (punctuation at the edges is dropped). Only text Ablago already has is read (the PDF's text layer or text recognition) – nothing leaves your Ablago.
+    - **On a phone** you mark in the **Document** tab; afterwards the view switches to the folder with the note "Address filled in from the marked area – please check."
 
-Below a **link field** you see **How Ablago recognises "…"**, e.g. "Contract number WV-1043" or "Customer number 100-4711 (via contract partner)" – values from fields with *Use to find existing folders*, with frames in the document. If Ablago finds several matching folders, **Also found: "…" take this instead** appears below.
+??? info "Link fields, duplicate folders, several documents"
+    Below a **link field** you see **How Ablago recognises "…"**, e.g. "Contract number WV-1043" or "Customer number 100-4711 (via contract partner)" – values from fields with *Use to find existing folders*, with frames in the document. If Ablago finds several matching folders, **Also found: "…" take this instead** appears below.
 
-**Does the folder exist already?** If all values used to find an existing folder of the chosen type appear in the document, e.g. the same invoice number, the page warns: "Invoice number R-2026-0815 already exists: "…"". **Put it there instead** switches to *Existing folder* with that folder; **Put it into "…"** then puts the post there.
+    **Does the folder exist already?** If all values used to find an existing folder of the chosen type appear in the document, e.g. the same invoice number, the page warns: "Invoice number R-2026-0815 already exists: "…"". **Put it there instead** switches to *Existing folder* with that folder; **Put it into "…"** then puts the post there.
 
-**Several documents:** what was filed in one go is one post and becomes **one** folder; parent folders such as the contract are added as links. If a following document clearly belongs elsewhere, it is preceded by ""…" fits … better" with **Split off from here and put it into "New post" as new post**: this and the following documents go to *New post* as a new post "… (split off)"; the history of both says where they came from.
+    **Several documents:** what was filed in one go is one post and becomes **one** folder; parent folders such as the contract are added as links. If a following document clearly belongs elsewhere, it is preceded by ""…" fits … better" with **Split off from here and put it into "New post" as new post**: this and the following documents go to *New post* as a new post "… (split off)"; the history of both says where they came from.
 
 **Create folder** creates the folder, and the post becomes the folder – see below. The page then shows the next post.
 
@@ -177,25 +184,26 @@ If you create a folder from a post – or put it into an **existing** one –, t
 - The post itself goes to the [Bin](ablage.md#papierkorb). There it says "Turned into *Invoice* “…”" with a link to the folder. It **can’t be restored** – if the folder was newly created, delete it to undo this. If the Bin is switched off, the empty post is deleted straight away.
 - The page then shows the **next post** from *New post*, with a link to the folder at the top; the number next to *New post* goes down by one. If there is no more post, the folder opens.
 
-If only some of the documents go along via the interface (API), the rest go to *New post* as a **new post** – subject with "(split off)", date, *From* and *To* as before, with a link to its origin in its history.
+??? info "When the post stays"
+    If only some of the documents go along via the interface (API), the rest go to *New post* as a **new post** – subject with "(split off)", date, *From* and *To* as before, with a link to its origin in its history.
 
-It stays with assigning (the post stays with status *Assigned* and links to the folder):
+    It stays with assigning (the post stays with status *Assigned* and links to the folder):
 
-- if you may **not delete** the post – the save bar says so before you save: "You may not delete the post: it stays and is assigned to this folder." The same applies if only some documents go along and you may not create post; then a notice tells you after saving;
-- when [assigned automatically](#automatisch-zugeordnet) – otherwise **Undo** would no longer work;
-- for sent emails – they stay as proof of what was sent.
+    - if you may **not delete** the post – the save bar says so before you save: "You may not delete the post: it stays and is assigned to this folder." The same applies if only some documents go along and you may not create post; then a notice tells you after saving;
+    - when [assigned automatically](#automatisch-zugeordnet) – otherwise **Undo** would no longer work;
+    - for sent emails – they stay as proof of what was sent.
 
-### Suggestions when assigning {#vorschlage-beim-zuordnen}
+<span id="vorschlage-beim-zuordnen"></span>
+??? info "What Ablago looks for in the letter"
+    As soon as a post's text is available (from text recognition, a PDF's text layer or an email's text), Ablago searches it – without AI and without the internet, only with patterns and by matching against your folders. On the page *Take over document* this goes into the folder's suggestions. In the post itself (**Open as post**) it appears in the box **Recognised**:
 
-As soon as a post's text is available (from text recognition, a PDF's text layer or an email's text), Ablago searches it – without AI and without the internet, only with patterns and by matching against your folders. On the page *Take over document* this goes into the folder's suggestions. In the post itself (**Open as post**) it appears in the box **Recognised**:
+    - **From:** the sender – an organisation (or branch, person) whose customer number, IBAN, email address, website, phone number or name appears in the letter – with a reason, e.g. "found: customer number 100-4711". **Enter under “From”** writes the name into the post's field *From*. If none matches but the letterhead can be recognised reliably (e.g. the small sender line above the address field), it shows **Create as new organisation** – with name and address prefilled.
+    - **Date** of the letter (not the service period or due date) – **Enter as date of the post** takes it over.
+    - **Amount** (the total amount) and **numbers** such as customer, invoice or contract number.
+    - **Outgoing?** If your own organisation or someone in your household is in the sender line, it is probably your own post. Ablago only says so – you change the direction of the post yourself, and Ablago never assigns such post automatically. Ablago never suggests your own organisation as the sender, even if it is in the address field.
+    - **Credit note:** if "Gutschrift", "Erstattung" or "Rückzahlung" (credit note, refund, repayment) is on the document, the amount arrives in the new folder with a minus sign – where the field allows negative amounts.
 
-- **From:** the sender – an organisation (or branch, person) whose customer number, IBAN, email address, website, phone number or name appears in the letter – with a reason, e.g. "found: customer number 100-4711". **Enter under “From”** writes the name into the post's field *From*. If none matches but the letterhead can be recognised reliably (e.g. the small sender line above the address field), it shows **Create as new organisation** – with name and address prefilled.
-- **Date** of the letter (not the service period or due date) – **Enter as date of the post** takes it over.
-- **Amount** (the total amount) and **numbers** such as customer, invoice or contract number.
-- **Outgoing?** If your own organisation or someone in your household is in the sender line, it is probably your own post. Ablago only says so – you change the direction of the post yourself, and Ablago never assigns such post automatically. Ablago never suggests your own organisation as the sender, even if it is in the address field.
-- **Credit note:** if "Gutschrift", "Erstattung" or "Rückzahlung" (credit note, refund, repayment) is on the document, the amount arrives in the new folder with a minus sign – where the field allows negative amounts.
-
-What Ablago uses to recognise senders and other folders is set by the folder type: fields where whoever administers Ablago has set "Use to find existing folders" (the packages *Basis* & co. come with this). If you have just created an organisation or added a customer number, click **Recognise again** in the box. Only folders you may see are suggested.
+    What Ablago uses to recognise senders and other folders is set by the folder type: fields where whoever administers Ablago has set "Use to find existing folders" (the packages *Basis* & co. come with this). If you have just created an organisation or added a customer number, click **Recognise again** in the box. Only folders you may see are suggested.
 
 ### Assigned automatically {#automatisch-zugeordnet}
 
@@ -223,13 +231,14 @@ Letters scanned on both sides often have blank backs. If the package **Leerseite
 - **Keep after all:** the page is not blank after all, say because of a pencil note? Then it stays.
 - **Leave out too:** a page the package did not mark should go anyway – e.g. a cover sheet.
 
-This applies at once, but nothing is deleted yet. Only when you take the post over into a folder is the document created there **without** these pages. The original PDF stays as an **earlier version** of the document (as with [Edit PDF](dokumente.md#pdf-bearbeiten)), the folder's history says "3 blank pages removed", and text recognition, archive version and recognition work with the version without blank pages. Nothing is left out:
+??? info "What happens to marked pages"
+    This applies at once, but nothing is deleted yet. Only when you take the post over into a folder is the document created there **without** these pages. The original PDF stays as an **earlier version** of the document (as with [Edit PDF](dokumente.md#pdf-bearbeiten)), the folder's history says "3 blank pages removed", and text recognition, archive version and recognition work with the version without blank pages. Nothing is left out:
 
-- as long as the post stays post – even with *Just mark as done* everything stays as it is;
-- with [automatic assignment](#automatisch-zugeordnet) – nobody has looked yet;
-- if all pages are marked – a document never disappears completely.
+    - as long as the post stays post – even with *Just mark as done* everything stays as it is;
+    - with [automatic assignment](#automatisch-zugeordnet) – nobody has looked yet;
+    - if all pages are marked – a document never disappears completely.
 
-In the post itself (**Open as post**) the same strip appears below the document.
+    In the post itself (**Open as post**) the same strip appears below the document.
 
 ## Splitting a post from a document { #post-ab-hier-teilen }
 
@@ -244,11 +253,12 @@ If you scanned several letters at once, they arrive as **one post** with a long 
 3. At the first page of each further letter, click **Split from here**. You can **delete** blank backs straight away and **rotate** crooked pages.
 4. **Apply** and confirm the question.
 
-With the package **Trennblatt** this happens by itself: a separator sheet between the letters starts a new post. This does not apply to the [email inbox](#per-e-mail-ins-dms) – an email stays one post, even if an attached PDF contains separator sheets. With a second barcode for **enclosures** (once the package knows it), "invoice, report, work done, parts order" becomes one main document with **enclosure 1, 2, 3** in the same new post – see [Enclosures](dokumente.md#anlagen).
+??? info "Separator sheet, new posts and merging"
+    With the package **Trennblatt** this happens by itself: a separator sheet between the letters starts a new post. This does not apply to the [email inbox](#per-e-mail-ins-dms) – an email stays one post, even if an attached PDF contains separator sheets. With a second barcode for **enclosures** (once the package knows it), "invoice, report, work done, parts order" becomes one main document with **enclosure 1, 2, 3** in the same new post – see [Enclosures](dokumente.md#anlagen).
 
-For each part, a **new post** with status *New* is created: subject "Batch scan (part 1)", "Batch scan (part 2)" …, date, “From” and “To” as in the original post. You can then [assign](#zuordnen) each one as usual. The original post keeps the whole PDF, is *Done* and links to the new ones under "Assigned to" – nothing is lost. At the top there is a notice with links to the new posts.
+    For each part, a **new post** with status *New* is created: subject "Batch scan (part 1)", "Batch scan (part 2)" …, date, “From” and “To” as in the original post. You can then [assign](#zuordnen) each one as usual. The original post keeps the whole PDF, is *Done* and links to the new ones under "Assigned to" – nothing is lost. At the top there is a notice with links to the new posts.
 
-It also works the other way round: if two posts belong together (e.g. front and back scanned separately), open the first one, choose its PDFs and **Merge** – see [Edit PDF](dokumente.md#pdf-bearbeiten). Via the interface (API), a program can also merge PDFs from several posts; a post that becomes empty as a result is completed.
+    It also works the other way round: if two posts belong together (e.g. front and back scanned separately), open the first one, choose its PDFs and **Merge** – see [Edit PDF](dokumente.md#pdf-bearbeiten). Via the interface (API), a program can also merge PDFs from several posts; a post that becomes empty as a result is completed.
 
 ## Enclosure from here { #anlage-ab-hier }
 
@@ -260,9 +270,10 @@ If a letter and its enclosure are in **one** scanned PDF – say the garage invo
 
 ![Pages of a post: enclosure 1 begins at page 3](bilder/post-anlage-ab-hier.png)
 
-The same rules apply as for [splitting a batch scan](#sammelscan-teilen): a **new post** is created with the document (the pages before the first enclosure) and its enclosures "<name of the document> – Enclosure 1", "– Enclosure 2" …; the subject stays. The original post keeps the whole PDF as the earlier version, is *Done* and links to the new one; the history of both says what happened. If you also set **Split from here**, the enclosures belong to the part before them. This only works in a post, only with the permission *Edit* and only on a main document – an enclosure itself has no **Enclosure from here**. To undo it, use **Make it a document of its own** on the enclosure (see [Enclosures](dokumente.md#anlagen)).
+??? info "What you get"
+    The same rules apply as for [splitting a batch scan](#sammelscan-teilen): a **new post** is created with the document (the pages before the first enclosure) and its enclosures "<name of the document> – Enclosure 1", "– Enclosure 2" …; the subject stays. The original post keeps the whole PDF as the earlier version, is *Done* and links to the new one; the history of both says what happened. If you also set **Split from here**, the enclosures belong to the part before them. This only works in a post, only with the permission *Edit* and only on a main document – an enclosure itself has no **Enclosure from here**. To undo it, use **Make it a document of its own** on the enclosure (see [Enclosures](dokumente.md#anlagen)).
 
-**If the document already has enclosures** – say the garage invoice came by email with the MOT report as enclosure 1, and pages 4–5 of the invoice are the parts order –, **Enclosure from here** works the same way. The existing enclosures **move along**: in the new post they hang on the document as before, in their order and with their names (with all versions and their text); the new ones follow behind them as enclosure 2, 3 … The question before applying says how many existing enclosures come along. If you also split with **Split from here**, the existing enclosures go into the first part (the new post that begins with the start of the document). The original post keeps the whole PDF without enclosures; the history of both posts names the enclosures that moved along. More than 99 enclosures on one document are not possible – Ablago says so beforehand and nothing is created. If you would rather have a moved enclosure on its own, use **Make it a document of its own** in the new post.
+    **If the document already has enclosures** – say the garage invoice came by email with the MOT report as enclosure 1, and pages 4–5 of the invoice are the parts order –, **Enclosure from here** works the same way. The existing enclosures **move along**: in the new post they hang on the document as before, in their order and with their names (with all versions and their text); the new ones follow behind them as enclosure 2, 3 … The question before applying says how many existing enclosures come along. If you also split with **Split from here**, the existing enclosures go into the first part (the new post that begins with the start of the document). The original post keeps the whole PDF without enclosures; the history of both posts names the enclosures that moved along. More than 99 enclosures on one document are not possible – Ablago says so beforehand and nothing is created. If you would rather have a moved enclosure on its own, use **Make it a document of its own** in the new post.
 
 ## Emails sent { #versendete-e-mails }
 

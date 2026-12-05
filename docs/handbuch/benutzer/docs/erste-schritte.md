@@ -1,5 +1,9 @@
 # Erste Schritte
 
+Du bekommst eine Einladung, legst dein Passwort fest und bist in der **Ablage**: links die Ansichten, in der Mitte die Liste, rechts die geöffnete Mappe. Beim ersten Besuch zeigt dir ein kurzer Rundgang die wichtigsten Stellen.
+
+![Ablauf: Einladung öffnen, Passwort festlegen, Rundgang ansehen, loslegen bei „Zu erledigen“](grafiken/erste-schritte-ablauf.svg){ .grafik }
+
 ## Zugang bekommen
 
 Einen Zugang legt für dich an, wer Ablago verwaltet. Du bekommst dann eine **Einladung** – per E-Mail oder, wenn Ablago keine E-Mails verschickt, als Link von dieser Person. Über den Link legst du dein Passwort fest (mindestens 10 Zeichen) und bist sofort angemeldet.
@@ -14,11 +18,11 @@ Melde dich mit deiner E-Mail-Adresse und deinem Passwort an. Die Anmeldung bleib
 
 Nach mehreren falschen Versuchen wartet Ablago kurz, bevor es einen weiteren zulässt – das schützt dein Konto vor dem Durchprobieren von Passwörtern.
 
-### Passwort vergessen
+<span id="passwort-vergessen"></span>
+??? info "Passwort vergessen?"
+    Klicke unter der Anmeldung auf **Passwort vergessen?** und gib deine E-Mail-Adresse ein. Du bekommst einen Link, mit dem du ein neues Passwort festlegst. Der Link ist eine Stunde gültig und funktioniert einmal.
 
-Klicke unter der Anmeldung auf **Passwort vergessen?** und gib deine E-Mail-Adresse ein. Du bekommst einen Link, mit dem du ein neues Passwort festlegst. Der Link ist eine Stunde gültig und funktioniert einmal.
-
-Verschickt dein Ablago keine E-Mails, steht das dort. Dann erzeugt dir den Link, wer Ablago verwaltet.
+    Verschickt dein Ablago keine E-Mails, steht das dort. Dann erzeugt dir den Link, wer Ablago verwaltet.
 
 ## Die Oberfläche
 
@@ -46,34 +50,34 @@ Ein Klick auf **Ablago** oben links bringt dich von überall zurück zur Startse
 
 Steht neben einer Überschrift ein kleines **?**, öffnet es in einem neuen Tab genau den passenden Abschnitt dieses Handbuchs – passend zur Version deines Ablago. Was neu ist, steht unter [Neu in dieser Version](neu.md).
 
-### Spalten anpassen
+<span id="spalten-anpassen"></span>
+??? info "Spalten breiter, schmaler oder einklappen"
+    Zwischen den Spalten liegen Griffe mit einem Pfeil. Der Pfeil zeigt, wohin die Spalte beim Einklappen verschwindet; fährst du mit der Maus darüber, steht da zum Beispiel „Mappe einklappen“.
 
-Zwischen den Spalten liegen Griffe mit einem Pfeil. Der Pfeil zeigt, wohin die Spalte beim Einklappen verschwindet; fährst du mit der Maus darüber, steht da zum Beispiel „Mappe einklappen“.
+    - **Ziehen** verändert die Breite.
+    - **Kurz klicken** klappt die Ansichten bzw. die Mappe ein.
+    - **Eingeklappt** bleibt am Rand eine schmale, beschriftete Leiste: links **Ansichten**, rechts **Mappe** oder der Titel der geöffneten Mappe. Ein Klick darauf öffnet die Spalte wieder.
+    - Öffnest du eine Mappe aus der Liste, klappt die rechte Spalte immer auf – auch wenn sie vorher eingeklappt war.
+    - Mit der Tastatur: Griff oder Leiste anwählen, ++enter++ oder ++space++ klappt ein bzw. auf; am Griff ändern ++arrow-left++ und ++arrow-right++ die Breite, ++home++ setzt sie zurück.
 
-- **Ziehen** verändert die Breite.
-- **Kurz klicken** klappt die Ansichten bzw. die Mappe ein.
-- **Eingeklappt** bleibt am Rand eine schmale, beschriftete Leiste: links **Ansichten**, rechts **Mappe** oder der Titel der geöffneten Mappe. Ein Klick darauf öffnet die Spalte wieder.
-- Öffnest du eine Mappe aus der Liste, klappt die rechte Spalte immer auf – auch wenn sie vorher eingeklappt war.
-- Mit der Tastatur: Griff oder Leiste anwählen, ++enter++ oder ++space++ klappt ein bzw. auf; am Griff ändern ++arrow-left++ und ++arrow-right++ die Breite, ++home++ setzt sie zurück.
+    ![Ansichten und Mappe eingeklappt: schmale Leisten am Rand, rechts mit dem Titel der Mappe](bilder/spalten-eingeklappt.png)
 
-![Ansichten und Mappe eingeklappt: schmale Leisten am Rand, rechts mit dem Titel der Mappe](bilder/spalten-eingeklappt.png)
+    In der Werkbank funktionieren die Griffe genauso; die Leisten heißen dort **Bereiche** und **Bearbeitung**.
 
-In der Werkbank funktionieren die Griffe genauso; die Leisten heißen dort **Bereiche** und **Bearbeitung**.
+    Dein Gerät merkt sich die Breiten für dich. Ist etwas verschwunden, hilft im [Profil](profil.md#darstellung) **Standard-Darstellung wiederherstellen**.
 
-Dein Gerät merkt sich die Breiten für dich. Ist etwas verschwunden, hilft im [Profil](profil.md#darstellung) **Standard-Darstellung wiederherstellen**.
+    Auf dem Smartphone und in schmalen Fenstern siehst du immer nur eine Spalte; über **← Zur Liste** geht es zurück.
 
-Auf dem Smartphone und in schmalen Fenstern siehst du immer nur eine Spalte; über **← Zur Liste** geht es zurück.
+<span id="ruckfragen"></span>
+??? info "Wenn Ablago nachfragt"
+    Bevor etwas Folgenreiches passiert – löschen, abmelden, ungespeicherte Änderungen verwerfen –, fragt Ablago in einem eigenen Fenster nach. Oben steht, **was passiert**, darunter die Folgen. Die Knöpfe sagen, was sie tun, z. B. **Löschen** und **Abbrechen**.
 
-### Rückfragen
+    ![Rückfrage vor dem Schlüsselwechsel](bilder/rueckfrage.png)
 
-Bevor etwas Folgenreiches passiert – löschen, abmelden, ungespeicherte Änderungen verwerfen –, fragt Ablago in einem eigenen Fenster nach. Oben steht, **was passiert**, darunter die Folgen. Die Knöpfe sagen, was sie tun, z. B. **Löschen** und **Abbrechen**.
-
-![Rückfrage vor dem Schlüsselwechsel](bilder/rueckfrage.png)
-
-- **Gefährliches** ist rot markiert. Dann steht der Fokus zuerst auf **Abbrechen** – ein versehentliches ++enter++ zerstört nichts.
-- ++esc++ oder **Abbrechen** schließt die Frage, ohne etwas zu tun.
-- Bei sehr Folgenreichem (Wiederherstellen einer Sicherung, Schlüssel wechseln) tippst du zur Bestätigung ein Wort ein.
-- Auf dem Smartphone erscheint die Frage unten am Bildschirm, mit großen Knöpfen.
+    - **Gefährliches** ist rot markiert. Dann steht der Fokus zuerst auf **Abbrechen** – ein versehentliches ++enter++ zerstört nichts.
+    - ++esc++ oder **Abbrechen** schließt die Frage, ohne etwas zu tun.
+    - Bei sehr Folgenreichem (Wiederherstellen einer Sicherung, Schlüssel wechseln) tippst du zur Bestätigung ein Wort ein.
+    - Auf dem Smartphone erscheint die Frage unten am Bildschirm, mit großen Knöpfen.
 
 ## Was Ablago darf { #was-ablago-darf }
 

@@ -1,5 +1,9 @@
 # First steps {#erste-schritte}
 
+You get an invitation, set your password and are in the **Library**: views on the left, the list in the middle, the open folder on the right. On your first visit a short tour shows you the main places.
+
+![Steps: open the invitation, set your password, take the tour, get going at "To do"](grafiken/erste-schritte-ablauf.en.svg){ .grafik }
+
 ## Getting an account {#zugang-bekommen}
 
 Whoever administers Ablago creates an account for you. You then receive an **invitation** – by email or, if Ablago doesn't send emails, as a link from whoever administers Ablago. Via the link you set your password (at least 10 characters) and are signed in straight away.
@@ -14,11 +18,11 @@ Sign in with your email address and your password. The sign-in lasts **30 days**
 
 After several wrong attempts, Ablago waits briefly before allowing another one – this protects your account against passwords being tried out.
 
-### Forgotten password {#passwort-vergessen}
+<span id="passwort-vergessen"></span>
+??? info "Forgotten password?"
+    Below the sign-in, click **Forgot your password?** and enter your email address. You receive a link with which you set a new password. The link is valid for one hour and works once.
 
-Below the sign-in, click **Forgot your password?** and enter your email address. You receive a link with which you set a new password. The link is valid for one hour and works once.
-
-If your Ablago doesn't send emails, it says so there. Then whoever administers Ablago creates the link for you.
+    If your Ablago doesn't send emails, it says so there. Then whoever administers Ablago creates the link for you.
 
 ## The interface {#die-oberflache}
 
@@ -46,34 +50,34 @@ A click on **Ablago** at the top left brings you back to the home page, the list
 
 If there is a small **?** next to a heading, it opens exactly the matching section of this manual in a new tab – matching the version of your Ablago. What's new is listed under [New in this version](neu.md).
 
-### Adjusting columns {#spalten-anpassen}
+<span id="spalten-anpassen"></span>
+??? info "Making columns wider, narrower or collapsing them"
+    Between the columns there are handles with an arrow. The arrow shows where the column disappears when collapsed; when you hover over it, it says for example "Collapse folder".
 
-Between the columns there are handles with an arrow. The arrow shows where the column disappears when collapsed; when you hover over it, it says for example "Collapse folder".
+    - **Dragging** changes the width.
+    - **A short click** collapses the views or the folder.
+    - **When collapsed**, a narrow, labelled bar remains at the edge: **Views** on the left, **Folder** or the title of the open folder on the right. A click on it opens the column again.
+    - When you open a folder from the list, the right column always expands – even if it was collapsed before.
+    - With the keyboard: select the handle or bar, ++enter++ or ++space++ collapses or expands; at the handle, ++arrow-left++ and ++arrow-right++ change the width, ++home++ resets it.
 
-- **Dragging** changes the width.
-- **A short click** collapses the views or the folder.
-- **When collapsed**, a narrow, labelled bar remains at the edge: **Views** on the left, **Folder** or the title of the open folder on the right. A click on it opens the column again.
-- When you open a folder from the list, the right column always expands – even if it was collapsed before.
-- With the keyboard: select the handle or bar, ++enter++ or ++space++ collapses or expands; at the handle, ++arrow-left++ and ++arrow-right++ change the width, ++home++ resets it.
+    ![Views and folder collapsed: narrow bars at the edge, on the right with the title of the folder](bilder/spalten-eingeklappt.png)
 
-![Views and folder collapsed: narrow bars at the edge, on the right with the title of the folder](bilder/spalten-eingeklappt.png)
+    The handles work the same way in the workbench; the bars are called **Areas** and **Editing** there.
 
-The handles work the same way in the workbench; the bars are called **Areas** and **Editing** there.
+    Your device remembers the widths for you. If something has disappeared, **Restore default appearance** in your [profile](profil.md#darstellung) helps.
 
-Your device remembers the widths for you. If something has disappeared, **Restore default appearance** in your [profile](profil.md#darstellung) helps.
+    On a smartphone and in narrow windows you always see only one column; **← To the list** takes you back.
 
-On a smartphone and in narrow windows you always see only one column; **← To the list** takes you back.
+<span id="ruckfragen"></span>
+??? info "When Ablago asks for confirmation"
+    Before something with consequences happens – deleting, signing out, discarding unsaved changes –, Ablago asks in a separate window. At the top it says **what will happen**, below it the consequences. The buttons say what they do, e.g. **Delete** and **Cancel**.
 
-### Confirmations {#ruckfragen}
+    ![Confirmation before changing the key](bilder/rueckfrage.png)
 
-Before something with consequences happens – deleting, signing out, discarding unsaved changes –, Ablago asks in a separate window. At the top it says **what will happen**, below it the consequences. The buttons say what they do, e.g. **Delete** and **Cancel**.
-
-![Confirmation before changing the key](bilder/rueckfrage.png)
-
-- **Dangerous** actions are marked red. Then the focus is first on **Cancel** – an accidental ++enter++ destroys nothing.
-- ++esc++ or **Cancel** closes the question without doing anything.
-- For things with very serious consequences (restoring a backup, changing the key), you type a word to confirm.
-- On a smartphone, the question appears at the bottom of the screen, with large buttons.
+    - **Dangerous** actions are marked red. Then the focus is first on **Cancel** – an accidental ++enter++ destroys nothing.
+    - ++esc++ or **Cancel** closes the question without doing anything.
+    - For things with very serious consequences (restoring a backup, changing the key), you type a word to confirm.
+    - On a smartphone, the question appears at the bottom of the screen, with large buttons.
 
 ## What Ablago may do {#was-ablago-darf}
 
