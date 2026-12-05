@@ -48,6 +48,7 @@ extra_css:
   - stylesheets/selbstcheck.css
 extra_javascript:
   - javascripts/selbstcheck.js
+  - javascripts/aufklappen.js
 
 markdown_extensions:
   - admonition
