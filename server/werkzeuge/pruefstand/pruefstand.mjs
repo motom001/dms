@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Prüfstand Erkennung (#1679): misst, wie gut Ablago Post einordnet und ausfüllt – gegen einen Prüfsatz mit richtiger
- * Antwort je Dokument (z. B. den privaten Satz „Lebensläufe“). Bedienung und Kennzahlen: README.md daneben.
+ * Antwort je Dokument (z. B. den Satz „Lebensläufe“ in dms-grundlagen/demodaten). Bedienung und Kennzahlen: README.md daneben.
  *
  *   node pruefstand.mjs lauf --satz <ordner> --url http://localhost:3000 --email … --passwort … --aus lauf.json
  *        [--name messen] [--lernen] [--auffuellen 200 [--auffuell-typ finanzen:kontoauszug]] [--zusatz ki_aehnlich]
