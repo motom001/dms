@@ -41,7 +41,7 @@ begriffe:
     beschreibung: Short sentence in the basics of a folder type (at most 300 characters), e.g. "Contains invoice number, amount and payment deadline". Helps recognition assign a document to the right folder type. The description is for people, this sentence for recognition.
   Aus Dokument füllen:
     begriff: Fill from document
-    beschreibung: Tick on a field (formerly "Use for recognition") – the button "Fill in from document" may fill this field from a photo or document as a suggestion. With kind ("What is in the field?") and recognition hint.
+    beschreibung: Tick on a field – the button "Fill in from document" may fill this field from a photo or document as a suggestion. With kind ("What is in the field?") and recognition hint.
   Zum Wiederfinden nutzen:
     begriff: Use to find existing folders
     beschreibung: Tick on a field – Ablago uses this value to find existing folders again in a document, e.g. customer number, contract number, invoice number or registration number. This results in suggestions with evidence ("How Ablago recognises it") and the warning if a folder already exists. Independent of "Unique".
@@ -267,7 +267,7 @@ begriffe:
     beschreibung: Downloading selected folders of a view as Excel, CSV, ZIP or PDF.
   Aktionen:
     begriff: Actions
-    beschreibung: The menu "Folder ▾" next to a folder's title – assign task, remind, send, export and more. It used to be called "Actions" itself.
+    beschreibung: The menu "Folder ▾" next to a folder's title – assign task, remind, send, export and more.
   Benutzer:
     begriff: User
     beschreibung: An account with which someone signs in. Stored as a system folder in Ablago. People and companies you deal with (contacts) are not users, but ordinary folders of the folder type "Person" or "Organisation" from the package Basis.
@@ -294,7 +294,7 @@ begriffe:
     beschreibung: A group of users, e.g. "Parents". The basis for permission rules. Not to be confused with the system role.
   Systemrolle:
     begriff: System role
-    beschreibung: The fixed role "Member" that every person has. Formerly there was also "Administrator"; today administering is a right of the person.
+    beschreibung: The fixed role "Member" that every person has. Administering is a right of the person.
   Berechtigungen:
     begriff: Permissions
     beschreibung: Who may do what. On the folder type – create, read, edit, delete, see passwords – with a default plus rules; on the view – see, create, export – inherited by the sub-views. They don't apply to administrators.
@@ -429,7 +429,7 @@ begriffe:
     beschreibung: The date field from which the period runs in archive mode – until 31.12. of its year plus the years. If it is empty, the folder's creation date counts or, with "doesn't expire yet", the period only starts once it is filled in.
   Aufbewahrung abgelaufen:
     begriff: Retention expired
-    beschreibung: The list of folders whose retention period has expired (Workbench → Users and security). Formerly "May go".
+    beschreibung: The list of folders whose retention period has expired (Workbench → Users and security).
   Suche und Volltext:
     begriff: Search and full text
     beschreibung: Former workbench area under Post and incoming for text recognition, archive version, typos and the way to the synonyms. Today the page is called "Text from PDF and text recognition" and is under Packages → Included with Ablago; archive version and other file types have their own pages there. Combined the former areas "Text recognition" and "Search".
@@ -528,7 +528,7 @@ begriffe:
     beschreibung: How full the data folders are, with thresholds for warnings (under system health).
   Lasttest-Daten:
     begriff: Load test data
-    beschreibung: Many generated folders with random values for load tests and measurements, only at the level "Everything". Formerly "demo data". To see what a filled Library looks like, use the example Library.
+    beschreibung: Many generated folders with random values for load tests and measurements, only at the level "Everything". To see what a filled Library looks like, use the example Library.
   Beispiel-Ablage:
     begriff: Example Library
     beschreibung: A small, consistent Library of an invented family to look around in – the example folders of the installed packages in one click, without automations and notifications. Gone again in one click; your own data and changed examples stay.

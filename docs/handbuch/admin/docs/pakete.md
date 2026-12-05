@@ -157,18 +157,18 @@ Was Ablago selbst mit Dokumenten macht, steht unter **Werkbank → Pakete** im e
 
 | Name | Macht | Einstellungen auf der Seite |
 | --- | --- | --- |
-| Text aus PDF und Texterkennung | Text lesen (Textebene von PDFs) | [Texterkennung](texterkennung.md#werkbank-suche-und-volltext) und [Suche](suche.md#tippfehler-und-meintest-du) (früher *Suche und Volltext*) |
+| Text aus PDF und Texterkennung | Text lesen (Textebene von PDFs) | [Texterkennung](texterkennung.md#werkbank-suche-und-volltext) und [Suche](suche.md#tippfehler-und-meintest-du) |
 | Archivfassung (PDF/A) | In PDF/A umwandeln (übernimmt Originale, die schon PDF/A sind) | Stand der [Archivfassung](texterkennung.md#archivfassung-pdfa) |
 | Umwandeln | In PDF umwandeln (JPEG, PNG) | [Andere Dateitypen](texterkennung.md#andere-dateitypen) |
-| PDF bearbeiten | Seiten drehen und ordnen, PDFs zusammenfügen, PDF verkleinern, Schwärzen | [Neue PDFs automatisch verkleinern](speicherplatz.md#neue-pdfs-automatisch-verkleinern) (früher im Systemzustand) |
+| PDF bearbeiten | Seiten drehen und ordnen, PDFs zusammenfügen, PDF verkleinern, Schwärzen | [Neue PDFs automatisch verkleinern](speicherplatz.md#neue-pdfs-automatisch-verkleinern) |
 | Briefsatz | Brief aus Text erstellen, Brief aus Vorlage erstellen | – |
 | E-Rechnung lesen | E-Rechnung lesen (XRechnung, ZUGFeRD) | – |
 
-Die Seite eines Eintrags zeigt oben einen **Schalter**, darunter was er macht (für welche Dateitypen) und seine Einstellungen; die technischen Namen stehen aufgeklappt unter *Für Fachleute*. Entfernen lässt sich nichts davon. Nach einem Update ist alles eingeschaltet, und die Einstellungen sind dieselben wie vorher – sie stehen nur an einer anderen Stelle. Alte Adressen (`/werkbank/texterkennung`, auch mit Sprungmarke wie `#archivfassung`) führen auf die neue Seite, und das Suchfeld der Leiste findet sie auch unter den alten Namen. Nach dem Update sagt einmal ein Tipp unter „Neu seit deinem letzten Besuch“, wohin *Suche und Volltext* und *Neue PDFs automatisch verkleinern* umgezogen sind.
+Die Seite eines Eintrags zeigt oben einen **Schalter**, darunter was er macht (für welche Dateitypen) und seine Einstellungen; die technischen Namen stehen aufgeklappt unter *Für Fachleute*. Entfernen lässt sich nichts davon. Das Suchfeld der Leiste findet die Seiten auch unter älteren Namen.
 
 **Ausschalten:** Vor dem Ausschalten sagt Ablago, was dann fehlt und ob ein anderes installiertes Paket es übernimmt, z. B. „Ohne „Text aus PDF und Texterkennung“ liest Ablago den Text neuer PDFs nicht mehr … Ein anderes Paket dafür ist nicht installiert.“ – mit **Im Katalog suchen …**. Ausgeschaltet bleibt die Zeile in der Liste stehen, mit dem Etikett **aus**. Wo Ablago die Tätigkeit dann braucht, steht statt eines Fehlers „macht hier gerade niemand“ mit der Adresse im Katalog; die Texterkennung lässt neue PDFs mit diesem Grund aus.
 
-Ein- und ausschalten darf, wer die Pakete verwaltet. Wer nur *Text aus PDF und Texterkennung* verwalten darf (früher *Suche und Volltext*), öffnet dessen Seite und die der Archivfassung, von *Umwandeln* und *PDF bearbeiten* weiter, sieht den Schalter aber nur.
+Ein- und ausschalten darf, wer die Pakete verwaltet. Wer nur *Text aus PDF und Texterkennung* verwalten darf, öffnet dessen Seite und die der Archivfassung, von *Umwandeln* und *PDF bearbeiten* weiter, sieht den Schalter aber nur.
 
 ### Wer macht das? { #wer-macht-das }
 
@@ -292,7 +292,7 @@ Mehrere Pakete mit Umbau aktualisierst du **einzeln**, jedes mit seiner eigenen 
 
 ## Text in Verweise umwandeln { #text-in-verweise-umwandeln }
 
-Manche Pakete hatten früher ein **Textfeld**, wo eigentlich ein **Verweis** hingehört – zum Beispiel „Halter: Lena Muster“ am Fahrzeug statt eines Verweises auf die **Person** Lena Muster. Eine neuere Version des Pakets bringt dafür ein Verweisfeld mit und sagt, aus welchem Textfeld es sich füllen lässt. **Updates ändern nichts heimlich:**
+Manche Pakete haben noch ein **Textfeld**, wo eigentlich ein **Verweis** hingehört – zum Beispiel „Halter: Lena Muster“ am Fahrzeug statt eines Verweises auf die **Person** Lena Muster. Eine neuere Version des Pakets bringt dafür ein Verweisfeld mit und sagt, aus welchem Textfeld es sich füllen lässt. **Updates ändern nichts heimlich:**
 
 - Das Update legt das Verweisfeld **zusätzlich** an. Das alte Textfeld bleibt mit allen Werten, nichts wird umgeschrieben. Die Vorschau des Updates sagt schon, wie viele Angaben sich danach umwandeln lassen.
 - Danach steht im Paket unter **Text in Verweise umwandeln**, was offen ist, etwa „Fahrzeug – Halter: 3 Angaben in „Halter“ (Text) können Verweise auf Person werden“.
@@ -606,7 +606,7 @@ Fragt ein Paket [Einrichtung](#recht-einrichtung) oder [Nachweise](#recht-nachwe
 
 ### Dienste im Netz und Mappentypen { #ki-dienste }
 
-Ein **Paket mit Netz, das Inhalte bekommt** – früher hieß das in Ablago *KI-Paket* oder *KI-Dienst*, es muss aber keine KI sein, etwa auch eine Übersetzung – ist ein Paket mit Code, das **ins Netz darf** (feste Adresse oder [Dienst-Adresse](#dienst-adresse)) und **Inhalte bekommen kann**: Mappen oder Dokumente lesen, Ausschnitte, Text und Dateien vom Kern bekommen (z. B. *Frag deine Ablage*, *Aus Dokument ausfüllen*, *Übersetzung anzeigen*, Vektoren, Volltext) **oder Ereignisse zu Mappen, Dokumenten oder Post abonnieren** – auch ohne weitere Rechte, denn schon ein Ereignis nennt Dateinamen, Ids oder „Für“. Nur die Ereignisse *Sicherung fertig* und *Einstellungen geändert* tragen keinen Inhalt. Pakete, die **ohne Netz** im Haus rechnen – etwa *KI lokal – Ähnlichkeit* oder *Texterkennung* –, gehören nicht dazu. Auch die *Kopie außer Haus* nicht: Sie bekommt nur die verschlüsselte Sicherung.
+Ein **Paket mit Netz, das Inhalte bekommt** – das muss keine KI sein, etwa auch eine Übersetzung – ist ein Paket mit Code, das **ins Netz darf** (feste Adresse oder [Dienst-Adresse](#dienst-adresse)) und **Inhalte bekommen kann**: Mappen oder Dokumente lesen, Ausschnitte, Text und Dateien vom Kern bekommen (z. B. *Frag deine Ablage*, *Aus Dokument ausfüllen*, *Übersetzung anzeigen*, Vektoren, Volltext) **oder Ereignisse zu Mappen, Dokumenten oder Post abonnieren** – auch ohne weitere Rechte, denn schon ein Ereignis nennt Dateinamen, Ids oder „Für“. Nur die Ereignisse *Sicherung fertig* und *Einstellungen geändert* tragen keinen Inhalt. Pakete, die **ohne Netz** im Haus rechnen – etwa *KI lokal – Ähnlichkeit* oder *Texterkennung* –, gehören nicht dazu. Auch die *Kopie außer Haus* nicht: Sie bekommt nur die verschlüsselte Sicherung.
 
 So ein Paket bekommt **nur Inhalte aus Mappentypen, die an Dienste im Netz gehen dürfen** – Inhalte dürfen Ablago also nur dort über ein Paket verlassen:
 

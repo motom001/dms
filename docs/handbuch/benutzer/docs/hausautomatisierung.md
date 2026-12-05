@@ -44,9 +44,6 @@ Ablago trennt die beiden Richtungen:
 - **Abfragen über die Schnittstelle:** Die Hausautomatisierung holt die Zahlen selbst – mit dem Schlüssel *nur Zähler* (siehe oben). So arbeiten die Homey-App, Node-RED, ioBroker und eigene Skripte.
 - **Melden über Automatisierungen:** Soll Ablago von sich aus etwas nach außen melden – etwa eine Push-Meldung, sobald neue Post da ist –, richtet man das unter **Werkbank → Automatisierungen** ein, mit der Dann-Karte **„URL aufrufen“** an ein freigegebenes Ziel (zum Beispiel ein Webhook von Home Assistant im Heimnetz). Wie das geht, steht im Administratorhandbuch unter [Nach außen melden](https://help.ablago.app/admin/aktuell/automatisierungen/#nach-aussen).
 
-!!! note "Kein eigener Webhook mehr unter Mein Konto"
-    Früher konnte jede Person unter **Mein Konto** einen Webhook eintragen, der ihre Zahlen sofort meldete; dazu gehörte in der Werkbank der Bereich **Webhooks** mit freigegebenen Zielen. Beides ist entfallen, eingetragene Webhooks hat Ablago beim Update entfernt. Die Abfrage mit dem Schlüssel *nur Zähler* bleibt, wie sie ist.
-
 Technische Einzelheiten zur Schnittstelle stehen im [Administratorhandbuch](https://help.ablago.app/admin/aktuell/api/#zaehler).
 
 ## Ablago · System: Updates, Sicherung und Warnungen { #ablago-system }

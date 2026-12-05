@@ -64,7 +64,7 @@ Du erreichst sie über den [Assistenten](assistent.md#tipps) unten rechts → **
 
 ![Ablago entdecken](bilder/entdecken.png)
 
-Früher ausgeblendete Tipps stehen hier weiter, mit dem Hinweis *ausgeblendet*; **Wieder zeigen** holt sie in den Assistenten zurück. Auch wenn du den Tipp des Tages abgeschaltet hast, findest du hier alles.
+Ausgeblendete Tipps stehen hier weiter, mit dem Hinweis *ausgeblendet*; **Wieder zeigen** holt sie in den Assistenten zurück. Auch wenn du den Tipp des Tages abgeschaltet hast, findest du hier alles.
 
 ## Was Ablago sich merkt
 

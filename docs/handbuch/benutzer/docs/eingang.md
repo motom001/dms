@@ -102,7 +102,7 @@ Mit **Nur Favoriten** siehst du nur die Termine deiner [Favoriten](ablage.md#fav
 
     Ein Abo für deinen Kalender (z. B. am Handy) gibt es noch nicht.
 
-    <span id="anstehend"></span>Früher hieß ein Teil davon **Anstehend**; alte Lesezeichen führen jetzt zum Monat.
+<span id="anstehend"></span>
 
 ## Weitergeben
 

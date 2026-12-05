@@ -1,6 +1,6 @@
 # Email, PDF, link and stamp {#e-mail-pdf-link-und-stempel}
 
-To the right of a folder's title, next to the star, is the menu **Folder ▾** (formerly "Actions").
+To the right of a folder's title, next to the star, is the menu **Folder ▾**.
 
 ![The folder menu](bilder/aktionen.png)
 

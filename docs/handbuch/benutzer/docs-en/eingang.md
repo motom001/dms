@@ -102,7 +102,7 @@ With **Favourites only** you only see the dates of your [favourites](ablage.md#f
 
     A subscription for your calendar (e.g. on your phone) doesn't exist yet.
 
-    <span id="anstehend"></span>Part of this used to be called **Coming up**; old bookmarks now lead to the month.
+<span id="anstehend"></span>
 
 ## Pass on {#weitergeben}
 

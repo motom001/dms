@@ -1,6 +1,6 @@
 # E-Mail, PDF, Link und Stempel
 
-Rechts neben dem Titel einer Mappe, neben dem Stern, steht das Menü **Mappe ▾** (früher „Aktionen“).
+Rechts neben dem Titel einer Mappe, neben dem Stern, steht das Menü **Mappe ▾**.
 
 ![Das Menü Mappe](bilder/aktionen.png)
 

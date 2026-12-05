@@ -7,7 +7,7 @@
 3. **Pick an issue:** ideally one labelled `good first issue` that is already `freigegeben` (approved). Say briefly in the issue that you are taking it.
 4. **Create a branch** and make your change. The terms in the code are German; the [developer glossary](woerterbuch.md) gives the English word for each.
 5. **Check:** `npm run pruefen` (one minute: release snippet, formatting, baseline lists), then `npm test -w server` or just the affected test file, `npm run typecheck` and `npm run lint`. For changes to the interface `npm run rauchtest -- <area>`.
-6. **Open the pull request** – the points below show what belongs to it.
+6. **Open the pull request** – the points below show what belongs to it. With your first pull request you agree once to the [CLA](#cla).
 
 ## Before the pull request {#vor-dem-pull-request}
 
@@ -28,6 +28,23 @@
 - Description following the template, with `Closes #…`.
 - Keep it small: rather two PRs than one that changes a lot at once.
 - The checks must be green. If CI fails, the reason is an annotation in the run.
+
+## Agreeing to the CLA { #cla }
+
+Anyone who opens their first pull request for Ablago agrees once to the **Contributor License Agreement (CLA)**.
+
+**How it works:**
+
+1. You open your first pull request.
+2. The "CLA" workflow posts a comment with a sentence to copy, and the **CLA** check is red.
+3. You post that sentence as a comment in the pull request: `I have read the CLA Document and I hereby sign the CLA` (or in German `Ich habe das CLA gelesen und stimme ihm zu.`).
+4. The check turns green and the comment says thanks. From then on no Ablago repository asks again, not even for new commits.
+
+**Why:** Ablago is meant to stay open. That requires proof that every contribution may be distributed with Ablago. The Apache-2.0 already says so; the CLA records it explicitly, with the date and a link to your comment.
+
+**What it means:** You keep the rights to your contribution and grant Ablago a perpetual licence to use it, including patents your contribution touches. You confirm that the contribution is your own or that third-party parts are marked, and that your employer agrees if it holds rights to your work. You owe no support or warranty. The text is the Apache Software Foundation's Individual CLA, adapted to Ablago. Full text, explanation and the corporate CLA: [Zustimmung zum CLA](https://github.com/motom001/dms-grundlagen/blob/main/mitmachen/cla.md).
+
+**Technical details:** The GitHub login, GitHub account ID, date, pull request and comment link are stored in the `cla-unterschriften` branch of the repository. The workflow reads the branches of all Ablago repositories, so one agreement is enough. It never checks out code from the pull request. The maintainer and the Dependabot and GitHub Actions bots are exempt. If a commit is not linked to any GitHub account, the comment says so; after adding the e-mail address to your account, comment `recheck`.
 
 ## Style {#stil}
 

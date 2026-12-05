@@ -69,15 +69,15 @@ Ablago gleicht die Fälle nach jedem Vergeben, Weitergeben und Erledigen ab und 
 
 Statt bei jeder neuen Aufgabe eine E-Mail zu schicken, verschickt Ablago **einmal am Tag** eine Übersicht an jeden, der offene Aufgaben hat – mit Links zu den Mappen. Sie enthält die Titel der Mappen (keine Dokumente) und geht über den eingerichteten [Mailserver](installation.md#e-mail-und-adresse) hinaus; jeder bestellt sie in Mein Konto selbst ab.
 
-Gibt es dafür **keinen eigenen Abschnitt mehr unter Werkbank → Aufgaben** – alles steht in der Automatisierung **Tägliche Zusammenfassung** (Werkbank → [Automatisierungen](automatisierungen.md#benachrichtigungen), Paket **Benachrichtigungen**):
+Eingestellt wird sie in der Automatisierung **Tägliche Zusammenfassung** (Werkbank → [Automatisierungen](automatisierungen.md#benachrichtigungen), Paket **Benachrichtigungen**):
 
-| Bisher unter Werkbank → Aufgaben | Jetzt |
+| Du willst … | So geht es |
 | --- | --- |
-| Ob sie verschickt wird | Automatisierung ein- oder ausschalten |
-| Vorgabe-Uhrzeit für alle ohne eigene | Uhrzeit der Wenn-Karte *Zeitplan für jeden Benutzer* (Standard 7:00 Uhr, in der Zeitzone der [Region](region.md)) |
-| Hinweis „Bundesland für Feiertage“ | unverändert unter [Werkbank → Region](region.md) |
-| **Jetzt senden** (an alle) | **Ausprobieren** in der Automatisierung: Benutzer-Mappe einer Person wählen, **Ausführen** – die Zusammenfassung geht sofort an diese Person (siehe [Ausprobieren](automatisierungen.md#ausprobieren-verlauf-und-anderungsverlauf)) |
-| Warnung „E-Mail-Versand ist aus“ | Hinweis in der [Werkbank-Übersicht](uebersicht.md) und unter Mein Konto |
+| sie verschicken oder nicht | Automatisierung ein- oder ausschalten |
+| eine Uhrzeit für alle ohne eigene | Uhrzeit der Wenn-Karte *Zeitplan für jeden Benutzer* (Standard 7:00 Uhr, in der Zeitzone der [Region](region.md)) |
+| das Bundesland für Feiertage setzen | unter [Werkbank → Region](region.md) |
+| sie sofort an jemanden schicken | **Ausprobieren** in der Automatisierung: Benutzer-Mappe einer Person wählen, **Ausführen** – die Zusammenfassung geht sofort an diese Person (siehe [Ausprobieren](automatisierungen.md#ausprobieren-verlauf-und-anderungsverlauf)) |
+| sehen, ob der E-Mail-Versand aus ist | Hinweis in der [Werkbank-Übersicht](uebersicht.md) und unter Mein Konto |
 
 - **Jeder Benutzer** wählt unter **Mein Konto** eine eigene Uhrzeit (im 15-Minuten-Raster) und die **Wochentage**; ohne eigene Wahl gelten die Uhrzeit der Automatisierung und **Montag bis Freitag**. Abbestellen kann er sie dort auch.
 - Die Mail kommt höchstens einmal am Tag, frühestens zur gewählten Uhrzeit. War Ablago zu dieser Zeit aus, kommt sie nach dem Start noch am selben Tag; am nächsten Tag wird nichts nachgeholt. Wer abwesend ist oder nichts offen hat, bekommt keine.
@@ -88,14 +88,13 @@ Gibt es dafür **keinen eigenen Abschnitt mehr unter Werkbank → Aufgaben** –
 
 Wer eine Mappe als **Favorit** markiert, bekommt eine Benachrichtigung „Geändert“ unter *Zu erledigen*, wenn jemand anderes sie ändert (siehe Benutzerhandbuch, [Favoriten als Abo](https://help.ablago.app/benutzer/aktuell/ablage/#favoriten-als-abo)). Für wen es das gibt, stellst du in der Automatisierung **Favoriten-Änderungen melden** ein (Werkbank → [Automatisierungen](automatisierungen.md#benachrichtigungen), Dann-Karte *Favoriten-Änderungen melden*):
 
-| Bisher unter Werkbank → Aufgaben | Jetzt in der Automatisierung |
+| Benachrichtigung bekommen … | Einstellung in der Automatisierung |
 | --- | --- |
-| Erlaubt *für alle* | keine Rolle gewählt |
-| Erlaubt *nur für bestimmte Rollen* | **Nur an Mitglieder dieser Rollen** – Systemrolle **Mitglied** und die weiteren Rollen aus der [Benutzerverwaltung](benutzer.md) |
-| Erlaubt *für niemanden* | Automatisierung ausschalten |
-| Für neue Benutzer eingeschaltet | **Neue Benutzer bekommen die Benachrichtigung** |
-| Vorgabe auf alle anwenden | entfällt – jeder stellt es unter Mein Konto selbst ein |
+| alle | keine Rolle gewählt |
+| nur bestimmte Rollen | **Nur an Mitglieder dieser Rollen** – Systemrolle **Mitglied** und die weiteren Rollen aus der [Benutzerverwaltung](benutzer.md) |
+| niemand | Automatisierung ausschalten |
+| neue Benutzer von Anfang an | **Neue Benutzer bekommen die Benachrichtigung** |
+| eine feste Vorgabe für alle | gibt es nicht – jeder stellt es unter Mein Konto selbst ein |
 
-- Beim Update auf 0.257 übernimmt Ablago deine bisherige Einstellung einmal in diese Karte: *für niemanden* schaltet die Automatisierung aus, die gewählten Rollen und die Vorgabe stehen danach in der Karte.
 - Wer nicht dazugehört – oder wenn keine eingeschaltete Automatisierung ihn erreicht –, sieht den Schalter **Bei Änderungen benachrichtigen** in seiner Favoritenliste und unter Mein Konto nicht; unter Mein Konto steht stattdessen ein Hinweis. Was er selbst eingestellt hat, bleibt gespeichert. Der Stern selbst und das Hervorheben geänderter Mappen bleiben.
 - Dasselbe gilt für Favoriten bei [Auskünften](datenschutz.md#auskunft-zustellen): Die Aufgabe *Auskunft* bekommt ein Favorit nur, wenn die Benachrichtigung für ihn an ist.

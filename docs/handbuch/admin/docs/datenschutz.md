@@ -217,7 +217,7 @@ E-Mails mit Mappen und Dokumenten (*Per E-Mail versenden*) schreibst du selbst �
 
 ### Warum keine Volltext-Suche? { #warum-keine-volltext-suche }
 
-Früher schlug die Prüfliste auch Mappen vor, in denen Name, E-Mail-Adresse, Kundennummer oder IBAN irgendwo im Text vorkamen. Das gibt es nicht mehr, auch nicht zum Einschalten: Zu oft trifft die Suche die Falschen („Meissner“ und „Meißner“), und zu leicht gingen fremde Inhalte hinaus – etwa ein internes Besprechungsprotokoll, in dem die Person nur erwähnt ist. In die Auskunft kommt nur, was über Verweise mit der Person verbunden ist. Kommt sie anderswo vor, suchst du selbst und verknüpfst, was dazugehört.
+Die Prüfliste schlägt keine Mappen vor, in denen Name, E-Mail-Adresse, Kundennummer oder IBAN nur irgendwo im Text vorkommen, auch nicht zum Einschalten: Zu oft trifft eine solche Suche die Falschen („Meissner“ und „Meißner“), und zu leicht gingen fremde Inhalte hinaus – etwa ein internes Besprechungsprotokoll, in dem die Person nur erwähnt ist. In die Auskunft kommt nur, was über Verweise mit der Person verbunden ist. Kommt sie anderswo vor, suchst du selbst und verknüpfst, was dazugehört.
 
 ### Was die ZIP-Datei enthält
 

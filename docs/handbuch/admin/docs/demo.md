@@ -1,6 +1,6 @@
 # Lasttest-Daten
 
-Unter **Werkbank → Lasttest-Daten** (früher „Demo-Daten“) füllst du Ablago für Lasttests und Messungen mit vielen Mappen. Wer nur sehen will, wie eine gefüllte Ablage aussieht, nimmt die [Beispiel-Ablage](beispielablage.md).
+Unter **Werkbank → Lasttest-Daten** füllst du Ablago für Lasttests und Messungen mit vielen Mappen. Wer nur sehen will, wie eine gefüllte Ablage aussieht, nimmt die [Beispiel-Ablage](beispielablage.md).
 
 --8<-- "ausgeblendet-alles.md"
 
