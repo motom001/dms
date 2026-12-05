@@ -37,6 +37,8 @@ Bei „Passt nicht“ löscht oder ändert Ablago nichts von selbst; die betroff
 
 ## Eine Aufgabe vergeben
 
+![Ablauf: Mappe öffnen, Mappe ▾ → Aufgabe vergeben, Person und Aufgabe eintragen; die Aufgabe kommt sofort unter „Zu erledigen“ an](grafiken/aufgabe-vergeben-ablauf.svg){ .grafik }
+
 Rechts neben dem Titel einer Mappe, neben dem Stern, steht das Menü **Mappe ▾**; darin **Aufgabe vergeben**. Wähle, **für wen** sie ist, und schreibe, **was zu tun ist**. Die Mappe erscheint dann unter „Zu erledigen“ dieses Benutzers.
 
 ![Aufgabe vergeben](bilder/aufgabe-vergeben.png)
@@ -49,7 +51,9 @@ Die Aufgabe steht sofort beim Empfänger. Aufgaben gehen immer an einen Benutzer
 
 ## Erinnern
 
-Über **Mappe ▾ → Erinnern** in einer Mappe lässt du dich – oder jemand anderen – an einem bestimmten Tag an die Mappe erinnern, z. B. „am 15.11.: Angebote vergleichen“. Bis dahin steht die Erinnerung oben in der Mappe unter **Geplant** und im [Kalender](#monat-und-jahr); wer sie angelegt hat und wer sie bekommt, kann sie dort ändern oder löschen. Am gewählten Tag landet die Mappe unter „Zu erledigen“.
+![Ablauf: Mappe öffnen, Mappe ▾ → Erinnern, Tag und Text wählen; Ablago wartet und zeigt die Mappe am Tag unter „Zu erledigen“](grafiken/erinnern-ablauf.svg){ .grafik }
+
+Über **Mappe ▾ → Erinnern** in einer Mappe lässt du dich – oder jemand anderen – an einem bestimmten Tag an die Mappe erinnern, z. B. „am 15.11.: Angebote vergleichen“. Bis dahin steht die Erinnerung oben in der Mappe unter **Geplant** und im [Kalender](#monat-und-jahr); wer sie angelegt hat und wer sie bekommt, kann sie dort ändern oder löschen. Am gewählten Tag landet die Mappe unter „Zu erledigen“. Im Büro heißt so etwas **Wiedervorlage**; eine fertige [Wiedervorlage](#geplant) in sechs Monaten bringt das Paket Benachrichtigungen mit.
 
 ![Erinnerung an einer Mappe](bilder/erinnerung.png)
 

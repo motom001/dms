@@ -115,6 +115,8 @@ def seite(g: dict) -> str:
             if b.get('profile'):
                 # Sprachprofile gibt es im Code noch nicht (#300) – deshalb als geplant kennzeichnen.
                 text += ' Geplant: Je nach Sprachprofil soll es „' + '“ oder „'.join(b['profile'].values()) + '“ heißen.'
+            if b.get('andere_sagen'):
+                text += ' Andere sagen dazu: ' + ', '.join(b['andere_sagen']) + '.'
             z.append(text + ('  ' if b.get('verwandt') or b.get('konflikt') else ''))
             extra = []
             if b.get('verwandt'):
@@ -200,6 +202,8 @@ def seite_en(g: dict, en: dict) -> str:
             text = (e.get('beschreibung') or b['beschreibung']).strip()
             if not e.get('beschreibung'):
                 text += ' *(Description in German only.)*'
+            if e.get('andere_sagen'):
+                text += ' Elsewhere also called: ' + ', '.join(e['andere_sagen']) + '.'
             z.append(text + ('  ' if b.get('verwandt') else ''))
             if b.get('verwandt'):
                 z.append('See also: ' + ', '.join(f'[{wort(v)}](#{anker(v)})' for v in b['verwandt'] if v in namen) + '.')

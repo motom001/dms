@@ -35,7 +35,7 @@ Ein eigenes Dokument (PDF oder Bild), das an einem Hauptdokument hängt – z. B
 Siehe auch: [Dokument](#dokument), [Post](#post), [Version](#version).
 
 <a id="ansicht"></a>**Ansicht** · ~ mit Erklärung · alle  
-Eine gespeicherte Auswahl von Mappen – welche Mappentypen, mit welchen Bedingungen. Ansichten stehen im Baum links in der Ablage. Wie etwas aussieht, heißt dagegen „Darstellung“.  
+Eine gespeicherte Auswahl von Mappen – welche Mappentypen, mit welchen Bedingungen. Ansichten stehen im Baum links in der Ablage. Wie etwas aussieht, heißt dagegen „Darstellung“. Andere sagen dazu: gespeicherte Suche, Filter.  
 Siehe auch: [Unteransicht](#unteransicht), [Bedingung](#bedingung), [Trefferliste](#trefferliste).
 
 <a id="anzeigen-wenn"></a>**Anzeigen, wenn …** · ~ mit Erklärung · Verwaltung  
@@ -66,7 +66,7 @@ Der Bereich unter Mein Konto, in dem jeder einstellt, wie Ablago für ihn aussie
 Siehe auch: [Design](#design), [Mein Konto](#mein-konto).
 
 <a id="dokument"></a>**Dokument** · ✓ Alltagswort · alle  
-Eine Datei, die in Ablago in einem Dokumentenregister einer Mappe liegt. Hochgeladen wird eine Datei; in Ablago ist sie ein Dokument. An einer E-Mail heißt sie Anhang.  
+Eine Datei, die in Ablago in einem Dokumentenregister einer Mappe liegt. Hochgeladen wird eine Datei; in Ablago ist sie ein Dokument. An einer E-Mail heißt sie Anhang. Andere sagen dazu: Datei, Scan.  
 Siehe auch: [Version](#version).
 
 <a id="eigene-organisation"></a>**Eigene Organisation** · ✓ Alltagswort · Verwaltung  
@@ -106,11 +106,11 @@ Eine Seite in neuer Post, die ein Paket wie „Leerseiten“ als leer erkannt ha
 Siehe auch: [Post](#post), [Paket](#paket), [Version](#version).
 
 <a id="mappe"></a>**Mappe** · ✓ Alltagswort · alle  
-Die Grundeinheit von Ablago, wie eine Pappmappe im Regal. Sie fasst Angaben, Dokumente und Verweise zu einem Ding zusammen, z. B. zu einem Vertrag, einer Rechnung oder einem Vertragspartner.  
+Die Grundeinheit von Ablago, wie eine Pappmappe im Regal. Sie fasst Angaben, Dokumente und Verweise zu einem Ding zusammen, z. B. zu einem Vertrag, einer Rechnung oder einem Vertragspartner. Andere sagen dazu: Akte, Ordner, Vorgang.  
 Siehe auch: [Mappentyp](#mappentyp), [Register](#register), [Dokument](#dokument).
 
 <a id="mappentyp"></a>**Mappentyp** · ~ mit Erklärung · Verwaltung  
-Der Bauplan einer Mappe – welche Felder und Register sie hat, wie ihr Titel entsteht und wer was darf.  
+Der Bauplan einer Mappe – welche Felder und Register sie hat, wie ihr Titel entsteht und wer was darf. Andere sagen dazu: Aktenart.  
 Siehe auch: [Mappe](#mappe), [Feld](#feld), [Systemmappentyp](#systemmappentyp).
 
 <a id="mein-konto"></a>**Mein Konto** · ✓ Alltagswort · alle  
@@ -144,7 +144,7 @@ Feldart für einen Prozentsatz, z. B. den Steuersatz „19 %“ – mit Nachkomm
 Siehe auch: [Feldart](#feldart).
 
 <a id="register"></a>**Register** · ~ mit Erklärung · alle  
-Ein Trennblatt in einer Mappe, z. B. Allgemein (mit Feldern), Dokumente, Verknüpfungen oder Historie. Notizen und Historie sind feste Register jeder Mappe.
+Ein Trennblatt in einer Mappe, z. B. Allgemein (mit Feldern), Dokumente, Verknüpfungen oder Historie. Notizen und Historie sind feste Register jeder Mappe. Andere sagen dazu: Reiter, Tab.
 
 <a id="rundgang"></a>**Rundgang** · ✓ Alltagswort · alle  
 Kurze Führung an der echten Oberfläche in wenigen Schritten, jeder Schritt hebt eine Stelle hervor. Ablagos eigene Rundgänge starten beim ersten Besuch einer Seite (Ablage, Mappe, Werkbank; Mein Konto nur mit einem stillen Hinweis); alle finden sie unter „Ablago entdecken“.  
@@ -187,7 +187,7 @@ Ein Dokument kann mehrere Versionen haben. Beim Ersetzen entsteht eine neue Vers
 Siehe auch: [Dokument](#dokument), [Archivmodus](#archivmodus), [Version von Ablago](#version-von-ablago).
 
 <a id="verweis"></a>**Verweis** · ~ mit Erklärung · alle  
-Ein Feld, das auf andere Mappen zeigt, z. B. von einer Rechnung auf den Vertrag. Es kann auf Mappen eines oder mehrerer Mappentypen zeigen (z. B. „betrifft“ auf Fahrzeug, Wohnung oder Vertrag).  
+Ein Feld, das auf andere Mappen zeigt, z. B. von einer Rechnung auf den Vertrag. Es kann auf Mappen eines oder mehrerer Mappentypen zeigen (z. B. „betrifft“ auf Fahrzeug, Wohnung oder Vertrag). Andere sagen dazu: Verknüpfung, Link.  
 Siehe auch: [Verknüpfungen](#verknupfungen), [Verweisart](#verweisart), [Zieltyp](#zieltyp).
 
 <a id="verweisart"></a>**Verweisart** · ~ mit Erklärung · Verwaltung  
@@ -243,7 +243,7 @@ Rechnung als strukturierte Daten (XML) nach EN 16931 – XRechnung (UBL oder CII
 Siehe auch: [Archivfassung](#archivfassung).
 
 <a id="erinnerung"></a>**Erinnerung** · ✓ Alltagswort · alle  
-Eine von Hand gesetzte Aufgabe für einen bestimmten Tag (Mappe ▾ → Erinnern). Bis zum Tag steht sie an der Mappe unter „Geplant“; technisch ein Ablauf der Automatisierungsvorlage „Erinnern“.  
+Eine von Hand gesetzte Aufgabe für einen bestimmten Tag (Mappe ▾ → Erinnern). Bis zum Tag steht sie an der Mappe unter „Geplant“; technisch ein Ablauf der Automatisierungsvorlage „Erinnern“. Andere sagen dazu: Wiedervorlage, Termin.  
 Siehe auch: [Geplant](#geplant), [Automatisierungsvorlage](#automatisierungsvorlage).
 
 <a id="erweiterte-suche"></a>**Erweiterte Suche** · ✓ Alltagswort · alle  
@@ -287,7 +287,7 @@ Die Ansicht mit Post, die noch nicht zugeordnet oder erledigt ist. Wer Post zuge
 Ein Kommentar an einer Mappe.
 
 <a id="post"></a>**Post** · ✓ Alltagswort · alle  
-Alles, was in Ablago kommt oder hinausgeht – Scan, Upload, E-Mail. Post ist ein Systemmappentyp mit Kanal, Richtung und Stand.  
+Alles, was in Ablago kommt oder hinausgeht – Scan, Upload, E-Mail. Post ist ein Systemmappentyp mit Kanal, Richtung und Stand. Andere sagen dazu: Posteingang, Briefe.  
 Siehe auch: [Neue Post](#neue-post), [Zuordnen](#zuordnen), [Kanal](#kanal), [Richtung (Post)](#richtung-post), [Stand (Post)](#stand-post).
 
 <a id="richtung-post"></a>**Richtung (Post)** · ✓ Alltagswort · alle  
@@ -325,7 +325,7 @@ Siehe auch: [Dokument](#dokument).
 Eine Aufgabe einem anderen Benutzer übertragen.
 
 <a id="zu-erledigen"></a>**Zu erledigen** · ✓ Alltagswort · alle  
-Die oberste Ansicht – als Liste die Mappen, an denen ich etwas tun soll (meine offenen Aufgaben), als Monat und Jahr meine Termine im Kalender.  
+Die oberste Ansicht – als Liste die Mappen, an denen ich etwas tun soll (meine offenen Aufgaben), als Monat und Jahr meine Termine im Kalender. Andere sagen dazu: Aufgabenliste, To-do-Liste.  
 Siehe auch: [Aufgabe](#aufgabe), [Frist](#frist).
 
 <a id="zum-nachsehen"></a>**Zum Nachsehen** · ~ mit Erklärung · alle  

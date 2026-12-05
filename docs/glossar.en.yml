@@ -22,9 +22,11 @@ begriffe:
   Mappe:
     begriff: Folder
     beschreibung: The basic unit of Ablago, like a cardboard folder on the shelf. It brings together details, documents and links about one thing, e.g. a contract, an invoice or a contract partner. A folder in Ablago is not a directory on a disk – it has fields and tabs, and other folders can link to it.
+    andere_sagen: [file, record, case]
   Mappentyp:
     begriff: Folder type
     beschreibung: The blueprint of a folder – which fields and tabs it has, how its title is formed and who may do what.
+    andere_sagen: [record type]
   Systemmappentyp:
     begriff: System folder type
     beschreibung: A folder type that Ablago brings itself – User, Role and Post.
@@ -88,9 +90,11 @@ begriffe:
   Register:
     begriff: Tab
     beschreibung: A divider in a folder, e.g. General (with fields), Documents, Links or History. Notes and History are fixed tabs of every folder.
+    andere_sagen: [tab]
   Dokument:
     begriff: Document
     beschreibung: A file that lies in a document tab of a folder in Ablago. A file is uploaded; in Ablago it is a document. On an email it is called an attachment.
+    andere_sagen: [file, scan]
   Archivfassung:
     begriff: Archive version
     beschreibung: 'A searchable PDF/A that a package such as PDF/A stores in addition to a document – a format that can still be opened in many years and without Ablago. The original stays unchanged. If there is one, Ablago shows it ("View: archive version (PDF/A)"). PDFs, scans, photos and emails (.eml, .msg) can get one; you read an email in it like a letter.'
@@ -100,6 +104,7 @@ begriffe:
   Verweis:
     begriff: Link (field)
     beschreibung: A field that points to other folders, e.g. from an invoice to the contract. It can point to folders of one or several folder types (e.g. "concerns" to vehicle, flat or contract).
+    andere_sagen: [relation, link]
   Zieltyp:
     begriff: Target type
     beschreibung: A folder type whose folders a link may point to; a link has one or several. With "all of the same type", several chosen folders stay with the type of the first one. Packages can also bring optional target types – types of another package that Ablago adds as soon as it is installed.
@@ -136,6 +141,7 @@ begriffe:
   Ansicht:
     begriff: View
     beschreibung: A saved selection of folders – which folder types, with which conditions. Views are in the tree on the left of the Library. How something looks, on the other hand, is called "appearance".
+    andere_sagen: [saved search, filter]
   Unteransicht:
     begriff: Sub-view
     beschreibung: A view below another one. It inherits its permissions.
@@ -175,6 +181,7 @@ begriffe:
   Post:
     begriff: Post
     beschreibung: Everything that comes into Ablago or goes out – scan, upload, email. Post is a system folder type with channel, direction and status.
+    andere_sagen: [inbox, letters]
   Neue Post:
     begriff: New post
     beschreibung: The view with post that has not yet been assigned or completed. Whoever is given post additionally has the task "Post for you".
@@ -199,6 +206,7 @@ begriffe:
   Zu erledigen:
     begriff: To do
     beschreibung: The top view – as a list, the folders where I should do something (my open tasks); as month and year, my dates in a calendar.
+    andere_sagen: [to-do list, task list]
   Aufgabe:
     begriff: Task
     beschreibung: Something a person should do on a folder. Kinds are Doesn't fit, Mention, Assigned (given by hand), Post for you, Deadline, Reminder, stand-in and Access request.
@@ -211,6 +219,7 @@ begriffe:
   Erinnerung:
     begriff: Reminder
     beschreibung: A to do set by hand for a particular day (folder ▾ → Remind). Until that day it is listed on the folder under “Planned”; technically a run of the automation template “Remind”.
+    andere_sagen: [follow-up, resubmission]
   Geplant:
     begriff: Planned
     beschreibung: Area at the top of a folder with everything still to come there – reminders, follow-ups and other runs from automation templates. What has run disappears and is in the history. “paused” means the person who set it up may no longer carry it out; the administrators see this.

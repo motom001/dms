@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 336" width="420" height="336" role="img" aria-label="Ablauf: Mappe öffnen, im Menü Mappe Aufgabe vergeben wählen, Person und Aufgabe eintragen; die Aufgabe steht sofort bei ihr unter Zu erledigen." style="font-family:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif">
+<title>Aufgabe vergeben</title>
+<rect x="0.5" y="0.5" width="419" height="335" rx="14" fill="#ffffff" stroke="#dde2e6"/>
+<text x="24" y="38" font-size="18" fill="#1c2328" font-weight="700">Aufgabe vergeben</text>
+<rect x="24" y="58" width="372" height="50" rx="10" fill="#eef3f8" stroke="#1f4e79" stroke-opacity=".3"/>
+<circle cx="50" cy="83.0" r="13" fill="#1f4e79"/>
+<text x="50" y="88.0" font-size="14" fill="#fff" font-weight="700" text-anchor="middle">1</text>
+<text x="74" y="88.0" font-size="15" fill="#1c2328" font-weight="700">Mappe öffnen</text>
+<path d="M50 110 L50 124" stroke="#9aa7b2" stroke-width="2"/><path d="M45 119 L50 125 L55 119" fill="none" stroke="#9aa7b2" stroke-width="2"/>
+<rect x="24" y="126" width="372" height="50" rx="10" fill="#eef3f8" stroke="#1f4e79" stroke-opacity=".3"/>
+<circle cx="50" cy="151.0" r="13" fill="#1f4e79"/>
+<text x="50" y="156.0" font-size="14" fill="#fff" font-weight="700" text-anchor="middle">2</text>
+<text x="74" y="156.0" font-size="15" fill="#1c2328" font-weight="700">Mappe ▾ → Aufgabe vergeben</text>
+<path d="M50 178 L50 192" stroke="#9aa7b2" stroke-width="2"/><path d="M45 187 L50 193 L55 187" fill="none" stroke="#9aa7b2" stroke-width="2"/>
+<rect x="24" y="194" width="372" height="50" rx="10" fill="#eef3f8" stroke="#1f4e79" stroke-opacity=".3"/>
+<circle cx="50" cy="219.0" r="13" fill="#1f4e79"/>
+<text x="50" y="224.0" font-size="14" fill="#fff" font-weight="700" text-anchor="middle">3</text>
+<text x="74" y="215" font-size="15" fill="#1c2328" font-weight="700">Für wen? Was ist zu tun?</text>
+<text x="74" y="234" font-size="13" fill="#5b6670">eine Person wählen, kurz beschreiben</text>
+<path d="M50 246 L50 260" stroke="#9aa7b2" stroke-width="2"/><path d="M45 255 L50 261 L55 255" fill="none" stroke="#9aa7b2" stroke-width="2"/>
+<rect x="24" y="262" width="372" height="50" rx="10" fill="#e8f5e9" stroke="#2e7d32" stroke-opacity=".3"/>
+<circle cx="50" cy="287.0" r="13" fill="#2e7d32"/>
+<text x="50" y="292.0" font-size="14" fill="#fff" font-weight="700" text-anchor="middle">✓</text>
+<text x="74" y="283" font-size="15" fill="#1c2328" font-weight="700">Kommt sofort an</text>
+<text x="74" y="302" font-size="13" fill="#5b6670">bei ihr unter „Zu erledigen“</text>
+</svg>

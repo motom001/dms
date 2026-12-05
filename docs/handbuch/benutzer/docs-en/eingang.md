@@ -37,6 +37,8 @@ With "Doesn't fit", Ablago doesn't delete or change anything by itself; the affe
 
 ## Assigning a task {#eine-aufgabe-vergeben}
 
+![Steps: open the folder, Folder ▾ → Assign task, enter person and task; the task arrives under "To do" straight away](grafiken/aufgabe-vergeben-ablauf.en.svg){ .grafik }
+
 To the right of a folder's title, next to the star, is the menu **Folder ▾**; in it, **Assign task**. Choose **for whom** it is and write **what needs to be done**. The folder then appears under "To do" for that user.
 
 ![Assign task](bilder/aufgabe-vergeben.png)
@@ -49,7 +51,9 @@ The task reaches the recipient straight away. Tasks always go to a user, not to 
 
 ## Remind { #erinnern }
 
-Via **Folder ▾ → Remind** in a folder you have yourself – or someone else – reminded of the folder on a particular day, e.g. "on 15.11.: compare offers". Until then, the reminder appears at the top of the folder under **Planned** and in the [calendar](#monat-und-jahr); whoever created it and whoever receives it can change or delete it there. On the chosen day, the folder lands under "To do".
+![Steps: open the folder, Folder ▾ → Remind, choose day and text; Ablago waits and shows the folder under "To do" on the day](grafiken/erinnern-ablauf.en.svg){ .grafik }
+
+Via **Folder ▾ → Remind** in a folder you have yourself – or someone else – reminded of the folder on a particular day, e.g. "on 15.11.: compare offers". Until then, the reminder appears at the top of the folder under **Planned** and in the [calendar](#monat-und-jahr); whoever created it and whoever receives it can change or delete it there. On the chosen day, the folder lands under "To do". In offices this is often called a **follow-up**; a ready-made [follow-up](#geplant) in six months comes with the Notifications package.
 
 ![Reminder on a folder](bilder/erinnerung.png)
 
