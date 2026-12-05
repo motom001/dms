@@ -1,5 +1,8 @@
 # Musterkatalog { #musterkatalog }
 
+!!! info "Zieht um nach dms-grundlagen"
+    Diese Seite gilt für alle Versionen und alle Clients und zieht deshalb in das Repository [dms-grundlagen](https://github.com/motom001/dms-grundlagen/blob/main/grundsaetze/musterkatalog.md) um. Änderungen bitte nur noch dort. Bis die Hilfeseite die Grundlagen selbst zeigt, steht der Text hier weiter.
+
 So sieht es überall gleich aus. Der Musterkatalog ist der Maßstab für alle, die Oberflächen bauen, im Kern wie in Clients. Er setzt die [Grundsätze der Bedienung](grundsaetze.md) um; gebaut werden die Muster mit den [Bausteinen](bausteine.md), und die Musterseite (`/muster` im Testbau) zeigt sie. Jedes Muster hat eine feste Nummer, damit Issues, Pull Requests und Code darauf verweisen können. Unter einem Muster stehen die **Bausteine dazu**; jede Bausteinseite nennt umgekehrt ihre passenden Muster ([Aufbau jeder Bausteinseite](bausteine.md#schema)).
 
 Ein **neues Muster** oder eine Änderung schlägt man in einem Issue vor; der Maintainer entscheidet. Gilt ein Muster noch nicht überall, ist das ein Issue gegen die Stelle, die abweicht, nicht gegen den Katalog.

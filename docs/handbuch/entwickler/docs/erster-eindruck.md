@@ -1,5 +1,8 @@
 # Erster Eindruck: begleitet testen
 
+!!! info "Zieht um nach dms-grundlagen"
+    Diese Seite gilt für alle Versionen und alle Clients und zieht deshalb in das Repository [dms-grundlagen](https://github.com/motom001/dms-grundlagen/blob/main/mitmachen/erster-eindruck.md) um. Änderungen bitte nur noch dort. Bis die Hilfeseite die Grundlagen selbst zeigt, steht der Text hier weiter.
+
 Du kennst dich mit Dokumentenmanagement aus und schaust dir Ablago zum ersten Mal an? Dann ist dein **erster Eindruck** das Wertvollste, was du beitragen kannst. Er ist einmalig: Beim zweiten oder dritten Durchgang hast du dich schon an die Stolpersteine gewöhnt, und vieles geht verloren. Deshalb lass von Anfang an eine KI mithören. Du diktierst einfach, was dir auffällt, und sie sortiert es hinterher.
 
 Die Seite hat drei Teile: [Ablago in zehn Sätzen](#ablago-in-zehn-satzen), [Starten](#starten) und den [Prompt für deine KI](#prompt).
@@ -10,7 +13,7 @@ Die Seite hat drei Teile: [Ablago in zehn Sätzen](#ablago-in-zehn-satzen), [Sta
 2. Alles liegt in **Mappen**: ein Vertrag, das Auto, die Heizung, ein Steuerjahr. Dokumente, Fristen, Aufgaben und Notizen gehören zur Mappe.
 3. Neues kommt über Foto, Scan, E-Mail-Postfach oder Eingangsordner in **Neue Post**. Ablago erkennt Art und Mappe und schlägt vor, der Mensch bestätigt.
 4. Maßstab ist **Lena**, die Einsteigerin ohne IT-Hintergrund: Was sie ohne Erklärung nicht versteht, ist ein Fehler von Ablago, nicht von ihr. Alle Zielgruppen stehen unter [Für wen wir bauen](personas.md).
-5. Was Ablago können soll, beschreiben die [Anwendungsfälle im Browser](https://github.com/motom001/dms-clients/blob/main/gemeinsam/anwendungsfaelle/web.md) (W1–W41) und die [Anwendungsfälle der Apps](https://github.com/motom001/dms-clients/blob/main/gemeinsam/anwendungsfaelle/README.md).
+5. Was Ablago können soll, beschreiben die [Anwendungsfälle im Browser](https://github.com/motom001/dms-grundlagen/blob/main/anwendungsfaelle/web.md) (W1–W41) und die [Anwendungsfälle der Apps](https://github.com/motom001/dms-grundlagen/blob/main/anwendungsfaelle/apps.md).
 6. Es gibt vier Handbücher, für Benutzer, Verwaltende, Installation und Entwicklung: [help.ablago.app](https://help.ablago.app/). Jede Installation bringt sie auch selbst mit.
 7. Fachliches wie Mappentypen, Erkennung und Automatisierungen kommt aus **Paketen** im [Katalog](https://catalog.ablago.app/).
 8. Am schnellsten startest du mit **einem Container**: `dms-komplett` enthält Ablago und die Datenbank.
@@ -29,6 +32,8 @@ docker logs ablago-test 2>&1 | grep -A1 Einrichtungscode
 Dann `http://localhost:8080` öffnen (oder die Adresse deines Geräts), den **Einrichtungscode** eingeben und dem Assistenten folgen. Statt `:main` geht auch `:stabil`. Wie es auf einem NAS ohne Konsole geht, steht unter [Ein Container: dms-komplett](https://help.ablago.app/installieren/aktuell/komplett/).
 
 **Keine eigenen Testdokumente?** Wähl im Assistenten unter *Optionales → Beispiele* **Mit einer Beispiel-Ablage starten**. Später geht das unter *Werkbank → Ablage aufbauen → Beispiel-Ablage* ([Beispiel-Ablage](https://help.ablago.app/admin/aktuell/beispielablage/)). Das ist eine erfundene Familie mit Verträgen, Rechnungen, Versicherungen, Fristen und Post. Nimm keine echten Dokumente, wenn du Bildschirmfotos teilen willst.
+
+**Realistische Post zum Testen?** Die [Demo-Daten](https://github.com/motom001/dms-grundlagen/blob/main/demodaten/README.md) enthalten je Persona viele erfundene Briefe, Rechnungen, Scans, Fotos und E-Mails. Kopier den Ordner einer Persona, etwa `demodaten/ausgabe/lena`, an einen eigenen Ort und binde die Kopie beim Start zusätzlich als Eingangsordner ein: `-v /pfad/zur/kopie:/eingang`. Die Dokumente landen dann in „Neue Post“. Ablago räumt den Eingangsordner danach auf, deshalb immer eine Kopie einbinden. Was Ablago bei jedem Dokument erkennen sollte, steht neben der Vorlage in `demodaten/lena/`.
 
 Aufräumen: `docker rm -f ablago-test && docker volume rm ablago-test`.
 
@@ -55,7 +60,7 @@ Ich kenne mich mit Dokumentenmanagement-Systemen aus. Mein erster Eindruck ist e
 
 Wenn du Zugriff aufs Web hast, lies vorher kurz:
 - Für wen Ablago gebaut wird (Personas): https://help.ablago.app/entwickler/aktuell/personas/
-- Anwendungsfälle im Browser: https://github.com/motom001/dms-clients/blob/main/gemeinsam/anwendungsfaelle/web.md
+- Anwendungsfälle im Browser: https://github.com/motom001/dms-grundlagen/blob/main/anwendungsfaelle/web.md
 - Erster Eindruck (diese Anleitung mit Startbefehlen): https://help.ablago.app/entwickler/aktuell/erster-eindruck/
 - Lasttest: https://help.ablago.app/admin/aktuell/lasttest/
 

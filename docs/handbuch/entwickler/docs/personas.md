@@ -1,5 +1,8 @@
 # Für wen wir bauen
 
+!!! info "Zieht um nach dms-grundlagen"
+    Diese Seite gilt für alle Versionen und alle Clients und zieht deshalb in das Repository [dms-grundlagen](https://github.com/motom001/dms-grundlagen/blob/main/personas/README.md) um. Dort hat jede Persona eine eigene Seite mit ihrem Alltag aus den Demo-Daten. Änderungen bitte nur noch dort. Bis die Hilfeseite die Grundlagen selbst zeigt, steht der Text hier weiter.
+
 Ablago soll Menschen helfen, die Informationen ihres Lebens zu ordnen. Damit Begriffe, Voreinstellungen und neue Funktionen zusammenpassen, richten wir uns nach **neun Personas**: erfundene, aber typische Menschen, vom kleinen Haushalt bis zum Konzern. Die Namen sind nur Merkhilfen.
 
 **Stand:** 03.11.2026 (Ablago 0.158). Der Fokus ist eine bewusste Entscheidung des Maintainers. Seit dem 03.11.2026 gehören Selbständige und kleine Betriebe dazu; der Fokus wird regelmäßig geprüft. Änderungen stehen unten unter [Fokus-Entscheidungen](#fokus-entscheidungen).
