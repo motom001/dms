@@ -1,5 +1,7 @@
 # Wofür ein DMS?
 
+<!-- Liegt auch in motom001/dms-grundlagen (warum/wofuer.md), weil versionsunabhängig. Änderungen dort machen und hierher übernehmen, bis die Hilfeseite aus dms-grundlagen kommt. -->
+
 „Ich vergesse doch nie eine Rechnung, und meine Verträge kündige ich rechtzeitig.“ Gut möglich, dass das stimmt. Diese Seite will dich nicht vom Gegenteil überzeugen und auch keine Angst machen. Sie zeigt, **wann** ein DMS einen Unterschied macht – und lädt dich zu einem kleinen Selbstcheck ein.
 
 ## Warum man das Problem oft nicht spürt

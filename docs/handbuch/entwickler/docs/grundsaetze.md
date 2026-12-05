@@ -1,5 +1,8 @@
 # Grundsätze der Bedienung { #grundsaetze }
 
+!!! info "Zieht um nach dms-grundlagen"
+    Diese Seite gilt für alle Versionen und alle Clients und zieht deshalb in das Repository [dms-grundlagen](https://github.com/motom001/dms-grundlagen/blob/main/grundsaetze/grundsaetze.md) um. Änderungen bitte nur noch dort. Bis die Hilfeseite die Grundlagen selbst zeigt, steht der Text hier weiter.
+
 Ablago bekommt laufend neue Funktionen und Einstellungen. Damit die Bedienbarkeit dabei nicht unter die Räder kommt, gelten diese Grundsätze für den Kern, für Pakete und für alle Clients. Wie die Grundsätze im Einzelnen aussehen, beschreibt der [Musterkatalog](musterkatalog.md). Gebaut werden sie mit den [Bausteinen](bausteine.md). Für wen sie gelten, steht unter [Für wen wir bauen](personas.md).
 
 Prüfmaßstab Nr. 1 ist **Lena**: kein IT-Hintergrund, sie kennt Ordner und Banking-App, aber kein Dokumentenmanagement. Im kleinen Haushalt verwaltet sie Ablago oft selbst. Darum muss auch die Werkbank für sie verständlich sein.

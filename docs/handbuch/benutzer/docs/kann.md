@@ -1,5 +1,7 @@
 # Was Ablago kann
 
+<!-- Liegt auch in motom001/dms-grundlagen (warum/kann.md), weil versionsunabhängig. Änderungen dort machen und hierher übernehmen, bis die Hilfeseite aus dms-grundlagen kommt. -->
+
 Hier steht auf einer Seite, was Ablago für dich tut. Jeder Punkt führt zu der Stelle im Handbuch, wo er genau erklärt ist. Ob sich Ablago für dich lohnt, zeigt [Wofür ein DMS?](wofuer.md).
 
 ![Die Ablage mit Ansichten, Liste und geöffneter Mappe](bilder/ablage.png)
