@@ -70,6 +70,7 @@ extra:
 
 nav:
   - Contributing: index.md
+  - "First impression: guided testing": erster-eindruck.md
   - Who we build for: personas.md
   - Usability principles: grundsaetze.md
   - Getting started: loslegen.md

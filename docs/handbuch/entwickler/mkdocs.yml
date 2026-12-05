@@ -74,6 +74,7 @@ extra:
 
 nav:
   - Mitmachen: index.md
+  - "Erster Eindruck: begleitet testen": erster-eindruck.md
   - Für wen wir bauen: personas.md
   - Grundsätze der Bedienung: grundsaetze.md
   - Loslegen: loslegen.md
