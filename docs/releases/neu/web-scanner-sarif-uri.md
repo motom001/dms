@@ -69,4 +69,4 @@ art: minor
 
 - **Fuzz-Tests der Dokument-Erkennung** (#1839): Zufällig veränderte Texte, E-Rechnungen und Antworten von Paketen gehen in die Erkennung, kurz in jeder CI und lang montags vor dem Release (Workflow *Fuzz-Tests*, vorher *Tests mit kaputten PDFs*).
 
-- **Web-Scanner: Fundorte für Code Scanning** (#1841): Code Scanning lehnte den Bericht ab, weil ZAP Adressen (`http://…`) als Fundort nennt. Das Release v0.350.0 ist daran gescheitert; sein Inhalt kommt mit dieser Version. Fundorte stehen jetzt als Pfad unter `web-scanner/`.
+- **Web-Scanner: Fundorte für Code Scanning** (#1841): Code Scanning lehnte den Bericht ab, weil ZAP Adressen (`http://…`) als Fundort nennt. Das Release v0.350.0 ist daran gescheitert; sein Inhalt kommt mit dieser Version. Die Images `dms:0.350.0` und `dms-komplett:0.350.0` liegen zwar auf ghcr.io, gehören aber zu keinem Release; `:latest` und `:stabil` haben sie nie erreicht. Bitte diese Version nehmen. Fundorte stehen jetzt als Pfad unter `web-scanner/`.
