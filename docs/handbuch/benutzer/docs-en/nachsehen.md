@@ -12,9 +12,10 @@ You find the list on the left among the views under **To review** (it is there w
 | **Fields filled in** | In the folder Ablago assigned the post to, some fields were empty. Ablago filled them from the document. Ablago never overwrites what was already there. |
 | **Folder created** | The folder type was recognised with certainty, but there was no matching folder yet. Ablago created one, entered the recognised values and assigned the post. |
 
-Each entry says **why** Ablago decided so and which fields it set. “read exactly” means the value comes from an e-invoice or a code on the document, not from interpreting the text.
+??? info "More"
+    Each entry says **why** Ablago decided so and which fields it set. “read exactly” means the value comes from an e-invoice or a code on the document, not from interpreting the text.
 
-Ablago only creates a new folder if the recipient of the post may see it too. Ablago never enters values it is unsure about on its own. It leaves out folder types set to **Never assign automatically here** and folder types in archive mode.
+    Ablago only creates a new folder if the recipient of the post may see it too. Ablago never enters values it is unsure about on its own. It leaves out folder types set to **Never assign automatically here** and folder types in archive mode.
 
 ## Checking { #pruefen }
 
@@ -22,13 +23,14 @@ Ablago only creates a new folder if the recipient of the post may see it too. Ab
 - **Wrong** – Ablago undoes it and notes that it was wrong.
 - **Undo** – only undo, without feedback.
 
-You only see the buttons if you may edit the folder; whoever may only read it sees the list without buttons. Undo takes the same path as a change by hand: archive mode and the deadline lock apply. If something cannot be undone any more, it says so in words below:
+??? info "More"
+    You only see the buttons if you may edit the folder; whoever may only read it sees the list without buttons. Undo takes the same path as a change by hand: archive mode and the deadline lock apply. If something cannot be undone any more, it says so in words below:
 
-- If you undo assigned post, the fields Ablago filled into the folder from this post are undone as well.
-- A field someone has changed since stays as it is.
-- A created folder someone has changed since stays; the documents still go back to the post.
-- Otherwise the created folder goes to the [recycle bin](ablage.md#papierkorb), and the post is back under *New post*.
+    - If you undo assigned post, the fields Ablago filled into the folder from this post are undone as well.
+    - A field someone has changed since stays as it is.
+    - A created folder someone has changed since stays; the documents still go back to the post.
+    - Otherwise the created folder goes to the [recycle bin](ablage.md#papierkorb), and the post is back under *New post*.
 
-For assigned post the recipient also gets the task **Assigned automatically – please check**. *Correct* and *Undo* there and here belong together: what you settle in one place is settled in the other too.
+    For assigned post the recipient also gets the task **Assigned automatically – please check**. *Correct* and *Undo* there and here belong together: what you settle in one place is settled in the other too.
 
-Every change and every undo is recorded in the folder's [history](zusammenarbeit.md) (“automatic”).
+    Every change and every undo is recorded in the folder's [history](zusammenarbeit.md) (“automatic”).

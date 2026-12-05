@@ -23,26 +23,28 @@ Blue text without a border is a **link**: it takes you somewhere else – to ano
 ![Delete at rest with a border, red with the mouse over it and with keyboard focus](bilder/knoepfe-gefahr.png#only-light){ loading=lazy }
 ![Delete at rest with a border, red with the mouse over it and with keyboard focus](bilder/knoepfe-gefahr-dunkel.png#only-dark){ loading=lazy }
 
-You recognise deleting, locking and similar actions by the **word** and the **icon**. The button only turns red when you point at it with the mouse or reach it with the keyboard – so nothing red catches your eye while you don't need it.
+??? info "More"
+    You recognise deleting, locking and similar actions by the **word** and the **icon**. The button only turns red when you point at it with the mouse or reach it with the keyboard – so nothing red catches your eye while you don't need it.
 
-![Confirmation “Delete note?” with Cancel and a red Delete button](bilder/knoepfe-rueckfrage.png#only-light){ loading=lazy }
-![Confirmation “Delete note?” with Cancel and a red Delete button](bilder/knoepfe-rueckfrage-dunkel.png#only-dark){ loading=lazy }
+    ![Confirmation “Delete note?” with Cancel and a red Delete button](bilder/knoepfe-rueckfrage.png#only-light){ loading=lazy }
+    ![Confirmation “Delete note?” with Cancel and a red Delete button](bilder/knoepfe-rueckfrage-dunkel.png#only-dark){ loading=lazy }
 
-Before something is really gone, **Ablago always asks** and says what will happen. Only the red button in the question carries it out; **Cancel** or ++esc++ leaves everything as it was.
+    Before something is really gone, **Ablago always asks** and says what will happen. Only the red button in the question carries it out; **Cancel** or ++esc++ leaves everything as it was.
 
 ## When a button doesn't work { #gesperrt }
 
 ![Discard and Save faded while there is no change](bilder/knoepfe-blass.png#only-light){ loading=lazy }
 ![Discard and Save faded while there is no change](bilder/knoepfe-blass-dunkel.png#only-dark){ loading=lazy }
 
-**Faded** means there is nothing to do right now – for example **Save** while you haven't changed anything. As soon as you change something, the button becomes strong.
+??? info "More"
+    **Faded** means there is nothing to do right now – for example **Save** while you haven't changed anything. As soon as you change something, the button becomes strong.
 
-![Delete folder dashed with a lock and ⓘ, above it the explanation why it is not possible right now](bilder/knoepfe-gesperrt.png#only-light){ loading=lazy }
-![Delete folder dashed with a lock and ⓘ, above it the explanation why it is not possible right now](bilder/knoepfe-gesperrt-dunkel.png#only-dark){ loading=lazy }
+    ![Delete folder dashed with a lock and ⓘ, above it the explanation why it is not possible right now](bilder/knoepfe-gesperrt.png#only-light){ loading=lazy }
+    ![Delete folder dashed with a lock and ⓘ, above it the explanation why it is not possible right now](bilder/knoepfe-gesperrt-dunkel.png#only-dark){ loading=lazy }
 
-**Dashed with a lock and ⓘ** means this is locked for you right now. A click on the button explains why – and often what you can do instead.
+    **Dashed with a lock and ⓘ** means this is locked for you right now. A click on the button explains why – and often what you can do instead.
 
-One exception: dashed **areas** that you can drag files onto are not locked – that is where you drop documents.
+    One exception: dashed **areas** that you can drag files onto are not locked – that is where you drop documents.
 
 ## Not a button: labels { #etiketten }
 
@@ -56,11 +58,12 @@ Small coloured marks **without a border**, such as **New** or **Warning**, are *
 ![Switch WebDAV drive, On](bilder/knoepfe-schalter.png#only-light){ loading=lazy }
 ![Switch WebDAV drive, On](bilder/knoepfe-schalter-dunkel.png#only-dark){ loading=lazy }
 
-A **switch** turns something **lasting** on or off – a function that keeps running afterwards, for example the WebDAV drive. Next to it you see whether it is **On** or **Off**.
+??? info "More"
+    A **switch** turns something **lasting** on or off – a function that keeps running afterwards, for example the WebDAV drive. Next to it you see whether it is **On** or **Off**.
 
-![Tick Reminder by email, ticked](bilder/knoepfe-haken.png#only-light){ loading=lazy }
-![Tick Reminder by email, ticked](bilder/knoepfe-haken-dunkel.png#only-dark){ loading=lazy }
+    ![Tick Reminder by email, ticked](bilder/knoepfe-haken.png#only-light){ loading=lazy }
+    ![Tick Reminder by email, ticked](bilder/knoepfe-haken-dunkel.png#only-dark){ loading=lazy }
 
-A **tick** chooses an **option** – for this one action or as a property of an entry. It only takes effect when you save or press the main button.
+    A **tick** chooses an **option** – for this one action or as a property of an entry. It only takes effect when you save or press the main button.
 
-Ablago also suggests this page as a tip of the day; you will find all tips and tours under [Discover Ablago](entdecken.md).
+    Ablago also suggests this page as a tip of the day; you will find all tips and tours under [Discover Ablago](entdecken.md).

@@ -17,19 +17,21 @@ When a signed addendum, a new scan or a corrected invoice arrives for the tenanc
 2. Next to the document, click **Replace** and choose the new file.
 3. Done – without **Save folder**. The document now shows **Version 2** (or the next number).
 
-The folder always shows the **newest** version. The old one isn't gone; it lies underneath. The new file name may be different, and so may the file type – `receipt.jpg` may become `receipt.pdf`.
+??? info "More"
+    The folder always shows the **newest** version. The old one isn't gone; it lies underneath. The new file name may be different, and so may the file type – `receipt.jpg` may become `receipt.pdf`.
 
-**If you simply upload a file with the same name**, Ablago asks: do you want to save it **as a new version** (preselected) or **as a separate document with a counter**, e.g. `Invoice (2).pdf`? Without versioning, the question is instead: a separate document with a counter, or **delete the old document and upload the new one** – then the old one is gone for good.
+    **If you simply upload a file with the same name**, Ablago asks: do you want to save it **as a new version** (preselected) or **as a separate document with a counter**, e.g. `Invoice (2).pdf`? Without versioning, the question is instead: a separate document with a counter, or **delete the old document and upload the new one** – then the old one is gone for good.
 
 ## Viewing, downloading and restoring older versions {#altere-versionen-ansehen-herunterladen-zuruckholen}
 
 One click on **Version 3** on the document shows all versions: when it was saved, by whom, where it came from, file name and size.
 
-- **View** (↗) opens an older version without changing anything.
-- **Download** saves it on your device.
-- **Restore** makes an older version the current one again: it is taken over as a **new, highest** version – version 1 becomes e.g. version 4. The versions in between remain; so you can always go back again.
+??? info "More"
+    - **View** (↗) opens an older version without changing anything.
+    - **Download** saves it on your device.
+    - **Restore** makes an older version the current one again: it is taken over as a **new, highest** version – version 1 becomes e.g. version 4. The versions in between remain; so you can always go back again.
 
-The folder's [history](zusammenarbeit.md#historie) lists every new version, e.g. "Version 3 (replaces receipt.jpg)" or "Version 1 restored".
+    The folder's [history](zusammenarbeit.md#historie) lists every new version, e.g. "Version 3 (replaces receipt.jpg)" or "Version 1 restored".
 
 ## What you should know {#was-du-wissen-solltest}
 
@@ -48,6 +50,7 @@ The word "version" turns up in two places:
 | Where is it shown? | on the document: **Version 3** | under [New in this version](neu.md) and in the help |
 | Who changes it? | you, with **Replace** or **Restore** | whoever administers Ablago, with an update |
 
-An update of Ablago doesn't change anything about your documents and their versions.
+??? info "More"
+    An update of Ablago doesn't change anything about your documents and their versions.
 
-More about documents in general: [Documents](dokumente.md#versionen).
+    More about documents in general: [Documents](dokumente.md#versionen).

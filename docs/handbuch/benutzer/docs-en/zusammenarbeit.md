@@ -26,14 +26,15 @@ In formatted texts and notes you mention a user with **@** – or any other fold
 
 ![Choice after @: folder type before the title](bilder/erwaehnen-auswahl.png){ loading=lazy }
 
-A mention is a reference to a folder; a user is just the special case with a person and an account behind it. That's why the same **@** also mentions contracts, persons, organisations and any other folder you may read.
+??? info "More"
+    A mention is a reference to a folder; a user is just the special case with a person and an account behind it. That's why the same **@** also mentions contracts, persons, organisations and any other folder you may read.
 
-- **Choice:** each suggestion names the folder type first, then the title – "Person · Dr. Bernd Beispiel", "Organisation · Dr. Bernd Beispiel", "User · Lena". If two folders have the same type and title, the first column of the results list (e.g. the town) appears quietly below. Users come first, then your favourites and recently opened folders, then the rest. Only folders you may read appear.
-- **Display:** the text always shows the **current** title – if the folder is renamed, the mention changes with it. Hovering shows the folder type; a click opens the folder. If you may not read it, it says **@folder (not visible)** without a title; if it no longer exists, **@deleted folder**.
-- **Who hears about it:** a mentioned user gets a task as before. For any other folder, everyone who has it as a [favourite](ablage.md#favoriten-als-abo) hears about it – depending on their setting under My account → [Notifications](profil.md#benachrichtigungen) right away, in the daily summary or never. Only new mentions count, not every save, and only people who may read **both** folders. Person folders aren't users: `@Dr. Bernd Beispiel` only reaches those who have him as a favourite.
-- **In the mentioned folder:** the **Notes** tab shows a quiet notice at the top, e.g. "Mentioned in a note at Dr. Bernd Beispiel, 05/11/2026" with a link – not a real note. It disappears when the mention is removed and only shows places in folders you may read.
-- Only **which** folder is meant is saved, not its title. Ablago fills in the title only when showing it – for each person according to their permissions. While you write, the text shows the current titles.
-- Exports, PDFs and letters from templates show the current title as text – or **@folder (not visible)** if the person exporting may not read the folder. The history, data subject access requests and the full export show only **@mention** instead of the title (the full export with the folder's ID).
+    - **Choice:** each suggestion names the folder type first, then the title – "Person · Dr. Bernd Beispiel", "Organisation · Dr. Bernd Beispiel", "User · Lena". If two folders have the same type and title, the first column of the results list (e.g. the town) appears quietly below. Users come first, then your favourites and recently opened folders, then the rest. Only folders you may read appear.
+    - **Display:** the text always shows the **current** title – if the folder is renamed, the mention changes with it. Hovering shows the folder type; a click opens the folder. If you may not read it, it says **@folder (not visible)** without a title; if it no longer exists, **@deleted folder**.
+    - **Who hears about it:** a mentioned user gets a task as before. For any other folder, everyone who has it as a [favourite](ablage.md#favoriten-als-abo) hears about it – depending on their setting under My account → [Notifications](profil.md#benachrichtigungen) right away, in the daily summary or never. Only new mentions count, not every save, and only people who may read **both** folders. Person folders aren't users: `@Dr. Bernd Beispiel` only reaches those who have him as a favourite.
+    - **In the mentioned folder:** the **Notes** tab shows a quiet notice at the top, e.g. "Mentioned in a note at Dr. Bernd Beispiel, 05/11/2026" with a link – not a real note. It disappears when the mention is removed and only shows places in folders you may read.
+    - Only **which** folder is meant is saved, not its title. Ablago fills in the title only when showing it – for each person according to their permissions. While you write, the text shows the current titles.
+    - Exports, PDFs and letters from templates show the current title as text – or **@folder (not visible)** if the person exporting may not read the folder. The history, data subject access requests and the full export show only **@mention** instead of the title (the full export with the folder's ID).
 
 ## History {#historie}
 
@@ -49,12 +50,13 @@ If the folder type has a tab **History**, it shows the story of the folder, newe
 
 ![History of a folder](bilder/protokoll.png)
 
-Entries with a **▸** in front can be expanded; at the end it says what's behind them (e.g. "3 fields", "before/after", "2 attachments"). **Expand all entries** opens all at once. Names lead to the user's folder.
+??? info "More"
+    Entries with a **▸** in front can be expanded; at the end it says what's behind them (e.g. "3 fields", "before/after", "2 attachments"). **Expand all entries** opens all at once. Names lead to the user's folder.
 
-**Retrievals:** Ablago also records who **downloaded** a file and when – in the interface (with and without a stamp, also as an export), with an **API key** or via the [drive](laufwerk.md) – with the route, the file and the version (original, older version, archive version …). Viewing in the browser doesn't count. If the same person retrieves the same file the same way several times on the same day – Explorer and Office often read a file many times – it appears once; a retrieval on a later day gets its own entry.
+    **Retrievals:** Ablago also records who **downloaded** a file and when – in the interface (with and without a stamp, also as an export), with an **API key** or via the [drive](laufwerk.md) – with the route, the file and the version (original, older version, archive version …). Viewing in the browser doesn't count. If the same person retrieves the same file the same way several times on the same day – Explorer and Office often read a file many times – it appears once; a retrieval on a later day gets its own entry.
 
-**What the tab shows** is set by whoever administers Ablago on the folder type. Without a setting the history shows everything except retrievals; some folder types have their own tab for them, e.g. *Retrievals*. With **Show everything** at the top you still see all entries of the folder. Everything is always recorded.
+    **What the tab shows** is set by whoever administers Ablago on the folder type. Without a setting the history shows everything except retrievals; some folder types have their own tab for them, e.g. *Retrievals*. With **Show everything** at the top you still see all entries of the folder. Everything is always recorded.
 
-The history only loads when you open the tab and shows the newest 100 entries; **Load more** fetches the next ones.
+    The history only loads when you open the tab and shows the newest 100 entries; **Load more** fetches the next ones.
 
-Entries cannot be changed or deleted. The history begins with version 0.12; older changes are not recorded, and entries before version 0.12.1 partly have fewer details.
+    Entries cannot be changed or deleted. The history begins with version 0.12; older changes are not recorded, and entries before version 0.12.1 partly have fewer details.

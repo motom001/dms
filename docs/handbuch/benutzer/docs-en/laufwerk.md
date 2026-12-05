@@ -11,16 +11,17 @@ Under **My account → Connections → Drive** (click your name at the top right
 
 ![My account → Connections → Drive](bilder/laufwerk.png){ loading=lazy }
 
-**At the top the explanation:** what the network drive is for and **How it works on your device**. Choose your device – **Windows**, **Mac** or **iPhone and iPad** – and its short guide appears below, the same as here. Preselected is the device you are opening the page with.
+??? info "More"
+    **At the top the explanation:** what the network drive is for and **How it works on your device**. Choose your device – **Windows**, **Mac** or **iPhone and iPad** – and its short guide appears below, the same as here. Preselected is the device you are opening the page with.
 
-**Below that, step by step**, in the order you need it:
+    **Below that, step by step**, in the order you need it:
 
-1. **Create a key:** **Create key for the network drive** generates an API key that may read and write. Copy it straight away – it is only shown in full now. It then also appears under **My account → Connections → API keys**. When connecting, it is the **password** (begins with `dms_`); your normal password deliberately doesn't work here.
-2. **Copy address and user name:** the address of your Ablago with `/webdav/` at the end, e.g. `https://dms.example.org/webdav/`, and your email address as the user name – **Copy** takes over each.
-3. **Enter it on your device:** enter address, user name and key as described in the guide for your device above; **To the instructions** jumps there.
+    1. **Create a key:** **Create key for the network drive** generates an API key that may read and write. Copy it straight away – it is only shown in full now. It then also appears under **My account → Connections → API keys**. When connecting, it is the **password** (begins with `dms_`); your normal password deliberately doesn't work here.
+    2. **Copy address and user name:** the address of your Ablago with `/webdav/` at the end, e.g. `https://dms.example.org/webdav/`, and your email address as the user name – **Copy** takes over each.
+    3. **Enter it on your device:** enter address, user name and key as described in the guide for your device above; **To the instructions** jumps there.
 
-!!! tip "One key per device"
-    Create a separate key for every device. If a device is lost, you only delete its key – all others keep working.
+    ??? tip "One key per device"
+        Create a separate key for every device. If a device is lost, you only delete its key – all others keep working.
 
 ## Windows
 
@@ -30,10 +31,11 @@ Under **My account → Connections → Drive** (click your name at the top right
 4. Tick **Reconnect at sign-in** if the drive should always be there.
 5. Click **Finish**. Enter your email address as the username and the API key as the password, and tick **Remember my credentials**.
 
-The drive appears under **This PC**.
+??? info "More"
+    The drive appears under **This PC**.
 
-!!! info "Only via HTTPS"
-    Windows only connects with sign-in via an address with `https://`. If the connection doesn't work, ask whoever administers your Ablago. Windows doesn't download files over **50 MB** without a change in the registry – open large files in the browser then.
+    !!! info "Only via HTTPS"
+        Windows only connects with sign-in via an address with `https://`. If the connection doesn't work, ask whoever administers your Ablago. Windows doesn't download files over **50 MB** without a change in the registry – open large files in the browser then.
 
 ## Mac (Finder)
 
@@ -50,20 +52,21 @@ The drive appears on the left in the sidebar under **Locations**. With the **+**
 
 **Just filing post – on your home network via SMB to the intake folder.** If whoever administers your Ablago has set up the [intake folder](https://help.ablago.app/admin/aktuell/en/eingangsordner/), there is a folder named after your e-mail address, e.g. `eingang/lena@example.org/`. Connect to it via SMB:
 
-1. Open the app **Files**, tap **Browse** at the bottom, **…** at the top right and then **Connect to Server**.
-2. Enter your NAS's address, e.g. `smb://nas.example.org`, tap **Connect** and sign in with your account **on the NAS** (not with the Ablago key).
-3. Open the share with the intake folder and your folder in it.
+??? info "More"
+    1. Open the app **Files**, tap **Browse** at the bottom, **…** at the top right and then **Connect to Server**.
+    2. Enter your NAS's address, e.g. `smb://nas.example.org`, tap **Connect** and sign in with your account **on the NAS** (not with the Ablago key).
+    3. Open the share with the intake folder and your folder in it.
 
-From any app you now save into this folder with **Share → Save to Files** – Ablago turns it into new post with you under **To**. This only works on your home network (or via a VPN to it).
+    From any app you now save into this folder with **Share → Save to Files** – Ablago turns it into new post with you under **To**. This only works on your home network (or via a VPN to it).
 
-**The whole drive – with a WebDAV app.** For views, folders and documents you need an app from the App Store that can do WebDAV and plugs into the Files app (as a "location"). Which one is up to you.
+    **The whole drive – with a WebDAV app.** For views, folders and documents you need an app from the App Store that can do WebDAV and plugs into the Files app (as a "location"). Which one is up to you.
 
-1. Install such a WebDAV app and add a WebDAV connection in it.
-2. Enter the address: `https://dms.example.org/webdav/`.
-3. The user name is your e-mail address, the password the API key.
-4. Turn the app on in the Files app under **Browse → … → Edit** if it does not appear by itself.
+    1. Install such a WebDAV app and add a WebDAV connection in it.
+    2. Enter the address: `https://dms.example.org/webdav/`.
+    3. The user name is your e-mail address, the password the API key.
+    4. Turn the app on in the Files app under **Browse → … → Edit** if it does not appear by itself.
 
-The drive is then listed in the Files app under **Locations**. With **Share → Save to Files** you then file directly into "New post".
+    The drive is then listed in the Files app under **Locations**. With **Share → Save to Files** you then file directly into "New post".
 
 ## What you see in the drive {#was-du-im-laufwerk-siehst}
 
@@ -76,12 +79,13 @@ Ablage/
       Verknüpft/                Folders linked to this one
 ```
 
-- **New post** – put a file in here, and it becomes new [post](post.md) (channel "WebDAV"). You then find it in the view *New post* and assign it as usual.
-- **Filing** – all [views](ablage.md) you see in the Library, side by side. Inside them the folders, and in each of them one folder per **tab** with the documents.
-- **Linked** – the folders this folder links to or that link to it. There it only goes one level deeper.
-- You see exactly what you may also see in the browser.
+??? info "More"
+    - **New post** – put a file in here, and it becomes new [post](post.md) (channel "WebDAV"). You then find it in the view *New post* and assign it as usual.
+    - **Filing** – all [views](ablage.md) you see in the Library, side by side. Inside them the folders, and in each of them one folder per **tab** with the documents.
+    - **Linked** – the folders this folder links to or that link to it. There it only goes one level deeper.
+    - You see exactly what you may also see in the browser.
 
-The folder names follow the language of your Library; the example above shows a German one.
+    The folder names follow the language of your Library; the example above shows a German one.
 
 ## Opening documents {#dokumente-offnen}
 

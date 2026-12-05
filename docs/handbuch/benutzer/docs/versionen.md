@@ -17,19 +17,21 @@ Kommt zum Mietvertrag ein unterschriebener Nachtrag, ein neuer Scan oder eine ko
 2. Klicke neben dem Dokument auf **Ersetzen** und wähle die neue Datei.
 3. Fertig – ohne **Mappe speichern**. Am Dokument steht jetzt **Version 2** (bzw. die nächste Nummer).
 
-Die Mappe zeigt immer die **neueste** Version. Die alte ist nicht weg, sie liegt darunter. Der neue Dateiname darf anders sein, auch der Dateityp – aus `Kassenbon.jpg` darf `Kassenbon.pdf` werden.
+??? info "Mehr dazu"
+    Die Mappe zeigt immer die **neueste** Version. Die alte ist nicht weg, sie liegt darunter. Der neue Dateiname darf anders sein, auch der Dateityp – aus `Kassenbon.jpg` darf `Kassenbon.pdf` werden.
 
-**Lädst du eine Datei mit gleichem Namen** einfach hoch, fragt Ablago nach: Willst du sie **als neue Version** speichern (vorausgewählt) oder **als eigenes Dokument mit Zähler**, z. B. `Rechnung (2).pdf`? Ohne Versionierung lautet die Frage stattdessen: eigenes Dokument mit Zähler oder **altes Dokument löschen und neues hochladen** – dann ist das alte endgültig weg.
+    **Lädst du eine Datei mit gleichem Namen** einfach hoch, fragt Ablago nach: Willst du sie **als neue Version** speichern (vorausgewählt) oder **als eigenes Dokument mit Zähler**, z. B. `Rechnung (2).pdf`? Ohne Versionierung lautet die Frage stattdessen: eigenes Dokument mit Zähler oder **altes Dokument löschen und neues hochladen** – dann ist das alte endgültig weg.
 
 ## Ältere Versionen ansehen, herunterladen, zurückholen
 
 Ein Klick auf **Version 3** am Dokument zeigt alle Versionen: wann sie gespeichert wurde, von wem, woher sie kam, Dateiname und Größe.
 
-- **Ansehen** (↗) öffnet eine ältere Version, ohne etwas zu ändern.
-- **Herunterladen** speichert sie auf deinem Gerät.
-- **Zurückholen** macht eine ältere Version wieder zur aktuellen: Sie wird als **neue, höchste** Version übernommen – aus Version 1 wird z. B. Version 4. Die Versionen dazwischen bleiben stehen; du kannst also jederzeit wieder zurück.
+??? info "Mehr dazu"
+    - **Ansehen** (↗) öffnet eine ältere Version, ohne etwas zu ändern.
+    - **Herunterladen** speichert sie auf deinem Gerät.
+    - **Zurückholen** macht eine ältere Version wieder zur aktuellen: Sie wird als **neue, höchste** Version übernommen – aus Version 1 wird z. B. Version 4. Die Versionen dazwischen bleiben stehen; du kannst also jederzeit wieder zurück.
 
-In der [Historie](zusammenarbeit.md#historie) der Mappe steht jede neue Version, z. B. „Version 3 (ersetzt Kassenbon.jpg)“ oder „Version 1 zurückgeholt“.
+    In der [Historie](zusammenarbeit.md#historie) der Mappe steht jede neue Version, z. B. „Version 3 (ersetzt Kassenbon.jpg)“ oder „Version 1 zurückgeholt“.
 
 ## Was du wissen solltest
 
@@ -48,6 +50,7 @@ Das Wort „Version“ begegnet dir an zwei Stellen:
 | Wo steht es? | am Dokument: **Version 3** | unter [Neu in dieser Version](neu.md) und bei der Hilfe |
 | Wer ändert es? | du, mit **Ersetzen** oder **Zurückholen** | wer Ablago verwaltet, mit einem Update |
 
-Ein Update von Ablago ändert nichts an deinen Dokumenten und ihren Versionen.
+??? info "Mehr dazu"
+    Ein Update von Ablago ändert nichts an deinen Dokumenten und ihren Versionen.
 
-Mehr zu Dokumenten allgemein: [Dokumente](dokumente.md#versionen).
+    Mehr zu Dokumenten allgemein: [Dokumente](dokumente.md#versionen).

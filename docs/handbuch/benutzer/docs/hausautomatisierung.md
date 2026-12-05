@@ -12,10 +12,11 @@ Die Hausautomatisierung bekommt dabei **nur Zahlen**: wie viel neue Post, wie vi
 | **Home Assistant** | später ([motom001/dms-clients#3](https://github.com/motom001/dms-clients/issues/3)) |
 | Andere (Node-RED, ioBroker, eigene Skripte) | über die [Zähler-Schnittstelle](https://help.ablago.app/admin/aktuell/api/#zaehler) mit demselben Schlüssel |
 
-Die Apps und Anbindungen liegen im Repository [motom001/dms-clients](https://github.com/motom001/dms-clients). Du brauchst keine davon – Ablago ist vollständig im Browser bedienbar.
+??? info "Mehr dazu"
+    Die Apps und Anbindungen liegen im Repository [motom001/dms-clients](https://github.com/motom001/dms-clients). Du brauchst keine davon – Ablago ist vollständig im Browser bedienbar.
 
-!!! note "Nur im Heimnetz"
-    Die Hausautomatisierung fragt dein Ablago direkt im Heimnetz ab. Deshalb geht es mit **Homey Pro**, nicht mit Homey Cloud: Ein Dienst im Internet erreicht Ablago in deinem Heimnetz nicht.
+    !!! note "Nur im Heimnetz"
+        Die Hausautomatisierung fragt dein Ablago direkt im Heimnetz ab. Deshalb geht es mit **Homey Pro**, nicht mit Homey Cloud: Ein Dienst im Internet erreicht Ablago in deinem Heimnetz nicht.
 
 ## Schlüssel „nur Zähler“ anlegen
 
@@ -26,12 +27,13 @@ Die Hausautomatisierung meldet sich mit einem **API-Schlüssel** an. Nimm dafür
 3. Wähle unter **Rechte** die Stufe **nur Zähler**.
 4. Kopiere den Schlüssel gleich (er beginnt mit `dms_`) – er ist nur jetzt ganz zu sehen – und trag ihn zusammen mit der Adresse deines Ablago (z. B. `https://dms.home.arpa`) in der Hausautomatisierung ein.
 
-Warum *nur Zähler*: Dieser Schlüssel ruft **nur die Zahlen** ab; alles andere lehnt das Ablago ab, auch das [Laufwerk](laufwerk.md). Geht er verloren – etwa mit einer Sicherung der Hausautomatisierung –, erfährt jemand höchstens, wie viel Post und Aufgaben du hast.
+??? info "Mehr dazu"
+    Warum *nur Zähler*: Dieser Schlüssel ruft **nur die Zahlen** ab; alles andere lehnt das Ablago ab, auch das [Laufwerk](laufwerk.md). Geht er verloren – etwa mit einer Sicherung der Hausautomatisierung –, erfährt jemand höchstens, wie viel Post und Aufgaben du hast.
 
-!!! tip "Für mehrere Personen"
-    Soll die Familie die Zahlen von Lena und Jonas getrennt sehen, legt jede Person ihren eigenen Schlüssel *nur Zähler* an. Wie die einzelne App das abbildet, steht in ihrem README.
+    ??? tip "Für mehrere Personen"
+        Soll die Familie die Zahlen von Lena und Jonas getrennt sehen, legt jede Person ihren eigenen Schlüssel *nur Zähler* an. Wie die einzelne App das abbildet, steht in ihrem README.
 
-Brauchst du den Schlüssel nicht mehr, löschst du ihn unter **Mein Konto → Schnittstellen → API-Schlüssel**; die Hausautomatisierung meldet dann „Schlüssel ungültig“.
+    Brauchst du den Schlüssel nicht mehr, löschst du ihn unter **Mein Konto → Schnittstellen → API-Schlüssel**; die Hausautomatisierung meldet dann „Schlüssel ungültig“.
 
 ## Wie schnell die Hausautomatisierung Neues bemerkt
 
@@ -54,8 +56,9 @@ Wer Ablago verwaltet, kann in Home Assistant zusätzlich das Gerät **Ablago · 
 - ob die **Sicherung** in Ordnung ist und wann sie zuletzt geklappt hat;
 - wie viele **Warnungen** die Übersicht der Werkbank gerade zeigt, rot und gelb getrennt.
 
-Damit kann Home Assistant dich zum Beispiel aufs Handy benachrichtigen, wenn die Sicherung fehlgeschlagen ist.
+??? info "Mehr dazu"
+    Damit kann Home Assistant dich zum Beispiel aufs Handy benachrichtigen, wenn die Sicherung fehlgeschlagen ist.
 
-Dafür brauchst du einen eigenen Schlüssel der Stufe **Betriebszustand**. Du legst ihn wie oben unter **Mein Konto → Schnittstellen → API-Schlüssel** an. Die Stufe gibt es nur, wenn du in der Werkbank etwas verwaltest, und Ablago fragt dabei noch einmal nach deinem Passwort. Der Schlüssel sieht nur die Bereiche, die du gerade verwaltest: Wer nur die Pakete verwaltet, sieht keine Sicherung. Verwaltest du gar nichts mehr, löscht Ablago den Schlüssel. Geht er verloren, erfährt jemand, welche Versionen installiert sind und ob es Warnungen gibt – keine Inhalte, keine Namen, keine Fehlertexte.
+    Dafür brauchst du einen eigenen Schlüssel der Stufe **Betriebszustand**. Du legst ihn wie oben unter **Mein Konto → Schnittstellen → API-Schlüssel** an. Die Stufe gibt es nur, wenn du in der Werkbank etwas verwaltest, und Ablago fragt dabei noch einmal nach deinem Passwort. Der Schlüssel sieht nur die Bereiche, die du gerade verwaltest: Wer nur die Pakete verwaltet, sieht keine Sicherung. Verwaltest du gar nichts mehr, löscht Ablago den Schlüssel. Geht er verloren, erfährt jemand, welche Versionen installiert sind und ob es Warnungen gibt – keine Inhalte, keine Namen, keine Fehlertexte.
 
-Ob es eine neue Version gibt, fragt Home Assistant selbst bei GitHub und im Paketkatalog nach, höchstens einmal am Tag. Ablago selbst baut dafür keine Verbindung ins Internet auf. Einzelheiten stehen im [Administratorhandbuch](https://help.ablago.app/admin/aktuell/api/#betriebszustand).
+    Ob es eine neue Version gibt, fragt Home Assistant selbst bei GitHub und im Paketkatalog nach, höchstens einmal am Tag. Ablago selbst baut dafür keine Verbindung ins Internet auf. Einzelheiten stehen im [Administratorhandbuch](https://help.ablago.app/admin/aktuell/api/#betriebszustand).
