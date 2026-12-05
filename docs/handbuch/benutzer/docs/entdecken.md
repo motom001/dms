@@ -39,20 +39,22 @@ Der Rundgang **Eigene Ansicht anlegen** startet nie von selbst. Du findest ihn u
 
 Manche Pakete bringen eigene Rundgänge mit, zum Beispiel „Verträge im Überblick“. Sie führen durch eine Aufgabe und zeigen die Stellen an einer echten Mappe – an der ersten Mappe dieser Art, die du sehen darfst – oder an einem leeren Formular, ohne etwas zu speichern. Gibt es noch keine passende Mappe, steht dort nur ein Satz, was dich erwartet.
 
-Solche Rundgänge **starten nie von selbst.** In den **30 Tagen** nach der Installation oder einem Update bietet Ablago sie als Tipp an („Verträge im Überblick – kurzer Rundgang“); alle stehen unter **Ablago entdecken → Rundgänge**. Du bekommst nur Rundgänge zu Mappen, die du lesen darfst. Bringt das Paket die Texte in deiner Sprache mit, siehst du den Rundgang in deiner Sprache, sonst auf Deutsch.
+??? info "Mehr dazu"
+    Solche Rundgänge **starten nie von selbst.** In den **30 Tagen** nach der Installation oder einem Update bietet Ablago sie als Tipp an („Verträge im Überblick – kurzer Rundgang“); alle stehen unter **Ablago entdecken → Rundgänge**. Du bekommst nur Rundgänge zu Mappen, die du lesen darfst. Bringt das Paket die Texte in deiner Sprache mit, siehst du den Rundgang in deiner Sprache, sonst auf Deutsch.
 
-Die Rundgänge gehen mit der Tastatur: ++tab++ wechselt zwischen den Knöpfen und bleibt im Rundgang, Enter drückt den Knopf. Ein Screenreader liest zu jedem Schritt vor, wo die hervorgehobene Stelle steht. Hast du am Gerät „Bewegung reduzieren“ eingeschaltet, springt der Rundgang ohne Übergang von Schritt zu Schritt.
+    Die Rundgänge gehen mit der Tastatur: ++tab++ wechselt zwischen den Knöpfen und bleibt im Rundgang, Enter drückt den Knopf. Ein Screenreader liest zu jedem Schritt vor, wo die hervorgehobene Stelle steht. Hast du am Gerät „Bewegung reduzieren“ eingeschaltet, springt der Rundgang ohne Übergang von Schritt zu Schritt.
 
 ## Der Tipp des Tages { #tipps }
 
 Den Tipp des Tages zeigt der [Assistent](assistent.md#tipps) unten rechts unter **Tipps** – als Karte, zum Beispiel: „Steht auf einem Papier eine Archivnummer? Tippe sie oben ins Suchfeld und drück Enter, dann öffnet sich genau dieses Dokument.“
 
-- **Höchstens ein neuer Tipp am Tag.** Ein kleiner Punkt am Knopf des Assistenten zeigt ihn an; sobald du die Tipps angesehen hast, ist der Punkt weg. Der Tipp bleibt bis zum Abend derselbe. Gibt es nach einem Update mehrere Neuheiten, steht dort eine mit „… und 2 weitere“ – nicht mehrere Karten.
-- **Auch aus Paketen:** Installierte Pakete bringen eigene Tipps mit, etwa „Neu in Verträge 2.1 – …“ nach einem Update; als „neu“ gelten sie 30 Tage lang. Tipps zu Mappen bekommst du nur, wenn du diese Mappen lesen darfst.
-- **Zeig es mir** führt an die passende Stelle und hebt sie kurz hervor – oder startet den Rundgang bzw. öffnet die passende Seite in diesem Handbuch, etwa [So sehen Knöpfe aus](knoepfe.md). Liegt die Stelle in einer Mappe, etwa „Mappe ▾“ beim Tipp zum Erinnern, öffnet Ablago dafür die zuletzt geänderte Mappe, die du lesen darfst; gibt es noch keine, steht dort nur ein kurzer Satz. **Nächster Tipp** blättert weiter.
-- **Nur, was du nutzen kannst:** Tipps zu Dingen, die du nicht darfst oder die bei euch nicht eingerichtet sind, bekommst du nicht.
+??? info "Mehr dazu"
+    - **Höchstens ein neuer Tipp am Tag.** Ein kleiner Punkt am Knopf des Assistenten zeigt ihn an; sobald du die Tipps angesehen hast, ist der Punkt weg. Der Tipp bleibt bis zum Abend derselbe. Gibt es nach einem Update mehrere Neuheiten, steht dort eine mit „… und 2 weitere“ – nicht mehrere Karten.
+    - **Auch aus Paketen:** Installierte Pakete bringen eigene Tipps mit, etwa „Neu in Verträge 2.1 – …“ nach einem Update; als „neu“ gelten sie 30 Tage lang. Tipps zu Mappen bekommst du nur, wenn du diese Mappen lesen darfst.
+    - **Zeig es mir** führt an die passende Stelle und hebt sie kurz hervor – oder startet den Rundgang bzw. öffnet die passende Seite in diesem Handbuch, etwa [So sehen Knöpfe aus](knoepfe.md). Liegt die Stelle in einer Mappe, etwa „Mappe ▾“ beim Tipp zum Erinnern, öffnet Ablago dafür die zuletzt geänderte Mappe, die du lesen darfst; gibt es noch keine, steht dort nur ein kurzer Satz. **Nächster Tipp** blättert weiter.
+    - **Nur, was du nutzen kannst:** Tipps zu Dingen, die du nicht darfst oder die bei euch nicht eingerichtet sind, bekommst du nicht.
 
-Den Punkt für den Tipp des Tages schaltest du jederzeit unter [Mein Konto](profil.md#startseite) → **Darstellung → Startseite → Tipp des Tages** ein und aus.
+    Den Punkt für den Tipp des Tages schaltest du jederzeit unter [Mein Konto](profil.md#startseite) → **Darstellung → Startseite → Tipp des Tages** ein und aus.
 
 ## Die Seite „Ablago entdecken“ { #seite }
 

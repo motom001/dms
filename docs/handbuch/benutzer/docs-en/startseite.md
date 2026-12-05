@@ -17,15 +17,16 @@ You search in the **search box at the top, in the header** – it is on every pa
 | **Next date** | date and folder of the next date (your tasks with a date, reminders, deadlines on folders you may read); below it, how much is overdue | the [month in To do](eingang.md#monat-und-jahr) |
 | **Favourites** or a **view of your choice** | your favourites or the folders of the view | the favourites or the view |
 
-All tiles look the same; only the **number** is in the accent colour. If a tile is empty, a green tick appears instead of a zero, e.g. "✓ Nothing to do" – in Ablago green always means "good" or "done". All numbers only count what you may see.
+??? info "More"
+    All tiles look the same; only the **number** is in the accent colour. If a tile is empty, a green tick appears instead of a zero, e.g. "✓ Nothing to do" – in Ablago green always means "good" or "done". All numbers only count what you may see.
 
-**The numbers update by themselves.** If you leave the home page open, it fetches new numbers, dates and recently opened folders as soon as something has changed in the Library – you don't need to reload the page. The same goes for the numbers next to *New post* and *To do* on the left. Changes by others appear after a few seconds (at most about half a minute), your own straight away. Ablago only asks while the tab is visible; this does not count as activity. The values change quietly in place, without announcements for screen readers; the list of recently opened folders does not reorder while the mouse pointer or the focus is on it.
+    **The numbers update by themselves.** If you leave the home page open, it fetches new numbers, dates and recently opened folders as soon as something has changed in the Library – you don't need to reload the page. The same goes for the numbers next to *New post* and *To do* on the left. Changes by others appear after a few seconds (at most about half a minute), your own straight away. Ablago only asks while the tab is visible; this does not count as activity. The values change quietly in place, without announcements for screen readers; the list of recently opened folders does not reorder while the mouse pointer or the focus is on it.
 
-Below them are the **recently opened** folders – the last five you opened and may still see. A click opens the folder on the right; the home page then moves to the middle like any list, so you can switch between the recently opened folders. **Start** on the left shows it at full width again. On the phone the tiles are listed one below the other, each a row with the number on the right. Above them, on the phone, is the large button **Photograph post** – it opens the camera directly ([Capturing post with your phone](post.md#post-erfassen-am-handy)).
+    Below them are the **recently opened** folders – the last five you opened and may still see. A click opens the folder on the right; the home page then moves to the middle like any list, so you can switch between the recently opened folders. **Start** on the left shows it at full width again. On the phone the tiles are listed one below the other, each a row with the number on the right. Above them, on the phone, is the large button **Photograph post** – it opens the camera directly ([Capturing post with your phone](post.md#post-erfassen-am-handy)).
 
-![Home page with an open folder](bilder/startseite-mappe.png)
+    ![Home page with an open folder](bilder/startseite-mappe.png)
 
-**To review.** If Ablago has assigned post, filled in fields or created a folder on its own – this only happens with the answer “Do everything, I check afterwards” –, a notice such as “Ablago has done 3 things on its own. To review ›” appears above the tiles. It leads to the list [To review](nachsehen.md) and disappears as soon as nothing is open any more.
+    **To review.** If Ablago has assigned post, filled in fields or created a folder on its own – this only happens with the answer “Do everything, I check afterwards” –, a notice such as “Ablago has done 3 things on its own. To review ›” appears above the tiles. It leads to the list [To review](nachsehen.md) and disappears as soon as nothing is open any more.
 
 ## Recently opened { #zuletzt-geoeffnet }
 

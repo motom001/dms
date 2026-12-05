@@ -2,7 +2,7 @@
 
 Alles, was in Ablago kommt oder hinausgeht, ist **Post**: ein eingescannter Brief, ein hochgeladenes PDF, eine verschickte E-Mail, ein Scan aus dem Eingangsordner, eine aus einem Postfach abgeholte E-Mail. Du musst also nicht erst die passende Mappe suchen und das richtige Register wählen: Leg das Dokument als Post ab und **ordne es zu**, wenn du Zeit hast.
 
-![Neue Post auf der Seite „Dokument übernehmen“](bilder/post-zuordnen.png)
+![So kommt Post in deine Mappen: fotografieren, ins Fenster ziehen, E-Mail weiterleiten oder scannen; in „Neue Post“ fragt Ablago „Wohin gehört das?“ – neue Mappe, vorhandene Mappe oder nur erledigen](grafiken/post.svg){ .grafik }
 
 ## Neue Post
 
@@ -19,15 +19,17 @@ Welcher Weg für Briefe auf Papier am besten passt, Handy oder Scanner, und welc
 
 ![Dateien ablegen](bilder/post-ablegen.png)
 
-**Gibt es eine Datei schon?** Bevor die Post entsteht, prüft Ablago jede Datei. Liegt eine schon in einer Mappe, die du sehen darfst, fragt es nach: je Datei steht, wo sie liegt (mit Link), und du hakst **trotzdem ablegen** an oder lässt sie weg. **Weiter** legt die Post mit den übrigen Dateien an, **Abbrechen** legt gar nichts an, ein Klick auf den Link bringt dich zur vorhandenen Mappe.
+??? info "Datei schon da? Betreff und Absender"
+    **Gibt es eine Datei schon?** Bevor die Post entsteht, prüft Ablago jede Datei. Liegt eine schon in einer Mappe, die du sehen darfst, fragt es nach: je Datei steht, wo sie liegt (mit Link), und du hakst **trotzdem ablegen** an oder lässt sie weg. **Weiter** legt die Post mit den übrigen Dateien an, **Abbrechen** legt gar nichts an, ein Klick auf den Link bringt dich zur vorhandenen Mappe.
 
-Den Betreff nimmt Ablago aus dem ersten Dateinamen; ändern kannst du ihn jederzeit. **Von** bleibt leer, bis du den Absender einträgst – du hast den Brief ja nur erfasst, nicht geschickt (wer erfasst hat, steht unter „Angelegt“ und in der Historie). In der Liste *Neue Post* steht dann „–“. Der Kanal heißt *Hochgeladen*. Dateien über 100 MB oder bei erreichter Speicherplatz-Grenze werden mit Grund gemeldet, die übrigen trotzdem abgelegt.
+    Den Betreff nimmt Ablago aus dem ersten Dateinamen; ändern kannst du ihn jederzeit. **Von** bleibt leer, bis du den Absender einträgst – du hast den Brief ja nur erfasst, nicht geschickt (wer erfasst hat, steht unter „Angelegt“ und in der Historie). In der Liste *Neue Post* steht dann „–“. Der Kanal heißt *Hochgeladen*. Dateien über 100 MB oder bei erreichter Speicherplatz-Grenze werden mit Grund gemeldet, die übrigen trotzdem abgelegt.
 
-**Auf einer geöffneten Mappe** mit Dokumentenregister teilt sich die Fläche: **In diese Mappe** legt die Dateien wie bisher ins Register (übernommen mit *Mappe speichern*), **Als neue Post** macht eine neue Post daraus.
+??? info "Auf einer geöffneten Mappe ablegen"
+    **Auf einer geöffneten Mappe** mit Dokumentenregister teilt sich die Fläche: **In diese Mappe** legt die Dateien wie bisher ins Register (übernommen mit *Mappe speichern*), **Als neue Post** macht eine neue Post daraus.
 
-![Zwei Ziele auf einer Mappe](bilder/post-ablegen-mappe.png)
+    ![Zwei Ziele auf einer Mappe](bilder/post-ablegen-mappe.png)
 
-Die Fläche erscheint nur beim Ziehen von Dateien, nicht bei Text oder Links, und nur, wenn du Post anlegen darfst. Mit Esc oder wenn du das Fenster verlässt, verschwindet sie. Im Wartungsmodus und solange Ablago nicht erreichbar ist, erscheint stattdessen ein kurzer Hinweis.
+    Die Fläche erscheint nur beim Ziehen von Dateien, nicht bei Text oder Links, und nur, wenn du Post anlegen darfst. Mit Esc oder wenn du das Fenster verlässt, verschwindet sie. Im Wartungsmodus und solange Ablago nicht erreichbar ist, erscheint stattdessen ein kurzer Hinweis.
 
 **+ Neu → Mappe …** legt eine neue, leere Mappe eines Mappentyps an, den du anlegen darfst.
 
@@ -40,11 +42,12 @@ Briefe fotografierst du am schnellsten mit **Post fotografieren** – als große
 3. **Fertig – als Post speichern**: Aus allen Seiten wird **ein PDF** und daraus **eine Post** mit dem Betreff „Post vom 01.11.2026, 20:52“ (statt „image“). Den Betreff änderst du später beim Zuordnen.
 4. **✓ Post gespeichert** – tippe **Nächsten Beleg fotografieren**, um gleich den nächsten Brief als eigene Post zu erfassen. **Jetzt zuordnen** öffnet die Post, **Fertig** zeigt, wie viele Belege du erfasst hast; sie liegen unter *Neue Post*.
 
-So erfasst du mehrere Briefe hintereinander, ohne eine Mappe zu öffnen – zuordnen kannst du später am Rechner oder über *Zu erledigen*. Schließt du die Kamera ohne Foto (oder triffst versehentlich die Mediathek), bleibt das Blatt offen: **Foto aufnehmen** oder **Foto aus der Mediathek wählen** – du fängst nicht von vorn an. Das Handy verkleinert jedes Foto vor dem Hochladen (längste Seite 2400 Pixel); das spart Zeit und Platz.
+??? info "Mehrere Briefe, Seite vergessen, zwei Posts zusammenlegen"
+    So erfasst du mehrere Briefe hintereinander, ohne eine Mappe zu öffnen – zuordnen kannst du später am Rechner oder über *Zu erledigen*. Schließt du die Kamera ohne Foto (oder triffst versehentlich die Mediathek), bleibt das Blatt offen: **Foto aufnehmen** oder **Foto aus der Mediathek wählen** – du fängst nicht von vorn an. Das Handy verkleinert jedes Foto vor dem Hochladen (längste Seite 2400 Pixel); das spart Zeit und Platz.
 
-**Seite vergessen?** In einer Post steht am Handy **Seite hinzufügen**: Die Kamera öffnet sich, und die neuen Seiten kommen **ans Ende des PDFs** dieser Post.
+    **Seite vergessen?** In einer Post steht am Handy **Seite hinzufügen**: Die Kamera öffnet sich, und die neuen Seiten kommen **ans Ende des PDFs** dieser Post.
 
-**Zwei Posts zusammenlegen:** Ist die Rückseite als eigene Post gelandet, öffne die Post mit der Vorderseite und tippe **Mit anderer Post zusammenlegen …** (auch am Rechner). Wähle die andere Post – ihre Seiten (PDFs und Fotos) kommen ans Ende des PDFs, die andere Post kommt in den Papierkorb. Dateien, die weder PDF noch Foto sind, lassen sich so nicht anhängen; solche Post ordnest du stattdessen zu.
+    **Zwei Posts zusammenlegen:** Ist die Rückseite als eigene Post gelandet, öffne die Post mit der Vorderseite und tippe **Mit anderer Post zusammenlegen …** (auch am Rechner). Wähle die andere Post – ihre Seiten (PDFs und Fotos) kommen ans Ende des PDFs, die andere Post kommt in den Papierkorb. Dateien, die weder PDF noch Foto sind, lassen sich so nicht anhängen; solche Post ordnest du stattdessen zu.
 
 ### Per E-Mail in Ablago { #per-e-mail-ins-dms }
 
@@ -52,11 +55,11 @@ Ist ein [Postfach](https://help.ablago.app/admin/aktuell/postfaecher/) eingerich
 
 ![E-Mail mit drei Anhängen als eine Post, ganz hinten die Original-E-Mail](bilder/post-email-anhaenge.png)
 
-#### Original-E-Mail { #original-e-mail }
+<span id="original-e-mail"></span>
+??? info "Original-E-Mail und Aufteilen"
+    Ganz hinten steht die Mail selbst als `.eml` (bei einer abgelegten Outlook-Mail als `.msg`) mit dem Kennzeichen **Original-E-Mail** – einmal je Post. Sie hängt als letzte [Anlage](dokumente.md#anlagen) am letzten Anhang und geht mit ihm mit, wenn du die Post zuordnest oder dieses Dokument übernimmst. Kam die Mail ohne Anhänge, ist sie selbst das Dokument der Post. Erkennung, Klassifizieren und KI lesen die Original-E-Mail nie – ihr Text steht ja schon an der Post. Soll sie woanders hin, machst du sie mit **Zum eigenen Dokument machen** frei oder hängst sie mit **Als Anlage an …** um. Beim [Übernehmen](#zuordnen), Herunterladen „mit Anlagen“ und beim [Versand](versenden.md) steht sie mit ihrem Kennzeichen in der Liste dessen, was mitgeht, und lässt sich dort mit einem Haken abwählen. Ob die Original-E-Mail mitkommt, ist am Postfach eingestellt (Standard: ja); bei einer Mail, die du selbst ablegst, kommt sie immer mit.
 
-Ganz hinten steht die Mail selbst als `.eml` (bei einer abgelegten Outlook-Mail als `.msg`) mit dem Kennzeichen **Original-E-Mail** – einmal je Post. Sie hängt als letzte [Anlage](dokumente.md#anlagen) am letzten Anhang und geht mit ihm mit, wenn du die Post zuordnest oder dieses Dokument übernimmst. Kam die Mail ohne Anhänge, ist sie selbst das Dokument der Post. Erkennung, Klassifizieren und KI lesen die Original-E-Mail nie – ihr Text steht ja schon an der Post. Soll sie woanders hin, machst du sie mit **Zum eigenen Dokument machen** frei oder hängst sie mit **Als Anlage an …** um. Beim [Übernehmen](#zuordnen), Herunterladen „mit Anlagen“ und beim [Versand](versenden.md) steht sie mit ihrem Kennzeichen in der Liste dessen, was mitgeht, und lässt sich dort mit einem Haken abwählen. Ob die Original-E-Mail mitkommt, ist am Postfach eingestellt (Standard: ja); bei einer Mail, die du selbst ablegst, kommt sie immer mit.
-
-**Aufteilen tust du selbst:** Ablago macht aus einer Mail nie von allein mehrere Posts – auch ein [Trennblatt](#sammelscan-teilen) gilt im Postfach nicht. Gehören die Anhänge zu verschiedenen Vorgängen, nimm **⋯ → Post ab hier teilen …** am ersten Dokument, das woandershin gehört (siehe [Post teilen ab einem Dokument](#post-ab-hier-teilen)); ein langes PDF teilst du über **⋯ → Seiten …** (siehe [Sammelscan teilen](#sammelscan-teilen)).
+    **Aufteilen tust du selbst:** Ablago macht aus einer Mail nie von allein mehrere Posts – auch ein [Trennblatt](#sammelscan-teilen) gilt im Postfach nicht. Gehören die Anhänge zu verschiedenen Vorgängen, nimm **⋯ → Post ab hier teilen …** am ersten Dokument, das woandershin gehört (siehe [Post teilen ab einem Dokument](#post-ab-hier-teilen)); ein langes PDF teilst du über **⋯ → Seiten …** (siehe [Sammelscan teilen](#sammelscan-teilen)).
 
 **Scan to E-Mail:** Viele Scanner und Multifunktionsgeräte schicken Scans per Mail. Trag die Adresse des Postfachs als Ziel ein – jeder Scan wird neue Post.
 
@@ -115,16 +118,17 @@ Den Umschalter bedienst du auch mit der Tastatur: Tab springt auf die gewählte 
 
 **Neue Mappe:** Unter **Mappentyp suchen …** stehen als **Vorschläge** die drei Mappentypen, die am besten passen – auch wenn Ablago sich nicht sicher ist. Ein Klick wählt einen, ein zweiter Klick wählt ihn wieder ab. Den besten wählt Ablago schon vor und sagt darunter, woran es ihn erkennt:
 
-- Der Name des Mappentyps steht als **Überschrift** im Dokument (etwa „Rechnung“ oben im Brief oder in der Betreffzeile) – auch in der Mehrzahl oder als gleichbedeutendes Wort, das in der Werkbank unter *Gleichbedeutende Wörter* eingetragen ist (etwa „Police“ für „Vertrag“). Steht kein Mappentyp als Überschrift da, zählt schwächer auch ein Name in einem zusammengesetzten Wort am Zeilenanfang („Geburtsurkunde“ für „Urkunde“) oder in einer kurzen Zeile („Ihr Freistellungsauftrag wurde angepasst“).
-- Eine **vorhandene Mappe** steht im Dokument, auf die dieser Mappentyp verweist – etwa die Vertragsnummer deines Wartungsvertrags auf einer Rechnung.
-- Mit einem **KI-Paket**, das eingerichtet ist: Begründung und ein Zitat aus dem Dokument.
-- Mit **KI lokal – Ähnlichkeit**: in welchen Mappentypen ähnliche Dokumente liegen, die du lesen darfst. Es zählt, wie ähnlich sie sind, nicht wie viele es gibt – viele mäßig ähnliche Kontoauszüge machen einen Versicherungsschein nicht zum Kontoauszug.
-- Der **Absender** ist bekannt: Seine Post lag bisher in diesem Mappentyp, etwa „Post von „Musterbank“ lag bisher 11-mal in diesem Mappentyp“. Lag sie in mehreren Typen, zählen alle, je nachdem wie oft. Es zählen nur Mappen, die du sehen darfst.
-- **Gelernt:** Du oder jemand aus deiner Familie hat bei Post dieses Absenders schon einmal einen anderen Mappentyp gewählt – „Gelernt aus einer Korrektur vom …“. Ebenso merkt sich Ablago bei Feldern, die du korrigierst oder vom Dokument holst, das Wort davor (etwa „Vertragskonto:“) und sucht beim nächsten Brief dieses Absenders dort zuerst; am Feld steht dann „gelernt aus einer Korrektur vom …“. Wird es zweimal in Folge nicht genommen, vergisst Ablago es von selbst; in der Werkbank sieht und löscht man alles unter *Gelerntes* ([mehr](https://help.ablago.app/admin/aktuell/texterkennung/#gelerntes)).
-- Ein **QR-Code oder Barcode** auf dem Dokument passt zu einem Feld des Mappentyps – etwa der Link zum Digitalen Untersuchungsbericht auf dem HU-Bericht: „Erkannt an QR-Code auf Seite 1“. Das geht, wenn ein Paket eingerichtet ist, das Codes liest (z. B. *Barcodes*), und zählt viel.
-- Viele Wörter aus **Woran man ihn erkennt** stehen im Dokument – oder das Dokument nennt sich in einer Überschrift selbst wie eine der Arten dort (etwa „Impfpass“ bei „Impfpass, Mutterpass oder Untersuchungsheft“). So schlägt Ablago einen Mappentyp auch vor, wenn es noch keine Mappe davon gibt – dann höchstens als *wahrscheinlich*.
+??? info "Woran Ablago den Mappentyp erkennt und wie sicher es ist"
+    - Der Name des Mappentyps steht als **Überschrift** im Dokument (etwa „Rechnung“ oben im Brief oder in der Betreffzeile) – auch in der Mehrzahl oder als gleichbedeutendes Wort, das in der Werkbank unter *Gleichbedeutende Wörter* eingetragen ist (etwa „Police“ für „Vertrag“). Steht kein Mappentyp als Überschrift da, zählt schwächer auch ein Name in einem zusammengesetzten Wort am Zeilenanfang („Geburtsurkunde“ für „Urkunde“) oder in einer kurzen Zeile („Ihr Freistellungsauftrag wurde angepasst“).
+    - Eine **vorhandene Mappe** steht im Dokument, auf die dieser Mappentyp verweist – etwa die Vertragsnummer deines Wartungsvertrags auf einer Rechnung.
+    - Mit einem **KI-Paket**, das eingerichtet ist: Begründung und ein Zitat aus dem Dokument.
+    - Mit **KI lokal – Ähnlichkeit**: in welchen Mappentypen ähnliche Dokumente liegen, die du lesen darfst. Es zählt, wie ähnlich sie sind, nicht wie viele es gibt – viele mäßig ähnliche Kontoauszüge machen einen Versicherungsschein nicht zum Kontoauszug.
+    - Der **Absender** ist bekannt: Seine Post lag bisher in diesem Mappentyp, etwa „Post von „Musterbank“ lag bisher 11-mal in diesem Mappentyp“. Lag sie in mehreren Typen, zählen alle, je nachdem wie oft. Es zählen nur Mappen, die du sehen darfst.
+    - **Gelernt:** Du oder jemand aus deiner Familie hat bei Post dieses Absenders schon einmal einen anderen Mappentyp gewählt – „Gelernt aus einer Korrektur vom …“. Ebenso merkt sich Ablago bei Feldern, die du korrigierst oder vom Dokument holst, das Wort davor (etwa „Vertragskonto:“) und sucht beim nächsten Brief dieses Absenders dort zuerst; am Feld steht dann „gelernt aus einer Korrektur vom …“. Wird es zweimal in Folge nicht genommen, vergisst Ablago es von selbst; in der Werkbank sieht und löscht man alles unter *Gelerntes* ([mehr](https://help.ablago.app/admin/aktuell/texterkennung/#gelerntes)).
+    - Ein **QR-Code oder Barcode** auf dem Dokument passt zu einem Feld des Mappentyps – etwa der Link zum Digitalen Untersuchungsbericht auf dem HU-Bericht: „Erkannt an QR-Code auf Seite 1“. Das geht, wenn ein Paket eingerichtet ist, das Codes liest (z. B. *Barcodes*), und zählt viel.
+    - Viele Wörter aus **Woran man ihn erkennt** stehen im Dokument – oder das Dokument nennt sich in einer Überschrift selbst wie eine der Arten dort (etwa „Impfpass“ bei „Impfpass, Mutterpass oder Untersuchungsheft“). So schlägt Ablago einen Mappentyp auch vor, wenn es noch keine Mappe davon gibt – dann höchstens als *wahrscheinlich*.
 
-Darunter klappst du **Wie sicher ist Ablago?** auf: Dort stehen die besten Mappentypen – und der, den du gewählt hast, falls er nicht dabei ist – mit *sicher*, *wahrscheinlich* oder *unsicher*; mit **Als Zahl zeigen** auch in Prozent, etwa „48 % – unter der Schwelle von 60 %“. Unter der Schwelle wählt Ablago keinen Typ vor. Je Typ steht, was dafür sprach und was fehlte, etwa „Kontoauszug steht nicht als Überschrift im Dokument“, „Kein bekanntes „Konto“ im Dokument gefunden (gesucht über IBAN)“ oder „Passt kaum zu „Woran man ihn erkennt““. Was dagegen spricht, **senkt die Sicherheit**: Fehlt die Überschrift, steht kein bekanntes Pflicht-Merkmal im Dokument (ein Kontoauszug ohne bekanntes Konto) oder passt *Woran man ihn erkennt* kaum, ist Ablago vorsichtiger – dann steht dort „Weil etwas dagegen spricht, ist Ablago hier vorsichtiger.“ Kommt mehreres zusammen, ist der Typ *unsicher*. Fehlt ein Pflicht-Merkmal oder gibt es noch keine Mappe dieses Typs, ist er nie *sicher*. Bei ähnlichen Dokumenten steht dabei, wie ähnlich sie sind („Sehr ähnlich zu 3 von 10 …“ oder „Nur entfernt ähnlich …“). So siehst du, warum ein Typ fehlt – und wer Ablago verwaltet, was am Mappentyp zu ergänzen ist. Diese Angaben stehen nur hier, nicht in einem Protokoll.
+    Darunter klappst du **Wie sicher ist Ablago?** auf: Dort stehen die besten Mappentypen – und der, den du gewählt hast, falls er nicht dabei ist – mit *sicher*, *wahrscheinlich* oder *unsicher*; mit **Als Zahl zeigen** auch in Prozent, etwa „48 % – unter der Schwelle von 60 %“. Unter der Schwelle wählt Ablago keinen Typ vor. Je Typ steht, was dafür sprach und was fehlte, etwa „Kontoauszug steht nicht als Überschrift im Dokument“, „Kein bekanntes „Konto“ im Dokument gefunden (gesucht über IBAN)“ oder „Passt kaum zu „Woran man ihn erkennt““. Was dagegen spricht, **senkt die Sicherheit**: Fehlt die Überschrift, steht kein bekanntes Pflicht-Merkmal im Dokument (ein Kontoauszug ohne bekanntes Konto) oder passt *Woran man ihn erkennt* kaum, ist Ablago vorsichtiger – dann steht dort „Weil etwas dagegen spricht, ist Ablago hier vorsichtiger.“ Kommt mehreres zusammen, ist der Typ *unsicher*. Fehlt ein Pflicht-Merkmal oder gibt es noch keine Mappe dieses Typs, ist er nie *sicher*. Bei ähnlichen Dokumenten steht dabei, wie ähnlich sie sind („Sehr ähnlich zu 3 von 10 …“ oder „Nur entfernt ähnlich …“). So siehst du, warum ein Typ fehlt – und wer Ablago verwaltet, was am Mappentyp zu ergänzen ist. Diese Angaben stehen nur hier, nicht in einem Protokoll.
 
 Passt keiner der Vorschläge, suchst du den Mappentyp im Suchfeld. Zur Wahl stehen nur Mappentypen, die man aus Post anlegen kann und in denen du Mappen anlegen darfst – nie Benutzer, Rollen oder Post. Ein anderer Typ tauscht die Mappe darunter aus.
 
@@ -143,28 +147,31 @@ Die Mappe ist schon vorausgefüllt: Datum, Betrag, Nummern und Verweise (z. B. d
 - **Feld wählen, dann klicken:** Klick in ein Feld und dann auf einen Rahmen – das Feld übernimmt den Wert.
 - **Markieren:** Hat das Dokument Text (ein PDF mit Text, Text aus der Texterkennung oder die Archivfassung einer E-Mail), markierst du Wörter mit der Maus. Das zuletzt gewählte Feld übernimmt sie; Datum und Betrag liest Ablago dabei richtig, z. B. „03.11.2026“ oder „1.284,20 €“. Leerzeichen, Zeilenumbrüche, Komma, Semikolon und Doppelpunkt am Anfang und Ende lässt Ablago weg, ebenso Klammern und Anführungszeichen ohne Gegenstück – aus „12,“ wird „12“. Ein Punkt am Ende bleibt bei Text („Hauptstr.“) und fällt nur bei Zahl, Datum, Betrag, PLZ und IBAN weg. Hat das Feld ein Muster (etwa für die Hausnummer), übernimmt Ablago nur den passenden Teil: aus „Nr. 12a,“ wird „12a“. Passt nichts, steht der Text wie markiert im Feld, und ein Hinweis sagt, dass er nicht zum Muster passt.
 
-Fehlt eine Mappe für ein Verweisfeld, wählst du in seiner Liste **+ … anlegen …** (findet sich nichts, steht darüber „Keine passende Mappe gefunden.“). Dann steht **in der rechten Spalte** das Formular der neuen Mappe, das Dokument bleibt in der Mitte zu sehen. Oben stehen Brotkrümel, etwa **Neue Post › Rechnung › Vertragspartner (neu)**, darunter der Kopf mit „Neue Mappe für „Aussteller“ in „Rechnung“. Nach dem Speichern geht es dorthin zurück.“ Was Ablago im Dokument erkannt hat – etwa Name, Anschrift und Kundennummer aus dem Briefkopf –, steht schon in den Feldern und ist mit **Vorschlag** markiert, bis du den Wert änderst. Ziehen, Anklicken und Markieren gehen in diese Mappe: Klick in eines ihrer Felder und dann aufs Dokument.
+??? info "Fehlt eine Mappe für ein Verweisfeld?"
+    Fehlt eine Mappe für ein Verweisfeld, wählst du in seiner Liste **+ … anlegen …** (findet sich nichts, steht darüber „Keine passende Mappe gefunden.“). Dann steht **in der rechten Spalte** das Formular der neuen Mappe, das Dokument bleibt in der Mitte zu sehen. Oben stehen Brotkrümel, etwa **Neue Post › Rechnung › Vertragspartner (neu)**, darunter der Kopf mit „Neue Mappe für „Aussteller“ in „Rechnung“. Nach dem Speichern geht es dorthin zurück.“ Was Ablago im Dokument erkannt hat – etwa Name, Anschrift und Kundennummer aus dem Briefkopf –, steht schon in den Feldern und ist mit **Vorschlag** markiert, bis du den Wert änderst. Ziehen, Anklicken und Markieren gehen in diese Mappe: Klick in eines ihrer Felder und dann aufs Dokument.
 
-- **Speichern und zurück zu „Rechnung“** legt die neue Mappe an, und du bist wieder bei der Rechnung: Im Feld steht die neue Mappe, daneben „„…“ angelegt und eingetragen.“ Die Rechnung selbst ist noch nicht gespeichert.
-- **Entwurf verwerfen** geht ohne Rückfrage eine Ebene zurück; das Feld bleibt leer.
-- Hat die neue Mappe selbst ein Verweisfeld, legst du dort genauso eine Mappe an – **höchstens drei Ebenen** (die Mappe aus der Post ist die erste). Auf der dritten steht in der Liste statt „+ … anlegen …“ der Grund: erst diese Mappe speichern, dann die weitere aus ihr heraus anlegen.
-- Ein Klick auf einen früheren Brotkrümel fragt erst nach, ob die Entwürfe darüber verworfen werden sollen (**Entwürfe verwerfen** oder **Weiter bearbeiten**) – nichts geht ohne Rückfrage verloren.
-- **Am Handy** steht oben „‹ Rechnung · Vertragspartner (neu)“ und rechts „Ebene 2 von 3“; „‹ Rechnung“ geht mit derselben Rückfrage zurück. Darunter wechselst du zwischen **Dokument** und der neuen Mappe; unten stehen fest **Entwurf verwerfen** und **Speichern und zurück**.
+    - **Speichern und zurück zu „Rechnung“** legt die neue Mappe an, und du bist wieder bei der Rechnung: Im Feld steht die neue Mappe, daneben „„…“ angelegt und eingetragen.“ Die Rechnung selbst ist noch nicht gespeichert.
+    - **Entwurf verwerfen** geht ohne Rückfrage eine Ebene zurück; das Feld bleibt leer.
+    - Hat die neue Mappe selbst ein Verweisfeld, legst du dort genauso eine Mappe an – **höchstens drei Ebenen** (die Mappe aus der Post ist die erste). Auf der dritten steht in der Liste statt „+ … anlegen …“ der Grund: erst diese Mappe speichern, dann die weitere aus ihr heraus anlegen.
+    - Ein Klick auf einen früheren Brotkrümel fragt erst nach, ob die Entwürfe darüber verworfen werden sollen (**Entwürfe verwerfen** oder **Weiter bearbeiten**) – nichts geht ohne Rückfrage verloren.
+    - **Am Handy** steht oben „‹ Rechnung · Vertragspartner (neu)“ und rechts „Ebene 2 von 3“; „‹ Rechnung“ geht mit derselben Rückfrage zurück. Darunter wechselst du zwischen **Dokument** und der neuen Mappe; unten stehen fest **Entwurf verwerfen** und **Speichern und zurück**.
 
-An anderen Stellen (etwa in einer neuen Mappe über **+ Neu**) öffnet **+ … anlegen** weiter das [Fenster für eine neue Mappe](mappen.md#auf-andere-mappen-verweisen).
+    An anderen Stellen (etwa in einer neuen Mappe über **+ Neu**) öffnet **+ … anlegen** weiter das [Fenster für eine neue Mappe](mappen.md#auf-andere-mappen-verweisen).
 
-**Bereich markieren:** Statt Feld für Feld zu markieren, ziehst du ein Rechteck um einen ganzen Block. Im Kopf des Dokuments, rechts neben dem Namen, schaltet **Bereich markieren** den Modus ein: Darunter steht, in welche Mappe Ablago schreibt, und der Zeiger wird zum Fadenkreuz. Zieh mit Maus, Stift oder Finger ein Rechteck – etwa um die Anschrift. Ablago trägt nur die passenden Felder der **gerade offenen Mappe** rechts ein (die Rechnung oder z. B. der neue Vertragspartner), markiert sie mit **Vorschlag** und sagt, was es erkannt hat: „Anschrift „Musterweg 1, 01234 Musterstadt“ erkannt – Straße, Hausnummer, PLZ, Ort als Vorschlag eingetragen. Bitte prüfen.“ Danach endet der Modus; **Rückgängig** stellt die Felder wie vorher wieder her. Esc beendet den Modus ohne Änderung, sehr kleine Rechtecke zählen nicht.
+??? info "Bereich markieren (Anschrift, Bankverbindung …)"
+    **Bereich markieren:** Statt Feld für Feld zu markieren, ziehst du ein Rechteck um einen ganzen Block. Im Kopf des Dokuments, rechts neben dem Namen, schaltet **Bereich markieren** den Modus ein: Darunter steht, in welche Mappe Ablago schreibt, und der Zeiger wird zum Fadenkreuz. Zieh mit Maus, Stift oder Finger ein Rechteck – etwa um die Anschrift. Ablago trägt nur die passenden Felder der **gerade offenen Mappe** rechts ein (die Rechnung oder z. B. der neue Vertragspartner), markiert sie mit **Vorschlag** und sagt, was es erkannt hat: „Anschrift „Musterweg 1, 01234 Musterstadt“ erkannt – Straße, Hausnummer, PLZ, Ort als Vorschlag eingetragen. Bitte prüfen.“ Danach endet der Modus; **Rückgängig** stellt die Felder wie vorher wieder her. Esc beendet den Modus ohne Änderung, sehr kleine Rechtecke zählen nicht.
 
-- Erkannt werden Anschriften (Straße mit Hausnummer wie „12a“ oder „12-14“, PLZ und Ort, davor Name oder Firma), Bankverbindungen (IBAN, BIC, Bank), Kontaktblöcke (Telefon, Fax, E-Mail) und Rechnungsköpfe (Rechnungs-, Kunden- und Vertragsnummer, Datum). Die kleine Rücksendezeile über der Anschrift („Firma · Straße · PLZ Ort“) nimmt Ablago nicht als Anschrift.
-- Findet Ablago im Rechteck nichts, steht dort „Im Bereich hat Ablago nichts erkannt …“ – zieh das Rechteck dann um den ganzen Block. Hat die Mappe keine passenden Felder, sagt Ablago auch das, etwa „… aber „Rechnung“ hat keine Felder für eine Anschrift.“
-- Die Werte säubert Ablago wie beim Markieren (Satzzeichen am Rand fallen weg). Gelesen wird nur der Text, den Ablago schon hat (Textebene des PDF oder Texterkennung) – nichts verlässt dein Ablago.
-- **Am Handy** markierst du im Reiter **Dokument**; danach springt die Ansicht zur Mappe mit dem Hinweis „Anschrift aus dem markierten Bereich eingetragen – bitte prüfen.“
+    - Erkannt werden Anschriften (Straße mit Hausnummer wie „12a“ oder „12-14“, PLZ und Ort, davor Name oder Firma), Bankverbindungen (IBAN, BIC, Bank), Kontaktblöcke (Telefon, Fax, E-Mail) und Rechnungsköpfe (Rechnungs-, Kunden- und Vertragsnummer, Datum). Die kleine Rücksendezeile über der Anschrift („Firma · Straße · PLZ Ort“) nimmt Ablago nicht als Anschrift.
+    - Findet Ablago im Rechteck nichts, steht dort „Im Bereich hat Ablago nichts erkannt …“ – zieh das Rechteck dann um den ganzen Block. Hat die Mappe keine passenden Felder, sagt Ablago auch das, etwa „… aber „Rechnung“ hat keine Felder für eine Anschrift.“
+    - Die Werte säubert Ablago wie beim Markieren (Satzzeichen am Rand fallen weg). Gelesen wird nur der Text, den Ablago schon hat (Textebene des PDF oder Texterkennung) – nichts verlässt dein Ablago.
+    - **Am Handy** markierst du im Reiter **Dokument**; danach springt die Ansicht zur Mappe mit dem Hinweis „Anschrift aus dem markierten Bereich eingetragen – bitte prüfen.“
 
-Unter einem **Verweisfeld** steht **Woran Ablago „…“ erkennt**, etwa „Vertragsnummer WV-1043“ oder „Kundennummer 100-4711 (über Vertragspartner)“ – Werte aus Feldern mit *Zum Wiederfinden nutzen*, mit Rahmen im Dokument. Findet Ablago mehrere passende Mappen, steht darunter **Auch gefunden: „…“ stattdessen nehmen**.
+??? info "Verweisfelder, doppelte Mappen, mehrere Dokumente"
+    Unter einem **Verweisfeld** steht **Woran Ablago „…“ erkennt**, etwa „Vertragsnummer WV-1043“ oder „Kundennummer 100-4711 (über Vertragspartner)“ – Werte aus Feldern mit *Zum Wiederfinden nutzen*, mit Rahmen im Dokument. Findet Ablago mehrere passende Mappen, steht darunter **Auch gefunden: „…“ stattdessen nehmen**.
 
-**Gibt es die Mappe schon?** Stehen alle Werte zum Wiederfinden einer vorhandenen Mappe des gewählten Typs im Dokument, etwa dieselbe Rechnungsnummer, warnt die Seite: „Rechnungsnummer R-2026-0815 gibt es schon: „…““. **Stattdessen dorthin legen** wechselt zu *Vorhandene Mappe* mit dieser Mappe; **Zu „…“ legen** legt die Post dann hinein.
+    **Gibt es die Mappe schon?** Stehen alle Werte zum Wiederfinden einer vorhandenen Mappe des gewählten Typs im Dokument, etwa dieselbe Rechnungsnummer, warnt die Seite: „Rechnungsnummer R-2026-0815 gibt es schon: „…““. **Stattdessen dorthin legen** wechselt zu *Vorhandene Mappe* mit dieser Mappe; **Zu „…“ legen** legt die Post dann hinein.
 
-**Mehrere Dokumente:** Was auf einmal abgelegt wurde, ist eine Post und wird **eine** Mappe; übergeordnete Mappen wie der Vertrag kommen als Verweis dazu. Passt ein Folgedokument erkennbar woandershin, steht davor „„…“ passt eher zu …“ mit **Ab hier abtrennen und als neue Post in „Neue Post“ legen**: Dieses und die folgenden Dokumente kommen als neue Post „… (abgetrennt)“ nach *Neue Post*; in der Historie beider steht, woher sie kommen.
+    **Mehrere Dokumente:** Was auf einmal abgelegt wurde, ist eine Post und wird **eine** Mappe; übergeordnete Mappen wie der Vertrag kommen als Verweis dazu. Passt ein Folgedokument erkennbar woandershin, steht davor „„…“ passt eher zu …“ mit **Ab hier abtrennen und als neue Post in „Neue Post“ legen**: Dieses und die folgenden Dokumente kommen als neue Post „… (abgetrennt)“ nach *Neue Post*; in der Historie beider steht, woher sie kommen.
 
 **Mappe anlegen** legt die Mappe an, und aus der Post wird die Mappe – siehe unten. Danach zeigt die Seite die nächste Post.
 
@@ -177,25 +184,26 @@ Legst du aus einer Post eine Mappe an – oder legst du sie in eine **vorhandene
 - Die Post selbst kommt in den [Papierkorb](ablage.md#papierkorb). Dort steht „Aufgelöst in *Rechnung* „…““ mit Link zur Mappe. **Wiederherstellen** gibt es für sie nicht – war die Mappe dabei neu, löschst du sie, um es rückgängig zu machen. Ist der Papierkorb ausgeschaltet, ist die leere Post gleich gelöscht.
 - Die Seite zeigt danach die **nächste Post** aus *Neue Post*, oben mit einem Link zur Mappe; die Zahl bei *Neue Post* ist um eins kleiner. Ist keine Post mehr da, öffnet sich die Mappe.
 
-Geht über die Schnittstelle (API) nur ein Teil der Dokumente mit, kommen die übrigen als **neue Post** nach *Neue Post* – Betreff mit „(abgetrennt)“, Datum, *Von* und *An* wie bisher, mit Verweis auf die Herkunft in ihrer Historie.
+??? info "Wann die Post stehen bleibt"
+    Geht über die Schnittstelle (API) nur ein Teil der Dokumente mit, kommen die übrigen als **neue Post** nach *Neue Post* – Betreff mit „(abgetrennt)“, Datum, *Von* und *An* wie bisher, mit Verweis auf die Herkunft in ihrer Historie.
 
-So bleibt es beim Zuordnen (die Post bleibt mit Stand *Zugeordnet* stehen und verweist auf die Mappe):
+    So bleibt es beim Zuordnen (die Post bleibt mit Stand *Zugeordnet* stehen und verweist auf die Mappe):
 
-- wenn du die Post **nicht löschen** darfst – dann sagt die Speicherleiste das schon vor dem Speichern: „Die Post darfst du nicht löschen: Sie bleibt stehen und wird dieser Mappe zugeordnet.“ Dasselbe gilt, wenn nur ein Teil der Dokumente mitgeht und du keine Post anlegen darfst; dann sagt es ein Hinweis nach dem Speichern;
-- beim [automatischen Zuordnen](#automatisch-zugeordnet) – sonst ginge **Rückgängig** nicht mehr;
-- bei versendeten E-Mails – sie bleiben als Nachweis, was verschickt wurde.
+    - wenn du die Post **nicht löschen** darfst – dann sagt die Speicherleiste das schon vor dem Speichern: „Die Post darfst du nicht löschen: Sie bleibt stehen und wird dieser Mappe zugeordnet.“ Dasselbe gilt, wenn nur ein Teil der Dokumente mitgeht und du keine Post anlegen darfst; dann sagt es ein Hinweis nach dem Speichern;
+    - beim [automatischen Zuordnen](#automatisch-zugeordnet) – sonst ginge **Rückgängig** nicht mehr;
+    - bei versendeten E-Mails – sie bleiben als Nachweis, was verschickt wurde.
 
-### Vorschläge beim Zuordnen
+<span id="vorschlage-beim-zuordnen"></span>
+??? info "Was Ablago im Brief sucht"
+    Sobald der Text einer Post da ist (aus der Texterkennung, der Textebene eines PDFs oder dem Text einer E-Mail), sucht Ablago darin – ohne KI und ohne Internet, nur mit Mustern und dem Abgleich mit deinen Mappen. Auf der Seite *Dokument übernehmen* fließt das in die Vorschläge der Mappe ein. In der Post selbst (**Als Post öffnen**) steht es im Kasten **Erkannt**:
 
-Sobald der Text einer Post da ist (aus der Texterkennung, der Textebene eines PDFs oder dem Text einer E-Mail), sucht Ablago darin – ohne KI und ohne Internet, nur mit Mustern und dem Abgleich mit deinen Mappen. Auf der Seite *Dokument übernehmen* fließt das in die Vorschläge der Mappe ein. In der Post selbst (**Als Post öffnen**) steht es im Kasten **Erkannt**:
+    - **Von:** der Absender – eine Organisation (oder Niederlassung, Person), deren Kundennummer, IBAN, E-Mail-Adresse, Internetseite, Telefonnummer oder Name im Brief steht – mit Begründung, z. B. „gefunden: Kundennummer 100-4711“. **Bei „Von“ eintragen** schreibt den Namen ins Feld *Von* der Post. Passt keine, aber der Briefkopf ist sicher erkennbar (z. B. die kleine Absenderzeile über dem Anschriftfeld), steht dort **Als neue Organisation anlegen** – mit Name und Anschrift vorbelegt.
+    - **Datum** des Schreibens (nicht Leistungszeitraum oder Fälligkeit) – **Als Datum der Post eintragen** übernimmt es.
+    - **Betrag** (der Gesamtbetrag) und **Nummern** wie Kunden-, Rechnungs- oder Vertragsnummer.
+    - **Ausgehend?** Steht deine eigene Organisation oder jemand aus deinem Haushalt in der Absenderzeile, ist es wohl eigene Post. Ablago sagt das nur – die Richtung der Post änderst du selbst, und solche Post ordnet Ablago nie automatisch zu. Als Absender schlägt Ablago deine eigene Organisation nie vor, auch wenn sie im Anschriftfeld steht.
+    - **Gutschrift:** Steht „Gutschrift“, „Erstattung“ oder „Rückzahlung“ auf dem Beleg, kommt der Betrag in der neuen Mappe mit Minus an – wo das Feld negative Beträge erlaubt.
 
-- **Von:** der Absender – eine Organisation (oder Niederlassung, Person), deren Kundennummer, IBAN, E-Mail-Adresse, Internetseite, Telefonnummer oder Name im Brief steht – mit Begründung, z. B. „gefunden: Kundennummer 100-4711“. **Bei „Von“ eintragen** schreibt den Namen ins Feld *Von* der Post. Passt keine, aber der Briefkopf ist sicher erkennbar (z. B. die kleine Absenderzeile über dem Anschriftfeld), steht dort **Als neue Organisation anlegen** – mit Name und Anschrift vorbelegt.
-- **Datum** des Schreibens (nicht Leistungszeitraum oder Fälligkeit) – **Als Datum der Post eintragen** übernimmt es.
-- **Betrag** (der Gesamtbetrag) und **Nummern** wie Kunden-, Rechnungs- oder Vertragsnummer.
-- **Ausgehend?** Steht deine eigene Organisation oder jemand aus deinem Haushalt in der Absenderzeile, ist es wohl eigene Post. Ablago sagt das nur – die Richtung der Post änderst du selbst, und solche Post ordnet Ablago nie automatisch zu. Als Absender schlägt Ablago deine eigene Organisation nie vor, auch wenn sie im Anschriftfeld steht.
-- **Gutschrift:** Steht „Gutschrift“, „Erstattung“ oder „Rückzahlung“ auf dem Beleg, kommt der Betrag in der neuen Mappe mit Minus an – wo das Feld negative Beträge erlaubt.
-
-Woran Ablago Absender und andere Mappen wiedererkennt, legt der Mappentyp fest: Felder, an denen „Zum Wiederfinden nutzen“ eingestellt ist (die Pakete *Basis* & Co. bringen das mit). Hast du gerade eine Organisation angelegt oder eine Kundennummer nachgetragen, klick im Kasten auf **Neu erkennen**. Vorgeschlagen werden nur Mappen, die du sehen darfst.
+    Woran Ablago Absender und andere Mappen wiedererkennt, legt der Mappentyp fest: Felder, an denen „Zum Wiederfinden nutzen“ eingestellt ist (die Pakete *Basis* & Co. bringen das mit). Hast du gerade eine Organisation angelegt oder eine Kundennummer nachgetragen, klick im Kasten auf **Neu erkennen**. Vorgeschlagen werden nur Mappen, die du sehen darfst.
 
 ### Automatisch zugeordnet
 
@@ -210,7 +218,7 @@ Warum zugeordnet wurde („Absender … eindeutig erkannt (Kundennummer 100-4711
 
 ### Ein Brief für mehrere Mappen { #kopie-in-der-post-behalten }
 
-Ablago legt jedes Dokument nur einmal ab. Gehört ein Brief zu **mehreren** Mappen, etwa zur Rechnung und zum Vertrag, legst du ihn in die eine und verweist von dort auf die andere – die Rechnung hat dafür ihr Feld *Vertrag*. Stehen in einer Post getrennte Themen (zwei Briefe in einem Scan), teilst du sie vorher mit [Post ab hier teilen](#post-ab-hier-teilen) bzw. **Ab hier abtrennen**. Eine Kopie in der Post (früher „Kopie in der Post behalten“) gibt es auf dieser Seite nicht mehr; nur über die [Schnittstelle](https://help.ablago.app/admin/aktuell/api/) lässt sich noch zuordnen, ohne die Post aufzulösen.
+Ablago legt jedes Dokument nur einmal ab. Gehört ein Brief zu **mehreren** Mappen, etwa zur Rechnung und zum Vertrag, legst du ihn in die eine und verweist von dort auf die andere – die Rechnung hat dafür ihr Feld *Vertrag*. Stehen in einer Post getrennte Themen (zwei Briefe in einem Scan), teilst du sie vorher mit [Post ab hier teilen](#post-ab-hier-teilen) bzw. **Ab hier abtrennen**. Eine Kopie in der Post zu behalten geht auf dieser Seite nicht; nur über die [Schnittstelle](https://help.ablago.app/admin/aktuell/api/) lässt sich zuordnen, ohne die Post aufzulösen.
 
 Unnötige Post löschst du wie jede Mappe.
 
@@ -223,13 +231,14 @@ Beidseitig gescannte Briefe haben oft leere Rückseiten. Ist das Paket **Leersei
 - **Doch behalten:** Die Seite ist doch nicht leer, etwa wegen einer Bleistiftnotiz? Dann bleibt sie.
 - **Auch weglassen:** Eine Seite, die das Paket nicht markiert hat, soll trotzdem weg – z. B. ein Deckblatt.
 
-Das gilt sofort, gelöscht wird aber noch nichts. Erst wenn du die Post in eine Mappe übernimmst, entsteht das Dokument dort **ohne** diese Seiten. Das ursprüngliche PDF bleibt als **frühere Version** am Dokument (wie bei [PDF bearbeiten](dokumente.md#pdf-bearbeiten)), in der Historie der Mappe steht „3 leere Seiten entfernt“, und Texterkennung, Archivfassung und Erkennung arbeiten mit der Fassung ohne Leerseiten. Nicht weggelassen wird:
+??? info "Was mit markierten Seiten passiert"
+    Das gilt sofort, gelöscht wird aber noch nichts. Erst wenn du die Post in eine Mappe übernimmst, entsteht das Dokument dort **ohne** diese Seiten. Das ursprüngliche PDF bleibt als **frühere Version** am Dokument (wie bei [PDF bearbeiten](dokumente.md#pdf-bearbeiten)), in der Historie der Mappe steht „3 leere Seiten entfernt“, und Texterkennung, Archivfassung und Erkennung arbeiten mit der Fassung ohne Leerseiten. Nicht weggelassen wird:
 
-- solange die Post Post bleibt – auch mit *Nur erledigen* bleibt alles, wie es ist;
-- beim [automatischen Zuordnen](#automatisch-zugeordnet) – da hat noch niemand hingesehen;
-- wenn alle Seiten markiert sind – ein Dokument fällt nie ganz weg.
+    - solange die Post Post bleibt – auch mit *Nur erledigen* bleibt alles, wie es ist;
+    - beim [automatischen Zuordnen](#automatisch-zugeordnet) – da hat noch niemand hingesehen;
+    - wenn alle Seiten markiert sind – ein Dokument fällt nie ganz weg.
 
-In der Post selbst (**Als Post öffnen**) steht dieselbe Leiste unter dem Dokument.
+    In der Post selbst (**Als Post öffnen**) steht dieselbe Leiste unter dem Dokument.
 
 ## Post teilen ab einem Dokument { #post-ab-hier-teilen }
 
@@ -244,11 +253,12 @@ Hast du mehrere Briefe auf einmal gescannt, kommen sie als **eine Post** mit ein
 3. Klicke bei der ersten Seite jedes weiteren Briefs auf **Teilen ab hier**. Leere Rückseiten kannst du gleich **löschen**, schiefe Seiten **drehen**.
 4. **Übernehmen** und die Rückfrage bestätigen.
 
-Mit dem Paket **Trennblatt** geht das von selbst: Ein Trennblatt zwischen den Briefen beginnt eine neue Post. Im [E-Mail-Postfach](#per-e-mail-ins-dms) gilt das nicht – eine Mail bleibt eine Post, auch wenn ein angehängtes PDF Trennblätter enthält. Mit einem zweiten Barcode für **Anlagen** (sobald das Paket ihn kennt) wird aus „Rechnung, Protokoll, Arbeiten, Teilebestellung“ ein Hauptdokument mit **Anlage 1, 2, 3** in derselben neuen Post – siehe [Anlagen](dokumente.md#anlagen).
+??? info "Trennblatt, neue Posts und Zusammenfügen"
+    Mit dem Paket **Trennblatt** geht das von selbst: Ein Trennblatt zwischen den Briefen beginnt eine neue Post. Im [E-Mail-Postfach](#per-e-mail-ins-dms) gilt das nicht – eine Mail bleibt eine Post, auch wenn ein angehängtes PDF Trennblätter enthält. Mit einem zweiten Barcode für **Anlagen** (sobald das Paket ihn kennt) wird aus „Rechnung, Protokoll, Arbeiten, Teilebestellung“ ein Hauptdokument mit **Anlage 1, 2, 3** in derselben neuen Post – siehe [Anlagen](dokumente.md#anlagen).
 
-Je Teil entsteht eine **neue Post** mit Stand *Neu*: Betreff „Sammelscan (Teil 1)“, „Sammelscan (Teil 2)“ …, Datum, „Von“ und „An“ wie bei der Ausgangspost. Jede kannst du dann wie gewohnt [zuordnen](#zuordnen). Die Ausgangspost behält das ganze PDF, ist *Erledigt* und verweist unter „Zugeordnet zu“ auf die neuen – nichts geht verloren. Oben steht ein Hinweis mit Links zu den neuen Posts.
+    Je Teil entsteht eine **neue Post** mit Stand *Neu*: Betreff „Sammelscan (Teil 1)“, „Sammelscan (Teil 2)“ …, Datum, „Von“ und „An“ wie bei der Ausgangspost. Jede kannst du dann wie gewohnt [zuordnen](#zuordnen). Die Ausgangspost behält das ganze PDF, ist *Erledigt* und verweist unter „Zugeordnet zu“ auf die neuen – nichts geht verloren. Oben steht ein Hinweis mit Links zu den neuen Posts.
 
-Umgekehrt geht es auch: Gehören zwei Posts zusammen (z. B. Vorder- und Rückseite einzeln gescannt), öffne die erste, wähle ihre PDFs und **Zusammenfügen** – siehe [PDF bearbeiten](dokumente.md#pdf-bearbeiten). Über die Schnittstelle (API) fügt ein Programm auch PDFs aus mehreren Posts zusammen; eine Post, die dadurch leer ist, wird erledigt.
+    Umgekehrt geht es auch: Gehören zwei Posts zusammen (z. B. Vorder- und Rückseite einzeln gescannt), öffne die erste, wähle ihre PDFs und **Zusammenfügen** – siehe [PDF bearbeiten](dokumente.md#pdf-bearbeiten). Über die Schnittstelle (API) fügt ein Programm auch PDFs aus mehreren Posts zusammen; eine Post, die dadurch leer ist, wird erledigt.
 
 ## Anlage ab hier { #anlage-ab-hier }
 
@@ -260,9 +270,10 @@ Steckt ein Brief samt Anlage in **einem** eingescannten PDF – etwa die Werksta
 
 ![Seitenansicht einer Post: ab Seite 3 beginnt Anlage 1](bilder/post-anlage-ab-hier.png)
 
-Es gelten dieselben Regeln wie beim [Sammelscan teilen](#sammelscan-teilen): Es entsteht eine **neue Post** mit dem Dokument (Seiten vor der ersten Anlage) und seinen Anlagen „<Name des Dokuments> – Anlage 1“, „– Anlage 2“ …; der Betreff bleibt. Die Ausgangspost behält das ganze PDF als frühere Fassung, ist *Erledigt* und verweist auf die neue; in der Historie beider steht, was geschah. Setzt du zusätzlich **Teilen ab hier**, gehören die Anlagen zum Teil davor. Das geht nur in einer Post, nur mit dem Recht *Bearbeiten* und nur an einem Hauptdokument – an einer Anlage selbst gibt es **Anlage ab hier** nicht. Rückgängig machst du es an der Anlage mit **Zum eigenen Dokument machen** (siehe [Anlagen](dokumente.md#anlagen)).
+??? info "Was dabei entsteht"
+    Es gelten dieselben Regeln wie beim [Sammelscan teilen](#sammelscan-teilen): Es entsteht eine **neue Post** mit dem Dokument (Seiten vor der ersten Anlage) und seinen Anlagen „<Name des Dokuments> – Anlage 1“, „– Anlage 2“ …; der Betreff bleibt. Die Ausgangspost behält das ganze PDF als frühere Fassung, ist *Erledigt* und verweist auf die neue; in der Historie beider steht, was geschah. Setzt du zusätzlich **Teilen ab hier**, gehören die Anlagen zum Teil davor. Das geht nur in einer Post, nur mit dem Recht *Bearbeiten* und nur an einem Hauptdokument – an einer Anlage selbst gibt es **Anlage ab hier** nicht. Rückgängig machst du es an der Anlage mit **Zum eigenen Dokument machen** (siehe [Anlagen](dokumente.md#anlagen)).
 
-**Hat das Dokument schon Anlagen** – etwa die Werkstattrechnung per E-Mail mit dem HU-Protokoll als Anlage 1, und Seite 4–5 der Rechnung sind die Teilebestellung –, geht **Anlage ab hier** genauso. Die bisherigen Anlagen **wandern mit**: In der neuen Post hängen sie am Dokument wie vorher, in ihrer Reihenfolge und mit ihren Namen (mit allen Fassungen und ihrem Text); die neuen folgen dahinter als Anlage 2, 3 … Die Rückfrage nennt, wie viele bisherige Anlagen mitkommen. Teilst du dabei zusätzlich mit **Teilen ab hier**, kommen die bisherigen Anlagen in den ersten Teil (die neue Post, die mit dem Anfang des Dokuments beginnt). In der Ausgangspost bleibt das ganze PDF ohne Anlagen zurück; die Historie beider Posts nennt die mitgewanderten Anlagen. Mehr als 99 Anlagen an einem Dokument gehen nicht – dann meldet Ablago das vorher, und es entsteht nichts. Eine mitgewanderte Anlage, die du lieber für sich hättest, machst du in der neuen Post mit **Zum eigenen Dokument machen** wieder selbstständig.
+    **Hat das Dokument schon Anlagen** – etwa die Werkstattrechnung per E-Mail mit dem HU-Protokoll als Anlage 1, und Seite 4–5 der Rechnung sind die Teilebestellung –, geht **Anlage ab hier** genauso. Die bisherigen Anlagen **wandern mit**: In der neuen Post hängen sie am Dokument wie vorher, in ihrer Reihenfolge und mit ihren Namen (mit allen Fassungen und ihrem Text); die neuen folgen dahinter als Anlage 2, 3 … Die Rückfrage nennt, wie viele bisherige Anlagen mitkommen. Teilst du dabei zusätzlich mit **Teilen ab hier**, kommen die bisherigen Anlagen in den ersten Teil (die neue Post, die mit dem Anfang des Dokuments beginnt). In der Ausgangspost bleibt das ganze PDF ohne Anlagen zurück; die Historie beider Posts nennt die mitgewanderten Anlagen. Mehr als 99 Anlagen an einem Dokument gehen nicht – dann meldet Ablago das vorher, und es entsteht nichts. Eine mitgewanderte Anlage, die du lieber für sich hättest, machst du in der neuen Post mit **Zum eigenen Dokument machen** wieder selbstständig.
 
 ## Versendete E-Mails
 

@@ -20,16 +20,17 @@ On the phone, instead of the list there is a button with the current view, e.g. 
 - **Recently used**: the last five views you opened (also on the computer);
 - then all views by group – one group per top-level view with sub-views (e.g. *Vehicles*, *House*), the rest under *More views*. You expand and collapse groups with a tap; the group of the current view is open. The number on the right says how many folders the view shows. The number after a group counts folders as well: all different folders in its views, each only once – even if it appears in several views (*Post* contains *Incoming*, for example). For a group with one top-level view this is the same number as after that view on the computer.
 
-**Hide views …** at the very bottom: remove the tick for views you rarely need. This only applies to you and only to this selection; the view itself remains for everyone, and you still find it via the search.
+??? info "More"
+    **Hide views …** at the very bottom: remove the tick for views you rarely need. This only applies to you and only to this selection; the view itself remains for everyone, and you still find it via the search.
 
-The list is also more compact on the phone: the header fits in one line; you search with the magnifier at the top of the header ([Search](#suchen)).
+    The list is also more compact on the phone: the header fits in one line; you search with the magnifier at the top of the header ([Search](#suchen)).
 
-- **Views can have sub-views.** An arrow ▸ in front shows this; a click on it expands or collapses them – also when a view inside is currently selected; the collapsed view is then marked as selected. Opening a sub-view expands its group. Your device remembers what is collapsed.
-- **A view with sub-views shows everything together:** *Finances*, for example, shows all open invoices *and* this year's payments.
-- **Some views filter:** *Open invoices* only shows invoices that are not yet paid. Ablago recalculates values like "today" or "yourself" every time it is opened – so a view *Notice within the next 12 months* is always up to date.
-- **If a view shows several folder types**, *Title* and *Folder type* are in front, and there is no button for creating. You then create new folders in the view of the individual folder type.
+    - **Views can have sub-views.** An arrow ▸ in front shows this; a click on it expands or collapses them – also when a view inside is currently selected; the collapsed view is then marked as selected. Opening a sub-view expands its group. Your device remembers what is collapsed.
+    - **A view with sub-views shows everything together:** *Finances*, for example, shows all open invoices *and* this year's payments.
+    - **Some views filter:** *Open invoices* only shows invoices that are not yet paid. Ablago recalculates values like "today" or "yourself" every time it is opened – so a view *Notice within the next 12 months* is always up to date.
+    - **If a view shows several folder types**, *Title* and *Folder type* are in front, and there is no button for creating. You then create new folders in the view of the individual folder type.
 
-Which views exist is set by whoever administers Ablago. If you'd like one, let them know.
+    Which views exist is set by whoever administers Ablago. If you'd like one, let them know.
 
 ## The list {#die-liste}
 
@@ -48,19 +49,21 @@ What the list looks like depends on its width:
 - **Narrow:** every folder is a compact entry – the first detail in bold, two more below it. If the view shows different folder types, the type is shown small below the title.
 - **Wide:** the list becomes a **table** with one column per detail. The *Folder type* column only appears if the list contains different folder types.
 
-Simply drag the list wider at the handle between list and folder, or collapse the folder with a short click on the handle. When collapsed, a narrow bar with the folder's title remains on the right; a click on it brings it back (see [Adjusting columns](erste-schritte.md#spalten-anpassen)).
+??? info "More"
+    Simply drag the list wider at the handle between list and folder, or collapse the folder with a short click on the handle. When collapsed, a narrow bar with the folder's title remains on the right; a click on it brings it back (see [Adjusting columns](erste-schritte.md#spalten-anpassen)).
 
-![Wide list as a table](bilder/tabelle.png)
+    ![Wide list as a table](bilder/tabelle.png)
 
-Which details appear as columns is set by whoever administers Ablago – per folder type, and a view can show its own selection (e.g. a short list).
+    Which details appear as columns is set by whoever administers Ablago – per folder type, and a view can show its own selection (e.g. a short list).
 
 ### Sorting { #sortieren }
 
 In the table, a click on a column heading sorts by this column, a second click reverses the order; an arrow in the column heading shows what is sorted by and in which direction. Empty values are always at the end.
 
-Ablago remembers your sorting per view – on all devices. If the list is sorted differently, this is shown next to the number of folders; **Sort by title again** beside it restores the default – also in the narrow list, which has no column headings.
+??? info "More"
+    Ablago remembers your sorting per view – on all devices. If the list is sorted differently, this is shown next to the number of folders; **Sort by title again** beside it restores the default – also in the narrow list, which has no column headings.
 
-Links and long texts can't be sorted by; these columns have no arrow.
+    Links and long texts can't be sorted by; these columns have no arrow.
 
 ## Search { #suchen }
 
@@ -75,15 +78,16 @@ You search in the **search box at the top, in the header**. It is in the same pl
 
 When a view is open, such as *Contracts*, the box at the top shows the scope as a chip **in: Contracts ×**, and it says "Search Contracts …". What you type **filters the list in the middle straight away**. The search finds folders whose **title or details** contain the text entered – upper and lower case don't matter, and neither do umlauts and hyphens: "Gebuhr" finds "Gebühr", "Strasse" finds "Straße", "Kfzversicherung" finds "Kfz-Versicherung".
 
-Above the list it says how many hits there are. If the box is empty, you see all folders again.
+??? info "More"
+    Above the list it says how many hits there are. If the box is empty, you see all folders again.
 
-- **×** on the chip or **Backspace** in the empty box removes the scope: the box then searches everything again, the list shows everything, and **Enter** leads to the advanced search.
-- **Search in ▾** on the right of the box sets what is searched: **Titles and fields** (always), **Text of documents** and **Notes**. Ablago remembers the two ticks for you. Below them, **More filters …** leads to the advanced search with the view's folder type already chosen.
-- If you change the view, the box starts empty.
+    - **×** on the chip or **Backspace** in the empty box removes the scope: the box then searches everything again, the list shows everything, and **Enter** leads to the advanced search.
+    - **Search in ▾** on the right of the box sets what is searched: **Titles and fields** (always), **Text of documents** and **Notes**. Ablago remembers the two ticks for you. Below them, **More filters …** leads to the advanced search with the view's folder type already chosen.
+    - If you change the view, the box starts empty.
 
-**On the phone** there is only a magnifier at the top. Tapping it opens the box across the full width of the header, with the chip and **Search in**; **×** on the right closes it again.
+    **On the phone** there is only a magnifier at the top. Tapping it opens the box across the full width of the header, with the chip and **Search in**; **×** on the right closes it again.
 
-[Parts of a folder](mappen.md#teile) – such as invoice items – are not in the list themselves: if the term is in a part, you find the parent folder with "found in …", provided you may see both.
+    [Parts of a folder](mappen.md#teile) – such as invoice items – are not in the list themselves: if the term is in a part, you find the parent folder with "found in …", provided you may see both.
 
 ### Searching in the text of documents {#im-text-der-dokumente-suchen}
 
@@ -91,17 +95,19 @@ If you tick **Text of documents** under **Search in ▾**, Ablago also searches 
 
 ![Full-text search: hit in a document](bilder/volltext-suche.png)
 
-The full-text search understands word forms in the document's language: "invoices" also finds "invoice", in a German letter "Rechnungen" also "Rechnung" – Ablago recognises the language itself with text recognition. Several words must all occur. It also finds a term **as part of a word**: "oven" finds "ovenproof" and "microwave oven" – without you having to enter an asterisk or similar. This applies to terms of three letters or more.
+??? info "More"
+    The full-text search understands word forms in the document's language: "invoices" also finds "invoice", in a German letter "Rechnungen" also "Rechnung" – Ablago recognises the language itself with text recognition. Several words must all occur. It also finds a term **as part of a word**: "oven" finds "ovenproof" and "microwave oven" – without you having to enter an asterisk or similar. This applies to terms of three letters or more.
 
-With quotation marks you only search for **whole words** or an exact phrase, e.g. `"oven"` or `"Musterstadt public utilities"`; a minus excludes a word, e.g. `electricity -gas`.
+    With quotation marks you only search for **whole words** or an exact phrase, e.g. `"oven"` or `"Musterstadt public utilities"`; a minus excludes a word, e.g. `electricity -gas`.
 
 ### Typos and other words {#tippfehler-und-andere-worter}
 
 If the search finds **nothing**, it continues with similarly spelled words from your Library – "washing machien" then finds the washing machine. Above the hits there is a notice about this, plus **Did you mean "washing machine"?** – a click searches for exactly this word. If there are exact hits, you only see those. If the administration has set it up, the search also suggests **Did you mean …?** when there are hits but a similar spelling finds more – with the number, e.g. “Did you mean “washing machine”? That finds 12 folders.”; the hits stay the exact ones.
 
-It also finds **names that sound alike** this way: searching for “Meier” also finds “Mayer”, “Maier” and “Meyer” – handy if you only know a name from hearing it. These hits come after the similarly spelled ones.
+??? info "More"
+    It also finds **names that sound alike** this way: searching for “Meier” also finds “Mayer”, “Maier” and “Meyer” – handy if you only know a name from hearing it. These hits come after the similarly spelled ones.
 
-If whoever administers Ablago has set up **synonyms** (e.g. *car, auto, vehicle* – some packages bring such lists), searching for one word also finds the others. With quotation marks or a minus, on the other hand, you search for exactly what you entered.
+    If whoever administers Ablago has set up **synonyms** (e.g. *car, auto, vehicle* – some packages bring such lists), searching for one word also finds the others. With quotation marks or a minus, on the other hand, you search for exactly what you entered.
 
 ### Searching in notes {#in-notizen-suchen}
 
@@ -152,13 +158,14 @@ After **Search**, the form collapses. Above the hits there is then the **summary
 
 ![Advanced search: summary and hits](bilder/erweiterte-suche-treffer.png)
 
-**On the phone** the form is a separate step: first you set the conditions, after **Search** you see the hits. With **Filter** you return to the form – your entries are kept.
+??? info "More"
+    **On the phone** the form is a separate step: first you set the conditions, after **Search** you see the hits. With **Filter** you return to the form – your entries are kept.
 
-The search is in the browser's **address**: back and forward work, you can save it as a bookmark or pass on the link. Whoever opens the link only sees the folders they may read.
+    The search is in the browser's **address**: back and forward work, you can save it as a bookmark or pass on the link. Whoever opens the link only sees the folders they may read.
 
-On the phone, the form comes first, after **Search** the list of hits; with **← Change search** you return to the form with your entries.
+    On the phone, the form comes first, after **Search** the list of hits; with **← Change search** you return to the form with your entries.
 
-If a package such as **AI local – similarity** is installed and the full text also applies to documents, without further conditions **"Similar results"** appear below the hits as well: folders that don't contain your term but whose document matches it – "invoice for the heating" thus also finds "gas boiler service". They carry the label **similar**; below them is the matching document. More under [Similar documents](dokumente.md#aehnliche-dokumente).
+    If a package such as **AI local – similarity** is installed and the full text also applies to documents, without further conditions **"Similar results"** appear below the hits as well: folders that don't contain your term but whose document matches it – "invoice for the heating" thus also finds "gas boiler service". They carry the label **similar**; below them is the matching document. More under [Similar documents](dokumente.md#aehnliche-dokumente).
 
 ## Selecting several folders { #mehrere-mappen-auswahlen }
 
@@ -204,13 +211,14 @@ You mark folders you need often with the **star** – at the top right of the fo
 
 A star also means: **tell me when something happens here.** If someone else changes one of your favourites – fields, documents, notes, tabs or tasks –, you get **one** notification of the kind **Changed** under [To do](eingang.md), such as "3 changes by Anna and Paul since 01.11.". Further changes only count up as long as you haven't seen them. As soon as you open the folder (or click **Done** on the notification), it's gone; the next change brings a new one. Your own changes never notify you.
 
-- **Highlighting:** in all lists, a **dot** appears in front of the title of favourites and of folders you created yourself if others have changed them since you last opened them – like "unread" in your email program. Your own folders are only highlighted; you only get a notification for them if they are also favourites. Above the list it then says "2 changed" with the button **All seen**.
-- **Muting:** in the view *Favourites*, below each entry, there is **Notify on changes**. Switch it off for folders you need often but which change constantly – the star stays. If the switch is missing, whoever administers Ablago has switched off the notification for your role; your setting stays saved.
-- **Mentioned:** if someone mentions one of your favourites with **@** in a note or a formatted field, you hear about it – by default in the daily summary, alternatively right away as a task or never (see [Mentioning folders](zusammenarbeit.md#mappen-erwahnen)). So favourites mean: *this interests me.* The hint on the star says so too.
-- **Switching off completely:** under My account → [Notifications](profil.md#benachrichtigungen) – notification and highlighting separately.
-- Only those who may read the folder are notified; the notification reveals nothing you may not see. If someone has retrieved an [access copy](https://help.ablago.app/admin/aktuell/en/datenschutz/) for a person whose folder is your favourite, you get a separate notification *Access request* about it – likewise only as long as the notification for this favourite is on.
+??? info "More"
+    - **Highlighting:** in all lists, a **dot** appears in front of the title of favourites and of folders you created yourself if others have changed them since you last opened them – like "unread" in your email program. Your own folders are only highlighted; you only get a notification for them if they are also favourites. Above the list it then says "2 changed" with the button **All seen**.
+    - **Muting:** in the view *Favourites*, below each entry, there is **Notify on changes**. Switch it off for folders you need often but which change constantly – the star stays. If the switch is missing, whoever administers Ablago has switched off the notification for your role; your setting stays saved.
+    - **Mentioned:** if someone mentions one of your favourites with **@** in a note or a formatted field, you hear about it – by default in the daily summary, alternatively right away as a task or never (see [Mentioning folders](zusammenarbeit.md#mappen-erwahnen)). So favourites mean: *this interests me.* The hint on the star says so too.
+    - **Switching off completely:** under My account → [Notifications](profil.md#benachrichtigungen) – notification and highlighting separately.
+    - Only those who may read the folder are notified; the notification reveals nothing you may not see. If someone has retrieved an [access copy](https://help.ablago.app/admin/aktuell/en/datenschutz/) for a person whose folder is your favourite, you get a separate notification *Access request* about it – likewise only as long as the notification for this favourite is on.
 
-![Favourites: changed folder with a dot, switch per favourite](bilder/favoriten-geaendert.png){ loading=lazy }
+    ![Favourites: changed folder with a dot, switch per favourite](bilder/favoriten-geaendert.png){ loading=lazy }
 
 ## Opening a folder {#eine-mappe-offnen}
 
@@ -222,14 +230,15 @@ Deleted folders and individually deleted documents go into the **Bin** below "To
 
 ![Bin](bilder/papierkorb.png)
 
-- **Restore** brings a folder back into its view. If another folder has meanwhile got the same unique value (e.g. the same invoice number), it lands under [To do](eingang.md); there you see what to change.
-- **Documents:** *Restore* puts a document with all versions back into the same tab of the same folder – for this you must be allowed to edit the folder. If the folder itself is in the bin, restore the folder first. If a folder is deleted permanently, its individually deleted documents go too.
-- **Deleted with linked folders** ([how it works](mappen.md#mit-verknupften-mappen-loschen)): these folders carry the note *with … linked* or *linked*. If you open one of them, **Restore all** brings back the whole operation – including the links that were removed from other folders in the process. **Restore only this one** brings back only that one folder.
-- **Post turned into a folder** ([how it works](post.md#post-auflosen)): a post that became a new folder shows "Turned into *Invoice* “…”", with a link to the folder when you open the post. Its documents and history are there; this post can’t be restored. To undo it, delete the new folder.
-- **Delete permanently** removes it forever, **Empty bin** all at once – folders and documents.
-- **Search and filter:** above the list you search by title or file name and filter by *Kind* (folders or documents), *Folder type* and when deleted (*today*, *in the last 7 days* …).
-- **Several at once:** tick the entries or **Select all** (selects everything currently shown). **Restore (n)** and **Delete for good (n)** then apply to all selected ones, one after the other; whatever didn't work stays selected and is listed with the reason above.
-- After a period set by whoever administers Ablago (usually 30 days), Ablago permanently deletes deleted folders by itself. How long is shown above the list.
-- Under My account you can set that your bin is **emptied on sign-out**.
+??? info "More"
+    - **Restore** brings a folder back into its view. If another folder has meanwhile got the same unique value (e.g. the same invoice number), it lands under [To do](eingang.md); there you see what to change.
+    - **Documents:** *Restore* puts a document with all versions back into the same tab of the same folder – for this you must be allowed to edit the folder. If the folder itself is in the bin, restore the folder first. If a folder is deleted permanently, its individually deleted documents go too.
+    - **Deleted with linked folders** ([how it works](mappen.md#mit-verknupften-mappen-loschen)): these folders carry the note *with … linked* or *linked*. If you open one of them, **Restore all** brings back the whole operation – including the links that were removed from other folders in the process. **Restore only this one** brings back only that one folder.
+    - **Post turned into a folder** ([how it works](post.md#post-auflosen)): a post that became a new folder shows "Turned into *Invoice* “…”", with a link to the folder when you open the post. Its documents and history are there; this post can’t be restored. To undo it, delete the new folder.
+    - **Delete permanently** removes it forever, **Empty bin** all at once – folders and documents.
+    - **Search and filter:** above the list you search by title or file name and filter by *Kind* (folders or documents), *Folder type* and when deleted (*today*, *in the last 7 days* …).
+    - **Several at once:** tick the entries or **Select all** (selects everything currently shown). **Restore (n)** and **Delete for good (n)** then apply to all selected ones, one after the other; whatever didn't work stays selected and is listed with the reason above.
+    - After a period set by whoever administers Ablago (usually 30 days), Ablago permanently deletes deleted folders by itself. How long is shown above the list.
+    - Under My account you can set that your bin is **emptied on sign-out**.
 
-If the bin is switched off, it is missing on the left, and deleting is permanent immediately.
+    If the bin is switched off, it is missing on the left, and deleting is permanent immediately.

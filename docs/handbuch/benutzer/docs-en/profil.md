@@ -22,9 +22,10 @@ At the top of *My account*, **‹ Back to the library** takes you back on every 
 
 The window **About Ablago** shows what Ablago is, which **version** is currently running and under which **licence** it is published: the Apache License 2.0 – Ablago is free software; you may use, change and pass it on free of charge. The link **Source code** leads to the source code of exactly this version on GitHub. There are also links to this manual, to "New in this version" and the release notes and – voluntarily – to the page "Who uses Ablago?", where you can tell how you use Ablago.
 
-You can close the window with **Close**, with the Esc key or with a click next to it.
+??? info "More"
+    You can close the window with **Close**, with the Esc key or with a click next to it.
 
-![About Ablago](bilder/ueber-dms.png){ loading=lazy }
+    ![About Ablago](bilder/ueber-dms.png){ loading=lazy }
 
 ## My account { #profil }
 
@@ -65,48 +66,50 @@ Under **Account → My permissions** it says what you may do per folder type: **
 
 With a **passkey** you sign in without a password: your phone or computer asks for your fingerprint, face or its PIN, and you are in. A passkey belongs to exactly this address of Ablago – a fake site that merely looks like it cannot use it. That makes it better protection than any password.
 
-**Add a passkey**
+??? info "More"
+    **Add a passkey**
 
-1. Under **My account → Security → Passkeys**, tap **Add a passkey**.
-2. Give it a name you will recognise later – Ablago suggests the kind of device, e.g. "My iPhone".
-3. Tap **Continue** and confirm on the device (fingerprint, face or PIN). With a security key, plug it in and touch it.
+    1. Under **My account → Security → Passkeys**, tap **Add a passkey**.
+    2. Give it a name you will recognise later – Ablago suggests the kind of device, e.g. "My iPhone".
+    3. Tap **Continue** and confirm on the device (fingerprint, face or PIN). With a security key, plug it in and touch it.
 
-If you signed in more than ten minutes ago, Ablago first asks again for your password (and code) or an existing passkey. You get an email for every new passkey.
+    If you signed in more than ten minutes ago, Ablago first asks again for your password (and code) or an existing passkey. You get an email for every new passkey.
 
-You can have **several** passkeys, for example one on your phone, one on your laptop and a security key as a spare. Many phones and password managers also copy a passkey to your other devices; the list then says *on several devices*.
+    You can have **several** passkeys, for example one on your phone, one on your laptop and a security key as a spare. Many phones and password managers also copy a passkey to your other devices; the list then says *on several devices*.
 
-**Sign in**
+    **Sign in**
 
-On the sign-in page, tap **Sign in with a passkey** and confirm on the device – without email address and password. Password (and the code from the app, if set up) still work; they are your fallback when the device is not at hand.
+    On the sign-in page, tap **Sign in with a passkey** and confirm on the device – without email address and password. Password (and the code from the app, if set up) still work; they are your fallback when the device is not at hand.
 
-If you have set up [two-factor sign-in](#zwei-faktor-anmeldung), you can also **Confirm with a passkey** after the password instead of entering the code. If a passkey is required for your role, it is always needed after the password. Anyone who administers Ablago can also use the passkey instead of password and code to sign in again when [administering](#ablago-verwalten) and before sensitive actions.
+    If you have set up [two-factor sign-in](#zwei-faktor-anmeldung), you can also **Confirm with a passkey** after the password instead of entering the code. If a passkey is required for your role, it is always needed after the password. Anyone who administers Ablago can also use the passkey instead of password and code to sign in again when [administering](#ablago-verwalten) and before sensitive actions.
 
-**Rename and remove**
+    **Rename and remove**
 
-The list shows each passkey's name, when you added it and when you last used it. **Rename** changes the name. **Remove** takes effect immediately; if you signed in more than ten minutes ago, Ablago first asks again for your password (and code) or a passkey. The passkey stays stored on the device itself – delete it there in the settings.
+    The list shows each passkey's name, when you added it and when you last used it. **Rename** changes the name. **Remove** takes effect immediately; if you signed in more than ten minutes ago, Ablago first asks again for your password (and code) or a passkey. The passkey stays stored on the device itself – delete it there in the settings.
 
-**Lost a device?** Sign in with your password and remove that device's passkey. If you cannot get in at all, someone who administers Ablago resets your passkeys.
+    **Lost a device?** Sign in with your password and remove that device's passkey. If you cannot get in at all, someone who administers Ablago resets your passkeys.
 
-!!! note "Only over HTTPS"
-    Passkeys only work when Ablago can be reached over **HTTPS** (for example `https://ablago.example.org`). If you open Ablago at an address without `https://`, the button is replaced by the notice "Passkeys work as soon as Ablago can be reached over HTTPS". If Ablago gets a new address (a different name), existing passkeys no longer fit: Ablago shows this in the list, you sign in with your password and add a new one.
+    !!! note "Only over HTTPS"
+        Passkeys only work when Ablago can be reached over **HTTPS** (for example `https://ablago.example.org`). If you open Ablago at an address without `https://`, the button is replaced by the notice "Passkeys work as soon as Ablago can be reached over HTTPS". If Ablago gets a new address (a different name), existing passkeys no longer fit: Ablago shows this in the list, you sign in with your password and add a new one.
 
 #### Two-factor sign-in {#zwei-faktor-anmeldung}
 
 With two-factor sign-in, Ablago asks after the password additionally for a six-digit code that an app on your phone generates anew every 30 seconds. Anyone who only knows your password can't get in then.
 
-1. Under **My account → Security → Two-factor sign-in** (click your name at the top right), click **Set up**.
-2. Scan the QR code in an authenticator app (e.g. Google Authenticator, Microsoft Authenticator, Aegis, 2FAS, Bitwarden or the Passwords app on the iPhone). If that doesn't work, type in the key below it.
-3. Enter the code from the app and **Confirm**.
-4. You receive **ten recovery codes**. Save or print them and keep them separate from your phone – they are only shown this one time.
+??? info "More"
+    1. Under **My account → Security → Two-factor sign-in** (click your name at the top right), click **Set up**.
+    2. Scan the QR code in an authenticator app (e.g. Google Authenticator, Microsoft Authenticator, Aegis, 2FAS, Bitwarden or the Passwords app on the iPhone). If that doesn't work, type in the key below it.
+    3. Enter the code from the app and **Confirm**.
+    4. You receive **ten recovery codes**. Save or print them and keep them separate from your phone – they are only shown this one time.
 
-If you signed in more than ten minutes ago, Ablago asks once more for your password (and code) or a [passkey](#passkeys) before setting up. Afterwards you get an email. You connect a new phone with **Connect a new app** in the same way: as soon as you confirm the new app's code, the previous app is no longer valid and you get new recovery codes.
+    If you signed in more than ten minutes ago, Ablago asks once more for your password (and code) or a [passkey](#passkeys) before setting up. Afterwards you get an email. You connect a new phone with **Connect a new app** in the same way: as soon as you confirm the new app's code, the previous app is no longer valid and you get new recovery codes.
 
-From now on you sign in with password **and** code – or, if you have a [passkey](#passkeys), with the passkey alone. If your phone isn't at hand, click **Use recovery code** when signing in; each code only works once. When they run low, **New recovery codes** creates fresh ones (the old ones then no longer work). **Switch off** switches two-factor sign-in off again; you confirm both with your password, and before switching off Ablago also asks once more.
+    From now on you sign in with password **and** code – or, if you have a [passkey](#passkeys), with the passkey alone. If your phone isn't at hand, click **Use recovery code** when signing in; each code only works once. When they run low, **New recovery codes** creates fresh ones (the old ones then no longer work). **Switch off** switches two-factor sign-in off again; you confirm both with your password, and before switching off Ablago also asks once more.
 
-A link to reset the password also asks for the code afterwards. Lost your phone and no codes left? Then whoever administers Ablago resets two-factor sign-in for your user.
+    A link to reset the password also asks for the code afterwards. Lost your phone and no codes left? Then whoever administers Ablago resets two-factor sign-in for your user.
 
-!!! note "Required"
-    Whoever administers Ablago can require it – separately for everyone who may administer Ablago and for everyone else. Then you set it up after signing in before you can continue, and you can't switch it off yourself. A [passkey](#passkeys) fulfils the requirement as well: instead of the app you can add a passkey; it is then needed as a second step when signing in with a password. With a passkey you may switch off the code app again – but you can only remove the last passkey once there is a new one or the code app is set up.
+    !!! note "Required"
+        Whoever administers Ablago can require it – separately for everyone who may administer Ablago and for everyone else. Then you set it up after signing in before you can continue, and you can't switch it off yourself. A [passkey](#passkeys) fulfils the requirement as well: instead of the app you can add a passkey; it is then needed as a second step when signing in with a password. With a passkey you may switch off the code app again – but you can only remove the last passkey once there is a new one or the code app is set up.
 
 ### Appearance { #darstellung }
 
@@ -124,14 +127,15 @@ A link to reset the password also asks for the code afterwards. Lost your phone 
 
 <span id="benachrichtigungen-und-ablage"></span>
 
-- **Daily summary** – folders with open [tasks](eingang.md) for you appear under "To do". In addition, Ablago sends you the **Daily summary** by email as long as you have some. **Daily summary of my tasks by email** unsubscribes or subscribes again. It contains folder titles and links, no documents, and goes via your Library's mail server. Below that you choose:
-    - **Time** – in 15-minute steps; *Default* is the time whoever administers Ablago has set.
-    - **Weekdays** – default Monday to Friday. Without a weekday, no summary comes.
-    - **Not on public holidays** – on public holidays of the region whoever administers Ablago has chosen, none comes (default: on). Without a region, the tick is greyed out.
+??? info "More"
+    - **Daily summary** – folders with open [tasks](eingang.md) for you appear under "To do". In addition, Ablago sends you the **Daily summary** by email as long as you have some. **Daily summary of my tasks by email** unsubscribes or subscribes again. It contains folder titles and links, no documents, and goes via your Library's mail server. Below that you choose:
+        - **Time** – in 15-minute steps; *Default* is the time whoever administers Ablago has set.
+        - **Weekdays** – default Monday to Friday. Without a weekday, no summary comes.
+        - **Not on public holidays** – on public holidays of the region whoever administers Ablago has chosen, none comes (default: on). Without a region, the tick is greyed out.
 
-- **Favourites** – **Notify me of changes to my favourites** (default: on); highlighting changed folders is under [Appearance](#geaenderte). What's behind it is described under [Favourites as a subscription](ablage.md#favoriten-als-abo). If whoever administers Ablago has switched off the notification for your role, a notice appears here instead of the first switch. Below it, **When a favourite is mentioned**: *right away* (a task), *in the daily summary* (default) or *never* – see [Mentioning folders](zusammenarbeit.md#mappen-erwahnen).
+    - **Favourites** – **Notify me of changes to my favourites** (default: on); highlighting changed folders is under [Appearance](#geaenderte). What's behind it is described under [Favourites as a subscription](ablage.md#favoriten-als-abo). If whoever administers Ablago has switched off the notification for your role, a notice appears here instead of the first switch. Below it, **When a favourite is mentioned**: *right away* (a task), *in the daily summary* (default) or *never* – see [Mentioning folders](zusammenarbeit.md#mappen-erwahnen).
 
-![My account → Notifications](bilder/profil-benachrichtigungen.png){ loading=lazy }
+    ![My account → Notifications](bilder/profil-benachrichtigungen.png){ loading=lazy }
 
 ### Absence { #abwesenheit }
 
@@ -152,9 +156,10 @@ You pass on all tasks currently with you under **To do → Pass on several tasks
 - **Individually:** below the task, choose a person under *pass on to*.
 - **Several:** tick the boxes on the left or **Select all shown** (applies to those currently filtered). In the bar **Pass selected on to**, choose a person – your entered stand-in is already preselected.
 
-Passing on only works to people who may read the respective folder; what doesn't work is then listed with a reason and stays selected. Every passing-on is recorded in the folder's history.
+??? info "More"
+    Passing on only works to people who may read the respective folder; what doesn't work is then listed with a reason and stays selected. Every passing-on is recorded in the folder's history.
 
-![Pass on several tasks](bilder/profil-abwesenheit-aufgaben.png){ loading=lazy }
+    ![Pass on several tasks](bilder/profil-abwesenheit-aufgaben.png){ loading=lazy }
 
 ### Connections { #schnittstellen }
 
@@ -165,11 +170,12 @@ Passing on only works to people who may read the respective folder; what doesn't
 - **counters only** – for home automation and displays, e.g. a lamp for new post or the number on the wall tablet. The key only retrieves your numbers: new post, To do and overdue deadlines. If it is lost, someone learns at most how much post and how many tasks you have – no titles, senders or contents. Ablago rejects everything else.
 - **System status** – only if you manage something in the Workbench: for Home Assistant or monitoring. The key only retrieves which version of Ablago and which packages are installed, how the backup is doing and which warnings the Workbench overview shows – as codes, without text. It sees only the areas you currently manage and changes nothing. How this looks in Home Assistant is described under [Ablago · System](hausautomatisierung.md#ablago-system).
 
-You create a key **read only** or **read and write** only with confirmation: if you signed in more than ten minutes ago, Ablago asks once more for your password (and code) or a [passkey](#passkeys). The same applies when a key gets **more** – a higher permission, the tick **Read passwords**, or a later expiry or none at all. **System status** also needs confirmation. **Counters only** needs none. For every new key except **counters only** you get an email.
+??? info "More"
+    You create a key **read only** or **read and write** only with confirmation: if you signed in more than ten minutes ago, Ablago asks once more for your password (and code) or a [passkey](#passkeys). The same applies when a key gets **more** – a higher permission, the tick **Read passwords**, or a later expiry or none at all. **System status** also needs confirmation. **Counters only** needs none. For every new key except **counters only** you get an email.
 
-How to connect, for example, a Homey Pro with it is described under [Connecting Ablago to home automation](hausautomatisierung.md); the [Administrator manual](https://help.ablago.app/admin/aktuell/en/api/#zaehler) describes the technology.
+    How to connect, for example, a Homey Pro with it is described under [Connecting Ablago to home automation](hausautomatisierung.md); the [Administrator manual](https://help.ablago.app/admin/aktuell/en/api/#zaehler) describes the technology.
 
-**Drive** – only exists if it is switched on in the workbench. You then connect your library in Explorer, in Finder or in the Files app; how is described under [Connect as a drive](laufwerk.md).
+    **Drive** – only exists if it is switched on in the workbench. You then connect your library in Explorer, in Finder or in the Files app; how is described under [Connect as a drive](laufwerk.md).
 
 ### My data { #meine-daten }
 
@@ -186,9 +192,10 @@ Under **My data** you get a copy of everything you may see – in open formats (
 - your own tasks, reminders, favourites and what you put in the bin,
 - your own user account (without password).
 
-What belongs to the whole household – deletion log, synonyms for the search, automations – is only in the administration's full export. If a folder links to one you may not read, it says "Folder not visible" instead of the title.
+??? info "More"
+    What belongs to the whole household – deletion log, synonyms for the search, automations – is only in the administration's full export. If a folder links to one you may not read, it says "Folder not visible" instead of the title.
 
-**The export is unencrypted** – keep the file safe. Password fields are only included if you may see them and explicitly confirm it; they are then in plain text in the file `passwoerter.csv`. With passwords, Ablago asks once more for your password (and code) or a [passkey](#passkeys) before starting and before downloading if you signed in more than ten minutes ago. The export runs in the background; when it's ready, you download it as a ZIP. There is only ever your latest export – a new one replaces the old one. **After downloading it is deleted**, at the latest after 7 days; until when it is available is shown next to the button. If you need it longer, keep the ZIP file. While someone is [working in your name](#in-deinem-namen), no export can be started and none with passwords downloaded. **The personal export is off by default**; whoever administers Ablago switches it on in the Workbench. While it is off, you see a note here instead of the button – you then get information about your data from whoever administers Ablago.
+    **The export is unencrypted** – keep the file safe. Password fields are only included if you may see them and explicitly confirm it; they are then in plain text in the file `passwoerter.csv`. With passwords, Ablago asks once more for your password (and code) or a [passkey](#passkeys) before starting and before downloading if you signed in more than ten minutes ago. The export runs in the background; when it's ready, you download it as a ZIP. There is only ever your latest export – a new one replaces the old one. **After downloading it is deleted**, at the latest after 7 days; until when it is available is shown next to the button. If you need it longer, keep the ZIP file. While someone is [working in your name](#in-deinem-namen), no export can be started and none with passwords downloaded. **The personal export is off by default**; whoever administers Ablago switches it on in the Workbench. While it is off, you see a note here instead of the button – you then get information about your data from whoever administers Ablago.
 
 ## Report a problem { #fehler-melden }
 
@@ -196,14 +203,15 @@ If something doesn't work, choose **Report a problem** in the menu – it is als
 
 ![Report a problem](bilder/fehler-melden.png)
 
-1. Briefly describe what happened and what you would have expected.
-2. If needed, add up to two **screenshots** (PNG, JPEG or WebP, each at most 10 MB) – also directly with Ctrl+V into the text field.
-3. Under **View technical details** it says what is sent along: Ablago's version, browser and device, screen and window size, language and time zone, the pages visited last (up to 25) and the last errors in the browser (up to 10). Passwords, contents of folders and documents are not sent.
-4. **Send report** (goes to everyone who administers Ablago) – or **Copy to clipboard**, to send it e.g. by e-mail.
+??? info "More"
+    1. Briefly describe what happened and what you would have expected.
+    2. If needed, add up to two **screenshots** (PNG, JPEG or WebP, each at most 10 MB) – also directly with Ctrl+V into the text field.
+    3. Under **View technical details** it says what is sent along: Ablago's version, browser and device, screen and window size, language and time zone, the pages visited last (up to 25) and the last errors in the browser (up to 10). Passwords, contents of folders and documents are not sent.
+    4. **Send report** (goes to everyone who administers Ablago) – or **Copy to clipboard**, to send it e.g. by e-mail.
 
-Whoever administers Ablago sees your report in the workbench and gets in touch if there are questions.
+    Whoever administers Ablago sees your report in the workbench and gets in touch if there are questions.
 
-Below the form are **My reports** – only your own, newest first: date, the beginning of the text and **open** or **done on …**. *Done* means the administration has taken care of it. If they delete a report, you still see it as *done*, but only with its date – text, images and technical details are then really deleted. There is deliberately nothing more: no replies, no “read”, no notifications.
+    Below the form are **My reports** – only your own, newest first: date, the beginning of the text and **open** or **done on …**. *Done* means the administration has taken care of it. If they delete a report, you still see it as *done*, but only with its date – text, images and technical details are then really deleted. There is deliberately nothing more: no replies, no “read”, no notifications.
 
 ## Administering Ablago { #ablago-verwalten }
 
