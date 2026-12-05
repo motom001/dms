@@ -3,8 +3,9 @@
 Misst, wie gut Ablago Post einordnet und ausfüllt – gegen einen **Prüfsatz mit richtiger Antwort** je Dokument. Jede
 Änderung an Erkennung, Paketen oder Modellen zeigt so, ob sie besser oder schlechter wird.
 
-Das Werkzeug enthält **keine Dokumente**. Der Satz „Lebensläufe“ liegt in einem privaten Repository, das den Prüfstand
-wöchentlich laufen lässt; die Tests hier nutzen einen winzigen, erfundenen Mini-Satz
+Das Werkzeug enthält **keine Dokumente**. Der Satz „Lebensläufe“ liegt öffentlich in
+[motom001/dms-grundlagen](https://github.com/motom001/dms-grundlagen) unter `demodaten/`; dort lässt ein Workflow den Prüfstand
+wöchentlich laufen und legt die Berichte ab. Die Tests hier nutzen einen winzigen, erfundenen Mini-Satz
 (`server/test/pruefstand-hilfen.ts`).
 
 ## Ablauf eines Laufs
@@ -39,7 +40,7 @@ Stufe Platz 1, Top 3, wie oft der aufgefüllte Typ fälschlich vorn steht und wi
 
 ```sh
 # Ein Lauf gegen eine laufende, frische Ablago; Ergebnis als JSON
-node server/werkzeuge/pruefstand/pruefstand.mjs lauf --satz ../demo_lebenslaeufe --url http://localhost:3000 \
+node server/werkzeuge/pruefstand/pruefstand.mjs lauf --satz ../dms-grundlagen/demodaten --url http://localhost:3000 \
   --email pruefstand@example.org --passwort … --geheim /data/geheim --aus messen.json [--lernen] [--zusatz ki_aehnlich]
 node server/werkzeuge/pruefstand/pruefstand.mjs lauf … --auffuellen 200 --aus ungleichgewicht-200.json
 
