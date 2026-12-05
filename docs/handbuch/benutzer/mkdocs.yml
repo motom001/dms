@@ -50,6 +50,7 @@ extra_css:
   - stylesheets/selbstcheck.css
 extra_javascript:
   - javascripts/selbstcheck.js
+  - javascripts/aufklappen.js
 
 markdown_extensions:
   - admonition
@@ -58,6 +59,7 @@ markdown_extensions:
   - tables
   - toc:
       permalink: true
+      title: Auf dieser Seite
   - pymdownx.details
   - pymdownx.superfences
   - pymdownx.keys

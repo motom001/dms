@@ -1,8 +1,12 @@
 # To do and tasks {#zu-erledigen-und-aufgaben}
 
-**To do** is the top view in the Library. It shows the folders where **you should do something** – each of them has an open **task** for you. The number next to it says how many there are.
+**To do** is the top view in the Library. It lists everything **you should take care of**: one **task** per folder, the number next to it says how many. Open the folder, do what the yellow notice says and click **Done**. If it fits someone else better, click **Pass on**.
 
-<span id="im-tab"></span>**Also in a background tab:** if there is something to do or new post, the number is shown at the front of the browser tab's title, e.g. "(3) Ablago – Library", and the tab's icon carries a dot. Ablago only shows the number there, never what it is about – and only while the tab is open; in the background Ablago checks once a minute. If that distracts you, switch it off under **My account → Appearance → New items in the tab** ([Profile](profil.md#im-tab)).
+![How things reach you under "To do": post, deadlines, reminders, assigned tasks, mentions and folders that do not fit end up there; from there you finish them or pass them on](grafiken/zu-erledigen.en.svg){ .grafik }
+
+<span id="im-tab"></span>
+??? info "The number in the browser tab"
+    if there is something to do or new post, the number is shown at the front of the browser tab's title, e.g. "(3) Ablago – Library", and the tab's icon carries a dot. Ablago only shows the number there, never what it is about – and only while the tab is open; in the background Ablago checks once a minute. If that distracts you, switch it off under **My account → Appearance → New items in the tab** ([Profile](profil.md#im-tab)).
 
 At the top you switch between **List**, **Month** and **Year**: the list shows what needs to be done now; [Month and Year](#monat-und-jahr) show your dates in a calendar. There is no "coming up" preview – reminders of deadlines come into the list via [automations](https://help.ablago.app/admin/aktuell/en/automatisierungen/) exactly when it's time.
 
@@ -25,13 +29,15 @@ In the list, each folder shows what needs to be done. In the folder itself, at t
 
 With "Doesn't fit", Ablago doesn't delete or change anything by itself; the affected fields are marked in the folder, and the check happens on the next save.
 
-### Tasks without a recipient {#aufgaben-ohne-empfanger}
+<span id="aufgaben-ohne-empfanger"></span>
+??? info "Tasks without a recipient"
+    If a task has no single recipient – such as post without **To** –, one person chosen in the workbench gets it; in administration mode everyone who administers Ablago sees it. If that is you, such tasks appear under **To do** for you, and you complete them or pass them on like any other.
 
-If a task has no single recipient – such as post without **To** –, one person chosen in the workbench gets it; in administration mode everyone who administers Ablago sees it. If that is you, such tasks appear under **To do** for you, and you complete them or pass them on like any other.
-
-You may then also sometimes see the notice at the top **"Something is waiting for the administration."** This concerns technical matters such as the backup. If you may administer Ablago, click **Administer Ablago**. Otherwise let the person who administers Ablago know. The notice disappears as soon as everything is done.
+    You may then also sometimes see the notice at the top **"Something is waiting for the administration."** This concerns technical matters such as the backup. If you may administer Ablago, click **Administer Ablago**. Otherwise let the person who administers Ablago know. The notice disappears as soon as everything is done.
 
 ## Assigning a task {#eine-aufgabe-vergeben}
+
+![Steps: open the folder, Folder ▾ → Assign task, enter person and task; the task arrives under "To do" straight away](grafiken/aufgabe-vergeben-ablauf.en.svg){ .grafik }
 
 To the right of a folder's title, next to the star, is the menu **Folder ▾**; in it, **Assign task**. Choose **for whom** it is and write **what needs to be done**. The folder then appears under "To do" for that user.
 
@@ -39,19 +45,23 @@ To the right of a folder's title, next to the star, is the menu **Folder ▾**; 
 
 The task reaches the recipient straight away. Tasks always go to a user, not to a role – so it is clear who takes care of it. If the recipient may not read the folder under the [permissions](mappen.md#was-du-sehen-und-andern-darfst), Ablago asks first: "Jonas may not see this folder. The task reaches Jonas, but the folder doesn't. The admin will be informed." With **Assign anyway** it goes out, with **Cancel** it doesn't. You can't give permissions here – whoever administers Ablago does that.
 
-If you see a **Folder you can't see** under "To do", you have a task on a folder you may not read. If someone gave it to you by hand, its text is shown. If it was created automatically, you only see "Task on a folder you may not see – ask Lena" and the due date – the same in the Daily summary. For a deadline the date is left out too, as it comes from the folder. When you open it, you can complete the task or pass it on to someone who may see the folder. If whoever administers Ablago gives you read permission for the duration of the task, you can read the folder until the task is done or passed on.
+<span id="nicht-sichtbar"></span>
+??? info "Task on a folder you may not see"
+    If you see a **Folder you can't see** under "To do", you have a task on a folder you may not read. If someone gave it to you by hand, its text is shown. If it was created automatically, you only see "Task on a folder you may not see – ask Lena" and the due date – the same in the Daily summary. For a deadline the date is left out too, as it comes from the folder. When you open it, you can complete the task or pass it on to someone who may see the folder. If whoever administers Ablago gives you read permission for the duration of the task, you can read the folder until the task is done or passed on.
 
 ## Remind { #erinnern }
 
-Via **Folder ▾ → Remind** in a folder you have yourself – or someone else – reminded of the folder on a particular day, e.g. "on 15.11.: compare offers". Until then, the reminder appears at the top of the folder under **Planned** and in the [calendar](#monat-und-jahr); whoever created it and whoever receives it can change or delete it there. On the chosen day, the folder lands under "To do".
+![Steps: open the folder, Folder ▾ → Remind, choose day and text; Ablago waits and shows the folder under "To do" on the day](grafiken/erinnern-ablauf.en.svg){ .grafik }
+
+Via **Folder ▾ → Remind** in a folder you have yourself – or someone else – reminded of the folder on a particular day, e.g. "on 15.11.: compare offers". Until then, the reminder appears at the top of the folder under **Planned** and in the [calendar](#monat-und-jahr); whoever created it and whoever receives it can change or delete it there. On the chosen day, the folder lands under "To do". In offices this is often called a **follow-up**; a ready-made [follow-up](#geplant) in six months comes with the Notifications package.
 
 ![Reminder on a folder](bilder/erinnerung.png)
 
-### Planned, follow-up and other templates { #geplant }
+<span id="geplant"></span>
+??? info "Planned, follow-up and other templates"
+    "Assign task" and "Remind" are **automation templates**: small runs you apply to a folder. Whoever administers Ablago can set up more or get them from a package – the **Notifications** package, for example, brings **Follow-up**: one click, and in six months the folder is back in your "To do". Such templates appear in the **Folder ▾** menu below "Remind"; the small dialog asks exactly what the template needs. If it suggests a date (say "in 14 days"), the date field is already filled in – you can change it.
 
-"Assign task" and "Remind" are **automation templates**: small runs you apply to a folder. Whoever administers Ablago can set up more or get them from a package – the **Notifications** package, for example, brings **Follow-up**: one click, and in six months the folder is back in your "To do". Such templates appear in the **Folder ▾** menu below "Remind"; the small dialog asks exactly what the template needs. If it suggests a date (say "in 14 days"), the date field is already filled in – you can change it.
-
-Everything still to come on a folder is listed at the top under **Planned** – with date, for whom and which template. Once something has run, it disappears there; the folder history keeps what happened. A run always uses **your** rights as they are on the day itself: if by then you are deactivated or may no longer read the folder, it is shown as **paused**, and the administration decides how to continue.
+    Everything still to come on a folder is listed at the top under **Planned** – with date, for whom and which template. Once something has run, it disappears there; the folder history keeps what happened. A run always uses **your** rights as they are on the day itself: if by then you are deactivated or may no longer read the folder, it is shown as **paused**, and the administration decides how to continue.
 
 ## Month and year {#monat-und-jahr}
 
@@ -64,33 +74,33 @@ Everything still to come on a folder is listed at the top under **Planned** – 
 
 With **Favourites only** you only see the dates of your [favourites](ablage.md#favoriten). A click on an entry opens the folder; completing works as usual in the folder or in the list. The calendar only displays – moving dates or free dates without a folder deliberately don't exist here. Ablago remembers your choice; **Today** jumps back to today.
 
-### Month {#monat}
+<span id="monat"></span>
+??? info "Month in detail"
+    The month shows the weeks from Monday to Sunday, with today highlighted. Public holidays are shown small on the day. Each entry is a short line with an icon and the folder's title; when you hover over it, you see the full text. If there are more than three entries on a day, **+2 more** shows the whole day's list below; a click on the day's number does the same. With the arrows next to the month or the arrow keys you page through.
 
-The month shows the weeks from Monday to Sunday, with today highlighted. Public holidays are shown small on the day. Each entry is a short line with an icon and the folder's title; when you hover over it, you see the full text. If there are more than three entries on a day, **+2 more** shows the whole day's list below; a click on the day's number does the same. With the arrows next to the month or the arrow keys you page through.
+    Overdue entries appear in red on their day and additionally at the top as **"1 overdue"** – so they don't get lost if their day is in an earlier month. A click on it shows them as a list.
 
-Overdue entries appear in red on their day and additionally at the top as **"1 overdue"** – so they don't get lost if their day is in an earlier month. A click on it shows them as a list.
+    **Recurring deadlines** (e.g. contracts that can be cancelled yearly) also appear with their next dates, somewhat lighter and dashed: they are calculated and not yet entered in the folder.
 
-**Recurring deadlines** (e.g. contracts that can be cancelled yearly) also appear with their next dates, somewhat lighter and dashed: they are calculated and not yet entered in the folder.
+    ![To do as a month](bilder/anstehend-monat.png)
 
-![To do as a month](bilder/anstehend-monat.png)
+    Month and year use the full width next to the views. When you open an entry, the folder appears on the right and the month moves compactly into the middle: days with entries carry a dot, below them are the entries of the chosen day.
 
-Month and year use the full width next to the views. When you open an entry, the folder appears on the right and the month moves compactly into the middle: days with entries carry a dot, below them are the entries of the chosen day.
+    ![Month with an open folder](bilder/anstehend-monat-mappe.png)
 
-![Month with an open folder](bilder/anstehend-monat-mappe.png)
+<span id="jahr"></span>
+??? info "Year in detail"
+    The year shows twelve small months. Days with entries are bold and carry a dot (lighter if only calculated dates of recurring deadlines are there, red for overdue ones); the number appears when you hover over it. A click on a day or a month opens the month view.
 
-### Year {#jahr}
+    ![To do as a year](bilder/anstehend-jahr.png)
 
-The year shows twelve small months. Days with entries are bold and carry a dot (lighter if only calculated dates of recurring deadlines are there, red for overdue ones); the number appears when you hover over it. A click on a day or a month opens the month view.
+<span id="am-handy"></span>
+??? info "On the phone"
+    On the phone there are **List** and **Month**. The month is compact like the phone's calendar: one dot per entry, below them the entries of the day tapped. Swiping left or right pages through the month. The year view only exists on a larger screen.
 
-![To do as a year](bilder/anstehend-jahr.png)
+    ![Month on the phone](bilder/anstehend-handy.png)
 
-### On the phone {#am-handy}
-
-On the phone there are **List** and **Month**. The month is compact like the phone's calendar: one dot per entry, below them the entries of the day tapped. Swiping left or right pages through the month. The year view only exists on a larger screen.
-
-![Month on the phone](bilder/anstehend-handy.png)
-
-A subscription for your calendar (e.g. on your phone) doesn't exist yet.
+    A subscription for your calendar (e.g. on your phone) doesn't exist yet.
 
 <span id="anstehend"></span>
 

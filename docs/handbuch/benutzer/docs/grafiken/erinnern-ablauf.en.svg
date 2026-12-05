@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 404" width="420" height="404" role="img" aria-label="Steps: open the folder, choose Remind in the Folder menu, enter day and text; Ablago waits and shows the folder under To do on the chosen day." style="font-family:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif">
+<title>Remind</title>
+<rect x="0.5" y="0.5" width="419" height="403" rx="14" fill="#ffffff" stroke="#dde2e6"/>
+<text x="24" y="38" font-size="18" fill="#1c2328" font-weight="700">Remind</text>
+<rect x="24" y="58" width="372" height="50" rx="10" fill="#eef3f8" stroke="#1f4e79" stroke-opacity=".3"/>
+<circle cx="50" cy="83.0" r="13" fill="#1f4e79"/>
+<text x="50" y="88.0" font-size="14" fill="#fff" font-weight="700" text-anchor="middle">1</text>
+<text x="74" y="88.0" font-size="15" fill="#1c2328" font-weight="700">Open the folder</text>
+<path d="M50 110 L50 124" stroke="#9aa7b2" stroke-width="2"/><path d="M45 119 L50 125 L55 119" fill="none" stroke="#9aa7b2" stroke-width="2"/>
+<rect x="24" y="126" width="372" height="50" rx="10" fill="#eef3f8" stroke="#1f4e79" stroke-opacity=".3"/>
+<circle cx="50" cy="151.0" r="13" fill="#1f4e79"/>
+<text x="50" y="156.0" font-size="14" fill="#fff" font-weight="700" text-anchor="middle">2</text>
+<text x="74" y="156.0" font-size="15" fill="#1c2328" font-weight="700">Folder ▾ → Remind</text>
+<path d="M50 178 L50 192" stroke="#9aa7b2" stroke-width="2"/><path d="M45 187 L50 193 L55 187" fill="none" stroke="#9aa7b2" stroke-width="2"/>
+<rect x="24" y="194" width="372" height="50" rx="10" fill="#eef3f8" stroke="#1f4e79" stroke-opacity=".3"/>
+<circle cx="50" cy="219.0" r="13" fill="#1f4e79"/>
+<text x="50" y="224.0" font-size="14" fill="#fff" font-weight="700" text-anchor="middle">3</text>
+<text x="74" y="215" font-size="15" fill="#1c2328" font-weight="700">Choose day and text</text>
+<text x="74" y="234" font-size="13" fill="#5b6670">for you or someone else</text>
+<path d="M50 246 L50 260" stroke="#9aa7b2" stroke-width="2"/><path d="M45 255 L50 261 L55 255" fill="none" stroke="#9aa7b2" stroke-width="2"/>
+<rect x="24" y="262" width="372" height="50" rx="10" fill="#eef3f8" stroke="#1f4e79" stroke-opacity=".3"/>
+<circle cx="50" cy="287.0" r="13" fill="#1f4e79"/>
+<text x="50" y="292.0" font-size="14" fill="#fff" font-weight="700" text-anchor="middle">4</text>
+<text x="74" y="283" font-size="15" fill="#1c2328" font-weight="700">Ablago waits</text>
+<text x="74" y="302" font-size="13" fill="#5b6670">meanwhile it is listed under "Planned"</text>
+<path d="M50 314 L50 328" stroke="#9aa7b2" stroke-width="2"/><path d="M45 323 L50 329 L55 323" fill="none" stroke="#9aa7b2" stroke-width="2"/>
+<rect x="24" y="330" width="372" height="50" rx="10" fill="#e8f5e9" stroke="#2e7d32" stroke-opacity=".3"/>
+<circle cx="50" cy="355.0" r="13" fill="#2e7d32"/>
+<text x="50" y="360.0" font-size="14" fill="#fff" font-weight="700" text-anchor="middle">✓</text>
+<text x="74" y="351" font-size="15" fill="#1c2328" font-weight="700">On the day it is there</text>
+<text x="74" y="370" font-size="13" fill="#5b6670">under "To do"</text>
+</svg>

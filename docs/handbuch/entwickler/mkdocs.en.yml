@@ -45,6 +45,7 @@ markdown_extensions:
   - tables
   - toc:
       permalink: true
+      title: On this page
   - pymdownx.details
   # Diagramme liegen als Bild unter docs/grafiken/ (Quelle *.mmd daneben, mmdc -s 2) – Mermaid
   # würde sonst von unpkg.com geladen (#698).

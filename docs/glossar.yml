@@ -14,6 +14,8 @@
 #   begegnet         Wer dem Begriff begegnet: alle | admin (Werkbank) | fortgeschritten (Expertenmodus, Technik)
 #   nicht_verwenden  Wörter, die wir dafür nicht schreiben (optional)
 #   verwandt         Verwandte Begriffe (optional)
+#   andere_sagen     Wörter, unter denen Menschen das aus Beruf oder Alltag kennen und danach suchen, z. B. „Wiedervorlage“
+#                    für Erinnerung (optional). Erscheinen auf der Seite „Begriffe“ und sind so in der Suche zu finden.
 #   code             Bezeichner im Code (optional)
 #   profile          Abweichendes Wort je Sprachprofil, z. B. organisation: … (optional, siehe usability-grundsaetze 2.8).
 #                    Sprachprofile sind geplant; die Seite „Begriffe“ kennzeichnet sie so.
@@ -57,6 +59,7 @@ begriffe:
   - begriff: Mappe
     bereich: grundbegriffe
     beschreibung: Die Grundeinheit von Ablago, wie eine Pappmappe im Regal. Sie fasst Angaben, Dokumente und Verweise zu einem Ding zusammen, z. B. zu einem Vertrag, einer Rechnung oder einem Vertragspartner.
+    andere_sagen: [Akte, Ordner, Vorgang]
     einsteiger: alltag
     begegnet: alle
     nicht_verwenden: [Akte, Ordner, Datensatz]
@@ -65,6 +68,7 @@ begriffe:
   - begriff: Mappentyp
     bereich: grundbegriffe
     beschreibung: Der Bauplan einer Mappe – welche Felder und Register sie hat, wie ihr Titel entsteht und wer was darf.
+    andere_sagen: [Aktenart]
     einsteiger: erklaeren
     begegnet: admin
     nicht_verwenden: [Typ (allein), Vorlage, Klasse]
@@ -172,6 +176,7 @@ begriffe:
   - begriff: Register
     bereich: grundbegriffe
     beschreibung: Ein Trennblatt in einer Mappe, z. B. Allgemein (mit Feldern), Dokumente, Verknüpfungen oder Historie. Notizen und Historie sind feste Register jeder Mappe.
+    andere_sagen: [Reiter, Tab]
     einsteiger: erklaeren
     begegnet: alle
     nicht_verwenden: [Tab, Reiter]
@@ -179,6 +184,7 @@ begriffe:
   - begriff: Dokument
     bereich: grundbegriffe
     beschreibung: Eine Datei, die in Ablago in einem Dokumentenregister einer Mappe liegt. Hochgeladen wird eine Datei; in Ablago ist sie ein Dokument. An einer E-Mail heißt sie Anhang.
+    andere_sagen: [Datei, Scan]
     einsteiger: alltag
     begegnet: alle
     verwandt: [Version]
@@ -194,6 +200,7 @@ begriffe:
   - begriff: Verweis
     bereich: grundbegriffe
     beschreibung: Ein Feld, das auf andere Mappen zeigt, z. B. von einer Rechnung auf den Vertrag. Es kann auf Mappen eines oder mehrerer Mappentypen zeigen (z. B. „betrifft“ auf Fahrzeug, Wohnung oder Vertrag).
+    andere_sagen: [Verknüpfung, Link]
     einsteiger: erklaeren
     begegnet: alle
     nicht_verwenden: [Referenz, Link, Relation]
@@ -282,6 +289,7 @@ begriffe:
   - begriff: Ansicht
     bereich: grundbegriffe
     beschreibung: Eine gespeicherte Auswahl von Mappen – welche Mappentypen, mit welchen Bedingungen. Ansichten stehen im Baum links in der Ablage. Wie etwas aussieht, heißt dagegen „Darstellung“.
+    andere_sagen: [gespeicherte Suche, Filter]
     einsteiger: erklaeren
     begegnet: alle
     nicht_verwenden: [Sicht, Filter, View]
@@ -372,6 +380,7 @@ begriffe:
   - begriff: Post
     bereich: ablage
     beschreibung: Alles, was in Ablago kommt oder hinausgeht – Scan, Upload, E-Mail. Post ist ein Systemmappentyp mit Kanal, Richtung und Stand.
+    andere_sagen: [Posteingang, Briefe]
     einsteiger: alltag
     begegnet: alle
     nicht_verwenden: [Posteingang, Inbox]
@@ -422,6 +431,7 @@ begriffe:
   - begriff: Zu erledigen
     bereich: ablage
     beschreibung: Die oberste Ansicht – als Liste die Mappen, an denen ich etwas tun soll (meine offenen Aufgaben), als Monat und Jahr meine Termine im Kalender.
+    andere_sagen: [Aufgabenliste, To-do-Liste]
     einsteiger: alltag
     begegnet: alle
     nicht_verwenden: [Eingang, Inbox, Posteingang, Anstehend]
@@ -449,6 +459,7 @@ begriffe:
   - begriff: Erinnerung
     bereich: ablage
     beschreibung: Eine von Hand gesetzte Aufgabe für einen bestimmten Tag (Mappe ▾ → Erinnern). Bis zum Tag steht sie an der Mappe unter „Geplant“; technisch ein Ablauf der Automatisierungsvorlage „Erinnern“.
+    andere_sagen: [Wiedervorlage, Termin]
     einsteiger: alltag
     begegnet: alle
     verwandt: [Geplant, Automatisierungsvorlage]
