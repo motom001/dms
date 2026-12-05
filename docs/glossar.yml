@@ -399,7 +399,7 @@ begriffe:
     verwandt: [Post]
   - begriff: Von (Post)
     bereich: ablage
-    beschreibung: Wer die Post geschickt hat – bei eingehender Post der Absender, bei versendeter E-Mail Ablago mit „Antworten an“. Dieselbe Kennung `von` wie bei Vertrag und Rechnung, damit eine Trefferliste über mehrere Typen dieselbe Spalte zeigen kann. Früher hieß das Feld „Absender“.
+    beschreibung: Wer die Post geschickt hat – bei eingehender Post der Absender, bei versendeter E-Mail Ablago mit „Antworten an“. Dieselbe Kennung `von` wie bei Vertrag und Rechnung, damit eine Trefferliste über mehrere Typen dieselbe Spalte zeigen kann.
     einsteiger: alltag
     begegnet: alle
     nicht_verwenden: [Absender (als Feldname)]
@@ -407,7 +407,7 @@ begriffe:
     code: von
   - begriff: An (Post)
     bereich: ablage
-    beschreibung: Für wen eingehende Post im Haushalt ist – eine Person (Benutzer). Solange die Post neu ist, steht sie bei ihr unter „Zu erledigen“ mit der Aufgabe „Post für dich“; die gibt es nur, wenn „An“ ein Benutzer ist. Die Adressen einer versendeten E-Mail stehen in „An (Adresse)“. Früher hieß das Feld „Für“.
+    beschreibung: Für wen eingehende Post im Haushalt ist – eine Person (Benutzer). Solange die Post neu ist, steht sie bei ihr unter „Zu erledigen“ mit der Aufgabe „Post für dich“; die gibt es nur, wenn „An“ ein Benutzer ist. Die Adressen einer versendeten E-Mail stehen in „An (Adresse)“.
     einsteiger: alltag
     begegnet: alle
     nicht_verwenden: [Für (als Feldname), Empfänger (als Feldname)]
@@ -546,7 +546,7 @@ begriffe:
     verwandt: [Vollexport, Meine Daten exportieren, Sicherung]
   - begriff: Aktionen
     bereich: ablage
-    beschreibung: Das Menü „Mappe ▾“ neben dem Titel einer Mappe – Aufgabe vergeben, Erinnern, Versenden, Exportieren und mehr. Hieß früher selbst „Aktionen“.
+    beschreibung: Das Menü „Mappe ▾“ neben dem Titel einer Mappe – Aufgabe vergeben, Erinnern, Versenden, Exportieren und mehr.
     einsteiger: alltag
     begegnet: alle
 
@@ -613,7 +613,7 @@ begriffe:
     code: Mappentyp.erkennbarAn
   - begriff: Aus Dokument füllen
     bereich: werkbank
-    beschreibung: Haken an einem Feld (früher „Für die Erkennung nutzen“) – der Knopf „Aus Dokument ausfüllen“ darf dieses Feld aus einem Foto oder Dokument als Vorschlag füllen. Mit Art („Was steht im Feld?“) und Erkennungshinweis.
+    beschreibung: Haken an einem Feld – der Knopf „Aus Dokument ausfüllen“ darf dieses Feld aus einem Foto oder Dokument als Vorschlag füllen. Mit Art („Was steht im Feld?“) und Erkennungshinweis.
     einsteiger: erklaeren
     begegnet: admin
     nicht_verwenden: [Für die Erkennung nutzen (alter Name)]
@@ -663,7 +663,7 @@ begriffe:
     code: rolle (Systemtyp), Benutzer.rollen
   - begriff: Systemrolle
     bereich: werkbank
-    beschreibung: Die feste Rolle „Mitglied“, die jede Person hat. Früher gab es daneben „Administrator“; heute ist Verwalten ein Recht an der Person.
+    beschreibung: Die feste Rolle „Mitglied“, die jede Person hat. Verwalten ist ein Recht an der Person.
     einsteiger: erklaeren
     begegnet: admin
     nicht_verwenden: [Rolle (für Mitglied)]
@@ -963,7 +963,7 @@ begriffe:
     code: WerkbankAnsicht, VORLAGEN
   - begriff: Stufe
     bereich: werkbank
-    beschreibung: Wie viel die Werkbank-Leiste zeigt – fünf Stufen, jede enthält die vorige - Einsteiger (nur das Nötigste), Haushalt, Selbständig, Betrieb und Alles. Nur Ordnung in der Leiste, kein Recht. Löst den früheren Expertenmodus der Werkbank ab.
+    beschreibung: Wie viel die Werkbank-Leiste zeigt – fünf Stufen, jede enthält die vorige - Einsteiger (nur das Nötigste), Haushalt, Selbständig, Betrieb und Alles. Nur Ordnung in der Leiste, kein Recht.
     einsteiger: alltag
     begegnet: admin
     nicht_verwenden: [Expertenmodus (für die Werkbank-Leiste)]
@@ -1013,7 +1013,7 @@ begriffe:
     code: stichtag
   - begriff: Aufbewahrung abgelaufen
     bereich: werkbank
-    beschreibung: Die Liste der Mappen, deren Aufbewahrungsfrist abgelaufen ist (Werkbank → Benutzer und Sicherheit). Früher „Darf weg“.
+    beschreibung: Die Liste der Mappen, deren Aufbewahrungsfrist abgelaufen ist (Werkbank → Benutzer und Sicherheit).
     einsteiger: alltag
     begegnet: admin
     nicht_verwenden: [Darf weg]
@@ -1212,7 +1212,7 @@ begriffe:
     code: werkzeuge
   - begriff: Lasttest-Daten
     bereich: betrieb
-    beschreibung: Viele erzeugte Mappen mit zufälligen Werten für Lasttests und Messungen, nur in der Stufe „Alles“. Früher „Demo-Daten“. Wer sehen will, wie eine gefüllte Ablage aussieht, nimmt die Beispiel-Ablage.
+    beschreibung: Viele erzeugte Mappen mit zufälligen Werten für Lasttests und Messungen, nur in der Stufe „Alles“. Wer sehen will, wie eine gefüllte Ablage aussieht, nimmt die Beispiel-Ablage.
     einsteiger: alltag
     begegnet: admin
     nicht_verwenden: [Demo-Daten]

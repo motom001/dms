@@ -163,9 +163,9 @@ Under **Workbench → Database connection** you see and change the connection. T
 
 **Which PostgreSQL version:** Ablago is tested with **PostgreSQL 18**; that is what `dms-komplett` and the templates include. At least **16** is needed: with 15 or older Ablago doesn't start and states the reason on the start page. With 16 or 17 it runs but writes a note to the log on start – moving to 18 works via a backup ([Updating → PostgreSQL 18](aktualisieren.md#postgresql-18)). <span id="scram"></span>With your own database, Ablago should log in with **SCRAM** (`password_encryption = scram-sha-256`, `scram-sha-256` in `pg_hba.conf`): MD5 passwords are deprecated from PostgreSQL 18. The templates and `dms-komplett` already use SCRAM. You switch a password stored with MD5 by setting it once more after changing `password_encryption` (`ALTER ROLE dms PASSWORD '…'`). As long as Ablago still logs in with MD5, the workbench overview and system status point it out; not with SCRAM and not when logging in without a password over the socket.
 
-The file also contains the **Library id** (formerly the environment variable `HAUSHALT_ID`). Existing installations take it over at the first start; the variable can be removed afterwards.
+The file also contains the **Library id**. How variables from older Compose files are taken over is described under [Updating](aktualisieren.md).
 
-Below the connection, the page shows how the database is doing in operation: the **long database accesses** and **what is running right now**. This used to be under *Maintenance and troubleshooting → System health*; old links and bookmarks lead here.
+Below the connection, the page shows how the database is doing in operation: the **long database accesses** and **what is running right now**.
 
 ![Database connection: long database accesses](bilder/werkbank-datenbank.png)
 
@@ -184,7 +184,7 @@ The queries running in the database right now, with duration, state and process 
 
 ## Email and address {#e-mail-und-adresse}
 
-Under **Workbench → Email and address** you set what used to be environment variables. Changes apply immediately, without a restart.
+Under **Workbench → Email and address** you set up sending mail and the address. Changes apply immediately, without a restart.
 
 Only emails that someone triggers or switches on go via the mail server: sent folders including documents, the [daily summary](aufgaben.md#tagliche-zusammenfassung) (folder titles and links), invitations and password links as well as [access copies](datenschutz.md) and retrieval links. An overview of all ways is under [What leaves your Library](datenschutz.md#was-deine-ablage-verlasst).
 
@@ -231,7 +231,7 @@ Each of the three folders `/data/files`, `/data/geheim` and `/data/sicherung` mu
 ```
 
 !!! note "From an older version"
-    Formerly `FILES_DIR`, `DMS_SCHLUESSEL_DATEI` and `DMS_SICHERUNG_DIR` set the folders. If one of them is still in the Compose file with the fixed value (e.g. `FILES_DIR: /data/files`), everything keeps running; the log and the Workbench overview point out that you can remove them. If it points to **another** folder, Ablago doesn't start – otherwise it would suddenly see an empty files folder. The message in the container's log then names which volume must point to the fixed folder instead. See [Updating](aktualisieren.md#feste-ordner-ab-023).
+    How Ablago handles the folder variables `FILES_DIR`, `DMS_SCHLUESSEL_DATEI` and `DMS_SICHERUNG_DIR` from older Compose files is described under [Updating](aktualisieren.md#feste-ordner-ab-023).
 
 ## Settings {#einstellungen}
 

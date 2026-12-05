@@ -42,7 +42,7 @@ Derselbe Hinweis steht in `LIESMICH.md` im Export.
 
 ## Export-Ordner { #export-ordner }
 
-Vollexporte, [Meine Daten exportieren](#meine-daten-exportieren) und die [Auskünfte nach Art. 15](datenschutz.md) liegen **unverschlüsselt** in einem eigenen Ordner: im Container `/data/export`, neben `files/`. Er liegt **nie im Sicherungsordner** – den kopierst du in die Cloud, und die Exporte sollen dabei nicht mitwandern (früher lagen sie unter `sicherung/export/`; beim Update verschiebt Ablago sie, zeigt einen Hinweis in der Werkbank, und die 7 Tage beginnen für sie erst mit dem Update).
+Vollexporte, [Meine Daten exportieren](#meine-daten-exportieren) und die [Auskünfte nach Art. 15](datenschutz.md) liegen **unverschlüsselt** in einem eigenen Ordner: im Container `/data/export`, neben `files/`. Er liegt **nie im Sicherungsordner** – den kopierst du in die Cloud, und die Exporte sollen dabei nicht mitwandern.
 
 ```
 /data/export/

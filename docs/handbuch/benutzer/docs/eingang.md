@@ -92,7 +92,7 @@ Am Handy gibt es **Liste** und **Monat**. Der Monat ist kompakt wie im Kalender 
 
 Ein Abo für deinen Kalender (z. B. am Handy) gibt es noch nicht.
 
-<span id="anstehend"></span>Früher hieß ein Teil davon **Anstehend**; alte Lesezeichen führen jetzt zum Monat.
+<span id="anstehend"></span>
 
 ## Weitergeben
 

@@ -157,18 +157,18 @@ What Ablago itself does with documents is under **Workbench → Packages** in it
 
 | Name | Does | Settings on the page |
 | --- | --- | --- |
-| Text from PDF and text recognition | Read text (text layer of PDFs) | [Text recognition](texterkennung.md#werkbank-suche-und-volltext) and [search](suche.md#tippfehler-und-meintest-du) (formerly *Search and full text*) |
+| Text from PDF and text recognition | Read text (text layer of PDFs) | [Text recognition](texterkennung.md#werkbank-suche-und-volltext) and [search](suche.md#tippfehler-und-meintest-du) |
 | Archive version (PDF/A) | Convert to PDF/A (takes originals that already are PDF/A) | Status of the [archive version](texterkennung.md#archivfassung-pdfa) |
 | Convert | Convert to PDF (JPEG, PNG) | [Other file types](texterkennung.md#andere-dateitypen) |
-| Edit PDF | Rotate and arrange pages, merge PDFs, shrink PDF, redact | [Shrink new PDFs automatically](speicherplatz.md#neue-pdfs-automatisch-verkleinern) (formerly in System health) |
+| Edit PDF | Rotate and arrange pages, merge PDFs, shrink PDF, redact | [Shrink new PDFs automatically](speicherplatz.md#neue-pdfs-automatisch-verkleinern) |
 | Letter layout | Create letter from text, create letter from template | – |
 | Read e-invoice | Read e-invoice (XRechnung, ZUGFeRD) | – |
 
-The page of an entry shows a **switch** at the top, below it what it does (for which file types) and its settings; the technical names are under *For experts* when expanded. None of it can be removed. After an update everything is switched on and the settings are the same as before – they are just in a different place. Old addresses (`/werkbank/texterkennung`, also with an anchor such as `#archivfassung`) lead to the new page, and the search field of the bar also finds them under their old names. After the update, a tip under “New since your last visit” says once where *Search and full text* and *Shrink new PDFs automatically* have moved to.
+The page of an entry shows a **switch** at the top, below it what it does (for which file types) and its settings; the technical names are under *For experts* when expanded. None of it can be removed. The search field of the bar also finds the pages under older names.
 
 **Switching off:** before switching off, Ablago says what will be missing and whether another installed package takes over, e.g. "Without “Text from PDF and text recognition”, Ablago no longer reads the text of new PDFs … No other package for this is installed." – with **Search the catalogue …**. When switched off, the row stays in the list with the label **off**. Where Ablago then needs the task, instead of an error it says "nobody does this here at the moment" with the address in the catalogue; text recognition skips new PDFs with this reason.
 
-Whoever manages packages can switch these on and off. Whoever may only manage *Text from PDF and text recognition* (formerly *Search and full text*) can still open its page and those of the archive version, *Convert* and *Edit PDF*, but only sees the switch.
+Whoever manages packages can switch these on and off. Whoever may only manage *Text from PDF and text recognition* can still open its page and those of the archive version, *Convert* and *Edit PDF*, but only sees the switch.
 
 ### Who does this? { #wer-macht-das }
 
@@ -293,7 +293,7 @@ Update several packages with conversions **one by one**, each with its own previ
 
 ## Converting text into links { #text-in-verweise-umwandeln }
 
-Some packages used to have a **text field** where a **link** really belongs – for example "Keeper: Lena Muster" on the vehicle instead of a link to the **person** Lena Muster. A newer version of the package brings a link field for this and says from which text field it can be filled. **Updates change nothing secretly:**
+Some packages still have a **text field** where a **link** really belongs – for example "Keeper: Lena Muster" on the vehicle instead of a link to the **person** Lena Muster. A newer version of the package brings a link field for this and says from which text field it can be filled. **Updates change nothing secretly:**
 
 - The update creates the link field **in addition**. The old text field stays with all values; nothing is rewritten. The update's preview already says how many entries can be converted afterwards.
 - Afterwards the package shows under **Convert text into links** what is open, for instance "Vehicle – Keeper: 3 entries in "Keeper" (text) can become links to Person".
@@ -606,7 +606,7 @@ If a package requests [setup](#recht-einrichtung) or [evidence](#recht-nachweise
 
 ### Services on the network and folder types { #ki-dienste }
 
-A **package with network access that receives content** – Ablago used to call this an *AI package* or *AI service*, but it need not be AI, a translation for example – is a package with code that **may use the network** (a fixed address or a [service address](#dienst-adresse)) and **can receive content**: read folders or documents, get excerpts, text and files from the core (e.g. *Ask your library*, *Fill in from document*, *Show translation*, vectors, full text) **or subscribe to events about folders, documents or post** – even without further permissions, since an event alone names file names, ids or “For”. Only the events *Backup finished* and *Settings changed* carry no content. Packages that compute in the house **without network** – such as *KI lokal – Ähnlichkeit* or *Texterkennung* – do not count. Neither is the *off-site copy*: it only gets the encrypted backup.
+A **package with network access that receives content** – it need not be AI, a translation for example – is a package with code that **may use the network** (a fixed address or a [service address](#dienst-adresse)) and **can receive content**: read folders or documents, get excerpts, text and files from the core (e.g. *Ask your library*, *Fill in from document*, *Show translation*, vectors, full text) **or subscribe to events about folders, documents or post** – even without further permissions, since an event alone names file names, ids or “For”. Only the events *Backup finished* and *Settings changed* carry no content. Packages that compute in the house **without network** – such as *KI lokal – Ähnlichkeit* or *Texterkennung* – do not count. Neither is the *off-site copy*: it only gets the encrypted backup.
 
 Such a package **only receives content from folder types that may go to services on the network** – so content may only leave Ablago through a package there:
 

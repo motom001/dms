@@ -83,7 +83,7 @@ Unter der Ansicht **Post** findest du alle Post, auch die zugeordnete und erledi
 
 Kanal und *Zugeordnet zu* setzt Ablago selbst. Alles andere kannst du ändern wie bei jeder Mappe.
 
-**Von** und **An** heißen so wie bei Verträgen und Rechnungen (dieselben Kennungen `von` und `an`). Früher hießen die Felder **Absender** und **Für**.
+**Von** und **An** heißen so wie bei Verträgen und Rechnungen (dieselben Kennungen `von` und `an`).
 
 ## An jemanden { #fur-jemanden }
 

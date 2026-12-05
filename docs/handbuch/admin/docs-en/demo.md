@@ -1,6 +1,6 @@
 # Load test data {#demo-daten}
 
-Under **Workbench → Load test data** (formerly "demo data") you fill Ablago with many folders for load tests and measurements. If you only want to see what a filled Library looks like, use the [example Library](beispielablage.md).
+Under **Workbench → Load test data** you fill Ablago with many folders for load tests and measurements. If you only want to see what a filled Library looks like, use the [example Library](beispielablage.md).
 
 --8<-- "ausgeblendet-alles.md"
 

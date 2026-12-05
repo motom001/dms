@@ -42,7 +42,7 @@ Windows Explorer rejects a whole ZIP ("The compressed (zipped) folder is invalid
 
 ## Export folder { #export-ordner }
 
-Full exports, [Export my data](#meine-daten-exportieren) and the [access copies under Art. 15](datenschutz.md) are stored **unencrypted** in their own folder: in the container `/data/export`, next to `files/`. It is **never in the backup folder** – you copy that one to the cloud, and the exports shouldn't travel along (they used to be under `sicherung/export/`; on the update, Ablago moves them, shows a notice in the workbench, and the 7 days only begin for them with the update).
+Full exports, [Export my data](#meine-daten-exportieren) and the [access copies under Art. 15](datenschutz.md) are stored **unencrypted** in their own folder: in the container `/data/export`, next to `files/`. It is **never in the backup folder** – you copy that one to the cloud, and the exports shouldn't travel along.
 
 ```
 /data/export/
