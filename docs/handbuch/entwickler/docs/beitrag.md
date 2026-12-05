@@ -7,7 +7,7 @@
 3. **Ein Issue aussuchen:** am besten eines mit dem Label `good first issue`, das schon `freigegeben` ist. Im Issue kurz sagen, dass du es übernimmst.
 4. **Einen Branch anlegen** und ändern. Die Begriffe im Code sind deutsch; das [Wörterbuch für Entwickler](woerterbuch.md) nennt zu jedem das englische Wort.
 5. **Prüfen:** `npm run pruefen` (eine Minute: Release-Schnipsel, Formatierung, Bestandslisten), dann `npm test -w server` oder nur die betroffene Testdatei, `npm run typecheck` und `npm run lint`. Für Änderungen an der Oberfläche `npm run rauchtest -- <bereich>`.
-6. **Pull Request** öffnen – die Punkte unten zeigen, was dazugehört.
+6. **Pull Request** öffnen – die Punkte unten zeigen, was dazugehört. Beim ersten Pull Request stimmst du einmalig dem [CLA](#cla) zu.
 
 ## Vor dem Pull Request
 
@@ -28,6 +28,23 @@
 - Beschreibung nach der Vorlage, mit `Closes #…`.
 - Klein halten: lieber zwei PRs als einer, der vieles auf einmal ändert.
 - Die Prüfungen müssen grün sein. Schlägt die CI fehl, steht der Grund als Anmerkung im Lauf.
+
+## Zustimmung zum CLA { #cla }
+
+Wer zum ersten Mal einen Pull Request für Ablago einreicht, stimmt einmalig dem **Contributor License Agreement (CLA)** zu.
+
+**Ablauf:**
+
+1. Du öffnest deinen ersten Pull Request.
+2. Der Workflow „CLA“ schreibt einen Kommentar mit einem Satz zum Kopieren, und die Prüfung **CLA** ist rot.
+3. Du schreibst den Satz als Kommentar in den Pull Request: `Ich habe das CLA gelesen und stimme ihm zu.` (oder auf Englisch `I have read the CLA Document and I hereby sign the CLA`).
+4. Die Prüfung wird grün, der Kommentar bedankt sich. Ab jetzt fragt kein Ablago-Repository mehr nach, auch nicht bei neuen Commits.
+
+**Warum:** Ablago soll offen bleiben. Dazu muss nachweisbar sein, dass jeder Beitrag mit Ablago weitergegeben werden darf. Die Apache-2.0 sagt das schon, das CLA hält es ausdrücklich fest, mit Datum und Link zu deinem Kommentar.
+
+**Was es bedeutet:** Du behältst die Rechte an deinem Beitrag und räumst Ablago eine dauerhafte Nutzungserlaubnis ein, auch für Patente, die dein Beitrag berührt. Du versicherst, dass der Beitrag von dir stammt oder fremde Teile gekennzeichnet sind und dass dein Arbeitgeber einverstanden ist, falls er Rechte an deiner Arbeit hat. Support oder Gewährleistung schuldest du nicht. Der Text ist das Individual CLA der Apache Software Foundation, angepasst auf Ablago. Volltext, Erklärung und das CLA für Firmen stehen unter [Zustimmung zum CLA](https://github.com/motom001/dms-grundlagen/blob/main/mitmachen/cla.md).
+
+**Technik:** Gespeichert werden GitHub-Name, GitHub-Kennnummer, Datum, Pull Request und Kommentar-Link im Zweig `cla-unterschriften` des Repositorys. Der Workflow liest die Zweige aller Ablago-Repositories, deshalb reicht eine Zustimmung. Er checkt keinen Code aus dem Pull Request aus. Ausgenommen sind der Maintainer und die Bots Dependabot und GitHub Actions. Gehört ein Commit zu keinem GitHub-Konto, meldet der Kommentar das; nach dem Eintragen der E-Mail-Adresse im Konto hilft ein Kommentar `recheck`.
 
 ## Stil
 
