@@ -27,7 +27,13 @@ test('Adressen werden zu relativen Pfaden (Code Scanning lehnt http ab)', () => 
   f.locations[0].physicalLocation.artifactLocation.uriBaseId = 'ZIEL';
   f.relatedLocations = [{ physicalLocation: { artifactLocation: { uri: 'http://127.0.0.1:3000/a' } } }];
   const s = bereinigen({
-    runs: [{ originalUriBaseIds: { ZIEL: { uri: 'http://127.0.0.1:3000/' } }, artifacts: [{ location: { uri: 'http://127.0.0.1:3000/b' } }], results: [f] }],
+    runs: [
+      {
+        originalUriBaseIds: { ZIEL: { uri: 'http://127.0.0.1:3000/' } },
+        artifacts: [{ location: { uri: 'http://127.0.0.1:3000/b' } }],
+        results: [f],
+      },
+    ],
   });
   const text = JSON.stringify(s);
   assert.doesNotMatch(text, /https?:\/\/127/);
