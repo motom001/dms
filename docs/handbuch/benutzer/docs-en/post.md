@@ -218,7 +218,7 @@ Why it was assigned ("Sender … clearly recognised (customer number 100-4711), 
 
 ### One letter for several folders {#kopie-in-der-post-behalten}
 
-Ablago files every document only once. If a letter belongs to **several** folders, e.g. to the invoice and the contract, put it into one and link to the other from there – the invoice has its field *Contract* for that. If a post holds separate matters (two letters in one scan), split them first with [Splitting a post from a document](#post-ab-hier-teilen) or **Split off from here**. A copy in the post (formerly "Keep a copy in the post") no longer exists on this page; only via the [interface](https://help.ablago.app/admin/aktuell/en/api/) can you still assign without turning the post into the folder.
+Ablago files every document only once. If a letter belongs to **several** folders, e.g. to the invoice and the contract, put it into one and link to the other from there – the invoice has its field *Contract* for that. If a post holds separate matters (two letters in one scan), split them first with [Splitting a post from a document](#post-ab-hier-teilen) or **Split off from here**. Keeping a copy in the post is not possible on this page; only via the [interface](https://help.ablago.app/admin/aktuell/en/api/) can you assign without turning the post into the folder.
 
 You delete unnecessary post like any folder.
 

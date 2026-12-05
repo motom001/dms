@@ -218,7 +218,7 @@ Warum zugeordnet wurde („Absender … eindeutig erkannt (Kundennummer 100-4711
 
 ### Ein Brief für mehrere Mappen { #kopie-in-der-post-behalten }
 
-Ablago legt jedes Dokument nur einmal ab. Gehört ein Brief zu **mehreren** Mappen, etwa zur Rechnung und zum Vertrag, legst du ihn in die eine und verweist von dort auf die andere – die Rechnung hat dafür ihr Feld *Vertrag*. Stehen in einer Post getrennte Themen (zwei Briefe in einem Scan), teilst du sie vorher mit [Post ab hier teilen](#post-ab-hier-teilen) bzw. **Ab hier abtrennen**. Eine Kopie in der Post (früher „Kopie in der Post behalten“) gibt es auf dieser Seite nicht mehr; nur über die [Schnittstelle](https://help.ablago.app/admin/aktuell/api/) lässt sich noch zuordnen, ohne die Post aufzulösen.
+Ablago legt jedes Dokument nur einmal ab. Gehört ein Brief zu **mehreren** Mappen, etwa zur Rechnung und zum Vertrag, legst du ihn in die eine und verweist von dort auf die andere – die Rechnung hat dafür ihr Feld *Vertrag*. Stehen in einer Post getrennte Themen (zwei Briefe in einem Scan), teilst du sie vorher mit [Post ab hier teilen](#post-ab-hier-teilen) bzw. **Ab hier abtrennen**. Eine Kopie in der Post zu behalten geht auf dieser Seite nicht; nur über die [Schnittstelle](https://help.ablago.app/admin/aktuell/api/) lässt sich zuordnen, ohne die Post aufzulösen.
 
 Unnötige Post löschst du wie jede Mappe.
 
