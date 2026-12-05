@@ -17,3 +17,6 @@ body,input{font-family:var(--md-text-font-family)}
 .md-header__title .md-header__topic:first-child .md-ellipsis::before{font-size:.9rem}
 .md-header__title .md-header__topic:first-child .md-ellipsis::after{content:var(--ablago-kurz);font-size:.9rem}
 }
+
+/* Brotkrumen (overrides/partials/path.html): am Handy umbrechen statt seitlich schieben. */
+.ablago-brotkrumen .md-path__list { flex-wrap: wrap; }
