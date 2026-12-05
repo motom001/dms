@@ -163,9 +163,9 @@ Unter **Werkbank → Datenbank-Anbindung** siehst und änderst du die Anbindung.
 
 **Welche PostgreSQL-Version:** Getestet ist Ablago mit **PostgreSQL 18**; das bringen `dms-komplett` und die Vorlagen mit. Mindestens nötig ist **16**: Mit 15 oder älter startet Ablago nicht und nennt auf der Startseite den Grund. Mit 16 oder 17 läuft es, schreibt beim Start aber einen Hinweis ins Protokoll – der Umzug auf 18 geht über eine Sicherung ([Aktualisieren → PostgreSQL 18](aktualisieren.md#postgresql-18)). <span id="scram"></span>Bei einer eigenen Datenbank meldet sich Ablago am besten mit **SCRAM** an (`password_encryption = scram-sha-256`, in `pg_hba.conf` `scram-sha-256`): MD5-Passwörter sind ab PostgreSQL 18 abgekündigt. Die Vorlagen und `dms-komplett` nutzen schon SCRAM. Ein mit MD5 gespeichertes Passwort stellst du um, indem du es nach dem Umstellen von `password_encryption` einmal neu setzt (`ALTER ROLE dms PASSWORD '…'`). Solange Ablago sich noch mit MD5 anmeldet, weisen Übersicht und Systemzustand der Werkbank darauf hin; bei SCRAM und bei der Anmeldung ohne Passwort über den Socket nicht.
 
-In der Datei steht auch die **Ablage-Id** (früher die Umgebungsvariable `HAUSHALT_ID`). Bisherige Installationen übernehmen sie beim ersten Start; die Variable kann danach entfernt werden.
+In der Datei steht auch die **Ablage-Id**. Wie Variablen aus älteren Compose-Dateien übernommen werden, steht unter [Aktualisieren](aktualisieren.md).
 
-Unter der Verbindung zeigt die Seite, wie es der Datenbank im Betrieb geht: die **langen Datenbankzugriffe** und **was gerade läuft**. Früher stand das unter *Wartung und Fehlersuche → Systemzustand*; alte Links und Lesezeichen führen hierher.
+Unter der Verbindung zeigt die Seite, wie es der Datenbank im Betrieb geht: die **langen Datenbankzugriffe** und **was gerade läuft**.
 
 ![Datenbank-Anbindung: lange Datenbankzugriffe](bilder/werkbank-datenbank.png)
 
@@ -184,7 +184,7 @@ Die Abfragen, die gerade in der Datenbank laufen, mit Dauer, Zustand und Prozess
 
 ## E-Mail und Adresse
 
-Unter **Werkbank → E-Mail und Adresse** stellst du ein, was früher Umgebungsvariablen waren. Änderungen gelten sofort, ohne Neustart.
+Unter **Werkbank → E-Mail und Adresse** stellst du Mailversand und Adresse ein. Änderungen gelten sofort, ohne Neustart.
 
 Über den Mailserver gehen nur Mails, die jemand auslöst oder einschaltet: versandte Mappen samt Dokumenten, die [Tägliche Zusammenfassung](aufgaben.md#tagliche-zusammenfassung) (Mappentitel und Links), Einladungen und Passwort-Links sowie [Auskünfte](datenschutz.md) und Abruf-Links. Eine Übersicht aller Wege steht unter [Was deine Ablage verlässt](datenschutz.md#was-deine-ablage-verlasst).
 
@@ -231,7 +231,7 @@ Jeder der drei Ordner `/data/files`, `/data/geheim` und `/data/sicherung` muss e
 ```
 
 !!! note "Von einer älteren Version"
-    Früher legten `FILES_DIR`, `DMS_SCHLUESSEL_DATEI` und `DMS_SICHERUNG_DIR` die Ordner fest. Steht eine davon noch mit dem festen Wert in der Compose-Datei (z. B. `FILES_DIR: /data/files`), läuft alles weiter; das Protokoll und die Werkbank-Übersicht weisen darauf hin, dass du sie entfernen kannst. Zeigt sie auf einen **anderen** Ordner, startet Ablago nicht – sonst sähe es plötzlich einen leeren Dateiordner. Die Meldung im Protokoll des Containers nennt dann, welches Volume stattdessen auf den festen Ordner zeigen muss. Siehe [Aktualisieren](aktualisieren.md#feste-ordner-ab-023).
+    Wie Ablago die Ordner-Variablen `FILES_DIR`, `DMS_SCHLUESSEL_DATEI` und `DMS_SICHERUNG_DIR` aus älteren Compose-Dateien behandelt, steht unter [Aktualisieren](aktualisieren.md#feste-ordner-ab-023).
 
 ## Einstellungen
 

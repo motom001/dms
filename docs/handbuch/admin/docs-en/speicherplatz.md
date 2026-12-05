@@ -1,8 +1,8 @@
 # System health {#systemzustand}
 
-How is the server doing right now? That is shown by **Workbench → Maintenance and troubleshooting → system health**: the **storage space** and the **load** of CPU, memory and network. (The area used to be called *Storage space* and was under *Settings*; old links and bookmarks lead here.)
+How is the server doing right now? That is shown by **Workbench → Maintenance and troubleshooting → system health**: the **storage space** and the **load** of CPU, memory and network.
 
-Since the workbench was tidied up, the same page also shows the **long database accesses** and what is running in the database right now (formerly under *Database connection*), the [external services](#externe-dienste) with the [AI costs](#ki-kosten) as well as **Version and updates** (formerly an area of its own, *Technology*, see [Troubleshooting](fehlersuche.md#technik)).
+The same page also shows the **long database accesses** and what is running in the database right now, the [external services](#externe-dienste) with the [AI costs](#ki-kosten) as well as **Version and updates** (see [Troubleshooting](fehlersuche.md#technik)).
 
 So that nothing ever gets lost when saving and uploading, Ablago measures itself how much space is free, warns in good time and stops itself at the limit. At the top of the page are the **thresholds**, below them the [load](#auslastung), then the **folders** with their usage, after that **Shrinking large PDFs**.
 
@@ -152,7 +152,7 @@ Every shrunk document has the entry "PDF edited: shrunk from … to …" in its 
 
 The switch **Shrink new PDFs automatically** is under **Workbench → Packages → Included with Ablago → Edit PDF** – it is a setting of "Edit PDF" (see [Included with Ablago](pakete.md#von-ablago-mitgeliefert)); *Shrinking large PDFs* stays here next to the storage space. It shrinks new PDFs above a size (default 5 MB) at a level. **The default is off.** Switched on, it applies to new PDFs from outside – uploading, [Intake folder](eingangsordner.md), [mailboxes](postfaecher.md), interface and [WebDAV](webdav.md) –, not to PDFs edited in Ablago. Then **only the shrunk PDF** is stored; the original doesn't go into Ablago. If it brings less than 10 % or the file can't be read, it is filed as it came. The entry "Document uploaded" in the history then says "Shrunk: automatically from … to …".
 
-Earlier, the switch was in other places; old links to it lead to *Edit PDF*. If *Edit PDF* is switched off and no other package does "Shrink PDF", new PDFs are filed as they come (the [log](fehlersuche.md#protokoll) says "Automatisch verkleinern übersprungen").
+If *Edit PDF* is switched off and no other package does "Shrink PDF", new PDFs are filed as they come (the [log](fehlersuche.md#protokoll) says "Automatisch verkleinern übersprungen").
 
 !!! note "Technology: no Ghostscript"
     Ablago shrinks without Ghostscript (whose licence is AGPL). The images are recalculated by **pdftoppm** from poppler (in the image anyway for text recognition and thumbnails), the PDF's structure is optimised by **qpdf** (Apache-2.0, in the image). Whoever builds their own image includes `apk add qpdf` – without qpdf shrinking also works, the files just get a little less small.

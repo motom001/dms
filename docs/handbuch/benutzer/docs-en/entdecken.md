@@ -64,7 +64,7 @@ You reach it via the [assistant](assistent.md#tipps) at the bottom right → **T
 
 ![Discover Ablago](bilder/entdecken.png)
 
-Tips hidden earlier stay listed here, marked *hidden*; **Show again** brings them back into the assistant. Even if you have switched the tip of the day off, you find everything here.
+Hidden tips stay listed here, marked *hidden*; **Show again** brings them back into the assistant. Even if you have switched the tip of the day off, you find everything here.
 
 ## What Ablago remembers
 

@@ -67,11 +67,11 @@ Ein Stempel soll gut zu sehen sein, ohne Beträge, Daten oder Aktenzeichen darun
 - **Deckkraft**: Je höher, desto kräftiger die Farbe – und desto mehr verdeckt ein gewöhnlicher Stempel, was darunter steht. Ab 80 % weist die Werkbank darauf hin: *„Bitte bedenke: Der Stempel kann Informationen aus dem Beleg verdecken und unlesbar machen.“* Höhere Werte bleiben erlaubt.
 - **Wie Tinte – Schrift darunter bleibt lesbar**: Der Stempel wird wie echte Stempelfarbe aufs Papier gelegt (im PDF der Mischmodus „Multiplizieren“). Er färbt nur ein: Weißes wird rot, Schwarzes bleibt schwarz. So geht auch volle Farbe, ohne etwas zu verdecken. Auf farbigen Flächen wird der Stempel dunkler, wie auf Papier. Neue Vorlagen haben „wie Tinte“ eingeschaltet; du kannst es je Vorlage und beim Weitergeben abschalten.
 
-Vorlagen, die es vor dieser Einstellung schon gab (auch die mitgelieferten), behalten ihr bisheriges Aussehen: ihre Deckkraft und „wie Tinte“ aus. Du kannst es dort jederzeit einschalten.
+Mitgelieferte und ältere Vorlagen können „wie Tinte“ ausgeschaltet haben; du kannst es dort jederzeit einschalten.
 
-### Seitenzahlen und Archivnummer früher als Haken
+### Seitenzahlen und Archivnummer { #seitenzahlen-und-archivnummer-fruher-als-haken }
 
-Früher gab es die Haken **Seitenzahlen „Seite x von y“ als Fußzeile** und **Archivnummer des Dokuments in der Fußzeile**. Sie sind entfallen; dafür gibt es die Platzhalter `{seite}`, `{seiten}` und `{archivnummer}`. Hatte eine Vorlage einen der Haken gesetzt, hat Ablago ihren Text um eine Zeile ergänzt, z. B. „{archivnummer} · Seite {seite} von {seiten}“. Diese Zeile steht jetzt im Stempel selbst, an seiner Lage und in seiner Farbe, statt klein unten rechts – und bei **Nur die erste Seite** nur auf Seite 1. Damit sich nichts unbemerkt ändert, zeigt die Werkbank beim Öffnen einer solchen Vorlage einen Hinweis, bis du sie speicherst oder **So lassen** wählst.
+Seitenzahlen und Archivnummer setzt du mit den Platzhaltern `{seite}`, `{seiten}` und `{archivnummer}` in den Text der Vorlage, z. B. „{archivnummer} · Seite {seite} von {seiten}“. Die Zeile steht im Stempel selbst, an seiner Lage und in seiner Farbe – bei **Nur die erste Seite** nur auf Seite 1. Zeigt die Werkbank beim Öffnen einer Vorlage einen Hinweis zu dieser Zeile, prüfe sie und speichere oder wähle **So lassen**.
 
 Benutzer können beim Weitergeben Text, Lage, Deckkraft, Seiten und „wie Tinte“ noch ändern; die Vorlage ist der Ausgangspunkt. Eine Vorlage, die ein Mappentyp verwendet, lässt sich nicht löschen – unter **Verwendet in** steht, welcher. Dasselbe gilt für die Vorlage, mit der das [WebDAV-Laufwerk](webdav.md#stempel-beim-lesen) beim Lesen stempelt.
 

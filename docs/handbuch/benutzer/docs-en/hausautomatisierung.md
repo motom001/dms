@@ -44,9 +44,6 @@ Ablago keeps the two directions apart:
 - **Querying via the interface:** the home automation fetches the numbers itself – with the *counters only* key (see above). This is how the Homey app, Node-RED, ioBroker and your own scripts work.
 - **Reporting via automations:** if Ablago should report something to the outside on its own – such as a push message as soon as new post arrives –, whoever administers Ablago sets this up under **Workbench → Automations**, with the Then card **"Call URL"** to an approved destination (for example a Home Assistant webhook on the home network). How this works is described in whoever administers Ablago manual under [Reporting to the outside](https://help.ablago.app/admin/aktuell/en/automatisierungen/#nach-aussen).
 
-!!! note "No personal webhook under My account any more"
-    Previously, every person could enter a webhook under **My account** that reported their numbers instantly; it came with the **Webhooks** area in the Workbench with approved destinations. Both have been removed; Ablago removed any webhooks during the update. Querying with the *counters only* key stays as it is.
-
 Technical details of the interface are in the [Administrator manual](https://help.ablago.app/admin/aktuell/en/api/#zaehler).
 
 ## Ablago · System: updates, backup and warnings { #ablago-system }

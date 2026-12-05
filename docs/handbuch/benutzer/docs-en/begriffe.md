@@ -216,7 +216,7 @@ See also: [Library](#ablage), [Administration mode](#verwaltungsmodus), [Customi
 A period in which a user is not there – with a stand-in who takes over their tasks.
 
 <a id="aktionen"></a>**Actions** (*Aktionen*) · ✓ everyday word · everyone  
-The menu "Folder ▾" next to a folder's title – assign task, remind, send, export and more. It used to be called "Actions" itself.
+The menu "Folder ▾" next to a folder's title – assign task, remind, send, export and more.
 
 <a id="erweiterte-suche"></a>**Advanced search** (*Erweiterte Suche*) · ✓ everyday word · everyone  
 A search form across the fields of several folder types and the text in documents. Enter in the search box at the top leads here with the term.
@@ -409,7 +409,7 @@ An expandable section under Workbench → Packages, directly below the buttons. 
 See also: [Package](#paket), [Package catalogue](#paketkatalog).
 
 <a id="aus-dokument-fullen"></a>**Fill from document** (*Aus Dokument füllen*) · ~ with explanation · administration  
-Tick on a field (formerly "Use for recognition") – the button "Fill in from document" may fill this field from a photo or document as a suggestion. With kind ("What is in the field?") and recognition hint.  
+Tick on a field – the button "Fill in from document" may fill this field from a photo or document as a suggestion. With kind ("What is in the field?") and recognition hint.  
 See also: [Use to find existing folders](#zum-wiederfinden-nutzen).
 
 <a id="trefferquote"></a>**Hit rate** (*Trefferquote*) · ~ with explanation · administration  
@@ -500,7 +500,7 @@ See also: [Daily summary](#tagliche-zusammenfassung).
 Whoever administers Ablago temporarily works under another user's account to see a problem. "Back to your own account" returns.
 
 <a id="aufbewahrung-abgelaufen"></a>**Retention expired** (*Aufbewahrung abgelaufen*) · ✓ everyday word · administration  
-The list of folders whose retention period has expired (Workbench → Users and security). Formerly "May go".
+The list of folders whose retention period has expired (Workbench → Users and security).
 
 <a id="rolle"></a>**Role** (*Rolle*) · ~ with explanation · administration  
 A group of users, e.g. "Parents". The basis for permission rules. Not to be confused with the system role.  
@@ -540,7 +540,7 @@ An automation supplied with a package whose switch the package sets to “on” 
 See also: [Package](#paket), [Run package on schedule](#paket-nach-zeitplan-ausfuhren).
 
 <a id="systemrolle"></a>**System role** (*Systemrolle*) · ~ with explanation · administration  
-The fixed role "Member" that every person has. Formerly there was also "Administrator"; today administering is a right of the person.  
+The fixed role "Member" that every person has. Administering is a right of the person.  
 See also: [Role](#rolle), [Administration right](#verwaltungsrecht).
 
 <a id="vorlage"></a>**Template** (*Vorlage*) · ✓ everyday word · administration  
@@ -630,7 +630,7 @@ The secret key with which password fields and backups are encrypted. It is never
 See also: [Fingerprint](#fingerabdruck), [Emergency sheet](#notfallblatt).
 
 <a id="lasttest-daten"></a>**Load test data** (*Lasttest-Daten*) · ✓ everyday word · administration  
-Many generated folders with random values for load tests and measurements, only at the level "Everything". Formerly "demo data". To see what a filled Library looks like, use the example Library.
+Many generated folders with random values for load tests and measurements, only at the level "Everything". To see what a filled Library looks like, use the example Library.
 
 <a id="protokoll"></a>**Log** (*Protokoll*) · ~ with explanation · advanced users  
 The server's running operating log with modules and levels (Workbench → Log). A folder's story, on the other hand, is called history.  

@@ -217,7 +217,7 @@ Emails with folders and documents (*Send by email*) you write yourself – Ablag
 
 ### Why no full-text search? { #warum-keine-volltext-suche }
 
-Formerly the checklist also suggested folders in which name, email address, customer number or IBAN occurred anywhere in the text. That no longer exists, not even to switch on: too often the search hits the wrong people ("Meissner" and "Meißner"), and too easily outside content went out – for instance internal meeting minutes in which the person is merely mentioned. Only what is connected to the person via links goes into the access copy. If they occur elsewhere, you search yourself and link what belongs.
+The checklist does not suggest folders in which name, email address, customer number or IBAN merely occur somewhere in the text, not even as an option: too often such a search hits the wrong people ("Meissner" and "Meißner"), and too easily outside content would go out – for instance internal meeting minutes in which the person is merely mentioned. Only what is connected to the person via links goes into the access copy. If they occur elsewhere, you search yourself and link what belongs.
 
 ### What the ZIP file contains { #was-die-zip-datei-enthalt }
 
