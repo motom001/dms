@@ -44,7 +44,7 @@ Anyone who opens their first pull request for Ablago agrees once to the **Contri
 
 **What it means:** You keep the rights to your contribution and grant Ablago a perpetual licence to use it, including patents your contribution touches. You confirm that the contribution is your own or that third-party parts are marked, and that your employer agrees if it holds rights to your work. You owe no support or warranty. The text is the Apache Software Foundation's Individual CLA, adapted to Ablago. Full text, explanation and the corporate CLA: [Zustimmung zum CLA](https://github.com/motom001/dms-grundlagen/blob/main/mitmachen/cla.md).
 
-**Technical details:** The GitHub login, GitHub account ID, date, pull request and comment link are stored in the `cla-unterschriften` branch of the repository. The workflow reads the branches of all Ablago repositories, so one agreement is enough. It never checks out code from the pull request. The maintainer and bots are exempt. If a commit is not linked to any GitHub account, the comment says so; after adding the e-mail address to your account, comment `recheck`.
+**Technical details:** The GitHub login, GitHub account ID, date, pull request and comment link are stored in the `cla-unterschriften` branch of the repository. The workflow reads the branches of all Ablago repositories, so one agreement is enough. It never checks out code from the pull request. The maintainer and the Dependabot and GitHub Actions bots are exempt. If a commit is not linked to any GitHub account, the comment says so; after adding the e-mail address to your account, comment `recheck`.
 
 ## Style {#stil}
 

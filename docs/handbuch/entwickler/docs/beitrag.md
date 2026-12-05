@@ -44,7 +44,7 @@ Wer zum ersten Mal einen Pull Request für Ablago einreicht, stimmt einmalig dem
 
 **Was es bedeutet:** Du behältst die Rechte an deinem Beitrag und räumst Ablago eine dauerhafte Nutzungserlaubnis ein, auch für Patente, die dein Beitrag berührt. Du versicherst, dass der Beitrag von dir stammt oder fremde Teile gekennzeichnet sind und dass dein Arbeitgeber einverstanden ist, falls er Rechte an deiner Arbeit hat. Support oder Gewährleistung schuldest du nicht. Der Text ist das Individual CLA der Apache Software Foundation, angepasst auf Ablago. Volltext, Erklärung und das CLA für Firmen stehen unter [Zustimmung zum CLA](https://github.com/motom001/dms-grundlagen/blob/main/mitmachen/cla.md).
 
-**Technik:** Gespeichert werden GitHub-Name, GitHub-Kennnummer, Datum, Pull Request und Kommentar-Link im Zweig `cla-unterschriften` des Repositorys. Der Workflow liest die Zweige aller Ablago-Repositories, deshalb reicht eine Zustimmung. Er checkt keinen Code aus dem Pull Request aus. Ausgenommen sind der Maintainer und Bots. Gehört ein Commit zu keinem GitHub-Konto, meldet der Kommentar das; nach dem Eintragen der E-Mail-Adresse im Konto hilft ein Kommentar `recheck`.
+**Technik:** Gespeichert werden GitHub-Name, GitHub-Kennnummer, Datum, Pull Request und Kommentar-Link im Zweig `cla-unterschriften` des Repositorys. Der Workflow liest die Zweige aller Ablago-Repositories, deshalb reicht eine Zustimmung. Er checkt keinen Code aus dem Pull Request aus. Ausgenommen sind der Maintainer und die Bots Dependabot und GitHub Actions. Gehört ein Commit zu keinem GitHub-Konto, meldet der Kommentar das; nach dem Eintragen der E-Mail-Adresse im Konto hilft ein Kommentar `recheck`.
 
 ## Stil
 
