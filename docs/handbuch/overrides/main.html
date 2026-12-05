@@ -1,5 +1,9 @@
 {% extends "base.html" %}
 
+{#- Weg zurück zur Übersicht aller Handbücher (partials/path.html, Schalter navigation.path): Logo und erste Brotkrume führen dorthin. -#}
+{%- set oben = "../" if "/aktuell/" not in config.site_url else "../../" -%}
+{%- set _ = config.extra.update({"homepage": ("../" ~ oben ~ "en/") if config.theme.language == "en" else oben}) -%}
+
 {# Online gibt es nur noch „aktuell“ (#846) – kein Hinweis auf andere Versionen mehr. #}
 
 {#- Maschinelle Übersetzung (#730): Steht extra.maschinell in mkdocs.<sprache>.yml, trägt jede Seite oben diesen Satz. -#}
