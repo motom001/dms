@@ -36,6 +36,26 @@ Namen der Läufe: `messen` (ohne KI), `lernen` (ordnet nach jedem Brief richtig 
 `ki.env`, Teil `-ki` = „KI lokal – Ähnlichkeit“. Beispiel: `LAEUFE="lernen lernen-claude" ./start.sh`.
 Der KI-Assistent kommt immer in der neuesten Version aus dem Katalog; der Bericht nennt die Versionen.
 
+## Ohne Konsole (NAS-Oberfläche)
+
+Für Synology Container Manager, Portainer und andere Oberflächen mit Compose reicht eine einzige Datei:
+[`docker-compose.oberflaeche.yml`](https://raw.githubusercontent.com/motom001/dms/main/server/werkzeuge/pruefstand/nas/docker-compose.oberflaeche.yml)
+(im Browser öffnen, alles kopieren). Der Container „pruefstand“ holt Werkzeug und Satz selbst, misst erst ohne, dann
+mit KI und schreibt am Ende den Bericht ins Protokoll.
+
+1. **Synology:** Container Manager → Projekt → Erstellen, Ordner wählen (z. B. `docker/ablago-pruefstand`), „docker-
+   compose.yml erstellen“ und den Inhalt einfügen. **Portainer:** Stacks → Add stack → Web editor, Inhalt einfügen.
+2. Oben unter `pruefstand` → `environment` eintragen: `HOECHSTENS` (leer = alle), `KI_MODELL`, `KI_SCHLUESSEL`,
+   `KI_BUDGET` und was sonst gewünscht ist (Bedeutung wie in `ki.env.beispiel`). Die Werte in Anführungszeichen lassen.
+3. Erstellen bzw. Deploy. Fortschritt und Bericht: Protokoll des Containers `ablago-pruefstand-pruefstand-1`. Die
+   Dateien liegen im Unterordner `ergebnis` des Projektordners (bei Portainer nur im Protokoll, außer man trägt bei
+   `./ergebnis` einen festen Pfad ein).
+4. Danach das Projekt stoppen. **Für jeden neuen Lauf** das Projekt bereinigen (Synology: Aktion → Bereinigen) bzw.
+   den Stack löschen und neu anlegen: Nur so sind beide Ablago wieder leer. Ein bloßer Neustart scheitert mit Absicht.
+
+Die Datei enthält danach den Schlüssel: nicht weitergeben und nirgends hochladen. Die beiden Ablago haben keinen Port
+nach außen und laufen deshalb ohne Einrichtungscode.
+
 ## Ergebnis
 
 `ergebnis/<Datum>/bericht.md` – Kennzahlen je Lauf nebeneinander, Abschnitt „KI-Dienst“ mit Modell, Aufrufen, Token
