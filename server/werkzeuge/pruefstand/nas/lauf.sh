@@ -1,8 +1,31 @@
 #!/bin/sh
 # Läuft im Container „pruefstand“ (node:24-alpine): Werkzeug und Satz holen, auf Ablago warten, einen Lauf messen –
-# oder mit „bericht“ alle Läufe dieses Durchgangs zum Bericht zusammenführen. Aufruf nur über start.sh.
+# oder mit „bericht“ alle Läufe dieses Durchgangs zum Bericht zusammenführen. Aufruf über start.sh – oder mit
+# „oberflaeche“ aus docker-compose.oberflaeche.yml (NAS-Oberfläche ohne Konsole): beide Läufe nacheinander, dann Bericht.
 set -eu
 W=/werkzeug
+if [ "${1:-}" = oberflaeche ]; then
+  # Je Lauf eine eigene, frisch erstellte Ablago (Dienste ohne-ki und mit-ki, ohne Volumes). Ergebnis in einen Ordner
+  # mit Zeitstempel, Bericht am Ende auch ins Protokoll – so ist er in der NAS-Oberfläche lesbar.
+  ERGEBNIS="/ergebnis/$(date +%Y-%m-%dT%H%M)"
+  export ERGEBNIS
+  mkdir -p "$ERGEBNIS"
+  fehler=0
+  if [ "${OHNE_KI:-ja}" = ja ]; then
+    LAUF=messen ABLAGO_URL="${OHNE_KI_URL:-http://ohne-ki:3000}" sh "$0" || { fehler=1; echo "!! Lauf messen gescheitert"; }
+  fi
+  if [ -n "${KI_ANBIETER:-}" ]; then
+    LAUF=messen-claude ABLAGO_URL="${MIT_KI_URL:-http://mit-ki:3000}" sh "$0" || { fehler=1; echo "!! Lauf messen-claude gescheitert"; }
+  else
+    echo "KI_ANBIETER ist leer – Lauf mit KI übersprungen."
+  fi
+  if ls "$ERGEBNIS"/*.json >/dev/null 2>&1; then
+    sh "$0" bericht
+    echo; echo "================ bericht.md ================"; cat "$ERGEBNIS/bericht.md"
+  fi
+  echo "Fertig. Die Ablago-Container laufen noch: Projekt jetzt stoppen. Für einen neuen Lauf vorher bereinigen bzw. neu erstellen."
+  exit "$fehler"
+fi
 mkdir -p "$ERGEBNIS"
 
 holen() {
@@ -39,15 +62,20 @@ if [ "${1:-}" = bericht ]; then
 fi
 
 holen
-# Ablago schreibt den Einrichtungscode beim ersten Start; ohne ihn lässt sie kein Konto anlegen.
-i=0
-until [ -s /geheim/EINRICHTUNGSCODE ]; do
-  i=$((i + 1)); [ $i -gt 180 ] && { echo "Ablago hat keinen Einrichtungscode geschrieben" >&2; exit 1; }
-  sleep 2
-done
+# Ablago schreibt den Einrichtungscode beim ersten Start; ohne ihn lässt sie kein Konto anlegen. Ohne Ordner /geheim
+# (Oberflächen-Variante) läuft Ablago mit DMS_EINRICHTUNGSCODE=aus und ist nur im Docker-Netz erreichbar.
+code=
+if [ -d /geheim ]; then
+  i=0
+  until [ -s /geheim/EINRICHTUNGSCODE ]; do
+    i=$((i + 1)); [ $i -gt 180 ] && { echo "Ablago hat keinen Einrichtungscode geschrieben" >&2; exit 1; }
+    sleep 2
+  done
+  code=$(cat /geheim/EINRICHTUNGSCODE)
+fi
 
 set -- --satz "$W/satz/demodaten" --url "${ABLAGO_URL:-http://ablago:3000}" --email pruefstand@example.org \
-  --passwort "pruefstand-$(head -c 12 /dev/urandom | od -An -tx1 | tr -d ' \n')" --code "$(cat /geheim/EINRICHTUNGSCODE)" \
+  --passwort "pruefstand-$(head -c 12 /dev/urandom | od -An -tx1 | tr -d ' \n')" --code "$code" \
   --name "$LAUF" --image "$ABLAGO_IMAGE" --aus "$ERGEBNIS/$LAUF.json"
 # Name des Laufs wie im Workflow: lernen… = Lernlauf, Teil „ki“ = KI lokal – Ähnlichkeit, Teil „claude“ oder „dienst“ =
 # KI-Assistent aus ki.env, ungleichgewicht-<n> = so viele Kontoauszüge auffüllen.
