@@ -17,7 +17,7 @@ For every list in which you search, and for the search box of the header. Choosi
 | `useListenSuche(eintraege, { quellen, herkunft?, varianten? })` | State of input and package filter, the matching entries with places found, `paketeDa`/`eigeneDa` for the filter, `zuruecksetzen()`. |
 | `KopfSuche` | The search box at the top of the header, see [below](#kopfsuche). |
 
-**Matching patterns in the pattern catalogue:** [C16 · List in the middle: search field at the top, filters below](musterkatalog.md#c16), [C1 · Three columns left · middle · right](musterkatalog.md#c1), [D1 · Singular and plural](musterkatalog.md#d1).
+**Matching patterns in the pattern catalogue:** [C16 · List in the middle: search field at the top, filters below](https://help.ablago.app/en/grundsaetze/musterkatalog/#c16), [C1 · Three columns left · middle · right](https://help.ablago.app/en/grundsaetze/musterkatalog/#c1), [D1 · Singular and plural](https://help.ablago.app/en/grundsaetze/musterkatalog/#d1).
 
 ## How to use it { #bedienung }
 
@@ -83,7 +83,7 @@ const z = useListenSuche(liste, {
 
 ### Search box in the header (`KopfSuche`) { #kopfsuche }
 
-`KopfSuche` (#1218, [pattern catalogue C16](musterkatalog.md#c16)) is the search box at the top of the header, the same on every page. The Library uses it in `web/src/ablage/SucheOben.tsx`; it is not shown in the Workbench (switch `SUCHE_OBEN_IN_DER_WERKBANK` in `web/src/App.tsx`).
+`KopfSuche` (#1218, [pattern catalogue C16](https://help.ablago.app/en/grundsaetze/musterkatalog/#c16)) is the search box at the top of the header, the same on every page. The Library uses it in `web/src/ablage/SucheOben.tsx`; it is not shown in the Workbench (switch `SUCHE_OBEN_IN_DER_WERKBANK` in `web/src/App.tsx`).
 
 | Property | What for |
 | --- | --- |

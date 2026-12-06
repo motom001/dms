@@ -13,7 +13,7 @@ For something that runs or doesn't run. For a choice or option the checkbox stay
 | **Switch** (`Schalter`) | something is on or off | WebDAV drive, intake folder, sending emails, automatic fetching of a mailbox, automatic backup, automations and workflow templates, expert mode |
 | **Checkbox** (`HakenFeld`) | a choice or option | “Read only”, “also used for work”, “File original mail as .eml”, confirmations (“I have saved …”) |
 
-**Matching patterns in the pattern catalogue:** [A7 · Switch or checkbox](musterkatalog.md#a7), [C5 · Save via the save bar](musterkatalog.md#c5), [C9 · A state is shown and changed in exactly one place](musterkatalog.md#c9).
+**Matching patterns in the pattern catalogue:** [A7 · Switch or checkbox](https://help.ablago.app/en/grundsaetze/musterkatalog/#a7), [C5 · Save via the save bar](https://help.ablago.app/en/grundsaetze/musterkatalog/#c5), [C9 · A state is shown and changed in exactly one place](https://help.ablago.app/en/grundsaetze/musterkatalog/#c9).
 
 ## How to use it { #bedienung }
 

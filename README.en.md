@@ -40,7 +40,7 @@ Instead of loose files in folders, you create **folders with structure** ("Mappe
 
 Ablago is built for **families** and for **self-employed people and small businesses**. It also fits well if you **look after your parents** or **rent out a few flats**. We **support** mid-sized companies; Ablago is not made for **large enterprises**. Why the self-employed and small businesses joined the focus in November 2026: many features already help exactly them (archive mode, procedure documentation, rights per role, mailboxes, deputies, sign-in via a provider, automations), and the load tests show that Ablago copes with much larger installations ([what Ablago can handle](https://help.ablago.app/admin/aktuell/en/verkraftet/)). When in doubt, simplicity for families still wins.
 
-Whether it suits you is shown in [Is Ablago right for me?](https://help.ablago.app/benutzer/aktuell/en/wofuer/#ist-das-dms-etwas-fur-mich) – with the [5-minute test](https://help.ablago.app/benutzer/aktuell/en/wofuer/#der-5-minuten-test).
+Whether it suits you is shown in [Is Ablago right for me?](https://help.ablago.app/en/warum/wofuer/#ist-das-dms-etwas-fur-mich) – with the [5-minute test](https://help.ablago.app/en/warum/wofuer/#der-5-minuten-test).
 
 ## What you get
 
@@ -51,7 +51,7 @@ Whether it suits you is shown in [Is Ablago right for me?](https://help.ablago.a
 - **Safely kept:** Encrypted backups, an emergency sheet to print and a test restore that shows the backup actually works.
 - **Your data belongs to you:** Everything can be exported at any time in open formats and is readable without Ablago.
 
-Everything on one page: **[What Ablago can do](https://help.ablago.app/benutzer/aktuell/en/kann/)**.
+Everything on one page: **[What Ablago can do](https://help.ablago.app/en/warum/kann/)**.
 
 ## Privacy built in
 
@@ -96,7 +96,7 @@ All ways at a glance: **[How do I get a DMS?](https://help.ablago.app/installier
 
 All manuals are available in German and English; the English pages are marked as machine-translated, improvements welcome.
 
-- **[What is a DMS for?](https://help.ablago.app/benutzer/aktuell/en/wofuer/)** – when it helps in everyday life, with a self-check.
+- **[What is a DMS for?](https://help.ablago.app/en/warum/wofuer/)** – when it helps in everyday life, with a self-check.
 - **[How do I get a DMS?](https://help.ablago.app/installieren/aktuell/en/)** – installing on a home server, NAS or any computer with Docker.
 - **[User manual](https://help.ablago.app/benutzer/aktuell/en/)** – working in the Library: folders, documents, search, tasks, profile.
 - **[Administrator manual](https://help.ablago.app/admin/aktuell/en/)** – setup and operation, updating and backing up, workbench, troubleshooting, API.

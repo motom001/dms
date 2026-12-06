@@ -6,7 +6,7 @@
 
 For selecting rows, to then do something with all selected ones (move, delete, download). For a checkbox with a visible label – an option, a confirmation – there is `HakenFeld` ([Field](bausteine-feld.md)); for something that is on or off, the [Switch](bausteine-schalter.md).
 
-**Matching patterns in the pattern catalogue:** [A2 · Multi-select](musterkatalog.md#a2), [A7 · Switch or checkbox](musterkatalog.md#a7), [D6 · On the phone](musterkatalog.md#d6).
+**Matching patterns in the pattern catalogue:** [A2 · Multi-select](https://help.ablago.app/en/grundsaetze/musterkatalog/#a2), [A7 · Switch or checkbox](https://help.ablago.app/en/grundsaetze/musterkatalog/#a7), [D6 · On the phone](https://help.ablago.app/en/grundsaetze/musterkatalog/#d6).
 
 ## How to use it { #bedienung }
 

@@ -8,7 +8,7 @@ For the origin of an entry from a package or from Ablago itself – on folder ty
 
 **Rule:** origin always via `PaketChip` – never “from package” without a name, never a separate line.
 
-**Matching patterns in the pattern catalogue:** [E2 · Updates change nothing secretly](musterkatalog.md#e2), [E3 · Visibility creates trust](musterkatalog.md#e3), [C14 · Kinds of buttons: fixed, the same everywhere](musterkatalog.md#c14).
+**Matching patterns in the pattern catalogue:** [E2 · Updates change nothing secretly](https://help.ablago.app/en/grundsaetze/musterkatalog/#e2), [E3 · Visibility creates trust](https://help.ablago.app/en/grundsaetze/musterkatalog/#e3), [C14 · Kinds of buttons: fixed, the same everywhere](https://help.ablago.app/en/grundsaetze/musterkatalog/#c14).
 
 ## How to use it { #bedienung }
 

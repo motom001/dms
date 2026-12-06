@@ -8,7 +8,7 @@ Great that you want to contribute! Ablago is a small project with one maintainer
 
 ![How a contribution runs: issue as a user story, discussion, label "freigegeben", implementing in a branch, pull request, checks, merge by the maintainer, then release, image, manual and app stores automatically](grafiken/ablauf-beitrag.png){ loading=lazy }
 
-1. **Everything starts with an issue**, written as a user story: *"As … I want …, so that …"* and with acceptance criteria as a checklist. That applies to requests as well as bugs. Template: [New issue](https://github.com/motom001/dms/issues/new/choose). State **who** the request is for: which of the [personas](personas.md), from the beginner family to the large enterprise.
+1. **Everything starts with an issue**, written as a user story: *"As … I want …, so that …"* and with acceptance criteria as a checklist. That applies to requests as well as bugs. Template: [New issue](https://github.com/motom001/dms/issues/new/choose). State **who** the request is for: which of the [personas](https://help.ablago.app/en/personas/), from the beginner family to the large enterprise.
 2. **Discussion happens in the issue** until it is clear what will be built and what won't.
 3. **Only what carries the label `freigegeben` (approved) is implemented.** Only the maintainer gives this label. Without approval a pull request isn't merged, even if it is good. Better ask in the issue before you get going.
 4. **Pull request** with `Closes #…`, tests, updated manual and release notes (see [Submitting a contribution](beitrag.md)).
@@ -18,7 +18,7 @@ Great that you want to contribute! Ablago is a small project with one maintainer
     Ablago manages contracts, ID documents and tax records of families and small businesses. Every function has to be maintained, documented and considered in backup and restore for good. Approval is the moment at which the maintainer says: this fits the product, and I can carry it in the long term. A workflow removes the label again if someone else sets it.
 
 !!! note "Who we build for"
-    Ablago is document filing for home and small businesses. At its core it is built for Lena, the beginner, Jonas with his phone and Markus with his NAS; Petra, Mr Özdemir, the self-employed such as Katrin and small businesses are also part of the focus. If a function conflicts with simplicity for the first three, the three win. More: [Who we build for](personas.md).
+    Ablago is document filing for home and small businesses. At its core it is built for Lena, the beginner, Jonas with his phone and Markus with his NAS; Petra, Mr Özdemir, the self-employed such as Katrin and small businesses are also part of the focus. If a function conflicts with simplicity for the first three, the three win. More: [Who we build for](https://help.ablago.app/en/personas/).
 
 ## What every contribution keeps to { #was-jeder-beitrag-einhalt }
 
