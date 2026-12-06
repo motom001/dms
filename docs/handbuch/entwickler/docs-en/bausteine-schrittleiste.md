@@ -12,7 +12,7 @@ For a flow in several steps that you go through in order (assistant). With only 
 - The buttons stay at the bottom in the same place: “Back” on the left, on the right the main button naming the next step (“Next: Permissions”), in the last step the action itself (“Install”).
 - Forward, the bar only jumps to steps that have already been shown and with nothing missing before them.
 
-**Matching patterns in the pattern catalogue:** [C3 · Assistants step by step with Back](musterkatalog.md#c3), [C12 · Main button at the bottom](musterkatalog.md#c12), [C14 · Kinds of buttons: fixed, the same everywhere (principle 6: disabled with a reason)](musterkatalog.md#c14).
+**Matching patterns in the pattern catalogue:** [C3 · Assistants step by step with Back](https://help.ablago.app/en/grundsaetze/musterkatalog/#c3), [C12 · Main button at the bottom](https://help.ablago.app/en/grundsaetze/musterkatalog/#c12), [C14 · Kinds of buttons: fixed, the same everywhere (principle 6: disabled with a reason)](https://help.ablago.app/en/grundsaetze/musterkatalog/#c14).
 
 ## How to use it { #bedienung }
 

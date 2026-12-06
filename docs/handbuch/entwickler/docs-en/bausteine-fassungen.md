@@ -6,7 +6,7 @@
 
 For every entry of the Workbench that has versions: as the last [area](bausteine-bereiche.md) in the editor, plus `GeloeschteEintraege` below the list of entries. The history of a folder in the Library and the runs of automations and workflow templates use the same list (`Eintragsliste`).
 
-**Matching patterns in the pattern catalogue:** [E3 · Visibility creates trust](musterkatalog.md#e3), [E2 · Updates change nothing secretly](musterkatalog.md#e2), [B4 · Confirmations in Ablago's own dialog](musterkatalog.md#b4), [D3 · Sentences that are true](musterkatalog.md#d3).
+**Matching patterns in the pattern catalogue:** [E3 · Visibility creates trust](https://help.ablago.app/en/grundsaetze/musterkatalog/#e3), [E2 · Updates change nothing secretly](https://help.ablago.app/en/grundsaetze/musterkatalog/#e2), [B4 · Confirmations in Ablago's own dialog](https://help.ablago.app/en/grundsaetze/musterkatalog/#b4), [D3 · Sentences that are true](https://help.ablago.app/en/grundsaetze/musterkatalog/#d3).
 
 ## How to use it { #bedienung }
 

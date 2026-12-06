@@ -6,7 +6,7 @@
 
 For an editor on the right with three or more areas (Basic details, Connection, Status …). A single section to expand and collapse is an [Expander](bausteine-aufklapper.md); different content in the same place are [Tabs](bausteine-reiter.md). Saving is done by one [Save bar](bausteine-speicherleiste.md) for the whole editor.
 
-**Matching patterns in the pattern catalogue:** [C15 · Editor on the right: jump bar + sections](musterkatalog.md#c15), [C1 · Three columns left · middle · right](musterkatalog.md#c1), [C5 · Save via the save bar](musterkatalog.md#c5), [C13 · Special cases as a collapsed group at the top](musterkatalog.md#c13).
+**Matching patterns in the pattern catalogue:** [C15 · Editor on the right: jump bar + sections](https://help.ablago.app/en/grundsaetze/musterkatalog/#c15), [C1 · Three columns left · middle · right](https://help.ablago.app/en/grundsaetze/musterkatalog/#c1), [C5 · Save via the save bar](https://help.ablago.app/en/grundsaetze/musterkatalog/#c5), [C13 · Special cases as a collapsed group at the top](https://help.ablago.app/en/grundsaetze/musterkatalog/#c13).
 
 ## How to use it { #bedienung }
 

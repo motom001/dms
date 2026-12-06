@@ -11,7 +11,7 @@
 
 **Don't use it** for something that can be undone (removing a row before saving, taking a link out of a field), and not for “Discard” by button – that one is clearly labelled. A result belongs at the button ([Result at the button](bausteine-knopf.md#ergebnis)), not in a notice window.
 
-**Matching patterns in the pattern catalogue:** [B4 · Confirmations in Ablago's own dialog](musterkatalog.md#b4), [B3 · Messages say why and what to do](musterkatalog.md#b3), [C14 · Kinds of buttons: fixed, the same everywhere (principle 5: filled red only at the moment of decision)](musterkatalog.md#c14), [D3 · Sentences that are true](musterkatalog.md#d3).
+**Matching patterns in the pattern catalogue:** [B4 · Confirmations in Ablago's own dialog](https://help.ablago.app/en/grundsaetze/musterkatalog/#b4), [B3 · Messages say why and what to do](https://help.ablago.app/en/grundsaetze/musterkatalog/#b3), [C14 · Kinds of buttons: fixed, the same everywhere (principle 5: filled red only at the moment of decision)](https://help.ablago.app/en/grundsaetze/musterkatalog/#c14), [D3 · Sentences that are true](https://help.ablago.app/en/grundsaetze/musterkatalog/#d3).
 
 ## How to use it { #bedienung }
 

@@ -6,7 +6,7 @@
 
 For an overview that is a way at the same time: “To do 3” leads to To do. A number after a navigation entry is a [Number](bausteine-zahl.md); an action is a [button](bausteine-knopf.md). Notes and warnings do not go into a tile but below it as a note ([Note in the overview](bausteine.md#hinweis-uebersicht)).
 
-**Matching patterns in the pattern catalogue:** [C8 · A link goes somewhere else, a button does something](musterkatalog.md#c8), [B8 · Note in the overview](musterkatalog.md#b8), [D3 · Sentences that are true](musterkatalog.md#d3).
+**Matching patterns in the pattern catalogue:** [C8 · A link goes somewhere else, a button does something](https://help.ablago.app/en/grundsaetze/musterkatalog/#c8), [B8 · Note in the overview](https://help.ablago.app/en/grundsaetze/musterkatalog/#b8), [D3 · Sentences that are true](https://help.ablago.app/en/grundsaetze/musterkatalog/#d3).
 
 ## How to use it { #bedienung }
 

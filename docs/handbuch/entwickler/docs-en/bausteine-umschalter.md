@@ -6,7 +6,7 @@
 
 For two to four equal choices of which exactly one applies, and which change **how** the same thing works or looks. For tabs with their own content below them (the tabs of a folder) there are the tab cards ([Tabs](bausteine-reiter.md)). Something that is on or off is a [Switch](bausteine-schalter.md).
 
-**Matching patterns in the pattern catalogue:** [C17 · Segmented control for two to four equal choices](musterkatalog.md#c17), [D6 · On the phone](musterkatalog.md#d6).
+**Matching patterns in the pattern catalogue:** [C17 · Segmented control for two to four equal choices](https://help.ablago.app/en/grundsaetze/musterkatalog/#c17), [D6 · On the phone](https://help.ablago.app/en/grundsaetze/musterkatalog/#d6).
 
 ## How to use it { #bedienung }
 

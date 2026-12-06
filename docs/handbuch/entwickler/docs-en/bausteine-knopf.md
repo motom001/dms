@@ -4,7 +4,7 @@
 
 ## What it is for { #wofuer }
 
-A button **does something**: save, check, create, delete. A way to another page, a file or an address outside is a `KnopfLink` from the same building block ([pattern catalogue C8](musterkatalog.md#c8)).
+A button **does something**: save, check, create, delete. A way to another page, a file or an address outside is a `KnopfLink` from the same building block ([pattern catalogue C8](https://help.ablago.app/en/grundsaetze/musterkatalog/#c8)).
 
 ### When to use it, when not { #wann }
 
@@ -16,7 +16,7 @@ A button **does something**: save, check, create, delete. A way to another page,
 - for ways: use `KnopfLink` (`to`, `href`); links in running text and into the manual stay `<a className="verweis">`;
 - for buttons whose look is fully defined by a design (substitution and administration bars).
 
-**Matching patterns in the pattern catalogue:** [B2 · The result appears where the click happened](musterkatalog.md#b2), [B4 · Confirmations in Ablago's own dialog](musterkatalog.md#b4), [C6 · “+ …” only where you create something](musterkatalog.md#c6), [C8 · A link goes somewhere else, a button does something](musterkatalog.md#c8), [C12 · Main button at the bottom](musterkatalog.md#c12), [C14 · Kinds of buttons: fixed, the same everywhere](musterkatalog.md#c14), [D6 · On the phone](musterkatalog.md#d6).
+**Matching patterns in the pattern catalogue:** [B2 · The result appears where the click happened](https://help.ablago.app/en/grundsaetze/musterkatalog/#b2), [B4 · Confirmations in Ablago's own dialog](https://help.ablago.app/en/grundsaetze/musterkatalog/#b4), [C6 · “+ …” only where you create something](https://help.ablago.app/en/grundsaetze/musterkatalog/#c6), [C8 · A link goes somewhere else, a button does something](https://help.ablago.app/en/grundsaetze/musterkatalog/#c8), [C12 · Main button at the bottom](https://help.ablago.app/en/grundsaetze/musterkatalog/#c12), [C14 · Kinds of buttons: fixed, the same everywhere](https://help.ablago.app/en/grundsaetze/musterkatalog/#c14), [D6 · On the phone](https://help.ablago.app/en/grundsaetze/musterkatalog/#d6).
 
 ## How to use it { #bedienung }
 
@@ -40,7 +40,7 @@ The kind tells the person **what a click does** – the same everywhere (princip
 | `gefahr` | **like secondary, with an icon**; text and border turn red only on hover and keyboard focus | something where saved data is lost or someone is locked out – **always with a confirmation**, which the button asks itself | “Delete”, “Lock immediately”, “Sign everyone out” |
 | `eigen` | special form: no background and no border; shape and colour come from the class of its owner (`[data-knopf="eigen"].stern` in the file of the area, #1270), never like a link | column headers, menu entries, stars, handles, tiles, calendar days, permission buttons; components with their own shape such as the [expander](bausteine-aufklapper.md) and the ✕ in the [tag](bausteine-etikett.md) use it inside | column header “Name ↕”, star, tile “File your first post” |
 
-**Links take you somewhere, actions are buttons** (principle 7, [pattern catalogue C8](musterkatalog.md#c8), #1277): there is no kind `link` on `Knopf` – type checking does not allow it. Whatever does something (“Clear selection”, “Hide”, “Expand all”, “Remove”) is a button of kind `neben`, small in list headers, rows, bars and messages. A way that should look like a link (“Back to the list”, “Download” in a row) is a `KnopfLink art="link"`.
+**Links take you somewhere, actions are buttons** (principle 7, [pattern catalogue C8](https://help.ablago.app/en/grundsaetze/musterkatalog/#c8), #1277): there is no kind `link` on `Knopf` – type checking does not allow it. Whatever does something (“Clear selection”, “Hide”, “Expand all”, “Remove”) is a button of kind `neben`, small in list headers, rows, bars and messages. A way that should look like a link (“Back to the list”, “Download” in a row) is a `KnopfLink art="link"`.
 
 The colours come from the tokens (`--akzent`, `--gruen`, `--schlecht`) and apply in every design. **Colour classes via `className`** (`gefahr`, `gefahr-rand`, `gruen`, `primaer`) do not exist on the button – the colour comes from the kind; OXLint reports it (`ablago/knopf-farben`). Size: `groesse="klein"` in list headers, table rows and bars, otherwise normal. **Height (#1589):** every button is at least as tall as one line of text with padding – normal `--hoehe-bedienung`, small `--hoehe-bedienung-klein` (tokens.css) –, also with an icon only (⋯) and in every state. A select or input in a [field](bausteine-feld.md) has the same height as the normal button; in a row, button, ⋯ and select are equally tall without a rule of their own at that place. On a phone every button has a touch target of at least 44 × 44 px, the small one, too ([On a phone](bausteine.md#handy)).
 
@@ -61,7 +61,7 @@ There are exactly two forms (principle 6):
 
 A click on the locked button or the ⓘ opens the **explanation at the button**: in bold the title (default “Not possible right now:”) and the reason, below it the affected entries (`eintraege`, optionally “and *n* more”) and under **“Instead”** the ways that still work – as **buttons**, never as links; a major step like “Delete with linked folders …” as a danger button with its own confirmation. Esc closes it and returns focus to the button, a click elsewhere closes it, too. It opens **above the button** – so at the end of a page it doesn't make the page longer; only when there is no room above in the visible area, below. Horizontally it stays on screen.
 
-**No long sentence in the row** and **no reason only in a tooltip** (`title` is invisible on a phone and for screen readers). Dashed means “locked for you” everywhere, like “read only” on a field ([pattern catalogue C4](musterkatalog.md#c4)). No “?”: that leads to the manual (C7); ⓘ explains exactly this case.
+**No long sentence in the row** and **no reason only in a tooltip** (`title` is invisible on a phone and for screen readers). Dashed means “locked for you” everywhere, like “read only” on a field ([pattern catalogue C4](https://help.ablago.app/en/grundsaetze/musterkatalog/#c4)). No “?”: that leads to the manual (C7); ⓘ explains exactly this case.
 
 ```tsx
 <Knopf gesperrt={{
@@ -75,7 +75,7 @@ A click on the locked button or the ⓘ opens the **explanation at the button**:
 
 ### Result at the button { #ergebnis }
 
-A result appears **where the click happened** (pattern [B2](musterkatalog.md#b2) in the pattern catalogue, #986): right below the button; in a row of buttons (`<div className="knoepfe">`) below all buttons of the row, so the buttons stay side by side. Nothing above it moves. If the place is not fully visible, the page scrolls there gently for a new result (without animation with “reduce motion”); a result that is already there when the page opens doesn't make the page scroll (#1027). The result area is always in the document (`role="status"`, empty without taking space), so screen readers announce a new result.
+A result appears **where the click happened** (pattern [B2](https://help.ablago.app/en/grundsaetze/musterkatalog/#b2) in the pattern catalogue, #986): right below the button; in a row of buttons (`<div className="knoepfe">`) below all buttons of the row, so the buttons stay side by side. Nothing above it moves. If the place is not fully visible, the page scrolls there gently for a new result (without animation with “reduce motion”); a result that is already there when the page opens doesn't make the page scroll (#1027). The result area is always in the document (`role="status"`, empty without taking space), so screen readers announce a new result.
 
 For more than one sentence – a checklist, a text with details – the result goes into an `ErgebnisBlock` right below the row of buttons:
 

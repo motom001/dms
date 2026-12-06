@@ -24,7 +24,9 @@ HANDBUECHER = 'admin|benutzer|installieren|entwickler'
 BILD = re.compile(r'!\[([^\]]*)\]\((?:\.\./)*bilder/[^)]*\)(\{[^}]*\})?')
 ZWISCHEN = re.compile(rf'{re.escape(ONLINE)}/({HANDBUECHER})/aktuell/')
 START = re.compile(rf'{re.escape(ONLINE)}/?(?=["\')\s#])')
-START_EN = re.compile(rf'{re.escape(ONLINE)}/en/')
+# Nur die englische Startseite selbst (…/en/), nicht Seiten darunter: /en/<pfad>/ sind die englischen Grundlagen aus
+# dms-grundlagen, die es nur online gibt.
+START_EN = re.compile(rf'{re.escape(ONLINE)}/en/(?=["\')\s#])')
 
 
 # Texte je Sprache (#730).

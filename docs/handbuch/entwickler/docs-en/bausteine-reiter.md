@@ -8,7 +8,7 @@ For different content in the same place that you switch between – such as the 
 
 **Distinction:** the [toggle](bausteine-umschalter.md) changes *how* the same thing works (e.g. “List · Month · Year”); tabs show different content. For areas below each other that you expand and collapse there are [Areas](bausteine-bereiche.md).
 
-**Matching patterns in the pattern catalogue:** [C10 · Same things the same: repeat patterns, do not reinvent them](musterkatalog.md#c10), [C11 · Links as sections with a count](musterkatalog.md#c11), [C17 · Segmented control for two to four equal choices](musterkatalog.md#c17).
+**Matching patterns in the pattern catalogue:** [C10 · Same things the same: repeat patterns, do not reinvent them](https://help.ablago.app/en/grundsaetze/musterkatalog/#c10), [C11 · Links as sections with a count](https://help.ablago.app/en/grundsaetze/musterkatalog/#c11), [C17 · Segmented control for two to four equal choices](https://help.ablago.app/en/grundsaetze/musterkatalog/#c17).
 
 ## How to use it { #bedienung }
 

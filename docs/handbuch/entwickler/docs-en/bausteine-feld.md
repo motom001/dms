@@ -16,9 +16,9 @@ Wherever someone enters or chooses something: text, number, date, drop-down list
 - for inputs in table cells (the column header is the label);
 - for plain displays without input – use property lists (`<dl class="eigenschaften">`);
 - as a frame around several independent fields – each field gets its own frame; inputs that belong together under one label are a `FeldGruppe`;
-- for something that is on or off (a function, a service) – that is a [Switch](bausteine-schalter.md); the checkbox stays for choices and options ([pattern catalogue A7](musterkatalog.md#a7)).
+- for something that is on or off (a function, a service) – that is a [Switch](bausteine-schalter.md); the checkbox stays for choices and options ([pattern catalogue A7](https://help.ablago.app/en/grundsaetze/musterkatalog/#a7)).
 
-**Matching patterns in the pattern catalogue:** [A3 · Phrase things positively](musterkatalog.md#a3), [A4 · What someone enters stays as it is](musterkatalog.md#a4), [A5 · Number and choice fields check immediately](musterkatalog.md#a5), [A6 · Required only when really needed](musterkatalog.md#a6), [A7 · Switch or checkbox](musterkatalog.md#a7), [B6 · Calm error messages](musterkatalog.md#b6), [C4 · Form rows](musterkatalog.md#c4), [C7 · Help “?” in the heading](musterkatalog.md#c7).
+**Matching patterns in the pattern catalogue:** [A3 · Phrase things positively](https://help.ablago.app/en/grundsaetze/musterkatalog/#a3), [A4 · What someone enters stays as it is](https://help.ablago.app/en/grundsaetze/musterkatalog/#a4), [A5 · Number and choice fields check immediately](https://help.ablago.app/en/grundsaetze/musterkatalog/#a5), [A6 · Required only when really needed](https://help.ablago.app/en/grundsaetze/musterkatalog/#a6), [A7 · Switch or checkbox](https://help.ablago.app/en/grundsaetze/musterkatalog/#a7), [B6 · Calm error messages](https://help.ablago.app/en/grundsaetze/musterkatalog/#b6), [C4 · Form rows](https://help.ablago.app/en/grundsaetze/musterkatalog/#c4), [C7 · Help “?” in the heading](https://help.ablago.app/en/grundsaetze/musterkatalog/#c7).
 
 ## How to use it { #bedienung }
 
@@ -32,7 +32,7 @@ Wherever someone enters or chooses something: text, number, date, drop-down list
 
 ### Structure { #aufbau }
 
-Every field uses the same rows (basic rule “form rows” in the [pattern catalogue](musterkatalog.md#c4), #801):
+Every field uses the same rows (basic rule “form rows” in the [pattern catalogue](https://help.ablago.app/en/grundsaetze/musterkatalog/#c4), #801):
 
 1. **Label** – short, without a colon; followed if needed by **“(optional)”** and the **help icon** “?”.
 2. **Input** – text box, drop-down list, multi-line box …; a checkbox sits in this row together with its label.

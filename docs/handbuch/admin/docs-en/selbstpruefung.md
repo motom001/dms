@@ -84,7 +84,7 @@ Machines check whether something works – not whether people understand it. Tha
 
 - **Now and then the project watches test persons**, above all beginners without experience with document management. What they find hard becomes a public issue. Names and recordings of the test persons are not published.
 - **Larger changes to the interface are checked by a second person before they are accepted**, against the personas – workflow, wording, phone and keyboard.
-- The yardstick is the project's [personas](https://help.ablago.app/entwickler/aktuell/en/personas/) – above all a family sorting out their papers for the first time.
+- The yardstick is the project's [personas](https://help.ablago.app/en/personas/) – above all a family sorting out their papers for the first time.
 
 ## Where to find the results {#wo-du-die-ergebnisse-findest}
 

@@ -8,7 +8,7 @@ For every date someone enters, also month and year only (`nurMonat`). A period (
 
 **Where it is used:** wherever a date is entered (#1532) – date fields of a folder, package actions (e.g. “Mark as paid”), the dialogs “Assign task” and “Remind”, in the workbench (among others deletion log, data access request, field settings and default value of a folder type, conditions of a view, package settings) and in the profile (API keys, absence). There is no `<input type="date">` of its own outside the component; a test (`baustein-datum.test.ts`) watches for it. Date with time (maintenance mode) stays a browser field.
 
-**Matching patterns in the pattern catalogue:** [A8 · Date field with calendar and calendar week](musterkatalog.md#a8), [C18 · Position of menus: below if there is room, otherwise above, never over the assistant](musterkatalog.md#c18), [C4 · Form rows](musterkatalog.md#c4).
+**Matching patterns in the pattern catalogue:** [A8 · Date field with calendar and calendar week](https://help.ablago.app/en/grundsaetze/musterkatalog/#a8), [C18 · Position of menus: below if there is room, otherwise above, never over the assistant](https://help.ablago.app/en/grundsaetze/musterkatalog/#c18), [C4 · Form rows](https://help.ablago.app/en/grundsaetze/musterkatalog/#c4).
 
 ## How to use it { #bedienung }
 

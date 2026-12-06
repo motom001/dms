@@ -6,7 +6,7 @@
 
 **Rule:** a section that expands and collapses uses this component – such as the expert mode of the packages or a database measurement. For several areas of a page with a jump bar there are [Areas](bausteine-bereiche.md); for different content in the same place, [Tabs](bausteine-reiter.md).
 
-**Matching patterns in the pattern catalogue:** [C13 · Special cases as a collapsed group at the top](musterkatalog.md#c13), [C15 · Editor on the right: jump bar + sections](musterkatalog.md#c15), [C8 · A link goes somewhere else, a button does something](musterkatalog.md#c8).
+**Matching patterns in the pattern catalogue:** [C13 · Special cases as a collapsed group at the top](https://help.ablago.app/en/grundsaetze/musterkatalog/#c13), [C15 · Editor on the right: jump bar + sections](https://help.ablago.app/en/grundsaetze/musterkatalog/#c15), [C8 · A link goes somewhere else, a button does something](https://help.ablago.app/en/grundsaetze/musterkatalog/#c8).
 
 ## How to use it { #bedienung }
 

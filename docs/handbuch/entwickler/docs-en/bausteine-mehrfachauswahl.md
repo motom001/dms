@@ -6,7 +6,7 @@
 
 For choosing folders, people, organisations or other entries from a longer list – like a link field: search while typing, choose from suggestions, create one right away if needed. A few fixed choices are a select in a [Field](bausteine-feld.md) or ticks in a `FeldGruppe`; searching in a list is the [Search](bausteine-suche.md).
 
-**Matching patterns in the pattern catalogue:** [A1 · Choosing folders, people, organisations = like a reference field](musterkatalog.md#a1), [A2 · Multi-select](musterkatalog.md#a2), [C18 · Position of menus: below if there is room, otherwise above, never over the assistant](musterkatalog.md#c18), [C6 · “+ …” only where you create something](musterkatalog.md#c6).
+**Matching patterns in the pattern catalogue:** [A1 · Choosing folders, people, organisations = like a reference field](https://help.ablago.app/en/grundsaetze/musterkatalog/#a1), [A2 · Multi-select](https://help.ablago.app/en/grundsaetze/musterkatalog/#a2), [C18 · Position of menus: below if there is room, otherwise above, never over the assistant](https://help.ablago.app/en/grundsaetze/musterkatalog/#c18), [C6 · “+ …” only where you create something](https://help.ablago.app/en/grundsaetze/musterkatalog/#c6).
 
 ## How to use it { #bedienung }
 
@@ -18,7 +18,7 @@ For choosing folders, people, organisations or other entries from a longer list 
 
 ## What it means { #bedeutung }
 
-- **Chosen entries** stand below the field, each with a small ✕ button – so fields stay at one height ([pattern catalogue A2](musterkatalog.md#a2)).
+- **Chosen entries** stand below the field, each with a small ✕ button – so fields stay at one height ([pattern catalogue A2](https://help.ablago.app/en/grundsaetze/musterkatalog/#a2)).
 - **Creating** is in the list, not a green button below the field: green is reserved for creating on the page (principle 2).
 - **✕** is a small symbol-only button (kind secondary), not red: the field only changes on saving (principle 5). Its screen reader name is `entfernenText`, e.g. “Remove holder”. Afterwards focus is in the search field.
 - **No results:** a quiet sentence says what was not found (“Contract “xyz” not found”).

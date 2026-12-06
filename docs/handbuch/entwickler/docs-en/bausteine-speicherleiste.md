@@ -6,7 +6,7 @@
 
 For every form that is saved: creating or editing an entry, in the Library and the Workbench. Whatever takes effect at once (testing, fetching, a [switch](bausteine-schalter.md) that acts immediately) doesn't belong in the bar but in its place. Editors with [areas](bausteine-bereiche.md) have one bar for the whole editor.
 
-**Matching patterns in the pattern catalogue:** [C5 · Save via the save bar](musterkatalog.md#c5), [C12 · Main button at the bottom](musterkatalog.md#c12), [C14 · Kinds of buttons: fixed, the same everywhere](musterkatalog.md#c14), [B3 · Messages say why and what to do](musterkatalog.md#b3).
+**Matching patterns in the pattern catalogue:** [C5 · Save via the save bar](https://help.ablago.app/en/grundsaetze/musterkatalog/#c5), [C12 · Main button at the bottom](https://help.ablago.app/en/grundsaetze/musterkatalog/#c12), [C14 · Kinds of buttons: fixed, the same everywhere](https://help.ablago.app/en/grundsaetze/musterkatalog/#c14), [B3 · Messages say why and what to do](https://help.ablago.app/en/grundsaetze/musterkatalog/#b3).
 
 ## How to use it { #bedienung }
 
