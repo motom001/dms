@@ -226,7 +226,9 @@ describe('Prüfstand: Lauf gegen Ablago (#1679)', () => {
     Object.assign(process.env, env);
     const ab = a.anfragen.length;
     try {
-      await cli.lauf({ ...basis(), ki: true, name: 'messen-claude', aus });
+      // Die nachgebaute Ablago ist aus dem ersten Test schon eingerichtet: ohne --ki-bestehend lehnt der Prüfstand ab.
+      await assert.rejects(cli.lauf({ ...basis(), ki: true, name: 'messen-claude', aus }), /--ki-bestehend/);
+      await cli.lauf({ ...basis(), ki: true, 'ki-bestehend': true, name: 'messen-claude', aus });
     } finally {
       for (const k of Object.keys(env)) if (!(k in vorher)) delete process.env[k];
     }

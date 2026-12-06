@@ -49,8 +49,12 @@ export function kiAusUmgebung(env = process.env) {
     ein: zahl('KI_PREIS_EIN', env.KI_PREIS_EIN, 0, 1000) ?? listenpreis?.ein ?? 0,
     aus: zahl('KI_PREIS_AUS', env.KI_PREIS_AUS, 0, 1000) ?? listenpreis?.aus ?? 0,
   };
-  if (claude && !preis.ein && !preis.aus)
-    throw new Error(`Preis für ${modell} unbekannt: KI_PREIS_EIN und KI_PREIS_AUS (US-Dollar je 1 Mio. Token) angeben`);
+  // Ohne Preis keine Kostengrenze: nur für einen ausdrücklich kostenlosen Dienst (z. B. Ollama im eigenen Netz).
+  const kostenlos = janein(env.KI_KOSTENLOS, false);
+  if (!preis.ein && !preis.aus && !kostenlos)
+    throw new Error(
+      `Preis für ${modell} unbekannt: KI_PREIS_EIN und KI_PREIS_AUS (US-Dollar je 1 Mio. Token) angeben – oder KI_KOSTENLOS=ja für einen Dienst ohne Kosten`,
+    );
   const budget = zahl('KI_BUDGET', env.KI_BUDGET, 0.01, 10000) ?? (preis.ein || preis.aus ? BUDGET_STANDARD : null);
   return {
     anbieter: claude ? CLAUDE : OPENAI,
