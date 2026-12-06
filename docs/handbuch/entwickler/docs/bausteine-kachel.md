@@ -6,7 +6,7 @@
 
 Für einen Überblick, der zugleich ein Weg ist: „Zu erledigen 3“ führt zu Zu erledigen. Eine Zahl hinter einem Eintrag der Navigation ist eine [Zahl](bausteine-zahl.md); eine Handlung ist ein [Knopf](bausteine-knopf.md). Hinweise und Warnungen gehören nicht in eine Kachel, sondern als Hinweis darunter ([Hinweis in der Übersicht](bausteine.md#hinweis-uebersicht)).
 
-**Passende Muster im Musterkatalog:** [C8 Ein Link führt woanders hin](musterkatalog.md#c8), [B8 Hinweis in der Übersicht](musterkatalog.md#b8), [D3 Sätze, die stimmen](musterkatalog.md#d3).
+**Passende Muster im Musterkatalog:** [C8 Ein Link führt woanders hin](https://help.ablago.app/grundsaetze/musterkatalog/#c8), [B8 Hinweis in der Übersicht](https://help.ablago.app/grundsaetze/musterkatalog/#b8), [D3 Sätze, die stimmen](https://help.ablago.app/grundsaetze/musterkatalog/#d3).
 
 ## So bedient man es { #bedienung }
 

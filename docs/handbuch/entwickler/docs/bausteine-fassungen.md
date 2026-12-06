@@ -6,7 +6,7 @@
 
 Für jeden Eintrag der Werkbank, der Fassungen hat: als letzter [Bereich](bausteine-bereiche.md) im Editor, dazu `GeloeschteEintraege` unter der Liste der Einträge. Die Historie einer Mappe in der Ablage und die Verläufe von Automatisierungen und Ablaufvorlagen nutzen dieselbe Liste (`Eintragsliste`).
 
-**Passende Muster im Musterkatalog:** [E3 Sichtbarkeit schafft Vertrauen](musterkatalog.md#e3), [E2 Updates ändern nichts heimlich](musterkatalog.md#e2), [B4 Rückfragen im eigenen Dialog](musterkatalog.md#b4), [D3 Sätze, die stimmen](musterkatalog.md#d3).
+**Passende Muster im Musterkatalog:** [E3 Sichtbarkeit schafft Vertrauen](https://help.ablago.app/grundsaetze/musterkatalog/#e3), [E2 Updates ändern nichts heimlich](https://help.ablago.app/grundsaetze/musterkatalog/#e2), [B4 Rückfragen im eigenen Dialog](https://help.ablago.app/grundsaetze/musterkatalog/#b4), [D3 Sätze, die stimmen](https://help.ablago.app/grundsaetze/musterkatalog/#d3).
 
 ## So bedient man es { #bedienung }
 

@@ -6,7 +6,7 @@
 
 **Regel:** Ein Abschnitt, der sich auf- und zuklappen lässt, nimmt diesen Baustein – etwa der Expertenmodus der Pakete oder eine Messung der Datenbank. Für mehrere Bereiche einer Seite mit Sprungleiste gibt es [Bereiche](bausteine-bereiche.md); für verschiedene Inhalte an derselben Stelle [Reiter](bausteine-reiter.md).
 
-**Passende Muster im Musterkatalog:** [C13 Sonderfälle als eingeklappte Gruppe oben](musterkatalog.md#c13), [C15 Editor rechts: Sprungleiste + Bereiche](musterkatalog.md#c15), [C8 Link oder Knopf](musterkatalog.md#c8).
+**Passende Muster im Musterkatalog:** [C13 Sonderfälle als eingeklappte Gruppe oben](https://help.ablago.app/grundsaetze/musterkatalog/#c13), [C15 Editor rechts: Sprungleiste + Bereiche](https://help.ablago.app/grundsaetze/musterkatalog/#c15), [C8 Link oder Knopf](https://help.ablago.app/grundsaetze/musterkatalog/#c8).
 
 ## So bedient man es { #bedienung }
 

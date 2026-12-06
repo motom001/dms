@@ -4,7 +4,7 @@
 
 ## Wofür { #wofuer }
 
-Ein Knopf **tut etwas**: speichern, prüfen, anlegen, löschen. Ein Weg zu einer anderen Seite, einer Datei oder einer Adresse außerhalb ist ein `KnopfLink` aus demselben Baustein ([Musterkatalog C8](musterkatalog.md#c8)).
+Ein Knopf **tut etwas**: speichern, prüfen, anlegen, löschen. Ein Weg zu einer anderen Seite, einer Datei oder einer Adresse außerhalb ist ein `KnopfLink` aus demselben Baustein ([Musterkatalog C8](https://help.ablago.app/grundsaetze/musterkatalog/#c8)).
 
 ### Wann verwenden, wann nicht { #wann }
 
@@ -16,7 +16,7 @@ Ein Knopf **tut etwas**: speichern, prüfen, anlegen, löschen. Ein Weg zu einer
 - für Wege: dafür gibt es `KnopfLink` (`to`, `href`); Verweise im Fließtext und ins Handbuch bleiben `<a className="verweis">`;
 - für Knöpfe, deren Aussehen ein Design ganz bestimmt (Vertretungs- und Verwaltungsbalken).
 
-**Passende Muster im Musterkatalog:** [B2 Ergebnis dort, wo geklickt wurde](musterkatalog.md#b2), [B4 Rückfragen im eigenen Dialog](musterkatalog.md#b4), [C6 „+ …“ nur, wo man etwas anlegt](musterkatalog.md#c6), [C8 Link oder Knopf](musterkatalog.md#c8), [C12 Hauptknopf unten](musterkatalog.md#c12), [C14 Knopfarten](musterkatalog.md#c14), [D6 Am Handy](musterkatalog.md#d6).
+**Passende Muster im Musterkatalog:** [B2 Ergebnis dort, wo geklickt wurde](https://help.ablago.app/grundsaetze/musterkatalog/#b2), [B4 Rückfragen im eigenen Dialog](https://help.ablago.app/grundsaetze/musterkatalog/#b4), [C6 „+ …“ nur, wo man etwas anlegt](https://help.ablago.app/grundsaetze/musterkatalog/#c6), [C8 Link oder Knopf](https://help.ablago.app/grundsaetze/musterkatalog/#c8), [C12 Hauptknopf unten](https://help.ablago.app/grundsaetze/musterkatalog/#c12), [C14 Knopfarten](https://help.ablago.app/grundsaetze/musterkatalog/#c14), [D6 Am Handy](https://help.ablago.app/grundsaetze/musterkatalog/#d6).
 
 ## So bedient man es { #bedienung }
 
@@ -40,7 +40,7 @@ Die Art sagt der Person, **was ein Klick tut** – überall gleich (Leitsätze 1
 | `gefahr` | **wie Neben, mit Symbol**; Schrift und Rand erst bei Maus und Tastaturfokus rot | etwas, bei dem Gespeichertes verloren geht oder jemand ausgesperrt wird – **immer mit Rückfrage**, die der Knopf selbst stellt | „Löschen“, „Jetzt sofort sperren“, „Alle abmelden“ |
 | `eigen` | Sonderform: ohne Fläche und Rand; Form und Farbe legt die Klasse ihres Besitzers fest (`[data-knopf="eigen"].stern` in der Datei des Bereichs, #1270), nie wie ein Verweis | Spaltenköpfe, Menüpunkte, Sterne, Griffe, Kacheln, Kalendertage, Rechte-Knöpfe; Bausteine mit eigener Form wie [Aufklapper](bausteine-aufklapper.md) und der ✕ im [Etikett](bausteine-etikett.md) nutzen sie innen | Spaltenkopf „Name ↕“, Stern, Kachel „Erste Post ablegen“ |
 
-**Links führen woanders hin, Aktionen sind Knöpfe** (Leitsatz 7, [Musterkatalog C8](musterkatalog.md#c8), #1277): Eine Art `link` gibt es am `Knopf` nicht – die Typprüfung lässt sie nicht zu. Was etwas tut („Auswahl aufheben“, „Ausblenden“, „Alle aufklappen“, „Entfernen“), ist ein Knopf der Art `neben`, in Listenköpfen, Zeilen, Leisten und Meldungen klein. Ein Weg, der wie ein Verweis aussehen soll („Zur Liste“, „Herunterladen“ in einer Zeile), ist ein `KnopfLink art="link"`.
+**Links führen woanders hin, Aktionen sind Knöpfe** (Leitsatz 7, [Musterkatalog C8](https://help.ablago.app/grundsaetze/musterkatalog/#c8), #1277): Eine Art `link` gibt es am `Knopf` nicht – die Typprüfung lässt sie nicht zu. Was etwas tut („Auswahl aufheben“, „Ausblenden“, „Alle aufklappen“, „Entfernen“), ist ein Knopf der Art `neben`, in Listenköpfen, Zeilen, Leisten und Meldungen klein. Ein Weg, der wie ein Verweis aussehen soll („Zur Liste“, „Herunterladen“ in einer Zeile), ist ein `KnopfLink art="link"`.
 
 Die Farben kommen aus den Tokens (`--akzent`, `--gruen`, `--schlecht`) und gelten in jedem Design. **Farbklassen über `className`** (`gefahr`, `gefahr-rand`, `gruen`, `primaer`) gibt es am Knopf nicht – die Farbe kommt aus der Art; OXLint meldet es (`ablago/knopf-farben`). Größe: `groesse="klein"` in Listenköpfen, Tabellenzeilen und Leisten, sonst normal. **Höhe (#1589):** Jeder Knopf ist mindestens so hoch wie eine Zeile Text mit Innenabstand – normal `--hoehe-bedienung`, klein `--hoehe-bedienung-klein` (tokens.css) –, auch nur mit Symbol (⋯) und in jedem Zustand. Eine Auswahl oder Eingabe im [Feld](bausteine-feld.md) hat dieselbe Höhe wie der normale Knopf; in einer Zeile stehen Knopf, ⋯ und Auswahl gleich hoch, ohne eigene Regel an der Stelle. Am Handy hat jeder Knopf eine Tippfläche von mindestens 44 × 44 px, auch der kleine ([Am Handy](bausteine.md#handy)).
 
@@ -61,7 +61,7 @@ Es gibt genau zwei Formen (Leitsatz 6):
 
 Ein Klick auf den gesperrten Knopf oder das ⓘ öffnet die **Erklärung am Knopf**: fett der Titel (Vorgabe „Geht gerade nicht:“) und der Grund, darunter die betroffenen Einträge (`eintraege`, auf Wunsch „und *n* weitere“) und unter **„Stattdessen“** die Wege, die trotzdem gehen – als **Knöpfe**, nie als Links; ein schwerer Eingriff wie „Mit verknüpften Mappen löschen …“ als Gefahr-Knopf mit eigener Rückfrage. Esc schließt sie und gibt den Fokus an den Knopf zurück, ein Klick daneben schließt sie ebenfalls. Sie öffnet sich **über dem Knopf** – so verlängert sie am Seitenende die Seite nicht; nur wenn oben im sichtbaren Bereich kein Platz ist, darunter. Waagerecht bleibt sie im Bildschirm.
 
-**Kein langer Satz in der Zeile** und **kein Grund nur im Tooltip** (`title` ist am Handy und für Screenreader unsichtbar). Gestrichelt heißt überall „für dich gesperrt“, wie „nur lesen“ am Feld ([Musterkatalog C4](musterkatalog.md#c4)). Kein „?“: Das führt ins Handbuch (C7); ⓘ erklärt genau diesen Fall.
+**Kein langer Satz in der Zeile** und **kein Grund nur im Tooltip** (`title` ist am Handy und für Screenreader unsichtbar). Gestrichelt heißt überall „für dich gesperrt“, wie „nur lesen“ am Feld ([Musterkatalog C4](https://help.ablago.app/grundsaetze/musterkatalog/#c4)). Kein „?“: Das führt ins Handbuch (C7); ⓘ erklärt genau diesen Fall.
 
 ```tsx
 <Knopf gesperrt={{
@@ -75,7 +75,7 @@ Ein Klick auf den gesperrten Knopf oder das ⓘ öffnet die **Erklärung am Knop
 
 ### Ergebnis am Knopf { #ergebnis }
 
-Ein Ergebnis steht **dort, wo geklickt wurde** (Muster [B2](musterkatalog.md#b2) im Musterkatalog, #986): direkt unter dem Knopf; in einer Knopfreihe (`<div className="knoepfe">`) unter allen Knöpfen der Reihe, damit die Knöpfe nebeneinander stehen bleiben. Darüber verschiebt sich nichts. Liegt die Stelle nicht ganz im sichtbaren Bereich, rollt die Seite bei einem neuen Ergebnis sanft dorthin (bei „Bewegung reduzieren“ ohne Animation); ein Ergebnis, das beim Öffnen der Seite schon dasteht, holt die Seite nicht dorthin (#1027). Der Ergebnisbereich steht immer im Dokument (`role="status"`, leer ohne Platz), damit Screenreader ein neues Ergebnis ansagen.
+Ein Ergebnis steht **dort, wo geklickt wurde** (Muster [B2](https://help.ablago.app/grundsaetze/musterkatalog/#b2) im Musterkatalog, #986): direkt unter dem Knopf; in einer Knopfreihe (`<div className="knoepfe">`) unter allen Knöpfen der Reihe, damit die Knöpfe nebeneinander stehen bleiben. Darüber verschiebt sich nichts. Liegt die Stelle nicht ganz im sichtbaren Bereich, rollt die Seite bei einem neuen Ergebnis sanft dorthin (bei „Bewegung reduzieren“ ohne Animation); ein Ergebnis, das beim Öffnen der Seite schon dasteht, holt die Seite nicht dorthin (#1027). Der Ergebnisbereich steht immer im Dokument (`role="status"`, leer ohne Platz), damit Screenreader ein neues Ergebnis ansagen.
 
 Für mehr als einen Satz – eine Prüfliste, ein Text mit Einzelheiten – gehört das Ergebnis in einen `ErgebnisBlock` direkt unter die Knopfreihe:
 

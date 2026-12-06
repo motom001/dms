@@ -6,7 +6,7 @@
 
 Für einen Editor rechts mit drei oder mehr Bereichen (Grunddaten, Verbindung, Stand …). Ein einzelner Abschnitt zum Auf- und Zuklappen ist ein [Aufklapper](bausteine-aufklapper.md); verschiedene Inhalte an derselben Stelle sind [Reiter](bausteine-reiter.md). Gespeichert wird mit einer [Speicherleiste](bausteine-speicherleiste.md) für den ganzen Editor.
 
-**Passende Muster im Musterkatalog:** [C15 Editor rechts: Sprungleiste + Bereiche](musterkatalog.md#c15), [C1 Dreiteilung](musterkatalog.md#c1), [C5 Speichern über die Speicherleiste](musterkatalog.md#c5), [C13 Sonderfälle als eingeklappte Gruppe](musterkatalog.md#c13).
+**Passende Muster im Musterkatalog:** [C15 Editor rechts: Sprungleiste + Bereiche](https://help.ablago.app/grundsaetze/musterkatalog/#c15), [C1 Dreiteilung](https://help.ablago.app/grundsaetze/musterkatalog/#c1), [C5 Speichern über die Speicherleiste](https://help.ablago.app/grundsaetze/musterkatalog/#c5), [C13 Sonderfälle als eingeklappte Gruppe](https://help.ablago.app/grundsaetze/musterkatalog/#c13).
 
 ## So bedient man es { #bedienung }
 

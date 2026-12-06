@@ -12,7 +12,7 @@ Für einen Ablauf in mehreren Schritten, den man der Reihe nach durchgeht (Assis
 - Die Knöpfe stehen unten an derselben Stelle: links „Zurück“, rechts der Hauptknopf, der den nächsten Schritt nennt („Weiter: Rechte“), im letzten Schritt die Handlung selbst („Installieren“).
 - Nach vorn springt die Leiste nur zu Schritten, die schon zu sehen waren und vor denen nichts mehr fehlt.
 
-**Passende Muster im Musterkatalog:** [C3 Assistenten Schritt für Schritt mit Zurück](musterkatalog.md#c3), [C12 Hauptknopf unten](musterkatalog.md#c12), [C14 Knopfarten (Leitsatz 6: gesperrt mit Grund)](musterkatalog.md#c14).
+**Passende Muster im Musterkatalog:** [C3 Assistenten Schritt für Schritt mit Zurück](https://help.ablago.app/grundsaetze/musterkatalog/#c3), [C12 Hauptknopf unten](https://help.ablago.app/grundsaetze/musterkatalog/#c12), [C14 Knopfarten (Leitsatz 6: gesperrt mit Grund)](https://help.ablago.app/grundsaetze/musterkatalog/#c14).
 
 ## So bedient man es { #bedienung }
 

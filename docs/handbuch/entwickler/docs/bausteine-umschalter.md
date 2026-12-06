@@ -6,7 +6,7 @@
 
 Für zwei bis vier gleichrangige Wahlen, von denen genau eine gilt, und die ändern, **wie** etwas Gleiches arbeitet oder aussieht. Für Reiter mit eigenem Inhalt darunter (Register einer Mappe) gibt es die Registerkarten ([Reiter](bausteine-reiter.md)). Etwas, das an oder aus ist, ist ein [Schalter](bausteine-schalter.md).
 
-**Passende Muster im Musterkatalog:** [C17 Umschalter für zwei bis vier gleichrangige Wahlen](musterkatalog.md#c17), [D6 Am Handy](musterkatalog.md#d6).
+**Passende Muster im Musterkatalog:** [C17 Umschalter für zwei bis vier gleichrangige Wahlen](https://help.ablago.app/grundsaetze/musterkatalog/#c17), [D6 Am Handy](https://help.ablago.app/grundsaetze/musterkatalog/#d6).
 
 ## So bedient man es { #bedienung }
 

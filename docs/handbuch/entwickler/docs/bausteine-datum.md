@@ -8,7 +8,7 @@ Für jedes Datum, das jemand eingibt, auch nur Monat und Jahr (`nurMonat`). Ein 
 
 **Wo es steht:** überall, wo ein Datum eingegeben wird (#1532) – Datumsfelder der Mappe, Paket-Aktionen (z. B. „Als bezahlt markieren“), die Fenster „Aufgabe vergeben“ und „Erinnern“, in der Werkbank (u. a. Löschprotokoll, Auskunft, Feldeinstellungen und Standardwert im Mappentyp, Bedingungen einer Ansicht, Einstellungen eines Pakets) und im Profil (API-Schlüssel, Abwesenheit). Ein eigenes `<input type="date">` außerhalb des Bausteins gibt es nicht; ein Test (`baustein-datum.test.ts`) achtet darauf. Datum mit Uhrzeit (Wartungsmodus) bleibt ein Feld des Browsers.
 
-**Passende Muster im Musterkatalog:** [A8 Datumsfeld mit Kalender und Kalenderwoche](musterkatalog.md#a8), [C18 Lage von Menüs](musterkatalog.md#c18), [C4 Formularzeilen](musterkatalog.md#c4).
+**Passende Muster im Musterkatalog:** [A8 Datumsfeld mit Kalender und Kalenderwoche](https://help.ablago.app/grundsaetze/musterkatalog/#a8), [C18 Lage von Menüs](https://help.ablago.app/grundsaetze/musterkatalog/#c18), [C4 Formularzeilen](https://help.ablago.app/grundsaetze/musterkatalog/#c4).
 
 ## So bedient man es { #bedienung }
 

@@ -6,7 +6,7 @@
 
 Für die Wahl von Mappen, Personen, Organisationen oder anderen Einträgen aus einer längeren Liste – wie ein Verweisfeld: beim Tippen suchen, aus Vorschlägen wählen, auf Wunsch gleich anlegen. Wenige feste Wahlen sind eine Auswahlliste im [Feld](bausteine-feld.md) oder Haken einer `FeldGruppe`; die Suche in einer Liste ist die [Suche](bausteine-suche.md).
 
-**Passende Muster im Musterkatalog:** [A1 Mappen, Personen, Organisationen auswählen = wie ein Verweisfeld](musterkatalog.md#a1), [A2 Mehrfachauswahl](musterkatalog.md#a2), [C18 Lage von Menüs](musterkatalog.md#c18), [C6 „+ …“ nur, wo man etwas anlegt](musterkatalog.md#c6).
+**Passende Muster im Musterkatalog:** [A1 Mappen, Personen, Organisationen auswählen = wie ein Verweisfeld](https://help.ablago.app/grundsaetze/musterkatalog/#a1), [A2 Mehrfachauswahl](https://help.ablago.app/grundsaetze/musterkatalog/#a2), [C18 Lage von Menüs](https://help.ablago.app/grundsaetze/musterkatalog/#c18), [C6 „+ …“ nur, wo man etwas anlegt](https://help.ablago.app/grundsaetze/musterkatalog/#c6).
 
 ## So bedient man es { #bedienung }
 
@@ -18,7 +18,7 @@ Für die Wahl von Mappen, Personen, Organisationen oder anderen Einträgen aus e
 
 ## Was es bedeutet { #bedeutung }
 
-- **Gewählte Einträge** stehen unter dem Feld, jeder mit einem kleinen Knopf ✕ – so bleiben Felder auf einer Höhe ([Musterkatalog A2](musterkatalog.md#a2)).
+- **Gewählte Einträge** stehen unter dem Feld, jeder mit einem kleinen Knopf ✕ – so bleiben Felder auf einer Höhe ([Musterkatalog A2](https://help.ablago.app/grundsaetze/musterkatalog/#a2)).
 - **Anlegen** steht in der Liste, nicht als grüner Knopf unter dem Feld: Grün bleibt dem Anlegen der Seite vorbehalten (Leitsatz 2).
 - **✕** ist ein kleiner Knopf nur mit Symbol (Art Neben), nicht rot: Das Feld ändert sich erst beim Speichern (Leitsatz 5). Sein Name für Bildschirmleser ist `entfernenText`, etwa „Halter entfernen“. Danach steht der Fokus im Suchfeld.
 - **Ohne Treffer** sagt ein leiser Satz, was nicht gefunden wurde („Vertrag „xyz“ nicht gefunden“).

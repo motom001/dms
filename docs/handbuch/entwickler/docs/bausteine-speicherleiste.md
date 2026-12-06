@@ -6,7 +6,7 @@
 
 Für jedes Formular, das man speichert: einen Eintrag anlegen oder bearbeiten, in Ablage und Werkbank. Was sofort wirkt (Testen, Abrufen, ein [Schalter](bausteine-schalter.md) mit Sofortwirkung), gehört nicht in die Leiste, sondern an seine Stelle. In Editoren mit [Bereichen](bausteine-bereiche.md) steht eine Leiste für den ganzen Editor.
 
-**Passende Muster im Musterkatalog:** [C5 Speichern über die Speicherleiste](musterkatalog.md#c5), [C12 Hauptknopf unten](musterkatalog.md#c12), [C14 Knopfarten](musterkatalog.md#c14), [B3 Meldungen sagen, warum und was zu tun ist](musterkatalog.md#b3).
+**Passende Muster im Musterkatalog:** [C5 Speichern über die Speicherleiste](https://help.ablago.app/grundsaetze/musterkatalog/#c5), [C12 Hauptknopf unten](https://help.ablago.app/grundsaetze/musterkatalog/#c12), [C14 Knopfarten](https://help.ablago.app/grundsaetze/musterkatalog/#c14), [B3 Meldungen sagen, warum und was zu tun ist](https://help.ablago.app/grundsaetze/musterkatalog/#b3).
 
 ## So bedient man es { #bedienung }
 

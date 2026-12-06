@@ -17,7 +17,7 @@ Für jede Liste, in der man etwas sucht, und für das Suchfeld der Kopfzeile. Ei
 | `useListenSuche(eintraege, { quellen, herkunft?, varianten? })` | Zustand von Eingabe und Paketfilter, die passenden Einträge mit Fundstellen, `paketeDa`/`eigeneDa` für den Filter, `zuruecksetzen()`. |
 | `KopfSuche` | Das Suchfeld oben in der Kopfzeile, siehe [unten](#kopfsuche). |
 
-**Passende Muster im Musterkatalog:** [C16 Liste in der Mitte: Suchfeld oben, Filter darunter](musterkatalog.md#c16), [C1 Dreiteilung links · Mitte · rechts](musterkatalog.md#c1), [D1 Einzahl und Mehrzahl](musterkatalog.md#d1) (Trefferzahl).
+**Passende Muster im Musterkatalog:** [C16 Liste in der Mitte: Suchfeld oben, Filter darunter](https://help.ablago.app/grundsaetze/musterkatalog/#c16), [C1 Dreiteilung links · Mitte · rechts](https://help.ablago.app/grundsaetze/musterkatalog/#c1), [D1 Einzahl und Mehrzahl](https://help.ablago.app/grundsaetze/musterkatalog/#d1) (Trefferzahl).
 
 ## So bedient man es { #bedienung }
 
@@ -83,7 +83,7 @@ const z = useListenSuche(liste, {
 
 ### Suchfeld in der Kopfzeile (`KopfSuche`) { #kopfsuche }
 
-`KopfSuche` (#1218, [Musterkatalog C16](musterkatalog.md#c16)) ist das Suchfeld oben in der Kopfzeile, auf jeder Seite gleich. Die Ablage setzt es in `web/src/ablage/SucheOben.tsx` ein; in der Werkbank steht es nicht (Schalter `SUCHE_OBEN_IN_DER_WERKBANK` in `web/src/App.tsx`).
+`KopfSuche` (#1218, [Musterkatalog C16](https://help.ablago.app/grundsaetze/musterkatalog/#c16)) ist das Suchfeld oben in der Kopfzeile, auf jeder Seite gleich. Die Ablage setzt es in `web/src/ablage/SucheOben.tsx` ein; in der Werkbank steht es nicht (Schalter `SUCHE_OBEN_IN_DER_WERKBANK` in `web/src/App.tsx`).
 
 | Eigenschaft | Wofür |
 | --- | --- |
