@@ -1,0 +1,66 @@
+# Prüfstand Erkennung über die NAS-Oberfläche, ohne Konsole (Synology Container Manager „Projekt“, Portainer „Stack“,
+# QNAP/UGREEN/Unraid mit Compose). Diese eine Datei reicht: Werte unten eintragen, Projekt erstellen, Protokoll des
+# Containers „pruefstand“ lesen. Siehe README.md, Abschnitt „Ohne Konsole“.
+#
+# Jeder Lauf braucht eine frisch erstellte Ablago. Deshalb haben ohne-ki und mit-ki KEINE Volumes: Ihre Daten liegen
+# nur im Container und sind weg, sobald das Projekt bereinigt bzw. neu erstellt wird. Nur Neustarten reicht nicht.
+name: ablago-pruefstand
+
+services:
+  ohne-ki:
+    image: ghcr.io/motom001/dms-komplett:latest
+    environment:
+      # Kein Port nach außen: nur der Prüfstand im selben Docker-Netz spricht mit dieser Ablago, daher ohne Code.
+      DMS_EINRICHTUNGSCODE: aus
+
+  mit-ki:
+    image: ghcr.io/motom001/dms-komplett:latest
+    environment:
+      DMS_EINRICHTUNGSCODE: aus
+
+  pruefstand:
+    image: node:24-alpine
+    depends_on: [ohne-ki, mit-ki]
+    restart: 'no'
+    environment:
+      # ---- Umfang -------------------------------------------------------------------------------------------------
+      HOECHSTENS: '50' # leer ('') = alle 582 Dokumente
+      OHNE_KI: 'ja' # 'nein' = nur der Lauf mit KI
+      # ---- KI-Assistent (Bedeutung wie in ki.env.beispiel; KI_ANBIETER leer = kein Lauf mit KI) ----------------------
+      KI_ANBIETER: 'claude'
+      KI_MODELL: 'claude-haiku-5-5'
+      KI_SCHLUESSEL: '' # API-Schlüssel hier eintragen; diese Datei nirgends hochladen oder weitergeben
+      KI_BUDGET: '5' # USD, hartes Limit: danach bricht der Lauf ab
+      KI_DIENST: '' # leer = https://api.anthropic.com/v1
+      KI_ANTWORTLAENGE: '' # leer = Vorgabe des Pakets (800)
+      KI_KONTEXT: '32768'
+      KI_ZEITGRENZE: '' # leer = 50 Sekunden
+      KI_KLASSIFIZIEREN: 'ja' # Haken „Wohin gehört das?“
+      KI_AUSFUELLEN: 'ja'
+      KI_HINWEIS_AUSFUELLEN: ''
+      KI_HINWEIS_WOHIN: ''
+      KI_PREIS_EIN: '' # nur für Modelle, die der Prüfstand nicht kennt
+      KI_PREIS_AUS: ''
+      KI_KOSTENLOS: '' # 'ja' nur für einen Dienst ohne Kosten (z. B. Ollama)
+      # ---- Stände (selten ändern) -----------------------------------------------------------------------------------
+      DMS_REF: 'main'
+      SATZ_REF: 'main'
+      ABLAGO_IMAGE: 'ghcr.io/motom001/dms-komplett:latest' # nur für den Bericht; das Image steht oben bei ohne-ki/mit-ki
+      PRUEFSTAND_ARGS: ''
+    volumes:
+      # Ergebnisse (bericht.md, *.json, *.log) landen im Ordner „ergebnis“ neben dieser Datei.
+      - ./ergebnis:/ergebnis
+      - werkzeug:/werkzeug
+    # Holt das Werkzeug aus GitHub und startet beide Läufe nacheinander, danach den Bericht (auch ins Protokoll).
+    entrypoint:
+      - sh
+      - -c
+      - >-
+        apk add --no-cache -q git >/dev/null &&
+        rm -rf /tmp/dms && git clone -q --depth 1 --branch "$$DMS_REF" --filter=blob:none --sparse
+        https://github.com/motom001/dms /tmp/dms &&
+        git -C /tmp/dms sparse-checkout set server/werkzeuge/pruefstand >/dev/null &&
+        exec sh /tmp/dms/server/werkzeuge/pruefstand/nas/lauf.sh oberflaeche
+
+volumes:
+  werkzeug:
