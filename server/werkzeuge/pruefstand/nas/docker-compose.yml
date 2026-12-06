@@ -1,0 +1,43 @@
+# Prüfstand Erkennung auf dem eigenen Rechner oder NAS (siehe README.md daneben). Nicht direkt starten, sondern mit
+# ./start.sh: Das Skript gibt jedem Lauf eine frische Ablago (docker compose down -v) und schreibt danach den Bericht.
+name: ablago-pruefstand
+
+services:
+  ablago:
+    image: ${ABLAGO_IMAGE:-ghcr.io/motom001/dms-komplett:latest}
+    volumes:
+      - files:/data/files
+      - geheim:/data/geheim
+      - sicherung:/data/sicherung
+      - postgres:/data/postgres
+      - eingang:/eingang
+    # Kein Port nach außen: Nur der Prüfstand im selben Docker-Netz spricht mit dieser Ablago.
+
+  pruefstand:
+    image: node:24-alpine
+    depends_on: [ablago]
+    # Die KI-Einstellungen (KI_*) stehen in ki.env (start.sh legt sie leer an, falls sie fehlt).
+    env_file: ki.env
+    environment:
+      LAUF: ${LAUF:-messen}
+      HOECHSTENS: ${HOECHSTENS:-}
+      PRUEFSTAND_ARGS: ${PRUEFSTAND_ARGS:-}
+      DMS_REF: ${DMS_REF:-main}
+      SATZ_REF: ${SATZ_REF:-main}
+      ABLAGO_IMAGE: ${ABLAGO_IMAGE:-ghcr.io/motom001/dms-komplett:latest}
+      ERGEBNIS: /ergebnis/${STEMPEL:-ohne-stempel}
+    volumes:
+      - ./ergebnis:/ergebnis
+      - ./lauf.sh:/lauf.sh:ro
+      - geheim:/geheim:ro
+      - werkzeug:/werkzeug
+    entrypoint: ['sh', '/lauf.sh']
+
+volumes:
+  files:
+  geheim:
+  sicherung:
+  postgres:
+  eingang:
+  # Werkzeug und Satz: je Lauf frisch geholt (start.sh räumt alle Volumes ab).
+  werkzeug:

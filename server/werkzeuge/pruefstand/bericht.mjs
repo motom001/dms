@@ -104,6 +104,58 @@ function feldartTabelle(laeufe) {
   ];
 }
 
+/** Wie oft der Weg „ki“ je Dokument geantwortet hat (ok, leer, fehler, aus, gesperrt). */
+function kiStaende(ergebnisse) {
+  const n = {};
+  for (const e of ergebnisse) for (const w of e.wegeStand ?? []) if (w.weg === 'ki') n[w.stand] = (n[w.stand] ?? 0) + 1;
+  return Object.entries(n)
+    .sort((a, b) => b[1] - a[1])
+    .map(([k, v]) => `${k} ${v}`)
+    .join(' · ');
+}
+
+/** KI-Dienst (Lauf mit --ki): Modell, Einstellungen, Verbrauch und geschätzte Kosten – nie der Schlüssel. */
+function kiAbschnitt(laeufe) {
+  const mit = laeufe.filter(([, l]) => l.ki);
+  if (!mit.length) return [];
+  const v = (l, k) => l.ki.verbrauch?.[k] ?? 0;
+  return [
+    '',
+    '## KI-Dienst',
+    '',
+    ...tabelle(
+      ['', ...mit.map(([n]) => n)],
+      [
+        ['Anbieter · Modell', ...mit.map(([, l]) => `${l.ki.anbieter} · ${l.ki.modell}`)],
+        [
+          'Antwort · Kontext · Zeitgrenze',
+          ...mit.map(([, l]) =>
+            [l.ki.antwortlaenge ?? 'Vorgabe', l.ki.kontext ?? 'Vorgabe', l.ki.zeitgrenze ? `${l.ki.zeitgrenze} s` : 'Vorgabe'].join(' · '),
+          ),
+        ],
+        [
+          '„Wohin gehört das?“ · Ausfüllen',
+          ...mit.map(([, l]) => `${l.ki.klassifizieren === false ? 'aus' : 'an'} · ${l.ki.ausfuellen === false ? 'aus' : 'an'}`),
+        ],
+        [
+          'Eigene Hinweise (Wohin · Ausfüllen)',
+          ...mit.map(
+            ([, l]) =>
+              `${l.ki.hinweisWohin ? `„${l.ki.hinweisWohin}“` : '–'} · ${l.ki.hinweisAusfuellen ? `„${l.ki.hinweisAusfuellen}“` : '–'}`,
+          ),
+        ],
+        ['„Wohin gehört das?“ geantwortet', ...mit.map(([, l]) => kiStaende(l.ergebnisse) || '–')],
+        ['Aufrufe (Fehler, Zeit um)', ...mit.map(([, l]) => `${v(l, 'aufrufe')} (${v(l, 'fehler')}, ${v(l, 'zeitueberschreitungen')})`)],
+        ['Token hinein · heraus', ...mit.map(([, l]) => `${v(l, 'tokenEin')} · ${v(l, 'tokenAus')}`)],
+        ['Kosten geschätzt', ...mit.map(([, l]) => `${Number(v(l, 'kostenUsd')).toFixed(2)} USD (Budget ${l.ki.budget ?? '–'})`)],
+        ['Abgebrochen', ...mit.map(([, l]) => l.abgebrochen ?? 'nein')],
+      ],
+    ),
+    '',
+    'Kosten aus den Token, die der Dienst meldet, mal Listenpreis; die Rechnung des Anbieters ist maßgeblich.',
+  ];
+}
+
 /** Markdown des Berichts. */
 export function markdown(bericht, vergleich) {
   const laeufe = Object.entries(bericht.laeufe).map(([n, l]) => [n, { ...l, k: auswerten(l.ergebnisse) }]);
@@ -164,6 +216,7 @@ export function markdown(bericht, vergleich) {
       ]),
     ),
   );
+  z.push(...kiAbschnitt(laeufe));
   z.push('', ...feldartTabelle(laeufe));
   z.push('', '## Vergleich zum letzten Bericht', '');
   if (!vergleich?.zeilen.length) z.push('Kein früherer Bericht mit denselben Läufen.');
