@@ -93,9 +93,16 @@ class Attrappe {
       this.eingerichtet = true;
     }
     if (p === '/api/werkbank/pakete' && m === 'GET')
-      return [200, { dms: '9.9.9', installiert: ['basis', 'vertraege', 'texterkennung'].map((id) => ({ id, version: '1.0.0' })) }];
+      return [
+        200,
+        { dms: '9.9.9', installiert: ['basis', 'vertraege', 'texterkennung', 'ki_assistent'].map((id) => ({ id, version: '1.0.0' })) },
+      ];
     if (p === '/api/werkbank/pakete/ablauf/plan') return [200, { pakete: [{ id: 'basis' }], rechte: { stand: 'r1' } }];
     if (p === '/api/werkbank/pakete/ablauf/installieren') return [200, { installiert: [], fehlgeschlagen: [], nichtInstalliert: [] }];
+    if (p === '/api/werkbank/pakete/ki_assistent/einstellungen' && m === 'GET') return [200, { werte: { antwortlaenge: 800 } }];
+    if (p === '/api/werkbank/pakete/ki_assistent/aktionen/verbindung_testen') return [200, { ok: true, text: 'Erreichbar.' }];
+    if (p === '/api/werkbank/pakete/ki_assistent/extern')
+      return [200, { dienste: [{ dienst: 'ki', paket: 'ki_assistent', anzahl: 6, fehler: 0, zeit: 0, tokenEin: 30000, tokenAus: 2000 }] }];
     return [200, {}];
   }
 
@@ -210,6 +217,38 @@ describe('Prüfstand: Lauf gegen Ablago (#1679)', () => {
     assert.deepEqual([zuordnen[0], zuordnen[2]], [vertrag.id, vertrag.id]);
     assert.equal(a.mappen.get(zuordnen[1])!.werte.rechnungsnummer, 'W-7');
     assert.ok([...a.mappen.values()].filter((m) => m.typId === 't-post').every((m) => m.dokumente.every((d) => d.register === 'eingang')));
+  });
+
+  it('mit --ki: richtet den KI-Assistenten aus KI_* ein, misst Verbrauch, Schlüssel nirgends im Ergebnis', async () => {
+    const aus = join(ordner, 'ki.json');
+    const env = { KI_MODELL: 'claude-haiku-5-5', KI_SCHLUESSEL: 'sk-ant-geheim-test', KI_KONTEXT: '32768' };
+    const vorher = { ...process.env };
+    Object.assign(process.env, env);
+    const ab = a.anfragen.length;
+    try {
+      await cli.lauf({ ...basis(), ki: true, name: 'messen-claude', aus });
+    } finally {
+      for (const k of Object.keys(env)) if (!(k in vorher)) delete process.env[k];
+    }
+    const neu = a.anfragen.slice(ab);
+    const plan = neu.find((x) => x.pfad === '/api/werkbank/pakete/ablauf/installieren')!.body as { pakete: string[] };
+    assert.ok(plan.pakete.includes('ki_assistent'));
+    const put = neu.find((x) => x.m === 'PUT' && x.pfad === '/api/werkbank/pakete/ki_assistent/einstellungen')!.body as {
+      werte: Record<string, unknown>;
+    };
+    assert.deepEqual([put.werte.modell, put.werte.kontext, put.werte.antwortlaenge], ['claude-haiku-5-5', 32768, 800]);
+    assert.deepEqual(neu.find((x) => x.pfad === '/api/werkbank/erkennung')!.body, { paket: 'ki_assistent', abfluss: true });
+    // Einrichten vor dem ersten Dokument.
+    const i = (f: (x: { pfad: string }) => boolean) => neu.findIndex(f);
+    assert.ok(i((x) => x.pfad === '/api/werkbank/erkennung') < i((x) => x.pfad === '/api/klassifizieren'));
+    const text = readFileSync(aus, 'utf8');
+    assert.equal(text.includes('sk-ant-geheim-test'), false);
+    const r = JSON.parse(text) as {
+      ablago: { ki: { modell: string } };
+      lauf: { ki: { verbrauch: { kostenUsd: number; aufrufe: number } } };
+    };
+    assert.equal(r.ablago.ki.modell, 'claude-haiku-5-5');
+    assert.deepEqual([r.lauf.ki.verbrauch.aufrufe, r.lauf.ki.verbrauch.kostenUsd], [6, 0.004]);
   });
 
   it('Ungleichgewicht: füllt den Typ auf und misst nur seltene Stücke und andere Typen', async () => {

@@ -1,0 +1,66 @@
+#!/bin/sh
+# Läuft im Container „pruefstand“ (node:24-alpine): Werkzeug und Satz holen, auf Ablago warten, einen Lauf messen –
+# oder mit „bericht“ alle Läufe dieses Durchgangs zum Bericht zusammenführen. Aufruf nur über start.sh.
+set -eu
+W=/werkzeug
+mkdir -p "$ERGEBNIS"
+
+holen() {
+  command -v git >/dev/null || apk add --no-cache -q git >/dev/null
+  # Satz (dms-grundlagen/demodaten) und Werkzeug (dms/server/werkzeuge/pruefstand) in genau diesem Stand.
+  if [ "$(cat "$W/satz.ref" 2>/dev/null)" != "$SATZ_REF" ] || [ ! -d "$W/satz/demodaten" ]; then
+    rm -rf "$W/satz"
+    git clone -q --depth 1 --branch "$SATZ_REF" https://github.com/motom001/dms-grundlagen "$W/satz"
+    echo "$SATZ_REF" > "$W/satz.ref"
+  else
+    git -C "$W/satz" pull -q --ff-only || true
+  fi
+  rm -rf "$W/dms"
+  git clone -q --depth 1 --branch "$DMS_REF" --filter=blob:none --sparse https://github.com/motom001/dms "$W/dms"
+  git -C "$W/dms" sparse-checkout set server/werkzeuge/pruefstand >/dev/null
+  mkdir -p "$W/tool"
+  cp "$W/dms/server/werkzeuge/pruefstand/"*.mjs "$W/tool/"
+  v=$(node -e "console.log(require('$W/dms/package-lock.json').packages['node_modules/yaml'].version)" 2>/dev/null || echo latest)
+  [ -d "$W/tool/node_modules/yaml" ] || (cd "$W/tool" && npm init -y >/dev/null && npm install -s --no-audit --no-fund "yaml@$v" >/dev/null)
+  echo "Werkzeug: dms@$(git -C "$W/dms" rev-parse --short HEAD), Satz: dms-grundlagen@$(git -C "$W/satz" rev-parse --short HEAD)"
+}
+
+# Dateien gehören danach dem, dem der Ordner ergebnis gehört (nicht root).
+eigentuemer() { chown -R "$(stat -c %u:%g /ergebnis)" /ergebnis 2>/dev/null || true; }
+
+if [ "${1:-}" = bericht ]; then
+  mkdir -p /ergebnis/berichte
+  node "$W/tool/pruefstand.mjs" bericht --ordner /ergebnis/berichte "$ERGEBNIS"/*.json
+  neu=$(ls -t /ergebnis/berichte/*.md | head -1)
+  cp "$neu" "$ERGEBNIS/bericht.md"
+  eigentuemer
+  echo "Bericht: ergebnis/${ERGEBNIS#/ergebnis/}/bericht.md"
+  exit 0
+fi
+
+holen
+# Ablago schreibt den Einrichtungscode beim ersten Start; ohne ihn lässt sie kein Konto anlegen.
+i=0
+until [ -s /geheim/EINRICHTUNGSCODE ]; do
+  i=$((i + 1)); [ $i -gt 180 ] && { echo "Ablago hat keinen Einrichtungscode geschrieben" >&2; exit 1; }
+  sleep 2
+done
+
+set -- --satz "$W/satz/demodaten" --url "${ABLAGO_URL:-http://ablago:3000}" --email pruefstand@example.org \
+  --passwort "pruefstand-$(head -c 12 /dev/urandom | od -An -tx1 | tr -d ' \n')" --code "$(cat /geheim/EINRICHTUNGSCODE)" \
+  --name "$LAUF" --image "$ABLAGO_IMAGE" --aus "$ERGEBNIS/$LAUF.json"
+# Name des Laufs wie im Workflow: lernen… = Lernlauf, Teil „ki“ = KI lokal – Ähnlichkeit, Teil „claude“ oder „dienst“ =
+# KI-Assistent aus ki.env, ungleichgewicht-<n> = so viele Kontoauszüge auffüllen.
+case "$LAUF" in lernen*) set -- "$@" --lernen ;; esac
+case "-$LAUF-" in *-ki-*|ungleichgewicht-*) set -- "$@" --zusatz ki_aehnlich ;; esac
+case "-$LAUF-" in *-claude-*|*-dienst-*) set -- "$@" --ki ;; esac
+case "$LAUF" in ungleichgewicht-*) set -- "$@" --auffuellen "${LAUF#ungleichgewicht-}" ;; esac
+[ -n "$HOECHSTENS" ] && set -- "$@" --hoechstens "$HOECHSTENS"
+# Weitere Schalter des Werkzeugs, z. B. PRUEFSTAND_ARGS="--text-sekunden 300" für ein langsames NAS.
+# shellcheck disable=SC2086
+[ -n "${PRUEFSTAND_ARGS:-}" ] && set -- "$@" $PRUEFSTAND_ARGS
+# Ausgabe sichtbar und im Protokoll; der Rückgabewert des Prüfstands zählt (sh kennt kein pipefail).
+{ rc=0; node "$W/tool/pruefstand.mjs" lauf "$@" || rc=$?; echo "$rc" > "$ERGEBNIS/.rc"; } 2>&1 | tee "$ERGEBNIS/$LAUF.log"
+rc=$(cat "$ERGEBNIS/.rc"); rm -f "$ERGEBNIS/.rc"
+eigentuemer
+exit "$rc"
