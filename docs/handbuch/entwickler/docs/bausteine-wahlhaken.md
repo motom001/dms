@@ -6,7 +6,7 @@
 
 Zum Auswählen von Zeilen, um danach etwas mit allen gewählten zu tun (verschieben, löschen, herunterladen). Für einen Haken mit sichtbarer Beschriftung – eine Option, eine Bestätigung – gibt es `HakenFeld` ([Feld](bausteine-feld.md)); für etwas, das an oder aus ist, den [Schalter](bausteine-schalter.md).
 
-**Passende Muster im Musterkatalog:** [A2 Mehrfachauswahl](musterkatalog.md#a2), [A7 Schalter oder Haken](musterkatalog.md#a7), [D6 Am Handy](musterkatalog.md#d6).
+**Passende Muster im Musterkatalog:** [A2 Mehrfachauswahl](https://help.ablago.app/grundsaetze/musterkatalog/#a2), [A7 Schalter oder Haken](https://help.ablago.app/grundsaetze/musterkatalog/#a7), [D6 Am Handy](https://help.ablago.app/grundsaetze/musterkatalog/#d6).
 
 ## So bedient man es { #bedienung }
 

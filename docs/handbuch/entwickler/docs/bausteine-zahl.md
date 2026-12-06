@@ -1,12 +1,12 @@
 # Zahl
 
-`Zahl` ist die Zahl hinter einem Eintrag der Navigation – in der Ablage (Zu erledigen, Neue Post, Favoriten, Ansichten) und in der Werkbank (Bereiche). Grundlage ist Leitsatz 9 ([Musterkatalog C14](musterkatalog.md#c14), #1287): **Gelb nur für Warnungen, die 0 steht immer da.**
+`Zahl` ist die Zahl hinter einem Eintrag der Navigation – in der Ablage (Zu erledigen, Neue Post, Favoriten, Ansichten) und in der Werkbank (Bereiche). Grundlage ist Leitsatz 9 ([Musterkatalog C14](https://help.ablago.app/grundsaetze/musterkatalog/#c14), #1287): **Gelb nur für Warnungen, die 0 steht immer da.**
 
 ## Wofür { #wofuer }
 
 Für die Zahl hinter einem Eintrag der Navigation: was wartet, wie viel darin steht oder dass dort eine Warnung anliegt. Eine Zahl auf einer Seite mit Weg dorthin ist eine [Kachel](bausteine-kachel.md); ein Merkmal an einem Eintrag ein [Etikett](bausteine-etikett.md); die Anzahl in einem Register trägt der [Reiter](bausteine-reiter.md) selbst.
 
-**Passende Muster im Musterkatalog:** [C14 Knopfarten (Leitsatz 9: Zahlen ruhig)](musterkatalog.md#c14), [B7 Meldungen nach Schwere](musterkatalog.md#b7), [D1 Einzahl und Mehrzahl](musterkatalog.md#d1).
+**Passende Muster im Musterkatalog:** [C14 Knopfarten (Leitsatz 9: Zahlen ruhig)](https://help.ablago.app/grundsaetze/musterkatalog/#c14), [B7 Meldungen nach Schwere](https://help.ablago.app/grundsaetze/musterkatalog/#b7), [D1 Einzahl und Mehrzahl](https://help.ablago.app/grundsaetze/musterkatalog/#d1).
 
 ## So bedient man es { #bedienung }
 

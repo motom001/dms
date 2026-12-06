@@ -16,9 +16,9 @@
 - für Eingaben in Tabellenzellen (Spaltenkopf ist die Beschriftung);
 - für reine Anzeigen ohne Eingabe – dafür gibt es Eigenschaftslisten (`<dl class="eigenschaften">`);
 - als Rahmen um mehrere unabhängige Felder – jedes Feld bekommt seinen eigenen Rahmen; zusammengehörige Eingaben unter einer Beschriftung sind eine `FeldGruppe`;
-- für etwas, das an oder aus ist (eine Funktion, ein Dienst) – das ist ein [Schalter](bausteine-schalter.md); der Haken bleibt für Auswahl und Optionen ([Musterkatalog A7](musterkatalog.md#a7)).
+- für etwas, das an oder aus ist (eine Funktion, ein Dienst) – das ist ein [Schalter](bausteine-schalter.md); der Haken bleibt für Auswahl und Optionen ([Musterkatalog A7](https://help.ablago.app/grundsaetze/musterkatalog/#a7)).
 
-**Passende Muster im Musterkatalog:** [A3 Positiv formulieren](musterkatalog.md#a3), [A4 Was jemand eingibt, bleibt so](musterkatalog.md#a4), [A5 Zahlen- und Auswahlfelder prüfen sofort](musterkatalog.md#a5), [A6 Pflicht nur, wenn wirklich nötig](musterkatalog.md#a6), [A7 Schalter oder Haken](musterkatalog.md#a7), [B6 Ruhige Fehlermeldungen](musterkatalog.md#b6), [C4 Formularzeilen](musterkatalog.md#c4), [C7 Hilfe „?“](musterkatalog.md#c7).
+**Passende Muster im Musterkatalog:** [A3 Positiv formulieren](https://help.ablago.app/grundsaetze/musterkatalog/#a3), [A4 Was jemand eingibt, bleibt so](https://help.ablago.app/grundsaetze/musterkatalog/#a4), [A5 Zahlen- und Auswahlfelder prüfen sofort](https://help.ablago.app/grundsaetze/musterkatalog/#a5), [A6 Pflicht nur, wenn wirklich nötig](https://help.ablago.app/grundsaetze/musterkatalog/#a6), [A7 Schalter oder Haken](https://help.ablago.app/grundsaetze/musterkatalog/#a7), [B6 Ruhige Fehlermeldungen](https://help.ablago.app/grundsaetze/musterkatalog/#b6), [C4 Formularzeilen](https://help.ablago.app/grundsaetze/musterkatalog/#c4), [C7 Hilfe „?“](https://help.ablago.app/grundsaetze/musterkatalog/#c7).
 
 ## So bedient man es { #bedienung }
 
@@ -32,7 +32,7 @@
 
 ### Aufbau { #aufbau }
 
-Jedes Feld belegt dieselben Reihen (Grundregel „Formularzeilen“ im [Musterkatalog](musterkatalog.md#c4), #801):
+Jedes Feld belegt dieselben Reihen (Grundregel „Formularzeilen“ im [Musterkatalog](https://help.ablago.app/grundsaetze/musterkatalog/#c4), #801):
 
 1. **Beschriftung** – kurz, ohne Doppelpunkt; dahinter bei Bedarf **„(optional)“** und das **Hilfesymbol** „?“.
 2. **Eingabe** – Textfeld, Auswahlliste, mehrzeiliges Feld …; ein Haken steht mit seiner Beschriftung in dieser Reihe.

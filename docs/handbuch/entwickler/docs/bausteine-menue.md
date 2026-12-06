@@ -6,7 +6,7 @@
 
 Für mehrere Handlungen zu einem Gegenstand, die nicht alle als Knopf dastehen sollen – an einer Zeile, an einer Liste, im Kopf einer Mappe. Eine einzelne Handlung ist ein [Knopf](bausteine-knopf.md); eine Auswahl aus Werten eine Auswahlliste im [Feld](bausteine-feld.md) oder eine [Mehrfachauswahl](bausteine-mehrfachauswahl.md). Ein Menü, das nur Neues anfängt („+ Neu“ in der Kopfzeile), ist ein Menü der Art `anlegen`.
 
-**Passende Muster im Musterkatalog:** [C18 Lage von Menüs](musterkatalog.md#c18), [C14 Knopfarten](musterkatalog.md#c14), [B4 Rückfragen im eigenen Dialog](musterkatalog.md#b4), [D6 Am Handy](musterkatalog.md#d6).
+**Passende Muster im Musterkatalog:** [C18 Lage von Menüs](https://help.ablago.app/grundsaetze/musterkatalog/#c18), [C14 Knopfarten](https://help.ablago.app/grundsaetze/musterkatalog/#c14), [B4 Rückfragen im eigenen Dialog](https://help.ablago.app/grundsaetze/musterkatalog/#b4), [D6 Am Handy](https://help.ablago.app/grundsaetze/musterkatalog/#d6).
 
 ## So bedient man es { #bedienung }
 

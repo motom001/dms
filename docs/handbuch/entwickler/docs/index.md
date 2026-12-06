@@ -8,7 +8,7 @@ Schön, dass du mitmachen möchtest! Ablago ist ein kleines Projekt mit einem Ma
 
 ![Ablauf eines Beitrags: Issue als User Story, Diskussion, Label „freigegeben“, Umsetzen im Branch, Pull Request, Prüfungen, Merge durch den Maintainer, dann Release, Image, Handbuch und App-Stores automatisch](grafiken/ablauf-beitrag.png){ loading=lazy }
 
-1. **Alles beginnt mit einem Issue**, geschrieben als User Story: *„Als … möchte ich …, damit …“* und mit Akzeptanzkriterien als Checkliste. Das gilt für Wünsche wie für Fehler. Vorlage: [Neues Issue](https://github.com/motom001/dms/issues/new/choose). Schreib dazu, **für wen** der Wunsch ist: für welche der [Personas](personas.md), von der Einsteiger-Familie bis zum Großunternehmen.
+1. **Alles beginnt mit einem Issue**, geschrieben als User Story: *„Als … möchte ich …, damit …“* und mit Akzeptanzkriterien als Checkliste. Das gilt für Wünsche wie für Fehler. Vorlage: [Neues Issue](https://github.com/motom001/dms/issues/new/choose). Schreib dazu, **für wen** der Wunsch ist: für welche der [Personas](https://help.ablago.app/personas/), von der Einsteiger-Familie bis zum Großunternehmen.
 2. **Diskutiert wird im Issue**, bis klar ist, was gebaut wird und was nicht.
 3. **Umgesetzt wird nur, was das Label `freigegeben` trägt.** Dieses Label vergibt allein der Maintainer. Ohne Freigabe wird ein Pull Request nicht gemergt, auch wenn er gut ist. Frag lieber im Issue nach, bevor du loslegst.
 4. **Pull Request** mit `Closes #…`, Tests, angepasstem Handbuch und Release-Notizen (siehe [Beitrag einreichen](beitrag.md)).
@@ -18,7 +18,7 @@ Schön, dass du mitmachen möchtest! Ablago ist ein kleines Projekt mit einem Ma
     Ablago verwaltet Verträge, Ausweise und Steuerunterlagen von Familien und kleinen Betrieben. Jede Funktion muss dauerhaft gepflegt, dokumentiert und in Sicherung und Wiederherstellung bedacht werden. Die Freigabe ist der Moment, in dem der Maintainer sagt: Das passt ins Produkt, und ich kann es langfristig tragen. Ein Workflow entfernt das Label wieder, falls es jemand anderes setzt.
 
 !!! note "Für wen wir bauen"
-    Ablago ist die Dokumentenablage für zu Hause und kleine Betriebe. Im Kern baut es für Lena, die Einsteigerin, Jonas mit dem Handy und Markus mit seinem NAS; zum Fokus gehören auch Petra, Herr Özdemir, Selbständige wie Katrin und kleine Betriebe. Steht eine Funktion im Konflikt mit Einfachheit für die ersten drei, gewinnen die drei. Mehr dazu: [Für wen wir bauen](personas.md).
+    Ablago ist die Dokumentenablage für zu Hause und kleine Betriebe. Im Kern baut es für Lena, die Einsteigerin, Jonas mit dem Handy und Markus mit seinem NAS; zum Fokus gehören auch Petra, Herr Özdemir, Selbständige wie Katrin und kleine Betriebe. Steht eine Funktion im Konflikt mit Einfachheit für die ersten drei, gewinnen die drei. Mehr dazu: [Für wen wir bauen](https://help.ablago.app/personas/).
 
 ## Was jeder Beitrag einhält { #was-jeder-beitrag-einhalt }
 

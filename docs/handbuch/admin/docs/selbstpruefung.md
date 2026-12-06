@@ -84,7 +84,7 @@ Maschinen prüfen, ob etwas funktioniert – nicht, ob man es versteht. Deshalb:
 
 - **Ab und zu beobachtet das Projekt Testpersonen**, vor allem Einsteiger ohne Erfahrung mit Dokumentenverwaltung. Was ihnen schwerfällt, wird zu einem öffentlichen Issue. Namen und Aufzeichnungen der Testpersonen werden nicht veröffentlicht.
 - **Größere Änderungen an der Oberfläche prüft vor dem Übernehmen eine zweite Person** gegen die Personas – Ablauf, Wortlaut, Handy und Tastatur.
-- Maßstab sind die [Personas](https://help.ablago.app/entwickler/aktuell/personas/) des Projekts – allen voran eine Familie, die zum ersten Mal ihre Papiere ordnet.
+- Maßstab sind die [Personas](https://help.ablago.app/personas/) des Projekts – allen voran eine Familie, die zum ersten Mal ihre Papiere ordnet.
 
 ## Wo du die Ergebnisse findest
 

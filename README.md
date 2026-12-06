@@ -35,7 +35,7 @@ Statt loser Dateien in Ordnern legst du **Mappen** an: für den Vertrag, die Rec
 
 Ablago ist für **Familien** gebaut und für **Selbständige und kleine Betriebe**. Es passt auch gut, wenn du dich **um deine Eltern kümmerst** oder **ein paar Wohnungen vermietest**. Den **Mittelstand** unterstützen wir, für **Konzerne** ist Ablago nicht gemacht. Warum Selbständige und kleine Betriebe seit November 2026 zum Fokus gehören: Viele Funktionen helfen genau ihnen schon heute (Archivmodus, Verfahrensdokumentation, Rechte je Rolle, Postfächer, Vertretung, Anmeldung über einen Anbieter, Automatisierungen), und die Lasttests zeigen, dass Ablago deutlich größere Installationen verkraftet ([Was Ablago verkraftet](https://help.ablago.app/admin/aktuell/verkraftet/)). Im Zweifel gewinnt weiter die Einfachheit für Familien.
 
-Ob es zu dir passt, zeigt [Ist Ablago etwas für mich?](https://help.ablago.app/benutzer/aktuell/wofuer/#ist-das-dms-etwas-fur-mich) – mit dem [5-Minuten-Test](https://help.ablago.app/benutzer/aktuell/wofuer/#der-5-minuten-test).
+Ob es zu dir passt, zeigt [Ist Ablago etwas für mich?](https://help.ablago.app/warum/wofuer/#ist-das-dms-etwas-fur-mich) – mit dem [5-Minuten-Test](https://help.ablago.app/warum/wofuer/#der-5-minuten-test).
 
 ## Was du davon hast
 
@@ -46,7 +46,7 @@ Ob es zu dir passt, zeigt [Ist Ablago etwas für mich?](https://help.ablago.app/
 - **Sicher aufgehoben:** Verschlüsselte Sicherungen, ein Notfallblatt zum Ausdrucken und eine Probe-Wiederherstellung, die zeigt, dass die Sicherung auch funktioniert.
 - **Deine Daten gehören dir:** Alles lässt sich jederzeit in offenen Formaten exportieren und ist auch ohne Ablago lesbar.
 
-Alles auf einer Seite: **[Was Ablago kann](https://help.ablago.app/benutzer/aktuell/kann/)**.
+Alles auf einer Seite: **[Was Ablago kann](https://help.ablago.app/warum/kann/)**.
 
 ## Datenschutz eingebaut
 
@@ -89,7 +89,7 @@ Alle Wege im Überblick: **[Wie komme ich an ein DMS?](https://help.ablago.app/i
 
 ## Handbücher
 
-- **[Wofür ein DMS?](https://help.ablago.app/benutzer/aktuell/wofuer/)** – wann es im Alltag hilft, mit Selbstcheck.
+- **[Wofür ein DMS?](https://help.ablago.app/warum/wofuer/)** – wann es im Alltag hilft, mit Selbstcheck.
 - **[Wie komme ich an ein DMS?](https://help.ablago.app/installieren/aktuell/)** – installieren auf Heimserver, NAS oder jedem Rechner mit Docker.
 - **[Benutzerhandbuch](https://help.ablago.app/benutzer/aktuell/)** – arbeiten in der Ablage: Mappen, Dokumente, Suche, Aufgaben, Profil.
 - **[Administratorhandbuch](https://help.ablago.app/admin/aktuell/)** – Einrichtung und Betrieb, Aktualisieren und Sichern, Werkbank, Fehlersuche, API.

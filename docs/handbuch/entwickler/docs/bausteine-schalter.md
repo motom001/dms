@@ -13,7 +13,7 @@ Für etwas, das läuft oder nicht läuft. Für eine Auswahl oder Option bleibt d
 | **Schalter** (`Schalter`) | etwas ist an oder aus | WebDAV-Laufwerk, Eingangsordner, E-Mail-Versand, Automatischer Abruf eines Postfachs, Automatische Sicherung, Automatisierungen und Ablaufvorlagen, Expertenmodus |
 | **Haken** (`HakenFeld`) | eine Auswahl oder Option | „Nur lesend“, „auch beruflich genutzt“, „Original-Mail als .eml ablegen“, Bestätigungen („Ich habe … gesichert“) |
 
-**Passende Muster im Musterkatalog:** [A7 Schalter oder Haken](musterkatalog.md#a7), [C5 Speichern über die Speicherleiste](musterkatalog.md#c5) (nicht gemischt mit Sofort-Schaltern), [C9 Ein Zustand an genau einer Stelle](musterkatalog.md#c9).
+**Passende Muster im Musterkatalog:** [A7 Schalter oder Haken](https://help.ablago.app/grundsaetze/musterkatalog/#a7), [C5 Speichern über die Speicherleiste](https://help.ablago.app/grundsaetze/musterkatalog/#c5) (nicht gemischt mit Sofort-Schaltern), [C9 Ein Zustand an genau einer Stelle](https://help.ablago.app/grundsaetze/musterkatalog/#c9).
 
 ## So bedient man es { #bedienung }
 

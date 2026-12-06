@@ -11,7 +11,7 @@
 
 Für ein Datum gibt es [Datum](bausteine-datum.md), für eine einfache Zahl ein `<input>` im [Feld](bausteine-feld.md).
 
-**Passende Muster im Musterkatalog:** [A4 Was jemand eingibt, bleibt so](musterkatalog.md#a4), [A5 Zahlen- und Auswahlfelder prüfen sofort](musterkatalog.md#a5), [C4 Formularzeilen](musterkatalog.md#c4), [D1 Einzahl und Mehrzahl](musterkatalog.md#d1).
+**Passende Muster im Musterkatalog:** [A4 Was jemand eingibt, bleibt so](https://help.ablago.app/grundsaetze/musterkatalog/#a4), [A5 Zahlen- und Auswahlfelder prüfen sofort](https://help.ablago.app/grundsaetze/musterkatalog/#a5), [C4 Formularzeilen](https://help.ablago.app/grundsaetze/musterkatalog/#c4), [D1 Einzahl und Mehrzahl](https://help.ablago.app/grundsaetze/musterkatalog/#d1).
 
 ## So bedient man es { #bedienung }
 
