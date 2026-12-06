@@ -61,8 +61,17 @@ describe('Prüfstand: KI-Assistent aus Umgebungsvariablen', () => {
     assert.throws(() => ki.kiAusUmgebung({ KI_MODELL: 'claude-haiku-5-5', KI_SCHLUESSEL: 'x', KI_ZEITGRENZE: '90' }), /10 und 55/);
     assert.throws(() => ki.kiAusUmgebung({ KI_MODELL: 'claude-haiku-5-5', KI_SCHLUESSEL: 'x', KI_AUSFUELLEN: 'vielleicht' }), /Ja\/Nein/);
     assert.throws(() => ki.kiAusUmgebung({ KI_ANBIETER: 'openai', KI_MODELL: 'granite4.1:3b' }), /KI_DIENST/);
-    // Lokaler Dienst: ohne Schlüssel und ohne Preis, dann auch ohne Budget.
-    const o = ki.kiAusUmgebung({ KI_ANBIETER: 'openai', KI_MODELL: 'granite4.1:3b', KI_DIENST: 'http://ollama:11434/v1/' })!;
+    // Ohne Preis keine Kostengrenze – nur mit KI_KOSTENLOS=ja (lokaler Dienst), dann auch ohne Budget.
+    assert.throws(
+      () => ki.kiAusUmgebung({ KI_ANBIETER: 'openai', KI_MODELL: 'gpt-x', KI_DIENST: 'https://api.example.org/v1' }),
+      /KI_KOSTENLOS/,
+    );
+    const o = ki.kiAusUmgebung({
+      KI_ANBIETER: 'openai',
+      KI_MODELL: 'granite4.1:3b',
+      KI_DIENST: 'http://ollama:11434/v1/',
+      KI_KOSTENLOS: 'ja',
+    })!;
     assert.deepEqual([o.anbieter, o.dienst, o.budget], ['OpenAI-kompatibel', 'http://ollama:11434/v1', null]);
   });
 

@@ -64,8 +64,10 @@ Zeitgrenze, eigene Hinweise, „Wohin gehört das?“ und „Aus Dokument ausfü
 mit bestätigtem Datenabfluss, Preise und hartes Budget unter „KI-Kosten“. Danach „Verbindung testen“ – ein falscher
 Schlüssel fällt vor dem ersten Brief auf. Variablen: `KI_ANBIETER`, `KI_DIENST`, `KI_MODELL`, `KI_SCHLUESSEL` (sonst
 `ANTHROPIC_API_KEY`), `KI_ANTWORTLAENGE`, `KI_KONTEXT`, `KI_ZEITGRENZE`, `KI_KLASSIFIZIEREN`, `KI_HINWEIS_WOHIN`,
-`KI_AUSFUELLEN`, `KI_HINWEIS_AUSFUELLEN`, `KI_BUDGET`, `KI_PREIS_EIN`, `KI_PREIS_AUS` (Erklärung in
-`nas/ki.env.beispiel`). Ist das Budget erreicht, bricht der Lauf ab. Ergebnis und Bericht nennen Modell, Einstellungen,
+`KI_AUSFUELLEN`, `KI_HINWEIS_AUSFUELLEN`, `KI_BUDGET`, `KI_PREIS_EIN`, `KI_PREIS_AUS`, `KI_KOSTENLOS` (Erklärung in
+`nas/ki.env.beispiel`). Ist das Budget erreicht, bricht der Lauf ab. Ohne Preis läuft ein Dienst nur mit `KI_KOSTENLOS=ja`. `--ki` gilt nur für eine
+Ablago, die der Lauf selbst eingerichtet hat; gegen eine bestehende nur mit `--ki-bestehend`, denn der Lauf ändert dort
+„Was Ablago darf“. Ergebnis und Bericht nennen Modell, Einstellungen,
 Aufrufe, Token und geschätzte Kosten, nie den Schlüssel. Für den eigenen Rechner oder ein NAS liegt in `nas/` alles
 für Docker Compose (Anleitung `nas/README.md`).
 

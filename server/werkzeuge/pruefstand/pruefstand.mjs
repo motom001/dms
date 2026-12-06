@@ -8,6 +8,7 @@
  *        [--pakete-dateien <ordner mit .zip>] [--quelle <katalog-url>] [--ohne-texterkennung] [--code …]
  *        [--hoechstens <n>] [--nur id,id] [--text-sekunden 180] [--image <name>] [--ki]
  *   --ki: KI-Assistent als zweite Stufe, eingerichtet aus den Umgebungsvariablen KI_* (siehe ki.mjs, README.md)
+ *         nur in einer frischen Ablago; gegen eine bestehende zusätzlich --ki-bestehend
  *   node pruefstand.mjs bericht --ordner <berichte> lauf1.json [lauf2.json …] [--vorher <bericht.json>]
  */
 import { readFileSync, writeFileSync, readdirSync, existsSync, mkdirSync } from 'node:fs';
@@ -66,7 +67,11 @@ export async function lauf(o) {
   satz.alleDokumente = satz.dokumente;
   satz.dokumente = liste.map((x) => x.d);
   const api = new Ablago(o.url);
-  await api.einrichtenOderAnmelden({ email: o.email, passwort: o.passwort, code: einrichtungscode(o) });
+  const vorher = await api.einrichtenOderAnmelden({ email: o.email, passwort: o.passwort, code: einrichtungscode(o) });
+  // --ki stellt „Was Ablago darf“ auf Dienste im Netz und bestätigt den Datenabfluss – nur in einer Ablago, die dieser
+  // Lauf selbst eingerichtet hat. Gegen eine bestehende Ablago nur mit ausdrücklichem --ki-bestehend.
+  if (ki && !vorher?.einrichtungNoetig && !o['ki-bestehend'])
+    throw new Error('--ki nur gegen eine frische Ablago (sie ändert „Was Ablago darf“); für eine bestehende --ki-bestehend angeben');
   const zusatz = [...(typeof o.zusatz === 'string' ? o.zusatz.split(',').filter(Boolean) : []), ...(ki ? [KI_PAKET] : [])];
   const ids = [...new Set([...noetigePakete(satz), ...zusatz, ...(o['ohne-texterkennung'] ? [] : ['texterkennung'])])];
   log(`Pakete: ${o['pakete-dateien'] ? `aus ${o['pakete-dateien']}` : ids.join(', ')}`);
