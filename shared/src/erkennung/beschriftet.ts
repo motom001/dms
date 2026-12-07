@@ -45,7 +45,20 @@ const WORT_MIN = 4;
 
 /** Eingebaute gleichbedeutende Wörter für häufige Felder auf Rechnungen und Verträgen. */
 const GLEICH: readonly (readonly string[])[] = [
-  ['fällig', 'zahlbar', 'zahlungsziel', 'spätestens'],
+  // „Bitte überweisen Sie … bis zum 15.12.2026“, „… innerhalb von 14 Tagen begleichen“, „Abbuchung am 16.10.2026“, „Einzug per Lastschrift am …“ (#1894).
+  [
+    'fällig',
+    'zahlbar',
+    'zahlungsziel',
+    'zahlungsfrist',
+    'spätestens',
+    'überweisen',
+    'begleichen',
+    'abbuchung',
+    'abgebucht',
+    'eingezogen',
+    'einzug',
+  ],
   ['netto', 'nettobetrag', 'zwischensumme'],
   ['umsatzsteuer', 'mehrwertsteuer', 'mwst', 'ust'],
   ['zahlungseingang', 'eingegangen', 'gutgeschrieben'],
@@ -53,6 +66,14 @@ const GLEICH: readonly (readonly string[])[] = [
   ['hauptfälligkeit', 'fälligkeit'],
   ['kündigung', 'gekündigt', 'kündigen'],
 ].map((g) => g.map(klein));
+
+/**
+ * Wörter von Feldern, deren Datum nur neben ihrer Bezeichnung steht (#1894): Wann bezahlt wurde oder das Geld einging
+ * und bis wann Skonto gilt, ist nie das Datum des Schreibens.
+ */
+const NUR_MIT_BEZEICHNUNG = new Set(['zahlungseingang', 'eingegangen', 'gutgeschrieben', 'bezahlt', 'beglichen', 'skonto'].map(klein));
+/** Bekommt das Feld nie das Datum des Schreibens als Ersatz? `woerter` aus feldWoerter. */
+export const nurMitBezeichnung = (woerter: readonly string[]): boolean => woerter.some((w) => NUR_MIT_BEZEICHNUNG.has(w));
 
 /** Wörter eines Felds (klein, ohne Umlaute), längere zuerst. */
 export function feldWoerter(f: Pick<Feld, 'key' | 'label'>, gruppen: readonly (readonly string[])[] = []): string[] {
@@ -83,7 +104,8 @@ function neben<T>(text: string, woerter: readonly string[], werte: Array<{ wert:
     let ab = -1;
     for (const w of woerter) {
       const i = z.indexOf(w);
-      if (i >= 0 && (ab < 0 || i < ab)) ab = i;
+      // Verneint („ist bei mir noch nicht eingegangen“): Das Datum dahinter ist etwas anderes.
+      if (i >= 0 && (ab < 0 || i < ab) && !/(?:^|[^a-z])(?:nicht|kein[a-z]*)[ \t]+$/.test(z.slice(Math.max(0, i - 12), i))) ab = i;
     }
     if (ab < 0) continue;
     const start = zeilen[n].a + ab;
@@ -95,8 +117,40 @@ function neben<T>(text: string, woerter: readonly string[], werte: Array<{ wert:
   return null;
 }
 
-/** Datum neben der Bezeichnung des Felds (ISO). */
-export const datumNeben = (text: string, woerter: readonly string[]): Fund | null => neben(text, woerter, alleDaten(text));
+/** Frist in Tagen oder Wochen im Text: „innerhalb von 28 Tagen“, „binnen 14 Tagen“, „Zahlungsziel: 30 Tage“ (#1894). */
+const FRIST = /(?<![\d,.])(\d{1,3})[ \t]?(Tag(?:e|en)?|Kalendertag(?:e|en)?|Wochen?)(?![\p{L}])/giu;
+
+/** ISO-Datum `tage` nach `iso`. */
+function plusTage(iso: string, tage: number): string {
+  const d = new Date(`${iso}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + tage);
+  return d.toISOString().slice(0, 10);
+}
+
+/**
+ * Datum neben der Bezeichnung des Felds (ISO). Mit `basis` (Datum des Schreibens, #1894) zählt auch eine Frist neben
+ * der Bezeichnung: „Bitte überweisen Sie den Betrag innerhalb von 28 Tagen“ → `basis` + 28 Tage – nur in einer Zeile ohne
+ * Datum; „zahlbar bis 15.12.2026 (14 Tage)“ bleibt der 15.12.
+ */
+export function datumNeben(text: string, woerter: readonly string[], basis?: string): Fund | null {
+  const daten = alleDaten(text);
+  if (!basis) return neben(text, woerter, daten);
+  // Eine Frist zählt nur in einer Zeile ohne Datum: „Zahlbar bis 25.02.2025 mit 2 % Skonto oder innerhalb von 30 Tagen
+  // netto“ nennt das Datum schon – die 30 Tage gehören dort zu etwas anderem.
+  const mitDatum = (i: number) => {
+    const a = text.lastIndexOf('\n', i - 1) + 1;
+    const e = text.indexOf('\n', i);
+    return daten.some((d) => d.i >= a && (e < 0 || d.i < e));
+  };
+  const fristen = [...text.matchAll(FRIST)]
+    .filter((m) => !mitDatum(m.index))
+    .map((m) => ({ wert: plusTage(basis, Number(m[1]) * (/^w/i.test(m[2]) ? 7 : 1)), i: m.index, laenge: m[0].length }));
+  return neben(
+    text,
+    woerter,
+    [...daten, ...fristen].sort((a, b) => a.i - b.i),
+  );
+}
 
 /**
  * Monat neben der Bezeichnung eines Felds mit Genauigkeit „Monat“ (#1722): „Nächste HU fällig April 2028“, „gültig
