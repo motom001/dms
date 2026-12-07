@@ -45,9 +45,8 @@ import {
   fuellfelder,
   wendeGutschriftAn,
   positionenAusText,
-  textRechnung,
 } from '../../../shared/src/erkennung';
-import { type ERechnung, erechnungText, vorschlaegeAusERechnung } from '../../../shared/src/erechnung';
+import { type ERechnung, erechnungText, vorschlaegeAusERechnung, textRechnung } from '../../../shared/src/erechnung';
 import { ohneErkennung } from '../../../shared/src/anlagen';
 import { Vorberechnung } from './vorberechnung';
 import { istXmlDatei } from './erechnung';

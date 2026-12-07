@@ -19,7 +19,7 @@ const PLATZHALTER_FOLGE = /[#*•xX](?:[ \t]*(?:\r?\n[ \t]*)?[#*•xX]){2,}/g;
 const GRUPPEN_MAX = 9;
 
 /** Arten, bei denen die Erkennung gekürzte Werte sucht. */
-export const MASKIERT_ARTEN: ReadonlySet<Erkennungsart> = new Set(['iban', 'nummer']);
+const MASKIERT_ARTEN: ReadonlySet<Erkennungsart> = new Set(['iban', 'nummer']);
 
 const norm = (s: string) => s.replace(/[\s.\-/]/g, '').toUpperCase();
 

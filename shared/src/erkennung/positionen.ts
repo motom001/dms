@@ -5,11 +5,21 @@
  * „GOÄ“ oder „GOZ“ im Text und mindestens zwei Zeilen (oder eine, wenn ihr Betrag der Rechnungsbetrag ist).
  * Ein Datum gilt für die folgenden Zeilen ohne eigenes Datum (so drucken es die Abrechnungsstellen).
  */
-import type { ERechnung, ERechnungPosition } from '../erechnung';
 import { alleBetraege } from './angaben';
 
+/** Eine Zeile wie `TextPosition` (erechnung.ts; hier eigen, sonst ein Kreis über den Index). */
+export interface TextPosition {
+  beschreibung: string;
+  artikelnummer: string;
+  menge: number;
+  einzelpreis: number;
+  gesamt: number;
+  faktor: number;
+  datum?: string;
+}
+
 /** Höchstens so viele Positionen (wie bei E-Rechnungen sinnvoll; danach `weiterePositionen`). */
-export const TEXT_POSITIONEN_MAX = 100;
+const TEXT_POSITIONEN_MAX = 100;
 /** Summe der Positionen darf so weit vom Betrag abweichen (Rundung je Zeile). */
 const TOLERANZ = 0.02;
 
@@ -36,7 +46,7 @@ function isoDatum(t: string, m: string, j: string): string | null {
 }
 
 /** Eine Zeile als Position; `datum` ist das Datum der vorigen Zeile. */
-function zeileLesen(z: string, datum: string | undefined, ordnungText: string | null): ERechnungPosition | null {
+function zeileLesen(z: string, datum: string | undefined, ordnungText: string | null): TextPosition | null {
   const m = ZEILE.exec(z);
   if (!m) return null;
   const [, t, mo, j, art, ziffer, leistung, anzahlVor, faktor, anzahlNach, betrag] = m;
@@ -61,9 +71,9 @@ function zeileLesen(z: string, datum: string | undefined, ordnungText: string | 
 }
 
 /** Positionen einer GOÄ/GOZ-Rechnung aus dem Text; null, wenn der Text keine solche Tabelle hat. */
-export function positionenAusText(text: string): { positionen: ERechnungPosition[]; summe: number; weitere: number } | null {
+export function positionenAusText(text: string): { positionen: TextPosition[]; summe: number; weitere: number } | null {
   if (!/Faktor|(?<!\p{L})GO[ÄZ](?!\p{L})|Steigerungssatz/iu.test(text)) return null;
-  const positionen: ERechnungPosition[] = [];
+  const positionen: TextPosition[] = [];
   let datum: string | undefined;
   // Nennt der Text genau eine Gebührenordnung, gilt sie für Ziffern ohne eigene („1“ → „GOÄ 1“).
   const ordnungen = new Set([...text.matchAll(/(?<!\p{L})(GO[ÄZ])(?!\p{L})/gu)].map((m) => m[1]));
@@ -75,24 +85,11 @@ export function positionenAusText(text: string): { positionen: ERechnungPosition
     positionen.push(p);
   }
   if (!positionen.length) return null;
-  const summe = Math.round(positionen.reduce((s, p) => s + (p.gesamt ?? 0), 0) * 100) / 100;
+  const summe = Math.round(positionen.reduce((s, p) => s + p.gesamt, 0) * 100) / 100;
   // Eine einzelne Zeile nur, wenn ihr Betrag auch als Rechnungsbetrag dasteht (sonst ist es zu wenig Beleg).
   if (positionen.length === 1 && alleBetraege(text).filter((b) => Math.abs(b.wert.betrag - summe) <= TOLERANZ).length < 2) return null;
   const weitere = Math.max(0, positionen.length - TEXT_POSITIONEN_MAX);
   return { positionen: positionen.slice(0, TEXT_POSITIONEN_MAX), summe, weitere };
-}
-
-/** Die Positionen als E-Rechnung ohne Kopf – damit sie denselben Weg wie die einer E-Rechnung gehen. */
-export function textRechnung(p: { positionen: ERechnungPosition[]; weitere: number }): ERechnung {
-  return {
-    syntax: 'cii',
-    gutschrift: false,
-    waehrung: 'EUR',
-    verkaeufer: {},
-    kaeufer: {},
-    positionen: p.positionen,
-    ...(p.weitere ? { weiterePositionen: p.weitere } : {}),
-  };
 }
 
 /** Steht die Summe der Positionen als Betrag im Text? Dann ist sie der Rechnungsbetrag (Plausibilität, #1693). */

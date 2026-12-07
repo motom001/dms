@@ -11,7 +11,7 @@ import { artVon } from './arten';
 import { wertMuster } from './abgleich';
 
 /** Straße vergleichbar: klein, ohne Leerzeichen, Punkte und Bindestriche, „straße“/„str.“ gleich. */
-export const strasseNorm = (s: string) =>
+const strasseNorm = (s: string) =>
   s
     .toLowerCase()
     .replace(/ß/g, 'ss')

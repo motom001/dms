@@ -309,3 +309,16 @@ export function positionAusERechnung(
   }
   return w;
 }
+
+/** Positionen aus dem Text (#1899, erkennung/positionen.ts) als E-Rechnung ohne Kopf – damit sie denselben Weg gehen. */
+export function textRechnung(p: { positionen: ERechnungPosition[]; weitere: number }): ERechnung {
+  return {
+    syntax: 'cii',
+    gutschrift: false,
+    waehrung: 'EUR',
+    verkaeufer: {},
+    kaeufer: {},
+    positionen: p.positionen,
+    ...(p.weitere ? { weiterePositionen: p.weitere } : {}),
+  };
+}

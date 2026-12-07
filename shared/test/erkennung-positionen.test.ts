@@ -1,7 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { positionenAusText, positionsSumme } from '../src/erkennung';
-import { pruefePlausibel } from '../src/erkennung/plausibel';
 import { positionAusERechnung } from '../src/erechnung';
 import type { Feld } from '../src/model';
 
@@ -69,22 +68,8 @@ describe('Positionen aus GOÄ/GOZ-Rechnungen (#1899)', () => {
     assert.equal(positionenAusText('GOÄ-Rechnung\n12.03.2025 1 Beratung 2,3 1 10,72 €\nGesamt 10,72 €')?.positionen.length, 1);
   });
 
-  it('Summe bestätigt den Rechnungsbetrag oder ersetzt den Betrag einer einzelnen Position', () => {
+  it('Summe der Positionen, wenn sie als Betrag im Text steht (Plausibilität des Betrags, im Server-Test)', () => {
     assert.equal(positionsSumme(GOZ), 86.44);
-    const lage = (erstesBetrag: string) => ({
-      text: GOZ,
-      felder: [{ feld: { key: 'betrag', label: 'Betrag', typ: 'betrag' } as Feld, art: 'betrag' as const }],
-      erstesBetrag,
-      paare: [],
-      gruppen: [],
-      heute: new Date('2025-04-10T00:00:00Z'),
-    });
-    const passt = { betrag: { wert: { betrag: 86.44, waehrung: 'EUR' }, sicherheit: 'mittel' as const, fundstelle: '' } };
-    pruefePlausibel(passt, lage('betrag'));
-    assert.equal(passt.betrag.sicherheit, 'hoch');
-    const falsch = { betrag: { wert: { betrag: 47.28, waehrung: 'EUR' }, sicherheit: 'mittel' as const, fundstelle: '' } };
-    pruefePlausibel(falsch, lage('betrag'));
-    assert.deepEqual(falsch.betrag.wert, { betrag: 86.44, waehrung: 'EUR' });
-    assert.match(falsch.betrag.fundstelle, /86,44/);
+    assert.equal(positionsSumme(GOZ.replace('86,44 €', '90,00 €')), null);
   });
 });
