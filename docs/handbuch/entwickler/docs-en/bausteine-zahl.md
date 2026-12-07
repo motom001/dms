@@ -1,12 +1,12 @@
 # Number
 
-`Zahl` is the number after an entry of the navigation – in the filing area (To do, New post, Favourites, views) and in the workbench (areas). It follows principle 9 ([pattern catalogue C14](musterkatalog.md#c14), #1287): **yellow only for warnings, 0 is always shown.**
+`Zahl` is the number after an entry of the navigation – in the filing area (To do, New post, Favourites, views) and in the workbench (areas). It follows principle 9 ([pattern catalogue C14](https://help.ablago.app/en/grundsaetze/musterkatalog/#c14), #1287): **yellow only for warnings, 0 is always shown.**
 
 ## What it is for { #wofuer }
 
 For the number after an entry of the navigation: what is waiting, how much is in it, or that there is a warning. A number on a page with a way to it is a [Tile](bausteine-kachel.md); a feature of an entry is a [Tag](bausteine-etikett.md); the count in a tab is carried by the [Tabs](bausteine-reiter.md) themselves.
 
-**Matching patterns in the pattern catalogue:** [C14 · Kinds of buttons: fixed, the same everywhere (principle 9: numbers calm)](musterkatalog.md#c14), [B7 · Messages by severity, accepting is logged](musterkatalog.md#b7), [D1 · Singular and plural](musterkatalog.md#d1).
+**Matching patterns in the pattern catalogue:** [C14 · Kinds of buttons: fixed, the same everywhere (principle 9: numbers calm)](https://help.ablago.app/en/grundsaetze/musterkatalog/#c14), [B7 · Messages by severity, accepting is logged](https://help.ablago.app/en/grundsaetze/musterkatalog/#b7), [D1 · Singular and plural](https://help.ablago.app/en/grundsaetze/musterkatalog/#d1).
 
 ## How to use it { #bedienung }
 

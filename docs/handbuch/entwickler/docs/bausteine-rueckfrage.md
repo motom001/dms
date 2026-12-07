@@ -11,7 +11,7 @@
 
 **Nicht verwenden** für etwas, das sich rückgängig machen lässt (Zeile vor dem Speichern entfernen, Verweis aus einem Feld nehmen), und nicht für „Verwerfen“ per Knopf – der ist eindeutig beschriftet. Ein Ergebnis gehört an den Knopf ([Ergebnis am Knopf](bausteine-knopf.md#ergebnis)), nicht in ein Hinweisfenster.
 
-**Passende Muster im Musterkatalog:** [B4 Rückfragen im eigenen Dialog](musterkatalog.md#b4), [B3 Meldungen sagen, warum und was zu tun ist](musterkatalog.md#b3), [C14 Knopfarten (Leitsatz 5: rot gefüllt nur im Moment der Entscheidung)](musterkatalog.md#c14), [D3 Sätze, die stimmen](musterkatalog.md#d3).
+**Passende Muster im Musterkatalog:** [B4 Rückfragen im eigenen Dialog](https://help.ablago.app/grundsaetze/musterkatalog/#b4), [B3 Meldungen sagen, warum und was zu tun ist](https://help.ablago.app/grundsaetze/musterkatalog/#b3), [C14 Knopfarten (Leitsatz 5: rot gefüllt nur im Moment der Entscheidung)](https://help.ablago.app/grundsaetze/musterkatalog/#c14), [D3 Sätze, die stimmen](https://help.ablago.app/grundsaetze/musterkatalog/#d3).
 
 ## So bedient man es { #bedienung }
 

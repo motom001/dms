@@ -85,7 +85,7 @@ The interface has no third-party router: `ort.tsx` keeps the path as state, `App
 | `stile/`, `tokens.css` | styles: entry point, shared classes, colours and layers |
 | `sprache.ts` | `t()` and `tn()` for texts from `shared/src/sprachen/` |
 
-The interface is split into small files by area – you read and change only the place that matters, and parallel work collides less often. A file has at most 700 lines, a function in `*.tsx` at most 260 (ESLint, without blank lines and comments), a CSS file at most 400 (`npm run lint:farben`).
+The interface is split into small files by area – you read and change only the place that matters, and parallel work collides less often. A file has at most 700 lines, a function in `*.tsx` at most 260 (OXLint, without blank lines and comments), a CSS file at most 400 (`npm run lint:farben`).
 
 | What | Where | Note |
 |---|---|---|

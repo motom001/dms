@@ -3,8 +3,9 @@
 Misst, wie gut Ablago Post einordnet und ausfüllt – gegen einen **Prüfsatz mit richtiger Antwort** je Dokument. Jede
 Änderung an Erkennung, Paketen oder Modellen zeigt so, ob sie besser oder schlechter wird.
 
-Das Werkzeug enthält **keine Dokumente**. Der Satz „Lebensläufe“ liegt in einem privaten Repository, das den Prüfstand
-wöchentlich laufen lässt; die Tests hier nutzen einen winzigen, erfundenen Mini-Satz
+Das Werkzeug enthält **keine Dokumente**. Der Satz „Lebensläufe“ liegt öffentlich in
+[motom001/dms-grundlagen](https://github.com/motom001/dms-grundlagen) unter `demodaten/`; dort lässt ein Workflow den Prüfstand
+wöchentlich laufen und legt die Berichte ab. Die Tests hier nutzen einen winzigen, erfundenen Mini-Satz
 (`server/test/pruefstand-hilfen.ts`).
 
 ## Ablauf eines Laufs
@@ -39,7 +40,7 @@ Stufe Platz 1, Top 3, wie oft der aufgefüllte Typ fälschlich vorn steht und wi
 
 ```sh
 # Ein Lauf gegen eine laufende, frische Ablago; Ergebnis als JSON
-node server/werkzeuge/pruefstand/pruefstand.mjs lauf --satz ../demo_lebenslaeufe --url http://localhost:3000 \
+node server/werkzeuge/pruefstand/pruefstand.mjs lauf --satz ../dms-grundlagen/demodaten --url http://localhost:3000 \
   --email pruefstand@example.org --passwort … --geheim /data/geheim --aus messen.json [--lernen] [--zusatz ki_aehnlich]
 node server/werkzeuge/pruefstand/pruefstand.mjs lauf … --auffuellen 200 --aus ungleichgewicht-200.json
 
@@ -49,10 +50,26 @@ node server/werkzeuge/pruefstand/pruefstand.mjs bericht --ordner berichte messen
 
 Weitere Schalter: `--code` (Einrichtungscode, sonst `DMS_EINRICHTUNGSCODE` oder `--geheim`/`EINRICHTUNGSCODE`),
 `--quelle` (anderer Katalog), `--ohne-texterkennung`, `--hoechstens <n>` und `--nur <id,id>` (zum Ausprobieren),
-`--text-sekunden` (Wartezeit auf den Text je Dokument, Vorgabe 180), `--name`, `--image` (steht im Bericht).
+`--text-sekunden` (Wartezeit auf den Text je Dokument, Vorgabe 180), `--name`, `--image` (steht im Bericht), `--ki`
+(KI-Assistent aus `KI_*`, siehe unten).
 
 Das Werkzeug braucht nur Node und das Paket `yaml` (wie der Server). Außerhalb des Repositorys: den Ordner kopieren und
 `npm install yaml` daneben.
+
+### Mit KI-Assistent (`--ki`)
+
+`--ki` installiert den KI-Assistenten und richtet ihn aus Umgebungsvariablen ein, wie ein Administrator in der Werkbank:
+„Was Ablago darf“ auf Dienste im Netz, Anbieter, Adresse (bestätigt), Modell, Schlüssel, Antwortlänge, Kontext,
+Zeitgrenze, eigene Hinweise, „Wohin gehört das?“ und „Aus Dokument ausfüllen“ an oder aus, Standard für alle Mappentypen
+mit bestätigtem Datenabfluss, Preise und hartes Budget unter „KI-Kosten“. Danach „Verbindung testen“ – ein falscher
+Schlüssel fällt vor dem ersten Brief auf. Variablen: `KI_ANBIETER`, `KI_DIENST`, `KI_MODELL`, `KI_SCHLUESSEL` (sonst
+`ANTHROPIC_API_KEY`), `KI_ANTWORTLAENGE`, `KI_KONTEXT`, `KI_ZEITGRENZE`, `KI_KLASSIFIZIEREN`, `KI_HINWEIS_WOHIN`,
+`KI_AUSFUELLEN`, `KI_HINWEIS_AUSFUELLEN`, `KI_BUDGET`, `KI_PREIS_EIN`, `KI_PREIS_AUS`, `KI_KOSTENLOS` (Erklärung in
+`nas/ki.env.beispiel`). Ist das Budget erreicht, bricht der Lauf ab. Ohne Preis läuft ein Dienst nur mit `KI_KOSTENLOS=ja`. `--ki` gilt nur für eine
+Ablago, die der Lauf selbst eingerichtet hat; gegen eine bestehende nur mit `--ki-bestehend`, denn der Lauf ändert dort
+„Was Ablago darf“. Ergebnis und Bericht nennen Modell, Einstellungen,
+Aufrufe, Token und geschätzte Kosten, nie den Schlüssel. Für den eigenen Rechner oder ein NAS liegt in `nas/` alles
+für Docker Compose (Anleitung `nas/README.md`).
 
 ## Der Satz
 

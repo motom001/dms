@@ -11,16 +11,17 @@ Unter **Mein Konto → Schnittstellen → Laufwerk** (Klick oben rechts auf dein
 
 ![Mein Konto → Schnittstellen → Laufwerk](bilder/laufwerk.png){ loading=lazy }
 
-**Oben die Erklärung:** wozu das Laufwerk da ist und **So geht es auf deinem Gerät**. Wähle dein Gerät – **Windows**, **Mac** oder **iPhone und iPad** –, darunter steht seine kurze Anleitung, dieselbe wie hier. Vorgewählt ist das Gerät, mit dem du die Seite gerade öffnest.
+??? info "Mehr dazu"
+    **Oben die Erklärung:** wozu das Laufwerk da ist und **So geht es auf deinem Gerät**. Wähle dein Gerät – **Windows**, **Mac** oder **iPhone und iPad** –, darunter steht seine kurze Anleitung, dieselbe wie hier. Vorgewählt ist das Gerät, mit dem du die Seite gerade öffnest.
 
-**Darunter der Reihe nach**, in der Reihenfolge, in der du es brauchst:
+    **Darunter der Reihe nach**, in der Reihenfolge, in der du es brauchst:
 
-1. **Schlüssel anlegen:** **Schlüssel für das Laufwerk anlegen** erzeugt einen API-Schlüssel, der lesen und schreiben darf. Kopiere ihn gleich – er ist nur jetzt ganz zu sehen. Er erscheint danach auch unter **Mein Konto → Schnittstellen → API-Schlüssel**. Beim Verbinden ist er das **Passwort** (beginnt mit `dms_`); dein normales Passwort funktioniert hier absichtlich nicht.
-2. **Adresse und Benutzername kopieren:** die Adresse deines Ablago mit `/webdav/` am Ende, z. B. `https://dms.example.org/webdav/`, und als Benutzernamen deine E-Mail-Adresse – mit **Kopieren** übernimmst du beides.
-3. **Im Gerät eintragen:** Adresse, Benutzername und Schlüssel trägst du so ein, wie es oben in der Anleitung für dein Gerät steht; **Zur Anleitung** springt dorthin.
+    1. **Schlüssel anlegen:** **Schlüssel für das Laufwerk anlegen** erzeugt einen API-Schlüssel, der lesen und schreiben darf. Kopiere ihn gleich – er ist nur jetzt ganz zu sehen. Er erscheint danach auch unter **Mein Konto → Schnittstellen → API-Schlüssel**. Beim Verbinden ist er das **Passwort** (beginnt mit `dms_`); dein normales Passwort funktioniert hier absichtlich nicht.
+    2. **Adresse und Benutzername kopieren:** die Adresse deines Ablago mit `/webdav/` am Ende, z. B. `https://dms.example.org/webdav/`, und als Benutzernamen deine E-Mail-Adresse – mit **Kopieren** übernimmst du beides.
+    3. **Im Gerät eintragen:** Adresse, Benutzername und Schlüssel trägst du so ein, wie es oben in der Anleitung für dein Gerät steht; **Zur Anleitung** springt dorthin.
 
-!!! tip "Ein Schlüssel je Gerät"
-    Erzeuge für jedes Gerät einen eigenen Schlüssel. Geht ein Gerät verloren, löschst du nur dessen Schlüssel – alle anderen arbeiten weiter.
+    ??? tip "Ein Schlüssel je Gerät"
+        Erzeuge für jedes Gerät einen eigenen Schlüssel. Geht ein Gerät verloren, löschst du nur dessen Schlüssel – alle anderen arbeiten weiter.
 
 ## Windows
 
@@ -30,10 +31,11 @@ Unter **Mein Konto → Schnittstellen → Laufwerk** (Klick oben rechts auf dein
 4. Setze den Haken bei **Verbindung bei Anmeldung wiederherstellen**, wenn das Laufwerk immer da sein soll.
 5. Klicke auf **Fertig stellen**. Gib als Benutzernamen deine E-Mail-Adresse und als Kennwort den API-Schlüssel ein und setze den Haken bei **Anmeldedaten speichern**.
 
-Das Laufwerk erscheint unter **Dieser PC**.
+??? info "Mehr dazu"
+    Das Laufwerk erscheint unter **Dieser PC**.
 
-!!! info "Nur über HTTPS"
-    Windows verbindet sich mit Anmeldung nur über eine Adresse mit `https://`. Klappt die Verbindung nicht, frag, wer Ablago verwaltet. Dateien über **50 MB** lädt Windows ohne eine Änderung in der Registry nicht herunter – öffne große Dateien dann im Browser.
+    !!! info "Nur über HTTPS"
+        Windows verbindet sich mit Anmeldung nur über eine Adresse mit `https://`. Klappt die Verbindung nicht, frag, wer Ablago verwaltet. Dateien über **50 MB** lädt Windows ohne eine Änderung in der Registry nicht herunter – öffne große Dateien dann im Browser.
 
 ## Mac (Finder)
 
@@ -50,20 +52,21 @@ Das Laufwerk erscheint links in der Seitenleiste unter **Orte**. Mit dem **+** i
 
 **Nur Post ablegen – im Heimnetz per SMB auf den Eingangsordner.** Ist der [Eingangsordner](https://help.ablago.app/admin/aktuell/eingangsordner/) eingerichtet, gibt es dort einen Ordner mit deiner E-Mail-Adresse, z. B. `eingang/lena@example.org/`. Diesen verbindest du per SMB:
 
-1. Öffne die App **Dateien**, tippe unten auf **Durchsuchen**, oben rechts auf **…** und dann auf **Mit Server verbinden**.
-2. Trage die Adresse deines NAS ein, z. B. `smb://nas.example.org`, tippe auf **Verbinden** und melde dich mit deinem Konto **am NAS** an (nicht mit dem Ablago-Schlüssel).
-3. Öffne die Freigabe mit dem Eingangsordner und darin deinen Ordner.
+??? info "Mehr dazu"
+    1. Öffne die App **Dateien**, tippe unten auf **Durchsuchen**, oben rechts auf **…** und dann auf **Mit Server verbinden**.
+    2. Trage die Adresse deines NAS ein, z. B. `smb://nas.example.org`, tippe auf **Verbinden** und melde dich mit deinem Konto **am NAS** an (nicht mit dem Ablago-Schlüssel).
+    3. Öffne die Freigabe mit dem Eingangsordner und darin deinen Ordner.
 
-Aus jeder App legst du jetzt mit **Teilen → In Dateien sichern** in diesen Ordner – Ablago macht daraus eine neue Post mit dir bei **An**. Das geht nur im Heimnetz (oder über ein VPN dorthin).
+    Aus jeder App legst du jetzt mit **Teilen → In Dateien sichern** in diesen Ordner – Ablago macht daraus eine neue Post mit dir bei **An**. Das geht nur im Heimnetz (oder über ein VPN dorthin).
 
-**Das ganze Laufwerk – mit einer WebDAV-App.** Für Ansichten, Mappen und Dokumente brauchst du eine App aus dem App Store, die WebDAV kann und sich in die Dateien-App einklinkt (als „Ort“). Welche, ist dir überlassen.
+    **Das ganze Laufwerk – mit einer WebDAV-App.** Für Ansichten, Mappen und Dokumente brauchst du eine App aus dem App Store, die WebDAV kann und sich in die Dateien-App einklinkt (als „Ort“). Welche, ist dir überlassen.
 
-1. Installiere eine solche WebDAV-App und lege darin eine WebDAV-Verbindung an.
-2. Trage die Adresse ein: `https://dms.example.org/webdav/`.
-3. Benutzername ist deine E-Mail-Adresse, Passwort der API-Schlüssel.
-4. Schalte die App in der Dateien-App unter **Durchsuchen → … → Bearbeiten** ein, falls sie nicht von selbst erscheint.
+    1. Installiere eine solche WebDAV-App und lege darin eine WebDAV-Verbindung an.
+    2. Trage die Adresse ein: `https://dms.example.org/webdav/`.
+    3. Benutzername ist deine E-Mail-Adresse, Passwort der API-Schlüssel.
+    4. Schalte die App in der Dateien-App unter **Durchsuchen → … → Bearbeiten** ein, falls sie nicht von selbst erscheint.
 
-Das Laufwerk steht danach in der Dateien-App unter **Orte**. Mit **Teilen → In Dateien sichern** legst du dann direkt in „Neue Post“ ab.
+    Das Laufwerk steht danach in der Dateien-App unter **Orte**. Mit **Teilen → In Dateien sichern** legst du dann direkt in „Neue Post“ ab.
 
 ## Was du im Laufwerk siehst
 

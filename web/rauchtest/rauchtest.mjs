@@ -30,7 +30,7 @@
  * Einrichtung in einrichtung.mjs. Jeder Bereich bindet einrichtung.mjs zuerst ein und lässt sich gegen ein frisch
  * gestartetes Ablago auch allein starten, z. B. `node web/rauchtest/bereiche/pakete.mjs [fehlerordner]`. Nicht
  * `node --test` über den Ordner: Das startet die Dateien parallel gegen dasselbe Ablago.
- * Höchstens 700 Zeilen je Datei (ESLint max-lines) – ein wachsender Bereich wird geteilt; der neue Teil bekommt eine
+ * Höchstens 700 Zeilen je Datei (max-lines in OXLint) – ein wachsender Bereich wird geteilt; der neue Teil bekommt eine
  * freie Zahl zwischen seinen Nachbarn.
  */
 

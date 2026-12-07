@@ -4,9 +4,9 @@
 
 ## Wofür { #wofuer }
 
-Für ein kurzes Merkmal an einem Eintrag: Art („Pflicht“), Zustand („gerade aktiv“, „früherer Schlüssel“) oder einen gewählten Eintrag mit ✕ ([Musterkatalog A1](musterkatalog.md#a1)). Herkunft aus einem Paket zeigt der [PaketChip](bausteine-paketchip.md); er sieht aus wie ein Etikett. Zahlen in der Navigation zeigt die [Zahl](bausteine-zahl.md).
+Für ein kurzes Merkmal an einem Eintrag: Art („Pflicht“), Zustand („gerade aktiv“, „früherer Schlüssel“) oder einen gewählten Eintrag mit ✕ ([Musterkatalog A1](https://help.ablago.app/grundsaetze/musterkatalog/#a1)). Herkunft aus einem Paket zeigt der [PaketChip](bausteine-paketchip.md); er sieht aus wie ein Etikett. Zahlen in der Navigation zeigt die [Zahl](bausteine-zahl.md).
 
-**Passende Muster im Musterkatalog:** [A1 Auswahl wie ein Verweisfeld](musterkatalog.md#a1) (gewählte Einträge mit ✕), [C14 Knopfarten: Rand heißt Knopf](musterkatalog.md#c14), [D4 Zustand zeigen, ohne Daten zu ändern](musterkatalog.md#d4).
+**Passende Muster im Musterkatalog:** [A1 Auswahl wie ein Verweisfeld](https://help.ablago.app/grundsaetze/musterkatalog/#a1) (gewählte Einträge mit ✕), [C14 Knopfarten: Rand heißt Knopf](https://help.ablago.app/grundsaetze/musterkatalog/#c14), [D4 Zustand zeigen, ohne Daten zu ändern](https://help.ablago.app/grundsaetze/musterkatalog/#d4).
 
 ## So bedient man es { #bedienung }
 

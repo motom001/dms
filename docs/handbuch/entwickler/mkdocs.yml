@@ -22,6 +22,8 @@ theme:
   font: false
   features:
     - navigation.sections
+    # Brotkrumen mit Weg zurück zur Übersicht (overrides/partials/path.html)
+    - navigation.path
     - navigation.top
     - navigation.footer
     - search.suggest
@@ -53,6 +55,7 @@ markdown_extensions:
   - tables
   - toc:
       permalink: true
+      title: Auf dieser Seite
   - pymdownx.details
   # Diagramme liegen als Bild unter docs/grafiken/ (Quelle *.mmd daneben, mmdc -s 2) – Mermaid
   # würde sonst von unpkg.com geladen (#698).
@@ -74,6 +77,7 @@ extra:
 
 nav:
   - Mitmachen: index.md
+  - "Erster Eindruck: begleitet testen": erster-eindruck.md
   - Für wen wir bauen: personas.md
   - Grundsätze der Bedienung: grundsaetze.md
   - Loslegen: loslegen.md

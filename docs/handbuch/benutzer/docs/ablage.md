@@ -20,16 +20,17 @@ Am Handy steht statt der Liste ein Knopf mit der aktuellen Ansicht, z. B. **Ansi
 - **Zuletzt benutzt**: die letzten fünf Ansichten, die du geöffnet hast (auch am Rechner);
 - danach alle Ansichten nach Gruppen – je Ansicht der obersten Ebene mit Unteransichten eine Gruppe (z. B. *Fahrzeuge*, *Haus*), die übrigen unter *Weitere Ansichten*. Gruppen klappst du mit einem Tipp auf und zu; die Gruppe der aktuellen Ansicht ist offen. Die Zahl rechts sagt, wie viele Mappen die Ansicht zeigt. Die Zahl hinter einer Gruppe zählt ebenso Mappen: alle verschiedenen Mappen in ihren Ansichten, jede nur einmal – auch wenn sie in mehreren Ansichten steht (*Post* enthält zum Beispiel *Eingegangen*). Bei einer Gruppe mit einer Ansicht der obersten Ebene ist das dieselbe Zahl wie hinter dieser Ansicht am Rechner.
 
-**Ansichten ausblenden …** ganz unten: Nimm den Haken bei Ansichten weg, die du selten brauchst. Das gilt nur für dich und nur für diese Auswahl; die Ansicht selbst bleibt für alle, und über die Suche findest du sie weiter.
+??? info "Mehr dazu"
+    **Ansichten ausblenden …** ganz unten: Nimm den Haken bei Ansichten weg, die du selten brauchst. Das gilt nur für dich und nur für diese Auswahl; die Ansicht selbst bleibt für alle, und über die Suche findest du sie weiter.
 
-Auch die Liste ist am Handy kompakter: Die Kopfzeile passt in eine Zeile; gesucht wird über die Lupe oben in der Kopfzeile ([Suchen](#suchen)).
+    Auch die Liste ist am Handy kompakter: Die Kopfzeile passt in eine Zeile; gesucht wird über die Lupe oben in der Kopfzeile ([Suchen](#suchen)).
 
-- **Ansichten können Unteransichten haben.** Ein Pfeil ▸ davor zeigt das; ein Klick darauf klappt sie auf oder zu – auch, wenn darin gerade eine Ansicht gewählt ist; dann ist die zugeklappte Ansicht als gewählt markiert. Öffnest du eine Unteransicht, klappt ihr Bereich auf. Dein Gerät merkt sich, was zugeklappt ist.
-- **Eine Ansicht mit Unteransichten zeigt alles zusammen:** *Finanzen* zeigt zum Beispiel alle offenen Rechnungen *und* die Zahlungen dieses Jahres.
-- **Manche Ansichten filtern:** *Offene Rechnungen* zeigt nur Rechnungen, die noch nicht bezahlt sind. Werte wie „heute“ oder „du selbst“ rechnet Ablago bei jedem Öffnen neu – eine Ansicht *Kündigung in den nächsten 12 Monaten* ist also immer aktuell.
-- **Zeigt eine Ansicht mehrere Mappentypen**, stehen *Titel* und *Mappentyp* vorn, und es gibt keinen Knopf zum Anlegen. Neue Mappen legst du dann in der Ansicht des einzelnen Mappentyps an.
+    - **Ansichten können Unteransichten haben.** Ein Pfeil ▸ davor zeigt das; ein Klick darauf klappt sie auf oder zu – auch, wenn darin gerade eine Ansicht gewählt ist; dann ist die zugeklappte Ansicht als gewählt markiert. Öffnest du eine Unteransicht, klappt ihr Bereich auf. Dein Gerät merkt sich, was zugeklappt ist.
+    - **Eine Ansicht mit Unteransichten zeigt alles zusammen:** *Finanzen* zeigt zum Beispiel alle offenen Rechnungen *und* die Zahlungen dieses Jahres.
+    - **Manche Ansichten filtern:** *Offene Rechnungen* zeigt nur Rechnungen, die noch nicht bezahlt sind. Werte wie „heute“ oder „du selbst“ rechnet Ablago bei jedem Öffnen neu – eine Ansicht *Kündigung in den nächsten 12 Monaten* ist also immer aktuell.
+    - **Zeigt eine Ansicht mehrere Mappentypen**, stehen *Titel* und *Mappentyp* vorn, und es gibt keinen Knopf zum Anlegen. Neue Mappen legst du dann in der Ansicht des einzelnen Mappentyps an.
 
-Welche Ansichten es gibt, legt fest, wer Ablago verwaltet. Wünschst du dir eine, sag dort Bescheid.
+    Welche Ansichten es gibt, legt fest, wer Ablago verwaltet. Wünschst du dir eine, sag dort Bescheid.
 
 ## Die Liste
 
@@ -48,19 +49,21 @@ Wie die Liste aussieht, hängt von ihrer Breite ab:
 - **Schmal:** Jede Mappe ist ein kompakter Eintrag – die erste Angabe fett, zwei weitere darunter. Zeigt die Ansicht verschiedene Mappentypen, steht der Typ klein unter dem Titel.
 - **Breit:** Die Liste wird zur **Tabelle** mit einer Spalte je Angabe. Die Spalte *Mappentyp* gibt es nur, wenn die Liste verschiedene Mappentypen enthält.
 
-Zieh die Liste einfach am Griff zwischen Liste und Mappe breiter, oder klapp die Mappe mit einem kurzen Klick auf den Griff ein. Eingeklappt bleibt rechts eine schmale Leiste mit dem Titel der Mappe; ein Klick darauf holt sie zurück (siehe [Spalten anpassen](erste-schritte.md#spalten-anpassen)).
+??? info "Mehr dazu"
+    Zieh die Liste einfach am Griff zwischen Liste und Mappe breiter, oder klapp die Mappe mit einem kurzen Klick auf den Griff ein. Eingeklappt bleibt rechts eine schmale Leiste mit dem Titel der Mappe; ein Klick darauf holt sie zurück (siehe [Spalten anpassen](erste-schritte.md#spalten-anpassen)).
 
-![Breite Liste als Tabelle](bilder/tabelle.png)
+    ![Breite Liste als Tabelle](bilder/tabelle.png)
 
-Welche Angaben als Spalten erscheinen, legt fest, wer Ablago verwaltet – je Mappentyp, und eine Ansicht kann eine eigene Auswahl zeigen (z. B. eine kurze Liste).
+    Welche Angaben als Spalten erscheinen, legt fest, wer Ablago verwaltet – je Mappentyp, und eine Ansicht kann eine eigene Auswahl zeigen (z. B. eine kurze Liste).
 
 ### Sortieren
 
 In der Tabelle sortiert ein Klick auf eine Spaltenüberschrift nach dieser Spalte, ein zweiter Klick dreht die Reihenfolge um; ein Pfeil im Spaltenkopf zeigt, wonach und in welche Richtung sortiert ist. Leere Werte stehen immer am Ende.
 
-Ablago merkt sich deine Sortierung je Ansicht – auf allen Geräten. Ist anders sortiert, steht das neben der Zahl der Mappen; **Wieder nach Titel sortieren** daneben stellt die Grundeinstellung wieder her – auch in der schmalen Liste, die keine Spaltenköpfe hat.
+??? info "Mehr dazu"
+    Ablago merkt sich deine Sortierung je Ansicht – auf allen Geräten. Ist anders sortiert, steht das neben der Zahl der Mappen; **Wieder nach Titel sortieren** daneben stellt die Grundeinstellung wieder her – auch in der schmalen Liste, die keine Spaltenköpfe hat.
 
-Nach Verweisen und langen Texten lässt sich nicht sortieren; diese Spalten haben keinen Pfeil.
+    Nach Verweisen und langen Texten lässt sich nicht sortieren; diese Spalten haben keinen Pfeil.
 
 ## Suchen
 
@@ -75,15 +78,16 @@ Gesucht wird im **Suchfeld oben in der Kopfzeile**. Es steht auf jeder Seite der
 
 Ist eine Ansicht offen, etwa *Verträge*, zeigt das Feld oben den Bereich als Chip **in: Verträge ×**, und dort steht „Verträge durchsuchen …“. Was du tippst, **filtert die Liste in der Mitte sofort**. Die Suche findet Mappen, deren **Titel oder Angaben** den eingegebenen Text enthalten – Groß- und Kleinschreibung spielt keine Rolle, Umlaute und Bindestriche auch nicht: „Gebuhr“ findet „Gebühr“, „Strasse“ findet „Straße“, „Kfzversicherung“ findet „Kfz-Versicherung“.
 
-Über der Liste steht, wie viele Treffer es gibt. Ist das Feld leer, siehst du wieder alle Mappen.
+??? info "Mehr dazu"
+    Über der Liste steht, wie viele Treffer es gibt. Ist das Feld leer, siehst du wieder alle Mappen.
 
-- **×** am Chip oder die **Rücktaste** im leeren Feld nimmt den Bereich weg: Das Feld sucht dann wieder in allem, die Liste zeigt alles, und **Enter** führt in die erweiterte Suche.
-- **Suchen in ▾** rechts im Feld legt fest, worin gesucht wird: **Titel und Felder** (immer), **Text der Dokumente** und **Notizen**. Ablago merkt sich die beiden Haken für dich. Darunter führt **Mehr Filter …** in die erweiterte Suche, mit dem Mappentyp der Ansicht schon gewählt.
-- Wechselst du die Ansicht, beginnt das Feld leer.
+    - **×** am Chip oder die **Rücktaste** im leeren Feld nimmt den Bereich weg: Das Feld sucht dann wieder in allem, die Liste zeigt alles, und **Enter** führt in die erweiterte Suche.
+    - **Suchen in ▾** rechts im Feld legt fest, worin gesucht wird: **Titel und Felder** (immer), **Text der Dokumente** und **Notizen**. Ablago merkt sich die beiden Haken für dich. Darunter führt **Mehr Filter …** in die erweiterte Suche, mit dem Mappentyp der Ansicht schon gewählt.
+    - Wechselst du die Ansicht, beginnt das Feld leer.
 
-**Am Handy** steht oben nur eine Lupe. Ein Tipp darauf öffnet das Feld über die ganze Breite der Kopfzeile, mit Chip und **Suchen in**; **×** rechts schließt es wieder.
+    **Am Handy** steht oben nur eine Lupe. Ein Tipp darauf öffnet das Feld über die ganze Breite der Kopfzeile, mit Chip und **Suchen in**; **×** rechts schließt es wieder.
 
-[Teile einer Mappe](mappen.md#teile) – etwa Rechnungspositionen – stehen nicht selbst in der Liste: Steht der Begriff in einem Teil, findest du die übergeordnete Mappe mit „gefunden in …“, sofern du beide sehen darfst.
+    [Teile einer Mappe](mappen.md#teile) – etwa Rechnungspositionen – stehen nicht selbst in der Liste: Steht der Begriff in einem Teil, findest du die übergeordnete Mappe mit „gefunden in …“, sofern du beide sehen darfst.
 
 ### Im Text der Dokumente suchen
 
@@ -91,17 +95,19 @@ Setzt du unter **Suchen in ▾** den Haken **Text der Dokumente**, sucht Ablago 
 
 ![Volltextsuche: Treffer in einem Dokument](bilder/volltext-suche.png)
 
-Die Volltextsuche versteht Wortformen in der Sprache des Dokuments: „Rechnungen“ findet auch „Rechnung“, in einem englischen Brief „invoices“ auch „invoice“ – die Sprache erkennt Ablago mit der Texterkennung selbst. Mehrere Wörter müssen alle vorkommen. Sie findet einen Begriff auch **als Teil eines Wortes**: „Ofen“ findet „Backofen“, „Ofenrohr“ und „Kachelofen“ – ohne dass du ein Sternchen o. Ä. eingeben musst. Das gilt für Begriffe ab drei Buchstaben.
+??? info "Mehr dazu"
+    Die Volltextsuche versteht Wortformen in der Sprache des Dokuments: „Rechnungen“ findet auch „Rechnung“, in einem englischen Brief „invoices“ auch „invoice“ – die Sprache erkennt Ablago mit der Texterkennung selbst. Mehrere Wörter müssen alle vorkommen. Sie findet einen Begriff auch **als Teil eines Wortes**: „Ofen“ findet „Backofen“, „Ofenrohr“ und „Kachelofen“ – ohne dass du ein Sternchen o. Ä. eingeben musst. Das gilt für Begriffe ab drei Buchstaben.
 
-Mit Anführungszeichen suchst du nur **ganze Wörter** bzw. eine genaue Wortfolge, z. B. `"Ofen"` oder `"Stadtwerke Musterstadt"`; ein Minus schließt ein Wort aus, z. B. `Strom -Gas`.
+    Mit Anführungszeichen suchst du nur **ganze Wörter** bzw. eine genaue Wortfolge, z. B. `"Ofen"` oder `"Stadtwerke Musterstadt"`; ein Minus schließt ein Wort aus, z. B. `Strom -Gas`.
 
 ### Tippfehler und andere Wörter
 
 Findet die Suche **nichts**, sucht sie mit ähnlich geschriebenen Wörtern aus deiner Ablage weiter – „Waschmaschiene“ findet dann die Waschmaschine. Über den Treffern steht das als Hinweis, dazu **Meintest du „waschmaschine“?** – ein Klick sucht genau dieses Wort. Gibt es genaue Treffer, siehst du nur diese. Hat die Verwaltung es eingestellt, schlägt die Suche **Meintest du …?** auch bei Treffern vor, wenn eine ähnliche Schreibweise mehr findet – mit der Zahl, z. B. „Meintest du „waschmaschine“? Das findet 12 Mappen.“; die Treffer bleiben die genauen.
 
-Auch **gleich klingende Namen** findet sie so: Wer nach „Meier“ sucht, findet auch „Mayer“, „Maier“ und „Meyer“ – praktisch, wenn du einen Namen nur vom Hören kennst. Diese Treffer kommen nach den ähnlich geschriebenen.
+??? info "Mehr dazu"
+    Auch **gleich klingende Namen** findet sie so: Wer nach „Meier“ sucht, findet auch „Mayer“, „Maier“ und „Meyer“ – praktisch, wenn du einen Namen nur vom Hören kennst. Diese Treffer kommen nach den ähnlich geschriebenen.
 
-Sind **gleichbedeutende Wörter** eingerichtet (z. B. *Kfz, Auto, PKW* – manche Pakete bringen solche Listen mit), findet die Suche nach einem Wort auch die anderen. Mit Anführungszeichen oder Minus suchst du dagegen genau das Eingegebene.
+    Sind **gleichbedeutende Wörter** eingerichtet (z. B. *Kfz, Auto, PKW* – manche Pakete bringen solche Listen mit), findet die Suche nach einem Wort auch die anderen. Mit Anführungszeichen oder Minus suchst du dagegen genau das Eingegebene.
 
 ### In Notizen suchen
 
@@ -152,13 +158,14 @@ Nach **Suchen** klappt das Formular zu. Über den Treffern steht dann die **Zusa
 
 ![Erweiterte Suche: Zusammenfassung und Treffer](bilder/erweiterte-suche-treffer.png)
 
-**Am Handy** ist das Formular ein eigener Schritt: Erst stellst du die Bedingungen ein, nach **Suchen** siehst du die Treffer. Mit **Filter** kommst du zurück zum Formular – deine Eingaben bleiben erhalten.
+??? info "Mehr dazu"
+    **Am Handy** ist das Formular ein eigener Schritt: Erst stellst du die Bedingungen ein, nach **Suchen** siehst du die Treffer. Mit **Filter** kommst du zurück zum Formular – deine Eingaben bleiben erhalten.
 
-Die Suche steht in der **Adresse** des Browsers: Zurück und Vor funktionieren, du kannst sie als Lesezeichen speichern oder den Link weitergeben. Wer den Link öffnet, sieht nur die Mappen, die er lesen darf.
+    Die Suche steht in der **Adresse** des Browsers: Zurück und Vor funktionieren, du kannst sie als Lesezeichen speichern oder den Link weitergeben. Wer den Link öffnet, sieht nur die Mappen, die er lesen darf.
 
-Am Handy kommt erst das Formular, nach **Suchen** die Trefferliste; mit **← Suche ändern** kommst du mit deinen Eingaben zurück zum Formular.
+    Am Handy kommt erst das Formular, nach **Suchen** die Trefferliste; mit **← Suche ändern** kommst du mit deinen Eingaben zurück zum Formular.
 
-Ist ein Paket wie **KI lokal – Ähnlichkeit** installiert und gilt der Volltext auch in Dokumenten, stehen ohne weitere Bedingungen unter den Treffern zusätzlich **„Ähnliche Treffer“**: Mappen, in denen dein Begriff nicht vorkommt, deren Dokument aber dazu passt – „Rechnung für die Heizung“ findet so auch „Wartung Gastherme“. Sie tragen das Kennzeichen **ähnlich**; darunter steht das passende Dokument. Mehr dazu unter [Ähnliche Dokumente](dokumente.md#aehnliche-dokumente).
+    Ist ein Paket wie **KI lokal – Ähnlichkeit** installiert und gilt der Volltext auch in Dokumenten, stehen ohne weitere Bedingungen unter den Treffern zusätzlich **„Ähnliche Treffer“**: Mappen, in denen dein Begriff nicht vorkommt, deren Dokument aber dazu passt – „Rechnung für die Heizung“ findet so auch „Wartung Gastherme“. Sie tragen das Kennzeichen **ähnlich**; darunter steht das passende Dokument. Mehr dazu unter [Ähnliche Dokumente](dokumente.md#aehnliche-dokumente).
 
 ## Mehrere Mappen auswählen
 
@@ -204,13 +211,14 @@ Mappen, die du oft brauchst, markierst du mit dem **Stern** – oben rechts in d
 
 Ein Stern heißt auch: **Sag mir, wenn sich hier etwas tut.** Ändert jemand anderes einen deiner Favoriten – Felder, Dokumente, Notizen, Register oder Aufgaben –, bekommst du unter [Zu erledigen](eingang.md) **eine** Benachrichtigung der Art **Geändert**, etwa „3 Änderungen von Anna und Paul seit 01.11.“. Weitere Änderungen zählen nur hoch, solange du sie nicht gesehen hast. Sobald du die Mappe öffnest (oder bei der Benachrichtigung **Erledigt** klickst), ist sie weg; die nächste Änderung bringt wieder eine neue. Eigene Änderungen melden sich nie.
 
-- **Hervorhebung:** In allen Listen steht ein **Punkt** vor dem Titel von Favoriten und von Mappen, die du selbst angelegt hast, wenn andere sie seit deinem letzten Öffnen geändert haben – wie „ungelesen“ im E-Mail-Programm. Eigene Mappen werden nur hervorgehoben, eine Benachrichtigung gibt es für sie nur, wenn sie auch Favorit sind. Über der Liste steht dann „2 geändert“ mit dem Knopf **Alle gesehen**.
-- **Stumm schalten:** In der Ansicht *Favoriten* steht unter jedem Eintrag **Bei Änderungen benachrichtigen**. Schalte ihn aus bei Mappen, die du oft brauchst, die sich aber ständig ändern – der Stern bleibt. Fehlt der Schalter, ist die Benachrichtigung für deine Rolle abgeschaltet; deine Einstellung bleibt gespeichert.
-- **Erwähnt:** Erwähnt jemand einen deiner Favoriten mit **@** in einer Notiz oder einem formatierten Feld, erfährst du es – Vorgabe: in der täglichen Zusammenfassung, wahlweise sofort als Aufgabe oder nie (siehe [Mappen erwähnen](zusammenarbeit.md#mappen-erwahnen)). Favoriten heißen also: *Das interessiert mich.* Das sagt auch der Hinweis am Stern.
-- **Ganz abschalten:** unter Mein Konto → [Benachrichtigungen](profil.md#benachrichtigungen) – Benachrichtigung und Hervorhebung getrennt.
-- Benachrichtigt wird nur, wer die Mappe lesen darf; die Benachrichtigung verrät nichts, was du nicht sehen darfst. Hat jemand eine [Auskunft](https://help.ablago.app/admin/aktuell/datenschutz/) zu einer Person abgerufen, deren Mappe dein Favorit ist, bekommst du dazu eine eigene Benachrichtigung *Auskunft* – ebenfalls nur, solange die Benachrichtigung für diesen Favoriten an ist.
+??? info "Mehr dazu"
+    - **Hervorhebung:** In allen Listen steht ein **Punkt** vor dem Titel von Favoriten und von Mappen, die du selbst angelegt hast, wenn andere sie seit deinem letzten Öffnen geändert haben – wie „ungelesen“ im E-Mail-Programm. Eigene Mappen werden nur hervorgehoben, eine Benachrichtigung gibt es für sie nur, wenn sie auch Favorit sind. Über der Liste steht dann „2 geändert“ mit dem Knopf **Alle gesehen**.
+    - **Stumm schalten:** In der Ansicht *Favoriten* steht unter jedem Eintrag **Bei Änderungen benachrichtigen**. Schalte ihn aus bei Mappen, die du oft brauchst, die sich aber ständig ändern – der Stern bleibt. Fehlt der Schalter, ist die Benachrichtigung für deine Rolle abgeschaltet; deine Einstellung bleibt gespeichert.
+    - **Erwähnt:** Erwähnt jemand einen deiner Favoriten mit **@** in einer Notiz oder einem formatierten Feld, erfährst du es – Vorgabe: in der täglichen Zusammenfassung, wahlweise sofort als Aufgabe oder nie (siehe [Mappen erwähnen](zusammenarbeit.md#mappen-erwahnen)). Favoriten heißen also: *Das interessiert mich.* Das sagt auch der Hinweis am Stern.
+    - **Ganz abschalten:** unter Mein Konto → [Benachrichtigungen](profil.md#benachrichtigungen) – Benachrichtigung und Hervorhebung getrennt.
+    - Benachrichtigt wird nur, wer die Mappe lesen darf; die Benachrichtigung verrät nichts, was du nicht sehen darfst. Hat jemand eine [Auskunft](https://help.ablago.app/admin/aktuell/datenschutz/) zu einer Person abgerufen, deren Mappe dein Favorit ist, bekommst du dazu eine eigene Benachrichtigung *Auskunft* – ebenfalls nur, solange die Benachrichtigung für diesen Favoriten an ist.
 
-![Favoriten: geänderte Mappe mit Punkt, Schalter je Favorit](bilder/favoriten-geaendert.png){ loading=lazy }
+    ![Favoriten: geänderte Mappe mit Punkt, Schalter je Favorit](bilder/favoriten-geaendert.png){ loading=lazy }
 
 ## Eine Mappe öffnen
 
@@ -222,14 +230,15 @@ Gelöschte Mappen und einzeln gelöschte Dokumente kommen in den **Papierkorb** 
 
 ![Papierkorb](bilder/papierkorb.png)
 
-- **Wiederherstellen** holt eine Mappe zurück in ihre Ansicht. Hat inzwischen eine andere Mappe denselben eindeutigen Wert (z. B. dieselbe Rechnungsnummer), landet sie unter [Zu erledigen](eingang.md); dort siehst du, was zu ändern ist.
-- **Dokumente:** *Wiederherstellen* legt ein Dokument mit allen Versionen in dasselbe Register derselben Mappe zurück – dafür musst du die Mappe bearbeiten dürfen. Liegt die Mappe selbst im Papierkorb, stellst du zuerst die Mappe wieder her. Wird eine Mappe endgültig gelöscht, gehen auch ihre einzeln gelöschten Dokumente.
-- **Mit verknüpften Mappen gelöscht** ([so geht's](mappen.md#mit-verknupften-mappen-loschen)): Diese Mappen tragen den Hinweis *mit … verknüpften* bzw. *verknüpft*. Öffnest du eine davon, holt **Alle wiederherstellen** den ganzen Vorgang zurück – samt der Verweise, die dabei an anderen Mappen entfernt wurden. **Nur diese wiederherstellen** holt nur die eine Mappe.
-- **Aufgelöste Post** ([so geht's](post.md#post-auflosen)): Unter einer Post, aus der eine neue Mappe wurde, steht „Aufgelöst in *Rechnung* „…““, in der Post selbst mit Link zur Mappe. Dokumente und Historie liegen dort; wiederherstellen lässt sich diese Post nicht. Wer das rückgängig machen will, löscht die neue Mappe.
-- **Endgültig löschen** entfernt sie für immer, **Papierkorb leeren** alle auf einmal – Mappen und Dokumente.
-- **Suchen und filtern:** Über der Liste suchst du nach Titel oder Dateiname und filterst nach *Art* (Mappen oder Dokumente), *Mappentyp* und wann gelöscht (*heute*, *in den letzten 7 Tagen* …).
-- **Mehrere auf einmal:** Setze die Haken vor den Einträgen oder **Alle auswählen** (wählt alle, die gerade zu sehen sind). **Wiederherstellen (n)** und **Endgültig löschen (n)** gelten dann für alle gewählten, eins nach dem anderen; was nicht ging, bleibt ausgewählt und steht mit Grund darüber.
-- Nach einer Frist, die in der Werkbank eingestellt ist (meist 30 Tage), löscht Ablago gelöschte Mappen von selbst endgültig. Wie lange, steht über der Liste.
-- Unter Mein Konto kannst du einstellen, dass dein Papierkorb **beim Abmelden geleert** wird.
+??? info "Mehr dazu"
+    - **Wiederherstellen** holt eine Mappe zurück in ihre Ansicht. Hat inzwischen eine andere Mappe denselben eindeutigen Wert (z. B. dieselbe Rechnungsnummer), landet sie unter [Zu erledigen](eingang.md); dort siehst du, was zu ändern ist.
+    - **Dokumente:** *Wiederherstellen* legt ein Dokument mit allen Versionen in dasselbe Register derselben Mappe zurück – dafür musst du die Mappe bearbeiten dürfen. Liegt die Mappe selbst im Papierkorb, stellst du zuerst die Mappe wieder her. Wird eine Mappe endgültig gelöscht, gehen auch ihre einzeln gelöschten Dokumente.
+    - **Mit verknüpften Mappen gelöscht** ([so geht's](mappen.md#mit-verknupften-mappen-loschen)): Diese Mappen tragen den Hinweis *mit … verknüpften* bzw. *verknüpft*. Öffnest du eine davon, holt **Alle wiederherstellen** den ganzen Vorgang zurück – samt der Verweise, die dabei an anderen Mappen entfernt wurden. **Nur diese wiederherstellen** holt nur die eine Mappe.
+    - **Aufgelöste Post** ([so geht's](post.md#post-auflosen)): Unter einer Post, aus der eine neue Mappe wurde, steht „Aufgelöst in *Rechnung* „…““, in der Post selbst mit Link zur Mappe. Dokumente und Historie liegen dort; wiederherstellen lässt sich diese Post nicht. Wer das rückgängig machen will, löscht die neue Mappe.
+    - **Endgültig löschen** entfernt sie für immer, **Papierkorb leeren** alle auf einmal – Mappen und Dokumente.
+    - **Suchen und filtern:** Über der Liste suchst du nach Titel oder Dateiname und filterst nach *Art* (Mappen oder Dokumente), *Mappentyp* und wann gelöscht (*heute*, *in den letzten 7 Tagen* …).
+    - **Mehrere auf einmal:** Setze die Haken vor den Einträgen oder **Alle auswählen** (wählt alle, die gerade zu sehen sind). **Wiederherstellen (n)** und **Endgültig löschen (n)** gelten dann für alle gewählten, eins nach dem anderen; was nicht ging, bleibt ausgewählt und steht mit Grund darüber.
+    - Nach einer Frist, die in der Werkbank eingestellt ist (meist 30 Tage), löscht Ablago gelöschte Mappen von selbst endgültig. Wie lange, steht über der Liste.
+    - Unter Mein Konto kannst du einstellen, dass dein Papierkorb **beim Abmelden geleert** wird.
 
-Ist der Papierkorb ausgeschaltet, fehlt er links, und Löschen ist sofort endgültig.
+    Ist der Papierkorb ausgeschaltet, fehlt er links, und Löschen ist sofort endgültig.

@@ -8,7 +8,7 @@ Für verschiedene Inhalte an derselben Stelle, zwischen denen man wechselt – e
 
 **Abgrenzung:** Der [Umschalter](bausteine-umschalter.md) ändert, *wie* etwas Gleiches arbeitet (z. B. „Liste · Monat · Jahr“); Reiter zeigen verschiedene Inhalte. Für Bereiche untereinander, die man auf- und zuklappt, gibt es [Bereiche](bausteine-bereiche.md).
 
-**Passende Muster im Musterkatalog:** [C10 Gleiches gleich](musterkatalog.md#c10), [C11 Verknüpfungen als Abschnitte mit Anzahl](musterkatalog.md#c11), [C17 Umschalter für gleichrangige Wahlen](musterkatalog.md#c17) (Abgrenzung).
+**Passende Muster im Musterkatalog:** [C10 Gleiches gleich](https://help.ablago.app/grundsaetze/musterkatalog/#c10), [C11 Verknüpfungen als Abschnitte mit Anzahl](https://help.ablago.app/grundsaetze/musterkatalog/#c11), [C17 Umschalter für gleichrangige Wahlen](https://help.ablago.app/grundsaetze/musterkatalog/#c17) (Abgrenzung).
 
 ## So bedient man es { #bedienung }
 

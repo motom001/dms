@@ -60,7 +60,7 @@ Page in the user menu (next to Help) with everything else Ablago can do – what
 See also: [Tour](#rundgang), [Tip](#tipp).
 
 <a id="dokument"></a>**Document** (*Dokument*) · ✓ everyday word · everyone  
-A file that lies in a document tab of a folder in Ablago. A file is uploaded; in Ablago it is a document. On an email it is called an attachment.  
+A file that lies in a document tab of a folder in Ablago. A file is uploaded; in Ablago it is a document. On an email it is called an attachment. Elsewhere also called: file, scan.  
 See also: [Version](#version).
 
 <a id="anlage"></a>**Enclosure** (*Anlage*) · ✓ everyday word · everyone  
@@ -82,11 +82,11 @@ Formats a placeholder in the title template, e.g. only the year of a date or sho
 See also: [Title](#titel).
 
 <a id="mappe"></a>**Folder** (*Mappe*) · ✓ everyday word · everyone  
-The basic unit of Ablago, like a cardboard folder on the shelf. It brings together details, documents and links about one thing, e.g. a contract, an invoice or a contract partner. A folder in Ablago is not a directory on a disk – it has fields and tabs, and other folders can link to it.  
+The basic unit of Ablago, like a cardboard folder on the shelf. It brings together details, documents and links about one thing, e.g. a contract, an invoice or a contract partner. A folder in Ablago is not a directory on a disk – it has fields and tabs, and other folders can link to it. Elsewhere also called: file, record, case.  
 See also: [Folder type](#mappentyp), [Tab](#register), [Document](#dokument).
 
 <a id="mappentyp"></a>**Folder type** (*Mappentyp*) · ~ with explanation · administration  
-The blueprint of a folder – which fields and tabs it has, how its title is formed and who may do what.  
+The blueprint of a folder – which fields and tabs it has, how its title is formed and who may do what. Elsewhere also called: record type.  
 See also: [Folder](#mappe), [Field](#feld), [System folder type](#systemmappentyp).
 
 <a id="format"></a>**Format** · ✓ everyday word · administration  
@@ -101,7 +101,7 @@ The work area for all users – with views, lists and folders. At the same time 
 See also: [Workbench](#werkbank), [View](#ansicht).
 
 <a id="verweis"></a>**Link (field)** (*Verweis*) · ~ with explanation · everyone  
-A field that points to other folders, e.g. from an invoice to the contract. It can point to folders of one or several folder types (e.g. "concerns" to vehicle, flat or contract).  
+A field that points to other folders, e.g. from an invoice to the contract. It can point to folders of one or several folder types (e.g. "concerns" to vehicle, flat or contract). Elsewhere also called: relation, link.  
 See also: [Links (tab)](#verknupfungen), [Link kind](#verweisart), [Target type](#zieltyp).
 
 <a id="verweisart"></a>**Link kind** (*Verweisart*) · ~ with explanation · administration  
@@ -166,7 +166,7 @@ A folder type that Ablago brings itself – User, Role and Post.
 See also: [Folder type](#mappentyp).
 
 <a id="register"></a>**Tab** (*Register*) · ~ with explanation · everyone  
-A divider in a folder, e.g. General (with fields), Documents, Links or History. Notes and History are fixed tabs of every folder.
+A divider in a folder, e.g. General (with fields), Documents, Links or History. Notes and History are fixed tabs of every folder. Elsewhere also called: tab.
 
 <a id="tabelle"></a>**Table** (*Tabelle*) · ✓ everyday word · everyone  
 Field kind without a value of its own – shows, between the fields of a folder, the folders of another type that link to it, with the columns of a results list, e.g. the items of an invoice; below it "+ New" (such as "+ Item"). Only folders you may read; no totals.  
@@ -199,7 +199,7 @@ A document can have several versions. Replacing creates a new version; the older
 See also: [Document](#dokument), [Archive mode](#archivmodus), [Version of Ablago](#version-von-ablago).
 
 <a id="ansicht"></a>**View** (*Ansicht*) · ~ with explanation · everyone  
-A saved selection of folders – which folder types, with which conditions. Views are in the tree on the left of the Library. How something looks, on the other hand, is called "appearance".  
+A saved selection of folders – which folder types, with which conditions. Views are in the tree on the left of the Library. How something looks, on the other hand, is called "appearance". Elsewhere also called: saved search, filter.  
 See also: [Sub-view](#unteransicht), [Condition](#bedingung), [Result list](#trefferliste).
 
 <a id="verbleib-originaldokumente"></a>**Whereabouts of original documents** (*Verbleib Originaldokumente*) · ✓ everyday word · everyone  
@@ -216,7 +216,7 @@ See also: [Library](#ablage), [Administration mode](#verwaltungsmodus), [Customi
 A period in which a user is not there – with a stand-in who takes over their tasks.
 
 <a id="aktionen"></a>**Actions** (*Aktionen*) · ✓ everyday word · everyone  
-The menu "Folder ▾" next to a folder's title – assign task, remind, send, export and more. It used to be called "Actions" itself.
+The menu "Folder ▾" next to a folder's title – assign task, remind, send, export and more.
 
 <a id="erweiterte-suche"></a>**Advanced search** (*Erweiterte Suche*) · ✓ everyday word · everyone  
 A search form across the fields of several folder types and the text in documents. Enter in the search box at the top leads here with the term.
@@ -301,7 +301,7 @@ Area at the top of a folder with everything still to come there – reminders, f
 See also: [Reminder](#erinnerung), [Automation template](#automatisierungsvorlage).
 
 <a id="post"></a>**Post** · ✓ everyday word · everyone  
-Everything that comes into Ablago or goes out – scan, upload, email. Post is a system folder type with channel, direction and status.  
+Everything that comes into Ablago or goes out – scan, upload, email. Post is a system folder type with channel, direction and status. Elsewhere also called: inbox, letters.  
 See also: [New post](#neue-post), [Assign](#zuordnen), [Channel](#kanal), [Direction (post)](#richtung-post), [Status (post)](#stand-post).
 
 <a id="vorschaubild"></a>**Preview** (*Vorschaubild*) · ✓ everyday word · everyone  
@@ -309,7 +309,7 @@ A small image of the first page next to a PDF or image in the document list; cre
 See also: [Document](#dokument).
 
 <a id="erinnerung"></a>**Reminder** (*Erinnerung*) · ✓ everyday word · everyone  
-A to do set by hand for a particular day (folder ▾ → Remind). Until that day it is listed on the folder under “Planned”; technically a run of the automation template “Remind”.  
+A to do set by hand for a particular day (folder ▾ → Remind). Until that day it is listed on the folder under “Planned”; technically a run of the automation template “Remind”. Elsewhere also called: follow-up, resubmission.  
 See also: [Planned](#geplant), [Automation template](#automatisierungsvorlage).
 
 <a id="suchfeld-oben"></a>**Search box at the top** (*Suchfeld oben*) · ✓ everyday word · everyone  
@@ -332,7 +332,7 @@ Who incoming post in the household is for – a person (user). While the post is
 See also: [Post](#post), [From (post)](#von-post).
 
 <a id="zu-erledigen"></a>**To do** (*Zu erledigen*) · ✓ everyday word · everyone  
-The top view – as a list, the folders where I should do something (my open tasks); as month and year, my dates in a calendar.  
+The top view – as a list, the folders where I should do something (my open tasks); as month and year, my dates in a calendar. Elsewhere also called: to-do list, task list.  
 See also: [Task](#aufgabe), [Deadline](#frist).
 
 <a id="zum-nachsehen"></a>**To review** (*Zum Nachsehen*) · ~ with explanation · everyone  
@@ -409,7 +409,7 @@ An expandable section under Workbench → Packages, directly below the buttons. 
 See also: [Package](#paket), [Package catalogue](#paketkatalog).
 
 <a id="aus-dokument-fullen"></a>**Fill from document** (*Aus Dokument füllen*) · ~ with explanation · administration  
-Tick on a field (formerly "Use for recognition") – the button "Fill in from document" may fill this field from a photo or document as a suggestion. With kind ("What is in the field?") and recognition hint.  
+Tick on a field – the button "Fill in from document" may fill this field from a photo or document as a suggestion. With kind ("What is in the field?") and recognition hint.  
 See also: [Use to find existing folders](#zum-wiederfinden-nutzen).
 
 <a id="trefferquote"></a>**Hit rate** (*Trefferquote*) · ~ with explanation · administration  
@@ -500,7 +500,7 @@ See also: [Daily summary](#tagliche-zusammenfassung).
 Whoever administers Ablago temporarily works under another user's account to see a problem. "Back to your own account" returns.
 
 <a id="aufbewahrung-abgelaufen"></a>**Retention expired** (*Aufbewahrung abgelaufen*) · ✓ everyday word · administration  
-The list of folders whose retention period has expired (Workbench → Users and security). Formerly "May go".
+The list of folders whose retention period has expired (Workbench → Users and security).
 
 <a id="rolle"></a>**Role** (*Rolle*) · ~ with explanation · administration  
 A group of users, e.g. "Parents". The basis for permission rules. Not to be confused with the system role.  
@@ -540,7 +540,7 @@ An automation supplied with a package whose switch the package sets to “on” 
 See also: [Package](#paket), [Run package on schedule](#paket-nach-zeitplan-ausfuhren).
 
 <a id="systemrolle"></a>**System role** (*Systemrolle*) · ~ with explanation · administration  
-The fixed role "Member" that every person has. Formerly there was also "Administrator"; today administering is a right of the person.  
+The fixed role "Member" that every person has. Administering is a right of the person.  
 See also: [Role](#rolle), [Administration right](#verwaltungsrecht).
 
 <a id="vorlage"></a>**Template** (*Vorlage*) · ✓ everyday word · administration  
@@ -630,7 +630,7 @@ The secret key with which password fields and backups are encrypted. It is never
 See also: [Fingerprint](#fingerabdruck), [Emergency sheet](#notfallblatt).
 
 <a id="lasttest-daten"></a>**Load test data** (*Lasttest-Daten*) · ✓ everyday word · administration  
-Many generated folders with random values for load tests and measurements, only at the level "Everything". Formerly "demo data". To see what a filled Library looks like, use the example Library.
+Many generated folders with random values for load tests and measurements, only at the level "Everything". To see what a filled Library looks like, use the example Library.
 
 <a id="protokoll"></a>**Log** (*Protokoll*) · ~ with explanation · advanced users  
 The server's running operating log with modules and levels (Workbench → Log). A folder's story, on the other hand, is called history.  

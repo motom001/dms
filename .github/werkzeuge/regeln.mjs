@@ -77,7 +77,7 @@ function main() {
     process.exit(1);
   }
   console.log(
-    '\nAlle schnellen Regeln erfüllt. Tests, Typen und ESLint laufen weiter in der CI (oder lokal: npm test, npm run typecheck, npm run lint).',
+    '\nAlle schnellen Regeln erfüllt. Tests, Typen und OXLint laufen weiter in der CI (oder lokal: npm test, npm run typecheck, npm run lint).',
   );
 }
 

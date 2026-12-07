@@ -148,7 +148,7 @@ describe('„Alle Dateien prüfen“ nach Zeitplan (#1316)', () => {
     assert.ok(id);
     await a.d.auftraege.abbrechen(id);
     const auftrag = await a.d.auftraege.warte();
-    assert.equal((auftrag?.ergebnis as { abgebrochen?: boolean }).abgebrochen, true);
+    assert.equal((auftrag!.ergebnis as { abgebrochen?: boolean }).abgebrochen, true);
     await new Promise((r) => setTimeout(r, 1100));
     assert.equal(await liesLauf(a.einstellungen), null);
     assert.equal(await liesDateienErgebnis(a.einstellungen), null, 'abgebrochen zählt nicht als Ergebnis');

@@ -8,7 +8,7 @@ Für die Herkunft eines Eintrags aus einem Paket oder aus Ablago selbst – an M
 
 **Regel:** Herkunft immer per `PaketChip` – nie „aus Paket“ ohne Namen, nie eine eigene Zeile.
 
-**Passende Muster im Musterkatalog:** [E2 Updates ändern nichts heimlich](musterkatalog.md#e2), [E3 Sichtbarkeit schafft Vertrauen](musterkatalog.md#e3), [C14 Rand heißt Knopf](musterkatalog.md#c14).
+**Passende Muster im Musterkatalog:** [E2 Updates ändern nichts heimlich](https://help.ablago.app/grundsaetze/musterkatalog/#e2), [E3 Sichtbarkeit schafft Vertrauen](https://help.ablago.app/grundsaetze/musterkatalog/#e3), [C14 Rand heißt Knopf](https://help.ablago.app/grundsaetze/musterkatalog/#c14).
 
 ## So bedient man es { #bedienung }
 

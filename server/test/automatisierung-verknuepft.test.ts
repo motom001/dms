@@ -82,7 +82,7 @@ describe('Dann-Karte „Feld in verknüpfter Mappe setzen“ (#1557)', () => {
     await motor.ereignis(ereignis('mappe.angelegt', { mappe: neu.id, typ: hu.id }));
     assert.equal((await d.mappen.holeMappe(auto.id)).mappe.werte.hu_faellig, '2029-05-01');
     const h = (await d.mappenHistorie.historie(auto.id)).find((x) => x.art === 'geaendert');
-    assert.equal((h?.daten as { automatisierung?: { name: string } }).automatisierung?.name, 'Nächste HU ans Fahrzeug');
+    assert.equal((h!.daten as { automatisierung?: { name: string } }).automatisierung?.name, 'Nächste HU ans Fahrzeug');
     // Nachgetragener alter Prüfbericht: bleibt beim späteren Datum.
     const alt = await neueHu({ fahrzeug: [auto.id], naechste_hu: '2025-05-01' });
     await motor.ereignis(ereignis('mappe.angelegt', { mappe: alt.id, typ: hu.id }));

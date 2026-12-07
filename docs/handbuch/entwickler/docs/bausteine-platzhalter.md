@@ -6,7 +6,7 @@
 
 Unter jedem Eingabefeld, das Platzhalter wie `{titel}` annimmt. Die Platzhalter erscheinen mit ihrem verständlichen Namen, gruppiert nach „Allgemein“ und Mappentyp.
 
-**Passende Muster im Musterkatalog:** [D2 Keine internen Kürzel](musterkatalog.md#d2), [D5 Begriffe aus dem Glossar](musterkatalog.md#d5), [C10 Gleiches gleich](musterkatalog.md#c10).
+**Passende Muster im Musterkatalog:** [D2 Keine internen Kürzel](https://help.ablago.app/grundsaetze/musterkatalog/#d2), [D5 Begriffe aus dem Glossar](https://help.ablago.app/grundsaetze/musterkatalog/#d5), [C10 Gleiches gleich](https://help.ablago.app/grundsaetze/musterkatalog/#c10).
 
 ## So bedient man es { #bedienung }
 

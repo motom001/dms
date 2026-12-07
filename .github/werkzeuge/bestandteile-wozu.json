@@ -189,8 +189,8 @@
     "typescript": {
       "einsatz": "Entwicklung",
       "teil": "Werkzeug",
-      "wozu": "TypeScript 6 mit JS-Schnittstelle für typescript-eslint und dependency-cruiser; TypeScript 7 hat sie noch nicht.",
-      "en": "TypeScript 6 with its JS API for typescript-eslint and dependency-cruiser; TypeScript 7 does not have one yet."
+      "wozu": "TypeScript 6 mit JS-Schnittstelle für dependency-cruiser; TypeScript 7 hat sie noch nicht.",
+      "en": "TypeScript 6 with its JS API for dependency-cruiser; TypeScript 7 does not have one yet."
     },
     "tsx": {
       "einsatz": "Entwicklung",
@@ -246,42 +246,6 @@
       "wozu": "Typen für react-dom.",
       "en": "Types for react-dom."
     },
-    "eslint": {
-      "einsatz": "Entwicklung",
-      "teil": "Werkzeug",
-      "wozu": "Prüft Stil und Regeln im Code.",
-      "en": "Checks style and rules in the code."
-    },
-    "@eslint/js": {
-      "einsatz": "Entwicklung",
-      "teil": "Werkzeug",
-      "wozu": "Grundregeln für ESLint.",
-      "en": "Base rules for ESLint."
-    },
-    "typescript-eslint": {
-      "einsatz": "Entwicklung",
-      "teil": "Werkzeug",
-      "wozu": "ESLint für TypeScript.",
-      "en": "ESLint for TypeScript."
-    },
-    "eslint-plugin-react-hooks": {
-      "einsatz": "Entwicklung",
-      "teil": "Werkzeug",
-      "wozu": "Regeln für React-Hooks.",
-      "en": "Rules for React hooks."
-    },
-    "@eslint-community/eslint-plugin-eslint-comments": {
-      "einsatz": "Entwicklung",
-      "teil": "Werkzeug",
-      "wozu": "Regeln für Ausnahmen per Kommentar (mit Begründung).",
-      "en": "Rules for exceptions via comment (with a reason)."
-    },
-    "globals": {
-      "einsatz": "Entwicklung",
-      "teil": "Werkzeug",
-      "wozu": "Bekannte globale Namen für ESLint (Browser, Node).",
-      "en": "Known global names for ESLint (browser, Node)."
-    },
     "dependency-cruiser": {
       "einsatz": "Entwicklung",
       "teil": "Werkzeug",
@@ -311,6 +275,18 @@
       "teil": "Werkzeug",
       "wozu": "Steuert den Browser in den Rauchtests (eigenes Lockfile in web/rauchtest).",
       "en": "Drives the browser in the smoke tests (own lockfile in web/rauchtest)."
+    },
+    "oxlint": {
+      "einsatz": "Entwicklung",
+      "teil": "Werkzeug",
+      "wozu": "Prüft Stil und Regeln im Code (mit eigenen Regeln als JS-Plugin).",
+      "en": "Checks style and rules in the code (with own rules as a JS plugin)."
+    },
+    "oxlint-tsgolint": {
+      "einsatz": "Entwicklung",
+      "teil": "Werkzeug",
+      "wozu": "Regeln mit Typinformation für OXLint (bringt TypeScript 7 mit).",
+      "en": "Rules with type information for OXLint (ships TypeScript 7)."
     }
   }
 }

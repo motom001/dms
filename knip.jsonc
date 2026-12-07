@@ -15,6 +15,7 @@
         "docs/handbuch/start/suche.mjs",
         // Bindet mkdocs über extra_javascript ein (docs/handbuch/benutzer/mkdocs.yml).
         "docs/handbuch/benutzer/docs/javascripts/selbstcheck.js",
+        "docs/handbuch/benutzer/docs/javascripts/aufklappen.js",
       ],
       "project": [".github/werkzeuge/**", "docs/handbuch/**/*.{js,mjs,ts}"],
     },

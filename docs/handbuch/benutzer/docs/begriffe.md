@@ -35,7 +35,7 @@ Ein eigenes Dokument (PDF oder Bild), das an einem Hauptdokument hängt – z. B
 Siehe auch: [Dokument](#dokument), [Post](#post), [Version](#version).
 
 <a id="ansicht"></a>**Ansicht** · ~ mit Erklärung · alle  
-Eine gespeicherte Auswahl von Mappen – welche Mappentypen, mit welchen Bedingungen. Ansichten stehen im Baum links in der Ablage. Wie etwas aussieht, heißt dagegen „Darstellung“.  
+Eine gespeicherte Auswahl von Mappen – welche Mappentypen, mit welchen Bedingungen. Ansichten stehen im Baum links in der Ablage. Wie etwas aussieht, heißt dagegen „Darstellung“. Andere sagen dazu: gespeicherte Suche, Filter.  
 Siehe auch: [Unteransicht](#unteransicht), [Bedingung](#bedingung), [Trefferliste](#trefferliste).
 
 <a id="anzeigen-wenn"></a>**Anzeigen, wenn …** · ~ mit Erklärung · Verwaltung  
@@ -66,7 +66,7 @@ Der Bereich unter Mein Konto, in dem jeder einstellt, wie Ablago für ihn aussie
 Siehe auch: [Design](#design), [Mein Konto](#mein-konto).
 
 <a id="dokument"></a>**Dokument** · ✓ Alltagswort · alle  
-Eine Datei, die in Ablago in einem Dokumentenregister einer Mappe liegt. Hochgeladen wird eine Datei; in Ablago ist sie ein Dokument. An einer E-Mail heißt sie Anhang.  
+Eine Datei, die in Ablago in einem Dokumentenregister einer Mappe liegt. Hochgeladen wird eine Datei; in Ablago ist sie ein Dokument. An einer E-Mail heißt sie Anhang. Andere sagen dazu: Datei, Scan.  
 Siehe auch: [Version](#version).
 
 <a id="eigene-organisation"></a>**Eigene Organisation** · ✓ Alltagswort · Verwaltung  
@@ -106,11 +106,11 @@ Eine Seite in neuer Post, die ein Paket wie „Leerseiten“ als leer erkannt ha
 Siehe auch: [Post](#post), [Paket](#paket), [Version](#version).
 
 <a id="mappe"></a>**Mappe** · ✓ Alltagswort · alle  
-Die Grundeinheit von Ablago, wie eine Pappmappe im Regal. Sie fasst Angaben, Dokumente und Verweise zu einem Ding zusammen, z. B. zu einem Vertrag, einer Rechnung oder einem Vertragspartner.  
+Die Grundeinheit von Ablago, wie eine Pappmappe im Regal. Sie fasst Angaben, Dokumente und Verweise zu einem Ding zusammen, z. B. zu einem Vertrag, einer Rechnung oder einem Vertragspartner. Andere sagen dazu: Akte, Ordner, Vorgang.  
 Siehe auch: [Mappentyp](#mappentyp), [Register](#register), [Dokument](#dokument).
 
 <a id="mappentyp"></a>**Mappentyp** · ~ mit Erklärung · Verwaltung  
-Der Bauplan einer Mappe – welche Felder und Register sie hat, wie ihr Titel entsteht und wer was darf.  
+Der Bauplan einer Mappe – welche Felder und Register sie hat, wie ihr Titel entsteht und wer was darf. Andere sagen dazu: Aktenart.  
 Siehe auch: [Mappe](#mappe), [Feld](#feld), [Systemmappentyp](#systemmappentyp).
 
 <a id="mein-konto"></a>**Mein Konto** · ✓ Alltagswort · alle  
@@ -144,7 +144,7 @@ Feldart für einen Prozentsatz, z. B. den Steuersatz „19 %“ – mit Nachkomm
 Siehe auch: [Feldart](#feldart).
 
 <a id="register"></a>**Register** · ~ mit Erklärung · alle  
-Ein Trennblatt in einer Mappe, z. B. Allgemein (mit Feldern), Dokumente, Verknüpfungen oder Historie. Notizen und Historie sind feste Register jeder Mappe.
+Ein Trennblatt in einer Mappe, z. B. Allgemein (mit Feldern), Dokumente, Verknüpfungen oder Historie. Notizen und Historie sind feste Register jeder Mappe. Andere sagen dazu: Reiter, Tab.
 
 <a id="rundgang"></a>**Rundgang** · ✓ Alltagswort · alle  
 Kurze Führung an der echten Oberfläche in wenigen Schritten, jeder Schritt hebt eine Stelle hervor. Ablagos eigene Rundgänge starten beim ersten Besuch einer Seite (Ablage, Mappe, Werkbank; Mein Konto nur mit einem stillen Hinweis); alle finden sie unter „Ablago entdecken“.  
@@ -187,7 +187,7 @@ Ein Dokument kann mehrere Versionen haben. Beim Ersetzen entsteht eine neue Vers
 Siehe auch: [Dokument](#dokument), [Archivmodus](#archivmodus), [Version von Ablago](#version-von-ablago).
 
 <a id="verweis"></a>**Verweis** · ~ mit Erklärung · alle  
-Ein Feld, das auf andere Mappen zeigt, z. B. von einer Rechnung auf den Vertrag. Es kann auf Mappen eines oder mehrerer Mappentypen zeigen (z. B. „betrifft“ auf Fahrzeug, Wohnung oder Vertrag).  
+Ein Feld, das auf andere Mappen zeigt, z. B. von einer Rechnung auf den Vertrag. Es kann auf Mappen eines oder mehrerer Mappentypen zeigen (z. B. „betrifft“ auf Fahrzeug, Wohnung oder Vertrag). Andere sagen dazu: Verknüpfung, Link.  
 Siehe auch: [Verknüpfungen](#verknupfungen), [Verweisart](#verweisart), [Zieltyp](#zieltyp).
 
 <a id="verweisart"></a>**Verweisart** · ~ mit Erklärung · Verwaltung  
@@ -216,14 +216,14 @@ Siehe auch: [Feld](#feld), [Berechnetes Feld](#berechnetes-feld).
 Ein Zeitraum, in dem ein Benutzer nicht da ist – mit einem Vertreter, der seine Aufgaben übernimmt.
 
 <a id="aktionen"></a>**Aktionen** · ✓ Alltagswort · alle  
-Das Menü „Mappe ▾“ neben dem Titel einer Mappe – Aufgabe vergeben, Erinnern, Versenden, Exportieren und mehr. Hieß früher selbst „Aktionen“.
+Das Menü „Mappe ▾“ neben dem Titel einer Mappe – Aufgabe vergeben, Erinnern, Versenden, Exportieren und mehr.
 
 <a id="allgemeine-suche"></a>**Allgemeine Suche** · ~ mit Erklärung · alle  
 Die Suche über alle Mappentypen – das Suchfeld oben und die erweiterte Suche ohne gewählten Mappentyp – und die Quellen von „Frag deine Ablage“. Ein Mappentyp kann darin fehlen („In der allgemeinen Suche zeigen“ aus, z. B. reine Auswahllisten wie „Vertragsart“); wählt man ihn in der erweiterten Suche, findet sie ihn.  
 Siehe auch: [Suchfeld oben](#suchfeld-oben), [Erweiterte Suche](#erweiterte-suche), [Mappentyp](#mappentyp).
 
 <a id="an-post"></a>**An (Post)** · ✓ Alltagswort · alle  
-Für wen eingehende Post im Haushalt ist – eine Person (Benutzer). Solange die Post neu ist, steht sie bei ihr unter „Zu erledigen“ mit der Aufgabe „Post für dich“; die gibt es nur, wenn „An“ ein Benutzer ist. Die Adressen einer versendeten E-Mail stehen in „An (Adresse)“. Früher hieß das Feld „Für“.  
+Für wen eingehende Post im Haushalt ist – eine Person (Benutzer). Solange die Post neu ist, steht sie bei ihr unter „Zu erledigen“ mit der Aufgabe „Post für dich“; die gibt es nur, wenn „An“ ein Benutzer ist. Die Adressen einer versendeten E-Mail stehen in „An (Adresse)“.  
 Siehe auch: [Post](#post), [Von (Post)](#von-post).
 
 <a id="archivfassung"></a>**Archivfassung** · ~ mit Erklärung · alle  
@@ -243,7 +243,7 @@ Rechnung als strukturierte Daten (XML) nach EN 16931 – XRechnung (UBL oder CII
 Siehe auch: [Archivfassung](#archivfassung).
 
 <a id="erinnerung"></a>**Erinnerung** · ✓ Alltagswort · alle  
-Eine von Hand gesetzte Aufgabe für einen bestimmten Tag (Mappe ▾ → Erinnern). Bis zum Tag steht sie an der Mappe unter „Geplant“; technisch ein Ablauf der Automatisierungsvorlage „Erinnern“.  
+Eine von Hand gesetzte Aufgabe für einen bestimmten Tag (Mappe ▾ → Erinnern). Bis zum Tag steht sie an der Mappe unter „Geplant“; technisch ein Ablauf der Automatisierungsvorlage „Erinnern“. Andere sagen dazu: Wiedervorlage, Termin.  
 Siehe auch: [Geplant](#geplant), [Automatisierungsvorlage](#automatisierungsvorlage).
 
 <a id="erweiterte-suche"></a>**Erweiterte Suche** · ✓ Alltagswort · alle  
@@ -287,7 +287,7 @@ Die Ansicht mit Post, die noch nicht zugeordnet oder erledigt ist. Wer Post zuge
 Ein Kommentar an einer Mappe.
 
 <a id="post"></a>**Post** · ✓ Alltagswort · alle  
-Alles, was in Ablago kommt oder hinausgeht – Scan, Upload, E-Mail. Post ist ein Systemmappentyp mit Kanal, Richtung und Stand.  
+Alles, was in Ablago kommt oder hinausgeht – Scan, Upload, E-Mail. Post ist ein Systemmappentyp mit Kanal, Richtung und Stand. Andere sagen dazu: Posteingang, Briefe.  
 Siehe auch: [Neue Post](#neue-post), [Zuordnen](#zuordnen), [Kanal](#kanal), [Richtung (Post)](#richtung-post), [Stand (Post)](#stand-post).
 
 <a id="richtung-post"></a>**Richtung (Post)** · ✓ Alltagswort · alle  
@@ -314,7 +314,7 @@ Der durchsuchbare Text in den Dokumenten – aus der Textebene der Datei oder au
 Siehe auch: [Texterkennung](#texterkennung), [Erweiterte Suche](#erweiterte-suche).
 
 <a id="von-post"></a>**Von (Post)** · ✓ Alltagswort · alle  
-Wer die Post geschickt hat – bei eingehender Post der Absender, bei versendeter E-Mail Ablago mit „Antworten an“. Dieselbe Kennung `von` wie bei Vertrag und Rechnung, damit eine Trefferliste über mehrere Typen dieselbe Spalte zeigen kann. Früher hieß das Feld „Absender“.  
+Wer die Post geschickt hat – bei eingehender Post der Absender, bei versendeter E-Mail Ablago mit „Antworten an“. Dieselbe Kennung `von` wie bei Vertrag und Rechnung, damit eine Trefferliste über mehrere Typen dieselbe Spalte zeigen kann.  
 Siehe auch: [Post](#post), [An (Post)](#an-post).
 
 <a id="vorschaubild"></a>**Vorschaubild** · ✓ Alltagswort · alle  
@@ -325,7 +325,7 @@ Siehe auch: [Dokument](#dokument).
 Eine Aufgabe einem anderen Benutzer übertragen.
 
 <a id="zu-erledigen"></a>**Zu erledigen** · ✓ Alltagswort · alle  
-Die oberste Ansicht – als Liste die Mappen, an denen ich etwas tun soll (meine offenen Aufgaben), als Monat und Jahr meine Termine im Kalender.  
+Die oberste Ansicht – als Liste die Mappen, an denen ich etwas tun soll (meine offenen Aufgaben), als Monat und Jahr meine Termine im Kalender. Andere sagen dazu: Aufgabenliste, To-do-Liste.  
 Siehe auch: [Aufgabe](#aufgabe), [Frist](#frist).
 
 <a id="zum-nachsehen"></a>**Zum Nachsehen** · ~ mit Erklärung · alle  
@@ -355,14 +355,14 @@ Anmelden mit einem fremden Konto, z. B. Microsoft 365 (OpenID Connect).
 Eine Einstellung je Mappentyp für Aufbewahrungspflichten – mit Versionen und einer Löschsperre bis zum Fristende.
 
 <a id="aufbewahrung-abgelaufen"></a>**Aufbewahrung abgelaufen** · ✓ Alltagswort · Verwaltung  
-Die Liste der Mappen, deren Aufbewahrungsfrist abgelaufen ist (Werkbank → Benutzer und Sicherheit). Früher „Darf weg“.
+Die Liste der Mappen, deren Aufbewahrungsfrist abgelaufen ist (Werkbank → Benutzer und Sicherheit).
 
 <a id="aufruf-von-auen"></a>**Aufruf von außen** · ~ mit Erklärung · Verwaltung  
 Wenn-Karte einer Automatisierung mit eigener Adresse und Geheimnis – ein anderes System (Monitoring, Hausautomatisierung) löst sie per POST mit Signatur aus. Die Verwaltung legt die Adresse ausdrücklich an; die Antwort enthält nur „angenommen“. Mitgeschickte Parameter stehen als Platzhalter bereit, nur als Text. Werkbank-Übersicht und Notfallblatt nennen alle Adressen, die Aufrufe annehmen.  
 Siehe auch: [Werkbank-Karte](#werkbank-karte), [Notfallblatt](#notfallblatt).
 
 <a id="aus-dokument-fullen"></a>**Aus Dokument füllen** · ~ mit Erklärung · Verwaltung  
-Haken an einem Feld (früher „Für die Erkennung nutzen“) – der Knopf „Aus Dokument ausfüllen“ darf dieses Feld aus einem Foto oder Dokument als Vorschlag füllen. Mit Art („Was steht im Feld?“) und Erkennungshinweis.  
+Haken an einem Feld – der Knopf „Aus Dokument ausfüllen“ darf dieses Feld aus einem Foto oder Dokument als Vorschlag füllen. Mit Art („Was steht im Feld?“) und Erkennungshinweis.  
 Siehe auch: [Zum Wiederfinden nutzen](#zum-wiederfinden-nutzen).
 
 <a id="automatisierungsvorlage"></a>**Automatisierungsvorlage** · ~ mit Erklärung · Verwaltung  
@@ -491,7 +491,7 @@ Das Datumsfeld, ab dem die Frist im Archivmodus läuft – bis zum 31.12. seines
 Siehe auch: [Archivmodus](#archivmodus).
 
 <a id="stufe"></a>**Stufe** · ✓ Alltagswort · Verwaltung  
-Wie viel die Werkbank-Leiste zeigt – fünf Stufen, jede enthält die vorige - Einsteiger (nur das Nötigste), Haushalt, Selbständig, Betrieb und Alles. Nur Ordnung in der Leiste, kein Recht. Löst den früheren Expertenmodus der Werkbank ab.  
+Wie viel die Werkbank-Leiste zeigt – fünf Stufen, jede enthält die vorige - Einsteiger (nur das Nötigste), Haushalt, Selbständig, Betrieb und Alles. Nur Ordnung in der Leiste, kein Recht.  
 Siehe auch: [Werkbank anpassen](#werkbank-anpassen), [Haushalt](#haushalt), [Betrieb](#betrieb).
 
 <a id="storung"></a>**Störung** · ✓ Alltagswort · Verwaltung  
@@ -503,7 +503,7 @@ Früherer Werkbank-Bereich unter Post und Eingänge für Texterkennung, Archivfa
 Siehe auch: [Von Ablago mitgeliefert](#von-ablago-mitgeliefert).
 
 <a id="systemrolle"></a>**Systemrolle** · ~ mit Erklärung · Verwaltung  
-Die feste Rolle „Mitglied“, die jede Person hat. Früher gab es daneben „Administrator“; heute ist Verwalten ein Recht an der Person.  
+Die feste Rolle „Mitglied“, die jede Person hat. Verwalten ist ein Recht an der Person.  
 Siehe auch: [Rolle](#rolle), [Verwaltungsrecht](#verwaltungsrecht).
 
 <a id="testlauf"></a>**Testlauf** · ~ mit Erklärung · Verwaltung  
@@ -619,7 +619,7 @@ Siehe auch: [Betrieb](#betrieb), [Werkbank anpassen](#werkbank-anpassen), [Ablag
 Der Befehl „dms“ im Container für Notfall und Betrieb.
 
 <a id="lasttest-daten"></a>**Lasttest-Daten** · ✓ Alltagswort · Verwaltung  
-Viele erzeugte Mappen mit zufälligen Werten für Lasttests und Messungen, nur in der Stufe „Alles“. Früher „Demo-Daten“. Wer sehen will, wie eine gefüllte Ablage aussieht, nimmt die Beispiel-Ablage.
+Viele erzeugte Mappen mit zufälligen Werten für Lasttests und Messungen, nur in der Stufe „Alles“. Wer sehen will, wie eine gefüllte Ablage aussieht, nimmt die Beispiel-Ablage.
 
 <a id="meine-daten-exportieren"></a>**Meine Daten exportieren** · ✓ Alltagswort · alle  
 Ein Benutzer lädt unter Mein Konto seine eigenen Daten herunter.

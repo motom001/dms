@@ -24,8 +24,8 @@ updates:
       - dependency-name: "@types/node"
         update-types: ["version-update:semver-major"]
       # TypeScript (#1843): `tsc` ist TypeScript 7 (`@typescript/native`, Alias auf typescript@7). `typescript` selbst ist
-      # ein Alias auf TypeScript 6 für Werkzeuge, die die JS-Schnittstelle brauchen (typescript-eslint, dependency-cruiser);
-      # TS 7 hat sie noch nicht. Der Alias bleibt fest, bis diese Werkzeuge TS 7 können.
+      # ein Alias auf TypeScript 6 für dependency-cruiser, das die JS-Schnittstelle braucht (OXLint bringt TS 7 selbst
+      # mit, #1844); TS 7 hat sie noch nicht. Der Alias bleibt fest, bis dependency-cruiser TS 7 kann.
       - dependency-name: "typescript"
       - dependency-name: "@typescript/native"
         update-types: ["version-update:semver-major"]

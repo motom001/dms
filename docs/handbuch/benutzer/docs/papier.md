@@ -14,19 +14,20 @@ Egal auf welchem Weg: Der Brief kommt als **[Post](post.md)** an und steht unter
 
 Öffne Ablago im Browser deines Handys und tippe auf der Startseite auf **Post fotografieren**. Die Kamera geht direkt auf.
 
-1. Fotografiere die erste Seite.
-2. Hat der Brief mehr Seiten, tippe **Weitere Seite**.
-3. **Fertig – als Post speichern**: Aus allen Seiten wird ein PDF.
+??? info "Mehr dazu"
+    1. Fotografiere die erste Seite.
+    2. Hat der Brief mehr Seiten, tippe **Weitere Seite**.
+    3. **Fertig – als Post speichern**: Aus allen Seiten wird ein PDF.
 
-Wie das genau aussieht, steht unter [Post erfassen am Handy](post.md#post-erfassen-am-handy).
+    Wie das genau aussieht, steht unter [Post erfassen am Handy](post.md#post-erfassen-am-handy).
 
-**So wird das Foto gut lesbar:**
+    **So wird das Foto gut lesbar:**
 
-- Leg den Brief flach auf eine dunkle, ruhige Unterlage, etwa einen Tisch.
-- Sorg für helles Licht von oben oder vom Fenster, aber ohne Schatten von dir oder dem Handy.
-- Halte das Handy gerade über das Blatt, sodass die ganze Seite im Bild ist.
+    - Leg den Brief flach auf eine dunkle, ruhige Unterlage, etwa einen Tisch.
+    - Sorg für helles Licht von oben oder vom Fenster, aber ohne Schatten von dir oder dem Handy.
+    - Halte das Handy gerade über das Blatt, sodass die ganze Seite im Bild ist.
 
-Viele Handys haben auch eine eigene Scan-Funktion, die Seiten gerade rückt und als PDF speichert, etwa in der Dateien-App. Ein solches PDF legst du mit **+ Neu → Post – Datei oder Foto wählen** ab.
+    Viele Handys haben auch eine eigene Scan-Funktion, die Seiten gerade rückt und als PDF speichert, etwa in der Dateien-App. Ein solches PDF legst du mit **+ Neu → Post – Datei oder Foto wählen** ab.
 
 ## Mit einem Scanner { #mit-einem-scanner }
 
@@ -66,9 +67,10 @@ Liegt der Brief schon als PDF oder Foto auf deinem Rechner, zieh die Datei einfa
 
 Das geht leider nicht. Ein Browser darf nicht direkt auf einen Scanner am Rechner zugreifen, auch nicht über die üblichen Treiber (TWAIN oder WIA). Ablago kann deshalb keinen Knopf „Jetzt scannen“ anbieten.
 
-Was stattdessen geht:
+??? info "Mehr dazu"
+    Was stattdessen geht:
 
-- Scanne mit dem Programm, das zu deinem Scanner gehört, als PDF, und zieh die Datei danach in Ablago.
-- Oder lass das Programm gleich in den Eingangsordner speichern, wenn er bei euch als Netzwerkordner eingebunden ist.
+    - Scanne mit dem Programm, das zu deinem Scanner gehört, als PDF, und zieh die Datei danach in Ablago.
+    - Oder lass das Programm gleich in den Eingangsordner speichern, wenn er bei euch als Netzwerkordner eingebunden ist.
 
-Ob Ablago Scanner im Netz später direkt ansprechen kann, prüfen wir unter [dieser Idee](https://github.com/motom001/dms/issues/1599).
+    Ob Ablago Scanner im Netz später direkt ansprechen kann, prüfen wir unter [dieser Idee](https://github.com/motom001/dms/issues/1599).

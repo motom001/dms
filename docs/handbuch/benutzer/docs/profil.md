@@ -22,9 +22,10 @@ Oben in *Mein Konto* führt **‹ Zurück zur Ablage** auf jeder Seite dorthin z
 
 Das Fenster **Über Ablago** zeigt, was Ablago ist, welche **Version** gerade läuft und unter welcher **Lizenz** es steht: der Apache License 2.0 – Ablago ist freie Software, du darfst es kostenlos nutzen, verändern und weitergeben. Der Link **Quellcode** führt zum Quellcode genau dieser Version auf GitHub. Dazu gibt es Links zu diesem Handbuch, zu „Neu in dieser Version“ und den Release-Notizen und – freiwillig – zur Seite „Wer nutzt Ablago?“, auf der du erzählen kannst, wie du Ablago einsetzt.
 
-Schließen kannst du das Fenster mit **Schließen**, mit der Esc-Taste oder mit einem Klick daneben.
+??? info "Mehr dazu"
+    Schließen kannst du das Fenster mit **Schließen**, mit der Esc-Taste oder mit einem Klick daneben.
 
-![Über Ablago](bilder/ueber-dms.png){ loading=lazy }
+    ![Über Ablago](bilder/ueber-dms.png){ loading=lazy }
 
 ## Mein Konto { #profil }
 
@@ -65,48 +66,50 @@ Unter **Konto → Meine Rechte** steht, was du je Mappentyp darfst: **anlegen, l
 
 Mit einem **Passkey** meldest du dich ohne Passwort an: Dein Handy oder Rechner fragt nach Fingerabdruck, Gesicht oder seiner PIN, und schon bist du drin. Ein Passkey gehört zu genau dieser Adresse von Ablago – eine gefälschte Seite, die nur so aussieht, kann ihn nicht benutzen. So schützt er besser als jedes Passwort.
 
-**Passkey hinzufügen**
+??? info "Mehr dazu"
+    **Passkey hinzufügen**
 
-1. Unter **Mein Konto → Sicherheit → Passkeys** auf **Passkey hinzufügen** tippen.
-2. Einen Namen vergeben, an dem du ihn später erkennst – Ablago schlägt die Art des Geräts vor, z. B. „Mein iPhone“.
-3. Auf **Weiter** tippen und auf dem Gerät bestätigen (Fingerabdruck, Gesicht oder PIN). Mit einem Sicherheitsschlüssel steckst du ihn ein und tippst ihn an.
+    1. Unter **Mein Konto → Sicherheit → Passkeys** auf **Passkey hinzufügen** tippen.
+    2. Einen Namen vergeben, an dem du ihn später erkennst – Ablago schlägt die Art des Geräts vor, z. B. „Mein iPhone“.
+    3. Auf **Weiter** tippen und auf dem Gerät bestätigen (Fingerabdruck, Gesicht oder PIN). Mit einem Sicherheitsschlüssel steckst du ihn ein und tippst ihn an.
 
-Liegt deine Anmeldung länger als zehn Minuten zurück, fragt Ablago vorher noch einmal nach Passwort (und Code) oder einem vorhandenen Passkey. Für jeden neuen Passkey bekommst du eine Mail.
+    Liegt deine Anmeldung länger als zehn Minuten zurück, fragt Ablago vorher noch einmal nach Passwort (und Code) oder einem vorhandenen Passkey. Für jeden neuen Passkey bekommst du eine Mail.
 
-Du kannst **mehrere** Passkeys haben, etwa einen auf dem Handy, einen auf dem Laptop und einen Sicherheitsschlüssel als Reserve. Viele Handys und Passwortmanager übertragen einen Passkey auch auf deine anderen Geräte; in der Liste steht dann *auf mehreren Geräten*.
+    Du kannst **mehrere** Passkeys haben, etwa einen auf dem Handy, einen auf dem Laptop und einen Sicherheitsschlüssel als Reserve. Viele Handys und Passwortmanager übertragen einen Passkey auch auf deine anderen Geräte; in der Liste steht dann *auf mehreren Geräten*.
 
-**Anmelden**
+    **Anmelden**
 
-Auf der Anmeldeseite auf **Mit Passkey anmelden** tippen und auf dem Gerät bestätigen – ohne E-Mail-Adresse und Passwort. Passwort (und, falls eingerichtet, der Code aus der App) gehen weiterhin; sie sind dein Rückfall, wenn das Gerät nicht zur Hand ist.
+    Auf der Anmeldeseite auf **Mit Passkey anmelden** tippen und auf dem Gerät bestätigen – ohne E-Mail-Adresse und Passwort. Passwort (und, falls eingerichtet, der Code aus der App) gehen weiterhin; sie sind dein Rückfall, wenn das Gerät nicht zur Hand ist.
 
-Hast du die [Zwei-Faktor-Anmeldung](#zwei-faktor-anmeldung) eingerichtet, kannst du nach dem Passwort statt des Codes auch **Mit Passkey bestätigen**. Ist ein Passkey für deine Rolle vorgeschrieben, gehört er nach dem Passwort immer dazu. Auch wer Ablago verwaltet, kann sich beim [Verwalten](#ablago-verwalten) und vor heiklen Handlungen mit dem Passkey statt mit Passwort und Code erneut anmelden.
+    Hast du die [Zwei-Faktor-Anmeldung](#zwei-faktor-anmeldung) eingerichtet, kannst du nach dem Passwort statt des Codes auch **Mit Passkey bestätigen**. Ist ein Passkey für deine Rolle vorgeschrieben, gehört er nach dem Passwort immer dazu. Auch wer Ablago verwaltet, kann sich beim [Verwalten](#ablago-verwalten) und vor heiklen Handlungen mit dem Passkey statt mit Passwort und Code erneut anmelden.
 
-**Umbenennen und entfernen**
+    **Umbenennen und entfernen**
 
-In der Liste stehen je Passkey der Name, wann du ihn hinzugefügt und wann zuletzt benutzt hast. **Umbenennen** ändert den Namen. **Entfernen** gilt sofort; liegt deine Anmeldung länger als zehn Minuten zurück, fragt Ablago vorher noch einmal nach Passwort (und Code) oder einem Passkey. Auf dem Gerät selbst bleibt der Passkey gespeichert – dort löschst du ihn in den Einstellungen.
+    In der Liste stehen je Passkey der Name, wann du ihn hinzugefügt und wann zuletzt benutzt hast. **Umbenennen** ändert den Namen. **Entfernen** gilt sofort; liegt deine Anmeldung länger als zehn Minuten zurück, fragt Ablago vorher noch einmal nach Passwort (und Code) oder einem Passkey. Auf dem Gerät selbst bleibt der Passkey gespeichert – dort löschst du ihn in den Einstellungen.
 
-**Gerät verloren?** Melde dich mit Passwort an und entferne den Passkey dieses Geräts. Kommst du gar nicht mehr hinein, setzt jemand, der Ablago verwaltet, deine Passkeys zurück.
+    **Gerät verloren?** Melde dich mit Passwort an und entferne den Passkey dieses Geräts. Kommst du gar nicht mehr hinein, setzt jemand, der Ablago verwaltet, deine Passkeys zurück.
 
-!!! note "Nur über HTTPS"
-    Passkeys gehen nur, wenn Ablago über **HTTPS** erreichbar ist (zum Beispiel `https://ablago.example.org`). Öffnest du Ablago über eine Adresse ohne `https://`, steht statt des Knopfs der Hinweis „Passkeys gehen, sobald Ablago über HTTPS erreichbar ist“. Bekommt Ablago eine neue Adresse (einen anderen Namen), passen vorhandene Passkeys nicht mehr: Ablago zeigt das in der Liste an, du meldest dich mit Passwort an und fügst einen neuen hinzu.
+    !!! note "Nur über HTTPS"
+        Passkeys gehen nur, wenn Ablago über **HTTPS** erreichbar ist (zum Beispiel `https://ablago.example.org`). Öffnest du Ablago über eine Adresse ohne `https://`, steht statt des Knopfs der Hinweis „Passkeys gehen, sobald Ablago über HTTPS erreichbar ist“. Bekommt Ablago eine neue Adresse (einen anderen Namen), passen vorhandene Passkeys nicht mehr: Ablago zeigt das in der Liste an, du meldest dich mit Passwort an und fügst einen neuen hinzu.
 
 #### Zwei-Faktor-Anmeldung
 
 Mit der Zwei-Faktor-Anmeldung fragt Ablago nach dem Passwort zusätzlich einen sechsstelligen Code ab, den eine App auf deinem Handy alle 30 Sekunden neu erzeugt. Wer nur dein Passwort kennt, kommt dann nicht hinein.
 
-1. Unter **Mein Konto → Sicherheit → Zwei-Faktor-Anmeldung** (oben rechts auf deinen Namen klicken) auf **Einrichten** klicken.
-2. In einer Authenticator-App (z. B. Google Authenticator, Microsoft Authenticator, Aegis, 2FAS, Bitwarden oder den Passwörtern auf dem iPhone) den QR-Code scannen. Geht das nicht, tippst du den Schlüssel darunter ab.
-3. Den Code aus der App eingeben und **Bestätigen**.
-4. Du bekommst **zehn Wiederherstellungscodes**. Speichere oder drucke sie und bewahre sie getrennt vom Handy auf – sie werden nur dieses eine Mal angezeigt.
+??? info "Mehr dazu"
+    1. Unter **Mein Konto → Sicherheit → Zwei-Faktor-Anmeldung** (oben rechts auf deinen Namen klicken) auf **Einrichten** klicken.
+    2. In einer Authenticator-App (z. B. Google Authenticator, Microsoft Authenticator, Aegis, 2FAS, Bitwarden oder den Passwörtern auf dem iPhone) den QR-Code scannen. Geht das nicht, tippst du den Schlüssel darunter ab.
+    3. Den Code aus der App eingeben und **Bestätigen**.
+    4. Du bekommst **zehn Wiederherstellungscodes**. Speichere oder drucke sie und bewahre sie getrennt vom Handy auf – sie werden nur dieses eine Mal angezeigt.
 
-Liegt deine Anmeldung länger als zehn Minuten zurück, fragt Ablago vor dem Einrichten noch einmal nach Passwort (und Code) oder einem [Passkey](#passkeys). Danach bekommst du eine Mail. Ein neues Handy verbindest du mit **Neue App verbinden** genauso: Sobald du den Code der neuen App bestätigst, gilt die bisherige App nicht mehr, und du bekommst neue Wiederherstellungscodes.
+    Liegt deine Anmeldung länger als zehn Minuten zurück, fragt Ablago vor dem Einrichten noch einmal nach Passwort (und Code) oder einem [Passkey](#passkeys). Danach bekommst du eine Mail. Ein neues Handy verbindest du mit **Neue App verbinden** genauso: Sobald du den Code der neuen App bestätigst, gilt die bisherige App nicht mehr, und du bekommst neue Wiederherstellungscodes.
 
-Ab jetzt meldest du dich mit Passwort **und** Code an – oder, wenn du einen [Passkey](#passkeys) hast, mit dem Passkey allein. Ist das Handy nicht zur Hand, klickst du bei der Anmeldung auf **Wiederherstellungscode verwenden**; jeder Code gilt nur einmal. Gehen sie zur Neige, erzeugst du mit **Neue Wiederherstellungscodes** frische (die alten gelten dann nicht mehr). **Abschalten** schaltet die Zwei-Faktor-Anmeldung wieder aus; beides bestätigst du mit deinem Passwort, vor dem Abschalten fragt Ablago außerdem noch einmal nach.
+    Ab jetzt meldest du dich mit Passwort **und** Code an – oder, wenn du einen [Passkey](#passkeys) hast, mit dem Passkey allein. Ist das Handy nicht zur Hand, klickst du bei der Anmeldung auf **Wiederherstellungscode verwenden**; jeder Code gilt nur einmal. Gehen sie zur Neige, erzeugst du mit **Neue Wiederherstellungscodes** frische (die alten gelten dann nicht mehr). **Abschalten** schaltet die Zwei-Faktor-Anmeldung wieder aus; beides bestätigst du mit deinem Passwort, vor dem Abschalten fragt Ablago außerdem noch einmal nach.
 
-Auch ein Link zum Zurücksetzen des Passworts fragt danach den Code ab. Handy verloren und keine Codes mehr? Dann setzt die Person, die Ablago verwaltet, die Zwei-Faktor-Anmeldung bei deinem Benutzer zurück.
+    Auch ein Link zum Zurücksetzen des Passworts fragt danach den Code ab. Handy verloren und keine Codes mehr? Dann setzt die Person, die Ablago verwaltet, die Zwei-Faktor-Anmeldung bei deinem Benutzer zurück.
 
-!!! note "Vorgeschrieben"
-    Kann in der Werkbank vorgeschrieben sein – für alle, die verwalten dürfen, und für alle anderen getrennt. Dann richtest du sie nach der Anmeldung ein, bevor es weitergeht, und kannst sie nicht selbst abschalten. Ein [Passkey](#passkeys) erfüllt die Pflicht ebenfalls: Statt der App kannst du auch einen Passkey hinzufügen; er gehört dann beim Anmelden mit Passwort als zweiter Schritt dazu. Mit Passkey darfst du die Code-App wieder abschalten – den letzten Passkey aber erst entfernen, wenn es einen neuen gibt oder die Code-App eingerichtet ist.
+    !!! note "Vorgeschrieben"
+        Kann in der Werkbank vorgeschrieben sein – für alle, die verwalten dürfen, und für alle anderen getrennt. Dann richtest du sie nach der Anmeldung ein, bevor es weitergeht, und kannst sie nicht selbst abschalten. Ein [Passkey](#passkeys) erfüllt die Pflicht ebenfalls: Statt der App kannst du auch einen Passkey hinzufügen; er gehört dann beim Anmelden mit Passwort als zweiter Schritt dazu. Mit Passkey darfst du die Code-App wieder abschalten – den letzten Passkey aber erst entfernen, wenn es einen neuen gibt oder die Code-App eingerichtet ist.
 
 ### Darstellung
 
@@ -124,14 +127,15 @@ Auch ein Link zum Zurücksetzen des Passworts fragt danach den Code ab. Handy ve
 
 <span id="benachrichtigungen-und-ablage"></span>
 
-- **Tägliche Zusammenfassung** – Mappen mit offenen [Aufgaben](eingang.md) für dich stehen unter „Zu erledigen“. Zusätzlich schickt Ablago dir die **Tägliche Zusammenfassung** per E-Mail, solange du welche hast. **Tägliche Zusammenfassung meiner Aufgaben per E-Mail** bestellt sie ab oder wieder an. Sie enthält Mappentitel und Links, keine Dokumente, und geht über den Mailserver deiner Ablage. Darunter wählst du:
-    - **Uhrzeit** – im 15-Minuten-Raster; *Standard* ist die Uhrzeit, die in der Werkbank eingestellt ist.
-    - **Wochentage** – Standard Montag bis Freitag. Ohne Wochentag kommt keine Zusammenfassung.
-    - **Nicht an Feiertagen** – an gesetzlichen Feiertagen des Bundeslands, das in der Werkbank gewählt ist, kommt keine (Standard: an). Ohne Bundesland ist der Haken ausgegraut.
+??? info "Mehr dazu"
+    - **Tägliche Zusammenfassung** – Mappen mit offenen [Aufgaben](eingang.md) für dich stehen unter „Zu erledigen“. Zusätzlich schickt Ablago dir die **Tägliche Zusammenfassung** per E-Mail, solange du welche hast. **Tägliche Zusammenfassung meiner Aufgaben per E-Mail** bestellt sie ab oder wieder an. Sie enthält Mappentitel und Links, keine Dokumente, und geht über den Mailserver deiner Ablage. Darunter wählst du:
+        - **Uhrzeit** – im 15-Minuten-Raster; *Standard* ist die Uhrzeit, die in der Werkbank eingestellt ist.
+        - **Wochentage** – Standard Montag bis Freitag. Ohne Wochentag kommt keine Zusammenfassung.
+        - **Nicht an Feiertagen** – an gesetzlichen Feiertagen des Bundeslands, das in der Werkbank gewählt ist, kommt keine (Standard: an). Ohne Bundesland ist der Haken ausgegraut.
 
-- **Favoriten** – **Bei Änderungen an meinen Favoriten benachrichtigen** (Standard: an); das Hervorheben geänderter Mappen steht unter [Darstellung](#geaenderte). Was dahintersteckt, steht unter [Favoriten als Abo](ablage.md#favoriten-als-abo). Ist die Benachrichtigung für deine Rolle abgeschaltet, steht hier statt des ersten Schalters ein Hinweis. Darunter **Wenn ein Favorit erwähnt wird**: *sofort* (eine Aufgabe), *in der täglichen Zusammenfassung* (Vorgabe) oder *nie* – siehe [Mappen erwähnen](zusammenarbeit.md#mappen-erwahnen).
+    - **Favoriten** – **Bei Änderungen an meinen Favoriten benachrichtigen** (Standard: an); das Hervorheben geänderter Mappen steht unter [Darstellung](#geaenderte). Was dahintersteckt, steht unter [Favoriten als Abo](ablage.md#favoriten-als-abo). Ist die Benachrichtigung für deine Rolle abgeschaltet, steht hier statt des ersten Schalters ein Hinweis. Darunter **Wenn ein Favorit erwähnt wird**: *sofort* (eine Aufgabe), *in der täglichen Zusammenfassung* (Vorgabe) oder *nie* – siehe [Mappen erwähnen](zusammenarbeit.md#mappen-erwahnen).
 
-![Mein Konto → Benachrichtigungen](bilder/profil-benachrichtigungen.png){ loading=lazy }
+    ![Mein Konto → Benachrichtigungen](bilder/profil-benachrichtigungen.png){ loading=lazy }
 
 ### Abwesenheit
 
@@ -152,9 +156,10 @@ Alle Aufgaben, die gerade bei dir liegen, gibst du unter **Zu erledigen → Mehr
 - **Einzeln:** unter der Aufgabe bei *weitergeben an* eine Person wählen.
 - **Mehrere:** die Kästchen links anhaken oder **Alle angezeigten auswählen** (gilt für die gerade gefilterten). In der Leiste **Ausgewählte weitergeben an** eine Person wählen – dein eingetragener Vertreter ist schon vorausgewählt.
 
-Weitergeben geht nur an Personen, die die jeweilige Mappe lesen dürfen; was nicht geht, steht danach mit Grund da und bleibt ausgewählt. Jede Weitergabe steht in der Historie der Mappe.
+??? info "Mehr dazu"
+    Weitergeben geht nur an Personen, die die jeweilige Mappe lesen dürfen; was nicht geht, steht danach mit Grund da und bleibt ausgewählt. Jede Weitergabe steht in der Historie der Mappe.
 
-![Mehrere Aufgaben weitergeben](bilder/profil-abwesenheit-aufgaben.png){ loading=lazy }
+    ![Mehrere Aufgaben weitergeben](bilder/profil-abwesenheit-aufgaben.png){ loading=lazy }
 
 ### Schnittstellen { #schnittstellen }
 
@@ -165,11 +170,12 @@ Weitergeben geht nur an Personen, die die jeweilige Mappe lesen dürfen; was nic
 - **nur Zähler** – für Hausautomatisierung und Anzeigen, z. B. eine Lampe bei neuer Post oder die Zahl auf dem Wand-Tablet. Der Schlüssel ruft nur deine Zahlen ab: neue Post, Zu erledigen und überfällige Fristen. Geht er verloren, erfährt jemand höchstens, wie viel Post und Aufgaben du hast – keine Titel, Absender oder Inhalte. Alles andere lehnt das Ablago ab.
 - **Betriebszustand** – nur, wenn du in der Werkbank etwas verwaltest: für Home Assistant oder ein Monitoring. Der Schlüssel ruft nur ab, welche Version von Ablago und welche Pakete installiert sind, wie es um die Sicherung steht und welche Warnungen die Übersicht der Werkbank zeigt – als Codes, ohne Text. Er sieht nur die Bereiche, die du gerade verwaltest, und ändert nichts. Wie das in Home Assistant aussieht, steht unter [Ablago · System](hausautomatisierung.md#ablago-system).
 
-Einen Schlüssel **nur lesen** oder **lesen und schreiben** erzeugst du nur mit Bestätigung: Liegt deine Anmeldung länger als zehn Minuten zurück, fragt Ablago noch einmal nach Passwort (und Code) oder einem [Passkey](#passkeys). Dasselbe gilt, wenn ein Schlüssel **mehr** bekommt – ein höheres Recht, den Haken **Passwörter lesen** oder einen späteren oder gar keinen Ablauf. Auch **Betriebszustand** gibt es nur mit Bestätigung. **Nur Zähler** braucht keine. Für jeden neuen Schlüssel außer **nur Zähler** bekommst du eine Mail.
+??? info "Mehr dazu"
+    Einen Schlüssel **nur lesen** oder **lesen und schreiben** erzeugst du nur mit Bestätigung: Liegt deine Anmeldung länger als zehn Minuten zurück, fragt Ablago noch einmal nach Passwort (und Code) oder einem [Passkey](#passkeys). Dasselbe gilt, wenn ein Schlüssel **mehr** bekommt – ein höheres Recht, den Haken **Passwörter lesen** oder einen späteren oder gar keinen Ablauf. Auch **Betriebszustand** gibt es nur mit Bestätigung. **Nur Zähler** braucht keine. Für jeden neuen Schlüssel außer **nur Zähler** bekommst du eine Mail.
 
-Wie du damit zum Beispiel einen Homey Pro einbindest, steht unter [Ablago in die Hausautomatisierung einbinden](hausautomatisierung.md); die Technik beschreibt das [Administratorhandbuch](https://help.ablago.app/admin/aktuell/api/#zaehler).
+    Wie du damit zum Beispiel einen Homey Pro einbindest, steht unter [Ablago in die Hausautomatisierung einbinden](hausautomatisierung.md); die Technik beschreibt das [Administratorhandbuch](https://help.ablago.app/admin/aktuell/api/#zaehler).
 
-**Laufwerk** – gibt es nur, wenn es in der Werkbank eingeschaltet ist. Dann bindest du deine Ablage im Explorer, im Finder oder in der Dateien-App ein; wie, steht unter [Als Laufwerk einbinden](laufwerk.md).
+    **Laufwerk** – gibt es nur, wenn es in der Werkbank eingeschaltet ist. Dann bindest du deine Ablage im Explorer, im Finder oder in der Dateien-App ein; wie, steht unter [Als Laufwerk einbinden](laufwerk.md).
 
 ### Meine Daten { #meine-daten }
 
@@ -186,9 +192,10 @@ Unter **Meine Daten** bekommst du eine Kopie von allem, was du sehen darfst – 
 - deine eigenen Aufgaben, Erinnerungen, Favoriten und was du in den Papierkorb gelegt hast,
 - dein eigenes Benutzerkonto (ohne Passwort).
 
-Was dem ganzen Haushalt gehört – Löschprotokoll, gleichbedeutende Wörter der Suche, Automatisierungen –, steht nur im Vollexport, den nur machen kann, wer Ablago verwaltet. Verweist eine Mappe auf eine, die du nicht lesen darfst, steht dort statt des Titels „nicht sichtbare Mappe“.
+??? info "Mehr dazu"
+    Was dem ganzen Haushalt gehört – Löschprotokoll, gleichbedeutende Wörter der Suche, Automatisierungen –, steht nur im Vollexport, den nur machen kann, wer Ablago verwaltet. Verweist eine Mappe auf eine, die du nicht lesen darfst, steht dort statt des Titels „nicht sichtbare Mappe“.
 
-**Der Export ist unverschlüsselt** – bewahre die Datei sicher auf. Passwortfelder stehen nur dabei, wenn du sie sehen darfst und das ausdrücklich bestätigst; sie liegen dann im Klartext in der Datei `passwoerter.csv`. Mit Passwörtern fragt Ablago vor dem Start und vor dem Herunterladen noch einmal nach deinem Passwort (und Code) oder einem [Passkey](#passkeys), wenn deine Anmeldung länger als zehn Minuten zurückliegt. Der Export läuft im Hintergrund; ist er fertig, lädst du ihn als ZIP herunter. Es gibt immer nur deinen letzten Export – ein neuer ersetzt den alten. **Nach dem Herunterladen wird er gelöscht**, spätestens nach 7 Tagen; bis wann er bereitliegt, steht neben dem Knopf. Brauchst du ihn länger, bewahre die ZIP-Datei auf. Solange jemand [in deinem Namen arbeitet](#in-deinem-namen), lässt sich kein Export starten und keiner mit Passwörtern herunterladen. **Ab Werk ist der eigene Export aus**; eingeschaltet wird er in der Werkbank. Solange er aus ist, steht an dieser Stelle ein Hinweis statt des Knopfs – eine Auskunft über deine Daten bekommst du dann von der Person, die Ablago verwaltet.
+    **Der Export ist unverschlüsselt** – bewahre die Datei sicher auf. Passwortfelder stehen nur dabei, wenn du sie sehen darfst und das ausdrücklich bestätigst; sie liegen dann im Klartext in der Datei `passwoerter.csv`. Mit Passwörtern fragt Ablago vor dem Start und vor dem Herunterladen noch einmal nach deinem Passwort (und Code) oder einem [Passkey](#passkeys), wenn deine Anmeldung länger als zehn Minuten zurückliegt. Der Export läuft im Hintergrund; ist er fertig, lädst du ihn als ZIP herunter. Es gibt immer nur deinen letzten Export – ein neuer ersetzt den alten. **Nach dem Herunterladen wird er gelöscht**, spätestens nach 7 Tagen; bis wann er bereitliegt, steht neben dem Knopf. Brauchst du ihn länger, bewahre die ZIP-Datei auf. Solange jemand [in deinem Namen arbeitet](#in-deinem-namen), lässt sich kein Export starten und keiner mit Passwörtern herunterladen. **Ab Werk ist der eigene Export aus**; eingeschaltet wird er in der Werkbank. Solange er aus ist, steht an dieser Stelle ein Hinweis statt des Knopfs – eine Auskunft über deine Daten bekommst du dann von der Person, die Ablago verwaltet.
 
 ## Fehler melden
 
@@ -196,14 +203,15 @@ Funktioniert etwas nicht, wähle im Menü **Fehler melden** – es ist auch ein 
 
 ![Fehler melden](bilder/fehler-melden.png)
 
-1. Beschreibe kurz, was passiert ist und was du erwartet hättest.
-2. Füge bei Bedarf bis zu zwei **Screenshots** hinzu (PNG, JPEG oder WebP, je höchstens 10 MB) – auch direkt mit Strg+V ins Textfeld.
-3. Unter **Technische Angaben ansehen** steht, was mitgeschickt wird: Version von Ablago, Browser und Gerät, Bildschirm- und Fenstergröße, Sprache und Zeitzone, die zuletzt besuchten Seiten (bis zu 25) und die letzten Fehler im Browser (bis zu 10). Passwörter, Inhalte von Mappen und Dokumente gehen nicht mit.
-4. **Meldung senden** (geht an alle, die Ablago verwalten) – oder **In die Zwischenablage kopieren**, um es z. B. per E-Mail zu schicken.
+??? info "Mehr dazu"
+    1. Beschreibe kurz, was passiert ist und was du erwartet hättest.
+    2. Füge bei Bedarf bis zu zwei **Screenshots** hinzu (PNG, JPEG oder WebP, je höchstens 10 MB) – auch direkt mit Strg+V ins Textfeld.
+    3. Unter **Technische Angaben ansehen** steht, was mitgeschickt wird: Version von Ablago, Browser und Gerät, Bildschirm- und Fenstergröße, Sprache und Zeitzone, die zuletzt besuchten Seiten (bis zu 25) und die letzten Fehler im Browser (bis zu 10). Passwörter, Inhalte von Mappen und Dokumente gehen nicht mit.
+    4. **Meldung senden** (geht an alle, die Ablago verwalten) – oder **In die Zwischenablage kopieren**, um es z. B. per E-Mail zu schicken.
 
-Wer Ablago verwaltet, sieht deine Meldung in der Werkbank und meldet sich, falls es Fragen gibt.
+    Wer Ablago verwaltet, sieht deine Meldung in der Werkbank und meldet sich, falls es Fragen gibt.
 
-Unter dem Formular stehen **Meine Meldungen** – nur deine eigenen, neueste zuerst: Datum, Anfang des Textes und **offen** oder **erledigt am …**. *Erledigt* heißt, die Verwaltung hat sich darum gekümmert. Löscht sie eine Meldung, siehst du sie weiter als *erledigt*, aber nur mit Datum – Text, Bilder und technische Angaben sind dann wirklich gelöscht. Mehr gibt es bewusst nicht: keine Antworten, kein „gelesen“, keine Benachrichtigung.
+    Unter dem Formular stehen **Meine Meldungen** – nur deine eigenen, neueste zuerst: Datum, Anfang des Textes und **offen** oder **erledigt am …**. *Erledigt* heißt, die Verwaltung hat sich darum gekümmert. Löscht sie eine Meldung, siehst du sie weiter als *erledigt*, aber nur mit Datum – Text, Bilder und technische Angaben sind dann wirklich gelöscht. Mehr gibt es bewusst nicht: keine Antworten, kein „gelesen“, keine Benachrichtigung.
 
 ## Ablago verwalten { #ablago-verwalten }
 

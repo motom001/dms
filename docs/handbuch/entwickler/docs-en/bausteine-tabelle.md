@@ -6,7 +6,7 @@
 
 For a short list of entries with several details per entry, where every row leads to a page (items of an invoice, linked folders). No sorting, no totals and no editing in the row: that is left to the page behind it. Rows to select get a [selection checkbox](bausteine-wahlhaken.md); a searchable list uses the [Search](bausteine-suche.md).
 
-**Matching patterns in the pattern catalogue:** [C8 · A link goes somewhere else, a button does something](musterkatalog.md#c8), [C11 · Links as sections with a count](musterkatalog.md#c11), [D6 · On the phone](musterkatalog.md#d6).
+**Matching patterns in the pattern catalogue:** [C8 · A link goes somewhere else, a button does something](https://help.ablago.app/en/grundsaetze/musterkatalog/#c8), [C11 · Links as sections with a count](https://help.ablago.app/en/grundsaetze/musterkatalog/#c11), [D6 · On the phone](https://help.ablago.app/en/grundsaetze/musterkatalog/#d6).
 
 ## How to use it { #bedienung }
 

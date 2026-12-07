@@ -874,7 +874,7 @@ describe('Anlagen (#998): Weitergeben „mit Anlagen?“ über die Prüfstelle',
     assert.deepEqual(gesendet[2], gesendet[0]);
     const mehrere = (await x.repo.historie(x.post.id, { arten: ['email'] })).find((e) => (e.daten as { mappen?: number }).mappen === 1);
     assert.deepEqual(
-      (mehrere?.daten as { anhaenge: Array<{ name: string }> }).anhaenge.map((y) => y.name),
+      (mehrere!.daten as { anhaenge: Array<{ name: string }> }).anhaenge.map((y) => y.name),
       gesendet[0],
     );
   });

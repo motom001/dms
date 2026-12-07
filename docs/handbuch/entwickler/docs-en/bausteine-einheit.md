@@ -11,7 +11,7 @@
 
 For a date there is [Date](bausteine-datum.md), for a plain number an `<input>` in a [field](bausteine-feld.md).
 
-**Matching patterns in the pattern catalogue:** [A4 · What someone enters stays as it is](musterkatalog.md#a4), [A5 · Number and choice fields check immediately](musterkatalog.md#a5), [C4 · Form rows](musterkatalog.md#c4), [D1 · Singular and plural](musterkatalog.md#d1).
+**Matching patterns in the pattern catalogue:** [A4 · What someone enters stays as it is](https://help.ablago.app/en/grundsaetze/musterkatalog/#a4), [A5 · Number and choice fields check immediately](https://help.ablago.app/en/grundsaetze/musterkatalog/#a5), [C4 · Form rows](https://help.ablago.app/en/grundsaetze/musterkatalog/#c4), [D1 · Singular and plural](https://help.ablago.app/en/grundsaetze/musterkatalog/#d1).
 
 ## How to use it { #bedienung }
 

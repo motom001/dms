@@ -26,14 +26,15 @@ In formatierten Texten und Notizen erwähnst du mit **@** einen Benutzer – ode
 
 ![Auswahl nach @: Mappentyp vor dem Titel](bilder/erwaehnen-auswahl.png){ loading=lazy }
 
-Eine Erwähnung ist ein Verweis auf eine Mappe; ein Benutzer ist nur der Sonderfall, hinter dem ein Mensch mit Konto steht. Darum erwähnst du mit demselben **@** auch Verträge, Personen, Organisationen und jede andere Mappe, die du lesen darfst.
+??? info "Mehr dazu"
+    Eine Erwähnung ist ein Verweis auf eine Mappe; ein Benutzer ist nur der Sonderfall, hinter dem ein Mensch mit Konto steht. Darum erwähnst du mit demselben **@** auch Verträge, Personen, Organisationen und jede andere Mappe, die du lesen darfst.
 
-- **Auswahl:** Jeder Vorschlag nennt erst den Mappentyp, dann den Titel – „Person · Dr. Bernd Beispiel“, „Organisation · Dr. Bernd Beispiel“, „Benutzer · Lena“. Gibt es zwei Mappen mit gleichem Typ und Titel, steht darunter leise die erste Spalte der Trefferliste (z. B. der Ort). Benutzer stehen oben, danach deine Favoriten und zuletzt geöffneten Mappen, dann der Rest. Es erscheinen nur Mappen, die du lesen darfst.
-- **Anzeige:** Im Text steht immer der **aktuelle** Titel – wird die Mappe umbenannt, ändert sich die Erwähnung mit. Beim Darüberfahren steht der Mappentyp; ein Klick öffnet die Mappe. Darfst du sie nicht lesen, steht **@Mappe (nicht sichtbar)** ohne Titel; gibt es sie nicht mehr, **@gelöschte Mappe**.
-- **Wer erfährt es:** Ein erwähnter Benutzer bekommt wie bisher eine Aufgabe. Bei jeder anderen Mappe erfahren es alle, die sie als [Favorit](ablage.md#favoriten-als-abo) haben – je nach ihrer Einstellung unter Mein Konto → [Benachrichtigungen](profil.md#benachrichtigungen) sofort, in der täglichen Zusammenfassung oder nie. Nur neue Erwähnungen melden sich, nicht jedes Speichern, und nur bei Personen, die **beide** Mappen lesen dürfen. Personen-Mappen sind keine Benutzer: `@Dr. Bernd Beispiel` meldet sich nur bei denen, die ihn als Favorit haben.
-- **In der erwähnten Mappe:** Im Register **Notizen** steht oben ein ruhiger Hinweis, z. B. „Erwähnt in einer Notiz bei Dr. Bernd Beispiel, 05.11.2026“ mit Link – keine echte Notiz. Er verschwindet, wenn die Erwähnung entfernt wird, und zeigt nur Stellen in Mappen, die du lesen darfst.
-- Gespeichert wird nur, **welche** Mappe gemeint ist, nicht ihr Titel. Den Titel setzt Ablago erst beim Anzeigen ein – für jede Person nach ihren Rechten. Beim Schreiben stehen die aktuellen Titel im Text.
-- Im Export, im PDF und in Briefen aus Vorlagen steht der aktuelle Titel als Text – bzw. **@Mappe (nicht sichtbar)**, wenn die exportierende Person die Mappe nicht lesen darf. In der Historie, in der Auskunft und im Vollexport steht statt des Titels nur **@Erwähnung** (im Vollexport mit der Kennung der Mappe).
+    - **Auswahl:** Jeder Vorschlag nennt erst den Mappentyp, dann den Titel – „Person · Dr. Bernd Beispiel“, „Organisation · Dr. Bernd Beispiel“, „Benutzer · Lena“. Gibt es zwei Mappen mit gleichem Typ und Titel, steht darunter leise die erste Spalte der Trefferliste (z. B. der Ort). Benutzer stehen oben, danach deine Favoriten und zuletzt geöffneten Mappen, dann der Rest. Es erscheinen nur Mappen, die du lesen darfst.
+    - **Anzeige:** Im Text steht immer der **aktuelle** Titel – wird die Mappe umbenannt, ändert sich die Erwähnung mit. Beim Darüberfahren steht der Mappentyp; ein Klick öffnet die Mappe. Darfst du sie nicht lesen, steht **@Mappe (nicht sichtbar)** ohne Titel; gibt es sie nicht mehr, **@gelöschte Mappe**.
+    - **Wer erfährt es:** Ein erwähnter Benutzer bekommt wie bisher eine Aufgabe. Bei jeder anderen Mappe erfahren es alle, die sie als [Favorit](ablage.md#favoriten-als-abo) haben – je nach ihrer Einstellung unter Mein Konto → [Benachrichtigungen](profil.md#benachrichtigungen) sofort, in der täglichen Zusammenfassung oder nie. Nur neue Erwähnungen melden sich, nicht jedes Speichern, und nur bei Personen, die **beide** Mappen lesen dürfen. Personen-Mappen sind keine Benutzer: `@Dr. Bernd Beispiel` meldet sich nur bei denen, die ihn als Favorit haben.
+    - **In der erwähnten Mappe:** Im Register **Notizen** steht oben ein ruhiger Hinweis, z. B. „Erwähnt in einer Notiz bei Dr. Bernd Beispiel, 05.11.2026“ mit Link – keine echte Notiz. Er verschwindet, wenn die Erwähnung entfernt wird, und zeigt nur Stellen in Mappen, die du lesen darfst.
+    - Gespeichert wird nur, **welche** Mappe gemeint ist, nicht ihr Titel. Den Titel setzt Ablago erst beim Anzeigen ein – für jede Person nach ihren Rechten. Beim Schreiben stehen die aktuellen Titel im Text.
+    - Im Export, im PDF und in Briefen aus Vorlagen steht der aktuelle Titel als Text – bzw. **@Mappe (nicht sichtbar)**, wenn die exportierende Person die Mappe nicht lesen darf. In der Historie, in der Auskunft und im Vollexport steht statt des Titels nur **@Erwähnung** (im Vollexport mit der Kennung der Mappe).
 
 ## Historie
 
@@ -49,12 +50,13 @@ Hat der Mappentyp ein Register **Historie**, zeigt es die Geschichte der Mappe, 
 
 ![Historie einer Mappe](bilder/protokoll.png)
 
-Einträge mit einem **▸** davor lassen sich aufklappen; hinten steht, was dahinter steckt (z. B. „3 Felder“, „vorher/nachher“, „2 Anhänge“). **Alle Einträge aufklappen** öffnet alle auf einmal. Namen führen zur Mappe des Benutzers.
+??? info "Mehr dazu"
+    Einträge mit einem **▸** davor lassen sich aufklappen; hinten steht, was dahinter steckt (z. B. „3 Felder“, „vorher/nachher“, „2 Anhänge“). **Alle Einträge aufklappen** öffnet alle auf einmal. Namen führen zur Mappe des Benutzers.
 
-**Abrufe:** Ablago schreibt außerdem mit, wer eine Datei wann **heruntergeladen** hat – in der Oberfläche (mit und ohne Stempel, auch als Export), mit einem **API-Schlüssel** oder über das [Laufwerk](laufwerk.md) –, mit Weg, Datei und Fassung (Original, ältere Version, Archivfassung …). Ansehen im Browser zählt nicht. Ruft dieselbe Person dieselbe Datei auf demselben Weg am selben Tag mehrmals ab – Explorer und Office lesen eine Datei oft viele Male –, steht das einmal da; ein Abruf an einem späteren Tag bekommt einen eigenen Eintrag.
+    **Abrufe:** Ablago schreibt außerdem mit, wer eine Datei wann **heruntergeladen** hat – in der Oberfläche (mit und ohne Stempel, auch als Export), mit einem **API-Schlüssel** oder über das [Laufwerk](laufwerk.md) –, mit Weg, Datei und Fassung (Original, ältere Version, Archivfassung …). Ansehen im Browser zählt nicht. Ruft dieselbe Person dieselbe Datei auf demselben Weg am selben Tag mehrmals ab – Explorer und Office lesen eine Datei oft viele Male –, steht das einmal da; ein Abruf an einem späteren Tag bekommt einen eigenen Eintrag.
 
-**Was das Register zeigt**, ist am Mappentyp eingestellt. Ohne Einstellung zeigt die Historie alles außer den Abrufen; manche Mappentypen haben dafür ein eigenes Register, z. B. *Abrufe*. Mit **Alles anzeigen** oben siehst du trotzdem alle Einträge der Mappe. Mitgeschrieben wird immer alles.
+    **Was das Register zeigt**, ist am Mappentyp eingestellt. Ohne Einstellung zeigt die Historie alles außer den Abrufen; manche Mappentypen haben dafür ein eigenes Register, z. B. *Abrufe*. Mit **Alles anzeigen** oben siehst du trotzdem alle Einträge der Mappe. Mitgeschrieben wird immer alles.
 
-Die Historie lädt erst, wenn du das Register öffnest, und zeigt die neuesten 100 Einträge; **Weitere laden** holt die nächsten.
+    Die Historie lädt erst, wenn du das Register öffnest, und zeigt die neuesten 100 Einträge; **Weitere laden** holt die nächsten.
 
-Einträge lassen sich nicht ändern oder löschen. Die Historie beginnt mit Version 0.12; ältere Änderungen sind nicht erfasst, und Einträge vor Version 0.12.1 haben teils weniger Einzelheiten.
+    Einträge lassen sich nicht ändern oder löschen. Die Historie beginnt mit Version 0.12; ältere Änderungen sind nicht erfasst, und Einträge vor Version 0.12.1 haben teils weniger Einzelheiten.

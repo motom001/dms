@@ -32,7 +32,7 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: package.json
       # Basis ist der erste Elternteil des Merge-Refs (das aktuelle main), nicht die Basis beim letzten Push: Sonst
@@ -92,7 +92,7 @@ jobs:
           --health-interval 5s --health-timeout 5s --health-retries 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: package.json
       - run: npm ci --no-audit --no-fund
@@ -165,7 +165,7 @@ jobs:
           --health-interval 5s --health-timeout 5s --health-retries 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: package.json
       # Genau die Versionen aus package-lock.json (#215). Die Release-Notiz prüft seit #1777 der Job „regeln“.
@@ -347,7 +347,7 @@ jobs:
           --health-interval 5s --health-timeout 5s --health-retries 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: package.json
       - run: npm ci --no-audit --no-fund
@@ -438,17 +438,17 @@ jobs:
           echo "regeln: $REGELN · tests: $TESTS · rauchtests: $RAUCHTESTS · zwei Prozesse: $ZWEI"
           { [ "$REGELN" = success ] || [ "$REGELN" = skipped ]; } && [ "$TESTS" = success ] && [ "$RAUCHTESTS" = success ] && [ "$ZWEI" = success ]
 
-  # Stil und Abhängigkeiten (#899), parallel zu „pruefen“: Prettier (#1280), ESLint (mit Typinformation) und dependency-cruiser.
-  # Bestand steht in eslint-suppressions.json bzw. .dependency-cruiser-known-violations.json und meldet sich nicht;
+  # Stil und Abhängigkeiten (#899), parallel zu „pruefen“: Prettier (#1280), OXLint (mit Typinformation, #1844) und
+  # dependency-cruiser. Bestand steht in lint-bestand.json bzw. .dependency-cruiser-known-violations.json und meldet sich nicht;
   # neuer Code ist voll streng. Die beiden Listen dürfen nie wachsen – umtragen ja, hinzufügen nein.
   # Einträge, die nicht mehr vorkommen, räumt der Pull Request ab, der sie überflüssig macht (#1754, `npm run lint:aufraeumen`):
-  # ESLint scheitert ohne `--pass-on-unpruned-suppressions` selbst, dependency-cruiser prüft „Bestandslisten ohne Überbleibsel“.
+  # der Lint-Schritt scheitert dann selbst, dependency-cruiser prüft „Bestandslisten ohne Überbleibsel“.
   stil:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: package.json
       - name: Bestandslisten wachsen nicht
@@ -504,15 +504,12 @@ jobs:
         run: |
           node --test .github/werkzeuge/bestandslisten-aufraeumen.test.mjs
           node .github/werkzeuge/bestandslisten-aufraeumen.mjs --pruefen
-      # Nur Fehler; jeder erscheint als Anmerkung an der Zeile im Pull Request. Steht in eslint-suppressions.json ein
+      # Nur Fehler; jeder erscheint als Anmerkung an der Zeile im Pull Request. Steht in lint-bestand.json ein
       # Eintrag, der nicht mehr vorkommt, scheitert der Schritt auch (#1754) – `npm run lint:aufraeumen` streicht ihn.
-      - name: ESLint
+      - name: Lint (OXLint)
         run: |
-          node --test .github/werkzeuge/eslint-ablago.test.mjs
-          npx eslint --quiet --format ./.github/werkzeuge/eslint-github.mjs . || {
-            echo "::error title=ESLint::Fehler oben – oder Einträge in eslint-suppressions.json, die nicht mehr vorkommen: dann \`npm run lint:aufraeumen\` ausführen und mit einchecken (#1754)."
-            exit 1
-          }
+          node --test .github/werkzeuge/lint-ablago.test.mjs .github/werkzeuge/lint.test.mjs
+          node .github/werkzeuge/lint.mjs --github
       # Toter Code (#1286): knip meldet ungenutzte Dateien, Exporte und Abhängigkeiten. Bestand in knip-bestand.json
       # (wächst nie, siehe „Bestandslisten wachsen nicht“), begründete Ausnahmen in knip.jsonc. Rot bei neuen Funden.
       - name: Toter Code (knip)
@@ -529,7 +526,7 @@ jobs:
           BASIS=$(git rev-parse HEAD^1)
           mapfile -t dateien < <(git diff --name-only --diff-filter=d "$BASIS" HEAD -- 'server/src/*.ts' 'server/test/*.ts' 'web/src/*.ts' 'web/src/*.tsx' 'web/test/*.ts' 'shared/src/*.ts' 'shared/test/*.ts')
           if [ "${#dateien[@]}" -eq 0 ]; then echo "Keine geänderten Dateien mit Hinweisen."; exit 0; fi
-          npx eslint --pass-on-unpruned-suppressions --format ./.github/werkzeuge/eslint-github.mjs "${dateien[@]}"
+          node .github/werkzeuge/lint.mjs --github --hinweise "${dateien[@]}"
 
   # Pakete aus dms-registry main gegen diesen Stand (#1124): Bricht eine strengere Prüfung im Kern Pakete aus dem Katalog
   # (wie #1108 Basis, Verträge und Rechnungen), steht das hier als Warnung – kein Blocker, nicht in „pruefen“: Die
@@ -540,7 +537,7 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: package.json
       - run: npm ci --no-audit --no-fund
@@ -1144,15 +1141,42 @@ jobs:
     with:
       version: ${{ needs.version.outputs.version }}
 
-  # Handbuch online (#846): nur „aktuell“, veröffentlicht über GitHub Actions.
+  # Handbücher bauen (#846); veröffentlicht werden sie über handbuch-anhaengen in motom001/dms-grundlagen.
   handbuch:
     needs: [version, release]
     if: always() && needs.release.result == 'success'
     permissions:
       contents: read
-      pages: write
-      id-token: write
     uses: ./.github/workflows/handbuch.yml
     with:
       version: ${{ needs.version.outputs.handbuch }}
       ref: ${{ github.sha }}
+
+  # Handbücher für die Hilfeseite: help.ablago.app entsteht seit 5.12.2026 in motom001/dms-grundlagen (site/KONZEPT.md dort).
+  # Dafür hängt jedes Release die gebauten Handbücher (Artefakt „handbuch“ aus handbuch.yml, ohne Startseite) als
+  # handbuch.tar.gz an; dms-grundlagen holt sie ohne Token ab. Scheitert das, bleibt das Release gültig – nur die
+  # Hilfeseite zeigt dann bis zum nächsten Release den alten Stand.
+  handbuch-anhaengen:
+    needs: [version, handbuch]
+    if: always() && needs.handbuch.result == 'success'
+    runs-on: ubuntu-latest
+    # Zeitgrenze: Packen und Hochladen dauern gewöhnlich 1–3 Minuten.
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: handbuch
+          path: gebaut
+      - name: An das Release hängen
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          TAG: v${{ needs.version.outputs.version }}
+        run: |
+          for h in benutzer admin installieren entwickler; do
+            test -f "gebaut/$h/index.html" || { echo "::error title=Handbuch fehlt::$h"; exit 1; }
+          done
+          tar -czf handbuch.tar.gz -C gebaut .
+          gh release upload "$TAG" --clobber handbuch.tar.gz --repo "$REPO"

@@ -4,9 +4,9 @@
 
 ## What it is for { #wofuer }
 
-For a short feature of an entry: kind (“Required”), state (“active now”, “earlier key”) or a chosen entry with ✕ ([pattern catalogue A1](musterkatalog.md#a1)). The [package chip](bausteine-paketchip.md) shows the origin from a package; it looks like a tag. Numbers in the navigation are shown by the [Number](bausteine-zahl.md).
+For a short feature of an entry: kind (“Required”), state (“active now”, “earlier key”) or a chosen entry with ✕ ([pattern catalogue A1](https://help.ablago.app/en/grundsaetze/musterkatalog/#a1)). The [package chip](bausteine-paketchip.md) shows the origin from a package; it looks like a tag. Numbers in the navigation are shown by the [Number](bausteine-zahl.md).
 
-**Matching patterns in the pattern catalogue:** [A1 · Choosing folders, people, organisations = like a reference field](musterkatalog.md#a1), [C14 · Kinds of buttons: fixed, the same everywhere](musterkatalog.md#c14), [D4 · Show state without changing data](musterkatalog.md#d4).
+**Matching patterns in the pattern catalogue:** [A1 · Choosing folders, people, organisations = like a reference field](https://help.ablago.app/en/grundsaetze/musterkatalog/#a1), [C14 · Kinds of buttons: fixed, the same everywhere](https://help.ablago.app/en/grundsaetze/musterkatalog/#c14), [D4 · Show state without changing data](https://help.ablago.app/en/grundsaetze/musterkatalog/#d4).
 
 ## How to use it { #bedienung }
 

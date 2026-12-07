@@ -1,6 +1,6 @@
 # Willkommen bei Ablago
 
-Ablago ordnet deine Unterlagen, zu Hause oder im Betrieb: Verträge, Rechnungen, Zahlungen, Versicherungen, Geräte – und die Dokumente dazu. Dieses Handbuch zeigt dir, wie du damit arbeitest. Was Ablago alles kann, steht auf einer Seite unter [Was Ablago kann](kann.md). Wofür sich das lohnt – mit einem kleinen Selbstcheck –, steht unter [Wofür ein DMS?](wofuer.md).
+Ablago ordnet deine Unterlagen, zu Hause oder im Betrieb: Verträge, Rechnungen, Zahlungen, Versicherungen, Geräte – und die Dokumente dazu. Dieses Handbuch zeigt dir, wie du damit arbeitest. Was Ablago alles kann, steht auf einer Seite unter [Was Ablago kann](https://help.ablago.app/warum/kann/). Wofür sich das lohnt – mit einem kleinen Selbstcheck –, steht unter [Wofür ein DMS?](https://help.ablago.app/warum/wofuer/).
 
 ![Die Ablage mit Ansichten, Liste und geöffneter Mappe](bilder/ablage.png)
 

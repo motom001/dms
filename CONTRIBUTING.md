@@ -23,13 +23,13 @@ Die Vorlage für Pull Requests fragt danach; die Prüfung „Abhängigkeiten“ 
 
 ## Stil und Abhängigkeiten prüfen
 
-Vor dem Pull Request prüft `npm run pruefen` in rund einer Minute die schnellen Regeln (Release-Schnipsel, Formatierung, Bestandslisten – dasselbe wie der erste Job der CI). `npm run format` formatiert den Code (Prettier), und es laufen `npm run lint` (ESLint mit Typinformation) und `npm run lint:abh` (dependency-cruiser) ohne Fehler durch. Was es beim Einführen schon gab, steht in `eslint-suppressions.json` bzw. `.dependency-cruiser-known-violations.json` und meldet sich nicht – neuer Code ist voll streng, und die Listen dürfen nicht wachsen: **umtragen ja, hinzufügen nein**. Ausnahmen im Code nur mit Begründung (`// eslint-disable-next-line regel -- Grund`). Einzelheiten im [Entwicklerhandbuch](https://help.ablago.app/entwickler/aktuell/stil/).
+Vor dem Pull Request prüft `npm run pruefen` in rund einer Minute die schnellen Regeln (Release-Schnipsel, Formatierung, Bestandslisten – dasselbe wie der erste Job der CI). `npm run format` formatiert den Code (Prettier), und es laufen `npm run lint` (OXLint mit Typinformation) und `npm run lint:abh` (dependency-cruiser) ohne Fehler durch. Was es beim Einführen schon gab, steht in `lint-bestand.json` bzw. `.dependency-cruiser-known-violations.json` und meldet sich nicht – neuer Code ist voll streng, und die Listen dürfen nicht wachsen: **umtragen ja, hinzufügen nein**. Ausnahmen im Code nur mit Begründung (`// eslint-disable-next-line regel -- Grund`). Einzelheiten im [Entwicklerhandbuch](https://help.ablago.app/entwickler/aktuell/stil/).
 
 ## Grafiken und Bilder je Sprache
 
 Grafiken mit Text gibt es je Sprache: `name.svg` auf Deutsch, `name.en.svg` auf Englisch (z. B. `personas-skala.svg` und `personas-skala.en.svg`, erzeugt von `docs/handbuch/werkzeuge/personas_grafiken.py`). `README.md` bindet die deutschen ein, `README.en.md` nur die `.en`-Fassungen. Einzige Ausnahme sind Bildschirmfotos der Oberfläche: Solange es sie nur auf Deutsch gibt (#357), zeigt `README.en.md` das deutsche Bild mit dem Hinweis, dass die Oberfläche derzeit nur Deutsch kann. Ein Test (`server/test/readme-sprachen.test.ts`) prüft das.
 
-Mit einem Beitrag stellst du ihn unter die [Apache-2.0](LICENSE). Bitte keine echten Dokumente oder persönlichen Daten committen.
+Mit einem Beitrag stellst du ihn unter die [Apache-2.0](LICENSE). Beim **ersten Pull Request** stimmst du dazu einmalig dem [Contributor License Agreement (CLA)](https://github.com/motom001/dms-grundlagen/blob/main/mitmachen/cla.md) zu: Ein Bot fragt im Pull Request danach, du antwortest mit einem Satz. Das gilt dann für alle Ablago-Repositories. Bitte keine echten Dokumente oder persönlichen Daten committen.
 
 ## main bleibt grün
 

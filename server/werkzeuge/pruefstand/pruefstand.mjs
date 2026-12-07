@@ -1,12 +1,14 @@
 #!/usr/bin/env node
 /**
  * Prüfstand Erkennung (#1679): misst, wie gut Ablago Post einordnet und ausfüllt – gegen einen Prüfsatz mit richtiger
- * Antwort je Dokument (z. B. den privaten Satz „Lebensläufe“). Bedienung und Kennzahlen: README.md daneben.
+ * Antwort je Dokument (z. B. den Satz „Lebensläufe“ in dms-grundlagen/demodaten). Bedienung und Kennzahlen: README.md daneben.
  *
  *   node pruefstand.mjs lauf --satz <ordner> --url http://localhost:3000 --email … --passwort … --aus lauf.json
  *        [--name messen] [--lernen] [--auffuellen 200 [--auffuell-typ finanzen:kontoauszug]] [--zusatz ki_aehnlich]
  *        [--pakete-dateien <ordner mit .zip>] [--quelle <katalog-url>] [--ohne-texterkennung] [--code …]
- *        [--hoechstens <n>] [--nur id,id] [--text-sekunden 180] [--image <name>]
+ *        [--hoechstens <n>] [--nur id,id] [--text-sekunden 180] [--image <name>] [--ki]
+ *   --ki: KI-Assistent als zweite Stufe, eingerichtet aus den Umgebungsvariablen KI_* (siehe ki.mjs, README.md)
+ *         nur in einer frischen Ablago; gegen eine bestehende zusätzlich --ki-bestehend
  *   node pruefstand.mjs bericht --ordner <berichte> lauf1.json [lauf2.json …] [--vorher <bericht.json>]
  */
 import { readFileSync, writeFileSync, readdirSync, existsSync, mkdirSync } from 'node:fs';
@@ -17,6 +19,7 @@ import { dokRegister, fuelleAuf } from './fuellen.mjs';
 import { messeDokument, warteAufVektor } from './messen.mjs';
 import { liesSatz, entstehung, noetigePakete, typKennung } from './satz.mjs';
 import { markdown, vergleiche } from './bericht.mjs';
+import { KI_PAKET, erlaubeNetz, kiAusUmgebung, kiBeschreibung, kiVerbrauch, richteKiEin } from './ki.mjs';
 
 /** Argumente: --schalter, --name wert, sonst Dateien. */
 export function argumente(liste) {
@@ -52,6 +55,9 @@ export function auswahl(satz, o, fuellTyp) {
 export async function lauf(o) {
   for (const p of ['satz', 'url', 'email', 'passwort', 'aus']) if (typeof o[p] !== 'string') throw new Error(`--${p} fehlt`);
   const start = Date.now();
+  // Zuerst die KI-Einstellungen prüfen: ein Tippfehler soll scheitern, bevor Ablago aufgebaut wird.
+  const ki = o.ki ? kiAusUmgebung() : null;
+  if (o.ki && !ki) throw new Error('--ki braucht mindestens KI_MODELL (und für Claude KI_SCHLUESSEL)');
   const satz = liesSatz(o.satz);
   for (const f of satz.fehler) log(`Satz: ${f}`);
   const ungleich = o.auffuellen !== undefined;
@@ -61,12 +67,21 @@ export async function lauf(o) {
   satz.alleDokumente = satz.dokumente;
   satz.dokumente = liste.map((x) => x.d);
   const api = new Ablago(o.url);
-  await api.einrichtenOderAnmelden({ email: o.email, passwort: o.passwort, code: einrichtungscode(o) });
-  const zusatz = typeof o.zusatz === 'string' ? o.zusatz.split(',').filter(Boolean) : [];
+  const vorher = await api.einrichtenOderAnmelden({ email: o.email, passwort: o.passwort, code: einrichtungscode(o) });
+  // --ki stellt „Was Ablago darf“ auf Dienste im Netz und bestätigt den Datenabfluss – nur in einer Ablago, die dieser
+  // Lauf selbst eingerichtet hat. Gegen eine bestehende Ablago nur mit ausdrücklichem --ki-bestehend.
+  if (ki && !vorher?.einrichtungNoetig && !o['ki-bestehend'])
+    throw new Error('--ki nur gegen eine frische Ablago (sie ändert „Was Ablago darf“); für eine bestehende --ki-bestehend angeben');
+  const zusatz = [...(typeof o.zusatz === 'string' ? o.zusatz.split(',').filter(Boolean) : []), ...(ki ? [KI_PAKET] : [])];
   const ids = [...new Set([...noetigePakete(satz), ...zusatz, ...(o['ohne-texterkennung'] ? [] : ['texterkennung'])])];
   log(`Pakete: ${o['pakete-dateien'] ? `aus ${o['pakete-dateien']}` : ids.join(', ')}`);
+  if (ki) await erlaubeNetz(api);
   const inst = await installiere(api, { ids, dateien: o['pakete-dateien'], quelle: o.quelle, log });
   const da = new Set(inst.installiert.map((p) => p.id));
+  if (ki) {
+    if (!da.has(KI_PAKET)) throw new Error(`Paket ${KI_PAKET} nicht installiert`);
+    await richteKiEin(api, ki, log);
+  }
   const { grund, mitDokument } = entstehung(satz);
   const bau = new Mappenbau(api, satz, await bestand(api), grund);
   for (const s of grund) await bau.legeAn(s);
@@ -90,6 +105,7 @@ export async function lauf(o) {
     postRegister: dokRegister(bau.b.alleTypen.find((t) => t.system === 'post') ?? {}),
   };
   const ergebnisse = [];
+  let abgebrochen = null;
   for (const [i, { d, messen }] of liste.entries()) {
     if (!messen) {
       opt.zustand.absender.add(d.absender);
@@ -109,20 +125,37 @@ export async function lauf(o) {
       });
       for (const s of entstehen.get(d.id) ?? []) await bau.legeAn(s).catch(() => null);
     }
-    if ((i + 1) % 10 === 0) log(`${i + 1} von ${liste.length} Dokumenten`);
+    if ((i + 1) % 10 === 0) {
+      const v = ki ? await kiVerbrauch(api, ki) : null;
+      log(`${i + 1} von ${liste.length} Dokumenten${v ? ` – KI bisher ${v.aufrufe} Aufrufe, ${v.kostenUsd.toFixed(2)} USD` : ''}`);
+      // Hartes Budget erreicht: Ablago pausiert den Dienst. Weitermessen hieße „ohne KI“ unter falschem Namen.
+      if (v?.budgetErreicht) {
+        abgebrochen = `Budget von ${ki.budget} USD erreicht nach ${i + 1} von ${liste.length} Dokumenten`;
+        log(abgebrochen);
+        break;
+      }
+    }
   }
+  const verbrauch = ki ? await kiVerbrauch(api, ki) : null;
+  if (verbrauch)
+    log(
+      `KI gesamt: ${verbrauch.aufrufe} Aufrufe (${verbrauch.fehler} Fehler, ${verbrauch.zeitueberschreitungen} Zeit um), ` +
+        `${verbrauch.tokenEin} Token hinein, ${verbrauch.tokenAus} heraus, etwa ${verbrauch.kostenUsd.toFixed(2)} USD`,
+    );
   const name = typeof o.name === 'string' ? o.name : ungleich ? `ungleichgewicht-${o.auffuellen}` : o.lernen ? 'lernen' : 'messen';
   const ergebnis = {
     art: 'pruefstand-lauf',
     name,
     erstellt: new Date().toISOString(),
     satz: { name: basename(satz.wurzel), commit: satz.commit, dokumente: satz.dokumente.length },
-    ablago: { version: inst.dms, image: typeof o.image === 'string' ? o.image : null, pakete: inst.installiert },
+    ablago: { version: inst.dms, image: typeof o.image === 'string' ? o.image : null, pakete: inst.installiert, ki: kiBeschreibung(ki) },
     lauf: {
       lernen: !!o.lernen,
       auffuellen: ungleich ? Number(o.auffuellen) : null,
       fuellTyp,
       zusatz,
+      ...(ki ? { ki: { ...kiBeschreibung(ki), verbrauch } } : {}),
+      ...(abgebrochen ? { abgebrochen } : {}),
       dauerS: Math.round((Date.now() - start) / 1000),
       hinweise: [...new Set([...satz.fehler, ...bau.hinweise, ...inst.fehl.map((p) => `Paket ${p.id} nicht installiert`)])],
       ergebnisse,

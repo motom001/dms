@@ -67,11 +67,11 @@ A stamp should be easy to see without making amounts, dates or file references u
 - **Opacity**: the higher, the stronger the colour – and the more an ordinary stamp covers what is underneath. From 80 % the workbench points out: *"Please bear in mind: the stamp can cover information on the receipt and make it unreadable."* Higher values remain allowed.
 - **Like ink – text underneath stays readable**: the stamp is laid on the paper like real stamp ink (in the PDF the blend mode "Multiply"). It only tints: white becomes red, black stays black. So even full colour works without covering anything. On coloured areas the stamp becomes darker, as on paper. New templates have "like ink" switched on; you can switch it off per template and when sharing.
 
-Templates that existed before this setting (including the built-in ones) keep their previous appearance: their opacity and "like ink" off. You can switch it on there at any time.
+Built-in and older templates may have "like ink" switched off; you can switch it on there at any time.
 
-### Page numbers and archive number formerly as ticks { #seitenzahlen-und-archivnummer-fruher-als-haken }
+### Page numbers and archive number { #seitenzahlen-und-archivnummer-fruher-als-haken }
 
-There used to be the ticks **Page numbers "Page x of y" as a footer** and **Document's archive number in the footer**. They have been dropped; instead there are the placeholders `{seite}`, `{seiten}` and `{archivnummer}`. If a template had one of the ticks set, Ablago added a line to its text, e.g. "{archivnummer} · Seite {seite} von {seiten}". This line is now in the stamp itself, at its position and in its colour, instead of small at the bottom right – and with **Only the first page** only on page 1. So that nothing changes unnoticed, the workbench shows a notice when opening such a template until you save it or choose **Leave as is**.
+You add page numbers and the archive number with the placeholders `{seite}`, `{seiten}` and `{archivnummer}` in the template's text, e.g. "{archivnummer} · Seite {seite} von {seiten}". The line is part of the stamp itself, at its position and in its colour – and with **Only the first page** only on page 1. If the workbench shows a notice about this line when you open a template, check it and save or choose **Leave as is**.
 
 Users can still change text, position, opacity, pages and "like ink" when sharing; the template is the starting point. A template that a folder type uses can't be deleted – **Used in** says which. The same applies to the template with which the [WebDAV drive](webdav.md#stempel-beim-lesen) stamps when reading.
 

@@ -6,7 +6,7 @@
 
 Für eine kurze Liste von Einträgen mit mehreren Angaben je Eintrag, bei der jede Zeile zu einer Seite führt (Positionen einer Rechnung, verknüpfte Mappen). Kein Sortieren, keine Summen und kein Bearbeiten in der Zeile: Das bleibt der Seite dahinter. Zeilen zum Auswählen bekommen einen [Wahlhaken](bausteine-wahlhaken.md); eine durchsuchbare Liste nimmt die [Suche](bausteine-suche.md).
 
-**Passende Muster im Musterkatalog:** [C8 Ein Link führt woanders hin](musterkatalog.md#c8), [C11 Verknüpfungen als Abschnitte mit Anzahl](musterkatalog.md#c11), [D6 Am Handy](musterkatalog.md#d6).
+**Passende Muster im Musterkatalog:** [C8 Ein Link führt woanders hin](https://help.ablago.app/grundsaetze/musterkatalog/#c8), [C11 Verknüpfungen als Abschnitte mit Anzahl](https://help.ablago.app/grundsaetze/musterkatalog/#c11), [D6 Am Handy](https://help.ablago.app/grundsaetze/musterkatalog/#d6).
 
 ## So bedient man es { #bedienung }
 

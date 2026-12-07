@@ -6,7 +6,7 @@
 
 For several actions on one thing that should not all stand there as buttons – on a row, on a list, in the header of a folder. A single action is a [Button](bausteine-knopf.md); a choice of values is a select in a [Field](bausteine-feld.md) or a [Multiple selection](bausteine-mehrfachauswahl.md). A menu that only starts something new (“+ New” in the header) is a menu of the kind `anlegen`.
 
-**Matching patterns in the pattern catalogue:** [C18 · Position of menus: below if there is room, otherwise above, never over the assistant](musterkatalog.md#c18), [C14 · Kinds of buttons: fixed, the same everywhere](musterkatalog.md#c14), [B4 · Confirmations in Ablago's own dialog](musterkatalog.md#b4), [D6 · On the phone](musterkatalog.md#d6).
+**Matching patterns in the pattern catalogue:** [C18 · Position of menus: below if there is room, otherwise above, never over the assistant](https://help.ablago.app/en/grundsaetze/musterkatalog/#c18), [C14 · Kinds of buttons: fixed, the same everywhere](https://help.ablago.app/en/grundsaetze/musterkatalog/#c14), [B4 · Confirmations in Ablago's own dialog](https://help.ablago.app/en/grundsaetze/musterkatalog/#b4), [D6 · On the phone](https://help.ablago.app/en/grundsaetze/musterkatalog/#d6).
 
 ## How to use it { #bedienung }
 

@@ -1,7 +1,7 @@
 {
   "name": "dms",
   "private": true,
-  "version": "0.349.0",
+  "version": "0.351.0",
   "license": "Apache-2.0",
   "description": "Selbst gehostetes, persönliches Informations- und Dokumentenmanagementsystem",
   "type": "module",
@@ -17,15 +17,15 @@
     "build": "npm run build -w web && npm run build -w server",
     "typecheck": "tsc -p shared; s=$?; tsc -p shared/test; g=$?; npm run typecheck -w server; t=$?; npm run typecheck -w web; w=$?; exit $((s+g+t+w))",
     "test": "npm run test -w server; s=$?; npm run test -w web; w=$?; npm test --prefix shared; g=$?; exit $((s+w+g))",
-    "lint": "eslint --quiet .",
+    "lint": "node .github/werkzeuge/lint.mjs",
     "lint:aufraeumen": "node .github/werkzeuge/bestandslisten-aufraeumen.mjs",
-    "lint:hinweise": "eslint --pass-on-unpruned-suppressions .",
+    "lint:hinweise": "node .github/werkzeuge/lint.mjs --hinweise",
     "lint:abh": "depcruise server/src server/test web/src web/test shared/src shared/test --config .dependency-cruiser.cjs --ignore-known",
     "lint:zaehlen": "node .github/werkzeuge/ausnahmen-zaehlen.mjs",
     "lint:farben": "node .github/werkzeuge/farben-pruefen.mjs",
     "lint:klassen": "node .github/werkzeuge/klassen-pruefen.mjs",
     "lint:tot": "node .github/werkzeuge/knip-pruefen.mjs",
-    "lint:umtragen": "eslint --suppress-all --pass-on-unpruned-suppressions . && eslint --prune-suppressions . && depcruise server/src server/test web/src web/test shared/src shared/test --config .dependency-cruiser.cjs --output-type baseline --output-to .dependency-cruiser-known-violations.json && node .github/werkzeuge/ausnahmen-zaehlen.mjs",
+    "lint:umtragen": "node .github/werkzeuge/lint.mjs --umtragen && depcruise server/src server/test web/src web/test shared/src shared/test --config .dependency-cruiser.cjs --output-type baseline --output-to .dependency-cruiser-known-violations.json && node .github/werkzeuge/ausnahmen-zaehlen.mjs",
     "abhaengigkeitsbild": "node .github/werkzeuge/abhaengigkeitsbild.mjs",
     "format": "prettier --write . --log-level warn && prettier --write . --log-level warn",
     "format:pruefen": "prettier --check . --log-level warn",
@@ -33,18 +33,14 @@
     "rauchtest": "node web/rauchtest/lokal.mjs"
   },
   "devDependencies": {
-    "@eslint-community/eslint-plugin-eslint-comments": "4.8.1",
-    "@eslint/js": "10.0.1",
     "@typescript/native": "npm:typescript@7.0.2",
     "axe-core": "4.14.1",
     "dependency-cruiser": "18.9.0",
-    "eslint": "10.15.0",
-    "eslint-plugin-react-hooks": "7.1.1",
-    "globals": "17.14.0",
-    "knip": "6.48.0",
-    "prettier": "3.10.1",
+    "knip": "6.51.0",
+    "oxlint": "1.96.0",
+    "oxlint-tsgolint": "7.0.2009",
+    "prettier": "3.10.2",
     "tsx": "4.23.15",
-    "typescript": "npm:@typescript/typescript6@6.0.2",
-    "typescript-eslint": "8.74.0"
+    "typescript": "npm:@typescript/typescript6@6.0.2"
   }
 }

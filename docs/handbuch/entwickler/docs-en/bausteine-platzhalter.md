@@ -6,7 +6,7 @@
 
 Below every input that accepts placeholders such as `{titel}`. The placeholders appear with their understandable name, grouped by “General” and folder type.
 
-**Matching patterns in the pattern catalogue:** [D2 · No internal abbreviations](musterkatalog.md#d2), [D5 · Terms from the glossary](musterkatalog.md#d5), [C10 · Same things the same: repeat patterns, do not reinvent them](musterkatalog.md#c10).
+**Matching patterns in the pattern catalogue:** [D2 · No internal abbreviations](https://help.ablago.app/en/grundsaetze/musterkatalog/#d2), [D5 · Terms from the glossary](https://help.ablago.app/en/grundsaetze/musterkatalog/#d5), [C10 · Same things the same: repeat patterns, do not reinvent them](https://help.ablago.app/en/grundsaetze/musterkatalog/#c10).
 
 ## How to use it { #bedienung }
 

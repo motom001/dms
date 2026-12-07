@@ -11,12 +11,13 @@ Du hast ein Papier eingescannt und in Ablago abgelegt. Darf das Original jetzt w
 
 **Behalte das Original, wenn das Papier selbst etwas beweist oder einen Wert hat.** Sonst genügt meist der Scan.
 
-Warum? Im Haushalt ist das eine einfache Abwägung:
+??? info "Mehr dazu"
+    Warum? Im Haushalt ist das eine einfache Abwägung:
 
-- **Aufbewahren kostet fast nichts.** Ein Haushalt sammelt im Jahr ungefähr einen Schuhkarton Papier. Der steht in der Ecke und stört niemanden.
-- **Fehlt das Original, kann das im seltenen Streitfall Nachteile haben** – etwa bei Garantie, Handwerker oder Erbschaft.
+    - **Aufbewahren kostet fast nichts.** Ein Haushalt sammelt im Jahr ungefähr einen Schuhkarton Papier. Der steht in der Ecke und stört niemanden.
+    - **Fehlt das Original, kann das im seltenen Streitfall Nachteile haben** – etwa bei Garantie, Handwerker oder Erbschaft.
 
-Deshalb gilt: **Im Zweifel behalten.** Mit der [Kiste je Jahr](#die-kiste-je-jahr) ist das kein Aufwand.
+    Deshalb gilt: **Im Zweifel behalten.** Mit der [Kiste je Jahr](#die-kiste-je-jahr) ist das kein Aufwand.
 
 ## Original behalten
 
@@ -65,21 +66,23 @@ Was im Original bleiben muss, also Urkunden, Reisepass, notarielle Verträge, Fa
 
 Für Papiere, die du nur eine Zeit lang aufheben musst, brauchst du keinen Ordner. Das sind zum Beispiel Handwerkerrechnungen (zwei Jahre) oder Kaufbelege für die Gewährleistung.
 
-1. Einscannen und in Ablago ablegen.
-2. Das Papier einfach der Reihe nach in eine **Kiste mit der Jahreszahl** legen, zum Beispiel „Kiste 2026“.
-3. Ist die Frist für alles darin vorbei, kommt die Kiste als Ganzes weg. Nach der gesetzlichen Frist dürften Handwerkerrechnungen aus „Kiste 2026“ also Ende 2028 weg; wer der Empfehlung der Archive folgt, wartet bis Ende 2032. Bitte schreddern oder zu einer Aktenvernichtung bringen, denn darin stehen persönliche Daten.
+??? info "Mehr dazu"
+    1. Einscannen und in Ablago ablegen.
+    2. Das Papier einfach der Reihe nach in eine **Kiste mit der Jahreszahl** legen, zum Beispiel „Kiste 2026“.
+    3. Ist die Frist für alles darin vorbei, kommt die Kiste als Ganzes weg. Nach der gesetzlichen Frist dürften Handwerkerrechnungen aus „Kiste 2026“ also Ende 2028 weg; wer der Empfehlung der Archive folgt, wartet bis Ende 2032. Bitte schreddern oder zu einer Aktenvernichtung bringen, denn darin stehen persönliche Daten.
 
-Brauchst du doch einmal ein Original, findest du es in Ablago. Am Datum siehst du, in welcher Kiste es liegt.
+    Brauchst du doch einmal ein Original, findest du es in Ablago. Am Datum siehst du, in welcher Kiste es liegt.
 
 ### Festhalten, wo das Original liegt
 
 Ist das Paket **Basis** installiert (oder hat deine Ablage den Ablageort aus einer älteren Version), gibt es die Ansicht **Ablageorte** (in älteren Ablagen *Ablageort*). Ein Ablageort ist eine kleine Mappe für einen Platz, an dem Papier liegt – und er kann in einem anderen liegen: „zu Hause › Arbeitszimmer Schrank › roter Ordner“, „Kiste 2026“, „Bankschließfach Sparkasse“, „beim Notar“ oder einfach „vernichtet“.
 
-1. In der Ansicht *Ablageorte* mit **+ Neu** einen Ort anlegen: *Name* eintragen und bei *Liegt in* den Ort wählen, in dem er liegt (z. B. der Schrank für den Ordner). Ganz oben bleibt *Liegt in* leer.
-2. In der Mappe, deren Papier du aufhebst, im Feld **Verbleib Originaldokumente** den Ort wählen – sofern das Feld eingerichtet ist.
-3. Zieht der Ordner um, änderst du nur *Liegt in* am Ordner. Alle Mappen darin zeigen danach den neuen Ort.
+??? info "Mehr dazu"
+    1. In der Ansicht *Ablageorte* mit **+ Neu** einen Ort anlegen: *Name* eintragen und bei *Liegt in* den Ort wählen, in dem er liegt (z. B. der Schrank für den Ordner). Ganz oben bleibt *Liegt in* leer.
+    2. In der Mappe, deren Papier du aufhebst, im Feld **Verbleib Originaldokumente** den Ort wählen – sofern das Feld eingerichtet ist.
+    3. Zieht der Ordner um, änderst du nur *Liegt in* am Ordner. Alle Mappen darin zeigen danach den neuen Ort.
 
-Am Ablageort selbst zeigt das Register **Liegt hier**, welche Mappen dort liegen, und **Enthält**, welche Orte darin liegen.
+    Am Ablageort selbst zeigt das Register **Liegt hier**, welche Mappen dort liegen, und **Enthält**, welche Orte darin liegen.
 
 ## Für Selbständige und Unternehmen
 

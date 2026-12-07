@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 410" width="420" height="410" role="img" aria-label="Diagram: taking a photo, dragging into the window, forwarding an email or a scanner bring documents into New post. There Ablago asks: where does it belong? New folder, existing folder or just done." style="font-family:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif">
+<title>How post gets into your folders</title>
+<rect x="0.5" y="0.5" width="419" height="409" rx="14" fill="#ffffff" stroke="#dde2e6"/>
+<text x="24" y="40" font-size="18" fill="#1c2328" font-weight="700">How post gets into your folders</text>
+<rect x="24" y="60" width="182" height="38" rx="9" fill="#eef3f8" stroke="#1f4e79" stroke-opacity=".25"/>
+<text x="42" y="85" font-size="16" text-anchor="middle" fill="#1f4e79">📷</text>
+<text x="58" y="84" font-size="14.5" fill="#1c2328">Take a photo</text>
+<rect x="214" y="60" width="182" height="38" rx="9" fill="#eef3f8" stroke="#1f4e79" stroke-opacity=".25"/>
+<text x="232" y="85" font-size="16" text-anchor="middle" fill="#1f4e79">⤓</text>
+<text x="248" y="84" font-size="14.5" fill="#1c2328">Drag into window</text>
+<rect x="24" y="108" width="182" height="38" rx="9" fill="#eef3f8" stroke="#1f4e79" stroke-opacity=".25"/>
+<text x="42" y="133" font-size="16" text-anchor="middle" fill="#1f4e79">✉</text>
+<text x="58" y="132" font-size="14.5" fill="#1c2328">Forward an email</text>
+<rect x="214" y="108" width="182" height="38" rx="9" fill="#eef3f8" stroke="#1f4e79" stroke-opacity=".25"/>
+<text x="232" y="133" font-size="16" text-anchor="middle" fill="#1f4e79">🖨</text>
+<text x="248" y="132" font-size="14.5" fill="#1c2328">Scanner, folder</text>
+<path d="M210 160 L210 180" stroke="#9aa7b2" stroke-width="2"/><path d="M202 173 L210 185 L218 173" fill="none" stroke="#9aa7b2" stroke-width="2"/>
+<rect x="100" y="190" width="220" height="70" rx="12" fill="#1f4e79"/>
+<text x="210" y="221" font-size="19" fill="#ffffff" font-weight="700" text-anchor="middle">New post</text>
+<text x="210" y="244" font-size="13.5" fill="#dbe6f0" text-anchor="middle">Where does it belong?</text>
+<path d="M210 260 L83 300" stroke="#9aa7b2" stroke-width="2"/>
+<rect x="24" y="300" width="118" height="80" rx="10" fill="#e8f5e9" stroke="#2e7d32" stroke-opacity=".4"/>
+<text x="83" y="333" font-size="14.5" fill="#1c2328" font-weight="700" text-anchor="middle">New folder</text>
+<text x="83" y="356" font-size="12" fill="#5b6670" text-anchor="middle">e.g. invoice</text>
+<path d="M210 260 L209 300" stroke="#9aa7b2" stroke-width="2"/>
+<rect x="150" y="300" width="118" height="80" rx="10" fill="#e8f5e9" stroke="#2e7d32" stroke-opacity=".4"/>
+<text x="209" y="333" font-size="14.5" fill="#1c2328" font-weight="700" text-anchor="middle">Existing</text>
+<text x="209" y="356" font-size="12" fill="#5b6670" text-anchor="middle">e.g. power contract</text>
+<path d="M210 260 L335 300" stroke="#9aa7b2" stroke-width="2"/>
+<rect x="276" y="300" width="118" height="80" rx="10" fill="#e8f5e9" stroke="#2e7d32" stroke-opacity=".4"/>
+<text x="335" y="333" font-size="14.5" fill="#1c2328" font-weight="700" text-anchor="middle">Just done</text>
+<text x="335" y="356" font-size="12" fill="#5b6670" text-anchor="middle">e.g. advertising</text>
+</svg>

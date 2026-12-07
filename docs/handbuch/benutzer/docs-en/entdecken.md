@@ -39,20 +39,22 @@ The tour **Create your own view** never starts by itself. You find it under **Di
 
 Some packages bring their own tours, for example “Contracts at a glance”. They lead you through a task and show the places on a real folder – the first folder of that kind you are allowed to see – or on an empty form, without saving anything. If there is no suitable folder yet, you only see a sentence about what to expect.
 
-Such tours **never start by themselves.** In the **30 days** after installing or updating, Ablago offers them as a tip (“Contracts at a glance – a short tour”); all of them are under **Discover Ablago → Tours**. You only get tours for folders you are allowed to read. If the package brings the texts in your language, you see the tour in your language, otherwise in German.
+??? info "More"
+    Such tours **never start by themselves.** In the **30 days** after installing or updating, Ablago offers them as a tip (“Contracts at a glance – a short tour”); all of them are under **Discover Ablago → Tours**. You only get tours for folders you are allowed to read. If the package brings the texts in your language, you see the tour in your language, otherwise in German.
 
-The tours work with the keyboard: ++tab++ moves between the buttons and stays inside the tour, Enter presses the button. A screen reader reads out, for each step, where the highlighted place is. If “Reduce motion” is switched on on your device, the tour jumps from step to step without a transition.
+    The tours work with the keyboard: ++tab++ moves between the buttons and stays inside the tour, Enter presses the button. A screen reader reads out, for each step, where the highlighted place is. If “Reduce motion” is switched on on your device, the tour jumps from step to step without a transition.
 
 ## The tip of the day { #tipps }
 
 The [assistant](assistent.md#tipps) at the bottom right shows the tip of the day under **Tips** – as a card, for example: “Is there an archive number on a paper? Type it into the search box at the top and press Enter to open exactly that document.”
 
-- **At most one new tip a day.** A small dot on the assistant's button shows it; as soon as you have looked at the tips, the dot is gone. The tip stays the same until the evening. If there are several new things after an update, you see one with “… and 2 more” – not several cards.
-- **Also from packages:** installed packages bring their own tips, such as “New in Contracts 2.1 – …” after an update; they count as “new” for 30 days. You only get tips about folders you are allowed to read.
-- **Show me** takes you to the right place and highlights it briefly – or starts the tour or opens the matching page in this manual, such as [What buttons look like](knoepfe.md). If the place is in a folder, such as “Folder ▾” for the tip about reminders, Ablago opens the most recently changed folder you may read; if there is none yet, you only see a short sentence. **Next tip** moves on.
-- **Only what you can use:** you do not get tips about things you are not allowed to do or that are not set up for you.
+??? info "More"
+    - **At most one new tip a day.** A small dot on the assistant's button shows it; as soon as you have looked at the tips, the dot is gone. The tip stays the same until the evening. If there are several new things after an update, you see one with “… and 2 more” – not several cards.
+    - **Also from packages:** installed packages bring their own tips, such as “New in Contracts 2.1 – …” after an update; they count as “new” for 30 days. You only get tips about folders you are allowed to read.
+    - **Show me** takes you to the right place and highlights it briefly – or starts the tour or opens the matching page in this manual, such as [What buttons look like](knoepfe.md). If the place is in a folder, such as “Folder ▾” for the tip about reminders, Ablago opens the most recently changed folder you may read; if there is none yet, you only see a short sentence. **Next tip** moves on.
+    - **Only what you can use:** you do not get tips about things you are not allowed to do or that are not set up for you.
 
-You can switch the dot for the tip of the day on and off at any time under [My account](profil.md#startseite) → **Appearance → Start page → Tip of the day**.
+    You can switch the dot for the tip of the day on and off at any time under [My account](profil.md#startseite) → **Appearance → Start page → Tip of the day**.
 
 ## The page “Discover Ablago” { #seite }
 
@@ -64,7 +66,7 @@ You reach it via the [assistant](assistent.md#tipps) at the bottom right → **T
 
 ![Discover Ablago](bilder/entdecken.png)
 
-Tips hidden earlier stay listed here, marked *hidden*; **Show again** brings them back into the assistant. Even if you have switched the tip of the day off, you find everything here.
+Hidden tips stay listed here, marked *hidden*; **Show again** brings them back into the assistant. Even if you have switched the tip of the day off, you find everything here.
 
 ## What Ablago remembers
 

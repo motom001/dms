@@ -14,19 +14,20 @@ Whichever way you choose: the letter arrives as **[post](post.md)** and is liste
 
 Open Ablago in your phone's browser and tap **Photograph post** on the home page. The camera opens straight away.
 
-1. Take a photo of the first page.
-2. If the letter has more pages, tap **Another page**.
-3. **Done – save as post**: all pages become one PDF.
+??? info "More"
+    1. Take a photo of the first page.
+    2. If the letter has more pages, tap **Another page**.
+    3. **Done – save as post**: all pages become one PDF.
 
-What this looks like in detail is described under [Capturing post with your phone](post.md#post-erfassen-am-handy).
+    What this looks like in detail is described under [Capturing post with your phone](post.md#post-erfassen-am-handy).
 
-**How to get a readable photo:**
+    **How to get a readable photo:**
 
-- Lay the letter flat on a dark, plain surface, such as a table.
-- Make sure there is bright light from above or from a window, but without shadows from you or the phone.
-- Hold the phone straight above the sheet so that the whole page is in the picture.
+    - Lay the letter flat on a dark, plain surface, such as a table.
+    - Make sure there is bright light from above or from a window, but without shadows from you or the phone.
+    - Hold the phone straight above the sheet so that the whole page is in the picture.
 
-Many phones also have their own scan function that straightens pages and saves them as a PDF, for example in the Files app. You file such a PDF with **+ New → Post – choose file or photo**.
+    Many phones also have their own scan function that straightens pages and saves them as a PDF, for example in the Files app. You file such a PDF with **+ New → Post – choose file or photo**.
 
 ## With a scanner { #mit-einem-scanner }
 
@@ -66,9 +67,10 @@ If the letter is already a PDF or photo on your computer, just drag the file int
 
 Unfortunately that is not possible. A browser may not access a scanner on your computer directly, not even through the usual drivers (TWAIN or WIA). This is why Ablago cannot offer a "Scan now" button.
 
-What works instead:
+??? info "More"
+    What works instead:
 
-- Scan as a PDF with the program that came with your scanner, then drag the file into Ablago.
-- Or let the program save straight into the intake folder if it is connected as a network folder for you.
+    - Scan as a PDF with the program that came with your scanner, then drag the file into Ablago.
+    - Or let the program save straight into the intake folder if it is connected as a network folder for you.
 
-Whether Ablago can address network scanners directly in the future is being looked into in [this idea](https://github.com/motom001/dms/issues/1599).
+    Whether Ablago can address network scanners directly in the future is being looked into in [this idea](https://github.com/motom001/dms/issues/1599).

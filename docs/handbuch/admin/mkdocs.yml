@@ -22,6 +22,8 @@ theme:
   font: false
   features:
     - navigation.sections
+    # Brotkrumen mit Weg zurück zur Übersicht (overrides/partials/path.html)
+    - navigation.path
     - navigation.top
     - navigation.footer
     - search.suggest
@@ -53,6 +55,7 @@ markdown_extensions:
   - tables
   - toc:
       permalink: true
+      title: Auf dieser Seite
   - pymdownx.details
   # Wiederkehrende Hinweise an einer Stelle (#296): docs/handbuch/snippets/
   - pymdownx.snippets:

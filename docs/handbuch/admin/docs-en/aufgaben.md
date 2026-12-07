@@ -69,15 +69,15 @@ Ablago reconciles the cases after every assigning, passing on and completing, an
 
 Instead of sending an email with every new task, Ablago sends an overview **once a day** to everyone who has open tasks – with links to the folders. It contains the folders' titles (no documents) and goes out via the set-up [mail server](installation.md#e-mail-und-adresse); everyone unsubscribes themselves in My account.
 
-There is **no section of its own under Workbench → Tasks** any more – everything is in the automation **Daily summary** (Workbench → [Automations](automatisierungen.md#benachrichtigungen), package **Notifications**):
+You set it up in the automation **Daily summary** (Workbench → [Automations](automatisierungen.md#benachrichtigungen), package **Notifications**):
 
-| Previously under Workbench → Tasks | Now |
+| You want to … | How |
 | --- | --- |
-| Whether it is sent | switch the automation on or off |
-| Default time for everyone without their own | time of the When card *Schedule for every user* (default 7:00, in the time zone of the [region](region.md)) |
-| Notice “state for public holidays” | unchanged under [Workbench → Region](region.md) |
-| **Send now** (to everyone) | **Trying out** in the automation: choose a person's user folder, **Run** – the summary goes to this person straight away (see [Trying out](automatisierungen.md#ausprobieren-verlauf-und-anderungsverlauf)) |
-| Warning “email sending is off” | notice in the [workbench overview](uebersicht.md) and under My account |
+| send it or not | switch the automation on or off |
+| set a time for everyone without their own | time of the When card *Schedule for every user* (default 7:00, in the time zone of the [region](region.md)) |
+| set the state for public holidays | under [Workbench → Region](region.md) |
+| send it to someone right now | **Trying out** in the automation: choose a person's user folder, **Run** – the summary goes to this person straight away (see [Trying out](automatisierungen.md#ausprobieren-verlauf-und-anderungsverlauf)) |
+| see whether email sending is off | notice in the [workbench overview](uebersicht.md) and under My account |
 
 - **Every user** chooses their own time (in 15-minute steps) and the **weekdays** under **My account**; without their own choice, the automation's time and **Monday to Friday** apply. They can also unsubscribe there.
 - The email comes at most once a day, at the earliest at the chosen time. If Ablago was off at that time, it comes after the start on the same day; nothing is caught up on the next day. Whoever is absent or has nothing open gets none.
@@ -88,14 +88,13 @@ There is **no section of its own under Workbench → Tasks** any more – everyt
 
 Whoever marks a folder as a **favourite** gets a notification “Changed” under *To do* when someone else changes it (see user manual, [favourites as a subscription](https://help.ablago.app/benutzer/aktuell/en/ablage/#favoriten-als-abo)). You set who gets this in the automation **Report favourite changes** (Workbench → [Automations](automatisierungen.md#benachrichtigungen), Then card *Report favourite changes*):
 
-| Previously under Workbench → Tasks | Now in the automation |
+| Notification for … | Setting in the automation |
 | --- | --- |
-| Allowed *for everyone* | no role chosen |
-| Allowed *only for certain roles* | **Only to members of these roles** – system role **Member** and the other roles from [user management](benutzer.md) |
-| Allowed *for nobody* | switch the automation off |
-| Switched on for new users | **New users get the notification** |
-| Apply default to everyone | dropped – everyone sets it themselves under My account |
+| everyone | no role chosen |
+| certain roles only | **Only to members of these roles** – system role **Member** and the other roles from [user management](benutzer.md) |
+| nobody | switch the automation off |
+| new users from the start | **New users get the notification** |
+| a fixed default for everyone | doesn't exist – everyone sets it themselves under My account |
 
-- When updating to 0.257, Ablago takes over your previous setting into this card once: *for nobody* switches the automation off; the chosen roles and the default are in the card afterwards.
 - Whoever doesn't belong – or when no automation that is switched on reaches them – doesn't see the switch **Notify about changes** in their favourites list and under My account; under My account there is a notice instead. What they set themselves stays saved. The star itself and highlighting changed folders remain.
 - The same applies to favourites on [access requests](datenschutz.md#auskunft-zustellen): a favourite only gets the task *Access request* when the notification is on for them.
