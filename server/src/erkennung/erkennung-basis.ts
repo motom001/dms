@@ -196,6 +196,7 @@ export abstract class ErkennungBasis {
     const typen = await this.repo().listeTypen();
     const ids = new Set<string>();
     const angaben: EigeneAngaben[] = [];
+    const geburtstage = new Set<string>();
     const btyp = typen.find((x) => x.system === 'benutzer');
     const konten = btyp ? (await this.repo().listeMappen(btyp.id)).slice(0, MAX_EIGENE) : [];
     const kontoNamen = new Set(konten.map((k) => auswahlText(k.werte.name).trim().toLowerCase()).filter((n) => n.includes(' ')));
@@ -207,18 +208,12 @@ export abstract class ErkennungBasis {
       const org = !!merkmalFeld(typ);
       const person = typ.felder.some((f) => artVon(f) === 'nachname') || typ.felder.some((f) => artVon(f) === 'email' && f.typ === 'text');
       if (!org && !person) continue;
-      for (const m of (await this.repo().listeMappen(typ.id)).slice(0, MAX_EIGENE)) {
+      const mappen = (await this.repo().listeMappen(typ.id)).slice(0, MAX_EIGENE);
+      // Geburtstage aller Personen (#1890), nicht nur des Haushalts: Kinder und Eltern haben kein Konto.
+      if (person) for (const g of geburtstageIn(typ, mappen)) geburtstage.add(g);
+      for (const m of mappen) {
         const e = eigeneAngaben(typ, m);
-        const mails = typ.felder
-          .filter((f) => artVon(f) === 'email')
-          .map((f) => auswahlText(m.werte[f.key]).trim().toLowerCase())
-          .filter(Boolean);
-        const istPerson = typ.felder.some((f) => artVon(f) === 'nachname') && e.namen.some((n) => kontoNamen.has(n.toLowerCase()));
-        if (
-          (org && beruflich && istEigeneOrganisation(typ, m.werte as Werte)) ||
-          istPerson ||
-          (!org && mails.some((x) => kontoMails.has(x)))
-        ) {
+        if (istEigen(typ, m, e, { org, beruflich, kontoNamen, kontoMails })) {
           ids.add(m.id);
           angaben.push(e);
         }
@@ -230,7 +225,7 @@ export abstract class ErkennungBasis {
       const n = auswahlText(k.werte.name).trim();
       if (btyp && n.includes(' ')) angaben.push({ mappeId: k.id, typId: btyp.id, namen: [n], ustids: [], ibans: [] });
     }
-    return { ids, angaben };
+    return { ids, angaben, geburtstage };
   }
 
   /** Text, an dem die Erkennung einer Post arbeitet: „von“, Betreff und Nachricht, dann die Volltexte. */
@@ -271,4 +266,28 @@ export abstract class ErkennungBasis {
     // Berechnete Felder (#1034, „nie überschreiben“): kein Vorschlag, egal woher.
     return (f) => f.typ !== 'passwort' && !fest[f.key] && !f.berechnetVon;
   }
+}
+
+/** Geburtstage (ISO) in den Mappen eines Personentyps (#1890): Datumsfelder, deren Kennung oder Bezeichnung „Geburt…“ sagt. */
+function geburtstageIn(typ: Mappentyp, mappen: Mappe[]): string[] {
+  const felder = typ.felder.filter((f) => f.typ === 'datum' && /geburt|birth/i.test(`${f.key} ${f.label}`));
+  return mappen
+    .flatMap((m) => felder.map((f) => m.werte[f.key]))
+    .filter((w): w is string => typeof w === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(w));
+}
+
+/** Ist die Mappe eine eigene (#995, #1043)? Eigene Organisation (nur beruflich) oder Person des Haushalts (Name oder E-Mail eines Kontos). */
+function istEigen(
+  typ: Mappentyp,
+  m: Mappe,
+  e: EigeneAngaben,
+  o: { org: boolean; beruflich: boolean; kontoNamen: Set<string>; kontoMails: Set<string> },
+): boolean {
+  if (o.org && o.beruflich && istEigeneOrganisation(typ, m.werte as Werte)) return true;
+  if (typ.felder.some((f) => artVon(f) === 'nachname') && e.namen.some((n) => o.kontoNamen.has(n.toLowerCase()))) return true;
+  const mails = typ.felder
+    .filter((f) => artVon(f) === 'email')
+    .map((f) => auswahlText(m.werte[f.key]).trim().toLowerCase())
+    .filter(Boolean);
+  return !o.org && mails.some((x) => o.kontoMails.has(x));
 }

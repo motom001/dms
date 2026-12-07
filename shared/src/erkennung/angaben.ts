@@ -200,6 +200,17 @@ function zeileVor(text: string, i: number, max = 200): string {
   return vor.slice(vor.lastIndexOf('\n') + 1);
 }
 
+/**
+ * Bezeichnung zu einem Wert (#1896): der Text davor in seiner Zeile – steht dort nichts mit Buchstaben (der Wert steht
+ * am Zeilenanfang oder nur hinter anderen Zahlen, wie in Tabellen aus der Texterkennung), die Zeile darüber.
+ */
+function bezeichnungVor(text: string, i: number): string {
+  const zeile = zeileVor(text, i);
+  if (/\p{L}/u.test(zeile)) return zeile;
+  const anfang = i - zeile.length - 1;
+  return anfang > 0 ? zeileVor(text, anfang) : zeile;
+}
+
 /** Textstelle um einen Fund: seine Zeile, höchstens 40 Zeichen davor und danach, an Wortgrenzen mit „…“ gekürzt. */
 export const ausschnitt = (text: string, i: number, laenge: number) => {
   // Zeilenanfang und -ende nur im Umkreis suchen (siehe zeileVor); liegen sie weiter weg, wird ohnehin gekürzt.
@@ -273,8 +284,11 @@ function ausVcard(text: string, a: Angaben): boolean {
   return true;
 }
 
-/** Alle Angaben, die die Muster in einem Text finden. Reine Funktion, keine Rechenzeit der Rede wert. */
-export function findeAngaben(roh: string): Angaben {
+/**
+ * Alle Angaben, die die Muster in einem Text finden. Reine Funktion, keine Rechenzeit der Rede wert. `keineDaten`
+ * (#1890): Daten, die nie das Datum des Schreibens sind – Geburtstage angelegter Personen.
+ */
+export function findeAngaben(roh: string, opt: { keineDaten?: ReadonlySet<string> } = {}): Angaben {
   const text = (roh ?? '').replace(/\r/g, '').replace(/ /g, ' ').slice(0, 200_000);
   const a: Angaben = {
     emails: [],
@@ -338,15 +352,26 @@ export function findeAngaben(roh: string): Angaben {
   }
   // Nummern mit Beschriftung: „Kundennummer: 100-4711“, „Rechnungs-Nr. R-2026-0042“, „Vertragsnr 55 12 34“.
   const NUMMERN =
-    /\b((?:Kunden|Vertrags|Rechnungs|Versicherungs|Mitglieds|Policen|Konto|Bestell|Auftrags|Z[äa]hler|Steuer|Akten|Versicherten|Patienten|Beitrags|Mandats|Referenz|Buchungs|Belegs?|Objekt|Mieter|Darlehens|Vorgangs|Schadens?|Lieferschein)[- ]?(?:nummer|nr\.?)|Kd\.?[- ]?Nr\.?|Rg\.?[- ]?Nr\.?|Re\.?[- ]?Nr\.?|Kassenzeichen|Aktenzeichen|Az\.|Unser Zeichen|Ihr Zeichen)\s*[:.]?\s*([A-Z0-9][A-Z0-9\-/.]*(?: [0-9][0-9\-/.]*){0,3})/gi;
+    /\b((?:Kunden|Vertrags|Rechnungs?|Versicherungs|Mitglieds|Policen|Konto|Bestell|Auftrags|Z[äa]hler|Steuer|Akten|Versicherten|Patienten|Beitrags|Mandats|Referenz|Buchungs|Belegs?|Objekt|Mieter|Darlehens|Vorgangs|Schadens?|Lieferschein)[- ]?(?:nummer|nr\.?)|Kd\.?[- ]?Nr\.?|Rg\.?[- ]?Nr\.?|Re\.?[- ]?Nr\.?|Kassenzeichen|Aktenzeichen|Az\.|Unser Zeichen|Ihr Zeichen)\s*[:.]?\s*([A-Z0-9][A-Z0-9\-/.]*(?: [0-9][0-9\-/.]*){0,3})/gi;
+  const spalten: RegExpExecArray[] = [];
   for (const m of text.matchAll(NUMMERN)) {
     const w = m[2].replace(/[.\-/]+$/, '').trim();
-    if (!/\d/.test(w) || w.length < 3 || w.length > 40) continue;
+    if (!/\d/.test(w) || w.length < 3 || w.length > 40) {
+      spalten.push(m as RegExpExecArray);
+      continue;
+    }
     const label = beschriftung(m[1]);
     if (!doppelt(a.nummern, `${label}\u0000${w}`, true))
       a.nummern.push({ label, wert: w, sicherheit: 'hoch', fundstelle: ausschnitt(text, m.index!, m[0].length) });
   }
-  a.datum = findeDatum(text);
+  // Tabellenkopf (#1895): „Rechnungsnummer   Rechnungsdatum“ und die Nummer in der Zeile darunter, in derselben Spalte.
+  for (const m of spalten) {
+    const n = nummerDarunter(text, m.index!);
+    const label = beschriftung(m[1]);
+    if (n && !doppelt(a.nummern, `${label}\u0000${n.wert}`, true))
+      a.nummern.push({ label, wert: n.wert, sicherheit: 'mittel', fundstelle: ausschnitt(text, n.i, n.wert.length) });
+  }
+  a.datum = findeDatum(text, opt.keineDaten);
   a.betrag = findeBetrag(text);
   const zeilen = text
     .split('\n')
@@ -358,12 +383,33 @@ export function findeAngaben(roh: string): Angaben {
   return a;
 }
 
+/**
+ * Nummer in der Zeile unter einer Beschriftung an Stelle `i`, in derselben Spalte (höchstens 3 Zeichen versetzt): mit
+ * Ziffer, 3 bis 40 Zeichen, kein Datum und kein Betrag.
+ */
+function nummerDarunter(text: string, i: number): { wert: string; i: number } | null {
+  const anfang = text.lastIndexOf('\n', i - 1) + 1;
+  const naechste = text.indexOf('\n', i);
+  if (naechste < 0) return null;
+  const ende = text.indexOf('\n', naechste + 1);
+  const zeile = text.slice(naechste + 1, ende < 0 ? text.length : ende);
+  const spalte = i - anfang;
+  for (const t of zeile.matchAll(/\S+/g)) {
+    if (Math.abs(t.index - spalte) > 3) continue;
+    const w = t[0].replace(/[.,;:\-/]+$/, '');
+    if (!/\d/.test(w) || w.length < 3 || w.length > 40 || alleDaten(w)[0]?.i === 0 || /^\d+,\d{2}$/.test(w)) return null;
+    return { wert: w, i: naechste + 1 + t.index };
+  }
+  return null;
+}
+
 /** Einheitliche Beschriftung einer Nummer, z. B. „Kd.-Nr.“ → „Kundennummer“, „Rechnungs-Nr.“ → „Rechnungsnummer“. */
 function beschriftung(roh: string): string {
   const r = roh.trim().replace(/\s+/g, ' ');
   const k = klein(r).replace(/[^a-z]/g, '');
   if (/^kd/.test(k)) return 'Kundennummer';
-  if (/^(rg|re)nr/.test(k)) return 'Rechnungsnummer';
+  // „Rechnung Nr.“ (#1895) wie „Rechnungs-Nr.“ – sonst fände das Feld „Rechnungsnummer“ die Nummer nicht.
+  if (/^(rg|re|rechnungs?)nr/.test(k) || /^rechnungs?nummer$/.test(k)) return 'Rechnungsnummer';
   if (k === 'az' || k.startsWith('aktenzeichen')) return 'Aktenzeichen';
   if (k.startsWith('kassenzeichen')) return 'Kassenzeichen';
   if (k.startsWith('unserzeichen') || k.startsWith('ihrzeichen')) return r;
@@ -390,19 +436,42 @@ export function alleDaten(text: string): Array<{ wert: string; i: number; laenge
   return erg;
 }
 
-function findeDatum(text: string): Fund | null {
+/**
+ * Wörter direkt vor einem Datum, die es als Datum des Schreibens ausweisen. „Datum“ nur als eigenes Wort oder in einer
+ * Zusammensetzung, die das Schreiben meint – nie „Geburtsdatum“, „Leistungsdatum“ oder „Lieferdatum“ (#1890).
+ */
+const DATUM_DES_SCHREIBENS =
+  /(?:(?<![\p{L}])(?:Datum|Date)|Rechnungsdatum|Briefdatum|Belegdatum|Ausstellungsdatum|Bescheiddatum|(?:Rechnung|Schreiben|Brief|Bescheid|Mahnung|Gutschrift|Beitragsrechnung|Zahlungserinnerung)\s+vom)\s*[:.]?\s*$/iu;
+/**
+ * Wörter direkt vor einem Datum, das nie das Datum des Schreibens ist (#1890): Geburtsdatum („geb.“, „Geburtsdatum:“,
+ * „Geb.-Datum“) und Termine einer Behandlung oder Leistung („an folgenden Terminen:“, „Behandlungstage:“).
+ */
+const NIE_DATUM_DES_SCHREIBENS =
+  /(?:(?<![\p{L}])geb(?:oren|\.|urtsdatum|urtstag|\.?-?\s?datum|\.?\s?am)|Termin(?:e|en)?|Behandlungs(?:tage?|termine?|datum)|Leistungsdatum|Leistungstage?)\s*[:.]?\s*(?:am\s*)?$/iu;
+/** Ein Datum, dem direkt ein anderes Datum mit Komma, „;“ oder „und“ vorausgeht, steht in einer Aufzählung (#1890). */
+const IN_AUFZAEHLUNG = /\d{1,2}\.\s?\d{1,2}\.\s?(?:\d{4}|\d{2})\s*(?:[,;]|und|sowie)\s*$/i;
+
+/**
+ * Datum des Schreibens: beschriftet („Datum:“, „Rechnung vom“), in der Ortszeile („Dresden, 12.03.2026“) oder das erste
+ * im Kopf. `nie` (#1890): Daten, die es sicher nicht sind – etwa Geburtstage angelegter Personen.
+ */
+function findeDatum(text: string, nie?: ReadonlySet<string>): Fund | null {
   const kandidaten: Array<{ wert: string; punkte: number; i: number; laenge: number }> = [];
   for (const { wert: iso, i, laenge } of alleDaten(text)) {
+    if (nie?.has(iso)) continue;
     const vorher = text.slice(Math.max(0, i - 40), i);
+    // Geburtsdatum oder Termin – auch, wenn eine Zeile darüber „Datum“ steht: nie das Datum des Schreibens.
+    if (NIE_DATUM_DES_SCHREIBENS.test(vorher)) continue;
     const zeile = zeileVor(text, i);
     let punkte = 1 - i / Math.max(1, text.length);
-    if (/(Datum|Date|Rechnungsdatum|Briefdatum)\s*[:.]?\s*$/i.test(vorher)) punkte += 3;
+    if (DATUM_DES_SCHREIBENS.test(vorher)) punkte += 3;
     else if (/^[A-ZÄÖÜ][\wäöüß. \-()]{1,40},\s*(den)?$/.test(zeile.trim())) punkte += 3;
     else if (/\bden\s*$/i.test(vorher)) punkte += 1.5;
-    if (
-      /(geb(oren|\.)|f[äa]llig|zahlbar|bis( zum)?|ab( dem)?|vom|zum|per|seit|Zeitraum|Leistungszeitraum|Lieferdatum|g[üu]ltig)\s*[:.]?\s*$/i.test(
+    else if (
+      /(f[äa]llig|zahlbar|bis( zum)?|ab( dem)?|vom|zum|per|seit|Zeitraum|Leistungszeitraum|Lieferdatum|g[üu]ltig)\s*[:.]?\s*$/i.test(
         vorher,
-      )
+      ) ||
+      IN_AUFZAEHLUNG.test(vorher)
     )
       punkte -= 2;
     kandidaten.push({ wert: iso, punkte, i: i, laenge: laenge });
@@ -449,8 +518,9 @@ function findeBetrag(text: string): Fund<Betrag> | null {
     if (zahl == null || Math.abs(zahl) < 0.01 || Math.abs(zahl) > 10_000_000) continue;
     const zeichen = m[1] ?? m[3];
     const waehrung = !zeichen || /€|EUR|Euro/i.test(zeichen) ? 'EUR' : zeichen === '$' ? 'USD' : zeichen.toUpperCase();
-    const zeile = zeileVor(text, m.index!);
-    let punkte = zeichen ? 1 : 0;
+    const zeile = bezeichnungVor(text, m.index!);
+    // Währung nur in der Bezeichnung („Betrag in EUR“, „zu zahlender Betrag in Euro“, #1896) zählt wie ein Zeichen.
+    let punkte = zeichen || /(?<![\p{L}])(?:EUR|Euro)(?![\p{L}])|€/iu.test(zeile) ? 1 : 0;
     for (const [re, p] of STUFEN)
       if (re.test(zeile)) {
         punkte += p;

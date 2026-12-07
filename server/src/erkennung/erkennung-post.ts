@@ -12,12 +12,13 @@ export abstract class ErkennungPost extends ErkennungAbgleich {
     if (!post) return null;
     const start = Date.now();
     const { text, dokumente } = await this.postText(post);
-    const angaben = findeAngaben(text);
-    const { typen, mappen } = await this.vergleich();
-    const typVon = new Map(typen.map((t) => [t.id, t]));
     // Eigene Organisation (#995) und Haushalt (#1043): nie Absender, auch nicht über „gefunden“ (auch wenn sie im
     // Anschriftfeld stehen). Stehen sie in der Absenderzeile, ist die Post wohl ausgehend – nur als Hinweis.
     const eigen = await this.eigeneLage();
+    // Geburtstage angelegter Personen sind nie das Datum des Schreibens (#1890).
+    const angaben = findeAngaben(text, { keineDaten: eigen.geburtstage });
+    const { typen, mappen } = await this.vergleich();
+    const typVon = new Map(typen.map((t) => [t.id, t]));
     const treffer = findeMappen(text, typen, mappen).filter((x) => !eigen.ids.has(x.mappeId));
     const aus = eigenerAussteller(ausstellerAus(angaben), eigen.angaben);
     const absender = treffer.filter((x) => istAbsenderTyp(typVon.get(x.typId)!)).slice(0, MAX_ABSENDER);

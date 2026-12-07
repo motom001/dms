@@ -4,6 +4,7 @@ import {
   datumNeben,
   feldWoerter,
   feldWorteFuerEinheit,
+  nurMitBezeichnung,
   type Gelesen,
   liesBetragAmAnfang,
   liesDatumAmAnfang,
@@ -394,7 +395,8 @@ function vorschlagDatum(f: Feld, l: VorschlagLauf) {
   const { a, text } = l;
   if (nurMonat(f)) return vorschlagMonat(f, l);
   // Neben der eigenen Bezeichnung („Fällig am“, „zahlbar bis“); ist es das Briefdatum, mit dessen Sicherheit.
-  const nah = datumNeben(text, feldWoerter(f, l.gruppen));
+  // Frist in Tagen („innerhalb von 28 Tagen“, #1894) ab dem Datum des Schreibens – nicht für das Feld, das es selbst bekommt.
+  const nah = datumNeben(text, feldWoerter(f, l.gruppen), l.erstes.get('datum') === f.key ? undefined : a.datum?.wert);
   if (nah) return l.setze(f, nah.wert, nah.wert === a.datum?.wert ? a.datum : nah);
   if (!a.datum) return;
   // Zwei Felder eines Paars (#1646) nicht mit demselben Wert aus einer Fundstelle, in der zwei Daten stehen.
@@ -403,6 +405,9 @@ function vorschlagDatum(f: Feld, l: VorschlagLauf) {
   if (andere?.wert === a.datum.wert && andere.fundstelle === a.datum.fundstelle && datenIn(a.datum.fundstelle) >= 2) return;
   // Zeitraum, den Ablago nicht als Paar lesen konnte (#1669): lieber leer als das Ende in „Von“.
   if (p && !andere && ungeklaerterZeitraum(a.datum.fundstelle)) return;
+  // Ohne Angabe ist eine Rechnung sofort fällig (#1894) – „Fällig am“ bekommt das Datum des Schreibens wie andere
+  // weitere Felder unsicher. Nie aber „Zahlungseingang am“, „Bezahlt am“ oder „Skonto bis“: Das sagt nur ihre Bezeichnung.
+  if (l.erstes.get('datum') !== f.key && nurMitBezeichnung(feldWoerter(f, l.gruppen))) return;
   l.setze(f, a.datum.wert, l.erstes.get('datum') === f.key ? a.datum : { ...a.datum, sicherheit: 'niedrig' });
 }
 
@@ -462,17 +467,25 @@ function vorschlagBriefkopf(f: Feld, art: (typeof BRIEFKOPF_ARTEN)[number], l: V
   }
 }
 
+/** Worte einer Zahlungsaufforderung um eine Nummer (#1895): Dort steht der Verwendungszweck. */
+const ZAHLUNGSAUFFORDERUNG = /(?<![\p{L}])(?:überweis\p{L}*|unter Angabe|Verwendungszweck|Zahlungsreferenz)(?![\p{L}])/iu;
+
 /** Nummer mit passender Beschriftung: Feld „Kundennummer“ ↔ gefunden „Kundennummer“; „Rechnungs-Nr.“ ↔ „Rechnungsnummer“. */
 function vorschlagNummer(f: Feld, l: VorschlagLauf) {
   const stamm = (s: string) =>
     klein(s)
       .replace(/[^a-z]/g, '')
       .replace(/(nummer|nr)$/, '');
+  const beschriftet = l.a.nummern.filter((x) => {
+    const s = stamm(x.label);
+    return !!s && (s === stamm(f.label) || s === stamm(f.key));
+  });
+  // Nummer aus der Zahlungsaufforderung („Bitte überweisen Sie … unter Angabe der Rechnungsnummer …“, #1895) ist der
+  // Verwendungszweck: Sie zählt nur, wenn die Nummer sonst nirgends beschriftet steht – und dann nur unsicher.
+  const zahlung = beschriftet.filter((x) => ZAHLUNGSAUFFORDERUNG.test(x.fundstelle));
   const n =
-    l.a.nummern.find((x) => {
-      const s = stamm(x.label);
-      return !!s && (s === stamm(f.label) || s === stamm(f.key));
-    }) ??
+    beschriftet.find((x) => !zahlung.includes(x)) ??
+    (zahlung[0] ? { ...zahlung[0], sicherheit: 'niedrig' as const } : undefined) ??
     // Ohne feste Beschriftung (#1657): direkt hinter dem Wort des Felds („Rechnung R-2026-1120“); heißt das Feld nur
     // „Nummer“, hinter dem Namen des Typs (#1693: „Kontoauszug 1/2021“).
     nummerHinterWort(l.text, nummernWoerter(f, l.gruppen)) ??
@@ -520,6 +533,12 @@ function imBedingtenSatz(text: string, i: number): boolean {
   return BEDINGT.test(satz) || BEDINGT.test(zeile);
 }
 
+/** Verneint (#1893): „Bitte nicht überweisen“, „keine Lastschrift“ – direkt davor „nicht“ oder „kein…“. */
+/** Einheit hinter einer Zahl („1,0 bar“ Druck, #1893): keine Option. */
+const nachZahl = (text: string, i: number) => /\d[ \t]?$/.test(text.slice(Math.max(0, i - 2), i));
+const verneint = (text: string, i: number) =>
+  /(?<![\p{L}])(?:nicht|kein(?:e|en|er)?)[ \t]+(?:per[ \t]+|mehr[ \t]+)?$/iu.test(text.slice(Math.max(0, i - 20), i));
+
 /**
  * Auswahl (#728, #1714): Kommen mehrere Optionen im Text vor, gewinnt die früheste Stelle – nicht die Reihenfolge der
  * Liste. Die Seiten stehen im Volltext hintereinander, so schlägt Seite 1 jede spätere. Gleiche Stelle: der längere
@@ -527,10 +546,17 @@ function imBedingtenSatz(text: string, i: number): boolean {
  */
 function vorschlagAuswahl(f: Feld, l: VorschlagLauf) {
   const { text } = l;
+  // Eine Option, die heißt wie der Typ („Bezahlt per: Rechnung“ an einer Rechnung, #1893), steht auf jedem Beleg –
+  // ihr Name allein sagt nichts. Sie zählt nur über ihre Erkennungswörter aus dem Paket („auf Rechnung“).
+  const typName = l.typName ? klein(l.typName) : null;
+  const eigene = (o: string) => new Set((f.erkennung?.woerter?.jeOption?.[o] ?? []).map(klein));
   let best: { wert: string; i: number; laenge: number } | undefined;
   for (const o of f.optionen ?? [])
     for (const x of optionsTexte(f, o)) {
-      const m = [...text.matchAll(wortMuster(x, 'gi'))].find((y) => !imBedingtenSatz(text, y.index));
+      if (typName && klein(x) === typName && !eigene(o).has(typName)) continue;
+      const m = [...text.matchAll(wortMuster(x, 'gi'))].find(
+        (y) => !imBedingtenSatz(text, y.index) && !verneint(text, y.index) && !nachZahl(text, y.index),
+      );
       if (m && (!best || m.index < best.i || (m.index === best.i && x.length > best.laenge)))
         best = { wert: o, i: m.index, laenge: x.length };
     }

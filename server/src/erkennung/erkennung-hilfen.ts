@@ -170,6 +170,8 @@ export interface EigeneLage {
   ids: Set<string>;
   /** Je eigene Mappe (und je Benutzer) Namen, USt-Id und IBAN – woran sie als Aussteller zu erkennen ist. */
   angaben: EigeneAngaben[];
+  /** Geburtstage angelegter Personen (#1890, ISO): nie das Datum eines Schreibens. */
+  geburtstage: Set<string>;
 }
 /** Aussteller eines Belegs: die Absenderzeile, bei einer E-Rechnung der Verkäufer. */
 export function ausstellerAus(a: Angaben, er?: ERechnung | null): Aussteller | null {

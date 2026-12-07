@@ -714,3 +714,90 @@ Gesamtbetrag 1.190,00 €`;
     assert.equal(r.vorschlaege.rechnungsnummer.wert, 'R-2026-0815');
   });
 });
+
+/* ---------- Durchsicht liegengebliebener Post (#1890, #1891, #1892) ---------- */
+
+describe('Rechnungen aus „Neue Post“: Empfänger, Konto, Geburtstag (#1890–#1892)', () => {
+  const IBAN_AUSSTELLER = 'DE89 3704 0044 0532 0130 00';
+  const IBAN_LENA = 'DE02 1203 0000 0000 2020 51';
+  const KOPF = `Gartenbau Beispiel GmbH · Am Wasserturm 3 · 01067 Musterstadt
+Lena Muster
+Lindenweg 4
+01069 Musterstadt
+Rechnung
+Rechnungsdatum 05.11.2026
+Gesamtbetrag 261,80 €
+USt-IdNr. DE123456789`;
+
+  /** Konto (Finanzen) mit IBAN und eine Rechnung mit „Konto“ zum Ausfüllen. */
+  async function mitKonto(x: Awaited<ReturnType<typeof aufbau>>) {
+    const konto = await x.d.mappentypen.legeTypAn({
+      name: 'Konto',
+      felder: [feld('bank', 'Bank', 'text'), feld('iban', 'IBAN', 'text', { erkennung: { art: 'iban' }, wiederfinden: true })],
+      register: [{ key: 'allgemein', name: 'Allgemein', art: 'felder' }],
+    });
+    const rechnung = await x.d.mappentypen.legeTypAn({
+      name: 'Beleg mit Konto',
+      felder: [
+        feld('von', 'Rechnungssteller', 'referenz', { zielTypen: [x.org.id, x.person.id], erkennung: { art: 'verweis' } }),
+        feld('konto', 'Konto', 'referenz', { zielTypen: [konto.id], erkennung: { art: 'verweis' } }),
+        feld('datum', 'Rechnungsdatum', 'datum', { erkennung: { art: 'datum' } }),
+      ],
+      register: [{ key: 'beleg', name: 'Beleg', art: 'felder' }],
+    });
+    return { konto, rechnung };
+  }
+
+  it('Abgleich: „an“ bekommt nie den Aussteller, den „von“ über dieselben Fundstellen findet (#1891)', async () => {
+    const x = await aufbau();
+    const a = await x.d.erkennung.abgleich(KOPF, x.rechnung.id, await x.z());
+    assert.ok(
+      a.verweise.von?.some((t) => t.mappeId === x.garten.id),
+      'von: der Aussteller',
+    );
+    assert.equal(a.verweise.an, undefined, '„an“ bleibt leer');
+  });
+
+  it('„Konto neu anlegen“ nie mit der IBAN des Ausstellers – nur mit einer IBAN, die der Brief als die des Lesers nennt (#1892)', async () => {
+    const x = await aufbau();
+    const { rechnung } = await mitKonto(x);
+    const zahlung = `${KOPF}\nBitte überweisen Sie den Betrag auf unser Konto IBAN ${IBAN_AUSSTELLER}.`;
+    const r = await x.d.erkennung.fuerTyp(rechnung.id, { text: zahlung }, await x.z());
+    assert.equal(r.vorschlaege.von?.wert, x.garten.id);
+    assert.equal(r.neu.konto, undefined, 'die IBAN des Ausstellers ist kein eigenes Konto');
+    const abbuchung = `${KOPF}\nDer Betrag wird von Ihrem Konto IBAN ${IBAN_LENA} abgebucht.`;
+    const s = await x.d.erkennung.fuerTyp(rechnung.id, { text: abbuchung }, await x.z());
+    assert.equal(s.neu.konto?.werte.iban, IBAN_LENA);
+  });
+
+  it('eine IBAN, die schon zu einer anderen Mappe gehört, wird nie ein neues Konto (#1892)', async () => {
+    const x = await aufbau();
+    const { rechnung } = await mitKonto(x);
+    const firma = await x.d.mappentypen.legeTypAn({
+      name: 'Firma',
+      felder: [feld('name', 'Name', 'text', { erkennung: { art: 'name' } }), feld('iban', 'IBAN', 'text', { erkennung: { art: 'iban' } })],
+      register: [{ key: 'allgemein', name: 'Allgemein', art: 'felder' }],
+    });
+    await x.d.mappen.legeMappeAn({ typId: firma.id, werte: { name: 'Gartenbau Beispiel GmbH', iban: IBAN_AUSSTELLER } }, x.lena.id);
+    const text = `${KOPF}\nIhre IBAN für die Erstattung: ${IBAN_AUSSTELLER}`;
+    const r = await x.d.erkennung.fuerTyp(rechnung.id, { text }, await x.z());
+    assert.equal(r.neu.konto, undefined);
+  });
+
+  it('Geburtstag einer angelegten Person ist nie das Rechnungsdatum – auch ohne „geb.“ (#1890)', async () => {
+    const x = await aufbau();
+    const leute = await x.d.mappentypen.legeTypAn({
+      name: 'Angehörige',
+      felder: [
+        feld('vorname', 'Vorname', 'text'),
+        feld('nachname', 'Nachname', 'text', { erkennung: { art: 'nachname' } }),
+        feld('geburtstag', 'Geburtstag', 'datum'),
+      ],
+      register: [{ key: 'allgemein', name: 'Allgemein', art: 'felder' }],
+    });
+    await x.d.mappen.legeMappeAn({ typId: leute.id, werte: { vorname: 'Mia', nachname: 'Muster', geburtstag: '2016-03-12' } }, x.lena.id);
+    const text = `Beispiel Versicherung AG\nIhre Daten\nMia Muster 12.03.2016\nBeitragsrechnung\nErstellt 05.01.2026\nGesamtbetrag 240,00 €`;
+    const r = await x.d.erkennung.fuerTyp(x.rechnung.id, { text }, await x.z());
+    assert.equal(r.vorschlaege.datum?.wert, '2026-01-05');
+  });
+});

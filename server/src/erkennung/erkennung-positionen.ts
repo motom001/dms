@@ -263,6 +263,14 @@ export abstract class ErkennungPositionen extends ErkennungBasis {
     // Eigene Organisation und Haushalt (#1043): nie als „von“ vorgeschlagen, nie „gehört dazu“; als Beleg für einen
     // Mappentyp zählen sie auch nicht (sie stehen auf fast jedem Dokument) – `eigene` nennt sie für die Klassifizierung.
     const eigen = await this.eigeneLage();
+    // „an“ (#1891, wie #1485): Der Abgleich kennt die Richtung nicht und fände dort dieselben Mappen mit denselben
+    // Fundstellen wie in „von“ – den Aussteller. Bei eingehenden Belegen bleibt „an“ leer („leer heißt wir“), bei
+    // ausgehenden schlägt es die Erkennung selbst vor. Darum nie ein Treffer, der auch „von“ ist, und nie eine eigene Mappe.
+    if (erg.verweise.an) {
+      const von = new Set((erg.verweise.von ?? []).map((x) => x.mappeId));
+      erg.verweise.an = erg.verweise.an.filter((x) => !von.has(x.mappeId) && !eigen.ids.has(x.mappeId));
+      if (!erg.verweise.an.length) delete erg.verweise.an;
+    }
     if (erg.verweise.von) {
       erg.verweise.von = erg.verweise.von.filter((x) => !eigen.ids.has(x.mappeId));
       if (!erg.verweise.von.length) delete erg.verweise.von;

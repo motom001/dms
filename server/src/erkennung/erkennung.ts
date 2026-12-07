@@ -260,7 +260,9 @@ export class Erkennung extends ErkennungPost {
     if (er && !teile.length) teile.push(erechnungText(er));
     const text = teile.join('\n\n').slice(0, TEXT_MAX);
     const erlaubt = this.erlaubteFelder(typ, mappe);
-    const angaben = findeAngaben(text);
+    // Eigene Organisation und Haushalt (#995, #1043), dazu die Geburtstage angelegter Personen (#1890).
+    const eigen = await this.eigeneLage();
+    const angaben = findeAngaben(text, { keineDaten: eigen.geburtstage });
     // Erkennung per Paket (#511), wenn gewählt; sonst bzw. wenn das Paket nicht antwortet: eingebaut.
     const dokIds = await this.ohneAnlagen(
       (Array.isArray(e.dokumente) ? e.dokumente : []).filter((x): x is string => typeof x === 'string').slice(0, 10),
@@ -318,7 +320,6 @@ export class Erkennung extends ErkennungPost {
     const bezuege: Record<string, MappenBezug> = {};
     const neu: TypVorschlaege['neu'] = {};
     // Eigene Organisation und Haushalt (#995, #1043): nie „von“; stehen sie als Aussteller drin, ist der Beleg wohl ausgehend.
-    const eigen = await this.eigeneLage();
     const aussteller = eigenerAussteller(ausstellerAus(angaben, er), eigen.angaben);
     const felder = fuellfelder(typ).map((x) => x.feld);
     // Ausgehend: „an“ bekommt die Gegenseite, auch wenn das Feld nicht für die Erkennung markiert ist.

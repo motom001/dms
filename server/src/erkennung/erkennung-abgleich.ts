@@ -18,16 +18,38 @@ import {
   findeWort,
   istAuswahlliste,
   woerterVon,
+  artVon,
 } from '../../../shared/src/erkennung';
 import type { Zugriff } from '../kern';
-import { type EigeneLage, type TypVorschlaege, TEXT_MAX, type ErkennungAntwort } from './erkennung-hilfen';
+import { type EigeneLage, type TypVorschlaege, TEXT_MAX, type ErkennungAntwort, MAX_EIGENE } from './erkennung-hilfen';
 import { t } from '../sprache/sprache';
 import { Fachfehler } from '../grundlagen/fehler';
 import { ohneErkennung } from '../../../shared/src/anlagen';
 import { istXmlDatei } from './erechnung';
 import { erechnungText } from '../../../shared/src/erechnung';
 
+/** Worte um eine IBAN, die sie als die des Lesers ausweisen (#1892): „von Ihrem Konto“, „Ihre IBAN“, „Kontoinhaber“. */
+const EIGENES_KONTO = /(?<![\p{L}])(?:Ihr(?:e|em|er|es)?[ \t]+(?:Konto|IBAN|Bankverbindung)|Kontoinhaber(?:in)?)(?![\p{L}])/iu;
+
 export abstract class ErkennungAbgleich extends ErkennungPositionen {
+  /**
+   * IBANs, die schon zu einer Mappe gehören (#1892) – außer zu Mappen des Typs `zielTyp` und zu eigenen Mappen
+   * (Organisation, Haushalt): etwa die IBAN einer Organisation, über die der Aussteller erkannt wurde. Mit Systemrechten,
+   * liefert nur IBANs zum Vergleich.
+   */
+  protected async fremdeIbans(zielTyp: string, eigen: EigeneLage): Promise<Set<string>> {
+    const erg = new Set<string>();
+    for (const typ of await this.repo().listeTypen()) {
+      if (typ.system || typ.id === zielTyp) continue;
+      const felder = typ.felder.filter((f) => (f.typ === 'text' || f.typ === 'langtext') && artVon(f) === 'iban');
+      if (!felder.length) continue;
+      const mappen = (await this.repo().listeMappen(typ.id)).slice(0, MAX_EIGENE).filter((m) => !eigen.ids.has(m.id));
+      for (const w of mappen.flatMap((m) => felder.flatMap((f) => [m.werte[f.key]].flat())))
+        if (typeof w === 'string' && w.trim()) erg.add(w.replace(/\s/g, '').toUpperCase());
+    }
+    return erg;
+  }
+
   /**
    * Verweisfeld auf eine Auswahlliste (#1689): der Eintrag, dessen Name oder Erkennungswort als ganzes Wort im Text steht –
    * nur lesbare Einträge, Sicherheit mittel. Passen zwei verschiedene Einträge, bleibt das Feld leer. Nie „neu anlegen“:
@@ -175,6 +197,23 @@ export abstract class ErkennungAbgleich extends ErkennungPositionen {
         .filter(([k, v]) => typeof v.wert === 'string' && ziel.felder.some((x) => x.key === k && x.typ !== 'referenz'))
         .map(([k, v]) => [k, v.wert as string]),
     );
+    // IBAN (#1892): Eine IBAN gehört entweder dem Leser („von Ihrem Konto“, „Ihre IBAN“) oder der Gegenseite – fast immer
+    // dem Aussteller („auf unser Konto“). Ein neues Konto (Typ ohne Namen) nur mit einer IBAN des Lesers, die noch zu
+    // keiner anderen Mappe gehört; eine neue Organisation oder Person nie mit der IBAN des Lesers. Bleibt dann nichts
+    // übrig, lieber kein Vorschlag als das Konto des Ausstellers.
+    const ibanFelder = ziel.felder.filter((x) => artVon(x) === 'iban' && x.key in werte);
+    if (ibanFelder.length) {
+      const konto = !ziel.felder.some((x) => ['name', 'vorname', 'nachname'].includes(artVon(x) ?? ''));
+      const fremd = konto ? await this.fremdeIbans(ziel.id, ctx.eigen) : new Set<string>();
+      const norm = (x: string) => x.replace(/\s/g, '').toUpperCase();
+      for (const x of ibanFelder) {
+        const iban = norm(String(werte[x.key]));
+        const fund = a.ibans.find((y) => norm(y.wert) === iban);
+        const desLesers = !!fund && EIGENES_KONTO.test(fund.fundstelle);
+        if (konto ? !desLesers || fremd.has(iban) : desLesers) delete werte[x.key];
+      }
+      if (!Object.keys(werte).length) return null;
+    }
     if (!Object.keys(werte).length) {
       const n = ziel.felder.find((x) => x.typ === 'text');
       if (n) werte[n.key] = firma;
