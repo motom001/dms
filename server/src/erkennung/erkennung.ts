@@ -32,6 +32,7 @@ import {
 import { t } from '../sprache/sprache';
 import type { Zugriff } from '../kern';
 import { Fachfehler } from '../grundlagen/fehler';
+import { leise } from '../protokoll/protokoll';
 import { type Mappentyp, type Mappe, type MappenBezug, zieleVon } from '../../../shared/src/model';
 import {
   schemaFuer,
@@ -43,12 +44,13 @@ import {
   eigenerAussteller,
   fuellfelder,
   wendeGutschriftAn,
+  positionenAusText,
 } from '../../../shared/src/erkennung';
-import { type ERechnung, erechnungText, vorschlaegeAusERechnung } from '../../../shared/src/erechnung';
+import { type ERechnung, erechnungText, vorschlaegeAusERechnung, textRechnung } from '../../../shared/src/erechnung';
 import { ohneErkennung } from '../../../shared/src/anlagen';
 import { Vorberechnung } from './vorberechnung';
 import { istXmlDatei } from './erechnung';
-import { DokumentCodes } from './codes';
+import { DokumentCodes, giroVorschlaege } from './codes';
 import { Erledigen } from './erledigen';
 
 export { sichereZuordnung, type PostErkennung } from './erkennung-hilfen';
@@ -267,6 +269,9 @@ export class Erkennung extends ErkennungPost {
     const dokIds = await this.ohneAnlagen(
       (Array.isArray(e.dokumente) ? e.dokumente : []).filter((x): x is string => typeof x === 'string').slice(0, 10),
     );
+    // GiroCode (#1900): Empfänger und IBAN stehen exakt im Code – für den Abgleich (Aussteller über die IBAN) wie Text.
+    const giro = await this.codes.giroCode(typ, dokIds).catch((x: unknown) => (leise('GiroCode', 'ablage')(x), null));
+    const mitCode = giro ? `${text}\n\n${t('meldungen.erkennung.girocode-empfaenger')}: ${giro.giro.name}, IBAN ${giro.giro.iban}` : text;
     let engine: TypVorschlaege['engine'] = { art: 'eingebaut' };
     let hinweis: string | undefined;
     let ausPaket: Record<string, unknown> | null = null;
@@ -326,7 +331,7 @@ export class Erkennung extends ErkennungPost {
     const an = aussteller ? typ.felder.find((f) => f.key === 'an' && f.typ === 'referenz' && !felder.includes(f)) : undefined;
     for (const f of an ? [...felder, an] : felder) {
       if (f.typ !== 'referenz' || !zieleVon(f).length || !erlaubt(f)) continue;
-      const v = await this.verweisFuer(f, text, angaben, z, { eigen, aussteller });
+      const v = await this.verweisFuer(f, mitCode, angaben, z, { eigen, aussteller });
       if (v?.mappe) {
         roh[f.key] = { wert: f.mehrfach ? [v.mappe.id] : v.mappe.id, sicherheit: v.sicherheit, fundstelle: v.fundstelle };
         if (v.hinweis) hinweise.set(f.key, v.hinweis);
@@ -340,6 +345,26 @@ export class Erkennung extends ErkennungPost {
       delete roh.an;
       hinweise.delete('an');
     }
+    // Verweise aus dem Abgleich (#1904) für Felder mit „Beim Auswählen übernehmen“: etwa „Gehört zu“ = Vertrag über die
+    // Mandatsreferenz. Hier statt erst in der Oberfläche, damit unten seine Werte dazukommen – das Konto, von dem der
+    // Vertrag abbucht. Nie „an“ (#1485), nur der beste sichere Treffer, nur in Felder ohne eigenen Vorschlag.
+    const abgl = text.trim()
+      ? await this.abgleich(mitCode, typ.id, z).catch((x: unknown) => (leise('Abgleich beim Ausfüllen', 'ablage')(x), null))
+      : null;
+    for (const f of typ.felder) {
+      if (f.typ !== 'referenz' || !f.vorbelegen?.length || f.key === 'an' || roh[f.key] || !erlaubt(f)) continue;
+      const best = abgl?.verweise[f.key]?.[0];
+      if (!best || best.unsicher) continue;
+      roh[f.key] = {
+        wert: f.mehrfach ? [best.mappeId] : best.mappeId,
+        sicherheit: best.sicherheit,
+        fundstelle: best.belege.map((b) => `${b.feld} ${b.wert}`).join(', '),
+      } satisfies Vorschlag;
+      hinweise.delete(f.key);
+      delete neu[f.key];
+      const bz = abgl!.bezuege[best.mappeId];
+      if (bz) bezuege[best.mappeId] = bz;
+    }
     if (aussteller && !roh.von) hinweis = [hinweis, t('meldungen.erkennung.ausgehend-allgemein')].filter(Boolean).join(' ');
     // Gelernt aus Korrekturen (#1681): der Wert hinter dem Kennwort dieses Absenders geht vor – mit Hinweis.
     for (const [k, v] of Object.entries(await this.gelerntes.feldVorschlaege([...quellMappen], typ, text, zusatz?.ohne)))
@@ -347,11 +372,14 @@ export class Erkennung extends ErkennungPost {
         roh[k] = { wert: v.wert, sicherheit: 'hoch', fundstelle: v.fundstelle };
         hinweise.set(k, v.hinweis);
       }
+    // GiroCode (#1900): Betrag und „Überweisung“ exakt gelesen, vor Text, Paket und Gelerntem.
+    const ausGiro = giro ? giroVorschlaege(typ, giro, erlaubt, roh) : [];
+    for (const k of ausGiro) hinweise.delete(k);
     // Codes auf dem Dokument (#1723): exakt gelesen – gehen in Feldern mit der Erkennungsart „code“ vor Text, Paket und Gelerntem.
     const vorCodes = { ...roh };
     await this.codes.trageEin(typ, dokIds, erlaubt, roh, hinweise);
     // Exakt gelesen (#1567): E-Rechnung und Codes – keine Deutung. Alles andere ist ein Vorschlag.
-    const exakt = new Set([...Object.keys(ausER), ...Object.keys(roh).filter((k) => roh[k] !== vorCodes[k])]);
+    const exakt = new Set([...Object.keys(ausER), ...ausGiro, ...Object.keys(roh).filter((k) => roh[k] !== vorCodes[k])]);
     // Jede Antwort – eingebaut oder vom Paket – geht durch die Prüfung gegen die Feldtypen; verworfen wird mit Grund protokolliert (ohne Werte).
     const { vorschlaege, verworfen } = pruefeVorschlaege(typ, roh, erlaubt);
     for (const [k, v] of Object.entries(vorschlaege)) {
@@ -370,6 +398,8 @@ export class Erkennung extends ErkennungPost {
     // Beim Auswählen übernehmen (#1037): Werte aus vorgeschlagenen Mappen, mit den Rechten der Person – erst hier, nach
     // einer Erkennung per Paket, damit sie nie an ein KI-Paket gehen (#796).
     await this.d.mappenEingaben.vorbelegenVorschlaege(typ, { vorschlaege, bezuege, neu }, erlaubt, mappe, z);
+    // Standard (#1903): etwa das Standardkonto für Überweisungen – nur, wenn sonst nichts dasteht.
+    await this.standardVorschlaege(typ, { vorschlaege, bezuege }, { text, a: angaben, eigen, abgleich: abgl, erlaubt, mappe, z });
     if (verworfen.length)
       log.warn('Vorschläge der Erkennung verworfen', {
         typ: typ.name,
@@ -378,8 +408,11 @@ export class Erkennung extends ErkennungPost {
       });
     // Fundstellen (#939): Seite und Rahmen aus der Textebene bzw. Texterkennung; nicht gefunden = Wert ohne Rahmen.
     if (dokIds.length && Object.keys(vorschlaege).length) await this.stellen(typ, vorschlaege, dokIds);
-    const positionen = er ? await this.positionen(typ, er, z, mappe, e.positionen === true || e.positionen === '1') : undefined;
-    const dazu = text.trim() ? await this.dazu(text, typ, mappe, z) : [];
+    // Positionen aus der E-Rechnung, sonst aus einer GOÄ/GOZ-Tabelle im Text (#1899).
+    const ausText = er ? null : positionenAusText(text);
+    const quelle = er ?? (ausText ? textRechnung(ausText) : null);
+    const positionen = quelle ? await this.positionen(typ, quelle, z, mappe, e.positionen === true || e.positionen === '1') : undefined;
+    const dazu = abgl ? this.dazu(abgl, mappe) : [];
     log.info('Aus Dokument ausfüllen', {
       typ: typ.name,
       engine: engine.art === 'paket' ? engine.id : ENGINE_EINGEBAUT,

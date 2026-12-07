@@ -19,6 +19,8 @@ import {
   istAuswahlliste,
   woerterVon,
   artVon,
+  anschriftPasst,
+  empfaengerAus,
 } from '../../../shared/src/erkennung';
 import type { Zugriff } from '../kern';
 import { type EigeneLage, type TypVorschlaege, TEXT_MAX, type ErkennungAntwort, MAX_EIGENE } from './erkennung-hilfen';
@@ -74,6 +76,80 @@ export abstract class ErkennungAbgleich extends ErkennungPositionen {
     }
     if (treffer.length !== 1) return null;
     return { mappe: treffer[0].mappe, sicherheit: 'mittel', fundstelle: `gefunden: ${treffer[0].wort}` };
+  }
+
+  /**
+   * Standard (#1903, `erkennung.standard` an Verweisfeldern, etwa Konto an der Rechnung): Für Felder ohne Vorschlag, ohne
+   * Wert und ohne Treffer im Abgleich die Mappe des Zieltyps mit gesetztem Ja/Nein-Feld – die des Empfängers (Person des
+   * Haushalts im Anschriftfeld), sonst die einzige. Nur lesbare Mappen, Sicherheit niedrig, `wenn` muss passen.
+   */
+  protected async standardVorschlaege(typ: Mappentyp, v: StandardZiel, ctx: StandardLage): Promise<void> {
+    let empfaenger: string | null | undefined;
+    for (const f of typ.felder.filter((x) => standardOffen(x, v, ctx))) {
+      const st = f.erkennung!.standard!;
+      const ziel = await this.repo().holeTyp(zieleVon(f)[0]);
+      const sf = ziel?.felder.find((x) => x.key === st.feld && x.typ === 'janein');
+      if (!ziel || !sf || (ctx.z && !ctx.z.typen.has(ziel.id))) continue;
+      const alle = (await this.repo().listeMappen(ziel.id)).filter((m) => m.werte[st.feld] === true);
+      const lesbar = await this.d.rechtepruefung.lesbare(
+        ctx.z,
+        alle.map((m) => m.id),
+      );
+      empfaenger ??= empfaengerAus(
+        ctx.text,
+        ctx.eigen.angaben.filter((e) => ctx.eigen.ids.has(e.mappeId)),
+        ctx.a.briefkopf?.zeile ? ctx.a.briefkopf.fundstelle : undefined,
+      );
+      const wahl = standardWahl(
+        ziel,
+        alle.filter((m) => lesbar.has(m.id)),
+        empfaenger,
+      );
+      if (!wahl) continue;
+      const person = wahl.person ? ctx.eigen.angaben.find((e) => e.mappeId === empfaenger)?.namen[0] : undefined;
+      v.vorschlaege[f.key] = {
+        wert: f.mehrfach ? [wahl.mappe.id] : wahl.mappe.id,
+        sicherheit: 'niedrig',
+        fundstelle: person
+          ? t('meldungen.erkennung.standard-person', { feld: sf.label, person })
+          : t('meldungen.erkennung.standard', { feld: sf.label }),
+      };
+      v.bezuege[wahl.mappe.id] = { titel: wahl.mappe.titel ?? '', typId: wahl.mappe.typId };
+    }
+  }
+
+  /**
+   * Absender über die Anschrift im Briefkopf (#1897): Mappen der Zieltypen mit derselben Anschrift oder Niederlassungen
+   * (Mappen eines Typs, der auf einen Zieltyp verweist und eine Anschrift hat) mit ihr – dann deren Organisation. Nur bei
+   * genau einem Ergebnis; nur lesbare Mappen.
+   */
+  private async anschriftFuer(
+    ziele: Mappentyp[],
+    mappen: Mappe[],
+    b: Briefkopf,
+    z: Zugriff | undefined,
+  ): Promise<{ mappe: Mappe; niederlassung?: Mappe } | null> {
+    if (!b.plz || !b.strasse) return null;
+    const typVon = new Map(ziele.map((x) => [x.id, x]));
+    const erg = new Map<string, { mappe: Mappe; niederlassung?: Mappe }>();
+    for (const m of mappen) if (anschriftPasst(b, typVon.get(m.typId)!, m.werte)) erg.set(m.id, { mappe: m });
+    const zielIds = new Set(ziele.map((x) => x.id));
+    for (const typ of await this.repo().listeTypen()) {
+      if (typ.system || zielIds.has(typ.id) || !typ.felder.some((f) => artVon(f) === 'plz')) continue;
+      const verweis = typ.felder.find((f) => f.typ === 'referenz' && zieleVon(f).some((id) => zielIds.has(id)));
+      if (!verweis) continue;
+      const passend = (await this.repo().listeMappen(typ.id)).filter((m) => anschriftPasst(b, typ, m.werte)).slice(0, 5);
+      const lesbar = await this.d.rechtepruefung.lesbare(
+        z,
+        passend.map((m) => m.id),
+      );
+      for (const n of passend.filter((m) => lesbar.has(m.id))) {
+        const orgId = [n.werte[verweis.key]].flat().find((x) => typeof x === 'string');
+        const org = mappen.find((m) => m.id === orgId);
+        if (org && !erg.has(org.id)) erg.set(org.id, { mappe: org, niederlassung: n });
+      }
+    }
+    return erg.size === 1 ? [...erg.values()][0] : null;
   }
 
   /**
@@ -154,12 +230,24 @@ export abstract class ErkennungAbgleich extends ErkennungPositionen {
       );
     }
     const markiertIn = new Set(ziele.filter((x) => merkmalsfelder(x).length > 0).map((x) => x.id));
+    // Gekürzte IBAN (#1731, „DE12 #### … ##34 56“): zählt, wenn genau eine Mappe passt – dann mit Sicherheit mittel.
     const treffer = findeMappen(
       text,
       vergleiche,
       mappen.map((m) => ({ id: m.id, typId: m.typId, werte: markiertIn.has(m.typId) ? m.werte : { _titel: m.titel ?? '' } })),
+      { teilweise: true },
     );
     const best = eindeutigerTreffer(treffer) ?? (treffer.length === 1 ? treffer[0] : null);
+    // Absender über die Anschrift (#1897): entscheidet, wenn sonst nichts sicher ist – auch über eine Niederlassung.
+    const adr = von && a.briefkopf && !best?.stark ? await this.anschriftFuer(ziele, mappen, a.briefkopf, z) : null;
+    if (adr)
+      return {
+        mappe: adr.mappe,
+        sicherheit: a.briefkopf?.zeile || best?.mappeId === adr.mappe.id ? 'hoch' : 'mittel',
+        fundstelle: adr.niederlassung
+          ? t('meldungen.erkennung.anschrift-niederlassung', { fundstelle: a.briefkopf!.fundstelle, titel: adr.niederlassung.titel ?? '' })
+          : t('meldungen.erkennung.anschrift-absender', { fundstelle: a.briefkopf!.fundstelle }),
+      };
     if (best)
       return {
         mappe: mappen.find((m) => m.id === best.mappeId),
@@ -314,4 +402,38 @@ export abstract class ErkennungAbgleich extends ErkennungPositionen {
     }
     return null;
   }
+}
+
+/** Vorschläge und Bezüge, in die der Standard (#1903) kommt. */
+interface StandardZiel {
+  vorschlaege: Record<string, { wert: unknown; sicherheit: 'hoch' | 'mittel' | 'niedrig'; fundstelle: string }>;
+  bezuege: Record<string, MappenBezug>;
+}
+/** Was der Standard (#1903) über die Lage wissen muss. */
+interface StandardLage {
+  text: string;
+  a: Angaben;
+  eigen: EigeneLage;
+  abgleich: Abgleich | null;
+  erlaubt: (f: Feld) => boolean;
+  mappe?: Mappe;
+  z?: Zugriff;
+}
+
+const leerWert = (x: unknown) => x == null || x === '' || (Array.isArray(x) && !x.length);
+
+/** Feld mit `standard`, das noch nichts hat (kein Vorschlag, kein Wert, kein Abgleich) und dessen `wenn` passt. */
+function standardOffen(f: Feld, v: StandardZiel, ctx: StandardLage): boolean {
+  const st = f.typ === 'referenz' && zieleVon(f).length === 1 ? f.erkennung?.standard : undefined;
+  if (!st || v.vorschlaege[f.key] || !leerWert(ctx.mappe?.werte[f.key])) return false;
+  if (ctx.abgleich?.verweise[f.key]?.length || !ctx.erlaubt(f)) return false;
+  return !st.wenn || (v.vorschlaege[st.wenn.feld]?.wert ?? ctx.mappe?.werte[st.wenn.feld]) === st.wenn.wert;
+}
+
+/** Die Standard-Mappe: die eine, die auf den Empfänger verweist, sonst die einzige. */
+function standardWahl(ziel: Mappentyp, kandidaten: Mappe[], empfaenger: string | null): { mappe: Mappe; person: boolean } | null {
+  const verweistAuf = (m: Mappe, id: string) => ziel.felder.some((x) => x.typ === 'referenz' && [m.werte[x.key]].flat().includes(id));
+  const vonPerson = empfaenger ? kandidaten.filter((m) => verweistAuf(m, empfaenger)) : [];
+  if (vonPerson.length === 1) return { mappe: vonPerson[0], person: true };
+  return kandidaten.length === 1 ? { mappe: kandidaten[0], person: false } : null;
 }

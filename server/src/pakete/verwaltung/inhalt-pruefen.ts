@@ -219,7 +219,7 @@ export function tabellenFehler(f: PaketFeld, wo: string): string[] {
   return fehler;
 }
 
-/** Ein Paar von `vorbelegen` (#1037) im Paket: Zielfeld in `ty`, Quellfeld in jedem Zieltyp `ziele` aus diesem Paket. */
+/** Ein Paar von `vorbelegen` (#1037) im Paket: Zielfeld in `ty`, Quellfeld in mindestens einem Zieltyp `ziele` aus diesem Paket. */
 function paarFehler(
   p: { von: string; nach: string },
   { f, ty, ziele, wo, alsFeld }: { f: PaketFeld; ty: PaketTyp; ziele: PaketTyp[]; wo: string; alsFeld: (f: PaketFeld) => Feld },
@@ -230,9 +230,12 @@ function paarFehler(
   if (nach.typ === 'passwort' || nach.typ === 'tabelle')
     return [`${wo}: nach „${p.nach}“ – in Passwortfelder und Tabellen wird nie übernommen.`];
   if (nach.berechnet === true) return [`${wo}: nach „${p.nach}“ ist berechnet – den Wert schreibt nur der Code des Pakets.`];
-  return ziele.flatMap((z) => {
-    const von = z.felder.find((x) => x.key === p.von);
-    if (!von) return [`${wo}: von „${p.von}“ – dieses Feld gibt es im Typ „${z.schluessel}“ nicht.`];
+  const mitVon = ziele.filter((z) => z.felder.some((x) => x.key === p.von));
+  // Wie pruefeMappentyp (vorbelegenProbleme): Ziele ohne das Feld übergehen – es genügt, wenn ein Ziel es hat.
+  if (ziele.length && !mitVon.length)
+    return [`${wo}: von „${p.von}“ – dieses Feld gibt es in keinem Zieltyp (${ziele.map((z) => `„${z.schluessel}“`).join(', ')}).`];
+  return mitVon.flatMap((z) => {
+    const von = z.felder.find((x) => x.key === p.von)!;
     if (von.typ === 'passwort') return [`${wo}: von „${p.von}“ ist ein Passwortfeld – Passwörter werden nie übernommen.`];
     return passtZusammen(alsFeld(von), alsFeld(nach))
       ? []
@@ -245,7 +248,7 @@ function paarFehler(
 /**
  * Beim Auswählen übernehmen (#1037) im Paket: `vorbelegen: [{ von, nach }]` nur an Verweisfeldern, als Liste von Paaren
  * mit Feldkennungen. `nach` ist ein Feld desselben Typs (nicht das Verweisfeld, kein Passwort, keine Tabelle, nicht
- * berechnet); `von` gibt es in jedem Zieltyp aus diesem Paket mit passender Feldart (passtZusammen). Zieltypen aus
+ * berechnet); `von` gibt es in mindestens einem Zieltyp aus diesem Paket, dort mit passender Feldart (passtZusammen); Ziele ohne das Feld übergeht die Übernahme. Zieltypen aus
  * Abhängigkeiten prüft Ablago beim Anlegen des Mappentyps (pruefeMappentyp); optionale Ziele übergehen ein fehlendes Feld.
  * Bereinigt `vorbelegen` an jedem Feld, damit nur von und nach ankommen.
  */

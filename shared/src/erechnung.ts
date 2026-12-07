@@ -47,6 +47,9 @@ export interface ERechnungPosition {
   gesamt?: number;
   ustSatz?: number;
   artikelnummer?: string;
+  /** Aus dem Text (#1899): Datum der Leistung und Faktor der Gebührenordnung (GOÄ/GOZ). */
+  datum?: string;
+  faktor?: number;
 }
 export interface ERechnung {
   /** ubl = XRechnung in UBL, cii = XRechnung in CII oder ZUGFeRD/Factur-X. */
@@ -274,6 +277,8 @@ function positionsWert(f: Feld, p: ERechnungPosition, er: ERechnung): Wert | und
     return hat(f, USt) ? undefined : hat(f, / (gesamt\w*|summe|total|betrag|netto) /) ? preis(p.gesamt) : undefined;
   }
   if (f.typ === 'prozent') return p.ustSatz != null && hat(f, USt) ? p.ustSatz : undefined;
+  if (f.typ === 'datum') return p.datum;
+  if (f.typ === 'zahl' && hat(f, / (faktor|factor|steigerung\w*) /)) return p.faktor;
   if (f.typ === 'zahl')
     return hat(f, / (menge|anzahl|quantity|qty|stueckzahl) /)
       ? p.menge
@@ -303,4 +308,17 @@ export function positionAusERechnung(
     if (x !== undefined && x !== '') w[f.key] = x;
   }
   return w;
+}
+
+/** Positionen aus dem Text (#1899, erkennung/positionen.ts) als E-Rechnung ohne Kopf – damit sie denselben Weg gehen. */
+export function textRechnung(p: { positionen: ERechnungPosition[]; weitere: number }): ERechnung {
+  return {
+    syntax: 'cii',
+    gutschrift: false,
+    waehrung: 'EUR',
+    verkaeufer: {},
+    kaeufer: {},
+    positionen: p.positionen,
+    ...(p.weitere ? { weiterePositionen: p.weitere } : {}),
+  };
 }

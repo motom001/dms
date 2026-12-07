@@ -502,8 +502,13 @@ describe('Beim Auswählen übernehmen – Paketformat (#1037)', () => {
     assert.throws(falsch('[{ von: kuendigungsfrist, nach: gibtsnicht }]'), gruende(/nach „gibtsnicht“ – dieses Feld gibt es im Typ nicht/));
     assert.throws(
       falsch('[{ von: gibtsnicht, nach: kuendigungsfrist }]'),
-      gruende(/von „gibtsnicht“ – dieses Feld gibt es im Typ „vertragsart“ nicht/),
+      gruende(/von „gibtsnicht“ – dieses Feld gibt es in keinem Zieltyp \(„vertragsart“\)/),
     );
+    // Mehrere Ziele: es genügt ein Ziel mit dem Feld (wie Rechnung → Vertrag oder Bestellung, dms-registry #331).
+    const zweiZiele = VERTRAEGE('[{ von: bezeichnung, nach: bezeichnung }]').replace('ziel: vertragsart,', 'ziel: [vertragsart, vertrag],');
+    assert.deepEqual(liesPaket(liesZip(archiv(paket(zweiZiele)))).typen[0].felder.find((f) => f.key === 'art')?.vorbelegen, [
+      { von: 'bezeichnung', nach: 'bezeichnung' },
+    ]);
     assert.throws(falsch('[{ von: pin, nach: bezeichnung }]'), gruende(/Passwortfeld/));
     assert.throws(falsch('[{ von: name, nach: kennwort }]'), gruende(/Passwortfelder und Tabellen/));
     assert.throws(falsch('[{ von: name, nach: kuendigungsfrist }]'), gruende(/„vertragsart.name“ passt nicht zu „kuendigungsfrist“/));

@@ -348,3 +348,94 @@ describe('dms:codes im Paket-Läufer (#1723)', () => {
     assert.equal(gesendet[0].opt.ms, 1000);
   });
 });
+
+/* ---------- GiroCode (#1900) ---------- */
+
+describe('GiroCode auf Rechnungen (#1900)', () => {
+  const GIRO = [
+    'BCD',
+    '002',
+    '1',
+    'SCT',
+    '',
+    'Abrechnungsdienst Beispiel GmbH',
+    'DE89 3704 0044 0532 0130 00',
+    'EUR186.42',
+    '',
+    '',
+    'Rechnung 2025-0815 Mia Muster',
+    '',
+  ].join('\n');
+  const MAHNUNG = `Abrechnungsdienst Beispiel GmbH · Postfach 1 · 01067 Musterstadt
+Lena Muster
+Lindenweg 4
+01069 Musterstadt
+1. Mahnung
+Bitte begleichen Sie den offenen Betrag. Einfach per Bank-App einscannen.
+offener Betrag 186,42 €  Mahngebühr 5,00 €  Gesamt 191,42 €`;
+
+  it('Betrag, „Überweisung“ und Aussteller über die IBAN aus dem Code; Rechnungsnummer aus dem Verwendungszweck', async () => {
+    const x = await aufbau();
+    const org = await x.d.mappentypen.legeTypAn({
+      name: 'Organisation',
+      felder: [
+        { key: 'name', label: 'Name', typ: 'text', erkennung: { art: 'name' }, wiederfinden: true },
+        { key: 'iban', label: 'IBAN', typ: 'text', erkennung: { art: 'iban' }, wiederfinden: true },
+      ],
+      register: [{ key: 'allgemein', name: 'Allgemein', art: 'felder', felder: ['name', 'iban'] }],
+    });
+    const dienst = await x.d.mappen.legeMappeAn(
+      { typId: org.id, werte: { name: 'Praxisabrechnung Süd', iban: 'DE89370400440532013000' } },
+      LENA,
+    );
+    const rechnung = await x.d.mappentypen.legeTypAn({
+      name: 'Rechnung',
+      felder: [
+        { key: 'von', label: 'Rechnungssteller', typ: 'referenz', zielTypen: [org.id], erkennung: { art: 'verweis' } },
+        { key: 'betrag', label: 'Betrag', typ: 'betrag', erkennung: { art: 'betrag' } },
+        { key: 'rechnungsnummer', label: 'Rechnungsnummer', typ: 'text', erkennung: { art: 'nummer' } },
+        {
+          key: 'zahlweise',
+          label: 'Bezahlt per',
+          typ: 'auswahl',
+          optionen: ['Überweisung', 'Lastschrift', 'Rechnung'],
+          erkennung: { art: 'auswahl' },
+        },
+      ],
+      register: [{ key: 'rechnung', name: 'Rechnung', art: 'felder', felder: ['von', 'betrag', 'rechnungsnummer', 'zahlweise'] }],
+    });
+    const dok = (await x.datei('mahnung.pdf', 'application/pdf', '%PDF-1.4 mahnung')).id;
+    await x.d.volltexte.schreibeVolltext(dok, { text: MAHNUNG }, { id: LENA, herkunft: 'Test', paket: false });
+    await x.d.kern.repo.merkeCodes(dok, (await x.d.kern.repo.holeDokument(dok))!.sha256, [{ art: 'qr', inhalt: GIRO, seite: 1 }]);
+    const v = (
+      await x.d.erkennung.fuerTyp(rechnung.id, { dokumente: [dok] }, await x.d.rechtepruefung.zugriff({ id: LENA, rolle: 'admin' }))
+    ).vorschlaege;
+    assert.deepEqual(v.betrag, {
+      wert: { betrag: 186.42, waehrung: 'EUR' },
+      sicherheit: 'hoch',
+      fundstelle: 'GiroCode auf Seite 1',
+      exakt: true,
+    });
+    assert.equal(v.zahlweise?.wert, 'Überweisung');
+    assert.equal(v.zahlweise?.exakt, true);
+    assert.equal(v.von?.wert, dienst.id, 'Aussteller über die IBAN im Code');
+    assert.equal(v.rechnungsnummer?.wert, '2025-0815');
+    assert.equal(v.rechnungsnummer?.exakt, undefined, 'aus dem Zweck gedeutet, nicht exakt');
+  });
+
+  it('ohne GiroCode bleibt alles wie bisher; ein anderer QR-Code ist keiner', async () => {
+    const x = await aufbau();
+    const typ = await x.d.mappentypen.legeTypAn({
+      name: 'Beleg',
+      felder: [{ key: 'betrag', label: 'Betrag', typ: 'betrag', erkennung: { art: 'betrag' } }],
+      register: [{ key: 'allgemein', name: 'Allgemein', art: 'felder', felder: ['betrag'] }],
+    });
+    const dok = (await x.datei('beleg.pdf', 'application/pdf', '%PDF-1.4 beleg')).id;
+    await x.d.volltexte.schreibeVolltext(dok, { text: 'Rechnung\nGesamtbetrag 50,00 €' }, { id: LENA, herkunft: 'Test', paket: false });
+    await x.d.kern.repo.merkeCodes(dok, (await x.d.kern.repo.holeDokument(dok))!.sha256, [{ art: 'qr', inhalt: LINK, seite: 1 }]);
+    const v = (await x.d.erkennung.fuerTyp(typ.id, { dokumente: [dok] }, await x.d.rechtepruefung.zugriff({ id: LENA, rolle: 'admin' })))
+      .vorschlaege;
+    assert.equal((v.betrag?.wert as { betrag: number } | undefined)?.betrag, 50);
+    assert.notEqual(v.betrag?.fundstelle, 'GiroCode auf Seite 1');
+  });
+});
