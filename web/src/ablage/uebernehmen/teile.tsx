@@ -167,6 +167,15 @@ export function VerweisBelege({
           {weitere.map((x, i) => (
             <span key={x.mappeId}>
               {i > 0 && ', '}„{titelOder(bezuege[x.mappeId]?.titel)}“{' '}
+              {x.belege[0] && (
+                <span className="leise">
+                  (
+                  {x.belege[0].ueber
+                    ? t('ablage.uebernehmen.beleg-ueber', { feld: x.belege[0].feld, wert: x.belege[0].wert, ueber: x.belege[0].ueber.feld })
+                    : t('ablage.uebernehmen.beleg', { feld: x.belege[0].feld, wert: x.belege[0].wert })}
+                  ){' '}
+                </span>
+              )}
               <Knopf groesse="klein" onClick={() => nehmen(x)}>
                 {t('ablage.uebernehmen.stattdessen-nehmen')}
               </Knopf>

@@ -174,6 +174,15 @@ export const SCHEMAS_TYPEN: Record<string, Schema> = {
             description:
               'Nur bei Auswahl (#1901): Eine Option zählt nur, wenn eins ihrer Erkennungswörter (woerter.jeOption, nicht ihr Name) als Überschrift auf der ersten Seite steht – am Zeilenanfang oder nach „Betreff:“. Für Angaben wie die Mahnstufe („1. Mahnung“), deren Wörter im Fließtext anderes meinen.',
           },
+          standard: {
+            type: 'object',
+            description:
+              'Nur bei Verweisen (#1903): Bleibt das Feld sonst leer, schlägt Ablago die Mappe des Zieltyps vor, an der das Ja/Nein-Feld feld gesetzt ist (z. B. „Standard für Überweisungen“ am Konto) – unsicher. Steht der Empfänger (Person des Haushalts im Anschriftfeld) an einer solchen Mappe, deren. wenn: nur, wenn das Feld wenn.feld dieses Typs den Wert wenn.wert hat oder bekommt.',
+            properties: {
+              feld: { type: 'string' },
+              wenn: { type: 'object', properties: { feld: { type: 'string' }, wert: { type: 'string' } } },
+            },
+          },
           woerter: {
             type: 'object',
             description:

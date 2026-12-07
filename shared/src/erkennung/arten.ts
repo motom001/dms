@@ -73,7 +73,21 @@ export function liesFeldErkennung(v: unknown, typ: Feldtyp, optionen?: readonly 
   if (w) e.woerter = w;
   // Nur Überschriften (#1901): nur bei Auswahl.
   if (typ === 'auswahl' && o.ueberschrift === true) e.ueberschrift = true;
+  // Standard (#1903): nur bei Verweisen; ob es die Felder gibt, zählt erst bei der Erkennung.
+  const st = typ === 'referenz' ? liesStandard(o.standard) : null;
+  if (st) e.standard = st;
   return e;
+}
+
+/** `standard: { feld, wenn?: { feld, wert } }` (#1903) mit gültigen Feldkennungen; sonst null. */
+function liesStandard(v: unknown): FeldErkennung['standard'] | null {
+  if (!v || typeof v !== 'object' || Array.isArray(v)) return null;
+  const o = v as Record<string, unknown>;
+  if (typeof o.feld !== 'string' || !SCHLUESSEL.test(o.feld)) return null;
+  const w = o.wenn as Record<string, unknown> | undefined;
+  if (w === undefined) return { feld: o.feld };
+  if (!w || typeof w.feld !== 'string' || !SCHLUESSEL.test(w.feld) || typeof w.wert !== 'string' || !w.wert.trim()) return null;
+  return { feld: o.feld, wenn: { feld: w.feld, wert: w.wert.trim().slice(0, 200) } };
 }
 
 /** Liste von Erkennungswörtern (#1714): Texte, getrimmt, ohne Doppelte (Groß/klein egal), in den Grenzen. */

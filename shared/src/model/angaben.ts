@@ -113,6 +113,13 @@ export interface FeldErkennung {
    * („sonst erhalten Sie eine Mahnung“).
    */
   ueberschrift?: true;
+  /**
+   * Nur bei Verweisen (#1903): Bleibt das Feld sonst leer, schlägt Ablago die Mappe des Zieltyps vor, an der das Ja/Nein-Feld
+   * `feld` gesetzt ist (etwa „Standard für Überweisungen“ am Konto) – unsicher. Steht der Empfänger des Briefs (eine
+   * Person des Haushalts im Anschriftfeld) an einer solchen Mappe, deren; sonst die eine. `wenn`: nur, wenn ein Feld dieses
+   * Typs diesen Wert hat oder bekommt (etwa „Bezahlt per“ = Überweisung).
+   */
+  standard?: { feld: string; wenn?: { feld: string; wert: string } };
 }
 
 /**

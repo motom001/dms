@@ -24,6 +24,7 @@ export * from './schema';
 export * from './nummern';
 export * from './maskiert';
 export * from './positionen';
+export * from './anschrift';
 export * from './zeitraum';
 export * from './auswahlliste';
 export { feldWoerter } from './beschriftet';

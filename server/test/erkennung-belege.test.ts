@@ -978,3 +978,96 @@ USt-IdNr. DE123456789`;
     assert.equal(b.doppelt.length, 0);
   });
 });
+
+/* ---------- Absender über die Anschrift, Standardkonto (#1897, #1903) ---------- */
+
+describe('Absender über die Anschrift der Niederlassung, Standardkonto je Haushalt und Person (#1897, #1903)', () => {
+  // Erfundene Klinik mit Praxis (Niederlassung) an eigener Anschrift; der Name in der Absenderzeile ist der der Praxis.
+  const BRIEF = (an: string) => `MVZ Hafen · Hafenstr. 12 · 01099 Musterstadt
+${an}
+Lindenweg 4
+01234 Beispielort
+
+Rechnung Nr. 2026-3310 vom 02.11.2026
+Bitte überweisen Sie den Betrag von 84,20 € bis zum 30.11.2026.`;
+
+  async function aufbauStandard() {
+    const x = await aufbau();
+    const nl = await x.d.mappentypen.legeTypAn({
+      name: 'Niederlassung',
+      felder: [
+        feld('organisation', 'Organisation', 'referenz', { zielTypen: [x.org.id], pflicht: true }),
+        feld('name', 'Name', 'text'),
+        feld('strasse', 'Straße', 'text', { erkennung: {} }),
+        feld('hausnummer', 'Hausnummer', 'text', { erkennung: {} }),
+        feld('plz', 'PLZ', 'text', { erkennung: {} }),
+      ],
+      register: [{ key: 'allgemein', name: 'Allgemein', art: 'felder' }],
+    });
+    const konto = await x.d.mappentypen.legeTypAn({
+      name: 'Konto',
+      felder: [
+        feld('bank', 'Bank', 'text'),
+        feld('inhaber', 'Inhaber', 'referenz', { zielTypen: [x.person.id], mehrfach: true }),
+        feld('standard_ueberweisung', 'Standard für Überweisungen', 'janein'),
+      ],
+      register: [{ key: 'allgemein', name: 'Allgemein', art: 'felder' }],
+    });
+    const rechnung = await x.d.mappentypen.legeTypAn({
+      name: 'Rechnung mit Konto',
+      felder: [
+        feld('von', 'Rechnungssteller', 'referenz', { zielTypen: [x.org.id, x.person.id], erkennung: { art: 'verweis' } }),
+        feld('zahlweise', 'Bezahlt per', 'auswahl', {
+          optionen: ['Überweisung', 'Lastschrift'],
+          erkennung: { art: 'auswahl', woerter: { jeOption: { Überweisung: ['überweisen'], Lastschrift: ['abgebucht'] } } },
+        }),
+        feld('konto', 'Konto', 'referenz', {
+          zielTypen: [konto.id],
+          erkennung: { standard: { feld: 'standard_ueberweisung', wenn: { feld: 'zahlweise', wert: 'Überweisung' } } },
+        }),
+      ],
+      register: [{ key: 'rechnung', name: 'Rechnung', art: 'felder' }],
+    });
+    const klinik = await x.d.mappen.legeMappeAn({ typId: x.org.id, werte: { name: 'Klinikum Musterstadt' } }, x.lena.id);
+    await x.d.mappen.legeMappeAn(
+      { typId: nl.id, werte: { organisation: klinik.id, name: 'MVZ Hafen', strasse: 'Hafenstraße', hausnummer: '12', plz: '01099' } },
+      x.lena.id,
+    );
+    const jonasP = await x.d.mappen.legeMappeAn({ typId: x.person.id, werte: { vorname: 'Jonas', nachname: 'Muster' } }, x.lena.id);
+    return { ...x, nl, konto, rechnungK: rechnung, klinik, jonasP };
+  }
+
+  it('Absenderzeile mit der Anschrift einer Niederlassung → deren Organisation, sicher, mit Fundstelle', async () => {
+    const x = await aufbauStandard();
+    const r = await x.d.erkennung.fuerTyp(x.rechnungK.id, { text: BRIEF('Lena Muster') }, await x.z());
+    assert.equal(r.vorschlaege.von?.wert, x.klinik.id);
+    assert.equal(r.vorschlaege.von?.sicherheit, 'hoch');
+    assert.match(r.vorschlaege.von!.fundstelle, /Hafenstr\. 12/);
+    assert.match(r.vorschlaege.von!.fundstelle, /Niederlassung/);
+  });
+
+  it('Standardkonto: das des Empfängers, sonst das eine des Haushalts; nur bei Überweisung', async () => {
+    const x = await aufbauStandard();
+    const gemeinsam = await x.d.mappen.legeMappeAn(
+      { typId: x.konto.id, werte: { bank: 'Sparkasse', inhaber: [x.lenaP.id], standard_ueberweisung: true } },
+      x.lena.id,
+    );
+    const z0 = await x.z();
+    const r1 = await x.d.erkennung.fuerTyp(x.rechnungK.id, { text: BRIEF('Jonas Muster') }, z0);
+    assert.equal(r1.vorschlaege.zahlweise?.wert, 'Überweisung');
+    assert.equal(r1.vorschlaege.konto?.wert, gemeinsam.id, 'nur ein Standardkonto: das');
+    assert.equal(r1.vorschlaege.konto?.sicherheit, 'niedrig');
+    const jonasKonto = await x.d.mappen.legeMappeAn(
+      { typId: x.konto.id, werte: { bank: 'Postbank', inhaber: [x.jonasP.id], standard_ueberweisung: true } },
+      x.lena.id,
+    );
+    const r2 = await x.d.erkennung.fuerTyp(x.rechnungK.id, { text: BRIEF('Herrn Jonas Muster') }, await x.z());
+    assert.equal(r2.vorschlaege.konto?.wert, jonasKonto.id);
+    assert.match(r2.vorschlaege.konto!.fundstelle, /Jonas Muster/);
+    const r3 = await x.d.erkennung.fuerTyp(x.rechnungK.id, { text: BRIEF('Familie Muster') }, await x.z());
+    assert.equal(r3.vorschlaege.konto, undefined, 'zwei Standardkonten, kein Empfänger: keins');
+    const lastschrift = BRIEF('Lena Muster').replace('Bitte überweisen Sie den Betrag', 'Der Betrag wird abgebucht');
+    const r4 = await x.d.erkennung.fuerTyp(x.rechnungK.id, { text: lastschrift }, await x.z());
+    assert.equal(r4.vorschlaege.konto, undefined, 'bei Lastschrift kein Standard');
+  });
+});

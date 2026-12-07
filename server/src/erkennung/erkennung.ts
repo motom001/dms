@@ -399,6 +399,8 @@ export class Erkennung extends ErkennungPost {
     // Beim Auswählen übernehmen (#1037): Werte aus vorgeschlagenen Mappen, mit den Rechten der Person – erst hier, nach
     // einer Erkennung per Paket, damit sie nie an ein KI-Paket gehen (#796).
     await this.d.mappenEingaben.vorbelegenVorschlaege(typ, { vorschlaege, bezuege, neu }, erlaubt, mappe, z);
+    // Standard (#1903): etwa das Standardkonto für Überweisungen – nur, wenn sonst nichts dasteht.
+    await this.standardVorschlaege(typ, { vorschlaege, bezuege }, { text, a: angaben, eigen, abgleich: abgl, erlaubt, mappe, z });
     if (verworfen.length)
       log.warn('Vorschläge der Erkennung verworfen', {
         typ: typ.name,
