@@ -21,6 +21,7 @@ import { ohneErkennung } from '../../../shared/src/anlagen';
 import { type Feld, type Mappentyp } from '../../../shared/src/model';
 import { fuellfelder, type Vorschlag } from '../../../shared/src/erkennung';
 import type { KatalogEreignis } from '../../../shared/src/ereignisse';
+import { type GiroCode, liesGiroCode, nummerAusZweck } from '../../../shared/src/girocode';
 
 /** Die Leistung, deren Ausgabe `dms:codes` liefert (Katalog, #1569). */
 const BARCODE = leistung('dokument.lesen.barcode@1');
@@ -192,4 +193,67 @@ export class DokumentCodes {
       else delete roh[feld.key];
     }
   }
+
+  /**
+   * GiroCode (#1900): der erste EPC-QR-Code („per Bank-App einscannen“) unter den gemerkten Codes der Dokumente, mit
+   * Fundstelle. Wartet nicht auf ein Paket – fehlen die Codes noch, liest Ablago im Hintergrund nach (`gemerkte`) und
+   * rechnet dann die Vorberechnung der Post neu.
+   */
+  async giroCode(typ: Mappentyp, dokIds: string[]): Promise<{ giro: GiroCode; fundstelle: string } | null> {
+    // Nur für Typen, die etwas daraus nehmen (Betrag oder „Bezahlt per“) – sonst liest Ablago keine Codes nach.
+    const nutzt = typ.felder.some(
+      (f) => f.erkennung && ((f.key === 'betrag' && f.typ === 'betrag') || (f.key === 'zahlweise' && f.typ === 'auswahl')),
+    );
+    if (!nutzt || !dokIds.length) return null;
+    for (const c of await this.gemerkte(dokIds)) {
+      const giro = liesGiroCode(c.inhalt);
+      if (giro)
+        return {
+          giro,
+          fundstelle:
+            typeof c.seite === 'number'
+              ? t('meldungen.erkennung.girocode-auf-seite', { seite: c.seite })
+              : t('meldungen.erkennung.girocode-auf-dokument'),
+        };
+    }
+    return null;
+  }
+}
+
+/**
+ * Vorschläge aus einem GiroCode (#1900): exakt gelesen, darum vor dem Text. Betrag (Feld `betrag`) und „Bezahlt per“
+ * (Auswahlfeld `zahlweise` mit der Option „Überweisung“) sicher; die Rechnungsnummer nur, wenn sonst keine da ist und
+ * der Verwendungszweck eine Nummer nennt (mittel). Nur Felder, die `erlaubt` sind und „Aus Dokument füllen“ haben.
+ */
+export function giroVorschlaege(
+  typ: Mappentyp,
+  g: { giro: GiroCode; fundstelle: string },
+  erlaubt: (f: Feld) => boolean,
+  roh: Record<string, unknown>,
+): string[] {
+  const exakt: string[] = [];
+  const feld = (key: string, art: Feld['typ']) => typ.felder.find((f) => f.key === key && f.typ === art && f.erkennung && erlaubt(f));
+  const betrag = feld('betrag', 'betrag');
+  if (betrag && g.giro.betrag) {
+    roh.betrag = { wert: g.giro.betrag, sicherheit: 'hoch', fundstelle: g.fundstelle } satisfies Vorschlag;
+    exakt.push('betrag');
+  }
+  const zahlweise = feld('zahlweise', 'auswahl');
+  if (zahlweise?.optionen?.includes('Überweisung')) {
+    roh.zahlweise = {
+      wert: zahlweise.mehrfach ? ['Überweisung'] : 'Überweisung',
+      sicherheit: 'hoch',
+      fundstelle: g.fundstelle,
+    } satisfies Vorschlag;
+    exakt.push('zahlweise');
+  }
+  const nr = feld('rechnungsnummer', 'text');
+  const nummer = nummerAusZweck(g.giro);
+  if (nr && nummer && !roh.rechnungsnummer)
+    roh.rechnungsnummer = {
+      wert: nummer,
+      sicherheit: 'mittel',
+      fundstelle: `${g.fundstelle}: ${g.giro.zweck ?? ''}`.trim(),
+    } satisfies Vorschlag;
+  return exakt;
 }

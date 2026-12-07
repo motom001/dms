@@ -49,7 +49,7 @@ import { type ERechnung, erechnungText, vorschlaegeAusERechnung } from '../../..
 import { ohneErkennung } from '../../../shared/src/anlagen';
 import { Vorberechnung } from './vorberechnung';
 import { istXmlDatei } from './erechnung';
-import { DokumentCodes } from './codes';
+import { DokumentCodes, giroVorschlaege } from './codes';
 import { Erledigen } from './erledigen';
 
 export { sichereZuordnung, type PostErkennung } from './erkennung-hilfen';
@@ -268,6 +268,9 @@ export class Erkennung extends ErkennungPost {
     const dokIds = await this.ohneAnlagen(
       (Array.isArray(e.dokumente) ? e.dokumente : []).filter((x): x is string => typeof x === 'string').slice(0, 10),
     );
+    // GiroCode (#1900): Empfänger und IBAN stehen exakt im Code – für den Abgleich (Aussteller über die IBAN) wie Text.
+    const giro = await this.codes.giroCode(typ, dokIds).catch((x: unknown) => (leise('GiroCode', 'ablage')(x), null));
+    const mitCode = giro ? `${text}\n\n${t('meldungen.erkennung.girocode-empfaenger')}: ${giro.giro.name}, IBAN ${giro.giro.iban}` : text;
     let engine: TypVorschlaege['engine'] = { art: 'eingebaut' };
     let hinweis: string | undefined;
     let ausPaket: Record<string, unknown> | null = null;
@@ -327,7 +330,7 @@ export class Erkennung extends ErkennungPost {
     const an = aussteller ? typ.felder.find((f) => f.key === 'an' && f.typ === 'referenz' && !felder.includes(f)) : undefined;
     for (const f of an ? [...felder, an] : felder) {
       if (f.typ !== 'referenz' || !zieleVon(f).length || !erlaubt(f)) continue;
-      const v = await this.verweisFuer(f, text, angaben, z, { eigen, aussteller });
+      const v = await this.verweisFuer(f, mitCode, angaben, z, { eigen, aussteller });
       if (v?.mappe) {
         roh[f.key] = { wert: f.mehrfach ? [v.mappe.id] : v.mappe.id, sicherheit: v.sicherheit, fundstelle: v.fundstelle };
         if (v.hinweis) hinweise.set(f.key, v.hinweis);
@@ -345,7 +348,7 @@ export class Erkennung extends ErkennungPost {
     // Mandatsreferenz. Hier statt erst in der Oberfläche, damit unten seine Werte dazukommen – das Konto, von dem der
     // Vertrag abbucht. Nie „an“ (#1485), nur der beste sichere Treffer, nur in Felder ohne eigenen Vorschlag.
     const abgl = text.trim()
-      ? await this.abgleich(text, typ.id, z).catch((x: unknown) => (leise('Abgleich beim Ausfüllen', 'ablage')(x), null))
+      ? await this.abgleich(mitCode, typ.id, z).catch((x: unknown) => (leise('Abgleich beim Ausfüllen', 'ablage')(x), null))
       : null;
     for (const f of typ.felder) {
       if (f.typ !== 'referenz' || !f.vorbelegen?.length || f.key === 'an' || roh[f.key] || !erlaubt(f)) continue;
@@ -368,11 +371,14 @@ export class Erkennung extends ErkennungPost {
         roh[k] = { wert: v.wert, sicherheit: 'hoch', fundstelle: v.fundstelle };
         hinweise.set(k, v.hinweis);
       }
+    // GiroCode (#1900): Betrag und „Überweisung“ exakt gelesen, vor Text, Paket und Gelerntem.
+    const ausGiro = giro ? giroVorschlaege(typ, giro, erlaubt, roh) : [];
+    for (const k of ausGiro) hinweise.delete(k);
     // Codes auf dem Dokument (#1723): exakt gelesen – gehen in Feldern mit der Erkennungsart „code“ vor Text, Paket und Gelerntem.
     const vorCodes = { ...roh };
     await this.codes.trageEin(typ, dokIds, erlaubt, roh, hinweise);
     // Exakt gelesen (#1567): E-Rechnung und Codes – keine Deutung. Alles andere ist ein Vorschlag.
-    const exakt = new Set([...Object.keys(ausER), ...Object.keys(roh).filter((k) => roh[k] !== vorCodes[k])]);
+    const exakt = new Set([...Object.keys(ausER), ...ausGiro, ...Object.keys(roh).filter((k) => roh[k] !== vorCodes[k])]);
     // Jede Antwort – eingebaut oder vom Paket – geht durch die Prüfung gegen die Feldtypen; verworfen wird mit Grund protokolliert (ohne Werte).
     const { vorschlaege, verworfen } = pruefeVorschlaege(typ, roh, erlaubt);
     for (const [k, v] of Object.entries(vorschlaege)) {
