@@ -8,7 +8,15 @@ import { t } from '../sprache/sprache';
 import { Fachfehler } from '../grundlagen/fehler';
 import { type Mappentyp, type Mappe, type Feld, type MappenBezug, zieleVon } from '../../../shared/src/model';
 import type { Zugriff } from '../kern';
-import { pruefeVorschlaege, type Vorschlaege, type Abgleich, type Vergleichsmappe, gleicheAb } from '../../../shared/src/erkennung';
+import {
+  pruefeVorschlaege,
+  type Vorschlaege,
+  type Abgleich,
+  type Vergleichsmappe,
+  gleicheAb,
+  gemahnteRechnungen,
+  ueberschriftOption,
+} from '../../../shared/src/erkennung';
 import { stehtImText } from '../../../shared/src/klassifizierung';
 import { jedeMappe } from '../../../shared/src/verweisziele';
 import type { SchwaerzSeite } from '../../../shared/src/schwaerzen';
@@ -117,14 +125,13 @@ export abstract class ErkennungPositionen extends ErkennungBasis {
    * zu einer Mappe dieses Typs gehören könnten – der Lieferschein, dessen Nummer auf der Rechnung steht. Ohne die Mappe
    * selbst und ohne Mappen, die schon auf sie zeigen.
    */
-  protected async dazu(text: string, typ: Mappentyp, mappe: Mappe | undefined, z?: Zugriff): Promise<NonNullable<TypVorschlaege['dazu']>> {
-    const a = await this.abgleich(text, typ.id, z).catch(() => null);
-    return (a?.dazu ?? [])
+  protected dazu(a: Abgleich & { bezuege: Record<string, MappenBezug> }, mappe: Mappe | undefined): NonNullable<TypVorschlaege['dazu']> {
+    return (a.dazu ?? [])
       .filter((x) => x.mappeId !== mappe?.id)
       .map((x) => ({
         mappeId: x.mappeId,
         typId: x.typId,
-        titel: a!.bezuege[x.mappeId]?.titel ?? '',
+        titel: a.bezuege[x.mappeId]?.titel ?? '',
         feldKey: x.feldKey,
         feld: x.feld,
         gruende: x.belege
@@ -249,7 +256,7 @@ export abstract class ErkennungPositionen extends ErkennungBasis {
     const alle: Vergleichsmappe[] = [];
     for (const x of typen) {
       for (const m of await this.repo().listeMappen(x.id)) {
-        alle.push({ id: m.id, typId: m.typId, werte: m.werte });
+        alle.push({ id: m.id, typId: m.typId, werte: m.werte, geaendert: m.geaendert });
         if (alle.length >= MAX_MAPPEN) break;
       }
       if (alle.length >= MAX_MAPPEN) break;
@@ -263,22 +270,11 @@ export abstract class ErkennungPositionen extends ErkennungBasis {
     // Eigene Organisation und Haushalt (#1043): nie als „von“ vorgeschlagen, nie „gehört dazu“; als Beleg für einen
     // Mappentyp zählen sie auch nicht (sie stehen auf fast jedem Dokument) – `eigene` nennt sie für die Klassifizierung.
     const eigen = await this.eigeneLage();
-    // „an“ (#1891, wie #1485): Der Abgleich kennt die Richtung nicht und fände dort dieselben Mappen mit denselben
-    // Fundstellen wie in „von“ – den Aussteller. Bei eingehenden Belegen bleibt „an“ leer („leer heißt wir“), bei
-    // ausgehenden schlägt es die Erkennung selbst vor. Darum nie ein Treffer, der auch „von“ ist, und nie eine eigene Mappe.
-    if (erg.verweise.an) {
-      const von = new Set((erg.verweise.von ?? []).map((x) => x.mappeId));
-      erg.verweise.an = erg.verweise.an.filter((x) => !von.has(x.mappeId) && !eigen.ids.has(x.mappeId));
-      if (!erg.verweise.an.length) delete erg.verweise.an;
-    }
-    if (erg.verweise.von) {
-      erg.verweise.von = erg.verweise.von.filter((x) => !eigen.ids.has(x.mappeId));
-      if (!erg.verweise.von.length) delete erg.verweise.von;
-    }
-    if (erg.dazu) erg.dazu = erg.dazu.filter((x) => !eigen.ids.has(x.mappeId));
+    nachRichtung(erg, eigen.ids);
+    if (ziel) mahnungDazu(erg, text, ziel, mappen);
     const eigene = erg.treffer.filter((x) => eigen.ids.has(x.mappeId)).map((x) => x.mappeId);
     if (eigene.length) erg.eigene = eigene;
-    const bezuege = Object.fromEntries(await this.repo().bezuege(erg.treffer.map((x) => x.mappeId)));
+    const bezuege = Object.fromEntries(await this.repo().bezuege([...new Set([...erg.treffer, ...erg.doppelt].map((x) => x.mappeId))]));
     log.info('Abgleich mit vorhandenen Mappen', {
       zeichen: text.length,
       mappen: mappen.length,
@@ -288,4 +284,31 @@ export abstract class ErkennungPositionen extends ErkennungBasis {
     });
     return { ...erg, bezuege };
   }
+}
+
+/**
+ * „von“ und „an“ im Abgleich (#1043, #1891, wie #1485): Der Abgleich kennt die Richtung nicht und fände in „an“ dieselben
+ * Mappen mit denselben Fundstellen wie in „von“ – den Aussteller. Bei eingehenden Belegen bleibt „an“ leer („leer heißt
+ * wir“), bei ausgehenden schlägt es die Erkennung selbst vor. Darum nie ein Treffer, der auch „von“ ist, und nie eine
+ * eigene Mappe; eigene Organisation und Haushalt sind auch nie „von“ und nie „gehört dazu“.
+ */
+function nachRichtung(erg: Abgleich, eigene: ReadonlySet<string>): void {
+  if (erg.verweise.an) {
+    const von = new Set((erg.verweise.von ?? []).map((x) => x.mappeId));
+    erg.verweise.an = erg.verweise.an.filter((x) => !von.has(x.mappeId) && !eigene.has(x.mappeId));
+    if (!erg.verweise.an.length) delete erg.verweise.an;
+  }
+  if (erg.verweise.von) {
+    erg.verweise.von = erg.verweise.von.filter((x) => !eigene.has(x.mappeId));
+    if (!erg.verweise.von.length) delete erg.verweise.von;
+  }
+  if (erg.dazu) erg.dazu = erg.dazu.filter((x) => !eigene.has(x.mappeId));
+}
+
+/** Mahnung (#1901): die gemahnte Rechnung desselben Ausstellers über den Betrag – auch ohne Rechnungsnummer im Brief. */
+function mahnungDazu(erg: Abgleich, text: string, ziel: Mappentyp, mappen: Vergleichsmappe[]): void {
+  const von = erg.verweise.von?.[0];
+  if (!von || von.unsicher || !ziel.felder.some((f) => f.erkennung?.ueberschrift && ueberschriftOption(f, text))) return;
+  const schon = new Set(erg.doppelt.map((x) => x.mappeId));
+  erg.doppelt.push(...gemahnteRechnungen(text, ziel, mappen, von.mappeId).filter((x) => !schon.has(x.mappeId)));
 }

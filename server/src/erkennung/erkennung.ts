@@ -32,6 +32,7 @@ import {
 import { t } from '../sprache/sprache';
 import type { Zugriff } from '../kern';
 import { Fachfehler } from '../grundlagen/fehler';
+import { leise } from '../protokoll/protokoll';
 import { type Mappentyp, type Mappe, type MappenBezug, zieleVon } from '../../../shared/src/model';
 import {
   schemaFuer,
@@ -340,6 +341,26 @@ export class Erkennung extends ErkennungPost {
       delete roh.an;
       hinweise.delete('an');
     }
+    // Verweise aus dem Abgleich (#1904) für Felder mit „Beim Auswählen übernehmen“: etwa „Gehört zu“ = Vertrag über die
+    // Mandatsreferenz. Hier statt erst in der Oberfläche, damit unten seine Werte dazukommen – das Konto, von dem der
+    // Vertrag abbucht. Nie „an“ (#1485), nur der beste sichere Treffer, nur in Felder ohne eigenen Vorschlag.
+    const abgl = text.trim()
+      ? await this.abgleich(text, typ.id, z).catch((x: unknown) => (leise('Abgleich beim Ausfüllen', 'ablage')(x), null))
+      : null;
+    for (const f of typ.felder) {
+      if (f.typ !== 'referenz' || !f.vorbelegen?.length || f.key === 'an' || roh[f.key] || !erlaubt(f)) continue;
+      const best = abgl?.verweise[f.key]?.[0];
+      if (!best || best.unsicher) continue;
+      roh[f.key] = {
+        wert: f.mehrfach ? [best.mappeId] : best.mappeId,
+        sicherheit: best.sicherheit,
+        fundstelle: best.belege.map((b) => `${b.feld} ${b.wert}`).join(', '),
+      } satisfies Vorschlag;
+      hinweise.delete(f.key);
+      delete neu[f.key];
+      const bz = abgl!.bezuege[best.mappeId];
+      if (bz) bezuege[best.mappeId] = bz;
+    }
     if (aussteller && !roh.von) hinweis = [hinweis, t('meldungen.erkennung.ausgehend-allgemein')].filter(Boolean).join(' ');
     // Gelernt aus Korrekturen (#1681): der Wert hinter dem Kennwort dieses Absenders geht vor – mit Hinweis.
     for (const [k, v] of Object.entries(await this.gelerntes.feldVorschlaege([...quellMappen], typ, text, zusatz?.ohne)))
@@ -379,7 +400,7 @@ export class Erkennung extends ErkennungPost {
     // Fundstellen (#939): Seite und Rahmen aus der Textebene bzw. Texterkennung; nicht gefunden = Wert ohne Rahmen.
     if (dokIds.length && Object.keys(vorschlaege).length) await this.stellen(typ, vorschlaege, dokIds);
     const positionen = er ? await this.positionen(typ, er, z, mappe, e.positionen === true || e.positionen === '1') : undefined;
-    const dazu = text.trim() ? await this.dazu(text, typ, mappe, z) : [];
+    const dazu = abgl ? this.dazu(abgl, mappe) : [];
     log.info('Aus Dokument ausfüllen', {
       typ: typ.name,
       engine: engine.art === 'paket' ? engine.id : ENGINE_EINGEBAUT,

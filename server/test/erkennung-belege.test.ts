@@ -801,3 +801,157 @@ USt-IdNr. DE123456789`;
     assert.equal(r.vorschlaege.datum?.wert, '2026-01-05');
   });
 });
+
+/* ---------- Konto bei Lastschrift (#1731, #1904) ---------- */
+
+describe('Konto aus gekürzter IBAN und aus dem Vertrag (#1731, #1904)', () => {
+  const IBAN_LENA = 'DE02 1203 0000 0000 2020 51';
+  const IBAN_JONAS = 'DE02 5001 0517 5407 3249 77';
+  const BEITRAG = (iban: string) => `Beispiel Versicherung AG · Postfach 10 20 30 · 01067 Musterstadt
+Lena Muster
+Lindenweg 4
+01069 Musterstadt
+Beitragsrechnung
+Datum 05.01.2026
+Gesamtbetrag jährlich 240,00 €
+Den Betrag ziehen wir zur jeweiligen Fälligkeit per Lastschrift vom Konto IBAN ${iban}
+mit der Mandatsreferenz MR-2026-4711 und der Gläubiger-Identifikationsnummer DE98ZZZ09999999999 ein.`;
+
+  /** Konto, Vertrag mit „Abbuchung von Konto“ und Mandatsreferenz, Bestellung ohne das Feld, Rechnung wie im Paket. */
+  async function aufbauKonto() {
+    const x = await aufbau();
+    const konto = await x.d.mappentypen.legeTypAn({
+      name: 'Konto',
+      felder: [feld('bank', 'Bank', 'text'), feld('iban', 'IBAN', 'text', { erkennung: { art: 'iban' }, wiederfinden: true })],
+      register: [{ key: 'allgemein', name: 'Allgemein', art: 'felder' }],
+    });
+    const vertrag = await x.d.mappentypen.legeTypAn({
+      name: 'Vertrag',
+      felder: [
+        feld('name', 'Name', 'text'),
+        feld('mandatsreferenz', 'Mandatsreferenz', 'text', { erkennung: { art: 'nummer' }, wiederfinden: true }),
+        feld('abbuchung_konto', 'Abbuchung von Konto', 'referenz', { zielTypen: [konto.id] }),
+      ],
+      register: [{ key: 'allgemein', name: 'Allgemein', art: 'felder' }],
+    });
+    const bestellung = await x.d.mappentypen.legeTypAn({
+      name: 'Bestellung',
+      felder: [feld('bestellnummer', 'Bestellnummer', 'text', { erkennung: { art: 'nummer' }, wiederfinden: true })],
+      register: [{ key: 'allgemein', name: 'Allgemein', art: 'felder' }],
+    });
+    // Wie im Paket Rechnungen: „Konto“ ohne Erkennung, „Gehört zu“ übernimmt das Konto des Vertrags.
+    const rechnung = await x.d.mappentypen.legeTypAn({
+      name: 'Rechnung mit Vertrag',
+      felder: [
+        feld('von', 'Rechnungssteller', 'referenz', { zielTypen: [x.org.id, x.person.id], erkennung: { art: 'verweis' } }),
+        feld('datum', 'Rechnungsdatum', 'datum', { erkennung: { art: 'datum' } }),
+        feld('konto', 'Konto', 'referenz', { zielTypen: [konto.id] }),
+        feld('gehoert_zu', 'Gehört zu', 'referenz', {
+          zielTypen: [vertrag.id, bestellung.id],
+          mehrfach: true,
+          vorbelegen: [{ von: 'abbuchung_konto', nach: 'konto' }],
+        }),
+      ],
+      register: [{ key: 'rechnung', name: 'Rechnung', art: 'felder' }],
+    });
+    return { ...x, konto, vertrag, bestellung, rechnungV: rechnung };
+  }
+
+  it('gekürzte IBAN („DE02 #### … ##20 51“, auch über den Zeilenumbruch) findet das eine eigene Konto – Sicherheit mittel', async () => {
+    const x = await aufbauKonto();
+    const k = await x.d.mappen.legeMappeAn({ typId: x.konto.id, werte: { bank: 'Sparkasse', iban: IBAN_LENA } }, x.lena.id);
+    await x.d.mappen.legeMappeAn({ typId: x.konto.id, werte: { bank: 'Postbank', iban: IBAN_JONAS } }, x.lena.id);
+    for (const gekuerzt of ['DE02 #### #### #### ##20 51', 'DE02 **** **** ****\n      2051', 'DE02 XXXX XXXX XXXX 2051']) {
+      const a = await x.d.erkennung.abgleich(BEITRAG(gekuerzt), x.rechnungV.id, await x.z());
+      const best = a.verweise.konto?.[0];
+      assert.equal(best?.mappeId, k.id, gekuerzt);
+      assert.equal(best?.sicherheit, 'mittel');
+      assert.equal(best?.unsicher, false);
+      assert.ok(best?.belege[0].teilweise);
+      const r = await x.d.erkennung.fuerTyp(x.rechnungV.id, { text: BEITRAG(gekuerzt) }, await x.z());
+      assert.equal(r.vorschlaege.gehoert_zu, undefined, 'ohne Vertrag kein „Gehört zu“');
+    }
+  });
+
+  it('passen die sichtbaren Stellen zu zwei Konten, schlägt Ablago keins vor; zu wenig sichtbar auch nicht', async () => {
+    const x = await aufbauKonto();
+    await x.d.mappen.legeMappeAn({ typId: x.konto.id, werte: { iban: IBAN_LENA } }, x.lena.id);
+    await x.d.mappen.legeMappeAn({ typId: x.konto.id, werte: { iban: IBAN_JONAS } }, x.lena.id);
+    const a = await x.d.erkennung.abgleich(BEITRAG('DE02 #### #### #### ##88 51'), x.rechnungV.id, await x.z());
+    assert.equal(a.verweise.konto, undefined, 'kein Konto endet auf …8851');
+    const b = await x.d.erkennung.abgleich(BEITRAG('DE02 #### #### #### #### 51'), x.rechnungV.id, await x.z());
+    assert.equal(b.verweise.konto, undefined, 'nur 2 Stellen hinten');
+    const c = await x.d.erkennung.abgleich(BEITRAG('DE02 #### #### #### ####'), x.rechnungV.id, await x.z());
+    assert.equal(c.verweise.konto, undefined);
+    // Ein zweites Konto, das auch mit DE02 beginnt und auf …2051 endet: dann passt die Stelle zu zwei Konten.
+    await x.d.mappen.legeMappeAn({ typId: x.konto.id, werte: { iban: 'DE02 1203 0000 0000 9920 51' } }, x.lena.id);
+    const d = await x.d.erkennung.abgleich(BEITRAG('DE02 #### #### #### ##20 51'), x.rechnungV.id, await x.z());
+    assert.equal(d.verweise.konto, undefined, 'zwei Konten passen');
+  });
+
+  it('„Gehört zu“ = Vertrag über die Mandatsreferenz bringt das Konto, von dem der Vertrag abbucht (#1904)', async () => {
+    const x = await aufbauKonto();
+    const k = await x.d.mappen.legeMappeAn({ typId: x.konto.id, werte: { bank: 'Sparkasse', iban: IBAN_LENA } }, x.lena.id);
+    const v = await x.d.mappen.legeMappeAn(
+      { typId: x.vertrag.id, werte: { name: 'Hausrat', mandatsreferenz: 'MR-2026-4711', abbuchung_konto: k.id } },
+      x.lena.id,
+    );
+    // Ohne IBAN im Brief: das Konto kommt allein über den Vertrag.
+    const ohneIban = BEITRAG('').replace('vom Konto IBAN \n', 'von Ihrem Konto\n');
+    const r = await x.d.erkennung.fuerTyp(x.rechnungV.id, { text: ohneIban }, await x.z());
+    assert.deepEqual(r.vorschlaege.gehoert_zu?.wert, [v.id]);
+    assert.equal(r.vorschlaege.konto?.wert, k.id);
+    assert.deepEqual(r.vorschlaege.konto?.aus, { feld: 'gehoert_zu', mappe: v.id });
+    assert.equal(r.bezuege[k.id]?.typId, x.konto.id);
+  });
+});
+
+/* ---------- Mahnung (#1901) ---------- */
+
+describe('Mahnung: Mahnstufe und gemahnte Rechnung (#1901)', () => {
+  it('„1. Mahnung“ ohne Rechnungsnummer: Mahnstufe vorgeschlagen, die Rechnung desselben Ausstellers mit dem Betrag „gibt es schon“', async () => {
+    const x = await aufbau();
+    const optionen = ['keine', 'Erinnerung', '1. Mahnung', '2. Mahnung', 'Inkasso'];
+    const typ = await x.d.mappentypen.legeTypAn({
+      name: 'Rechnung mit Mahnstufe',
+      felder: [
+        feld('von', 'Rechnungssteller', 'referenz', { zielTypen: [x.org.id, x.person.id], erkennung: { art: 'verweis' } }),
+        feld('betrag', 'Betrag', 'betrag', { erkennung: { art: 'betrag' } }),
+        feld('rechnungsnummer', 'Rechnungsnummer', 'text', { erkennung: { art: 'nummer' }, wiederfinden: true }),
+        feld('mahnstufe', 'Mahnstufe', 'auswahl', {
+          optionen,
+          erkennung: { art: 'auswahl', ueberschrift: true, woerter: { jeOption: { '1. Mahnung': ['1. Mahnung', 'Mahnung'] } } },
+        }),
+      ],
+      register: [{ key: 'rechnung', name: 'Rechnung', art: 'felder' }],
+    });
+    const alt = await x.d.mappen.legeMappeAn(
+      { typId: typ.id, werte: { von: x.garten.id, betrag: { betrag: 261.8, waehrung: 'EUR' }, rechnungsnummer: 'R-2026-0815' } },
+      x.lena.id,
+    );
+    await x.d.mappen.legeMappeAn(
+      { typId: typ.id, werte: { von: x.kunde.id, betrag: { betrag: 261.8, waehrung: 'EUR' }, rechnungsnummer: 'A-1' } },
+      x.lena.id,
+    );
+    const MAHNUNG = `Gartenbau Beispiel GmbH · Am Wasserturm 3 · 01067 Musterstadt
+Lena Muster
+Lindenweg 4
+01069 Musterstadt
+1. Mahnung
+Leider konnten wir zu unserer Rechnung vom 05.11.2026 noch keinen Zahlungseingang feststellen.
+offener Betrag 261,80 €
+USt-IdNr. DE123456789`;
+    const a = await x.d.erkennung.abgleich(MAHNUNG, typ.id, await x.z());
+    assert.deepEqual(
+      a.doppelt.map((t) => t.mappeId),
+      [alt.id],
+    );
+    assert.equal(a.doppelt[0].belege[0].feld, 'Betrag');
+    assert.ok(a.bezuege[alt.id], 'Titel für den Link');
+    const r = await x.d.erkennung.fuerTyp(typ.id, { text: MAHNUNG }, await x.z());
+    assert.equal(r.vorschlaege.mahnstufe?.wert, '1. Mahnung');
+    // Eine gewöhnliche Rechnung mit demselben Betrag ist kein „gibt es schon“.
+    const b = await x.d.erkennung.abgleich(MAHNUNG.replace('1. Mahnung', 'Rechnung'), typ.id, await x.z());
+    assert.equal(b.doppelt.length, 0);
+  });
+});

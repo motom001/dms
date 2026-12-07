@@ -22,6 +22,7 @@ export * from './abgleich';
 export * from './vorschlaege';
 export * from './schema';
 export * from './nummern';
+export * from './maskiert';
 export * from './zeitraum';
 export * from './auswahlliste';
 export { feldWoerter } from './beschriftet';

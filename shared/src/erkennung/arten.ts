@@ -71,6 +71,8 @@ export function liesFeldErkennung(v: unknown, typ: Feldtyp, optionen?: readonly 
   if (e.art === 'code') Object.assign(e, liesCodeAngaben(o));
   const w = liesWoerter(o.woerter, typ, optionen);
   if (w) e.woerter = w;
+  // Nur Überschriften (#1901): nur bei Auswahl.
+  if (typ === 'auswahl' && o.ueberschrift === true) e.ueberschrift = true;
   return e;
 }
 

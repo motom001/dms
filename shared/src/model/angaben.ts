@@ -106,6 +106,13 @@ export interface FeldErkennung {
   codeart?: string;
   /** Erkennungswörter aus dem Paket (#1714): Wörter vor dem Wert und – bei Auswahl – weitere Wörter je Option. */
   woerter?: Erkennungswoerter;
+  /**
+   * Nur bei Auswahl (#1901): Die Option zählt nur, wenn eins ihrer Erkennungswörter (`woerter.jeOption`, nicht der Name
+   * der Option) als Überschrift auf der ersten Seite steht – am Zeilenanfang oder nach „Betreff:“, wie der Mappentyp bei
+   * „Wohin gehört das?“. Für Angaben wie die Mahnstufe („1. Mahnung“), deren Wörter im Fließtext anderes meinen
+   * („sonst erhalten Sie eine Mahnung“).
+   */
+  ueberschrift?: true;
 }
 
 /**

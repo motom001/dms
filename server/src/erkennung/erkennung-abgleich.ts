@@ -154,10 +154,12 @@ export abstract class ErkennungAbgleich extends ErkennungPositionen {
       );
     }
     const markiertIn = new Set(ziele.filter((x) => merkmalsfelder(x).length > 0).map((x) => x.id));
+    // Gekürzte IBAN (#1731, „DE12 #### … ##34 56“): zählt, wenn genau eine Mappe passt – dann mit Sicherheit mittel.
     const treffer = findeMappen(
       text,
       vergleiche,
       mappen.map((m) => ({ id: m.id, typId: m.typId, werte: markiertIn.has(m.typId) ? m.werte : { _titel: m.titel ?? '' } })),
+      { teilweise: true },
     );
     const best = eindeutigerTreffer(treffer) ?? (treffer.length === 1 ? treffer[0] : null);
     if (best)

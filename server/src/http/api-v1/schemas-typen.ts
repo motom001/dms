@@ -169,6 +169,11 @@ export const SCHEMAS_TYPEN: Record<string, Schema> = {
             description:
               'Nur mit art=code (#1723): Art des Codes als kurzer Bezeichner, z. B. qr, ean13, itf, aztec – so, wie das Paket, das Codes liest, sie nennt. Fehlt = jede.',
           },
+          ueberschrift: {
+            type: 'boolean',
+            description:
+              'Nur bei Auswahl (#1901): Eine Option zählt nur, wenn eins ihrer Erkennungswörter (woerter.jeOption, nicht ihr Name) als Überschrift auf der ersten Seite steht – am Zeilenanfang oder nach „Betreff:“. Für Angaben wie die Mahnstufe („1. Mahnung“), deren Wörter im Fließtext anderes meinen.',
+          },
           woerter: {
             type: 'object',
             description:

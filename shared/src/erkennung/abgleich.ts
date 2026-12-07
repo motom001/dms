@@ -1,10 +1,11 @@
 /** Erkennung (#1278 aus erkennung.ts): Abgleich mit vorhandenen Mappen und einfacher Typ-Vorschlag. */
 import { type Erkennungsart, merkmalsfelder, MERKMAL, wiederfindenArt } from './arten';
 
-import { FREIE_MAILDIENSTE, type Sicherheit, ausschnitt } from './angaben';
+import { FREIE_MAILDIENSTE, type Sicherheit, ausschnitt, alleBetraege } from './angaben';
 import type { Mappentyp, Feld } from '../model';
 import { zieleVon, zielErlaubt } from '../verweisziele';
 import { teileVon } from '../zusammengesetzt';
+import { maskiertGefunden } from './maskiert';
 
 /* ---------- Abgleich mit vorhandenen Mappen ---------- */
 
@@ -64,11 +65,20 @@ export interface Treffer {
   gruende: string[];
 }
 
-/** Welche Mappen finden sich im Text wieder (Werte ihrer markierten Felder)? Beste zuerst. */
-export function findeMappen(text: string, typen: Array<Pick<Mappentyp, 'id' | 'felder'>>, mappen: Vergleichsmappe[]): Treffer[] {
+/**
+ * Welche Mappen finden sich im Text wieder (Werte ihrer markierten Felder)? Beste zuerst. Mit `teilweise` (#1731) zählt
+ * auch eine gekürzte IBAN oder Nummer („DE12 #### … ##34 56“) – schwach, und nur, wenn genau eine Mappe zu der Stelle passt.
+ */
+export function findeMappen(
+  text: string,
+  typen: Array<Pick<Mappentyp, 'id' | 'felder'>>,
+  mappen: Vergleichsmappe[],
+  o: { teilweise?: boolean } = {},
+): Treffer[] {
   const t = (text ?? '').replace(/ /g, ' ');
   const felderJe = new Map(typen.map((x) => [x.id, merkmalsfelder(x)]));
   const erg: Treffer[] = [];
+  const gekuerzt = o.teilweise ? gekuerzteFunde(t, felderJe, mappen) : new Map<string, GekuerzterFund>();
   for (const m of mappen) {
     const felder = felderJe.get(m.typId);
     if (!felder?.length) continue;
@@ -76,22 +86,35 @@ export function findeMappen(text: string, typen: Array<Pick<Mappentyp, 'id' | 'f
     let punkte = 0;
     let stark = false;
     for (const { feld, art } of felder) {
-      const roh = m.werte[feld.key];
-      for (const w of (Array.isArray(roh) ? roh : [roh]).filter(
-        (x): x is string | number => typeof x === 'string' || typeof x === 'number',
-      )) {
-        const re = wertMuster(String(w), art);
-        if (!re || !re.test(t)) continue;
-        const gewicht = MERKMAL[art] === 'stark' ? 3 : 1;
-        punkte += gewicht;
-        if (gewicht === 3) stark = true;
-        gruende.push(`${feld.label} ${String(w).trim()}`);
-        break;
-      }
+      const f = feldTreffer(t, m, feld, art, gekuerzt.get(m.id));
+      if (!f) continue;
+      punkte += f.gewicht;
+      if (f.gewicht === 3) stark = true;
+      gruende.push(f.grund);
     }
     if (punkte) erg.push({ mappeId: m.id, typId: m.typId, stark, punkte, gruende });
   }
   return erg.sort((a, b) => b.punkte - a.punkte || Number(b.stark) - Number(a.stark));
+}
+
+/**
+ * Der erste Wert eines Merkmalsfelds, der im Text steht: Gewicht 3 (starkes Merkmal) oder 1. Gekürzt (#1731, nur mit
+ * `gekuerzt` dieser Mappe und diesem Feld) schwach, mit der Stelle, wie sie im Dokument steht.
+ */
+function feldTreffer(
+  t: string,
+  m: Vergleichsmappe,
+  feld: Feld,
+  art: Erkennungsart,
+  gekuerzt: GekuerzterFund | undefined,
+): { gewicht: number; grund: string } | null {
+  const roh = m.werte[feld.key];
+  for (const w of (Array.isArray(roh) ? roh : [roh]).filter((x): x is string | number => typeof x === 'string' || typeof x === 'number')) {
+    if (wertMuster(String(w), art)?.test(t))
+      return { gewicht: MERKMAL[art] === 'stark' ? 3 : 1, grund: `${feld.label} ${String(w).trim()}` };
+    if (gekuerzt?.feldKey === feld.key) return { gewicht: 1, grund: `${feld.label} ${gekuerzt.sichtbar}` };
+  }
+  return null;
 }
 
 /** Der eine Absender, wenn er eindeutig ist: genau ein Treffer mit starkem Merkmal. */
@@ -118,6 +141,8 @@ export interface Beleg {
   stark: boolean;
   /** Über einen Verweis (z. B. Vertrag → Vertragspartner): das Verweisfeld der vorgeschlagenen Mappe. */
   ueber?: { feldKey: string; feld: string };
+  /** Nur gekürzt im Dokument (#1731, „DE12 #### … ##34 56“): eindeutig, aber höchstens Sicherheit mittel. */
+  teilweise?: true;
 }
 /** Eine vorhandene Mappe, die das Dokument betrifft, mit ihren Belegen. */
 export interface Abgleichtreffer {
@@ -151,8 +176,51 @@ export const ABGLEICH_JE_FELD = 5;
 
 const sicherheitAus = (belege: Beleg[]): Sicherheit => {
   const stark = belege.some((b) => b.stark);
-  return stark && belege.length >= 2 ? 'hoch' : stark ? 'mittel' : belege.length >= 2 ? 'mittel' : 'niedrig';
+  // Eine gekürzte Nummer (#1731) allein macht nie „hoch“ – sie kann sich mit einer anderen Mappe die Stellen teilen.
+  const voll = belege.some((b) => b.stark && !b.teilweise);
+  return voll && belege.length >= 2 ? 'hoch' : stark ? 'mittel' : belege.length >= 2 ? 'mittel' : 'niedrig';
 };
+
+/** Eine gekürzte Nummer im Text, die zu genau einer Mappe passt (#1731). */
+interface GekuerzterFund {
+  feldKey: string;
+  index: number;
+  laenge: number;
+  /** Die Stelle, wie sie im Dokument steht. */
+  sichtbar: string;
+}
+
+/**
+ * Gekürzte IBANs und Nummern (#1731): je Mappe der erste Wert eines Wiederfinden-Felds, der gekürzt im Text steht. Passt
+ * dieselbe Stelle zu mehr als einer Mappe, zählt sie für keine – die sichtbaren Stellen reichen dann nicht.
+ */
+function gekuerzteFunde(
+  t: string,
+  felderJe: Map<string, Array<{ feld: Feld; art: Erkennungsart }>>,
+  mappen: Vergleichsmappe[],
+): Map<string, GekuerzterFund> {
+  if (!/[#*•xX]{2}/.test(t)) return new Map();
+  const jeStelle = new Map<number, Array<{ mappeId: string; fund: GekuerzterFund }>>();
+  for (const m of mappen) {
+    for (const { feld, art } of felderJe.get(m.typId) ?? []) {
+      const roh = m.werte[feld.key];
+      const werte = (Array.isArray(roh) ? roh : [roh]).filter((x): x is string => typeof x === 'string');
+      const f = werte.map((w) => maskiertGefunden(t, w, art)).find(Boolean);
+      if (!f) continue;
+      const fund = {
+        feldKey: feld.key,
+        index: f.index,
+        laenge: f.laenge,
+        sichtbar: t.slice(f.index, f.index + f.laenge).replace(/\s+/g, ' '),
+      };
+      jeStelle.set(f.index, [...(jeStelle.get(f.index) ?? []).filter((x) => x.mappeId !== m.id), { mappeId: m.id, fund }]);
+      break;
+    }
+  }
+  const erg = new Map<string, GekuerzterFund>();
+  for (const liste of jeStelle.values()) if (liste.length === 1) erg.set(liste[0].mappeId, liste[0].fund);
+  return erg;
+}
 
 /**
  * Abgleich im Kern, ohne KI (#938): Welche vorhandenen Mappen finden sich im Text wieder – über die Werte ihrer Felder
@@ -172,31 +240,8 @@ export function gleicheAb(
   const t = (text ?? '').replace(/\u00a0/g, ' ');
   const typVon = new Map(typen.map((x) => [x.id, x]));
   const merkmale = new Map(typen.map((x) => [x.id, merkmalsfelder(x)]));
-  // 1. Direkte Belege: Werte der Wiederfinden-Felder, die im Text stehen.
-  const direkt = new Map<string, Beleg[]>();
-  for (const m of mappen) {
-    for (const { feld, art } of merkmale.get(m.typId) ?? []) {
-      const roh = m.werte[feld.key];
-      for (const w of (Array.isArray(roh) ? roh : [roh]).filter(
-        (x): x is string | number => typeof x === 'string' || typeof x === 'number',
-      )) {
-        const re = wertMuster(String(w), art);
-        const fund = re?.exec(t);
-        if (!fund) continue;
-        const b: Beleg = {
-          mappeId: m.id,
-          typId: m.typId,
-          feldKey: feld.key,
-          feld: feld.label || feld.key,
-          wert: String(w).trim(),
-          fundstelle: ausschnitt(t, fund.index, fund[0].length),
-          stark: MERKMAL[art] === 'stark',
-        };
-        direkt.set(m.id, [...(direkt.get(m.id) ?? []), b]);
-        break;
-      }
-    }
-  }
+  // 1. Direkte Belege: Werte der Wiederfinden-Felder, die im Text stehen – gekürzt (#1731) nur bei genau einer Mappe.
+  const direkt = direkteBelege(t, merkmale, mappen);
   // 1b. Zusammengesetzt (#1050): Ein Beleg nur, wenn die ganze Kombination im Dokument steht.
   for (const m of mappen) {
     const typ = typVon.get(m.typId);
@@ -220,7 +265,7 @@ export function gleicheAb(
       }
     }
   }
-  const punkteVon = (belege: Beleg[]) => belege.reduce((n, b) => n + (b.ueber ? (b.stark ? 2 : 1) : b.stark ? 3 : 1), 0);
+  const punkteVon = (belege: Beleg[]) => belege.reduce((n, b) => n + (b.ueber ? (b.stark ? 2 : 1) : b.teilweise ? 2 : b.stark ? 3 : 1), 0);
   const treffer: Abgleichtreffer[] = [...belegeJe.entries()]
     .map(([mappeId, belege]) => {
       const sicherheit = sicherheitAus(belege);
@@ -255,12 +300,108 @@ export function gleicheAb(
         const w = m.werte[feld.key];
         return w != null && w !== '' && !(Array.isArray(w) && !w.length);
       });
-      if (eigene.some((b) => b.stark) && gefuellt.every(({ feld }) => eigene.some((b) => b.feldKey === feld.key))) doppelt.push(x);
+      if (eigene.some((b) => b.stark && !b.teilweise) && gefuellt.every(({ feld }) => eigene.some((b) => b.feldKey === feld.key)))
+        doppelt.push(x);
     }
     const dazu = gehoertDazu(treffer, typVon, mappen, ziel.id);
     if (dazu.length) return { treffer, verweise, doppelt, dazu };
   }
   return { treffer, verweise, doppelt };
+}
+
+/** Direkte Belege (#938): je Mappe die Werte ihrer Wiederfinden-Felder, die im Text stehen; gekürzt (#1731) nur eindeutig. */
+function direkteBelege(
+  t: string,
+  merkmale: Map<string, Array<{ feld: Feld; art: Erkennungsart }>>,
+  mappen: Vergleichsmappe[],
+): Map<string, Beleg[]> {
+  const direkt = new Map<string, Beleg[]>();
+  const gekuerzt = gekuerzteFunde(t, merkmale, mappen);
+  const neu = (
+    m: Vergleichsmappe,
+    feld: Feld,
+    w: string | number,
+    s: { index: number; laenge: number; stark: boolean; teilweise?: true },
+  ) => {
+    const b: Beleg = {
+      mappeId: m.id,
+      typId: m.typId,
+      feldKey: feld.key,
+      feld: feld.label || feld.key,
+      wert: String(w).trim(),
+      fundstelle: ausschnitt(t, s.index, s.laenge),
+      stark: s.stark,
+      ...(s.teilweise ? { teilweise: s.teilweise } : {}),
+    };
+    direkt.set(m.id, [...(direkt.get(m.id) ?? []), b]);
+  };
+  for (const m of mappen) {
+    for (const { feld, art } of merkmale.get(m.typId) ?? []) {
+      const roh = m.werte[feld.key];
+      for (const w of (Array.isArray(roh) ? roh : [roh]).filter(
+        (x): x is string | number => typeof x === 'string' || typeof x === 'number',
+      )) {
+        const fund = wertMuster(String(w), art)?.exec(t);
+        const g = fund ? undefined : gekuerzt.get(m.id);
+        if (fund) neu(m, feld, w, { index: fund.index, laenge: fund[0].length, stark: MERKMAL[art] === 'stark' });
+        else if (g?.feldKey === feld.key) neu(m, feld, w, { index: g.index, laenge: g.laenge, stark: true, teilweise: true });
+        else continue;
+        break;
+      }
+    }
+  }
+  return direkt;
+}
+
+/**
+ * Mahnung zu einer vorhandenen Rechnung (#1901): Steht die Mahnstufe als Überschrift im Brief (`mahnstufe` – Auswahl mit
+ * `erkennung.ueberschrift`, siehe `ueberschriftOption`), sind Mappen des Zieltyps desselben Ausstellers (`von`), deren
+ * Betrag im Brief steht, wohl die gemahnte Rechnung – auch ohne Rechnungsnummer im Brief. Wie „gibt es schon“ (#938) mit
+ * „Stattdessen dorthin legen“, aber nur Sicherheit mittel: Gleich hohe Rechnungen desselben Ausstellers gibt es.
+ * `mahnung` sagt, ob die Überschrift gefunden ist; `vonId` ist der sichere Aussteller. Höchstens 3, neueste zuerst.
+ */
+export function gemahnteRechnungen(
+  text: string,
+  ziel: Pick<Mappentyp, 'id' | 'felder'>,
+  mappen: Vergleichsmappe[],
+  vonId: string,
+): Abgleichtreffer[] {
+  const t = (text ?? '').replace(/\u00a0/g, ' ');
+  const betragFeld = ziel.felder.find((f) => f.key === 'betrag' && f.typ === 'betrag');
+  const vonFeld = ziel.felder.find((f) => f.key === 'von' && f.typ === 'referenz');
+  if (!betragFeld || !vonFeld) return [];
+  const betraege = alleBetraege(t);
+  const cent = (x: number) => Math.round(Math.abs(x) * 100);
+  const erg: Abgleichtreffer[] = [];
+  const kandidaten = mappen
+    .filter((m) => m.typId === ziel.id && [m.werte.von].flat().includes(vonId))
+    .sort((a, b) => (b.geaendert ?? '').localeCompare(a.geaendert ?? ''));
+  for (const m of kandidaten) {
+    const b = m.werte[betragFeld.key] as { betrag?: unknown } | null | undefined;
+    if (typeof b?.betrag !== 'number' || !b.betrag) continue;
+    const fund = betraege.find((x) => cent(x.wert.betrag) === cent(b.betrag as number));
+    if (!fund) continue;
+    erg.push({
+      mappeId: m.id,
+      typId: m.typId,
+      belege: [
+        {
+          mappeId: m.id,
+          typId: m.typId,
+          feldKey: betragFeld.key,
+          feld: betragFeld.label || betragFeld.key,
+          wert: t.slice(fund.i, fund.i + fund.laenge).trim(),
+          fundstelle: ausschnitt(t, fund.i, fund.laenge),
+          stark: true,
+        },
+      ],
+      sicherheit: 'mittel',
+      unsicher: false,
+      punkte: 3,
+    });
+    if (erg.length >= 3) break;
+  }
+  return erg;
 }
 
 /** Gehört dazu (#1043): Treffer anderer Typen mit eigenem starkem Beleg und einem leeren Verweisfeld auf den Zieltyp. */
@@ -272,7 +413,7 @@ function gehoertDazu(
 ): NonNullable<Abgleich['dazu']> {
   const dazu: NonNullable<Abgleich['dazu']> = [];
   for (const x of treffer) {
-    if (x.typId === zielId || !x.belege.some((b) => b.stark && !b.ueber)) continue;
+    if (x.typId === zielId || !x.belege.some((b) => b.stark && !b.ueber && !b.teilweise)) continue;
     const m = mappen.find((y) => y.id === x.mappeId)!;
     const f = typVon.get(x.typId)?.felder.find((y) => y.typ === 'referenz' && zieleVon(y).length > 0 && zielErlaubt(y, zielId));
     const w = f ? m.werte[f.key] : null;
@@ -433,6 +574,21 @@ export function typAusText(
   if (stark || !o.schwach) return stark;
   const schwach = suche((n) => schwacherFund(kopf, n, vor));
   return schwach ? { ...schwach, schwach: true } : null;
+}
+
+/**
+ * Das erste der Wörter, das als Überschrift auf der ersten Seite steht (#1901) – am Zeilenanfang oder nach „Betreff:“,
+ * wie der Name eines Mappentyps bei `typAusText`. Früheste Stelle, dort das längere Wort. Reine Funktion.
+ */
+export function ueberschriftFund(text: string, woerter: readonly string[]): { i: number; wort: string; fundstelle: string } | null {
+  const { bereich, wz } = fundbereich(text ?? '');
+  const vor = wz.size ? `(?:(?:${[...wz].map(esc).join('|')})[^\\p{L}\\p{N}\\n]*)*` : '';
+  let best: { i: number; wort: string } | null = null;
+  for (const w of woerter) {
+    const f = w.trim().length >= 3 ? ersterFund(bereich, w.trim(), vor) : null;
+    if (f && (!best || f.i < best.i || (f.i === best.i && f.wort.length > best.wort.length))) best = f;
+  }
+  return best ? { ...best, fundstelle: ausschnitt(bereich, best.i, best.wort.length) } : null;
 }
 
 /** Höchstens so viele Wörter hat eine kurze, überschriftartige Zeile (bzw. Spalte einer Zeile) für den schwachen Fund. */

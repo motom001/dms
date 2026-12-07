@@ -20,7 +20,7 @@ import { type Sicherheit, type Fund, ausschnitt, type Angaben, findeAngaben } fr
 import { t } from '../texte';
 import { type Erkennungsart, ERKENNUNG_FELDTYPEN, ERKENNUNGSWORT_MIN, artVon, klein } from './arten';
 import { vonAussenFuellbar } from '../berechnet';
-import { esc, domainVon, wertMuster } from './abgleich';
+import { esc, domainVon, wertMuster, ueberschriftFund } from './abgleich';
 import { formatFehler } from '../feldformate';
 import { leseZeitraum, leseProzent } from '../feldarten';
 import { optionTexte } from '../beschriftung';
@@ -546,6 +546,12 @@ const verneint = (text: string, i: number) =>
  */
 function vorschlagAuswahl(f: Feld, l: VorschlagLauf) {
   const { text } = l;
+  // Nur Überschriften (#1901, Mahnstufe): nur die Erkennungswörter je Option, nur als Überschrift auf der ersten Seite.
+  if (f.erkennung?.ueberschrift) {
+    const u = ueberschriftOption(f, text);
+    if (u) l.setze(f, f.mehrfach ? [u.wert] : u.wert, { sicherheit: 'mittel', fundstelle: u.fundstelle });
+    return;
+  }
   // Eine Option, die heißt wie der Typ („Bezahlt per: Rechnung“ an einer Rechnung, #1893), steht auf jedem Beleg –
   // ihr Name allein sagt nichts. Sie zählt nur über ihre Erkennungswörter aus dem Paket („auf Rechnung“).
   const typName = l.typName ? klein(l.typName) : null;
@@ -561,6 +567,21 @@ function vorschlagAuswahl(f: Feld, l: VorschlagLauf) {
         best = { wert: o, i: m.index, laenge: x.length };
     }
   if (best) l.setze(f, f.mehrfach ? [best.wert] : best.wert, { sicherheit: 'niedrig', fundstelle: ausschnitt(text, best.i, best.laenge) });
+}
+
+/**
+ * Die Option eines Auswahlfelds mit `erkennung.ueberschrift` (#1901), deren Erkennungswort als Überschrift auf der ersten
+ * Seite steht („1. Mahnung“, „Zahlungserinnerung“); früheste Stelle, dort das längere Wort. Der Name der Option allein
+ * zählt nicht – „keine“ oder „Erinnerung“ stünden sonst in fast jedem Brief.
+ */
+export function ueberschriftOption(f: Pick<Feld, 'optionen' | 'erkennung'>, text: string): { wert: string; fundstelle: string } | null {
+  let best: { wert: string; i: number; laenge: number; fundstelle: string } | null = null;
+  for (const o of f.optionen ?? []) {
+    const u = ueberschriftFund(text, f.erkennung?.woerter?.jeOption?.[o] ?? []);
+    if (u && (!best || u.i < best.i || (u.i === best.i && u.wort.length > best.laenge)))
+      best = { wert: o, i: u.i, laenge: u.wort.length, fundstelle: u.fundstelle };
+  }
+  return best ? { wert: best.wert, fundstelle: best.fundstelle } : null;
 }
 
 /* ---------- Eigene Organisation und Haushalt (#995, #1043) ---------- */
