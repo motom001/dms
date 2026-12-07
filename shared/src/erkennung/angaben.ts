@@ -451,12 +451,49 @@ const NIE_DATUM_DES_SCHREIBENS =
 /** Ein Datum, dem direkt ein anderes Datum mit Komma, „;“ oder „und“ vorausgeht, steht in einer Aufzählung (#1890). */
 const IN_AUFZAEHLUNG = /\d{1,2}\.\s?\d{1,2}\.\s?(?:\d{4}|\d{2})\s*(?:[,;]|und|sowie)\s*$/i;
 
+/** Zeichen, die die Texterkennung auf Knicken und schwachen Stellen statt einer Ziffer liest (#1898). */
+const VERLESEN: Record<string, string> = {
+  o: '0',
+  O: '0',
+  D: '0',
+  l: '1',
+  I: '1',
+  i: '1',
+  z: '2',
+  Z: '2',
+  e: '8',
+  B: '8',
+  s: '5',
+  S: '5',
+  g: '9',
+};
+const VERLESEN_RE = /(?<![\p{L}\p{N}])([0-9oODlIiZz]{1,2})\.\s?([0-9oODlIiZzeBsSg]{1,2})\.\s?([0-9oODlIiZzeBsSg]{4})(?![\p{L}\p{N}])/gu;
+
+/**
+ * Verlesene Daten (#1898): „14.0e.202s“ steht für 14.08.2025. Nur direkt hinter einer Beschriftung des Schreibens
+ * („Datum:“, „Rechnung vom“), mit mindestens einem verlesenen Zeichen und mindestens 5 echten Ziffern, und nur, wenn
+ * daraus ein gültiges Datum zwischen 1990 und 2099 wird. Ersetzt wird nur, was sich eindeutig einer Ziffer zuordnen lässt.
+ */
+export function verleseneDaten(text: string): Array<{ wert: string; i: number; laenge: number }> {
+  const erg: Array<{ wert: string; i: number; laenge: number }> = [];
+  for (const m of text.matchAll(VERLESEN_RE)) {
+    const roh = m[1] + m[2] + m[3];
+    if (/^\d+$/.test(roh) || roh.replace(/\D/g, '').length < 5) continue;
+    if (!DATUM_DES_SCHREIBENS.test(text.slice(Math.max(0, m.index - 40), m.index))) continue;
+    const ziffern = (x: string) => Number(x.replace(/./g, (c) => VERLESEN[c] ?? c));
+    const [t, mo, j] = [ziffern(m[1]), ziffern(m[2]), ziffern(m[3])];
+    const iso = j >= 1990 && j <= 2099 ? datumIso(t, mo, j) : null;
+    if (iso) erg.push({ wert: iso, i: m.index, laenge: m[0].length });
+  }
+  return erg;
+}
+
 /**
  * Datum des Schreibens: beschriftet („Datum:“, „Rechnung vom“), in der Ortszeile („Dresden, 12.03.2026“) oder das erste
  * im Kopf. `nie` (#1890): Daten, die es sicher nicht sind – etwa Geburtstage angelegter Personen.
  */
 function findeDatum(text: string, nie?: ReadonlySet<string>): Fund | null {
-  const kandidaten: Array<{ wert: string; punkte: number; i: number; laenge: number }> = [];
+  const kandidaten: Array<{ wert: string; punkte: number; i: number; laenge: number; verlesen?: true }> = [];
   for (const { wert: iso, i, laenge } of alleDaten(text)) {
     if (nie?.has(iso)) continue;
     const vorher = text.slice(Math.max(0, i - 40), i);
@@ -476,12 +513,15 @@ function findeDatum(text: string, nie?: ReadonlySet<string>): Fund | null {
       punkte -= 2;
     kandidaten.push({ wert: iso, punkte, i: i, laenge: laenge });
   }
+  // Texterkennung (#1898): „Datum: 14.0e.202s“ auf einem Knick – nur hinter der Beschriftung, nie vor einem lesbaren.
+  for (const g of verleseneDaten(text))
+    if (!nie?.has(g.wert)) kandidaten.push({ ...g, punkte: 2.5 - g.i / Math.max(1, text.length), verlesen: true });
   // Nur Daten, die nicht offensichtlich etwas anderes meinen („zum 1. Januar“, „fällig am“, „gültig bis“).
   const best = kandidaten.filter((k) => k.punkte >= 0).sort((x, y) => y.punkte - x.punkte)[0];
   if (!best) return null;
   return {
     wert: best.wert,
-    sicherheit: best.punkte >= 3 ? 'hoch' : best.punkte >= 0.5 ? 'mittel' : 'niedrig',
+    sicherheit: best.verlesen ? 'niedrig' : best.punkte >= 3 ? 'hoch' : best.punkte >= 0.5 ? 'mittel' : 'niedrig',
     fundstelle: ausschnitt(text, best.i, best.laenge),
   };
 }
