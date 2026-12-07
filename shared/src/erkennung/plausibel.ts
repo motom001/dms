@@ -10,6 +10,10 @@
  *   gewinnt ein anderer Betrag aus dem Text, der passt (wenn der Gesamtbetrag nicht sicher war); sonst sind alle drei
  *   höchstens „unsicher“ mit Hinweis.
  *
+ * - Positionen (#1899): Ergeben die Zeilen einer GOÄ/GOZ-Rechnung eine Summe, die als Betrag im Text steht, ist sie
+ *   der Gesamtbetrag – „sicher“, wenn er schon so erkannt war; sonst ersetzt sie einen nicht sicheren Gesamtbetrag
+ *   (etwa den Betrag der einzigen gelesenen Position).
+ *
  * Welche Felder Netto und Steuer sind, ergibt sich aus den Wörtern des Felds (feldWoerter) – kein Code je Mappentyp.
  * Exakte Quellen (E-Rechnung, Gelerntes) setzt der Server erst danach; sie bleiben unberührt.
  */
@@ -19,6 +23,7 @@ import { alleBetraege, ausschnitt, istIban, type Sicherheit } from './angaben';
 import type { Erkennungsart } from './arten';
 import { feldWoerter } from './beschriftet';
 import { monatsletzter, nurMonat } from '../monatsdatum';
+import { positionsSumme } from './positionen';
 
 /** Was die Prüfung an einem Vorschlag liest und ändert (Teil von `Vorschlag`, ohne Import – sonst ein Kreis). */
 interface PlausiVorschlag {
@@ -60,6 +65,7 @@ export function pruefePlausibel(v: Record<string, PlausiVorschlag>, lage: Plausi
   pruefeDatumRahmen(v, lage);
   pruefeDatumPaare(v, lage);
   pruefeBetraege(v, lage);
+  pruefePositionsSumme(v, lage);
 }
 
 /** IBAN mit falscher Prüfziffer nie vorschlagen – auch nicht aus einem Erkennungshinweis mit Muster. */
@@ -154,4 +160,24 @@ function pruefeBetraege(v: Record<string, PlausiVorschlag>, lage: PlausiLage): v
   }
   const h = t('gemeinsam.erkennung.plausibel-betraege');
   for (const f of [r.netto, r.steuer, r.brutto]) senke(v[f.key], h);
+}
+
+/** Summe der Positionen (#1899) bestätigt oder ersetzt den Gesamtbetrag. */
+function pruefePositionsSumme(v: Record<string, PlausiVorschlag>, lage: PlausiLage): void {
+  const key = lage.erstesBetrag;
+  const x = key ? v[key] : undefined;
+  const b = betragVon(x);
+  if (!x || !b || (b.waehrung && b.waehrung !== 'EUR')) return;
+  const summe = positionsSumme(lage.text);
+  if (summe == null) return;
+  if (Math.abs(b.betrag - summe) <= TOLERANZ) {
+    if (!x.hinweis) x.sicherheit = 'hoch';
+    return;
+  }
+  if (x.sicherheit === 'hoch') return;
+  const alt = alleBetraege(lage.text).find((y) => Math.abs(y.wert.betrag - summe) <= TOLERANZ);
+  if (!alt) return;
+  x.wert = typeof x.wert === 'number' ? alt.wert.betrag : alt.wert;
+  x.sicherheit = 'mittel';
+  x.fundstelle = ausschnitt(lage.text, alt.i, alt.laenge);
 }

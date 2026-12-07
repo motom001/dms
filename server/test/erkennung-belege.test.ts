@@ -713,6 +713,29 @@ Gesamtbetrag 1.190,00 €`;
     assert.equal(r.positionen, undefined);
     assert.equal(r.vorschlaege.rechnungsnummer.wert, 'R-2026-0815');
   });
+
+  it('ohne E-Rechnung: Positionen aus einer GOÄ-Tabelle im Text, Summe als Betrag (#1899)', async () => {
+    const x = await aufbau();
+    const text = `Privatärztliche Abrechnung · Dr. Erika Muster
+Rechnung Nr. 2025-0815 vom 02.04.2025
+Datum      GOÄ  Leistung                         Faktor Anz. Betrag
+12.03.2025 1    Beratung, auch telefonisch        2,3    1    10,72 €
+           5    Symptombezogene Untersuchung      2,3    1    10,72 €
+19.03.2025 3    Eingehende Beratung               3,5    2    61,20 €
+Rechnungsbetrag                                              82,64 €`;
+    const r = await x.d.erkennung.fuerTyp(x.rechnung.id, { text }, await x.z());
+    assert.equal(r.erechnung, undefined);
+    assert.equal(r.positionen?.zeilen.length, 3);
+    assert.deepEqual(r.positionen?.zeilen[2], {
+      beschreibung: 'Eingehende Beratung',
+      menge: 2,
+      einzelpreis: { betrag: 30.6, waehrung: 'EUR' },
+      gesamtpreis: { betrag: 61.2, waehrung: 'EUR' },
+      artikelnummer: 'GOÄ 3',
+    });
+    assert.deepEqual(r.vorschlaege.betrag.wert, { betrag: 82.64, waehrung: 'EUR' });
+    assert.equal(r.vorschlaege.betrag.sicherheit, 'hoch', 'die Summe der Positionen bestätigt den Betrag');
+  });
 });
 
 /* ---------- Durchsicht liegengebliebener Post (#1890, #1891, #1892) ---------- */

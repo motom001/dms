@@ -44,6 +44,8 @@ import {
   eigenerAussteller,
   fuellfelder,
   wendeGutschriftAn,
+  positionenAusText,
+  textRechnung,
 } from '../../../shared/src/erkennung';
 import { type ERechnung, erechnungText, vorschlaegeAusERechnung } from '../../../shared/src/erechnung';
 import { ohneErkennung } from '../../../shared/src/anlagen';
@@ -405,7 +407,10 @@ export class Erkennung extends ErkennungPost {
       });
     // Fundstellen (#939): Seite und Rahmen aus der Textebene bzw. Texterkennung; nicht gefunden = Wert ohne Rahmen.
     if (dokIds.length && Object.keys(vorschlaege).length) await this.stellen(typ, vorschlaege, dokIds);
-    const positionen = er ? await this.positionen(typ, er, z, mappe, e.positionen === true || e.positionen === '1') : undefined;
+    // Positionen aus der E-Rechnung, sonst aus einer GOÄ/GOZ-Tabelle im Text (#1899).
+    const ausText = er ? null : positionenAusText(text);
+    const quelle = er ?? (ausText ? textRechnung(ausText) : null);
+    const positionen = quelle ? await this.positionen(typ, quelle, z, mappe, e.positionen === true || e.positionen === '1') : undefined;
     const dazu = abgl ? this.dazu(abgl, mappe) : [];
     log.info('Aus Dokument ausfüllen', {
       typ: typ.name,

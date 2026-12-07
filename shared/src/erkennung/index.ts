@@ -23,6 +23,7 @@ export * from './vorschlaege';
 export * from './schema';
 export * from './nummern';
 export * from './maskiert';
+export * from './positionen';
 export * from './zeitraum';
 export * from './auswahlliste';
 export { feldWoerter } from './beschriftet';
