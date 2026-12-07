@@ -32,6 +32,10 @@ rauchtest('Navigation: Zahlen ruhig, Gelb nur für Warnungen, die 0 steht da (#1
   await s.goto(BASIS + '/ablage/start');
   const leiste = s.getByRole('complementary', { name: 'Ansichten' }).locator('nav.sichtliste');
   const eintrag = (name) => leiste.getByRole('link', { name: new RegExp(`^${name}`) });
+  // Bis die Zahlen da sind, steht der Platzhalter „…“ (data-zahl="warte", #512, #1878): erst danach prüfen.
+  const gezaehlt = (name) => eintrag(name).locator('[data-zahl]:not([data-zahl="warte"])');
+  await gezaehlt('Zu erledigen').waitFor();
+  await gezaehlt('Neue Post').waitFor();
   // Zu erledigen wartet: fett in Textfarbe, für Screenreader mit Text – keine gelbe Pille.
   const erledigen = eintrag('Zu erledigen').locator('[data-zahl]');
   assert.equal(await erledigen.getAttribute('data-zahl'), 'wartet');
