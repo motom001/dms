@@ -31,6 +31,10 @@ Grafiken mit Text gibt es je Sprache: `name.svg` auf Deutsch, `name.en.svg` auf 
 
 Mit einem Beitrag stellst du ihn unter die [Apache-2.0](LICENSE). Beim **ersten Pull Request** stimmst du dazu einmalig dem [Contributor License Agreement (CLA)](https://github.com/motom001/dms-grundlagen/blob/main/mitmachen/cla.md) zu: Ein Bot fragt im Pull Request danach, du antwortest mit einem Satz. Das gilt dann für alle Ablago-Repositories. Bitte keine echten Dokumente oder persönlichen Daten committen.
 
+## Erst als Entwurf
+
+Pull Requests als Entwurf öffnen, solange noch gepusht wird, und als *bereit zur Prüfung* markieren, wenn sie fertig sind: Die langen Prüfungen (volle Rauchtests, Image-Probe, Handbuch) laufen erst dann, und die Runner teilen sich alle Repositories (Entwicklerhandbuch → Loslegen → „Entwurf zuerst“).
+
 ## main bleibt grün
 
 Wird `main` nach einem Merge rot, legt ein Workflow ein Issue „main ist rot“ an. Wer den Fehler verursacht hat, behebt ihn sofort; geht das nicht rasch, wird der Pull Request zurückgenommen (Revert) und der Fix folgt als neuer Pull Request (Entwicklerhandbuch → Loslegen → „main ist rot“).

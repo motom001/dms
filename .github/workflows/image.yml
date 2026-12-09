@@ -4,7 +4,9 @@ on:
   push:
     branches: [main]
     tags: ['v*']
+  # ready_for_review: Ein Entwurf bekommt nur die schnellen Prüfungen; „bereit zur Prüfung“ startet den vollen Lauf.
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
   workflow_dispatch:
   # Jede Woche neu bauen (#214): neue Alpine-Pakete (poppler, PostgreSQL in dms-komplett) auch ohne neues Release.
   # Ergibt nur das Tag main (und den Kurz-Hash); Versionsnummern bleiben unverändert.
@@ -147,7 +149,11 @@ jobs:
 
   # Alles außer den Server-Tests (#1056): Sicherheitslücken, Typen, Tests von Oberfläche und Gemeinsamem (#1282), Bau, Rauchtests – parallel zu „tests“.
   # Die Rauchtests legen ihre Datenbank im PostgreSQL dieses Jobs an.
+  # Runner schonen (CI-Entlastung 12/2026): Alle Repositories des Kontos teilen sich 20 Runner. Der volle Lauf
+  # (über 20 Minuten) läuft im Pull Request erst, wenn er bereit zur Prüfung ist – nicht bei jedem Push auf einen
+  # Entwurf. Einen Entwurf kann niemand mergen, also kommt nichts ohne ihn auf main.
   rauchtests:
+    if: github.event.pull_request.draft != true
     runs-on: ubuntu-latest
     # 40 statt 30 Minuten (QS-Runde 11/2026): Der volle Lauf dauerte zuletzt 23 bis 27 Minuten mit Bau und Einrichtung;
     # mit 30 blieb kaum Luft für einen langsamen Runner oder neue Bereiche. Ein hängender Lauf bricht trotzdem ab.
@@ -434,9 +440,12 @@ jobs:
           TESTS: ${{ needs.tests.result }}
           RAUCHTESTS: ${{ needs.rauchtests.result }}
           ZWEI: ${{ needs.rauchtests-zwei-prozesse.result }}
+          # Im Entwurf laufen die vollen Rauchtests nicht (CI-Entlastung 12/2026); übersprungen gilt nur dort.
+          ENTWURF: ${{ github.event.pull_request.draft == true }}
         run: |
-          echo "regeln: $REGELN · tests: $TESTS · rauchtests: $RAUCHTESTS · zwei Prozesse: $ZWEI"
-          { [ "$REGELN" = success ] || [ "$REGELN" = skipped ]; } && [ "$TESTS" = success ] && [ "$RAUCHTESTS" = success ] && [ "$ZWEI" = success ]
+          echo "regeln: $REGELN · tests: $TESTS · rauchtests: $RAUCHTESTS · zwei Prozesse: $ZWEI · Entwurf: $ENTWURF"
+          { [ "$REGELN" = success ] || [ "$REGELN" = skipped ]; } && [ "$TESTS" = success ] && [ "$ZWEI" = success ] &&
+            { [ "$RAUCHTESTS" = success ] || { [ "$ENTWURF" = true ] && [ "$RAUCHTESTS" = skipped ]; }; }
 
   # Stil und Abhängigkeiten (#899), parallel zu „pruefen“: Prettier (#1280), OXLint (mit Typinformation, #1844) und
   # dependency-cruiser. Bestand steht in lint-bestand.json bzw. .dependency-cruiser-known-violations.json und meldet sich nicht;
@@ -566,8 +575,9 @@ jobs:
   # Pull Requests: Image für beide Architekturen bauen (ohne Veröffentlichung), jeweils auf
   # einem passenden Rechner (#88), und prüfen, ob die Werkzeuge im Image laufen – so fallen
   # falsche Paketnamen und Probleme mit arm64 vor dem Merge auf.
+  # Im Entwurf nicht (CI-Entlastung 12/2026): „bereit zur Prüfung“ startet die Probe.
   image-probe:
-    if: github.event_name == 'pull_request'
+    if: github.event_name == 'pull_request' && github.event.pull_request.draft != true
     strategy:
       fail-fast: false
       matrix:

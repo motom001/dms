@@ -14,7 +14,9 @@ name: Handbuch
 # holt die Bilder ab, baut die Handbücher und macht die übrigen Prüfungen.
 
 on:
+  # Entwürfe bauen das Handbuch nicht (CI-Entlastung 12/2026); „bereit zur Prüfung“ startet den Bau.
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
   workflow_dispatch:
     inputs:
       version:
@@ -50,6 +52,7 @@ jobs:
   #   pakete – Bilder für den Paketkatalog: die Vorlagen-Pakete aus dem veröffentlichten Katalog mit ihren Beispielen
   bilder:
     name: bilder (${{ matrix.teil }})
+    if: github.event.pull_request.draft != true
     # ubuntu-24.04 fest (11.11.2026): ubuntu-latest ist jetzt 26.04, dort startet WebKit von Playwright 1.64.1 nicht
     # (libicudata.so.74 fehlt, install-deps hilft nicht). Zurück auf latest, sobald Playwright 26.04 unterstützt.
     runs-on: ubuntu-24.04
@@ -271,7 +274,7 @@ jobs:
   # Job zählt bei GitHub als bestanden) und scheitert als Erstes, wenn ein Teil von „bilder“ nicht durchlief.
   bauen:
     needs: bilder
-    if: ${{ !cancelled() }}
+    if: ${{ !cancelled() && github.event.pull_request.draft != true }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     concurrency:
