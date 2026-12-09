@@ -33,6 +33,10 @@ By contributing, you license your contribution under the [Apache-2.0](LICENSE). 
 
 Ablago's user interface (#729) and its manuals (#730) are available in German and English. You do not need to speak German to report a bug, suggest a feature or send a pull request.
 
+## Draft first
+
+Open pull requests as drafts while you are still pushing and mark them *ready for review* when they are done: the long checks (full smoke tests, image probe, manual) only run then, and all repositories share the runners (developer manual → Getting started → “Draft first”).
+
 ## main stays green
 
 If `main` turns red after a merge, a workflow opens an issue “main ist rot”. Whoever caused the failure fixes it right away; if that cannot be done quickly, the pull request is reverted and the fix follows as a new pull request (developer manual → Getting started → “main is red”).
