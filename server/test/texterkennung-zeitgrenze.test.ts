@@ -57,10 +57,15 @@ describe('Texterkennung: Zeitgrenze je Auftrag (#1550)', () => {
       async () => ({ pdftotext: true, pdftoppm: true }),
     );
     angehalten.push(t);
-    // Nur der hängende Auftrag bekommt die kurze Grenze: Auf einem ausgelasteten Runner (Windows-CI) braucht auch ein
-    // normaler Auftrag mitunter länger als 150 ms und würde sonst ebenfalls abgebrochen.
+    // Der erste Auftrag hängt – welches Dokument das ist, steht erst beim Start fest: Unter Windows haben beide oft
+    // denselben Zeitstempel, die Reihenfolge ist dann offen. Nur er bekommt die kurze Grenze; auf einem ausgelasteten
+    // Runner bräuchte sonst auch ein normaler Auftrag mitunter länger als 150 ms.
+    let erster: string | undefined;
     let erneut = false;
-    t.zeitgrenze = async (d) => (d.name === 'a.pdf' && !erneut ? 150 : 60_000);
+    t.zeitgrenze = async (d) => {
+      erster ??= d.id;
+      return d.id === erster && !erneut ? 150 : 60_000;
+    };
     d.dokumente.verbindeTexterkennung(t);
     const typ = await d.mappentypen.legeTypAn({
       name: 'Beleg',
@@ -79,14 +84,17 @@ describe('Texterkennung: Zeitgrenze je Auftrag (#1550)', () => {
     t.pause = () => false;
     t.anstossen();
     const stand = async (id: string) => (await repo.holeDokument(id))?.ocr;
-    assert.ok(await warte(async () => (await stand(b.id))?.stand === 'fertig'), 'der nächste Auftrag läuft trotz des hängenden');
-    const fehler = await stand(a.id);
+    const weiter = await warte(async () => erster !== undefined && (await stand(erster === a.id ? b.id : a.id))?.stand === 'fertig');
+    const lage = { erster: erster === a.id ? 'a' : erster === b.id ? 'b' : erster, a: await stand(a.id), b: await stand(b.id) };
+    assert.ok(weiter, `der nächste Auftrag läuft trotz des hängenden: ${JSON.stringify(lage)}`);
+    const haengend = erster!;
+    const fehler = await stand(haengend);
     assert.equal(fehler?.stand, 'fehler');
     assert.match(fehler?.info ?? '', /^Fehlgeschlagen – Zeitgrenze/);
     assert.equal(await t.zeitgrenzeAbbrueche(), 1);
     assert.equal(await t.zeitgrenzeHaeufung(), 0, 'ein Abbruch ist noch keine Häufung (Hinweis in der Übersicht ab 3)');
     erneut = true;
-    await t.neuStarten([a.id], 'lena@example.org');
-    assert.ok(await warte(async () => (await stand(a.id))?.stand === 'fertig'), 'erneut versucht und fertig');
+    await t.neuStarten([haengend], 'lena@example.org');
+    assert.ok(await warte(async () => (await stand(haengend))?.stand === 'fertig'), 'erneut versucht und fertig');
   });
 });
