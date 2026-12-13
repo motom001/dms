@@ -12,6 +12,7 @@ import {
   VERSION,
   liesErgaenzt,
   liesKatalogSprache,
+  liesKatalogPlaketten,
   liesErsetzt,
   type Herkunft,
   OFFIZIELLER_KATALOG,
@@ -269,6 +270,8 @@ export function liesKatalog(j: unknown): Katalog {
     if (!versionen.length) continue;
     const roh = p as unknown as Record<string, unknown>;
     const ersetzt = liesErsetzt(roh.ersetzt, p.id).ersetzt;
+    // Plaketten (dms-registry #24): nur gültige Angaben, sonst ohne.
+    const plaketten = liesKatalogPlaketten(roh.plaketten);
     pakete.push({
       ...(istHerausgeber(roh.herausgeber) ? { herausgeber: roh.herausgeber } : {}),
       ...(ersetzt.length ? { ersetzt } : {}),
@@ -280,6 +283,7 @@ export function liesKatalog(j: unknown): Katalog {
       aktuell: VERSION.test(text(p.aktuell)) ? p.aktuell : versionen[0].version,
       versionen,
       ...anzeige(p as unknown as Record<string, unknown>),
+      ...(plaketten ? { plaketten } : {}),
     });
   }
   // Empfehlungen (#1048): nur gültige Ids, höchstens 20; Ungültiges zählt nicht (wie bei Symbol und Kategorien).
