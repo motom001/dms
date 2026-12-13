@@ -105,6 +105,8 @@ jobs:
           DMS_DATENWURZEL: ${{ runner.temp }}/daten
           PORT: '3000'
           DMS_VERSION: handbuch
+          # Bild des Schritts „Einrichtungscode“ (#1965): Aus dem Heimnetz – hier localhost – fragt Ablago sonst nicht danach.
+          DMS_EINRICHTUNGSCODE: immer
           # Ein Prozess wie bisher (gleiche Bilder des Systemzustands): Ohne DMS_PROZESSE nähme Ablago seit #1309 zwei.
           DMS_PROZESSE: '1'
           # Paketbilder: gleich mit Datenbank, eingerichtet wird über die Schnittstelle statt im Assistenten.
