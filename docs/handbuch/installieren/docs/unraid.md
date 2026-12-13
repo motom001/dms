@@ -25,7 +25,7 @@ Damit liegt die Vorlage bei deinen eigenen Vorlagen. Das Terminal kannst du dana
     - **Web-Oberfläche:** Port `8080`.
     - **Ordner:** `/mnt/user/appdata/ablago/files`, `…/geheim`, `…/sicherung` und `…/postgres` (die eingebaute Datenbank, nicht von Hand ändern).
     - Unter **Show more settings** (erweiterte Einstellungen): **PUID** `99` und **PGID** `100`. Damit gehören die Dateien wie bei Unraid üblich *nobody:users*, und du kommst über die Freigabe an die Sicherungen.
-    - **TRUST_PROXY** leer lassen. Nur wenn ein Reverse-Proxy direkt auf Unraid läuft (nicht als Container), trägst du die Adresse ein, die die Werkbank dazu nennt.
+    - **ABLAGO_TRUST_PROXY** leer lassen. Nur wenn ein Reverse-Proxy direkt auf Unraid läuft (nicht als Container), trägst du die Adresse ein, die die Werkbank dazu nennt.
     - **Einrichtungscode** `aus`: Die Einrichtung geht ohne Code, aber nur aus dem Heimnetz. Richte Ablago deshalb gleich nach dem Start ein.
 3. **Apply**. Unraid lädt das Image und startet den Container; die Ordner legt es selbst an.
 

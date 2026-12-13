@@ -37,7 +37,7 @@ services:
         condition: service_healthy
     environment:
       # Dasselbe Passwort für Ablago – der Einrichtungsassistent überspringt dann den Datenbankschritt.
-      DMS_DB_PASSWORT: *passwort
+      ABLAGO_DB_PASSWORT: *passwort
     volumes:
       # Hochgeladene Dateien
       - /volume1/docker/dms/files:/data/files

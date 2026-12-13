@@ -36,12 +36,12 @@
  * höchstens ECHTE_MAPPEN_MAX Mappen keine Demo-Mappen sind – sonst bricht er ab, bevor er etwas anlegt. Fehlen
  * Demo-Mappen für die Stufe, legt er sie dazu (je Lauf höchstens 50.000).
  *
- * Lasttest-Modus (#612): Startet das DMS mit DMS_LASTTEST=klein|mittel|gross|alle, startet es dieses Skript selbst
+ * Lasttest-Modus (#612): Startet das DMS mit ABLAGO_LASTTEST=klein|mittel|gross|alle, startet es dieses Skript selbst
  * (als Kindprozess) und zeigt Fortschritt und Ergebnis im Browser. Dafür meldet das Skript seine Schritte über den
  * IPC-Kanal (`process.send`), wenn es einen gibt – auf der Konsole ändert sich nichts. `--pruefen` prüft nur, ob das
  * Ziel eine frische oder eine eigene Test-Installation ist (Exit-Code 0) oder nicht (2), und legt nichts an.
  *
- * Optionen: --ziel <URL> (sonst DMS_URL, sonst http://127.0.0.1:$PORT), --dauer <s je Durchgang> (120),
+ * Optionen: --ziel <URL> (sonst ABLAGO_URL, sonst http://127.0.0.1:$PORT), --dauer <s je Durchgang> (120),
  * --schritt-dauer <s je Schritt von groß> (120), --bis <n> (groß: höchstens so viele gleichzeitig),
  * --code <Einrichtungscode> (sonst aus /data/geheim/EINRICHTUNGSCODE), --geraet <Text>, --speicher <HDD|SSD|NVMe>,
  * --bericht <Datei> (Markdown), --json <Datei>, --vorher <Datei> (JSON eines früheren Laufs), --grenzen,
@@ -75,7 +75,7 @@ const arg = (n, std) => {
   return i < 0 ? std : process.argv[i + 1];
 };
 const hat = (n) => process.argv.includes(n);
-const BASIS = (arg('--ziel') ?? process.env.DMS_URL ?? `http://127.0.0.1:${process.env.PORT ?? 3000}`).replace(/\/$/, '');
+const BASIS = (arg('--ziel') ?? process.env.ABLAGO_URL ?? `http://127.0.0.1:${process.env.PORT ?? 3000}`).replace(/\/$/, '');
 
 /** Wie lange eine Anfrage höchstens auf ihre Antwort wartet; danach zählt sie als „ohne Antwort“. */
 const ANTWORT_MAX_MS = 60_000;
@@ -446,7 +446,7 @@ export async function vorlaufStoppen() {
 
 async function code() {
   if (arg('--code')) return arg('--code');
-  for (const d of [process.env.DMS_GEHEIM, '/data/geheim'].filter(Boolean)) {
+  for (const d of [process.env.ABLAGO_GEHEIM, '/data/geheim'].filter(Boolean)) {
     try {
       return (await readFile(`${d}/EINRICHTUNGSCODE`, 'utf8')).trim();
     } catch {
@@ -2324,8 +2324,8 @@ async function zusatz(v, lauf, { name, n, dauer }, stufe) {
   // Journal einmal je Lauf füllen – der Monat bleibt derselbe, weitere Stufen messen mit vollem Journal.
   if (!journalGefuellt) {
     melde({ art: 'schritt', schritt: 'vorbereiten' });
-    // --journal bzw. im Lasttest-Modus DMS_LASTTEST_JOURNAL (z. B. für kurze Proben); sonst JOURNAL_FUELLEN.
-    const n0 = Number(arg('--journal', process.env.DMS_LASTTEST_JOURNAL || ZUSATZ.journalFuellen));
+    // --journal bzw. im Lasttest-Modus ABLAGO_LASTTEST_JOURNAL (z. B. für kurze Proben); sonst JOURNAL_FUELLEN.
+    const n0 = Number(arg('--journal', process.env.ABLAGO_LASTTEST_JOURNAL || ZUSATZ.journalFuellen));
     console.log(`Nachweis-Journal füllen: ${n0} Fehlanmeldungen mit bekanntem Konto …`);
     journalGefuellt = await fehlversuche({ anzahl: n0, parallel: ZUSATZ.fuellenParallel, nurBekannt: true });
     console.log(`  ${journalGefuellt.versuche} in ${journalGefuellt.sekunden} s (${journalGefuellt.jeSekunde} je s)`);
@@ -2710,7 +2710,7 @@ export function bericht(ergebnisse, x) {
   // #918: Mit abgeschalteten Zwischenspeichern ist die Messung nicht mit anderen vergleichbar.
   if (x.zwischenspeicherAus)
     z.push(
-      '**Hinweis:** Zwischenspeicher ausgeschaltet (`DMS_ZWISCHENSPEICHER=aus`) – Zahlen, Trefferzahlen und Termine wurden bei jeder Anfrage frisch gerechnet; nicht mit anderen Läufen vergleichbar.',
+      '**Hinweis:** Zwischenspeicher ausgeschaltet (`ABLAGO_ZWISCHENSPEICHER=aus`) – Zahlen, Trefferzahlen und Termine wurden bei jeder Anfrage frisch gerechnet; nicht mit anderen Läufen vergleichbar.',
       '',
     );
   if (x.bestand.ohneDatei)
@@ -2872,7 +2872,7 @@ export function ergebnisblock(ergebnisse, x, u, angaben = { geraet: arg('--gerae
         .join(', ')}`,
     );
   if (personenZeile(x.personen)) kz.push(personenZeile(x.personen));
-  if (u.zwischenspeicher === 'aus') kz.push('Zwischenspeicher: aus (DMS_ZWISCHENSPEICHER=aus)');
+  if (u.zwischenspeicher === 'aus') kz.push('Zwischenspeicher: aus (ABLAGO_ZWISCHENSPEICHER=aus)');
   for (const e of ergebnisse) {
     if (e.art === 'zusage') {
       const d = e.durchgang;

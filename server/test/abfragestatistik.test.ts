@@ -155,7 +155,7 @@ describe('Teuerste Abfragen: Route und Lasttest (#894)', () => {
       },
     });
     await app.listen({ port: 0, host: '127.0.0.1' });
-    process.env.DMS_URL = `http://127.0.0.1:${(app.server.address() as AddressInfo).port}`;
+    process.env.ABLAGO_URL = `http://127.0.0.1:${(app.server.address() as AddressInfo).port}`;
     lt = await import(new URL('./lasttest.mjs', import.meta.url).href);
   });
   after(async () => {
@@ -166,7 +166,7 @@ describe('Teuerste Abfragen: Route und Lasttest (#894)', () => {
     const admin = await lt.anmelden(LENA);
     const petra = await lt.anmelden(PETRA);
     const holen = (c: string, q = '') =>
-      fetch(`${process.env.DMS_URL}/api/werkbank/last${q}`, { headers: { 'x-dms': '1', 'x-dms-aktiv': '1', cookie: c } });
+      fetch(`${process.env.ABLAGO_URL}/api/werkbank/last${q}`, { headers: { 'x-dms': '1', 'x-dms-aktiv': '1', cookie: c } });
     aufrufe.length = 0;
     const ohne = (await (await holen(admin)).json()) as Record<string, unknown>;
     assert.ok(!('abfragen' in ohne), 'die Abfrage alle 2 Sekunden liest pg_stat_statements nicht');
@@ -175,7 +175,7 @@ describe('Teuerste Abfragen: Route und Lasttest (#894)', () => {
     assert.equal(mit.abfragen.verfuegbar, false);
     assert.deepEqual(aufrufe, ['stand 3']);
     assert.equal((await holen(petra, '?abfragen=3')).status, 403);
-    const z = await fetch(`${process.env.DMS_URL}/api/werkbank/last/abfragen-zuruecksetzen`, {
+    const z = await fetch(`${process.env.ABLAGO_URL}/api/werkbank/last/abfragen-zuruecksetzen`, {
       method: 'POST',
       headers: { 'x-dms': '1', 'content-type': 'application/json', cookie: petra },
       body: '{}',

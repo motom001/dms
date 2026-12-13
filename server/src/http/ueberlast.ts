@@ -6,14 +6,14 @@
  *
  * Gezählt werden Anfragen an `/api/` und `/webdav`, vom Eingang bis die Antwort fertig oder die Verbindung
  * zu ist. Nie abgewiesen werden die Gesundheitsprüfung des Containers und die Messwerte für den Lasttest.
- * Grenze: `DMS_MAX_ANFRAGEN` (Vorgabe 250 – das Zweieinhalbfache der realistischen Obergrenze von 100).
+ * Grenze: `ABLAGO_MAX_ANFRAGEN` (Vorgabe 250 – das Zweieinhalbfache der realistischen Obergrenze von 100).
  *
  * Je IP-Bereich (#1205): Anfragen ohne Anmeldung (weder Sitzungs-Cookie noch `Authorization`) belegen je Bereich
  * (IPv4 /24, IPv6 /64) höchstens `anteilOhneAnmeldung` Plätze und zusammen nie den Teil, der für Angemeldete frei
  * bleibt (`RESERVE_ANGEMELDET`). So kann eine fremde Adresse mit vielen langsamen Anfragen die Familie nicht
  * aussperren. Anfragen mit Anmeldungsangaben aus öffentlichen Bereichen belegen je Bereich höchstens die Hälfte – ein
  * gefälschtes Cookie kostet nichts, darf also nicht alles öffnen. Aus dem Heimnetz (private Adressen, auch ein Proxy
- * ohne `TRUST_PROXY`) gilt für sie nur die gemeinsame Grenze. Die Grenzen gelten je Prozess (#745).
+ * ohne `ABLAGO_TRUST_PROXY`) gilt für sie nur die gemeinsame Grenze. Die Grenzen gelten je Prozess (#745).
  */
 import { isIP } from 'node:net';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
@@ -115,7 +115,7 @@ export interface UeberlastEinstellung {
 }
 
 export function maxAnfragenAus(env: Record<string, string | undefined>): UeberlastEinstellung {
-  const roh = env.DMS_MAX_ANFRAGEN?.trim();
+  const roh = env.ABLAGO_MAX_ANFRAGEN?.trim();
   if (!roh) return { max: MAX_ANFRAGEN_VORGABE, quelle: 'vorgabe' };
   const n = Number(roh);
   if (!Number.isInteger(n) || n < MAX_ANFRAGEN_MIN || n > MAX_ANFRAGEN_MAX) {
@@ -297,7 +297,7 @@ export class Ueberlastschutz {
           this.pruefend--;
         }
       }
-      // req.ip folgt der Einstellung TRUST_PROXY – wie bei der Anmeldesperre.
+      // req.ip folgt der Einstellung ABLAGO_TRUST_PROXY – wie bei der Anmeldesperre.
       const frei = this.eintreten({ bereich: ueberlastBereich(req.ip), angemeldet, privat: istPrivat(req.ip) });
       if (!frei) {
         abgewiesene.add(req);

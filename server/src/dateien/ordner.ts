@@ -13,7 +13,7 @@ import { t } from '../sprache/sprache';
  *   /data/export     Exporte (#797, exportordner.ts) – unverschlüsselt, daher nie im Sicherungsordner;
  *                    kein Pflicht-Volume, deshalb nicht in `Ordner` und nicht in der Speicherplatz-Belegung
  *
- * Ohne Docker (Entwicklung, Tests) liegen sie unter ./data im Projekt; DMS_DATENWURZEL
+ * Ohne Docker (Entwicklung, Tests) liegen sie unter ./data im Projekt; ABLAGO_DATENWURZEL
  * verlegt sie für Entwicklung und CI (nicht im Admin-Handbuch).
  */
 export interface Ordner {
@@ -62,7 +62,7 @@ const gleich = (a: string, b: string) => resolve(a).replace(/\/+$/, '') === reso
  * (./data im Projekt); im Image (NODE_ENV=production) gilt /data.
  */
 export function pruefeOrdner(env: Record<string, string | undefined>, standardWurzel: string): OrdnerPruefung {
-  const wurzel = env.DMS_DATENWURZEL || (env.NODE_ENV === 'production' ? CONTAINER_WURZEL : standardWurzel);
+  const wurzel = env.ABLAGO_DATENWURZEL || (env.NODE_ENV === 'production' ? CONTAINER_WURZEL : standardWurzel);
   const ordner = ordnerUnter(wurzel);
   const ueberfluessig: string[] = [];
   const fehler: string[] = [];

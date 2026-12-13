@@ -248,9 +248,9 @@ export interface DebugStand {
   an: boolean;
   bis: string | null;
   grundstufe: string;
-  /** #1528: woher – LOG_LEVEL=debug (Variable) oder der Schalter der Werkbank. */
+  /** #1528: woher – ABLAGO_LOG_LEVEL=debug (Variable) oder der Schalter der Werkbank. */
   quelle?: 'variable' | 'werkbank' | null;
-  /** #1528: LOG_LEVEL=debug lief 24 Stunden und ist seit dann aus. */
+  /** #1528: ABLAGO_LOG_LEVEL=debug lief 24 Stunden und ist seit dann aus. */
   variableBeendet?: string | null;
 }
 export interface ProtokollAntwort {
@@ -304,7 +304,7 @@ export type SystemlastAntwort = import('../../../shared/src/systemlast').Systeml
   grenzen?: import('../../../shared/src/systemlast').Grenzwerte;
   /** Engpässe, je mit der Variable (#544). */
   engpaesse?: import('../../../shared/src/systemlast').Engpass[];
-  /** Zwischenspeicher der Zahlen, Trefferzahlen und Termine (#918): „aus“ mit DMS_ZWISCHENSPEICHER=aus. */
+  /** Zwischenspeicher der Zahlen, Trefferzahlen und Termine (#918): „aus“ mit ABLAGO_ZWISCHENSPEICHER=aus. */
   zwischenspeicher?: 'an' | 'aus';
 };
 /** Datenbank-Erweiterung der Suche (#562): ok, fehlt oder in einem Schema, das eine Wiederherstellung löscht. */
@@ -382,7 +382,7 @@ export interface WerkbankUebersicht {
   notfallcodeBenutzt?: Array<{ id: string; benutzerId: string; name: string; am: string }>;
   /** #1355: Anfragen mit der Gateway-Adresse des eigenen Netzes (Heimnetz nicht bestimmbar), zuletzt in 24 Stunden. */
   heimnetzGateway?: { adresse: string; zuletzt: string } | null;
-  /** #1465: TRUST_PROXY nennt ein Netz, das das Gateway abdeckt, und Anfragen kamen direkt vom Gateway. */
+  /** #1465: ABLAGO_TRUST_PROXY nennt ein Netz, das das Gateway abdeckt, und Anfragen kamen direkt vom Gateway. */
   trustProxyNetz?: { netz: string; adresse: string; zuletzt: string } | null;
   /** #1449: PUID/PGID fehlen, Datenordner auf einem Bind-Mount gehören jetzt der Vorgabe. */
   kennungHinweis?: { ordner: string[]; benutzer: number; gruppe: number } | null;
@@ -404,14 +404,14 @@ export interface WerkbankUebersicht {
   erweiterungen?: ErweiterungStand[];
   /** Frühere Variablen, die aus der Compose-Datei entfernt werden können (#115), je mit Grund (#478). */
   variablen?: UeberfluessigeVariable[];
-  /** Datenbank-Anbindung (#119): DATABASE_URL abweichend, Neustart nötig. */
+  /** Datenbank-Anbindung (#119): ABLAGO_DATABASE_URL abweichend, Neustart nötig. */
   anbindung?: {
     umgebung: 'fehlt' | 'gleich' | 'abweichend';
     neustartNoetig: boolean;
     /** #943 */ ohneVolume?: boolean;
     /** #1612: Anmeldung mit MD5 */ md5?: boolean;
   } | null;
-  /** DMS_LASTTEST gesetzt, aber nicht gestartet, weil hier echte Daten liegen (#612). */
+  /** ABLAGO_LASTTEST gesetzt, aber nicht gestartet, weil hier echte Daten liegen (#612). */
   lasttestAbbruch?: string | null;
   /** Beispiel-Mappen aus Paketen (#988, Beispiel-Ablage); 0 = keine. */
   beispielablage?: number;

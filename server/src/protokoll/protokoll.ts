@@ -24,7 +24,7 @@ export { MODULE, type Modul };
 
 export const AUFBEWAHRUNG_MS = 24 * 60 * 60 * 1000;
 export const MAX_EINTRAEGE = 10_000;
-/** Wie lange der Debug-Modus läuft – vom Schalter der Werkbank wie aus `LOG_LEVEL=debug` (#1528, vorher eine Stunde). */
+/** Wie lange der Debug-Modus läuft – vom Schalter der Werkbank wie aus `ABLAGO_LOG_LEVEL=debug` (#1528, vorher eine Stunde). */
 export const DEBUG_DAUER_MS = 24 * 60 * 60 * 1000;
 
 export interface Eintrag {
@@ -43,9 +43,9 @@ export interface DebugStand {
   an: boolean;
   bis: string | null;
   grundstufe: Stufe;
-  /** Woher (#1528): `LOG_LEVEL=debug` (Variable) oder der Schalter der Werkbank; null = aus. */
+  /** Woher (#1528): `ABLAGO_LOG_LEVEL=debug` (Variable) oder der Schalter der Werkbank; null = aus. */
   quelle?: 'variable' | 'werkbank' | null;
-  /** `LOG_LEVEL=debug` lief 24 Stunden und ist seit diesem Zeitpunkt aus – die Variable steht noch in der Compose-Datei. */
+  /** `ABLAGO_LOG_LEVEL=debug` lief 24 Stunden und ist seit diesem Zeitpunkt aus – die Variable steht noch in der Compose-Datei. */
   variableBeendet?: string | null;
 }
 
@@ -111,7 +111,7 @@ export class Protokoll {
   private puffer: Eintrag[] = [];
   private nr = 0;
   private debugBis = 0;
-  /** Aus der Datenbank (#1528, debugmodus.ts): bis wann `LOG_LEVEL=debug` gilt, und ob er schon abgelaufen ist. */
+  /** Aus der Datenbank (#1528, debugmodus.ts): bis wann `ABLAGO_LOG_LEVEL=debug` gilt, und ob er schon abgelaufen ist. */
   private variable: { bis: number; beendet: string | null } | null = null;
   private abschalten?: ReturnType<typeof setTimeout>;
   /** Wer Warnungen und Fehler mitbekommt (#895, Sammlung für den Lasttest). */
@@ -142,7 +142,7 @@ export class Protokoll {
   }
   /**
    * Stand aus der Datenbank anwenden (#1528, jede Minute in jedem Prozess): Grundstufe (nach Ablauf von
-   * `LOG_LEVEL=debug` wieder „info“), Ende des Schalters der Werkbank und die Angaben zur Variable.
+   * `ABLAGO_LOG_LEVEL=debug` wieder „info“), Ende des Schalters der Werkbank und die Angaben zur Variable.
    */
   wendeDebugAn(z: { grund: Stufe; werkbankBis: number; variable: { bis: number; beendet: string | null } | null }) {
     this.grund = z.grund;
@@ -372,9 +372,9 @@ export function zeile(e: Eintrag): string {
   return e.daten?.fehler ? `${text}\n  | ${sicher(String(e.daten.fehler))}` : text;
 }
 
-/** Das Protokoll der laufenden Anwendung. Stufe aus LOG_LEVEL (Standard: info). */
+/** Das Protokoll der laufenden Anwendung. Stufe aus ABLAGO_LOG_LEVEL (Standard: info). */
 export const protokoll = new Protokoll(
-  (STUFEN as readonly string[]).includes(process.env.LOG_LEVEL ?? '') ? (process.env.LOG_LEVEL as Stufe) : 'info',
+  (STUFEN as readonly string[]).includes(process.env.ABLAGO_LOG_LEVEL ?? '') ? (process.env.ABLAGO_LOG_LEVEL as Stufe) : 'info',
   // Unter dem Test-Runner von Node nichts ausgeben (NODE_TEST_CONTEXT setzt node --test).
   process.env.NODE_ENV === 'test' || process.env.NODE_TEST_CONTEXT ? () => {} : undefined,
 );

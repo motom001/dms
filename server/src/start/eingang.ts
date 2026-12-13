@@ -102,7 +102,7 @@ export async function richteEingangEin(bisher: Bisher) {
   // Eingangsordner (#195): /eingang, wenn eingebunden; nur eine Instanz übernimmt (Sperre in PostgreSQL, seit #1198 auf
   // der Sperrverbindung – geht sie verloren, holt der nächste Lauf sie neu oder überlässt ihn dem anderen Server).
   const eingangSperre = sperren.dauerhaft({ klasse: 4711195 }, 'eingangsordner');
-  const eingangsordner = new Eingangsordner(env.DMS_EINGANG ?? '/eingang', {
+  const eingangsordner = new Eingangsordner(env.ABLAGO_EINGANG ?? '/eingang', {
     dienst,
     einstellungen: pgEinstellungen(sql, cfg.haushalt),
     benutzer: () => konten.listeBenutzer(),

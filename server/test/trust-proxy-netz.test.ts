@@ -1,6 +1,6 @@
 /**
- * TRUST_PROXY mit einem ganzen Netz statt der Adresse des Proxys (#1465): Kommen Anfragen direkt vom Gateway und deckt
- * ein Netz in `TRUST_PROXY` es ab, zeigt die Werkbank (Übersicht, Anmeldeschutz) einen Hinweis. Eine einzeln
+ * ABLAGO_TRUST_PROXY mit einem ganzen Netz statt der Adresse des Proxys (#1465): Kommen Anfragen direkt vom Gateway und deckt
+ * ein Netz in `ABLAGO_TRUST_PROXY` es ab, zeigt die Werkbank (Übersicht, Anmeldeschutz) einen Hinweis. Eine einzeln
  * eingetragene Adresse und ein Netz ohne Anfragen vom Gateway bleiben ohne Hinweis. Wem Ablago glaubt, ändert sich nicht.
  */
 import assert from 'node:assert/strict';
@@ -21,7 +21,7 @@ const DOCKER = new Gateways(() => ['172.17.0.1']);
 const PW = 'ein-langes-passwort';
 const ZEIT = '2026-11-19T10:00:00.000Z';
 
-describe('TRUST_PROXY: Netz statt Adresse des Proxys (#1465)', () => {
+describe('ABLAGO_TRUST_PROXY: Netz statt Adresse des Proxys (#1465)', () => {
   it('erkennt ein Netz, das das Gateway abdeckt – nicht die einzelne Adresse', () => {
     const liste = (w: string) => proxyVertrauen(w, DOCKER).trust;
     assert.equal(netzStattAdresse(liste('172.16.0.0/12'), '172.17.0.1'), '172.16.0.0/12');
@@ -45,7 +45,7 @@ describe('TRUST_PROXY: Netz statt Adresse des Proxys (#1465)', () => {
     });
   });
 
-  /** Ablago mit diesem TRUST_PROXY; Anfragen kommen von `gegenstelle` mit Angaben eines Proxys. */
+  /** Ablago mit diesem ABLAGO_TRUST_PROXY; Anfragen kommen von `gegenstelle` mit Angaben eines Proxys. */
   async function ablago(trustProxy: string, gegenstelle: string) {
     const dienst = new Dienst(speicherRepo(), speicherDateien(), { einstellungen: speicherEinstellungen() });
     const konten = new Konten(speicherKontoRepo(), null, 'http://nas', dienst.systemtypen.benutzerspiegel());

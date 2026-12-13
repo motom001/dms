@@ -125,7 +125,7 @@ function beispielUndProtokollRouten(k: RoutenKontext): Route[] {
         const an = !!b(a).an;
         // Mit Zeitpunkt in der Datenbank (#1528): gilt auch für Prozesse, die danach neu starten, und endet nach 24 Stunden.
         if (dienst.kern.einstellungen) await debugWerkbank(dienst.kern.einstellungen, an, ich(a).email);
-        // Für alle laufenden Prozesse sofort (#1490); „aus“ beendet hier auch LOG_LEVEL=debug, die anderen folgen beim Abgleich.
+        // Für alle laufenden Prozesse sofort (#1490); „aus“ beendet hier auch ABLAGO_LOG_LEVEL=debug, die anderen folgen beim Abgleich.
         let r = await setzeDebugAlle(x.verbund, an);
         if (dienst.kern.einstellungen && !an) r = await debugAbgleich(dienst.kern.einstellungen);
         L.system.warn(
@@ -450,7 +450,7 @@ async function uebersichtHinweise(k: RoutenKontext, sicher: Sicher) {
     // Notfallcode benutzt (#815): bis jemand mit „Gesamte Verwaltung“ den Hinweis als gelesen markiert.
     // Heimnetz nicht bestimmbar (#1355): Anfragen mit der Gateway-Adresse des eigenen Netzes in den letzten 24 Stunden.
     heimnetzGateway: await gatewayBeobachtung.stand(dienst.kurzzustand),
-    // Ganzes Netz in TRUST_PROXY statt der Adresse des Proxys (#1465): Anfragen direkt vom Gateway, das ein Netz abdeckt.
+    // Ganzes Netz in ABLAGO_TRUST_PROXY statt der Adresse des Proxys (#1465): Anfragen direkt vom Gateway, das ein Netz abdeckt.
     trustProxyNetz: proxyNetzHinweis(x.proxy, await gegenstellenBeobachtung.stand(dienst.kurzzustand)),
     // PUID/PGID fehlen, Datenordner auf einem Bind-Mount (#1449): die Ordner gehören jetzt der Vorgabe 1000:1000.
     kennungHinweis: kennungHinweisJetzt(),
@@ -506,7 +506,7 @@ async function uebersichtBetrieb(k: RoutenKontext, sicher: Sicher, anb: Anbindun
       datenbank: anb?.umgebung === 'gleich',
       haushalt: !!(x.mandantHinweis && process.env.HAUSHALT_ID),
     }),
-    // DATABASE_URL weicht von der Anbindung in /data/geheim ab und wird ignoriert (#119); dms-komplett ohne Volume
+    // ABLAGO_DATABASE_URL weicht von der Anbindung in /data/geheim ab und wird ignoriert (#119); dms-komplett ohne Volume
     // für /data/postgres (#943): Die Datenbank ginge beim nächsten Update verloren.
     // Anmeldung mit MD5 (#1612): ab PostgreSQL 18 abgekündigt – Hinweis in Übersicht und Systemzustand.
     anbindung: anb
@@ -515,7 +515,7 @@ async function uebersichtBetrieb(k: RoutenKontext, sicher: Sicher, anb: Anbindun
     // Beispiel-Ablage (#988): Zahl der Beispiel-Mappen aus Paketen – die Übersicht kennzeichnet sie, bis sie weg sind.
     beispielablage:
       (await sicher(async () => (await dienst.kern.repo.listePakete()).reduce((n, p) => n + (p.beispielMappen?.length ?? 0), 0))) ?? 0,
-    // DMS_LASTTEST in einer echten Installation (#612): nicht gestartet, das DMS läuft normal.
+    // ABLAGO_LASTTEST in einer echten Installation (#612): nicht gestartet, das DMS läuft normal.
     lasttestAbbruch: x.lasttestAbbruch?.() ?? null,
     einrichtung: x.einrichtung ? await sicher(() => x.einrichtung!.stand()) : null,
     // Automatisierungen (#674): fehlgeschlagene Läufe und angehaltene Automatisierungen.

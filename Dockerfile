@@ -66,16 +66,16 @@ ARG APK_TAG=""
 # util-linux) und su-exec (für PostgreSQL in dms-komplett) – zusammen unter 100 KB.
 RUN echo "Alpine-Pakete Stand ${APK_TAG}" && apk upgrade --no-cache \
   && apk add --no-cache poppler-utils qpdf fontconfig font-liberation font-dejavu tini setpriv su-exec
-# Stand des Images für die Versionsübersicht in der Werkbank (setzt GitHub Actions). DMS_VERSION (#1447): die
+# Stand des Images für die Versionsübersicht in der Werkbank (setzt GitHub Actions). ABLAGO_VERSION (#1447): die
 # Release-Version aus package.json – Protokoll, Werkbank und der Abgleich der Fassungen beim Start nennen dieselbe.
 # Ohne Angabe (eigener Bau) bleibt sie leer, und Ablago verhält sich wie in der Entwicklung.
-ARG DMS_COMMIT=""
-ARG DMS_GEBAUT=""
-ARG DMS_VERSION=""
+ARG ABLAGO_COMMIT=""
+ARG ABLAGO_GEBAUT=""
+ARG ABLAGO_VERSION=""
 ENV NODE_ENV=production \
-    DMS_COMMIT=$DMS_COMMIT \
-    DMS_GEBAUT=$DMS_GEBAUT \
-    DMS_VERSION=$DMS_VERSION
+    ABLAGO_COMMIT=$ABLAGO_COMMIT \
+    ABLAGO_GEBAUT=$ABLAGO_GEBAUT \
+    ABLAGO_VERSION=$ABLAGO_VERSION
 WORKDIR /app
 COPY package.json package-lock.json ./
 COPY server/package.json server/
@@ -127,7 +127,7 @@ RUN chmod 644 /usr/local/lib/ablago/start-hilfen.sh \
 RUN printf '#!/bin/sh\nexec ablago-als node /app/server/dist/dms.js "$@"\n' > /usr/local/bin/dms && chmod 755 /usr/local/bin/dms
 # Lasttest selbst durchführen (#563): docker exec -it <Test-Container> dms-lasttest klein – nur gegen eine eigene
 # Test-Installation; das Skript prüft das selbst. Ohne Abhängigkeiten, nur node.
-# Ohne Konsole (#612): DMS_LASTTEST=klein|mittel|gross|extrem|alle – Ablago startet dieses Skript selbst und zeigt
+# Ohne Konsole (#612): ABLAGO_LASTTEST=klein|mittel|gross|extrem|alle – Ablago startet dieses Skript selbst und zeigt
 # Fortschritt und Ergebnis unter seinem Port (server/src/lasttest/lasttestmodus.ts).
 COPY server/test/lasttest.mjs /app/lasttest/lasttest.mjs
 RUN printf '#!/bin/sh\nexec ablago-als node /app/lasttest/lasttest.mjs "$@"\n' > /usr/local/bin/dms-lasttest && chmod 755 /usr/local/bin/dms-lasttest
@@ -137,7 +137,7 @@ RUN printf '#!/bin/sh\nexec ablago-als node /app/lasttest/lasttest.mjs "$@"\n' >
 RUN printf '#!/bin/sh\nexec ablago-als node --enable-source-maps /app/server/dist/pakete-pruefen.js "$@"\n' > /usr/local/bin/pakete-pruefen && chmod 755 /usr/local/bin/pakete-pruefen
 # Alpine-Pakete bei jedem Bau frisch (#1397): Die Schicht mit „apk add“ oben bleibt mit APK_TAG bis zu einen Tag im
 # Cache, weil sie vor den COPY-Schritten liegt (dort gehört sie hin, sonst käme poppler bei jedem Bau neu ins Image).
-# Diese Schicht liegt bewusst hinter DMS_GEBAUT und allen COPY-Schritten: Beim Bau in GitHub Actions kommt sie nie aus
+# Diese Schicht liegt bewusst hinter ABLAGO_GEBAUT und allen COPY-Schritten: Beim Bau in GitHub Actions kommt sie nie aus
 # dem Cache (Bauzeit und Commit ändern sich jedes Mal, die gebaute Oberfläche ebenso) und hebt nur,
 # was Alpine seit der Schicht oben korrigiert hat – meist nichts, also klein. So haben dms und dms-komplett (baut auf
 # dieser Stufe auf) dieselben Versionen; früher bekam dms Korrekturen bis zu einen Tag später als dms-komplett.
@@ -170,7 +170,7 @@ COPY deploy/komplett/start.sh /usr/local/bin/dms-komplett
 # Eigene pg_hba.conf (#1354): Socket nur für postgres, über 127.0.0.1 nur mit Passwort.
 COPY deploy/komplett/pg_hba.conf /usr/local/share/ablago/pg_hba.conf
 RUN chmod 755 /usr/local/bin/dms-komplett && chmod 644 /usr/local/share/ablago/pg_hba.conf
-ENV DMS_VARIANTE=komplett
+ENV ABLAGO_VARIANTE=komplett
 HEALTHCHECK --interval=30s --timeout=8s --start-period=40s \
   CMD wget -qO- "http://127.0.0.1:${PORT:-3000}/api/gesundheit" >/dev/null && pg_isready -q -h 127.0.0.1 -U dms -d dms || exit 1
 # Zusätzlich zu /data/files, /data/geheim, /data/sicherung: /data/postgres. Bewusst kein VOLUME (#943): Ein anonymes

@@ -48,7 +48,7 @@ export interface Abfragestatistik {
 export interface RoutenExtras {
   /** Rundgänge und Tipps (#831, #832); Standard: aus shared/entdecken. */
   entdecken?: Entdecken;
-  /** Mehrere Prozesse (#745): Verbund dieses Prozesses und die Einstellung DMS_PROZESSE. */
+  /** Mehrere Prozesse (#745): Verbund dieses Prozesses und die Einstellung ABLAGO_PROZESSE. */
   verbund?: Verbund;
   prozessEinstellung?: ProzessEinstellung;
   /** Fotos vom Handy bis „Fertig“ (#490); Standard: Arbeitsordner im Temp-Verzeichnis. */
@@ -141,7 +141,7 @@ export interface RoutenExtras {
   anbindung?: AnbindungVerwaltung;
   /** Hinweis zu HAUSHALT_ID (übernommen oder abweichend). */
   mandantHinweis?: string | null;
-  /** DMS_LASTTEST gesetzt, aber der Lasttest läuft nicht (echte Ablage, #612): Grund für die Übersicht. */
+  /** ABLAGO_LASTTEST gesetzt, aber der Lasttest läuft nicht (echte Ablage, #612): Grund für die Übersicht. */
   lasttestAbbruch?: () => string | null;
   /** Für Tests: Abruf fremder Adressen beim Versionsabgleich. */
   abruf?: (url: string) => Promise<unknown>;

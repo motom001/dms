@@ -27,11 +27,11 @@ const KURZ: Record<VariablenArt, string> = {
   haushalt: t('gemeinsam.umgebungsvariablen.die-ablage-id-ist-2'),
 };
 
-/** Liste der überflüssigen Variablen in fester Reihenfolge: Ordner, DATABASE_URL, HAUSHALT_ID. */
+/** Liste der überflüssigen Variablen in fester Reihenfolge: Ordner, ABLAGO_DATABASE_URL, HAUSHALT_ID. */
 export function ueberfluessigeVariablen(e: { ordner?: string[]; datenbank?: boolean; haushalt?: boolean }): UeberfluessigeVariable[] {
   return [
     ...(e.ordner ?? []).map((name) => ({ name, art: 'ordner' as const, grund: VARIABLEN_GRUND.ordner })),
-    ...(e.datenbank ? [{ name: 'DATABASE_URL', art: 'datenbank' as const, grund: VARIABLEN_GRUND.datenbank }] : []),
+    ...(e.datenbank ? [{ name: 'ABLAGO_DATABASE_URL', art: 'datenbank' as const, grund: VARIABLEN_GRUND.datenbank }] : []),
     ...(e.haushalt ? [{ name: 'HAUSHALT_ID', art: 'haushalt' as const, grund: VARIABLEN_GRUND.haushalt }] : []),
   ];
 }
@@ -51,7 +51,7 @@ export interface VariablenHinweis {
 export function variablenHinweis(v: UeberfluessigeVariable[]): VariablenHinweis | null {
   if (!v.length) return null;
   const eine = v.length === 1;
-  // Nur DATABASE_URL: direkt zur Datenbank-Anbindung, sonst zur Technik (dort stehen alle Variablen).
+  // Nur ABLAGO_DATABASE_URL: direkt zur Datenbank-Anbindung, sonst zur Technik (dort stehen alle Variablen).
   const nurDatenbank = v.every((x) => x.art === 'datenbank');
   return {
     titel: t('gemeinsam.umgebungsvariablen.nicht-mehr-noetig'),

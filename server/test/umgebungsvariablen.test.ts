@@ -21,19 +21,19 @@ describe('Überflüssige Umgebungsvariablen (#478)', () => {
   });
 
   it('nur eine Ordner-Variable: Grund feste Ordner, „die Variable“, zur Technik', () => {
-    const v = ueberfluessigeVariablen({ ordner: ['DMS_DATEIEN'] });
-    assert.deepEqual(v, [{ name: 'DMS_DATEIEN', art: 'ordner', grund: VARIABLEN_GRUND.ordner }]);
+    const v = ueberfluessigeVariablen({ ordner: ['ABLAGO_DATEIEN'] });
+    assert.deepEqual(v, [{ name: 'ABLAGO_DATEIEN', art: 'ordner', grund: VARIABLEN_GRUND.ordner }]);
     const h = variablenHinweis(v)!;
     assert.match(h.zeilen[0].grund, /Ordner im Container sind fest/);
     assert.equal(h.schluss, 'Entferne die Variable beim nächsten Update aus der Compose-Datei.');
     assert.equal(h.ziel, '/werkbank/systemzustand#version');
   });
 
-  it('nur DATABASE_URL: Grund Datei, nicht „Ordner“, Knopf zur Anbindung', () => {
+  it('nur ABLAGO_DATABASE_URL: Grund Datei, nicht „Ordner“, Knopf zur Anbindung', () => {
     const v = ueberfluessigeVariablen({ datenbank: true });
     assert.deepEqual(
       v.map((x) => x.name),
-      ['DATABASE_URL'],
+      ['ABLAGO_DATABASE_URL'],
     );
     const h = variablenHinweis(v)!;
     assert.equal(h.zeilen[0].grund, 'die Datenbank-Anbindung steht jetzt in einer Datei im Datenordner');
@@ -51,13 +51,13 @@ describe('Überflüssige Umgebungsvariablen (#478)', () => {
   });
 
   it('gemischt: Grund je Zeile, feste Reihenfolge, „diese Variablen“', () => {
-    const v = ueberfluessigeVariablen({ ordner: ['DMS_DATEIEN', 'DMS_SICHERUNG'], datenbank: true, haushalt: true });
+    const v = ueberfluessigeVariablen({ ordner: ['ABLAGO_DATEIEN', 'ABLAGO_SICHERUNG'], datenbank: true, haushalt: true });
     assert.deepEqual(
       v.map((x) => [x.name, x.art]),
       [
-        ['DMS_DATEIEN', 'ordner'],
-        ['DMS_SICHERUNG', 'ordner'],
-        ['DATABASE_URL', 'datenbank'],
+        ['ABLAGO_DATEIEN', 'ordner'],
+        ['ABLAGO_SICHERUNG', 'ordner'],
+        ['ABLAGO_DATABASE_URL', 'datenbank'],
         ['HAUSHALT_ID', 'haushalt'],
       ],
     );
@@ -72,10 +72,10 @@ describe('Überflüssige Umgebungsvariablen (#478)', () => {
 });
 
 /**
- * #805: dms-komplett setzt DATABASE_URL im Start-Skript selbst. Der Hinweis „nicht mehr nötig“ darf nur kommen,
+ * #805: dms-komplett setzt ABLAGO_DATABASE_URL im Start-Skript selbst. Der Hinweis „nicht mehr nötig“ darf nur kommen,
  * wenn die Variable wirklich in der Compose-Datei steht. Geprüft wird der echte Abschnitt aus start.sh.
  */
-describe('DATABASE_URL vom Image oder aus der Compose-Datei (#805)', () => {
+describe('ABLAGO_DATABASE_URL vom Image oder aus der Compose-Datei (#805)', () => {
   const INTERN = 'postgres://dms@127.0.0.1:5432/dms';
   const skript = readFileSync(join(import.meta.dirname, '../../deploy/komplett/start.sh'), 'utf8');
   const abschnitt = skript.slice(skript.indexOf('# anfang-datenbank-variable'), skript.indexOf('# ende-datenbank-variable'));
@@ -83,7 +83,7 @@ describe('DATABASE_URL vom Image oder aus der Compose-Datei (#805)', () => {
   /** Umgebung, die Ablago nach start.sh sieht; `compose` sind die Variablen aus der Compose-Datei. */
   function nachStartSkript(compose: Record<string, string>): Record<string, string | undefined> {
     const aus = execFileSync('sh', ['-c', `set -eu\n${abschnitt}\nenv`], {
-      env: { PATH: process.env.PATH, DMS_VARIANTE: 'komplett', ...compose },
+      env: { PATH: process.env.PATH, ABLAGO_VARIANTE: 'komplett', ...compose },
       encoding: 'utf8',
     });
     return Object.fromEntries(
@@ -94,29 +94,29 @@ describe('DATABASE_URL vom Image oder aus der Compose-Datei (#805)', () => {
     );
   }
 
-  /** Was die Werkbank-Übersicht zu DATABASE_URL meldet (wie in werkbank/werkbank.routen.ts). */
+  /** Was die Werkbank-Übersicht zu ABLAGO_DATABASE_URL meldet (wie in werkbank/werkbank.routen.ts). */
   async function hinweis(env: Record<string, string | undefined>, laufend = ausUrl(INTERN)!) {
-    const variante = process.env.DMS_VARIANTE;
+    const variante = process.env.ABLAGO_VARIANTE;
     try {
-      if (env.DMS_VARIANTE) process.env.DMS_VARIANTE = env.DMS_VARIANTE;
-      else delete process.env.DMS_VARIANTE;
-      const v = new AnbindungVerwaltung('/gibt-es-nicht', laufend, umgebungAusCompose(env, ausUrl(env.DATABASE_URL)), () => {});
+      if (env.ABLAGO_VARIANTE) process.env.ABLAGO_VARIANTE = env.ABLAGO_VARIANTE;
+      else delete process.env.ABLAGO_VARIANTE;
+      const v = new AnbindungVerwaltung('/gibt-es-nicht', laufend, umgebungAusCompose(env, ausUrl(env.ABLAGO_DATABASE_URL)), () => {});
       const umgebung = (await v.stand()).umgebung;
       return { umgebung, variablen: ueberfluessigeVariablen({ datenbank: umgebung === 'gleich' }).map((x) => x.name) };
     } finally {
-      if (variante === undefined) delete process.env.DMS_VARIANTE;
-      else process.env.DMS_VARIANTE = variante;
+      if (variante === undefined) delete process.env.ABLAGO_VARIANTE;
+      else process.env.ABLAGO_VARIANTE = variante;
     }
   }
 
-  it('Abschnitt im Start-Skript gefunden, DATABASE_URL zeigt auf die Datenbank im Container', () => {
-    assert.match(abschnitt, /export DATABASE_URL=/);
-    assert.equal(nachStartSkript({}).DATABASE_URL, INTERN);
+  it('Abschnitt im Start-Skript gefunden, ABLAGO_DATABASE_URL zeigt auf die Datenbank im Container', () => {
+    assert.match(abschnitt, /export ABLAGO_DATABASE_URL=/);
+    assert.equal(nachStartSkript({}).ABLAGO_DATABASE_URL, INTERN);
   });
 
   it('dms-komplett mit minimaler Compose-Datei: Variable vom Image, kein Hinweis', async () => {
-    const env = nachStartSkript({ DMS_EINRICHTUNGSCODE: '123456' });
-    assert.equal(env.DMS_DATENBANK_VOM_IMAGE, '1');
+    const env = nachStartSkript({ ABLAGO_EINRICHTUNGSCODE: '123456' });
+    assert.equal(env.ABLAGO_DATENBANK_VOM_IMAGE, '1');
     assert.equal(datenbankVomImage(env), true);
     assert.deepEqual(await hinweis(env), { umgebung: 'fehlt', variablen: [] });
   });
@@ -126,38 +126,38 @@ describe('DATABASE_URL vom Image oder aus der Compose-Datei (#805)', () => {
     assert.equal((await hinweis(env, { ...ausUrl(INTERN)!, host: 'db.example.org' })).umgebung, 'fehlt');
   });
 
-  it('dms-komplett mit DATABASE_URL in der Compose-Datei: Hinweis wie bisher', async () => {
-    const env = nachStartSkript({ DATABASE_URL: INTERN });
-    assert.equal(env.DMS_DATENBANK_VOM_IMAGE, undefined);
+  it('dms-komplett mit ABLAGO_DATABASE_URL in der Compose-Datei: Hinweis wie bisher', async () => {
+    const env = nachStartSkript({ ABLAGO_DATABASE_URL: INTERN });
+    assert.equal(env.ABLAGO_DATENBANK_VOM_IMAGE, undefined);
     assert.equal(datenbankVomImage(env), false);
-    assert.deepEqual(await hinweis(env), { umgebung: 'gleich', variablen: ['DATABASE_URL'] });
+    assert.deepEqual(await hinweis(env), { umgebung: 'gleich', variablen: ['ABLAGO_DATABASE_URL'] });
   });
 
   it('dms-komplett: eine Kennzeichnung aus der Compose-Datei hebelt den Hinweis nicht aus', async () => {
-    const env = nachStartSkript({ DATABASE_URL: INTERN, DMS_DATENBANK_VOM_IMAGE: '1' });
-    assert.equal(env.DMS_DATENBANK_VOM_IMAGE, undefined);
-    assert.deepEqual((await hinweis(env)).variablen, ['DATABASE_URL']);
+    const env = nachStartSkript({ ABLAGO_DATABASE_URL: INTERN, ABLAGO_DATENBANK_VOM_IMAGE: '1' });
+    assert.equal(env.ABLAGO_DATENBANK_VOM_IMAGE, undefined);
+    assert.deepEqual((await hinweis(env)).variablen, ['ABLAGO_DATABASE_URL']);
   });
 
-  it('Image dms: DATABASE_URL steht immer in der Compose-Datei, Hinweis wie bisher', async () => {
+  it('Image dms: ABLAGO_DATABASE_URL steht immer in der Compose-Datei, Hinweis wie bisher', async () => {
     const url = 'postgres://dms:geheim@db:5432/dms';
-    assert.deepEqual(await hinweis({ DATABASE_URL: url }, ausUrl(url)!), { umgebung: 'gleich', variablen: ['DATABASE_URL'] });
-    assert.equal((await hinweis({ DATABASE_URL: url }, { ...ausUrl(url)!, host: 'anders' })).umgebung, 'abweichend');
+    assert.deepEqual(await hinweis({ ABLAGO_DATABASE_URL: url }, ausUrl(url)!), { umgebung: 'gleich', variablen: ['ABLAGO_DATABASE_URL'] });
+    assert.equal((await hinweis({ ABLAGO_DATABASE_URL: url }, { ...ausUrl(url)!, host: 'anders' })).umgebung, 'abweichend');
     // Die Kennzeichnung gilt nur für dms-komplett.
-    assert.equal(datenbankVomImage({ DATABASE_URL: url, DMS_DATENBANK_VOM_IMAGE: '1' }), false);
-    assert.deepEqual((await hinweis({ DATABASE_URL: url, DMS_DATENBANK_VOM_IMAGE: '1' }, ausUrl(url)!)).variablen, ['DATABASE_URL']);
+    assert.equal(datenbankVomImage({ ABLAGO_DATABASE_URL: url, ABLAGO_DATENBANK_VOM_IMAGE: '1' }), false);
+    assert.deepEqual((await hinweis({ ABLAGO_DATABASE_URL: url, ABLAGO_DATENBANK_VOM_IMAGE: '1' }, ausUrl(url)!)).variablen, ['ABLAGO_DATABASE_URL']);
     assert.deepEqual(await hinweis({}, ausUrl(url)!), { umgebung: 'fehlt', variablen: [] });
   });
 });
 
 /**
  * #1354: In dms-komplett meldet sich die Rolle dms über 127.0.0.1 mit einem Passwort an, das start.sh bei jedem Start
- * neu setzt (DMS_DB_KOMPLETT_PASSWORT). Es gehört nur in die Verbindung, nie in die Datei der Anbindung oder in
- * DATABASE_URL – sonst stünde es in der Werkbank und jeder Neustart meldete „weicht ab“.
+ * neu setzt (ABLAGO_DB_KOMPLETT_PASSWORT). Es gehört nur in die Verbindung, nie in die Datei der Anbindung oder in
+ * ABLAGO_DATABASE_URL – sonst stünde es in der Werkbank und jeder Neustart meldete „weicht ab“.
  */
 describe('Passwort der Datenbank im Container (#1354)', () => {
   const INTERN = ausUrl('postgres://dms@127.0.0.1:5432/dms')!;
-  const KOMPLETT = { DMS_VARIANTE: 'komplett', DMS_DB_KOMPLETT_PASSWORT: 'zufall123' };
+  const KOMPLETT = { ABLAGO_VARIANTE: 'komplett', ABLAGO_DB_KOMPLETT_PASSWORT: 'zufall123' };
 
   it('nur für die Datenbank im Container, nur ohne eigenes Passwort, nur in dms-komplett', () => {
     assert.equal(passwortZumVerbinden(INTERN, KOMPLETT), 'zufall123');
@@ -165,29 +165,29 @@ describe('Passwort der Datenbank im Container (#1354)', () => {
     assert.equal(passwortZumVerbinden({ ...INTERN, host: 'db' }, KOMPLETT), '', 'andere Datenbank');
     assert.equal(passwortZumVerbinden({ ...INTERN, benutzer: 'anders' }, KOMPLETT), '');
     assert.equal(passwortZumVerbinden({ ...INTERN, passwort: 'eigenes' }, KOMPLETT), 'eigenes');
-    assert.equal(passwortZumVerbinden(INTERN, { DMS_DB_KOMPLETT_PASSWORT: 'zufall123' }), '', 'Image dms');
-    assert.equal(passwortZumVerbinden(INTERN, { DMS_VARIANTE: 'komplett' }), '');
+    assert.equal(passwortZumVerbinden(INTERN, { ABLAGO_DB_KOMPLETT_PASSWORT: 'zufall123' }), '', 'Image dms');
+    assert.equal(passwortZumVerbinden(INTERN, { ABLAGO_VARIANTE: 'komplett' }), '');
   });
 
-  it('alsUrl verbindet mit dem Passwort; DATABASE_URL aus start.sh bleibt ohne', () => {
-    const vorher = { v: process.env.DMS_VARIANTE, p: process.env.DMS_DB_KOMPLETT_PASSWORT };
+  it('alsUrl verbindet mit dem Passwort; ABLAGO_DATABASE_URL aus start.sh bleibt ohne', () => {
+    const vorher = { v: process.env.ABLAGO_VARIANTE, p: process.env.ABLAGO_DB_KOMPLETT_PASSWORT };
     Object.assign(process.env, KOMPLETT);
     try {
       assert.equal(alsUrl(INTERN), 'postgres://dms:zufall123@127.0.0.1:5432/dms');
       assert.equal(alsUrl(INTERN, 'postgres'), 'postgres://dms:zufall123@127.0.0.1:5432/postgres');
     } finally {
       for (const [k, v] of [
-        ['DMS_VARIANTE', vorher.v],
-        ['DMS_DB_KOMPLETT_PASSWORT', vorher.p],
+        ['ABLAGO_VARIANTE', vorher.v],
+        ['ABLAGO_DB_KOMPLETT_PASSWORT', vorher.p],
       ] as const)
         if (v === undefined) delete process.env[k];
         else process.env[k] = v;
     }
     const skript = readFileSync(join(import.meta.dirname, '../../deploy/komplett/start.sh'), 'utf8');
     const abschnitt = skript.slice(skript.indexOf('# anfang-datenbank-variable'), skript.indexOf('# ende-datenbank-variable'));
-    assert.doesNotMatch(abschnitt, /DMS_DB_KOMPLETT_PASSWORT/);
-    assert.match(skript, /^export DMS_DB_KOMPLETT_PASSWORT$/m);
+    assert.doesNotMatch(abschnitt, /ABLAGO_DB_KOMPLETT_PASSWORT/);
+    assert.match(skript, /^export ABLAGO_DB_KOMPLETT_PASSWORT$/m);
     // Das Passwort geht über die Standardeingabe an psql, nie in eine Befehlszeile.
-    assert.match(skript, /printf "ALTER ROLE dms WITH LOGIN PASSWORD '%s';\\n" "\$DMS_DB_KOMPLETT_PASSWORT" \| su-exec postgres psql/);
+    assert.match(skript, /printf "ALTER ROLE dms WITH LOGIN PASSWORD '%s';\\n" "\$ABLAGO_DB_KOMPLETT_PASSWORT" \| su-exec postgres psql/);
   });
 });

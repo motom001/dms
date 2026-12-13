@@ -9,16 +9,16 @@ mkdocs-Hook für die Offline-Fassung der Handbücher im Image (#219).
   API-Beschreibung auf die eigene Installation.
 - Keine Versionsauswahl, keine Schriften aus dem Internet; im Fuß ein Link zur Online-Hilfe.
 
-Gesteuert über Umgebungsvariablen: DMS_HILFE_HANDBUCH (admin, benutzer, …) und
-DMS_HILFE_VERSION (z. B. v0.44). Die Sprache (#730) kommt aus theme.language: Englisch liegt unter
+Gesteuert über Umgebungsvariablen: ABLAGO_HILFE_HANDBUCH (admin, benutzer, …) und
+ABLAGO_HILFE_VERSION (z. B. v0.44). Die Sprache (#730) kommt aus theme.language: Englisch liegt unter
 /hilfe/<handbuch>/en/ und online unter …/<handbuch>/<version>/en/.
 """
 import os
 import re
 
 ONLINE = 'https://help.ablago.app'
-HANDBUCH = os.environ.get('DMS_HILFE_HANDBUCH', '')
-VERSION = os.environ.get('DMS_HILFE_VERSION', 'aktuell')
+HANDBUCH = os.environ.get('ABLAGO_HILFE_HANDBUCH', '')
+VERSION = os.environ.get('ABLAGO_HILFE_VERSION', 'aktuell')
 HANDBUECHER = 'admin|benutzer|installieren|entwickler'
 
 BILD = re.compile(r'!\[([^\]]*)\]\((?:\.\./)*bilder/[^)]*\)(\{[^}]*\})?')

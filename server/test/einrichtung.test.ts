@@ -36,18 +36,18 @@ describe('Datenbank-Anbindung (#119)', () => {
     assert.equal(ausUrl('kaputt'), null);
   });
 
-  it('DMS_DB_PASSWORT (#184): Standard-Anbindung mit Passwort, Host änderbar, Sonderzeichen ohne Maskieren', () => {
+  it('ABLAGO_DB_PASSWORT (#184): Standard-Anbindung mit Passwort, Host änderbar, Sonderzeichen ohne Maskieren', () => {
     assert.equal(ausVariablen({}), null);
-    assert.deepEqual(ausVariablen({ DMS_DB_PASSWORT: 'a:b@c/d' }), {
+    assert.deepEqual(ausVariablen({ ABLAGO_DB_PASSWORT: 'a:b@c/d' }), {
       host: 'db',
       port: 5432,
       datenbank: 'dms',
       benutzer: 'dms',
       passwort: 'a:b@c/d',
     });
-    assert.equal(ausVariablen({ DMS_DB_PASSWORT: 'x', DMS_DB_HOST: 'datenbank' })?.host, 'datenbank');
-    assert.equal(ausVariablen({ DMS_DB_PASSWORT: 'x', DMS_DB_PORT: '5433' })?.port, 5433);
-    assert.equal(ausVariablen({ DMS_DB_PASSWORT: 'x', DMS_DB_PORT: 'kaputt' })?.port, 5432);
+    assert.equal(ausVariablen({ ABLAGO_DB_PASSWORT: 'x', ABLAGO_DB_HOST: 'datenbank' })?.host, 'datenbank');
+    assert.equal(ausVariablen({ ABLAGO_DB_PASSWORT: 'x', ABLAGO_DB_PORT: '5433' })?.port, 5433);
+    assert.equal(ausVariablen({ ABLAGO_DB_PASSWORT: 'x', ABLAGO_DB_PORT: 'kaputt' })?.port, 5432);
   });
 
   it('Eingabe prüfen; leeres Passwort heißt „wie bisher“', () => {
@@ -74,7 +74,7 @@ describe('Datenbank-Anbindung (#119)', () => {
     assert.equal(await liesAnbindung(join(o, 'fehlt')), null);
   });
 
-  it('Werkbank: erst testen, leere Datenbank nur mit Bestätigung, Hinweis auf DATABASE_URL', async () => {
+  it('Werkbank: erst testen, leere Datenbank nur mit Bestätigung, Hinweis auf ABLAGO_DATABASE_URL', async () => {
     const o = await ordner();
     let antwort: Pruefung = { ok: false, art: 'anmeldung', text: 'Passwort falsch', technisch: '28P01' };
     const v = new AnbindungVerwaltung(
@@ -126,7 +126,7 @@ describe('Einrichtungscode (#119)', () => {
     assert.throws(() => c.pruefe(code), /bereits abgeschlossen/);
   });
 
-  it('abgeschaltet (DMS_EINRICHTUNGSCODE=aus, #176): keine Datei, jede Eingabe gilt – nur aus dem Heimnetz (#1359)', async () => {
+  it('abgeschaltet (ABLAGO_EINRICHTUNGSCODE=aus, #176): keine Datei, jede Eingabe gilt – nur aus dem Heimnetz (#1359)', async () => {
     const o = await ordner();
     const c = new Einrichtungscode(o, Date.now, true);
     assert.equal(await c.bereitstellen(), '');

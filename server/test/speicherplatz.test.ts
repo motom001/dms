@@ -12,14 +12,14 @@ import { mailText } from '../src/mail/mail';
 const GB = 1024 ** 3;
 
 describe('Feste Ordner (#115)', () => {
-  it('im Image /data, ohne Docker ./data, DMS_DATENWURZEL für Entwicklung', () => {
+  it('im Image /data, ohne Docker ./data, ABLAGO_DATENWURZEL für Entwicklung', () => {
     assert.deepEqual(pruefeOrdner({ NODE_ENV: 'production' }, '/projekt/data').ordner, {
       dateien: '/data/files',
       geheim: '/data/geheim',
       sicherung: '/data/sicherung',
     });
     assert.equal(pruefeOrdner({}, '/projekt/data').ordner.dateien, '/projekt/data/files');
-    assert.equal(pruefeOrdner({ NODE_ENV: 'production', DMS_DATENWURZEL: '/tmp/x' }, '/p').ordner.sicherung, '/tmp/x/sicherung');
+    assert.equal(pruefeOrdner({ NODE_ENV: 'production', ABLAGO_DATENWURZEL: '/tmp/x' }, '/p').ordner.sicherung, '/tmp/x/sicherung');
   });
 
   it('frühere Variable mit festem Wert: nur Hinweis', () => {

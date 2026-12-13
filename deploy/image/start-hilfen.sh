@@ -20,28 +20,28 @@
 
 WERKZEUG_UID=61000
 WERKZEUG_GID=61000
-WERKZEUG_WURZEL=${DMS_WERKZEUG_WURZEL:-/run/ablago-werkzeuge}
-DATEN_WURZEL=${DMS_DATEN_WURZEL:-/data}
+WERKZEUG_WURZEL=${ABLAGO_WERKZEUG_WURZEL:-/run/ablago-werkzeuge}
+DATEN_WURZEL=${ABLAGO_DATEN_WURZEL:-/data}
 # Merker je Container (nicht im Volume): Ordner schon übernommen – ein Neustart durchsucht sie nicht noch einmal.
-MERKER=${DMS_RECHTE_MERKER:-/var/lib/ablago/rechte}
+MERKER=${ABLAGO_RECHTE_MERKER:-/var/lib/ablago/rechte}
 HILFE_RECHTE="Hilfe: https://help.ablago.app/admin/aktuell/aktualisieren/#ohne-root"
 
 ALS_ROOT=0
 [ "$(id -u)" = 0 ] && ALS_ROOT=1
 
 # Vorstart (#1250): Schritt für die Seite in eine Datei (eine Zeile), der Vorstart liest sie. Für die Probe ohne
-# Container lässt er sich abschalten (DMS_VORSTART=true) oder umstellen.
-VORSTART_DATEI=${DMS_VORSTART_DATEI:-/tmp/ablago-vorstart}
+# Container lässt er sich abschalten (ABLAGO_VORSTART=true) oder umstellen.
+VORSTART_DATEI=${ABLAGO_VORSTART_DATEI:-/tmp/ablago-vorstart}
 # Nach einem Fehler vor Ablago so lange die Seite mit dem Grund zeigen, dann endet der Container (Docker startet ihn neu).
-FEHLER_WARTEN_S=${DMS_START_FEHLER_WARTEN_S:-300}
+FEHLER_WARTEN_S=${ABLAGO_START_FEHLER_WARTEN_S:-300}
 VS=""
 stand() { { printf '%s\n' "$1" > "$VORSTART_DATEI.neu" && mv -f "$VORSTART_DATEI.neu" "$VORSTART_DATEI"; } 2>/dev/null || true; }
 vorstart() {
   if [ -n "$VS" ] && kill -0 "$VS" 2>/dev/null; then return 0; fi
-  export DMS_VORSTART_DATEI="$VORSTART_DATEI"
+  export ABLAGO_VORSTART_DATEI="$VORSTART_DATEI"
   # In einer Unter-Shell mit exec: $! ist dann die PID des Vorstarts selbst (Ablago schickt ihr SIGTERM, #1250).
-  # shellcheck disable=SC2086 # DMS_VORSTART ist ein Befehl mit Argumenten
-  (als_ablago_exec ${DMS_VORSTART:-node /app/server/dist/vorstart.js}) &
+  # shellcheck disable=SC2086 # ABLAGO_VORSTART ist ein Befehl mit Argumenten
+  (als_ablago_exec ${ABLAGO_VORSTART:-node /app/server/dist/vorstart.js}) &
   VS=$!
 }
 vorstart_ende() {
@@ -75,7 +75,7 @@ kennung_tauglich() {
 }
 
 # Eingehängt (Volume oder Bind-Mount)? Aus /proc/self/mountinfo, Feld 5 ist der Einhängepunkt, Feld 6 die Optionen.
-EINHAENGEPUNKTE=${DMS_EINHAENGEPUNKTE:-/proc/self/mountinfo}
+EINHAENGEPUNKTE=${ABLAGO_EINHAENGEPUNKTE:-/proc/self/mountinfo}
 eingehaengt() { awk -v p="$1" '$5 == p { f = 1 } END { exit !f }' "$EINHAENGEPUNKTE" 2>/dev/null; }
 # Liegt ein Ordner auf einem Volume bzw. Bind-Mount (er selbst oder /data ist eingebunden)? Sonst nur im Container.
 auf_volume() { eingehaengt "$1" || eingehaengt "$DATEN_WURZEL"; }
@@ -109,7 +109,7 @@ daten_kennung() {
 # Benutzer von Ablago bestimmen und prüfen (#1354, #1466). Ergebnis 1 mit Meldung, wenn ungültig.
 # - PUID oder PGID gesetzt: wie bisher (das andere 1000), Ordner werden für genau diese Kennungen übernommen.
 # - Sonst Besitzer und Gruppe des Datenordners (daten_kennung), wenn tauglich; sonst die Vorgabe 1000:1000.
-# Für Startseite, Systemzustand und „dms“ in der Konsole: Wahl und Herkunft im Merker und in DMS_KENNUNG_*.
+# Für Startseite, Systemzustand und „dms“ in der Konsole: Wahl und Herkunft im Merker und in ABLAGO_KENNUNG_*.
 benutzer_pruefen() {
   KENNUNG_VOLL=0
   if [ -n "${PUID:-}" ] || [ -n "${PGID:-}" ]; then
@@ -158,10 +158,10 @@ benutzer_pruefen() {
     h_g=vorgabe
     KENNUNG_GRUND=${m_grund:-}
   fi
-  DMS_KENNUNG_HERKUNFT="$h_u $h_g"
-  DMS_KENNUNG_GRUND=$KENNUNG_GRUND
-  DMS_RECHTE_MERKER=$MERKER
-  export PUID PGID DMS_KENNUNG_HERKUNFT DMS_KENNUNG_GRUND DMS_RECHTE_MERKER
+  ABLAGO_KENNUNG_HERKUNFT="$h_u $h_g"
+  ABLAGO_KENNUNG_GRUND=$KENNUNG_GRUND
+  ABLAGO_RECHTE_MERKER=$MERKER
+  export PUID PGID ABLAGO_KENNUNG_HERKUNFT ABLAGO_KENNUNG_GRUND ABLAGO_RECHTE_MERKER
   # Lesbar für alle im Container: ablago-als (docker exec … dms) liest die Kennung daraus.
   { printf '%s %s %s %s\n' "$PUID:$PGID" "$h_u" "$h_g" "${KENNUNG_GRUND:--}" > "$MERKER/kennung.neu" \
     && chmod 644 "$MERKER/kennung.neu" && mv -f "$MERKER/kennung.neu" "$MERKER/kennung"; } 2>/dev/null || true
@@ -171,7 +171,7 @@ benutzer_pruefen() {
 
 # Ein Satz fürs Protokoll: welcher Benutzer und warum (#1466).
 kennung_satz() {
-  case "$DMS_KENNUNG_HERKUNFT" in
+  case "$ABLAGO_KENNUNG_HERKUNFT" in
     "daten daten") echo "Ablago läuft als Benutzer $PUID und Gruppe $PGID – wie der Besitzer des Datenordners ($DATEN_ORT)." ;;
     "vorgabe vorgabe")
       case "$KENNUNG_GRUND" in
@@ -361,7 +361,7 @@ rechte_abhilfe() {
 # Eingangsordner (#195): gehört meist dem Benutzer des Scanners. Nur übernehmen, was root gehört (von Docker oder
 # der bisherigen Ablago angelegt); fehlt das Schreibrecht, eine Warnung – Ablago startet trotzdem.
 eingang_pruefen() {
-  e=${DMS_EINGANG:-/eingang}
+  e=${ABLAGO_EINGANG:-/eingang}
   [ "$ALS_ROOT" = 1 ] && [ -d "$e" ] || return 0
   n=$(find "$e" -user 0 -exec chown -h "$PUID:$PGID" {} + -print 2>/dev/null | wc -l)
   n=$((n + 0))
@@ -373,7 +373,7 @@ eingang_pruefen() {
   log "WARNUNG: Ablago (Benutzer $PUID, Gruppe $PGID) kann im Eingangsordner $e nichts verschieben. Der Ordner gehört $(stat -c %u:%g "$e" 2>/dev/null). Bitte PUID/PGID auf den Besitzer des Ordners setzen oder ihm Schreibrechte für Ablago geben. $HILFE_RECHTE"
 }
 
-# Werkzeugdienst starten (als ablago-werkzeug) und neu starten, falls er endet. Setzt DMS_WERKZEUG_DIENST/-ARBEIT.
+# Werkzeugdienst starten (als ablago-werkzeug) und neu starten, falls er endet. Setzt ABLAGO_WERKZEUG_DIENST/-ARBEIT.
 werkzeuge_starten() {
   [ "$ALS_ROOT" = 1 ] || return 0
   mkdir -p "$WERKZEUG_WURZEL/arbeit" "$WERKZEUG_WURZEL/heim" "$WERKZEUG_WURZEL/dienst"
@@ -387,8 +387,8 @@ werkzeuge_starten() {
   chmod 0750 "$WERKZEUG_WURZEL" "$WERKZEUG_WURZEL/dienst" || true
   chmod 3730 "$WERKZEUG_WURZEL/arbeit" || true
   chmod 0700 "$WERKZEUG_WURZEL/heim" || true
-  DMS_WERKZEUG_DIENST="$WERKZEUG_WURZEL/dienst/werkzeuge.sock"
-  DMS_WERKZEUG_ARBEIT="$WERKZEUG_WURZEL/arbeit"
+  ABLAGO_WERKZEUG_DIENST="$WERKZEUG_WURZEL/dienst/werkzeuge.sock"
+  ABLAGO_WERKZEUG_ARBEIT="$WERKZEUG_WURZEL/arbeit"
   # Der Dienst läuft unter derselben Kennung wie die Werkzeuge, darum ebenfalls ohne Netz (#1448): über ohne-netz, mit
   # vollem Pfad zu node (ohne-netz startet mit execv, ohne PATH). Er braucht nur seinen Unix-Socket.
   ohne_netz=""
@@ -399,7 +399,7 @@ werkzeuge_starten() {
     trap 'exit 0' TERM INT
     while :; do
       env -i PATH="$PATH" HOME="$WERKZEUG_WURZEL/heim" LANG="${LANG:-C.UTF-8}" TZ="${TZ:-}" \
-        DMS_WERKZEUG_DIENST="$DMS_WERKZEUG_DIENST" DMS_WERKZEUG_SPEICHER_MB="${DMS_WERKZEUG_SPEICHER_MB:-}" \
+        ABLAGO_WERKZEUG_DIENST="$ABLAGO_WERKZEUG_DIENST" ABLAGO_WERKZEUG_SPEICHER_MB="${ABLAGO_WERKZEUG_SPEICHER_MB:-}" \
         setpriv --reuid="$WERKZEUG_UID" --regid="$WERKZEUG_GID" --clear-groups --no-new-privs -- \
         ${ohne_netz:+"$ohne_netz"} "$node_pfad" --max-old-space-size=64 /app/server/dist/werkzeugdienst.js
       log "Werkzeugdienst beendet – startet in 1 s neu."
@@ -408,8 +408,8 @@ werkzeuge_starten() {
   ) &
   # shellcheck disable=SC2034 # benutzt deploy/komplett/start.sh beim Stopp
   WERKZEUGE_PID=$!
-  export DMS_WERKZEUG_DIENST DMS_WERKZEUG_ARBEIT
+  export ABLAGO_WERKZEUG_DIENST ABLAGO_WERKZEUG_ARBEIT
   i=0
-  while [ ! -S "$DMS_WERKZEUG_DIENST" ] && [ "$i" -lt 50 ]; do sleep 0.1; i=$((i + 1)); done
-  [ -S "$DMS_WERKZEUG_DIENST" ] || log "WARNUNG: Der Werkzeugdienst antwortet noch nicht – Ablago versucht es weiter."
+  while [ ! -S "$ABLAGO_WERKZEUG_DIENST" ] && [ "$i" -lt 50 ]; do sleep 0.1; i=$((i + 1)); done
+  [ -S "$ABLAGO_WERKZEUG_DIENST" ] || log "WARNUNG: Der Werkzeugdienst antwortet noch nicht – Ablago versucht es weiter."
 }

@@ -59,7 +59,7 @@ jobs:
           --health-cmd "pg_isready -U dms -d dmslast"
           --health-interval 5s --health-timeout 5s --health-retries 10
     env:
-      DMS_URL: http://127.0.0.1:3100
+      ABLAGO_URL: http://127.0.0.1:3100
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -78,8 +78,8 @@ jobs:
           cd server
           # Ein Prozess (#970): Die Speichergrenze von 1,5 GB gilt je Prozess und ist mit einem am strengsten – der
           # Lasttest prüft sie in jeder Stufe. Ausdrücklich gesetzt, damit eine andere Vorgabe das nicht still ändert.
-          NODE_ENV=production DMS_PROZESSE=1 DMS_DATENWURZEL="$RUNNER_TEMP/daten" DMS_EINRICHTUNGSCODE=aus \
-            DATABASE_URL=postgres://dms:dms@127.0.0.1:5432/dmslast PORT=3100 HOST=127.0.0.1 LOG_LEVEL=warn \
+          NODE_ENV=production ABLAGO_PROZESSE=1 ABLAGO_DATENWURZEL="$RUNNER_TEMP/daten" ABLAGO_EINRICHTUNGSCODE=aus \
+            ABLAGO_DATABASE_URL=postgres://dms:dms@127.0.0.1:5432/dmslast PORT=3100 ABLAGO_HOST=127.0.0.1 ABLAGO_LOG_LEVEL=warn \
             nohup node --enable-source-maps dist/index.js > "$RUNNER_TEMP/dms.log" 2>&1 &
           echo $! > "$RUNNER_TEMP/dms.pid"
           # Bis „bereit“: /api/gesundheit antwortet während des Starts mit 503 (#802), curl -f wartet weiter.
@@ -117,8 +117,8 @@ jobs:
         run: |
           kill "$(cat "$RUNNER_TEMP/dms.pid")" && timeout 60 bash -c 'while curl -s -o /dev/null http://127.0.0.1:3100/api/gesundheit; do sleep 1; done'
           cd server
-          NODE_ENV=production DMS_PROZESSE=1 DMS_DATENWURZEL="$RUNNER_TEMP/daten" DMS_EINRICHTUNGSCODE=aus \
-            DATABASE_URL=postgres://dms:dms@127.0.0.1:5432/dmslast PORT=3100 HOST=127.0.0.1 LOG_LEVEL=warn \
+          NODE_ENV=production ABLAGO_PROZESSE=1 ABLAGO_DATENWURZEL="$RUNNER_TEMP/daten" ABLAGO_EINRICHTUNGSCODE=aus \
+            ABLAGO_DATABASE_URL=postgres://dms:dms@127.0.0.1:5432/dmslast PORT=3100 ABLAGO_HOST=127.0.0.1 ABLAGO_LOG_LEVEL=warn \
             node test/startzeit.mjs --ziel http://127.0.0.1:3100 --bericht "$RUNNER_TEMP/bericht.md" --json "$RUNNER_TEMP/startzeit.json" \
               --log "$RUNNER_TEMP/dms.log" -- node --enable-source-maps dist/index.js
       - name: Grenze für den nächsten Lauf merken

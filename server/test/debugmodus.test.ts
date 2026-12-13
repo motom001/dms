@@ -1,5 +1,5 @@
 /**
- * Debug-Modus über Neustarts und Prozesse (#1528): `LOG_LEVEL=debug` mit Zeitpunkt in der Datenbank, Ende nach 24
+ * Debug-Modus über Neustarts und Prozesse (#1528): `ABLAGO_LOG_LEVEL=debug` mit Zeitpunkt in der Datenbank, Ende nach 24
  * Stunden mit Hinweis, neu beginnen nach erneutem Setzen; Schalter der Werkbank übersteht den Neustart eines Prozesses.
  */
 import assert from 'node:assert/strict';
@@ -13,15 +13,15 @@ const T0 = Date.now();
 const STUNDE = 3600_000;
 /** Ein frisch gestarteter Prozess: Stufe aus der Umgebung, nichts aus der Datenbank. */
 const neuerProzess = (env: NodeJS.ProcessEnv) =>
-  protokoll.wendeDebugAn({ grund: env.LOG_LEVEL === 'debug' ? 'debug' : 'info', werkbankBis: 0, variable: null });
+  protokoll.wendeDebugAn({ grund: env.ABLAGO_LOG_LEVEL === 'debug' ? 'debug' : 'info', werkbankBis: 0, variable: null });
 
 describe('Debug-Modus (#1528)', () => {
   afterEach(() => protokoll.wendeDebugAn({ grund: 'info', werkbankBis: 0, variable: null }));
 
-  it('LOG_LEVEL=debug: ab der ersten Zeile, Zeitpunkt in der Datenbank, nach 24 Stunden aus mit Hinweis; neu setzen beginnt von vorn', async () => {
+  it('ABLAGO_LOG_LEVEL=debug: ab der ersten Zeile, Zeitpunkt in der Datenbank, nach 24 Stunden aus mit Hinweis; neu setzen beginnt von vorn', async () => {
     assert.equal(DEBUG_DAUER_MS, 24 * STUNDE);
     const e = speicherEinstellungen();
-    const env = { LOG_LEVEL: 'debug' };
+    const env = { ABLAGO_LOG_LEVEL: 'debug' };
     neuerProzess(env);
     assert.equal(protokoll.stufe, 'debug', 'vor der Datenbank: Stufe aus der Variable');
     let d = await debugAbgleich(e, env, T0);
@@ -56,9 +56,9 @@ describe('Debug-Modus (#1528)', () => {
     assert.equal(await e.lies('debug_werkbank'), null);
   });
 
-  it('„Ausschalten“ in der Werkbank beendet auch LOG_LEVEL=debug', async () => {
+  it('„Ausschalten“ in der Werkbank beendet auch ABLAGO_LOG_LEVEL=debug', async () => {
     const e = speicherEinstellungen();
-    const env = { LOG_LEVEL: 'debug' };
+    const env = { ABLAGO_LOG_LEVEL: 'debug' };
     await debugAbgleich(e, env, T0);
     await debugWerkbank(e, false, 'lena@example.org', T0 + STUNDE);
     const d = await debugAbgleich(e, env, T0 + STUNDE);

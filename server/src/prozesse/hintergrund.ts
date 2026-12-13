@@ -6,7 +6,7 @@
  * und alle Programme, die Ablago startet (`pdftoppm`, `pdftotext`, `qpdf`, Ghostscript …), mit einem höheren
  * nice-Wert. Der Hauptfaden, der die Anfragen beantwortet, bleibt auf seiner Priorität.
  *
- * - `DMS_HINTERGRUND_NICE` (0–19, Vorgabe 10; 0 = aus) gilt **zusätzlich** zur Priorität des Hauptfadens, höchstens 19.
+ * - `ABLAGO_HINTERGRUND_NICE` (0–19, Vorgabe 10; 0 = aus) gilt **zusätzlich** zur Priorität des Hauptfadens, höchstens 19.
  *   Höher als jetzt wird nie gesetzt – so braucht es keine Rechte.
  * - Linux kennt die Priorität je Faden: `setPriority(0, n)` in einem Worker-Thread senkt nur diesen Faden.
  *   Kindprozesse erben die Priorität des Fadens, der sie startet; darum senkt `execFile`/`spawn` von hier die
@@ -15,7 +15,7 @@
  *   alles läuft mit normaler Priorität weiter.
  * - Endet Ablago (#1203), enden auch diese Programme: Wer beim Ende noch läuft, bekommt SIGKILL (Ereignis `exit` des
  *   Prozesses – nach dem geordneten Beenden ebenso wie nach einem Absturz). Sonst liefe z. B. Ghostscript an einer großen
- *   PDF ohne Ablago weiter. Paket-Läufer und weitere Prozesse (`DMS_PROZESSE`) enden selbst mit der IPC-Verbindung.
+ *   PDF ohne Ablago weiter. Paket-Läufer und weitere Prozesse (`ABLAGO_PROZESSE`) enden selbst mit der IPC-Verbindung.
  * - Dokumentwerkzeuge getrennt und begrenzt (#1354): Im Image laufen sie im Werkzeugdienst unter einem eigenen Benutzer
  *   (werkzeugdienst.ts); ihre Arbeitsordner kommen aus `werkzeugOrdner`. Ohne Dienst starten sie hier, aber mit
  *   denselben Grenzen für Arbeitsspeicher, Rechenzeit und Dateigröße (werkzeuggrenzen.ts).
@@ -51,7 +51,7 @@ export interface NiceEinstellung {
 }
 
 export function hintergrundNiceAus(env: Record<string, string | undefined>): NiceEinstellung {
-  const roh = env.DMS_HINTERGRUND_NICE?.trim();
+  const roh = env.ABLAGO_HINTERGRUND_NICE?.trim();
   if (!roh) return { wert: HINTERGRUND_NICE_VORGABE, quelle: 'vorgabe' };
   const n = Number(roh);
   if (!Number.isInteger(n) || n < 0 || n > HINTERGRUND_NICE_MAX) {
@@ -192,24 +192,24 @@ export function niedrig<T extends kp.ChildProcess>(kind: T): T {
 /* ---------- Dokumentwerkzeuge getrennt und begrenzt (#1354) ---------- */
 
 /**
- * Socket des Werkzeugdienstes (DMS_WERKZEUG_DIENST, setzt das Start-Skript des Images): Dann laufen alle Programme
+ * Socket des Werkzeugdienstes (ABLAGO_WERKZEUG_DIENST, setzt das Start-Skript des Images): Dann laufen alle Programme
  * von hier im Dienst unter dessen Benutzer, nie unter dem von Ablago. Ohne (Entwicklung, Container mit `--user`)
  * starten die Werkzeuge direkt, aber mit denselben Grenzen.
  */
-const dienst = () => process.env.DMS_WERKZEUG_DIENST || null;
+const dienst = () => process.env.ABLAGO_WERKZEUG_DIENST || null;
 const grenzen = () => werkzeugGrenzenAus(process.env);
 
 /**
  * Arbeitsordner für einen Auftrag (statt `mkdtemp(join(tmpdir(), …))`): mit dem Werkzeugdienst unter
- * DMS_WERKZEUG_ARBEIT, für die gemeinsame Gruppe les- und schreibbar (2770) – sonst wie bisher im Ordner für
+ * ABLAGO_WERKZEUG_ARBEIT, für die gemeinsame Gruppe les- und schreibbar (2770) – sonst wie bisher im Ordner für
  * temporäre Dateien. Der Aufrufer räumt ihn wie bisher mit `rm` auf.
  *
- * Je Auftrag ein eigener Ordner (#1448): DMS_WERKZEUG_ARBEIT lässt sich nicht auflisten (3730, start-hilfen.sh), und der
+ * Je Auftrag ein eigener Ordner (#1448): ABLAGO_WERKZEUG_ARBEIT lässt sich nicht auflisten (3730, start-hilfen.sh), und der
  * Name trägt 128 Bit Zufall statt der sechs Zeichen von mkdtemp. Ein Werkzeug, das ein präpariertes PDF übernommen hat,
  * findet so die Ordner anderer Aufträge nicht durch Auflisten oder Raten.
  */
 export async function werkzeugOrdner(vorsilbe: string): Promise<string> {
-  const arbeit = process.env.DMS_WERKZEUG_ARBEIT;
+  const arbeit = process.env.ABLAGO_WERKZEUG_ARBEIT;
   if (!dienst() || !arbeit) return mkdtemp(join(tmpdir(), vorsilbe));
   const d = join(arbeit, `${vorsilbe}${randomBytes(16).toString('hex')}`);
   await mkdir(d, { mode: 0o700 });

@@ -86,7 +86,7 @@ export function richteZugaengeEin(bisher: Bisher) {
     anAdmins: anVerwaltendeVon('postfaecher'),
     sperre: () => postSperre.halte(),
   });
-  // Hinweise zu DATABASE_URL nur, wenn sie aus der Compose-Datei kommt, nicht vom Start-Skript von dms-komplett (#805).
+  // Hinweise zu ABLAGO_DATABASE_URL nur, wenn sie aus der Compose-Datei kommt, nicht vom Start-Skript von dms-komplett (#805).
   const anbindungVerwaltung = new AnbindungVerwaltung(
     ordner.geheim,
     db,

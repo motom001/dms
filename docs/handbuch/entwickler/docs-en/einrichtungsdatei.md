@@ -43,14 +43,14 @@ datenbank:
   port: 5432
   name: dms
   benutzer: dms
-  passwort: ${DMS_DB_PASSWORT}
+  passwort: ${ABLAGO_DB_PASSWORT}
 # Name der Ablage – Schriftzug in Kopfzeile und Browser-Tab.
 ablage: Familie Beispiel
 # Dein Konto: richtet Ablago ein, darf es verwalten und arbeitet auch in der Ablage.
 konto:
   name: Lena Beispiel
   email: lena@example.org
-  passwort: ${DMS_KONTO_PASSWORT}
+  passwort: ${ABLAGO_KONTO_PASSWORT}
 # Wofür Ablago genutzt wird: privat, beruflich oder beides.
 nutzung: privat
 # Stufe der Werkbank: einsteiger, haushalt, selbstaendig, organisation oder alles. Fehlt sie, gilt die Vorgabe zur Nutzung.
@@ -76,9 +76,9 @@ optionales:
     benutzer: ablago@example.org
     absender: Ablago <ablago@example.org>
     selbstsigniert: false
-    passwort: ${DMS_MAIL_PASSWORT}
+    passwort: ${ABLAGO_MAIL_PASSWORT}
 ```
 
 ## Later: setup without the interface { #spater-einrichtung-ohne-oberflache }
 
-Prepared but not built yet: a file in the data folder or a variable at the first start, for instance for providers. Then the references (`${DMS_KONTO_PASSWORT}` etc.) are resolved from the environment; until then the assistant in the browser always asks for passwords.
+Prepared but not built yet: a file in the data folder or a variable at the first start, for instance for providers. Then the references (`${ABLAGO_KONTO_PASSWORT}` etc.) are resolved from the environment; until then the assistant in the browser always asks for passwords.

@@ -20,7 +20,7 @@ if (!befehl.length) {
   console.error('Aufruf: startzeit.mjs [Optionen] -- <Befehl …>');
   process.exit(2);
 }
-const BASIS = (arg('--ziel') ?? process.env.DMS_URL ?? `http://127.0.0.1:${process.env.PORT ?? 3000}`).replace(/\/$/, '');
+const BASIS = (arg('--ziel') ?? process.env.ABLAGO_URL ?? `http://127.0.0.1:${process.env.PORT ?? 3000}`).replace(/\/$/, '');
 const HOECHSTENS_MS = Number(arg('--hoechstens', 30 * 60)) * 1000;
 
 const t0 = performance.now();

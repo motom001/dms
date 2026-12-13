@@ -56,7 +56,7 @@ lauf('npx', ['playwright', 'install', 'chromium'], { cwd: HIER });
 const daten = mkdtempSync(join(tmpdir(), 'ablago-rauchtest-'));
 const eingang = mkdtempSync(join(tmpdir(), 'ablago-rauchtest-eingang-'));
 const dbName = `dms_rauchtest_${Date.now()}`;
-const umgebung = { ...process.env, DMS_DATENWURZEL: daten, DMS_EINGANG: eingang, PORT, DMS_VERSION: 'rauchtest', DMS_PROZESSE: '1' };
+const umgebung = { ...process.env, ABLAGO_DATENWURZEL: daten, ABLAGO_EINGANG: eingang, PORT, ABLAGO_VERSION: 'rauchtest', ABLAGO_PROZESSE: '1' };
 
 console.log(`→ Ablago starten (Port ${PORT}, Daten in ${daten}, Datenbank ${dbName}) …`);
 const ablago = spawn('node', ['server/dist/index.js'], { cwd: WURZEL, env: umgebung, stdio: ['ignore', 'ignore', 'inherit'] });
@@ -87,8 +87,8 @@ const r = spawnSync('node', [skript, join(WURZEL, 'rauchtest-fehler'), join(WURZ
   stdio: 'inherit',
   env: {
     ...process.env,
-    DMS_URL: basis,
-    DMS_DATENWURZEL: daten,
+    ABLAGO_URL: basis,
+    ABLAGO_DATENWURZEL: daten,
     DB_HOST: process.env.DB_HOST || 'localhost',
     DB_PASSWORT: process.env.DB_PASSWORT || 'dms',
     DB_NAME: dbName,

@@ -10,7 +10,7 @@ export type LasttestWahl = LasttestStufe | 'alle';
 /** „alle“ heißt weiter klein, mittel, gross; extrem (#739) nur, wenn man es ausdrücklich wählt. */
 export const LASTTEST_WAHL: readonly LasttestWahl[] = ['klein', 'mittel', 'gross', 'extrem', 'alle'];
 export type Speicherwahl = 'HDD' | 'SSD' | 'NVMe' | 'unbekannt';
-/** Bestand der Stufe extrem (#739): DMS_LASTTEST_MAPPEN, Vorgabe 500.000. */
+/** Bestand der Stufe extrem (#739): ABLAGO_LASTTEST_MAPPEN, Vorgabe 500.000. */
 export const EXTREM_MAPPEN: readonly number[] = [500_000, 1_000_000];
 
 /**
@@ -46,7 +46,7 @@ export interface LasttestStand {
   wahl: LasttestWahl;
   /** Nur extrem (#739): gewählter Bestand (500.000 oder 1.000.000), sonst null. */
   mappen?: number | null;
-  /** Durchgang „mit Speichern“ (#739) je Stufe; aus mit DMS_LASTTEST_SPEICHERN=nein. */
+  /** Durchgang „mit Speichern“ (#739) je Stufe; aus mit ABLAGO_LASTTEST_SPEICHERN=nein. */
   speichern?: boolean;
   /** laeuft → fertig; abbruch: Schutz der echten Ablage; fehler: Skript unerwartet beendet; beendet: Knopf gedrückt. */
   zustand: 'laeuft' | 'fertig' | 'abbruch' | 'fehler' | 'beendet';

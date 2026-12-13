@@ -1,5 +1,5 @@
 /**
- * Protokoll aller Prozesse (#1490): Mit `DMS_PROZESSE` > 1 hat jeder Prozess seinen eigenen Ringpuffer
+ * Protokoll aller Prozesse (#1490): Mit `ABLAGO_PROZESSE` > 1 hat jeder Prozess seinen eigenen Ringpuffer
  * ({@link Protokoll}). Die Werkbank fragt jeden Prozess (`frageAlle`) und mischt die Einträge nach Zeit; jeder Eintrag
  * trägt dann die Nummer seines Prozesses. Der Debug-Modus gilt für alle Prozesse. Mit einem Prozess bleibt alles, wie es
  * war: kein Feld `prozess`, `letzte` ist die Nummer des letzten Eintrags.

@@ -63,7 +63,7 @@ fi
 
 holen
 # Ablago schreibt den Einrichtungscode beim ersten Start; ohne ihn lässt sie kein Konto anlegen. Ohne Ordner /geheim
-# (Oberflächen-Variante) läuft Ablago mit DMS_EINRICHTUNGSCODE=aus und ist nur im Docker-Netz erreichbar.
+# (Oberflächen-Variante) läuft Ablago mit ABLAGO_EINRICHTUNGSCODE=aus und ist nur im Docker-Netz erreichbar.
 code=
 if [ -d /geheim ]; then
   i=0

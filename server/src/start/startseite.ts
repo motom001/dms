@@ -59,18 +59,18 @@ export async function oeffneStartseite(bisher: Bisher) {
   const ABSTURZ_MS = 3000;
   // Mehrere Prozesse (#745): nur beim ersten Start des Leiters – danach beantworten die anderen Prozesse schon Anfragen.
   // dms-komplett (#1250): Bis hierher zeigte der Vorstart (vorstart.ts) die Seite, schon während PostgreSQL angelegt
-  // wurde. Startmodus übernimmt den Port von ihm (DMS_VORSTART_PID) und zählt „Läuft seit“ weiter (DMS_VORSTART_SEIT).
-  const vorgaenger = Number(env.DMS_VORSTART_PID) || null;
+  // wurde. Startmodus übernimmt den Port von ihm (ABLAGO_VORSTART_PID) und zählt „Läuft seit“ weiter (ABLAGO_VORSTART_SEIT).
+  const vorgaenger = Number(env.ABLAGO_VORSTART_PID) || null;
   const start = new Startmodus({
     port: cfg.port,
     host: cfg.host,
     webDir: cfg.web,
     proxy: cfg.proxy.trust,
     einbetten: cfg.einbetten,
-    komplett: env.DMS_VARIANTE === 'komplett',
+    komplett: env.ABLAGO_VARIANTE === 'komplett',
     vorgaenger,
     // Sekunden seit 1970 (date +%s in start.sh).
-    seit: Number(env.DMS_VORSTART_SEIT) * 1000 || undefined,
+    seit: Number(env.ABLAGO_VORSTART_SEIT) * 1000 || undefined,
     // Benutzer von Ablago und was das Start-Skript dafür geändert hat (#1466).
     kennung: () => startseitenKennung(env),
   });

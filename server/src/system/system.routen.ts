@@ -160,7 +160,7 @@ function fehlermeldungRouten(k: RoutenKontext): Route[] {
           /* ohne */
         }
         return ok({
-          dms: { version: eigeneVersion(), commit: process.env.DMS_COMMIT || null, gebaut: process.env.DMS_GEBAUT || null },
+          dms: { version: eigeneVersion(), commit: process.env.ABLAGO_COMMIT || null, gebaut: process.env.ABLAGO_GEBAUT || null },
           serverzeit: new Date().toISOString(),
           zeitzone: Intl.DateTimeFormat().resolvedOptions().timeZone,
           node: process.versions.node,
@@ -228,7 +228,7 @@ function fehlermeldungRouten(k: RoutenKontext): Route[] {
 
 export function systemRouten(k: RoutenKontext): Route[] {
   const { konten, x, nf, anbindung } = k;
-  // Ganzes Netz in TRUST_PROXY statt der Adresse des Proxys (#1465): Hinweis beim Notfallzugang.
+  // Ganzes Netz in ABLAGO_TRUST_PROXY statt der Adresse des Proxys (#1465): Hinweis beim Notfallzugang.
   const proxyNetz = async () => proxyNetzHinweis(x.proxy, await gegenstellenBeobachtung.stand(k.dienst.kurzzustand));
   return [
     /* ---------- Einrichtungsassistent (#119) ---------- */
@@ -512,7 +512,7 @@ function auslastungRouten(k: RoutenKontext): Route[] {
         // Mehrere Prozesse (#745): Anteil von Ablago = alle Prozesse zusammen, dazu die Liste je Prozess.
         const p = await prozessZeilen(x).catch(() => null);
         const dms = p && p.zeilen.every((z) => z.speicher !== null) ? p.zeilen.reduce((n, z) => n + z.speicher!, 0) : stand.anteile.dms;
-        // #918: Hinweis, wenn die Zwischenspeicher zur Fehlersuche abgeschaltet sind (DMS_ZWISCHENSPEICHER=aus).
+        // #918: Hinweis, wenn die Zwischenspeicher zur Fehlersuche abgeschaltet sind (ABLAGO_ZWISCHENSPEICHER=aus).
         return ok({
           ...stand,
           anteile: { ...stand.anteile, dms },

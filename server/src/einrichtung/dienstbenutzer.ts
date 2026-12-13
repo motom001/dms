@@ -1,7 +1,7 @@
 /**
  * Benutzer von Ablago im Container (#1466): Wahl, Herkunft und Änderungen des Start-Skripts lesen
- * (deploy/image/start-hilfen.sh). Das Skript gibt die Wahl in der Umgebung mit (PUID, PGID, DMS_KENNUNG_HERKUNFT,
- * DMS_KENNUNG_GRUND) und schreibt Änderungen und Schreibfehler in den Merker des Containers (DMS_RECHTE_MERKER,
+ * (deploy/image/start-hilfen.sh). Das Skript gibt die Wahl in der Umgebung mit (PUID, PGID, ABLAGO_KENNUNG_HERKUNFT,
+ * ABLAGO_KENNUNG_GRUND) und schreibt Änderungen und Schreibfehler in den Merker des Containers (ABLAGO_RECHTE_MERKER,
  * gehört root, für alle lesbar). Für Startseite (auch im Vorstart) und Systemzustand.
  *
  * Alles wird streng geprüft: Nur bekannte Arten, Zahlen und Pfade unter /data bzw. /eingang gehen weiter.
@@ -37,7 +37,7 @@ const KENNUNG = /^\d{1,10}:\d{1,10}$/;
 const AENDERUNGEN_MAX = 40;
 
 const lies: Lesen = (p) => readFileSync(p, 'utf8');
-const merker = (env: Umgebung) => env.DMS_RECHTE_MERKER || null;
+const merker = (env: Umgebung) => env.ABLAGO_RECHTE_MERKER || null;
 
 function zeilen(env: Umgebung, datei: string, lesen: Lesen): string[] {
   const m = merker(env);
@@ -67,12 +67,12 @@ function kennungAenderungen(env: Umgebung, lesen: Lesen = lies): KennungAenderun
 
 /** Benutzer und Gruppe von Ablago, Herkunft und Änderungen. */
 export function dienstbenutzer(env: Umgebung = process.env, lesen: Lesen = lies): Dienstbenutzer {
-  const [hb, hg] = (env.DMS_KENNUNG_HERKUNFT ?? '').trim().split(/\s+/);
+  const [hb, hg] = (env.ABLAGO_KENNUNG_HERKUNFT ?? '').trim().split(/\s+/);
   const herkunft =
     HERKUNFT.includes(hb as Kennungsherkunft) && HERKUNFT.includes(hg as Kennungsherkunft)
       ? { benutzer: hb as Kennungsherkunft, gruppe: hg as Kennungsherkunft }
       : null;
-  const grund = GRUND.includes(env.DMS_KENNUNG_GRUND as Vorgabegrund) ? (env.DMS_KENNUNG_GRUND as Vorgabegrund) : null;
+  const grund = GRUND.includes(env.ABLAGO_KENNUNG_GRUND as Vorgabegrund) ? (env.ABLAGO_KENNUNG_GRUND as Vorgabegrund) : null;
   return {
     benutzer: process.getuid?.() ?? null,
     gruppe: process.getgid?.() ?? null,
@@ -146,5 +146,5 @@ export function kennungHinweisJetzt(env: Umgebung = process.env, lesen: Lesen = 
   } catch {
     mountinfo = null;
   }
-  return kennungHinweis(dienstbenutzer(env, lesen), mountinfo, env.DMS_DATEN_WURZEL || '/data');
+  return kennungHinweis(dienstbenutzer(env, lesen), mountinfo, env.ABLAGO_DATEN_WURZEL || '/data');
 }

@@ -90,18 +90,18 @@ const lebt = (pid: number) => {
 let alt: Record<string, string | undefined>;
 before(() => {
   alt = {
-    d: process.env.DMS_WERKZEUG_DIENST,
-    a: process.env.DMS_WERKZEUG_ARBEIT,
-    s: process.env.DMS_WERKZEUG_SPEICHER_MB,
+    d: process.env.ABLAGO_WERKZEUG_DIENST,
+    a: process.env.ABLAGO_WERKZEUG_ARBEIT,
+    s: process.env.ABLAGO_WERKZEUG_SPEICHER_MB,
     p: process.env.PATH,
   };
 });
 after(async () => {
   for (const s of dienste) await new Promise((r) => s.close(r));
   const setze = (k: string, v: string | undefined) => (v === undefined ? delete process.env[k] : (process.env[k] = v));
-  setze('DMS_WERKZEUG_DIENST', alt.d);
-  setze('DMS_WERKZEUG_ARBEIT', alt.a);
-  setze('DMS_WERKZEUG_SPEICHER_MB', alt.s);
+  setze('ABLAGO_WERKZEUG_DIENST', alt.d);
+  setze('ABLAGO_WERKZEUG_ARBEIT', alt.a);
+  setze('ABLAGO_WERKZEUG_SPEICHER_MB', alt.s);
   setze('PATH', alt.p);
   rmSync(tmp, { recursive: true, force: true });
 });
@@ -109,10 +109,10 @@ after(async () => {
 describe('Grenzen der Dokumentwerkzeuge (#1354)', () => {
   it('Vorgabe 1024 MB, 0 = ohne Speichergrenze, Ungültiges mit Hinweis', () => {
     assert.equal(werkzeugGrenzenAus({}).speicherMb, WERKZEUG_SPEICHER_MB_VORGABE);
-    assert.equal(werkzeugGrenzenAus({ DMS_WERKZEUG_SPEICHER_MB: ' 512 ' }).speicherMb, 512);
-    assert.equal(werkzeugGrenzenAus({ DMS_WERKZEUG_SPEICHER_MB: '0' }).speicherMb, null);
+    assert.equal(werkzeugGrenzenAus({ ABLAGO_WERKZEUG_SPEICHER_MB: ' 512 ' }).speicherMb, 512);
+    assert.equal(werkzeugGrenzenAus({ ABLAGO_WERKZEUG_SPEICHER_MB: '0' }).speicherMb, null);
     for (const roh of ['64', 'viel', '1.5', '100000']) {
-      const g = werkzeugGrenzenAus({ DMS_WERKZEUG_SPEICHER_MB: roh });
+      const g = werkzeugGrenzenAus({ ABLAGO_WERKZEUG_SPEICHER_MB: roh });
       assert.equal(g.speicherMb, WERKZEUG_SPEICHER_MB_VORGABE, roh);
       assert.match(g.fehler ?? '', /ungültig/, roh);
     }
@@ -122,8 +122,8 @@ describe('Grenzen der Dokumentwerkzeuge (#1354)', () => {
 describe('Werkzeugdienst (#1354)', () => {
   let socket: string;
   before(async () => {
-    socket = await dienst('normal', { DMS_WERKZEUG_SPEICHER_MB: '256' });
-    process.env.DMS_WERKZEUG_DIENST = socket;
+    socket = await dienst('normal', { ABLAGO_WERKZEUG_SPEICHER_MB: '256' });
+    process.env.ABLAGO_WERKZEUG_DIENST = socket;
   });
 
   it('execFile: Ausgabe, Fehlerausgabe und Exit-Code wie bei node:child_process', async () => {
@@ -188,11 +188,11 @@ describe('Werkzeugdienst (#1354)', () => {
     const r = await lauf('pdffonts', []);
     assert.ok(r.e, 'dd mit 300 MB scheitert unter 256 MB');
     assert.equal((await lauf('pdfinfo', ['5'])).aus, 'Pages: 5\n', 'nächster Aufruf geht');
-    process.env.DMS_WERKZEUG_DIENST = await dienst('ohne-grenze', { DMS_WERKZEUG_SPEICHER_MB: '0' });
+    process.env.ABLAGO_WERKZEUG_DIENST = await dienst('ohne-grenze', { ABLAGO_WERKZEUG_SPEICHER_MB: '0' });
     try {
       assert.equal((await lauf('pdffonts', [])).e, null, 'ohne Grenze geht es');
     } finally {
-      process.env.DMS_WERKZEUG_DIENST = socket;
+      process.env.ABLAGO_WERKZEUG_DIENST = socket;
     }
   });
 
@@ -200,8 +200,8 @@ describe('Werkzeugdienst (#1354)', () => {
     const r = await lauf('pdftocairo', []);
     assert.equal(r.e?.code, 'EWERKZEUGSPEICHER');
     assert.match(r.e!.message, /pdftocairo: Out of memory – das PDF braucht mehr Arbeitsspeicher/);
-    assert.match(r.e!.message, /DMS_WERKZEUG_SPEICHER_MB/, 'nennt den Schalter');
-    assert.match(r.err, /DMS_WERKZEUG_SPEICHER_MB/, 'auch in der Fehlerausgabe, die viele Aufrufer zeigen');
+    assert.match(r.e!.message, /ABLAGO_WERKZEUG_SPEICHER_MB/, 'nennt den Schalter');
+    assert.match(r.err, /ABLAGO_WERKZEUG_SPEICHER_MB/, 'auch in der Fehlerausgabe, die viele Aufrufer zeigen');
   });
 
   it('Stand: Benutzer und Grenzen, gemessen im Dienst', async () => {
@@ -219,17 +219,17 @@ describe('Werkzeugdienst (#1354)', () => {
     assert.match(abschirmungText(a), /getrennt als Benutzer \d+, je Aufruf höchstens 256 MB Arbeitsspeicher/);
   });
 
-  it('Arbeitsordner: unter DMS_WERKZEUG_ARBEIT, für die Gruppe (2770), je Auftrag ein eigener', async () => {
+  it('Arbeitsordner: unter ABLAGO_WERKZEUG_ARBEIT, für die Gruppe (2770), je Auftrag ein eigener', async () => {
     const arbeit = join(tmp, 'arbeit');
     mkdirSync(arbeit);
-    process.env.DMS_WERKZEUG_ARBEIT = arbeit;
+    process.env.ABLAGO_WERKZEUG_ARBEIT = arbeit;
     try {
       const d = await werkzeugOrdner('dms-probe-');
       assert.match(d, new RegExp(`^${arbeit}/dms-probe-[0-9a-f]{32}$`), 'je Auftrag ein Ordner mit 128 Bit Zufall (#1448)');
       assert.equal(statSync(d).mode & 0o7777, 0o2770);
       assert.notEqual(await werkzeugOrdner('dms-probe-'), d);
     } finally {
-      delete process.env.DMS_WERKZEUG_ARBEIT;
+      delete process.env.ABLAGO_WERKZEUG_ARBEIT;
     }
   });
 });
@@ -278,19 +278,19 @@ describe('Arbeitsordner ohne Symlinks (#1354)', () => {
 
 describe('Ohne Werkzeugdienst: direkt, aber mit Grenzen (#1354)', () => {
   before(() => {
-    delete process.env.DMS_WERKZEUG_DIENST;
+    delete process.env.ABLAGO_WERKZEUG_DIENST;
     process.env.PATH = `${bin}:${alt.p ?? ''}`;
   });
 
   it('Speichergrenze gilt auch direkt; Ergebnis wie gewohnt', async () => {
-    process.env.DMS_WERKZEUG_SPEICHER_MB = '200';
+    process.env.ABLAGO_WERKZEUG_SPEICHER_MB = '200';
     assert.ok((await lauf('pdffonts', [])).e, 'unter 200 MB scheitert dd mit 300 MB');
     assert.equal((await lauf('pdfinfo', ['4', 'w'])).aus, 'Pages: 4\n');
     const a = await werkzeugAbschirmung();
     assert.equal(a.getrennt, false);
     assert.equal(a.speicherMb, 200);
     assert.equal((await lauf('pdftocairo', [])).e?.code, 'EWERKZEUGSPEICHER', 'Speicherfehler auch direkt');
-    process.env.DMS_WERKZEUG_SPEICHER_MB = '0';
+    process.env.ABLAGO_WERKZEUG_SPEICHER_MB = '0';
     assert.equal((await lauf('pdffonts', [])).e, null);
   });
 

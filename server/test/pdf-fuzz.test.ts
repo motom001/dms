@@ -8,8 +8,8 @@
  * - **Zufällig verändert:** Bytes kippen, abschneiden, Bereiche löschen oder doppeln, Zahlen in Querverweisen,
  *   Längen und Verweisen verfälschen, Ströme tauschen, Bruchstücke der PDF-Syntax einstreuen. Ein fester Startwert
  *   macht jeden Lauf wiederholbar; ein Fund nennt Startwert und Fall.
- * - **Umfang:** in der normalen CI `DMS_FUZZ_FAELLE` = 120 Fälle (Vorgabe), nach Zeitplan deutlich mehr
- *   (`.github/workflows/fuzz.yml`). `DMS_FUZZ_SEED` setzt den Startwert; mit `DMS_FUZZ_AUSGABE=<ordner>` landet ein
+ * - **Umfang:** in der normalen CI `ABLAGO_FUZZ_FAELLE` = 120 Fälle (Vorgabe), nach Zeitplan deutlich mehr
+ *   (`.github/workflows/fuzz.yml`). `ABLAGO_FUZZ_SEED` setzt den Startwert; mit `ABLAGO_FUZZ_AUSGABE=<ordner>` landet ein
  *   gefundenes PDF dort (zum Nachstellen und als neues Beispiel für den Korpus).
  *
  * Ohne neue Abhängigkeit (#543): ein kleiner eigener Mutator statt fast-check oder Jazzer.js.
@@ -27,8 +27,8 @@ import { OBJEKTSTROM_MAX } from '../src/pdf/laden';
 import { pdfMitText } from './hilfen';
 
 const KORPUS = new URL('./pdf-korpus/', import.meta.url).pathname;
-const FAELLE = Math.max(1, Number(process.env.DMS_FUZZ_FAELLE) || 120);
-const SEED = Number(process.env.DMS_FUZZ_SEED) || 823;
+const FAELLE = Math.max(1, Number(process.env.ABLAGO_FUZZ_FAELLE) || 120);
+const SEED = Number(process.env.ABLAGO_FUZZ_SEED) || 823;
 /** Höchstens so lange darf ein Vorgang an einem kaputten PDF brauchen (weit unter der Zeitgrenze der Arbeiter). */
 const FALL_MS = 30_000;
 
@@ -198,8 +198,8 @@ async function pruefe(v: Pruefung, pdf: Buffer, wo: string) {
   try {
     await pruefeEinmal(v, pdf, wo);
   } catch (e) {
-    // Fund festhalten: Mit DMS_FUZZ_AUSGABE liegt das PDF danach dort – als neues Beispiel für den Korpus.
-    const aus = process.env.DMS_FUZZ_AUSGABE;
+    // Fund festhalten: Mit ABLAGO_FUZZ_AUSGABE liegt das PDF danach dort – als neues Beispiel für den Korpus.
+    const aus = process.env.ABLAGO_FUZZ_AUSGABE;
     if (aus) {
       mkdirSync(aus, { recursive: true });
       writeFileSync(join(aus, `fund-${wo.replace(/[^A-Za-z0-9]+/g, '-')}.pdf`), pdf);
@@ -236,7 +236,7 @@ async function pruefeEinmal(v: Pruefung, pdf: Buffer, wo: string) {
 
 describe('Tests mit kaputten PDFs (#823)', () => {
   before(() => {
-    richteArbeiterEin({ DMS_ARBEITER: '2' });
+    richteArbeiterEin({ ABLAGO_ARBEITER: '2' });
   });
   after(async () => {
     await beendeArbeiter();

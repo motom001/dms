@@ -68,7 +68,7 @@ export async function verbindeDatenbank(bisher: Bisher) {
       postgres: pgVersion,
       host: db.host,
       datenbank: db.datenbank,
-      verbindungen: `${verbindungsteile.gesamt}${verbindungsZahl.quelle === 'umgebung' ? ' (DMS_DB_VERBINDUNGEN)' : ''}${verbund.mehrere ? ` zusammen: Leiter ${verbindungsteile.leiter}, jeder weitere Prozess ${verbindungsteile.andere}` : ''}`,
+      verbindungen: `${verbindungsteile.gesamt}${verbindungsZahl.quelle === 'umgebung' ? ' (ABLAGO_DB_VERBINDUNGEN)' : ''}${verbund.mehrere ? ` zusammen: Leiter ${verbindungsteile.leiter}, jeder weitere Prozess ${verbindungsteile.andere}` : ''}`,
     });
   const verbindungswarten = new Verbindungswarten(sql, eigeneVerbindungen, verbindungsZahl.quelle, verbindungsteile, {
     sperren,
@@ -79,7 +79,7 @@ export async function verbindeDatenbank(bisher: Bisher) {
   const datenbankpruefung = new Datenbankpruefung(sql);
   // Wo es unter Last hakt (#874): Wartezeit auf eine freie Verbindung, nur während der Lasttest fragt.
   const poolmessung = new Poolmessung(sql, eigeneVerbindungen);
-  // Überlastschutz (#544): mehr als DMS_MAX_ANFRAGEN gleichzeitig (Vorgabe 250) → sofort 503 mit Retry-After.
+  // Überlastschutz (#544): mehr als ABLAGO_MAX_ANFRAGEN gleichzeitig (Vorgabe 250) → sofort 503 mit Retry-After.
   // Mehrere Prozesse (#745): je Prozess – jeder hat seine eigene Ereignisschleife.
   const ueberlastZahl = maxAnfragenAus(env);
   if (ueberlastZahl.fehler && leiter) log.warn(ueberlastZahl.fehler);

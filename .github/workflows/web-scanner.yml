@@ -46,7 +46,7 @@ jobs:
       # Funde im Sicherheits-Reiter (Code scanning, Kategorie web-scanner)
       security-events: write
     env:
-      DMS_URL: http://127.0.0.1:3000
+      ABLAGO_URL: http://127.0.0.1:3000
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -85,8 +85,8 @@ jobs:
         env:
           IMAGE: ${{ steps.image.outputs.ref }}
         run: |
-          docker run -d --name ablago --network host -e HOST=127.0.0.1 -e PORT=3000 "$IMAGE" >/dev/null
-          docker inspect ablago --format 'Image {{.Config.Image}}, Version {{range .Config.Env}}{{println .}}{{end}}' | grep -E '^Image|^DMS_VERSION=' || true
+          docker run -d --name ablago --network host -e ABLAGO_HOST=127.0.0.1 -e PORT=3000 "$IMAGE" >/dev/null
+          docker inspect ablago --format 'Image {{.Config.Image}}, Version {{range .Config.Env}}{{println .}}{{end}}' | grep -E '^Image|^ABLAGO_VERSION=' || true
       - name: Ablago einrichten und anmelden
         run: |
           mkdir -p "$RUNNER_TEMP/zap/bericht"
@@ -96,7 +96,7 @@ jobs:
           done
           [ -n "${code:-}" ] || { echo "::error title=Web-Scanner::Kein Einrichtungscode im Container"; docker logs --tail 60 ablago; exit 1; }
           echo "::add-mask::$code"
-          DMS_EINRICHTUNGSCODE="$code" node .github/web-scanner/vorbereiten.mjs "$RUNNER_TEMP/sitzung" || { docker logs --tail 60 ablago; exit 1; }
+          ABLAGO_EINRICHTUNGSCODE="$code" node .github/web-scanner/vorbereiten.mjs "$RUNNER_TEMP/sitzung" || { docker logs --tail 60 ablago; exit 1; }
           echo "::add-mask::$(cut -d= -f2- "$RUNNER_TEMP/sitzung")"
       # Die Sitzung kommt in die Kopie des Plans (ZAP setzt Umgebungsvariablen in Ersetzungsregeln nicht ein). Die Kopie
       # liegt nur auf diesem Rechner und nie im Anhang; der Container ist danach ohnehin weg.
@@ -105,7 +105,7 @@ jobs:
           node -e '
             const fs = require("node:fs");
             const [plan, sitzung, ziel] = process.argv.slice(1);
-            fs.writeFileSync(ziel, fs.readFileSync(plan, "utf8").replaceAll("${DMS_COOKIE}", fs.readFileSync(sitzung, "utf8").trim()));
+            fs.writeFileSync(ziel, fs.readFileSync(plan, "utf8").replaceAll("${ABLAGO_COOKIE}", fs.readFileSync(sitzung, "utf8").trim()));
           ' .github/web-scanner/plan.yaml "$RUNNER_TEMP/sitzung" "$RUNNER_TEMP/zap/plan.yaml"
           chmod -R a+rwX "$RUNNER_TEMP/zap"
       - name: ZAP bauen
@@ -114,7 +114,7 @@ jobs:
         id: zap
         run: |
           set +e
-          docker run --rm --network host -v "$RUNNER_TEMP/zap:/zap/wrk:rw" -e DMS_URL web-scanner \
+          docker run --rm --network host -v "$RUNNER_TEMP/zap:/zap/wrk:rw" -e ABLAGO_URL web-scanner \
             zap.sh -cmd -autorun /zap/wrk/plan.yaml > "$RUNNER_TEMP/zap.log" 2>&1
           code=$?
           # ZAP schreibt als eigener Benutzer im Container; ohne das kann der Runner den Bericht nicht lesen (dritter Lauf im
@@ -127,7 +127,7 @@ jobs:
       # angemeldet genug gefunden haben (lokal rund 2.700 Adressen, abgemeldet nur 27).
       - name: Angemeldet gescannt?
         run: |
-          status=$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 -H "Cookie: $(cat "$RUNNER_TEMP/sitzung")" "$DMS_URL/api/benutzer")
+          status=$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 -H "Cookie: $(cat "$RUNNER_TEMP/sitzung")" "$ABLAGO_URL/api/benutzer")
           [ "$status" = 200 ] || { echo "::error title=Web-Scanner::Sitzung des Scanners nach dem Lauf ungültig (HTTP $status) – der Scan lief womöglich abgemeldet"; exit 1; }
           gefunden=$(grep -oE 'Job spiderAjax found [0-9,]+ URLs' "$RUNNER_TEMP/zap.log" | grep -oE '[0-9,]+' | tr -d , | tail -1)
           [ "${gefunden:-0}" -ge 500 ] || { echo "::error title=Web-Scanner::Browser-Spider fand nur ${gefunden:-0} Adressen (erwartet mindestens 500) – Anmeldung oder Oberfläche prüfen"; exit 1; }
@@ -157,7 +157,7 @@ jobs:
           node .github/web-scanner/bericht.mjs "$RUNNER_TEMP/zap/bericht/web-scanner.json" --streng > "$RUNNER_TEMP/zahlen.md" || rc=$?
           cat "$RUNNER_TEMP/zahlen.md" | tee -a "$GITHUB_STEP_SUMMARY"
           [ "$rc" = 0 ] || ernst=1
-          if ! curl -fsS --max-time 10 "$DMS_URL/api/gesundheit" >/dev/null; then
+          if ! curl -fsS --max-time 10 "$ABLAGO_URL/api/gesundheit" >/dev/null; then
             echo "::error title=Web-Scanner::Ablago antwortet nach dem Scan nicht mehr"; docker logs --tail 60 ablago; exit 1
           fi
           if [ -z "$CODE" ]; then

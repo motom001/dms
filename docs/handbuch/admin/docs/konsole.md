@@ -23,7 +23,7 @@ Wer Befehle im Container ausführen darf, darf auch `dms` – wie eine Person mi
 
 `dms` handelt als die älteste aktive Person mit „Gesamte Verwaltung“. Mit `--als <email>` wählst du einen anderen.
 
-Technisch legt Ablago beim Start eine Datei `/tmp/dms-konsole.json` mit einem zufälligen Schlüssel an, lesbar nur im Container. Einen anderen Ort legt die Umgebungsvariable `DMS_KONSOLE_DATEI` fest; sie muss dann für Ablago und den Befehl `dms` gleich sein. Den Schlüssel nimmt Ablago nur über die Adresse `127.0.0.1` an – über den veröffentlichten Port oder einen Reverse-Proxy funktioniert er nicht.
+Technisch legt Ablago beim Start eine Datei `/tmp/dms-konsole.json` mit einem zufälligen Schlüssel an, lesbar nur im Container. Einen anderen Ort legt die Umgebungsvariable `ABLAGO_KONSOLE_DATEI` fest; sie muss dann für Ablago und den Befehl `dms` gleich sein. Den Schlüssel nimmt Ablago nur über die Adresse `127.0.0.1` an – über den veröffentlichten Port oder einen Reverse-Proxy funktioniert er nicht.
 
 Der Befehl `dms` funktioniert auch im [Wartungsmodus](wartungsmodus.md). So beendest du ihn mit `dms wartung aus`, auch wenn die Oberfläche gesperrt ist.
 
