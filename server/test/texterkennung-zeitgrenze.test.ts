@@ -57,7 +57,10 @@ describe('Texterkennung: Zeitgrenze je Auftrag (#1550)', () => {
       async () => ({ pdftotext: true, pdftoppm: true }),
     );
     angehalten.push(t);
-    t.zeitgrenze = async () => 150;
+    // Nur der hängende Auftrag bekommt die kurze Grenze: Auf einem ausgelasteten Runner (Windows-CI) braucht auch ein
+    // normaler Auftrag mitunter länger als 150 ms und würde sonst ebenfalls abgebrochen.
+    let erneut = false;
+    t.zeitgrenze = async (d) => (d.name === 'a.pdf' && !erneut ? 150 : 60_000);
     d.dokumente.verbindeTexterkennung(t);
     const typ = await d.mappentypen.legeTypAn({
       name: 'Beleg',
@@ -82,6 +85,7 @@ describe('Texterkennung: Zeitgrenze je Auftrag (#1550)', () => {
     assert.match(fehler?.info ?? '', /^Fehlgeschlagen – Zeitgrenze/);
     assert.equal(await t.zeitgrenzeAbbrueche(), 1);
     assert.equal(await t.zeitgrenzeHaeufung(), 0, 'ein Abbruch ist noch keine Häufung (Hinweis in der Übersicht ab 3)');
+    erneut = true;
     await t.neuStarten([a.id], 'lena@example.org');
     assert.ok(await warte(async () => (await stand(a.id))?.stand === 'fertig'), 'erneut versucht und fertig');
   });
