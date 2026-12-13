@@ -6,7 +6,7 @@ import { moeglicheQuellen, moeglicheZielFelder } from '../../../shared/src/folgt
 import { FRIST_STANDARD } from '../../../shared/src/fristen';
 import { FELDFORMATE, formatName, HEUTE, type Feldformat } from '../../../shared/src/feldformate';
 import { artenFuer, artVon, datumsPaare, ERKENNUNG_HINWEIS_MAX, ERKENNUNGSARTEN, type Erkennungsart } from '../../../shared/src/erkennung';
-import { moeglicheDatumsfelder, moeglicheJahresfelder } from '../../../shared/src/ausdatum';
+import { AUSDATUM_FELDER_MAX, datumFelderVon, moeglicheDatumsfelder, moeglicheJahresfelder } from '../../../shared/src/ausdatum';
 import { moeglicheReihenfolgefelder } from '../../../shared/src/auswahlreihenfolge';
 import { Link } from '../ort';
 import { t } from '../sprache';
@@ -231,31 +231,48 @@ export function AusDatumEditor({
   const z = einzigesZiel(f);
   const jahresfelder = z ? moeglicheJahresfelder(felderVon(z) ?? []) : [];
   const a = f.ausDatum;
+  // Mehrere Datumsfelder (#1730): je eins eine Auswahl, darunter eine leere für ein weiteres („Ist es leer, dann aus“).
+  const liste = datumFelderVon(a);
+  const setzeListe = (neu: string[]) => {
+    const l = neu.filter(Boolean);
+    setze({
+      ausDatum: l.length
+        ? {
+            datumFeld: l.length === 1 ? l[0] : l,
+            zielFeld: a?.zielFeld || (jahresfelder.find((x) => /jahr|year/i.test(x.key)) ?? jahresfelder[0])?.key || '',
+          }
+        : undefined,
+    });
+  };
+  const plaetze =
+    liste.length && liste.length < AUSDATUM_FELDER_MAX && daten.some((x) => !liste.includes(x.key))
+      ? [...liste, '']
+      : liste.length
+        ? liste
+        : [''];
   return (
     <div className="raster folgtaus">
-      <Feld beschriftung={t('mappentypen.editor.aus-datum')} hinweis={t('mappentypen.editor.aus-datum-hilfe')}>
-        <select
-          id={id('ausdatum')}
-          value={a?.datumFeld ?? ''}
-          onChange={(e) =>
-            setze({
-              ausDatum: e.target.value
-                ? {
-                    datumFeld: e.target.value,
-                    zielFeld: a?.zielFeld || (jahresfelder.find((x) => /jahr|year/i.test(x.key)) ?? jahresfelder[0])?.key || '',
-                  }
-                : undefined,
-            })
-          }>
-          <option value="">{t('mappentypen.editor.folgt-aus-nicht')}</option>
-          {daten.map((x) => (
-            <option key={x.key} value={x.key}>
-              {x.label || x.key}
-            </option>
-          ))}
-          {a && !daten.some((x) => x.key === a.datumFeld) && <option value={a.datumFeld}>{a.datumFeld}</option>}
-        </select>
-      </Feld>
+      {plaetze.map((wert, i) => (
+        <Feld
+          key={i}
+          beschriftung={t(i ? 'mappentypen.editor.aus-datum-sonst' : 'mappentypen.editor.aus-datum')}
+          hinweis={i ? undefined : t('mappentypen.editor.aus-datum-hilfe')}>
+          <select
+            id={id(i ? `ausdatum-${i}` : 'ausdatum')}
+            value={wert}
+            onChange={(e) => setzeListe(plaetze.map((x, j) => (j === i ? e.target.value : x)))}>
+            <option value="">{t('mappentypen.editor.folgt-aus-nicht')}</option>
+            {daten
+              .filter((x) => x.key === wert || !liste.includes(x.key))
+              .map((x) => (
+                <option key={x.key} value={x.key}>
+                  {x.label || x.key}
+                </option>
+              ))}
+            {wert && !daten.some((x) => x.key === wert) && <option value={wert}>{wert}</option>}
+          </select>
+        </Feld>
+      ))}
       {a && (
         <Feld
           beschriftung={t('mappentypen.editor.aus-datum-jahr')}

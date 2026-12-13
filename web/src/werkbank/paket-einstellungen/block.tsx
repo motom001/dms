@@ -1,4 +1,5 @@
 import {
+  blockInSprache,
   EINTRAG_ID,
   istKernFeld,
   MEHRFACH_VERWEISE,
@@ -44,7 +45,8 @@ type Abschnitt = Extract<EinstellungBlock, { art: 'abschnitt' }>;
 type Liste = Extract<EinstellungBlock, { art: 'liste' }>;
 
 export function Block({ kern, ...p }: BlockProps & { kern: Kern }) {
-  const { blk } = p;
+  // Texte in der Sprache der Oberfläche (#1815); Schlüssel und Werte bleiben.
+  const blk = blockInSprache(p.blk);
   if (blk.art === 'abschnitt') return <AbschnittBlock {...p} blk={blk} kern={kern} />;
   if (alsMehrfach(blk)) return <MehrfachBlock {...p} blk={blk as Liste} />;
   return <ListenBlock {...p} blk={blk as Liste} />;

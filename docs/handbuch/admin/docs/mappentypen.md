@@ -360,9 +360,10 @@ Manche Verweise ergeben sich aus einem Datum: Ein Kontoauszug vom Juli 2012 geh�
 
 - **Genau eine passende Mappe:** Ablago trägt sie als **Vorschlag** ein – mit „aus „Bis“: Jahr 2012“ und **Zurücknehmen** wie bei anderen Vorschlägen.
 - **Keine passende Mappe:** Ablago bietet „Steuerjahr mit diesen Angaben anlegen“ an. Angelegt wird erst nach dem Klick und der Rückfrage; dann steht die neue Mappe im Feld. Bei mehreren passenden schlägt Ablago keine vor.
-- **Wann:** beim Anlegen aus Post (*Aus Dokument ausfüllen*, auch auf der Seite *Dokument übernehmen*) und immer, wenn sich das Datum ändert – solange das Verweisfeld leer ist oder noch den Vorschlag zeigt. Was du von Hand gewählt hast, bleibt.
+- **Wann:** beim Anlegen aus Post (*Aus Dokument ausfüllen*, auch auf der Seite *Dokument übernehmen*) und immer, wenn sich das Datum ändert – solange das Verweisfeld leer ist, noch den Vorschlag zeigt oder genau die Mappe, die aus dem bisherigen Datum folgt (Ablagos eigener Vorschlag, auch nach dem Speichern). Dann steht der neue Wert als Vorschlag mit **Zurücknehmen** da. Was du von Hand anders gewählt hast, bleibt.
+- **Mehrere Datumsfelder:** Unter **Ist es leer, dann aus** wählst du weitere Datumsfelder; es zählt das erste gefüllte. Bei der Rechnung etwa *Bezahlt am*, sonst *Rechnungsdatum*: Beim Ablegen ist *Bezahlt am* meist leer, das Steuerjahr folgt aus dem Rechnungsdatum. Trägst du später *Bezahlt am* ein und liegt es in einem anderen Jahr, schlägt Ablago das neue Steuerjahr vor. Eine Eingabe in ein späteres Feld ändert nichts, solange ein früheres gefüllt ist.
 - **Nur, was man lesen darf**, und „anlegen“ nur, wer im Ziel-Mappentyp anlegen darf. Beim Speichern füllt Ablago nichts von selbst, auch nicht über die [Schnittstelle](api.md).
-- In [Paketen](pakete.md) heißt die Eigenschaft `ausDatum: { datumFeld: ende, zielFeld: jahr }`.
+- In [Paketen](pakete.md) heißt die Eigenschaft `ausDatum: { datumFeld: ende, zielFeld: jahr }`, mit mehreren Datumsfeldern `ausDatum: { datumFeld: [bezahlt_am, datum], zielFeld: jahr }` (höchstens fünf).
 
 #### Reihenfolge der Auswahl { #reihenfolge-der-auswahl }
 

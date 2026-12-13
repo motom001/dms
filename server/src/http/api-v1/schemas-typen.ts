@@ -10,6 +10,7 @@ import { VORLAGE_MAX } from '../../../../shared/src/zusammengesetzt';
 import { DATUM_GENAUIGKEITEN } from '../../../../shared/src/monatsdatum';
 import { ANZEIGE_BEDINGUNGEN_MAX } from '../../../../shared/src/anzeige';
 import { MERKMALE } from '../../../../shared/src/merkmale';
+import { AUSDATUM_FELDER_MAX } from '../../../../shared/src/ausdatum';
 
 /** Fehler, Prüfergebnis, Felder, Register, Mappentypen und ihre Fassungen. */
 export const SCHEMAS_TYPEN: Record<string, Schema> = {
@@ -126,8 +127,13 @@ export const SCHEMAS_TYPEN: Record<string, Schema> = {
         nullable: true,
         required: ['datumFeld', 'zielFeld'],
         description:
-          'Bei typ=referenz mit genau einem Zieltyp (#1648): aus einem Datumsfeld dieser Mappe ableiten – z. B. Steuerjahr aus „Bis“. datumFeld: Datumsfeld dieser Mappe; zielFeld: Feld des Zieltyps mit dem Jahr (Text oder Zahl wie „2012“, oder ein Datum im selben Jahr). Nur ein Vorschlag in der Oberfläche und bei „Aus Dokument ausfüllen“: genau eine passende Mappe wird vorgeschlagen, sonst „… anlegen“ angeboten. Speichern füllt nichts von selbst.',
-        properties: { datumFeld: { type: 'string' }, zielFeld: { type: 'string' } },
+          'Bei typ=referenz mit genau einem Zieltyp (#1648): aus einem Datumsfeld dieser Mappe ableiten – z. B. Steuerjahr aus „Bis“. datumFeld: Datumsfeld dieser Mappe oder eine Liste von bis zu fünf (#1730, es zählt das erste gefüllte, z. B. [bezahlt_am, datum]); zielFeld: Feld des Zieltyps mit dem Jahr (Text oder Zahl wie „2012“, oder ein Datum im selben Jahr). Nur ein Vorschlag in der Oberfläche und bei „Aus Dokument ausfüllen“: genau eine passende Mappe wird vorgeschlagen, sonst „… anlegen“ angeboten. Speichern füllt nichts von selbst.',
+        properties: {
+          datumFeld: {
+            oneOf: [{ type: 'string' }, { type: 'array', minItems: 1, maxItems: AUSDATUM_FELDER_MAX, items: { type: 'string' } }],
+          },
+          zielFeld: { type: 'string' },
+        },
       },
       auswahlReihenfolge: {
         type: 'object',

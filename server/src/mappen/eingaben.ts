@@ -52,6 +52,7 @@ import { istUuid, type Repo } from '../repo';
 import { t } from '../sprache/sprache';
 import type { ZugriffDienst } from '../zugriff';
 import { keinSchluessel, passwortWert } from './passwortfelder';
+import { datumFelderVon, erstesDatum } from '../../../shared/src/ausdatum';
 import { ausDatumWert } from './ausdatum';
 import { monatsletzter, nurMonat } from '../../../shared/src/monatsdatum';
 
@@ -462,19 +463,31 @@ export class MappenEingaben {
       felder[f.key] = m ? { quelle: quelle.key, wert: m.id, titel: m.titel ?? '', typId: m.typId } : { quelle: quelle.key, wert: null };
     }
     // Aus Datum ableiten (#1648): je Verweisfeld, dessen Datumsfeld in `werte` steht, die passende Mappe oder „anlegen“.
-    for (const f of typ.felder.filter((x) => x.typ === 'referenz' && x.ausDatum && !felder[x.key] && x.ausDatum.datumFeld in werte)) {
-      const quelle = f.ausDatum!.datumFeld;
-      const r = await ausDatumWert({ repo: this.repo, rechte: this.rechtepruefung }, f, werte[quelle], z);
-      felder[f.key] = r?.mappe
-        ? { quelle, wert: r.mappe.id, titel: r.mappe.titel ?? '', typId: r.mappe.typId }
-        : { quelle, wert: null, ...(r?.neu ? { neu: r.neu } : {}) };
+    for (const f of typ.felder.filter((x) => x.typ === 'referenz' && x.ausDatum && !felder[x.key])) {
+      const a = await this.ausDatumFolgen(f, werte, z);
+      if (a) felder[f.key] = a;
     }
     return { felder };
   }
 
   /**
+   * Aus Datum ableiten (#1648) für `folgen`: null, wenn keins der Datumsfelder von `f` in `werte` steht. Mehrere
+   * Datumsfelder (#1730): das erste gefüllte unter denen in `werte`; sind alle leer, das erste davon (kein Datum).
+   */
+  private async ausDatumFolgen(f: Feld, werte: Werte, z?: Zugriff) {
+    const genannt = datumFelderVon(f.ausDatum).filter((k) => k in werte);
+    if (!genannt.length) return null;
+    const quelle = erstesDatum({ datumFeld: genannt }, werte)?.feld ?? genannt[0];
+    const r = await ausDatumWert({ repo: this.repo, rechte: this.rechtepruefung }, f, werte[quelle], z);
+    return r?.mappe
+      ? { quelle, wert: r.mappe.id, titel: r.mappe.titel ?? '', typId: r.mappe.typId }
+      : { quelle, wert: null, ...(r?.neu ? { neu: r.neu } : {}) };
+  }
+
+  /**
    * Aus Datum ableiten (#1648) beim Ausfüllen aus Dokumenten: Hat die Erkennung das Datum vorgeschlagen, kommt für das
-   * Verweisfeld ein Vorschlag dazu (wenn es selbst keinen hat) – die passende Mappe, sonst „… anlegen“ (`neu`).
+   * Verweisfeld ein Vorschlag dazu (wenn es selbst keinen hat) – die passende Mappe, sonst „… anlegen“ (`neu`). Bei
+   * mehreren Datumsfeldern (#1730) zählt das erste mit einem Vorschlag.
    */
   async ausDatumVorschlaege(
     typ: Mappentyp,
@@ -483,12 +496,13 @@ export class MappenEingaben {
     z?: Zugriff,
   ): Promise<void> {
     for (const f of typ.felder.filter((x) => x.typ === 'referenz' && x.ausDatum && !x.ausgeblendet && erlaubt(x))) {
-      const vd = v.vorschlaege[f.ausDatum!.datumFeld];
-      if (v.vorschlaege[f.key] || !vd) continue;
+      const quelle = datumFelderVon(f.ausDatum).find((k) => v.vorschlaege[k]);
+      const vd = quelle ? v.vorschlaege[quelle] : undefined;
+      if (v.vorschlaege[f.key] || !quelle || !vd) continue;
       const r = await ausDatumWert({ repo: this.repo, rechte: this.rechtepruefung }, f, vd.wert, z);
       if (!r) continue;
-      const d = typ.felder.find((x) => x.key === f.ausDatum!.datumFeld);
-      const fundstelle = t('meldungen.dienst.aus-datum', { feld: d?.label || f.ausDatum!.datumFeld, jahr: r.jahr });
+      const d = typ.felder.find((x) => x.key === quelle);
+      const fundstelle = t('meldungen.dienst.aus-datum', { feld: d?.label || quelle, jahr: r.jahr });
       if (r.mappe) {
         v.vorschlaege[f.key] = { wert: f.mehrfach ? [r.mappe.id] : r.mappe.id, sicherheit: vd.sicherheit, fundstelle };
         v.bezuege[r.mappe.id] = { titel: r.mappe.titel ?? '', typId: r.mappe.typId };

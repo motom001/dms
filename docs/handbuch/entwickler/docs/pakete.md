@@ -419,6 +419,32 @@ code:
   ```
 - **Typen:** `text`, `mehrzeilig`, `zahl` (`min`/`max`), `janein`, `datum`, `auswahl` und `mehrfachauswahl` (`optionen`), `geheim`, Verweise `mappentyp`, `feld` (mit `mappentyp:`), `benutzer`, `rolle`, `sicht`, und seit Ablago 0.124.0 `adresse` – die Dienst-Adresse, zu der allein das Paket ins Netz darf (ohne `standard`, höchstens mit `beispiel`; siehe [Pakete mit Code](pakete-code.md#im-manifest)).
 - **Mehrfachauswahl für Verweise** (ab Ablago 0.179.0, #658): `mehrfach: true` an `mappentyp`, `benutzer`, `rolle` oder `sicht` zeigt das Feld wie ein Verweisfeld mit Mehrfachauswahl (suchen, Auswahl unter dem Feld, „Entfernen“); der Wert ist eine Liste von Ids. `schliesst_aus: <schlüssel>` nennt ein zweites Feld desselben Verweistyps im Abschnitt: Was in dem einen gewählt ist, bietet Ablago im anderen nicht an, und der Server lehnt dieselbe Id in beiden ab (z. B. „Nur diese Mappentypen“ ↔ „Diese Mappentypen ausschließen“). Eine **Liste mit genau einem Verweisfeld** (z. B. `liste: typen` mit `eintrag: Mappentyp`) zeigt Ablago ebenfalls so, ohne dass das Paket sich ändern muss – gespeichert bleibt die Liste. Macht ein Update aus so einer Liste ein Feld mit `mehrfach: true` unter demselben Schlüssel, übernimmt Ablago die gewählten Ids.
+- **Mehrere Sprachen** (#1815): Abschnitte, Listen, Felder und Aktionen dürfen `beschriftungen` je Sprache mitbringen, aufgebaut wie bei den [Angeboten](pakete-code.md#angebote). Ablago zeigt die Texte, die zur Sprache der Oberfläche passen; fehlt eine Sprache oder ein Text, gilt der Text wie bisher.
+  ```yaml
+  - abschnitt: Archivfassung anlegen für …
+    beschriftungen: { en: { abschnitt: Create an archive copy for … } }
+    felder:
+      - schluessel: text_pdf
+        name: PDFs mit Text
+        typ: janein
+        hilfe: z. B. Online-Rechnungen, Kontoauszüge
+        beschriftungen: { en: { name: PDFs with text, hilfe: "e.g. online invoices, bank statements" } }
+      - schluessel: art
+        name: Art
+        typ: auswahl
+        optionen: [strom, gas]
+        beschriftungen:
+          de: { optionen: { strom: Strom, gas: Gas } }
+          en: { name: Kind, optionen: { strom: Electricity, gas: Gas } }
+  ```
+  | bei | Texte unter `beschriftungen.<sprache>` |
+  |---|---|
+  | Abschnitt | `abschnitt`, `hilfe` |
+  | Liste | `name`, `eintrag`, `hilfe` |
+  | Feld | `name`, `hilfe`, `meldung`, `optionen` (fester Wert → Text), `vorschlaege` (Wert → Text, z. B. `"300": normal – recommended`) |
+  | Aktion | `name`, `hilfe` |
+
+  Gespeichert wird bei Optionen immer der **feste Wert** aus `optionen` – die Sprache ändert nie, was das Paket bekommt. Die Beschriftung einer Option ist die der Sprache, sonst die deutsche (`de.optionen`), sonst der feste Wert selbst. Sprachen wie bei Mappentypen (`en`, `tr`, `pt-BR`; höchstens 30), Texte bis 500 Zeichen; `optionen` und `vorschlaege` nennen nur Werte, die das Feld hat. Ältere Ablago-Versionen ignorieren `beschriftungen` und zeigen den Text wie bisher.
 - **Pflicht:** `pflicht: true` verlangt einen Wert – im Formular und beim Speichern. Markiert wird das Gegenteil: Felder ohne `pflicht` zeigt Ablago mit „(optional)“ hinter dem Namen (nicht bei `janein`, ein Haken ist immer an oder aus); Pflichtfelder bekommen kein Sternchen.
 - **Werte**, wie das Paket sie bekommt: Abschnittsfelder unter ihrer Kennung, Listen als Liste von Objekten (mit `_id` je Eintrag). Verweise sind Ids (bei `feld`: `{ typ, feld }`), Geheimnisse im Klartext – nur für das eigene Paket.
 - Zu `code` gehören außerdem `sprache`, `quelle`, `ereignisse`, `rechte` und `netz` (siehe [Pakete mit Code](pakete-code.md#im-manifest)); das Beispiel oben zeigt nur Einstellungen und Aktionen.

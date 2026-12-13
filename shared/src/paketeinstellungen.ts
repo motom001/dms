@@ -1,5 +1,15 @@
 import { t } from './texte';
 import { SCHLUESSEL } from './kennungen';
+import {
+  inSprache,
+  liesEinstellungBeschriftungen,
+  optionInSprache,
+  vorschlagInSprache,
+  type AktionBeschriftung,
+  type BlockBeschriftung,
+  type FeldBeschriftung,
+  type JeSprache,
+} from './paketeinstellungen-beschriftungen';
 /**
  * Einstellungen von Paketen (#197): Das Paket beschreibt sie im Manifest (code.einstellungen,
  * code.aktionen; Format: motom001/dms-registry), das DMS baut daraus ein Formular, prüft und speichert.
@@ -76,6 +86,8 @@ export interface EinstellungFeld {
   laengeMax?: number;
   muster?: string;
   meldung?: string;
+  /** Texte in anderen Sprachen (#1815): Name, Hilfe, Meldung, Optionen und Vorschläge je fester Wert. */
+  beschriftungen?: JeSprache<FeldBeschriftung>;
 }
 
 /** Meldung, wenn ein Text nicht zu den Prüfregeln passt (#996) – dieselbe im Formular und auf dem Server. */
@@ -143,13 +155,23 @@ export function pruefeAdresse(v: string): string | null {
 /** Die Einstellungen vom Typ adresse (Abschnitte). */
 export const adressfelder = (b: Einstellungsbeschreibung) => abschnittsfelder(b).filter((f) => f.typ === 'adresse');
 export type EinstellungBlock =
-  | { art: 'abschnitt'; titel: string; hilfe?: string; felder: EinstellungFeld[] }
-  | { art: 'liste'; schluessel: string; name: string; eintrag: string; hilfe?: string; sortierbar: boolean; felder: EinstellungFeld[] };
+  | { art: 'abschnitt'; titel: string; hilfe?: string; felder: EinstellungFeld[]; beschriftungen?: JeSprache<BlockBeschriftung> }
+  | {
+      art: 'liste';
+      schluessel: string;
+      name: string;
+      eintrag: string;
+      hilfe?: string;
+      sortierbar: boolean;
+      felder: EinstellungFeld[];
+      beschriftungen?: JeSprache<BlockBeschriftung>;
+    };
 export interface PaketAktion {
   schluessel: string;
   name: string;
   hilfe?: string;
   bestaetigen?: boolean;
+  beschriftungen?: JeSprache<AktionBeschriftung>;
 }
 export interface Einstellungsbeschreibung {
   bloecke: EinstellungBlock[];
@@ -211,7 +233,12 @@ function liesFeld(f: unknown, wo: string, fehler: string[]): EinstellungFeld | n
   pruefeFeldArt(f, typ, bei, fehler);
   const vorschlaege = liesVorschlaege(f, typ, bei, fehler);
   pruefeFeldRegeln(f, typ, bei, fehler);
-  return feldAus(f, typ, vorschlaege);
+  const feld = feldAus(f, typ, vorschlaege);
+  const beschriftungen = liesEinstellungBeschriftungen(f.beschriftungen, 'feld', bei, fehler, {
+    optionen: feld.optionen,
+    vorschlaege: feld.vorschlaege?.map((x) => String(x.wert)),
+  });
+  return beschriftungen ? { ...feld, beschriftungen: beschriftungen as JeSprache<FeldBeschriftung> } : feld;
 }
 
 /** Auswahl braucht Optionen; Geheimnis und Dienst-Adresse haben keine Vorgabe. */
@@ -335,6 +362,12 @@ const feldText = (f: Record<string, unknown>, typ: EinstellungTyp): Partial<Eins
     : {}),
 });
 
+/** `beschriftungen` je Sprache (#1815) zum Einmischen: `{ beschriftungen }` oder nichts. */
+function mitBeschriftungen(roh: unknown, art: 'abschnitt' | 'liste' | 'aktion', wo: string, fehler: string[]) {
+  const beschriftungen = liesEinstellungBeschriftungen(roh, art, wo, fehler);
+  return beschriftungen ? { beschriftungen } : {};
+}
+
 /** Abschnitte und Listen aus `code.einstellungen`; Schlüssel je Ebene nur einmal. */
 function liesBloecke(einstellungen: unknown, fehler: string[]): EinstellungBlock[] {
   const bloecke: EinstellungBlock[] = [];
@@ -363,10 +396,17 @@ function liesBloecke(einstellungen: unknown, fehler: string[]): EinstellungBlock
         ...(b.hilfe ? { hilfe: str(b.hilfe) } : {}),
         sortierbar: b.sortierbar === true,
         felder,
+        ...mitBeschriftungen(b.beschriftungen, 'liste', `einstellungen[${i + 1}]`, fehler),
       });
     } else {
       for (const f of felder) einmal(f.schluessel, oben, 'einstellungen', fehler);
-      bloecke.push({ art: 'abschnitt', titel: str(b.abschnitt), ...(b.hilfe ? { hilfe: str(b.hilfe) } : {}), felder });
+      bloecke.push({
+        art: 'abschnitt',
+        titel: str(b.abschnitt),
+        ...(b.hilfe ? { hilfe: str(b.hilfe) } : {}),
+        felder,
+        ...mitBeschriftungen(b.beschriftungen, 'abschnitt', `einstellungen[${i + 1}]`, fehler),
+      });
     }
   }
   return bloecke;
@@ -410,10 +450,51 @@ function liesAktionen(roh: unknown, fehler: string[]): PaketAktion[] {
       name: str(a.name) || str(a.schluessel),
       ...(a.hilfe ? { hilfe: str(a.hilfe) } : {}),
       ...(a.bestaetigen === true ? { bestaetigen: true } : {}),
+      ...mitBeschriftungen(a.beschriftungen, 'aktion', `aktionen/${str(a.schluessel)}`, fehler),
     });
   }
   return aktionen;
 }
+
+/** Name eines Felds in der Sprache (#1815). */
+export const feldName = (f: Pick<EinstellungFeld, 'name' | 'beschriftungen'>, spr?: string) =>
+  inSprache(f.name, f.beschriftungen, 'name', spr);
+/** Beschriftung einer Option (#1815): gespeichert bleibt der feste Wert. */
+export const optionName = (f: Pick<EinstellungFeld, 'beschriftungen'>, wert: string, spr?: string) =>
+  optionInSprache(f.beschriftungen, wert, spr);
+
+/** Ein Feld mit den Texten in der Sprache (#1815); Optionen beschriftet {@link optionName}, die Werte bleiben. */
+export function feldInSprache(f: EinstellungFeld, spr?: string): EinstellungFeld {
+  const b = f.beschriftungen;
+  if (!b) return f;
+  return {
+    ...f,
+    name: inSprache(f.name, b, 'name', spr),
+    ...(f.hilfe ? { hilfe: inSprache(f.hilfe, b, 'hilfe', spr) } : {}),
+    ...(f.meldung ? { meldung: inSprache(f.meldung, b, 'meldung', spr) } : {}),
+    ...(f.vorschlaege ? { vorschlaege: f.vorschlaege.map((x) => ({ ...x, name: vorschlagInSprache(b, x.wert, x.name, spr) })) } : {}),
+  };
+}
+
+/** Ein Abschnitt oder eine Liste mit allen Texten in der Sprache (#1815). */
+export function blockInSprache(blk: EinstellungBlock, spr?: string): EinstellungBlock {
+  const b = blk.beschriftungen;
+  const felder = blk.felder.map((f) => feldInSprache(f, spr));
+  const hilfe = blk.hilfe ? { hilfe: inSprache(blk.hilfe, b, 'hilfe', spr) } : {};
+  return blk.art === 'abschnitt'
+    ? { ...blk, ...hilfe, titel: blk.titel && inSprache(blk.titel, b, 'abschnitt', spr), felder }
+    : { ...blk, ...hilfe, name: inSprache(blk.name, b, 'name', spr), eintrag: inSprache(blk.eintrag, b, 'eintrag', spr), felder };
+}
+
+/** Die ganze Beschreibung in der Sprache (#1815) – für Formular und Übersicht; Schlüssel und Werte bleiben. */
+export const beschreibungInSprache = (x: Einstellungsbeschreibung, spr?: string): Einstellungsbeschreibung => ({
+  bloecke: x.bloecke.map((blk) => blockInSprache(blk, spr)),
+  aktionen: x.aktionen.map((a) => ({
+    ...a,
+    name: inSprache(a.name, a.beschriftungen, 'name', spr),
+    ...(a.hilfe ? { hilfe: inSprache(a.hilfe, a.beschriftungen, 'hilfe', spr) } : {}),
+  })),
+});
 
 /** Alle Felder der obersten Ebene (Abschnitte) und die Listen. */
 export const abschnittsfelder = (b: Einstellungsbeschreibung) => b.bloecke.flatMap((x) => (x.art === 'abschnitt' ? x.felder : []));
@@ -484,8 +565,9 @@ export function einstellungsAenderung(
   alt: Einstellungsbeschreibung | null,
   neu: Einstellungsbeschreibung | null,
 ): { neu: string[]; weg: string[] } {
-  const namen = (b: Einstellungsbeschreibung | null) =>
-    new Map(
+  const namen = (roh: Einstellungsbeschreibung | null) => {
+    const b = roh && beschreibungInSprache(roh);
+    return new Map(
       b
         ? [
             ...abschnittsfelder(b).map((f) => [f.schluessel, f.name] as const),
@@ -496,6 +578,7 @@ export function einstellungsAenderung(
           ]
         : [],
     );
+  };
   const a = namen(alt),
     n = namen(neu);
   return { neu: [...n].filter(([k]) => !a.has(k)).map(([, v]) => v), weg: [...a].filter(([k]) => !n.has(k)).map(([, v]) => v) };
@@ -504,7 +587,8 @@ export function einstellungsAenderung(
 const leer = (v: unknown) => v === undefined || v === null || v === '' || (Array.isArray(v) && !v.length);
 
 /** Pflichtfelder ohne Wert (lesbar); Geheimnisse zählen als gesetzt, wenn ein verschlüsselter Wert da ist. */
-export function fehlendePflicht(b: Einstellungsbeschreibung, werte: Record<string, unknown>): string[] {
+export function fehlendePflicht(roh: Einstellungsbeschreibung, werte: Record<string, unknown>): string[] {
+  const b = beschreibungInSprache(roh);
   const erg: string[] = [];
   for (const f of abschnittsfelder(b)) if (f.pflicht && leer(werte[f.schluessel])) erg.push(f.name);
   for (const l of listen(b)) {
@@ -531,10 +615,12 @@ export interface Verweisquelle {
  * Fehler je Feld: „schluessel“ bzw. „liste.<nr>.schluessel“ (nr ab 1).
  */
 export function pruefeWerte(
-  b: Einstellungsbeschreibung,
+  roh: Einstellungsbeschreibung,
   eingabe: unknown,
   q: Verweisquelle,
 ): { werte: Record<string, unknown>; fehler: Record<string, string> } {
+  // Meldungen in der Sprache der Person (#1815); Schlüssel und feste Werte bleiben.
+  const b = beschreibungInSprache(roh);
   const e = istObjekt(eingabe) ? eingabe : {};
   const fehler: Record<string, string> = {};
   const werte: Record<string, unknown> = {};
@@ -552,7 +638,7 @@ function pruefeAusschluss(b: Einstellungsbeschreibung, werte: Record<string, unk
     const g = f.schliesstAus ? abschnittsfelder(b).find((x) => x.schluessel === f.schliesstAus) : undefined;
     if (!g || fehler[f.schluessel]) continue;
     if (ids(werte[f.schluessel]).some((x) => ids(werte[g.schluessel]).includes(x)))
-      fehler[f.schluessel] = t('gemeinsam.paketeinstellungen.steht-auch-in-beides', { name: g.name });
+      fehler[f.schluessel] = t('gemeinsam.paketeinstellungen.steht-auch-in-beides', { name: feldName(g) });
   }
 }
 

@@ -422,6 +422,32 @@ code:
       - { wert: 400, name: "hoch – kleine Schrift, dauert länger" }
   ```
 - **Multiple choice for links** (from Ablago 0.179.0, #658): `mehrfach: true` on `mappentyp`, `benutzer`, `rolle` or `sicht` shows the field like a link field with multiple choice (search, selection below the field, "Remove"); the value is a list of ids. `schliesst_aus: <key>` names a second field of the same link type in the section: what is chosen in one, Ablago doesn't offer in the other, and the server rejects the same id in both (e.g. "Only these folder types" ↔ "Exclude these folder types"). Ablago also shows a **list with exactly one link field** (e.g. `liste: typen` with `eintrag: Mappentyp`) like this, without the package having to change – the list is still what is stored. If an update turns such a list into a field with `mehrfach: true` under the same key, Ablago takes over the chosen ids.
+- **Several languages** (#1815): sections, lists, fields and actions may bring `beschriftungen` per language, structured like the [offers](pakete-code.md#angebote). Ablago shows the texts that match the interface language; if a language or a text is missing, the text from before applies.
+  ```yaml
+  - abschnitt: Archivfassung anlegen für …
+    beschriftungen: { en: { abschnitt: Create an archive copy for … } }
+    felder:
+      - schluessel: text_pdf
+        name: PDFs mit Text
+        typ: janein
+        hilfe: z. B. Online-Rechnungen, Kontoauszüge
+        beschriftungen: { en: { name: PDFs with text, hilfe: "e.g. online invoices, bank statements" } }
+      - schluessel: art
+        name: Art
+        typ: auswahl
+        optionen: [strom, gas]
+        beschriftungen:
+          de: { optionen: { strom: Strom, gas: Gas } }
+          en: { name: Kind, optionen: { strom: Electricity, gas: Gas } }
+  ```
+  | on | Texts under `beschriftungen.<language>` |
+  |---|---|
+  | Section | `abschnitt`, `hilfe` |
+  | List | `name`, `eintrag`, `hilfe` |
+  | Field | `name`, `hilfe`, `meldung`, `optionen` (fixed value → text), `vorschlaege` (value → text, e.g. `"300": normal – recommended`) |
+  | Action | `name`, `hilfe` |
+
+  For options, the **fixed value** from `optionen` is always what is stored – the language never changes what the package receives. An option's label is the one for the language, otherwise the German one (`de.optionen`), otherwise the fixed value itself. Languages as for folder types (`en`, `tr`, `pt-BR`; at most 30), texts up to 500 characters; `optionen` and `vorschlaege` only name values the field has. Older Ablago versions ignore `beschriftungen` and show the text as before.
 - **Required:** `pflicht: true` requires a value – in the form and when saving. It is the opposite that is marked: fields without `pflicht` are shown with “(optional)” after the name (not for `janein` – a checkbox is always on or off); required fields get no asterisk.
 - **Values** as the package gets them: section fields under their key, lists as a list of objects (with `_id` per entry). Links are ids (with `feld`: `{ typ, feld }`), secrets in plain text – only for the package itself.
 - `code` also includes `sprache`, `quelle`, `ereignisse`, `rechte` and `netz` (see [Packages with code](pakete-code.md#im-manifest)); the example above only shows settings and actions.
