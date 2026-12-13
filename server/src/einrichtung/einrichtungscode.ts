@@ -18,8 +18,22 @@ import { t } from '../sprache/sprache';
  * vertrauenswürdig. Der Code ließe sich dort nur über Protokoll oder Kommandozeile finden. Durchgesetzt wird das
  * (#1359): Ohne Code geht die Einrichtung nur aus dem Heimnetz (dieselbe Prüfung wie beim Notfallzugang, mit
  * ABLAGO_TRUST_PROXY); Anfragen von außen bekommen 403 mit Hinweis.
+ *
+ * Vorgabe für Docker und NAS (#1965): aus dem Heimnetz kein Code, von außerhalb weiterhin Pflicht – dieselbe Prüfung
+ * mit ABLAGO_TRUST_PROXY. Der Code wird trotzdem erzeugt und ins Protokoll geschrieben, für die Einrichtung von unterwegs.
+ * Mit ABLAGO_EINRICHTUNGSCODE=immer verlangt Ablago ihn wie früher auch im Heimnetz (etwa in einem geteilten Netz).
  */
 export const CODE_DATEI = 'EINRICHTUNGSCODE';
+/**
+ * Wann der Code verlangt wird (#1965): `heimnetz` (Vorgabe) nur von außerhalb, `immer` auch im Heimnetz,
+ * `aus` nie – dann geht die Einrichtung nur aus dem Heimnetz (#1359).
+ */
+export type CodeArt = 'heimnetz' | 'immer' | 'aus';
+/** ABLAGO_EINRICHTUNGSCODE lesen: `aus` und `immer` wörtlich, alles andere (auch leer) ist die Vorgabe `heimnetz`. */
+export const codeArtAus = (wert: string | undefined): CodeArt => {
+  const w = wert?.trim().toLowerCase();
+  return w === 'aus' || w === 'immer' ? w : 'heimnetz';
+};
 /** Ohne leicht verwechselbare Zeichen (0/O, 1/I/L). */
 const ZEICHEN = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 const MAX_FEHLVERSUCHE = 10;
@@ -58,17 +72,21 @@ export class Einrichtungscode {
   constructor(
     readonly ordner: string,
     private jetzt: () => number = Date.now,
-    readonly abgeschaltet = false,
+    readonly art: CodeArt = 'immer',
   ) {}
+  /** Ganz ohne Code (ABLAGO_EINRICHTUNGSCODE=aus): nur aus dem Heimnetz. */
+  get abgeschaltet() {
+    return this.art === 'aus';
+  }
   get datei() {
     return join(this.ordner, CODE_DATEI);
   }
   get aktiv() {
     return this.code !== null;
   }
-  /** Verlangt der Assistent einen Code? */
-  get noetig() {
-    return !this.abgeschaltet;
+  /** Verlangt der Assistent von dieser Herkunft einen Code (#1965)? */
+  noetigFuer(heimnetz: boolean) {
+    return this.art === 'immer' || (this.art === 'heimnetz' && !heimnetz);
   }
 
   /** Vorhandenen Code übernehmen (bleibt über Neustarts gleich) oder neu erzeugen; ins Protokoll schreiben. */
@@ -90,10 +108,12 @@ export class Einrichtungscode {
       if (this.code !== alt) await writeFile(this.datei, `${this.code}\n`, { mode: 0o600 });
     }
     const zeile = '='.repeat(64);
+    const wann =
+      this.art === 'heimnetz'
+        ? '  Aus dem Heimnetz geht die Einrichtung ohne Code;\n  nur von außerhalb fragt Ablago danach.'
+        : '  Öffne Ablago im Browser und gib den Code dort ein.';
     // Bewusst als eigene, auffällige Zeilen: so findet man den Code im Protokoll des Containers.
-    console.log(
-      `\n${zeile}\n  Einrichtungscode für Ablago:  ${this.code}\n  Öffne Ablago im Browser und gib den Code dort ein.\n  (Steht auch in der Datei ${this.datei})\n${zeile}\n`,
-    );
+    console.log(`\n${zeile}\n  Einrichtungscode für Ablago:  ${this.code}\n${wann}\n  (Steht auch in der Datei ${this.datei})\n${zeile}\n`);
     log.warn('Ablago ist noch nicht eingerichtet – Einrichtungscode siehe oben bzw. in der Datei', { datei: this.datei });
     return this.code;
   }
@@ -116,6 +136,7 @@ export class Einrichtungscode {
   stimmt(roh: unknown): boolean {
     const { eingabe, heimnetz } = angabe(roh);
     if (this.abgeschaltet) return heimnetz;
+    if (this.art === 'heimnetz' && heimnetz && !!this.code) return true;
     return (
       !!this.code &&
       typeof eingabe === 'string' &&
@@ -130,6 +151,7 @@ export class Einrichtungscode {
     const { eingabe, heimnetz } = angabe(roh);
     if (this.abgeschaltet) return this.nurHeimnetz(heimnetz);
     if (!this.code) throw new Fachfehler(409, t('meldungen.einrichtungscode.die-einrichtung-ist-bereits'));
+    if (!this.noetigFuer(heimnetz)) return;
     if (this.gesperrtBis > this.jetzt()) throw new Fachfehler(429, t('meldungen.einrichtungscode.zu-viele-falsche-einrichtungscodes'));
     const ok = typeof eingabe === 'string' && norm(eingabe).length === 12 && timingSafeEqual(hash(eingabe), hash(this.code));
     if (!ok) {
@@ -168,6 +190,7 @@ export class Einrichtungscode {
     const { eingabe, heimnetz } = angabe(roh);
     if (this.abgeschaltet) return this.nurHeimnetz(heimnetz);
     if (!this.code) throw new Fachfehler(409, t('meldungen.einrichtungscode.die-einrichtung-ist-bereits'));
+    if (!this.noetigFuer(heimnetz)) return;
     const { anzahl } = await this.zustand.zaehle(FEHLER, 'code', SPERRE_MS);
     if (anzahl > MAX_FEHLVERSUCHE) {
       await this.zustand.erhoehe(FEHLER, 'code', -1);

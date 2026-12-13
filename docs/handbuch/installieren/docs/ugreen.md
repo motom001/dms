@@ -39,7 +39,7 @@ In der App **Dateien** im Ordner `docker` (legt die Docker-App an) einen Ordner 
 ## 4. Einrichten
 
 1. Im Browser `http://<NAS>:8080` öffnen.
-2. Den **Einrichtungscode** zeigt **Docker → Container → `dms-app-1` → Protokoll**, oder du öffnest die Datei `docker/dms/geheim/EINRICHTUNGSCODE` in der App **Dateien**.
+2. Den **Einrichtungscode** zeigt **Docker → Container → `dms-app-1` → Protokoll**, oder du öffnest die Datei `docker/dms/geheim/EINRICHTUNGSCODE` in der App **Dateien**. Aus dem Heimnetz fragt der Assistent nicht danach, nur von außerhalb.
 3. Die Datenbank fragt der Assistent nicht ab, sie ist schon angebunden.
 
 --8<-- "assistent-weiter.md"

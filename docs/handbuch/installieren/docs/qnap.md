@@ -34,7 +34,7 @@ In der **File Station** im Ordner `Container` einen Ordner `dms` anlegen. Darin 
 ## 4. Einrichten
 
 1. Im Browser `http://<NAS>:8080` öffnen.
-2. Den **Einrichtungscode** zeigt **Container Station → Container → `dms-app-1` → Protokolle**. Er steht auch in der Datei `Container/dms/geheim/EINRICHTUNGSCODE`.
+2. Den **Einrichtungscode** zeigt **Container Station → Container → `dms-app-1` → Protokolle**. Er steht auch in der Datei `Container/dms/geheim/EINRICHTUNGSCODE`. Aus dem Heimnetz fragt der Assistent nicht danach, nur von außerhalb.
 3. Die Datenbank fragt der Assistent nicht ab, sie ist schon angebunden.
 
 --8<-- "assistent-weiter.md"

@@ -61,7 +61,7 @@ Möchtest du PostgreSQL getrennt von Ablago betreiben, damit es Sicherheits-Upda
 3. Beim Stack auf **Edit Stack → Compose File** und den Inhalt der Vorlage [`deploy/unraid/docker-compose.yml`](https://github.com/motom001/dms/blob/main/deploy/unraid/docker-compose.yml) einfügen.
 4. **Passwort eintragen:** In der Zeile `x-passwort:` ersetzt du `HIER-EIN-LANGES-PASSWORT-EINTRAGEN` durch ein langes Passwort aus Buchstaben und Zahlen. Die Datenbank übernimmt es nur beim allerersten Start.
 5. **Save Changes**, dann **Compose Up**. Die Ordner unter `/mnt/user/appdata/dms/` legt Unraid dabei selbst an; `eingang` ist dort schon als Eingangsordner eingebunden.
-6. Im Browser `http://<Unraid>:8080` öffnen. Den **Einrichtungscode** zeigt das Protokoll des Containers `dms-app-1` (**Docker** → Symbol des Containers → **Logs**). Er steht auch in `appdata/dms/geheim/EINRICHTUNGSCODE`. Die Datenbank fragt der Assistent nicht ab.
+6. Im Browser `http://<Unraid>:8080` öffnen. Den **Einrichtungscode** zeigt das Protokoll des Containers `dms-app-1` (**Docker** → Symbol des Containers → **Logs**). Er steht auch in `appdata/dms/geheim/EINRICHTUNGSCODE`. Aus dem Heimnetz fragt der Assistent nicht danach, nur von außerhalb. Die Datenbank fragt der Assistent nicht ab.
 
 ## Updates und Sicherung
 

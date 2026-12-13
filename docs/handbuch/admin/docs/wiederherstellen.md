@@ -21,13 +21,13 @@ Du brauchst: die Sicherungsdatei (`.dms-sicherung`) und das [Notfallblatt](versc
 1. Auf dem neuen NAS den Ordner für Ablago anlegen, darin `postgres`, `files`, `geheim` und `sicherung` (siehe [Installation](installation.md)).
 2. Ablago neu installieren, wie unter [Wie komme ich an ein DMS?](https://help.ablago.app/installieren/aktuell/) beschrieben – empfohlen mit zwei Containern (z. B. die [Compose-Vorlage](https://github.com/motom001/dms/blob/main/deploy/nas/docker-compose.yml) mit einer `.env` mit neuem `DB_PASSWORD`), oder mit [dms-komplett](https://help.ablago.app/installieren/aktuell/komplett/) ohne Passwort.
 3. Die Sicherungsdatei (und, falls vorhanden, die `.json` daneben) in den Ordner `sicherung` kopieren.
-4. Das Projekt starten und Ablago im Browser öffnen. Der [Einrichtungsassistent](installation.md#der-einrichtungsassistent) fragt nach dem **Einrichtungscode** und – falls nötig – nach der Datenbank. Dann **Aus einer Sicherung wiederherstellen** wählen; einen „Wegwerf-Admin“ brauchst du nicht.
+4. Das Projekt starten und Ablago im Browser öffnen. Der [Einrichtungsassistent](installation.md#der-einrichtungsassistent) fragt – falls nötig – nach der Datenbank, von außerhalb des Heimnetzes auch nach dem **Einrichtungscode**. Dann **Aus einer Sicherung wiederherstellen** wählen; einen „Wegwerf-Admin“ brauchst du nicht.
 5. Die Sicherung auswählen. Der **Abgleich** zeigt, mit welcher Version sie entstand und was heute läuft (Ablago, Datenbank-Stand, PostgreSQL, Architektur, Ablage-Id). Gehört die Sicherung zu einem anderen Mandanten, übernimmt Ablago dessen Id.
 6. Den **Schlüssel vom Notfallblatt** eingeben (Leerzeichen zählen nicht) und **Schlüssel prüfen** – Ablago vergleicht ihn mit dem Fingerabdruck aus dem Kopf der Sicherung. Ohne `.json` daneben liest Ablago erst danach Datenbank-Stand, Ablage-Id und Anzahlen aus der Sicherung selbst; die Ablago-Version, mit der sie entstand, steht dann als „unbekannt“ im Abgleich – maßgeblich ist der Datenbank-Stand. Statt der Prüfsumme prüft dann das Entschlüsseln, ob die Datei echt ist (GCM-Prüfwert); umgeschaltet wird erst, wenn alles gelesen ist.
 7. **Wiederherstellen**. Der Bildschirm zeigt jeden Schritt; du kannst die Seite neu laden. Am Ende startet Ablago neu.
 8. **Weiter zur Anmeldung** und mit den bisherigen Zugangsdaten anmelden. Die Schlüsseldatei hat Ablago dabei selbst angelegt.
 
-Dieser Weg ist nur offen, solange es noch keinen Benutzer gibt, und nur mit dem Einrichtungscode – genau wie die Einrichtung.
+Dieser Weg ist nur offen, solange es noch keinen Benutzer gibt, und von außerhalb des Heimnetzes nur mit dem Einrichtungscode – genau wie die Einrichtung.
 
 ### Aus einer Kopie außer Haus { #aus-einer-kopie-ausser-haus }
 

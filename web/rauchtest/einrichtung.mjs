@@ -43,9 +43,15 @@ rauchtest(
       await s.goto(BASIS + '/');
       await s.getByRole('heading', { name: 'Sprache' }).waitFor();
       await s.getByRole('button', { name: 'Weiter' }).click();
-      await s.getByLabel('Einrichtungscode').fill(await einrichtungscode());
-      await s.getByRole('button', { name: 'Weiter' }).click();
-      await s.getByRole('heading', { name: 'Datenbank', exact: true }).waitFor();
+      // #1965: Aus dem Heimnetz (hier localhost) überspringt der Assistent den Code, außer mit ABLAGO_EINRICHTUNGSCODE=immer.
+      const codeFeld = s.getByLabel('Einrichtungscode');
+      const datenbank = s.getByRole('heading', { name: 'Datenbank', exact: true });
+      await codeFeld.or(datenbank).first().waitFor();
+      if (await codeFeld.isVisible()) {
+        await codeFeld.fill(await einrichtungscode());
+        await s.getByRole('button', { name: 'Weiter' }).click();
+      }
+      await datenbank.waitFor();
       await s.getByRole('textbox', { name: /^Server/ }).fill(process.env.DB_HOST ?? 'localhost');
       await s.getByRole('textbox', { name: /^Datenbank/ }).fill(process.env.DB_NAME ?? 'dms_rauchtest');
       await s.getByRole('textbox', { name: /^Benutzer/ }).fill(process.env.DB_BENUTZER ?? 'dms');
