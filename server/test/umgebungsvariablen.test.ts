@@ -145,7 +145,9 @@ describe('ABLAGO_DATABASE_URL vom Image oder aus der Compose-Datei (#805)', () =
     assert.equal((await hinweis({ ABLAGO_DATABASE_URL: url }, { ...ausUrl(url)!, host: 'anders' })).umgebung, 'abweichend');
     // Die Kennzeichnung gilt nur für dms-komplett.
     assert.equal(datenbankVomImage({ ABLAGO_DATABASE_URL: url, ABLAGO_DATENBANK_VOM_IMAGE: '1' }), false);
-    assert.deepEqual((await hinweis({ ABLAGO_DATABASE_URL: url, ABLAGO_DATENBANK_VOM_IMAGE: '1' }, ausUrl(url)!)).variablen, ['ABLAGO_DATABASE_URL']);
+    assert.deepEqual((await hinweis({ ABLAGO_DATABASE_URL: url, ABLAGO_DATENBANK_VOM_IMAGE: '1' }, ausUrl(url)!)).variablen, [
+      'ABLAGO_DATABASE_URL',
+    ]);
     assert.deepEqual(await hinweis({}, ausUrl(url)!), { umgebung: 'fehlt', variablen: [] });
   });
 });
