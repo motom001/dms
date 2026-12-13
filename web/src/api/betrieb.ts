@@ -384,6 +384,8 @@ export interface WerkbankUebersicht {
   heimnetzGateway?: { adresse: string; zuletzt: string } | null;
   /** #1465: ABLAGO_TRUST_PROXY nennt ein Netz, das das Gateway abdeckt, und Anfragen kamen direkt vom Gateway. */
   trustProxyNetz?: { netz: string; adresse: string; zuletzt: string } | null;
+  /** #1964: Das Passwort ist abgeschaltet – jeder im Netzwerk kommt ohne Anmeldung hinein. */
+  ohnePasswort?: boolean;
   /** #1449: PUID/PGID fehlen, Datenordner auf einem Bind-Mount gehören jetzt der Vorgabe. */
   kennungHinweis?: { ordner: string[]; benutzer: number; gruppe: number } | null;
   /** Eine zweite Person mit Verwaltungsrecht empfehlen (#821). */

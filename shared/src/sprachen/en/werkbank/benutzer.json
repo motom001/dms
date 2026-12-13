@@ -304,5 +304,9 @@
   "benutzer.bereich.passwort": "Password and invitation",
   "benutzer.abmelden.frage": "Sign out this device?",
   "benutzer.abmelden.frage.text": "{geraet} is signed out at once. Whoever was signed in there has to sign in again.",
-  "benutzer.auskunft-erstellen": "Create access copy …"
+  "benutzer.auskunft-erstellen": "Create access copy …",
+  "benutzer.ohne-email": "no email address",
+  "benutzer.email-freiwillig": "Email address (optional)",
+  "benutzer.email-freiwillig.hilfe": "Without an address Ablago shows you the password link to pass on. Signing in uses the name on the tile and the password.",
+  "benutzer.passwort-wieder-an": "The password is turned off right now. With this second account it applies again – for you too: afterwards you sign in with your name and your password."
 }

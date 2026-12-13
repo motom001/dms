@@ -133,8 +133,10 @@
   "pc.link-abgelaufen": "This link is no longer valid. Please open Ablago again via the Ablago icon in the taskbar.",
   "pc.kein-konto": "There is no account that can sign in via the Ablago icon.",
   "pc.stufe-ungueltig": "Unknown access level.",
-  "pc.stufe-passwort": "Set a password for your account first – with this access level you sign in with it.",
+  "pc.stufe-passwort": "First set a password for your account under My account › Sign-in – with this access level you sign in with it.",
   "pc.ohne-starter": "The access level can only be changed when Ablago was started via the Ablago icon.",
   "pc.ablage-name": "My files",
-  "pc.konto-name": "Me"
+  "pc.konto-name": "Me",
+  "einrichtungsdatei.schutzart": "How you sign in: “passwort” = with a password only, no user name (email address optional); “voll” or left out = with email address and password.",
+  "einrichtungsdatei.hinweis": "Password hint for “passwort”: appears only after a wrong password and must not contain the password."
 }

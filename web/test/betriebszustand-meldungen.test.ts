@@ -135,6 +135,7 @@ const voll = (x: Record<string, unknown> = {}) =>
     angehalten: [{ id: 'paket.c', name: 'C' }],
     darfNeu: true,
     mail: false,
+    ohnePasswort: true,
     fehlermeldungen: 2,
     texterkennungPaket: false,
     umstieg: true,

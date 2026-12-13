@@ -32,6 +32,7 @@ import { LaeuferUebersicht } from '../PaketVerlauf';
 import { Herausgeber, MeldungBox, SprachHerkunft, VorschauBlock } from '../PaketVorschau';
 import { usePaketDetail, type DetailZustand } from './detail-zustand';
 import { datum } from './pfade';
+import { PlakettenZeile } from './plaketten';
 import { MitFlaeche, PaketReiterBlock } from './reiter';
 import { BietetAn, bietetAn } from '../mitgeliefert/wer-macht';
 import type { MitgeliefertZustand } from '../mitgeliefert/zustand';
@@ -99,6 +100,8 @@ function Herkunft({ x }: { x: DetailZustand }) {
           </dd>
         </>
       )}
+      {/* Plaketten aus der Katalog-CI (dms-registry #24): gepflegt, passt zur neuesten Ablago-Version, Tests. */}
+      <PlakettenZeile p={kp?.plaketten} />
     </>
   );
 }

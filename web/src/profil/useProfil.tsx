@@ -3,6 +3,7 @@ import { kontoApi } from '../api/konto';
 import { useKonto } from '../konto';
 import { t } from '../sprache';
 import { abfangen } from '../bausteine';
+import { emailAnzeige } from '../../../shared/src/schutzart';
 
 /** Formulare der Profilseite (#1279 aus Profil.tsx gezogen): Zustand bleibt beim Wechsel der Bereiche erhalten. */
 
@@ -35,7 +36,8 @@ function useFormular(fn: () => Promise<string>) {
 export function useProfilZustand() {
   const { ich, mail, aktualisieren } = useKonto();
   const [name, setName] = useState(ich.name);
-  const [email, setEmail] = useState(ich.email);
+  // Konto ohne E-Mail-Adresse (#1963): Feld leer, die Adresse bleibt unsichtbar.
+  const [email, setEmail] = useState(emailAnzeige(ich.email));
   const [pwEmail, setPwEmail] = useState('');
   const [alt, setAlt] = useState('');
   const [neu, setNeu] = useState('');

@@ -18,6 +18,7 @@ import { Zugang } from './Zugang';
 import { Sofort } from './Sofort';
 import { Verwaltungsrecht } from './Verwaltungsrecht';
 import { LinkAnzeige } from './LinkAnzeige';
+import { emailAnzeige } from '../../../../shared/src/schutzart';
 
 type Daten = ReturnType<typeof useDaten>;
 type SetzeE = (f: Entwurf | ((x: Entwurf) => Entwurf)) => void;
@@ -214,7 +215,11 @@ type Klappe = ReturnType<BereicheZustand<BenutzerBereich>['klappe']>;
 /** Grunddaten: Name; die E-Mail-Adresse ändert der Benutzer selbst. */
 function grunddaten(b: Benutzer, e: Entwurf, setE: SetzeE, selbst: boolean, klappe: Klappe) {
   return (
-    <Bereich id="grunddaten" titel={t('werkbank.benutzer.bereich.grunddaten')} klappe={klappe} kurz={`${e.name} · ${b.email}`}>
+    <Bereich
+      id="grunddaten"
+      titel={t('werkbank.benutzer.bereich.grunddaten')}
+      klappe={klappe}
+      kurz={[e.name, emailAnzeige(b.email)].filter(Boolean).join(' · ')}>
       <div className="raster">
         <Feld beschriftung={t('werkbank.benutzer.name')}>
           <input id="benutzer-name" value={e.name} onChange={(x) => setE({ ...e, name: x.target.value })} />
@@ -222,7 +227,7 @@ function grunddaten(b: Benutzer, e: Entwurf, setE: SetzeE, selbst: boolean, klap
         <Feld
           beschriftung={t('werkbank.benutzer.e-mail-adresse-2')}
           hinweis={selbst ? t('werkbank.benutzer.aenderst-du-unter-mein') : t('werkbank.benutzer.aendert-der-benutzer-selbst')}>
-          <input value={b.email} readOnly />
+          <input value={emailAnzeige(b.email)} placeholder={t('werkbank.benutzer.ohne-email')} readOnly />
         </Feld>
       </div>
     </Bereich>

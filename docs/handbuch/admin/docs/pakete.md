@@ -99,6 +99,17 @@ Unter **Werkbank → Pakete** steht über der Liste **Verfügbar** der Link **Im
 - Ist der offizielle Katalog gerade nicht erreichbar (nach **Katalog abrufen**), steht statt des Links ein Hinweis auf [Pakete ohne Internet](#pakete-ohne-internet-installieren).
 - Weitere Kataloge aus dem [Expertenmodus](#expertenmodus-weitere-kataloge-und-hochladen) haben keine bekannte Webseite; den Link gibt es nur für den offiziellen Katalog.
 
+### Plaketten: gepflegt, passt, getestet { #plaketten }
+
+Auf der Seite eines Pakets steht die Zeile **Prüfung**. Ihre Plaketten trägt der Katalog jeden Tag selbst ein. Niemand bewertet hier, und Ablago meldet dafür nichts an den Katalog.
+
+- **Vom Ablago-Projekt gepflegt** oder **von der Community gepflegt:** Wer sich um das Paket kümmert.
+- **Verwaist:** Der Pfleger hat sich drei Monate lang nicht gemeldet. Das Paket bekommt vorerst keine Korrekturen. Jemand anderes kann es übernehmen.
+- **Passt zu Ablago …:** Das Paket läuft mit der neuesten Ablago-Version. Ob es zu **deinem** Ablago passt, steht unter **Nötige Ablago-Version**.
+- **Tests grün** oder **Tests rot:** Der Katalog hat das Paket mit der neuesten Ablago-Version probeweise installiert – mit Datum.
+
+In der Liste **Verfügbar** stehen nur die Warnungen: **Verwaist** und **Tests rot**.
+
 ## Herkunft: signiert oder nicht { #herkunft-signiert-oder-nicht }
 
 Das Ablago-Projekt **signiert** den offiziellen Katalog. Weil der Katalog die Prüfsumme jedes Pakets enthält, belegt eine einzige Signatur, dass alle Pakete darin vom Ablago-Projekt stammen. Die **Vorschau** zeigt deshalb vor jeder Installation eine Zeile **Herkunft**:

@@ -119,7 +119,16 @@ export interface Einrichtungsplan {
   /** Name der Ablage (Mandant). */
   ablage: string;
   /** „Dein Konto“ (#821): die Person, die einrichtet – mit „Gesamte Verwaltung“. */
-  konto: { name: string; email: string; /** nur ein Verweis */ passwort?: string };
+  konto: {
+    name: string;
+    /** Bei `schutzart: 'passwort'` freiwillig (leer). */
+    email: string;
+    /** nur ein Verweis */ passwort?: string;
+    /** „Nur ein Passwort“ (#1963); fehlt: mit E-Mail-Adresse und Passwort. */
+    schutzart?: 'passwort';
+    /** Kennworthinweis (#1963), nur mit `schutzart: 'passwort'`. */
+    hinweis?: string;
+  };
   /** null: noch nicht festgelegt bzw. übersprungen; []: bewusst keine. */
   pakete: PlanPaket[] | null;
   optional: {

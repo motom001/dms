@@ -29,6 +29,7 @@ import type { Route } from '../http/routen-typen';
 import { anmeldungOffenRouten, verwaltungsmodusRouten } from './anmeldung-konto.routen';
 import { einrichtungRouten, einrichtungPaketeRouten } from './anmeldung-einrichtung.routen';
 import { zweifaktorRouten, passkeyAnmeldenRouten, eigenePasskeysRouten, anmeldeschutzRouten } from './anmeldung-schutz.routen';
+import { schutzartRouten } from './anmeldung-schutzart.routen';
 
 /**
  * Fehler der Anmeldung über einen Anbieter (#1263) als fester Code für die Adresse – nie der Text des Fehlers (der steht
@@ -59,6 +60,7 @@ export function anmeldungRouten(k: RoutenKontext): Route[] {
     ...passkeyAnmeldenRouten(k),
     ...eigenePasskeysRouten(k),
     ...anmeldeschutzRouten(k),
+    ...schutzartRouten(k),
     ...abmeldenRouten(k),
   ];
 }
@@ -77,6 +79,10 @@ function kontoStatusRouten(k: RoutenKontext): Route[] {
           // Sprache (#729): wirksame Sprache, erlaubte Sprachen, Sprache der Installation.
           sprachen: await spracheFuer(a),
           einrichtungNoetig: await konten.einrichtungNoetig(),
+          // Schutzart der Anmeldung (#1963, #1964) und – nicht angemeldet, nur in einer leichten Schutzart – die Kacheln der
+          // Anmeldeseite (Id und Name; bei genau einem Konto ein Eintrag ohne Namen: nur das Passwortfeld).
+          schutzart: await konten.wirksameSchutzart(),
+          anmeldeKonten: a.benutzer ? null : await konten.anmeldeKonten(),
           // Einrichtungsassistent (#119): Code nötig? Weitere Schritte für den Administrator offen?
           // #818: für Personen mit „Gesamte Verwaltung“; die Schritte selbst brauchen den Verwaltungsmodus.
           einrichtung: x.einrichtung
@@ -154,7 +160,10 @@ function anmeldenRouten(k: RoutenKontext): Route[] {
         const r = x.einrichtung
           ? await x.einrichtung.einrichten(b(a), a.einrichtungscode, info(a))
           : await konten.einrichten(b(a), info(a));
-        L.konto.info('Erste Person mit „Gesamte Verwaltung“ eingerichtet', { email: r.benutzer.email });
+        L.konto.info('Erste Person mit „Gesamte Verwaltung“ eingerichtet', {
+          email: r.benutzer.email,
+          schutzart: b(a).schutzart ?? 'voll',
+        });
         // Sprache aus dem ersten Schritt des Assistenten (#729): Sprache der Installation und der Person, die einrichtet.
         let benutzer = r.benutzer;
         const spr = b(a).sprache;

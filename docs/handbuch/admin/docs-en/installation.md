@@ -62,7 +62,7 @@ The name of your Library, usually the family's name ("The Example family") or yo
 
 ![Your account](bilder/einrichtung-konto.png)
 
-Name, email address and password of **your own account** – with your one email address. You set the password directly here; there is no invitation link for yourself. There is no separate "Administrator" account and no "first user" next to it: your account gets **Full administration** and works quite normally in the Library (see [Who may manage Ablago?](verwalten.md)).
+First you choose **how you all sign in**: **With a password only** (preselected; no user name, the email address is optional, plus an optional password hint) or **With email address and password** (as before; Ablago asks for the password again before administering – good if Ablago can be reached from the internet). A password is always required; it can only be turned off later while there is just one account (see [How you sign in](anmeldeschutz.md#schutzart)). Then name, email address and password of **your own account**. You set the password directly here; there is no invitation link for yourself. There is no separate "Administrator" account and no "first user" next to it: your account gets **Full administration** and works quite normally in the Library (see [Who may manage Ablago?](verwalten.md)).
 
 > In everyday life you work without administration permissions. For setting things up you switch via "Administer Ablago". That way nothing important can break by mistake.
 

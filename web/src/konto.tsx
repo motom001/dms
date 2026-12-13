@@ -11,7 +11,8 @@ import { merkeVersion } from './startbild';
 import { Wiederherstellungsbildschirm } from './wiederherstellen';
 import { AssistentAngemeldet, Einrichtungsassistent } from './einrichtung';
 import { geheZu, useOrt } from './ort';
-import { Marke } from './Marke';
+import { Karte, setzeMarke } from './kartenseite';
+import { NurPasswortAnmelden } from './anmelden-passwort';
 import { Hilfe } from './Hilfe';
 import { ZweifaktorEinrichten } from './profil/Zweifaktor';
 import { PasskeyHinzufuegen, PasskeyOhneHttps } from './profil/Passkeys';
@@ -39,9 +40,6 @@ const OHNE_MODUS: Verwaltungsstand = {
   passwort: true,
   bereiche: [],
 };
-
-/** Logo und Schriftzug des Standard-Designs für Anmeldung und Passwortseiten (#72). */
-let MARKE: { schriftzug: string | null; logo: string | null } = { schriftzug: null, logo: null };
 
 /** War beim letzten Status jemand angemeldet? Für die Fehlergrenze (#881), die außerhalb des Providers liegt. */
 let ANGEMELDET = false;
@@ -77,7 +75,7 @@ export function KontoProvider({ children }: { children: ReactNode }) {
         }
       }
       if (st.marke) {
-        MARKE = st.marke;
+        setzeMarke(st.marke);
         if (!st.benutzer) {
           document.title = st.marke.schriftzug || 'Ablago';
           const el = document.querySelector<HTMLLinkElement>('link[rel="icon"]');
@@ -183,6 +181,18 @@ export function KontoProvider({ children }: { children: ReactNode }) {
         <Verwaltungsanmeldung stand={status.verwaltungsmodus ?? null} nachher={() => {}} />
       </>,
     );
+  // „Nur ein Passwort“ (#1963) oder Passwort abgeschaltet (#1964): Kacheln und ein Passwortfeld bzw. gleich hinein.
+  if (!status.benutzer && status.anmeldeKonten?.length && status.schutzart && status.schutzart !== 'voll')
+    return seite(
+      <NurPasswortAnmelden
+        konten={status.anmeldeKonten}
+        ohnePasswort={status.schutzart === 'ohne'}
+        wartung={status.wartung}
+        passkey={!!status.passkey?.moeglich}
+        fertig={laden}
+        zweiterSchritt={(kennung, wege) => <CodeSchritt kennung={kennung} wege={wege} fertig={laden} zurueck={() => geheZu('/', true)} />}
+      />,
+    );
   if (!status.benutzer)
     return seite(
       <Anmelden
@@ -258,6 +268,7 @@ export function KontoProvider({ children }: { children: ReactNode }) {
         verwaltungsmodus: modus,
         verwalten,
         verwaltungBeenden,
+        schutzart: status.schutzart ?? 'voll',
         sprachen: status.sprachen ?? { sprache: sprache(), standard: 'de', erlaubt: erlaubteSprachen(), maschinell: [] },
         uebersetzen: status.uebersetzen ?? null,
       }}>
@@ -328,21 +339,6 @@ function nachAnmeldung(entfernen = true): string | null {
   } catch {
     return null;
   }
-}
-
-function Karte({ titel, unter, children }: { titel: string; unter?: string; children: ReactNode }) {
-  return (
-    <div className="kartenseite">
-      <div className="karte">
-        <div className="marke gross">
-          <Marke logo={MARKE.logo} schriftzug={MARKE.schriftzug ?? 'Ablago'} gross />
-        </div>
-        <h1>{titel}</h1>
-        {unter && <p className="leise">{unter}</p>}
-        {children}
-      </div>
-    </div>
-  );
 }
 
 function useAbsenden(fn: () => Promise<void>) {
@@ -596,6 +592,7 @@ function Anmelden({
             }}>
             {t('anmeldung.passkey.knopf')}
           </Knopf>
+          <p className="leise klein mittig">{t('anmeldung.passkey.knopf.unter')}</p>
           <p className="trenner">{t('anmeldung.passkey.oder')}</p>
         </div>
       ) : (

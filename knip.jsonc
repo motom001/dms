@@ -76,6 +76,8 @@
     // Start-Skript des Images im Test (#1466): dash wie /bin/sh, setpriv aus util-linux für die Schreibprobe.
     "dash",
     "setpriv",
+    // Windows (#1960): Rechte des Datenordners am PC setzen (pc/orte.ts).
+    "icacls",
     // Mermaid-CLI: optional, nur wenn lokal vorhanden (abhaengigkeitsbild.mjs prüft das selbst).
     "mmdc",
   ],

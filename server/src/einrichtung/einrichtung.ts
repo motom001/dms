@@ -19,7 +19,8 @@ import { liesEinrichtungsdatei, schreibeEinrichtungsdatei } from './einrichtungs
 import type { Einstellungen } from '../einstellungen/einstellungen';
 import type { Einrichtungscode } from './einrichtungscode';
 import { Fachfehler } from '../grundlagen/fehler';
-import { pruefeEmail, pruefePasswortRegeln, type Konten } from '../konten';
+import { pruefeEmail, pruefeHinweis, pruefePasswortRegeln, type Konten } from '../konten';
+import { schutzartAus } from '../../../shared/src/schutzart';
 import { KI_ALLE, ZUORDNEN_ALLE, ZUORDNEN_EINSTELLUNG } from '../mappentypen';
 import { protokoll } from '../protokoll/protokoll';
 import { t } from '../sprache/sprache';
@@ -122,7 +123,7 @@ export function planAusEingabe(x: unknown): Einrichtungsplan {
           }
         : null,
     ablage: text(o.ablage, 100).replace(/\s+/g, ' '),
-    konto: { name: text(ko.name, 100), email: text(ko.email, 254), ...verweis(ko.passwort) },
+    konto: { name: text(ko.name, 100), email: text(ko.email, 254), ...verweis(ko.passwort), ...schutzartAus(ko) },
     pakete: paketeAus(o.pakete),
     optional: {
       adresse: text(op.adresse) || null,
@@ -181,6 +182,20 @@ const meldung = (f: () => unknown): string | null => {
     return (e as Error).message;
   }
 };
+
+/**
+ * Gründe im Schritt „Dein Konto“ (#806). „Nur ein Passwort“ (#1963): die E-Mail-Adresse ist freiwillig, der
+ * Kennworthinweis darf das Passwort nicht verraten.
+ */
+function kontoProbleme(konto: Einrichtungsplan['konto'], passwort: unknown): Array<string | null> {
+  const leicht = konto.schutzart === 'passwort';
+  const pw = typeof passwort === 'string' && passwort ? passwort : null;
+  return [
+    leicht && !konto.email ? null : meldung(() => pruefeEmail(konto.email)),
+    pw ? meldung(() => pruefePasswortRegeln(pw)) : t('einrichtung.plan.passwort.fehlt'),
+    leicht && pw ? meldung(() => pruefeHinweis(konto.hinweis, pw)) : null,
+  ];
+}
 
 export class Einrichtung {
   constructor(private d: EinrichtungDeps) {}
@@ -301,16 +316,7 @@ export class Einrichtung {
           ? t('einrichtung.plan.ablage.lang', { max: MANDANT_MAX })
           : null,
     );
-    dazu(
-      'konto',
-      meldung(() => pruefeEmail(p.konto.email)),
-    );
-    dazu(
-      'konto',
-      typeof geheim.passwort === 'string' && geheim.passwort
-        ? meldung(() => pruefePasswortRegeln(geheim.passwort))
-        : t('einrichtung.plan.passwort.fehlt'),
-    );
+    for (const m of kontoProbleme(p.konto, geheim.passwort)) dazu('konto', m);
     dazu('optional', p.optional.adresse ? meldung(() => pruefeAdresse(p.optional.adresse)) : null);
     if (p.optional.mail?.aktiv && !p.optional.mail.host) dazu('optional', t('einrichtung.plan.mail.server'));
     dazu('darf', darfProblem(p.darf));

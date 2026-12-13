@@ -304,5 +304,9 @@
   "benutzer.bereich.passwort": "Passwort und Einladung",
   "benutzer.abmelden.frage": "Gerät abmelden?",
   "benutzer.abmelden.frage.text": "{geraet} wird sofort abgemeldet. Wer dort angemeldet war, muss sich neu anmelden.",
-  "benutzer.auskunft-erstellen": "Auskunft erstellen …"
+  "benutzer.auskunft-erstellen": "Auskunft erstellen …",
+  "benutzer.ohne-email": "ohne E-Mail-Adresse",
+  "benutzer.email-freiwillig": "E-Mail-Adresse (freiwillig)",
+  "benutzer.email-freiwillig.hilfe": "Ohne Adresse zeigt Ablago dir den Link fürs Passwort zum Weitergeben. Angemeldet wird mit dem Namen auf der Kachel und dem Passwort.",
+  "benutzer.passwort-wieder-an": "Das Passwort ist gerade abgeschaltet. Mit diesem zweiten Konto gilt es wieder – auch für dich: Danach meldest du dich mit deinem Namen und deinem Passwort an."
 }

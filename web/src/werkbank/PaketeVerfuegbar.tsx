@@ -6,6 +6,7 @@ import { useDaten } from '../daten';
 import { Link } from '../ort';
 import { t } from '../sprache';
 import { Herausgeber } from './PaketVorschau';
+import { PlakettenWarnungen } from './pakete/plaketten';
 import type { PaketeZustand } from './paketeZustand';
 
 /**
@@ -172,6 +173,8 @@ function Zeile({
               <Etikett>{t('werkbank.pakete.dazu.sprache')}</Etikett>
             </>
           )}
+          {/* Plaketten (dms-registry #24): in der Liste nur Warnungen – verwaist, Tests rot. */}
+          <PlakettenWarnungen p={e.p.plaketten} />
           {e.art === 'ergaenzung' && e.haupt && (
             <>
               {' '}

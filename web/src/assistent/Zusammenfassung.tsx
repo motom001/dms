@@ -55,6 +55,7 @@ export function Zusammenfassung({ s, zurWahl, leiste }: { s: Sammlung; zurWahl: 
         <Abschnitt titel={t('einrichtung.zf.konto')} ziel="konto" probleme={p.konto}>
           <p>{[s.konto.name, s.konto.email].filter(Boolean).join(' · ') || <span className="leise">{t('einrichtung.zf.fehlt')}</span>}</p>
           <p className="leise klein">
+            {t(s.konto.schutzart === 'passwort' ? 'einrichtung.konto.schutzart.passwort' : 'einrichtung.konto.schutzart.voll')} ·{' '}
             {geheim.konto ? t('einrichtung.zf.passwort.gesetzt') : t('einrichtung.zf.passwort.fehlt')} · {t('einrichtung.zf.konto.recht')}
           </p>
         </Abschnitt>

@@ -33,12 +33,16 @@ export function NameBlatt({ z }: { z: ProfilZustand }) {
 }
 
 export function EmailBlatt({ z }: { z: ProfilZustand }) {
-  const { ich, mail } = useKonto();
+  const { ich, mail, schutzart } = useKonto();
   const { email, setEmail, pwEmail, setPwEmail, fEmail } = z;
   return (
     <form className="blatt" onSubmit={fEmail.absenden}>
       <h2 className="h3">{t('profil.profil.e-mail-adresse')}</h2>
-      <p className="leise">{t('profil.profil.damit-meldest-du-dich', { wert: mail ? t('profil.profil.und-bekommst-links-zum') : '' })}</p>
+      <p className="leise">
+        {schutzart === 'voll'
+          ? t('profil.profil.damit-meldest-du-dich', { wert: mail ? t('profil.profil.und-bekommst-links-zum') : '' })
+          : t('einrichtung.konto.email.freiwillig.hilfe')}
+      </p>
       <div className="raster">
         <Feld beschriftung={t('profil.profil.neue-adresse')}>
           <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" required />
@@ -49,7 +53,7 @@ export function EmailBlatt({ z }: { z: ProfilZustand }) {
       </div>
       {fEmail.anzeige}
       <div className="knoepfe">
-        <Knopf art="haupt" type="submit" laeuft={fEmail.sendet} gesperrt={email === ich.email || !pwEmail}>
+        <Knopf art="haupt" type="submit" laeuft={fEmail.sendet} gesperrt={!email || email === ich.email || !pwEmail}>
           {t('profil.profil.adresse-aendern')}
         </Knopf>
       </div>

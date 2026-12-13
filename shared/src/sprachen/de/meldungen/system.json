@@ -133,8 +133,10 @@
   "pc.link-abgelaufen": "Dieser Link gilt nicht mehr. Öffne Ablago bitte noch einmal über das Ablago-Symbol in der Taskleiste.",
   "pc.kein-konto": "Es gibt kein Konto, das sich über das Ablago-Symbol anmelden kann.",
   "pc.stufe-ungueltig": "Unbekannte Zugriffsstufe.",
-  "pc.stufe-passwort": "Lege zuerst ein Passwort für dein Konto fest – mit dieser Zugriffsstufe meldest du dich damit an.",
+  "pc.stufe-passwort": "Lege zuerst unter Mein Konto › Anmeldung ein Passwort für dein Konto fest – mit dieser Zugriffsstufe meldest du dich damit an.",
   "pc.ohne-starter": "Die Zugriffsstufe lässt sich nur ändern, wenn Ablago über das Ablago-Symbol gestartet wurde.",
   "pc.ablage-name": "Meine Ablage",
-  "pc.konto-name": "Ich"
+  "pc.konto-name": "Ich",
+  "einrichtungsdatei.schutzart": "Wie du dich anmeldest: „passwort“ = nur mit einem Passwort, ohne Benutzername (E-Mail-Adresse freiwillig); „voll“ oder weggelassen = mit E-Mail-Adresse und Passwort.",
+  "einrichtungsdatei.hinweis": "Kennworthinweis für „passwort“: erscheint erst nach einem falschen Passwort und darf das Passwort nicht enthalten."
 }

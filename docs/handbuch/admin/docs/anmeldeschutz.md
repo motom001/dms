@@ -4,6 +4,22 @@ Nach zu vielen falschen Passwörtern sperrt Ablago die Anmeldung. Unter **Werkba
 
 --8<-- "ausgeblendet-organisation.md"
 
+## Wie ihr euch anmeldet { #schutzart }
+
+Unter **Mein Konto → Konto → Anmeldung** legt fest, wer „Gesamte Verwaltung“ hat, wie streng Ablago beim Anmelden fragt. Das gilt für alle Konten und in jeder Variante (Docker, NAS, Linux, Windows). Beim Einrichten wählt man es im Schritt [Dein Konto](installation.md#dein-konto).
+
+| Schutzart | Anmeldeseite | Vor dem Verwalten |
+|---|---|---|
+| **Nur mit Passwort** | ein Konto: nur das Passwortfeld; mehrere: Kacheln mit Namen, dann das Passwort | keine erneute Anmeldung |
+| **Mit E-Mail-Adresse und Passwort** | E-Mail-Adresse und Passwort | erneute Anmeldung, frische Anmeldung vor heiklen Handlungen ([Verwaltungsmodus](verwalten.md#der-verwaltungsmodus)) |
+| **Passwort abgeschaltet** | keine – Ablago öffnet sich direkt | keine erneute Anmeldung |
+
+- **Nur mit Passwort** braucht keine E-Mail-Adresse. Konten ohne Adresse bekommen eine nie zustellbare Adresse (`…@konto.invalid`), die die Oberfläche nicht zeigt; Einladungslinks zeigt Ablago dann zum Weitergeben an. Ein freiwilliger **Kennworthinweis** erscheint erst nach einem falschen Passwort; einen Hinweis, der das Passwort enthält, nimmt Ablago nicht an. Die Kacheln zeigen jedem im Netz die Namen der Konten.
+- **Mit E-Mail-Adresse und Passwort** geht nur, wenn jedes Konto eine E-Mail-Adresse hat. Für Installationen, die aus dem Internet erreichbar sind, ist das die bessere Wahl. Bestehende Installationen bleiben nach dem Update dabei.
+- **Passwort abschalten** geht nur, solange es genau ein Konto gibt, und nur nach einer Warnung: Jeder im Netzwerk, der Ablago aufruft, sieht die Unterlagen ohne Passwort – auch Fernseher, Kameras oder Gästehandys. Das Passwort bleibt gespeichert. Solange es aus ist, steht ein Hinweis in der Übersicht der Werkbank und oben im Systemzustand. Ein zweites Konto (auch über den Notfallzugang oder einen Anbieter) schaltet das Passwort von selbst wieder ein. Beim Einrichten gibt es „ohne Passwort“ nicht.
+- In jeder Schutzart bleiben die [Sperren](#zwei-sperren) nach Fehlversuchen, Passkeys, die Zwei-Faktor-Anmeldung und die Rückfragen vor großen Schritten. Aus **Mit E-Mail-Adresse und Passwort** heraus verlangt das Lockern eine frische Anmeldung. Jeder Wechsel steht im [Protokoll](verwalten.md#protokoll).
+- In der [Einrichtungsdatei](einrichtungsdatei.md) heißt das Feld `konto.schutzart` (`passwort` oder `voll`), der Hinweis `konto.hinweis`.
+
 ## Zwei Sperren
 
 | Sperre | Standard | Wofür |
@@ -135,7 +151,7 @@ Das Geheimnis liegt mit dem [Schlüssel von Ablago](verschluesselung.md) verschl
 
 ## Passkeys
 
-Mit einem **Passkey** (WebAuthn) meldet sich jemand ohne Passwort an: Handy, Rechner oder Sicherheitsschlüssel fragen nach Fingerabdruck, Gesicht oder PIN. Jeder Passkey gilt nur für die Adresse von Ablago, unter der er angelegt wurde – eine nachgemachte Anmeldeseite kann ihn nicht benutzen (Schutz gegen Phishing). Jede Person legt ihre Passkeys selbst unter **Mein Konto → Sicherheit → Passkeys** an, benennt und entfernt sie; mehrere je Person sind möglich. Wie das aussieht, beschreibt das [Benutzerhandbuch](https://help.ablago.app/benutzer/aktuell/profil/#passkeys).
+Mit einem **Passkey** (WebAuthn) meldet sich jemand ohne Passwort an: Handy, Rechner oder Sicherheitsschlüssel fragen nach Fingerabdruck, Gesicht oder PIN. **Windows Hello** auf einem Windows-PC ist so ein Passkey; die Oberfläche nennt Passkeys deshalb „Windows Hello, Face ID oder Fingerabdruck“. Jeder Passkey gilt nur für die Adresse von Ablago, unter der er angelegt wurde – eine nachgemachte Anmeldeseite kann ihn nicht benutzen (Schutz gegen Phishing). Jede Person legt ihre Passkeys selbst unter **Mein Konto → Sicherheit → Passkeys** an, benennt und entfernt sie; mehrere je Person sind möglich. Wie das aussieht, beschreibt das [Benutzerhandbuch](https://help.ablago.app/benutzer/aktuell/profil/#passkeys).
 
 Ein Passkey taugt für drei Wege:
 

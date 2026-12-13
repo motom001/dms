@@ -14,6 +14,7 @@ import { SystemkontenGruppe, SystemkontoKennzeichen } from './Systemkonten';
 import { SYSTEMKONTEN_AUF } from '../../../shared/src/systemkonten';
 import { abfangen, Bereich, Etikett, etikettArt, Feld, HakenFeld, KnopfLink, useBereiche } from '../bausteine';
 import { benutzerBereiche, datumZeit, LinkAnzeige, status, WeitereRollen } from './BenutzerEditor';
+import { emailAnzeige } from '../../../shared/src/schutzart';
 
 export { BenutzerDetail } from './BenutzerEditor';
 
@@ -87,7 +88,7 @@ export function BenutzerListe({ liste: alle, offen, alltag }: { liste: Benutzer[
                   </span>
                 )}
                 <span className="unter">
-                  {b.email}
+                  {emailAnzeige(b.email) || t('werkbank.benutzer.ohne-email')}
                   {darfVerwalten(b) && (
                     <>
                       {' '}
@@ -257,7 +258,9 @@ export function SystemkontoDetail({ id }: { id: string }) {
 }
 
 export function BenutzerNeu({ neuLaden }: { neuLaden: () => Promise<void> }) {
-  const { mail } = useKonto();
+  const { mail, schutzart } = useKonto();
+  // „Nur ein Passwort“ (#1963): E-Mail-Adresse freiwillig, der Name steht auf der Kachel der Anmeldeseite.
+  const leicht = schutzart !== 'voll';
   const [email, setEmail] = useState('');
   const [name, setName] = useState('');
   const [rollen, setRollen] = useState<string[]>([]);
@@ -310,12 +313,20 @@ export function BenutzerNeu({ neuLaden }: { neuLaden: () => Promise<void> }) {
       <Bereich id="grunddaten" titel={t('werkbank.benutzer.bereich.grunddaten')} klappe={b.klappe('grunddaten', !!fehler)}>
         <div className="raster">
           <Feld beschriftung={t('werkbank.benutzer.name')}>
-            <input value={name} onChange={(e) => setName(e.target.value)} autoFocus />
+            <input value={name} onChange={(e) => setName(e.target.value)} autoFocus required={leicht && !email.trim()} />
           </Feld>
-          <Feld beschriftung={t('werkbank.benutzer.e-mail-adresse-2')}>
-            <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
+          <Feld
+            beschriftung={leicht ? t('werkbank.benutzer.email-freiwillig') : t('werkbank.benutzer.e-mail-adresse-2')}
+            hinweis={leicht ? t('werkbank.benutzer.email-freiwillig.hilfe') : undefined}>
+            <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required={!leicht} />
           </Feld>
         </div>
+        {/* Passwort abgeschaltet (#1964): Ein zweites Konto schaltet es wieder ein – auch für die Person, die anlegt. */}
+        {schutzart === 'ohne' && (
+          <div className="hinweis warn">
+            <p>{t('werkbank.benutzer.passwort-wieder-an')}</p>
+          </div>
+        )}
         {fehler && <p className="fehlertext">{fehler}</p>}
       </Bereich>
       <Bereich id="rechte" titel={t('werkbank.benutzer.bereich.rechte')} klappe={b.klappe('rechte')}>
