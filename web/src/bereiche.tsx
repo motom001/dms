@@ -17,14 +17,16 @@ import { Knopf } from './bausteine';
 /**
  * Verschiebbare und einklappbare Bereiche der Dreiteilung (#23).
  *
- * Zwei Griffe sitzen mittig auf den Trennlinien:
+ * Zwei Griffe sitzen mittig auf den Trennlinien; ziehen lässt sich auch die ganze Linie über die volle Höhe (#1949):
  *   links:  zwischen Ansichten und Liste – ziehen ändert die Breite der Ansichten, kurz klicken klappt sie ein
  *   rechts: zwischen Liste und Mappe     – ziehen ändert die Breite der Liste,     kurz klicken klappt die Mappe ein
  * Der Pfeil im Griff zeigt, wohin die Spalte verschwindet (#536). Eingeklappt bleibt am Rand eine schmale,
  * beschriftete Lasche („Ansichten“, „Mappe“ bzw. der Titel der geöffneten Mappe); ein Klick darauf öffnet
  * die Spalte wieder. Gemerkt wird je Benutzer und Gerät (localStorage mit der Benutzer-Id im Schlüssel);
  * eine neu geöffnete Mappe klappt die rechte Spalte aber immer auf.
- * Auf schmalen Bildschirmen (Handy) bleibt die Einzelansicht ohne Griffe.
+ * Tastatur am Griff: Pfeile ändern die Breite (mit Umschalt in größeren Schritten), Pos1 stellt die Standardbreite her,
+ * Ende die größte; Enter oder Leertaste klappen ein.
+ * Auf schmalen Bildschirmen (Handy) bleibt die Einzelansicht ohne Griffe und Linien.
  */
 /**
  * `uebernehmen` (#934): Seite „Dokument übernehmen“ – eigene Breiten, die Mitte (das Dokument) ist breiter.
@@ -208,10 +210,12 @@ export function Dreiteilung({
           {s.linksZu ? (
             <Lasche seite="links" name={name('links')} oeffnen={() => merke({ ...s, linksZu: false })} />
           ) : (
-            <Griff
+            <Trenner
               seite="links"
               x={l}
               wert={l}
+              min={MIN_L}
+              max={MAX_L}
               name={name('links')}
               ziehe={(dx, start) => merke({ ...s, l: Math.min(MAX_L, Math.max(MIN_L, start + dx)) })}
               start={() => l}
@@ -224,10 +228,12 @@ export function Dreiteilung({
             (rechtsZu ? (
               <Lasche seite="rechts" name={name('rechts')} titel={titel} oeffnen={() => merke({ ...s, rechtsZu: false })} />
             ) : (
-              <Griff
+              <Trenner
                 seite="rechts"
                 x={l + m}
                 wert={m}
+                min={MIN_M}
+                max={Math.max(MIN_M, gesamt - l - MIN_RECHTS)}
                 name={name('rechts')}
                 ziehe={(dx, start) => merke({ ...s, m: Math.max(MIN_M, Math.min(start + dx, gesamt - l - MIN_RECHTS)) })}
                 start={() => m}
@@ -257,45 +263,112 @@ function Lasche({ seite, name, titel, oeffnen }: { seite: 'links' | 'rechts'; na
   );
 }
 
-function Griff(p: {
+/** Schrittweite der Pfeiltasten am Griff; mit Umschalt größer (#1949). */
+const SCHRITT = 20,
+  SCHRITT_GROSS = 80;
+
+/**
+ * Ziehen mit Zeiger, gemeinsam für Griff und Trennlinie (#1949): erst ab 4 px Bewegung zählt es als Ziehen;
+ * ein kurzer Klick ruft `klick` (am Griff: einklappen, an der Linie: nichts).
+ */
+function useZug(p: { ziehe(dx: number, start: number): void; start(): number; klick?(): void }) {
+  const zug = useRef<{ x: number; start: number; bewegt: boolean } | null>(null);
+  const [aktiv, setAktiv] = useState(false);
+  const ende = () => {
+    const z = zug.current;
+    zug.current = null;
+    setAktiv(false);
+    document.body.classList.remove('zieht-bereich');
+    return z;
+  };
+  return {
+    aktiv,
+    onPointerDown: (e: PointerEvent<HTMLElement>) => {
+      if (e.button !== 0) return;
+      e.currentTarget.setPointerCapture(e.pointerId);
+      zug.current = { x: e.clientX, start: p.start(), bewegt: false };
+    },
+    onPointerMove: (e: PointerEvent<HTMLElement>) => {
+      const z = zug.current;
+      if (!z) return;
+      const dx = e.clientX - z.x;
+      if (!z.bewegt && Math.abs(dx) < 4) return;
+      if (!z.bewegt) {
+        z.bewegt = true;
+        setAktiv(true);
+        document.body.classList.add('zieht-bereich');
+      }
+      p.ziehe(dx, z.start);
+    },
+    onPointerUp: () => {
+      const z = ende();
+      if (z && !z.bewegt) p.klick?.();
+    },
+    onPointerCancel: () => void ende(),
+  };
+}
+
+interface GriffWerte {
   seite: 'links' | 'rechts';
   x: number;
   wert: number;
+  min: number;
+  max: number;
   name: string;
   ziehe(dx: number, start: number): void;
   start(): number;
   einklappen(): void;
   zuruecksetzen(): void;
-}) {
-  const zug = useRef<{ x: number; start: number; bewegt: boolean } | null>(null);
-  const runter = (e: PointerEvent<HTMLButtonElement>) => {
-    if (e.button !== 0) return;
-    e.currentTarget.setPointerCapture(e.pointerId);
-    zug.current = { x: e.clientX, start: p.start(), bewegt: false };
-  };
-  const bewegen = (e: PointerEvent<HTMLButtonElement>) => {
-    const z = zug.current;
-    if (!z) return;
-    const dx = e.clientX - z.x;
-    if (!z.bewegt && Math.abs(dx) < 4) return;
-    z.bewegt = true;
-    document.body.classList.add('zieht-bereich');
-    p.ziehe(dx, z.start);
-  };
-  const hoch = () => {
-    const z = zug.current;
-    zug.current = null;
-    document.body.classList.remove('zieht-bereich');
-    if (z && !z.bewegt) p.einklappen();
-  };
+}
+
+/**
+ * Trennlinie über die ganze Höhe (#1949): Nicht nur der kleine Griff, sondern die ganze Linie zwischen zwei Spalten
+ * lässt sich ziehen – der Zeiger wird dort zum Doppelpfeil, die Linie färbt sich beim Überfahren. Für Tastatur und
+ * Screenreader zählt allein der Griff (`role="separator"`); die Linie ist nur eine größere Zielfläche für die Maus.
+ */
+function Trennlinie(p: GriffWerte) {
+  const zug = useZug({ ziehe: p.ziehe, start: p.start });
+  return (
+    <div
+      className={`spl-linie spl-linie-${p.seite}${zug.aktiv ? ' zieht' : ''}`}
+      style={{ left: p.x }}
+      aria-hidden="true"
+      title={t('spalten.linie.ziehen')}
+      data-griff={p.seite}
+      onPointerDown={zug.onPointerDown}
+      onPointerMove={zug.onPointerMove}
+      onPointerUp={zug.onPointerUp}
+      onPointerCancel={zug.onPointerCancel}
+      onDoubleClick={p.zuruecksetzen}
+    />
+  );
+}
+
+/** Griff und Trennlinie gehören zusammen: die Linie über die ganze Höhe, der Griff mittig darauf. */
+function Trenner(p: GriffWerte) {
+  return (
+    <>
+      <Trennlinie {...p} />
+      <Griff {...p} />
+    </>
+  );
+}
+
+function Griff(p: GriffWerte) {
+  const zug = useZug({ ziehe: p.ziehe, start: p.start, klick: p.einklappen });
   const taste = (e: KeyboardEvent<HTMLButtonElement>) => {
     if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
       e.preventDefault();
-      p.ziehe(e.key === 'ArrowLeft' ? -20 : 20, p.start());
+      const schritt = e.shiftKey ? SCHRITT_GROSS : SCHRITT;
+      p.ziehe(e.key === 'ArrowLeft' ? -schritt : schritt, p.start());
     }
     if (e.key === 'Home') {
       e.preventDefault();
       p.zuruecksetzen();
+    }
+    if (e.key === 'End') {
+      e.preventDefault();
+      p.ziehe(p.max - p.wert, p.start());
     }
   };
   // Der Pfeil zeigt, wohin die Spalte beim Einklappen verschwindet (#536): links nach links, rechts nach rechts.
@@ -303,17 +376,20 @@ function Griff(p: {
     // Baustein Knopf (#1215) im Aussehen des Griffs (.textknopf.griff).
     <Knopf
       art="eigen"
-      className={`griff griff-${p.seite}`}
+      className={`griff griff-${p.seite}${zug.aktiv ? ' zieht' : ''}`}
       style={{ left: p.x }}
       role="separator"
       aria-orientation="vertical"
       aria-valuenow={Math.round(p.wert)}
+      aria-valuemin={Math.round(p.min)}
+      aria-valuemax={Math.round(p.max)}
+      aria-valuetext={t('spalten.griff.wert', { px: Math.round(p.wert) })}
       nurSymbol={t('spalten.griff.einklappen', { name: p.name })}
       title={t('spalten.griff.ziehen', { name: p.name })}
-      onPointerDown={runter}
-      onPointerMove={bewegen}
-      onPointerUp={hoch}
-      onPointerCancel={hoch}
+      onPointerDown={zug.onPointerDown}
+      onPointerMove={zug.onPointerMove}
+      onPointerUp={zug.onPointerUp}
+      onPointerCancel={zug.onPointerCancel}
       onDoubleClick={p.zuruecksetzen}
       onKeyDown={taste}
       onClick={(e) => {
