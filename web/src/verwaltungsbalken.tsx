@@ -7,8 +7,8 @@ import { t } from './sprache';
 /**
  * Verwaltungsmodus oben auf jeder Seite (#819, #1252):
  *
- * - **Werkbank, Mein Konto, Entdecken** (`ruhig`): eine schmale, ruhige Zeile ohne Rot – „Verwaltung · noch 14 Min. ·
- *   Verwaltung beenden“. Dort sagt der Balken nichts Neues: In die Werkbank kommt man nur im Modus, und ein Warnhinweis,
+ * - **Werkbank, Mein Konto, Entdecken** (`ruhig`): eine schmale, ruhige Zeile ohne Rot – „Du bist in der Verwaltung ·
+ *   noch 14 Min. · Verwaltung beenden“ (#1947; am Handy nur „Verwaltung · …“). Dort sagt der Balken nichts Neues: In die Werkbank kommt man nur im Modus, und ein Warnhinweis,
  *   der immer da ist, wird übersehen (Musterkatalog B6, C14 Leitsatz 4).
  * - **Ablage, Suche, Zu erledigen** – überall, wo man im Modus Mappen sieht: der rote Balken mit dem Grund, warum es heikel
  *   ist (gesperrte Mappen, Einträge in der Historie).
@@ -30,7 +30,9 @@ export function Verwaltungsbalken({ ruhig, stand, beenden }: { ruhig: boolean; s
       </p>
       {ruhig && (
         <p className="vb-zeile">
-          {t('konten.verwaltung.zeile')}
+          {/* #1947: Wo bin ich? Am Rechner der ganze Satz, am Handy nur „Verwaltung“ (eine Zeile neben dem Knopf). */}
+          <span className="vb-lang">{t('konten.verwaltung.zeile')}</span>
+          <span className="vb-kurz">{t('konten.verwaltung.zeile.kurz')}</span>
           {minuten !== null && (
             <>
               {' · '}

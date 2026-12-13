@@ -259,8 +259,10 @@ for (const handy of [false, true])
       await s.goto(BASIS + '/werkbank/typen');
       const oben = s.getByRole('region', { name: 'Du verwaltest gerade Ablago.' });
       await oben.locator('.vb-zeile').waitFor();
-      // Werkbank: ruhige Zeile mit Restzeit, nichts Rotes, kein Satz in der Statusmeldung.
-      assert.match((await oben.locator('.vb-zeile').textContent()) ?? '', /^Du bist in der Verwaltung · noch 1[45] Min\.$/);
+      // Werkbank: ruhige Zeile mit Restzeit, nichts Rotes, kein Satz in der Statusmeldung. Am Rechner „Du bist in der
+      // Verwaltung“ (#1947), am Handy kurz, damit die Zeile einzeilig bleibt.
+      const zeile = handy ? /^Verwaltung · noch 1[45] Min\.$/ : /^Du bist in der Verwaltung · noch 1[45] Min\.$/;
+      assert.match((await oben.locator('.vb-zeile').innerText()).replace(/\s+/g, ' ').trim(), zeile);
       assert.equal(((await oben.locator('.vb-satz').textContent()) ?? '').trim(), '', 'kein Satz zum Vorlesen in der Werkbank');
       const farbe = await oben.evaluate((el) => getComputedStyle(el).backgroundColor);
       const flaeche = await s.evaluate(() => {

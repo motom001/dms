@@ -131,8 +131,10 @@ function knopfWaechter() {
     const funde = [];
     for (const el of document.querySelectorAll('[data-knopf="anlegen"]')) {
       if (sichtbar(el) && !text(el).startsWith('+')) funde.push(['anlegen-ohne-plus', el]);
-      // #1296: In der Werkbank nennt jeder Anlegen-Knopf den Gegenstand („+ Mappentyp“), nie nur „+ Neu“.
-      else if (sichtbar(el) && location.pathname.startsWith('/werkbank') && /^\+ (Neu|New)/.test(text(el)))
+      // #1296: In der Werkbank nennt jeder Anlegen-Knopf den Gegenstand („+ Mappentyp“), nie nur „+ Neu“. „In der
+      // Werkbank“ nach dem gezeichneten Rahmen, nicht nach der Adresse: Beim Wechsel aus der Ablage (etwa ein Rundgang,
+      // der /werkbank/sichten/neu öffnet) steht die neue Adresse schon da, bevor „+ Neu“ der Ablage verschwindet.
+      else if (sichtbar(el) && el.closest('.rahmen.werkbank') && /^\+ (Neu|New)/.test(text(el)))
         funde.push(['anlegen-ohne-gegenstand', el]);
     }
     for (const el of document.querySelectorAll('[data-knopf="gefahr"]')) {

@@ -114,6 +114,13 @@
 .verwaltungsbalken.ruhig { padding-top: 4px; padding-bottom: 4px; gap: 4px 12px; background: var(--flaeche); color: var(--leise); border-bottom: 1px solid var(--linie); font-size: calc(12.5px * var(--skala, 1)); }
 .verwaltungsbalken .vb-satz:empty { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); flex: none; }
 .verwaltungsbalken.ruhig .vb-zeile { flex: 1 1 auto; }
+/* „Du bist in der Verwaltung“ (#1947); am Handy (bis 767 px) nur „Verwaltung“, damit die Zeile neben dem Knopf
+   einzeilig bleibt und der Inhalt oben beginnt (#1204). */
+.verwaltungsbalken .vb-kurz { display: none; }
+@media (max-width: 767px) {
+  .verwaltungsbalken .vb-lang { display: none; }
+  .verwaltungsbalken .vb-kurz { display: inline; }
+}
 .vb-rest { font-variant-numeric: tabular-nums; display: inline-block; min-width: 12ch; }
 .hinweisbanner { background: var(--warn-zart); color: var(--tinte); border-bottom: 1px solid var(--linie); }
 .vertretungsbanner p, .hinweisbanner p { margin: 0; }
