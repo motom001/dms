@@ -18,7 +18,7 @@ import {
   type Pruefung,
 } from '../src/datenbank/anbindung';
 import { Einrichtung } from '../src/einrichtung/einrichtung';
-import { Einrichtungscode, neuerCode } from '../src/einrichtung/einrichtungscode';
+import { codeArtAus, Einrichtungscode, neuerCode } from '../src/einrichtung/einrichtungscode';
 import { speicherEinstellungen } from '../src/einstellungen/einstellungen';
 import { Fachfehler } from '../src/grundlagen/fehler';
 import { Konten } from '../src/konten';
@@ -128,10 +128,11 @@ describe('Einrichtungscode (#119)', () => {
 
   it('abgeschaltet (ABLAGO_EINRICHTUNGSCODE=aus, #176): keine Datei, jede Eingabe gilt – nur aus dem Heimnetz (#1359)', async () => {
     const o = await ordner();
-    const c = new Einrichtungscode(o, Date.now, true);
+    const c = new Einrichtungscode(o, Date.now, 'aus');
     assert.equal(await c.bereitstellen(), '');
     assert.ok(!existsSync(join(o, 'EINRICHTUNGSCODE')));
-    assert.equal(c.noetig, false);
+    assert.equal(c.noetigFuer(true), false);
+    assert.equal(c.noetigFuer(false), false);
     assert.equal(c.aktiv, false);
     const heim = { heimnetz: true },
       aussen = { heimnetz: false };
@@ -161,7 +162,8 @@ describe('Einrichtungscode (#119)', () => {
       },
       schriftzug: async () => {},
     });
-    assert.equal(e.codeNoetig, false);
+    assert.equal(e.codeNoetig(true), false);
+    assert.equal(e.codeNoetig(false), false);
     await assert.rejects(
       e.einrichten({ mandant: 'Familie Ohne Code', name: 'Admin', email: 'admin@example.org', passwort: 'ein-langes-passwort' }, aussen, {
         ip: '203.0.113.7',
@@ -248,6 +250,124 @@ describe('Einrichtungsmodus ohne Datenbank (#119)', () => {
   });
 });
 
+describe('Einrichtungscode nur von außerhalb des Heimnetzes (#1965)', () => {
+  it('ABLAGO_EINRICHTUNGSCODE: leer oder unbekannt ist die Vorgabe, „aus“ und „immer“ wörtlich', () => {
+    assert.equal(codeArtAus(undefined), 'heimnetz');
+    assert.equal(codeArtAus(''), 'heimnetz');
+    assert.equal(codeArtAus('123456'), 'heimnetz');
+    assert.equal(codeArtAus('aus'), 'aus');
+    assert.equal(codeArtAus(' Immer '), 'immer');
+  });
+
+  it('aus dem Heimnetz ohne Code, von außen nur mit Code; Fehlversuche nur von außen', async () => {
+    const o = await ordner();
+    let jetzt = 0;
+    const c = new Einrichtungscode(o, () => jetzt, 'heimnetz');
+    const code = await c.bereitstellen();
+    assert.equal((await readFile(join(o, 'EINRICHTUNGSCODE'), 'utf8')).trim(), code, 'für die Einrichtung von unterwegs');
+    assert.equal(c.noetigFuer(true), false);
+    assert.equal(c.noetigFuer(false), true);
+    const heim = { heimnetz: true };
+    c.pruefe(heim);
+    c.pruefe({ code: 'AAAA-AAAA-AAAA', heimnetz: true });
+    assert.equal(c.stimmt(heim), true);
+    for (const x of [{ heimnetz: false }, undefined, '']) {
+      assert.throws(
+        () => c.pruefe(x),
+        (e: unknown) => e instanceof Fachfehler && e.status === 403 && /eingeben/.test(e.message),
+      );
+      assert.equal(c.stimmt(x), false);
+    }
+    c.pruefe({ code, heimnetz: false });
+    assert.equal(c.stimmt({ code, heimnetz: false }), true);
+    for (let i = 0; i < 10; i++) assert.throws(() => c.pruefe({ code: 'AAAA-AAAA-AAAA', heimnetz: false }), /stimmt nicht/);
+    assert.throws(() => c.pruefe({ code, heimnetz: false }), /Zu viele/);
+    c.pruefe(heim);
+    jetzt += 11 * 60_000;
+    c.pruefe({ code, heimnetz: false });
+    await c.entfernen();
+    assert.throws(() => c.pruefe(heim), /bereits abgeschlossen/, 'auch im Heimnetz nur bis zur Einrichtung');
+  });
+
+  it('„Dein Konto“ aus dem Heimnetz ohne Code; Status meldet den Code nur für außen', async () => {
+    const o = await ordner();
+    const code = new Einrichtungscode(o, Date.now, 'heimnetz');
+    const c = await code.bereitstellen();
+    let name: string | null = 'Mandant';
+    const e = new Einrichtung({
+      konten: new Konten(speicherKontoRepo(), null, 'http://dms'),
+      code,
+      einstellungen: speicherEinstellungen(),
+      mandant: {
+        name: async () => name,
+        umbenennen: async (n) => {
+          name = n;
+        },
+      },
+      schriftzug: async () => {},
+    });
+    assert.equal(e.codeNoetig(true), false);
+    assert.equal(e.codeNoetig(false), true);
+    const daten = { mandant: 'Familie Heim', name: 'Admin', email: 'admin@example.org', passwort: 'ein-langes-passwort' };
+    await assert.rejects(e.einrichten(daten, { heimnetz: false }, { ip: '203.0.113.7', geraet: '' }), /eingeben/);
+    await assert.rejects(
+      e.einrichten(daten, { code: 'AAAA-AAAA-AAAA', heimnetz: false }, { ip: '203.0.113.7', geraet: '' }),
+      /stimmt nicht/,
+    );
+    const r = await e.einrichten(daten, { heimnetz: true }, { ip: '192.168.1.20', geraet: '' });
+    assert.deepEqual(r.benutzer.verwaltung, ['*']);
+    assert.ok(!existsSync(code.datei), 'Code nach der Einrichtung gelöscht');
+    assert.equal(e.codeNoetig(false), false);
+    await assert.rejects(e.einrichten(daten, { code: c, heimnetz: false }, { ip: '1', geraet: '' }), /bereits abgeschlossen/);
+  });
+
+  it(
+    'Einrichtungsmodus: direkt aus dem Heimnetz ohne Code, über einen nicht vertrauten Proxy nur mit Code',
+    { skip: !mitFastify && 'fastify nicht installiert' },
+    async () => {
+      const { einrichtungsmodus } = await import('../src/einrichtung/einrichtungsmodus');
+      const o = await ordner();
+      const port = 4800 + Math.floor(Math.random() * 500);
+      const fertig = einrichtungsmodus({
+        geheim: o,
+        code: new Einrichtungscode(o, Date.now, 'heimnetz'),
+        vorbelegt: null,
+        quelle: null,
+        fehler: null,
+        port,
+        host: '127.0.0.1',
+        pruefe: async () => ({ ok: true, postgres: '17', eingerichtet: false, benutzer: 0 }),
+        anlegen: async () => {},
+      });
+      const url = `http://127.0.0.1:${port}`;
+      for (let i = 0; i < 50 && !existsSync(join(o, 'EINRICHTUNGSCODE')); i++) await new Promise((r) => setTimeout(r, 20));
+      await new Promise((r) => setTimeout(r, 100));
+      const c = (await readFile(join(o, 'EINRICHTUNGSCODE'), 'utf8')).trim();
+      // Über einen Reverse-Proxy ohne ABLAGO_TRUST_PROXY gilt die Anfrage nicht als Heimnetz (wie beim Notfallzugang).
+      const aussen = { 'x-forwarded-for': '203.0.113.7' };
+      const status = async (koepfe: Record<string, string> = {}) =>
+        ((await (await fetch(`${url}/api/konto/status`, { headers: koepfe })).json()) as { einrichtung: { code: boolean } }).einrichtung
+          .code;
+      assert.equal(await status(), false);
+      assert.equal(await status(aussen), true);
+      const post = (pfad: string, koepfe: Record<string, string>) =>
+        fetch(url + pfad, { method: 'POST', headers: { 'content-type': 'application/json', 'x-dms': '1', ...koepfe }, body: '{}' });
+      assert.equal((await post('/api/einrichtung/code', aussen)).status, 403);
+      assert.equal((await post('/api/einrichtung/code', { ...aussen, 'x-einrichtungscode': 'AAAA-AAAA-AAAA' })).status, 403);
+      assert.equal((await post('/api/einrichtung/code', { ...aussen, 'x-einrichtungscode': c })).status, 200);
+      assert.equal((await post('/api/einrichtung/code', {})).status, 200);
+      const eingabe = { anbindung: { host: 'db', port: 5432, datenbank: 'dms', benutzer: 'dms', passwort: 'x' } };
+      const r = await fetch(`${url}/api/einrichtung/datenbank/uebernehmen`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', 'x-dms': '1' },
+        body: JSON.stringify(eingabe),
+      });
+      assert.equal(r.status, 200);
+      assert.equal((await fertig).host, 'db');
+    },
+  );
+});
+
 describe('Mandant und „Dein Konto“ mit Code (#119, #821)', () => {
   it('legt beides an, setzt Schriftzug, löscht den Code, merkt die weiteren Schritte', async () => {
     const o = await ordner();
@@ -270,6 +390,7 @@ describe('Mandant und „Dein Konto“ mit Code (#119, #821)', () => {
         schriftzug = t;
       },
     });
+    assert.equal(e.codeNoetig(true), true, 'ABLAGO_EINRICHTUNGSCODE=immer: auch im Heimnetz');
     const daten = { mandant: '  Familie   Muster ', name: 'Admin', email: 'admin@example.org', passwort: 'ein-langes-passwort' };
     await assert.rejects(e.einrichten(daten, 'FALSCH', { ip: '1', geraet: '' }), /stimmt nicht/);
     await assert.rejects(e.einrichten({ ...daten, mandant: '' }, c, { ip: '1', geraet: '' }), /Namen angeben/);
@@ -277,7 +398,7 @@ describe('Mandant und „Dein Konto“ mit Code (#119, #821)', () => {
     assert.deepEqual(r.benutzer.verwaltung, ['*']);
     assert.equal(name, 'Familie Muster');
     assert.equal(schriftzug, 'Familie Muster');
-    assert.equal(e.codeNoetig, false);
+    assert.equal(e.codeNoetig(false), false);
     assert.ok(!existsSync(code.datei));
     assert.deepEqual(await e.stand(), { offen: true, erledigt: [], uebersprungen: [], mandant: 'Familie Muster' });
     await e.merke('schluessel', false, 'admin');

@@ -38,7 +38,7 @@ Das dauert ein, zwei Minuten. Dabei geschieht:
 
 ## 3. Einrichten im Browser
 
-Öffne `http://<Rechner>:8080`, also z. B. `http://192.168.1.20:8080`. Den **Einrichtungscode** zeigt:
+Öffne `http://<Rechner>:8080`, also z. B. `http://192.168.1.20:8080`. Aus dem Heimnetz geht die Einrichtung ohne Code; nur von außerhalb fragt der Assistent nach dem **Einrichtungscode**. Den zeigt:
 
 ```sh
 sudo cat /var/lib/ablago/geheim/EINRICHTUNGSCODE

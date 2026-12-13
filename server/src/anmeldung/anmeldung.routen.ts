@@ -82,7 +82,8 @@ function kontoStatusRouten(k: RoutenKontext): Route[] {
           einrichtung: x.einrichtung
             ? {
                 phase: 'konto',
-                code: x.einrichtung.codeNoetig,
+                // #1965: im Heimnetz meist ohne Code.
+                code: x.einrichtung.codeNoetig(typeof a.einrichtungscode === 'object' && a.einrichtungscode.heimnetz),
                 assistent: hatGesamt(a.benutzer) && !a.sitzungsDaten?.vertretungId ? (await x.einrichtung.stand()).offen : false,
               }
             : null,

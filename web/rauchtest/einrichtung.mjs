@@ -43,12 +43,17 @@ rauchtest(
       await s.goto(BASIS + '/');
       await s.getByRole('heading', { name: 'Sprache' }).waitFor();
       await s.getByRole('button', { name: 'Weiter' }).click();
-      await s.getByLabel('Einrichtungscode').fill(await einrichtungscode());
-      await s.getByRole('button', { name: 'Weiter' }).click();
+      // #1965: Aus dem Heimnetz (hier localhost) überspringt der Assistent den Code, außer mit ABLAGO_EINRICHTUNGSCODE=immer.
       // Ist die Datenbank schon angebunden (Linux-Paket, #1958: postinst richtet das PostgreSQL des Rechners ein),
-      // überspringt der Assistent ihren Schritt.
+      // überspringt er auch ihren Schritt.
+      const codeFeld = s.getByLabel('Einrichtungscode');
       const datenbank = s.getByRole('heading', { name: 'Datenbank', exact: true });
       const neuOderWiederherstellen = s.getByRole('heading', { name: 'Neu einrichten oder wiederherstellen?' });
+      await codeFeld.or(datenbank).or(neuOderWiederherstellen).first().waitFor();
+      if (await codeFeld.isVisible()) {
+        await codeFeld.fill(await einrichtungscode());
+        await s.getByRole('button', { name: 'Weiter' }).click();
+      }
       await datenbank.or(neuOderWiederherstellen).first().waitFor();
       if (await datenbank.isVisible()) {
         await s.getByRole('textbox', { name: /^Server/ }).fill(process.env.DB_HOST ?? 'localhost');

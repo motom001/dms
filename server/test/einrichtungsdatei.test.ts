@@ -554,7 +554,7 @@ describe('Schnittstellen des Assistenten über HTTP (#804, #806)', { skip: echte
     const { speicherDateien } = await import('../src/dateien/dateispeicher');
     const { proxyVertrauen } = await import('../src/http/proxy');
     const dienst = new Dienst(speicherRepo(), speicherDateien(), { einstellungen: speicherEinstellungen() });
-    const code = new Einrichtungscode(await ordner(), Date.now, true);
+    const code = new Einrichtungscode(await ordner(), Date.now, 'aus');
     const konten = new Konten(speicherKontoRepo(), null, 'http://nas', dienst.systemtypen.benutzerspiegel());
     const einrichtung = new Einrichtung({
       konten,

@@ -38,7 +38,7 @@ This takes a minute or two. Meanwhile:
 
 ## 3. Set up in the browser {#3-einrichten-im-browser}
 
-Open `http://<computer>:8080`, e.g. `http://192.168.1.20:8080`. The **setup code** is shown by:
+Open `http://<computer>:8080`, e.g. `http://192.168.1.20:8080`. From your home network the setup works without a code; only from outside does the wizard ask for the **setup code**. It is shown by:
 
 ```sh
 sudo cat /var/lib/ablago/geheim/EINRICHTUNGSCODE

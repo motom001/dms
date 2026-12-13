@@ -105,6 +105,8 @@ jobs:
           ABLAGO_DATENWURZEL: ${{ runner.temp }}/daten
           PORT: '3000'
           ABLAGO_VERSION: handbuch
+          # Bild des Schritts „Einrichtungscode“ (#1965): Aus dem Heimnetz – hier localhost – fragt Ablago sonst nicht danach.
+          ABLAGO_EINRICHTUNGSCODE: immer
           # Ein Prozess wie bisher (gleiche Bilder des Systemzustands): Ohne ABLAGO_PROZESSE nähme Ablago seit #1309 zwei.
           ABLAGO_PROZESSE: '1'
           # Paketbilder: gleich mit Datenbank, eingerichtet wird über die Schnittstelle statt im Assistenten.

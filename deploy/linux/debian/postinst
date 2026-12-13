@@ -63,7 +63,7 @@ case "$1" in
     if [ -z "$2" ]; then
       port=$(sed -n 's/^[[:space:]]*PORT=\([0-9]*\).*/\1/p' /etc/ablago/ablago.env | tail -n 1)
       echo "Ablago ist installiert: http://$(hostname -f 2>/dev/null || hostname):${port:-8080}"
-      echo "Den Einrichtungscode zeigt: sudo cat /var/lib/ablago/geheim/EINRICHTUNGSCODE"
+      echo "Aus dem Heimnetz ohne Code; von außerhalb fragt der Assistent nach dem Einrichtungscode: sudo cat /var/lib/ablago/geheim/EINRICHTUNGSCODE"
     fi
     ;;
 esac
