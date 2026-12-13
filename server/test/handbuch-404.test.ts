@@ -2,13 +2,14 @@
  * Seite „nicht gefunden“ von help.ablago.app (#846): leitet alte Adressen auf „aktuell“ um – aber nie auf einen
  * anderen Server. „//andere.example/admin/…“ ist für den Browser eine fremde Adresse (offene Weiterleitung).
  */
+import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
 import vm from 'node:vm';
 
-const WURZEL = new URL('../..', import.meta.url).pathname;
+const WURZEL = fileURLToPath(new URL('../..', import.meta.url));
 
 /** Das Umleitungsskript der 404-Seite (seit #841 in docs/handbuch/start/404.html, vor der Anzeige). */
 function skript(): string {

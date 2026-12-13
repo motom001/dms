@@ -4,6 +4,7 @@
  * Volltext/Vorschau/Stempel/Archivquelle aus der Fassung und gemerkte Passwörter im Konto (Variante A).
  * Beispiel-PDFs mit RC4 und AES entstehen im Test mit qpdf.
  */
+import { NUR_LINUX } from './plattform';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
@@ -148,7 +149,7 @@ describe('Geschützte PDFs: qpdf (#827)', { skip: ohneQpdf }, () => {
     await assert.rejects(entsperrePdf(Buffer.from('%PDF-1.4 kaputt'), null), /nicht entsperren/);
   });
 
-  it('das Passwort steht nie in der Befehlszeile von qpdf (geht über die Standardeingabe)', async () => {
+  it('das Passwort steht nie in der Befehlszeile von qpdf (geht über die Standardeingabe)', { skip: NUR_LINUX }, async () => {
     const dir = await mkdtemp(join(tmpdir(), 'dms-a823-pfad-'));
     ordner.push(dir);
     const echt = execFileSync('sh', ['-c', 'command -v qpdf'], { encoding: 'utf8' }).trim();

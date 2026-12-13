@@ -4,6 +4,7 @@
  * Fortschritt der Migrationen und das ganze DMS (src/index.ts) mit einer langsamen Migration und der Sperre gegen ein
  * Downgrade (#714).
  */
+import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 import { spawn, type ChildProcess } from 'node:child_process';
 import { cpSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
@@ -19,7 +20,7 @@ import { NeuereDatenbankFehler } from '../src/datenbank/db';
 import { sanftesEnde, startfehlerAus, Startmodus } from '../src/einrichtung/startmodus';
 
 const URL_DB = process.env.TEST_DATABASE_URL;
-const SERVER = new URL('..', import.meta.url).pathname;
+const SERVER = fileURLToPath(new URL('..', import.meta.url));
 const tmp = mkdtempSync(join(tmpdir(), 'dms-a746-start-'));
 const datenbanken: string[] = [];
 const prozesse: ChildProcess[] = [];

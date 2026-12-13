@@ -4,6 +4,8 @@
  * Neustart danach. Und die Sperre: Dieselbe Variable in einer eingerichteten, echten Installation legt nichts an,
  * das DMS läuft normal und meldet den Abbruch in der Werkbank-Übersicht.
  */
+import { NUR_LINUX } from './plattform';
+import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 import { spawn, type ChildProcess } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
@@ -14,7 +16,7 @@ import { after, describe, it } from 'node:test';
 import type { LasttestStand } from '../../shared/src/lasttest';
 
 const URL_DB = process.env.TEST_DATABASE_URL;
-const SERVER = new URL('..', import.meta.url).pathname;
+const SERVER = fileURLToPath(new URL('..', import.meta.url));
 const WEB_DIST = join(SERVER, '..', 'web', 'dist');
 const tmp = mkdtempSync(join(tmpdir(), 'dms-lasttest-e2e-'));
 const datenbanken: string[] = [];
@@ -120,91 +122,95 @@ function pruefeVersionUndVorlauf(s: LasttestStand, vorher: LasttestStand['live']
 }
 
 describe('Lasttest-Modus Ende zu Ende (#612)', { skip: !URL_DB && 'TEST_DATABASE_URL fehlt', timeout: 600_000 }, () => {
-  it('nur ABLAGO_LASTTEST=klein, ohne Ordner: Seite, Lauf bis zum Ergebnis, Herunterfahren, Neustart ohne zweiten Lauf', async () => {
-    const db = await neueDatenbank('frisch');
-    const wurzel = join(tmp, 'frisch');
-    // #1254: Das Journal für den Durchgang „+ Anmeldeschutz“ nur kurz füllen (sonst 1.800 Fehlanmeldungen).
-    const env = { ABLAGO_LASTTEST: 'klein', ABLAGO_LASTTEST_DAUER: '3', ABLAGO_LASTTEST_JOURNAL: '30' };
-    const d = await starte(db, wurzel, env);
-    const status = await json<{ lasttest?: boolean }>(fetch(`${d.basis}/api/konto/status`));
-    assert.equal(status.lasttest, true);
-    assert.equal((await fetch(`${d.basis}/api/mappen`)).status, 503, 'keine Ablage unter dem Port');
-    // Die Seite selbst gibt es nur mit gebauter Oberfläche (im Image immer; in der CI laufen die Tests vor dem Bauen,
-    // dort prüft deploy/komplett-probe.sh die Seite im echten Container).
-    if (existsSync(join(WEB_DIST, 'index.html')))
-      assert.match(await (await fetch(`${d.basis}/`)).text(), /<div id="root">/, 'Seite der Oberfläche');
-    let s: LasttestStand;
-    /** #895: Werte der laufenden Messung, wie sie die Seite zeigt. */
-    let live: LasttestStand['live'] = null;
-    /** #1117: Werte schon beim Anlegen der Demo-Mappen (ohne Durchgang). */
-    let vorher: LasttestStand['live'] = null;
-    for (let i = 0; ; i++) {
-      s = await json<LasttestStand>(fetch(`${d.basis}/api/lasttest`));
-      if (s.live?.jetzt.name && s.live.verlauf.length >= (live?.verlauf.length ?? 0)) live = s.live;
-      vorher ??= vorDenDurchgaengen(s);
-      if (s.zustand !== 'laeuft') break;
-      if (i > 600) throw new Error(`Lasttest nicht fertig:\n${d.log()}`);
-      await new Promise((r) => setTimeout(r, 500));
-    }
-    assert.equal(s.zustand, 'fertig', `${s.meldung}\n${d.log()}`);
-    assert.deepEqual(s.fertigeStufen, ['klein']);
-    // Der bisherige Durchgang, danach „mit Speichern“ (#739) und die Zusatz-Durchgänge (#1254, #1206) als eigene Zeilen.
-    assert.deepEqual(
-      s.durchgaenge.map((x) => x.name),
-      ['klein', 'klein + Speichern', 'klein + Pakete und Tabellen', 'klein + Anmeldeschutz', 'klein + ohne Anmeldung'],
-    );
-    // #1206: Ergebnis der Flut im Ergebnisblock.
-    assert.match(
-      s.ergebnis!.vorlage,
-      /klein \+ ohne Anmeldung\s+25 gleichzeitig: Personen p50 [^\n]*Flut je 100 gleichzeitig aus einem IP-Bereich/,
-    );
-    assert.match(
-      s.ergebnis!.vorlage,
-      /Messergebnis Lasttest[\s\S]*Gerät\/Modell: \{\{geraet\}\}[\s\S]*klein\s+25 gleichzeitig: p50[^\n]*\n  Engpass klein: Warten auf DB-Verbindung p95 [^\n]*\n(?:  Teuerste Abfragen klein: [^\n]*\n)?(?:  CPU je Gruppe klein [^\n]*\n)?klein \+ Speichern\s+25 gleichzeitig: p50/,
-    );
-    // #895: CPU je Gruppe unter der Stufe, Protokoll als Zeile; im Bericht ausführlich; live auf der Seite.
-    assert.match(
-      s.ergebnis!.vorlage,
-      /\n  CPU je Gruppe klein \(% eines Kerns, Speicher RSS höchstens\): Ablago Prozess 1 \d+ % \d+ MB · Lastgenerator \d+ % /,
-    );
-    assert.match(s.ergebnis!.vorlage, /\nProtokoll: (keine Warnungen und Fehler|[\d.]+ Warnungen und Fehler, \d+ (?:Art|Arten) – )/);
-    assert.match(s.ergebnis!.bericht, /CPU und Speicher je Gruppe „klein“[\s\S]*Warnungen und Fehler im Protokoll \(#895/);
-    assert.ok(live && live.jetzt.name?.startsWith('klein') && live.jetzt.n === 25, 'Werte der laufenden Messung auf der Seite');
-    pruefeVersionUndVorlauf(s, vorher);
-    assert.ok(
-      live.jetzt.gruppen?.some((g) => g.art === 'lastgenerator'),
-      'Lastgenerator erkannt',
-    );
-    assert.equal(s.live, null, 'nach dem Lauf weg');
-    // Engpass (#874): eigene Zeile je Durchgang, über alle Prozesse.
-    assert.match(s.ergebnis!.vorlage, /\n  Engpass klein \+ Speichern: [^\n]*Speicher je Prozess: Prozess 1: \d+ MB \(Halde \d+\)/);
-    assert.ok(!/Abgelehnt \(4xx\)/.test(s.ergebnis!.bericht), 'alle schreibenden Anfragen gehen durch');
-    assert.match(s.ergebnis!.bericht, /Bestand: 50\d\d Mappen \(5000 Demo-Mappen\)/);
-    assert.ok(
-      !/lasttest-passwort|lasttest-person-passwort|EINRICHTUNGSCODE|127\.0\.0\.1/.test(JSON.stringify(s)),
-      'keine Zugangsdaten, keine Adressen',
-    );
-    // #920: je Person ein eigenes Konto – im Bericht und im Ergebnisblock erkennbar.
-    assert.match(s.ergebnis!.vorlage, /\nPersonen: je Person ein eigenes Konto \(30 Konten, reihum; seit #920\)\n/);
-    assert.match(s.ergebnis!.bericht, /Simulierte Personen \(#920\): je Person ein eigenes Konto mit eigener Sitzung – 30 Konten/);
-    assert.ok(!/@example\.org/.test(s.ergebnis!.vorlage), 'keine Adressen der Konten im Ergebnis');
-    await post(d.basis, '/api/lasttest/angaben', { geraet: 'Beispiel-NAS, 8 GB RAM', speicher: 'SSD' });
-    const datei = join(wurzel, 'ergebnis', 'lasttest-klein.md');
-    assert.match(readFileSync(datei, 'utf8'), /Gerät\/Modell: Beispiel-NAS, 8 GB RAM/);
-    assert.match(d.log(), /Messergebnis Lasttest/, 'Ergebnis auch in den Logs');
+  it(
+    'nur ABLAGO_LASTTEST=klein, ohne Ordner: Seite, Lauf bis zum Ergebnis, Herunterfahren, Neustart ohne zweiten Lauf',
+    { skip: NUR_LINUX },
+    async () => {
+      const db = await neueDatenbank('frisch');
+      const wurzel = join(tmp, 'frisch');
+      // #1254: Das Journal für den Durchgang „+ Anmeldeschutz“ nur kurz füllen (sonst 1.800 Fehlanmeldungen).
+      const env = { ABLAGO_LASTTEST: 'klein', ABLAGO_LASTTEST_DAUER: '3', ABLAGO_LASTTEST_JOURNAL: '30' };
+      const d = await starte(db, wurzel, env);
+      const status = await json<{ lasttest?: boolean }>(fetch(`${d.basis}/api/konto/status`));
+      assert.equal(status.lasttest, true);
+      assert.equal((await fetch(`${d.basis}/api/mappen`)).status, 503, 'keine Ablage unter dem Port');
+      // Die Seite selbst gibt es nur mit gebauter Oberfläche (im Image immer; in der CI laufen die Tests vor dem Bauen,
+      // dort prüft deploy/komplett-probe.sh die Seite im echten Container).
+      if (existsSync(join(WEB_DIST, 'index.html')))
+        assert.match(await (await fetch(`${d.basis}/`)).text(), /<div id="root">/, 'Seite der Oberfläche');
+      let s: LasttestStand;
+      /** #895: Werte der laufenden Messung, wie sie die Seite zeigt. */
+      let live: LasttestStand['live'] = null;
+      /** #1117: Werte schon beim Anlegen der Demo-Mappen (ohne Durchgang). */
+      let vorher: LasttestStand['live'] = null;
+      for (let i = 0; ; i++) {
+        s = await json<LasttestStand>(fetch(`${d.basis}/api/lasttest`));
+        if (s.live?.jetzt.name && s.live.verlauf.length >= (live?.verlauf.length ?? 0)) live = s.live;
+        vorher ??= vorDenDurchgaengen(s);
+        if (s.zustand !== 'laeuft') break;
+        if (i > 600) throw new Error(`Lasttest nicht fertig:\n${d.log()}`);
+        await new Promise((r) => setTimeout(r, 500));
+      }
+      assert.equal(s.zustand, 'fertig', `${s.meldung}\n${d.log()}`);
+      assert.deepEqual(s.fertigeStufen, ['klein']);
+      // Der bisherige Durchgang, danach „mit Speichern“ (#739) und die Zusatz-Durchgänge (#1254, #1206) als eigene Zeilen.
+      assert.deepEqual(
+        s.durchgaenge.map((x) => x.name),
+        ['klein', 'klein + Speichern', 'klein + Pakete und Tabellen', 'klein + Anmeldeschutz', 'klein + ohne Anmeldung'],
+      );
+      // #1206: Ergebnis der Flut im Ergebnisblock.
+      assert.match(
+        s.ergebnis!.vorlage,
+        /klein \+ ohne Anmeldung\s+25 gleichzeitig: Personen p50 [^\n]*Flut je 100 gleichzeitig aus einem IP-Bereich/,
+      );
+      assert.match(
+        s.ergebnis!.vorlage,
+        /Messergebnis Lasttest[\s\S]*Gerät\/Modell: \{\{geraet\}\}[\s\S]*klein\s+25 gleichzeitig: p50[^\n]*\n  Engpass klein: Warten auf DB-Verbindung p95 [^\n]*\n(?:  Teuerste Abfragen klein: [^\n]*\n)?(?:  CPU je Gruppe klein [^\n]*\n)?klein \+ Speichern\s+25 gleichzeitig: p50/,
+      );
+      // #895: CPU je Gruppe unter der Stufe, Protokoll als Zeile; im Bericht ausführlich; live auf der Seite.
+      assert.match(
+        s.ergebnis!.vorlage,
+        /\n  CPU je Gruppe klein \(% eines Kerns, Speicher RSS höchstens\): Ablago Prozess 1 \d+ % \d+ MB · Lastgenerator \d+ % /,
+      );
+      assert.match(s.ergebnis!.vorlage, /\nProtokoll: (keine Warnungen und Fehler|[\d.]+ Warnungen und Fehler, \d+ (?:Art|Arten) – )/);
+      assert.match(s.ergebnis!.bericht, /CPU und Speicher je Gruppe „klein“[\s\S]*Warnungen und Fehler im Protokoll \(#895/);
+      assert.ok(live && live.jetzt.name?.startsWith('klein') && live.jetzt.n === 25, 'Werte der laufenden Messung auf der Seite');
+      pruefeVersionUndVorlauf(s, vorher);
+      assert.ok(
+        live.jetzt.gruppen?.some((g) => g.art === 'lastgenerator'),
+        'Lastgenerator erkannt',
+      );
+      assert.equal(s.live, null, 'nach dem Lauf weg');
+      // Engpass (#874): eigene Zeile je Durchgang, über alle Prozesse.
+      assert.match(s.ergebnis!.vorlage, /\n  Engpass klein \+ Speichern: [^\n]*Speicher je Prozess: Prozess 1: \d+ MB \(Halde \d+\)/);
+      assert.ok(!/Abgelehnt \(4xx\)/.test(s.ergebnis!.bericht), 'alle schreibenden Anfragen gehen durch');
+      assert.match(s.ergebnis!.bericht, /Bestand: 50\d\d Mappen \(5000 Demo-Mappen\)/);
+      assert.ok(
+        !/lasttest-passwort|lasttest-person-passwort|EINRICHTUNGSCODE|127\.0\.0\.1/.test(JSON.stringify(s)),
+        'keine Zugangsdaten, keine Adressen',
+      );
+      // #920: je Person ein eigenes Konto – im Bericht und im Ergebnisblock erkennbar.
+      assert.match(s.ergebnis!.vorlage, /\nPersonen: je Person ein eigenes Konto \(30 Konten, reihum; seit #920\)\n/);
+      assert.match(s.ergebnis!.bericht, /Simulierte Personen \(#920\): je Person ein eigenes Konto mit eigener Sitzung – 30 Konten/);
+      assert.ok(!/@example\.org/.test(s.ergebnis!.vorlage), 'keine Adressen der Konten im Ergebnis');
+      await post(d.basis, '/api/lasttest/angaben', { geraet: 'Beispiel-NAS, 8 GB RAM', speicher: 'SSD' });
+      const datei = join(wurzel, 'ergebnis', 'lasttest-klein.md');
+      assert.match(readFileSync(datei, 'utf8'), /Gerät\/Modell: Beispiel-NAS, 8 GB RAM/);
+      assert.match(d.log(), /Messergebnis Lasttest/, 'Ergebnis auch in den Logs');
 
-    assert.equal((await post(d.basis, '/api/lasttest/beenden', {})).status, 200);
-    assert.equal(await d.ende, 0, 'Ablago beendet sich – der Container endet mit ihm');
-    assert.ok(existsSync(join(wurzel, 'ergebnis', 'beendet')));
+      assert.equal((await post(d.basis, '/api/lasttest/beenden', {})).status, 200);
+      assert.equal(await d.ende, 0, 'Ablago beendet sich – der Container endet mit ihm');
+      assert.ok(existsSync(join(wurzel, 'ergebnis', 'beendet')));
 
-    // Neustart (z. B. Neustart-Regel der NAS): kein zweiter Lauf, das Ergebnis steht noch da.
-    const n = await starte(db, wurzel, env);
-    const s2 = await json<LasttestStand>(fetch(`${n.basis}/api/lasttest`));
-    assert.equal(s2.zustand, 'beendet');
-    assert.equal(s2.angaben.geraet, 'Beispiel-NAS, 8 GB RAM');
-    n.prozess.kill('SIGTERM');
-    await n.ende;
-  });
+      // Neustart (z. B. Neustart-Regel der NAS): kein zweiter Lauf, das Ergebnis steht noch da.
+      const n = await starte(db, wurzel, env);
+      const s2 = await json<LasttestStand>(fetch(`${n.basis}/api/lasttest`));
+      assert.equal(s2.zustand, 'beendet');
+      assert.equal(s2.angaben.geraet, 'Beispiel-NAS, 8 GB RAM');
+      n.prozess.kill('SIGTERM');
+      await n.ende;
+    },
+  );
 
   it('ABLAGO_LASTTEST in einer echten Installation: nichts angelegt, Ablago läuft normal, Hinweis in der Übersicht', async () => {
     const db = await neueDatenbank('echt');

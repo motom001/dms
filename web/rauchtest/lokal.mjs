@@ -12,7 +12,7 @@
  * `dms_rauchtest_<zeit>` – alte lassen sich mit `dropdb` aufräumen. Fehlerbilder landen in rauchtest-fehler/.
  */
 import { spawn, spawnSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readdirSync } from 'node:fs';
+import { existsSync, mkdtempSync, openSync, readdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -24,8 +24,11 @@ const ohneBau = args.includes('--ohne-bau');
 const bereich = args.find((a) => !a.startsWith('--'));
 const PORT = process.env.PORT || '3100';
 
+// Windows (#1959): npm und npx sind dort .cmd-Dateien, die nur über die Shell starten.
+const SHELL = process.platform === 'win32';
+
 function lauf(befehl, argumente, optionen = {}) {
-  const r = spawnSync(befehl, argumente, { stdio: 'inherit', cwd: WURZEL, ...optionen });
+  const r = spawnSync(befehl, argumente, { stdio: 'inherit', cwd: WURZEL, shell: SHELL, ...optionen });
   if (r.status !== 0) {
     console.error(`✖ ${befehl} ${argumente.join(' ')} scheiterte (Code ${r.status}).`);
     process.exit(r.status || 1);
@@ -66,7 +69,9 @@ const umgebung = {
 };
 
 console.log(`→ Ablago starten (Port ${PORT}, Daten in ${daten}, Datenbank ${dbName}) …`);
-const ablago = spawn('node', ['server/dist/index.js'], { cwd: WURZEL, env: umgebung, stdio: ['ignore', 'ignore', 'inherit'] });
+// RAUCHTEST_PROTOKOLL=<datei>: die Ausgabe von Ablago dorthin (die CI unter Windows zeigt sie bei einem Fehler, #1959).
+const protokoll = process.env.RAUCHTEST_PROTOKOLL ? openSync(process.env.RAUCHTEST_PROTOKOLL, 'a') : 'ignore';
+const ablago = spawn(process.execPath, ['server/dist/index.js'], { cwd: WURZEL, env: umgebung, stdio: ['ignore', protokoll, 'inherit'] });
 const beenden = () => ablago.exitCode === null && ablago.kill('SIGTERM');
 process.on('exit', beenden);
 process.on('SIGINT', () => process.exit(130));
@@ -89,7 +94,7 @@ for (;;) {
 }
 
 console.log(`→ Rauchtests: ${bereich ?? 'alle Bereiche'} …`);
-const r = spawnSync('node', [skript, join(WURZEL, 'rauchtest-fehler'), join(WURZEL, 'rauchtest-muster')], {
+const r = spawnSync(process.execPath, [skript, join(WURZEL, 'rauchtest-fehler'), join(WURZEL, 'rauchtest-muster')], {
   cwd: WURZEL,
   stdio: 'inherit',
   env: {

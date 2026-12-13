@@ -9,6 +9,7 @@
  * 1–2 Dokumenten (2–8 KB Volltext). `--migrieren` führt fehlende Migrationen aus und misst ihre Dauer (Neuaufbau
  * des Suchindex). Ausgabe: Markdown-Tabelle (Median aus `--laeufe` Läufen, nach einem Aufwärmlauf) mit der Trefferzahl.
  */
+import { fileURLToPath } from 'node:url';
 import { ausUrl, alsUrl, legeDatenbankAn } from '../src/datenbank/anbindung';
 import { speicherDateien } from '../src/dateien/dateispeicher';
 import { verbinde, migriere } from '../src/datenbank/db';
@@ -24,7 +25,7 @@ const arg = (n: string) => {
 const url = process.env.MESS_DATABASE_URL ?? 'postgres://postgres:dms@127.0.0.1:5432/dmssuche';
 const a = ausUrl(url)!;
 const laeufe = Number(arg('--laeufe') ?? 5);
-const migrationen = new URL('../migrations', import.meta.url).pathname;
+const migrationen = fileURLToPath(new URL('../migrations', import.meta.url));
 
 if (process.argv.includes('--neu')) {
   const admin = verbinde(alsUrl(a, 'postgres'));

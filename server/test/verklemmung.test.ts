@@ -3,6 +3,7 @@
  * Texterkennung dürfen sich in der Datenbank nicht gegenseitig blockieren (Deadlock) – sonst bricht PostgreSQL
  * einen Vorgang ab und das Ergebnis der Texterkennung ginge verloren. Nur mit TEST_DATABASE_URL.
  */
+import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { after, describe, it } from 'node:test';
@@ -38,7 +39,7 @@ async function aufbau() {
     await admin.unsafe(`DROP DATABASE IF EXISTS "${a.datenbank}" WITH (FORCE)`).catch(() => {});
     await admin.end();
   });
-  await migriere(sql, new URL('../migrations', import.meta.url).pathname, () => {});
+  await migriere(sql, fileURLToPath(new URL('../migrations', import.meta.url)), () => {});
   const r = pgRepo(sql, HAUSHALT) as Repo;
   const dateien = speicherDateien();
   const einstellungen = speicherEinstellungen();

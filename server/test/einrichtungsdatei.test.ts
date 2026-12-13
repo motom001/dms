@@ -3,6 +3,7 @@
  * Prüfen und Datei legen nichts an; die Datei hat keine Geheimnisse; Laden und Speichern ergeben dieselbe Datei;
  * Fehler mit Zeile und Feld; nur mit Einrichtungscode und nur vor der Einrichtung; Abschluss erst mit Notfallblatt.
  */
+import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { mkdtemp } from 'node:fs/promises';
@@ -17,7 +18,7 @@ import { speicherEinstellungen } from '../src/einstellungen/einstellungen';
 import { Konten } from '../src/konten';
 import { speicherKontoRepo } from '../src/konten/konto-repo';
 
-const WURZEL = new URL('../..', import.meta.url).pathname;
+const WURZEL = fileURLToPath(new URL('../..', import.meta.url));
 const DOKU = ['docs/handbuch/admin/docs/einrichtungsdatei', 'docs/handbuch/entwickler/docs/einrichtungsdatei'];
 
 /** Die Beispieldatei aus den Handbüchern – nur Persona-Namen und Beispiel-Domains. */

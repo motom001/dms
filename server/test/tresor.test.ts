@@ -1,6 +1,7 @@
 /**
  * Schlüssel für verschlüsselte Zugangsdaten (#39).
  */
+import { NUR_LINUX } from './plattform';
 import assert from 'node:assert/strict';
 import { mkdtemp, readFile, stat, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -25,7 +26,7 @@ function speicherBetrieb() {
 const ordner = async () => join(await mkdtemp(join(tmpdir(), 'dms-tresor-')), 'geheim');
 
 describe('Tresor (#39)', () => {
-  it('erzeugt den Schlüssel als Datei, nicht in der Datenbank, und verschlüsselt je Wert anders', async () => {
+  it('erzeugt den Schlüssel als Datei, nicht in der Datenbank, und verschlüsselt je Wert anders', { skip: NUR_LINUX }, async () => {
     const einst = speicherBetrieb();
     const datei = join(await ordner(), 'dms.schluessel');
     const t = new Tresor(einst, datei, () => null);
@@ -94,7 +95,7 @@ describe('Tresor (#39)', () => {
     assert.equal(k.zustand, 'fehlt');
   });
 
-  it('findet den Einhängepunkt eines Ordners', () => {
+  it('findet den Einhängepunkt eines Ordners', { skip: NUR_LINUX }, () => {
     const info = [
       '1 0 0:1 / / rw - overlay overlay rw',
       '2 1 0:2 / /data/files rw - ext4 /dev/sda1 rw',

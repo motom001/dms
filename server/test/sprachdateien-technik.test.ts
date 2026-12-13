@@ -4,12 +4,13 @@
  * Übersetzung (neue Sprache, Korrektur, automatischer Lauf) würde sie sonst still nur für diese Sprache ändern, im
  * schlimmsten Fall ohne Sandbox für hochgeladene Dateien oder mit kaputtem Schreibbefehl an die Datenbank.
  */
+import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
 
-const SPRACHEN = new URL('../../shared/src/sprachen', import.meta.url).pathname;
+const SPRACHEN = fileURLToPath(new URL('../../shared/src/sprachen', import.meta.url));
 
 /** Muster, die nur in technischen Werten vorkommen – mit Namen für die Meldung. */
 const MUSTER: Array<[string, RegExp]> = [

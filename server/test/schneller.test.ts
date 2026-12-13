@@ -3,6 +3,7 @@
  * Gleiche Treffer und gleiche Reihenfolge wie vorher; Speichern ganz oder gar nicht; „Bereits vergeben“ über einen
  * Index und ohne Titel fremder Mappen; „verteilt“ gesammelt. PostgreSQL-Teile nur mit TEST_DATABASE_URL.
  */
+import { fileURLToPath } from 'node:url';
 import { imModus } from './hilfen';
 import assert from 'node:assert/strict';
 import { afterEach, describe, it } from 'node:test';
@@ -41,7 +42,7 @@ async function datenbank(): Promise<postgres.Sql> {
     await admin.unsafe(`DROP DATABASE IF EXISTS "${a.datenbank}" WITH (FORCE)`).catch(() => {});
     await admin.end();
   });
-  await migriere(sql, new URL('../migrations', import.meta.url).pathname, () => {});
+  await migriere(sql, fileURLToPath(new URL('../migrations', import.meta.url)), () => {});
   return sql;
 }
 

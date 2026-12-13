@@ -5,6 +5,7 @@
  * Gespeichert ist die Liste aller bisherigen Anker in `charakter/anker.json`. Kommt ein Anker hinzu, gehört er im
  * selben PR ans Ende dieser Liste; ein Anker, der aus `shared/entdecken/anker.yaml` verschwindet, macht den Test rot.
  */
+import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -12,7 +13,7 @@ import { describe, it } from 'node:test';
 import { parse } from 'yaml';
 import { pruefeAnker } from '../../shared/src/entdecken';
 
-const WURZEL = new URL('../..', import.meta.url).pathname;
+const WURZEL = fileURLToPath(new URL('../..', import.meta.url));
 const jetzt = pruefeAnker(parse(readFileSync(join(WURZEL, 'shared/entdecken/anker.yaml'), 'utf8'))).anker.map((a) => a.anker);
 const bisher = JSON.parse(readFileSync(new URL('./charakter/anker.json', import.meta.url), 'utf8')) as string[];
 

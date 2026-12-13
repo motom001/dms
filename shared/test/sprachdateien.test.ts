@@ -4,6 +4,7 @@
  * Schlägt sie fehl, steht in der Meldung Datei und Schlüssel. Anleitung im Entwicklerhandbuch,
  * „Texte und Sprachen → Texte und Sprachdateien“.
  */
+import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
@@ -14,7 +15,7 @@ import { sprachstand } from './sprachdateien-lesen';
 import { textDritte } from '../../shared/src/anrede';
 import { mailtexte } from '../../server/src/mail/mail';
 
-const WURZEL = new URL('../..', import.meta.url).pathname;
+const WURZEL = fileURLToPath(new URL('../..', import.meta.url));
 
 function quelltexte(): Quelltext[] {
   const aus = (ordner: string): Quelltext[] =>

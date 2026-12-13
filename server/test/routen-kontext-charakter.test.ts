@@ -8,7 +8,7 @@
  */
 import assert from 'node:assert/strict';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { dirname } from 'node:path';
+import { dirname, sep } from 'node:path';
 import { PassThrough } from 'node:stream';
 import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
@@ -162,7 +162,8 @@ describe('routenKontext: Hilfen (#1278, Schritt 6b-1)', async () => {
         k[n]() ===
         (x as Record<string, unknown>)[{ nf: 'notfallcode', pfOAuth: 'postfachOAuth', wh: 'wiederherstellung' }[n as string] ?? n];
     ist['exportZiel'] = k.exportZiel();
-    ist['auskunftZiel mit Export-Ordner'] = k.auskunftZiel();
+    // Unter Windows (#1959) mit Backslash – verglichen wird die Schreibweise mit Schrägstrich.
+    ist['auskunftZiel mit Export-Ordner'] = k.auskunftZiel().split(sep).join('/');
     ist['adresse und Rückruf'] = [k.adresse(), k.pfRueckruf()];
     ist['oauthPostfach'] = await was(() => k.oauthPostfach('o'));
     ist['oauthPostfach ohne OAuth'] = await was(() => k.oauthPostfach('p'));

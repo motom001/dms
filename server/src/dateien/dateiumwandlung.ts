@@ -18,7 +18,8 @@
  */
 import { execFile, werkzeugOrdner, schreibeWerkzeugDatei } from '../prozesse/hintergrund';
 import { createHash } from 'node:crypto';
-import { mkdir, readdir, readFile, rename, rm, rmdir, stat, writeFile } from 'node:fs/promises';
+import { mkdir, readdir, readFile, rmdir, stat, writeFile } from 'node:fs/promises';
+import { rename, rm } from '../grundlagen/dateisystem';
 import { join } from 'node:path';
 import {
   BILDPUNKTE_MAX,

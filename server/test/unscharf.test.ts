@@ -2,6 +2,7 @@
  * Unscharfe Suche (#356): Umlaute und ß, Bindestriche, gleichbedeutende Wörter (Werkbank und Wortlisten aus Paketen),
  * Tippfehler mit „Meintest du …?“ – im Arbeitsspeicher und (mit TEST_DATABASE_URL) in PostgreSQL.
  */
+import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 import { afterEach, describe, it } from 'node:test';
 import {
@@ -43,7 +44,7 @@ async function repo(pg: boolean): Promise<{ r: Repo; sql?: import('postgres').Sq
     await admin.unsafe(`DROP DATABASE IF EXISTS "${a.datenbank}" WITH (FORCE)`).catch(() => {});
     await admin.end();
   });
-  await migriere(sql, new URL('../migrations', import.meta.url).pathname, () => {});
+  await migriere(sql, fileURLToPath(new URL('../migrations', import.meta.url)), () => {});
   return { r: pgRepo(sql, HAUSHALT) as never, sql };
 }
 

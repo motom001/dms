@@ -3,6 +3,7 @@
  * nur für den Dienstbenutzer, danach weg), Vollexport Zeile für Zeile ohne lange Sperre der Ereignisschleife und
  * ohne Reste bei einem Abbruch, AES der ZIP-Dateien mit beliebig geschnittenen Stücken.
  */
+import { NUR_LINUX } from './plattform';
 import assert from 'node:assert/strict';
 import { createCipheriv, createHash, createHmac, pbkdf2Sync } from 'node:crypto';
 import { mkdtempSync, rmSync } from 'node:fs';
@@ -40,7 +41,7 @@ const restDateien = async () => (await readdir(hochladen).catch(() => [] as stri
 const fachfehler = (status: number) => (e: unknown) => e instanceof Fachfehler && e.status === status;
 
 describe('Hochladen als Strom (#746)', () => {
-  it('nimmAuf: Größe, Prüfsumme und Kopf beim Lesen; Datei nur für den Dienstbenutzer (0600)', async () => {
+  it('nimmAuf: Größe, Prüfsumme und Kopf beim Lesen; Datei nur für den Dienstbenutzer (0600)', { skip: NUR_LINUX }, async () => {
     const inhalt = Buffer.alloc(3 * MB + 17, 7);
     inhalt.write('%PDF-1.7', 0, 'latin1');
     const h = await nimmAuf(stuecke(inhalt), 5 * MB);
@@ -102,32 +103,36 @@ describe('Hochladen als Strom (#746)', () => {
     assert.deepEqual((await readdir(hochladen)).sort(), ['bleibt.txt']);
   });
 
-  it('Dateispeicher übernimmt die Datei durch Umbenennen; gleicher Inhalt: Datei weg, Ablage unverändert', async () => {
-    const wurzel = join(tmp, 'ablage');
-    const s = ordnerSpeicher(wurzel, 'h');
-    const inhalt = Buffer.from('%PDF-1.4 Vertrag');
-    const h = await nimmAuf(stuecke(inhalt), MB);
-    await Eingang.aus(h)!.lege(s, h.sha256);
-    const ziel = join(wurzel, 'h', h.sha256.slice(0, 2), h.sha256);
-    assert.deepEqual(await readFile(ziel), inhalt);
-    assert.equal((await stat(ziel)).mode & 0o777, 0o644);
-    assert.equal(
-      await stat(h.pfad).then(
-        () => true,
-        () => false,
-      ),
-      false,
-    );
-    const zweite = await nimmAuf(stuecke(inhalt), MB);
-    await Eingang.aus(zweite)!.lege(s, zweite.sha256);
-    assert.equal(
-      await stat(zweite.pfad).then(
-        () => true,
-        () => false,
-      ),
-      false,
-    );
-  });
+  it(
+    'Dateispeicher übernimmt die Datei durch Umbenennen; gleicher Inhalt: Datei weg, Ablage unverändert',
+    { skip: NUR_LINUX },
+    async () => {
+      const wurzel = join(tmp, 'ablage');
+      const s = ordnerSpeicher(wurzel, 'h');
+      const inhalt = Buffer.from('%PDF-1.4 Vertrag');
+      const h = await nimmAuf(stuecke(inhalt), MB);
+      await Eingang.aus(h)!.lege(s, h.sha256);
+      const ziel = join(wurzel, 'h', h.sha256.slice(0, 2), h.sha256);
+      assert.deepEqual(await readFile(ziel), inhalt);
+      assert.equal((await stat(ziel)).mode & 0o777, 0o644);
+      assert.equal(
+        await stat(h.pfad).then(
+          () => true,
+          () => false,
+        ),
+        false,
+      );
+      const zweite = await nimmAuf(stuecke(inhalt), MB);
+      await Eingang.aus(zweite)!.lege(s, zweite.sha256);
+      assert.equal(
+        await stat(zweite.pfad).then(
+          () => true,
+          () => false,
+        ),
+        false,
+      );
+    },
+  );
 
   it('Prüfsumme eines Puffers in Stücken: wie in einem Zug', async () => {
     const b = Buffer.alloc(5 * MB + 3, 9);

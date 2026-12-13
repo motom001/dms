@@ -3,6 +3,8 @@
  * Herunterfahren und Neustart danach. Das Skript ist hier ein Stellvertreter (Meldungen wie lasttest.mjs); der echte
  * Lauf steht in lasttestmodus-e2e.test.ts.
  */
+import { NUR_LINUX } from './plattform';
+import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 import { EventEmitter } from 'node:events';
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
@@ -25,7 +27,7 @@ import type { LasttestStandMitAblauf } from '../../shared/src/lasttestablauf';
 import { Lasttestmodus, lasttestAus } from '../src/lasttest/lasttestmodus';
 import { erkenneSpeicherart, geraeteNummer } from '../src/lasttest/speicherart';
 
-const WURZEL = new URL('../..', import.meta.url).pathname;
+const WURZEL = fileURLToPath(new URL('../..', import.meta.url));
 const tmp = mkdtempSync(join(tmpdir(), 'dms-lasttest-'));
 // Der letzte Lauf der Seite speichert seinen Stand nach dem Ende noch (ohne darauf zu warten): erst kurz warten, sonst
 // legt er den Ergebnisordner während des Aufräumens neu an (ENOTEMPTY).
@@ -112,7 +114,7 @@ describe('Lasttest-Modus (#612): Speicherart erkennen', () => {
     assert.deepEqual(geraeteNummer(dev(259, 3)), { major: 259, minor: 3 });
   });
 
-  it('Partition einer SSD, NVMe, Festplatte', () => {
+  it('Partition einer SSD, NVMe, Festplatte', { skip: NUR_LINUX }, () => {
     const s = sys({ sda: '0', sdb: '1', nvme0n1: '0' }, (x) => {
       mkdirSync(join(x, 'devices/sda/sda1'));
       writeFileSync(join(x, 'devices/sda/sda1/partition'), '1');
@@ -125,7 +127,7 @@ describe('Lasttest-Modus (#612): Speicherart erkennen', () => {
     assert.equal(erkenneSpeicherart('/', { sys: s, dev: dev(259, 0) }), 'NVMe');
   });
 
-  it('RAID aus zwei Festplatten; gemischt oder ohne Blockgerät nur, wenn alle Platten gleich sind', () => {
+  it('RAID aus zwei Festplatten; gemischt oder ohne Blockgerät nur, wenn alle Platten gleich sind', { skip: NUR_LINUX }, () => {
     const s = sys({ sda: '1', sdb: '1', sdc: '0' }, (x) => {
       mkdirSync(join(x, 'devices/md0/slaves'), { recursive: true });
       for (const n of ['sda', 'sdb']) symlinkSync(join(x, 'devices', n), join(x, 'devices/md0/slaves', n));

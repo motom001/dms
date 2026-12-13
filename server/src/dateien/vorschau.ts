@@ -1,5 +1,6 @@
 import { execFile, werkzeugOrdner, liesWerkzeugDatei, schreibeWerkzeugDatei } from '../prozesse/hintergrund';
-import { mkdir, readdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises';
+import { mkdir, readdir, readFile, stat, writeFile } from 'node:fs/promises';
+import { rename, rm } from '../grundlagen/dateisystem';
 import { join } from 'node:path';
 import type { Readable } from 'node:stream';
 import type { Dokument } from '../../../shared/src/model';

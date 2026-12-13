@@ -1,4 +1,6 @@
 /** Einrichtungsassistent (#119): Anbindung, Einrichtungscode, Einrichtungsmodus, Mandant und Administrator. */
+import { NUR_LINUX } from './plattform';
+import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { mkdtemp, readFile, stat } from 'node:fs/promises';
@@ -66,7 +68,7 @@ describe('Datenbank-Anbindung (#119)', () => {
     assert.equal(deute({ code: '3D000' }, A).art, 'datenbank_fehlt');
   });
 
-  it('Datei nur für den Besitzer lesbar, mit Mandant', async () => {
+  it('Datei nur für den Besitzer lesbar, mit Mandant', { skip: NUR_LINUX }, async () => {
     const o = await ordner();
     await schreibeAnbindung(o, { ...A, mandant: '00000000-0000-4000-8000-000000000001' });
     assert.equal((await stat(join(o, 'datenbank.json'))).mode & 0o777, 0o600);
@@ -458,7 +460,7 @@ describe('Anbindung und Mandant gegen PostgreSQL (#119)', { skip: !process.env.T
       assert.deepEqual(leer.ok && [leer.eingerichtet, leer.benutzer], [false, 0]);
       const sql = verbinde(alsUrl(a));
       try {
-        await migriere(sql, new URL('../migrations', import.meta.url).pathname, () => {});
+        await migriere(sql, fileURLToPath(new URL('../migrations', import.meta.url)), () => {});
         const gemerkt: Anbindung[] = [];
         const [{ n: designsVorher }] = await sql`SELECT count(*)::int AS n FROM designs WHERE haushalt_id = ${STANDARD_MANDANT}`;
         const neu = await bestimmeMandant(sql, { ...a }, async (x) => {

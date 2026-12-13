@@ -12,6 +12,7 @@
  * `--neu` legt die Datenbank neu an (ACHTUNG: löscht sie) und erzeugt die Daten; ohne wird die
  * vorhandene gemessen. Ausgabe: Markdown-Tabelle (Median aus 7 Läufen) und mit `--explain` die Pläne.
  */
+import { fileURLToPath } from 'node:url';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -53,7 +54,7 @@ const tabelle = (zeiten: Zeit[]) => {
 const sql = verbinde(url);
 try {
   if (process.argv.includes('--neu')) {
-    await migriere(sql, new URL('../migrations', import.meta.url).pathname, () => {});
+    await migriere(sql, fileURLToPath(new URL('../migrations', import.meta.url)), () => {});
     const t0 = Date.now();
     const r = await baueLeistungsdaten(sql, ordnerSpeicher(dateiOrdner, HAUSHALT), {
       mappen: mappenZahl,

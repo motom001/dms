@@ -10,13 +10,14 @@
  * Texte und Sprachdateien). Was in jeder Sprache gleich bleibt (Namen, Formate, Beispiele), steht mit Grund in
  * `AUSNAHMEN` unten.
  */
+import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { describe, it } from 'node:test';
 import ts from 'typescript';
 
-const WURZEL = new URL('../..', import.meta.url).pathname;
+const WURZEL = fileURLToPath(new URL('../..', import.meta.url));
 
 /**
  * Begründete Ausnahmen: Datei (relativ zu web/src) → Texte, die dort fest bleiben dürfen.

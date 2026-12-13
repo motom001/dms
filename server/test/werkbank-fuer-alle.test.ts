@@ -8,6 +8,7 @@ import { cp, mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, describe, it } from 'node:test';
+import { fileURLToPath } from 'node:url';
 import { fuerAlle, liesAnsicht } from '../../shared/src/werkbankansicht';
 
 const pg = process.env.TEST_DATABASE_URL;
@@ -30,7 +31,7 @@ describe('Werkbank für alle (#1957): Migration 131', { skip: !pg && 'ohne TEST_
       await admin.end();
     });
     // Stand vor #1957: alle Migrationen außer 131.
-    const alle = new URL('../migrations', import.meta.url).pathname;
+    const alle = fileURLToPath(new URL('../migrations', import.meta.url));
     const vorher = await mkdtemp(join(tmpdir(), 'dms-wballe-'));
     offen.push(() => rm(vorher, { recursive: true, force: true }));
     await cp(alle, vorher, { recursive: true, filter: (q) => !q.endsWith('131_werkbank_fuer_alle.sql') });

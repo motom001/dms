@@ -2,6 +2,7 @@
  * Sicherung in KW48: „Wozu?“ (#1529), kein Nachholen direkt nach einer Sicherung und „nachgeholt“ (#1531), Platz für
  * die nächste Sicherung und die erste Sicherung samt Probe nach der Einrichtung (#1509).
  */
+import { NUR_LINUX } from './plattform';
 import assert from 'node:assert/strict';
 import { mkdir, mkdtemp, readFile, rm, truncate, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -113,7 +114,7 @@ describe('Kein Nachholen direkt nach einer Sicherung (#1531)', () => {
 });
 
 describe('Platz und erste Sicherung nach der Einrichtung (#1509)', () => {
-  it('reicht der Platz für die nächste Sicherung voraussichtlich nicht, lässt Ablago sie aus und meldet das', async () => {
+  it('reicht der Platz für die nächste Sicherung voraussichtlich nicht, lässt Ablago sie aus und meldet das', { skip: NUR_LINUX }, async () => {
     const { s } = await aufbau();
     const meta = (await (await s.starte('manuell', 'x')).fertig)!;
     const p = await s.platzFuerNaechste();

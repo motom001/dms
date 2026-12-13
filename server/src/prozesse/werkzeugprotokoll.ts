@@ -9,7 +9,18 @@
  *   Programm samt allem, was es gestartet hat.
  */
 
+import { createHash } from 'node:crypto';
 import { WERKZEUG_AUFTRAG_MAX, WERKZEUG_RAHMEN_MAX } from '../grundlagen/grenzen';
+
+/**
+ * Adresse des Dienstes (#1959): unter Linux der Unix-Socket selbst, unter Windows eine Named Pipe, deren Name aus dem
+ * Pfad abgeleitet ist (`\\.\pipe\ablago-werkzeuge-<Prüfwert>`) – so bleibt ABLAGO_WERKZEUG_DIENST ein Pfad wie unter
+ * Linux. Eine schon angegebene Pipe bleibt, wie sie ist.
+ */
+export function dienstAdresse(pfad: string, windows = process.platform === 'win32'): string {
+  if (!windows || /^\\\\[.?]\\pipe\\/i.test(pfad)) return pfad;
+  return `\\\\.\\pipe\\ablago-werkzeuge-${createHash('sha256').update(pfad).digest('hex').slice(0, 16)}`;
+}
 
 export interface Auftrag {
   befehl: string;

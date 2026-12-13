@@ -4,6 +4,7 @@
  * keine Titel, Feldwerte oder Dateinamen, Prüfsummen, Filter, Ausgabe, eigene Aufbewahrung, nicht änderbar.
  * Arbeitsspeicher und – mit TEST_DATABASE_URL – PostgreSQL.
  */
+import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { after, afterEach, describe, it } from 'node:test';
@@ -42,7 +43,7 @@ async function repo(pg: boolean): Promise<Repo> {
   const sql = verbinde(alsUrl(a));
   offen.push(sql);
   pgSql = sql;
-  await migriere(sql, new URL('../migrations', import.meta.url).pathname, () => {});
+  await migriere(sql, fileURLToPath(new URL('../migrations', import.meta.url)), () => {});
   await sql`INSERT INTO haushalte (id, name) VALUES (${HAUSHALT}, 'Test') ON CONFLICT DO NOTHING`;
   await sql`INSERT INTO benutzer (id, haushalt_id, email, name, rolle) VALUES (${ANNA}, ${HAUSHALT}, 'anna@example.org', 'Anna', 'mitglied')`;
   await sql`INSERT INTO benutzer (id, haushalt_id, email, name, rolle) VALUES (${admin.id}, ${HAUSHALT}, 'admin@example.org', 'Admin', 'admin')`;

@@ -3,6 +3,7 @@
  * font“ beim Rendern, Hinweis unter den eingebauten Werkzeugen, `pdffonts` lesen, Vorschaubilder neu erzeugen.
  * Ohne Schriften nachgestellt mit einer leeren fontconfig (FONTCONFIG_FILE) – so sah das Image vorher aus.
  */
+import { NUR_LINUX } from './plattform';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
@@ -78,21 +79,25 @@ describe('Schriften zum Rendern (#1329)', () => {
     assert.equal(await nichtEingebettet(Buffer.from('kein PDF')), null);
   });
 
-  it("mit Ersatzschriften: Prüfung bestanden; ohne: „Couldn't find a font“ – Hinweis unter den Werkzeugen", async (t) => {
-    if (!hatPoppler) {
-      t.skip('poppler fehlt');
-      return;
-    }
-    assert.equal(await pruefeSchriften(), true);
-    assert.equal(await ohneSchriften(() => pruefeSchriften()), false);
-    const w = { pdftotext: true, pdftoppm: true, qpdf: true, schriften: false };
-    assert.deepEqual(fehlendeWerkzeuge(w), ['schriften']);
-    assert.deepEqual(fehlendeProgramme(w, 'schriften'), ['font-liberation', 'font-dejavu']);
-    // Ältere Stände ohne Prüfung der Schriften: gilt als vorhanden.
-    assert.deepEqual(fehlendeWerkzeuge({ pdftotext: true, pdftoppm: true, qpdf: true }), []);
-  });
+  it(
+    "mit Ersatzschriften: Prüfung bestanden; ohne: „Couldn't find a font“ – Hinweis unter den Werkzeugen",
+    { skip: NUR_LINUX },
+    async (t) => {
+      if (!hatPoppler) {
+        t.skip('poppler fehlt');
+        return;
+      }
+      assert.equal(await pruefeSchriften(), true);
+      assert.equal(await ohneSchriften(() => pruefeSchriften()), false);
+      const w = { pdftotext: true, pdftoppm: true, qpdf: true, schriften: false };
+      assert.deepEqual(fehlendeWerkzeuge(w), ['schriften']);
+      assert.deepEqual(fehlendeProgramme(w, 'schriften'), ['font-liberation', 'font-dejavu']);
+      // Ältere Stände ohne Prüfung der Schriften: gilt als vorhanden.
+      assert.deepEqual(fehlendeWerkzeuge({ pdftotext: true, pdftoppm: true, qpdf: true }), []);
+    },
+  );
 
-  it('beim Rendern bemerkt: Werkzeuge melden die Schriften als fehlend, bis „Erneut prüfen“', async (t) => {
+  it('beim Rendern bemerkt: Werkzeuge melden die Schriften als fehlend, bis „Erneut prüfen“', { skip: NUR_LINUX }, async (t) => {
     if (!hatPoppler) {
       t.skip('poppler fehlt');
       return;
@@ -110,18 +115,22 @@ describe('Schriften zum Rendern (#1329)', () => {
     assert.equal(schriftfehlerGesehen(), false);
   });
 
-  it('Seitenbild für die Archivfassung (Farbe) ohne Schriften: Fehler mit Grund statt Bild ohne Text; Graustufen weiter', async (t) => {
-    if (!hatPoppler) {
-      t.skip('poppler fehlt');
-      return;
-    }
-    await ohneSchriften(async () => {
-      await assert.rejects(graubild(probePdf(), 1, 72, true), /fehlt der Ersatz/);
-      assert.ok((await graubild(probePdf(), 1, 72, false)).length > 0);
-    });
-    assert.ok((await graubild(probePdf(), 1, 72, true)).length > 0);
-    await pruefeSchriften();
-  });
+  it(
+    'Seitenbild für die Archivfassung (Farbe) ohne Schriften: Fehler mit Grund statt Bild ohne Text; Graustufen weiter',
+    { skip: NUR_LINUX },
+    async (t) => {
+      if (!hatPoppler) {
+        t.skip('poppler fehlt');
+        return;
+      }
+      await ohneSchriften(async () => {
+        await assert.rejects(graubild(probePdf(), 1, 72, true), /fehlt der Ersatz/);
+        assert.ok((await graubild(probePdf(), 1, 72, false)).length > 0);
+      });
+      assert.ok((await graubild(probePdf(), 1, 72, true)).length > 0);
+      await pruefeSchriften();
+    },
+  );
 
   it('Vorschaubilder neu erzeugen: das alte bleibt, bis das neue da ist; nicht ersetzbares bleibt', async () => {
     const dateien = speicherDateien();

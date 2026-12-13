@@ -149,6 +149,7 @@ const OHNE_TUER = {
     tresor
   `),
   grundlagen: namen(`
+    dateisystem
     fehler
     grenzen
     netzadressen
@@ -293,6 +294,7 @@ const BASIS = namen(`
   datenbank/db
   einstellungen/einstellungen
   geheimnisse/geheimnis-sperre
+  grundlagen/dateisystem
   grundlagen/fehler
   grundlagen/grenzen
   grundlagen/netzadressen

@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
-import { cp, lstat, mkdir, readdir, realpath, rename, rm, rmdir, utimes } from 'node:fs/promises';
+import { cp, lstat, mkdir, readdir, realpath, rmdir, utimes } from 'node:fs/promises';
+import { rename, rm } from '../grundlagen/dateisystem';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 import { auskuenfteIn, auskunftOrdner } from '../datenschutz/auskunft';
 import type { Einstellungen } from '../einstellungen/einstellungen';

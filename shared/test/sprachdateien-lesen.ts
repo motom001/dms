@@ -3,11 +3,12 @@
  * `<sprache>/<bereich>.json` oder ein Ordner `<sprache>/<bereich>/` mit Teildateien (#1279, z. B. `werkbank/pakete.json`);
  * die Teildateien ergeben zusammen den Bereich, wie `index.ts` im Ordner sie für den Code zusammenführt.
  */
+import { fileURLToPath } from 'node:url';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Sprachstand } from '../../shared/src/sprachpruefung';
 
-export const SPRACHEN = new URL('../src/sprachen', import.meta.url).pathname;
+export const SPRACHEN = fileURLToPath(new URL('../src/sprachen', import.meta.url));
 
 /** Eine Teildatei eines Bereichs: Name ohne `.json` und ihre Texte. */
 export interface Teildatei {

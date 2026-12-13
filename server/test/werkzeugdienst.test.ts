@@ -3,6 +3,7 @@
  * laufen hier kleine Skripte unter deren Namen – so lassen sich Zeitgrenze, Speichergrenze, Standardeingabe und das
  * Ende ganzer Prozessgruppen prüfen. Den eigenen Benutzer im Image prüft die Probe in der CI (komplett-probe.sh).
  */
+import { NUR_LINUX } from './plattform';
 import assert from 'node:assert/strict';
 import {
   chmodSync,
@@ -126,7 +127,7 @@ describe('Werkzeugdienst (#1354)', () => {
     process.env.ABLAGO_WERKZEUG_DIENST = socket;
   });
 
-  it('execFile: Ausgabe, Fehlerausgabe und Exit-Code wie bei node:child_process', async () => {
+  it('execFile: Ausgabe, Fehlerausgabe und Exit-Code wie bei node:child_process', { skip: NUR_LINUX }, async () => {
     const r = await lauf('pdfinfo', ['3', 'a']);
     assert.equal(r.e, null);
     assert.equal(r.aus, 'Pages: 3\n');
@@ -148,7 +149,7 @@ describe('Werkzeugdienst (#1354)', () => {
     assert.match(r.e!.message, /gehört nicht zu den Dokumentwerkzeugen/);
   });
 
-  it('Zeitgrenze: killed, das Programm und sein Kind sind weg', async () => {
+  it('Zeitgrenze: killed, das Programm und sein Kind sind weg', { skip: NUR_LINUX }, async () => {
     const pids = join(tmp, 'pids');
     const t0 = Date.now();
     const r = await lauf('pdftoppm', [pids], { timeout: 500 });
@@ -161,7 +162,7 @@ describe('Werkzeugdienst (#1354)', () => {
     assert.ok(Date.now() - t0 < 2000, `gleich mit der Zeitgrenze, nicht erst nach dem Nachlauf des Dienstes (${Date.now() - t0} ms)`);
   });
 
-  it('spawn: Standardeingabe über den Dienst, kill wie gewohnt', async () => {
+  it('spawn: Standardeingabe über den Dienst, kill wie gewohnt', { skip: NUR_LINUX }, async () => {
     const p = spawn('qpdf', [], { stdio: ['pipe', 'ignore', 'pipe'] });
     let err = '';
     p.stderr!.on('data', (d: Buffer) => (err += d.toString()));
@@ -175,7 +176,7 @@ describe('Werkzeugdienst (#1354)', () => {
     assert.equal(s, 'SIGKILL');
   });
 
-  it('maxBuffer und AbortSignal wie bei node:child_process', async () => {
+  it('maxBuffer und AbortSignal wie bei node:child_process', { skip: NUR_LINUX }, async () => {
     const r = await lauf('pdftotext', [], { maxBuffer: 1024 * 1024 });
     assert.equal(r.e?.code, 'ERR_CHILD_PROCESS_STDIO_MAXBUFFER');
     const ab = new AbortController();
@@ -184,7 +185,7 @@ describe('Werkzeugdienst (#1354)', () => {
     assert.equal(a.e?.name, 'AbortError');
   });
 
-  it('Speichergrenze: nur das Werkzeug scheitert, der Dienst arbeitet weiter', async () => {
+  it('Speichergrenze: nur das Werkzeug scheitert, der Dienst arbeitet weiter', { skip: NUR_LINUX }, async () => {
     const r = await lauf('pdffonts', []);
     assert.ok(r.e, 'dd mit 300 MB scheitert unter 256 MB');
     assert.equal((await lauf('pdfinfo', ['5'])).aus, 'Pages: 5\n', 'nächster Aufruf geht');
@@ -196,7 +197,7 @@ describe('Werkzeugdienst (#1354)', () => {
     }
   });
 
-  it('poppler ohne Speicher (Exit-Code 0, „Out of memory“) gilt als Fehler', async () => {
+  it('poppler ohne Speicher (Exit-Code 0, „Out of memory“) gilt als Fehler', { skip: NUR_LINUX }, async () => {
     const r = await lauf('pdftocairo', []);
     assert.equal(r.e?.code, 'EWERKZEUGSPEICHER');
     assert.match(r.e!.message, /pdftocairo: Out of memory – das PDF braucht mehr Arbeitsspeicher/);
@@ -204,7 +205,7 @@ describe('Werkzeugdienst (#1354)', () => {
     assert.match(r.err, /ABLAGO_WERKZEUG_SPEICHER_MB/, 'auch in der Fehlerausgabe, die viele Aufrufer zeigen');
   });
 
-  it('Stand: Benutzer und Grenzen, gemessen im Dienst', async () => {
+  it('Stand: Benutzer und Grenzen, gemessen im Dienst', { skip: NUR_LINUX }, async () => {
     const a = await werkzeugAbschirmung();
     assert.deepEqual(a, {
       getrennt: true,
@@ -219,7 +220,7 @@ describe('Werkzeugdienst (#1354)', () => {
     assert.match(abschirmungText(a), /getrennt als Benutzer \d+, je Aufruf höchstens 256 MB Arbeitsspeicher/);
   });
 
-  it('Arbeitsordner: unter ABLAGO_WERKZEUG_ARBEIT, für die Gruppe (2770), je Auftrag ein eigener', async () => {
+  it('Arbeitsordner: unter ABLAGO_WERKZEUG_ARBEIT, für die Gruppe (2770), je Auftrag ein eigener', { skip: NUR_LINUX }, async () => {
     const arbeit = join(tmp, 'arbeit');
     mkdirSync(arbeit);
     process.env.ABLAGO_WERKZEUG_ARBEIT = arbeit;
@@ -243,7 +244,7 @@ describe('Arbeitsordner ohne Symlinks (#1354)', () => {
   });
   after(() => rmSync(dir, { recursive: true, force: true }));
 
-  it('Lesen: Symlink eines Werkzeugs auf eine Datei außerhalb → Fehler, die Datei bleibt unberührt', async () => {
+  it('Lesen: Symlink eines Werkzeugs auf eine Datei außerhalb → Fehler, die Datei bleibt unberührt', { skip: NUR_LINUX }, async () => {
     // Über den Dienst: das Werkzeug legt den Symlink selbst an.
     const r = await lauf('pdfimages', [draussen, join(dir, 'bild.jpg')]);
     assert.equal(r.e, null);
@@ -253,7 +254,7 @@ describe('Arbeitsordner ohne Symlinks (#1354)', () => {
     assert.equal(readFileSync(draussen, 'utf8'), 'geheim');
   });
 
-  it('Lesen: Hardlink und FIFO gelten nicht als Ausgabe; eine echte Datei geht', async () => {
+  it('Lesen: Hardlink und FIFO gelten nicht als Ausgabe; eine echte Datei geht', { skip: NUR_LINUX }, async () => {
     linkSync(draussen, join(dir, 'hart.jpg'));
     await assert.rejects(liesWerkzeugDatei(join(dir, 'hart.jpg')), (e: NodeJS.ErrnoException) => e.code === 'EWERKZEUGDATEI');
     execFileSync('mkfifo', [join(dir, 'rohr.jpg')]);
@@ -282,7 +283,7 @@ describe('Ohne Werkzeugdienst: direkt, aber mit Grenzen (#1354)', () => {
     process.env.PATH = `${bin}:${alt.p ?? ''}`;
   });
 
-  it('Speichergrenze gilt auch direkt; Ergebnis wie gewohnt', async () => {
+  it('Speichergrenze gilt auch direkt; Ergebnis wie gewohnt', { skip: NUR_LINUX }, async () => {
     process.env.ABLAGO_WERKZEUG_SPEICHER_MB = '200';
     assert.ok((await lauf('pdffonts', [])).e, 'unter 200 MB scheitert dd mit 300 MB');
     assert.equal((await lauf('pdfinfo', ['4', 'w'])).aus, 'Pages: 4\n');

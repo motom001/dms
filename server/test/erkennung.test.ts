@@ -2,6 +2,7 @@
  * Erkennung im Kern (#336): Muster (reine Funktionen) und Vorschläge beim Zuordnen von Post – Absender,
  * Angaben, Zielmappe, nur lesbare Mappen. Alle Briefe, Namen, Nummern und Adressen sind erfunden.
  */
+import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 import { postFuerDich, wieImModus } from './hilfen';
 import { describe, it } from 'node:test';
@@ -363,7 +364,7 @@ describe('Erkennung: Ablage in PostgreSQL (#336, #337)', { skip: !process.env.TE
     // Eigene Datenbank (#900), nach dem letzten Test der Datei gelöscht.
     const sql = (await eigeneDatenbank('g11_erk', { migrieren: false })).sql;
     try {
-      await migriere(sql, new URL('../migrations', import.meta.url).pathname, () => {});
+      await migriere(sql, fileURLToPath(new URL('../migrations', import.meta.url)), () => {});
       const haushalt = '00000000-0000-4000-8000-000000000001';
       await sql`INSERT INTO haushalte (id, name) VALUES (${haushalt}, 'Test') ON CONFLICT DO NOTHING`;
       const repo = pgRepo(sql, haushalt);

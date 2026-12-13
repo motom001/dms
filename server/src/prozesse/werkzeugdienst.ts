@@ -1,7 +1,8 @@
 /**
  * Werkzeugdienst (#1354): startet die Dokumentwerkzeuge (poppler, qpdf) für Ablago – als eigener, unprivilegierter
  * Benutzer und mit Grenzen (werkzeuggrenzen.ts). Im Image startet ihn das Start-Skript als `ablago-werkzeug`, bevor
- * es zum Benutzer von Ablago wechselt; Ablago spricht ihn über einen Unix-Socket an (werkzeugverbindung.ts).
+ * es zum Benutzer von Ablago wechselt; Ablago spricht ihn über einen Unix-Socket an (werkzeugverbindung.ts), unter
+ * Windows über eine Named Pipe (#1959, `dienstAdresse`).
  *
  * So erreicht ein fehlerhaftes oder bösartiges PDF, das ein Werkzeug aus dem Tritt bringt, weder den Prozess von
  * Ablago noch dessen Daten: Der Benutzer darf nur in seinen Arbeitsordner schreiben, `/data` gehört Ablago, und
@@ -16,8 +17,16 @@ import { spawn, type ChildProcess } from 'node:child_process';
 import { chmodSync, rmSync } from 'node:fs';
 import { createServer, type Server, type Socket } from 'node:net';
 import { getPriority, setPriority } from 'node:os';
-import { findeProgramm, mitGrenzen, werkzeugName, werkzeugGrenzenAus, WERKZEUG_ZEIT_MAX_MS, type WerkzeugGrenzen } from './werkzeuggrenzen';
-import { AUFTRAG_MAX, RAHMEN, rahmen, RahmenLeser, STAND_AUFTRAG, STAND_SKRIPT, type Auftrag } from './werkzeugprotokoll';
+import {
+  findeProgramm,
+  mitGrenzen,
+  werkzeugName,
+  werkzeugGrenzenAus,
+  windowsStarter,
+  WERKZEUG_ZEIT_MAX_MS,
+  type WerkzeugGrenzen,
+} from './werkzeuggrenzen';
+import { AUFTRAG_MAX, dienstAdresse, RAHMEN, rahmen, RahmenLeser, STAND_AUFTRAG, STAND_SKRIPT, type Auftrag } from './werkzeugprotokoll';
 
 /** Höchstens so viele Programme gleichzeitig; mehr lehnt der Dienst ab (EAGAIN), statt den Rechner zu überladen. */
 const GLEICHZEITIG_MAX = 32;
@@ -32,10 +41,21 @@ export interface DienstOptionen {
   log?: (zeile: string) => void;
 }
 
-/** Umgebung der Programme: nur, was sie brauchen. */
+/**
+ * Umgebung der Programme: nur, was sie brauchen. Unter Windows (#1959) heißen die Variablen beliebig groß und klein
+ * (`Path`), und ohne SystemRoot laden viele Programme ihre DLLs nicht; TEMP und TMP dazu.
+ */
 function werkzeugUmgebung(env: Record<string, string | undefined>, heim: string): Record<string, string> {
-  const aus: Record<string, string> = { PATH: env.PATH || '/usr/local/bin:/usr/bin:/bin', HOME: heim };
+  const windows = process.platform === 'win32';
+  const wert = (name: string) =>
+    windows ? Object.entries(env).find(([k, v]) => k.toUpperCase() === name && v !== undefined)?.[1] : env[name];
+  const aus: Record<string, string> = { PATH: wert('PATH') || '/usr/local/bin:/usr/bin:/bin', HOME: heim };
   for (const [k, v] of Object.entries(env)) if (v !== undefined && /^(LANG|LC_[A-Z]+|TZ|FONTCONFIG_[A-Z]+)$/.test(k)) aus[k] = v;
+  if (windows)
+    for (const n of ['SYSTEMROOT', 'WINDIR', 'TEMP', 'TMP']) {
+      const v = wert(n);
+      if (v) aus[n] = v;
+    }
   return aus;
 }
 
@@ -93,6 +113,9 @@ function aufrufFuer(d: Dienst, v: Verbindung, a: Auftrag): { befehl: string; arg
   const name = stand ? null : werkzeugName(a.befehl);
   if (!stand && !name) return (v.fehler('EACCES', `${a.befehl} gehört nicht zu den Dokumentwerkzeugen`), null);
   if (d.laufend.size >= GLEICHZEITIG_MAX) return (v.fehler('EAGAIN', 'zu viele Werkzeuge gleichzeitig'), null);
+  // Windows (#1959): Den Stand misst das Startprogramm selbst (Job-Objekt, AppContainer).
+  const w = stand ? windowsStarter() : null;
+  if (w) return { befehl: w, args: ['--stand', ...mitGrenzen('x', [], d.grenzen).args.slice(0, 3)] };
   // Gestartet wird der Name aus der Liste (im Suchpfad des Dienstes), nicht der Text aus dem Auftrag.
   const pfad = stand ? '/bin/sh' : findeProgramm(name!, d.umgebung.PATH);
   if (!pfad) return (v.fehler('ENOENT', `spawn ${a.befehl} ENOENT`), null);
@@ -191,15 +214,17 @@ export function starteWerkzeugdienst(o: DienstOptionen): Promise<Server> {
   const d: Dienst = { grenzen, heim, umgebung: werkzeugUmgebung(o.env, heim), laufend: new Set() };
   const log = o.log ?? ((z: string) => console.error(`[werkzeuge] ${z}`));
   if (grenzen.fehler) log(grenzen.fehler);
+  const windows = process.platform === 'win32';
   process.umask(0o007);
   const server = createServer((s) => bediene(d, s));
-  rmSync(o.socket, { force: true });
+  // Unter Windows eine Named Pipe (#1959): keine Datei, die übrig bleiben könnte, und kein chmod.
+  if (!windows) rmSync(o.socket, { force: true });
   return new Promise((ok, nein) => {
     server.once('error', nein);
-    server.listen(o.socket, () => {
+    server.listen(dienstAdresse(o.socket), () => {
       server.off('error', nein);
       // Nur Besitzer und Gruppe (Ablago gehört der Gruppe an).
-      chmodSync(o.socket, 0o660);
+      if (!windows) chmodSync(o.socket, 0o660);
       const speicher = grenzen.speicherMb === null ? 'ohne Grenze' : `${grenzen.speicherMb} MB`;
       log(`bereit (Benutzer ${process.getuid?.() ?? '?'}, Arbeitsspeicher je Werkzeug ${speicher})`);
       server.on('close', () => {

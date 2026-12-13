@@ -4,6 +4,7 @@
  * eine zweite Mieterin in derselben Wohnung (Dritte), Kreise, Rechte. Arbeitsspeicher und – wenn
  * TEST_DATABASE_URL gesetzt ist – PostgreSQL.
  */
+import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { createCipheriv, createHmac, pbkdf2Sync } from 'node:crypto';
@@ -100,7 +101,7 @@ async function repos(pg: boolean): Promise<{ repo: Repo; konto: ReturnType<typeo
   // Eigene Datenbank (#900), nach dem letzten Test der Datei gelöscht.
   const sql = (await eigeneDatenbank('ausk', { migrieren: false })).sql;
   offen.push(sql);
-  await migriere(sql, new URL('../migrations', import.meta.url).pathname, () => {});
+  await migriere(sql, fileURLToPath(new URL('../migrations', import.meta.url)), () => {});
   return { repo: pgRepo(sql, H) as never, konto: pgKontoRepo(sql, H) as never };
 }
 

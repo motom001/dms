@@ -16,7 +16,7 @@ import { abfragenZuruecksetzen, teuersteAbfragen } from './lasttest/abfragestati
 import { baueApp } from './http/http';
 import { extern } from './system/externmessung';
 import { pgSystemQuelle } from './system/system';
-import { beendeGeordnet } from './prozesse/beenden';
+import { beendeGeordnet, beimBeenden } from './prozesse/beenden';
 import { nachweisjournal } from './protokoll/nachweisjournal';
 import { pgBetriebSpeicher } from './einstellungen/betrieb';
 import { mandantNamen } from './datenbank/mandant';
@@ -688,8 +688,7 @@ const beenden = async () => {
   );
 };
 const beendenSignal = () => void beenden();
-process.on('SIGTERM', beendenSignal);
-process.on('SIGINT', beendenSignal);
+beimBeenden(beendenSignal);
 await laufe({
   start,
   lasttestSeite,

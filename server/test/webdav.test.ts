@@ -1,4 +1,5 @@
 /** WebDAV-Laufwerk (#346, Stufe 1): Anmeldung, Baum, Rechte, Herunterladen, Ablegen, Hilfsdateien, Schutz. */
+import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 import { PassThrough } from 'node:stream';
 import { describe, it } from 'node:test';
@@ -789,7 +790,7 @@ describe(
       const db = await eigeneDatenbank('webdav', { migrieren: false });
       const sql = db.sql;
       try {
-        const dir = new URL('../migrations', import.meta.url).pathname;
+        const dir = fileURLToPath(new URL('../migrations', import.meta.url));
         await migriere(sql, dir, () => {});
         const [h] = await sql`SELECT id FROM haushalte LIMIT 1`;
         const haushalt =

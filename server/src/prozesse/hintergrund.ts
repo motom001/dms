@@ -30,7 +30,16 @@ import { join } from 'node:path';
 import { protokoll } from '../protokoll/protokoll';
 import { tDe } from '../sprache/sprache';
 import { WERKZEUG_DATEI_MAX } from '../grundlagen/grenzen';
-import { findeProgramm, istWerkzeug, mitGrenzen, speicherFehlerVon, werkzeugGrenzenAus } from './werkzeuggrenzen';
+import {
+  findeProgramm,
+  istWerkzeug,
+  mitGrenzen,
+  speicherFehlerVon,
+  werkzeugGrenzenAus,
+  windowsArbeit,
+  windowsStarter,
+  windowsVorbereiten,
+} from './werkzeuggrenzen';
 import { STAND_SKRIPT } from './werkzeugprotokoll';
 import {
   abschirmungAus,
@@ -209,6 +218,13 @@ const grenzen = () => werkzeugGrenzenAus(process.env);
  * findet so die Ordner anderer Aufträge nicht durch Auflisten oder Raten.
  */
 export async function werkzeugOrdner(vorsilbe: string): Promise<string> {
+  // Windows (#1959): nur der freigegebene Arbeitsordner ist für die Werkzeuge im AppContainer erreichbar.
+  if (windowsStarter()) {
+    windowsVorbereiten(meldeVorbereitung);
+    const d = join(windowsArbeit(), `${vorsilbe}${randomBytes(16).toString('hex')}`);
+    await mkdir(d);
+    return d;
+  }
   const arbeit = process.env.ABLAGO_WERKZEUG_ARBEIT;
   if (!dienst() || !arbeit) return mkdtemp(join(tmpdir(), vorsilbe));
   const d = join(arbeit, `${vorsilbe}${randomBytes(16).toString('hex')}`);
@@ -251,9 +267,12 @@ export async function werkzeugDateien(ordner: string): Promise<string[]> {
   return (await readdir(ordner, { withFileTypes: true })).filter((e) => e.isFile()).map((e) => e.name);
 }
 
+const meldeVorbereitung = (text: string) => protokoll.modul('system').warn(text);
+
 /** Direkt (ohne Dienst): ein Werkzeug mit Grenzen – fehlt es, bleibt der Aufruf unverändert (ENOENT wie gewohnt). */
 function direkt(befehl: unknown, args: unknown): { befehl: unknown; args: unknown } {
   if (typeof befehl !== 'string' || !istWerkzeug(befehl)) return { befehl, args };
+  windowsVorbereiten(meldeVorbereitung);
   const g = grenzen();
   const pfad = findeProgramm(befehl);
   if (!pfad) return { befehl, args };
@@ -331,7 +350,12 @@ export async function werkzeugAbschirmung(): Promise<WerkzeugAbschirmung> {
   const s = dienst();
   if (s) return werkzeugStandImDienst(s);
   const g = grenzen();
-  const a = mitGrenzen('/bin/sh', ['-c', STAND_SKRIPT], g);
+  // Windows (#1959): das Startprogramm misst selbst (Grenzen des Job-Objekts, Netz aus dem AppContainer).
+  const w = windowsStarter();
+  if (w) windowsVorbereiten(meldeVorbereitung);
+  const a = w
+    ? { befehl: w, args: ['--stand', ...mitGrenzen('x', [], g).args.slice(0, 3)] }
+    : mitGrenzen('/bin/sh', ['-c', STAND_SKRIPT], g);
   const aus = await new Promise<string>((ok, nein) =>
     kp.execFile(a.befehl, a.args, { timeout: 10_000, encoding: 'utf8' }, (e, o) => (e ? nein(e) : ok(o))),
   );

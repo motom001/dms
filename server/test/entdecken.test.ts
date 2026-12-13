@@ -2,6 +2,7 @@
  * Ablago entdecken (#831, #832): Format von Rundgängen und Tipps, Ankerliste gegen die Oberfläche, Texte in beiden
  * Sprachen, Filter nach der Person, Tipp des Tages, Rundgang bei der ersten Anmeldung und Migration 088.
  */
+import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
@@ -29,7 +30,7 @@ import { Konten } from '../src/konten';
 import { speicherKontoRepo } from '../src/konten/konto-repo';
 import { eigeneDatenbank } from './hilfe-db';
 
-const WURZEL = new URL('../..', import.meta.url).pathname;
+const WURZEL = fileURLToPath(new URL('../..', import.meta.url));
 const ORDNER = join(WURZEL, 'shared/entdecken');
 const yaml = (datei: string): unknown => parse(readFileSync(join(ORDNER, datei), 'utf8'));
 const sprachdatei = (spr: string) =>

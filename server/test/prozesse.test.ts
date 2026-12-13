@@ -4,6 +4,7 @@
  * Neustart eines abgestürzten Prozesses, Beenden), Anstöße der weiteren Prozesse an den Leiter, der Paket-Läufer aus
  * der Ferne, hochgeladene Pakete über Prozessgrenzen, eigene Änderungen der Zähler, Aufräumen der Uploads.
  */
+import { NUR_LINUX } from './plattform';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { mkdtempSync, readdirSync, readFileSync, statSync, utimesSync, writeFileSync } from 'node:fs';
@@ -322,7 +323,7 @@ describe('Verbund mit einem Prozess (#745)', () => {
 describe('Verbund mit node:cluster (#745)', () => {
   it(
     'Hauptprozess, Leiter und zwei weitere: Aufrufe, Fehler, Teile, Puffer, Meldungen, Neustart, Beenden',
-    { timeout: 60_000 },
+    { timeout: 60_000, skip: NUR_LINUX },
     async () => {
       const { NODE_TEST_CONTEXT: _t, ...env } = process.env;
       const p = spawn(process.execPath, ['--import', 'tsx', 'test/hilfen-prozesse.ts'], {
@@ -426,7 +427,7 @@ describe('Beenden mit mehreren Prozessen (#1328)', () => {
 
   it(
     'zwei Prozesse, die beim Beenden hängen: Der Hauptprozess beendet sie hart und endet vor den 10 s von docker stop',
-    { timeout: 60_000 },
+    { timeout: 60_000, skip: NUR_LINUX },
     async () => {
       const env: NodeJS.ProcessEnv = { ...process.env, ABLAGO_LOG_LEVEL: 'warn' };
       delete env.NODE_TEST_CONTEXT;
@@ -696,52 +697,56 @@ describe('Zustand über Prozessgrenzen (#745)', () => {
     for (const t of tmp) await rm(t, { recursive: true, force: true });
   });
 
-  it('Hochgeladenes Paket: bei einem Prozess hochgeladen, beim anderen installiert; nur für den Dienstbenutzer lesbar', async () => {
-    const ordner = await mkdtemp(join(tmpdir(), 'dms-a745-'));
-    tmp.push(ordner);
-    const basis = fileURLToPath(new URL('./pakete/basis', import.meta.url));
-    const dateien: Array<{ name: string; daten: Buffer }> = [];
-    const lies = (p: string, vor = '') => {
-      for (const n of readdirSync(p)) {
-        const x = join(p, n);
-        if (statSync(x).isDirectory()) lies(x, `${vor}${n}/`);
-        else dateien.push({ name: `${vor}${n}`, daten: readFileSync(x) });
-      }
-    };
-    lies(basis);
-    const zip = zipPuffer(dateien);
-    const pv = () =>
-      new Paketverwaltung(new Dienst(speicherRepo(), speicherDateien(), { einstellungen: speicherEinstellungen() }), {
-        version: () => '0.197.0',
-        katalogUrl: 'https://katalog.test/katalog.json',
-        abruf: async () => {
-          throw new Error('ohne Netz');
-        },
-        uploadOrdner: join(ordner, 'pakete'),
-      });
-    const a = pv(),
-      b = pv();
-    const h = await a.hochladen(zip, ICH);
-    const liegt = readdirSync(join(ordner, 'pakete'));
-    assert.equal(liegt.length, 2);
-    assert.ok(
-      liegt.every((n) => !n.includes(h.upload)),
-      'die Kennung steht nicht im Dateinamen',
-    );
-    assert.ok(
-      liegt.every((n) => (statSync(join(ordner, 'pakete', n)).mode & 0o077) === 0),
-      'nur für den Dienstbenutzer',
-    );
-    const v = await b.vorschau({ upload: h.upload });
-    assert.equal(v.pruefung?.art, 'datei');
-    const inst = await b.installiere({ upload: h.upload, bestaetigt: true }, ICH);
-    assert.equal(inst.herkunft.art, 'hochgeladen');
-    assert.equal(readdirSync(join(ordner, 'pakete')).length, 0, 'nach dem Installieren weg');
-    await assert.rejects(
-      () => a.installiere({ upload: 'unbekannt', bestaetigt: true }, ICH),
-      (e) => e instanceof Fachfehler && e.status === 410,
-    );
-  });
+  it(
+    'Hochgeladenes Paket: bei einem Prozess hochgeladen, beim anderen installiert; nur für den Dienstbenutzer lesbar',
+    { skip: NUR_LINUX },
+    async () => {
+      const ordner = await mkdtemp(join(tmpdir(), 'dms-a745-'));
+      tmp.push(ordner);
+      const basis = fileURLToPath(new URL('./pakete/basis', import.meta.url));
+      const dateien: Array<{ name: string; daten: Buffer }> = [];
+      const lies = (p: string, vor = '') => {
+        for (const n of readdirSync(p)) {
+          const x = join(p, n);
+          if (statSync(x).isDirectory()) lies(x, `${vor}${n}/`);
+          else dateien.push({ name: `${vor}${n}`, daten: readFileSync(x) });
+        }
+      };
+      lies(basis);
+      const zip = zipPuffer(dateien);
+      const pv = () =>
+        new Paketverwaltung(new Dienst(speicherRepo(), speicherDateien(), { einstellungen: speicherEinstellungen() }), {
+          version: () => '0.197.0',
+          katalogUrl: 'https://katalog.test/katalog.json',
+          abruf: async () => {
+            throw new Error('ohne Netz');
+          },
+          uploadOrdner: join(ordner, 'pakete'),
+        });
+      const a = pv(),
+        b = pv();
+      const h = await a.hochladen(zip, ICH);
+      const liegt = readdirSync(join(ordner, 'pakete'));
+      assert.equal(liegt.length, 2);
+      assert.ok(
+        liegt.every((n) => !n.includes(h.upload)),
+        'die Kennung steht nicht im Dateinamen',
+      );
+      assert.ok(
+        liegt.every((n) => (statSync(join(ordner, 'pakete', n)).mode & 0o077) === 0),
+        'nur für den Dienstbenutzer',
+      );
+      const v = await b.vorschau({ upload: h.upload });
+      assert.equal(v.pruefung?.art, 'datei');
+      const inst = await b.installiere({ upload: h.upload, bestaetigt: true }, ICH);
+      assert.equal(inst.herkunft.art, 'hochgeladen');
+      assert.equal(readdirSync(join(ordner, 'pakete')).length, 0, 'nach dem Installieren weg');
+      await assert.rejects(
+        () => a.installiere({ upload: 'unbekannt', bestaetigt: true }, ICH),
+        (e) => e instanceof Fachfehler && e.status === 410,
+      );
+    },
+  );
 
   it('Eigene Änderungen der Zähler gelten sofort auch in einem anderen Prozess (#742)', async () => {
     let db = 1;

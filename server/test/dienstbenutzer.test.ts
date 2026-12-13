@@ -6,6 +6,7 @@
  * eigene mountinfo-Datei. Übernehmen und die Schreibprobe brauchen root (lokal); ohne root prüft der Test nur die Wahl.
  * Die echte Probe mit Docker steht in deploy/komplett-probe.sh (Schritt 2e) und in image.yml (image-probe).
  */
+import { NUR_LINUX } from './plattform';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { chmodSync, chownSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
@@ -110,7 +111,7 @@ function starte(o: ReturnType<typeof aufbau>, env: Record<string, string> = {}, 
 const besitzer = (p: string) => `${statSync(p).uid}:${statSync(p).gid}`;
 const modus = (p: string) => (statSync(p).mode & 0o777).toString(8);
 
-describe('Start-Skript: Benutzer aus dem Datenordner (#1466)', { skip: !DASH && 'dash fehlt' }, () => {
+describe('Start-Skript: Benutzer aus dem Datenordner (#1466)', { skip: NUR_LINUX || (!DASH && 'dash fehlt') }, () => {
   const eigen = { uid: process.getuid?.() ?? 1000, gid: process.getgid?.() ?? 1000 };
   // Als root: der NAS-Benutzer 1026:100; sonst der eigene Benutzer (der Test kann nur ihm Ordner geben).
   const nas = ROOT ? { uid: 1026, gid: 100 } : eigen;
@@ -304,7 +305,7 @@ describe('Benutzer von Ablago im Server (#1466)', () => {
     return inhalt[name]!;
   };
 
-  it('liest Herkunft und Änderungen streng: Unbekanntes und fremde Pfade fallen weg', () => {
+  it('liest Herkunft und Änderungen streng: Unbekanntes und fremde Pfade fallen weg', { skip: NUR_LINUX }, () => {
     const k = dienstbenutzer(
       env,
       lesen({
@@ -386,7 +387,7 @@ describe('Startseite: Benutzer von Ablago (#1466)', () => {
     });
   const sek = Date.parse('2026-11-19T12:00:01Z') / 1000;
 
-  it('beim Start: ein Satz, welcher Benutzer und warum, und was dabei geändert wurde – ohne Pfade', () => {
+  it('beim Start: ein Satz, welcher Benutzer und warum, und was dabei geändert wurde – ohne Pfade', { skip: NUR_LINUX }, () => {
     const html = seite(stand(), {
       aenderungen: `${sek - 3600} besitzer-root /data/files 99 1000:1000\n${sek} besitzer-root /data/files 12 1000:1000\n${sek} rechte /data/files 1 1000:1000\n`,
     });
@@ -397,7 +398,7 @@ describe('Startseite: Benutzer von Ablago (#1466)', () => {
     assert.doesNotMatch(html, /\/data\//, 'keine Pfade vor der Anmeldung');
   });
 
-  it('Schreibprobe gescheitert: gesehene Kennungen und fertige Zeilen (PUID/PGID, chown)', () => {
+  it('Schreibprobe gescheitert: gesehene Kennungen und fertige Zeilen (PUID/PGID, chown)', { skip: NUR_LINUX }, () => {
     const html = seite(stand({ zustand: 'fehler', fehler: { art: 'vorstart', grund: 'daten-rechte' } }), {
       fehler: 'geheim 1027:101 700 0\n',
       vorschlag: '1027:101\n',
@@ -407,7 +408,7 @@ describe('Startseite: Benutzer von Ablago (#1466)', () => {
     assert.match(html, /sudo chown -R \d+:\d+ &lt;Ordner auf dem NAS, eingebunden als \/data\/geheim&gt;/);
   });
 
-  it('schreibgeschützt eingebunden: „:ro“ entfernen, kein PUID-Vorschlag', () => {
+  it('schreibgeschützt eingebunden: „:ro“ entfernen, kein PUID-Vorschlag', { skip: NUR_LINUX }, () => {
     const html = seite(stand({ zustand: 'fehler', fehler: { art: 'vorstart', grund: 'daten-rechte' } }), {
       fehler: 'files 1026:100 755 1\n',
     });

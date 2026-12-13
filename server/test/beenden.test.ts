@@ -2,12 +2,14 @@
  * Geordnet beenden (#1011) mit Gesamtfrist (#1340): Ein hängender Stopp-Schritt verzögert das Ende nicht über die Frist;
  * was dann noch läuft, steht im Protokoll. Ohne Hänger laufen alle Schritte, ein gescheiterter gibt Code 1.
  */
+import { NUR_LINUX } from './plattform';
+import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { describe, it } from 'node:test';
 import { BEENDEN_FRIST_MS, beendeGeordnet } from '../src/prozesse/beenden';
 
-const SERVER = new URL('..', import.meta.url).pathname;
+const SERVER = fileURLToPath(new URL('..', import.meta.url));
 
 function protokoll() {
   const eintraege: Array<{ stufe: string; text: string; kontext?: Record<string, unknown> }> = [];
@@ -109,29 +111,33 @@ describe('Beenden mit Gesamtfrist (#1340)', () => {
     ]);
   });
 
-  it('echter Prozess: hängt ein Schritt, endet er selbst nach der Frist (ohne SIGKILL von außen)', { timeout: 20_000 }, async () => {
-    const env = { ...process.env };
-    delete env.NODE_TEST_CONTEXT;
-    const code = `import { beendeGeordnet } from './src/prozesse/beenden.ts';
+  it(
+    'echter Prozess: hängt ein Schritt, endet er selbst nach der Frist (ohne SIGKILL von außen)',
+    { skip: NUR_LINUX, timeout: 20_000 },
+    async () => {
+      const env = { ...process.env };
+      delete env.NODE_TEST_CONTEXT;
+      const code = `import { beendeGeordnet } from './src/prozesse/beenden.ts';
       setInterval(() => {}, 1000);
       process.on('SIGTERM', () => void beendeGeordnet([{ name: 'haengt', f: () => new Promise(() => {}) }],
         { log: { error: () => {}, warn: (t) => console.log(t) }, ende: (c) => process.exit(c), frist: 300 }));
       console.log('bereit');`;
-    const p = spawn(process.execPath, ['--import', 'tsx', '--input-type=module', '-e', code], {
-      cwd: SERVER,
-      env,
-      stdio: ['ignore', 'pipe', 'pipe'],
-    });
-    let aus = '';
-    p.stdout.on('data', (d: Buffer) => {
-      aus += d.toString();
-    });
-    for (let i = 0; i < 200 && !aus.includes('bereit'); i++) await new Promise((r) => setTimeout(r, 50));
-    const t0 = Date.now();
-    p.kill('SIGTERM');
-    const ende = await new Promise<number | null>((ok) => p.once('exit', (c) => ok(c)));
-    assert.equal(ende, 1);
-    assert.ok(Date.now() - t0 < 3000, 'endet nach der Frist');
-    assert.match(aus, /hängt bei „haengt“/);
-  });
+      const p = spawn(process.execPath, ['--import', 'tsx', '--input-type=module', '-e', code], {
+        cwd: SERVER,
+        env,
+        stdio: ['ignore', 'pipe', 'pipe'],
+      });
+      let aus = '';
+      p.stdout.on('data', (d: Buffer) => {
+        aus += d.toString();
+      });
+      for (let i = 0; i < 200 && !aus.includes('bereit'); i++) await new Promise((r) => setTimeout(r, 50));
+      const t0 = Date.now();
+      p.kill('SIGTERM');
+      const ende = await new Promise<number | null>((ok) => p.once('exit', (c) => ok(c)));
+      assert.equal(ende, 1);
+      assert.ok(Date.now() - t0 < 3000, 'endet nach der Frist');
+      assert.match(aus, /hängt bei „haengt“/);
+    },
+  );
 });

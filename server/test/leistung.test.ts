@@ -5,6 +5,7 @@
  * Läuft nur mit TEST_DATABASE_URL (eigene, danach gelöschte Datenbank); die ausführliche Messung mit
  * 10.000 Mappen macht `leistungsmessung.ts`.
  */
+import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -30,7 +31,7 @@ describe('Leistung mit PostgreSQL (#367)', { skip: url ? false : 'TEST_DATABASE_
     await legeDatenbankAn(a);
     admin = verbinde(alsUrl(a, 'postgres'));
     sql = verbinde(alsUrl(a));
-    await migriere(sql, new URL('../migrations', import.meta.url).pathname, () => {});
+    await migriere(sql, fileURLToPath(new URL('../migrations', import.meta.url)), () => {});
     ordner = await mkdtemp(join(tmpdir(), 'dms-leistung-'));
     await baueLeistungsdaten(sql, ordnerSpeicher(ordner, HAUSHALT), {
       mappen: 1200,

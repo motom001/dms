@@ -1,4 +1,5 @@
 /** Werkbank-Formulare (#370): „Verwerfen“ neben Anlegen/Speichern, Esc, ungespeicherte Änderungen. */
+import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
@@ -76,7 +77,7 @@ describe('Entwurf in Werkbank-Formularen (#370)', () => {
   });
 
   it('alle Werkbank-Formulare nutzen die gemeinsame Speicherleiste', () => {
-    const wb = new URL('../../web/src/werkbank', import.meta.url).pathname;
+    const wb = fileURLToPath(new URL('../../web/src/werkbank', import.meta.url));
     const erwartet = [
       'Nummernkreise',
       'Benutzer',

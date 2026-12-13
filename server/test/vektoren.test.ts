@@ -1,4 +1,5 @@
 // Vektoren zu Dokumenten (#442): Prüfen der Eingaben, Zwischenspeicher, Zusammenfassen je Mappe, Speicher im Repo.
+import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { jeMappe, kosinus, liesModell, liesVektor, Vektorindex } from '../src/suche/vektoren';
@@ -105,7 +106,7 @@ async function pgRepoNeu(): Promise<{ repo: Repo; ende: () => Promise<void> }> {
   const a = { ...basis, datenbank: `dms_vek_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}` };
   await legeDatenbankAn(a);
   const sql = verbinde(alsUrl(a));
-  await migriere(sql, new URL('../migrations', import.meta.url).pathname, () => {});
+  await migriere(sql, fileURLToPath(new URL('../migrations', import.meta.url)), () => {});
   await sql`INSERT INTO haushalte (id, name) VALUES (${H}, 'Test') ON CONFLICT DO NOTHING`;
   return {
     repo: pgRepo(sql, H) as never as Repo,

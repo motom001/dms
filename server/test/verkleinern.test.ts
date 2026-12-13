@@ -2,6 +2,7 @@
  * PDF verkleinern (#393): Bilder herunterrechnen und neu komprimieren, Textebene bleibt.
  * Testdaten: ein selbst erzeugtes großes Bild-PDF (JPEG mit 400 dpi auf A4, unsichtbarer Text darüber).
  */
+import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
@@ -381,7 +382,7 @@ async function pgRepo(): Promise<Repo> {
   // Eigene Datenbank (#900), nach dem letzten Test der Datei gelöscht.
   const sql = (await eigeneDatenbank('vk', { migrieren: false })).sql;
   offen.push(sql);
-  await migriere(sql, new URL('../migrations', import.meta.url).pathname, () => {});
+  await migriere(sql, fileURLToPath(new URL('../migrations', import.meta.url)), () => {});
   await sql`INSERT INTO haushalte (id, name) VALUES (${HAUSHALT}, 'Test') ON CONFLICT DO NOTHING`;
   return repo(sql, HAUSHALT) as never;
 }

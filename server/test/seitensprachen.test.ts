@@ -3,6 +3,7 @@
  * „enthält auch“, Suchindex je Seite in ihrer Sprache, Hinweis „Post teilen?“ bei einem Sprachwechsel – nie von selbst.
  * Mischdokument mit erfundenen Inhalten: deutscher Begleitbrief, dahinter das französische Schreiben einer Botschaft.
  */
+import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 import { afterEach, describe, it } from 'node:test';
 import { TREFFER_ANFANG } from '../../shared/src/model';
@@ -96,7 +97,7 @@ async function repo(pg: boolean): Promise<{ r: Repo; sql?: import('postgres').Sq
     await admin.unsafe(`DROP DATABASE IF EXISTS "${a.datenbank}" WITH (FORCE)`).catch(() => {});
     await admin.end();
   });
-  await migriere(sql, new URL('../migrations', import.meta.url).pathname, () => {});
+  await migriere(sql, fileURLToPath(new URL('../migrations', import.meta.url)), () => {});
   await sql`INSERT INTO haushalte (id, name) VALUES (${HAUSHALT}, 'Test') ON CONFLICT DO NOTHING`;
   await sql`INSERT INTO benutzer (id, haushalt_id, email, name, rolle) VALUES (${ICH.id}, ${HAUSHALT}, 'lena@example.org', 'Lena', 'admin')`;
   return { r: pgRepo(sql, HAUSHALT) as never, sql };

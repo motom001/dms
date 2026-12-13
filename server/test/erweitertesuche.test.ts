@@ -1,4 +1,5 @@
 /** Erweiterte Suche (#199): Typen wählen, gemeinsame Felder, Volltext in Dokumenten und Notizen. */
+import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 import { mkdtemp } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -36,7 +37,7 @@ async function repo(pg: boolean): Promise<Repo> {
   // Eigene Datenbank (#900), nach dem letzten Test der Datei gelöscht.
   const sql = (await eigeneDatenbank('es', { migrieren: false, jeTest: true })).sql;
   offen.push(sql);
-  await migriere(sql, new URL('../migrations', import.meta.url).pathname, () => {});
+  await migriere(sql, fileURLToPath(new URL('../migrations', import.meta.url)), () => {});
   return pgRepo(sql, '00000000-0000-4000-8000-000000000001') as never;
 }
 

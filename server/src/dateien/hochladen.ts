@@ -1,6 +1,7 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { createWriteStream } from 'node:fs';
-import { mkdir, readdir, readFile, rm, stat } from 'node:fs/promises';
+import { mkdir, readdir, readFile, stat } from 'node:fs/promises';
+import { rm } from '../grundlagen/dateisystem';
 import { tmpdir } from 'node:os';
 import { basename, join, resolve, sep } from 'node:path';
 import type { Readable } from 'node:stream';
@@ -148,6 +149,8 @@ export async function nimmAuf(quelle: Readable, max: number, laenge?: number): P
       quelle.resume();
     });
   } catch (e) {
+    // Erst nach dem Schließen löschen (#1959): Unter Windows bleibt eine noch offene Datei bis dahin sichtbar.
+    if (!datei.closed) await new Promise((zu) => datei.once('close', zu));
     await rm(pfad, { force: true });
     if (e instanceof Fachfehler) throw e;
     throw new Fachfehler(400, t('meldungen.hochladen.die-datei-kam-nicht'));

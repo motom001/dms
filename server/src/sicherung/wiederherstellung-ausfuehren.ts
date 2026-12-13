@@ -2,7 +2,8 @@
 import { randomBytes } from 'node:crypto';
 import { join, dirname, sep } from 'node:path';
 import type postgres from 'postgres';
-import { stat, readFile, mkdir, rm, readdir, rename, writeFile } from 'node:fs/promises';
+import { stat, readFile, mkdir, readdir, writeFile } from 'node:fs/promises';
+import { rename, rm } from '../grundlagen/dateisystem';
 import { WiederherstellungBasis } from './wiederherstellung-basis';
 import {
   type Wiederherstellungslauf,
