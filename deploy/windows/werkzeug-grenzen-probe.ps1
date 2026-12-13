@@ -24,8 +24,12 @@ if ($stand -ne '- - 1048576 900 unlimited netz:gesperrt') { Fehler "Stand unerwa
 $pdf = Join-Path $arbeit 'leer.pdf'
 & $Starter 1048576 900 2048000 $qpdf --empty $pdf
 if ($LASTEXITCODE -or -not (Test-Path $pdf)) { Fehler "qpdf im Arbeitsordner gescheitert ($LASTEXITCODE)" }
-$info = & $Starter 1048576 900 2048000 $pdfinfo $pdf | Out-String
-if ($LASTEXITCODE -or $info -notmatch 'Pages:\s+1') { Fehler "pdfinfo im Arbeitsordner gescheitert: $info" }
+$info = & $Starter 1048576 900 2048000 $pdfinfo $pdf 2>&1 | Out-String
+if ($LASTEXITCODE -or $info -notmatch 'Pages:\s+1') {
+  $code = '0x{0:X8}' -f $LASTEXITCODE
+  $direkt = & $pdfinfo $pdf 2>&1 | Out-String
+  Fehler "pdfinfo im Arbeitsordner gescheitert (Code $code): $info – direkt: $direkt – Ordner: $(Split-Path $pdfinfo)"
+}
 
 # Argumente mit Leerzeichen und Anführungszeichen kommen unverändert an.
 $sonder = Join-Path $arbeit 'mit leer "zeichen".pdf'

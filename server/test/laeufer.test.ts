@@ -1,5 +1,6 @@
 // Paket-Läufer (#338): Dienstkonten, Rechte aus dem Manifest, Ereignisse, Grenzen – mit kleinen,
 // hier von Hand gebauten WebAssembly-Modulen (kein Compiler in der CI nötig).
+import { NUR_LINUX } from './plattform';
 import { fileURLToPath } from 'node:url';
 import { imModus } from './hilfen';
 import assert from 'node:assert/strict';
@@ -983,7 +984,7 @@ describe('Paket-Läufer (#338): Ablauf', () => {
     );
   });
 
-  it('läuft mit niedrigerer Priorität, auch die Fäden der Aufrufe (#893)', async () => {
+  it('läuft mit niedrigerer Priorität, auch die Fäden der Aufrufe (#893)', { skip: NUR_LINUX }, async () => {
     const { d, l } = await aufbau();
     await installiere(d, 'eins', ECHO);
     await l.start();

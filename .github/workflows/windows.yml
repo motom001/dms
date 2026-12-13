@@ -47,16 +47,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: .github/werkzeuge/windows-werkzeuge.ps1 -Ziel $env:WERKZEUGE
-      # Startprogramm der Dokumentwerkzeuge (deploy/windows/werkzeug-grenzen.c): bauen und für sich prüfen – Grenzen,
-      # Netzsperre im AppContainer, nur freigegebene Ordner. Die Server-Tests laufen (noch) ohne es.
-      - name: werkzeug-grenzen.exe bauen und prüfen
-        if: matrix.teil == 1
-        run: |
-          $d = "$env:RUNNER_TEMP\wg"; New-Item -ItemType Directory -Force $d | Out-Null
-          gcc --version | Select-Object -First 1
-          gcc -municode -O2 -Wall -Wextra -Werror -o "$d\werkzeug-grenzen.exe" deploy/windows/werkzeug-grenzen.c -luserenv -ladvapi32 -lws2_32
-          if ($LASTEXITCODE) { exit 1 }
-          pwsh deploy/windows/werkzeug-grenzen-probe.ps1 -Starter "$d\werkzeug-grenzen.exe"
       - name: PostgreSQL starten (nur 127.0.0.1)
         run: |
           Set-Content -Path "$env:RUNNER_TEMP\pw.txt" -Value 'dms' -NoNewline
@@ -79,6 +69,16 @@ jobs:
             Select-String -Path ..\test.log -Pattern '^\s*not ok' -Context 2,30 | Select-Object -First 40 | ForEach-Object { $_.ToString() }
             exit 1
           }
+      # Startprogramm der Dokumentwerkzeuge (deploy/windows/werkzeug-grenzen.c): bauen und für sich prüfen – Grenzen,
+      # Netzsperre im AppContainer, nur freigegebene Ordner. Die Server-Tests laufen (noch) ohne es.
+      - name: werkzeug-grenzen.exe bauen und prüfen
+        if: always() && matrix.teil == 1
+        run: |
+          $d = "$env:RUNNER_TEMP\wg"; New-Item -ItemType Directory -Force $d | Out-Null
+          gcc --version | Select-Object -First 1
+          gcc -municode -O2 -Wall -Wextra -Werror -o "$d\werkzeug-grenzen.exe" deploy/windows/werkzeug-grenzen.c -luserenv -ladvapi32 -lws2_32
+          if ($LASTEXITCODE) { exit 1 }
+          pwsh deploy/windows/werkzeug-grenzen-probe.ps1 -Starter "$d\werkzeug-grenzen.exe"
       - name: Protokoll aufheben
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

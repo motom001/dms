@@ -1,4 +1,5 @@
 /** Einrichtungsassistent (#119): Anbindung, Einrichtungscode, Einrichtungsmodus, Mandant und Administrator. */
+import { NUR_LINUX } from './plattform';
 import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
@@ -67,7 +68,7 @@ describe('Datenbank-Anbindung (#119)', () => {
     assert.equal(deute({ code: '3D000' }, A).art, 'datenbank_fehlt');
   });
 
-  it('Datei nur für den Besitzer lesbar, mit Mandant', async () => {
+  it('Datei nur für den Besitzer lesbar, mit Mandant', { skip: NUR_LINUX }, async () => {
     const o = await ordner();
     await schreibeAnbindung(o, { ...A, mandant: '00000000-0000-4000-8000-000000000001' });
     assert.equal((await stat(join(o, 'datenbank.json'))).mode & 0o777, 0o600);

@@ -3,6 +3,7 @@
  * nur für den Dienstbenutzer, danach weg), Vollexport Zeile für Zeile ohne lange Sperre der Ereignisschleife und
  * ohne Reste bei einem Abbruch, AES der ZIP-Dateien mit beliebig geschnittenen Stücken.
  */
+import { NUR_LINUX } from './plattform';
 import assert from 'node:assert/strict';
 import { createCipheriv, createHash, createHmac, pbkdf2Sync } from 'node:crypto';
 import { mkdtempSync, rmSync } from 'node:fs';
@@ -40,7 +41,7 @@ const restDateien = async () => (await readdir(hochladen).catch(() => [] as stri
 const fachfehler = (status: number) => (e: unknown) => e instanceof Fachfehler && e.status === status;
 
 describe('Hochladen als Strom (#746)', () => {
-  it('nimmAuf: Größe, Prüfsumme und Kopf beim Lesen; Datei nur für den Dienstbenutzer (0600)', async () => {
+  it('nimmAuf: Größe, Prüfsumme und Kopf beim Lesen; Datei nur für den Dienstbenutzer (0600)', { skip: NUR_LINUX }, async () => {
     const inhalt = Buffer.alloc(3 * MB + 17, 7);
     inhalt.write('%PDF-1.7', 0, 'latin1');
     const h = await nimmAuf(stuecke(inhalt), 5 * MB);

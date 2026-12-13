@@ -15,7 +15,7 @@ import { PassThrough, Writable } from 'node:stream';
 import type { ExecFileOptions, StdioOptions } from 'node:child_process';
 import { AUSGABE_KLEIN, BLOECKE_JE_MB, KB_JE_MB } from '../grundlagen/grenzen';
 import { speicherFehlerVon } from './werkzeuggrenzen';
-import { RAHMEN, rahmen, RahmenLeser, STAND_AUFTRAG, type Auftrag } from './werkzeugprotokoll';
+import { dienstAdresse, RAHMEN, rahmen, RahmenLeser, STAND_AUFTRAG, type Auftrag } from './werkzeugprotokoll';
 
 /** Neue Versuche, wenn der Dienst (noch) nicht lauscht: zusammen etwa 5 s. */
 const VERSUCHE = 20;
@@ -120,7 +120,7 @@ export class WerkzeugKind extends EventEmitter {
 
   private verbinde(kopf: string, versuch: number) {
     if (this.beendet) return;
-    const s = connect({ path: this.socketPfad });
+    const s = connect({ path: dienstAdresse(this.socketPfad) });
     this.sock = s;
     const leser = new RahmenLeser(
       (art, inhalt) => this.rahmen(art, inhalt),

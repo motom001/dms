@@ -3,6 +3,7 @@
  * laufen hier kleine Skripte unter deren Namen – so lassen sich Zeitgrenze, Speichergrenze, Standardeingabe und das
  * Ende ganzer Prozessgruppen prüfen. Den eigenen Benutzer im Image prüft die Probe in der CI (komplett-probe.sh).
  */
+import { NUR_LINUX } from './plattform';
 import assert from 'node:assert/strict';
 import {
   chmodSync,
@@ -243,7 +244,7 @@ describe('Arbeitsordner ohne Symlinks (#1354)', () => {
   });
   after(() => rmSync(dir, { recursive: true, force: true }));
 
-  it('Lesen: Symlink eines Werkzeugs auf eine Datei außerhalb → Fehler, die Datei bleibt unberührt', async () => {
+  it('Lesen: Symlink eines Werkzeugs auf eine Datei außerhalb → Fehler, die Datei bleibt unberührt', { skip: NUR_LINUX }, async () => {
     // Über den Dienst: das Werkzeug legt den Symlink selbst an.
     const r = await lauf('pdfimages', [draussen, join(dir, 'bild.jpg')]);
     assert.equal(r.e, null);
@@ -253,7 +254,7 @@ describe('Arbeitsordner ohne Symlinks (#1354)', () => {
     assert.equal(readFileSync(draussen, 'utf8'), 'geheim');
   });
 
-  it('Lesen: Hardlink und FIFO gelten nicht als Ausgabe; eine echte Datei geht', async () => {
+  it('Lesen: Hardlink und FIFO gelten nicht als Ausgabe; eine echte Datei geht', { skip: NUR_LINUX }, async () => {
     linkSync(draussen, join(dir, 'hart.jpg'));
     await assert.rejects(liesWerkzeugDatei(join(dir, 'hart.jpg')), (e: NodeJS.ErrnoException) => e.code === 'EWERKZEUGDATEI');
     execFileSync('mkfifo', [join(dir, 'rohr.jpg')]);
@@ -282,7 +283,7 @@ describe('Ohne Werkzeugdienst: direkt, aber mit Grenzen (#1354)', () => {
     process.env.PATH = `${bin}:${alt.p ?? ''}`;
   });
 
-  it('Speichergrenze gilt auch direkt; Ergebnis wie gewohnt', async () => {
+  it('Speichergrenze gilt auch direkt; Ergebnis wie gewohnt', { skip: NUR_LINUX }, async () => {
     process.env.ABLAGO_WERKZEUG_SPEICHER_MB = '200';
     assert.ok((await lauf('pdffonts', [])).e, 'unter 200 MB scheitert dd mit 300 MB');
     assert.equal((await lauf('pdfinfo', ['4', 'w'])).aus, 'Pages: 4\n');

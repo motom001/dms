@@ -2,6 +2,7 @@
  * Arbeit im Hintergrund mit niedrigerer Priorität (#893): Arbeiter-Fäden und gestartete Programme bekommen einen
  * höheren nice-Wert, der Hauptfaden behält seinen. Geht es nicht, ein Hinweis im Protokoll und weiter.
  */
+import { NUR_LINUX } from './plattform';
 import assert from 'node:assert/strict';
 import { spawn as normalSpawn } from 'node:child_process';
 import { getPriority } from 'node:os';
@@ -60,7 +61,7 @@ describe('Priorität der Arbeit im Hintergrund (#893)', () => {
     }
   });
 
-  it('Ergebnis von execFile kommt wie gewohnt an; fehlendes Programm bleibt ENOENT', async () => {
+  it('Ergebnis von execFile kommt wie gewohnt an; fehlendes Programm bleibt ENOENT', { skip: NUR_LINUX }, async () => {
     // Die Priorität sinkt gleich nach dem Start (setPriority auf die PID) – ein schnelles „nice“ las manchmal noch den
     // alten Wert (#900). Darum liest das Programm wiederholt, bis der Wert nicht mehr der des DMS ist (höchstens 5 s).
     const skript = `i=0; while [ "$(nice)" = "${basis}" ] && [ $i -lt 250 ]; do sleep 0.02; i=$((i+1)); done; nice`;
@@ -82,7 +83,7 @@ describe('Priorität der Arbeit im Hintergrund (#893)', () => {
     }
   });
 
-  it('Arbeiter-Fäden rechnen niedriger, der Hauptfaden nicht', async () => {
+  it('Arbeiter-Fäden rechnen niedriger, der Hauptfaden nicht', { skip: NUR_LINUX }, async () => {
     const vorher = new Set(faedenVon(process.pid));
     richteArbeiterEin({ ABLAGO_ARBEITER: '1' });
     const r = await arbeite('exportTabellen', { titel: 'T', kopf: ['a'], text: [['1']] });
@@ -96,7 +97,7 @@ describe('Priorität der Arbeit im Hintergrund (#893)', () => {
     await beendeArbeiter();
   });
 
-  it('ganzer Prozess: alle Fäden (Paket-Läufer)', async () => {
+  it('ganzer Prozess: alle Fäden (Paket-Läufer)', { skip: NUR_LINUX }, async () => {
     const k = normalSpawn(process.execPath, ['-e', 'setTimeout(() => {}, 5000)']);
     try {
       await new Promise((r) => setTimeout(r, 300));

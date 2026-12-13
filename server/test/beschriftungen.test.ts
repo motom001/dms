@@ -4,6 +4,7 @@
  * Wert. Bestehende Mappen ändern sich nicht. PostgreSQL (Migration 080) nur mit TEST_DATABASE_URL.
  */
 import { fileURLToPath } from 'node:url';
+import { tmpdir } from 'node:os';
 import assert from 'node:assert/strict';
 import { afterEach, describe, it } from 'node:test';
 import type postgres from 'postgres';
@@ -415,7 +416,7 @@ describe('Vollexport (#728)', () => {
       designs: async () => [],
       protokoll: () => [],
     });
-    const ziel = await mkdtemp(join(process.env.TMPDIR ?? '/tmp', 'a728-export-'));
+    const ziel = await mkdtemp(join(tmpdir(), 'a728-export-'));
     try {
       const r = await vollexport(quelle, ziel, {});
       const typen = JSON.parse(await readFile(join(r.ordner, 'struktur/mappentypen.json'), 'utf8')) as Mappentyp[];

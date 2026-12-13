@@ -2,6 +2,7 @@
  * Eigener Auslieferer der Oberfläche (#1468): feste Dateiliste beim Start, Content-Type, Cache, ETag/304, HEAD,
  * vorkomprimierte Fassungen, und nichts außerhalb der Liste – weder Symlinks noch Pfad-Tricks.
  */
+import { NUR_LINUX } from './plattform';
 import assert from 'node:assert/strict';
 import { mkdir, mkdtemp, rm, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -61,7 +62,7 @@ after(async () => {
 });
 
 describe('Dateiliste (#1468)', () => {
-  it('nur reguläre Dateien, keine Symlinks, keine Punktdateien, Fassungen ohne eigenen Eintrag', () => {
+  it('nur reguläre Dateien, keine Symlinks, keine Punktdateien, Fassungen ohne eigenen Eintrag', { skip: NUR_LINUX }, () => {
     const d = leseDateien(web);
     assert.deepEqual([...d.keys()].sort(), [
       'assets/daten.unbekannt',
@@ -80,7 +81,7 @@ describe('Dateiliste (#1468)', () => {
     assert.equal(d.get('assets/daten.unbekannt')!.typ, 'application/octet-stream');
   });
 
-  it('Adresse → Eintrag: nur exakte Einträge, Ordner mit Schrägstrich → index.html', () => {
+  it('Adresse → Eintrag: nur exakte Einträge, Ordner mit Schrägstrich → index.html', { skip: NUR_LINUX }, () => {
     const d = leseDateien(web);
     assert.equal(eintragZurAdresse(d, '/'), 'index.html');
     assert.equal(eintragZurAdresse(d, '/hilfe/admin/'), 'hilfe/admin/index.html');
@@ -116,7 +117,7 @@ describe('Ausliefern (#1468)', { skip: ohneFastify }, () => {
     await app?.close();
   });
 
-  it('Kopfzeilen, Länge, Inhalt; / und /ordner/ liefern index.html', async () => {
+  it('Kopfzeilen, Länge, Inhalt; / und /ordner/ liefern index.html', { skip: NUR_LINUX }, async () => {
     const r = await app.inject({ method: 'GET', url: '/assets/start-1a2b.js' });
     assert.equal(r.statusCode, 200);
     assert.equal(r.body, 'console.log("klar")');
@@ -189,7 +190,7 @@ describe('Ausliefern (#1468)', { skip: ohneFastify }, () => {
     assert.equal(r.koepfe['content-type'], 'application/javascript; charset=utf-8');
   });
 
-  it('nichts außerhalb der Liste: Symlinks, Punktdateien, Fassungen, Pfad-Tricks', async () => {
+  it('nichts außerhalb der Liste: Symlinks, Punktdateien, Fassungen, Pfad-Tricks', { skip: NUR_LINUX }, async () => {
     for (const url of [
       '/assets/link.txt',
       '/assets/ordner/auch.txt',

@@ -2,12 +2,13 @@
  * Export-Ordner (#797): Exporte liegen neben files/, nie im Sicherungsordner; Umzug aus sicherung/export/ beim Start,
  * Löschen nach dem Herunterladen bzw. nach 7 Tagen, Warnung, wenn der Ordner doch im Sicherungsordner liegt.
  */
+import { NUR_LINUX } from './plattform';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { wieImModus } from './hilfen';
 import { mkdir, mkdtemp, readdir, readFile, stat, symlink, utimes, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 import { describe, it } from 'node:test';
 import { EXPORT_TAGE } from '../../shared/src/auskunft';
 import { auskunftOrdner } from '../src/datenschutz/auskunft';
@@ -71,7 +72,7 @@ const mountinfo = (sicherung: string, exporte: string) =>
   ].join('\n');
 
 describe('Export-Ordner (#797): Ablageort', () => {
-  it('liegt neben files/, nicht im Sicherungsordner – im Container wie ohne Docker', () => {
+  it('liegt neben files/, nicht im Sicherungsordner – im Container wie ohne Docker', { skip: NUR_LINUX }, () => {
     assert.equal(exportOrdnerVon(ordnerUnter('/data')), '/data/export');
     assert.equal(alterExportOrdner(ordnerUnter('/data')), '/data/sicherung/export');
     assert.equal(exportOrdnerVon(pruefeOrdner({ NODE_ENV: 'production' }, '/projekt/data').ordner), '/data/export');
@@ -82,7 +83,7 @@ describe('Export-Ordner (#797): Ablageort', () => {
     assert.equal(persoenlicherOrdner('/data/export', 'b1'), '/data/export/persoenlich/b1');
   });
 
-  it('Herkunft eines Pfads aus den Einhängepunkten', () => {
+  it('Herkunft eines Pfads aus den Einhängepunkten', { skip: NUR_LINUX }, () => {
     const m = mountinfo('/volume1/docker/dms/sicherung', '/volume1/docker/dms/export');
     assert.deepEqual(herkunft('/data/export/auskunft', m), { geraet: '98:1', pfad: '/volume1/docker/dms/export/auskunft' });
     assert.deepEqual(herkunft('/data/sicherung', m), { geraet: '98:1', pfad: '/volume1/docker/dms/sicherung' });
@@ -115,7 +116,7 @@ describe('Export-Ordner (#797): Warnung im Sicherungsordner', () => {
     assert.equal(await liegtIn(o.sicherung, o.sicherung, null), true, 'derselbe Ordner zählt');
   });
 
-  it('über die Volumes: /data/export zeigt auf einen Unterordner der Sicherung (oder auf sie selbst)', async () => {
+  it('über die Volumes: /data/export zeigt auf einen Unterordner der Sicherung (oder auf sie selbst)', { skip: NUR_LINUX }, async () => {
     assert.equal(
       await liegtIn('/data/export', '/data/sicherung', mountinfo('/volume1/docker/dms/sicherung', '/volume1/docker/dms/sicherung/export')),
       true,
@@ -155,8 +156,8 @@ describe('Export-Ordner (#797): Umzug aus sicherung/export/', () => {
     assert.deepEqual(u, { anzahl: 3, uebrig: false });
     assert.equal(await da(alt), false, 'sicherung/export/ ist weg');
     assert.deepEqual(await readdir(o.sicherung), ['dms-2026-11-04.dms-sicherung']);
-    assert.match(await readFile(join(neu, voll.split('/').pop()!, 'daten', 'mappen.csv'), 'utf8'), /Stromvertrag Lena/);
-    assert.ok(await da(join(neu, 'persoenlich', 'jonas', pers.split('/').pop()!, 'manifest.json')));
+    assert.match(await readFile(join(neu, basename(voll), 'daten', 'mappen.csv'), 'utf8'), /Stromvertrag Lena/);
+    assert.ok(await da(join(neu, 'persoenlich', 'jonas', basename(pers), 'manifest.json')));
     assert.deepEqual((await readdir(join(neu, 'auskunft'))).sort(), [
       '00000000-0000-4000-8000-000000000001.json',
       '00000000-0000-4000-8000-000000000001.zip',
@@ -196,7 +197,7 @@ describe('Export-Ordner (#797): Umzug aus sicherung/export/', () => {
     assert.deepEqual(u, { anzahl: 3, uebrig: false });
     assert.ok(versuche > 0);
     assert.equal(await da(alt), false);
-    assert.match(await readFile(join(neu, voll.split('/').pop()!, 'daten', 'mappen.csv'), 'utf8'), /Stromvertrag Lena/);
+    assert.match(await readFile(join(neu, basename(voll), 'daten', 'mappen.csv'), 'utf8'), /Stromvertrag Lena/);
     assert.ok(!(await readdir(neu)).some((n) => n.endsWith('.umzug')), 'keine Zwischenkopie übrig');
   });
 

@@ -3,6 +3,7 @@
  * kleiner Server im Test antwortet wie PostgreSQL mit MD5, SCRAM oder „ohne Passwort“; die Werkbank zeigt den Hinweis
  * nur bei MD5.
  */
+import { NUR_LINUX } from './plattform';
 import assert from 'node:assert/strict';
 import { createServer, type AddressInfo, type Server } from 'node:net';
 import { mkdtempSync, rmSync } from 'node:fs';
@@ -58,7 +59,7 @@ describe('Anmeldeverfahren der Datenbank (#1612)', () => {
     assert.deepEqual(Buffer.concat(md5.empfangen), startnachricht('dms', 'dms'));
   });
 
-  it('über den Socket: Ordner und Port wie bei PostgreSQL (.s.PGSQL.<port>)', async () => {
+  it('über den Socket: Ordner und Port wie bei PostgreSQL (.s.PGSQL.<port>)', { skip: NUR_LINUX }, async () => {
     const ordner = mkdtempSync(join(tmpdir(), 'k48o-anmeldung-'));
     try {
       await postgresAttrappe(antwortR(0), join(ordner, '.s.PGSQL.5432'));

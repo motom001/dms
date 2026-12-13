@@ -1,4 +1,5 @@
 /** Feste Ordner (#115) und Speicherplatz-Überwachung (#116). */
+import { NUR_LINUX } from './plattform';
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { mitPruefung, speicherDateien } from '../src/dateien/dateispeicher';
@@ -12,7 +13,7 @@ import { mailText } from '../src/mail/mail';
 const GB = 1024 ** 3;
 
 describe('Feste Ordner (#115)', () => {
-  it('im Image /data, ohne Docker ./data, ABLAGO_DATENWURZEL für Entwicklung', () => {
+  it('im Image /data, ohne Docker ./data, ABLAGO_DATENWURZEL für Entwicklung', { skip: NUR_LINUX }, () => {
     assert.deepEqual(pruefeOrdner({ NODE_ENV: 'production' }, '/projekt/data').ordner, {
       dateien: '/data/files',
       geheim: '/data/geheim',
@@ -22,7 +23,7 @@ describe('Feste Ordner (#115)', () => {
     assert.equal(pruefeOrdner({ NODE_ENV: 'production', ABLAGO_DATENWURZEL: '/tmp/x' }, '/p').ordner.sicherung, '/tmp/x/sicherung');
   });
 
-  it('frühere Ordner-Variablen spielen keine Rolle mehr', () => {
+  it('frühere Ordner-Variablen spielen keine Rolle mehr', { skip: NUR_LINUX }, () => {
     const p = pruefeOrdner({ NODE_ENV: 'production', FILES_DIR: '/daten/dms', DMS_SICHERUNG_DIR: '/anders' }, '/p');
     assert.deepEqual(p, { ordner: { dateien: '/data/files', geheim: '/data/geheim', sicherung: '/data/sicherung' } });
   });

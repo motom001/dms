@@ -3,6 +3,7 @@
  * schmaler als in der Ersatzschrift, überdeckte sie den folgenden Punkt („0107.2012“). Die Kopie zum Rendern zeichnet
  * jede Glyphe in der Breite aus `/Widths`. Testdatei selbst erzeugt (`hilfen-ersatzbreiten.ts`), ohne echte Daten.
  */
+import { NUR_LINUX } from './plattform';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { describe, it } from 'node:test';
@@ -65,7 +66,7 @@ function zeichenImStreifen(pgm: Buffer, von: number, bis: number): number {
   return n;
 }
 
-describe('Ersatzschriften in der Breite des Originals (#1697)', () => {
+describe('Ersatzschriften in der Breite des Originals (#1697)', { skip: NUR_LINUX }, () => {
   it('ToUnicode lesen: bfchar und bfrange', () => {
     const m = leseToUnicode('2 beginbfchar <01> <0030> <02> <00E4> endbfchar 1 beginbfrange <10> <12> <0041> endbfrange');
     assert.deepEqual(
