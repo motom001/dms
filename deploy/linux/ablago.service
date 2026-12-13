@@ -1,0 +1,62 @@
+# Ablago als systemd-Dienst (#1958), aus dem Linux-Paket (deploy/linux). Eigene Einstellungen gehören nach
+# /etc/ablago/ablago.env (bleibt bei Updates erhalten) oder in eine Ergänzung: sudo systemctl edit ablago
+[Unit]
+Description=Ablago – Dokumentenablage
+Documentation=https://help.ablago.app/installieren/aktuell/linux-paket/
+# PostgreSQL der Distribution (wenn installiert); mit eigener Datenbank-Verbindung fehlt es einfach.
+Wants=network-online.target postgresql.service
+After=network-online.target postgresql.service ablago-werkzeuge.service
+# Die Dokumentwerkzeuge laufen als eigener Dienst und Benutzer (ablago-werkzeuge.service, wie im Image, #1354).
+Requires=ablago-werkzeuge.service
+
+[Service]
+Type=simple
+User=ablago
+Group=ablago
+# Gruppe der Werkzeuge: gemeinsamer Arbeitsordner und Socket unter /run/ablago-werkzeuge, sonst keine Rechte.
+SupplementaryGroups=ablago-werkzeug
+# Feste Werte des Pakets; ablago.env darf sie überschreiben (EnvironmentFile geht vor Environment).
+Environment=NODE_ENV=production PORT=8080 ABLAGO_VARIANTE=linux
+Environment=ABLAGO_DATENWURZEL=/var/lib/ablago ABLAGO_KONSOLE_DATEI=/run/ablago/konsole.json
+Environment=ABLAGO_WERKZEUG_DIENST=/run/ablago-werkzeuge/dienst/werkzeuge.sock ABLAGO_WERKZEUG_ARBEIT=/run/ablago-werkzeuge/arbeit
+Environment=HOME=/var/lib/ablago
+EnvironmentFile=/usr/lib/ablago/fassung.env
+EnvironmentFile=-/etc/ablago/ablago.env
+WorkingDirectory=/usr/lib/ablago
+ExecStart=/usr/lib/ablago/node/bin/node --enable-source-maps /usr/lib/ablago/server/dist/index.js
+# Ablago beendet sich selbst, wenn es neu starten will (etwa nach der Datenbank im Einrichtungsassistenten) – wie
+# „restart: unless-stopped“ in den Compose-Vorlagen.
+Restart=always
+RestartSec=2
+# Beim Stoppen beendet Ablago laufende Arbeiten und Verbindungen sauber.
+TimeoutStopSec=60
+KillMode=mixed
+StateDirectory=ablago
+StateDirectoryMode=0750
+RuntimeDirectory=ablago
+RuntimeDirectoryMode=0750
+UMask=0027
+# Abschirmung: kein Weg zurück zu mehr Rechten, System schreibgeschützt, eigenes /tmp. Der Eingangsordner darf
+# außerhalb von /var/lib/ablago liegen (ABLAGO_EINGANG), darum ProtectSystem=full statt strict.
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+ProtectSystem=full
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+# Kein RestrictSUIDSGID: Ablago legt Arbeitsordner für die Werkzeuge mit setgid an (Gruppe ablago-werkzeug vererben,
+# server/src/prozesse/hintergrund.ts). Ohne Capabilities und mit NoNewPrivileges bringt setgid dort keine Rechte.
+RestrictRealtime=yes
+RestrictNamespaces=yes
+LockPersonality=yes
+SystemCallArchitectures=native
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+
+[Install]
+WantedBy=multi-user.target

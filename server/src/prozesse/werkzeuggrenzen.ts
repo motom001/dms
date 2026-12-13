@@ -70,12 +70,15 @@ export function werkzeugGrenzenAus(env: Record<string, string | undefined>): Wer
 }
 
 /**
- * Das Startprogramm vor dem Werkzeug (deploy/image/werkzeug-grenzen.sh, im Image unter /usr/local/lib/ablago): setzt
+ * Das Startprogramm vor dem Werkzeug (deploy/image/werkzeug-grenzen.sh, im Image unter /usr/local/lib/ablago, im Linux-Paket
+ * unter /usr/lib/ablago/bin): setzt
  * die Grenzen und ersetzt sich dann durch das Werkzeug (`exec`, gleiche PID). Ein festes Programm statt `sh -c`: Die
  * Argumente des Werkzeugs gehen unverändert über "$@" weiter.
  */
 const STARTER = [
   '/usr/local/lib/ablago/werkzeug-grenzen',
+  // Linux-Paket (#1958): neben server/ im Installationsordner (/usr/lib/ablago/bin), von server/dist aus.
+  fileURLToPath(new URL('../../bin/werkzeug-grenzen', import.meta.url)),
   // Entwicklung und Tests: im Repository, von server/src/prozesse bzw. server/dist aus.
   fileURLToPath(new URL('../../../deploy/image/werkzeug-grenzen.sh', import.meta.url)),
   fileURLToPath(new URL('../../deploy/image/werkzeug-grenzen.sh', import.meta.url)),

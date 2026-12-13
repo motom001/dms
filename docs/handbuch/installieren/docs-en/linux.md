@@ -3,7 +3,7 @@
 !!! info "Tested: image automatically, device not yet"
     GitHub's machines test the image with every change on amd64 and arm64. There is no report from a particular device here yet. What that means is described under [Tested platforms](plattformen.md).
 
-An old office computer, a retired laptop or a small mini PC with an Intel or AMD processor is quite enough for Ablago. This page is also the basis for [virtual machines](proxmox.md). For the Raspberry Pi there is a separate [step-by-step guide](raspberry-pi.md) with a setup script.
+An old office computer, a retired laptop or a small mini PC with an Intel or AMD processor is quite enough for Ablago. With Debian 13 or Ubuntu 24.04 it also works without Docker: [Linux without Docker](linux-paket.md). This page is also the basis for [virtual machines](proxmox.md). For the Raspberry Pi there is a separate [step-by-step guide](raspberry-pi.md) with a setup script.
 
 **You need:** 2 GB of memory or more, about 20 GB for the system and programs, plus space for your documents and backups. An SSD makes Ablago noticeably faster.
 

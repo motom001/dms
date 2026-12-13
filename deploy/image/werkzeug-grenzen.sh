@@ -14,6 +14,8 @@ ulimit -f "$3" 2>/dev/null || :
 shift 3
 # Ohne Netz (#1448): im Image immer über ohne-netz (seccomp, deploy/image/ohne-netz.c); scheitert der Filter, startet das
 # Werkzeug nicht. In der Entwicklung ohne gebautes ohne-netz direkt.
+# Im Linux-Paket (#1958) liegt ohne-netz neben diesem Skript (/usr/lib/ablago/bin).
 OHNE_NETZ=/usr/local/lib/ablago/ohne-netz
+[ -x "$OHNE_NETZ" ] || OHNE_NETZ="${0%/*}/ohne-netz"
 if [ -x "$OHNE_NETZ" ]; then exec "$OHNE_NETZ" "$@"; fi
 exec "$@"

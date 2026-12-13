@@ -1,0 +1,16 @@
+#!/bin/sh
+# Linux-Paket (#1958): Beim Entfernen bleiben Daten und Datenbank immer stehen – es ist die Ablage. purge entfernt
+# zusätzlich die Einstellungen unter /etc/ablago. Ganz löschen nur von Hand (siehe Handbuch, „Linux ohne Docker“).
+set -e
+case "$1" in
+  remove)
+    if command -v systemctl >/dev/null 2>&1; then systemctl --quiet disable ablago.service >/dev/null 2>&1 || true; fi
+    [ ! -d /run/systemd/system ] || systemctl daemon-reload || true
+    echo "ablago: Die Daten unter /var/lib/ablago und die Datenbank ablago bleiben erhalten."
+    ;;
+  purge)
+    rm -rf /etc/ablago
+    echo "ablago: Einstellungen entfernt. Daten unter /var/lib/ablago und die Datenbank ablago bleiben erhalten."
+    ;;
+esac
+exit 0

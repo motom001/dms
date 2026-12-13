@@ -1,0 +1,119 @@
+name: Linux-Paketlager
+
+# Signiertes apt-Paketlager (#1958): legt die Linux-Pakete eines Releases in eine Suite und veröffentlicht das Lager als
+# GitHub Pages eines eigenen Repositorys (nur der jetzige Stand, ein einziger Commit – die Pakete wachsen nicht in der
+# Geschichte an). Zwei Suiten wie die Image-Tags:
+#   aktuell – jedes Release (aus linux-paket.yml, nachdem die Pakete am Release hängen)
+#   stabil  – die Version, auf die :stabil wandert (aus stabil.yml)
+#
+# Einrichtung (einmal, sonst überspringt der Workflow das Veröffentlichen mit einem Hinweis):
+#   Variable ABLAGO_PAKETLAGER_REPO   Repository des Lagers, z. B. motom001/ablago-apt (Pages aus dem Branch gh-pages)
+#   Variable ABLAGO_PAKETLAGER_URL    öffentliche Adresse, z. B. https://apt.ablago.app (dann auch als CNAME)
+#   Secret   ABLAGO_PAKETLAGER_SCHLUESSEL  privater OpenPGP-Schlüssel (ASCII) zum Signieren, nur dafür
+#   Die App „Ablago Version“ (VERSION_APP_ID, VERSION_APP_SCHLUESSEL) muss im Repository des Lagers installiert sein.
+
+on:
+  workflow_call:
+    inputs:
+      version:
+        description: Tag des Releases mit den Paketen, z. B. v0.353.0
+        required: true
+        type: string
+      suite:
+        description: stabil oder aktuell
+        required: true
+        type: string
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Tag des Releases mit den Paketen, z. B. v0.353.0
+        required: true
+        type: string
+      suite:
+        description: Suite
+        required: true
+        type: choice
+        options: [stabil, aktuell]
+
+permissions:
+  contents: read
+
+jobs:
+  veroeffentlichen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # Nie zwei Läufe gleichzeitig auf demselben Lager (aktuell und stabil können kurz hintereinander kommen).
+    concurrency:
+      group: linux-paketlager
+      cancel-in-progress: false
+    env:
+      GH_TOKEN: ${{ github.token }}
+      VERSION: ${{ inputs.version }}
+      SUITE: ${{ inputs.suite }}
+      LAGER_REPO: ${{ vars.ABLAGO_PAKETLAGER_REPO }}
+      ABLAGO_PAKETLAGER_URL: ${{ vars.ABLAGO_PAKETLAGER_URL }}
+    steps:
+      - name: Eingerichtet?
+        id: bereit
+        env:
+          SCHLUESSEL_DA: ${{ secrets.ABLAGO_PAKETLAGER_SCHLUESSEL != '' }}
+        run: |
+          case "$SUITE" in stabil | aktuell) ;; *) echo "::error::Suite $SUITE unbekannt"; exit 1 ;; esac
+          if [ -z "$LAGER_REPO" ] || [ -z "$ABLAGO_PAKETLAGER_URL" ] || [ "$SCHLUESSEL_DA" != true ]; then
+            echo "::notice title=Linux-Paketlager::nicht eingerichtet (ABLAGO_PAKETLAGER_REPO, ABLAGO_PAKETLAGER_URL, Secret ABLAGO_PAKETLAGER_SCHLUESSEL) – $VERSION bleibt nur am Release"
+            exit 0
+          fi
+          echo "ja=1" >> "$GITHUB_OUTPUT"
+          echo "repo=${LAGER_REPO#*/}" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: steps.bereit.outputs.ja
+      - name: Pakete vom Release holen
+        id: pakete
+        if: steps.bereit.outputs.ja
+        run: |
+          mkdir -p "$RUNNER_TEMP/neu"
+          if ! gh release download "$VERSION" -R "$GITHUB_REPOSITORY" -p 'ablago_*.deb' -D "$RUNNER_TEMP/neu"; then
+            echo "::notice title=Linux-Paketlager::$VERSION hat keine Linux-Pakete (älter als #1958?) – nichts zu tun"
+            exit 0
+          fi
+          echo "da=1" >> "$GITHUB_OUTPUT"
+      - name: Token der App „Ablago Version“
+        id: app
+        if: steps.pakete.outputs.da
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          app-id: ${{ vars.VERSION_APP_ID }}
+          private-key: ${{ secrets.VERSION_APP_SCHLUESSEL }}
+          owner: ${{ github.repository_owner }}
+          repositories: ${{ steps.bereit.outputs.repo }}
+          permission-contents: write
+      - name: Lager holen, Pakete einordnen, signieren
+        if: steps.pakete.outputs.da
+        env:
+          APP_TOKEN: ${{ steps.app.outputs.token }}
+          ABLAGO_PAKETLAGER_SCHLUESSEL: ${{ secrets.ABLAGO_PAKETLAGER_SCHLUESSEL }}
+          ABLAGO_PAKETLAGER_SUITE: ${{ inputs.suite }}
+        run: |
+          command -v apt-ftparchive >/dev/null || bash .github/werkzeuge/apt-pakete.sh apt-utils
+          lager="$RUNNER_TEMP/lager"
+          if ! git clone --quiet --depth 1 --branch gh-pages "https://x-access-token:$APP_TOKEN@github.com/$LAGER_REPO" "$lager" 2>/dev/null; then
+            echo "::notice title=Linux-Paketlager::$LAGER_REPO hat noch keinen Branch gh-pages – lege das Lager neu an"
+            mkdir -p "$lager"
+          fi
+          rm -rf "$lager/.git"
+          deploy/linux/paketlager.sh "$RUNNER_TEMP/neu" "$lager"
+          host=${ABLAGO_PAKETLAGER_URL#https://}
+          host=${host%%/*}
+          case "$host" in *.github.io) ;; *) echo "$host" > "$lager/CNAME" ;; esac
+          touch "$lager/.nojekyll"
+          cat > "$lager/index.html" <<EOF
+          <!doctype html><meta charset="utf-8"><title>Ablago – Paketlager</title>
+          <p>apt-Paketlager von <a href="https://ablago.app">Ablago</a>. Anleitung:
+          <a href="https://help.ablago.app/installieren/aktuell/linux-paket/">Linux ohne Docker</a>.</p>
+          EOF
+          cd "$lager"
+          git init --quiet -b gh-pages
+          git add -A
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit --quiet -m "Paketlager: $VERSION in $SUITE"
+          git push --quiet --force "https://x-access-token:$APP_TOKEN@github.com/$LAGER_REPO" gh-pages
+          echo "::notice title=Linux-Paketlager::$VERSION in $SUITE unter $ABLAGO_PAKETLAGER_URL"

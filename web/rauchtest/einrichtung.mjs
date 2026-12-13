@@ -45,19 +45,25 @@ rauchtest(
       await s.getByRole('button', { name: 'Weiter' }).click();
       await s.getByLabel('Einrichtungscode').fill(await einrichtungscode());
       await s.getByRole('button', { name: 'Weiter' }).click();
-      await s.getByRole('heading', { name: 'Datenbank', exact: true }).waitFor();
-      await s.getByRole('textbox', { name: /^Server/ }).fill(process.env.DB_HOST ?? 'localhost');
-      await s.getByRole('textbox', { name: /^Datenbank/ }).fill(process.env.DB_NAME ?? 'dms_rauchtest');
-      await s.getByRole('textbox', { name: /^Benutzer/ }).fill(process.env.DB_BENUTZER ?? 'dms');
-      await s.getByLabel(/^Passwort/).fill(process.env.DB_PASSWORT ?? 'dms');
-      await s.getByRole('button', { name: 'Verbindung prüfen' }).click();
-      // Eine leere Datenbank legt der Assistent auf Wunsch selbst an.
-      const anlegen = s.getByRole('button', { name: /^Datenbank „.*“ anlegen$/ });
-      const weiter = s.getByRole('button', { name: 'Übernehmen und weiter' });
-      await anlegen.or(weiter).first().waitFor();
-      if (await anlegen.isVisible()) await anlegen.click();
-      await weiter.click();
-      await s.getByRole('heading', { name: 'Neu einrichten oder wiederherstellen?' }).waitFor({ timeout: 90_000 });
+      // Ist die Datenbank schon angebunden (Linux-Paket, #1958: postinst richtet das PostgreSQL des Rechners ein),
+      // überspringt der Assistent ihren Schritt.
+      const datenbank = s.getByRole('heading', { name: 'Datenbank', exact: true });
+      const neuOderWiederherstellen = s.getByRole('heading', { name: 'Neu einrichten oder wiederherstellen?' });
+      await datenbank.or(neuOderWiederherstellen).first().waitFor();
+      if (await datenbank.isVisible()) {
+        await s.getByRole('textbox', { name: /^Server/ }).fill(process.env.DB_HOST ?? 'localhost');
+        await s.getByRole('textbox', { name: /^Datenbank/ }).fill(process.env.DB_NAME ?? 'dms_rauchtest');
+        await s.getByRole('textbox', { name: /^Benutzer/ }).fill(process.env.DB_BENUTZER ?? 'dms');
+        await s.getByLabel(/^Passwort/).fill(process.env.DB_PASSWORT ?? 'dms');
+        await s.getByRole('button', { name: 'Verbindung prüfen' }).click();
+        // Eine leere Datenbank legt der Assistent auf Wunsch selbst an.
+        const anlegen = s.getByRole('button', { name: /^Datenbank „.*“ anlegen$/ });
+        const weiter = s.getByRole('button', { name: 'Übernehmen und weiter' });
+        await anlegen.or(weiter).first().waitFor();
+        if (await anlegen.isVisible()) await anlegen.click();
+        await weiter.click();
+      }
+      await neuOderWiederherstellen.waitFor({ timeout: 90_000 });
       await s.getByRole('button', { name: /^Neu einrichten/ }).click();
       await s.getByLabel(/Name deiner Ablage/).fill('Familie Beispiel');
       await s.getByRole('button', { name: 'Weiter' }).click();
