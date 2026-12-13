@@ -7,7 +7,7 @@ name: Linux-Paketlager
 #   stabil  – die Version, auf die :stabil wandert (aus stabil.yml)
 #
 # Einrichtung (einmal, sonst überspringt der Workflow das Veröffentlichen mit einem Hinweis):
-#   Variable ABLAGO_PAKETLAGER_REPO   Repository des Lagers, z. B. motom001/ablago-apt (Pages aus dem Branch gh-pages)
+#   Variable ABLAGO_PAKETLAGER_REPO   Repository des Lagers, z. B. motom001/dms-apt (Pages aus dem Branch gh-pages)
 #   Variable ABLAGO_PAKETLAGER_URL    öffentliche Adresse, z. B. https://apt.ablago.app (dann auch als CNAME)
 #   Secret   ABLAGO_PAKETLAGER_SCHLUESSEL  privater OpenPGP-Schlüssel (ASCII) zum Signieren, nur dafür
 #   Die App „Ablago Version“ (VERSION_APP_ID, VERSION_APP_SCHLUESSEL) muss im Repository des Lagers installiert sein.
