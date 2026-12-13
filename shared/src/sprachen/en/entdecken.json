@@ -91,7 +91,7 @@
   "rundgang.werkbank.menue.text": "Under your name you get to My account, end administration or sign out – on every page.",
   "rundgang.werkbank.menue.ort": "The button with your name is at the top right.",
   "rundgang.werkbank.navigation.titel": "On the left: the areas",
-  "rundgang.werkbank.navigation.text": "On the left the Workbench is split into large areas, for example “Build the Library” with packages and folder types, or “Users and security”.",
+  "rundgang.werkbank.navigation.text": "On the left the areas are in groups: “Users and security” at the top, below it “Build the Library” with folder types and packages. Above them it says that you are in administration.",
   "rundgang.werkbank.navigation.ort": "The areas are listed on the left.",
   "rundgang.werkbank.benutzer.titel": "More people",
   "rundgang.werkbank.benutzer.text": "Under “Users” you add more people or invite them by e-mail – each with their own login and their own rights.",
