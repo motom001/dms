@@ -8,7 +8,9 @@
   "name.konto.links": "Areas",
   "name.konto.rechts": "Setting",
   "griff.einklappen": "Collapse {name}",
-  "griff.ziehen": "Collapse {name}. Drag to change the width; the Home key restores the default width.",
+  "griff.ziehen": "Collapse {name}. Drag to change the width – the whole divider line works too; double-click or the Home key restores the default width.",
+  "griff.wert": "{px} pixels",
+  "linie.ziehen": "Drag to change the width; double-click restores the default width.",
   "lasche.aufklappen": "Expand {name}",
   "lasche.aufklappen.titel": "Expand {name} “{titel}”"
 }
