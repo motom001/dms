@@ -3,7 +3,7 @@
  * etwas anlegt – und was in der Konfigurationsdatei steht. Weboberfläche und Server teilen diese Form.
  *
  * Geheimnisse gehören nie hierher: Passwörter stehen höchstens als Verweis auf eine Umgebungsvariable da
- * (`${DMS_KONTO_PASSWORT}`), für eine spätere Einrichtung ohne Oberfläche. Den Schlüssel erzeugt Ablago immer neu.
+ * (`${ABLAGO_KONTO_PASSWORT}`), für eine spätere Einrichtung ohne Oberfläche. Den Schlüssel erzeugt Ablago immer neu.
  *
  * Seit #821 gibt es nur noch „Dein Konto“: die Person, die einrichtet, mit „Gesamte Verwaltung“. Ein Administrator und
  * ein „erster Benutzer“ daneben entfallen; weitere Personen lädt man nach der Einrichtung ein.
@@ -14,7 +14,7 @@ import type { Darf, PaketeGrenze, SelbstStufe } from './darf';
 /** Formatversion der Konfigurationsdatei (Kopfzeile `ablago-einrichtung: 1`). */
 export const EINRICHTUNG_FORMAT = 1;
 
-/** Verweis auf eine Umgebungsvariable statt eines Passworts, z. B. `${DMS_KONTO_PASSWORT}`. */
+/** Verweis auf eine Umgebungsvariable statt eines Passworts, z. B. `${ABLAGO_KONTO_PASSWORT}`. */
 export const VERWEIS_MUSTER = '^\\$\\{[A-Z][A-Z0-9_]{0,63}\\}$';
 export const istVerweis = (v: unknown): v is string => typeof v === 'string' && new RegExp(VERWEIS_MUSTER).test(v);
 

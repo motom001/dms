@@ -23,7 +23,7 @@ import { basisMitAblageort, frueherAblageort } from './hilfen';
 
 const ICH = { id: '00000000-0000-4000-8000-0000000000aa', email: 'admin@example.org' };
 const BASIS = fileURLToPath(new URL('./pakete/basis', import.meta.url));
-const REGISTRY = process.env.DMS_REGISTRY ?? join(dirname(fileURLToPath(import.meta.url)), '../../../dms-registry');
+const REGISTRY = process.env.ABLAGO_REGISTRY ?? join(dirname(fileURLToPath(import.meta.url)), '../../../dms-registry');
 
 function ordner(pfad: string, vor = ''): Record<string, string> {
   const erg: Record<string, string> = {};

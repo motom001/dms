@@ -137,7 +137,7 @@ describe('Versionsübersicht', () => {
     const { uebersicht, versionsabgleich, vergleicheVersion } = await import('../src/system/system');
     assert.ok(vergleicheVersion('22.11.0', '22.9.1') > 0);
     assert.equal(vergleicheVersion('v17.4', '17.4.0'), 0);
-    process.env.DMS_COMMIT = 'aaaaaaa1111111';
+    process.env.ABLAGO_COMMIT = 'aaaaaaa1111111';
     const u = await uebersicht(
       {
         async datenbank() {
@@ -154,7 +154,7 @@ describe('Versionsübersicht', () => {
       },
       undefined,
     );
-    delete process.env.DMS_COMMIT;
+    delete process.env.ABLAGO_COMMIT;
     assert.equal(u.laufzeit.node, process.versions.node);
     assert.ok('version' in u.datenbank);
     const nodeReihe = process.versions.node.split('.')[0];
@@ -290,9 +290,9 @@ describe('Versionsübersicht', () => {
     assert.equal(releaseVersion('0.309.0'), '0.309.0');
     assert.equal(vergleicheVersion('0.309.0+a1b2c3d', '0.309.0'), 0);
     assert.ok(vergleicheVersion('0.310.0', '0.309.0+a1b2c3d') > 0);
-    const alt = { version: process.env.DMS_VERSION, commit: process.env.DMS_COMMIT };
-    process.env.DMS_VERSION = '0.309.0+a1b2c3d';
-    process.env.DMS_COMMIT = 'a1b2c3d4e5f6a7';
+    const alt = { version: process.env.ABLAGO_VERSION, commit: process.env.ABLAGO_COMMIT };
+    process.env.ABLAGO_VERSION = '0.309.0+a1b2c3d';
+    process.env.ABLAGO_COMMIT = 'a1b2c3d4e5f6a7';
     try {
       assert.equal(eigeneVersion(), '0.309.0+a1b2c3d', 'Protokoll, Systemzustand und Fehlervorlage: der volle Wert');
       const u = await uebersicht(
@@ -320,8 +320,8 @@ describe('Versionsübersicht', () => {
       assert.equal(await neueStabileVersion(async () => ({ tag_name: 'v0.310.0' }), eigeneVersion()), '0.310.0');
     } finally {
       for (const [k, v] of [
-        ['DMS_VERSION', alt.version],
-        ['DMS_COMMIT', alt.commit],
+        ['ABLAGO_VERSION', alt.version],
+        ['ABLAGO_COMMIT', alt.commit],
       ] as const)
         if (v === undefined) delete process.env[k];
         else process.env[k] = v;

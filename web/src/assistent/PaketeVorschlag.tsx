@@ -97,6 +97,15 @@ function Eintrag({ p, lage, plan }: { p: Plan['pakete'][number]; lage: Lage; pla
   );
 }
 
+/** Während Ablago Katalog und Einordnung lädt (#1946): sagen, dass nichts zu tun ist, mit sichtbarem Ladezeichen. */
+export function Laedt() {
+  return (
+    <p className="leise laedt" role="status">
+      {t('einrichtung.pakete.vorschlag.laedt')}
+    </p>
+  );
+}
+
 export function PaketeVorschlag({
   s,
   darf,
@@ -148,7 +157,7 @@ export function PaketeVorschlag({
         </div>
       </>
     );
-  if (!lage) return <p className="leise">{t('einrichtung.pakete.vorschlag.laedt')}</p>;
+  if (!lage) return <Laedt />;
   const plan = lage.plan;
   return (
     <div className="stapel">
@@ -176,6 +185,11 @@ export function PaketeVorschlag({
           <p className="leise klein">{t('einrichtung.pakete.vorschlag.erlauben')}</p>
         </section>
       )}
+      {/* #1946: Was jetzt zu tun ist – und dass noch nichts installiert wird. */}
+      <div>
+        <p>{t('einrichtung.pakete.vorschlag.aufgabe')}</p>
+        <p className="leise klein">{t('einrichtung.pakete.erst')}</p>
+      </div>
       <div className="knoepfe">
         <Knopf symbol="pfeil-links" onClick={zurueck}>
           {t('einrichtung.zurueck')}

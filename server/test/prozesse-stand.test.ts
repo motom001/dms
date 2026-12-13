@@ -25,7 +25,7 @@ describe('Stand der Läufe im Leiter, aus jedem Prozess (#1341)', () => {
       delete env.NODE_TEST_CONTEXT;
       const p = spawn(process.execPath, ['--import', 'tsx', 'test/hilfen-prozesse-stand.ts'], {
         cwd: SERVER,
-        env: { ...env, LOG_LEVEL: 'warn', DMS_TEST_ORDNER: ORDNER },
+        env: { ...env, ABLAGO_LOG_LEVEL: 'warn', ABLAGO_TEST_ORDNER: ORDNER },
         stdio: ['ignore', 'pipe', 'pipe'],
       });
       const zeilen: Array<{ art: string; nr: number; leiter: boolean; port: number }> = [];

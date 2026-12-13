@@ -4,7 +4,7 @@
  * eine Familie nach dem Assistenten vor sich hat – Haushalt, Administrator, Schlüssel und Notfallblatt, Beispiele –,
  * und die Sitzung für den Scanner ausgeben. Nur gegen einen Wegwerf-Container im Workflow „Web-Scanner“.
  *
- *   DMS_URL=http://127.0.0.1:3000 [DMS_EINRICHTUNGSCODE=…] node .github/web-scanner/vorbereiten.mjs <datei-für-den-cookie>
+ *   ABLAGO_URL=http://127.0.0.1:3000 [ABLAGO_EINRICHTUNGSCODE=…] node .github/web-scanner/vorbereiten.mjs <datei-für-den-cookie>
  *
  * Einrichtungscode: Im Container kommt die Anfrage über das Docker-Netz, nicht aus dem Heimnetz; dann verlangt Ablago
  * den Code wie bei jeder Einrichtung von außen (/data/geheim/EINRICHTUNGSCODE). Ohne Variable geht es nur im Heimnetz.
@@ -16,14 +16,14 @@
 import { randomBytes } from 'node:crypto';
 import { writeFileSync } from 'node:fs';
 
-const BASIS = (process.env.DMS_URL || 'http://127.0.0.1:3000').replace(/\/$/, '');
+const BASIS = (process.env.ABLAGO_URL || 'http://127.0.0.1:3000').replace(/\/$/, '');
 const ZIEL = process.argv[2];
 if (!ZIEL) {
   console.error('Aufruf: node vorbereiten.mjs <datei-für-den-cookie>');
   process.exit(2);
 }
 
-const CODE = process.env.DMS_EINRICHTUNGSCODE?.trim();
+const CODE = process.env.ABLAGO_EINRICHTUNGSCODE?.trim();
 
 async function anfrage(m, pfad, { cookie, body, koepfe } = {}) {
   const r = await fetch(BASIS + pfad, {

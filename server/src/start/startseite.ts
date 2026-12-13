@@ -5,7 +5,6 @@
 import { datenbankOhneVolume, DATENBANK_RETTEN } from '../datenbank/anbindung';
 import { tDe } from '../sprache/sprache';
 import { protokoll } from '../protokoll/protokoll';
-import { VARIABLEN_GRUND } from '../../../shared/src/umgebungsvariablen';
 import { mkdir } from 'node:fs/promises';
 import { exportOrdnerVon } from '../export/exportordner';
 import { Startmodus } from '../einrichtung/startmodus';
@@ -23,7 +22,7 @@ type Bisher = Pick<
 
 /** Prüfungen, Ordner und Startseite. */
 export async function oeffneStartseite(bisher: Bisher) {
-  const { env, leiter, log, ordnerPruefung, ordner, cfg, verbund, lasttest } = bisher;
+  const { env, leiter, log, ordner, cfg, verbund, lasttest } = bisher;
   // dms-komplett (#943): /data/postgres nicht eingebunden – die Datenbank ginge beim nächsten Update verloren.
   // Einmal beim Start geprüft (Einhängepunkte ändern sich zur Laufzeit nicht); Übersicht und Anbindung zeigen es rot.
   // Im Lasttest-Modus (#1251) ist das gewollt: nur ein Hinweis, keine Schreckmeldung.
@@ -38,14 +37,6 @@ export async function oeffneStartseite(bisher: Bisher) {
     }),
   );
 
-  for (const f of ordnerPruefung.fehler) console.error(f);
-  if (ordnerPruefung.fehler.length) {
-    log.error('Start abgebrochen: frühere Variable für einen Ordner mit abweichendem Wert', { variablen: ordnerPruefung.fehler.length });
-    process.exit(1);
-  }
-  for (const v of ordnerPruefung.ueberfluessig)
-    log.warn(`${v} ist nicht mehr nötig und kann aus der Compose-Datei entfernt werden. ${VARIABLEN_GRUND.ordner}`);
-
   for (const o of Object.values(ordner)) await mkdir(o, { recursive: true });
   // Export-Ordner (#797): neben files/, nie im Sicherungsordner; einstellbar nur über ein eigenes Volume.
   await mkdir(exportOrdnerVon(ordner), { recursive: true });
@@ -59,18 +50,18 @@ export async function oeffneStartseite(bisher: Bisher) {
   const ABSTURZ_MS = 3000;
   // Mehrere Prozesse (#745): nur beim ersten Start des Leiters – danach beantworten die anderen Prozesse schon Anfragen.
   // dms-komplett (#1250): Bis hierher zeigte der Vorstart (vorstart.ts) die Seite, schon während PostgreSQL angelegt
-  // wurde. Startmodus übernimmt den Port von ihm (DMS_VORSTART_PID) und zählt „Läuft seit“ weiter (DMS_VORSTART_SEIT).
-  const vorgaenger = Number(env.DMS_VORSTART_PID) || null;
+  // wurde. Startmodus übernimmt den Port von ihm (ABLAGO_VORSTART_PID) und zählt „Läuft seit“ weiter (ABLAGO_VORSTART_SEIT).
+  const vorgaenger = Number(env.ABLAGO_VORSTART_PID) || null;
   const start = new Startmodus({
     port: cfg.port,
     host: cfg.host,
     webDir: cfg.web,
     proxy: cfg.proxy.trust,
     einbetten: cfg.einbetten,
-    komplett: env.DMS_VARIANTE === 'komplett',
+    komplett: env.ABLAGO_VARIANTE === 'komplett',
     vorgaenger,
     // Sekunden seit 1970 (date +%s in start.sh).
-    seit: Number(env.DMS_VORSTART_SEIT) * 1000 || undefined,
+    seit: Number(env.ABLAGO_VORSTART_SEIT) * 1000 || undefined,
     // Benutzer von Ablago und was das Start-Skript dafür geändert hat (#1466).
     kennung: () => startseitenKennung(env),
   });

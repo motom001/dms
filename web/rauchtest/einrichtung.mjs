@@ -241,11 +241,19 @@ async function ablagoWaehltPakete(s) {
     '**/api/einrichtung/pakete/stufen': json(stufen),
     '**/api/einrichtung/pakete/plan': json(plan),
   };
-  for (const [muster, antwort] of Object.entries(routen)) await s.route(muster, (r) => r.fulfill(antwort));
+  // Die Einordnung kommt verzögert, damit der Ladehinweis zu sehen ist (#1946).
+  for (const [muster, antwort] of Object.entries(routen))
+    await s.route(muster, async (r) => {
+      if (muster.endsWith('/stufen')) await new Promise((fertig) => setTimeout(fertig, 800));
+      await r.fulfill(antwort);
+    });
   try {
     await s.getByRole('heading', { name: 'Diese Pakete richtet Ablago für euch ein' }).waitFor();
+    await s.getByRole('status').filter({ hasText: 'Einen Moment, du musst nichts tun.' }).waitFor();
     const liste = s.getByRole('list', { name: 'Diese Pakete richtet Ablago für euch ein' });
     await liste.getByText('Haushalt', { exact: true }).waitFor();
+    await s.getByText('Schau die Auswahl kurz an und tippe auf „Weiter“.').waitFor();
+    assert.equal(await s.getByText(/^Installiert wird erst mit/).count(), 1, 'Hinweis aufs Installieren einmal, unter der Auswahl');
     assert.equal(await liste.getByRole('checkbox').count(), 0, 'Ablagos Auswahl ohne Haken');
     assert.equal(await liste.getByText('Sicherung WebDAV').count(), 0, 'nie ein Paket mit Netz unter „nur hier“');
     const nicht = s.getByRole('region', { name: 'Nicht dabei' });

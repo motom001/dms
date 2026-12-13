@@ -9,7 +9,7 @@ Ordner, z. B. <handbuch>/docs-en/ mit mkdocs.en.yml. Die Seiten heißen in jeder
 - Alles außer Seiten (Stile, Skripte, Logo, Grafiken, Bildschirmfotos, Vorlagen …) kommt aus dem
   deutschen Ordner, wenn die Sprache es nicht selbst mitbringt. Grafiken mit Text liegen dort als
   eigene Fassung je Sprache (grafiken/name.en.svg); die übersetzte Seite bindet diese Fassung ein.
-- Bildschirmfotos: Gibt es bilder/<sprache>/<name>.png (aufnehmen.mjs mit DMS_SPRACHE), nimmt die
+- Bildschirmfotos: Gibt es bilder/<sprache>/<name>.png (aufnehmen.mjs mit ABLAGO_SPRACHE), nimmt die
   Übersetzung dieses Bild, sonst das deutsche. Seiten mit deutschen Bildern bekommen einen kurzen Hinweis.
 - In der deutschen Fassung bleibt bilder/<sprache>/ draußen (exclude_docs in mkdocs.yml).
 

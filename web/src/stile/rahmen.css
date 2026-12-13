@@ -172,6 +172,11 @@
 .spl-lasche:focus-visible { box-shadow: inset 0 0 0 2px var(--akzent); }
 .spl-lasche .sym { width: 18px; height: 18px; flex: none; }
 .spl-lasche-text { writing-mode: vertical-rl; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-height: 0; max-height: 100%; }
+/* Trennlinie über die ganze Höhe (#1949): ziehbar wie der Griff; 7 px Zielfläche, davon 1 px über der Linie und 6 px
+   rechts davon, damit die Bildlaufleiste der linken Spalte frei bleibt. Beim Überfahren und Ziehen färbt sich die Linie. */
+.spl-linie { position: absolute; top: 0; bottom: 0; width: 7px; margin-left: -1px; z-index: var(--ebene-griff); cursor: col-resize; touch-action: none; }
+.spl-linie::after { content: ''; position: absolute; top: 0; bottom: 0; left: 0; width: 2px; background: transparent; transition: background-color .12s; }
+.spl-linie:is(:hover, .zieht, :has(+ .griff:is(:hover, :focus-visible, .zieht)))::after { background: var(--akzent); }
 body.zieht-bereich { cursor: col-resize; user-select: none; }
 body.zieht-bereich iframe { pointer-events: none; }
 /* Einheitliche Symbole (#425): einfarbig in Textfarbe, so groß wie die Schrift. */

@@ -35,9 +35,9 @@ jobs:
       - name: Fuzz-Tests
         working-directory: server
         env:
-          DMS_FUZZ_FAELLE: ${{ inputs.faelle || '5000' }}
-          DMS_FUZZ_SEED: ${{ inputs.startwert || github.run_number }}
-          DMS_FUZZ_AUSGABE: ${{ runner.temp }}/funde
+          ABLAGO_FUZZ_FAELLE: ${{ inputs.faelle || '5000' }}
+          ABLAGO_FUZZ_SEED: ${{ inputs.startwert || github.run_number }}
+          ABLAGO_FUZZ_AUSGABE: ${{ runner.temp }}/funde
         run: node --import tsx --test --test-reporter=spec test/pdf-fuzz.test.ts
       - name: Funde aufheben
         if: failure()
@@ -60,9 +60,9 @@ jobs:
       - name: Fuzz-Tests der Erkennung
         working-directory: server
         env:
-          DMS_FUZZ_FAELLE: ${{ inputs.faelle || '5000' }}
-          DMS_FUZZ_SEED: ${{ inputs.startwert || github.run_number }}
-          DMS_FUZZ_AUSGABE: ${{ runner.temp }}/funde
+          ABLAGO_FUZZ_FAELLE: ${{ inputs.faelle || '5000' }}
+          ABLAGO_FUZZ_SEED: ${{ inputs.startwert || github.run_number }}
+          ABLAGO_FUZZ_AUSGABE: ${{ runner.temp }}/funde
         run: node --import tsx --test --test-reporter=spec test/erkennung-fuzz.test.ts
       - name: Funde aufheben
         if: failure()

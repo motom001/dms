@@ -16,7 +16,7 @@ import { eigeneGateways, type Gateways } from './gateway';
  */
 export type ProxyVertrauen = boolean | string[] | ((adresse: string, hop: number) => boolean);
 
-/** Benannte Netze, die TRUST_PROXY als Liste annimmt (Fastify, proxy-addr). */
+/** Benannte Netze, die ABLAGO_TRUST_PROXY als Liste annimmt (Fastify, proxy-addr). */
 const PRIVATE_NETZE = ['loopback', 'linklocal', 'uniquelocal'];
 
 const gueltig = (x: string) => {
@@ -34,7 +34,7 @@ function automatischesVertrauen(gateways: Gateways = eigeneGateways): (adresse: 
 }
 
 /**
- * Steht die Adresse in einer ausdrücklich gesetzten Liste `TRUST_PROXY` – als Adresse oder Netz (#1355)? Nur dann
+ * Steht die Adresse in einer ausdrücklich gesetzten Liste `ABLAGO_TRUST_PROXY` – als Adresse oder Netz (#1355)? Nur dann
  * gilt eine Anfrage, deren Gegenstelle ein Gateway ist, überhaupt als möglicherweise aus dem Heimnetz. Benannte Netze
  * (`uniquelocal` …) zählen nicht: Sie nennen das Gateway nicht ausdrücklich.
  */
@@ -62,7 +62,7 @@ const BENANNT: Readonly<Record<string, readonly string[]>> = {
 };
 
 /**
- * Ein ganzes Netz statt der Adresse des Proxys (#1465): der erste Eintrag in einer Liste `TRUST_PROXY`, der die Adresse
+ * Ein ganzes Netz statt der Adresse des Proxys (#1465): der erste Eintrag in einer Liste `ABLAGO_TRUST_PROXY`, der die Adresse
  * als **Netz** abdeckt – mit kürzerer Maske als eine einzelne Adresse oder als benanntes Netz (`uniquelocal` …). Eine
  * einzeln eingetragene Adresse (auch `/32` bzw. `/128`) zählt nicht. null: kein solcher Eintrag. Nur für den Hinweis;
  * wem Ablago glaubt, bestimmt allein `proxyVertrauen`.
@@ -87,7 +87,7 @@ export function netzStattAdresse(vertrauen: ProxyVertrauen | undefined, adresse:
 
 /**
  * Hinweis „Trage nur die Adresse deines Proxys ein“ (#1465): Kam in den letzten 24 Stunden eine Anfrage direkt vom
- * Gateway (`stand`), und deckt ein Netz in `TRUST_PROXY` das Gateway ab, glaubt Ablago auch Anfragen, die nur über das
+ * Gateway (`stand`), und deckt ein Netz in `ABLAGO_TRUST_PROXY` das Gateway ab, glaubt Ablago auch Anfragen, die nur über das
  * Gateway kommen (Userland-Proxy). Ohne solche Anfragen oder mit der einzelnen Adresse: null.
  */
 export function proxyNetzHinweis(
@@ -139,7 +139,7 @@ const ersterWert = (k: Koepfe, n: string) => {
  * die Anmeldung über einen Anbieter oder mit Passkey, bevor jemand den Hinweis in der Werkbank liest. Darum zählen hier –
  * und nur hier – `X-Forwarded-Proto` und `X-Forwarded-Host` einer Gateway-Gegenstelle, wie vor #1355. Das gibt keinem
  * Absender mehr, als er über den Kopf `Host` ohnehin bestimmt; über Herkunft und Heimnetz entscheidet es nichts.
- * Mit `TRUST_PROXY=false` oder einer Liste gilt allein, was Fastify bestimmt hat.
+ * Mit `ABLAGO_TRUST_PROXY=false` oder einer Liste gilt allein, was Fastify bestimmt hat.
  */
 export function ursprungAus(
   req: { protocol: string; host: string; socket?: { remoteAddress?: string }; headers: Koepfe },

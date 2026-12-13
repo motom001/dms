@@ -1,5 +1,5 @@
 /**
- * Mehrere Prozesse (#745), das ganze Ablago (src/index.ts) mit DMS_PROZESSE=2 und TEST_DATABASE_URL: Startseite und
+ * Mehrere Prozesse (#745), das ganze Ablago (src/index.ts) mit ABLAGO_PROZESSE=2 und TEST_DATABASE_URL: Startseite und
  * Migrationen nur einmal (im Leiter), danach beide Prozesse am Port; Systemzustand zeigt alle Prozesse und die
  * Einstellungen je Prozess; der Befehl dms (gemeinsamer Schlüssel) und ein Werkbank-Auftrag gehen bei jedem Prozess;
  * ein abgestürzter Prozess startet neu, ohne dass die Anmeldung verloren geht; Beenden beendet alle; die Sperre gegen
@@ -60,16 +60,16 @@ describe('Mehrere Prozesse, ganzes Ablago (#745)', { skip: !URL_DB && 'TEST_DATA
         stdio: ['ignore', 'pipe', 'pipe'],
         env: {
           ...grund,
-          DMS_PROZESSE: '2',
-          DATABASE_URL: alsUrl(a),
-          DMS_DATENWURZEL: join(tmp, 'daten'),
-          MIGRATIONS_DIR: migrationen,
+          ABLAGO_PROZESSE: '2',
+          ABLAGO_DATABASE_URL: alsUrl(a),
+          ABLAGO_DATENWURZEL: join(tmp, 'daten'),
+          ABLAGO_MIGRATIONS_DIR: migrationen,
           PORT: String(port),
-          HOST: '127.0.0.1',
-          LOG_LEVEL: 'info',
-          DMS_LASTTEST: '',
-          DMS_EINRICHTUNGSCODE: 'aus',
-          DMS_KONSOLE_DATEI: konsoleDatei,
+          ABLAGO_HOST: '127.0.0.1',
+          ABLAGO_LOG_LEVEL: 'info',
+          ABLAGO_LASTTEST: '',
+          ABLAGO_EINRICHTUNGSCODE: 'aus',
+          ABLAGO_KONSOLE_DATEI: konsoleDatei,
         },
       });
       prozesse.push(p);

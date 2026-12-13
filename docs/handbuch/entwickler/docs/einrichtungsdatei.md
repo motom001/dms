@@ -39,14 +39,14 @@ datenbank:
   port: 5432
   name: dms
   benutzer: dms
-  passwort: ${DMS_DB_PASSWORT}
+  passwort: ${ABLAGO_DB_PASSWORT}
 # Name der Ablage – Schriftzug in Kopfzeile und Browser-Tab.
 ablage: Familie Beispiel
 # Dein Konto: richtet Ablago ein, darf es verwalten und arbeitet auch in der Ablage.
 konto:
   name: Lena Beispiel
   email: lena@example.org
-  passwort: ${DMS_KONTO_PASSWORT}
+  passwort: ${ABLAGO_KONTO_PASSWORT}
 # Wofür Ablago genutzt wird: privat, beruflich oder beides.
 nutzung: privat
 # Stufe der Werkbank: einsteiger, haushalt, selbstaendig, organisation oder alles. Fehlt sie, gilt die Vorgabe zur Nutzung.
@@ -72,9 +72,9 @@ optionales:
     benutzer: ablago@example.org
     absender: Ablago <ablago@example.org>
     selbstsigniert: false
-    passwort: ${DMS_MAIL_PASSWORT}
+    passwort: ${ABLAGO_MAIL_PASSWORT}
 ```
 
 ## Später: Einrichtung ohne Oberfläche
 
-Vorbereitet, aber noch nicht gebaut: eine Datei im Datenordner oder eine Variable beim ersten Start, etwa für Anbieter. Dann werden die Verweise (`${DMS_KONTO_PASSWORT}` usw.) aus der Umgebung aufgelöst; der Assistent im Browser fragt Passwörter bis dahin immer ab.
+Vorbereitet, aber noch nicht gebaut: eine Datei im Datenordner oder eine Variable beim ersten Start, etwa für Anbieter. Dann werden die Verweise (`${ABLAGO_KONTO_PASSWORT}` usw.) aus der Umgebung aufgelöst; der Assistent im Browser fragt Passwörter bis dahin immer ab.

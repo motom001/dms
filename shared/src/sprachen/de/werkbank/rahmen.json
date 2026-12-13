@@ -26,7 +26,7 @@
   "leiste.texterkennung": "Dokumente mit Fehler",
   "leiste.sicherung": "Sicherung fehlgeschlagen oder zu alt",
   "leiste.mail": "E-Mail-Versand aus",
-  "leiste.anbindung": "DATABASE_URL weicht ab oder Neustart nötig",
+  "leiste.anbindung": "ABLAGO_DATABASE_URL weicht ab oder Neustart nötig",
   "leiste.speicher": "Speicherplatz knapp",
   "leiste.speicher.voll": "voll",
   "leiste.speicher.knapp": "knapp",

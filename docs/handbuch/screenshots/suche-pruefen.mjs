@@ -4,7 +4,7 @@
  *
  * Läuft im Workflow „Handbuch“ nach aufnehmen.mjs (gleiche Daten, gleicher Administrator).
  *
- *   DMS_URL=http://localhost:3000 node docs/handbuch/screenshots/suche-pruefen.mjs [bilderordner]
+ *   ABLAGO_URL=http://localhost:3000 node docs/handbuch/screenshots/suche-pruefen.mjs [bilderordner]
  *
  * Bei einem Fehler liegt ein Bild im Bilderordner.
  */
@@ -12,7 +12,7 @@ import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { chromium } from '../../../web/rauchtest/playwright.mjs';
 
-const BASIS = process.env.DMS_URL ?? 'http://localhost:3000';
+const BASIS = process.env.ABLAGO_URL ?? 'http://localhost:3000';
 const ZIEL = process.argv[2] ?? 'suche-fehler';
 const ADMIN = { email: 'lena@example.org', passwort: 'handbuch-passwort-1' };
 

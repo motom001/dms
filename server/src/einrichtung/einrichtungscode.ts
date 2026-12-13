@@ -12,12 +12,12 @@ import { t } from '../sprache/sprache';
  * Rechner im Netz abfragen. Er steht im Container-Protokoll und in /data/geheim/EINRICHTUNGSCODE
  * und wird nach dem Anlegen des Administrators gelöscht.
  *
- * App-Stores (#176): Mit DMS_EINRICHTUNGSCODE=aus entfällt der Code. Die Umbrel-Vorlage schaltet die
+ * App-Stores (#176): Mit ABLAGO_EINRICHTUNGSCODE=aus entfällt der Code. Die Umbrel-Vorlage schaltet die
  * Umbrel-Anmeldung vor der App ab (PROXY_AUTH_ADD: "false"), weil Familienmitglieder sich mit eigenem
  * DMS-Konto anmelden; dort wie auf ZimaOS/CasaOS gilt das Heimnetz bis zur Einrichtung als
  * vertrauenswürdig. Der Code ließe sich dort nur über Protokoll oder Kommandozeile finden. Durchgesetzt wird das
  * (#1359): Ohne Code geht die Einrichtung nur aus dem Heimnetz (dieselbe Prüfung wie beim Notfallzugang, mit
- * TRUST_PROXY); Anfragen von außen bekommen 403 mit Hinweis.
+ * ABLAGO_TRUST_PROXY); Anfragen von außen bekommen 403 mit Hinweis.
  */
 export const CODE_DATEI = 'EINRICHTUNGSCODE';
 /** Ohne leicht verwechselbare Zeichen (0/O, 1/I/L). */
@@ -75,7 +75,7 @@ export class Einrichtungscode {
   async bereitstellen(): Promise<string> {
     if (this.abgeschaltet) {
       log.warn(
-        'Ablago ist noch nicht eingerichtet – ohne Einrichtungscode – nur aus dem Heimnetz (DMS_EINRICHTUNGSCODE=aus). Richte es gleich im Browser ein.',
+        'Ablago ist noch nicht eingerichtet – ohne Einrichtungscode – nur aus dem Heimnetz (ABLAGO_EINRICHTUNGSCODE=aus). Richte es gleich im Browser ein.',
       );
       return '';
     }

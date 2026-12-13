@@ -93,15 +93,15 @@ describe('Datenbank ohne Volume (#943)', () => {
       gefragt.push(p);
       return ergebnis;
     };
-    assert.equal(datenbankOhneVolume({ DMS_VARIANTE: 'komplett' }, volume(false)), true);
-    assert.equal(datenbankOhneVolume({ DMS_VARIANTE: 'komplett' }, volume(true)), false);
+    assert.equal(datenbankOhneVolume({ ABLAGO_VARIANTE: 'komplett' }, volume(false)), true);
+    assert.equal(datenbankOhneVolume({ ABLAGO_VARIANTE: 'komplett' }, volume(true)), false);
     // Nicht feststellbar (kein Container, mountinfo unlesbar): keine Warnung.
-    assert.equal(datenbankOhneVolume({ DMS_VARIANTE: 'komplett' }, volume(null)), false);
+    assert.equal(datenbankOhneVolume({ ABLAGO_VARIANTE: 'komplett' }, volume(null)), false);
     assert.deepEqual([...new Set(gefragt)], [DATENBANK_ORDNER]);
     assert.equal(DATENBANK_ORDNER, '/data/postgres');
     // Zwei Container: Die Datenbank liegt woanders, nichts zu prüfen.
     assert.equal(datenbankOhneVolume({}, nie), false);
-    assert.equal(datenbankOhneVolume({ DMS_VARIANTE: 'dms' }, nie), false);
+    assert.equal(datenbankOhneVolume({ ABLAGO_VARIANTE: 'dms' }, nie), false);
   });
 
   it('Meldung im Protokoll: wie in der Übersicht, mit Anleitung zum Retten', () => {

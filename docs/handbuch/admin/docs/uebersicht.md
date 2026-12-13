@@ -123,7 +123,7 @@ Zwei Hinweise schließt du stattdessen mit einem eigenen Knopf ab – sie kommen
 | Notfallzugang ist aktiv (RESCUE-Datei) | rot | `notfallzugang` |
 | Der Notfallzugang wurde mit dem Notfallcode benutzt – bis „Gelesen“ | rot | `notfallzugang.benutzt` |
 | Ablago kann Heimnetz und Internet nicht unterscheiden: Anfragen kommen mit der Gateway-Adresse des Docker-Netzes an ([Heimnetz nicht bestimmbar](anmeldeschutz.md#heimnetz-nicht-bestimmbar)) | gelb | `heimnetz.gateway` |
-| TRUST_PROXY nennt ein ganzes Netz statt der Adresse deines Proxys: Anfragen kommen direkt vom Gateway, und das Netz deckt es ab ([Heimnetz nicht bestimmbar](anmeldeschutz.md#heimnetz-nicht-bestimmbar)) | gelb | `proxy.netz` |
+| ABLAGO_TRUST_PROXY nennt ein ganzes Netz statt der Adresse deines Proxys: Anfragen kommen direkt vom Gateway, und das Netz deckt es ab ([Heimnetz nicht bestimmbar](anmeldeschutz.md#heimnetz-nicht-bestimmbar)) | gelb | `proxy.netz` |
 | PUID und PGID fehlen – Datenordner auf einem Ordner des NAS gehören jetzt der Vorgabe 1000:1000 ([Ohne Administratorrechte](aktualisieren.md#ohne-root)) | gelb | `kennung.puid` |
 | Speicherplatzlimit erreicht | rot | `speicherplatz.grenze` |
 | Der Speicherplatz wird knapp | gelb | `speicherplatz.knapp` |
@@ -162,10 +162,10 @@ Zwei Hinweise schließt du stattdessen mit einem eigenen Knopf ab – sie kommen
 | Der [Export-Ordner](export.md#export-ordner) liegt im Sicherungsordner | rot | `export.im-sicherungsordner` |
 | Exporte beim Update aus dem Sicherungsordner verschoben | Hinweis (rot, wenn etwas liegen blieb) | `export.umzug` |
 | dms-komplett: Die Datenbank liegt nur im Container (`/data/postgres` ohne Volume) und ginge beim nächsten Update verloren – [Daten retten](https://help.ablago.app/installieren/aktuell/komplett/#datenbank-retten) | rot | `datenbank.ohne-volume` |
-| DATABASE_URL weicht von der Datenbank-Anbindung ab | gelb | `anbindung.abweichend` |
+| ABLAGO_DATABASE_URL weicht von der Datenbank-Anbindung ab | gelb | `anbindung.abweichend` |
 | Datenbank-Anbindung geändert, Neustart nötig | gelb | `anbindung.neustart` |
 | Ablago meldet sich noch mit MD5 an der Datenbank an – [auf SCRAM umstellen](installation.md#scram); auch im Systemzustand | gelb | `datenbank.md5` |
-| DMS_LASTTEST in einer echten Installation | gelb | `lasttest` |
+| ABLAGO_LASTTEST in einer echten Installation | gelb | `lasttest` |
 | Die [Beispiel-Ablage](beispielablage.md) ist angelegt (bis du sie entfernst) | Hinweis | `beispielablage` |
 | Paket braucht noch Einstellungen | gelb | `paket-einstellungen` |
 | Pakete angehalten – je mit Grund in Worten ([Anhalten](pakete.md#anhalten)) | gelb | `pakete.angehalten` |

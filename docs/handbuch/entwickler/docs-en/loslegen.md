@@ -14,12 +14,12 @@
 git clone https://github.com/motom001/dms.git && cd dms
 npm install
 docker compose up -d db         # only the database
-DATABASE_URL=postgres://dms:dms@localhost:5432/dms npm run dev
+ABLAGO_DATABASE_URL=postgres://dms:dms@localhost:5432/dms npm run dev
 ```
 
 `npm run dev` in the root folder starts server (port 3000) and interface together; the interface runs on http://localhost:5173 and forwards `/api` and `/hilfe` to the server. Individually it works with `npm run dev -w server` and `npm run dev -w web`.
 
-Without Docker for Ablago itself, the server creates its fixed folders (`files`, `geheim`, `sicherung`) under `./data` in the project. `DMS_DATENWURZEL=/other/folder` moves them. At the first start with a working connection, the server takes over `DATABASE_URL` into the file `./data/geheim/datenbank.json`. Afterwards the file applies; the variable is no longer needed. For another database, delete the file or change it under **Workbench → Database connection**.
+Without Docker for Ablago itself, the server creates its fixed folders (`files`, `geheim`, `sicherung`) under `./data` in the project. `ABLAGO_DATENWURZEL=/other/folder` moves them. At the first start with a working connection, the server takes over `ABLAGO_DATABASE_URL` into the file `./data/geheim/datenbank.json`. Afterwards the file applies; the variable is no longer needed. For another database, delete the file or change it under **Workbench → Database connection**.
 
 On the first visit, the setup assistant guides you through setup. The server prints the setup code in the terminal; it is also in a file under `./data/geheim`.
 
@@ -126,12 +126,12 @@ Locally they need a freshly built Ablago **without** a database connection, its 
 
 ```bash
 VITE_MUSTER=1 npm run build                       # test build with the sample page /muster
-DMS_DATENWURZEL=/tmp/rauchtest DMS_PROZESSE=1 PORT=3000 node server/dist/index.js &
+ABLAGO_DATENWURZEL=/tmp/rauchtest ABLAGO_PROZESSE=1 PORT=3000 node server/dist/index.js &
 cd web/rauchtest && npm ci && npx playwright install chromium && cd ../..
-DMS_URL=http://localhost:3000 DMS_DATENWURZEL=/tmp/rauchtest DB_HOST=localhost DB_PASSWORT=dms node web/rauchtest/rauchtest.mjs
+ABLAGO_URL=http://localhost:3000 ABLAGO_DATENWURZEL=/tmp/rauchtest DB_HOST=localhost DB_PASSWORT=dms node web/rauchtest/rauchtest.mjs
 ```
 
-Playwright is pinned in `web/rauchtest/package.json` with its own lockfile (#1272) – run `npm ci` in that folder, not in the root folder. It is not a workspace, so it ends up neither in the app's dependency tree nor in the image. The tools for the manual screenshots (`docs/handbuch/screenshots/`) use the same installation via `web/rauchtest/playwright.mjs`. Dependabot brings new versions. If Chromium does not start on Linux because system libraries are missing, `npx playwright install-deps chromium` (in the folder `web/rauchtest`, with administrator rights) installs them – CI does the same. Without `VITE_MUSTER=1` the sample page is missing, and the tests that open it (in `bausteine-und-knoepfe.mjs`) fail. `DMS_PROZESSE=1` keeps Ablago at one process, as in CI.
+Playwright is pinned in `web/rauchtest/package.json` with its own lockfile (#1272) – run `npm ci` in that folder, not in the root folder. It is not a workspace, so it ends up neither in the app's dependency tree nor in the image. The tools for the manual screenshots (`docs/handbuch/screenshots/`) use the same installation via `web/rauchtest/playwright.mjs`. Dependabot brings new versions. If Chromium does not start on Linux because system libraries are missing, `npx playwright install-deps chromium` (in the folder `web/rauchtest`, with administrator rights) installs them – CI does the same. Without `VITE_MUSTER=1` the sample page is missing, and the tests that open it (in `bausteine-und-knoepfe.mjs`) fail. `ABLAGO_PROZESSE=1` keeps Ablago at one process, as in CI.
 
 For a second run, stop Ablago and delete the data root and the database `dms_rauchtest` (or change `DB_NAME`). If a test fails, a picture of the page is in `rauchtest-fehler/` (in CI as the artefact `rauchtest-fehler`).
 
@@ -141,7 +141,7 @@ For a second run, stop Ablago and delete the data root and the database `dms_rau
 
 <span id="erste-ursache"></span>**First cause and follow-on failures (#1773):** Because all areas share one Ablago, one failure often drags others along. From the second red test on, the message therefore starts with “Möglicher Folgefehler (erste Ursache: …)”, and at the end of the run come “Erste Ursache” and the list of tests that turned red afterwards. In CI the first cause appears as an error annotation at the top of the run, the others as a warning. Fix the first cause first; the follow-on failures usually disappear with it.
 
-<span id="zwei-prozesse"></span>**With two processes (QA round 11/2026):** `web/rauchtest/zwei-prozesse.mjs` is a quick subset (setup, start and search, workbench, post, mentions; about one minute) for an Ablago with `DMS_PROZESSE=2`. It first checks that two processes really run; after that every request goes to one of them in turn, and what one writes the other must see. In CI it runs in its own job `rauchtests-zwei-prozesse` in parallel to the full run, which stays at `DMS_PROZESSE=1`. Locally: start a fresh Ablago with `DMS_PROZESSE=2`, then `node web/rauchtest/zwei-prozesse.mjs` with the same variables as above.
+<span id="zwei-prozesse"></span>**With two processes (QA round 11/2026):** `web/rauchtest/zwei-prozesse.mjs` is a quick subset (setup, start and search, workbench, post, mentions; about one minute) for an Ablago with `ABLAGO_PROZESSE=2`. It first checks that two processes really run; after that every request goes to one of them in turn, and what one writes the other must see. In CI it runs in its own job `rauchtests-zwei-prozesse` in parallel to the full run, which stays at `ABLAGO_PROZESSE=1`. Locally: start a fresh Ablago with `ABLAGO_PROZESSE=2`, then `node web/rauchtest/zwei-prozesse.mjs` with the same variables as above.
 
 **When to add a smoke test:** a new flow in the interface – a new page, a new path to a result – gets its smoke test in the same PR (in the file of its area under `web/rauchtest/bereiche/`); so does a path that easily breaks unnoticed during a rework. There is no coverage target; the server tests check the details. A test looks like this:
 
@@ -170,7 +170,7 @@ mkdocs serve -f docs/handbuch/benutzer/mkdocs.yml
 mkdocs serve -f docs/handbuch/benutzer/mkdocs.en.yml   # the English version (#730)
 ```
 
-The images (`bilder/*.png`) are created in CI with `docs/handbuch/screenshots/aufnehmen.mjs` and aren't in the repository. They are taken in a wide window as on a large screen (2048 × 1024, 125 % scaling, images 2560 × 1280); `werkzeuge/bild_gross_hook.py` shows them at text width in the manual and opens them full size on click. The images for the package catalogue come from `pakete-aufnehmen.mjs` in a separate part: it installs the template packages from the published catalogue with their examples and takes a list and an example folder per package, in a wide window (2048 × 1024, 125 % scaling, images 2560 × 1280) as on a large screen; they end up under `benutzer/…/bilder/pakete/` with an `index.json` that the catalogue website reads. They are missing locally; you can ignore the warnings about them. English screenshots go to `bilder/en/` (`DMS_SPRACHE=en`); until they exist, English pages show the German ones with a notice.
+The images (`bilder/*.png`) are created in CI with `docs/handbuch/screenshots/aufnehmen.mjs` and aren't in the repository. They are taken in a wide window as on a large screen (2048 × 1024, 125 % scaling, images 2560 × 1280); `werkzeuge/bild_gross_hook.py` shows them at text width in the manual and opens them full size on click. The images for the package catalogue come from `pakete-aufnehmen.mjs` in a separate part: it installs the template packages from the published catalogue with their examples and takes a list and an example folder per package, in a wide window (2048 × 1024, 125 % scaling, images 2560 × 1280) as on a large screen; they end up under `benutzer/…/bilder/pakete/` with an `index.json` that the catalogue website reads. They are missing locally; you can ignore the warnings about them. English screenshots go to `bilder/en/` (`ABLAGO_SPRACHE=en`); until they exist, English pages show the German ones with a notice.
 
 ### Offline help in the image { #offline-hilfe-im-image }
 

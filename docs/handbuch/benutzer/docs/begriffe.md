@@ -65,6 +65,10 @@ Siehe auch: [Anzeigen, wenn …](#anzeigen-wenn), [Bedingung](#bedingung).
 Der Bereich unter Mein Konto, in dem jeder einstellt, wie Ablago für ihn aussieht – das Design (für sein Konto), die Schriftgröße und die Breite der Bereiche (je Gerät).  
 Siehe auch: [Design](#design), [Mein Konto](#mein-konto).
 
+<a id="dms"></a>**DMS** · ~ mit Erklärung · alle  
+Kurz für Dokumentenmanagementsystem – die Art von Programm, zu der Ablago gehört. Eine digitale Ablage für Post, Verträge und Rechnungen, die Dokumente aufbewahrt, den richtigen Dingen zuordnet und an Fristen erinnert. Beim ersten Vorkommen auf einer Seite ausschreiben. Andere sagen dazu: Dokumentenmanagement, digitale Ablage, Dokumentenverwaltung, papierloses Büro.  
+Siehe auch: [Ablago](#ablago).
+
 <a id="dokument"></a>**Dokument** · ✓ Alltagswort · alle  
 Eine Datei, die in Ablago in einem Dokumentenregister einer Mappe liegt. Hochgeladen wird eine Datei; in Ablago ist sie ein Dokument. An einer E-Mail heißt sie Anhang. Andere sagen dazu: Datei, Scan.  
 Siehe auch: [Version](#version).

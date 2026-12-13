@@ -62,7 +62,7 @@ seite() { command curl -sS --connect-timeout 2 --max-time 5 -H 'accept-language:
 umzug_ueber_sicherung() {
   echo "PostgreSQL $pg_alt → $pg_neu: Startseite und Umzug über die Sicherung"
   docker rm -f "$NAME" >/dev/null 2>&1 || true
-  docker run -d --name "$NAME" -p "$PORT:3000" -e DMS_START_FEHLER_WARTEN_S=300 \
+  docker run -d --name "$NAME" -p "$PORT:3000" -e ABLAGO_START_FEHLER_WARTEN_S=300 \
     -v "$arbeit/files:/data/files" -v "$arbeit/geheim:/data/geheim" -v "$arbeit/sicherung:/data/sicherung" -v "$arbeit/postgres:/data/postgres" \
     "$NEU" >/dev/null
   local s="" erwartet="anderen Hauptversion von PostgreSQL"
@@ -152,12 +152,12 @@ neu=$(version); echo "Neue Version: $neu"
 [ "$(curl -fsS "$U/api/konto/status" | jq -r '.einrichtungNoetig')" = false ] || fehler "nach dem Update wieder uneingerichtet"
 anmelden "neuer Stand"
 [ "$(api "$U/api/mappen/$mappe" | jq '.dokumente | length')" = 1 ] || fehler "Dokument nach dem Update nicht mehr da"
-# Abgleich beim Start (#1447): Das Image setzt DMS_VERSION; dieselben Mappentypen, keiner doppelt, je Typ höchstens
+# Abgleich beim Start (#1447): Das Image setzt ABLAGO_VERSION; dieselben Mappentypen, keiner doppelt, je Typ höchstens
 # eine Fassung „Update auf Ablago <neue Version>“ – auch nach einem weiteren Neustart.
 typen_nachher=$(api "$U/api/typen" | jq -c '[.[].id] | sort')
 [ "$typen_nachher" = "$typen_vorher" ] || fehler "Mappentypen nach dem Update anders: vorher $typen_vorher, nachher $typen_nachher"
 [ "$(api "$U/api/typen" | jq '[.[].name] | (length == (unique | length))')" = true ] || fehler "Mappentyp doppelt nach dem Update"
-dms_version=$(docker exec "$NAME" printenv DMS_VERSION || true)
+dms_version=$(docker exec "$NAME" printenv ABLAGO_VERSION || true)
 update_fassungen() {
   local n=0 id
   for id in $(jq -r '.[]' <<< "$typen_nachher"); do
@@ -166,7 +166,7 @@ update_fassungen() {
   echo "$n"
 }
 if [ -n "$dms_version" ]; then
-  [ "$dms_version" = "$neu" ] || fehler "DMS_VERSION im Image ($dms_version) passt nicht zur Version ($neu)"
+  [ "$dms_version" = "$neu" ] || fehler "ABLAGO_VERSION im Image ($dms_version) passt nicht zur Version ($neu)"
   vor_neustart=$(update_fassungen)
   [ "$vor_neustart" -le "$(jq length <<< "$typen_nachher")" ] || fehler "mehr als eine Update-Fassung je Mappentyp ($vor_neustart)"
   docker restart "$NAME" >/dev/null; warte; anmelden "nach Neustart"

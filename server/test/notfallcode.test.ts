@@ -153,7 +153,7 @@ describe('Notfallzugang (#815): nur aus dem Heimnetz – auch hinter einem Rever
   });
 
   it('mit vertrauenswürdigem Proxy gilt die echte Adresse aus X-Forwarded-For (die Ablago daraus bestimmt hat)', () => {
-    // Fastify hat a.ip schon aus X-Forwarded-For bestimmt (TRUST_PROXY = auto).
+    // Fastify hat a.ip schon aus X-Forwarded-For bestimmt (ABLAGO_TRUST_PROXY = auto).
     assert.equal(
       istHeimnetz({ ip: '203.0.113.7', kopf: kopf({ 'x-forwarded-for': '203.0.113.7' }) }, AUTO),
       false,
@@ -168,12 +168,12 @@ describe('Notfallzugang (#815): nur aus dem Heimnetz – auch hinter einem Rever
   });
 
   it('kommt eine Proxy-Angabe an, obwohl kein Proxy eingetragen ist, gilt die Anfrage als „nicht Heimnetz“', () => {
-    // TRUST_PROXY=false: Fastify nimmt die Adresse des Proxys (privat) – ohne diese Regel wäre /notfall aus dem Internet offen.
+    // ABLAGO_TRUST_PROXY=false: Fastify nimmt die Adresse des Proxys (privat) – ohne diese Regel wäre /notfall aus dem Internet offen.
     assert.equal(istHeimnetz({ ip: '172.18.0.3', kopf: kopf({ 'x-forwarded-for': '203.0.113.7' }) }, false), false);
     assert.equal(istHeimnetz({ ip: '172.18.0.3', kopf: kopf({ 'x-real-ip': '203.0.113.7' }) }, false), false);
     assert.equal(istHeimnetz({ ip: '172.18.0.3', kopf: kopf({ forwarded: 'for=203.0.113.7' }) }, undefined), false);
     assert.equal(istHeimnetz({ ip: '172.18.0.3', kopf: kopf({}) }, false), true, 'ohne Proxy-Angabe zählt die Gegenstelle');
-    // TRUST_PROXY=true: Die Angabe könnte jeder setzen.
+    // ABLAGO_TRUST_PROXY=true: Die Angabe könnte jeder setzen.
     assert.equal(istHeimnetz({ ip: '192.168.1.20', kopf: kopf({ 'x-forwarded-for': '192.168.1.20' }) }, true), false);
     // Nur Köpfe, die Ablago nicht auswertet: lieber nicht.
     assert.equal(istHeimnetz({ ip: '172.18.0.3', kopf: kopf({ 'x-real-ip': '192.168.1.20' }) }, AUTO), false);
@@ -190,7 +190,7 @@ describe('Notfallzugang (#815): nur aus dem Heimnetz – auch hinter einem Rever
       { heimnetz: false, grund: 'oeffentlich' },
       'ohne Proxy, öffentlich',
     );
-    // Proxy-Angabe nicht geglaubt: TRUST_PROXY=false, =true, nicht gesetzt oder nur Forwarded/X-Real-IP.
+    // Proxy-Angabe nicht geglaubt: ABLAGO_TRUST_PROXY=false, =true, nicht gesetzt oder nur Forwarded/X-Real-IP.
     assert.deepEqual(heimnetzStand({ ip: '172.18.0.3', kopf: kopf({ 'x-forwarded-for': '192.168.1.20' }) }, false), {
       heimnetz: false,
       grund: 'proxy',
@@ -456,7 +456,7 @@ describe('Schnittstellen (#815, #821): offen für /notfall, Werkbank für den Re
     };
     assert.deepEqual(await hole('192.168.1.20'), { heimnetz: true, grund: undefined, hatGrund: false });
     assert.deepEqual(await hole('203.0.113.7'), { heimnetz: false, grund: 'oeffentlich', hatGrund: true });
-    // Ohne TRUST_PROXY (hier: kein Proxy eingetragen) wird eine Proxy-Angabe nicht geglaubt.
+    // Ohne ABLAGO_TRUST_PROXY (hier: kein Proxy eingetragen) wird eine Proxy-Angabe nicht geglaubt.
     assert.deepEqual(await hole('172.18.0.3', { 'x-forwarded-for': '192.168.1.20' }), { heimnetz: false, grund: 'proxy', hatGrund: true });
   });
 

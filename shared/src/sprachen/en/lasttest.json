@@ -121,7 +121,7 @@
   "beenden.frage.fertig": "The container shuts down; the page stops responding afterwards.",
   "beenden.frage.ja": "End and shut down",
   "beendet.text": "If started with “--rm”, the container is removed automatically afterwards. Otherwise you can delete it in your NAS’s Docker interface, and the image too if needed.",
-  "uebersicht": "DMS_LASTTEST is set, but the load test doesn’t start here:",
+  "uebersicht": "ABLAGO_LASTTEST is set, but the load test doesn’t start here:",
   "uebersicht.text": "Ablago keeps running normally. Remove the variable from the Compose file – the load test only exists in a separate test installation.",
   "uebersicht.knopf": "Go to Technical details",
   "beenden.ungesichert": "You haven’t copied or downloaded the result yet. When the container shuts down it is gone if the container runs without a data folder.",

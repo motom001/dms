@@ -121,7 +121,7 @@
   "beenden.frage.fertig": "Der Container fährt herunter; die Seite antwortet danach nicht mehr.",
   "beenden.frage.ja": "Beenden und herunterfahren",
   "beendet.text": "Mit „--rm“ gestartet, wird der Container danach automatisch entfernt. Sonst kannst du ihn danach in der Docker-Oberfläche deines NAS löschen, bei Bedarf auch das Image.",
-  "uebersicht": "DMS_LASTTEST ist gesetzt, der Lasttest startet hier aber nicht:",
+  "uebersicht": "ABLAGO_LASTTEST ist gesetzt, der Lasttest startet hier aber nicht:",
   "uebersicht.text": "Ablago läuft normal weiter. Entferne die Variable aus der Compose-Datei – den Lasttest gibt es nur in einer eigenen Test-Installation.",
   "uebersicht.knopf": "Zur Technik",
   "beenden.ungesichert": "Du hast das Ergebnis noch nicht kopiert oder heruntergeladen. Mit dem Herunterfahren ist es weg, wenn der Container ohne Datenordner läuft.",

@@ -1,9 +1,9 @@
 /**
- * Mehrere Prozesse für Anfragen (#745): `DMS_PROZESSE` – eine feste Zahl gilt, wie sie ist; `auto` = 2 Prozesse, wenn
+ * Mehrere Prozesse für Anfragen (#745): `ABLAGO_PROZESSE` – eine feste Zahl gilt, wie sie ist; `auto` = 2 Prozesse, wenn
  * der Container mindestens 4 Kerne und 8 GB Arbeitsspeicher darf, sonst 1 (#1259, {@link empfohleneProzesse}). Ohne
- * `DMS_PROZESSE` gilt `auto` – bei dms-komplett seit #1259 („dann kann es über den Container beschränkt werden, wie
+ * `ABLAGO_PROZESSE` gilt `auto` – bei dms-komplett seit #1259 („dann kann es über den Container beschränkt werden, wie
  * viel man an Ressourcen freigibt“), beim Image `dms` mit eigener Datenbank seit #1309 nach derselben Regel. Weg zurück:
- * `DMS_PROZESSE=1`.
+ * `ABLAGO_PROZESSE=1`.
  *
  * Aufbau mit `node:cluster`:
  * - Der **Hauptprozess** ist schlank (lädt nur diese Datei): Er startet die Prozesse, startet einen abgestürzten neu,
@@ -43,7 +43,7 @@ export { SPEICHER_RESERVE };
 
 export interface ProzessEinstellung {
   anzahl: number;
-  /** `auto`: DMS_PROZESSE=auto oder – ohne DMS_PROZESSE – die Vorgabe (dann `autoVorgabe`; #1259, im Image `dms` seit #1309). */
+  /** `auto`: ABLAGO_PROZESSE=auto oder – ohne ABLAGO_PROZESSE – die Vorgabe (dann `autoVorgabe`; #1259, im Image `dms` seit #1309). */
   quelle: 'vorgabe' | 'umgebung' | 'auto';
   autoVorgabe?: boolean;
   /** Nutzbare Kerne und Arbeitsspeicher (Grenze des Containers, sonst des Rechners) – Grundlage der Empfehlung. */
@@ -55,7 +55,7 @@ export interface ProzessEinstellung {
   datenbankImContainer?: boolean;
   /** Was `auto` begrenzt hat (Protokoll, Systemzustand): Kerne, Speicher, Verbindungen oder die Höchstzahl. */
   begrenzt?: 'kerne' | 'speicher' | 'verbindungen' | 'hoechstens';
-  /** Ungültiger Wert von DMS_PROZESSE (dann gilt 1); den Hinweis schreibt der Leiter ins Protokoll. */
+  /** Ungültiger Wert von ABLAGO_PROZESSE (dann gilt 1); den Hinweis schreibt der Leiter ins Protokoll. */
   ungueltig?: string;
 }
 
@@ -92,13 +92,13 @@ export function haldeLeiter(halde: number | null): number | null {
   return halde === null ? null : halde + HALDE_LEITER_MEHR_MB;
 }
 
-/** So viele Prozesse tragen die Verbindungen (`DMS_DB_VERBINDUNGEN` zusammen): Leiter 6, jeder weitere 2 (#874). */
+/** So viele Prozesse tragen die Verbindungen (`ABLAGO_DB_VERBINDUNGEN` zusammen): Leiter 6, jeder weitere 2 (#874). */
 export const prozesseFuerVerbindungen = (gesamt: number) => Math.max(1, 1 + Math.floor((gesamt - 6) / 2));
 
 /**
  * Empfehlung (`auto`, #874, seit #1259): 2 Prozesse, wenn mindestens 4 Kerne und 8 GB Arbeitsspeicher da sind, sonst 1
  * (Raspberry Pi, kleine NAS) – mit oder ohne PostgreSQL im selben Container. Dazu müssen die Verbindungen reichen (wenn
- * `DMS_DB_VERBINDUNGEN` gesetzt ist). Bis #1259: Kerne − 1 und je Prozess rund 1 GB, höchstens 2.
+ * `ABLAGO_DB_VERBINDUNGEN` gesetzt ist). Bis #1259: Kerne − 1 und je Prozess rund 1 GB, höchstens 2.
  */
 export function empfohleneProzesse(
   kerne: number,
@@ -144,10 +144,10 @@ export function nutzbar(
 
 export function prozesseAus(env: Record<string, string | undefined>, lies: Leser = dateiLeser, rechner?: Rechner): ProzessEinstellung {
   const { kerne, speicher, herkunft } = nutzbar(lies, rechner);
-  const datenbankImContainer = env.DMS_VARIANTE === 'komplett';
-  const roh = env.DMS_PROZESSE?.trim();
+  const datenbankImContainer = env.ABLAGO_VARIANTE === 'komplett';
+  const roh = env.ABLAGO_PROZESSE?.trim();
   const auto = (autoVorgabe: boolean): ProzessEinstellung => {
-    const v = Number(env.DMS_DB_VERBINDUNGEN?.trim());
+    const v = Number(env.ABLAGO_DB_VERBINDUNGEN?.trim());
     const verbindungen = Number.isInteger(v) && v >= 2 && v <= 100 ? v : null;
     return {
       ...empfohleneProzesse(kerne, speicher, { verbindungen }),
@@ -159,7 +159,7 @@ export function prozesseAus(env: Record<string, string | undefined>, lies: Leser
       datenbankImContainer,
     };
   };
-  // Ohne DMS_PROZESSE: automatisch – dms-komplett seit #1259, das Image `dms` (eigene Datenbank) seit #1309.
+  // Ohne ABLAGO_PROZESSE: automatisch – dms-komplett seit #1259, das Image `dms` (eigene Datenbank) seit #1309.
   if (!roh) return auto(true);
   if (roh.toLowerCase() === 'auto') return auto(false);
   const n = Number(roh);
@@ -329,7 +329,7 @@ class Einzeln extends Grund implements Verbund {
   }
 }
 
-/** Ein Prozess für alle Fälle ohne Hauptprozess (Tests, `DMS_PROZESSE=1`). */
+/** Ein Prozess für alle Fälle ohne Hauptprozess (Tests, `ABLAGO_PROZESSE=1`). */
 export const einzeln = (): Verbund => new Einzeln();
 
 interface Rolle {
@@ -795,7 +795,7 @@ class Leitung {
     process.on('SIGTERM', () => this.beendeAlle(0));
     process.on('SIGINT', () => this.beendeAlle(0));
     this.log.info(
-      `Ablago startet mit ${e.anzahl} Prozessen (${e.autoVorgabe ? 'automatisch, Vorgabe' : `DMS_PROZESSE${e.quelle === 'auto' ? '=auto' : ''}`}): Prozess 1 leitet und erledigt die Arbeit im Hintergrund, alle beantworten Anfragen`,
+      `Ablago startet mit ${e.anzahl} Prozessen (${e.autoVorgabe ? 'automatisch, Vorgabe' : `ABLAGO_PROZESSE${e.quelle === 'auto' ? '=auto' : ''}`}): Prozess 1 leitet und erledigt die Arbeit im Hintergrund, alle beantworten Anfragen`,
       {
         kerne: e.kerne,
         speicherMb: e.speicher === null ? null : Math.round(e.speicher / MB),

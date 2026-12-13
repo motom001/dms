@@ -51,8 +51,8 @@ function zerlegeAufruf(args: string[], version = eigeneVersion()): Aufruf {
 }
 
 async function main(args: string[]): Promise<number> {
-  // Protokoll des Installers nur auf Wunsch (LOG_LEVEL): Die Ausgabe gehört dem Ergebnis, auch mit --json.
-  if (!(STUFEN as readonly string[]).includes(process.env.LOG_LEVEL ?? '')) protokoll.setzeGrundstufe('fatal');
+  // Protokoll des Installers nur auf Wunsch (ABLAGO_LOG_LEVEL): Die Ausgabe gehört dem Ergebnis, auch mit --json.
+  if (!(STUFEN as readonly string[]).includes(process.env.ABLAGO_LOG_LEVEL ?? '')) protokoll.setzeGrundstufe('fatal');
   let a: Aufruf;
   try {
     a = zerlegeAufruf(args);

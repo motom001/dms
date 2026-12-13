@@ -31,7 +31,7 @@ import { eigeneVersion, standKennung } from '../system/system';
 import { MODUS_KOERPER_MAX } from '../grundlagen/grenzen';
 
 /**
- * Lasttest-Modus (#612): Mit DMS_LASTTEST=klein|mittel|gross|extrem|alle startet das DMS wie immer, aber nur intern
+ * Lasttest-Modus (#612): Mit ABLAGO_LASTTEST=klein|mittel|gross|extrem|alle startet das DMS wie immer, aber nur intern
  * (127.0.0.1, zufälliger Port). Unter dem Port des Containers gibt es dann nur diese Seite: Fortschritt, Restdauer,
  * Feld für das Gerät, Speicherart, am Ende Bericht und Ergebnisblock zum Kopieren und der Knopf zum Herunterfahren.
  * Gemessen wird mit dem vorhandenen Skript (server/test/lasttest.mjs, im Image `dms-lasttest`) als Kindprozess –
@@ -46,11 +46,11 @@ const log = protokoll.modul('system');
 
 export interface LasttestEinstellung {
   wahl: LasttestWahl | null;
-  /** Sekunden je Durchgang (DMS_LASTTEST_DAUER), sonst die Vorgabe des Skripts. */
+  /** Sekunden je Durchgang (ABLAGO_LASTTEST_DAUER), sonst die Vorgabe des Skripts. */
   dauer: number | null;
-  /** Nur extrem (#739): 500.000 oder 1.000.000 Mappen (DMS_LASTTEST_MAPPEN), sonst null. */
+  /** Nur extrem (#739): 500.000 oder 1.000.000 Mappen (ABLAGO_LASTTEST_MAPPEN), sonst null. */
   mappen: number | null;
-  /** Durchgang „mit Speichern“ je Stufe (#739); DMS_LASTTEST_SPEICHERN=nein schaltet ihn ab. */
+  /** Durchgang „mit Speichern“ je Stufe (#739); ABLAGO_LASTTEST_SPEICHERN=nein schaltet ihn ab. */
   speichern: boolean;
   fehler: string | null;
 }
@@ -58,16 +58,16 @@ export interface LasttestEinstellung {
 const AUS = ['aus', '0', 'nein', 'false', 'off'];
 
 /**
- * DMS_LASTTEST lesen (und für Fortgeschrittene DMS_LASTTEST_DAUER, DMS_LASTTEST_MAPPEN für extrem,
- * DMS_LASTTEST_SPEICHERN=nein ohne den Durchgang „mit Speichern“). Leer, „aus“, „0“, „nein“: aus.
+ * ABLAGO_LASTTEST lesen (und für Fortgeschrittene ABLAGO_LASTTEST_DAUER, ABLAGO_LASTTEST_MAPPEN für extrem,
+ * ABLAGO_LASTTEST_SPEICHERN=nein ohne den Durchgang „mit Speichern“). Leer, „aus“, „0“, „nein“: aus.
  */
 export function lasttestAus(env: Record<string, string | undefined>): LasttestEinstellung {
-  const roh = (env.DMS_LASTTEST ?? '').trim().toLowerCase().replace('groß', 'gross');
-  const d = env.DMS_LASTTEST_DAUER?.trim();
+  const roh = (env.ABLAGO_LASTTEST ?? '').trim().toLowerCase().replace('groß', 'gross');
+  const d = env.ABLAGO_LASTTEST_DAUER?.trim();
   const dauer = d && /^\d+$/.test(d) && Number(d) >= 1 ? Number(d) : null;
   const fehler: string[] = [];
-  if (d && dauer === null) fehler.push(`DMS_LASTTEST_DAUER „${d}“ ist keine Zahl von Sekunden und wird ignoriert.`);
-  const speichern = !AUS.includes((env.DMS_LASTTEST_SPEICHERN ?? '').trim().toLowerCase());
+  if (d && dauer === null) fehler.push(`ABLAGO_LASTTEST_DAUER „${d}“ ist keine Zahl von Sekunden und wird ignoriert.`);
+  const speichern = !AUS.includes((env.ABLAGO_LASTTEST_SPEICHERN ?? '').trim().toLowerCase());
   if (!roh || AUS.includes(roh)) return { wahl: null, dauer: null, mappen: null, speichern: true, fehler: null };
   if (!(LASTTEST_WAHL as readonly string[]).includes(roh))
     return {
@@ -75,22 +75,22 @@ export function lasttestAus(env: Record<string, string | undefined>): LasttestEi
       dauer: null,
       mappen: null,
       speichern: true,
-      fehler: `DMS_LASTTEST „${env.DMS_LASTTEST}“ ist keine Stufe (klein, mittel, gross, extrem oder alle) – Ablago startet normal.`,
+      fehler: `ABLAGO_LASTTEST „${env.ABLAGO_LASTTEST}“ ist keine Stufe (klein, mittel, gross, extrem oder alle) – Ablago startet normal.`,
     };
   // extrem: 500.000 (Vorgabe) oder 1.000.000 Mappen; Punkte und Unterstriche als Tausendertrennzeichen erlaubt.
-  const m = env.DMS_LASTTEST_MAPPEN?.trim();
+  const m = env.ABLAGO_LASTTEST_MAPPEN?.trim();
   let mappen: number | null = roh === 'extrem' ? EXTREM_MAPPEN[0] : null;
   if (m && roh === 'extrem') {
     const n = Number(m.replace(/[._]/g, ''));
     if (EXTREM_MAPPEN.includes(n)) mappen = n;
-    else fehler.push(`DMS_LASTTEST_MAPPEN „${m}“ ist weder 500000 noch 1000000 – extrem misst mit ${EXTREM_MAPPEN[0]}.`);
+    else fehler.push(`ABLAGO_LASTTEST_MAPPEN „${m}“ ist weder 500000 noch 1000000 – extrem misst mit ${EXTREM_MAPPEN[0]}.`);
   }
   return { wahl: roh as LasttestWahl, dauer, mappen, speichern, fehler: fehler.length ? fehler.join(' ') : null };
 }
 
 /** Wo das Skript liegt: im Image /app/lasttest/lasttest.mjs, in der Entwicklung server/test/lasttest.mjs. */
 export function lasttestSkript(env: Record<string, string | undefined>, kandidaten: string[]): string | null {
-  if (env.DMS_LASTTEST_SKRIPT) return env.DMS_LASTTEST_SKRIPT;
+  if (env.ABLAGO_LASTTEST_SKRIPT) return env.ABLAGO_LASTTEST_SKRIPT;
   return kandidaten.find((k) => existsSync(k)) ?? null;
 }
 
@@ -142,7 +142,7 @@ export interface LasttestOptionen {
   ziel: string;
   /** Ergebnis und Stand (/data/ergebnis). */
   ergebnisOrdner: string;
-  /** Umgebung des Skripts (DMS_GEHEIM für den Einrichtungscode). */
+  /** Umgebung des Skripts (ABLAGO_GEHEIM für den Einrichtungscode). */
   env: NodeJS.ProcessEnv;
   speicherart: Speicherart | null;
   port: number;

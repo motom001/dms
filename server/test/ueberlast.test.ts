@@ -22,20 +22,20 @@ import {
 } from '../src/http/ueberlast';
 
 describe('Einstellungen (#544)', () => {
-  it('DMS_DB_VERBINDUNGEN: Vorgabe 10, 2–100, sonst Hinweis', () => {
+  it('ABLAGO_DB_VERBINDUNGEN: Vorgabe 10, 2–100, sonst Hinweis', () => {
     assert.deepEqual(verbindungenAus({}), { max: VERBINDUNGEN_VORGABE, quelle: 'vorgabe' });
     assert.equal(VERBINDUNGEN_VORGABE, 10);
-    assert.deepEqual(verbindungenAus({ DMS_DB_VERBINDUNGEN: '20' }), { max: 20, quelle: 'umgebung' });
+    assert.deepEqual(verbindungenAus({ ABLAGO_DB_VERBINDUNGEN: '20' }), { max: 20, quelle: 'umgebung' });
     for (const x of ['1', '101', 'viele', '2.5']) {
-      const v = verbindungenAus({ DMS_DB_VERBINDUNGEN: x });
+      const v = verbindungenAus({ ABLAGO_DB_VERBINDUNGEN: x });
       assert.equal(v.max, 10);
-      assert.match(v.fehler!, /DMS_DB_VERBINDUNGEN/);
+      assert.match(v.fehler!, /ABLAGO_DB_VERBINDUNGEN/);
     }
   });
-  it('DMS_MAX_ANFRAGEN: Vorgabe 250, 20–10.000', () => {
+  it('ABLAGO_MAX_ANFRAGEN: Vorgabe 250, 20–10.000', () => {
     assert.deepEqual(maxAnfragenAus({}), { max: MAX_ANFRAGEN_VORGABE, quelle: 'vorgabe' });
-    assert.deepEqual(maxAnfragenAus({ DMS_MAX_ANFRAGEN: '500' }), { max: 500, quelle: 'umgebung' });
-    assert.match(maxAnfragenAus({ DMS_MAX_ANFRAGEN: '5' }).fehler!, /DMS_MAX_ANFRAGEN/);
+    assert.deepEqual(maxAnfragenAus({ ABLAGO_MAX_ANFRAGEN: '500' }), { max: 500, quelle: 'umgebung' });
+    assert.match(maxAnfragenAus({ ABLAGO_MAX_ANFRAGEN: '5' }).fehler!, /ABLAGO_MAX_ANFRAGEN/);
   });
   it('gezählt werden API und WebDAV, nicht Gesundheitsprüfung, Messwerte und Oberfläche', () => {
     assert.ok(zaehlt('/api/mappen?sicht=x'));
@@ -193,10 +193,10 @@ describe('Systemzustand: Werte und Engpässe nennen die Variable (#544)', () => 
     ]);
     assert.deepEqual(engpaesseAus({ schleife: false, ueberlastAbgewiesen: vor(1), jetzt }), ['ueberlast']);
     assert.deepEqual(ENGPASS_VARIABLE, {
-      schleife: 'DMS_ARBEITER',
-      verbindungen: 'DMS_DB_VERBINDUNGEN',
-      arbeiter: 'DMS_ARBEITER',
-      ueberlast: 'DMS_MAX_ANFRAGEN',
+      schleife: 'ABLAGO_ARBEITER',
+      verbindungen: 'ABLAGO_DB_VERBINDUNGEN',
+      arbeiter: 'ABLAGO_ARBEITER',
+      ueberlast: 'ABLAGO_MAX_ANFRAGEN',
     });
   });
 
@@ -245,8 +245,8 @@ describe('Systemzustand: Werte und Engpässe nennen die Variable (#544)', () => 
       const r = await app.inject({ method: 'GET', url: '/api/werkbank/systemlast', headers: { cookie, 'x-dms': '1' } });
       assert.equal(r.statusCode, 200, r.body);
       const s = r.json();
-      assert.deepEqual(s.grenzen.anfragen, { wert: 300, quelle: 'umgebung', variable: 'DMS_MAX_ANFRAGEN', min: 20, max: 10000 });
-      assert.equal(s.grenzen.arbeiter.variable, 'DMS_ARBEITER');
+      assert.deepEqual(s.grenzen.anfragen, { wert: 300, quelle: 'umgebung', variable: 'ABLAGO_MAX_ANFRAGEN', min: 20, max: 10000 });
+      assert.equal(s.grenzen.arbeiter.variable, 'ABLAGO_ARBEITER');
       assert.deepEqual(s.engpaesse, []);
     } finally {
       await app.close();
@@ -325,7 +325,7 @@ describe('Überlastschutz je IP-Bereich (#1205)', () => {
     const heim = new Ueberlastschutz(100);
     rein = 0;
     for (let i = 0; i < 120; i++) if (heim.eintreten({ bereich: '192.168.1.0/24', angemeldet: true, privat: true })) rein++;
-    assert.equal(rein, 100, 'Lasttest und Proxy ohne TRUST_PROXY: wie bisher');
+    assert.equal(rein, 100, 'Lasttest und Proxy ohne ABLAGO_TRUST_PROXY: wie bisher');
     u.leeren();
     heim.leeren();
   });

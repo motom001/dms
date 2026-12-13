@@ -2,10 +2,10 @@
  * Bildschirmfotos für den Paketkatalog: je Vorlagen-Paket mit Beispielen zwei Bilder, automatisch aus seinen
  * Beispiel-Mappen – die Liste des ersten Mappentyps mit Beispielen und eine Beispiel-Mappe darin.
  *
- *   DMS_URL=http://localhost:3000 DMS_KATALOG=<Ordner mit katalog.json und archive/> \
+ *   ABLAGO_URL=http://localhost:3000 ABLAGO_KATALOG=<Ordner mit katalog.json und archive/> \
  *     node docs/handbuch/screenshots/pakete-aufnehmen.mjs <zielordner>
  *
- * Erwartet ein frisch gestartetes Ablago mit Datenbank-Anbindung (DMS_DB_PASSWORT), aber ohne Einrichtung. Die Pakete
+ * Erwartet ein frisch gestartetes Ablago mit Datenbank-Anbindung (ABLAGO_DB_PASSWORT), aber ohne Einrichtung. Die Pakete
  * kommen aus dem veröffentlichten Katalog (Branch gh-pages von dms-registry, je Paket das aktuelle Archiv unter
  * archive/) und werden wie eine Sammeldatei hochgeladen: Ablago selbst braucht kein Internet.
  *
@@ -23,8 +23,8 @@ import { chromium } from '../../../web/rauchtest/playwright.mjs';
 const BREITE = 2048;
 const HOEHE = 1024;
 const SCHAERFE = 1.25;
-const BASIS = process.env.DMS_URL ?? 'http://localhost:3000';
-const KATALOG = process.env.DMS_KATALOG;
+const BASIS = process.env.ABLAGO_URL ?? 'http://localhost:3000';
+const KATALOG = process.env.ABLAGO_KATALOG;
 const ZIEL = process.argv[2] ?? 'bilder/pakete';
 // Persona und Beispiel-Domain wie im Handbuch.
 const ADMIN = { email: 'lena@example.org', name: 'Lena Beispiel', passwort: 'handbuch-passwort-1' };
@@ -72,7 +72,7 @@ async function warteAufAuftrag() {
 }
 
 async function einrichtungscode() {
-  const datei = join(process.env.DMS_DATENWURZEL ?? 'data', 'geheim', 'EINRICHTUNGSCODE');
+  const datei = join(process.env.ABLAGO_DATENWURZEL ?? 'data', 'geheim', 'EINRICHTUNGSCODE');
   for (let i = 0; i < 60; i++) {
     try {
       return (await readFile(datei, 'utf8')).trim();
@@ -191,7 +191,7 @@ async function installieren(pakete, gewaehlt) {
 }
 
 async function main() {
-  if (!KATALOG) throw new Error('DMS_KATALOG fehlt (Ordner mit katalog.json und archive/)');
+  if (!KATALOG) throw new Error('ABLAGO_KATALOG fehlt (Ordner mit katalog.json und archive/)');
   await mkdir(ZIEL, { recursive: true });
   const katalog = JSON.parse(await readFile(join(KATALOG, 'katalog.json'), 'utf8'));
   const { alle, mitBildern } = auswahl(katalog);

@@ -183,16 +183,16 @@ test('veraltet: nachgeladene Teile fehlen', () => {
 
 test('standKennung (#122): kurzer Hash, ändert sich mit dem Commit', async () => {
   const { standKennung } = await import('../src/system/system');
-  const alt = process.env.DMS_COMMIT;
+  const alt = process.env.ABLAGO_COMMIT;
   try {
-    process.env.DMS_COMMIT = 'aaa';
+    process.env.ABLAGO_COMMIT = 'aaa';
     const a = standKennung();
     assert.match(a, /^[0-9a-f]{12}$/);
-    process.env.DMS_COMMIT = 'bbb';
+    process.env.ABLAGO_COMMIT = 'bbb';
     assert.notEqual(standKennung(), a);
   } finally {
-    if (alt === undefined) delete process.env.DMS_COMMIT;
-    else process.env.DMS_COMMIT = alt;
+    if (alt === undefined) delete process.env.ABLAGO_COMMIT;
+    else process.env.ABLAGO_COMMIT = alt;
   }
 });
 

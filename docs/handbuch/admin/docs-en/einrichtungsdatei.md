@@ -40,14 +40,14 @@ datenbank:
   port: 5432
   name: dms
   benutzer: dms
-  passwort: ${DMS_DB_PASSWORT}
+  passwort: ${ABLAGO_DB_PASSWORT}
 # Name of the Library – lettering in the header and browser tab.
 ablage: Familie Beispiel
 # Your account: sets up Ablago, may administer it and also works in the Library.
 konto:
   name: Lena Beispiel
   email: lena@example.org
-  passwort: ${DMS_KONTO_PASSWORT}
+  passwort: ${ABLAGO_KONTO_PASSWORT}
 # Wofür Ablago genutzt wird: privat, beruflich oder beides.
 nutzung: privat
 # Workbench level: einsteiger, haushalt, selbstaendig, organisation or alles. If missing, the default for the use applies.
@@ -73,7 +73,7 @@ optionales:
     benutzer: ablago@example.org
     absender: Ablago <ablago@example.org>
     selbstsigniert: false
-    passwort: ${DMS_MAIL_PASSWORT}
+    passwort: ${ABLAGO_MAIL_PASSWORT}
 ```
 
 [Download the example file](einrichtungsdatei/beispiel.yaml)
@@ -92,7 +92,7 @@ optionales:
 
 ## References instead of passwords {#verweise-statt-passworter}
 
-Instead of a password, a **reference to an environment variable** may be given, such as `passwort: ${DMS_KONTO_PASSWORT}`. It is intended for a later setup entirely without an interface. The wizard in the browser doesn't evaluate it and asks for the password anyway; when saving, the reference is kept.
+Instead of a password, a **reference to an environment variable** may be given, such as `passwort: ${ABLAGO_KONTO_PASSWORT}`. It is intended for a later setup entirely without an interface. The wizard in the browser doesn't evaluate it and asks for the password anyway; when saving, the reference is kept.
 
 ## Schema { #schema }
 

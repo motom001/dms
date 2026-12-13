@@ -26,7 +26,7 @@
   "leiste.texterkennung": "Documents with errors",
   "leiste.sicherung": "Backup failed or too old",
   "leiste.mail": "Email sending off",
-  "leiste.anbindung": "DATABASE_URL differs or restart needed",
+  "leiste.anbindung": "ABLAGO_DATABASE_URL differs or restart needed",
   "leiste.speicher": "Storage running low",
   "leiste.speicher.voll": "full",
   "leiste.speicher.knapp": "low",

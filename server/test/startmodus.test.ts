@@ -325,16 +325,16 @@ describe('Start mit Datenbank (#802)', { skip: !URL_DB && 'TEST_DATABASE_URL feh
         stdio: ['ignore', 'pipe', 'pipe'],
         env: {
           ...grund,
-          DATABASE_URL: alsUrl(a),
-          DMS_DATENWURZEL: join(tmp, 'daten'),
-          MIGRATIONS_DIR: migrationen,
+          ABLAGO_DATABASE_URL: alsUrl(a),
+          ABLAGO_DATENWURZEL: join(tmp, 'daten'),
+          ABLAGO_MIGRATIONS_DIR: migrationen,
           PORT: String(port),
-          HOST: '127.0.0.1',
-          LOG_LEVEL: 'warn',
-          // Ein Prozess wie bisher: Ohne DMS_PROZESSE wählt Ablago seit #1309 selbst (2 ab 4 Kernen und 8 GB).
-          DMS_PROZESSE: '1',
-          DMS_LASTTEST: '',
-          DMS_EINRICHTUNGSCODE: 'aus',
+          ABLAGO_HOST: '127.0.0.1',
+          ABLAGO_LOG_LEVEL: 'warn',
+          // Ein Prozess wie bisher: Ohne ABLAGO_PROZESSE wählt Ablago seit #1309 selbst (2 ab 4 Kernen und 8 GB).
+          ABLAGO_PROZESSE: '1',
+          ABLAGO_LASTTEST: '',
+          ABLAGO_EINRICHTUNGSCODE: 'aus',
         },
       });
       prozesse.push(p);

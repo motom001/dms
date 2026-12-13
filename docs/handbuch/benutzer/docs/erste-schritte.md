@@ -54,11 +54,12 @@ Steht neben einer Überschrift ein kleines **?**, öffnet es in einem neuen Tab 
 ??? info "Spalten breiter, schmaler oder einklappen"
     Zwischen den Spalten liegen Griffe mit einem Pfeil. Der Pfeil zeigt, wohin die Spalte beim Einklappen verschwindet; fährst du mit der Maus darüber, steht da zum Beispiel „Mappe einklappen“.
 
-    - **Ziehen** verändert die Breite.
+    - **Ziehen** verändert die Breite – am Griff oder an der ganzen Trennlinie zwischen den Spalten, von oben bis unten. Über der Linie wird der Mauszeiger zum Doppelpfeil, und die Linie färbt sich.
+    - **Doppelklick** auf Griff oder Linie stellt die Standardbreite wieder her. Die Breite merkt sich Ablago für dich auf diesem Gerät.
     - **Kurz klicken** klappt die Ansichten bzw. die Mappe ein.
     - **Eingeklappt** bleibt am Rand eine schmale, beschriftete Leiste: links **Ansichten**, rechts **Mappe** oder der Titel der geöffneten Mappe. Ein Klick darauf öffnet die Spalte wieder.
     - Öffnest du eine Mappe aus der Liste, klappt die rechte Spalte immer auf – auch wenn sie vorher eingeklappt war.
-    - Mit der Tastatur: Griff oder Leiste anwählen, ++enter++ oder ++space++ klappt ein bzw. auf; am Griff ändern ++arrow-left++ und ++arrow-right++ die Breite, ++home++ setzt sie zurück.
+    - Mit der Tastatur: Griff oder Leiste anwählen, ++enter++ oder ++space++ klappt ein bzw. auf; am Griff ändern ++arrow-left++ und ++arrow-right++ die Breite (mit ++shift++ in großen Schritten), ++home++ setzt sie zurück, ++end++ macht die Spalte so breit wie möglich.
 
     ![Ansichten und Mappe eingeklappt: schmale Leisten am Rand, rechts mit dem Titel der Mappe](bilder/spalten-eingeklappt.png)
 

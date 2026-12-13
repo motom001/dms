@@ -3,7 +3,7 @@
  * Sicherung und Probe-Wiederherstellung sind im Leiter kleine Stellvertreter, deren Lauf nur auf Zuruf (`POST /weiter`)
  * einen Schritt weitergeht. Jeder Prozess hat einen eigenen Port (exclusive) mit Starten und Abfragen wie die Routen
  * (`starte…()`, `laufStand()`). Dazu Eingangsordner und Datenbank-Anbindung echt, mit gemeinsamem Ordner
- * (`DMS_TEST_ORDNER`, Einstellungen als Datei): Speichern in einem Prozess, Zeitgeber und „Neustart nötig“ in beiden.
+ * (`ABLAGO_TEST_ORDNER`, Einstellungen als Datei): Speichern in einem Prozess, Zeitgeber und „Neustart nötig“ in beiden.
  * Ausgabe: JSON-Zeilen.
  */
 import cluster from 'node:cluster';
@@ -95,7 +95,7 @@ if (cluster.isPrimary) {
   const wh = new ProbeStellvertreter();
   const si = new SicherungStellvertreter();
   const nichts = () => {};
-  const ordner = process.env.DMS_TEST_ORDNER!;
+  const ordner = process.env.ABLAGO_TEST_ORDNER!;
   // Einstellungen aller Prozesse in einer Datei – wie die gemeinsame Datenbank.
   const datei = join(ordner, 'einstellungen.json');
   const alle = (): Record<string, unknown> => {

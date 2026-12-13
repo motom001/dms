@@ -10,6 +10,9 @@ begriffe:
   Ablago:
     begriff: Ablago
     beschreibung: The name of the program – document filing for home and small businesses. One word, only the A in capitals. When the kind of program is meant, it is still called a "DMS" (document management system).
+  DMS:
+    begriff: DMS
+    beschreibung: Short for document management system – the kind of program Ablago is. A digital filing cabinet for letters, contracts and invoices that keeps documents, links them to the right things and reminds you of deadlines. Spell it out the first time it appears on a page.
   Ablage:
     begriff: Library
     beschreibung: The work area for all users – with views, lists and folders. At the same time the word for the whole installation, at home as at work ("name of your Library", "Library id"); one installation is one Library.

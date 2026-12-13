@@ -76,8 +76,8 @@ Kommen solche Sprachen dazu, gehören die Schriften in **Sprachpakete** ([#731](
 
 - **Korpus:** `server/test/pdf-korpus/*.pdf` – kleine, kaputte Beispiele (kreisförmiger Seitenbaum, tiefe Verschachtelung, falsche Querverweise und Längen, abgeschnitten, Verweise ins Leere, kaputte Verschlüsselung, kein Kopf). Die Objektstrom-Bombe erzeugt der Test selbst.
 - **Zufall:** Ein eigener kleiner Mutator (Bytes kippen, abschneiden, Bereiche löschen oder doppeln, Zahlen verfälschen, Ströme tauschen, Syntax einstreuen, `startxref` verbiegen) mit festem Startwert – ohne neue Abhängigkeit.
-- **Laufen lassen:** `cd server && node --import tsx --test test/pdf-fuzz.test.ts`. In der normalen CI 120 Fälle (Vorgabe). Mehr: `DMS_FUZZ_FAELLE=5000`, anderer Startwert: `DMS_FUZZ_SEED=7`. Nach Zeitplan läuft `.github/workflows/fuzz.yml` (wöchentlich montags und von Hand) mit 5.000 Fällen und wechselndem Startwert.
-- **Fund nachstellen:** Die Meldung nennt Startwert, Fall und Ausgangs-PDF. Mit `DMS_FUZZ_AUSGABE=/tmp/funde` liegt das auslösende PDF danach dort.
+- **Laufen lassen:** `cd server && node --import tsx --test test/pdf-fuzz.test.ts`. In der normalen CI 120 Fälle (Vorgabe). Mehr: `ABLAGO_FUZZ_FAELLE=5000`, anderer Startwert: `ABLAGO_FUZZ_SEED=7`. Nach Zeitplan läuft `.github/workflows/fuzz.yml` (wöchentlich montags und von Hand) mit 5.000 Fällen und wechselndem Startwert.
+- **Fund nachstellen:** Die Meldung nennt Startwert, Fall und Ausgangs-PDF. Mit `ABLAGO_FUZZ_AUSGABE=/tmp/funde` liegt das auslösende PDF danach dort.
 - **Neues kaputtes Beispiel hinzufügen:** Die Datei (klein halten, ein paar KB) unter einem sprechenden Namen nach `server/test/pdf-korpus/` legen – sie ist dann automatisch Teil des Korpus und geht in alle Lesestellen. Nur Beispiele ohne echte Daten, mit Persona-Namen.
 - **Gefundene Fehler:** Lücken mit Sicherheitsbezug (Absturz, Speicher, Hänger) bekommen erst ein öffentliches Issue mit Einzelheiten, wenn der Fix gemergt ist; vorher vertraulich melden, wie in `SECURITY.md` beschrieben.
 
@@ -88,16 +88,16 @@ Kommen solche Sprachen dazu, gehören die Schriften in **Sprachpakete** ([#731](
 - **Arbeiter-Thread:** Jeder Fall läuft in einem eigenen Thread (`server/test/fuzz/erkennung-arbeiter.ts`). Hängt ein Fall über 20 Sekunden – etwa ein regulärer Ausdruck mit Rückverfolgung –, beendet der Test den Thread und meldet den Fall.
 - **Lange Wiederholungen:** Ein fester Teil wiederholt Zeichen aus Adressen, Nummern, Daten und Beträgen bis zur Höchstlänge des Texts (200.000 Zeichen). So fällt quadratische Laufzeit sofort auf, die der Zufall nur selten trifft.
 - **Ausgangsmaterial:** erfundene Briefe, Mappentypen, Mappen und E-Rechnungen in `server/test/fuzz/erkennung-vorlagen.ts` – nur Persona-Namen, example.org und Test-IBANs.
-- **Laufen lassen:** `cd server && node --import tsx --test test/erkennung-fuzz.test.ts`, Umfang und Startwert wie oben (`DMS_FUZZ_FAELLE`, `DMS_FUZZ_SEED`). Mit `DMS_FUZZ_AUSGABE=/tmp/funde` liegt die auslösende Eingabe danach dort. `.github/workflows/fuzz.yml` lässt beide Fuzz-Tests montags mit 5.000 Fällen laufen, vor dem Release am Dienstag.
+- **Laufen lassen:** `cd server && node --import tsx --test test/erkennung-fuzz.test.ts`, Umfang und Startwert wie oben (`ABLAGO_FUZZ_FAELLE`, `ABLAGO_FUZZ_SEED`). Mit `ABLAGO_FUZZ_AUSGABE=/tmp/funde` liegt die auslösende Eingabe danach dort. `.github/workflows/fuzz.yml` lässt beide Fuzz-Tests montags mit 5.000 Fällen laufen, vor dem Release am Dienstag.
 - **Gefundene Fehler:** wie bei den PDFs – mit Sicherheitsbezug erst vertraulich, öffentlich mit dem Fix.
 
 **Scorecard „Fuzzing“:** Die Prüfung erkennt OSS-Fuzz, ClusterFuzzLite und Fuzz-Funktionen einiger Sprachen, bei JavaScript und TypeScript Property-Based-Tests mit `fast-check`. Den eigenen Mutator erkennt sie nicht; die Prüfung bleibt also unerfüllt, solange `fast-check` (nur `devDependencies`) nicht dazukommt. Das entscheidet der Maintainer, ebenso die Angaben bei Scorecard und beim OpenSSF Best-Practices-Badge.
 
 ### Grenzen der Lesestellen (#542, #823) { #pdf-grenzen }
 
-- Jede Stelle, die mit pdf-lib ein fremdes PDF öffnet, liegt in `server/src/pdf/` und läuft über `arbeite()` im Arbeiter-Pool. `pdf-stelle.test.ts` prüft: `PDFDocument.load` steht nur in `pdf/laden.ts`; außerhalb der PDF-Stelle gibt es nur Typen aus ihren Modulen; `pdf/index.ts` gibt direkt nur Helfer weiter, die kein PDF laden; jedes Modul mit `ladePdf()` kennt der Arbeiter (`arbeit/vorgaenge.ts`). Mit `DMS_ARBEITER=0` laufen die Vorgänge bewusst im Hauptfaden.
+- Jede Stelle, die mit pdf-lib ein fremdes PDF öffnet, liegt in `server/src/pdf/` und läuft über `arbeite()` im Arbeiter-Pool. `pdf-stelle.test.ts` prüft: `PDFDocument.load` steht nur in `pdf/laden.ts`; außerhalb der PDF-Stelle gibt es nur Typen aus ihren Modulen; `pdf/index.ts` gibt direkt nur Helfer weiter, die kein PDF laden; jedes Modul mit `ladePdf()` kennt der Arbeiter (`arbeit/vorgaenge.ts`). Mit `ABLAGO_ARBEITER=0` laufen die Vorgänge bewusst im Hauptfaden.
 - poppler (`pdftotext`, `pdftoppm`, `pdfinfo`) und qpdf laufen als eigene Prozesse mit Zeitgrenze.
-- **Speicher:** Die Grenze von 1,5 GB gilt **je Arbeiter** und erfasst nur den JS-Heap; die Entpack-Grenze in `ladePdf()` schützt vor großen `ArrayBuffer`. Bei N Arbeitern kann der Bedarf im Grenzfall N × 1,5 GB betragen. Auf kleinen Geräten (Raspberry Pi mit 2–4 GB) deshalb `DMS_ARBEITER=1` setzen.
+- **Speicher:** Die Grenze von 1,5 GB gilt **je Arbeiter** und erfasst nur den JS-Heap; die Entpack-Grenze in `ladePdf()` schützt vor großen `ArrayBuffer`. Bei N Arbeitern kann der Bedarf im Grenzfall N × 1,5 GB betragen. Auf kleinen Geräten (Raspberry Pi mit 2–4 GB) deshalb `ABLAGO_ARBEITER=1` setzen.
 
 ### Geschützte PDFs (#827) { #pdf-geschuetzt }
 
