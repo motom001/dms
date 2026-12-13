@@ -10,7 +10,7 @@
 set -eu
 log() { echo "[ablago] $*"; }
 # shellcheck source=deploy/image/start-hilfen.sh disable=SC1091
-. "${DMS_START_HILFEN:-/usr/local/lib/ablago/start-hilfen.sh}"
+. "${ABLAGO_START_HILFEN:-/usr/local/lib/ablago/start-hilfen.sh}"
 
 if [ "$ALS_ROOT" != 1 ]; then
   log "Container läuft ohne root (Benutzer $(id -u)): Dokumentwerkzeuge ohne eigenen Benutzer, aber mit Grenzen."
@@ -21,8 +21,8 @@ if ! benutzer_pruefen; then
   fehlerseite daten-rechte
   exit 1
 fi
-DMS_VORSTART_SEIT=$(date +%s)
-export DMS_VORSTART_SEIT
+ABLAGO_VORSTART_SEIT=$(date +%s)
+export ABLAGO_VORSTART_SEIT
 if ! ordner_uebernehmen; then
   fehlerseite daten-rechte
   exit 1
@@ -32,6 +32,6 @@ werkzeuge_starten
 # Lief der Vorstart beim Übernehmen, übernimmt Ablago den Port von ihm ohne Lücke (#1250).
 if [ -n "$VS" ] && kill -0 "$VS" 2>/dev/null; then
   stand ablago
-  export DMS_VORSTART_PID="$VS"
+  export ABLAGO_VORSTART_PID="$VS"
 fi
 exec setpriv --reuid="$PUID" --regid="$PGID" --groups="$WERKZEUG_GID" --no-new-privs -- env HOME=/tmp "$@"

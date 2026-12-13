@@ -9,12 +9,12 @@ import { aufVolume } from '../geheimnisse/tresor';
 import { anmeldeverfahren, type Anmeldeverfahren } from './anmeldeverfahren';
 
 /**
- * Anbindung an die Datenbank (#119): eine Datei unter /data/geheim, führend vor DATABASE_URL.
+ * Anbindung an die Datenbank (#119): eine Datei unter /data/geheim, führend vor ABLAGO_DATABASE_URL.
  *
  *   { "host": "db", "port": 5432, "datenbank": "dms", "benutzer": "dms", "passwort": "…", "mandant": "<uuid>" }
  *
- * Gibt es die Datei nicht, aber DATABASE_URL, übernimmt das DMS den Wert beim ersten Start
- * (wie APP_URL/SMTP_* in 0.9). Gibt es beides nicht, fragt der Einrichtungsassistent.
+ * Gibt es die Datei nicht, aber ABLAGO_DATABASE_URL, übernimmt das DMS den Wert beim ersten Start.
+ * Gibt es beides nicht, fragt der Einrichtungsassistent.
  * „mandant“ ist die interne Id des Mandanten (früher HAUSHALT_ID).
  */
 export interface Anbindung {
@@ -55,13 +55,13 @@ export function ausUrl(url: string | undefined): Anbindung | null {
 }
 
 /**
- * DATABASE_URL aus der Compose-Datei (#805): Bei dms-komplett setzt das Start-Skript die Variable selbst und
- * kennzeichnet das mit DMS_DATENBANK_VOM_IMAGE=1. Dann ist sie kein Rest aus der Compose-Datei, und kein
+ * ABLAGO_DATABASE_URL aus der Compose-Datei (#805): Bei dms-komplett setzt das Start-Skript die Variable selbst und
+ * kennzeichnet das mit ABLAGO_DATENBANK_VOM_IMAGE=1. Dann ist sie kein Rest aus der Compose-Datei, und kein
  * Hinweis („nicht mehr nötig“, „weicht ab“) soll dazu raten, sie zu entfernen. Steht sie wirklich in der
  * Compose-Datei, fehlt die Kennzeichnung, und alles bleibt wie bisher.
  */
 export function datenbankVomImage(env: Record<string, string | undefined>): boolean {
-  return env.DMS_VARIANTE === 'komplett' && env.DMS_DATENBANK_VOM_IMAGE === '1';
+  return env.ABLAGO_VARIANTE === 'komplett' && env.ABLAGO_DATENBANK_VOM_IMAGE === '1';
 }
 
 /** Ordner der Datenbank in dms-komplett (deploy/komplett/start.sh). */
@@ -75,7 +75,7 @@ export const DATENBANK_RETTEN = 'https://help.ablago.app/installieren/aktuell/ko
  * Schlüsseldatei, der Sicherung und den Exporten (`aufVolume`); nicht feststellbar (kein Container) = keine Warnung.
  */
 export function datenbankOhneVolume(env: Record<string, string | undefined>, volume: (p: string) => boolean | null = aufVolume): boolean {
-  return env.DMS_VARIANTE === 'komplett' && volume(DATENBANK_ORDNER) === false;
+  return env.ABLAGO_VARIANTE === 'komplett' && volume(DATENBANK_ORDNER) === false;
 }
 
 /** Die Anbindung aus Umgebungsvariablen, soweit sie aus der Compose-Datei stammt; null, wenn das Image sie setzt. */
@@ -84,25 +84,25 @@ export function umgebungAusCompose(env: Record<string, string | undefined>, umge
 }
 
 /**
- * Ohne DATABASE_URL (#184): DMS_DB_PASSWORT (und optional DMS_DB_HOST, DMS_DB_PORT) für Vorlagen, in denen
+ * Ohne ABLAGO_DATABASE_URL (#184): ABLAGO_DB_PASSWORT (und optional ABLAGO_DB_HOST, ABLAGO_DB_PORT) für Vorlagen, in denen
  * das Passwort nur einmal steht – ohne Sonderzeichen in einer URL maskieren zu müssen.
  */
 export function ausVariablen(env: Record<string, string | undefined>): Anbindung | null {
-  if (!env.DMS_DB_PASSWORT) return null;
-  const port = Number(env.DMS_DB_PORT) || STANDARD_ANBINDUNG.port;
-  return { ...STANDARD_ANBINDUNG, host: env.DMS_DB_HOST || STANDARD_ANBINDUNG.host, port, passwort: env.DMS_DB_PASSWORT };
+  if (!env.ABLAGO_DB_PASSWORT) return null;
+  const port = Number(env.ABLAGO_DB_PORT) || STANDARD_ANBINDUNG.port;
+  return { ...STANDARD_ANBINDUNG, host: env.ABLAGO_DB_HOST || STANDARD_ANBINDUNG.host, port, passwort: env.ABLAGO_DB_PASSWORT };
 }
 
 /**
  * Datenbank im Container (dms-komplett, #1354): Die Rolle `dms` meldet sich über 127.0.0.1 mit einem Passwort an, das
- * das Start-Skript bei jedem Start neu setzt und nur Ablago mitgibt (DMS_DB_KOMPLETT_PASSWORT). So erreichen andere
+ * das Start-Skript bei jedem Start neu setzt und nur Ablago mitgibt (ABLAGO_DB_KOMPLETT_PASSWORT). So erreichen andere
  * Benutzer im Container – etwa die Dokumentwerkzeuge – die Datenbank nicht. In der Datei der Anbindung steht es nie;
  * dort bleibt die Anbindung ohne Passwort wie bisher.
  */
 export function passwortZumVerbinden(a: Anbindung, env: Record<string, string | undefined> = process.env): string {
-  if (a.passwort || env.DMS_VARIANTE !== 'komplett' || !env.DMS_DB_KOMPLETT_PASSWORT) return a.passwort;
+  if (a.passwort || env.ABLAGO_VARIANTE !== 'komplett' || !env.ABLAGO_DB_KOMPLETT_PASSWORT) return a.passwort;
   const imContainer = (a.host === '127.0.0.1' || a.host === 'localhost') && a.port === 5432 && a.benutzer === 'dms';
-  return imContainer ? env.DMS_DB_KOMPLETT_PASSWORT : a.passwort;
+  return imContainer ? env.ABLAGO_DB_KOMPLETT_PASSWORT : a.passwort;
 }
 
 export function alsUrl(a: Anbindung, datenbank = a.datenbank): string {
@@ -254,11 +254,11 @@ export async function legeDatenbankAn(a: Anbindung, verbinde: Verbinder = kurz) 
 export interface AnbindungStand {
   anbindung: AnbindungAnsicht;
   datei: string;
-  /** DATABASE_URL: nicht gesetzt, gleich (überflüssig) oder abweichend (wird ignoriert). */
+  /** ABLAGO_DATABASE_URL: nicht gesetzt, gleich (überflüssig) oder abweichend (wird ignoriert). */
   umgebung: 'fehlt' | 'gleich' | 'abweichend';
   /** Die Datei wurde geändert und gilt erst nach einem Neustart. */
   neustartNoetig: boolean;
-  /** dms-komplett (#208): PostgreSQL läuft im Container, das Start-Skript setzt DATABASE_URL. */
+  /** dms-komplett (#208): PostgreSQL läuft im Container, das Start-Skript setzt ABLAGO_DATABASE_URL. */
   imContainer: boolean;
   /** dms-komplett (#943): /data/postgres liegt nicht auf einem eigenen Volume – die Datenbank ginge beim Update verloren. */
   ohneVolume: boolean;
@@ -303,7 +303,7 @@ export class AnbindungVerwaltung {
       datei: join(this.ordner, ANBINDUNG_DATEI),
       umgebung: !this.umgebung ? 'fehlt' : gleicheVerbindung(this.umgebung, this.laufend) ? 'gleich' : 'abweichend',
       neustartNoetig: !gleicheVerbindung(gespeichert, this.laufend),
-      imContainer: process.env.DMS_VARIANTE === 'komplett',
+      imContainer: process.env.ABLAGO_VARIANTE === 'komplett',
       ohneVolume: this.ohneVolume,
       anmeldung: await this.anmeldung(),
     };

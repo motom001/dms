@@ -21,8 +21,8 @@ type Bisher = Pick<Awaited<ReturnType<typeof vorbereiten>>, 'verbund' | 'leiter'
 /** Verbindungen zur Datenbank zählen und aufteilen. */
 export async function teileVerbindungen(bisher: Bisher) {
   const { env, verbund, leiter, log, datenbankUrl } = bisher;
-  // Verbindungen zur Datenbank (#544): Vorgabe 10, für größere Installationen DMS_DB_VERBINDUNGEN.
-  // Mehrere Prozesse (#874): DMS_DB_VERBINDUNGEN gilt für alle zusammen und wird aufgeteilt (verbindungsaufteilung);
+  // Verbindungen zur Datenbank (#544): Vorgabe 10, für größere Installationen ABLAGO_DB_VERBINDUNGEN.
+  // Mehrere Prozesse (#874): ABLAGO_DB_VERBINDUNGEN gilt für alle zusammen und wird aufgeteilt (verbindungsaufteilung);
   // zusammen nie mehr, als die Datenbank erlaubt.
   const verbindungsZahl = verbindungenAus(env, verbund.anzahl);
   if (verbindungsZahl.fehler && leiter) log.warn(verbindungsZahl.fehler);

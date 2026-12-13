@@ -3,7 +3,7 @@
  * MIME-Raten, verräterische Referrer; HSTS bei HTTPS; für die Oberfläche eine
  * Content-Security-Policy. Ein Reverse-Proxy muss dieselben Header nicht noch einmal setzen.
  *
- * Einbetten in fremde Seiten (z. B. ein Dashboard): DMS_EINBETTEN mit erlaubten Ursprüngen,
+ * Einbetten in fremde Seiten (z. B. ein Dashboard): ABLAGO_EINBETTEN mit erlaubten Ursprüngen,
  * durch Leerzeichen oder Komma getrennt, z. B. „https://ha.example.org https://nas:8123“.
  */
 
@@ -24,7 +24,7 @@ export function einbettenAus(wert: string | undefined): Einbetten {
   return {
     urspruenge: gut,
     fehler: schlecht.length
-      ? `DMS_EINBETTEN: ${schlecht.join(', ')} ist kein Ursprung wie https://example.org oder http://nas:8123 – ignoriert.`
+      ? `ABLAGO_EINBETTEN: ${schlecht.join(', ')} ist kein Ursprung wie https://example.org oder http://nas:8123 – ignoriert.`
       : null,
   };
 }

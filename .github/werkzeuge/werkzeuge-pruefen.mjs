@@ -17,7 +17,7 @@ import { chmodSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { connect } from 'node:net';
 import { join } from 'node:path';
 
-const WURZEL = process.env.DMS_WERKZEUG_WURZEL || '/run/ablago-werkzeuge';
+const WURZEL = process.env.ABLAGO_WERKZEUG_WURZEL || '/run/ablago-werkzeuge';
 const SOCKET = join(WURZEL, 'dienst', 'werkzeuge.sock');
 
 /** Ein Aufruf: Zeile JSON hin, Rahmen (Art, Länge, Inhalt) zurück. */

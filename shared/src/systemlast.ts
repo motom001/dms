@@ -93,14 +93,14 @@ export type ArbeiterStand =
  * mit ihrem Wert und ob er aus der Umgebung oder der Vorgabe stammt.
  */
 export const VARIABLE = {
-  prozesse: 'DMS_PROZESSE',
-  arbeiter: 'DMS_ARBEITER',
-  verbindungen: 'DMS_DB_VERBINDUNGEN',
-  anfragen: 'DMS_MAX_ANFRAGEN',
+  prozesse: 'ABLAGO_PROZESSE',
+  arbeiter: 'ABLAGO_ARBEITER',
+  verbindungen: 'ABLAGO_DB_VERBINDUNGEN',
+  anfragen: 'ABLAGO_MAX_ANFRAGEN',
 } as const;
 export type Einstellbar = keyof typeof VARIABLE;
 /**
- * `quelle` 'auto': DMS_PROZESSE=auto (#745). `prozesse` (#745): Mit mehreren Prozessen gelten Arbeiter und gleichzeitige
+ * `quelle` 'auto': ABLAGO_PROZESSE=auto (#745). `prozesse` (#745): Mit mehreren Prozessen gelten Arbeiter und gleichzeitige
  * Anfragen **je Prozess** – dann steht hier ihre Zahl, die Oberfläche zeigt auch die Summe. Verbindungen gelten seit #874
  * für alle Prozesse zusammen: `wert` ist die Summe, `aufteilung` der Anteil des Leiters und jedes weiteren Prozesses.
  */
@@ -121,7 +121,7 @@ export interface Grenzwert {
   /**
    * Nur bei `prozesse` mit `quelle` 'auto' (#1259): Grundlage der Wahl – Kerne und Arbeitsspeicher (Bytes), je mit
    * Herkunft (Grenze des Containers oder Rechner), was begrenzt hat, und ob es die Vorgabe ist
-   * (DMS_PROZESSE nicht gesetzt).
+   * (ABLAGO_PROZESSE nicht gesetzt).
    */
   automatisch?: {
     kerne: number;
@@ -135,10 +135,10 @@ export type Grenzwerte = Partial<Record<Einstellbar, Grenzwert>>;
 
 /**
  * Engpässe (#544), je mit der Variable, die man ändern müsste:
- * - schleife: Wartezeit des Servers dauerhaft hoch (siehe SCHLEIFE_GRENZE_MS) → DMS_ARBEITER (Arbeit aus dem Hauptfaden)
- * - verbindungen: Abfragen warten in der letzten Minute üblich länger als VERBINDUNG_WARTEN_MS → DMS_DB_VERBINDUNGEN
- * - arbeiter: Warteschlange der Arbeiter war voll (Aufträge abgewiesen) → DMS_ARBEITER
- * - ueberlast: Überlastschutz hat abgewiesen (503) → DMS_MAX_ANFRAGEN
+ * - schleife: Wartezeit des Servers dauerhaft hoch (siehe SCHLEIFE_GRENZE_MS) → ABLAGO_ARBEITER (Arbeit aus dem Hauptfaden)
+ * - verbindungen: Abfragen warten in der letzten Minute üblich länger als VERBINDUNG_WARTEN_MS → ABLAGO_DB_VERBINDUNGEN
+ * - arbeiter: Warteschlange der Arbeiter war voll (Aufträge abgewiesen) → ABLAGO_ARBEITER
+ * - ueberlast: Überlastschutz hat abgewiesen (503) → ABLAGO_MAX_ANFRAGEN
  * Abgewiesenes zählt ENGPASS_MINUTEN lang.
  */
 export type Engpass = 'schleife' | 'verbindungen' | 'arbeiter' | 'ueberlast';

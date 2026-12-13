@@ -12,10 +12,10 @@ import { test, after, before } from 'node:test';
 import { chromium } from 'playwright';
 import { anfragenZaehlen, seiteRuhig } from './muster.mjs';
 
-export const BASIS = (process.env.DMS_URL ?? 'http://localhost:3000').replace(/\/$/, '');
-const FEHLERORDNER = process.argv[2] ?? process.env.DMS_RAUCHTEST_BILDER ?? 'rauchtest-fehler';
+export const BASIS = (process.env.ABLAGO_URL ?? 'http://localhost:3000').replace(/\/$/, '');
+const FEHLERORDNER = process.argv[2] ?? process.env.ABLAGO_RAUCHTEST_BILDER ?? 'rauchtest-fehler';
 // Bilder der Musterseite (#967): immer, nicht nur bei Fehlern – zum Ansehen im Pull Request.
-export const MUSTERORDNER = process.argv[3] ?? process.env.DMS_MUSTER_BILDER ?? 'rauchtest-muster';
+export const MUSTERORDNER = process.argv[3] ?? process.env.ABLAGO_MUSTER_BILDER ?? 'rauchtest-muster';
 // Persona-Namen (Lena richtet ein, Jonas ist neu dabei) und nur Beispiel-Domains.
 export const LENA = { email: 'lena@example.org', name: 'Lena Beispiel', passwort: 'rauchtest-passwort-1' };
 export const JONAS = { email: 'jonas@example.org', name: 'Jonas Beispiel', passwort: 'rauchtest-passwort-2' };
@@ -90,8 +90,8 @@ export async function warteAufAblago() {
 }
 
 export async function einrichtungscode() {
-  if (process.env.DMS_EINRICHTUNGSCODE) return process.env.DMS_EINRICHTUNGSCODE;
-  const datei = join(process.env.DMS_DATENWURZEL ?? join(import.meta.dirname, '../../data'), 'geheim', 'EINRICHTUNGSCODE');
+  if (process.env.ABLAGO_EINRICHTUNGSCODE) return process.env.ABLAGO_EINRICHTUNGSCODE;
+  const datei = join(process.env.ABLAGO_DATENWURZEL ?? join(import.meta.dirname, '../../data'), 'geheim', 'EINRICHTUNGSCODE');
   for (let i = 0; i < 60; i++) {
     try {
       return (await readFile(datei, 'utf8')).trim();
@@ -202,7 +202,7 @@ after(() => {
  * erst der Stand „wartet“ (archivfassungen/<ab>/<Prüfwert>.stand), dann die Fassung (.fassung und .json, Stand weg).
  */
 async function archivOrdner(sha) {
-  const dateien = join(process.env.DMS_DATENWURZEL ?? join(import.meta.dirname, '../data'), 'files');
+  const dateien = join(process.env.ABLAGO_DATENWURZEL ?? join(import.meta.dirname, '../data'), 'files');
   for (const haushalt of await readdir(dateien)) {
     const ablage = join(dateien, haushalt);
     if (

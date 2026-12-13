@@ -25,7 +25,7 @@ Whoever may run commands in the container may also use `dms` – like a person w
 
 `dms` acts as the oldest active person with "Full administration". With `--als <email>` you choose someone else.
 
-Technically, Ablago creates a file `/tmp/dms-konsole.json` with a random key on start, readable only inside the container. The environment variable `DMS_KONSOLE_DATEI` sets another location; it must then be the same for Ablago and the command `dms`. Ablago only accepts the key via the address `127.0.0.1` – it doesn't work via the published port or a reverse proxy.
+Technically, Ablago creates a file `/tmp/dms-konsole.json` with a random key on start, readable only inside the container. The environment variable `ABLAGO_KONSOLE_DATEI` sets another location; it must then be the same for Ablago and the command `dms`. Ablago only accepts the key via the address `127.0.0.1` – it doesn't work via the published port or a reverse proxy.
 
 The command `dms` also works in [maintenance mode](wartungsmodus.md). So you end it with `dms wartung aus`, even if the interface is locked.
 

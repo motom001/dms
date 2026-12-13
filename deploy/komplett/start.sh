@@ -9,7 +9,7 @@
 # - Endet einer der beiden Prozesse, endet der Container; Docker startet ihn neu.
 # - Startseite sofort (#1250): Vom ersten Augenblick an zeigt der Vorstart (server/dist/vorstart.js) unter dem Port die
 #   Seite „Ablago startet …“ mit dem Schritt (Datenbank wird angelegt, startet, Ablago startet) – auch bei einem Fehler
-#   vor Ablago, dann mit Grund und Ausweg. Ablago übernimmt den Port von ihm (DMS_VORSTART_PID).
+#   vor Ablago, dann mit Grund und Ausweg. Ablago übernimmt den Port von ihm (ABLAGO_VORSTART_PID).
 # - Ohne root (#1354): Das Skript läuft als root, Ablago, der Vorstart und die Dokumentwerkzeuge laufen als eigene
 #   Benutzer (deploy/image/start-hilfen.sh), PostgreSQL wie bisher als postgres. Die Rolle dms ist kein Superuser mehr
 #   und meldet sich über 127.0.0.1 mit einem Passwort an, das dieses Skript bei jedem Start neu setzt und nur Ablago
@@ -18,10 +18,10 @@
 set -eu
 
 # Für die Probe ohne Container lassen sich Ordner und Startbefehl umstellen.
-WURZEL=${DMS_PG_WURZEL:-/data/postgres}
+WURZEL=${ABLAGO_PG_WURZEL:-/data/postgres}
 PGDATA="$WURZEL/daten"
-SOCKET=${DMS_PG_SOCKET:-/run/postgresql}
-HBA=${DMS_PG_HBA:-/usr/local/share/ablago/pg_hba.conf}
+SOCKET=${ABLAGO_PG_SOCKET:-/run/postgresql}
+HBA=${ABLAGO_PG_HBA:-/usr/local/share/ablago/pg_hba.conf}
 LISTE="Wachsen und umziehen: https://help.ablago.app/admin/aktuell/wachsen/"
 HILFE_START="Hilfe: https://help.ablago.app/installieren/aktuell/komplett/#container-startet-nicht"
 # Letzte Version mit PostgreSQL 17 (#1464) – dieselbe wie LETZTE_VERSION_PG17 in server/src/einrichtung/startfehler.ts
@@ -30,10 +30,10 @@ LETZTE_PG17=0.305.0
 log() { echo "[dms-komplett] $*"; }
 # Vorstart (#1250), Benutzer von Ablago und Werkzeugdienst (#1354).
 # shellcheck source=deploy/image/start-hilfen.sh disable=SC1091
-. "${DMS_START_HILFEN:-/usr/local/lib/ablago/start-hilfen.sh}"
+. "${ABLAGO_START_HILFEN:-/usr/local/lib/ablago/start-hilfen.sh}"
 benutzer_pruefen || { fehlerseite daten-rechte; exit 1; }
-DMS_VORSTART_SEIT=$(date +%s)
-export DMS_VORSTART_SEIT
+ABLAGO_VORSTART_SEIT=$(date +%s)
+export ABLAGO_VORSTART_SEIT
 stand pg-start
 vorstart
 # Ordner unter /data für Ablago übernehmen (#1354), Eingangsordner prüfen, Werkzeugdienst starten.
@@ -126,8 +126,8 @@ fi
 [ "$(abfrage "SELECT 1 FROM pg_database WHERE datname = 'dms'")" = 1 ] || { abfrage "CREATE DATABASE dms OWNER dms" >/dev/null; log "Datenbank dms angelegt."; }
 # Passwort für die Anmeldung über 127.0.0.1, bei jedem Start neu. Über die Standardeingabe, damit es in keiner
 # Befehlszeile steht (die sähen andere Benutzer im Container).
-DMS_DB_KOMPLETT_PASSWORT=$(head -c 32 /dev/urandom | base64 | tr -d '+/=\n' | cut -c 1-40)
-printf "ALTER ROLE dms WITH LOGIN PASSWORD '%s';\n" "$DMS_DB_KOMPLETT_PASSWORT" | su-exec postgres psql -h "$SOCKET" -U postgres -qtA -v ON_ERROR_STOP=1 >/dev/null
+ABLAGO_DB_KOMPLETT_PASSWORT=$(head -c 32 /dev/urandom | base64 | tr -d '+/=\n' | cut -c 1-40)
+printf "ALTER ROLE dms WITH LOGIN PASSWORD '%s';\n" "$ABLAGO_DB_KOMPLETT_PASSWORT" | su-exec postgres psql -h "$SOCKET" -U postgres -qtA -v ON_ERROR_STOP=1 >/dev/null
 # Erweiterung in der Datenbank von Ablago (#894), im eigenen Schema wie pg_trgm und unaccent (übersteht das
 # Wiederherstellen). Gelingt es nicht, startet Ablago trotzdem; der Lasttest nennt dann den Grund.
 # Ohne Superuser (#1354) darf dms die Werte lesen und zurücksetzen (pg_read_all_stats, pg_read_all_settings für
@@ -146,19 +146,19 @@ su-exec postgres psql -h "$SOCKET" -U postgres -d dms -qtA -v ON_ERROR_STOP=1 \
   || log "Hinweis: Erweiterung pg_stat_statements nicht angelegt – der Lasttest nennt die teuersten Abfragen dann nicht."
 
 # Anbindung für Ablago: nur im Container, ohne Passwort. Der Einrichtungsassistent überspringt damit den Datenbank-Schritt.
-# Steht DATABASE_URL nicht in der Compose-Datei, setzt erst dieses Skript sie: dann als „vom Image“ kennzeichnen,
+# Steht ABLAGO_DATABASE_URL nicht in der Compose-Datei, setzt erst dieses Skript sie: dann als „vom Image“ kennzeichnen,
 # damit die Werkbank nicht rät, sie aus der Compose-Datei zu entfernen (#805).
 # anfang-datenbank-variable (für den Test in server/test/umgebungsvariablen.test.ts)
-if [ -z "${DATABASE_URL:-}" ]; then export DMS_DATENBANK_VOM_IMAGE=1; else unset DMS_DATENBANK_VOM_IMAGE; fi
-export DATABASE_URL="postgres://dms@127.0.0.1:5432/dms"
+if [ -z "${ABLAGO_DATABASE_URL:-}" ]; then export ABLAGO_DATENBANK_VOM_IMAGE=1; else unset ABLAGO_DATENBANK_VOM_IMAGE; fi
+export ABLAGO_DATABASE_URL="postgres://dms@127.0.0.1:5432/dms"
 # ende-datenbank-variable
-export DMS_DB_KOMPLETT_PASSWORT
+export ABLAGO_DB_KOMPLETT_PASSWORT
 # Ablago übernimmt den Port vom Vorstart (#1250): Es bittet ihn mit SIGTERM um Freigabe, sobald es selbst lauschen will.
 stand ablago
-if [ -n "$VS" ] && kill -0 "$VS" 2>/dev/null; then export DMS_VORSTART_PID="$VS"; else unset DMS_VORSTART_PID; fi
+if [ -n "$VS" ] && kill -0 "$VS" 2>/dev/null; then export ABLAGO_VORSTART_PID="$VS"; else unset ABLAGO_VORSTART_PID; fi
 # In einer Unter-Shell mit exec: $DMS ist die PID von Ablago selbst (Stopp und Warten unten).
-# shellcheck disable=SC2086 # DMS_START ist ein Befehl mit Argumenten
-(als_ablago_exec ${DMS_START:-node --enable-source-maps /app/server/dist/index.js}) &
+# shellcheck disable=SC2086 # ABLAGO_START ist ein Befehl mit Argumenten
+(als_ablago_exec ${ABLAGO_START:-node --enable-source-maps /app/server/dist/index.js}) &
 DMS=$!
 
 pg_stopp() {

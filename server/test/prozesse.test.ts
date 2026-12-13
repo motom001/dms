@@ -1,5 +1,5 @@
 /**
- * Mehrere Prozesse (#745) ohne Datenbank: Einstellung DMS_PROZESSE, Aufteilung von Verbindungen und Arbeitern, der
+ * Mehrere Prozesse (#745) ohne Datenbank: Einstellung ABLAGO_PROZESSE, Aufteilung von Verbindungen und Arbeitern, der
  * Verbund (ein Prozess und echt mit node:cluster: Aufrufe beim Leiter, Teile, Fachfehler, Meldungen, Fragen an alle,
  * Neustart eines abgestürzten Prozesses, Beenden), Anstöße der weiteren Prozesse an den Leiter, der Paket-Läufer aus
  * der Ferne, hochgeladene Pakete über Prozessgrenzen, eigene Änderungen der Zähler, Aufräumen der Uploads.
@@ -45,20 +45,20 @@ const SERVER = fileURLToPath(new URL('..', import.meta.url));
 /** Leser für /sys und /proc: ohne cgroup, Werte aus dem Test. */
 const ohneCgroup = () => null;
 
-describe('Einstellung DMS_PROZESSE (#745)', () => {
+describe('Einstellung ABLAGO_PROZESSE (#745)', () => {
   it('Vorgabe automatisch (#1309), Zahl, auto, Unsinn', () => {
     const klein = { kerne: 2, speicher: 4 * 1024 ** 3 };
     assert.deepEqual([prozesseAus({}, ohneCgroup, klein).anzahl, prozesseAus({}, ohneCgroup, klein).quelle], [1, 'auto']);
     assert.deepEqual(
-      [prozesseAus({ DMS_PROZESSE: '3' }, ohneCgroup).anzahl, prozesseAus({ DMS_PROZESSE: '3' }, ohneCgroup).quelle],
+      [prozesseAus({ ABLAGO_PROZESSE: '3' }, ohneCgroup).anzahl, prozesseAus({ ABLAGO_PROZESSE: '3' }, ohneCgroup).quelle],
       [3, 'umgebung'],
     );
-    const f = prozesseAus({ DMS_PROZESSE: '0' }, ohneCgroup);
+    const f = prozesseAus({ ABLAGO_PROZESSE: '0' }, ohneCgroup);
     assert.equal(f.anzahl, 1);
     assert.equal(f.ungueltig, '0');
-    assert.equal(prozesseAus({ DMS_PROZESSE: '17' }, ohneCgroup).anzahl, 1);
-    assert.equal(prozesseAus({ DMS_PROZESSE: 'zwei' }, ohneCgroup).anzahl, 1);
-    assert.equal(prozesseAus({ DMS_PROZESSE: 'AUTO' }, ohneCgroup).quelle, 'auto');
+    assert.equal(prozesseAus({ ABLAGO_PROZESSE: '17' }, ohneCgroup).anzahl, 1);
+    assert.equal(prozesseAus({ ABLAGO_PROZESSE: 'zwei' }, ohneCgroup).anzahl, 1);
+    assert.equal(prozesseAus({ ABLAGO_PROZESSE: 'AUTO' }, ohneCgroup).quelle, 'auto');
   });
 
   it('Empfehlung (#1259): 2 Prozesse ab 4 Kernen und 8 GB, sonst 1 (Raspberry Pi, kleine NAS); Verbindungen müssen reichen', () => {
@@ -75,7 +75,7 @@ describe('Einstellung DMS_PROZESSE (#745)', () => {
     assert.deepEqual(
       empfohleneProzesse(8, 16 * GB, { verbindungen: 7 }),
       { anzahl: 1, begrenzt: 'verbindungen' },
-      'DMS_DB_VERBINDUNGEN=7: Leiter braucht 6, ein weiterer 2',
+      'ABLAGO_DB_VERBINDUNGEN=7: Leiter braucht 6, ein weiterer 2',
     );
     assert.equal(n(8, 16 * GB, { verbindungen: 8 }), 2);
   });
@@ -94,18 +94,18 @@ describe('Einstellung DMS_PROZESSE (#745)', () => {
               ? 'usage_usec 1'
               : null;
     // Ohne Grenze („max“): der Rechner.
-    let e = prozesseAus({ DMS_VARIANTE: 'komplett' }, v2('max 100000', 'max'), nas);
+    let e = prozesseAus({ ABLAGO_VARIANTE: 'komplett' }, v2('max 100000', 'max'), nas);
     assert.deepEqual(
       [e.anzahl, e.quelle, e.autoVorgabe, e.kerne, e.speicher, e.herkunft],
       [2, 'auto', true, 6, 16 * GB, { kerne: 'rechner', speicher: 'rechner' }],
     );
     // Container auf 2 Kerne begrenzt → 1 Prozess; auf 4 GB → 1 Prozess.
-    e = prozesseAus({ DMS_VARIANTE: 'komplett' }, v2('200000 100000', 'max'), nas);
+    e = prozesseAus({ ABLAGO_VARIANTE: 'komplett' }, v2('200000 100000', 'max'), nas);
     assert.deepEqual([e.anzahl, e.begrenzt, e.kerne, e.herkunft?.kerne], [1, 'kerne', 2, 'container']);
-    e = prozesseAus({ DMS_VARIANTE: 'komplett' }, v2('max 100000', String(4 * GB)), nas);
+    e = prozesseAus({ ABLAGO_VARIANTE: 'komplett' }, v2('max 100000', String(4 * GB)), nas);
     assert.deepEqual([e.anzahl, e.begrenzt, e.speicher, e.herkunft?.speicher], [1, 'speicher', 4 * GB, 'container']);
     // Grenze über dem Rechner zählt nicht.
-    e = prozesseAus({ DMS_VARIANTE: 'komplett' }, v2('1600000 100000', String(64 * GB)), { kerne: 2, speicher: 4 * GB });
+    e = prozesseAus({ ABLAGO_VARIANTE: 'komplett' }, v2('1600000 100000', String(64 * GB)), { kerne: 2, speicher: 4 * GB });
     assert.deepEqual([e.anzahl, e.kerne, e.speicher, e.herkunft], [1, 2, 4 * GB, { kerne: 'rechner', speicher: 'rechner' }]);
     // cgroup v1.
     const v1 = (p: string) =>
@@ -118,9 +118,9 @@ describe('Einstellung DMS_PROZESSE (#745)', () => {
             : p.endsWith('memory.usage_in_bytes')
               ? '1000'
               : null;
-    e = prozesseAus({ DMS_VARIANTE: 'komplett' }, v1, { kerne: 12, speicher: 32 * GB });
+    e = prozesseAus({ ABLAGO_VARIANTE: 'komplett' }, v1, { kerne: 12, speicher: 32 * GB });
     assert.deepEqual([e.anzahl, e.kerne, e.speicher, e.herkunft], [2, 4, 8 * GB, { kerne: 'container', speicher: 'container' }]);
-    e = prozesseAus({ DMS_VARIANTE: 'komplett' }, ohneCgroup, { kerne: 4, speicher: 4 * GB });
+    e = prozesseAus({ ABLAGO_VARIANTE: 'komplett' }, ohneCgroup, { kerne: 4, speicher: 4 * GB });
     assert.deepEqual([e.anzahl, e.begrenzt], [1, 'speicher'], 'Raspberry Pi 5 mit 4 GB');
   });
 
@@ -134,28 +134,28 @@ describe('Einstellung DMS_PROZESSE (#745)', () => {
       [2, 'auto', true, false],
       'Image dms mit eigener Datenbank (#1309): wie dms-komplett',
     );
-    assert.equal(prozesseAus({ DMS_PROZESSE: '1' }, ohne, nas).anzahl, 1, 'Weg zurück im Image dms');
-    assert.equal(prozesseAus({ DMS_PROZESSE: '1' }, ohne, nas).quelle, 'umgebung');
-    assert.equal(prozesseAus({ DMS_PROZESSE: '1', DMS_VARIANTE: 'komplett' }, ohne, nas).anzahl, 1, 'Weg zurück');
-    assert.equal(prozesseAus({ DMS_PROZESSE: '1', DMS_VARIANTE: 'komplett' }, ohne, nas).quelle, 'umgebung');
+    assert.equal(prozesseAus({ ABLAGO_PROZESSE: '1' }, ohne, nas).anzahl, 1, 'Weg zurück im Image dms');
+    assert.equal(prozesseAus({ ABLAGO_PROZESSE: '1' }, ohne, nas).quelle, 'umgebung');
+    assert.equal(prozesseAus({ ABLAGO_PROZESSE: '1', ABLAGO_VARIANTE: 'komplett' }, ohne, nas).anzahl, 1, 'Weg zurück');
+    assert.equal(prozesseAus({ ABLAGO_PROZESSE: '1', ABLAGO_VARIANTE: 'komplett' }, ohne, nas).quelle, 'umgebung');
     assert.equal(
-      prozesseAus({ DMS_PROZESSE: '3', DMS_VARIANTE: 'komplett' }, ohne, { kerne: 2, speicher: 2 * GB }).anzahl,
+      prozesseAus({ ABLAGO_PROZESSE: '3', ABLAGO_VARIANTE: 'komplett' }, ohne, { kerne: 2, speicher: 2 * GB }).anzahl,
       3,
       'eine feste Zahl gilt, wie sie ist',
     );
-    const a = prozesseAus({ DMS_PROZESSE: 'auto', DMS_VARIANTE: 'komplett' }, ohne, nas);
+    const a = prozesseAus({ ABLAGO_PROZESSE: 'auto', ABLAGO_VARIANTE: 'komplett' }, ohne, nas);
     assert.deepEqual([a.anzahl, a.quelle, a.autoVorgabe], [2, 'auto', undefined]);
-    assert.equal(prozesseAus({ DMS_PROZESSE: 'auto' }, ohne, nas).anzahl, 2, 'auto auch mit eigener Datenbank');
-    assert.equal(prozesseAus({ DMS_PROZESSE: 'auto' }, ohne, { kerne: 3, speicher: 16 * GB }).anzahl, 1);
+    assert.equal(prozesseAus({ ABLAGO_PROZESSE: 'auto' }, ohne, nas).anzahl, 2, 'auto auch mit eigener Datenbank');
+    assert.equal(prozesseAus({ ABLAGO_PROZESSE: 'auto' }, ohne, { kerne: 3, speicher: 16 * GB }).anzahl, 1);
     assert.equal(
-      prozesseAus({ DMS_VARIANTE: 'komplett', DMS_DB_VERBINDUNGEN: '6' }, ohne, nas).anzahl,
+      prozesseAus({ ABLAGO_VARIANTE: 'komplett', ABLAGO_DB_VERBINDUNGEN: '6' }, ohne, nas).anzahl,
       1,
       'zu wenige Verbindungen für zwei',
     );
-    assert.equal(prozesseAus({ DMS_PROZESSE: 'zwei', DMS_VARIANTE: 'komplett' }, ohne, nas).anzahl, 1, 'Unsinn: 1 mit Hinweis');
+    assert.equal(prozesseAus({ ABLAGO_PROZESSE: 'zwei', ABLAGO_VARIANTE: 'komplett' }, ohne, nas).anzahl, 1, 'Unsinn: 1 mit Hinweis');
   });
 
-  it('Image dms ohne DMS_PROZESSE (#1309): 6 Kerne/16 GB → 2, Grenze 2 Kerne oder 4 GB (cgroup v2/v1) → 1, feste Zahl bleibt', () => {
+  it('Image dms ohne ABLAGO_PROZESSE (#1309): 6 Kerne/16 GB → 2, Grenze 2 Kerne oder 4 GB (cgroup v2/v1) → 1, feste Zahl bleibt', () => {
     const GB = 1024 ** 3;
     const nas = { kerne: 6, speicher: 16 * GB };
     const v2 = (cpu: string, mem: string) => (p: string) =>
@@ -186,7 +186,7 @@ describe('Einstellung DMS_PROZESSE (#745)', () => {
     assert.deepEqual(wie(prozesseAus({}, v1('200000', String(64 * GB)), nas)), [1, 'auto', true, 'kerne'], 'cgroup v1: cpus 2');
     assert.deepEqual(wie(prozesseAus({}, v1('-1', String(4 * GB)), nas)), [1, 'auto', true, 'speicher'], 'cgroup v1: 4 GB');
     for (const n of ['1', '2', '3'])
-      assert.deepEqual(wie(prozesseAus({ DMS_PROZESSE: n }, v2('200000 100000', String(4 * GB)), nas)), [
+      assert.deepEqual(wie(prozesseAus({ ABLAGO_PROZESSE: n }, v2('200000 100000', String(4 * GB)), nas)), [
         Number(n),
         'umgebung',
         undefined,
@@ -194,16 +194,16 @@ describe('Einstellung DMS_PROZESSE (#745)', () => {
       ]);
   });
 
-  it('Image dms ohne DMS_PROZESSE (#1309): die Pools aller Prozesse bleiben unter DMS_DB_VERBINDUNGEN, sonst 1 Prozess', () => {
+  it('Image dms ohne ABLAGO_PROZESSE (#1309): die Pools aller Prozesse bleiben unter ABLAGO_DB_VERBINDUNGEN, sonst 1 Prozess', () => {
     const nas = { kerne: 6, speicher: 16 * 1024 ** 3 };
     const ohne = () => null;
     for (const v of [2, 7]) {
-      const e = prozesseAus({ DMS_DB_VERBINDUNGEN: String(v) }, ohne, nas);
-      assert.deepEqual([e.anzahl, e.quelle, e.begrenzt], [1, 'auto', 'verbindungen'], `DMS_DB_VERBINDUNGEN=${v}`);
+      const e = prozesseAus({ ABLAGO_DB_VERBINDUNGEN: String(v) }, ohne, nas);
+      assert.deepEqual([e.anzahl, e.quelle, e.begrenzt], [1, 'auto', 'verbindungen'], `ABLAGO_DB_VERBINDUNGEN=${v}`);
     }
     for (const v of [8, 10, 24, 100]) {
-      const e = prozesseAus({ DMS_DB_VERBINDUNGEN: String(v) }, ohne, nas);
-      assert.equal(e.anzahl, 2, `DMS_DB_VERBINDUNGEN=${v}`);
+      const e = prozesseAus({ ABLAGO_DB_VERBINDUNGEN: String(v) }, ohne, nas);
+      assert.equal(e.anzahl, 2, `ABLAGO_DB_VERBINDUNGEN=${v}`);
       const a = verbindungsaufteilung(v, e.anzahl, null);
       assert.ok(!a.angehoben && a.leiter + a.andere * (e.anzahl - 1) <= v, `zusammen höchstens ${v}: ${JSON.stringify(a)}`);
     }
@@ -212,7 +212,7 @@ describe('Einstellung DMS_PROZESSE (#745)', () => {
     assert.deepEqual([vorgabe.gesamt, vorgabe.angehoben, vorgabe.gekuerzt], [14, false, false]);
   });
 
-  it('Verbindungen (#874): DMS_DB_VERBINDUNGEN gilt für alle Prozesse zusammen; Leiter bekommt 4 vorab (Sperrverbindung und Hintergrund, #1198), mindestens 6, jeder weitere 2', () => {
+  it('Verbindungen (#874): ABLAGO_DB_VERBINDUNGEN gilt für alle Prozesse zusammen; Leiter bekommt 4 vorab (Sperrverbindung und Hintergrund, #1198), mindestens 6, jeder weitere 2', () => {
     assert.deepEqual(
       verbindungsaufteilung(10, 1, 20),
       { gesamt: 10, leiter: 10, andere: 0, angehoben: false, gekuerzt: false },
@@ -252,7 +252,7 @@ describe('Einstellung DMS_PROZESSE (#745)', () => {
     );
     assert.deepEqual(verbindungenAus({}, 4), { max: 22, quelle: 'vorgabe' });
     assert.deepEqual(
-      verbindungenAus({ DMS_DB_VERBINDUNGEN: '20' }, 4),
+      verbindungenAus({ ABLAGO_DB_VERBINDUNGEN: '20' }, 4),
       { max: 20, quelle: 'umgebung' },
       'gesetzt: zusammen, nicht je Prozess',
     );
@@ -282,12 +282,12 @@ describe('Einstellung DMS_PROZESSE (#745)', () => {
     assert.equal(haldeLeiter(haldeJeProzess({ anzahl: 2, speicher: 16 * GB }, ['--max-old-space-size=3000'])), null, 'von Hand gesetzt');
   });
 
-  it('Arbeiter: Vorgabe teilt sich auf die Prozesse auf, DMS_ARBEITER gilt je Prozess', () => {
+  it('Arbeiter: Vorgabe teilt sich auf die Prozesse auf, ABLAGO_ARBEITER gilt je Prozess', () => {
     assert.equal(arbeiterAus({}, 8).groesse, 4);
     assert.equal(arbeiterAus({}, 8, 2).groesse, 2);
     assert.equal(arbeiterAus({}, 8, 4).groesse, 1);
     assert.equal(arbeiterAus({}, 2, 3).groesse, 1, 'mindestens 1');
-    assert.equal(arbeiterAus({ DMS_ARBEITER: '3' }, 8, 4).groesse, 3);
+    assert.equal(arbeiterAus({ ABLAGO_ARBEITER: '3' }, 8, 4).groesse, 3);
   });
 });
 
@@ -327,7 +327,7 @@ describe('Verbund mit node:cluster (#745)', () => {
       const { NODE_TEST_CONTEXT: _t, ...env } = process.env;
       const p = spawn(process.execPath, ['--import', 'tsx', 'test/hilfen-prozesse.ts'], {
         cwd: SERVER,
-        env: { ...env, LOG_LEVEL: 'warn' },
+        env: { ...env, ABLAGO_LOG_LEVEL: 'warn' },
         stdio: ['ignore', 'pipe', 'pipe'],
       });
       const zeilen: Array<Record<string, unknown>> = [];
@@ -428,7 +428,7 @@ describe('Beenden mit mehreren Prozessen (#1328)', () => {
     'zwei Prozesse, die beim Beenden hängen: Der Hauptprozess beendet sie hart und endet vor den 10 s von docker stop',
     { timeout: 60_000 },
     async () => {
-      const env: NodeJS.ProcessEnv = { ...process.env, LOG_LEVEL: 'warn' };
+      const env: NodeJS.ProcessEnv = { ...process.env, ABLAGO_LOG_LEVEL: 'warn' };
       delete env.NODE_TEST_CONTEXT;
       const p = spawn(process.execPath, ['--import', 'tsx', 'test/hilfen-prozesse-beenden.ts'], {
         cwd: SERVER,

@@ -1,5 +1,5 @@
 /**
- * Lasttest-Modus Ende zu Ende (#612), mit TEST_DATABASE_URL: das ganze DMS (src/index.ts) mit DMS_LASTTEST=klein und
+ * Lasttest-Modus Ende zu Ende (#612), mit TEST_DATABASE_URL: das ganze DMS (src/index.ts) mit ABLAGO_LASTTEST=klein und
  * kurzer Dauer gegen eine frische Datenbank – Seite statt Ablage, Lauf bis zum Ergebnis, Datei, Herunterfahren und
  * Neustart danach. Und die Sperre: Dieselbe Variable in einer eingerichteten, echten Installation legt nichts an,
  * das DMS läuft normal und meldet den Abbruch in der Werkbank-Übersicht.
@@ -61,15 +61,15 @@ async function starte(db: string, wurzel: string, extra: Record<string, string> 
     stdio: ['ignore', 'pipe', 'pipe'],
     env: {
       ...grund,
-      DATABASE_URL: db,
-      DMS_DATENWURZEL: wurzel,
+      ABLAGO_DATABASE_URL: db,
+      ABLAGO_DATENWURZEL: wurzel,
       PORT: String(port),
-      HOST: '127.0.0.1',
-      LOG_LEVEL: 'warn',
-      // Ein Prozess wie bisher: Ohne DMS_PROZESSE wählt Ablago seit #1309 selbst (2 ab 4 Kernen und 8 GB).
-      DMS_PROZESSE: '1',
-      DMS_LASTTEST: '',
-      DMS_EINRICHTUNGSCODE: '',
+      ABLAGO_HOST: '127.0.0.1',
+      ABLAGO_LOG_LEVEL: 'warn',
+      // Ein Prozess wie bisher: Ohne ABLAGO_PROZESSE wählt Ablago seit #1309 selbst (2 ab 4 Kernen und 8 GB).
+      ABLAGO_PROZESSE: '1',
+      ABLAGO_LASTTEST: '',
+      ABLAGO_EINRICHTUNGSCODE: '',
       ...extra,
     },
   });
@@ -120,11 +120,11 @@ function pruefeVersionUndVorlauf(s: LasttestStand, vorher: LasttestStand['live']
 }
 
 describe('Lasttest-Modus Ende zu Ende (#612)', { skip: !URL_DB && 'TEST_DATABASE_URL fehlt', timeout: 600_000 }, () => {
-  it('nur DMS_LASTTEST=klein, ohne Ordner: Seite, Lauf bis zum Ergebnis, Herunterfahren, Neustart ohne zweiten Lauf', async () => {
+  it('nur ABLAGO_LASTTEST=klein, ohne Ordner: Seite, Lauf bis zum Ergebnis, Herunterfahren, Neustart ohne zweiten Lauf', async () => {
     const db = await neueDatenbank('frisch');
     const wurzel = join(tmp, 'frisch');
     // #1254: Das Journal für den Durchgang „+ Anmeldeschutz“ nur kurz füllen (sonst 1.800 Fehlanmeldungen).
-    const env = { DMS_LASTTEST: 'klein', DMS_LASTTEST_DAUER: '3', DMS_LASTTEST_JOURNAL: '30' };
+    const env = { ABLAGO_LASTTEST: 'klein', ABLAGO_LASTTEST_DAUER: '3', ABLAGO_LASTTEST_JOURNAL: '30' };
     const d = await starte(db, wurzel, env);
     const status = await json<{ lasttest?: boolean }>(fetch(`${d.basis}/api/konto/status`));
     assert.equal(status.lasttest, true);
@@ -206,11 +206,11 @@ describe('Lasttest-Modus Ende zu Ende (#612)', { skip: !URL_DB && 'TEST_DATABASE
     await n.ende;
   });
 
-  it('DMS_LASTTEST in einer echten Installation: nichts angelegt, Ablago läuft normal, Hinweis in der Übersicht', async () => {
+  it('ABLAGO_LASTTEST in einer echten Installation: nichts angelegt, Ablago läuft normal, Hinweis in der Übersicht', async () => {
     const db = await neueDatenbank('echt');
     const wurzel = join(tmp, 'echt');
     // Erst normal einrichten – mit einem eigenen Administrator wie in einem echten Haushalt.
-    const a = await starte(db, wurzel, { DMS_EINRICHTUNGSCODE: 'aus' });
+    const a = await starte(db, wurzel, { ABLAGO_EINRICHTUNGSCODE: 'aus' });
     const r = await post(a.basis, '/api/konto/einrichten', {
       mandant: 'Familie Beispiel',
       email: 'katrin@example.org',
@@ -221,7 +221,7 @@ describe('Lasttest-Modus Ende zu Ende (#612)', { skip: !URL_DB && 'TEST_DATABASE
     a.prozess.kill('SIGTERM');
     await a.ende;
 
-    const d = await starte(db, wurzel, { DMS_LASTTEST: 'klein' });
+    const d = await starte(db, wurzel, { ABLAGO_LASTTEST: 'klein' });
     const status = await json<{ lasttest?: boolean; einrichtungNoetig: boolean }>(fetch(`${d.basis}/api/konto/status`));
     assert.equal(status.lasttest, undefined, 'keine Lasttest-Seite');
     assert.equal(status.einrichtungNoetig, false);
@@ -261,7 +261,7 @@ describe('Lasttest-Modus Ende zu Ende (#612)', { skip: !URL_DB && 'TEST_DATABASE
       'keine Lasttest-Konten',
     );
     assert.ok(!existsSync(join(wurzel, 'ergebnis')));
-    assert.match(d.log(), /DMS_LASTTEST ist gesetzt, der Lasttest startet aber nicht/);
+    assert.match(d.log(), /ABLAGO_LASTTEST ist gesetzt, der Lasttest startet aber nicht/);
     d.prozess.kill('SIGTERM');
     await d.ende;
   });

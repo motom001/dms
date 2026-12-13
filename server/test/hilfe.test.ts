@@ -79,8 +79,8 @@ describe('Offline-Hilfe (#219)', () => {
 
   it('leitet ohne gebaute Handbücher auf die Online-Fassung um – immer „aktuell“ (#846)', async () => {
     const web = await mkdtemp(join(tmpdir(), 'dms-hilfe-'));
-    const alt = process.env.DMS_VERSION;
-    process.env.DMS_VERSION = '0.44.4';
+    const alt = process.env.ABLAGO_VERSION;
+    process.env.ABLAGO_VERSION = '0.44.4';
     try {
       assert.deepEqual(hilfeAntwort('/hilfe/admin/sicherung/', web), {
         umleiten: 'https://help.ablago.app/admin/aktuell/sicherung/',
@@ -89,8 +89,8 @@ describe('Offline-Hilfe (#219)', () => {
       assert.deepEqual(hilfeAntwort('/hilfe/', web), { umleiten: 'https://help.ablago.app/', status: 302 });
       assert.deepEqual(hilfeAntwort('/hilfe/benutzer', undefined), { umleiten: 'https://help.ablago.app/benutzer/aktuell/', status: 302 });
     } finally {
-      if (alt === undefined) delete process.env.DMS_VERSION;
-      else process.env.DMS_VERSION = alt;
+      if (alt === undefined) delete process.env.ABLAGO_VERSION;
+      else process.env.ABLAGO_VERSION = alt;
     }
   });
 

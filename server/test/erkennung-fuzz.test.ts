@@ -7,8 +7,8 @@
  * - **Arbeiter:** Jeder Fall läuft in einem eigenen Thread (`fuzz/erkennung-arbeiter.ts`). Hängt er länger als
  *   `HAENGT_MS` (etwa ein regulärer Ausdruck mit Rückverfolgung), beendet der Test den Thread und meldet den Fall.
  * - **Langsam:** Ein Fall über `LANGSAM_MS` zählt als Fund – die Erkennung läuft bei jeder neuen Post.
- * - **Umfang:** in der normalen CI `DMS_FUZZ_FAELLE` = 120 Fälle je Art (Vorgabe), nach Zeitplan deutlich mehr
- *   (`.github/workflows/fuzz.yml`). `DMS_FUZZ_SEED` setzt den Startwert; mit `DMS_FUZZ_AUSGABE=<ordner>` landet die
+ * - **Umfang:** in der normalen CI `ABLAGO_FUZZ_FAELLE` = 120 Fälle je Art (Vorgabe), nach Zeitplan deutlich mehr
+ *   (`.github/workflows/fuzz.yml`). `ABLAGO_FUZZ_SEED` setzt den Startwert; mit `ABLAGO_FUZZ_AUSGABE=<ordner>` landet die
  *   auslösende Eingabe dort (zum Nachstellen und als neuer fester Testfall).
  *
  * Ohne neue Abhängigkeit (#543): eigene Veränderungen statt fast-check oder Jazzer.js. Alle Beispiele sind erfunden.
@@ -22,8 +22,8 @@ import type { Ergebnis, Fall } from './fuzz/erkennung-arbeiter';
 import { BRIEFE, CII, TEXT_MAX, TYPEN, UBL, veraendereText, veraendereXml } from './fuzz/erkennung-vorlagen';
 import { zufall, type Zufall } from './fuzz/zufall';
 
-const FAELLE = Math.max(1, Number(process.env.DMS_FUZZ_FAELLE) || 120);
-const SEED = Number(process.env.DMS_FUZZ_SEED) || 1043;
+const FAELLE = Math.max(1, Number(process.env.ABLAGO_FUZZ_FAELLE) || 120);
+const SEED = Number(process.env.ABLAGO_FUZZ_SEED) || 1043;
 /** Ab hier gilt ein Fall als Hänger: Der Thread wird beendet. */
 const HAENGT_MS = 20_000;
 /** Ab hier gilt ein Fall als auffällig langsam (bis 200.000 Zeichen Text, alle Typen, Abgleich und Vorschläge). */
@@ -87,8 +87,8 @@ async function pruefe(f: Fall, wo: string, langsam = LANGSAM_MS) {
           ? `zu langsam: ${Math.round(e.ms)} ms bei ${f.eingabe.length} Zeichen`
           : null;
   if (!fund) return;
-  // Fund festhalten: Mit DMS_FUZZ_AUSGABE liegt die Eingabe danach dort – zum Nachstellen.
-  const aus = process.env.DMS_FUZZ_AUSGABE;
+  // Fund festhalten: Mit ABLAGO_FUZZ_AUSGABE liegt die Eingabe danach dort – zum Nachstellen.
+  const aus = process.env.ABLAGO_FUZZ_AUSGABE;
   if (aus) {
     mkdirSync(aus, { recursive: true });
     writeFileSync(join(aus, `fund-${f.art}-${wo.replace(/[^A-Za-z0-9]+/g, '-')}.${f.art === 'xml' ? 'xml' : 'txt'}`), f.eingabe);

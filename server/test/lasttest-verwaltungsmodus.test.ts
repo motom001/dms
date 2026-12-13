@@ -53,8 +53,8 @@ before(async () => {
     if (req.url.startsWith('/api/werkbank/') && reply.statusCode === 403) zaehler.abgelehnt++;
   });
   await app.listen({ port: 0, host: '127.0.0.1' });
-  // Das Skript liest das Ziel beim Laden (DMS_URL).
-  process.env.DMS_URL = `http://127.0.0.1:${(app.server.address() as AddressInfo).port}`;
+  // Das Skript liest das Ziel beim Laden (ABLAGO_URL).
+  process.env.ABLAGO_URL = `http://127.0.0.1:${(app.server.address() as AddressInfo).port}`;
   lt = (await import(new URL('./lasttest.mjs', import.meta.url).href)) as Lasttest;
 });
 after(async () => {

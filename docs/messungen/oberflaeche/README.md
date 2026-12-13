@@ -16,9 +16,9 @@ Ergebnisse von `web/rauchtest/messen/oberflaeche.mjs` zum Vergleichen (Entwickle
 
 ```bash
 # frisches Ablago mit eigener Datenbank, einmal einrichten
-DMS_URL=http://localhost:3100 node web/rauchtest/messen/oberflaeche.mjs --einrichten
+ABLAGO_URL=http://localhost:3100 node web/rauchtest/messen/oberflaeche.mjs --einrichten
 # messen und mit der Basis vergleichen (rot = Exit-Code 1)
-DMS_URL=http://localhost:3100 node web/rauchtest/messen/oberflaeche.mjs --geraet "<Gerät>" \
+ABLAGO_URL=http://localhost:3100 node web/rauchtest/messen/oberflaeche.mjs --geraet "<Gerät>" \
   --vorher docs/messungen/oberflaeche/2026-11-18-container.json --json neu.json --bericht neu.md --grenzen
 ```
 

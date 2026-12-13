@@ -26,11 +26,11 @@ const STUFEN = [
   ['-1', 'Fehlalarme (im Plan begründet)'],
 ];
 
-/** Nur der geprüfte Ablago zählt (DMS_URL); ohne Angabe alle Hosts. */
+/** Nur der geprüfte Ablago zählt (ABLAGO_URL); ohne Angabe alle Hosts. */
 const gehoertDazu = (site, ziel) => !ziel || String(site['@name'] ?? '').replace(/\/$/, '') === ziel.replace(/\/$/, '');
 
 /** Regeln (nicht Fundstellen) je Stufe, nur für den Host `ziel`. */
-export function zaehlen(bericht, ziel = process.env.DMS_URL) {
+export function zaehlen(bericht, ziel = process.env.ABLAGO_URL) {
   const zahl = Object.fromEntries(STUFEN.map(([code]) => [code, 0]));
   for (const s of (bericht.site ?? []).filter((x) => gehoertDazu(x, ziel))) {
     for (const a of s.alerts ?? []) {
@@ -42,14 +42,14 @@ export function zaehlen(bericht, ziel = process.env.DMS_URL) {
 }
 
 /** Ist ein Fund ab Mittel übrig (kein Fehlalarm) – oder fehlt der geprüfte Ablago im Bericht? */
-export function ernst(bericht, ziel = process.env.DMS_URL) {
+export function ernst(bericht, ziel = process.env.ABLAGO_URL) {
   // Kein Abschnitt zum geprüften Ablago (etwa andere Schreibweise des Hosts): nicht stumm grün (Prüfung #1842).
   if (!(bericht.site ?? []).some((x) => gehoertDazu(x, ziel))) return true;
   const zahl = zaehlen(bericht, ziel);
   return zahl['3'] + zahl['2'] > 0;
 }
 
-export function zusammenfassen(bericht, ziel = process.env.DMS_URL) {
+export function zusammenfassen(bericht, ziel = process.env.ABLAGO_URL) {
   const zahl = zaehlen(bericht, ziel);
   const fremd = (bericht.site ?? []).filter((x) => !gehoertDazu(x, ziel)).length;
   const zeilen = ['## Web-Scanner (ZAP Baseline)', '', '| Stufe | Regeln mit Fund |', '|---|---|'];

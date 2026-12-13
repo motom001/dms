@@ -49,7 +49,7 @@
         "passwort": {
           "type": "string",
           "pattern": "^\\$\\{[A-Z][A-Z0-9_]{0,63}\\}$",
-          "description": "Nie das Passwort selbst: höchstens ein Verweis auf eine Umgebungsvariable, z. B. ${DMS_DB_PASSWORT}. Fehlt das Feld, fragt der Assistent das Passwort ab."
+          "description": "Nie das Passwort selbst: höchstens ein Verweis auf eine Umgebungsvariable, z. B. ${ABLAGO_DB_PASSWORT}. Fehlt das Feld, fragt der Assistent das Passwort ab."
         }
       }
     },
@@ -80,7 +80,7 @@
         "passwort": {
           "type": "string",
           "pattern": "^\\$\\{[A-Z][A-Z0-9_]{0,63}\\}$",
-          "description": "Nie das Passwort selbst: höchstens ein Verweis auf eine Umgebungsvariable, z. B. ${DMS_KONTO_PASSWORT}. Fehlt das Feld, fragt der Assistent das Passwort ab."
+          "description": "Nie das Passwort selbst: höchstens ein Verweis auf eine Umgebungsvariable, z. B. ${ABLAGO_KONTO_PASSWORT}. Fehlt das Feld, fragt der Assistent das Passwort ab."
         }
       }
     },
@@ -307,7 +307,7 @@
             "passwort": {
               "type": "string",
               "pattern": "^\\$\\{[A-Z][A-Z0-9_]{0,63}\\}$",
-              "description": "Nie das Passwort selbst: höchstens ein Verweis auf eine Umgebungsvariable, z. B. ${DMS_MAIL_PASSWORT}. Fehlt das Feld, fragt der Assistent das Passwort ab."
+              "description": "Nie das Passwort selbst: höchstens ein Verweis auf eine Umgebungsvariable, z. B. ${ABLAGO_MAIL_PASSWORT}. Fehlt das Feld, fragt der Assistent das Passwort ab."
             }
           }
         }

@@ -2,12 +2,10 @@ import { randomUUID } from 'node:crypto';
 import type postgres from 'postgres';
 import type { Anbindung } from './anbindung';
 import { protokoll } from '../protokoll/protokoll';
-import { VARIABLEN_GRUND } from '../../../shared/src/umgebungsvariablen';
-import { t } from '../sprache/sprache';
 
 /**
  * Mandant (#119): früher „Haushalt“ (intern weiter haushalt_id). Seine Id steht in der Datei der
- * Datenbank-Anbindung; die Umgebungsvariable HAUSHALT_ID entfällt und wird einmalig übernommen.
+ * Datenbank-Anbindung.
  */
 export const STANDARD_MANDANT = '00000000-0000-4000-8000-000000000001';
 const log = protokoll.modul('system');
@@ -15,48 +13,29 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export interface MandantErgebnis {
   id: string;
-  quelle: 'datei' | 'umgebung' | 'bestand' | 'neu';
-  hinweis: string | null;
+  quelle: 'datei' | 'bestand' | 'neu';
 }
 
 /**
  * Bestimmt die Id und merkt sie in der Anbindung:
  *   1. aus der Datei (führend),
- *   2. sonst HAUSHALT_ID (bisherige Installationen mit eigener Id),
- *   3. sonst der Mandant, der schon Benutzer hat (bisherige Installationen),
- *   4. sonst eine neue, zufällige Id (frische Installation, #814): Was die Migrationen für den Standard-Mandanten
+ *   2. sonst der Mandant, der schon Benutzer hat (bisherige Installationen),
+ *   3. sonst eine neue, zufällige Id (frische Installation, #814): Was die Migrationen für den Standard-Mandanten
  *      angelegt haben (Designs, Einstellungen), zieht auf die neue Id um. Bis 0.183 bekamen frische Installationen
  *      fest die Id des Standard-Mandanten – sie behalten sie, weil sie in der Anbindung steht (Fall 1).
  */
 export async function bestimmeMandant(
   sql: postgres.Sql,
   a: Anbindung,
-  env: Record<string, string | undefined>,
   speichern: (a: Anbindung) => Promise<void>,
 ): Promise<MandantErgebnis> {
-  const ausEnv = env.HAUSHALT_ID && UUID.test(env.HAUSHALT_ID) ? env.HAUSHALT_ID.toLowerCase() : null;
-  if (env.HAUSHALT_ID && !ausEnv) log.warn('HAUSHALT_ID ist keine gültige Id und wird ignoriert');
   let e: MandantErgebnis;
   if (a.mandant && UUID.test(a.mandant)) {
-    e = {
-      id: a.mandant,
-      quelle: 'datei',
-      hinweis: ausEnv
-        ? ausEnv === a.mandant
-          ? t('meldungen.mandant.haushalt-id-ist-nicht', { haushalt: VARIABLEN_GRUND.haushalt })
-          : t('meldungen.mandant.haushalt-id-weicht-von')
-        : null,
-    };
-  } else if (ausEnv) {
-    e = {
-      id: ausEnv,
-      quelle: 'umgebung',
-      hinweis: t('meldungen.mandant.haushalt-id-wurde-uebernommen', { haushalt: VARIABLEN_GRUND.haushalt }),
-    };
+    e = { id: a.mandant, quelle: 'datei' };
   } else {
     const [r] =
       await sql`SELECT haushalt_id, count(*)::int AS n FROM benutzer WHERE art = 'person' GROUP BY haushalt_id ORDER BY n DESC, (haushalt_id = ${STANDARD_MANDANT}) DESC LIMIT 1`;
-    e = r ? { id: String(r.haushalt_id), quelle: 'bestand', hinweis: null } : { id: await neuerMandant(sql), quelle: 'neu', hinweis: null };
+    e = r ? { id: String(r.haushalt_id), quelle: 'bestand' } : { id: await neuerMandant(sql), quelle: 'neu' };
   }
   await sql`INSERT INTO haushalte (id, name) VALUES (${e.id}, 'Mandant') ON CONFLICT (id) DO NOTHING`;
   if (a.mandant !== e.id) {

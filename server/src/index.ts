@@ -1,5 +1,5 @@
 /**
- * Start von Ablago. Mit `DMS_PROZESSE` über 1 (#745) wird dieser Prozess zum schlanken Hauptprozess (`prozesse.ts`)
+ * Start von Ablago. Mit `ABLAGO_PROZESSE` über 1 (#745) wird dieser Prozess zum schlanken Hauptprozess (`prozesse.ts`)
  * und startet die Prozesse, die dann wieder hier beginnen; sonst – und in jedem dieser Prozesse – läuft Ablago selbst
  * (`ablago.ts`). Der Hauptprozess lädt Ablago nicht, damit er kaum Arbeitsspeicher braucht.
  */

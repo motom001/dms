@@ -12,7 +12,7 @@ const log = () => protokoll.modul('datenbank');
  * ist die Rechenzeit (Server und PostgreSQL teilen sich die Kerne), nicht die Zahl der Verbindungen. Mehr
  * Verbindungen kosten PostgreSQL je etwa 5–10 MB Arbeitsspeicher und helfen erst mit mehr Kernen; weniger
  * ließen Texterkennung, Sicherung und Anfragen sich gegenseitig ausbremsen. Für größere Installationen
- * einstellbar mit `DMS_DB_VERBINDUNGEN` (2–100); PostgreSQL erlaubt in der Vorgabe 100 Verbindungen insgesamt.
+ * einstellbar mit `ABLAGO_DB_VERBINDUNGEN` (2–100); PostgreSQL erlaubt in der Vorgabe 100 Verbindungen insgesamt.
  */
 export const VERBINDUNGEN_VORGABE = 10;
 export const VERBINDUNGEN_MIN = 2;
@@ -58,10 +58,10 @@ export interface VerbindungsEinstellung {
   fehler?: string;
 }
 
-/** `DMS_DB_VERBINDUNGEN`: seit #874 die Zahl für **alle** Prozesse zusammen (mit einem Prozess wie bisher). */
+/** `ABLAGO_DB_VERBINDUNGEN`: seit #874 die Zahl für **alle** Prozesse zusammen (mit einem Prozess wie bisher). */
 export function verbindungenAus(env: Record<string, string | undefined>, prozesse = 1): VerbindungsEinstellung {
   const vorgabe = verbindungenVorgabe(prozesse);
-  const roh = env.DMS_DB_VERBINDUNGEN?.trim();
+  const roh = env.ABLAGO_DB_VERBINDUNGEN?.trim();
   if (!roh) return { max: vorgabe, quelle: 'vorgabe' };
   const n = Number(roh);
   if (!Number.isInteger(n) || n < VERBINDUNGEN_MIN || n > VERBINDUNGEN_MAX) {

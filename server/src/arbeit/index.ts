@@ -1,12 +1,12 @@
 /**
  * Arbeiter für PDF und große Exporte (#542): ein Pool je Prozess, beim ersten Auftrag gestartet.
  *
- * Zahl der Arbeiter: Umgebungsvariable `DMS_ARBEITER` (1–16); nicht gesetzt: die Hälfte der Kerne, die der
- * Container nutzen darf, mindestens 1, höchstens 4. `DMS_ARBEITER=0` schaltet den Pool aus: Dann läuft alles
+ * Zahl der Arbeiter: Umgebungsvariable `ABLAGO_ARBEITER` (1–16); nicht gesetzt: die Hälfte der Kerne, die der
+ * Container nutzen darf, mindestens 1, höchstens 4. `ABLAGO_ARBEITER=0` schaltet den Pool aus: Dann läuft alles
  * wie vor #542 im Hauptfaden (nur zur Fehlersuche gedacht).
  *
  * Mehrere Prozesse (#745): Der Pool gilt je Prozess. Die Vorgabe teilt sich auf die Prozesse auf (mindestens 1 je
- * Prozess), damit zusammen nicht mehr Fäden rechnen als mit einem Prozess; `DMS_ARBEITER` gilt je Prozess.
+ * Prozess), damit zusammen nicht mehr Fäden rechnen als mit einem Prozess; `ABLAGO_ARBEITER` gilt je Prozess.
  */
 import { availableParallelism } from 'node:os';
 import { ladeArgumente } from '../laeufer/modul';
@@ -42,7 +42,7 @@ export function arbeiterAus(
   prozesse = 1,
 ): ArbeiterEinstellung {
   const k = Math.max(1, Math.round(kerne * 100) / 100);
-  const roh = env.DMS_ARBEITER?.trim();
+  const roh = env.ABLAGO_ARBEITER?.trim();
   if (!roh) return { groesse: vorgabeJeProzess(k, prozesse), quelle: 'vorgabe', kerne: k };
   const n = Number(roh);
   if (!Number.isInteger(n) || n < 0 || n > ARBEITER_MAX)
@@ -117,7 +117,7 @@ export async function arbeite<K extends Vorgang>(vorgang: K, ...args: Fn<K>['arg
 
 /**
  * Wie `arbeite`, aber mit eigener, kürzerer Zeitgrenze (#1040: Text setzen). Im Pool beendet die Grenze den Arbeiter;
- * ohne Pool (`DMS_ARBEITER=0`, nur zur Fehlersuche) scheitert nur das Warten.
+ * ohne Pool (`ABLAGO_ARBEITER=0`, nur zur Fehlersuche) scheitert nur das Warten.
  */
 export async function arbeiteBis<K extends Vorgang>(zeitMs: number, vorgang: K, ...args: Fn<K>['args']): Promise<Fn<K>['erg']> {
   if (!einstellung) richteArbeiterEin();

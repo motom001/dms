@@ -3,7 +3,7 @@
 How much does Ablago cope with **on your device**? The computers on which the project measures every week are not a NAS. With the load test you measure yourself – for instance before buying a new device, before a move or when Ablago seems slow to you. You can report the result voluntarily; the table [What Ablago copes with](verkraftet.md) is made from these reports.
 
 !!! warning "Only in a test container of its own – never in your real installation"
-    The load test creates a household of its own with load-test accounts (plus 30 accounts for the simulated people) and up to 200,000 load test folders (level `extrem`: up to 1 million), changes load test folders when saving, tries out wrong passwords (to check [sign-in protection](anmeldeschutz.md)) and loads the device to its limit for minutes. Start a **new container of its own** for it and delete it again afterwards. The load test checks this itself: if Ablago is already set up and not by the load test, or there are more than 200 folders that aren't load test folders, it stops **before** it creates anything. If the variable `DMS_LASTTEST` is accidentally set in your real installation, Ablago therefore keeps running completely normally; the [Workbench overview](uebersicht.md) then reports that the load test didn't start and that you should remove the variable.
+    The load test creates a household of its own with load-test accounts (plus 30 accounts for the simulated people) and up to 200,000 load test folders (level `extrem`: up to 1 million), changes load test folders when saving, tries out wrong passwords (to check [sign-in protection](anmeldeschutz.md)) and loads the device to its limit for minutes. Start a **new container of its own** for it and delete it again afterwards. The load test checks this itself: if Ablago is already set up and not by the load test, or there are more than 200 folders that aren't load test folders, it stops **before** it creates anything. If the variable `ABLAGO_LASTTEST` is accidentally set in your real installation, Ablago therefore keeps running completely normally; the [Workbench overview](uebersicht.md) then reports that the load test didn't start and that you should remove the variable.
 
 ## The levels {#die-stufen}
 
@@ -56,7 +56,7 @@ You need **no console, no folders and no commands** – only a new container wit
     | Image | `ghcr.io/motom001/dms-komplett:stabil` (Ablago and database in one container) |
     | Name | e.g. `dms-lasttest` |
     | Port | a free port of the NAS, e.g. `8099`, to port `3000` in the container |
-    | Environment variable | `DMS_LASTTEST` = `klein` (or `mittel`, `gross`, `alle`, `extrem` – see [The levels](#die-stufen)) |
+    | Environment variable | `ABLAGO_LASTTEST` = `klein` (or `mittel`, `gross`, `alle`, `extrem` – see [The levels](#die-stufen)) |
     | Folders (volumes) | **none** |
     | Restart policy | off or "never" |
 
@@ -74,7 +74,7 @@ You need **no console, no folders and no commands** – only a new container wit
 
     From setup onwards – also while the load test folders are being created and while Ablago waits for full text and background work – the page shows under **Measured right now** what is going on in the container – without `top` and without the Docker log: the container's **CPU** and **memory** with a curve as under Workbench → System health → Load, as a third curve the **database connections** (in use as a percentage of those allowed, below it waiting queries and connections in use), **p95 of the last 10 seconds** (how fast Ablago is answering right now – the sequence shows p95 only once the run is finished), **What is using the CPU** (the same groups as in the result, see [CPU per group](#ergebnis-lesen)) and the **latest warnings and errors** from the log. Level and run are not repeated here; they are in the sequence. Before the first run **p95** shows “–”; CPU, memory, database connections and **What is using the CPU** are already there – so even with `extrem` you can see during the long preparation that something is happening. The values come from the same measurement the test takes every 2 seconds during the runs; the page doesn't poll anything extra and so doesn't distort the measurement. Between two runs the last values stay on screen.
 
-    Further variables, only if you need them: `DMS_LASTTEST_MAPPEN` = `1000000` measures `extrem` with a million instead of 500,000 folders; `DMS_LASTTEST_JOURNAL` = a number fills the evidence journal before the run "+ Anmeldeschutz" with that many instead of 1,800 failed sign-ins; `DMS_LASTTEST_SPEICHERN` = `nein` leaves out the runs with saving; `DMS_LASTTEST_DAUER` changes the seconds per run (default 120).
+    Further variables, only if you need them: `ABLAGO_LASTTEST_MAPPEN` = `1000000` measures `extrem` with a million instead of 500,000 folders; `ABLAGO_LASTTEST_JOURNAL` = a number fills the evidence journal before the run "+ Anmeldeschutz" with that many instead of 1,800 failed sign-ins; `ABLAGO_LASTTEST_SPEICHERN` = `nein` leaves out the runs with saving; `ABLAGO_LASTTEST_DAUER` changes the seconds per run (default 120).
 
 5. **Copy the result** – once the test is done, **Load test result** shows one result: at the top the short block for the device report, below it the details (the whole report with all runs) for follow-up questions. At first only the lines up to “RAM …” are visible; **Show the whole result** expands the rest. **Copy** and **Download as file** always take everything – that suits a comment on the collective issue. The button **Form “Load test result”** first copies only the short block up to and including the line with ```` ``` ```` before opening, because a field in the GitHub form holds at most 65,536 characters, and a whole run with `alle` has about 121,000. Below it the page then says “Block copied – paste it into the form”; in the form you paste it into the field **Ergebnisblock** (result block). If the result still says “bitte ergänzen” (please add) for device or storage, a sentence at the **Copy** button says so; **Go to the field** jumps to the field – you can copy anyway. Next to it are the links to the form and to the collective issue [Load test results](https://github.com/motom001/dms/issues/576). Copying also works over `http://` in the home network, where the browser otherwise blocks the clipboard. In load test mode the container's log no longer shows an error about the database without a volume, only the note “Load test: the database deliberately lives only inside the container”. How to read and report the result is described [below](#ergebnis-lesen).
 
@@ -92,7 +92,7 @@ You need **no console, no folders and no commands** – only a new container wit
 The same in one line – `--rm` deletes the container as soon as you end the test on the page:
 
 ```sh
-docker run -d --rm --name dms-lasttest -p 8099:3000 -e DMS_LASTTEST=klein ghcr.io/motom001/dms-komplett:stabil
+docker run -d --rm --name dms-lasttest -p 8099:3000 -e ABLAGO_LASTTEST=klein ghcr.io/motom001/dms-komplett:stabil
 ```
 
 Then continue with step 2. You delete the image if needed with `docker image rm ghcr.io/motom001/dms-komplett:stabil`.
@@ -102,7 +102,7 @@ Then continue with step 2. You delete the image if needed with `docker image rm 
 Without folders, everything is where Docker keeps its containers – on many NAS the system SSD or the first storage volume. If you want to measure another disk specifically (e.g. the hard disks instead of the system SSD), connect **an empty folder** on this disk to `/data` in the container – that is the only reason for a folder:
 
 ```sh
-docker run -d --rm --name dms-lasttest -p 8099:3000 -e DMS_LASTTEST=klein \
+docker run -d --rm --name dms-lasttest -p 8099:3000 -e ABLAGO_LASTTEST=klein \
   -v /volume1/dms-lasttest:/data ghcr.io/motom001/dms-komplett:stabil
 ```
 
@@ -127,7 +127,7 @@ The load test is in the image as the command `dms-lasttest`. That way you measur
       ghcr.io/motom001/dms-komplett:stabil
     ```
 
-    If you want to measure the variant with a separate database, take your template (Compose file) as a project of its own, e.g. `dms-test`, with other folders and another port – the way in the browser with `DMS_LASTTEST` also works there. Don't set it up – the load test does that.
+    If you want to measure the variant with a separate database, take your template (Compose file) as a project of its own, e.g. `dms-test`, with other folders and another port – the way in the browser with `ABLAGO_LASTTEST` also works there. Don't set it up – the load test does that.
 
 2. **Start a level** – in the test container, i.e. on the same device:
 
@@ -141,7 +141,7 @@ The load test is in the image as the command `dms-lasttest`. That way you measur
 
 4. **Clean up:** stop and delete the test container (`docker rm -f dms-test`), delete the test installation's folders.
 
-Options: `--geraet "…"` and `--speicher HDD|SSD|NVMe` enter device and storage into the result block (otherwise it says "please add"). `--dauer <seconds>` changes the measuring time of `klein` and `mittel` (default 120; in the way via the browser with the variable `DMS_LASTTEST_DAUER`). `--start`, `--schritt` and `--schritt-dauer` change the ramp of `gross` (default: 5 and 10, then from 25 in steps of 25, 120 seconds each; with `--start` it begins exactly there), `--bis <n>` limits it. `--ohne-speichern` leaves out the runs with saving. `--ohne-zusatz` leaves out the runs with packages, tables and sign-in protection, `--journal <n>` fills the evidence journal with n instead of 1,800 failed sign-ins. `--bericht <file>` saves the report.
+Options: `--geraet "…"` and `--speicher HDD|SSD|NVMe` enter device and storage into the result block (otherwise it says "please add"). `--dauer <seconds>` changes the measuring time of `klein` and `mittel` (default 120; in the way via the browser with the variable `ABLAGO_LASTTEST_DAUER`). `--start`, `--schritt` and `--schritt-dauer` change the ramp of `gross` (default: 5 and 10, then from 25 in steps of 25, 120 seconds each; with `--start` it begins exactly there), `--bis <n>` limits it. `--ohne-speichern` leaves out the runs with saving. `--ohne-zusatz` leaves out the runs with packages, tables and sign-in protection, `--journal <n>` fills the evidence journal with n instead of 1,800 failed sign-ins. `--bericht <file>` saves the report.
 
 Running the load test on another computer against the test installation also works (`--ziel http://…:8099`); then the CPU model is missing in the result, and the network is measured too.
 
@@ -177,8 +177,8 @@ services:
       db:
         condition: service_healthy
     environment:
-      DATABASE_URL: postgres://dms:lasttest@db:5432/dms
-      DMS_LASTTEST: klein
+      ABLAGO_DATABASE_URL: postgres://dms:lasttest@db:5432/dms
+      ABLAGO_LASTTEST: klein
     volumes:
       # Documents, keys, result – belongs to the database above and must stay or go together with it.
       - lasttest-data:/data

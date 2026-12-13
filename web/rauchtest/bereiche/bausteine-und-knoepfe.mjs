@@ -302,14 +302,14 @@ rauchtest(
 
 // Eingangsordner (#986): „Jetzt prüfen“ steht unten im Block „Einstellungen“; das Ergebnis erscheint direkt unter dem
 // Knopf – auch wenn die Seite dorthin gerollt ist –, nicht oben auf der Seite. Braucht einen Eingangsordner
-// (DMS_EINGANG, im Workflow ein leerer Ordner).
+// (ABLAGO_EINGANG, im Workflow ein leerer Ordner).
 rauchtest('Eingangsordner: „Jetzt prüfen“ – Ergebnis unter dem Knopf (#986)', { als: LENA }, async (s) => {
   await s.goto(BASIS + '/ablage/start');
   await verwalten(s);
   await s.goto(BASIS + '/werkbank/eingangsordner');
   const knopf = s.getByRole('button', { name: 'Jetzt prüfen' });
   await knopf.or(s.getByText('Es ist kein Eingangsordner eingebunden')).first().waitFor();
-  assert.ok(await knopf.isVisible(), 'Kein Eingangsordner eingebunden – DMS_EINGANG auf einen vorhandenen Ordner setzen');
+  assert.ok(await knopf.isVisible(), 'Kein Eingangsordner eingebunden – ABLAGO_EINGANG auf einen vorhandenen Ordner setzen');
   await knopf.scrollIntoViewIfNeeded();
   const vorher = await s.evaluate(() => scrollY);
   await knopf.click();

@@ -52,7 +52,7 @@ export async function laufe(bisher: Bisher) {
   else if (!lasttestIntern) await app.listen({ port: cfg.port, host: cfg.host, backlog: 2048 });
   // Ab jetzt läuft Ablago. Sicherheitsnetz (#877): Ein unerwarteter Fehler (etwa ein 'error'-Ereignis ohne Empfänger)
   // lässt den Prozess in ungewissem Zustand zurück – darum nicht weiterlaufen, sondern mit Zusammenhang ins Protokoll,
-  // offene Anfragen kurz zu Ende bringen und mit Code 1 beenden. Bei mehreren Prozessen (DMS_PROZESSE) startet der
+  // offene Anfragen kurz zu Ende bringen und mit Code 1 beenden. Bei mehreren Prozessen (ABLAGO_PROZESSE) startet der
   // Hauptprozess ihn neu, sonst Docker (restart: unless-stopped). Abgelehnte Promises ohne Empfänger (oben) stehen
   // weiter nur im Protokoll: Sie lassen den Prozess heil, und ein Neustart beendete auch alle anderen Anfragen.
   process.off('uncaughtException', beimStartfehler);

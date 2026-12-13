@@ -37,7 +37,7 @@ const log = protokoll.modul('system');
 export interface EinrichtungsmodusOptionen {
   geheim: string;
   code: Einrichtungscode;
-  /** Vorbelegung: Datei oder DATABASE_URL, die nicht funktioniert hat. */
+  /** Vorbelegung: Datei oder ABLAGO_DATABASE_URL, die nicht funktioniert hat. */
   vorbelegt: Anbindung | null;
   quelle: 'datei' | 'umgebung' | null;
   fehler: string | null;
@@ -158,7 +158,7 @@ const kopf = (req: { headers: Record<string, unknown> }, n: string) =>
 /** Die Schnittstelle des Assistenten: Stand, Gesundheit, Code, Datenbank prüfen, anlegen, übernehmen, Datei lesen. */
 function richteRoutenEin(app: FastifyInstance, o: EinrichtungsmodusOptionen, z: Zustand, pruefe: Pruefe, uebernehmen: Uebernehmen) {
   const anlegen = o.anlegen ?? legeDatenbankAn;
-  /** Einrichtungscode und Herkunft (#1359): ohne Code nur aus dem Heimnetz, wie beim Notfallzugang mit TRUST_PROXY. */
+  /** Einrichtungscode und Herkunft (#1359): ohne Code nur aus dem Heimnetz, wie beim Notfallzugang mit ABLAGO_TRUST_PROXY. */
   const angabe = (req: { ip: string; socket?: { remoteAddress?: string }; headers: Record<string, unknown> }): EinrichtungsAngabe => ({
     ...(kopf(req, 'x-einrichtungscode') !== undefined ? { code: kopf(req, 'x-einrichtungscode') } : {}),
     heimnetz: istHeimnetz({ ip: req.ip, peer: req.socket?.remoteAddress, kopf: (n) => kopf(req, n) }, o.proxy),
@@ -247,7 +247,7 @@ function wiederholeVorhandene(o: EinrichtungsmodusOptionen, z: Zustand, pruefe: 
           if (!p.ok || z.beendet) return;
           clearInterval(zeitgeber);
           log.info('Datenbank jetzt erreichbar');
-          await uebernehmen(kandidat, o.quelle === 'umgebung' ? 'aus DATABASE_URL' : 'wieder erreichbar');
+          await uebernehmen(kandidat, o.quelle === 'umgebung' ? 'aus ABLAGO_DATABASE_URL' : 'wieder erreichbar');
         })
         .catch(() => {});
     }, o.wiederholenMs);

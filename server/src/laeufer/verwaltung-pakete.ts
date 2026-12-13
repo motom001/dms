@@ -134,7 +134,7 @@ export abstract class PaketlaeuferPakete extends PaketlaeuferZustellen {
     // Im Betrieb mit dem Berechtigungsmodell von Node: nur Lesen im Programmordner, Worker erlaubt, sonst nichts
     // (kein Schreiben, keine Kindprozesse, kein Zugriff auf Schlüssel und Daten des DMS).
     // Gebaut liegen prozess.mjs und arbeiter.mjs neben index.js in dist/ (siehe „build“ in package.json); nur diesen Ordner lesen.
-    const rechte = ts || process.env.DMS_LAEUFER_OHNE_BERECHTIGUNGEN === '1' ? [] : laeuferRechte(dirname(hier));
+    const rechte = ts || process.env.ABLAGO_LAEUFER_OHNE_BERECHTIGUNGEN === '1' ? [] : laeuferRechte(dirname(hier));
     const kind = fork(pfad, [], {
       serialization: 'advanced',
       execArgv: [...ladeArgumente(process.execArgv), ...rechte],

@@ -111,7 +111,7 @@ describe('Einrichtungsmodus (#1278, Schritt 6b-1)', async () => {
     );
   }
 
-  // Vorhandene Anbindung aus DATABASE_URL: im Hintergrund weiter versuchen, bis die Datenbank antwortet.
+  // Vorhandene Anbindung aus ABLAGO_DATABASE_URL: im Hintergrund weiter versuchen, bis die Datenbank antwortet.
   {
     const o = await ordner();
     const p = port();

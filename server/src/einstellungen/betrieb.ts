@@ -366,49 +366,6 @@ export class Betrieb {
     return this.hilfeOnline;
   }
 
-  /**
-   * Einmalige Übernahme der früheren Umgebungsvariablen (SMTP_*, APP_URL), damit der Versand
-   * nach dem Update nicht ausfällt. Übernommen wird nur, was noch nicht gespeichert ist.
-   */
-  async uebernimmAlteVariablen(env: Record<string, string | undefined>) {
-    const sys = protokoll.modul('system');
-    const alte = ['SMTP_HOST', 'SMTP_PORT', 'SMTP_USER', 'SMTP_PASS', 'SMTP_FROM', 'SMTP_SECURE', 'APP_URL'].filter((k) => env[k]);
-    if (!alte.length) return;
-    if (env.SMTP_HOST && (await this.speicher.lies('mail')) == null) {
-      const port = env.SMTP_PORT ? Number(env.SMTP_PORT) : 587;
-      const ssl = env.SMTP_SECURE ? env.SMTP_SECURE === 'true' : port === 465;
-      this.mail = bereinige(
-        {
-          aktiv: true,
-          host: env.SMTP_HOST,
-          port,
-          verbindung: ssl ? 'ssl' : 'starttls',
-          benutzer: env.SMTP_USER ?? '',
-          passwort: env.SMTP_PASS ?? '',
-          absender: env.SMTP_FROM ?? '',
-          // Ohne Schlüssel bleibt es vorerst im Klartext und wird verschlüsselt, sobald es einen gibt.
-        },
-        LEER,
-        (k) => (this.tresor?.bereit ? this.tresor.verschluessele(k) : k),
-      );
-      await this.speicher.schreibe('mail', this.mail);
-      this.baueMailer();
-      sys.info('E-Mail-Einstellungen aus den Umgebungsvariablen übernommen', { server: this.mail.host });
-    }
-    if (env.APP_URL && (await this.speicher.lies('adresse')) == null) {
-      try {
-        this.adresse = pruefeAdresse(env.APP_URL);
-        await this.speicher.schreibe('adresse', this.adresse);
-        sys.info('Adresse von Ablago aus APP_URL übernommen', { adresse: this.adresse });
-      } catch {
-        sys.warn('APP_URL ist keine gültige Adresse und wurde nicht übernommen', { APP_URL: env.APP_URL });
-      }
-    }
-    sys.warn(
-      `Diese Umgebungsvariablen werden nicht mehr verwendet und können entfernt werden: ${alte.join(', ')}. E-Mail und Adresse stehen jetzt in der Werkbank.`,
-    );
-  }
-
   private baueMailer() {
     if (!this.mail.aktiv || !this.mail.host) {
       this.aktuellerMailer = null;
@@ -462,7 +419,7 @@ export class Betrieb {
 
   /**
    * Adresse für Links in E-Mails: gepflegt oder – solange nicht gepflegt – die Adresse der
-   * aktuellen Anfrage (hinter einem Proxy über X-Forwarded-*, siehe TRUST_PROXY).
+   * aktuellen Anfrage (hinter einem Proxy über X-Forwarded-*, siehe ABLAGO_TRUST_PROXY).
    */
   /** Nur die gepflegte Adresse (leer = keine) – für Entscheidungen, die nie an der Adresse der Anfrage hängen dürfen (#811). */
   gepflegteAdresse(): string {

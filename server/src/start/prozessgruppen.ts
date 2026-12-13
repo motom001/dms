@@ -22,7 +22,7 @@ export function bedieneProzessgruppen(bisher: Bisher) {
   if (lasttestSeite || lasttestIntern) setzeLasttestModus(true);
   // CPU und Speicher je Prozessgruppe (#895): nur im Leiter, nur wenn jemand fragt (der Lasttest alle 2 Sekunden).
   if (leiter) {
-    const gruppen = new Prozessgruppen({ postgresImContainer: env.DMS_VARIANTE === 'komplett' });
+    const gruppen = new Prozessgruppen({ postgresImContainer: env.ABLAGO_VARIANTE === 'komplett' });
     verbund.bediene('prozessgruppen.stand', () =>
       gruppen.stand({
         ablago: [
