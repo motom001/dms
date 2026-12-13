@@ -35,7 +35,54 @@ concurrency:
   group: release-${{ inputs.tag || github.event.release.tag_name || github.ref_name }}
 
 jobs:
+  # Tag über die App „Ablago Version“ (Umgebung „versionieren“, nur von main): Legt ein Release mit dem Token des
+  # Laufs einen neuen Tag an, verlangt GitHub das Recht „workflows“, sobald sich die Workflow-Dateien am Ziel-Commit
+  # von main unterscheiden – etwa wenn während des Releases ein Pull Request einen Workflow ändert (0.353.0 scheiterte
+  # so mit „HTTP 403: Resource not accessible by integration“). Dieses Recht bekommt das Token des Laufs nie, die App
+  # schon (Contents und Workflows: Read and write). Gibt es den Tag schon, muss er auf den Ziel-Commit zeigen.
+  tag:
+    if: inputs.tag != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: versionieren
+    permissions: {}
+    steps:
+      - name: Token der App „Ablago Version“
+        id: app
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          app-id: ${{ vars.VERSION_APP_ID }}
+          private-key: ${{ secrets.VERSION_APP_SCHLUESSEL }}
+          owner: ${{ github.repository_owner }}
+          repositories: ${{ github.event.repository.name }}
+          permission-contents: write
+          permission-workflows: write
+      - name: Tag anlegen
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+          TAG: ${{ inputs.tag }}
+          ZIEL: ${{ inputs.ziel }}
+        run: |
+          commit=$(gh api "repos/$GITHUB_REPOSITORY/commits/$ZIEL" -q .sha)
+          # Auch ein annotierter Tag löst so auf seinen Commit auf.
+          if da=$(gh api "repos/$GITHUB_REPOSITORY/commits/refs/tags/$TAG" -q .sha 2>/dev/null); then
+            if [ "$da" != "$commit" ]; then
+              echo "::error title=Tag::$TAG zeigt auf $da, nicht auf $commit"
+              exit 1
+            fi
+            echo "$TAG gibt es schon (auf $commit)."
+          else
+            gh api -X POST "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/$TAG" -f sha="$commit" >/dev/null
+            echo "$TAG auf $commit angelegt."
+          fi
+
   release:
+    needs: tag
+    # Ohne Aufruf (Tag von Hand, Release von Hand) fällt „tag“ weg. Den Push des Tags, den „tag“ anlegt, erledigt der
+    # aufrufende Lauf schon selbst – der zweite Lauf auf den Tag bleibt leer.
+    if: >-
+      always() && (needs.tag.result == 'success' || needs.tag.result == 'skipped') &&
+      !(github.event_name == 'push' && github.ref_type == 'tag' && github.actor == 'ablago-version[bot]')
     permissions:
       contents: write
       # Herkunftsnachweis der Anhänge „Bestandteile und Lizenzen“ (#1405)

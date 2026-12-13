@@ -41,6 +41,8 @@ permissions:
 jobs:
   veroeffentlichen:
     runs-on: ubuntu-latest
+    # Der Schlüssel der App „Ablago Version“ liegt nur in der Umgebung „versionieren“ (nur von main aus nutzbar).
+    environment: versionieren
     timeout-minutes: 15
     # Nie zwei Läufe gleichzeitig auf demselben Lager (aktuell und stabil können kurz hintereinander kommen).
     concurrency:
