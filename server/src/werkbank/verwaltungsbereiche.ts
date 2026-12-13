@@ -152,6 +152,8 @@ const REGELN: Regel[] = [
 
   // Einstellungen
   R('*', '/api/werkbank/betrieb*', 'betrieb'),
+  // Zugriffsstufe am PC (#1960): steht auf der Seite Betrieb, ändern darf sie nur, wer alles verwaltet.
+  R('PUT', '/api/werkbank/pc/zugriff', 'betrieb'),
   R('*', '/api/werkbank/region', 'region'),
   R('*', '/api/werkbank/sprachen', 'sprachen'),
   R('*', '/api/werkbank/uebersetzen', 'sprachen'),

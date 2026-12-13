@@ -60,9 +60,19 @@ function lauf(befehl: string, args: string[], env: NodeJS.ProcessEnv = process.e
     k.stdout.on('data', (d: Buffer) => (aus += d.toString()));
     k.stderr.on('data', (d: Buffer) => (aus += d.toString()));
     k.on('error', nein);
-    k.on('close', (code) =>
-      code === 0 ? ok(aus) : nein(new Error(`${befehl} ${args[0] ?? ''} endete mit ${code}: ${aus.trim().slice(-2000)}`)),
-    );
+    let fertig = false;
+    const ende = (code: number | null) => {
+      if (fertig) return;
+      fertig = true;
+      k.stdout.destroy();
+      k.stderr.destroy();
+      if (code === 0) ok(aus);
+      else nein(new Error(`${befehl} ${args[0] ?? ''} endete mit ${code}: ${aus.trim().slice(-2000)}`));
+    };
+    k.on('close', ende);
+    // Unter Windows erbt das von `pg_ctl start` gestartete PostgreSQL die Ausgabe-Rohre; „close“ käme dann erst, wenn
+    // PostgreSQL endet. Nach dem Ende des Prozesses selbst daher nur kurz auf restliche Ausgabe warten.
+    k.on('exit', (code) => setTimeout(() => ende(code), 300).unref());
   });
 }
 
