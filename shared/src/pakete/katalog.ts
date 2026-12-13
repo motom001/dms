@@ -163,6 +163,43 @@ export interface KatalogPaket {
   herausgeber?: string;
   /** Ersetzte Ids dieses Pakets (#1084, Manifest `ersetzt`), z. B. texterkennung_fra für texterkennung.fra. */
   ersetzt?: string[];
+  /** Plaketten aus der Katalog-CI (dms-registry #24): gepflegt, passt zur neuesten Ablago-Version, Tests; fehlt in älteren Katalogen. */
+  plaketten?: KatalogPlaketten;
+}
+
+/**
+ * Plaketten eines Pakets (dms-registry #24, Stufe 1): objektive Merkmale, die die Katalog-CI täglich einträgt – ohne
+ * Telemetrie, ohne Eingabe von Nutzern. `pflege`: vom Ablago-Projekt gepflegt, von der Community oder verwaist
+ * (REGELN.md der Registry: drei Monate ohne Antwort des Pflegers). `ablago`: neueste veröffentlichte Ablago-Version beim
+ * Bau des Katalogs; `passt`: der `dms`-Bereich der aktuellen Paketversion schließt sie ein. `tests`: Ergebnis der
+ * Installer-Prüfung (`pakete-pruefen`) der aktuellen Version mit dieser Ablago-Version, `geprueft`: wann.
+ */
+export interface KatalogPlaketten {
+  pflege?: 'offiziell' | 'community' | 'verwaist';
+  verwaistSeit?: string;
+  ablago?: string;
+  passt?: boolean;
+  tests?: 'gruen' | 'rot';
+  geprueft?: string;
+}
+
+/** Liest `plaketten` eines Katalogpakets; Ungültiges zählt nicht (das Paket bleibt sichtbar, nur ohne diese Plakette). */
+export function liesKatalogPlaketten(v: unknown): KatalogPlaketten | undefined {
+  if (!v || typeof v !== 'object' || Array.isArray(v)) return undefined;
+  const o = v as Record<string, unknown>;
+  const r: KatalogPlaketten = {};
+  if (o.pflege === 'offiziell' || o.pflege === 'community' || o.pflege === 'verwaist') r.pflege = o.pflege;
+  if (r.pflege === 'verwaist' && typeof o.verwaistSeit === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(o.verwaistSeit))
+    r.verwaistSeit = o.verwaistSeit;
+  if (typeof o.ablago === 'string' && VERSION.test(o.ablago)) {
+    r.ablago = o.ablago;
+    if (typeof o.passt === 'boolean') r.passt = o.passt;
+    if (o.tests === 'gruen' || o.tests === 'rot') {
+      r.tests = o.tests;
+      if (typeof o.geprueft === 'string' && !Number.isNaN(Date.parse(o.geprueft))) r.geprueft = o.geprueft;
+    }
+  }
+  return Object.keys(r).length ? r : undefined;
 }
 /**
  * empfohlen (#1048): „Für den Anfang“ – Paket-Ids in dieser Reihenfolge (Liste im Katalog, dms-registry

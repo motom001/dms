@@ -99,6 +99,17 @@ Under **Workbench → Packages**, above the list **Available**, is the link **Vi
 - If the official catalogue can't be reached right now (after **Fetch catalogue**), instead of the link there is a notice about [packages without internet](#pakete-ohne-internet-installieren).
 - Further catalogues from [expert mode](#expertenmodus-weitere-kataloge-und-hochladen) have no known website; the link only exists for the official catalogue.
 
+### Badges: maintained, compatible, tested { #plaketten }
+
+On a package's page you find the row **Checks**. The catalogue fills in these badges itself every day. Nobody rates anything here, and Ablago reports nothing to the catalogue for it.
+
+- **Maintained by the Ablago project** or **maintained by the community:** who looks after the package.
+- **Orphaned:** the maintainer has not responded for three months. The package gets no fixes for now. Someone else can take it over.
+- **Works with Ablago …:** the package works with the newest Ablago version. Whether it works with **your** Ablago is shown under **Required Ablago version**.
+- **Tests passed** or **Tests failed:** the catalogue installed the package as a test with the newest Ablago version – with the date.
+
+The **Available** list only shows the warnings: **Orphaned** and **Tests failed**.
+
 ## Origin: signed or not { #herkunft-signiert-oder-nicht }
 
 The Ablago project **signs** the official catalogue. Because the catalogue contains every package's checksum, a single signature proves that all packages in it come from the Ablago project. The **preview** therefore shows a line **Origin** before every installation:
