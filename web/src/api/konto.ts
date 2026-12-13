@@ -107,6 +107,8 @@ export interface KontoStatus {
   passkey?: { moeglich: boolean; aktiv?: boolean; fehlt?: boolean; ausstehend?: boolean } | null;
   /** Anmeldung über einen Anbieter (#241), nur ohne Anmeldung. */
   anbieter?: { knopf: string; lokalNurAdmins: boolean } | null;
+  /** Ablago als Programm auf dem PC (#1960): Zugriffsstufe 1 nur mein Windows-Benutzer, 2 alle Benutzer, 3 Netzwerk. */
+  pc?: { stufe: 1 | 2 | 3 } | null;
   /** Gibt es einen Schlüssel, um Passwörter zu speichern (#39, #46)? */
   passwoerterMoeglich?: boolean;
   /** Zeitzone der Region (#726), z. B. Europe/Berlin. */
@@ -353,6 +355,9 @@ export const kontoApi = {
   einrichten: (d: { mandant?: string; email: string; name: string; passwort: string; sprache?: string }) =>
     anfrage<{ benutzer: Benutzer }>('POST', '/api/konto/einrichten', d),
   /** Mit Zwei-Faktor (#242) kommt statt des Benutzers eine Kennung für den zweiten Schritt. */
+  /** Am PC (#1960): Einmal-Link vom Ablago-Symbol einlösen; Zugriffsstufe ändern (Ablago startet danach neu). */
+  anmeldenAmPc: (wert: string) => anfrage<{ benutzer: Benutzer }>('POST', '/api/pc/anmelden', { wert }),
+  pcZugriff: (stufe: 1 | 2 | 3) => anfrage<{ stufe: number; neustart: boolean }>('PUT', '/api/werkbank/pc/zugriff', { stufe }),
   anmelden: (d: { email: string; passwort: string }) =>
     anfrage<{ benutzer?: Benutzer; zweiterSchritt?: string; wege?: ZweiteWege }>('POST', '/api/konto/anmelden', d),
   anmeldenCode: (kennung: string, code: string) =>

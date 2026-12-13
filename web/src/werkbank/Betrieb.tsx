@@ -7,6 +7,7 @@ import { Speicherleiste, useEntwurf } from '../Speicherleiste';
 import { t, tn } from '../sprache';
 import { abfangen, Feld, Knopf, Schalter } from '../bausteine';
 import { Kopf } from './Kopf';
+import { PcZugriff } from './PcZugriff';
 
 /**
  * E-Mail-Versand und Adresse des DMS (#37) – früher Umgebungsvariablen (SMTP_*, APP_URL),
@@ -28,6 +29,8 @@ export function BetriebPanel({ b }: { b: BetriebZustand }) {
       <Kopf titel={t('werkbank.betrieb.e-mail-und-adresse')} ueber={t('werkbank.betrieb.werkbank')} hilfe="werkbank.betrieb">
         <p className="leise">{t('werkbank.betrieb.wie-ablago-e-mails')}</p>
       </Kopf>
+      {/* Am PC (#1960): wer Ablago auf diesem PC erreicht – nur, wenn Ablago als Programm auf dem PC läuft. */}
+      <PcZugriff />
       <Adresse b={b} />
       {/* #813: Adresse und Passwort genügen; Vorschläge, Server finden, Erweitert, OAuth. */}
       <MailVersand key={JSON.stringify(b.stand.mail)} b={b} />

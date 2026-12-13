@@ -399,5 +399,16 @@
   "anmeldeschutz.passkey.ohne-adresse": "Die Passkey-Pflicht ist an, aber Ablago hat keine gepflegte Adresse mit https:// mehr. Die Pflicht gilt trotzdem weiter: Wer betroffen ist, kommt nur noch in Mein Konto. Trag die Adresse wieder ein oder schalte die Pflicht aus.",
   "anmeldeschutz.passkey.zur-adresse": "Zur Adresse von Ablago",
   "anmeldeschutz.passkey.gilt-fuer": "Die Pflicht gilt für Passkeys unter {adresse}. Über andere Adressen (z. B. die IP-Adresse) kommt niemand ohne diesen Passkey hinein.",
-  "betrieb.passkey-pflicht": "Passkeys sind vorgeschrieben (Anmeldeschutz). Ohne Adresse mit https:// gilt die Pflicht weiter, lässt sich aber nicht mehr erfüllen: Betroffene kommen dann nur noch in Mein Konto."
+  "betrieb.passkey-pflicht": "Passkeys sind vorgeschrieben (Anmeldeschutz). Ohne Adresse mit https:// gilt die Pflicht weiter, lässt sich aber nicht mehr erfüllen: Betroffene kommen dann nur noch in Mein Konto.",
+  "betrieb.zugriff.titel": "Zugriff auf diesem PC",
+  "betrieb.zugriff.frage": "Wer darf Ablago öffnen?",
+  "betrieb.zugriff.stufe-1": "Nur mein Windows-Benutzer",
+  "betrieb.zugriff.stufe-1-text": "Geöffnet wird über das Ablago-Symbol in der Taskleiste, ganz ohne Passwort. Andere Benutzer dieses PCs kommen nicht hinein.",
+  "betrieb.zugriff.stufe-2": "Alle Benutzer dieses PCs",
+  "betrieb.zugriff.stufe-2-text": "Jeder Windows-Benutzer dieses PCs kann Ablago im Browser öffnen und meldet sich mit seinem Ablago-Passwort an.",
+  "betrieb.zugriff.stufe-3": "Offen im Netzwerk",
+  "betrieb.zugriff.stufe-3-text": "Auch Handys und andere Rechner im Heimnetz erreichen Ablago, über die Adresse dieses PCs. Anmelden mit Passwort.",
+  "betrieb.zugriff.vorgabe": "(Vorgabe)",
+  "betrieb.zugriff.speichern": "Zugriff ändern",
+  "betrieb.zugriff.neustart": "Ablago startet mit dem neuen Zugriff neu – einen Moment …"
 }

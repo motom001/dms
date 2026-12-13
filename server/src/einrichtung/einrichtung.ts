@@ -49,7 +49,7 @@ export interface EinrichtungStand {
 }
 
 export interface EinrichtungDeps {
-  konten: Pick<Konten, 'einrichten' | 'einrichtungNoetig'>;
+  konten: Pick<Konten, 'einrichten' | 'einrichtungNoetig' | 'einrichtenAmPc'>;
   code: Einrichtungscode | null;
   einstellungen: Einstellungen;
   /** Name des Mandanten setzen (Tabelle haushalte) und lesen. */
@@ -211,6 +211,25 @@ export class Einrichtung {
     if (!mandant) throw new Fachfehler(422, t('meldungen.einrichtung.bitte-einen-namen-angeben'));
     if (mandant.length > MANDANT_MAX) throw new Fachfehler(422, t('meldungen.einrichtung.der-name-darf-hoechstens', { MANDANT_MAX }));
     const r = await this.d.konten.einrichten(e, info);
+    await this.richteAblageEin(mandant);
+    await this.d.code?.entfernen();
+    log.info('Einrichtung: Ablage und eigenes Konto mit „Gesamte Verwaltung“ angelegt', { mandant, email: r.benutzer.email });
+    return r;
+  }
+
+  /**
+   * Ablago am PC (#1960): beim ersten Start ohne Assistent-Schritt „Dein Konto“ – Ablage „Meine Ablage“ und Konto „Ich“
+   * ohne Passwort. Die übrigen Schritte (Schlüssel, Pakete …) zeigt der Assistent danach wie sonst.
+   */
+  async einrichtenAmPc(mandant: string, name: string) {
+    const benutzer = await this.d.konten.einrichtenAmPc(name);
+    await this.richteAblageEin(mandant);
+    log.info('Einrichtung am PC: Ablage und Konto mit „Gesamte Verwaltung“ angelegt', { mandant, konto: benutzer.name });
+    return benutzer;
+  }
+
+  /** Was nach dem ersten Konto zu jeder neuen Ablage gehört: Name, Schriftzug, Stand des Assistenten und Vorgaben. */
+  private async richteAblageEin(mandant: string) {
     await this.d.mandant.umbenennen(mandant);
     try {
       await this.d.schriftzug?.(mandant);
@@ -235,9 +254,6 @@ export class Einrichtung {
     // Post automatisch zuordnen (#1639): Auch hier entscheidet „Was Ablago darf“ für alle Mappentypen; am Mappentyp
     // nur die Ausnahme „Hier nie automatisch zuordnen“.
     await this.d.einstellungen.schreibe(ZUORDNEN_EINSTELLUNG, ZUORDNEN_ALLE);
-    await this.d.code?.entfernen();
-    log.info('Einrichtung: Ablage und eigenes Konto mit „Gesamte Verwaltung“ angelegt', { mandant, email: r.benutzer.email });
-    return r;
   }
 
   async stand(): Promise<EinrichtungStand> {

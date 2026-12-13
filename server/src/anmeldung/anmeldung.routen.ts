@@ -89,6 +89,8 @@ function kontoStatusRouten(k: RoutenKontext): Route[] {
             : null,
           mail: konten.mailAktiv,
           benutzer: a.benutzer ?? null,
+          // Am PC (#1960): In Stufe 1 meldet man sich nur über das Ablago-Symbol an – die Anmeldeseite sagt das.
+          pc: x.pc ? { stufe: x.pc.stufe } : null,
           // Anmeldung über einen Anbieter (#241): Knopf auf der Anmeldeseite.
           anbieter:
             !a.benutzer && x.oidc

@@ -109,5 +109,10 @@
   "passkey.pflicht.titel": "Add a passkey",
   "passkey.pflicht.text": "A passkey is required for your role. From now on you sign in with your fingerprint, face or your device's PIN. It takes a minute.",
   "passkey.pflicht.frage": "Turn off the passkey requirement for everyone who may administer?",
-  "passkey.pflicht.frage.text": "Anyone who may administer then signs in without a passkey again. Nobody else is affected. You can add a passkey later under My account → Security."
+  "passkey.pflicht.frage.text": "Anyone who may administer then signs in without a passkey again. Nobody else is affected. You can add a passkey later under My account → Security.",
+  "pc.titel": "Open Ablago",
+  "pc.text": "On this PC, you open Ablago via the Ablago icon in the taskbar (bottom right, next to the clock): right-click and “Open”. You don’t need a password for that.",
+  "pc.melde-an": "Signing in …",
+  "pc.fehler.titel": "That didn’t work",
+  "pc.fehler.verbindung": "Ablago is not responding right now. Is it still running?"
 }

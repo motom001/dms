@@ -2,7 +2,7 @@
  * Einrichten und Anmelden (#1278, Teil von `Konten`): Passwort, Anbieter (#241), zweiter Schritt mit Code (#242) und
  * neue Sitzung.
  */
-import { randomUUID } from 'node:crypto';
+import { randomBytes, randomUUID } from 'node:crypto';
 import { KontenBasis } from './basis';
 import {
   type Geraet,
@@ -57,6 +57,32 @@ export abstract class KontenAnmeldung extends KontenBasis {
     });
     log.warn('Verwaltungsmodus begonnen', { person: benutzer.email, imVerwaltungsmodus: true, anmeldung: 'Einrichtung' });
     return { benutzer, schluessel };
+  }
+
+  /**
+   * Ablago am PC (#1960): Beim ersten Start legt Ablago selbst das Konto „Ich“ mit „Gesamte Verwaltung“ an – ohne
+   * Passwort und ohne echte E-Mail-Adresse (die Endung `.invalid` gibt es nie). Angemeldet wird mit dem Einmal-Link des
+   * Starters (anmeldenAmPc); ein Passwort braucht es erst für die Zugriffsstufen 2 und 3.
+   */
+  async einrichtenAmPc(name: string) {
+    if (!(await this.einrichtungNoetig())) throw new Fachfehler(409, t('meldungen.konten.die-einrichtung-ist-bereits'));
+    const benutzer = await this.repo.legeBenutzerAn({
+      id: randomUUID(),
+      email: `konto-${randomBytes(6).toString('hex')}@konto.invalid`,
+      name,
+      verwaltung: [GESAMT],
+      passwortHash: null,
+    });
+    await this.spiegle(benutzer, benutzer.id);
+    return benutzer;
+  }
+
+  /** Anmeldung am PC (#1960) mit dem Einmal-Link des Starters: ohne Passwort, ohne zweiten Schritt, nur aktive Konten. */
+  async anmeldenAmPc(benutzerId: string, info: Geraet = OHNE_GERAET) {
+    const benutzer = await this.repo.holeBenutzer(benutzerId);
+    if (!benutzer?.aktiv) throw new Fachfehler(409, t('meldungen.pc.kein-konto'));
+    await this.repo.notiereAnmeldung(benutzer.id);
+    return { benutzer, schluessel: await this.neueSitzung(benutzer.id, { ...info, voll: true }) };
   }
 
   async anmelden(e: { email?: unknown; passwort?: unknown }, ip: string, geraet = '') {

@@ -24,3 +24,5 @@ rauchtest-fehler/
 rauchtest-muster/
 server/lcov.info
 deploy/windows/*.exe
+/Ablago.exe
+/node/

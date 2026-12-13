@@ -109,5 +109,10 @@
   "passkey.pflicht.titel": "Passkey hinzufügen",
   "passkey.pflicht.text": "Für deine Rolle ist ein Passkey vorgeschrieben. Damit meldest du dich künftig mit Fingerabdruck, Gesicht oder der PIN deines Geräts an. Es dauert eine Minute.",
   "passkey.pflicht.frage": "Passkey-Pflicht für alle ausschalten, die verwalten dürfen?",
-  "passkey.pflicht.frage.text": "Wer verwalten darf, meldet sich dann wieder ohne Passkey an. Alle anderen betrifft das nicht. Du kannst später unter Mein Konto → Sicherheit einen Passkey hinzufügen."
+  "passkey.pflicht.frage.text": "Wer verwalten darf, meldet sich dann wieder ohne Passkey an. Alle anderen betrifft das nicht. Du kannst später unter Mein Konto → Sicherheit einen Passkey hinzufügen.",
+  "pc.titel": "Ablago öffnen",
+  "pc.text": "Auf diesem PC öffnest du Ablago über das Ablago-Symbol in der Taskleiste (unten rechts neben der Uhr): Rechtsklick und „Öffnen“. Ein Passwort brauchst du dafür nicht.",
+  "pc.melde-an": "Melde an …",
+  "pc.fehler.titel": "Das hat nicht geklappt",
+  "pc.fehler.verbindung": "Ablago antwortet gerade nicht. Ist es noch gestartet?"
 }

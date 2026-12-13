@@ -8,6 +8,7 @@ import { starteErreichbarkeit } from './erreichbar';
 import { Rueckfragen } from './bausteine';
 import { Abrufseite } from './abruf';
 import { Notfallseite } from './notfall';
+import { PcAnmeldung } from './pc';
 import { Fehlergrenze } from './Fehlergrenze';
 
 /**
@@ -27,6 +28,15 @@ export function zeige() {
       <StrictMode>
         <Fehlergrenze>
           <Abrufseite />
+        </Fehlergrenze>
+      </StrictMode>,
+    );
+  } else if (location.pathname === '/pc/anmelden') {
+    // Am PC (#1960): Einmal-Link vom Ablago-Symbol einlösen, dann zur Startseite.
+    wurzel.render(
+      <StrictMode>
+        <Fehlergrenze>
+          <PcAnmeldung />
         </Fehlergrenze>
       </StrictMode>,
     );
