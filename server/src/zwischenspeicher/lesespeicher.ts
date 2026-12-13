@@ -28,6 +28,7 @@ export const IN_ANFRAGE_MS = 10_000;
  */
 export const GEMERKTE_EINSTELLUNGEN: ReadonlySet<string> = new Set([
   'zweifaktor_pflicht',
+  'anmeldung_schutzart',
   'zweifaktor_pflicht_seit',
   'passkey_pflicht',
   'passkey_pflicht_seit',

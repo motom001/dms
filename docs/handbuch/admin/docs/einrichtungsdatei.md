@@ -88,6 +88,10 @@ optionales:
 - `darf` legt fest, [was Ablago darf](was-ablago-darf.md): `pakete` (`keine`, `vorlagen`, `lokal`, `netz`) und `selbst` (`nichts`, `vorschlag`, `alles`). Fehlt etwas, gilt die Vorgabe `lokal` und `vorschlag`. Mit `hoechstens` legt ein Anbieter Höchstwerte fest: Höhere Antworten lassen sich danach in Ablago nicht wählen, und der Server lehnt sie ab. Höchstwerte gibt es nur aus der Datei, nicht in der Werkbank.
 - Automatisierungen eines Pakets stehen als Schlüssel mit `true` (eingeschaltet) oder `false` (aus); fehlt eine, ist sie wie im Assistenten eingeschaltet.
 
+## Anmeldung nur mit Passwort { #schutzart }
+
+Mit `schutzart: passwort` unter `konto` richtet Ablago die Anmeldung [nur mit Passwort](anmeldeschutz.md#schutzart) ein. Die E-Mail-Adresse ist dann freiwillig, `hinweis` setzt den Kennworthinweis (er darf das Passwort nicht enthalten). Fehlt `schutzart` oder steht dort `voll`, meldet man sich mit E-Mail-Adresse und Passwort an, und `email` ist Pflicht.
+
 ## Verweise statt Passwörter
 
 Statt eines Passworts darf ein **Verweis auf eine Umgebungsvariable** stehen, etwa `passwort: ${DMS_KONTO_PASSWORT}`. Er ist für eine spätere Einrichtung ganz ohne Oberfläche gedacht. Der Assistent im Browser wertet ihn nicht aus und fragt das Passwort trotzdem ab; beim Speichern bleibt der Verweis erhalten.

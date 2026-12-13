@@ -90,6 +90,10 @@ optionales:
 - **Older files** don't know `nutzung` yet and set the attribute with `optionales: beruflich: true`. Ablago still reads this; the wizard then suggests "Both" in the "Use" step. If both are in the file, they must match.
 - A package's automations are keys with `true` (switched on) or `false` (off); if one is missing, it is switched on as in the wizard.
 
+## Sign-in with a password only { #schutzart }
+
+With `schutzart: passwort` under `konto`, Ablago sets up sign-in [with a password only](anmeldeschutz.md#schutzart). The email address is then optional, and `hinweis` sets the password hint (it must not contain the password). If `schutzart` is missing or set to `voll`, you sign in with email address and password, and `email` is required.
+
 ## References instead of passwords {#verweise-statt-passworter}
 
 Instead of a password, a **reference to an environment variable** may be given, such as `passwort: ${DMS_KONTO_PASSWORT}`. It is intended for a later setup entirely without an interface. The wizard in the browser doesn't evaluate it and asks for the password anyway; when saving, the reference is kept.

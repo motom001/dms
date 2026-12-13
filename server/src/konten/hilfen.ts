@@ -9,6 +9,8 @@ import type { Schutzpruefung, SitzungsInfo } from './konto-repo';
 import { t } from '../sprache/sprache';
 import { heuteIn } from '../../../shared/src/sichten';
 import { Fachfehler } from '../grundlagen/fehler';
+import { randomBytes } from 'node:crypto';
+import { HINWEIS_MAX, hinweisVerraetPasswort, OHNE_EMAIL_ENDUNG } from '../../../shared/src/schutzart';
 
 export const log = protokoll.modul('konto');
 
@@ -44,6 +46,32 @@ export function pruefeEmail(v: unknown): string {
   if (!istEmail(e)) throw new Fachfehler(422, t('anmeldung.fehler.email'));
   return e;
 }
+
+/** Schutzart der Anmeldung (#1963) in den Einstellungen der Installation. */
+export const SCHUTZART_SCHLUESSEL = 'anmeldung_schutzart';
+/**
+ * Kennworthinweis (#1963) in den Konto-Einstellungen. Der Präfix „hinweis:“ hält ihn aus `setzeEinstellung` heraus: Nur
+ * Ablago schreibt ihn, nach der Prüfung, dass er das Passwort nicht verrät.
+ */
+export const KENNWORTHINWEIS = 'hinweis:kennwort';
+
+/** Kennworthinweis prüfen (#1963): kurz, und er darf das Passwort nicht enthalten. Leer = kein Hinweis. */
+export function pruefeHinweis(v: unknown, passwort: string): string {
+  const h = text(v).replace(/\s+/g, ' ');
+  if (!h) return '';
+  if (h.length > HINWEIS_MAX) throw new Fachfehler(422, t('anmeldung.hinweis.fehler.lang', { anzahl: HINWEIS_MAX }));
+  if (hinweisVerraetPasswort(h, passwort)) throw new Fachfehler(422, t('anmeldung.hinweis.fehler.verraet'));
+  return h;
+}
+
+/** Adresse für ein Konto ohne E-Mail-Adresse (#1963): nie zustellbar, nie angezeigt. */
+export const ohneEmailAdresse = () => `konto-${randomBytes(6).toString('hex')}${OHNE_EMAIL_ENDUNG}`;
+
+/**
+ * Zählt für „genau ein Konto“ (#1964)? Aktive Personen, auch eine offene Einladung und ein Konto aus dem Notfallzugang –
+ * keine Dienst- und Systemkonten.
+ */
+export const zaehltAlsKonto = (b: Benutzer) => istPerson(b) && b.aktiv;
 
 /** Gerät und Adresse, von denen eine Anmeldung kommt. */
 export type Geraet = Pick<SitzungsInfo, 'geraet' | 'ip'>;

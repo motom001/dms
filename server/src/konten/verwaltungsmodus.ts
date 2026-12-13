@@ -12,6 +12,7 @@ import { MINUTE, tagVon, log, type Bestaetigung, BERUEHREN_MS } from './hilfen';
 import { hasheSchluessel } from '../anmeldung/passwort';
 import { Fachfehler } from '../grundlagen/fehler';
 import { t } from '../sprache/sprache';
+import { istLeicht } from '../../../shared/src/schutzart';
 
 /** Verwaltungsmodus, Abmelden und Nachschlagen von Konten. */
 export abstract class KontenVerwaltungsmodus extends KontenPasskeys {
@@ -35,14 +36,20 @@ export abstract class KontenVerwaltungsmodus extends KontenPasskeys {
     return !!s?.verwaltungBestaetigt && !s.vertretungId && tagVon(s.verwaltungBestaetigt) === tagVon(jetzt);
   }
 
-  /** Frische Anmeldung (#819): Anmeldung mit allen Faktoren oder erneute Anmeldung vor höchstens `FRISCH_MINUTEN`. */
+  /**
+   * Frische Anmeldung (#819): Anmeldung mit allen Faktoren oder erneute Anmeldung vor höchstens `FRISCH_MINUTEN`. In einer
+   * leichten Schutzart (#1963, #1964) entfällt die erneute Anmeldung: Jede eigene Sitzung gilt als frisch – der
+   * Verwaltungsmodus beginnt mit einem Klick, Rückfragen vor großen Schritten bleiben in der Oberfläche.
+   */
   istFrisch(s: SitzungIntern | undefined, jetzt = this.uhr()): boolean {
     if (!s || s.vertretungId) return false;
+    if (istLeicht(this.schutzartZuletzt)) return true;
     return [s.frisch, s.anmeldungVoll].some((d) => !!d && jetzt - d.getTime() <= FRISCH_MINUTEN * MINUTE && d.getTime() <= jetzt + MINUTE);
   }
 
   /** Stand für die Oberfläche (`/api/konto/status`). */
   async verwaltungsstand(b: Benutzer, s: SitzungIntern | undefined): Promise<Verwaltungsstand> {
+    await this.schutzart();
     const aktiv = this.modusAktiv(b, s);
     const zuletzt = s?.verwaltungAktiv ?? s?.verwaltungSeit;
     return {
@@ -141,6 +148,7 @@ export abstract class KontenVerwaltungsmodus extends KontenPasskeys {
     if (s.vertretungId) throw new Fachfehler(403, t('konten.verwaltung.fehler.vertretung'));
     const hash = hasheSchluessel(schluessel);
     const jetzt = new Date(this.uhr());
+    await this.schutzart();
     const mitAngaben = e.passwort !== undefined || (e.passkey !== undefined && e.passkey !== null);
     let wie: 'bestaetigt' | 'frisch' | 'wieder';
     if (mitAngaben) {
@@ -263,6 +271,8 @@ export abstract class KontenVerwaltungsmodus extends KontenPasskeys {
     if (!o.still && Date.now() - s.zuletztAktiv.getTime() > BERUEHREN_MS) await this.repo.beruehreSitzung(hash);
     // Überlastschutz (#1870): diese Sitzung zählt in diesem Prozess wieder als angemeldet.
     bekannteAnmeldungen.merke(schluessel);
+    // Schutzart (#1963) für die synchronen Prüfungen dieser Anfrage (frische Anmeldung) frisch lesen.
+    await this.schutzart();
     return { benutzer: b, sitzung: s };
   }
 

@@ -48,6 +48,10 @@ const REGELN: Regel[] = [
   // Einrichtungsassistent und Liste „Im Verwaltungsmodus angesehen“ (#820): nur Gesamte Verwaltung.
   R('*', '/api/werkbank/einrichtung*', NUR_GESAMT),
   R('*', '/api/werkbank/verwaltungsmodus*', NUR_GESAMT),
+  // Schutzart der Anmeldung (#1963, #1964): gilt für die ganze Installation – Mein Konto → Konto → Anmeldung.
+  R('PUT', '/api/konto/schutzart', NUR_GESAMT),
+  R('POST', '/api/konto/passwort-abschalten', NUR_GESAMT),
+  R('POST', '/api/konto/passwort-einschalten', NUR_GESAMT),
 
   // Ablage aufbauen
   // Paket-Update (#1658): „Update wird übernommen (412 von 735)“ steht auch am Mappentyp.
@@ -202,6 +206,9 @@ const HEIKEL: Record<string, HeikleHandlung> = {
   // Anmeldemittel einer Person entfernen (#811, Durchsicht Sicherheit): Wer kurz an einem fremden Gerät sitzt, soll das nicht können.
   'POST /api/benutzer/:id/zweifaktor/zuruecksetzen': 'anmeldung',
   'POST /api/benutzer/:id/passkeys/zuruecksetzen': 'anmeldung',
+  // Schutzart der Anmeldung lockern (#1963, #1964): aus „E-Mail und Passwort“ nur mit frischer Anmeldung.
+  'PUT /api/konto/schutzart': 'anmeldung',
+  'POST /api/konto/passwort-abschalten': 'anmeldung',
   'GET /api/werkbank/notfallblatt': 'schluessel',
   'POST /api/werkbank/tresor/erzeugen': 'schluessel',
   'POST /api/werkbank/tresor/wechseln': 'schluessel',

@@ -133,6 +133,8 @@ dienst.notfallkontakte.verbinde({
   person: (id) => konten.benutzerMitId(id),
 });
 const { anmeldesperre } = richteAnmeldungEin({ spDeps, anVerwaltendeVon, sql, cfg, zustandDb, konten, dienst, tresor });
+// Schutzart der Anmeldung (#1963, #1964): in den Einstellungen der Installation, für alle Prozesse gleich.
+konten.verbindeSchutzart(pgEinstellungen(sql, cfg.haushalt));
 // Passkeys (#811): gebunden an die Adresse von Ablago (gepflegt, sonst die der Anfrage); Name auf dem Gerät = Schriftzug.
 konten.verbindePasskeys(
   new Passkeys(pgEinstellungen(sql, cfg.haushalt), () => betrieb.adresseFuerLinks(), {

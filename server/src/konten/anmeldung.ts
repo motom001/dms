@@ -17,7 +17,12 @@ import {
   ZWEITER_SCHRITT_MS,
   SITZUNG_TAGE,
   TAG,
+  pruefeHinweis,
+  ohneEmailAdresse,
+  KENNWORTHINWEIS,
+  zaehltAlsKonto,
 } from './hilfen';
+import { hatEchteEmail, hinweisVerraetPasswort, istLeicht } from '../../../shared/src/schutzart';
 import { Fachfehler } from '../grundlagen/fehler';
 import { t } from '../sprache/sprache';
 import { GESAMT, darfVerwalten, verwaltungText, hatGesamt } from '../../../shared/src/verwaltungsrecht';
@@ -32,19 +37,30 @@ export abstract class KontenAnmeldung extends KontenBasis {
     return (await this.repo.anzahlBenutzer()) === 0;
   }
 
-  /** Erster Aufruf: legt den Administrator an und meldet ihn an. */
-  async einrichten(e: { email?: unknown; name?: unknown; passwort?: unknown }, info: Geraet = OHNE_GERAET) {
+  /**
+   * Erster Aufruf: legt die erste Person an und meldet sie an. Schutzart (#1963): `voll` mit E-Mail-Adresse und Passwort
+   * (Vorgabe, wie bisher) oder `passwort` – dann reicht ein Passwort, die E-Mail-Adresse ist freiwillig, dazu ein
+   * freiwilliger Kennworthinweis. „Ohne Passwort“ gibt es beim Einrichten nie (#1964).
+   */
+  async einrichten(
+    e: { email?: unknown; name?: unknown; passwort?: unknown; schutzart?: unknown; hinweis?: unknown },
+    info: Geraet = OHNE_GERAET,
+  ) {
     if (!(await this.einrichtungNoetig())) throw new Fachfehler(409, t('meldungen.konten.die-einrichtung-ist-bereits'));
-    const email = pruefeEmail(e.email);
+    const schutzart = e.schutzart === 'passwort' ? 'passwort' : 'voll';
     const passwort = pruefePasswortRegeln(e.passwort);
+    const email = schutzart === 'passwort' && !text(e.email) ? ohneEmailAdresse() : pruefeEmail(e.email);
+    const hinweis = schutzart === 'passwort' ? pruefeHinweis(e.hinweis, passwort) : '';
     // #818: Die erste Person bekommt „Gesamte Verwaltung“ – ein eigenes Admin-Konto gibt es nicht mehr.
     const benutzer = await this.repo.legeBenutzerAn({
       id: randomUUID(),
       email,
-      name: text(e.name) || email,
+      name: text(e.name).slice(0, 120) || (hatEchteEmail(email) ? email : t('anmeldung.schutzart.name-standard')),
       verwaltung: [GESAMT],
       passwortHash: await hashePasswort(passwort),
     });
+    await this.schreibeSchutzart(schutzart);
+    if (hinweis) await this.repo.setzeEinstellung(benutzer.id, KENNWORTHINWEIS, hinweis);
     await this.repo.notiereAnmeldung(benutzer.id);
     await this.spiegle(benutzer, benutzer.id);
     // Gleich im Verwaltungsmodus (#819): Der Einrichtungsassistent richtet danach weiter ein.
@@ -56,11 +72,37 @@ export abstract class KontenAnmeldung extends KontenBasis {
       verwaltungBestaetigt: jetzt,
     });
     log.warn('Verwaltungsmodus begonnen', { person: benutzer.email, imVerwaltungsmodus: true, anmeldung: 'Einrichtung' });
+    log.info('Schutzart der Anmeldung beim Einrichten gewählt', { schutzart });
     return { benutzer, schluessel };
   }
 
-  async anmelden(e: { email?: unknown; passwort?: unknown }, ip: string, geraet = '') {
-    const email = text(e.email).toLowerCase();
+  /** Konten, die beim Anmelden zählen (#1963, #1964): aktive Personen. */
+  protected async konten() {
+    return (await this.repo.listeBenutzer()).filter(zaehltAlsKonto);
+  }
+
+  /**
+   * Kacheln der Anmeldeseite (#1963): nur in einer leichten Schutzart, nur Id und Name. Bei genau einem Konto keine
+   * Kachel – dann zeigt die Seite nur das Passwortfeld (die Liste hat dann einen Eintrag ohne Namen).
+   */
+  async anmeldeKonten(): Promise<Array<{ id: string; name: string }> | null> {
+    if (!istLeicht(await this.wirksameSchutzart())) return null;
+    const k = await this.konten();
+    if (k.length === 1) return [{ id: k[0].id, name: '' }];
+    return k
+      .map((b) => ({ id: b.id, name: b.name || (hatEchteEmail(b.email) ? b.email : '') }))
+      .sort((a, b) => a.name.localeCompare(b.name, 'de'));
+  }
+
+  /**
+   * Anmelden. Mit E-Mail-Adresse wie bisher; in einer leichten Schutzart (#1963) auch mit der Id einer Kachel (`konto`)
+   * oder – bei genau einem Konto – nur mit dem Passwort. Ist das Passwort abgeschaltet (#1964), reicht der Aufruf.
+   * Fehlversuche zählen immer in die Anmeldesperre (#240), je E-Mail-Adresse des Kontos.
+   */
+  async anmelden(e: { email?: unknown; passwort?: unknown; konto?: unknown }, ip: string, geraet = '') {
+    const leicht = !text(e.email) ? await this.leichtesKonto(e.konto) : null;
+    if (leicht?.ohnePasswort) return this.nachErstemFaktor(leicht.benutzer, { ip, geraet });
+    const email = leicht ? leicht.benutzer.email.toLowerCase() : text(e.email).toLowerCase();
     const passwort = typeof e.passwort === 'string' ? e.passwort : '';
     // Vorab gezählt (#956): Auch gleichzeitige Anfragen kommen nicht an der Grenze vorbei.
     const v = await this.sperre.versuch(email, ip);
@@ -68,7 +110,9 @@ export abstract class KontenAnmeldung extends KontenBasis {
     const ok = await this.passwortStimmt(treffer?.benutzer.id, passwort, treffer?.hash, () => this.sperre.zurueck(email, ip, v));
     if (!ok || !treffer || !treffer.benutzer.aktiv) {
       await this.sperre.fehlschlag(email, ip, !!treffer?.benutzer.aktiv, v);
-      throw new Fachfehler(401, t('anmeldung.fehler.falsch'));
+      // Kennworthinweis (#1963): erst nach einem Fehlversuch, nur in der Schutzart „Nur ein Passwort“.
+      const hinweis = leicht && treffer ? await this.kennworthinweis(treffer.benutzer.id) : '';
+      throw new Fachfehler(401, t('anmeldung.fehler.falsch'), hinweis ? { hinweis } : undefined);
     }
     await this.sperre.erfolg(email, ip, v);
     // Anbieter (#241): Passwort nur noch für Personen, die verwalten dürfen (Notzugang, #818)?
@@ -76,6 +120,48 @@ export abstract class KontenAnmeldung extends KontenBasis {
     if (a?.lokalNurAdmins && !darfVerwalten(treffer.benutzer))
       throw new Fachfehler(403, t('anmeldung.fehler.anbieter', { knopf: a.knopf }));
     return this.nachErstemFaktor(treffer.benutzer, { ip, geraet });
+  }
+
+  /**
+   * Konto für die Anmeldung ohne E-Mail-Adresse (#1963, #1964), oder null in der Schutzart `voll`. Ohne Kachel nur bei
+   * genau einem Konto. `ohnePasswort` nur, solange das Passwort abgeschaltet ist und es genau ein Konto gibt – sonst gilt
+   * wieder das Passwort (die Schutzart springt dann zurück).
+   */
+  private async leichtesKonto(konto: unknown): Promise<{ benutzer: Benutzer; ohnePasswort: boolean } | null> {
+    const s = await this.wirksameSchutzart();
+    if (!istLeicht(s)) return null;
+    const k = await this.konten();
+    const id = text(konto);
+    const b = id ? k.find((x) => x.id === id) : k.length === 1 ? k[0] : undefined;
+    if (!b) throw new Fachfehler(401, t(id ? 'anmeldung.fehler.falsch' : 'anmeldung.schutzart.fehler.konto-waehlen'));
+    return { benutzer: b, ohnePasswort: s === 'ohne' && k.length === 1 };
+  }
+
+  /**
+   * Schutzart, die gerade gilt: Ist das Passwort abgeschaltet (#1964), es gibt aber nicht mehr genau ein Konto (zweites
+   * Konto angelegt, über einen Anbieter, Notfallzugang, wieder eingeschaltet), gilt wieder „Nur ein Passwort“.
+   */
+  async wirksameSchutzart() {
+    const s = await this.schutzart();
+    if (s !== 'ohne' || (await this.konten()).length === 1) return s;
+    await this.schreibeSchutzart('passwort');
+    log.warn('Passwort wieder eingeschaltet: es gibt jetzt mehr als ein Konto', { schutzart: 'passwort' });
+    return 'passwort' as const;
+  }
+
+  /** Neues Passwort gesetzt (#1963): Verrät der Kennworthinweis es jetzt, fällt er weg. */
+  protected async hinweisNachPasswort(benutzerId: string, passwort: string) {
+    const h = await this.kennworthinweis(benutzerId);
+    if (h && hinweisVerraetPasswort(h, passwort)) {
+      await this.repo.setzeEinstellung(benutzerId, KENNWORTHINWEIS, null);
+      log.info('Kennworthinweis entfernt: er enthielt das neue Passwort', { benutzer: benutzerId });
+    }
+  }
+
+  /** Kennworthinweis eines Kontos (#1963), leer ohne. */
+  async kennworthinweis(benutzerId: string): Promise<string> {
+    const w = (await this.repo.einstellungen(benutzerId))[KENNWORTHINWEIS];
+    return typeof w === 'string' ? w : '';
   }
 
   /**
@@ -143,6 +229,8 @@ export abstract class KontenAnmeldung extends KontenBasis {
         passwortHash: null,
       });
       await this.spiegle(b, b.id);
+      // Ein zweites Konto (#1964): Ist das Passwort abgeschaltet, gilt es ab jetzt wieder.
+      await this.wirksameSchutzart();
       log.info('Benutzer über den Anbieter angelegt', { email: b.email, verwaltung: verwaltungText(b.verwaltung) });
     } else if (gruppeAdmin !== null && gruppeAdmin !== hatGesamt(b) && b.aktiv) {
       const neu = gruppeAdmin ? [GESAMT] : [];
@@ -171,7 +259,9 @@ export abstract class KontenAnmeldung extends KontenBasis {
   async setzePasswortDirekt(email: unknown, passwort: unknown) {
     const eintrag = await this.repo.holeHash(text(email).toLowerCase());
     if (!eintrag) throw new Fachfehler(404, t('meldungen.konten.unter-gibt-es-keinen', { text: text(email) }));
-    await this.repo.setzeHash(eintrag.benutzer.id, await hashePasswort(pruefePasswortRegeln(passwort)));
+    const neu = pruefePasswortRegeln(passwort);
+    await this.repo.setzeHash(eintrag.benutzer.id, await hashePasswort(neu));
+    await this.hinweisNachPasswort(eintrag.benutzer.id, neu);
     await this.repo.loescheLinksVon(eintrag.benutzer.id);
     await this.repo.loescheSitzungenVon(eintrag.benutzer.id);
     return eintrag.benutzer;

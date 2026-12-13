@@ -10,6 +10,7 @@ import { useKonto } from '../konto';
 import { t } from '../sprache';
 import { useProfilZustand } from './useProfil';
 import { ort, useGliederung, type Gruppe } from './gliederung';
+import { emailAnzeige } from '../../../shared/src/schutzart';
 
 /**
  * Mein Konto (#69) in der Dreiteilung wie Ablage und Werkbank (#1826): links die Gruppen, in der Mitte die Unterpunkte
@@ -72,7 +73,7 @@ function Wer() {
       <h2 className="h3">{t('oberflaeche.app.mein-konto')}</h2>
       <p className="leise klein">
         <strong>{ich.name || ich.email}</strong>
-        {ich.name && (
+        {ich.name && emailAnzeige(ich.email) && (
           <>
             <br />
             {ich.email}

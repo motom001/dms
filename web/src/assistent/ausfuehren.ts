@@ -40,6 +40,8 @@ const AUSFUEHREN: Record<Stufe, () => Promise<string | void | 'ausgelassen'>> = 
         name: s.konto.name.trim(),
         email: s.konto.email.trim(),
         passwort: geheim.konto,
+        // „Nur ein Passwort“ (#1963) mit Kennworthinweis; sonst wie bisher mit E-Mail-Adresse.
+        ...(s.konto.schutzart === 'passwort' ? { schutzart: 'passwort' as const, hinweis: s.konto.hinweis?.trim() ?? '' } : {}),
         sprache: sprache(),
       });
     } catch (e) {

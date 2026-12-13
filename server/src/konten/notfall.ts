@@ -13,6 +13,7 @@ import { t, mitSpracheVon } from '../sprache/sprache';
 import { zeitzone } from '../../../shared/src/region';
 import type { Zweck } from './konto-repo';
 import { mailtexte } from '../mail/mail';
+import { hatEchteEmail } from '../../../shared/src/schutzart';
 
 /** Einstellung der Person mit den ungesehenen Hinweisen auf angezeigte Passwort-Links. */
 const LINK_HINWEISE = `${NUR_INTERN}passwort-links`;
@@ -123,6 +124,8 @@ export abstract class KontenNotfall extends KontenProfil {
     const email = `notfall-${teile.year}${teile.month}${teile.day}-${teile.hour}${teile.minute}${teile.second}@notfall.invalid`;
     const benutzer = await this.repo.legeBenutzerAn({ id: randomUUID(), email, name, verwaltung: [GESAMT], passwortHash: null });
     await this.spiegle(benutzer);
+    // Ein zweites Konto (#1964): Ist das Passwort abgeschaltet, gilt es ab jetzt wieder.
+    await this.wirksameSchutzart();
     const schluessel = neuerSchluessel();
     const ablauf = new Date(jetzt.getTime() + minuten * 60_000);
     await this.repo.legeLinkAn(hasheSchluessel(schluessel), benutzer.id, 'einladung', ablauf);
@@ -216,7 +219,8 @@ export abstract class KontenNotfall extends KontenProfil {
     const dauer = zweck === 'einladung' ? EINLADUNG_TAGE * TAG : ZURUECKSETZEN_STUNDEN * 60 * 60 * 1000;
     await this.repo.legeLinkAn(hasheSchluessel(schluessel), b.id, zweck, new Date(Date.now() + dauer));
     const link = `${this.appUrl.replace(/\/$/, '')}/passwort/${schluessel}`;
-    if (!this.mailer) {
+    // Konto ohne E-Mail-Adresse (#1963): der Link wird angezeigt wie ohne Mailversand.
+    if (!this.mailer || !hatEchteEmail(b.email)) {
       await this.linkAnzeigen(b, anzeigen);
       return { benutzer: b, mailVerschickt: false, link };
     }

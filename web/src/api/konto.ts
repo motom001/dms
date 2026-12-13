@@ -7,6 +7,7 @@ import type { Recht } from '../../../shared/src/rechte';
 import type { EntdeckenStand } from '../../../shared/src/entdecken';
 import type { Verwaltungsstand } from '../../../shared/src/verwaltungsrecht';
 import type { Formate } from '../../../shared/src/region';
+import type { Schutzart } from '../../../shared/src/schutzart';
 import { anfrage, stilleAnfrage } from './anfrage';
 
 /** Anmeldung über einen Anbieter, OpenID Connect (#241). */
@@ -94,8 +95,21 @@ export interface SprachStatus {
   erlaubt: string[];
   maschinell: string[];
 }
+/** Mein Konto → Konto → Anmeldung (#1963, #1964). */
+export interface SchutzartStand {
+  schutzart: Schutzart;
+  /** Konten, die zählen; Passwort abschalten nur bei genau einem. */
+  konten: number;
+  /** Namen der Konten ohne E-Mail-Adresse. */
+  ohneEmail: string[];
+  hinweis: string;
+}
 export interface KontoStatus {
   einrichtungNoetig: boolean;
+  /** Schutzart der Anmeldung (#1963, #1964); ältere Server ohne. */
+  schutzart?: Schutzart;
+  /** Kacheln der Anmeldeseite (#1963): nur ohne Anmeldung in einer leichten Schutzart; ein Eintrag ohne Namen = nur das Passwort. */
+  anmeldeKonten?: Array<{ id: string; name: string }> | null;
   mail: boolean;
   benutzer: Benutzer | null;
   /**
@@ -350,10 +364,20 @@ export const kontoApi = {
   verwaltungSetzen: (id: string, verwaltung: string[]) => anfrage<Benutzer>('PUT', `/api/benutzer/${id}/verwaltung`, { verwaltung }),
   imVerwaltungsmodus: () => anfrage<ModusEintrag[]>('GET', '/api/werkbank/verwaltungsmodus'),
   laufwerk: () => anfrage<{ adresse: string; https: boolean; benutzername: string }>('GET', '/api/konto/laufwerk'),
-  einrichten: (d: { mandant?: string; email: string; name: string; passwort: string; sprache?: string }) =>
-    anfrage<{ benutzer: Benutzer }>('POST', '/api/konto/einrichten', d),
-  /** Mit Zwei-Faktor (#242) kommt statt des Benutzers eine Kennung für den zweiten Schritt. */
-  anmelden: (d: { email: string; passwort: string }) =>
+  einrichten: (d: {
+    mandant?: string;
+    email: string;
+    name: string;
+    passwort: string;
+    sprache?: string;
+    schutzart?: 'passwort';
+    hinweis?: string;
+  }) => anfrage<{ benutzer: Benutzer }>('POST', '/api/konto/einrichten', d),
+  /**
+   * Mit Zwei-Faktor (#242) kommt statt des Benutzers eine Kennung für den zweiten Schritt. „Nur ein Passwort“ (#1963):
+   * statt der E-Mail-Adresse die Id der Kachel (`konto`) oder – bei einem Konto – nichts; ohne Passwort (#1964) leer.
+   */
+  anmelden: (d: { email?: string; passwort?: string; konto?: string }) =>
     anfrage<{ benutzer?: Benutzer; zweiterSchritt?: string; wege?: ZweiteWege }>('POST', '/api/konto/anmelden', d),
   anmeldenCode: (kennung: string, code: string) =>
     anfrage<{ benutzer: Benutzer; wiederherstellung: boolean }>('POST', '/api/konto/anmelden/code', { kennung, code }),
@@ -387,6 +411,14 @@ export const kontoApi = {
   anbieter: () => anfrage<AnbieterStand>('GET', '/api/werkbank/anbieter'),
   anbieterSetzen: (e: Partial<AnbieterEingabe>) => anfrage<AnbieterStand>('PUT', '/api/werkbank/anbieter', e),
   anbieterPruefen: () => anfrage<{ aussteller: string; abmelden: boolean; schluessel: number }>('POST', '/api/werkbank/anbieter/pruefen'),
+  /** Schutzart der Anmeldung (#1963, #1964): Mein Konto → Konto → Anmeldung. */
+  schutzart: () => anfrage<SchutzartStand>('GET', '/api/konto/schutzart'),
+  schutzartSetzen: (schutzart: 'voll' | 'passwort') => anfrage<SchutzartStand>('PUT', '/api/konto/schutzart', { schutzart }),
+  passwortAbschalten: () => anfrage<SchutzartStand>('POST', '/api/konto/passwort-abschalten', { verstanden: true }),
+  passwortEinschalten: (e: { passwort?: string; hinweis?: string } = {}) =>
+    anfrage<SchutzartStand>('POST', '/api/konto/passwort-einschalten', e),
+  kennworthinweis: (hinweis: string, passwort: string) =>
+    anfrage<{ hinweis: string }>('PUT', '/api/konto/kennworthinweis', { hinweis, passwort }),
   passwortVergessen: (email: string) => anfrage<null>('POST', '/api/konto/passwort-vergessen', { email }),
   linkPruefen: (s: string) =>
     anfrage<{ email: string; name: string; zweck: 'einladung' | 'zuruecksetzen' }>('GET', `/api/konto/link/${encodeURIComponent(s)}`),

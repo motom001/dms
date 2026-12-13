@@ -1,7 +1,7 @@
 /**
  * Grundlage der Konten (#1278): Verbindungen (Anmeldesperre, Zwei-Faktor, Passkeys, Anbieter, Kurzzustand), Repo,
  * Mailer, Adressen und Benutzer-Spiegel. `Konten` ist eine Kette von Teil-Klassen, je Aufgabe eine Datei:
- * basis → anmeldung → passkeys → verwaltungsmodus → sitzungen → profil → notfall → benutzer → konten. Jede Teil-Klasse
+ * basis → anmeldung → schutzart → passkeys → verwaltungsmodus → sitzungen → profil → notfall → benutzer → konten. Jede Teil-Klasse
  * ruft nur, was unter ihr steht. Die Rümpfe sind aus konten.ts unverändert übernommen, `this` ist überall dasselbe
  * Konten-Objekt.
  */
@@ -15,7 +15,9 @@ import type { Mailer } from '../mail/mail';
 import type { Benutzerspiegel } from '../mappentypen';
 import type { Benutzer, Abwesenheit } from '../../../shared/src/model';
 import { hashePasswort, hashVeraltet, istWarteschlangeVoll, pruefePasswort } from '../anmeldung/passwort';
-import { log } from './hilfen';
+import { log, SCHUTZART_SCHLUESSEL } from './hilfen';
+import { type Einstellungen, speicherEinstellungen } from '../einstellungen/einstellungen';
+import { istSchutzart, type Schutzart } from '../../../shared/src/schutzart';
 
 /** Zustand, Verbindungen und gemeinsame Hilfen. */
 export abstract class KontenBasis {
@@ -53,6 +55,29 @@ export abstract class KontenBasis {
   protected zustand: Kurzzustand = speicherKurzzustand();
   verbindeZustand(z: Kurzzustand) {
     this.zustand = z;
+  }
+
+  /**
+   * Schutzart der Anmeldung (#1963, #1964) in den Einstellungen der Installation; ohne Verbindung (Tests) im
+   * Arbeitsspeicher. Nichts gespeichert heißt `voll` – so bleibt jede bestehende Installation, wie sie ist.
+   */
+  private schutzSpeicher: Einstellungen = speicherEinstellungen();
+  verbindeSchutzart(e: Einstellungen) {
+    this.schutzSpeicher = e;
+  }
+  /**
+   * Zuletzt gelesene Schutzart für die synchronen Prüfungen (frische Anmeldung, #819). Jede Anfrage liest sie in
+   * `anmeldungZu` neu – so wirkt eine Änderung auch in anderen Prozessen mit der nächsten Anfrage.
+   */
+  protected schutzartZuletzt: Schutzart = 'voll';
+  async schutzart(): Promise<Schutzart> {
+    const w = await this.schutzSpeicher.lies(SCHUTZART_SCHLUESSEL);
+    this.schutzartZuletzt = istSchutzart(w) ? w : 'voll';
+    return this.schutzartZuletzt;
+  }
+  protected async schreibeSchutzart(s: Schutzart) {
+    await this.schutzSpeicher.schreibe(SCHUTZART_SCHLUESSEL, s);
+    this.schutzartZuletzt = s;
   }
 
   /**

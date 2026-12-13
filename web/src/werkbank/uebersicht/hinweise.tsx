@@ -22,6 +22,7 @@ export function hinweiseAus(u: WerkbankUebersicht, mitNotfallblatt = false): Hin
   heimnetzGateway(u, h);
   proxyNetz(u, h);
   kennung(u, h);
+  ohnePasswort(u, h);
   automatisierungen(u, h);
   lastUndWartung(u, h);
   tresorUndPostfaecher(u, h);
@@ -159,6 +160,22 @@ function kennung(u: WerkbankUebersicht, h: Hinweis[]) {
     ),
     ziel: '/werkbank/systemzustand#version',
     knopf: t('werkbank.uebersicht.zum-systemzustand'),
+  });
+}
+
+/** Passwort abgeschaltet (#1964): bleibt stehen, solange kein Passwort gilt. */
+function ohnePasswort(u: WerkbankUebersicht, h: Hinweis[]) {
+  if (!u.ohnePasswort) return;
+  h.push({
+    schluessel: 'anmeldung.ohne-passwort',
+    art: 'warn',
+    text: (
+      <>
+        <strong>{t('profil.anmeldung.ohne.titel')}</strong> {t('profil.anmeldung.abschalten.warnung')}
+      </>
+    ),
+    ziel: '/profil/konto/anmeldung',
+    knopf: t('profil.anmeldung.einschalten.knopf'),
   });
 }
 

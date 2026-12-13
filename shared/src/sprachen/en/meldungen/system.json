@@ -129,5 +129,7 @@
   "einrichtungsdatei.werkbank": "Workbench level for the whole installation (Beginner, Household, Self-employed, Business, Everything). If missing, the default for the use applies: Self-employed for work, otherwise Beginner.",
   "einrichtungsdatei.darf": "What Ablago may do: which packages (pakete: keine, vorlagen, lokal, netz) and how much on its own (selbst: nichts, vorschlag, alles). Anything missing takes the default (lokal, vorschlag).",
   "einrichtungsdatei.darf.hoechstens": "Maximum values from the provider: higher answers cannot be chosen in Ablago afterwards.",
-  "extern.pausiert": "AI features paused until {datum}: the monthly budget for AI services has been reached. An administrator can change the budget under Workbench → System health → AI costs."
+  "extern.pausiert": "AI features paused until {datum}: the monthly budget for AI services has been reached. An administrator can change the budget under Workbench → System health → AI costs.",
+  "einrichtungsdatei.schutzart": "How you sign in: “passwort” = with a password only, no user name (email address optional); “voll” or left out = with email address and password.",
+  "einrichtungsdatei.hinweis": "Password hint for “passwort”: appears only after a wrong password and must not contain the password."
 }

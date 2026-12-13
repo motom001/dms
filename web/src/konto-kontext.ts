@@ -2,6 +2,7 @@ import { createContext, useContext } from 'react';
 import type { Benutzer } from '../../shared/src/model';
 import type { UebersetzenAngebot } from '../../shared/src/uebersetzung';
 import type { Verwaltungsstand } from '../../shared/src/verwaltungsrecht';
+import type { Schutzart } from '../../shared/src/schutzart';
 import type { KontoStatus, SprachStatus } from './api/konto';
 import { t } from './sprache';
 
@@ -43,6 +44,8 @@ export interface Konto {
   uebersetzen: UebersetzenAngebot | null;
   /** „Ablago verwalten“: Modus beginnen (wenn nötig mit erneuter Anmeldung) und in die Werkbank. */
   verwalten(): Promise<void>;
+  /** Schutzart der Anmeldung (#1963, #1964) – für Mein Konto und die Benutzerverwaltung. */
+  schutzart: Schutzart;
   /** „Verwaltung beenden“: zurück in die Ablage. */
   verwaltungBeenden(): Promise<void>;
 }

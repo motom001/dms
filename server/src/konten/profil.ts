@@ -9,6 +9,7 @@ import { t } from '../sprache/sprache';
 import { hashePasswort } from '../anmeldung/passwort';
 import { erlaubteSprachen } from '../../../shared/src/beschriftung';
 import { mailtexte } from '../mail/mail';
+import { hatEchteEmail } from '../../../shared/src/schutzart';
 
 /** Präfix der Konto-Einstellungen, die nur Ablago selbst schreibt (über das Repo, nicht über setzeEinstellung). */
 export const NUR_INTERN = 'hinweis:';
@@ -57,7 +58,8 @@ export abstract class KontenProfil extends KontenSitzungen {
   }
 
   protected async benachrichtige(an: string, m: { betreff: string; text: string }, log: (m: string) => void) {
-    if (!this.mailer) return;
+    // Konto ohne E-Mail-Adresse (#1963): nichts zu schicken.
+    if (!this.mailer || !hatEchteEmail(an)) return;
     try {
       await this.mailer.sende(an, m.betreff, m.text);
     } catch (e) {
@@ -114,6 +116,7 @@ export abstract class KontenProfil extends KontenSitzungen {
     await this.bestaetige(ich, e.passwortAlt);
     const neu = pruefePasswortRegeln(e.passwortNeu);
     await this.repo.setzeHash(ich.id, await hashePasswort(neu));
+    await this.hinweisNachPasswort(ich.id, neu);
     await this.repo.loescheSitzungenVon(ich.id);
     await this.benachrichtige(ich.email, mailtexte.passwortGeaendert(ich.name, ich.email), log);
     // Mit dem alten Passwort bestätigt: ohne Zwei-Faktor eine Anmeldung mit allen Faktoren (#819). Den Verwaltungsmodus
