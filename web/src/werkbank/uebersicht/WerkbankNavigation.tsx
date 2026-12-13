@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from '../../ort';
-import { t } from '../../sprache';
+import { t, tn } from '../../sprache';
 import { Knopf, Suchfeld, Zahl } from '../../bausteine';
 import { HandyBereiche } from './HandyBereiche';
 import { bereichPasst, GRUPPEN, type Gruppe } from '../../../../shared/src/werkbankansicht';
@@ -59,6 +59,7 @@ export function WerkbankNavigation({
   return (
     <>
       {handy && <h1 className="wb-bereiche-titel">{t('werkbank.uebersicht.bereiche-der-werkbank')}</h1>}
+      <WoBinIch handy={!!handy} />
       <nav className="sichtliste werkbankleiste" aria-busy={laedt || undefined}>
         <Suchfeld
           className="werkbanksuche"
@@ -119,6 +120,29 @@ export function WerkbankNavigation({
         </p>
       </nav>
     </>
+  );
+}
+
+/**
+ * Wo bin ich (#1947)? Oben in der Leiste, immer und auch gleich nach der Einrichtung: „Du bist in der Verwaltung“ und der
+ * Weg zurück zu den eigenen Unterlagen. Rückmeldung von außen: Erst nach einem Moment kam „Ah ja, ich bin ja in der
+ * Verwaltung (Werkbank)“. Kein Warnhinweis (der stünde im roten Balken, B6/C14), sondern eine ruhige Ortsangabe wie die
+ * Überschrift einer Einstellungsseite. Am Handy steht darüber schon „Bereiche der Werkbank“ – dort nur der Satz.
+ */
+function WoBinIch({ handy }: { handy: boolean }) {
+  return (
+    <div className="wb-ort">
+      {!handy && <p className="wb-ort-titel">{t('werkbank.uebersicht.ort.titel')}</p>}
+      <p className="leise klein">
+        {tn('werkbank.uebersicht.ort.text', {
+          ablage: (
+            <Link to="/ablage" className="verweis">
+              {t('werkbank.uebersicht.ort.ablage')}
+            </Link>
+          ),
+        })}
+      </p>
+    </div>
   );
 }
 
