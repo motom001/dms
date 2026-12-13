@@ -342,6 +342,11 @@ rauchtest('Ansichten: Baum ohne Neuladen nach Verwaltungsmodus und Änderungen (
     await s.getByRole('button', { name: 'Verwaltung beenden' }).click();
     await s.getByRole('region', { name: 'Du verwaltest gerade Ablago.' }).waitFor({ state: 'detached' });
     await eintrag('Rauchtest gesperrt').waitFor({ state: 'detached' });
+    // Rückweg in die Werkbank (#1948): Der Reiter ist weg, ein Hinweis nennt den Weg über das Benutzermenü.
+    const rueckweg = s.locator('#rueckweg-hinweis');
+    await rueckweg.getByText('Zurück in die Werkbank geht es jederzeit über das Benutzermenü oben rechts → „Ablago verwalten“.').waitFor();
+    await rueckweg.getByRole('button', { name: 'Verstanden' }).click();
+    await rueckweg.waitFor({ state: 'detached' });
     // Eine andere Sitzung gibt die Ansicht frei und benennt sie um: Der Baum holt den neuen Stand selbst.
     await api('PUT', `/api/sichten/definitionen/${sicht.id}`, {
       cookie: verwaltung,

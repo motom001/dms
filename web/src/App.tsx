@@ -57,6 +57,8 @@ export function App() {
     verwaltungsmodus,
     verwalten,
     verwaltungBeenden,
+    rueckweg,
+    rueckwegSchliessen,
   } = useKonto();
   // Nach einem Ausfall (#122): gemeinsame Daten neu holen; „Ansicht neu laden“ baut den Inhalt neu auf.
   const [ansicht, setAnsicht] = useState(0);
@@ -149,6 +151,20 @@ export function App() {
           <Knopf groesse="klein" onClick={verwalten}>
             {t('konten.verwaltung.anmelden')}
           </Knopf>
+        </div>
+      )}
+      {/* #1948: Nach „Verwaltung beenden“ ist der Reiter der Werkbank weg – einmal sagen, wo es wieder hineingeht. */}
+      {!vertretung && rueckweg && (
+        <div className="hinweisbanner info" role="status" id="rueckweg-hinweis">
+          <p>{t('konten.verwaltung.rueckweg.text')}</p>
+          <div className="knoepfe">
+            <Knopf groesse="klein" onClick={() => rueckwegSchliessen(true)}>
+              {t('konten.verwaltung.rueckweg.nie')}
+            </Knopf>
+            <Knopf groesse="klein" onClick={() => rueckwegSchliessen(false)}>
+              {t('konten.verwaltung.rueckweg.ok')}
+            </Knopf>
+          </div>
         </div>
       )}
       {/* #416: Pflicht eingeschaltet, während diese Sitzung lief – weiterarbeiten, aber deutlich darauf hinweisen. */}

@@ -60,6 +60,8 @@ export function KontoProvider({ children }: { children: ReactNode }) {
   const geladen = useRef(false);
   // War zuletzt niemand angemeldet? Dann ist das nächste Laden mit Benutzer eine frische Anmeldung (#721).
   const ohneBenutzer = useRef(false);
+  // Rückweg in die Werkbank (#1948): nach „Verwaltung beenden“ einmal sagen, wo es wieder hineingeht.
+  const [rueckweg, setRueckweg] = useState(false);
 
   const laden = useCallback(async () => {
     try {
@@ -221,6 +223,7 @@ export function KontoProvider({ children }: { children: ReactNode }) {
       </Karte>,
     );
   const modus = status.verwaltungsmodus ?? OHNE_MODUS;
+  const ichId = status.benutzer.id;
   const verwalten = async () => {
     // Steht man schon auf einer Seite der Werkbank (z. B. Link aus einer E-Mail), bleibt man dort.
     if (await verwaltungBeginnen()) {
@@ -231,7 +234,12 @@ export function KontoProvider({ children }: { children: ReactNode }) {
   const verwaltungBeenden = async () => {
     await kontoApi.verwaltungBeenden().catch(() => undefined);
     if (location.pathname.startsWith('/werkbank')) geheZu('/ablage', true);
+    setRueckweg(!rueckwegGemerkt(ichId));
     await laden();
+  };
+  const rueckwegSchliessen = (nieWieder: boolean) => {
+    if (nieWieder) merkeRueckweg(ichId);
+    setRueckweg(false);
   };
   // key: Beim Wechsel des Benutzers (Vertretung) alles neu aufbauen und laden.
   return (
@@ -257,6 +265,9 @@ export function KontoProvider({ children }: { children: ReactNode }) {
         verwaltungsmodus: modus,
         verwalten,
         verwaltungBeenden,
+        // Im Modus gibt es keinen Rückweg zu erklären – beginnt er wieder, verschwindet der Hinweis.
+        rueckweg: rueckweg && !modus.aktiv,
+        rueckwegSchliessen,
         sprachen: status.sprachen ?? { sprache: sprache(), standard: 'de', erlaubt: erlaubteSprachen(), maschinell: [] },
         uebersetzen: status.uebersetzen ?? null,
       }}>
@@ -695,4 +706,21 @@ function PasswortSetzen({ schluessel, fertig }: { schluessel: string; fertig: ()
       </form>
     </Karte>
   );
+}
+
+/** „Rückweg in die Werkbank“ (#1948) je Person und Gerät nicht mehr zeigen – wie die Spaltenbreiten (bereiche.tsx). */
+const rueckwegSchluessel = (benutzer: string) => `dms:rueckweg:${benutzer}`;
+function rueckwegGemerkt(benutzer: string): boolean {
+  try {
+    return localStorage.getItem(rueckwegSchluessel(benutzer)) === '1';
+  } catch {
+    return false;
+  }
+}
+function merkeRueckweg(benutzer: string) {
+  try {
+    localStorage.setItem(rueckwegSchluessel(benutzer), '1');
+  } catch {
+    // Ohne Speicher im Browser kommt der Hinweis eben beim nächsten Beenden wieder.
+  }
 }

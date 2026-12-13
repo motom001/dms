@@ -16,6 +16,11 @@ a.marke:focus-visible { outline: 2px solid var(--akzent); outline-offset: 3px; }
 .blattkopf { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
 .blattkopf .leise { font-size: calc(12.5px * var(--skala, 1)); max-width: 60ch; }
 .knoepfe { display: flex; gap: 8px; flex-wrap: wrap; }
+/* Etwas lädt und man muss nichts tun (#1946): Satz mit drehendem Kreis davor; bei „Bewegung reduzieren“ steht er still. */
+.laedt { display: flex; align-items: center; gap: 8px; }
+.laedt::before { content: ""; flex: none; width: .9em; height: .9em; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: laedt-kreisel .8s linear infinite; }
+@keyframes laedt-kreisel { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .laedt::before { animation: none; border-right-color: currentColor; opacity: .6; } }
 /* Knopfzeile mit beschriftetem Feld (z. B. „Version“ + Auswahl, #448): Knöpfe unten bündig mit dem Feld, nicht gestreckt. */
 .knoepfe.feld-buendig { align-items: flex-end; }
 /* Aufklappbarer Abschnitt, z. B. Expertenmodus der Pakete (#369): Kopf als Knopf mit aria-expanded. */
