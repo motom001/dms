@@ -710,7 +710,8 @@ rauchtest('Werkbank → Betrieb: „Hilfe online öffnen“ leitet /hilfe/… au
   assert.equal(await schalter.getAttribute('aria-checked'), 'false', 'Vorgabe: aus');
   assert.equal(await bearbeitung.getByRole('link', { name: 'Eingebautes Handbuch öffnen' }).getAttribute('href'), '/hilfe/?eingebaut');
   await schalter.click();
-  await bearbeitung.locator('[role="switch"][aria-checked="true"]').waitFor();
+  // Genau dieser Schalter: Auf der Seite steht auch „E-Mail-Versand“, der ohne Mailserver ebenfalls aus ist.
+  await bearbeitung.locator('#hilfe-online-schalter[aria-checked="true"]').waitFor();
   try {
     // Nur die Umleitung prüfen, nicht laden. Ohne gebaute Handbücher (wie hier) leitet Ablago ohnehin um; den Unterschied
     // zwischen an und aus prüft server/test/hilfe.test.ts.
@@ -720,6 +721,6 @@ rauchtest('Werkbank → Betrieb: „Hilfe online öffnen“ leitet /hilfe/… au
   } finally {
     // Zurück auf aus: Die übrigen Rauchtests erwarten die Vorgabe.
     await schalter.click();
-    await bearbeitung.locator('[role="switch"][aria-checked="false"]').waitFor();
+    await bearbeitung.locator('#hilfe-online-schalter[aria-checked="false"]').waitFor();
   }
 });
