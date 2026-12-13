@@ -12,7 +12,7 @@
  * `dms_rauchtest_<zeit>` – alte lassen sich mit `dropdb` aufräumen. Fehlerbilder landen in rauchtest-fehler/.
  */
 import { spawn, spawnSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readdirSync } from 'node:fs';
+import { existsSync, mkdtempSync, openSync, readdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -69,7 +69,9 @@ const umgebung = {
 };
 
 console.log(`→ Ablago starten (Port ${PORT}, Daten in ${daten}, Datenbank ${dbName}) …`);
-const ablago = spawn(process.execPath, ['server/dist/index.js'], { cwd: WURZEL, env: umgebung, stdio: ['ignore', 'ignore', 'inherit'] });
+// RAUCHTEST_PROTOKOLL=<datei>: die Ausgabe von Ablago dorthin (die CI unter Windows zeigt sie bei einem Fehler, #1959).
+const protokoll = process.env.RAUCHTEST_PROTOKOLL ? openSync(process.env.RAUCHTEST_PROTOKOLL, 'a') : 'ignore';
+const ablago = spawn(process.execPath, ['server/dist/index.js'], { cwd: WURZEL, env: umgebung, stdio: ['ignore', protokoll, 'inherit'] });
 const beenden = () => ablago.exitCode === null && ablago.kill('SIGTERM');
 process.on('exit', beenden);
 process.on('SIGINT', () => process.exit(130));

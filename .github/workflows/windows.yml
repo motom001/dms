@@ -129,8 +129,15 @@ jobs:
           DB_PASSWORT: dms
         run: |
           foreach ($b in 'start-und-suche', 'dokument-uebernehmen', 'sicherung-und-export') {
+            $env:RAUCHTEST_PROTOKOLL = "$env:RUNNER_TEMP\ablago-$b.log"
             node web/rauchtest/lokal.mjs $b --ohne-bau
-            if ($LASTEXITCODE) { Write-Host "::error title=Rauchtest Windows::Bereich $b gescheitert"; exit 1 }
+            if ($LASTEXITCODE) {
+              Write-Host "::group::Protokoll von Ablago ($b, Warnungen und Fehler)"
+              Get-Content $env:RAUCHTEST_PROTOKOLL | Select-String -Pattern '"(warn|error|fatal)"|"level":(40|50|60)' | Select-Object -Last 80 | ForEach-Object { $_.Line }
+              Write-Host '::endgroup::'
+              Write-Host "::error title=Rauchtest Windows::Bereich $b gescheitert"
+              exit 1
+            }
           }
       - name: Fehlerbilder aufheben
         if: failure()

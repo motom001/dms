@@ -127,7 +127,7 @@ describe('Werkzeugdienst (#1354)', () => {
     process.env.ABLAGO_WERKZEUG_DIENST = socket;
   });
 
-  it('execFile: Ausgabe, Fehlerausgabe und Exit-Code wie bei node:child_process', async () => {
+  it('execFile: Ausgabe, Fehlerausgabe und Exit-Code wie bei node:child_process', { skip: NUR_LINUX }, async () => {
     const r = await lauf('pdfinfo', ['3', 'a']);
     assert.equal(r.e, null);
     assert.equal(r.aus, 'Pages: 3\n');
@@ -162,7 +162,7 @@ describe('Werkzeugdienst (#1354)', () => {
     assert.ok(Date.now() - t0 < 2000, `gleich mit der Zeitgrenze, nicht erst nach dem Nachlauf des Dienstes (${Date.now() - t0} ms)`);
   });
 
-  it('spawn: Standardeingabe über den Dienst, kill wie gewohnt', async () => {
+  it('spawn: Standardeingabe über den Dienst, kill wie gewohnt', { skip: NUR_LINUX }, async () => {
     const p = spawn('qpdf', [], { stdio: ['pipe', 'ignore', 'pipe'] });
     let err = '';
     p.stderr!.on('data', (d: Buffer) => (err += d.toString()));
@@ -176,7 +176,7 @@ describe('Werkzeugdienst (#1354)', () => {
     assert.equal(s, 'SIGKILL');
   });
 
-  it('maxBuffer und AbortSignal wie bei node:child_process', async () => {
+  it('maxBuffer und AbortSignal wie bei node:child_process', { skip: NUR_LINUX }, async () => {
     const r = await lauf('pdftotext', [], { maxBuffer: 1024 * 1024 });
     assert.equal(r.e?.code, 'ERR_CHILD_PROCESS_STDIO_MAXBUFFER');
     const ab = new AbortController();
@@ -197,7 +197,7 @@ describe('Werkzeugdienst (#1354)', () => {
     }
   });
 
-  it('poppler ohne Speicher (Exit-Code 0, „Out of memory“) gilt als Fehler', async () => {
+  it('poppler ohne Speicher (Exit-Code 0, „Out of memory“) gilt als Fehler', { skip: NUR_LINUX }, async () => {
     const r = await lauf('pdftocairo', []);
     assert.equal(r.e?.code, 'EWERKZEUGSPEICHER');
     assert.match(r.e!.message, /pdftocairo: Out of memory – das PDF braucht mehr Arbeitsspeicher/);
