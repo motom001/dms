@@ -42,3 +42,11 @@ Hyper-V is included in **Windows 10/11 Pro, Enterprise** and in **Windows Server
 ## Backup {#sicherung}
 
 Copy the `sicherung` folder to another place regularly, e.g. with Windows File History, OneDrive or a USB disk. The backups are encrypted, so cloud storage only sees unreadable files. Exports are not included: a [full export](https://help.ablago.app/admin/aktuell/en/export/) is unencrypted and is therefore kept in its own [export folder](https://help.ablago.app/admin/aktuell/en/export/#export-ordner), never with the backups. In WSL it is under `\\wsl$\Ubuntu\home\<name>\dms\daten\sicherung` (two containers) or `\\wsl$\Ubuntu\home\<name>\dms\sicherung` (dms-komplett). With the VM, copy it on from within Linux, see [PC with Linux → Backup](linux.md#sicherung).
+
+## Code signing { #code-signatur }
+
+The Windows programs of Ablago (installer and taskbar program) are signed. Windows then shows who they come from when you install them.
+
+Free code signing provided by [SignPath.io](https://about.signpath.io/), certificate by [SignPath Foundation](https://signpath.org/).
+
+What is signed and who approves the signing is described in the [Code signing policy](https://ablago.app/en/code-signing.html).
