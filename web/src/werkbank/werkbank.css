@@ -199,6 +199,6 @@ fieldset.mischung legend { font-weight: 600; padding: 0 4px; }
 .loesungen { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
 .loesung { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
 /* Wo bin ich (#1947): ruhige Ortsangabe oben in der Leiste – „Du bist in der Verwaltung“, darunter der Weg zur Ablage. */
-.wb-ort { margin: 0 2px 10px; }
-.wb-ort p { margin: 0; }
-.wb-ort-titel { font-weight: 700; font-size: calc(15px * var(--skala, 1)); }
+.wb-hier { margin: 0 2px 10px; }
+.wb-hier p { margin: 0; }
+.wb-hier-titel { font-weight: 700; font-size: calc(15px * var(--skala, 1)); }

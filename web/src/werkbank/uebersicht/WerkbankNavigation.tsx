@@ -131,8 +131,8 @@ export function WerkbankNavigation({
  */
 function WoBinIch({ handy }: { handy: boolean }) {
   return (
-    <div className="wb-ort">
-      {!handy && <p className="wb-ort-titel">{t('werkbank.uebersicht.ort.titel')}</p>}
+    <div className="wb-hier">
+      {!handy && <p className="wb-hier-titel">{t('werkbank.uebersicht.ort.titel')}</p>}
       <p className="leise klein">
         {tn('werkbank.uebersicht.ort.text', {
           ablage: (
