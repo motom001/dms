@@ -941,6 +941,29 @@ async function main() {
     await geheZu(sr, `/ablage/${vertrag.id}/${d.strom.id}`);
     await sr.getByRole('heading', { name: 'Stromvertrag Haus' }).waitFor();
     await bild(sr, name);
+    // Lage der drei Spalten im Bild (dms-website #19): „Ein Blick hinein“ auf ablago.app legt beim Antippen von
+    // „links“, „Mitte“ oder „rechts“ einen Rahmen um den passenden Teil. Die Lage entsteht mit dem Bild, damit der
+    // Rahmen nicht danebenliegt, wenn sich die Oberfläche ändert. Anteile von Breite und Höhe (0…1), auf das Bild
+    // beschnitten; hell und dunkel haben dieselbe Lage, deshalb nur einmal.
+    if (schema === 'light') {
+      const bereiche = {};
+      for (const [teil, anker] of [
+        ['links', 'navigation.ansichten'],
+        ['mitte', 'liste'],
+        ['rechts', 'mappe'],
+      ]) {
+        const b = await sr.locator(`[data-anker="${anker}"]`).first().boundingBox();
+        if (!b) throw new Error(`README-Bild: Spalte „${anker}“ nicht sichtbar`);
+        const x0 = Math.max(0, b.x);
+        const y0 = Math.max(0, b.y);
+        const x1 = Math.min(BREITE, b.x + b.width);
+        const y1 = Math.min(HOEHE, b.y + b.height);
+        const anteil = (v, g) => Math.round((v / g) * 10000) / 10000;
+        bereiche[teil] = { x: anteil(x0, BREITE), y: anteil(y0, HOEHE), b: anteil(x1 - x0, BREITE), h: anteil(y1 - y0, HOEHE) };
+      }
+      await writeFile(join(ZIEL, 'readme-bereiche.json'), `${JSON.stringify({ bild: 'readme.png', bereiche }, null, 2)}\n`);
+      console.log('  readme-bereiche.json');
+    }
     await kr.close();
   }
 
