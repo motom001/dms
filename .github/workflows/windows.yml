@@ -7,6 +7,7 @@ on:
     branches: [main]
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
+    paths-ignore: ['docs/**', '**/*.md']
   workflow_dispatch:
 
 concurrency:
@@ -91,6 +92,8 @@ jobs:
   # Installer mitbringt, #1961), Einrichtung im Browser und einige Bereiche, die Dokumentwerkzeuge und Dateien brauchen.
   rauchtest:
     name: rauchtest (Windows)
+    # Wie die vollen Rauchtests erst mit „bereit zur Prüfung“ (CI-Entlastung 12/2026); im Entwurf von Hand startbar.
+    if: github.event.pull_request.draft != true
     runs-on: windows-latest
     timeout-minutes: 40
     defaults:
