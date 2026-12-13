@@ -111,7 +111,6 @@ jobs:
     timeout-minutes: 30
     env:
       GH_TOKEN: ${{ github.token }}
-      FEHLERORDNER: ${{ runner.temp }}/rauchtest-fehler
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -152,6 +151,8 @@ jobs:
           done
           echo "::notice title=Vorversion::noch kein älteres Paket an einem Release – Update-Probe mit umgepacktem Paket"
       - name: Probe ${{ matrix.system }} ${{ matrix.arch }}
+        env:
+          FEHLERORDNER: ${{ runner.temp }}/rauchtest-fehler
         run: deploy/linux/probe.sh "${{ matrix.system }}" "$(ls "$RUNNER_TEMP"/neu/*.deb)" ${{ steps.vorher.outputs.datei }}
       - name: Bilder der Rauchtests hochladen
         if: failure()
