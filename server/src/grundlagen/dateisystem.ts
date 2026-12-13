@@ -37,6 +37,3 @@ export const rename = (von: string, nach: string): Promise<void> => trotzSperre(
 /** `rm` aus node:fs/promises; unter Windows mit Wiederholungen bei Dateisperren (eigene von Node: `maxRetries`). */
 export const rm = (pfad: string, o?: RmOptions): Promise<void> =>
   fsp.rm(pfad, WINDOWS ? { maxRetries: VERSUCHE - 1, retryDelay: 50, ...o } : o);
-
-/** `unlink` aus node:fs/promises; unter Windows mit Wiederholungen bei Dateisperren. */
-export const unlink = (pfad: string): Promise<void> => trotzSperre(() => fsp.unlink(pfad));
