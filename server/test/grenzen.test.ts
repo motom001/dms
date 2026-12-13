@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 import { mkdtemp, readdir, readFile, rm, utimes, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { join, relative } from 'node:path';
+import { join, relative, sep } from 'node:path';
 import { Readable } from 'node:stream';
 import { after, describe, it } from 'node:test';
 import { speicherDateien } from '../src/dateien/dateispeicher';
@@ -40,11 +40,11 @@ describe('Größengrenzen (#901)', () => {
   it('kein Byte-Literal außerhalb von grenzen.ts', async () => {
     const funde: string[] = [];
     for (const f of await tsDateien(SRC)) {
-      if (f.endsWith('/grenzen.ts')) continue;
+      if (f.endsWith(`${sep}grenzen.ts`)) continue;
       const zeilen = ohneKommentare(await readFile(f, 'utf8')).split('\n');
       zeilen.forEach((z, i) => {
         if (/\b1024\b|\b1048576\b|<<\s*(10|20|30)\b|\b\d[\d_.]*\s*\*\s*(KB|MB|GB)\b/.test(z))
-          funde.push(`${relative(SRC, f)}:${i + 1}: ${z.trim().slice(0, 100)}`);
+          funde.push(`${relative(SRC, f).split(sep).join('/')}:${i + 1}: ${z.trim().slice(0, 100)}`);
       });
     }
     assert.deepEqual(funde, [], 'Grenzen gehören mit Namen nach server/src/grundlagen/grenzen.ts');

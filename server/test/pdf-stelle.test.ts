@@ -10,12 +10,14 @@
 import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
-import { join, relative } from 'node:path';
+import { join, relative, sep } from 'node:path';
 import { describe, it } from 'node:test';
 
-const WURZEL = fileURLToPath(new URL('../..', import.meta.url));
-const ORDNER = ['server/src', 'web/src', 'shared/src'].map((o) => join(WURZEL, o));
-const STELLE = join(WURZEL, 'server/src/pdf') + '/';
+/** Pfade mit Schrägstrich, auch unter Windows (#1959) – die Prüfungen unten vergleichen Pfadteile. */
+const posix = (p: string) => p.split(sep).join('/');
+const WURZEL = posix(fileURLToPath(new URL('../..', import.meta.url)));
+const ORDNER = ['server/src', 'web/src', 'shared/src'].map((o) => posix(join(WURZEL, o)));
+const STELLE = posix(join(WURZEL, 'server/src/pdf')) + '/';
 
 const IMPORT = /(?:\bfrom\s*|\bimport\s*\(\s*|\brequire\s*\(\s*|^\s*import\s+)['"]pdf-lib(?:\/[^'"]*)?['"]/m;
 
@@ -25,7 +27,7 @@ export function bindetPdfLibEin(text: string): boolean {
 
 function dateien(ordner: string): string[] {
   return readdirSync(ordner).flatMap((n) => {
-    const p = join(ordner, n);
+    const p = posix(join(ordner, n));
     if (statSync(p).isDirectory()) return n === 'node_modules' || n === 'dist' ? [] : dateien(p);
     return /\.(ts|tsx|js|mjs|cjs)$/.test(n) ? [p] : [];
   });
@@ -45,7 +47,7 @@ describe('Gemeinsame PDF-Stelle (#541)', () => {
   it('pdf-lib nur in server/src/pdf/', () => {
     const funde = ORDNER.flatMap(dateien).filter((p) => !p.startsWith(STELLE) && bindetPdfLibEin(readFileSync(p, 'utf8')));
     assert.deepEqual(
-      funde.map((p) => relative(WURZEL, p)),
+      funde.map((p) => posix(relative(WURZEL, p))),
       [],
       'pdf-lib bitte nur über die PDF-Stelle server/src/pdf/ nutzen (#541).',
     );
@@ -55,7 +57,7 @@ describe('Gemeinsame PDF-Stelle (#541)', () => {
     const FONTKIT = /['"]@pdf-lib\/fontkit(?:\/[^'"]*)?['"]/;
     const funde = ORDNER.flatMap(dateien).filter((p) => !p.startsWith(STELLE) && FONTKIT.test(readFileSync(p, 'utf8')));
     assert.deepEqual(
-      funde.map((p) => relative(WURZEL, p)),
+      funde.map((p) => posix(relative(WURZEL, p))),
       [],
       'Schriften bitte nur über server/src/pdf/schrift.ts einbetten (#826).',
     );
@@ -113,7 +115,7 @@ describe('Lesestellen nur im Arbeiter und über ladePdf() (#823)', () => {
       (p) => !p.endsWith('/pdf/laden.ts') && /PDFDocument\s*\.\s*load\s*\(/.test(readFileSync(p, 'utf8')),
     );
     assert.deepEqual(
-      funde.map((p) => relative(WURZEL, p)),
+      funde.map((p) => posix(relative(WURZEL, p))),
       [],
       'PDFs bitte nur über ladePdf() laden (#823): Es prüft vorher die Entpack-Grenze.',
     );
@@ -121,12 +123,12 @@ describe('Lesestellen nur im Arbeiter und über ladePdf() (#823)', () => {
 
   it('außerhalb der PDF-Stelle nur Typen aus ihren Modulen – Vorgänge gehen über pdf/index.ts in den Arbeiter', () => {
     const MODUL = /(?:^|\n)\s*import\s+(?!type\b)[^;]*?from\s*['"](?:\.\.?\/)+(?:[\w-]+\/)*pdf\/(?!index['"])[\w-]+['"]/;
-    const erlaubt = new Set([join(WURZEL, 'server/src/arbeit/vorgaenge.ts')]);
+    const erlaubt = new Set([posix(join(WURZEL, 'server/src/arbeit/vorgaenge.ts'))]);
     const funde = dateien(join(WURZEL, 'server/src')).filter(
       (p) => !p.startsWith(STELLE) && !erlaubt.has(p) && MODUL.test(readFileSync(p, 'utf8')),
     );
     assert.deepEqual(
-      funde.map((p) => relative(WURZEL, p)),
+      funde.map((p) => posix(relative(WURZEL, p))),
       [],
       'Bitte Vorgänge der PDF-Stelle über ./pdf aufrufen (Arbeiter-Pool, #542), nicht direkt aus pdf/<modul>.',
     );

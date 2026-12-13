@@ -5,6 +5,7 @@
  * ein abgestürzter Prozess startet neu, ohne dass die Anmeldung verloren geht; Beenden beendet alle; die Sperre gegen
  * ein Downgrade zeigt ihren Grund und hält Ablago an, ohne weitere Prozesse zu starten. Gesundheit unverändert.
  */
+import { NUR_LINUX } from './plattform';
 import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 import { spawn, type ChildProcess } from 'node:child_process';
@@ -44,7 +45,7 @@ async function freierPort(): Promise<number> {
 }
 
 describe('Mehrere Prozesse, ganzes Ablago (#745)', { skip: !URL_DB && 'TEST_DATABASE_URL fehlt', timeout: 300_000 }, () => {
-  it('Start, Systemzustand, Konsole, Auftrag, Absturz, Beenden, Downgrade', async () => {
+  it('Start, Systemzustand, Konsole, Auftrag, Absturz, Beenden, Downgrade', { skip: NUR_LINUX }, async () => {
     const { ausUrl, alsUrl, legeDatenbankAn } = await import('../src/datenbank/anbindung');
     const a = { ...ausUrl(URL_DB)!, datenbank: `dmstest_a745_e_${Date.now().toString(36)}` };
     await legeDatenbankAn(a);

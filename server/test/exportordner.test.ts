@@ -255,7 +255,7 @@ describe('Export-Ordner (#797): Löschfrist', () => {
     );
 
     const liste = await exporteIn(wurzel, jetzt);
-    assert.deepEqual(liste.map((e) => e.name).sort(), [frisch, laeuft].map((p) => p.split('/').pop()).sort());
+    assert.deepEqual(liste.map((e) => e.name).sort(), [frisch, laeuft].map((p) => basename(p)).sort());
     const f = liste.find((e) => frisch.endsWith(e.name))!;
     assert.equal(new Date(f.bis).getTime() - new Date(f.erstellt!).getTime(), EXPORT_TAGE * TAG, 'bereit bis: erstellt + 7 Tage');
     assert.equal(await da(alt), false);

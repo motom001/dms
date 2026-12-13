@@ -41,10 +41,21 @@ export interface DienstOptionen {
   log?: (zeile: string) => void;
 }
 
-/** Umgebung der Programme: nur, was sie brauchen. */
+/**
+ * Umgebung der Programme: nur, was sie brauchen. Unter Windows (#1959) heißen die Variablen beliebig groß und klein
+ * (`Path`), und ohne SystemRoot laden viele Programme ihre DLLs nicht; TEMP und TMP dazu.
+ */
 function werkzeugUmgebung(env: Record<string, string | undefined>, heim: string): Record<string, string> {
-  const aus: Record<string, string> = { PATH: env.PATH || '/usr/local/bin:/usr/bin:/bin', HOME: heim };
+  const windows = process.platform === 'win32';
+  const wert = (name: string) =>
+    windows ? Object.entries(env).find(([k, v]) => k.toUpperCase() === name && v !== undefined)?.[1] : env[name];
+  const aus: Record<string, string> = { PATH: wert('PATH') || '/usr/local/bin:/usr/bin:/bin', HOME: heim };
   for (const [k, v] of Object.entries(env)) if (v !== undefined && /^(LANG|LC_[A-Z]+|TZ|FONTCONFIG_[A-Z]+)$/.test(k)) aus[k] = v;
+  if (windows)
+    for (const n of ['SYSTEMROOT', 'WINDIR', 'TEMP', 'TMP']) {
+      const v = wert(n);
+      if (v) aus[n] = v;
+    }
   return aus;
 }
 

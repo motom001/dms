@@ -149,7 +149,7 @@ describe('Werkzeugdienst (#1354)', () => {
     assert.match(r.e!.message, /gehört nicht zu den Dokumentwerkzeugen/);
   });
 
-  it('Zeitgrenze: killed, das Programm und sein Kind sind weg', async () => {
+  it('Zeitgrenze: killed, das Programm und sein Kind sind weg', { skip: NUR_LINUX }, async () => {
     const pids = join(tmp, 'pids');
     const t0 = Date.now();
     const r = await lauf('pdftoppm', [pids], { timeout: 500 });
@@ -185,7 +185,7 @@ describe('Werkzeugdienst (#1354)', () => {
     assert.equal(a.e?.name, 'AbortError');
   });
 
-  it('Speichergrenze: nur das Werkzeug scheitert, der Dienst arbeitet weiter', async () => {
+  it('Speichergrenze: nur das Werkzeug scheitert, der Dienst arbeitet weiter', { skip: NUR_LINUX }, async () => {
     const r = await lauf('pdffonts', []);
     assert.ok(r.e, 'dd mit 300 MB scheitert unter 256 MB');
     assert.equal((await lauf('pdfinfo', ['5'])).aus, 'Pages: 5\n', 'nächster Aufruf geht');
@@ -205,7 +205,7 @@ describe('Werkzeugdienst (#1354)', () => {
     assert.match(r.err, /ABLAGO_WERKZEUG_SPEICHER_MB/, 'auch in der Fehlerausgabe, die viele Aufrufer zeigen');
   });
 
-  it('Stand: Benutzer und Grenzen, gemessen im Dienst', async () => {
+  it('Stand: Benutzer und Grenzen, gemessen im Dienst', { skip: NUR_LINUX }, async () => {
     const a = await werkzeugAbschirmung();
     assert.deepEqual(a, {
       getrennt: true,
@@ -220,7 +220,7 @@ describe('Werkzeugdienst (#1354)', () => {
     assert.match(abschirmungText(a), /getrennt als Benutzer \d+, je Aufruf höchstens 256 MB Arbeitsspeicher/);
   });
 
-  it('Arbeitsordner: unter ABLAGO_WERKZEUG_ARBEIT, für die Gruppe (2770), je Auftrag ein eigener', async () => {
+  it('Arbeitsordner: unter ABLAGO_WERKZEUG_ARBEIT, für die Gruppe (2770), je Auftrag ein eigener', { skip: NUR_LINUX }, async () => {
     const arbeit = join(tmp, 'arbeit');
     mkdirSync(arbeit);
     process.env.ABLAGO_WERKZEUG_ARBEIT = arbeit;

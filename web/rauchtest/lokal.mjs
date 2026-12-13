@@ -24,8 +24,11 @@ const ohneBau = args.includes('--ohne-bau');
 const bereich = args.find((a) => !a.startsWith('--'));
 const PORT = process.env.PORT || '3100';
 
+// Windows (#1959): npm und npx sind dort .cmd-Dateien, die nur über die Shell starten.
+const SHELL = process.platform === 'win32';
+
 function lauf(befehl, argumente, optionen = {}) {
-  const r = spawnSync(befehl, argumente, { stdio: 'inherit', cwd: WURZEL, ...optionen });
+  const r = spawnSync(befehl, argumente, { stdio: 'inherit', cwd: WURZEL, shell: SHELL, ...optionen });
   if (r.status !== 0) {
     console.error(`✖ ${befehl} ${argumente.join(' ')} scheiterte (Code ${r.status}).`);
     process.exit(r.status || 1);
@@ -66,7 +69,7 @@ const umgebung = {
 };
 
 console.log(`→ Ablago starten (Port ${PORT}, Daten in ${daten}, Datenbank ${dbName}) …`);
-const ablago = spawn('node', ['server/dist/index.js'], { cwd: WURZEL, env: umgebung, stdio: ['ignore', 'ignore', 'inherit'] });
+const ablago = spawn(process.execPath, ['server/dist/index.js'], { cwd: WURZEL, env: umgebung, stdio: ['ignore', 'ignore', 'inherit'] });
 const beenden = () => ablago.exitCode === null && ablago.kill('SIGTERM');
 process.on('exit', beenden);
 process.on('SIGINT', () => process.exit(130));
@@ -89,7 +92,7 @@ for (;;) {
 }
 
 console.log(`→ Rauchtests: ${bereich ?? 'alle Bereiche'} …`);
-const r = spawnSync('node', [skript, join(WURZEL, 'rauchtest-fehler'), join(WURZEL, 'rauchtest-muster')], {
+const r = spawnSync(process.execPath, [skript, join(WURZEL, 'rauchtest-fehler'), join(WURZEL, 'rauchtest-muster')], {
   cwd: WURZEL,
   stdio: 'inherit',
   env: {

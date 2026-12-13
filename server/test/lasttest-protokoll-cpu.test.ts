@@ -2,6 +2,7 @@
  * Lasttest (#895): Warnungen und Fehler aus dem Protokoll aller Prozesse (zusammengefasst, ohne Einzelheiten), CPU und
  * Speicher je Prozessgruppe (wie `top`) und die Werte für die Lasttest-Seite.
  */
+import { NUR_LINUX } from './plattform';
 import assert from 'node:assert/strict';
 import { EventEmitter } from 'node:events';
 import type { ChildProcess } from 'node:child_process';
@@ -1106,7 +1107,7 @@ describe('Lasttest (#895): Route und Durchgang', () => {
     await lt.vorlaufStoppen();
   });
 
-  it('#909: Routenmuster der Anfrage im Kontext – lange Anfragen mit Muster und Dauer', async () => {
+  it('#909: Routenmuster der Anfrage im Kontext – lange Anfragen mit Muster und Dauer', { skip: NUR_LINUX }, async () => {
     const admin = await lt.anmelden(LENA);
     await messung.setze({ schwelleMs: 1 });
     const gesehen: Array<Rohmeldung | null> = [];

@@ -3,6 +3,7 @@
  * deploy/komplett/start.sh, Fehler mit Ursache und Ausweg, Übergabe des Ports an Ablago ohne Lücke; dazu die Deutung
  * „Datenbank nicht erreichbar oder blockiert“, die Sprache der Seite (de/en) und das Warten auf eine gesperrte Migration.
  */
+import { NUR_LINUX } from './plattform';
 import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 import { spawn, type ChildProcess } from 'node:child_process';
@@ -112,7 +113,7 @@ describe('Datenbank nicht erreichbar oder blockiert (#1250)', () => {
   });
 });
 
-describe('Vorstart in dms-komplett (#1250)', () => {
+describe('Vorstart in dms-komplett (#1250)', { skip: NUR_LINUX }, () => {
   it('Schritt aus der Datei, Fehler mit Ausweg, Gesundheit ohne Kennung; Ablago übernimmt den Port ohne Lücke', async () => {
     const port = await freierPort();
     const datei = join(tmp, 'vorstart');

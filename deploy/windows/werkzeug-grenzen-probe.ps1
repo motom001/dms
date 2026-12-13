@@ -20,9 +20,11 @@ $stand = (& $Starter --stand 1048576 900 2048000 | Out-String).Trim()
 Write-Host "Stand: $stand"
 if ($stand -ne '- - 1048576 900 unlimited netz:gesperrt') { Fehler "Stand unerwartet: $stand" }
 
-# Ein Werkzeug im Arbeitsordner: leeres PDF anlegen und lesen.
-$pdf = Join-Path $arbeit 'leer.pdf'
-& $Starter 1048576 900 2048000 $qpdf --empty $pdf
+# Ein Werkzeug im Arbeitsordner: einen Brief (eine Seite) mit qpdf kopieren und mit pdfinfo lesen.
+$brief = Join-Path $arbeit 'brief.pdf'
+Copy-Item (Join-Path $PSScriptRoot '..\..\shared\leistungen\testdateien\brief.pdf') $brief
+$pdf = Join-Path $arbeit 'kopie.pdf'
+& $Starter 1048576 900 2048000 $qpdf $brief $pdf
 if ($LASTEXITCODE -or -not (Test-Path $pdf)) { Fehler "qpdf im Arbeitsordner gescheitert ($LASTEXITCODE)" }
 $info = & $Starter 1048576 900 2048000 $pdfinfo $pdf 2>&1 | Out-String
 if ($LASTEXITCODE -or $info -notmatch 'Pages:\s+1') {
@@ -47,9 +49,18 @@ if ($LASTEXITCODE -eq 0) { Fehler 'Werkzeug konnte eine Datei außerhalb des Arb
 # Speichergrenze: qpdf mit 16 MB scheitert an einem großen Dokument, mit 1 GB nicht.
 $gross = Join-Path $arbeit 'gross.pdf'
 & $Starter 1048576 900 2048000 $qpdf --empty --pages $pdf $pdf $pdf $pdf $pdf $pdf $pdf $pdf -- $gross
+if ($LASTEXITCODE -eq 0) { Write-Host "Großes Dokument: $((Get-Item $gross).Length) Byte" }
 if ($LASTEXITCODE) { Fehler "qpdf mit 1 GB gescheitert ($LASTEXITCODE)" }
-& $Starter 16 900 2048000 $qpdf --check $gross 2>$null | Out-Null
-if ($LASTEXITCODE -eq 0) { Write-Host '::warning title=werkzeug-grenzen::qpdf lief auch mit 16 KB Speichergrenze (Grenze greift nicht?)' }
+# Speichergrenze: pdftoppm mit 3000 dpi (Seite rund 2,6 GB) scheitert bei 256 MB, mit 72 dpi geht es.
+$pdftoppm = (Get-Command pdftoppm.exe).Source
+& $Starter 1048576 900 2048000 $pdftoppm -r 72 -png -singlefile $pdf (Join-Path $arbeit 'klein')
+if ($LASTEXITCODE -or -not (Test-Path (Join-Path $arbeit 'klein.png'))) { Fehler "pdftoppm mit 72 dpi gescheitert ($LASTEXITCODE)" }
+$aus = & $Starter 262144 900 2048000 $pdftoppm -r 3000 -png -singlefile $pdf (Join-Path $arbeit 'riesig') 2>&1 | Out-String
+$bild = Join-Path $arbeit 'riesig.png'
+if ($LASTEXITCODE -eq 0 -and $aus -notmatch 'Out of memory|Bogus memory|bad_alloc' -and (Test-Path $bild) -and (Get-Item $bild).Length -gt 1MB) {
+  Fehler 'pdftoppm rechnete mit 256 MB Speichergrenze eine Seite mit 3000 dpi – die Grenze greift nicht'
+}
+Write-Host "Speichergrenze greift (Code $LASTEXITCODE): $($aus.Trim() | Select-Object -First 1)"
 
 # Fehlendes Programm: 127.
 & $Starter 1048576 900 2048000 (Join-Path $arbeit 'gibt-es-nicht.exe') 2>$null

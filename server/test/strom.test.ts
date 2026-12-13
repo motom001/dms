@@ -103,32 +103,36 @@ describe('Hochladen als Strom (#746)', () => {
     assert.deepEqual((await readdir(hochladen)).sort(), ['bleibt.txt']);
   });
 
-  it('Dateispeicher übernimmt die Datei durch Umbenennen; gleicher Inhalt: Datei weg, Ablage unverändert', async () => {
-    const wurzel = join(tmp, 'ablage');
-    const s = ordnerSpeicher(wurzel, 'h');
-    const inhalt = Buffer.from('%PDF-1.4 Vertrag');
-    const h = await nimmAuf(stuecke(inhalt), MB);
-    await Eingang.aus(h)!.lege(s, h.sha256);
-    const ziel = join(wurzel, 'h', h.sha256.slice(0, 2), h.sha256);
-    assert.deepEqual(await readFile(ziel), inhalt);
-    assert.equal((await stat(ziel)).mode & 0o777, 0o644);
-    assert.equal(
-      await stat(h.pfad).then(
-        () => true,
-        () => false,
-      ),
-      false,
-    );
-    const zweite = await nimmAuf(stuecke(inhalt), MB);
-    await Eingang.aus(zweite)!.lege(s, zweite.sha256);
-    assert.equal(
-      await stat(zweite.pfad).then(
-        () => true,
-        () => false,
-      ),
-      false,
-    );
-  });
+  it(
+    'Dateispeicher übernimmt die Datei durch Umbenennen; gleicher Inhalt: Datei weg, Ablage unverändert',
+    { skip: NUR_LINUX },
+    async () => {
+      const wurzel = join(tmp, 'ablage');
+      const s = ordnerSpeicher(wurzel, 'h');
+      const inhalt = Buffer.from('%PDF-1.4 Vertrag');
+      const h = await nimmAuf(stuecke(inhalt), MB);
+      await Eingang.aus(h)!.lege(s, h.sha256);
+      const ziel = join(wurzel, 'h', h.sha256.slice(0, 2), h.sha256);
+      assert.deepEqual(await readFile(ziel), inhalt);
+      assert.equal((await stat(ziel)).mode & 0o777, 0o644);
+      assert.equal(
+        await stat(h.pfad).then(
+          () => true,
+          () => false,
+        ),
+        false,
+      );
+      const zweite = await nimmAuf(stuecke(inhalt), MB);
+      await Eingang.aus(zweite)!.lege(s, zweite.sha256);
+      assert.equal(
+        await stat(zweite.pfad).then(
+          () => true,
+          () => false,
+        ),
+        false,
+      );
+    },
+  );
 
   it('Prüfsumme eines Puffers in Stücken: wie in einem Zug', async () => {
     const b = Buffer.alloc(5 * MB + 3, 9);
