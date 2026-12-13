@@ -42,7 +42,7 @@ Synology (Container Manager), UGREEN (Docker), QNAP (Container Station) and Unra
 
 ## Set up {#einrichten}
 
-Open `http://<device>:8080`. The wizard asks for the **setup code**. It is in the container's log and in the file `geheim/EINRICHTUNGSCODE`. It does **not** ask for the database; it is already connected.
+Open `http://<device>:8080`. From your home network setup works without a code; only from outside does the wizard ask for the **setup code**. It is in the container's log and in the file `geheim/EINRICHTUNGSCODE`. It does **not** ask for the database; it is already connected.
 
 --8<-- "assistent-weiter.md"
 

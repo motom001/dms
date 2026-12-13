@@ -18,7 +18,8 @@ Funktion wird abgeschaltet – und die Merkmale der Ablage (#1032, „beruflich 
 **Regeln**
 
 - Die Einstellung der Installation (`werkbank_ansicht`) prüft `liesAnsicht` aus `shared/`; ohne gültige Vorlage
-  422. Die eigene Auswahl liegt je Person unter `werkbank_ansicht:<id>`; leer wird sie gelöscht.
+  422. Sie hält auch die Reihenfolge der Leiste (#1957: `gruppen`, `folge` je Gruppe, nur Abweichungen). Eine eigene
+  Auswahl je Person gibt es seit #1957 nicht mehr (Migration 131).
 - Neue Einstellungen der Werkbank kommen hierher, wenn sie zu keinem Fachordner gehören.
 - Neuer Code ohne neue Einträge in `eslint-suppressions.json`.
 

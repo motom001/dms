@@ -8,7 +8,7 @@ import { cp, mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, describe, it } from 'node:test';
-import { fuerAlle, inVorlage, liesAnsicht, liesEigene, sichtbar, STUFEN } from '../../shared/src/werkbankansicht';
+import { fuerAlle, inVorlage, liesAnsicht, STUFEN } from '../../shared/src/werkbankansicht';
 
 describe('Werkbank: Rundgänge ab Betrieb (#1298)', () => {
   it('nicht in Einsteiger, Haushalt und Selbständig, in Betrieb und Alles schon', () => {
@@ -24,8 +24,6 @@ describe('Werkbank: Rundgänge ab Betrieb (#1298)', () => {
       const a = liesAnsicht({ vorlage: v, ein: ['rundgaenge'], aus: [] })!;
       assert.ok(fuerAlle(a, 'rundgaenge'), v);
     }
-    assert.ok(sichtbar({ vorlage: 'haushalt', ein: [], aus: [] }, liesEigene({ ein: ['rundgaenge'] }), 'rundgaenge'));
-    assert.ok(!sichtbar({ vorlage: 'haushalt', ein: [], aus: [] }, liesEigene({ ein: [] }), 'rundgaenge'));
   });
 });
 
@@ -48,11 +46,12 @@ describe('Werkbank: Rundgänge ab Betrieb (#1298): Migration 120', { skip: !pg &
       await admin.unsafe(`DROP DATABASE IF EXISTS "${a.datenbank}" WITH (FORCE)`).catch(() => {});
       await admin.end();
     });
-    // Stand vor #1298: alle Migrationen außer 120.
+    // Stand vor #1298: alle Migrationen außer 120 (und ohne die späteren ab 131, #1957).
+    const ab131 = (q: string) => /[\\/](13[1-9]|1[4-9]\d|[2-9]\d\d)_[^\\/]*\.sql$/.test(q);
     const alle = fileURLToPath(new URL('../migrations', import.meta.url));
     const vorher = await mkdtemp(join(tmpdir(), 'dms-rundgaenge-'));
     offen.push(() => rm(vorher, { recursive: true, force: true }));
-    await cp(alle, vorher, { recursive: true, filter: (q) => !q.endsWith('120_rundgaenge_eingeblendet.sql') });
+    await cp(alle, vorher, { recursive: true, filter: (q) => !q.endsWith('120_rundgaenge_eingeblendet.sql') && !ab131(q) });
     await migriere(sql, vorher, () => {});
     const H = '00000000-0000-4000-8000-000000000001';
     // Weitere Ablagen: nur ein Tipp ausgeschaltet (H2); eigene Rundgänge, einmal ausgeblendet (H3), einmal nicht (H4).
@@ -75,7 +74,11 @@ describe('Werkbank: Rundgänge ab Betrieb (#1298): Migration 120', { skip: !pg &
       (${H4}, 'entdecken_werkbank', ${sql.json(eigene)}),
       (${H4}, 'werkbank_ansicht', ${sql.json({ vorlage: 'selbstaendig', ein: [], aus: [] })})`;
 
-    await migriere(sql, alle, () => {});
+    // Bis 120 – ab 131 (#1957) gibt es keine eigene Auswahl je Person mehr (werkbank-fuer-alle.test.ts).
+    const bis120 = await mkdtemp(join(tmpdir(), 'dms-rundgaenge-120-'));
+    offen.push(() => rm(bis120, { recursive: true, force: true }));
+    await cp(alle, bis120, { recursive: true, filter: (q) => !ab131(q) });
+    await migriere(sql, bis120, () => {});
     const ansicht = async (h: string) =>
       Object.fromEntries(
         (await sql`SELECT schluessel, wert FROM einstellungen WHERE haushalt_id = ${h} AND schluessel LIKE 'werkbank_ansicht%'`).map(

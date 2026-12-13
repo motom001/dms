@@ -21,13 +21,13 @@ You need: the backup file (`.dms-sicherung`) and the [emergency sheet](verschlue
 1. On the new NAS, create the folder for Ablago, inside it `postgres`, `files`, `geheim` and `sicherung` (see [Installation](installation.md)).
 2. Install Ablago anew, as described under [How do I get a DMS?](https://help.ablago.app/installieren/aktuell/en/) – recommended with two containers (e.g. the [Compose template](https://github.com/motom001/dms/blob/main/deploy/nas/docker-compose.yml) with a `.env` with a new `DB_PASSWORD`), or with [dms-komplett](https://help.ablago.app/installieren/aktuell/en/komplett/) without a password.
 3. Copy the backup file (and, if present, the `.json` next to it) into the `sicherung` folder.
-4. Start the project and open Ablago in the browser. The [setup wizard](installation.md#der-einrichtungsassistent) asks for the **setup code** and – if needed – the database. Then choose **Restore from a backup**; you don't need a "throwaway admin".
+4. Start the project and open Ablago in the browser. The [setup wizard](installation.md#der-einrichtungsassistent) asks – if needed – for the database, and from outside the home network also for the **setup code**. Then choose **Restore from a backup**; you don't need a "throwaway admin".
 5. Choose the backup. The **comparison** shows which version it was made with and what is running today (Ablago, database state, PostgreSQL, architecture, Library id). If the backup belongs to another tenant, Ablago takes over its id.
 6. Enter the **key from the emergency sheet** (spaces don't count) and **Check key** – Ablago compares it with the fingerprint from the head of the backup. Without a `.json` next to it, only then does Ablago read database state, Library id and counts from the backup itself; the Ablago version it was made with is shown as "unknown" in the comparison – the database state is what counts. Instead of the checksum, decrypting then checks whether the file is genuine (GCM check value); Ablago only switches over once everything has been read.
 7. **Restore**. The screen shows every step; you can reload the page. At the end Ablago restarts.
 8. **Continue to sign-in** and sign in with the previous credentials. Ablago created the key file itself in the process.
 
-This way is only open as long as there is no user yet, and only with the setup code – just like the setup.
+This way is only open as long as there is no user yet, and from outside the home network only with the setup code – just like the setup.
 
 ### From an off-site copy { #aus-einer-kopie-ausser-haus }
 

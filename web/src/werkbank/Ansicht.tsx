@@ -1,29 +1,37 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { werkbankApi, type WerkbankAnsichtStand } from '../api/werkbank';
 import { Link } from '../ort';
-import { Etikett, FeldGruppe } from '../bausteine';
+import { Etikett, Feld, Knopf, Schalter } from '../bausteine';
 import { Speicherleiste, useEntwurf } from '../Speicherleiste';
+import { Ansage, umgestellt, useZiehen, Ziehgriff } from '../ziehen';
 import {
   ansichtAus,
+  bereicheIn,
+  bereichName,
   LEISTEN_BEREICHE,
   fuerAlle,
   GRUPPEN,
+  GRUPPEN_VORGABE,
+  gruppenFolge,
   inVorlage,
+  leistenRang,
   OHNE_EINSTELLUNG,
-  sichtbar,
+  ordnungAus,
   STUFEN,
   VORLAGEN,
   vorlageFuer,
   type Gruppe,
   type Vorlage,
+  type WerkbankAnsicht,
 } from '../../../shared/src/werkbankansicht';
 import { t, tn } from '../sprache';
 import { Kopf } from './Kopf';
 import { useDaten } from '../daten';
 
 /**
- * Werkbank anpassen (#281): welche Bereiche in der Leiste stehen.
- * Ausblenden ist kein Abschalten – direkte Links, Hilfe und Hinweise der Übersicht führen weiter hin.
+ * Werkbank anpassen (#281): welche Bereiche in der Leiste stehen und in welcher Reihenfolge (#1957) – für alle, die
+ * verwalten. Ausblenden ist kein Abschalten – direkte Links, Hilfe und Hinweise der Übersicht führen weiter hin. Welche
+ * Bereiche eine Person überhaupt sieht, entscheidet ihr Verwaltungsrecht (#818), nicht diese Seite.
  */
 
 export function useWerkbankAnsicht() {
@@ -41,10 +49,14 @@ export function useWerkbankAnsicht() {
     void laden();
   }, [laden]);
   /** Ohne Stand (z. B. ältere Server) bleibt alles sichtbar. */
-  const zeigen = useCallback((pfad: string) => !stand || sichtbar(stand.installation, stand.eigene, pfad), [stand]);
+  const zeigen = useCallback((pfad: string) => !stand || fuerAlle(stand.installation, pfad), [stand]);
+  /** Reihenfolge der Leiste (#1957): Gruppen und Bereiche; ohne Stand wie mitgeliefert. */
+  const a = stand?.installation ?? OHNE_EINSTELLUNG;
+  const rang = useMemo(() => leistenRang(a), [a]);
+  const gruppen = useMemo(() => gruppenFolge(a), [a]);
   /** Noch ohne Stand und ohne Fehler: Die Leiste zeigt bis dahin alles (#1409, `aria-busy`). */
   const laedt = !stand && !fehler;
-  return { stand, setStand, fehler, laden, zeigen, laedt };
+  return { stand, setStand, fehler, laden, zeigen, laedt, rang, gruppen };
 }
 export type WerkbankAnsichtZustand = ReturnType<typeof useWerkbankAnsicht>;
 
@@ -53,6 +65,10 @@ export interface BereichZustand {
   warn?: string | number;
 }
 
+type Folge = Record<Gruppe, string[]>;
+const folgeVon = (a: WerkbankAnsicht): Folge => Object.fromEntries(GRUPPEN_VORGABE.map((g) => [g, bereicheIn(a, g)])) as Folge;
+const gleich = (x: readonly string[], y: readonly string[]) => x.length === y.length && x.every((v) => y.includes(v));
+
 export function AnsichtPanel({ z, zustand }: { z: WerkbankAnsichtZustand; zustand: Record<string, BereichZustand> }) {
   const s = z.stand;
   const d = useDaten();
@@ -60,9 +76,10 @@ export function AnsichtPanel({ z, zustand }: { z: WerkbankAnsichtZustand; zustan
   const vorgabe = vorlageFuer({ beruflich: !!d.zaehler.merkmale?.beruflich });
   const [vorlage, setVorlage] = useState<Vorlage>(vorgabe);
   const [alle, setAlle] = useState<Set<string>>(new Set());
-  const [ich, setIch] = useState<Set<string>>(new Set());
-  // Meine Leiste (#987): eigene Stufe; '' = wie für alle.
-  const [meine, setMeine] = useState<Vorlage | ''>('');
+  // Reihenfolge (#1957): Gruppen untereinander, Bereiche nur innerhalb ihrer Gruppe.
+  const [gruppen, setGruppen] = useState<Gruppe[]>([...GRUPPEN_VORGABE]);
+  const [folge, setFolge] = useState<Folge>(() => folgeVon(OHNE_EINSTELLUNG));
+  const [ansage, setAnsage] = useState('');
   const [meldung, setMeldung] = useState<{ art: 'gut' | 'schlecht'; text: string }>();
   const [laeuft, setLaeuft] = useState(false);
 
@@ -70,34 +87,56 @@ export function AnsichtPanel({ z, zustand }: { z: WerkbankAnsichtZustand; zustan
     const a = s?.installation ?? OHNE_EINSTELLUNG;
     setVorlage(a.vorlage);
     setAlle(new Set(LEISTEN_BEREICHE.filter((b) => fuerAlle(a, b.pfad)).map((b) => b.pfad)));
-    setIch(new Set(s?.eigene.ein ?? []));
-    setMeine(s?.eigene.vorlage ?? '');
+    setGruppen(gruppenFolge(a));
+    setFolge(folgeVon(a));
   }, [s]);
   useEffect(() => {
     zuruecksetzen();
   }, [zuruecksetzen]);
 
+  const ordnung = ordnungAus(gruppen, folge);
   const geaendert = useMemo(() => {
     if (!s) return false;
     const a = ansichtAus(vorlage, alle);
     const b = s.installation;
-    const gleich = (x: string[], y: string[]) => x.length === y.length && x.every((v) => y.includes(v));
     return (
       a.vorlage !== b.vorlage ||
       !gleich(a.ein, b.ein) ||
       !gleich(a.aus, b.aus) ||
-      !gleich(
-        [...ich].filter((p) => !fuerAlle(meine ? { ...a, vorlage: meine } : a, p)),
-        s.eigene.ein,
-      ) ||
-      meine !== (s.eigene.vorlage ?? '')
+      JSON.stringify(ordnung) !== JSON.stringify(ordnungAus(gruppenFolge(b), folgeVon(b)))
     );
-  }, [s, vorlage, alle, ich, meine]);
+  }, [s, vorlage, alle, ordnung]);
   // Noch nie eingestellt: Speichern geht auch ohne Änderung (übernimmt die Vorlage).
   const ent = useEntwurf(false, geaendert, {
     zuruecksetzen: () => {
       zuruecksetzen();
       setMeldung(undefined);
+    },
+  });
+
+  const ansagen = (name: string, nr: number) => setAnsage(t('werkbank.ansicht.steht-an-stelle', { name, nr }));
+  const stelleGruppe = (neu: Gruppe[], g: Gruppe) => {
+    setGruppen(neu);
+    ansagen(GRUPPEN[g], neu.indexOf(g) + 1);
+  };
+  const stelleBereich = (g: Gruppe, neu: string[], pfad: string) => {
+    setFolge({ ...folge, [g]: neu });
+    ansagen(bereichName(pfad), neu.indexOf(pfad) + 1);
+  };
+  const gruppeVon = (pfad: string) => GRUPPEN_VORGABE.find((g) => folge[g].includes(pfad));
+  const gz = useZiehen({
+    fertig: (q, ziel, ort) => {
+      const von = gruppen.indexOf(q as Gruppe);
+      stelleGruppe(umgestellt(gruppen, von, gruppen.indexOf(ziel as Gruppe), ort === 'nach' ? 'nach' : 'vor'), q as Gruppe);
+    },
+  });
+  // Ein Bereich bleibt in seiner Gruppe (Entscheidung Thomas, 13.12.2026): Ablegen nur neben Bereichen derselben Gruppe.
+  const bz = useZiehen({
+    erlaubt: (q, ziel) => !!gruppeVon(q) && gruppeVon(q) === gruppeVon(ziel),
+    fertig: (q, ziel, ort) => {
+      const g = gruppeVon(q)!;
+      const l = folge[g];
+      stelleBereich(g, umgestellt(l, l.indexOf(q), l.indexOf(ziel), ort === 'nach' ? 'nach' : 'vor'), q);
     },
   });
 
@@ -113,23 +152,18 @@ export function AnsichtPanel({ z, zustand }: { z: WerkbankAnsichtZustand; zustan
     setVorlage(v);
     setAlle(new Set(LEISTEN_BEREICHE.filter((b) => inVorlage(v, b.pfad)).map((b) => b.pfad)));
   }
-  const schalte = (menge: Set<string>, setze: (m: Set<string>) => void, pfad: string, an: boolean) => {
-    const m = new Set(menge);
+  const schalte = (pfad: string, an: boolean) => {
+    const m = new Set(alle);
     if (an) m.add(pfad);
     else m.delete(pfad);
-    setze(m);
+    setAlle(m);
   };
-  // Für mich ohne eigene Einblendung sichtbar: die Auswahl für alle, mit meiner Stufe statt der Vorlage (#987).
-  const entwurf = ansichtAus(vorlage, alle);
-  const sichtbarFuerMich = (pfad: string) => fuerAlle(meine ? { ...entwurf, vorlage: meine } : entwurf, pfad);
+  const wieMitgeliefert = !ordnung.gruppen && !ordnung.folge;
   async function speichern() {
     setLaeuft(true);
     setMeldung(undefined);
     try {
-      const neu = await werkbankApi.setzeWerkbankAnsicht({
-        installation: ansichtAus(vorlage, alle),
-        eigene: { ein: [...ich].filter((p) => !sichtbarFuerMich(p)), ...(meine ? { vorlage: meine } : {}) },
-      });
+      const neu = await werkbankApi.setzeWerkbankAnsicht({ installation: { ...ansichtAus(vorlage, alle), ...ordnung } });
       z.setStand({ ...neu, benutzt: s?.benutzt });
       setMeldung({ art: 'gut', text: t('werkbank.ansicht.gespeichert-die-leiste-links') });
     } catch (x) {
@@ -170,90 +204,88 @@ export function AnsichtPanel({ z, zustand }: { z: WerkbankAnsichtZustand; zustan
           void speichern();
         }}
         onKeyDown={ent.tasten}>
-        <FeldGruppe beschriftung={t('konten.verwaltende.ansicht.vorlage')}>
-          <div className="feldstapel">
-            {STUFEN.map((v) => (
-              <label key={v} className="haken">
-                <input type="radio" name="vorlage" value={v} checked={vorlage === v} onChange={() => waehleVorlage(v)} />
-                <span>
-                  <strong>{VORLAGEN[v].name}</strong> <span className="leise">– {VORLAGEN[v].text}</span>
+        {/* Eine Zeile statt zweier Blöcke (#1957): die Stufe als Auswahlliste, die Beschreibungen stehen in der Hilfe. */}
+        <div className="ansichtkopf">
+          <Feld beschriftung={t('werkbank.ansicht.stufe')} hilfe="werkbank.ansicht" className="ansichtstufe">
+            <select value={vorlage} onChange={(x) => waehleVorlage(x.target.value as Vorlage)}>
+              {STUFEN.map((v) => (
+                <option key={v} value={v}>
                   {/* Vorgabe aus dem Merkmal „beruflich genutzt“ (#1032, #987). */}
-                  {v === vorgabe && (
-                    <>
-                      {' '}
-                      <Etikett>{t('werkbank.ansicht.vorgabe-nutzung')}</Etikett>
-                    </>
-                  )}
-                </span>
-              </label>
-            ))}
-          </div>
-        </FeldGruppe>
-        {/* Meine Leiste (#987, statt Expertenmodus): eigene Stufe je Person – kein Recht, nur die Leiste. */}
-        <FeldGruppe beschriftung={t('werkbank.meine.titel')} hinweis={t('werkbank.meine.text')}>
-          <div className="feldstapel">
-            <label className="haken">
-              <input type="radio" name="meine" value="" checked={!meine} onChange={() => setMeine('')} />
-              <span>{t('werkbank.meine.wie-alle', { vorlage: VORLAGEN[vorlage].name })}</span>
-            </label>
-            {STUFEN.map((v) => (
-              <label key={v} className="haken">
-                <input type="radio" name="meine" value={v} checked={meine === v} onChange={() => setMeine(v)} />
-                <span>{VORLAGEN[v].name}</span>
-              </label>
-            ))}
-          </div>
-        </FeldGruppe>
-        <h2 className="h3">{t('werkbank.ansicht.bereiche')}</h2>
-        <p className="leise klein">{t('konten.verwaltende.ansicht.text')}</p>
-        {(Object.keys(GRUPPEN) as Gruppe[]).map((g) => (
-          <div key={g} className="ansichtgruppe">
-            <h3 className="gruppentitel">{GRUPPEN[g]}</h3>
-            <ul className="stapel">
-              {LEISTEN_BEREICHE.filter((b) => b.gruppe === g).map((b) => {
-                const zst = zustand[b.pfad] ?? {};
-                const fuerAlleAn = alle.has(b.pfad);
-                const mirAn = sichtbarFuerMich(b.pfad);
-                const benutzt = !mirAn && !ich.has(b.pfad) && (s.benutzt?.includes(b.pfad) || zst.warn);
-                return (
-                  <li key={b.pfad} className="ansichtzeile">
-                    <span className="ansichtname">
-                      <strong>{b.name}</strong> <span className="leise klein">{b.wann}</span>
-                      {benutzt ? (
-                        <Etikett art="warn" title={t('werkbank.ansicht.bleibt-aktiv-nur-die')}>
-                          {t('werkbank.ansicht.aber-ausgeblendet', {
-                            wert: zst.warn ? t('werkbank.ansicht.mit-hinweis') : t('werkbank.ansicht.eingerichtet'),
-                          })}
-                        </Etikett>
-                      ) : null}
-                    </span>
-                    <FeldGruppe className="ansichtwahl" beschriftung={b.name} beschriftungVerbergen>
-                      <label className="haken">
-                        <input
-                          type="checkbox"
-                          checked={fuerAlleAn}
-                          aria-label={t('werkbank.ansicht.fuer-alle-zeigen', { name: b.name })}
-                          onChange={(x) => schalte(alle, setAlle, b.pfad, x.target.checked)}
+                  {v === vorgabe ? `${VORLAGEN[v].name} (${t('werkbank.ansicht.vorgabe-nutzung')})` : VORLAGEN[v].name}
+                </option>
+              ))}
+            </select>
+          </Feld>
+          <Knopf
+            groesse="klein"
+            gesperrt={wieMitgeliefert}
+            onClick={() => {
+              setGruppen([...GRUPPEN_VORGABE]);
+              setFolge(folgeVon(OHNE_EINSTELLUNG));
+              setAnsage(t('werkbank.ansicht.reihenfolge-zurueckgesetzt'));
+            }}>
+            {t('werkbank.ansicht.reihenfolge-zuruecksetzen')}
+          </Knopf>
+        </div>
+        <h2 className="h3">{t('werkbank.ansicht.bereiche-und-reihenfolge')}</h2>
+        <p className="leise klein">{t('werkbank.ansicht.ziehen-hinweis')}</p>
+        <ol className="ansichtgruppen">
+          {gruppen.map((g, gi) => {
+            const ge = gz.eintrag(g);
+            return (
+              <li key={g} {...ge} className={`ansichtgruppe ${ge.className}`}>
+                <h3 className="gruppentitel ansichtgruppe-kopf">
+                  <Ziehgriff
+                    griff={gz.griff(g, GRUPPEN[g])}
+                    tasten={{
+                      hoch: gi > 0 ? () => stelleGruppe(umgestellt(gruppen, gi, gi - 1, 'vor'), g) : undefined,
+                      runter: gi < gruppen.length - 1 ? () => stelleGruppe(umgestellt(gruppen, gi, gi + 1, 'nach'), g) : undefined,
+                    }}
+                  />
+                  {GRUPPEN[g]}
+                </h3>
+                <ul className="stapel">
+                  {folge[g].map((pfad, i, l) => {
+                    const zst = zustand[pfad] ?? {};
+                    const an = alle.has(pfad);
+                    const benutzt = !an && (s.benutzt?.includes(pfad) || zst.warn);
+                    const be = bz.eintrag(pfad);
+                    const name = bereichName(pfad);
+                    return (
+                      <li key={pfad} {...be} className={`ansichtzeile ${be.className}`}>
+                        <Ziehgriff
+                          griff={bz.griff(pfad, name)}
+                          tasten={{
+                            hoch: i > 0 ? () => stelleBereich(g, umgestellt(l, i, i - 1, 'vor'), pfad) : undefined,
+                            runter: i < l.length - 1 ? () => stelleBereich(g, umgestellt(l, i, i + 1, 'nach'), pfad) : undefined,
+                          }}
                         />
-                        <span>{t('werkbank.ansicht.fuer-alle')}</span>
-                      </label>
-                      <label className="haken">
-                        <input
-                          type="checkbox"
-                          checked={mirAn || ich.has(b.pfad)}
-                          disabled={mirAn}
-                          aria-label={t('werkbank.ansicht.nur-fuer-mich-zeigen', { name: b.name })}
-                          onChange={(x) => schalte(ich, setIch, b.pfad, x.target.checked)}
+                        <span className="ansichtname">
+                          <strong>{name}</strong> <span className="leise klein">{LEISTEN_BEREICHE.find((b) => b.pfad === pfad)?.wann}</span>
+                          {benutzt ? (
+                            <Etikett art="warn" title={t('werkbank.ansicht.bleibt-aktiv-nur-die')}>
+                              {t('werkbank.ansicht.aber-ausgeblendet', {
+                                wert: zst.warn ? t('werkbank.ansicht.mit-hinweis') : t('werkbank.ansicht.eingerichtet'),
+                              })}
+                            </Etikett>
+                          ) : null}
+                        </span>
+                        <Schalter
+                          an={an}
+                          setze={(x) => schalte(pfad, x)}
+                          beschriftung={t('werkbank.ansicht.in-der-leiste', { name })}
+                          beschriftungVerbergen
+                          className="ansichtwahl"
                         />
-                        <span>{t('werkbank.ansicht.nur-fuer-mich')}</span>
-                      </label>
-                    </FeldGruppe>
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
-        ))}
+                      </li>
+                    );
+                  })}
+                </ul>
+              </li>
+            );
+          })}
+        </ol>
+        <Ansage text={ansage} />
         {meldung && (
           <div className={`hinweis ${meldung.art}`}>
             <p>{meldung.text}</p>

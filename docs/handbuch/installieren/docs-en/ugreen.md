@@ -39,7 +39,7 @@ In the app **Files**, create a folder `dms` in the folder `docker` (created by t
 ## 4. Set up {#4-einrichten}
 
 1. Open `http://<NAS>:8080` in your browser.
-2. The **setup code** is shown under **Docker → Container → `dms-app-1` → Log**, or you open the file `docker/dms/geheim/EINRICHTUNGSCODE` in the app **Files**.
+2. The **setup code** is shown under **Docker → Container → `dms-app-1` → Log**, or you open the file `docker/dms/geheim/EINRICHTUNGSCODE` in the app **Files**. From your home network the wizard doesn't ask for it, only from outside.
 3. The wizard does not ask for the database; it is already connected.
 
 --8<-- "assistent-weiter.md"

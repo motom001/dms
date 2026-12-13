@@ -81,14 +81,18 @@ fieldset.mischung legend { font-weight: 600; padding: 0 4px; }
 .ausgeblendet-fuss .verweis { background: none; border: 0; padding: 0; font: inherit; color: var(--akzent); cursor: pointer; text-decoration: underline; }
 /* Solange die Stufe lädt, steht statt der Bereiche eine leise Zeile (#1418). */
 .werkbankleiste-laedt { margin: 4px 10px; }
-/* Werkbank anpassen (#281) */
+/* Werkbank anpassen (#281): oben eine Zeile mit der Stufe (#1957), darunter Gruppen und Bereiche zum Ziehen. */
+.ansichtkopf { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px 16px; margin-bottom: 14px; }
+.ansichtstufe { flex: 0 1 360px; margin: 0; }
+.ansichtgruppen { list-style: none; padding: 0; margin: 0; }
+.ansichtgruppe { border-radius: 6px; }
 .ansichtgruppe + .ansichtgruppe { margin-top: 14px; }
 .ansichtgruppe .gruppentitel { margin: 0 0 6px; }
+.ansichtgruppe-kopf { display: flex; align-items: center; gap: 4px; }
 .ansichtgruppe .stapel { gap: 8px; list-style: none; padding: 0; margin: 0; }
-.ansichtzeile { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 16px; padding: 8px 0; border-bottom: 1px solid var(--linie); }
-.ansichtname { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; min-width: 0; flex: 1 1 260px; }
-.ansichtwahl { display: flex; gap: 16px; flex-wrap: wrap; }
-.ansichtwahl .haken { margin: 0; }
+.ansichtzeile { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; padding: 8px 0; border-bottom: 1px solid var(--linie); }
+.ansichtname { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; min-width: 0; flex: 1 1 240px; }
+.ansichtwahl { flex: none; }
 .handbuchlink { margin-top: 0; }
 /* Ein Muster für alle Hinweise (#1511): Text oben, darunter Handlung und „Zur Kenntnis nehmen“ nebeneinander. */
 .uebersicht .hinweiszeile { display: flex; flex-direction: column; gap: 8px; align-items: stretch; }
@@ -192,7 +196,7 @@ fieldset.mischung legend { font-weight: 600; padding: 0 4px; }
   .werkbankleiste .sicht { padding-left: 7px; padding-right: 7px; }
 }
 @media (pointer: coarse) {
-  .typwahl .haken, .ansichtwahl .haken { display: flex; align-items: center; min-height: 48px; }
+  .typwahl .haken { display: flex; align-items: center; min-height: 48px; }
   .farbwahl input[type="color"] { min-height: 48px; }
 }
 /* Beschädigtes Paket (#1551): Lösungen untereinander, je Knopf und ein Satz. */

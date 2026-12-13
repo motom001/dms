@@ -1,7 +1,7 @@
 /**
  * Start (#1278, aus `ablago.ts`): Einrichtungscode (#176) und Datenbank aus der Umgebung (#184) mit ihren Hinweisen.
  */
-import { Einrichtungscode } from '../einrichtung/einrichtungscode';
+import { codeArtAus, Einrichtungscode } from '../einrichtung/einrichtungscode';
 import { ausUrl, ausVariablen } from '../datenbank/anbindung';
 import type { vorbereiten } from './vorbereiten';
 
@@ -14,8 +14,9 @@ export function liesUmgebung(bisher: Bisher) {
 
   // Datenbank-Anbindung (#119): Datei unter /data/geheim, führend; sonst ABLAGO_DATABASE_URL übernehmen;
   // sonst (oder wenn sie nicht funktioniert) der Einrichtungsassistent im Browser.
-  // App-Stores (#176): ABLAGO_EINRICHTUNGSCODE=aus – ohne Code einrichten.
-  const einrichtungscode = new Einrichtungscode(ordner.geheim, Date.now, env.ABLAGO_EINRICHTUNGSCODE === 'aus');
+  // App-Stores (#176): ABLAGO_EINRICHTUNGSCODE=aus – ohne Code einrichten. Vorgabe (#1965): Code nur von außerhalb des
+  // Heimnetzes; ABLAGO_EINRICHTUNGSCODE=immer verlangt ihn auch im Heimnetz.
+  const einrichtungscode = new Einrichtungscode(ordner.geheim, Date.now, codeArtAus(env.ABLAGO_EINRICHTUNGSCODE));
   // Vorlagen für NAS-Systeme (#184): nur ABLAGO_DB_PASSWORT statt einer ganzen ABLAGO_DATABASE_URL.
   const umgebung = ausUrl(env.ABLAGO_DATABASE_URL) ?? ausVariablen(env);
   if (env.ABLAGO_DB_PASSWORT?.startsWith('HIER-'))
