@@ -169,5 +169,8 @@
   "uebersicht.empfohlen.installieren": "Install",
   "uebersicht.empfohlen.installieren.name": "Install: {name}",
   "uebersicht.empfohlen.alle": "View all packages",
-  "uebersicht.neu-laden.titel": "Reload notes and status"
+  "uebersicht.neu-laden.titel": "Reload notes and status",
+  "uebersicht.ort.titel": "You are in administration",
+  "uebersicht.ort.text": "This is where you set up Ablago. Your documents are in the {ablage}.",
+  "uebersicht.ort.ablage": "Library"
 }

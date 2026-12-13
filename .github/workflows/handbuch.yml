@@ -151,6 +151,7 @@ jobs:
           node aufnehmen.mjs "$GITHUB_WORKSPACE/docs/handbuch/bilder" 2>&1 | tee "$RUNNER_TEMP/aufnahme.log"
           # Das README bindet diese beiden Bilder vom Handbuch ein (#290) – ohne sie kein Handbuch.
           for b in readme readme-dunkel; do test -s "$GITHUB_WORKSPACE/docs/handbuch/bilder/$b.png" || { echo "::error title=README-Bild::$b.png fehlt"; exit 1; }; done
+          test -s "$GITHUB_WORKSPACE/docs/handbuch/bilder/readme-bereiche.json" || { echo "::error title=README-Bild::readme-bereiche.json fehlt"; exit 1; }
         shell: bash
         env:
           ABLAGO_URL: http://localhost:3000

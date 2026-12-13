@@ -54,11 +54,12 @@ If there is a small **?** next to a heading, it opens exactly the matching secti
 ??? info "Making columns wider, narrower or collapsing them"
     Between the columns there are handles with an arrow. The arrow shows where the column disappears when collapsed; when you hover over it, it says for example "Collapse folder".
 
-    - **Dragging** changes the width.
+    - **Dragging** changes the width – at the handle or anywhere along the divider line between the columns, from top to bottom. Over the line, the mouse pointer turns into a double arrow and the line is highlighted.
+    - **Double-clicking** the handle or the line restores the default width. Ablago remembers the width for you on this device.
     - **A short click** collapses the views or the folder.
     - **When collapsed**, a narrow, labelled bar remains at the edge: **Views** on the left, **Folder** or the title of the open folder on the right. A click on it opens the column again.
     - When you open a folder from the list, the right column always expands – even if it was collapsed before.
-    - With the keyboard: select the handle or bar, ++enter++ or ++space++ collapses or expands; at the handle, ++arrow-left++ and ++arrow-right++ change the width, ++home++ resets it.
+    - With the keyboard: select the handle or bar, ++enter++ or ++space++ collapses or expands; at the handle, ++arrow-left++ and ++arrow-right++ change the width (with ++shift++ in large steps), ++home++ resets it, ++end++ makes the column as wide as possible.
 
     ![Views and folder collapsed: narrow bars at the edge, on the right with the title of the folder](bilder/spalten-eingeklappt.png)
 

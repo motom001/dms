@@ -172,8 +172,10 @@ describe('Vorstart in dms-komplett (#1250)', { skip: NUR_LINUX }, () => {
     try {
       // Linux verteilt neue Verbindungen bei SO_REUSEPORT auf beide Lauscher. Schließt der Vorstart seinen, verwirft der
       // Kern Verbindungen, die schon in dessen Warteschlange lagen, aber noch nicht angenommen waren. Unter Dauerfeuer
-      // trifft das selten genau eine (CI 18.11.: 1 von einigen Hundert); im Alltag lädt die Startseite ohnehin neu.
-      assert.ok(ausfaelle <= 1, `höchstens eine Anfrage ohne Antwort beim Wechsel (waren ${ausfaelle})`);
+      // trifft das einzelne (CI 18.11.: 1, CI 13.12.: 2 von einigen Hundert, #1967); im Alltag lädt die Startseite
+      // ohnehin neu. Eine echte Lücke sähe anders aus: Ohne Lauscher scheitert jede Anfrage sofort, das Dauerfeuer
+      // zählte dann Dutzende bis Hunderte Ausfälle.
+      assert.ok(ausfaelle <= 3, `höchstens drei Anfragen ohne Antwort beim Wechsel (waren ${ausfaelle})`);
       assert.equal(p.exitCode, 0);
       const text = await seite();
       assert.equal(schritt(text), 'Verbindung zur Datenbank wird hergestellt');

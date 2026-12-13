@@ -36,6 +36,13 @@ begriffe:
     begegnet: alle
     nicht_verwenden: [Ablago DMS, ABLAGO, „das DMS“ für das eigene Programm]
     verwandt: [Ablage, Werkbank]
+  - begriff: DMS
+    bereich: grundbegriffe
+    beschreibung: Kurz für Dokumentenmanagementsystem – die Art von Programm, zu der Ablago gehört. Eine digitale Ablage für Post, Verträge und Rechnungen, die Dokumente aufbewahrt, den richtigen Dingen zuordnet und an Fristen erinnert. Beim ersten Vorkommen auf einer Seite ausschreiben.
+    einsteiger: erklaeren
+    begegnet: alle
+    andere_sagen: [Dokumentenmanagement, digitale Ablage, Dokumentenverwaltung, papierloses Büro]
+    verwandt: [Ablago]
   - begriff: Ablage
     bereich: grundbegriffe
     beschreibung: Der Arbeitsbereich für alle Benutzer – mit Ansichten, Listen und Mappen. Zugleich das Wort für die ganze Installation, zu Hause wie im Betrieb („Name deiner Ablage“, „Ablage-Id“); eine Installation ist eine Ablage.

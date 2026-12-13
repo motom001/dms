@@ -342,6 +342,23 @@ rauchtest('Ansichten: Baum ohne Neuladen nach Verwaltungsmodus und Änderungen (
     await s.getByRole('button', { name: 'Verwaltung beenden' }).click();
     await s.getByRole('region', { name: 'Du verwaltest gerade Ablago.' }).waitFor({ state: 'detached' });
     await eintrag('Rauchtest gesperrt').waitFor({ state: 'detached' });
+    // #1948: Der Reiter „Werkbank“ bleibt stehen und wirkt wie „Ablago verwalten“ – danach wieder beenden.
+    const reiter = s.getByRole('navigation', { name: 'Bereiche' }).getByRole('link', { name: 'Werkbank' });
+    await reiter.click();
+    const balken = s.getByRole('region', { name: 'Du verwaltest gerade Ablago.' });
+    const dialog = s.getByRole('dialog');
+    await balken.or(dialog).first().waitFor();
+    if (await dialog.isVisible()) {
+      const passwort = dialog.getByLabel('Passwort');
+      if (await passwort.count()) await passwort.fill(LENA.passwort);
+      await dialog.locator('button[type="submit"]').click();
+    }
+    await balken.waitFor();
+    assert.ok(new URL(s.url()).pathname.startsWith('/werkbank'), 'Reiter führt in die Werkbank');
+    assert.equal(new URL(s.url()).searchParams.has('verwalten'), false, '?verwalten fällt aus der Adresse');
+    await s.getByRole('button', { name: 'Verwaltung beenden' }).click();
+    await balken.waitFor({ state: 'detached' });
+    await reiter.waitFor();
     // Eine andere Sitzung gibt die Ansicht frei und benennt sie um: Der Baum holt den neuen Stand selbst.
     await api('PUT', `/api/sichten/definitionen/${sicht.id}`, {
       cookie: verwaltung,
