@@ -26,6 +26,7 @@ Every row names the **Ablago version and the date** of the last test or report. 
 - **x64:** all automated tests with PostgreSQL 18, the images `dms` and `dms-komplett`, the templates for Synology, UGREEN, QNAP, TrueNAS, Unraid and the Raspberry Pi (start, Ablago responds, the setup wizard begins correctly). On top of that comes a weekly [load test](https://help.ablago.app/admin/aktuell/en/verkraftet/); the measurements are in [#576](https://github.com/motom001/dms/issues/576).
 - **arm64:** on a real ARM machine (not emulated), build the images `dms` and `dms-komplett` and start them as a trial, plus the tools in the image.
 - **[Linux without Docker](linux-paket.md), x64 and arm64:** the package on freshly installed **Debian 13** and **Ubuntu 24.04** with systemd – install from the package repository, set up in the browser, smoke test, update from the previous version, remove. With the distribution's PostgreSQL (Debian 13: 17, Ubuntu 24.04: 16); full quality assurance stays on 18.
+- **[Windows without Docker](windows-programm.md), x64:** the installer on GitHub's **windows-latest** – silent install, smoke test of the installed version, update from the previous version via the built-in updater including `pg_upgrade` from PostgreSQL 17 to 18, rollback for a version that does not start, uninstall with and without data.
 
 The templates run on an ordinary Linux with Docker, not on the NAS itself. Whether a NAS's interface (Container Manager, App Center …) plays along only shows on a real device.
 

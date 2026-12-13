@@ -17,7 +17,7 @@
 import { spawn } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import { existsSync } from 'node:fs';
-import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, readdir, rename, rm, writeFile } from 'node:fs/promises';
 import { createServer } from 'node:net';
 import { join } from 'node:path';
 import postgres from 'postgres';
@@ -53,9 +53,9 @@ const zufall = () => randomBytes(24).toString('base64url');
 const datenOrdner = (o: PostgresOrte) => join(o.ordner, 'daten');
 
 /** Ein Programm von PostgreSQL ausführen; Fehler mit seiner Ausgabe. */
-function lauf(befehl: string, args: string[], env: NodeJS.ProcessEnv = process.env): Promise<string> {
+function lauf(befehl: string, args: string[], env: NodeJS.ProcessEnv = process.env, cwd?: string): Promise<string> {
   return new Promise((ok, nein) => {
-    const k = spawn(befehl, args, { env, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] });
+    const k = spawn(befehl, args, { env, cwd, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] });
     let aus = '';
     k.stdout.on('data', (d: Buffer) => (aus += d.toString()));
     k.stderr.on('data', (d: Buffer) => (aus += d.toString()));
@@ -107,16 +107,16 @@ async function schreibeZugang(o: PostgresOrte, z: Zugang) {
 const angelegt = (o: PostgresOrte) => existsSync(join(datenOrdner(o), 'PG_VERSION'));
 
 /** Hauptversion der Datenbank im Ordner (aus PG_VERSION); null, wenn keine da ist. */
-async function datenVersion(o: PostgresOrte): Promise<number | null> {
+async function datenVersion(o: PostgresOrte, ordner = datenOrdner(o)): Promise<number | null> {
   try {
-    return Number((await readFile(join(datenOrdner(o), 'PG_VERSION'), 'utf8')).trim()) || null;
+    return Number((await readFile(join(ordner, 'PG_VERSION'), 'utf8')).trim()) || null;
   } catch {
     return null;
   }
 }
 
 /** Hauptversion der mitgelieferten Programme (`postgres --version`). */
-async function programmVersion(o: PostgresOrte): Promise<number> {
+async function programmVersion(o: Pick<PostgresOrte, 'bin'>): Promise<number> {
   const aus = await lauf(exe(o.bin, 'postgres'), ['--version']);
   const m = / (\d+)(?:\.\d+)?/.exec(aus);
   if (!m) throw new Error(`Version von PostgreSQL nicht erkannt: ${aus.trim()}`);
@@ -134,12 +134,18 @@ async function legeAn(o: PostgresOrte, port: number): Promise<Zugang> {
     passwort: zufall(),
     datenbank: 'ablago',
   };
+  await initdb(o, z, datenOrdner(o));
+  await schreibeZugang(o, z);
+  return z;
+}
+
+async function initdb(o: PostgresOrte, z: Zugang, ordner: string) {
   const pwDatei = join(o.ordner, `.initdb-${randomBytes(8).toString('hex')}`);
   await writeFile(pwDatei, z.superuserPasswort, { mode: 0o600 });
   try {
     await lauf(exe(o.bin, 'initdb'), [
       '-D',
-      datenOrdner(o),
+      ordner,
       '-U',
       z.superuser,
       `--pwfile=${pwDatei}`,
@@ -152,8 +158,73 @@ async function legeAn(o: PostgresOrte, port: number): Promise<Zugang> {
   } finally {
     await rm(pwDatei, { force: true });
   }
-  await schreibeZugang(o, z);
-  return z;
+}
+
+/** Ordner mit den Programmen einer bestimmten Hauptversion unter den Kandidaten (z. B. pgsql\bin älterer Fassungen). */
+async function findeProgramme(kandidaten: string[], haupt: number): Promise<string | null> {
+  for (const bin of kandidaten) {
+    if (!existsSync(exe(bin, 'postgres'))) continue;
+    const v = await programmVersion({ bin }).catch(() => {
+      return null; // unlesbar: kein Kandidat für pg_upgrade
+    });
+    if (v === haupt) return bin;
+  }
+  return null;
+}
+
+/**
+ * Neue Hauptversion (#1961): Die Datenbank mit `pg_upgrade` (Kopie, nicht --link) in einen neuen Ordner übernehmen.
+ * Der alte bleibt als `daten-<alt>` liegen – für den Rückfall auf die vorige Fassung und bis zum nächsten Update.
+ */
+async function hebeAn(o: PostgresOrte, z: Zugang, altBin: string, ist: number) {
+  const alt = datenOrdner(o);
+  const neu = join(o.ordner, 'daten-neu');
+  await rm(neu, { recursive: true, force: true });
+  if (await laeuft(o)) await lauf(exe(altBin, 'pg_ctl'), ['stop', '-D', alt, '-m', 'fast', '-w', '-t', '60']);
+  await initdb(o, z, neu);
+  const p1 = await freierPort(50_432);
+  const p2 = await freierPort(p1 + 1);
+  await lauf(
+    exe(o.bin, 'pg_upgrade'),
+    ['-b', altBin, '-B', o.bin, '-d', alt, '-D', neu, '-U', z.superuser, '-p', String(p1), '-P', String(p2)],
+    { ...process.env, PGPASSWORD: z.superuserPasswort },
+    o.ordner,
+  );
+  const ablage = join(o.ordner, `daten-${ist}`);
+  await rm(ablage, { recursive: true, force: true });
+  await rename(alt, ablage);
+  await rename(neu, alt);
+}
+
+/**
+ * Rückfall auf eine ältere Fassung mit älterem PostgreSQL (#1961): Liegt der Ordner vor dem Update noch da
+ * (`daten-<soll>`), wird er wieder der aktuelle; der neuere bleibt als `daten-<ist>-verworfen` liegen.
+ */
+async function tauscheZurueck(o: PostgresOrte, ist: number, soll: number): Promise<boolean> {
+  const vorher = join(o.ordner, `daten-${soll}`);
+  if ((await datenVersion(o, vorher)) !== soll) return false;
+  const verworfen = join(o.ordner, `daten-${ist}-verworfen`);
+  await rm(verworfen, { recursive: true, force: true });
+  await rename(datenOrdner(o), verworfen);
+  await rename(vorher, datenOrdner(o));
+  return true;
+}
+
+/**
+ * Nach einem gelungenen Start: verworfene Ordner (daten-<n>-verworfen) löschen und von den Ordnern vor einem Update
+ * (daten-<n>) nur den jüngsten behalten – für den Rückfall auf die vorige Fassung.
+ */
+export async function raeumeAltDatenAuf(o: PostgresOrte): Promise<void> {
+  const namen = await readdir(o.ordner).catch(() => [] as string[]);
+  const vorher = namen
+    .map((n) => /^daten-(\d+)$/.exec(n)?.[1])
+    .filter((n): n is string => !!n)
+    .map(Number);
+  const behalte = vorher.length ? Math.max(...vorher) : null;
+  for (const n of namen) {
+    const m = /^daten-(\d+)(-verworfen)?$/.exec(n);
+    if (m && (m[2] || Number(m[1]) !== behalte)) await rm(join(o.ordner, n), { recursive: true, force: true });
+  }
 }
 
 const pgCtlArgs = (o: PostgresOrte, z: Zugang) => [
@@ -184,7 +255,9 @@ export async function laeuft(o: PostgresOrte): Promise<boolean> {
  */
 export async function starte(
   o: PostgresOrte,
-  meldung: (schritt: 'pg-anlegen' | 'pg-start' | 'pg-bereit') => void = () => {},
+  meldung: (schritt: 'pg-anlegen' | 'pg-upgrade' | 'pg-zurueck' | 'pg-start' | 'pg-bereit') => void = () => {},
+  /** Ordner mit Programmen älterer Hauptversionen (pgsql\bin der vorigen Fassungen) für pg_upgrade. */
+  altProgramme: string[] = [],
 ): Promise<Zugang> {
   let z = await liesZugang(o);
   if (!angelegt(o)) {
@@ -194,12 +267,21 @@ export async function starte(
     throw new Error(`Zugang zur Datenbank fehlt (${join(o.ordner, 'zugang.json')}) – die Datenbank lässt sich so nicht öffnen.`);
   const soll = await programmVersion(o);
   const ist = await datenVersion(o);
-  if (ist !== soll)
-    throw Object.assign(new Error(`Die Datenbank stammt von PostgreSQL ${ist}, mitgeliefert ist ${soll}.`), {
-      code: 'EPGVERSION',
-      ist,
-      soll,
-    });
+  if (ist !== soll) {
+    const altBin = ist && ist < soll ? await findeProgramme(altProgramme, ist) : null;
+    if (altBin && ist) {
+      meldung('pg-upgrade');
+      await hebeAn(o, z, altBin, ist);
+    } else if (ist && ist > soll && (await tauscheZurueck(o, ist, soll))) {
+      meldung('pg-zurueck');
+    } else {
+      throw Object.assign(new Error(`Die Datenbank stammt von PostgreSQL ${ist}, mitgeliefert ist ${soll}.`), {
+        code: 'EPGVERSION',
+        ist,
+        soll,
+      });
+    }
+  }
   await writeFile(join(o.ordner, 'pg_hba.conf'), HBA);
   meldung('pg-start');
   if (!(await laeuft(o))) {
@@ -256,3 +338,37 @@ export async function beende(o: PostgresOrte): Promise<void> {
 /** Adresse für Ablago (ABLAGO_DATABASE_URL). */
 export const adresse = (z: Zugang) =>
   `postgres://${encodeURIComponent(z.benutzer)}:${encodeURIComponent(z.passwort)}@127.0.0.1:${z.port}/${encodeURIComponent(z.datenbank)}`;
+
+const superuserUmgebung = (z: Zugang) => ({ ...process.env, PGPASSWORD: z.superuserPasswort });
+const verbindung = (z: Zugang) => ['-h', '127.0.0.1', '-p', String(z.port), '-U', z.superuser];
+
+/** Sicherung der Datenbank vor dem Start einer neuen Fassung (#1961): `pg_dump` im eigenen Format. */
+export async function sichereDatenbank(o: PostgresOrte, z: Zugang, datei: string): Promise<void> {
+  await mkdir(join(datei, '..'), { recursive: true });
+  const teil = `${datei}.teil`;
+  await lauf(exe(o.bin, 'pg_dump'), [...verbindung(z), '-d', z.datenbank, '-Fc', '-f', teil], superuserUmgebung(z));
+  await rename(teil, datei);
+}
+
+/**
+ * Rückfall auf die vorige Fassung (#1961): Die Datenbank aus der Sicherung vor dem Update wiederherstellen – die neue
+ * Fassung wurde nie bereit, es kam also nichts hinzu; ihre Migrationen wären für die vorige Fassung unbekannt.
+ */
+export async function stelleDatenbankWiederHer(o: PostgresOrte, z: Zugang, datei: string): Promise<void> {
+  const s = postgres({
+    host: '127.0.0.1',
+    port: z.port,
+    user: z.superuser,
+    password: z.superuserPasswort,
+    database: 'postgres',
+    max: 1,
+    onnotice: () => {},
+  });
+  try {
+    await s.unsafe(`DROP DATABASE IF EXISTS "${z.datenbank}" WITH (FORCE)`);
+    await s.unsafe(`CREATE DATABASE "${z.datenbank}" OWNER "${z.benutzer}"`);
+  } finally {
+    await s.end({ timeout: 5 });
+  }
+  await lauf(exe(o.bin, 'pg_restore'), [...verbindung(z), '-d', z.datenbank, '--exit-on-error', datei], superuserUmgebung(z));
+}

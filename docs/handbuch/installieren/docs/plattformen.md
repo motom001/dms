@@ -26,6 +26,7 @@ Jede Zeile nennt die **Ablago-Version und das Datum** der letzten Prüfung bzw. 
 - **x64:** alle automatischen Tests mit PostgreSQL 18, das Image `dms` und `dms-komplett`, die Vorlagen für Synology, UGREEN, QNAP, TrueNAS, Unraid und den Raspberry Pi (starten, Ablago antwortet, Einrichtungsassistent beginnt richtig). Dazu kommt ein wöchentlicher [Lasttest](https://help.ablago.app/admin/aktuell/verkraftet/); die Messwerte stehen in [#576](https://github.com/motom001/dms/issues/576).
 - **arm64:** auf einem echten ARM-Rechner (nicht nachgebildet) die Images `dms` und `dms-komplett` bauen und probehalber starten, die Werkzeuge im Image.
 - **[Linux ohne Docker](linux-paket.md), x64 und arm64:** das Paket auf frisch installiertem **Debian 13** und **Ubuntu 24.04** mit systemd – aus dem Paketlager installieren, im Browser einrichten, Rauchtest, Update von der Vorversion, entfernen. Mit dem PostgreSQL der Distribution (Debian 13: 17, Ubuntu 24.04: 16); die volle Qualitätssicherung bleibt bei 18.
+- **[Windows ohne Docker](windows-programm.md), x64:** der Installer auf **windows-latest** von GitHub – still installieren, Rauchtest der installierten Fassung, Update von der Vorversion über den eingebauten Updater samt `pg_upgrade` von PostgreSQL 17 auf 18, Rückfall bei einer Fassung, die nicht startet, Deinstallation mit und ohne Daten.
 
 Die Vorlagen laufen dabei auf einem gewöhnlichen Linux mit Docker, nicht auf dem NAS selbst. Ob die Oberfläche eines NAS (Container Manager, App Center …) mitspielt, zeigt erst ein echtes Gerät.
 

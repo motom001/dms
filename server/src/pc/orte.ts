@@ -8,7 +8,8 @@
  *   <Daten>\eingang      Eingangsordner
  *   <Daten>\werkzeuge    Arbeitsordner der Dokumentwerkzeuge (nur er ist für den AppContainer offen, #1959)
  *   <Daten>\protokolle   Ausgaben von Ablago und PostgreSQL
- *   <Daten>\pc.json      Einstellungen des Starters (Port, Zugriffsstufe)
+ *   <Daten>\pc.json      Einstellungen des Starters (Port, Zugriffsstufe, zuletzt gelaufene Fassung)
+ *   <Daten>\updates      Installer neuer Fassungen und die Sicherung der Datenbank vor jedem Update (#1961)
  */
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
@@ -25,6 +26,7 @@ export interface PcOrte {
   eingang: string;
   werkzeuge: string;
   protokolle: string;
+  updates: string;
   /** Ordner der mitgelieferten Dokumentwerkzeuge (poppler, qpdf), die es gibt. */
   werkzeugPfade: string[];
 }
@@ -55,6 +57,7 @@ export function orteAus(env: Record<string, string | undefined>, programm: strin
     eingang: join(daten, 'eingang'),
     werkzeuge: join(daten, 'werkzeuge'),
     protokolle: join(daten, 'protokolle'),
+    updates: join(daten, 'updates'),
     werkzeugPfade: [join(programm, 'poppler', 'bin'), join(programm, 'qpdf', 'bin')].filter((p) => existsSync(p)),
   };
 }
@@ -73,14 +76,28 @@ export async function liesEinstellungen(o: PcOrte): Promise<PcEinstellungen> {
   }
 }
 
-/** Port merken, damit Lesezeichen auch nach einem Neustart passen; übrige Einträge (Stufe) bleiben. */
-export async function merkePort(o: PcOrte, port: number): Promise<void> {
+async function merke(o: PcOrte, eintrag: Record<string, unknown>): Promise<void> {
   const datei = join(o.daten, 'pc.json');
   const alt = await readFile(datei, 'utf8').then(
     (x) => JSON.parse(x) as Record<string, unknown>,
     () => ({ stufe: 1 }),
   );
-  await writeFile(datei, JSON.stringify({ ...alt, port }, null, 2));
+  await writeFile(datei, JSON.stringify({ ...alt, ...eintrag }, null, 2));
+}
+
+/** Port merken, damit Lesezeichen auch nach einem Neustart passen; übrige Einträge (Stufe) bleiben. */
+export const merkePort = (o: PcOrte, port: number) => merke(o, { port });
+
+/** Fassung, mit der die Datenbank zuletzt lief (#1961): Wechselt sie, sichert der Starter vorher die Datenbank. */
+export const merkeFassung = (o: PcOrte, fassung: string) => merke(o, { fassung });
+
+export async function letzteFassung(o: PcOrte): Promise<string | null> {
+  try {
+    const f = (JSON.parse(await readFile(join(o.daten, 'pc.json'), 'utf8')) as { fassung?: unknown }).fassung;
+    return typeof f === 'string' && /^\d+\.\d+\.\d+/.test(f) ? f : null;
+  } catch {
+    return null;
+  }
 }
 
 /**

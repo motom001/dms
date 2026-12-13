@@ -91,6 +91,7 @@ nav:
       - Used hardware: gebrauchte-hardware.md
       - "Raspberry Pi – step by step": raspberry-pi.md
       - Windows: windows.md
+      - Windows without Docker: windows-programm.md
       - Proxmox and co.: proxmox.md
       - Any server with Docker: docker.md
   - "Without your own server: at a provider": anbieter.md
