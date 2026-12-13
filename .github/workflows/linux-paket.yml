@@ -125,6 +125,8 @@ jobs:
       # apt-ftparchive für das Paketlager der Probe (deploy/linux/paketlager.sh).
       - name: apt-utils installieren
         run: command -v apt-ftparchive >/dev/null || bash "$GITHUB_WORKSPACE/.github/werkzeuge/apt-pakete.sh" apt-utils
+      # Die Rauchtests brauchen axe-core aus den Abhängigkeiten des Repositorys (web/rauchtest/muster.mjs).
+      - run: npm ci --no-audit --no-fund
       # Playwright mit fester Version aus web/rauchtest (#1272), nur Chromium – wie die Rauchtests in image.yml.
       - name: Playwright installieren
         working-directory: web/rauchtest
