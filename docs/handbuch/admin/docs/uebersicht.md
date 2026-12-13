@@ -1,15 +1,15 @@
 # Werkbank und Übersicht
 
-Die **Werkbank** gibt es nur im [Verwaltungsmodus](verwalten.md#der-verwaltungsmodus): Benutzermenü → **Ablago verwalten**. Danach landest du in der **Übersicht** – sie zeigt die Meldungen deiner eigenen Bereiche. Führt dich ein Link in die Werkbank (z. B. aus einer E-Mail „Sicherung fehlgeschlagen“), landest du nach „Ablago verwalten“ genau dort. Die **Ablage** erreichst du im Modus jederzeit über **Ablage** oben, etwa um nachzusehen, was eine Mappe enthält. Links stehen die Bereiche, die du verwalten darfst, in Gruppen, geordnet nach dem, was du gerade tun willst – die Ablage aufbauen, Benutzer verwalten, Datenschutz, Post hereinholen, Daten sichern, Grundeinstellungen ändern oder einem Fehler nachgehen. Welche Bereiche du siehst, hängt von der [Vorlage](#werkbank-anpassen) ab:
+Die **Werkbank** gibt es nur im [Verwaltungsmodus](verwalten.md#der-verwaltungsmodus): Benutzermenü → **Ablago verwalten**. Danach landest du in der **Übersicht** – sie zeigt die Meldungen deiner eigenen Bereiche. Führt dich ein Link in die Werkbank (z. B. aus einer E-Mail „Sicherung fehlgeschlagen“), landest du nach „Ablago verwalten“ genau dort. Die **Ablage** erreichst du im Modus jederzeit über **Ablage** oben, etwa um nachzusehen, was eine Mappe enthält. Links stehen die Bereiche, die du verwalten darfst, in Gruppen, geordnet nach dem, was du gerade tun willst – Benutzer verwalten, die Ablage aufbauen, Post hereinholen, Daten sichern, Datenschutz, Grundeinstellungen ändern oder einem Fehler nachgehen. Oben steht, was man nach der Einrichtung am häufigsten braucht; die Pakete stehen am Ende von „Ablage aufbauen“, weil der Einrichtungsassistent sie schon installiert und man sie danach selten öffnet. Welche Bereiche du siehst, hängt von der [Vorlage](#werkbank-anpassen) ab:
 
 <!-- bereiche:gruppen -->
 | Gruppe | Bereiche |
 | --- | --- |
-| **Ablage aufbauen** | [Pakete](pakete.md), [Beispiel-Ablage](beispielablage.md), [Mappentypen](mappentypen.md), [Ansichten](sichten.md), [Nummernkreise](nummernkreise.md), [Automatisierungen](automatisierungen.md), [Automatisierungsvorlagen](automatisierungsvorlagen.md), [Rundgänge](rundgaenge.md), [Tipps](tipps.md) |
 | **Benutzer und Sicherheit** | [Benutzer](benutzer.md), [Verschlüsselung](verschluesselung.md), [Aufbewahrung abgelaufen](archiv.md#nach-der-frist-aufbewahrung-abgelaufen) (nur mit Archivmodus), [Stempel](stempel.md) |
-| **Datenschutz** | [Datenschutz-Auskünfte](datenschutz.md#auskunft-erteilen), [Löschkonzept](loeschkonzept.md#aus-dem-dms-erzeugen), [Löschprotokoll](datenschutz.md#loschprotokoll) |
+| **Ablage aufbauen** | [Mappentypen](mappentypen.md), [Ansichten](sichten.md), [Nummernkreise](nummernkreise.md), [Automatisierungen](automatisierungen.md), [Automatisierungsvorlagen](automatisierungsvorlagen.md), [Rundgänge](rundgaenge.md), [Tipps](tipps.md), [Pakete](pakete.md), [Beispiel-Ablage](beispielablage.md) |
 | **Post und Eingänge** | [Postfächer](postfaecher.md), [Eingangsordner](eingangsordner.md) (nur wenn der Ordner eingebunden ist), [WebDAV-Laufwerk](webdav.md), [Gleichbedeutende Wörter](suche.md#gleichbedeutende-worter) |
 | **Daten sichern** | [Sicherung](sicherung.md), [Vollexport](export.md), [Papierkorb](papierkorb.md), [Daten sichern → Einstellungen](daten-einstellungen.md) |
+| **Datenschutz** | [Datenschutz-Auskünfte](datenschutz.md#auskunft-erteilen), [Löschkonzept](loeschkonzept.md#aus-dem-dms-erzeugen), [Löschprotokoll](datenschutz.md#loschprotokoll) |
 | **Einstellungen** | [E-Mail und Adresse](installation.md#e-mail-und-adresse), [Region](region.md), [Sprachen](sprachen.md), [Eigene Organisation](organisation.md), [Aufgaben](aufgaben.md#werkbank-aufgaben), [Anmeldeschutz](anmeldeschutz.md), [Designs](designs.md), [Datenbank-Anbindung](installation.md#datenbank-anbindung) |
 | **Wartung und Fehlersuche** | [Systemzustand](speicherplatz.md), [Protokoll](fehlersuche.md#protokoll), [Gemeldete Fehler](fehlersuche.md#gemeldete-fehler), [Wartung](wartungsmodus.md), [Lasttest-Daten](demo.md) |
 <!-- /bereiche:gruppen -->
@@ -221,8 +221,10 @@ Die Stufe wählst du im Einrichtungsassistenten im Schritt „Nutzung“ und sp�
 | Bereich | Einsteiger | Haushalt | Selbständig | Betrieb | Alles |
 | --- | :-: | :-: | :-: | :-: | :-: |
 | Übersicht | ● | ● | ● | ● | ● |
-| [Pakete](pakete.md) | ● | ● | ● | ● | ● |
-| [Beispiel-Ablage](beispielablage.md) | ● | ● | ● | ● | ● |
+| [Benutzer](benutzer.md) | ● | ● | ● | ● | ● |
+| [Verschlüsselung](verschluesselung.md) | ● | ● | ● | ● | ● |
+| [Aufbewahrung abgelaufen](archiv.md#nach-der-frist-aufbewahrung-abgelaufen) |   |   | ● | ● | ● |
+| [Stempel](stempel.md) |   | ● | ● | ● | ● |
 | [Mappentypen](mappentypen.md) |   | ● | ● | ● | ● |
 | [Ansichten](sichten.md) |   | ● | ● | ● | ● |
 | [Nummernkreise](nummernkreise.md) |   |   | ● | ● | ● |
@@ -230,13 +232,8 @@ Die Stufe wählst du im Einrichtungsassistenten im Schritt „Nutzung“ und sp�
 | [Automatisierungsvorlagen](automatisierungsvorlagen.md) |   | ● | ● | ● | ● |
 | [Rundgänge](rundgaenge.md) |   |   |   | ● | ● |
 | [Tipps](tipps.md) |   | ● | ● | ● | ● |
-| [Benutzer](benutzer.md) | ● | ● | ● | ● | ● |
-| [Verschlüsselung](verschluesselung.md) | ● | ● | ● | ● | ● |
-| [Aufbewahrung abgelaufen](archiv.md#nach-der-frist-aufbewahrung-abgelaufen) |   |   | ● | ● | ● |
-| [Stempel](stempel.md) |   | ● | ● | ● | ● |
-| [Datenschutz-Auskünfte](datenschutz.md#auskunft-erteilen) |   |   | ● | ● | ● |
-| [Löschkonzept](loeschkonzept.md#aus-dem-dms-erzeugen) |   |   | ● | ● | ● |
-| [Löschprotokoll](datenschutz.md#loschprotokoll) |   |   | ● | ● | ● |
+| [Pakete](pakete.md) | ● | ● | ● | ● | ● |
+| [Beispiel-Ablage](beispielablage.md) | ● | ● | ● | ● | ● |
 | [Postfächer](postfaecher.md) |   | ● | ● | ● | ● |
 | [Eingangsordner](eingangsordner.md) |   | ● | ● | ● | ● |
 | [WebDAV-Laufwerk](webdav.md) |   | ● | ● | ● | ● |
@@ -245,6 +242,9 @@ Die Stufe wählst du im Einrichtungsassistenten im Schritt „Nutzung“ und sp�
 | [Vollexport](export.md) |   | ● | ● | ● | ● |
 | [Papierkorb](papierkorb.md) | ● | ● | ● | ● | ● |
 | [Daten sichern → Einstellungen](daten-einstellungen.md) |   | ● | ● | ● | ● |
+| [Datenschutz-Auskünfte](datenschutz.md#auskunft-erteilen) |   |   | ● | ● | ● |
+| [Löschkonzept](loeschkonzept.md#aus-dem-dms-erzeugen) |   |   | ● | ● | ● |
+| [Löschprotokoll](datenschutz.md#loschprotokoll) |   |   | ● | ● | ● |
 | [E-Mail und Adresse](installation.md#e-mail-und-adresse) | ● | ● | ● | ● | ● |
 | [Region](region.md) | ● | ● | ● | ● | ● |
 | [Sprachen](sprachen.md) |   | ● | ● | ● | ● |
@@ -279,8 +279,10 @@ Ist ein ausgeblendeter Bereich eingerichtet, etwa ein Postfach oder die Anmeldun
 <!-- bereiche:wofuer -->
 | Bereich | Wofür | Stufe |
 | --- | --- | --- |
-| [Pakete](pakete.md) | Fertige Mappentypen und Ansichten installieren | ab Einsteiger |
-| [Beispiel-Ablage](beispielablage.md) | Eine gefüllte Ablage zum Umsehen anlegen und wieder entfernen | ab Einsteiger |
+| [Benutzer](benutzer.md) | Benutzer und Rollen anlegen | ab Einsteiger |
+| [Verschlüsselung](verschluesselung.md) | Den Schlüssel für Passwörter und Sicherungen | ab Einsteiger |
+| [Aufbewahrung abgelaufen](archiv.md#nach-der-frist-aufbewahrung-abgelaufen) | Mappen, deren Aufbewahrungsfrist abgelaufen ist, prüfen und löschen (nur mit Archivmodus) | ab Selbständig |
+| [Stempel](stempel.md) | Vorlagen für Stempel und Wasserzeichen beim Weitergeben | ab Haushalt |
 | [Mappentypen](mappentypen.md) | Eigene Arten von Mappen bauen | ab Haushalt |
 | [Ansichten](sichten.md) | Die Sammlungen links in der Ablage ordnen | ab Haushalt |
 | [Nummernkreise](nummernkreise.md) | Fortlaufende Nummern, z. B. für Rechnungen | ab Selbständig |
@@ -288,13 +290,8 @@ Ist ein ausgeblendeter Bereich eingerichtet, etwa ein Postfach oder die Anmeldun
 | [Automatisierungsvorlagen](automatisierungsvorlagen.md) | Vorlagen für Abläufe an einer Mappe: „Aufgabe vergeben“, „Erinnern“, Wiedervorlage – wann sie laufen, wer die Aufgabe bekommt und was beim Anwenden gefragt wird | ab Haushalt |
 | [Rundgänge](rundgaenge.md) | Wenn ihr im Betrieb eigene Rundgänge schreiben oder Rundgänge ein- und ausschalten wollt – kurze Führungen an der echten Oberfläche. | ab Betrieb |
 | [Tipps](tipps.md) | Wenn du Tipps an eure Arbeitsweise anpassen, eigene schreiben oder einzelne ausschalten willst. | ab Haushalt |
-| [Benutzer](benutzer.md) | Benutzer und Rollen anlegen | ab Einsteiger |
-| [Verschlüsselung](verschluesselung.md) | Den Schlüssel für Passwörter und Sicherungen | ab Einsteiger |
-| [Aufbewahrung abgelaufen](archiv.md#nach-der-frist-aufbewahrung-abgelaufen) | Mappen, deren Aufbewahrungsfrist abgelaufen ist, prüfen und löschen (nur mit Archivmodus) | ab Selbständig |
-| [Stempel](stempel.md) | Vorlagen für Stempel und Wasserzeichen beim Weitergeben | ab Haushalt |
-| [Datenschutz-Auskünfte](datenschutz.md#auskunft-erteilen) | Auskunft nach Art. 15 DSGVO an Kunden, Mieter und Kontakte: anfragen, erzeugen, zustellen, Nachweis | ab Selbständig |
-| [Löschkonzept](loeschkonzept.md#aus-dem-dms-erzeugen) | Löschkonzept erzeugen: Lücken schließen und festlegen, welche Mappentypen Personendaten enthalten | ab Selbständig |
-| [Löschprotokoll](datenschutz.md#loschprotokoll) | Nachweis, was wann gelöscht wurde – ansehen, filtern, als PDF oder CSV ausgeben | ab Selbständig |
+| [Pakete](pakete.md) | Fertige Mappentypen und Ansichten installieren | ab Einsteiger |
+| [Beispiel-Ablage](beispielablage.md) | Eine gefüllte Ablage zum Umsehen anlegen und wieder entfernen | ab Einsteiger |
 | [Postfächer](postfaecher.md) | Post aus einem E-Mail-Konto abholen | ab Haushalt |
 | [Eingangsordner](eingangsordner.md) | Scans aus einem Ordner übernehmen | ab Haushalt |
 | [WebDAV-Laufwerk](webdav.md) | Die Ablage im Explorer, Finder oder in der Dateien-App einbinden und Dateien hineinlegen | ab Haushalt |
@@ -303,6 +300,9 @@ Ist ein ausgeblendeter Bereich eingerichtet, etwa ein Postfach oder die Anmeldun
 | [Vollexport](export.md) | Alle Daten in offenen Formaten mitnehmen | ab Haushalt |
 | [Papierkorb](papierkorb.md) | Gelöschte Mappen zurückholen | ab Einsteiger |
 | [Daten sichern → Einstellungen](daten-einstellungen.md) | Wie lange Gelöschtes im Papierkorb bleibt und ob Benutzer ihre eigenen Daten exportieren dürfen | ab Haushalt |
+| [Datenschutz-Auskünfte](datenschutz.md#auskunft-erteilen) | Auskunft nach Art. 15 DSGVO an Kunden, Mieter und Kontakte: anfragen, erzeugen, zustellen, Nachweis | ab Selbständig |
+| [Löschkonzept](loeschkonzept.md#aus-dem-dms-erzeugen) | Löschkonzept erzeugen: Lücken schließen und festlegen, welche Mappentypen Personendaten enthalten | ab Selbständig |
+| [Löschprotokoll](datenschutz.md#loschprotokoll) | Nachweis, was wann gelöscht wurde – ansehen, filtern, als PDF oder CSV ausgeben | ab Selbständig |
 | [E-Mail und Adresse](installation.md#e-mail-und-adresse) | E-Mail-Versand und Adresse von Ablago | ab Einsteiger |
 | [Region](region.md) | Land, Bundesland, Zeitzone und Formate – für Feiertage, „heute“, Uhrzeiten, Datum, Zahlen, Telefonnummern und den Wochenbeginn | ab Einsteiger |
 | [Sprachen](sprachen.md) | Wenn in deiner Ablage auch Englisch oder eine weitere Sprache gesprochen wird. | ab Haushalt |

@@ -1,15 +1,15 @@
 # Workbench and overview {#werkbank-und-ubersicht}
 
-The **workbench** only exists in [Administration mode](verwalten.md#der-verwaltungsmodus): user menu → **Administer Ablago**. Afterwards you land on the **overview** – it shows the messages of your own areas. If a link leads you into the workbench (e.g. from an email "Backup failed"), you land exactly there after "Administer Ablago". You can reach the **Library** in this mode at any time via **Library** at the top, for instance to check what a folder contains. On the left are the areas you may manage, in groups, ordered by what you want to do right now – build the Library, manage users, data protection, bring in post, back up data, change basic settings or track down an error. Which areas you see depends on the [Template](#werkbank-anpassen):
+The **workbench** only exists in [Administration mode](verwalten.md#der-verwaltungsmodus): user menu → **Administer Ablago**. Afterwards you land on the **overview** – it shows the messages of your own areas. If a link leads you into the workbench (e.g. from an email "Backup failed"), you land exactly there after "Administer Ablago". You can reach the **Library** in this mode at any time via **Library** at the top, for instance to check what a folder contains. On the left are the areas you may manage, in groups, ordered by what you want to do right now – manage users, build the Library, bring in post, back up data, data protection, change basic settings or track down an error. What you need most often after setup is at the top; the packages are at the end of “Build the Library”, because the setup assistant already installs them and you rarely open them afterwards. Which areas you see depends on the [Template](#werkbank-anpassen):
 
 <!-- bereiche:gruppen -->
 | Group | Areas |
 | --- | --- |
-| **Build the Library** | [Packages](pakete.md), [Example Library](beispielablage.md), [Folder types](mappentypen.md), [Views](sichten.md), [Number sequences](nummernkreise.md), [Automations](automatisierungen.md), [Automation templates](automatisierungsvorlagen.md), [Tours](rundgaenge.md), [Tips](tipps.md) |
 | **Users and security** | [Users](benutzer.md), [Encryption](verschluesselung.md), [Retention expired](archiv.md#nach-der-frist-aufbewahrung-abgelaufen) (only with archive mode), [Stamps](stempel.md) |
-| **Data protection** | [Data protection requests](datenschutz.md#auskunft-erteilen), [Deletion concept](loeschkonzept.md#aus-dem-dms-erzeugen), [Deletion log](datenschutz.md#loschprotokoll) |
+| **Build the Library** | [Folder types](mappentypen.md), [Views](sichten.md), [Number sequences](nummernkreise.md), [Automations](automatisierungen.md), [Automation templates](automatisierungsvorlagen.md), [Tours](rundgaenge.md), [Tips](tipps.md), [Packages](pakete.md), [Example Library](beispielablage.md) |
 | **Post and intake** | [Mailboxes](postfaecher.md), [Intake folder](eingangsordner.md) (only if the folder is mounted), [WebDAV drive](webdav.md), [Synonyms](suche.md#gleichbedeutende-worter) |
 | **Back up data** | [Backup](sicherung.md), [Full export](export.md), [Bin](papierkorb.md), [Back up data → Settings](daten-einstellungen.md) |
+| **Data protection** | [Data protection requests](datenschutz.md#auskunft-erteilen), [Deletion concept](loeschkonzept.md#aus-dem-dms-erzeugen), [Deletion log](datenschutz.md#loschprotokoll) |
 | **Settings** | [Email and address](installation.md#e-mail-und-adresse), [Region](region.md), [Languages](sprachen.md), [Own organisation](organisation.md), [Tasks](aufgaben.md#werkbank-aufgaben), [Sign-in protection](anmeldeschutz.md), [Themes](designs.md), [Database connection](installation.md#datenbank-anbindung) |
 | **Maintenance and troubleshooting** | [System health](speicherplatz.md), [Log](fehlersuche.md#protokoll), [Reported errors](fehlersuche.md#gemeldete-fehler), [Maintenance](wartungsmodus.md), [Load test data](demo.md) |
 <!-- /bereiche:gruppen -->
@@ -221,8 +221,10 @@ You choose the level in the setup wizard in the step “Use” and later here. E
 | Area | Beginner | Household | Self-employed | Business | Everything |
 | --- | :-: | :-: | :-: | :-: | :-: |
 | Overview | ● | ● | ● | ● | ● |
-| [Packages](pakete.md) | ● | ● | ● | ● | ● |
-| [Example Library](beispielablage.md) | ● | ● | ● | ● | ● |
+| [Users](benutzer.md) | ● | ● | ● | ● | ● |
+| [Encryption](verschluesselung.md) | ● | ● | ● | ● | ● |
+| [Retention expired](archiv.md#nach-der-frist-aufbewahrung-abgelaufen) |   |   | ● | ● | ● |
+| [Stamps](stempel.md) |   | ● | ● | ● | ● |
 | [Folder types](mappentypen.md) |   | ● | ● | ● | ● |
 | [Views](sichten.md) |   | ● | ● | ● | ● |
 | [Number sequences](nummernkreise.md) |   |   | ● | ● | ● |
@@ -230,13 +232,8 @@ You choose the level in the setup wizard in the step “Use” and later here. E
 | [Automation templates](automatisierungsvorlagen.md) |   | ● | ● | ● | ● |
 | [Tours](rundgaenge.md) |   |   |   | ● | ● |
 | [Tips](tipps.md) |   | ● | ● | ● | ● |
-| [Users](benutzer.md) | ● | ● | ● | ● | ● |
-| [Encryption](verschluesselung.md) | ● | ● | ● | ● | ● |
-| [Retention expired](archiv.md#nach-der-frist-aufbewahrung-abgelaufen) |   |   | ● | ● | ● |
-| [Stamps](stempel.md) |   | ● | ● | ● | ● |
-| [Data protection requests](datenschutz.md#auskunft-erteilen) |   |   | ● | ● | ● |
-| [Deletion concept](loeschkonzept.md#aus-dem-dms-erzeugen) |   |   | ● | ● | ● |
-| [Deletion log](datenschutz.md#loschprotokoll) |   |   | ● | ● | ● |
+| [Packages](pakete.md) | ● | ● | ● | ● | ● |
+| [Example Library](beispielablage.md) | ● | ● | ● | ● | ● |
 | [Mailboxes](postfaecher.md) |   | ● | ● | ● | ● |
 | [Intake folder](eingangsordner.md) |   | ● | ● | ● | ● |
 | [WebDAV drive](webdav.md) |   | ● | ● | ● | ● |
@@ -245,6 +242,9 @@ You choose the level in the setup wizard in the step “Use” and later here. E
 | [Full export](export.md) |   | ● | ● | ● | ● |
 | [Bin](papierkorb.md) | ● | ● | ● | ● | ● |
 | [Back up data → Settings](daten-einstellungen.md) |   | ● | ● | ● | ● |
+| [Data protection requests](datenschutz.md#auskunft-erteilen) |   |   | ● | ● | ● |
+| [Deletion concept](loeschkonzept.md#aus-dem-dms-erzeugen) |   |   | ● | ● | ● |
+| [Deletion log](datenschutz.md#loschprotokoll) |   |   | ● | ● | ● |
 | [Email and address](installation.md#e-mail-und-adresse) | ● | ● | ● | ● | ● |
 | [Region](region.md) | ● | ● | ● | ● | ● |
 | [Languages](sprachen.md) |   | ● | ● | ● | ● |
@@ -279,8 +279,10 @@ If a hidden area is set up, for instance a mailbox or sign-in via a provider, it
 <!-- bereiche:wofuer -->
 | Area | What for | Level |
 | --- | --- | --- |
-| [Packages](pakete.md) | Install ready-made folder types and views | from Beginner |
-| [Example Library](beispielablage.md) | Create a filled Library to look around in and remove it again | from Beginner |
+| [Users](benutzer.md) | Create users and roles | from Beginner |
+| [Encryption](verschluesselung.md) | The key for passwords and backups | from Beginner |
+| [Retention expired](archiv.md#nach-der-frist-aufbewahrung-abgelaufen) | Check and delete folders whose retention period has expired (only with archive mode) | from Self-employed |
+| [Stamps](stempel.md) | Templates for stamps and watermarks when passing on | from Household |
 | [Folder types](mappentypen.md) | Build your own kinds of folders | from Household |
 | [Views](sichten.md) | Arrange the collections on the left in the library | from Household |
 | [Number sequences](nummernkreise.md) | Sequential numbers, e.g. for invoices | from Self-employed |
@@ -288,13 +290,8 @@ If a hidden area is set up, for instance a mailbox or sign-in via a provider, it
 | [Automation templates](automatisierungsvorlagen.md) | Templates for runs on a folder: “Assign task”, “Remind”, follow-up – when they run, who gets the task and what is asked when applying them | from Household |
 | [Tours](rundgaenge.md) | When your business wants to write its own tours or switch tours on or off – short guided tours of the real interface. | from Business |
 | [Tips](tipps.md) | When you want to adapt tips to the way you work, write your own or switch some off. | from Household |
-| [Users](benutzer.md) | Create users and roles | from Beginner |
-| [Encryption](verschluesselung.md) | The key for passwords and backups | from Beginner |
-| [Retention expired](archiv.md#nach-der-frist-aufbewahrung-abgelaufen) | Check and delete folders whose retention period has expired (only with archive mode) | from Self-employed |
-| [Stamps](stempel.md) | Templates for stamps and watermarks when passing on | from Household |
-| [Data protection requests](datenschutz.md#auskunft-erteilen) | Access requests under Art. 15 GDPR for customers, tenants and contacts: request, create, deliver, evidence | from Self-employed |
-| [Deletion concept](loeschkonzept.md#aus-dem-dms-erzeugen) | Create a deletion concept: close gaps and set which folder types contain personal data | from Self-employed |
-| [Deletion log](datenschutz.md#loschprotokoll) | Evidence of what was deleted when – view, filter, export as PDF or CSV | from Self-employed |
+| [Packages](pakete.md) | Install ready-made folder types and views | from Beginner |
+| [Example Library](beispielablage.md) | Create a filled Library to look around in and remove it again | from Beginner |
 | [Mailboxes](postfaecher.md) | Fetch post from an email account | from Household |
 | [Intake folder](eingangsordner.md) | Take over scans from a folder | from Household |
 | [WebDAV drive](webdav.md) | Connect the library in Explorer, Finder or the Files app and drop files into it | from Household |
@@ -303,6 +300,9 @@ If a hidden area is set up, for instance a mailbox or sign-in via a provider, it
 | [Full export](export.md) | Take all data with you in open formats | from Household |
 | [Bin](papierkorb.md) | Bring back deleted folders | from Beginner |
 | [Back up data → Settings](daten-einstellungen.md) | How long deleted items stay in the bin and whether users may export their own data | from Household |
+| [Data protection requests](datenschutz.md#auskunft-erteilen) | Access requests under Art. 15 GDPR for customers, tenants and contacts: request, create, deliver, evidence | from Self-employed |
+| [Deletion concept](loeschkonzept.md#aus-dem-dms-erzeugen) | Create a deletion concept: close gaps and set which folder types contain personal data | from Self-employed |
+| [Deletion log](datenschutz.md#loschprotokoll) | Evidence of what was deleted when – view, filter, export as PDF or CSV | from Self-employed |
 | [Email and address](installation.md#e-mail-und-adresse) | Email sending and Ablago’s address | from Beginner |
 | [Region](region.md) | Country, federal state, time zone and formats – for public holidays, “today”, times, dates, numbers, phone numbers and the first day of the week | from Beginner |
 | [Languages](sprachen.md) | If English or another language is also spoken in your library. | from Household |

@@ -103,7 +103,8 @@ describe('Verwaltungsrecht an der Person (#818)', () => {
 
   it('Recht, Baum und Bereiche: „Gesamte Verwaltung“ steht allein, Dienstkonten nie', () => {
     assert.deepEqual(liesVerwaltung(['benutzer', '*', 'typen']), [GESAMT]);
-    assert.deepEqual(liesVerwaltung(['typen', 'gibt-es-nicht', 'benutzer', 'typen']), ['typen', 'benutzer']);
+    // In der Reihenfolge der Leiste (#1947: Benutzer und Sicherheit vor „Ablage aufbauen“).
+    assert.deepEqual(liesVerwaltung(['typen', 'gibt-es-nicht', 'benutzer', 'typen']), ['benutzer', 'typen']);
     assert.deepEqual(liesVerwaltung('*'), []);
     assert.equal(darfBereich({ verwaltung: ['benutzer'] }, 'benutzer'), true);
     assert.equal(darfBereich({ verwaltung: ['benutzer'] }, 'sicherung'), false);
@@ -237,11 +238,11 @@ describe('Verwaltungsrecht an der Person (#818)', () => {
     const seit = marke();
     const mit = await x.rufe(c, 'PUT', `/api/benutzer/${x.petra.id}/verwaltung`, { verwaltung: ['typen', 'benutzer'] });
     assert.equal(mit.statusCode, 200, mit.body);
-    assert.deepEqual(mit.json().verwaltung, ['typen', 'benutzer']);
+    assert.deepEqual(mit.json().verwaltung, ['benutzer', 'typen']);
     const e = protokoll.eintraege({ seit }).find((y) => y.text === 'Verwaltungsrecht vergeben')!;
     assert.deepEqual(
       [e.daten?.person, e.daten?.vorher, e.daten?.nachher, e.daten?.von],
-      ['petra@example.org', '–', 'typen, benutzer', 'lena@example.org'],
+      ['petra@example.org', '–', 'benutzer, typen', 'lena@example.org'],
     );
     // Schutzregel: Lena ist die letzte mit „Gesamte Verwaltung“.
     assert.equal((await x.rufe(c, 'PUT', `/api/benutzer/${x.lena.id}/verwaltung`, { verwaltung: ['benutzer'] })).statusCode, 409);

@@ -27,11 +27,13 @@ export const VORLAGEN = Object.fromEntries(STUFEN.map((v) => [v, vorlage(v)])) a
 
 /**
  * Gruppen der Leiste (#68), nach Aufgaben statt nach Technik (#354, neu geordnet #717/#725): je etwa 7 ± 2 Bereiche.
+ * Reihenfolge nach Häufigkeit nach der Einrichtung (#1947): Benutzer und Sicherheit, dann Ablage aufbauen (Pakete dort
+ * am Ende), Post, Sichern; Datenschutz, Einstellungen und Wartung braucht man seltener.
  * Datenschutz (#1184) ist eine kleine eigene Gruppe: Auskünfte, Löschkonzept, Löschprotokoll. Ob sie in der Leiste steht,
  * entscheidet seit #1319 nur die Stufe (ab Selbständig) bzw. die eigenen Ein- und Ausblendungen – nicht mehr zusätzlich
  * das Merkmal „beruflich genutzt“. Die Kennung der Gruppe wird nirgends gespeichert – gespeichert sind nur Bereiche.
  */
-const GRUPPENFOLGE = ['ablage', 'benutzer', 'datenschutz', 'post', 'sichern', 'einstellungen', 'wartung'] as const;
+const GRUPPENFOLGE = ['benutzer', 'ablage', 'post', 'sichern', 'datenschutz', 'einstellungen', 'wartung'] as const;
 export type Gruppe = (typeof GRUPPENFOLGE)[number];
 export const GRUPPEN = Object.fromEntries(GRUPPENFOLGE.map((g) => [g, t.frei(`werkbank.gruppe.${g}`)])) as Record<Gruppe, string>;
 
@@ -112,14 +114,20 @@ type MitgelieferteKennung = `ablago.${string}`;
  * Leiste (#354). Eine neue Seite braucht hier einen Eintrag; Leiste, Wegwahl (`web/src/werkbank/rahmen/seiten.ts`),
  * Verwaltungsrecht, Hilfe, Zahlen und die Tabellen im Handbuch lesen daraus. Name und „wann“ kommen aus der Sprachdatei
  * (`werkbank.bereich.<pfad>.name` / `.wann`); ein Test meldet fehlende Texte, Seiten und Handbuchseiten.
- * Datenschutz steht unter „Benutzer und Sicherheit“ (#354, vorher „Ablage aufbauen“).
+ * Reihenfolge seit #1947 nach Häufigkeit nach der Einrichtung: Benutzer und Sicherheit zuerst, in „Ablage aufbauen“
+ * Mappentypen und Ansichten vor den Paketen.
  */
 const EINTRAEGE = [
-  // Ablage aufbauen (#717): erst Fertiges, dann Feinarbeit, zum Schluss, was auf allem aufbaut.
+  // Benutzer und Sicherheit (#1947): ganz oben – Personen anlegen und einladen ist nach der Einrichtung das Häufigste,
+  // auch für Einsteiger, die von „Ablage aufbauen“ nur Pakete und Beispiel-Ablage sehen.
+  { pfad: 'benutzer', gruppe: 'benutzer', ab: E, hilfe: 'werkbank.benutzer', mitte: true, zaehler: 'benutzer' },
+  { pfad: 'verschluesselung', gruppe: 'benutzer', ab: E, hilfe: 'werkbank.verschluesselung' },
+  // „Aufbewahrung abgelaufen“ (#725, früher „Darf weg“) und Stempel (#717) regeln, was die Ablage verlässt.
+  { pfad: 'aufbewahrung', gruppe: 'benutzer', ab: S, hilfe: 'werkbank.aufbewahrung', zaehler: 'darfWeg' },
+  { pfad: 'stempel', gruppe: 'benutzer', ab: H, hilfe: 'werkbank.stempel', mitte: true, zaehler: 'stempel' },
+  // Ablage aufbauen (#717, #1947): erst, was man nach der Einrichtung oft anfasst, dann Feinarbeit, zum Schluss Pakete
+  // und Beispiel-Ablage, die man vor allem bei der Einrichtung braucht.
   // Die Nutzung (#1032, privat oder auch beruflich) steht seit #1170 oben auf „Eigene Organisation“ unter Einstellungen.
-  { pfad: 'pakete', gruppe: 'ablage', ab: E, hilfe: 'werkbank.pakete', mitte: true, zaehler: 'pakete' },
-  // Beispiel-Ablage (#988): gleich nach den Paketen, deren Beispiele sie anlegt – schon für Einsteiger.
-  { pfad: 'beispielablage', gruppe: 'ablage', ab: E, hilfe: 'werkbank.beispielablage' },
   { pfad: 'typen', gruppe: 'ablage', ab: H, hilfe: 'werkbank.typen', mitte: true },
   { pfad: 'sichten', gruppe: 'ablage', ab: H, hilfe: 'werkbank.sichten', mitte: true },
   { pfad: 'nummernkreise', gruppe: 'ablage', ab: S, hilfe: 'werkbank.nummernkreise', mitte: true, zaehler: 'nummernkreise' },
@@ -133,16 +141,11 @@ const EINTRAEGE = [
   { pfad: 'rundgaenge', gruppe: 'ablage', ab: B, hilfe: 'werkbank.rundgaenge', mitte: true, zaehler: 'rundgaenge' },
   // Tipps (#942): daneben – Tipps können Rundgänge starten.
   { pfad: 'tipps', gruppe: 'ablage', ab: H, hilfe: 'werkbank.tipps', mitte: true, zaehler: 'tipps' },
-  { pfad: 'benutzer', gruppe: 'benutzer', ab: E, hilfe: 'werkbank.benutzer', mitte: true, zaehler: 'benutzer' },
-  { pfad: 'verschluesselung', gruppe: 'benutzer', ab: E, hilfe: 'werkbank.verschluesselung' },
-  // „Aufbewahrung abgelaufen“ (#725, früher „Darf weg“) und Stempel (#717) regeln, was die Ablage verlässt.
-  { pfad: 'aufbewahrung', gruppe: 'benutzer', ab: S, hilfe: 'werkbank.aufbewahrung', zaehler: 'darfWeg' },
-  { pfad: 'stempel', gruppe: 'benutzer', ab: H, hilfe: 'werkbank.stempel', mitte: true, zaehler: 'stempel' },
-  // Datenschutz (#1184, vorher unter „Benutzer und Sicherheit“, #668): Auskünfte (mit Mitte, wachsende Sammlung),
-  // Löschkonzept und Löschprotokoll (vorher Abschnitt des Löschkonzepts) als drei klar getrennte Einträge.
-  { pfad: 'auskuenfte', gruppe: 'datenschutz', ab: S, hilfe: 'werkbank.auskuenfte', mitte: true, zaehler: 'auskuenfte' },
-  { pfad: 'loeschkonzept', gruppe: 'datenschutz', ab: S, hilfe: 'werkbank.loeschkonzept' },
-  { pfad: 'loeschprotokoll', gruppe: 'datenschutz', ab: S, hilfe: 'werkbank.loeschprotokoll', auchMit: ['loeschkonzept'] },
+  // Pakete (#1947): am Ende der Gruppe. Gebraucht werden sie vor allem bei der Einrichtung – die erledigt der Assistent;
+  // danach öffnet man Mappentypen und Ansichten viel öfter. Ganz oben verwirrten sie beim ersten Blick in die Werkbank.
+  { pfad: 'pakete', gruppe: 'ablage', ab: E, hilfe: 'werkbank.pakete', mitte: true, zaehler: 'pakete' },
+  // Beispiel-Ablage (#988): gleich nach den Paketen, deren Beispiele sie anlegt – schon für Einsteiger.
+  { pfad: 'beispielablage', gruppe: 'ablage', ab: E, hilfe: 'werkbank.beispielablage' },
   { pfad: 'postfaecher', gruppe: 'post', ab: H, hilfe: 'werkbank.postfaecher', mitte: true, zaehler: 'postfaecher' },
   { pfad: 'eingangsordner', gruppe: 'post', ab: H, hilfe: 'werkbank.eingangsordner' },
   { pfad: 'webdav', gruppe: 'post', ab: H, hilfe: 'werkbank.webdav' },
@@ -159,6 +162,12 @@ const EINTRAEGE = [
   // den Abläufen (Grundsatz: Einstellungen und Abläufe nicht mischen). In dieser Gruppe, weil „Einstellungen“ schon
   // sieben Bereiche hat (#354).
   { pfad: 'daten', gruppe: 'sichern', ab: H, hilfe: 'werkbank.daten' },
+  // Datenschutz (#1184, vorher unter „Benutzer und Sicherheit“, #668): Auskünfte (mit Mitte, wachsende Sammlung),
+  // Löschkonzept und Löschprotokoll (vorher Abschnitt des Löschkonzepts) als drei klar getrennte Einträge. Seit #1947
+  // nach „Daten sichern“: Man braucht die Gruppe selten, sie stand vorher gleich unter den Benutzern.
+  { pfad: 'auskuenfte', gruppe: 'datenschutz', ab: S, hilfe: 'werkbank.auskuenfte', mitte: true, zaehler: 'auskuenfte' },
+  { pfad: 'loeschkonzept', gruppe: 'datenschutz', ab: S, hilfe: 'werkbank.loeschkonzept' },
+  { pfad: 'loeschprotokoll', gruppe: 'datenschutz', ab: S, hilfe: 'werkbank.loeschprotokoll', auchMit: ['loeschkonzept'] },
   { pfad: 'betrieb', gruppe: 'einstellungen', ab: E, hilfe: 'werkbank.betrieb' },
   // Region (#726): Land, Bundesland, Zeitzone an einer Stelle.
   { pfad: 'region', gruppe: 'einstellungen', ab: E, hilfe: 'werkbank.region' },

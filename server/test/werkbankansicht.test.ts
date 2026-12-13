@@ -57,10 +57,10 @@ describe('Werkbank-Ansicht: Regeln', () => {
       );
     const [e, h, s, b] = je;
     assert.deepEqual(e, [
-      'pakete',
-      'beispielablage',
       'benutzer',
       'verschluesselung',
+      'pakete',
+      'beispielablage',
       'sicherung',
       'papierkorb',
       'betrieb',
@@ -76,7 +76,7 @@ describe('Werkbank-Ansicht: Regeln', () => {
     );
     assert.deepEqual(
       s.filter((p) => !h.includes(p)),
-      ['nummernkreise', 'aufbewahrung', 'auskuenfte', 'loeschkonzept', 'loeschprotokoll'],
+      ['aufbewahrung', 'nummernkreise', 'auskuenfte', 'loeschkonzept', 'loeschprotokoll'],
     );
     assert.deepEqual(
       b.filter((p) => !s.includes(p)),
@@ -339,21 +339,20 @@ describe('Werkbank: mittlere Spalte für Sammlungen zum Anlegen und Bearbeiten (
     assert.equal(werkbankUmleitung('anmeldeschutz'), null, 'Pfad bleibt, alte Links gelten weiter');
   });
 
-  it('#354, #717, #725, #1170, #1184: Gruppen nach Aufgaben, je etwa 7 Bereiche', () => {
+  it('#354, #717, #725, #1170, #1184, #1947: Gruppen nach Aufgaben und Häufigkeit, je etwa 7 Bereiche', () => {
     assert.deepEqual(Object.values(GRUPPEN), [
-      'Ablage aufbauen',
       'Benutzer und Sicherheit',
-      'Datenschutz',
+      'Ablage aufbauen',
       'Post und Eingänge',
       'Daten sichern',
+      'Datenschutz',
       'Einstellungen',
       'Wartung und Fehlersuche',
     ]);
     const je = (g: string) => BEREICHE.filter((x) => x.gruppe === g).map((x) => x.pfad);
     // Nutzung (#1032) steht seit #1170 auf „Eigene Organisation“ unter Einstellungen.
+    // Pakete und Beispiel-Ablage am Ende (#1947): Nach der Einrichtung braucht man Mappentypen und Ansichten öfter.
     assert.deepEqual(je('ablage'), [
-      'pakete',
-      'beispielablage',
       'typen',
       'sichten',
       'nummernkreise',
@@ -361,6 +360,8 @@ describe('Werkbank: mittlere Spalte für Sammlungen zum Anlegen und Bearbeiten (
       'ablaufvorlagen',
       'rundgaenge',
       'tipps',
+      'pakete',
+      'beispielablage',
     ]);
     assert.deepEqual(je('benutzer'), ['benutzer', 'verschluesselung', 'aufbewahrung', 'stempel']);
     assert.deepEqual(je('datenschutz'), ['auskuenfte', 'loeschkonzept', 'loeschprotokoll']);

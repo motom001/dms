@@ -385,7 +385,7 @@ rauchtest('Werkbank: Mappentypen als Datei exportieren und die Vorschau beim Ein
 
 // Bereiche je Stufe, aufsteigend (shared/src/werkbankansicht.ts, Feld `ab`); jede Stufe enthält die vorige.
 const STUFE_NEU = {
-  einsteiger: ['pakete', 'beispielablage', 'benutzer', 'verschluesselung', 'sicherung', 'papierkorb', 'betrieb', 'region', 'systemzustand'],
+  einsteiger: ['benutzer', 'verschluesselung', 'pakete', 'beispielablage', 'sicherung', 'papierkorb', 'betrieb', 'region', 'systemzustand'],
   haushalt: [
     'typen',
     'sichten',
@@ -454,7 +454,9 @@ rauchtest('Werkbank: fünf Stufen – Einträge je Stufe, Meine Leiste nur für 
       const fehlt = bisher.filter((p) => !leiste.includes(p) && !BEDINGT.includes(p));
       assert.deepEqual([fremd, fehlt], [[], []], `Stufe ${stufe}: nicht in der Stufe ${fremd.join(', ')} | fehlt ${fehlt.join(', ')}`);
       assert.ok(leiste.length > vorher, `Stufe ${stufe} zeigt mehr als die vorige (${leiste.length} > ${vorher})`);
-      if (stufe === 'einsteiger') assert.equal(leiste.length, 10, 'Einsteiger: Übersicht und neun Bereiche');
+      // Einsteiger: Übersicht und neun Bereiche, in der Reihenfolge der Leiste – Benutzer vor den Paketen (#1947).
+      if (stufe === 'einsteiger')
+        assert.deepEqual(leiste, ['uebersicht', ...dazu], 'Einsteiger: Übersicht und neun Bereiche, Benutzer zuerst');
       vorher = leiste.length;
     }
     // Meine Leiste: für alle Einsteiger, für mich Alles.

@@ -52,7 +52,7 @@
   "verwaltung.fehler.schluessel": "API keys never get administration rights. Administration happens only in the interface or with the dms command in the container.",
   "verwaltung.balken.titel": "You are administering Ablago.",
   "verwaltung.balken.text": "You also see locked folders, and whatever you open is recorded in their history.",
-  "verwaltung.zeile": "Administration",
+  "verwaltung.zeile": "You are in administration",
   "verwaltung.zeile.rest": "{minuten} min left",
   "verwaltung.andere.text": "Also in administration mode right now: {namen}",
   "verwaltung.andere.person": "{name} (since {uhrzeit})",
