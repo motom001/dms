@@ -34,7 +34,7 @@ namespace Ablago
 {
     internal static class Programm
     {
-        internal const string MutexName = @"Local\Ablago-Starter";
+        internal const string MutexName = Fassungen.MutexName;
         internal const string BeendenName = @"Local\Ablago-Beenden";
 
         /// <summary>Nach dem Ende zu starten (Rückfall auf die vorige Fassung, Neustart für ein Update), erst ohne Mutex.</summary>
@@ -94,120 +94,6 @@ namespace Ablago
                 catch (AbandonedMutexException) { }
             }
             return 0;
-        }
-    }
-
-    /// <summary>
-    /// Fassungen der Installation (#1961): <Installation>\fassungen\<Version>\, ausgewählt über fassungen.ini (aktuell, vorige,
-    /// naechste, geprueft, fehlgeschlagen). Der Installer trägt eine neue Fassung als „naechste“ ein; umgeschaltet wird beim
-    /// nächsten Start, solange Ablago nicht läuft.
-    /// </summary>
-    internal sealed class Fassungen
-    {
-        internal const string Datei = "fassungen.ini";
-        private static readonly string[] Schluessel = { "aktuell", "vorige", "naechste", "geprueft", "fehlgeschlagen" };
-        private readonly string installation;
-        private readonly System.Collections.Generic.Dictionary<string, string> werte = new System.Collections.Generic.Dictionary<string, string>();
-
-        private Fassungen(string installation)
-        {
-            this.installation = installation;
-            try
-            {
-                foreach (var zeile in File.ReadAllLines(Path.Combine(installation, Datei)))
-                {
-                    var i = zeile.IndexOf('=');
-                    if (i > 0 && !zeile.TrimStart().StartsWith(";")) werte[zeile.Substring(0, i).Trim().ToLowerInvariant()] = zeile.Substring(i + 1).Trim();
-                }
-            }
-            catch { }
-        }
-
-        internal static Fassungen Lies(string installation) { return new Fassungen(installation); }
-
-        internal string this[string name]
-        {
-            get { string v; return werte.TryGetValue(name, out v) ? v : ""; }
-            set { werte[name] = value ?? ""; }
-        }
-
-        internal string Ordner(string fassung) { return Path.Combine(installation, "fassungen", fassung); }
-
-        internal bool Da(string fassung) { return fassung != "" && File.Exists(Path.Combine(Ordner(fassung), "Ablago.exe")); }
-
-        internal void Schreibe()
-        {
-            var sb = new StringBuilder("[Ablago]\r\n");
-            foreach (var k in Schluessel) sb.Append(k).Append('=').Append(this[k]).Append("\r\n");
-            var datei = Path.Combine(installation, Datei);
-            File.WriteAllText(datei + ".neu", sb.ToString(), Encoding.ASCII);
-            File.Copy(datei + ".neu", datei, true);
-            File.Delete(datei + ".neu");
-        }
-
-        /// <summary>Fassung der Installation starten; vorher auf eine neu installierte umschalten, wenn Ablago nicht läuft.</summary>
-        internal static int Starte(string installation, string[] args)
-        {
-            var f = Lies(installation);
-            Mutex laufend;
-            var laeuft = Mutex.TryOpenExisting(Programm.MutexName, out laufend);
-            if (laufend != null) laufend.Dispose();
-            if (!laeuft && f.Da(f["naechste"]) && f["naechste"] != f["aktuell"])
-            {
-                f["vorige"] = f.Da(f["aktuell"]) ? f["aktuell"] : "";
-                f["aktuell"] = f["naechste"];
-                f["naechste"] = "";
-                f["geprueft"] = "0";
-                f.Schreibe();
-            }
-            else if (f["naechste"] == f["aktuell"] && f["naechste"] != "")
-            {
-                f["naechste"] = "";
-                f.Schreibe();
-            }
-            if (!f.Da(f["aktuell"]))
-            {
-                MessageBox.Show("Ablago ist nicht vollständig installiert. Bitte installiere es neu.", "Ablago", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                return 1;
-            }
-            return f.StarteFassung(f["aktuell"], args, null) ? 0 : 1;
-        }
-
-        internal bool StarteFassung(string fassung, string[] args, string rueckfallVon)
-        {
-            var p = StartInfo(fassung, args, rueckfallVon);
-            try { Process.Start(p); return true; }
-            catch { return false; }
-        }
-
-        internal ProcessStartInfo StartInfo(string fassung, string[] args, string rueckfallVon)
-        {
-            var argumente = new StringBuilder();
-            foreach (var a in args) argumente.Append(argumente.Length > 0 ? " " : "").Append('"').Append(a.Replace("\"", "")).Append('"');
-            var p = new ProcessStartInfo(Path.Combine(Ordner(fassung), "Ablago.exe"), argumente.ToString())
-            {
-                UseShellExecute = false,
-                WorkingDirectory = Ordner(fassung),
-            };
-            p.EnvironmentVariables["ABLAGO_PC_INSTALLATION"] = installation;
-            if (rueckfallVon != null) p.EnvironmentVariables["ABLAGO_PC_RUECKFALL"] = rueckfallVon;
-            return p;
-        }
-
-        /// <summary>Fassungen, die weder aktuell noch vorige noch nächste sind, löschen (frühere Updates).</summary>
-        internal void RaeumeAuf()
-        {
-            try
-            {
-                foreach (var d in Directory.GetDirectories(Path.Combine(installation, "fassungen")))
-                {
-                    var n = Path.GetFileName(d);
-                    if (n == this["aktuell"] || n == this["vorige"] || n == this["naechste"]) continue;
-                    try { Directory.Delete(d, true); }
-                    catch { }
-                }
-            }
-            catch { }
         }
     }
 
@@ -413,12 +299,7 @@ namespace Ablago
             try
             {
                 var f = Fassungen.Lies(installation);
-                if (f["aktuell"] == fassung && f["geprueft"] != "1")
-                {
-                    f["geprueft"] = "1";
-                    f.Schreibe();
-                }
-                f.RaeumeAuf();
+                f.Bewaehrt(fassung);
                 var von = Environment.GetEnvironmentVariable("ABLAGO_PC_RUECKFALL");
                 if (!string.IsNullOrEmpty(von))
                     symbol.ShowBalloonTip(20000, "Update nicht gestartet",
@@ -439,14 +320,9 @@ namespace Ablago
             try
             {
                 var f = Fassungen.Lies(installation);
-                if (f["aktuell"] != fassung || f["geprueft"] == "1" || !f.Da(f["vorige"])) return false;
-                var vorige = f["vorige"];
+                var vorige = f.Rueckfall(fassung);
+                if (vorige == null) return false;
                 Protokoll("Fassung " + fassung + " wurde nicht bereit – zurück auf " + vorige);
-                f["fehlgeschlagen"] = fassung;
-                f["aktuell"] = vorige;
-                f["vorige"] = "";
-                f["geprueft"] = "1";
-                f.Schreibe();
                 Programm.Danach = f.StartInfo(vorige, hintergrund ? new[] { "--hintergrund" } : new string[0], fassung);
                 return true;
             }

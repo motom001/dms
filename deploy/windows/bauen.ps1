@@ -9,9 +9,12 @@
 #   -Werkzeuge   Ordner von .github/werkzeuge/windows-werkzeuge.ps1 (pgsql, poppler, qpdf)
 #   -PgOrdner    anderes PostgreSQL (Ordner pgsql mit bin, lib, share) – für die Probe mit älterer Hauptversion
 #   -Stufe       vorhandene Fassung wiederverwenden (nur Version, PostgreSQL und Installer neu)
+#   -Server      zusätzlich Ablago-Server-Setup-<Version>.exe (Windows-Dienst mit HTTPS, #1962) aus derselben Fassung
 #
 # Aufbau einer Fassung (später <Installation>\fassungen\<Version>):
-#   Ablago.exe, ablago.ico      Taskleisten-Programm (deploy/windows/starter/Ablago.cs)
+#   Ablago.exe, ablago.ico      Taskleisten-Programm (deploy/windows/starter/Ablago.cs, Fassungen.cs)
+#   AblagoDienst.exe            Windows-Dienst für den Server (deploy/windows/starter/Dienst.cs, Fassungen.cs)
+#   tls-zertifikat.ps1          selbstsigniertes Zertifikat für den Server
 #   node\node.exe               Node.js in der Hauptversion aus package.json
 #   server\, web\, shared\, node_modules\   Ablago wie im Linux-Paket (deploy/linux/bauen.sh)
 #   bin\werkzeug-grenzen.exe    Startprogramm der Dokumentwerkzeuge (#1959)
@@ -23,7 +26,8 @@ param(
   [string]$Version,
   [string]$Werkzeuge = 'C:\ablago-werkzeuge',
   [string]$PgOrdner,
-  [string]$Stufe
+  [string]$Stufe,
+  [switch]$Server
 )
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
@@ -72,10 +76,17 @@ if (-not $Stufe) {
   gcc -municode -O2 -Wall -Wextra -Werror -o (Join-Path $Stufe 'bin\werkzeug-grenzen.exe') (Join-Path $Wurzel 'deploy\windows\werkzeug-grenzen.c') -luserenv -ladvapi32 -lws2_32
   Pruefe 'gcc'
   Copy-Item (Join-Path $Wurzel 'web\public\favicon.ico') (Join-Path $Stufe 'ablago.ico')
-  & "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /target:winexe /optimize "/out:$(Join-Path $Stufe 'Ablago.exe')" "/win32icon:$(Join-Path $Stufe 'ablago.ico')" `
+  $csc = "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
+  $quellen = Join-Path $Wurzel 'deploy\windows\starter'
+  & $csc /nologo /target:winexe /optimize "/out:$(Join-Path $Stufe 'Ablago.exe')" "/win32icon:$(Join-Path $Stufe 'ablago.ico')" `
     /r:System.Windows.Forms.dll /r:System.Drawing.dll /r:System.Web.Extensions.dll /r:Microsoft.CSharp.dll /r:System.Core.dll `
-    (Join-Path $Wurzel 'deploy\windows\starter\Ablago.cs')
-  Pruefe 'csc'
+    (Join-Path $quellen 'Ablago.cs') (Join-Path $quellen 'Fassungen.cs')
+  Pruefe 'csc Ablago.exe'
+  & $csc /nologo /target:exe /optimize "/out:$(Join-Path $Stufe 'AblagoDienst.exe')" "/win32icon:$(Join-Path $Stufe 'ablago.ico')" `
+    /r:System.ServiceProcess.dll /r:System.Windows.Forms.dll /r:System.Web.Extensions.dll /r:System.Core.dll `
+    (Join-Path $quellen 'Dienst.cs') (Join-Path $quellen 'Fassungen.cs')
+  Pruefe 'csc AblagoDienst.exe'
+  Copy-Item (Join-Path $Wurzel 'deploy\windows\tls-zertifikat.ps1') $Stufe
 
   # Dokumentwerkzeuge: der Ordner mit den Programmen (samt DLLs) als bin.
   foreach ($w in @(@{ Name = 'poppler'; Exe = 'pdftotext.exe' }, @{ Name = 'qpdf'; Exe = 'qpdf.exe' })) {
@@ -111,11 +122,14 @@ if (-not $iscc) {
   $iscc = FindeIscc
 }
 if (-not $iscc) { throw 'Inno Setup (ISCC.exe) nicht gefunden' }
-& $iscc /Q "/DVersion=$Version" "/DNummer=$nummer" "/DStufe=$Stufe" "/O$Ausgabe" (Join-Path $Wurzel 'deploy\windows\installer\ablago.iss')
-Pruefe 'ISCC'
-
-$setup = Join-Path $Ausgabe "Ablago-Setup-$Version.exe"
-$summe = (Get-FileHash -Algorithm SHA256 $setup).Hash.ToLowerInvariant()
-Set-Content -Encoding ascii -NoNewline -Path "$setup.sha256" -Value "$summe  Ablago-Setup-$Version.exe`n"
-$mb = [math]::Round((Get-Item $setup).Length / 1MB, 1)
-Write-Host "✔ $setup ($mb MB, sha256 $summe)"
+$setups = @(@{ Name = "Ablago-Setup-$Version.exe"; Schalter = @() })
+if ($Server) { $setups += @{ Name = "Ablago-Server-Setup-$Version.exe"; Schalter = @('/DServer') } }
+foreach ($p in $setups) {
+  & $iscc /Q "/DVersion=$Version" "/DNummer=$nummer" "/DStufe=$Stufe" @($p.Schalter) "/O$Ausgabe" (Join-Path $Wurzel 'deploy\windows\installer\ablago.iss')
+  Pruefe "ISCC $($p.Name)"
+  $setup = Join-Path $Ausgabe $p.Name
+  $summe = (Get-FileHash -Algorithm SHA256 $setup).Hash.ToLowerInvariant()
+  Set-Content -Encoding ascii -NoNewline -Path "$setup.sha256" -Value "$summe  $($p.Name)`n"
+  $mb = [math]::Round((Get-Item $setup).Length / 1MB, 1)
+  Write-Host "✔ $setup ($mb MB, sha256 $summe)"
+}
