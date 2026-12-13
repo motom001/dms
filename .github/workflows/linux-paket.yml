@@ -1,0 +1,201 @@
+name: Linux-Paket
+
+# Linux-Paket (#1958): .deb für amd64 und arm64 bauen und auf frischen Rechnern mit Debian 13 und Ubuntu 24.04 prüfen
+# (Container mit systemd, deploy/linux/probe.sh): aus dem Paketlager installieren, Einrichtungsassistent und Rauchtest
+# im Browser, Dokumentwerkzeuge getrennt, Update von der Vorversion über das Paketlager, Neustart, Entfernen und purge.
+#  - Pull Requests, die das Paket oder den Start berühren, und jeder Push auf main,
+#  - von Hand (Actions → „Linux-Paket“ → Run workflow),
+#  - aus „Prüfen und Image bauen“ bei einem neuen Release (workflow_call mit tag): Dann hängen die geprüften Pakete am
+#    Release, und linux-paketlager.yml legt sie ins Paketlager (Suite aktuell).
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - deploy/linux/**
+      - deploy/image/**
+      - .github/workflows/linux-paket.yml
+      - .github/workflows/linux-paketlager.yml
+      - package.json
+      - package-lock.json
+      - server/package.json
+      - server/src/prozesse/**
+      - server/src/start/**
+      - server/src/datenbank/anbindung.ts
+      - server/src/dateien/ordner.ts
+      - web/rauchtest/einrichtung.mjs
+      - web/rauchtest/hilfen.mjs
+  push:
+    branches: [main]
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      tag:
+        description: Tag des Releases, z. B. v0.353.0 – die geprüften Pakete kommen an dieses Release
+        required: true
+        type: string
+
+concurrency:
+  group: linux-paket-${{ github.event_name == 'pull_request' && github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+# Grundsätzlich nur lesen (#221); Schreibrechte bekommt nur der Job, der sie braucht.
+permissions:
+  contents: read
+
+jobs:
+  bauen:
+    if: github.event.pull_request.draft != true
+    strategy:
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-24.04
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    # Zeitgrenze (#1369): gewöhnlich 6–8 Minuten (npm ci, Bau, Offline-Hilfe, Paket).
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.tag || github.sha }}
+      # Node.js aus setup-node kommt ins Paket (deploy/linux/bauen.sh): die offizielle Fassung von nodejs.org in der
+      # Hauptversion aus package.json, wie node:26-alpine im Image.
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: package.json
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.15'
+      # Skripte des Pakets (shellcheck ist auf den GitHub-Rechnern vorinstalliert), einmal genügt.
+      - name: shellcheck
+        if: matrix.arch == 'amd64'
+        run: shellcheck deploy/linux/*.sh deploy/linux/debian/postinst deploy/linux/debian/prerm deploy/linux/debian/postrm
+      - run: npm ci --no-audit --no-fund
+      - name: Bauen
+        run: npm run build
+      # Offline-Hilfe (#219) wie im Dockerfile: feste Versionen mit Hashes, nur der gebaute Ordner kommt ins Paket.
+      - name: Offline-Hilfe bauen
+        run: |
+          python3 -m pip install --quiet --no-cache-dir --disable-pip-version-check --require-hashes -r docs/handbuch/requirements.txt
+          python3 docs/handbuch/werkzeuge/offline.py "$RUNNER_TEMP/hilfe"
+      - name: Paket bauen
+        id: paket
+        env:
+          HILFE_ORDNER: ${{ runner.temp }}/hilfe
+          ABLAGO_COMMIT: ${{ github.sha }}
+        run: |
+          ABLAGO_GEBAUT=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+          export ABLAGO_GEBAUT
+          [ "$(dpkg --print-architecture)" = "${{ matrix.arch }}" ] || { echo "::error::Runner ist nicht ${{ matrix.arch }}"; exit 1; }
+          datei=$(deploy/linux/bauen.sh "$RUNNER_TEMP/paket")
+          echo "::notice title=Linux-Paket ${{ matrix.arch }}::$(basename "$datei"), $(du -h "$datei" | cut -f1)"
+          dpkg-deb -I "$datei" | sed -n '/Package:/,$p'
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: linux-paket-${{ matrix.arch }}
+          path: ${{ runner.temp }}/paket/*.deb
+          retention-days: 7
+          if-no-files-found: error
+
+  probe:
+    needs: bauen
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [amd64, arm64]
+        system: ['debian:13', 'ubuntu:24.04']
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-24.04-arm' || 'ubuntu-24.04' }}
+    # Zeitgrenze (#1369): gewöhnlich 6–10 Minuten (Container, zweimal apt, Rauchtests, Entfernen).
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.tag || github.sha }}
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: package.json
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: linux-paket-${{ matrix.arch }}
+          path: ${{ runner.temp }}/neu
+      # apt-ftparchive für das Paketlager der Probe (deploy/linux/paketlager.sh).
+      - name: apt-utils installieren
+        run: command -v apt-ftparchive >/dev/null || bash "$GITHUB_WORKSPACE/.github/werkzeuge/apt-pakete.sh" apt-utils
+      # Die Rauchtests brauchen axe-core aus den Abhängigkeiten des Repositorys (web/rauchtest/muster.mjs).
+      - run: npm ci --no-audit --no-fund
+      # Playwright mit fester Version aus web/rauchtest (#1272), nur Chromium – wie die Rauchtests in image.yml.
+      - name: Playwright installieren
+        working-directory: web/rauchtest
+        run: |
+          npm ci --no-audit --no-fund
+          timeout 300 npx playwright install --with-deps chromium || timeout 300 npx playwright install --with-deps chromium
+      # Vorversion: das Paket am letzten Release, das eines hat – ab dem ersten veröffentlichten Paket prüft die Probe so
+      # das echte Update. Bis dahin (oder bei gleicher Version) packt probe.sh das neue Paket mit kleinerer Version um.
+      - name: Vorversion holen
+        id: vorher
+        run: |
+          neu=$(dpkg-deb -f "$RUNNER_TEMP"/neu/*.deb Version)
+          mkdir -p "$RUNNER_TEMP/alt"
+          for tag in $(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=20" --jq '.[] | select(.draft | not) | .tag_name'); do
+            if gh release download "$tag" -R "$GITHUB_REPOSITORY" -p "ablago_*_${{ matrix.arch }}.deb" -D "$RUNNER_TEMP/alt" 2>/dev/null; then
+              alt=$(ls "$RUNNER_TEMP"/alt/*.deb)
+              if dpkg --compare-versions "$(dpkg-deb -f "$alt" Version)" lt "$neu"; then
+                echo "datei=$alt" >> "$GITHUB_OUTPUT"
+                echo "::notice title=Vorversion::$(basename "$alt") aus $tag"
+                exit 0
+              fi
+              rm -f "$RUNNER_TEMP"/alt/*.deb
+            fi
+          done
+          echo "::notice title=Vorversion::noch kein älteres Paket an einem Release – Update-Probe mit umgepacktem Paket"
+      - name: Probe ${{ matrix.system }} ${{ matrix.arch }}
+        env:
+          FEHLERORDNER: ${{ runner.temp }}/rauchtest-fehler
+        run: deploy/linux/probe.sh "${{ matrix.system }}" "$(ls "$RUNNER_TEMP"/neu/*.deb)" ${{ steps.vorher.outputs.datei }}
+      - name: Bilder der Rauchtests hochladen
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: linux-rauchtest-fehler-${{ matrix.arch }}-${{ strategy.job-index }}
+          path: ${{ runner.temp }}/rauchtest-fehler
+          retention-days: 7
+          if-no-files-found: ignore
+
+  # Nur aus dem Release (workflow_call): die geprüften Pakete an das Release hängen.
+  anhaengen:
+    needs: probe
+    if: inputs.tag != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ inputs.tag }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: linux-paket-*
+          merge-multiple: true
+          path: ${{ runner.temp }}/pakete
+      - name: An das Release hängen
+        run: |
+          cd "$RUNNER_TEMP/pakete"
+          sha256sum ./*.deb | sed 's# \./# #' > SHA256SUMS-linux
+          gh release upload "$TAG" -R "$GITHUB_REPOSITORY" --clobber ./*.deb SHA256SUMS-linux
+          echo "::notice title=Linux-Paket::$(ls ./*.deb | xargs -n1 basename | tr '\n' ' ')an $TAG gehängt"
+
+  paketlager:
+    needs: anhaengen
+    if: inputs.tag != ''
+    permissions:
+      contents: read
+    uses: ./.github/workflows/linux-paketlager.yml
+    with:
+      version: ${{ inputs.tag }}
+      suite: aktuell
+    secrets: inherit

@@ -1085,6 +1085,18 @@ jobs:
       tag: v${{ needs.version.outputs.version }}
       ziel: ${{ github.sha }}
 
+  # Linux-Paket (#1958): .deb für amd64 und arm64 aus dem Release-Stand bauen, auf Debian 13 und Ubuntu 24.04 prüfen,
+  # an das Release hängen und ins Paketlager (Suite aktuell) legen. Scheitert es, bleibt das Release (Images) bestehen.
+  linux-paket:
+    needs: [version, release]
+    if: always() && needs.release.result == 'success' && needs.version.outputs.neu == 'true'
+    permissions:
+      contents: write
+    uses: ./.github/workflows/linux-paket.yml
+    with:
+      tag: v${{ needs.version.outputs.version }}
+    secrets: inherit
+
   # :latest (#1398): immer die zuletzt veröffentlichte Version, für dms und dms-komplett (beide Architekturen) –
   # gesetzt erst, wenn das Release angelegt ist, und nur bei einer neuen Version (der wöchentliche Neubau setzt
   # nur :main). Nicht zu verwechseln mit der Markierung „Latest“ bei GitHub: die trägt das Release von :stabil.

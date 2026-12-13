@@ -1,0 +1,70 @@
+#!/bin/sh
+# Linux-Paket (#1958): Benutzer, Ordner, Datenbank und Dienst – Ablauf wie deploy/komplett/start.sh, aber einmal bei
+# der Installation statt bei jedem Start. Jeder Schritt lässt sich wiederholen (Update, apt install --reinstall).
+set -e
+
+dienste() {
+  [ -d /run/systemd/system ] || return 0
+  systemctl daemon-reload || true
+}
+
+datenbank() {
+  /usr/lib/ablago/bin/datenbank-einrichten "$@" || echo "ablago: Datenbank nicht eingerichtet – später mit: sudo ablago datenbank-einrichten" >&2
+}
+
+case "$1" in
+  triggered)
+    # PostgreSQL kam im selben Lauf oder später dazu (Trigger auf /usr/lib/postgresql): jetzt einrichten und Ablago neu
+    # starten, damit es die Anbindung liest. Hat Ablago schon eine (Assistent, eigene Datenbank), ändert sich nichts.
+    if [ ! -s /var/lib/ablago/geheim/datenbank.json ]; then
+      datenbank
+      if [ -s /var/lib/ablago/geheim/datenbank.json ] && [ -d /run/systemd/system ]; then
+        systemctl try-restart ablago.service || true
+      fi
+    fi
+    ;;
+  configure)
+    # Benutzer (#1354): ablago für Ablago, ablago-werkzeug für die Dokumentwerkzeuge; ablago gehört zusätzlich dessen
+    # Gruppe an (gemeinsamer Arbeitsordner). Systembenutzer ohne Anmeldung.
+    getent group ablago-werkzeug >/dev/null || addgroup --quiet --system ablago-werkzeug
+    getent passwd ablago-werkzeug >/dev/null || adduser --quiet --system --ingroup ablago-werkzeug --no-create-home \
+      --home /run/ablago-werkzeuge/heim --shell /usr/sbin/nologin --gecos "Ablago Dokumentwerkzeuge" ablago-werkzeug
+    getent group ablago >/dev/null || addgroup --quiet --system ablago
+    getent passwd ablago >/dev/null || adduser --quiet --system --ingroup ablago --no-create-home \
+      --home /var/lib/ablago --shell /usr/sbin/nologin --gecos "Ablago" ablago
+    adduser --quiet ablago ablago-werkzeug >/dev/null
+
+    # Ordner (#115): Dateien, Schlüssel, Sicherungen, Exporte – nur für Ablago.
+    install -d -o ablago -g ablago -m 0750 /var/lib/ablago
+    for o in files sicherung export; do install -d -o ablago -g ablago -m 0750 "/var/lib/ablago/$o"; done
+    install -d -o ablago -g ablago -m 0700 /var/lib/ablago/geheim
+    # Einstellungen: lesbar für Ablago, nicht für alle (dort kann später ein Passwort stehen).
+    chown root:ablago /etc/ablago/ablago.env
+    chmod 0640 /etc/ablago/ablago.env
+
+    # Datenbank: PostgreSQL dieses Rechners, wenn installiert und Ablago noch keine Anbindung hat. Kommt PostgreSQL
+    # erst im selben Lauf (Recommends: ohne feste Reihenfolge), gibt es den Cluster jetzt noch nicht – dann am Ende des
+    # Laufs noch einmal (eigener Trigger, siehe „triggered“ unten).
+    datenbank --still
+    [ -s /var/lib/ablago/geheim/datenbank.json ] || dpkg-trigger --no-await ablago-datenbank || true
+
+    dienste
+    if [ -d /run/systemd/system ] || command -v systemctl >/dev/null 2>&1; then
+      systemctl --quiet enable ablago.service >/dev/null 2>&1 || true
+    fi
+    if [ -d /run/systemd/system ]; then
+      if [ -z "$2" ]; then
+        systemctl start ablago.service || true
+      else
+        # Update: mit den neuen Dateien neu starten (Werkzeugdienst zuerst, PartOf hält beide zusammen).
+        systemctl restart ablago-werkzeuge.service ablago.service || true
+      fi
+    fi
+    if [ -z "$2" ]; then
+      port=$(sed -n 's/^[[:space:]]*PORT=\([0-9]*\).*/\1/p' /etc/ablago/ablago.env | tail -n 1)
+      echo "Ablago ist installiert: http://$(hostname -f 2>/dev/null || hostname):${port:-8080}"
+      echo "Aus dem Heimnetz ohne Code; von außerhalb fragt der Assistent nach dem Einrichtungscode: sudo cat /var/lib/ablago/geheim/EINRICHTUNGSCODE"
+    fi
+    ;;
+esac
+exit 0

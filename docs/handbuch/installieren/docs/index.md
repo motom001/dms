@@ -17,6 +17,7 @@ Ablago läuft bei dir zu Hause: auf einem NAS, einem kleinen Heimserver oder jed
 | **TrueNAS** | [App-Katalog oder Custom App](truenas.md) | ☆ sehr gering aus dem Katalog; ☆☆ gering als Custom App: Datensatz anlegen, Vorlage einfügen |
 | **Unraid** | [Vorlage „Ablago“](unraid.md) | ☆☆ gering: Vorlage mit einem Befehl holen, Container anlegen |
 | **PC oder Mini-PC** (Intel, AMD), auch [gebraucht](gebrauchte-hardware.md) | [Linux mit Docker](linux.md) | ☆☆☆ mittel: Linux installieren, ein paar Befehle |
+| **Rechner mit Debian 13 oder Ubuntu 24.04** | [Linux ohne Docker](linux-paket.md): Paket mit `apt` | ☆☆ gering: Paketlager eintragen, `apt install ablago` |
 | **Raspberry Pi** 4 oder 5 | [Schritt für Schritt für Einsteiger](raspberry-pi.md): Raspberry Pi OS, Docker, Ablago mit einem Befehl | ☆☆ gering bis ☆☆☆ mittel: jeder Klick erklärt, ein paar Befehle zum Kopieren |
 | **Windows-PC oder Windows Server** | [Docker Desktop oder Hyper-V](windows.md) | ☆☆☆ mittel: Docker Desktop installieren oder Linux-VM anlegen |
 | **Proxmox**, XCP-ng, ESXi … | [Linux-VM mit Docker](proxmox.md) | ☆☆☆ mittel: VM anlegen, dann wie beim PC |

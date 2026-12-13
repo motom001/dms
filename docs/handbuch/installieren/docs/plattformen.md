@@ -25,6 +25,7 @@ Jede Zeile nennt die **Ablago-Version und das Datum** der letzten Prüfung bzw. 
 
 - **x64:** alle automatischen Tests mit PostgreSQL 18, das Image `dms` und `dms-komplett`, die Vorlagen für Synology, UGREEN, QNAP, TrueNAS, Unraid und den Raspberry Pi (starten, Ablago antwortet, Einrichtungsassistent beginnt richtig). Dazu kommt ein wöchentlicher [Lasttest](https://help.ablago.app/admin/aktuell/verkraftet/); die Messwerte stehen in [#576](https://github.com/motom001/dms/issues/576).
 - **arm64:** auf einem echten ARM-Rechner (nicht nachgebildet) die Images `dms` und `dms-komplett` bauen und probehalber starten, die Werkzeuge im Image.
+- **[Linux ohne Docker](linux-paket.md), x64 und arm64:** das Paket auf frisch installiertem **Debian 13** und **Ubuntu 24.04** mit systemd – aus dem Paketlager installieren, im Browser einrichten, Rauchtest, Update von der Vorversion, entfernen. Mit dem PostgreSQL der Distribution (Debian 13: 17, Ubuntu 24.04: 16); die volle Qualitätssicherung bleibt bei 18.
 
 Die Vorlagen laufen dabei auf einem gewöhnlichen Linux mit Docker, nicht auf dem NAS selbst. Ob die Oberfläche eines NAS (Container Manager, App Center …) mitspielt, zeigt erst ein echtes Gerät.
 
@@ -37,8 +38,8 @@ Ablago startet ab **PostgreSQL 16**. **Geprüft wird mit 18 und 19:** Auf 18 lä
 | 20 und neuer | noch nicht geprüft; Ablago startet mit Hinweis im Protokoll | – |
 | 19 | **geprüft:** alle automatischen Tests des Servers (seit Dezember 2026). Lasttests und Vorlagen bleiben bei 18. Im Vergleich zu 18: im Alltag gleich schnell, Suche und Export etwas schneller, die Datenbank etwa 8 % größer. | eigene Datenbank |
 | **18** | **geprüft:** alle automatischen Tests, die Vorlagen, `dms-komplett` (seit Ablago 0.306) | Vorlagen, `dms-komplett`, App aus dem [TrueNAS-Katalog](truenas.md) |
-| 17 | **nicht mehr geprüft** (seit Ablago 0.306; bis 0.305 alle Tests). Ablago startet und schreibt einen Hinweis ins Protokoll. Geprüft bleibt nur der Umzug: Sicherung auf 17 ziehen, auf 18 einspielen, Daten gleich. | ältere Installationen mit zwei Containern |
-| 16 | nicht geprüft; Ablago startet mit Hinweis im Protokoll. Korrekturen von PostgreSQL gibt es laut PostgreSQL-Projekt bis zum 09.11.2028. | eigene Datenbank |
+| 17 | **nicht mehr geprüft** (seit Ablago 0.306; bis 0.305 alle Tests). Ablago startet und schreibt einen Hinweis ins Protokoll. Geprüft bleibt nur der Umzug: Sicherung auf 17 ziehen, auf 18 einspielen, Daten gleich. | ältere Installationen mit zwei Containern, [Linux-Paket](linux-paket.md) auf Debian 13 |
+| 16 | nicht geprüft; Ablago startet mit Hinweis im Protokoll. Korrekturen von PostgreSQL gibt es laut PostgreSQL-Projekt bis zum 09.11.2028. | eigene Datenbank, [Linux-Paket](linux-paket.md) auf Ubuntu 24.04 |
 | 15 und älter | Ablago startet nicht und nennt den Grund | – |
 
 Wie du von 17 auf 18 umziehst, steht unter [Aktualisieren → PostgreSQL 18](https://help.ablago.app/admin/aktuell/aktualisieren/#postgresql-18). Sicherungen von Ablago lassen sich zwischen 17 und 18 in beide Richtungen einspielen.

@@ -27,9 +27,11 @@ export const STAND_AUFTRAG = '__stand';
 /**
  * Was der Stand-Auftrag ausgibt: „uid gid ulimit-v ulimit-t ulimit-f netz“ – so, wie ein Werkzeug sie sieht. `netz` ist
  * „netz:gesperrt“ oder „netz:offen“ (ohne-netz --pruefen, #1448), ohne gebautes ohne-netz (Entwicklung) „netz:unbekannt“.
+ * ohne-netz liegt im Image unter /usr/local/lib/ablago, im Linux-Paket (#1958) unter /usr/lib/ablago/bin.
  */
 export const STAND_SKRIPT =
-  'n=/usr/local/lib/ablago/ohne-netz; if [ -x "$n" ]; then z=$("$n" --pruefen | cut -d" " -f1); else z=netz:unbekannt; fi; ' +
+  'n=/usr/local/lib/ablago/ohne-netz; [ -x "$n" ] || n=/usr/lib/ablago/bin/ohne-netz; ' +
+  'if [ -x "$n" ]; then z=$("$n" --pruefen | cut -d" " -f1); else z=netz:unbekannt; fi; ' +
   'echo "$(id -u) $(id -g) $(ulimit -v) $(ulimit -t) $(ulimit -f) $z"';
 
 export const RAHMEN = { aus: 1, err: 2, ende: 3, fehler: 4, ein: 5, einEnde: 6 } as const;

@@ -25,6 +25,7 @@ Every row names the **Ablago version and the date** of the last test or report. 
 
 - **x64:** all automated tests with PostgreSQL 18, the images `dms` and `dms-komplett`, the templates for Synology, UGREEN, QNAP, TrueNAS, Unraid and the Raspberry Pi (start, Ablago responds, the setup wizard begins correctly). On top of that comes a weekly [load test](https://help.ablago.app/admin/aktuell/en/verkraftet/); the measurements are in [#576](https://github.com/motom001/dms/issues/576).
 - **arm64:** on a real ARM machine (not emulated), build the images `dms` and `dms-komplett` and start them as a trial, plus the tools in the image.
+- **[Linux without Docker](linux-paket.md), x64 and arm64:** the package on freshly installed **Debian 13** and **Ubuntu 24.04** with systemd – install from the package repository, set up in the browser, smoke test, update from the previous version, remove. With the distribution's PostgreSQL (Debian 13: 17, Ubuntu 24.04: 16); full quality assurance stays on 18.
 
 The templates run on an ordinary Linux with Docker, not on the NAS itself. Whether a NAS's interface (Container Manager, App Center …) plays along only shows on a real device.
 
@@ -37,8 +38,8 @@ Ablago starts from **PostgreSQL 16** on. **Tested with 18 and 19:** all quality 
 | 20 and newer | not tested yet; Ablago starts with a note in the log | – |
 | 19 | **tested:** all automated server tests (since December 2026). Load tests and templates stay on 18. Compared with 18: the same speed in everyday use, search and export a little faster, the database about 8 % larger. | your own database |
 | **18** | **tested:** all automated tests, the templates, `dms-komplett` (since Ablago 0.306) | templates, `dms-komplett`, app from the [TrueNAS catalogue](truenas.md) |
-| 17 | **no longer tested** (since Ablago 0.306; up to 0.305 all tests). Ablago starts and writes a note to the log. Only the move stays tested: back up on 17, restore on 18, data the same. | older installations with two containers |
-| 16 | not tested; Ablago starts with a note in the log. According to the PostgreSQL project, 16 gets fixes until 9 Nov 2028. | your own database |
+| 17 | **no longer tested** (since Ablago 0.306; up to 0.305 all tests). Ablago starts and writes a note to the log. Only the move stays tested: back up on 17, restore on 18, data the same. | older installations with two containers, [Linux package](linux-paket.md) on Debian 13 |
+| 16 | not tested; Ablago starts with a note in the log. According to the PostgreSQL project, 16 gets fixes until 9 Nov 2028. | your own database, [Linux package](linux-paket.md) on Ubuntu 24.04 |
 | 15 and older | Ablago doesn't start and states the reason | – |
 
 How to move from 17 to 18 is described under [Updating → PostgreSQL 18](https://help.ablago.app/admin/aktuell/en/aktualisieren/#postgresql-18). Ablago's backups can be restored between 17 and 18 in both directions.

@@ -1,0 +1,16 @@
+Package: ablago
+Version: @VERSION@
+Architecture: @ARCH@
+Maintainer: Ablago <security@ablago.app>
+Installed-Size: @GROESSE@
+Depends: adduser, util-linux (>= 2.36), poppler-utils, qpdf, fontconfig, fonts-liberation, fonts-dejavu-core, libc6 (>= 2.28), libstdc++6, libgcc-s1, libatomic1
+Recommends: postgresql (>= 16)
+Section: web
+Priority: optional
+Homepage: https://ablago.app
+Description: Dokumentenablage für zu Hause und kleine Betriebe
+ Ablago legt Briefe, Rechnungen und Verträge geordnet ab, erinnert an Fristen
+ und findet alles wieder. Läuft als systemd-Dienst mit eigenem Node.js; die
+ Datenbank ist das PostgreSQL dieses Rechners (wahlweise eine eigene).
+ .
+ Weboberfläche nach der Installation unter http://<rechner>:8080

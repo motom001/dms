@@ -39,6 +39,9 @@ jobs:
   befoerdern:
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    outputs:
+      # Die stabile Version (auch wenn :stabil schon darauf zeigt) – für das Linux-Paketlager (#1958).
+      stabil: ${{ steps.auswahl.outputs.ablago }}
     permissions:
       # Release auf „Latest“ setzen und den Text ergänzen
       contents: write
@@ -236,3 +239,15 @@ jobs:
           GRUENDE: gruende.txt
           LAUF_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: .github/werkzeuge/stabil-stockt.sh
+
+  # Linux-Paketlager (#1958): Suite stabil folgt :stabil – dieselbe Version, die Pakete vom Release.
+  linux-paketlager:
+    needs: befoerdern
+    if: needs.befoerdern.outputs.stabil != ''
+    permissions:
+      contents: read
+    uses: ./.github/workflows/linux-paketlager.yml
+    with:
+      version: v${{ needs.befoerdern.outputs.stabil }}
+      suite: stabil
+    secrets: inherit

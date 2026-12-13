@@ -1,0 +1,43 @@
+# Werkzeugdienst von Ablago (#1958, wie im Image #1354): poppler und qpdf laufen als eigener Benutzer
+# ablago-werkzeug, mit Speicher-, Zeit- und Dateigrenze und ohne Netz (ohne-netz, #1448). Ablago spricht über einen
+# Unix-Socket mit ihm und sieht nur den gemeinsamen Arbeitsordner; die Werkzeuge sehen /var/lib/ablago nicht.
+[Unit]
+Description=Ablago – Dokumentwerkzeuge
+Documentation=https://help.ablago.app/installieren/aktuell/linux-paket/
+PartOf=ablago.service
+
+[Service]
+Type=simple
+User=ablago-werkzeug
+Group=ablago-werkzeug
+# Ordner unter /run/ablago-werkzeuge mit denselben Rechten wie im Image anlegen (als root, darum „+“).
+ExecStartPre=+/usr/lib/ablago/bin/werkzeuge-vorbereiten /run/ablago-werkzeuge
+Environment=ABLAGO_WERKZEUG_DIENST=/run/ablago-werkzeuge/dienst/werkzeuge.sock HOME=/run/ablago-werkzeuge/heim LANG=C.UTF-8
+EnvironmentFile=-/etc/ablago/ablago.env
+# Auch der Dienst selbst ohne Netz: über ohne-netz (seccomp) und zusätzlich ohne Netzwerk-Schnittstellen.
+ExecStart=/usr/lib/ablago/bin/ohne-netz /usr/lib/ablago/node/bin/node --max-old-space-size=64 /usr/lib/ablago/server/dist/werkzeugdienst.js
+Restart=always
+RestartSec=1
+RuntimeDirectory=ablago-werkzeuge
+RuntimeDirectoryMode=0750
+RuntimeDirectoryPreserve=no
+PrivateNetwork=yes
+RestrictAddressFamilies=AF_UNIX
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+ProtectSystem=strict
+ReadWritePaths=/run/ablago-werkzeuge
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictSUIDSGID=yes
+RestrictRealtime=yes
+RestrictNamespaces=yes
+LockPersonality=yes
+SystemCallArchitectures=native
