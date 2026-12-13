@@ -61,7 +61,7 @@ If you want to run PostgreSQL separately from Ablago so that it gets security up
 3. On the stack, go to **Edit Stack → Compose File** and paste the content of the template [`deploy/unraid/docker-compose.yml`](https://github.com/motom001/dms/blob/main/deploy/unraid/docker-compose.yml).
 4. **Enter the password:** in the line `x-passwort:`, replace `HIER-EIN-LANGES-PASSWORT-EINTRAGEN` with a long password made of letters and numbers. The database takes it over only on the very first start.
 5. **Save Changes**, then **Compose Up**. Unraid creates the folders under `/mnt/user/appdata/dms/` itself; `eingang` is already mounted there as the intake folder.
-6. Open `http://<Unraid>:8080` in your browser. The **setup code** is shown in the log of the container `dms-app-1` (**Docker** → the container's icon → **Logs**). It is also in `appdata/dms/geheim/EINRICHTUNGSCODE`. The wizard does not ask for the database.
+6. Open `http://<Unraid>:8080` in your browser. The **setup code** is shown in the log of the container `dms-app-1` (**Docker** → the container's icon → **Logs**). It is also in `appdata/dms/geheim/EINRICHTUNGSCODE`. From your home network the wizard doesn't ask for it, only from outside. The wizard does not ask for the database.
 
 ## Updates and backup {#updates-und-sicherung}
 

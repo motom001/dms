@@ -3,7 +3,7 @@ import { Link } from '../../ort';
 import { t, tn } from '../../sprache';
 import { Knopf, Suchfeld, Zahl } from '../../bausteine';
 import { HandyBereiche } from './HandyBereiche';
-import { bereichPasst, GRUPPEN, type Gruppe } from '../../../../shared/src/werkbankansicht';
+import { bereichPasst, GRUPPEN, GRUPPEN_VORGABE, type Gruppe } from '../../../../shared/src/werkbankansicht';
 
 /* ---------- Leiste mit Gruppen (#68) ---------- */
 
@@ -33,6 +33,7 @@ export interface WerkbankEintrag {
 export function WerkbankNavigation({
   bereich,
   eintraege,
+  gruppen: gruppenFolge = GRUPPEN_VORGABE,
   zeigen = () => true,
   benutzt: eingerichtet = [],
   laedt = false,
@@ -40,6 +41,8 @@ export function WerkbankNavigation({
 }: {
   bereich: string;
   eintraege: WerkbankEintrag[];
+  /** Reihenfolge der Gruppen (#1957); die Einträge kommen schon in der Reihenfolge der Leiste. */
+  gruppen?: readonly Gruppe[];
   zeigen?: (pfad: string) => boolean;
   benutzt?: string[];
   laedt?: boolean;
@@ -53,7 +56,7 @@ export function WerkbankNavigation({
   const ausgeblendet = leiste.filter((e) => e.pfad !== 'uebersicht' && !zeigen(e.pfad));
   const sichtbar = (e: WerkbankEintrag) => alleZeigen || zeigen(e.pfad) || e.pfad === bereich || !!e.warn;
   const liste = inDerLeiste(leiste, laedt, sichtbar);
-  const gruppen = (Object.keys(GRUPPEN) as Gruppe[]).filter((g) => liste.some((e) => e.gruppe === g));
+  const gruppen = gruppenFolge.filter((g) => liste.some((e) => e.gruppe === g));
   const eintrag = (e: WerkbankEintrag) => navEintrag(e, bereich, zeigen);
   const benutzt = ausgeblendet.filter((e) => eingerichtet.includes(e.pfad)).length;
   return (
@@ -81,7 +84,7 @@ export function WerkbankNavigation({
           ) : (
             <p className="leise klein">{t('werkbank.suche.nichts')}</p>
           ))}
-        {!treffer && handy && <HandyBereiche liste={liste} gruppe={handy.gruppe} eintrag={eintrag} />}
+        {!treffer && handy && <HandyBereiche liste={liste} gruppe={handy.gruppe} gruppen={gruppenFolge} eintrag={eintrag} />}
         {!treffer &&
           !handy &&
           liste

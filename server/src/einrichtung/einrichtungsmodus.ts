@@ -172,7 +172,8 @@ function richteRoutenEin(app: FastifyInstance, o: EinrichtungsmodusOptionen, z: 
 
   // Angaben zur bisherigen Anbindung (Server, Benutzer, Fehler) nur mit Code.
   app.get('/api/konto/status', async (req) => {
-    const mitCode = o.code.stimmt(angabe(req));
+    const herkunft = angabe(req);
+    const mitCode = o.code.stimmt(herkunft);
     return {
       einrichtungNoetig: true,
       mail: false,
@@ -181,7 +182,7 @@ function richteRoutenEin(app: FastifyInstance, o: EinrichtungsmodusOptionen, z: 
       wartung: null,
       einrichtung: {
         phase: z.beendet ? 'startet' : 'datenbank',
-        code: o.code.noetig,
+        code: o.code.noetigFuer(herkunft.heimnetz),
         ...(mitCode ? { anbindung: ansicht(z.vorbelegt), quelle: o.quelle, fehler: z.fehler } : {}),
       },
     };

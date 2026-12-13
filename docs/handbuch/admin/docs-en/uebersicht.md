@@ -203,12 +203,12 @@ For messages that exist per mailbox, package, emergency access, used emergency c
 
 ## Customising the workbench { #werkbank-anpassen }
 
-Not everyone needs every area. A household may never touch number sequences, mailboxes or the technical log. Under **Customise workbench** (at the very bottom of the bar) you decide which areas are on the left.
+Not everyone needs every area. A household may never touch number sequences, mailboxes or the technical log. Under **Customise workbench** (at the very bottom of the bar) you decide which areas are on the left and in which order. This applies to everyone who manages. Each person only sees the areas they may manage – showing an area never opens it to someone who may not manage it (see [management rights](verwalten.md#der-verwaltungsmodus)).
 
 !!! info "Hiding doesn't switch anything off"
     A hidden area keeps running. A mailbox keeps collecting post, the backup keeps running. Direct links, the help and the overview's buttons still lead there. **Notices always get through:** if a hidden area has a problem, for example "Backup too old", it is in the overview, and the area appears with its notice in the bar.
 
-**Levels** for everyone who manages – five, ascending; each includes the previous one:
+At the top you pick the **level for everyone** from the list – five, ascending; each includes the previous one:
 
 - **Beginner**: only the essentials for setting up and backing up. Default for purely private use.
 - **Household**: adds what a household sets up itself – folder types, views, automations, post and intake, search, log and maintenance.
@@ -264,12 +264,11 @@ You choose the level in the setup wizard in the step “Use” and later here. E
 
 The data protection areas also follow only the level (from Self-employed) and your own shows and hides – whether Ablago is used for work does not matter for the bar. It still decides whether your own organisation appears in disclosures.
 
-Afterwards you can deviate per area:
+Below are the groups with their areas. Per area you show or hide it with the **in the sidebar** switch, deviating from the level.
 
-- **for everyone**: the area is in the bar for every person who may manage it.
-- **only for me**: the area is additionally only in your bar, for example *Log* if you like to check it but the others don't.
+**Order:** use the handle to drag a whole group up or down, for example *Build the Library* before *Users and security*. Within a group you sort the areas the same way, for example *Example Library* before *Packages*. An area always stays in its group – the groups' composition is fixed so that help and manual fit every workbench. Without a mouse, use **Alt + arrow up/down** on the handle. **Original order** restores the shipped one. After an update a new area appears at the end of its group. On a phone the most important areas stay fixed at the top; the groups below follow your order.
 
-**My sidebar:** everyone who manages can choose a different level for themselves – for instance **Everything** if you want to dig deeper while the others stay with **Beginner**. Without your own choice the level for everyone applies; what is shown or hidden for everyone applies here too. The level only orders the bar and is not a permission – what someone may manage is set by the [management rights](verwalten.md#der-verwaltungsmodus). **Expert mode** no longer exists: whoever had it switched on keeps its areas as “only for me”.
+A level of your own per person (“My sidebar”) and “only for me” no longer exist. Whatever individual people had shown for themselves is, since the update, in the bar for everyone who may manage that area. The level only orders the bar and is not a permission.
 
 If a hidden area is set up, for instance a mailbox or sign-in via a provider, it says "set up, but hidden". At the bottom of the bar it says how many areas are hidden. A click on it shows them all temporarily.
 

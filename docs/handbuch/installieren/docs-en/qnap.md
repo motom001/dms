@@ -34,7 +34,7 @@ In **File Station**, create a folder `dms` in the folder `Container`. Inside it,
 ## 4. Set up {#4-einrichten}
 
 1. Open `http://<NAS>:8080` in your browser.
-2. The **setup code** is shown under **Container Station → Containers → `dms-app-1` → Logs**. It is also in the file `Container/dms/geheim/EINRICHTUNGSCODE`.
+2. The **setup code** is shown under **Container Station → Containers → `dms-app-1` → Logs**. It is also in the file `Container/dms/geheim/EINRICHTUNGSCODE`. From your home network the wizard doesn't ask for it, only from outside.
 3. The wizard does not ask for the database; it is already connected.
 
 --8<-- "assistent-weiter.md"

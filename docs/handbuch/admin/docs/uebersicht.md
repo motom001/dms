@@ -203,12 +203,12 @@ Bei Meldungen, die es je Postfach, Paket, Notfallzugang, benutztem Notfallcode, 
 
 ## Werkbank anpassen
 
-Nicht jeder braucht jeden Bereich. Ein Haushalt fasst Nummernkreise, Postfächer oder das technische Protokoll vielleicht nie an. Unter **Werkbank anpassen** (ganz unten in der Leiste) legst du fest, welche Bereiche links stehen.
+Nicht jeder braucht jeden Bereich. Ein Haushalt fasst Nummernkreise, Postfächer oder das technische Protokoll vielleicht nie an. Unter **Werkbank anpassen** (ganz unten in der Leiste) legst du fest, welche Bereiche links stehen und in welcher Reihenfolge. Das gilt für alle, die verwalten. Jede Person sieht dabei nur die Bereiche, die sie verwalten darf – was du einblendest, öffnet niemandem einen Bereich, den er nicht verwalten darf (siehe [Verwaltungsrechte](verwalten.md#der-verwaltungsmodus)).
 
 !!! info "Ausblenden schaltet nichts ab"
     Ein ausgeblendeter Bereich läuft weiter. Ein Postfach holt weiter Post ab, die Sicherung läuft weiter. Direkte Links, die Hilfe und die Knöpfe der Übersicht führen weiterhin hin. **Hinweise kommen immer durch:** Hat ein ausgeblendeter Bereich ein Problem, zum Beispiel „Sicherung zu alt“, steht es in der Übersicht, und der Bereich erscheint mit seinem Hinweis in der Leiste.
 
-**Stufen** für alle, die verwalten – fünf, aufsteigend; jede enthält die vorige:
+Oben wählst du die **Stufe für alle** aus der Liste – fünf, aufsteigend; jede enthält die vorige:
 
 - **Einsteiger**: nur das Nötigste zum Einrichten und Sichern. Vorgabe bei rein privater Nutzung.
 - **Haushalt**: dazu, was ein Haushalt selbst einrichtet – Mappentypen, Ansichten, Automatisierungen, Post und Eingänge, Suche, Protokoll und Wartung.
@@ -264,12 +264,11 @@ Die Stufe wählst du im Einrichtungsassistenten im Schritt „Nutzung“ und sp�
 
 Auch die Datenschutz-Bereiche folgen nur der Stufe (ab Selbständig) und deinen Ein- und Ausblendungen – ob Ablago beruflich genutzt wird, spielt für die Leiste keine Rolle. Es entscheidet weiter, ob die eigene Organisation in Auskünften erscheint.
 
-Danach kannst du je Bereich abweichen:
+Darunter stehen die Gruppen mit ihren Bereichen. Je Bereich blendest du ihn mit dem Schalter **in der Leiste** ein oder aus, abweichend von der Stufe.
 
-- **für alle**: Der Bereich steht bei jeder Person in der Leiste, die ihn verwalten darf.
-- **nur für mich**: Der Bereich steht zusätzlich nur bei dir, zum Beispiel *Protokoll*, wenn du gern nachschaust, die anderen aber nicht.
+**Reihenfolge:** Am Griff ziehst du eine ganze Gruppe nach oben oder unten, zum Beispiel *Ablage aufbauen* vor *Benutzer und Sicherheit*. Innerhalb einer Gruppe sortierst du die Bereiche genauso, zum Beispiel *Beispiel-Ablage* vor *Pakete*. Ein Bereich bleibt dabei in seiner Gruppe – die Zusammensetzung der Gruppen ist fest, damit Hilfe und Handbuch zu jeder Werkbank passen. Ohne Maus geht es mit **Alt + Pfeil nach oben/unten** am Griff. **Ursprüngliche Reihenfolge** stellt die mitgelieferte wieder her. Nach einem Update erscheint ein neuer Bereich am Ende seiner Gruppe. Am Handy stehen die wichtigsten Bereiche weiter fest oben; die Gruppen darunter folgen deiner Reihenfolge.
 
-**Meine Leiste:** Jede Person, die verwaltet, kann für sich eine andere Stufe wählen – etwa **Alles**, wenn du tiefer einsteigen willst, während die anderen bei **Einsteiger** bleiben. Ohne eigene Wahl gilt die Stufe für alle; was für alle ein- oder ausgeblendet ist, gilt auch hier. Die Stufe ordnet nur die Leiste und ist kein Recht – was jemand verwalten darf, regeln die [Verwaltungsrechte](verwalten.md#der-verwaltungsmodus). Den früheren **Expertenmodus** gibt es nicht mehr: Wer ihn eingeschaltet hatte, behält seine Bereiche als Einblendung „nur für mich“.
+Eine eigene Stufe je Person („Meine Leiste“) und „nur für mich“ gibt es nicht mehr. Was einzelne Personen für sich eingeblendet hatten, steht seit dem Update für alle in der Leiste, die den Bereich verwalten dürfen. Die Stufe ordnet nur die Leiste und ist kein Recht.
 
 Ist ein ausgeblendeter Bereich eingerichtet, etwa ein Postfach oder die Anmeldung über einen Anbieter, steht dabei „eingerichtet, aber ausgeblendet“. Unten in der Leiste steht, wie viele Bereiche ausgeblendet sind. Ein Klick darauf zeigt sie vorübergehend alle.
 

@@ -15,7 +15,7 @@ The two ways differ in a few points:
 | Address | `http://<TrueNAS>:30607` (port can be changed) | `http://<TrueNAS>:8080` |
 | Folders or datasets | `files`, `keys`, `backups`, `postgres_data` | `files`, `geheim`, `sicherung`, `postgres` |
 | Database | PostgreSQL 18 | PostgreSQL 18 (up to Ablago 0.305: 17) |
-| Setup code | none – setup only works from your home network | yes, in the log and in `geheim/EINRICHTUNGSCODE` |
+| Setup code | none – setup only works from your home network | only from outside the home network, in the log and in `geheim/EINRICHTUNGSCODE` |
 | Owner of the files | 568:568 (*apps*) | the owner of the folders |
 | Updates | **Apps → Ablago → Update** | *Pull Images* and restart |
 
@@ -73,7 +73,7 @@ Then open `http://<TrueNAS>:30607` in your browser. The wizard does not ask for 
 ### 3. Set up {#3-einrichten}
 
 1. Open `http://<TrueNAS>:8080` in your browser.
-2. The **setup code** is shown under **Apps → `dms` → Workloads → `app` → Logs**. It is also in `/mnt/tank/apps/dms/geheim/EINRICHTUNGSCODE`.
+2. The **setup code** is shown under **Apps → `dms` → Workloads → `app` → Logs**. It is also in `/mnt/tank/apps/dms/geheim/EINRICHTUNGSCODE`. From your home network the wizard doesn't ask for it, only from outside.
 3. The wizard does not ask for the database; it is already connected.
 
 --8<-- "assistent-weiter.md"

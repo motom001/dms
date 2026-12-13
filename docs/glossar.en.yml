@@ -408,7 +408,7 @@ begriffe:
     beschreibung: List in the Library with everything Ablago applied on its own with “Do everything, I check afterwards” – post assigned, empty fields filled, folder created –, newest first, with the reason. Each entry has “Correct”, “Wrong” (undoes it and notes that it was wrong) and “Undo”. On the left among the views while something is open, and as a notice on the home page.
   Werkbank anpassen:
     begriff: Customise the workbench
-    beschreibung: Sets which areas are on the left of the workbench – following a level ("Beginner", "Household", "Self-employed", "Business" or "Everything") and with exceptions. Under "My sidebar" everyone who administers chooses a different level for themselves. Hiding doesn't switch anything off. New installations start with the level from the setup wizard; installations from before this setting show everything.
+    beschreibung: Sets which areas are on the left of the workbench – following a level ("Beginner", "Household", "Self-employed", "Business" or "Everything") and with exceptions. Groups and areas can be sorted by dragging. The setting applies to everyone who administers; each person only sees their own areas. Hiding doesn't switch anything off. New installations start with the level from the setup wizard; installations from before this setting show everything.
   Stufe:
     begriff: Level
     beschreibung: How much the Workbench bar shows – five levels, each includes the previous one - Beginner (only the essentials), Household, Self-employed, Business and Everything. Only order in the bar, not a permission. Replaces the former expert mode of the Workbench.

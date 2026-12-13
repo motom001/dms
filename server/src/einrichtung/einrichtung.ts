@@ -205,8 +205,9 @@ export class Einrichtung {
     if (!(await this.d.konten.einrichtungNoetig())) throw new Fachfehler(409, t('meldungen.einrichtung.die-einrichtung-ist-bereits'));
     await this.d.code?.pruefeGeteilt(code);
   }
-  get codeNoetig() {
-    return !!this.d.code?.aktiv;
+  /** Verlangt der Assistent von dieser Herkunft einen Code? Im Heimnetz meist nicht (#1965). */
+  codeNoetig(heimnetz: boolean) {
+    return !!this.d.code?.aktiv && this.d.code.noetigFuer(heimnetz);
   }
 
   /**

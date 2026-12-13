@@ -126,10 +126,10 @@ export function usePaketErstellen(onErstellt?: () => void) {
       },
       (x) => setFehler((x as Error).message),
     );
-    // Stufe „Alles“ (#987, vorher Expertenmodus #356) – eigene oder die der Installation: Version und Ablago-Version
-    // dann auch von Hand (#651).
+    // Stufe „Alles“ (#987, vorher Expertenmodus #356) der Installation – seit #1957 gibt es keine eigene Stufe mehr:
+    // Version und Ablago-Version dann auch von Hand (#651).
     werkbankApi.werkbankAnsicht().then(
-      (w) => setExperte((w.eigene.vorlage ?? w.installation.vorlage) === 'alles'),
+      (w) => setExperte(w.installation.vorlage === 'alles'),
       () => setExperte(false),
     );
   }, []);

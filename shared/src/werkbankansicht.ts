@@ -340,26 +340,23 @@ const ABSCHNITT_UMGEZOGEN: Readonly<Record<string, string>> = {
 };
 export const abschnittUmleitung = (bereich: string, marke: string): string | null => ABSCHNITT_UMGEZOGEN[`${bereich}#${marke}`] ?? null;
 
-/** Für die ganze Installation: Vorlage plus Abweichungen. */
+/**
+ * Für die ganze Installation: Vorlage plus Abweichungen (#281) und die Reihenfolge der Leiste (#1957). Seit #1957 gilt die
+ * Werkbank für alle, die verwalten – die frühere eigene Stufe und die eigenen Einblendungen je Person („Meine Leiste“,
+ * #987) sind entfallen; Migration 131 hat die Einblendungen einmalig für alle übernommen.
+ */
 export interface WerkbankAnsicht {
   vorlage: Vorlage;
   ein: string[];
   aus: string[];
+  /** Eigene Reihenfolge der Gruppen (#1957), vollständig; fehlt = wie mitgeliefert (`GRUPPENFOLGE`). */
+  gruppen?: Gruppe[];
+  /**
+   * Eigene Reihenfolge der Bereiche je Gruppe (#1957), vollständig; fehlt eine Gruppe = wie mitgeliefert. Ein Bereich
+   * bleibt immer in seiner Gruppe – umsortiert wird nur innerhalb (Entscheidung Thomas, 13.12.2026).
+   */
+  folge?: Partial<Record<Gruppe, string[]>>;
 }
-/**
- * Je Person mit Verwaltungsrecht (#987): eine eigene Stufe („Meine Leiste“, ohne = die der Installation) und zusätzlich
- * eingeblendete Bereiche. Kein Recht, nur die Leiste (#810).
- */
-export interface EigeneAnsicht {
-  ein: string[];
-  vorlage?: Vorlage;
-}
-
-/**
- * Bereiche, die der frühere Expertenmodus (#356, entfallen mit #987) im Haushalt zusätzlich zeigte. Wer ihn an hatte,
- * bekommt sie beim Lesen als eigene Einblendung – so verschwindet nichts aus der Leiste.
- */
-export const FRUEHER_EXPERTE = ['automatisierungen', 'ablaufvorlagen', 'rundgaenge', 'tipps', 'texterkennung', 'woerter'] as const;
 
 /**
  * Vorgabe der Vorlage aus dem Merkmal „beruflich genutzt“ (#1032): beruflich → Selbständig, sonst Einsteiger (#987).
@@ -382,18 +379,67 @@ const liste = (v: unknown) =>
       ]
     : [];
 
+/** Mitgelieferte Reihenfolge der Gruppen (#68, #1947). */
+export const GRUPPEN_VORGABE: readonly Gruppe[] = GRUPPENFOLGE;
+/** Mitgelieferte Reihenfolge der Bereiche einer Gruppe in der Leiste. */
+const vorgabeIn = (g: Gruppe) => LEISTEN_BEREICHE.filter((b) => b.gruppe === g).map((b) => b.pfad);
+/** Umgezogene Bereiche (`UMGEZOGEN`) unter ihrer neuen Kennung – nur für Bereiche, Gruppen haben eigene Namen. */
+const umgezogen = (x: string) => UMGEZOGEN[x] ?? x;
+
+/**
+ * Ordnet `bekannt` nach `gewuenscht`: erst die gewünschten in ihrer Reihenfolge (Unbekanntes und Doppeltes fällt weg),
+ * dann die übrigen, wie mitgeliefert – so erscheint ein neuer Bereich nach einem Update am Ende seiner Gruppe.
+ */
+function nachFolge<T extends string>(bekannt: readonly T[], gewuenscht: unknown, umziehen = (x: string) => x): T[] {
+  const roh = Array.isArray(gewuenscht) ? gewuenscht.map((x) => (typeof x === 'string' ? umziehen(x) : x)) : [];
+  const vorn = [...new Set(roh.filter((x): x is T => bekannt.includes(x as T)))];
+  return [...vorn, ...bekannt.filter((x) => !vorn.includes(x))];
+}
+const gleicheFolge = (x: readonly string[], y: readonly string[]) => x.length === y.length && x.every((v, i) => v === y[i]);
+
+/** Reihenfolge der Gruppen der Leiste (#1957). */
+export const gruppenFolge = (a: Pick<WerkbankAnsicht, 'gruppen'>): Gruppe[] => nachFolge(GRUPPEN_VORGABE, a.gruppen);
+/** Bereiche einer Gruppe in der Reihenfolge der Leiste (#1957), nur die der Leiste (#1570). */
+export const bereicheIn = (a: Pick<WerkbankAnsicht, 'folge'>, g: Gruppe): string[] => nachFolge(vorgabeIn(g), a.folge?.[g], umgezogen);
+
+/**
+ * Rang jedes Bereichs in der Leiste (#1957): Gruppe für Gruppe in der gewählten Reihenfolge. Die Leiste, die Navigation
+ * am Handy und „Werkbank anpassen“ sortieren danach; was nicht in der Leiste steht, kommt ans Ende.
+ */
+export function leistenRang(a: Pick<WerkbankAnsicht, 'gruppen' | 'folge'>): (pfad: string) => number {
+  const rang = new Map(
+    gruppenFolge(a)
+      .flatMap((g) => bereicheIn(a, g))
+      .map((p, i) => [p, i] as const),
+  );
+  return (pfad) => rang.get(pfad) ?? rang.size;
+}
+
+/** Speichert von der Reihenfolge nur, was von der mitgelieferten abweicht (#1957). */
+export function ordnungAus(
+  gruppen: readonly string[],
+  folge: Partial<Record<Gruppe, readonly string[]>>,
+): Pick<WerkbankAnsicht, 'gruppen' | 'folge'> {
+  const g = nachFolge(GRUPPEN_VORGABE, gruppen);
+  const f = Object.fromEntries(
+    GRUPPEN_VORGABE.flatMap((x) => {
+      const neu = nachFolge(vorgabeIn(x), folge[x], umgezogen);
+      return gleicheFolge(neu, vorgabeIn(x)) ? [] : [[x, neu] as const];
+    }),
+  ) as Partial<Record<Gruppe, string[]>>;
+  return { ...(gleicheFolge(g, GRUPPEN_VORGABE) ? {} : { gruppen: g }), ...(Object.keys(f).length ? { folge: f } : {}) };
+}
+
 /** Liest einen gespeicherten Wert; Unbekanntes fällt weg. `null` = noch nicht eingestellt. */
 export function liesAnsicht(v: unknown): WerkbankAnsicht | null {
   if (!v || typeof v !== 'object') return null;
   const o = v as Record<string, unknown>;
   const vorlage = istVorlage(o.vorlage) ? o.vorlage : 'alles';
-  return { vorlage, ein: liste(o.ein), aus: liste(o.aus) };
-}
-/** Eigene Ansicht; ein gespeicherter Expertenmodus (vor #987) wird zur Einblendung seiner Bereiche. */
-export function liesEigene(v: unknown): EigeneAnsicht {
-  const o = v && typeof v === 'object' ? (v as Record<string, unknown>) : {};
-  const ein = liste([...(Array.isArray(o.ein) ? o.ein : []), ...(o.experte === true ? FRUEHER_EXPERTE : [])]);
-  return { ein, ...(istVorlage(o.vorlage) ? { vorlage: o.vorlage } : {}) };
+  const folge = o.folge && typeof o.folge === 'object' ? (o.folge as Record<string, unknown>) : {};
+  const ordnung = ordnungAus(Array.isArray(o.gruppen) ? o.gruppen.filter((x): x is string => typeof x === 'string') : [], {
+    ...Object.fromEntries(GRUPPEN_VORGABE.map((g) => [g, Array.isArray(folge[g]) ? (folge[g] as string[]) : []])),
+  });
+  return { vorlage, ein: liste(o.ein), aus: liste(o.aus), ...ordnung };
 }
 
 export const inVorlage = (vorlage: Vorlage, pfad: string) => {
@@ -404,19 +450,12 @@ export const inVorlage = (vorlage: Vorlage, pfad: string) => {
 /** Anzahl der Einträge in der Leiste einer Vorlage, die Übersicht mitgezählt (#987, Handbuch und Rauchtest). */
 export const anzahlInVorlage = (vorlage: Vorlage) => 1 + LEISTEN_BEREICHE.filter((b) => inVorlage(vorlage, b.pfad)).length;
 
-/** Für alle sichtbar (Installation). */
+/** Für alle sichtbar (Installation) – seit #1957 die einzige Regel; das Verwaltungsrecht (#818) filtert zusätzlich. */
 export function fuerAlle(a: WerkbankAnsicht, pfad: string): boolean {
   if (pfad === 'uebersicht') return true;
   if (a.aus.includes(pfad)) return false;
   return a.ein.includes(pfad) || inVorlage(a.vorlage, pfad);
 }
-
-/**
- * Für diese Person sichtbar (#987): die Installation – mit der eigenen Stufe statt der Vorlage, wenn die Person eine
- * gewählt hat; was für alle ein- oder ausgeblendet ist, gilt weiter – plus eigene Einblendungen.
- */
-export const sichtbar = (a: WerkbankAnsicht, eigene: EigeneAnsicht, pfad: string) =>
-  fuerAlle(eigene.vorlage ? { ...a, vorlage: eigene.vorlage } : a, pfad) || eigene.ein.includes(pfad);
 
 /** Speichert nur Abweichungen von der Vorlage. */
 export function ansichtAus(vorlage: Vorlage, sichtbareBereiche: Iterable<string>): WerkbankAnsicht {
