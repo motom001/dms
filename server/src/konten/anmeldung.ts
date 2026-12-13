@@ -76,6 +76,34 @@ export abstract class KontenAnmeldung extends KontenBasis {
     return { benutzer, schluessel };
   }
 
+  /**
+   * Ablago am PC (#1960): Beim ersten Start legt Ablago selbst das Konto „Ich“ mit „Gesamte Verwaltung“ an – ohne
+   * Passwort und ohne echte E-Mail-Adresse (die Endung `.invalid` gibt es nie). Angemeldet wird mit dem Einmal-Link des
+   * Starters (anmeldenAmPc); ein Passwort braucht es erst für die Zugriffsstufen 2 und 3.
+   */
+  async einrichtenAmPc(name: string) {
+    if (!(await this.einrichtungNoetig())) throw new Fachfehler(409, t('meldungen.konten.die-einrichtung-ist-bereits'));
+    const benutzer = await this.repo.legeBenutzerAn({
+      id: randomUUID(),
+      email: ohneEmailAdresse(),
+      name,
+      verwaltung: [GESAMT],
+      passwortHash: null,
+    });
+    await this.spiegle(benutzer, benutzer.id);
+    // Schutzart „Passwort“ (#1964): Ohne Passwort kommt so niemand über die Anmeldeseite hinein – nur der Einmal-Link.
+    await this.schreibeSchutzart('passwort');
+    return benutzer;
+  }
+
+  /** Anmeldung am PC (#1960) mit dem Einmal-Link des Starters: ohne Passwort, ohne zweiten Schritt, nur aktive Konten. */
+  async anmeldenAmPc(benutzerId: string, info: Geraet = OHNE_GERAET) {
+    const benutzer = await this.repo.holeBenutzer(benutzerId);
+    if (!benutzer?.aktiv) throw new Fachfehler(409, t('meldungen.pc.kein-konto'));
+    await this.repo.notiereAnmeldung(benutzer.id);
+    return { benutzer, schluessel: await this.neueSitzung(benutzer.id, { ...info, voll: true }) };
+  }
+
   /** Konten, die beim Anmelden zählen (#1963, #1964): aktive Personen. */
   protected async konten() {
     return (await this.repo.listeBenutzer()).filter(zaehltAlsKonto);

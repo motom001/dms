@@ -196,6 +196,7 @@ export function KontoProvider({ children }: { children: ReactNode }) {
   if (!status.benutzer)
     return seite(
       <Anmelden
+        pc={status.pc?.stufe ?? null}
         mail={status.mail}
         wartung={status.wartung}
         anbieter={status.anbieter ?? null}
@@ -470,12 +471,14 @@ function CodeSchritt({
 }
 
 function Anmelden({
+  pc,
   mail,
   wartung,
   anbieter,
   passkey,
   fertig,
 }: {
+  pc: 1 | 2 | 3 | null;
   mail: boolean;
   wartung?: WartungOeffentlich | null;
   anbieter: KontoStatus['anbieter'];
@@ -512,6 +515,15 @@ function Anmelden({
   });
 
   if (kennung) return <CodeSchritt kennung={kennung.kennung} wege={kennung.wege} fertig={fertig} zurueck={() => setKennung(null)} />;
+
+  // Am PC, Zugriffsstufe 1 (#1960): kein Passwort – angemeldet wird über das Ablago-Symbol in der Taskleiste.
+  if (pc === 1)
+    return (
+      <Karte titel={t('anmeldung.pc.titel')}>
+        <WartungsHinweis start={wartung} />
+        <p>{t('anmeldung.pc.text')}</p>
+      </Karte>
+    );
 
   if (vergessen)
     return (

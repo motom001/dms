@@ -411,6 +411,10 @@ const UNTERORDNER = UEBER_DEM_DIENST.ordner.join('|');
  * jeden Ordner seiner Schicht.
  */
 const NACHBARN = {
+  // Am PC (#1960): Der Starter beendet Ablago mit derselben Nachricht, auf die Ablago hört.
+  pc: namen(`
+    prozesse/beenden
+  `),
   konten: namen(`
     anmeldung/anmeldesperre
     anmeldung/oidc

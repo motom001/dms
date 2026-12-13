@@ -30,6 +30,7 @@ import type { Aufgabenmail } from '../aufgaben/aufgabenmail';
 import type { Fehlermeldungen } from '../system/fehlermeldungen';
 import type { Verwaltung } from '../werkbank/verwaltung';
 import { WartungFehler, type Wartung } from '../wartung/wartung';
+import { pcSchranke, type PcZugang } from '../pc';
 import { vomUeberlastschutzAbgewiesen } from './ueberlast';
 import type { Notfallzugang } from '../notfall/notfall';
 import type { Sicherung } from '../sicherung/sicherung';
@@ -96,6 +97,8 @@ export class Nachlauf {
 }
 
 interface Optionen {
+  /** Ablago als Programm auf dem PC (#1960): Zugriffsstufe, Namen des Rechners, Einmal-Link und Konto „Ich“. */
+  pc?: PcZugang;
   /** Paketverwaltung mit Paket-Läufer (#338); ohne: Paketverwaltung ohne Läufer. */
   pakete?: import('../pakete/verwaltung/index').Paketverwaltung;
   paketlaeufer?: import('../laeufer/fern').LaeuferSicht;
@@ -211,6 +214,8 @@ export async function baueApp(dienst: Dienst, konten: Konten, opt: Optionen = {}
 
   // Überlastschutz (#544): vor allem anderen – eine abgewiesene Anfrage kostet so fast nichts.
   opt.ueberlast?.haengeEin(app);
+  // Am PC (#1960): fremder `Host` (DNS-Rebinding), fremde Gegenstelle und in Stufe 1 jede Anmeldung ohne Einmal-Link.
+  if (opt.pc) haengePcSchrankeEin(app, opt.pc);
 
   setzeFehlerbehandlung(app);
   haengeZeitmessungEin(app, opt);
@@ -249,6 +254,16 @@ export async function baueApp(dienst: Dienst, konten: Konten, opt: Optionen = {}
   }
 
   return app;
+}
+
+/** Schranke am PC (#1960, pc/zugang.ts): vor allem anderen, auch vor der Oberfläche. */
+function haengePcSchrankeEin(app: FastifyInstance, pc: PcZugang) {
+  app.addHook('onRequest', async (req, reply) => {
+    const s = pcSchranke({ host: req.headers.host, gegenstelle: req.socket?.remoteAddress, pfad: req.url }, pc.stufe, pc.namen);
+    if (!s) return;
+    if (s !== 'anmeldeweg') protokoll.modul('system').warn('Anfrage am PC abgewiesen', { grund: s, host: req.headers.host ?? '' });
+    return reply.code(s === 'anmeldeweg' ? 403 : 421).send({ fehler: t(`meldungen.pc.${s}`) });
+  });
 }
 
 /* ---------- Schritte von baueApp (#1278, Schritt 6b-1: verschoben, Reihenfolge der Hooks unverändert) ---------- */

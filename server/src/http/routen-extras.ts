@@ -46,6 +46,8 @@ export interface Abfragestatistik {
 }
 
 export interface RoutenExtras {
+  /** Ablago als Programm auf dem PC (#1960). */
+  pc?: import('../pc').PcZugang;
   /** Rundgänge und Tipps (#831, #832); Standard: aus shared/entdecken. */
   entdecken?: Entdecken;
   /** Mehrere Prozesse (#745): Verbund dieses Prozesses und die Einstellung ABLAGO_PROZESSE. */

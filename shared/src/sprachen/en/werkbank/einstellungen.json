@@ -399,5 +399,16 @@
   "anmeldeschutz.passkey.ohne-adresse": "The passkey requirement is on, but Ablago no longer has a maintained address starting with https://. The requirement still applies: anyone affected can only reach My account. Enter the address again or switch the requirement off.",
   "anmeldeschutz.passkey.zur-adresse": "Go to Ablago's address",
   "anmeldeschutz.passkey.gilt-fuer": "The requirement applies to passkeys at {adresse}. Via other addresses (e.g. the IP address) nobody gets in without this passkey.",
-  "betrieb.passkey-pflicht": "Passkeys are required (sign-in protection). Without an address starting with https:// the requirement still applies but can no longer be fulfilled: those affected can then only reach My account."
+  "betrieb.passkey-pflicht": "Passkeys are required (sign-in protection). Without an address starting with https:// the requirement still applies but can no longer be fulfilled: those affected can then only reach My account.",
+  "betrieb.zugriff.titel": "Access on this PC",
+  "betrieb.zugriff.frage": "Who may open Ablago?",
+  "betrieb.zugriff.stufe-1": "Only my Windows user",
+  "betrieb.zugriff.stufe-1-text": "Opened via the Ablago icon in the taskbar, without any password. Other users of this PC cannot get in.",
+  "betrieb.zugriff.stufe-2": "All users of this PC",
+  "betrieb.zugriff.stufe-2-text": "Every Windows user of this PC can open Ablago in the browser and signs in with their Ablago password.",
+  "betrieb.zugriff.stufe-3": "Open on the network",
+  "betrieb.zugriff.stufe-3-text": "Phones and other computers on the home network can reach Ablago too, via the address of this PC. Sign-in with password.",
+  "betrieb.zugriff.vorgabe": "(default)",
+  "betrieb.zugriff.speichern": "Change access",
+  "betrieb.zugriff.neustart": "Ablago restarts with the new access – one moment …"
 }

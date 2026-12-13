@@ -19,6 +19,7 @@ import { SITZUNG_COOKIE, SITZUNG_SEKUNDEN, ok } from './routen-hilfen';
 import { routenKontext, type RoutenKontext } from './routen-kontext';
 import { anmeldungRouten, notfallRouten } from '../anmeldung/anmeldung.routen';
 import { kontenRouten, apiSchluesselRouten } from '../konten/konten.routen';
+import { pcRouten } from '../pc/pc.routen';
 import { typenRouten, typenArchivRouten, berechtigungenRouten } from '../mappentypen/mappentypen.routen';
 import { werkbankRouten, werkbankUebersichtRouten, werkbankEinstellungenRouten } from '../werkbank/werkbank.routen';
 import { darfRouten } from '../werkbank/darf.routen';
@@ -112,6 +113,7 @@ const BEREICHE: Array<(k: RoutenKontext) => Route[]> = [
   mappenRouten,
   dokumenteRouten,
   apiSchluesselRouten,
+  pcRouten,
 ];
 
 export function routen(dienst: Dienst, konten: Konten, x: RoutenExtras = {}): Route[] {

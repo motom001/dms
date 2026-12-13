@@ -152,3 +152,58 @@ jobs:
             ${{ runner.temp }}\pg.log
           retention-days: 7
           if-no-files-found: ignore
+
+  pc:
+    # Ablago als Programm auf dem PC (#1960): Starter mit mitgeliefertem PostgreSQL, Einmal-Link, Host-Prüfung, ein
+    # anderer Windows-Benutzer kommt in Stufe 1 nicht hinein; das Taskleisten-Programm startet und beendet alles.
+    name: pc (Windows)
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      WERKZEUGE: C:\ablago-werkzeuge
+      ABLAGO_PC_PGBIN: C:\ablago-werkzeuge\pgsql\bin
+    steps:
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: package.json
+      - run: npm ci --no-audit --no-fund
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: C:\ablago-werkzeuge
+          key: windows-werkzeuge-v1-${{ hashFiles('.github/werkzeuge/windows-werkzeuge.ps1') }}
+      - name: PostgreSQL, poppler und qpdf
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: .github/werkzeuge/windows-werkzeuge.ps1 -Ziel $env:WERKZEUGE
+      - name: Ablago bauen
+        run: npm run build
+      - name: werkzeug-grenzen.exe und Taskleisten-Programm bauen
+        run: |
+          gcc -municode -O2 -Wall -Wextra -Werror -o deploy\windows\werkzeug-grenzen.exe deploy/windows/werkzeug-grenzen.c -luserenv -ladvapi32 -lws2_32
+          if ($LASTEXITCODE) { exit 1 }
+          # C# 5 aus dem .NET Framework, das zu Windows gehört – kein SDK nötig.
+          & "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /target:winexe /optimize /out:Ablago.exe `
+            /r:System.Windows.Forms.dll /r:System.Drawing.dll /r:System.Web.Extensions.dll /r:Microsoft.CSharp.dll /r:System.Core.dll `
+            deploy\windows\starter\Ablago.cs
+          if ($LASTEXITCODE) { exit 1 }
+          New-Item -ItemType Directory -Force node | Out-Null
+          Copy-Item (Get-Command node).Source node\node.exe
+      - name: Starter, Einmal-Link und anderer Windows-Benutzer
+        env:
+          PC_PROBE_FREMD: pwsh -NoProfile -File deploy/windows/pc-probe-fremd.ps1
+        run: node deploy/windows/pc-probe.mjs
+      - name: Taskleisten-Programm startet und beendet Ablago
+        run: deploy/windows/pc-probe-taskleiste.ps1 -Programm $pwd
+      - name: Protokolle
+        if: failure()
+        run: |
+          $p = Join-Path $env:LOCALAPPDATA 'Ablago'
+          foreach ($d in 'protokolle\ablago.log', 'protokolle\starter.log', 'postgres\postgres.log') {
+            $f = Join-Path $p $d
+            if (Test-Path $f) { Write-Host "::group::$d"; Get-Content $f -Tail 120; Write-Host '::endgroup::' }
+          }

@@ -50,6 +50,7 @@ import { richteAnmeldungEin } from './start/anmeldung';
 import { richteSicherungEin } from './start/sicherung';
 import { richteDokumenteEin } from './start/dokumente';
 import { richteEingangEin } from './start/eingang';
+import { richtePcBetriebEin } from './start/pc';
 import { richteZugaengeEin } from './start/zugaenge';
 import { verbindePakete } from './start/pakete';
 import { richteAutomatisierungenEin } from './start/automatisierungen';
@@ -191,6 +192,8 @@ const { aufgabenmail, designs, einrichtungNoetig, einrichtung, eingangsordner, p
   wartung,
   wiederherstellung,
 });
+// Ablago als Programm auf dem PC (#1960): Zugriffsstufe, beim ersten Start Ablage und Konto „Ich“.
+const pc = await richtePcBetriebEin({ env, konten, sql, cfg, ordner, sicherung, einrichtung, einrichtungNoetig });
 const { postfachOAuth, postfaecher, anbindungVerwaltung, konsole, oidc, apiSchluessel, notfallcode } = richteZugaengeEin({
   sql,
   cfg,
@@ -451,6 +454,7 @@ const webdav = new Webdav({
   zustand: zustandDb,
 });
 const app = await baueApp(dienst, konten, {
+  pc,
   webdav,
   automatisierungen,
   pakete,
@@ -516,7 +520,7 @@ const { papierkorbLauf, abwesenheiten, fristen } = richteZeitplaeneEin({
   aufgabenmail,
   anmeldesperre,
   zustandDb,
-  einrichtungNoetig,
+  einrichtungNoetig: einrichtungNoetig && !pc,
   cfg,
 });
 

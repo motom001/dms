@@ -1,0 +1,204 @@
+/**
+ * Starter für Ablago als Programm auf dem PC (#1960, eigenes Bündel dist/starter.js aus src/pc/starter.ts). Ihn startet das Taskleisten-Programm
+ * (deploy/windows/starter/Ablago.cs) unsichtbar; beide sprechen über Standardein- und -ausgabe (pc/kanal.ts):
+ *
+ * - Der Starter legt das mitgelieferte PostgreSQL an und startet es (pc/postgres.ts), startet Ablago als Kindprozess
+ *   mit allen Ordnern unter dem Datenordner (pc/orte.ts) und meldet „bereit“, sobald Ablago antwortet.
+ * - „Öffnen“ legt einen Einmal-Link an (pc/einmal.ts): Der Browser meldet sich damit ohne Passwort an – das darf nur,
+ *   wer den Datenordner lesen kann, also der Windows-Benutzer selbst (Zugriffsstufe 1, Vorgabe).
+ * - „Beenden“ beendet Ablago geordnet (IPC statt Signal, prozesse/beenden.ts) und danach PostgreSQL.
+ * - Stürzt Ablago ab, startet der Starter es neu – höchstens dreimal in fünf Minuten, dann meldet er den Fehler.
+ */
+import { fork, type ChildProcess } from 'node:child_process';
+import { createWriteStream, mkdirSync } from 'node:fs';
+import { delimiter, join } from 'node:path';
+import { createInterface } from 'node:readline';
+import { fileURLToPath } from 'node:url';
+import { neuerEinmalLink } from './einmal';
+import { kanalZu, sende, type Befehl } from './kanal';
+import { liesEinstellungen, merkePort, orteAus, schuetzeDatenordner, type PcOrte } from './orte';
+import { adresse, beende as beendePostgres, starte as startePostgres, freierPort, portFrei } from './postgres';
+import { BEENDEN_NACHRICHT } from '../prozesse/beenden';
+
+// Gebündelt liegt der Starter in server/dist/starter.js, der Programmordner zwei Ebenen darüber; zum Ausprobieren aus dem
+// Quelltext nennt ABLAGO_PC_PROGRAMM ihn.
+const PROGRAMM = process.env.ABLAGO_PC_PROGRAMM || fileURLToPath(new URL('../..', import.meta.url));
+const orte = orteAus(process.env, PROGRAMM);
+const NEUSTARTS = 3;
+const NEUSTART_FENSTER_MS = 5 * 60_000;
+const BEENDEN_MS = 15_000;
+
+let ablago: ChildProcess | null = null;
+let basis = '';
+let ende = false;
+const neustarts: number[] = [];
+
+function umgebung(o: PcOrte, db: string, port: number, stufe: number): NodeJS.ProcessEnv {
+  return {
+    ...process.env,
+    NODE_ENV: 'production',
+    ABLAGO_VARIANTE: 'pc',
+    ABLAGO_PC_STUFE: String(stufe),
+    ABLAGO_DATABASE_URL: db,
+    ABLAGO_DATENWURZEL: o.ablago,
+    ABLAGO_EINGANG: o.eingang,
+    ABLAGO_WERKZEUG_ARBEIT: o.werkzeuge,
+    ABLAGO_KONSOLE_DATEI: join(o.daten, 'konsole.json'),
+    // Für Einstellungen › Zugriff: Dort schreibt Ablago die neue Stufe in pc.json und bittet um einen Neustart.
+    ABLAGO_PC_DATEN: o.daten,
+    // Beim ersten Start legt Ablago Ablage und Konto „Ich“ selbst an – ohne Einrichtungscode.
+    ABLAGO_EINRICHTUNGSCODE: 'aus',
+    // Stufe 1 und 2: nur dieser PC; Stufe 3: offen im Netzwerk (#1960).
+    ABLAGO_HOST: stufe === 3 ? '0.0.0.0' : '127.0.0.1',
+    PORT: String(port),
+    // Ein Prozess genügt am PC und hält den Speicher klein.
+    ABLAGO_PROZESSE: process.env.ABLAGO_PROZESSE ?? '1',
+    // Dokumentwerkzeuge aus dem Programmordner zuerst.
+    PATH: [...o.werkzeugPfade, process.env.PATH ?? process.env.Path ?? ''].join(delimiter),
+  };
+}
+
+async function wartenBisBereit(url: string, k: ChildProcess) {
+  const bis = Date.now() + 120_000;
+  for (;;) {
+    // Bis Ablago bereit ist, antwortet unter dem Port die Startseite (einrichtung/startmodus.ts) mit 503.
+    const ok = await fetch(`${url}/api/gesundheit`).then(
+      (r) => r.ok,
+      () => false,
+    );
+    if (ok) return;
+    if (k.exitCode !== null) throw new Error(`Ablago ist beim Start beendet worden (Code ${k.exitCode}).`);
+    if (Date.now() > bis) throw new Error('Ablago antwortet nach zwei Minuten noch nicht.');
+    await new Promise((ok) => setTimeout(ok, 300));
+  }
+}
+
+async function starteAblago(db: string): Promise<void> {
+  const e = await liesEinstellungen(orte);
+  const port = e.port && (await portBaldFrei(e.port)) ? e.port : await freierPort(e.port ?? 41_230);
+  basis = `http://127.0.0.1:${port}`;
+  mkdirSync(orte.protokolle, { recursive: true });
+  if (port !== e.port) await merkePort(orte, port);
+  const log = createWriteStream(join(orte.protokolle, 'ablago.log'), { flags: 'a' });
+  const k = fork(join(PROGRAMM, 'server', 'dist', 'index.js'), [], {
+    env: umgebung(orte, db, port, e.stufe),
+    stdio: ['ignore', 'pipe', 'pipe', 'ipc'],
+    windowsHide: true,
+  });
+  k.stdout?.pipe(log);
+  k.stderr?.pipe(log);
+  ablago = k;
+  k.on('exit', (code) => void abgestuerzt(db, k, code));
+  k.on('message', (m: unknown) => {
+    if ((m as { ablago?: unknown } | null)?.ablago === 'neustart') void neustarten(db, k);
+  });
+  await wartenBisBereit(basis, k);
+  sende({ art: 'bereit', adresse: basis, stufe: e.stufe, daten: orte.daten });
+}
+
+/** Neue Zugriffsstufe (Einstellungen › Zugriff): Ablago geordnet beenden und mit der Stufe aus pc.json neu starten. */
+async function neustarten(db: string, k: ChildProcess) {
+  if (ende || ablago !== k) return;
+  ablago = null;
+  await beendeKind(k);
+  try {
+    await starteAblago(db);
+  } catch (e) {
+    sende({ art: 'fehler', text: (e as Error).message });
+  }
+}
+
+/** Ablago geordnet beenden (IPC statt Signal), nach BEENDEN_MS hart. */
+function beendeKind(k: ChildProcess): Promise<void> {
+  if (k.exitCode !== null) return Promise.resolve();
+  return new Promise<void>((ok) => {
+    const uhr = setTimeout(() => {
+      k.kill();
+      ok();
+    }, BEENDEN_MS);
+    k.once('exit', () => {
+      clearTimeout(uhr);
+      ok();
+    });
+    if (k.connected) k.send(BEENDEN_NACHRICHT);
+    else k.kill();
+  });
+}
+
+/** Der gemerkte Port – nach einem Neustart gibt ihn der vorige Prozess erst kurz danach frei (höchstens 5 s warten). */
+async function portBaldFrei(port: number) {
+  for (let i = 0; i < 20; i++) {
+    if (await portFrei(port)) return true;
+    await new Promise((ok) => setTimeout(ok, 250));
+  }
+  return false;
+}
+
+async function abgestuerzt(db: string, k: ChildProcess, code: number | null) {
+  if (ende || ablago !== k) return;
+  ablago = null;
+  const jetzt = Date.now();
+  while (neustarts.length && jetzt - neustarts[0] > NEUSTART_FENSTER_MS) neustarts.shift();
+  if (neustarts.length >= NEUSTARTS) {
+    sende({ art: 'fehler', text: `Ablago ist mehrfach unerwartet beendet worden (zuletzt Code ${code}). Protokoll: ${orte.protokolle}` });
+    return;
+  }
+  neustarts.push(jetzt);
+  sende({ art: 'meldung', titel: 'Ablago startet neu', text: `Ablago wurde unerwartet beendet (Code ${code}) und startet neu.` });
+  try {
+    await starteAblago(db);
+  } catch (e) {
+    sende({ art: 'fehler', text: (e as Error).message });
+  }
+}
+
+async function oeffnen() {
+  if (!basis || !ablago) return sende({ art: 'meldung', titel: 'Ablago startet noch', text: 'Einen Moment – Ablago ist gleich bereit.' });
+  sende({ art: 'oeffnen', adresse: await neuerEinmalLink(orte, basis) });
+}
+
+async function beenden(code = 0) {
+  if (ende) return;
+  ende = true;
+  sende({ art: 'schritt', schritt: 'beenden' });
+  if (ablago) await beendeKind(ablago);
+  try {
+    await beendePostgres(orte.postgres);
+  } catch (e) {
+    sende({ art: 'fehler', text: `PostgreSQL ließ sich nicht sauber beenden: ${(e as Error).message}` });
+  }
+  sende({ art: 'beendet' });
+  process.exit(code);
+}
+
+function befehl(b: Befehl) {
+  if (b === 'oeffnen') void oeffnen();
+  else if (b === 'sichern') {
+    if (ablago?.connected) ablago.send({ ablago: 'sichern' });
+  } else if (b === 'beenden') void beenden();
+}
+
+createInterface({ input: process.stdin }).on('line', (z) => befehl(z.trim() as Befehl));
+// Endet das Taskleisten-Programm (auch hart), endet die Standardeingabe: dann geordnet beenden.
+process.stdin.on('end', () => void beenden());
+process.stdin.on('error', () => void beenden());
+// Hart beendetes Taskleisten-Programm: Schreiben scheitert (EPIPE) – nicht abstürzen, sondern Ablago und PostgreSQL
+// geordnet beenden (sonst liefe PostgreSQL ohne Starter weiter).
+process.stdout.on('error', () => {
+  kanalZu();
+  void beenden();
+});
+process.on('SIGINT', () => void beenden());
+process.on('SIGBREAK', () => void beenden());
+
+try {
+  schuetzeDatenordner(orte);
+  const z = await startePostgres(orte.postgres, (schritt) => sende({ art: 'schritt', schritt }));
+  sende({ art: 'schritt', schritt: 'ablago' });
+  await starteAblago(adresse(z));
+  if (process.env.ABLAGO_PC_NICHT_OEFFNEN !== '1') await oeffnen();
+} catch (e) {
+  const f = e as Error & { code?: string };
+  sende({ art: 'fehler', text: f.message, code: f.code });
+  await beenden(1);
+}

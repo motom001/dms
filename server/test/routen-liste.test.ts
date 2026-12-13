@@ -34,6 +34,8 @@ const OFFEN: Record<string, string> = {
   'GET /api/sprache': 'Sprache der Anmeldeseite',
   'GET /api/sprache/texte/:kennung': 'Texte der Oberfläche vor der Anmeldung',
   'GET /api/konto/status': 'Anmeldeseite: eingerichtet?, Anbieter, Marke; Version und Konto nur angemeldet',
+  'GET /api/pc': 'Ablago am PC (#1960): nur die Zugriffsstufe, ohne PC-Betrieb null',
+  'POST /api/pc/anmelden': 'Ablago am PC (#1960): Anmelden mit dem Einmal-Link des Starters (nur gültig, wer die Datei lesen kann)',
   'POST /api/einrichtung/code': 'Einrichtungsassistent: Code prüfen, nur solange nicht eingerichtet',
   'POST /api/einrichtung/pruefen': 'Einrichtungsassistent, mit Code (danach nur Gesamte Verwaltung)',
   'POST /api/einrichtung/datei/lesen': 'Einrichtungsassistent, mit Code',
