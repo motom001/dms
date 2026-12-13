@@ -26,14 +26,14 @@ Every entry belongs to a **module**, such as *User accounts and sign-in* (`konto
 
 You can filter by level, module, user and text; **Live** updates the list every two seconds. A click on an entry shows all its data, including user and request id.
 
-If Ablago runs with [several processes](technik.md#mehrere-prozesse) (`DMS_PROZESSE`), each process has its own log. The workbench fetches the entries of all processes and merges them by time; each entry then names its process (*Process 1*, *Process 2*). The “stored” count adds them all up. Output and errors of the package runner and of package code are in the module *Packages* (`pakete`).
+If Ablago runs with [several processes](technik.md#mehrere-prozesse) (`ABLAGO_PROZESSE`), each process has its own log. The workbench fetches the entries of all processes and merges them by time; each entry then names its process (*Process 1*, *Process 2*). The “stored” count adds them all up. Output and errors of the package runner and of package code are in the module *Packages* (`pakete`).
 
 ### Debug mode {#debug-modus}
 
 Switches on additional, detailed messages for **24 hours** – such as every single database query –, with several processes in all of them. There are two ways:
 
 - **Switch in the workbench** under **Workbench → Log**: applies immediately to all processes, also to one that restarts in between. **Switch off** ends it immediately.
-- **`LOG_LEVEL=debug`** in the Compose file (see [Installation](installation.md#einstellungen)): Ablago then writes in detail from the very first line of the start, in all processes – useful when an error occurs during start. After 24 hours Ablago switches back to the normal level by itself and writes a note to the log that you should remove the variable again. If you remove it and set it again later, the 24 hours start over.
+- **`ABLAGO_LOG_LEVEL=debug`** in the Compose file (see [Installation](installation.md#einstellungen)): Ablago then writes in detail from the very first line of the start, in all processes – useful when an error occurs during start. After 24 hours Ablago switches back to the normal level by itself and writes a note to the log that you should remove the variable again. If you remove it and set it again later, the 24 hours start over.
 
 Whether debug mode is running, where it comes from (variable or workbench) and until when is shown under **Workbench → Log** above the entries and in [System health](speicherplatz.md) under **Settings**, with date and time. A long debug mode fills the log quickly and costs computing time; that is why it always ends by itself.
 
@@ -84,7 +84,7 @@ So that Ablago stays smooth even with many folders and many simultaneous changes
 - A star (favourite), a note, the history and "seen" do not recalculate the counts per folder type and view.
 - Ablago calculates the dates of recurring deadlines on every request from the date and the rhythm of the folder type; a pre-filter in the database only picks out the folders that can have a date in the period. There is no nightly run the dates depend on.
 
-If Ablago shows a count or a date that stays wrong, set the variable `DMS_ZWISCHENSPEICHER=aus` in the container and restart. Ablago then calculates everything afresh on every request – slower, but without caches. **Workbench → Maintenance and troubleshooting → System health** then shows a notice, and so does the load test report. If it is right now, the cache was the cause: please report it as an [issue](https://github.com/motom001/dms/issues/new?template=fehler.md), with what you did and what you saw. Remove the variable again afterwards.
+If Ablago shows a count or a date that stays wrong, set the variable `ABLAGO_ZWISCHENSPEICHER=aus` in the container and restart. Ablago then calculates everything afresh on every request – slower, but without caches. **Workbench → Maintenance and troubleshooting → System health** then shows a notice, and so does the load test report. If it is right now, the cache was the cause: please report it as an [issue](https://github.com/motom001/dms/issues/new?template=fehler.md), with what you did and what you saw. Remove the variable again afterwards.
 
 ## Technology { #technik }
 
@@ -148,7 +148,7 @@ If the start fails, the page at Ablago's address gives the reason in plain langu
     Under **Workbench → email and address**, first **Check connection**, then **Send test email** – the mail server's message is shown below. Typical: wrong password (many providers need an app password), connection type doesn't match the port (STARTTLS ↔ 587, SSL/TLS ↔ 465), port blocked by the network. The log (module `mail`) records every sending with an error. Also look in the spam folder.
 
 ??? question "Ablago is sluggish while someone is exporting or editing many PDFs."
-    Heavy work runs in separate [workers](speicherplatz.md#arbeiter-fur-pdf-und-exporte); other users should hardly notice. Under **Workbench → system health → Load** you see whether the workers are busy, how many jobs are waiting and how high the **server's waiting time** is. If the container's CPU is permanently at the limit, cores are missing – give the container more (`cpus:`) or set `DMS_ARBEITER` lower, so that requests and database get more computing time. If the log says "Hohe Wartezeit des Servers" (high server waiting time) although the workers are idle, something is calculating in the main thread: please report it as an issue, with the log entry.
+    Heavy work runs in separate [workers](speicherplatz.md#arbeiter-fur-pdf-und-exporte); other users should hardly notice. Under **Workbench → system health → Load** you see whether the workers are busy, how many jobs are waiting and how high the **server's waiting time** is. If the container's CPU is permanently at the limit, cores are missing – give the container more (`cpus:`) or set `ABLAGO_ARBEITER` lower, so that requests and database get more computing time. If the log says "Hohe Wartezeit des Servers" (high server waiting time) although the workers are idle, something is calculating in the main thread: please report it as an issue, with the log entry.
 
 ??? question "A PDF edit or an export aborts with "took longer than 10 minutes" or "more memory than allowed"."
     A job in the worker may take at most 10 minutes and use 1.5 GB of memory – so that a single huge PDF doesn't paralyse Ablago. Export fewer folders at once or split a large PDF beforehand ("Pages"). If the worker runs at the container's limit (`mem_limit`), more memory for the container helps.
@@ -157,10 +157,10 @@ If the start fails, the page at Ablago's address gives the reason in plain langu
     Under **Workbench → email and address**, enter the address under which users open Ablago.
 
 ??? question "Sign-in doesn't work behind the proxy."
-    If Ablago's address (Workbench → email and address) is an `https://` address, the session cookie is only set via HTTPS. Then also open Ablago via HTTPS. If `TRUST_PROXY` is set to `false` or to a list that doesn't contain the proxy, Ablago doesn't believe the proxy that the connection is HTTPS – then remove the variable. See [Behind a reverse proxy](installation.md#hinter-einem-reverse-proxy).
+    If Ablago's address (Workbench → email and address) is an `https://` address, the session cookie is only set via HTTPS. Then also open Ablago via HTTPS. If `ABLAGO_TRUST_PROXY` is set to `false` or to a list that doesn't contain the proxy, Ablago doesn't believe the proxy that the connection is HTTPS – then remove the variable. See [Behind a reverse proxy](installation.md#hinter-einem-reverse-proxy).
 
 ??? question "The log and the sessions always show the same IP address."
-    That is the reverse proxy's address: Ablago doesn't believe its information. Look under **Technology** at what `TRUST_PROXY` says. If the proxy has a public address, `TRUST_PROXY` can be set to this address or to `true` – more under [What the proxy tells Ablago](installation.md#was-der-proxy-dem-dms-mitteilt).
+    That is the reverse proxy's address: Ablago doesn't believe its information. Look under **Technology** at what `ABLAGO_TRUST_PROXY` says. If the proxy has a public address, `ABLAGO_TRUST_PROXY` can be set to this address or to `true` – more under [What the proxy tells Ablago](installation.md#was-der-proxy-dem-dms-mitteilt).
 
 ??? question "Uploading large files aborts."
     Allow larger requests in the reverse proxy, e.g. for nginx `client_max_body_size 260m;`. Ablago accepts documents up to 100 MB, packages up to 128 MB and bundle files up to 256 MB; the limit in the proxy should be a little higher. All limits: [Technology → Limits](technik.md#grenzen).

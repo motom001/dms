@@ -223,7 +223,7 @@ export const AUSGABE_ARCHIV = 256 * MB;
 
 /* ---------- Dokumentwerkzeuge (#1354, prozesse/werkzeuggrenzen.ts) ---------- */
 
-/** Arbeitsspeicher je Aufruf eines Dokumentwerkzeugs (MB), wenn DMS_WERKZEUG_SPEICHER_MB fehlt. */
+/** Arbeitsspeicher je Aufruf eines Dokumentwerkzeugs (MB), wenn ABLAGO_WERKZEUG_SPEICHER_MB fehlt. */
 export const WERKZEUG_SPEICHER_MB_VORGABE = 1024;
 /** Einheiten für ulimit: -v zählt KB, -f Blöcke zu 512 Byte. */
 export const KB_JE_MB = MB / KB;
@@ -248,7 +248,7 @@ export const PLATZ_RESERVE = 50 * MB;
 export const SPEICHER_RESERVE = GB;
 export const HALDE_MIN_MB = GB / MB;
 /**
- * Ab so viel Arbeitsspeicher (Grenze des Containers, sonst des Rechners) nimmt `auto` (ohne `DMS_PROZESSE` die Vorgabe)
+ * Ab so viel Arbeitsspeicher (Grenze des Containers, sonst des Rechners) nimmt `auto` (ohne `ABLAGO_PROZESSE` die Vorgabe)
  * zwei Prozesse (#1259, #1309): „8 GB“ – Geräte mit 8 GB melden dem System etwas weniger (Grafik, Kernel), darum 7,5 GB.
  */
 export const ZWEI_PROZESSE_SPEICHER_AB = 7.5 * GB;

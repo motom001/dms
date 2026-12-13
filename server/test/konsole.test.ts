@@ -204,7 +204,7 @@ describe('Befehl dms im Container (#244)', () => {
   });
 
   it('klare Meldung, wenn Ablago nicht läuft oder im Einrichtungsmodus ist', async () => {
-    const env = { DMS_KONSOLE_DATEI: join(tmpdir(), 'gibt-es-nicht-dms.json'), PORT: '3999' };
+    const env = { ABLAGO_KONSOLE_DATEI: join(tmpdir(), 'gibt-es-nicht-dms.json'), PORT: '3999' };
     await assert.rejects(
       verbinde(env, undefined, (async () => {
         throw new Error('ECONNREFUSED');

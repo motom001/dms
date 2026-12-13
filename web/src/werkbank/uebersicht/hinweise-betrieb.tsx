@@ -124,7 +124,7 @@ export function sicherungUndAnbindung(u: WerkbankUebersicht, h: Hinweis[], mitNo
       ziel: '/werkbank/systemzustand#datenbank',
       knopf: t('werkbank.uebersicht.zum-systemzustand'),
     });
-  // DMS_LASTTEST in einer echten Installation (#612): Der Lasttest ist nicht gestartet, das DMS läuft normal.
+  // ABLAGO_LASTTEST in einer echten Installation (#612): Der Lasttest ist nicht gestartet, das DMS läuft normal.
   if (u.lasttestAbbruch)
     h.push({
       schluessel: 'lasttest',

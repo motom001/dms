@@ -36,18 +36,18 @@ describe('Datenbank-Anbindung (#119)', () => {
     assert.equal(ausUrl('kaputt'), null);
   });
 
-  it('DMS_DB_PASSWORT (#184): Standard-Anbindung mit Passwort, Host änderbar, Sonderzeichen ohne Maskieren', () => {
+  it('ABLAGO_DB_PASSWORT (#184): Standard-Anbindung mit Passwort, Host änderbar, Sonderzeichen ohne Maskieren', () => {
     assert.equal(ausVariablen({}), null);
-    assert.deepEqual(ausVariablen({ DMS_DB_PASSWORT: 'a:b@c/d' }), {
+    assert.deepEqual(ausVariablen({ ABLAGO_DB_PASSWORT: 'a:b@c/d' }), {
       host: 'db',
       port: 5432,
       datenbank: 'dms',
       benutzer: 'dms',
       passwort: 'a:b@c/d',
     });
-    assert.equal(ausVariablen({ DMS_DB_PASSWORT: 'x', DMS_DB_HOST: 'datenbank' })?.host, 'datenbank');
-    assert.equal(ausVariablen({ DMS_DB_PASSWORT: 'x', DMS_DB_PORT: '5433' })?.port, 5433);
-    assert.equal(ausVariablen({ DMS_DB_PASSWORT: 'x', DMS_DB_PORT: 'kaputt' })?.port, 5432);
+    assert.equal(ausVariablen({ ABLAGO_DB_PASSWORT: 'x', ABLAGO_DB_HOST: 'datenbank' })?.host, 'datenbank');
+    assert.equal(ausVariablen({ ABLAGO_DB_PASSWORT: 'x', ABLAGO_DB_PORT: '5433' })?.port, 5433);
+    assert.equal(ausVariablen({ ABLAGO_DB_PASSWORT: 'x', ABLAGO_DB_PORT: 'kaputt' })?.port, 5432);
   });
 
   it('Eingabe prüfen; leeres Passwort heißt „wie bisher“', () => {
@@ -74,7 +74,7 @@ describe('Datenbank-Anbindung (#119)', () => {
     assert.equal(await liesAnbindung(join(o, 'fehlt')), null);
   });
 
-  it('Werkbank: erst testen, leere Datenbank nur mit Bestätigung, Hinweis auf DATABASE_URL', async () => {
+  it('Werkbank: erst testen, leere Datenbank nur mit Bestätigung, Hinweis auf ABLAGO_DATABASE_URL', async () => {
     const o = await ordner();
     let antwort: Pruefung = { ok: false, art: 'anmeldung', text: 'Passwort falsch', technisch: '28P01' };
     const v = new AnbindungVerwaltung(
@@ -126,7 +126,7 @@ describe('Einrichtungscode (#119)', () => {
     assert.throws(() => c.pruefe(code), /bereits abgeschlossen/);
   });
 
-  it('abgeschaltet (DMS_EINRICHTUNGSCODE=aus, #176): keine Datei, jede Eingabe gilt – nur aus dem Heimnetz (#1359)', async () => {
+  it('abgeschaltet (ABLAGO_EINRICHTUNGSCODE=aus, #176): keine Datei, jede Eingabe gilt – nur aus dem Heimnetz (#1359)', async () => {
     const o = await ordner();
     const c = new Einrichtungscode(o, Date.now, true);
     assert.equal(await c.bereitstellen(), '');
@@ -340,7 +340,7 @@ describe('Anbindung und Mandant gegen PostgreSQL (#119)', { skip: !process.env.T
         await migriere(sql, new URL('../migrations', import.meta.url).pathname, () => {});
         const gemerkt: Anbindung[] = [];
         const [{ n: designsVorher }] = await sql`SELECT count(*)::int AS n FROM designs WHERE haushalt_id = ${STANDARD_MANDANT}`;
-        const neu = await bestimmeMandant(sql, { ...a }, {}, async (x) => {
+        const neu = await bestimmeMandant(sql, { ...a }, async (x) => {
           gemerkt.push(x);
         });
         // #814: Eine neue Installation bekommt eine zufällige Ablage-Id, nicht die feste aus der ersten Migration.
@@ -353,25 +353,21 @@ describe('Anbindung und Mandant gegen PostgreSQL (#119)', { skip: !process.env.T
         assert.equal((await sql`SELECT count(*)::int AS n FROM designs WHERE haushalt_id = ${neu.id}`)[0].n, designsVorher);
         assert.equal((await sql`SELECT count(*)::int AS n FROM haushalte WHERE id = ${STANDARD_MANDANT}`)[0].n, 0);
         // Mit der Id in der Anbindung bleibt sie beim nächsten Start dieselbe.
-        const nochmal = await bestimmeMandant(sql, { ...a, mandant: neu.id }, {}, async () => {
+        const nochmal = await bestimmeMandant(sql, { ...a, mandant: neu.id }, async () => {
           throw new Error('nichts zu merken');
         });
         assert.deepEqual([nochmal.id, nochmal.quelle], [neu.id, 'datei']);
-        // Bisherige Installation mit eigener HAUSHALT_ID: wird übernommen, Hinweis zum Entfernen
+        // Bisherige Installation ohne Id in der Anbindung: der Mandant mit Benutzern
         const id = '11111111-1111-4111-8111-111111111111';
-        const env = await bestimmeMandant(sql, { ...a }, { HAUSHALT_ID: id }, async () => {});
-        assert.deepEqual([env.id, env.quelle], [id, 'umgebung']);
-        assert.match(env.hinweis ?? '', /entfernt werden/);
-        // Bisherige Installation ohne Variable: der Mandant mit Benutzern
+        await sql`INSERT INTO haushalte (id, name) VALUES (${id}, 'Mandant')`;
         await sql`INSERT INTO benutzer (id, haushalt_id, email, name, rolle) VALUES (gen_random_uuid(), ${id}, 'x@example.org', 'X', 'admin')`;
-        const bestand = await bestimmeMandant(sql, { ...a }, {}, async () => {});
+        const bestand = await bestimmeMandant(sql, { ...a }, async () => {});
         assert.deepEqual([bestand.id, bestand.quelle], [id, 'bestand']);
         // Datei ist führend
-        const datei = await bestimmeMandant(sql, { ...a, mandant: STANDARD_MANDANT }, { HAUSHALT_ID: id }, async () => {
+        const datei = await bestimmeMandant(sql, { ...a, mandant: STANDARD_MANDANT }, async () => {
           throw new Error('nichts zu merken');
         });
         assert.deepEqual([datei.id, datei.quelle], [STANDARD_MANDANT, 'datei']);
-        assert.match(datei.hinweis ?? '', /weicht .* ab/);
         const ok = await pruefeAnbindung(a);
         assert.deepEqual(ok.ok && [ok.eingerichtet, ok.benutzer], [true, 1]);
       } finally {

@@ -7,7 +7,7 @@ import { ausdruecklichVertraut, proxyVertrauen } from '../src/http/proxy';
 /** Feste Gateways statt der Routing-Tabelle des Testrechners (#1355). */
 const DOCKER = new Gateways(() => ['172.17.0.1', 'fe80::1']);
 
-test('TRUST_PROXY: auto als Standard, true/false, Listen, Fehler', () => {
+test('ABLAGO_TRUST_PROXY: auto als Standard, true/false, Listen, Fehler', () => {
   // auto (#1355): eine Funktion – private Gegenstellen, aber kein Gateway.
   for (const w of [undefined, '', 'auto', ' AUTO ']) {
     const f = proxyVertrauen(w, DOCKER).trust as (a: string, hop: number) => boolean;
@@ -59,11 +59,11 @@ test('auto (#1355): das Gateway des eigenen Netzes gilt nicht von selbst als Pro
   // Ein Proxy auf einem anderen Rechner im Heimnetz und ein Proxy-Container daneben bleiben automatisch vertraut.
   assert.deepEqual(await frage(auto, '192.168.1.10'), { ip: '203.0.113.7', protokoll: 'https' });
   assert.deepEqual(await frage(auto, '172.18.0.5'), { ip: '203.0.113.7', protokoll: 'https' });
-  // Reverse-Proxy auf dem Rechner selbst: TRUST_PROXY ausdrücklich auf die Gateway-Adresse.
+  // Reverse-Proxy auf dem Rechner selbst: ABLAGO_TRUST_PROXY ausdrücklich auf die Gateway-Adresse.
   assert.deepEqual(await frage(proxyVertrauen('172.17.0.1', DOCKER).trust, '172.17.0.1'), { ip: '203.0.113.7', protokoll: 'https' });
 });
 
-test('ausdrücklich in TRUST_PROXY (#1355): Adresse oder Netz – benannte Netze, auto, true und false nicht', () => {
+test('ausdrücklich in ABLAGO_TRUST_PROXY (#1355): Adresse oder Netz – benannte Netze, auto, true und false nicht', () => {
   assert.ok(ausdruecklichVertraut(['172.17.0.1'], '172.17.0.1'));
   assert.ok(ausdruecklichVertraut(['172.16.0.0/12'], '::ffff:172.17.0.1'));
   assert.ok(ausdruecklichVertraut(['fe80::/10'], 'fe80::1%eth0'));

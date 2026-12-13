@@ -251,12 +251,12 @@ jobs:
           mkdir -p "$RUNNER_TEMP/rauchtest-eingang"
           nohup node server/dist/index.js > "$RUNNER_TEMP/rauchtest-dms.log" 2>&1 &
         env:
-          DMS_DATENWURZEL: ${{ runner.temp }}/rauchtest-daten
-          DMS_EINGANG: ${{ runner.temp }}/rauchtest-eingang
+          ABLAGO_DATENWURZEL: ${{ runner.temp }}/rauchtest-daten
+          ABLAGO_EINGANG: ${{ runner.temp }}/rauchtest-eingang
           PORT: '3000'
-          DMS_VERSION: rauchtest
-          # Ein Prozess wie bisher: Ohne DMS_PROZESSE nähme Ablago seit #1309 auf diesem Runner (4 Kerne, 16 GB) zwei.
-          DMS_PROZESSE: '1'
+          ABLAGO_VERSION: rauchtest
+          # Ein Prozess wie bisher: Ohne ABLAGO_PROZESSE nähme Ablago seit #1309 auf diesem Runner (4 Kerne, 16 GB) zwei.
+          ABLAGO_PROZESSE: '1'
       # Playwright mit fester Version aus web/rauchtest/package.json und eigenem Lockfile (#289, #1272), nur Chromium.
       # Die Rechner von GitHub bringen die Bibliotheken für Chromium mit; nur wenn der Browser so nicht startet, kommen
       # sie per apt dazu – höchstens 5 Minuten je Versuch, dann ein zweiter (die apt-Installation hängt gelegentlich).
@@ -292,8 +292,8 @@ jobs:
           set -o pipefail
           node web/rauchtest/rauchtest.mjs "$RUNNER_TEMP/rauchtest-fehler" "$RUNNER_TEMP/rauchtest-muster" 2>&1 | tee "$RUNNER_TEMP/rauchtest.log"
         env:
-          DMS_URL: http://localhost:3000
-          DMS_DATENWURZEL: ${{ runner.temp }}/rauchtest-daten
+          ABLAGO_URL: http://localhost:3000
+          ABLAGO_DATENWURZEL: ${{ runner.temp }}/rauchtest-daten
           DB_HOST: localhost
           DB_PASSWORT: dms
           DB_NAME: dms_rauchtest
@@ -332,10 +332,10 @@ jobs:
           retention-days: 7
 
 
-  # Rauchtests mit zwei Prozessen (QS-Runde 11/2026): Seit #1309 nimmt Ablago ohne DMS_PROZESSE ab 4 Kernen und 8 GB
+  # Rauchtests mit zwei Prozessen (QS-Runde 11/2026): Seit #1309 nimmt Ablago ohne ABLAGO_PROZESSE ab 4 Kernen und 8 GB
   # zwei Prozesse – im Alltag also oft zwei, im vollen Lauf oben bleibt es für vergleichbare Ergebnisse bei einem. Hier
   # läuft eine schnelle Teilmenge (web/rauchtest/zwei-prozesse.mjs: Einrichtung, Start und Suche, Werkbank, Post,
-  # Erwähnen; etwa eine Minute) gegen ein Ablago mit DMS_PROZESSE=2. Eigener Job parallel zu „rauchtests“, damit die
+  # Erwähnen; etwa eine Minute) gegen ein Ablago mit ABLAGO_PROZESSE=2. Eigener Job parallel zu „rauchtests“, damit die
   # Dauer der CI gleich bleibt: Er braucht mit Bau etwa 5 Minuten, der volle Lauf über 20.
   rauchtests-zwei-prozesse:
     runs-on: ubuntu-latest
@@ -369,11 +369,11 @@ jobs:
           mkdir -p "$RUNNER_TEMP/rauchtest-eingang"
           nohup node server/dist/index.js > "$RUNNER_TEMP/rauchtest-dms.log" 2>&1 &
         env:
-          DMS_DATENWURZEL: ${{ runner.temp }}/rauchtest-daten
-          DMS_EINGANG: ${{ runner.temp }}/rauchtest-eingang
+          ABLAGO_DATENWURZEL: ${{ runner.temp }}/rauchtest-daten
+          ABLAGO_EINGANG: ${{ runner.temp }}/rauchtest-eingang
           PORT: '3000'
-          DMS_VERSION: rauchtest
-          DMS_PROZESSE: '2'
+          ABLAGO_VERSION: rauchtest
+          ABLAGO_PROZESSE: '2'
       - name: Browser aus dem Zwischenspeicher
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
@@ -401,8 +401,8 @@ jobs:
           set -o pipefail
           node web/rauchtest/zwei-prozesse.mjs "$RUNNER_TEMP/rauchtest-fehler" 2>&1 | tee "$RUNNER_TEMP/rauchtest.log"
         env:
-          DMS_URL: http://localhost:3000
-          DMS_DATENWURZEL: ${{ runner.temp }}/rauchtest-daten
+          ABLAGO_URL: http://localhost:3000
+          ABLAGO_DATENWURZEL: ${{ runner.temp }}/rauchtest-daten
           DB_HOST: localhost
           DB_PASSWORT: dms
           DB_NAME: dms_rauchtest
@@ -597,14 +597,14 @@ jobs:
       - id: zeit
         run: |
           echo "tag=$(date -u +%Y-%m-%d)" >> "$GITHUB_OUTPUT"
-          # Release-Version für DMS_VERSION im Image (#1447), wie beim Bau auf main.
+          # Release-Version für ABLAGO_VERSION im Image (#1447), wie beim Bau auf main.
           echo "version=$(jq -r .version package.json)" >> "$GITHUB_OUTPUT"
       - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
           build-args: |
             APK_TAG=${{ steps.zeit.outputs.tag }}
-            DMS_VERSION=${{ steps.zeit.outputs.version }}
+            ABLAGO_VERSION=${{ steps.zeit.outputs.version }}
           platforms: ${{ matrix.plattform }}
           load: true
           push: false
@@ -616,9 +616,9 @@ jobs:
           docker run --rm --entrypoint sh dms:probe -c 'uname -m && pdftotext -v 2>&1 | head -1 && qpdf --version | head -1'
           if docker run --rm --entrypoint sh dms:probe -c 'command -v tesseract'; then echo "::error::tesseract steckt wieder im Image (#459)"; exit 1; fi
           docker run --rm --entrypoint node dms:probe -e "console.log('Node.js', process.version, process.arch)"
-          # Version im Image (#1447): DMS_VERSION wie package.json.
-          v=$(docker run --rm --entrypoint printenv dms:probe DMS_VERSION)
-          [ "$v" = "${{ steps.zeit.outputs.version }}" ] || { echo "::error::DMS_VERSION im Image ist „$v“ statt ${{ steps.zeit.outputs.version }}"; exit 1; }
+          # Version im Image (#1447): ABLAGO_VERSION wie package.json.
+          v=$(docker run --rm --entrypoint printenv dms:probe ABLAGO_VERSION)
+          [ "$v" = "${{ steps.zeit.outputs.version }}" ] || { echo "::error::ABLAGO_VERSION im Image ist „$v“ statt ${{ steps.zeit.outputs.version }}"; exit 1; }
           groesse=$(docker image inspect dms:probe --format '{{.Size}}')
           # Gepackt (#1399): ungefähr das, was ein Update herunterlädt (Schichten mit gzip wie in der Registry).
           gepackt=$(docker save dms:probe | gzip -6 | wc -c)
@@ -708,7 +708,7 @@ jobs:
           docker rm -f kennung >/dev/null
           echo "::notice title=Benutzer aus dem Datenordner ${{ matrix.plattform }}::Bind-Mount 1026:100 ohne PUID → läuft als 1026:100, nichts umgeschrieben"
           ro="$RUNNER_TEMP/kennung-ro"; mkdir -p "$ro"
-          docker run -d --name kennung-ro -p 18097:3000 -e DMS_START_FEHLER_WARTEN_S=60 -v "$ro:/data/files:ro" dms:probe >/dev/null
+          docker run -d --name kennung-ro -p 18097:3000 -e ABLAGO_START_FEHLER_WARTEN_S=60 -v "$ro:/data/files:ro" dms:probe >/dev/null
           s=""
           for _ in $(seq 1 60); do s=$(curl -fsS --connect-timeout 2 --max-time 5 -H 'accept-language: de' http://127.0.0.1:18097/ 2>/dev/null || true); grep -q "Ablago konnte nicht starten" <<< "$s" && break; sleep 1; done
           grep -q "schreibgeschützt eingebunden" <<< "$s" || { echo "::error::Fehlerseite nennt den schreibgeschützten Ordner nicht"; echo "$s"; docker logs --tail 40 kennung-ro; exit 1; }
@@ -728,7 +728,7 @@ jobs:
           push: false
           build-args: |
             APK_TAG=${{ steps.zeit.outputs.tag }}
-            DMS_VERSION=${{ steps.zeit.outputs.version }}
+            ABLAGO_VERSION=${{ steps.zeit.outputs.version }}
           tags: dms-komplett:probe
           cache-from: type=gha,scope=${{ matrix.plattform }}
       # Gleiche Alpine-Pakete in beiden Varianten (#1397): gemeinsame Pakete müssen dieselbe Version haben, je
@@ -885,7 +885,7 @@ jobs:
         run: |
           echo "jetzt=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_OUTPUT"
           echo "tag=$(date -u +%Y-%m-%d)" >> "$GITHUB_OUTPUT"
-          # Release-Version aus package.json (#1447): das Image setzt DMS_VERSION selbst. Ein Bau von :main ohne neue
+          # Release-Version aus package.json (#1447): das Image setzt ABLAGO_VERSION selbst. Ein Bau von :main ohne neue
           # Version (Merge, wöchentlicher Neubau) trägt dazu den kurzen Commit (#1613), z. B. 0.309.0+a1b2c3d – wie das
           # Tag sha-a1b2c3d. Ein Release (neue Version oder Tag v*) und damit :latest und :stabil bleiben bei der Nummer.
           version=$(jq -r .version package.json)
@@ -896,9 +896,9 @@ jobs:
         with:
           context: .
           build-args: |
-            DMS_COMMIT=${{ github.sha }}
-            DMS_GEBAUT=${{ steps.zeit.outputs.jetzt }}
-            DMS_VERSION=${{ steps.zeit.outputs.version }}
+            ABLAGO_COMMIT=${{ github.sha }}
+            ABLAGO_GEBAUT=${{ steps.zeit.outputs.jetzt }}
+            ABLAGO_VERSION=${{ steps.zeit.outputs.version }}
             APK_TAG=${{ steps.zeit.outputs.tag }}
           target: ${{ matrix.variante }}
           platforms: ${{ matrix.plattform }}

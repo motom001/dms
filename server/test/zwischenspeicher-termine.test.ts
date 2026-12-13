@@ -10,7 +10,7 @@
  * - Zahlen je Typ und Ansicht: Stern und Notiz rechnen sie nicht neu; eigene Änderungen sind sofort sichtbar, auch über
  *   zwei Prozesse (Mappenstand).
  * - Zahl der Treffer: zwischengespeichert, genau wie frisch gezählt.
- * - DMS_ZWISCHENSPEICHER=aus: alles frisch, gleiche Ergebnisse.
+ * - ABLAGO_ZWISCHENSPEICHER=aus: alles frisch, gleiche Ergebnisse.
  */
 import assert from 'node:assert/strict';
 import { copyFile, mkdtemp, readdir, rm } from 'node:fs/promises';
@@ -213,7 +213,7 @@ const gesehen = (t: Awaited<ReturnType<Dienst['fristen']['termine']>>, typId: st
     .sort();
 
 async function mitSchalterAus<T>(f: () => Promise<T>): Promise<T> {
-  richteZwischenspeicherEin({ DMS_ZWISCHENSPEICHER: 'aus' });
+  richteZwischenspeicherEin({ ABLAGO_ZWISCHENSPEICHER: 'aus' });
   try {
     assert.equal(zwischenspeicherAus(), true);
     return await f();
@@ -530,14 +530,14 @@ describe('Mappenstand über zwei Prozesse (#918)', () => {
     assert.deepEqual(await zs.hole('k', zaehle, { mindestensMs: MINDESTENS_MS, wer: 'lena' }), { wert: 2, art: 'neu' });
   });
 
-  it('DMS_ZWISCHENSPEICHER: aus, 0, nein, off schalten ab; sonst an', () => {
+  it('ABLAGO_ZWISCHENSPEICHER: aus, 0, nein, off schalten ab; sonst an', () => {
     try {
       for (const w of ['aus', 'AUS', '0', 'nein', 'false', 'off']) {
-        richteZwischenspeicherEin({ DMS_ZWISCHENSPEICHER: w });
+        richteZwischenspeicherEin({ ABLAGO_ZWISCHENSPEICHER: w });
         assert.equal(zwischenspeicherAus(), true, w);
       }
       for (const w of [undefined, '', 'an', '1']) {
-        richteZwischenspeicherEin({ DMS_ZWISCHENSPEICHER: w });
+        richteZwischenspeicherEin({ ABLAGO_ZWISCHENSPEICHER: w });
         assert.equal(zwischenspeicherAus(), false, String(w));
       }
     } finally {

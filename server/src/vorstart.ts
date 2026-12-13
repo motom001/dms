@@ -4,10 +4,10 @@
  * Seit #1354 auch im Image dms, solange das Start-Skript die Ordner für den Benutzer von Ablago übernimmt.
  * Eigener kleiner Bündel (dist/vorstart.js), ohne Datenbank und ohne Ablage: nur Port, Schritt und Handbücher.
  *
- * - Den Schritt schreibt start.sh in eine Datei (DMS_VORSTART_DATEI): eine Zeile wie `pg-anlegen`, `pg-start`, `ablago`
+ * - Den Schritt schreibt start.sh in eine Datei (ABLAGO_VORSTART_DATEI): eine Zeile wie `pg-anlegen`, `pg-start`, `ablago`
  *   oder `fehler rechte`. Der Vorstart liest sie alle 300 ms; Unbekanntes lässt er liegen.
  * - Ablago übernimmt den Port ohne Lücke: Beide lauschen mit SO_REUSEPORT; sobald Ablago lauscht, schickt es SIGTERM an
- *   diesen Prozess (DMS_VORSTART_PID, setzt start.sh, startmodus.ts). Der Vorstart gibt den Port sanft frei und endet.
+ *   diesen Prozess (ABLAGO_VORSTART_PID, setzt start.sh, startmodus.ts). Der Vorstart gibt den Port sanft frei und endet.
  * - Bei einem Fehler zeigt die Seite Grund und Ausweg; start.sh wartet dann einige Minuten und beendet den Container,
  *   damit Docker ihn neu startet.
  * - /api/gesundheit meldet 503 „startet“ – ohne Kennung des Stands (der Zufallswert der Installation ist hier unbekannt,
@@ -22,18 +22,18 @@ import { proxyVertrauen } from './http/proxy';
 import { startseitenKennung } from './einrichtung/dienstbenutzer';
 
 const env = process.env;
-const DATEI = env.DMS_VORSTART_DATEI ?? '/tmp/ablago-vorstart';
+const DATEI = env.ABLAGO_VORSTART_DATEI ?? '/tmp/ablago-vorstart';
 const SCHRITTE: readonly Startschritt[] = ['pg-anlegen', 'pg-start', 'rechte', 'ablago'];
 
 const start = new Startmodus({
   port: Number(env.PORT ?? 3000),
-  host: env.HOST ?? '0.0.0.0',
-  webDir: env.WEB_DIR ?? fileURLToPath(new URL('../../web/dist', import.meta.url)),
-  proxy: proxyVertrauen(env.TRUST_PROXY).trust,
-  einbetten: einbettenAus(env.DMS_EINBETTEN),
-  seit: Number(env.DMS_VORSTART_SEIT) * 1000 || undefined,
+  host: env.ABLAGO_HOST ?? '0.0.0.0',
+  webDir: env.ABLAGO_WEB_DIR ?? fileURLToPath(new URL('../../web/dist', import.meta.url)),
+  proxy: proxyVertrauen(env.ABLAGO_TRUST_PROXY).trust,
+  einbetten: einbettenAus(env.ABLAGO_EINBETTEN),
+  seit: Number(env.ABLAGO_VORSTART_SEIT) * 1000 || undefined,
   // Auch im Image dms (#1354), solange das Start-Skript die Ordner übernimmt oder dabei scheitert.
-  komplett: env.DMS_VARIANTE === 'komplett',
+  komplett: env.ABLAGO_VARIANTE === 'komplett',
   ohneStand: true,
   teilen: true,
   // Benutzer von Ablago und was das Start-Skript dafür geändert hat (#1466).

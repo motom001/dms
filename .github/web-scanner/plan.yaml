@@ -10,9 +10,9 @@ env:
   contexts:
     - name: ablago
       urls:
-        - ${DMS_URL}
+        - ${ABLAGO_URL}
       includePaths:
-        - ${DMS_URL}.*
+        - ${ABLAGO_URL}.*
       excludePaths:
         # Abmelden beendete die Sitzung des Scanners mitten im Lauf.
         - .*/api/konto/abmelden.*
@@ -31,7 +31,7 @@ jobs:
       - description: Sitzung
         matchType: req_header
         matchString: Cookie
-        replacementString: ${DMS_COOKIE}
+        replacementString: ${ABLAGO_COOKIE}
       - description: Kennung der Oberfläche
         matchType: req_header
         matchString: x-dms
@@ -80,21 +80,21 @@ jobs:
   # (auch POST, PUT, DELETE – gegen den Wegwerf-Container, die Platzhalter treffen meist nichts).
   - type: openapi
     parameters:
-      apiUrl: ${DMS_URL}/api/v1/openapi.json
-      targetUrl: ${DMS_URL}
+      apiUrl: ${ABLAGO_URL}/api/v1/openapi.json
+      targetUrl: ${ABLAGO_URL}
       context: ablago
 
   - type: spider
     parameters:
       context: ablago
-      url: ${DMS_URL}
+      url: ${ABLAGO_URL}
       maxDuration: 3
 
   # Die Oberfläche ist eine Single-Page-App: Erst ein Browser findet die Seiten hinter den Knöpfen.
   - type: spiderAjax
     parameters:
       context: ablago
-      url: ${DMS_URL}
+      url: ${ABLAGO_URL}
       maxDuration: 6
       browserId: firefox-headless
       numberOfBrowsers: 2

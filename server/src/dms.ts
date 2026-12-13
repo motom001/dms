@@ -137,7 +137,7 @@ export async function verbinde(
     const fehlt = (e as NodeJS.ErrnoException).code === 'ENOENT';
     if (fehlt) {
       // Läuft der Server, aber ohne Konsolenzugang? Dann ist es der Einrichtungsmodus.
-      const url = lokaleUrl(Number(env.PORT ?? 3000), env.HOST);
+      const url = lokaleUrl(Number(env.PORT ?? 3000), env.ABLAGO_HOST);
       const g = await holen(`${url}/api/gesundheit`)
         .then(async (r) => ({ ok: r.ok, zustand: (JSON.parse(await r.text()) as { zustand?: string }).zustand }))
         .catch(() => null);

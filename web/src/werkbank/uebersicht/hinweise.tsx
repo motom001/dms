@@ -127,7 +127,7 @@ function heimnetzGateway(u: WerkbankUebersicht, h: Hinweis[]) {
   });
 }
 
-/** Ganzes Netz in TRUST_PROXY statt der Adresse des Proxys (#1465): das Netz deckt das Gateway ab. */
+/** Ganzes Netz in ABLAGO_TRUST_PROXY statt der Adresse des Proxys (#1465): das Netz deckt das Gateway ab. */
 function proxyNetz(u: WerkbankUebersicht, h: Hinweis[]) {
   const p = u.trustProxyNetz;
   if (!p) return;

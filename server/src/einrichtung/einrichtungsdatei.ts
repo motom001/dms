@@ -64,7 +64,7 @@ type Schema = {
 const verweis = (wofuer: string): Schema => ({
   type: 'string',
   pattern: VERWEIS_MUSTER,
-  description: `Nie das Passwort selbst: höchstens ein Verweis auf eine Umgebungsvariable, z. B. \${DMS_${wofuer}}. Fehlt das Feld, fragt der Assistent das Passwort ab.`,
+  description: `Nie das Passwort selbst: höchstens ein Verweis auf eine Umgebungsvariable, z. B. \${ABLAGO_${wofuer}}. Fehlt das Feld, fragt der Assistent das Passwort ab.`,
 });
 const EMAIL: Schema = { type: 'string', minLength: 3, maxLength: 254, pattern: '^[^\\s@]+@[^\\s@]+$' };
 

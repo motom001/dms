@@ -118,7 +118,7 @@ export const eigeneGateways = new Gateways();
 /** Art im Kurzzustand (#744): Schlüssel ist die Gateway-Adresse, Wert der Zeitpunkt der letzten Anfrage. */
 const ART = 'heimnetz-gateway';
 /**
- * Dasselbe für die direkte Gegenstelle (#1465): Anfragen, die über ein Gateway ankommen – auch wenn `TRUST_PROXY` das
+ * Dasselbe für die direkte Gegenstelle (#1465): Anfragen, die über ein Gateway ankommen – auch wenn `ABLAGO_TRUST_PROXY` das
  * Gateway als Proxy glaubt und die Adresse der Anfrage darum eine andere ist. Nur für den Hinweis „ganzes Netz“.
  */
 const ART_GEGENSTELLE = 'gateway-gegenstelle';
@@ -128,10 +128,10 @@ export const GATEWAY_MELDEN_MS = 60_000;
 type Stand = { adresse: string; zuletzt: string } | null;
 
 /**
- * Anfragen, deren Adresse (nach `TRUST_PROXY`, also die, mit der Ablago auch „Heimnetz“ prüft) ein Gateway ist – nur für
+ * Anfragen, deren Adresse (nach `ABLAGO_TRUST_PROXY`, also die, mit der Ablago auch „Heimnetz“ prüft) ein Gateway ist – nur für
  * den Hinweis in der Werkbank; die Prüfung je Anfrage ist davon unabhängig und bleibt lokal.
  *
- * Mit mehreren Prozessen (`DMS_PROZESSE`) bedient irgendein Prozess die Werkbank. Darum meldet jeder Prozess Adresse und
+ * Mit mehreren Prozessen (`ABLAGO_PROZESSE`) bedient irgendein Prozess die Werkbank. Darum meldet jeder Prozess Adresse und
  * Zeitpunkt in den Kurzzustand (#744, in der Datenbank für alle Prozesse) – höchstens einmal je Minute, ohne auf die
  * Datenbank zu warten. Die Werkbank liest dort und nimmt den eigenen, noch nicht gemeldeten Stand dazu.
  */

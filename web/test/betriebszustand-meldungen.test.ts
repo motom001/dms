@@ -130,7 +130,7 @@ const voll = (x: Record<string, unknown> = {}) =>
     zuordnen: { hinweis: true, nie: [{ id: 't' }], bisherAn: [{ id: 'u' }] },
     einrichtung: { offen: false, uebersprungen: ['optional', 'pakete', 'unbekannt'] },
     zweitePerson: true,
-    variablen: [{ name: 'DMS_ALT', grund: 'entfernt' }],
+    variablen: [{ name: 'ABLAGO_ALT', grund: 'entfernt' }],
     beschaedigt: [{ id: 'paket.b', name: 'B' }],
     angehalten: [{ id: 'paket.c', name: 'C' }],
     darfNeu: true,

@@ -1,7 +1,7 @@
 /**
  * Aufgabe und Notiz speichern schneller (#928) – mit PostgreSQL über HTTP („Nachhinken ja, falsch nie“):
  * - Zahl „Zu erledigen“ und Ansichten nur mit Favoriten: neue Abfrage (zwei Zweige, Index aus Migration 087, Favoriten
- *   als Ausgangspunkt) zählt genau wie die bisherige – mit und ohne Zwischenspeicher (`DMS_ZWISCHENSPEICHER=aus`), mit
+ *   als Ausgangspunkt) zählt genau wie die bisherige – mit und ohne Zwischenspeicher (`ABLAGO_ZWISCHENSPEICHER=aus`), mit
  *   Vertretung, Leserecht auf Zeit (#798), Aufgaben ohne Empfänger und Aufgaben aus Automatisierungen.
  * - Eigene Änderung sofort: Aufgabe und Notiz sind in der nächsten Anfrage zu sehen, auch wenn der Abgleich der Fälle
  *   (#798) und das Wecken des Verteilers erst nach der Antwort laufen (Nachlauf, #741).
@@ -207,7 +207,7 @@ describe('Aufgabe und Notiz speichern (#928, PostgreSQL)', { skip: url ? false :
     assert.ok(favSicht, 'Ansicht „Favoriten“ gibt es');
     assert.equal(mit.jonas.sichten[favSicht], 2, 'Ansicht „Favoriten“ zählt nur die eigenen');
     assert.equal(mit.lena.sichten[favSicht], 0);
-    richteZwischenspeicherEin({ DMS_ZWISCHENSPEICHER: 'aus' });
+    richteZwischenspeicherEin({ ABLAGO_ZWISCHENSPEICHER: 'aus' });
     try {
       for (const wer of Object.keys(erwartet)) assert.deepEqual(await zahlen(wer), mit[wer], `${wer}: ohne Zwischenspeicher gleich`);
     } finally {

@@ -38,14 +38,14 @@ datenbank:
   port: 5432
   name: dms
   benutzer: dms
-  passwort: ${DMS_DB_PASSWORT}
+  passwort: ${ABLAGO_DB_PASSWORT}
 # Name der Ablage – Schriftzug in Kopfzeile und Browser-Tab.
 ablage: Familie Beispiel
 # Dein Konto: richtet Ablago ein, darf es verwalten und arbeitet auch in der Ablage.
 konto:
   name: Lena Beispiel
   email: lena@example.org
-  passwort: ${DMS_KONTO_PASSWORT}
+  passwort: ${ABLAGO_KONTO_PASSWORT}
 # Wofür Ablago genutzt wird: privat, beruflich oder beides.
 nutzung: privat
 # Stufe der Werkbank: einsteiger, haushalt, selbstaendig, organisation oder alles. Fehlt sie, gilt die Vorgabe zur Nutzung.
@@ -71,7 +71,7 @@ optionales:
     benutzer: ablago@example.org
     absender: Ablago <ablago@example.org>
     selbstsigniert: false
-    passwort: ${DMS_MAIL_PASSWORT}
+    passwort: ${ABLAGO_MAIL_PASSWORT}
 ```
 
 [Beispieldatei herunterladen](einrichtungsdatei/beispiel.yaml)
@@ -94,7 +94,7 @@ Mit `schutzart: passwort` unter `konto` richtet Ablago die Anmeldung [nur mit Pa
 
 ## Verweise statt Passwörter
 
-Statt eines Passworts darf ein **Verweis auf eine Umgebungsvariable** stehen, etwa `passwort: ${DMS_KONTO_PASSWORT}`. Er ist für eine spätere Einrichtung ganz ohne Oberfläche gedacht. Der Assistent im Browser wertet ihn nicht aus und fragt das Passwort trotzdem ab; beim Speichern bleibt der Verweis erhalten.
+Statt eines Passworts darf ein **Verweis auf eine Umgebungsvariable** stehen, etwa `passwort: ${ABLAGO_KONTO_PASSWORT}`. Er ist für eine spätere Einrichtung ganz ohne Oberfläche gedacht. Der Assistent im Browser wertet ihn nicht aus und fragt das Passwort trotzdem ab; beim Speichern bleibt der Verweis erhalten.
 
 ## Schema { #schema }
 

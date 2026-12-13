@@ -18,7 +18,7 @@ import { Angaben, Ende, Ergebnis, ergaenzenAus, LaufStand, zahl } from './lastte
 import { Ablauf } from './lasttestseite/ablauf';
 
 /**
- * Lasttest-Modus (#612): die einzige Seite, die ein mit DMS_LASTTEST gestartetes DMS zeigt. Fortschritt und Restdauer,
+ * Lasttest-Modus (#612): die einzige Seite, die ein mit ABLAGO_LASTTEST gestartetes DMS zeigt. Fortschritt und Restdauer,
  * Gerät und Speicher (gehen sofort in den Ergebnisblock), am Ende ein Ergebnis (#1452) zum Kopieren oder Herunterladen,
  * Links zum Formular und zum Sammel-Issue und der Knopf zum Herunterfahren. Keine Zugangsdaten, keine Adressen.
  * Seit #1279 in Teilen: Stand (lasttestseite/useLasttest.ts) und Abschnitte (lasttestseite/teile.tsx).

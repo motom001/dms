@@ -25,7 +25,7 @@ function debugText(): string {
     return t(d.quelle === 'variable' ? 'meldungen.system.debug.aktiv-variable' : 'meldungen.system.debug.aktiv-werkbank', {
       bis: zeitText(new Date(d.bis), { dateStyle: 'medium', timeStyle: 'short' }),
     });
-  if (d.variableBeendet && process.env.LOG_LEVEL === 'debug') return t('meldungen.system.debug.variable-aus');
+  if (d.variableBeendet && process.env.ABLAGO_LOG_LEVEL === 'debug') return t('meldungen.system.debug.variable-aus');
   return t('meldungen.system.debug.aus');
 }
 
@@ -99,7 +99,7 @@ function suchwurzeln(): string[] {
 export const releaseVersion = (v: string | undefined) => (v ?? '').split('+')[0];
 
 export function eigeneVersion(): string {
-  if (env.DMS_VERSION) return env.DMS_VERSION;
+  if (env.ABLAGO_VERSION) return env.ABLAGO_VERSION;
   for (const w of suchwurzeln()) {
     const p = join(w, 'package.json');
     if (!existsSync(p)) continue;
@@ -159,7 +159,7 @@ export function standKennung(): string {
   // anlegt – zwei Kennungen hinter einem Port, und die Oberfläche lädt ständig neu. Darum: fehlt er, noch einmal versuchen.
   if (!standSalz && standSalzOrdner) setzeStandSalz(standSalzOrdner);
   return createHmac('sha256', standSalz)
-    .update(`${eigeneVersion()}|${env.DMS_COMMIT ?? ''}|${env.DMS_GEBAUT ?? ''}`)
+    .update(`${eigeneVersion()}|${env.ABLAGO_COMMIT ?? ''}|${env.ABLAGO_GEBAUT ?? ''}`)
     .digest('hex')
     .slice(0, 12);
 }
@@ -192,9 +192,9 @@ export async function uebersicht(
   return {
     dms: {
       version: eigeneVersion(),
-      commit: env.DMS_COMMIT || null,
-      gebaut: env.DMS_GEBAUT || null,
-      variante: env.DMS_VARIANTE === 'komplett' ? 'komplett' : 'dms',
+      commit: env.ABLAGO_COMMIT || null,
+      gebaut: env.ABLAGO_GEBAUT || null,
+      variante: env.ABLAGO_VARIANTE === 'komplett' ? 'komplett' : 'dms',
     },
     laufzeit: {
       node: process.versions.node,
@@ -212,9 +212,9 @@ export async function uebersicht(
     einstellungen: {
       Adresse: betrieb?.adresse ?? t('meldungen.system.nicht-gepflegt'),
       'E-Mail': betrieb?.mail ?? 'aus',
-      TRUST_PROXY: `${env.TRUST_PROXY || t('meldungen.system.nicht-gesetzt')} → ${proxyVertrauen(env.TRUST_PROXY).text}`,
-      LOG_LEVEL: env.LOG_LEVEL ?? 'info',
-      // Debug-Modus (#1528): ob aktiv, woher und bis wann; nach Ablauf von LOG_LEVEL=debug der Hinweis, die Variable zu entfernen.
+      ABLAGO_TRUST_PROXY: `${env.ABLAGO_TRUST_PROXY || t('meldungen.system.nicht-gesetzt')} → ${proxyVertrauen(env.ABLAGO_TRUST_PROXY).text}`,
+      ABLAGO_LOG_LEVEL: env.ABLAGO_LOG_LEVEL ?? 'info',
+      // Debug-Modus (#1528): ob aktiv, woher und bis wann; nach Ablauf von ABLAGO_LOG_LEVEL=debug der Hinweis, die Variable zu entfernen.
       [t('meldungen.system.debug.zeile')]: debugText(),
       ...(wartung
         ? {

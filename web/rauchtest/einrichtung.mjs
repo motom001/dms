@@ -63,7 +63,11 @@ rauchtest(
       await s.getByRole('button', { name: 'Weiter' }).click();
       await s.getByRole('heading', { name: 'Dein Konto' }).waitFor();
       await s.getByLabel('Name', { exact: true }).fill(LENA.name);
-      await s.getByLabel(/E-Mail-Adresse/).fill(LENA.email);
+      // „Wie meldest du dich an?“ (#1963): vorgewählt ist „Nur mit Passwort“; die Rauchtests melden sich mit E-Mail-Adresse
+      // und Passwort an. Ein Radio heißt auch „… E-Mail-Adresse …“, darum das Feld über seine Rolle.
+      assert.ok(await s.getByRole('radio', { name: /^Nur mit Passwort/ }).isChecked(), 'Vorgabe: Nur mit Passwort');
+      await s.getByRole('textbox', { name: /E-Mail-Adresse/ }).fill(LENA.email);
+      await s.getByRole('radio', { name: /^Mit E-Mail-Adresse und Passwort/ }).check();
       await s.getByLabel('Passwort', { exact: true }).fill(LENA.passwort);
       await s.getByLabel('Passwort wiederholen').fill(LENA.passwort);
       await assistentAxe(s, 'Dein Konto');

@@ -7,7 +7,7 @@
  * Läuft im Workflow „Handbuch“ nach aufnehmen.mjs (gleicher Administrator). Legt einen eigenen Mappentyp an
  * und löscht ihn am Ende wieder.
  *
- *   DMS_URL=http://localhost:3000 node docs/handbuch/screenshots/gleichzeitig-pruefen.mjs [bilderordner]
+ *   ABLAGO_URL=http://localhost:3000 node docs/handbuch/screenshots/gleichzeitig-pruefen.mjs [bilderordner]
  *
  * Bei einem Fehler liegt ein Bild im Bilderordner.
  */
@@ -15,9 +15,9 @@ import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { chromium } from '../../../web/rauchtest/playwright.mjs';
 
-const BASIS = process.env.DMS_URL ?? 'http://localhost:3000';
+const BASIS = process.env.ABLAGO_URL ?? 'http://localhost:3000';
 const ZIEL = process.argv[2] ?? 'gleichzeitig-fehler';
-const ADMIN = { email: process.env.DMS_EMAIL ?? 'lena@example.org', passwort: process.env.DMS_PASSWORT ?? 'handbuch-passwort-1' };
+const ADMIN = { email: process.env.ABLAGO_EMAIL ?? 'lena@example.org', passwort: process.env.ABLAGO_PASSWORT ?? 'handbuch-passwort-1' };
 
 const anm = await fetch(`${BASIS}/api/konto/anmelden`, {
   method: 'POST',

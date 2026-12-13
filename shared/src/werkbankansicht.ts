@@ -30,8 +30,10 @@ export const VORLAGEN = Object.fromEntries(STUFEN.map((v) => [v, vorlage(v)])) a
  * Datenschutz (#1184) ist eine kleine eigene Gruppe: Auskünfte, Löschkonzept, Löschprotokoll. Ob sie in der Leiste steht,
  * entscheidet seit #1319 nur die Stufe (ab Selbständig) bzw. die eigenen Ein- und Ausblendungen – nicht mehr zusätzlich
  * das Merkmal „beruflich genutzt“. Die Kennung der Gruppe wird nirgends gespeichert – gespeichert sind nur Bereiche.
+ * Seit #1947 oben, was man nach der ersten Einrichtung am häufigsten braucht: zuerst „Benutzer und Sicherheit“ (jemand
+ * kommt dazu, ein Passwort klemmt), dann „Ablage aufbauen“ – dort Mappentypen und Ansichten vor den Paketen.
  */
-const GRUPPENFOLGE = ['ablage', 'benutzer', 'datenschutz', 'post', 'sichern', 'einstellungen', 'wartung'] as const;
+const GRUPPENFOLGE = ['benutzer', 'ablage', 'datenschutz', 'post', 'sichern', 'einstellungen', 'wartung'] as const;
 export type Gruppe = (typeof GRUPPENFOLGE)[number];
 export const GRUPPEN = Object.fromEntries(GRUPPENFOLGE.map((g) => [g, t.frei(`werkbank.gruppe.${g}`)])) as Record<Gruppe, string>;
 
@@ -115,11 +117,15 @@ type MitgelieferteKennung = `ablago.${string}`;
  * Datenschutz steht unter „Benutzer und Sicherheit“ (#354, vorher „Ablage aufbauen“).
  */
 const EINTRAEGE = [
-  // Ablage aufbauen (#717): erst Fertiges, dann Feinarbeit, zum Schluss, was auf allem aufbaut.
-  // Die Nutzung (#1032, privat oder auch beruflich) steht seit #1170 oben auf „Eigene Organisation“ unter Einstellungen.
-  { pfad: 'pakete', gruppe: 'ablage', ab: E, hilfe: 'werkbank.pakete', mitte: true, zaehler: 'pakete' },
-  // Beispiel-Ablage (#988): gleich nach den Paketen, deren Beispiele sie anlegt – schon für Einsteiger.
-  { pfad: 'beispielablage', gruppe: 'ablage', ab: E, hilfe: 'werkbank.beispielablage' },
+  // Benutzer und Sicherheit (#1947: als erste Gruppe – nach der Einrichtung am häufigsten gebraucht).
+  { pfad: 'benutzer', gruppe: 'benutzer', ab: E, hilfe: 'werkbank.benutzer', mitte: true, zaehler: 'benutzer' },
+  { pfad: 'verschluesselung', gruppe: 'benutzer', ab: E, hilfe: 'werkbank.verschluesselung' },
+  // „Aufbewahrung abgelaufen“ (#725, früher „Darf weg“) und Stempel (#717) regeln, was die Ablage verlässt.
+  { pfad: 'aufbewahrung', gruppe: 'benutzer', ab: S, hilfe: 'werkbank.aufbewahrung', zaehler: 'darfWeg' },
+  { pfad: 'stempel', gruppe: 'benutzer', ab: H, hilfe: 'werkbank.stempel', mitte: true, zaehler: 'stempel' },
+  // Ablage aufbauen (#717), seit #1947 nach Häufigkeit: Mappentypen und Ansichten passt man immer wieder an, Pakete
+  // installiert man meist einmal beim Einrichten – sie stehen darum am Ende der Gruppe (Rückmeldung: „Warum stehen die
+  // Pakete ganz oben?“). Die Nutzung (#1032) steht seit #1170 oben auf „Eigene Organisation“ unter Einstellungen.
   { pfad: 'typen', gruppe: 'ablage', ab: H, hilfe: 'werkbank.typen', mitte: true },
   { pfad: 'sichten', gruppe: 'ablage', ab: H, hilfe: 'werkbank.sichten', mitte: true },
   { pfad: 'nummernkreise', gruppe: 'ablage', ab: S, hilfe: 'werkbank.nummernkreise', mitte: true, zaehler: 'nummernkreise' },
@@ -133,11 +139,10 @@ const EINTRAEGE = [
   { pfad: 'rundgaenge', gruppe: 'ablage', ab: B, hilfe: 'werkbank.rundgaenge', mitte: true, zaehler: 'rundgaenge' },
   // Tipps (#942): daneben – Tipps können Rundgänge starten.
   { pfad: 'tipps', gruppe: 'ablage', ab: H, hilfe: 'werkbank.tipps', mitte: true, zaehler: 'tipps' },
-  { pfad: 'benutzer', gruppe: 'benutzer', ab: E, hilfe: 'werkbank.benutzer', mitte: true, zaehler: 'benutzer' },
-  { pfad: 'verschluesselung', gruppe: 'benutzer', ab: E, hilfe: 'werkbank.verschluesselung' },
-  // „Aufbewahrung abgelaufen“ (#725, früher „Darf weg“) und Stempel (#717) regeln, was die Ablage verlässt.
-  { pfad: 'aufbewahrung', gruppe: 'benutzer', ab: S, hilfe: 'werkbank.aufbewahrung', zaehler: 'darfWeg' },
-  { pfad: 'stempel', gruppe: 'benutzer', ab: H, hilfe: 'werkbank.stempel', mitte: true, zaehler: 'stempel' },
+  // Pakete (#1947): am Ende der Gruppe – gebraucht vor allem beim Einrichten; die Übersicht empfiehlt passende Pakete.
+  { pfad: 'pakete', gruppe: 'ablage', ab: E, hilfe: 'werkbank.pakete', mitte: true, zaehler: 'pakete' },
+  // Beispiel-Ablage (#988): gleich nach den Paketen, deren Beispiele sie anlegt – schon für Einsteiger.
+  { pfad: 'beispielablage', gruppe: 'ablage', ab: E, hilfe: 'werkbank.beispielablage' },
   // Datenschutz (#1184, vorher unter „Benutzer und Sicherheit“, #668): Auskünfte (mit Mitte, wachsende Sammlung),
   // Löschkonzept und Löschprotokoll (vorher Abschnitt des Löschkonzepts) als drei klar getrennte Einträge.
   { pfad: 'auskuenfte', gruppe: 'datenschutz', ab: S, hilfe: 'werkbank.auskuenfte', mitte: true, zaehler: 'auskuenfte' },

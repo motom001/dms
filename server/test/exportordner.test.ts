@@ -76,7 +76,7 @@ describe('Export-Ordner (#797): Ablageort', () => {
     assert.equal(alterExportOrdner(ordnerUnter('/data')), '/data/sicherung/export');
     assert.equal(exportOrdnerVon(pruefeOrdner({ NODE_ENV: 'production' }, '/projekt/data').ordner), '/data/export');
     assert.equal(exportOrdnerVon(pruefeOrdner({}, '/projekt/data').ordner), '/projekt/data/export');
-    assert.equal(exportOrdnerVon(pruefeOrdner({ DMS_DATENWURZEL: '/ci/daten' }, '/projekt/data').ordner), '/ci/daten/export');
+    assert.equal(exportOrdnerVon(pruefeOrdner({ ABLAGO_DATENWURZEL: '/ci/daten' }, '/projekt/data').ordner), '/ci/daten/export');
     // Auskünfte und persönliche Exporte darunter
     assert.equal(auskunftOrdner('/data/export'), '/data/export/auskunft');
     assert.equal(persoenlicherOrdner('/data/export', 'b1'), '/data/export/persoenlich/b1');

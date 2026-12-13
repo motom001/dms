@@ -1,5 +1,5 @@
 import { statfs } from 'node:fs/promises';
-import { join, resolve } from 'node:path';
+import { join } from 'node:path';
 import { aufVolume, geraetVon } from '../geheimnisse/tresor';
 import { t } from '../sprache/sprache';
 
@@ -13,7 +13,7 @@ import { t } from '../sprache/sprache';
  *   /data/export     Exporte (#797, exportordner.ts) – unverschlüsselt, daher nie im Sicherungsordner;
  *                    kein Pflicht-Volume, deshalb nicht in `Ordner` und nicht in der Speicherplatz-Belegung
  *
- * Ohne Docker (Entwicklung, Tests) liegen sie unter ./data im Projekt; DMS_DATENWURZEL
+ * Ohne Docker (Entwicklung, Tests) liegen sie unter ./data im Projekt; ABLAGO_DATENWURZEL
  * verlegt sie für Entwicklung und CI (nicht im Admin-Handbuch).
  */
 export interface Ordner {
@@ -40,53 +40,17 @@ export function ordnerUnter(wurzel: string): Ordner {
   };
 }
 
-/** Frühere Variablen und der Ordner, an dessen Stelle sie traten. */
-const ALTE_VARIABLEN: Array<{ name: string; art: OrdnerArt; datei?: string }> = [
-  { name: 'FILES_DIR', art: 'dateien' },
-  { name: 'DMS_SCHLUESSEL_DATEI', art: 'geheim', datei: SCHLUESSELDATEI },
-  { name: 'DMS_SICHERUNG_DIR', art: 'sicherung' },
-];
-
 export interface OrdnerPruefung {
   ordner: Ordner;
-  /** Alte Variable mit dem festen Wert: kann aus der Compose-Datei entfernt werden. */
-  ueberfluessig: string[];
-  /** Alte Variable mit anderem Wert: das DMS startet nicht (sonst sähe es leere Ordner). */
-  fehler: string[];
 }
 
-const gleich = (a: string, b: string) => resolve(a).replace(/\/+$/, '') === resolve(b).replace(/\/+$/, '');
-
 /**
- * Ordner bestimmen und frühere Variablen prüfen. `standardWurzel` ist die Wurzel ohne Docker
- * (./data im Projekt); im Image (NODE_ENV=production) gilt /data.
+ * Ordner bestimmen. `standardWurzel` ist die Wurzel ohne Docker (./data im Projekt); im Image
+ * (NODE_ENV=production) gilt /data.
  */
 export function pruefeOrdner(env: Record<string, string | undefined>, standardWurzel: string): OrdnerPruefung {
-  const wurzel = env.DMS_DATENWURZEL || (env.NODE_ENV === 'production' ? CONTAINER_WURZEL : standardWurzel);
-  const ordner = ordnerUnter(wurzel);
-  const ueberfluessig: string[] = [];
-  const fehler: string[] = [];
-  for (const v of ALTE_VARIABLEN) {
-    const wert = env[v.name];
-    if (!wert) continue;
-    const fest = v.datei ? join(ordner[v.art], v.datei) : ordner[v.art];
-    if (gleich(wert, fest)) {
-      ueberfluessig.push(v.name);
-      continue;
-    }
-    const imContainer = v.datei ? join(CONTAINER_WURZEL, ORDNER_NAMEN[v.art], v.datei) : join(CONTAINER_WURZEL, ORDNER_NAMEN[v.art]);
-    const bisher = v.datei ? t('meldungen.ordner.den-ordner-der-datei', { wert }) : wert;
-    fehler.push(
-      t('meldungen.ordner.wird-nicht-mehr-unterstuetzt', { name: v.name, wert, imContainer }) +
-        t('meldungen.ordner.ordne-in-der-compose', { bisher, CONTAINER_WURZEL: join(CONTAINER_WURZEL, ORDNER_NAMEN[v.art]) }) +
-        t('meldungen.ordner.z-b-volume1-docker', {
-          ORDNER_NAMEN: ORDNER_NAMEN[v.art],
-          CONTAINER_WURZEL: join(CONTAINER_WURZEL, ORDNER_NAMEN[v.art]),
-          name: v.name,
-        }),
-    );
-  }
-  return { ordner, ueberfluessig, fehler };
+  const wurzel = env.ABLAGO_DATENWURZEL || (env.NODE_ENV === 'production' ? CONTAINER_WURZEL : standardWurzel);
+  return { ordner: ordnerUnter(wurzel) };
 }
 
 /* ---------- Belegung (für Technik und Speicherplatz, #115, #116) ---------- */

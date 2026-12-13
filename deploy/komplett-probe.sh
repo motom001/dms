@@ -173,7 +173,7 @@ sudo chown -R 1026:100 "$kenn/files" "$kenn/geheim" "$kenn/sicherung"
 vorher=$(sudo find "$kenn/files" "$kenn/geheim" "$kenn/sicherung" -printf '%P %u:%g %m\n' | sort)
 kennung_start() {
   docker rm -f "$NAME-kennung" >/dev/null 2>&1 || true
-  docker run -d --name "$NAME-kennung" -p "$KPORT:3000" -e DMS_START_FEHLER_WARTEN_S=120 "$@" \
+  docker run -d --name "$NAME-kennung" -p "$KPORT:3000" -e ABLAGO_START_FEHLER_WARTEN_S=120 "$@" \
     -v "$kenn/files:/data/files" -v "$kenn/geheim:/data/geheim" -v "$kenn/sicherung:/data/sicherung" -v "$kenn/postgres:/data/postgres" \
     "$IMAGE" >/dev/null
 }
@@ -255,8 +255,8 @@ echo "::endgroup::"; echo "::notice::dms-komplett: Schritt erledigt"
 echo "::group::5. Andere PostgreSQL-Hauptversion"
 # Das Protokoll liegt außerhalb des Ordners: den übernimmt der Container für postgres (nicht mehr lesbar).
 alt=$(mktemp -d); altlog=$(mktemp); mkdir -p "$alt/daten"; echo 15 > "$alt/daten/PG_VERSION"
-# PostgreSQL startet hier nie – trotzdem antwortet der Port mit dem Grund (#1250), DMS_START_FEHLER_WARTEN_S lang.
-docker run -d --name "$NAME-alt" -p "$PORT:3000" -e DMS_START_FEHLER_WARTEN_S=20 -v "$alt:/data/postgres" "$IMAGE" >/dev/null
+# PostgreSQL startet hier nie – trotzdem antwortet der Port mit dem Grund (#1250), ABLAGO_START_FEHLER_WARTEN_S lang.
+docker run -d --name "$NAME-alt" -p "$PORT:3000" -e ABLAGO_START_FEHLER_WARTEN_S=20 -v "$alt:/data/postgres" "$IMAGE" >/dev/null
 s=""
 for _ in $(seq 1 60); do s=$(seite); grep -q "anderen Hauptversion von PostgreSQL" <<< "$s" && break; sleep 0.5; done
 grep -q "anderen Hauptversion von PostgreSQL" <<< "$s" || { docker logs "$NAME-alt" 2>&1 | sed 's/^/::error::/'; fehler "keine Startseite mit dem Grund, solange PostgreSQL nicht läuft (#1250)"; }
@@ -276,7 +276,7 @@ echo "::group::5a. Datenbank-Ordner von PostgreSQL 17 (#1464)"
 # Umzug 17 → 18: Die Startseite nennt die letzte Version mit 17 für die Sicherung; der Ordner bleibt unangetastet.
 letzte=$(sed -n 's/^LETZTE_PG17=//p' "$(dirname "$0")/komplett/start.sh")
 alt=$(mktemp -d); altlog=$(mktemp); mkdir -p "$alt/daten"; echo 17 > "$alt/daten/PG_VERSION"; echo bleibt > "$alt/daten/merker"
-docker run -d --name "$NAME-alt" -p "$PORT:3000" -e DMS_START_FEHLER_WARTEN_S=20 -v "$alt:/data/postgres" "$IMAGE" >/dev/null
+docker run -d --name "$NAME-alt" -p "$PORT:3000" -e ABLAGO_START_FEHLER_WARTEN_S=20 -v "$alt:/data/postgres" "$IMAGE" >/dev/null
 s=""
 for _ in $(seq 1 60); do s=$(seite); grep -q "letzte Version mit PostgreSQL 17" <<< "$s" && break; sleep 0.5; done
 grep -q "Ziehe mit Ablago $letzte (letzte Version mit PostgreSQL 17) eine Sicherung" <<< "$s" || { docker logs "$NAME-alt" 2>&1 | sed 's/^/::error::/'; fehler "keine Startseite mit Grund und Weg für den Ordner von PostgreSQL 17"; }
@@ -293,15 +293,15 @@ echo "::notice::Ordner von PostgreSQL 17: $(schritt "$s")"
 sudo rm -rf "$alt" "$altlog"
 echo "::endgroup::"; echo "::notice::dms-komplett: Schritt erledigt"
 echo "::group::5b. Rechte am Datenbank-Ordner (#943)"
-# Wie auf dem UGREEN-NAS: Der Ordner für /data/postgres hat 000. Ablago selbst startet nicht (DMS_START=true),
+# Wie auf dem UGREEN-NAS: Der Ordner für /data/postgres hat 000. Ablago selbst startet nicht (ABLAGO_START=true),
 # es genügt, dass initdb und PostgreSQL als Benutzer postgres durchlaufen.
 rechte=$(mktemp -d); chmod 000 "$rechte"; rechtelog=$(mktemp)
-timeout 180 docker run --rm --name "$NAME-rechte" -e DMS_START=true -v "$rechte:/data/postgres" "$IMAGE" > "$rechtelog" 2>&1 \
+timeout 180 docker run --rm --name "$NAME-rechte" -e ABLAGO_START=true -v "$rechte:/data/postgres" "$IMAGE" > "$rechtelog" 2>&1 \
   || { sed 's/^/::error::/' "$rechtelog"; fehler "startet nicht (oder hängt), wenn /data/postgres die Rechte 000 hat"; }
 sudo test -s "$rechte/daten/PG_VERSION" || fehler "keine Datenbank bei Rechten 000"
 # Nicht beschreibbar (hier: schreibgeschützt eingebunden) → Abbruch vor initdb mit verständlicher Meldung.
 sudo rm -rf "$rechte"; rechte=$(mktemp -d)
-code=0; timeout 120 docker run --rm --name "$NAME-rechte" -e DMS_START_FEHLER_WARTEN_S=0 -v "$rechte:/data/postgres:ro" "$IMAGE" > "$rechtelog" 2>&1 || code=$?
+code=0; timeout 120 docker run --rm --name "$NAME-rechte" -e ABLAGO_START_FEHLER_WARTEN_S=0 -v "$rechte:/data/postgres:ro" "$IMAGE" > "$rechtelog" 2>&1 || code=$?
 [ "$code" = 124 ] && fehler "läuft trotz nicht beschreibbarem Ordner nach 120 s noch"
 [ "$code" = 0 ] && fehler "startet trotz nicht beschreibbarem Ordner"
 grep -q "FEHLER: PostgreSQL (Benutzer 70) kann nicht in /data/postgres/daten schreiben. Bitte die Rechte des Ordners auf dem NAS prüfen" "$rechtelog" \
@@ -325,10 +325,10 @@ done
 [ "$zustand" = healthy ] || fehler "Healthcheck mit PORT=4000: $zustand"
 echo "::endgroup::"; echo "::notice::dms-komplett: Healthcheck mit eigenem PORT gesund"
 echo "::group::7. Lasttest ohne Ordner und ohne Konsole (#612)"
-# Nur DMS_LASTTEST und Port (DMS_LASTTEST_DAUER kürzt die Messung): Seite statt Ablage, Lauf bis zum Ergebnis,
+# Nur ABLAGO_LASTTEST und Port (ABLAGO_LASTTEST_DAUER kürzt die Messung): Seite statt Ablage, Lauf bis zum Ergebnis,
 # „Test beenden“ fährt den Container herunter, mit --rm ist er danach weg.
 docker rm -f "$NAME" >/dev/null 2>&1 || true
-docker run -d --rm --name "$NAME" -p "$PORT:3000" -e DMS_LASTTEST=klein -e DMS_LASTTEST_DAUER=5 "$IMAGE" >/dev/null
+docker run -d --rm --name "$NAME" -p "$PORT:3000" -e ABLAGO_LASTTEST=klein -e ABLAGO_LASTTEST_DAUER=5 "$IMAGE" >/dev/null
 warte
 [ "$(curl -fsS "http://127.0.0.1:$PORT/api/konto/status" | jq -r '.lasttest')" = true ] || fehler "Lasttest-Modus: keine Lasttest-Seite"
 [ "$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:$PORT/api/mappen")" = 503 ] || fehler "Lasttest-Modus: Ablage erreichbar"

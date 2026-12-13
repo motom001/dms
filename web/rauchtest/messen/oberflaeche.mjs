@@ -6,16 +6,16 @@
  * echten Personen.
  *
  *   # einmal: frisches Ablago (mit Datenbank, noch ohne Haushalt) einrichten und die Testdaten anlegen
- *   DMS_URL=http://localhost:3100 node web/rauchtest/messen/oberflaeche.mjs --einrichten [--mappen 5000]
+ *   ABLAGO_URL=http://localhost:3100 node web/rauchtest/messen/oberflaeche.mjs --einrichten [--mappen 5000]
  *   # messen
- *   DMS_URL=http://localhost:3100 node web/rauchtest/messen/oberflaeche.mjs --geraet "Laptop gegen NAS" \
+ *   ABLAGO_URL=http://localhost:3100 node web/rauchtest/messen/oberflaeche.mjs --geraet "Laptop gegen NAS" \
  *     [--runden 5] [--drossel 1,4] [--nur post-zuordnen,suche] [--frist 60000] \
  *     [--vorher alt.json] [--json neu.json] [--bericht neu.md] [--grenzen]
  *
  * --grenzen: Exit-Code 1 bei Verschlechterung gegenüber --vorher (über der Schwelle), über einer CI-Grenze oder wenn
- * ein Schritt die Frist überschreitet. DMS_EINRICHTUNGSCODE wird beim Einrichten mitgeschickt, falls gesetzt.
+ * ein Schritt die Frist überschreitet. ABLAGO_EINRICHTUNGSCODE wird beim Einrichten mitgeschickt, falls gesetzt.
  * Getrennt vom Lasttest und nicht im Image (Kommentar Thomas in #1276): Browser und Server sollen sich nicht dieselbe
- * CPU teilen – gemessen wird von einem anderen Rechner aus (CI-Runner, Laptop gegen DMS_URL).
+ * CPU teilen – gemessen wird von einem anderen Rechner aus (CI-Runner, Laptop gegen ABLAGO_URL).
  * Braucht Playwright mit Chromium (wie die Rauchtests, im Ordner web/rauchtest).
  */
 import { writeFile, readFile } from 'node:fs/promises';
@@ -24,7 +24,7 @@ import { ABLAEUFE } from './ablaeufe.mjs';
 import { bericht, besseresVon, grenzenPruefen, istRot, rundeAuswerten, vergleichen, zusammenfassen } from './auswertung.mjs';
 import { einrichten, laden, verwaltungsSitzung } from './daten.mjs';
 
-const BASIS = (process.env.DMS_URL ?? 'http://localhost:3000').replace(/\/$/, '');
+const BASIS = (process.env.ABLAGO_URL ?? 'http://localhost:3000').replace(/\/$/, '');
 const arg = (n, vorgabe) => {
   const i = process.argv.indexOf(n);
   return i < 0 ? vorgabe : process.argv[i + 1];
@@ -231,5 +231,5 @@ async function messen() {
   }
 }
 
-if (hat('--einrichten')) await einrichten(BASIS, { code: process.env.DMS_EINRICHTUNGSCODE, mappen: Number(arg('--mappen', 5000)) });
+if (hat('--einrichten')) await einrichten(BASIS, { code: process.env.ABLAGO_EINRICHTUNGSCODE, mappen: Number(arg('--mappen', 5000)) });
 else await messen();

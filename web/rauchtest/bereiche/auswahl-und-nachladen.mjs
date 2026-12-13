@@ -147,7 +147,7 @@ async function einliefern(namen) {
   const cookie = await sitzung(LENA);
   await api('POST', '/api/konto/verwaltung', { cookie, body: { passwort: LENA.passwort } });
   const stand = (await api('GET', '/api/werkbank/eingangsordner', { cookie })).daten;
-  assert.ok(stand.vorhanden, 'Eingangsordner da (DMS_EINGANG)');
+  assert.ok(stand.vorhanden, 'Eingangsordner da (ABLAGO_EINGANG)');
   const ordner = join(stand.pfad, LENA.email);
   await mkdir(ordner, { recursive: true });
   for (const n of namen) await writeFile(join(ordner, `${n}.pdf`), beispielPdf(n));

@@ -122,7 +122,7 @@ describe('Heimnetz nicht bestimmbar (#1355): Anfragen vom Gateway gelten nicht a
 });
 
 describe('Gateway gilt nicht automatisch als Proxy (#1355)', () => {
-  /** Ablago mit TRUST_PROXY=auto und festen Gateways: Was sieht es als Adresse, und ist es Heimnetz? */
+  /** Ablago mit ABLAGO_TRUST_PROXY=auto und festen Gateways: Was sieht es als Adresse, und ist es Heimnetz? */
   async function app() {
     const trust = proxyVertrauen(undefined, DOCKER).trust;
     const sperre = new Anmeldesperre();

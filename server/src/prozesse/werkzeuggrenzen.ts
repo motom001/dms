@@ -45,7 +45,7 @@ const WERKZEUG_CPU_S = 900;
 export const WERKZEUG_ZEIT_MAX_MS = 15 * 60_000;
 
 export interface WerkzeugGrenzen {
-  /** Arbeitsspeicher in MB; null = ohne Grenze (`DMS_WERKZEUG_SPEICHER_MB=0`). */
+  /** Arbeitsspeicher in MB; null = ohne Grenze (`ABLAGO_WERKZEUG_SPEICHER_MB=0`). */
   speicherMb: number | null;
   cpuS: number;
   dateiMb: number;
@@ -56,7 +56,7 @@ export interface WerkzeugGrenzen {
 /** Grenzen aus der Umgebung. */
 export function werkzeugGrenzenAus(env: Record<string, string | undefined>): WerkzeugGrenzen {
   const basis = { cpuS: WERKZEUG_CPU_S, dateiMb: WERKZEUG_DATEI_MB };
-  const roh = env.DMS_WERKZEUG_SPEICHER_MB?.trim();
+  const roh = env.ABLAGO_WERKZEUG_SPEICHER_MB?.trim();
   if (!roh) return { ...basis, speicherMb: WERKZEUG_SPEICHER_MB_VORGABE };
   const n = Number(roh);
   if (n === 0) return { ...basis, speicherMb: null };
@@ -64,7 +64,7 @@ export function werkzeugGrenzenAus(env: Record<string, string | undefined>): Wer
     return {
       ...basis,
       speicherMb: WERKZEUG_SPEICHER_MB_VORGABE,
-      fehler: `DMS_WERKZEUG_SPEICHER_MB=${roh} ist ungültig (0 oder ${WERKZEUG_SPEICHER_MB_MIN}–${WERKZEUG_SPEICHER_MB_MAX}); es gilt ${WERKZEUG_SPEICHER_MB_VORGABE}.`,
+      fehler: `ABLAGO_WERKZEUG_SPEICHER_MB=${roh} ist ungültig (0 oder ${WERKZEUG_SPEICHER_MB_MIN}–${WERKZEUG_SPEICHER_MB_MAX}); es gilt ${WERKZEUG_SPEICHER_MB_VORGABE}.`,
     };
   return { ...basis, speicherMb: n };
 }
@@ -135,4 +135,4 @@ export function speicherFehlerVon(befehl: string, stderr: string): string | null
 }
 
 /** Hinweis, wenn ein Werkzeug an die Speichergrenze stößt (#1354): nennt den Schalter, der hilft. */
-const SPEICHER_HINWEIS = `das PDF braucht mehr Arbeitsspeicher, als ein Dokumentwerkzeug haben darf. Abhilfe: DMS_WERKZEUG_SPEICHER_MB in der Compose-Datei erhöhen (Vorgabe ${WERKZEUG_SPEICHER_MB_VORGABE} MB).`;
+const SPEICHER_HINWEIS = `das PDF braucht mehr Arbeitsspeicher, als ein Dokumentwerkzeug haben darf. Abhilfe: ABLAGO_WERKZEUG_SPEICHER_MB in der Compose-Datei erhöhen (Vorgabe ${WERKZEUG_SPEICHER_MB_VORGABE} MB).`;

@@ -21,7 +21,7 @@
 # shellcheck disable=SC1111
 set -euo pipefail
 
-VORLAGE_URL="${DMS_VORLAGE_URL:-https://raw.githubusercontent.com/motom001/dms/main/deploy/raspberry-pi/docker-compose.yml}"
+VORLAGE_URL="${ABLAGO_VORLAGE_URL:-https://raw.githubusercontent.com/motom001/dms/main/deploy/raspberry-pi/docker-compose.yml}"
 ANLEITUNG="https://help.ablago.app/installieren/aktuell/raspberry-pi/"
 DOCKER_ANLEITUNG="https://docs.docker.com/engine/install/debian/"
 PORT=8080

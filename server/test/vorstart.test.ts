@@ -122,7 +122,7 @@ describe('Vorstart in dms-komplett (#1250)', () => {
     const p = spawn(process.execPath, ['--import', 'tsx', 'src/vorstart.ts'], {
       cwd: SERVER,
       stdio: ['ignore', 'pipe', 'pipe'],
-      env: { ...grund, PORT: String(port), HOST: '127.0.0.1', DMS_VORSTART_DATEI: datei, DMS_VORSTART_SEIT: String(seit) },
+      env: { ...grund, PORT: String(port), ABLAGO_HOST: '127.0.0.1', ABLAGO_VORSTART_DATEI: datei, ABLAGO_VORSTART_SEIT: String(seit) },
     });
     prozesse.push(p);
     const basis = `http://127.0.0.1:${port}`;
@@ -192,7 +192,7 @@ describe('Vorstart in dms-komplett (#1250)', () => {
     const p = spawn(process.execPath, ['--import', 'tsx', 'src/vorstart.ts'], {
       cwd: SERVER,
       stdio: ['ignore', 'pipe', 'pipe'],
-      env: { ...grund, PORT: String(port), HOST: '127.0.0.1', DMS_VORSTART_DATEI: datei },
+      env: { ...grund, PORT: String(port), ABLAGO_HOST: '127.0.0.1', ABLAGO_VORSTART_DATEI: datei },
     });
     prozesse.push(p);
     const basis = `http://127.0.0.1:${port}`;

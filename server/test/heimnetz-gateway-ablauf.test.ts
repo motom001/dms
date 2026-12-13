@@ -1,5 +1,5 @@
 /**
- * Reverse-Proxy auf demselben Rechner, `TRUST_PROXY` nicht gesetzt (#1355): Der Proxy kommt über das Gateway des
+ * Reverse-Proxy auf demselben Rechner, `ABLAGO_TRUST_PROXY` nicht gesetzt (#1355): Der Proxy kommt über das Gateway des
  * Docker-Netzes, dem Ablago nicht von selbst glaubt. Trotzdem darf niemand ausgesperrt werden oder in eine
  * Weiterleitungsschleife geraten: Einrichten, Anmelden, Verwaltungsmodus und Werkbank gehen; Cookie `Secure` und HSTS
  * folgen dem HTTPS des Proxys; Links, OIDC-Rückleitung und Passkey-RP bekommen die öffentliche Adresse. Adresse,
@@ -32,7 +32,7 @@ const VOM_PROXY = {
   'x-dms': '1',
 };
 
-describe('Reverse-Proxy auf demselben Rechner ohne TRUST_PROXY (#1355): Anmeldung bis zur Werkbank', () => {
+describe('Reverse-Proxy auf demselben Rechner ohne ABLAGO_TRUST_PROXY (#1355): Anmeldung bis zur Werkbank', () => {
   it('einrichten, anmelden, Verwaltungsmodus, Werkbank – ohne Weiterleitung, mit Secure und HSTS, Hinweis mit Adresse', async () => {
     const dienst = new Dienst(speicherRepo(), speicherDateien(), { einstellungen: speicherEinstellungen() });
     const konten = new Konten(speicherKontoRepo(), null, 'http://nas', dienst.systemtypen.benutzerspiegel());
@@ -95,7 +95,7 @@ describe('Reverse-Proxy auf demselben Rechner ohne TRUST_PROXY (#1355): Anmeldun
     const u = ursprungAus(req('172.17.0.1'), auto, DOCKER);
     assert.deepEqual(u, { https: true, ursprung: 'https://dms.example.org' });
     assert.equal(relyingParty(u.ursprung)?.rpId, 'dms.example.org', 'Passkeys gehen');
-    // TRUST_PROXY=false oder eine Liste: allein, was Fastify bestimmt hat.
+    // ABLAGO_TRUST_PROXY=false oder eine Liste: allein, was Fastify bestimmt hat.
     assert.deepEqual(ursprungAus(req('172.17.0.1'), false, DOCKER), { https: false, ursprung: 'http://localhost:8080' });
     assert.deepEqual(ursprungAus(req('172.17.0.1'), ['172.18.0.5'], DOCKER), { https: false, ursprung: 'http://localhost:8080' });
     // Andere Gegenstelle: Fastify hat schon entschieden (hier: vertraut, Werte übernommen).

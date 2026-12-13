@@ -29,14 +29,12 @@ type Bisher = Pick<Awaited<ReturnType<typeof verbindeDatenbank>>, 'sql' | 'zusta
 export async function richteBetriebEin(bisher: Bisher) {
   const { sql, cfg, ordner, leiter, env, log, verbund, zustandDb, lebt } = bisher;
 
-  // E-Mail-Versand und Adresse des DMS stehen in der Werkbank (#37); frühere Umgebungsvariablen
-  // werden beim ersten Start nach dem Update einmalig übernommen.
+  // E-Mail-Versand und Adresse des DMS stehen in der Werkbank (#37).
   // Schlüssel für verschlüsselte Zugangsdaten (#39): eine Datei, nie in der Datenbank.
   const tresor = new Tresor(pgBetriebSpeicher(sql, cfg.haushalt), join(ordner.geheim, SCHLUESSELDATEI));
   await tresor.laden();
   const betrieb = new Betrieb(pgBetriebSpeicher(sql, cfg.haushalt), `http://localhost:${cfg.port}`, tresor);
   await betrieb.laden();
-  if (leiter) await betrieb.uebernimmAlteVariablen(env);
 
   // Jeder Datenbankzugriff der Repos wird gezählt und gestoppt (Entwicklermodus, lange Zugriffe).
   const messung = new Messung(pgMessSpeicher(sql, cfg.haushalt));
@@ -52,7 +50,7 @@ export async function richteBetriebEin(bisher: Bisher) {
     log.info(hintergrund.wert ? tDe('meldungen.hintergrund.start', { wert: hintergrund.wert }) : tDe('meldungen.hintergrund.aus'));
   // Ohne root (#1354): Benutzer von Ablago und, gemessen, Benutzer und Grenzen der Dokumentwerkzeuge ins Protokoll.
   meldeBenutzer(log, env, leiter);
-  // Zwischenspeicher der Zahlen, Trefferzahlen und Termine (#918): DMS_ZWISCHENSPEICHER=aus nur zur Fehlersuche.
+  // Zwischenspeicher der Zahlen, Trefferzahlen und Termine (#918): ABLAGO_ZWISCHENSPEICHER=aus nur zur Fehlersuche.
   if (!richteZwischenspeicherEin(env) && leiter) log.warn(tDe('meldungen.zwischenspeicher.aus'));
   // Arbeiter für PDF und große Exporte (#542): ein kleiner Pool von Fäden neben dem Hauptfaden.
   // Mehrere Prozesse (#745): Der Pool gilt je Prozess; die Vorgabe teilt sich auf die Prozesse auf.
@@ -61,8 +59,8 @@ export async function richteBetriebEin(bisher: Bisher) {
   if (leiter)
     log.info(
       arbeiter.groesse
-        ? `Arbeiter für PDF und Exporte: ${arbeiter.groesse}${arbeiter.quelle === 'umgebung' ? ' (DMS_ARBEITER)' : ` (Vorgabe bei ${arbeiter.kerne} Kernen)`}`
-        : 'Arbeiter für PDF und Exporte ausgeschaltet (DMS_ARBEITER=0): PDF-Arbeiten laufen im Hauptfaden',
+        ? `Arbeiter für PDF und Exporte: ${arbeiter.groesse}${arbeiter.quelle === 'umgebung' ? ' (ABLAGO_ARBEITER)' : ` (Vorgabe bei ${arbeiter.kerne} Kernen)`}`
+        : 'Arbeiter für PDF und Exporte ausgeschaltet (ABLAGO_ARBEITER=0): PDF-Arbeiten laufen im Hauptfaden',
     );
   // Region (#726): Zeitzone aus der Datenbank, bevor irgendetwas „heute“ oder Uhrzeiten rechnet; jede Minute neu gelesen.
   const region = new RegionDienst(pgEinstellungen(sql, cfg.haushalt));

@@ -26,14 +26,14 @@ Jeder Eintrag gehört zu einem **Modul**, etwa *Benutzerkonten und Anmeldung* (`
 
 Filtern lässt sich nach Stufe, Modul, Benutzer und Text; **Live** aktualisiert die Liste alle zwei Sekunden. Ein Klick auf einen Eintrag zeigt alle Daten dazu, auch Benutzer und Anfrage-Kennung.
 
-Läuft Ablago mit [mehreren Prozessen](technik.md#mehrere-prozesse) (`DMS_PROZESSE`), hat jeder Prozess sein eigenes Protokoll. Die Werkbank holt die Einträge aller Prozesse und mischt sie nach Zeit; jeder Eintrag nennt dann seinen Prozess (*Prozess 1*, *Prozess 2*). Die Zahl „gespeichert“ zählt alle zusammen. Ausgaben und Fehler des Paket-Läufers und des Codes von Paketen stehen im Modul *Pakete* (`pakete`).
+Läuft Ablago mit [mehreren Prozessen](technik.md#mehrere-prozesse) (`ABLAGO_PROZESSE`), hat jeder Prozess sein eigenes Protokoll. Die Werkbank holt die Einträge aller Prozesse und mischt sie nach Zeit; jeder Eintrag nennt dann seinen Prozess (*Prozess 1*, *Prozess 2*). Die Zahl „gespeichert“ zählt alle zusammen. Ausgaben und Fehler des Paket-Läufers und des Codes von Paketen stehen im Modul *Pakete* (`pakete`).
 
 ### Debug-Modus
 
 Schaltet für **24 Stunden** zusätzliche, ausführliche Meldungen ein – etwa jede einzelne Datenbankabfrage –, mit mehreren Prozessen in allen. Es gibt zwei Wege:
 
 - **Schalter in der Werkbank** unter **Werkbank → Protokoll**: gilt sofort für alle Prozesse, auch für einen, der zwischendurch neu startet. **Ausschalten** beendet ihn sofort.
-- **`LOG_LEVEL=debug`** in der Compose-Datei (siehe [Installation](installation.md#einstellungen)): Ablago schreibt dann schon ab der ersten Zeile des Starts ausführlich, in allen Prozessen – gut, wenn ein Fehler beim Start auftritt. Nach 24 Stunden schaltet Ablago von selbst zurück auf die normale Stufe und schreibt einen Hinweis ins Protokoll, dass du die Variable wieder entfernen solltest. Entfernst du sie und setzt sie später erneut, beginnen die 24 Stunden von vorn.
+- **`ABLAGO_LOG_LEVEL=debug`** in der Compose-Datei (siehe [Installation](installation.md#einstellungen)): Ablago schreibt dann schon ab der ersten Zeile des Starts ausführlich, in allen Prozessen – gut, wenn ein Fehler beim Start auftritt. Nach 24 Stunden schaltet Ablago von selbst zurück auf die normale Stufe und schreibt einen Hinweis ins Protokoll, dass du die Variable wieder entfernen solltest. Entfernst du sie und setzt sie später erneut, beginnen die 24 Stunden von vorn.
 
 Ob der Debug-Modus läuft, woher er kommt (Variable oder Werkbank) und bis wann, steht unter **Werkbank → Protokoll** über den Einträgen und im [Systemzustand](speicherplatz.md) unter **Einstellungen**, mit Datum und Uhrzeit. Ein langer Debug-Modus füllt das Protokoll schnell und kostet Rechenzeit; deshalb endet er immer von selbst.
 
@@ -84,7 +84,7 @@ Damit Ablago auch bei vielen Mappen und vielen gleichzeitigen Änderungen flüss
 - Ein Stern (Favorit), eine Notiz, die Historie und „gesehen“ rechnen die Zahlen je Mappentyp und Ansicht nicht neu.
 - Die Termine wiederkehrender Fristen rechnet Ablago bei jedem Abruf aus Datum und Rhythmus des Mappentyps; ein Vorfilter in der Datenbank sucht nur die Mappen heraus, die im Zeitraum einen Termin haben können. Es gibt keinen nächtlichen Lauf, von dem die Termine abhängen.
 
-Zeigt Ablago eine Zahl oder einen Termin, die dauerhaft nicht stimmen, setze im Container die Variable `DMS_ZWISCHENSPEICHER=aus` und starte neu. Dann rechnet Ablago alles bei jeder Anfrage frisch – langsamer, aber ohne Zwischenspeicher. **Werkbank → Wartung und Fehlersuche → Systemzustand** zeigt dann einen Hinweis, ebenso der Lasttest-Bericht. Stimmt es jetzt, lag es am Zwischenspeicher: Bitte als [Issue](https://github.com/motom001/dms/issues/new?template=fehler.md) melden, mit dem, was du getan hast und was zu sehen war. Danach die Variable wieder entfernen.
+Zeigt Ablago eine Zahl oder einen Termin, die dauerhaft nicht stimmen, setze im Container die Variable `ABLAGO_ZWISCHENSPEICHER=aus` und starte neu. Dann rechnet Ablago alles bei jeder Anfrage frisch – langsamer, aber ohne Zwischenspeicher. **Werkbank → Wartung und Fehlersuche → Systemzustand** zeigt dann einen Hinweis, ebenso der Lasttest-Bericht. Stimmt es jetzt, lag es am Zwischenspeicher: Bitte als [Issue](https://github.com/motom001/dms/issues/new?template=fehler.md) melden, mit dem, was du getan hast und was zu sehen war. Danach die Variable wieder entfernen.
 
 ## Technik
 
@@ -148,7 +148,7 @@ Scheitert der Start, nennt die Seite unter der Adresse von Ablago den Grund in K
     Unter **Werkbank → E-Mail und Adresse** zuerst **Verbindung prüfen**, dann **Testmail senden** – darunter steht die Meldung des Mailservers. Typisch: falsches Passwort (bei vielen Anbietern braucht es ein App-Passwort), Verbindungsart passt nicht zum Port (STARTTLS ↔ 587, SSL/TLS ↔ 465), Port vom Netz gesperrt. Im Protokoll (Modul `mail`) steht jeder Versand mit Fehler. Auch im Spam-Ordner nachsehen.
 
 ??? question "Ablago ist zäh, während jemand exportiert oder viele PDFs bearbeitet."
-    Schwere Arbeiten laufen in eigenen [Arbeitern](speicherplatz.md#arbeiter-fur-pdf-und-exporte); andere Benutzer sollten davon kaum etwas merken. Unter **Werkbank → Systemzustand → Auslastung** siehst du, ob die Arbeiter beschäftigt sind, wie viele Aufträge warten und wie hoch die **Wartezeit des Servers** ist. Ist die CPU des Containers dauerhaft am Anschlag, fehlen Kerne – gib dem Container mehr (`cpus:`) oder setze `DMS_ARBEITER` niedriger, damit Anfragen und Datenbank mehr Rechenzeit bekommen. Steht im Protokoll „Hohe Wartezeit des Servers“, obwohl die Arbeiter nichts tun, rechnet etwas im Hauptfaden: Bitte als Issue melden, mit dem Protokolleintrag.
+    Schwere Arbeiten laufen in eigenen [Arbeitern](speicherplatz.md#arbeiter-fur-pdf-und-exporte); andere Benutzer sollten davon kaum etwas merken. Unter **Werkbank → Systemzustand → Auslastung** siehst du, ob die Arbeiter beschäftigt sind, wie viele Aufträge warten und wie hoch die **Wartezeit des Servers** ist. Ist die CPU des Containers dauerhaft am Anschlag, fehlen Kerne – gib dem Container mehr (`cpus:`) oder setze `ABLAGO_ARBEITER` niedriger, damit Anfragen und Datenbank mehr Rechenzeit bekommen. Steht im Protokoll „Hohe Wartezeit des Servers“, obwohl die Arbeiter nichts tun, rechnet etwas im Hauptfaden: Bitte als Issue melden, mit dem Protokolleintrag.
 
 ??? question "Eine PDF-Bearbeitung oder ein Export bricht mit „dauerte länger als 10 Minuten“ oder „mehr Arbeitsspeicher als erlaubt“ ab."
     Ein Auftrag im Arbeiter darf höchstens 10 Minuten dauern und 1,5 GB Arbeitsspeicher belegen – damit ein einzelnes riesiges PDF Ablago nicht lahmlegt. Exportiere weniger Mappen auf einmal oder teile ein großes PDF vorher („Seiten“). Läuft der Arbeiter an der Grenze des Containers (`mem_limit`), hilft mehr Arbeitsspeicher für den Container.
@@ -157,10 +157,10 @@ Scheitert der Start, nennt die Seite unter der Adresse von Ablago den Grund in K
     Unter **Werkbank → E-Mail und Adresse** die Adresse eintragen, unter der Benutzer Ablago aufrufen.
 
 ??? question "Anmeldung klappt hinter dem Proxy nicht."
-    Ist die Adresse von Ablago (Werkbank → E-Mail und Adresse) eine `https://`-Adresse, wird das Sitzungs-Cookie nur über HTTPS gesetzt. Rufe Ablago dann auch über HTTPS auf. Steht `TRUST_PROXY` auf `false` oder auf einer Liste, die den Proxy nicht enthält, glaubt Ablago dem Proxy nicht, dass die Verbindung HTTPS ist – dann die Variable entfernen. Siehe [Hinter einem Reverse-Proxy](installation.md#hinter-einem-reverse-proxy).
+    Ist die Adresse von Ablago (Werkbank → E-Mail und Adresse) eine `https://`-Adresse, wird das Sitzungs-Cookie nur über HTTPS gesetzt. Rufe Ablago dann auch über HTTPS auf. Steht `ABLAGO_TRUST_PROXY` auf `false` oder auf einer Liste, die den Proxy nicht enthält, glaubt Ablago dem Proxy nicht, dass die Verbindung HTTPS ist – dann die Variable entfernen. Siehe [Hinter einem Reverse-Proxy](installation.md#hinter-einem-reverse-proxy).
 
 ??? question "Im Protokoll und bei den Sitzungen steht immer dieselbe IP-Adresse."
-    Das ist die Adresse des Reverse-Proxys: Ablago glaubt seinen Angaben nicht. Unter **Technik** nachsehen, was bei `TRUST_PROXY` steht. Hat der Proxy eine öffentliche Adresse, kann `TRUST_PROXY` auf diese Adresse oder auf `true` gesetzt werden – mehr unter [Was der Proxy Ablago mitteilt](installation.md#was-der-proxy-dem-dms-mitteilt).
+    Das ist die Adresse des Reverse-Proxys: Ablago glaubt seinen Angaben nicht. Unter **Technik** nachsehen, was bei `ABLAGO_TRUST_PROXY` steht. Hat der Proxy eine öffentliche Adresse, kann `ABLAGO_TRUST_PROXY` auf diese Adresse oder auf `true` gesetzt werden – mehr unter [Was der Proxy Ablago mitteilt](installation.md#was-der-proxy-dem-dms-mitteilt).
 
 ??? question "Hochladen großer Dateien bricht ab."
     Den Reverse-Proxy größere Anfragen erlauben, z. B. bei nginx `client_max_body_size 260m;`. Ablago nimmt Dokumente bis 100 MB, Pakete bis 128 MB und Sammeldateien bis 256 MB an; die Grenze im Proxy sollte etwas darüber liegen. Alle Grenzen: [Technik → Grenzen](technik.md#grenzen).

@@ -25,7 +25,7 @@ The template is now among your own templates. You can close the terminal afterwa
     - **Web interface:** port `8080`.
     - **Folders:** `/mnt/user/appdata/ablago/files`, `…/geheim`, `…/sicherung` and `…/postgres` (the built-in database, do not change by hand).
     - Under **Show more settings** (advanced settings): **PUID** `99` and **PGID** `100`. The files then belong to *nobody:users*, as usual on Unraid, and you can reach the backups through the share.
-    - Leave **TRUST_PROXY** empty. Only if a reverse proxy runs directly on Unraid (not as a container) do you enter the address the Workbench names for it.
+    - Leave **ABLAGO_TRUST_PROXY** empty. Only if a reverse proxy runs directly on Unraid (not as a container) do you enter the address the Workbench names for it.
     - **Setup code** `aus` (off): setup works without a code, but only from your home network. So set up Ablago right after it starts.
 3. **Apply**. Unraid pulls the image and starts the container; it creates the folders itself.
 

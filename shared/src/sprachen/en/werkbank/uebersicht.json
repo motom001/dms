@@ -31,9 +31,9 @@
   "uebersicht.notfallcode.knopf": "Go to account",
   "uebersicht.notfallcode.gelesen": "Read",
   "uebersicht.heimnetz-gateway": "Ablago can’t tell the home network from the internet.",
-  "uebersicht.heimnetz-gateway.text": "Requests arrive with the address {adresse}, the gateway address of its own network, with Docker the one of the Docker network (last on {datum}). Ablago doesn’t believe proxy information from there; the requests don’t count as the home network, not for the emergency access either, nor for setup without a code, and they share one address for sign-in protection. If your reverse proxy runs on the same computer, set TRUST_PROXY to {adresse}. Otherwise: a port mapping without the userland proxy or an address of its own for the container (macvlan).",
+  "uebersicht.heimnetz-gateway.text": "Requests arrive with the address {adresse}, the gateway address of its own network, with Docker the one of the Docker network (last on {datum}). Ablago doesn’t believe proxy information from there; the requests don’t count as the home network, not for the emergency access either, nor for setup without a code, and they share one address for sign-in protection. If your reverse proxy runs on the same computer, set ABLAGO_TRUST_PROXY to {adresse}. Otherwise: a port mapping without the userland proxy or an address of its own for the container (macvlan).",
   "uebersicht.heimnetz-gateway.knopf": "To emergency access",
-  "uebersicht.proxy-netz": "TRUST_PROXY names a whole network ({netz}) instead of your proxy’s address.",
+  "uebersicht.proxy-netz": "ABLAGO_TRUST_PROXY names a whole network ({netz}) instead of your proxy’s address.",
   "uebersicht.proxy-netz.text": "Requests come directly from the gateway {adresse} (last on {datum}), and the network covers it. Enter only your proxy’s address, e.g. {adresse} – a whole network also believes requests that merely come through the gateway.",
   "uebersicht.genug-platz": "enough space",
   "uebersicht.notfallzugang-ist-aktiv": "Emergency access “{name}” is active.",
@@ -73,7 +73,7 @@
   "uebersicht.mit-oauth-2-0": "{b} With OAuth 2.0 mail can only be fetched after signing in with the provider.",
   "uebersicht.anmelden": "Sign in",
   "uebersicht.zur-sicherung": "To backup",
-  "uebersicht.database-url-weicht-von": "DATABASE_URL differs from the database connection and is ignored.",
+  "uebersicht.database-url-weicht-von": "ABLAGO_DATABASE_URL differs from the database connection and is ignored.",
   "uebersicht.fuehrend-ist-die-anbindung": "{b} The connection under /data/geheim takes precedence; remove the variable from the Compose file.",
   "uebersicht.zur-anbindung": "To the connection",
   "uebersicht.eingangsordner.alt": "Files have been in the intake folder for more than {tage} days.",
@@ -169,5 +169,8 @@
   "uebersicht.empfohlen.installieren": "Install",
   "uebersicht.empfohlen.installieren.name": "Install: {name}",
   "uebersicht.empfohlen.alle": "View all packages",
-  "uebersicht.neu-laden.titel": "Reload notes and status"
+  "uebersicht.neu-laden.titel": "Reload notes and status",
+  "uebersicht.ort.titel": "You are in administration",
+  "uebersicht.ort.text": "This is where you set up Ablago. Your documents are in the {ablage}.",
+  "uebersicht.ort.ablage": "Library"
 }

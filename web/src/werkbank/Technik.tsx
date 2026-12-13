@@ -130,13 +130,7 @@ function zeilenAus(u: Systemuebersicht): Zeilen {
             }),
       ]),
     ],
-    [
-      t('werkbank.technik.einstellungen'),
-      [
-        ...Object.entries(u.einstellungen),
-        ...(u.variablen ?? []).map((v): [string, string] => [v, t('werkbank.technik.ueberfluessig-aus-der-compose')]),
-      ],
-    ],
+    [t('werkbank.technik.einstellungen'), Object.entries(u.einstellungen)],
   ];
 }
 
