@@ -1,6 +1,6 @@
 /**
  * Ablago am PC (#1960): Anmelden mit dem Einmal-Link des Starters und die Zugriffsstufe (Einstellungen › Zugriff).
- * Ohne PC-Betrieb gibt es diese Schnittstellen nicht (404).
+ * Ohne PC-Betrieb gibt es diese Schnittstellen nicht (404; GET /api/pc meldet dann `stufe: null`).
  */
 import { Fachfehler } from '../grundlagen/fehler';
 import { t } from '../sprache/sprache';
@@ -17,8 +17,9 @@ export function pcRouten(k: RoutenKontext): Route[] {
     return x.pc;
   };
   return [
-    // Für die Oberfläche: Läuft Ablago als Programm auf dem PC, mit welcher Stufe? (Anmeldeseite, Einstellungen)
-    { methode: 'GET', pfad: '/api/pc', zugang: 'offen', handler: async () => ok({ stufe: pc().stufe }) },
+    // Für die Oberfläche: Läuft Ablago als Programm auf dem PC, mit welcher Stufe? (Anmeldeseite, Einstellungen) Ohne
+    // PC-Betrieb `stufe: null` statt 404 – die Seite Betrieb fragt immer und soll keinen Fehler im Browser auslösen.
+    { methode: 'GET', pfad: '/api/pc', zugang: 'offen', handler: async () => ok({ stufe: x.pc?.stufe ?? null }) },
     {
       methode: 'POST',
       pfad: '/api/pc/anmelden',

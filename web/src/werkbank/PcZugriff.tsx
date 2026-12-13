@@ -8,8 +8,8 @@ type Stufe = 1 | 2 | 3;
 const STUFEN: Stufe[] = [1, 2, 3];
 
 /**
- * Zugriff am PC (#1960): wer Ablago auf diesem PC erreicht. Nur, wenn Ablago als Programm auf dem PC läuft (sonst gibt
- * es /api/pc nicht). Nach dem Speichern startet Ablago neu (anderer Adressbereich); die Seite wartet und lädt neu.
+ * Zugriff am PC (#1960): wer Ablago auf diesem PC erreicht. Nur, wenn Ablago als Programm auf dem PC läuft (sonst
+ * meldet /api/pc `stufe: null`). Nach dem Speichern startet Ablago neu (anderer Adressbereich); die Seite wartet und lädt neu.
  */
 export function PcZugriff() {
   const [stufe, setStufe] = useState<Stufe | null>(null);
@@ -18,10 +18,10 @@ export function PcZugriff() {
   const [neustart, setNeustart] = useState(false);
   const [sendet, setSendet] = useState(false);
   useEffect(() => {
-    anfrage<{ stufe: Stufe }>('GET', '/api/pc').then(
+    anfrage<{ stufe: Stufe | null }>('GET', '/api/pc').then(
       (r) => {
         setStufe(r.stufe);
-        setWahl(r.stufe);
+        if (r.stufe) setWahl(r.stufe);
       },
       () => setStufe(null),
     );

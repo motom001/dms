@@ -255,13 +255,13 @@ describe('Erster Start am PC und Anmelden über HTTP (#1960)', () => {
     assert.equal((await setze(5)).statusCode, 422);
   });
 
-  it('ohne PC-Betrieb gibt es die Schnittstellen nicht', async () => {
+  it('ohne PC-Betrieb gibt es die Schnittstellen nicht (GET /api/pc: stufe null)', async () => {
     const d = new Dienst(speicherRepo(), speicherDateien(), { einstellungen: speicherEinstellungen() });
     const konten = new Konten(speicherKontoRepo(), null, 'http://nas', d.systemtypen.benutzerspiegel());
     const { baueApp } = await import('../src/http/http');
     const app = await baueApp(d, konten, {});
     offen.push(() => app.close());
-    assert.equal((await app.inject({ method: 'GET', url: '/api/pc' })).statusCode, 404);
+    assert.equal((await app.inject({ method: 'GET', url: '/api/pc' })).json().stufe, null);
     assert.equal(
       (await app.inject({ method: 'POST', url: '/api/pc/anmelden', payload: { wert: 'x'.repeat(43) }, headers: { 'x-dms': '1' } }))
         .statusCode,
