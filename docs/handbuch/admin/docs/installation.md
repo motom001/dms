@@ -62,7 +62,7 @@ Der Name deiner Ablage, meist der Name der Familie („Familie Mustermann“) od
 
 ![Dein Konto](bilder/einrichtung-konto.png)
 
-Name, E-Mail-Adresse und Passwort **deines eigenen Kontos** – mit deiner einen E-Mail-Adresse. Das Passwort legst du hier direkt fest, einen Einladungslink für dich selbst gibt es nicht. Ein eigenes Konto „Administrator“ und einen „ersten Benutzer“ daneben gibt es nicht: Dein Konto bekommt **Gesamte Verwaltung** und arbeitet ganz normal in der Ablage (siehe [Wer darf Ablago verwalten?](verwalten.md)).
+Zuerst wählst du, **wie ihr euch anmeldet**: **Nur mit Passwort** (vorgewählt; kein Benutzername, die E-Mail-Adresse ist freiwillig, dazu ein freiwilliger Kennworthinweis) oder **Mit E-Mail-Adresse und Passwort** (wie bisher; vor dem Verwalten fragt Ablago das Passwort erneut ab – gut, wenn Ablago aus dem Internet erreichbar ist). Ein Passwort ist immer Pflicht; abschalten lässt es sich erst später, solange es nur ein Konto gibt (siehe [Wie ihr euch anmeldet](anmeldeschutz.md#schutzart)). Dann Name, E-Mail-Adresse und Passwort **deines eigenen Kontos**. Das Passwort legst du hier direkt fest, einen Einladungslink für dich selbst gibt es nicht. Ein eigenes Konto „Administrator“ und einen „ersten Benutzer“ daneben gibt es nicht: Dein Konto bekommt **Gesamte Verwaltung** und arbeitet ganz normal in der Ablage (siehe [Wer darf Ablago verwalten?](verwalten.md)).
 
 > Im Alltag arbeitest du ohne Verwaltungsrechte. Zum Einrichten wechselst du über „Ablago verwalten“. So kann aus Versehen nichts Wichtiges kaputtgehen.
 

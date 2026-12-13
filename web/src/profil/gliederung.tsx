@@ -4,6 +4,7 @@ import { useDaten } from '../daten';
 import { ApiSchluesselBlatt } from './ApiSchluessel';
 import { DokumentPasswoerter } from './DokumentPasswoerter';
 import { EmailBlatt, MeineRechte, NameBlatt, SpracheWaehlen } from './KontoTeil';
+import { AnmeldungBlatt, KennworthinweisBlatt } from './Anmeldung';
 import { LaufwerkBereich } from './Laufwerk';
 import { PasskeyBlatt } from './Passkeys';
 import { MeineGeraete, PapierkorbBlatt, PasswortBlatt, papierkorbZeigen } from './SicherheitTeil';
@@ -76,6 +77,7 @@ export function useGliederung(laufwerk: boolean): Gruppe[] {
         p('name', (z) => <NameBlatt z={z} />),
         p('sprache', () => <SpracheWaehlen />),
         p('e-mail', (z) => <EmailBlatt z={z} />),
+        p('anmeldung', () => <AnmeldungBlatt />),
         p('rechte', () => <MeineRechte />),
       ],
     },
@@ -84,7 +86,12 @@ export function useGliederung(laufwerk: boolean): Gruppe[] {
       name: t('profil.profil.sicherheit'),
       beschreibung: t('profil.gliederung.sicherheit.beschreibung'),
       punkte: [
-        p('passwort', (z) => <PasswortBlatt z={z} />),
+        p('passwort', (z) => (
+          <>
+            <PasswortBlatt z={z} />
+            <KennworthinweisBlatt />
+          </>
+        )),
         p('passkeys', () => <PasskeyBlatt />),
         p('zwei-faktor', () => <ZweifaktorBlatt />),
         p('geraete', () => <MeineGeraete />),

@@ -62,9 +62,6 @@
     "konto": {
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "email"
-      ],
       "description": "Dein Konto: die Person, die Ablago einrichtet. Sie bekommt „Gesamte Verwaltung“ und arbeitet auch in der Ablage. Bis 0.192 hieß der Abschnitt „administrator“ – das liest Ablago weiter.",
       "properties": {
         "name": {
@@ -81,7 +78,37 @@
           "type": "string",
           "pattern": "^\\$\\{[A-Z][A-Z0-9_]{0,63}\\}$",
           "description": "Nie das Passwort selbst: höchstens ein Verweis auf eine Umgebungsvariable, z. B. ${ABLAGO_KONTO_PASSWORT}. Fehlt das Feld, fragt der Assistent das Passwort ab."
+        },
+        "schutzart": {
+          "enum": [
+            "voll",
+            "passwort"
+          ],
+          "description": "Wie du dich anmeldest: „passwort“ = nur mit einem Passwort, ohne Benutzername (E-Mail-Adresse freiwillig); „voll“ oder weggelassen = mit E-Mail-Adresse und Passwort."
+        },
+        "hinweis": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Kennworthinweis für „passwort“: erscheint erst nach einem falschen Passwort und darf das Passwort nicht enthalten."
         }
+      },
+      "if": {
+        "type": "object",
+        "additionalProperties": true,
+        "required": [
+          "schutzart"
+        ],
+        "properties": {
+          "schutzart": {
+            "const": "passwort"
+          }
+        }
+      },
+      "else": {
+        "type": "object",
+        "required": [
+          "email"
+        ]
       }
     },
     "nutzung": {

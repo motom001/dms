@@ -36,7 +36,12 @@ My account is laid out like the library and the workbench: you work from left to
 ### Account {#konto}
 
 - **Name** – this is how you appear under "created by" and "last changed by" – and as the title of your user folder.
-- **Email address** – you sign in with it. To change it you need your current password. If Ablago sends emails, the previous address gets a notice – so if someone else changed the address, you'll notice.
+- **Email address** – you sign in with it when you all sign in with email address and password. With "Password only" it is optional and only used for messages from Ablago. To change it you need your current password. If Ablago sends emails, the previous address gets a notice – so if someone else changed the address, you'll notice.
+- <span id="anmeldung"></span>**Sign-in** – how you all sign in to Ablago. It applies to all accounts; anyone with "Full administration" can change it.
+    - **Password only:** no user name. If there is only one account, the sign-in page shows just the password field; with several, each person taps the tile with their name and enters their password. Ablago does not ask for the password again before [administering](#ablago-verwalten). Confirmations before big steps such as deleting stay, and after several wrong passwords Ablago blocks signing in as usual.
+    - **With email address and password:** like online services; you sign in again before administering. Every account needs an email address for this.
+    - **Password hint:** With "Password only" you can store a hint under **Security → Password**. It appears only after someone has entered a wrong password – so write nothing that gives the password away. Ablago does not accept a hint that contains the password. If you change your password so that the hint contains it, Ablago deletes the hint.
+    - **Turn off the password:** As long as there is only your account, you can turn the password off completely here. Ablago warns you first: anyone on the network who opens Ablago can then see your documents without a password – including devices such as TVs, cameras or guests' phones. While the password is off, a notice stays in the workbench. **Turn the password back on** makes it apply again, optionally with a new one. If someone adds a second account, the password applies again by itself.
 - <span id="sprache"></span>**Language** – in which language Ablago talks to you: interface, messages and emails to you. **Like the library** follows the language whoever administers Ablago has set for everyone. You can choose from the languages they have allowed. The page reloads after the change. For machine-translated languages there is a notice with a link to how you can contribute improvements. Dates and numbers follow the language.
 - <span id="ubersetzung-anzeigen"></span>**Offer "Show translation"** – only exists if your library has a translation package. When the switch is on, you see the button [Show translation](mappen.md#inhalte-ubersetzen) on long texts, notes and full texts; when it is off, you don't. Below it you can read what translates and whether the text leaves your library's device for this.
 
@@ -49,7 +54,7 @@ Under **Account → My permissions** it says what you may do per folder type: **
 ### Security {#sicherheit}
 
 - **Password** – enter your current password and the new one twice (at least 10 characters). After changing it, all other sign-ins are ended. If you have [API keys](#api-schluessel), Ablago then shows them and offers to delete them – otherwise programs with a key still get in. Keys that may read passwords are preselected.
-- **Passkeys** – sign in without a password, with your fingerprint, face or device PIN; see [below](#passkeys).
+- **Passkeys** – sign in without a password, with Windows Hello, Face ID, your fingerprint or device PIN; see [below](#passkeys).
 - **Two-factor sign-in** – see [below](#zwei-faktor-anmeldung).
 - **My signed-in devices** – everywhere you are currently signed in, with browser, device and last activity; *this device* is marked. **Sign out** ends a single sign-in, **Sign out all others** all except this one – for instance if you have lost a phone. Both ask once more first. After **Sign out all others**, Ablago shows your API keys as after a new password and offers to delete them. Then it's best to change your password too.
 - <span id="passwoerter-fuer-dokumente"></span>**Passwords for documents** – the passwords of protected PDFs that you stored with **Remember for further documents** when [unlocking](dokumente.md#passwortgeschuetzte-pdfs). For each password you see the name, the password hidden and when Ablago last used it. The eye shows it, **Change** lets you enter a new name or a new password, and **Delete** deletes it after a confirmation. Documents already unlocked stay unlocked.
@@ -64,7 +69,7 @@ Under **Account → My permissions** it says what you may do per folder type: **
 
 #### Passkeys {#passkeys}
 
-With a **passkey** you sign in without a password: your phone or computer asks for your fingerprint, face or its PIN, and you are in. A passkey belongs to exactly this address of Ablago – a fake site that merely looks like it cannot use it. That makes it better protection than any password.
+With a **passkey** you sign in without a password: your phone or computer asks for Windows Hello, Face ID, your fingerprint or its PIN, and you are in. Windows Hello on a Windows PC is exactly such a passkey. A passkey belongs to exactly this address of Ablago – a fake site that merely looks like it cannot use it. That makes it better protection than any password.
 
 ??? info "More"
     **Add a passkey**
@@ -90,7 +95,7 @@ With a **passkey** you sign in without a password: your phone or computer asks f
     **Lost a device?** Sign in with your password and remove that device's passkey. If you cannot get in at all, someone who administers Ablago resets your passkeys.
 
     !!! note "Only over HTTPS"
-        Passkeys only work when Ablago can be reached over **HTTPS** (for example `https://ablago.example.org`). If you open Ablago at an address without `https://`, the button is replaced by the notice "Passkeys work as soon as Ablago can be reached over HTTPS". If Ablago gets a new address (a different name), existing passkeys no longer fit: Ablago shows this in the list, you sign in with your password and add a new one.
+        Passkeys only work when Ablago can be reached over **HTTPS** with a name (for example `https://ablago.example.org`) or you open Ablago directly on the computer via `http://localhost`. They do not work over `http://` with an IP address (such as `http://192.168.178.20`); the button is then replaced by a notice. If Ablago gets a new address (a different name), existing passkeys no longer fit: Ablago shows this in the list, you sign in with your password and add a new one.
 
 #### Two-factor sign-in {#zwei-faktor-anmeldung}
 
@@ -218,7 +223,7 @@ If something doesn't work, choose **Report a problem** in the menu – it is als
 If you may administer Ablago, you still work like everyone else day to day – with your normal permissions. For the workbench you deliberately switch into **administration mode**:
 
 1. Menu under your name → **Administer Ablago**.
-2. **Sign in again** (password, plus the code if you have set up two-factor sign-in). If you have only just signed in, this is skipped.
+2. **Sign in again** (password, plus the code if you have set up two-factor sign-in). If you have only just signed in, this is skipped – and always when you all sign in [with a password only](#anmeldung).
 3. In the workbench there is a quiet line "Administration · … min left" at the top, in the Library a **red bar**: "You are administering Ablago." As long as the mode runs, you see all folders in the Library, including locked ones – if you open one you would otherwise not be allowed to see, that is recorded in its history.
 
 With **End administration** (in the bar or in the menu) you are back to everyday work. After 15 minutes without input, the mode ends by itself; what you are editing is kept – Ablago only asks for the sign-in again. On the same day, you can then continue with one click (**Administer again**). For particularly sensitive actions – such as downloading the emergency sheet – Ablago always asks for the password once more.

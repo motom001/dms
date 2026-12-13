@@ -4,5 +4,5 @@
  * (basis.ts → … → konten.ts), Regeln und Konstanten stehen in hilfen.ts. Die Routen holt routen.ts direkt.
  */
 export { Konten } from './konten';
-export { pruefeEmail, pruefePasswortRegeln, schutzGesamt, SITZUNG_TAGE, zaehltAlsGesamt, ZULETZT_LISTE } from './hilfen';
+export { pruefeEmail, pruefeHinweis, pruefePasswortRegeln, schutzGesamt, SITZUNG_TAGE, zaehltAlsGesamt, ZULETZT_LISTE } from './hilfen';
 export { BEKANNT_MAX, BEKANNT_MS, BekannteAnmeldungen, bekannteAnmeldungen } from './bekannte-anmeldungen';

@@ -1,7 +1,7 @@
 /**
  * Passkeys (#811, #1278 Teil von `Konten`): Anmelden mit Passkey und Bestätigen für Dokumente.
  */
-import { KontenAnmeldung } from './anmeldung';
+import { KontenSchutzart } from './schutzart';
 import type { Passkeys } from '../anmeldung/passkeys';
 import { Fachfehler } from '../grundlagen/fehler';
 import { t } from '../sprache/sprache';
@@ -13,7 +13,7 @@ import { darfVerwalten } from '../../../shared/src/verwaltungsrecht';
 import type { SitzungIntern } from './konto-repo';
 
 /** Anmelden und Bestätigen mit Passkey. */
-export abstract class KontenPasskeys extends KontenAnmeldung {
+export abstract class KontenPasskeys extends KontenSchutzart {
   /* ---------- Passkeys (#811) ---------- */
 
   protected pk(): Passkeys {

@@ -82,7 +82,8 @@ export interface Lauf {
 export interface Sammlung {
   ablage: string;
   /** „Dein Konto“ (#821): die Person, die einrichtet – das Passwort nur in `geheim`. */
-  konto: { name: string; email: string };
+  /** „Dein Konto“; `schutzart` (#1963): fehlt bei Ständen von vorher – dann mit E-Mail-Adresse und Passwort. */
+  konto: { name: string; email: string; schutzart?: 'passwort' | 'voll'; hinweis?: string };
   /** Pakete: gesammelte Antworten; null = keine bzw. übersprungen. */
   pakete: PaketWahl | null;
   /** Aus einer Datei, noch nicht bestätigt (#806). */
@@ -150,7 +151,8 @@ export const geheim: { konto: string; mail: string; paketEinstellungen: PaketWah
 
 export const leereSammlung = (): Sammlung => ({
   ablage: '',
-  konto: { name: '', email: '' },
+  // Neu eingerichtet: „Nur ein Passwort“ ist vorgewählt (#1963) – die E-Mail-Adresse ist dann freiwillig.
+  konto: { name: '', email: '', schutzart: 'passwort' },
   pakete: null,
   paketeVorgabe: null,
   nutzung: null,
@@ -250,12 +252,23 @@ export function useAssistent(): Assistentenstand {
 
 /* ---------- Sammlung ⇄ Plan (#806) ---------- */
 
+/** Konto für den Plan; Schutzart und Kennworthinweis nur bei „Nur mit Passwort“ (#1963). */
+function kontoAus(s: Sammlung): Einrichtungsplan['konto'] {
+  const hinweis = s.konto.hinweis?.trim();
+  return {
+    name: s.konto.name.trim(),
+    email: s.konto.email.trim(),
+    ...(s.verweise.konto ? { passwort: s.verweise.konto } : {}),
+    ...(s.konto.schutzart === 'passwort' ? { schutzart: 'passwort' as const, ...(hinweis ? { hinweis } : {}) } : {}),
+  };
+}
+
 export function planAus(s: Sammlung, db: PlanDatenbank | null = s.datenbank): Einrichtungsplan {
   const m = s.optional.mail;
   return {
     datenbank: db ? { ...db, ...(s.verweise.datenbank ? { passwort: s.verweise.datenbank } : {}) } : null,
     ablage: s.ablage.replace(/\s+/g, ' ').trim(),
-    konto: { name: s.konto.name.trim(), email: s.konto.email.trim(), ...(s.verweise.konto ? { passwort: s.verweise.konto } : {}) },
+    konto: kontoAus(s),
     pakete: s.pakete
       ? s.pakete.pakete.map((p) => ({ id: p.id, beispiele: p.beispiele, automatisierungen: p.automatisierungen }))
       : (s.paketeVorgabe ?? (s.besucht.includes('pakete') ? [] : null)),
@@ -308,7 +321,7 @@ export function sammlungAus(p: Einrichtungsplan, hinweise: string[]): Sammlung {
   return {
     ...leereSammlung(),
     ablage: p.ablage,
-    konto: { name: p.konto.name, email: p.konto.email },
+    konto: { name: p.konto.name, email: p.konto.email, schutzart: p.konto.schutzart ?? 'voll', hinweis: p.konto.hinweis ?? '' },
     paketeVorgabe: p.pakete,
     nutzung: p.nutzung ?? null,
     organisation: p.organisation ?? null,

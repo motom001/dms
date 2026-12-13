@@ -52,6 +52,7 @@ export class Konten extends KontenBenutzer {
       throw new Fachfehler(403, t('anmeldung.fehler.anbieter', { knopf: a.knopf }));
     if (!(await this.repo.verbraucheLink(hash))) throw new Fachfehler(410, t('anmeldung.fehler.link.benutzt'));
     await this.repo.setzeHash(l.benutzerId, await hashePasswort(passwort));
+    await this.hinweisNachPasswort(l.benutzerId, passwort);
     await this.repo.loescheSitzungenVon(l.benutzerId);
     const benutzer = (await this.repo.holeBenutzer(l.benutzerId))!;
     // Zwei-Faktor (#242) und Passkey (#811): Der Link ersetzt nur das Passwort, nicht den zweiten Faktor.

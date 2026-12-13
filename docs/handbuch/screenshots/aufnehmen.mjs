@@ -575,11 +575,15 @@ async function einrichtenImBrowser(browser, bild) {
   // „Dein Konto“ (#821): nur das eigene Konto – Mitglieder legt das Skript danach an (vorbereiten).
   await s.getByRole('heading', { name: w('Dein Konto') }).waitFor();
   await s.getByLabel(w('Name'), { exact: true }).fill(ADMIN.name);
-  await s.getByLabel(w(/E-Mail-Adresse/)).fill(ADMIN.email);
+  // „Wie meldest du dich an?“ (#1963): ein Radio heißt auch „… E-Mail-Adresse …“, darum das Feld über seine Rolle.
+  await s.getByRole('textbox', { name: w(/E-Mail-Adresse/) }).fill(ADMIN.email);
   // Seit #1215 steht „mindestens … Zeichen“ als Hinweis unter dem Feld; das Feld heißt nur „Passwort“.
   await s.getByLabel(w('Passwort'), { exact: true }).fill(ADMIN.passwort);
   await s.getByLabel(w('Passwort wiederholen')).fill(ADMIN.passwort);
   await bild(s, 'einrichtung-konto');
+  // Das Bild zeigt die Vorwahl „Nur mit Passwort“; die übrigen Bilder (Anmeldeseite, Verwaltungsmodus) zeigen die
+  // Anmeldung mit E-Mail-Adresse und Passwort wie bisher.
+  await s.getByRole('radio', { name: w('Mit E-Mail-Adresse und Passwort') }).check();
   await s.getByRole('button', { name: w('Weiter') }).click();
   // Wofür nutzt du Ablago? (#1045): fürs Bild „Beides“ mit Katrins Organisation; weiter geht es mit „Für zu Hause“,
   // damit die übrigen Bilder zur privaten Nutzung passen (ohne Paket Basis ginge die Organisation nicht).

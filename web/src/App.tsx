@@ -33,6 +33,7 @@ import { RundgangAnzeige } from './entdecken/Rundgang';
 import { EntdeckenWerkzeuge } from './entdecken/werkzeuge';
 import { useRundgangBeimBesuch } from './entdecken/besuch';
 import { setzeTabSymbol, tabNeuesAn, tabTitel, tabZahl, useHintergrundStand } from './tabzeichen';
+import { emailAnzeige } from '../../shared/src/schutzart';
 
 /**
  * Suchfeld oben in der Werkbank (#1218)? Vorschlag Qualität (bis Thomas entscheidet): nein – die Werkbank hat ihre
@@ -370,9 +371,9 @@ function Benutzermenue({ an, abmelden }: { an: boolean; abmelden: () => Promise<
           <div className="menuekopf">
             <strong>{ich.name || ich.email}</strong>
             <span className="leise klein">
-              {ich.email}
+              {emailAnzeige(ich.email)}
               {verwaltungsmodus.darf
-                ? ` · ${t(verwaltungsmodus.aktiv ? 'konten.verwaltung.menue.aktiv' : 'konten.verwaltung.menue.darf')}`
+                ? `${emailAnzeige(ich.email) ? ' · ' : ''}${t(verwaltungsmodus.aktiv ? 'konten.verwaltung.menue.aktiv' : 'konten.verwaltung.menue.darf')}`
                 : ''}
             </span>
             {vertretung && <Etikett art="warn">{t('oberflaeche.app.als-angemeldet', { wert: ich.name || ich.email })}</Etikett>}

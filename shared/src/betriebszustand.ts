@@ -85,6 +85,7 @@ export interface UebersichtEingabe {
   angehalten?: unknown[] | null;
   darfNeu?: unknown;
   mail?: boolean;
+  ohnePasswort?: boolean;
   fehlermeldungen?: unknown;
   texterkennungPaket?: boolean | null;
   umstieg?: boolean | null;
@@ -156,6 +157,7 @@ function sicherheitUndBetrieb(u: UebersichtEingabe, h: Liste) {
   if (u.heimnetzGateway) m(h, 'heimnetz.gateway', 'warn');
   if (u.trustProxyNetz) m(h, 'proxy.netz', 'warn');
   if (u.kennungHinweis) m(h, 'kennung.puid', 'warn');
+  if (u.ohnePasswort) m(h, 'anmeldung.ohne-passwort', 'warn');
 }
 
 function automatisierungen(u: UebersichtEingabe, h: Liste) {

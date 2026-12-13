@@ -36,7 +36,12 @@ Mein Konto ist aufgebaut wie die Ablage und die Werkbank: Du arbeitest von links
 ### Konto
 
 - **Name** – so erscheinst du bei „angelegt von“ und „zuletzt geändert von“ – und als Titel deiner Benutzer-Mappe.
-- **E-Mail-Adresse** – damit meldest du dich an. Zum Ändern brauchst du dein aktuelles Passwort. Verschickt Ablago E-Mails, bekommt die bisherige Adresse einen Hinweis – falls jemand anderes die Adresse geändert hat, merkst du es so.
+- **E-Mail-Adresse** – damit meldest du dich an, wenn ihr euch mit E-Mail-Adresse und Passwort anmeldet. Bei „Nur mit Passwort“ ist sie freiwillig und nur für Nachrichten von Ablago da. Zum Ändern brauchst du dein aktuelles Passwort. Verschickt Ablago E-Mails, bekommt die bisherige Adresse einen Hinweis – falls jemand anderes die Adresse geändert hat, merkst du es so.
+- <span id="anmeldung"></span>**Anmeldung** – wie ihr euch bei Ablago anmeldet. Das gilt für alle Konten; ändern kann es, wer „Gesamte Verwaltung“ hat.
+    - **Nur mit Passwort:** kein Benutzername. Gibt es nur ein Konto, steht auf der Anmeldeseite nur das Passwortfeld; bei mehreren tippt jede Person auf die Kachel mit ihrem Namen und gibt ihr Passwort ein. Vor dem [Verwalten](#ablago-verwalten) fragt Ablago nicht noch einmal nach dem Passwort. Rückfragen vor großen Schritten wie dem Löschen bleiben, und nach mehreren falschen Passwörtern sperrt Ablago die Anmeldung wie sonst auch.
+    - **Mit E-Mail-Adresse und Passwort:** wie bei Diensten im Internet; vor dem Verwalten meldest du dich erneut an. Dafür braucht jedes Konto eine E-Mail-Adresse.
+    - **Kennworthinweis:** Bei „Nur mit Passwort“ kannst du unter **Sicherheit → Passwort** einen Hinweis hinterlegen. Er erscheint erst, nachdem jemand ein falsches Passwort eingegeben hat – schreib also nichts hinein, was das Passwort verrät. Einen Hinweis, der das Passwort enthält, nimmt Ablago nicht an. Änderst du dein Passwort so, dass der Hinweis es enthält, löscht Ablago den Hinweis.
+    - **Passwort abschalten:** Solange es nur dein Konto gibt, kannst du das Passwort hier ganz abschalten. Vorher warnt Ablago: Jeder im Netzwerk, der Ablago aufruft, kann deine Unterlagen dann ohne Passwort sehen – auch Geräte wie Fernseher, Kameras oder Gästehandys. Solange das Passwort aus ist, steht ein Hinweis in der Werkbank. Mit **Passwort wieder einschalten** gilt es wieder, auf Wunsch gleich mit einem neuen. Legt jemand ein zweites Konto an, gilt das Passwort von selbst wieder.
 - <span id="sprache"></span>**Sprache** – in welcher Sprache Ablago mit dir spricht: Oberfläche, Meldungen und E-Mails an dich. **Wie die Ablage** folgt der Sprache, die in der Werkbank für alle eingestellt ist. Zur Wahl stehen die Sprachen, die er erlaubt hat. Die Seite lädt nach dem Wechsel neu. Bei maschinell übersetzten Sprachen steht ein Hinweis mit einem Link, wie du Verbesserungen beitragen kannst. Datumsangaben und Zahlen richten sich nach der Sprache. Wird deine Sprache wieder herausgenommen (z. B. weil ihr Sprachpaket entfernt wird), siehst du Ablago in der Sprache der Ablage; ein Hinweis hier sagt es dir, und deine Wahl gilt wieder, sobald es die Sprache wieder gibt.
 - <span id="ubersetzung-anzeigen"></span>**„Übersetzung anzeigen“ anbieten** – gibt es nur, wenn deine Ablage ein Paket zum Übersetzen hat. Ist der Schalter an, siehst du an langen Texten, Notizen und Volltexten den Knopf [Übersetzung anzeigen](mappen.md#inhalte-ubersetzen); ist er aus, nicht. Darunter steht, womit übersetzt wird und ob der Text dafür das Gerät deiner Ablage verlässt.
 
@@ -49,7 +54,7 @@ Unter **Konto → Meine Rechte** steht, was du je Mappentyp darfst: **anlegen, l
 ### Sicherheit
 
 - **Passwort** – gib dein aktuelles und zweimal das neue Passwort ein (mindestens 10 Zeichen). Nach dem Ändern sind alle anderen Anmeldungen beendet. Hast du [API-Schlüssel](#api-schluessel), zeigt Ablago sie danach und bietet an, sie zu löschen – Programme mit einem Schlüssel kommen sonst weiter herein. Vorausgewählt sind die Schlüssel, die Passwörter lesen dürfen.
-- **Passkeys** – anmelden ohne Passwort, mit Fingerabdruck, Gesicht oder Geräte-PIN; siehe [unten](#passkeys).
+- **Passkeys** – anmelden ohne Passwort, mit Windows Hello, Face ID, Fingerabdruck oder Geräte-PIN; siehe [unten](#passkeys).
 - **Zwei-Faktor-Anmeldung** – siehe [unten](#zwei-faktor-anmeldung).
 - **Meine angemeldeten Geräte** – überall, wo du gerade angemeldet bist, mit Browser, Gerät und letzter Aktivität; *dieses Gerät* ist markiert. **Abmelden** beendet eine einzelne Anmeldung, **Alle anderen abmelden** alle außer dieser – etwa wenn du ein Handy verloren hast. Beides fragt vorher noch einmal nach. Nach **Alle anderen abmelden** zeigt Ablago wie nach einem neuen Passwort deine API-Schlüssel und bietet an, sie zu löschen. Ändere dann am besten auch dein Passwort.
 - <span id="passwoerter-fuer-dokumente"></span>**Passwörter für Dokumente** – die Passwörter geschützter PDFs, die du beim [Entsperren](dokumente.md#passwortgeschuetzte-pdfs) mit **Für weitere Dokumente merken** abgelegt hast. Je Passwort siehst du den Namen, das Passwort verdeckt und wann Ablago es zuletzt benutzt hat. Mit dem Auge zeigst du es an, mit **Ändern** gibst du einen neuen Namen oder ein neues Passwort ein, und **Löschen** löscht es nach einer Rückfrage. Bereits entsperrte Dokumente bleiben dabei entsperrt.
@@ -64,7 +69,7 @@ Unter **Konto → Meine Rechte** steht, was du je Mappentyp darfst: **anlegen, l
 
 #### Passkeys
 
-Mit einem **Passkey** meldest du dich ohne Passwort an: Dein Handy oder Rechner fragt nach Fingerabdruck, Gesicht oder seiner PIN, und schon bist du drin. Ein Passkey gehört zu genau dieser Adresse von Ablago – eine gefälschte Seite, die nur so aussieht, kann ihn nicht benutzen. So schützt er besser als jedes Passwort.
+Mit einem **Passkey** meldest du dich ohne Passwort an: Dein Handy oder Rechner fragt nach Windows Hello, Face ID, Fingerabdruck oder seiner PIN, und schon bist du drin. Windows Hello auf einem Windows-PC ist genau so ein Passkey. Ein Passkey gehört zu genau dieser Adresse von Ablago – eine gefälschte Seite, die nur so aussieht, kann ihn nicht benutzen. So schützt er besser als jedes Passwort.
 
 ??? info "Mehr dazu"
     **Passkey hinzufügen**
@@ -90,7 +95,7 @@ Mit einem **Passkey** meldest du dich ohne Passwort an: Dein Handy oder Rechner 
     **Gerät verloren?** Melde dich mit Passwort an und entferne den Passkey dieses Geräts. Kommst du gar nicht mehr hinein, setzt jemand, der Ablago verwaltet, deine Passkeys zurück.
 
     !!! note "Nur über HTTPS"
-        Passkeys gehen nur, wenn Ablago über **HTTPS** erreichbar ist (zum Beispiel `https://ablago.example.org`). Öffnest du Ablago über eine Adresse ohne `https://`, steht statt des Knopfs der Hinweis „Passkeys gehen, sobald Ablago über HTTPS erreichbar ist“. Bekommt Ablago eine neue Adresse (einen anderen Namen), passen vorhandene Passkeys nicht mehr: Ablago zeigt das in der Liste an, du meldest dich mit Passwort an und fügst einen neuen hinzu.
+        Passkeys gehen nur, wenn Ablago über **HTTPS** mit einem Namen erreichbar ist (zum Beispiel `https://ablago.example.org`) oder du Ablago direkt auf dem Rechner über `http://localhost` öffnest. Über `http://` mit einer IP-Adresse (etwa `http://192.168.178.20`) gehen sie nicht; dann steht statt des Knopfs ein Hinweis. Bekommt Ablago eine neue Adresse (einen anderen Namen), passen vorhandene Passkeys nicht mehr: Ablago zeigt das in der Liste an, du meldest dich mit Passwort an und fügst einen neuen hinzu.
 
 #### Zwei-Faktor-Anmeldung
 
@@ -218,7 +223,7 @@ Funktioniert etwas nicht, wähle im Menü **Fehler melden** – es ist auch ein 
 Darfst du Ablago verwalten, arbeitest du im Alltag trotzdem wie alle anderen – mit deinen normalen Rechten. Für die Werkbank wechselst du bewusst in den **Verwaltungsmodus**:
 
 1. Menü unter deinem Namen → **Ablago verwalten**.
-2. Melde dich **erneut an** (Passwort, dazu der Code, falls du die Zwei-Faktor-Anmeldung eingerichtet hast). Hast du dich gerade erst angemeldet, entfällt das.
+2. Melde dich **erneut an** (Passwort, dazu der Code, falls du die Zwei-Faktor-Anmeldung eingerichtet hast). Hast du dich gerade erst angemeldet, entfällt das – ebenso immer, wenn ihr euch [nur mit Passwort](#anmeldung) anmeldet.
 3. In der Werkbank steht oben eine ruhige Zeile „Verwaltung · noch … Min.“, in der Ablage ein **roter Balken**: „Du verwaltest gerade Ablago.“ Solange der Modus läuft, siehst du in der Ablage alle Mappen, auch gesperrte – öffnest du eine, die du sonst nicht sehen dürftest, steht das in ihrer Historie.
 
 Mit **Verwaltung beenden** (im Balken oder im Menü) bist du zurück im Alltag. Nach 15 Minuten ohne Eingabe endet der Modus von selbst; was du gerade bearbeitest, bleibt erhalten – Ablago fragt nur erneut nach der Anmeldung. Am selben Tag geht es dann mit einem Klick weiter (**Wieder verwalten**). Für besonders heikle Handlungen – etwa das Notfallblatt herunterladen – fragt Ablago das Passwort immer noch einmal ab.

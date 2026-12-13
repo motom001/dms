@@ -9,6 +9,7 @@ import { GrossePdfsVerkleinern } from './Verkleinern';
 import { t, tn } from '../sprache';
 import { gebietsschema } from '../../../shared/src/sprache';
 import { Kopf } from './Kopf';
+import { useKonto } from '../konto-kontext';
 import { useWerkbankSchmal } from './rahmen/schmal';
 import { Etikett, etikettArt, Feld, Knopf } from '../bausteine';
 
@@ -140,6 +141,7 @@ export function SpeicherplatzPanel({
   unten?: (melde: Melde) => ReactNode;
 }) {
   const s = z.stand;
+  const { schutzart } = useKonto();
   const [e, setE] = useState<SpeicherplatzEinstellung | null>(null);
   const [meldung, setMeldung] = useState<{ art: 'gut' | 'schlecht'; text: string }>();
   const [laeuft, setLaeuft] = useState(false);
@@ -236,6 +238,18 @@ export function SpeicherplatzPanel({
           })}
         </p>
       </Kopf>
+
+      {/* Passwort abgeschaltet (#1964): dauerhaft oben im Systemzustand, solange kein Passwort gilt. */}
+      {schutzart === 'ohne' && (
+        <div className="hinweis warn">
+          <p>
+            <strong>{t('profil.anmeldung.ohne.titel')}</strong> {t('profil.anmeldung.abschalten.warnung')}{' '}
+            <Link to="/profil/konto/anmeldung" className="verweis">
+              {t('profil.anmeldung.einschalten.knopf')}
+            </Link>
+          </p>
+        </div>
+      )}
 
       {s.zustand === 'grenze' && (
         <div className="hinweis schlecht">

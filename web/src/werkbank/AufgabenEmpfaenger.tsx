@@ -6,6 +6,7 @@ import { useDaten } from '../daten';
 import { Hilfe } from '../Hilfe';
 import { Speicherleiste, useEntwurf } from '../Speicherleiste';
 import { t } from '../sprache';
+import { emailAnzeige } from '../../../shared/src/schutzart';
 
 /** Wer im Alltag Aufgaben ohne Empfänger bekommen darf (#719): aktive Menschen ohne Admin-Rechte. */
 /** Jede aktive Person – seit #818 auch, wer verwaltet (ein Konto für Alltag und Verwaltung). */
@@ -63,7 +64,7 @@ export function AufgabenEmpfaengerBlock({ z, benutzer }: { z: AufgabenEmpfaenger
       id: b.id,
       text: (
         <>
-          {name(b)} <span className="leise klein">{b.email}</span>
+          {name(b)} <span className="leise klein">{emailAnzeige(b.email)}</span>
         </>
       ),
     }));
@@ -135,7 +136,7 @@ export function AufgabenEmpfaengerBlock({ z, benutzer }: { z: AufgabenEmpfaenger
                   id: gewaehlt.id,
                   inhalt: (
                     <>
-                      {name(gewaehlt)} <span className="leise klein">{gewaehlt.email}</span>
+                      {name(gewaehlt)} <span className="leise klein">{emailAnzeige(gewaehlt.email)}</span>
                     </>
                   ),
                   entfernenText: t('werkbank.aufgabenempfaenger.entfernen', { name: name(gewaehlt) }),

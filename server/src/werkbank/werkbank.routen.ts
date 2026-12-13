@@ -454,6 +454,8 @@ async function uebersichtHinweise(k: RoutenKontext, sicher: Sicher) {
     trustProxyNetz: proxyNetzHinweis(x.proxy, await gegenstellenBeobachtung.stand(dienst.kurzzustand)),
     // PUID/PGID fehlen, Datenordner auf einem Bind-Mount (#1449): die Ordner gehören jetzt der Vorgabe 1000:1000.
     kennungHinweis: kennungHinweisJetzt(),
+    // Passwort abgeschaltet (#1964): dauerhaft, solange kein Passwort gilt.
+    ohnePasswort: (await sicher(() => konten.wirksameSchutzart())) === 'ohne',
     notfallcodeBenutzt: x.notfallcode
       ? ((await sicher(() => x.notfallcode!.offen()))?.map((n) => ({
           id: n.id,

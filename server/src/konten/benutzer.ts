@@ -7,7 +7,8 @@ import { heuteIn } from '../../../shared/src/sichten';
 import { abwesenheitWirkt, type Benutzer, type Abwesenheit, KEINE_ABWESENHEIT } from '../../../shared/src/model';
 import { Fachfehler } from '../grundlagen/fehler';
 import { t, mitSpracheVon } from '../sprache/sprache';
-import { text, type Ergebnis, pruefeEmail, log, schutzGesamt, zaehltAlsGesamt } from './hilfen';
+import { text, type Ergebnis, pruefeEmail, log, schutzGesamt, zaehltAlsGesamt, ohneEmailAdresse } from './hilfen';
+import { istLeicht } from '../../../shared/src/schutzart';
 import { liesVerwaltung, verwaltungText, hatGesamt, gleicheVerwaltung, GESAMT } from '../../../shared/src/verwaltungsrecht';
 import { inSprache } from '../../../shared/src/sprache';
 import { nachweis } from '../protokoll/nachweisjournal';
@@ -147,7 +148,10 @@ export abstract class KontenBenutzer extends KontenNotfall {
    * (`verwaltung`); in der Oberfläche vergibt es danach, wer „Gesamte Verwaltung“ hat (`setzeVerwaltung`).
    */
   async legeBenutzerAn(e: { email?: unknown; name?: unknown; verwaltung?: unknown }, von: string | null = null): Promise<Ergebnis> {
-    const email = pruefeEmail(e.email);
+    // „Nur ein Passwort“ (#1963): Die E-Mail-Adresse ist freiwillig, der Name dann Pflicht (er steht auf der Kachel).
+    const leicht = istLeicht(await this.schutzart());
+    if (leicht && !text(e.email) && !text(e.name)) throw new Fachfehler(422, t('meldungen.konten.bitte-einen-namen-angeben'));
+    const email = leicht && !text(e.email) ? ohneEmailAdresse() : pruefeEmail(e.email);
     if (await this.repo.holeHash(email)) throw new Fachfehler(409, t('meldungen.konten.fuer-diese-e-mail'));
     const benutzer = await this.repo.legeBenutzerAn({
       id: randomUUID(),
@@ -157,6 +161,8 @@ export abstract class KontenBenutzer extends KontenNotfall {
       passwortHash: null,
     });
     await this.spiegle(benutzer, von);
+    // Ein zweites Konto (#1964): Ist das Passwort abgeschaltet, gilt es ab jetzt wieder.
+    await this.wirksameSchutzart();
     if (benutzer.verwaltung?.length)
       log.warn('Verwaltungsrecht vergeben', {
         person: benutzer.email,
@@ -226,6 +232,8 @@ export abstract class KontenBenutzer extends KontenNotfall {
     }
     if (d.name !== undefined) neu = await this.repo.aendereBenutzer(id, { name: d.name });
     if (d.aktiv === false) await this.repo.loescheSitzungenVon(id);
+    // Wieder eingeschaltet (#1964): ein zweites Konto – ist das Passwort abgeschaltet, gilt es ab jetzt wieder.
+    if (d.aktiv === true) await this.wirksameSchutzart();
     return this.spiegle(neu, ich.id);
   }
 

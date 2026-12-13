@@ -21,6 +21,7 @@ import { PAKETE_GRENZEN, SELBST_STUFEN, ueberHoechstwert, type Darf } from '../.
 import { Fachfehler } from '../grundlagen/fehler';
 import { t } from '../sprache/sprache';
 import { EINRICHTUNGSDATEI_MAX as DATEI_MAX, KB } from '../grundlagen/grenzen';
+import { HINWEIS_MAX, schutzartAus } from '../../../shared/src/schutzart';
 
 /**
  * Einrichtung als Konfigurationsdatei (#806): YAML (JSON geht auch – gültiges JSON ist gültiges YAML), geprüft gegen
@@ -54,6 +55,10 @@ type Schema = {
   propertyNames?: Schema;
   items?: Schema;
   maxItems?: number;
+  /** Bedingung (#1963): passt `if`, gilt `then`, sonst `else`. */
+  if?: Schema;
+  then?: Schema;
+  else?: Schema;
 };
 
 const verweis = (wofuer: string): Schema => ({
@@ -91,9 +96,18 @@ export const SCHEMA: Schema = {
     konto: {
       type: 'object',
       additionalProperties: false,
-      required: ['email'],
       description: t('meldungen.einrichtungsdatei.dein-konto-die-person'),
-      properties: { name: { type: 'string', maxLength: 100 }, email: EMAIL, passwort: verweis('KONTO_PASSWORT') },
+      properties: {
+        name: { type: 'string', maxLength: 100 },
+        email: EMAIL,
+        passwort: verweis('KONTO_PASSWORT'),
+        // „Nur ein Passwort“ (#1963): dann ist die E-Mail-Adresse freiwillig; sonst verlangt sie die Prüfung des Plans.
+        schutzart: { enum: ['voll', 'passwort'], description: t('meldungen.einrichtungsdatei.schutzart') },
+        hinweis: { type: 'string', maxLength: HINWEIS_MAX, description: t('meldungen.einrichtungsdatei.hinweis') },
+      },
+      // Ohne „Nur ein Passwort“ bleibt die E-Mail-Adresse Pflicht.
+      if: { type: 'object', additionalProperties: true, required: ['schutzart'], properties: { schutzart: { const: 'passwort' } } },
+      else: { type: 'object', required: ['email'] },
     },
     // „Wofür nutzt du Ablago?“ (#1045) und „Deine Organisation“ – nur der Name ist Pflicht.
     nutzung: { enum: NUTZUNGEN, description: t('meldungen.einrichtungsdatei.nutzung') },
@@ -268,6 +282,12 @@ function pruefe(v: unknown, s: Schema, pfad: Array<string | number>, aus: Versto
       }
       if (typeof s.additionalProperties === 'object') pruefe(w, s.additionalProperties, [...pfad, k], aus);
     }
+    if (s.if) {
+      const probe: Verstoss[] = [];
+      pruefe(v, s.if, pfad, probe);
+      const zweig = probe.length ? s.else : s.then;
+      if (zweig) pruefe(v, zweig, pfad, aus);
+    }
   }
 }
 
@@ -335,7 +355,12 @@ function planAus(o: Roh): Einrichtungsplan {
         }
       : null,
     ablage: str(o.ablage).replace(/\s+/g, ' ').trim(),
-    konto: { name: str(konto.name), email: str(konto.email), ...(typeof konto.passwort === 'string' ? { passwort: konto.passwort } : {}) },
+    konto: {
+      name: str(konto.name),
+      email: str(konto.email),
+      ...(typeof konto.passwort === 'string' ? { passwort: konto.passwort } : {}),
+      ...schutzartAus(konto),
+    },
     pakete: Array.isArray(o.pakete)
       ? (o.pakete as Roh[]).map((p) => ({
           id: str(p.id),
@@ -482,11 +507,10 @@ export function schreibeEinrichtungsdatei(plan: Einrichtungsplan): string {
     };
   }
   o.ablage = plan.ablage;
-  o.konto = {
-    ...(plan.konto.name ? { name: plan.konto.name } : {}),
-    email: plan.konto.email,
-    ...(plan.konto.passwort ? { passwort: plan.konto.passwort } : {}),
-  };
+  // Nur, was ausgefüllt ist; Schutzart und Kennworthinweis (#1963) ebenso.
+  o.konto = Object.fromEntries(
+    (['name', 'email', 'passwort', 'schutzart', 'hinweis'] as const).filter((k) => plan.konto[k]).map((k) => [k, plan.konto[k]]),
+  );
   if (plan.nutzung) o.nutzung = plan.nutzung;
   Object.assign(o, werkbankUndDarf(plan));
   // Nur, was ausgefüllt ist; der Name immer (Pflicht).
