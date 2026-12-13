@@ -1,0 +1,78 @@
+name: Windows
+
+# Ablago ohne Container unter Windows (#1959): Server-Tests auf windows-latest mit PostgreSQL 18, poppler und qpdf als
+# Windows-Programme (.github/werkzeuge/windows-werkzeuge.ps1). Grundlage für Windows-PC (#1960) und -Server (#1962).
+on:
+  push:
+    branches: [main]
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: tests (Windows, ${{ matrix.teil }}/3)
+    runs-on: windows-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        teil: [1, 2, 3]
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      WERKZEUGE: C:\ablago-werkzeuge
+      PGDATA: C:\ablago-pg
+      PGPORT: '5440'
+    steps:
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: package.json
+      - run: npm ci --no-audit --no-fund
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: C:\ablago-werkzeuge
+          key: windows-werkzeuge-v1-${{ hashFiles('.github/werkzeuge/windows-werkzeuge.ps1') }}
+      - name: PostgreSQL, poppler und qpdf
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: .github/werkzeuge/windows-werkzeuge.ps1 -Ziel $env:WERKZEUGE
+      - name: PostgreSQL starten (nur 127.0.0.1)
+        run: |
+          Set-Content -Path "$env:RUNNER_TEMP\pw.txt" -Value 'dms' -NoNewline
+          initdb -D $env:PGDATA -U dms --pwfile="$env:RUNNER_TEMP\pw.txt" -A scram-sha-256 -E UTF8 --locale=C
+          pg_ctl -D $env:PGDATA -l "$env:RUNNER_TEMP\pg.log" -o "-p $env:PGPORT -c listen_addresses=127.0.0.1 -c max_connections=200" -w start
+          $env:PGPASSWORD = 'dms'
+          createdb -h 127.0.0.1 -p $env:PGPORT -U dms dms_test
+      - name: Server-Tests
+        working-directory: server
+        env:
+          TEST_DATABASE_URL: postgres://dms:dms@127.0.0.1:5440/dms_test
+          TEST_PG_HAUPT: '18'
+        run: |
+          [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+          $OutputEncoding = [System.Text.Encoding]::UTF8
+          node --import tsx --import ./test/schnell.ts --test --test-reporter=tap --test-shard=${{ matrix.teil }}/3 'test/*.test.ts' 2>&1 | Tee-Object -FilePath ..\test.log
+          $status = $LASTEXITCODE
+          node --import tsx test/quarantaene.ts ..\test.log $status
+          if ($LASTEXITCODE -ne 0) {
+            Select-String -Path ..\test.log -Pattern '^\s*not ok' -Context 2,30 | Select-Object -First 40 | ForEach-Object { $_.ToString() }
+            exit 1
+          }
+      - name: Protokoll aufheben
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: windows-test-${{ matrix.teil }}
+          path: test.log
+          retention-days: 7
