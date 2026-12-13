@@ -59,6 +59,10 @@ The prefilled value of a field when creating a folder, also with placeholders su
 Page in the user menu (next to Help) with everything else Ablago can do – what is new since the last visit, tours and all tips by area. Hidden tips stay visible there.  
 See also: [Tour](#rundgang), [Tip](#tipp).
 
+<a id="dms"></a>**DMS** · ~ with explanation · everyone  
+Short for document management system – the kind of program Ablago is. A digital filing cabinet for letters, contracts and invoices that keeps documents, links them to the right things and reminds you of deadlines. Spell it out the first time it appears on a page.  
+See also: [Ablago](#ablago).
+
 <a id="dokument"></a>**Document** (*Dokument*) · ✓ everyday word · everyone  
 A file that lies in a document tab of a folder in Ablago. A file is uploaded; in Ablago it is a document. On an email it is called an attachment. Elsewhere also called: file, scan.  
 See also: [Version](#version).
