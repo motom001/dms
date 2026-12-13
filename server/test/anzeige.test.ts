@@ -252,18 +252,14 @@ describe('Merkmal „beruflich genutzt“ und Anzeige-Bedingungen (#1032, #1033)
     assert.deepEqual(await d.werkbank.setzeMerkmale({ beruflich: true, unbekannt: true }, 'markus@example.org'), { beruflich: true });
     assert.deepEqual(await d.kern.einstellungen!.lies('merkmale'), { beruflich: true });
     assert.equal(
-      (await d.werkbank.werkbankAnsicht({ id: null, email: 'x' })).installation.vorlage,
+      (await d.werkbank.werkbankAnsicht()).installation.vorlage,
       'selbstaendig',
       'Vorgabe der Vorlage (#987): beruflich → Selbständig',
     );
-    await d.werkbank.setzeWerkbankAnsicht({ id: null, email: 'x' }, { installation: { vorlage: 'selbstaendig', ein: ['demo'], aus: [] } });
+    await d.werkbank.setzeWerkbankAnsicht({ email: 'x' }, { installation: { vorlage: 'selbstaendig', ein: ['demo'], aus: [] } });
     await d.werkbank.setzeMerkmale({ beruflich: false }, 'markus@example.org');
     assert.equal(await d.kern.einstellungen!.lies('merkmale'), null);
-    assert.equal(
-      (await d.werkbank.werkbankAnsicht({ id: null, email: 'x' })).installation.vorlage,
-      'selbstaendig',
-      'angepasste Leiste bleibt',
-    );
+    assert.equal((await d.werkbank.werkbankAnsicht()).installation.vorlage, 'selbstaendig', 'angepasste Leiste bleibt');
     assert.equal(vorlageFuer({ beruflich: false }), 'einsteiger');
     assert.deepEqual(
       (await d.sichten.zaehlerRahmen()).merkmale,

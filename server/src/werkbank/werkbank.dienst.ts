@@ -1,13 +1,14 @@
 /**
- * Ansicht der Werkbank (#281, #1078 aus dienst.ts): Vorlage der Installation und die eigene Auswahl je Person – nur
- * Navigation, keine Funktion wird abgeschaltet. Dazu die Merkmale der Ablage (#1032, Werkbank → Nutzung).
+ * Ansicht der Werkbank (#281, #1078 aus dienst.ts): Vorlage, Abweichungen und Reihenfolge der Leiste (#1957) für alle, die
+ * verwalten – nur Navigation, keine Funktion wird abgeschaltet. Die eigene Auswahl je Person (#987) ist mit #1957 entfallen
+ * (Migration 131). Dazu die Merkmale der Ablage (#1032, Werkbank → Nutzung).
  * Schicht 3 – bekommt nur den Kern (Einstellungen).
  */
 import { Fachfehler } from '../grundlagen/fehler';
 import type { Kern } from '../kern';
 import { protokoll } from '../protokoll/protokoll';
 import { t } from '../sprache/sprache';
-import { liesAnsicht, liesEigene, OHNE_EINSTELLUNG, vorlageFuer } from '../../../shared/src/werkbankansicht';
+import { liesAnsicht, OHNE_EINSTELLUNG, vorlageFuer } from '../../../shared/src/werkbankansicht';
 import { liesMerkmale, MERKMALE, MERKMALE_EINSTELLUNG, type Merkmale } from '../../../shared/src/merkmale';
 
 export class WerkbankDienst {
@@ -17,28 +18,22 @@ export class WerkbankDienst {
     return this.kern.einstellungen;
   }
 
-  async werkbankAnsicht(wer: { id: string | null; email: string }) {
+  async werkbankAnsicht() {
     const installation = liesAnsicht(await this.einstellungen?.lies('werkbank_ansicht'));
-    return {
-      installation: installation ?? OHNE_EINSTELLUNG,
-      eingestellt: !!installation,
-      eigene: liesEigene(await this.einstellungen?.lies(`werkbank_ansicht:${wer.id ?? wer.email}`)),
-    };
+    return { installation: installation ?? OHNE_EINSTELLUNG, eingestellt: !!installation };
   }
 
-  async setzeWerkbankAnsicht(wer: { id: string | null; email: string }, body: Record<string, unknown>) {
+  async setzeWerkbankAnsicht(wer: { email: string }, body: Record<string, unknown>) {
     if (!this.einstellungen) throw new Fachfehler(404, t('meldungen.dienst.einstellungen-sind-nicht'));
     if ('installation' in body) {
       const a = liesAnsicht(body.installation);
       if (!a) throw new Fachfehler(422, t('meldungen.dienst.bitte-eine-vorlage-waehlen'));
       await this.einstellungen.schreibe('werkbank_ansicht', a);
-      protokoll.modul('werkbank').info('Werkbank angepasst', { vorlage: a.vorlage, ein: a.ein, aus: a.aus, von: wer.email });
+      protokoll
+        .modul('werkbank')
+        .info('Werkbank angepasst', { vorlage: a.vorlage, ein: a.ein, aus: a.aus, gruppen: a.gruppen, folge: a.folge, von: wer.email });
     }
-    if ('eigene' in body) {
-      const e = liesEigene(body.eigene);
-      await this.einstellungen.schreibe(`werkbank_ansicht:${wer.id ?? wer.email}`, e.ein.length || e.vorlage ? e : null);
-    }
-    return this.werkbankAnsicht(wer);
+    return this.werkbankAnsicht();
   }
 
   /** Merkmale der Ablage (#1032); ohne Einstellung privat. */

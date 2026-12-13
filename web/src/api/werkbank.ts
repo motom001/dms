@@ -9,7 +9,7 @@ import type { Formate } from '../../../shared/src/region';
 import type { Feldbedingung, Sicht, SichtDaten } from '../../../shared/src/sichten';
 import type { Ergebnis, Regelwerk } from '../../../shared/src/rechte';
 import type { PlanOrganisation } from '../../../shared/src/einrichtungsplan';
-import type { EigeneAnsicht, WerkbankAnsicht } from '../../../shared/src/werkbankansicht';
+import type { WerkbankAnsicht } from '../../../shared/src/werkbankansicht';
 import type { BeispielAblageAnlegen, BeispielAblageEntfernen, BeispielAblageStand } from '../../../shared/src/beispielablage';
 import type { Merkmale } from '../../../shared/src/merkmale';
 import type { SichtRechte, SichtRegelwerk, SichtSchritt } from '../../../shared/src/sichtrechte';
@@ -121,7 +121,6 @@ export interface RegionStand {
 export interface WerkbankAnsichtStand {
   installation: WerkbankAnsicht;
   eingestellt: boolean;
-  eigene: EigeneAnsicht;
   /** Eingerichtete Bereiche (nur GET). */ benutzt?: string[];
 }
 export interface BerechtigungEintrag {
@@ -281,8 +280,7 @@ export const werkbankApi = {
   /* Paketverwaltung (#188, #189) */
   // Ansicht der Werkbank (#281)
   werkbankAnsicht: () => anfrage<WerkbankAnsichtStand>('GET', '/api/werkbank/ansicht'),
-  setzeWerkbankAnsicht: (e: { installation?: WerkbankAnsicht; eigene?: EigeneAnsicht }) =>
-    anfrage<WerkbankAnsichtStand>('PUT', '/api/werkbank/ansicht', e),
+  setzeWerkbankAnsicht: (e: { installation: WerkbankAnsicht }) => anfrage<WerkbankAnsichtStand>('PUT', '/api/werkbank/ansicht', e),
   // Beispiel-Ablage (#988).
   beispielAblage: () => anfrage<BeispielAblageStand>('GET', '/api/werkbank/beispielablage'),
   beispielAblageAnlegen: () => anfrage<BeispielAblageAnlegen>('POST', '/api/werkbank/beispielablage'),

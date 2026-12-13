@@ -306,12 +306,12 @@ export function werkbankUebersichtRouten(k: RoutenKontext): Route[] {
 function ansichtRouten(k: RoutenKontext): Route[] {
   const { dienst, konten, x } = k;
   return [
-    // Ansicht der Werkbank (#281): für alle und je Administrator.
+    // Ansicht der Werkbank (#281): für alle, die verwalten (seit #1957 nicht mehr je Person).
     {
       methode: 'GET',
       pfad: '/api/werkbank/ansicht',
       zugang: 'admin',
-      handler: async (a) => {
+      handler: async () => {
         // Was eingerichtet ist, soll nicht unbemerkt aus der Leiste verschwinden.
         const sicher = async (f: () => Promise<boolean> | boolean) => {
           try {
@@ -328,7 +328,7 @@ function ansichtRouten(k: RoutenKontext): Route[] {
         });
         const liste: string[] = [];
         for (const [pfad, f] of benutzt) if (await sicher(f)) liste.push(pfad);
-        return ok({ ...(await dienst.werkbank.werkbankAnsicht(ich(a))), benutzt: liste });
+        return ok({ ...(await dienst.werkbank.werkbankAnsicht()), benutzt: liste });
       },
     },
     {
