@@ -1,5 +1,12 @@
 import { useState } from 'react';
-import { textFehler, zahlFehler, type EinstellungFeld, type FeldVerweis } from '../../../../shared/src/paketeinstellungen';
+import {
+  feldInSprache,
+  optionName,
+  textFehler,
+  zahlFehler,
+  type EinstellungFeld,
+  type FeldVerweis,
+} from '../../../../shared/src/paketeinstellungen';
 import { Mehrfachauswahl } from '../../ablage/Mehrfachauswahl';
 import { DatumEingabe, Etikett, Feld, FeldGruppe, type FeldProps, HakenFeld, Knopf } from '../../bausteine';
 import type { PaketEinstellungenStand } from '../../api/pakete';
@@ -69,7 +76,7 @@ export function VerweisWahl({
 
 /** Ein Feld mit den Bausteinen der Oberfläche; Verweise als Auswahllisten (gespeichert wird die Id). Rahmen: `Feld` (#967). */
 export function Eingabe({
-  f,
+  f: roh,
   wert,
   setze,
   fehler,
@@ -87,6 +94,8 @@ export function Eingabe({
 }) {
   const [geheimNeu, setGeheimNeu] = useState(false);
   const [warGesetzt] = useState(!!wert && typeof wert === 'object');
+  // Texte in der Sprache der Oberfläche (#1815): Name, Hilfe, Meldung, Vorschläge; Optionen über optionName.
+  const f = feldInSprache(roh);
   // Muster A6: Pflicht ist der Normalfall und bleibt unmarkiert; ohne `pflicht` im Manifest steht „(optional)“ hinter
   // der Beschriftung (nicht beim Haken – der ist immer an oder aus). Der Rahmen setzt Hinweis, Fehler und aria.
   const name = f.name;
@@ -117,7 +126,7 @@ export function Eingabe({
               checked={l.includes(o)}
               onChange={(e) => setze(e.target.checked ? [...l, o] : l.filter((x) => x !== o))}
             />
-            <span>{o}</span>
+            <span>{optionName(f, o)}</span>
           </label>
         ))}
       </FeldGruppe>
@@ -240,7 +249,7 @@ function Steuerelement({
     case 'datum':
       return <Feld {...rahmen}>{(v) => <DatumEingabe {...v} wert={String(wert ?? '')} setze={(w) => setze(w || null)} />}</Feld>;
     case 'auswahl':
-      return liste((f.optionen ?? []).map((o) => ({ id: o, name: o })));
+      return liste((f.optionen ?? []).map((o) => ({ id: o, name: optionName(f, o) })));
     case 'geheim':
       return <GeheimEingabe wert={wert} setze={setze} rahmen={rahmen} geheim={geheim} />;
     case 'feld':

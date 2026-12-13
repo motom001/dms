@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import {
   abschnittsfelder,
+  beschreibungInSprache,
   EINTRAG_ID,
   istKernFeld,
   listen,
@@ -269,12 +270,14 @@ function Aktionen({ id, b, laeuft, laeufer }: { id: string; b: Einstellungsbesch
     return { art: r.ok ? 'gut' : 'schlecht', text: r.text };
   }
   if (!b.aktionen.length) return null;
+  // Namen und Hilfe in der Sprache der Oberfläche (#1815).
+  const aktionen = beschreibungInSprache(b).aktionen;
   return (
     <section className="blatt">
       <h2 className="h3">{t('werkbank.paketeinstellungen.aktionen')}</h2>
       {!laeufer && <p className="leise klein">{t('werkbank.paketeinstellungen.pakete-mit-code-laufen')}</p>}
       <div className="knoepfe">
-        {b.aktionen.map((a) => (
+        {aktionen.map((a) => (
           <Knopf key={a.schluessel} gesperrt={laeuft} title={a.hilfe} onClick={() => aktion(a)}>
             {a.name}
           </Knopf>
