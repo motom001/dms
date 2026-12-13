@@ -15,7 +15,7 @@ import { delimiter, join } from 'node:path';
 import { createInterface } from 'node:readline';
 import { fileURLToPath } from 'node:url';
 import { neuerEinmalLink } from './einmal';
-import { sende, type Befehl } from './kanal';
+import { kanalZu, sende, type Befehl } from './kanal';
 import { liesEinstellungen, merkePort, orteAus, schuetzeDatenordner, type PcOrte } from './orte';
 import { adresse, beende as beendePostgres, starte as startePostgres, freierPort, portFrei } from './postgres';
 import { BEENDEN_NACHRICHT } from '../prozesse/beenden';
@@ -181,6 +181,13 @@ function befehl(b: Befehl) {
 createInterface({ input: process.stdin }).on('line', (z) => befehl(z.trim() as Befehl));
 // Endet das Taskleisten-Programm (auch hart), endet die Standardeingabe: dann geordnet beenden.
 process.stdin.on('end', () => void beenden());
+process.stdin.on('error', () => void beenden());
+// Hart beendetes Taskleisten-Programm: Schreiben scheitert (EPIPE) – nicht abstürzen, sondern Ablago und PostgreSQL
+// geordnet beenden (sonst liefe PostgreSQL ohne Starter weiter).
+process.stdout.on('error', () => {
+  kanalZu();
+  void beenden();
+});
 process.on('SIGINT', () => void beenden());
 process.on('SIGBREAK', () => void beenden());
 

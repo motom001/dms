@@ -13,6 +13,17 @@ export type Nachricht =
 
 export type Befehl = 'oeffnen' | 'sichern' | 'beenden';
 
+/** Ist das Taskleisten-Programm weg (Rohr zu), schreibt der Starter nichts mehr dorthin – er beendet sich ja gerade. */
+let offen = true;
+export function kanalZu(): void {
+  offen = false;
+}
+
 export function sende(n: Nachricht, schreibe: (z: string) => void = (z) => process.stdout.write(z)): void {
-  schreibe(`${JSON.stringify(n)}\n`);
+  if (!offen) return;
+  try {
+    schreibe(`${JSON.stringify(n)}\n`);
+  } catch {
+    offen = false;
+  }
 }
