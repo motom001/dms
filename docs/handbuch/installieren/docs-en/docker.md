@@ -18,7 +18,7 @@ docker compose up -d
 docker compose logs app | grep -A1 Einrichtungscode
 ```
 
-Then open `http://<server>:8080`. The wizard asks for the setup code from the log and for the database: server `db`, port `5432`, database and user `dms`, password from `.env`.
+Then open `http://<server>:8080`. The wizard asks for the database, and from outside the home network also for the setup code from the log. The database: server `db`, port `5432`, database and user `dms`, password from `.env`.
 
 --8<-- "assistent-weiter.md"
 

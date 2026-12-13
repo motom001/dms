@@ -109,7 +109,7 @@ Inside Ablago, **Hilfe** (help) in the menu under your own name leads there. Wha
 The images under `ghcr.io/motom001` are public – you do not need to sign in to the registry.
 
 1. Create the template [`deploy/komplett/docker-compose.yml`](deploy/komplett/docker-compose.yml) as a Compose project: **one container** with Ablago and the database, no password. It creates the folders `files`, `geheim`, `sicherung` and `postgres` next to it; enter your own paths there if you like.
-2. Start it and open `http://<NAS>:8080`. A wizard guides you through the setup: setup code (shown in the container log and in `geheim/EINRICHTUNGSCODE`), then **set up new** or **restore from a backup**, name of your filing system, your account, key and emergency sheet.
+2. Start it and open `http://<NAS>:8080`. A wizard guides you through the setup: setup code only from outside the home network (shown in the container log and in `geheim/EINRICHTUNGSCODE`), then **set up new** or **restore from a backup**, name of your filing system, your account, key and emergency sheet.
 
 For advanced users there are **two containers** (Ablago and `postgres:18` separately): template [`deploy/nas/docker-compose.yml`](deploy/nas/docker-compose.yml) with a `.env` next to it containing `DB_PASSWORD=<long random password>`. How the two differ: [One or two containers?](https://help.ablago.app/installieren/aktuell/en/#ein-oder-zwei-container)
 

@@ -47,7 +47,7 @@ docker/dms/sicherung
 ## 4. Einrichten
 
 1. Im Browser `http://<NAS>:8080` öffnen, z. B. `http://192.168.1.20:8080`.
-2. Der Assistent fragt nach dem **Einrichtungscode**. Er steht im **Container Manager → Container → `dms-app-1` → Protokoll** (eine auffällige Zeile *Einrichtungscode für Ablago*). Er steht auch in der Datei `docker/dms/geheim/EINRICHTUNGSCODE`, die du in der File Station öffnen kannst.
+2. Aus dem Heimnetz geht die Einrichtung ohne Code. Nur wenn du Ablago von außerhalb aufrufst, fragt der Assistent nach dem **Einrichtungscode**. Er steht im **Container Manager → Container → `dms-app-1` → Protokoll** (eine auffällige Zeile *Einrichtungscode für Ablago*). Er steht auch in der Datei `docker/dms/geheim/EINRICHTUNGSCODE`, die du in der File Station öffnen kannst.
 3. Die Datenbank fragt der Assistent nicht ab, sie ist schon angebunden.
 
 --8<-- "assistent-weiter.md"

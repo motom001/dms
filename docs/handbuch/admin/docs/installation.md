@@ -29,7 +29,7 @@ Der erste Schritt fragt, in welcher Sprache Ablago mit dir spricht: **Deutsch** 
 
 ![Einrichtungscode](bilder/einrichtung-code.png)
 
-Damit niemand sonst im Netz Ablago einrichtet, fragt es zuerst nach einem Code wie `K7PX-3MNA-Q9TR`. Er steht an zwei Stellen:
+Richtest du Ablago **aus dem Heimnetz** ein, also vom Rechner oder Handy zu Hause, überspringt der Assistent diesen Schritt. Nur wer Ablago **von außerhalb** aufruft, etwa über eine Port-Freigabe oder einen Reverse-Proxy, wird nach einem Code wie `K7PX-3MNA-Q9TR` gefragt. So kann kein Fremder aus dem Internet die Einrichtung übernehmen. Der Code steht an zwei Stellen:
 
 - im **Protokoll des Containers** – in der Docker-Oberfläche des NAS den Container `app` des Projekts öffnen und das Protokoll ansehen (bei UGREEN *Docker → Container → dms-app → Protokoll*, bei Synology *Container Manager → Container → Details → Protokoll*) oder `docker compose logs app` (bei [dms-komplett](https://help.ablago.app/installieren/aktuell/komplett/): `docker compose logs dms`). Gesucht ist die Zeile `Einrichtungscode für Ablago: XXXX-XXXX-XXXX`;
 - in der Datei **`EINRICHTUNGSCODE`** im Ordner `geheim` (in der Vorlage `/volume1/docker/dms/geheim`).
@@ -37,6 +37,8 @@ Damit niemand sonst im Netz Ablago einrichtet, fragt es zuerst nach einem Code w
 Wo genau das bei deinem Gerät ist, zeigt die Anleitung deiner Plattform unter [Wie komme ich an ein DMS?](https://help.ablago.app/installieren/aktuell/) – für Synology, UGREEN, QNAP, Unraid, TrueNAS, umbrelOS, ZimaOS, CasaOS und andere.
 
 Nach „Jetzt einrichten“ ist der Code wertlos; Ablago löscht die Datei. Nach zehn falschen Versuchen sperrt es die Eingabe für zehn Minuten.
+
+Was als Heimnetz zählt, prüft Ablago wie beim [Notfallzugang](anmeldeschutz.md): private Adressen, hinter einem Reverse-Proxy nur mit passendem `TRUST_PROXY`. Teilst du dein Netz mit Menschen, denen du die Einrichtung nicht überlassen willst (etwa in einer WG oder einem Wohnheim), verlangt `DMS_EINRICHTUNGSCODE=immer` den Code auch im Heimnetz.
 
 ### Datenbank
 
@@ -241,7 +243,7 @@ Diese Einstellungen sind Umgebungsvariablen im Compose-Projekt:
 | --- | --- |
 | `DATABASE_URL` | Nur noch für den Umstieg: wird beim ersten Start in die [Datenbank-Anbindung](#datenbank-anbindung) übernommen und danach ignoriert |
 | `DMS_DB_PASSWORT`, `DMS_DB_HOST`, `DMS_DB_PORT` | Statt `DATABASE_URL`: Passwort (sowie Server, Standard `db`, und Port, Standard `5432`) der Standard-Anbindung; ebenfalls nur für den ersten Start |
-| `DMS_EINRICHTUNGSCODE` | `aus`: Einrichtungsassistent ohne Code – für App-Stores, in denen das Container-Protokoll nicht ohne Kommandozeile lesbar ist. Bis die erste Person angelegt ist, kann dann jeder im Heimnetz die Einrichtung übernehmen. Von außerhalb privater Netze (auch über einen Reverse-Proxy, siehe `TRUST_PROXY`) lehnt Ablago die Einrichtung ohne Code ab; das Startprotokoll sagt „ohne Einrichtungscode – nur aus dem Heimnetz“ |
+| `DMS_EINRICHTUNGSCODE` | Leer (Vorgabe): Aus dem Heimnetz geht die Einrichtung ohne Code, von außerhalb nur mit [Einrichtungscode](#einrichtungscode). `immer`: Code auch im Heimnetz, etwa in einem geteilten Netz. `aus`: Einrichtungsassistent ohne Code – für App-Stores, in denen das Container-Protokoll nicht ohne Kommandozeile lesbar ist. Bis die erste Person angelegt ist, kann dann jeder im Heimnetz die Einrichtung übernehmen. Von außerhalb privater Netze (auch über einen Reverse-Proxy, siehe `TRUST_PROXY`) lehnt Ablago die Einrichtung ohne Code ab; das Startprotokoll sagt „ohne Einrichtungscode – nur aus dem Heimnetz“ |
 | `TRUST_PROXY` | Wem Ablago die Angaben eines Reverse-Proxys glaubt. Nicht gesetzt oder `auto`: dem eigenen Rechner und privaten Netzen – passt fast immer. `false` (ebenso `0`, `no`, `off`, `nein`): niemandem, `true`: allen, oder eine Liste wie `172.18.0.0/16`. Deckt ein Netz das Gateway des Docker-Netzes ab, glaubt Ablago auch Anfragen, die nur über das Gateway kommen – trage dann nur die Adresse deines Proxys ein, z. B. `172.17.0.1`; die Werkbank weist darauf hin. Ein ungültiger Wert gilt als `false`, mit einer Meldung im Protokoll. Siehe [Hinter einem Reverse-Proxy](#hinter-einem-reverse-proxy) |
 | `DMS_EINBETTEN` | Seiten, die Ablago einbetten dürfen (z. B. ein Dashboard), etwa `https://ha.example.org http://nas.home.arpa:8123`. Nicht gesetzt: nur Ablago selbst. Siehe [Sicherheits-Header](#sicherheits-header) |
 | `LOG_LEVEL` | Grundstufe des Protokolls: `debug`, `info` (Standard), `warn`, `error`. `debug` gilt ab der ersten Zeile des Starts und endet nach 24 Stunden von selbst (siehe [Debug-Modus](fehlersuche.md#debug-modus)) |

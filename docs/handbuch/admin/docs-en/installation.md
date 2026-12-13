@@ -29,7 +29,7 @@ The first step asks in which language Ablago talks to you: **Deutsch** or **Engl
 
 ![Setup code](bilder/einrichtung-code.png)
 
-So that nobody else in the network sets up Ablago, it first asks for a code like `K7PX-3MNA-Q9TR`. It is in two places:
+If you set up Ablago **from your home network**, i.e. from a computer or phone at home, the assistant skips this step. Only when you open Ablago **from outside**, for example through a port forwarding or a reverse proxy, does it ask for a code like `K7PX-3MNA-Q9TR`. That way no stranger from the internet can take over setup. The code is in two places:
 
 - in the **container's log** – in the NAS's Docker interface, open the project's container `app` and look at the log (on UGREEN *Docker → Container → dms-app → Log*, on Synology *Container Manager → Container → Details → Log*) or `docker compose logs app` (with [dms-komplett](https://help.ablago.app/installieren/aktuell/en/komplett/): `docker compose logs dms`). You are looking for the line `Einrichtungscode für Ablago: XXXX-XXXX-XXXX`;
 - in the file **`EINRICHTUNGSCODE`** in the folder `geheim` (in the template `/volume1/docker/dms/geheim`).
@@ -37,6 +37,8 @@ So that nobody else in the network sets up Ablago, it first asks for a code like
 Where exactly that is on your device is shown by the guide for your platform under [How do I get a DMS?](https://help.ablago.app/installieren/aktuell/en/) – for Synology, UGREEN, QNAP, Unraid, TrueNAS, umbrelOS, ZimaOS, CasaOS and others.
 
 After "Set up now" the code is worthless; Ablago deletes the file. After ten wrong attempts it blocks input for ten minutes.
+
+What counts as home network is checked as for [emergency access](anmeldeschutz.md): private addresses, behind a reverse proxy only with a matching `TRUST_PROXY`. If you share your network with people you don't want to leave setup to (for example in a shared flat or a dorm), `DMS_EINRICHTUNGSCODE=immer` requires the code in the home network too.
 
 ### Database {#datenbank}
 
@@ -241,7 +243,7 @@ These settings are environment variables in the Compose project:
 | --- | --- |
 | `DATABASE_URL` | Only for switching over: taken over into the [database connection](#datenbank-anbindung) at the first start and ignored afterwards |
 | `DMS_DB_PASSWORT`, `DMS_DB_HOST`, `DMS_DB_PORT` | Instead of `DATABASE_URL`: password (and server, default `db`, and port, default `5432`) of the standard connection; likewise only for the first start |
-| `DMS_EINRICHTUNGSCODE` | `aus`: setup assistant without a code – for app stores in which the container log can't be read without a command line. Until whoever administers Ablago is created, anyone in the home network can then take over setup. From outside private networks (also via a reverse proxy, see `TRUST_PROXY`) Ablago refuses setup without a code; the start log says "ohne Einrichtungscode – nur aus dem Heimnetz" (without setup code – home network only) |
+| `DMS_EINRICHTUNGSCODE` | Empty (default): from the home network setup works without a code, from outside only with the [setup code](#einrichtungscode). `immer`: code in the home network too, for example in a shared network. `aus`: setup assistant without a code – for app stores in which the container log can't be read without a command line. Until whoever administers Ablago is created, anyone in the home network can then take over setup. From outside private networks (also via a reverse proxy, see `TRUST_PROXY`) Ablago refuses setup without a code; the start log says "ohne Einrichtungscode – nur aus dem Heimnetz" (without setup code – home network only) |
 | `TRUST_PROXY` | Whom Ablago believes a reverse proxy's information from. Not set or `auto`: your own computer and private networks – fits almost always. `false` (also `0`, `no`, `off`, `nein`): nobody, `true`: everyone, or a list like `172.18.0.0/16`. If a network covers the gateway of the Docker network, Ablago also believes requests that merely come through the gateway – then enter only your proxy's address, e.g. `172.17.0.1`; the Workbench points this out. An invalid value counts as `false`, with a message in the log. See [Behind a reverse proxy](#hinter-einem-reverse-proxy) |
 | `DMS_EINBETTEN` | Pages that may embed Ablago (e.g. a dashboard), such as `https://ha.example.org http://nas.home.arpa:8123`. Not set: only Ablago itself. See [Security headers](#sicherheits-header) |
 | `LOG_LEVEL` | Base level of the log: `debug`, `info` (default), `warn`, `error`. `debug` applies from the first line of the start and ends by itself after 24 hours (see [Debug mode](fehlersuche.md#debug-modus)) |

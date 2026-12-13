@@ -74,7 +74,7 @@
   "anbindung.in-betrieb": "in Betrieb",
   "anbindung.aktuell-verbunden": "Aktuell verbunden: {span} {wert}",
   "anbindung.diese-datenbank-ist-leer": "Diese Datenbank ist leer.",
-  "anbindung.nach-dem-neustart-beginnt": "{b} Nach dem Neustart beginnt dort die Einrichtung von vorn (mit Einrichtungscode); die bisherigen Daten bleiben in der alten Datenbank.",
+  "anbindung.nach-dem-neustart-beginnt": "{b} Nach dem Neustart beginnt dort die Einrichtung von vorn (von außerhalb des Heimnetzes mit Einrichtungscode); die bisherigen Daten bleiben in der alten Datenbank.",
   "anbindung.pruefe": "Prüfe …",
   "anbindung.verbindung-pruefen": "Verbindung prüfen",
   "anbindung.gespeichert-die-neue-anbindung": "Gespeichert. Die neue Anbindung gilt nach dem Neustart.",

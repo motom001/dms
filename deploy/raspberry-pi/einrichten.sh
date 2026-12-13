@@ -201,7 +201,7 @@ printf '    http://%s.local:%s\n' "$name" "$PORT"
 [ -n "$ip" ] && printf '    oder http://%s:%s\n' "$ip" "$PORT"
 if printf '%s' "$status" | grep -q '"einrichtungNoetig":true'; then
   code=$("${DOCKER[@]}" compose exec -T app cat /data/geheim/EINRICHTUNGSCODE 2>/dev/null || true)
-  printf '\nDer Assistent fragt zuerst nach dem Einrichtungscode:\n\n    %s\n' "${code:-(steht gleich im Protokoll: ${DOCKER[*]} compose logs app | grep -A1 Einrichtungscode)}"
+  printf '\nEinrichtungscode (nur nötig, wenn du von außerhalb des Heimnetzes einrichtest):\n\n    %s\n' "${code:-(steht gleich im Protokoll: ${DOCKER[*]} compose logs app | grep -A1 Einrichtungscode)}"
 else
   printf '\nAblago ist schon eingerichtet – melde dich einfach an.\n'
 fi

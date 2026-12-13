@@ -281,14 +281,14 @@ Fertig! Öffne auf deinem PC, Tablet oder Handy im Browser:
     http://dms.local:8080
     oder http://192.168.178.42:8080
 
-Der Assistent fragt zuerst nach dem Einrichtungscode:
+Einrichtungscode (nur nötig, wenn du von außerhalb des Heimnetzes einrichtest):
 
     K7QM-2XPA-9R4T
 
 Deine Daten liegen in /home/lena/dms (Datenbank, Dokumente, Schlüssel, Sicherungen).
 ```
 
-Lass das Fenster offen, du brauchst den **Einrichtungscode** gleich. Das Skript kannst du **jederzeit noch einmal** starten: Es lässt deine Daten, die Vorlage und das Passwort, wie sie sind, und zeigt Adresse und Code erneut.
+Lass das Fenster offen. Den **Einrichtungscode** brauchst du nur, wenn du Ablago von außerhalb des Heimnetzes einrichtest. Das Skript kannst du **jederzeit noch einmal** starten: Es lässt deine Daten, die Vorlage und das Passwort, wie sie sind, und zeigt Adresse und Code erneut.
 
 **Wenn es nicht klappt** – das Skript sagt mit „Abbruch:“, was fehlt:
 
@@ -329,7 +329,7 @@ Lass das Fenster offen, du brauchst den **Einrichtungscode** gleich. Das Skript 
 ## 6. Im Browser einrichten { #im-browser-einrichten }
 
 1. **Öffnen:** Gib auf deinem PC im Browser die Adresse aus dem Skript ein, also `http://dms.local:8080` (oder `http://192.168.178.42:8080` mit deiner IP-Adresse). Nach einem frischen Start kann es eine Minute dauern, bis die Seite kommt.
-2. **Einrichtungscode:** Der Assistent fragt als Erstes nach dem Code, den das Skript angezeigt hat. Er sorgt dafür, dass niemand anderes im Heimnetz dein Ablago vor dir einrichtet. Nach einer Datenbank fragt der Assistent **nicht** – die hat das Skript schon eingetragen.
+2. **Einrichtungscode:** Richtest du Ablago von zu Hause ein, überspringt der Assistent diesen Schritt. Nur von außerhalb des Heimnetzes fragt er nach dem Code, den das Skript angezeigt hat. So kann niemand aus dem Internet dein Ablago vor dir einrichten. Nach einer Datenbank fragt der Assistent **nicht** – die hat das Skript schon eingetragen.
 
     ![Einrichtungscode](bilder/einrichtung-code.png)
 

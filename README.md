@@ -102,7 +102,7 @@ In Ablago führt **Hilfe** im Menü unter dem eigenen Namen dorthin. Was in welc
 Die Images unter `ghcr.io/motom001` sind öffentlich – eine Anmeldung bei der Registry ist nicht nötig.
 
 1. Die Vorlage [`deploy/komplett/docker-compose.yml`](deploy/komplett/docker-compose.yml) als Compose-Projekt anlegen: **ein Container** mit Ablago und Datenbank, ohne Passwort. Die Ordner `files`, `geheim`, `sicherung` und `postgres` legt sie neben sich an; eigene Pfade trägst du dort ein.
-2. Starten und `http://<NAS>:8080` aufrufen. Ein Assistent führt durch die Einrichtung: Einrichtungscode (steht im Protokoll des Containers und in `geheim/EINRICHTUNGSCODE`), dann **Neu einrichten** oder **Aus einer Sicherung wiederherstellen**, Name deiner Ablage, dein Konto, Schlüssel und Notfallblatt.
+2. Starten und `http://<NAS>:8080` aufrufen. Ein Assistent führt durch die Einrichtung: Einrichtungscode nur von außerhalb des Heimnetzes (steht im Protokoll des Containers und in `geheim/EINRICHTUNGSCODE`), dann **Neu einrichten** oder **Aus einer Sicherung wiederherstellen**, Name deiner Ablage, dein Konto, Schlüssel und Notfallblatt.
 
 Für Fortgeschrittene gibt es **zwei Container** (Ablago und `postgres:18` getrennt): Vorlage [`deploy/nas/docker-compose.yml`](deploy/nas/docker-compose.yml) mit einer `.env` daneben, die `DB_PASSWORD=<langes zufälliges Passwort>` enthält. Was beide Wege unterscheidet: [Ein oder zwei Container?](https://help.ablago.app/installieren/aktuell/#ein-oder-zwei-container)
 

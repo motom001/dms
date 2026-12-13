@@ -74,7 +74,7 @@
   "anbindung.in-betrieb": "in operation",
   "anbindung.aktuell-verbunden": "Currently connected: {span} {wert}",
   "anbindung.diese-datenbank-ist-leer": "This database is empty.",
-  "anbindung.nach-dem-neustart-beginnt": "{b} After the restart, setup begins there from scratch (with setup code); the previous data stays in the old database.",
+  "anbindung.nach-dem-neustart-beginnt": "{b} After the restart, setup begins there from scratch (with setup code from outside the home network); the previous data stays in the old database.",
   "anbindung.pruefe": "Checking …",
   "anbindung.verbindung-pruefen": "Check connection",
   "anbindung.gespeichert-die-neue-anbindung": "Saved. The new connection applies after the restart.",

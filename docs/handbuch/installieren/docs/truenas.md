@@ -15,7 +15,7 @@ Die beiden Wege unterscheiden sich in einigen Punkten:
 | Adresse | `http://<TrueNAS>:30607` (Port änderbar) | `http://<TrueNAS>:8080` |
 | Ordner bzw. Datensätze | `files`, `keys`, `backups`, `postgres_data` | `files`, `geheim`, `sicherung`, `postgres` |
 | Datenbank | PostgreSQL 18 | PostgreSQL 18 (bis Ablago 0.305: 17) |
-| Einrichtungscode | keiner – die Einrichtung geht nur aus dem Heimnetz | ja, im Protokoll und in `geheim/EINRICHTUNGSCODE` |
+| Einrichtungscode | keiner – die Einrichtung geht nur aus dem Heimnetz | nur von außerhalb des Heimnetzes, im Protokoll und in `geheim/EINRICHTUNGSCODE` |
 | Benutzer der Dateien | 568:568 (*apps*) | der Besitzer der Ordner |
 | Updates | **Apps → Ablago → Update** | *Pull Images* und neu starten |
 
@@ -73,7 +73,7 @@ Dann im Browser `http://<TrueNAS>:30607` öffnen. Die Datenbank fragt der Assist
 ### 3. Einrichten
 
 1. Im Browser `http://<TrueNAS>:8080` öffnen.
-2. Den **Einrichtungscode** zeigt **Apps → `dms` → Workloads → `app` → Logs**. Er steht auch in `/mnt/tank/apps/dms/geheim/EINRICHTUNGSCODE`.
+2. Den **Einrichtungscode** zeigt **Apps → `dms` → Workloads → `app` → Logs**. Er steht auch in `/mnt/tank/apps/dms/geheim/EINRICHTUNGSCODE`. Aus dem Heimnetz fragt der Assistent nicht danach, nur von außerhalb.
 3. Die Datenbank fragt der Assistent nicht ab, sie ist schon angebunden.
 
 --8<-- "assistent-weiter.md"
