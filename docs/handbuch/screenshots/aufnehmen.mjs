@@ -1352,18 +1352,6 @@ async function main() {
   await bild(s, 'mit-verknuepften-loeschen');
   await loeschBaum.getByRole('button', { name: w('Schließen') }).click();
 
-  // Wiederfinden (#938, #1916): Kundennummer und Vertragsnummer „Zum Wiederfinden nutzen“ – so erkennt Ablago im
-  // Beispielbrief die Stadtwerke als Absender und den Stromvertrag Haus. Nach den Bildern zur Post wieder wie vorher.
-  const wiederfindenVorher = [];
-  for (const [id, key] of [
-    [partner.id, 'kundennummer'],
-    [vertrag.id, 'vertragsnummer'],
-  ]) {
-    const t = (await api('GET', '/api/typen')).find((x) => x.id === id);
-    wiederfindenVorher.push(t);
-    await api('PUT', `/api/typen/${t.id}`, { ...t, felder: t.felder.map((f) => (f.key === key ? { ...f, wiederfinden: true } : f)) });
-  }
-
   // Post (#192, #934, #1217): neuer Brief in „Neue Post“ öffnet die Seite „Dokument übernehmen“ – Dokument in der Mitte,
   // rechts „Wohin gehört das?“ mit „Neue Mappe“, dem Mappentyp Vertrag und der Mappe darunter.
   const brief = await briefAnlegen();
@@ -1578,14 +1566,6 @@ async function main() {
   await s.getByRole('menu').waitFor();
   await bild(s, 'neu-knopf');
   await s.keyboard.press('Escape');
-  // Wiederfinden (#1916) wieder wie vorher, damit die folgenden Bilder der Mappentypen gleich bleiben.
-  for (const vorher of wiederfindenVorher) {
-    const t = (await api('GET', '/api/typen')).find((x) => x.id === vorher.id);
-    await api('PUT', `/api/typen/${t.id}`, {
-      ...t,
-      felder: t.felder.map((f) => ({ ...f, wiederfinden: vorher.felder.find((g) => g.key === f.key)?.wiederfinden })),
-    });
-  }
 
   // Papierkorb in der Ablage (#43)
   await geheZu(s, '/ablage/papierkorb');

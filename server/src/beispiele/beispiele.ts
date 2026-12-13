@@ -81,7 +81,7 @@ const partnerTyp = (id: BeispielIds) => ({
   felder: [
     feld('name', 'Name', 'text', { pflicht: true, eindeutig: true, maxLen: 120 }),
     feld('art', 'Art', 'auswahl', { optionen: ['Unternehmen', 'Behörde', 'Privatperson'], standard: 'Unternehmen' }),
-    feld('kundennummer', 'Kundennummer', 'text', { hilfe: 'Deine Nummer beim Vertragspartner', maxLen: 40 }),
+    feld('kundennummer', 'Kundennummer', 'text', { hilfe: 'Deine Nummer beim Vertragspartner', maxLen: 40, wiederfinden: true }),
   ],
 });
 
@@ -109,7 +109,7 @@ const vertragTyp = (id: BeispielIds, verbleib: Feld[]) => ({
   felder: [
     feld('bezeichnung', 'Bezeichnung', 'text', { pflicht: true, hilfe: 'z. B. Stromvertrag Haus', maxLen: 120 }),
     feld('vertragspartner', 'Vertragspartner', 'referenz', { pflicht: true, zielTypen: [id.partner], verweisart: 'zugehoerigkeit' }),
-    feld('vertragsnummer', 'Vertragsnummer', 'text', { eindeutig: true, maxLen: 60 }),
+    feld('vertragsnummer', 'Vertragsnummer', 'text', { eindeutig: true, maxLen: 60, wiederfinden: true }),
     feld('beginn', 'Vertragsbeginn', 'datum'),
     feld('kuendigung_bis', 'Kündigung bis', 'datum', {
       hilfe: 'Letzter Tag, an dem die Kündigung eingehen muss',
