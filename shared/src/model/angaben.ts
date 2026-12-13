@@ -147,8 +147,11 @@ export interface AuswahlReihenfolge {
  * deren Feld `zielFeld` zum Jahr des Datumsfelds `datumFeld` dieser Mappe passt – gibt es keine, „… anlegen“.
  */
 export interface AusDatum {
-  /** Datumsfeld dieser Mappe. */
-  datumFeld: string;
+  /**
+   * Datumsfeld dieser Mappe – oder mehrere (#1730): Es zählt das erste gefüllte, z. B. `[bezahlt_am, datum]`
+   * (steuerlich „Bezahlt am“, solange das leer ist, das Rechnungsdatum).
+   */
+  datumFeld: string | string[];
   /** Feld des Zieltyps mit dem Jahr (Text oder Zahl, z. B. „jahr“) oder ein Datumsfeld (gleiches Jahr). */
   zielFeld: string;
 }

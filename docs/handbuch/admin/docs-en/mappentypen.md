@@ -360,9 +360,10 @@ Some links follow from a date: a bank statement from July 2012 belongs to *Tax y
 
 - **Exactly one fitting folder:** Ablago enters it as a **Suggestion** – with "from “To”: year 2012" and **Take back** like other suggestions.
 - **No fitting folder:** Ablago offers "Create “Tax year” with these details". It is only created after the click and the confirmation; then the new folder is in the field. If several fit, Ablago suggests none.
-- **When:** when creating from post (*Fill in from document*, also on the *Take over document* page) and whenever the date changes – as long as the link field is empty or still shows the suggestion. Anything you chose by hand stays.
+- **When:** when creating from post (*Fill in from document*, also on the *Take over document* page) and whenever the date changes – as long as the link field is empty, still shows the suggestion or holds exactly the folder that follows from the previous date (Ablago's own suggestion, even after saving). The new value then appears as a suggestion with **Take back**. Anything else you chose by hand stays.
+- **Several date fields:** Under **If it is empty, then from** you choose further date fields; the first filled one counts. For an invoice, for example, *Paid on*, otherwise *Invoice date*: when filing, *Paid on* is usually empty, so the tax year follows from the invoice date. If you enter *Paid on* later and it falls in a different year, Ablago suggests the new tax year. Entering a later field changes nothing as long as an earlier one is filled.
 - **Only what you may read**, and "create" only for people who may create folders of the target type. Saving never fills anything by itself, not via the [API](api.md) either.
-- In [packages](pakete.md) the property is called `ausDatum: { datumFeld: ende, zielFeld: jahr }`.
+- In [packages](pakete.md) the property is called `ausDatum: { datumFeld: ende, zielFeld: jahr }`, with several date fields `ausDatum: { datumFeld: [bezahlt_am, datum], zielFeld: jahr }` (at most five).
 
 #### Order of the choice { #reihenfolge-der-auswahl }
 

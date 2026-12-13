@@ -3,7 +3,7 @@ import { registerName } from '../../../../shared/src/beschriftung';
 import type { AnsichtsRegister } from '../../../../shared/src/mappenansicht';
 import type { Wert } from '../../../../shared/src/model';
 import { ersteId } from '../../../../shared/src/folgtaus';
-import { ausRoh, werteAusRoh, zuRoh, type Roh } from '../../werte';
+import { ausRoh, werteAusRoh, zuRoh, type Roh, type RohWerte } from '../../werte';
 import { Reiter, ReiterFlaeche, Speicherleiste, type Entwurf } from '../../bausteine';
 import { geheZu, loeseWache } from '../../ort';
 import { t } from '../../sprache';
@@ -316,7 +316,7 @@ function vorschlagenIn(
     geschuetzt: Kern['geschuetzt'];
     nurLesen: boolean;
     vorschlaege: Kern['vorschlaege'];
-    leiteAb: (k: string, v: Roh) => Promise<void>;
+    leiteAb: (k: string, v: Roh, mit?: RohWerte) => Promise<void>;
   },
   werte: Array<{ key: string; wert: Wert }>,
   fundstelle: string,
@@ -344,8 +344,12 @@ function vorschlagenIn(
   if (r) z.setAktiv(r.key);
   z.oeffneAbschnitte(keys);
   // Aus Datum ableiten (#1678): ein markiertes Datum wie eine Eingabe – nicht, wenn das Verweisfeld selbst mit markiert ist.
-  for (const { f, wert } of felder)
-    if (f.typ === 'datum' && !felder.some((x) => x.f.ausDatum?.datumFeld === f.key)) void a.leiteAb(f.key, zuRoh(f, wert));
+  // Mehrere markierte Daten (#1730, z. B. „Bezahlt am“ und „Datum“): einmal, mit allen zugleich gesetzten Werten.
+  const datum = felder.find(({ f }) => f.typ === 'datum');
+  if (datum) {
+    const mit = Object.fromEntries(felder.map(({ f, wert }) => [f.key, zuRoh(f, wert)]));
+    void a.leiteAb(datum.f.key, mit[datum.f.key], mit);
+  }
   return () => {
     z.setRoh((x) => ({ ...x, ...vorherRoh }));
     z.setVorschlaege((v) => {

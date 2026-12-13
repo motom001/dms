@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { SCHWELLE_STANDARD, erkennbarImText } from '../../shared/src/klassifizierung';
 import type { Register } from '../../shared/src/model';
-import { jahrPasst } from '../../shared/src/ausdatum';
+import { bereinigeAusDatum, datumFelderVon, erstesDatum, jahrPasst } from '../../shared/src/ausdatum';
 import { TYP_FUND_ZEICHEN } from '../../shared/src/erkennung';
 import { speicherDateien } from '../src/dateien/dateispeicher';
 import { Dienst } from '../src/dienst/dienst';
@@ -179,6 +179,121 @@ describe('Verweisfeld aus einem Datum ableiten (#1648)', () => {
     await x.d.kern.repo.aendereMappe(j2026.id, { ...roh!.werte, jahr: 2026 }, [], null);
     assert.equal((await f('2026-05-20')).felder.steuerjahr.wert, j2026.id);
     assert.ok(jahrPasst({ typ: 'text' }, 2026, '2026') && !jahrPasst({ typ: 'text' }, 2025, '2026'));
+  });
+});
+
+describe('Mehrere Datumsfelder, das erste gefüllte zählt (#1730)', () => {
+  /** Rechnung: steuerlich „Bezahlt am“, solange das leer ist, das Rechnungsdatum. */
+  async function mitRechnung() {
+    const x = await aufbau();
+    const typ = await x.d.mappentypen.legeTypAn({
+      name: 'Beleg',
+      felder: [
+        { key: 'datum', label: 'Rechnungsdatum', typ: 'datum', erkennung: { art: 'datum' } },
+        { key: 'bezahlt_am', label: 'Bezahlt am', typ: 'datum' },
+        {
+          key: 'steuerjahr',
+          label: 'Steuerjahr',
+          typ: 'referenz',
+          zielTyp: x.steuerjahr.id,
+          ausDatum: { datumFeld: ['bezahlt_am', 'datum'], zielFeld: 'jahr' },
+        },
+      ],
+      register: [{ ...FELDER, felder: ['datum', 'bezahlt_am', 'steuerjahr'] }, DOKS],
+    });
+    return { ...x, beleg: typ };
+  }
+
+  it('Einzelwert und Liste: bereinigt, Liste mit einem Feld wird zum Schlüssel, ungültige fallen weg', () => {
+    assert.deepEqual(bereinigeAusDatum({ datumFeld: 'ende', zielFeld: 'jahr' }), { datumFeld: 'ende', zielFeld: 'jahr' });
+    assert.deepEqual(bereinigeAusDatum({ datumFeld: [' bezahlt_am', 'datum', 'datum'], zielFeld: 'jahr' }), {
+      datumFeld: ['bezahlt_am', 'datum'],
+      zielFeld: 'jahr',
+    });
+    assert.deepEqual(bereinigeAusDatum({ datumFeld: ['ende'], zielFeld: 'jahr' }), { datumFeld: 'ende', zielFeld: 'jahr' });
+    assert.equal(bereinigeAusDatum({ datumFeld: [], zielFeld: 'jahr' }), undefined);
+    assert.equal(bereinigeAusDatum({ datumFeld: ['ende', 3], zielFeld: 'jahr' }), undefined);
+    assert.equal(bereinigeAusDatum({ datumFeld: ['a', 'b', 'c', 'd', 'e', 'f'], zielFeld: 'jahr' }), undefined);
+    assert.deepEqual(datumFelderVon({ datumFeld: 'ende' }), ['ende']);
+    const a = { datumFeld: ['bezahlt_am', 'datum'] };
+    assert.deepEqual(erstesDatum(a, { bezahlt_am: '', datum: '2025-12-01' }), { feld: 'datum', wert: '2025-12-01' });
+    assert.deepEqual(erstesDatum(a, { bezahlt_am: '2026-01-10', datum: '2025-12-01' }), { feld: 'bezahlt_am', wert: '2026-01-10' });
+    assert.equal(erstesDatum(a, { bezahlt_am: null }), null);
+  });
+
+  it('am Mappentyp gespeichert; jedes Feld der Liste muss ein Datumsfeld sein', async () => {
+    const x = await mitRechnung();
+    assert.deepEqual(x.beleg.felder.find((f) => f.key === 'steuerjahr')?.ausDatum, {
+      datumFeld: ['bezahlt_am', 'datum'],
+      zielFeld: 'jahr',
+    });
+    await assert.rejects(
+      x.d.mappentypen.legeTypAn({
+        name: 'Beleg2',
+        felder: [
+          { key: 'datum', label: 'Datum', typ: 'datum' },
+          { key: 'titel', label: 'Titel', typ: 'text' },
+          {
+            key: 'steuerjahr',
+            label: 'Steuerjahr',
+            typ: 'referenz',
+            zielTyp: x.steuerjahr.id,
+            ausDatum: { datumFeld: ['datum', 'titel'], zielFeld: 'jahr' },
+          },
+        ],
+        register: [{ ...FELDER, felder: ['datum', 'titel', 'steuerjahr'] }],
+      }),
+      meldet(/„titel“ ist kein Datumsfeld/),
+    );
+  });
+
+  it('Oberfläche: das erste gefüllte Feld zählt; später gefülltes „Bezahlt am“ ergibt das neue Jahr', async () => {
+    const x = await mitRechnung();
+    const j2013 = await x.d.mappen.legeMappeAn({ typId: x.steuerjahr.id, werte: { jahr: '2013' } }, x.lena.id);
+    const f = (werte: Record<string, string>) => x.d.mappenEingaben.folgen({ typId: x.beleg.id, werte }, x.A);
+    // Beim Ablegen ist „Bezahlt am“ leer: das Rechnungsdatum.
+    assert.deepEqual((await f({ bezahlt_am: '', datum: '2012-12-20' })).felder.steuerjahr, {
+      quelle: 'datum',
+      wert: x.j2012.id,
+      titel: 'Steuerjahr 2012',
+      typId: x.steuerjahr.id,
+    });
+    // Später bezahlt, im neuen Jahr: das neue Steuerjahr.
+    assert.equal((await f({ bezahlt_am: '2013-01-08', datum: '2012-12-20' })).felder.steuerjahr.wert, j2013.id);
+    assert.equal((await f({ bezahlt_am: '2013-01-08', datum: '2012-12-20' })).felder.steuerjahr.quelle, 'bezahlt_am');
+    // Nur ein Feld der Liste genannt (wie bisher): es zählt.
+    assert.equal((await f({ datum: '2012-03-01' })).felder.steuerjahr.wert, x.j2012.id);
+    // Kein Jahr dazu: „anlegen“ mit dem Jahr aus „Bezahlt am“.
+    assert.deepEqual((await f({ bezahlt_am: '2014-02-01', datum: '2012-12-20' })).felder.steuerjahr, {
+      quelle: 'bezahlt_am',
+      wert: null,
+      neu: { typId: x.steuerjahr.id, werte: { jahr: '2014' } },
+    });
+    // Alle leer: nichts.
+    assert.deepEqual((await f({ bezahlt_am: '', datum: '' })).felder.steuerjahr, { quelle: 'bezahlt_am', wert: null });
+    // Keins der Felder genannt: kein Eintrag.
+    assert.equal((await f({})).felder.steuerjahr, undefined);
+  });
+
+  it('Aus Dokument ausfüllen: Vorschlag aus dem ersten Feld der Liste, das einen Vorschlag hat', async () => {
+    const x = await mitRechnung();
+    const typ = (await x.d.kern.repo.holeTyp(x.beleg.id))!;
+    type V = Parameters<typeof x.d.mappenEingaben.ausDatumVorschlaege>[1]['vorschlaege'];
+    const vorher: V = { datum: { wert: '2012-11-02', sicherheit: 'hoch', fundstelle: 'Seite 1' } };
+    const v = { vorschlaege: vorher, bezuege: {}, neu: {} };
+    await x.d.mappenEingaben.ausDatumVorschlaege(typ, v, () => true, x.A);
+    assert.equal(v.vorschlaege.steuerjahr?.wert, x.j2012.id);
+    assert.match(v.vorschlaege.steuerjahr!.fundstelle, /„Rechnungsdatum“: Jahr 2012/);
+    // Hat auch „Bezahlt am“ einen Vorschlag, zählt es (es steht in der Liste vorn).
+    const j2013 = await x.d.mappen.legeMappeAn({ typId: x.steuerjahr.id, werte: { jahr: '2013' } }, x.lena.id);
+    const vorschlaege: V = { ...v.vorschlaege, bezahlt_am: { wert: '2013-01-04', sicherheit: 'mittel', fundstelle: 'Seite 2' } };
+    const w = { ...v, vorschlaege };
+    await x.d.mappenEingaben.ausDatumVorschlaege(typ, w, () => true, x.A);
+    assert.equal(w.vorschlaege.steuerjahr?.wert, x.j2012.id, 'ein schon vorhandener Vorschlag bleibt');
+    delete w.vorschlaege.steuerjahr;
+    await x.d.mappenEingaben.ausDatumVorschlaege(typ, w, () => true, x.A);
+    assert.equal(w.vorschlaege.steuerjahr?.wert, j2013.id);
+    assert.equal(w.vorschlaege.steuerjahr?.sicherheit, 'mittel');
   });
 });
 
