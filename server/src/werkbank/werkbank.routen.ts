@@ -501,11 +501,7 @@ async function uebersichtBetrieb(k: RoutenKontext, sicher: Sicher, anb: Anbindun
   const { dienst, konten, x, pakete } = k;
   return {
     // Je Variable mit Grund (#478).
-    variablen: ueberfluessigeVariablen({
-      ordner: x.ordner?.ueberfluessig,
-      datenbank: anb?.umgebung === 'gleich',
-      haushalt: !!(x.mandantHinweis && process.env.HAUSHALT_ID),
-    }),
+    variablen: ueberfluessigeVariablen({ datenbank: anb?.umgebung === 'gleich' }),
     // ABLAGO_DATABASE_URL weicht von der Anbindung in /data/geheim ab und wird ignoriert (#119); dms-komplett ohne Volume
     // für /data/postgres (#943): Die Datenbank ginge beim nächsten Update verloren.
     // Anmeldung mit MD5 (#1612): ab PostgreSQL 18 abgekündigt – Hinweis in Übersicht und Systemzustand.
@@ -673,7 +669,6 @@ function systemuebersichtRouten(k: RoutenKontext): Route[] {
             x.wartung?.stand.stufe ?? null,
           )),
           ordner: sp?.ordner ?? null,
-          variablen: x.ordner?.ueberfluessig ?? [],
           werkzeuge,
           abschirmung,
         });

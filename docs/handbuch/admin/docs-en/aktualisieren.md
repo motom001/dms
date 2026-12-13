@@ -180,18 +180,6 @@ Text recognition (Tesseract) is no longer in the image; this makes the image sma
 - Languages that you had added via your own image (`tesseract-ocr-data-…`) or mounted files now come as **additional languages** (e.g. *Text recognition – additional language French*); you can replace your own image with the official one again. See [Further languages](texterkennung.md#weitere-sprachen).
 - Text recognition's settings (language, pages, file types) are now with the package; TIFF, WebP, GIF and BMP images no longer get full text.
 
-### Database connection and household (from 0.24) { #datenbank-anbindung-und-haushalt-ab-024 }
-
-At the first start, Ablago takes over `ABLAGO_DATABASE_URL` and – if set – `HAUSHALT_ID` into the file `/data/geheim/datenbank.json` (see [Database connection](installation.md#datenbank-anbindung)). It keeps running without you doing anything. Afterwards both variables are superfluous; the Workbench overview points this out, and you can remove them from the Compose file on the next update. The connection can then be changed under **Workbench → Database connection**.
-
-### Fixed folders (from 0.23) { #feste-ordner-ab-023 }
-
-The folders in the container are now fixed: `/data/files`, `/data/geheim` and `/data/sicherung` (see [Folders and volumes](installation.md#ordner-und-volumes)). The variables `FILES_DIR`, `DMS_SCHLUESSEL_DATEI` and `DMS_SICHERUNG_DIR` are dropped.
-
-- **If your Compose file contains `FILES_DIR: /data/files`** (as in the template), everything keeps running. Remove the line on the next update; until then the Workbench overview reminds you.
-- **If one of the variables pointed to another folder**, Ablago doesn't start and names in the container's log the volume that must point to the fixed folder instead. Example: if it previously said `FILES_DIR: /dokumente` with the volume `/volume1/dms-daten:/dokumente`, this becomes `/volume1/dms-daten:/data/files` – and the variable goes. The files themselves stay where they are.
-- After the start, check under **Workbench → system health → Version and updates** that all three folders are on a volume of their own.
-
 ### Updating to 0.11 { #auf-011-aktualisieren }
 
 - Add a volume for the key in the Compose file (see [template](https://github.com/motom001/dms/blob/main/deploy/nas/docker-compose.yml)):

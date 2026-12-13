@@ -4,7 +4,7 @@ import { describe, it } from 'node:test';
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { ueberfluessigeVariablen, variablenHinweis, VARIABLEN_GRUND } from '../../shared/src/umgebungsvariablen';
+import { ueberfluessigeVariablen, variablenHinweis } from '../../shared/src/umgebungsvariablen';
 import {
   AnbindungVerwaltung,
   alsUrl,
@@ -20,15 +20,6 @@ describe('Überflüssige Umgebungsvariablen (#478)', () => {
     assert.equal(variablenHinweis([]), null);
   });
 
-  it('nur eine Ordner-Variable: Grund feste Ordner, „die Variable“, zur Technik', () => {
-    const v = ueberfluessigeVariablen({ ordner: ['ABLAGO_DATEIEN'] });
-    assert.deepEqual(v, [{ name: 'ABLAGO_DATEIEN', art: 'ordner', grund: VARIABLEN_GRUND.ordner }]);
-    const h = variablenHinweis(v)!;
-    assert.match(h.zeilen[0].grund, /Ordner im Container sind fest/);
-    assert.equal(h.schluss, 'Entferne die Variable beim nächsten Update aus der Compose-Datei.');
-    assert.equal(h.ziel, '/werkbank/systemzustand#version');
-  });
-
   it('nur ABLAGO_DATABASE_URL: Grund Datei, nicht „Ordner“, Knopf zur Anbindung', () => {
     const v = ueberfluessigeVariablen({ datenbank: true });
     assert.deepEqual(
@@ -41,33 +32,6 @@ describe('Überflüssige Umgebungsvariablen (#478)', () => {
     assert.match(h.schluss, /^Entferne die Variable /);
     assert.equal(h.ziel, '/werkbank/anbindung');
     assert.equal(h.knopf, 'Zur Anbindung');
-  });
-
-  it('nur HAUSHALT_ID: Grund Kennung gespeichert', () => {
-    const h = variablenHinweis(ueberfluessigeVariablen({ haushalt: true }))!;
-    assert.deepEqual(h.zeilen, [{ name: 'HAUSHALT_ID', grund: 'die Ablage-Id ist gespeichert' }]);
-    assert.match(h.schluss, /^Entferne die Variable /);
-    assert.equal(h.ziel, '/werkbank/systemzustand#version');
-  });
-
-  it('gemischt: Grund je Zeile, feste Reihenfolge, „diese Variablen“', () => {
-    const v = ueberfluessigeVariablen({ ordner: ['ABLAGO_DATEIEN', 'ABLAGO_SICHERUNG'], datenbank: true, haushalt: true });
-    assert.deepEqual(
-      v.map((x) => [x.name, x.art]),
-      [
-        ['ABLAGO_DATEIEN', 'ordner'],
-        ['ABLAGO_SICHERUNG', 'ordner'],
-        ['ABLAGO_DATABASE_URL', 'datenbank'],
-        ['HAUSHALT_ID', 'haushalt'],
-      ],
-    );
-    const h = variablenHinweis(v)!;
-    assert.equal(h.zeilen.length, 4);
-    assert.match(h.zeilen[2].grund, /Datenbank-Anbindung/);
-    assert.match(h.zeilen[3].grund, /Ablage-Id ist gespeichert/);
-    assert.equal(h.schluss, 'Entferne diese Variablen beim nächsten Update aus der Compose-Datei.');
-    assert.doesNotMatch(h.schluss, /\bsie\b/);
-    assert.equal(h.ziel, '/werkbank/systemzustand#version');
   });
 });
 

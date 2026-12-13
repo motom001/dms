@@ -306,31 +306,4 @@ describe('E-Mail-Versand (#37)', () => {
     await assert.rejects(b.speichereMail({ host: 'smtp example', port: 587 }), /Rechnername/);
     await assert.rejects(b.speichereMail({ host: 'smtp.example.org', absender: 'kein absender' }), /Absender/);
   });
-
-  it('übernimmt frühere Umgebungsvariablen einmalig', async () => {
-    const speicher = speicherBetrieb();
-    const b = new Betrieb(speicher);
-    await b.laden();
-    await b.uebernimmAlteVariablen({
-      SMTP_HOST: 'smtp.example.org',
-      SMTP_PORT: '465',
-      SMTP_USER: 'dms',
-      SMTP_PASS: 'pw',
-      SMTP_FROM: 'dms@example.org',
-      APP_URL: 'https://dms.example.org/',
-    });
-    const a = b.ansicht();
-    assert.deepEqual(
-      [a.mail.aktiv, a.mail.host, a.mail.port, a.mail.verbindung, a.mail.passwortGesetzt, a.adresse],
-      [true, 'smtp.example.org', 465, 'ssl', true, 'https://dms.example.org'],
-    );
-    await b.speichereMail({ ...a.mail, aktiv: false });
-    await b.uebernimmAlteVariablen({ SMTP_HOST: 'anderer.example.org', APP_URL: 'http://anders' });
-    assert.equal(b.ansicht().mail.host, 'smtp.example.org', 'nur einmal');
-    assert.equal(b.ansicht().mail.aktiv, false);
-    assert.equal(b.ansicht().adresse, 'https://dms.example.org');
-    const neu = new Betrieb(speicher);
-    await neu.laden();
-    assert.equal(neu.ansicht().mail.host, 'smtp.example.org', 'gespeichert');
-  });
 });

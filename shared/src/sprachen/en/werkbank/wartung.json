@@ -265,7 +265,6 @@
   "technik.kein-eigenes-volume": " – not a volume of its own!",
   "technik.belegt-frei-von": "{groesse} used, {groesse2} free of {groesse3}{wert}",
   "technik.einstellungen": "Settings",
-  "technik.ueberfluessig-aus-der-compose": "unnecessary – remove from the Compose file",
   "technik.von-dir-zu-aktualisieren": "For you to update",
   "technik.kommt-mit-ablago": "Comes with Ablago",
   "technik.kommt-mit-ablago-update": "comes with an Ablago update",

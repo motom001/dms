@@ -13,8 +13,8 @@ import { anmeldeverfahren, type Anmeldeverfahren } from './anmeldeverfahren';
  *
  *   { "host": "db", "port": 5432, "datenbank": "dms", "benutzer": "dms", "passwort": "…", "mandant": "<uuid>" }
  *
- * Gibt es die Datei nicht, aber ABLAGO_DATABASE_URL, übernimmt das DMS den Wert beim ersten Start
- * (wie APP_URL/SMTP_* in 0.9). Gibt es beides nicht, fragt der Einrichtungsassistent.
+ * Gibt es die Datei nicht, aber ABLAGO_DATABASE_URL, übernimmt das DMS den Wert beim ersten Start.
+ * Gibt es beides nicht, fragt der Einrichtungsassistent.
  * „mandant“ ist die interne Id des Mandanten (früher HAUSHALT_ID).
  */
 export interface Anbindung {

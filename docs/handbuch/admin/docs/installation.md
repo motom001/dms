@@ -230,9 +230,6 @@ Jeder der drei Ordner `/data/files`, `/data/geheim` und `/data/sicherung` muss e
       - /volume1/docker/dms/sicherung:/data/sicherung
 ```
 
-!!! note "Von einer älteren Version"
-    Wie Ablago die Ordner-Variablen `FILES_DIR`, `DMS_SCHLUESSEL_DATEI` und `DMS_SICHERUNG_DIR` aus älteren Compose-Dateien behandelt, steht unter [Aktualisieren](aktualisieren.md#feste-ordner-ab-023).
-
 ## Einstellungen
 
 Diese Einstellungen sind Umgebungsvariablen im Compose-Projekt:

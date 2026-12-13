@@ -1,11 +1,11 @@
 import { t } from './texte';
 /**
- * Umgebungsvariablen, die nicht mehr nötig sind (#115, #119, #478): je Variable der passende Grund
- * und der Text für den Hinweis in Werkbank → Übersicht. Server-Protokoll (index.ts, mandant.ts)
+ * Umgebungsvariablen, die nicht mehr nötig sind (#119, #478): je Variable der passende Grund
+ * und der Text für den Hinweis in Werkbank → Übersicht. Server-Protokoll (start/anbindung.ts)
  * und Oberfläche sollen dieselbe Begründung nennen.
  */
 
-export type VariablenArt = 'ordner' | 'datenbank' | 'haushalt';
+export type VariablenArt = 'datenbank';
 
 export interface UeberfluessigeVariable {
   name: string;
@@ -15,25 +15,17 @@ export interface UeberfluessigeVariable {
 }
 
 export const VARIABLEN_GRUND: Record<VariablenArt, string> = {
-  ordner: t('gemeinsam.umgebungsvariablen.die-ordner-im-container'),
   datenbank: t('gemeinsam.umgebungsvariablen.die-datenbank-anbindung-steht'),
-  haushalt: t('gemeinsam.umgebungsvariablen.die-ablage-id-ist'),
 };
 
 /** Kurzform für den Hinweis („… – die Datenbank-Anbindung steht jetzt in einer Datei“). */
 const KURZ: Record<VariablenArt, string> = {
-  ordner: t('gemeinsam.umgebungsvariablen.die-ordner-im-container-2'),
   datenbank: t('gemeinsam.umgebungsvariablen.die-datenbank-anbindung-steht-2'),
-  haushalt: t('gemeinsam.umgebungsvariablen.die-ablage-id-ist-2'),
 };
 
-/** Liste der überflüssigen Variablen in fester Reihenfolge: Ordner, ABLAGO_DATABASE_URL, HAUSHALT_ID. */
-export function ueberfluessigeVariablen(e: { ordner?: string[]; datenbank?: boolean; haushalt?: boolean }): UeberfluessigeVariable[] {
-  return [
-    ...(e.ordner ?? []).map((name) => ({ name, art: 'ordner' as const, grund: VARIABLEN_GRUND.ordner })),
-    ...(e.datenbank ? [{ name: 'ABLAGO_DATABASE_URL', art: 'datenbank' as const, grund: VARIABLEN_GRUND.datenbank }] : []),
-    ...(e.haushalt ? [{ name: 'HAUSHALT_ID', art: 'haushalt' as const, grund: VARIABLEN_GRUND.haushalt }] : []),
-  ];
+/** Liste der überflüssigen Variablen: heute nur ABLAGO_DATABASE_URL, wenn sie gleich der Anbindung ist. */
+export function ueberfluessigeVariablen(e: { datenbank?: boolean }): UeberfluessigeVariable[] {
+  return e.datenbank ? [{ name: 'ABLAGO_DATABASE_URL', art: 'datenbank', grund: VARIABLEN_GRUND.datenbank }] : [];
 }
 
 export interface VariablenHinweis {

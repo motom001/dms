@@ -139,8 +139,6 @@ export interface RoutenExtras {
   /** Einrichtungsassistent und Datenbank-Anbindung (#119). */
   einrichtung?: Einrichtung;
   anbindung?: AnbindungVerwaltung;
-  /** Hinweis zu HAUSHALT_ID (übernommen oder abweichend). */
-  mandantHinweis?: string | null;
   /** ABLAGO_LASTTEST gesetzt, aber der Lasttest läuft nicht (echte Ablage, #612): Grund für die Übersicht. */
   lasttestAbbruch?: () => string | null;
   /** Für Tests: Abruf fremder Adressen beim Versionsabgleich. */

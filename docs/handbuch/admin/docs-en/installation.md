@@ -230,9 +230,6 @@ Each of the three folders `/data/files`, `/data/geheim` and `/data/sicherung` mu
       - /volume1/docker/dms/sicherung:/data/sicherung
 ```
 
-!!! note "From an older version"
-    How Ablago handles the folder variables `FILES_DIR`, `DMS_SCHLUESSEL_DATEI` and `DMS_SICHERUNG_DIR` from older Compose files is described under [Updating](aktualisieren.md#feste-ordner-ab-023).
-
 ## Settings {#einstellungen}
 
 These settings are environment variables in the Compose project:

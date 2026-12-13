@@ -5,7 +5,6 @@
 import { datenbankOhneVolume, DATENBANK_RETTEN } from '../datenbank/anbindung';
 import { tDe } from '../sprache/sprache';
 import { protokoll } from '../protokoll/protokoll';
-import { VARIABLEN_GRUND } from '../../../shared/src/umgebungsvariablen';
 import { mkdir } from 'node:fs/promises';
 import { exportOrdnerVon } from '../export/exportordner';
 import { Startmodus } from '../einrichtung/startmodus';
@@ -23,7 +22,7 @@ type Bisher = Pick<
 
 /** Prüfungen, Ordner und Startseite. */
 export async function oeffneStartseite(bisher: Bisher) {
-  const { env, leiter, log, ordnerPruefung, ordner, cfg, verbund, lasttest } = bisher;
+  const { env, leiter, log, ordner, cfg, verbund, lasttest } = bisher;
   // dms-komplett (#943): /data/postgres nicht eingebunden – die Datenbank ginge beim nächsten Update verloren.
   // Einmal beim Start geprüft (Einhängepunkte ändern sich zur Laufzeit nicht); Übersicht und Anbindung zeigen es rot.
   // Im Lasttest-Modus (#1251) ist das gewollt: nur ein Hinweis, keine Schreckmeldung.
@@ -37,14 +36,6 @@ export async function oeffneStartseite(bisher: Bisher) {
       fehler: e instanceof Error ? e.stack : String(e),
     }),
   );
-
-  for (const f of ordnerPruefung.fehler) console.error(f);
-  if (ordnerPruefung.fehler.length) {
-    log.error('Start abgebrochen: frühere Variable für einen Ordner mit abweichendem Wert', { variablen: ordnerPruefung.fehler.length });
-    process.exit(1);
-  }
-  for (const v of ordnerPruefung.ueberfluessig)
-    log.warn(`${v} ist nicht mehr nötig und kann aus der Compose-Datei entfernt werden. ${VARIABLEN_GRUND.ordner}`);
 
   for (const o of Object.values(ordner)) await mkdir(o, { recursive: true });
   // Export-Ordner (#797): neben files/, nie im Sicherungsordner; einstellbar nur über ein eigenes Volume.

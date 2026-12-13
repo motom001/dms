@@ -515,7 +515,6 @@ export interface Systemuebersicht {
   einstellungen: Record<string, string>;
   /** Feste Ordner mit belegtem und freiem Platz (#115). */
   ordner?: OrdnerStand[] | null;
-  variablen?: string[];
   /** Eingebaute Werkzeuge (#1189); null, wenn die Prüfung nicht ging. */
   werkzeuge?: Werkzeuge | null;
   /** Dokumentwerkzeuge getrennt und begrenzt (#1354, #1449); null, wenn nicht feststellbar – ältere Server ohne. */

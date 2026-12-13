@@ -22,27 +22,9 @@ describe('Feste Ordner (#115)', () => {
     assert.equal(pruefeOrdner({ NODE_ENV: 'production', ABLAGO_DATENWURZEL: '/tmp/x' }, '/p').ordner.sicherung, '/tmp/x/sicherung');
   });
 
-  it('frühere Variable mit festem Wert: nur Hinweis', () => {
-    const p = pruefeOrdner(
-      {
-        NODE_ENV: 'production',
-        FILES_DIR: '/data/files/',
-        DMS_SCHLUESSEL_DATEI: '/data/geheim/dms.schluessel',
-        DMS_SICHERUNG_DIR: '/data/sicherung',
-      },
-      '/p',
-    );
-    assert.deepEqual(p.ueberfluessig, ['FILES_DIR', 'DMS_SCHLUESSEL_DATEI', 'DMS_SICHERUNG_DIR']);
-    assert.deepEqual(p.fehler, []);
-  });
-
-  it('frühere Variable mit anderem Wert: Start bricht ab, Meldung nennt das Volume', () => {
-    const p = pruefeOrdner({ NODE_ENV: 'production', FILES_DIR: '/daten/dms', DMS_SCHLUESSEL_DATEI: '/schluessel/k' }, '/p');
-    assert.equal(p.fehler.length, 2);
-    assert.match(p.fehler[0], /FILES_DIR=\/daten\/dms wird nicht mehr unterstützt/);
-    assert.match(p.fehler[0], /:\/data\/files\) und entferne FILES_DIR/);
-    assert.match(p.fehler[1], /Ordner der Datei \/schluessel\/k/);
-    assert.match(p.fehler[1], /\/data\/geheim/);
+  it('frühere Ordner-Variablen spielen keine Rolle mehr', () => {
+    const p = pruefeOrdner({ NODE_ENV: 'production', FILES_DIR: '/daten/dms', DMS_SICHERUNG_DIR: '/anders' }, '/p');
+    assert.deepEqual(p, { ordner: { dateien: '/data/files', geheim: '/data/geheim', sicherung: '/data/sicherung' } });
   });
 });
 

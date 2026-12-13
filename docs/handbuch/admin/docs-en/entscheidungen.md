@@ -105,7 +105,6 @@ Briefly recorded so that later changes know why something is the way it is.
 ## Email and address in the Workbench (#37) {#e-mail-und-adresse-in-der-werkbank-37}
 
 - **No more environment variables** for email sending and address: maintained in the Workbench, stored in `einstellungen` (`mail`, `adresse`), effective without a restart – accounts fetch the mailer and the address every time they use them (`Betrieb` in `server/src/einstellungen/betrieb.ts`).
-- **One-off takeover** of the former variables `SMTP_*` and `APP_URL` at the first start, only as long as nothing is stored; ignored afterwards, with a notice in the log. That way sending doesn't fail on the update.
 - **Without a maintained address**, the address of the current request applies (`req.protocol` and `req.host`, behind a proxy via `X-Forwarded-*`, see below). It is in the request context so that accounts find it without an additional parameter.
 - **Password encrypted** (since #39), never returned to the interface; an empty field keeps it.
 - **Testing with unsaved values:** check and test email take the values from the form, so that you see before saving whether it works.

@@ -79,7 +79,7 @@ const { ohneDatenbankVolume, ABSTURZ_MS, start, beimStartfehler } = await oeffne
 const { einrichtungscode, umgebung } = liesUmgebung({ ordner, env, log });
 const { db, datenbankUrl } = await bindeDatenbankAn({ ordner, log, umgebung, env, verbund, start, einrichtungscode, cfg });
 const { verbindungsZahl, verbindungsteile, eigeneVerbindungen } = await teileVerbindungen({ env, verbund, leiter, log, datenbankUrl });
-const { sql, sperren, pgVersion, verbindungswarten, datenbankpruefung, poolmessung, ueberlast, mandant, zustandDb, lebt, nurEiner } =
+const { sql, sperren, pgVersion, verbindungswarten, datenbankpruefung, poolmessung, ueberlast, zustandDb, lebt, nurEiner } =
   await verbindeDatenbank({
     datenbankUrl,
     eigeneVerbindungen,
@@ -464,7 +464,6 @@ const app = await baueApp(dienst, konten, {
   designs,
   einrichtung,
   anbindung: anbindungVerwaltung,
-  mandantHinweis: mandant.hinweis,
   mandantName: () => mandantNamen(sql, cfg.haushalt).name(),
   apiSchluessel,
   betrieb,

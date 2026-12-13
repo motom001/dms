@@ -157,7 +157,6 @@ interface Optionen {
   /** Einrichtungsassistent und Datenbank-Anbindung (#119). */
   einrichtung?: Einrichtung;
   anbindung?: AnbindungVerwaltung;
-  mandantHinweis?: string | null;
   /** ABLAGO_LASTTEST gesetzt, aber der Lasttest läuft nicht (echte Ablage, #612): Grund für die Übersicht. */
   lasttestAbbruch?: () => string | null;
   abruf?: (url: string) => Promise<unknown>;
