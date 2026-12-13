@@ -501,13 +501,136 @@ async function erinnerungenAnlegen(d) {
   }
 }
 
-/** Post (#192): ein neuer Brief mit Dokument in „Neue Post“. */
+/**
+ * Ein Brief als PDF (#1916): eine A4-Seite mit Text wie auf echtem Papier – Absenderzeile, Anschrift, Kopf rechts,
+ * Betreff fett, Text. Je Zeile `[text, x, y, { gr, fett }]` in Punkten von links unten. Schrift Helvetica mit
+ * WinAnsiEncoding, damit Umlaute im Text (und in der Texterkennung des PDFs) stimmen.
+ */
+function briefPdf(zeilen) {
+  // WinAnsi: € und – liegen anders als in Latin-1.
+  const pdfText = (s) =>
+    s
+      .replace(/[\\()]/g, (z) => `\\${z}`)
+      .replace(/€/g, '\x80')
+      .replace(/–/g, '\x96');
+  const inhalt = zeilen
+    .map(([text, x, y, o = {}]) => `BT /${o.fett ? 'F2' : 'F1'} ${o.gr ?? 11} Tf ${x} ${y} Td (${pdfText(text)}) Tj ET`)
+    .join('\n');
+  const objekte = [
+    '<< /Type /Catalog /Pages 2 0 R >>',
+    '<< /Type /Pages /Kids [5 0 R] /Count 1 >>',
+    '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>',
+    '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>',
+    '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 6 0 R >>',
+    `<< /Length ${Buffer.byteLength(inhalt, 'latin1')} >>\nstream\n${inhalt}\nendstream`,
+  ];
+  let pdf = '%PDF-1.4\n';
+  const pos = [];
+  objekte.forEach((o, i) => {
+    pos.push(Buffer.byteLength(pdf, 'latin1'));
+    pdf += `${i + 1} 0 obj\n${o}\nendobj\n`;
+  });
+  const xref = Buffer.byteLength(pdf, 'latin1');
+  pdf += `xref\n0 ${objekte.length + 1}\n0000000000 65535 f \n${pos.map((p) => `${String(p).padStart(10, '0')} 00000 n \n`).join('')}`;
+  pdf += `trailer\n<< /Size ${objekte.length + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`;
+  return Buffer.from(pdf, 'latin1');
+}
+
+/**
+ * Der Beispielbrief für „Neue Post“ (#1916): Preisanpassung der Stadtwerke Musterstadt zum Stromvertrag Haus – mit
+ * Absender, Kundennummer 100234 und Vertragsnummer SV-4711 aus den Beispieldaten, Datum und neuem Abschlag. Daran
+ * erkennt Ablago den Brief und schlägt die passende Mappe vor. Adressen nur unter example.org. Auf Englisch steht
+ * derselbe Brief in englischen Worten (Absender und Nummern bleiben die der Beispieldaten).
+ */
+const BRIEF = {
+  de: {
+    betreff: 'Preisanpassung Strom 2027',
+    datei: 'Preisanpassung 2027.pdf',
+    absenderzeile: 'Stadtwerke Musterstadt · Am Werk 1 · 12345 Musterstadt',
+    an: ['Familie Beispiel', 'Musterweg 5', '12345 Musterstadt'],
+    kopf: [
+      'Stadtwerke Musterstadt',
+      'Am Werk 1, 12345 Musterstadt',
+      'service@stadtwerke.example.org',
+      'www.stadtwerke.example.org',
+      '',
+      'Kundennummer: 100234',
+      'Vertragsnummer: SV-4711',
+      'Datum: 01.12.2026',
+    ],
+    titel: 'Preisanpassung zum 1. Januar 2027',
+    text: [
+      'Sehr geehrte Damen und Herren,',
+      '',
+      'zum 1. Januar 2027 passen wir die Preise für Ihren Stromvertrag an.',
+      'Ihr neuer monatlicher Abschlag ab Januar 2027:',
+      '',
+      ['Neuer Abschlag: 104,00 €', { fett: true }],
+      '',
+      'Sie müssen nichts tun – der Abschlag wird wie gewohnt abgebucht.',
+      'Ein Sonderkündigungsrecht haben Sie bis zum 31.12.2026.',
+      '',
+      'Mit freundlichen Grüßen',
+      'Ihre Stadtwerke Musterstadt',
+    ],
+  },
+  en: {
+    betreff: 'Electricity price change 2027',
+    datei: 'Price change 2027.pdf',
+    absenderzeile: 'Stadtwerke Musterstadt · Am Werk 1 · 12345 Musterstadt',
+    an: ['The Example family', 'Musterweg 5', '12345 Musterstadt'],
+    kopf: [
+      'Stadtwerke Musterstadt',
+      'Am Werk 1, 12345 Musterstadt',
+      'service@stadtwerke.example.org',
+      'www.stadtwerke.example.org',
+      '',
+      'Customer number: 100234',
+      'Contract number: SV-4711',
+      'Date: 01/12/2026',
+    ],
+    titel: 'Price change from 1 January 2027',
+    text: [
+      'Dear customer,',
+      '',
+      'from 1 January 2027 we are changing the prices of your electricity contract.',
+      'Your new monthly instalment from January 2027:',
+      '',
+      ['New instalment: €104.00', { fett: true }],
+      '',
+      'You do not need to do anything – we will collect it as usual.',
+      'You may cancel the contract until 31/12/2026.',
+      '',
+      'Kind regards',
+      'Stadtwerke Musterstadt',
+    ],
+  },
+};
+
+function beispielbrief() {
+  const b = BRIEF[SPRACHE] ?? BRIEF.de;
+  const zeilen = [
+    ['Stadtwerke Musterstadt', 60, 780, { gr: 20, fett: true }],
+    [b.absenderzeile, 60, 700, { gr: 7 }],
+    ...b.an.map((z, i) => [z, 60, 684 - i * 14]),
+    ...b.kopf.map((z, i) => [z, 370, 700 - i * 13, { gr: 9 }]),
+    [b.titel, 60, 560, { gr: 13, fett: true }],
+    ...b.text.map((z, i) => {
+      const [text, o] = Array.isArray(z) ? z : [z, {}];
+      return [text, 60, 530 - i * 16, o];
+    }),
+  ].filter(([text]) => text);
+  return briefPdf(zeilen);
+}
+
+/** Post (#192): ein neuer Brief mit Dokument in „Neue Post“ – der Beispielbrief (#1916). */
 async function briefAnlegen() {
-  const brief = await api('POST', '/api/post', { betreff: 'Preisanpassung Strom 2027' });
+  const b = BRIEF[SPRACHE] ?? BRIEF.de;
+  const brief = await api('POST', '/api/post', { betreff: b.betreff });
   await api(
     'POST',
-    `/api/mappen/${brief.id}/dokumente?register=dokumente&name=${encodeURIComponent('Preisanpassung 2027.pdf')}&typ=application/pdf`,
-    beispielPdf('Preisanpassung zum 1. Januar 2027'),
+    `/api/mappen/${brief.id}/dokumente?register=dokumente&name=${encodeURIComponent(b.datei)}&typ=application/pdf`,
+    beispielbrief(),
     true,
   );
   return brief;
@@ -1229,6 +1352,18 @@ async function main() {
   await bild(s, 'mit-verknuepften-loeschen');
   await loeschBaum.getByRole('button', { name: w('Schließen') }).click();
 
+  // Wiederfinden (#938, #1916): Kundennummer und Vertragsnummer „Zum Wiederfinden nutzen“ – so erkennt Ablago im
+  // Beispielbrief die Stadtwerke als Absender und den Stromvertrag Haus. Nach den Bildern zur Post wieder wie vorher.
+  const wiederfindenVorher = [];
+  for (const [id, key] of [
+    [partner.id, 'kundennummer'],
+    [vertrag.id, 'vertragsnummer'],
+  ]) {
+    const t = (await api('GET', '/api/typen')).find((x) => x.id === id);
+    wiederfindenVorher.push(t);
+    await api('PUT', `/api/typen/${t.id}`, { ...t, felder: t.felder.map((f) => (f.key === key ? { ...f, wiederfinden: true } : f)) });
+  }
+
   // Post (#192, #934, #1217): neuer Brief in „Neue Post“ öffnet die Seite „Dokument übernehmen“ – Dokument in der Mitte,
   // rechts „Wohin gehört das?“ mit „Neue Mappe“, dem Mappentyp Vertrag und der Mappe darunter.
   const brief = await briefAnlegen();
@@ -1236,10 +1371,22 @@ async function main() {
   await geheZu(s, `/ablage/${neuePost}/${brief.id}`);
   await s.waitForURL(/\/uebernehmen$/);
   await s.locator('.ue-wohin').waitFor();
-  await s.getByRole('combobox', { name: w('Mappentyp suchen …') }).click();
+  await s.locator('.ue-dokument figure[data-seite] img').first().waitFor();
+  // Vorschlag der Erkennung (#1916): Im Brief stehen Kundennummer und Vertragsnummer – unter „Vorhandene Mappe“ schlägt
+  // Ablago den Stromvertrag Haus vor. Ein Klick auf den Vorschlag bestätigt ihn; unten steht „Zu „Stromvertrag Haus“ legen“.
+  await s.getByRole('radio', { name: w('Vorhandene Mappe') }).click();
+  const vorschlagChip = s.locator('.ue-chips').getByRole('button', { name: /^Stromvertrag Haus/ });
+  await vorschlagChip.waitFor();
+  await vorschlagChip.click();
+  await s.locator('.ue-kurz').waitFor();
+  await bild(s, 'post-vorschlag');
+  // Für das nächste Bild wieder „Neue Mappe“, ohne gewählte Mappe.
+  await vorschlagChip.click();
+  await s.getByRole('radio', { name: w('Neue Mappe') }).click();
+  // Den Mappentyp Vertrag aus den Vorschlägen wählen (Ablago wählt bei diesem Brief selbst Rechnung vor).
   await s
-    .locator('.ue-wohin .wahlliste button', { hasText: vertrag.beschriftungen?.[SPRACHE]?.name ?? vertrag.name })
-    .first()
+    .locator('.ue-chips')
+    .getByRole('button', { name: vertrag.beschriftungen?.[SPRACHE]?.name ?? vertrag.name, exact: true })
     .click();
   await s.locator('.ue-rechts .mappenkopf h1').waitFor();
   await s.locator('.ue-dokument figure[data-seite] img').first().waitFor();
@@ -1431,6 +1578,14 @@ async function main() {
   await s.getByRole('menu').waitFor();
   await bild(s, 'neu-knopf');
   await s.keyboard.press('Escape');
+  // Wiederfinden (#1916) wieder wie vorher, damit die folgenden Bilder der Mappentypen gleich bleiben.
+  for (const vorher of wiederfindenVorher) {
+    const t = (await api('GET', '/api/typen')).find((x) => x.id === vorher.id);
+    await api('PUT', `/api/typen/${t.id}`, {
+      ...t,
+      felder: t.felder.map((f) => ({ ...f, wiederfinden: vorher.felder.find((g) => g.key === f.key)?.wiederfinden })),
+    });
+  }
 
   // Papierkorb in der Ablage (#43)
   await geheZu(s, '/ablage/papierkorb');
