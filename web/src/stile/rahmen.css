@@ -116,8 +116,6 @@
 .verwaltungsbalken.ruhig .vb-zeile { flex: 1 1 auto; }
 .vb-rest { font-variant-numeric: tabular-nums; display: inline-block; min-width: 12ch; }
 .hinweisbanner { background: var(--warn-zart); color: var(--tinte); border-bottom: 1px solid var(--linie); }
-/* Reine Auskunft ohne Handlungsbedarf, z. B. der Rückweg in die Werkbank (#1948): blau statt gelb. */
-.hinweisbanner.info { background: var(--akzent-zart); }
 .vertretungsbanner p, .hinweisbanner p { margin: 0; }
 .hinweisbanner ul { margin: 4px 0 0; padding-left: 18px; }
 /* Zeitmessung (Entwicklermodus) */

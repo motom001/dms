@@ -45,10 +45,6 @@ export interface Konto {
   verwalten(): Promise<void>;
   /** „Verwaltung beenden“: zurück in die Ablage. */
   verwaltungBeenden(): Promise<void>;
-  /** Nach „Verwaltung beenden“ (#1948): Hinweis auf den Rückweg in die Werkbank zeigen? */
-  rueckweg: boolean;
-  /** Hinweis auf den Rückweg schließen; mit `nieWieder` auf diesem Gerät nicht mehr zeigen. */
-  rueckwegSchliessen(nieWieder: boolean): void;
 }
 export const Ctx = createContext<Konto | null>(null);
 

@@ -57,8 +57,6 @@ export function App() {
     verwaltungsmodus,
     verwalten,
     verwaltungBeenden,
-    rueckweg,
-    rueckwegSchliessen,
   } = useKonto();
   // Nach einem Ausfall (#122): gemeinsame Daten neu holen; „Ansicht neu laden“ baut den Inhalt neu auf.
   const [ansicht, setAnsicht] = useState(0);
@@ -103,8 +101,11 @@ export function App() {
     // Startseite (#721, #819): im Verwaltungsmodus die Werkbank, sonst die Ablage.
     if (pfad === '/' || pfad.startsWith('/passwort/')) geheZu(admin && !vertretung ? ADMIN_START : '/ablage', true);
     // Zurück von der erneuten Anmeldung beim Anbieter (#241): Die Anmeldung ist frisch, der Modus beginnt ohne Abfrage.
-    else if (teile[0] === 'werkbank' && new URLSearchParams(location.search).has('verwalten') && !admin && verwaltungsmodus.darf)
+    else if (teile[0] === 'werkbank' && new URLSearchParams(location.search).has('verwalten') && !admin && verwaltungsmodus.darf) {
+      // Auch der Reiter „Werkbank“ ohne Modus kommt hierher (#1948); `?verwalten` fällt aus der Adresse.
+      geheZu(pfad, true);
       void verwalten();
+    }
     // Frühere Adressen
     else if (teile[0] === 'einrichtung') geheZu(`/werkbank/typen${teile[1] ? `/${teile[1]}` : ''}`, true);
     else if (teile[0] === 'benutzer') geheZu('/werkbank/benutzer', true);
@@ -153,20 +154,6 @@ export function App() {
           </Knopf>
         </div>
       )}
-      {/* #1948: Nach „Verwaltung beenden“ ist der Reiter der Werkbank weg – einmal sagen, wo es wieder hineingeht. */}
-      {!vertretung && rueckweg && (
-        <div className="hinweisbanner info" role="status" id="rueckweg-hinweis">
-          <p>{t('konten.verwaltung.rueckweg.text')}</p>
-          <div className="knoepfe">
-            <Knopf groesse="klein" onClick={() => rueckwegSchliessen(true)}>
-              {t('konten.verwaltung.rueckweg.nie')}
-            </Knopf>
-            <Knopf groesse="klein" onClick={() => rueckwegSchliessen(false)}>
-              {t('konten.verwaltung.rueckweg.ok')}
-            </Knopf>
-          </div>
-        </div>
-      )}
       {/* #416: Pflicht eingeschaltet, während diese Sitzung lief – weiterarbeiten, aber deutlich darauf hinweisen. */}
       {!vertretung && zweifaktor.ausstehend && (
         <div className="hinweisbanner" role="alert" id="zweifaktor-hinweis">
@@ -212,14 +199,15 @@ export function App() {
           <Marke logo={logoUrl(d.meinDesign)} schriftzug={schriftzugVon(d.meinDesign)} />
           <span className="sr">{t('oberflaeche.app.startseite', { wert: schriftzugVon(d.meinDesign) ? '' : schriftzugVon(null) })}</span>
         </Link>
-        {/* #819: Kein Weg in die Werkbank aus der Ablage-Navigation – nur über das Benutzermenü („Ablago verwalten“).
-            Im Verwaltungsmodus führt der Reiter zurück in die Werkbank. */}
+        {/* #819, #1948: Der Reiter „Werkbank“ steht für jede Person, die Ablago verwalten darf – auch außerhalb des Modus.
+            Dann wirkt er wie „Ablago verwalten“ im Benutzermenü (`?verwalten`: erneut anmelden, danach im Modus). Die
+            Rechtetrennung bleibt: Ohne Modus zeigt die Werkbank nichts, und wer nicht verwalten darf, sieht keinen Reiter. */}
         <nav className="bereiche" aria-label={t('oberflaeche.app.bereiche')} data-anker="kopf.bereiche">
           <Link to="/ablage" className={bereich === 'ablage' ? 'an' : ''}>
             {t('oberflaeche.app.ablage')}
           </Link>
-          {admin && !vertretung && (
-            <Link to="/werkbank" className={bereich === 'werkbank' ? 'an' : ''}>
+          {(admin || verwaltungsmodus.darf) && !vertretung && (
+            <Link to={admin ? '/werkbank' : '/werkbank?verwalten'} className={bereich === 'werkbank' ? 'an' : ''}>
               {t('oberflaeche.app.werkbank')}
             </Link>
           )}
