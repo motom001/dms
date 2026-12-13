@@ -77,15 +77,15 @@ describe('Arbeiter-Pool (#542)', () => {
     }
   });
 
-  it('Zahl der Arbeiter: Vorgabe nach Kernen, DMS_ARBEITER, 0 = aus', () => {
+  it('Zahl der Arbeiter: Vorgabe nach Kernen, ABLAGO_ARBEITER, 0 = aus', () => {
     assert.deepEqual([1, 2, 3, 4, 8, 16, 64].map(vorgabeArbeiter), [1, 1, 1, 2, 4, 4, 4]);
     assert.deepEqual(arbeiterAus({}, 6), { groesse: 3, quelle: 'vorgabe', kerne: 6 });
-    assert.deepEqual(arbeiterAus({ DMS_ARBEITER: '3' }, 2), { groesse: 3, quelle: 'umgebung', kerne: 2 });
-    assert.equal(arbeiterAus({ DMS_ARBEITER: '0' }, 2).groesse, 0);
-    const falsch = arbeiterAus({ DMS_ARBEITER: 'viele' }, 4);
+    assert.deepEqual(arbeiterAus({ ABLAGO_ARBEITER: '3' }, 2), { groesse: 3, quelle: 'umgebung', kerne: 2 });
+    assert.equal(arbeiterAus({ ABLAGO_ARBEITER: '0' }, 2).groesse, 0);
+    const falsch = arbeiterAus({ ABLAGO_ARBEITER: 'viele' }, 4);
     assert.equal(falsch.groesse, 2);
-    assert.match(falsch.fehler!, /DMS_ARBEITER/);
-    assert.equal(arbeiterAus({ DMS_ARBEITER: '17' }, 4).quelle, 'vorgabe');
+    assert.match(falsch.fehler!, /ABLAGO_ARBEITER/);
+    assert.equal(arbeiterAus({ ABLAGO_ARBEITER: '17' }, 4).quelle, 'vorgabe');
   });
 
   it(`Warnung erst, wenn ${SCHLEIFE_MINUTEN} Minutenfenster hintereinander p99 > ${SCHLEIFE_GRENZE_MS} ms haben`, () => {
@@ -152,9 +152,9 @@ describe('Ablage während eines großen Exports (#542)', () => {
       };
     };
 
-    richteArbeiterEin({ DMS_ARBEITER: '0' });
+    richteArbeiterEin({ ABLAGO_ARBEITER: '0' });
     const ohne = await messe();
-    richteArbeiterEin({ DMS_ARBEITER: '1' });
+    richteArbeiterEin({ ABLAGO_ARBEITER: '1' });
     await messe(); // Arbeiter warm laufen lassen (Laden von pdf-lib)
     const mit = await messe();
     const r = (x: number) => Math.round(x);

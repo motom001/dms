@@ -64,7 +64,7 @@ import { anmeldungsPruefer } from './http/ueberlast-pruefer';
 const pfad = (rel: string) => fileURLToPath(new URL(rel, import.meta.url));
 const env = process.env;
 const { cfg, log, ordnerPruefung, ordner, version, prozessEinstellung, verbund, leiter, lasttest } = await vorbereiten({ env, pfad });
-/** Grund, warum der Lasttest trotz DMS_LASTTEST nicht läuft (echte Ablage) – für die Werkbank-Übersicht. */
+/** Grund, warum der Lasttest trotz ABLAGO_LASTTEST nicht läuft (echte Ablage) – für die Werkbank-Übersicht. */
 let lasttestAbbruch: string | null = null;
 const { ohneDatenbankVolume, ABSTURZ_MS, start, beimStartfehler } = await oeffneStartseite({
   env,
@@ -79,7 +79,7 @@ const { ohneDatenbankVolume, ABSTURZ_MS, start, beimStartfehler } = await oeffne
 const { einrichtungscode, umgebung } = liesUmgebung({ ordner, env, log });
 const { db, datenbankUrl } = await bindeDatenbankAn({ ordner, log, umgebung, env, verbund, start, einrichtungscode, cfg });
 const { verbindungsZahl, verbindungsteile, eigeneVerbindungen } = await teileVerbindungen({ env, verbund, leiter, log, datenbankUrl });
-const { sql, sperren, pgVersion, verbindungswarten, datenbankpruefung, poolmessung, ueberlast, mandant, zustandDb, lebt, nurEiner } =
+const { sql, sperren, pgVersion, verbindungswarten, datenbankpruefung, poolmessung, ueberlast, zustandDb, lebt, nurEiner } =
   await verbindeDatenbank({
     datenbankUrl,
     eigeneVerbindungen,
@@ -464,7 +464,6 @@ const app = await baueApp(dienst, konten, {
   designs,
   einrichtung,
   anbindung: anbindungVerwaltung,
-  mandantHinweis: mandant.hinweis,
   mandantName: () => mandantNamen(sql, cfg.haushalt).name(),
   apiSchluessel,
   betrieb,
@@ -591,7 +590,7 @@ if (lasttest.wahl) {
     intern = s;
     const adresse = s.address();
     const ziel = `http://127.0.0.1:${typeof adresse === 'object' && adresse ? adresse.port : 0}`;
-    const skriptEnv = { ...env, DMS_GEHEIM: ordner.geheim };
+    const skriptEnv = { ...env, ABLAGO_GEHEIM: ordner.geheim };
     const p = await pruefeZiel(skript, ziel, skriptEnv);
     if (p.ok) {
       const daten = dirname(ordner.geheim);
@@ -625,7 +624,7 @@ if (lasttest.wahl) {
   }
   if (lasttestAbbruch)
     log.error(
-      `DMS_LASTTEST ist gesetzt, der Lasttest startet aber nicht: ${lasttestAbbruch} Ablago läuft normal weiter – entferne die Variable.`,
+      `ABLAGO_LASTTEST ist gesetzt, der Lasttest startet aber nicht: ${lasttestAbbruch} Ablago läuft normal weiter – entferne die Variable.`,
     );
 }
 bedieneProzessgruppen({ verbund, lasttestSeite, lasttestIntern, leiter, env });

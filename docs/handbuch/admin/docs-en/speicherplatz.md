@@ -52,7 +52,7 @@ If Ablago is slow, you see here what the cause is – without the NAS's console.
 
 Ablago answers all requests in **one** thread. If it is computing something big, all others wait. That's why the heavy work runs in separate **workers** next to the main thread: stamping and watermarks when passing on, editing and merging pages, redacting, shrinking, thumbnails of photos, PDF exports, access copies, labels, deletion concept and deletion log as PDF, demo documents as well as Excel and CSV tables of large exports. Text recognition and thumbnails of PDFs always ran as separate programs; the [package runner](pakete.md) is a separate process and has nothing to do with the workers.
 
-- **Number of workers:** the default is half of the cores the container may use (limit `cpus:` in the Compose file, otherwise all cores of the computer) – at least 1, at most 4. The main thread and PostgreSQL need the remaining cores. It can be changed with the environment variable `DMS_ARBEITER` (1–16, see [Installation](installation.md#einstellungen)); `DMS_ARBEITER=0` switches the workers off – then everything runs in the main thread as before (only for troubleshooting).
+- **Number of workers:** the default is half of the cores the container may use (limit `cpus:` in the Compose file, otherwise all cores of the computer) – at least 1, at most 4. The main thread and PostgreSQL need the remaining cores. It can be changed with the environment variable `ABLAGO_ARBEITER` (1–16, see [Installation](installation.md#einstellungen)); `ABLAGO_ARBEITER=0` switches the workers off – then everything runs in the main thread as before (only for troubleshooting).
 - **Queue:** if all workers are busy, a job waits. If 50 are already waiting, Ablago answers immediately with "A great many PDF jobs and exports are running right now. Please try again in a minute." (HTTP 503) instead of endlessly.
 - **Time limit:** a job may take at most **10 minutes**. After that the worker is ended, and the user reads "Processing took longer than 10 minutes and was cancelled."
 - **Memory:** a worker may occupy at most 1.5 GB. If a huge PDF needs more, only this job fails ("… more memory than allowed …"), not Ablago.
@@ -66,10 +66,10 @@ Below the values is **Settings for many simultaneous requests** – only for vie
 
 | Line | Variable | allowed | Default |
 | --- | --- | --- | --- |
-| Processes for requests | `DMS_PROZESSE` | 1–16 or `auto` | automatic (2 from 4 cores and 8 GB), in both images (image `dms`) |
-| Workers for PDF and exports | `DMS_ARBEITER` | 0–16 | half of the cores, 1 to 4 |
-| Database connections (all processes together) | `DMS_DB_VERBINDUNGEN` | 2–100 | 10, 4 more for each further process |
-| Simultaneous requests at most | `DMS_MAX_ANFRAGEN` | 20–10,000 | 250 |
+| Processes for requests | `ABLAGO_PROZESSE` | 1–16 or `auto` | automatic (2 from 4 cores and 8 GB), in both images (image `dms`) |
+| Workers for PDF and exports | `ABLAGO_ARBEITER` | 0–16 | half of the cores, 1 to 4 |
+| Database connections (all processes together) | `ABLAGO_DB_VERBINDUNGEN` | 2–100 | 10, 4 more for each further process |
+| Simultaneous requests at most | `ABLAGO_MAX_ANFRAGEN` | 20–10,000 | 250 |
 
 With [several processes](technik.md#mehrere-prozesse), workers and simultaneous requests apply **per process**; the value is then followed by "per process, together …". The connections apply to all processes together; after them it says how they are divided ("leader 9, each further one 5"). Above it, the table **Processes** shows per process its task (process 1 leads and does the background work), memory, computing time, waiting time and running requests; *Ablago* under memory is then the sum of all processes.
 
@@ -79,10 +79,10 @@ If something gets tight, a **bottleneck** notice appears above the values with t
 
 | Bottleneck | when | Variable |
 | --- | --- | --- |
-| Server waiting time | often above 100 ms for 5 minutes (see above) | `DMS_ARBEITER` – the workers take PDF work and exports off the main thread. If the CPU is full anyway, only more computing time for the container helps. |
-| Waiting for a database connection | usually above 50 ms in the last minute | `DMS_DB_VERBINDUNGEN` – only sensible if CPU and database aren't at capacity |
-| Workers' queue full | a job was rejected in the last 15 minutes | `DMS_ARBEITER` – only sensible with free cores |
-| Overload protection | "very busy right now" (503) in the last 15 minutes | `DMS_MAX_ANFRAGEN` – first check whether a program (e.g. via WebDAV) is sending unusually many requests; a higher limit doesn't make Ablago faster |
+| Server waiting time | often above 100 ms for 5 minutes (see above) | `ABLAGO_ARBEITER` – the workers take PDF work and exports off the main thread. If the CPU is full anyway, only more computing time for the container helps. |
+| Waiting for a database connection | usually above 50 ms in the last minute | `ABLAGO_DB_VERBINDUNGEN` – only sensible if CPU and database aren't at capacity |
+| Workers' queue full | a job was rejected in the last 15 minutes | `ABLAGO_ARBEITER` – only sensible with free cores |
+| Overload protection | "very busy right now" (503) in the last 15 minutes | `ABLAGO_MAX_ANFRAGEN` – first check whether a program (e.g. via WebDAV) is sending unusually many requests; a higher limit doesn't make Ablago faster |
 
 **Not available** is shown where the container can't read a value – Ablago doesn't estimate anything and needs no additional permissions (no privileged container, no Docker socket). If the database runs in a container of its own or on another server, Ablago doesn't see **its** load; that is noted below the memory.
 

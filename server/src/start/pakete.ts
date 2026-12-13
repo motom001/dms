@@ -89,7 +89,7 @@ export function verbindePakete(bisher: Bisher) {
   // Systemzustand → Auslastung (#409): CPU, Arbeitsspeicher, Netzwerk jede Minute, nur im Arbeitsspeicher.
   const systemlast = new Systemlast({
     laeufer: () => laeufer.pid,
-    postgres: process.env.DMS_VARIANTE === 'komplett',
+    postgres: process.env.ABLAGO_VARIANTE === 'komplett',
     schleife: () => !!messung.auslastung.warnung(),
   });
   systemlast.start();

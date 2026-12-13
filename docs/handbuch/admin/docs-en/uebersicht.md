@@ -1,12 +1,12 @@
 # Workbench and overview {#werkbank-und-ubersicht}
 
-The **workbench** only exists in [Administration mode](verwalten.md#der-verwaltungsmodus): user menu → **Administer Ablago**. Afterwards you land on the **overview** – it shows the messages of your own areas. If a link leads you into the workbench (e.g. from an email "Backup failed"), you land exactly there after "Administer Ablago". You can reach the **Library** in this mode at any time via **Library** at the top, for instance to check what a folder contains. On the left are the areas you may manage, in groups, ordered by what you want to do right now – build the Library, manage users, data protection, bring in post, back up data, change basic settings or track down an error. Which areas you see depends on the [Template](#werkbank-anpassen):
+The **workbench** only exists in [Administration mode](verwalten.md#der-verwaltungsmodus): user menu → **Administer Ablago**. Afterwards you land on the **overview** – it shows the messages of your own areas. If a link leads you into the workbench (e.g. from an email "Backup failed"), you land exactly there after "Administer Ablago". You can reach the **Library** in this mode at any time via **Library** at the top, for instance to check what a folder contains. At the very top left it says **You are in administration**, with the way back to the Library – so it is clear where you are, even the first time. Below it are the areas you may manage, in groups, ordered by what you want to do right now – manage users, build the Library, data protection, bring in post, back up data, change basic settings or track down an error. At the top is what you need most often after the first setup: users, folder types and views. You usually install **packages** once while setting up; that is why they are at the end of *Build the Library*. Which areas you see depends on the [Template](#werkbank-anpassen):
 
 <!-- bereiche:gruppen -->
 | Group | Areas |
 | --- | --- |
-| **Build the Library** | [Packages](pakete.md), [Example Library](beispielablage.md), [Folder types](mappentypen.md), [Views](sichten.md), [Number sequences](nummernkreise.md), [Automations](automatisierungen.md), [Automation templates](automatisierungsvorlagen.md), [Tours](rundgaenge.md), [Tips](tipps.md) |
 | **Users and security** | [Users](benutzer.md), [Encryption](verschluesselung.md), [Retention expired](archiv.md#nach-der-frist-aufbewahrung-abgelaufen) (only with archive mode), [Stamps](stempel.md) |
+| **Build the Library** | [Folder types](mappentypen.md), [Views](sichten.md), [Number sequences](nummernkreise.md), [Automations](automatisierungen.md), [Automation templates](automatisierungsvorlagen.md), [Tours](rundgaenge.md), [Tips](tipps.md), [Packages](pakete.md), [Example Library](beispielablage.md) |
 | **Data protection** | [Data protection requests](datenschutz.md#auskunft-erteilen), [Deletion concept](loeschkonzept.md#aus-dem-dms-erzeugen), [Deletion log](datenschutz.md#loschprotokoll) |
 | **Post and intake** | [Mailboxes](postfaecher.md), [Intake folder](eingangsordner.md) (only if the folder is mounted), [WebDAV drive](webdav.md), [Synonyms](suche.md#gleichbedeutende-worter) |
 | **Back up data** | [Backup](sicherung.md), [Full export](export.md), [Bin](papierkorb.md), [Back up data → Settings](daten-einstellungen.md) |
@@ -123,7 +123,7 @@ Two notices you close with a button of their own instead – they don't come bac
 | Emergency access is active (RESCUE file) | red | `notfallzugang` |
 | Emergency access was used with the emergency code – until "Read" | red | `notfallzugang.benutzt` |
 | Ablago can't tell the home network from the internet: requests arrive with the gateway address of the Docker network ([Home network can't be determined](anmeldeschutz.md#heimnetz-nicht-bestimmbar)) | yellow | `heimnetz.gateway` |
-| TRUST_PROXY names a whole network instead of your proxy's address: requests come directly from the gateway, and the network covers it ([Home network can't be determined](anmeldeschutz.md#heimnetz-nicht-bestimmbar)) | yellow | `proxy.netz` |
+| ABLAGO_TRUST_PROXY names a whole network instead of your proxy's address: requests come directly from the gateway, and the network covers it ([Home network can't be determined](anmeldeschutz.md#heimnetz-nicht-bestimmbar)) | yellow | `proxy.netz` |
 | PUID and PGID are missing – data folders on a NAS folder now belong to the default 1000:1000 ([Without administrator rights](aktualisieren.md#ohne-root)) | yellow | `kennung.puid` |
 | Storage limit reached | red | `speicherplatz.grenze` |
 | Storage space is getting tight | yellow | `speicherplatz.knapp` |
@@ -162,10 +162,10 @@ Two notices you close with a button of their own instead – they don't come bac
 | The [export folder](export.md#export-ordner) is inside the backup folder | red | `export.im-sicherungsordner` |
 | Exports moved out of the backup folder on the update | notice (red if something was left behind) | `export.umzug` |
 | dms-komplett: the database is only stored inside the container (`/data/postgres` without a volume) and would be lost with the next update – [rescue the data](https://help.ablago.app/installieren/aktuell/en/komplett/#datenbank-retten) | red | `datenbank.ohne-volume` |
-| DATABASE_URL differs from the database connection | yellow | `anbindung.abweichend` |
+| ABLAGO_DATABASE_URL differs from the database connection | yellow | `anbindung.abweichend` |
 | Database connection changed, restart needed | yellow | `anbindung.neustart` |
 | Ablago still logs in to the database with MD5 – [switch to SCRAM](installation.md#scram); also in the system status | yellow | `datenbank.md5` |
-| DMS_LASTTEST in a real installation | yellow | `lasttest` |
+| ABLAGO_LASTTEST in a real installation | yellow | `lasttest` |
 | The [Example Library](beispielablage.md) is set up (until you remove it) | notice | `beispielablage` |
 | Package still needs settings | yellow | `paket-einstellungen` |
 | Packages paused – each with the reason in words ([Pausing](pakete.md#anhalten)) | yellow | `pakete.angehalten` |
@@ -221,8 +221,10 @@ You choose the level in the setup wizard in the step “Use” and later here. E
 | Area | Beginner | Household | Self-employed | Business | Everything |
 | --- | :-: | :-: | :-: | :-: | :-: |
 | Overview | ● | ● | ● | ● | ● |
-| [Packages](pakete.md) | ● | ● | ● | ● | ● |
-| [Example Library](beispielablage.md) | ● | ● | ● | ● | ● |
+| [Users](benutzer.md) | ● | ● | ● | ● | ● |
+| [Encryption](verschluesselung.md) | ● | ● | ● | ● | ● |
+| [Retention expired](archiv.md#nach-der-frist-aufbewahrung-abgelaufen) |   |   | ● | ● | ● |
+| [Stamps](stempel.md) |   | ● | ● | ● | ● |
 | [Folder types](mappentypen.md) |   | ● | ● | ● | ● |
 | [Views](sichten.md) |   | ● | ● | ● | ● |
 | [Number sequences](nummernkreise.md) |   |   | ● | ● | ● |
@@ -230,10 +232,8 @@ You choose the level in the setup wizard in the step “Use” and later here. E
 | [Automation templates](automatisierungsvorlagen.md) |   | ● | ● | ● | ● |
 | [Tours](rundgaenge.md) |   |   |   | ● | ● |
 | [Tips](tipps.md) |   | ● | ● | ● | ● |
-| [Users](benutzer.md) | ● | ● | ● | ● | ● |
-| [Encryption](verschluesselung.md) | ● | ● | ● | ● | ● |
-| [Retention expired](archiv.md#nach-der-frist-aufbewahrung-abgelaufen) |   |   | ● | ● | ● |
-| [Stamps](stempel.md) |   | ● | ● | ● | ● |
+| [Packages](pakete.md) | ● | ● | ● | ● | ● |
+| [Example Library](beispielablage.md) | ● | ● | ● | ● | ● |
 | [Data protection requests](datenschutz.md#auskunft-erteilen) |   |   | ● | ● | ● |
 | [Deletion concept](loeschkonzept.md#aus-dem-dms-erzeugen) |   |   | ● | ● | ● |
 | [Deletion log](datenschutz.md#loschprotokoll) |   |   | ● | ● | ● |
@@ -279,8 +279,10 @@ If a hidden area is set up, for instance a mailbox or sign-in via a provider, it
 <!-- bereiche:wofuer -->
 | Area | What for | Level |
 | --- | --- | --- |
-| [Packages](pakete.md) | Install ready-made folder types and views | from Beginner |
-| [Example Library](beispielablage.md) | Create a filled Library to look around in and remove it again | from Beginner |
+| [Users](benutzer.md) | Create users and roles | from Beginner |
+| [Encryption](verschluesselung.md) | The key for passwords and backups | from Beginner |
+| [Retention expired](archiv.md#nach-der-frist-aufbewahrung-abgelaufen) | Check and delete folders whose retention period has expired (only with archive mode) | from Self-employed |
+| [Stamps](stempel.md) | Templates for stamps and watermarks when passing on | from Household |
 | [Folder types](mappentypen.md) | Build your own kinds of folders | from Household |
 | [Views](sichten.md) | Arrange the collections on the left in the library | from Household |
 | [Number sequences](nummernkreise.md) | Sequential numbers, e.g. for invoices | from Self-employed |
@@ -288,10 +290,8 @@ If a hidden area is set up, for instance a mailbox or sign-in via a provider, it
 | [Automation templates](automatisierungsvorlagen.md) | Templates for runs on a folder: “Assign task”, “Remind”, follow-up – when they run, who gets the task and what is asked when applying them | from Household |
 | [Tours](rundgaenge.md) | When your business wants to write its own tours or switch tours on or off – short guided tours of the real interface. | from Business |
 | [Tips](tipps.md) | When you want to adapt tips to the way you work, write your own or switch some off. | from Household |
-| [Users](benutzer.md) | Create users and roles | from Beginner |
-| [Encryption](verschluesselung.md) | The key for passwords and backups | from Beginner |
-| [Retention expired](archiv.md#nach-der-frist-aufbewahrung-abgelaufen) | Check and delete folders whose retention period has expired (only with archive mode) | from Self-employed |
-| [Stamps](stempel.md) | Templates for stamps and watermarks when passing on | from Household |
+| [Packages](pakete.md) | Install ready-made folder types and views | from Beginner |
+| [Example Library](beispielablage.md) | Create a filled Library to look around in and remove it again | from Beginner |
 | [Data protection requests](datenschutz.md#auskunft-erteilen) | Access requests under Art. 15 GDPR for customers, tenants and contacts: request, create, deliver, evidence | from Self-employed |
 | [Deletion concept](loeschkonzept.md#aus-dem-dms-erzeugen) | Create a deletion concept: close gaps and set which folder types contain personal data | from Self-employed |
 | [Deletion log](datenschutz.md#loschprotokoll) | Evidence of what was deleted when – view, filter, export as PDF or CSV | from Self-employed |

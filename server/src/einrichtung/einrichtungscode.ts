@@ -12,16 +12,16 @@ import { t } from '../sprache/sprache';
  * Rechner im Netz abfragen. Er steht im Container-Protokoll und in /data/geheim/EINRICHTUNGSCODE
  * und wird nach dem Anlegen des Administrators gelöscht.
  *
- * App-Stores (#176): Mit DMS_EINRICHTUNGSCODE=aus entfällt der Code. Die Umbrel-Vorlage schaltet die
+ * App-Stores (#176): Mit ABLAGO_EINRICHTUNGSCODE=aus entfällt der Code. Die Umbrel-Vorlage schaltet die
  * Umbrel-Anmeldung vor der App ab (PROXY_AUTH_ADD: "false"), weil Familienmitglieder sich mit eigenem
  * DMS-Konto anmelden; dort wie auf ZimaOS/CasaOS gilt das Heimnetz bis zur Einrichtung als
  * vertrauenswürdig. Der Code ließe sich dort nur über Protokoll oder Kommandozeile finden. Durchgesetzt wird das
  * (#1359): Ohne Code geht die Einrichtung nur aus dem Heimnetz (dieselbe Prüfung wie beim Notfallzugang, mit
- * TRUST_PROXY); Anfragen von außen bekommen 403 mit Hinweis.
+ * ABLAGO_TRUST_PROXY); Anfragen von außen bekommen 403 mit Hinweis.
  *
  * Vorgabe für Docker und NAS (#1965): aus dem Heimnetz kein Code, von außerhalb weiterhin Pflicht – dieselbe Prüfung
- * mit TRUST_PROXY. Der Code wird trotzdem erzeugt und ins Protokoll geschrieben, für die Einrichtung von unterwegs.
- * Mit DMS_EINRICHTUNGSCODE=immer verlangt Ablago ihn wie früher auch im Heimnetz (etwa in einem geteilten Netz).
+ * mit ABLAGO_TRUST_PROXY. Der Code wird trotzdem erzeugt und ins Protokoll geschrieben, für die Einrichtung von unterwegs.
+ * Mit ABLAGO_EINRICHTUNGSCODE=immer verlangt Ablago ihn wie früher auch im Heimnetz (etwa in einem geteilten Netz).
  */
 export const CODE_DATEI = 'EINRICHTUNGSCODE';
 /**
@@ -29,7 +29,7 @@ export const CODE_DATEI = 'EINRICHTUNGSCODE';
  * `aus` nie – dann geht die Einrichtung nur aus dem Heimnetz (#1359).
  */
 export type CodeArt = 'heimnetz' | 'immer' | 'aus';
-/** DMS_EINRICHTUNGSCODE lesen: `aus` und `immer` wörtlich, alles andere (auch leer) ist die Vorgabe `heimnetz`. */
+/** ABLAGO_EINRICHTUNGSCODE lesen: `aus` und `immer` wörtlich, alles andere (auch leer) ist die Vorgabe `heimnetz`. */
 export const codeArtAus = (wert: string | undefined): CodeArt => {
   const w = wert?.trim().toLowerCase();
   return w === 'aus' || w === 'immer' ? w : 'heimnetz';
@@ -74,7 +74,7 @@ export class Einrichtungscode {
     private jetzt: () => number = Date.now,
     readonly art: CodeArt = 'immer',
   ) {}
-  /** Ganz ohne Code (DMS_EINRICHTUNGSCODE=aus): nur aus dem Heimnetz. */
+  /** Ganz ohne Code (ABLAGO_EINRICHTUNGSCODE=aus): nur aus dem Heimnetz. */
   get abgeschaltet() {
     return this.art === 'aus';
   }
@@ -93,7 +93,7 @@ export class Einrichtungscode {
   async bereitstellen(): Promise<string> {
     if (this.abgeschaltet) {
       log.warn(
-        'Ablago ist noch nicht eingerichtet – ohne Einrichtungscode – nur aus dem Heimnetz (DMS_EINRICHTUNGSCODE=aus). Richte es gleich im Browser ein.',
+        'Ablago ist noch nicht eingerichtet – ohne Einrichtungscode – nur aus dem Heimnetz (ABLAGO_EINRICHTUNGSCODE=aus). Richte es gleich im Browser ein.',
       );
       return '';
     }

@@ -79,7 +79,7 @@ function starte(o: ReturnType<typeof aufbau>, env: Record<string, string> = {}, 
     'log() { echo "[t] $*"; }',
     '. "$HILFEN"',
     'benutzer_pruefen || { echo "WAHL-FEHLER"; exit 0; }',
-    'echo "WAHL $PUID:$PGID $DMS_KENNUNG_HERKUNFT ${DMS_KENNUNG_GRUND:--}"',
+    'echo "WAHL $PUID:$PGID $ABLAGO_KENNUNG_HERKUNFT ${ABLAGO_KENNUNG_GRUND:--}"',
     uebernehmen ? 'if ordner_uebernehmen; then echo ERGEBNIS-OK; else echo ERGEBNIS-FEHLT; fi' : 'true',
   ].join('\n');
   const r = spawnSync('dash', ['-c', skript], {
@@ -87,12 +87,12 @@ function starte(o: ReturnType<typeof aufbau>, env: Record<string, string> = {}, 
     env: {
       PATH: process.env.PATH,
       HILFEN,
-      DMS_DATEN_WURZEL: o.data,
-      DMS_EINHAENGEPUNKTE: o.mountinfo,
-      DMS_RECHTE_MERKER: o.merker,
-      DMS_VORSTART: 'true',
-      DMS_VORSTART_DATEI: join(o.w, 'vorstart'),
-      DMS_WERKZEUG_WURZEL: join(o.w, 'werkzeuge'),
+      ABLAGO_DATEN_WURZEL: o.data,
+      ABLAGO_EINHAENGEPUNKTE: o.mountinfo,
+      ABLAGO_RECHTE_MERKER: o.merker,
+      ABLAGO_VORSTART: 'true',
+      ABLAGO_VORSTART_DATEI: join(o.w, 'vorstart'),
+      ABLAGO_WERKZEUG_WURZEL: join(o.w, 'werkzeuge'),
       ...env,
     },
   });
@@ -277,7 +277,7 @@ describe(
       assert.match(r.aus, /PUID: "1027"/);
       assert.match(r.aus, /PGID: "101"/);
       assert.match(r.aus, /sudo chown -R 1026:100 <Ordner auf dem NAS>/);
-      const env = { DMS_RECHTE_MERKER: o.merker };
+      const env = { ABLAGO_RECHTE_MERKER: o.merker };
       assert.deepEqual(rechtefehler(env), {
         fehler: [{ ordner: 'geheim', besitzer: '1027:101', rechte: '700', schreibgeschuetzt: false }],
         vorschlag: { puid: 1027, pgid: 101 },
@@ -289,7 +289,7 @@ describe(
       starte(o);
       const aus = execFileSync('dash', [ALS, 'id', '-u'], {
         encoding: 'utf8',
-        env: { PATH: process.env.PATH, DMS_RECHTE_MERKER: o.merker },
+        env: { PATH: process.env.PATH, ABLAGO_RECHTE_MERKER: o.merker },
       });
       assert.equal(aus.trim(), '1026');
     });
@@ -297,7 +297,7 @@ describe(
 );
 
 describe('Benutzer von Ablago im Server (#1466)', () => {
-  const env = { DMS_KENNUNG_HERKUNFT: 'daten daten', DMS_RECHTE_MERKER: '/merker' };
+  const env = { ABLAGO_KENNUNG_HERKUNFT: 'daten daten', ABLAGO_RECHTE_MERKER: '/merker' };
   const lesen = (inhalt: Record<string, string>) => (p: string) => {
     const name = p.replace('/merker/', '');
     if (!(name in inhalt)) throw Object.assign(new Error('fehlt'), { code: 'ENOENT' });
@@ -376,7 +376,7 @@ describe('Startseite: Benutzer von Ablago (#1466)', () => {
       komplett: false,
       sprache: 'de',
       kennung: startseitenKennung(
-        { DMS_KENNUNG_HERKUNFT: 'vorgabe vorgabe', DMS_KENNUNG_GRUND: 'root', DMS_RECHTE_MERKER: '/m', ...extra },
+        { ABLAGO_KENNUNG_HERKUNFT: 'vorgabe vorgabe', ABLAGO_KENNUNG_GRUND: 'root', ABLAGO_RECHTE_MERKER: '/m', ...extra },
         (p) => {
           const n = p.replace('/m/', '');
           if (!(n in inhalt)) throw new Error('fehlt');

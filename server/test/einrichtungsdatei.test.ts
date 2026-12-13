@@ -22,9 +22,9 @@ const DOKU = ['docs/handbuch/admin/docs/einrichtungsdatei', 'docs/handbuch/entwi
 
 /** Die Beispieldatei aus den Handbüchern – nur Persona-Namen und Beispiel-Domains. */
 const BEISPIEL: Einrichtungsplan = {
-  datenbank: { host: 'db', port: 5432, datenbank: 'dms', benutzer: 'dms', passwort: '${DMS_DB_PASSWORT}' },
+  datenbank: { host: 'db', port: 5432, datenbank: 'dms', benutzer: 'dms', passwort: '${ABLAGO_DB_PASSWORT}' },
   ablage: 'Familie Beispiel',
-  konto: { name: 'Lena Beispiel', email: 'lena@example.org', passwort: '${DMS_KONTO_PASSWORT}' },
+  konto: { name: 'Lena Beispiel', email: 'lena@example.org', passwort: '${ABLAGO_KONTO_PASSWORT}' },
   nutzung: 'privat',
   werkbank: 'einsteiger',
   darf: { pakete: 'lokal', selbst: 'vorschlag' },
@@ -44,7 +44,7 @@ const BEISPIEL: Einrichtungsplan = {
       benutzer: 'ablago@example.org',
       absender: 'Ablago <ablago@example.org>',
       selbstsigniert: false,
-      passwort: '${DMS_MAIL_PASSWORT}',
+      passwort: '${ABLAGO_MAIL_PASSWORT}',
     },
   },
 };
@@ -260,7 +260,7 @@ describe('Konfigurationsdatei (#806): keine Geheimnisse', () => {
     assert.deepEqual([f[0].zeile, f[0].feld], [5, 'konto.passwort']);
     assert.match(f[0].text, /Passwörter gehören nicht in die Datei/);
     assert.equal(
-      fehlerVon('ablago-einrichtung: 1\nablage: X\nkonto:\n  email: a@example.org\n  passwort: ${DMS_KONTO_PASSWORT}\n').length,
+      fehlerVon('ablago-einrichtung: 1\nablage: X\nkonto:\n  email: a@example.org\n  passwort: ${ABLAGO_KONTO_PASSWORT}\n').length,
       0,
       'Verweis geht',
     );
@@ -283,8 +283,8 @@ describe('Konfigurationsdatei (#806): keine Geheimnisse', () => {
     });
     const text = schreibeEinrichtungsdatei(p);
     assert.doesNotMatch(text, /ein-langes-passwort|mailgeheim/);
-    assert.match(text, /passwort: \$\{DMS_DB_PASSWORT\}/);
-    assert.doesNotMatch(text, /DMS_KONTO_PASSWORT|DMS_MAIL_PASSWORT/);
+    assert.match(text, /passwort: \$\{ABLAGO_DB_PASSWORT\}/);
+    assert.doesNotMatch(text, /ABLAGO_KONTO_PASSWORT|ABLAGO_MAIL_PASSWORT/);
   });
 });
 
@@ -347,10 +347,10 @@ describe('Konfigurationsdatei (#806): Prüfung gegen das Schema', () => {
 
   it('#821: Dateien aus 0.191/0.192 – „administrator“ gilt als „Dein Konto“, „erster-benutzer“ fällt mit Hinweis weg', () => {
     const alt =
-      'ablago-einrichtung: 1\nablage: Familie Beispiel\nadministrator:\n  name: Lena\n  email: lena@example.org\n  passwort: ${DMS_ADMIN_PASSWORT}\nerster-benutzer:\n  name: Jonas\n  email: jonas@example.org\n';
+      'ablago-einrichtung: 1\nablage: Familie Beispiel\nadministrator:\n  name: Lena\n  email: lena@example.org\n  passwort: ${ABLAGO_ADMIN_PASSWORT}\nerster-benutzer:\n  name: Jonas\n  email: jonas@example.org\n';
     const r = liesEinrichtungsdatei(alt);
     assert.deepEqual(r.fehler, []);
-    assert.deepEqual(r.plan?.konto, { name: 'Lena', email: 'lena@example.org', passwort: '${DMS_ADMIN_PASSWORT}' });
+    assert.deepEqual(r.plan?.konto, { name: 'Lena', email: 'lena@example.org', passwort: '${ABLAGO_ADMIN_PASSWORT}' });
     assert.equal(r.hinweise.length, 1);
     assert.match(r.hinweise[0], /ersten Benutzer \(Jonas\).*Werkbank → Benutzer/);
     assert.doesNotMatch(schreibeEinrichtungsdatei(r.plan!), /administrator|erster-benutzer|Jonas/, 'gespeichert wird nur noch „konto“');
@@ -427,10 +427,10 @@ describe('Erst sammeln, dann einrichten (#804)', () => {
     const { e } = await neueEinrichtung();
     const { text, name } = e.dateiSchreiben({
       ...BEISPIEL,
-      datenbank: { host: 'anders', port: 1, datenbank: 'x', benutzer: 'y', passwort: '${DMS_DB_PASSWORT}' },
+      datenbank: { host: 'anders', port: 1, datenbank: 'x', benutzer: 'y', passwort: '${ABLAGO_DB_PASSWORT}' },
     });
     assert.equal(name, 'ablago-einrichtung.yaml');
-    assert.match(text, /rechner: db\n  port: 5432\n  name: dms\n  benutzer: dms\n  passwort: \$\{DMS_DB_PASSWORT\}/);
+    assert.match(text, /rechner: db\n  port: 5432\n  name: dms\n  benutzer: dms\n  passwort: \$\{ABLAGO_DB_PASSWORT\}/);
     const r = e.dateiLesen(
       schreibeEinrichtungsdatei({ ...BEISPIEL, datenbank: { host: 'nas', port: 5433, datenbank: 'ablago', benutzer: 'ablago' } }),
     );
@@ -547,7 +547,7 @@ describe('Schnittstellen des Assistenten über HTTP (#804, #806)', { skip: echte
     }
   });
 
-  it('ohne Einrichtungscode (DMS_EINRICHTUNGSCODE=aus, #1359): von außen 403 mit Hinweis, aus dem Heimnetz möglich', async () => {
+  it('ohne Einrichtungscode (ABLAGO_EINRICHTUNGSCODE=aus, #1359): von außen 403 mit Hinweis, aus dem Heimnetz möglich', async () => {
     const { baueApp } = await import('../src/http/http');
     const { Dienst } = await import('../src/dienst/dienst');
     const { speicherRepo } = await import('../src/repo/speicher');

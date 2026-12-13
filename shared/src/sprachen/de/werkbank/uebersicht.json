@@ -31,9 +31,9 @@
   "uebersicht.notfallcode.knopf": "Zum Konto",
   "uebersicht.notfallcode.gelesen": "Gelesen",
   "uebersicht.heimnetz-gateway": "Ablago kann Heimnetz und Internet nicht unterscheiden.",
-  "uebersicht.heimnetz-gateway.text": "Anfragen kommen mit der Adresse {adresse} an, der Gateway-Adresse des eigenen Netzes, bei Docker die des Docker-Netzes (zuletzt {datum}). Ablago glaubt Proxy-Angaben von dort nicht; die Anfragen gelten nicht als Heimnetz, auch nicht für den Notfallzugang und die Einrichtung ohne Code, und teilen sich eine Adresse für den Anmeldeschutz. Läuft dein Reverse-Proxy auf demselben Rechner, setze TRUST_PROXY auf {adresse}. Sonst: Portfreigabe ohne Userland-Proxy oder eine eigene Adresse für den Container (macvlan).",
+  "uebersicht.heimnetz-gateway.text": "Anfragen kommen mit der Adresse {adresse} an, der Gateway-Adresse des eigenen Netzes, bei Docker die des Docker-Netzes (zuletzt {datum}). Ablago glaubt Proxy-Angaben von dort nicht; die Anfragen gelten nicht als Heimnetz, auch nicht für den Notfallzugang und die Einrichtung ohne Code, und teilen sich eine Adresse für den Anmeldeschutz. Läuft dein Reverse-Proxy auf demselben Rechner, setze ABLAGO_TRUST_PROXY auf {adresse}. Sonst: Portfreigabe ohne Userland-Proxy oder eine eigene Adresse für den Container (macvlan).",
   "uebersicht.heimnetz-gateway.knopf": "Zum Notfallzugang",
-  "uebersicht.proxy-netz": "TRUST_PROXY nennt ein ganzes Netz ({netz}) statt der Adresse deines Proxys.",
+  "uebersicht.proxy-netz": "ABLAGO_TRUST_PROXY nennt ein ganzes Netz ({netz}) statt der Adresse deines Proxys.",
   "uebersicht.proxy-netz.text": "Anfragen kommen direkt vom Gateway {adresse} (zuletzt {datum}), und das Netz deckt es ab. Trage nur die Adresse deines Proxys ein, z. B. {adresse} – ein ganzes Netz glaubt auch Anfragen, die nur über das Gateway kommen.",
   "uebersicht.genug-platz": "genug Platz",
   "uebersicht.notfallzugang-ist-aktiv": "Notfallzugang „{name}“ ist aktiv.",
@@ -73,7 +73,7 @@
   "uebersicht.mit-oauth-2-0": "{b} Mit OAuth 2.0 erst nach der Anmeldung beim Anbieter abrufbar.",
   "uebersicht.anmelden": "Anmelden",
   "uebersicht.zur-sicherung": "Zur Sicherung",
-  "uebersicht.database-url-weicht-von": "DATABASE_URL weicht von der Datenbank-Anbindung ab und wird ignoriert.",
+  "uebersicht.database-url-weicht-von": "ABLAGO_DATABASE_URL weicht von der Datenbank-Anbindung ab und wird ignoriert.",
   "uebersicht.fuehrend-ist-die-anbindung": "{b} Führend ist die Anbindung unter /data/geheim; entferne die Variable aus der Compose-Datei.",
   "uebersicht.zur-anbindung": "Zur Anbindung",
   "uebersicht.eingangsordner.alt": "Im Eingangsordner liegen Dateien seit über {tage} Tagen.",
@@ -169,5 +169,8 @@
   "uebersicht.empfohlen.installieren": "Installieren",
   "uebersicht.empfohlen.installieren.name": "Installieren: {name}",
   "uebersicht.empfohlen.alle": "Alle Pakete ansehen",
-  "uebersicht.neu-laden.titel": "Hinweise und Stand neu laden"
+  "uebersicht.neu-laden.titel": "Hinweise und Stand neu laden",
+  "uebersicht.ort.titel": "Du bist in der Verwaltung",
+  "uebersicht.ort.text": "Hier richtest du Ablago ein. Deine Unterlagen liegen in der {ablage}.",
+  "uebersicht.ort.ablage": "Ablage"
 }

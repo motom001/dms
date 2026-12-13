@@ -85,7 +85,7 @@ const PORT = await new Promise<number>((r) => {
     s.close(() => r(a.port));
   });
 });
-process.env.DMS_URL = `http://127.0.0.1:${PORT}`;
+process.env.ABLAGO_URL = `http://127.0.0.1:${PORT}`;
 const lt = (await import(new URL('./lasttest.mjs', import.meta.url).href)) as Lt;
 
 const roh = (text: string, x: Partial<Rohmeldung> = {}): Rohmeldung => ({
@@ -1071,7 +1071,7 @@ describe('Lasttest (#895): Route und Durchgang', () => {
       );
     }
     const c = (await (
-      await fetch(`${process.env.DMS_URL}/api/werkbank/last`, { headers: { 'x-dms': '1', 'x-dms-aktiv': '1', cookie: admin } })
+      await fetch(`${process.env.ABLAGO_URL}/api/werkbank/last`, { headers: { 'x-dms': '1', 'x-dms-aktiv': '1', cookie: admin } })
     ).json()) as { container: Record<string, unknown> | null };
     if (c.container) assert.ok('grenzeMb' in c.container && 'kerne' in c.container, 'Grenze und Kerne für die Prozentwerte der Seite');
   });
@@ -1093,7 +1093,7 @@ describe('Lasttest (#895): Route und Durchgang', () => {
     assert.deepEqual([l.name, l.n, l.p95, l.anfragen], [null, null, null, 0], 'ohne Durchgang');
     assert.ok(gefragt >= 3, 'dieselbe Abfrage wie im Durchgang (/api/werkbank/last)');
     const c = (await (
-      await fetch(`${process.env.DMS_URL}/api/werkbank/last`, { headers: { 'x-dms': '1', 'x-dms-aktiv': '1', cookie: admin } })
+      await fetch(`${process.env.ABLAGO_URL}/api/werkbank/last`, { headers: { 'x-dms': '1', 'x-dms-aktiv': '1', cookie: admin } })
     ).json()) as { container: Record<string, unknown> | null };
     if (c.container) assert.ok(typeof l.kerne === 'number' && typeof l.speicherMb === 'number', JSON.stringify(l));
     if (process.platform === 'linux') assert.ok(Array.isArray(l.gruppen), 'CPU je Gruppe aus den letzten beiden Ständen');
@@ -1115,7 +1115,7 @@ describe('Lasttest (#895): Route und Durchgang', () => {
     });
     try {
       await (
-        await fetch(`${process.env.DMS_URL}/api/werkbank/last?x=1`, { headers: { 'x-dms': '1', 'x-dms-aktiv': '1', cookie: admin } })
+        await fetch(`${process.env.ABLAGO_URL}/api/werkbank/last?x=1`, { headers: { 'x-dms': '1', 'x-dms-aktiv': '1', cookie: admin } })
       ).arrayBuffer();
       await new Promise((r) => setTimeout(r, 20));
       messung.leeren();

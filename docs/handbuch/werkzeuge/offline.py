@@ -34,7 +34,7 @@ def main():
         shutil.copy(WURZEL / 'package.json', kopie / 'package.json')
         subprocess.run([sys.executable, str(kopie / 'docs/handbuch/werkzeuge/neu.py'), ordner], check=True)
         for h in HANDBUECHER:
-            env = {**os.environ, 'DMS_HILFE_HANDBUCH': h, 'DMS_HILFE_VERSION': ordner}
+            env = {**os.environ, 'ABLAGO_HILFE_HANDBUCH': h, 'ABLAGO_HILFE_VERSION': ordner}
             # Erst Deutsch (räumt <ziel>/<handbuch>/ leer), dann jede Übersetzung in ihren Unterordner.
             fassungen = [('mkdocs.offline.yml', ziel / h)] + [(f'mkdocs.{s}.offline.yml', ziel / h / s) for s in SPRACHEN]
             for datei, aus in fassungen:

@@ -5,16 +5,16 @@
  * „Handbuch“): legt einen Administrator an, lädt die Beispiele und etwas
  * Demo-Daten, ein Mitglied und Rollen, und fotografiert dann die Seiten.
  *
- *   DMS_URL=http://localhost:3000 node docs/handbuch/screenshots/aufnehmen.mjs <zielordner>
+ *   ABLAGO_URL=http://localhost:3000 node docs/handbuch/screenshots/aufnehmen.mjs <zielordner>
  *
- * Je Sprache (#730): DMS_SPRACHE=en nimmt dieselben Bilder mit englischer Oberfläche auf – in einem
+ * Je Sprache (#730): ABLAGO_SPRACHE=en nimmt dieselben Bilder mit englischer Oberfläche auf – in einem
  * eigenen, frischen Ablago (eigene Datenbank: DB_NAME) nach <zielordner>, im Workflow bilder/en/. Die
  * Handbücher nehmen dann bilder/en/<name>.png statt des deutschen Bildes (werkzeuge/sprache_hook.py).
  * Texte der Oberfläche, nach denen das Skript sucht, stehen hier auf Deutsch in w(…); w übersetzt sie über
  * die Sprachdateien (shared/src/sprachen/<sprache>/). Zeigt die Oberfläche die Sprache noch nicht
  * (<html lang>), endet das Skript ohne Bilder und ohne Fehler – die Handbücher zeigen dann die deutschen.
  *
- * Nur Daten (#905): DMS_NUR_DATEN=1 richtet Ablago genauso ein und legt dieselben Daten an (dazu Erinnerungen
+ * Nur Daten (#905): ABLAGO_NUR_DATEN=1 richtet Ablago genauso ein und legt dieselben Daten an (dazu Erinnerungen
  * und eine Post mit Dokument), nimmt aber keine Seiten auf – für die iPhone-, Such- und Gleichzeitig-Prüfung, die
  * im Workflow in einem eigenen Job neben den Bildschirmfotos laufen. Die Bilder des Assistenten landen dabei
  * trotzdem in <zielordner>; im Workflow ist das ein Wegwerf-Ordner.
@@ -37,12 +37,12 @@ const BREITE = 2048;
 const HOEHE = 1024;
 const SCHAERFE = 1.25;
 
-const BASIS = process.env.DMS_URL ?? 'http://localhost:3000';
+const BASIS = process.env.ABLAGO_URL ?? 'http://localhost:3000';
 const ZIEL = process.argv[2] ?? 'bilder';
 // Sprache der Aufnahme (#730): de (Vorgabe) oder en.
-const SPRACHE = process.env.DMS_SPRACHE ?? 'de';
+const SPRACHE = process.env.ABLAGO_SPRACHE ?? 'de';
 const GEBIET = { de: 'de-DE', en: 'en-GB' }[SPRACHE] ?? SPRACHE;
-const NUR_DATEN = !!process.env.DMS_NUR_DATEN;
+const NUR_DATEN = !!process.env.ABLAGO_NUR_DATEN;
 
 /* ---------- Texte der Oberfläche je Sprache (#730) ---------- */
 
@@ -515,10 +515,10 @@ async function briefAnlegen() {
 
 /* ---------- Seiten aufnehmen ---------- */
 
-/** Einrichtungscode (#119): aus DMS_EINRICHTUNGSCODE oder der Datei unter DMS_DATENWURZEL/geheim. */
+/** Einrichtungscode (#119): aus ABLAGO_EINRICHTUNGSCODE oder der Datei unter ABLAGO_DATENWURZEL/geheim. */
 async function einrichtungscode() {
-  if (process.env.DMS_EINRICHTUNGSCODE) return process.env.DMS_EINRICHTUNGSCODE;
-  const datei = join(process.env.DMS_DATENWURZEL ?? join(import.meta.dirname, '../../../data'), 'geheim', 'EINRICHTUNGSCODE');
+  if (process.env.ABLAGO_EINRICHTUNGSCODE) return process.env.ABLAGO_EINRICHTUNGSCODE;
+  const datei = join(process.env.ABLAGO_DATENWURZEL ?? join(import.meta.dirname, '../../../data'), 'geheim', 'EINRICHTUNGSCODE');
   for (let i = 0; i < 60; i++) {
     try {
       return (await readFile(datei, 'utf8')).trim();
@@ -660,7 +660,7 @@ function lasttestStand(fertig) {
     'CPU: Intel(R) N100 · 4 Kerne für Ablago, Rechner 4 · x64',
     'RAM: 15,5 GB · Speicher: {{speicher}}',
     'Bestand: 5013 Mappen, 110 Dokumente (PDF)',
-    'Einstellungen: DMS_ARBEITER=2, DMS_DB_VERBINDUNGEN=10, DMS_MAX_ANFRAGEN=250',
+    'Einstellungen: ABLAGO_ARBEITER=2, ABLAGO_DB_VERBINDUNGEN=10, ABLAGO_MAX_ANFRAGEN=250',
     'klein    25 gleichzeitig: p50 48 ms, p95 131 ms, p99 212 ms, Fehler 0,00 % – Ziel eingehalten (Ziel < 300 ms, CI-Grenze 300 ms)',
     'Arbeitsspeicher Ablago höchstens: 342 MB · Ereignisschleife p99 höchstens: 21 ms',
     'Gemessen: 2026-11-02',
@@ -839,7 +839,7 @@ async function main() {
     await erinnerungenAnlegen(d);
     await briefAnlegen();
     await browser.close();
-    console.log('Ablago eingerichtet, Daten angelegt – ohne Bildschirmfotos (DMS_NUR_DATEN).');
+    console.log('Ablago eingerichtet, Daten angelegt – ohne Bildschirmfotos (ABLAGO_NUR_DATEN).');
     return;
   }
   const kontext = async (mitCookie = true, breite = BREITE, hoehe = HOEHE, adminHinweis = false) => {
@@ -2499,7 +2499,7 @@ async function main() {
     }
   }
 
-  // Lasttest-Modus (#612): Die Seite gibt es nur mit DMS_LASTTEST – hier mit nachgestellten Antworten (laufend und
+  // Lasttest-Modus (#612): Die Seite gibt es nur mit ABLAGO_LASTTEST – hier mit nachgestellten Antworten (laufend und
   // fertig), hell, dunkel und am Handy. Werte erfunden, Gerät ohne Namen.
   await lasttestSeite(browser, bild);
 

@@ -43,7 +43,7 @@ rauchtest(
       await s.goto(BASIS + '/');
       await s.getByRole('heading', { name: 'Sprache' }).waitFor();
       await s.getByRole('button', { name: 'Weiter' }).click();
-      // #1965: Aus dem Heimnetz (hier localhost) überspringt der Assistent den Code, außer mit DMS_EINRICHTUNGSCODE=immer.
+      // #1965: Aus dem Heimnetz (hier localhost) überspringt der Assistent den Code, außer mit ABLAGO_EINRICHTUNGSCODE=immer.
       const codeFeld = s.getByLabel('Einrichtungscode');
       const datenbank = s.getByRole('heading', { name: 'Datenbank', exact: true });
       await codeFeld.or(datenbank).first().waitFor();

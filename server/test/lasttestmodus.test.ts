@@ -48,34 +48,34 @@ describe('Lasttest-Modus (#612): Variable', () => {
   it('klein, mittel, gross, groß, extrem, alle – sonst aus mit Hinweis', () => {
     const aus = { wahl: null, dauer: null, mappen: null, speichern: true, fehler: null };
     assert.deepEqual(lasttestAus({}), aus);
-    assert.equal(lasttestAus({ DMS_LASTTEST: 'klein' }).wahl, 'klein');
-    assert.equal(lasttestAus({ DMS_LASTTEST: ' Mittel ' }).wahl, 'mittel');
-    assert.equal(lasttestAus({ DMS_LASTTEST: 'groß' }).wahl, 'gross');
-    assert.equal(lasttestAus({ DMS_LASTTEST: 'alle' }).wahl, 'alle');
-    for (const a of ['', 'aus', '0', 'nein']) assert.deepEqual(lasttestAus({ DMS_LASTTEST: a }), aus);
-    const falsch = lasttestAus({ DMS_LASTTEST: 'riesig' });
+    assert.equal(lasttestAus({ ABLAGO_LASTTEST: 'klein' }).wahl, 'klein');
+    assert.equal(lasttestAus({ ABLAGO_LASTTEST: ' Mittel ' }).wahl, 'mittel');
+    assert.equal(lasttestAus({ ABLAGO_LASTTEST: 'groß' }).wahl, 'gross');
+    assert.equal(lasttestAus({ ABLAGO_LASTTEST: 'alle' }).wahl, 'alle');
+    for (const a of ['', 'aus', '0', 'nein']) assert.deepEqual(lasttestAus({ ABLAGO_LASTTEST: a }), aus);
+    const falsch = lasttestAus({ ABLAGO_LASTTEST: 'riesig' });
     assert.equal(falsch.wahl, null);
     assert.match(falsch.fehler!, /keine Stufe.*startet normal/);
-    assert.equal(lasttestAus({ DMS_LASTTEST: 'klein', DMS_LASTTEST_DAUER: '10' }).dauer, 10);
-    assert.match(lasttestAus({ DMS_LASTTEST: 'klein', DMS_LASTTEST_DAUER: 'kurz' }).fehler!, /DMS_LASTTEST_DAUER/);
+    assert.equal(lasttestAus({ ABLAGO_LASTTEST: 'klein', ABLAGO_LASTTEST_DAUER: '10' }).dauer, 10);
+    assert.match(lasttestAus({ ABLAGO_LASTTEST: 'klein', ABLAGO_LASTTEST_DAUER: 'kurz' }).fehler!, /ABLAGO_LASTTEST_DAUER/);
   });
 
-  it('extrem (#739): 500.000 oder 1 Mio. Mappen; „mit Speichern“ an, mit DMS_LASTTEST_SPEICHERN=nein aus', () => {
-    assert.deepEqual(lasttestAus({ DMS_LASTTEST: 'extrem' }), {
+  it('extrem (#739): 500.000 oder 1 Mio. Mappen; „mit Speichern“ an, mit ABLAGO_LASTTEST_SPEICHERN=nein aus', () => {
+    assert.deepEqual(lasttestAus({ ABLAGO_LASTTEST: 'extrem' }), {
       wahl: 'extrem',
       dauer: null,
       mappen: 500_000,
       speichern: true,
       fehler: null,
     });
-    assert.equal(lasttestAus({ DMS_LASTTEST: 'extrem', DMS_LASTTEST_MAPPEN: '1.000.000' }).mappen, 1_000_000);
-    assert.equal(lasttestAus({ DMS_LASTTEST: 'extrem', DMS_LASTTEST_MAPPEN: '1000000' }).mappen, 1_000_000);
-    const falsch = lasttestAus({ DMS_LASTTEST: 'extrem', DMS_LASTTEST_MAPPEN: '20' });
+    assert.equal(lasttestAus({ ABLAGO_LASTTEST: 'extrem', ABLAGO_LASTTEST_MAPPEN: '1.000.000' }).mappen, 1_000_000);
+    assert.equal(lasttestAus({ ABLAGO_LASTTEST: 'extrem', ABLAGO_LASTTEST_MAPPEN: '1000000' }).mappen, 1_000_000);
+    const falsch = lasttestAus({ ABLAGO_LASTTEST: 'extrem', ABLAGO_LASTTEST_MAPPEN: '20' });
     assert.equal(falsch.mappen, 500_000);
-    assert.match(falsch.fehler!, /DMS_LASTTEST_MAPPEN/);
-    assert.equal(lasttestAus({ DMS_LASTTEST: 'klein', DMS_LASTTEST_MAPPEN: '1000000' }).mappen, null, 'nur für extrem');
-    assert.equal(lasttestAus({ DMS_LASTTEST: 'klein', DMS_LASTTEST_SPEICHERN: 'nein' }).speichern, false);
-    assert.equal(lasttestAus({ DMS_LASTTEST: 'klein', DMS_LASTTEST_SPEICHERN: 'ja' }).speichern, true);
+    assert.match(falsch.fehler!, /ABLAGO_LASTTEST_MAPPEN/);
+    assert.equal(lasttestAus({ ABLAGO_LASTTEST: 'klein', ABLAGO_LASTTEST_MAPPEN: '1000000' }).mappen, null, 'nur für extrem');
+    assert.equal(lasttestAus({ ABLAGO_LASTTEST: 'klein', ABLAGO_LASTTEST_SPEICHERN: 'nein' }).speichern, false);
+    assert.equal(lasttestAus({ ABLAGO_LASTTEST: 'klein', ABLAGO_LASTTEST_SPEICHERN: 'ja' }).speichern, true);
   });
 
   it('steht in keiner Vorlage für App-Stores und NAS (nur in der Anleitung)', () => {
@@ -84,7 +84,7 @@ describe('Lasttest-Modus (#612): Variable', () => {
     // Vorlagen: Compose-Dateien, App-Store-Vorlagen, Einrichtungsskripte – nicht die Probe der CI (deploy/*-probe.sh).
     const vorlagen = [...dateien(join(WURZEL, 'deploy')), join(WURZEL, 'docker-compose.yml')].filter((f) => !f.endsWith('-probe.sh'));
     assert.ok(vorlagen.length > 5);
-    const treffer = vorlagen.filter((f) => readFileSync(f, 'utf8').includes('DMS_LASTTEST'));
+    const treffer = vorlagen.filter((f) => readFileSync(f, 'utf8').includes('ABLAGO_LASTTEST'));
     assert.deepEqual(treffer, []);
   });
 });

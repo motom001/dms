@@ -157,11 +157,10 @@ interface Optionen {
   /** Einrichtungsassistent und Datenbank-Anbindung (#119). */
   einrichtung?: Einrichtung;
   anbindung?: AnbindungVerwaltung;
-  mandantHinweis?: string | null;
-  /** DMS_LASTTEST gesetzt, aber der Lasttest läuft nicht (echte Ablage, #612): Grund für die Übersicht. */
+  /** ABLAGO_LASTTEST gesetzt, aber der Lasttest läuft nicht (echte Ablage, #612): Grund für die Übersicht. */
   lasttestAbbruch?: () => string | null;
   abruf?: (url: string) => Promise<unknown>;
-  /** Erlaubte Ursprünge zum Einbetten (#239, DMS_EINBETTEN). */
+  /** Erlaubte Ursprünge zum Einbetten (#239, ABLAGO_EINBETTEN). */
   einbetten?: Einbetten;
   /** WebDAV-Laufwerk (#346) unter /webdav. */
   webdav?: Webdav;
@@ -216,7 +215,7 @@ export async function baueApp(dienst: Dienst, konten: Konten, opt: Optionen = {}
   setzeFehlerbehandlung(app);
   haengeZeitmessungEin(app, opt);
   // Heimnetz nicht bestimmbar (#1355): Anfragen mit der Gateway-Adresse des eigenen Netzes merken (Kurzzustand, je Minute).
-  // Dazu das Gateway als direkte Gegenstelle (#1465), auch wenn TRUST_PROXY es glaubt: für den Hinweis „ganzes Netz“.
+  // Dazu das Gateway als direkte Gegenstelle (#1465), auch wenn ABLAGO_TRUST_PROXY es glaubt: für den Hinweis „ganzes Netz“.
   const beobachtung = opt.gateways ? new GatewayBeobachtung(opt.gateways) : gatewayBeobachtung;
   const gegenstelle = opt.gateways ? gegenstellenMit(opt.gateways) : gegenstellenBeobachtung;
   app.addHook('onRequest', async (req) => {

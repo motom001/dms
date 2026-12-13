@@ -37,8 +37,8 @@ const log = (s) => process.stderr.write(`[pruefstand] ${s}\n`);
 
 function einrichtungscode(o) {
   if (typeof o.code === 'string') return o.code;
-  if (process.env.DMS_EINRICHTUNGSCODE) return process.env.DMS_EINRICHTUNGSCODE;
-  const d = o.geheim ?? process.env.DMS_GEHEIM;
+  if (process.env.ABLAGO_EINRICHTUNGSCODE) return process.env.ABLAGO_EINRICHTUNGSCODE;
+  const d = o.geheim ?? process.env.ABLAGO_GEHEIM;
   return d && existsSync(join(d, 'EINRICHTUNGSCODE')) ? readFileSync(join(d, 'EINRICHTUNGSCODE'), 'utf8').trim() : undefined;
 }
 

@@ -18,7 +18,7 @@ import { t } from '../sprache/sprache';
 
 export const KONSOLE_KOPF = 'x-dms-konsole';
 export const ALS_KOPF = 'x-dms-als';
-export const konsolenDatei = (env: NodeJS.ProcessEnv = process.env) => env.DMS_KONSOLE_DATEI || join(tmpdir(), 'dms-konsole.json');
+export const konsolenDatei = (env: NodeJS.ProcessEnv = process.env) => env.ABLAGO_KONSOLE_DATEI || join(tmpdir(), 'dms-konsole.json');
 
 export interface KonsolenDatei {
   schluessel: string;

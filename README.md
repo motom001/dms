@@ -136,7 +136,7 @@ Voraussetzungen: Node.js 26 (LTS), Docker.
 ```sh
 npm install
 docker compose up db            # nur die Datenbank
-DATABASE_URL=postgres://dms:dms@localhost:5432/dms npm run dev -w server
+ABLAGO_DATABASE_URL=postgres://dms:dms@localhost:5432/dms npm run dev -w server
 npm run dev -w web              # Oberfläche auf http://localhost:5173
 ```
 

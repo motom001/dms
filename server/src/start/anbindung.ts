@@ -65,11 +65,11 @@ export async function bindeDatenbankAn(bisher: Bisher) {
     await schreibeAnbindung(ordner.geheim, umgebung);
     anbindung = umgebung;
     if (datenbankVomImage(env)) log.info(`Datenbank im Container (dms-komplett) in ${ANBINDUNG_DATEI} übernommen`);
-    else if (env.DATABASE_URL)
+    else if (env.ABLAGO_DATABASE_URL)
       log.info(
-        `DATABASE_URL in ${ANBINDUNG_DATEI} übernommen – die Variable ist nicht mehr nötig und kann aus der Compose-Datei entfernt werden. ${VARIABLEN_GRUND.datenbank}`,
+        `ABLAGO_DATABASE_URL in ${ANBINDUNG_DATEI} übernommen – die Variable ist nicht mehr nötig und kann aus der Compose-Datei entfernt werden. ${VARIABLEN_GRUND.datenbank}`,
       );
-    else log.info(`Datenbank-Anbindung aus DMS_DB_PASSWORT in ${ANBINDUNG_DATEI} übernommen`);
+    else log.info(`Datenbank-Anbindung aus ABLAGO_DB_PASSWORT in ${ANBINDUNG_DATEI} übernommen`);
   }
   if (!verbunden && !verbund.erster) {
     // Mehrere Prozesse (#745): Der Einrichtungsmodus bräuchte den Port, den die anderen gerade bedienen – neu versuchen.

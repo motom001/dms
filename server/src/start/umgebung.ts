@@ -12,17 +12,17 @@ type Bisher = Pick<Awaited<ReturnType<typeof vorbereiten>>, 'ordner' | 'log'> & 
 export function liesUmgebung(bisher: Bisher) {
   const { ordner, env, log } = bisher;
 
-  // Datenbank-Anbindung (#119): Datei unter /data/geheim, führend; sonst DATABASE_URL übernehmen;
+  // Datenbank-Anbindung (#119): Datei unter /data/geheim, führend; sonst ABLAGO_DATABASE_URL übernehmen;
   // sonst (oder wenn sie nicht funktioniert) der Einrichtungsassistent im Browser.
-  // App-Stores (#176): DMS_EINRICHTUNGSCODE=aus – ohne Code einrichten. Vorgabe (#1965): Code nur von außerhalb des
-  // Heimnetzes; DMS_EINRICHTUNGSCODE=immer verlangt ihn auch im Heimnetz.
-  const einrichtungscode = new Einrichtungscode(ordner.geheim, Date.now, codeArtAus(env.DMS_EINRICHTUNGSCODE));
-  // Vorlagen für NAS-Systeme (#184): nur DMS_DB_PASSWORT statt einer ganzen DATABASE_URL.
-  const umgebung = ausUrl(env.DATABASE_URL) ?? ausVariablen(env);
-  if (env.DMS_DB_PASSWORT?.startsWith('HIER-'))
+  // App-Stores (#176): ABLAGO_EINRICHTUNGSCODE=aus – ohne Code einrichten. Vorgabe (#1965): Code nur von außerhalb des
+  // Heimnetzes; ABLAGO_EINRICHTUNGSCODE=immer verlangt ihn auch im Heimnetz.
+  const einrichtungscode = new Einrichtungscode(ordner.geheim, Date.now, codeArtAus(env.ABLAGO_EINRICHTUNGSCODE));
+  // Vorlagen für NAS-Systeme (#184): nur ABLAGO_DB_PASSWORT statt einer ganzen ABLAGO_DATABASE_URL.
+  const umgebung = ausUrl(env.ABLAGO_DATABASE_URL) ?? ausVariablen(env);
+  if (env.ABLAGO_DB_PASSWORT?.startsWith('HIER-'))
     log.warn(
-      'DMS_DB_PASSWORT ist noch das Beispiel aus der Vorlage – bitte in der Compose-Datei ein eigenes Passwort eintragen und das Projekt neu erstellen',
+      'ABLAGO_DB_PASSWORT ist noch das Beispiel aus der Vorlage – bitte in der Compose-Datei ein eigenes Passwort eintragen und das Projekt neu erstellen',
     );
-  if (env.DATABASE_URL && !umgebung) log.error('DATABASE_URL ist keine gültige postgres://-Adresse und wird ignoriert');
+  if (env.ABLAGO_DATABASE_URL && !umgebung) log.error('ABLAGO_DATABASE_URL ist keine gültige postgres://-Adresse und wird ignoriert');
   return { einrichtungscode, umgebung };
 }

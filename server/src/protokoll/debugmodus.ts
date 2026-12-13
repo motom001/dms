@@ -2,7 +2,7 @@
  * Debug-Modus über Neustarts und Prozesse hinweg (#1528). Zwei Quellen, beide mit Zeitpunkt in der Datenbank und nach
  * 24 Stunden von selbst zu Ende:
  *
- * - **`LOG_LEVEL=debug`** in der Compose-Datei: Sieht Ablago die Variable zum ersten Mal, merkt es sich den Zeitpunkt
+ * - **`ABLAGO_LOG_LEVEL=debug`** in der Compose-Datei: Sieht Ablago die Variable zum ersten Mal, merkt es sich den Zeitpunkt
  *   (`debug_variable`). Bis zur ersten Datenbankverbindung schreibt jeder Prozess mit der Stufe aus der Variable, damit
  *   Fehler beim Start vollständig im Protokoll stehen. Nach 24 Stunden gilt wieder „info“; Systemzustand und Protokoll
  *   nennen, dass die Variable entfernt werden sollte. Wird sie entfernt und später wieder gesetzt, beginnen die 24
@@ -32,7 +32,7 @@ const merker = (v: unknown): Merker | null => (v && typeof v === 'object' && typ
 
 /** Grundstufe aus der Umgebung (ohne Datenbank), wie beim Start. */
 const ausUmgebung = (env: NodeJS.ProcessEnv): Stufe =>
-  (STUFEN as readonly string[]).includes(env.LOG_LEVEL ?? '') ? (env.LOG_LEVEL as Stufe) : 'info';
+  (STUFEN as readonly string[]).includes(env.ABLAGO_LOG_LEVEL ?? '') ? (env.ABLAGO_LOG_LEVEL as Stufe) : 'info';
 
 /** Eintragen nur, wenn noch `alt` drinsteht; ohne `tausche` (Tests im Arbeitsspeicher) einfach schreiben. */
 async function tausche(e: Einstellungen, k: string, alt: unknown, neu: unknown): Promise<boolean> {
@@ -63,7 +63,7 @@ async function variableAbgleich(e: Einstellungen, variableGesetzt: boolean, jetz
 
 /** Mit der Datenbank abgleichen und auf das Protokoll dieses Prozesses anwenden. */
 export async function debugAbgleich(e: Einstellungen, env: NodeJS.ProcessEnv = process.env, jetzt = Date.now()) {
-  const variableGesetzt = env.LOG_LEVEL === 'debug';
+  const variableGesetzt = env.ABLAGO_LOG_LEVEL === 'debug';
   const v = await variableAbgleich(e, variableGesetzt, jetzt);
   let w = merker(await e.lies(WERKBANK));
   if (w && Date.parse(w.bis) <= jetzt) {
@@ -82,7 +82,7 @@ export async function debugAbgleich(e: Einstellungen, env: NodeJS.ProcessEnv = p
 
 /**
  * Schalter der Werkbank: ein (24 Stunden ab jetzt) oder aus. „Aus“ beendet auch einen laufenden Debug-Modus aus
- * `LOG_LEVEL=debug` – die anderen Prozesse folgen spätestens beim nächsten Abgleich.
+ * `ABLAGO_LOG_LEVEL=debug` – die anderen Prozesse folgen spätestens beim nächsten Abgleich.
  */
 export async function debugWerkbank(e: Einstellungen, an: boolean, von: string, jetzt = Date.now()) {
   const neu: Merker | null = an ? { seit: new Date(jetzt).toISOString(), bis: new Date(jetzt + DEBUG_DAUER_MS).toISOString(), von } : null;

@@ -66,7 +66,7 @@ function starteDateienPruefplan(b: Pick<Bisher, 'dienst' | 'wartung' | 'wiederhe
 
 /**
  * Debug-Modus (#1528): in jedem Prozess mit der Datenbank abgleichen – gleich und dann jede Minute. Bis hierher galt
- * die Stufe aus LOG_LEVEL, damit Fehler beim Start vollständig im Protokoll stehen.
+ * die Stufe aus ABLAGO_LOG_LEVEL, damit Fehler beim Start vollständig im Protokoll stehen.
  */
 async function gleicheDebugModusAb({ dienst, log }: Pick<Bisher, 'dienst' | 'log'>) {
   if (!dienst.kern.einstellungen) return;

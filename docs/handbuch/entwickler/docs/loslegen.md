@@ -14,12 +14,12 @@
 git clone https://github.com/motom001/dms.git && cd dms
 npm install
 docker compose up -d db         # nur die Datenbank
-DATABASE_URL=postgres://dms:dms@localhost:5432/dms npm run dev
+ABLAGO_DATABASE_URL=postgres://dms:dms@localhost:5432/dms npm run dev
 ```
 
 `npm run dev` im Wurzelordner startet Server (Port 3000) und Oberfläche zusammen; die Oberfläche läuft auf http://localhost:5173 und leitet `/api` und `/hilfe` an den Server weiter. Einzeln geht es mit `npm run dev -w server` und `npm run dev -w web`.
 
-Ohne Docker für Ablago selbst legt der Server seine festen Ordner (`files`, `geheim`, `sicherung`) unter `./data` im Projekt an. `DMS_DATENWURZEL=/anderer/ordner` verlegt sie. Beim ersten Start mit funktionierender Verbindung übernimmt der Server `DATABASE_URL` in die Datei `./data/geheim/datenbank.json`. Danach gilt die Datei; die Variable ist nicht mehr nötig. Für eine andere Datenbank die Datei löschen oder unter **Werkbank → Datenbank-Anbindung** ändern.
+Ohne Docker für Ablago selbst legt der Server seine festen Ordner (`files`, `geheim`, `sicherung`) unter `./data` im Projekt an. `ABLAGO_DATENWURZEL=/anderer/ordner` verlegt sie. Beim ersten Start mit funktionierender Verbindung übernimmt der Server `ABLAGO_DATABASE_URL` in die Datei `./data/geheim/datenbank.json`. Danach gilt die Datei; die Variable ist nicht mehr nötig. Für eine andere Datenbank die Datei löschen oder unter **Werkbank → Datenbank-Anbindung** ändern.
 
 Beim ersten Aufruf führt der Einrichtungsassistent durch die Einrichtung. Den Einrichtungscode gibt der Server im Terminal aus; er steht auch in einer Datei unter `./data/geheim`.
 
@@ -126,12 +126,12 @@ Lokal brauchen sie ein frisch gebautes Ablago **ohne** Datenbank-Anbindung, eine
 
 ```bash
 VITE_MUSTER=1 npm run build                       # Testbau mit der Musterseite /muster
-DMS_DATENWURZEL=/tmp/rauchtest DMS_PROZESSE=1 PORT=3000 node server/dist/index.js &
+ABLAGO_DATENWURZEL=/tmp/rauchtest ABLAGO_PROZESSE=1 PORT=3000 node server/dist/index.js &
 cd web/rauchtest && npm ci && npx playwright install chromium && cd ../..
-DMS_URL=http://localhost:3000 DMS_DATENWURZEL=/tmp/rauchtest DB_HOST=localhost DB_PASSWORT=dms node web/rauchtest/rauchtest.mjs
+ABLAGO_URL=http://localhost:3000 ABLAGO_DATENWURZEL=/tmp/rauchtest DB_HOST=localhost DB_PASSWORT=dms node web/rauchtest/rauchtest.mjs
 ```
 
-Playwright steht mit fester Version in `web/rauchtest/package.json` und hat dort ein eigenes Lockfile (#1272) – `npm ci` in diesem Ordner, nicht im Wurzelordner. Es ist kein Workspace: So landet es weder im Abhängigkeitsbaum der App noch im Image. Die Werkzeuge der Handbuchbilder (`docs/handbuch/screenshots/`) nutzen dieselbe Installation über `web/rauchtest/playwright.mjs`. Neue Versionen bringt Dependabot. Startet Chromium unter Linux nicht, weil Systembibliotheken fehlen, holt `npx playwright install-deps chromium` (im Ordner `web/rauchtest`, mit Administratorrechten) sie nach – so macht es auch die CI. Ohne `VITE_MUSTER=1` fehlt die Musterseite, und die Tests, die sie öffnen (in `bausteine-und-knoepfe.mjs`), schlagen fehl. `DMS_PROZESSE=1` hält Ablago wie in der CI bei einem Prozess.
+Playwright steht mit fester Version in `web/rauchtest/package.json` und hat dort ein eigenes Lockfile (#1272) – `npm ci` in diesem Ordner, nicht im Wurzelordner. Es ist kein Workspace: So landet es weder im Abhängigkeitsbaum der App noch im Image. Die Werkzeuge der Handbuchbilder (`docs/handbuch/screenshots/`) nutzen dieselbe Installation über `web/rauchtest/playwright.mjs`. Neue Versionen bringt Dependabot. Startet Chromium unter Linux nicht, weil Systembibliotheken fehlen, holt `npx playwright install-deps chromium` (im Ordner `web/rauchtest`, mit Administratorrechten) sie nach – so macht es auch die CI. Ohne `VITE_MUSTER=1` fehlt die Musterseite, und die Tests, die sie öffnen (in `bausteine-und-knoepfe.mjs`), schlagen fehl. `ABLAGO_PROZESSE=1` hält Ablago wie in der CI bei einem Prozess.
 
 Für einen zweiten Lauf Ablago beenden, die Datenwurzel und die Datenbank `dms_rauchtest` löschen (oder `DB_NAME` ändern). Bei einem Fehler liegt ein Bild der Seite in `rauchtest-fehler/` (in der CI als Artefakt `rauchtest-fehler`).
 
@@ -141,7 +141,7 @@ Für einen zweiten Lauf Ablago beenden, die Datenwurzel und die Datenbank `dms_r
 
 <span id="erste-ursache"></span>**Erste Ursache und Folgefehler (#1773):** Weil alle Bereiche ein Ablago teilen, zieht ein Fehler oft weitere nach sich. Ab dem zweiten roten Test beginnt die Meldung darum mit „Möglicher Folgefehler (erste Ursache: …)“, und am Ende des Laufs stehen „Erste Ursache“ und die Liste der danach roten Tests. In der CI erscheint die erste Ursache als Fehler-Anmerkung ganz oben im Lauf, die übrigen als Warnung. Zuerst die erste Ursache beheben; die Folgefehler verschwinden dann meist mit.
 
-<span id="zwei-prozesse"></span>**Mit zwei Prozessen (QS-Runde 11/2026):** `web/rauchtest/zwei-prozesse.mjs` ist eine schnelle Teilmenge (Einrichtung, Start und Suche, Werkbank, Post, Erwähnen; etwa eine Minute) für ein Ablago mit `DMS_PROZESSE=2`. Sie prüft zuerst, dass wirklich zwei Prozesse laufen; danach geht jede Anfrage reihum an einen davon, und was einer schreibt, muss der andere sehen. In der CI läuft sie im eigenen Job `rauchtests-zwei-prozesse` parallel zum vollen Lauf, der bei `DMS_PROZESSE=1` bleibt. Lokal: Ablago mit `DMS_PROZESSE=2` frisch starten, dann `node web/rauchtest/zwei-prozesse.mjs` mit denselben Variablen wie oben.
+<span id="zwei-prozesse"></span>**Mit zwei Prozessen (QS-Runde 11/2026):** `web/rauchtest/zwei-prozesse.mjs` ist eine schnelle Teilmenge (Einrichtung, Start und Suche, Werkbank, Post, Erwähnen; etwa eine Minute) für ein Ablago mit `ABLAGO_PROZESSE=2`. Sie prüft zuerst, dass wirklich zwei Prozesse laufen; danach geht jede Anfrage reihum an einen davon, und was einer schreibt, muss der andere sehen. In der CI läuft sie im eigenen Job `rauchtests-zwei-prozesse` parallel zum vollen Lauf, der bei `ABLAGO_PROZESSE=1` bleibt. Lokal: Ablago mit `ABLAGO_PROZESSE=2` frisch starten, dann `node web/rauchtest/zwei-prozesse.mjs` mit denselben Variablen wie oben.
 
 **Wann ein Rauchtest dazukommt:** Ein neuer Ablauf in der Oberfläche – eine neue Seite, ein neuer Weg zu einem Ergebnis – bekommt seinen Rauchtest im selben PR (in der Datei seines Bereichs unter `web/rauchtest/bereiche/`); ebenso ein Weg, der bei einem Umbau leicht unbemerkt kaputtgeht. Ein Ziel für die Abdeckung gibt es nicht, Einzelheiten prüfen die Tests des Servers. So sieht ein Test aus:
 

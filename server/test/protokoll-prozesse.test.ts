@@ -49,7 +49,7 @@ describe('Protokoll aller Prozesse (#1490)', () => {
     const { NODE_TEST_CONTEXT: _t, ...env } = process.env;
     const p = spawn(process.execPath, ['--import', 'tsx', 'test/hilfen-prozesse-protokoll.ts'], {
       cwd: SERVER,
-      env: { ...env, LOG_LEVEL: 'warn' },
+      env: { ...env, ABLAGO_LOG_LEVEL: 'warn' },
       stdio: ['ignore', 'pipe', 'pipe'],
     });
     const zeilen: Array<Record<string, unknown>> = [];

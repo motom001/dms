@@ -3,16 +3,16 @@
  * Ladevorgänge, dazu die Aufteilung aus Server-Timing. Kein Test – von Hand gegen ein laufendes DMS:
  *
  *   # einmal: frisches DMS einrichten (Administrator, Beispiele, Demo-Mappen, zwei Mitglieder, Regeln)
- *   DMS_URL=http://localhost:3100 CODE=<Einrichtungscode> node server/test/ladezeiten.mjs --einrichten --mappen 50000
+ *   ABLAGO_URL=http://localhost:3100 CODE=<Einrichtungscode> node server/test/ladezeiten.mjs --einrichten --mappen 50000
  *   # messen (Median aus N Ladevorgängen je Seite und Benutzer)
- *   DMS_URL=http://localhost:3100 N=5 node server/test/ladezeiten.mjs
+ *   ABLAGO_URL=http://localhost:3100 N=5 node server/test/ladezeiten.mjs
  *
  * Braucht Playwright mit Chromium (aus web/rauchtest, dort `npm ci`, #1272).
  * Die Regeln sind wie in einem Haushalt: Grundeinstellung ohne Löschen und Passwörter, die Rolle „Steuern und Finanzen“ darf alles, Aufgaben erlauben Bearbeiten,
  * Zahlungen und große Beträge (Vertrag, Rechnung) nur für die Rolle. Ben hat die Rolle, Clara nicht.
  */
 
-const BASIS = process.env.DMS_URL ?? 'http://localhost:3000';
+const BASIS = process.env.ABLAGO_URL ?? 'http://localhost:3000';
 const N = Number(process.env.N ?? 5);
 const arg = (n) => {
   const i = process.argv.indexOf(n);

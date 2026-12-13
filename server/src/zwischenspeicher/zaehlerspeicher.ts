@@ -42,7 +42,7 @@ import { kontext, protokoll } from '../protokoll/protokoll';
  *   Person neu, nicht die aller anderen.
  * - **Eigene Änderung im selben Prozess:** Ein Eintrag gilt nur, solange auch dieser Prozess seitdem nichts geändert
  *   hat (`lokal`) – sonst sähe man die eigene Änderung erst, wenn die Datenbank kurz danach hochgezählt hat.
- * - **Schalter** `DMS_ZWISCHENSPEICHER=aus` (`zwischenspeicherAus`): kein Eintrag gilt, alles wird bei jeder Anfrage
+ * - **Schalter** `ABLAGO_ZWISCHENSPEICHER=aus` (`zwischenspeicherAus`): kein Eintrag gilt, alles wird bei jeder Anfrage
  *   frisch gerechnet – zur Fehlersuche („liegt es am Zwischenspeicher?“).
  */
 
@@ -320,14 +320,14 @@ const AUS_WERTE = ['aus', '0', 'nein', 'false', 'off'];
 let aus: boolean | null = null;
 
 /**
- * Schalter `DMS_ZWISCHENSPEICHER` (#918), nur als Umgebungsvariable: `aus` (auch 0, nein, false, off) schaltet die
+ * Schalter `ABLAGO_ZWISCHENSPEICHER` (#918), nur als Umgebungsvariable: `aus` (auch 0, nein, false, off) schaltet die
  * Zwischenspeicher der Zahlen, Trefferzahlen und Termine ab. Beim Start gelesen; Tests stellen ihn hiermit um.
  */
 export function richteZwischenspeicherEin(env: Record<string, string | undefined> = process.env): boolean {
-  aus = AUS_WERTE.includes((env.DMS_ZWISCHENSPEICHER ?? '').trim().toLowerCase());
+  aus = AUS_WERTE.includes((env.ABLAGO_ZWISCHENSPEICHER ?? '').trim().toLowerCase());
   return !aus;
 }
-/** Sind die Zwischenspeicher abgeschaltet (`DMS_ZWISCHENSPEICHER=aus`)? */
+/** Sind die Zwischenspeicher abgeschaltet (`ABLAGO_ZWISCHENSPEICHER=aus`)? */
 export const zwischenspeicherAus = (): boolean => aus ?? !richteZwischenspeicherEin();
 
 /**

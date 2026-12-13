@@ -21,9 +21,9 @@
  *    Von jeder Seite und jedem Menü entsteht ein Bild im Bilderordner (<breite>/<name>.png).
  *
  * Läuft im Workflow „Handbuch“ nach aufnehmen.mjs (gleiche Daten, gleicher Administrator) – seit #905 in einem
- * eigenen Job mit DMS_NUR_DATEN=1, also ohne die Bildschirmfotos davor.
+ * eigenen Job mit ABLAGO_NUR_DATEN=1, also ohne die Bildschirmfotos davor.
  *
- *   DMS_URL=http://localhost:3000 node docs/handbuch/screenshots/mobil-pruefen.mjs [bilderordner]
+ *   ABLAGO_URL=http://localhost:3000 node docs/handbuch/screenshots/mobil-pruefen.mjs [bilderordner]
  *   MOBIL_BROWSER=chromium …   (lokal ohne WebKit; dann mit iPhone-Größe und Touch in Chromium)
  *
  * WebKit unter Linux ist nicht Safari auf dem iPhone; der Test fängt aber jedes Element, das in
@@ -33,9 +33,9 @@ import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { chromium, devices, webkit } from '../../../web/rauchtest/playwright.mjs';
 
-const BASIS = process.env.DMS_URL ?? 'http://localhost:3000';
+const BASIS = process.env.ABLAGO_URL ?? 'http://localhost:3000';
 const ZIEL = process.argv[2] ?? 'mobil-fehler';
-const ADMIN = { email: process.env.DMS_EMAIL ?? 'lena@example.org', passwort: process.env.DMS_PASSWORT ?? 'handbuch-passwort-1' };
+const ADMIN = { email: process.env.ABLAGO_EMAIL ?? 'lena@example.org', passwort: process.env.ABLAGO_PASSWORT ?? 'handbuch-passwort-1' };
 const BROWSER = process.env.MOBIL_BROWSER === 'chromium' ? chromium : webkit;
 const SEITEN = [
   '/ablage/eingang',

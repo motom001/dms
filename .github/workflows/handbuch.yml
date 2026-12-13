@@ -48,7 +48,7 @@ jobs:
   # Bildschirmfotos und Prüfungen mit laufendem Ablago (#905): je Teil ein eigener Rechner mit frischem Ablago.
   #   de    – Bildschirmfotos auf Deutsch nach bilder/ (mit openapi.json und den README-Bildern)
   #   en    – Bildschirmfotos auf Englisch nach bilder/en/ (#730)
-  #   mobil – iPhone-Größe, erweiterte Suche, gleichzeitig bearbeiten; Daten wie für die Bilder (DMS_NUR_DATEN)
+  #   mobil – iPhone-Größe, erweiterte Suche, gleichzeitig bearbeiten; Daten wie für die Bilder (ABLAGO_NUR_DATEN)
   #   pakete – Bilder für den Paketkatalog: die Vorlagen-Pakete aus dem veröffentlichten Katalog mit ihren Beispielen
   bilder:
     name: bilder (${{ matrix.teil }})
@@ -95,23 +95,23 @@ jobs:
         env:
           VITE_MUSTER: '1'
 
-      # Ohne DATABASE_URL: Ablago startet im Einrichtungsmodus, das Screenshot-Skript geht den
+      # Ohne ABLAGO_DATABASE_URL: Ablago startet im Einrichtungsmodus, das Screenshot-Skript geht den
       # Assistenten im Browser durch (#119) – inklusive Datenbank-Schritt und Start ohne Neustart.
       - name: Ablago starten (ohne Datenbank-Anbindung)
         run: |
           nohup node server/dist/index.js > "$RUNNER_TEMP/dms.log" 2>&1 &
         env:
           # Feste Ordner (#115) außerhalb von Docker: files, geheim, sicherung unter dieser Wurzel.
-          DMS_DATENWURZEL: ${{ runner.temp }}/daten
+          ABLAGO_DATENWURZEL: ${{ runner.temp }}/daten
           PORT: '3000'
-          DMS_VERSION: handbuch
+          ABLAGO_VERSION: handbuch
           # Bild des Schritts „Einrichtungscode“ (#1965): Aus dem Heimnetz – hier localhost – fragt Ablago sonst nicht danach.
-          DMS_EINRICHTUNGSCODE: immer
-          # Ein Prozess wie bisher (gleiche Bilder des Systemzustands): Ohne DMS_PROZESSE nähme Ablago seit #1309 zwei.
-          DMS_PROZESSE: '1'
+          ABLAGO_EINRICHTUNGSCODE: immer
+          # Ein Prozess wie bisher (gleiche Bilder des Systemzustands): Ohne ABLAGO_PROZESSE nähme Ablago seit #1309 zwei.
+          ABLAGO_PROZESSE: '1'
           # Paketbilder: gleich mit Datenbank, eingerichtet wird über die Schnittstelle statt im Assistenten.
-          DMS_DB_PASSWORT: ${{ matrix.teil == 'pakete' && 'dms' || '' }}
-          DMS_DB_HOST: localhost
+          ABLAGO_DB_PASSWORT: ${{ matrix.teil == 'pakete' && 'dms' || '' }}
+          ABLAGO_DB_HOST: localhost
 
       # Browser je Playwright-Version zwischenspeichern (#1059): spart den Download in jedem Bilder-Job. Der Schlüssel
       # folgt dem Lockfile in web/rauchtest (#1272), damit Paket und Browser immer zusammenpassen.
@@ -156,9 +156,9 @@ jobs:
           test -s "$GITHUB_WORKSPACE/docs/handbuch/bilder/readme-bereiche.json" || { echo "::error title=README-Bild::readme-bereiche.json fehlt"; exit 1; }
         shell: bash
         env:
-          DMS_URL: http://localhost:3000
+          ABLAGO_URL: http://localhost:3000
           # Einrichtungscode liegt unter <Wurzel>/geheim/EINRICHTUNGSCODE; Datenbank für den Assistenten.
-          DMS_DATENWURZEL: ${{ runner.temp }}/daten
+          ABLAGO_DATENWURZEL: ${{ runner.temp }}/daten
           DB_HOST: localhost
           DB_PASSWORT: dms
 
@@ -175,9 +175,9 @@ jobs:
           node aufnehmen.mjs "$GITHUB_WORKSPACE/docs/handbuch/bilder/en" 2>&1 | tee "$RUNNER_TEMP/aufnahme.log"
         shell: bash
         env:
-          DMS_URL: http://localhost:3000
-          DMS_SPRACHE: en
-          DMS_DATENWURZEL: ${{ runner.temp }}/daten
+          ABLAGO_URL: http://localhost:3000
+          ABLAGO_SPRACHE: en
+          ABLAGO_DATENWURZEL: ${{ runner.temp }}/daten
           DB_HOST: localhost
           DB_PASSWORT: dms
 
@@ -194,9 +194,9 @@ jobs:
           node pakete-aufnehmen.mjs "$GITHUB_WORKSPACE/docs/handbuch/bilder/pakete" 2>&1 | tee "$RUNNER_TEMP/aufnahme.log"
         shell: bash
         env:
-          DMS_URL: http://localhost:3000
-          DMS_KATALOG: ${{ runner.temp }}/katalog
-          DMS_DATENWURZEL: ${{ runner.temp }}/daten
+          ABLAGO_URL: http://localhost:3000
+          ABLAGO_KATALOG: ${{ runner.temp }}/katalog
+          ABLAGO_DATENWURZEL: ${{ runner.temp }}/daten
 
       # Für die Prüfungen (#905): Assistent und dieselben Daten wie für die Bilder, aber ohne Bildschirmfotos.
       - name: Ablago einrichten und Daten anlegen
@@ -207,9 +207,9 @@ jobs:
           node aufnehmen.mjs "$RUNNER_TEMP/einrichtung" 2>&1 | tee "$RUNNER_TEMP/aufnahme.log"
         shell: bash
         env:
-          DMS_URL: http://localhost:3000
-          DMS_NUR_DATEN: '1'
-          DMS_DATENWURZEL: ${{ runner.temp }}/daten
+          ABLAGO_URL: http://localhost:3000
+          ABLAGO_NUR_DATEN: '1'
+          ABLAGO_DATENWURZEL: ${{ runner.temp }}/daten
           DB_HOST: localhost
           DB_PASSWORT: dms
 
@@ -222,7 +222,7 @@ jobs:
           node mobil-pruefen.mjs "$RUNNER_TEMP/mobil" 2>&1 | tee -a "$RUNNER_TEMP/aufnahme.log"
         shell: bash
         env:
-          DMS_URL: http://localhost:3000
+          ABLAGO_URL: http://localhost:3000
 
       # Erweiterte Suche (#199): Formular, Chips, Link in der Adresse, Ablauf am Handy.
       - name: Erweiterte Suche prüfen
@@ -233,7 +233,7 @@ jobs:
           node suche-pruefen.mjs "$RUNNER_TEMP/mobil" 2>&1 | tee -a "$RUNNER_TEMP/aufnahme.log"
         shell: bash
         env:
-          DMS_URL: http://localhost:3000
+          ABLAGO_URL: http://localhost:3000
 
       # Gleichzeitig bearbeiten (#609): dieselbe Mappe in zwei Fenstern, Rückfrage hell/dunkel, breit/Handy.
       - name: Gleichzeitig bearbeiten prüfen
@@ -244,7 +244,7 @@ jobs:
           node gleichzeitig-pruefen.mjs "$RUNNER_TEMP/mobil" 2>&1 | tee -a "$RUNNER_TEMP/aufnahme.log"
         shell: bash
         env:
-          DMS_URL: http://localhost:3000
+          ABLAGO_URL: http://localhost:3000
 
       # Bilder für „bauen“ (#905), nur für diesen Lauf. Ohne englische Bilder gibt es kein Artefakt „bilder-en“.
       - name: Bilder an „bauen“ übergeben

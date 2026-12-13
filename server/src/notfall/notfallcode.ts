@@ -62,13 +62,13 @@ const WEITERGELEITET = ['x-forwarded-for', 'forwarded', 'x-real-ip'];
 /**
  * Kommt die Anfrage aus dem Heimnetz (#815, Bauvorgabe Sicherheit)? Hinter einem Reverse Proxy kämen sonst alle
  * Anfragen scheinbar vom Proxy, also aus dem Heimnetz – dann wäre /notfall aus dem Internet offen. Darum:
- * - Mit Proxy-Angabe (X-Forwarded-For) gilt die Adresse, die Ablago nach `TRUST_PROXY` daraus bestimmt hat (`ip`).
- * - Kommt eine Proxy-Angabe an, obwohl kein Proxy vertrauenswürdig ist (`TRUST_PROXY=false`), gilt die Anfrage als
- *   „nicht Heimnetz“; ebenso mit `TRUST_PROXY=true` (die Angabe könnte jeder setzen) und mit Köpfen, die Ablago nicht
+ * - Mit Proxy-Angabe (X-Forwarded-For) gilt die Adresse, die Ablago nach `ABLAGO_TRUST_PROXY` daraus bestimmt hat (`ip`).
+ * - Kommt eine Proxy-Angabe an, obwohl kein Proxy vertrauenswürdig ist (`ABLAGO_TRUST_PROXY=false`), gilt die Anfrage als
+ *   „nicht Heimnetz“; ebenso mit `ABLAGO_TRUST_PROXY=true` (die Angabe könnte jeder setzen) und mit Köpfen, die Ablago nicht
  *   auswertet (Forwarded, X-Real-IP ohne X-Forwarded-For).
  * - Ist die Adresse ein Gateway eines eigenen Netzes (#1355, z. B. das Docker-Netz), lässt sich nicht sagen, woher die
  *   Anfrage kommt: nicht Heimnetz. Ebenso, wenn die **direkte Gegenstelle** (`peer`) ein Gateway ist und nicht
- *   ausdrücklich in `TRUST_PROXY` steht – dann könnte die Proxy-Angabe von jedem stammen. Beides macht die Prüfung nur
+ *   ausdrücklich in `ABLAGO_TRUST_PROXY` steht – dann könnte die Proxy-Angabe von jedem stammen. Beides macht die Prüfung nur
  *   strenger, nie weiter.
  */
 export function istHeimnetz(
@@ -85,7 +85,7 @@ export function istHeimnetz(
   return istPrivat(a.ip) && !gateways.ist(a.ip);
 }
 
-/** Direkte Gegenstelle ist ein Gateway, das nicht ausdrücklich in `TRUST_PROXY` steht (#1355)? */
+/** Direkte Gegenstelle ist ein Gateway, das nicht ausdrücklich in `ABLAGO_TRUST_PROXY` steht (#1355)? */
 const gatewayGegenstelle = (peer: string | undefined, vertrauen: ProxyVertrauen | undefined, gateways: Gateways) =>
   !!peer && gateways.ist(peer) && !ausdruecklichVertraut(vertrauen, peer);
 
@@ -156,7 +156,7 @@ export class NotfallSperre {
 
 export interface NotfallAnfrage {
   ip: string;
-  /** Direkte Gegenstelle (#1355): ein Gateway gilt nur als Proxy, wenn es ausdrücklich in `TRUST_PROXY` steht. */
+  /** Direkte Gegenstelle (#1355): ein Gateway gilt nur als Proxy, wenn es ausdrücklich in `ABLAGO_TRUST_PROXY` steht. */
   peer?: string;
   kopf?: (name: string) => string | undefined;
 }
@@ -179,7 +179,7 @@ export interface NotfallDeps {
   konten: Konten;
   einstellungen: Einstellungen;
   mailer: () => Mailer | null;
-  /** TRUST_PROXY (#234): wem Ablago die Proxy-Angaben glaubt. */
+  /** ABLAGO_TRUST_PROXY (#234): wem Ablago die Proxy-Angaben glaubt. */
   proxy?: ProxyVertrauen;
   /** Gateways der eigenen Netze (#1355); ohne Angabe aus der Routing-Tabelle. */
   gateways?: Gateways;

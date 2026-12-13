@@ -238,7 +238,7 @@ export function werkzeugExecFile(
     gemeldet = true;
     clearTimeout(uhr);
     o.signal?.removeEventListener('abort', abbruch);
-    // An der Speichergrenze (#1354): Fehler mit Hinweis auf DMS_WERKZEUG_SPEICHER_MB, auch in der Fehlerausgabe – viele
+    // An der Speichergrenze (#1354): Fehler mit Hinweis auf ABLAGO_WERKZEUG_SPEICHER_MB, auch in der Fehlerausgabe – viele
     // Aufrufer zeigen die statt der Meldung.
     const err = ergebnis('err');
     const speicher = speicherFehlerVon(befehl, err.toString());

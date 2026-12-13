@@ -67,7 +67,7 @@ const MERKEN_MAX = 100;
 export function entdeckenOrdner(): string | null {
   const hier = dirname(fileURLToPath(import.meta.url));
   const kandidaten = [
-    process.env.DMS_ENTDECKEN_DIR,
+    process.env.ABLAGO_ENTDECKEN_DIR,
     join(hier, '..', '..', 'shared', 'entdecken'),
     join(hier, '..', '..', '..', 'shared', 'entdecken'),
     join(process.cwd(), 'shared', 'entdecken'),

@@ -52,7 +52,7 @@ Ist Ablago langsam, siehst du hier, woran es liegt – ohne Konsole des NAS. Abl
 
 Ablago beantwortet alle Anfragen in **einem** Faden. Rechnet er an etwas Großem, warten alle anderen. Darum laufen die schweren Arbeiten in eigenen **Arbeitern** neben dem Hauptfaden: Stempeln und Wasserzeichen beim Weitergeben, Seiten bearbeiten und zusammenfügen, Schwärzen, Verkleinern, Vorschaubilder von Fotos, PDF-Exporte, Auskunft, Aufkleber, Löschkonzept und -protokoll als PDF, Demo-Dokumente sowie Excel- und CSV-Tabellen großer Exporte. Texterkennung und Vorschaubilder von PDFs liefen schon immer als eigene Programme; der [Paket-Läufer](pakete.md) ist ein eigener Prozess und hat mit den Arbeitern nichts zu tun.
 
-- **Zahl der Arbeiter:** Vorgabe ist die Hälfte der Kerne, die der Container nutzen darf (Grenze `cpus:` in der Compose-Datei, sonst alle Kerne des Rechners) – mindestens 1, höchstens 4. Der Hauptfaden und PostgreSQL brauchen die übrigen Kerne. Ändern lässt sie sich mit der Umgebungsvariable `DMS_ARBEITER` (1–16, siehe [Installation](installation.md#einstellungen)); `DMS_ARBEITER=0` schaltet die Arbeiter aus – dann läuft alles wie früher im Hauptfaden (nur zur Fehlersuche).
+- **Zahl der Arbeiter:** Vorgabe ist die Hälfte der Kerne, die der Container nutzen darf (Grenze `cpus:` in der Compose-Datei, sonst alle Kerne des Rechners) – mindestens 1, höchstens 4. Der Hauptfaden und PostgreSQL brauchen die übrigen Kerne. Ändern lässt sie sich mit der Umgebungsvariable `ABLAGO_ARBEITER` (1–16, siehe [Installation](installation.md#einstellungen)); `ABLAGO_ARBEITER=0` schaltet die Arbeiter aus – dann läuft alles wie früher im Hauptfaden (nur zur Fehlersuche).
 - **Warteschlange:** Sind alle Arbeiter beschäftigt, wartet ein Auftrag. Warten schon 50, antwortet Ablago sofort mit „Gerade laufen sehr viele PDF-Arbeiten und Exporte. Bitte versuche es in einer Minute noch einmal.“ (HTTP 503) statt endlos.
 - **Zeitgrenze:** Ein Auftrag darf höchstens **10 Minuten** dauern. Danach wird der Arbeiter beendet, und der Benutzer liest „Die Bearbeitung dauerte länger als 10 Minuten und wurde abgebrochen.“
 - **Arbeitsspeicher:** Ein Arbeiter darf höchstens 1,5 GB belegen. Braucht ein riesiges PDF mehr, scheitert nur dieser Auftrag („… mehr Arbeitsspeicher als erlaubt …“), nicht Ablago.
@@ -66,10 +66,10 @@ Unter den Werten steht **Einstellungen für viele gleichzeitige Anfragen** – n
 
 | Zeile | Variable | erlaubt | Vorgabe |
 | --- | --- | --- | --- |
-| Prozesse für Anfragen | `DMS_PROZESSE` | 1–16 oder `auto` | automatisch (2 ab 4 Kernen und 8 GB), in beiden Images (Image `dms`) |
-| Arbeiter für PDF und Exporte | `DMS_ARBEITER` | 0–16 | Hälfte der Kerne, 1 bis 4 |
-| Verbindungen zur Datenbank (alle Prozesse zusammen) | `DMS_DB_VERBINDUNGEN` | 2–100 | 10, je weiteren Prozess 4 mehr |
-| Gleichzeitige Anfragen höchstens | `DMS_MAX_ANFRAGEN` | 20–10.000 | 250 |
+| Prozesse für Anfragen | `ABLAGO_PROZESSE` | 1–16 oder `auto` | automatisch (2 ab 4 Kernen und 8 GB), in beiden Images (Image `dms`) |
+| Arbeiter für PDF und Exporte | `ABLAGO_ARBEITER` | 0–16 | Hälfte der Kerne, 1 bis 4 |
+| Verbindungen zur Datenbank (alle Prozesse zusammen) | `ABLAGO_DB_VERBINDUNGEN` | 2–100 | 10, je weiteren Prozess 4 mehr |
+| Gleichzeitige Anfragen höchstens | `ABLAGO_MAX_ANFRAGEN` | 20–10.000 | 250 |
 
 Mit [mehreren Prozessen](technik.md#mehrere-prozesse) gelten Arbeiter und gleichzeitige Anfragen **je Prozess**; hinter dem Wert steht dann „je Prozess, zusammen …“. Die Verbindungen gelten für alle Prozesse zusammen; dahinter steht, wie sie sich aufteilen („Leiter 9, jeder weitere 5“). Darüber zeigt die Tabelle **Prozesse** je Prozess seine Aufgabe (Prozess 1 leitet und erledigt die Arbeit im Hintergrund), Arbeitsspeicher, Rechenzeit, Wartezeit und laufende Anfragen; *Ablago* beim Arbeitsspeicher ist dann die Summe aller Prozesse.
 
@@ -79,10 +79,10 @@ Wird etwas knapp, steht über den Werten ein **Engpass**-Hinweis mit der Variabl
 
 | Engpass | wann | Variable |
 | --- | --- | --- |
-| Wartezeit des Servers | seit 5 Minuten oft über 100 ms (siehe oben) | `DMS_ARBEITER` – die Arbeiter nehmen dem Hauptfaden PDF-Arbeiten und Exporte ab. Ist die CPU ohnehin voll, hilft nur mehr Rechenzeit für den Container. |
-| Warten auf eine Verbindung zur Datenbank | in der letzten Minute üblich über 50 ms | `DMS_DB_VERBINDUNGEN` – nur sinnvoll, wenn CPU und Datenbank nicht ausgelastet sind |
-| Warteschlange der Arbeiter voll | in den letzten 15 Minuten wurde ein Auftrag abgewiesen | `DMS_ARBEITER` – nur sinnvoll mit freien Kernen |
-| Überlastschutz | in den letzten 15 Minuten „gerade sehr beschäftigt“ (503) | `DMS_MAX_ANFRAGEN` – prüfe zuerst, ob ein Programm (z. B. über WebDAV) ungewöhnlich viele Anfragen schickt; eine höhere Grenze macht Ablago nicht schneller |
+| Wartezeit des Servers | seit 5 Minuten oft über 100 ms (siehe oben) | `ABLAGO_ARBEITER` – die Arbeiter nehmen dem Hauptfaden PDF-Arbeiten und Exporte ab. Ist die CPU ohnehin voll, hilft nur mehr Rechenzeit für den Container. |
+| Warten auf eine Verbindung zur Datenbank | in der letzten Minute üblich über 50 ms | `ABLAGO_DB_VERBINDUNGEN` – nur sinnvoll, wenn CPU und Datenbank nicht ausgelastet sind |
+| Warteschlange der Arbeiter voll | in den letzten 15 Minuten wurde ein Auftrag abgewiesen | `ABLAGO_ARBEITER` – nur sinnvoll mit freien Kernen |
+| Überlastschutz | in den letzten 15 Minuten „gerade sehr beschäftigt“ (503) | `ABLAGO_MAX_ANFRAGEN` – prüfe zuerst, ob ein Programm (z. B. über WebDAV) ungewöhnlich viele Anfragen schickt; eine höhere Grenze macht Ablago nicht schneller |
 
 **Nicht verfügbar** steht dort, wo der Container einen Wert nicht lesen kann – Ablago schätzt nichts und braucht keine zusätzlichen Rechte (kein privilegierter Container, kein Docker-Socket). Läuft die Datenbank in einem eigenen Container oder auf einem anderen Server, sieht Ablago **ihre** Auslastung nicht; das steht unter dem Arbeitsspeicher.
 

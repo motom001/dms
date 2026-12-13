@@ -661,7 +661,7 @@ rauchtest('Werkbank: Heimnetz nicht bestimmbar – Hinweis auf Übersicht und be
   await s.waitForURL(/\/werkbank\/anmeldeschutz/);
   const hinweis = s.locator('#notfall-gateway');
   await hinweis.getByText('Gateway-Adresse des eigenen Netzes').waitFor();
-  assert.match(await hinweis.innerText(), /TRUST_PROXY auf die Gateway-Adresse.*macvlan/s);
+  assert.match(await hinweis.innerText(), /ABLAGO_TRUST_PROXY auf die Gateway-Adresse.*macvlan/s);
   assert.equal(await s.locator('#notfall-grund').count(), 0, 'kein zweiter Grund');
   const funde = [];
   for (const schema of ['light', 'dark']) {
@@ -710,7 +710,8 @@ rauchtest('Werkbank → Betrieb: „Hilfe online öffnen“ leitet /hilfe/… au
   assert.equal(await schalter.getAttribute('aria-checked'), 'false', 'Vorgabe: aus');
   assert.equal(await bearbeitung.getByRole('link', { name: 'Eingebautes Handbuch öffnen' }).getAttribute('href'), '/hilfe/?eingebaut');
   await schalter.click();
-  await bearbeitung.locator('[role="switch"][aria-checked="true"]').waitFor();
+  // Genau dieser Schalter: Auf der Seite steht auch „E-Mail-Versand“, der ohne Mailserver ebenfalls aus ist.
+  await bearbeitung.locator('#hilfe-online-schalter[aria-checked="true"]').waitFor();
   try {
     // Nur die Umleitung prüfen, nicht laden. Ohne gebaute Handbücher (wie hier) leitet Ablago ohnehin um; den Unterschied
     // zwischen an und aus prüft server/test/hilfe.test.ts.
@@ -720,6 +721,6 @@ rauchtest('Werkbank → Betrieb: „Hilfe online öffnen“ leitet /hilfe/… au
   } finally {
     // Zurück auf aus: Die übrigen Rauchtests erwarten die Vorgabe.
     await schalter.click();
-    await bearbeitung.locator('[role="switch"][aria-checked="false"]').waitFor();
+    await bearbeitung.locator('#hilfe-online-schalter[aria-checked="false"]').waitFor();
   }
 });

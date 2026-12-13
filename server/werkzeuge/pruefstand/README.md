@@ -48,7 +48,7 @@ node server/werkzeuge/pruefstand/pruefstand.mjs lauf … --auffuellen 200 --aus 
 node server/werkzeuge/pruefstand/pruefstand.mjs bericht --ordner berichte messen.json lernen.json ungleichgewicht-200.json
 ```
 
-Weitere Schalter: `--code` (Einrichtungscode, sonst `DMS_EINRICHTUNGSCODE` oder `--geheim`/`EINRICHTUNGSCODE`),
+Weitere Schalter: `--code` (Einrichtungscode, sonst `ABLAGO_EINRICHTUNGSCODE` oder `--geheim`/`EINRICHTUNGSCODE`),
 `--quelle` (anderer Katalog), `--ohne-texterkennung`, `--hoechstens <n>` und `--nur <id,id>` (zum Ausprobieren),
 `--text-sekunden` (Wartezeit auf den Text je Dokument, Vorgabe 180), `--name`, `--image` (steht im Bericht), `--ki`
 (KI-Assistent aus `KI_*`, siehe unten).

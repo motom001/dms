@@ -29,16 +29,16 @@ afterEach(() => {
   richteHintergrundEin({});
 });
 
-describe('Einstellung DMS_HINTERGRUND_NICE (#893)', () => {
+describe('Einstellung ABLAGO_HINTERGRUND_NICE (#893)', () => {
   it('Vorgabe 10, 0 schaltet aus, Ungültiges mit Hinweis', () => {
     assert.deepEqual(hintergrundNiceAus({}), { wert: 10, quelle: 'vorgabe' });
-    assert.deepEqual(hintergrundNiceAus({ DMS_HINTERGRUND_NICE: ' 5 ' }), { wert: 5, quelle: 'umgebung' });
-    assert.deepEqual(hintergrundNiceAus({ DMS_HINTERGRUND_NICE: '0' }), { wert: 0, quelle: 'umgebung' });
-    assert.deepEqual(hintergrundNiceAus({ DMS_HINTERGRUND_NICE: '19' }), { wert: 19, quelle: 'umgebung' });
+    assert.deepEqual(hintergrundNiceAus({ ABLAGO_HINTERGRUND_NICE: ' 5 ' }), { wert: 5, quelle: 'umgebung' });
+    assert.deepEqual(hintergrundNiceAus({ ABLAGO_HINTERGRUND_NICE: '0' }), { wert: 0, quelle: 'umgebung' });
+    assert.deepEqual(hintergrundNiceAus({ ABLAGO_HINTERGRUND_NICE: '19' }), { wert: 19, quelle: 'umgebung' });
     for (const roh of ['20', '-1', 'viel', '2.5']) {
-      const e = hintergrundNiceAus({ DMS_HINTERGRUND_NICE: roh });
+      const e = hintergrundNiceAus({ ABLAGO_HINTERGRUND_NICE: roh });
       assert.equal(e.wert, 10, roh);
-      assert.match(e.fehler!, new RegExp(`DMS_HINTERGRUND_NICE=${roh.replace('.', '\\.')} ist keine Zahl von 0 bis 19`));
+      assert.match(e.fehler!, new RegExp(`ABLAGO_HINTERGRUND_NICE=${roh.replace('.', '\\.')} ist keine Zahl von 0 bis 19`));
     }
   });
 });
@@ -72,8 +72,8 @@ describe('Priorität der Arbeit im Hintergrund (#893)', () => {
     assert.equal(e?.code, 'ENOENT');
   });
 
-  it('DMS_HINTERGRUND_NICE=0: normale Priorität', () => {
-    richteHintergrundEin({ DMS_HINTERGRUND_NICE: '0' });
+  it('ABLAGO_HINTERGRUND_NICE=0: normale Priorität', () => {
+    richteHintergrundEin({ ABLAGO_HINTERGRUND_NICE: '0' });
     const a = spawn('sleep', ['5']);
     try {
       assert.equal(getPriority(a.pid!), basis);
@@ -84,7 +84,7 @@ describe('Priorität der Arbeit im Hintergrund (#893)', () => {
 
   it('Arbeiter-Fäden rechnen niedriger, der Hauptfaden nicht', async () => {
     const vorher = new Set(faedenVon(process.pid));
-    richteArbeiterEin({ DMS_ARBEITER: '1' });
+    richteArbeiterEin({ ABLAGO_ARBEITER: '1' });
     const r = await arbeite('exportTabellen', { titel: 'T', kopf: ['a'], text: [['1']] });
     assert.ok(r.csv);
     const neu = faedenVon(process.pid)

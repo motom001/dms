@@ -1,7 +1,7 @@
 /**
  * Was ein Arbeiter erledigen kann (#542): alle PDF-Vorgänge der PDF-Stelle (#541) und die Tabellen großer
  * Exporte (Excel, CSV). Jeder Vorgang nimmt und liefert einfache Daten. Diese Datei lädt nur der Arbeiter –
- * oder der Hauptfaden selbst, wenn der Pool ausgeschaltet ist (`DMS_ARBEITER=0`).
+ * oder der Hauptfaden selbst, wenn der Pool ausgeschaltet ist (`ABLAGO_ARBEITER=0`).
  */
 import { mappenPdfZeichnen } from '../pdf/export';
 import { aufkleberbogenPdf } from '../pdf/aufkleber';

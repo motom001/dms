@@ -3,7 +3,7 @@
 Wie viel verkraftet Ablago **auf deinem Gerät**? Die Rechner, auf denen das Projekt jede Woche misst, sind kein NAS. Mit dem Lasttest misst du selbst – etwa vor dem Kauf eines neuen Geräts, vor einem Umzug oder wenn Ablago dir langsam vorkommt. Das Ergebnis kannst du freiwillig zurückmelden; daraus entsteht die Tabelle [Was Ablago verkraftet](verkraftet.md).
 
 !!! warning "Nur in einem eigenen Test-Container – nie in deiner echten Installation"
-    Der Lasttest legt einen eigenen Haushalt mit Lasttest-Konten (dazu 30 Konten für die simulierten Personen) und bis zu 200.000 Lasttest-Mappen an (Stufe `extrem`: bis zu 1 Million), ändert beim Speichern Lasttest-Mappen, probiert falsche Passwörter aus (um den [Anmeldeschutz](anmeldeschutz.md) zu prüfen) und belastet das Gerät minutenlang bis an seine Grenze. Starte dafür einen **eigenen, neuen Container** und lösche ihn danach wieder. Der Lasttest prüft das selbst: Ist Ablago schon eingerichtet und nicht vom Lasttest, oder liegen dort mehr als 200 Mappen, die keine Lasttest-Mappen sind, bricht er ab, **bevor** er etwas anlegt. Steht die Variable `DMS_LASTTEST` versehentlich in deiner echten Installation, läuft Ablago deshalb ganz normal weiter; die [Übersicht der Werkbank](uebersicht.md) meldet dann, dass der Lasttest nicht gestartet ist und du die Variable entfernen sollst.
+    Der Lasttest legt einen eigenen Haushalt mit Lasttest-Konten (dazu 30 Konten für die simulierten Personen) und bis zu 200.000 Lasttest-Mappen an (Stufe `extrem`: bis zu 1 Million), ändert beim Speichern Lasttest-Mappen, probiert falsche Passwörter aus (um den [Anmeldeschutz](anmeldeschutz.md) zu prüfen) und belastet das Gerät minutenlang bis an seine Grenze. Starte dafür einen **eigenen, neuen Container** und lösche ihn danach wieder. Der Lasttest prüft das selbst: Ist Ablago schon eingerichtet und nicht vom Lasttest, oder liegen dort mehr als 200 Mappen, die keine Lasttest-Mappen sind, bricht er ab, **bevor** er etwas anlegt. Steht die Variable `ABLAGO_LASTTEST` versehentlich in deiner echten Installation, läuft Ablago deshalb ganz normal weiter; die [Übersicht der Werkbank](uebersicht.md) meldet dann, dass der Lasttest nicht gestartet ist und du die Variable entfernen sollst.
 
 ## Die Stufen
 
@@ -56,7 +56,7 @@ Du brauchst **keine Konsole, keine Ordner und keine Befehle** – nur einen neue
     | Image | `ghcr.io/motom001/dms-komplett:stabil` (Ablago und Datenbank in einem Container) |
     | Name | z. B. `dms-lasttest` |
     | Port | ein freier Port des NAS, z. B. `8099`, auf Port `3000` im Container |
-    | Umgebungsvariable | `DMS_LASTTEST` = `klein` (oder `mittel`, `gross`, `alle`, `extrem` – siehe [Die Stufen](#die-stufen)) |
+    | Umgebungsvariable | `ABLAGO_LASTTEST` = `klein` (oder `mittel`, `gross`, `alle`, `extrem` – siehe [Die Stufen](#die-stufen)) |
     | Ordner (Volumes) | **keine** |
     | Neustart-Regel | aus bzw. „nie“ |
 
@@ -74,7 +74,7 @@ Du brauchst **keine Konsole, keine Ordner und keine Befehle** – nur einen neue
 
     Schon ab dem Einrichten – auch während die Lasttest-Mappen angelegt werden und während Ablago auf den Volltext und die Arbeit im Hintergrund wartet – zeigt die Seite unter **Jetzt gemessen**, was im Container los ist – ohne `top` und ohne Docker-Log: **CPU** und **Arbeitsspeicher** des Containers mit Kurve wie unter Werkbank → Systemzustand → Auslastung, als dritte Kurve die **Datenbank-Verbindungen** (belegte in Prozent der erlaubten, darunter wartende Abfragen und belegte Verbindungen), **p95 der letzten 10 Sekunden** (so schnell antwortet Ablago gerade – im Ablauf steht p95 erst, wenn der Durchgang fertig ist), **Wer belegt die CPU** (dieselben Gruppen wie im Ergebnis, siehe [CPU je Gruppe](#ergebnis-lesen)) und die **neuesten Warnungen und Fehler** aus dem Protokoll. Stufe und Durchgang stehen nicht noch einmal hier, sondern im Ablauf. Vor dem ersten Durchgang steht bei **p95** „–“; CPU, Arbeitsspeicher, Datenbank-Verbindungen und **Wer belegt die CPU** sind schon da – so siehst du auch bei `extrem` in der langen Vorbereitung, dass etwas passiert. Die Werte kommen aus derselben Messung, die der Test in den Durchgängen alle 2 Sekunden macht; die Seite fragt nichts zusätzlich ab und verfälscht die Messung so nicht. Zwischen zwei Durchgängen bleibt der letzte Stand stehen.
 
-    Weitere Variablen, nur wenn du sie brauchst: `DMS_LASTTEST_MAPPEN` = `1000000` misst `extrem` mit einer Million statt 500.000 Mappen; `DMS_LASTTEST_JOURNAL` = Anzahl füllt das Nachweis-Journal vor dem Durchgang „+ Anmeldeschutz“ mit so vielen statt 1.800 Fehlanmeldungen; `DMS_LASTTEST_SPEICHERN` = `nein` lässt die Durchgänge mit Speichern weg; `DMS_LASTTEST_DAUER` ändert die Sekunden je Durchgang (Vorgabe 120).
+    Weitere Variablen, nur wenn du sie brauchst: `ABLAGO_LASTTEST_MAPPEN` = `1000000` misst `extrem` mit einer Million statt 500.000 Mappen; `ABLAGO_LASTTEST_JOURNAL` = Anzahl füllt das Nachweis-Journal vor dem Durchgang „+ Anmeldeschutz“ mit so vielen statt 1.800 Fehlanmeldungen; `ABLAGO_LASTTEST_SPEICHERN` = `nein` lässt die Durchgänge mit Speichern weg; `ABLAGO_LASTTEST_DAUER` ändert die Sekunden je Durchgang (Vorgabe 120).
 
 5. **Ergebnis kopieren** – ist der Test fertig, steht unter **Messergebnis Lasttest** ein Ergebnis: oben der kurze Block für die Gerätemeldung, darunter die Einzelheiten (der ganze Bericht mit allen Durchgängen) für Rückfragen. Zu sehen sind zuerst nur die Zeilen bis „RAM …“; **Ganzes Ergebnis zeigen** klappt den Rest auf. **Kopieren** und **Als Datei herunterladen** nehmen immer alles – das passt für einen Kommentar im Sammel-Issue. Der Knopf **Formular „Messergebnis Lasttest“** kopiert vor dem Öffnen nur den kurzen Block bis einschließlich der Zeile mit ```` ``` ````, denn ein Feld im Formular bei GitHub fasst höchstens 65.536 Zeichen, ein ganzer Lauf mit `alle` hat etwa 121.000. Darunter steht dann „Block kopiert – im Formular einfügen“; im Formular fügst du ihn ins Feld **Ergebnisblock** ein. Steht im Ergebnis bei Gerät oder Speicher noch „bitte ergänzen“, sagt ein Satz am Knopf **Kopieren** das; **Zum Feld** springt in das Feld – kopieren kannst du trotzdem. Dazu die Links zum Formular und zum Sammel-Issue [Messergebnisse Lasttest](https://github.com/motom001/dms/issues/576). Kopieren klappt auch über `http://` im Heimnetz, wo der Browser die Zwischenablage sonst sperrt. Im Protokoll des Containers steht im Lasttest-Modus kein Fehler zur Datenbank ohne Volume mehr, nur der Hinweis „Lasttest: Die Datenbank liegt bewusst nur im Container“. Wie du das Ergebnis liest und zurückmeldest, steht [unten](#ergebnis-lesen).
 
@@ -92,7 +92,7 @@ Du brauchst **keine Konsole, keine Ordner und keine Befehle** – nur einen neue
 Dasselbe in einer Zeile – `--rm` löscht den Container, sobald du den Test auf der Seite beendest:
 
 ```sh
-docker run -d --rm --name dms-lasttest -p 8099:3000 -e DMS_LASTTEST=klein ghcr.io/motom001/dms-komplett:stabil
+docker run -d --rm --name dms-lasttest -p 8099:3000 -e ABLAGO_LASTTEST=klein ghcr.io/motom001/dms-komplett:stabil
 ```
 
 Danach weiter mit Schritt 2. Das Image löschst du bei Bedarf mit `docker image rm ghcr.io/motom001/dms-komplett:stabil`.
@@ -102,7 +102,7 @@ Danach weiter mit Schritt 2. Das Image löschst du bei Bedarf mit `docker image 
 Ohne Ordner liegt alles dort, wo Docker seine Container ablegt – auf vielen NAS die System-SSD oder das erste Speicher-Volume. Willst du gezielt einen anderen Datenträger messen (z. B. die Festplatten statt der System-SSD), verbinde **einen leeren Ordner** auf diesem Datenträger mit `/data` im Container – das ist der einzige Grund für einen Ordner:
 
 ```sh
-docker run -d --rm --name dms-lasttest -p 8099:3000 -e DMS_LASTTEST=klein \
+docker run -d --rm --name dms-lasttest -p 8099:3000 -e ABLAGO_LASTTEST=klein \
   -v /volume1/dms-lasttest:/data ghcr.io/motom001/dms-komplett:stabil
 ```
 
@@ -127,7 +127,7 @@ Der Lasttest steckt als Befehl `dms-lasttest` im Image. So misst du ohne die Sei
       ghcr.io/motom001/dms-komplett:stabil
     ```
 
-    Willst du die Variante mit getrennter Datenbank messen, nimm deine Vorlage (Compose-Datei) als eigenes Projekt, z. B. `dms-test`, mit anderen Ordnern und anderem Port – dort geht auch der Weg im Browser mit `DMS_LASTTEST`. Nicht einrichten – das macht der Lasttest.
+    Willst du die Variante mit getrennter Datenbank messen, nimm deine Vorlage (Compose-Datei) als eigenes Projekt, z. B. `dms-test`, mit anderen Ordnern und anderem Port – dort geht auch der Weg im Browser mit `ABLAGO_LASTTEST`. Nicht einrichten – das macht der Lasttest.
 
 2. **Stufe starten** – im Test-Container, also auf demselben Gerät:
 
@@ -141,7 +141,7 @@ Der Lasttest steckt als Befehl `dms-lasttest` im Image. So misst du ohne die Sei
 
 4. **Aufräumen:** Test-Container stoppen und löschen (`docker rm -f dms-test`), die Ordner der Test-Installation löschen.
 
-Optionen: `--geraet "…"` und `--speicher HDD|SSD|NVMe` tragen Gerät und Speicher in den Ergebnisblock ein (sonst steht dort „bitte ergänzen“). `--dauer <Sekunden>` ändert die Messdauer von `klein` und `mittel` (Vorgabe 120; im Weg über den Browser mit der Variable `DMS_LASTTEST_DAUER`). `--start`, `--schritt` und `--schritt-dauer` ändern die Steigerung von `gross` (Vorgabe: 5 und 10, dann ab 25 in Schritten von 25, je 120 Sekunden; mit `--start` beginnt sie genau dort), `--bis <n>` begrenzt sie. `--ohne-speichern` lässt die Durchgänge mit Speichern weg. `--ohne-zusatz` lässt die Durchgänge mit Paketen, Tabellen und Anmeldeschutz weg, `--journal <n>` füllt das Nachweis-Journal mit n statt 1.800 Fehlanmeldungen. `--bericht <Datei>` speichert den Bericht.
+Optionen: `--geraet "…"` und `--speicher HDD|SSD|NVMe` tragen Gerät und Speicher in den Ergebnisblock ein (sonst steht dort „bitte ergänzen“). `--dauer <Sekunden>` ändert die Messdauer von `klein` und `mittel` (Vorgabe 120; im Weg über den Browser mit der Variable `ABLAGO_LASTTEST_DAUER`). `--start`, `--schritt` und `--schritt-dauer` ändern die Steigerung von `gross` (Vorgabe: 5 und 10, dann ab 25 in Schritten von 25, je 120 Sekunden; mit `--start` beginnt sie genau dort), `--bis <n>` begrenzt sie. `--ohne-speichern` lässt die Durchgänge mit Speichern weg. `--ohne-zusatz` lässt die Durchgänge mit Paketen, Tabellen und Anmeldeschutz weg, `--journal <n>` füllt das Nachweis-Journal mit n statt 1.800 Fehlanmeldungen. `--bericht <Datei>` speichert den Bericht.
 
 Den Lasttest auf einem anderen Rechner gegen die Test-Installation laufen zu lassen geht auch (`--ziel http://…:8099`); dann fehlt im Ergebnis das CPU-Modell, und das Netzwerk misst mit.
 
@@ -177,8 +177,8 @@ services:
       db:
         condition: service_healthy
     environment:
-      DATABASE_URL: postgres://dms:lasttest@db:5432/dms
-      DMS_LASTTEST: klein
+      ABLAGO_DATABASE_URL: postgres://dms:lasttest@db:5432/dms
+      ABLAGO_LASTTEST: klein
     volumes:
       # Dokumente, Schlüssel, Ergebnis – gehört zur Datenbank oben und muss mit ihr zusammen bleiben oder gehen.
       - lasttest-data:/data
