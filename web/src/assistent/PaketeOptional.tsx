@@ -15,7 +15,7 @@ import { MailSammeln, type MailGriff } from '../werkbank/MailVersand';
 import { eingabeFehler, KontaktFormular, leererKontakt } from '../werkbank/NotfallkontaktFormular';
 import { Navigation, Probleme, pruefeSchritt, useSenden, weiterVon, zurueckVon } from './ablauf';
 import { gesperrteAus } from './paketwahl';
-import { PaketeVorschlag } from './PaketeVorschlag';
+import { Laedt, PaketeVorschlag } from './PaketeVorschlag';
 import { NR, Rahmen, type Leiste } from './rahmen';
 import { geheim, setzeSammlung, type MailSammlung, type Sammlung } from './stand';
 
@@ -51,7 +51,7 @@ export function PaketeSchritt({ s, zurWahl, leiste }: { s: Sammlung; zurWahl: ()
       leiste={leiste}
       unter={selbst ? t('einrichtung.pakete.unter') : t('einrichtung.pakete.vorschlag.unter')}>
       <Probleme liste={s.probleme.pakete} />
-      <p className="leise klein">{t('einrichtung.pakete.erst')}</p>
+      {selbst && <p className="leise klein">{t('einrichtung.pakete.erst')}</p>}
       {s.organisation && (
         <div className="hinweis info">
           <p>{t('einrichtung.pakete.basis', { name: s.organisation.name })}</p>
@@ -131,7 +131,7 @@ function PaketeSelbst({
   };
   // Vorschlag nach der Antwort auf „Wofür nutzt du Ablago?“ (#1045), dazu die bisherige Empfehlung; nur was es im Katalog gibt.
   const empfohlen = s.nutzung ? [...new Set([...PAKETE_JE_NUTZUNG[s.nutzung], ...VORAUSWAHL])] : VORAUSWAHL;
-  if (!sperren) return <p className="leise">{t('einrichtung.pakete.vorschlag.laedt')}</p>;
+  if (!sperren) return <Laedt />;
   return (
     <>
       <div className="knoepfe">
