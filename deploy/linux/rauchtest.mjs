@@ -28,11 +28,15 @@ rauchtest('Linux-Paket: Brief über die Schnittstelle anlegen', { einrichtung: N
   const cookie = await sitzung(LENA);
   await rundgaengeGesehen(cookie);
   brief = (await api('POST', '/api/post', { cookie, body: { betreff: BETREFF } })).daten;
-  await api('POST', `/api/mappen/${brief.id}/dokumente?register=dokumente&name=${encodeURIComponent(`${BETREFF}.pdf`)}&typ=application/pdf`, {
-    cookie,
-    body: beispielPdf(BETREFF),
-    roh: true,
-  });
+  await api(
+    'POST',
+    `/api/mappen/${brief.id}/dokumente?register=dokumente&name=${encodeURIComponent(`${BETREFF}.pdf`)}&typ=application/pdf`,
+    {
+      cookie,
+      body: beispielPdf(BETREFF),
+      roh: true,
+    },
+  );
   bereitMelden();
 });
 
@@ -43,7 +47,7 @@ rauchtest('Linux-Paket: Anmelden und Startseite', {}, async (s) => {
   await s.getByLabel('Passwort', { exact: true }).fill(LENA.passwort);
   await s.getByRole('button', { name: 'Anmelden', exact: true }).click();
   await s.waitForURL(/\/ablage\/start$/);
-  await s.getByRole('heading', { name: /^Guten (Morgen|Tag|Abend), / , level: 1 }).waitFor();
+  await s.getByRole('heading', { name: /^Guten (Morgen|Tag|Abend), /, level: 1 }).waitFor();
 });
 
 rauchtest('Linux-Paket: Neue Post zeigt das Seitenbild aus den Dokumentwerkzeugen', { als: LENA }, async (s) => {
