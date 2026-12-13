@@ -28,3 +28,5 @@ if ($antwort -ne 'keine') { throw "Ablago antwortet nach dem Beenden noch ($antw
 $pg = & (Join-Path $env:ABLAGO_PC_PGBIN 'pg_ctl.exe') status -D (Join-Path $daten 'postgres\daten')
 if ($LASTEXITCODE -eq 0) { throw "PostgreSQL läuft nach dem Beenden noch: $pg" }
 Write-Host '✔ Nach dem Beenden des Taskleisten-Programms sind Ablago und PostgreSQL beendet'
+# pg_ctl status hat hier (gewollt) einen Exit-Code ungleich 0 hinterlassen – der Schritt selbst ist gelungen.
+exit 0
