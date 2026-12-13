@@ -14,6 +14,7 @@
  *
  * Ohne neue Abhängigkeit (#543): ein kleiner eigener Mutator statt fast-check oder Jazzer.js.
  */
+import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -26,7 +27,7 @@ import { analysiereVerkleinern, bereinigePdf, liesPdfA, seitenInfo, stempelePdf,
 import { OBJEKTSTROM_MAX } from '../src/pdf/laden';
 import { pdfMitText } from './hilfen';
 
-const KORPUS = new URL('./pdf-korpus/', import.meta.url).pathname;
+const KORPUS = fileURLToPath(new URL('./pdf-korpus/', import.meta.url));
 const FAELLE = Math.max(1, Number(process.env.ABLAGO_FUZZ_FAELLE) || 120);
 const SEED = Number(process.env.ABLAGO_FUZZ_SEED) || 823;
 /** Höchstens so lange darf ein Vorgang an einem kaputten PDF brauchen (weit unter der Zeitgrenze der Arbeiter). */

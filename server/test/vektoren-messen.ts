@@ -11,6 +11,7 @@
  *   - zum Vergleich: Kosinus in SQL (unnest) und „alle Vektoren holen, in JS vergleichen“.
  * Danach wird die Datenbank wieder gelöscht.
  */
+import { fileURLToPath } from 'node:url';
 import { alsUrl, ausUrl, legeDatenbankAn } from '../src/datenbank/anbindung';
 import { migriere, verbinde } from '../src/datenbank/db';
 import { Dienst } from '../src/dienst/dienst';
@@ -29,7 +30,7 @@ async function miss(n: number) {
   await legeDatenbankAn(a);
   const sql = verbinde(alsUrl(a));
   try {
-    await migriere(sql, new URL('../migrations', import.meta.url).pathname, () => {});
+    await migriere(sql, fileURLToPath(new URL('../migrations', import.meta.url)), () => {});
     await sql`INSERT INTO haushalte (id, name) VALUES (${H}, 'Messung') ON CONFLICT DO NOTHING`;
     const d = new Dienst(pgRepo(sql, H) as never as Repo, speicherDateien());
     const typ = await d.mappentypen.legeTypAn({ name: 'Rechnung', felder: [{ key: 'name', label: 'Name', typ: 'text' }] });

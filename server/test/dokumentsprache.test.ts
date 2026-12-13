@@ -2,6 +2,7 @@
  * Volltext je Dokumentsprache (#400): Sprache als eigenes Feld am Dokument (erkannt, über die API gesetzt, aus dem
  * Bestand übernommen); die Volltextsuche nimmt die Wortstämme der Sprache jedes Dokuments.
  */
+import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { after, describe, it } from 'node:test';
@@ -33,7 +34,7 @@ async function repo(pg: boolean): Promise<{ r: Repo; sql?: import('postgres').Sq
     await admin.unsafe(`DROP DATABASE IF EXISTS "${a.datenbank}" WITH (FORCE)`).catch(() => {});
     await admin.end();
   });
-  await migriere(sql, new URL('../migrations', import.meta.url).pathname, () => {});
+  await migriere(sql, fileURLToPath(new URL('../migrations', import.meta.url)), () => {});
   // Die Historie verweist auf den Benutzer.
   await sql`INSERT INTO haushalte (id, name) VALUES (${HAUSHALT}, 'Test') ON CONFLICT DO NOTHING`;
   await sql`INSERT INTO benutzer (id, haushalt_id, email, name, rolle) VALUES (${ICH.id}, ${HAUSHALT}, 'lena@example.org', 'Lena', 'admin')`;

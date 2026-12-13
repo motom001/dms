@@ -1,4 +1,5 @@
 /** Paket-Update: Text in Verweis umwandeln (#534) – Paketformat, Vorschau, Umwandeln, Rückgängig. */
+import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { after, describe, it } from 'node:test';
@@ -40,7 +41,7 @@ async function repo(pg: boolean): Promise<Repo> {
   // Eigene Datenbank (#900), nach dem letzten Test der Datei gelöscht.
   const sql = (await eigeneDatenbank('g14_umw', { migrieren: false })).sql;
   offen.push(sql);
-  await migriere(sql, new URL('../migrations', import.meta.url).pathname, () => {});
+  await migriere(sql, fileURLToPath(new URL('../migrations', import.meta.url)), () => {});
   await sql`INSERT INTO haushalte (id, name) VALUES ('00000000-0000-4000-8000-000000000001', 'Test') ON CONFLICT DO NOTHING`.catch(
     () => {},
   );

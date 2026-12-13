@@ -1,4 +1,5 @@
 /** Notfallblatt in Ablago-Optik (#814): eine Seite, Schlüssel gut abtippbar, Links mit https://, QR-Code nur zur Hilfe. */
+import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
@@ -19,7 +20,7 @@ import {
 import { NOTFALL_HILFE, NOTFALL_HILFE_EN, NOTFALL_QR } from '../src/notfall/notfallqr';
 import { ladePdf } from '../src/pdf/laden';
 
-const WURZEL = new URL('../..', import.meta.url).pathname;
+const WURZEL = fileURLToPath(new URL('../..', import.meta.url));
 // Ein Schlüssel mit allen verwechselbaren Zeichen (43 Zeichen wie echte, ohne „dms“ darin).
 const SCHLUESSEL = 'O0o1lI-_AbCdEfGhJkMnPqRsTuVwXyZ23456789aBcD';
 const daten = (x: Partial<Notfalldaten> = {}): Notfalldaten => ({

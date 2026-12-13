@@ -1,4 +1,5 @@
 /** Fristen (#129–#133): Erinnerungen an Datumsfeldern, wiederkehrend, freie Erinnerungen, Termine im Kalender (#725), Sichtbedingung. */
+import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 import { wieImModus } from './hilfen';
 import { after, describe, it } from 'node:test';
@@ -27,7 +28,7 @@ async function repos(pg: boolean) {
   // Eigene Datenbank (#900), nach dem letzten Test der Datei gelöscht.
   const sql = (await eigeneDatenbank('frist', { migrieren: false, jeTest: true })).sql;
   offen.push(sql);
-  await migriere(sql, new URL('../migrations', import.meta.url).pathname, () => {});
+  await migriere(sql, fileURLToPath(new URL('../migrations', import.meta.url)), () => {});
   const H = '00000000-0000-4000-8000-000000000001';
   return { repo: pgRepo(sql, H) as never, konto: pgKontoRepo(sql, H) as never };
 }

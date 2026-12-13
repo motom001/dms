@@ -1,4 +1,5 @@
 /** Einrichtungsassistent (#119): Anbindung, Einrichtungscode, Einrichtungsmodus, Mandant und Administrator. */
+import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { mkdtemp, readFile, stat } from 'node:fs/promises';
@@ -337,7 +338,7 @@ describe('Anbindung und Mandant gegen PostgreSQL (#119)', { skip: !process.env.T
       assert.deepEqual(leer.ok && [leer.eingerichtet, leer.benutzer], [false, 0]);
       const sql = verbinde(alsUrl(a));
       try {
-        await migriere(sql, new URL('../migrations', import.meta.url).pathname, () => {});
+        await migriere(sql, fileURLToPath(new URL('../migrations', import.meta.url)), () => {});
         const gemerkt: Anbindung[] = [];
         const [{ n: designsVorher }] = await sql`SELECT count(*)::int AS n FROM designs WHERE haushalt_id = ${STANDARD_MANDANT}`;
         const neu = await bestimmeMandant(sql, { ...a }, async (x) => {

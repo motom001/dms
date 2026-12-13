@@ -27,6 +27,7 @@ import { protokoll } from '../protokoll/protokoll';
 import { ausnahmeArt, Buendel, Protokollsammlung, rohAus, type Rohmeldung, type Sammelstand } from '../lasttest/protokollsammlung';
 import { dateiLeser, liesCgroup, type Leser } from '../system/systemlast';
 import { HALDE_MIN_MB, MB, SPEICHER_RESERVE, ZWEI_PROZESSE_SPEICHER_AB } from '../grundlagen/grenzen';
+import { beimBeenden, bitteBeenden, selbstBeenden } from './beenden';
 
 export const PROZESSE_MAX = 16;
 /**
@@ -381,7 +382,7 @@ class Teil extends Grund implements Verbund {
       if (m) b.nimm(m);
     });
     // Ohne Hauptprozess (abgestürzt, beendet) gibt es keine Anfragen mehr: geordnet beenden.
-    process.on('disconnect', () => process.kill(process.pid, 'SIGTERM'));
+    process.on('disconnect', () => selbstBeenden());
   }
 
   private sende(m: Record<string, unknown>) {
@@ -777,7 +778,7 @@ class Leitung {
     if (this.ende !== null) return;
     this.ende = code;
     if (!this.plaetze.size) process.exit(code);
-    for (const p of this.plaetze.values()) p.w.process.kill('SIGTERM');
+    for (const p of this.plaetze.values()) bitteBeenden(p.w.process);
     // Säumige (#1328): ins Protokoll, dann hart beenden.
     setTimeout(() => {
       if (this.plaetze.size)
@@ -792,8 +793,7 @@ class Leitung {
   /** Signale anmelden, den Start ins Protokoll, den Leiter starten. */
   los() {
     const { e, halde } = this;
-    process.on('SIGTERM', () => this.beendeAlle(0));
-    process.on('SIGINT', () => this.beendeAlle(0));
+    beimBeenden(() => this.beendeAlle(0));
     this.log.info(
       `Ablago startet mit ${e.anzahl} Prozessen (${e.autoVorgabe ? 'automatisch, Vorgabe' : `ABLAGO_PROZESSE${e.quelle === 'auto' ? '=auto' : ''}`}): Prozess 1 leitet und erledigt die Arbeit im Hintergrund, alle beantworten Anfragen`,
       {

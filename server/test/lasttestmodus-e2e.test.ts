@@ -4,6 +4,7 @@
  * Neustart danach. Und die Sperre: Dieselbe Variable in einer eingerichteten, echten Installation legt nichts an,
  * das DMS läuft normal und meldet den Abbruch in der Werkbank-Übersicht.
  */
+import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 import { spawn, type ChildProcess } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
@@ -14,7 +15,7 @@ import { after, describe, it } from 'node:test';
 import type { LasttestStand } from '../../shared/src/lasttest';
 
 const URL_DB = process.env.TEST_DATABASE_URL;
-const SERVER = new URL('..', import.meta.url).pathname;
+const SERVER = fileURLToPath(new URL('..', import.meta.url));
 const WEB_DIST = join(SERVER, '..', 'web', 'dist');
 const tmp = mkdtempSync(join(tmpdir(), 'dms-lasttest-e2e-'));
 const datenbanken: string[] = [];

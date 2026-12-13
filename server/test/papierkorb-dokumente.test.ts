@@ -3,6 +3,7 @@
  * in den Papierkorb, Wiederherstellen legt es ins selbe Register zurück. Arbeitsspeicher und – wenn
  * TEST_DATABASE_URL gesetzt ist – PostgreSQL.
  */
+import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 import { after, describe, it } from 'node:test';
 import { speicherDateien } from '../src/dateien/dateispeicher';
@@ -26,7 +27,7 @@ async function repo(pg: boolean): Promise<Repo> {
   // Eigene Datenbank (#900), nach dem letzten Test der Datei gelöscht.
   const sql = (await eigeneDatenbank('pkd', { migrieren: false, jeTest: true })).sql;
   offen.push(sql);
-  await migriere(sql, new URL('../migrations', import.meta.url).pathname, () => {});
+  await migriere(sql, fileURLToPath(new URL('../migrations', import.meta.url)), () => {});
   await sql`INSERT INTO haushalte (id, name) VALUES (${HAUSHALT}, 'Test') ON CONFLICT DO NOTHING`;
   for (const b of [ADMIN, ANNA])
     await sql`INSERT INTO benutzer (id, haushalt_id, email, name, rolle) VALUES (${b.id}, ${HAUSHALT}, ${`${b.rolle}@example.org`}, ${b.rolle}, ${b.rolle})`;

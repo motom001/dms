@@ -52,3 +52,42 @@ export async function beendeGeordnet(schritte: Stoppschritt[], o: BeendenOptione
   }
   ende(gescheitert ? 1 : 0);
 }
+
+/* ---------- Beenden ohne Linux-Signale (#1959) ---------- */
+
+/**
+ * Nachricht über den IPC-Kanal, die unter Windows SIGTERM ersetzt: Dort beendet `kill('SIGTERM')` einen Prozess sofort
+ * (TerminateProcess), ohne dass er aufräumen kann. Der Hauptprozess schickt sie seinen Prozessen, der Starter (#1960)
+ * und der Windows-Dienst (#1962) dem Hauptprozess.
+ */
+export const BEENDEN_NACHRICHT = { ablago: 'beenden' } as const;
+
+const istBeendenNachricht = (m: unknown) => !!m && typeof m === 'object' && (m as { ablago?: unknown }).ablago === 'beenden';
+
+/**
+ * Geordnetes Beenden anmelden: SIGTERM und SIGINT, unter Windows zusätzlich SIGBREAK (Strg+Pause, Schließen der
+ * Konsole) und {@link BEENDEN_NACHRICHT} über den IPC-Kanal.
+ */
+export function beimBeenden(f: () => void, p: Pick<NodeJS.Process, 'on' | 'platform'> = process): void {
+  p.on('SIGTERM', f);
+  p.on('SIGINT', f);
+  if (p.platform === 'win32') p.on('SIGBREAK', f);
+  p.on('message', (m: unknown) => {
+    if (istBeendenNachricht(m)) f();
+  });
+}
+
+/** Einen Kindprozess bitten, sich geordnet zu beenden: unter Windows per IPC (falls verbunden), sonst SIGTERM. */
+export function bitteBeenden(
+  k: { connected?: boolean; send?: (m: typeof BEENDEN_NACHRICHT) => unknown; kill(signal?: NodeJS.Signals): unknown },
+  plattform: NodeJS.Platform = process.platform,
+): void {
+  if (plattform === 'win32' && k.connected && k.send) k.send(BEENDEN_NACHRICHT);
+  else k.kill('SIGTERM');
+}
+
+/** Sich selbst geordnet beenden (wie SIGTERM von außen); unter Windows ohne `process.kill`, das sofort beenden würde. */
+export function selbstBeenden(p: Pick<NodeJS.Process, 'emit' | 'kill' | 'pid' | 'platform'> = process): void {
+  if (p.platform === 'win32') p.emit('SIGTERM' as never);
+  else p.kill(p.pid, 'SIGTERM');
+}

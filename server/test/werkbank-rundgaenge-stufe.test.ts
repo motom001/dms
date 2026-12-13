@@ -2,6 +2,7 @@
  * Werkbank: „Rundgänge“ erst ab der Stufe Betrieb (#1298). Wer Rundgänge schon eingerichtet hat (eigene oder einen
  * mitgelieferten ausgeschaltet), behält den Bereich als Einblendung – mit TEST_DATABASE_URL über die Migration 120.
  */
+import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 import { cp, mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -48,7 +49,7 @@ describe('Werkbank: Rundgänge ab Betrieb (#1298): Migration 120', { skip: !pg &
       await admin.end();
     });
     // Stand vor #1298: alle Migrationen außer 120.
-    const alle = new URL('../migrations', import.meta.url).pathname;
+    const alle = fileURLToPath(new URL('../migrations', import.meta.url));
     const vorher = await mkdtemp(join(tmpdir(), 'dms-rundgaenge-'));
     offen.push(() => rm(vorher, { recursive: true, force: true }));
     await cp(alle, vorher, { recursive: true, filter: (q) => !q.endsWith('120_rundgaenge_eingeblendet.sql') });

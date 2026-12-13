@@ -10,14 +10,15 @@
  * Seit #507 auch Textzeichen als Symbol-Ersatz (⌕ ★ ☆ ✓ ✕ ✗ ➜ …) – in Navigation und Knöpfen gehört
  * ein `<Symbol>` hin. Erlaubt sind sie nur in den Dateien unten mit Grund; Kommentarzeilen zählen nicht.
  */
+import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { describe, it } from 'node:test';
 
-const WEB = new URL('../../web/src', import.meta.url).pathname;
+const WEB = fileURLToPath(new URL('../../web/src', import.meta.url));
 /** Sprachdateien (#473): Texte der Oberfläche stehen dort – dieselben Regeln. */
-const SPRACHEN = new URL('../../shared/src/sprachen', import.meta.url).pathname;
+const SPRACHEN = fileURLToPath(new URL('../../shared/src/sprachen', import.meta.url));
 
 /** Pfeile mit Textdarstellung als Standard; dürfen Textzeichen bleiben (#425). */
 const ERLAUBT = new Set(['↔', '↕', '↖', '↗', '↘', '↙']);

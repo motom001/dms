@@ -10,6 +10,7 @@
  * Jeder Name braucht eine Datei `<name>.svg` (auch Aliasnamen wie `file-signature` haben eine). Danach prüft
  * web/test/ansichtsymbol.test.ts, dass jeder Name eine Form hat und umgekehrt.
  */
+import { fileURLToPath } from 'node:url';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -21,7 +22,7 @@ if (!ordner) {
   console.error('Aufruf: node .github/werkzeuge/ansichtsymbole-formen.mjs <lucide-static>/icons');
   process.exit(2);
 }
-const wurzel = new URL('../../', import.meta.url).pathname;
+const wurzel = fileURLToPath(new URL('../../', import.meta.url));
 const quelle = readFileSync(join(wurzel, 'shared/src/ansichtsymbole.ts'), 'utf8');
 const namen = [...quelle.matchAll(/\{ name: '([a-z0-9-]+)', titel:/g)].map((m) => m[1]);
 

@@ -1,6 +1,7 @@
 import { createCipheriv, createDecipheriv, createHash, hkdfSync, randomBytes } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
-import { chmod, mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
+import { chmod, mkdir, readFile, writeFile } from 'node:fs/promises';
+import { rename, rm } from '../grundlagen/dateisystem';
 import { dirname, resolve } from 'node:path';
 import { Fachfehler } from '../grundlagen/fehler';
 import { bestandAus, type ArtStand, type Betroffen, type Fundstelle, type GeheimArt } from './geheimnisse';

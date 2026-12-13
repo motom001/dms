@@ -3,12 +3,13 @@
  * des Browsers mehr – dafür `rueckfrage()` und `hinweis()` aus `web/src/rueckfrage.tsx`.
  * Diese Prüfung läuft in der CI und verhindert, dass neue Aufrufe hinzukommen.
  */
+import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { describe, it } from 'node:test';
 
-const WEB = new URL('../../web/src', import.meta.url).pathname;
+const WEB = fileURLToPath(new URL('../../web/src', import.meta.url));
 
 function dateien(ordner: string): string[] {
   return readdirSync(ordner).flatMap((n) => {

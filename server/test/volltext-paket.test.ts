@@ -2,6 +2,7 @@
  * Volltext-Ablauf mit Texterkennung als Paket (#458): Der Kern liest die Textebene, meldet „Volltext fertig“ an die
  * Pakete (auch ohne Text), Dokumente ohne Text warten auf das Paket; „Volltext neu erzeugen“ als Auftrag.
  */
+import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { createHash, randomUUID } from 'node:crypto';
@@ -486,7 +487,7 @@ describe('Volltext-Ablauf (#458) mit PostgreSQL', () => {
       await legeDatenbankAn(a);
       const sql = verbinde(alsUrl(a));
       try {
-        await migriere(sql, new URL('../migrations', import.meta.url).pathname, () => {});
+        await migriere(sql, fileURLToPath(new URL('../migrations', import.meta.url)), () => {});
         await sql`INSERT INTO haushalte (id, name) VALUES (${H}, 'Test') ON CONFLICT DO NOTHING`;
         const repo = pgRepo(sql, H);
         const d = new Dienst(repo, speicherDateien(), { einstellungen: speicherEinstellungen() });

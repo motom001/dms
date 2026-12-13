@@ -1,4 +1,5 @@
 /** Werkbank-Übersicht (#816): Meldungen nach Schwere, Warnungen und Hinweise bewusst akzeptieren (protokolliert). */
+import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -14,7 +15,7 @@ import { protokoll } from '../src/protokoll/protokoll';
 import { speicherRepo } from '../src/repo/speicher';
 import { routen, type Anfrage } from '../src/http/routen';
 
-const WURZEL = new URL('../..', import.meta.url).pathname;
+const WURZEL = fileURLToPath(new URL('../..', import.meta.url));
 const m = (schluessel: string, art: Meldung['art'], datum?: string): Meldung => ({ schluessel, art, ...(datum ? { datum } : {}) });
 const AM = '2026-11-04T10:00:00.000Z';
 

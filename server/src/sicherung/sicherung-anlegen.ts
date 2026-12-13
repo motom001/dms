@@ -1,5 +1,6 @@
 /** Sicherung (#1278 aus sicherung.ts): Sicherung anlegen (#103) und aufräumen. */
-import { mkdir, statfs, stat, writeFile, rename, rm } from 'node:fs/promises';
+import { mkdir, statfs, stat, writeFile } from 'node:fs/promises';
+import { rename, rm } from '../grundlagen/dateisystem';
 import { join } from 'node:path';
 import { SicherungBasis } from './sicherung-basis';
 import {

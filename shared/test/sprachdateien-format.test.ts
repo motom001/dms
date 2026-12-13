@@ -4,13 +4,14 @@
  * mit den Einstellungen des Projekts und vergleicht die gelesenen Werte vorher und nachher. Ändert ein neuer
  * Prettier daran etwas, gehören die Sprachdateien in `.prettierignore`.
  */
+import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { describe, it } from 'node:test';
 import { format, getFileInfo, resolveConfig } from 'prettier';
 
-const WURZEL = new URL('../..', import.meta.url).pathname;
+const WURZEL = fileURLToPath(new URL('../..', import.meta.url));
 const SPRACHEN = join(WURZEL, 'shared/src/sprachen');
 
 function jsonDateien(ordner: string): string[] {

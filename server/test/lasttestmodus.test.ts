@@ -3,6 +3,7 @@
  * Herunterfahren und Neustart danach. Das Skript ist hier ein Stellvertreter (Meldungen wie lasttest.mjs); der echte
  * Lauf steht in lasttestmodus-e2e.test.ts.
  */
+import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 import { EventEmitter } from 'node:events';
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
@@ -25,7 +26,7 @@ import type { LasttestStandMitAblauf } from '../../shared/src/lasttestablauf';
 import { Lasttestmodus, lasttestAus } from '../src/lasttest/lasttestmodus';
 import { erkenneSpeicherart, geraeteNummer } from '../src/lasttest/speicherart';
 
-const WURZEL = new URL('../..', import.meta.url).pathname;
+const WURZEL = fileURLToPath(new URL('../..', import.meta.url));
 const tmp = mkdtempSync(join(tmpdir(), 'dms-lasttest-'));
 // Der letzte Lauf der Seite speichert seinen Stand nach dem Ende noch (ohne darauf zu warten): erst kurz warten, sonst
 // legt er den Ergebnisordner während des Aufräumens neu an (ENOTEMPTY).

@@ -3,6 +3,7 @@
  * geöffnet“ und „gesehen“ in einem Zugriff und ohne Warten auf die Platte, Spalten der Mappen ohne Suchtext.
  * Die Treffer der Suche bleiben dieselben; seit #740 ist der Suchtext nie leer. PostgreSQL nur mit TEST_DATABASE_URL.
  */
+import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 import { after, describe, it } from 'node:test';
 import type postgres from 'postgres';
@@ -34,7 +35,7 @@ async function datenbank(): Promise<postgres.Sql> {
     await admin.unsafe(`DROP DATABASE IF EXISTS "${a.datenbank}" WITH (FORCE)`).catch(() => {});
     await admin.end();
   });
-  await migriere(sql, new URL('../migrations', import.meta.url).pathname, () => {});
+  await migriere(sql, fileURLToPath(new URL('../migrations', import.meta.url)), () => {});
   return sql;
 }
 

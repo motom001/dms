@@ -25,7 +25,8 @@
  *   Datenbank (mindestens einmal); das Paket erkennt Wiederholungen am Prüfwert.
  */
 import { createHash } from 'node:crypto';
-import { mkdir, readdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
+import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
+import { rename, rm } from '../grundlagen/dateisystem';
 import { join } from 'node:path';
 import { gunzipSync, gzipSync } from 'node:zlib';
 import {

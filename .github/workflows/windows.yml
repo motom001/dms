@@ -47,6 +47,16 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: .github/werkzeuge/windows-werkzeuge.ps1 -Ziel $env:WERKZEUGE
+      # Startprogramm der Dokumentwerkzeuge (deploy/windows/werkzeug-grenzen.c): bauen und für sich prüfen – Grenzen,
+      # Netzsperre im AppContainer, nur freigegebene Ordner. Die Server-Tests laufen (noch) ohne es.
+      - name: werkzeug-grenzen.exe bauen und prüfen
+        if: matrix.teil == 1
+        run: |
+          $d = "$env:RUNNER_TEMP\wg"; New-Item -ItemType Directory -Force $d | Out-Null
+          gcc --version | Select-Object -First 1
+          gcc -municode -O2 -Wall -Wextra -Werror -o "$d\werkzeug-grenzen.exe" deploy/windows/werkzeug-grenzen.c -luserenv -ladvapi32 -lws2_32
+          if ($LASTEXITCODE) { exit 1 }
+          pwsh deploy/windows/werkzeug-grenzen-probe.ps1 -Starter "$d\werkzeug-grenzen.exe"
       - name: PostgreSQL starten (nur 127.0.0.1)
         run: |
           Set-Content -Path "$env:RUNNER_TEMP\pw.txt" -Value 'dms' -NoNewline
@@ -62,7 +72,7 @@ jobs:
         run: |
           [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
           $OutputEncoding = [System.Text.Encoding]::UTF8
-          node --import tsx --import ./test/schnell.ts --test --test-reporter=tap --test-shard=${{ matrix.teil }}/3 'test/*.test.ts' 2>&1 | Tee-Object -FilePath ..\test.log
+          node --import tsx --import ./test/schnell.ts --test --test-timeout=300000 --test-reporter=tap --test-shard=${{ matrix.teil }}/3 'test/*.test.ts' 2>&1 | Tee-Object -FilePath ..\test.log
           $status = $LASTEXITCODE
           node --import tsx test/quarantaene.ts ..\test.log $status
           if ($LASTEXITCODE -ne 0) {

@@ -3,6 +3,7 @@
  * jeder mit seinem Prozess; „nur neue“ (Live) nimmt je Prozess den eigenen Stand; der Debug-Modus gilt für alle;
  * Meldungen des Paket-Läufers stehen im Modul „pakete“. Mit einem Prozess bleibt die Antwort wie bisher.
  */
+import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { describe, it } from 'node:test';
@@ -11,7 +12,7 @@ import { protokollStand, seitFuer, setzeDebugAlle, type ProtokollStand } from '.
 import { protokoll } from '../src/protokoll/protokoll';
 import { einzeln } from '../src/prozesse/prozesse';
 
-const SERVER = new URL('..', import.meta.url).pathname;
+const SERVER = fileURLToPath(new URL('..', import.meta.url));
 
 describe('Protokoll aller Prozesse (#1490)', () => {
   it('seit: Zahl mit einem Prozess, je Prozess-Id mit mehreren', () => {

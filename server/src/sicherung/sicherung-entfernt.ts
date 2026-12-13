@@ -14,7 +14,8 @@
  * Pakete bekommen dabei nie den Schlüssel und nie andere Dateien; ein Paket liefert nur, was Ablago bei ihm angefordert
  * hat, und nur so viele Bytes, wie die Sicherung groß ist.
  */
-import { open, readFile, rename, rm, stat, statfs, writeFile } from 'node:fs/promises';
+import { open, readFile, stat, statfs, writeFile } from 'node:fs/promises';
+import { rename, rm } from '../grundlagen/dateisystem';
 import { join } from 'node:path';
 import { Fachfehler } from '../grundlagen/fehler';
 import { protokoll } from '../protokoll/protokoll';

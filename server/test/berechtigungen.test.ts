@@ -1,4 +1,5 @@
 /** Berechtigungen (#123–#127, #137): Regeln, Durchsetzung, Testlauf, Aufgaben, Benutzerauswahl. */
+import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 import { imModus } from './hilfen';
 import { describe, it } from 'node:test';
@@ -574,7 +575,7 @@ describe('Berechtigungen in PostgreSQL (#124)', { skip: !process.env.TEST_DATABA
     await legeDatenbankAn(a);
     const sql = verbinde(alsUrl(a));
     try {
-      await migriere(sql, new URL('../migrations', import.meta.url).pathname, () => {});
+      await migriere(sql, fileURLToPath(new URL('../migrations', import.meta.url)), () => {});
       const H = '00000000-0000-4000-8000-000000000001';
       const { d, fibu, max, prakt, R, mitglied, rechnung, rufe } = await aufbau({
         repo: pgRepo(sql, H) as never,

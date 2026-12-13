@@ -5,6 +5,7 @@
  * ein abgestürzter Prozess startet neu, ohne dass die Anmeldung verloren geht; Beenden beendet alle; die Sperre gegen
  * ein Downgrade zeigt ihren Grund und hält Ablago an, ohne weitere Prozesse zu starten. Gesundheit unverändert.
  */
+import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 import { spawn, type ChildProcess } from 'node:child_process';
 import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -15,7 +16,7 @@ import { after, describe, it } from 'node:test';
 import type { ProzessZeile } from '../../shared/src/systemlast';
 
 const URL_DB = process.env.TEST_DATABASE_URL;
-const SERVER = new URL('..', import.meta.url).pathname;
+const SERVER = fileURLToPath(new URL('..', import.meta.url));
 const tmp = mkdtempSync(join(tmpdir(), 'dms-a745-e2e-'));
 const datenbanken: string[] = [];
 const prozesse: ChildProcess[] = [];

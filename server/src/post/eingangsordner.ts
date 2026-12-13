@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { existsSync } from 'node:fs';
-import { mkdir, readdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises';
+import { mkdir, readdir, readFile, stat, writeFile } from 'node:fs/promises';
+import { rename, rm } from '../grundlagen/dateisystem';
 import { basename, dirname, extname, join, relative, sep } from 'node:path';
 import { MAX_DATEIGROESSE, POST_KANAL } from '../../../shared/src/model';
 import type { Dienst } from '../dienst/dienst';

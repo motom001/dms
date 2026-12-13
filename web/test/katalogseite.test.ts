@@ -4,6 +4,7 @@
  * Das Fragment muss genau zu dem passen, was die Katalogseite liest (dms-registry, werkzeuge/webseite.py,
  * Skript dms.js: `/(?:^#|&)dms=(\d+\.\d+\.\d+)(?:&|$)/` auf `location.hash`).
  */
+import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
@@ -49,7 +50,7 @@ describe('Im Katalog ansehen (#622)', () => {
       assert.equal(sammelSeiteMitVersion(v), SAMMEL_SEITE, v);
   });
 
-  const web = new URL('../../web/src', import.meta.url).pathname;
+  const web = fileURLToPath(new URL('../../web/src', import.meta.url));
   const dateien: string[] = [];
   const lauf = (d: string) => {
     for (const n of readdirSync(d)) {

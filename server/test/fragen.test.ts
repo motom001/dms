@@ -4,6 +4,7 @@
  * Modul, das eine Antwort Stück für Stück von einem Dienst im „Heimnetz“ (hier: 127.0.0.1) liest.
  * Alle Namen und Texte sind erfunden (Personas).
  */
+import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 import { createServer, type Server } from 'node:http';
 import { after, describe, it } from 'node:test';
@@ -163,7 +164,7 @@ async function pgDatenbank() {
   const a = { ...basis, datenbank: `dms_fr_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}` };
   await legeDatenbankAn(a);
   const sql = verbinde(alsUrl(a));
-  await migriere(sql, new URL('../migrations', import.meta.url).pathname, () => {});
+  await migriere(sql, fileURLToPath(new URL('../migrations', import.meta.url)), () => {});
   await sql`INSERT INTO haushalte (id, name) VALUES (${H}, 'Test') ON CONFLICT DO NOTHING`;
   return {
     repo: pgRepo(sql, H) as never as Repo,

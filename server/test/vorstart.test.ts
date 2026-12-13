@@ -3,6 +3,7 @@
  * deploy/komplett/start.sh, Fehler mit Ursache und Ausweg, Übergabe des Ports an Ablago ohne Lücke; dazu die Deutung
  * „Datenbank nicht erreichbar oder blockiert“, die Sprache der Seite (de/en) und das Warten auf eine gesperrte Migration.
  */
+import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 import { spawn, type ChildProcess } from 'node:child_process';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
@@ -14,7 +15,7 @@ import { after, describe, it } from 'node:test';
 import { datenbankGrund, startfehlerAus, startseitenSprache } from '../src/einrichtung/startfehler';
 import { Startmodus } from '../src/einrichtung/startmodus';
 
-const SERVER = new URL('..', import.meta.url).pathname;
+const SERVER = fileURLToPath(new URL('..', import.meta.url));
 const tmp = mkdtempSync(join(tmpdir(), 'dms-b-vorstart-'));
 const prozesse: ChildProcess[] = [];
 after(() => {

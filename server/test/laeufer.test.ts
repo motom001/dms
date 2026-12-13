@@ -1,5 +1,6 @@
 // Paket-Läufer (#338): Dienstkonten, Rechte aus dem Manifest, Ereignisse, Grenzen – mit kleinen,
 // hier von Hand gebauten WebAssembly-Modulen (kein Compiler in der CI nötig).
+import { fileURLToPath } from 'node:url';
 import { imModus } from './hilfen';
 import assert from 'node:assert/strict';
 import { after, describe, it } from 'node:test';
@@ -136,7 +137,7 @@ async function pgDatenbank() {
   const a = { ...basis, datenbank: `dms_lf_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}` };
   await legeDatenbankAn(a);
   const sql = verbinde(alsUrl(a));
-  await migriere(sql, new URL('../migrations', import.meta.url).pathname, () => {});
+  await migriere(sql, fileURLToPath(new URL('../migrations', import.meta.url)), () => {});
   await sql`INSERT INTO haushalte (id, name) VALUES (${H}, 'Test') ON CONFLICT DO NOTHING`;
   return {
     repo: pgRepo(sql, H) as never as Repo,
@@ -1365,7 +1366,7 @@ describe('Paket-Läufer (#338): gebaut wie im Betrieb', () => {
     await writeFile(join(app, 'package.json'), '{ "type": "module" }');
     const dir = join(app, 'dist');
     await mkdir(dir);
-    const quelle = (n: string) => new URL(`../src/laeufer/${n}`, import.meta.url).pathname;
+    const quelle = (n: string) => fileURLToPath(new URL(`../src/laeufer/${n}`, import.meta.url));
     await esbuild.build({
       entryPoints: [quelle('prozess.ts'), quelle('arbeiter.ts')],
       bundle: true,

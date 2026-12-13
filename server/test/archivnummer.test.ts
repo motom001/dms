@@ -3,6 +3,7 @@
  * Code 128; Suche nach der Nummer (auch mit Präfix vom Handscanner). Arbeitsspeicher und – mit
  * TEST_DATABASE_URL – PostgreSQL.
  */
+import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 import { after, describe, it } from 'node:test';
 import { PDFDocument } from 'pdf-lib';
@@ -27,7 +28,7 @@ async function repo(pg: boolean): Promise<Repo> {
   // Eigene Datenbank (#900), nach dem letzten Test der Datei gelöscht.
   const sql = (await eigeneDatenbank('asn', { migrieren: false })).sql;
   offen.push(sql);
-  await migriere(sql, new URL('../migrations', import.meta.url).pathname, () => {});
+  await migriere(sql, fileURLToPath(new URL('../migrations', import.meta.url)), () => {});
   await sql`INSERT INTO haushalte (id, name) VALUES (${HAUSHALT}, 'Test') ON CONFLICT DO NOTHING`;
   await sql`INSERT INTO benutzer (id, haushalt_id, email, name, rolle) VALUES (${ANNA}, ${HAUSHALT}, 'anna@example.org', 'Anna', 'mitglied')`;
   return pgRepo(sql, HAUSHALT) as never;

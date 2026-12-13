@@ -4,6 +4,7 @@
  * Sperre nach Fehlversuchen (Link und Anmeldeschutz je IP), Ablauf, Zurückziehen, Einmal-Tickets,
  * Nachweis in der Historie und Benachrichtigung. Arbeitsspeicher und – mit TEST_DATABASE_URL – PostgreSQL.
  */
+import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 import { mkdtemp, readdir } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -224,7 +225,7 @@ async function repos(pg: boolean): Promise<{ repo: Repo; konto: ReturnType<typeo
   // Eigene Datenbank (#900), nach dem letzten Test der Datei gelöscht.
   const sql = (await eigeneDatenbank('zust', { migrieren: false, jeTest: true })).sql;
   offen.push(sql);
-  await migriere(sql, new URL('../migrations', import.meta.url).pathname, () => {});
+  await migriere(sql, fileURLToPath(new URL('../migrations', import.meta.url)), () => {});
   return { repo: pgRepo(sql, H) as never, konto: pgKontoRepo(sql, H) as never };
 }
 

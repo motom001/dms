@@ -23,3 +23,4 @@ __pycache__/
 rauchtest-fehler/
 rauchtest-muster/
 server/lcov.info
+deploy/windows/*.exe

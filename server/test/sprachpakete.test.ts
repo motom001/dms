@@ -484,7 +484,7 @@ describe('Sprachpakete in PostgreSQL (#731)', { skip: !process.env.TEST_DATABASE
     // Eigene Datenbank (#900), nach dem letzten Test der Datei gelöscht.
     const sql = (await eigeneDatenbank('sp', { migrieren: false })).sql;
     offen.push(sql);
-    await migriere(sql, new URL('../migrations', import.meta.url).pathname, () => {});
+    await migriere(sql, fileURLToPath(new URL('../migrations', import.meta.url)), () => {});
     await sql`INSERT INTO haushalte (id, name) VALUES ('00000000-0000-4000-8000-000000000001', 'Test') ON CONFLICT DO NOTHING`;
     const repo = pgRepo(sql, '00000000-0000-4000-8000-000000000001');
     await repo.speichereSprachpaket('sprache_fr', {

@@ -2,12 +2,13 @@
  * Geordnet beenden (#1011) mit Gesamtfrist (#1340): Ein hängender Stopp-Schritt verzögert das Ende nicht über die Frist;
  * was dann noch läuft, steht im Protokoll. Ohne Hänger laufen alle Schritte, ein gescheiterter gibt Code 1.
  */
+import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { describe, it } from 'node:test';
 import { BEENDEN_FRIST_MS, beendeGeordnet } from '../src/prozesse/beenden';
 
-const SERVER = new URL('..', import.meta.url).pathname;
+const SERVER = fileURLToPath(new URL('..', import.meta.url));
 
 function protokoll() {
   const eintraege: Array<{ stufe: string; text: string; kontext?: Record<string, unknown> }> = [];

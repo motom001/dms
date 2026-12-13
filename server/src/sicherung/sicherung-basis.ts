@@ -1,6 +1,7 @@
 /** Sicherung (#1278 aus sicherung.ts): Grundklasse – Einstellungen, Liste der Sicherungen, Speicherplatz und Speicherort. */
 import { join } from 'node:path';
-import { statfs, readdir, stat, readFile, rm, mkdir, writeFile, rename } from 'node:fs/promises';
+import { statfs, readdir, stat, readFile, mkdir, writeFile } from 'node:fs/promises';
+import { rename, rm } from '../grundlagen/dateisystem';
 import {
   type SicherungsQuellen,
   type Lauf,

@@ -1,4 +1,5 @@
 /** Volltextsuche nach Wortteilen (#161): „Ofen“ findet „Backofen“; Anführungszeichen suchen ganze Wörter. */
+import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 import { after, describe, it } from 'node:test';
 import { TREFFER_ANFANG, TREFFER_ENDE } from '../../shared/src/model';
@@ -18,7 +19,7 @@ async function repo(pg: boolean): Promise<Repo> {
   // Eigene Datenbank (#900), nach dem letzten Test der Datei gelöscht.
   const sql = (await eigeneDatenbank('suche', { migrieren: false })).sql;
   offen.push(sql);
-  await migriere(sql, new URL('../migrations', import.meta.url).pathname, () => {});
+  await migriere(sql, fileURLToPath(new URL('../migrations', import.meta.url)), () => {});
   return pgRepo(sql, '00000000-0000-4000-8000-000000000001') as never;
 }
 

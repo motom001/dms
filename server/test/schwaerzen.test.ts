@@ -3,6 +3,7 @@
  * im Volltext, in der Suche und im PDF-Rohinhalt (auch entpackt mit qpdf --qdf), dazu Metadaten,
  * Anmerkungen und eingebettete Dateien.
  */
+import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
@@ -463,7 +464,7 @@ async function pgRepo(): Promise<Repo> {
   // Eigene Datenbank (#900), nach dem letzten Test der Datei gelöscht.
   const sql = (await eigeneDatenbank('sw', { migrieren: false })).sql;
   offen.push(sql);
-  await migriere(sql, new URL('../migrations', import.meta.url).pathname, () => {});
+  await migriere(sql, fileURLToPath(new URL('../migrations', import.meta.url)), () => {});
   await sql`INSERT INTO haushalte (id, name) VALUES (${HAUSHALT}, 'Test') ON CONFLICT DO NOTHING`;
   return repo(sql, HAUSHALT) as never;
 }

@@ -3,6 +3,7 @@
  * Beschriftung. Ansichten, Suche, Bedingungen, Automatisierungen, Export, API und Erkennung arbeiten mit dem festen
  * Wert. Bestehende Mappen ändern sich nicht. PostgreSQL (Migration 080) nur mit TEST_DATABASE_URL.
  */
+import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 import { afterEach, describe, it } from 'node:test';
 import type postgres from 'postgres';
@@ -56,7 +57,7 @@ async function datenbank(): Promise<postgres.Sql> {
     await admin.unsafe(`DROP DATABASE IF EXISTS "${a.datenbank}" WITH (FORCE)`).catch(() => {});
     await admin.end();
   });
-  await migriere(sql, new URL('../migrations', import.meta.url).pathname, () => {});
+  await migriere(sql, fileURLToPath(new URL('../migrations', import.meta.url)), () => {});
   return sql;
 }
 

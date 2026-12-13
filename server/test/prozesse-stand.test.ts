@@ -4,6 +4,7 @@
  * denselben Stand – auch gleich nach dem Start, bevor der Leiter seinen Spiegel (jede Sekunde) verteilt hat.
  * Eingangsordner und Datenbank-Anbindung, gespeichert über Prozess 2: neu geplant nur im Leiter, „Neustart nötig“ überall.
  */
+import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { mkdirSync, mkdtempSync, rmSync } from 'node:fs';
@@ -11,7 +12,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, describe, it } from 'node:test';
 
-const SERVER = new URL('..', import.meta.url).pathname;
+const SERVER = fileURLToPath(new URL('..', import.meta.url));
 const ORDNER = mkdtempSync(join(tmpdir(), 'dms-1341-'));
 mkdirSync(join(ORDNER, 'eingang'));
 after(() => rmSync(ORDNER, { recursive: true, force: true }));

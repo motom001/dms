@@ -3,6 +3,7 @@
  * Rechte der Schnittstellen und – mit TEST_DATABASE_URL – die Migration (Stand je Gruppe, Rechte und Leiste von
  * „Suche und Volltext“ gehen auf den neuen Bereich über).
  */
+import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 import { cp, mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -82,7 +83,7 @@ describe('Gleichbedeutende Wörter (#992): Migration', { skip: !pg && 'ohne TEST
       await admin.end();
     });
     // Stand vor #992: alle Migrationen außer 101.
-    const alle = new URL('../migrations', import.meta.url).pathname;
+    const alle = fileURLToPath(new URL('../migrations', import.meta.url));
     const vorher = await mkdtemp(join(tmpdir(), 'dms-woerter-'));
     offen.push(() => rm(vorher, { recursive: true, force: true }));
     await cp(alle, vorher, { recursive: true, filter: (q) => !q.endsWith('101_woerter.sql') });
