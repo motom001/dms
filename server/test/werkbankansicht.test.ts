@@ -1,4 +1,4 @@
-/** Ansicht der Werkbank (#281, #987): fünf Stufen, Abweichungen, eigene Stufe und Ergänzungen, Speichern. */
+/** Ansicht der Werkbank (#281, #987, #1957): fünf Stufen, Abweichungen, Reihenfolge der Leiste für alle, Speichern. */
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
@@ -14,15 +14,17 @@ import {
   ansichtAus,
   BEREICHE,
   bereichName,
-  FRUEHER_EXPERTE,
   fuerAlle,
   GRUPPEN,
+  GRUPPEN_VORGABE,
+  bereicheIn,
+  gruppenFolge,
+  leistenRang,
+  ordnungAus,
   hatMitte,
   inVorlage,
   liesAnsicht,
-  liesEigene,
   OHNE_EINSTELLUNG,
-  sichtbar,
   STUFEN,
   vorlageFuer,
   wartungsPlakette,
@@ -45,7 +47,6 @@ import { Fachfehler } from '../src/grundlagen/fehler';
 import { speicherRepo } from '../src/repo/speicher';
 
 const ICH = { id: 'admin-1', email: 'admin@example.org' };
-const DU = { id: 'admin-2', email: 'zweite@example.org' };
 
 describe('Werkbank-Ansicht: Regeln', () => {
   it('fünf Stufen (#987): jede enthält die vorige, Einsteiger ist schlank, Alles alles', () => {
@@ -99,7 +100,6 @@ describe('Werkbank-Ansicht: Regeln', () => {
     assert.equal(fuerAlle(a, 'protokoll'), true);
     assert.equal(fuerAlle(a, 'papierkorb'), false);
     assert.equal(fuerAlle(a, 'demo'), false);
-    assert.equal(sichtbar(a, { ein: ['demo'] }, 'demo'), true, 'eigene Ergänzung');
   });
 
   it('ansichtAus speichert nur Abweichungen', () => {
@@ -117,8 +117,6 @@ describe('Werkbank-Ansicht: Regeln', () => {
       aus: [],
     });
     for (const v of STUFEN) assert.equal(liesAnsicht({ vorlage: v, ein: [], aus: [] })?.vorlage, v);
-    assert.deepEqual(liesEigene({ ein: ['demo', '../x'] }), { ein: ['demo'] });
-    assert.deepEqual(liesEigene(undefined), { ein: [] });
   });
 
   it('Vorgabe zur Nutzung (#1032, #987): privat Einsteiger, beruflich Selbständig', () => {
@@ -127,36 +125,48 @@ describe('Werkbank-Ansicht: Regeln', () => {
   });
 });
 
-describe('Werkbank-Ansicht: eigene Stufe je Person statt Expertenmodus (#987)', () => {
-  it('die eigene Stufe ersetzt die Vorlage nur für die Person; für alle Aus- und Eingeblendetes gilt weiter', () => {
-    const a = { vorlage: 'einsteiger' as const, ein: ['webdav'], aus: ['papierkorb'] };
-    assert.equal(sichtbar(a, { ein: [] }, 'protokoll'), false);
-    assert.equal(sichtbar(a, { ein: [], vorlage: 'alles' }, 'protokoll'), true, 'Meine Leiste: Alles');
-    assert.equal(sichtbar(a, { ein: [], vorlage: 'alles' }, 'papierkorb'), false, 'für alle ausgeblendet');
-    assert.equal(sichtbar({ ...a, vorlage: 'alles' }, { ein: [], vorlage: 'einsteiger' }, 'protokoll'), false, 'auch eine kleinere Stufe');
-    assert.equal(sichtbar({ ...a, vorlage: 'alles' }, { ein: [], vorlage: 'einsteiger' }, 'webdav'), true, 'für alle eingeblendet');
-    assert.deepEqual(liesEigene({ ein: [], vorlage: 'quatsch' }), { ein: [] });
+describe('Werkbank-Ansicht: Reihenfolge der Leiste für alle (#1957)', () => {
+  it('ohne Einstellung wie mitgeliefert', () => {
+    assert.deepEqual(gruppenFolge(OHNE_EINSTELLUNG), [...GRUPPEN_VORGABE]);
+    assert.deepEqual(
+      bereicheIn(OHNE_EINSTELLUNG, 'ablage'),
+      LEISTEN_BEREICHE.filter((b) => b.gruppe === 'ablage').map((b) => b.pfad),
+    );
+    assert.deepEqual(ordnungAus(GRUPPEN_VORGABE, {}), {}, 'nichts zu speichern');
   });
 
-  it('ein gespeicherter Expertenmodus wird zur eigenen Einblendung seiner Bereiche', () => {
-    assert.deepEqual(liesEigene({ ein: ['protokoll'], experte: true }), { ein: ['protokoll', ...FRUEHER_EXPERTE] });
-    assert.deepEqual(liesEigene({ ein: [], experte: 'ja' }), { ein: [] });
-    assert.equal(sichtbar({ vorlage: 'einsteiger', ein: [], aus: [] }, liesEigene({ ein: [], experte: true }), 'texterkennung'), true);
+  it('Gruppen umsortiert, Bereiche nur innerhalb ihrer Gruppe', () => {
+    const a = liesAnsicht({
+      vorlage: 'alles',
+      ein: [],
+      aus: [],
+      gruppen: ['ablage', 'benutzer'],
+      // „benutzer“ gehört nicht zu „Ablage aufbauen“ und fällt weg; fehlende kommen wie mitgeliefert ans Ende.
+      folge: { ablage: ['beispielablage', 'pakete', 'benutzer', 'gibtsnicht'] },
+    })!;
+    const gruppen = gruppenFolge(a);
+    assert.deepEqual(gruppen.slice(0, 2), ['ablage', 'benutzer']);
+    assert.deepEqual([...gruppen].sort(), [...GRUPPEN_VORGABE].sort(), 'jede Gruppe genau einmal');
+    const ablage = bereicheIn(a, 'ablage');
+    assert.deepEqual(ablage.slice(0, 2), ['beispielablage', 'pakete']);
+    assert.ok(!ablage.includes('benutzer'));
+    assert.deepEqual([...ablage].sort(), [...bereicheIn(OHNE_EINSTELLUNG, 'ablage')].sort(), 'Zusammensetzung bleibt');
+    assert.deepEqual(bereicheIn(a, 'benutzer'), bereicheIn(OHNE_EINSTELLUNG, 'benutzer'), 'andere Gruppen unverändert');
+    // Rang: Gruppe für Gruppe, so sortieren Leiste und Handy.
+    const rang = leistenRang(a);
+    assert.ok(rang('beispielablage') < rang('pakete'));
+    assert.ok(rang('pakete') < rang('benutzer'));
   });
 
-  it('der Dienst speichert die eigene Stufe je Person', async () => {
-    const d = new Dienst(speicherRepo(), speicherDateien(), { einstellungen: speicherEinstellungen() });
-    await d.werkbank.setzeWerkbankAnsicht(ICH, {
-      installation: { vorlage: 'einsteiger', ein: [], aus: [] },
-      eigene: { ein: [], vorlage: 'alles' },
-    });
-    const ich = await d.werkbank.werkbankAnsicht(ICH);
-    assert.deepEqual(ich.eigene, { ein: [], vorlage: 'alles' });
-    assert.equal(sichtbar(ich.installation, ich.eigene, 'texterkennung'), true);
-    const du = await d.werkbank.werkbankAnsicht(DU);
-    assert.equal(sichtbar(du.installation, du.eigene, 'texterkennung'), false, 'gilt nur für mich');
-    await d.werkbank.setzeWerkbankAnsicht(ICH, { eigene: { ein: [] } });
-    assert.deepEqual((await d.werkbank.werkbankAnsicht(ICH)).eigene, { ein: [] });
+  it('gespeichert wird nur, was abweicht; alte Kennungen werden umgeschrieben', () => {
+    const vorgabe = bereicheIn(OHNE_EINSTELLUNG, 'post');
+    assert.deepEqual(ordnungAus(GRUPPEN_VORGABE, { post: vorgabe }), {});
+    const a = liesAnsicht({ vorlage: 'haushalt', ein: [], aus: [], gruppen: GRUPPEN_VORGABE, folge: { post: vorgabe } })!;
+    assert.equal(a.gruppen, undefined);
+    assert.equal(a.folge, undefined);
+    // Umgezogene Bereiche (#1570) stehen nicht in der Leiste und haben keinen Platz in der Reihenfolge.
+    assert.ok(!bereicheIn(OHNE_EINSTELLUNG, 'post').includes('texterkennung'));
+    assert.deepEqual(liesAnsicht({ vorlage: 'alles', ein: [], aus: [], folge: { wartung: ['speicherplatz'] } })!.folge, undefined);
   });
 });
 
@@ -164,35 +174,26 @@ describe('Werkbank-Ansicht: Dienst', () => {
   const neu = () => new Dienst(speicherRepo(), speicherDateien(), { einstellungen: speicherEinstellungen() });
 
   it('ohne Einstellung bleibt alles sichtbar', async () => {
-    const s = await neu().werkbank.werkbankAnsicht(ICH);
+    const s = await neu().werkbank.werkbankAnsicht();
     assert.deepEqual(s.installation, OHNE_EINSTELLUNG);
     assert.equal(s.eingestellt, false);
-    assert.deepEqual(s.eigene, { ein: [] });
+    assert.ok(!('eigene' in s), 'keine eigene Auswahl mehr (#1957)');
   });
 
-  it('Installation gilt für alle, eigene Ergänzungen nur für einen Administrator', async () => {
+  it('Installation samt Reihenfolge gilt für alle (#1957)', async () => {
     const d = neu();
-    await d.werkbank.setzeWerkbankAnsicht(ICH, { installation: { vorlage: 'haushalt', ein: [], aus: [] }, eigene: { ein: ['protokoll'] } });
-    const ich = await d.werkbank.werkbankAnsicht(ICH);
-    const du = await d.werkbank.werkbankAnsicht(DU);
-    assert.equal(ich.eingestellt, true);
-    assert.equal(ich.installation.vorlage, 'haushalt');
-    assert.deepEqual(ich.eigene.ein, ['protokoll']);
-    assert.deepEqual(du.eigene.ein, []);
-    assert.equal(du.installation.vorlage, 'haushalt');
-    // Nur die eigene Ansicht ändern lässt die Installation unberührt.
-    await d.werkbank.setzeWerkbankAnsicht(DU, { eigene: { ein: ['demo'] } });
-    assert.equal((await d.werkbank.werkbankAnsicht(ICH)).installation.vorlage, 'haushalt');
-    assert.deepEqual((await d.werkbank.werkbankAnsicht(DU)).eigene.ein, ['demo']);
-    // Leere eigene Ansicht wird gelöscht.
-    await d.werkbank.setzeWerkbankAnsicht(ICH, { eigene: { ein: [] } });
-    assert.deepEqual((await d.werkbank.werkbankAnsicht(ICH)).eigene.ein, []);
-  });
-
-  it('Administrator ohne Id (z. B. aus der Umgebung) wird über die E-Mail-Adresse unterschieden', async () => {
-    const d = neu();
-    await d.werkbank.setzeWerkbankAnsicht({ id: null, email: 'env@example.org' }, { eigene: { ein: ['demo'] } });
-    assert.deepEqual((await d.werkbank.werkbankAnsicht({ id: null, email: 'env@example.org' })).eigene.ein, ['demo']);
+    await d.werkbank.setzeWerkbankAnsicht(ICH, {
+      installation: { vorlage: 'haushalt', ein: [], aus: [], gruppen: ['ablage'], folge: { ablage: ['beispielablage'] } },
+      eigene: { ein: ['protokoll'], vorlage: 'alles' },
+    });
+    const s = await d.werkbank.werkbankAnsicht();
+    assert.equal(s.eingestellt, true);
+    assert.equal(s.installation.vorlage, 'haushalt');
+    assert.equal(gruppenFolge(s.installation)[0], 'ablage');
+    assert.equal(bereicheIn(s.installation, 'ablage')[0], 'beispielablage');
+    // „eigene“ von älteren Oberflächen wird nicht mehr gespeichert.
+    assert.equal(fuerAlle(s.installation, 'protokoll'), true, 'Protokoll steckt ohnehin in Haushalt');
+    assert.equal(fuerAlle(s.installation, 'demo'), false);
   });
 
   it('lehnt Unbrauchbares ab', async () => {
@@ -330,7 +331,6 @@ describe('Werkbank: mittlere Spalte für Sammlungen zum Anlegen und Bearbeiten (
       ein: ['anbindung', 'demo'],
       aus: [],
     });
-    assert.deepEqual(liesEigene({ ein: ['datenbank', 'anbindung'] }), { ein: ['anbindung'] });
   });
 
   it('#417: Anmeldeschutz steht unter Einstellungen', () => {
@@ -474,8 +474,8 @@ describe('Werkbank: mittlere Spalte für Sammlungen zum Anlegen und Bearbeiten (
     // #1319: Datenschutz nur an der Stufe – ab Selbständig, sonst nur mit eigener Einblendung; das Merkmal zählt nicht.
     assert.equal(inVorlage('haushalt', 'auskuenfte'), false);
     assert.equal(inVorlage('selbstaendig', 'auskuenfte'), true);
-    assert.equal(sichtbar({ vorlage: 'haushalt', ein: [], aus: [] }, { ein: ['auskuenfte'] }, 'auskuenfte'), true);
-    assert.equal(sichtbar({ vorlage: 'selbstaendig', ein: [], aus: ['auskuenfte'] }, { ein: [] }, 'auskuenfte'), false);
+    assert.equal(fuerAlle({ vorlage: 'haushalt', ein: ['auskuenfte'], aus: [] }, 'auskuenfte'), true);
+    assert.equal(fuerAlle({ vorlage: 'selbstaendig', ein: [], aus: ['auskuenfte'] }, 'auskuenfte'), false);
     assert.deepEqual(liesAnsicht({ vorlage: 'haushalt', ein: ['datenschutz'], aus: [] }), {
       vorlage: 'haushalt',
       ein: ['auskuenfte'],

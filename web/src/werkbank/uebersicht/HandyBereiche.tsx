@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactElement } from 'react';
 import { t } from '../../sprache';
 import { Reiter, ReiterFlaeche, reiterId, Zahl } from '../../bausteine';
-import { GRUPPEN, HANDY_SCHWERPUNKT, imHandySchwerpunkt, type Gruppe } from '../../../../shared/src/werkbankansicht';
+import { GRUPPEN, GRUPPEN_VORGABE, HANDY_SCHWERPUNKT, imHandySchwerpunkt, type Gruppe } from '../../../../shared/src/werkbankansicht';
 
 const REITER_ID = 'werkbank-gruppen';
 
@@ -22,16 +22,19 @@ interface Eintrag {
 export function HandyBereiche<E extends Eintrag>({
   liste,
   gruppe,
+  gruppen: folge = GRUPPEN_VORGABE,
   eintrag,
 }: {
   /** Die sichtbaren Einträge der Leiste (ohne ausgeblendete, solange sie nicht aufgeklappt sind). */
   liste: E[];
   gruppe: Gruppe | null;
+  /** Reihenfolge der Gruppen (#1957), wie unter „Werkbank anpassen“ festgelegt. */
+  gruppen?: readonly Gruppe[];
   eintrag: (e: E) => ReactElement;
 }) {
   const vorn = HANDY_SCHWERPUNKT.flatMap((p) => liste.filter((e) => e.pfad === p));
   const rest = liste.filter((e) => e.gruppe && !imHandySchwerpunkt(e.pfad));
-  const gruppen = (Object.keys(GRUPPEN) as Gruppe[]).filter((g) => rest.some((e) => e.gruppe === g));
+  const gruppen = folge.filter((g) => rest.some((e) => e.gruppe === g));
   const [gewaehlt, setGewaehlt] = useState<Gruppe | null>(gruppe);
   useEffect(() => {
     setGewaehlt(gruppe);

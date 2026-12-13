@@ -132,7 +132,8 @@ export function Werkbank({ teile }: { teile: string[] }) {
     );
   }
   // Die Leiste entsteht nach einer Regel (#1319): Stufe und eigene Einblendungen – Datenschutz hängt nicht mehr am Merkmal „beruflich“.
-  const eigene = eintraege.filter((e) => darfEintrag(e, darf));
+  // Reihenfolge der Leiste (#1957): Gruppen und Bereiche, wie unter „Werkbank anpassen“ für alle festgelegt.
+  const eigene = eintraege.filter((e) => darfEintrag(e, darf)).sort((x, y) => ansicht.rang(x.pfad) - ansicht.rang(y.pfad));
 
   return (
     <Dreiteilung
@@ -146,6 +147,7 @@ export function Werkbank({ teile }: { teile: string[] }) {
         <WerkbankNavigation
           bereich={bereich}
           eintraege={eigene}
+          gruppen={ansicht.gruppen}
           zeigen={ansicht.zeigen}
           benutzt={ansicht.stand?.benutzt}
           laedt={ansicht.laedt}

@@ -24,7 +24,7 @@ export const IN_ANFRAGE_MS = 10_000;
 /**
  * Einstellungen, die gemerkt werden: für den ganzen Haushalt gleich, ohne Geheimnisse, bei vielen Anfragen gelesen
  * (Messung #741: Zwei-Faktor-Pflicht bei jeder Anfrage, die anderen bei Ablage, Startseite und Mappe). Einstellungen
- * einzelner Personen (`zweifaktor_<id>`, `werkbank_ansicht:<id>` …) und Zugangsdaten stehen bewusst nicht darin.
+ * einzelner Personen (`zweifaktor_<id>` …) und Zugangsdaten stehen bewusst nicht darin.
  */
 export const GEMERKTE_EINSTELLUNGEN: ReadonlySet<string> = new Set([
   'zweifaktor_pflicht',

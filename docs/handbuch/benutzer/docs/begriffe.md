@@ -557,7 +557,7 @@ Alles, was ein Paket mitbringt – Mappentypen, Ansichten, mitgelieferte Mappen,
 Siehe auch: [Paket](#paket), [Paketkatalog](#paketkatalog).
 
 <a id="werkbank-anpassen"></a>**Werkbank anpassen** · ~ mit Erklärung · Verwaltung  
-Legt fest, welche Bereiche links in der Werkbank stehen – nach einer Stufe („Einsteiger“, „Haushalt“, „Selbständig“, „Betrieb“ oder „Alles“) und mit Abweichungen. Unter „Meine Leiste“ wählt jede Person, die verwaltet, für sich eine andere Stufe. Ausblenden schaltet nichts ab. Neue Installationen starten mit der Stufe aus dem Einrichtungsassistenten; Installationen von vor dieser Einstellung zeigen alles.  
+Legt fest, welche Bereiche links in der Werkbank stehen – nach einer Stufe („Einsteiger“, „Haushalt“, „Selbständig“, „Betrieb“ oder „Alles“) und mit Abweichungen. Gruppen und Bereiche lassen sich per Ziehen sortieren. Die Einstellung gilt für alle, die verwalten; jede Person sieht nur ihre eigenen Bereiche. Ausblenden schaltet nichts ab. Neue Installationen starten mit der Stufe aus dem Einrichtungsassistenten; Installationen von vor dieser Einstellung zeigen alles.  
 Siehe auch: [Werkbank](#werkbank), [Übersicht](#ubersicht), [Stufe](#stufe).
 
 <a id="werkbank-karte"></a>**Werkbank-Karte** · ~ mit Erklärung · Verwaltung  

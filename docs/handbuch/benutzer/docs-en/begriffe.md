@@ -385,7 +385,7 @@ Setting on a link field – pairs "field of the referenced folder → field of t
 See also: [Fill from document](#aus-dokument-fullen).
 
 <a id="werkbank-anpassen"></a>**Customise the workbench** (*Werkbank anpassen*) · ~ with explanation · administration  
-Sets which areas are on the left of the workbench – following a level ("Beginner", "Household", "Self-employed", "Business" or "Everything") and with exceptions. Under "My sidebar" everyone who administers chooses a different level for themselves. Hiding doesn't switch anything off. New installations start with the level from the setup wizard; installations from before this setting show everything.  
+Sets which areas are on the left of the workbench – following a level ("Beginner", "Household", "Self-employed", "Business" or "Everything") and with exceptions. Groups and areas can be sorted by dragging. The setting applies to everyone who administers; each person only sees their own areas. Hiding doesn't switch anything off. New installations start with the level from the setup wizard; installations from before this setting show everything.  
 See also: [Workbench](#werkbank), [Overview](#ubersicht), [Level](#stufe).
 
 <a id="tagliche-zusammenfassung"></a>**Daily summary** (*Tägliche Zusammenfassung*) · ✓ everyday word · everyone  

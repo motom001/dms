@@ -439,7 +439,7 @@ async function leisteRegulaer(s) {
   ];
 }
 
-rauchtest('Werkbank: fünf Stufen – Einträge je Stufe, Meine Leiste nur für mich (#987)', { als: LENA }, async (s) => {
+rauchtest('Werkbank: fünf Stufen – Einträge je Stufe; Reihenfolge per Ziehen für alle (#987, #1957)', { als: LENA }, async (s) => {
   await s.goto(BASIS + '/ablage/start');
   await verwalten(s);
   try {
@@ -447,7 +447,7 @@ rauchtest('Werkbank: fünf Stufen – Einträge je Stufe, Meine Leiste nur für 
     let vorher = 0;
     for (const [stufe, dazu] of Object.entries(STUFE_NEU)) {
       bisher = [...bisher, ...dazu];
-      await ansichtSetzen(s, { installation: { vorlage: stufe, ein: [], aus: [] }, eigene: { ein: [] } });
+      await ansichtSetzen(s, { installation: { vorlage: stufe, ein: [], aus: [] } });
       await s.goto(BASIS + '/werkbank');
       const leiste = await leisteRegulaer(s);
       const fremd = leiste.filter((p) => !bisher.includes(p));
@@ -457,16 +457,25 @@ rauchtest('Werkbank: fünf Stufen – Einträge je Stufe, Meine Leiste nur für 
       if (stufe === 'einsteiger') assert.equal(leiste.length, 10, 'Einsteiger: Übersicht und neun Bereiche');
       vorher = leiste.length;
     }
-    // Meine Leiste: für alle Einsteiger, für mich Alles.
-    await ansichtSetzen(s, { installation: { vorlage: 'einsteiger', ein: [], aus: [] }, eigene: { ein: [], vorlage: 'alles' } });
+    // Reihenfolge (#1957): Gruppe „Ablage aufbauen“ vor „Benutzer und Sicherheit“, darin „Beispiel-Ablage“ vor „Pakete“ –
+    // mit Alt+Pfeil am Griff wie ohne Maus, dann speichern; die Leiste folgt.
+    await ansichtSetzen(s, { installation: { vorlage: 'einsteiger', ein: [], aus: [] } });
     await s.goto(BASIS + '/werkbank/ansicht');
     await s.getByRole('heading', { name: 'Werkbank anpassen', level: 1 }).waitFor();
-    // Die Auswahl übernimmt den geladenen Stand erst nach dem ersten Zeichnen – auf die gewählte Stufe warten.
-    await s.getByRole('group', { name: 'Meine Leiste' }).getByRole('radio', { name: 'Alles', checked: true }).waitFor();
-    assert.ok((await leisteRegulaer(s)).includes('protokoll'), 'Meine Leiste zeigt Alles');
+    await s.getByRole('combobox', { name: /Stufe für alle/ }).waitFor();
+    await s.getByRole('button', { name: 'Ablage aufbauen verschieben' }).press('Alt+ArrowUp');
+    await s.getByRole('button', { name: 'Beispiel-Ablage verschieben' }).press('Alt+ArrowUp');
+    await s.getByRole('button', { name: 'Auswahl speichern' }).click();
+    await s.getByText('Gespeichert. Die Leiste links zeigt jetzt diese Bereiche.').waitFor();
+    const leiste = await leisteRegulaer(s);
+    assert.deepEqual(
+      leiste.filter((p) => ['beispielablage', 'pakete', 'benutzer'].includes(p)),
+      ['beispielablage', 'pakete', 'benutzer'],
+      `Reihenfolge der Leiste: ${leiste.join(', ')}`,
+    );
   } finally {
-    // Zurück auf die Stufe aus der Einrichtung (einrichtung.mjs: Haushalt).
-    await ansichtSetzen(s, { installation: { vorlage: 'haushalt', ein: [], aus: [] }, eigene: { ein: [] } });
+    // Zurück auf die Stufe aus der Einrichtung (einrichtung.mjs: Haushalt), mitgelieferte Reihenfolge.
+    await ansichtSetzen(s, { installation: { vorlage: 'haushalt', ein: [], aus: [] } });
   }
 });
 
