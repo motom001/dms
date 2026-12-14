@@ -83,7 +83,15 @@ function PruefeDienst {
   if (-not $r) { Fehler 'Firewall-Regel „Ablago“ fehlt' }
   if (($r | Get-NetFirewallPortFilter).LocalPort -ne "$Port") { Fehler "Firewall-Regel nicht für Port $Port" }
   foreach ($f in 'tls\ablago.pfx', 'tls\ablago.cer', 'tls\passwort.txt', 'server.json') {
-    if (-not (Test-Path (Join-Path $daten $f))) { Fehler "$f fehlt im Datenordner" }
+    if (-not (Test-Path (Join-Path $daten $f))) {
+      if ($f -like 'tls*') {
+        # Zur Diagnose: das Zertifikatsskript wie der Installer aufrufen (Windows PowerShell 5.1), Ausgabe zeigen.
+        & "$env:WINDIR\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -ExecutionPolicy Bypass -File `
+          (Get-ChildItem (Join-Path $app 'fassungen') -Recurse -Filter tls-zertifikat.ps1 | Select-Object -First 1).FullName -Ordner (Join-Path $env:RUNNER_TEMP 'tls-probe') 2>&1 | Out-Host
+        Write-Host "Exitcode: $LASTEXITCODE"
+      }
+      Fehler "$f fehlt im Datenordner"
+    }
   }
 }
 function PruefeOffen {
