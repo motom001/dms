@@ -59,6 +59,9 @@ function Rauchtest([string]$Teil) {
   $env:ABLAGO_URL = $url
   $env:NODE_EXTRA_CA_CERTS = Join-Path $daten 'tls\ablago.cer'
   $env:SERVER_RAUCHTEST = $Teil
+  # Vorab: erreicht Node.js Ablago über HTTPS mit dem Zertifikat der Stelle? Sonst die Ursache statt „antwortet nicht“.
+  $node = node -e "fetch(process.argv[1]).then((r) => console.log(r.status), (e) => console.log(e.cause?.code ?? e.cause?.message ?? e.message))" "$url/api/konto/status"
+  if ("$node" -ne '200') { Fehler "Node.js erreicht $url/api/konto/status nicht: $node" }
   node (Join-Path $Wurzel 'deploy/windows/server-rauchtest.mjs') $fehlerordner
   $code = $LASTEXITCODE
   Remove-Item Env:SERVER_RAUCHTEST, Env:NODE_EXTRA_CA_CERTS
