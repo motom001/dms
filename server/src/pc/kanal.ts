@@ -5,11 +5,15 @@
  */
 export type Nachricht =
   | { art: 'schritt'; schritt: string }
-  | { art: 'bereit'; adresse: string; stufe: number; daten: string }
+  | { art: 'bereit'; adresse: string; stufe: number; daten: string; fassung?: string }
   | { art: 'oeffnen'; adresse: string }
   | { art: 'meldung'; titel: string; text: string }
   | { art: 'fehler'; text: string; code?: string }
-  | { art: 'beendet' };
+  | { art: 'beendet' }
+  // Eine neue Fassung ist installiert und gilt ab dem nächsten Start (#1961).
+  | { art: 'update-bereit'; version: string }
+  // Nur fürs Protokoll des Taskleisten-Programms (starter.log), ohne Meldung.
+  | { art: 'protokoll'; text: string };
 
 export type Befehl = 'oeffnen' | 'sichern' | 'beenden';
 

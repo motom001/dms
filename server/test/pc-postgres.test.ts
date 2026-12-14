@@ -5,12 +5,20 @@
  */
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync } from 'node:fs';
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { cp, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { delimiter, join } from 'node:path';
 import { after, describe, it } from 'node:test';
 import postgres from 'postgres';
-import { beendePostgres, postgresAdresse, postgresLaeuft, startePostgres } from '../src/pc';
+import {
+  beendePostgres,
+  postgresAdresse,
+  postgresLaeuft,
+  raeumeAltDatenAuf,
+  sichereDatenbank,
+  startePostgres,
+  stelleDatenbankWiederHer,
+} from '../src/pc';
 
 const EXE = process.platform === 'win32' ? '.exe' : '';
 function pgBin(): string | null {
@@ -66,5 +74,55 @@ describe('Mitgeliefertes PostgreSQL am PC (#1960)', { skip: GRUND, timeout: 300_
     assert.deepEqual(zweiter, ['pg-start', 'pg-bereit']);
     await beendePostgres(o);
     assert.equal(await postgresLaeuft(o), false);
+  });
+
+  it('Sicherung vor dem Update und Rückfall: pg_dump und Wiederherstellen; älterer Ordner nach einer neueren Hauptversion zurück (#1961)', async () => {
+    const o = { bin: BIN!, ordner: join(ordner, 'pg') };
+    const z = await startePostgres(o);
+    const sql = postgres(postgresAdresse(z), { max: 1, onnotice: () => {} });
+    try {
+      await sql`CREATE TABLE vorher (x int)`;
+      await sql`INSERT INTO vorher VALUES (1), (2)`;
+    } finally {
+      await sql.end({ timeout: 5 });
+    }
+    const datei = join(ordner, 'updates', 'vor-1.0.0-auf-1.1.0.dump');
+    await sichereDatenbank(o, z, datei);
+    const neu = postgres(postgresAdresse(z), { max: 1, onnotice: () => {} });
+    try {
+      // Die neue Fassung migriert …
+      await neu`DROP TABLE vorher`;
+      await neu`CREATE TABLE migriert (y int)`;
+    } finally {
+      await neu.end({ timeout: 5 });
+    }
+    // … wird aber nicht bereit: Rückfall stellt den Stand davor her, als Rolle ablago nutzbar.
+    await stelleDatenbankWiederHer(o, z, datei);
+    const zurueck = postgres(postgresAdresse(z), { max: 1, onnotice: () => {} });
+    try {
+      assert.deepEqual(
+        (await zurueck`SELECT x FROM vorher ORDER BY x`).map((r) => r.x),
+        [1, 2],
+      );
+      assert.equal((await zurueck`SELECT to_regclass('migriert') AS t`)[0].t, null);
+      await zurueck`INSERT INTO vorher VALUES (3)`;
+      const erw = await zurueck`SELECT count(*)::int AS n FROM pg_extension WHERE extname IN ('pg_trgm', 'unaccent')`;
+      assert.equal(erw[0].n, 2);
+    } finally {
+      await zurueck.end({ timeout: 5 });
+    }
+
+    // Eine neuere Hauptversion lief (hier vorgetäuscht), der Ordner von vorher liegt als daten-<soll> daneben.
+    await beendePostgres(o);
+    const soll = (await readFile(join(o.ordner, 'daten', 'PG_VERSION'), 'utf8')).trim();
+    await cp(join(o.ordner, 'daten'), join(o.ordner, `daten-${soll}`), { recursive: true });
+    await writeFile(join(o.ordner, 'daten', 'PG_VERSION'), '99\n');
+    const schritte: string[] = [];
+    await startePostgres(o, (s) => schritte.push(s));
+    assert.deepEqual(schritte, ['pg-zurueck', 'pg-start', 'pg-bereit']);
+    assert.equal(existsSync(join(o.ordner, 'daten-99-verworfen')), true);
+    await raeumeAltDatenAuf(o);
+    assert.equal(existsSync(join(o.ordner, 'daten-99-verworfen')), false);
+    await beendePostgres(o);
   });
 });

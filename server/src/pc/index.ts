@@ -12,7 +12,15 @@ import { rechnerNamen, type Stufe } from './zugang';
 
 export { hostErlaubt, hostName, loeseEinmalLinkEin, pcSchranke, pcStufeAus, rechnerNamen, vonDiesemRechner, type Stufe } from './zugang';
 export { EINMAL_DATEI, neuerEinmalLink } from './einmal';
-export { adresse as postgresAdresse, beende as beendePostgres, laeuft as postgresLaeuft, starte as startePostgres } from './postgres';
+export {
+  adresse as postgresAdresse,
+  beende as beendePostgres,
+  laeuft as postgresLaeuft,
+  starte as startePostgres,
+  raeumeAltDatenAuf,
+  sichereDatenbank,
+  stelleDatenbankWiederHer,
+} from './postgres';
 
 /** Einstellung mit der Kennung des Kontos, das der Einmal-Link anmeldet. */
 export const PC_KONTO = 'pc_konto';
@@ -80,3 +88,4 @@ export async function richtePcEin(d: PcAbhaengigkeiten): Promise<PcZugang> {
     },
   };
 }
+export { eigeneFassung, lade, liesFassungen, pruefeSignatur, suche, vergleiche } from './update';

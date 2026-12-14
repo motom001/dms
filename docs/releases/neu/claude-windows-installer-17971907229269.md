@@ -1,0 +1,3 @@
+art: minor
+
+Windows-Installer (#1961): `Ablago-Setup-<Version>.exe` installiert Ablago pro Benutzer ohne Adminrechte nach `%LOCALAPPDATA%\Programs\Ablago`, mit Startmenü, Autostart und Deinstallation (fragt, ob die Daten bleiben). Ablago aktualisiert sich selbst: Es sucht beim Start und täglich nach einer neuen stabilen Version, installiert sie still in einen eigenen Ordner und schaltet beim nächsten Start um – vorher sichert es die Datenbank, bei einer neuen PostgreSQL-Hauptversion übernimmt `pg_upgrade` sie, und startet die neue Version nicht, geht es auf die vorige zurück. Neu im Handbuch: Installieren › Windows ohne Docker.
