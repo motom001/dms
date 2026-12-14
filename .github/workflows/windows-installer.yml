@@ -170,9 +170,10 @@ jobs:
       - name: Protokolle
         if: failure()
         run: |
-          $p = Join-Path $env:ProgramData 'Ablago'
-          # Dateien des Dienstkontos lesbar machen (gehören NT SERVICE\Ablago).
-          if (Test-Path $p) { takeown /F $p /R /D Y | Out-Null; icacls $p /grant '*S-1-5-32-544:(OI)(CI)F' /T /Q | Out-Null }
+          # Die Dateien gehören dem Dienstkonto: im Sicherungsmodus (robocopy /B) kopieren, dann lesen.
+          $p = Join-Path $env:RUNNER_TEMP 'ablago-daten'
+          robocopy (Join-Path $env:ProgramData 'Ablago') $p *.log *.json /S /B /R:0 /W:0 /XD ablago /NFL /NDL /NJH /NJS | Out-Null
+          icacls (Join-Path $env:ProgramData 'Ablago\protokolle\dienst.log')
           foreach ($d in 'protokolle\dienst.log', 'tls\tls-zertifikat.log', 'protokolle\starter.log', 'protokolle\ablago.log', 'postgres\postgres.log') {
             $f = Join-Path $p $d
             if (Test-Path $f) { Write-Host "::group::$d"; Get-Content $f -Tail 150 -ErrorAction Continue; Write-Host '::endgroup::' }
