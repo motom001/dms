@@ -30,12 +30,14 @@ Ohne Fenster, etwa für eine Verteilung: `Ablago-Server-Setup-<Version>.exe /VER
 
 ## Zertifikat auf den anderen Geräten
 
-Das Zertifikat ist selbst ausgestellt, darum warnt der Browser beim ersten Aufruf. Damit die Warnung verschwindet, machst du es auf jedem Gerät einmal vertrauenswürdig:
+Das Zertifikat stellt eine eigene kleine Zertifizierungsstelle dieses Servers aus, darum warnt der Browser beim ersten Aufruf. Damit die Warnung verschwindet, machst du es auf jedem Gerät einmal vertrauenswürdig:
 
-- Die Datei liegt am Server unter `C:\ProgramData\Ablago\tls\ablago.cer`.
+- Die Datei (das Zertifikat der Stelle) liegt am Server unter `C:\ProgramData\Ablago\tls\ablago.cer`.
 - **Windows:** Doppelklick › **Zertifikat installieren** › *Lokaler Computer* › *Alle Zertifikate in folgendem Speicher speichern* › **Vertrauenswürdige Stammzertifizierungsstellen**. In einer Domäne geht das auch per Gruppenrichtlinie.
 - **macOS:** Doppelklick öffnet die Schlüsselbundverwaltung; dort beim Zertifikat **Immer vertrauen** wählen.
 - **iPhone, iPad, Android:** die Datei aufs Gerät schicken, als Profil bzw. CA-Zertifikat installieren und (iOS) unter *Allgemein › Info › Zertifikatsvertrauenseinstellungen* einschalten.
+
+Das Serverzertifikat gilt gut zwei Jahre. Zum Erneuern löschst du `ablago.pfx` und führst das Setup erneut aus; die Geräte vertrauen weiter, weil die Stelle bleibt.
 
 Ein eigenes Zertifikat (etwa von deiner Firmen-CA) legst du als `ablago.pfx` mit dem Passwort in `passwort.txt` in denselben Ordner und startest den Dienst neu.
 

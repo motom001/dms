@@ -30,12 +30,14 @@ Open `https://<server name>:8443` in the browser – on the server itself via **
 
 ## Certificate on the other devices
 
-The certificate is self-signed, so the browser warns on the first visit. To make the warning go away, trust it once on each device:
+The certificate is issued by a small certificate authority of its own on this server, so the browser warns on the first visit. To make the warning go away, trust it once on each device:
 
-- The file is on the server at `C:\ProgramData\Ablago\tls\ablago.cer`.
+- The file (the authority's certificate) is on the server at `C:\ProgramData\Ablago\tls\ablago.cer`.
 - **Windows:** double-click › **Install Certificate** › *Local Machine* › *Place all certificates in the following store* › **Trusted Root Certification Authorities**. In a domain this also works via Group Policy.
 - **macOS:** double-click opens Keychain Access; choose **Always Trust** for the certificate.
 - **iPhone, iPad, Android:** send the file to the device, install it as a profile or CA certificate and (iOS) turn it on under *General › About › Certificate Trust Settings*.
+
+The server certificate is valid for a little over two years. To renew it, delete `ablago.pfx` and run the setup again; the devices keep trusting it because the authority stays.
 
 To use your own certificate (e.g. from your company CA), put it as `ablago.pfx` with its password in `passwort.txt` into the same folder and restart the service.
 
