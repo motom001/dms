@@ -176,7 +176,8 @@ jobs:
             if (Test-Path $f) { Write-Host "::group::$d"; Get-Content $f -Tail 150; Write-Host '::endgroup::' }
           }
           Get-ChildItem $env:RUNNER_TEMP -Filter 'server-installer-*.log' | ForEach-Object { Write-Host "::group::$($_.Name)"; Get-Content $_.FullName -Tail 80; Write-Host '::endgroup::' }
-          Get-WinEvent -FilterHashtable @{ LogName = 'Application'; ProviderName = 'Ablago' } -MaxEvents 20 -ErrorAction SilentlyContinue | Format-List TimeCreated, LevelDisplayName, Message
+          try { Get-WinEvent -FilterHashtable @{ LogName = 'Application'; ProviderName = 'Ablago' } -MaxEvents 20 -ErrorAction Stop | Format-List TimeCreated, LevelDisplayName, Message } catch { Write-Host "Ereignisanzeige: $($_.Exception.Message)" }
+          exit 0
       - name: Fehlerbilder des Rauchtests
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

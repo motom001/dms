@@ -121,7 +121,7 @@ if ($pgNeu -ne $pgVorher) {
 }
 if (-not (Test-Path (Join-Path $daten "updates\vor-$Vorher-auf-$Neu.dump"))) { Fehler 'Sicherung vor dem Update fehlt' }
 Rauchtest 'nach-neustart'
-Ok "Update auf $Neu: Dienst umgeschaltet, Sicherung davor, Daten erhalten"
+Ok "Update auf ${Neu}: Dienst umgeschaltet, Sicherung davor, Daten erhalten"
 
 # 4. Dienst neu starten: Ablago und PostgreSQL enden geordnet und kommen wieder.
 Restart-Service Ablago
