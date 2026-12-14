@@ -9,8 +9,9 @@
 param([Parameter(Mandatory)][string]$Ordner)
 $ErrorActionPreference = 'Stop'
 New-Item -ItemType Directory -Force $Ordner | Out-Null
+Start-Transcript -Path (Join-Path $Ordner 'tls-zertifikat.log') -Append | Out-Null
 $pfx = Join-Path $Ordner 'ablago.pfx'
-if (Test-Path $pfx) { Write-Host "Zertifikat vorhanden: $pfx"; exit 0 }
+if (Test-Path $pfx) { Write-Host "Zertifikat vorhanden: $pfx"; Stop-Transcript | Out-Null; exit 0 }
 
 $namen = @($env:COMPUTERNAME, 'localhost')
 try {
@@ -30,3 +31,4 @@ try {
   Remove-Item -Path "Cert:\LocalMachine\My\$($z.Thumbprint)" -Force
 }
 Write-Host "Zertifikat angelegt für $($namen -join ', ')"
+Stop-Transcript | Out-Null
