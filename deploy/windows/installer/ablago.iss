@@ -135,7 +135,7 @@ Filename: "{app}\Ablago.url"; Description: "{cm:Oeffnen}"; Flags: postinstall no
 
 [UninstallRun]
 ; Dienst geordnet stoppen (Ablago und PostgreSQL enden), austragen, Firewall-Regel weg.
-Filename: "{sys}\WindowsPowerShell\v1.0\powershell.exe"; Parameters: "-NoProfile -Command ""Stop-Service -Name Ablago -ErrorAction SilentlyContinue"""; Flags: runhidden waituntilterminated; RunOnceId: "AblagoStoppen"
+Filename: "{sys}\net.exe"; Parameters: "stop Ablago"; Flags: runhidden waituntilterminated; RunOnceId: "AblagoStoppen"
 Filename: "{sys}\sc.exe"; Parameters: "delete Ablago"; Flags: runhidden waituntilterminated; RunOnceId: "AblagoAustragen"
 Filename: "{sys}\netsh.exe"; Parameters: "advfirewall firewall delete rule name=Ablago"; Flags: runhidden waituntilterminated; RunOnceId: "AblagoFirewall"
 #else
@@ -172,14 +172,10 @@ begin
   Log(Format('%s %s -> %d', [Datei, Parameter, Result]));
 end;
 
-function PowerShell(Befehl: String): Integer;
-begin
-  Result := Lauf(ExpandConstant('{sys}\WindowsPowerShell\v1.0\powershell.exe'), '-NoProfile -ExecutionPolicy Bypass -Command "' + Befehl + '"');
-end;
-
 function DienstDa: Boolean;
 begin
-  Result := PowerShell('if (Get-Service -Name Ablago -ErrorAction SilentlyContinue) { exit 0 } else { exit 1 }') = 0;
+  // sc.exe statt PowerShell: aus PowerShell 7 gestartet, erbt Windows PowerShell falsche Modulpfade.
+  Result := Lauf(ExpandConstant('{sys}\sc.exe'), 'query Ablago') = 0;
 end;
 
 // Wert aus server.json (schlicht: Zahl oder Text ohne Anführungszeichen; null und Fehlendes ergeben '').
@@ -266,7 +262,8 @@ begin
   Result := '';
   // Update: Dienst geordnet stoppen, damit AblagoDienst.exe frei ist; die neue Fassung gilt beim Start.
   if DienstDa then
-    PowerShell('Stop-Service -Name Ablago -ErrorAction SilentlyContinue');
+    // net stop wartet, bis der Dienst (Ablago und PostgreSQL) beendet ist.
+    Lauf(ExpandConstant('{sys}\net.exe'), 'stop Ablago');
 end;
 
 function JsonText(S: String): String;
