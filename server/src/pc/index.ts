@@ -89,3 +89,4 @@ export async function richtePcEin(d: PcAbhaengigkeiten): Promise<PcZugang> {
   };
 }
 export { eigeneFassung, lade, liesFassungen, pruefeSignatur, suche, vergleiche } from './update';
+export { liesServerEinstellungen, liesZertifikat, starteHttps } from './dienst';

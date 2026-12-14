@@ -14,6 +14,7 @@ import { createWriteStream, existsSync, mkdirSync, readdirSync, rmSync } from 'n
 import { basename, delimiter, dirname, join } from 'node:path';
 import { createInterface } from 'node:readline';
 import { fileURLToPath } from 'node:url';
+import { liesServerEinstellungen, liesZertifikat, starteHttps } from './dienst';
 import { neuerEinmalLink } from './einmal';
 import { kanalZu, sende, type Befehl } from './kanal';
 import { letzteFassung, liesEinstellungen, merkeFassung, merkePort, orteAus, schuetzeDatenordner, type PcOrte } from './orte';
@@ -45,32 +46,45 @@ const INSTALLATION =
   (basename(dirname(PROGRAMM.replace(/[\\/]+$/, ''))) === 'fassungen' ? dirname(dirname(PROGRAMM.replace(/[\\/]+$/, ''))) : '');
 const fassung = await eigeneFassung(PROGRAMM);
 
+// Windows-Dienst „Als Server im Netz“ (#1962, pc/dienst.ts): normale Konten, HTTPS davor, Datenbank wählbar.
+const SERVER = process.env.ABLAGO_PC_BETRIEB === 'server';
+
 let ablago: ChildProcess | null = null;
+let ablagoPort = 0;
+let https: import('node:https').Server | null = null;
 let updater: Updater | null = null;
 let basis = '';
 let ende = false;
 const neustarts: number[] = [];
 
 function umgebung(o: PcOrte, db: string, port: number, stufe: number): NodeJS.ProcessEnv {
+  const pc: NodeJS.ProcessEnv = SERVER
+    ? // Server (#1962): Einrichtungsassistent mit normalen Konten; Ablago nur hinter dem HTTPS des Starters.
+      // Ein Prozess wie am PC, bis mehrere Prozesse unter Windows geprüft sind.
+      // X-Forwarded-* kommt nur vom HTTPS des Starters auf diesem Rechner.
+      { ABLAGO_HOST: '127.0.0.1', ABLAGO_TRUST_PROXY: 'loopback', ABLAGO_PROZESSE: process.env.ABLAGO_PROZESSE ?? '1' }
+    : {
+        ABLAGO_VARIANTE: 'pc',
+        ABLAGO_PC_STUFE: String(stufe),
+        // Für Einstellungen › Zugriff: Dort schreibt Ablago die neue Stufe in pc.json und bittet um einen Neustart.
+        ABLAGO_PC_DATEN: o.daten,
+        // Beim ersten Start legt Ablago Ablage und Konto „Ich“ selbst an – ohne Einrichtungscode.
+        ABLAGO_EINRICHTUNGSCODE: 'aus',
+        // Stufe 1 und 2: nur dieser PC; Stufe 3: offen im Netzwerk (#1960).
+        ABLAGO_HOST: stufe === 3 ? '0.0.0.0' : '127.0.0.1',
+        // Ein Prozess genügt am PC und hält den Speicher klein.
+        ABLAGO_PROZESSE: process.env.ABLAGO_PROZESSE ?? '1',
+      };
   return {
     ...process.env,
     NODE_ENV: 'production',
-    ABLAGO_VARIANTE: 'pc',
-    ABLAGO_PC_STUFE: String(stufe),
+    ...pc,
     ABLAGO_DATABASE_URL: db,
     ABLAGO_DATENWURZEL: o.ablago,
     ABLAGO_EINGANG: o.eingang,
     ABLAGO_WERKZEUG_ARBEIT: o.werkzeuge,
     ABLAGO_KONSOLE_DATEI: join(o.daten, 'konsole.json'),
-    // Für Einstellungen › Zugriff: Dort schreibt Ablago die neue Stufe in pc.json und bittet um einen Neustart.
-    ABLAGO_PC_DATEN: o.daten,
-    // Beim ersten Start legt Ablago Ablage und Konto „Ich“ selbst an – ohne Einrichtungscode.
-    ABLAGO_EINRICHTUNGSCODE: 'aus',
-    // Stufe 1 und 2: nur dieser PC; Stufe 3: offen im Netzwerk (#1960).
-    ABLAGO_HOST: stufe === 3 ? '0.0.0.0' : '127.0.0.1',
     PORT: String(port),
-    // Ein Prozess genügt am PC und hält den Speicher klein.
-    ABLAGO_PROZESSE: process.env.ABLAGO_PROZESSE ?? '1',
     // Version für Werkbank und Protokoll (#1961): aus fassung.json der Installation.
     ...(fassung ? { ABLAGO_VERSION: fassung.version, ABLAGO_COMMIT: fassung.commit ?? '', ABLAGO_GEBAUT: fassung.gebaut ?? '' } : {}),
     // Dokumentwerkzeuge aus dem Programmordner zuerst.
@@ -97,6 +111,7 @@ async function starteAblago(db: string): Promise<void> {
   const e = await liesEinstellungen(orte);
   const port = e.port && (await portBaldFrei(e.port)) ? e.port : await freierPort(e.port ?? 41_230);
   basis = `http://127.0.0.1:${port}`;
+  ablagoPort = port;
   mkdirSync(orte.protokolle, { recursive: true });
   if (port !== e.port) await merkePort(orte, port);
   const log = createWriteStream(join(orte.protokolle, 'ablago.log'), { flags: 'a' });
@@ -113,6 +128,7 @@ async function starteAblago(db: string): Promise<void> {
     if ((m as { ablago?: unknown } | null)?.ablago === 'neustart') void neustarten(db, k);
   });
   await wartenBisBereit(basis, k);
+  if (SERVER && !https) await starteServerHttps();
   sende({ art: 'bereit', adresse: basis, stufe: e.stufe, daten: orte.daten, fassung: fassung?.version });
   void raeumeAltDatenAuf(orte.postgres).catch((x: Error) => sende({ art: 'protokoll', text: `Aufräumen: ${x.message}` }));
   if (!updater && INSTALLATION && fassung && process.env.ABLAGO_PC_UPDATE !== 'aus') {
@@ -125,6 +141,16 @@ async function starteAblago(db: string): Promise<void> {
       fehler: (text) => sende({ art: 'protokoll', text: `Update: ${text}` }),
     });
   }
+}
+
+/** HTTPS fürs Netz (#1962); ohne Zertifikat bleibt Ablago nur auf diesem Rechner erreichbar. */
+async function starteServerHttps() {
+  const se = await liesServerEinstellungen(orte.daten);
+  const z = liesZertifikat(orte.daten);
+  if (!z)
+    return sende({ art: 'fehler', text: `Kein Zertifikat in ${join(orte.daten, 'tls')} – Ablago ist nur auf diesem Rechner erreichbar.` });
+  https = await starteHttps(z, se.port, () => ablagoPort);
+  sende({ art: 'protokoll', text: `HTTPS auf Port ${se.port}` });
 }
 
 /** pgsql\bin der anderen Fassungen (für pg_upgrade nach einem Wechsel der Hauptversion). */
@@ -222,6 +248,8 @@ async function abgestuerzt(db: string, k: ChildProcess, code: number | null) {
 }
 
 async function oeffnen() {
+  // Als Dienst gibt es keinen Einmal-Link: Angemeldet wird mit den normalen Konten.
+  if (SERVER) return;
   if (!basis || !ablago) return sende({ art: 'meldung', titel: 'Ablago startet noch', text: 'Einen Moment – Ablago ist gleich bereit.' });
   sende({ art: 'oeffnen', adresse: await neuerEinmalLink(orte, basis) });
 }
@@ -231,6 +259,7 @@ async function beenden(code = 0) {
   ende = true;
   sende({ art: 'schritt', schritt: 'beenden' });
   updater?.stopp();
+  https?.close();
   if (ablago) await beendeKind(ablago);
   try {
     await beendePostgres(orte.postgres);
@@ -262,7 +291,23 @@ process.on('SIGINT', () => void beenden());
 process.on('SIGBREAK', () => void beenden());
 
 try {
-  schuetzeDatenordner(orte);
+  // Als Dienst setzt der Server-Installer die Rechte des Datenordners (Dienstkonto, SYSTEM, Administratoren).
+  if (!SERVER) schuetzeDatenordner(orte);
+  // Als Dienst mit eigener Datenbank (#1962): kein mitgeliefertes PostgreSQL, keine Sicherung beim Fassungswechsel
+  // (die eigene Datenbank sichert ihr Betreiber; Ablago selbst sichert wie immer nach Zeitplan).
+  const eigene = SERVER ? (await liesServerEinstellungen(orte.daten)).datenbank : null;
+  if (eigene) {
+    if (fassung) await merkeFassung(orte, fassung.version);
+    sende({ art: 'schritt', schritt: 'ablago' });
+    await starteAblago(eigene);
+  } else await mitgeliefert();
+} catch (e) {
+  const f = e as Error & { code?: string };
+  sende({ art: 'fehler', text: f.message, code: f.code });
+  await beenden(1);
+}
+
+async function mitgeliefert() {
   let zurueckgetauscht = false;
   const z = await startePostgres(
     orte.postgres,
@@ -276,8 +321,4 @@ try {
   sende({ art: 'schritt', schritt: 'ablago' });
   await starteAblago(adresse(z));
   if (process.env.ABLAGO_PC_NICHT_OEFFNEN !== '1') await oeffnen();
-} catch (e) {
-  const f = e as Error & { code?: string };
-  sende({ art: 'fehler', text: f.message, code: f.code });
-  await beenden(1);
 }

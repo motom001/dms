@@ -27,6 +27,7 @@ Jede Zeile nennt die **Ablago-Version und das Datum** der letzten Prüfung bzw. 
 - **arm64:** auf einem echten ARM-Rechner (nicht nachgebildet) die Images `dms` und `dms-komplett` bauen und probehalber starten, die Werkzeuge im Image.
 - **[Linux ohne Docker](linux-paket.md), x64 und arm64:** das Paket auf frisch installiertem **Debian 13** und **Ubuntu 24.04** mit systemd – aus dem Paketlager installieren, im Browser einrichten, Rauchtest, Update von der Vorversion, entfernen. Mit dem PostgreSQL der Distribution (Debian 13: 17, Ubuntu 24.04: 16); die volle Qualitätssicherung bleibt bei 18.
 - **[Windows ohne Docker](windows-programm.md), x64:** der Installer auf **windows-latest** von GitHub – still installieren, Rauchtest der installierten Fassung, Update von der Vorversion über den eingebauten Updater samt `pg_upgrade` von PostgreSQL 17 auf 18, Rückfall bei einer Fassung, die nicht startet, Deinstallation mit und ohne Daten.
+- **[Windows-Server ohne Docker](windows-server.md), x64:** der Server-Installer auf **windows-latest** (Windows Server) von GitHub – Dienst unter `NT SERVICE\Ablago`, HTTPS mit eigenem Zertifikat und Firewall-Regel, Einrichtung und Anmelden im Browser über HTTPS, Update samt `pg_upgrade` unter dem Dienstkonto, Neustart des Dienstes, eigene Datenbank, Deinstallation mit und ohne Daten.
 
 Die Vorlagen laufen dabei auf einem gewöhnlichen Linux mit Docker, nicht auf dem NAS selbst. Ob die Oberfläche eines NAS (Container Manager, App Center …) mitspielt, zeigt erst ein echtes Gerät.
 

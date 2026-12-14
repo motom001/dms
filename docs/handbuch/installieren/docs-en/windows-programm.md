@@ -8,7 +8,7 @@ On a PC with **Windows 10 (1809 or later) or Windows 11** you install Ablago lik
 **You need:** a PC with Intel/AMD (64-bit), 4 GB of memory, about 1 GB for Ablago, plus space for your documents and backups.
 
 !!! tip "Just for you or for everyone?"
-    The program is for a PC you work at yourself. If Ablago should run around the clock for several devices on your home network, a [server with Docker](windows.md) or a small dedicated computer is the better way.
+    The program is for a PC you work at yourself. If Ablago should run around the clock for several devices on your home network, [Windows server without Docker](windows-server.md) (Ablago as a service with HTTPS) or a [server with Docker](windows.md) is the better way.
 
 ## 1. Download the installer
 

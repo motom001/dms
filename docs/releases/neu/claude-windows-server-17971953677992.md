@@ -1,0 +1,3 @@
+art: minor
+
+Windows-Server ohne Docker (#1962): `Ablago-Server-Setup-<Version>.exe` installiert Ablago mit Adminrechten als Windows-Dienst „Ablago“ (Konto `NT SERVICE\Ablago`, startet mit Windows), im Netz über HTTPS mit selbst ausgestelltem Zertifikat (Port wählbar, Vorgabe 8443) und mit Firewall-Regel für Domänen- und private Netze. Angemeldet wird mit den normalen Konten; die Datenbank bringt Ablago mit oder es nutzt eine eigene (`/DATENBANK=postgres://…`). Ein Update ist das Setup der neuen Version – mit Sicherung, `pg_upgrade` und Rückfall wie beim PC-Programm. Neu im Handbuch: Installieren › Windows-Server ohne Docker.

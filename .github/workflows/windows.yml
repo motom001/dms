@@ -189,7 +189,7 @@ jobs:
           # C# 5 aus dem .NET Framework, das zu Windows gehört – kein SDK nötig.
           & "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /target:winexe /optimize /out:Ablago.exe `
             /r:System.Windows.Forms.dll /r:System.Drawing.dll /r:System.Web.Extensions.dll /r:Microsoft.CSharp.dll /r:System.Core.dll `
-            deploy\windows\starter\Ablago.cs
+            deploy\windows\starter\Ablago.cs deploy\windows\starter\Fassungen.cs
           if ($LASTEXITCODE) { exit 1 }
           New-Item -ItemType Directory -Force node | Out-Null
           Copy-Item (Get-Command node).Source node\node.exe

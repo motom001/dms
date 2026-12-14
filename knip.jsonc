@@ -78,6 +78,8 @@
     "setpriv",
     // Windows (#1960): Rechte des Datenordners am PC setzen (pc/orte.ts).
     "icacls",
+    // Windows-Server (#1962): Testzertifikat für das HTTPS vor Ablago (test/pc-dienst.test.ts).
+    "openssl",
     // Mermaid-CLI: optional, nur wenn lokal vorhanden (abhaengigkeitsbild.mjs prüft das selbst).
     "mmdc",
   ],
