@@ -4,7 +4,7 @@
  */
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer, type IncomingHttpHeaders } from 'node:http';
 import { request } from 'node:https';
 import { tmpdir } from 'node:os';
@@ -49,6 +49,8 @@ describe('Ablago als Windows-Dienst (#1962)', () => {
         '1',
         '-subj',
         '/CN=localhost',
+        '-addext',
+        'subjectAltName=DNS:localhost',
         '-keyout',
         join(tls, 'k.pem'),
         '-out',
@@ -76,11 +78,16 @@ describe('Ablago als Windows-Dienst (#1962)', () => {
     assert.equal(liesZertifikat(join(ordner, 'leer')), null);
     const z = liesZertifikat(ordner)!;
 
+    // Das Testzertifikat als einzige Vertrauensbasis der Gegenseite (statt Prüfung abzuschalten).
+    const ca = readFileSync(join(tls, 'c.pem'));
     let gesehen: IncomingHttpHeaders = {};
+    let anfrage = '';
     const ablago = createServer((a, b) => {
       gesehen = a.headers;
+      anfrage = `${a.method} ${a.url}`;
       b.setHeader('set-cookie', 'sitzung=1; HttpOnly');
-      b.end(`hallo ${a.method} ${a.url}`);
+      b.setHeader('content-type', 'text/plain');
+      b.end('hallo');
     });
     const offen: import('node:stream').Duplex[] = [];
     ablago.on('upgrade', (a, sock) => {
@@ -100,7 +107,8 @@ describe('Ablago als Windows-Dienst (#1962)', () => {
             port: aussen,
             path: '/api/x?y=1',
             method: 'GET',
-            rejectUnauthorized: false,
+            ca,
+            servername: 'localhost',
             headers: { host: 'ablago.example:8443' },
           },
           (a) => {
@@ -113,7 +121,8 @@ describe('Ablago als Windows-Dienst (#1962)', () => {
         r.end();
       });
       assert.equal(antwort.status, 200);
-      assert.equal(antwort.text, 'hallo GET /api/x?y=1');
+      assert.equal(antwort.text, 'hallo');
+      assert.equal(anfrage, 'GET /api/x?y=1');
       assert.deepEqual(antwort.cookie, ['sitzung=1; HttpOnly']);
       assert.equal(gesehen['x-forwarded-proto'], 'https');
       assert.equal(gesehen['x-forwarded-host'], 'ablago.example:8443');
@@ -121,7 +130,7 @@ describe('Ablago als Windows-Dienst (#1962)', () => {
       assert.equal(gesehen.host, `127.0.0.1:${port}`);
 
       const echo = await new Promise<string>((ok, nein) => {
-        const s = connect({ host: '127.0.0.1', port: aussen, rejectUnauthorized: false }, () => {
+        const s = connect({ host: '127.0.0.1', port: aussen, ca, servername: 'localhost' }, () => {
           s.write('GET /api/ereignisse HTTP/1.1\r\nHost: ablago.example\r\nUpgrade: websocket\r\nConnection: Upgrade\r\n\r\n');
         });
         let alles = '';
