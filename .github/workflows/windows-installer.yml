@@ -171,10 +171,14 @@ jobs:
         if: failure()
         run: |
           $p = Join-Path $env:ProgramData 'Ablago'
+          # Dateien des Dienstkontos lesbar machen (gehören NT SERVICE\Ablago).
+          if (Test-Path $p) { takeown /F $p /R /D Y | Out-Null; icacls $p /grant '*S-1-5-32-544:(OI)(CI)F' /T /Q | Out-Null }
           foreach ($d in 'protokolle\dienst.log', 'tls\tls-zertifikat.log', 'protokolle\starter.log', 'protokolle\ablago.log', 'postgres\postgres.log') {
             $f = Join-Path $p $d
-            if (Test-Path $f) { Write-Host "::group::$d"; Get-Content $f -Tail 150; Write-Host '::endgroup::' }
+            if (Test-Path $f) { Write-Host "::group::$d"; Get-Content $f -Tail 150 -ErrorAction Continue; Write-Host '::endgroup::' }
           }
+          Get-ChildItem (Join-Path $p 'updates') -Filter *.log -ErrorAction SilentlyContinue | ForEach-Object { Write-Host "::group::$($_.Name)"; Get-Content $_.FullName -Tail 60; Write-Host '::endgroup::' }
+          Get-ChildItem (Join-Path $p 'postgres') -Recurse -Filter *.log -ErrorAction SilentlyContinue | Where-Object { $_.FullName -like '*pg_upgrade*' } | ForEach-Object { Write-Host "::group::$($_.Name)"; Get-Content $_.FullName -Tail 60; Write-Host '::endgroup::' }
           Get-ChildItem $env:RUNNER_TEMP -Filter 'server-installer-*.log' | ForEach-Object { Write-Host "::group::$($_.Name)"; Get-Content $_.FullName -Tail 80; Write-Host '::endgroup::' }
           try { Get-WinEvent -FilterHashtable @{ LogName = 'Application'; ProviderName = 'Ablago' } -MaxEvents 20 -ErrorAction Stop | Format-List TimeCreated, LevelDisplayName, Message } catch { Write-Host "Ereignisanzeige: $($_.Exception.Message)" }
           exit 0
