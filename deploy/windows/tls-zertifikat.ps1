@@ -45,7 +45,9 @@ try {
   [System.Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($bytes)
   $kennwort = [Convert]::ToBase64String($bytes)
   Export-PfxCertificate -Cert $z -FilePath $pfx -ChainOption BuildChain -Password (ConvertTo-SecureString $kennwort -AsPlainText -Force) | Out-Null
-  Export-Certificate -Cert $ca -FilePath (Join-Path $Ordner 'ablago.cer') | Out-Null
+  # Als PEM (Base64): nehmen Windows, macOS, iOS, Android und Node.js (NODE_EXTRA_CA_CERTS) gleichermaßen.
+  $pem = "-----BEGIN CERTIFICATE-----`n" + [Convert]::ToBase64String($ca.RawData, 'InsertLineBreaks').Replace("`r`n", "`n") + "`n-----END CERTIFICATE-----`n"
+  Set-Content -Path (Join-Path $Ordner 'ablago.cer') -Value $pem -NoNewline -Encoding ascii
   Set-Content -Path (Join-Path $Ordner 'passwort.txt') -Value $kennwort -NoNewline -Encoding ascii
 } finally {
   Remove-Item -Path "Cert:\LocalMachine\My\$($z.Thumbprint)" -Force
