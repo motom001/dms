@@ -276,10 +276,26 @@ end;
 procedure RichteDienstEin;
 var
   App, Daten, Json: String;
+  Neu: Boolean;
 begin
   App := ExpandConstant('{app}');
   Daten := ExpandConstant('{#DatenOrdner}');
+  if not DienstDa then
+  begin
+    Lauf(ExpandConstant('{sys}\sc.exe'), 'create Ablago binPath= "\"' + App + '\AblagoDienst.exe\"" start= delayed-auto obj= "NT SERVICE\Ablago" DisplayName= "Ablago"');
+    Lauf(ExpandConstant('{sys}\sc.exe'), 'description Ablago "Ablago - Dokumente und Post im Netz (HTTPS)"');
+  end
+  else
+    Lauf(ExpandConstant('{sys}\sc.exe'), 'config Ablago binPath= "\"' + App + '\AblagoDienst.exe\""');
+  Lauf(ExpandConstant('{sys}\sc.exe'), 'failure Ablago reset= 86400 actions= restart/60000/restart/60000/restart/60000');
+  // Der Dienst schaltet Fassungen um (fassungen.ini) und räumt alte auf: Ändern im Installationsordner (vererbt).
+  Lauf(ExpandConstant('{sys}\icacls.exe'), '"' + App + '" /grant "NT SERVICE\Ablago:(OI)(CI)M" /Q');
+  // Datenordner nur für den Dienst, SYSTEM und Administratoren – einmal beim Anlegen, alles darin erbt es. Bei einem
+  // Update bleibt er unberührt (die Dateien darin gehören dem Dienst, PostgreSQL setzt eigene Rechte).
+  Neu := not DirExists(Daten);
   ForceDirectories(Daten);
+  if Neu then
+    Lauf(ExpandConstant('{sys}\icacls.exe'), '"' + Daten + '" /inheritance:r /grant:r "*S-1-5-18:(OI)(CI)F" "*S-1-5-32-544:(OI)(CI)F" "NT SERVICE\Ablago:(OI)(CI)F" /Q');
   // Einstellungen: bei der ersten Installation, im Assistenten oder mit /PORT bzw. /DATENBANK – sonst bleiben sie.
   if (not FileExists(Daten + '\server.json')) or (not WizardSilent) or (ExpandConstant('{param:PORT|}') <> '') or (ExpandConstant('{param:DATENBANK|}') <> '') then
   begin
@@ -290,18 +306,6 @@ begin
       Json := Json + '"' + JsonText(Trim(ServerSeite.Values[1])) + '" }';
     SaveStringToFile(Daten + '\server.json', Json, False);
   end;
-  if not DienstDa then
-  begin
-    Lauf(ExpandConstant('{sys}\sc.exe'), 'create Ablago binPath= "\"' + App + '\AblagoDienst.exe\"" start= delayed-auto obj= "NT SERVICE\Ablago" DisplayName= "Ablago"');
-    Lauf(ExpandConstant('{sys}\sc.exe'), 'description Ablago "Ablago - Dokumente und Post im Netz (HTTPS)"');
-  end
-  else
-    Lauf(ExpandConstant('{sys}\sc.exe'), 'config Ablago binPath= "\"' + App + '\AblagoDienst.exe\""');
-  Lauf(ExpandConstant('{sys}\sc.exe'), 'failure Ablago reset= 86400 actions= restart/60000/restart/60000/restart/60000');
-  // Der Dienst schaltet Fassungen um (fassungen.ini) und räumt alte auf: Ändern im Installationsordner.
-  Lauf(ExpandConstant('{sys}\icacls.exe'), '"' + App + '" /grant "NT SERVICE\Ablago:(OI)(CI)M" /T /Q');
-  // Datenordner nur für den Dienst, SYSTEM und Administratoren.
-  Lauf(ExpandConstant('{sys}\icacls.exe'), '"' + Daten + '" /inheritance:r /grant:r "*S-1-5-18:(OI)(CI)F" "*S-1-5-32-544:(OI)(CI)F" "NT SERVICE\Ablago:(OI)(CI)F" /T /Q');
   Lauf(ExpandConstant('{sys}\WindowsPowerShell\v1.0\powershell.exe'), '-NoProfile -ExecutionPolicy Bypass -File "' + App + '\fassungen\{#Version}\tls-zertifikat.ps1" -Ordner "' + Daten + '\tls"');
   Lauf(ExpandConstant('{sys}\netsh.exe'), 'advfirewall firewall delete rule name=Ablago');
   Lauf(ExpandConstant('{sys}\netsh.exe'), 'advfirewall firewall add rule name=Ablago dir=in action=allow protocol=TCP localport=' + HttpsPort('') + ' profile=domain,private');
