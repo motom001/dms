@@ -291,7 +291,8 @@ process.on('SIGINT', () => void beenden());
 process.on('SIGBREAK', () => void beenden());
 
 try {
-  schuetzeDatenordner(orte);
+  // Als Dienst setzt der Server-Installer die Rechte des Datenordners (Dienstkonto, SYSTEM, Administratoren).
+  if (!SERVER) schuetzeDatenordner(orte);
   // Als Dienst mit eigener Datenbank (#1962): kein mitgeliefertes PostgreSQL, keine Sicherung beim Fassungswechsel
   // (die eigene Datenbank sichert ihr Betreiber; Ablago selbst sichert wie immer nach Zeitplan).
   const eigene = SERVER ? (await liesServerEinstellungen(orte.daten)).datenbank : null;

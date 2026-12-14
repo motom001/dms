@@ -1,4 +1,4 @@
-# Zertifikat für HTTPS des Windows-Dienstes (#1962), aufgerufen vom Server-Installer (mit Adminrechten):
+﻿# Zertifikat für HTTPS des Windows-Dienstes (#1962), aufgerufen vom Server-Installer (mit Adminrechten):
 # selbst signiert für den Rechnernamen und localhost, fünf Jahre gültig. Liegt schon eins da (auch ein eigenes), bleibt es.
 #
 #   <Ordner>\ablago.pfx       Zertifikat mit Schlüssel (für Ablago)

@@ -305,7 +305,8 @@ begin
   Lauf(ExpandConstant('{sys}\icacls.exe'), '"' + App + '" /grant "NT SERVICE\Ablago:(OI)(CI)M" /T /Q');
   // Datenordner nur für den Dienst, SYSTEM und Administratoren.
   Lauf(ExpandConstant('{sys}\icacls.exe'), '"' + Daten + '" /inheritance:r /grant:r "*S-1-5-18:(OI)(CI)F" "*S-1-5-32-544:(OI)(CI)F" "NT SERVICE\Ablago:(OI)(CI)F" /T /Q');
-  PowerShell('& ''' + App + '\fassungen\{#Version}\tls-zertifikat.ps1'' -Ordner ''' + Daten + '\tls''');
+  ForceDirectories(Daten + '\protokolle');
+  PowerShell('& ''' + App + '\fassungen\{#Version}\tls-zertifikat.ps1'' -Ordner ''' + Daten + '\tls'' *> ''' + Daten + '\protokolle\tls-zertifikat.log''');
   Lauf(ExpandConstant('{sys}\netsh.exe'), 'advfirewall firewall delete rule name=Ablago');
   Lauf(ExpandConstant('{sys}\netsh.exe'), 'advfirewall firewall add rule name=Ablago dir=in action=allow protocol=TCP localport=' + HttpsPort('') + ' profile=domain,private');
   Lauf(ExpandConstant('{sys}\sc.exe'), 'start Ablago');

@@ -171,7 +171,7 @@ jobs:
         if: failure()
         run: |
           $p = Join-Path $env:ProgramData 'Ablago'
-          foreach ($d in 'protokolle\dienst.log', 'protokolle\ablago.log', 'postgres\postgres.log') {
+          foreach ($d in 'protokolle\dienst.log', 'protokolle\tls-zertifikat.log', 'protokolle\starter.log', 'protokolle\ablago.log', 'postgres\postgres.log') {
             $f = Join-Path $p $d
             if (Test-Path $f) { Write-Host "::group::$d"; Get-Content $f -Tail 150; Write-Host '::endgroup::' }
           }
