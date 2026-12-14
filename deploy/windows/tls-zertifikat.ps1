@@ -7,6 +7,12 @@
 #
 # Eigenes Zertifikat: ablago.pfx und passwort.txt ersetzen, dann den Dienst neu starten.
 param([Parameter(Mandatory)][string]$Ordner)
+# Startet jemand den Installer aus PowerShell 7, erbt Windows PowerShell dessen Modulpfade und lädt die falschen Module
+# (dann fehlt etwa das Laufwerk Cert:). Darum nur die Module von Windows PowerShell.
+$env:PSModulePath = @(
+  (Join-Path $env:ProgramFiles 'WindowsPowerShell\Modules'),
+  (Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\Modules')
+) -join ';'
 $ErrorActionPreference = 'Stop'
 New-Item -ItemType Directory -Force $Ordner | Out-Null
 Start-Transcript -Path (Join-Path $Ordner 'tls-zertifikat.log') -Append | Out-Null
