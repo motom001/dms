@@ -9,7 +9,7 @@ import {
   liesBetragAmAnfang,
   liesDatumAmAnfang,
   liesMonatAmAnfang,
-  liesNummerAmAnfang,
+  liesKennungAmAnfang,
   liesZahlAmAnfang,
   monatNeben,
   wertHinter,
@@ -127,11 +127,12 @@ const PROZENT_IM_TEXT = /(?<![\d,.])(\d{1,3}(?:[.,]\d{1,3})?)\s?%/g;
 /**
  * Wert zu einem Feld im Text (#1035): steht die Bezeichnung des Felds in einer Zeile („Kündigungsfrist“), zählt der
  * erste Treffer in dieser oder der nächsten Zeile (Sicherheit mittel); sonst der erste im ganzen Text (niedrig) – auf
- * einer Rechnung steht meist nur ein Steuersatz.
+ * einer Rechnung steht meist nur ein Steuersatz. Nennt das Paket Wörter vor dem Wert (#2009), sagt es, wo der Wert
+ * steht: Dann kein erster Treffer irgendwo im Text („30 Tage nach Zugang fällig“ ist keine Kündigungsfrist).
  */
 function naheBeschriftung<T>(
   text: string,
-  f: Pick<Feld, 'key' | 'label'>,
+  f: Pick<Feld, 'key' | 'label' | 'erkennung'>,
   muster: RegExp,
   lies: (m: RegExpExecArray) => T | null,
 ): Fund<T> | null {
@@ -160,8 +161,12 @@ function naheBeschriftung<T>(
     const x = funde.find((y) => y.i >= zeilen[n].a && y.i < bis);
     if (x) return { wert: x.wert, sicherheit: 'mittel', fundstelle: ausschnitt(text, x.i, x.laenge) };
   }
+  if (mitWoertern(f)) return null;
   return { wert: funde[0].wert, sicherheit: 'niedrig', fundstelle: ausschnitt(text, funde[0].i, funde[0].laenge) };
 }
+
+/** Nennt das Paket Wörter vor dem Wert (#1714)? Dann steht der Wert dort – oder er fehlt (#2009). */
+const mitWoertern = (f: Pick<Feld, 'erkennung'>) => !!f.erkennung?.woerter?.vor?.length;
 
 /** Was die Vorschläge für die einzelnen Felder teilen: Text, Angaben, schon vergebene Funde und das Setzen. */
 interface VorschlagLauf {
@@ -230,7 +235,13 @@ export function vorschlaegeAus(
       ]),
     ),
     vorschlag: (k) => v[k],
-    erstes: new Map([...felder].reverse().map((x) => [x.art, x.feld.key] as const)),
+    // Das Datum des Schreibens (#2009) nie für ein Datumsfeld mit eigenen Wörtern („arbeitsunfähig seit“).
+    erstes: new Map(
+      [...felder]
+        .filter((x) => !(x.art === 'datum' && mitWoertern(x.feld)))
+        .reverse()
+        .map((x) => [x.art, x.feld.key] as const),
+    ),
     typName: t.name,
   };
   // Erkennungshinweis mit Muster (#391) gewinnt vor allem anderen, danach die Erkennungswörter vor dem Wert aus dem
@@ -298,7 +309,9 @@ function leserFuer(f: Feld, art: Erkennungsart): ((rest: string) => Gelesen<Wert
       };
     default:
       if (!NUMMER_ARTEN.includes(art)) return null;
-      return f.typ === 'zahl' ? (r) => liesZahlAmAnfang(r, feldWorteFuerEinheit(f)) : liesNummerAmAnfang;
+      if (f.typ === 'zahl') return (r) => liesZahlAmAnfang(r, feldWorteFuerEinheit(f));
+      // Kennung auch mit Leerzeichen (#2010, „AF-MW 714“) – die längste Lesart, die zu Muster und Länge des Felds passt.
+      return (r) => liesKennungAmAnfang(r, (w) => !formatFehler(f, w, { felder: [f], werte: {} }));
   }
 }
 
@@ -398,7 +411,8 @@ function vorschlagDatum(f: Feld, l: VorschlagLauf) {
   // Frist in Tagen („innerhalb von 28 Tagen“, #1894) ab dem Datum des Schreibens – nicht für das Feld, das es selbst bekommt.
   const nah = datumNeben(text, feldWoerter(f, l.gruppen), l.erstes.get('datum') === f.key ? undefined : a.datum?.wert);
   if (nah) return l.setze(f, nah.wert, nah.wert === a.datum?.wert ? a.datum : nah);
-  if (!a.datum) return;
+  // Wörter vor dem Wert aus dem Paket (#2009), aber nicht im Text: lieber leer als das Datum des Schreibens.
+  if (!a.datum || mitWoertern(f)) return;
   // Zwei Felder eines Paars (#1646) nicht mit demselben Wert aus einer Fundstelle, in der zwei Daten stehen.
   const p = l.partner.get(f.key);
   const andere = p ? l.vorschlag(p) : undefined;
@@ -424,8 +438,38 @@ function vorschlagMonat(f: Feld, l: VorschlagLauf) {
 function vorschlagBetrag(f: Feld, l: VorschlagLauf) {
   const woerter = feldWoerter(f, l.gruppen);
   const allgemein = l.erstes.get('betrag') === f.key || !woerter.length;
-  const b = allgemein ? l.a.betrag : betragNeben(l.text, woerter);
+  const b = allgemein ? l.a.betrag : woerter.includes('skonto') ? skontoBetrag(l, woerter) : betragNeben(l.text, woerter);
   if (b) l.setze(f, f.typ === 'zahl' ? b.wert.betrag : b.wert, b);
+}
+
+/** Skonto bis 10 % – mehr ist kein Skonto, sondern der Betrag nach Abzug. */
+const SKONTO_MAX = 0.1;
+/** „2 % Skonto“, „Skonto 2 %“, „2% Skonto“. */
+const SKONTO_PROZENT =
+  /(?<![\d,.])(\d{1,2}(?:[.,]\d{1,2})?)[ \t]?%[ \t]*Skonto|Skonto[ \t]*(?:von[ \t]*)?(\d{1,2}(?:[.,]\d{1,2})?)[ \t]?%/i;
+
+/**
+ * Skonto (#2011): Der Abzug, nicht der Betrag danach. „Zahlbar bis … mit 2 % Skonto (569,07 €)“ nennt den Zahlbetrag –
+ * der Abzug ist dann die Differenz zum Gesamtbetrag. Steht nur der Prozentsatz da, rechnet Ablago ihn vom Gesamtbetrag.
+ */
+function skontoBetrag(l: VorschlagLauf, woerter: readonly string[]): Fund<Betrag> | null {
+  const b = betragNeben(l.text, woerter);
+  const gesamt = l.a.betrag?.wert;
+  const rund = (n: number) => Math.round(n * 100) / 100;
+  if (b && (!gesamt || gesamt.betrag <= 0 || b.wert.betrag <= gesamt.betrag * SKONTO_MAX)) return b;
+  if (!gesamt || gesamt.betrag <= 0) return null;
+  if (b && b.wert.betrag < gesamt.betrag) {
+    const abzug = rund(gesamt.betrag - b.wert.betrag);
+    if (abzug > 0 && abzug <= gesamt.betrag * SKONTO_MAX) return { ...b, wert: { ...b.wert, betrag: abzug } };
+  }
+  const m = SKONTO_PROZENT.exec(l.text);
+  const p = m ? Number((m[1] ?? m[2]).replace(',', '.')) : NaN;
+  if (!m || !(p > 0) || p / 100 > SKONTO_MAX) return null;
+  return {
+    wert: { ...gesamt, betrag: rund((gesamt.betrag * p) / 100) },
+    sicherheit: 'mittel',
+    fundstelle: ausschnitt(l.text, m.index, m[0].length),
+  };
 }
 
 /** Fund aus Person oder Briefkopf übernehmen, wenn es Wert und Quelle gibt. */
@@ -533,6 +577,8 @@ function imBedingtenSatz(text: string, i: number): boolean {
   return BEDINGT.test(satz) || BEDINGT.test(zeile);
 }
 
+/** Nicht angekreuzt (#2009): „☐ Erstbescheinigung ☒ Folgebescheinigung“ – direkt davor ein leeres Kästchen. */
+const leeresKaestchen = (text: string, i: number) => /(?:[☐□]|\[[ \t]?\])[ \t]*$/u.test(text.slice(Math.max(0, i - 4), i));
 /** Verneint (#1893): „Bitte nicht überweisen“, „keine Lastschrift“ – direkt davor „nicht“ oder „kein…“. */
 /** Einheit hinter einer Zahl („1,0 bar“ Druck, #1893): keine Option. */
 const nachZahl = (text: string, i: number) => /\d[ \t]?$/.test(text.slice(Math.max(0, i - 2), i));
@@ -561,7 +607,7 @@ function vorschlagAuswahl(f: Feld, l: VorschlagLauf) {
     for (const x of optionsTexte(f, o)) {
       if (typName && klein(x) === typName && !eigene(o).has(typName)) continue;
       const m = [...text.matchAll(wortMuster(x, 'gi'))].find(
-        (y) => !imBedingtenSatz(text, y.index) && !verneint(text, y.index) && !nachZahl(text, y.index),
+        (y) => !imBedingtenSatz(text, y.index) && !verneint(text, y.index) && !nachZahl(text, y.index) && !leeresKaestchen(text, y.index),
       );
       if (m && (!best || m.index < best.i || (m.index === best.i && x.length > best.laenge)))
         best = { wert: o, i: m.index, laenge: x.length };
