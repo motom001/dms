@@ -4,8 +4,7 @@
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { vorschlaegeAus } from '../src/erkennung';
-import { liesKennungAmAnfang } from '../src/erkennung/beschriftet';
+import { liesKennungAmAnfang, vorschlaegeAus } from '../src/erkennung';
 import type { Feld, Mappentyp } from '../src/model';
 
 type Typ = Pick<Mappentyp, 'felder'> & { name?: string };

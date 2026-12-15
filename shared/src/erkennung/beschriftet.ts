@@ -315,7 +315,7 @@ export function liesZahlAmAnfang(rest: string, feldWorte: string): Gelesen<numbe
 }
 
 /** Nummer direkt am Anfang („R-2026-1120“, „4711“): mit mindestens einer Ziffer, 3 bis 40 Zeichen, kein Datum. */
-export function liesNummerAmAnfang(rest: string): Gelesen<string> {
+function liesNummerAmAnfang(rest: string): Gelesen<string> {
   const m = /^[A-Za-z0-9](?:[A-Za-z0-9/.-]*[A-Za-z0-9])?(?![\p{L}\p{N}])/u.exec(rest);
   if (!m || !/\d/.test(m[0]) || m[0].length < 3 || m[0].length > 40) return null;
   if (alleDaten(m[0])[0]?.i === 0) return null;
