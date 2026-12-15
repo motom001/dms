@@ -1091,6 +1091,9 @@ jobs:
     with:
       tag: v${{ needs.version.outputs.version }}
       ziel: ${{ github.sha }}
+    # Job „tag“ in release.yml braucht den Schlüssel der App „Ablago Version“ aus der Umgebung „versionieren“. Ohne
+    # inherit kommt er dort leer an, auch mit environment am Job (0.354.0, #1993).
+    secrets: inherit
 
   # Linux-Paket (#1958): .deb für amd64 und arm64 aus dem Release-Stand bauen, auf Debian 13 und Ubuntu 24.04 prüfen,
   # an das Release hängen und ins Paketlager (Suite aktuell) legen. Scheitert es, bleibt das Release (Images) bestehen.
