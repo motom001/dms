@@ -46,7 +46,7 @@ Ablago startet ab **PostgreSQL 16**. **Geprüft wird mit 18 und 19:** Auf 18 lä
 
 Wie du von 17 auf 18 umziehst, steht unter [Aktualisieren → PostgreSQL 18](https://help.ablago.app/admin/aktuell/aktualisieren/#postgresql-18). Sicherungen von Ablago lassen sich zwischen 17 und 18 in beide Richtungen einspielen.
 
-**Der Raspberry Pi 5** soll als nächstes Gerät „vom Projekt getestet“ werden. Dafür sucht das Projekt noch ein Gerät, siehe [Was das Projekt braucht](https://github.com/motom001/dms/issues/589).
+**Der Raspberry Pi 5** soll als nächstes Gerät „vom Projekt getestet“ werden. Dafür sucht das Projekt noch ein Gerät, siehe [Was das Projekt braucht](https://github.com/motom001/dms/discussions/2092).
 
 ## Aus der Gemeinschaft gemeldet
 
@@ -77,4 +77,4 @@ Läuft Ablago bei dir auf einem Gerät, das hier fehlt? Wir nehmen Meldungen in 
 
 Alles dort ist öffentlich – bitte keine persönlichen Daten, Adressen, Rechnernamen oder IP-Adressen.
 
-Ein Gerät für das Projekt übrig – geschenkt, geliehen oder für ein paar Tage? Was wir suchen und wofür, steht in [Was das Projekt braucht](https://github.com/motom001/dms/issues/589).
+Ein Gerät für das Projekt übrig – geschenkt, geliehen oder für ein paar Tage? Was wir suchen und wofür, steht in [Was das Projekt braucht](https://github.com/motom001/dms/discussions/2092).

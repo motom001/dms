@@ -1,7 +1,7 @@
 # Raspberry Pi – step by step {#raspberry-pi-schritt-fur-schritt}
 
 !!! info "Tested: template and arm64 image automatically, device not yet"
-    GitHub's machines test the arm64 image with every change on a real ARM machine; the template is started there as a trial (amd64). There is no report from a Raspberry Pi yet; we are looking for a Raspberry Pi 5 for the project ([#589](https://github.com/motom001/dms/issues/589)). What that means is described under [Tested platforms](plattformen.md).
+    GitHub's machines test the arm64 image with every change on a real ARM machine; the template is started there as a trial (amd64). There is no report from a Raspberry Pi yet; we are looking for a Raspberry Pi 5 for the project ([#589](https://github.com/motom001/dms/discussions/2092)). What that means is described under [Tested platforms](plattformen.md).
 
 With this guide you get Ablago running on a **Raspberry Pi 4 or 5** – from unpacking to the first sign-in. You don't need any IT knowledge. You type or copy a few commands, and each one is explained. Allow **about an hour**, most of it waiting.
 

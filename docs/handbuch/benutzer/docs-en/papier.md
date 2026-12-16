@@ -57,7 +57,7 @@ There is no list of tested scanners yet. When buying one, look for these points:
 - A **feeder** for several sheets (often called "ADF") if you scan stacks.
 - **Scanning both sides** in one pass (duplex).
 
-Do you have a scanner that works well with Ablago, or can you lend one? Then [help us](https://github.com/motom001/dms/issues/589) write a tested guide for it.
+Do you have a scanner that works well with Ablago, or can you lend one? Then [help us](https://github.com/motom001/dms/discussions/2092) write a tested guide for it.
 
 ## As a file from your computer { #als-datei-vom-rechner }
 
