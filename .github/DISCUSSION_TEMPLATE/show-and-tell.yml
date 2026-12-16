@@ -27,6 +27,19 @@ body:
       description: Ungefähr reicht, z. B. „seit Frühjahr 2026“ oder „seit Version 0.60“. · Roughly is enough, e.g. "since spring 2026" or "since version 0.60".
     validations:
       required: false
+  - type: input
+    id: version-start
+    attributes:
+      label: Mit welcher Version hast du angefangen? · Which version did you start with?
+      description: Steht unter „Über Ablago“ bzw. in deiner ersten Installation, z. B. „0.354.0“. Ungefähr reicht. · Shown under "About Ablago", e.g. "0.354.0". Roughly is enough.
+    validations:
+      required: false
+  - type: input
+    id: version-jetzt
+    attributes:
+      label: Welche Version nutzt du jetzt? · Which version do you use now?
+    validations:
+      required: false
   - type: dropdown
     id: plattform
     attributes:
