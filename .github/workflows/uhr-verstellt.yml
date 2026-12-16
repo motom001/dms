@@ -40,7 +40,7 @@ jobs:
             jetzt: '2027-10-31T00:45:00Z'
     services:
       postgres:
-        image: postgres:18
+        image: mirror.gcr.io/library/postgres:18
         env:
           POSTGRES_USER: dms
           POSTGRES_PASSWORD: dms

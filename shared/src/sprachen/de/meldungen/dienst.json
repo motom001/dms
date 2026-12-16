@@ -68,6 +68,7 @@
   "dienst.erwaehnung-historie": "Erwähnung (Text nur für die erwähnte Person)",
   "dienst.favorit-erwaehnt": "Dein Favorit „{titel}“ wurde erwähnt {ort}",
   "dienst.weitergegeben-wegen-abwesenheit-von": "weitergegeben wegen Abwesenheit von {namen} an {name}: {text}",
+  "dienst.system-vertretung": "Vertretung",
   "dienst.bitte-einen-anderen-benutzer": "Bitte einen anderen Benutzer wählen.",
   "dienst.weitergegeben-von-an": "weitergegeben von {name} an {name2}: {text}",
   "dienst.vom-bis": "vom {datum} bis {datum2}",

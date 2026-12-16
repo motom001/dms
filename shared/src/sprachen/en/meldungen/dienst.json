@@ -68,6 +68,7 @@
   "dienst.erwaehnung-historie": "Mention (text only for the person mentioned)",
   "dienst.favorit-erwaehnt": "Your favourite “{titel}” was mentioned {ort}",
   "dienst.weitergegeben-wegen-abwesenheit-von": "handed over because of the absence of {namen} to {name}: {text}",
+  "dienst.system-vertretung": "Stand-in",
   "dienst.bitte-einen-anderen-benutzer": "Please choose another user.",
   "dienst.weitergegeben-von-an": "handed over by {name} to {name2}: {text}",
   "dienst.vom-bis": "from {datum} to {datum2}",
