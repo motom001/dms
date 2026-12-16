@@ -149,6 +149,8 @@ Läuft der Assistent über **HTTPS** (oder auf `localhost`), bietet er danach ei
 
 Dazu Links zu beiden Handbüchern, „Problem melden“ als vorbereitetes GitHub-Issue und der Hinweis auf GitHub Sponsors.
 
+**Wohin es danach geht:** Hast du im Schritt [Nutzung](#nutzung) **Für zu Hause** und die Stufe *Einsteiger* gewählt, beendet **Einrichtung abschließen** den Verwaltungsmodus und öffnet die Startseite der Ablage – dort wartet die Karte **Leg deinen ersten Brief ab** ([Startseite](https://help.ablago.app/benutzer/aktuell/startseite/#erster-brief)). Mit jeder anderen Wahl öffnet sich die Werkbank. Der Rundgang durch die Werkbank startet in beiden Fällen erst, wenn du sie zum ersten Mal öffnest.
+
 Danach: Wie es weitergeht, steht kurz unter [Einrichten in fünf Schritten](fuenf-schritte.md) – unter **Werkbank → [Sicherung](sicherung.md)** den Zeitplan einschalten, eigene [Mappentypen](mappentypen.md) anlegen und weitere [Benutzer einladen](benutzer.md) – am besten auch eine zweite Person, die verwalten darf.
 
 **Für Selbständige und kleine Betriebe:** Hast du im Schritt [Nutzung](#nutzung) „Für meine Arbeit oder meinen Betrieb“ oder „Beides“ gewählt, ist die Stufe **Selbständig** vorgewählt – mit Nummernkreisen, Archivmodus, Datenschutz und allem aus *Haushalt*; für Betriebe mit mehreren Leuten passt **Betrieb**. Sonst ist die schlanke Stufe *Einsteiger* vorgewählt; umstellen kannst du jederzeit unter **Werkbank → Werkbank anpassen** (siehe [Übersicht](uebersicht.md)).

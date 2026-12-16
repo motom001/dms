@@ -31,7 +31,7 @@ async function aufbau() {
   };
   return { d, konten, admin, anna, rufe };
 }
-type Start = { zuletzt: Array<{ id: string; titel: string }>; leer: boolean };
+type Start = { zuletzt: Array<{ id: string; titel: string }>; leer: boolean; erstePost: boolean };
 
 describe('Startseite (#334)', () => {
   it('leere Installation, dann zuletzt geöffnete Mappen – neueste zuerst, höchstens 5, nur lesbare', async () => {
@@ -67,6 +67,29 @@ describe('Startseite (#334)', () => {
     );
     await d.loeschen.loescheMappe(m[0].id, anna.id);
     assert.equal(((await rufe(anna, 'GET', '/api/startseite')).body as Start).zuletzt[0].titel, 'V-6', 'gelöschte fallen heraus');
+  });
+
+  it('erster Brief (#1999): bis zum ersten eigenen Dokument – Beispiele aus Paketen zählen nicht', async () => {
+    const { d, admin, anna, rufe } = await aufbau();
+    const start = async () => (await rufe(anna, 'GET', '/api/startseite')).body as Start;
+    assert.equal((await start()).erstePost, true, 'leere Installation');
+    const typ = await d.mappentypen.legeTypAn({
+      name: 'Vertrag',
+      titelVorlage: '{nr}',
+      felder: [{ key: 'nr', label: 'Nr', typ: 'text' }],
+      register: [
+        { key: 'daten', name: 'Daten', art: 'felder' },
+        { key: 'belege', name: 'Belege', art: 'dokumente' },
+      ],
+    });
+    const m = await d.mappen.legeMappeAn({ typId: typ.id, werte: { nr: 'B-1' } }, admin.id);
+    // Wie die Beispiel-Ablage (#878): Dokumente mit Herkunft „paket“.
+    await d.dokumente.ladeHoch(m.id, { register: 'belege', name: 'Beispiel.pdf', herkunft: 'paket' }, Buffer.from('%PDF-1.4 b'), admin.id);
+    const mitBeispiel = await start();
+    assert.equal(mitBeispiel.leer, false, 'Beispiel-Mappe ist eine Mappe');
+    assert.equal(mitBeispiel.erstePost, true, 'Beispiel-Dokumente sind keine eigene Post');
+    await d.dokumente.ladeHoch(m.id, { register: 'belege', name: 'Brief.pdf' }, Buffer.from('%PDF-1.4 c'), anna.id);
+    assert.equal((await start()).erstePost, false, 'nach dem ersten eigenen Dokument');
   });
 
   it('über einen API-Schlüssel wird nichts gemerkt', async () => {

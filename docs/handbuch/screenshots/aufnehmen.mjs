@@ -770,11 +770,15 @@ async function einrichtenImBrowser(browser, bild) {
     .first()
     .click();
   await s.getByRole('button', { name: w('Einrichtung abschließen') }).click();
-  await s.waitForURL(/\/werkbank/);
+  // Zu Hause als Einsteiger (#1999): Ablago beendet die Verwaltung und öffnet die Startseite der Ablage.
+  await s.waitForURL(/\/ablage\/start/);
   const sitzung = (await k.cookies()).find((c) => c.name === 'dms_sitzung');
   if (!sitzung) throw new Error('Nach der Einrichtung keine Sitzung im Browser.');
   cookie = `${sitzung.name}=${sitzung.value}`;
   await k.close();
+  // Die Bilder richten danach über die Schnittstelle ein: dafür wieder in den Verwaltungsmodus – so kurz nach der
+  // Anmeldung ohne erneute Abfrage.
+  await api('POST', '/api/konto/verwaltung', {});
 }
 
 /** Stand der Lasttest-Seite (#612) wie von GET /api/lasttest – erfundene, typische Werte für ein NAS. */

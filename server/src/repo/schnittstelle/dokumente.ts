@@ -11,6 +11,8 @@ export interface RepoDokumente {
   dokumenteVon(mappeIds: string[]): Promise<Dokument[]>;
   /** Anzahl (lebender) Dokumente je Mappe (#396); Mappen ohne fehlen. */
   zaehleDokumente(mappeIds: string[]): Promise<Map<string, number>>;
+  /** Erster Brief (#1999): ob es ein Dokument gibt, das nicht aus einem Paket (Beispiel-Ablage) kam. */
+  gibtEigeneDokumente(): Promise<boolean>;
   holeDokument(id: string): Promise<Dokument | undefined>;
   /**
    * Aktuelle Mappe je Dokument (#1688): für den Vektor-Index, der nach Zuordnen oder Verschieben sonst die alte Mappe

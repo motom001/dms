@@ -373,6 +373,14 @@ export class DokumenteDienst {
     return !(await this.repo.gibtMappen(typen.map((t) => t.id)));
   }
 
+  /**
+   * Erster Brief (#1999): Solange es kein Dokument gibt, das nicht aus einem Paket kam (Beispiel-Ablage), zeigt die
+   * Startseite oben „Leg deinen ersten Brief ab“. Hochgeladen, fotografiert, per Mail, aus dem Eingangsordner – alles zählt.
+   */
+  async ohneEigenePost(): Promise<boolean> {
+    return !(await this.repo.gibtEigeneDokumente());
+  }
+
   async holeDokument(id: string) {
     const d = await this.repo.holeDokument(id);
     if (!d) throw new Fachfehler(404, t('meldungen.dienst.dieses-dokument-gibt-es'));
