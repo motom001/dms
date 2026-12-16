@@ -633,6 +633,10 @@ Work that Ablago does in the background and whose progress you can see, e.g. cre
 The secret key with which password fields and backups are encrypted. It is never in the database. The fixed name of a field, on the other hand, is called identifier.  
 See also: [Fingerprint](#fingerabdruck), [Emergency sheet](#notfallblatt).
 
+<a id="grenzen-und-warnungen"></a>**Limits and warnings** (*Grenzen und Warnungen*) · ✓ everyday word · administration  
+The page where you set when Ablago warns or holds back – thresholds for storage space, from when a database access counts as long, prices and budget of the AI (Workbench → Settings → Limits and warnings). System health shows the values in operation.  
+See also: [System health](#systemzustand), [Storage space](#speicherplatz).
+
 <a id="lasttest-daten"></a>**Load test data** (*Lasttest-Daten*) · ✓ everyday word · administration  
 Many generated folders with random values for load tests and measurements, only at the level "Everything". To see what a filled Library looks like, use the example Library.
 
@@ -665,7 +669,7 @@ See also: [System health](#systemzustand).
 
 <a id="systemzustand"></a>**System health** (*Systemzustand*) · ~ with explanation · administration  
 How the server is doing right now – storage space with warning thresholds, shrinking large PDFs and the load of CPU, memory and network (Workbench → Maintenance and troubleshooting → system health). It means the state in operation, not the configuration.  
-See also: [Storage space](#speicherplatz).
+See also: [Storage space](#speicherplatz), [Limits and warnings](#grenzen-und-warnungen).
 
 <a id="probe-wiederherstellung"></a>**Test restore** (*Probe-Wiederherstellung*) · ~ with explanation · administration  
 Checks a backup without touching the real data.

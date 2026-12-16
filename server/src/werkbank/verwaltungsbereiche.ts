@@ -166,9 +166,11 @@ const REGELN: Regel[] = [
   R('*', '/api/werkbank/neustart', 'anbindung'),
 
   // Wartung und Fehlersuche
+  // Grenzen und Warnungen (#1603): die Einstellungen des Systemzustands. Recht „Systemzustand“ gibt sie weiter (`auchMit`).
+  S('*', '/api/werkbank/system/extern/kosten', 'grenzen'),
+  S('*', '/api/werkbank/speicherplatz', 'grenzen'),
+  S('*', '/api/werkbank/datenbank', 'grenzen'),
   R('*', '/api/werkbank/system*', 'systemzustand'),
-  R('*', '/api/werkbank/speicherplatz', 'systemzustand'),
-  R('*', '/api/werkbank/datenbank', 'systemzustand'),
   R('*', '/api/werkbank/last*', 'systemzustand'),
   R('*', '/api/werkbank/protokoll', 'protokoll'),
   R('*', '/api/werkbank/debug', 'protokoll'),

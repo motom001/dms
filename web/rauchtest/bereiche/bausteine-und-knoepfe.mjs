@@ -251,6 +251,7 @@ rauchtest(
       'vollexport',
       'papierkorb',
       'betrieb',
+      'grenzen',
       'region',
       'sprachen',
       'aufgaben',

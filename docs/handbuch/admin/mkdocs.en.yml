@@ -130,6 +130,7 @@ nav:
           - Own organisation: organisation.md
           - Sign-in protection: anmeldeschutz.md
           - Designs: designs.md
+          - Limits and warnings: grenzen.md
       - Maintenance and troubleshooting:
           - System health: speicherplatz.md
           - Log, database, technology: fehlersuche.md

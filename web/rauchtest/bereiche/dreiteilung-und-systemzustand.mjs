@@ -133,13 +133,17 @@ rauchtest(
       .getByText(/In der letzten Stunde hat Ablago keinen externen Dienst aufgerufen|Aufrufe/)
       .first()
       .waitFor();
+    await s.locator('#ki-kosten').getByRole('heading', { name: 'KI-Kosten und Budget' }).waitFor();
+    // Preise und Budget stellt man seit #1603 unter Einstellungen → Grenzen und Warnungen ein; der Systemzustand verweist hin.
+    await s.locator('#ki-kosten-stand').getByRole('link', { name: 'Unter Grenzen und Warnungen ändern' }).click();
+    await s.waitForURL(/\/werkbank\/grenzen#ki-kosten$/);
     const kosten = s.locator('#ki-kosten');
-    await kosten.getByRole('heading', { name: 'KI-Kosten und Budget' }).waitFor();
+    await kosten.getByRole('heading', { name: 'Preise und Budget' }).waitFor();
     await kosten.getByLabel(/^Monatsbudget/).fill('20');
     await kosten.getByLabel(/^Harte Grenze/).check();
     // Eine Speicherleiste für die ganze Seite (#1290): unten „Einstellungen speichern“.
     const leiste = s.getByRole('button', { name: 'Einstellungen speichern' });
-    assert.equal(await leiste.count(), 1, 'genau eine Speicherleiste auf dem Systemzustand');
+    assert.equal(await leiste.count(), 1, 'genau eine Speicherleiste auf Grenzen und Warnungen');
     await leiste.click();
     await kosten.getByText('Gespeichert.', { exact: true }).first().waitFor();
     assert.equal(await kosten.getByLabel(/^Monatsbudget/).inputValue(), '20');

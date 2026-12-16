@@ -65,6 +65,7 @@ describe('Werkbank-Ansicht: Regeln', () => {
       'sicherung',
       'papierkorb',
       'betrieb',
+      'grenzen',
       'region',
       'systemzustand',
     ]);
@@ -90,7 +91,7 @@ describe('Werkbank-Ansicht: Regeln', () => {
     assert.equal(BEREICHE.filter((x) => inVorlage('alles', x.pfad)).length, BEREICHE.length);
     // Anzahl der Einträge in der Leiste samt Übersicht – so im Handbuch und im Rauchtest. Seit #1570 ohne „Suche und
     // Volltext“ (steht unter Pakete → Von Ablago mitgeliefert).
-    assert.deepEqual(STUFEN.map(anzahlInVorlage), [10, 28, 33, 35, 37]);
+    assert.deepEqual(STUFEN.map(anzahlInVorlage), [11, 29, 34, 36, 38]);
     assert.deepEqual(BEREICHE.find((x) => x.pfad === 'stempel')?.in, ['haushalt', 'selbstaendig', 'organisation']);
   });
 
@@ -222,6 +223,7 @@ describe('Werkbank: mittlere Spalte für Sammlungen zum Anlegen und Bearbeiten (
     for (const b of [
       'demo',
       'betrieb',
+      'grenzen',
       'verschluesselung',
       'texterkennung',
       'wartung',
@@ -374,6 +376,7 @@ describe('Werkbank: mittlere Spalte für Sammlungen zum Anlegen und Bearbeiten (
     assert.deepEqual(je('sichern'), ['sicherung', 'vollexport', 'papierkorb']);
     assert.deepEqual(je('einstellungen'), [
       'betrieb',
+      'grenzen',
       'region',
       'sprachen',
       'organisation',
@@ -383,9 +386,9 @@ describe('Werkbank: mittlere Spalte für Sammlungen zum Anlegen und Bearbeiten (
       'anbindung',
     ]);
     assert.deepEqual(je('wartung'), ['systemzustand', 'protokoll', 'fehlermeldungen', 'wartung', 'demo']);
-    // 7 ± 2: Einstellungen hat mit „Eigene Organisation“ (#1170) acht, „Ablage aufbauen“ mit der Beispiel-Ablage (#988)
-    // neun – Einsteiger sehen davon nur Pakete und Beispiel-Ablage.
-    for (const g of Object.keys(GRUPPEN)) assert.ok(je(g).length <= (g === 'ablage' ? 9 : 8), g);
+    // 7 ± 2: Einstellungen hat mit „Grenzen und Warnungen“ (#1603) neun, „Ablage aufbauen“ mit der Beispiel-Ablage (#988)
+    // neun – Einsteiger sehen davon nur wenige (Pakete und Beispiel-Ablage, E-Mail und Adresse, Grenzen, Region).
+    for (const g of Object.keys(GRUPPEN)) assert.ok(je(g).length <= (g === 'ablage' || g === 'einstellungen' ? 9 : 8), g);
     assert.equal(bereichName('texterkennung'), 'Text aus PDF und Texterkennung');
     assert.equal(bereichName('aufbewahrung'), 'Aufbewahrung abgelaufen');
     // Aufgaben und Tägliche Zusammenfassung: ein Eintrag unter Einstellungen, Kennung bleibt „aufgaben“.
@@ -412,6 +415,7 @@ describe('Werkbank: mittlere Spalte für Sammlungen zum Anlegen und Bearbeiten (
         'betrieb',
         'eingangsordner',
         'fehlermeldungen',
+        'grenzen',
         'organisation',
         'pakete',
         'papierkorb',

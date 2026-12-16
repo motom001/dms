@@ -51,7 +51,7 @@ import { useMitgeliefert } from '../mitgeliefert/zustand';
 export function useWerkbankZustaende1(bereich: string, darf: (pfad: string) => boolean, id?: string) {
   const benutzer = useBenutzer();
   const protokoll = useProtokoll(bereich === 'protokoll');
-  const datenbank = useDatenbank(bereich === 'systemzustand');
+  const datenbank = useDatenbank(bereich === 'systemzustand' || bereich === 'grenzen');
   const externeDienste = useExtern(bereich === 'systemzustand');
   const technik = useTechnik(bereich === 'systemzustand');
   const betrieb = useBetrieb();
@@ -67,7 +67,7 @@ export function useWerkbankZustaende1(bereich: string, darf: (pfad: string) => b
   const meldungen = useFehlermeldungen(bereich === 'fehlermeldungen');
   const wartungsmodus = useWartungsmodus(bereich === 'wartung');
   const sicherung = useSicherung(bereich === 'sicherung');
-  const speicherplatz = useSpeicherplatz(bereich === 'systemzustand');
+  const speicherplatz = useSpeicherplatz(bereich === 'systemzustand' || bereich === 'grenzen');
   const systemlast = useSystemlast(bereich === 'systemzustand');
   const eingang = useEingangsordner(bereich === 'eingangsordner');
   const webdav = useWebdav(bereich === 'webdav');
@@ -164,6 +164,10 @@ export function useWiederLaden(bereich: string, z: WerkbankZustaende) {
         await speicherplatz.laden();
         await systemlast.laden();
         await technik.laden();
+        await datenbank.laden();
+      },
+      grenzen: async () => {
+        await speicherplatz.laden();
         await datenbank.laden();
       },
       anbindung: anbindung.laden,

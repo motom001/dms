@@ -80,7 +80,9 @@ describe('Liste der Werkbank-Seiten (#1281)', () => {
       pfad === 'uebersicht' ||
       pfad === 'ansicht' ||
       bereiche.includes(pfad) ||
-      (pfad === 'loeschprotokoll' && bereiche.includes('loeschkonzept'));
+      (pfad === 'loeschprotokoll' && bereiche.includes('loeschkonzept')) ||
+      // #1603: Grenzen und Warnungen standen vorher im Systemzustand.
+      (pfad === 'grenzen' && bereiche.includes('systemzustand'));
     const auswahl: Array<string[] | null> = [null, [], ...pfade.map((p) => [p]), ['loeschkonzept', 'auskuenfte'], ['gibtesnicht']];
     for (const a of auswahl)
       for (const p of [...pfade, 'uebersicht', 'ansicht', 'gibtesnicht'])

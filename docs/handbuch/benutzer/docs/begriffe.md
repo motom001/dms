@@ -615,6 +615,10 @@ Eine kurze Prüfkennung, an der man einen Schlüssel wiedererkennt.
 <a id="gemeldete-fehler"></a>**Gemeldete Fehler** · ✓ Alltagswort · Verwaltung  
 Fehler, die Benutzer über „Fehler melden“ eingereicht haben (Werkbank → Gemeldete Fehler).
 
+<a id="grenzen-und-warnungen"></a>**Grenzen und Warnungen** · ✓ Alltagswort · Verwaltung  
+Die Seite, auf der man einstellt, ab wann Ablago warnt oder bremst – Schwellen für den Speicherplatz, ab wann ein Datenbankzugriff lang ist, Preise und Budget der KI (Werkbank → Einstellungen → Grenzen und Warnungen). Die Werte im Betrieb zeigt der Systemzustand.  
+Siehe auch: [Systemzustand](#systemzustand), [Speicherplatz](#speicherplatz).
+
 <a id="haushalt"></a>**Haushalt** · ✓ Alltagswort · Verwaltung  
 Die Stufe unter „Werkbank anpassen“ für einen Haushalt, der mehr selbst einrichtet – Mappentypen, Automatisierungen, Post und Suche. Für die ganze Installation heißt es neutral „Ablage“; „Mandant“ steht nur im Code.  
 Siehe auch: [Betrieb](#betrieb), [Werkbank anpassen](#werkbank-anpassen), [Ablage](#ablage).
@@ -655,8 +659,8 @@ Wie voll die Datenordner sind, mit Schwellen für Warnungen (unter Systemzustand
 Siehe auch: [Systemzustand](#systemzustand).
 
 <a id="systemzustand"></a>**Systemzustand** · ~ mit Erklärung · Verwaltung  
-Wie es dem Server gerade geht – Speicherplatz mit Warnschwellen, große PDFs verkleinern und die Auslastung von CPU, Arbeitsspeicher und Netzwerk (Werkbank → Wartung und Fehlersuche → Systemzustand). Gemeint ist der Zustand im Betrieb, nicht die Konfiguration.  
-Siehe auch: [Speicherplatz](#speicherplatz).
+Wie es dem Server gerade geht – Speicherplatz mit Warnschwellen, große PDFs verkleinern und die Auslastung von CPU, Arbeitsspeicher und Netzwerk (Werkbank → Wartung und Fehlersuche → Systemzustand). Gemeint ist der Zustand im Betrieb, nicht die Konfiguration; eingestellt wird unter „Grenzen und Warnungen“.  
+Siehe auch: [Speicherplatz](#speicherplatz), [Grenzen und Warnungen](#grenzen-und-warnungen).
 
 <a id="version-von-ablago"></a>**Version von Ablago** · ✓ Alltagswort · alle  
 Der Stand des Programms, z. B. 0.73. Ein Update bringt eine neue Version von Ablago; an Dokumenten und ihren Versionen ändert das nichts. Was neu ist, steht unter „Neu in dieser Version“.  
@@ -807,6 +811,7 @@ Wer Oberfläche, Handbuch, Hilfetexte oder Release-Notizen schreibt, verwendet d
 | Gemeldete Fehler | Fehlermeldungen | – |
 | Geplant | Ausstehend, Warteschlange | `mappen_ablaeufe, MappenAblauf` |
 | Gleich eingeschaltet | – | `eingeschaltet (Paket)` |
+| Grenzen und Warnungen | Limits, Schwellwerte | – |
 | Gutschrift | – | `Feld.negativ` |
 | Herausgeber | Anbieter (für Pakete), Autor (ist die Person, die es geschrieben hat), Publisher | `herausgeber, InstalliertesPaket.herausgeber` |
 | Hinweis von Paketen | Warnung, Fehler, Meldung von Ablago | `PaketHinweis, dms:hinweise` |

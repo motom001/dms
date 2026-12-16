@@ -161,6 +161,10 @@ const EINTRAEGE = [
   { pfad: 'vollexport', gruppe: 'sichern', ab: H, hilfe: 'werkbank.vollexport' },
   { pfad: 'papierkorb', gruppe: 'sichern', ab: E, hilfe: 'werkbank.papierkorb', mitte: true },
   { pfad: 'betrieb', gruppe: 'einstellungen', ab: E, hilfe: 'werkbank.betrieb' },
+  // Grenzen und Warnungen (#1603): was man am Systemzustand einstellt – Schwellen für den Speicherplatz, ab wann ein
+  // Datenbankzugriff lang ist, Preise und Budget der KI. Der Systemzustand zeigt nur noch die Werte; wer ihn sehen darf,
+  // darf auch hier ändern (wie bis #1603 dort).
+  { pfad: 'grenzen', gruppe: 'einstellungen', ab: E, hilfe: 'werkbank.grenzen-warnungen', auchMit: ['systemzustand'] },
   // Region (#726): Land, Bundesland, Zeitzone an einer Stelle.
   { pfad: 'region', gruppe: 'einstellungen', ab: E, hilfe: 'werkbank.region' },
   // Sprachen (#729): erlaubte Sprachen und Sprache der Installation.
@@ -340,6 +344,8 @@ const ABSCHNITT_UMGEZOGEN: Readonly<Record<string, string>> = {
   // #1603: „Daten sichern → Einstellungen“ aufgelöst.
   'daten#papierkorb': '/werkbank/papierkorb#aufbewahrung',
   'daten#benutzer-duerfen': '/werkbank/benutzer#benutzer-duerfen',
+  // #1603: Einstellungen des Systemzustands auf „Grenzen und Warnungen“.
+  'systemzustand#schwellen': '/werkbank/grenzen#schwellen',
 };
 export const abschnittUmleitung = (bereich: string, marke: string): string | null => ABSCHNITT_UMGEZOGEN[`${bereich}#${marke}`] ?? null;
 

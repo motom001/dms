@@ -1209,11 +1209,18 @@ begriffe:
     nicht_verwenden: [Fehlermeldungen]
   - begriff: Systemzustand
     bereich: betrieb
-    beschreibung: Wie es dem Server gerade geht – Speicherplatz mit Warnschwellen, große PDFs verkleinern und die Auslastung von CPU, Arbeitsspeicher und Netzwerk (Werkbank → Wartung und Fehlersuche → Systemzustand). Gemeint ist der Zustand im Betrieb, nicht die Konfiguration.
+    beschreibung: Wie es dem Server gerade geht – Speicherplatz mit Warnschwellen, große PDFs verkleinern und die Auslastung von CPU, Arbeitsspeicher und Netzwerk (Werkbank → Wartung und Fehlersuche → Systemzustand). Gemeint ist der Zustand im Betrieb, nicht die Konfiguration; eingestellt wird unter „Grenzen und Warnungen“.
     einsteiger: erklaeren
     begegnet: admin
     nicht_verwenden: [Systemumgebung]
-    verwandt: [Speicherplatz]
+    verwandt: [Speicherplatz, Grenzen und Warnungen]
+  - begriff: Grenzen und Warnungen
+    bereich: betrieb
+    beschreibung: Die Seite, auf der man einstellt, ab wann Ablago warnt oder bremst – Schwellen für den Speicherplatz, ab wann ein Datenbankzugriff lang ist, Preise und Budget der KI (Werkbank → Einstellungen → Grenzen und Warnungen). Die Werte im Betrieb zeigt der Systemzustand.
+    einsteiger: alltag
+    begegnet: admin
+    nicht_verwenden: [Limits, Schwellwerte]
+    verwandt: [Systemzustand, Speicherplatz]
   - begriff: Speicherplatz
     bereich: betrieb
     beschreibung: Wie voll die Datenordner sind, mit Schwellen für Warnungen (unter Systemzustand).

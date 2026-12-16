@@ -209,6 +209,8 @@ export const HILFE = {
   'werkbank.wartungsmodus': admin('wartungsmodus/', 'Wartungsmodus'),
   'wartungsmodus.sofort': admin('wartungsmodus/', 'Jetzt sofort sperren', 'jetzt-sofort-sperren'),
   'werkbank.speicherplatz': admin('speicherplatz/', 'Systemzustand'),
+  // Grenzen und Warnungen (#1603): Schwellen, lange Datenbankzugriffe, Preise und Budget der KI.
+  'werkbank.grenzen-warnungen': admin('grenzen/', 'Grenzen und Warnungen'),
   'werkbank.auslastung': admin('speicherplatz/', 'Auslastung', 'auslastung'),
   // Externe Dienste und KI-Kosten (#565).
   'werkbank.extern': admin('speicherplatz/', 'Externe Dienste', 'externe-dienste'),

@@ -10,6 +10,7 @@ import { EingangsordnerPanel } from '../Eingangsordner';
 import { WebdavPanel } from '../Webdav';
 import { t } from '../../sprache';
 import { BetriebPanel } from '../Betrieb';
+import { GrenzenPanel } from '../Grenzen';
 import { DatenbankAbschnitte, Md5Hinweis } from '../Datenbank';
 import { ExterneDiensteAbschnitt, KiKostenAbschnitt } from '../ExterneDienste';
 import { TechnikPanel } from '../Technik';
@@ -30,6 +31,19 @@ import { editorSchluessel, type Seiten } from './inhalt';
 /** E-Mail-Versand, Aufgaben, Anbindung, Region, Organisation, Sprachen, Anmeldeschutz, Vollexport. */
 export const einstellungenSeiten = {
   betrieb: ({ z }) => ({ rechts: <BetriebPanel b={z.betrieb} /> }),
+  // Grenzen und Warnungen (#1603): die Einstellungen, die vorher im Systemzustand standen.
+  grenzen: ({ z: { speicherplatz, datenbank, uebersicht, wartungsmodus } }) => ({
+    rechts: (
+      <GrenzenPanel
+        speicherplatz={speicherplatz}
+        datenbank={datenbank}
+        nachAenderung={() => {
+          void uebersicht.laden();
+          void wartungsmodus.laden();
+        }}
+      />
+    ),
+  }),
   aufgaben: ({ id, z: { aufgaben, aufgabenFilter } }) => ({
     liste: <AufgabenListe z={aufgaben} filter={aufgabenFilter} offen={id} />,
     rechts: <AufgabenPanel z={aufgaben} id={id} />,
@@ -125,17 +139,17 @@ export const systemSeiten = {
             <AuslastungAbschnitt z={systemlast} />
           </>
         }
-        unten={(melde) => (
+        unten={
           <>
             <div id="datenbank">
-              <DatenbankAbschnitte z={datenbank} melde={melde} offen={new URLSearchParams(location.search).get('offen') ?? undefined} />
+              <DatenbankAbschnitte z={datenbank} offen={new URLSearchParams(location.search).get('offen') ?? undefined} />
             </div>
-            {/* Externe Dienste und KI-Kosten (#565). */}
+            {/* Externe Dienste und KI-Kosten (#565); Preise und Budget stellt man unter Grenzen und Warnungen ein (#1603). */}
             <ExterneDiensteAbschnitt z={externeDienste} />
-            <KiKostenAbschnitt sichtbar melde={melde} nachAenderung={() => void externeDienste.laden()} />
+            <KiKostenAbschnitt sichtbar />
             <TechnikPanel t={technik} abschnitt />
           </>
-        )}
+        }
       />
     ),
   }),

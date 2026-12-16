@@ -49,6 +49,7 @@ const BEREICHE = [
   'vollexport',
   'papierkorb',
   'betrieb',
+  'grenzen',
   'region',
   'sprachen',
   'organisation',

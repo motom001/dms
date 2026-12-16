@@ -410,5 +410,14 @@
   "betrieb.zugriff.stufe-3-text": "Phones and other computers on the home network can reach Ablago too, via the address of this PC. Sign-in with password.",
   "betrieb.zugriff.vorgabe": "(default)",
   "betrieb.zugriff.speichern": "Change access",
-  "betrieb.zugriff.neustart": "Ablago restarts with the new access – one moment …"
+  "betrieb.zugriff.neustart": "Ablago restarts with the new access – one moment …",
+  "grenzen.ueber": "Workbench · Settings",
+  "grenzen.einleitung": "Set here when Ablago warns or holds back. What is going on right now is shown under {link}.",
+  "grenzen.aendern": "Change under Limits and warnings",
+  "grenzen.schwellen.text": "Ablago measures every minute and before each upload how much space is free. Below the {b} there is a notice and a mail to everyone who manages system health. Below the {b2} uploading is blocked, and after 5 minutes maintenance mode begins.",
+  "grenzen.schwellen.stand": "Warning below {warnung} free, limit below {grenze} free.",
+  "grenzen.datenbank.stand": "Long from {ms} ms, kept for {tage} days.",
+  "grenzen.datenbank.liste": "The list of long accesses is shown under {link}.",
+  "grenzen.ki.text": "Ablago estimates what the AI costs from these prices. The costs per month are shown under {link}.",
+  "grenzen.ki.stand": "Prices and budget:"
 }

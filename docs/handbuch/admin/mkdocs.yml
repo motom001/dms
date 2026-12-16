@@ -136,6 +136,7 @@ nav:
           - Eigene Organisation: organisation.md
           - Anmeldeschutz: anmeldeschutz.md
           - Designs: designs.md
+          - Grenzen und Warnungen: grenzen.md
       - Wartung und Fehlersuche:
           - Systemzustand: speicherplatz.md
           - Protokoll, Datenbank, Technik: fehlersuche.md

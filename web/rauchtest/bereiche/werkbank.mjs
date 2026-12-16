@@ -385,7 +385,18 @@ rauchtest('Werkbank: Mappentypen als Datei exportieren und die Vorschau beim Ein
 
 // Bereiche je Stufe, aufsteigend (shared/src/werkbankansicht.ts, Feld `ab`); jede Stufe enthält die vorige.
 const STUFE_NEU = {
-  einsteiger: ['pakete', 'beispielablage', 'benutzer', 'verschluesselung', 'sicherung', 'papierkorb', 'betrieb', 'region', 'systemzustand'],
+  einsteiger: [
+    'pakete',
+    'beispielablage',
+    'benutzer',
+    'verschluesselung',
+    'sicherung',
+    'papierkorb',
+    'betrieb',
+    'grenzen',
+    'region',
+    'systemzustand',
+  ],
   haushalt: [
     'typen',
     'sichten',
