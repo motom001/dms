@@ -268,8 +268,46 @@
       E(v.handbuch) +
       '">' +
       E(L.weiter) +
-      '</a></div></div>';
+      '</a> <a class="laden" href="/videos/' +
+      E(v.id) +
+      '.mp4" download="ablago-' +
+      E(v.id) +
+      '.mp4">' +
+      E(L.laden) +
+      '</a><p class="melden">' +
+      E(L.melden) +
+      ' <a id="melden-issue" href="#">' +
+      E(L.melden_issue) +
+      '</a> · <a id="melden-mail" href="#">' +
+      E(L.melden_mail) +
+      '</a></p></div></div>';
     var f = $('film');
+    // Die Meldelinks tragen Video, Stelle und Seite schon ein.
+    function melden() {
+      var stelle = zeit(f.currentTime || 0),
+        url = 'https://cdn.ablago.app' + L.home + '#' + v.id,
+        titel = L.betreff.replace('{titel}', v.titel);
+      $('melden-issue').href =
+        'https://github.com/motom001/dms/issues/new?template=fehler-im-video.yml' +
+        '&title=' +
+        encodeURIComponent(titel) +
+        '&video=' +
+        encodeURIComponent(v.titel + ' (' + v.id + ')') +
+        '&stelle=' +
+        encodeURIComponent(stelle) +
+        '&seite=' +
+        encodeURIComponent(url);
+      $('melden-mail').href =
+        // Fest im Code: Wohin Hinweise gehen, wenn jemand nicht über GitHub melden will.
+        'mailto:videoissues@ablago.app?subject=' +
+        encodeURIComponent(titel) +
+        '&body=' +
+        encodeURIComponent(L.mailtext.replace('{titel}', v.titel).replace('{zeit}', stelle).replace('{url}', url));
+    }
+    melden();
+    f.addEventListener('pause', melden);
+    $('melden-issue').addEventListener('mousedown', melden);
+    $('melden-mail').addEventListener('mousedown', melden);
     $('schritte').onclick = function (e) {
       var b = e.target.closest('[data-t]');
       if (b) {
