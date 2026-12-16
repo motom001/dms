@@ -110,3 +110,21 @@ export function ansichtAbschnitte(
     });
   return { meine, zuletzt, gruppen, treffer: null, ausgeblendet: weg.size };
 }
+
+/**
+ * Ansichten der Verwaltung (#2001): Ansichten, die nur Benutzer- und Rollen-Mappen zeigen (Systemtypen `benutzer` und
+ * `rolle`). Ablago legt sie selbst an; in der Ablage stehen sie nur, solange jemand Benutzer verwaltet (Verwaltungsmodus
+ * mit dem Bereich „Benutzer“). Alle anderen sehen dort nur ihre Unterlagen – in der Werkbank bleiben die Ansichten.
+ * Die gerade geöffnete Ansicht bleibt immer stehen, damit ein Link darauf nicht ins Leere führt.
+ */
+export function ohneVerwaltungsAnsichten(
+  sichten: Sicht[],
+  typen: ReadonlyArray<{ id: string; system?: string | null }>,
+  aktiv?: string,
+): Sicht[] {
+  const verwaltung = new Set(typen.filter((t) => t.system === 'benutzer' || t.system === 'rolle').map((t) => t.id));
+  if (!verwaltung.size) return sichten;
+  const nurVerwaltung = (s: Sicht) =>
+    s.id !== aktiv && s.typen.length > 0 && s.typen.every((id) => verwaltung.has(id)) && !kinderVon(sichten, s.id).length;
+  return sichten.some(nurVerwaltung) ? sichten.filter((s) => !nurVerwaltung(s)) : sichten;
+}

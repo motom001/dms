@@ -4,4 +4,4 @@
  * und nicht im Image). Skripte außerhalb dieses Ordners (docs/handbuch/screenshots/) importieren von hier, damit sie
  * dieselbe Installation nutzen.
  */
-export { chromium, devices, webkit } from 'playwright';
+export { chromium, devices, request, webkit } from 'playwright';

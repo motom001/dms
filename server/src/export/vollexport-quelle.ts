@@ -66,6 +66,7 @@ export const EXPORT_TABELLEN: Record<string, string> = {
   sitzungen: t('meldungen.vollexport.nicht-enthalten-anmeldungen'),
   kurzzustand: t('meldungen.vollexport.nicht-enthalten-zustand-zwischen'),
   erkennungen: t('meldungen.vollexport.nicht-enthalten-ergebnis-der'),
+  absender_ziele: t('meldungen.vollexport.nicht-enthalten-absender-ziele'),
   suchwoerter: t('meldungen.vollexport.nicht-enthalten-woerterverzeichnis'),
   suchwoerter_eingang: t('meldungen.vollexport.nicht-enthalten-neue-woerter'),
   fristtermine: t('meldungen.vollexport.nicht-enthalten-fristtermine'),

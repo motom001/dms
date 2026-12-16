@@ -8,6 +8,7 @@ import { useKonto } from '../../konto';
 import { Link } from '../../ort';
 import { t } from '../../sprache';
 import { AnsichtSymbol, Symbol } from '../../Symbol';
+import { useAblageSichten } from '../ablage-sichten';
 import { Knopf, Zahl, ZahlWarte } from '../../bausteine';
 
 /**
@@ -19,6 +20,7 @@ import { Knopf, Zahl, ZahlWarte } from '../../bausteine';
  */
 export function SichtBaum({ aktiv, ohne = [] }: { aktiv?: string; ohne?: string[] }) {
   const d = useDaten();
+  const sichten = useAblageSichten(aktiv);
   const { ich } = useKonto();
   const schluessel = `dms:sichten-zu:${ich.id}`;
   const [zu, setZu] = useState<Set<string>>(() => {
@@ -57,9 +59,9 @@ export function SichtBaum({ aktiv, ohne = [] }: { aktiv?: string; ohne?: string[
 
   const zeilen: Array<{ s: Sicht; tiefe: number; kinder: boolean; offen: boolean }> = [];
   const gehe = (eltern: string | null, tiefe: number) => {
-    for (const s of kinderVon(d.sichten, eltern)) {
+    for (const s of kinderVon(sichten, eltern)) {
       if (ohne.includes(s.id)) continue;
-      const kinder = kinderVon(d.sichten, s.id).length > 0;
+      const kinder = kinderVon(sichten, s.id).length > 0;
       if (!s.typen.length && !kinder) continue;
       const offen = kinder && !zu.has(s.id);
       zeilen.push({ s, tiefe, kinder, offen });
@@ -72,7 +74,7 @@ export function SichtBaum({ aktiv, ohne = [] }: { aktiv?: string; ohne?: string[
     <>
       {zeilen.map(({ s, tiefe, kinder, offen }) => {
         const n = d.zaehler.sichten?.[s.id];
-        const unter = kinder ? mitNachkommen(d.sichten, s.id).length - 1 : 0;
+        const unter = kinder ? mitNachkommen(sichten, s.id).length - 1 : 0;
         return (
           <div key={s.id} className="sichtzeile" style={{ '--tiefe': tiefe } as CSSProperties}>
             {/* Aufklapper (#1212): 28 × 28 px, Lucide-Pfeil dreht sich; ohne Unteransichten bleibt der Platz frei. */}
