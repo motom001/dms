@@ -18,8 +18,8 @@ Every issue carries GitHub's **status** (the field at the top of the issue, #211
 | Draft | an idea that still needs refinement | whoever opens or refines the issue |
 | Backlog | clear what will be built, nobody on it yet | whoever finishes the refinement |
 | Todo | someone has taken it and is planning | whoever takes it |
-| In progress | being built | GitHub, once a draft pull request with `Closes #…` is open |
-| In review | done, waiting for CI or review | GitHub on "Ready for review" |
+| In progress | being built | whoever opens the draft pull request with `Closes #…` (GitHub does not always do it) |
+| In review | done, waiting for CI or review | whoever marks the pull request ready for review |
 | Done / Not planned | finished or dropped | GitHub on merge / the maintainer |
 
 So every pull request is opened **as a draft first**, with `Closes #…` in its description.

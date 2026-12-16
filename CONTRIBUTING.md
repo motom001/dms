@@ -18,8 +18,8 @@ Jedes Issue trägt den **Status** von GitHub (Feld oben am Issue, #2113):
 | Draft | Idee, braucht noch Klärung | wer das Issue anlegt oder klärt |
 | Backlog | geklärt, was gebaut wird, noch niemand dran | wer die Klärung abschließt |
 | Todo | jemand hat es übernommen und plant | wer es übernimmt |
-| In progress | wird gebaut | GitHub, sobald ein Entwurfs-PR mit `Closes #…` offen ist |
-| In review | fertig, wartet auf CI oder Review | GitHub bei „Ready for review“ |
+| In progress | wird gebaut | wer den Entwurfs-PR mit `Closes #…` öffnet (GitHub macht es nicht immer selbst) |
+| In review | fertig, wartet auf CI oder Review | wer den PR auf „Ready for review“ stellt |
 | Done / Not planned | erledigt oder verworfen | GitHub beim Merge / der Maintainer |
 
 Deshalb wird jeder Pull Request **erst als Entwurf** geöffnet, mit `Closes #…` in der Beschreibung.
