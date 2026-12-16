@@ -42,7 +42,7 @@ export function schutzartRouten(k: RoutenKontext): Route[] {
       zugang: 'admin',
       handler: async (a) => {
         ohneVertretung(a);
-        return ok(await konten.passwortEinschalten(ich(a), b(a)));
+        return ok(await konten.passwortEinschalten(ich(a), b(a), a.sitzungsDaten?.id, (m) => L.konto.warn(m)));
       },
     },
     {

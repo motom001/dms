@@ -47,7 +47,6 @@ const AUSNAHMEN: Record<string, { texte: string[]; grund: string }[]> = {
         'WebDAV',
         'OpenID Connect',
         'Nextcloud',
-        'Paperless-ngx',
         'Gmail',
         'Outlook',
       ],

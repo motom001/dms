@@ -9,8 +9,12 @@
 // - `--hintergrund` (Autostart bei der Anmeldung): starten, ohne den Browser zu öffnen.
 // - Abmelden oder Herunterfahren beendet Ablago geordnet.
 // - Ist die Festplatte mit den Daten nicht mit BitLocker verschlüsselt, weist es einmal darauf hin.
+// - `--beenden` (Installer, Deinstallation): ein laufendes Ablago geordnet beenden und warten, bis es fertig ist.
+// - Installiert (#1961) liegt dieselbe Ablago.exe zweimal da: im Installationsordner als Startprogramm, das über
+//   fassungen.ini die Fassung wählt (eine neu installierte erst, wenn Ablago nicht läuft), und in jeder Fassung als
+//   Taskleisten-Programm. Wird eine neue Fassung nicht bereit, geht es auf die vorige zurück.
 //
-// Gebaut mit dem C#-Compiler von .NET Framework 4.8, der zu Windows gehört (deploy/windows/starter/bauen.ps1) –
+// Gebaut mit dem C#-Compiler von .NET Framework 4.8, der zu Windows gehört (deploy/windows/bauen.ps1) –
 // keine weitere Laufzeit nötig.
 using System;
 using System.Diagnostics;
@@ -30,11 +34,23 @@ namespace Ablago
 {
     internal static class Programm
     {
+        internal const string MutexName = Fassungen.MutexName;
+        internal const string BeendenName = @"Local\Ablago-Beenden";
+
+        /// <summary>Nach dem Ende zu starten (Rückfall auf die vorige Fassung, Neustart für ein Update), erst ohne Mutex.</summary>
+        internal static ProcessStartInfo Danach;
+
         [STAThread]
         private static int Main(string[] args)
         {
+            var ich = AppDomain.CurrentDomain.BaseDirectory.TrimEnd('\\');
+            if (Array.IndexOf(args, "--beenden") >= 0) return Beende();
+            // Startprogramm der Installation (#1961): wählt die Fassung und startet deren Ablago.exe.
+            if (File.Exists(Path.Combine(ich, Fassungen.Datei))) return Fassungen.Starte(ich, args);
+
+            int code;
             bool erster;
-            using (var mutex = new Mutex(true, @"Local\Ablago-Starter", out erster))
+            using (var mutex = new Mutex(true, MutexName, out erster))
             {
                 var oeffnen = new EventWaitHandle(false, EventResetMode.AutoReset, @"Local\Ablago-Oeffnen");
                 if (!erster)
@@ -43,15 +59,41 @@ namespace Ablago
                     oeffnen.Set();
                     return 0;
                 }
+                var beenden = new EventWaitHandle(false, EventResetMode.AutoReset, BeendenName);
                 Application.EnableVisualStyles();
                 Application.SetCompatibleTextRenderingDefault(false);
                 var hintergrund = Array.IndexOf(args, "--hintergrund") >= 0;
-                using (var t = new Taskleiste(hintergrund, oeffnen))
+                using (var t = new Taskleiste(hintergrund, oeffnen, beenden, ich))
                 {
                     Application.Run();
-                    return t.Code;
+                    code = t.Code;
                 }
+                mutex.ReleaseMutex();
             }
+            if (Danach != null)
+            {
+                try { Process.Start(Danach); }
+                catch { }
+            }
+            return code;
+        }
+
+        /// <summary>`--beenden` (Installer, Deinstallation): das laufende Ablago geordnet beenden und warten, bis es fertig ist.</summary>
+        private static int Beende()
+        {
+            EventWaitHandle e;
+            if (!EventWaitHandle.TryOpenExisting(BeendenName, out e)) return 0;
+            e.Set();
+            using (var m = new Mutex(false, MutexName))
+            {
+                try
+                {
+                    if (!m.WaitOne(120000)) return 1;
+                    m.ReleaseMutex();
+                }
+                catch (AbandonedMutexException) { }
+            }
+            return 0;
         }
     }
 
@@ -64,13 +106,26 @@ namespace Ablago
         private readonly SynchronizationContext ui;
         private readonly JavaScriptSerializer json = new JavaScriptSerializer();
         private readonly string ordner = AppDomain.CurrentDomain.BaseDirectory;
+        // Installiert (#1961): <Installation>\fassungen\<fassung>\Ablago.exe; sonst (Entwicklung, CI) null.
+        private readonly string installation;
+        private readonly string fassung;
+        private readonly bool hintergrund;
+        private ToolStripMenuItem eintragUpdate;
         private bool beendet;
+        private bool gewollt;
         private bool bereit;
         private string datenOrdner;
         public int Code { get; private set; }
 
-        public Taskleiste(bool hintergrund, EventWaitHandle oeffnen)
+        public Taskleiste(bool hintergrund, EventWaitHandle oeffnen, EventWaitHandle beenden, string ich)
         {
+            this.hintergrund = hintergrund;
+            var eltern = Directory.GetParent(ich);
+            if (eltern != null && eltern.Name == "fassungen" && eltern.Parent != null)
+            {
+                installation = Environment.GetEnvironmentVariable("ABLAGO_PC_INSTALLATION") ?? eltern.Parent.FullName;
+                fassung = Path.GetFileName(ich);
+            }
             ui = new WindowsFormsSynchronizationContext();
             SynchronizationContext.SetSynchronizationContext(ui);
 
@@ -112,6 +167,7 @@ namespace Ablago
                 EnableRaisingEvents = true,
             };
             if (hintergrund) starter.StartInfo.EnvironmentVariables["ABLAGO_PC_NICHT_OEFFNEN"] = "1";
+            if (installation != null) starter.StartInfo.EnvironmentVariables["ABLAGO_PC_INSTALLATION"] = installation;
             starter.OutputDataReceived += (s, e) => { if (e.Data != null) ui.Post(_ => Nachricht(e.Data), null); };
             starter.ErrorDataReceived += (s, e) => { if (e.Data != null) Protokoll(e.Data); };
             starter.Exited += (s, e) => ui.Post(_ => StarterEnde(), null);
@@ -127,11 +183,17 @@ namespace Ablago
                 Fehler("Ablago ließ sich nicht starten: " + x.Message);
             }
 
-            // Zweiter Start: Ablago öffnen.
+            // Zweiter Start: Ablago öffnen. „Ablago.exe --beenden“ (Installer, Deinstallation): geordnet beenden.
             new Thread(() =>
             {
+                var warte = new WaitHandle[] { oeffnen, beenden };
                 while (!beendet)
-                    if (oeffnen.WaitOne(1000) && !beendet) ui.Post(_ => Befehl("oeffnen"), null);
+                {
+                    var w = WaitHandle.WaitAny(warte, 1000);
+                    if (beendet) break;
+                    if (w == 0) ui.Post(_ => Befehl("oeffnen"), null);
+                    else if (w == 1) ui.Post(_ => Beenden(), null);
+                }
             }) { IsBackground = true }.Start();
         }
 
@@ -161,7 +223,14 @@ namespace Ablago
                     eintragSichern.Enabled = true;
                     symbol.Text = "Ablago";
                     datenOrdner = Wert(n, "daten");
+                    FassungBewaehrt();
                     BitLockerHinweis();
+                    break;
+                case "update-bereit":
+                    UpdateBereit(Wert(n, "version"));
+                    break;
+                case "protokoll":
+                    Protokoll(Wert(n, "text"));
                     break;
                 case "oeffnen":
                     try { Process.Start(new ProcessStartInfo(Wert(n, "adresse")) { UseShellExecute = true }); }
@@ -175,6 +244,8 @@ namespace Ablago
                     break;
                 case "beendet":
                     beendet = true;
+                    // Endet der Starter vor „bereit“, ohne dass jemand beenden wollte: Rückfall auf die vorige Fassung.
+                    if (!bereit && !gewollt) Rueckfall();
                     Schliessen(0);
                     break;
             }
@@ -200,6 +271,7 @@ namespace Ablago
         private void Beenden()
         {
             if (beendet) return;
+            gewollt = true;
             symbol.Text = "Ablago – wird beendet …";
             Befehl("beenden");
             // Spätestens nach 30 Sekunden: Der Starter beendet Ablago und PostgreSQL selbst schneller.
@@ -213,8 +285,68 @@ namespace Ablago
             if (beendet) return;
             beendet = true;
             var code = starter.ExitCode;
+            if (!bereit && !gewollt && Rueckfall()) { Schliessen(0); return; }
             if (code != 0) Fehler("Ablago wurde beendet (Code " + code + ").");
             Schliessen(code);
+        }
+
+        // Updates (#1961) -------------------------------------------------------------------------------------------
+
+        /// <summary>Die Fassung wurde bereit: als bewährt eintragen, Hinweis nach einem Rückfall, ältere Fassungen löschen.</summary>
+        private void FassungBewaehrt()
+        {
+            if (installation == null) return;
+            try
+            {
+                var f = Fassungen.Lies(installation);
+                f.Bewaehrt(fassung);
+                var von = Environment.GetEnvironmentVariable("ABLAGO_PC_RUECKFALL");
+                if (!string.IsNullOrEmpty(von))
+                    symbol.ShowBalloonTip(20000, "Update nicht gestartet",
+                        "Ablago " + von + " ließ sich nicht starten. Ablago läuft weiter mit Version " + fassung + ", deine Daten sind auf dem Stand vor dem Update.",
+                        ToolTipIcon.Warning);
+                if (f.Da(f["naechste"]) && f["naechste"] != fassung) UpdateBereit(f["naechste"]);
+            }
+            catch (Exception x) { Protokoll("Fassungen: " + x.Message); }
+        }
+
+        /// <summary>
+        /// Die neue Fassung wurde nicht bereit: zurück auf die vorige (die Datenbank stellt deren Starter wieder her) und sie
+        /// gleich starten. Gilt nur für eine Fassung, die noch nie bereit war.
+        /// </summary>
+        private bool Rueckfall()
+        {
+            if (installation == null) return false;
+            try
+            {
+                var f = Fassungen.Lies(installation);
+                var vorige = f.Rueckfall(fassung);
+                if (vorige == null) return false;
+                Protokoll("Fassung " + fassung + " wurde nicht bereit – zurück auf " + vorige);
+                Programm.Danach = f.StartInfo(vorige, hintergrund ? new[] { "--hintergrund" } : new string[0], fassung);
+                return true;
+            }
+            catch (Exception x)
+            {
+                Protokoll("Rückfall: " + x.Message);
+                return false;
+            }
+        }
+
+        private void UpdateBereit(string version)
+        {
+            if (installation == null || string.IsNullOrEmpty(version) || eintragUpdate != null) return;
+            eintragUpdate = new ToolStripMenuItem("Neu starten mit Version " + version, null, (s, e) => NeuStarten());
+            symbol.ContextMenuStrip.Items.Insert(2, eintragUpdate);
+            symbol.ShowBalloonTip(15000, "Update bereit",
+                "Ablago " + version + " ist installiert und gilt ab dem nächsten Start. Zum Umschalten jetzt: Rechtsklick auf das Symbol › „Neu starten“.",
+                ToolTipIcon.Info);
+        }
+
+        private void NeuStarten()
+        {
+            Programm.Danach = new ProcessStartInfo(Path.Combine(installation, "Ablago.exe")) { UseShellExecute = false, WorkingDirectory = installation };
+            Beenden();
         }
 
         private void Schliessen(int code)

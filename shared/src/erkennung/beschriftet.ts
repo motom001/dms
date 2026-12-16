@@ -315,12 +315,55 @@ export function liesZahlAmAnfang(rest: string, feldWorte: string): Gelesen<numbe
 }
 
 /** Nummer direkt am Anfang („R-2026-1120“, „4711“): mit mindestens einer Ziffer, 3 bis 40 Zeichen, kein Datum. */
-export function liesNummerAmAnfang(rest: string): Gelesen<string> {
+function liesNummerAmAnfang(rest: string): Gelesen<string> {
   const m = /^[A-Za-z0-9](?:[A-Za-z0-9/.-]*[A-Za-z0-9])?(?![\p{L}\p{N}])/u.exec(rest);
   if (!m || !/\d/.test(m[0]) || m[0].length < 3 || m[0].length > 40) return null;
   if (alleDaten(m[0])[0]?.i === 0) return null;
   return { wert: m[0], laenge: m[0].length };
 }
+
+/** Teil einer Kennung mit Leerzeichen (#2010): nur Großbuchstaben, Ziffern, „/“, „.“ und „-“ – „AF-MW“, „714“, „W“. */
+const KENNUNG_TEIL = /^[A-ZÄÖÜ0-9](?:[A-ZÄÖÜ0-9/.-]*[A-ZÄÖÜ0-9])?(?=[ \t]|$)/u;
+/** Höchstens so viele Teile hat eine Kennung mit Leerzeichen („99 220481 W 999“). */
+const KENNUNG_TEILE_MAX = 5;
+
+/**
+ * Kennung direkt am Anfang, auch mit einzelnen Leerzeichen (#2010): „AF-MW 714“ (Kennzeichen), „G 214/2010“
+ * (Registernummer), „99 220481 W 999“ (Versicherungsnummer). Weitere Teile nur aus Großbuchstaben und Ziffern, mit Ziffer
+ * oder höchstens zwei Buchstaben – ein Wort wie „vom“, „Blatt“ oder „EUR“ und ein Datum beenden sie. `passt` prüft eine Lesart (Muster und Länge des Felds); die längste passende
+ * gewinnt, sonst die Nummer ohne Leerzeichen wie bisher.
+ */
+export function liesKennungAmAnfang(rest: string, passt: (wert: string) => boolean = () => true): Gelesen<string> {
+  const roh = liesNummerAmAnfang(rest);
+  const einfach = roh && roh !== 'passtNicht' ? roh : null;
+  const teile = kennungTeile(rest);
+  for (let n = teile.length; n >= 2; n--) {
+    const wert = teile.slice(0, n).join(' ');
+    if (kennungMitLeerzeichen(wert, teile[n - 1]) && (!einfach || wert.length > einfach.wert.length) && passt(wert))
+      return { wert, laenge: wert.length };
+  }
+  return einfach && !passt(einfach.wert) ? 'passtNicht' : einfach;
+}
+
+/** Teile einer Kennung, durch je ein Leerzeichen getrennt (#2010); weitere Teile mit Ziffer oder ein, zwei Buchstaben. */
+function kennungTeile(rest: string): string[] {
+  const teile: string[] = [];
+  let pos = 0;
+  while (teile.length < KENNUNG_TEILE_MAX) {
+    const m = KENNUNG_TEIL.exec(rest.slice(pos));
+    // Kein Wort wie „VOM“ oder „EUR“, kein Datum.
+    if (!m || (teile.length && !weitererTeil(m[0]))) break;
+    teile.push(m[0]);
+    pos += m[0].length;
+    if (!/^[ \t](?![ \t])/.test(rest.slice(pos))) break;
+    pos += 1;
+  }
+  return teile;
+}
+
+const weitererTeil = (teil: string) => (/\d/.test(teil) || teil.length <= 2) && alleDaten(teil)[0]?.i !== 0;
+/** Mit Ziffer am Ende (kein angehängtes Wort), höchstens 40 Zeichen, kein Datum am Anfang. */
+const kennungMitLeerzeichen = (wert: string, letzter: string) => /\d/.test(letzter) && wert.length <= 40 && alleDaten(wert)[0]?.i !== 0;
 
 /** Wörter eines Felds für den Vergleich mit einer Einheit: Bezeichnungen, Kennung und Erkennungswörter, klein. */
 export function feldWorteFuerEinheit(f: Pick<Feld, 'key' | 'label' | 'beschriftungen'> & { erkennung?: Feld['erkennung'] }): string {

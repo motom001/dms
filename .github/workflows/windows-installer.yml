@@ -1,0 +1,242 @@
+name: Windows-Installer
+
+# Windows-Installer (#1961): Ablago-Setup-<Version>.exe mit Inno Setup bauen (deploy/windows/bauen.ps1) und auf
+# windows-latest prüfen (deploy/windows/installer-probe.ps1): still installieren, Rauchtest der installierten Fassung,
+# Update von der Vorversion über den eingebauten Updater – die Vorversion bringt PostgreSQL 17 mit, so läuft dabei auch
+# pg_upgrade –, Rückfall bei einer Fassung, die nicht startet, Deinstallation mit und ohne Daten.
+# Aus derselben Fassung Ablago-Server-Setup-<Version>.exe (#1962), geprüft auf windows-latest (Windows Server) mit
+# deploy/windows/server-probe.ps1: Dienst unter NT SERVICE\Ablago, HTTPS, Firewall, Rauchtest im Browser über HTTPS,
+# Update mit pg_upgrade unter dem Dienstkonto, Neustart des Dienstes, eigene Datenbank, Deinstallation.
+#  - Pull Requests, die Installer, Starter oder Updater berühren, und jeder Push auf main,
+#  - von Hand (Actions → „Windows-Installer“ → Run workflow),
+#  - aus „Prüfen und Image bauen“ bei einem neuen Release (workflow_call mit tag): Dann wird der geprüfte Installer
+#    über die SignPath Foundation signiert (sobald eingerichtet) und hängt mit Prüfsumme am Release. Der Updater in
+#    Ablago nimmt ihn, sobald das Release „Latest“ (stabil) ist.
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - deploy/windows/**
+      - server/src/pc/**
+      - .github/werkzeuge/windows-werkzeuge.ps1
+      - .github/workflows/windows-installer.yml
+      - package.json
+      - package-lock.json
+      - server/package.json
+  push:
+    branches: [main]
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      tag:
+        description: Tag des Releases, z. B. v0.354.0 – der geprüfte Installer kommt an dieses Release
+        required: true
+        type: string
+
+concurrency:
+  group: windows-installer-${{ github.event_name == 'pull_request' && github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  installer:
+    name: installer (Windows)
+    runs-on: windows-latest
+    # Bau, zwei Installer, Probe mit Update, pg_upgrade und Rückfall: gewöhnlich 25–35 Minuten.
+    timeout-minutes: 70
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      WERKZEUGE: C:\ablago-werkzeuge
+      AUSGABE: ${{ github.workspace }}\installer
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.tag || github.sha }}
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: package.json
+      - run: npm ci --no-audit --no-fund
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            C:\ablago-werkzeuge
+            C:\ablago-werkzeuge-17
+          key: windows-installer-werkzeuge-v1-${{ hashFiles('.github/werkzeuge/windows-werkzeuge.ps1') }}
+      - name: PostgreSQL 18 (und 17 für die Vorversion), poppler und qpdf
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          .github/werkzeuge/windows-werkzeuge.ps1 -Ziel $env:WERKZEUGE
+          .github/werkzeuge/windows-werkzeuge.ps1 -Ziel C:\ablago-werkzeuge-17 -PgHaupt 17 -NurPostgres
+      - name: Ablago bauen
+        run: npm run build
+      - name: Version
+        id: version
+        env:
+          TAG: ${{ inputs.tag }}
+        run: |
+          $v = if ($env:TAG) { $env:TAG.TrimStart('v') } else { (Get-Content package.json -Raw | ConvertFrom-Json).version }
+          "version=$v" >> $env:GITHUB_OUTPUT
+      # Erst die Vorversion (mit PostgreSQL 17), dann aus derselben Fassung die eigentliche (PostgreSQL 18).
+      - name: Installer bauen (Vorversion und diese Version, je PC und Server)
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          deploy/windows/bauen.ps1 -Ausgabe $env:AUSGABE -Version "$env:VERSION-vorher" -Werkzeuge $env:WERKZEUGE -PgOrdner C:\ablago-werkzeuge-17\pgsql -Server
+          deploy/windows/bauen.ps1 -Ausgabe $env:AUSGABE -Version $env:VERSION -Werkzeuge $env:WERKZEUGE -Stufe "$env:AUSGABE\stufe" -Server
+      - name: Installieren, Update, Rückfall, Deinstallieren
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: deploy/windows/installer-probe.ps1 -Ordner $env:AUSGABE -Vorher "$env:VERSION-vorher" -Neu $env:VERSION
+      - name: Protokolle
+        if: failure()
+        run: |
+          $p = Join-Path $env:LOCALAPPDATA 'Ablago'
+          foreach ($d in 'protokolle\starter.log', 'protokolle\ablago.log', 'postgres\postgres.log') {
+            $f = Join-Path $p $d
+            if (Test-Path $f) { Write-Host "::group::$d"; Get-Content $f -Tail 150; Write-Host '::endgroup::' }
+          }
+          Get-ChildItem (Join-Path $p 'updates') -Filter *.log -ErrorAction SilentlyContinue | ForEach-Object { Write-Host "::group::$($_.Name)"; Get-Content $_.FullName -Tail 60; Write-Host '::endgroup::' }
+          Get-ChildItem $env:RUNNER_TEMP -Filter 'installer-*.log' | ForEach-Object { Write-Host "::group::$($_.Name)"; Get-Content $_.FullName -Tail 60; Write-Host '::endgroup::' }
+          $pgu = Join-Path $p 'postgres\daten-neu\pg_upgrade_output.d'
+          if (Test-Path $pgu) { Get-ChildItem $pgu -Recurse -Filter *.log | ForEach-Object { Write-Host "::group::$($_.Name)"; Get-Content $_.FullName -Tail 60; Write-Host '::endgroup::' } }
+      - name: Installer aufheben
+        id: unsigniert
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ablago-setup-unsigniert
+          path: |
+            installer/Ablago-Setup-${{ steps.version.outputs.version }}.exe
+            installer/Ablago-Server-Setup-${{ steps.version.outputs.version }}.exe
+          retention-days: 7
+      - name: Server-Installer für die Probe aufheben
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ablago-server-probe
+          path: installer/Ablago-Server-Setup-*.exe
+          retention-days: 3
+
+  server:
+    name: server (Windows)
+    needs: installer
+    runs-on: windows-latest
+    # Zwei Installationen mit Einrichtung im Browser, Update mit pg_upgrade: gewöhnlich 15–20 Minuten.
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      AUSGABE: ${{ github.workspace }}\installer
+      VERSION: ${{ needs.installer.outputs.version }}
+    steps:
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.tag || github.sha }}
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: package.json
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: ablago-server-probe
+          path: installer
+      # Die Rauchtests brauchen axe-core aus den Abhängigkeiten des Repositorys (web/rauchtest/muster.mjs).
+      - run: npm ci --no-audit --no-fund
+      # Playwright mit fester Version aus web/rauchtest (#1272), nur Chromium – wie die übrigen Rauchtests.
+      - name: Playwright installieren
+        working-directory: web/rauchtest
+        run: |
+          npm ci --no-audit --no-fund
+          npx playwright install chromium
+      # Eigene Datenbank: das PostgreSQL des Runners (Dienst aus, Benutzer postgres, Passwort root).
+      - name: PostgreSQL des Runners für die eigene Datenbank
+        run: |
+          $d = Get-Service -Name 'postgresql*' | Select-Object -First 1
+          Set-Service -Name $d.Name -StartupType Manual
+          Start-Service -Name $d.Name
+          $env:PGPASSWORD = 'root'
+          & (Join-Path $env:PGBIN 'createdb.exe') -h localhost -U postgres ablago_server
+          if ($LASTEXITCODE) { throw 'createdb' }
+      - name: Server installieren, Update, Dienst, eigene Datenbank, Deinstallieren
+        run: deploy/windows/server-probe.ps1 -Ordner $env:AUSGABE -Vorher "$env:VERSION-vorher" -Neu $env:VERSION -Datenbank 'postgres://postgres:root@localhost:5432/ablago_server'
+      - name: Protokolle
+        if: failure()
+        run: |
+          # Die Dateien gehören dem Dienstkonto: im Sicherungsmodus (robocopy /B) kopieren, dann lesen.
+          $p = Join-Path $env:RUNNER_TEMP 'ablago-daten'
+          robocopy (Join-Path $env:ProgramData 'Ablago') $p *.log *.json /S /B /R:0 /W:0 /XD ablago /NFL /NDL /NJH /NJS | Out-Null
+          icacls (Join-Path $env:ProgramData 'Ablago\protokolle\dienst.log')
+          foreach ($d in 'protokolle\dienst.log', 'tls\tls-zertifikat.log', 'protokolle\starter.log', 'protokolle\ablago.log', 'postgres\postgres.log') {
+            $f = Join-Path $p $d
+            if (Test-Path $f) { Write-Host "::group::$d"; Get-Content $f -Tail 150 -ErrorAction Continue; Write-Host '::endgroup::' }
+          }
+          Get-ChildItem (Join-Path $p 'updates') -Filter *.log -ErrorAction SilentlyContinue | ForEach-Object { Write-Host "::group::$($_.Name)"; Get-Content $_.FullName -Tail 60; Write-Host '::endgroup::' }
+          Get-ChildItem (Join-Path $p 'postgres') -Recurse -Filter *.log -ErrorAction SilentlyContinue | Where-Object { $_.FullName -like '*pg_upgrade*' } | ForEach-Object { Write-Host "::group::$($_.Name)"; Get-Content $_.FullName -Tail 60; Write-Host '::endgroup::' }
+          Get-ChildItem $env:RUNNER_TEMP -Filter 'server-installer-*.log' | ForEach-Object { Write-Host "::group::$($_.Name)"; Get-Content $_.FullName -Tail 80; Write-Host '::endgroup::' }
+          try { Get-WinEvent -FilterHashtable @{ LogName = 'Application'; ProviderName = 'Ablago' } -MaxEvents 20 -ErrorAction Stop | Format-List TimeCreated, LevelDisplayName, Message } catch { Write-Host "Ereignisanzeige: $($_.Exception.Message)" }
+          exit 0
+      - name: Fehlerbilder des Rauchtests
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: server-rauchtest-fehler
+          path: ${{ runner.temp }}\server-rauchtest-fehler
+          if-no-files-found: ignore
+          retention-days: 7
+
+  # Signieren und veröffentlichen nur bei einem Release. Signiert wird über die SignPath Foundation, sobald das Projekt
+  # dort aufgenommen ist: Variablen SIGNPATH_ORGANIZATION_ID (und optional SIGNPATH_PROJECT, SIGNPATH_POLICY) und das
+  # Geheimnis SIGNPATH_API_TOKEN. Bis dahin hängt der Installer unsigniert am Release (Windows zeigt dann SmartScreen).
+# Das Artefakt enthält beide Setups (PC und Server); die Artefakt-Konfiguration bei SignPath signiert jede .exe darin.
+  veroeffentlichen:
+    needs: [installer, server]
+    if: inputs.tag != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      actions: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      VERSION: ${{ needs.installer.outputs.version }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: ablago-setup-unsigniert
+          path: unsigniert
+      - name: Artefakt-ID des unsignierten Installers
+        id: artefakt
+        if: vars.SIGNPATH_ORGANIZATION_ID != ''
+        run: |
+          id=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" --jq '.artifacts[] | select(.name == "ablago-setup-unsigniert") | .id')
+          echo "id=$id" >> "$GITHUB_OUTPUT"
+      - name: Signieren (SignPath Foundation)
+        if: vars.SIGNPATH_ORGANIZATION_ID != ''
+        uses: signpath/github-action-submit-signing-request@v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT || 'ablago' }}
+          signing-policy-slug: ${{ vars.SIGNPATH_POLICY || 'release-signing' }}
+          github-artifact-id: ${{ steps.artefakt.outputs.id }}
+          wait-for-completion: true
+          output-artifact-directory: signiert
+      - name: An das Release hängen
+        env:
+          TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          for datei in "Ablago-Setup-$VERSION.exe" "Ablago-Server-Setup-$VERSION.exe"; do
+            if [ -f "signiert/$datei" ]; then cp "signiert/$datei" "$datei"; else cp "unsigniert/$datei" "$datei"; fi
+            sha256sum "$datei" > "$datei.sha256"
+            gh release upload "$TAG" --clobber --repo "$GITHUB_REPOSITORY" "$datei" "$datei.sha256"
+            echo "Am Release $TAG: $datei ($( [ -f "signiert/$datei" ] && echo signiert || echo unsigniert ))" >> "$GITHUB_STEP_SUMMARY"
+          done

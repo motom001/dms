@@ -3,7 +3,9 @@
 #   pwsh .github/werkzeuge/windows-werkzeuge.ps1 -Ziel C:\ablago-werkzeuge
 param(
   [Parameter(Mandatory = $true)][string]$Ziel,
-  [int]$PgHaupt = 18
+  [int]$PgHaupt = 18,
+  # Nur PostgreSQL (z. B. eine ältere Hauptversion für die Probe von pg_upgrade im Installer, #1961).
+  [switch]$NurPostgres
 )
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
@@ -48,36 +50,40 @@ if (-not (Test-Path (Join-Path $pg 'bin\pg_ctl.exe'))) {
 }
 $pfade += Join-Path $pg 'bin'
 
-# poppler (pdftoppm, pdftotext …): Windows-Bau aus conda-forge.
-$pop = Join-Path $Ziel 'poppler'
-if (-not (Get-ChildItem -Path $pop -Recurse -Filter pdftotext.exe -ErrorAction SilentlyContinue)) {
-  $r = GitHubRelease 'oschwartz10612/poppler-windows'
-  $a = $r.assets | Where-Object { $_.name -like '*.zip' } | Select-Object -First 1
-  Write-Host "poppler: $($a.browser_download_url)"
-  $zip = Join-Path $Ziel 'poppler.zip'
-  Lade $a.browser_download_url $zip
-  Entpacke $zip $pop
-  Remove-Item $zip
-}
-$pfade += (Get-ChildItem -Path $pop -Recurse -Filter pdftotext.exe | Select-Object -First 1).DirectoryName
+if (-not $NurPostgres) {
+  # poppler (pdftoppm, pdftotext …): Windows-Bau aus conda-forge.
+  $pop = Join-Path $Ziel 'poppler'
+  if (-not (Get-ChildItem -Path $pop -Recurse -Filter pdftotext.exe -ErrorAction SilentlyContinue)) {
+    $r = GitHubRelease 'oschwartz10612/poppler-windows'
+    $a = $r.assets | Where-Object { $_.name -like '*.zip' } | Select-Object -First 1
+    Write-Host "poppler: $($a.browser_download_url)"
+    $zip = Join-Path $Ziel 'poppler.zip'
+    Lade $a.browser_download_url $zip
+    Entpacke $zip $pop
+    Remove-Item $zip
+  }
+  $pfade += (Get-ChildItem -Path $pop -Recurse -Filter pdftotext.exe | Select-Object -First 1).DirectoryName
 
-# qpdf: offizieller Windows-Bau (MSVC, 64 Bit).
-$q = Join-Path $Ziel 'qpdf'
-if (-not (Get-ChildItem -Path $q -Recurse -Filter qpdf.exe -ErrorAction SilentlyContinue)) {
-  $r = GitHubRelease 'qpdf/qpdf'
-  $a = $r.assets | Where-Object { $_.name -like '*msvc64.zip' } | Select-Object -First 1
-  Write-Host "qpdf: $($a.browser_download_url)"
-  $zip = Join-Path $Ziel 'qpdf.zip'
-  Lade $a.browser_download_url $zip
-  Entpacke $zip $q
-  Remove-Item $zip
+  # qpdf: offizieller Windows-Bau (MSVC, 64 Bit).
+  $q = Join-Path $Ziel 'qpdf'
+  if (-not (Get-ChildItem -Path $q -Recurse -Filter qpdf.exe -ErrorAction SilentlyContinue)) {
+    $r = GitHubRelease 'qpdf/qpdf'
+    $a = $r.assets | Where-Object { $_.name -like '*msvc64.zip' } | Select-Object -First 1
+    Write-Host "qpdf: $($a.browser_download_url)"
+    $zip = Join-Path $Ziel 'qpdf.zip'
+    Lade $a.browser_download_url $zip
+    Entpacke $zip $q
+    Remove-Item $zip
+  }
+  $pfade += (Get-ChildItem -Path $q -Recurse -Filter qpdf.exe | Select-Object -First 1).DirectoryName
 }
-$pfade += (Get-ChildItem -Path $q -Recurse -Filter qpdf.exe | Select-Object -First 1).DirectoryName
 
+& (Join-Path $pg 'bin\postgres.exe') --version
+# Nur PostgreSQL: nicht in den Suchpfad (es soll das mitgelieferte nicht verdecken).
+if ($NurPostgres) { exit 0 }
 foreach ($p in $pfade) {
   if ($env:GITHUB_PATH) { Add-Content -Path $env:GITHUB_PATH -Value $p }
   $env:PATH = "$p;$env:PATH"
 }
-& (Join-Path $pg 'bin\postgres.exe') --version
 & pdftotext -v 2>&1 | Select-Object -First 1
 & qpdf --version | Select-Object -First 1

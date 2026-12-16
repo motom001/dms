@@ -146,8 +146,9 @@ describe('Gelerntes im Kern (#1681)', () => {
     const f = await x.d.erkennung.fuerTyp(x.abschlag.id, { dokumente: [zweite.dok] }, x.A);
     assert.equal(f.vorschlaege.vk?.wert, '8800-456');
     assert.match(String(f.vorschlaege.vk?.hinweis), /gelernt aus einer Korrektur vom .*Vertragskonto:/);
-    // Nur Kennwort, kein Wert aus dem Dokument im Gelernten.
-    assert.doesNotMatch(JSON.stringify(await x.d.erkennung.gelerntes.alle()), /8800/);
+    // Nur Kennwort, kein Wert aus dem Dokument im Gelernten. Die ganzen Werte, denn „8800“ allein steckt auch mal
+    // in einer zufälligen UUID.
+    assert.doesNotMatch(JSON.stringify(await x.d.erkennung.gelerntes.alle()), /8800-(123|456)/);
   });
 
   it('verlernt von selbst nach zwei Ablehnungen in Folge; Übersicht, Löschen und „Alles vergessen“', async () => {

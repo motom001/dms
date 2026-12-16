@@ -98,6 +98,39 @@ static unsigned long long zahl(const wchar_t *s) {
   return wcstoull(s, NULL, 10);
 }
 
+/*
+ * Als Windows-Dienst (#1962) läuft Ablago in einer eigenen, nicht interaktiven Fensterstation. Anders als WinSta0 lässt
+ * sie keine AppContainer zu – das Werkzeug scheitert dann schon beim Laden (STATUS_DLL_INIT_FAILED). Darum dem
+ * AppContainer Zugriff auf Fensterstation und Desktop dieses Prozesses geben; in WinSta0 ist das nicht nötig.
+ */
+static void erlaube_fenster(PSID sid) {
+  HWINSTA ws = GetProcessWindowStation();
+  wchar_t name[256] = L"";
+  if (!ws || !GetUserObjectInformationW(ws, UOI_NAME, name, sizeof name, NULL) || !_wcsicmp(name, L"WinSta0")) return;
+  HANDLE ziele[2] = {ws, GetThreadDesktop(GetCurrentThreadId())};
+  DWORD rechte[2] = {WINSTA_ACCESSGLOBALATOMS | WINSTA_ENUMDESKTOPS | WINSTA_READATTRIBUTES | READ_CONTROL,
+                     DESKTOP_READOBJECTS | DESKTOP_CREATEWINDOW | DESKTOP_CREATEMENU | DESKTOP_HOOKCONTROL |
+                         DESKTOP_ENUMERATE | DESKTOP_WRITEOBJECTS | READ_CONTROL};
+  for (int i = 0; i < 2; i++) {
+    PACL alt = NULL, neu = NULL;
+    PSECURITY_DESCRIPTOR sd = NULL;
+    if (!ziele[i] || GetSecurityInfo(ziele[i], SE_WINDOW_OBJECT, DACL_SECURITY_INFORMATION, NULL, NULL, &alt, NULL, &sd))
+      continue;
+    EXPLICIT_ACCESSW ea;
+    ZeroMemory(&ea, sizeof ea);
+    ea.grfAccessPermissions = rechte[i];
+    ea.grfAccessMode = GRANT_ACCESS;
+    ea.Trustee.TrusteeForm = TRUSTEE_IS_SID;
+    ea.Trustee.TrusteeType = TRUSTEE_IS_WELL_KNOWN_GROUP;
+    ea.Trustee.ptstrName = (LPWSTR)sid;
+    DWORD e = SetEntriesInAclW(1, &ea, alt, &neu);
+    if (e == ERROR_SUCCESS) e = SetSecurityInfo(ziele[i], SE_WINDOW_OBJECT, DACL_SECURITY_INFORMATION, NULL, NULL, neu, NULL);
+    if (e != ERROR_SUCCESS) fwprintf(stderr, L"werkzeug-grenzen: %ls für den AppContainer nicht freigegeben (%lu)\n", i ? L"Desktop" : name, e);
+    if (neu) LocalFree(neu);
+    if (sd) LocalFree(sd);
+  }
+}
+
 /* Startet args[0] (voller Pfad) im Job-Objekt und im AppContainer, wartet und gibt den Code des Programms zurück. */
 static int starte(int n, wchar_t **args, unsigned long long kb, unsigned long long cpu_s) {
   HANDLE job = CreateJobObjectW(NULL, NULL);
@@ -133,6 +166,7 @@ static int starte(int n, wchar_t **args, unsigned long long kb, unsigned long lo
     fwprintf(stderr, L"werkzeug-grenzen: AppContainer nicht angelegt – Werkzeug startet nicht ohne Netzsperre\n");
     return 126;
   }
+  erlaube_fenster(sid);
   SECURITY_CAPABILITIES sc;
   ZeroMemory(&sc, sizeof sc);
   sc.AppContainerSid = sid;
@@ -175,6 +209,8 @@ static int starte(int n, wchar_t **args, unsigned long long kb, unsigned long lo
   WaitForSingleObject(pi.hProcess, INFINITE);
   DWORD code = 1;
   GetExitCodeProcess(pi.hProcess, &code);
+  // Abgestürzt oder nicht geladen (NTSTATUS wie 0xC0000142): sonst stünde nichts im Protokoll.
+  if (code >= 0xC0000000UL) fwprintf(stderr, L"werkzeug-grenzen: %ls endete mit 0x%08lX\n", args[0], code);
   CloseHandle(pi.hProcess);
   DeleteProcThreadAttributeList(attr);
   FreeSid(sid);

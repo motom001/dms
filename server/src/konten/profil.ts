@@ -106,6 +106,11 @@ export abstract class KontenProfil extends KontenSitzungen {
     await this.benachrichtige(ich.email, mailtexte.neuerZugang(ich.name, ich.email, was, werte), (m) => log.warn(m));
   }
 
+  protected async nachNeuemPasswort(ich: Benutzer, aktuelleSitzung: string | undefined, mailLog: (m: string) => void) {
+    await this.beendeAndereSitzungen(ich.id, aktuelleSitzung);
+    await this.benachrichtige(ich.email, mailtexte.passwortGeaendert(ich.name, ich.email), mailLog);
+  }
+
   /** Neues Passwort; beendet alle Sitzungen und gibt eine frische zurück. */
   async aenderePasswort(
     ich: Benutzer,

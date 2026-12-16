@@ -122,7 +122,7 @@ export interface Pruefstand {
     noetigePakete(s: Satz): string[];
   };
   wertung: {
-    gleich(a: unknown, b: unknown): boolean;
+    gleich(a: unknown, b: unknown, o?: { monat?: boolean }): boolean;
     auswerten(e: Ergebnis[]): Auswertung;
     bewerte(e: Ergebnis): Record<string, unknown>;
     anteil(k: Kennzahl): number | null;
