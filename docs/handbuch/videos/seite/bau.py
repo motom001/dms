@@ -1,12 +1,14 @@
 """Baut die Videoseite für cdn.ablago.app (#2028): Deutsch unter /, Englisch unter /en/.
 
-    python3 bau.py <zielordner> [version]
+    python3 bau.py <zielordner> [version] [alte-zeiten.json]
 
 Mit version (z. B. 0.355.0, die gerade erschienene) gibt es den Bereich „Neu in …“ für Videos mit dieser „seit“.
 
 Texte aus ../videos.json, Dauer und Zeiten der Schritte aus <zielordner>/zeiten.json (nachbearbeiten.py).
 Schreibt <zielordner>/seite/index.html und en/index.html; die Videos liegen schon in <zielordner>/seite/videos/.
-Videos ohne Aufnahme fehlen auf der Seite.
+Ist eine Aufnahme gescheitert, bleibt ihr altes Video auf dem Webspace liegen: Mit alte-zeiten.json (die zeiten.json der
+bisherigen Seite) steht es weiter auf der Seite. Videos ganz ohne Aufnahme fehlen. Die zusammengeführten Zeiten
+landen als seite/zeiten.json neben der Seite, für den nächsten Lauf.
 """
 import json, os, shutil, sys, html
 HIER = os.path.dirname(os.path.abspath(__file__))
@@ -14,6 +16,16 @@ WURZEL = sys.argv[1] if len(sys.argv) > 1 else 'ausgabe'
 ZIEL = os.path.join(WURZEL, 'seite')
 VERSION = (sys.argv[2] if len(sys.argv) > 2 else '').lstrip('v')
 ZEITEN = json.load(open(os.path.join(WURZEL, 'zeiten.json'), encoding='utf-8'))
+ALT = sys.argv[3] if len(sys.argv) > 3 else ''
+if ALT and os.path.exists(ALT):
+    try:
+        alt = json.load(open(ALT, encoding='utf-8'))
+    except ValueError:
+        alt = {}
+    for vid, z in alt.items():
+        if vid not in ZEITEN:
+            print(f'{vid}: keine neue Aufnahme, das bisherige Video bleibt')
+            ZEITEN[vid] = z
 videos = [v for v in json.load(open(os.path.join(HIER, '..', 'videos.json'), encoding='utf-8')) if v['id'] in ZEITEN]
 
 T = {
@@ -30,7 +42,7 @@ T = {
    v_hilfe='Steht in Ablago unter Werkbank › Übersicht.', zuruecksetzen='Filter zurücksetzen',
    ein='Video', mehr='Videos', keins='Kein Video passt zu diesen Filtern.', abspielen='abspielen',
    weiter='Im Handbuch weiterlesen ›', zurueck='‹ Alle Videos', schritte='Schritte im Video', seit='Seit Version', aufg='aufgenommen mit', neu_in='Was in Version {v} neu war', neu_bereich='Neu in {v}', neu='Neu',
-   footer='Ablago · Dokumentenablage für zu Hause und kleine Betriebe · Videos unter Apache-2.0 wie der Code',
+   footer='Ablago · Dokumentenablage für zu Hause und kleine Betriebe · Videos: <a href="https://creativecommons.org/licenses/by/4.0/deed.de" rel="license">CC BY 4.0</a>, Ablago-Projekt. Teilen und bearbeiten erlaubt, mit Namensnennung.',
    links=[('https://ablago.app','Webseite'),('https://ablago.app/impressum.html','Impressum'),('https://ablago.app/datenschutz.html#videos','Datenschutz'),('https://github.com/motom001/dms','Quellcode')]),
  'en': dict(lang='en', title='Ablago videos', desc='Short videos about the features of Ablago, without tracking and without cookies.', home='/en/', nav='Main navigation',
    site='https://ablago.app/en/', site_l='Website', help='https://help.ablago.app/en/', help_l='Help', cat_l='Catalog', lang_group='Language',
@@ -45,7 +57,7 @@ T = {
    v_hilfe='Shown in Ablago under Workbench › Overview.', zuruecksetzen='Reset filters',
    ein='video', mehr='videos', keins='No video matches these filters.', abspielen='play',
    weiter='Continue in the manual ›', zurueck='‹ All videos', schritte='Steps in the video', seit='Since version', aufg='recorded with', neu_in='What was new in version {v}', neu_bereich='New in {v}', neu='New',
-   footer='Ablago · document filing for home and small businesses · videos under Apache-2.0 like the code',
+   footer='Ablago · document filing for home and small businesses · Videos: <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a>, Ablago project. Share and adapt with attribution.',
    links=[('https://ablago.app/en/','Website'),('https://ablago.app/en/legal-notice.html','Legal notice'),('https://ablago.app/en/privacy.html#videos','Privacy'),('https://github.com/motom001/dms','Source code')]),
 }
 
@@ -149,4 +161,5 @@ for bild in ('favicon.svg', 'favicon.ico', 'apple-touch-icon.png'):
     shutil.copy(os.path.join(HIER, bild), os.path.join(ZIEL, bild))
 open(os.path.join(ZIEL, 'index.html'), 'w', encoding='utf-8').write(seite('de'))
 open(os.path.join(ZIEL, 'en', 'index.html'), 'w', encoding='utf-8').write(seite('en'))
+json.dump(ZEITEN, open(os.path.join(ZIEL, 'zeiten.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 print(f'Videoseite gebaut: {len(videos)} Videos in {ZIEL}')

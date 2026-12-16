@@ -37,3 +37,7 @@ python3 nachbearbeiten.py /tmp/videos && python3 seite/bau.py /tmp/videos
 
 Die Adresse eines Videos steht fest, bevor es aufgenommen ist: `https://cdn.ablago.app/#<id>` (englisch `/en/#<id>`).
 So kann das Handbuch oder eine Release-Notiz gleich darauf verweisen.
+
+## Lizenz
+
+Die Videos stehen unter [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.de): Jede und jeder darf sie teilen und bearbeiten, auch kommerziell, mit Namensnennung „Ablago-Projekt“. Die Skripte hier stehen wie der übrige Code unter Apache-2.0.
