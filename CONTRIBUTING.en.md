@@ -9,6 +9,21 @@ Thank you for your interest in Ablago! **Issues and pull requests are welcome in
 3. **Only issues labelled `freigegeben` (approved) get implemented.** This label is set by the maintainer ([@motom001](https://github.com/motom001)) alone. Pull requests for issues that are not approved will not be merged.
 4. **Pull request** with `Closes #…`, tests, an updated manual and – if it changes the program – a notes snippet `docs/releases/neu/<branch>.md` (first line `art: patch`, `art: minor` or `art: keine`, below it the release notes). The version number is assigned on merge (developer manual → Release). Only the maintainer merges.
 
+## Where an issue stands
+
+Every issue carries GitHub's **status** (the field at the top of the issue, #2113):
+
+| Status | Meaning | Set by |
+|---|---|---|
+| Draft | an idea that still needs refinement | whoever opens or refines the issue |
+| Backlog | clear what will be built, nobody on it yet | whoever finishes the refinement |
+| Todo | someone has taken it and is planning | whoever takes it |
+| In progress | being built | GitHub, once a draft pull request with `Closes #…` is open |
+| In review | done, waiting for CI or review | GitHub on "Ready for review" |
+| Done / Not planned | finished or dropped | GitHub on merge / the maintainer |
+
+So every pull request is opened **as a draft first**, with `Closes #…` in its description.
+
 ## New dependencies only with a reason
 
 Ablago gets by with very little third-party code – this protects against supply-chain attacks and keeps maintenance and the image small. A **new runtime dependency** (an npm package under `dependencies`, or an Alpine package via `apk add` in the `Dockerfile`) is therefore only accepted with a reason given in the pull request:

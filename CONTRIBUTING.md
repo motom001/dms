@@ -9,6 +9,21 @@ Danke für dein Interesse an Ablago! **Issues und Pull Requests sind auf Deutsch
 3. **Umgesetzt wird nur, was das Label `freigegeben` trägt.** Dieses Label vergibt allein der Maintainer ([@motom001](https://github.com/motom001)). Pull Requests zu nicht freigegebenen Issues werden nicht gemergt.
 4. **Pull Request** mit `Closes #…`, Tests, angepasstem Handbuch und – wenn er das Programm ändert – einem Notizschnipsel `docs/releases/neu/<branch>.md` (erste Zeile `art: patch`, `art: minor` oder `art: keine`, darunter die Release-Notizen). Die Versionsnummer entsteht erst beim Merge (Entwicklerhandbuch → Release). Gemergt wird nur vom Maintainer.
 
+## Wo ein Issue steht
+
+Jedes Issue trägt den **Status** von GitHub (Feld oben am Issue, #2113):
+
+| Status | Bedeutung | Wer setzt ihn |
+|---|---|---|
+| Draft | Idee, braucht noch Klärung | wer das Issue anlegt oder klärt |
+| Backlog | geklärt, was gebaut wird, noch niemand dran | wer die Klärung abschließt |
+| Todo | jemand hat es übernommen und plant | wer es übernimmt |
+| In progress | wird gebaut | GitHub, sobald ein Entwurfs-PR mit `Closes #…` offen ist |
+| In review | fertig, wartet auf CI oder Review | GitHub bei „Ready for review“ |
+| Done / Not planned | erledigt oder verworfen | GitHub beim Merge / der Maintainer |
+
+Deshalb wird jeder Pull Request **erst als Entwurf** geöffnet, mit `Closes #…` in der Beschreibung.
+
 ## Neue Abhängigkeiten nur mit Begründung
 
 Ablago kommt mit sehr wenig fremdem Code aus – das schützt vor Angriffen über die Lieferkette und hält Wartung und Image klein. Eine **neue Laufzeit-Abhängigkeit** (npm-Paket unter `dependencies` oder Alpine-Paket per `apk add` im `Dockerfile`) kommt deshalb nur mit Begründung im Pull Request:
