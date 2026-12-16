@@ -6,6 +6,7 @@ import { erreichbarkeit, NICHT_ERREICHBAR } from '../erreichbarkeit';
 import { istAusfall, istDatenbankAusfall } from '../../../shared/src/erreichbarkeit';
 import { t } from '../sprache';
 import { sprache } from '../../../shared/src/sprache';
+import { nimmCodeAusAdresse } from '../einrichtungslink';
 
 export class ApiFehler extends Error {
   constructor(
@@ -29,10 +30,13 @@ export class ApiFehler extends Error {
 export const ABGEMELDET = 'dms:abgemeldet';
 /** Einrichtungscode (#119): solange das DMS nicht eingerichtet ist, bei jeder Anfrage mitschicken. */
 let einrichtungscode: string | null = (() => {
+  // Link zum Weitergeben (#1593): Ein Code im Fragment geht vor und wird gleich aus der Adresse genommen.
+  const ausLink = nimmCodeAusAdresse();
   try {
-    return sessionStorage.getItem('dms:einrichtungscode');
+    if (ausLink) sessionStorage.setItem('dms:einrichtungscode', ausLink);
+    return ausLink ?? sessionStorage.getItem('dms:einrichtungscode');
   } catch {
-    return null;
+    return ausLink;
   }
 })();
 export function setzeEinrichtungscode(c: string | null) {

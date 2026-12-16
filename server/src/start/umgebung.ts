@@ -1,7 +1,7 @@
 /**
  * Start (#1278, aus `ablago.ts`): Einrichtungscode (#176) und Datenbank aus der Umgebung (#184) mit ihren Hinweisen.
  */
-import { codeArtAus, Einrichtungscode } from '../einrichtung/einrichtungscode';
+import { codeArtAus, eigenerCode, Einrichtungscode } from '../einrichtung/einrichtungscode';
 import { ausUrl, ausVariablen } from '../datenbank/anbindung';
 import type { vorbereiten } from './vorbereiten';
 
@@ -16,7 +16,16 @@ export function liesUmgebung(bisher: Bisher) {
   // sonst (oder wenn sie nicht funktioniert) der Einrichtungsassistent im Browser.
   // App-Stores (#176): ABLAGO_EINRICHTUNGSCODE=aus – ohne Code einrichten. Vorgabe (#1965): Code nur von außerhalb des
   // Heimnetzes; ABLAGO_EINRICHTUNGSCODE=immer verlangt ihn auch im Heimnetz.
-  const einrichtungscode = new Einrichtungscode(ordner.geheim, Date.now, codeArtAus(env.ABLAGO_EINRICHTUNGSCODE));
+  // Eigener Code (#1593): ABLAGO_EINRICHTUNGSCODE_WERT, sonst ein zufälliger; ein zu schwacher Wert zählt nicht.
+  const eigener = eigenerCode(env.ABLAGO_EINRICHTUNGSCODE_WERT);
+  if (eigener && 'fehler' in eigener)
+    log.error(`ABLAGO_EINRICHTUNGSCODE_WERT ist zu schwach (${eigener.fehler}) und wird ignoriert – Ablago erzeugt einen zufälligen Code`);
+  const einrichtungscode = new Einrichtungscode(
+    ordner.geheim,
+    Date.now,
+    codeArtAus(env.ABLAGO_EINRICHTUNGSCODE),
+    eigener && 'code' in eigener ? eigener.code : null,
+  );
   // Vorlagen für NAS-Systeme (#184): nur ABLAGO_DB_PASSWORT statt einer ganzen ABLAGO_DATABASE_URL.
   const umgebung = ausUrl(env.ABLAGO_DATABASE_URL) ?? ausVariablen(env);
   if (env.ABLAGO_DB_PASSWORT?.startsWith('HIER-'))

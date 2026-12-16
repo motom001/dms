@@ -38,6 +38,13 @@ Where exactly that is on your device is shown by the guide for your platform und
 
 After "Set up now" the code is worthless; Ablago deletes the file. After ten wrong attempts it blocks input for ten minutes.
 
+**Setting it up for someone else.** If another person will set Ablago up later from outside, there are two ways to give them the code:
+
+- **Send a link.** Next to the code, the log shows the line `Link zum Weitergeben: <Adresse von Ablago>/#einrichtungscode=XXXX-XXXX-XXXX` (link to pass on). Fill in the address under which Ablago can be reached from outside and send the link. Whoever opens it skips the setup code step. The code sits after the `#`: browsers never send this part to Ablago or a reverse proxy, so it ends up in no access log; Ablago removes it from the address bar right after opening.
+- **Set your own code.** With `ABLAGO_EINRICHTUNGSCODE_WERT` in the compose file, your code applies instead of the random one, for example one you pass on by phone beforehand. It needs at least 12 letters and digits, 6 of them different; a weaker value doesn't count, Ablago names the reason in the log and creates a random one. Ablago doesn't write your own code to the log. Remove the variable after setup: otherwise it stays in the compose file and in `docker inspect`.
+
+Both ways only work until "Set up now". Whoever has the link or the code can take over setup – so send it only to the person who sets up, and preferably shortly before.
+
 What counts as home network is checked as for [emergency access](anmeldeschutz.md): private addresses, behind a reverse proxy only with a matching `ABLAGO_TRUST_PROXY`. If you share your network with people you don't want to leave setup to (for example in a shared flat or a dorm), `ABLAGO_EINRICHTUNGSCODE=immer` requires the code in the home network too.
 
 ### Database {#datenbank}
@@ -244,6 +251,7 @@ These settings are environment variables in the Compose project:
 | `ABLAGO_DATABASE_URL` | Only for switching over: taken over into the [database connection](#datenbank-anbindung) at the first start and ignored afterwards |
 | `ABLAGO_DB_PASSWORT`, `ABLAGO_DB_HOST`, `ABLAGO_DB_PORT` | Instead of `ABLAGO_DATABASE_URL`: password (and server, default `db`, and port, default `5432`) of the standard connection; likewise only for the first start |
 | `ABLAGO_EINRICHTUNGSCODE` | Empty (default): from the home network setup works without a code, from outside only with the [setup code](#einrichtungscode). `immer`: code in the home network too, for example in a shared network. `aus`: setup assistant without a code – for app stores in which the container log can't be read without a command line. Until whoever administers Ablago is created, anyone in the home network can then take over setup. From outside private networks (also via a reverse proxy, see `ABLAGO_TRUST_PROXY`) Ablago refuses setup without a code; the start log says "ohne Einrichtungscode – nur aus dem Heimnetz" (without setup code – home network only) |
+| `ABLAGO_EINRICHTUNGSCODE_WERT` | Empty (default): random [setup code](#einrichtungscode). Otherwise your own code with at least 12 letters and digits, 6 of them different – for someone who sets up from outside. A weaker value doesn't count. Remove it after setup |
 | `ABLAGO_TRUST_PROXY` | Whom Ablago believes a reverse proxy's information from. Not set or `auto`: your own computer and private networks – fits almost always. `false` (also `0`, `no`, `off`, `nein`): nobody, `true`: everyone, or a list like `172.18.0.0/16`. If a network covers the gateway of the Docker network, Ablago also believes requests that merely come through the gateway – then enter only your proxy's address, e.g. `172.17.0.1`; the Workbench points this out. An invalid value counts as `false`, with a message in the log. See [Behind a reverse proxy](#hinter-einem-reverse-proxy) |
 | `ABLAGO_EINBETTEN` | Pages that may embed Ablago (e.g. a dashboard), such as `https://ha.example.org http://nas.home.arpa:8123`. Not set: only Ablago itself. See [Security headers](#sicherheits-header) |
 | `ABLAGO_LOG_LEVEL` | Base level of the log: `debug`, `info` (default), `warn`, `error`. `debug` applies from the first line of the start and ends by itself after 24 hours (see [Debug mode](fehlersuche.md#debug-modus)) |

@@ -20,7 +20,7 @@ import {
   type Pruefung,
 } from '../src/datenbank/anbindung';
 import { Einrichtung } from '../src/einrichtung/einrichtung';
-import { codeArtAus, Einrichtungscode, neuerCode } from '../src/einrichtung/einrichtungscode';
+import { codeArtAus, eigenerCode, Einrichtungscode, neuerCode } from '../src/einrichtung/einrichtungscode';
 import { speicherEinstellungen } from '../src/einstellungen/einstellungen';
 import { Fachfehler } from '../src/grundlagen/fehler';
 import { Konten } from '../src/konten';
@@ -197,6 +197,60 @@ const mitFastify = await import('fastify').then(
   () => true,
   () => false,
 );
+
+describe('Einrichtungscode weitergeben (#1593)', () => {
+  it('eigener Wert: mindestens 12 Buchstaben und Ziffern, 6 verschiedene; sonst mit Grund abgelehnt', () => {
+    assert.equal(eigenerCode(undefined), null);
+    assert.equal(eigenerCode('  '), null);
+    assert.deepEqual(eigenerCode('Haus-am-See-2026'), { code: 'Haus-am-See-2026' });
+    for (const [wert, grund] of [
+      ['kurz-123', /mindestens 12/],
+      ['AAAAAAAAAAAAAAAA', /verschiedene/],
+      ['1234-1234-1234', /verschiedene/],
+      ['x'.repeat(30) + 'abcdefghijklmnopqrstuvwxyz0123456789', /höchstens 64/],
+    ] as const) {
+      const e = eigenerCode(wert);
+      assert.ok(e && 'fehler' in e && grund.test(e.fehler), wert);
+    }
+  });
+
+  it('eigener Code gilt statt des zufälligen, ersetzt die Datei und steht nicht im Protokoll', async () => {
+    const o = await ordner();
+    await new Einrichtungscode(o).bereitstellen();
+    const ausgaben: string[] = [];
+    const log = console.log;
+    console.log = (...x: unknown[]) => void ausgaben.push(x.join(' '));
+    let c: Einrichtungscode;
+    try {
+      c = new Einrichtungscode(o, Date.now, 'heimnetz', 'Haus-am-See-2026');
+      assert.equal(await c.bereitstellen(), 'Haus-am-See-2026');
+    } finally {
+      console.log = log;
+    }
+    assert.ok(!ausgaben.join('\n').includes('Haus-am-See'), 'nicht im Protokoll');
+    assert.ok(!ausgaben.join('\n').includes('#einrichtungscode='), 'kein Link mit dem eigenen Code');
+    assert.equal((await readFile(join(o, 'EINRICHTUNGSCODE'), 'utf8')).trim(), 'Haus-am-See-2026');
+    c.pruefe({ code: 'haus am see 2026', heimnetz: false });
+    assert.throws(() => c.pruefe({ code: 'Haus-am-See-2025', heimnetz: false }), /stimmt nicht/);
+    // Ein weiterer Prozess übernimmt ihn aus der Datei (#745).
+    const zweiter = new Einrichtungscode(o, Date.now, 'heimnetz');
+    await zweiter.uebernimm();
+    zweiter.pruefe({ code: 'HAUSAMSEE2026', heimnetz: false });
+  });
+
+  it('zufälliger Code: das Protokoll nennt ihn und den Link zum Weitergeben', async () => {
+    const ausgaben: string[] = [];
+    const log = console.log;
+    console.log = (...x: unknown[]) => void ausgaben.push(x.join(' '));
+    let code: string;
+    try {
+      code = await new Einrichtungscode(await ordner(), Date.now, 'heimnetz').bereitstellen();
+    } finally {
+      console.log = log;
+    }
+    assert.ok(ausgaben.join('\n').includes(`/#einrichtungscode=${code}`));
+  });
+});
 
 describe('Einrichtungsmodus ohne Datenbank (#119)', () => {
   it('nur mit Code; prüft, legt an, übernimmt und gibt den Port frei', { skip: !mitFastify && 'fastify nicht installiert' }, async () => {
