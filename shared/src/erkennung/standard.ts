@@ -8,7 +8,7 @@ import { type Feld, type Mappe, type Mappentyp, zieleVon } from '../model';
 import { artVon } from './arten';
 
 /** Ein Typ für Personen: mit Nachname oder E-Mail (wie die Personen des Haushalts in der Erkennung). */
-export const istPersonentyp = (t: Pick<Mappentyp, 'felder'>): boolean =>
+const istPersonentyp = (t: Pick<Mappentyp, 'felder'>): boolean =>
   t.felder.some((f) => artVon(f) === 'nachname' || (artVon(f) === 'email' && f.typ === 'text'));
 
 /** Verweisfelder des Typs, die auf eine Person zeigen können (Inhaber, nicht Bank). */
