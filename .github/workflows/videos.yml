@@ -1,0 +1,150 @@
+name: Videos
+
+# Kurze Videos zu den Funktionen (#2028) für cdn.ablago.app: auf einem frischen Ablago mit den Beispieldaten aufgenommen,
+# Wartezeiten herausgekürzt, dazu die Übersichtsseite (Deutsch und Englisch). Wie die Handbücher hängt das an der
+# Release-Kette (image.yml, Job „videos“): erst ist die Version vergeben und das Release fertig, dann entstehen die
+# Videos aller Funktionen neu und gehen per FTPS nach cdn.ablago.app. Die Seite kennt so die neue Version („Neu in …“).
+#   Release (image.yml)    → aufnehmen und hochladen
+#   von Hand               → aufnehmen; hochladen nur auf main
+#   PRs, die Videos ändern → nur aufnehmen, Ergebnis als Artefakt zum Anschauen (erst wenn bereit zur Prüfung)
+# Zugang zum Webspace: Secrets ABLAGO_CDN_HOST (Name aus dem Zertifikat des FTP-Servers), ABLAGO_CDN_USER,
+# ABLAGO_CDN_PASSWORD. Der Zugang sieht nur den Ordner der Subdomain.
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - 'docs/handbuch/videos/**'
+      - '.github/workflows/videos.yml'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version für „Neu in …“, z. B. 0.355.0 (leer = keiner)'
+        required: false
+        type: string
+  workflow_call:
+    inputs:
+      version:
+        description: 'Gerade erschienene Version, z. B. 0.355.0'
+        required: true
+        type: string
+      ref:
+        description: 'Commit, aus dem aufgenommen wird'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: videos-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  aufnehmen:
+    if: github.event.pull_request.draft != true
+    runs-on: ubuntu-24.04
+    # Vier Videos brauchen gut 10 Minuten; mit Bau und Browser rund 20.
+    timeout-minutes: 40
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: dms
+          POSTGRES_PASSWORD: dms
+          POSTGRES_DB: dms
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U dms -d dms"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref || github.sha }}
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: package.json
+
+      - name: poppler, qpdf, ffmpeg und lftp installieren
+        run: bash "$GITHUB_WORKSPACE/.github/werkzeuge/apt-pakete.sh" poppler-utils qpdf ffmpeg lftp
+
+      - name: Ablago bauen
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build
+
+      # Mit angebundener Datenbank: Der Assistent fragt nicht nach ihr – wie bei dms-komplett, wo sie im Container steckt.
+      - name: Ablago starten
+        run: |
+          mkdir -p "$RUNNER_TEMP/eingang"
+          nohup node server/dist/index.js > "$RUNNER_TEMP/dms.log" 2>&1 &
+          for i in $(seq 1 60); do curl -fsS -o /dev/null http://localhost:3000/ && exit 0; sleep 2; done
+          cat "$RUNNER_TEMP/dms.log"; exit 1
+        env:
+          ABLAGO_DATENWURZEL: ${{ runner.temp }}/daten
+          ABLAGO_DATABASE_URL: postgres://dms:dms@localhost:5432/dms
+          ABLAGO_EINGANG: ${{ runner.temp }}/eingang
+          ABLAGO_PROZESSE: '1'
+          # Wie im Image: Der Einrichtungsassistent fragt nicht nach der Datenbank.
+          ABLAGO_DATENBANK_VOM_IMAGE: '1'
+          PORT: '3000'
+          ABLAGO_VERSION: ${{ inputs.version || 'video' }}
+
+      - name: Browser aus dem Zwischenspeicher
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ hashFiles('web/rauchtest/package-lock.json') }}-${{ runner.os }}-${{ runner.arch }}-chromium
+      - name: Playwright installieren
+        working-directory: web/rauchtest
+        run: |
+          npm ci --no-audit --no-fund
+          timeout 300 npx playwright install chromium || timeout 300 npx playwright install chromium
+          node -e "require('playwright').chromium.launch().then((b) => b.close())" || timeout 480 npx playwright install-deps chromium
+
+      # Ein erfundenes Beispielschreiben für „Neue Post ablegen“ aus den Beispieldokumenten (motom001/dms-grundlagen).
+      - name: Beispielschreiben holen
+        run: |
+          git clone --quiet --depth 1 --filter=blob:none --sparse https://github.com/motom001/dms-grundlagen "$RUNNER_TEMP/grundlagen"
+          git -C "$RUNNER_TEMP/grundlagen" sparse-checkout set demodaten/ausgabe/markus/m3-auto
+          test -s "$RUNNER_TEMP/grundlagen/demodaten/ausgabe/markus/m3-auto/10-inspektion-2024.pdf"
+
+      - name: Videos aufnehmen
+        working-directory: docs/handbuch/videos
+        run: node aufnehmen.mjs "$RUNNER_TEMP/videos"
+        env:
+          ABLAGO_URL: http://localhost:3000
+          ABLAGO_EINGANG: ${{ runner.temp }}/eingang
+          ABLAGO_POST: ${{ runner.temp }}/grundlagen/demodaten/ausgabe/markus/m3-auto/10-inspektion-2024.pdf
+
+      - name: Kürzen und Seite bauen
+        working-directory: docs/handbuch/videos
+        run: |
+          python3 nachbearbeiten.py "$RUNNER_TEMP/videos"
+          python3 seite/bau.py "$RUNNER_TEMP/videos" "${{ inputs.version }}"
+          du -sh "$RUNNER_TEMP/videos/seite"
+
+      - name: Ergebnis ablegen
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: videos
+          path: |
+            ${{ runner.temp }}/videos/seite
+            ${{ runner.temp }}/videos/roh/*-fehler.png
+            ${{ runner.temp }}/dms.log
+          retention-days: 7
+          if-no-files-found: warn
+
+      # Hochladen nur aus der Release-Kette oder von Hand auf main, nie aus einem PR. Nichts löschen: .well-known
+      # braucht der Webspace für sein Zertifikat, und eine fehlgeschlagene Aufnahme soll das alte Video nicht nehmen.
+      - name: Nach cdn.ablago.app hochladen
+        if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
+        working-directory: ${{ runner.temp }}/videos/seite
+        env:
+          H: ${{ secrets.ABLAGO_CDN_HOST }}
+          U: ${{ secrets.ABLAGO_CDN_USER }}
+          LFTP_PASSWORD: ${{ secrets.ABLAGO_CDN_PASSWORD }}
+        run: |
+          test -n "$H" && test -n "$U" && test -n "$LFTP_PASSWORD" || { echo "::error title=CDN::Secrets fehlen"; exit 1; }
+          lftp --env-password -e "set ftp:ssl-force true; set ssl:verify-certificate true; set net:max-retries 2; set net:timeout 30; mirror -R --verbose=1 --parallel=2 . .; bye" "ftp://$U@$H"

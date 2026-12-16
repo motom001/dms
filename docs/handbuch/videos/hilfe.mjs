@@ -1,0 +1,126 @@
+/**
+ * Werkzeuge für die Videos (#2028): Browser mit Aufnahme, sichtbarem Mauszeiger und Schrittbalken oben.
+ *
+ * Der Schrittbalken zeigt Nummer und Text des aktuellen Schritts (aus videos.json). Jeder Schritt merkt sich, wann er
+ * im Video beginnt; nachbearbeiten.py rechnet die Zeiten nach dem Kürzen um und die Videoseite springt dorthin.
+ * Mausbewegungen und Scrollen sind bewusst langsam, damit man beim Zuschauen mitkommt.
+ */
+import { chromium } from '../../../web/rauchtest/playwright.mjs';
+
+// Fenster und Video in Full HD (1920 × 1080). Die Seite wird auf 125 % vergrößert: Sie ist so breit angelegt wie bei
+// den Bildschirmfotos (1536 Punkte), die Schrift gut lesbar. Playwright nimmt Videos in Fensterpunkten auf, nicht in
+// Gerätepixeln; mit deviceScaleFactor allein wäre das Video nur 1536 × 864 groß und hochgerechnet unscharf.
+export const BREITE = 1920;
+export const HOEHE = 1080;
+const ZOOM = 1.25;
+const BALKEN = 48;
+// Höhe des Schrittbalkens im Fenster (er wird mit vergrößert).
+const BALKEN_FENSTER = BALKEN * ZOOM;
+
+const VORBEREITUNG = `
+(() => {
+  const dazu = () => {
+    if (document.getElementById('__zeiger')) return;
+    document.documentElement.style.zoom = '${ZOOM}';
+    const z = document.createElement('div'); z.id = '__zeiger';
+    z.style.cssText = 'position:fixed;z-index:2147483647;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:rgba(240,120,30,.35);border:2px solid rgba(220,90,10,.9);pointer-events:none;transition:transform .12s;left:-50px;top:-50px;zoom:${1 / ZOOM}';
+    document.documentElement.appendChild(z);
+    addEventListener('mousemove', (e) => { z.style.left = e.clientX + 'px'; z.style.top = e.clientY + 'px'; }, true);
+    addEventListener('mousedown', () => (z.style.transform = 'scale(.6)'), true);
+    addEventListener('mouseup', () => (z.style.transform = 'scale(1)'), true);
+    const b = document.createElement('div'); b.id = '__balken';
+    b.style.cssText = 'position:fixed;z-index:2147483646;left:0;right:0;top:0;height:${BALKEN}px;display:flex;align-items:center;gap:14px;padding:0 24px;background:#1f3a5c;color:#fff;font:600 19px/1.2 system-ui,sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.2)';
+    b.innerHTML = '<span id="__nr" style="background:#f0a020;color:#1f3a5c;border-radius:14px;padding:3px 11px;font-size:16px"></span><span id="__text"></span>';
+    document.documentElement.appendChild(b);
+    document.body.style.marginTop = '${BALKEN}px';
+    window.__schritt = (n, t) => {
+      sessionStorage.setItem('__schritt', JSON.stringify([n, t]));
+      document.getElementById('__nr').textContent = n;
+      document.getElementById('__text').textContent = t;
+      document.getElementById('__nr').style.visibility = n ? 'visible' : 'hidden';
+    };
+    const [n, t] = JSON.parse(sessionStorage.getItem('__schritt') || '["",""]');
+    window.__schritt(n, t);
+  };
+  if (document.readyState === 'loading') addEventListener('DOMContentLoaded', dazu); else dazu();
+})();`;
+
+/**
+ * Startet einen Browser. Mit `aufnahme` (Ordner) wird das Video dorthin geschrieben.
+ * `schritte` sind die Texte der Schritte aus videos.json (Deutsch), Nummer = Stelle + 1.
+ */
+export async function starte({ aufnahme = null, sitzung = null, schritte = [] } = {}) {
+  const browser = await chromium.launch({ args: ['--lang=de-DE'] });
+  const ctx = await browser.newContext({
+    viewport: { width: BREITE, height: HOEHE },
+    deviceScaleFactor: 1,
+    locale: 'de-DE',
+    timezoneId: 'Europe/Berlin',
+    colorScheme: 'light',
+    acceptDownloads: true,
+    ...(aufnahme ? { recordVideo: { dir: aufnahme, size: { width: BREITE, height: HOEHE } } } : {}),
+    ...(sitzung ? { storageState: sitzung } : {}),
+  });
+  await ctx.addInitScript(VORBEREITUNG);
+  const s = await ctx.newPage();
+  const beginn = Date.now();
+  const marken = [];
+  const pause = (ms) => s.waitForTimeout(ms);
+
+  /** Schritt n (ab 1) zeigen und seine Startzeit im Video merken. */
+  async function schritt(n) {
+    const text = schritte[n - 1];
+    if (!text) throw new Error(`Schritt ${n} fehlt in videos.json`);
+    marken.push([n, (Date.now() - beginn) / 1000]);
+    await s.evaluate(([n, t]) => window.__schritt && window.__schritt(n, t), [String(n), text]);
+    await pause(1400);
+  }
+  async function sanftZu(ort) {
+    for (let i = 0; i < 80; i++) {
+      const b = await ort.boundingBox();
+      if (!b) return;
+      const d = b.y - HOEHE * 0.45;
+      if (Math.abs(d) < 40) return;
+      await s.mouse.wheel(0, Math.sign(d) * Math.min(30, Math.abs(d)));
+      await pause(28);
+    }
+  }
+  /** Mauszeiger langsam hinbewegen; liegt das Ziel außerhalb, vorher sanft dorthin scrollen. */
+  async function hin(ort) {
+    await ort.waitFor({ state: 'visible', timeout: 30000 });
+    const b0 = await ort.boundingBox();
+    if (b0.y < BALKEN_FENSTER + 12 || b0.y + b0.height > HOEHE - 20) await sanftZu(ort);
+    const b = await ort.boundingBox();
+    await s.mouse.move(b.x + b.width / 2, b.y + b.height / 2, { steps: 40 });
+    await pause(350);
+  }
+  /** Langsam scrollen, um dy Punkte der Seite, in Schritten von 25 Pixeln. */
+  async function sanft(dy) {
+    const n = Math.max(1, Math.round((Math.abs(dy) * ZOOM) / 25));
+    for (let i = 0; i < n; i++) {
+      await s.mouse.wheel(0, Math.sign(dy) * 25);
+      await pause(28);
+    }
+    await pause(500);
+  }
+  async function klick(ort) {
+    await hin(ort);
+    await ort.click();
+    await pause(700);
+  }
+  async function tippe(ort, text) {
+    await hin(ort);
+    await ort.click();
+    await ort.fill('');
+    await ort.pressSequentially(text, { delay: 90 });
+    await pause(500);
+  }
+  /** Schließt den Browser und gibt den Pfad des Videos zurück (oder null). */
+  async function ende() {
+    const video = s.video();
+    await ctx.close();
+    await browser.close();
+    return video ? await video.path() : null;
+  }
+  return { browser, ctx, s, pause, schritt, hin, sanft, sanftZu, klick, tippe, ende, marken };
+}
