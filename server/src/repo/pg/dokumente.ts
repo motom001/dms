@@ -219,6 +219,11 @@ export function pgDateien(k: PgKontext) {
         await sql`SELECT ${DOK} FROM dokumente d WHERE d.haushalt_id = ${haushaltId} AND d.mime = ANY(${mimes}::text[]) ORDER BY d.erstellt, d.id`
       ).map(alsDokument);
     },
+    async gibtEigeneDokumente() {
+      const [r] =
+        await sql`SELECT EXISTS (SELECT 1 FROM dokumente WHERE haushalt_id = ${haushaltId} AND herkunft IS DISTINCT FROM 'paket') AS da`;
+      return r.da as boolean;
+    },
     async dokumentTypen() {
       const z: Record<string, number> = {};
       for (const r of await sql`SELECT mime, count(*)::int AS n FROM dokumente WHERE haushalt_id = ${haushaltId} GROUP BY mime`)

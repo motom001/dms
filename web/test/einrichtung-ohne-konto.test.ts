@@ -47,7 +47,7 @@ const WEB = new URL('../../web/src/', import.meta.url).href;
 const lade = (pfad: string): Promise<any> => import(WEB + pfad); // eslint-disable-line @typescript-eslint/no-explicit-any -- Module der Oberfläche, je Pfad ein anderes
 const { Hilfe, useHandbuch } = await lade('Hilfe.tsx');
 const { Rahmen, Sammelassistent, VOR } = await lade('assistent/Schritte.tsx');
-const { setzeStand, leereSammlung } = await lade('assistent/stand.ts');
+const { setzeStand, leereSammlung, inDieAblage } = await lade('assistent/stand.ts');
 const { neuerLauf } = await lade('assistent/ausfuehren.ts');
 const { Einrichtungsassistent } = await lade('einrichtung.tsx');
 const { Fragen, PaketApiKontext } = await lade('werkbank/PaketAblauf.tsx');
@@ -227,6 +227,15 @@ describe('Einrichtungsassistent ohne KontoProvider (#881)', () => {
     html = wahl(undefined);
     assert.match(html, /aria-label="Schritt 4 von 12: Neu oder Sicherung"/);
     setzeStand((x: Record<string, unknown>) => ({ ...x, technisch: undefined }));
+  });
+
+  it('nach dem Abschluss (#1999): zu Hause als Einsteiger in die Ablage, sonst in die Werkbank', () => {
+    assert.equal(inDieAblage({ nutzung: 'privat' }), true, 'Vorgabe zu Hause: Einsteiger');
+    assert.equal(inDieAblage({ nutzung: 'privat', werkbank: 'einsteiger' }), true);
+    assert.equal(inDieAblage({ nutzung: 'privat', werkbank: 'haushalt' }), false, 'Haushalt sieht mehr Werkbank');
+    assert.equal(inDieAblage({ nutzung: 'beruflich' }), false);
+    assert.equal(inDieAblage({ nutzung: 'beides', werkbank: 'einsteiger' }), false);
+    assert.equal(inDieAblage({ nutzung: null }), false, 'ohne Antwort wie bisher');
   });
 
   it('Pakete in Schritten (#1515): Leiste, erster Schritt Herkunft und „Weiter: Rechte“ zeichnen ohne Konto', () => {

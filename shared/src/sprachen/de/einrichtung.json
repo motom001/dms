@@ -160,6 +160,7 @@
   "lauf.pakete.teil": "Nicht installiert: {namen}. Das holst du unter Werkbank → Pakete nach.",
   "abschluss.titel": "{ablage} ist eingerichtet",
   "abschluss.unter": "Noch ein letzter Schritt: das Notfallblatt. Danach geht es im Verwaltungsmodus in der Werkbank weiter; mit „Verwaltung beenden“ arbeitest du in der Ablage.",
+  "abschluss.unter.ablage": "Noch ein letzter Schritt: das Notfallblatt. Danach geht es in der Ablage los, mit deinem ersten Brief. Die Werkbank erreichst du jederzeit oben über „Werkbank“.",
   "abschluss.unterbrochen": "Die Einrichtung wurde unterbrochen, und in diesem Browser ist nicht mehr bekannt, was gesammelt war. Was fehlt, holst du in der Werkbank nach – die Übersicht erinnert daran.",
   "abschluss.titel.ohne": "Dein Ablago",
   "abschluss.notfallblatt": "Notfallblatt",

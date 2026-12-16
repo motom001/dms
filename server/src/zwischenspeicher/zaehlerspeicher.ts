@@ -127,6 +127,7 @@ export const OHNE_FOLGEN = new Set<string>([
   'dokumenteMitSha',
   'dokumenteMitTyp',
   'dokumentTypen',
+  'gibtEigeneDokumente',
   'grossePdfs',
   'dokumenteJeRegister',
   'zaehleDemo',

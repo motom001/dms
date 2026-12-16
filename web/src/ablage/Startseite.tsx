@@ -26,14 +26,15 @@ import { useNachsehenAnzahl } from './Nachsehen';
  * grün mit Haken nur, wenn leer „erledigt“ heißt – „Noch keine Favoriten“ steht leise (#1271).
  * Zu erledigen, Neue Post, Nächster Termin (#725, öffnet den Monat), eine wählbare Kachel (Favoriten oder eine Ansicht) und
  * „Zuletzt geöffnet“ (daneben „Alle anzeigen ›“ öffnet die Liste der letzten 25, #940). In einer leeren
- * Installation stattdessen drei Einstiege.
+ * Installation stattdessen drei Einstiege. Solange noch keine eigene Post da ist (nur Beispiele aus Paketen), steht oben
+ * „Leg deinen ersten Brief ab“ mit Foto, Datei und weiteren Wegen (#1999).
  * Abschalten und Kachel wählen: im Profil (Einstellungen „startseite“, „startseite_kachel“).
  *
  * Ohne geöffnete Mappe nutzt sie Mitte und rechten Bereich zusammen (#429, `breit`): ein Raster,
  * in dem jede Kachel einen festen Schlüssel (`data-kachel`) hat – Grundlage dafür, sie später
  * frei anzuordnen (#421). Mit geöffneter Mappe steht sie wie jede Liste in der Mitte.
  */
-type Startdaten = { zuletzt: Array<{ id: string; typId: string; titel: string; am: string | null }>; leer: boolean };
+type Startdaten = { zuletzt: Array<{ id: string; typId: string; titel: string; am: string | null }>; leer: boolean; erstePost?: boolean };
 
 /** Kachel „Nächster Termin“ (#725): Datum und Mappe des nächsten Termins; öffnet den Monat in „Zu erledigen“. */
 function TerminKachel({ z }: { z: { termin: Termin | null; ueberfaellig: number } | null }) {
@@ -56,6 +57,32 @@ function TerminKachel({ z }: { z: { termin: Termin | null; ueberfaellig: number 
       unter={x && `${t.frei(`termine.art.${x.art}`)}: ${titelOder(x.mappeTitel)}`}
       zusatz={!!z?.ueberfaellig && t('termine.kachel.ueberfaellig', { anzahl: z.ueberfaellig })}
     />
+  );
+}
+
+/** „Leg deinen ersten Brief ab“ (#1999): Foto (nur mit Touch), Datei und ein Verweis auf die weiteren Wege ins Handbuch. */
+function ErsterBrief({ kamera, waehlen }: { kamera: boolean; waehlen: () => void }) {
+  const handbuch = useHandbuch();
+  return (
+    <section className="blatt stapel erster-brief" aria-labelledby="erster-brief-titel">
+      <h2 id="erster-brief-titel" className="h3">
+        {t('ablage.startseite.erster-brief')}
+      </h2>
+      <p>{kamera ? t('ablage.startseite.erster-brief.text.touch') : t('ablage.startseite.erster-brief.text')}</p>
+      <div className="knoepfe links">
+        {kamera && (
+          <Knopf art="haupt" symbol="kamera" onClick={() => postFotografieren()}>
+            {t('ablage.startseite.erster-brief.foto')}
+          </Knopf>
+        )}
+        <Knopf art={kamera ? 'neben' : 'haupt'} onClick={waehlen}>
+          {t('ablage.startseite.erster-brief.datei')}
+        </Knopf>
+      </div>
+      <a className="verweis klein" href={handbuch('benutzer', 'post/#neue-post')} target="_blank" rel="noreferrer">
+        {t('ablage.startseite.erster-brief.weitere')}
+      </a>
+    </section>
   );
 }
 
@@ -122,6 +149,7 @@ export function Startseite({ offen, breit = false }: { offen?: string; breit?: b
   // „Zum Nachsehen“ (#1568): ein Hinweis, solange Ablago etwas von sich aus übernommen hat, das noch niemand angesehen hat.
   const nachsehen = useNachsehenAnzahl();
   const postSicht = d.zaehler.neuePost ? d.sicht(d.zaehler.neuePost) : undefined;
+  const postZahl = postSicht ? (d.zaehler.sichten?.[postSicht.id] ?? 0) : 0;
   // Zahlen kommen nach (#512): bis dahin „…“ in der Kachel – ebenso, solange sie nach der eigenen Änderung neu gezählt
   // werden (#1878).
   const z = (n: number, sicht?: string) => (d.zahlenDa && !(sicht && d.zahlVeraltet('sicht', sicht)) ? n : null);
@@ -129,13 +157,15 @@ export function Startseite({ offen, breit = false }: { offen?: string; breit?: b
   const lieblings = wahl !== 'favoriten' ? d.sicht(wahl) : undefined;
   const postTyp = d.typen.find((mappentyp) => mappentyp.system === 'post');
   const kamera = istTouch() && darfPostAnlegen(postTyp) && !!postTyp?.register.some((r) => r.art === 'dokumente');
+  // Erster Brief (#1999): nur, wenn es schon Mappen gibt (sonst die drei Einstiege) und Post angelegt werden darf.
+  const ersterBrief = !!daten?.erstePost && !daten.leer && darfPostAnlegen(postTyp);
 
   return (
     <>
       <Listenkopf titel={t('ablage.startseite.gruss', { name: ich.name?.split(/\s+/)[0] || ich.email })} beschreibung={heute} />
       <div className={`listenrumpf startseite${breit ? ' start-breit' : ''}`}>
         {/* Handy (#490): mit einem Tipp in die Kamera – mehrseitig, ein PDF, eine Post. Nur mit Touch. */}
-        {kamera && (
+        {kamera && !ersterBrief && (
           <Knopf art="haupt" className="pk-start" onClick={() => postFotografieren()}>
             {tn('ablage.startseite.post-fotografieren', { symbol: <Symbol name="kamera" /> })}
           </Knopf>
@@ -150,6 +180,19 @@ export function Startseite({ offen, breit = false }: { offen?: string; breit?: b
             </p>
           </div>
         )}
+        <input
+          ref={datei}
+          type="file"
+          multiple
+          hidden
+          accept="application/pdf,image/*"
+          onChange={(e) => {
+            neuePost([...(e.target.files ?? [])]);
+            e.target.value = '';
+          }}
+        />
+        {/* #1999: drei Wege zum ersten Brief – Hineinziehen geht überall (PostAblage), Foto nur mit Touch. */}
+        {ersterBrief && <ErsterBrief kamera={kamera} waehlen={() => datei.current?.click()} />}
         {daten?.leer ? (
           <div className="einstiege">
             <p>{t('ablage.startseite.noch-ist-die-ablage')}</p>
@@ -158,17 +201,6 @@ export function Startseite({ offen, breit = false }: { offen?: string; breit?: b
               <span className="kacheltitel">{t('ablage.startseite.erste-post-ablegen')}</span>
               <span className="kachelunter">{t('ablage.startseite.brief-scannen-oder-fotografieren')}</span>
             </Knopf>
-            <input
-              ref={datei}
-              type="file"
-              multiple
-              hidden
-              accept="application/pdf,image/*"
-              onChange={(e) => {
-                neuePost([...(e.target.files ?? [])]);
-                e.target.value = '';
-              }}
-            />
             {/* #818: Wer verwalten darf, kommt darüber in den Verwaltungsmodus. */}
             {(ich.rolle === 'admin' || darfVerwalten(ich)) && (
               <Link to="/werkbank/pakete" className="kachel ruhig">
@@ -203,6 +235,8 @@ export function Startseite({ offen, breit = false }: { offen?: string; breit?: b
                 leer={t('ablage.startseite.keine-neue-post')}
                 leerGut
                 unter={t('ablage.startseite.noch-nicht-zugeordnet')}
+                // Leer (#1999): ein Satz, wie Post hineinkommt (`unter` steht nur bei einer Zahl).
+                zusatz={d.zahlenDa && !postZahl && (kamera ? t('ablage.startseite.post-wie.touch') : t('ablage.startseite.post-wie'))}
               />
             )}
             <TerminKachel z={termin} />

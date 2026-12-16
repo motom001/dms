@@ -4,6 +4,7 @@ import { Knopf } from '../bausteine';
 import { heikleDatei } from '../api/anfrage';
 import { betriebApi } from '../api/betrieb';
 import { einrichtungApi } from '../api/einrichtung';
+import { kontoApi } from '../api/konto';
 import { geheZu } from '../ort';
 import { t } from '../sprache';
 import { Symbol } from '../Symbol';
@@ -13,7 +14,7 @@ import { passkeysImBrowser } from '../passkey';
 import { ausfuehren } from './ausfuehren';
 import { useSenden } from './ablauf';
 import { NR, Rahmen, REPO, type Leiste } from './rahmen';
-import { setzeStand, STUFEN, useAssistent, vergiss, type Ansicht, type Lauf, type Stufe } from './stand';
+import { holeStand, inDieAblage, setzeStand, STUFEN, useAssistent, vergiss, type Ansicht, type Lauf, type Stufe } from './stand';
 
 /** „Jetzt einrichten“ mit Fortschritt und der Abschluss mit Notfallblatt, Zwei-Faktor und Passkey (#1279 aus Schritte.tsx gezogen). */
 
@@ -267,7 +268,7 @@ export function Abschluss({ abschliessen, version }: { abschliessen: () => Promi
     <Rahmen
       aktiv={NR.fertig}
       titel={t('einrichtung.abschluss.titel', { ablage: st.sammlung.ablage || t('einrichtung.abschluss.titel.ohne') })}
-      unter={t('einrichtung.abschluss.unter')}
+      unter={inDieAblage(st.sammlung) ? t('einrichtung.abschluss.unter.ablage') : t('einrichtung.abschluss.unter')}
       leiste={leiste}>
       {l.unterbrochen && (
         <div className="hinweis info">
@@ -357,8 +358,11 @@ export function Abschluss({ abschliessen, version }: { abschliessen: () => Promi
           onClick={() =>
             void x.los(async () => {
               await einrichtungApi.einrichtungSchritt('fertig');
+              // Zu Hause als Einsteiger (#1999): Verwaltung beenden und in der Ablage beim ersten Brief ankommen.
+              const ablage = inDieAblage(holeStand().sammlung);
+              if (ablage) await kontoApi.verwaltungBeenden().catch(() => undefined);
               vergiss();
-              geheZu('/werkbank', true);
+              geheZu(ablage ? '/ablage/start' : '/werkbank', true);
               await abschliessen();
             })
           }>

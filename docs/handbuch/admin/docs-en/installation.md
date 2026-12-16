@@ -149,6 +149,8 @@ If the assistant runs over **HTTPS** (or on `localhost`), it then offers a **pas
 
 Plus links to both manuals, "Report a problem" as a prepared GitHub issue and the note about GitHub Sponsors.
 
+**Where you go next:** If you chose **For home** and the *Beginner* level in the [Use](#nutzung) step, **Complete setup** ends administration mode and opens the home page of the Library – where the card **File your first letter** is waiting ([Home page](https://help.ablago.app/benutzer/aktuell/en/startseite/#erster-brief)). With any other choice the Workbench opens. In both cases the Workbench tour only starts when you open it for the first time.
+
 Afterwards: how to continue is summarised under [Setting up in five steps](fuenf-schritte.md) – switch on the schedule under **Workbench → [Backup](sicherung.md)**, create your own [folder types](mappentypen.md) and [invite more users](benutzer.md) – ideally also a second person who may manage.
 
 **For the self-employed and small businesses:** if you chose "For my work or my business" or "Both" in the [Use](#nutzung) step, the level **Self-employed** is preselected – with number sequences, archive mode, data protection and everything from *Household*; **Business** suits businesses with several people. Otherwise the slim level *Beginner* is preselected; you can switch at any time under **Workbench → Customise workbench** (see [Overview](uebersicht.md)).

@@ -160,6 +160,7 @@
   "lauf.pakete.teil": "Not installed: {namen}. You catch up on this under Workbench → Packages.",
   "abschluss.titel": "{ablage} is set up",
   "abschluss.unter": "One last step: the emergency sheet. Afterwards you continue in the Workbench in administration mode; with “End administration” you work in the library.",
+  "abschluss.unter.ablage": "One last step: the emergency sheet. Afterwards you start in the library, with your first letter. You can reach the Workbench at any time via “Workbench” at the top.",
   "abschluss.unterbrochen": "Setup was interrupted, and this browser no longer knows what had been collected. You catch up on what’s missing in the Workbench – the overview reminds you.",
   "abschluss.titel.ohne": "Your Ablago",
   "abschluss.notfallblatt": "Emergency sheet",

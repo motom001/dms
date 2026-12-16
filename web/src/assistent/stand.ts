@@ -16,7 +16,7 @@ import type { AblaufErgebnis } from '../../../shared/src/pakete';
 import { BEISPIEL_NOETIG } from '../../../shared/src/beispielablage';
 import type { NotfallkontaktEingabe } from '../../../shared/src/notfallkontakte';
 import type { PaketWahl } from '../werkbank/PaketAblauf';
-import type { Vorlage } from '../../../shared/src/werkbankansicht';
+import { vorlageFuer, type Vorlage } from '../../../shared/src/werkbankansicht';
 import { t } from '../sprache';
 
 /**
@@ -364,3 +364,11 @@ export function sammlungAus(p: Einrichtungsplan, hinweise: string[]): Sammlung {
     hinweise,
   };
 }
+
+/**
+ * Wohin „Einrichtung abschließen“ führt (#1999): Wer Ablago zu Hause nutzt und die Werkbank als Einsteiger sieht, kommt
+ * auf die Startseite der Ablage – das Ziel ist der erste Brief, nicht die Verwaltung. Alle anderen landen wie bisher in
+ * der Werkbank.
+ */
+export const inDieAblage = (s: Pick<Sammlung, 'nutzung' | 'werkbank'>): boolean =>
+  s.nutzung === 'privat' && (s.werkbank ?? vorlageFuer({ beruflich: false })) === 'einsteiger';

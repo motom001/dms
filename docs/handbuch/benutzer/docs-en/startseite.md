@@ -36,6 +36,18 @@ You search in the **search box at the top, in the header** – it is on every pa
 - **The list is yours alone.** It only shows folders you may still read; folders in the Bin are left out.
 - There is no entry of its own on the left under the views – the way there is via the home page.
 
+## Your first letter { #erster-brief }
+
+As long as there is no post of your own in your Library yet, the card **File your first letter** stands above the tiles. Examples from packages do not count. The card shows three ways:
+
+- **Take a photo** – only on a phone or tablet: opens the camera, several pages become one PDF ([Capturing post with your phone](post.md#post-erfassen-am-handy)).
+- **Choose a file** – a PDF or image from your device. You can also simply drag the file onto the page.
+- **More ways: email, scanner, intake folder** – leads to [New post](post.md#neue-post) here in the manual.
+
+It becomes [post](post.md); Ablago reads it and suggests where it belongs. As soon as your first own post is there, the card disappears. If **New post** is empty, the tile says in one sentence how post gets in.
+
+Anyone who sets up Ablago at home as a beginner lands right here after setup.
+
 ## When the Library is still empty {#wenn-die-ablage-noch-leer-ist}
 
 In a new Ablago there is nothing to count yet. Then the home page shows three starting points:
