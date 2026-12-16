@@ -1,7 +1,8 @@
 /**
  * Prüfstand (#1679): ein Dokument als Neue Post eingeben und messen – „Wohin gehört das?“ (/api/klassifizieren),
  * Erkennung beim Zuordnen (Absender, Zielmappen) und „Aus Dokument ausfüllen“ (/api/typen/:id/vorschlaege). Im
- * Lernlauf danach die richtige Antwort übernehmen, wie es ein Mensch täte: die Post der richtigen Mappe zuordnen.
+ * Lernlauf danach die richtige Antwort übernehmen, wie es ein Mensch täte: die Post der richtigen Mappe zuordnen – wie
+ * „Übernehmen“ in der Oberfläche mit Auflösen der Post (#2013).
  */
 import { readFileSync } from 'node:fs';
 import { basename } from 'node:path';
@@ -143,12 +144,21 @@ export async function messeDokument(api, bau, satz, d, o) {
   return e;
 }
 
-/** Mappen, die mit diesem Dokument entstehen, anlegen; im Lernlauf die Post der richtigen Mappe zuordnen. */
+/**
+ * Mappen, die mit diesem Dokument entstehen, anlegen; im Lernlauf die Post der richtigen Mappe zuordnen. Wie die
+ * Oberfläche beim Übernehmen in eine vorhandene Mappe: Post auflösen und den Vorschlag fürs Korrektur-Protokoll mitgeben
+ * (#2013) – sonst misst der Lernlauf ein Gedächtnis, das es im Alltag nicht gibt.
+ */
 async function nachDemMessen(api, bau, d, { post, dokId, e, o }) {
   for (const s of o.entstehen.get(d.id) ?? []) await bau.legeAn(s);
   if (!o.lernen || e.auto) return;
   const ziel = bau.ids.get(d.erwartung.mappe);
   if (!ziel) return;
-  await api.json('POST', `/api/mappen/${post}/zuordnen`, { body: { ziel } }).catch((x) => e.fehler.push(`zuordnen: ${x.message}`));
+  const vorgeschlagen = e.vorschlag
+    ? { typId: bau.b.alleTypen.find((t) => t.schluessel === e.vorschlag)?.id ?? null, sicherheit: e.typen?.[0]?.sicherheit ?? 0 }
+    : null;
+  await api
+    .json('POST', `/api/mappen/${post}/zuordnen`, { body: { ziel, aufloesen: true, protokoll: { vorgeschlagen } } })
+    .catch((x) => e.fehler.push(`zuordnen: ${x.message}`));
   if (o.vektoren && dokId) await warteAufVektor(api, dokId);
 }

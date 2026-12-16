@@ -274,7 +274,8 @@ export class PostDienst {
   async ordneZu(postId: string, eingabe: unknown, von: string | null, z?: Zugriff, auto?: { grund: string }, quelle?: Ausloeser) {
     const post = z ? await this.pruefeRecht(z, postId, 'U') : await this.repo.holeMappe(postId);
     if (!post) throw new Fachfehler(404, t('meldungen.dienst.diese-post-gibt-es'));
-    const typ = await this.repo.holeTyp(post.typId);
+    // Absender (#2013) vor dem Zuordnen lesen: Wird die Post aufgelöst, ist ihre Erkennung danach weg.
+    const [typ, absender] = await Promise.all([this.repo.holeTyp(post.typId), this.absenderVon(postId)]);
     if (typ?.system !== 'post') throw new Fachfehler(422, t('meldungen.dienst.zuordnen-geht-nur-mit'));
     const e = (eingabe ?? {}) as Record<string, unknown>;
     const zielId = text(e.ziel);
@@ -331,7 +332,7 @@ export class PostDienst {
           quelle,
           neu: await this.ebenAngelegt(ziel, von),
           leer,
-        });
+        }).then(async (r) => (await this.merkeAbsenderZiel(absender, post.id, ziel.id), r));
       hinweis = t('meldungen.dienst.post-bleibt-zugeordnet', { grund });
     }
     for (const d of dokumente)
@@ -367,7 +368,7 @@ export class PostDienst {
       await this.beruehre(ziel.id, zielTyp, von);
       await this.beruehre(post.id, typ, von);
     }
-    await this.postAufgaben(post.id, von);
+    await Promise.all([this.postAufgaben(post.id, von), this.merkeAbsenderZiel(absender, post.id, ziel.id)]);
     protokoll.modul('ablage').info('Post zugeordnet', {
       post: post.id,
       ziel: ziel.id,
@@ -389,6 +390,25 @@ export class PostDienst {
    * übernommen wird, wird sie vorher zum eigenen Dokument der Post (wie „Zum eigenen Dokument machen“) und bleibt dort.
    * Die übrigen Anlagen rücken auf. Gibt zurück, ob sich etwas geändert hat.
    */
+  /** Eindeutig erkannter Absender der Post (#336); ohne Erkennung null. */
+  private async absenderVon(postId: string): Promise<string | null> {
+    const e = (await this.repo.erkennungLies(postId))?.ergebnis as { eindeutig?: unknown } | undefined;
+    return typeof e?.eindeutig === 'string' ? e.eindeutig : null;
+  }
+
+  /**
+   * Wohin Post dieses Absenders ging (#2013) – für „Wohin gehört das?“ und die Zielvorschläge beim nächsten Brief. Ein
+   * Fehler hier hält das Zuordnen nicht auf.
+   */
+  private async merkeAbsenderZiel(absender: string | null, postId: string, zielId: string): Promise<void> {
+    if (!absender) return;
+    await this.repo
+      .merkeAbsenderZiel(absender, postId, zielId)
+      .catch((x: Error) =>
+        protokoll.modul('ablage').warn('Absender und Zielmappe nicht gemerkt', { post: postId, fehler: x.message.slice(0, 200) }),
+      );
+  }
+
   private async behalteOriginalEmails(post: Mappe, dokumente: Dokument[], alle: Dokument[], von: string | null): Promise<boolean> {
     let geaendert = false;
     for (const haupt of dokumente) {

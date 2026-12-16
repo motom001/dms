@@ -1,12 +1,14 @@
 """Baut die Videoseite für cdn.ablago.app (#2028): Deutsch unter /, Englisch unter /en/.
 
-    python3 bau.py <zielordner> [version]
+    python3 bau.py <zielordner> [version] [alte-zeiten.json]
 
 Mit version (z. B. 0.355.0, die gerade erschienene) gibt es den Bereich „Neu in …“ für Videos mit dieser „seit“.
 
 Texte aus ../videos.json, Dauer und Zeiten der Schritte aus <zielordner>/zeiten.json (nachbearbeiten.py).
 Schreibt <zielordner>/seite/index.html und en/index.html; die Videos liegen schon in <zielordner>/seite/videos/.
-Videos ohne Aufnahme fehlen auf der Seite.
+Ist eine Aufnahme gescheitert, bleibt ihr altes Video auf dem Webspace liegen: Mit alte-zeiten.json (die zeiten.json der
+bisherigen Seite) steht es weiter auf der Seite. Videos ganz ohne Aufnahme fehlen. Die zusammengeführten Zeiten
+landen als seite/zeiten.json neben der Seite, für den nächsten Lauf.
 """
 import json, os, shutil, sys, html
 HIER = os.path.dirname(os.path.abspath(__file__))
@@ -14,6 +16,16 @@ WURZEL = sys.argv[1] if len(sys.argv) > 1 else 'ausgabe'
 ZIEL = os.path.join(WURZEL, 'seite')
 VERSION = (sys.argv[2] if len(sys.argv) > 2 else '').lstrip('v')
 ZEITEN = json.load(open(os.path.join(WURZEL, 'zeiten.json'), encoding='utf-8'))
+ALT = sys.argv[3] if len(sys.argv) > 3 else ''
+if ALT and os.path.exists(ALT):
+    try:
+        alt = json.load(open(ALT, encoding='utf-8'))
+    except ValueError:
+        alt = {}
+    for vid, z in alt.items():
+        if vid not in ZEITEN:
+            print(f'{vid}: keine neue Aufnahme, das bisherige Video bleibt')
+            ZEITEN[vid] = z
 videos = [v for v in json.load(open(os.path.join(HIER, '..', 'videos.json'), encoding='utf-8')) if v['id'] in ZEITEN]
 
 T = {
@@ -21,7 +33,9 @@ T = {
    site='https://ablago.app', site_l='Webseite', help='https://help.ablago.app', help_l='Hilfe', cat_l='Katalog', lang_group='Sprache',
    sprache='<span aria-current="true">DE</span><a href="/en/" hreflang="en" lang="en" title="English">EN</a>',
    vorspann='Zum Zuschauen', h1='Ablago in kurzen Videos',
-   unter='Jede Funktion in einer halben Minute bis ein paar Minuten gezeigt, mit erfundenen Beispieldaten. Die Videos entstehen bei jeder neuen Version neu und zeigen immer die aktuelle Oberfläche.',
+   unter='Jede Funktion in einer halben Minute bis ein paar Minuten gezeigt, mit erfundenen Beispieldaten. Die Videos entstehen bei jeder neuen Version automatisch neu und zeigen immer die aktuelle Oberfläche. Fehler entdeckt? Unter jedem Video kannst du ihn melden.',
+   melden='Fehler im Video entdeckt?', melden_issue='Auf GitHub melden', melden_mail='per E-Mail',
+   betreff='Fehler im Video: {titel}', mailtext='Hallo Thomas,\n\nim Video „{titel}“ ist mir bei {zeit} ein Fehler aufgefallen:\n\n\n\nSeite: {url}\n\nVielen Dank!',
    warum=[('Ohne Tracking','Die Videos liegen auf unserem eigenen Webspace in Deutschland. Kein YouTube, keine Cookies, keine Statistik.'),
           ('Ohne Cookie-Banner','Weil nichts von Google oder anderen Diensten geladen wird, gibt es nichts wegzuklicken: Das Video läuft sofort.'),
           ('Mit Handbuch','Unter jedem Video geht es im Handbuch weiter, mit allen Einzelheiten zu der Funktion.')],
@@ -29,14 +43,14 @@ T = {
    stichw='Stichwörter', version='Deine Ablago-Version', version_ph='z. B. 0.290.14', v_hat='Was es in meiner Version gibt', v_neu='Was seit meiner Version neu ist',
    v_hilfe='Steht in Ablago unter Werkbank › Übersicht.', zuruecksetzen='Filter zurücksetzen',
    ein='Video', mehr='Videos', keins='Kein Video passt zu diesen Filtern.', abspielen='abspielen',
-   weiter='Im Handbuch weiterlesen ›', zurueck='‹ Alle Videos', schritte='Schritte im Video', seit='Seit Version', aufg='aufgenommen mit', neu_in='Was in Version {v} neu war', neu_bereich='Neu in {v}', neu='Neu',
-   footer='Ablago · Dokumentenablage für zu Hause und kleine Betriebe · Videos unter Apache-2.0 wie der Code',
+   weiter='Im Handbuch weiterlesen ›', laden='Video herunterladen (MP4)', zurueck='‹ Alle Videos', schritte='Schritte im Video', seit='Seit Version', aufg='aufgenommen mit', neu_in='Was in Version {v} neu war', neu_bereich='Neu in {v}', neu='Neu',
+   footer='Ablago · Dokumentenablage für zu Hause und kleine Betriebe · Videos: <a href="https://creativecommons.org/licenses/by/4.0/deed.de" rel="license">CC BY 4.0</a>, Ablago-Projekt. Du darfst die Videos gern teilen, zeigen und in eigenen Videos weiterverwenden, auch zugeschnitten oder übersetzt. Wir bitten nur um die Nennung „Ablago“ und einen Link auf <a href="https://ablago.app">ablago.app</a>. Wir freuen uns über jede Verwendung!',
    links=[('https://ablago.app','Webseite'),('https://ablago.app/impressum.html','Impressum'),('https://ablago.app/datenschutz.html#videos','Datenschutz'),('https://github.com/motom001/dms','Quellcode')]),
  'en': dict(lang='en', title='Ablago videos', desc='Short videos about the features of Ablago, without tracking and without cookies.', home='/en/', nav='Main navigation',
    site='https://ablago.app/en/', site_l='Website', help='https://help.ablago.app/en/', help_l='Help', cat_l='Catalog', lang_group='Language',
    sprache='<a href="/" hreflang="de" lang="de" title="Deutsch">DE</a><span aria-current="true">EN</span>',
    vorspann='Watch', h1='Ablago in short videos',
-   unter='Each feature shown in half a minute to a few minutes, with made-up sample data. The videos are recorded again with every new version and always show the current interface. For now they show the German interface; Ablago itself is also available in English.',
+   unter='Each feature shown in half a minute to a few minutes, with made-up sample data. The videos are recorded again automatically with every new version and always show the current interface. Found a mistake? You can report it below each video. For now they show the German interface; Ablago itself is also available in English.',
    warum=[('No tracking','The videos are stored on our own web space in Germany. No YouTube, no cookies, no statistics.'),
           ('No cookie banner','Nothing is loaded from Google or other services, so there is nothing to click away: the video plays right away.'),
           ('With the manual','Below each video, the manual continues with every detail of the feature.')],
@@ -44,8 +58,10 @@ T = {
    stichw='Keywords', version='Your Ablago version', version_ph='e.g. 0.290.14', v_hat='What my version has', v_neu='What is new since my version',
    v_hilfe='Shown in Ablago under Workbench › Overview.', zuruecksetzen='Reset filters',
    ein='video', mehr='videos', keins='No video matches these filters.', abspielen='play',
-   weiter='Continue in the manual ›', zurueck='‹ All videos', schritte='Steps in the video', seit='Since version', aufg='recorded with', neu_in='What was new in version {v}', neu_bereich='New in {v}', neu='New',
-   footer='Ablago · document filing for home and small businesses · videos under Apache-2.0 like the code',
+   weiter='Continue in the manual ›', laden='Download video (MP4)', zurueck='‹ All videos', schritte='Steps in the video', seit='Since version', aufg='recorded with', neu_in='What was new in version {v}', neu_bereich='New in {v}', neu='New',
+   melden='Found a mistake in the video?', melden_issue='Report it on GitHub', melden_mail='by email',
+   betreff='Mistake in video: {titel}', mailtext='Hello Thomas,\n\nin the video "{titel}" I noticed a mistake at {zeit}:\n\n\n\nPage: {url}\n\nThank you!',
+   footer='Ablago · document filing for home and small businesses · Videos: <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a>, Ablago project. You are welcome to share and show the videos and to use them in your own videos, also cut or translated. We only ask you to name “Ablago” and link to <a href="https://ablago.app">ablago.app</a>. We are happy about every use!',
    links=[('https://ablago.app/en/','Website'),('https://ablago.app/en/legal-notice.html','Legal notice'),('https://ablago.app/en/privacy.html#videos','Privacy'),('https://github.com/motom001/dms','Source code')]),
 }
 
@@ -66,7 +82,7 @@ def seite(sp):
     t = T[sp]
     warum = ''.join(f'<div><b>{e(a)}</b>{e(b)}</div>' for a, b in t['warum'])
     links = ''.join(f'<li><a href="{u}">{e(l)}</a></li>' for u, l in t['links'])
-    texte = {k: t[k] for k in ('alle','ein','mehr','keins','abspielen','weiter','zurueck','schritte','seit','neu_in','neu_bereich','neu','title')}
+    texte = {k: t[k] for k in ('alle','ein','mehr','keins','abspielen','weiter','laden','zurueck','schritte','seit','neu_in','neu_bereich','neu','title','home','melden','melden_issue','melden_mail','betreff','mailtext')}
     texte['version'] = VERSION
     return f'''<!doctype html>
 <html lang="{t['lang']}">
@@ -149,4 +165,5 @@ for bild in ('favicon.svg', 'favicon.ico', 'apple-touch-icon.png'):
     shutil.copy(os.path.join(HIER, bild), os.path.join(ZIEL, bild))
 open(os.path.join(ZIEL, 'index.html'), 'w', encoding='utf-8').write(seite('de'))
 open(os.path.join(ZIEL, 'en', 'index.html'), 'w', encoding='utf-8').write(seite('en'))
+json.dump(ZEITEN, open(os.path.join(ZIEL, 'zeiten.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 print(f'Videoseite gebaut: {len(videos)} Videos in {ZIEL}')
