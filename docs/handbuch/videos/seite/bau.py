@@ -45,7 +45,7 @@ T = {
    stichw='Stichwörter', version='Deine Ablago-Version', version_ph='z. B. 0.290.14', v_hat='Was es in meiner Version gibt', v_neu='Was seit meiner Version neu ist',
    v_hilfe='Steht in Ablago unter Werkbank › Übersicht.', zuruecksetzen='Filter zurücksetzen',
    ein='Video', mehr='Videos', keins='Kein Video passt zu diesen Filtern.', abspielen='abspielen',
-   weiter='Im Handbuch weiterlesen ›', zurueck='‹ Alle Videos', schritte='Schritte im Video', seit='Seit Version', aufg='aufgenommen mit', neu_in='Was in Version {v} neu war', neu_bereich='Neu in {v}', neu='Neu',
+   weiter='Im Handbuch weiterlesen ›', laden='Video herunterladen (MP4)', zurueck='‹ Alle Videos', schritte='Schritte im Video', seit='Seit Version', aufg='aufgenommen mit', neu_in='Was in Version {v} neu war', neu_bereich='Neu in {v}', neu='Neu',
    footer='Ablago · Dokumentenablage für zu Hause und kleine Betriebe · Videos: <a href="https://creativecommons.org/licenses/by/4.0/deed.de" rel="license">CC BY 4.0</a>, Ablago-Projekt. Du darfst die Videos gern teilen, zeigen und in eigenen Videos weiterverwenden, auch zugeschnitten oder übersetzt. Wir bitten nur um die Nennung „Ablago“ und einen Link auf <a href="https://ablago.app">ablago.app</a>. Wir freuen uns über jede Verwendung!',
    links=[('https://ablago.app','Webseite'),('https://ablago.app/impressum.html','Impressum'),('https://ablago.app/datenschutz.html#videos','Datenschutz'),('https://github.com/motom001/dms','Quellcode')]),
  'en': dict(lang='en', title='Ablago videos', desc='Short videos about the features of Ablago, without tracking and without cookies.', home='/en/', nav='Main navigation',
@@ -60,7 +60,7 @@ T = {
    stichw='Keywords', version='Your Ablago version', version_ph='e.g. 0.290.14', v_hat='What my version has', v_neu='What is new since my version',
    v_hilfe='Shown in Ablago under Workbench › Overview.', zuruecksetzen='Reset filters',
    ein='video', mehr='videos', keins='No video matches these filters.', abspielen='play',
-   weiter='Continue in the manual ›', zurueck='‹ All videos', schritte='Steps in the video', seit='Since version', aufg='recorded with', neu_in='What was new in version {v}', neu_bereich='New in {v}', neu='New',
+   weiter='Continue in the manual ›', laden='Download video (MP4)', zurueck='‹ All videos', schritte='Steps in the video', seit='Since version', aufg='recorded with', neu_in='What was new in version {v}', neu_bereich='New in {v}', neu='New',
    melden='Found a mistake in the video?', melden_issue='Report it on GitHub', melden_mail='by email',
    betreff='Mistake in video: {titel}', mailtext='Hello Thomas,\n\nin the video "{titel}" I noticed a mistake at {zeit}:\n\n\n\nPage: {url}\n\nThank you!',
    footer='Ablago · document filing for home and small businesses · Videos: <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a>, Ablago project. You are welcome to share and show the videos and to use them in your own videos, also cut or translated. We only ask you to name “Ablago” and link to <a href="https://ablago.app">ablago.app</a>. We are happy about every use!',
@@ -84,7 +84,7 @@ def seite(sp):
     t = T[sp]
     warum = ''.join(f'<div><b>{e(a)}</b>{e(b)}</div>' for a, b in t['warum'])
     links = ''.join(f'<li><a href="{u}">{e(l)}</a></li>' for u, l in t['links'])
-    texte = {k: t[k] for k in ('alle','ein','mehr','keins','abspielen','weiter','zurueck','schritte','seit','neu_in','neu_bereich','neu','title','melden','melden_issue','melden_mail','betreff','mailtext')}
+    texte = {k: t[k] for k in ('alle','ein','mehr','keins','abspielen','weiter','laden','zurueck','schritte','seit','neu_in','neu_bereich','neu','title','melden','melden_issue','melden_mail','betreff','mailtext')}
     texte['version'] = VERSION
     texte['mail'] = MELDE_MAIL
     return f'''<!doctype html>

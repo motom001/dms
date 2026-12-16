@@ -268,6 +268,12 @@
       E(v.handbuch) +
       '">' +
       E(L.weiter) +
+      '</a> <a class="laden" href="/videos/' +
+      E(v.id) +
+      '.mp4" download="ablago-' +
+      E(v.id) +
+      '.mp4">' +
+      E(L.laden) +
       '</a><p class="melden">' +
       E(L.melden) +
       ' <a id="melden-issue" href="#">' +

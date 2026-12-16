@@ -527,9 +527,13 @@ footer a {
   font-weight: 700;
   min-width: 3.2em;
 }
-.detail .weiter {
+.detail .weiter,
+.detail .laden {
   display: inline-block;
   margin-top: 18px;
+}
+.detail .laden {
+  margin-left: 16px;
 }
 @media (max-width: 900px) {
   .detail {
