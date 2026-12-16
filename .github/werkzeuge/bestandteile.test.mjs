@@ -454,8 +454,12 @@ test('Gesamtlauf: aus dem Ordner der Stücklisten entstehen Text und drei Anhän
     'v9.9.8',
   ]);
   const text = readFileSync(join(aus, 'bestandteile.md'), 'utf8');
-  assert.match(text, /\*\*Neue Version:\*\* busybox-binsh 1\.37\.0-r30 → 1\.37\.0-r31/);
-  assert.match(text, /\*\*Neu:\*\*.*react 19\./);
+  // Je Art eine Unterliste, ein Bestandteil je Zeile.
+  assert.match(text, /^- \*\*Neue Version\*\* \(\d+\):$/m);
+  assert.match(text, /^ {2}- busybox-binsh 1\.37\.0-r30 → 1\.37\.0-r31$/m);
+  assert.match(text, /^- \*\*Neu\*\* \(\d+\):$/m);
+  assert.match(text, /^ {2}- react 19\./m);
+  assert.doesNotMatch(text, /→ [^;\n]+; /);
   const zeilen = ausCsv(readFileSync(join(aus, DATEIEN.csv), 'utf8'));
   for (const art of ['Ablago selbst', 'Laufzeit', 'Handbuch', 'Schrift', 'npm (Oberfläche)', 'Alpine-Paket'])
     assert.ok(
