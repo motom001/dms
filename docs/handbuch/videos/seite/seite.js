@@ -3,12 +3,12 @@
   var $=function(id){return document.getElementById(id)};
   var raster=$('raster'),suche=$('suche'),zahl=$('zahl'),bereiche=$('bereiche'),stw=$('stichwoerter');
   var aktiv=L.alle, gewaehlt=[], dlg=null;
-  function E(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+  function E(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
   function zeit(s){return Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0')}
   function vz(a){return String(a||'').split('.').map(function(x){return parseInt(x,10)||0})}
   function vcmp(a,b){a=vz(a);b=vz(b);for(var i=0;i<3;i++){if((a[i]||0)!==(b[i]||0))return (a[i]||0)-(b[i]||0)}return 0}
   function rel(v){return 'https://github.com/motom001/dms/releases/tag/v'+v}
-  function chip(text,an,anz){var c=document.createElement('button');c.type='button';c.className='chip';c.setAttribute('aria-pressed',an);c.innerHTML=E(text)+(anz!=null?'<span class="anz">'+anz+'</span>':'');c.dataset.wert=text;return c}
+  function chip(text,an,anz){var c=document.createElement('button');c.type='button';c.className='chip';c.setAttribute('aria-pressed',an);c.innerHTML=E(text)+(anz!=null?'<span class="anz">'+E(anz)+'</span>':'');c.dataset.wert=text;return c}
   var NEU=L.version&&V.some(function(v){return v.seit===L.version})?L.neu_bereich.replace('{v}',L.version):null;
   [L.alle].concat(NEU?[NEU]:[]).concat(V.map(function(v){return v.bereich}).filter(function(b,i,a){return a.indexOf(b)===i})).forEach(function(b){
     var c=chip(b,b===aktiv);if(b===NEU)c.classList.add('neu');c.onclick=function(){aktiv=b;zeige()};bereiche.appendChild(c)});
@@ -34,7 +34,7 @@
     var t=filter();
     zahl.textContent=t.length===1?'1 '+L.ein:t.length+' '+L.mehr;
     $('zuruecksetzen').hidden=!(suche.value||gewaehlt.length||aktiv!==L.alle||ver);
-    raster.innerHTML=t.length?t.map(function(v){return '<article class="video"><button class="vorschau" type="button" data-id="'+v.id+'" aria-label="'+E(v.titel)+' '+L.abspielen+'"><img src="/videos/'+v.id+'.jpg" alt="" loading="lazy"><span class="play"></span><span class="dauer">'+zeit(v.dauer)+'</span>'+(NEU&&v.seit===L.version?'<span class="neu-marke">'+L.neu+'</span>':'')+'</button><div class="text"><h2><a href="#'+v.id+'">'+E(v.titel)+'</a></h2><p>'+E(v.kurz)+'</p><div class="marken">'+v.stichwoerter.map(function(m){return '<button type="button" data-stichwort="'+E(m)+'">'+E(m)+'</button>'}).join('')+'</div><p class="seit">'+L.seit+' <a href="'+rel(v.seit)+'">'+v.seit+'</a></p><a class="weiter" href="'+v.handbuch+'">'+L.weiter+'</a></div></article>'}).join(''):'<p class="keins">'+L.keins+'</p>';
+    raster.innerHTML=t.length?t.map(function(v){return '<article class="video"><button class="vorschau" type="button" data-id="'+E(v.id)+'" aria-label="'+E(v.titel)+' '+E(L.abspielen)+'"><img src="/videos/'+E(v.id)+'.jpg" alt="" loading="lazy"><span class="play"></span><span class="dauer">'+zeit(v.dauer)+'</span>'+(NEU&&v.seit===L.version?'<span class="neu-marke">'+E(L.neu)+'</span>':'')+'</button><div class="text"><h2><a href="#'+E(v.id)+'">'+E(v.titel)+'</a></h2><p>'+E(v.kurz)+'</p><div class="marken">'+v.stichwoerter.map(function(m){return '<button type="button" data-stichwort="'+E(m)+'">'+E(m)+'</button>'}).join('')+'</div><p class="seit">'+E(L.seit)+' <a href="'+E(rel(v.seit))+'">'+E(v.seit)+'</a></p><a class="weiter" href="'+E(v.handbuch)+'">'+E(L.weiter)+'</a></div></article>'}).join(''):'<p class="keins">'+E(L.keins)+'</p>';
   }
   raster.addEventListener('click',function(e){
     var b=e.target.closest('.vorschau');if(b){location.hash=b.dataset.id+'/play';return}
@@ -42,7 +42,7 @@
   function detail(id,spielen){
     var v=V.filter(function(x){return x.id===id})[0];if(!v){$('detail').hidden=true;$('liste').hidden=false;return}
     $('liste').hidden=true;$('detail').hidden=false;document.title=v.titel+' · '+L.title;
-    $('detail-innen').innerHTML='<a class="zurueck" href="#">'+L.zurueck+'</a><div class="detail"><div><video id="film" controls playsinline preload="metadata" poster="/videos/'+v.id+'.jpg" src="/videos/'+v.id+'.mp4"></video></div><div><h1>'+E(v.titel)+'</h1><p class="lang">'+E(v.text)+'</p><p class="meta">'+zeit(v.dauer)+' · '+L.seit+' <a href="'+rel(v.seit)+'" title="'+E(L.neu_in.replace('{v}',v.seit))+'">'+v.seit+'</a></p><div class="marken" style="margin-top:10px">'+v.stichwoerter.map(function(m){return '<button type="button" data-stichwort="'+E(m)+'">'+E(m)+'</button>'}).join('')+'</div><h2>'+L.schritte+'</h2><ol id="schritte">'+v.schritte.map(function(s,i){return '<li><button type="button" data-t="'+s[0]+'"><span class="t">'+zeit(s[0])+'</span><span>'+E(s[1])+'</span></button></li>'}).join('')+'</ol><a class="weiter" href="'+v.handbuch+'">'+L.weiter+'</a></div></div>';
+    $('detail-innen').innerHTML='<a class="zurueck" href="#">'+E(L.zurueck)+'</a><div class="detail"><div><video id="film" controls playsinline preload="metadata" poster="/videos/'+E(v.id)+'.jpg" src="/videos/'+E(v.id)+'.mp4"></video></div><div><h1>'+E(v.titel)+'</h1><p class="lang">'+E(v.text)+'</p><p class="meta">'+zeit(v.dauer)+' · '+E(L.seit)+' <a href="'+E(rel(v.seit))+'" title="'+E(L.neu_in.replace('{v}',v.seit))+'">'+E(v.seit)+'</a></p><div class="marken" style="margin-top:10px">'+v.stichwoerter.map(function(m){return '<button type="button" data-stichwort="'+E(m)+'">'+E(m)+'</button>'}).join('')+'</div><h2>'+E(L.schritte)+'</h2><ol id="schritte">'+v.schritte.map(function(s,i){return '<li><button type="button" data-t="'+E(s[0])+'"><span class="t">'+zeit(s[0])+'</span><span>'+E(s[1])+'</span></button></li>'}).join('')+'</ol><a class="weiter" href="'+E(v.handbuch)+'">'+E(L.weiter)+'</a></div></div>';
     var f=$('film');
     $('schritte').onclick=function(e){var b=e.target.closest('[data-t]');if(b){f.currentTime=+b.dataset.t;f.play().catch(function(){})}};
     f.addEventListener('timeupdate',function(){var bs=$('schritte').querySelectorAll('button'),k=-1;bs.forEach(function(b,i){if(+b.dataset.t<=f.currentTime+0.1)k=i});bs.forEach(function(b,i){b.setAttribute('aria-current',i===k)})});
