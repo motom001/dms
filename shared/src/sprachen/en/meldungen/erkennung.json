@@ -53,6 +53,7 @@
   "texterkennung.texterkennung-durch-paket-vom": "Text recognition by package cancelled by the administrator.",
   "erkennung.ki-nicht-zugelassen": "The folder type “{typ}” may not go to services on the network – nothing was sent to {name}; the built-in recognition took over.",
   "erkennung.ausgehend-nicht-automatisch": "looks like your own post (outgoing) – not assigned automatically",
+  "erkennung.werbung-nicht-automatisch": "looks like advertising – not assigned automatically",
   "erkennung.erechnung-verkaeufer": "Seller in the e-invoice",
   "erkennung.ausgehend-allgemein": "The issuer is your own organisation or someone in your household – is this an outgoing document?",
   "erkennung.erechnung-gelesen": "E-invoice read",

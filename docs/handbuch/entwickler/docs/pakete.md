@@ -634,8 +634,11 @@ inhalt:
 | `regionen` | nur in diesen Regionen (jede steht unter `regionen`); fehlt: im ganzen Land |
 | `ab`, `bis` | gilt ab bzw. bis zu diesem Jahr (einschließlich), 1583–9999 |
 | `jahre` | gilt nur in diesen Jahren (höchstens 30), z. B. Reformationstag 2017 bundesweit |
+| `werbung` | optional (ab Ablago 0.355.0, `DMS_REGION_WERBUNG_AB`, dms #1694): **Hinweise auf Werbung** in der Sprache des Landes, z. B. `Newsletter abbestellen`, `Gutscheincode`, `Angebot gültig bis` – je 3 bis 60 Zeichen, keiner doppelt, höchstens 200 |
 
 Je Regel genau eine Angabe aus `datum`, `ostern` und `vorDatum`; die Bedingungen gelten zusammen. Unbekannte Angaben, falsche Tage, Regionen ohne Eintrag und zu lange Listen lehnt Ablago beim Installieren und Aktualisieren ab – mit Dateiname, Stelle und Grund (de/en), z. B. `inhalt/region.yaml: feiertage[5]: genau eine Angabe aus datum, ostern und vorDatum.` Die Datei darf höchstens 64 KB groß sein. Dieselbe Prüfung macht [`pakete-pruefen`](#pakete-mit-ablago-pruefen) (echter Installer).
+
+**Hinweise auf Werbung (#1694):** „Wohin gehört das?“ sucht die Hinweise aus `werbung` aller installierten Regionspakete als ganze Wörter im Dokument (Groß- und Kleinschreibung und Satzzeichen egal, `werbungImText` in `shared/src/klassifizierung.ts`). Ab zwei verschiedenen Treffern (`WERBUNG_AB`) spricht das gegen jeden Mappentyp: ein Gegenanzeichen, kein Typ ist dann *sicher*, und die Post wird nie automatisch zugeordnet (`sichereZuordnung`). Ein einzelner Treffer zählt nicht – auch echte Rechnungen tragen „Newsletter abbestellen“ im Fuß. Liegt danach kein Typ über der Schwelle, liefert `POST /api/klassifizieren` `keinTyp: { grund: 'werbung', werbung: <Anzahl> }` (sonst `grund: 'belege'`). Der Kern selbst kennt keine Hinweise; ohne Regionspaket mit `werbung` bleibt es bei den übrigen Gegenanzeichen. Wähle Wendungen, die in echter Post kaum vorkommen.
 
 Auszug der deutschen Regeln (vollständig: `shared/regionen/de.yaml`, liefert für alle 16 Bundesländer 1990–2100 genau dasselbe wie der eingebaute Rechner `shared/src/feiertage.ts` – Test `server/test/regionspaket.test.ts`):
 

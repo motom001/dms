@@ -87,6 +87,7 @@ export interface Ergebnis {
   erwartet: { typ: string | null; typId: string | null; mappe: string; mappeDa?: boolean; absenderMappe?: string | null };
   typen?: Array<{ typ: string; sicherheit: number; belege: Beleg[] }>;
   vorschlag?: string | null;
+  schwelle?: number | null;
   absender?: string[];
   ziele?: string[];
   felder?: Record<string, string>;

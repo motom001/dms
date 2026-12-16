@@ -531,6 +531,8 @@
   "regionspaket.jahr": "{wo}: {feld} erwartet Jahre von {min} bis {max}.",
   "regionspaket.ab-bis": "{wo}: ab liegt nach bis.",
   "regionspaket.region-fehlt": "{wo}: die Region „{wert}“ steht nicht unter regionen.",
+  "regionspaket.werbung": "{wo}: erwartet einen Hinweis auf Werbung mit {min} bis {max} Zeichen, z. B. „Newsletter abbestellen“.",
+  "regionspaket.werbung-doppelt": "{wo}: der Hinweis „{wert}“ steht doppelt unter werbung.",
   "fragen.eine-ganze-zahl-von": "Eine ganze Zahl von {min} bis {max}.",
   "fragen.aber-alle-als-also": "aber alle als also am an auch auf aus bei bin bis bist da damit dann das dass dein deine dem den denn der des dich die dir doch du ein eine einem einen einer es etwas für gibt hab habe haben hast hat hatte ich ihr im in ist ja kann kannst mal man mein meine meinem meinen meiner mich mir mit muss nach nicht noch nun nur ob oder schon sein seine sich sie sind so über um und uns unser unsere vom von vor war waren was weil welche welcher welches wann warum was wem wen wer werde werden wie wieviel wird wo woher wohin zu zum zur the a an and or of to in is are what when where who how which my our",
   "fragen.du-beantwortest-fragen-zu": "Du beantwortest Fragen zu den Unterlagen dieser Ablage. Antworte auf Deutsch, kurz und sachlich, in einfachem Text ohne Markdown-Tabellen.",

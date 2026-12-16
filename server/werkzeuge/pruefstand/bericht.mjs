@@ -9,6 +9,7 @@ const NAMEN = {
   typ1: 'Mappentyp Platz 1',
   typ3: 'Mappentyp unter den ersten 3',
   vorschlag: 'Vorschlag (über der Schwelle) richtig',
+  nichts: 'ohne passenden Typ: richtig nichts vorgeschlagen',
   sicherFalsch: '„sicher“, aber falscher Typ',
   fuellVorn: 'aufgefüllter Typ fälschlich vorn',
   absender: 'Absender Platz 1',
@@ -238,7 +239,7 @@ export function markdown(bericht, vergleich) {
       ],
     ),
     '',
-    `„sicher“ heißt wie in „Wie sicher ist Ablago?“: Sicherheit ab 0,75 (bzw. der Schwelle). Absender zählt nur mit einer Mappe für den Absender, Zielmappe nur, wenn die Mappe vor dem Dokument schon da war.`,
+    `„sicher“ heißt wie in „Wie sicher ist Ablago?“: Sicherheit ab 0,75 (bzw. der Schwelle). Absender zählt nur mit einer Mappe für den Absender, Zielmappe nur, wenn die Mappe vor dem Dokument schon da war. „Ohne passenden Typ“ sind Werbung, Newsletter und Ähnliches (\`erwartung.mappe: keine\`): Richtig ist, keinen Typ über der Schwelle vorzuschlagen; ein „sicherer“ Typ zählt dort als „sicher, aber falsch“.`,
   ];
   const ungl = laeufe.filter(([, l]) => l.auffuellen !== undefined && l.auffuellen !== null);
   if (ungl.length)
