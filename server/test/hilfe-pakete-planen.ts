@@ -312,7 +312,8 @@ const zip = (d: Dateien) =>
     Object.entries(d).map(([name, inhalt]) => ({ name, daten: Buffer.isBuffer(inhalt) ? inhalt : Buffer.from(inhalt) })),
     new Date('2026-01-01T12:00:00Z'),
   );
-export const lies = (d: Dateien) => liesPaket(new Map(Object.entries(d).map(([n, x]) => [n, Buffer.isBuffer(x) ? x : Buffer.from(x)] as const)));
+export const lies = (d: Dateien) =>
+  liesPaket(new Map(Object.entries(d).map(([n, x]) => [n, Buffer.isBuffer(x) ? x : Buffer.from(x)] as const)));
 
 export function dms() {
   protokoll.setzeGrundstufe('fatal');
