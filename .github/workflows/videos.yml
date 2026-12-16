@@ -44,8 +44,8 @@ jobs:
   aufnehmen:
     if: github.event.pull_request.draft != true
     runs-on: ubuntu-24.04
-    # Vier Videos brauchen gut 10 Minuten; mit Bau und Browser rund 20.
-    timeout-minutes: 40
+    # Vierzehn Videos brauchen knapp 30 Minuten; mit Bau und Browser rund 40.
+    timeout-minutes: 75
     services:
       postgres:
         image: postgres:18

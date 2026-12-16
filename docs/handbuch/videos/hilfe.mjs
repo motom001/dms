@@ -47,6 +47,11 @@ const VORBEREITUNG = `
     b.innerHTML = '<span id="__nr" style="background:#f0a020;color:#1f3a5c;border-radius:14px;padding:3px 11px;font-size:16px"></span><span id="__text"></span>';
     document.documentElement.appendChild(b);
     document.body.style.marginTop = '${BALKEN}px';
+    // Der Balken schiebt die Seite um seine Höhe nach unten; der Rahmen der Ablage (100dvh) wird um so viel kürzer,
+    // sonst ragte er unten hinaus und Mausrad oder Heranrollen verschöben die ganze Seite samt Kopfzeile.
+    const kuerzer = document.createElement('style');
+    kuerzer.textContent = '.rahmen.ablage, .rahmen.werkbank, .rahmen.profil:has(.drei) { height: calc(100dvh - ${BALKEN}px) !important; }';
+    document.head.appendChild(kuerzer);
     window.__schritt = (n, t) => {
       sessionStorage.setItem('__schritt', JSON.stringify([n, t]));
       document.getElementById('__nr').textContent = n;
@@ -108,6 +113,9 @@ export async function starte({ aufnahme = null, sitzung = null, schritte = [] } 
     await pause(1400);
   }
   async function sanftZu(ort) {
+    // Das Mausrad rollt die Spalte unter dem Zeiger: erst in die Spalte des Ziels gehen.
+    const b0 = await ort.boundingBox();
+    if (b0) await zeige(Math.min(BREITE - 20, Math.max(20, b0.x + b0.width / 2)), HOEHE * 0.5);
     for (let i = 0; i < 80; i++) {
       const b = await ort.boundingBox();
       if (!b) return;
@@ -130,7 +138,8 @@ export async function starte({ aufnahme = null, sitzung = null, schritte = [] } 
       throw new Error(`Element nicht zu sehen: ${ort}`);
     };
     const b0 = await box();
-    if (b0.y < BALKEN + 12 || b0.y + b0.height > HOEHE - 20) await sanftZu(ort);
+    // Unten liegt oft eine feste Leiste (Speichern, Löschen): was dort endet, gilt als verdeckt.
+    if (b0.y < BALKEN + 12 || b0.y + b0.height > HOEHE - 72) await sanftZu(ort);
     const b = await box();
     await zeige(b.x + b.width / 2, b.y + b.height / 2);
     await pause(350);
