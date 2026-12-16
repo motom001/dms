@@ -81,6 +81,7 @@ Code, Oberfläche und Handbuch von Ablago benutzen dieselben deutschen Wörter. 
 | Rundgang | `Rundgang`, `rundgaenge.yaml` | Tour |
 | Selbsttest | `Selbsttest` | Self-test |
 | Sonst | `sonst` | Otherwise |
+| Standardkonto | `erkennung.standard`, `shared/src/erkennung/standard.ts` | Default account |
 | Stichtag | `stichtag` | Reference date |
 | Stufe | `STUFEN`, `Vorlage` | Level |
 | Suchfeld oben | `KopfSuche`, `SucheOben` | Search box at the top |
