@@ -49,6 +49,24 @@ The quickest way to photograph letters is **Photograph post** – as a large but
 
     **Merging two posts:** if the back ended up as a separate post, open the post with the front and tap **Merge with another post …** (also on the computer). Choose the other post – its pages (PDFs and photos) go at the end of the PDF, and the other post goes into the bin. Files that are neither PDF nor photo can't be appended this way; assign such post instead.
 
+### Sharing from another app { #teilen }
+
+If a letter arrives as a PDF in the app of your bank, insurer or energy supplier, you send it straight to *New post* from your phone:
+
+1. In the app, tap **Share** on the PDF and choose **Ablago**.
+2. Ablago opens on the page **Shared to Ablago** and shows which files have arrived. If you are not signed in, you sign in first; then it continues here.
+3. Tap **Put into New post**. This becomes a post just like with **+ New → Post**, and it opens straight away.
+
+You can share PDFs, photos and emails (`.eml`, `.msg`). Ablago only files them once you tap **Put into New post**. That way no other website can slip anything in. **Discard** drops everything.
+
+??? info "Ablago is not in the list? And on the iPhone?"
+    **Android:** Ablago appears when sharing once you have installed it as an app in Chrome or Edge (menu **⋮ → Install app** or **Add to home screen**) and opened Ablago once afterwards. If it is still missing, open Ablago once from the icon on the home screen and share again.
+
+    **iPhone and iPad:** There a web app cannot be a share target, so Ablago is not in the list. You have two ways:
+
+    - Save the PDF with **Share → Save to Files** and file it in Ablago with **+ New → Post – choose file or photo**.
+    - For a letter on paper or on the screen of another device, use **Photograph post** (see [Capturing post with your phone](#post-erfassen-am-handy)).
+
 ### Into Ablago by email { #per-e-mail-ins-dms }
 
 If whoever administers your Ablago has set up a [mailbox](https://help.ablago.app/admin/aktuell/en/postfaecher/) (e.g. `dms@…`), **you simply forward emails there** – or have invoices sent there right away. Every email becomes **exactly one** new post with the channel *Email*: subject, sender (under *From*) and date from the email, the text of the email on the post – and **every attachment a document of its own**. Three attachments give three documents, each with its file name and **in the order in which they appear in the email** (not sorted by name). Small embedded images such as logos in the signature do not become documents.

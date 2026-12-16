@@ -10,6 +10,7 @@ import { Abrufseite } from './abruf';
 import { Notfallseite } from './notfall';
 import { PcAnmeldung } from './pc';
 import { Fehlergrenze } from './Fehlergrenze';
+import { teilenAnmelden } from './ablage/teilen-speicher';
 
 /**
  * Musterseite der Bausteine (#967): nur im Entwicklungsmodus und im Testbau (VITE_MUSTER=1). Vite setzt beide Werte
@@ -50,6 +51,8 @@ export function zeige() {
       </StrictMode>,
     );
   } else {
+    // Teilen → Ablago (#2002): Der Service Worker nimmt Dateien an, die Android an die installierte App teilt.
+    teilenAnmelden();
     starteSammler();
     starteErreichbarkeit();
     wurzel.render(

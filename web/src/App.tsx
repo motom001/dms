@@ -22,6 +22,7 @@ import { NeuKnopf, PostAblage } from './ablage/NeuePost';
 import { SucheOben } from './ablage/SucheOben';
 import { Begleiter } from './begleiter/Begleiter';
 import { PostKamera } from './ablage/PostKamera';
+import { Teilen } from './ablage/Teilen';
 import { ErreichbarkeitsBanner, useBeiWiederErreichbar } from './erreichbar';
 import { Pikto } from './piktogramme';
 import { UeberDms } from './UeberDms';
@@ -119,6 +120,8 @@ export function App() {
   else if (bereich === 'werkbank') inhalt = <Werkbank teile={teile} />;
   else if (teile[0] === 'api-doku') inhalt = <ApiDoku />;
   else if (entdeckenSeite) inhalt = <Entdecken />;
+  // Teilen → Ablago (#2002): nach dem Teilen aus einer anderen App, nach der Anmeldung.
+  else if (teile[0] === 'teilen') inhalt = <Teilen />;
   else if (bereich === 'profil') inhalt = <Profil teile={teile} />;
   else inhalt = <Ablage teile={teile} suche={suche} />;
 

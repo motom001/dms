@@ -1639,5 +1639,17 @@
   "nachsehen.rueckgaengig": "Rückgängig",
   "nachsehen.ist-rueckgaengig": "Rückgängig gemacht",
   "nachsehen.rueckmeldung": "Danke, notiert.",
-  "nachsehen.passt-bestaetigt": "Passt"
+  "nachsehen.passt-bestaetigt": "Passt",
+  "teilen.titel": "Geteilt an Ablago",
+  "teilen.lade": "Lade, was du geteilt hast …",
+  "teilen.angekommen_one": "Diese Datei ist angekommen:",
+  "teilen.angekommen_other": "Diese {anzahl} Dateien sind angekommen:",
+  "teilen.ablegen": "In Neue Post legen",
+  "teilen.verwerfen": "Verwerfen",
+  "teilen.warum": "Ablago legt geteilte Dateien erst ab, wenn du hier tippst. So kann keine fremde Seite dir etwas unterschieben.",
+  "teilen.zu-gross_one": "Eine Datei ist größer als 100 MB und wird nicht abgelegt.",
+  "teilen.zu-gross_other": "{anzahl} Dateien sind größer als 100 MB und werden nicht abgelegt.",
+  "teilen.nichts": "Hier liegt gerade nichts. Tippe in einer anderen App auf „Teilen“ und wähle Ablago, dann kommt die Datei hierher.",
+  "teilen.fehler": "Die geteilte Datei ist nicht angekommen. Teile sie bitte noch einmal.",
+  "teilen.zur-ablage": "Zur Ablage"
 }
