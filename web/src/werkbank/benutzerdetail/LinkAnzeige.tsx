@@ -3,6 +3,7 @@ import { kontoApi, type LinkErgebnis } from '../../api/konto';
 import { t } from '../../sprache';
 import { Feld, Knopf } from '../../bausteine';
 import { LinkQrCode } from './LinkQrCode';
+import { emailAnzeige } from '../../../../shared/src/schutzart';
 
 export function LinkAnzeige({ e, schliessen }: { e: LinkErgebnis; schliessen?: () => void }) {
   const [kopiert, setKopiert] = useState(false);
@@ -27,7 +28,8 @@ export function LinkAnzeige({ e, schliessen }: { e: LinkErgebnis; schliessen?: (
         {t('werkbank.benutzer.er-funktioniert-nur-einmal', {
           wert: e.mailFehler
             ? t('werkbank.benutzer.die-e-mail-an', { email: e.benutzer.email, mailFehler: e.mailFehler })
-            : t('werkbank.benutzer.schicke-diesen-link-an', { email: e.benutzer.email }),
+            : // Ohne Adresse (Anmeldung nur mit Passwort, #1963) steht hier der Name statt der Platzhalter-Adresse.
+              t('werkbank.benutzer.schicke-diesen-link-an', { email: emailAnzeige(e.benutzer.email) || e.benutzer.name }),
         })}
       </p>
       <div className="linkzeile">

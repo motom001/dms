@@ -17,15 +17,24 @@ Videodateien.
 | `filme.mjs` | Was im Browser passiert, je Video eine Funktion |
 | `hilfe.mjs` | Browser mit Aufnahme (1920 × 1080), Mauszeiger, Schrittbalken, langsames Scrollen |
 | `aufnehmen.mjs` | Nimmt alle Videos nacheinander auf; jedes baut auf dem vorigen auf |
-| `nachbearbeiten.py` | Kürzt Wartezeiten, macht MP4 und Vorschaubild, rechnet die Zeiten der Schritte um |
+| `nachbearbeiten.py` | Kürzt Wartezeiten, macht MP4, Vorschaubild und eine bewegte GIF-Vorschau (für die README des Repos), rechnet die Zeiten der Schritte um |
 | `seite/` | Übersichtsseite: `bau.py` baut sie aus `videos.json` und den Zeiten |
+
+## Familie Muster
+
+Die Videos spielen bei der erfundenen Familie Muster: Lena richtet Ablago ein und ist angemeldet, wenn ein Video
+beginnt. „Personen einladen“ legt Tom und Jonas an (alle mit demselben Passwort, nur für die Aufnahme). Ab dann
+wechselt ein Video die Person mit `wechsle(h, 'Tom')`: Abmelden, Kachel wählen, Passwort – so, wie es jemand am
+gemeinsamen Rechner tut. Nach dem Video meldet `aufnehmen.mjs` Lena wieder an.
 
 ## Ein neues Video
 
 1. In `videos.json` einen Eintrag mit neuer `id` anlegen. `seit` ist die Version, mit der die Funktion kommt (die
    nächste, wenn sie gerade entsteht). Die Schritte sind kurze Sätze, die oben im Balken stehen.
 2. In `filme.mjs` eine Funktion mit derselben id, die nacheinander `h.schritt(1)`, `h.schritt(2)` … aufruft.
-3. Im Pull Request (bereit zur Prüfung) nimmt der Workflow die Videos auf und legt sie als Artefakt „videos“ ab.
+3. Braucht das Video Vorarbeit, die man nicht sehen muss (eine Aufgabe von Tom, ein angenommenes Passwort), steht sie in
+   `vorher[id]` bzw. `nachher[id]` in `filme.mjs`. Sie läuft über die API mit `w.api(name, methode, pfad, daten)`.
+4. Im Pull Request (bereit zur Prüfung) nimmt der Workflow die Videos auf und legt sie als Artefakt „videos“ ab.
    Hochgeladen wird erst mit dem nächsten Release.
 
 Lokal: Ablago mit leerer, angebundener Datenbank starten (`ABLAGO_DATABASE_URL`, `ABLAGO_EINGANG`), dann
@@ -35,8 +44,13 @@ ABLAGO_URL=http://localhost:3000 ABLAGO_EINGANG=… ABLAGO_POST=<Beispiel-PDF> n
 python3 nachbearbeiten.py /tmp/videos && python3 seite/bau.py /tmp/videos
 ```
 
+Ein einzelnes Video lässt sich nach einem ersten Lauf noch einmal aufnehmen: `ABLAGO_AB=<id>` beginnt dort,
+`ABLAGO_BIS=<id>` hört danach auf. Dafür muss Ablago im Stand vor diesem Video sein (z. B. Datenbank und Datenordner
+vorher sichern und zurückspielen).
+
 Die Adresse eines Videos steht fest, bevor es aufgenommen ist: `https://cdn.ablago.app/#<id>` (englisch `/en/#<id>`).
-So kann das Handbuch oder eine Release-Notiz gleich darauf verweisen.
+So kann das Handbuch oder eine Release-Notiz gleich darauf verweisen. Die bewegte Vorschau liegt unter
+`https://cdn.ablago.app/videos/<id>.gif`; die README des Repos zeigt die von `neue-post-ablegen`.
 
 ## Lizenz
 

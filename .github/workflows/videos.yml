@@ -45,11 +45,11 @@ jobs:
   aufnehmen:
     if: github.event.pull_request.draft != true
     runs-on: ubuntu-24.04
-    # Vier Videos brauchen gut 7 Minuten je Sprache; mit Bau und Browser rund 30.
-    timeout-minutes: 60
+    # Vierzehn Videos auf Deutsch brauchen knapp 30 Minuten, vier auf Englisch gut 7; mit Bau und Browser rund 50.
+    timeout-minutes: 90
     services:
       postgres:
-        image: postgres:18
+        image: mirror.gcr.io/library/postgres:18
         env:
           POSTGRES_USER: dms
           POSTGRES_PASSWORD: dms
