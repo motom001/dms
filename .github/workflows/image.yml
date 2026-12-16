@@ -1198,6 +1198,21 @@ jobs:
       version: ${{ needs.version.outputs.handbuch }}
       ref: ${{ github.sha }}
 
+  # Videos zu den Funktionen (#2028): wie die Handbücher erst nach dem Release, damit die Seite die neue Version kennt
+  # („Neu in …“). Nimmt alle Videos neu auf und lädt sie nach cdn.ablago.app. Scheitert das, bleibt das Release gültig –
+  # die Videoseite zeigt dann bis zum nächsten Release den alten Stand.
+  videos:
+    needs: [version, release]
+    if: always() && needs.release.result == 'success'
+    permissions:
+      contents: read
+    uses: ./.github/workflows/videos.yml
+    with:
+      version: ${{ needs.version.outputs.version }}
+      ref: ${{ github.sha }}
+    # Zugang zum Webspace (ABLAGO_CDN_*).
+    secrets: inherit
+
   # Handbücher für die Hilfeseite: help.ablago.app entsteht seit 5.12.2026 in motom001/dms-grundlagen (site/KONZEPT.md dort).
   # Dafür hängt jedes Release die gebauten Handbücher (Artefakt „handbuch“ aus handbuch.yml, ohne Startseite) als
   # handbuch.tar.gz an; dms-grundlagen holt sie ohne Token ab. Scheitert das, bleibt das Release gültig – nur die
