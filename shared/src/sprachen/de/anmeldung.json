@@ -123,6 +123,7 @@
   "schutzart.fehler.warnung": "Bitte bestätige zuerst die Warnung.",
   "schutzart.fehler.mehrere-konten": "Das Passwort lässt sich nur abschalten, solange es genau ein Konto gibt – deins.",
   "schutzart.fehler.passwort-noetig": "Bitte lege ein Passwort fest.",
+  "schutzart.fehler.schon-gesetzt": "Du hast schon ein Passwort. Ändere es unter „Passwort ändern“, dafür brauchst du das bisherige.",
   "hinweis.fehler.lang": "Der Kennworthinweis darf höchstens {anzahl} Zeichen lang sein.",
   "hinweis.fehler.verraet": "Der Kennworthinweis darf das Passwort nicht enthalten. Schreib etwas, das nur dich daran erinnert.",
   "schutzart.oeffnet": "Ablago öffnet …",
