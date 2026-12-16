@@ -105,6 +105,8 @@ export async function starte({ aufnahme = null, sitzung = null, schritte = [] } 
   }
   async function klick(ort) {
     await hin(ort);
+    // Knöpfe, die noch arbeiten (aria-busy, etwa während Ablago den Paketkatalog fragt), dürfen länger brauchen.
+    for (let i = 0; i < 180 && !(await ort.isEnabled().catch(() => true)); i++) await pause(1000);
     await ort.click();
     await pause(700);
   }

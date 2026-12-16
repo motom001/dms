@@ -101,6 +101,13 @@ for (const v of videos) {
   } catch (e) {
     fehler++;
     console.error(`✗ ${v.id}: ${e.message}`);
+    // Was die Seite gerade zeigt, damit der Fehler auch ohne das Bild im Artefakt zu verstehen ist.
+    const zu_sehen = await h.s
+      .locator('main, body')
+      .first()
+      .innerText()
+      .catch(() => '');
+    console.error(zu_sehen.slice(0, 1500));
     await h.s.screenshot({ path: join(ROH, `${v.id}-fehler.png`) }).catch(() => {});
   }
   const pfad = await h.ende();
@@ -109,5 +116,7 @@ for (const v of videos) {
     await writeFile(join(ROH, `${v.id}.json`), JSON.stringify({ schritte: h.marken.map((m) => m[1]) }));
     console.log(`✓ ${v.id} (${Math.round((Date.now() - beginn) / 1000)} s, ${h.marken.length} Schritte)`);
   }
+  // Jedes Video baut auf dem vorigen auf; nach einem Fehler hätten die folgenden nur Folgefehler.
+  if (fehler) break;
 }
 process.exit(fehler ? 1 : 0);
