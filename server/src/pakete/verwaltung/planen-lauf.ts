@@ -21,6 +21,8 @@ export interface PlanMehr {
   geplant?: { typen: Set<string>; sichten: Set<string> };
   quelle?: PlanQuelle;
   sammel?: Set<string>;
+  /** Pakete, die im selben Durchgang kommen (#1998) – für die Namen in „Was mitkommt“. */
+  mit?: Paket[];
   ablauf?: boolean;
   /**
    * Grenze aus Frage 1 statt der gespeicherten (#1591, #1566): nur der Einrichtungsassistent, der vor „Jetzt einrichten“

@@ -46,7 +46,7 @@ g.React = React;
 const WEB = new URL('../../web/src/', import.meta.url).href;
 const lade = (pfad: string): Promise<any> => import(WEB + pfad); // eslint-disable-line @typescript-eslint/no-explicit-any -- Module der Oberfläche, je Pfad ein anderes
 const { Hilfe, useHandbuch } = await lade('Hilfe.tsx');
-const { Sammelassistent } = await lade('assistent/Schritte.tsx');
+const { Rahmen, Sammelassistent, VOR } = await lade('assistent/Schritte.tsx');
 const { setzeStand, leereSammlung } = await lade('assistent/stand.ts');
 const { neuerLauf } = await lade('assistent/ausfuehren.ts');
 const { Einrichtungsassistent } = await lade('einrichtung.tsx');
@@ -205,6 +205,28 @@ describe('Einrichtungsassistent ohne KontoProvider (#881)', () => {
       assert.ok(html.length > 200, html);
     }
     setzeStand((x: Record<string, unknown>) => ({ ...x, neu: false, lauf: null }));
+  });
+
+  it('Schrittleiste (#1996): übersprungene Schritte fehlen in Leiste und Zählung', () => {
+    const wahl = (technisch?: { code: boolean; datenbank: boolean }) => {
+      setzeStand((x: Record<string, unknown>) => ({ ...x, neu: false, spracheGewaehlt: true, lauf: null, aendern: null, technisch }));
+      return zeichne(h(Rahmen, { aktiv: VOR.wahl, titel: 'Neu oder Sicherung' }, 'Inhalt'));
+    };
+    const schritte = (html: string) => [...html.matchAll(/<span class="name">([^<]*)<\/span>/g)].map((m) => m[1]);
+    // Heimnetz und schon angebundene Datenbank: weder Code noch Datenbank.
+    let html = wahl({ code: false, datenbank: false });
+    assert.match(html, /Einrichtung · Schritt 2 von 10/);
+    assert.match(html, /aria-label="Schritt 2 von 10: Neu oder Sicherung"/);
+    assert.deepEqual(schritte(html).slice(0, 3), ['Sprache', 'Neu oder Sicherung', 'Ablage']);
+    assert.match(html, /<span class="nr" aria-hidden="true">10<\/span><span class="name">Fertig/, 'Nummern ohne Lücke');
+    // Nur der Code fällt weg (Heimnetz, Datenbank im Assistenten).
+    html = wahl({ code: false, datenbank: true });
+    assert.match(html, /aria-label="Schritt 3 von 11: Neu oder Sicherung"/);
+    assert.deepEqual(schritte(html).slice(0, 3), ['Sprache', 'Datenbank', 'Neu oder Sicherung']);
+    // Ohne Angabe (Stand aus einer älteren Version): alle zwölf wie bisher.
+    html = wahl(undefined);
+    assert.match(html, /aria-label="Schritt 4 von 12: Neu oder Sicherung"/);
+    setzeStand((x: Record<string, unknown>) => ({ ...x, technisch: undefined }));
   });
 
   it('Pakete in Schritten (#1515): Leiste, erster Schritt Herkunft und „Weiter: Rechte“ zeichnen ohne Konto', () => {

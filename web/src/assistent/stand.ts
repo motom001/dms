@@ -13,6 +13,7 @@ import {
   type PlanDarf,
 } from '../../../shared/src/einrichtungsplan';
 import type { AblaufErgebnis } from '../../../shared/src/pakete';
+import { BEISPIEL_NOETIG } from '../../../shared/src/beispielablage';
 import type { NotfallkontaktEingabe } from '../../../shared/src/notfallkontakte';
 import type { PaketWahl } from '../werkbank/PaketAblauf';
 import type { Vorlage } from '../../../shared/src/werkbankansicht';
@@ -140,6 +141,11 @@ export interface Assistentenstand {
   /** Ein Schritt, der während des Laufs geändert wird (nach einem Fehler). */
   aendern: Ansicht | null;
   dateiFehler: DateiFehler[];
+  /**
+   * Kommen „Code“ und „Datenbank“ in dieser Einrichtung vor (#1996)? Aus dem Heimnetz fällt der Code meist weg (#1965), mit
+   * schon angebundener Datenbank ihr Schritt. Fehlt die Angabe, zeigt die Schrittleiste beide.
+   */
+  technisch?: { code: boolean; datenbank: boolean };
 }
 
 /** Nur im Speicher – nie in sessionStorage. */
@@ -221,6 +227,9 @@ export function setzeStand(f: (s: Assistentenstand) => Assistentenstand) {
   for (const h of hoerer) h();
 }
 export const setzeSammlung = (f: (s: Sammlung) => Sammlung) => setzeStand((x) => ({ ...x, sammlung: f(x.sammlung) }));
+/** Beispiel-Ablage (#988, #2000): gewünscht (Schritt „Nutzung“) und die nötigen Pakete gewählt (Basis, Haushalt, Verträge). */
+export const paketeFuerBeispiele = (s: Sammlung) => BEISPIEL_NOETIG.every((id) => s.pakete?.pakete.some((p) => p.id === id));
+export const mitBeispielablage = (s: Sammlung) => !!s.optional.beispielablage && paketeFuerBeispiele(s);
 export const holeStand = () => zustand;
 
 /** Alles vergessen (nach „Einrichtung abschließen“ oder „Neu einrichten“ abgewählt). */
@@ -331,7 +340,8 @@ export function sammlungAus(p: Einrichtungsplan, hinweise: string[]): Sammlung {
       adresse: p.optional.adresse ?? '',
       bundesland: p.optional.bundesland ?? '',
       beispiele: false,
-      ...(mitBeispielen(p) ? { beispielablage: true } : {}),
+      // Die Datei beantwortet die Frage (#2000) – auch mit Nein, sonst gälte im Schritt „Nutzung“ die Vorgabe.
+      beispielablage: mitBeispielen(p),
       ...(p.optional.beruflich ? { beruflich: true } : {}),
       ...(p.optional.hilfeOnline ? { hilfeOnline: true } : {}),
       mail: m

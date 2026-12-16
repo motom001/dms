@@ -11,7 +11,7 @@ Ablago runs – **recommended** – as two containers: the application (`ghcr.io
 
 ## The setup assistant {#der-einrichtungsassistent}
 
-On the first visit, an assistant guides you through setup in twelve steps. Every step has a **?** at the top that opens exactly the matching section here.
+On the first visit, an assistant guides you through setup in up to twelve steps. Every step has a **?** at the top that opens exactly the matching section here. Steps your installation does not need are left out of the step bar and the count: from the home network usually the [code](#einrichtungscode), with a database already connected (e.g. in the `dms-komplett` image or with `ABLAGO_DATABASE_URL`) the [database](#datenbank). Then there are ten steps.
 
 **First collect, then set up:** language, code, database and "New or backup" take effect immediately because they are technically necessary. From "Library" onwards the assistant only collects: name of the Library, your account, what you use Ablago for, what Ablago may do, packages and optional items. **Nothing** is created in the process. With **Back** or a click in the step bar you can get to each of these steps at any time. At the end the [summary](#zusammenfassung) shows everything on one page, and only **Set up now** gets going. If you cancel before that or reload the page, no half-finished setup remains. The browser remembers your entries until then, but not passwords.
 
@@ -77,6 +77,7 @@ First you choose **how you all sign in**: **With a password only** (preselected;
 - **For my work or my business** and **Both** set the attribute [used for work](organisation.md#nutzung): folder types then show their work-related fields, and packages that keep records longer for work use set this up straight away when installed.
 - The answer **helps decide which packages Ablago chooses** ([Packages](#pakete-dazuholen)): for home Basis, Household, Contracts and Invoices; for work Basis, Contracts, Invoices and Compliance; for "Both" all of them – as far as they exist in the catalogue and [What may Ablago do?](#was-darf-ablago) allows them.
 - **How much should the Workbench show?** After the answer you choose one of the five levels *Beginner*, *Household*, *Self-employed*, *Business* or *Everything*. Preselected is *Beginner* for home and *Self-employed* for work. Everyone who manages can later choose a different level for themselves (see [Customising the workbench](uebersicht.md#werkbank-anpassen)).
+- **Would you like to start with examples?** A question of its own in this step: **Yes, with examples** creates, with **Set up now**, a small Library of a made-up family from the packages' examples, **No, start empty** does not. Preselected is *Yes* for home and *No* for work. Under **Workbench → [Example Library](beispielablage.md)** the examples are gone again with one click. It needs the packages Basis, Household and Contracts; if they are not in the choice, [Optional items](#optionales) and the summary say so.
 
 **Your organisation:** for work use, the step asks right below for your own organisation – name, address, email and phone. Only the name is required, everything else is optional. With **Set up now**, Ablago creates an organisation with the attribute [own organisation](organisation.md) from it, so Ablago knows who "we" are, for example for GDPR access requests. This needs the **Basis** package (1.7.0 or later) – once an organisation is entered, Basis is required, and the summary tells you if it is missing. If you leave all fields empty, Ablago creates none; you can do that later in the library.
 
@@ -104,7 +105,7 @@ Installation only happens with **Set up now**; here you only see what is coming.
 - **No packages are added on their own later**, even if the catalogue recommends new ones.
 - The list of installed packages and who chose them (Ablago or you) is recorded in the evidence journal (operation, packages).
 
-**Next** leads to **one** page with the packages' questions: the [permissions](pakete.md#rechte-eines-pakets) of all packages with code (one tick for all), names only in case of conflicts, supplied automations and required settings, then **Take over packages and continue** (see [Installing several packages in one step](pakete.md#mehrere-pakete-in-einem-schritt-installieren)). Examples are only asked about under [Optional items](#optionales).
+**Next** leads to **one** page with the packages' questions: the [permissions](pakete.md#rechte-eines-pakets) of all packages with code (one tick for all), names only in case of conflicts, supplied automations and required settings, then **Take over packages and continue** (see [Installing several packages in one step](pakete.md#mehrere-pakete-in-einem-schritt-installieren)). Examples are already asked about in the [Use](#nutzung) step.
 
 **Choose yourself** shows the whole catalogue as under Workbench → Packages. What the first question does not allow is greyed out, with the reason in words. **Dependencies come along**, e.g. "Basis" for "Household"; **Further languages?** asks for additional languages of text recognition. **Show Ablago's choice** leads back. **Skip** is possible at any time; you add packages later under **Workbench → [Packages](pakete.md)**.
 
@@ -118,7 +119,7 @@ Five sections of the same structure, without save buttons of their own:
 
 - **Ablago's address**, suggested with the address in the browser. Clear the field if Ablago is not to have a fixed address.
 - **Region:** the state for public holidays, at first *none*. You set country and time zone under [Workbench → Settings → Region](region.md).
-- **Examples:** a single question, **Start with an example Library** – a small Library of an invented family from the packages' examples, gone again in one click (see [Example Library](beispielablage.md)). It needs the packages Basis, Household and Contracts; if they are not in the choice, the tick is locked and says why.
+- **Examples:** asked in the [Use](#nutzung) step. If you chose *Yes* there but Basis, Household or Contracts are missing from the packages, a note appears here – the Library then starts empty.
 - **Email sending:** only after the tick "Set up email sending now". For [email sending](e-mail-versand.md) your address and password are usually enough; the assistant suggests server, user and sender and marks them, **Next** takes them over into the summary. Sending is only set up with **Set up now**. You can test it after setup under **Workbench → Email and address**.
 - **Emergency contacts:** people you trust for an emergency, with name, email and optionally phone and note. They get no access, only a short info email without a link once sending is set up, and appear on the emergency sheet under "Whom to ask?". They are added with **Set up now**; later you manage them under [Workbench → Encryption](verschluesselung.md#notfallkontakte). They are deliberately not in the configuration file – it's third-party data.
 

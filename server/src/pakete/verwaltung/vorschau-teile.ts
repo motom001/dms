@@ -2,7 +2,7 @@
  * Teile der Vorschau: Text-Vorlagen, Vorgaben (#1038), Titel der Ziele, was mitkommt (#1047), Namen von Typen.
  */
 import { zieleVon, type Mappe, type Mappentyp } from '../../../../shared/src/model';
-import { DMS_RECHTE_TYPEN, type InstalliertesPaket } from '../../../../shared/src/pakete';
+import { DMS_RECHTE_TYPEN, type InstalliertesPaket, type Katalog, katalogPaketZu } from '../../../../shared/src/pakete';
 import { bereinigeVorlage, karteText } from '../../../../shared/src/ablaufvorlagen';
 import { typKennung } from '../../../../shared/src/kennungen';
 import { t } from '../../sprache/sprache';
@@ -144,20 +144,36 @@ export abstract class PaketVorschauTeile extends PaketUploads {
     return (_typen, titel) => index.get(titelKennung(titel)) ?? [];
   }
 
-  /** Namen für „Was mitkommt“ (#1047): Mappentyp eines Verweises und Bezeichnung eines Felds darin. */
-  protected mitkommtNamen(paket: Paket, installierte: InstalliertesPaket[], typen: Mappentyp[]): MitkommtNamen {
+  /**
+   * Namen für „Was mitkommt“ (#1047): Mappentyp eines Verweises und Bezeichnung eines Felds darin. Typen anderer Pakete
+   * aus der Ablage, sonst aus den Paketen, die im selben Durchgang kommen (#1998: Einrichtung, Sammeldatei,
+   * Abhängigkeiten), sonst der Name aus dem Katalog – der Schlüssel nur, wenn es keinen Namen gibt.
+   */
+  protected mitkommtNamen(
+    paket: Paket,
+    installierte: InstalliertesPaket[],
+    typen: Mappentyp[],
+    weitere: { mit?: Paket[]; katalog?: Katalog } = {},
+  ): MitkommtNamen {
+    const teile = (vw: string) => (vw.includes(':') ? vw.split(':') : [paket.manifest.id, vw]) as [string, string];
+    const da = (p: string, s: string) => typen.find((x) => x.id === installierte.find((i) => i.id === p)?.typen[s]);
+    const kommt = (p: string, s: string) => weitere.mit?.find((x) => x.manifest.id === p)?.typen.find((x) => x.schluessel === s);
+    // Versionen im Katalog: neueste zuerst.
+    const imKatalog = (p: string, s: string) => {
+      const k = weitere.katalog ? katalogPaketZu(weitere.katalog, p) : undefined;
+      return k?.versionen.flatMap((v) => v.inhalt.mappentypen).find((x) => x.schluessel === s)?.name;
+    };
     return {
       // Ohne „(paket)“ dahinter wie im Katalog: „60 Tage vor „Ende“ (Mietvertrag)“.
       typ: (vw) => {
-        const [p, s] = vw.includes(':') ? vw.split(':') : [paket.manifest.id, vw];
+        const [p, s] = teile(vw);
         if (p === paket.manifest.id || p === 'dms') return this.typName(vw, paket, installierte, typen);
-        return typen.find((x) => x.id === installierte.find((i) => i.id === p)?.typen[s])?.name ?? s;
+        return da(p, s)?.name ?? kommt(p, s)?.name ?? imKatalog(p, s) ?? s;
       },
       feld: (vw, key) => {
-        const [p, s] = vw.includes(':') ? vw.split(':') : [paket.manifest.id, vw];
+        const [p, s] = teile(vw);
         if (p === paket.manifest.id) return paket.typen.find((x) => x.schluessel === s)?.felder.find((f) => f.key === key)?.label ?? key;
-        const id = installierte.find((x) => x.id === p)?.typen[s];
-        return typen.find((x) => x.id === id)?.felder.find((f) => f.key === key)?.label ?? key;
+        return (da(p, s)?.felder ?? kommt(p, s)?.felder)?.find((f) => f.key === key)?.label ?? key;
       },
       // Feld in verknüpfter Mappe (#1557): nur Verweisfelder eigener Typen – deren Ziel steht als Verweis im Paket.
       ziel: (vw, key) => {

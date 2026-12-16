@@ -7,7 +7,7 @@ import { werkbankApi } from '../api/werkbank';
 import { t } from '../sprache';
 import { sprache } from '../../../shared/src/sprache';
 import { vorlageFuer } from '../../../shared/src/werkbankansicht';
-import { geheim, holeStand, setzeStand, STUFEN, type Lauf, type Stufe, type StufeStand } from './stand';
+import { geheim, holeStand, mitBeispielablage, setzeStand, STUFEN, type Lauf, type Stufe, type StufeStand } from './stand';
 
 /**
  * „Jetzt einrichten“ (#804): führt aus, was der Assistent gesammelt hat – Stufe für Stufe mit Fortschritt. Scheitert
@@ -162,7 +162,7 @@ const AUSFUEHREN: Record<Stufe, () => Promise<string | void | 'ausgelassen'>> = 
   // eines Fehlers – anlegen lässt sie sich später unter Werkbank → Beispiel-Ablage.
   async beispielablage() {
     const s = holeStand().sammlung;
-    if (!s.optional.beispielablage || !s.pakete) return 'ausgelassen';
+    if (!mitBeispielablage(s)) return 'ausgelassen';
     try {
       const r = await werkbankApi.beispielAblageAnlegen();
       if (r.fehler.length) return r.fehler.map((f) => `${f.name}: ${f.meldung}`).join(' · ');

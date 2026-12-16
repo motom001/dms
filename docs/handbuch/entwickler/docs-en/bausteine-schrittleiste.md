@@ -64,6 +64,7 @@ import { Schrittleiste } from '../bausteine';
 | `erledigt` | Which steps get a tick; by default all before the current one |
 | `klick` | What a click on step `i` does, or `null` (not clickable). Usually finished steps lead back |
 | `gesperrt` | Why step `i` is locked – shown below the bar on click (principle 6) |
+| `ausgelassen` | Step `i` is not part of this flow (#1996): it is missing from the bar, the numbers and “Step x of y”. Setup leaves out “Code” and “Database” this way when they are not shown |
 
 ### Files and tests { #dateien }
 
