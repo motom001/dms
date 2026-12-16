@@ -415,8 +415,7 @@
   },
   "server/src/formate/zip.ts": {
     "exports": [
-      "AES_ZUSATZ",
-      "zipName"
+      "AES_ZUSATZ"
     ]
   },
   "server/src/geheimnisse/geheimnis-sperre.ts": {

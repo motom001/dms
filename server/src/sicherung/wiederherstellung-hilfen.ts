@@ -61,6 +61,8 @@ export interface Abgleich {
   hinweise: string[];
   /** Ohne Eingabe vom Notfallblatt nicht lesbar (Schlüssel fehlt oder passt nicht). */
   schluesselNoetig: boolean;
+  /** Platz zum Einspielen (#1721): gebraucht (Dateien und Datenbank entpackt, mit Puffer), frei neben den Dateien. */
+  platz?: { benoetigt: number; frei: number | null; reicht: boolean };
 }
 
 export interface Laufzeit {

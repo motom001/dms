@@ -493,6 +493,9 @@ begriffe:
   Sicherung:
     begriff: Backup
     beschreibung: An encrypted complete backup that can be restored in Ablago. Not an export – not readable without Ablago. With an off-site destination it exists locally, at the destination or in both places; Ablago first fetches an "off-site only" backup back before downloading, checking or restoring it.
+  LIESMICH:
+    begriff: README
+    beschreibung: The text file in the ZIP that Ablago delivers when a backup is downloaded (README.txt; LIESMICH.txt in German). For people, it gives the date, occasion, version, scope, the fingerprint of the key, the space needed to restore and the checksum – and what to do next. Without personal details, because the ZIP is not encrypted.
   Probe-Wiederherstellung:
     begriff: Test restore
     beschreibung: Checks a backup without touching the real data.
