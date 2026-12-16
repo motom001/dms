@@ -18,10 +18,11 @@ jobs:
           P: ${{ secrets.ABLAGO_CDN_PASSWORD }}
         run: |
           echo "host set: ${H:+yes}, user set: ${U:+yes}, password set: ${P:+yes}"
+          echo "== certificate names offered by the FTP server"
+          echo | openssl s_client -starttls ftp -connect "$H:21" -servername "$H" 2>/dev/null | openssl x509 -noout -subject -ext subjectAltName || true
           date -u > cdn-test.txt
           export LFTP_PASSWORD="$P"
           cmd='set net:max-retries 1; set net:timeout 20; pwd; cls -1; put cdn-test.txt; cls -l; bye'
           echo "== FTPS"; if lftp -e "set ftp:ssl-force true; set ssl:verify-certificate true; $cmd" --env-password "ftp://$U@$H"; then echo "FTPS OK"; exit 0; fi
           echo "== FTPS without certificate check (diagnosis only)"; lftp -e "set ftp:ssl-force true; set ssl:verify-certificate false; set net:max-retries 1; set net:timeout 20; cls -1; bye" --env-password "ftp://$U@$H" && echo "only works without certificate check"
           exit 1
- 
