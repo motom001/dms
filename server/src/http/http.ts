@@ -122,6 +122,8 @@ interface Optionen {
   oidc?: import('../anmeldung/oidc').Oidc;
   mandantName?: () => Promise<string | null>;
   betrieb?: Betrieb;
+  /** Handbuch mit Bildern im Datenordner (#2115): /hilfe/ zeigt es vor der eingebauten Fassung, wenn die Version passt. */
+  hilfeMitBildern?: import('../oberflaeche/hilfe-bilder').HilfeMitBildern;
   tresor?: Tresor;
   texterkennung?: Texterkennung;
   /** Vorschaubilder der ersten Seite (#332). */
@@ -249,7 +251,12 @@ export async function baueApp(dienst: Dienst, konten: Konten, opt: Optionen = {}
     app.setNotFoundHandler((req, reply) => {
       if (req.url.startsWith('/api/')) return reply.code(404).send({ fehler: t('meldungen.http.diese-schnittstelle-gibt-es') });
       // Hilfe online öffnen (#1560): nur im Normalbetrieb – Einrichtungsmodus und Startmodus bleiben eingebaut.
-      return oberflaecheSenden(req.url, reply, opt.webDir, { online: opt.betrieb?.hilfeOnlineAn(), referer: req.headers.referer });
+      const bilder = opt.hilfeMitBildern;
+      return oberflaecheSenden(req.url, reply, opt.webDir, {
+        online: opt.betrieb?.hilfeOnlineAn(),
+        referer: req.headers.referer,
+        ...(bilder ? { mitBildern: (u: string, r: typeof reply) => bilder.sende(u, r) } : {}),
+      });
     });
   }
 

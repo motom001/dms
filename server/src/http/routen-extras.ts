@@ -78,6 +78,8 @@ export interface RoutenExtras {
   system?: SystemQuelle;
   /** E-Mail-Versand und Adresse des DMS (#37). */
   betrieb?: Betrieb;
+  /** Handbuch mit Bildern, nachgeladen in den Datenordner (#2115). */
+  hilfeMitBildern?: import('../oberflaeche/hilfe-bilder').HilfeMitBildern;
   /** Designs der Oberfläche (#21). */
   designs?: Designs;
   /** Schlüssel für verschlüsselte Zugangsdaten (#39). */

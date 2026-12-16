@@ -615,6 +615,10 @@ Eine kurze Prüfkennung, an der man einen Schlüssel wiedererkennt.
 <a id="gemeldete-fehler"></a>**Gemeldete Fehler** · ✓ Alltagswort · Verwaltung  
 Fehler, die Benutzer über „Fehler melden“ eingereicht haben (Werkbank → Gemeldete Fehler).
 
+<a id="handbuch-mit-bildern"></a>**Handbuch mit Bildern** · ~ mit Erklärung · Verwaltung  
+Das eingebaute Handbuch unter /hilfe/ samt Bildschirmfotos. Ablago bringt es ohne Bilder mit, damit es klein bleibt; ein Admin lädt die Fassung mit Bildern in der Werkbank unter „E-Mail und Adresse“ → Hilfe nach (herunterladen oder Datei hochladen). Danach zeigt jeder Arbeitsplatz die Bilder, ohne ins Internet zu gehen.  
+Siehe auch: [Werkbank](#werkbank).
+
 <a id="haushalt"></a>**Haushalt** · ✓ Alltagswort · Verwaltung  
 Die Stufe unter „Werkbank anpassen“ für einen Haushalt, der mehr selbst einrichtet – Mappentypen, Automatisierungen, Post und Suche. Für die ganze Installation heißt es neutral „Ablage“; „Mandant“ steht nur im Code.  
 Siehe auch: [Betrieb](#betrieb), [Werkbank anpassen](#werkbank-anpassen), [Ablage](#ablage).

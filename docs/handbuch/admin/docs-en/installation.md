@@ -211,6 +211,17 @@ Ablago opens help from the [built-in manual](technik.md#hilfe-ohne-internet): it
 - The setting does not apply in the setup assistant or on the emergency pages.
 - In the [setup file](einrichtungsdatei.md) the switch is called `optionales.hilfe-online` – handy when you set up several Ablagos the same way.
 
+### Manual with images {#handbuch-mit-bildern}
+
+If your workstations have no internet, or nobody should go to the internet for help, add the images to Ablago once. Below, in the section **Manual with images**:
+
+- **Download** – Ablago fetches the file `hilfe-mit-bildern.tar.gz` matching its version from the release on GitHub (a little over 100 MB), checks the checksum and unpacks it. This runs in the background and takes a few minutes depending on your connection.
+- **Upload file** – for a server without internet: download the file via the link **File on GitHub** on another computer and add it here. Ablago only accepts the file of its own version.
+- After that the [built-in manual](technik.md#hilfe-ohne-internet) shows the screenshots on every workstation, without internet. Ablago keeps them in the data folder under `files/hilfe/`, not in the backup.
+- **After an update** the added version no longer matches; until the new one is here, help shows links instead of images again. If you downloaded it, Ablago fetches the new version by itself as soon as it is attached to the release (shortly after the image; otherwise it tries again every six hours). If you uploaded it, upload the new file again.
+- **Remove** frees the space; help then shows links to the online help again.
+- If **Open help online** is on, the online help still applies; **Open built-in manual** then shows the version with images.
+
 !!! note "Password encrypted"
     Ablago stores the SMTP password encrypted; you create the key for this once under **Workbench → [Encryption](verschluesselung.md)**. As long as there is none, no password can be saved. The password is never returned to the interface. Still, best use a password of its own just for sending, for instance an app password from your mail provider.
 

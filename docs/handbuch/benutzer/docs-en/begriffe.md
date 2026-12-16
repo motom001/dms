@@ -646,6 +646,10 @@ A temporary lock for users with an announcement, e.g. during a restore.
 <a id="wartungsoperationen"></a>**Maintenance operations** (*Wartungsoperationen*) · ✗ technical term · administration  
 One-off upkeep work, e.g. assigning numbers retrospectively.
 
+<a id="handbuch-mit-bildern"></a>**Manual with images** (*Handbuch mit Bildern*) · ~ with explanation · administration  
+The built-in manual under /hilfe/ including screenshots. Ablago ships it without images to stay small; an admin adds the version with images in the Workbench under “Email and address” → Help (download or upload the file). After that every workstation shows the images without going to the internet.  
+See also: [Workbench](#werkbank).
+
 <a id="gemeldete-fehler"></a>**Reported problems** (*Gemeldete Fehler*) · ✓ everyday word · administration  
 Problems that users have submitted via "Report a problem" (Workbench → Reported problems).
 

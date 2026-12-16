@@ -211,6 +211,17 @@ Ablago öffnet die Hilfe aus dem [eingebauten Handbuch](technik.md#hilfe-ohne-in
 - Im Einrichtungsassistenten und auf den Notfallseiten gilt die Einstellung nicht.
 - In der [Einrichtungsdatei](einrichtungsdatei.md) heißt der Schalter `optionales.hilfe-online` – praktisch, wenn du mehrere Ablagos gleich einrichtest.
 
+### Handbuch mit Bildern
+
+Haben deine Arbeitsplätze kein Internet, oder soll niemand für die Hilfe ins Internet gehen, lade die Bilder einmal in Ablago nach. Darunter, im Abschnitt **Handbuch mit Bildern**:
+
+- **Herunterladen** – Ablago holt die Datei `hilfe-mit-bildern.tar.gz` passend zu seiner Version vom Release auf GitHub (gut 100 MB), prüft die Prüfsumme und entpackt sie. Das läuft im Hintergrund und dauert je nach Leitung einige Minuten.
+- **Datei hochladen** – für einen Server ohne Internet: Lade die Datei über den Link **Datei auf GitHub** auf einem anderen Rechner herunter und gib sie hier hinein. Ablago nimmt nur die Datei seiner eigenen Version an.
+- Danach zeigt das [eingebaute Handbuch](technik.md#hilfe-ohne-internet) an jedem Arbeitsplatz die Bildschirmfotos, ohne Internet. Ablago legt sie im Datenordner unter `files/hilfe/` ab, nicht in der Sicherung.
+- **Nach einem Update** passt die nachgeladene Fassung nicht mehr; bis die neue da ist, zeigt die Hilfe wieder Links statt Bildern. Hast du heruntergeladen, holt Ablago die neue Fassung von selbst, sobald sie am Release hängt (kurz nach dem Image, spätestens sechs Stunden danach ein neuer Versuch). Hast du hochgeladen, lade die neue Datei wieder hoch.
+- **Entfernen** gibt den Platz frei; die Hilfe zeigt dann wieder Links auf die Online-Hilfe.
+- Ist **Hilfe online öffnen** an, gilt weiter die Online-Hilfe; **Eingebautes Handbuch öffnen** zeigt dann die Fassung mit Bildern.
+
 !!! note "Passwort verschlüsselt"
     Das SMTP-Passwort speichert Ablago verschlüsselt; den Schlüssel dazu erzeugst du einmal unter **Werkbank → [Verschlüsselung](verschluesselung.md)**. Solange es keinen gibt, lässt sich kein Passwort speichern. Das Passwort wird nie an die Oberfläche zurückgegeben. Nimm trotzdem am besten ein eigenes Passwort nur für den Versand, etwa ein App-Passwort deines Mailanbieters.
 
