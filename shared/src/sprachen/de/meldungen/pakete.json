@@ -172,6 +172,7 @@
   "pakete.das-paket-laesst-sich": "Das Paket lässt sich nicht herunterladen: {wert}",
   "pakete.das-paket-laesst-sich-2": "Das Paket lässt sich nicht herunterladen: {message}",
   "pakete.die-pruefsumme-von-passt": "Die Prüfsumme von „{name}“ {version} passt nicht zum Katalog. Das Paket wird nicht installiert.",
+  "pakete.darf-passt-nicht": "Die Angaben im Katalog zu „{name}“ {version} passen nicht zum Paket: Es nutzt das Internet oder Schnittstellen anders, als der Katalog sagt. Das Paket wird nicht installiert.",
   "pakete.das-archiv-enthaelt-statt": "Das Archiv enthält {id} {version} statt {id2} {version2}.",
   "pakete.bitte-eine-zip-datei": "Bitte eine .zip-Datei hochladen.",
   "pakete.fehlt-2": "{archiv} fehlt.",
