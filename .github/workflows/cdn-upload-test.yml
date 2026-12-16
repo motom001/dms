@@ -1,0 +1,27 @@
+name: CDN upload test
+on:
+  workflow_dispatch:
+  push:
+    branches: [cdn-upload-test]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq lftp >/dev/null
+      - name: Try SFTP, then FTPS
+        env:
+          H: ${{ secrets.ABLAGO_CDN_HOST }}
+          U: ${{ secrets.ABLAGO_CDN_USER }}
+          P: ${{ secrets.ABLAGO_CDN_PASSWORD }}
+        run: |
+          echo "host set: ${H:+yes}, user set: ${U:+yes}, password set: ${P:+yes}"
+          date -u > cdn-test.txt
+          export LFTP_PASSWORD="$P"
+          cmd='set net:max-retries 1; set net:timeout 20; cls -1; cls -1 cdn.ablago.app; put cdn-test.txt -o cdn.ablago.app/httpdocs/cdn-test.txt; cls -l cdn.ablago.app/httpdocs; bye'
+          echo "== SFTP"; if lftp -e "set sftp:auto-confirm yes; $cmd" --env-password "sftp://$U@$H"; then echo "SFTP OK"; exit 0; fi
+          echo "== FTPS"; if lftp -e "set ftp:ssl-force true; set ssl:verify-certificate true; $cmd" --env-password "ftp://$U@$H"; then echo "FTPS OK"; exit 0; fi
+          echo "== FTPS without certificate check (diagnosis only)"; lftp -e "set ftp:ssl-force true; set ssl:verify-certificate false; set net:max-retries 1; set net:timeout 20; cls -1; bye" --env-password "ftp://$U@$H" && echo "only works without certificate check"
+          exit 1
