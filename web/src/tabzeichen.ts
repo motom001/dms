@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { mappenApi } from './api/mappen';
 import type { Zaehler } from './api/werkbank';
+import { t } from './sprache';
 
 /**
  * Neues im Tab (#922, freigegebene Stufe 1): Liegt Ablago im Hintergrund-Tab, sieht man trotzdem, dass etwas Neues da
@@ -13,7 +14,7 @@ import type { Zaehler } from './api/werkbank';
  * - Nicht in Vertretung (die Zahlen gehörten der vertretenen Person).
  * - Abschaltbar je Konto (#1625, Mein Konto → Darstellung, Vorgabe an): aus heißt keine Zahl, kein Punkt und keine
  *   Abfrage im Hintergrund dafür.
- * - Die echte Benachrichtigung des Browsers (Stufe 2) ist noch nicht freigegeben und fehlt hier bewusst.
+ * - Stufe 2, die Benachrichtigung des Browsers, steht unten (`useBrowserMeldung`).
  */
 
 /** Was im Tab als neu zählt: Zu erledigen und Neue Post. */
@@ -102,4 +103,91 @@ async function mitPunkt(quelle: string): Promise<string | null> {
   g.strokeStyle = token('--flaeche');
   g.stroke();
   return c.toDataURL('image/png');
+}
+
+/**
+ * Benachrichtigung des Browsers (#922, Stufe 2). Was dabei den Tab verlässt, ist bewertet (Mission 1):
+ *
+ * - **Kein Inhalt, keine Zahl:** Die Meldung sagt nur „Es gibt etwas Neues in Ablago“. Sie erscheint im Betriebssystem,
+ *   auf dem Sperrbildschirm und ggf. auf gekoppelten Geräten – dort steht weder ein Titel noch ein Absender noch, wie
+ *   viel es ist.
+ * - **Nur auf ausdrücklichen Wunsch je Gerät:** Die Zustimmung gibt der Browser je Gerät; deshalb gilt der Schalter nur
+ *   für dieses Gerät und diese Person (Vorgabe aus). Ohne Zustimmung des Browsers bleibt er aus.
+ * - **Ohne Push-Dienst Dritter:** Gemeldet wird nur, solange ein Tab offen ist – aus derselben Abfrage im Hintergrund
+ *   wie die Zahl im Tab (Stufe 1). Ist „Neues im Tab“ aus, gibt es auch keine Benachrichtigung.
+ * - Nicht in Vertretung und nicht im Verwaltungsmodus; je Anstieg der Zahl höchstens eine Meldung, eine neue ersetzt die
+ *   alte (gleiches `tag`), und kehrt man in den Tab zurück, verschwindet sie.
+ */
+const meldungSchluessel = (benutzer: string) => `dms:browser-meldung:${benutzer}`;
+
+/** Ereignis am Fenster, wenn der Schalter wechselt – die App liest ihn dann neu. */
+export const BROWSER_MELDUNG_GEAENDERT = 'dms:browser-meldung';
+
+/** Kann dieser Browser überhaupt melden, und was hat die Person ihm erlaubt? */
+export function browserMeldungErlaubnis(): NotificationPermission | 'fehlt' {
+  return typeof Notification === 'undefined' ? 'fehlt' : Notification.permission;
+}
+
+/** Schalter auf diesem Gerät an – und der Browser darf melden. */
+export function browserMeldungAn(benutzer: string): boolean {
+  if (browserMeldungErlaubnis() !== 'granted') return false;
+  try {
+    return localStorage.getItem(meldungSchluessel(benutzer)) === 'an';
+  } catch {
+    return false;
+  }
+}
+
+/** Einschalten fragt den Browser um Erlaubnis; lehnt er ab, bleibt es aus und der Fehler nennt den Weg. */
+export async function setzeBrowserMeldung(benutzer: string, an: boolean): Promise<void> {
+  if (an) {
+    if (browserMeldungErlaubnis() === 'fehlt') throw new Error(t('profil.profil.browser-meldung-fehlt'));
+    const erlaubnis = Notification.permission === 'granted' ? 'granted' : await Notification.requestPermission();
+    if (erlaubnis !== 'granted') throw new Error(t('profil.profil.browser-meldung-abgelehnt'));
+  }
+  try {
+    if (an) localStorage.setItem(meldungSchluessel(benutzer), 'an');
+    else localStorage.removeItem(meldungSchluessel(benutzer));
+  } catch {
+    /* nur für jetzt */
+  }
+  dispatchEvent(new Event(BROWSER_MELDUNG_GEAENDERT));
+}
+
+/** Melden, wenn die Zahl im Hintergrund steigt – nicht beim ersten Stand und nicht im sichtbaren Tab. */
+export const sollMelden = (vorher: number | null, jetzt: number, sichtbar: boolean) => !sichtbar && vorher !== null && jetzt > vorher;
+
+/** Kennzeichen der Meldung: eine neue ersetzt die vorige, statt sich zu stapeln. */
+export const MELDUNG_TAG = 'ablago-neues';
+
+/** Benachrichtigt bei steigender Zahl im Hintergrund-Tab; `titel` ist der Name von Ablago (Schriftzug des Designs). */
+export function useBrowserMeldung(an: boolean, zahl: number, titel: string) {
+  const vorher = useRef<number | null>(null);
+  const offen = useRef<Notification | null>(null);
+  useEffect(() => {
+    const war = vorher.current;
+    vorher.current = zahl;
+    if (!an || browserMeldungErlaubnis() !== 'granted') return;
+    if (!sollMelden(war, zahl, document.visibilityState !== 'hidden')) return;
+    try {
+      const n = new Notification(titel, { body: t('profil.profil.browser-meldung-text'), tag: MELDUNG_TAG });
+      n.onclick = () => {
+        window.focus();
+        n.close();
+      };
+      offen.current = n;
+    } catch {
+      // Manche Browser (Android) melden nur über einen Service Worker – dann bleibt es bei Zahl und Punkt im Tab.
+    }
+  }, [an, zahl, titel]);
+  useEffect(() => {
+    if (!an) vorher.current = null;
+    const zurueck = () => {
+      if (document.visibilityState === 'hidden') return;
+      offen.current?.close();
+      offen.current = null;
+    };
+    document.addEventListener('visibilitychange', zurueck);
+    return () => document.removeEventListener('visibilitychange', zurueck);
+  }, [an]);
 }
