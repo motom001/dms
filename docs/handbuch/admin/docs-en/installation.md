@@ -92,7 +92,9 @@ First you choose **how you all sign in**: **With a password only** (preselected;
 
 ![What may Ablago do?](bilder/einrichtung-darf.png)
 
-Here you decide **once** what Ablago may do – for the whole installation (see [What Ablago may do](was-ablago-darf.md)). Two questions, one line per answer; the explaining sentence is shown under the chosen one, below it in one sentence what this means for you. The recommended answers are preselected:
+Here you decide **once** what Ablago may do – for the whole installation (see [What Ablago may do](was-ablago-darf.md)). At the top is the choice **Recommended** with one sentence on what it means; it is preselected and suits most people. With **Recommended**, the packages' permissions within this limit count as granted: the [Packages](#pakete-dazuholen) step does not ask about each one again.
+
+Only **Customise** opens the two questions, one line per answer; the explaining sentence is shown under the chosen one, below it in one sentence what this means for you. There too the recommended answers are preselected. If you chose the Workbench level *Everything* in the [Use](#nutzung) step, the questions are open straight away.
 
 - **Which packages may Ablago use?** *None – only Ablago itself*, *Templates only*, **Also helpers that only work here** (recommended) or *Also helpers that use services on the network*. What comes with Ablago, such as text recognition, runs with every answer.
 - **How much should Ablago do on its own?** *Nothing on its own*, **Recognise and propose** (recommended) or *Do everything, I check afterwards*.
@@ -112,7 +114,14 @@ Installation only happens with **Set up now**; here you only see what is coming.
 - **No packages are added on their own later**, even if the catalogue recommends new ones.
 - The list of installed packages and who chose them (Ablago or you) is recorded in the evidence journal (operation, packages).
 
-**Next** leads to **one** page with the packages' questions: the [permissions](pakete.md#rechte-eines-pakets) of all packages with code (one tick for all), names only in case of conflicts, supplied automations and required settings, then **Take over packages and continue** (see [Installing several packages in one step](pakete.md#mehrere-pakete-in-einem-schritt-installieren)). Examples are already asked about in the [Use](#nutzung) step.
+**With "Recommended"** everything is on this one page, below the selection one line each:
+
+- **Permissions:** the [permissions](pakete.md#rechte-eines-pakets) of the packages with code lie within the chosen limit and so count as granted. **View permissions** shows them in detail. The evidence journal (Operations, Packages) records that they were granted with the limit.
+- **Automations:** for example "13 reminders and checks are on". **View and change** shows the switches.
+
+**Next** takes over the selection. Only what is really missing still gets its own step: required settings, names in case of conflicts and sensitive permissions with their own tick.
+
+**With "Customise"** (or the Workbench level *Everything*) **Next** leads as before to the packages' questions in steps: the permissions of all packages with code, names only in case of conflicts, supplied automations and required settings, then **Take over packages and continue** (see [Installing several packages in one step](pakete.md#mehrere-pakete-in-einem-schritt-installieren)). Examples are already asked about in the [Use](#nutzung) step.
 
 **Choose yourself** shows the whole catalogue as under Workbench → Packages. What the first question does not allow is greyed out, with the reason in words. **Dependencies come along**, e.g. "Basis" for "Household"; **Further languages?** asks for additional languages of text recognition. **Show Ablago's choice** leads back. **Skip** is possible at any time; you add packages later under **Workbench → [Packages](pakete.md)**.
 
