@@ -216,6 +216,13 @@ describe('Prüfstand: Lauf gegen Ablago (#1679)', () => {
     const zuordnen = a.anfragen.filter((x) => x.pfad.endsWith('/zuordnen')).map((x) => (x.body as { ziel: string }).ziel);
     assert.deepEqual([zuordnen[0], zuordnen[2]], [vertrag.id, vertrag.id]);
     assert.equal(a.mappen.get(zuordnen[1])!.werte.rechnungsnummer, 'W-7');
+    // Wie „Übernehmen“ in der Oberfläche (#2013): Post auflösen, Vorschlag fürs Korrektur-Protokoll mitgeben.
+    const body = a.anfragen.find((x) => x.pfad.endsWith('/zuordnen'))!.body as {
+      aufloesen?: boolean;
+      protokoll?: { vorgeschlagen?: unknown };
+    };
+    assert.equal(body.aufloesen, true);
+    assert.ok(body.protokoll && 'vorgeschlagen' in body.protokoll);
     assert.ok([...a.mappen.values()].filter((m) => m.typId === 't-post').every((m) => m.dokumente.every((d) => d.register === 'eingang')));
   });
 
