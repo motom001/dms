@@ -64,6 +64,7 @@ import { Schrittleiste } from '../bausteine';
 | `erledigt` | Welche Schritte einen Haken bekommen; ohne Angabe alle vor dem aktuellen |
 | `klick` | Was ein Klick auf Schritt `i` tut, oder `null` (nicht anklickbar). Üblich: erledigte Schritte führen zurück |
 | `gesperrt` | Grund, warum Schritt `i` gesperrt ist – erscheint auf Klick unter der Leiste (Leitsatz 6) |
+| `ausgelassen` | Schritt `i` kommt in diesem Ablauf nicht vor (#1996): Er fehlt in der Leiste, in den Nummern und in „Schritt x von y“. Die Einrichtung lässt so „Code“ und „Datenbank“ weg, wenn sie nicht gezeigt werden |
 
 ### Dateien und Tests { #dateien }
 

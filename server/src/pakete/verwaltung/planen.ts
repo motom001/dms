@@ -36,8 +36,8 @@ export abstract class PaketPlanung extends PaketPlanSchritte {
     sichtNamen: Record<string, string> = {},
     mehr: PlanMehr = {},
   ): Promise<Vorschau> {
-    const { geplant, quelle, sammel, ablauf, grenze } = mehr;
-    const l = await this.neuerPlanLauf(paket, { v, katalog, namen, sichtNamen, geplant, quelle, sammel, ablauf, grenze });
+    const { geplant, quelle, sammel, mit, ablauf, grenze } = mehr;
+    const l = await this.neuerPlanLauf(paket, { v, katalog, namen, sichtNamen, geplant, quelle, sammel, mit, ablauf, grenze });
     const herkunft = this.pruefeHerkunft(l);
     // Was Ablago darf (#1562): über der Grenze weder installieren noch aktualisieren – mit Grund in Worten.
     await this.pruefeDarf(l, herkunft.geprueft);
@@ -73,7 +73,7 @@ export abstract class PaketPlanung extends PaketPlanSchritte {
     for (const k of namenskonflikte) problem(l, 'namenskonflikt', k);
     const vorschau = await this.baueVorschau(l, { herkunft, abhaengigkeiten, typen, sichten, vorgaben, umbau, namenskonflikte });
     if (umbau.schritte.length) this.umbauLagen.set(vorschau, umbau);
-    vorschau.mitkommt = mitkommtVon(paket, vorschau, this.mitkommtNamen(paket, l.installierte, l.typen), !!l.ich);
+    vorschau.mitkommt = mitkommtVon(paket, vorschau, this.mitkommtNamen(paket, l.installierte, l.typen, { mit, katalog }), !!l.ich);
     vorschau.kurzanleitung = paket.kurzanleitung ?? null;
     return vorschau;
   }

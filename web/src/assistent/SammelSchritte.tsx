@@ -165,18 +165,21 @@ export function NutzungSchritt({ s, zurWahl, leiste }: { s: Sammlung; zurWahl: (
   const [org, setOrg] = useState(s.organisation ?? leereOrganisation());
   // Stufe der Werkbank (#987): ohne eigene Wahl die Vorgabe zur Nutzung – privat Einsteiger, beruflich Selbständig.
   const [stufe, setStufe] = useState<Vorlage | null>(s.werkbank ?? null);
+  // Beispiel-Ablage (#2000): eigene Frage, sichtbar vorgewählt – zu Hause „Ja“, beruflich „Nein“.
+  const [beispiele, setBeispiele] = useState<boolean | null>(s.optional.beispielablage ?? null);
   const [probleme, setProbleme] = useState<string[] | undefined>(s.probleme.nutzung);
   const x = useSenden();
   const beruflich = !!wahl && beruflichBei(wahl);
   // Leer gelassen heißt: keine Organisation (später in der Ablage). Nur der Name ist Pflicht, sobald etwas dasteht.
   const mitOrg = beruflich && Object.values(org).some((v) => v.trim());
+  const mitBeispielen = beispiele ?? wahl === 'privat';
   const merke = () =>
     setzeSammlung((a) => ({
       ...a,
       nutzung: wahl,
       organisation: mitOrg ? org : null,
       werkbank: stufe ?? undefined,
-      optional: { ...a.optional, beruflich: beruflich || undefined },
+      optional: { ...a.optional, beruflich: beruflich || undefined, beispielablage: mitBeispielen },
     }));
   const gewaehlt = stufe ?? vorlageFuer({ beruflich });
   const namensfehler = probleme?.find((p) => p === t('einrichtung.plan.organisation.name'));
@@ -214,6 +217,23 @@ export function NutzungSchritt({ s, zurWahl, leiste }: { s: Sammlung; zurWahl: (
                   <span className="wahlkarte-text">
                     <strong>{VORLAGEN[v].name}</strong>
                     <span className="leise klein">{t.frei(`einrichtung.nutzung.stufe.${v}`)}</span>
+                  </span>
+                </label>
+              ))}
+            </div>
+          </FeldGruppe>
+        )}
+        {wahl && (
+          <FeldGruppe beschriftung={t('einrichtung.nutzung.beispiele')} hinweis={t('einrichtung.nutzung.beispiele.hinweis')}>
+            <div className="wahlkarten">
+              {[true, false].map((ja) => (
+                <label key={String(ja)} className={`wahlkarte${mitBeispielen === ja ? ' gewaehlt' : ''}`}>
+                  <input type="radio" name="beispiele" checked={mitBeispielen === ja} onChange={() => setBeispiele(ja)} />
+                  <span className="wahlkarte-text">
+                    <strong>{t(ja ? 'einrichtung.nutzung.beispiele.ja' : 'einrichtung.nutzung.beispiele.nein')}</strong>
+                    <span className="leise klein">
+                      {t(ja ? 'einrichtung.nutzung.beispiele.ja.text' : 'einrichtung.nutzung.beispiele.nein.text')}
+                    </span>
                   </span>
                 </label>
               ))}

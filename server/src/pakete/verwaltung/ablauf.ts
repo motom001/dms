@@ -257,6 +257,7 @@ export abstract class PaketAblauf extends PaketInstallieren {
           geplant,
           quelle: { herkunft: x.herkunft, pruefung: x.pruefung },
           ablauf: true,
+          mit: teile.map((y) => y.paket),
           ...(grenze ? { grenze } : {}),
           ...(x.upload ? { sammel: sammelKennungen(teile.map((y) => y.paket)) } : {}),
         }),

@@ -44,7 +44,7 @@ const SCHRITT_JE_STUFE: Partial<Record<Stufe, Ansicht>> = {
   notfallkontakte: 'optional',
   pakete: 'pakete',
   organisation: 'nutzung',
-  beispielablage: 'optional',
+  beispielablage: 'nutzung',
 };
 
 export function LaufAnsicht() {
