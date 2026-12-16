@@ -20,7 +20,7 @@ import {
   type Pruefung,
 } from '../src/datenbank/anbindung';
 import { Einrichtung } from '../src/einrichtung/einrichtung';
-import { codeArtAus, eigenerCode, Einrichtungscode, neuerCode } from '../src/einrichtung/einrichtungscode';
+import { codeArtAus, eigenerCode, Einrichtungscode, fensterAus, neuerCode } from '../src/einrichtung/einrichtungscode';
 import { speicherEinstellungen } from '../src/einstellungen/einstellungen';
 import { Fachfehler } from '../src/grundlagen/fehler';
 import { Konten } from '../src/konten';
@@ -202,6 +202,8 @@ describe('Einrichtungscode weitergeben (#1593)', () => {
   it('eigener Wert: mindestens 12 Buchstaben und Ziffern, 6 verschiedene; sonst mit Grund abgelehnt', () => {
     assert.equal(eigenerCode(undefined), null);
     assert.equal(eigenerCode('  '), null);
+    assert.equal(eigenerCode('aus'), null, 'die Schalter sind kein Code');
+    assert.equal(eigenerCode(' Immer '), null);
     assert.deepEqual(eigenerCode('Haus-am-See-2026'), { code: 'Haus-am-See-2026' });
     for (const [wert, grund] of [
       ['kurz-123', /mindestens 12/],
@@ -236,6 +238,46 @@ describe('Einrichtungscode weitergeben (#1593)', () => {
     const zweiter = new Einrichtungscode(o, Date.now, 'heimnetz');
     await zweiter.uebernimm();
     zweiter.pruefe({ code: 'HAUSAMSEE2026', heimnetz: false });
+  });
+
+  it('Zeitfenster nach dem Start: ohne Code, auch von außen; danach wieder mit; jeder Start öffnet es neu', async () => {
+    const o = await ordner();
+    let jetzt = 1_000_000;
+    const c = new Einrichtungscode(o, () => jetzt, 'heimnetz', null, 5);
+    await c.bereitstellen();
+    const aussen = { heimnetz: false };
+    assert.equal(c.noetigFuer(false), false);
+    assert.equal(c.stimmt(aussen), true);
+    c.pruefe(aussen);
+    await c.pruefeGeteilt(aussen);
+    jetzt += 5 * 60_000;
+    assert.equal(c.noetigFuer(false), true, 'nach 5 Minuten wieder mit Code');
+    assert.throws(() => c.pruefe(aussen), /eingeben/);
+    assert.equal(c.stimmt(aussen), false);
+    const neu = new Einrichtungscode(o, () => jetzt, 'heimnetz', null, 5);
+    await neu.uebernimm();
+    neu.pruefe(aussen);
+    await neu.entfernen();
+    assert.throws(() => neu.pruefe(aussen), /bereits abgeschlossen/, 'nur bis zur Einrichtung');
+  });
+
+  it('ABLAGO_EINRICHTUNGSFENSTER: Vorgabe 5 Minuten, bei „immer“ keins, 0 schaltet ab, höchstens 60', () => {
+    assert.equal(fensterAus(undefined, 'heimnetz'), 5);
+    assert.equal(fensterAus('', 'aus'), 5);
+    assert.equal(fensterAus(undefined, 'immer'), 0);
+    assert.equal(fensterAus('0', 'heimnetz'), 0);
+    assert.equal(fensterAus('15', 'immer'), 15);
+    assert.equal(fensterAus('999', 'heimnetz'), 60);
+    assert.equal(fensterAus('viel', 'heimnetz'), 5);
+  });
+
+  it('Code vorab als Datei (etwa vom Hoster): gilt und steht nicht neu im Protokoll', async () => {
+    const o = await ordner();
+    const { writeFile } = await import('node:fs/promises');
+    await writeFile(join(o, 'EINRICHTUNGSCODE'), 'Hoster-Kunde-4711-xyz\n');
+    const c = new Einrichtungscode(o, Date.now, 'heimnetz');
+    assert.equal(await c.bereitstellen(), 'Hoster-Kunde-4711-xyz');
+    c.pruefe({ code: 'HOSTERKUNDE4711XYZ', heimnetz: false });
   });
 
   it('zufälliger Code: das Protokoll nennt ihn und den Link zum Weitergeben', async () => {

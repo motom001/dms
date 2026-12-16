@@ -28,9 +28,11 @@ const gueltigeLaenge = (s: string) => norm(s).length >= 12 && norm(s).length <= 
  * mit ABLAGO_TRUST_PROXY. Der Code wird trotzdem erzeugt und ins Protokoll geschrieben, für die Einrichtung von unterwegs.
  * Mit ABLAGO_EINRICHTUNGSCODE=immer verlangt Ablago ihn wie früher auch im Heimnetz (etwa in einem geteilten Netz).
  *
- * Weitergeben (#1593): Wer den Container für jemand anderen aufsetzt, setzt mit ABLAGO_EINRICHTUNGSCODE_WERT einen
- * eigenen Code (mindestens 12 Buchstaben und Ziffern) oder schickt den Link `<Adresse>/#einrichtungscode=<Code>`: Das
- * Fragment geht nie an Server oder Proxy, die Oberfläche übernimmt den Code und nimmt ihn sofort aus der Adresse.
+ * Ohne Suchen im Protokoll (#1593): In den ersten 5 Minuten nach jedem Start geht die Einrichtung ohne Code
+ * (ABLAGO_EINRICHTUNGSFENSTER, 0 = aus). Ein eigener Code steht in ABLAGO_EINRICHTUNGSCODE (mindestens 12 Buchstaben und
+ * Ziffern) oder vorab in der Datei EINRICHTUNGSCODE, etwa von einem Hoster. Oder man schickt den Link
+ * `<Adresse>/#einrichtungscode=<Code>`: Das Fragment geht nie an Server oder Proxy, die Oberfläche übernimmt den Code
+ * und nimmt ihn sofort aus der Adresse.
  */
 export const CODE_DATEI = 'EINRICHTUNGSCODE';
 /**
@@ -38,7 +40,10 @@ export const CODE_DATEI = 'EINRICHTUNGSCODE';
  * `aus` nie – dann geht die Einrichtung nur aus dem Heimnetz (#1359).
  */
 export type CodeArt = 'heimnetz' | 'immer' | 'aus';
-/** ABLAGO_EINRICHTUNGSCODE lesen: `aus` und `immer` wörtlich, alles andere (auch leer) ist die Vorgabe `heimnetz`. */
+/**
+ * ABLAGO_EINRICHTUNGSCODE lesen: `aus` und `immer` wörtlich, alles andere (auch leer) ist die Vorgabe `heimnetz` – ein
+ * anderer Wert ist dazu ein eigener Code (#1593, `eigenerCode`).
+ */
 export const codeArtAus = (wert: string | undefined): CodeArt => {
   const w = wert?.trim().toLowerCase();
   return w === 'aus' || w === 'immer' ? w : 'heimnetz';
@@ -64,19 +69,29 @@ const angabe = (e: unknown): { eingabe: unknown; heimnetz: boolean } =>
     ? { eingabe: (e as EinrichtungsAngabe).code, heimnetz: (e as EinrichtungsAngabe).heimnetz === true }
     : { eingabe: e, heimnetz: false };
 
+/** Minuten ohne Code nach dem Start (#1593): Vorgabe, Höchstwert. */
+const FENSTER_VORGABE = 5;
+const FENSTER_MAX = 60;
+/** ABLAGO_EINRICHTUNGSFENSTER lesen (#1593): Minuten 0–60; leer = 5, bei `immer` (geteiltes Netz) = 0. */
+export function fensterAus(wert: string | undefined, art: CodeArt): number {
+  const n = Number.parseInt(wert?.trim() ?? '', 10);
+  if (Number.isFinite(n) && n >= 0) return Math.min(n, FENSTER_MAX);
+  return art === 'immer' ? 0 : FENSTER_VORGABE;
+}
+
 /** Ein eigener Code (#1593) braucht so viele Buchstaben und Ziffern – wie der zufällige – und so viele verschiedene. */
 const EIGENER_CODE_MIN = 12;
 const EIGENER_CODE_MAX = 64;
 const EIGENER_CODE_VERSCHIEDEN = 6;
 
 /**
- * Eigener Einrichtungscode aus ABLAGO_EINRICHTUNGSCODE_WERT (#1593): für jemanden, der den Container für eine andere
+ * Eigener Einrichtungscode aus ABLAGO_EINRICHTUNGSCODE (#1593, jeder Wert außer `aus` und `immer`): für jemanden, der den Container für eine andere
  * Person aufsetzt, die von außen einrichtet. Zählen nur Buchstaben und Ziffern (wie bei der Eingabe); mindestens 12,
  * davon 6 verschiedene, damit „AAAAAAAAAAAA“ oder „123412341234“ nicht durchgehen. Ungültig: `fehler` sagt warum.
  */
 export function eigenerCode(wert: string | undefined): { code: string } | { fehler: string } | null {
   const w = wert?.trim();
-  if (!w) return null;
+  if (!w || codeArtAus(w) !== 'heimnetz') return null;
   const n = norm(w);
   if (n.length < EIGENER_CODE_MIN) return { fehler: `mindestens ${EIGENER_CODE_MIN} Buchstaben und Ziffern` };
   if (n.length > EIGENER_CODE_MAX) return { fehler: `höchstens ${EIGENER_CODE_MAX} Buchstaben und Ziffern` };
@@ -100,9 +115,23 @@ export class Einrichtungscode {
     readonly ordner: string,
     private jetzt: () => number = Date.now,
     readonly art: CodeArt = 'immer',
-    /** Eigener Code (#1593, ABLAGO_EINRICHTUNGSCODE_WERT, schon geprüft mit `eigenerCode`); sonst zufällig. */
+    /** Eigener Code (#1593, ABLAGO_EINRICHTUNGSCODE, schon geprüft mit `eigenerCode`); sonst zufällig. */
     private readonly eigener: string | null = null,
-  ) {}
+    /** Zeitfenster nach dem Start ohne Code (#1593), in Minuten; 0 = keins. */
+    readonly fensterMinuten = 0,
+  ) {
+    this.fensterBis = this.jetzt() + fensterMinuten * 60_000;
+  }
+  private readonly fensterBis: number;
+  /**
+   * Zeitfenster (#1593): In den ersten Minuten nach jedem Start geht die Einrichtung auch von außen ohne Code. Wer
+   * Ablago gerade startet, ruft es meist gleich auf; wer später kommt, startet den Container neu. Abgewogen: Fremde
+   * finden eine neue Adresse zwar oft binnen Minuten, klicken aber keinen Assistenten durch – und käme doch jemand
+   * zuvor, sähe man es sofort und würfe den noch leeren Container weg.
+   */
+  imFenster() {
+    return this.jetzt() < this.fensterBis;
+  }
   /** Ganz ohne Code (ABLAGO_EINRICHTUNGSCODE=aus): nur aus dem Heimnetz. */
   get abgeschaltet() {
     return this.art === 'aus';
@@ -115,6 +144,7 @@ export class Einrichtungscode {
   }
   /** Verlangt der Assistent von dieser Herkunft einen Code (#1965)? */
   noetigFuer(heimnetz: boolean) {
+    if (this.imFenster()) return false;
     return this.art === 'immer' || (this.art === 'heimnetz' && !heimnetz);
   }
 
@@ -141,13 +171,16 @@ export class Einrichtungscode {
       this.art === 'heimnetz'
         ? '  Aus dem Heimnetz geht die Einrichtung ohne Code;\n  nur von außerhalb fragt Ablago danach.'
         : '  Öffne Ablago im Browser und gib den Code dort ein.';
+    const fenster = this.imFenster()
+      ? `\n  In den ersten ${this.fensterMinuten} Minuten nach dem Start geht es auch von\n  außerhalb ohne Code – danach Ablago neu starten.`
+      : '';
     // Eigener Code (#1593): nicht ins Protokoll – wer ihn gesetzt hat, kennt ihn.
-    const welcher = this.eigener ? 'der eigene Wert aus ABLAGO_EINRICHTUNGSCODE_WERT' : this.code;
+    const welcher = this.eigener ? 'der eigene Wert aus ABLAGO_EINRICHTUNGSCODE' : this.code;
     // Link zum Weitergeben (#1593): der Code im Fragment (#…) – Browser schicken ihn nie an Server oder Proxy.
     const link = this.eigener ? '' : `\n  Link zum Weitergeben:  <Adresse von Ablago>/#einrichtungscode=${this.code}`;
     // Bewusst als eigene, auffällige Zeilen: so findet man den Code im Protokoll des Containers.
     console.log(
-      `\n${zeile}\n  Einrichtungscode für Ablago:  ${welcher}\n${wann}${link}\n  (Steht auch in der Datei ${this.datei})\n${zeile}\n`,
+      `\n${zeile}\n  Einrichtungscode für Ablago:  ${welcher}\n${wann}${fenster}${link}\n  (Steht auch in der Datei ${this.datei})\n${zeile}\n`,
     );
     log.warn('Ablago ist noch nicht eingerichtet – Einrichtungscode siehe oben bzw. in der Datei', { datei: this.datei });
     return this.code;
@@ -171,7 +204,7 @@ export class Einrichtungscode {
   stimmt(roh: unknown): boolean {
     const { eingabe, heimnetz } = angabe(roh);
     if (this.abgeschaltet) return heimnetz;
-    if (this.art === 'heimnetz' && heimnetz && !!this.code) return true;
+    if (!!this.code && (this.imFenster() || (this.art === 'heimnetz' && heimnetz))) return true;
     return (
       !!this.code &&
       typeof eingabe === 'string' &&
