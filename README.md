@@ -18,6 +18,7 @@
 [![Sicherheit](https://img.shields.io/badge/Sicherheit-SECURITY.md-2ea44f)](SECURITY.md)<br>
 [![Lizenz](https://img.shields.io/badge/Lizenz-Apache--2.0-blue)](LICENSE)
 [![Unterstützen](https://img.shields.io/badge/Unterst%C3%BCtzen-GitHub_Sponsors-ea4aaa?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/motom001)
+[![As seen on Open Source Alternatives](https://www.opensourcealternatives.to/badge-osa.svg)](https://www.opensourcealternatives.to)
 
 **Deine Unterlagen an einem Ort, zu Hause und im kleinen Betrieb – selbst gehostet, kostenlos, deine Daten bleiben bei dir.**
 

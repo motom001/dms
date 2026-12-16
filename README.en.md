@@ -18,6 +18,7 @@
 [![Security](https://img.shields.io/badge/Security-SECURITY.en.md-2ea44f)](SECURITY.en.md)<br>
 [![License](https://img.shields.io/badge/License-Apache--2.0-blue)](LICENSE)
 [![Support](https://img.shields.io/badge/Support-GitHub_Sponsors-ea4aaa?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/motom001)
+[![As seen on Open Source Alternatives](https://www.opensourcealternatives.to/badge-osa.svg)](https://www.opensourcealternatives.to)
 
 **Your paperwork in one place, at home and in a small business – self-hosted, free of charge, your data stays with you.**
 
