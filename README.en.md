@@ -18,8 +18,48 @@
 [![Security](https://img.shields.io/badge/Security-SECURITY.en.md-2ea44f)](SECURITY.en.md)<br>
 [![License](https://img.shields.io/badge/License-Apache--2.0-blue)](LICENSE)
 [![Support](https://img.shields.io/badge/Support-GitHub_Sponsors-ea4aaa?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/motom001)
+[![As seen on Open Source Alternatives](https://www.opensourcealternatives.to/badge-osa.svg)](https://www.opensourcealternatives.to)
 
-**Your paperwork in one place, at home and in a small business – self-hosted, free of charge, your data stays with you.**
+**Your documents take care of themselves – and speak up when you need them.**
+
+Ablago is a document management system (DMS): a digital filing cabinet for letters, contracts and invoices, at home and in a small business. It runs on your own device, is free of charge, and your data stays with you.
+
+**Letters are recognized and filed** · **Deadlines and tasks at a glance** · **Stays with you, open and free** · **On your computer and your phone**
+
+<details>
+<summary><b>Quick start:</b> install Ablago in a few minutes</summary>
+
+<br>
+
+**With Docker** (PC, mini PC, Raspberry Pi, server) – a single container with Ablago and its database:
+
+```sh
+docker run -d --name dms --restart unless-stopped --stop-timeout 60 -p 8080:3000 \
+  -v /path/to/dms/files:/data/files \
+  -v /path/to/dms/geheim:/data/geheim \
+  -v /path/to/dms/sicherung:/data/sicherung \
+  -v /path/to/dms/postgres:/data/postgres \
+  ghcr.io/motom001/dms-komplett:stabil
+```
+
+**Debian 13 or Ubuntu 24.04, without Docker:**
+
+```sh
+sudo apt install -y curl
+sudo curl -fsSLo /usr/share/keyrings/ablago.gpg https://apt.ablago.app/ablago.gpg
+sudo curl -fsSLo /etc/apt/sources.list.d/ablago.sources https://apt.ablago.app/ablago-stabil.sources
+sudo apt update && sudo apt install ablago
+```
+
+Then open `http://<device>:8080`: the setup wizard guides you through the rest.
+
+**Windows:** download `Ablago-Setup-<version>.exe` from the [latest release](https://github.com/motom001/dms/releases/latest) and run it ([guide](https://help.ablago.app/installieren/aktuell/en/windows-programm/)). Ablago then opens in your browser.
+
+**umbrelOS, ZimaOS, CasaOS:** Ablago from the [Ablago App Store](https://github.com/motom001/dms-appstore) with one click.
+
+All ways, including for your NAS: **[How do I get a DMS?](https://help.ablago.app/installieren/aktuell/en/)**
+
+</details>
 
 Instead of loose files in folders, you create **folders with structure** ("Mappen"): for the contract, the invoice, the heating system, the tradesperson. Mappen link to each other. From the heating system you find the maintenance contract, from there every invoice and the tradesperson who issued it. And Ablago reminds you of the notice period in good time.
 
@@ -35,6 +75,10 @@ Instead of loose files in folders, you create **folders with structure** ("Mappe
 *Screenshot of the German user interface (German only) – the interface itself is also available in English.*
 
 ## Who is it for?
+
+- **At home:** contracts, invoices and letters in one place, deadlines such as notice periods or the vehicle inspection at a glance, and the whole family finds what they need.
+- **Small businesses:** quotes, delivery notes and invoices in order, an archive that supports you in filing according to the German GoBD rules, and a template for the procedure documentation.
+- **Tech enthusiasts:** Docker Compose on a NAS, mini PC or Raspberry Pi, an open interface (API), your own packages and the full export in open formats. More under [For tech enthusiasts](#for-tech-enthusiasts).
 
 <img alt="Who we build Ablago for, on a scale from private to business: core focus on beginner families, family members and household admins; focus on looking after parents, landlords, the self-employed and small businesses; supported for mid-sized companies; not in focus for large enterprises" src="docs/handbuch/benutzer/docs/grafiken/personas-skala.en.svg" width="100%">
 
@@ -72,6 +116,8 @@ Software alone does not make data protection – your processes are part of it. 
 | a home server with **umbrelOS, ZimaOS or CasaOS** | from the [Ablago App Store](https://github.com/motom001/dms-appstore) with one click: [umbrelOS](https://help.ablago.app/installieren/aktuell/en/umbrel/), [ZimaOS](https://help.ablago.app/installieren/aktuell/en/zimaos/), [CasaOS](https://help.ablago.app/installieren/aktuell/en/casaos/) |
 | a **NAS** from Synology, UGREEN, QNAP, TrueNAS or Unraid | paste a ready-made template into the Docker interface: [guides](https://help.ablago.app/installieren/aktuell/en/) |
 | a **PC, Raspberry Pi or server with Docker** | [a single container](https://help.ablago.app/installieren/aktuell/en/komplett/), for advanced users [two containers with Docker Compose](https://help.ablago.app/installieren/aktuell/en/docker/) |
+| a **PC with Windows** | [as a program](https://help.ablago.app/installieren/aktuell/en/windows-programm/) just for you, without admin rights, or [as a service](https://help.ablago.app/installieren/aktuell/en/windows-server/) for your whole home network. The installers are not signed yet, so Windows asks once before running them. |
+| a **computer with Debian or Ubuntu** | [without Docker, using `apt`](https://help.ablago.app/installieren/aktuell/en/linux-paket/); updates come with the system's own |
 | **no server of your own** | [Without your own server: Ablago at a provider](https://help.ablago.app/installieren/aktuell/en/anbieter/) – three ways and a checklist of what to look for in a provider |
 
 All ways at a glance: **[How do I get a DMS?](https://help.ablago.app/installieren/aktuell/en/)**
@@ -83,7 +129,7 @@ All ways at a glance: **[How do I get a DMS?](https://help.ablago.app/installier
 - **Not a "GoBD-certified" archive.** For self-employed people there is an archive mode and a template for the procedural documentation (German "Verfahrensdokumentation") – tools, not a certificate.
 - **Not built for large companies.**
 
-## For tinkerers and administrators
+## For tech enthusiasts
 
 - **Design Mappe types yourself:** fields, links, tabs, title templates and result lists – in the workbench ("Werkbank"), without programming. Ready-made **packages** from the [package catalogue](https://github.com/motom001/dms-registry).
 - **Incoming mail** from mailboxes (IMAP) and an inbox folder, **versioning** of documents, **advanced search** across fields and full text.
@@ -91,6 +137,23 @@ All ways at a glance: **[How do I get a DMS?](https://help.ablago.app/installier
 - **Archive mode** with deletion lock until the retention period ends, **customisable workbench** with the presets Household, Business and Everything.
 - **Console** `dms` in the container for emergencies and operations, **API** `/api/v1` with API keys.
 - One image for **amd64 and arm64**, public at `ghcr.io/motom001/dms`.
+
+## Frequently asked questions
+
+**Does Ablago cost anything?**<br>
+No. Ablago is open source (Apache-2.0 licence), with no subscription, no paid edition and no features unlocked only for money. All you need is a device to run it on. If you would like to support the project, you can donate via [GitHub Sponsors](https://github.com/sponsors/motom001).
+
+**How do I install Ablago?**<br>
+On a home server with umbrelOS, ZimaOS or CasaOS with one click from the app store. On a NAS or any computer with Docker as a single container. On Debian or Ubuntu without Docker with `apt install ablago`. On Windows as a program for your PC or as a service for your whole home network. After that, the setup wizard in your browser guides you through the rest. All ways: [How do I get a DMS?](https://help.ablago.app/installieren/aktuell/en/)
+
+**Are my documents safe with Ablago?**<br>
+Ablago runs on your own device and sends nothing out: no usage data, no advertising, no AI in the core. Backups are encrypted, an emergency sheet to print helps with restoring, and a test restore shows that the backup works. Every change to the code goes through tests and security checks that anyone can look up on GitHub.
+
+**How is Ablago different from a classic document management system?**<br>
+A classic document management system organizes each document with tags. Ablago organizes by the thing it is about: the contract, the car, the heating system. Documents belong to that Mappe, Mappen link to each other, and Ablago works out deadlines such as notice periods or the vehicle inspection itself and reminds you. The detailed comparison: [Ablago and a classic document management system](https://help.ablago.app/en/warum/vergleich/)
+
+**Can I bring my existing documents?**<br>
+Yes, as files: upload them or put them in the inbox folder. Ablago recognizes the text and suggests where they belong. A migration from another document management system that carries over tags and fields does not exist yet. And the other way round: with the full export you can take everything out of Ablago at any time, in open formats.
 
 ## Manuals
 
@@ -104,14 +167,9 @@ All manuals are available in German and English; the English pages are marked as
 
 Inside Ablago, **Hilfe** (help) in the menu under your own name leads there. What was added in which version is listed in the **[releases](https://github.com/motom001/dms/releases)**.
 
-## Quick start with Docker Compose
+## Docker and image tags
 
-The images under `ghcr.io/motom001` are public – you do not need to sign in to the registry.
-
-1. Create the template [`deploy/komplett/docker-compose.yml`](deploy/komplett/docker-compose.yml) as a Compose project: **one container** with Ablago and the database, no password. It creates the folders `files`, `geheim`, `sicherung` and `postgres` next to it; enter your own paths there if you like.
-2. Start it and open `http://<NAS>:8080`. A wizard guides you through the setup: setup code only from outside the home network (shown in the container log and in `geheim/EINRICHTUNGSCODE`), then **set up new** or **restore from a backup**, name of your filing system, your account, key and emergency sheet.
-
-For advanced users there are **two containers** (Ablago and `postgres:18` separately): template [`deploy/nas/docker-compose.yml`](deploy/nas/docker-compose.yml) with a `.env` next to it containing `DB_PASSWORD=<long random password>`. How the two differ: [One or two containers?](https://help.ablago.app/installieren/aktuell/en/#ein-oder-zwei-container)
+The images under `ghcr.io/motom001` are public; you do not need to sign in to the registry. To get started, **one container** with Ablago and its database is enough ([template](deploy/komplett/docker-compose.yml), [guide](https://help.ablago.app/installieren/aktuell/en/komplett/)). For advanced users there are **two containers** with a separate database ([template](deploy/nas/docker-compose.yml), [guide](https://help.ablago.app/installieren/aktuell/en/docker/)). How the two differ: [One or two containers?](https://help.ablago.app/installieren/aktuell/en/#ein-oder-zwei-container)
 
 Which image tag (the same applies to `ghcr.io/motom001/dms-komplett`):
 
@@ -149,7 +207,7 @@ npm run dev -w web              # user interface at http://localhost:5173
 
 Tests: `npm test`. Architecture, tests against PostgreSQL, packages and the way to a release are described in the [developer manual](https://help.ablago.app/entwickler/aktuell/en/).
 
-**New version:** Increase the version number in the three `package.json` files and write `docs/releases/v<version>.md` – release, image, manual and the screenshot above are created automatically after the merge. While doing so, briefly check whether "What you get", "For tinkerers and administrators" and the quick start are still correct – in both language versions of this README; everything detailed belongs in the manual, not here.
+**New version:** Increase the version number in the three `package.json` files and write `docs/releases/v<version>.md` – release, image, manual and the screenshot above are created automatically after the merge. While doing so, briefly check whether "What you get", "For tech enthusiasts", the frequently asked questions and the quick start are still correct – in both language versions of this README; everything detailed belongs in the manual, not here.
 
 Important: **Do not commit real documents or personal data** – only code and sample data.
 

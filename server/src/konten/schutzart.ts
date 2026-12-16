@@ -77,18 +77,28 @@ export abstract class KontenSchutzart extends KontenAnmeldung {
 
   /**
    * Passwort wieder einschalten (#1964): danach gilt „Nur ein Passwort“. Mit `passwort` setzt die Person zugleich ein
-   * neues (nötig, wenn sie keins hat); `hinweis` ersetzt den Kennworthinweis.
+   * neues – aber nur, wenn bisher keins gilt (#1995): Das Passwort ist abgeschaltet, oder das Konto hat noch keins
+   * (Konto „Ich“ am Windows-PC, #1960). Wer schon eins hat, ändert es unter „Passwort ändern“ mit dem bisherigen.
+   * Ein neues Passwort beendet wie dort alle anderen Sitzungen und meldet sich per Mail; `hinweis` ersetzt den
+   * Kennworthinweis.
    */
-  async passwortEinschalten(ich: Benutzer, e: { passwort?: unknown; hinweis?: unknown }): Promise<SchutzartStand> {
+  async passwortEinschalten(
+    ich: Benutzer,
+    e: { passwort?: unknown; hinweis?: unknown },
+    aktuelleSitzung?: string,
+    mailLog: (m: string) => void = () => {},
+  ): Promise<SchutzartStand> {
     if (!hatGesamt(ich)) throw new Fachfehler(403, t('konten.verwaltung.fehler.vergeben'));
+    const vorher = await this.schutzart();
     const neu = e.passwort !== undefined && e.passwort !== '' ? pruefePasswortRegeln(e.passwort) : null;
     if (!neu && !ich.hatPasswort) throw new Fachfehler(422, t('anmeldung.schutzart.fehler.passwort-noetig'));
+    if (neu && vorher !== 'ohne' && ich.hatPasswort) throw new Fachfehler(409, t('anmeldung.schutzart.fehler.schon-gesetzt'));
     if (neu) {
       const hinweis = pruefeHinweis(e.hinweis, neu);
       await this.repo.setzeHash(ich.id, await hashePasswort(neu));
       await this.repo.setzeEinstellung(ich.id, KENNWORTHINWEIS, hinweis || null);
+      await this.nachNeuemPasswort(ich, aktuelleSitzung, mailLog);
     }
-    const vorher = await this.schutzart();
     if (vorher === 'ohne') {
       await this.schreibeSchutzart('passwort');
       log.warn('Passwort wieder eingeschaltet', { von: ich.email, neuesPasswort: !!neu });
@@ -96,6 +106,9 @@ export abstract class KontenSchutzart extends KontenAnmeldung {
     }
     return this.schutzartStand(ich);
   }
+
+  /** Nach einem neu gesetzten Passwort (#1995): andere Sitzungen beenden, Mail „Passwort geändert“ (in `KontenProfil`). */
+  protected abstract nachNeuemPasswort(ich: Benutzer, aktuelleSitzung: string | undefined, mailLog: (m: string) => void): Promise<void>;
 
   /**
    * Eigenen Kennworthinweis setzen oder entfernen (#1963): nur mit dem aktuellen Passwort – so lässt sich prüfen, dass

@@ -260,6 +260,8 @@ Recognition finds **numbers** by their label ("Invoice number: 2026/0815", "Rech
 
 **Recognition words from packages**: A package can bring words on a field after which the value stands ("(4) km-St. 9363" → mileage) and, for choice fields, further words per value ("ohne festgestellte Mängel" → "ohne Mängel"). The value after the words then wins over other places. If it doesn't fit the field – "8867 Betriebsstunden" in the mileage field, only a dash or a month without a day ("April 2028") in a date field precise to the day –, the field stays empty; a field with precision *month* (see [Formats and date limits](#formate-und-datumsgrenzen)) takes the month. You don't set these words in the workbench; if you remove the tick **Fill from document**, they are gone until an update of the package brings them back.
 
+If the recognition words of a date, period or percentage field are not in the document, Ablago doesn't guess: the field gets neither the date of the letter nor the first period it finds ("30 days after receipt" is no notice period). After the words, Ablago also reads numbers with spaces, such as the registration number "AF-MW 714". For choice fields, an option with an empty box in front of it doesn't count ("☐ first certificate ☒ follow-up certificate" → follow-up certificate). **Cash discount** is the deduction: if the invoice says "2 % Skonto (569,07 €)", Ablago suggests the difference to the total; if it only says "3 % Skonto", it calculates the deduction from the total.
+
 The registry's packages (e.g. *Basis*) set the tick themselves. On an update, Ablago only takes it over on fields where you haven't set anything yet; the preview names them under "Fill from document".
 
 **What recognition takes into account by itself**:

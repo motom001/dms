@@ -178,6 +178,39 @@ describe('Passwort bewusst abschalten (#1964)', () => {
     assert.ok('benutzer' in (await konten.anmelden({ passwort: PW2 }, '10.0.2.3')));
   });
 
+  it('wer schon ein Passwort hat, kann es hier nicht ohne das bisherige ersetzen (#1995)', async () => {
+    const { konten, ich } = await aufbau();
+    await assert.rejects(konten.passwortEinschalten(imModus(ich), { passwort: PW2 }), status(409));
+    await assert.rejects(konten.anmelden({ passwort: PW2 }, '10.0.2.4'), status(401));
+    assert.ok('benutzer' in (await konten.anmelden({ passwort: PW }, '10.0.2.4')), 'das bisherige Passwort gilt weiter');
+    // Ohne neues Passwort bleibt der Aufruf harmlos.
+    assert.equal((await konten.passwortEinschalten(imModus(ich), {})).schutzart, 'passwort');
+  });
+
+  it('ein neues Passwort beim Einschalten beendet die anderen Sitzungen und meldet sich per Mail (#1995)', async () => {
+    const mails: Array<{ an: string; betreff: string }> = [];
+    const konten = new Konten(
+      speicherKontoRepo(),
+      { sende: async (an: string, betreff: string) => void mails.push({ an, betreff }) },
+      'http://nas',
+    );
+    const { benutzer: ich } = await konten.einrichten({ email: 'haupt@example.org', name: 'Hauptkonto', passwort: PW });
+    const hier = await konten.anmelden({ email: 'haupt@example.org', passwort: PW }, '10.0.2.5');
+    await konten.anmelden({ email: 'haupt@example.org', passwort: PW }, '10.0.2.6');
+    assert.ok('schluessel' in hier && hier.schluessel);
+    const aktuelle = (await konten.anmeldungZu(hier.schluessel))!.sitzung.id;
+    await konten.passwortAbschalten(imModus(ich), { verstanden: true });
+    await konten.passwortEinschalten(imModus(ich), { passwort: PW2 }, aktuelle);
+    const uebrig = await konten.sitzungenVon(ich.id);
+    assert.deepEqual(
+      uebrig.map((s) => s.id),
+      [aktuelle],
+      'nur die eigene Sitzung bleibt',
+    );
+    assert.equal(mails.length, 1);
+    assert.equal(mails[0].an, 'haupt@example.org');
+  });
+
   it('„E-Mail und Passwort“ nur, wenn jedes Konto eine E-Mail-Adresse hat', async () => {
     const { konten, ich } = await aufbau();
     await assert.rejects(konten.setzeSchutzart(imModus(ich), 'voll'), status(409));

@@ -26,3 +26,4 @@ server/lcov.info
 deploy/windows/*.exe
 /Ablago.exe
 /node/
+/installer/
