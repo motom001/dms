@@ -8,7 +8,7 @@ Ab wann warnt Ablago, ab wann bremst es? Das stellst du unter **Werkbank → Ein
 
 Was gerade los ist – wie voll die Ordner sind, welche Zugriffe lang waren, was die KI diesen Monat gekostet hat –, zeigt weiter der [Systemzustand](speicherplatz.md). Dort steht bei jedem Wert ein Verweis hierher.
 
-Die Seite hat **eine Speicherleiste** ganz unten: **Einstellungen speichern** speichert alles, was du auf ihr geändert hast, auf einmal; **Änderungen verwerfen** setzt alles zurück.
+Die Seite hat **eine Speicherleiste** ganz unten: **Grenzen und Warnungen speichern** speichert alles, was du auf ihr geändert hast, auf einmal; **Änderungen verwerfen** setzt alles zurück.
 
 **Wer darf das?** Wer den *Systemzustand* verwalten darf, darf auch diese Seite ändern. Du kannst das Recht auf *Grenzen und Warnungen* auch einzeln vergeben (siehe [Wer darf Ablago verwalten?](verwalten.md)).
 

@@ -8,7 +8,7 @@ When does Ablago warn, when does it hold back? You set that under **Workbench �
 
 What is going on right now – how full the folders are, which accesses were long, what the AI cost this month – is still shown by [System health](speicherplatz.md). There, each value links here.
 
-The page has **one save bar** at the very bottom: **Save settings** saves everything you changed on it at once; **Discard changes** resets everything.
+The page has **one save bar** at the very bottom: **Save Limits and warnings** saves everything you changed on it at once; **Discard changes** resets everything.
 
 **Who may do this?** Whoever may administer *System health* may also change this page. You can also grant the right to *Limits and warnings* on its own (see [Who may administer Ablago?](verwalten.md)).
 
