@@ -29,11 +29,11 @@ function debugText(): string {
   return t('meldungen.system.debug.aus');
 }
 
-export const REPO = 'motom001/dms';
+const REPO = 'motom001/dms';
 /** Bibliotheken des Servers, deren Version für den Support zählt. */
-export const BIBLIOTHEKEN = ['fastify', 'postgres', 'nodemailer', 'imapflow', 'mailparser'] as const;
+const BIBLIOTHEKEN = ['fastify', 'postgres', 'nodemailer', 'imapflow', 'mailparser'] as const;
 
-export interface Datenbankdaten {
+interface Datenbankdaten {
   version: string;
   groesseBytes: number;
   mappen: number;
@@ -72,7 +72,7 @@ const start = new Date();
 const env = process.env;
 
 /** Version einer installierten Bibliothek aus ihrer package.json (ohne sie zu laden). */
-export function installierteVersion(name: string, wurzeln = suchwurzeln()): string | null {
+function installierteVersion(name: string, wurzeln = suchwurzeln()): string | null {
   for (const w of wurzeln) {
     const p = join(w, 'node_modules', name, 'package.json');
     if (existsSync(p)) {
@@ -281,7 +281,7 @@ export interface Vergleich {
 }
 
 /** #216: Wofür die Bibliotheken da sind – „postgres“ ist der Treiber, nicht die Datenbank. */
-export const BEZEICHNUNGEN: Record<string, string> = {
+const BEZEICHNUNGEN: Record<string, string> = {
   fastify: t('meldungen.system.fastify-webserver'),
   postgres: t('meldungen.system.postgres-js-datenbank-treiber'),
   nodemailer: t('meldungen.system.nodemailer-e-mail-versand'),
@@ -294,7 +294,7 @@ export const BEZEICHNUNGEN: Record<string, string> = {
 type Abruf = (url: string) => Promise<unknown>;
 
 /** JSON von einer Adresse, mit Zeitlimit. */
-export async function holeJson(url: string, ms = 8000): Promise<unknown> {
+async function holeJson(url: string, ms = 8000): Promise<unknown> {
   const r = await fetch(url, {
     signal: AbortSignal.timeout(ms),
     headers: { accept: 'application/json', 'user-agent': t('meldungen.system.dms-versionsabgleich', { REPO }) },
