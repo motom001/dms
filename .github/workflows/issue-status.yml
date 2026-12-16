@@ -1,0 +1,59 @@
+# Pull Requests nur zu geklärten Issues (#2113): Steht ein per „Closes #…“ verknüpftes Issue noch im Status
+# „Draft“, stellt dieser Workflow den Pull Request zurück in den Entwurf, bricht die übrigen Läufe für denselben
+# Stand ab und sagt kurz, warum. Entwürfe bekommen nur die schnellen Prüfungen; so laufen keine schweren Prüfungen
+# für etwas, das noch nicht geklärt ist. Mit „Ready for review“ geht es weiter, sobald das Issue auf „Backlog“ steht.
+#
+# pull_request_target ohne Checkout: Der Job liest nur Daten des Ereignisses und der GitHub-API, nie Code aus dem PR.
+name: Issue-Status
+
+on:
+  pull_request_target:
+    types: [opened, reopened, ready_for_review, edited]
+
+# Grundsätzlich keine Rechte (#221); der Job bekommt nur, was er braucht.
+permissions: {}
+
+concurrency:
+  group: issue-status-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  pruefen:
+    name: Verknüpfte Issues geklärt
+    if: github.event.pull_request.draft != true
+    permissions:
+      actions: write
+      issues: write
+      pull-requests: write
+    runs-on: ubuntu-latest
+    # Zeitgrenze (#1369): ein paar Aufrufe der GitHub-API.
+    timeout-minutes: 5
+    steps:
+      - name: Status der verknüpften Issues prüfen
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          NUMMER: ${{ github.event.pull_request.number }}
+          KNOTEN: ${{ github.event.pull_request.node_id }}
+          STAND: ${{ github.event.pull_request.head.sha }}
+          TEXT: ${{ github.event.pull_request.body }}
+          LAUF: ${{ github.run_id }}
+        run: |
+          issues=$(printf '%s' "$TEXT" | grep -oiE '(close[sd]?|fix(e[sd])?|resolve[sd]?):? +#[0-9]+' | grep -oE '[0-9]+$' | sort -un || true)
+          entwurf=""
+          for n in $issues; do
+            status=$(gh api "repos/$REPO/issues/$n" --jq 'if .pull_request then "" else (.status.name // "") end' 2>/dev/null || true)
+            echo "#$n: ${status:-ohne Status}"
+            [ "$status" = "Draft" ] && entwurf="$entwurf #$n"
+          done
+          [ -z "$entwurf" ] && { echo "Kein verknüpftes Issue steht auf Draft."; exit 0; }
+
+          gh api graphql -f query='mutation($id: ID!) { convertPullRequestToDraft(input: {pullRequestId: $id}) { pullRequest { isDraft } } }' -f id="$KNOTEN" >/dev/null
+          gh api "repos/$REPO/actions/runs?head_sha=$STAND&event=pull_request&per_page=100" \
+            --jq ".workflow_runs[] | select(.status != \"completed\" and .id != $LAUF) | .id" |
+            while read -r lauf; do gh api -X POST "repos/$REPO/actions/runs/$lauf/cancel" >/dev/null || true; done
+          gh api "repos/$REPO/issues/$NUMMER/comments" -f body="Zurück in den Entwurf: Das verknüpfte Issue$entwurf steht noch im Status **Draft**. Umgesetzt wird erst, was nach **Backlog** geschoben ist ([CONTRIBUTING](https://github.com/$REPO/blob/main/CONTRIBUTING.md#wo-ein-issue-steht)). Danach „Ready for review“ – dann laufen die vollen Prüfungen.
+
+          Back to draft: the linked issue$entwurf is still in status **Draft**. Only issues moved to **Backlog** get built ([CONTRIBUTING](https://github.com/$REPO/blob/main/CONTRIBUTING.en.md#where-an-issue-stands)). Then mark it ready for review again to run the full checks."
+          echo "::error title=Issue-Status::Verknüpftes Issue im Status Draft:$entwurf – Pull Request zurück in den Entwurf."
+          exit 1

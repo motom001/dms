@@ -6,7 +6,7 @@ Thank you for your interest in Ablago! **Issues and pull requests are welcome in
 
 1. **Start with an issue**, written as a user story ("As a … I want …, so that …") with acceptance criteria. This applies to feature requests and bugs alike.
 2. **Discussion happens in the issue** until it is clear what will be built.
-3. **Only issues labelled `freigegeben` (approved) get implemented.** This label is set by the maintainer ([@motom001](https://github.com/motom001)) alone. Pull requests for issues that are not approved will not be merged.
+3. **Only issues in status *Backlog* or later get implemented.** New issues start as *Draft*; a collaborator of the repository (such as the maintainer [@motom001](https://github.com/motom001)) moves them to *Backlog* once it is clear what will be built. That is the approval. A pull request for an issue still in *Draft* goes back to draft automatically until the issue is refined (see below).
 4. **Pull request** with `Closes #…`, tests, an updated manual and – if it changes the program – a notes snippet `docs/releases/neu/<branch>.md` (first line `art: patch`, `art: minor` or `art: keine`, below it the release notes). The version number is assigned on merge (developer manual → Release). Only the maintainer merges.
 
 ## Where an issue stands
@@ -15,14 +15,16 @@ Every issue carries GitHub's **status** (the field at the top of the issue, #211
 
 | Status | Meaning | Set by |
 |---|---|---|
-| Draft | an idea that still needs refinement | whoever opens or refines the issue |
-| Backlog | clear what will be built, nobody on it yet | whoever finishes the refinement |
+| Draft | an idea that still needs refinement; every new issue starts here | GitHub on creation, whoever refines it |
+| Backlog | refined and approved, nobody on it yet | collaborators of the repository |
 | Todo | someone has taken it and is planning | whoever takes it |
 | In progress | being built | whoever opens the draft pull request with `Closes #…` (GitHub does not always do it) |
 | In review | done, waiting for CI or review | whoever marks the pull request ready for review |
 | Done / Not planned | finished or dropped | GitHub on merge / the maintainer |
 
-So every pull request is opened **as a draft first**, with `Closes #…` in its description.
+So every pull request is opened **as a draft first**, with `Closes #…` in its description. Drafts get the fast checks only. If a linked issue is still in *Draft*, the check "Issue status" puts the pull request back to draft and says why, so no heavy checks run for something that is not yet clear.
+
+When the maintainer says in a conversation or comment that an issue can be built, whoever builds it moves it to *Backlog* themselves.
 
 Through the API (for tools and agents): `gh api -X PATCH repos/<owner>/<repo>/issues/<n> -f status="Todo"`. The names come from `gh api repos/<owner>/<repo>/planning-statuses` (Draft, Backlog, Todo, In progress, In review). Read the status with `gh api repos/<owner>/<repo>/issues/<n> --jq .status`.
 
