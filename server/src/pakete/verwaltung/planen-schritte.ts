@@ -5,6 +5,7 @@
  */
 import { istLeer, type Mappentyp } from '../../../../shared/src/model';
 import {
+  archivNeuBeimUpdate,
   DMS_ALIAS,
   veralteteVerweise,
   gleicheRechte,
@@ -553,6 +554,7 @@ function vorschauKopf(l: PlanLauf, h: { herausgeberErstmals: string | null; gepr
     dmsOk: l.dmsOk,
     installiert: ich?.version ?? null,
     update: !!ich,
+    archivNeuAb: archivNeuBeimUpdate(ich?.version, m.version, l.paket.code?.info.archivfassung?.neuAb),
     umzug: l.umzug,
     herausgeberBestaetigen: h.herausgeberErstmals,
     herausgeberSchluessel: quelle?.pruefung.art === 'anbieter' && herausgeber ? (quelle.pruefung.fingerabdruck ?? null) : null,

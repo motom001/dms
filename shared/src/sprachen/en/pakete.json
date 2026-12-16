@@ -160,6 +160,7 @@
   "archiv.grund.schriften": "missing fonts",
   "archiv.grund.schriftbreiten": "fallback fonts too wide",
   "archiv.grund.werkbank": "Workbench → Maintenance",
+  "archiv.grund.update": "update of {name} to {version}",
   "archiv.neu.titel": "Recreate archive versions",
   "archiv.neu.phase": "Request new archive versions from the package",
   "archiv.neu.einheit": "documents",

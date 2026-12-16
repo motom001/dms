@@ -293,6 +293,28 @@ export function BeispieleHaken({ v, z }: { v: PaketVorschau; z: Z }) {
   );
 }
 
+/**
+ * „Vorhandene Archivfassungen neu erstellen“ (#1864): Verbessert die neue Version vorhandene Archivfassungen
+ * (`code.archivfassung.neuAb`), gleich hier ankreuzen statt später unter Werkbank → Wartung. Vorgabe aus; nach dem Update
+ * derselbe Auftrag wie der Knopf dort (gedrosselt, mit Fortschritt, Grund in der Historie).
+ */
+/** Satz nach dem Update (#1864): Auftrag gestartet oder ein anderer lief gerade. */
+export function archivNeuText(a: 'gestartet' | 'belegt' | undefined): string {
+  return a ? t(`werkbank.pakete.archiv-neu.${a}`) : '';
+}
+
+export function ArchivNeuHaken({ v, z }: { v: PaketVorschau; z: Z }) {
+  if (!v.update || !v.archivNeu) return null;
+  return (
+    <HakenFeld
+      beschriftung={t('werkbank.pakete.archiv-neu.haken', { anzahl: v.archivNeu.anzahl })}
+      hinweis={t('werkbank.pakete.archiv-neu.hinweis', { version: v.archivNeu.ab })}
+      anker="pakete.archiv-neu">
+      <input type="checkbox" checked={z.archivNeu} onChange={(e) => z.setArchivNeu(e.target.checked)} />
+    </HakenFeld>
+  );
+}
+
 /** Automatisierungsvorlagen (#1044, Rechte-Vorschau): jede mit ihren Karten – nur Aufgaben und Benachrichtigungen. */
 export function Ablaufvorlagen({ v }: { v: PaketVorschau }) {
   if (!v.ablaufvorlagen?.length) return null;

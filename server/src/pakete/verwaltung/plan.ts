@@ -119,6 +119,11 @@ export interface Vorschau {
   dmsOk: boolean;
   installiert: string | null;
   update: boolean;
+  /**
+   * Update über die Version, ab der das Paket vorhandene Archivfassungen verbessert (#1864, `code.archivfassung.neuAb`):
+   * diese Version – die Vorschau bietet dann „Vorhandene Archivfassungen neu erstellen“ an. Sonst null.
+   */
+  archivNeuAb: string | null;
   /** Umzug (#1084): Das Update zieht die Installation von dieser früheren Id auf die neue um; sonst null. */
   umzug: string | null;
   /** Fingerabdruck des weiteren signierten Katalogs, an den der Herausgeber gebunden wird (Sicherheit C); sonst null. */

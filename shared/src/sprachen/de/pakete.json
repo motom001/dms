@@ -160,6 +160,7 @@
   "archiv.grund.schriften": "fehlende Schriften",
   "archiv.grund.schriftbreiten": "zu breite Ersatzschriften",
   "archiv.grund.werkbank": "Werkbank → Wartung",
+  "archiv.grund.update": "Update von {name} auf {version}",
   "archiv.neu.titel": "Archivfassungen neu erstellen",
   "archiv.neu.phase": "Archivfassungen beim Paket neu anfordern",
   "archiv.neu.einheit": "Dokumente",

@@ -231,8 +231,10 @@ export interface PaketCode {
    * Archivfassung (#631, `code.archivfassung`, nur mit `dms:archivfassung`): Dateitypen, zu denen das Paket ein PDF/A
    * ablegt (PDF, JPEG und PNG erlaubt), und optional je Art (#660: `pdf_text`, `pdf_scan`, `bilder`, #946: `emails`) der Schlüssel einer
    * Ja/Nein-Einstellung des Pakets: an = diese Dokumente bekommen eine Archivfassung (fehlt der Schlüssel: immer).
+   * `neuAb` (#1864): ab dieser Version verbessert das Paket vorhandene Archivfassungen – die Update-Vorschau bietet an,
+   * die mit einer älteren Version erstellten neu zu erstellen.
    */
-  archivfassung?: { typen: string[]; auswahl?: ArchivAuswahl };
+  archivfassung?: { typen: string[]; auswahl?: ArchivAuswahl; neuAb?: string };
   /**
    * Mappentypen, zu denen das Paket Mappen-Ereignisse bekommt (#670, `code.mappentypen`): Schlüssel aus dem eigenen
    * `inhalt`, Verweise auf fremde Typen wie in `code.rechte` (#686, `paket:typ`, `dms:post`) oder `*` (alle, die das
