@@ -105,6 +105,7 @@
   "vollexport.nicht-enthalten-anmeldungen": "not included: sign-ins",
   "vollexport.nicht-enthalten-zustand-zwischen": "not included: state between requests (failed attempts, locks, one-time tickets, #744)",
   "vollexport.nicht-enthalten-ergebnis-der": "not included: recognition result per post (#336, recalculated from the full text)",
+  "vollexport.nicht-enthalten-absender-ziele": "not included: where a sender's post was filed (#2013, also in the folders' history)",
   "vollexport.nicht-enthalten-woerterverzeichnis": "not included: word index of the search (#356, derived from titles, values and full texts)",
   "vollexport.nicht-enthalten-neue-woerter": "not included: new words for the word index, not yet taken over (#575, derived)",
   "vollexport.nicht-enthalten-fristtermine": "not included: pre-filter of the dates (#918, derived from the date values of the folders)",

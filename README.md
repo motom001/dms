@@ -26,40 +26,41 @@ Ablago ist ein Dokumentenmanagementsystem (DMS), also eine digitale Ablage für 
 
 **Post wird erkannt und abgelegt** · **Fristen und Aufgaben im Blick** · **Bleibt bei dir, offen und kostenlos** · **Am Rechner und am Handy**
 
-<details>
-<summary><b>Schnellstart:</b> Ablago in wenigen Minuten installieren</summary>
-
-<br>
-
-**Mit Docker** (PC, Mini-PC, Raspberry Pi, Server) – ein einziger Container mit Ablago und Datenbank:
-
-```sh
-docker run -d --name dms --restart unless-stopped --stop-timeout 60 -p 8080:3000 \
-  -v /pfad/zu/dms/files:/data/files \
-  -v /pfad/zu/dms/geheim:/data/geheim \
-  -v /pfad/zu/dms/sicherung:/data/sicherung \
-  -v /pfad/zu/dms/postgres:/data/postgres \
-  ghcr.io/motom001/dms-komplett:stabil
-```
-
-**Debian 13 oder Ubuntu 24.04, ohne Docker:**
-
-```sh
-sudo apt install -y curl
-sudo curl -fsSLo /usr/share/keyrings/ablago.gpg https://apt.ablago.app/ablago.gpg
-sudo curl -fsSLo /etc/apt/sources.list.d/ablago.sources https://apt.ablago.app/ablago-stabil.sources
-sudo apt update && sudo apt install ablago
-```
-
-Danach `http://<Gerät>:8080` öffnen: Der Einrichtungsassistent führt durch alles Weitere.
-
-**Windows:** `Ablago-Setup-<Version>.exe` aus dem [neuesten Release](https://github.com/motom001/dms/releases/latest) laden und starten ([Anleitung](https://help.ablago.app/installieren/aktuell/windows-programm/)). Ablago öffnet sich danach im Browser.
-
-**umbrelOS, ZimaOS, CasaOS:** Ablago aus dem [Ablago App Store](https://github.com/motom001/dms-appstore) mit einem Klick.
-
-Alle Wege, auch für dein NAS: **[Wie komme ich an ein DMS?](https://help.ablago.app/installieren/aktuell/)**
-
-</details>
+> [!TIP]
+> <details>
+> <summary><b>Schnellstart:</b> Ablago in wenigen Minuten installieren <sub>· zum Aufklappen klicken</sub></summary>
+>
+> <br>
+>
+> **Mit Docker** (PC, Mini-PC, Raspberry Pi, Server) – ein einziger Container mit Ablago und Datenbank:
+>
+> ```sh
+> docker run -d --name dms --restart unless-stopped --stop-timeout 60 -p 8080:3000 \
+>   -v /pfad/zu/dms/files:/data/files \
+>   -v /pfad/zu/dms/geheim:/data/geheim \
+>   -v /pfad/zu/dms/sicherung:/data/sicherung \
+>   -v /pfad/zu/dms/postgres:/data/postgres \
+>   ghcr.io/motom001/dms-komplett:stabil
+> ```
+>
+> **Debian 13 oder Ubuntu 24.04, ohne Docker:**
+>
+> ```sh
+> sudo apt install -y curl
+> sudo curl -fsSLo /usr/share/keyrings/ablago.gpg https://apt.ablago.app/ablago.gpg
+> sudo curl -fsSLo /etc/apt/sources.list.d/ablago.sources https://apt.ablago.app/ablago-stabil.sources
+> sudo apt update && sudo apt install ablago
+> ```
+>
+> Danach `http://<Gerät>:8080` öffnen: Der Einrichtungsassistent führt durch alles Weitere.
+>
+> **Windows:** `Ablago-Setup-<Version>.exe` aus dem [neuesten Release](https://github.com/motom001/dms/releases/latest) laden und starten ([Anleitung](https://help.ablago.app/installieren/aktuell/windows-programm/)). Ablago öffnet sich danach im Browser.
+>
+> **umbrelOS, ZimaOS, CasaOS:** Ablago aus dem [Ablago App Store](https://github.com/motom001/dms-appstore) mit einem Klick.
+>
+> Alle Wege, auch für dein NAS: **[Wie komme ich an ein DMS?](https://help.ablago.app/installieren/aktuell/)**
+>
+> </details>
 
 Statt loser Dateien in Ordnern legst du **Mappen** an: für den Vertrag, die Rechnung, die Heizung, den Handwerker. Mappen verweisen aufeinander. So findest du von der Heizung den Wartungsvertrag, von dort jede Rechnung und den Handwerker, der sie gestellt hat. Und an die Kündigungsfrist erinnert dich Ablago rechtzeitig.
 
@@ -68,6 +69,10 @@ Statt loser Dateien in Ordnern legst du **Mappen** an: für den Vertrag, die Rec
   <source media="(prefers-color-scheme: dark)" srcset="https://help.ablago.app/benutzer/aktuell/bilder/readme-dunkel.png">
   <img alt="Die Ablage von Ablago: links die Ansichten, in der Mitte die Liste, rechts eine geöffnete Mappe mit Angaben und Dokumenten" src="https://help.ablago.app/benutzer/aktuell/bilder/readme.png">
 </picture>
+
+<a href="https://cdn.ablago.app/#neue-post-ablegen"><img alt="Video: Neue Post ablegen. Ablago erkennt eine Werkstattrechnung, schlägt Art und Angaben vor, und mit einem Klick ist die Mappe angelegt." src="https://cdn.ablago.app/videos/neue-post-ablegen.gif" width="800"></a>
+
+**Neue Post ablegen, in einer halben Minute:** Ablago erkennt die Rechnung und schlägt vor, du prüfst und legst ab. [Video in voller Größe](https://cdn.ablago.app/#neue-post-ablegen) · [alle Videos](https://cdn.ablago.app)
 
 ## Für wen?
 
