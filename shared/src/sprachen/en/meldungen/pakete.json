@@ -128,6 +128,8 @@
   "paketaktionen.historie": "“{name}” (package {paket})",
   "paketaktionen.vorlage-abgelegt": "“{name}” added as a document.",
   "paketaktionen.vorlage-heruntergeladen": "“{name}” downloaded.",
+  "paketaktionen.belege-heruntergeladen_one": "{anzahl} receipt downloaded as “{name}”.",
+  "paketaktionen.belege-heruntergeladen_other": "{anzahl} receipts downloaded as “{name}”.",
   "paketaktionen.nicht-fuer-pakete": "Package actions can only be started by people – not by a package or a system account.",
   "pakete.beispiele-verweis-das-paket": "beispiele[{wert}]: reference “{z}” – the package “{p}” isn’t listed under abhaengigkeiten.",
   "pakete.beispiele-die-verweise-zwischen": "beispiele: the references between the examples form a circle (A points to B, B to A). One reference has to go.",
