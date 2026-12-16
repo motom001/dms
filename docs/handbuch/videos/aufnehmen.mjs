@@ -3,6 +3,9 @@
  *
  *   ABLAGO_URL=http://localhost:3000 ABLAGO_EINGANG=<Eingangsordner> ABLAGO_POST=<pdf> node aufnehmen.mjs <zielordner> [id …]
  *
+ * ABLAGO_SPRACHE=en nimmt die englische Fassung auf: Der Browser spricht Englisch, die Einrichtung wählt Englisch, die
+ * Schrittbalken kommen aus videos.json (en). Dafür braucht es ein eigenes, frisches Ablago.
+ *
  * Erwartet ein Ablago mit angebundener, leerer Datenbank (ABLAGO_DATABASE_URL), das noch nicht eingerichtet ist:
  * Das erste Video geht den Einrichtungsassistenten durch. ABLAGO_POST ist ein Beispielschreiben (erfundene Daten),
  * das vor dem Video „Neue Post ablegen“ in den Eingangsordner kommt.
@@ -25,6 +28,7 @@ const NUR = process.argv.slice(3);
 const EINGANG = process.env.ABLAGO_EINGANG;
 const POST = process.env.ABLAGO_POST;
 const POST_NAME = 'werkstatt-rechnung';
+const SPRACHE = process.env.ABLAGO_SPRACHE === 'en' ? 'en' : 'de';
 const PASSWORT = 'video-passwort-1';
 
 const videos = JSON.parse(await readFile(new URL('./videos.json', import.meta.url), 'utf8'));
@@ -80,15 +84,25 @@ for (const v of videos) {
   const h = await starte({
     aufnahme: aufnehmen ? ROH : null,
     sitzung: v.id === 'einrichten' ? null : SITZUNG,
-    schritte: v.de.schritte,
+    schritte: v[SPRACHE].schritte,
+    sprache: SPRACHE,
   });
   Object.assign(h, {
     basis: BASIS,
     breite: BREITE,
     hoehe: HOEHE,
     passwort: PASSWORT,
+    t: (de, en) => (SPRACHE === 'en' ? en : de),
+    // Solange Ablago keinen besseren Titel kennt, steht das Eingangsdatum in der Liste, je nach Sprache anders geschrieben.
     postText: new RegExp(
-      `${woertlich(POST_NAME)}|${woertlich(new Date().toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'Europe/Berlin' }))}`,
+      [
+        POST_NAME,
+        ...['de-DE', 'en-GB', 'en-US'].map((g) =>
+          new Date().toLocaleDateString(g, { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'Europe/Berlin' }),
+        ),
+      ]
+        .map(woertlich)
+        .join('|'),
     ),
     rundgaengeGesehen: () => rundgaengeGesehen(h.ctx),
   });
@@ -97,7 +111,8 @@ for (const v of videos) {
   try {
     await lauf(h);
     if (v.id === 'einrichten') await h.ctx.storageState({ path: SITZUNG });
-    if (h.marken.length !== v.de.schritte.length) throw new Error(`${h.marken.length} von ${v.de.schritte.length} Schritten gezeigt`);
+    if (h.marken.length !== v[SPRACHE].schritte.length)
+      throw new Error(`${h.marken.length} von ${v[SPRACHE].schritte.length} Schritten gezeigt`);
   } catch (e) {
     fehler++;
     console.error(`✗ ${v.id}: ${e.message}`);

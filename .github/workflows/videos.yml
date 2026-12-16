@@ -1,7 +1,8 @@
 name: Videos
 
 # Kurze Videos zu den Funktionen (#2028) für cdn.ablago.app: auf einem frischen Ablago mit den Beispieldaten aufgenommen,
-# Wartezeiten herausgekürzt, dazu die Übersichtsseite (Deutsch und Englisch). Wie die Handbücher hängt das an der
+# Wartezeiten herausgekürzt, dazu die Übersichtsseite (Deutsch und Englisch). Jedes Video entsteht zweimal, mit
+# deutscher und mit englischer Oberfläche, auf zwei getrennten Ablago (Port 3000 und 3001, je eigene Datenbank). Wie die Handbücher hängt das an der
 # Release-Kette (image.yml, Job „videos“): erst ist die Version vergeben und das Release fertig, dann entstehen die
 # Videos aller Funktionen neu und gehen per FTPS nach cdn.ablago.app. Die Seite kennt so die neue Version („Neu in …“).
 #   Release (image.yml)    → aufnehmen und hochladen
@@ -44,8 +45,8 @@ jobs:
   aufnehmen:
     if: github.event.pull_request.draft != true
     runs-on: ubuntu-24.04
-    # Vier Videos brauchen gut 10 Minuten; mit Bau und Browser rund 20.
-    timeout-minutes: 40
+    # Vier Videos brauchen gut 7 Minuten je Sprache; mit Bau und Browser rund 30.
+    timeout-minutes: 60
     services:
       postgres:
         image: postgres:18
@@ -74,20 +75,25 @@ jobs:
           npm run build
 
       # Mit angebundener Datenbank: Der Assistent fragt nicht nach ihr – wie bei dms-komplett, wo sie im Container steckt.
+      # Zwei Ablago nebeneinander: eins für die deutschen, eins für die englischen Videos, jedes frisch.
       - name: Ablago starten
         run: |
-          mkdir -p "$RUNNER_TEMP/eingang"
-          nohup node server/dist/index.js > "$RUNNER_TEMP/dms.log" 2>&1 &
-          for i in $(seq 1 60); do curl -fsS -o /dev/null http://localhost:3000/ && exit 0; sleep 2; done
-          cat "$RUNNER_TEMP/dms.log"; exit 1
+          PGPASSWORD=dms psql -h localhost -U dms -d dms -c 'CREATE DATABASE dms_en OWNER dms'
+          starte() {
+            mkdir -p "$RUNNER_TEMP/eingang-$1"
+            ABLAGO_DATENWURZEL="$RUNNER_TEMP/daten-$1" ABLAGO_DATABASE_URL="postgres://dms:dms@localhost:5432/$3" \
+              ABLAGO_EINGANG="$RUNNER_TEMP/eingang-$1" PORT="$2" nohup node server/dist/index.js > "$RUNNER_TEMP/dms-$1.log" 2>&1 &
+          }
+          starte de 3000 dms
+          starte en 3001 dms_en
+          for port in 3000 3001; do
+            for i in $(seq 1 60); do curl -fsS -o /dev/null "http://localhost:$port/" && continue 2; sleep 2; done
+            cat "$RUNNER_TEMP"/dms-*.log; exit 1
+          done
         env:
-          ABLAGO_DATENWURZEL: ${{ runner.temp }}/daten
-          ABLAGO_DATABASE_URL: postgres://dms:dms@localhost:5432/dms
-          ABLAGO_EINGANG: ${{ runner.temp }}/eingang
           ABLAGO_PROZESSE: '1'
           # Wie im Image: Der Einrichtungsassistent fragt nicht nach der Datenbank.
           ABLAGO_DATENBANK_VOM_IMAGE: '1'
-          PORT: '3000'
           ABLAGO_VERSION: ${{ inputs.version || 'video' }}
 
       - name: Browser aus dem Zwischenspeicher
@@ -111,23 +117,37 @@ jobs:
 
       # Scheitert ein Video, entstehen die folgenden nicht (sie bauen aufeinander auf). Die fertigen werden trotzdem
       # hochgeladen, für die übrigen bleibt die alte Fassung online; am Ende ist der Lauf rot.
-      - name: Videos aufnehmen
+      - name: Videos aufnehmen (Deutsch)
         id: aufnahme
         continue-on-error: true
         working-directory: docs/handbuch/videos
         run: node aufnehmen.mjs "$RUNNER_TEMP/videos"
         env:
           ABLAGO_URL: http://localhost:3000
-          ABLAGO_EINGANG: ${{ runner.temp }}/eingang
+          ABLAGO_EINGANG: ${{ runner.temp }}/eingang-de
+          ABLAGO_POST: ${{ runner.temp }}/grundlagen/demodaten/ausgabe/markus/m3-auto/10-inspektion-2024.pdf
+
+      - name: Videos aufnehmen (Englisch)
+        id: aufnahme_en
+        continue-on-error: true
+        working-directory: docs/handbuch/videos
+        run: node aufnehmen.mjs "$RUNNER_TEMP/videos-en"
+        env:
+          ABLAGO_SPRACHE: en
+          ABLAGO_URL: http://localhost:3001
+          ABLAGO_EINGANG: ${{ runner.temp }}/eingang-en
           ABLAGO_POST: ${{ runner.temp }}/grundlagen/demodaten/ausgabe/markus/m3-auto/10-inspektion-2024.pdf
 
       - name: Kürzen und Seite bauen
         working-directory: docs/handbuch/videos
         run: |
           python3 nachbearbeiten.py "$RUNNER_TEMP/videos"
+          python3 nachbearbeiten.py "$RUNNER_TEMP/videos-en"
           # Zeiten der bisherigen Seite, damit Videos ohne neue Aufnahme dort stehen bleiben.
           curl -fsS --max-time 30 -o "$RUNNER_TEMP/alte-zeiten.json" https://cdn.ablago.app/zeiten.json || echo "Keine bisherigen Zeiten"
-          python3 seite/bau.py "$RUNNER_TEMP/videos" "${{ inputs.version }}" "$RUNNER_TEMP/alte-zeiten.json"
+          curl -fsS --max-time 30 -o "$RUNNER_TEMP/alte-zeiten-en.json" https://cdn.ablago.app/en/zeiten.json || echo "Keine bisherigen englischen Zeiten"
+          python3 seite/bau.py "$RUNNER_TEMP/videos" "${{ inputs.version }}" "$RUNNER_TEMP/alte-zeiten.json" \
+            "$RUNNER_TEMP/videos-en" "$RUNNER_TEMP/alte-zeiten-en.json"
           du -sh "$RUNNER_TEMP/videos/seite"
 
       - name: Ergebnis ablegen
@@ -138,7 +158,8 @@ jobs:
           path: |
             ${{ runner.temp }}/videos/seite
             ${{ runner.temp }}/videos/roh/*-fehler.png
-            ${{ runner.temp }}/dms.log
+            ${{ runner.temp }}/videos-en/roh/*-fehler.png
+            ${{ runner.temp }}/dms-*.log
           retention-days: 7
           if-no-files-found: warn
 
@@ -156,7 +177,7 @@ jobs:
           lftp --env-password -e "set ftp:ssl-force true; set ssl:verify-certificate true; set net:max-retries 2; set net:timeout 30; mirror -R --verbose=1 --parallel=2 . .; bye" "ftp://$U@$H"
 
       - name: Aufnahme gescheitert
-        if: steps.aufnahme.outcome == 'failure'
+        if: steps.aufnahme.outcome == 'failure' || steps.aufnahme_en.outcome == 'failure'
         run: |
           echo "::error title=Videos::Mindestens ein Video ist nicht entstanden; die fertigen sind hochgeladen, für die übrigen bleibt die alte Fassung."
           exit 1
