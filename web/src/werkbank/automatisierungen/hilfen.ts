@@ -60,6 +60,7 @@ export const zeilenTipp = (a: AutomatisierungAnsicht) =>
   [
     a.angehalten?.text ?? a.probleme[0] ?? a.rechte?.text ?? a.leer?.[0],
     [
+      t(laeuftUnterPaket(a) ? 'automatisierung.ui.liste.laeuft-als-paket' : 'automatisierung.ui.liste.laeuft-als-automatisierung'),
       t('automatisierung.ui.liste.reihenfolge', { nr: a.reihenfolge }),
       a.letzterLauf &&
         t('automatisierung.ui.liste.letzter', {
@@ -74,8 +75,10 @@ export const zeilenTipp = (a: AutomatisierungAnsicht) =>
     .join('\n');
 
 /** Gruppieren (#1172): ohne, nach Auslöser (mit Reihenfolge zum Umsortieren), nach Paket oder nach Ziel. */
-export type Gruppierung = 'ohne' | 'ausloeser' | 'paket' | 'ziel';
-export const GRUPPIERUNGEN: Gruppierung[] = ['ohne', 'ausloeser', 'paket', 'ziel'];
+export type Gruppierung = 'ohne' | 'ausloeser' | 'paket' | 'ziel' | 'konto';
+export const GRUPPIERUNGEN: Gruppierung[] = ['ohne', 'ausloeser', 'paket', 'ziel', 'konto'];
+/** Unter welchem Konto sie läuft (#1247): mitgelieferte unter dem Paket, alle anderen unter „Automatisierung“. */
+export const laeuftUnterPaket = (a: Pick<AutomatisierungAnsicht, 'herkunft' | 'paketId'>) => a.herkunft === 'paket' && !!a.paketId;
 
 /**
  * Ziel einer Automatisierung (#1172): was sie bewirkt – abgeleitet aus der ersten Dann-Karte (ohne „Stopp“). Aufgabe

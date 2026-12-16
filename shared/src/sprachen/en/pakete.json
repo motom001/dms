@@ -751,5 +751,6 @@
   "anbieter.name.ablago.briefsatz": "Letter layout",
   "anbieter.name.ablago.erechnung": "Read e-invoice",
   "ki.ausgenommen": "Excluded: {namen}",
-  "ki.zur-feinabstimmung": "To the fine-tuning"
+  "ki.zur-feinabstimmung": "To the fine-tuning",
+  "verlauf.art.automatisierung": "Automation “{name}”"
 }

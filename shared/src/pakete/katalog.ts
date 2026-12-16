@@ -518,3 +518,14 @@ export interface RegisterEntfallPlan {
   /** Beschriftungen der Felder, die bleiben und ins erste Feldregister rücken. */
   felder: string[];
 }
+
+/**
+ * Rechte des Dienstkontos eines Pakets (#1247): mit Code die bei der Installation bestätigten (`code.rechte`); ohne Code
+ * Lesen und Schreiben nur der eigenen Mappentypen – damit laufen mitgelieferte Automatisierungen (etwa Erinnerungen an
+ * Felder der eigenen Typen) unter dem Paket, ohne dass es fremde Typen sieht. Keine Dokumente, keine Schnittstellen.
+ */
+export function paketRechte(p: Pick<InstalliertesPaket, 'laeufer' | 'typen'> | undefined): PaketCode['rechte'] {
+  if (p?.laeufer) return p.laeufer.rechte;
+  const eigene = Object.keys(p?.typen ?? {});
+  return { lesen: eigene, schreiben: eigene, dokumente: 'keine' };
+}

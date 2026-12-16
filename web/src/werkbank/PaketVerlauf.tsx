@@ -229,7 +229,9 @@ function wasText(e: VerlaufEintrag): string {
     ? ereignisName(e.was)
     : e.art === 'aufruf'
       ? e.was
-      : e.art === 'protokoll'
+      : e.art === 'automatisierung'
+        ? t('pakete.verlauf.art.automatisierung', { name: e.was })
+        : e.art === 'protokoll'
         ? t('pakete.verlauf.art.protokoll')
         : e.art === 'installiert'
           ? t('pakete.verlauf.art.installiert', { version: e.was })

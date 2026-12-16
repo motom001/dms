@@ -19,12 +19,21 @@ import { type Anlass, mappeVon } from './hilfen';
 import { t, log, alsListe } from './gemeinsam';
 import type { Mappe } from '../../../../shared/src/model';
 import { Fachfehler } from '../../grundlagen/fehler';
+import { leise } from '../../protokoll/protokoll';
 import { istUuid } from '../../repo';
 import { type KartenKontext, DANN_AUSFUEHRER, KarteLeer } from './karten';
 
 type LaufOptionen = { trocken: boolean; test: boolean; wiederholtVon?: string };
 /** Schritte und Ende eines Laufs fortschreiben (im Lauf und in der Datenbank). */
+/** Unter dem Paket (#1247): Was es nicht darf (403/404), bricht mit einem verständlichen Grund ab statt still zu scheitern. */
+const paketGrund = (x: unknown, text: string, paket: string | null) =>
+  paket && x instanceof Fachfehler && (x.status === 403 || x.status === 404)
+    ? t('automatisierung.lauf.paket-darf-nicht', { paket, grund: text })
+    : text;
+
 interface Fortschreiber {
+  /** Name des Pakets, unter dessen Dienstkonto der Lauf geht (#1247); null = Systemkonto „Automatisierung“. */
+  paket: string | null;
   ende(zustand: LaufZustand, fehler?: string | null): Promise<Lauf>;
   schritt(i: number, s: Partial<Schritt>): Promise<void>;
 }
@@ -72,8 +81,9 @@ export abstract class AutomatisierungAusfuehren extends AutomatisierungFuellen {
         return await f.ende('fehlgeschlagen', probleme.join(' '));
       }
       const typ = kontextTyp(a.wenn, k.typen);
-      const konto = await this.konto();
-      const z = await this.d.dienst.postSystemmappen.systemZugriff('automatisierung');
+      // Mitgelieferte unter dem Dienstkonto ihres Pakets (#1247), eigene unter „Automatisierung“.
+      const { konto, z, paket } = await this.ausfuehrendes(a);
+      f.paket = await this.paketName(paket);
       const mappe = await this.lesbareMappe(z, mappeId);
       if (mappe === NICHT_LESBAR) {
         await f.schritt(1, { zustand: 'uebersprungen', text: t('automatisierung.lauf.nicht-lesbar') });
@@ -96,6 +106,12 @@ export abstract class AutomatisierungAusfuehren extends AutomatisierungFuellen {
     } catch (x) {
       return f.ende('fehlgeschlagen', (x as Error).message);
     }
+  }
+
+  /** Name des Pakets, unter dem ein Lauf geht (#1247); null = Systemkonto. */
+  private async paketName(id: string | null): Promise<string | null> {
+    if (!id) return null;
+    return (await this.d.dienst.kern.repo.listePakete()).find((p) => p.id === id)?.name ?? id;
   }
 
   /** Kette zu tief oder zu viele Läufe in der letzten Minute (Bremse): nur vermerken, bei der Bremse anhalten. */
@@ -156,9 +172,24 @@ export abstract class AutomatisierungAusfuehren extends AutomatisierungFuellen {
   /** Schritte und Ende des Laufs fortschreiben. */
   private fortschreiber(a: Automatisierung, l: Lauf): Fortschreiber {
     return {
+      paket: null,
       ende: async (zustand, fehler = null) => {
         Object.assign(l, { zustand, fehler, beendet: this.iso() });
         await this.d.repo.aktualisiere(l.id, { zustand, fehler, beendet: l.beendet, schritte: l.schritte });
+        // Im Verlauf des Pakets (#1247): Läufe seiner Automatisierungen, nicht Tests und nicht „trifft nicht zu“.
+        if (a.paketId && a.herkunft === 'paket' && !l.test && zustand !== 'unzutreffend' && zustand !== 'uebersprungen')
+          await this.d.dienst.kern.repo
+            .notiereVerlauf([
+              {
+                paket: a.paketId,
+                art: 'automatisierung',
+                was: a.name.slice(0, 120),
+                ergebnis: zustand === 'fehlgeschlagen' ? 'fehler' : 'ok',
+                ms: Date.parse(l.beendet!) - Date.parse(l.gestartet),
+                ...(fehler ? { text: fehler.slice(0, 500) } : {}),
+              },
+            ])
+            .catch(leise('Lauf nicht im Verlauf des Pakets', 'automatisierung'));
         if (zustand === 'fehlgeschlagen') log.warn('Automatisierung fehlgeschlagen', { id: a.id, name: a.name, fehler });
         return l;
       },
@@ -281,11 +312,12 @@ export abstract class AutomatisierungAusfuehren extends AutomatisierungFuellen {
           leer++;
           continue;
         }
-        await schritt(si, { zustand: 'fehler', text });
+        const grund = paketGrund(x, text, f.paket);
+        await schritt(si, { zustand: 'fehler', text: grund });
         l.schritte.forEach((x, j) => {
           if (j > si && x.teil === zweig) x.zustand = 'uebersprungen';
         });
-        return await ende('fehlgeschlagen', text);
+        return await ende('fehlgeschlagen', grund);
       }
     }
     // Liefen alle Karten ins Leere, ist der Lauf übersprungen (zählt nicht als Fehlschlag).

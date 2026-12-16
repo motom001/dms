@@ -655,5 +655,13 @@
   "vorlage.ui.platz.heute": "Today",
   "vorlage.ui.platz.datum": "Date of the run",
   "vorlage.ui.platz.nur-bei": "only for {typen}",
-  "ui.karte.dann.paket.karte": "{paket}: {karte}"
+  "ui.karte.dann.paket.karte": "{paket}: {karte}",
+  "konto.paket-fehlt": "The package “{paket}” is no longer installed – its automation no longer runs. You can delete it or copy it as your own.",
+  "lauf.paket-darf-nicht": "The package “{paket}” may not do this: {grund} Supplied automations run with the permissions of their package (Workbench → Packages → Permissions).",
+  "ui.liste.gruppierung.konto": "By account (runs as)",
+  "ui.liste.laeuft-als-paket": "Runs as: package (with its permissions)",
+  "ui.liste.laeuft-als-automatisierung": "Runs as: Automation",
+  "ui.liste.laeuft-als": "Runs as: package {name}",
+  "ui.laeuft-als.paket": "Runs as: package {paket} – with exactly its permissions, even if you change it. A copy runs as “Automation”.",
+  "ui.laeuft-als.automatisierung": "Runs as: Automation (system account)."
 }

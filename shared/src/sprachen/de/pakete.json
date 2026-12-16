@@ -751,5 +751,6 @@
   "anbieter.name.ablago.briefsatz": "Briefsatz",
   "anbieter.name.ablago.erechnung": "E-Rechnung lesen",
   "ki.ausgenommen": "Ausgenommen: {namen}",
-  "ki.zur-feinabstimmung": "Zur Feinabstimmung"
+  "ki.zur-feinabstimmung": "Zur Feinabstimmung",
+  "verlauf.art.automatisierung": "Automatisierung „{name}“"
 }

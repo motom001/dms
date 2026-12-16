@@ -29,6 +29,19 @@ export function mitgeliefertSperre(a: AutomatisierungAnsicht, k: Kontextdaten): 
   };
 }
 
+/**
+ * Unter welchem Konto die Automatisierung läuft (#1247): mitgelieferte unter dem Dienstkonto ihres Pakets – auch wenn die
+ * Verwaltung sie ändert –, eigene und Kopien unter „Automatisierung“.
+ */
+export function LaeuftAls({ a, k }: { a: AutomatisierungAnsicht | null | undefined; k: Kontextdaten }) {
+  const paket = a?.herkunft === 'paket' && a.paketId ? (k.pakete?.find((p) => p.id === a.paketId)?.name ?? a.paketId) : null;
+  return (
+    <p className="leise klein">
+      {paket ? t('automatisierung.ui.laeuft-als.paket', { paket }) : t('automatisierung.ui.laeuft-als.automatisierung')}
+    </p>
+  );
+}
+
 /** Probleme eines Bereichs (#1000) stehen in ihm – nicht gesammelt am Ende des Formulars. */
 export function Probleme({ liste, ort }: { liste: Array<{ ort: AutomatisierungOrt; text: string }>; ort: AutomatisierungOrt }) {
   const hier = [...new Set(liste.filter((x) => x.ort === ort).map((x) => x.text))];

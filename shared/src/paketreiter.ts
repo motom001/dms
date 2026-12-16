@@ -139,7 +139,16 @@ export function anzeigeWert(art: AnzeigeArt, roh: string | undefined | null): An
  * Art eines Eintrags im Verlauf: zugestelltes Ereignis, anderer Aufruf (Aktion, Schnittstelle, Prüffunktion),
  * Protokollzeile des Pakets, Verwaltung (installiert, aktualisiert, Einstellungen geändert) und Ausprobieren (#1004).
  */
-export type VerlaufArt = 'ereignis' | 'aufruf' | 'protokoll' | 'installiert' | 'aktualisiert' | 'einstellungen' | 'ausprobiert';
+export type VerlaufArt =
+  | 'ereignis'
+  | 'aufruf'
+  | 'protokoll'
+  | 'installiert'
+  | 'aktualisiert'
+  | 'einstellungen'
+  | 'ausprobiert'
+  /** Lauf einer mitgelieferten Automatisierung unter dem Dienstkonto des Pakets (#1247); `was` = Name. */
+  | 'automatisierung';
 /** Ergebnis eines Aufrufs; „zeit“ und „speicher“: abgebrochen, weil die Grenze des Läufers erreicht war. warnung: Protokollzeile ab Stufe 2. */
 export type VerlaufErgebnis = 'ok' | 'fehler' | 'zeit' | 'speicher' | 'warnung';
 export const VERLAUF_FEHLER: readonly VerlaufErgebnis[] = ['fehler', 'zeit', 'speicher', 'warnung'];

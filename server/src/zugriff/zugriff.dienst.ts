@@ -5,7 +5,7 @@
 import { randomUUID } from 'node:crypto';
 import { verweiseVon, type Aufgabe, type Benutzer, type Mappe, type MappenBezug, type Mappentyp } from '../../../shared/src/model';
 import type { InstalliertesPaket } from '../../../shared/src/pakete';
-import { ALLE_TYPEN } from '../../../shared/src/pakete';
+import { ALLE_TYPEN, paketRechte } from '../../../shared/src/pakete';
 import {
   ALLES,
   FALSCH,
@@ -186,7 +186,8 @@ export class ZugriffDienst {
   ): Promise<Zugriff> {
     const pakete = await this.repo.listePakete();
     const p = pakete.find((x) => x.id === ich.paketId);
-    const r = p?.laeufer?.rechte ?? { lesen: [], schreiben: [], dokumente: 'keine' as const };
+    // Ohne Code (#1247): die eigenen Mappentypen – für die mitgelieferten Automatisierungen, die unter dem Paket laufen.
+    const r = paketRechte(p);
     const aufloesen = await this.typverweise(p?.id ?? '', pakete, typen);
     // „Pakete“ am Mappentyp (#686): Der Admin kann einem Paket einzelne Mappentypen verwehren – dann sieht es sie gar nicht.
     const verwehrt = await this.paketVerwehrt();

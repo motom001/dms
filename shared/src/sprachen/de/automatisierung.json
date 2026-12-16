@@ -655,5 +655,13 @@
   "vorlage.ui.platz.heute": "Heute",
   "vorlage.ui.platz.datum": "Datum des Ablaufs",
   "vorlage.ui.platz.nur-bei": "nur bei {typen}",
-  "ui.karte.dann.paket.karte": "{paket}: {karte}"
+  "ui.karte.dann.paket.karte": "{paket}: {karte}",
+  "konto.paket-fehlt": "Das Paket „{paket}“ ist nicht mehr installiert – seine Automatisierung läuft nicht mehr. Du kannst sie löschen oder als eigene kopieren.",
+  "lauf.paket-darf-nicht": "Das darf das Paket „{paket}“ nicht: {grund} Mitgelieferte Automatisierungen laufen mit den Rechten ihres Pakets (Werkbank → Pakete → Rechte).",
+  "ui.liste.gruppierung.konto": "Nach Konto (läuft als)",
+  "ui.liste.laeuft-als-paket": "Läuft als: Paket (mit dessen Rechten)",
+  "ui.liste.laeuft-als-automatisierung": "Läuft als: Automatisierung",
+  "ui.liste.laeuft-als": "Läuft als: Paket {name}",
+  "ui.laeuft-als.paket": "Läuft als: Paket {paket} – mit genau dessen Rechten, auch wenn du sie änderst. Eine Kopie läuft als „Automatisierung“.",
+  "ui.laeuft-als.automatisierung": "Läuft als: Automatisierung (Systemkonto)."
 }
