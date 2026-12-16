@@ -1,5 +1,13 @@
 /** Fragen an die Ablage, Wörterbuch für ähnliche Schreibweisen (#356) und Synonyme (PostgreSQL). */
-import { AEHNLICH_AB, falte, koelnerPhonetik, LAUT_MIN, TIPPFEHLER_MIN } from '../../../../shared/src/suche';
+import {
+  AEHNLICH_AB,
+  falte,
+  koelnerPhonetik,
+  LAUT_MIN,
+  STAMM_MIN,
+  TIPPFEHLER_MIN,
+  WORTFORM_LAENGER_MAX,
+} from '../../../../shared/src/suche';
 import { istUuid, KonfigurationVeraltet, type RepoTeil, WOERTER_JE_LAUF } from '..';
 import type { PgKontext } from './kontext';
 import { MAPPEN_SPALTEN } from './spalten';
@@ -9,6 +17,22 @@ import { alsMappe, iso } from './zeilen';
 /** Fundstellen für Fragen; Wörterbuch für ähnliche Schreibweisen. */
 export function pgWoerter(k: PgKontext) {
   const { sql, haushaltId, SUCHINDEX, sprachKonfigs, trigrammSchema } = k;
+  /**
+   * Wortformen (#1321): Wörter des Verzeichnisses mit demselben Stamm in einer Sprache der Ablage – der Stamm aus dem
+   * Snowball-Stemmer der Suchkonfiguration (`dms_german`, `dms_english` …). Kandidaten nur mit dem Stamm als Anfang
+   * (Trigramm-Index, `LIKE 'stamm%'`) und höchstens wenig länger; erst für sie wird der Stamm verglichen.
+   */
+  const wortformen = async (w: string, max: number): Promise<string[]> => {
+    const konfigs = await sprachKonfigs();
+    const z = await sql`
+      WITH k AS (SELECT unnest(${konfigs}::text[])::regconfig AS k),
+      st AS (SELECT DISTINCT s FROM k, unnest(tsvector_to_array(to_tsvector(k.k, ${w}::text))) s WHERE length(s) >= ${STAMM_MIN} AND s ~ '^[a-z0-9]+$')
+      SELECT w.wort FROM st JOIN suchwoerter w ON w.haushalt_id = ${haushaltId} AND w.wort LIKE st.s || '%'
+        AND length(w.wort) <= length(st.s) + ${WORTFORM_LAENGER_MAX} AND w.wort <> ${w}
+      WHERE EXISTS (SELECT 1 FROM k WHERE tsvector_to_array(to_tsvector(k.k, w.wort)) @> ARRAY[st.s])
+      GROUP BY w.wort, w.anzahl ORDER BY w.anzahl DESC, w.wort LIMIT ${max}`;
+    return z.map((x) => x.wort as string);
+  };
   return {
     async fragenFundstellen(o) {
       const woerter = o.woerter.filter((w) => /^[\p{L}\p{N}]{2,40}$/u.test(w)).slice(0, 12);
@@ -64,14 +88,17 @@ export function pgWoerter(k: PgKontext) {
       const aehnl = trgm ? sql.unsafe(`${trgm}.similarity`) : null;
       const op = trgm ? sql.unsafe(`OPERATOR(${trgm}.%)`) : null;
       for (const w of liste) {
+        // Wortformen zuerst (#1321): „rechnungen“ → „rechnung“ ist eher gemeint als eine ähnliche Schreibweise.
+        const treffer = await wortformen(w, max);
         const z =
-          aehnl && op
+          aehnl && op && treffer.length < max
             ? await sql`
           SELECT wort FROM suchwoerter
-          WHERE haushalt_id = ${haushaltId} AND wort ${op} ${w}::text AND wort <> ${w} AND ${aehnl}(wort, ${w}::text) >= ${AEHNLICH_AB}
-          ORDER BY ${aehnl}(wort, ${w}::text) DESC, anzahl DESC, wort LIMIT ${max}`
+          WHERE haushalt_id = ${haushaltId} AND wort ${op} ${w}::text AND wort <> ${w} AND NOT (wort = ANY(${treffer}::text[]))
+            AND ${aehnl}(wort, ${w}::text) >= ${AEHNLICH_AB}
+          ORDER BY ${aehnl}(wort, ${w}::text) DESC, anzahl DESC, wort LIMIT ${max - treffer.length}`
             : [];
-        const treffer = z.map((x) => x.wort as string);
+        treffer.push(...z.map((x) => x.wort as string));
         // Klingt ähnlich (#510): gleicher Lautschlüssel, nach den Tippfehler-Treffern.
         const laut = koelnerPhonetik(w);
         if (treffer.length < max && laut.length >= LAUT_MIN) {
