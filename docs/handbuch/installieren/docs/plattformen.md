@@ -7,7 +7,7 @@ Diese Anleitungen nennen viele Geräte und Systeme. Hier steht ehrlich, **was da
 | Stufe | Was das heißt | Zusage |
 | --- | --- | --- |
 | **Automatisch geprüft** | Die Rechner von GitHub prüfen jede Änderung, bevor sie in Ablago kommt – ohne echtes NAS, aber auf beiden Architekturen. | ja, für jede Version |
-| **Vom Projekt getestet** | Das Gerät ist dauerhaft beim Projekt. Wir prüfen darauf vor größeren Versionen; die Messwerte stehen in [#576](https://github.com/motom001/dms/issues/576). | ja – bis zum angegebenen Datum |
+| **Vom Projekt getestet** | Das Gerät ist dauerhaft beim Projekt. Wir prüfen darauf vor größeren Versionen; die Messwerte stehen unter [Messergebnisse](https://github.com/motom001/dms/discussions/categories/messergebnisse-load-test-results). | ja – bis zum angegebenen Datum |
 | **Mehrfach gemeldet** | Mindestens zwei unabhängige Meldungen aus der Gemeinschaft, davon eine aus den letzten Versionen. | nein, ein Hinweis |
 | **Einzelne Meldung** | „Läuft laut einer Rückmeldung.“ | nein, ein Hinweis |
 
@@ -23,7 +23,7 @@ Jede Zeile nennt die **Ablago-Version und das Datum** der letzten Prüfung bzw. 
 
 **Was die GitHub-Rechner prüfen:**
 
-- **x64:** alle automatischen Tests mit PostgreSQL 18, das Image `dms` und `dms-komplett`, die Vorlagen für Synology, UGREEN, QNAP, TrueNAS, Unraid und den Raspberry Pi (starten, Ablago antwortet, Einrichtungsassistent beginnt richtig). Dazu kommt ein wöchentlicher [Lasttest](https://help.ablago.app/admin/aktuell/verkraftet/); die Messwerte stehen in [#576](https://github.com/motom001/dms/issues/576).
+- **x64:** alle automatischen Tests mit PostgreSQL 18, das Image `dms` und `dms-komplett`, die Vorlagen für Synology, UGREEN, QNAP, TrueNAS, Unraid und den Raspberry Pi (starten, Ablago antwortet, Einrichtungsassistent beginnt richtig). Dazu kommt ein wöchentlicher [Lasttest](https://help.ablago.app/admin/aktuell/verkraftet/); die Messwerte stehen unter [Messergebnisse](https://github.com/motom001/dms/discussions/categories/messergebnisse-load-test-results).
 - **arm64:** auf einem echten ARM-Rechner (nicht nachgebildet) die Images `dms` und `dms-komplett` bauen und probehalber starten, die Werkzeuge im Image.
 - **[Linux ohne Docker](linux-paket.md), x64 und arm64:** das Paket auf frisch installiertem **Debian 13** und **Ubuntu 24.04** mit systemd – aus dem Paketlager installieren, im Browser einrichten, Rauchtest, Update von der Vorversion, entfernen. Mit dem PostgreSQL der Distribution (Debian 13: 17, Ubuntu 24.04: 16); die volle Qualitätssicherung bleibt bei 18.
 - **[Windows ohne Docker](windows-programm.md), x64:** der Installer auf **windows-latest** von GitHub – still installieren, Rauchtest der installierten Fassung, Update von der Vorversion über den eingebauten Updater samt `pg_upgrade` von PostgreSQL 17 auf 18, Rückfall bei einer Fassung, die nicht startet, Deinstallation mit und ohne Daten.
@@ -72,8 +72,8 @@ Läuft ein Gerät aus, verschwindet es **nicht still**: Es wechselt sichtbar auf
 
 Läuft Ablago bei dir auf einem Gerät, das hier fehlt? Wir nehmen Meldungen in fester Form auf, immer mit **Gerät, Ablago-Version und Datum**:
 
-- **Mit Messwerten:** [Lasttest selbst durchführen](https://help.ablago.app/admin/aktuell/lasttest/) und das Ergebnis in [Messergebnisse Lasttest](https://github.com/motom001/dms/issues/576) melden.
-- **Ohne Messung:** mit der Vorlage „Ich nutze Ablago“ – siehe [Wer nutzt Ablago?](https://github.com/motom001/dms/issues/466).
+- **Mit Messwerten:** [Lasttest selbst durchführen](https://help.ablago.app/admin/aktuell/lasttest/) und das Ergebnis in [Messergebnisse Lasttest](https://github.com/motom001/dms/discussions/categories/messergebnisse-load-test-results) melden.
+- **Ohne Messung:** mit der Vorlage „Ich nutze Ablago“ – siehe [Wer nutzt Ablago?](https://github.com/motom001/dms/discussions/categories/show-and-tell).
 
 Alles dort ist öffentlich – bitte keine persönlichen Daten, Adressen, Rechnernamen oder IP-Adressen.
 

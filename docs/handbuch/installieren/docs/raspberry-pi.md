@@ -430,7 +430,7 @@ Hier misst du, wie lange das Paket **Texterkennung** auf dem Pi für eine Seite 
 
 ### Zurückmelden
 
-Öffne das Formular **[Messergebnis Lasttest](https://github.com/motom001/dms/issues/new?template=messergebnis-lasttest.yml)** auf GitHub (dafür brauchst du ein kostenloses Konto bei GitHub):
+Öffne das Formular **[Messergebnis Lasttest](https://github.com/motom001/dms/discussions/new?category=messergebnisse-load-test-results)** auf GitHub (dafür brauchst du ein kostenloses Konto bei GitHub):
 
 - **Gerät/Modell:** z. B. `Raspberry Pi 5 (8 GB)`
 - **Image:** *dms-komplett* (die Test-Installation)
@@ -444,7 +444,7 @@ Hier misst du, wie lange das Paket **Texterkennung** auf dem Pi für eine Seite 
     Dauer 6 Minuten → etwa 8 Sekunden je Seite. Paket Texterkennung, Version laut Werkbank → Pakete: …
     ```
 
-Statt des Formulars geht auch ein Kommentar in [Issue #576](https://github.com/motom001/dms/issues/576). **Der Beitrag ist öffentlich:** Der Ergebnisblock enthält keine Namen und Adressen – füg auch selbst keine hinzu (keine IP-Adressen, keine Rechnernamen, keine Bildschirmfotos mit echten Unterlagen).
+Was andere gemessen haben, steht in der Kategorie [Messergebnisse](https://github.com/motom001/dms/discussions/categories/messergebnisse-load-test-results). **Der Beitrag ist öffentlich:** Der Ergebnisblock enthält keine Namen und Adressen – füg auch selbst keine hinzu (keine IP-Adressen, keine Rechnernamen, keine Bildschirmfotos mit echten Unterlagen).
 
 ### Aufräumen
 

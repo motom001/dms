@@ -68,7 +68,7 @@ Without signing in, Ablago only accepts what it needs for sign-in, setup, the [r
 
 **The online manual** at help.ablago.app is served by GitHub Pages; as with every website, GitHub sees your IP address. The manual itself loads nothing from third parties – no fonts from Google, no scripts, no badges from outside services. CI checks this with every build, for the help in the program as well.
 
-Whoever wants to tell the project that and how they use Ablago does so deliberately and themselves – via the page [Who uses Ablago?](https://github.com/motom001/dms/issues?q=label%3Anutzt-das-dms) with the form [I use Ablago](https://github.com/motom001/dms/issues/new?template=ich-nutze-das-dms.yml). Ablago reports nothing.
+Whoever wants to tell the project that and how they use Ablago does so deliberately and themselves – via the page [Who uses Ablago?](https://github.com/motom001/dms/discussions/categories/show-and-tell) with the form [I use Ablago](https://github.com/motom001/dms/discussions/new?category=show-and-tell). Ablago reports nothing.
 
 ## What you have to arrange yourself { #grenzen }
 
