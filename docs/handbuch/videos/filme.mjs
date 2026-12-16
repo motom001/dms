@@ -95,7 +95,12 @@ export const filme = {
     await pause(1000);
     await klick(s.getByRole('button', { name: 'Später' }).first());
     await klick(s.getByRole('button', { name: 'Einrichtung abschließen' }));
-    await s.waitForURL(/\/werkbank/);
+    // Danach geht es je nach Lage in die Werkbank oder auf die Startseite der Ablage; beide haben die Kopfleiste.
+    await s
+      .getByRole('link', { name: 'Werkbank', exact: true })
+      .or(s.getByRole('button', { name: 'Werkbank', exact: true }))
+      .first()
+      .waitFor({ timeout: 60000 });
     // Rundgänge als gesehen markieren, sonst legt sich ihr Fenster über die folgenden Videos.
     await h.rundgaengeGesehen();
     await s.reload();

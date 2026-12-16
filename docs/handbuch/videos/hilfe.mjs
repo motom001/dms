@@ -88,9 +88,18 @@ export async function starte({ aufnahme = null, sitzung = null, schritte = [] } 
   /** Mauszeiger langsam hinbewegen; liegt das Ziel außerhalb, vorher sanft dorthin scrollen. */
   async function hin(ort) {
     await ort.waitFor({ state: 'visible', timeout: 30000 });
-    const b0 = await ort.boundingBox();
+    // Die Seite kann sich gerade neu aufbauen (etwa wenn die Paketliste nachlädt); dann kurz warten und neu messen.
+    const box = async () => {
+      for (let i = 0; i < 20; i++) {
+        const b = await ort.boundingBox().catch(() => null);
+        if (b) return b;
+        await pause(250);
+      }
+      throw new Error(`Element nicht zu sehen: ${ort}`);
+    };
+    const b0 = await box();
     if (b0.y < BALKEN_FENSTER + 12 || b0.y + b0.height > HOEHE - 20) await sanftZu(ort);
-    const b = await ort.boundingBox();
+    const b = await box();
     await s.mouse.move(b.x + b.width / 2, b.y + b.height / 2, { steps: 40 });
     await pause(350);
   }
