@@ -2,7 +2,7 @@
  * Bilder der README je Sprache (#574): README.en.md bindet nur englische Grafiken ein (`name.en.svg`), README.md
  * nur deutsche. Ausnahme sind Bildschirmfotos der Oberfläche, solange es sie nur auf Deutsch gibt (#357) – dann
  * steht in README.en.md direkt darunter der Hinweis „German only“. Abzeichen tragen in jeder Fassung eigene
- * Beschriftungen. Regel: CONTRIBUTING.md / CONTRIBUTING.en.md → Grafiken und Bilder je Sprache.
+ * Beschriftungen; Abzeichen von Verzeichnissen gibt es nur in einer Fassung. Regel: CONTRIBUTING.md / CONTRIBUTING.en.md → Grafiken und Bilder je Sprache.
  */
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
@@ -18,6 +18,8 @@ const ABZEICHEN = [
   /^https:\/\/img\.shields\.io\//,
   /^https:\/\/api\.scorecard\.dev\//,
   /^https:\/\/github\.com\/[^/]+\/[^/]+\/actions\/workflows\/.+\/badge\.svg$/,
+  // Verzeichnisse, die Ablago führen: ihr Abzeichen gibt es nur in einer Fassung, mit dem Namen des Verzeichnisses.
+  /^https:\/\/www\.opensourcealternatives\.to\/badge-osa\.svg$/,
 ];
 
 /** Alle Bilder einer Markdown-Datei: ![…](…), <img src>, <source srcset>. */
