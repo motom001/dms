@@ -141,8 +141,8 @@ rauchtest(
     await kosten.getByRole('heading', { name: 'Preise und Budget' }).waitFor();
     await kosten.getByLabel(/^Monatsbudget/).fill('20');
     await kosten.getByLabel(/^Harte Grenze/).check();
-    // Eine Speicherleiste für die ganze Seite (#1290): unten „Einstellungen speichern“.
-    const leiste = s.getByRole('button', { name: 'Einstellungen speichern' });
+    // Eine Speicherleiste für die ganze Seite (#1290): unten „Grenzen und Warnungen speichern“.
+    const leiste = s.getByRole('button', { name: 'Grenzen und Warnungen speichern' });
     assert.equal(await leiste.count(), 1, 'genau eine Speicherleiste auf Grenzen und Warnungen');
     await leiste.click();
     await kosten.getByText('Gespeichert.', { exact: true }).first().waitFor();
