@@ -93,9 +93,10 @@ export class Zusammenfuehren {
 
   /** Beide Mappen mit Rechten, Typ und den Gründen, die alles aufhalten (404/403/422 als Fehler). */
   private async lage(bleibtId: string, gehtId: string, z: Zugriff) {
-    if (!istUuid(bleibtId) || !istUuid(gehtId)) throw new Fachfehler(422, t('meldungen.zusammenfuehren.zwei-mappen'));
-    if (bleibtId === gehtId) throw new Fachfehler(422, t('meldungen.zusammenfuehren.dieselbe'));
+    // Erst das Recht an dieser Mappe (404/403 wie überall), dann die Eingabe.
     const bleibt = await this.teile.rechte.pruefeRecht(z, bleibtId, 'U');
+    if (!istUuid(gehtId)) throw new Fachfehler(422, t('meldungen.zusammenfuehren.zwei-mappen'));
+    if (bleibtId === gehtId) throw new Fachfehler(422, t('meldungen.zusammenfuehren.dieselbe'));
     const geht = await this.teile.rechte.pruefeRecht(z, gehtId, 'U');
     if (!(await this.teile.rechte.rechteAn(z, geht)).D) throw new Fachfehler(403, t('meldungen.zusammenfuehren.kein-loeschrecht'));
     if (bleibt.typId !== geht.typId) throw new Fachfehler(422, t('meldungen.zusammenfuehren.gleicher-typ'));
