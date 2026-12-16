@@ -16,6 +16,9 @@ const ZOOM = 1.25;
 const BALKEN = 48;
 // Höhe des Schrittbalkens im Fenster (er wird mit vergrößert).
 const BALKEN_FENSTER = BALKEN * ZOOM;
+// Höchstens so viele Bildpunkte pro Sekunde bewegt sich der Mauszeiger, damit man ihm im Video folgen kann.
+const MAUS_TEMPO = 700;
+const BILDER_PRO_SEKUNDE = 30;
 
 const VORBEREITUNG = `
 (() => {
@@ -28,6 +31,19 @@ const VORBEREITUNG = `
     addEventListener('mousemove', (e) => { z.style.left = e.clientX + 'px'; z.style.top = e.clientY + 'px'; }, true);
     addEventListener('mousedown', () => (z.style.transform = 'scale(.6)'), true);
     addEventListener('mouseup', () => (z.style.transform = 'scale(1)'), true);
+    // Beim Scrollen erscheint neben dem Zeiger ein Mausrad mit Pfeil in Scrollrichtung.
+    const r = document.createElement('div'); r.id = '__rad';
+    r.style.cssText = 'position:fixed;z-index:2147483647;width:34px;height:52px;margin:16px 0 0 16px;pointer-events:none;opacity:0;transition:opacity .2s;left:-80px;top:-80px;zoom:${1 / ZOOM}';
+    r.innerHTML = '<svg viewBox="0 0 26 40" width="34" height="52"><rect x="2" y="2" width="22" height="36" rx="11" fill="rgba(255,255,255,.92)" stroke="rgb(220,90,10)" stroke-width="2.5"/><line x1="13" y1="8" x2="13" y2="15" stroke="rgb(220,90,10)" stroke-width="3" stroke-linecap="round"/><path id="__pfeil" d="M7 22 L13 31 L19 22" fill="none" stroke="rgb(31,58,92)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    document.documentElement.appendChild(r);
+    addEventListener('mousemove', (e) => { r.style.left = e.clientX + 'px'; r.style.top = e.clientY + 'px'; }, true);
+    let radAus = 0;
+    addEventListener('wheel', (e) => {
+      document.getElementById('__pfeil').setAttribute('d', e.deltaY < 0 ? 'M7 31 L13 22 L19 31' : 'M7 22 L13 31 L19 22');
+      r.style.opacity = '1';
+      clearTimeout(radAus);
+      radAus = setTimeout(() => (r.style.opacity = '0'), 450);
+    }, { capture: true, passive: true });
     const b = document.createElement('div'); b.id = '__balken';
     b.style.cssText = 'position:fixed;z-index:2147483646;left:0;right:0;top:0;height:${BALKEN}px;display:flex;align-items:center;gap:14px;padding:0 24px;background:#1f3a5c;color:#fff;font:600 19px/1.2 system-ui,sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.2)';
     b.innerHTML = '<span id="__nr" style="background:#f0a020;color:#1f3a5c;border-radius:14px;padding:3px 11px;font-size:16px"></span><span id="__text"></span>';
@@ -66,6 +82,22 @@ export async function starte({ aufnahme = null, sitzung = null, schritte = [] } 
   const beginn = Date.now();
   const marken = [];
   const pause = (ms) => s.waitForTimeout(ms);
+  // Wo der Mauszeiger gerade ist (Fenstermitte am Anfang); Playwright selbst verrät es nicht.
+  let maus = { x: BREITE / 2, y: HOEHE / 2 };
+
+  /** Mauszeiger gleichmäßig zu (x, y) bewegen, höchstens MAUS_TEMPO Bildpunkte pro Sekunde. */
+  async function zeige(x, y) {
+    const weg = Math.hypot(x - maus.x, y - maus.y);
+    const n = Math.max(8, Math.ceil((weg / MAUS_TEMPO) * BILDER_PRO_SEKUNDE));
+    const von = maus;
+    for (let i = 1; i <= n; i++) {
+      // Sanft anfahren und abbremsen.
+      const t = 0.5 - Math.cos((Math.PI * i) / n) / 2;
+      await s.mouse.move(von.x + (x - von.x) * t, von.y + (y - von.y) * t);
+      await pause(1000 / BILDER_PRO_SEKUNDE);
+    }
+    maus = { x, y };
+  }
 
   /** Schritt n (ab 1) zeigen und seine Startzeit im Video merken. */
   async function schritt(n) {
@@ -100,7 +132,7 @@ export async function starte({ aufnahme = null, sitzung = null, schritte = [] } 
     const b0 = await box();
     if (b0.y < BALKEN_FENSTER + 12 || b0.y + b0.height > HOEHE - 20) await sanftZu(ort);
     const b = await box();
-    await s.mouse.move(b.x + b.width / 2, b.y + b.height / 2, { steps: 40 });
+    await zeige(b.x + b.width / 2, b.y + b.height / 2);
     await pause(350);
   }
   /** Langsam scrollen, um dy Punkte der Seite, in Schritten von 25 Pixeln. */
@@ -133,5 +165,5 @@ export async function starte({ aufnahme = null, sitzung = null, schritte = [] } 
     await browser.close();
     return video ? await video.path() : null;
   }
-  return { browser, ctx, s, pause, schritt, hin, sanft, sanftZu, klick, tippe, ende, marken };
+  return { browser, ctx, s, pause, schritt, zeige, hin, sanft, sanftZu, klick, tippe, ende, marken };
 }

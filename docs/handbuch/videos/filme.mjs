@@ -148,7 +148,7 @@ export const filme = {
     await klick(s.getByText(/Fahrzeuge/).first());
     await pause(2000);
     await schritt(5);
-    await s.mouse.move(h.breite * 0.7, h.hoehe * 0.55, { steps: 20 });
+    await h.zeige(h.breite * 0.7, h.hoehe * 0.55);
     await sanft(250);
     await pause(1500);
     await sanft(250);
@@ -225,7 +225,7 @@ export const filme = {
     await schritt(3);
     await hin(s.getByText(/Vorschlag – woran Ablago das erkennt/));
     await pause(2500);
-    await s.mouse.move(h.breite * 0.7, h.hoehe * 0.55, { steps: 20 });
+    await h.zeige(h.breite * 0.7, h.hoehe * 0.55);
     await schritt(4);
     for (let i = 0; i < 4; i++) {
       await sanft(200);
@@ -249,7 +249,7 @@ export const filme = {
     await klick(s.getByText('Familienauto – MU-ST 123', { exact: true }).first());
     await pause(2500);
     await schritt(3);
-    await s.mouse.move(h.breite * 0.7, h.hoehe * 0.55, { steps: 20 });
+    await h.zeige(h.breite * 0.7, h.hoehe * 0.55);
     await sanft(250);
     await pause(1800);
     await sanft(250);
@@ -259,7 +259,7 @@ export const filme = {
     await schritt(4);
     await klick(s.getByRole('tab', { name: /Verknüpfungen/ }));
     await pause(1500);
-    await s.mouse.move(h.breite * 0.7, h.hoehe * 0.55, { steps: 20 });
+    await h.zeige(h.breite * 0.7, h.hoehe * 0.55);
     for (let i = 0; i < 4; i++) {
       await sanft(200);
       await pause(1400);

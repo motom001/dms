@@ -6,7 +6,8 @@ Liest <zielordner>/roh/<id>.webm und <id>.json (aus aufnehmen.mjs) und schreibt 
 <id>.jpg und <zielordner>/zeiten.json mit Dauer und Startzeit jedes Schritts nach dem Kürzen.
 
 Gekürzt wird, wo sich das Bild länger als WARTEN Sekunden nicht ändert (Laden, Installieren): davon bleiben
-BLEIBT Sekunden stehen. Kürzere Pausen zum Lesen bleiben unangetastet.
+BLEIBT Sekunden stehen. Kürzere Pausen zum Lesen bleiben unangetastet, und nach jedem neuen Schritt bleibt
+mindestens LESEN Sekunden lang alles stehen, damit man den Text im Schrittbalken lesen kann.
 """
 import json
 import os
@@ -14,8 +15,9 @@ import re
 import subprocess
 import sys
 
-WARTEN = 3.0
-BLEIBT = 1.8
+WARTEN = 6.0
+BLEIBT = 3.0
+LESEN = 4.5
 
 ziel = sys.argv[1] if len(sys.argv) > 1 else 'ausgabe'
 roh = os.path.join(ziel, 'roh')
@@ -59,7 +61,15 @@ for name in sorted(os.listdir(roh)):
         continue  # abgebrochene Aufnahme
     quelle = os.path.join(roh, name)
     marken = json.load(open(os.path.join(roh, vid + '.json')))['schritte']
-    schnitte = [(a + BLEIBT, b) for a, b in stillstand(quelle) if b - a > BLEIBT + 0.5]
+    schnitte = []
+    for a, b in stillstand(quelle):
+        a += BLEIBT
+        # Nicht in die Lesezeit eines Schritts schneiden, der in diesem Stillstand beginnt.
+        for t in marken:
+            if a - LESEN < t < b:
+                a = max(a, t + LESEN)
+        if b - a > 0.5:
+            schnitte.append((a, b))
     auswahl = '*'.join(f'not(between(t,{a:.2f},{b:.2f}))' for a, b in schnitte) or '1'
     mp4 = os.path.join(aus, vid + '.mp4')
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', quelle, '-vf', f"select='{auswahl}',setpts=N/FRAME_RATE/TB",
