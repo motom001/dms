@@ -464,7 +464,7 @@ rauchtest('Werkbank: fünf Stufen – Einträge je Stufe; Reihenfolge per Ziehen
       const fehlt = bisher.filter((p) => !leiste.includes(p) && !BEDINGT.includes(p));
       assert.deepEqual([fremd, fehlt], [[], []], `Stufe ${stufe}: nicht in der Stufe ${fremd.join(', ')} | fehlt ${fehlt.join(', ')}`);
       assert.ok(leiste.length > vorher, `Stufe ${stufe} zeigt mehr als die vorige (${leiste.length} > ${vorher})`);
-      if (stufe === 'einsteiger') assert.equal(leiste.length, 10, 'Einsteiger: Übersicht und neun Bereiche');
+      if (stufe === 'einsteiger') assert.equal(leiste.length, 11, 'Einsteiger: Übersicht und zehn Bereiche');
       vorher = leiste.length;
     }
     // Reihenfolge (#1957): Gruppe „Ablage aufbauen“ vor „Benutzer und Sicherheit“, darin „Beispiel-Ablage“ vor „Pakete“ –
