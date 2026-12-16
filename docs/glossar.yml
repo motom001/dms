@@ -24,7 +24,7 @@
 # Neue Begriffe kommen mit dem Release hierher (Qualitätskontrolle).
 # Die Personas: docs/handbuch/entwickler/docs/personas.md
 
-stand: '2026-11-24'
+stand: '2026-12-16'
 
 begriffe:
 
@@ -397,6 +397,22 @@ begriffe:
     beschreibung: Die Ansicht mit Post, die noch nicht zugeordnet oder erledigt ist. Wer Post zugewiesen bekommt, hat zusätzlich die Aufgabe „Post für dich“.
     einsteiger: alltag
     begegnet: alle
+  - begriff: Dokumente anfordern
+    bereich: ablage
+    beschreibung: Unter Neue Post einen Hochlade-Link anlegen, über den andere ohne Konto Dateien schicken. Sie landen als Neue Post bei der gewählten Person.
+    einsteiger: alltag
+    begegnet: alle
+    andere_sagen: [Datei-Anfrage, Upload-Link, Dateien einsammeln]
+    verwandt: [Hochlade-Link, Neue Post]
+  - begriff: Hochlade-Link
+    bereich: ablage
+    beschreibung: Ein Link mit Ablaufdatum, Höchstzahl an Dateien und wahlweise Passwort. Wer ihn hat, sieht nur den Namen der Ablage und den Text der anfordernden Person und kann Dateien hochladen – nichts aus der Ablage selbst. Lässt sich jederzeit widerrufen; jedes Hochladen steht in der Historie der Post und im Protokoll.
+    einsteiger: erklaeren
+    begegnet: alle
+    nicht_verwenden: [Upload-Link, Freigabelink]
+    andere_sagen: [Datei-Anfrage, Upload-Link]
+    verwandt: [Dokumente anfordern, Neue Post]
+    code: hochladeLinks, hochlade_links
   - begriff: Zuordnen
     bereich: ablage
     beschreibung: Post einer vorhandenen oder neuen Mappe zuweisen. Die Dokumente wandern dabei in das Register der Mappe.

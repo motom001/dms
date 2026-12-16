@@ -237,6 +237,13 @@ export const OHNE_FOLGEN = new Set<string>([
   'aendereNotfallkontakt',
   'setzeNotfallkontaktMail',
   'loescheNotfallkontakt',
+  // Hochlade-Links (#2004): nur „Dokumente anfordern“; die Post selbst zählt über ihre eigenen Methoden.
+  'hochladeLinks',
+  'hochladeLinkPerSchluessel',
+  'legeHochladeLinkAn',
+  'belegeHochladeLink',
+  'gibHochladeLinkFrei',
+  'widerrufeHochladeLink',
   // Sprache eines Dokuments (#400): nur für die Volltextsuche.
   'setzeDokumentSprache',
   // Zähler-Endpunkt (#625): merkt sich nur den Stand der Zahlen.

@@ -188,6 +188,12 @@ begriffe:
   Neue Post:
     begriff: New post
     beschreibung: The view with post that has not yet been assigned or completed. Whoever is given post additionally has the task "Post for you".
+  Dokumente anfordern:
+    begriff: Request documents
+    beschreibung: Under New post, create an upload link through which others send files without an account. They arrive as new post for the chosen person.
+  Hochlade-Link:
+    begriff: Upload link
+    beschreibung: A link with an expiry date, a maximum number of files and optionally a password. Whoever has it only sees the name of the Library and the text of the requesting person and can upload files – nothing from the Library itself. Can be revoked at any time; every upload is recorded in the post's history and in the log.
   Zuordnen:
     begriff: Assign
     beschreibung: Assigning post to an existing or new folder. The documents move into the folder's tab in the process.

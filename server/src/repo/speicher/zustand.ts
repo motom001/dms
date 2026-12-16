@@ -13,6 +13,7 @@ import type {
   Notiz,
 } from '../../../../shared/src/model';
 import type { Notfallkontakt } from '../../../../shared/src/notfallkontakte';
+import type { HochladeLinkIntern } from '../schnittstelle/hochladelinks';
 import type { Nummernkreis } from '../../../../shared/src/nummernkreis';
 import type { InstalliertesPaket } from '../../../../shared/src/pakete';
 import type { VerlaufEintrag } from '../../../../shared/src/paketreiter';
@@ -88,7 +89,7 @@ export function ablageZustand() {
   };
 }
 
-/** Aufgaben, Favoriten, Notizen, Hinweise, Abläufe, Erkennung, Synonyme und Notfallkontakte. */
+/** Aufgaben, Favoriten, Notizen, Hinweise, Abläufe, Erkennung, Synonyme, Notfallkontakte und Hochlade-Links. */
 export function arbeitZustand() {
   /** Aufgaben (#54). */
   const aufgaben = new Map<string, Aufgabe>();
@@ -114,6 +115,8 @@ export function arbeitZustand() {
   const vorlagen = new Map<string, Ablaufvorlage>();
   const synonymListe: Synonymgruppe[] = [];
   const notfallListe: Notfallkontakt[] = [];
+  /** Hochlade-Links (#2004). */
+  const hochladeLinkListe: HochladeLinkIntern[] = [];
 
   return {
     aufgaben,
@@ -130,6 +133,7 @@ export function arbeitZustand() {
     vorlagen,
     synonymListe,
     notfallListe,
+    hochladeLinkListe,
     ablaufVerlauf: [] as AblaufVerlauf[],
   };
 }

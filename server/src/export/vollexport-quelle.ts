@@ -62,6 +62,7 @@ export const EXPORT_TABELLEN: Record<string, string> = {
   passwort_links: t('meldungen.vollexport.nicht-enthalten-geheimnisse'),
   notfallcode: t('meldungen.vollexport.nicht-enthalten-notfallcode-vom'),
   auskunft_links: t('meldungen.vollexport.nicht-enthalten-abruf-links'),
+  hochlade_links: t('meldungen.vollexport.nicht-enthalten-hochlade-links'),
   sitzungen: t('meldungen.vollexport.nicht-enthalten-anmeldungen'),
   kurzzustand: t('meldungen.vollexport.nicht-enthalten-zustand-zwischen'),
   erkennungen: t('meldungen.vollexport.nicht-enthalten-ergebnis-der'),
