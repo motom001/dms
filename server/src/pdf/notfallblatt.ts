@@ -100,8 +100,17 @@ export interface NotfallblattPlan {
     zeilen: Array<{ marke: string; text: string; link?: string; mono?: boolean; kurz?: string }>;
     warnung: string | null;
   };
-  /** `seite2`: Verweis, wenn die Kontakte auf eine zweite Seite ausweichen (#812). */
-  fragen: { titel: string; kontakte: Array<{ name: string; erreichbar: string; notiz?: string }>; leer: string | null; seite2: string };
+  /**
+   * `seite2`: Verweis, wenn die Kontakte auf eine zweite Seite ausweichen (#812). `seite2Leer` (#2110): dasselbe ohne
+   * Kontakte – dann stehen die Zeilen zum Eintragen auf Seite 2.
+   */
+  fragen: {
+    titel: string;
+    kontakte: Array<{ name: string; erreichbar: string; notiz?: string }>;
+    leer: string | null;
+    seite2: string;
+    seite2Leer: string;
+  };
   hilfe: {
     titel: string;
     text: string;
@@ -132,10 +141,12 @@ export async function notfallblattPdf(p: NotfallblattPlan): Promise<Uint8Array> 
       ? ([[kurz, false]] as Array<[NotfallblattPlan, boolean]>)
       : []),
   ];
-  if (p.fragen.kontakte.length) versuche.push([kurz, true]);
+  // „Wen fragen?“ auf Seite 2 – auch ohne Kontakte (#2110): dann stehen dort die Zeilen zum Eintragen. Vorher brach
+  // das Blatt ohne Kontakte ab, und die Einrichtung ließ sich nicht abschließen.
+  versuche.push([kurz, true]);
   // Zuletzt ohne diese Zeilen (sehr langer Name, viele Ziele der Sicherung …): Sie stehen ohnehin in der Werkbank.
   const ohne: NotfallblattPlan = { ...p, ablage: { ...p.ablage, zeilen: p.ablage.zeilen.filter((z) => !z.kurz) } };
-  if (ohne.ablage.zeilen.length < p.ablage.zeilen.length) versuche.push([ohne, p.fragen.kontakte.length > 0]);
+  if (ohne.ablage.zeilen.length < p.ablage.zeilen.length) versuche.push([ohne, true]);
   let letzter: unknown;
   for (const [plan, seite2] of versuche) {
     try {
@@ -358,14 +369,21 @@ function zeichneAblage(b: Blatt) {
  */
 function zeichneFragen(b: Blatt, fragenAufSeite2: boolean) {
   b.abschnitt(b.p.fragen.titel);
-  if (fragenAufSeite2) b.text(b.p.fragen.seite2, { groesse: 9.5 });
-  else b.kontakte();
-  if (b.p.fragen.leer) {
-    b.text(b.p.fragen.leer, { groesse: 9.5 });
-    for (let i = 0; i < 2; i++) {
-      b.y -= 20;
-      b.seite.drawLine({ start: { x: RAND, y: b.y }, end: { x: RAND + INNEN, y: b.y }, thickness: 0.5, color: LINIE, dashArray: [2, 2] });
-    }
+  if (fragenAufSeite2) {
+    b.text(b.p.fragen.kontakte.length ? b.p.fragen.seite2 : b.p.fragen.seite2Leer, { groesse: 9.5 });
+    return;
+  }
+  b.kontakte();
+  zeilenZumEintragen(b);
+}
+
+/** Ohne Notfallkontakte: die Frage und zwei Zeilen zum Eintragen. */
+function zeilenZumEintragen(b: Blatt) {
+  if (!b.p.fragen.leer) return;
+  b.text(b.p.fragen.leer, { groesse: 9.5 });
+  for (let i = 0; i < 2; i++) {
+    b.y -= 20;
+    b.seite.drawLine({ start: { x: RAND, y: b.y }, end: { x: RAND + INNEN, y: b.y }, thickness: 0.5, color: LINIE, dashArray: [2, 2] });
   }
 }
 
@@ -462,7 +480,7 @@ function zeichneFuss(b: Blatt) {
   b.seite.drawText(pdfText(b.p.fuss, b.s.normal), { x: RAND, y: RAND - 18, size: 7.5, font: b.s.normal, color: LEISE });
 }
 
-/** Seite 2 (#812): Titel und Name der Ablage, „Wen fragen?“ mit allen Kontakten, derselbe Fuß. */
+/** Seite 2 (#812): Titel und Name der Ablage, „Wen fragen?“ mit allen Kontakten (ohne: Zeilen zum Eintragen), derselbe Fuß. */
 function zweiteSeite(b: Blatt) {
   b.seite = b.doc.addPage([BREITE, HOEHE]);
   b.y = HOEHE - RAND;
@@ -473,6 +491,7 @@ function zweiteSeite(b: Blatt) {
   b.seite.drawLine({ start: { x: RAND, y: b.y }, end: { x: RECHTS, y: b.y }, thickness: 1.5, color: BLAU });
   b.abschnitt(b.p.fragen.titel);
   b.kontakte();
+  zeilenZumEintragen(b);
   b.seite.drawLine({ start: { x: RAND, y: RAND - 6 }, end: { x: RECHTS, y: RAND - 6 }, thickness: 0.5, color: LINIE });
   b.seite.drawText(pdfText(b.p.fuss, b.s.normal), { x: RAND, y: RAND - 18, size: 7.5, font: b.s.normal, color: LEISE });
 }
