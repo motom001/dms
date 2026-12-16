@@ -902,7 +902,7 @@ begriffe:
     begegnet: admin
     nicht_verwenden: [Badge, Siegel, Bewertung]
     verwandt: [Paket, Paketkatalog]
-    code: plaketten (pflege, passt, tests)
+    code: plaketten, KatalogPlaketten
   - begriff: Was mitkommt
     bereich: werkbank
     beschreibung: Alles, was ein Paket mitbringt – Mappentypen, Ansichten, mitgelieferte Mappen, Beispiele, Wortlisten, Automatisierungen, Automatisierungsvorlagen, Aktionen im Menü „Mappe“, Einstellungen, Rechte und Netz – in derselben Reihenfolge wie im Katalog. Steht auf der Paketseite und in der Vorschau; beim Update ist Neues als „neu in dieser Version“ markiert. Dazu die Kurzanleitung „So nutzt du es“, die Ablago einmal direkt nach der Installation zeigt.
@@ -1091,7 +1091,7 @@ begriffe:
     begegnet: admin
     andere_sagen: [Anmeldeart, Sicherheitsstufe]
     verwandt: [Kennworthinweis, Passkey, Zwei-Faktor-Anmeldung]
-    code: schutzart (voll, passwort, ohne)
+    code: schutzart
   - begriff: Kennworthinweis
     bereich: werkbank
     beschreibung: Ein freiwilliger Satz, der an das eigene Passwort erinnert. Er erscheint erst nach einem falschen Passwort und nur in der Schutzart „Nur mit Passwort“; einen Hinweis, der das Passwort enthält, nimmt Ablago nicht an.
@@ -1113,7 +1113,7 @@ begriffe:
     einsteiger: erklaeren
     begegnet: admin
     verwandt: [Schutzart]
-    code: pc.stufe (1, 2, 3)
+    code: stufe, server/src/pc
   - begriff: Zwei-Faktor-Anmeldung
     bereich: werkbank
     beschreibung: Ein zusätzlicher Code aus einer App bei der Anmeldung.

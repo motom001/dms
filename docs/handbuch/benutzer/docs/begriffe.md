@@ -853,7 +853,7 @@ Wer Oberfläche, Handbuch, Hilfetexte oder Release-Notizen schreibt, verwendet d
 | Paketkatalog | – | `Katalog, OFFIZIELLER_KATALOG` |
 | Passkey | Passschlüssel, Zugangsschlüssel, FIDO2-Schlüssel, WebAuthn (in der Oberfläche) | `Passkeys, passkeys_<Konto>` |
 | Person | Kontakt (als Mappentyp), Benutzer (für Kontakte) | `basis:person` |
-| Plakette | Badge, Siegel, Bewertung | `plaketten (pflege, passt, tests)` |
+| Plakette | Badge, Siegel, Bewertung | `plaketten, KatalogPlaketten` |
 | Platzhalter | – | `Platzhalter (Baustein), platzhalterFuer, {feld}` |
 | Post | Posteingang, Inbox | – |
 | Probelauf | Trockenlauf, trocken, Testen (am Paket) | `trocken` |
@@ -863,7 +863,7 @@ Wer Oberfläche, Handbuch, Hilfetexte oder Release-Notizen schreibt, verwendet d
 | Register | Tab, Reiter | `Register` |
 | Rolle | Gruppe, Weitere Rollen | `rolle (Systemtyp), Benutzer.rollen` |
 | Rundgang | Tour, Onboarding, Tutorial | `Rundgang, rundgaenge.yaml` |
-| Schutzart | – | `schutzart (voll, passwort, ohne)` |
+| Schutzart | – | `schutzart` |
 | Selbsttest | – | `Selbsttest` |
 | Sicherung | Backup (in der Oberfläche) | – |
 | Sonst | Else-Zweig, Andernfalls | `sonst` |
@@ -904,7 +904,7 @@ Wer Oberfläche, Handbuch, Hilfetexte oder Release-Notizen schreibt, verwendet d
 | Ziel nach außen | Webhook-Ziel, Allowlist, Whitelist | `AussenZiel, automatisierung_ziele, zielFuer` |
 | Zieltyp | Zielklasse, Referenztyp | `Feld.zielTypen, Feld.gleicherTyp, Feld.zielOptional, zielOptional (Paket)` |
 | Zu erledigen | Eingang, Inbox, Posteingang, Anstehend | `eingang` |
-| Zugriffsstufe | – | `pc.stufe (1, 2, 3)` |
+| Zugriffsstufe | – | `stufe, server/src/pc` |
 | Zum Nachsehen | Prüfliste, Review-Queue, Protokoll (für diese Liste) | `nachsehen, NachsehenEintrag` |
 | Zum Wiederfinden nutzen | – | `Feld.wiederfinden` |
 | Zusammengesetztes Feld | Schlüsselfeld, Kombifeld, Verkettung | `Feld typ: zusammengesetzt, vorlage` |
