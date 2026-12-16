@@ -8,6 +8,7 @@
 
 import type { Hilfeort } from './hilfe';
 import { uebersetzer } from './sprache';
+import { andereSagen, begriffsstamm } from './andere-sagen';
 import werkbank from './sprachen/de/werkbank';
 
 /** Texte der Werkbank (#473): Gruppen, Bereiche, Vorlagen stehen in `sprachen/de/werkbank/rahmen.json`. */
@@ -287,11 +288,16 @@ const falte = (x: string) =>
     .replace(/[\u0300-\u036f]/g, '')
     .replace(/ß/g, 'ss');
 
-/** Findet die Werkbank-Suche diesen Bereich? Name, „wann“ und frühere Namen, Groß/klein und Umlaute egal. */
+/**
+ * Findet die Werkbank-Suche diesen Bereich? Name, „wann“ und frühere Namen, Groß/klein und Umlaute egal. Ein Wort aus
+ * Beruf und Alltag (#1917) zählt wie der Begriff von Ablago: „Aktenart“ findet die Mappentypen.
+ */
 export function bereichPasst(pfad: string, suche: string): boolean {
   const s = falte(suche.trim());
   if (!s) return true;
-  return [bereichName(pfad), t.frei(`werkbank.bereich.${pfad}.wann`), ...bereichAuch(pfad)].some((x) => falte(x).includes(s));
+  const texte = [bereichName(pfad), t.frei(`werkbank.bereich.${pfad}.wann`), ...bereichAuch(pfad)].map(falte);
+  const gesucht = [s, ...andereSagen(suche).map((b) => falte(begriffsstamm(b)))];
+  return texte.some((x) => gesucht.some((g) => x.includes(g)));
 }
 
 const BEKANNT = new Set(BEREICHE.map((b) => b.pfad));

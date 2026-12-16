@@ -44,3 +44,4 @@ Unter **Handbuch** suchst du im Handbuch, ohne Ablago zu verlassen: Tippe ein Wo
 
 - **In der Ablage** sucht der Assistent im **Benutzerhandbuch**, **in der Werkbank** im **Admin-Handbuch**. Die Zeile über den Treffern sagt, welches es gerade ist.
 - Gesucht wird im Handbuch, das deine Ablago-Installation mitbringt – **ohne Internet**, in der Fassung, die zu deiner Version passt.
+- Du darfst die Wörter nehmen, die du aus Beruf oder Alltag kennst: **Wiedervorlage** findet „Erinnern“, **Akte** die Mappen. Welche Wörter Ablago so versteht, steht auf der Seite [Begriffe](begriffe.md) unter „Andere sagen dazu“.

@@ -44,3 +44,4 @@ Under **Manual** you search the manual without leaving Ablago: type a word, and 
 
 - **In the Library** the assistant searches the **user manual**, **in the Workbench** the **admin manual**. The line above the hits says which one it is.
 - It searches the manual that comes with your Ablago installation – **without the internet**, in the edition that matches your version.
+- You can use the words you know from work or everyday life: **follow-up** finds “Remind”, **file** finds folders. Which words Ablago understands this way is listed on the [Terms](begriffe.md) page under “Elsewhere also called”.
