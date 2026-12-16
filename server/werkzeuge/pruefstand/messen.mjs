@@ -61,9 +61,11 @@ async function felderMessen(api, bau, d, dokId, mitText, info = {}) {
     const r = await api.json('POST', `/api/typen/${typ.id}/vorschlaege`, { body: { dokumente: [dokId], ...(mappe ? { mappe } : {}) } });
     for (const [feld, wert] of Object.entries(felder ?? {})) {
       const v = r?.vorschlaege?.[feld];
-      info[`${schluessel}.${feld}`] = { art: feldart(typ.felder?.find((f) => f.key === feld)), sicherheit: v?.sicherheit ?? null };
+      const def = typ.felder?.find((f) => f.key === feld);
+      info[`${schluessel}.${feld}`] = { art: feldart(def), sicherheit: v?.sicherheit ?? null };
       const ueber = (w) => (typeof w === 'string' ? (bau.namen.get(w) ?? w) : Array.isArray(w) ? w.map(ueber) : w);
-      erg[`${schluessel}.${feld}`] = !v ? 'fehlt' : gleich(wert, ueber(v.wert)) ? 'richtig' : 'falsch';
+      const monat = def?.typ === 'datum' && def.genauigkeit === 'monat';
+      erg[`${schluessel}.${feld}`] = !v ? 'fehlt' : gleich(wert, ueber(v.wert), { monat }) ? 'richtig' : 'falsch';
     }
   }
   return erg;
