@@ -314,7 +314,7 @@ rauchtest(
 );
 
 // Sicherung herunterladen (#975): anlegen, „Herunterladen“ als Erstes in der Zeile, der Browser lädt die verschlüsselte
-// Datei (Name mit Datum), darunter Hinweis auf das Notfallblatt, Größe und Prüfsumme.
+// Datei in ihrer ZIP-Hülle (#1721, Name mit Datum), darunter Hinweis auf das Notfallblatt, Größe und Prüfsumme.
 rauchtest(
   'Werkbank: Sicherung anlegen und herunterladen (#975)',
   { als: LENA, erwartet: [{ status: 409, pfad: /^\/api\/wiederherstellung\/sicherungen$/ }] },
@@ -339,7 +339,8 @@ rauchtest(
       'Herunterladen · Prüfen · Löschen',
     );
     const [download] = await Promise.all([s.waitForEvent('download'), laden.click()]);
-    assert.match(download.suggestedFilename(), /^\d{4}-\d{2}-\d{2}_\d{4}-manuell(-\d+)?\.dms-sicherung$/);
+    // #1721: eine ZIP mit Sicherung, LIESMICH und angaben.json; im Namen dazu „Wozu?“ und die Version, sofern bekannt.
+    assert.match(download.suggestedFilename(), /^\d{4}-\d{2}-\d{2}_\d{4}-manuell(-\d+)?(-[A-Za-z0-9-]+)?\.zip$/);
     assert.equal(await download.failure(), null);
     await bearbeitung.getByText('Zum Wiederherstellen brauchst du dein Notfallblatt (Schlüssel).').waitFor();
     await bearbeitung.getByText('Prüfsumme (SHA-256)').waitFor();
