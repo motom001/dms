@@ -4,17 +4,32 @@
 # für etwas, das noch nicht geklärt ist. Mit „Ready for review“ geht es weiter, sobald das Issue auf „Backlog“ steht.
 #
 # pull_request_target ohne Checkout: Der Job liest nur Daten des Ereignisses und der GitHub-API, nie Code aus dem PR.
+#
+# Die anderen dms*-Repositories rufen ihn auf, statt ihn zu kopieren:
+#
+#   on:
+#     pull_request_target:
+#       types: [opened, reopened, ready_for_review, edited]
+#   permissions: {}
+#   jobs:
+#     issue-status:
+#       permissions:
+#         actions: write
+#         issues: write
+#         pull-requests: write
+#       uses: motom001/dms/.github/workflows/issue-status.yml@main
 name: Issue-Status
 
 on:
   pull_request_target:
     types: [opened, reopened, ready_for_review, edited]
+  workflow_call:
 
 # Grundsätzlich keine Rechte (#221); der Job bekommt nur, was er braucht.
 permissions: {}
 
 concurrency:
-  group: issue-status-${{ github.event.pull_request.number }}
+  group: ${{ github.workflow }}-issue-status-${{ github.event.pull_request.number }}
   cancel-in-progress: true
 
 jobs:
