@@ -84,7 +84,7 @@ def seite(sp):
     t = T[sp]
     warum = ''.join(f'<div><b>{e(a)}</b>{e(b)}</div>' for a, b in t['warum'])
     links = ''.join(f'<li><a href="{u}">{e(l)}</a></li>' for u, l in t['links'])
-    texte = {k: t[k] for k in ('alle','ein','mehr','keins','abspielen','weiter','laden','zurueck','schritte','seit','neu_in','neu_bereich','neu','title','melden','melden_issue','melden_mail','betreff','mailtext')}
+    texte = {k: t[k] for k in ('alle','ein','mehr','keins','abspielen','weiter','laden','zurueck','schritte','seit','neu_in','neu_bereich','neu','title','home','melden','melden_issue','melden_mail','betreff','mailtext')}
     texte['version'] = VERSION
     texte['mail'] = MELDE_MAIL
     return f'''<!doctype html>

@@ -285,7 +285,7 @@
     // Die Meldelinks tragen Video, Stelle und Seite schon ein.
     function melden() {
       var stelle = zeit(f.currentTime || 0),
-        url = location.href.split('#')[0] + '#' + v.id,
+        url = 'https://cdn.ablago.app' + L.home + '#' + v.id,
         titel = L.betreff.replace('{titel}', v.titel);
       $('melden-issue').href =
         'https://github.com/motom001/dms/issues/new?template=fehler-im-video.yml' +
