@@ -48,13 +48,9 @@ import { dokumenteRouten } from '../dokumente/dokumente.routen';
 /** Früher hier definiert (#960: nach http/routen-hilfen.ts verschoben), weiter auch von hier erreichbar. */
 export {
   SITZUNG_COOKIE,
-  SITZUNG_SEKUNDEN,
   ZWEITE_ABGELEHNT,
   leseCookie,
-  BINDUNG_COOKIE,
-  ANBIETER_COOKIE,
   POSTFACH_BINDUNG_COOKIE,
-  kurzCookie,
   passtEtag,
   nurEigeneBereiche,
   kontaktVorschlaege,

@@ -31,7 +31,7 @@ export const BETRIEB: Recht = 'betrieb';
 /** Die einzige Adresse, die ein Schlüssel „Betriebszustand“ aufrufen darf. */
 export const BETRIEB_PFAD = '/api/v1/betrieb/zustand';
 /** Stufen, die genau eine Adresse lesen und sonst nichts – keine Mappen, kein Laufwerk, keine Passwörter. */
-export const nurEineAdresse = (r: Recht) => r === NUR_ZAEHLER || r === BETRIEB;
+const nurEineAdresse = (r: Recht) => r === NUR_ZAEHLER || r === BETRIEB;
 export interface ApiSchluessel {
   id: string;
   benutzerId: string;

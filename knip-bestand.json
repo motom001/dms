@@ -670,12 +670,6 @@
       "NotfallkontakteVersand"
     ]
   },
-  "server/src/oberflaeche/oberflaeche.ts": {
-    "exports": [
-      "ASSETS_CACHE",
-      "SEITE_CACHE"
-    ]
-  },
   "server/src/organisation/index.ts": {
     "exports": [
       "organisationName"
@@ -692,8 +686,7 @@
   "server/src/paketaktionen/dialog.ts": {
     "exports": [
       "liesDialog",
-      "liesErgebnis",
-      "reinerText"
+      "liesErgebnis"
     ]
   },
   "server/src/paketaktionen/index.ts": {
@@ -715,8 +708,7 @@
   },
   "server/src/paketaktionen/paketaktionen.dienst.ts": {
     "exports": [
-      "AKTIONEN_EINSTELLUNG",
-      "DIALOGE_MAX"
+      "AKTIONEN_EINSTELLUNG"
     ]
   },
   "server/src/paketdaten/freigabe.ts": {
@@ -752,8 +744,6 @@
   },
   "server/src/pakete/index.ts": {
     "exports": [
-      "bedingungsVorgaben",
-      "istVorgabeBedingung",
       "ordneVorgaben",
       "pruefwert",
       "vorlagenName",
@@ -820,8 +810,6 @@
   },
   "server/src/pakete/vorgaben.ts": {
     "exports": [
-      "bedingungsVorgaben",
-      "istVorgabeBedingung",
       "ordneVorgaben",
       "teileVorgabe",
       "vorlagenName",
@@ -948,8 +936,7 @@
   },
   "server/src/protokoll/protokoll.ts": {
     "exports": [
-      "AUFBEWAHRUNG_MS",
-      "fehlerText"
+      "AUFBEWAHRUNG_MS"
     ]
   },
   "server/src/prozesse/aufteilung.ts": {
@@ -1290,7 +1277,6 @@
   },
   "shared/src/beschriftung.ts": {
     "exports": [
-      "BESCHRIFTUNG_SPRACHEN_MAX",
       "EINGEBAUTE_SPRACHEN"
     ]
   },
@@ -1357,11 +1343,6 @@
   "shared/src/erkennung/angaben.ts": {
     "types": [
       "Personfund"
-    ]
-  },
-  "shared/src/erkennung/vorschlaege.ts": {
-    "exports": [
-      "musterAusHinweis"
     ]
   },
   "shared/src/erreichbarkeit.ts": {
@@ -1482,9 +1463,6 @@
       "WEG_HOECHSTENS",
       "ZITAT_MAX",
       "einzeilig"
-    ],
-    "types": [
-      "Weg"
     ]
   },
   "shared/src/lasttest.ts": {
@@ -1720,11 +1698,6 @@
       "SICHT_NICHTS",
       "istOffeneSicht",
       "vorfahren"
-    ]
-  },
-  "shared/src/sprache.ts": {
-    "exports": [
-      "sprachfolge"
     ]
   },
   "shared/src/sprachpaket.ts": {
