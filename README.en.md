@@ -77,7 +77,7 @@ Instead of loose files in folders, you create **folders with structure** ("Mappe
 
 <a href="https://cdn.ablago.app/en/#neue-post-ablegen"><img alt="Video: File new post. Ablago recognizes a garage invoice, suggests its type and details, and one click creates the folder." src="https://cdn.ablago.app/videos/neue-post-ablegen.gif" width="800"></a>
 
-**File new post, in half a minute:** Ablago recognizes the invoice and makes suggestions, you check and file it. [Full-size video](https://cdn.ablago.app/en/#neue-post-ablegen) · [all videos](https://cdn.ablago.app/en/)
+**File new post, in half a minute:** Ablago recognizes the invoice and makes suggestions, you check and file it. [Full-size video](https://cdn.ablago.app/en/#neue-post-ablegen) · [all videos](https://cdn.ablago.app/en/) *(German user interface, German only.)*
 
 ## Who is it for?
 
