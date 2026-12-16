@@ -28,6 +28,7 @@
   "notfallblatt.fragen": "Whom to ask?",
   "notfallblatt.fragen.leer": "Who helps you in an emergency? Enter name and phone:",
   "notfallblatt.fragen.seite2": "Your emergency contacts are on page 2.",
+  "notfallblatt.fragen.seite2-leer": "Who helps you in an emergency: enter it on page 2.",
   "notfallkontakte.titel": "Emergency contacts",
   "notfallkontakte.text": "People you trust who should be asked in an emergency – someone from the family, for example. They get no account and no access. Ablago sends them a short info email without a link, and they appear on the emergency sheet under “Whom to ask?”.",
   "notfallkontakte.leer": "No emergency contacts yet.",

@@ -1,7 +1,7 @@
 /** Ansicht wählen am Handy (#498): Abschnitte, Anheften, Ausblenden, zuletzt benutzt, Suche. */
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { ansichtAbschnitte, merkeZuletzt, umschalten, ZULETZT_MAX } from '../../shared/src/ansichtwahl';
+import { ansichtAbschnitte, merkeZuletzt, ohneVerwaltungsAnsichten, umschalten, ZULETZT_MAX } from '../../shared/src/ansichtwahl';
 import type { Sicht } from '../../shared/src/sichten';
 
 let pos = 0;
@@ -108,5 +108,37 @@ describe('Ansicht wählen (#498)', () => {
     assert.deepEqual(merkeZuletzt('kaputt', 'a'), ['a']);
     assert.deepEqual(umschalten(['a'], 'b'), ['a', 'b']);
     assert.deepEqual(umschalten(['a', 'b'], 'a'), ['b']);
+  });
+});
+
+describe('Ansichten der Verwaltung in der Ablage (#2001)', () => {
+  const typen = [
+    { id: 'tb', system: 'benutzer' },
+    { id: 'tr', system: 'rolle' },
+    { id: 'typ', system: null },
+  ];
+  const mit = [
+    ...SICHTEN,
+    s('benutzer', 'Benutzer', null, ['tb']),
+    s('rolle', 'Rolle', null, ['tr']),
+    s('mix', 'Gemischt', null, ['tb', 'typ']),
+  ];
+
+  it('blendet Ansichten aus, die nur Benutzer oder Rollen zeigen', () => {
+    const ids = ohneVerwaltungsAnsichten(mit, typen).map((x) => x.id);
+    assert.ok(!ids.includes('benutzer') && !ids.includes('rolle'));
+    assert.ok(ids.includes('mix'), 'mit eigenen Unterlagen bleibt sie');
+    assert.equal(ids.length, SICHTEN.length + 1);
+  });
+
+  it('lässt die geöffnete Ansicht und Ordner mit Unteransichten stehen', () => {
+    assert.ok(ohneVerwaltungsAnsichten(mit, typen, 'rolle').some((x) => x.id === 'rolle'));
+    const ordner = [...mit, s('alle', 'Alle Benutzer', 'benutzer', ['tb'])];
+    const ids = ohneVerwaltungsAnsichten(ordner, typen).map((x) => x.id);
+    assert.ok(ids.includes('benutzer') && !ids.includes('alle'));
+  });
+
+  it('ohne Systemtypen bleibt alles, wie es ist', () => {
+    assert.equal(ohneVerwaltungsAnsichten(SICHTEN, []), SICHTEN);
   });
 });

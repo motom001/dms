@@ -115,6 +115,7 @@
   "vollexport.nicht-enthalten-anmeldungen": "nicht enthalten: Anmeldungen",
   "vollexport.nicht-enthalten-zustand-zwischen": "nicht enthalten: Zustand zwischen Anfragen (Fehlversuche, Sperren, Einmal-Tickets, #744)",
   "vollexport.nicht-enthalten-ergebnis-der": "nicht enthalten: Ergebnis der Erkennung je Post (#336, wird aus dem Volltext neu berechnet)",
+  "vollexport.nicht-enthalten-absender-ziele": "nicht enthalten: wohin die Post eines Absenders ging (#2013, steht auch in der Historie der Mappen)",
   "vollexport.nicht-enthalten-woerterverzeichnis": "nicht enthalten: Wörterverzeichnis der Suche (#356, abgeleitet aus Titeln, Werten und Volltexten)",
   "vollexport.nicht-enthalten-neue-woerter": "nicht enthalten: neue Wörter für das Wörterverzeichnis, noch nicht übernommen (#575, abgeleitet)",
   "vollexport.nicht-enthalten-fristtermine": "nicht enthalten: Vorfilter der Termine (#918, abgeleitet aus den Datumswerten der Mappen)",
