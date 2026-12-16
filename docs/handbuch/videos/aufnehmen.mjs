@@ -33,7 +33,9 @@ await mkdir(ROH, { recursive: true });
 const SITZUNG = join(ROH, 'sitzung.json');
 
 async function api(pfad, sitzung, optionen = {}) {
-  const cookie = JSON.parse(await readFile(sitzung, 'utf8')).cookies.map((c) => `${c.name}=${c.value}`).join('; ');
+  const cookie = JSON.parse(await readFile(sitzung, 'utf8'))
+    .cookies.map((c) => `${c.name}=${c.value}`)
+    .join('; ');
   const r = await fetch(`${BASIS}${pfad}`, { ...optionen, headers: { 'x-dms': '1', cookie, 'content-type': 'application/json' } });
   if (!r.ok && r.status !== 204) throw new Error(`${pfad}: ${r.status}`);
   return r.status === 204 ? null : r.json().catch(() => null);
@@ -48,7 +50,10 @@ async function rundgaengeGesehen(ctx) {
   );
   for (const k of ['ablago', 'werkbank', 'mappe', 'konto', 'dienste_im_netz', 'eigene_ansicht']) schluessel.add(k);
   for (const k of schluessel) {
-    await api(`/api/entdecken/rundgaenge/${encodeURIComponent(k)}`, SITZUNG, { method: 'POST', body: JSON.stringify({ stand: 'gesehen' }) }).catch(() => {});
+    await api(`/api/entdecken/rundgaenge/${encodeURIComponent(k)}`, SITZUNG, {
+      method: 'POST',
+      body: JSON.stringify({ stand: 'gesehen' }),
+    }).catch(() => {});
   }
 }
 
@@ -77,7 +82,16 @@ for (const v of videos) {
     sitzung: v.id === 'einrichten' ? null : SITZUNG,
     schritte: v.de.schritte,
   });
-  Object.assign(h, { basis: BASIS, breite: BREITE, hoehe: HOEHE, passwort: PASSWORT, postText: new RegExp(`${woertlich(POST_NAME)}|${woertlich(new Date().toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'Europe/Berlin' }))}`), rundgaengeGesehen: () => rundgaengeGesehen(h.ctx) });
+  Object.assign(h, {
+    basis: BASIS,
+    breite: BREITE,
+    hoehe: HOEHE,
+    passwort: PASSWORT,
+    postText: new RegExp(
+      `${woertlich(POST_NAME)}|${woertlich(new Date().toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'Europe/Berlin' }))}`,
+    ),
+    rundgaengeGesehen: () => rundgaengeGesehen(h.ctx),
+  });
   const beginn = Date.now();
   const vorher = fehler;
   try {

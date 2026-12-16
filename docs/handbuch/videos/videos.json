@@ -10,13 +10,7 @@
       "bereich": "Erste Schritte",
       "kurz": "Vom ersten Aufruf bis zur fertigen Ablage: Name, dein Konto und die Pakete, die zu dir passen.",
       "text": "Beim ersten Aufruf führt der Einrichtungsassistent Schritt für Schritt durch alles, was Ablago von dir wissen muss. Läuft Ablago im Container mit eigener Datenbank, entfällt die Frage nach der Datenbank. Du gibst deiner Ablage einen Namen, legst dein Konto an und sagst, wofür du Ablago nutzt. Daraus wählt Ablago passende Pakete aus dem Katalog vor, du kannst weitere ergänzen. Am Ende sicherst du das Notfallblatt, mit dem du deine Ablage auch nach einem Defekt wiederherstellst.",
-      "stichwoerter": [
-        "Einrichtungsassistent",
-        "Konto",
-        "Pakete",
-        "Notfallblatt",
-        "Gesundheit"
-      ],
+      "stichwoerter": ["Einrichtungsassistent", "Konto", "Pakete", "Notfallblatt", "Gesundheit"],
       "schritte": [
         "Sprache wählen",
         "Neue Ablage anlegen – Datenbank bringt der Container schon mit",
@@ -39,13 +33,7 @@
       "bereich": "First steps",
       "kurz": "From the first visit to a ready Library: the name, your account and the packages that fit you.",
       "text": "On the first visit, the setup wizard guides you step by step through everything Ablago needs to know. If Ablago runs in a container with its own database, the database question is skipped. You name your Library, create your account and say what you use Ablago for. From that, Ablago preselects matching packages from the catalog, and you can add more. Finally you save the emergency sheet, which lets you restore your Library even after a hardware failure.",
-      "stichwoerter": [
-        "setup wizard",
-        "account",
-        "packages",
-        "emergency sheet",
-        "health"
-      ],
+      "stichwoerter": ["setup wizard", "account", "packages", "emergency sheet", "health"],
       "schritte": [
         "Choose a language",
         "Create a new Library – the container already brings the database",
@@ -76,13 +64,7 @@
       "bereich": "Werkbank",
       "kurz": "In der Werkbank das Paket „Fahrzeuge“ suchen, lesen, was es mitbringt, und mit Beispiel-Mappen installieren.",
       "text": "Pakete bringen fertige Mappentypen, Ansichten und Automatisierungen mit, etwa für Fahrzeuge, Verträge oder die Vermietung. In der Werkbank suchst du im Paketkatalog, liest, was ein Paket mitbringt und welche Rechte es braucht, und installierst es mit einem Knopf. Auf Wunsch kommen Beispiel-Mappen mit erfundenen Daten mit, damit du gleich ausprobieren kannst, wie es sich anfühlt.",
-      "stichwoerter": [
-        "Pakete",
-        "Werkbank",
-        "Fahrzeug",
-        "Beispiel-Mappen",
-        "Automatisierungen"
-      ],
+      "stichwoerter": ["Pakete", "Werkbank", "Fahrzeug", "Beispiel-Mappen", "Automatisierungen"],
       "schritte": [
         "In die Werkbank wechseln",
         "Verwaltung einschalten",
@@ -101,13 +83,7 @@
       "bereich": "Workbench",
       "kurz": "Find the Vehicles package in the workbench, read what it brings and install it with sample folders.",
       "text": "Packages bring ready-made folder types, views and automations, for example for vehicles, contracts or renting out flats. In the workbench you search the package catalog, read what a package brings and which permissions it needs, and install it with one button. If you like, sample folders with made-up data come along, so you can try it out right away.",
-      "stichwoerter": [
-        "packages",
-        "workbench",
-        "vehicle",
-        "sample folders",
-        "automations"
-      ],
+      "stichwoerter": ["packages", "workbench", "vehicle", "sample folders", "automations"],
       "schritte": [
         "Switch to the workbench",
         "Turn on management",
@@ -134,13 +110,7 @@
       "bereich": "Ablage",
       "kurz": "Eine Werkstattrechnung kommt rein. Ablago schlägt die Art vor, du prüfst die Angaben und legst die Mappe an.",
       "text": "Was du einscannst, hochlädst oder in den Eingangsordner legst, landet unter Neue Post. Ablago erkennt den Text, schlägt vor, was für ein Schreiben es ist und wohin es gehört, und füllt die Angaben wie Datum und Betrag schon aus. Du prüfst nur noch und legst mit einem Klick die Mappe an. Danach verschwindet die Post von selbst aus Neue Post.",
-      "stichwoerter": [
-        "Neue Post",
-        "Rechnung",
-        "Texterkennung",
-        "Eingangsordner",
-        "Fahrzeug"
-      ],
+      "stichwoerter": ["Neue Post", "Rechnung", "Texterkennung", "Eingangsordner", "Fahrzeug"],
       "schritte": [
         "Neue Post öffnen – hier landet, was eingescannt wurde",
         "Das neue Schreiben auswählen",
@@ -154,13 +124,7 @@
       "bereich": "Library",
       "kurz": "A garage invoice arrives. Ablago suggests what it is, you check the details and create the folder.",
       "text": "Whatever you scan, upload or put into the intake folder lands in New post. Ablago recognizes the text, suggests what kind of letter it is and where it belongs, and already fills in details such as date and amount. You only check them and create the folder with one click. The letter then leaves New post by itself.",
-      "stichwoerter": [
-        "new post",
-        "invoice",
-        "text recognition",
-        "intake folder",
-        "vehicle"
-      ],
+      "stichwoerter": ["new post", "invoice", "text recognition", "intake folder", "vehicle"],
       "schritte": [
         "Open New post – this is where scans land",
         "Select the new letter",
@@ -182,14 +146,7 @@
       "bereich": "Ablage",
       "kurz": "Nach „Auto“ suchen, die Mappe öffnen und über die Verknüpfungen zu Rechnungen und HU-Berichten springen.",
       "text": "Die Suche oben findet Mappen und Wörter in Dokumenten, auch in gescannten. Die Mappe des Autos zeigt alle Angaben auf einen Blick, auch wann die nächste HU fällig ist; daran erinnert Ablago rechtzeitig. Unter Verknüpfungen hängt alles, was zum Auto gehört: Rechnungen der Werkstatt, Versicherung, HU-Berichte. Von dort springst du mit einem Klick hin und wieder zurück.",
-      "stichwoerter": [
-        "Suche",
-        "Fahrzeug",
-        "HU",
-        "Frist",
-        "Verknüpfungen",
-        "Rechnung"
-      ],
+      "stichwoerter": ["Suche", "Fahrzeug", "HU", "Frist", "Verknüpfungen", "Rechnung"],
       "schritte": [
         "Oben in der Suche „Auto“ eingeben",
         "Die Mappe des Familienautos öffnen",
@@ -204,14 +161,7 @@
       "bereich": "Library",
       "kurz": "Search for the car, open its folder and follow the links to invoices and inspection reports.",
       "text": "The search at the top finds folders and words in documents, even scanned ones. The car's folder shows every detail at a glance, including when the next vehicle inspection is due; Ablago reminds you in good time. Under Links you find everything that belongs to the car: garage invoices, insurance, inspection reports. One click takes you there and back.",
-      "stichwoerter": [
-        "search",
-        "vehicle",
-        "inspection",
-        "deadline",
-        "links",
-        "invoice"
-      ],
+      "stichwoerter": ["search", "vehicle", "inspection", "deadline", "links", "invoice"],
       "schritte": [
         "Type “Auto” into the search at the top",
         "Open the family car's folder",

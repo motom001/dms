@@ -60,7 +60,13 @@ export const filme = {
     await pause(1000);
     await schritt(9);
     for (let i = 0; i < 10; i++) {
-      if (await s.getByRole('heading', { name: 'Optionales' }).isVisible().catch(() => false)) break;
+      if (
+        await s
+          .getByRole('heading', { name: 'Optionales' })
+          .isVisible()
+          .catch(() => false)
+      )
+        break;
       const b = s.getByRole('button', { name: /weiter/i }).last();
       if (await b.isVisible().catch(() => false)) {
         await klick(b);
@@ -93,7 +99,10 @@ export const filme = {
     // Rundgänge als gesehen markieren, sonst legt sich ihr Fenster über die folgenden Videos.
     await h.rundgaengeGesehen();
     await s.reload();
-    const ablage = s.getByRole('link', { name: 'Ablage', exact: true }).or(s.getByRole('button', { name: 'Ablage', exact: true })).first();
+    const ablage = s
+      .getByRole('link', { name: 'Ablage', exact: true })
+      .or(s.getByRole('button', { name: 'Ablage', exact: true }))
+      .first();
     await ablage.waitFor({ timeout: 60000 });
     await pause(1500);
     await schritt(14);
@@ -106,7 +115,12 @@ export const filme = {
     await s.goto(`${h.basis}/`);
     await pause(1500);
     await schritt(1);
-    await klick(s.getByRole('link', { name: 'Werkbank', exact: true }).or(s.getByRole('button', { name: 'Werkbank', exact: true })).first());
+    await klick(
+      s
+        .getByRole('link', { name: 'Werkbank', exact: true })
+        .or(s.getByRole('button', { name: 'Werkbank', exact: true }))
+        .first(),
+    );
     await pause(1200);
     await schritt(2);
     const verwalten = s.getByRole('button', { name: 'Ablago verwalten' });
@@ -118,7 +132,13 @@ export const filme = {
     await schritt(4);
     await klick(s.getByRole('button', { name: 'Nach neuen Versionen suchen' }));
     await pause(2500);
-    await tippe(s.getByRole('searchbox').or(s.getByRole('textbox', { name: /Pakete durchsuchen/ })).last(), 'Fahrzeug');
+    await tippe(
+      s
+        .getByRole('searchbox')
+        .or(s.getByRole('textbox', { name: /Pakete durchsuchen/ }))
+        .last(),
+      'Fahrzeug',
+    );
     await pause(1000);
     await klick(s.getByText(/Fahrzeuge/).first());
     await pause(2000);
@@ -159,7 +179,9 @@ export const filme = {
         await pause(1500);
         await sanft(300);
         await pause(1200);
-        const fertig = s.waitForResponse((r) => r.url().includes('/ablauf/installieren') && r.request().method() === 'POST', { timeout: 180000 });
+        const fertig = s.waitForResponse((r) => r.url().includes('/ablauf/installieren') && r.request().method() === 'POST', {
+          timeout: 180000,
+        });
         await klick(b);
         await fertig;
         break;
