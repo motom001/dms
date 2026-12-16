@@ -72,7 +72,7 @@ jobs:
         pg: [18, 19]
     services:
       postgres:
-        image: postgres:${{ matrix.pg }}
+        image: mirror.gcr.io/library/postgres:${{ matrix.pg }}
         env:
           POSTGRES_USER: dms
           POSTGRES_PASSWORD: dms
@@ -84,7 +84,7 @@ jobs:
       # Nur als Quelle für den Umzug von 17 über die Sicherung (#1464, server/test/umzug-pg17-pg18.test.ts); Ziel ist
       # der Dienst oben, also 18 oder 19. Getestet wird Ablago selbst mit 18 und 19 (#1544, #1860).
       postgres17:
-        image: postgres:17
+        image: mirror.gcr.io/library/postgres:17
         env:
           POSTGRES_USER: dms
           POSTGRES_PASSWORD: dms
@@ -161,7 +161,7 @@ jobs:
     timeout-minutes: 40
     services:
       postgres:
-        image: postgres:18
+        image: mirror.gcr.io/library/postgres:18
         env:
           POSTGRES_USER: dms
           POSTGRES_PASSWORD: dms
@@ -344,7 +344,7 @@ jobs:
     timeout-minutes: 20
     services:
       postgres:
-        image: postgres:18
+        image: mirror.gcr.io/library/postgres:18
         env:
           POSTGRES_USER: dms
           POSTGRES_PASSWORD: dms
