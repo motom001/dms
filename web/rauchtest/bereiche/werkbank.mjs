@@ -343,9 +343,9 @@ rauchtest(
     assert.match(download.suggestedFilename(), /^\d{4}-\d{2}-\d{2}_\d{4}-manuell(-\d+)?(-[A-Za-z0-9-]+)?\.zip$/);
     assert.equal(await download.failure(), null);
     await bearbeitung.getByText('Zum Wiederherstellen brauchst du dein Notfallblatt (Schlüssel).').waitFor();
-    await bearbeitung.getByText('Prüfsumme (SHA-256)').waitFor();
-    // #1611: Die eine Datei genügt – getrennt aufbewahren nur den Schlüssel; keine Metadaten zum Daneben-Legen mehr.
-    await bearbeitung.getByText(/Die Datei enthält alles, was zum Einspielen nötig ist/).waitFor();
+    await bearbeitung.getByText('Prüfsumme der Sicherung (SHA-256)').waitFor();
+    // #1611, #1721: Die ZIP genügt – getrennt aufbewahren nur den Schlüssel; keine Metadaten zum Daneben-Legen mehr.
+    await bearbeitung.getByText(/Die ZIP enthält alles, was zum Einspielen nötig ist/).waitFor();
     assert.equal(await bearbeitung.getByRole('link', { name: '.json herunterladen' }).count(), 0, 'kein zweiter Download');
   },
 );
