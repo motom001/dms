@@ -652,6 +652,14 @@ begriffe:
     nicht_verwenden: [Vorbelegen (in der Oberfläche), Erben]
     verwandt: [Aus Dokument füllen]
     code: Feld.vorbelegen
+  - begriff: Standardkonto
+    bereich: ablage
+    beschreibung: Ein Konto, an dem „Standard für Überweisungen“ angehakt ist. Ablago schlägt es an einer Rechnung zum Überweisen im Feld „Konto“ vor, wenn es sonst keins erkennt – unsicher, zum Prüfen. Es gibt eins je Person (das Konto, dessen einziger Inhaber sie ist) und eins für den Haushalt (gemeinsames Konto oder Konto ohne Inhaber); hakt man es an einem weiteren Konto für dieselben Personen an, ist es am bisherigen aus.
+    einsteiger: alltag
+    begegnet: alle
+    nicht_verwenden: [Hauptkonto, Default-Konto]
+    verwandt: [Aus Dokument füllen]
+    code: erkennung.standard, shared/src/erkennung/standard.ts
   - begriff: Administrator
     bereich: werkbank
     beschreibung: Ein eigenes Konto oder eine Rolle „Administrator“ gibt es nicht mehr. Gemeint ist meist eine Person mit Verwaltungsrecht; alle Mappen sieht sie nur im Verwaltungsmodus.

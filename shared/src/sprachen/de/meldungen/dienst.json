@@ -481,5 +481,7 @@
   "dienst.ki-nicht-zugelassen": "Mappentyp darf nicht an Dienste im Netz gehen",
   "dienst.ki-benutzer": "Benutzer-Mappen gehen nie an Pakete – auch nicht an Dienste im Netz.",
   "dienst.anzeige-abschnitt": "Abschnitt „{name}“: {problem}",
-  "dienst.merkmal-ja-nein": "Das Merkmal „{merkmal}“ ist ja oder nein (true oder false)."
+  "dienst.merkmal-ja-nein": "Das Merkmal „{merkmal}“ ist ja oder nein (true oder false).",
+  "dienst.standard-weg": "„{feld}“ ist jetzt hier an und deshalb an {mappen} aus – je Person und für den Haushalt gibt es einen Standard.",
+  "dienst.standard-jetzt-an": "„{feld}“ ist jetzt an „{titel}“ an."
 }
