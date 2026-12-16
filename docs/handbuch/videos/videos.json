@@ -172,5 +172,411 @@
       ]
     },
     "seit": "0.8.0"
+  },
+  {
+    "id": "personen-einladen",
+    "handbuch": {
+      "de": "https://help.ablago.app/admin/aktuell/benutzer/#benutzer-einladen",
+      "en": "https://help.ablago.app/admin/aktuell/en/benutzer/#benutzer-einladen"
+    },
+    "de": {
+      "titel": "Personen einladen",
+      "bereich": "Zusammen arbeiten",
+      "kurz": "Tom und Jonas bekommen ein eigenes Konto. Ohne E-Mail zeigt Ablago den Link zum Weitergeben.",
+      "text": "In der Werkbank legst du unter Benutzer für jede Person ein Konto an; der Name genügt. Ohne E-Mail-Versand zeigt Ablago einen Link, den du selbst weitergibst, auch als QR-Code fürs Handy. Wer ihn öffnet, legt sein Passwort fest und ist dabei. Was eine Person lesen darf, zeigt „Was sieht dieser Benutzer?“ je Mappentyp.",
+      "stichwoerter": ["Benutzer", "Einladung", "Passwort", "Werkbank", "Rechte"],
+      "schritte": [
+        "In die Werkbank, Ablago verwalten",
+        "Benutzer: bisher nur Lena",
+        "Tom anlegen – der Name genügt",
+        "Ohne E-Mail zeigt Ablago den Link zum Weitergeben",
+        "Genauso Jonas",
+        "Was sieht Jonas? Je Mappentyp, was er lesen darf",
+        "Jetzt bei Tom: Lena meldet sich ab, Tom öffnet den Link",
+        "Tom legt sein Passwort fest",
+        "Tom ist in der Ablage"
+      ]
+    },
+    "en": {
+      "titel": "Invite people",
+      "bereich": "Working together",
+      "kurz": "Tom and Jonas get their own accounts. Without email, Ablago shows the link to pass on.",
+      "text": "In the Workbench, under Users, you create an account for each person; the name is enough. Without email sending, Ablago shows a link that you pass on yourself, also as a QR code for the phone. Whoever opens it sets a password and is in. \"What does this user see?\" shows, per folder type, what a person may read.",
+      "stichwoerter": ["user", "invitation", "password", "Workbench", "permissions"],
+      "schritte": [
+        "To the Workbench, administer Ablago",
+        "Users: so far only Lena",
+        "Create Tom – the name is enough",
+        "Without email, Ablago shows the link to pass on",
+        "Jonas the same way",
+        "What does Jonas see? Per folder type, what he may read",
+        "Now Tom: Lena signs out, Tom opens the link",
+        "Tom sets his password",
+        "Tom is in the Library"
+      ]
+    },
+    "seit": "0.8.0"
+  },
+  {
+    "id": "notiz-erwaehnen",
+    "handbuch": {
+      "de": "https://help.ablago.app/benutzer/aktuell/zusammenarbeit/",
+      "en": "https://help.ablago.app/benutzer/aktuell/en/zusammenarbeit/"
+    },
+    "de": {
+      "titel": "Notiz schreiben, erwähnt werden, lesen",
+      "bereich": "Zusammen arbeiten",
+      "kurz": "Lena bittet Tom in einer Notiz am Auto um einen Termin. Tom sieht es unter Zu erledigen, antwortet und hakt es ab.",
+      "text": "Notizen sind kurze Texte an einer Mappe. Mit @ erwähnst du jemanden: Er bekommt eine Aufgabe, und die Mappe steht bei ihm unter „Zu erledigen“, bis er sie erledigt. Die Mappe öffnet sich gleich bei den Notizen. In der Historie bleibt sichtbar, wer wann was geschrieben und erledigt hat.",
+      "stichwoerter": ["Notiz", "Erwähnung", "@", "Zu erledigen", "Aufgabe", "Historie", "Benutzerwechsel"],
+      "schritte": [
+        "Lena öffnet das Familienauto",
+        "Register Notizen",
+        "Mit @ erwähnt Lena Tom",
+        "Speichern – Tom bekommt eine Aufgabe",
+        "Jetzt bei Tom",
+        "Unter Zu erledigen steht das Familienauto",
+        "Du wurdest erwähnt – die Mappe öffnet bei den Notizen",
+        "Tom antwortet mit einer Notiz und erwähnt Lena",
+        "Erledigt – Tom ist fertig",
+        "Zurück bei Lena: Toms Antwort",
+        "In der Historie steht alles"
+      ]
+    },
+    "en": {
+      "titel": "Write a note, get mentioned, read it",
+      "bereich": "Working together",
+      "kurz": "In a note on the car, Lena asks Tom to book an appointment. Tom sees it under To do, replies and ticks it off.",
+      "text": "Notes are short texts on a folder. With @ you mention someone: they get a task, and the folder stays under \"To do\" until they complete it. The folder opens right at the notes. The history keeps who wrote and completed what, and when.",
+      "stichwoerter": ["note", "mention", "@", "To do", "task", "history", "switching users"],
+      "schritte": [
+        "Lena opens the family car",
+        "The Notes tab",
+        "With @, Lena mentions Tom",
+        "Save – Tom gets a task",
+        "Now Tom",
+        "The family car is under To do",
+        "You were mentioned – the folder opens at the notes",
+        "Tom replies with a note and mentions Lena",
+        "Done – Tom has finished",
+        "Back to Lena: Tom's reply",
+        "The history shows it all"
+      ]
+    },
+    "seit": "0.12.0"
+  },
+  {
+    "id": "aufgabe-vergeben",
+    "handbuch": {
+      "de": "https://help.ablago.app/benutzer/aktuell/eingang/#eine-aufgabe-vergeben",
+      "en": "https://help.ablago.app/benutzer/aktuell/en/eingang/#eine-aufgabe-vergeben"
+    },
+    "de": {
+      "titel": "Aufgabe vergeben und weitergeben",
+      "bereich": "Zusammen arbeiten",
+      "kurz": "Lena gibt Tom eine Aufgabe zum Rückruf des Autos. Tom gibt sie an Jonas weiter, Jonas erledigt sie.",
+      "text": "Über „Mappe ▾ → Aufgabe vergeben“ gibst du jemandem etwas zu tun; die Mappe steht dann bei ihm unter „Zu erledigen“. Passt es besser zu jemand anderem, gibt er die Aufgabe mit „Weitergeben“ ab. Die Historie der Mappe zeigt, wer sie wann an wen gegeben und wer sie erledigt hat.",
+      "stichwoerter": ["Aufgabe", "Weitergeben", "Zu erledigen", "Erledigt", "Historie", "Benutzerwechsel"],
+      "schritte": [
+        "Der Rückruf zum Familienauto",
+        "Mappe ▾ → Aufgabe vergeben",
+        "Für Tom: Werkstatttermin machen",
+        "Jetzt bei Tom: die Aufgabe ist da",
+        "Passt besser zu Jonas: Weitergeben",
+        "Jetzt bei Jonas",
+        "Jonas erledigt sie",
+        "Bei Lena: Die Historie zeigt, wer was getan hat"
+      ]
+    },
+    "en": {
+      "titel": "Assign and pass on a task",
+      "bereich": "Working together",
+      "kurz": "Lena gives Tom a task about the car recall. Tom passes it on to Jonas, Jonas completes it.",
+      "text": "With \"Folder ▾ → Assign task\" you give someone something to do; the folder then appears under their \"To do\". If it suits someone else better, they hand it over with \"Pass on\". The folder's history shows who passed it to whom, and who completed it.",
+      "stichwoerter": ["task", "pass on", "To do", "done", "history", "switching users"],
+      "schritte": [
+        "The recall for the family car",
+        "Folder ▾ → Assign task",
+        "For Tom: book a garage appointment",
+        "Now Tom: the task is there",
+        "Better for Jonas: Pass on",
+        "Now Jonas",
+        "Jonas completes it",
+        "Back to Lena: the history shows who did what"
+      ]
+    },
+    "seit": "0.28.0"
+  },
+  {
+    "id": "favorit-benachrichtigung",
+    "handbuch": {
+      "de": "https://help.ablago.app/benutzer/aktuell/ablage/#favoriten-als-abo",
+      "en": "https://help.ablago.app/benutzer/aktuell/en/ablage/#favoriten-als-abo"
+    },
+    "de": {
+      "titel": "Benachrichtigt bei Änderungen",
+      "bereich": "Zusammen arbeiten",
+      "kurz": "Ein Stern heißt: Sag mir, wenn sich hier etwas tut. Tom markiert die Kfz-Versicherung, Lena ändert sie, Tom sieht es.",
+      "text": "Ein Favorit ist auch ein Abo: Ändert jemand anderes die Mappe, bekommst du unter „Zu erledigen“ eine Benachrichtigung „Geändert“, gebündelt statt bei jedem Speichern. Unter Mein Konto → Benachrichtigungen stellst du ein, ob und wie. Die Historie zeigt jede Änderung mit vorher und nachher.",
+      "stichwoerter": ["Favorit", "Benachrichtigung", "Geändert", "Mein Konto", "Historie", "Benutzerwechsel"],
+      "schritte": [
+        "Tom öffnet die Kfz-Versicherung",
+        "Der Stern: Favorit und Abo zugleich",
+        "Mein Konto → Benachrichtigungen: wann Ablago Bescheid gibt",
+        "Jetzt bei Lena: neuer Beitrag, speichern",
+        "Jetzt bei Tom: Die Startseite meldet etwas",
+        "Geändert – von Lena",
+        "Vorher und nachher in der Historie"
+      ]
+    },
+    "en": {
+      "titel": "Notified about changes",
+      "bereich": "Working together",
+      "kurz": "A star means: tell me when something happens here. Tom stars the car insurance, Lena changes it, Tom sees it.",
+      "text": "A favourite is also a subscription: when someone else changes the folder, you get a \"Changed\" notification under \"To do\", bundled rather than on every save. Under My account → Notifications you choose whether and how. The history shows every change with before and after.",
+      "stichwoerter": ["favourite", "notification", "changed", "My account", "history", "switching users"],
+      "schritte": [
+        "Tom opens the car insurance",
+        "The star: favourite and subscription in one",
+        "My account → Notifications: when Ablago tells you",
+        "Now Lena: new premium, save",
+        "Now Tom: the start page has news",
+        "Changed – by Lena",
+        "Before and after in the history"
+      ]
+    },
+    "seit": "0.102.0"
+  },
+  {
+    "id": "abwesenheit",
+    "handbuch": {
+      "de": "https://help.ablago.app/benutzer/aktuell/profil/#abwesenheit",
+      "en": "https://help.ablago.app/benutzer/aktuell/en/profil/#abwesenheit"
+    },
+    "de": {
+      "titel": "Abwesenheit und Vertretung",
+      "bereich": "Zusammen arbeiten",
+      "kurz": "Lena fährt in Urlaub und trägt Tom als Vertreter ein. Was in der Zeit für Lena kommt, landet bei Tom.",
+      "text": "Unter Mein Konto → Abwesenheit trägst du ein, von wann bis wann du weg bist und wer dich vertritt. Neue Aufgaben und Erwähnungen gehen dann an den Vertreter; wer dich erwähnt, sieht das schon im Vorschlag. Dein Vertreter bekommt einen Hinweis, und in der Historie steht „weitergegeben wegen Abwesenheit“.",
+      "stichwoerter": ["Abwesenheit", "Vertretung", "Urlaub", "Erwähnung", "Zu erledigen", "Benutzerwechsel"],
+      "schritte": [
+        "Mein Konto → Abwesenheit",
+        "Abwesend: zwei Wochen, Tom vertritt",
+        "Was schon offen ist, bleibt bei Lena",
+        "Neben dem Namen: Du bist abwesend",
+        "Jetzt bei Jonas: eine Notiz am Auto",
+        "Beim @ steht: Lena ist abwesend, Tom vertritt",
+        "Jetzt bei Tom: die Vertretung und Jonas’ Erwähnung",
+        "In der Historie: wegen Abwesenheit weitergegeben"
+      ]
+    },
+    "en": {
+      "titel": "Absence and stand-in",
+      "bereich": "Working together",
+      "kurz": "Lena goes on holiday and names Tom as her stand-in. What comes in for Lena meanwhile goes to Tom.",
+      "text": "Under My account → Absence you enter from when to when you are away and who stands in for you. New tasks and mentions then go to your stand-in; anyone mentioning you sees this right in the suggestion. Your stand-in gets a notice, and the history says \"passed on because of absence\".",
+      "stichwoerter": ["absence", "stand-in", "holiday", "mention", "To do", "switching users"],
+      "schritte": [
+        "My account → Absence",
+        "Away: two weeks, Tom stands in",
+        "What is already open stays with Lena",
+        "Next to the name: you are away",
+        "Now Jonas: a note on the car",
+        "The @ suggestion says: Lena is away, Tom stands in",
+        "Now Tom: the stand-in notice and Jonas's mention",
+        "In the history: passed on because of absence"
+      ]
+    },
+    "seit": "0.15.0"
+  },
+  {
+    "id": "erinnern",
+    "handbuch": {
+      "de": "https://help.ablago.app/benutzer/aktuell/eingang/#erinnern",
+      "en": "https://help.ablago.app/benutzer/aktuell/en/eingang/#erinnern"
+    },
+    "de": {
+      "titel": "Erinnern und Termine im Kalender",
+      "bereich": "Zu erledigen",
+      "kurz": "Lena lässt sich an die Kfz-Versicherung erinnern und sieht alle Termine im Monat und im Jahr.",
+      "text": "Über „Mappe ▾ → Erinnern“ legst du fest, an welchem Tag eine Mappe unter „Zu erledigen“ erscheinen soll – im Büro heißt das Wiedervorlage. Bis dahin steht sie oben in der Mappe unter „Geplant“. „Zu erledigen“ zeigt als Monat und Jahr deine Erinnerungen, Aufgaben mit Datum und die Fristen aller Mappen.",
+      "stichwoerter": ["Erinnerung", "Wiedervorlage", "Kalender", "Monat", "Jahr", "Frist", "Geplant"],
+      "schritte": [
+        "Die Kfz-Versicherung",
+        "Mappe ▾ → Erinnern",
+        "Tag und Text: Angebote vergleichen",
+        "Oben in der Mappe: Geplant",
+        "Zu erledigen als Monat",
+        "Das ganze Jahr auf einen Blick"
+      ]
+    },
+    "en": {
+      "titel": "Reminders and dates in the calendar",
+      "bereich": "To do",
+      "kurz": "Lena sets a reminder on the car insurance and sees all dates by month and by year.",
+      "text": "With \"Folder ▾ → Remind\" you choose the day on which a folder should appear under \"To do\" – offices call this a follow-up. Until then it shows at the top of the folder under \"Planned\". As month and year, \"To do\" shows your reminders, tasks with a date and the deadlines of all folders.",
+      "stichwoerter": ["reminder", "follow-up", "calendar", "month", "year", "deadline", "planned"],
+      "schritte": [
+        "The car insurance",
+        "Folder ▾ → Remind",
+        "Day and text: compare offers",
+        "At the top of the folder: Planned",
+        "To do as a month",
+        "The whole year at a glance"
+      ]
+    },
+    "seit": "0.135.0"
+  },
+  {
+    "id": "zu-erledigen",
+    "handbuch": {
+      "de": "https://help.ablago.app/benutzer/aktuell/eingang/",
+      "en": "https://help.ablago.app/benutzer/aktuell/en/eingang/"
+    },
+    "de": {
+      "titel": "Zu erledigen abarbeiten",
+      "bereich": "Zu erledigen",
+      "kurz": "Aufgaben, Erinnerungen und Post an einer Stelle: einmal durch, und Erledigtes verschwindet.",
+      "text": "„Zu erledigen“ sammelt alles, worum du dich kümmern sollst: Aufgaben von anderen, Erinnerungen, Erwähnungen, Fristen und Post für dich. In der Mappe steht oben ein gelber Hinweis mit Erledigt und Weitergeben. Was erledigt ist, verschwindet aus der Liste; die Startseite zeigt die Zahl.",
+      "stichwoerter": ["Zu erledigen", "Aufgabe", "Erinnerung", "Erledigt", "Weitergeben", "Startseite"],
+      "schritte": [
+        "Die Startseite zeigt, was zu tun ist",
+        "Alles an einer Stelle",
+        "Die Rechnung von Tom: erledigt",
+        "Die Erinnerung zur Versicherung: erledigt",
+        "Jonas fragt nach dem Auto: an Tom weitergeben",
+        "Nichts mehr zu erledigen"
+      ]
+    },
+    "en": {
+      "titel": "Work through To do",
+      "bereich": "To do",
+      "kurz": "Tasks, reminders and post in one place: go through once, and what is done disappears.",
+      "text": "\"To do\" collects everything you should take care of: tasks from others, reminders, mentions, deadlines and post for you. At the top of the folder a yellow notice offers Done and Pass on. What is done disappears from the list; the start page shows the count.",
+      "stichwoerter": ["To do", "task", "reminder", "done", "pass on", "start page"],
+      "schritte": [
+        "The start page shows what to do",
+        "Everything in one place",
+        "Tom's invoice: done",
+        "The insurance reminder: done",
+        "Jonas asks about the car: pass on to Tom",
+        "Nothing left to do"
+      ]
+    },
+    "seit": "0.73.0"
+  },
+  {
+    "id": "papierkorb",
+    "handbuch": {
+      "de": "https://help.ablago.app/benutzer/aktuell/ablage/#papierkorb",
+      "en": "https://help.ablago.app/benutzer/aktuell/en/ablage/#papierkorb"
+    },
+    "de": {
+      "titel": "Aus dem Papierkorb zurückholen",
+      "bereich": "Ablage",
+      "kurz": "Falsche Rechnung gelöscht? Sie liegt im Papierkorb und ist mit einem Klick wieder da, samt Verweisen.",
+      "text": "Gelöschte Mappen kommen in den Papierkorb unter „Zu erledigen“; wie lange sie dort bleiben, steht über der Liste. „Wiederherstellen“ holt eine Mappe zurück in ihre Ansicht, mit Dokumenten und Verweisen.",
+      "stichwoerter": ["Papierkorb", "Löschen", "Wiederherstellen", "Rechnung", "Verknüpfungen"],
+      "schritte": [
+        "Lena löscht eine Werkstattrechnung",
+        "Hoppla – die falsche",
+        "Links: der Papierkorb",
+        "Wiederherstellen",
+        "Wieder da, am Auto wie vorher"
+      ]
+    },
+    "en": {
+      "titel": "Get it back from the bin",
+      "bereich": "Library",
+      "kurz": "Deleted the wrong invoice? It is in the bin and back with one click, links included.",
+      "text": "Deleted folders go to the bin below \"To do\"; how long they stay there is shown above the list. \"Restore\" brings a folder back to its view, with documents and links.",
+      "stichwoerter": ["bin", "delete", "restore", "invoice", "links"],
+      "schritte": [
+        "Lena deletes a garage invoice",
+        "Oops – the wrong one",
+        "On the left: the bin",
+        "Restore",
+        "Back again, on the car as before"
+      ]
+    },
+    "seit": "0.11.0"
+  },
+  {
+    "id": "schwaerzen-stempel",
+    "handbuch": {
+      "de": "https://help.ablago.app/benutzer/aktuell/dokumente/#schwaerzen",
+      "en": "https://help.ablago.app/benutzer/aktuell/en/dokumente/#schwaerzen"
+    },
+    "de": {
+      "titel": "Schwärzen und mit Stempel weitergeben",
+      "bereich": "Dokumente",
+      "kurz": "Lena schwärzt Name und IBAN in der Werkstattrechnung und lädt eine gestempelte Kopie herunter. Das Original bleibt.",
+      "text": "Beim Schwärzen tippst du Wörter ein oder wählst Vorschläge wie IBAN, E-Mail und Telefon; Ablago macht daraus eine geschwärzte Kopie, in der die Stellen wirklich weg sind. Beim Herunterladen setzt „Mit Stempel“ einen Hinweis wie „Kopie für …“ auf die Kopie. Die Historie zeigt, wer was heruntergeladen hat.",
+      "stichwoerter": ["Schwärzen", "Stempel", "Kopie", "Herunterladen", "Datenschutz", "Dokument"],
+      "schritte": [
+        "Die Rechnung der Inspektion",
+        "⋯ → Schwärzen",
+        "Name und IBAN auswählen",
+        "Schwärzen: eine geschwärzte Kopie",
+        "Herunterladen mit Stempel",
+        "Für wen ist die Kopie?",
+        "Herunterladen – und in der Historie steht es"
+      ]
+    },
+    "en": {
+      "titel": "Redact and pass on with a stamp",
+      "bereich": "Documents",
+      "kurz": "Lena redacts the name and IBAN in the garage invoice and downloads a stamped copy. The original stays as it was.",
+      "text": "To redact, you type words or pick suggestions such as IBAN, email and phone; Ablago turns this into a redacted copy in which those parts are really gone. When downloading, \"With stamp\" puts a note such as \"Copy for …\" on the copy. The history shows who downloaded what.",
+      "stichwoerter": ["redact", "stamp", "copy", "download", "privacy", "document"],
+      "schritte": [
+        "The inspection invoice",
+        "⋯ → Redact",
+        "Pick the name and IBAN",
+        "Redact: a redacted copy",
+        "Download with a stamp",
+        "Who is the copy for?",
+        "Download – and the history records it"
+      ]
+    },
+    "seit": "0.95.0"
+  },
+  {
+    "id": "sicherung",
+    "handbuch": {
+      "de": "https://help.ablago.app/admin/aktuell/sicherung/",
+      "en": "https://help.ablago.app/admin/aktuell/en/sicherung/"
+    },
+    "de": {
+      "titel": "Sicherung prüfen",
+      "bereich": "Werkbank",
+      "kurz": "Ablago sichert seit der Einrichtung jede Nacht. So siehst du, ob es klappt, und sicherst vor einem großen Schritt selbst.",
+      "text": "Die erste Sicherung macht Ablago schon bei der Einrichtung, samt Probe-Wiederherstellung; danach jede Nacht. Unter Werkbank → Sicherung siehst du, wann zuletzt gesichert wurde. Vor einem großen Schritt sicherst du selbst mit einem kurzen Namen, und „Prüfen“ rechnet die Prüfsumme nach.",
+      "stichwoerter": ["Sicherung", "Probe-Wiederherstellung", "Prüfsumme", "Werkbank", "Übersicht"],
+      "schritte": [
+        "In die Werkbank, Ablago verwalten",
+        "Sicherung: seit der Einrichtung jede Nacht",
+        "Vor dem Aufräumen selbst sichern",
+        "Prüfen: Ist die Datei unverändert?",
+        "Die Übersicht zeigt, dass alles läuft",
+        "Verwaltung beenden"
+      ]
+    },
+    "en": {
+      "titel": "Check the backup",
+      "bereich": "Workbench",
+      "kurz": "Ablago has backed up every night since setup. Here is how to see it works, and how to back up yourself before a big step.",
+      "text": "Ablago makes the first backup during setup, including a test restore; after that, every night. Under Workbench → Backup you see when the last backup ran. Before a big step you back up yourself with a short name, and \"Check\" recomputes the checksum.",
+      "stichwoerter": ["backup", "test restore", "checksum", "Workbench", "overview"],
+      "schritte": [
+        "To the Workbench, administer Ablago",
+        "Backup: every night since setup",
+        "Back up yourself before tidying up",
+        "Check: is the file unchanged?",
+        "The overview shows everything is running",
+        "Leave administration mode"
+      ]
+    },
+    "seit": "0.21.0"
   }
 ]

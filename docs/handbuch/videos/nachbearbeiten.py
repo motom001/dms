@@ -3,11 +3,14 @@
     python3 nachbearbeiten.py <zielordner>
 
 Liest <zielordner>/roh/<id>.webm und <id>.json (aus aufnehmen.mjs) und schreibt <zielordner>/seite/videos/<id>.mp4,
-<id>.jpg und <zielordner>/zeiten.json mit Dauer und Startzeit jedes Schritts nach dem Kürzen.
+<id>.jpg, <id>.gif und <zielordner>/zeiten.json mit Dauer und Startzeit jedes Schritts nach dem Kürzen.
 
 Gekürzt wird, wo sich das Bild länger als WARTEN Sekunden nicht ändert (Laden, Installieren): davon bleiben
 BLEIBT Sekunden stehen. Kürzere Pausen zum Lesen bleiben unangetastet, und nach jedem neuen Schritt bleibt
 mindestens LESEN Sekunden lang alles stehen, damit man den Text im Schrittbalken lesen kann.
+
+Das GIF ist eine leichte, stumme Vorschau in 800 Pixeln Breite und anderthalbfacher Geschwindigkeit. Die README zeigt
+sie für „Neue Post ablegen“ (GitHub spielt kein MP4 von fremden Servern ab); so bleibt sie mit jedem Lauf aktuell.
 """
 import json
 import os
@@ -81,6 +84,10 @@ for name in sorted(os.listdir(roh)):
     bild_bei = min(d - 0.5, (schritte[2] if len(schritte) > 2 else d / 3) + 2.0)
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', f'{bild_bei:.2f}', '-i', mp4, '-frames:v', '1', '-vf', 'scale=960:-2',
                     '-q:v', '4', os.path.join(aus, vid + '.jpg')], check=True)
+    # Wenige Farben ohne Dithering: Bildschirminhalte bleiben scharf, die Datei klein (rund 3 MB für eine halbe Minute).
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', mp4, '-vf',
+                    'setpts=PTS/1.5,fps=8,scale=800:-2:flags=lanczos,split[a][b];[a]palettegen=max_colors=64:stats_mode=diff[p];'
+                    '[b][p]paletteuse=dither=none:diff_mode=rectangle', '-loop', '0', os.path.join(aus, vid + '.gif')], check=True)
     zeiten[vid] = {'dauer': round(d), 'schritte': schritte}
     print(f'{vid}: {dauer(quelle):.0f} s → {d:.0f} s, {len(schnitte)} Wartezeiten gekürzt')
 
