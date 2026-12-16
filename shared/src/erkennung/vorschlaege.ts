@@ -259,6 +259,7 @@ export function vorschlaegeAus(
     text,
     felder,
     erstesBetrag: lauf.erstes.get('betrag'),
+    briefdatum: a.datum?.wert,
     paare,
     gruppen: lauf.gruppen,
     heute: opt.heute ?? new Date(),
