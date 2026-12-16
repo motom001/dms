@@ -24,6 +24,8 @@ Jedes Issue trägt den **Status** von GitHub (Feld oben am Issue, #2113):
 
 Deshalb wird jeder Pull Request **erst als Entwurf** geöffnet, mit `Closes #…` in der Beschreibung.
 
+Per API (für Werkzeuge und Agenten): `gh api -X PATCH repos/<owner>/<repo>/issues/<n> -f status="Todo"`. Möglich sind die Namen aus `gh api repos/<owner>/<repo>/planning-statuses` (Draft, Backlog, Todo, In progress, In review). Gelesen wird der Status mit `gh api repos/<owner>/<repo>/issues/<n> --jq .status`.
+
 ## Neue Abhängigkeiten nur mit Begründung
 
 Ablago kommt mit sehr wenig fremdem Code aus – das schützt vor Angriffen über die Lieferkette und hält Wartung und Image klein. Eine **neue Laufzeit-Abhängigkeit** (npm-Paket unter `dependencies` oder Alpine-Paket per `apk add` im `Dockerfile`) kommt deshalb nur mit Begründung im Pull Request:

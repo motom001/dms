@@ -24,6 +24,8 @@ Every issue carries GitHub's **status** (the field at the top of the issue, #211
 
 So every pull request is opened **as a draft first**, with `Closes #…` in its description.
 
+Through the API (for tools and agents): `gh api -X PATCH repos/<owner>/<repo>/issues/<n> -f status="Todo"`. The names come from `gh api repos/<owner>/<repo>/planning-statuses` (Draft, Backlog, Todo, In progress, In review). Read the status with `gh api repos/<owner>/<repo>/issues/<n> --jq .status`.
+
 ## New dependencies only with a reason
 
 Ablago gets by with very little third-party code – this protects against supply-chain attacks and keeps maintenance and the image small. A **new runtime dependency** (an npm package under `dependencies`, or an Alpine package via `apk add` in the `Dockerfile`) is therefore only accepted with a reason given in the pull request:
