@@ -24,7 +24,7 @@
 # Neue Begriffe kommen mit dem Release hierher (Qualitätskontrolle).
 # Die Personas: docs/handbuch/entwickler/docs/personas.md
 
-stand: '2026-11-24'
+stand: '2026-12-16'
 
 begriffe:
 
@@ -895,6 +895,14 @@ begriffe:
     begegnet: admin
     verwandt: [Paket, Expertenmodus, Was mitkommt]
     code: Katalog, OFFIZIELLER_KATALOG
+  - begriff: Plakette
+    bereich: werkbank
+    beschreibung: Eine Angabe, die der Paketkatalog jeden Tag selbst an ein Paket schreibt – wer es pflegt (Ablago-Projekt, Community oder verwaist), ob es zur neuesten Ablago-Version passt und ob seine Tests grün sind. Auf der Paketseite in der Zeile „Prüfung“; keine Bewertung durch Menschen, und Ablago meldet dafür nichts.
+    einsteiger: erklaeren
+    begegnet: admin
+    nicht_verwenden: [Badge, Siegel, Bewertung]
+    verwandt: [Paket, Paketkatalog]
+    code: plaketten (pflege, passt, tests)
   - begriff: Was mitkommt
     bereich: werkbank
     beschreibung: Alles, was ein Paket mitbringt – Mappentypen, Ansichten, mitgelieferte Mappen, Beispiele, Wortlisten, Automatisierungen, Automatisierungsvorlagen, Aktionen im Menü „Mappe“, Einstellungen, Rechte und Netz – in derselben Reihenfolge wie im Katalog. Steht auf der Paketseite und in der Vorschau; beim Update ist Neues als „neu in dieser Version“ markiert. Dazu die Kurzanleitung „So nutzt du es“, die Ablago einmal direkt nach der Installation zeigt.
@@ -1076,6 +1084,36 @@ begriffe:
     beschreibung: Sperre nach Fehlversuchen, gesperrte IP-Adressen, Vorgaben zur Zwei-Faktor-Anmeldung und zu Passkeys und die Anmeldung über einen Anbieter.
     einsteiger: erklaeren
     begegnet: admin
+  - begriff: Schutzart
+    bereich: werkbank
+    beschreibung: Wie streng Ablago beim Anmelden fragt, für alle Konten zugleich – „Nur mit Passwort“, „Mit E-Mail-Adresse und Passwort“ oder „Passwort abgeschaltet“. Auf dem Bildschirm steht die Frage „Wie meldest du dich an?“ (Einrichtung) bzw. Mein Konto → Konto → Anmeldung; das Wort selbst steht in Handbuch und Protokoll.
+    einsteiger: erklaeren
+    begegnet: admin
+    andere_sagen: [Anmeldeart, Sicherheitsstufe]
+    verwandt: [Kennworthinweis, Passkey, Zwei-Faktor-Anmeldung]
+    code: schutzart (voll, passwort, ohne)
+  - begriff: Kennworthinweis
+    bereich: werkbank
+    beschreibung: Ein freiwilliger Satz, der an das eigene Passwort erinnert. Er erscheint erst nach einem falschen Passwort und nur in der Schutzart „Nur mit Passwort“; einen Hinweis, der das Passwort enthält, nimmt Ablago nicht an.
+    einsteiger: alltag
+    begegnet: alle
+    nicht_verwenden: [Passworthinweis, Eselsbrücke (in der Oberfläche)]
+    andere_sagen: [Passworthinweis, Merkhilfe]
+    verwandt: [Schutzart]
+    code: kennworthinweis
+  - begriff: Windows Hello
+    bereich: werkbank
+    beschreibung: Die Anmeldung von Windows mit Gesicht, Fingerabdruck oder PIN. Ablago nennt sie neben Face ID und Fingerabdruck, wo ein Passkey bestätigt wird – ein eigenes Anmeldeverfahren in Ablago ist sie nicht.
+    einsteiger: alltag
+    begegnet: alle
+    verwandt: [Passkey]
+  - begriff: Zugriffsstufe
+    bereich: betrieb
+    beschreibung: Am PC (Ablago als Programm unter Windows), wer Ablago öffnen darf – „Nur mein Windows-Benutzer“ (über das Ablago-Symbol, ohne Passwort), „Alle Benutzer dieses PCs“ oder „Offen im Netzwerk“ (beide mit Passwort). Einstellen unter Werkbank → Betrieb → Zugriff auf diesem PC; ändern darf sie nur, wer alles verwaltet.
+    einsteiger: erklaeren
+    begegnet: admin
+    verwandt: [Schutzart]
+    code: pc.stufe (1, 2, 3)
   - begriff: Zwei-Faktor-Anmeldung
     bereich: werkbank
     beschreibung: Ein zusätzlicher Code aus einer App bei der Anmeldung.

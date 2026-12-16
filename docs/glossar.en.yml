@@ -376,6 +376,9 @@ begriffe:
   Paketkatalog:
     begriff: Package catalogue
     beschreibung: The list of packages a DMS can install (a file katalog.json on the internet). Ablago only queries the official catalogue at the push of a button ("Fetch catalogue", with installed packages "Look for new versions"). Further catalogues are entered in expert mode under "Further sources".
+  Plakette:
+    begriff: Badge
+    beschreibung: A note the package catalogue writes on a package by itself every day – who maintains it (Ablago project, community or orphaned), whether it fits the newest Ablago version and whether its tests are green. On the package page in the row "Checks"; no rating by people, and Ablago reports nothing for it.
   Was mitkommt:
     begriff: What comes with it
     beschreibung: Everything a package brings – folder types, views, included folders, examples, word lists, automations, automation templates, actions in the "Folder" menu, settings, permissions and network – in the same order as in the catalogue. Shown on the package page and in the preview; on an update, new things are marked "new in this version". Plus the quick guide "How to use it", which Ablago shows once right after the installation.
@@ -454,6 +457,18 @@ begriffe:
   Anmeldeschutz:
     begriff: Sign-in protection
     beschreibung: Lock after failed attempts, blocked IP addresses, requirements for two-factor sign-in and for passkeys, and sign-in via a provider.
+  Schutzart:
+    begriff: Sign-in protection
+    beschreibung: How strictly Ablago asks when signing in, for all accounts at once – "Password only", "E-mail address and password" or "Password switched off". On screen it is the question "How do you sign in?" (setup) or My account → Account → Sign-in; the word itself is used in the manual and the log.
+  Kennworthinweis:
+    begriff: Password hint
+    beschreibung: An optional sentence that reminds you of your own password. It only appears after a wrong password and only with "Password only"; Ablago does not accept a hint that contains the password.
+  Windows Hello:
+    begriff: Windows Hello
+    beschreibung: The Windows sign-in with face, fingerprint or PIN. Ablago names it next to Face ID and fingerprint where a passkey is confirmed – it is not a sign-in method of its own in Ablago.
+  Zugriffsstufe:
+    begriff: Access level
+    beschreibung: On the PC (Ablago as a program on Windows), who may open Ablago – "Only my Windows user" (via the Ablago icon, without a password), "All users of this PC" or "Open on the network" (both with a password). Set under Workbench → Operations → Access on this PC; only someone who administers everything may change it.
   Zwei-Faktor-Anmeldung:
     begriff: Two-factor sign-in
     beschreibung: An additional code from an app when signing in.
