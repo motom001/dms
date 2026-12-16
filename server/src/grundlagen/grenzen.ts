@@ -246,6 +246,9 @@ export const SICHERUNGSKOPF_MAX = 64 * KB;
 export const PLATZ_RESERVE = 50 * MB;
 /** Reserve fürs System (#745, Grundlage der Halde je Prozess); Halde je weiterem Prozess mindestens (in MB). */
 export const SPEICHER_RESERVE = GB;
+
+/** Höchstgröße von angaben.json in der Sicherungshülle (#1721) beim Einspielen – die echte hat wenige KB. */
+export const SICHERUNG_ANGABEN_MAX = MB;
 export const HALDE_MIN_MB = GB / MB;
 /**
  * Ab so viel Arbeitsspeicher (Grenze des Containers, sonst des Rechners) nimmt `auto` (ohne `ABLAGO_PROZESSE` die Vorgabe)

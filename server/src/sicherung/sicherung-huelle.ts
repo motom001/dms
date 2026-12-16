@@ -15,7 +15,7 @@ import { readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { oeffneStrom } from '../dateien/dateispeicher';
 import { zipHuelle, liesZipVerzeichnis, ZipFehler, type ZipVerzeichnisEintrag } from '../formate/zip-huelle';
-import { PLATZ_RESERVE } from '../grundlagen/grenzen';
+import { GB, MB, PLATZ_RESERVE, SICHERUNG_ANGABEN_MAX } from '../grundlagen/grenzen';
 import type { Abrufbar } from '../http/teilabruf';
 import { t } from '../sprache/sprache';
 import { gebietsschema } from '../../../shared/src/sprache';
@@ -26,8 +26,7 @@ import { ENDUNG, type Metadaten } from './sicherung-hilfen';
 import type { Ort } from './sicherungsformat';
 
 const ANGABEN = 'angaben.json';
-/** Höchstgröße von angaben.json beim Einspielen – die echte hat wenige KB. */
-const ANGABEN_MAX = 1024 * 1024;
+const ANGABEN_MAX = SICHERUNG_ANGABEN_MAX;
 
 /** Platz zum Wiederherstellen (#1721): die Sicherung selbst und was das Einspielen auf dem Zielgerät dazu braucht. */
 export interface Platzbedarf {
@@ -51,10 +50,10 @@ function angabenAus(m: Metadaten): Angaben {
 
 /** Bytes lesbar: „350 MB“, „1,2 GB“ in der Sprache der Installation. */
 function lesbareGroesse(b: number): string {
-  const gb = b / 1024 ** 3;
+  const gb = b / GB;
   const zahl = (n: number, stellen: number) =>
     zahlformat(gebietsschema(), { minimumFractionDigits: stellen, maximumFractionDigits: stellen }).format(n);
-  return gb >= 1 ? `${zahl(gb, 1)} GB` : `${zahl(Math.max(1, Math.round(b / 1024 ** 2)), 0)} MB`;
+  return gb >= 1 ? `${zahl(gb, 1)} GB` : `${zahl(Math.max(1, Math.round(b / MB)), 0)} MB`;
 }
 
 const art = (a: Metadaten['art']) =>
