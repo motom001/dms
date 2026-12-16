@@ -165,6 +165,8 @@ export class AufgabenVertretung implements VertretungTeil {
       vonId: a.empfaengerId,
       anId: ziel,
       aufgabentext: historienAufgabentext(a),
+      // Kein Benutzer hat gehandelt: Die Historie nennt die Vertretung statt „unbekannt“.
+      system: t('meldungen.dienst.system-vertretung'),
     });
     protokoll
       .modul('ablage')

@@ -310,6 +310,21 @@ describe('Erkennung: Vorschläge beim Zuordnen (#336)', () => {
     assert.equal(e2.eindeutig, sw.id);
   });
 
+  it('merkt sich frühere Post des Absenders auch, wenn sie beim Übernehmen aufgelöst wird (#2013)', async () => {
+    const { d, A, anna, strom, sw, post } = await aufbau();
+    const p1 = await post(BRIEF, 'Erster Brief');
+    assert.equal((await d.erkennung.fuerBenutzer(p1.id, await d.rechtepruefung.zugriff(A))).eindeutig, sw.id);
+    const r = await d.post.ordneZu(p1.id, { ziel: strom.id, aufloesen: true }, anna.id);
+    assert.equal(r.aufgeloest, true);
+    const p2 = await post(BRIEF, 'Zweiter Brief');
+    const e2 = await d.erkennung.fuerBenutzer(p2.id, await d.rechtepruefung.zugriff(A));
+    const z = e2.ziele.find((x) => x.mappeId === strom.id)!;
+    assert.ok(
+      z.gruende.some((g) => g.startsWith('frühere Post dieses Absenders')),
+      z.gruende.join('; '),
+    );
+  });
+
   it('unbekannter Absender: Vorschlag „neue Organisation“ mit Werten aus dem Briefkopf', async () => {
     const { d, A, organisation, post } = await aufbau();
     const p = await post(
@@ -387,6 +402,24 @@ describe('Erkennung: Ablage in PostgreSQL (#336, #337)', { skip: !process.env.TE
       await repo.loescheMappe(p1.id);
       assert.equal(await repo.erkennungLies(p1.id), undefined);
       assert.deepEqual(await repo.erkennungenMitAbsender(abs, 10), [p2.id]);
+      // #2013: Wohin Post des Absenders ging – bleibt, wenn die Post wegfällt, geht mit Absender oder Zielmappe.
+      const absM = await repo.legeMappeAn(abs, typ.id, {}, [], null);
+      const z1 = await repo.legeMappeAn('00000000-0000-4000-8000-0000000000e1', typ.id, {}, [], null);
+      const z2 = await repo.legeMappeAn('00000000-0000-4000-8000-0000000000e2', typ.id, {}, [], null);
+      await repo.merkeAbsenderZiel(absM.id, p1.id, z1.id);
+      await repo.merkeAbsenderZiel(absM.id, p1.id, z1.id);
+      await repo.merkeAbsenderZiel(absM.id, p2.id, z1.id);
+      await repo.merkeAbsenderZiel(absM.id, p2.id, z2.id);
+      await repo.merkeAbsenderZiel(absM.id, p2.id, '00000000-0000-4000-8000-0000000000ef');
+      assert.deepEqual(await repo.absenderZiele(absM.id, 10), [
+        { post: p2.id, ziele: [z1.id, z2.id] },
+        { post: p1.id, ziele: [z1.id] },
+      ]);
+      assert.equal((await repo.absenderZiele(absM.id, 1)).length, 1);
+      await repo.loescheMappe(z1.id);
+      assert.deepEqual(await repo.absenderZiele(absM.id, 10), [{ post: p2.id, ziele: [z2.id] }]);
+      await repo.loescheMappe(absM.id);
+      assert.deepEqual(await repo.absenderZiele(absM.id, 10), []);
       // #337: Aufgabe der Art „zugeordnet“ (Migration 047).
       const a = await repo.legeAufgabeAn({
         id: '00000000-0000-4000-8000-0000000000d1',
