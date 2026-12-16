@@ -1654,5 +1654,5 @@
   "zusammenfuehren.leer": "empty",
   "zusammenfuehren.feld": "Field",
   "zusammenfuehren.felder-gleich": "All fields match.",
-  "zusammenfuehren.kommt-mit": "Comes along: {dokumente} documents, {notizen} notes, {aufgaben} open tasks, {verweise} references from other folders and post."
+  "zusammenfuehren.kommt-mit": "Comes along: documents {dokumente} · notes {notizen} · open tasks {aufgaben} · references from other folders and post {verweise}."
 }

@@ -1654,5 +1654,5 @@
   "zusammenfuehren.leer": "leer",
   "zusammenfuehren.feld": "Feld",
   "zusammenfuehren.felder-gleich": "Alle Felder stimmen überein.",
-  "zusammenfuehren.kommt-mit": "Kommt mit: {dokumente} Dokumente, {notizen} Notizen, {aufgaben} offene Aufgaben, {verweise} Verweise anderer Mappen und Post."
+  "zusammenfuehren.kommt-mit": "Kommt mit: Dokumente {dokumente} · Notizen {notizen} · offene Aufgaben {aufgaben} · Verweise anderer Mappen und Post {verweise}."
 }
