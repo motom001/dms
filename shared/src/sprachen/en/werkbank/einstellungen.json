@@ -229,7 +229,6 @@
   "datenbank.lang-ab": "Long from",
   "datenbank.tage-standard-30": "days, default 30",
   "datenbank.aufbewahren": "Keep",
-  "datenbank.einstellungen": "Settings",
   "datenbank.auslastung-des-servers": "Server load",
   "datenbank.noch-keine-messwerte": "No measurements yet.",
   "datenbank.der-server-war-zeitweise": "The server was busy at times: requests had to wait up to {zahl} before it could process them.",

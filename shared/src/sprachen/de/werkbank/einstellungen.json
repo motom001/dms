@@ -229,7 +229,6 @@
   "datenbank.lang-ab": "Lang ab",
   "datenbank.tage-standard-30": "Tage, Standard 30",
   "datenbank.aufbewahren": "Aufbewahren",
-  "datenbank.einstellungen": "Einstellungen",
   "datenbank.auslastung-des-servers": "Auslastung des Servers",
   "datenbank.noch-keine-messwerte": "Noch keine Messwerte.",
   "datenbank.der-server-war-zeitweise": "Der Server war zeitweise beschäftigt: Anfragen mussten bis zu {zahl} warten, bevor er sie bearbeiten konnte.",
