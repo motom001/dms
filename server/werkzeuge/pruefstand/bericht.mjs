@@ -104,14 +104,73 @@ function feldartTabelle(laeufe) {
   ];
 }
 
-/** Wie oft der Weg „ki“ je Dokument geantwortet hat (ok, leer, fehler, aus, gesperrt). */
-function kiStaende(ergebnisse) {
+/** Wie oft ein Weg eines Pakets („ki“, „aehnlichkeit“) je Dokument geantwortet hat (ok, leer, fehler, aus, gesperrt). */
+function kiStaende(ergebnisse, weg = 'ki') {
   const n = {};
-  for (const e of ergebnisse) for (const w of e.wegeStand ?? []) if (w.weg === 'ki') n[w.stand] = (n[w.stand] ?? 0) + 1;
+  for (const e of ergebnisse) for (const w of e.wegeStand ?? []) if (w.weg === weg) n[w.stand] = (n[w.stand] ?? 0) + 1;
   return Object.entries(n)
     .sort((a, b) => b[1] - a[1])
     .map(([k, v]) => `${k} ${v}`)
     .join(' · ');
+}
+
+/** Der Lauf ohne Lernen zu einem Lernlauf: „lernen“ → „messen“, „lernen-ki“ → „messen-ki“. */
+const ohneLernen = (name) => name.replace(/^lernen/, 'messen');
+
+/**
+ * Lernen gegen Messen (#2013): Lernlauf und Lauf ohne Lernen über dieselben Dokumente – insgesamt und beim zweiten Brief
+ * eines bekannten Absenders. Hier zeigt sich, ob Ablago aus den Zuordnungen lernt.
+ */
+function lernAbschnitt(laeufe) {
+  const je = new Map(laeufe);
+  const paare = laeufe.filter(([n, l]) => l.lernen && n !== ohneLernen(n) && je.has(ohneLernen(n)));
+  if (!paare.length) return [];
+  const zeilen = [];
+  for (const [n, l] of paare) {
+    const m = je.get(ohneLernen(n));
+    const ids = new Set(l.ergebnisse.map((e) => e.id).filter((id) => m.ergebnisse.some((x) => x.id === id)));
+    const a = auswerten(m.ergebnisse.filter((e) => ids.has(e.id)));
+    const b = auswerten(l.ergebnisse.filter((e) => ids.has(e.id)));
+    const zeile = (titel, x, y) => {
+      const d = x?.von && y?.von ? anteil(y) - anteil(x) : null;
+      zeilen.push([`${n} gegen ${ohneLernen(n)}`, titel, zelle(x), zelle(y), d === null ? '–' : `${d >= 0 ? '+' : ''}${d.toFixed(1)}`]);
+    };
+    zeile('Mappentyp Platz 1', a.gesamt.typ1, b.gesamt.typ1);
+    zeile('Mappentyp Platz 1, Absender bekannt', a.nach.absender.bekannt?.typ1, b.nach.absender.bekannt?.typ1);
+    zeile('Zielmappe Platz 1', a.gesamt.ziel1, b.gesamt.ziel1);
+    zeile(
+      'Weg „Absender“ geliefert',
+      { ja: a.wege.absender?.geliefert ?? 0, von: ids.size },
+      { ja: b.wege.absender?.geliefert ?? 0, von: ids.size },
+    );
+  }
+  return [
+    '',
+    '## Lernen gegen Messen',
+    '',
+    ...tabelle(['Läufe', 'Kennzahl', 'ohne Lernen', 'mit Lernen', 'Punkte'], zeilen),
+    '',
+    'Im Lernlauf legt das Werkzeug jede Post nach dem Messen in die richtige Mappe, wie es ein Mensch beim Übernehmen täte (die Post wird dabei aufgelöst). „Absender bekannt“: Vom selben Absender kam schon Post.',
+  ];
+}
+
+/** Ähnlichkeit (Paket „KI lokal – Ähnlichkeit“): je Lauf, wie oft der Weg geantwortet hat – oder dass er fehlt. */
+function aehnlichAbschnitt(laeufe) {
+  const mit = laeufe.filter(
+    ([, l]) => (l.zusatz ?? []).includes('ki_aehnlich') || l.ergebnisse.some((e) => e.wegeStand?.some((w) => w.weg === 'aehnlichkeit')),
+  );
+  if (!mit.length) return [];
+  return [
+    '',
+    '## Ähnlichkeit',
+    '',
+    ...tabelle(
+      ['', ...mit.map(([n]) => n)],
+      [['„Wohin gehört das?“ geantwortet', ...mit.map(([, l]) => kiStaende(l.ergebnisse, 'aehnlichkeit') || 'nicht installiert')]],
+    ),
+    '',
+    '„leer“: Das Paket hat geantwortet, aber keinen Typ gefunden. „nicht installiert“: Der Weg kam in keinem Dokument vor.',
+  ];
 }
 
 /** KI-Dienst (Lauf mit --ki): Modell, Einstellungen, Verbrauch und geschätzte Kosten – nie der Schlüssel. */
@@ -216,6 +275,8 @@ export function markdown(bericht, vergleich) {
       ]),
     ),
   );
+  z.push(...lernAbschnitt(laeufe));
+  z.push(...aehnlichAbschnitt(laeufe));
   z.push(...kiAbschnitt(laeufe));
   z.push('', ...feldartTabelle(laeufe));
   z.push('', '## Vergleich zum letzten Bericht', '');

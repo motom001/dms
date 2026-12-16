@@ -272,6 +272,8 @@ export const OHNE_FOLGEN = new Set<string>([
   'erkennungLies',
   'erkennungSchreibe',
   'erkennungenMitAbsender',
+  'merkeAbsenderZiel',
+  'absenderZiele',
   'vektorSetze',
   'vektorLoesche',
   'vektorenLoeschePaket',

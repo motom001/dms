@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { hatEchteEmail } from '../../shared/src/schutzart';
 import { PASSWORT_MINDESTLAENGE } from '../../shared/src/model';
 import { anmeldefehlerCode } from '../../shared/src/anmeldefehler';
 import { ABGEMELDET } from './api/anfrage';
@@ -128,7 +129,9 @@ export function KontoProvider({ children }: { children: ReactNode }) {
     ohneBenutzer.current = true;
     ANGEMELDET = false;
     geheZu('/', true);
-  }, []);
+    // Die Kacheln der Anmeldeseite (#1963) kennt erst der Status ohne Anmeldung; sonst stünde dort das volle Formular.
+    void laden();
+  }, [laden]);
 
   // Außerhalb der angemeldeten Ablage dieselbe Leiste wie in App.tsx (#933): Ausfall, neue Version, wieder erreichbar.
   // Immer an derselben Stelle vor dem Inhalt, damit sie beim Wechsel zwischen den Bildschirmen stehen bleibt.
@@ -689,7 +692,7 @@ function PasswortSetzen({ schluessel, fertig }: { schluessel: string; fertig: ()
             ? t('anmeldung.passwort.willkommen.name', { name: info.name })
             : t('anmeldung.passwort.willkommen')
       }
-      unter={t('anmeldung.passwort.zugang', { email: info.email })}>
+      unter={hatEchteEmail(info.email) ? t('anmeldung.passwort.zugang', { email: info.email }) : undefined}>
       <form className="stapel" onSubmit={f.absenden}>
         <input type="email" value={info.email} autoComplete="username" readOnly hidden />
         <Feld beschriftung={t('anmeldung.passwort')} hinweis={t('anmeldung.passwort.mindestens', { anzahl: PASSWORT_MINDESTLAENGE })}>

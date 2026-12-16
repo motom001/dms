@@ -23,7 +23,9 @@ wöchentlich laufen und legt die Berichte ab. Die Tests hier nutzen einen winzig
      den ersten drei;
    - „Aus Dokument ausfüllen“ (`POST /api/typen/:id/vorschlaege`): je erwartetem Feld richtig, falsch oder fehlt.
 5. Danach entstehen die Mappen, die dieses Dokument zuerst nennt. Im **Lernlauf** (`--lernen`) ordnet das Werkzeug die
-   Post außerdem der richtigen Mappe zu – wie ein Mensch, der den Vorschlag korrigiert.
+   Post außerdem der richtigen Mappe zu – wie ein Mensch, der den Vorschlag korrigiert, und wie „Übernehmen“ in der
+   Oberfläche: Die Post wird dabei aufgelöst (#2013). Der Bericht stellt dann im Abschnitt „Lernen gegen Messen“ den
+   Lernlauf dem Lauf ohne Lernen gegenüber, auch beim zweiten Brief eines bekannten Absenders.
 
 Gezählt wird nur Messbares: Absender nur, wenn es eine Mappe für ihn gibt; Zielmappe nur, wenn die Mappe vor dem
 Dokument schon da war; Mappentyp nur, wenn der Typ installiert ist.
