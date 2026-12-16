@@ -12,6 +12,8 @@ Die Seite hat **eine Speicherleiste** ganz unten: **Grenzen und Warnungen speich
 
 **Wer darf das?** Wer den *Systemzustand* verwalten darf, darf auch diese Seite ändern. Du kannst das Recht auf *Grenzen und Warnungen* auch einzeln vergeben (siehe [Wer darf Ablago verwalten?](verwalten.md)).
 
+![Werkbank → Grenzen und Warnungen](bilder/werkbank-grenzen.png)
+
 ## Schwellen für den Speicherplatz { #schwellen }
 
 Beide stellst du in **GB frei** oder **% frei** ein; Prozent beziehen sich auf die Größe des jeweiligen Datenträgers. Sie gelten für jeden Ordner einzeln.

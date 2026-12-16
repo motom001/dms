@@ -2480,11 +2480,17 @@ async function main() {
   await s.getByRole('heading', { name: w('Installiert'), exact: true }).waitFor();
   await s.locator('#version').evaluate((e) => e.scrollIntoView({ block: 'start' }));
   await bild(s, 'werkbank-technik');
-  // #408: Systemzustand unter Wartung und Fehlersuche – Schwellen oben, Ordner darunter.
+  // #408: Systemzustand unter Wartung und Fehlersuche – seit #1603 oben die Auslastung, darunter die Ordner mit den
+  // Schwellen als Wert; eingestellt werden sie unter Grenzen und Warnungen.
   await geheZu(s, '/werkbank/systemzustand');
-  await s.getByRole('heading', { name: w('Schwellen für den Speicherplatz') }).waitFor();
+  await s.locator('#schwellen-stand').waitFor();
   await bild(s, 'werkbank-speicherplatz');
-  // #409: Auslastung zwischen Schwellen und Ordnern (Kurven erst nach zwei Minuten).
+  // #1603: Grenzen und Warnungen – Schwellen, lange Datenbankzugriffe, Preise und Budget der KI.
+  await geheZu(s, '/werkbank/grenzen');
+  await s.getByRole('heading', { name: w('Schwellen für den Speicherplatz') }).waitFor();
+  await bild(s, 'werkbank-grenzen');
+  await geheZu(s, '/werkbank/systemzustand');
+  // #409: Auslastung oben im Systemzustand (Kurven erst nach zwei Minuten).
   await s.locator('#auslastung').scrollIntoViewIfNeeded();
   await s
     .getByRole('heading', { name: w(/^Auslastung\b/) })

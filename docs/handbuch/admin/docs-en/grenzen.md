@@ -12,6 +12,8 @@ The page has **one save bar** at the very bottom: **Save Limits and warnings** s
 
 **Who may do this?** Whoever may administer *System health* may also change this page. You can also grant the right to *Limits and warnings* on its own (see [Who may administer Ablago?](verwalten.md)).
 
+![Workbench → Limits and warnings](bilder/werkbank-grenzen.png)
+
 ## Thresholds for storage space { #schwellen }
 
 You set both in **GB free** or **% free**; percentages refer to the size of the respective disk. They apply to every folder individually.
