@@ -14,6 +14,9 @@ import { copyFile, mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { BREITE, HOEHE, starte } from './hilfe.mjs';
+
+/** Text wörtlich in einem regulären Ausdruck. */
+const woertlich = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 import { filme } from './filme.mjs';
 
 const BASIS = process.env.ABLAGO_URL ?? 'http://localhost:3000';
@@ -74,7 +77,7 @@ for (const v of videos) {
     sitzung: v.id === 'einrichten' ? null : SITZUNG,
     schritte: v.de.schritte,
   });
-  Object.assign(h, { basis: BASIS, breite: BREITE, hoehe: HOEHE, passwort: PASSWORT, postText: new RegExp(`${POST_NAME}|${new Date().toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'Europe/Berlin' }).replace(/\./g, '\\.')}`), rundgaengeGesehen: () => rundgaengeGesehen(h.ctx) });
+  Object.assign(h, { basis: BASIS, breite: BREITE, hoehe: HOEHE, passwort: PASSWORT, postText: new RegExp(`${woertlich(POST_NAME)}|${woertlich(new Date().toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'Europe/Berlin' }))}`), rundgaengeGesehen: () => rundgaengeGesehen(h.ctx) });
   const beginn = Date.now();
   const vorher = fehler;
   try {
