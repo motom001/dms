@@ -419,9 +419,13 @@ export const paketeApi = {
       `/api/werkbank/pakete/${encodeURIComponent(id)}/verlauf${q ? `?${q}` : ''}`,
     );
   },
-  /** Ausprobieren (#1004): Datei (Base64) mit den noch nicht gespeicherten Einstellungen; nichts wird gespeichert. */
-  paketAusprobieren: (id: string, e: { name: string; typ: string; daten: string; werte: Record<string, unknown> | null }) =>
-    anfrage<ProbeAntwort>('POST', `/api/werkbank/pakete/${encodeURIComponent(id)}/ausprobieren`, e),
+  /** Ausprobieren (#1004): Datei (Base64) oder vorhandenes Dokument (#1313) mit den noch nicht gespeicherten Einstellungen; nichts wird gespeichert. */
+  paketAusprobieren: (
+    id: string,
+    e:
+      | { name: string; typ: string; daten: string; werte: Record<string, unknown> | null }
+      | { dokument: string; werte: Record<string, unknown> | null },
+  ) => anfrage<ProbeAntwort>('POST', `/api/werkbank/pakete/${encodeURIComponent(id)}/ausprobieren`, e),
   /** Auslastung des Pakets (#1003): je Tag der letzten 30 Tage, letzter Aufruf. */
   paketAuslastung: (id: string) => anfrage<Auslastung>('GET', `/api/werkbank/pakete/${encodeURIComponent(id)}/auslastung`),
   /** Anzeigen des Pakets (#996) und sein Statusbereich – nur lesen. */
