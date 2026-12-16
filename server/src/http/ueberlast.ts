@@ -44,7 +44,10 @@ const SITZUNG_COOKIE = /(?:^|;\s*)dms_sitzung=([^;]*)/;
  * WebDAV: Programme melden sich dort erst nach einer Absage an.
  */
 const OHNE_ANMELDUNG_MAX_MS = 60_000;
-/** Plätze für das Prüfen unbekannter Angaben schon beim Eingang (#1870): 2 % der Grenze, mindestens 2. */
+/**
+ * Plätze für das Prüfen unbekannter Angaben schon beim Eingang (#1870): 2 % der Grenze, mindestens 2. Je IP-Bereich
+ * höchstens einer (#1873), damit eine Adresse mit vielen gefälschten Angaben nicht alle Plätze für sich hält.
+ */
 const pruefPlaetze = (max: number) => Math.max(2, Math.ceil(max * 0.02));
 
 /** Prüft unbekannte Angaben beim Eingang (Sitzung, API-Schlüssel); merkt gültige in `bekannteAnmeldungen`. */
@@ -149,6 +152,8 @@ export class Ueberlastschutz {
   pruefer: AnmeldungsPruefer | null = null;
   /** Gerade laufende Prüfungen beim Eingang. */
   pruefend = 0;
+  /** IP-Bereiche mit einer laufenden Prüfung beim Eingang (#1873): je Bereich höchstens eine. */
+  private pruefendeBereiche = new Set<string>();
   /** Abgewiesen, weil ein IP-Bereich seinen Anteil ausgeschöpft hatte (#1205). */
   abgewiesenJeBereich = 0;
   private jeBereich = new Map<string, { ohne: number; mit: number }>();
@@ -287,18 +292,28 @@ export class Ueberlastschutz {
       if (!zaehlt(req.url)) return;
       const angaben = anmeldungsangaben(req.headers);
       let angemeldet = mitAnmeldung(req.headers);
+      // req.ip folgt der Einstellung ABLAGO_TRUST_PROXY – wie bei der Anmeldesperre.
+      const bereich = ueberlastBereich(req.ip);
       // #1870: Unbekannte Angaben (Neustart, anderer Prozess, lange nicht da) gleich prüfen – über wenige eigene Plätze,
       // damit gefälschte Angaben die Datenbank nicht beliebig oft fragen lassen. Sind sie belegt: wie ohne Anmeldung.
-      if (!angemeldet && (angaben.sitzung || angaben.authorization) && this.pruefer && this.pruefend < pruefPlaetze(this.max)) {
+      // #1873: je IP-Bereich höchstens ein Platz, damit die übrigen für andere Bereiche frei bleiben.
+      if (
+        !angemeldet &&
+        (angaben.sitzung || angaben.authorization) &&
+        this.pruefer &&
+        this.pruefend < pruefPlaetze(this.max) &&
+        !this.pruefendeBereiche.has(bereich)
+      ) {
         this.pruefend++;
+        this.pruefendeBereiche.add(bereich);
         try {
           angemeldet = !!(await this.pruefer(angaben).catch(leise('Überlastschutz: Prüfung beim Eingang')));
         } finally {
           this.pruefend--;
+          this.pruefendeBereiche.delete(bereich);
         }
       }
-      // req.ip folgt der Einstellung ABLAGO_TRUST_PROXY – wie bei der Anmeldesperre.
-      const frei = this.eintreten({ bereich: ueberlastBereich(req.ip), angemeldet, privat: istPrivat(req.ip) });
+      const frei = this.eintreten({ bereich, angemeldet, privat: istPrivat(req.ip) });
       if (!frei) {
         abgewiesene.add(req);
         return reply

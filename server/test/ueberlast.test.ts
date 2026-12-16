@@ -462,10 +462,10 @@ describe('Überlastschutz: Zeitgrenze ohne Anmeldungsangaben (#1870)', () => {
       assert.ok(mitAnmeldung({ cookie: 'dms_sitzung=echt-1870' }) || geprueft.includes('echt-1870'));
       const falsch = await app.inject({ method: 'GET', url: '/api/schnell', headers: { cookie: 'dms_sitzung=falsch-1870' } });
       assert.equal(falsch.statusCode, 503);
-      // Alle Prüfplätze belegt (2 bei 100): weitere werden nicht geprüft.
+      // Alle Prüfplätze belegt (2 bei 100, je IP-Bereich einer): weitere werden nicht geprüft.
       halten = true;
-      const haengend = [1, 2].map((i) =>
-        app.inject({ method: 'GET', url: '/api/schnell', headers: { cookie: `dms_sitzung=haengt-${i}` } }),
+      const haengend = ['203.0.113.7', '198.51.100.7'].map((ip, i) =>
+        app.inject({ method: 'GET', url: '/api/schnell', remoteAddress: ip, headers: { cookie: `dms_sitzung=haengt-${i}` } }),
       );
       for (let i = 0; i < 50 && schutz.pruefend < 2; i++) await new Promise((r) => setTimeout(r, 5));
       assert.equal(schutz.pruefend, 2);
@@ -478,6 +478,50 @@ describe('Überlastschutz: Zeitgrenze ohne Anmeldungsangaben (#1870)', () => {
       await Promise.all(haengend);
       assert.equal(schutz.pruefend, 0);
       for (const f of frei) f();
+    } finally {
+      schutz.leeren();
+      await app.close();
+    }
+  });
+
+  it('je IP-Bereich läuft höchstens eine Prüfung beim Eingang; weitere zählen wie ohne Anmeldung (#1873)', async () => {
+    const schutz = new Ueberlastschutz(1000);
+    const geprueft: string[] = [];
+    const wartend: Array<() => void> = [];
+    schutz.pruefer = async (a) => {
+      geprueft.push(a.sitzung ?? '');
+      await new Promise<void>((r) => wartend.push(r));
+      return true;
+    };
+    const app = Fastify();
+    schutz.haengeEin(app);
+    app.get('/api/schnell', async () => ({ ok: true }));
+    const anfrage = (ip: string, sitzung: string) =>
+      app.inject({ method: 'GET', url: '/api/schnell', remoteAddress: ip, headers: { cookie: `dms_sitzung=${sitzung}` } });
+    try {
+      const erste = anfrage('203.0.113.10', 'bereich-a-1-1873');
+      for (let i = 0; i < 50 && schutz.pruefend < 1; i++) await new Promise((r) => setTimeout(r, 5));
+      assert.equal(schutz.pruefend, 1);
+      // Gleicher Bereich (/24): nicht geprüft, kommt aber wie ohne Anmeldung hinein.
+      const zweite = await anfrage('203.0.113.11', 'bereich-a-2-1873');
+      assert.equal(zweite.statusCode, 200);
+      assert.deepEqual(geprueft, ['bereich-a-1-1873'], 'zweite Anfrage aus demselben Bereich nicht geprüft');
+      assert.equal(schutz.stand().ohneAnmeldung, 0, 'nach der Antwort wieder frei');
+      // Anderer Bereich: bekommt seinen eigenen Prüfplatz (20 bei 1000).
+      const andere = anfrage('198.51.100.10', 'bereich-b-1873');
+      for (let i = 0; i < 50 && schutz.pruefend < 2; i++) await new Promise((r) => setTimeout(r, 5));
+      assert.equal(schutz.pruefend, 2);
+      assert.deepEqual(geprueft, ['bereich-a-1-1873', 'bereich-b-1873']);
+      for (const w of wartend.splice(0)) w();
+      assert.equal((await erste).statusCode, 200);
+      assert.equal((await andere).statusCode, 200);
+      assert.equal(schutz.pruefend, 0);
+      // Ist die Prüfung fertig, darf derselbe Bereich wieder prüfen.
+      const danach = anfrage('203.0.113.12', 'bereich-a-3-1873');
+      for (let i = 0; i < 50 && schutz.pruefend < 1; i++) await new Promise((r) => setTimeout(r, 5));
+      assert.equal(geprueft.at(-1), 'bereich-a-3-1873');
+      for (const w of wartend.splice(0)) w();
+      await danach;
     } finally {
       schutz.leeren();
       await app.close();

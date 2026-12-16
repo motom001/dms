@@ -354,19 +354,22 @@ export function findeAngaben(roh: string, opt: { keineDaten?: ReadonlySet<string
   const NUMMERN =
     /\b((?:Kunden|Vertrags|Rechnungs?|Versicherungs|Mitglieds|Policen|Konto|Bestell|Auftrags|Z[äa]hler|Steuer|Akten|Versicherten|Patienten|Beitrags|Mandats|Referenz|Buchungs|Belegs?|Objekt|Mieter|Darlehens|Vorgangs|Schadens?|Lieferschein)[- ]?(?:nummer|nr\.?)|Kd\.?[- ]?Nr\.?|Rg\.?[- ]?Nr\.?|Re\.?[- ]?Nr\.?|Kassenzeichen|Aktenzeichen|Az\.|Unser Zeichen|Ihr Zeichen)\s*[:.]?\s*([A-Z0-9][A-Z0-9\-/.]*(?: [0-9][0-9\-/.]*){0,3})/gi;
   const spalten: RegExpExecArray[] = [];
-  for (const m of text.matchAll(NUMMERN)) {
+  // Verlesene Ziffern auf Knicken (#1898) als Ziffern; was so gelesen ist, gilt nur als „wahrscheinlich“.
+  const glatt = nummernGeglaettet(text);
+  for (const m of glatt.matchAll(NUMMERN)) {
     const w = m[2].replace(/[.\-/]+$/, '').trim();
     if (!/\d/.test(w) || w.length < 3 || w.length > 40) {
       spalten.push(m as RegExpExecArray);
       continue;
     }
     const label = beschriftung(m[1]);
+    const verlesen = glatt !== text && text.slice(m.index!, m.index! + m[0].length) !== m[0];
     if (!doppelt(a.nummern, `${label}\u0000${w}`, true))
-      a.nummern.push({ label, wert: w, sicherheit: 'hoch', fundstelle: ausschnitt(text, m.index!, m[0].length) });
+      a.nummern.push({ label, wert: w, sicherheit: verlesen ? 'mittel' : 'hoch', fundstelle: ausschnitt(text, m.index!, m[0].length) });
   }
   // Tabellenkopf (#1895): „Rechnungsnummer   Rechnungsdatum“ und die Nummer in der Zeile darunter, in derselben Spalte.
   for (const m of spalten) {
-    const n = nummerDarunter(text, m.index!);
+    const n = nummerDarunter(glatt, m.index!);
     const label = beschriftung(m[1]);
     if (n && !doppelt(a.nummern, `${label}\u0000${n.wert}`, true))
       a.nummern.push({ label, wert: n.wert, sicherheit: 'mittel', fundstelle: ausschnitt(text, n.i, n.wert.length) });
@@ -474,18 +477,37 @@ const VERLESEN_RE = /(?<![\p{L}\p{N}])([0-9oODlIiZz]{1,2})\.\s?([0-9oODlIiZzeBsS
  * („Datum:“, „Rechnung vom“), mit mindestens einem verlesenen Zeichen und mindestens 5 echten Ziffern, und nur, wenn
  * daraus ein gültiges Datum zwischen 1990 und 2099 wird. Ersetzt wird nur, was sich eindeutig einer Ziffer zuordnen lässt.
  */
-export function verleseneDaten(text: string): Array<{ wert: string; i: number; laenge: number }> {
+export function verleseneDaten(text: string, ueberall = false): Array<{ wert: string; i: number; laenge: number }> {
   const erg: Array<{ wert: string; i: number; laenge: number }> = [];
   for (const m of text.matchAll(VERLESEN_RE)) {
     const roh = m[1] + m[2] + m[3];
     if (/^\d+$/.test(roh) || roh.replace(/\D/g, '').length < 5) continue;
-    if (!DATUM_DES_SCHREIBENS.test(text.slice(Math.max(0, m.index - 40), m.index))) continue;
+    // `ueberall`: Die Bezeichnung eines Felds prüft der Aufrufer („Fällig am 3l.0e.2026“, datumNeben).
+    if (!ueberall && !DATUM_DES_SCHREIBENS.test(text.slice(Math.max(0, m.index - 40), m.index))) continue;
     const ziffern = (x: string) => Number(x.replace(/./g, (c) => VERLESEN[c] ?? c));
     const [t, mo, j] = [ziffern(m[1]), ziffern(m[2]), ziffern(m[3])];
     const iso = j >= 1990 && j <= 2099 ? datumIso(t, mo, j) : null;
     if (iso) erg.push({ wert: iso, i: m.index, laenge: m[0].length });
   }
   return erg;
+}
+
+/** Zeichen, die die Texterkennung in einer Nummer statt einer Ziffer liest (#1898) – nur die eindeutigen. */
+const NUMMER_VERLESEN: Record<string, string> = { O: '0', o: '0', I: '1', l: '1' };
+/** Ein Wort nur aus Ziffern und diesen Zeichen, mindestens 5 Zeichen lang (eine Hälfte einer Nummer auf einem Knick). */
+const NUMMER_VERLESEN_RE = /(?<![\p{L}\p{N}])[0-9OoIl]{5,40}(?![\p{L}\p{N}])/gu;
+
+/**
+ * Nummern auf Knicken (#1898): „12345678O9“ steht für 1234567809. Ersetzt in Wörtern aus Ziffern mit höchstens zwei
+ * verlesenen Zeichen und mindestens vier echten Ziffern die Zeichen durch Ziffern. Die Länge bleibt gleich, damit die
+ * Stellen im Text stimmen; was sich geändert hat, zeigt der Vergleich mit dem Original.
+ */
+export function nummernGeglaettet(text: string): string {
+  return text.replace(NUMMER_VERLESEN_RE, (w) => {
+    const ziffern = w.replace(/\D/g, '').length;
+    const falsch = w.length - ziffern;
+    return falsch && falsch <= 2 && ziffern >= 4 ? w.replace(/[OoIl]/g, (c) => NUMMER_VERLESEN[c]) : w;
+  });
 }
 
 /**

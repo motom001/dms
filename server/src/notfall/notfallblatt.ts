@@ -165,6 +165,7 @@ export function notfallblattPlan(d: Notfalldaten): NotfallblattPlan {
       kontakte: d.kontakte ?? [],
       leer: d.kontakte?.length ? null : t('werkbank.notfallblatt.fragen.leer'),
       seite2: t('werkbank.notfallblatt.fragen.seite2'),
+      seite2Leer: t('werkbank.notfallblatt.fragen.seite2-leer'),
     },
     hilfe: {
       titel: t('werkbank.notfallblatt.passiert'),

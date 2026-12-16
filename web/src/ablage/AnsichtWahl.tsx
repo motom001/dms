@@ -9,6 +9,7 @@ import {
   umschalten,
 } from '../../../shared/src/ansichtwahl';
 import type { Sicht } from '../../../shared/src/sichten';
+import { useAblageSichten } from './ablage-sichten';
 import { useDaten } from '../daten';
 import { Link } from '../ort';
 import { AnsichtSymbol, Symbol } from '../Symbol';
@@ -127,7 +128,8 @@ export function AnsichtWahl({
     return () => removeEventListener('keydown', esc);
   }, [offen]);
 
-  const a = ansichtAbschnitte(d.sichten, { angeheftet, ausgeblendet, zuletzt, suche, ohne });
+  const sichten = useAblageSichten(aktiv);
+  const a = ansichtAbschnitte(sichten, { angeheftet, ausgeblendet, zuletzt, suche, ohne });
   const anIds = new Set(Array.isArray(angeheftet) ? (angeheftet as string[]) : []);
   const wegIds = new Set(Array.isArray(ausgeblendet) ? (ausgeblendet as string[]) : []);
   const anheften = (id: string) => d.setzeEinstellung(EINSTELLUNG_ANGEHEFTET, umschalten(angeheftet, id));
@@ -174,7 +176,7 @@ export function AnsichtWahl({
                 <p className="leise klein">{t('ablage.ansichtwahl.ausgeblendete-ansichten-fehlen-nur')}</p>
                 <FeldGruppe beschriftung={t('ablage.ansichtwahl.sichtbare-ansichten')} beschriftungVerbergen className="aw-verwaltung">
                   <ul className="aw-liste">
-                    {d.sichten
+                    {sichten
                       .filter(
                         (s) =>
                           !suche ||
@@ -299,11 +301,12 @@ export function AnsichtWahl({
 /** Am Rechner: kleines Suchfeld über der Ansichten-Liste; mit Begriff eine flache Trefferliste statt des Baums. */
 export function AnsichtFilter({ aktiv, baum }: { aktiv?: string; baum: ReactNode }) {
   const d = useDaten();
+  const sichten = useAblageSichten(aktiv);
   const [suche, setSuche] = useState('');
-  const a = suche.trim() ? ansichtAbschnitte(d.sichten, { suche }) : null;
+  const a = suche.trim() ? ansichtAbschnitte(sichten, { suche }) : null;
   return (
     <>
-      {d.sichten.length > 12 && (
+      {sichten.length > 12 && (
         <Suchfeld
           className="aw-filter"
           wert={suche}

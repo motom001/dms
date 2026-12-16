@@ -92,6 +92,17 @@ describe('Startseite (#334)', () => {
     assert.equal((await start()).erstePost, false, 'nach dem ersten eigenen Dokument');
   });
 
+  it('das eigene Konto aus der Einrichtung zählt nicht als geöffnet (#2001)', async () => {
+    const d = new Dienst(speicherRepo(), speicherDateien(), { einstellungen: speicherEinstellungen() });
+    const konten = new Konten(speicherKontoRepo(), null, 'http://nas', d.systemtypen.benutzerspiegel());
+    d.verbindeKonten(konten.papierkorbHaken());
+    // Wie beim Start: Der Haken hängt schon, bevor die Einrichtung das erste Konto anlegt.
+    d.kern.beiEigenerAenderung = (benutzerId, mappeId) => konten.merkeGeoeffnet({ id: benutzerId }, mappeId);
+    const { benutzer: lena } = await konten.einrichten({ email: 'lena@example.org', name: 'Lena', passwort: 'ein-langes-passwort' });
+    assert.ok((await d.mappen.holeMappe(lena.id)).mappe, 'die Benutzer-Mappe gibt es');
+    assert.deepEqual((await konten.einstellungen(lena)).zuletzt_geoeffnet ?? [], []);
+  });
+
   it('über einen API-Schlüssel wird nichts gemerkt', async () => {
     const { d, admin, anna, rufe } = await aufbau();
     const typ = await d.mappentypen.legeTypAn({ name: 'Vertrag', titelVorlage: '{nr}', felder: [{ key: 'nr', label: 'Nr', typ: 'text' }] });
