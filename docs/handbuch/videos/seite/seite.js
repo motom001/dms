@@ -298,9 +298,8 @@
         '&seite=' +
         encodeURIComponent(url);
       $('melden-mail').href =
-        'mailto:' +
-        L.mail +
-        '?subject=' +
+        // Fest im Code: Wohin Hinweise gehen, wenn jemand nicht über GitHub melden will.
+        'mailto:videoissues@ablago.app?subject=' +
         encodeURIComponent(titel) +
         '&body=' +
         encodeURIComponent(L.mailtext.replace('{titel}', v.titel).replace('{zeit}', stelle).replace('{url}', url));

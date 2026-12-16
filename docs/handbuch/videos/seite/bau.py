@@ -12,8 +12,6 @@ landen als seite/zeiten.json neben der Seite, für den nächsten Lauf.
 """
 import json, os, shutil, sys, html
 HIER = os.path.dirname(os.path.abspath(__file__))
-# Wohin Hinweise auf Fehler in einem Video gehen, wenn jemand nicht über GitHub melden will.
-MELDE_MAIL = 'videoissues@ablago.app'
 WURZEL = sys.argv[1] if len(sys.argv) > 1 else 'ausgabe'
 ZIEL = os.path.join(WURZEL, 'seite')
 VERSION = (sys.argv[2] if len(sys.argv) > 2 else '').lstrip('v')
@@ -86,7 +84,6 @@ def seite(sp):
     links = ''.join(f'<li><a href="{u}">{e(l)}</a></li>' for u, l in t['links'])
     texte = {k: t[k] for k in ('alle','ein','mehr','keins','abspielen','weiter','laden','zurueck','schritte','seit','neu_in','neu_bereich','neu','title','home','melden','melden_issue','melden_mail','betreff','mailtext')}
     texte['version'] = VERSION
-    texte['mail'] = MELDE_MAIL
     return f'''<!doctype html>
 <html lang="{t['lang']}">
 <head>
