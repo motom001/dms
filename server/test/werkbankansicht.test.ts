@@ -90,7 +90,7 @@ describe('Werkbank-Ansicht: Regeln', () => {
     assert.equal(BEREICHE.filter((x) => inVorlage('alles', x.pfad)).length, BEREICHE.length);
     // Anzahl der Einträge in der Leiste samt Übersicht – so im Handbuch und im Rauchtest. Seit #1570 ohne „Suche und
     // Volltext“ (steht unter Pakete → Von Ablago mitgeliefert).
-    assert.deepEqual(STUFEN.map(anzahlInVorlage), [10, 29, 34, 36, 38]);
+    assert.deepEqual(STUFEN.map(anzahlInVorlage), [10, 28, 33, 35, 37]);
     assert.deepEqual(BEREICHE.find((x) => x.pfad === 'stempel')?.in, ['haushalt', 'selbstaendig', 'organisation']);
   });
 
@@ -303,6 +303,10 @@ describe('Werkbank: mittlere Spalte für Sammlungen zum Anlegen und Bearbeiten (
     assert.equal(werkbankUmleitung('stempel', undefined, '?offen=kopie'), '/werkbank/stempel/kopie');
     assert.equal(werkbankUmleitung('stempel', undefined, '?offen=a%20b'), '/werkbank/stempel/a%20b');
     assert.equal(werkbankUmleitung('stempel', 'kopie'), null, '/werkbank/stempel/:id gilt direkt');
+    // #1603: „Daten sichern → Einstellungen“ aufgelöst – die Aufbewahrung im Papierkorb, der eigene Export unter Benutzer.
+    assert.equal(werkbankUmleitung('daten'), '/werkbank/papierkorb#aufbewahrung');
+    assert.equal(abschnittUmleitung('daten', 'papierkorb'), '/werkbank/papierkorb#aufbewahrung');
+    assert.equal(abschnittUmleitung('daten', 'benutzer-duerfen'), '/werkbank/benutzer#benutzer-duerfen');
     assert.equal(werkbankUmleitung('stempel'), null);
     assert.equal(werkbankUmleitung('stempel', undefined, '?x=1'), null);
   });
@@ -367,7 +371,7 @@ describe('Werkbank: mittlere Spalte für Sammlungen zum Anlegen und Bearbeiten (
     assert.deepEqual(je('benutzer'), ['benutzer', 'verschluesselung', 'aufbewahrung', 'stempel']);
     assert.deepEqual(je('datenschutz'), ['auskuenfte', 'loeschkonzept', 'loeschprotokoll']);
     assert.deepEqual(je('post'), ['postfaecher', 'eingangsordner', 'webdav', 'texterkennung', 'woerter']);
-    assert.deepEqual(je('sichern'), ['sicherung', 'vollexport', 'papierkorb', 'daten']);
+    assert.deepEqual(je('sichern'), ['sicherung', 'vollexport', 'papierkorb']);
     assert.deepEqual(je('einstellungen'), [
       'betrieb',
       'region',
@@ -406,7 +410,6 @@ describe('Werkbank: mittlere Spalte für Sammlungen zum Anlegen und Bearbeiten (
         'beispielablage',
         'benutzer',
         'betrieb',
-        'daten',
         'eingangsordner',
         'fehlermeldungen',
         'organisation',

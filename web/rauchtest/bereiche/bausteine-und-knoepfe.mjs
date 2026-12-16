@@ -250,7 +250,6 @@ rauchtest(
       'sicherung',
       'vollexport',
       'papierkorb',
-      'daten',
       'betrieb',
       'region',
       'sprachen',

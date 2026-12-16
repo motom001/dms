@@ -118,7 +118,8 @@ export function useWerkbankZustaende2(bereich: string, darf: (pfad: string) => b
 export function useWerkbankZustaende3(bereich: string) {
   const anmeldeschutz = useAnmeldeschutz(bereich === 'anmeldeschutz');
   const region = useRegion(bereich === 'region');
-  const daten = useDatenEinstellungen(bereich === 'daten');
+  // Papierkorb und eigener Export (#1603): rechts im Papierkorb bzw. unter Benutzer, solange nichts gewählt ist.
+  const daten = useDatenEinstellungen(bereich === 'papierkorb' || bereich === 'benutzer');
   const nutzung = useNutzung(bereich === 'organisation');
   const organisation = useOrganisation(bereich === 'organisation');
   const sprachen = useSprachen(bereich === 'sprachen');
@@ -146,7 +147,10 @@ export function useWiederLaden(bereich: string, z: WerkbankZustaende) {
       protokoll: protokoll.neu,
       betrieb: betrieb.laden,
       verschluesselung: tresor.laden,
-      papierkorb: papierkorb.laden,
+      papierkorb: async () => {
+        await papierkorb.laden();
+        await daten.laden();
+      },
       aufgaben: aufgaben.laden,
       texterkennung: ocr.laden,
       woerter: woerter.laden,
@@ -171,7 +175,6 @@ export function useWiederLaden(bereich: string, z: WerkbankZustaende) {
       tipps: tipps.laden,
       auskuenfte: datenschutz.laden,
       loeschkonzept: datenschutz.laden,
-      daten: daten.laden,
     };
     void offen[bereich]?.();
   });

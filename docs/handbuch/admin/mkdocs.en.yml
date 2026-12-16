@@ -123,7 +123,6 @@ nav:
           - Restoring: wiederherstellen.md
           - Exporting data: export.md
           - Bin: papierkorb.md
-          - Back up data → Settings: daten-einstellungen.md
       - Settings:
           - Notifications and tasks: aufgaben.md
           - Region: region.md

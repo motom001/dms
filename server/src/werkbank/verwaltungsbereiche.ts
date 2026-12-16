@@ -133,13 +133,12 @@ const REGELN: Regel[] = [
   R('*', '/api/werkbank/erkennung/korrekturen', 'texterkennung', 'pakete'),
   R('*', '/api/werkbank/fragen', 'texterkennung', 'pakete'),
 
-  // Papierkorb und Export (#1196, #1197): dauerhafte Einstellungen unter Einstellungen – vor den Regeln der Seiten,
-  // von denen sie dorthin umgezogen sind.
-  R('GET', '/api/werkbank/daten', 'daten'),
-  R('PUT', '/api/werkbank/export/persoenlich', 'daten'),
-  R('PUT', '/api/werkbank/papierkorb/einstellungen', 'daten'),
-  // Aufbewahrung abgeschlossener Aufträge an Leistungen (#1569).
-  R('*', '/api/werkbank/leistungen/einstellungen', 'daten'),
+  // Papierkorb und eigener Export (#1196, #1197): seit #1603 bei dem, was sie einstellen – die Aufbewahrung im Papierkorb,
+  // „Was Benutzer selbst dürfen“ unter Benutzer. Vor den Regeln für den Vollexport (/api/werkbank/export*).
+  R('GET', '/api/werkbank/daten', 'papierkorb', 'benutzer'),
+  R('PUT', '/api/werkbank/export/persoenlich', 'benutzer'),
+  // Aufbewahrung abgeschlossener Aufträge an Leistungen (#1569): gehört zu den mitgelieferten Anbietern unter Pakete.
+  R('*', '/api/werkbank/leistungen/einstellungen', 'pakete'),
   // Von Ablago mitgeliefert (#1570): unter Pakete. Lesen auch, wer „Text aus PDF und Texterkennung“ verwaltet (die Seite
   // zeigt den Schalter); schalten und wählen nur mit dem Recht auf die Pakete.
   R('GET', '/api/werkbank/leistungen/anbieter', 'pakete', 'texterkennung'),

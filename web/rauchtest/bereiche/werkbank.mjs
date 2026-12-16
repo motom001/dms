@@ -398,7 +398,6 @@ const STUFE_NEU = {
     'webdav',
     'woerter',
     'vollexport',
-    'daten',
     'sprachen',
     'organisation',
     'aufgaben',

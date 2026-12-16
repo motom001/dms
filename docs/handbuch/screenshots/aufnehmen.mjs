@@ -2407,7 +2407,7 @@ async function main() {
     .getByRole('heading', { name: w('Papierkorb') })
     .first()
     .waitFor();
-  // #366: Liste in der Mitte, rechts die gewählte Mappe; die Aufbewahrung steht seit #1197 unter Daten sichern → Einstellungen.
+  // #366: Liste in der Mitte, rechts die gewählte Mappe; ohne Auswahl stünde rechts die Aufbewahrung (#1603).
   if (await s.locator('.spalte.liste a.eintrag, .spalte.liste tbody tr').count()) {
     await s.locator('.spalte.liste a.eintrag, .spalte.liste tbody tr').first().click();
     await s

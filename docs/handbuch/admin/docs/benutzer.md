@@ -40,6 +40,10 @@ Manche Aufgaben haben keinen einzelnen Empfänger: Aufgaben ohne Empfänger, Pos
 - Ablago schreibt den Personen, die den passenden Bereich verwalten (mit „Gesamte Verwaltung“: alles), **höchstens einmal am Tag** (ab 7 Uhr) eine E-Mail, wenn etwas Neues dazugekommen ist. Was ohnehin sofort eine eigene E-Mail schickt – Sicherung fehlgeschlagen oder zu alt, Speicherplatz, Notfallzugang –, kommt darin nicht noch einmal als neu. Ohne eingerichteten [E-Mail-Versand](installation.md#e-mail-und-adresse) entfällt die E-Mail.
 - Wer den Bereich verwaltet, sieht außerhalb des Verwaltungsmodus oben den Hinweis **„Für die Verwaltung liegt etwas an.“** mit dem Knopf **Ablago verwalten**. Der Hinweis nennt nie, was anliegt, und verschwindet, sobald nichts mehr offen ist.
 
+## Was Benutzer selbst dürfen { #benutzer-duerfen }
+
+Unter dem Abschnitt [Aufgaben ohne Empfänger](#aufgaben-ohne-empfanger) (also wieder ohne einen Benutzer auszuwählen) steht **Was Benutzer selbst dürfen**. Der Schalter **Benutzer dürfen ihre eigenen Daten exportieren** schaltet *Meine Daten exportieren* unter **Mein Konto → Konto** für alle Benutzer ein oder aus. Ab Werk ist es aus. Was der eigene Export enthält und was Benutzer sehen, solange er aus ist, steht unter [Meine Daten exportieren](export.md#meine-daten-exportieren). Die Einstellung gilt für alle, auch in einem rein privaten Haushalt.
+
 ## Passwort vergessen
 
 Mit E-Mail-Versand fordern Benutzer den Link selbst an. Ohne E-Mail-Versand erzeugst du ihn beim Benutzer mit **Passwort-Link erzeugen** und gibst ihn weiter. Ein Passwort-Link ist eine Stunde gültig; das bisherige Passwort gilt, bis ein neues gesetzt ist. Zeigt Ablago dir den Passwort-Link an, statt ihn zu verschicken, bestätigst du vorher deine Anmeldung; die Person sieht beim nächsten Anmelden einen Hinweis darauf, und der Eintrag bleibt unter **Mein Konto** → **Sicherheit** stehen.

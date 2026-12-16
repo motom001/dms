@@ -1,7 +1,7 @@
 import { WoerterListe, WoerterRechts } from '../Woerter';
 import { AnmeldeschutzPanel } from '../Anmeldeschutz';
 import { RegionPanel } from '../Region';
-import { DatenEinstellungenPanel } from '../DatenEinstellungen';
+import { PapierkorbAufbewahrung } from '../DatenEinstellungen';
 import { OrganisationPanel } from '../Organisation';
 import { SprachenPanel } from '../Sprachen';
 import { VollexportPanel } from '../Vollexport';
@@ -27,7 +27,7 @@ import { editorSchluessel, type Seiten } from './inhalt';
 
 /* Inhalte der Bereiche, zweiter Teil (#819, Tabelle seit #1281): Einstellungen, Post, Wartung, Sichern, Systemzustand. */
 
-/** E-Mail-Versand, Aufgaben, Anbindung, Region, Daten, Organisation, Sprachen, Anmeldeschutz, Vollexport. */
+/** E-Mail-Versand, Aufgaben, Anbindung, Region, Organisation, Sprachen, Anmeldeschutz, Vollexport. */
 export const einstellungenSeiten = {
   betrieb: ({ z }) => ({ rechts: <BetriebPanel b={z.betrieb} /> }),
   aufgaben: ({ id, z: { aufgaben, aufgabenFilter } }) => ({
@@ -38,7 +38,6 @@ export const einstellungenSeiten = {
     rechts: <AnbindungPanel z={anbindung} nachAenderung={() => void uebersicht.laden()} />,
   }),
   region: ({ z }) => ({ rechts: <RegionPanel z={z.region} /> }),
-  daten: ({ z }) => ({ rechts: <DatenEinstellungenPanel z={z.daten} /> }),
   // Nutzung und Eigene Organisation auf einer Seite (#1170).
   organisation: ({ z: { organisation, nutzung, datenschutzRecht, datenschutz, ansicht } }) => ({
     rechts: (
@@ -95,15 +94,10 @@ export const postUndWartungSeiten = {
   }),
   eingangsordner: ({ z }) => ({ rechts: <EingangsordnerPanel z={z.eingang} /> }),
   webdav: ({ z }) => ({ rechts: <WebdavPanel z={z.webdav} /> }),
-  papierkorb: ({ id, z: { papierkorb } }) => ({
+  // Ohne Auswahl steht rechts die Aufbewahrung (#1603: die Einstellung beim Papierkorb, vorher „Daten sichern → Einstellungen“).
+  papierkorb: ({ id, z: { papierkorb, daten } }) => ({
     liste: <PapierkorbListe z={papierkorb} werkbank offen={id} />,
-    rechts: id ? (
-      <PapierkorbDetail key={id} id={id} werkbank />
-    ) : (
-      <div className="platzhalter">
-        <p>{t('werkbank.werkbank.waehle-links-eine-geloeschte')}</p>
-      </div>
-    ),
+    rechts: id ? <PapierkorbDetail key={id} id={id} werkbank /> : <PapierkorbAufbewahrung z={daten} />,
   }),
 } satisfies Seiten;
 
