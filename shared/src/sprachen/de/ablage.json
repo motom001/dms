@@ -1639,5 +1639,8 @@
   "nachsehen.rueckgaengig": "Rückgängig",
   "nachsehen.ist-rueckgaengig": "Rückgängig gemacht",
   "nachsehen.rueckmeldung": "Danke, notiert.",
-  "nachsehen.passt-bestaetigt": "Passt"
+  "nachsehen.passt-bestaetigt": "Passt",
+  "dokumente.menue.nach-regel": "Nach Regel benennen",
+  "dokumente.menue.nach-regel-titel": "Name aus der Namensregel des Registers: {regel}",
+  "dokumente.nach-regel.gleich": "„{name}“ heißt schon nach der Regel – oder ihr fehlen noch Werte in der Mappe."
 }

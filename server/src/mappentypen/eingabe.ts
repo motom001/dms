@@ -296,6 +296,9 @@ export function bereinigeRegister(e: unknown, felder: Feld[]): Register[] {
     if (art === 'dokumente' && x?.volltext === false) r.volltext = false;
     // Historie (#800): welche Gruppen das Register zeigt – nur bekannte, jede einmal; fehlt = Vorauswahl.
     if (art === 'protokoll' && Array.isArray(x?.zeigt)) r.zeigt = [...new Set(x.zeigt.filter(istHistoriengruppe))];
+    // Namensregel (#1595): nur an Dokumentenregistern; leer = keine (nichts gespeichert).
+    if (art === 'dokumente' && typeof x?.namensregel === 'string' && x.namensregel.trim())
+      r.namensregel = x.namensregel.replace(/\s+/g, ' ').trim().slice(0, VORLAGE_MAX);
     // Versionierung (#194): Standard aus; „nur die letzten N“ ab 2, leer = alle.
     if (art === 'dokumente' && x?.versionierung === true) {
       r.versionierung = true;

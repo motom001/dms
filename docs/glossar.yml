@@ -775,6 +775,14 @@ begriffe:
     begegnet: admin
     verwandt: [Automatisierungsvorlage]
     code: "Platzhalter (Baustein), platzhalterFuer, {feld}"
+  - begriff: Namensregel
+    bereich: werkbank
+    beschreibung: Vorlage an einem Dokumentenregister, nach der neue Dokumente dort heißen – etwa {datum} {von} {betreff}. Platzhalter wie in der Titel-Vorlage, dazu Titel der Mappe, Eingang und bisheriger Dateiname. Gilt beim Hochladen in der Mappe und beim Zuordnen aus der Post; die Endung bleibt, der ursprüngliche Name bleibt gespeichert. Vorhandene Dokumente benennt „Nach Regel benennen“ im Menü des Dokuments.
+    andere_sagen: [Benennungsschema, Dateinamensschema, Namensmuster]
+    einsteiger: erklaeren
+    begegnet: admin
+    verwandt: [Platzhalter, Register]
+    code: namensregel, dokumentnameAus
   - begriff: Nummernkreis
     bereich: werkbank
     beschreibung: Fortlaufende Nummern nach einem Muster wie {jjjj}-R{zaehler:4} (ergibt z. B. 2026-R0001), etwa für Rechnungsnummern.

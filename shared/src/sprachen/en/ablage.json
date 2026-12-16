@@ -1639,5 +1639,8 @@
   "nachsehen.rueckgaengig": "Undo",
   "nachsehen.ist-rueckgaengig": "Undone",
   "nachsehen.rueckmeldung": "Thanks, noted.",
-  "nachsehen.passt-bestaetigt": "Correct"
+  "nachsehen.passt-bestaetigt": "Correct",
+  "dokumente.menue.nach-regel": "Name by rule",
+  "dokumente.menue.nach-regel-titel": "Name from the tab's naming rule: {regel}",
+  "dokumente.nach-regel.gleich": "“{name}” already follows the rule – or the folder still lacks values for it."
 }

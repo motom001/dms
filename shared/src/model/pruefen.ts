@@ -10,7 +10,14 @@ import { type TeilKontext, teilProbleme } from '../teile';
 import { type Pruefergebnis, type Werte, type Betrag, istPasswortWert, istLeer } from './mappe';
 import { t } from '../texte';
 import { zielErlaubt, zieleVon, jedeMappe, gemeinsameFelder } from '../verweisziele';
-import { vorlageFelder, istIndexplatzhalter, pruefeTitelFilter, INDEXPLATZHALTER, type Indexplatzhalter } from './werte';
+import {
+  vorlageFelder,
+  istIndexplatzhalter,
+  pruefeTitelFilter,
+  pruefeDokumentregel,
+  INDEXPLATZHALTER,
+  type Indexplatzhalter,
+} from './werte';
 import { folgtAusProbleme, folgtAusKreis } from '../folgtaus';
 import { ausDatumProbleme } from '../ausdatum';
 import { auswahlReihenfolgeProbleme } from '../auswahlreihenfolge';
@@ -91,6 +98,9 @@ function pruefeRegister(mappentypDaten: MappentypDaten, ctx: TypKontext, p: Prue
         feldAuf.set(k, r.key);
       }
     }
+    // Namensregel (#1595): Platzhalter aus Feldern dieses Typs und den Angaben des Dokuments.
+    if (r.art === 'dokumente' && r.namensregel)
+      for (const x of pruefeDokumentregel(r.namensregel, mappentypDaten.felder)) melde(p, 'register', `${name}: ${x}`);
     if (r.art === 'verknuepfungen') {
       for (const q of r.quellen ?? []) {
         const felder = q.typId === ctx.eigeneId ? mappentypDaten.felder : ctx.felderVon?.(q.typId);

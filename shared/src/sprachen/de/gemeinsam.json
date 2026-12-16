@@ -1675,5 +1675,11 @@
   "pakete.code-karten-ereignis": "code.karten braucht das Ereignis zeitplan.ausgefuehrt in code.ereignisse – so ruft Ablago die Karte auf.",
   "pakete.code-karten-karte": "code.karten[{nr}]: schluessel (a–z, 0–9, _) und name sind Pflicht.",
   "pakete.code-karten-doppelt": "code.karten: Den Schlüssel „{schluessel}“ gibt es doppelt.",
-  "pakete.code-karten-feld": "code.karten „{schluessel}“, Feld {nr}: schluessel, name und typ (text, zahl oder janein) sind Pflicht."
+  "pakete.code-karten-feld": "code.karten „{schluessel}“, Feld {nr}: schluessel, name und typ (text, zahl oder janein) sind Pflicht.",
+  "model.dokumentname.mappe": "Titel der Mappe",
+  "model.dokumentname.eingang": "Eingang des Dokuments",
+  "model.dokumentname.dateiname": "Bisheriger Dateiname",
+  "model.dokumentname.unbekannt": "Die Namensregel nennt einen unbekannten Platzhalter: {key}.",
+  "model.dokumentname.nicht-erlaubt": "{key} kann nicht im Namen eines Dokuments stehen.",
+  "fassungen.register-namensregel": "Namensregel"
 }

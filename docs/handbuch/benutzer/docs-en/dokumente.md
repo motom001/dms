@@ -288,6 +288,8 @@ If **versioning** is switched on for a document tab (whoever administers Ablago 
 - **Archive mode:** while the folder's retention period runs, a document can't be renamed – just as it can't be deleted.
 - Enclosures are renamed as before on their row via **⋯ → Rename** ([Enclosures](#anlagen)); there is no original name there.
 
+**Naming rule:** if the tab has a naming rule (set on the folder type in the Workbench), new documents get their name from it when uploaded and when filed from the post, e.g. `2026-11-03 Example City Utilities Annual statement.pdf`. **⋯ → Name by rule** brings older documents in line. If the folder still lacks the values for the rule, the name stays.
+
 ## Archive number { #archivnummer }
 
 If you keep paper originals, the **archive number** connects the paper with the document in Ablago: the sheet gets a sticker with a barcode and number (e.g. `A-000123`), and the document shows the same number. That way you find the paper from the document – and the document from the paper.

@@ -459,5 +459,11 @@
   "editor.chip.schreibschutz": "nur mit Verwaltungsrecht änderbar",
   "editor.platzhalter-allgemein": "Allgemein",
   "herkunft.chip-paket": "aus {paket}",
-  "herkunft.chip-selbst": "selbst angelegt"
+  "herkunft.chip-selbst": "selbst angelegt",
+  "editor.namensregel": "Namensregel",
+  "editor.namensregel-hinweis": "Neue Dokumente in diesem Register heißen danach – beim Hochladen in der Mappe und beim Zuordnen aus der Post. Die Dateiendung bleibt, der ursprüngliche Name bleibt gespeichert. Leer = der Dateiname bleibt.",
+  "editor.namensregel-beispiel": "z. B. {datum} {von} {betreff}",
+  "editor.namensregel-beispiel-mappe": "Beispielmappe",
+  "editor.namensregel-dokument": "Dieses Dokument",
+  "editor.namensregel-vorschau": "Zum Beispiel: „{name}“"
 }
