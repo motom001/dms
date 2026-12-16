@@ -7,33 +7,31 @@
  */
 import { chromium } from '../../../web/rauchtest/playwright.mjs';
 
-// Fenster und Video in Full HD (1920 × 1080). Die Seite wird auf 125 % vergrößert: Sie ist so breit angelegt wie bei
-// den Bildschirmfotos (1536 Punkte), die Schrift gut lesbar. Playwright nimmt Videos in Fensterpunkten auf, nicht in
-// Gerätepixeln; mit deviceScaleFactor allein wäre das Video nur 1536 × 864 groß und hochgerechnet unscharf.
-export const BREITE = 1920;
-export const HOEHE = 1080;
-const ZOOM = 1.25;
+// Die Seite ist so breit angelegt wie bei den Bildschirmfotos (1536 × 864 Punkte) und wird mit 125 % Skalierung
+// gezeigt: Das Video hat Full HD (1920 × 1080) und gut lesbare Schrift. Die Skalierung kommt als Startoption des
+// Browsers; nur damit nimmt Playwright in Gerätepixeln auf (mit deviceScaleFactor wäre das Video 1536 × 864). CSS-zoom
+// ginge auch, vergrößert aber Höhen in vh mit und schiebt zentrierte Inhalte nach unten.
+export const BREITE = 1536;
+export const HOEHE = 864;
+const SCHAERFE = 1.25;
 const BALKEN = 48;
-// Höhe des Schrittbalkens im Fenster (er wird mit vergrößert).
-const BALKEN_FENSTER = BALKEN * ZOOM;
-// Höchstens so viele Bildpunkte pro Sekunde bewegt sich der Mauszeiger, damit man ihm im Video folgen kann.
-const MAUS_TEMPO = 700;
+// Höchstens so viele Punkte pro Sekunde bewegt sich der Mauszeiger, damit man ihm im Video folgen kann.
+const MAUS_TEMPO = 560;
 const BILDER_PRO_SEKUNDE = 30;
 
 const VORBEREITUNG = `
 (() => {
   const dazu = () => {
     if (document.getElementById('__zeiger')) return;
-    document.documentElement.style.zoom = '${ZOOM}';
     const z = document.createElement('div'); z.id = '__zeiger';
-    z.style.cssText = 'position:fixed;z-index:2147483647;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:rgba(240,120,30,.35);border:2px solid rgba(220,90,10,.9);pointer-events:none;transition:transform .12s;left:-50px;top:-50px;zoom:${1 / ZOOM}';
+    z.style.cssText = 'position:fixed;z-index:2147483647;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:rgba(240,120,30,.35);border:2px solid rgba(220,90,10,.9);pointer-events:none;transition:transform .12s;left:-50px;top:-50px';
     document.documentElement.appendChild(z);
     addEventListener('mousemove', (e) => { z.style.left = e.clientX + 'px'; z.style.top = e.clientY + 'px'; }, true);
     addEventListener('mousedown', () => (z.style.transform = 'scale(.6)'), true);
     addEventListener('mouseup', () => (z.style.transform = 'scale(1)'), true);
     // Beim Scrollen erscheint neben dem Zeiger ein Mausrad mit Pfeil in Scrollrichtung.
     const r = document.createElement('div'); r.id = '__rad';
-    r.style.cssText = 'position:fixed;z-index:2147483647;width:34px;height:52px;margin:16px 0 0 16px;pointer-events:none;opacity:0;transition:opacity .2s;left:-80px;top:-80px;zoom:${1 / ZOOM}';
+    r.style.cssText = 'position:fixed;z-index:2147483647;width:34px;height:52px;margin:16px 0 0 16px;pointer-events:none;opacity:0;transition:opacity .2s;left:-80px;top:-80px';
     r.innerHTML = '<svg viewBox="0 0 26 40" width="34" height="52"><rect x="2" y="2" width="22" height="36" rx="11" fill="rgba(255,255,255,.92)" stroke="rgb(220,90,10)" stroke-width="2.5"/><line x1="13" y1="8" x2="13" y2="15" stroke="rgb(220,90,10)" stroke-width="3" stroke-linecap="round"/><path id="__pfeil" d="M7 22 L13 31 L19 22" fill="none" stroke="rgb(31,58,92)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
     document.documentElement.appendChild(r);
     addEventListener('mousemove', (e) => { r.style.left = e.clientX + 'px'; r.style.top = e.clientY + 'px'; }, true);
@@ -66,15 +64,17 @@ const VORBEREITUNG = `
  * `schritte` sind die Texte der Schritte aus videos.json (Deutsch), Nummer = Stelle + 1.
  */
 export async function starte({ aufnahme = null, sitzung = null, schritte = [] } = {}) {
-  const browser = await chromium.launch({ args: ['--lang=de-DE'] });
+  const browser = await chromium.launch({
+    args: ['--lang=de-DE', `--force-device-scale-factor=${SCHAERFE}`, `--window-size=${BREITE},${HOEHE}`],
+  });
   const ctx = await browser.newContext({
-    viewport: { width: BREITE, height: HOEHE },
-    deviceScaleFactor: 1,
+    // Fenstergröße und Skalierung kommen aus den Startoptionen.
+    viewport: null,
     locale: 'de-DE',
     timezoneId: 'Europe/Berlin',
     colorScheme: 'light',
     acceptDownloads: true,
-    ...(aufnahme ? { recordVideo: { dir: aufnahme, size: { width: BREITE, height: HOEHE } } } : {}),
+    ...(aufnahme ? { recordVideo: { dir: aufnahme, size: { width: BREITE * SCHAERFE, height: HOEHE * SCHAERFE } } } : {}),
     ...(sitzung ? { storageState: sitzung } : {}),
   });
   await ctx.addInitScript(VORBEREITUNG);
@@ -130,14 +130,14 @@ export async function starte({ aufnahme = null, sitzung = null, schritte = [] } 
       throw new Error(`Element nicht zu sehen: ${ort}`);
     };
     const b0 = await box();
-    if (b0.y < BALKEN_FENSTER + 12 || b0.y + b0.height > HOEHE - 20) await sanftZu(ort);
+    if (b0.y < BALKEN + 12 || b0.y + b0.height > HOEHE - 20) await sanftZu(ort);
     const b = await box();
     await zeige(b.x + b.width / 2, b.y + b.height / 2);
     await pause(350);
   }
   /** Langsam scrollen, um dy Punkte der Seite, in Schritten von 25 Pixeln. */
   async function sanft(dy) {
-    const n = Math.max(1, Math.round((Math.abs(dy) * ZOOM) / 25));
+    const n = Math.max(1, Math.round(Math.abs(dy) / 25));
     for (let i = 0; i < n; i++) {
       await s.mouse.wheel(0, Math.sign(dy) * 25);
       await pause(28);
