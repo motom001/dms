@@ -11,8 +11,13 @@ import { describe, it } from 'node:test';
 const WURZEL = new URL('../../', import.meta.url);
 const lies = (datei: string) => readFileSync(new URL(datei, WURZEL), 'utf8');
 
-/** Bildschirmfotos der Oberfläche aus dem Handbuch-Workflow, die es noch nicht auf Englisch gibt. */
-const NUR_DEUTSCH = ['bilder/readme.png', 'bilder/readme-dunkel.png'];
+/** Bildschirmfotos und Videovorschauen der Oberfläche, die es noch nicht auf Englisch gibt. */
+const NUR_DEUTSCH = [
+  'bilder/readme.png',
+  'bilder/readme-dunkel.png',
+  // Bewegte Vorschau des Videos „Neue Post ablegen“ von cdn.ablago.app: aufgenommen mit der deutschen Oberfläche.
+  'videos/neue-post-ablegen.gif',
+];
 /** Abzeichen: Dienste, die das Bild selbst erzeugen (die Beschriftung steht in der Adresse). */
 const ABZEICHEN = [
   /^https:\/\/img\.shields\.io\//,

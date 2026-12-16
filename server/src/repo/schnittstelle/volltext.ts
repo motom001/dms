@@ -14,6 +14,13 @@ export interface RepoVolltext {
   erkennungSchreibe(mappeId: string, ergebnis: unknown, absenderId: string | null): Promise<void>;
   /** Post mit diesem eindeutig erkannten Absender, neueste zuerst. */
   erkennungenMitAbsender(absenderId: string, max: number): Promise<string[]>;
+  /**
+   * Post dieses Absenders ging an diese Mappe (#2013) – bleibt, auch wenn die Post danach aufgelöst wird. Gibt es Absender
+   * oder Zielmappe nicht (mehr), passiert nichts.
+   */
+  merkeAbsenderZiel(absenderId: string, postId: string, zielId: string): Promise<void>;
+  /** Wohin die Post dieses Absenders ging (#2013): je Post die Zielmappen, neueste Post zuerst, höchstens `max` Post. */
+  absenderZiele(absenderId: string, max: number): Promise<Array<{ post: string; ziele: string[] }>>;
 
   /* ---------- Unscharfe Suche (#356) ---------- */
   /** Ähnliche Wörter aus dem Wörterverzeichnis je Begriff (gefaltet), beste zuerst; ohne pg_trgm leer. */

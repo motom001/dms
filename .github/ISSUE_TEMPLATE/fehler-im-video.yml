@@ -1,0 +1,48 @@
+# Fehler in einem Erklärvideo melden: Die Videoseite (cdn.ablago.app, docs/handbuch/videos/seite) öffnet dieses
+# Formular mit vorausgefülltem Video, Stelle und Seite – GitHub füllt Felder über ihre id in der Adresse vor
+# (…/issues/new?template=fehler-im-video.yml&video=…&stelle=…&seite=…). Ids deshalb nie umbenennen.
+name: Fehler im Video · Mistake in a video
+description: In einem Erklärvideo stimmt etwas nicht? Sag uns, wo. · Something is wrong in an explainer video? Tell us where.
+title: "Fehler im Video: "
+labels: ["bug", "documentation"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Danke, dass du uns Bescheid sagst! Video, Stelle und Seite sind schon eingetragen, wenn du von der Videoseite kommst. Die Videos werden mit jeder neuen Version neu aufgenommen; dein Hinweis hilft, das Skript dahinter zu verbessern.
+
+        > **Dieser Beitrag ist öffentlich sichtbar.** Trage **keine eigenen Adressen, Domains oder Namen** ein und keine Bildschirmfotos mit echten Unterlagen.
+
+        ---
+
+        **English:** Thanks for letting us know! Video, position and page are already filled in if you came from the video page. The videos are re-recorded with every new version; your note helps to improve the script behind them.
+
+        > **This post is publicly visible.** Do **not enter your own addresses, domains or names**, and no screenshots of real documents.
+  - type: input
+    id: video
+    attributes:
+      label: Video
+      description: Titel des Videos · Title of the video
+    validations:
+      required: true
+  - type: input
+    id: stelle
+    attributes:
+      label: Stelle im Video · Position in the video
+      description: Optional, z. B. 0:42 · Optional, e.g. 0:42
+    validations:
+      required: false
+  - type: textarea
+    id: beschreibung
+    attributes:
+      label: Was stimmt nicht? · What is wrong?
+      description: Was zeigt oder sagt das Video, und was wäre richtig? · What does the video show or say, and what would be right?
+    validations:
+      required: true
+  - type: input
+    id: seite
+    attributes:
+      label: Seite · Page
+      description: Optional – schon eingetragen, wenn du von der Videoseite kommst. · Optional – already filled in if you came from the video page.
+    validations:
+      required: false

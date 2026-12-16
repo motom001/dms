@@ -95,6 +95,10 @@ export interface Ergebnis {
   text?: { zeichen: number };
   fuellTyp?: string;
   fehler?: string[];
+  /** Erstes Dokument dieses Absenders im Lauf. */
+  absenderErstes?: boolean;
+  /** Je Weg, wie er geantwortet hat (ok, leer, fehler …). */
+  wegeStand?: Array<{ weg: string; stand: string; paket?: string }>;
 }
 interface SatzDokument {
   id: string;
