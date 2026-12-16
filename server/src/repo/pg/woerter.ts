@@ -14,6 +14,12 @@ export function pgWoerter(k: PgKontext) {
       const woerter = o.woerter.filter((w) => /^[\p{L}\p{N}]{2,40}$/u.test(w)).slice(0, 12);
       if (!woerter.length) return { dokumente: [], mappen: [] };
       const lesen = o.lesen ? sql`AND ${lesefilterSql(sql, o.lesen)}` : sql``;
+      // Bereich (#1553): nur diese Mappen bzw. nur dieses Dokument.
+      const nurMappen = o.nurMappen ? o.nurMappen.filter(istUuid) : null;
+      if (nurMappen && !nurMappen.length) return { dokumente: [], mappen: [] };
+      const inMappen = nurMappen ? sql`AND mappen.id = ANY(${nurMappen}::uuid[])` : sql``;
+      if (o.nurDokument && !istUuid(o.nurDokument)) return { dokumente: [], mappen: [] };
+      const imDokument = o.nurDokument ? sql`AND d.id = ${o.nurDokument}` : sql``;
       // Ein Wort genügt (ODER); Füllwörter entfernt die deutsche Konfiguration. Erst die besten Dokumente, dann
       // nur für sie die Ausschnitte (ts_headline ist teuer).
       const q = woerter.join(' | ');
@@ -28,7 +34,7 @@ export function pgWoerter(k: PgKontext) {
         WITH beste AS (
           SELECT d.id, d.mappe_id, d.name, ts_rank_cd(${SUCHINDEX}, x.q) AS rang
           FROM dokumente d JOIN mappen ON mappen.id = d.mappe_id AND mappen.haushalt_id = ${haushaltId} CROSS JOIN LATERAL (SELECT ${anfrage} AS q) x
-          WHERE d.haushalt_id = ${haushaltId} AND ${SUCHINDEX} @@ x.q ${lesen}
+          WHERE d.haushalt_id = ${haushaltId} AND ${SUCHINDEX} @@ x.q ${lesen} ${inMappen} ${imDokument}
           ORDER BY rang DESC, d.id LIMIT ${o.dokumente})
         SELECT b.id, b.mappe_id, b.name, b.rang, dms_ausschnitt(d.sprache, d.weitere_sprachen, d.volltext, ${anfrage},
           'MaxFragments=3, MaxWords=40, MinWords=15, ShortWord=2, StartSel="", StopSel="", FragmentDelimiter=" … "') AS text
@@ -41,7 +47,7 @@ export function pgWoerter(k: PgKontext) {
         SELECT * FROM (
           SELECT ${sql.unsafe(MAPPEN_SPALTEN.map((x) => `mappen.${x}`).join(', '))}, (SELECT count(*) FROM unnest(${muster}::text[]) w
             WHERE mappen.titel ILIKE w OR EXISTS (SELECT 1 FROM jsonb_each_text(mappen.werte) e WHERE e.value ILIKE w AND e.value NOT LIKE 'dms1$%')) AS punkte
-          FROM mappen WHERE haushalt_id = ${haushaltId} ${lesen}) x
+          FROM mappen WHERE haushalt_id = ${haushaltId} ${lesen} ${inMappen}) x
         WHERE punkte > 0 ORDER BY punkte DESC, geaendert DESC, id LIMIT ${o.mappen}`;
       return {
         dokumente: dokumente.map((z) => ({

@@ -10,9 +10,15 @@ import type { ExternMessung } from './extern';
 export interface FragenGrenzen {
   ausschnitte: number;
   zeichen: number;
+  /** Fragt man nach einem einzelnen Dokument (#1553): so viele Ausschnitte desselben Dokuments höchstens. */
+  dokument: number;
 }
-export const FRAGEN_STANDARD: FragenGrenzen = { ausschnitte: 8, zeichen: 6000 };
-export const FRAGEN_BEREICH = { ausschnitte: { min: 1, max: 20 }, zeichen: { min: 500, max: 30000 } } as const;
+export const FRAGEN_STANDARD: FragenGrenzen = { ausschnitte: 8, zeichen: 6000, dokument: 12 };
+export const FRAGEN_BEREICH = {
+  ausschnitte: { min: 1, max: 20 },
+  zeichen: { min: 500, max: 30000 },
+  dokument: { min: 1, max: 30 },
+} as const;
 /** Ein Ausschnitt ist höchstens so lang (Zeichen), auch wenn die Höchstmenge mehr erlaubt. */
 export const AUSSCHNITT_MAX = 1500;
 /** Frage und jeder Eintrag im Verlauf höchstens so lang; höchstens so viele Einträge Verlauf. */
@@ -27,6 +33,8 @@ export function pruefeGrenzen(e: unknown): { grenzen: FragenGrenzen; fehler: Rec
   const x = (e && typeof e === 'object' ? e : {}) as Record<string, unknown>;
   const fehler: Record<string, string> = {};
   const zahl = (k: keyof FragenGrenzen) => {
+    // Neu seit #1553: Fehlt die Grenze je Dokument (gespeichert vor ihr, ältere Oberfläche), gilt die Vorgabe.
+    if (k === 'dokument' && (x[k] === undefined || x[k] === null || x[k] === '')) return FRAGEN_STANDARD[k];
     const n = Number(x[k]);
     const b = FRAGEN_BEREICH[k];
     if (!Number.isInteger(n) || n < b.min || n > b.max) {
@@ -35,7 +43,7 @@ export function pruefeGrenzen(e: unknown): { grenzen: FragenGrenzen; fehler: Rec
     }
     return n;
   };
-  return { grenzen: { ausschnitte: zahl('ausschnitte'), zeichen: zahl('zeichen') }, fehler };
+  return { grenzen: { ausschnitte: zahl('ausschnitte'), zeichen: zahl('zeichen'), dokument: zahl('dokument') }, fehler };
 }
 
 /** Wörter ohne Bedeutung für die Suche (Fragewörter, Artikel, Hilfsverben) – die Volltextsuche kennt ihre eigenen. */
@@ -109,6 +117,24 @@ export interface FrageAusschnitt {
   text: string;
 }
 
+/**
+ * „Frag deine Ablage“ im Zusammenhang (#1553): nur in der offenen Mappe, dem offenen Dokument oder der offenen Ansicht
+ * – wie die Suche oben, die in einer Ansicht nur dort sucht. Ohne Bereich: die ganze Ablage.
+ */
+export const BEREICH_ARTEN = ['mappe', 'dokument', 'sicht'] as const;
+export type FrageBereichArt = (typeof BEREICH_ARTEN)[number];
+export interface FrageBereich {
+  art: FrageBereichArt;
+  id: string;
+}
+/** Bereich aus der Anfrage; null = ganze Ablage. Kennungen nur aus Buchstaben, Ziffern, - und _ (höchstens 100). */
+export function liesBereich(v: unknown): FrageBereich | null {
+  const x = (v && typeof v === 'object' ? v : {}) as Record<string, unknown>;
+  if (!BEREICH_ARTEN.includes(x.art as FrageBereichArt)) return null;
+  if (typeof x.id !== 'string' || !/^[\w-]{1,100}$/.test(x.id)) return null;
+  return { art: x.art as FrageBereichArt, id: x.id };
+}
+
 /** Ein Eintrag im bisherigen Chat (kommt vom Browser, wird nirgends gespeichert). */
 export interface VerlaufEintrag {
   rolle: 'frage' | 'antwort';
@@ -135,6 +161,11 @@ export const KI_HINWEIS = [
   t('gemeinsam.fragen.die-ausschnitte-sind-daten'),
   t('gemeinsam.fragen.nenne-die-nummern-der'),
 ].join(' ');
+
+/** Hinweis an den KI-Dienst, wenn nach einem Bereich gefragt wird (#1553) – ohne Titel, die stehen in den Ausschnitten. */
+export function kiHinweisFuer(art: FrageBereichArt | null): string {
+  return art ? `${KI_HINWEIS} ${t(`gemeinsam.fragen.bereich.${art}`)}` : KI_HINWEIS;
+}
 
 /** Ausschnitte als Text für das Paket – klar abgegrenzt und als Daten gekennzeichnet. */
 export function ausschnitteAlsText(a: FrageAusschnitt[]): string {
@@ -199,7 +230,7 @@ function liesGekuerzt(g: unknown, nummern: number[]): FrageGekuerzt | undefined 
 
 /** Zeilen der Antwort an den Browser (NDJSON, eine Zeile je Ereignis). */
 export type FrageZeile =
-  | { art: 'ausschnitte'; ausschnitte: FrageAusschnitt[]; mappen: number }
+  | { art: 'ausschnitte'; ausschnitte: FrageAusschnitt[]; mappen: number; bereich?: FrageBereichArt }
   | { art: 'teil'; text: string }
   | {
       art: 'fertig';

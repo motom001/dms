@@ -705,6 +705,9 @@ If a package with the permission [Answer questions about the Library](#recht-ant
 |---|---|---|
 | **Excerpts per question at most** | 1 to 20 | 8 |
 | **Characters per question at most** (all excerpts together) | 500 to 30,000 | 6,000 |
+| **At most excerpts when asking about a single document** | 1 to 30 | 12 |
+
+**In context:** if a view, a folder or a document is open while asking, Ablago looks for excerpts only there by default (the person asking can switch to "Whole library"). Permissions stay the same: a folder or a document only if they may read the folder, a view only with its readable hits. For a folder its details and documents count, even without a matching word. For a single document Ablago cuts several passages out of it – up to the third limit above; the characters per question still apply. The hint to the AI service says that the question is about a folder, a document or a view, not their names.
 
 A single excerpt is at most 1,500 characters long. Less means: less data to the service and faster answers, but more often "isn't in the excerpts".
 

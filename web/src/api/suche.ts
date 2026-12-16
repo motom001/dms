@@ -8,7 +8,7 @@ import type { DiagnoseErgebnis } from '../../../shared/src/postdiagnose';
 import type { Auftrag } from '../../../shared/src/auftrag';
 import type { Dokument, OcrStandArt } from '../../../shared/src/model';
 import type { KiUebersicht } from '../../../shared/src/pakete';
-import type { FrageZeile, FragenGrenzen, VerlaufEintrag } from '../../../shared/src/fragen';
+import type { FrageBereich, FrageZeile, FragenGrenzen, VerlaufEintrag } from '../../../shared/src/fragen';
 import { erreichbarkeit, NICHT_ERREICHBAR } from '../erreichbarkeit';
 import { t } from '../sprache';
 import { sprache } from '../../../shared/src/sprache';
@@ -44,6 +44,7 @@ export async function frageStellen(
   verlauf: VerlaufEintrag[],
   zeile: (z: FrageZeile) => void,
   signal?: AbortSignal,
+  bereich?: FrageBereich | null,
 ): Promise<void> {
   let r: Response;
   const start = performance.now();
@@ -60,7 +61,7 @@ export async function frageStellen(
       credentials: 'same-origin',
       signal,
       headers: { 'x-dms': '1', 'x-sprache': sprache(), 'content-type': 'application/json' },
-      body: JSON.stringify({ frage, verlauf }),
+      body: JSON.stringify({ frage, verlauf, ...(bereich ? { bereich } : {}) }),
     });
   } catch (e) {
     if ((e as Error).name === 'AbortError') throw e;

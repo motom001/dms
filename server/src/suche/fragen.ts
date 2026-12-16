@@ -17,17 +17,21 @@ import {
   FRAGE_MAX,
   FRAGEN_STANDARD,
   frageWoerter,
-  KI_HINWEIS,
+  kiHinweisFuer,
+  liesBereich,
   liesAntwort,
   liesVerlauf,
   pruefeGrenzen,
   saeubere,
   type FrageAusschnitt,
+  type FrageBereich,
+  type FrageBereichArt,
   type FragenGrenzen,
   type FrageZeile,
 } from '../../../shared/src/fragen';
 import type { ZugriffDienst } from '../zugriff';
 import type { SucheDienst } from './suche.dienst';
+import type { SichtenDienst } from '../sichten';
 import type { KiTypen } from '../mappentypen';
 import type { Zugriff } from '../kern';
 import type { Einstellungen } from '../einstellungen/einstellungen';
@@ -57,6 +61,17 @@ interface FragenDienst {
   readonly rechtepruefung: Pick<ZugriffDienst, 'lesbare'>;
   readonly suche: Pick<SucheDienst, 'aehnlicheZuText'>;
   readonly ki: Pick<KiTypen, 'kiSperreFuer'>;
+  readonly sichten: Pick<SichtenDienst, 'trefferIds'>;
+}
+
+/**
+ * Aufgelöster Bereich einer Frage (#1553): die Mappen, aus denen Ausschnitte kommen dürfen, bei einem Dokument nur
+ * dieses. Rechte wie sonst: der Bereich engt nur ein, er erweitert nie.
+ */
+export interface FrageBereichAufgeloest {
+  art: FrageBereichArt;
+  mappen: string[];
+  dokument?: string;
 }
 
 export class FragenAnDieAblage {
@@ -87,7 +102,11 @@ export class FragenAnDieAblage {
       });
     await s.schreibe(
       'fragen',
-      r.grenzen.ausschnitte === FRAGEN_STANDARD.ausschnitte && r.grenzen.zeichen === FRAGEN_STANDARD.zeichen ? null : r.grenzen,
+      r.grenzen.ausschnitte === FRAGEN_STANDARD.ausschnitte &&
+        r.grenzen.zeichen === FRAGEN_STANDARD.zeichen &&
+        r.grenzen.dokument === FRAGEN_STANDARD.dokument
+        ? null
+        : r.grenzen,
     );
     return this.grenzen();
   }
@@ -108,6 +127,7 @@ export class FragenAnDieAblage {
     vorher: string[],
     g: FragenGrenzen,
     kiGesperrt: (typId: string) => boolean = () => false,
+    bereich: FrageBereichAufgeloest | null = null,
   ): Promise<FrageAusschnitt[]> {
     const woerter = frageWoerter([frage, ...vorher].join(' '));
     const typen = new Map((await this.repo().listeTypen()).map((t) => [t.id, t]));
@@ -117,18 +137,54 @@ export class FragenAnDieAblage {
       const t = typen.get(typId);
       return !!t && t.system !== 'benutzer' && inAllgemeinerSuche(t) && !kiGesperrt(typId);
     };
-    const anzahl = g.ausschnitte;
-    const f = await this.repo().fragenFundstellen({ woerter, lesen: z?.lesen ?? null, dokumente: anzahl * 2, mappen: anzahl });
-    const aehnlich = await this.d.suche.aehnlicheZuText(z, frage, anzahl * 2, VEKTOR_MS).catch(() => []);
+    // Bei einem einzelnen Dokument (#1553) dürfen mehr Ausschnitte desselben Dokuments mit (Grenze je Dokument).
+    const anzahl = bereich?.dokument ? g.dokument : g.ausschnitte;
+    const imBereich = bereich ? new Set(bereich.mappen) : null;
+    const nur = bereich ? { nurMappen: bereich.mappen, ...(bereich.dokument ? { nurDokument: bereich.dokument } : {}) } : {};
+    const f = await this.repo().fragenFundstellen({ woerter, lesen: z?.lesen ?? null, dokumente: anzahl * 2, mappen: anzahl, ...nur });
+    const aehnlich = (await this.d.suche.aehnlicheZuText(z, frage, anzahl * 2, VEKTOR_MS).catch(() => [])).filter(
+      (x) => !imBereich || (imBereich.has(x.mappeId) && (!bereich?.dokument || x.dokumentId === bereich.dokument)),
+    );
 
     const je = Math.max(200, Math.min(AUSSCHNITT_MAX, Math.floor((g.zeichen / Math.max(1, anzahl)) * 1.5)));
-    type Kandidat = { mappeId: string; quelle: FrageAusschnitt['quelle']; text: () => Promise<string> };
-    const dok: Kandidat[] = f.dokumente.map((x) => ({
+    type Kandidat = { mappeId: string; quelle: FrageAusschnitt['quelle']; text: () => Promise<string>; schluessel?: string };
+    let dok: Kandidat[] = f.dokumente.map((x) => ({
       mappeId: x.mappeId,
       quelle: { art: 'dokument', id: x.id, name: x.name },
       text: async () => ausschnittUm(x.text, woerter, je),
     }));
-    const angaben: Kandidat[] = f.mappen.map((m) => ({
+    const mappenDaten = [...f.mappen];
+    if (bereich && bereich.art !== 'sicht') {
+      // In einer Mappe oder an einem Dokument gehören ihre Angaben und Dokumente dazu, auch wenn kein Wort der Frage
+      // darin vorkommt („Worum geht es hier?“) – dann der Anfang des Texts.
+      const [mappeId] = bereich.mappen;
+      if (!mappenDaten.some((m) => m.id === mappeId)) {
+        const m = await this.repo().holeMappe(mappeId);
+        if (m) mappenDaten.push(m);
+      }
+      const dokumente = (await this.repo().dokumenteVon([mappeId])).filter((x) => !bereich.dokument || x.id === bereich.dokument);
+      const texte = await this.repo().volltexte(dokumente.map((x) => x.id));
+      if (bereich.dokument) {
+        const x = dokumente[0];
+        const text = x && texte.get(x.id);
+        dok = text
+          ? stellenIn(text, woerter, je, anzahl).map((s, i) => ({
+              mappeId,
+              quelle: { art: 'dokument', id: x.id, name: x.name },
+              text: async () => s,
+              schluessel: `d:${x.id}:${i}`,
+            }))
+          : [];
+      } else
+        for (const x of dokumente)
+          if (texte.get(x.id) && !dok.some((y) => y.quelle.art === 'dokument' && y.quelle.id === x.id))
+            dok.push({
+              mappeId,
+              quelle: { art: 'dokument', id: x.id, name: x.name },
+              text: async () => ausschnittUm(texte.get(x.id)!, woerter, je),
+            });
+    }
+    const angaben: Kandidat[] = mappenDaten.map((m) => ({
       mappeId: m.id,
       quelle: { art: 'angaben' },
       text: () => this.angabenText(z, m, typen.get(m.typId), je, kiGesperrt),
@@ -158,7 +214,8 @@ export class FragenAnDieAblage {
         const k = l[i];
         if (!k || erg.length >= anzahl || zeichen >= g.zeichen) continue;
         const b = bezuege.get(k.mappeId);
-        const schluessel = k.quelle.art === 'dokument' ? `d:${k.quelle.id}` : `m:${k.mappeId}`;
+        const schluessel = k.schluessel ?? (k.quelle.art === 'dokument' ? `d:${k.quelle.id}` : `m:${k.mappeId}`);
+        if (imBereich && !imBereich.has(k.mappeId)) continue;
         if (!b || !lesbar.has(k.mappeId) || !erlaubt(b.typId) || gesehen.has(schluessel)) continue;
         gesehen.add(schluessel);
         let text = saeubere(await k.text());
@@ -235,17 +292,36 @@ export class FragenAnDieAblage {
   }
 
   /**
+   * Bereich einer Frage auflösen (#1553) – vor dem ersten Schreiben, damit ein Fehler als normale Antwort kommt. Eine
+   * Mappe oder ein Dokument nur, wenn der Fragende die Mappe lesen darf; eine Ansicht mit ihren Treffern wie in der
+   * Liste (höchstens so viele wie bei der Auswahl, nur lesbare).
+   */
+  private async bereichAus(z: Zugriff, b: FrageBereich | null): Promise<FrageBereichAufgeloest | null> {
+    if (!b) return null;
+    const fehlt = () => new Fachfehler(404, t('meldungen.fragen.bereich-fehlt'));
+    if (b.art === 'sicht') {
+      const r = await this.d.sichten.trefferIds(z.ich, { sicht: b.id }, z).catch(() => null);
+      if (!r) throw fehlt();
+      return { art: 'sicht', mappen: r.ids };
+    }
+    const mappeId = b.art === 'dokument' ? (await this.repo().holeDokument(b.id))?.mappeId : b.id;
+    if (!mappeId || !(await this.d.rechtepruefung.lesbare(z, [mappeId])).has(mappeId)) throw fehlt();
+    return b.art === 'dokument' ? { art: 'dokument', mappen: [mappeId], dokument: b.id } : { art: 'mappe', mappen: [mappeId] };
+  }
+
+  /**
    * Eine Frage beantworten: Zeilen (NDJSON) an `schreibe` – zuerst die Ausschnitte, dann Teile der Antwort, zum
    * Schluss die Antwort mit geprüften Quellen oder ein Fehler. Wirft nur vor dem ersten Schreiben (Fachfehler).
    */
   async frage(z: Zugriff, eingabe: unknown, schreibe: (z: FrageZeile) => void): Promise<void> {
-    const e = (eingabe ?? {}) as { frage?: unknown; verlauf?: unknown };
+    const e = (eingabe ?? {}) as { frage?: unknown; verlauf?: unknown; bereich?: unknown };
     const frage = typeof e.frage === 'string' ? saeubere(e.frage).slice(0, FRAGE_MAX) : '';
     if (!frage) throw new Fachfehler(422, t('meldungen.fragen.bitte-eine-frage-eingeben'));
     const paket = this.anbieter?.paket();
     if (!paket || !this.anbieter) throw new Fachfehler(409, t('meldungen.fragen.es-ist-kein-paket'));
     if (this.laufend.has(z.ich.id)) throw new Fachfehler(429, t('meldungen.fragen.deine-vorige-frage-laeuft'));
     if (this.laufend.size >= GLEICHZEITIG) throw new Fachfehler(429, t('meldungen.fragen.gerade-werden-schon-mehrere'));
+    const bereich = await this.bereichAus(z, liesBereich(e.bereich));
     // Monatsbudget mit harter Grenze (#565): gleich sagen, bis wann die KI-Funktionen pausieren – vor den Ausschnitten.
     await extern.pruefePause(paket.id);
     this.laufend.add(z.ich.id);
@@ -259,17 +335,19 @@ export class FragenAnDieAblage {
         .filter((v) => v.rolle === 'frage')
         .slice(-1)
         .map((v) => v.text);
-      ausschnitte = await this.ausschnitte(z, frage, vorige, g, await this.d.ki.kiSperreFuer(paket.id));
+      ausschnitte = await this.ausschnitte(z, frage, vorige, g, await this.d.ki.kiSperreFuer(paket.id), bereich);
       const mappen = new Set(ausschnitte.map((a) => a.mappe.id)).size;
-      schreibe({ art: 'ausschnitte', ausschnitte, mappen });
+      schreibe({ art: 'ausschnitte', ausschnitte, mappen, ...(bereich ? { bereich: bereich.art } : {}) });
       geschrieben = true;
       const r = await this.anbieter.antworte(
         paket.id,
         {
           frage,
           verlauf,
-          hinweis: KI_HINWEIS,
+          hinweis: kiHinweisFuer(bereich?.art ?? null),
           sprache: 'de',
+          // Gefragt nur in einer Mappe, einem Dokument oder einer Ansicht (#1553); fehlt es, die ganze Ablage.
+          ...(bereich ? { bereich: bereich.art } : {}),
           // Für das Paket: die Ausschnitte einzeln und – als Daten gekennzeichnet – fertig als Text.
           ausschnitte: ausschnitte.map((a) => ({
             nr: a.nr,
@@ -316,6 +394,7 @@ export class FragenAnDieAblage {
         paket: paket.id,
         ausschnitte: ausschnitte.length,
         mappen,
+        ...(bereich ? { bereich: bereich.art } : {}),
         quellen: quellen.length,
         ms: Date.now() - start,
         ...(a.gekuerzt ? { geschickt: a.gekuerzt.geschickt.length, verlaufWeg: a.gekuerzt.verlauf } : {}),
@@ -339,6 +418,26 @@ export class FragenAnDieAblage {
       this.laufend.delete(z.ich.id);
     }
   }
+}
+
+/**
+ * Mehrere Stellen aus einem Dokument (#1553): der Text in Stücke von `laenge` Zeichen; die mit den meisten Wörtern der
+ * Frage, höchstens `anzahl`, in der Reihenfolge des Dokuments. Ohne Treffer der Anfang.
+ */
+export function stellenIn(text: string, woerter: string[], laenge: number, anzahl: number): string[] {
+  const t = saeubere(text);
+  if (t.length <= laenge) return t ? [t] : [];
+  const stuecke: Array<{ i: number; s: string; n: number }> = [];
+  for (let i = 0, nr = 0; i < t.length; i += laenge, nr++) {
+    const s = t.slice(i, i + laenge);
+    const klein = s.toLowerCase();
+    stuecke.push({ i: nr, s, n: woerter.reduce((a, w) => a + klein.split(w).length - 1, 0) });
+  }
+  return [...stuecke]
+    .sort((a, b) => b.n - a.n || a.i - b.i)
+    .slice(0, anzahl)
+    .sort((a, b) => a.i - b.i)
+    .map((x) => `${x.i > 0 ? '… ' : ''}${x.s.trim()}${x.i < stuecke.length - 1 ? ' …' : ''}`);
 }
 
 const NEUE_ARTEN = new Set<Feld['typ']>(['zeitraum', 'prozent']);

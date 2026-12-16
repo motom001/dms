@@ -14,6 +14,7 @@ import {
   FRAGEN_STANDARD,
   frageWoerter,
   liesAntwort,
+  liesBereich,
   liesVerlauf,
   pruefeGrenzen,
   type FrageAusschnitt,
@@ -36,6 +37,7 @@ import { liesPaket, Paketverwaltung } from '../src/pakete/verwaltung/index';
 import type { Repo } from '../src/repo';
 import { speicherRepo } from '../src/repo/speicher';
 import { routen } from '../src/http/routen';
+import { stellenIn } from '../src/suche/fragen';
 
 describe('Frag deine Ablage (#444): Bausteine', () => {
   it('Suchwörter ohne Füllwörter; Ausschnitt um die meisten Treffer; Höchstmenge und Verlauf geprüft', () => {
@@ -45,7 +47,28 @@ describe('Frag deine Ablage (#444): Bausteine', () => {
     const a = ausschnittUm(text, ['kfz', 'versicherung'], 120);
     assert.match(a, /^… .*Kfz-Versicherung läuft am 31\.12\.2026/);
     assert.ok(a.length <= 130, String(a.length));
-    assert.deepEqual(pruefeGrenzen({ ausschnitte: 5, zeichen: 3000 }), { grenzen: { ausschnitte: 5, zeichen: 3000 }, fehler: {} });
+    assert.deepEqual(pruefeGrenzen({ ausschnitte: 5, zeichen: 3000 }), {
+      grenzen: { ausschnitte: 5, zeichen: 3000, dokument: 12 },
+      fehler: {},
+    });
+    assert.equal(pruefeGrenzen({ ausschnitte: 5, zeichen: 3000, dokument: 20 }).grenzen.dokument, 20, '#1553: je Dokument');
+    assert.ok(pruefeGrenzen({ ausschnitte: 5, zeichen: 3000, dokument: 99 }).fehler.dokument);
+    assert.deepEqual(liesBereich({ art: 'dokument', id: 'abc-1' }), { art: 'dokument', id: 'abc-1' });
+    assert.equal(liesBereich({ art: 'ordner', id: 'x' }), null);
+    assert.equal(liesBereich({ art: 'mappe', id: "x' OR 1=1" }), null);
+    assert.equal(liesBereich(undefined), null);
+    const stellen = stellenIn(
+      `${'a '.repeat(300)}Kündigung drei Monate. ${'b '.repeat(300)}Kündigung schriftlich.${' c'.repeat(300)}`,
+      ['kündigung'],
+      200,
+      2,
+    );
+    assert.equal(stellen.length, 2);
+    assert.ok(
+      stellen.every((s) => /Kündigung/.test(s)),
+      JSON.stringify(stellen),
+    );
+    assert.ok(stellen[0].indexOf('drei') >= 0 || stellen[0].indexOf('Kündi') >= 0);
     assert.ok(pruefeGrenzen({ ausschnitte: 0, zeichen: 'viel' }).fehler.ausschnitte);
     assert.equal(pruefeGrenzen({ ausschnitte: 99 }).grenzen.ausschnitte, FRAGEN_STANDARD.ausschnitte);
     const v = liesVerlauf([
@@ -267,9 +290,62 @@ for (const pg of [false, true]) {
         assert.ok(!JSON.stringify(fuerLena).includes('geheim-123') && !/Kennwort/.test(angaben.text), 'Passwortfelder nie');
         const fuerJonas = await x.d.fragen.ausschnitte(x.J, 'Wann läuft die Kfz-Versicherung aus?', [], FRAGEN_STANDARD);
         assert.ok(fuerJonas.length > 0 && fuerJonas.every((a) => a.mappe.id === x.garten.id), JSON.stringify(fuerJonas));
-        const knapp = await x.d.fragen.ausschnitte(x.L, 'Versicherung', [], { ausschnitte: 1, zeichen: 500 });
+        const knapp = await x.d.fragen.ausschnitte(x.L, 'Versicherung', [], { ausschnitte: 1, zeichen: 500, dokument: 1 });
         assert.equal(knapp.length, 1);
         assert.ok(knapp[0].text.length <= 502);
+      });
+
+      it('#1553: nur in einer Mappe, einem Dokument oder einer Ansicht; Rechte wie bisher', async () => {
+        const x = await aufbau();
+        const frage = 'Was steht zur Versicherung?';
+        const ganz = await x.d.fragen.ausschnitte(x.L, frage, [], FRAGEN_STANDARD);
+        assert.ok(ganz.some((a) => a.mappe.id === x.kfz.id) && ganz.some((a) => a.mappe.id === x.garten.id), 'ohne Bereich beide');
+        const nurGarten = await x.d.fragen.ausschnitte(x.L, frage, [], FRAGEN_STANDARD, undefined, { art: 'mappe', mappen: [x.garten.id] });
+        assert.ok(nurGarten.length > 0 && nurGarten.every((a) => a.mappe.id === x.garten.id), JSON.stringify(nurGarten));
+        // Auch ohne passendes Wort: Angaben und Dokumente der Mappe.
+        const worum = await x.d.fragen.ausschnitte(x.L, 'Worum geht es hier?', [], FRAGEN_STANDARD, undefined, {
+          art: 'mappe',
+          mappen: [x.garten.id],
+        });
+        assert.ok(
+          worum.some((a) => a.quelle.art === 'dokument' && a.quelle.id === x.brief) && worum.some((a) => a.quelle.art === 'angaben'),
+        );
+        // Ein Dokument: mehrere Stellen daraus, keine anderen Dokumente.
+        const imDok = await x.d.fragen.ausschnitte(
+          x.L,
+          'Wann läuft die Kfz-Versicherung aus?',
+          [],
+          { ...FRAGEN_STANDARD, zeichen: 3000, dokument: 4 },
+          undefined,
+          { art: 'dokument', mappen: [x.kfz.id], dokument: x.police },
+        );
+        const stellen = imDok.filter((a) => a.quelle.art === 'dokument');
+        assert.ok(stellen.length > 1 && stellen.length <= 4, JSON.stringify(imDok));
+        assert.ok(stellen.every((a) => a.quelle.art === 'dokument' && a.quelle.id === x.police));
+        assert.ok(stellen.some((a) => /31\.12\.2026/.test(a.text)));
+        // Über frage(): Bereich aufgelöst, Hinweis an die KI, fremde Mappe für Jonas nicht.
+        const a = attrappe('{"text":"Sturm [1]","quellen":[1]}');
+        x.d.fragen.anbieter = a.anbieter;
+        const zeilen: FrageZeile[] = [];
+        await x.d.fragen.frage(x.L, { frage, bereich: { art: 'dokument', id: x.brief } }, (z) => zeilen.push(z));
+        const erste = zeilen[0] as Extract<FrageZeile, { art: 'ausschnitte' }>;
+        assert.equal(erste.bereich, 'dokument');
+        assert.ok(erste.ausschnitte.every((y) => y.mappe.id === x.garten.id));
+        assert.equal(a.eingaenge[0].bereich, 'dokument');
+        assert.match(String(a.eingaenge[0].hinweis), /einzelnes Dokument/);
+        await assert.rejects(
+          x.d.fragen.frage(x.J, { frage, bereich: { art: 'mappe', id: x.kfz.id } }, () => {}),
+          (e) => e instanceof Fachfehler && e.status === 404,
+        );
+        // Ansicht: die Liste eines Mappentyps – nur ihre Mappen; eine unbekannte Ansicht hat keine.
+        const sicht = async (id: string) => {
+          const z: FrageZeile[] = [];
+          await x.d.fragen.frage(x.L, { frage, bereich: { art: 'sicht', id } }, (y) => z.push(y));
+          return (z[0] as Extract<FrageZeile, { art: 'ausschnitte' }>).ausschnitte;
+        };
+        const inListe = await sicht(x.garten.typId);
+        assert.ok(inListe.length > 0 && inListe.every((y) => y.mappe.id === x.garten.id), JSON.stringify(inListe));
+        assert.deepEqual(await sicht('gibt-es-nicht'), []);
       });
 
       it('„In der allgemeinen Suche zeigen: nein“ (#1220): Mappen des Typs sind keine Quelle', async () => {
@@ -416,7 +492,7 @@ for (const pg of [false, true]) {
           ip: '1',
           benutzer: ich,
         });
-        assert.deepEqual((g.body as { grenzen: unknown }).grenzen, { ausschnitte: 3, zeichen: 2000 });
+        assert.deepEqual((g.body as { grenzen: unknown }).grenzen, { ausschnitte: 3, zeichen: 2000, dokument: 12 });
       });
     },
   );

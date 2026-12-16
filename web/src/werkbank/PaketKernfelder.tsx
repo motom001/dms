@@ -83,7 +83,11 @@ export async function speichereKern(
       if (art === 'ki_mappentypen' && d.ki) daten.ki = await kiSpeichern(d.ki, alt[art] as string[], neu[art] as string[]);
       if (art === 'fragen_grenzen') {
         const g = neu[art] as FragenEingabe;
-        daten.fragen = await sucheApi.fragenGrenzen({ ausschnitte: Number(g.ausschnitte), zeichen: Number(g.zeichen) });
+        daten.fragen = await sucheApi.fragenGrenzen({
+          ausschnitte: Number(g.ausschnitte),
+          zeichen: Number(g.zeichen),
+          dokument: Number(g.dokument),
+        });
       }
       if (art === 'erkennung_standard') {
         const an = neu[art] === true;
