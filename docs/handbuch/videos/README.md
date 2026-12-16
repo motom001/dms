@@ -17,7 +17,7 @@ Videodateien.
 | `filme.mjs` | Was im Browser passiert, je Video eine Funktion |
 | `hilfe.mjs` | Browser mit Aufnahme (1920 × 1080), Mauszeiger, Schrittbalken, langsames Scrollen |
 | `aufnehmen.mjs` | Nimmt alle Videos nacheinander auf; jedes baut auf dem vorigen auf |
-| `nachbearbeiten.py` | Kürzt Wartezeiten, macht MP4 und Vorschaubild, rechnet die Zeiten der Schritte um |
+| `nachbearbeiten.py` | Kürzt Wartezeiten, macht MP4, Vorschaubild und eine bewegte GIF-Vorschau (für die README des Repos), rechnet die Zeiten der Schritte um |
 | `seite/` | Übersichtsseite: `bau.py` baut sie aus `videos.json` und den Zeiten |
 
 ## Ein neues Video
@@ -36,4 +36,5 @@ python3 nachbearbeiten.py /tmp/videos && python3 seite/bau.py /tmp/videos
 ```
 
 Die Adresse eines Videos steht fest, bevor es aufgenommen ist: `https://cdn.ablago.app/#<id>` (englisch `/en/#<id>`).
-So kann das Handbuch oder eine Release-Notiz gleich darauf verweisen.
+So kann das Handbuch oder eine Release-Notiz gleich darauf verweisen. Die bewegte Vorschau liegt unter
+`https://cdn.ablago.app/videos/<id>.gif`; die README des Repos zeigt die von `neue-post-ablegen`.

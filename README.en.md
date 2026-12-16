@@ -26,40 +26,41 @@ Ablago is a document management system (DMS): a digital filing cabinet for lette
 
 **Letters are recognized and filed** · **Deadlines and tasks at a glance** · **Stays with you, open and free** · **On your computer and your phone**
 
-<details>
-<summary><b>Quick start:</b> install Ablago in a few minutes</summary>
-
-<br>
-
-**With Docker** (PC, mini PC, Raspberry Pi, server) – a single container with Ablago and its database:
-
-```sh
-docker run -d --name dms --restart unless-stopped --stop-timeout 60 -p 8080:3000 \
-  -v /path/to/dms/files:/data/files \
-  -v /path/to/dms/geheim:/data/geheim \
-  -v /path/to/dms/sicherung:/data/sicherung \
-  -v /path/to/dms/postgres:/data/postgres \
-  ghcr.io/motom001/dms-komplett:stabil
-```
-
-**Debian 13 or Ubuntu 24.04, without Docker:**
-
-```sh
-sudo apt install -y curl
-sudo curl -fsSLo /usr/share/keyrings/ablago.gpg https://apt.ablago.app/ablago.gpg
-sudo curl -fsSLo /etc/apt/sources.list.d/ablago.sources https://apt.ablago.app/ablago-stabil.sources
-sudo apt update && sudo apt install ablago
-```
-
-Then open `http://<device>:8080`: the setup wizard guides you through the rest.
-
-**Windows:** download `Ablago-Setup-<version>.exe` from the [latest release](https://github.com/motom001/dms/releases/latest) and run it ([guide](https://help.ablago.app/installieren/aktuell/en/windows-programm/)). Ablago then opens in your browser.
-
-**umbrelOS, ZimaOS, CasaOS:** Ablago from the [Ablago App Store](https://github.com/motom001/dms-appstore) with one click.
-
-All ways, including for your NAS: **[How do I get a DMS?](https://help.ablago.app/installieren/aktuell/en/)**
-
-</details>
+> [!TIP]
+> <details>
+> <summary><b>Quick start:</b> install Ablago in a few minutes <sub>· click to expand</sub></summary>
+>
+> <br>
+>
+> **With Docker** (PC, mini PC, Raspberry Pi, server) – a single container with Ablago and its database:
+>
+> ```sh
+> docker run -d --name dms --restart unless-stopped --stop-timeout 60 -p 8080:3000 \
+>   -v /path/to/dms/files:/data/files \
+>   -v /path/to/dms/geheim:/data/geheim \
+>   -v /path/to/dms/sicherung:/data/sicherung \
+>   -v /path/to/dms/postgres:/data/postgres \
+>   ghcr.io/motom001/dms-komplett:stabil
+> ```
+>
+> **Debian 13 or Ubuntu 24.04, without Docker:**
+>
+> ```sh
+> sudo apt install -y curl
+> sudo curl -fsSLo /usr/share/keyrings/ablago.gpg https://apt.ablago.app/ablago.gpg
+> sudo curl -fsSLo /etc/apt/sources.list.d/ablago.sources https://apt.ablago.app/ablago-stabil.sources
+> sudo apt update && sudo apt install ablago
+> ```
+>
+> Then open `http://<device>:8080`: the setup wizard guides you through the rest.
+>
+> **Windows:** download `Ablago-Setup-<version>.exe` from the [latest release](https://github.com/motom001/dms/releases/latest) and run it ([guide](https://help.ablago.app/installieren/aktuell/en/windows-programm/)). Ablago then opens in your browser.
+>
+> **umbrelOS, ZimaOS, CasaOS:** Ablago from the [Ablago App Store](https://github.com/motom001/dms-appstore) with one click.
+>
+> All ways, including for your NAS: **[How do I get a DMS?](https://help.ablago.app/installieren/aktuell/en/)**
+>
+> </details>
 
 Instead of loose files in folders, you create **folders with structure** ("Mappen"): for the contract, the invoice, the heating system, the tradesperson. Mappen link to each other. From the heating system you find the maintenance contract, from there every invoice and the tradesperson who issued it. And Ablago reminds you of the notice period in good time.
 
@@ -73,6 +74,10 @@ Instead of loose files in folders, you create **folders with structure** ("Mappe
 </picture>
 
 *Screenshot of the German user interface (German only) – the interface itself is also available in English.*
+
+<a href="https://cdn.ablago.app/en/#neue-post-ablegen"><img alt="Video: File new post. Ablago recognizes a garage invoice, suggests its type and details, and one click creates the folder." src="https://cdn.ablago.app/videos/neue-post-ablegen.gif" width="800"></a>
+
+**File new post, in half a minute:** Ablago recognizes the invoice and makes suggestions, you check and file it. [Full-size video](https://cdn.ablago.app/en/#neue-post-ablegen) · [all videos](https://cdn.ablago.app/en/)
 
 ## Who is it for?
 
