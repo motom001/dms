@@ -15,7 +15,7 @@ import { readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { oeffneStrom } from '../dateien/dateispeicher';
 import { zipHuelle, liesZipVerzeichnis, ZipFehler, type ZipVerzeichnisEintrag } from '../formate/zip-huelle';
-import { GB, MB, PLATZ_RESERVE, SICHERUNG_ANGABEN_MAX } from '../grundlagen/grenzen';
+import { GB, MB, PLATZ_RESERVE } from '../grundlagen/grenzen';
 import type { Abrufbar } from '../http/teilabruf';
 import { t } from '../sprache/sprache';
 import { gebietsschema } from '../../../shared/src/sprache';
@@ -26,7 +26,8 @@ import { ENDUNG, type Metadaten } from './sicherung-hilfen';
 import type { Ort } from './sicherungsformat';
 
 const ANGABEN = 'angaben.json';
-const ANGABEN_MAX = SICHERUNG_ANGABEN_MAX;
+/** Höchstgröße von angaben.json beim Einspielen – die echte hat wenige KB. */
+const ANGABEN_MAX = MB;
 
 /** Platz zum Wiederherstellen (#1721): die Sicherung selbst und was das Einspielen auf dem Zielgerät dazu braucht. */
 export interface Platzbedarf {
