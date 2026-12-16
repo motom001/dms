@@ -179,7 +179,7 @@ export const DOKUMENTPLATZHALTER = {
   eingang: t('gemeinsam.model.dokumentname.eingang'),
   dateiname: t('gemeinsam.model.dokumentname.dateiname'),
 } as const;
-export const istDokumentplatzhalter = (k: string): k is keyof typeof DOKUMENTPLATZHALTER =>
+const istDokumentplatzhalter = (k: string): k is keyof typeof DOKUMENTPLATZHALTER =>
   Object.prototype.hasOwnProperty.call(DOKUMENTPLATZHALTER, k);
 
 /** Was ein Dokument zur Namensregel beiträgt (#1595). */
