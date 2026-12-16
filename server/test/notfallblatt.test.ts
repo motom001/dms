@@ -107,6 +107,31 @@ describe('Notfallblatt (#814): Gestaltung und Umfang', () => {
     }
   });
 
+  it('ohne Notfallkontakte und mit vielen Zeilen (#2110): Zeilen zum Eintragen auf Seite 2 statt Abbruch', async () => {
+    const voll = daten({
+      name: 'Familie Beispiel mit einem recht langen Namen der Ablage',
+      adresse: 'http://nas-im-keller.home.arpa:8080',
+      notfallcode: 'WXYZ2345ABCDEFGHJKLMNPQRSTUV',
+      aussenziele: [
+        { name: 'Sicherungsziel WebDAV', adresse: 'https://cloud.example.org/remote.php/dav/files/sicherung', ziel: null },
+        { name: 'Sicherungsziel S3', adresse: null, ziel: 'https://s3.example.net/eimer' },
+      ],
+      aufrufe: Array.from({ length: 7 }, (_, i) => ({
+        name: `Wassermelder ${i}`,
+        adresse: `https://ablage.example.org/api/aufruf/${'K'.repeat(43)}`,
+      })),
+      ziele: Array.from({ length: 7 }, (_, i) => `hooks-${i}.example.org`),
+      kontakte: [],
+    });
+    const pdf = await notfallblatt(voll);
+    assert.equal((await ladePdf(pdf)).getPageCount(), 2);
+    if (!hatPdftotext) return;
+    const [seite1, seite2] = textAus(pdf).split('\f');
+    assert.match(seite1, /Wer dir im Ernstfall hilft, trägst du auf Seite 2 ein\./);
+    assert.ok(!/Deine Notfallkontakte stehen auf Seite 2/.test(seite1));
+    assert.match(seite2, /Wer hilft dir im Ernstfall\? Trage Name und Telefon ein:/);
+  });
+
   it('Markenfarben, Logo und Aufbau in der Reihenfolge des Issues', async () => {
     const quelle = readFileSync(join(WURZEL, 'server/src/pdf/notfallblatt.ts'), 'utf8');
     for (const f of ['0x1f / 255, 0x4e / 255, 0x79', '0xe8 / 255, 0xa3 / 255, 0x3d', '0x14 / 255, 0x1a / 255, 0x22'])
