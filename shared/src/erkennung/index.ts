@@ -27,4 +27,5 @@ export * from './positionen';
 export * from './anschrift';
 export * from './zeitraum';
 export * from './auswahlliste';
+export * from './stammdaten';
 export { feldWoerter, liesKennungAmAnfang } from './beschriftet';

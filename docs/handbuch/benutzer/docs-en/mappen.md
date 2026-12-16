@@ -80,6 +80,8 @@ If you have a **business card**, a till receipt or a letter in front of you, you
 
     **Belongs to this:** if an invoice shows the number of a delivery note that already exists, the box says "Delivery note "…" belongs to this – link it when saving". When you save, Ablago enters the invoice on the delivery note under *Belongs to invoice*. The other way round, Ablago suggests on a new delivery note the invoice whose documents mention its number.
 
+    **Different details than stored:** if the document gives a different **IBAN**, VAT ID, address or customer or contract number than the linked folder – usually the sender –, a notice appears above the form, e.g. "The document gives a different IBAN than the one stored for "Example City Utilities"." with both values. Ablago changes nothing by itself: **Apply to "…"** writes the new value into the linked folder (you need the right to edit it), **This is correct** hides the notice. A different IBAN is highlighted in red, because fraudsters use fake bank details: check it another way, for example by phone on the number you know, before you transfer money. For an IBAN both buttons ask again. This works with the built-in recognition, without AI; your own accounts don't count.
+
 ### The fields {#die-felder}
 
 | Field | How to enter it |

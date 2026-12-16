@@ -486,6 +486,24 @@ Gesamtbetrag 1.190,00 €`;
     assert.equal(ohne.neu.von, undefined);
   });
 
+  it('Stammdatenabgleich (#1555): andere USt-IdNr. beim Absender als Hinweis, nichts geändert; gleiche ohne', async () => {
+    const x = await aufbau();
+    const gleich = await x.d.erkennung.fuerTyp(x.rechnung.id, { text: EINGEHEND }, await x.z());
+    assert.equal(gleich.stammdaten, undefined);
+    const r = await x.d.erkennung.fuerTyp(x.rechnung.id, { text: EINGEHEND.replace('DE123456789', 'DE987654321') }, await x.z());
+    assert.equal(r.vorschlaege.von.wert, x.garten.id);
+    assert.equal(r.stammdaten?.length, 1);
+    const h = r.stammdaten![0];
+    assert.equal(h.mappeId, x.garten.id);
+    assert.equal(h.feld, 'von');
+    assert.deepEqual(
+      h.abweichungen.map((a) => [a.art, a.hinterlegt, a.imDokument]),
+      [['ustid', 'DE123456789', 'DE987654321']],
+    );
+    assert.deepEqual(h.abweichungen[0].werte, { ustid: 'DE987654321' });
+    assert.equal((await x.d.kern.repo.holeMappe(x.garten.id))!.werte.ustid, 'DE123456789', 'nichts wird von selbst geändert');
+  });
+
   it('eigene Organisation als Aussteller: „ausgehend“ nur als Vorschlag mit Hinweis, „an“ die Gegenseite', async () => {
     const x = await aufbau();
     const r = await x.d.erkennung.fuerTyp(x.rechnung.id, { text: AUSGEHEND }, await x.z());

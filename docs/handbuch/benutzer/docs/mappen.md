@@ -80,6 +80,8 @@ Hast du eine **Visitenkarte**, einen Kassenbon oder einen Brief vor dir, musst d
 
     **Gehört dazu:** Steht auf einer Rechnung die Nummer eines Lieferscheins, den es schon gibt, steht im Kasten „Lieferschein „…“ gehört dazu – beim Speichern verknüpfen“. Beim Speichern trägt Ablago die Rechnung beim Lieferschein unter *Gehört zu Rechnung* ein. Umgekehrt schlägt Ablago an einem neuen Lieferschein die Rechnung vor, in deren Dokumenten seine Nummer steht.
 
+    **Andere Angaben als hinterlegt:** Nennt das Dokument eine andere **IBAN**, USt-IdNr., Anschrift oder Kunden- bzw. Vertragsnummer als die verknüpfte Mappe – meist der Absender –, steht über dem Formular ein Hinweis, z. B. „Das Dokument nennt eine andere IBAN als bei „Stadtwerke Beispielstadt“ hinterlegt.“ mit beiden Werten. Ablago ändert nichts von selbst: **In „…“ übernehmen** schreibt den neuen Wert in die verknüpfte Mappe (dafür brauchst du dort das Recht zum Bearbeiten), **Ist so richtig** blendet den Hinweis aus. Eine andere IBAN ist rot hervorgehoben, denn mit falschen Bankverbindungen wird betrogen: Prüfe sie auf einem anderen Weg, etwa per Telefon unter der bekannten Nummer, bevor du überweist. Beide Knöpfe fragen bei einer IBAN noch einmal nach. Das funktioniert mit der eingebauten Erkennung, ohne KI; deine eigenen Konten zählen nicht.
+
 ### Die Felder
 
 | Feld | So gibst du es ein |

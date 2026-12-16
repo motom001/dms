@@ -21,6 +21,7 @@ import {
   artVon,
   anschriftPasst,
   empfaengerAus,
+  EIGENES_KONTO,
 } from '../../../shared/src/erkennung';
 import type { Zugriff } from '../kern';
 import { type EigeneLage, type TypVorschlaege, TEXT_MAX, type ErkennungAntwort, MAX_EIGENE } from './erkennung-hilfen';
@@ -29,9 +30,6 @@ import { Fachfehler } from '../grundlagen/fehler';
 import { ohneErkennung } from '../../../shared/src/anlagen';
 import { istXmlDatei } from './erechnung';
 import { erechnungText } from '../../../shared/src/erechnung';
-
-/** Worte um eine IBAN, die sie als die des Lesers ausweisen (#1892): „von Ihrem Konto“, „Ihre IBAN“, „Kontoinhaber“. */
-const EIGENES_KONTO = /(?<![\p{L}])(?:Ihr(?:e|em|er|es)?[ \t]+(?:Konto|IBAN|Bankverbindung)|Kontoinhaber(?:in)?)(?![\p{L}])/iu;
 
 export abstract class ErkennungAbgleich extends ErkennungPositionen {
   /**

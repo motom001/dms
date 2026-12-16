@@ -1675,5 +1675,6 @@
   "pakete.code-karten-ereignis": "code.karten needs the event zeitplan.ausgefuehrt in code.ereignisse – this is how Ablago calls the card.",
   "pakete.code-karten-karte": "code.karten[{nr}]: schluessel (a–z, 0–9, _) and name are required.",
   "pakete.code-karten-doppelt": "code.karten: the key “{schluessel}” appears twice.",
-  "pakete.code-karten-feld": "code.karten “{schluessel}”, field {nr}: schluessel, name and typ (text, zahl or janein) are required."
+  "pakete.code-karten-feld": "code.karten “{schluessel}”, field {nr}: schluessel, name and typ (text, zahl or janein) are required.",
+  "erkennung.stammdaten.anschrift": "Address"
 }

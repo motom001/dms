@@ -1639,5 +1639,19 @@
   "nachsehen.rueckgaengig": "Undo",
   "nachsehen.ist-rueckgaengig": "Undone",
   "nachsehen.rueckmeldung": "Thanks, noted.",
-  "nachsehen.passt-bestaetigt": "Correct"
+  "nachsehen.passt-bestaetigt": "Correct",
+  "stammdaten.iban-anders": "The document gives a different {label} than the one stored for “{titel}”.",
+  "stammdaten.anders": "The document gives a different “{label}” than the one stored for “{titel}”.",
+  "stammdaten.hinterlegt": "Stored:",
+  "stammdaten.im-dokument": "In the document:",
+  "stammdaten.iban-pruefen": "Fraudsters use fake bank details. Check the new IBAN another way, for example by phone on the number you know or in your customer account, before you transfer money.",
+  "stammdaten.uebernehmen": "Apply to “{titel}”",
+  "stammdaten.richtig": "This is correct",
+  "stammdaten.uebernommen": "“{label}” applied to “{titel}”.",
+  "stammdaten.uebernehmen-ja": "Apply",
+  "stammdaten.iban-uebernehmen-frage": "Apply the new IBAN to “{titel}”?",
+  "stammdaten.iban-uebernehmen-text": "From now on {neu} applies. Only apply it if you have checked it another way.",
+  "stammdaten.iban-richtig-frage": "The other IBAN is correct?",
+  "stammdaten.iban-richtig-text": "The notice disappears; “{titel}” keeps the previous IBAN. Only transfer money once you have checked the IBAN in the document another way.",
+  "stammdaten.iban-richtig-ja": "Yes, checked"
 }
