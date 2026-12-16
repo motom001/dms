@@ -402,6 +402,12 @@ begriffe:
     beschreibung: Post einer vorhandenen oder neuen Mappe zuweisen. Die Dokumente wandern dabei in das Register der Mappe.
     einsteiger: alltag
     begegnet: alle
+  - begriff: Zusammenführen
+    bereich: ablage
+    beschreibung: Zwei Mappen desselben Typs, die doppelt angelegt wurden, zu einer machen. Dokumente, Notizen, Aufgaben und Verweise kommen in die bleibende Mappe, die andere in den Papierkorb.
+    einsteiger: fachwort
+    begegnet: alle
+    verwandt: [Papierkorb, Verweis]
   - begriff: Kanal
     bereich: ablage
     beschreibung: Wie Post in Ablago kam oder hinausging. Ablago setzt Hochgeladen, E-Mail, Ordner (Eingangsordner) und API selbst; Scan, Import und WebDAV lassen sich in der Liste von Hand wählen.

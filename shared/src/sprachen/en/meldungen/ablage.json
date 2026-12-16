@@ -69,5 +69,15 @@
   "aussen.angehalten": "Delivery to {ziel} given up ({fehler}). Please check the destination and switch the automation on again.",
   "aussen.geheimnis": "The secret for the signature cannot be read (key changed?) – please create a new one.",
   "aussen.kein-mailversand": "Sending e-mail is not set up (Workbench → E-mail and address).",
-  "beispielablage.pakete-fehlen": "Packages for the example Library are missing: {pakete}. First install them under Workbench → Packages."
+  "beispielablage.pakete-fehlen": "Packages for the example Library are missing: {pakete}. First install them under Workbench → Packages.",
+  "zusammenfuehren.zwei-mappen": "Please choose two folders.",
+  "zusammenfuehren.dieselbe": "A folder cannot be merged with itself.",
+  "zusammenfuehren.kein-loeschrecht": "The second folder goes to the bin afterwards – you lack the right to delete it.",
+  "zusammenfuehren.gleicher-typ": "Only two folders of the same folder type can be merged.",
+  "zusammenfuehren.kein-systemtyp": "Users, roles and post cannot be merged.",
+  "zusammenfuehren.verweise-gesperrt_one": "{anzahl} folder refers to the second one and you may not change it. Ask someone with more rights.",
+  "zusammenfuehren.verweise-gesperrt_other": "{anzahl} folders refer to the second one and you may not change them. Ask someone with more rights.",
+  "zusammenfuehren.kein-register": "The folder type has no documents tab for the second folder's documents.",
+  "zusammenfuehren.historie-bleibt": "“{titel}” merged into this folder",
+  "zusammenfuehren.historie-geht": "Merged into “{titel}”"
 }

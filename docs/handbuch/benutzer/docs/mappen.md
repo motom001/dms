@@ -224,6 +224,16 @@ In der Rückfrage wählst du den **Grund** – *Nicht mehr nötig*, *Frist abgel
 
     Benutzer und Systemrollen lassen sich in der Ablage gar nicht löschen; dort fehlt der Knopf.
 
+### Doppelte zusammenführen { #zusammenfuhren }
+
+Hast du eine Organisation oder Person zweimal angelegt, etwa beim schnellen Zuordnen neuer Post, machst du daraus eine. Öffne die Mappe, die bleiben soll, und wähle im Menü **Mappe** **Mit anderer zusammenführen …**:
+
+1. **Doppelte Mappe suchen:** die zweite Mappe desselben Mappentyps.
+2. **Vorschau:** Wo die beiden verschiedene Werte haben, wählst du je Feld, welcher bleibt. Darunter steht, was mitkommt: Dokumente, Notizen, offene Aufgaben und Verweise anderer Mappen und Post.
+3. **Zusammenführen:** Die Dokumente, Notizen und Aufgaben kommen in die bleibende Mappe, alle Verweise anderer Mappen und Post zeigen danach auf sie. Die zweite Mappe kommt in den [Papierkorb](#loschen); wiederhergestellt ist sie leer.
+
+In der [Historie](zusammenarbeit.md#historie) beider Mappen steht ein Eintrag **zusammengeführt**, bei der bleibenden mit den Werten, die du verworfen hast. Zusammenführen darf, wer beide Mappen ändern und die zweite löschen darf – und alle Mappen ändern darf, die auf die zweite verweisen. Fehlt dir ein Recht, sagt die Vorschau, woran es liegt. Benutzer, Rollen und Post lassen sich nicht zusammenführen.
+
 ### Mit verknüpften Mappen löschen
 
 Willst du eine Mappe **mit allem, was an ihr hängt**, loswerden – etwa einen Vertragspartner, mit dem es seit Jahren nichts mehr gab, samt Verträgen, Rechnungen und Dokumenten –, nimm **Mappe ▾ → Mit verknüpften Mappen löschen …** (abgesetzt ganz unten im Menü, mit Papierkorb-Symbol). Lässt sich die Mappe allein nicht löschen, weil noch andere auf sie verweisen, steht derselbe Weg auch unter **Warum ist Löschen gesperrt?** am Löschknopf. Du brauchst dafür das Recht, die Mappe zu löschen.

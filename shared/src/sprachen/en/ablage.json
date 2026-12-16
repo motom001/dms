@@ -1639,5 +1639,20 @@
   "nachsehen.rueckgaengig": "Undo",
   "nachsehen.ist-rueckgaengig": "Undone",
   "nachsehen.rueckmeldung": "Thanks, noted.",
-  "nachsehen.passt-bestaetigt": "Correct"
+  "nachsehen.passt-bestaetigt": "Correct",
+  "zusammenfuehren.menue": "Merge with another …",
+  "zusammenfuehren.menue-titel": "Created twice? Bring a second folder of the same type here – it goes to the bin afterwards.",
+  "zusammenfuehren.titel": "Merge with another folder",
+  "zusammenfuehren.schliessen": "Close",
+  "zusammenfuehren.abbrechen": "Cancel",
+  "zusammenfuehren.erklaerung": "“{titel}” stays. The other folder brings its documents, notes, tasks and all references here and then goes to the bin.",
+  "zusammenfuehren.suchen": "Find the duplicate folder",
+  "zusammenfuehren.erst-waehlen": "Please choose the second folder first.",
+  "zusammenfuehren.frage": "Merge “{titel}” into this folder?",
+  "zusammenfuehren.frage-text": "References from other folders then point here. The other folder goes to the bin; restored, it is empty.",
+  "zusammenfuehren.ja": "Merge",
+  "zusammenfuehren.leer": "empty",
+  "zusammenfuehren.feld": "Field",
+  "zusammenfuehren.felder-gleich": "All fields match.",
+  "zusammenfuehren.kommt-mit": "Comes along: {dokumente} documents, {notizen} notes, {aufgaben} open tasks, {verweise} references from other folders and post."
 }

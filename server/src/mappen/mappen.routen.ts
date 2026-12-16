@@ -334,5 +334,20 @@ function loeschenRouten(k: RoutenKontext): Route[] {
       zugang: 'angemeldet',
       handler: async (a) => ok(await dienst.mitVerknuepften.loescheMitVerknuepften(a.params.id, a.body, ich(a).id, await zg(a), quelle(a))),
     },
+
+    // Doppelte zusammenführen (#1554): Vorschau mit den Unterschieden, dann Zusammenführen mit der Wahl je Feld.
+    {
+      methode: 'GET',
+      pfad: '/api/mappen/:id/zusammenfuehren/:mit',
+      zugang: 'angemeldet',
+      lesend: true,
+      handler: async (a) => ok(await dienst.zusammenfuehren.vorschau(a.params.id, a.params.mit, await zg(a))),
+    },
+    {
+      methode: 'POST',
+      pfad: '/api/mappen/:id/zusammenfuehren',
+      zugang: 'angemeldet',
+      handler: async (a) => ok(await dienst.zusammenfuehren.fuehreZusammen(a.params.id, a.body, ich(a).id, await zg(a), quelle(a))),
+    },
   ];
 }

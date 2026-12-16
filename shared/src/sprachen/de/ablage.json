@@ -1639,5 +1639,20 @@
   "nachsehen.rueckgaengig": "Rückgängig",
   "nachsehen.ist-rueckgaengig": "Rückgängig gemacht",
   "nachsehen.rueckmeldung": "Danke, notiert.",
-  "nachsehen.passt-bestaetigt": "Passt"
+  "nachsehen.passt-bestaetigt": "Passt",
+  "zusammenfuehren.menue": "Mit anderer zusammenführen …",
+  "zusammenfuehren.menue-titel": "Doppelt angelegt? Eine zweite Mappe desselben Typs hierher holen – sie kommt danach in den Papierkorb.",
+  "zusammenfuehren.titel": "Mit anderer Mappe zusammenführen",
+  "zusammenfuehren.schliessen": "Schließen",
+  "zusammenfuehren.abbrechen": "Abbrechen",
+  "zusammenfuehren.erklaerung": "„{titel}“ bleibt. Die andere Mappe bringt ihre Dokumente, Notizen, Aufgaben und alle Verweise hierher und kommt danach in den Papierkorb.",
+  "zusammenfuehren.suchen": "Doppelte Mappe suchen",
+  "zusammenfuehren.erst-waehlen": "Bitte zuerst die zweite Mappe wählen.",
+  "zusammenfuehren.frage": "„{titel}“ hierher zusammenführen?",
+  "zusammenfuehren.frage-text": "Verweise anderer Mappen zeigen danach hierher. Die andere Mappe kommt in den Papierkorb; wiederhergestellt ist sie leer.",
+  "zusammenfuehren.ja": "Zusammenführen",
+  "zusammenfuehren.leer": "leer",
+  "zusammenfuehren.feld": "Feld",
+  "zusammenfuehren.felder-gleich": "Alle Felder stimmen überein.",
+  "zusammenfuehren.kommt-mit": "Kommt mit: {dokumente} Dokumente, {notizen} Notizen, {aufgaben} offene Aufgaben, {verweise} Verweise anderer Mappen und Post."
 }

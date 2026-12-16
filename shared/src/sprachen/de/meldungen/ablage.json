@@ -69,5 +69,15 @@
   "aussen.angehalten": "Zustellung an {ziel} aufgegeben ({fehler}). Bitte Ziel prüfen und die Automatisierung wieder einschalten.",
   "aussen.geheimnis": "Das Geheimnis für die Signatur lässt sich nicht lesen (Schlüssel gewechselt?) – bitte ein neues anlegen.",
   "aussen.kein-mailversand": "Der E-Mail-Versand ist nicht eingerichtet (Werkbank → E-Mail und Adresse).",
-  "beispielablage.pakete-fehlen": "Für die Beispiel-Ablage fehlen Pakete: {pakete}. Installiere sie zuerst unter Werkbank → Pakete."
+  "beispielablage.pakete-fehlen": "Für die Beispiel-Ablage fehlen Pakete: {pakete}. Installiere sie zuerst unter Werkbank → Pakete.",
+  "zusammenfuehren.zwei-mappen": "Bitte zwei Mappen wählen.",
+  "zusammenfuehren.dieselbe": "Eine Mappe lässt sich nicht mit sich selbst zusammenführen.",
+  "zusammenfuehren.kein-loeschrecht": "Die zweite Mappe kommt danach in den Papierkorb – dafür fehlt dir das Recht zum Löschen.",
+  "zusammenfuehren.gleicher-typ": "Zusammenführen geht nur mit zwei Mappen desselben Mappentyps.",
+  "zusammenfuehren.kein-systemtyp": "Benutzer, Rollen und Post lassen sich nicht zusammenführen.",
+  "zusammenfuehren.verweise-gesperrt_one": "{anzahl} Mappe verweist auf die zweite, die du nicht ändern darfst. Bitte jemanden mit mehr Rechten.",
+  "zusammenfuehren.verweise-gesperrt_other": "{anzahl} Mappen verweisen auf die zweite, die du nicht ändern darfst. Bitte jemanden mit mehr Rechten.",
+  "zusammenfuehren.kein-register": "Der Mappentyp hat kein Dokumentenregister für die Dokumente der zweiten Mappe.",
+  "zusammenfuehren.historie-bleibt": "„{titel}“ hierher zusammengeführt",
+  "zusammenfuehren.historie-geht": "Zusammengeführt in „{titel}“"
 }
