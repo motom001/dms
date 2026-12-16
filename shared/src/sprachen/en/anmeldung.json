@@ -123,6 +123,7 @@
   "schutzart.fehler.warnung": "Please confirm the warning first.",
   "schutzart.fehler.mehrere-konten": "The password can only be turned off while there is exactly one account – yours.",
   "schutzart.fehler.passwort-noetig": "Please choose a password.",
+  "schutzart.fehler.schon-gesetzt": "You already have a password. Change it under “Change password”; you will need the current one.",
   "hinweis.fehler.lang": "The password hint may be at most {anzahl} characters long.",
   "hinweis.fehler.verraet": "The password hint must not contain the password. Write something that only reminds you of it.",
   "schutzart.oeffnet": "Opening Ablago …",

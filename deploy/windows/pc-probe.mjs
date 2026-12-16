@@ -9,11 +9,13 @@
  *   - „beenden“ beendet Ablago und PostgreSQL geordnet
  *
  * Aufruf: node deploy/windows/pc-probe.mjs  (Umgebung: ABLAGO_PC_PGBIN = Ordner mit initdb/pg_ctl, optional
- * ABLAGO_PC_DATEN, PC_PROBE_FREMD = Befehl, der die Prüfung als anderer Benutzer ausführt und JSON ausgibt).
+ * ABLAGO_PC_DATEN, PC_PROBE_FREMD = Befehl, der die Prüfung als anderer Benutzer ausführt und JSON ausgibt,
+ * PC_PROBE_PROGRAMM = Ordner einer installierten Fassung, #1961).
  */
 import { spawn, spawnSync } from 'node:child_process';
 import { request } from 'node:http';
 import { createInterface } from 'node:readline';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const WURZEL = fileURLToPath(new URL('../..', import.meta.url));
@@ -23,10 +25,20 @@ const pruefe = (ok, text) => {
   if (!ok) fehler.push(text);
 };
 
-const k = spawn(process.execPath, [`${WURZEL}server/dist/starter.js`], {
-  env: { ...process.env, ABLAGO_PC_NICHT_OEFFNEN: '1' },
-  stdio: ['pipe', 'pipe', 'inherit'],
-});
+// PC_PROBE_PROGRAMM (#1961): eine installierte Fassung prüfen – mit ihrem Node.js, ihrem PostgreSQL und ohne Updater.
+const PROGRAMM = process.env.PC_PROBE_PROGRAMM;
+const k = spawn(
+  PROGRAMM ? join(PROGRAMM, 'node', 'node.exe') : process.execPath,
+  [PROGRAMM ? join(PROGRAMM, 'server', 'dist', 'starter.js') : `${WURZEL}server/dist/starter.js`],
+  {
+    env: {
+      ...process.env,
+      ABLAGO_PC_NICHT_OEFFNEN: '1',
+      ...(PROGRAMM ? { ABLAGO_PC_PGBIN: '', ABLAGO_PC_UPDATE: 'aus' } : {}),
+    },
+    stdio: ['pipe', 'pipe', 'inherit'],
+  },
+);
 const warteSchlange = [];
 const nachrichten = [];
 createInterface({ input: k.stdout }).on('line', (z) => {

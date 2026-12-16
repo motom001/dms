@@ -260,6 +260,8 @@ Geeignet sind Text, Langtext, Zahl, Betrag, Datum, Auswahlliste, Verweis, Zeitra
 
 **Erkennungswörter aus Paketen**: Ein Paket kann an einem Feld Wörter mitbringen, hinter denen der Wert steht („(4) km-St. 9363“ → Kilometerstand), und bei Auswahlfeldern weitere Wörter je Wert („ohne festgestellte Mängel“ → „ohne Mängel“). Der Wert hinter den Wörtern gewinnt dann vor anderen Stellen. Passt er nicht zum Feld – „8867 Betriebsstunden“ im Feld Kilometerstand, nur ein Strich oder ein Monat ohne Tag („April 2028“) in einem tagesgenauen Datumsfeld –, bleibt das Feld leer; ein Feld mit Genauigkeit *Monat* (siehe [Formate und Datumsgrenzen](#formate-und-datumsgrenzen)) nimmt den Monat. In der Werkbank stellst du diese Wörter nicht ein; nimmst du den Haken **Aus Dokument füllen** weg, fallen sie weg, bis ein Update des Pakets sie wiederbringt.
 
+Stehen die Erkennungswörter eines Datums-, Zeitraum- oder Prozentfelds nicht im Dokument, rät Ablago nicht: Das Feld bekommt weder das Datum des Schreibens noch den erstbesten Zeitraum („30 Tage nach Zugang fällig“ ist keine Kündigungsfrist). Hinter den Wörtern liest Ablago Nummern auch mit Leerzeichen, etwa das Kennzeichen „AF-MW 714“. Bei Auswahlfeldern zählt eine Option mit leerem Kästchen davor nicht („☐ Erstbescheinigung ☒ Folgebescheinigung“ → Folgebescheinigung). **Skonto** ist der Abzug: Steht „2 % Skonto (569,07 €)“ auf der Rechnung, schlägt Ablago die Differenz zum Gesamtbetrag vor, steht nur „3 % Skonto“ da, rechnet es den Abzug vom Gesamtbetrag.
+
 Die Pakete der Registry (z. B. *Basis*) setzen den Haken selbst. Bei einem Update übernimmt Ablago ihn nur an Feldern, an denen du noch nichts eingestellt hast; die Vorschau nennt sie unter „Aus Dokument füllen“.
 
 **Was die Erkennung von sich aus beachtet**:

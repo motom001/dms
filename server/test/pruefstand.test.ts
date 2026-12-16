@@ -88,6 +88,10 @@ describe('Prüfstand: Werte vergleichen und werten', () => {
     assert.ok(gleich('Beispiel  Strom', 'beispiel strom'));
     assert.ok(gleich('2026-01-31', '2026-01-31'));
     assert.ok(!gleich('2026-01-31', '2026-02-01'));
+    // Genauigkeit Monat (#2010): Ablago speichert den Monatsletzten – Jahr und Monat zählen.
+    assert.ok(gleich('2025-06-01', '2025-06-30', { monat: true }));
+    assert.ok(!gleich('2025-06-01', '2025-07-31', { monat: true }));
+    assert.ok(!gleich('2025-06-01', '2025-06-30'));
     assert.ok(!gleich('x', null));
   });
   it('zählt nur Messbares und jeden Weg für sich', () => {

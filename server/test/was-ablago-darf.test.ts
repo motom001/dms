@@ -386,6 +386,23 @@ describe('Beschädigtes Paket (#1551)', () => {
 describe('Was Ablago darf im Einrichtungsassistenten (#1566, #1591)', () => {
   const ocr = { 'manifest.yaml': kopf('texterkennung', '1.0.0', code('[]', 'dms:texterkennung')), 'code/modul.wasm': WASM };
 
+  it('Einordnung mehrmals kurz hintereinander: jedes Archiv wird nur einmal geladen', async () => {
+    const { p, daten } = await aufbau([ARTEN.vorlagen, ARTEN.lokal, ARTEN.netz, ocr]);
+    const geladen: string[] = [];
+    const lies = daten.get.bind(daten);
+    daten.get = (url: string) => {
+      if (url !== KATALOG && !url.endsWith('.sig')) geladen.push(url);
+      return lies(url);
+    };
+    // Der Assistent fragt die Einordnung je Antwort neu an, oft bevor die vorige Antwort da ist.
+    const [a, b, c] = await Promise.all(PAKETE_GRENZEN.map((g) => p.katalogStufen(g)));
+    assert.equal(a.pakete.length, b.pakete.length);
+    assert.equal(b.pakete.length, c.pakete.length);
+    assert.equal(geladen.length, new Set(geladen).size, `jedes Archiv einmal: ${geladen.join(', ')}`);
+    await p.katalogStufen(PAKETE_GRENZEN[0]);
+    assert.equal(geladen.length, new Set(geladen).size, 'auch beim nächsten Aufruf nicht neu');
+  });
+
   for (const grenze of PAKETE_GRENZEN)
     it(`Einordnung des Katalogs unter „${grenze}“: nie ein Paket über der Grenze, Gründe in Worten, Ziele im Internet`, async () => {
       // Nichts gespeichert – wie im Assistenten vor „Jetzt einrichten“.
