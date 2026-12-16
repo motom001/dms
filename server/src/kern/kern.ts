@@ -477,6 +477,21 @@ export class Kern {
   }
 
   /**
+   * „Zuletzt geöffnet“ (#940): Was eine Person selbst anlegt oder ändert, zählt wie geöffnet – nach der Antwort. Die eigene
+   * Benutzer-Mappe nicht (#2001): Die legt die Einrichtung an, und „Mein Konto“ zieht sie nur nach.
+   */
+  private async merkeZuletzt(art: KatalogArt, mappe: string | null, ausloeser: EreignisAusloeser) {
+    const merken = this.beiEigenerAenderung;
+    const benutzerId = ausloeser.art === 'benutzer' ? ausloeser.id : null;
+    if (!merken || !mappe || !benutzerId || mappe === benutzerId || !ZULETZT_ARTEN.has(art)) return;
+    await this.nachDerAntwort(() =>
+      merken(benutzerId, mappe).catch((e) =>
+        protokoll.modul('ereignisse').warn('„Zuletzt geöffnet“ nicht gemerkt', { fehler: (e as Error).message }),
+      ),
+    );
+  }
+
+  /**
    * Ein Ereignis des Katalogs (#670) in den Ausgangskorb – in der Transaktion der Änderung, sofern es eine gibt
    * (dann scheitert beides zusammen), sonst gleich danach; Fehler außerhalb einer Transaktion landen nur im Protokoll.
    * Nur Ids, Typ, Feldschlüssel und Datum. Demo-Mappen und alles in `ohneEreignisse` lösen nichts aus.
@@ -489,16 +504,7 @@ export class Kern {
     const inTx = transaktionen.getStore()?.kern === this;
     const ausloeser = this.ausloeser(von);
     const mappe = typeof daten.mappe === 'string' ? daten.mappe : null;
-    // „Zuletzt geöffnet“ (#940): Was eine Person selbst anlegt oder ändert, zählt wie geöffnet – nach der Antwort.
-    const merken = this.beiEigenerAenderung;
-    if (merken && mappe && !still && ausloeser.art === 'benutzer' && ausloeser.id && ZULETZT_ARTEN.has(art)) {
-      const benutzerId = ausloeser.id;
-      await this.nachDerAntwort(() =>
-        merken(benutzerId, mappe).catch((e) =>
-          protokoll.modul('ereignisse').warn('„Zuletzt geöffnet“ nicht gemerkt', { fehler: (e as Error).message }),
-        ),
-      );
-    }
+    if (!still) await this.merkeZuletzt(art, mappe, ausloeser);
     try {
       await this.repo.legeKatalogEreignisAn(
         {
