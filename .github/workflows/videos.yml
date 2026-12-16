@@ -48,7 +48,7 @@ jobs:
     timeout-minutes: 40
     services:
       postgres:
-        image: postgres:18
+        image: mirror.gcr.io/library/postgres:18
         env:
           POSTGRES_USER: dms
           POSTGRES_PASSWORD: dms
@@ -109,7 +109,11 @@ jobs:
           git -C "$RUNNER_TEMP/grundlagen" sparse-checkout set demodaten/ausgabe/markus/m3-auto
           test -s "$RUNNER_TEMP/grundlagen/demodaten/ausgabe/markus/m3-auto/10-inspektion-2024.pdf"
 
+      # Scheitert ein Video, entstehen die folgenden nicht (sie bauen aufeinander auf). Die fertigen werden trotzdem
+      # hochgeladen, für die übrigen bleibt die alte Fassung online; am Ende ist der Lauf rot.
       - name: Videos aufnehmen
+        id: aufnahme
+        continue-on-error: true
         working-directory: docs/handbuch/videos
         run: node aufnehmen.mjs "$RUNNER_TEMP/videos"
         env:
@@ -121,7 +125,9 @@ jobs:
         working-directory: docs/handbuch/videos
         run: |
           python3 nachbearbeiten.py "$RUNNER_TEMP/videos"
-          python3 seite/bau.py "$RUNNER_TEMP/videos" "${{ inputs.version }}"
+          # Zeiten der bisherigen Seite, damit Videos ohne neue Aufnahme dort stehen bleiben.
+          curl -fsS --max-time 30 -o "$RUNNER_TEMP/alte-zeiten.json" https://cdn.ablago.app/zeiten.json || echo "Keine bisherigen Zeiten"
+          python3 seite/bau.py "$RUNNER_TEMP/videos" "${{ inputs.version }}" "$RUNNER_TEMP/alte-zeiten.json"
           du -sh "$RUNNER_TEMP/videos/seite"
 
       - name: Ergebnis ablegen
@@ -148,3 +154,9 @@ jobs:
         run: |
           test -n "$H" && test -n "$U" && test -n "$LFTP_PASSWORD" || { echo "::error title=CDN::Secrets fehlen"; exit 1; }
           lftp --env-password -e "set ftp:ssl-force true; set ssl:verify-certificate true; set net:max-retries 2; set net:timeout 30; mirror -R --verbose=1 --parallel=2 . .; bye" "ftp://$U@$H"
+
+      - name: Aufnahme gescheitert
+        if: steps.aufnahme.outcome == 'failure'
+        run: |
+          echo "::error title=Videos::Mindestens ein Video ist nicht entstanden; die fertigen sind hochgeladen, für die übrigen bleibt die alte Fassung."
+          exit 1
