@@ -247,6 +247,11 @@ export interface PaketCode {
    * Ausgeführt nur nach Zeitplan, als Ereignis `zeitplan.ausgefuehrt` mit `aufgabe` = Schlüssel der Karte und `werte`.
    */
   karten?: PaketKarte[];
+  /**
+   * Eigene Wenn-Karten (#1318, `code.wenn_karten`): Ereignisse des Pakets für Automatisierungen. Nur das Paket selbst
+   * löst sie aus, über sein Dienstkonto; Werte und Mappe wie angemeldet (paketwenn.ts).
+   */
+  wennKarten?: import('../paketwenn').PaketWennKarte[];
   /** Angebote beim Ausfüllen (#1724, `code.angebote`): zu einem Code auf dem Dokument Daten holen – erst nach Klick. */
   angebote?: import('../angebote').AusfuellAngebot[];
   /** Das WebAssembly-Modul (code/modul.wasm) und Daten (code/daten/…), nur im installierten Paket. */

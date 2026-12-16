@@ -655,5 +655,20 @@
   "vorlage.ui.platz.heute": "Heute",
   "vorlage.ui.platz.datum": "Datum des Ablaufs",
   "vorlage.ui.platz.nur-bei": "nur bei {typen}",
-  "ui.karte.dann.paket.karte": "{paket}: {karte}"
+  "ui.karte.dann.paket.karte": "{paket}: {karte}",
+  "wenn.paket": "Wenn-Karte eines Pakets: {karte}",
+  "paketwenn.unbekannt": "Diese Wenn-Karte „{karte}“ hat das Paket nicht angemeldet.",
+  "paketwenn.angehalten": "Das Paket „{name}“ ist angehalten; seine Wenn-Karten lösen nichts aus.",
+  "paketwenn.bremse": "Zu viele Auslösungen: höchstens {anzahl} je Minute für alle Wenn-Karten eines Pakets.",
+  "paketwenn.mappe-fehlt": "Diese Wenn-Karte braucht eine Mappe (mappe).",
+  "paketwenn.ohne-mappe": "Diese Wenn-Karte hat keine Mappentypen angemeldet und nimmt keine Mappe.",
+  "paketwenn.mappe-typ": "Die Mappe hat keinen der Mappentypen, die die Wenn-Karte angemeldet hat.",
+  "paketwenn.verlauf": "Wenn-Karte ausgelöst: {anzahl} Automatisierung(en) daran.",
+  "paketwenn.entfernt": "Das Paket „{paket}“ ist entfernt; seine Wenn-Karte löst nichts mehr aus. Ausgeschaltet.",
+  "paketwenn.karte-weg": "Das Paket „{paket}“ bietet die Wenn-Karte „{karte}“ nicht mehr so an. Ausgeschaltet.",
+  "ui.wenn.paket-gruppe": "Paket: {paket}",
+  "ui.wenn.paket-fehlt": "Paket {paket}: {karte} (nicht mehr angeboten)",
+  "ui.wenn.alle-angemeldeten": "jeder angemeldete Mappentyp",
+  "ui.wenn.paket.mit-mappe": "Das Paket löst diese Karte selbst aus und nennt dabei eine Mappe; ihre Felder und die Werte des Pakets stehen als Platzhalter bereit.",
+  "ui.wenn.paket.ohne-mappe": "Das Paket löst diese Karte selbst aus, ohne Mappe: Bedingungen nur auf Merkmale der Ablage, Empfänger nur Personen und Rollen. Die Werte des Pakets stehen als Platzhalter bereit."
 }

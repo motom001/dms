@@ -10,7 +10,7 @@ In *When* and *Then* you build the automation from cards – four boxes one belo
 
 | Area | What goes in |
 |---|---|
-| **If** | exactly one card: an event (folder created, saved – optionally only for certain fields and **also when created** –, note, document uploaded, favourite changed, account block …), **Date reached**, **Schedule**, **[Call from outside](#aufruf-von-aussen)** or a [Workbench card](#werkbank-karten) (**Error reported**, **Log message**, **New version available**) |
+| **If** | exactly one card: an event (folder created, saved – optionally only for certain fields and **also when created** –, note, document uploaded, favourite changed, account block …), **Date reached**, **Schedule**, **[Call from outside](#aufruf-von-aussen)**, an [If card of a package](#wenn-karten-aus-paketen) or a [Workbench card](#werkbank-karten) (**Error reported**, **Log message**, **New version available**) |
 | **And** | none, one or several conditions: field values as in [views](sichten.md), "Folder is in view …", "Folder is a favourite of …", groups with "all" or "one is enough"; every condition can be reversed with **not** |
 | **Then** | one or more cards, in order: **Change field**, **Set field in linked folder**, **Task / notification**, **Report access request**, **Send daily summary**, **Report favourite changes**, **Report sign-in protection**, **Run package on schedule**, **Start a backup**, **No further automations afterwards** |
 | **Otherwise** | none or several cards as under Then – they run if the And conditions are **not** met (see [Otherwise](#sonst)) |
@@ -245,6 +245,17 @@ The [Workbench overview](uebersicht.md) names every switched-on automation that 
 
 !!! note "Home network"
     The address starts with Ablago's address under Workbench → Email and address. If it looks like a home network, the card points this out: calls then only arrive from your own network – just right for home automation. From elsewhere it only works if Ablago is [reachable from outside](datenschutz.md#erreichbarkeit-aus-dem-internet). If you only want to expose the calls at the reverse proxy, allow `/api/aufruf/`.
+
+## If cards from packages { #wenn-karten-aus-paketen }
+
+Some packages with code declare **their own If cards**, such as "New invoice recognised" or "Account almost empty". In the editor they are listed under **Event** in a group of their own, **"Package: *name*"** – so you can see where the card comes from. Below it, the package's description explains when it triggers the card.
+
+- **Only the package itself** triggers its cards. If it sends values along, they are available as placeholders (`{betrag}`), only as the package declared them – as text.
+- **With a folder:** If the package declared folder types for the card, each trigger names a folder the package may read. Then you choose one of them under **Folder type** or leave *any registered folder type*; conditions and placeholders refer to that folder.
+- **Without a folder:** Otherwise it works like [Call from outside](#aufruf-von-aussen): conditions only on characteristics of the Library, recipients only people and roles.
+- At most 30 triggers per package and minute; Ablago rejects anything above that. Every trigger and every rejection is listed in the [package's history](pakete.md) – without the values.
+- If the package no longer offers the card after an update, or you remove the package, the automation is **switched off and paused**, with the reason next to it. It stays so you can switch it to another card.
+- The [permissions preview](pakete.md) at installation lists a package's If cards.
 
 ## Reporting to the outside { #nach-aussen }
 

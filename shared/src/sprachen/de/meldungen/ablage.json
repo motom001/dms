@@ -69,5 +69,6 @@
   "aussen.angehalten": "Zustellung an {ziel} aufgegeben ({fehler}). Bitte Ziel prüfen und die Automatisierung wieder einschalten.",
   "aussen.geheimnis": "Das Geheimnis für die Signatur lässt sich nicht lesen (Schlüssel gewechselt?) – bitte ein neues anlegen.",
   "aussen.kein-mailversand": "Der E-Mail-Versand ist nicht eingerichtet (Werkbank → E-Mail und Adresse).",
-  "beispielablage.pakete-fehlen": "Für die Beispiel-Ablage fehlen Pakete: {pakete}. Installiere sie zuerst unter Werkbank → Pakete."
+  "beispielablage.pakete-fehlen": "Für die Beispiel-Ablage fehlen Pakete: {pakete}. Installiere sie zuerst unter Werkbank → Pakete.",
+  "aufruf.nur-pakete": "Wenn-Karten eines Pakets löst nur das Paket selbst aus, über sein Dienstkonto."
 }

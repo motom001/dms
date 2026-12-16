@@ -304,7 +304,43 @@ code:
 ```
 
 - Ausgeführt wird die Karte wie „Paket nach Zeitplan ausführen“: nur mit der Wenn-Karte `zeitplan`, als Ereignis `zeitplan.ausgefuehrt` mit `aufgabe` = Schlüssel der Karte und `werte` – nur Felder der Karte, Zahlen als Zahl, Ja/Nein als `true`/`false`, Text höchstens 500 Zeichen. Das Paket arbeitet mit seinen bestätigten Rechten im Paket-Läufer; die Karte gibt keine zusätzlichen.
-- Höchstens 20 Karten mit je 10 Feldern. Wenn-Karten aus Paketen gibt es (noch) nicht.
+- Höchstens 20 Karten mit je 10 Feldern. Eigene **Wenn**-Karten: siehe [unten](#eigene-wenn-karten).
+
+### Eigene Wenn-Karten (`code.wenn_karten`) { #eigene-wenn-karten }
+
+(#1318) Ein Paket mit Code kann eigene **Wenn-Karten** anmelden, z. B. „Neue Rechnung erkannt“. Admins knüpfen eigene Automatisierungen daran; im Editor stehen sie unter „Paket: *Name*“. Das Paket löst sie selbst aus:
+
+```yaml
+code:
+  rechte:
+    lesen: [dms:post]
+  wenn_karten:
+    - schluessel: rechnung_erkannt        # a–z, 0–9, _
+      name: Neue Rechnung erkannt
+      beschreibung: Das Paket hat in der Post eine Rechnung erkannt.
+      mappentypen: [dms:post]             # optional: jede Auslösung nennt eine Mappe dieses Typs
+      werte:
+        - { schluessel: betrag, name: Betrag, typ: zahl }    # text, zahl oder janein
+    - schluessel: konto_leer
+      name: Konto fast leer
+      werte:
+        - { schluessel: konto, name: Konto, typ: text }
+```
+
+```http
+POST /api/v1/pakete/wenn/rechnung_erkannt
+Authorization: Bearer <Schlüssel des Dienstkontos>
+
+{ "mappe": "<Id der Post>", "werte": { "betrag": 42.5 } }
+```
+
+- **Nur das Paket selbst** löst seine Karten aus – über sein Dienstkonto; ein Leseschlüssel genügt. Andere Konten bekommen 403, eine nicht angemeldete Karte 404. Die Antwort ist immer nur `202 { "angenommen": true }` – sie sagt nicht, ob und welche Automatisierungen daran hängen.
+- **Werte** nur mit den angemeldeten Schlüsseln und Typen (Zahl als Zahl, Ja/Nein als `true`/`false`, Text höchstens 500 Zeichen, ohne Steuerzeichen), sonst 400. In der Automatisierung sind sie Platzhalter (`{betrag}`) – nie Feldschlüssel, nie Code.
+- **Mappe:** Nennt die Karte `mappentypen`, ist `mappe` Pflicht – eine Mappe eines dieser Typen, die das Paket lesen darf (sonst 404 bzw. 400). Die Mappentypen müssen in `rechte.lesen` (oder `schreiben`) stehen, `*` geht nicht. Ohne `mappentypen` gibt es keine Mappe: Bedingungen nur auf Merkmale der Ablage, Empfänger nur Personen und Rollen – wie beim Aufruf von außen.
+- **Bremse:** höchstens 30 Auslösungen je Paket und Minute, darüber 429. Jede Auslösung und jede Ablehnung steht im Verlauf des Pakets – ohne Werte.
+- Höchstens 10 Karten mit je 10 Werten. Die Namen `heute`, `automatisierung`, `zeitpunkt`, `titel`, `mappentyp`, `datum`, `tage`, `benutzer` und `paket` sind schon Platzhalter und als Wert nicht erlaubt.
+- **Update und Entfernen:** Bietet das Paket eine Karte nicht mehr an (oder wechselt sie zwischen mit und ohne Mappe), werden die Automatisierungen daran **ausgeschaltet und angehalten** – mit Grund; sie bleiben zum Bearbeiten. Mitgelieferte Automatisierungen dürfen nur die Wenn-Karten des eigenen Pakets verwenden.
+- Die Rechte-Vorschau bei der Installation nennt die Wenn-Karten.
 
 ### Automatisierungen im Paket { #automatisierungen-im-paket }
 

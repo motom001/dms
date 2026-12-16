@@ -10,7 +10,7 @@ In *Wenn* und *Dann* baust du die Automatisierung aus Karten zusammen – vier K
 
 | Bereich | Was hinein gehört |
 |---|---|
-| **Wenn** | genau eine Karte: ein Ereignis (Mappe angelegt, gespeichert – auf Wunsch nur bei bestimmten Feldern und **auch beim Anlegen** –, Notiz, Dokument hochgeladen, Favorit geändert, Kontosperre …), **Datum erreicht**, **Zeitplan**, **[Aufruf von außen](#aufruf-von-aussen)** oder eine [Werkbank-Karte](#werkbank-karten) (**Fehler gemeldet**, **Protokollmeldung**, **Neue Version verfügbar**) |
+| **Wenn** | genau eine Karte: ein Ereignis (Mappe angelegt, gespeichert – auf Wunsch nur bei bestimmten Feldern und **auch beim Anlegen** –, Notiz, Dokument hochgeladen, Favorit geändert, Kontosperre …), **Datum erreicht**, **Zeitplan**, **[Aufruf von außen](#aufruf-von-aussen)**, eine [Wenn-Karte eines Pakets](#wenn-karten-aus-paketen) oder eine [Werkbank-Karte](#werkbank-karten) (**Fehler gemeldet**, **Protokollmeldung**, **Neue Version verfügbar**) |
 | **Und** | keine, eine oder mehrere Bedingungen: Feldwerte wie bei den [Ansichten](sichten.md), „Mappe ist in Ansicht …“, „Mappe ist Favorit von …“, Gruppen mit „alle“ oder „eine genügt“; jede Bedingung lässt sich mit **nicht** umkehren |
 | **Dann** | eine oder mehrere Karten, der Reihe nach: **Feld ändern**, **Feld in verknüpfter Mappe setzen**, **Aufgabe / Benachrichtigung**, **Auskunftsanfrage melden**, **Tägliche Zusammenfassung senden**, **Favoriten-Änderungen melden**, **Anmeldeschutz melden**, **Paket nach Zeitplan ausführen**, **Sicherung anstoßen**, **Danach keine weiteren Automatisierungen** |
 | **Sonst** | keine oder mehrere Karten wie bei Dann – sie laufen, wenn die Und-Bedingungen **nicht** zutreffen (siehe [Sonst](#sonst)) |
@@ -245,6 +245,17 @@ Die [Übersicht der Werkbank](uebersicht.md) nennt jede eingeschaltete Automatis
 
 !!! note "Heimnetz"
     Die Adresse beginnt mit der Adresse von Ablago unter Werkbank → E-Mail und Adresse. Sieht sie nach Heimnetz aus, weist die Karte darauf hin: Aufrufe kommen dann nur aus deinem eigenen Netz an – für die Hausautomatisierung zu Hause genau richtig. Von unterwegs geht es nur, wenn Ablago [von außen erreichbar](datenschutz.md#erreichbarkeit-aus-dem-internet) ist. Wer am Reverse-Proxy nur die Aufrufe nach außen geben will, gibt `/api/aufruf/` frei.
+
+## Wenn-Karten aus Paketen { #wenn-karten-aus-paketen }
+
+Manche Pakete mit Code melden **eigene Wenn-Karten** an, etwa „Neue Rechnung erkannt“ oder „Konto fast leer“. Im Editor stehen sie unter **Ereignis** in einer eigenen Gruppe **„Paket: *Name*“** – so siehst du, woher die Karte kommt. Darunter erklärt die Beschreibung des Pakets, wann es die Karte auslöst.
+
+- **Nur das Paket selbst** löst seine Karten aus. Schickt es Werte mit, stehen sie als Platzhalter bereit (`{betrag}`), nur wie das Paket sie angemeldet hat – als Text.
+- **Mit Mappe:** Hat das Paket Mappentypen für die Karte angemeldet, nennt jede Auslösung eine Mappe, die das Paket lesen darf. Dann wählst du unter **Mappentyp** einen davon oder lässt *jeder angemeldete Mappentyp* stehen; Bedingungen und Platzhalter beziehen sich auf diese Mappe.
+- **Ohne Mappe:** Sonst ist es wie beim [Aufruf von außen](#aufruf-von-aussen): Bedingungen nur auf Merkmale der Ablage, Empfänger nur Personen und Rollen.
+- Höchstens 30 Auslösungen je Paket und Minute; was darüber liegt, lehnt Ablago ab. Jede Auslösung und jede Ablehnung steht im [Verlauf des Pakets](pakete.md) – ohne die Werte.
+- Bietet das Paket die Karte nach einem Update nicht mehr an oder entfernst du das Paket, wird die Automatisierung **ausgeschaltet und angehalten**, mit dem Grund daneben. Sie bleibt, damit du sie auf eine andere Karte umstellen kannst.
+- Die [Rechte-Vorschau](pakete.md) bei der Installation nennt die Wenn-Karten eines Pakets.
 
 ## Nach außen melden { #nach-aussen }
 

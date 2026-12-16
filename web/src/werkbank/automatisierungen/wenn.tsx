@@ -5,6 +5,9 @@ import {
   WENN_EREIGNISSE,
   WOCHENTAGE,
   zeitplanText,
+  istAufruf,
+  istBetrieb,
+  istPaketWenn,
   type Kontextdaten,
   type WennBetrieb,
   type WennKarte,
@@ -16,7 +19,7 @@ import { MODULE } from '../../../../shared/src/protokollmodule';
 import { Feld, FeldGruppe, HakenFeld } from '../../bausteine';
 import { t } from '../../sprache';
 import { AufrufWenn } from '../AutomatisierungAufruf';
-import { ereignisName, ohneMappeWenn } from './hilfen';
+import { ereignisName } from './hilfen';
 
 /**
  * Die Wenn-Karte einer Automatisierung (#675; #1279 aus Automatisierungen.tsx gezogen): Ereignis und Mappentyp, Zeitplan
@@ -42,11 +45,24 @@ export function neueWenn(art: string, alt: WennKarte, typ: Mappentyp | null, k: 
   if (istBetriebWenn(art)) return { art } as WennBetrieb;
   // Aufruf von außen (#679): zunächst ohne Parameter; Adresse und Geheimnis nach dem Speichern.
   if (art === 'aufruf') return { art: 'aufruf', parameter: [] };
-  return {
-    art: art as never,
-    typ: alt.art === 'zeitplan' || ohneMappeWenn(alt) ? null : alt.art === 'datum' ? alt.typ : (alt.typ ?? null),
-  };
+  if (art.startsWith('paket:')) return paketWennNeu(art, k);
+  return { art: art as never, typ: typBleibt(alt) };
 }
+
+/** Mappentyp, der beim Wechsel der Wenn-Karte bleibt: nur von Karten mit Mappentyp. */
+const typBleibt = (alt: WennKarte) =>
+  alt.art === 'zeitplan' || istBetrieb(alt) || istAufruf(alt) || istPaketWenn(alt) ? null : alt.art === 'datum' ? alt.typ : (alt.typ ?? null);
+
+/** Wenn-Karte eines Pakets (#1318) aus dem Wert „paket:<Paket>:<Karte>“; Werte und Mappe wie angemeldet. */
+function paketWennNeu(art: string, k: Kontextdaten): WennKarte {
+  const [, paket = '', karte = ''] = art.split(':');
+  const kk = paketWennKarte(k, paket, karte);
+  const mappe = !!kk?.typen?.length;
+  return { art: 'paket', paket, karte, werte: kk?.werte?.map((x) => x.schluessel) ?? [], mappe, ...(mappe ? { typ: null } : {}) };
+}
+const paketWennKarte = (k: Kontextdaten, paket: string, karte: string) =>
+  k.pakete?.find((p) => p.id === paket)?.wennKarten?.find((x) => x.schluessel === karte);
+
 const TAG_NAMEN = ['', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
 
 /** Wenn-Karte „Zeitplan“ (#678): Wochentage, Uhrzeit, Feiertage, „für jeden Benutzer (der Rolle …)“, Uhrzeit aus dem Profil. */
@@ -218,15 +234,75 @@ function GeaendertFelder({
   );
 }
 
+/** Wert der Auswahl „Ereignis“: bei Wenn-Karten eines Pakets „paket:<Paket>:<Karte>“. */
+const wennWert = (w: WennKarte) => (istPaketWenn(w) ? `paket:${w.paket}:${w.karte}` : w.art);
+
+/** Wenn-Karten der installierten Pakete (#1318), je Paket eine Gruppe „Paket: Name“ – die Herkunft steht dabei. */
+function PaketWennOptionen({ k }: { k: Kontextdaten }) {
+  return (
+    <>
+      {(k.pakete ?? [])
+        .filter((p) => p.wennKarten?.length)
+        .map((p) => (
+          <optgroup key={p.id} label={t('automatisierung.ui.wenn.paket-gruppe', { paket: p.name })}>
+            {p.wennKarten!.map((x) => (
+              <option key={x.schluessel} value={`paket:${p.id}:${x.schluessel}`}>
+                {x.name}
+              </option>
+            ))}
+          </optgroup>
+        ))}
+    </>
+  );
+}
+
+/** Mappentyp einer Wenn-Karte eines Pakets: nur die angemeldeten (leer = alle angemeldeten). */
+function PaketWennTyp({ w, k, setze }: { w: Extract<WennKarte, { art: 'paket' }>; k: Kontextdaten; setze: (w: WennKarte) => void }) {
+  const karte = paketWennKarte(k, w.paket, w.karte);
+  const typen = k.typen.filter((x) => karte?.typen?.includes(x.id));
+  return (
+    <Feld beschriftung={t('automatisierung.ui.wenn.typ')}>
+      <select value={w.typ ?? ''} onChange={(x) => setze({ ...w, typ: x.target.value || null })}>
+        <option value="">{t('automatisierung.ui.wenn.alle-angemeldeten')}</option>
+        {typen.map((x) => (
+          <option key={x.id} value={x.id}>
+            {x.name}
+          </option>
+        ))}
+      </select>
+    </Feld>
+  );
+}
+
+/** Beschreibung unter der Wenn-Karte. */
+function wennBeschreibung(w: WennKarte, k: Kontextdaten): string {
+  if (istPaketWenn(w)) {
+    const karte = paketWennKarte(k, w.paket, w.karte);
+    return [karte?.beschreibung, t(w.mappe ? 'automatisierung.ui.wenn.paket.mit-mappe' : 'automatisierung.ui.wenn.paket.ohne-mappe')]
+      .filter(Boolean)
+      .join(' ');
+  }
+  if (w.art === 'datum') return t('automatisierung.ui.wenn.datum.text');
+  if (w.art === 'zeitplan') return `${zeitplanText(w)}. ${t('automatisierung.ui.wenn.zeitplan.text')}`;
+  if (w.art === 'aufruf') return t('automatisierung.ui.aufruf.text');
+  return t.frei(`ereignisse.text.${ereignisSchluessel(w.art)}`);
+}
+
+/** Die Wenn-Karte, wenn sie die allgemeine Wahl „Mappentyp“ hat (nicht bei Zeitplan, Werkbank, Aufruf, Paket, Benutzer). */
+function mitTypWahl(w: WennKarte) {
+  if (w.art === 'zeitplan' || istBetrieb(w) || istAufruf(w) || istPaketWenn(w)) return null;
+  return w.art !== 'datum' && EREIGNISKATALOG[w.art].gruppe === 'benutzer' ? null : w;
+}
+
 export function WennEditor({ w, k, setze }: { w: WennKarte; k: Kontextdaten; setze: (w: WennKarte) => void }) {
   const typen = k.typen.filter((x) => x.system !== 'benutzer' && x.system !== 'rolle');
   const typ = kontextTyp(w, k.typen);
-  const benutzerGruppe = w.art === 'zeitplan' || ohneMappeWenn(w) || (w.art !== 'datum' && EREIGNISKATALOG[w.art].gruppe === 'benutzer');
+  const mitTyp = mitTypWahl(w);
   return (
     <div className="karte offen">
       <div className="raster">
         <Feld beschriftung={t('automatisierung.ui.wenn.ereignis')}>
-          <select value={w.art} onChange={(x) => setze(neueWenn(x.target.value, w, typ, k))}>
+          <select value={wennWert(w)} onChange={(x) => setze(neueWenn(x.target.value, w, typ, k))}>
             <option value="datum">{ereignisName('datum')}</option>
             <option value="zeitplan">{ereignisName('zeitplan')}</option>
             <option value="aufruf">{ereignisName('aufruf')}</option>
@@ -239,16 +315,25 @@ export function WennEditor({ w, k, setze }: { w: WennKarte; k: Kontextdaten; set
                 ))}
               </optgroup>
             ))}
+            <PaketWennOptionen k={k} />
+            {/* Karte eines Pakets, das sie nicht mehr anbietet: bleibt sichtbar, das Problem nennt den Grund. */}
+            {istPaketWenn(w) && !paketWennKarte(k, w.paket, w.karte) && (
+              <option value={wennWert(w)}>{t('automatisierung.ui.wenn.paket-fehlt', { paket: w.paket, karte: w.karte })}</option>
+            )}
           </select>
         </Feld>
-        {!benutzerGruppe && (
+        {mitTyp && (
           <Feld beschriftung={t('automatisierung.ui.wenn.typ')}>
             <select
-              value={w.typ ?? ''}
+              value={mitTyp.typ ?? ''}
               onChange={(x) =>
-                setze(w.art === 'datum' ? { ...w, typ: x.target.value, feld: '' } : { ...w, typ: x.target.value || null, felder: [] })
+                setze(
+                  mitTyp.art === 'datum'
+                    ? { ...mitTyp, typ: x.target.value, feld: '' }
+                    : { ...mitTyp, typ: x.target.value || null, felder: [] },
+                )
               }>
-              {w.art !== 'datum' && <option value="">{t('automatisierung.ui.wenn.alle-typen')}</option>}
+              {mitTyp.art !== 'datum' && <option value="">{t('automatisierung.ui.wenn.alle-typen')}</option>}
               {typen.map((x) => (
                 <option key={x.id} value={x.id}>
                   {x.name}
@@ -257,21 +342,14 @@ export function WennEditor({ w, k, setze }: { w: WennKarte; k: Kontextdaten; set
             </select>
           </Feld>
         )}
+        {istPaketWenn(w) && w.mappe && <PaketWennTyp w={w} k={k} setze={setze} />}
         {w.art === 'zeitplan' && <ZeitplanEditor w={w} k={k} setze={setze} />}
         {w.art === 'protokoll.meldung' && <ProtokollFilter w={w} setze={setze} />}
         {w.art === 'aufruf' && <AufrufWenn w={w} setze={setze} />}
         {w.art === 'datum' && <DatumFelder w={w} typ={typ} setze={setze} />}
         {w.art === 'mappe.geaendert' && <GeaendertFelder w={w} typ={typ} setze={setze} />}
       </div>
-      <p className="leise klein">
-        {w.art === 'datum'
-          ? t('automatisierung.ui.wenn.datum.text')
-          : w.art === 'zeitplan'
-            ? `${zeitplanText(w)}. ${t('automatisierung.ui.wenn.zeitplan.text')}`
-            : w.art === 'aufruf'
-              ? t('automatisierung.ui.aufruf.text')
-              : t.frei(`ereignisse.text.${ereignisSchluessel(w.art)}`)}
-      </p>
+      <p className="leise klein">{wennBeschreibung(w, k)}</p>
     </div>
   );
 }

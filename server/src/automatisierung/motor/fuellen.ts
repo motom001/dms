@@ -31,6 +31,12 @@ function ausDemEreignis(art: string | undefined, daten: Record<string, unknown>,
     const p = daten.parameter && typeof daten.parameter === 'object' ? (daten.parameter as Record<string, unknown>) : {};
     for (const [k, w] of Object.entries(p)) if (typeof w === 'string' && !Object.hasOwn(fest, k)) fest[k] = w;
   }
+  // Wenn-Karte eines Pakets (#1318): Zeitpunkt und die geprüften Werte – nur Text, wie beim Aufruf.
+  if (art === 'paket') {
+    fest.zeitpunkt = zeitpunktText(daten.zeitpunkt);
+    const w = daten.werte && typeof daten.werte === 'object' ? (daten.werte as Record<string, unknown>) : {};
+    for (const [k, v] of Object.entries(w)) if (typeof v === 'string' && !Object.hasOwn(fest, k)) fest[k] = v;
+  }
   if (art === 'auskunft.zustand')
     fest.auskunft_zustand = istAnfrageZustand(daten.zustand) ? t.frei(`automatisierung.platzhalter.zustand.${daten.zustand}`) : '';
 }

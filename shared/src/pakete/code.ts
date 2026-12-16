@@ -24,6 +24,7 @@ import type { PaketKarte } from '../automatisierung';
 
 import { istPaketdatenBereich, PAKETDATEN_BEREICHE, NACHWEIS_BEREICHE } from '../paketdaten';
 import { liesAngebote } from '../angebote';
+import { liesWennKarten, wennKartenTeil } from '../paketwenn';
 
 /** Liest eine Liste von Texten; sonst ein Fehler mit der Stelle und eine leere Liste. Doppelte fallen weg. */
 type ListenLeser = (v: unknown, wo: string) => string[];
@@ -81,6 +82,8 @@ export function liesCode(c: unknown, dateien: Array<{ name: string; groesse: num
   // Schreiben setzt Lesen voraus.
   const lesenAlle = [...new Set([...rechte.lesen, ...rechte.schreiben])];
   pruefeMappentypenLesbar(mappentypen, lesenAlle, fehler);
+  // Eigene Wenn-Karten (#1318): Mappentypen nur, die das Paket lesen darf.
+  const wennKarten = liesWennKarten(x.wenn_karten, lesenAlle, fehler);
   const { schnittstellen, schreiben, dokumente } = rechte;
   return {
     code: fehler.length
@@ -102,6 +105,7 @@ export function liesCode(c: unknown, dateien: Array<{ name: string; groesse: num
           ...(archivfassung && schnittstellen.includes('dms:archivfassung') ? { archivfassung } : {}),
           ...(mappentypen.length ? { mappentypen } : {}),
           ...(karten.length ? { karten } : {}),
+          ...wennKartenTeil(wennKarten),
           ...angebote,
         },
     fehler,
