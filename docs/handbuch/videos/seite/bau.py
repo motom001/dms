@@ -46,7 +46,7 @@ T = {
    v_hilfe='Steht in Ablago unter Werkbank › Übersicht.', zuruecksetzen='Filter zurücksetzen',
    ein='Video', mehr='Videos', keins='Kein Video passt zu diesen Filtern.', abspielen='abspielen',
    weiter='Im Handbuch weiterlesen ›', zurueck='‹ Alle Videos', schritte='Schritte im Video', seit='Seit Version', aufg='aufgenommen mit', neu_in='Was in Version {v} neu war', neu_bereich='Neu in {v}', neu='Neu',
-   footer='Ablago · Dokumentenablage für zu Hause und kleine Betriebe · Videos: <a href="https://creativecommons.org/licenses/by/4.0/deed.de" rel="license">CC BY 4.0</a>, Ablago-Projekt. Teilen und bearbeiten erlaubt, mit Namensnennung.',
+   footer='Ablago · Dokumentenablage für zu Hause und kleine Betriebe · Videos: <a href="https://creativecommons.org/licenses/by/4.0/deed.de" rel="license">CC BY 4.0</a>, Ablago-Projekt. Du darfst die Videos gern teilen, zeigen und in eigenen Videos weiterverwenden, auch zugeschnitten oder übersetzt. Wir bitten nur um die Nennung „Ablago“ und einen Link auf <a href="https://ablago.app">ablago.app</a>. Wir freuen uns über jede Verwendung!',
    links=[('https://ablago.app','Webseite'),('https://ablago.app/impressum.html','Impressum'),('https://ablago.app/datenschutz.html#videos','Datenschutz'),('https://github.com/motom001/dms','Quellcode')]),
  'en': dict(lang='en', title='Ablago videos', desc='Short videos about the features of Ablago, without tracking and without cookies.', home='/en/', nav='Main navigation',
    site='https://ablago.app/en/', site_l='Website', help='https://help.ablago.app/en/', help_l='Help', cat_l='Catalog', lang_group='Language',
@@ -63,7 +63,7 @@ T = {
    weiter='Continue in the manual ›', zurueck='‹ All videos', schritte='Steps in the video', seit='Since version', aufg='recorded with', neu_in='What was new in version {v}', neu_bereich='New in {v}', neu='New',
    melden='Found a mistake in the video?', melden_issue='Report it on GitHub', melden_mail='by email',
    betreff='Mistake in video: {titel}', mailtext='Hello Thomas,\n\nin the video "{titel}" I noticed a mistake at {zeit}:\n\n\n\nPage: {url}\n\nThank you!',
-   footer='Ablago · document filing for home and small businesses · Videos: <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a>, Ablago project. Share and adapt with attribution.',
+   footer='Ablago · document filing for home and small businesses · Videos: <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a>, Ablago project. You are welcome to share and show the videos and to use them in your own videos, also cut or translated. We only ask you to name “Ablago” and link to <a href="https://ablago.app">ablago.app</a>. We are happy about every use!',
    links=[('https://ablago.app/en/','Website'),('https://ablago.app/en/legal-notice.html','Legal notice'),('https://ablago.app/en/privacy.html#videos','Privacy'),('https://github.com/motom001/dms','Source code')]),
 }
 
