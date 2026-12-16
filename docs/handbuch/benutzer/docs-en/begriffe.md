@@ -606,6 +606,10 @@ The command "dms" in the container for emergencies and operation.
 <a id="debug-modus"></a>**Debug mode** (*Debug-Modus*) · ✗ technical term · advanced users  
 A more detailed technical log for troubleshooting.
 
+<a id="gerat-auf-dem-ablago-lauft"></a>**device Ablago runs on** (*Gerät, auf dem Ablago läuft*) · ✓ everyday word · administration  
+The computer Ablago is installed on – a NAS, a mini PC or Raspberry Pi, a rented server or a container at a cloud provider. Texts that hold for every setup call it this; "NAS" is only written where only a NAS is meant (such as its Docker interface), and then next to the way at a cloud provider (its log, its volume).  
+See also: [Emergency sheet](#notfallblatt), [Backup](#sicherung), [Log](#protokoll).
+
 <a id="notfallkontakt"></a>**Emergency contact** (*Notfallkontakt*) · ✓ everyday word · administration  
 A person you trust who should be asked in an emergency. They appear on the emergency sheet and get a short info email, but no access.  
 See also: [Emergency sheet](#notfallblatt).
