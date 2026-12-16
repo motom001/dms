@@ -50,12 +50,14 @@ rauchtest(
       const datenbank = s.getByRole('heading', { name: 'Datenbank', exact: true });
       const neuOderWiederherstellen = s.getByRole('heading', { name: 'Neu einrichten oder wiederherstellen?' });
       await codeFeld.or(datenbank).or(neuOderWiederherstellen).first().waitFor();
-      if (await codeFeld.isVisible()) {
+      const mitCode = await codeFeld.isVisible();
+      if (mitCode) {
         await codeFeld.fill(await einrichtungscode());
         await s.getByRole('button', { name: 'Weiter' }).click();
       }
       await datenbank.or(neuOderWiederherstellen).first().waitFor();
-      if (await datenbank.isVisible()) {
+      const mitDatenbank = await datenbank.isVisible();
+      if (mitDatenbank) {
         await s.getByRole('textbox', { name: /^Server/ }).fill(process.env.DB_HOST ?? 'localhost');
         await s.getByRole('textbox', { name: /^Datenbank/ }).fill(process.env.DB_NAME ?? 'dms_rauchtest');
         await s.getByRole('textbox', { name: /^Benutzer/ }).fill(process.env.DB_BENUTZER ?? 'dms');
@@ -69,6 +71,10 @@ rauchtest(
         await weiter.click();
       }
       await neuOderWiederherstellen.waitFor({ timeout: 90_000 });
+      // #1996: Übersprungene Schritte fehlen in der Schrittleiste und in der Zählung.
+      const weg = Number(!mitCode) + Number(!mitDatenbank);
+      await s.getByRole('list', { name: `Schritt ${4 - weg} von ${12 - weg}: Neu oder Sicherung` }).waitFor();
+      await s.getByText(`Einrichtung · Schritt ${4 - weg} von ${12 - weg}`).waitFor();
       await s.getByRole('button', { name: /^Neu einrichten/ }).click();
       await s.getByLabel(/Name deiner Ablage/).fill('Familie Beispiel');
       await s.getByRole('button', { name: 'Weiter' }).click();
@@ -90,6 +96,9 @@ rauchtest(
       const stufen = s.getByRole('group', { name: 'Wie viel soll die Werkbank zeigen?' });
       assert.ok(await stufen.getByRole('radio', { name: /^Einsteiger/ }).isChecked(), 'Vorgabe zu Hause: Einsteiger');
       await stufen.getByRole('radio', { name: /^Haushalt/ }).check();
+      // Beispiel-Ablage (#2000): eigene Frage, zu Hause vorgewählt „Ja“. Ohne Pakete (Rauchtest) bleibt es beim Hinweis.
+      const beispiele = s.getByRole('group', { name: 'Möchtest du mit Beispielen starten?' });
+      assert.ok(await beispiele.getByRole('radio', { name: /^Ja, mit Beispielen/ }).isChecked(), 'Vorgabe zu Hause: mit Beispielen');
       await assistentAxe(s, 'Nutzung');
       await s.getByRole('button', { name: 'Weiter' }).click();
       await wasDarfAblago(s);

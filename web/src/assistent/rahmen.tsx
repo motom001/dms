@@ -5,7 +5,7 @@ import { Marke } from '../Marke';
 import { rueckfrage } from '../rueckfrage';
 import { t } from '../sprache';
 import { ladeDatei, merkeDatei } from './datei';
-import { setzeStand, useAssistent, type Ansicht } from './stand';
+import { setzeStand, useAssistent, type Ansicht, type Assistentenstand } from './stand';
 
 /**
  * Einrichtungsassistent (#119, #804): erst sammeln, dann eine Zusammenfassung, dann „Jetzt einrichten“.
@@ -72,7 +72,12 @@ export interface Leiste {
   gesperrt?(i: number): string | null;
 }
 
-function Fortschritt({ aktiv, leiste }: { aktiv: number; leiste?: Leiste }) {
+/** Ausgelassen (#1996): „Code“ und „Datenbank“, wenn diese Einrichtung sie nicht zeigt – sie fehlen in Leiste und Zählung. */
+function ausgelassenFuer(technisch: Assistentenstand['technisch']) {
+  return (i: number) => (i === VOR.code && technisch?.code === false) || (i === VOR.datenbank && technisch?.datenbank === false);
+}
+
+function Fortschritt({ aktiv, leiste, ausgelassen }: { aktiv: number; leiste?: Leiste; ausgelassen: (i: number) => boolean }) {
   return (
     <Schrittleiste
       schritte={SCHRITTE}
@@ -80,6 +85,7 @@ function Fortschritt({ aktiv, leiste }: { aktiv: number; leiste?: Leiste }) {
       erledigt={leiste ? (i) => leiste.erledigt(i) : undefined}
       klick={leiste?.klick ? (i) => leiste.klick!(i) : undefined}
       gesperrt={leiste?.gesperrt ? (i) => leiste.gesperrt!(i) : undefined}
+      ausgelassen={ausgelassen}
     />
   );
 }
@@ -179,6 +185,10 @@ export function Rahmen({
   datei?: { ohneCode?: boolean; imEinrichtungsmodus?: boolean };
 }) {
   const st = useAssistent();
+  const ausgelassen = ausgelassenFuer(st.technisch);
+  // Kopf und Leiste zählen nur die Schritte, die diese Einrichtung zeigt (#1996).
+  const vorher = SCHRITTE.filter((_, i) => i < aktiv && ausgelassen(i)).length;
+  const alle = SCHRITTE.filter((_, i) => i !== aktiv && ausgelassen(i)).length;
   return (
     <div className="kartenseite">
       <div className="karte breit assistent">
@@ -186,13 +196,13 @@ export function Rahmen({
           <Marke logo={null} schriftzug="Ablago" gross />
         </div>
         <div className="assistent-kopf">
-          <p className="ueber">{t('einrichtung.kopf', { nr: aktiv + 1, von: SCHRITTE.length })}</p>
+          <p className="ueber">{t('einrichtung.kopf', { nr: aktiv + 1 - vorher, von: SCHRITTE.length - alle })}</p>
           <span className="assistent-kopf-rechts">
             {datei && <DateiLaden {...datei} />}
             <SchrittHilfe aktiv={aktiv} />
           </span>
         </div>
-        <Fortschritt aktiv={aktiv} leiste={leiste} />
+        <Fortschritt aktiv={aktiv} leiste={leiste} ausgelassen={ausgelassen} />
         {datei && st.dateiFehler.length > 0 && (
           <div className="hinweis schlecht stapel" role="alert">
             <p>

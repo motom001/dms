@@ -3,7 +3,6 @@ import { BUNDESLAENDER } from '../../../shared/src/feiertage';
 import { REGION_STANDARD } from '../../../shared/src/region';
 import { regionenAusRegeln, regionspaketFuer } from '../../../shared/src/regionspaket';
 import { PAKETE_JE_NUTZUNG } from '../../../shared/src/einrichtungsplan';
-import { BEISPIEL_NOETIG } from '../../../shared/src/beispielablage';
 import { DARF_VORGABE, type PaketeGrenze } from '../../../shared/src/darf';
 import { erreichbar, NOTFALLKONTAKTE_MAX, pruefeNotfallkontakt, type NotfallkontaktEingabe } from '../../../shared/src/notfallkontakte';
 import { Etikett, Feld, HakenFeld, Knopf } from '../bausteine';
@@ -17,7 +16,7 @@ import { Navigation, Probleme, pruefeSchritt, useSenden, weiterVon, zurueckVon }
 import { gesperrteAus } from './paketwahl';
 import { Laedt, PaketeVorschlag } from './PaketeVorschlag';
 import { NR, Rahmen, type Leiste } from './rahmen';
-import { geheim, setzeSammlung, type MailSammlung, type Sammlung } from './stand';
+import { geheim, paketeFuerBeispiele, setzeSammlung, type MailSammlung, type Sammlung } from './stand';
 
 /** Schritte „Pakete dazuholen“ und „Optionales“ mit Notfallkontakten (#1279 aus Schritte.tsx gezogen). */
 
@@ -269,8 +268,8 @@ export function OptionalSchritt({ s, zurWahl, leiste }: { s: Sammlung; zurWahl: 
   // E-Mail-Versand mit demselben Formular wie in der Werkbank (#813); es sammelt nur, gespeichert wird bei „Jetzt einrichten“.
   const mail = useRef<MailGriff | null>(null);
   const vorschlag = typeof location !== 'undefined' ? location.origin : '';
-  // Eine Frage nach Beispielen (#1592): Die Beispiel-Ablage braucht Basis, Haushalt und Verträge unter den Paketen.
-  const beispielOk = BEISPIEL_NOETIG.every((id) => s.pakete?.pakete.some((p) => p.id === id));
+  // Beispiel-Ablage (#2000): gefragt im Schritt „Nutzung“; hier nur der Hinweis, wenn dafür Pakete fehlen.
+  const ohnePaketeFuerBeispiele = !!s.optional.beispielablage && !paketeFuerBeispiele(s);
   const m = o.mail;
   const merke = () => {
     // Passwort nur im Speicher (geheim), im Sammelstand (sessionStorage) steht nur, ob eines eingegeben ist.
@@ -282,7 +281,6 @@ export function OptionalSchritt({ s, zurWahl, leiste }: { s: Sammlung; zurWahl: 
       optional: {
         ...o,
         beispiele: false,
-        beispielablage: !!o.beispielablage && beispielOk,
         mail: m ? { ...m, ...angaben, mitPasswort: !!passwort } : null,
       },
     }));
@@ -321,19 +319,13 @@ export function OptionalSchritt({ s, zurWahl, leiste }: { s: Sammlung; zurWahl: 
             </select>
           </Feld>
         </section>
-        <section className="blatt">
-          <h2 className="h3">{t('einrichtung.optional.beispiele.titel')}</h2>
-          <HakenFeld
-            beschriftung={t('einrichtung.optional.beispielablage')}
-            hinweis={beispielOk ? t('einrichtung.optional.beispielablage.hinweis') : t('einrichtung.optional.beispielablage.ohne')}>
-            <input
-              type="checkbox"
-              checked={!!o.beispielablage && beispielOk}
-              disabled={!beispielOk}
-              onChange={(e) => setO({ ...o, beispielablage: e.target.checked })}
-            />
-          </HakenFeld>
-        </section>
+        {ohnePaketeFuerBeispiele && (
+          <div className="hinweis info klein">
+            <p>
+              <strong>{t('einrichtung.optional.beispiele.titel')}:</strong> {t('einrichtung.optional.beispielablage.ohne')}
+            </p>
+          </div>
+        )}
         <section className="blatt" id="mail">
           <h2 className="h3">{t('einrichtung.optional.mail')}</h2>
           <p className="leise klein">{t('einrichtung.optional.mail.text')}</p>
