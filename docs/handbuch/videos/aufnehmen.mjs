@@ -102,12 +102,12 @@ for (const v of videos) {
     fehler++;
     console.error(`✗ ${v.id}: ${e.message}`);
     // Was die Seite gerade zeigt, damit der Fehler auch ohne das Bild im Artefakt zu verstehen ist.
-    const zu_sehen = await h.s
+    const sichtbar = await h.s
       .locator('main, body')
       .first()
       .innerText()
       .catch(() => '');
-    console.error(zu_sehen.slice(0, 1500));
+    console.error(sichtbar.slice(0, 1500));
     await h.s.screenshot({ path: join(ROH, `${v.id}-fehler.png`) }).catch(() => {});
   }
   const pfad = await h.ende();
