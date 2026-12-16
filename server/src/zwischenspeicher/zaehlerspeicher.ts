@@ -181,6 +181,7 @@ export const OHNE_FOLGEN = new Set<string>([
   'notiereVerlauf',
   'paketVerlauf',
   'paketAuslastung',
+  'paketFehlerSeit',
   'loescheVerlauf',
   'speicherePaketCode',
   'loeschePaketCode',

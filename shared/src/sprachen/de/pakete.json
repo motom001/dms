@@ -751,5 +751,10 @@
   "anbieter.name.ablago.briefsatz": "Briefsatz",
   "anbieter.name.ablago.erechnung": "E-Rechnung lesen",
   "ki.ausgenommen": "Ausgenommen: {namen}",
-  "ki.zur-feinabstimmung": "Zur Feinabstimmung"
+  "ki.zur-feinabstimmung": "Zur Feinabstimmung",
+  "fehler-gehaeuft.titel": "Bei „{name}“ häufen sich Fehler.",
+  "fehler-gehaeuft.fehler": "In den letzten 24 Stunden ist es {fehler}-mal von {aufrufe} Aufrufen mit einem Fehler abgebrochen. Im Verlauf siehst du, was es gemeldet hat.",
+  "fehler-gehaeuft.zeit": "In den letzten 24 Stunden hat es {fehler}-mal von {aufrufe} Aufrufen zu lange gebraucht und wurde abgebrochen. Im Verlauf siehst du, wann.",
+  "fehler-gehaeuft.speicher": "In den letzten 24 Stunden hat es {fehler}-mal von {aufrufe} Aufrufen zu viel Speicher gebraucht und wurde abgebrochen. Im Verlauf siehst du, wann.",
+  "fehler-gehaeuft.knopf": "Zum Verlauf"
 }

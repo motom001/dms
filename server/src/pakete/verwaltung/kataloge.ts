@@ -42,6 +42,8 @@ import { liesPaket } from './lesen';
 import { type Abruf, type Handelnder, log, type Quelle } from './optionen';
 import { liesZip } from './zip-lesen';
 import { PaketHerkunft } from './herkunft';
+import { gehaeufteFehler } from '../fehlerhaeufung';
+import type { GehaeufteFehler } from '../../../../shared/src/paketreiter';
 
 /** Kataloge, Quellen, Signaturprüfung, Laden und Updates. */
 export abstract class PaketKataloge extends PaketHerkunft {
@@ -290,9 +292,12 @@ export abstract class PaketKataloge extends PaketHerkunft {
     // Beschädigt (#1551): eigene Mappentypen oder Ansichten fehlen – die Paketseite bietet Lösungen an.
     const typIds = new Set((await this.d.mappentypen.listeTypen()).map((x) => x.id));
     const sichtIds = new Set((await this.d.sichtenVerwaltung.listeSichten()).map((x) => x.id));
+    // Gehäufte Fehler (#1314): ein Hinweis am Paket, mit Weg in den Verlauf.
+    const gehaeuft = await gehaeufteFehler(this.d.kern.repo).catch(() => new Map<string, GehaeufteFehler>());
     const mitBestand = (p: InstalliertesPaket) => {
       const fehlt = fehlendeTeile(p, typIds, sichtIds);
-      return fehlt ? { ...p, fehlt } : p;
+      const f = gehaeuft.get(p.id);
+      return { ...p, ...(fehlt ? { fehlt } : {}), ...(f ? { fehlerGehaeuft: f } : {}) };
     };
     return Promise.all(
       pakete.map(mitBestand).map(async (p) =>

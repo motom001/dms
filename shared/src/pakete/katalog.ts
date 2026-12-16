@@ -341,6 +341,8 @@ export interface InstalliertesPaket {
   einstellungen?: import('../paketeinstellungen').Einstellungsbeschreibung | null;
   /** Nur in der Antwort der Werkbank: beschädigt (#1551) – diese eigenen Mappentypen bzw. Ansichten fehlen. */
   fehlt?: FehlendeTeile;
+  /** Nur in der Antwort der Werkbank: Fehler häufen sich in den letzten 24 Stunden (#1314). */
+  fehlerGehaeuft?: import('../paketreiter').GehaeufteFehler;
   /** Nur in der Antwort der Werkbank: Pflichtfelder der Einstellungen fehlen (#197). */
   einstellungenNoetig?: boolean;
   /** Nur in der Antwort der Werkbank: Sprachpaket (#731) – Übersetzung zu so viel Prozent vollständig (diese Version). */

@@ -1,7 +1,7 @@
 /** Schnittstelle des Repos (#1278 aus repo/index.ts): Pakete, ihre Ereignisse, Ereigniskatalog, Abläufe und Hinweise. */
 import type { InstalliertesPaket } from '../../../../shared/src/pakete';
 import type { SprachpaketDaten, PaketEreignis, NeuesKatalogEreignis, GespeichertesKatalogEreignis } from './typen';
-import type { VerlaufNeu, VerlaufEintrag, Auslastung } from '../../../../shared/src/paketreiter';
+import type { VerlaufNeu, VerlaufEintrag, Auslastung, PaketFehlerZahl } from '../../../../shared/src/paketreiter';
 import type { MappenAblauf, AblaufAngehalten, Ablaufvorlage, AblaufVerlauf } from '../../../../shared/src/ablaufvorlagen';
 import type { PaketHinweis } from '../../../../shared/src/berechnet';
 
@@ -46,6 +46,8 @@ export interface RepoPakete {
   paketVerlauf(paketId: string, f: { vor?: number | null; anzahl: number; nurFehler?: boolean; suche?: string }): Promise<VerlaufEintrag[]>;
   /** Auslastung je Tag der letzten `tage` Tage und der letzte Aufruf. */
   paketAuslastung(paketId: string, tage: number): Promise<Auslastung>;
+  /** Aufrufe und Fehler je Paket seit `seit` (ISO), für den Hinweis bei gehäuften Fehlern (#1314); nur Pakete mit Aufrufen. */
+  paketFehlerSeit(seit: string): Promise<PaketFehlerZahl[]>;
   /** Verlauf eines entfernten Pakets verwerfen. */
   loescheVerlauf(paketId: string): Promise<void>;
   /** Noch nicht zugestellte Ereignisse einer Art zu diesen Dokumenten verwerfen (#458, Texterkennung abbrechen); liefert die Anzahl. */
