@@ -721,9 +721,10 @@ async function einrichtenImBrowser(browser, bild) {
   await s.getByRole('heading', { name: w('Was darf Ablago?') }).waitFor();
   await bild(s, 'einrichtung-darf', { fullPage: true });
   await s.getByRole('button', { name: w('Weiter') }).click();
-  // Pakete (#460, #1566): Ablago wählt aus dem Katalog (ohne Internet: Hinweis), dann überspringen.
+  // Pakete (#460, #1566): Ablago wählt aus dem Katalog (ohne Internet: Hinweis), dann überspringen. Mit Internet lädt
+  // die Einordnung die Archive der Pakete mit Code (über 100 MB) – bei langsamem Netz länger als 30 s.
   await s.getByRole('heading', { name: w('Diese Pakete richtet Ablago für euch ein') }).waitFor();
-  await s.getByRole('button', { name: w('Überspringen') }).waitFor({ timeout: 30_000 });
+  await s.getByRole('button', { name: w('Überspringen') }).waitFor({ timeout: 120_000 });
   await bild(s, 'einrichtung-pakete', { fullPage: true });
   await s.getByRole('button', { name: w('Überspringen') }).click();
   await s.getByRole('heading', { name: w('Optionales') }).waitFor();

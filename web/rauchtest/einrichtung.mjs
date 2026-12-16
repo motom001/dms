@@ -94,9 +94,10 @@ rauchtest(
       await s.getByRole('button', { name: 'Weiter' }).click();
       await wasDarfAblago(s);
       await ablagoWaehltPakete(s);
-      // Pakete: ohne Internet nur ein Hinweis – die Rauchtests brauchen keine Pakete.
+      // Pakete: ohne Internet nur ein Hinweis – die Rauchtests brauchen keine Pakete. Mit Internet lädt Ablago für die
+      // Einordnung die Archive der Pakete mit Code (über 100 MB); bei langsamem Netz dauert das deutlich länger als 30 s.
       await s.getByRole('heading', { name: 'Diese Pakete richtet Ablago für euch ein' }).waitFor();
-      await s.getByRole('button', { name: 'Überspringen' }).click({ timeout: 30_000 });
+      await s.getByRole('button', { name: 'Überspringen' }).click({ timeout: 75_000 });
       await s.getByRole('heading', { name: 'Optionales' }).waitFor();
       // Notfallkontakt (#1215): „+ Notfallkontakt“ klein, Entfernen leise mit Rückfrage – danach ist die Liste wieder leer.
       const nk = s.locator('#notfallkontakte');

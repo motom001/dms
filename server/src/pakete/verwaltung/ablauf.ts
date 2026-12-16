@@ -322,14 +322,21 @@ export abstract class PaketAblauf extends PaketInstallieren {
     return erlaubt(grenze, stufe) ? { erlaubt: true } : { erlaubt: false, grund: t(`werkbank.darf.grund.${stufe}`, { name }) };
   }
 
-  /** Code und Herausgeber aus dem Manifest eines Katalogpakets – je Archiv (Prüfsumme) einmal geladen. */
-  private readonly codeAngaben = new Map<string, { code: PaketCode | undefined; herausgeber: string | null }>();
-  private async codeAngabe(id: string, v: KatalogVersion, url: string) {
+  /**
+   * Code und Herausgeber aus dem Manifest eines Katalogpakets – je Archiv (Prüfsumme) einmal geladen. Gemerkt wird
+   * schon der laufende Abruf: Der Assistent fragt die Einordnung mehrmals kurz hintereinander an, und jeder Aufruf
+   * lud sonst alle Archive des Katalogs (über 100 MB) noch einmal. Ein gescheiterter Abruf wird vergessen.
+   */
+  private readonly codeAngaben = new Map<string, Promise<{ code: PaketCode | undefined; herausgeber: string | null }>>();
+  private codeAngabe(id: string, v: KatalogVersion, url: string) {
     const da = this.codeAngaben.get(v.sha256);
     if (da) return da;
-    const { paket } = await this.lade(id, v.version, url);
-    const x = { code: paket.code?.info, herausgeber: paket.manifest.herausgeber ?? null };
+    const x = this.lade(id, v.version, url).then(({ paket }) => ({
+      code: paket.code?.info,
+      herausgeber: paket.manifest.herausgeber ?? null,
+    }));
     this.codeAngaben.set(v.sha256, x);
+    x.catch(() => this.codeAngaben.delete(v.sha256));
     return x;
   }
 
