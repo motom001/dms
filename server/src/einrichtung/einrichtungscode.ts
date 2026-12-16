@@ -65,7 +65,7 @@ const angabe = (e: unknown): { eingabe: unknown; heimnetz: boolean } =>
     : { eingabe: e, heimnetz: false };
 
 /** Ein eigener Code (#1593) braucht so viele Buchstaben und Ziffern – wie der zufällige – und so viele verschiedene. */
-export const EIGENER_CODE_MIN = 12;
+const EIGENER_CODE_MIN = 12;
 const EIGENER_CODE_MAX = 64;
 const EIGENER_CODE_VERSCHIEDEN = 6;
 
