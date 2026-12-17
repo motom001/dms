@@ -1,0 +1,3 @@
+/* Teilen → Ablago (#2002): die Seite nach dem Teilen – ein Blatt in der Mitte, mit Abstand zur Kopfzeile. */
+.seite { padding-top: 20px; }
+.liste { margin: 0; padding-left: 20px; }

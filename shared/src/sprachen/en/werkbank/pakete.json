@@ -59,6 +59,11 @@
   "pakete.abruf.neu_other": "Fetched at {zeit} · {anzahl} new versions",
   "pakete.abruf.aktuell": "Fetched at {zeit} · Everything up to date",
   "pakete.abruf.fehler": "Fetch at {zeit}: no catalogue reachable",
+  "pakete.archiv-neu.haken_one": "Recreate existing archive version ({anzahl} document)",
+  "pakete.archiv-neu.haken_other": "Recreate existing archive versions ({anzahl} documents)",
+  "pakete.archiv-neu.hinweis": "From version {version} on, archive versions get better. After the update Ablago recreates the older ones in the background; the previous one stays until the new one is done. You can also do this later under Workbench → Maintenance.",
+  "pakete.archiv-neu.gestartet": "The archive versions are now being recreated in the background. You can see the progress under Workbench → Maintenance.",
+  "pakete.archiv-neu.belegt": "Another job is running right now. Start “Recreate archive versions” later under Workbench → Maintenance.",
   "pakete.abruf.ergaenzungen_one": "{text} · {anzahl} new add-on",
   "pakete.abruf.ergaenzungen_other": "{text} · {anzahl} new add-ons",
   "pakete.ergaenzungen-neu.titel": "New for your packages",
@@ -549,5 +554,7 @@
   "paketnutzung.unbekannt": "Deleted person",
   "paketnutzung.stand-gut": "last {zeit} successful",
   "paketnutzung.stand-fehler": "last {zeit} failed",
-  "paketnutzung.seit": "connected since {zeit}"
+  "paketnutzung.seit": "connected since {zeit}",
+  "paketnutzung.heimnetz": "Allow addresses in the home network",
+  "paketnutzung.heimnetz-hinweis": "One host per line, e.g. nextcloud.fritz.box. Users may then enter this host as their address, and Ablago sends their login there. Only https://. Empty: no addresses in the home network."
 }

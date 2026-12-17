@@ -200,6 +200,9 @@ begriffe:
   Zuordnen:
     begriff: Assign
     beschreibung: Assigning post to an existing or new folder. The documents move into the folder's tab in the process.
+  Zusammenführen:
+    begriff: Merge
+    beschreibung: Turning two folders of the same type that were created twice into one. Documents, notes, tasks and references move to the folder that stays; the other goes to the bin.
   Kanal:
     begriff: Channel
     beschreibung: How post came into Ablago or went out. Ablago sets Uploaded, email, Folder (intake folder) and API itself; Scan, Import and WebDAV can be chosen by hand in the list.

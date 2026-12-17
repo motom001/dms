@@ -570,5 +570,6 @@
   "geraete.tb.ablehnen": "Ablehnen",
   "geraete.tb.verbunden": "Thunderbird ist verbunden.",
   "geraete.tb.verbunden.text": "In Thunderbird steht jetzt „An Ablago“. Was du damit schickst, liegt gleich in deiner Neuen Post.",
-  "geraete.tb.abgelehnt": "Abgelehnt. Thunderbird bekommt keinen Zugang."
+  "geraete.tb.abgelehnt": "Abgelehnt. Thunderbird bekommt keinen Zugang.",
+  "paketbereich.adresse-hinweis": "Nur https://. Ablago schickt nur an diese Adresse (und an Adressen desselben Anbieters), nie ins Heimnetz."
 }

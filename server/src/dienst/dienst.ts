@@ -57,7 +57,7 @@ import {
   type AblaufPlatzhalter,
   type PaketAblaufvorlage,
 } from '../aufgaben';
-import { LoeschenDienst, Papierkorb, LoeschprotokollVerwaltung, MitVerknuepften, BeispielMappen } from '../loeschen';
+import { LoeschenDienst, Papierkorb, LoeschprotokollVerwaltung, MitVerknuepften, BeispielMappen, Zusammenfuehren } from '../loeschen';
 import { MehrereAendern, type AutomatisierungsBlick } from '../massenaenderung';
 import { DatenschutzDienst, VollexportQuellen, AuskunftZustellen } from '../datenschutz';
 import { WerkbankDienst } from '../werkbank';
@@ -278,6 +278,18 @@ export class Dienst extends DienstBauteile {
   /** E-Rechnung prüfen und lesbar anzeigen über den Zusatzdienst (#2140) – beim ersten Gebrauch gebaut. */
   get erechnung(): ERechnungDienst {
     return (this.erechnungDienst ??= new ERechnungDienst(this.kern, { eingebettet: (pdf) => eingebetteteERechnung(pdf) }));
+  }
+  private zusammenfuehrenDienst?: Zusammenfuehren;
+  /** Doppelte Mappen zusammenführen (#1554) – beim ersten Gebrauch gebaut. */
+  get zusammenfuehren(): Zusammenfuehren {
+    return (this.zusammenfuehrenDienst ??= new Zusammenfuehren(this.kern, {
+      rechte: this.rechtepruefung,
+      mappen: this.mappen,
+      historie: this.mappenHistorie,
+      versionen: this.dokumentVersionen,
+      loeschen: this.loeschen,
+      systemmappen: this.postSystemmappen,
+    }));
   }
   private hochladeLinksDienst?: HochladeLinksDienst;
   /** Hochlade-Links (#2004, „Dokumente anfordern“): andere laden ohne Konto Dateien in die Neue Post. */

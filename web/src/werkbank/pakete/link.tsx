@@ -138,6 +138,7 @@ function LinkUpdate({
                 sichtenErsetzen: x.sichtenErsetzen,
                 typTeileErsetzen: x.typTeileErsetzen,
                 felderBehalten: x.felderBehalten,
+                archivNeu: x.archivNeu,
               })
             : await paketeApi.paketInstallieren({ id, version: vorschau.paket.version, ...x });
           await z.laden();

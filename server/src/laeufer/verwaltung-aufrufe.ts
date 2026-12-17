@@ -15,6 +15,7 @@ import {
   erfasseNetz,
   merkeNetz,
 } from './verwaltung-hilfen';
+import type { BenutzerNetz } from './benutzer-netz';
 import type { NetzEintrag } from './prozess';
 
 /** Was `dms:vektor` rechnet (#1706): einen Suchbegriff bzw. eine Frage oder den Text eines Dokuments. */
@@ -269,6 +270,7 @@ export abstract class PaketlaeuferAufrufe extends PaketlaeuferBasis {
       zugang?: Omit<AktionsZugang, 'paket'>;
       funktion?: string;
       ohneVerlauf?: boolean;
+      benutzer?: BenutzerNetz;
     } = {},
   ): Promise<Ergebnis> {
     if (!this.kind || !this.bereit) return abbruch(t('meldungen.verwaltung.der-paket-laeufer-laeuft'), true);
@@ -305,7 +307,14 @@ export abstract class PaketlaeuferAufrufe extends PaketlaeuferBasis {
         },
         ...(opt.teil ? { teil: opt.teil } : {}),
       });
-      this.sende({ art: 'aufruf', nr, paket, eingang: { art, json }, ...(opt.vorrang ? { vorrang: true } : {}) });
+      this.sende({
+        art: 'aufruf',
+        nr,
+        paket,
+        eingang: { art, json },
+        ...(opt.vorrang ? { vorrang: true } : {}),
+        ...(opt.benutzer ? { benutzer: opt.benutzer } : {}),
+      });
     }).finally(() => this.zugaenge.delete(nr));
     const schreibfehler = this.nimmSchreibfehler(nr);
     const s = this.standVon(paket);
