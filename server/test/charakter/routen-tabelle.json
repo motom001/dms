@@ -355,7 +355,7 @@
     "PUT /api/werkbank/betrieb/hilfe admin",
     "GET /api/werkbank/betrieb/hilfe-bilder admin",
     "POST /api/werkbank/betrieb/hilfe-bilder/herunterladen admin",
-    "POST /api/werkbank/betrieb/hilfe-bilder admin {\"roh\":268435456,\"strom\":true}",
+    "POST /api/werkbank/betrieb/hilfe-bilder admin {\"roh\":262144000,\"strom\":true}",
     "DELETE /api/werkbank/betrieb/hilfe-bilder admin",
     "POST /api/werkbank/betrieb/mail/pruefen admin",
     "POST /api/werkbank/betrieb/mail/testmail admin",
