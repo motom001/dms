@@ -45,6 +45,9 @@
 .platzhalter { flex: 1; display: grid; place-items: center; color: var(--leise); text-align: center; background: var(--senke); border-radius: var(--r); min-height: 200px; }
 .mappenkopf { display: flex; flex-direction: column; gap: 4px; }
 .mappenkopf h1 { font-size: calc(22px * var(--skala, 1)); }
+/* Werkbank am Handy: Steht das „?“ der Überschrift über „Mehr“ der Einleitung (langer Titel), überlappten sich ihre
+   44-px-Tippflächen um ein paar Pixel. */
+@media (pointer: coarse) { .mappenkopf > h1:has(.hilfesymbol) + .wb-einleitung { margin-top: 6px; } }
 .index { display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 4px 0 0; font-size: calc(12.5px * var(--skala, 1)); color: var(--leise); }
 .index div { display: flex; gap: 6px; }
 .index dt { font-weight: 600; }

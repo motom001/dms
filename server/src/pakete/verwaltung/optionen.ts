@@ -56,9 +56,21 @@ export interface SprachpaketHaken {
   abdeckung?(kennung: string): number | null;
 }
 
+/** Wer bei einem Aufruf je Benutzer gemeint ist (#2163): Id, Sprache und Zeitzone (der Ablage), sonst nichts. */
+interface AufrufBenutzer {
+  id: string;
+  sprache: string | null;
+  zeitzone: string;
+}
+
 /** Schnittstelle zum Paket-Läufer (#197); kommt mit den Paketen mit Code. */
 export interface PaketLaeufer {
   aktion(paket: string, aktion: string, einstellungen: Record<string, unknown>): Promise<string>;
+  /**
+   * Aktion für einen Benutzer (#2163): mit dessen Einstellungen je Benutzer und `benutzer` im Aufruf, ohne Zugriff auf
+   * die Ablage. Ohne (ältere Läufer, Tests): keine Aktionen je Benutzer.
+   */
+  benutzerAktion?(paket: string, aktion: string, einstellungen: Record<string, unknown>, benutzer: AufrufBenutzer): Promise<string>;
   /** Prüffunktion des Pakets (#996): Meldungen je Feld; null = das Paket lief nicht (dann gilt die Prüfung von Ablago). */
   pruefeEinstellungen?(paket: string, einstellungen: Record<string, unknown>): Promise<Record<string, string> | null>;
   /** Ausprobieren (#1004): Ereignis im Probemodus mit der Probedatei; erzeugte Dateien kommen mit. */

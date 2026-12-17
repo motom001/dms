@@ -66,6 +66,7 @@ export function Aktionsmenue({
   loeschwege = [],
   aus = [],
   pakete = [],
+  startseite,
 }: {
   /**
    * „Aus Dokument ausfüllen“ (#1494): immer zuerst, für jeden Mappentyp, unabhängig vom Zustand der Mappe – öffnet die
@@ -89,6 +90,7 @@ export function Aktionsmenue({
   loeschwege?: Loeschweg[];
   /** Eingebaute Aktionen, die die Werkbank ausgeblendet hat (#1039). */ aus?: readonly string[];
   /** Aktionen von Paketen (#1039). */ pakete?: PaketEintrag[];
+  /** An die Startseite heften oder davon nehmen (#2142); `an` = steht schon dort. */ startseite?: { an: boolean; tu(): void };
 }) {
   // Einträge als Liste (#1040: „Brief aus Vorlage“ dazu) – ein Menüpunkt, ein Aussehen.
   // Paket-Aktionen (#1039) reihen sich nach den eingebauten ein – gekennzeichnet mit dem Paket; ausgeblendete fehlen.
@@ -134,6 +136,13 @@ export function Aktionsmenue({
         symbol: 'link',
         titel: t('ablage.aktionen.link-ueber-mappentyp-und'),
         inhalt: t('ablage.aktionen.link-kopieren'),
+      },
+      startseite && {
+        key: 'startseite',
+        tu: startseite.tu,
+        symbol: 'pin',
+        titel: t('ablage.aktionen.startseite-titel'),
+        inhalt: startseite.an ? t('ablage.aktionen.startseite-loesen') : t('ablage.aktionen.startseite-anheften'),
       },
       auskunft && {
         key: 'auskunft',

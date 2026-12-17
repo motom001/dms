@@ -43,7 +43,7 @@ import { SichtenVerwaltung, Systemsichten, SichtenDienst } from '../sichten';
 import { BerechtigungenDienst } from '../berechtigungen';
 import { VolltextAusPaketen, VolltextDienst, type EreignisAufruf } from '../volltext';
 import { Stempelvorlagen, PdfBearbeiten, PdfVerkleinern, Schwaerzen } from '../pdf-bearbeiten';
-import { PostSystemmappen, PostAufloesen, PostLeerseiten, PostDienst, Eingangskanaele, PostFotos } from '../post';
+import { PostSystemmappen, PostAufloesen, PostLeerseiten, PostDienst, Eingangskanaele, PostFotos, HochladeLinksDienst } from '../post';
 import { AusgangDienst, AusgangEmail, AusgangExport } from '../ausgang';
 import { Systemausstattung } from '../systemausstattung';
 import { EreignisseDienst, Automatisierungshilfen } from '../ereignisse/index';
@@ -284,6 +284,15 @@ export class Dienst extends DienstBauteile {
       loeschen: this.loeschen,
       systemmappen: this.postSystemmappen,
     }));
+  }
+  private hochladeLinksDienst?: HochladeLinksDienst;
+  /** Hochlade-Links (#2004, „Dokumente anfordern“): andere laden ohne Konto Dateien in die Neue Post. */
+  get hochladeLinks(): HochladeLinksDienst {
+    return (this.hochladeLinksDienst ??= new HochladeLinksDienst(
+      this.kern,
+      { post: this.post, dokumente: this.dokumente, rechte: this.rechtepruefung },
+      { kurzzustand: () => this.kurzzustand, benutzer: async () => (await this.konten?.benutzer?.()) ?? [] },
+    ));
   }
   private mehrereAendernDienst?: MehrereAendern;
   /** Felder für mehrere Mappen auf einmal ändern (#1414) – beim ersten Gebrauch gebaut. */
