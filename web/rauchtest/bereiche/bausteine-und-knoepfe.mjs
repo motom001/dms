@@ -234,6 +234,7 @@ rauchtest(
       'rundgaenge',
       'tipps',
       'benutzer',
+      'benutzerprofile',
       'verschluesselung',
       'organisation',
       'auskuenfte',

@@ -97,6 +97,8 @@ const REGELN: Regel[] = [
   R('GET', '/api/benutzer', 'benutzer', 'typen', 'sichten', 'automatisierungen', 'aufgaben'),
   R('GET', '/api/benutzer/systemkonten', 'benutzer', 'typen', 'sichten', 'automatisierungen'),
   R('*', '/api/benutzer*', 'benutzer'),
+  // Benutzerprofile (#431): Regeln für Profilbilder.
+  R('*', '/api/werkbank/profilbilder', 'benutzerprofile'),
   R('*', '/api/werkbank/aufgaben-empfaenger', 'benutzer', 'aufgaben'),
   R('*', '/api/werkbank/tresor*', 'verschluesselung'),
   // Das Notfallblatt trägt den Schlüssel aller Sicherungen: nur, wer die Verschlüsselung verwaltet (#993, Thomas 10.11.2026).

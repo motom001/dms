@@ -5,7 +5,7 @@ Die **Werkbank** gibt es nur im [Verwaltungsmodus](verwalten.md#der-verwaltungsm
 <!-- bereiche:gruppen -->
 | Gruppe | Bereiche |
 | --- | --- |
-| **Benutzer und Sicherheit** | [Benutzer](benutzer.md), [Verschlüsselung](verschluesselung.md), [Aufbewahrung abgelaufen](archiv.md#nach-der-frist-aufbewahrung-abgelaufen) (nur mit Archivmodus), [Stempel](stempel.md) |
+| **Benutzer und Sicherheit** | [Benutzer](benutzer.md), [Benutzerprofile](benutzerprofile.md), [Verschlüsselung](verschluesselung.md), [Aufbewahrung abgelaufen](archiv.md#nach-der-frist-aufbewahrung-abgelaufen) (nur mit Archivmodus), [Stempel](stempel.md) |
 | **Ablage aufbauen** | [Mappentypen](mappentypen.md), [Ansichten](sichten.md), [Nummernkreise](nummernkreise.md), [Automatisierungen](automatisierungen.md), [Automatisierungsvorlagen](automatisierungsvorlagen.md), [Rundgänge](rundgaenge.md), [Tipps](tipps.md), [Pakete](pakete.md), [Demo-Daten](demodaten.md) |
 | **Datenschutz** | [Datenschutz-Auskünfte](datenschutz.md#auskunft-erteilen), [Löschkonzept](loeschkonzept.md#aus-dem-dms-erzeugen), [Löschprotokoll](datenschutz.md#loschprotokoll) |
 | **Post und Eingänge** | [Postfächer](postfaecher.md), [Eingangsordner](eingangsordner.md) (nur wenn der Ordner eingebunden ist), [WebDAV-Laufwerk](webdav.md), [Gleichbedeutende Wörter](suche.md#gleichbedeutende-worter) |
@@ -167,7 +167,7 @@ Zwei Hinweise schließt du stattdessen mit einem eigenen Knopf ab – sie kommen
 | Datenbank-Anbindung geändert, Neustart nötig | gelb | `anbindung.neustart` |
 | Ablago meldet sich noch mit MD5 an der Datenbank an – [auf SCRAM umstellen](installation.md#scram); auch im Systemzustand | gelb | `datenbank.md5` |
 | ABLAGO_LASTTEST in einer echten Installation | gelb | `lasttest` |
-| [Demo-Daten](demodaten.md) sind geladen (bis du sie entfernst) | Hinweis | `demodaten` |
+| Die [Beispiel-Ablage](beispielablage.md) ist angelegt (bis du sie entfernst) | Hinweis | `beispielablage` |
 | Paket braucht noch Einstellungen | gelb | `paket-einstellungen` |
 | Pakete angehalten – je mit Grund in Worten ([Anhalten](pakete.md#anhalten)) | gelb | `pakete.angehalten` |
 | Pakete nicht vollständig – Lösungen am Paket ([Beschädigtes Paket](pakete.md#beschaedigt)) | gelb | `pakete.beschaedigt` |
@@ -223,6 +223,7 @@ Die Stufe wählst du im Einrichtungsassistenten im Schritt „Nutzung“ und sp�
 | --- | :-: | :-: | :-: | :-: | :-: |
 | Übersicht | ● | ● | ● | ● | ● |
 | [Benutzer](benutzer.md) | ● | ● | ● | ● | ● |
+| [Benutzerprofile](benutzerprofile.md) |   | ● | ● | ● | ● |
 | [Verschlüsselung](verschluesselung.md) | ● | ● | ● | ● | ● |
 | [Aufbewahrung abgelaufen](archiv.md#nach-der-frist-aufbewahrung-abgelaufen) |   |   | ● | ● | ● |
 | [Stempel](stempel.md) |   | ● | ● | ● | ● |
@@ -259,14 +260,14 @@ Die Stufe wählst du im Einrichtungsassistenten im Schritt „Nutzung“ und sp�
 | [Gemeldete Fehler](fehlersuche.md#gemeldete-fehler) |   | ● | ● | ● | ● |
 | [Wartung](wartungsmodus.md) |   | ● | ● | ● | ● |
 | [Lasttest-Daten](demo.md) |   |   |   |   | ● |
-| **Anzahl** | **10** | **29** | **34** | **36** | **38** |
+| **Anzahl** | **10** | **30** | **35** | **37** | **39** |
 <!-- /bereiche:stufen -->
 
 Auch die Datenschutz-Bereiche folgen nur der Stufe (ab Selbständig) und deinen Ein- und Ausblendungen – ob Ablago beruflich genutzt wird, spielt für die Leiste keine Rolle. Es entscheidet weiter, ob die eigene Organisation in Auskünften erscheint.
 
 Darunter stehen die Gruppen mit ihren Bereichen. Je Bereich blendest du ihn mit dem Schalter **in der Leiste** ein oder aus, abweichend von der Stufe.
 
-**Reihenfolge:** Am Griff ziehst du eine ganze Gruppe nach oben oder unten, zum Beispiel *Ablage aufbauen* vor *Benutzer und Sicherheit*. Innerhalb einer Gruppe sortierst du die Bereiche genauso, zum Beispiel *Demo-Daten* vor *Pakete*. Ein Bereich bleibt dabei in seiner Gruppe – die Zusammensetzung der Gruppen ist fest, damit Hilfe und Handbuch zu jeder Werkbank passen. Ohne Maus geht es mit **Alt + Pfeil nach oben/unten** am Griff. **Ursprüngliche Reihenfolge** stellt die mitgelieferte wieder her. Nach einem Update erscheint ein neuer Bereich am Ende seiner Gruppe. Am Handy stehen die wichtigsten Bereiche weiter fest oben; die Gruppen darunter folgen deiner Reihenfolge.
+**Reihenfolge:** Am Griff ziehst du eine ganze Gruppe nach oben oder unten, zum Beispiel *Ablage aufbauen* vor *Benutzer und Sicherheit*. Innerhalb einer Gruppe sortierst du die Bereiche genauso, zum Beispiel *Beispiel-Ablage* vor *Pakete*. Ein Bereich bleibt dabei in seiner Gruppe – die Zusammensetzung der Gruppen ist fest, damit Hilfe und Handbuch zu jeder Werkbank passen. Ohne Maus geht es mit **Alt + Pfeil nach oben/unten** am Griff. **Ursprüngliche Reihenfolge** stellt die mitgelieferte wieder her. Nach einem Update erscheint ein neuer Bereich am Ende seiner Gruppe. Am Handy stehen die wichtigsten Bereiche weiter fest oben; die Gruppen darunter folgen deiner Reihenfolge.
 
 Eine eigene Stufe je Person („Meine Leiste“) und „nur für mich“ gibt es nicht mehr. Was einzelne Personen für sich eingeblendet hatten, steht seit dem Update für alle in der Leiste, die den Bereich verwalten dürfen. Die Stufe ordnet nur die Leiste und ist kein Recht.
 
@@ -280,6 +281,7 @@ Ist ein ausgeblendeter Bereich eingerichtet, etwa ein Postfach oder die Anmeldun
 | Bereich | Wofür | Stufe |
 | --- | --- | --- |
 | [Benutzer](benutzer.md) | Benutzer und Rollen anlegen | ab Einsteiger |
+| [Benutzerprofile](benutzerprofile.md) | Was Benutzer an ihrem Konto zeigen und selbst ändern dürfen, etwa das Profilbild | ab Haushalt |
 | [Verschlüsselung](verschluesselung.md) | Den Schlüssel für Passwörter und Sicherungen | ab Einsteiger |
 | [Aufbewahrung abgelaufen](archiv.md#nach-der-frist-aufbewahrung-abgelaufen) | Mappen, deren Aufbewahrungsfrist abgelaufen ist, prüfen und löschen (nur mit Archivmodus) | ab Selbständig |
 | [Stempel](stempel.md) | Vorlagen für Stempel und Wasserzeichen beim Weitergeben | ab Haushalt |
