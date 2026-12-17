@@ -61,6 +61,8 @@ export interface BenutzerStand {
   zeit: string;
   ok: boolean;
   text: string;
+  /** Abgleiche ruhen (#2166), bis die Person ihre Einstellungen speichert – etwa nach „Anmeldung abgelehnt“. */
+  ruht?: boolean;
 }
 /** Was je Benutzer gespeichert ist (Geheimnisse verschlüsselt). */
 export interface BenutzerWerte {

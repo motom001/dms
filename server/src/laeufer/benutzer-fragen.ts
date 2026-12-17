@@ -21,6 +21,8 @@ export interface BenutzerLauf {
   paket: string;
   benutzer: string;
   titel: boolean;
+  /** Aufräumen (#2166): nichts aus der Ablage lesen – nur den eigenen Speicher. */
+  nurAufraeumen?: boolean;
 }
 
 type Frage = Extract<VomLaeufer, { art: 'frage' }>['anfrage'];
@@ -46,7 +48,7 @@ export async function benutzerFrage(
 ): Promise<Hostantwort | null> {
   if (lauf.paket !== paket) return verboten();
   if (q.art === 'speicher_lesen' || q.art === 'speicher_schreiben') return null;
-  if (q.art !== 'api') return verboten();
+  if (q.art !== 'api' || lauf.nurAufraeumen) return verboten();
   let a: { methode?: string; pfad?: string };
   try {
     a = JSON.parse(q.json);

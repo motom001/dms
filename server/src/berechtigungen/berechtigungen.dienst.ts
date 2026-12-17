@@ -112,6 +112,8 @@ export class BerechtigungenDienst {
     const { rw, niemand } = await this.pruefeBerechtigungen(typ, eingabe, bestaetigt);
     const neu = await this.repo.setzeBerechtigungen(typId, istOffen(rw) ? null : rw);
     BerechtigungenDienst.protokolliereBerechtigungen(neu, niemand);
+    // #2166: Wer was lesen darf, kann sich für alle geändert haben (benutzer null) – etwa Kalender gleichen ab.
+    await this.kern.ereignis('benutzer.rechte_geaendert', { benutzer: null });
     // Nachweise (#1053): Rechteänderung am Mappentyp – Standard und Zahl der Regeln, keine Personen aus den Bedingungen.
     void nachweis('zugang.rechte', {
       was: 'regeln',

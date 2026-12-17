@@ -1,11 +1,14 @@
 /** Paket-Läufer, Seite des DMS (#1278 aus verwaltung.ts): Ereignisse zustellen (mit Wiederholung) und Übersicht für die Werkbank. */
 import { PaketlaeuferAufrufe } from './verwaltung-aufrufe';
 import { extern } from '../system/externmessung';
-import { log, type Ergebnis, liesWeiter, WEITER_MAX, WARTEN_MIN, type PaketStand } from './verwaltung-hilfen';
+import { log, type Ergebnis, liesBenutzerStand, liesWeiter, WEITER_MAX, WARTEN_MIN, type PaketStand } from './verwaltung-hilfen';
 import type { PaketEreignis } from '../repo';
 import { t } from '../sprache/sprache';
 import type { LaeuferZustand } from '../../../shared/src/pakete';
 import type { Grenzen } from './prozess';
+import { ABGLEICH, AUFRAEUMEN, abgleichPaket, festeId, type AufrufBenutzer } from '../pakete/verwaltung/index';
+
+type JeBenutzer = { einstellungen: Record<string, unknown>; benutzer: AufrufBenutzer };
 
 export abstract class PaketlaeuferZustellen extends PaketlaeuferAufrufe {
   /**
@@ -54,8 +57,17 @@ export abstract class PaketlaeuferZustellen extends PaketlaeuferAufrufe {
               .catch((f) =>
                 log.warn('Paket-Läufer: Antwort des Pakets nicht übernommen', { paket, art: e.art, fehler: (f as Error).message }),
               );
+      // Abgleich nach Zeitplan (#2166): für jeden verbundenen Benutzer ein eigener Auftrag.
+      if (await this.zeitplanJeBenutzer(paket, e)) continue;
+      // Auftrag für einen Benutzer (#2166): mit seinen Einstellungen, seiner Adresse und seinen Rechten.
+      const fuer = await this.fuerBenutzer(paket, e);
+      if (fuer === 'weg') {
+        await this.o.dienst.kern.repo.ereignisZugestellt(e.id);
+        continue;
+      }
+      const ruf = () => this.rufeEreignis(paket, e, fuer);
       let beginn = Date.now();
-      let r = await this.rufe(paket, 'ereignis', { art: e.art, id: e.id, erstellt: e.erstellt, versuch: e.versuche + 1, daten: e.daten });
+      let r = await ruf();
       await antwort(r, beginn);
       // Fortsetzung (#458): gleich noch einmal, mit dem Stand des Pakets; der Stand bleibt für eine Wiederholung gespeichert.
       for (let weiter = r.ok ? liesWeiter(r.text) : null; weiter; weiter = r.ok ? liesWeiter(r.text) : null) {
@@ -70,7 +82,7 @@ export abstract class PaketlaeuferZustellen extends PaketlaeuferAufrufe {
         await this.o.dienst.volltexte.texterkennungFortschritt(paket, e, weiter).catch(() => {});
         if (!this.laeuft()) return;
         beginn = Date.now();
-        r = await this.rufe(paket, 'ereignis', { art: e.art, id: e.id, erstellt: e.erstellt, versuch: e.versuche + 1, daten: e.daten });
+        r = await ruf();
         await antwort(r, beginn);
       }
       // Texterkennung als Paket (#458): Dokument wartet nicht länger, wenn das Paket fertig ist oder aufgibt.
@@ -81,6 +93,8 @@ export abstract class PaketlaeuferZustellen extends PaketlaeuferAufrufe {
       if (r.ok) {
         await this.o.dienst.kern.repo.ereignisZugestellt(e.id);
         await nachher({ ok: true, text: r.text });
+        await this.nachAufraeumen(paket, e, true);
+        await this.meldeStand(paket, fuer, liesBenutzerStand(r.text));
         continue;
       }
       if (r.ohneVersuch) return;
@@ -93,10 +107,84 @@ export abstract class PaketlaeuferZustellen extends PaketlaeuferAufrufe {
       if (w === undefined) {
         log.error(`Paket ${paket}: Ereignis aufgegeben`, { paket, art: e.art, fehler: r.fehler });
         await nachher({ ok: false, text: '', fehler: r.fehler, aufgegeben: true });
+        await this.nachAufraeumen(paket, e, false);
+        await this.meldeStand(paket, fuer, { ok: false, text: r.fehler ?? 'Fehler' });
         continue;
       }
       return; // spätere Ereignisse dieses Pakets warten auf die Wiederholung (Reihenfolge)
     }
+  }
+
+  /** Ein Ereignis an das Paket – für einen Benutzer als dessen Aufruf, nie zwei für ihn gleichzeitig. */
+  private rufeEreignis(paket: string, e: PaketEreignis, fuer: JeBenutzer | null): Promise<Ergebnis> {
+    const eingang = { art: e.art, id: e.id, erstellt: e.erstellt, versuch: e.versuche + 1, daten: e.daten };
+    if (!fuer) return this.rufe(paket, 'ereignis', eingang);
+    const { netz, titel, ...wer } = fuer.benutzer;
+    return this.alleinFuer(paket, wer.id, true, () =>
+      this.rufe(
+        paket,
+        'ereignis',
+        { ...eingang, einstellungen: fuer.einstellungen, benutzer: wer },
+        {
+          bezeichnung: `${e.art} (${wer.id})`,
+          zugang: { zugang: { mappe: {}, dokumente: {} }, dateien: [] },
+          benutzer: { id: wer.id, ...netz },
+          jeBenutzer: { benutzer: wer.id, titel, ...(e.art === AUFRAEUMEN ? { nurAufraeumen: true } : {}) },
+        },
+      ),
+    );
+  }
+
+  /**
+   * Aufträge für einen Benutzer (#2166, `kalender.abgleich`): seine Einstellungen, Adresse und Titel-Wahl. 'weg': nicht
+   * mehr verbunden, deaktiviert oder nicht mehr berechtigt – dann gilt der Auftrag als erledigt.
+   */
+  private async fuerBenutzer(paket: string, e: PaketEreignis): Promise<JeBenutzer | 'weg' | null> {
+    if (e.art !== ABGLEICH && e.art !== AUFRAEUMEN) return null;
+    const benutzer = typeof e.daten.benutzer === 'string' ? e.daten.benutzer : null;
+    const x = benutzer ? await this.o.jeBenutzer?.aufruf(paket, benutzer, e.art) : null;
+    if (x) return x;
+    this.notiere(paket, { stufe: 1, text: t('meldungen.verwaltung.abgleich-niemand') });
+    return 'weg';
+  }
+
+  /** Aufräumen fertig oder aufgegeben (#2166): Zugangsdaten weg; aufgegeben mit Hinweis an die Person. */
+  private async nachAufraeumen(paket: string, e: PaketEreignis, ok: boolean) {
+    if (e.art !== AUFRAEUMEN || typeof e.daten.benutzer !== 'string') return;
+    await this.o.jeBenutzer
+      ?.aufgeraeumt(paket, e.daten.benutzer, ok)
+      .catch((f) => log.warn('Paket-Läufer: Zugangsdaten nach dem Aufräumen nicht gelöscht', { paket, fehler: (f as Error).message }));
+  }
+
+  /** Stand nach einem Abgleich für diesen Benutzer (#2166): steht in Mein Konto; `ruht` hält weitere Abgleiche an. */
+  private async meldeStand(paket: string, fuer: JeBenutzer | null, stand: { ok: boolean; text: string; ruht?: boolean } | null) {
+    if (!fuer || !stand) return;
+    await this.o.jeBenutzer
+      ?.gemeldet(paket, fuer.benutzer.id, stand)
+      .catch((f) => log.warn('Paket-Läufer: Stand für den Benutzer nicht gemerkt', { paket, fehler: (f as Error).message }));
+  }
+
+  /**
+   * Zeitplan bei Paketen mit Abgleich je Benutzer (#2166): Die mitgelieferte Automatisierung „Paket nach Zeitplan
+   * ausführen“ wird zu je einem Auftrag `kalender.abgleich` (grund zeitplan) für jeden verbundenen Benutzer – feste Ids aus
+   * Ereignis und Benutzer, kommt es noch einmal, entsteht nichts doppelt.
+   */
+  private async zeitplanJeBenutzer(paket: string, e: PaketEreignis): Promise<boolean> {
+    const p = this.pakete.find((x) => x.id === paket);
+    if (e.art !== 'zeitplan.ausgefuehrt' || !p || !abgleichPaket(p) || !this.o.jeBenutzer) return false;
+    const wer = await this.o.jeBenutzer.verbundene(paket);
+    const repo = this.o.dienst.kern.repo;
+    if (wer.length)
+      await repo.legeEreignisseAn(
+        wer.map((benutzer) => ({
+          id: festeId(`${e.id}|${benutzer}`),
+          paketId: paket,
+          art: ABGLEICH,
+          daten: { benutzer, grund: 'zeitplan' },
+        })),
+      );
+    await repo.ereignisZugestellt(e.id);
+    return true;
   }
 
   /** Für die Werkbank: Stand je Paket mit Code. */

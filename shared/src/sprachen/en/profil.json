@@ -513,7 +513,7 @@
   "paketbereich.einstellungen": "Settings",
   "paketbereich.trennen": "Disconnect",
   "paketbereich.trennen-frage": "Disconnect “{name}”?",
-  "paketbereich.trennen-text": "Ablago deletes your details and access data for this package.",
+  "paketbereich.trennen-text": "Ablago deletes your details for this package. If the package created something for you, such as entries in your calendar, it removes them first; only then does Ablago also delete the credentials.",
   "paketbereich.getrennt": "Disconnected. Your details are deleted.",
   "paketbereich.aktionen": "Actions",
   "paketbereich.stand-gut": "Last {zeit}: {text}",
