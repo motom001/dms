@@ -14,6 +14,7 @@ import { Selbsttest } from './texterkennung/Selbsttest';
 import { NeuePost } from './texterkennung/NeuePost';
 import { Trefferquote } from './texterkennung/Trefferquote';
 import { Schwelle } from './texterkennung/Schwelle';
+import { PaketVorschlag } from './texterkennung/PaketVorschlag';
 import type { TexterkennungZustand } from './texterkennung/zustand';
 import { KnopfLink } from '../bausteine';
 
@@ -94,6 +95,9 @@ export function TexterkennungPanel({
       <Zeitgrenze t={eintrag} />
 
       <Auftraege t={eintrag} />
+
+      {/* Fehlendes Paket anbieten (#1920): abschaltbar. */}
+      <PaketVorschlag />
 
       {/* Expertenmodus (#1645): Schwelle für den Vorschlag des Mappentyps bei „Wohin gehört das?“. */}
       <Schwelle />

@@ -160,6 +160,7 @@
   "archiv.grund.schriften": "missing fonts",
   "archiv.grund.schriftbreiten": "fallback fonts too wide",
   "archiv.grund.werkbank": "Workbench → Maintenance",
+  "archiv.grund.update": "update of {name} to {version}",
   "archiv.neu.titel": "Recreate archive versions",
   "archiv.neu.phase": "Request new archive versions from the package",
   "archiv.neu.einheit": "documents",
@@ -793,5 +794,6 @@
   "fehler-gehaeuft.fehler": "In the last 24 hours it stopped with an error {fehler} times out of {aufrufe} calls. The activity shows what it reported.",
   "fehler-gehaeuft.zeit": "In the last 24 hours it took too long {fehler} times out of {aufrufe} calls and was stopped. The activity shows when.",
   "fehler-gehaeuft.speicher": "In the last 24 hours it needed too much memory {fehler} times out of {aufrufe} calls and was stopped. The activity shows when.",
-  "fehler-gehaeuft.knopf": "To the activity"
+  "fehler-gehaeuft.knopf": "To the activity",
+  "jebenutzer.fehler.heimnetz": "Please enter only host names or IP addresses without https:// and port, at most 20."
 }

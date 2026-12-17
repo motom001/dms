@@ -5,7 +5,7 @@
 import { Fachfehler } from '../grundlagen/fehler';
 import { t } from '../sprache/sprache';
 import { VORSCHLAG_DATEI_MAX } from '../grundlagen/grenzen';
-import { ok, b } from '../http/routen-hilfen';
+import { ok, b, ich } from '../http/routen-hilfen';
 import type { RoutenKontext } from '../http/routen-kontext';
 import type { Route } from '../http/routen-typen';
 
@@ -83,6 +83,18 @@ export function erkennungRouten(k: RoutenKontext): Route[] {
         const r = await dienst.erkennung.fuerBenutzer(a.params.id, await zg(a));
         // Stand der Vorberechnung (#1933): Der Prüfstand wartet darauf, statt neu zu starten.
         return ok({ ...r, vorberechnung: await dienst.erkennung.vorberechnung.stand(a.params.id) });
+      },
+    },
+    // Fehlendes Paket (#1920): Familienmitglieder bitten die Verwaltenden darum – ein Hinweis in der Werkbank.
+    {
+      methode: 'POST',
+      pfad: '/api/post/:id/paket-bitte',
+      zugang: 'angemeldet',
+      handler: async (a) => {
+        await dienst.rechtepruefung.pruefeRecht(await zg(a), a.params.id, 'R');
+        const x = (b(a) ?? {}) as { paket?: unknown; typ?: unknown };
+        const i = ich(a);
+        return ok(await dienst.erkennung.fehlendePakete.bitteUm(x.paket, x.typ, a.params.id, { id: i.id, name: i.name || i.email }));
       },
     },
     {

@@ -570,5 +570,6 @@
   "geraete.tb.ablehnen": "Decline",
   "geraete.tb.verbunden": "Thunderbird is connected.",
   "geraete.tb.verbunden.text": "Thunderbird now shows “To Ablago”. Whatever you send with it lands in your New post right away.",
-  "geraete.tb.abgelehnt": "Declined. Thunderbird gets no access."
+  "geraete.tb.abgelehnt": "Declined. Thunderbird gets no access.",
+  "paketbereich.adresse-hinweis": "Only https://. Ablago only sends to this address (and to addresses of the same provider), never into the home network."
 }

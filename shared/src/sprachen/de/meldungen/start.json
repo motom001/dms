@@ -118,5 +118,6 @@
   "netz.ursache.ipv6": "Keine Verbindung zu {adresse} – Netz ohne IPv6?",
   "netz.ursache.verweigert": "Node.js verweigert den Netzzugriff ({code}).",
   "netz.ursache.name": "Der Name lässt sich nicht auflösen ({code}).",
-  "netz.ursache.adresse": "{code} bei {adresse}"
+  "netz.ursache.adresse": "{code} bei {adresse}",
+  "verwaltung.netz-fuer-benutzer": " (für Benutzer {benutzer})"
 }

@@ -7,6 +7,7 @@ import type { TypVorschlaege } from '../../api/werkbank';
 import { titelOder } from '../../seiten';
 import { t } from '../../sprache';
 import { MappeAnsicht, NeueMappe, type ZuordnenNachher } from '../MappeFormular';
+import { FehlendesPaket } from '../FehlendesPaket';
 import { AufloesungHinweis } from '../Post';
 import { NeueMappeWahl, NurErledigen, VorhandeneMappeWahl, WohinGehoert, ZielLeiste } from '../WohinGehoert';
 import type { Erkannt } from './erkennung';
@@ -45,6 +46,8 @@ export function Rechts(l: RechtsLage) {
       {post && <AufloesungHinweis postId={m.id} />}
       {post && (
         <WohinGehoert ziel={ziel} setZiel={wohin.setZiel}>
+          {/* Fehlendes Paket (#1920): warum der Brief in „Neue Post“ liegt – für alle, die ihn sehen. */}
+          <FehlendesPaket treffer={l.klass?.fehlendesPaket} postId={m.id} />
           {ziel === 'neu' && <NeueMappeWahl ziele={l.ziele} zielTyp={zielTyp} klass={l.klass} waehle={l.typWaehlen} />}
           {ziel === 'vorhanden' && (
             <VorhandeneMappeWahl

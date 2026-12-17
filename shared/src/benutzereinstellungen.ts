@@ -18,8 +18,10 @@
  * Ansicht), ohne Dienst-Adresse (die gehört der Verwaltung) und ohne Feldarten des Kerns. Server und Oberfläche teilen
  * diese Datei.
  */
+import { t } from './texte';
 import {
   abschnittsfelder,
+  pruefeAdresse,
   beschreibungInSprache,
   KERN_TYPEN,
   liesBeschreibung,
@@ -29,8 +31,11 @@ import {
 } from './paketeinstellungen';
 import { inSprache, liesEinstellungBeschriftungen, type AktionBeschriftung, type JeSprache } from './paketeinstellungen-beschriftungen';
 
-/** Feldtypen, die es je Benutzer nicht gibt. */
-const NICHT_JE_BENUTZER: readonly EinstellungTyp[] = ['mappentyp', 'feld', 'benutzer', 'rolle', 'sicht', 'adresse', ...KERN_TYPEN];
+/**
+ * Feldtypen, die es je Benutzer nicht gibt. `adresse` gibt es (#2164) – als Benutzer-Adresse: nur `https://`, nur
+ * öffentlich, der Paket-Läufer lässt Netz nur zu ihr (und Hosts derselben Domain) zu.
+ */
+const NICHT_JE_BENUTZER: readonly EinstellungTyp[] = ['mappentyp', 'feld', 'benutzer', 'rolle', 'sicht', ...KERN_TYPEN];
 /** Name und Hilfe des Bereichs höchstens so lang. */
 const BEREICH_NAME_MAX = 60;
 const BEREICH_HILFE_MAX = 500;
@@ -65,6 +70,63 @@ export const benutzerSchluessel = (paket: string) => `paketbenutzer:${paket}`;
 /** Wer das Paket nutzen darf: null = alle Benutzer (Vorgabe), sonst nur die genannten Rollen (Ids). */
 export interface PaketNutzung {
   rollen: string[] | null;
+  /** Hosts im Heimnetz, die Benutzer als Adresse eintragen dürfen (#2164) – nur der Admin gibt sie frei. */
+  heimnetz?: string[];
+}
+
+/** Höchstens so viele Heimnetz-Hosts je Paket. */
+export const HEIMNETZ_MAX = 20;
+
+/** Host einer Adresse (ohne Port), klein; null bei ungültiger Adresse. */
+export function adressHost(v: unknown): string | null {
+  try {
+    return typeof v === 'string' && v ? new URL(v).hostname.toLowerCase() : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Sieht ein Host nach Heimnetz aus? IP-Adressen aus privaten Netzen, Loopback, Link-Local und Namen ohne Punkt oder mit
+ * typischer Heimnetz-Endung. Nur ein erster Hinweis beim Speichern – entschieden wird beim Verbinden (Läufer, jede
+ * aufgelöste Adresse).
+ */
+export function siehtNachHeimnetzAus(host: string): boolean {
+  const h = host
+    .toLowerCase()
+    .replace(/^\[|\]$/g, '')
+    .replace(/\.$/, '');
+  if (!h.includes('.') && !h.includes(':')) return true;
+  if (/\.(local|localhost|lan|home|internal|intranet|home\.arpa|fritz\.box|box|corp|private)$/.test(h)) return true;
+  const v4 = /^(\d+)\.(\d+)\.(\d+)\.(\d+)$/.exec(h);
+  if (v4) {
+    const [a, b] = [Number(v4[1]), Number(v4[2])];
+    return (
+      a === 10 ||
+      a === 127 ||
+      a === 0 ||
+      (a === 172 && b >= 16 && b < 32) ||
+      (a === 192 && b === 168) ||
+      (a === 169 && b === 254) ||
+      (a === 100 && b >= 64 && b < 128)
+    );
+  }
+  return h.includes(':') && (h === '::1' || /^(fc|fd|fe[89ab])/.test(h) || h.startsWith('::ffff:'));
+}
+
+/**
+ * Benutzer-Adresse prüfen (#2164): wie jede Adresse (Länge, keine Zugangsdaten, kein ?/#), dazu nur `https://`, keine
+ * kodierten Schrägstriche und kein Ziel im Heimnetz – außer der Admin hat den Host freigegeben. null = in Ordnung.
+ */
+export function pruefeBenutzerAdresse(v: string, heimnetz: readonly string[] = []): string | null {
+  const f = pruefeAdresse(v);
+  if (f) return f;
+  const u = new URL(v);
+  if (u.protocol !== 'https:') return t('gemeinsam.benutzereinstellungen.nur-https');
+  if (/%2f|%5c/i.test(u.pathname)) return t('gemeinsam.benutzereinstellungen.ungueltiger-pfad');
+  const host = u.hostname.toLowerCase();
+  if (siehtNachHeimnetzAus(host) && !heimnetz.includes(host)) return t('gemeinsam.benutzereinstellungen.heimnetz', { host });
+  return null;
 }
 export const nutzungSchluessel = (paket: string) => `paketnutzung:${paket}`;
 
@@ -146,6 +208,11 @@ export interface BenutzerPaket {
 /** Antwort für die Werkbank: wer das Paket nutzen darf und wer verbunden ist – nie Werte. */
 export interface BenutzerNutzungStand {
   bereich: Benutzerbereich;
+  /** Hat das Paket ein Adressfeld je Benutzer (#2164)? Dann kann der Admin Hosts im Heimnetz freigeben. */
+  adresse: boolean;
   rollen: string[] | null;
-  verbunden: Array<{ benutzer: string; name: string; geaendert: string; stand: BenutzerStand | null }>;
+  /** Hosts im Heimnetz, die der Admin für Benutzer-Adressen freigegeben hat (#2164). */
+  heimnetz: string[];
+  /** host: Host der eingetragenen Adresse (#2164) – nie Pfad, Benutzername oder Kennwort. */
+  verbunden: Array<{ benutzer: string; name: string; geaendert: string; stand: BenutzerStand | null; host: string | null }>;
 }
