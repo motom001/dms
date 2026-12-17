@@ -192,6 +192,12 @@ export const SCHEMAS_TYPEN: Record<string, Schema> = {
             description:
               'Nur mit art=code (#1723): Art des Codes als kurzer Bezeichner, z. B. qr, ean13, itf, aztec – so, wie das Paket, das Codes liest, sie nennt. Fehlt = jede.',
           },
+          fundort: {
+            type: 'string',
+            enum: ['kopf', 'ende', 'erste', 'ueberall'],
+            description:
+              'Wo die Angabe auf dem Papier steht (#1716): kopf = Seite 1 oben, ende = letzte Seite unten, erste = Seite 1, ueberall = ohne Vorzug. Eine Rangfolge, kein Filter: entscheidet zwischen sonst gleich guten Treffern; Treffer in der Fußzeile oder unter „Erläuterungen“ zählen weniger (außer bei ueberall). Fehlt = je Art: Datum und Nummer kopf, Betrag ende, Auswahl erste.',
+          },
           ueberschrift: {
             type: 'boolean',
             description:
