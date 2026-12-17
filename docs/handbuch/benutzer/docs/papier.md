@@ -57,7 +57,7 @@ Eine Liste geprüfter Scanner gibt es noch nicht. Achte beim Kauf auf diese Punk
 - Ein **Einzug** für mehrere Blätter (oft „ADF“ genannt), wenn du Stapel scannst.
 - **Beidseitig scannen** in einem Durchgang (Duplex).
 
-Hast du einen Scanner, der gut mit Ablago zusammenarbeitet, oder kannst du einen leihen? Dann [hilf uns](https://github.com/motom001/dms/issues/589), eine geprüfte Anleitung dafür zu schreiben.
+Hast du einen Scanner, der gut mit Ablago zusammenarbeitet, oder kannst du einen leihen? Dann [hilf uns](https://github.com/motom001/dms/discussions/2092), eine geprüfte Anleitung dafür zu schreiben.
 
 ## Als Datei vom Rechner { #als-datei-vom-rechner }
 

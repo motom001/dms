@@ -156,6 +156,17 @@ export const SCHEMAS_TYPEN: Record<string, Schema> = {
           'Bei typ=referenz (#1037): „beim Auswählen übernehmen“ – Paare von (Feld der Mappe, auf die verwiesen wird) → nach (Feld dieser Mappe), z. B. kuendigungsfrist → kuendigungsfrist. Wählt man eine Mappe, schlägt die Oberfläche deren Werte in leeren Feldern vor (sichtbar, änderbar, nie überschrieben); „Aus Dokument ausfüllen“ liefert sie als Vorschläge mit aus. Gleiche Feldart nötig (Text auch in Langtext, Mehrfachwerte nur in Mehrfachfelder, Auswahlwerte und Verweisziele enthalten); nie aus oder in Passwortfelder, nie in berechnete Felder; nur Werte, die der Schlüssel lesen darf. Mehrere Zieltypen: gilt für jeden, der das Feld von hat. Speichern füllt nichts von selbst.',
         items: { type: 'object', required: ['von', 'nach'], properties: { von: { type: 'string' }, nach: { type: 'string' } } },
       },
+      abgleich: {
+        type: 'object',
+        required: ['verweis', 'felder'],
+        description:
+          'Bei typ=auswahl (#1717): Abgleich „steht im Dokument“. Beim Ausfüllen aus dem Dokument sucht Ablago die Werte der Felder felder der Mappe, auf die das Verweisfeld verweis (ein Zieltyp) zeigt, im Text – ohne Leerzeichen, *, Punkte, / und Bindestriche, Groß- und Kleinschreibung egal, Werte ab 4 Zeichen. Vorschlag: werte[0] (gefunden, sicher), werte[1] (nicht gefunden – selbst prüfen) oder werte[2] (nicht geprüft: keine Mappe, keine Werte). werte fehlt = die ersten drei Optionen. Nur Werte, die die Person lesen darf.',
+        properties: {
+          verweis: { type: 'string' },
+          felder: { type: 'array', minItems: 1, maxItems: 5, items: { type: 'string' } },
+          werte: { type: 'array', minItems: 3, maxItems: 3, items: { type: 'string' } },
+        },
+      },
       erkennung: {
         type: 'object',
         nullable: true,
@@ -200,6 +211,21 @@ export const SCHEMAS_TYPEN: Record<string, Schema> = {
               feld: { type: 'string' },
               wenn: { type: 'object', properties: { feld: { type: 'string' }, wert: { type: 'string' } } },
             },
+          },
+          kennung: {
+            oneOf: [
+              { type: 'string', maxLength: 12 },
+              { type: 'array', maxItems: 5, items: { type: 'string', maxLength: 12 } },
+            ],
+            description:
+              'Amtliche Feldkennung (#1717), z. B. „B“, „2.1“, „P.2/P.4“ auf der Zulassungsbescheinigung oder „0.2“ beim CoC: Der Wert steht rechts neben oder unter ihr (Text in Zeilen mit Spalten, wie die Textebene ihn liefert). Mehrere = Alternativen (ältere und neuere Nummerierung). Steht die Kennung im Text, gilt ihr Kästchen – auch leer; sonst die übliche Erkennung. Nur, wenn der Mappentyp feststeht. Nicht an Verweisfeldern. Gelesen wird zurück als Liste.',
+          },
+          teil: {
+            type: 'integer',
+            minimum: 1,
+            maximum: 9,
+            description:
+              'Nur mit kennung (#1717): Teil eines zusammengesetzten Werts, ab 1 – getrennt an „/“, sonst an Leerzeichen. „85/6000“ bei P.2/P.4: 1 = kW, 2 = Drehzahl; „KCA00012 4“ bei 2.2: 1 ohne Prüfziffer.',
           },
           woerter: {
             type: 'object',

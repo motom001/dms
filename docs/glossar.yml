@@ -887,6 +887,14 @@ begriffe:
     nicht_verwenden: [Serienbrief, Seriendruck, Textbaustein]
     verwandt: [Vorlage, Eigene Organisation]
     code: textsatz, Text setzen
+  - begriff: Beleg
+    bereich: ablage
+    beschreibung: Eine Mappe, die unter „Belege“ einer anderen Mappe steht, weil sie auf diese verweist – etwa Lohnsteuerbescheinigung, Spendenquittung oder Rechnung am Steuerjahr (Paket Finanzen). „Für die Steuer herunterladen“ (Mappe ▾) gibt alle Belege eines Steuerjahrs als ZIP-Datei – je Art ein Ordner, Archivfassung, wenn es eine gibt, dazu eine Übersicht als CSV und PDF mit Datum, Aussteller, Art und Betrag. Braucht das Exportrecht.
+    einsteiger: alltag
+    begegnet: alle
+    andere_sagen: [Steuerunterlagen, Unterlagen für den Steuerberater, Nachweise]
+    verwandt: [Verknüpfungen, Export, Archivfassung]
+    code: dms:belege-zip, uebersicht.csv
   - begriff: Herausgeber
     bereich: werkbank
     beschreibung: Wer ein Paket herausgibt, als umgedrehte Domain, z. B. app.ablago für die offiziellen Pakete. Steht neben dem Namen, z. B. „Verträge · app.ablago“. Ablago ersetzt ein installiertes Paket nie durch eines mit derselben Id von einem anderen Herausgeber.
@@ -1200,6 +1208,12 @@ begriffe:
     begegnet: admin
     nicht_verwenden: [Backup (in der Oberfläche)]
     verwandt: [Wiederherstellen, Probe-Wiederherstellung, Vollexport]
+  - begriff: LIESMICH
+    bereich: betrieb
+    beschreibung: Die Textdatei in der ZIP, die Ablago beim Herunterladen einer Sicherung liefert (LIESMICH.txt). Sie nennt für Menschen Datum, Anlass, Version, Umfang, den Fingerabdruck des Schlüssels, den Platz zum Wiederherstellen und die Prüfsumme – und wie es weitergeht. Ohne persönliche Angaben, denn die ZIP ist nicht verschlüsselt.
+    einsteiger: alltag
+    begegnet: admin
+    verwandt: [Sicherung, Fingerabdruck, Notfallblatt]
   - begriff: Probe-Wiederherstellung
     bereich: betrieb
     beschreibung: Prüft eine Sicherung, ohne die echten Daten anzutasten.

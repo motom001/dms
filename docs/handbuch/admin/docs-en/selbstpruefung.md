@@ -64,7 +64,7 @@ Here are the results in one place, newest first. The complete tables per device 
 | 3 Nov 2026 | 0.146.0 | Load test | GitHub runner, 4 cores | small p95 60 ms, medium p95 586 ms, limit 200 simultaneous |
 | 2 Nov 2026 | 0.139.0 | Load test | GitHub runner, 4 cores | small p95 95 ms, medium p95 2,384 ms (before speeding up) |
 
-The weekly runs on GitHub's machines show their result in the summary of each run under [Actions](https://github.com/motom001/dms/actions). The project adds new measurements here and in the linked tables. Your own measurements are welcome: in the collection issue [Load test results](https://github.com/motom001/dms/issues/576).
+The weekly runs on GitHub's machines show their result in the summary of each run under [Actions](https://github.com/motom001/dms/actions). The project adds new measurements here and in the linked tables. Your own measurements are welcome: in the collection issue [Load test results](https://github.com/motom001/dms/discussions/categories/messergebnisse-load-test-results).
 
 ## Security { #sicherheit }
 

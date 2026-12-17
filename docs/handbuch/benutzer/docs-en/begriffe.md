@@ -316,6 +316,10 @@ See also: [New post](#neue-post), [Assign](#zuordnen), [Channel](#kanal), [Direc
 A small image of the first page next to a PDF or image in the document list; created in the background and not backed up.  
 See also: [Document](#dokument).
 
+<a id="beleg"></a>**Receipt** (*Beleg*) · ✓ everyday word · everyone  
+A folder listed under "Receipts" of another folder because it refers to it – e.g. wage tax certificate, donation receipt or invoice on the tax year (Finances package). "Download for your taxes" (Folder ▾) gives all receipts of a tax year as a ZIP file – one directory per type, the archive version if there is one, plus an overview as CSV and PDF with date, issuer, type and amount. Needs the export right. Elsewhere also called: tax documents, documents for the tax adviser, proof.  
+See also: [Links (tab)](#verknupfungen), [Export](#export), [Archive version](#archivfassung).
+
 <a id="erinnerung"></a>**Reminder** (*Erinnerung*) · ✓ everyday word · everyone  
 A to do set by hand for a particular day (folder ▾ → Remind). Until that day it is listed on the folder under “Planned”; technically a run of the automation template “Remind”. Elsewhere also called: follow-up, resubmission.  
 See also: [Planned](#geplant), [Automation template](#automatisierungsvorlage).
@@ -672,6 +676,10 @@ A temporary lock for users with an announcement, e.g. during a restore.
 
 <a id="wartungsoperationen"></a>**Maintenance operations** (*Wartungsoperationen*) · ✗ technical term · administration  
 One-off upkeep work, e.g. assigning numbers retrospectively.
+
+<a id="liesmich"></a>**README** (*LIESMICH*) · ✓ everyday word · administration  
+The text file in the ZIP that Ablago delivers when a backup is downloaded (README.txt; LIESMICH.txt in German). For people, it gives the date, occasion, version, scope, the fingerprint of the key, the space needed to restore and the checksum – and what to do next. Without personal details, because the ZIP is not encrypted.  
+See also: [Backup](#sicherung), [Fingerprint](#fingerabdruck), [Emergency sheet](#notfallblatt).
 
 <a id="gemeldete-fehler"></a>**Reported problems** (*Gemeldete Fehler*) · ✓ everyday word · administration  
 Problems that users have submitted via "Report a problem" (Workbench → Reported problems).

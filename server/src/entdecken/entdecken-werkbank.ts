@@ -331,6 +331,15 @@ export interface WerkbankSpeicher {
  * Werkbank-Seite der Rundgänge. `pruefe` liefert die Prüfung mit den Mappentypen der Ablage, `alle` die Liste wie in
  * „Ablago entdecken“ (ohne An/aus), `alsYaml` die Datei eines Rundgangs.
  */
+/**
+ * Neuer Stand (#917): immer später als der vorige – zwei Speichern in derselben Millisekunde (unter Windows häufig)
+ * bekämen sonst denselben Stand, und ein veraltetes Speichern fiele nicht als Konflikt auf.
+ */
+function nachStand(jetzt: string, vorher: string | undefined): string {
+  const v = vorher ? Date.parse(vorher) : NaN;
+  return Number.isFinite(v) && Date.parse(jetzt) <= v ? new Date(v + 1).toISOString() : jetzt;
+}
+
 export class RundgaengeWerkbank {
   constructor(
     private readonly o: {
@@ -390,6 +399,7 @@ export class RundgaengeWerkbank {
       if (alt && !vorher) throw new Fachfehler(404, t('werkbank.rundgaenge.fehler.gibt-es-nicht'));
       if (vorher && typeof x.stand === 'string' && vorher.geaendert !== x.stand)
         throw new Fachfehler(409, t('werkbank.rundgaenge.fehler.konflikt'), { konflikt: true });
+      eintrag.geaendert = nachStand(eintrag.geaendert, vorher?.geaendert);
       if (w.rundgaenge.some((r) => r.schluessel === schluessel && r.schluessel !== alt))
         throw new Fachfehler(422, t('werkbank.rundgaenge.fehler.doppelt', { schluessel }));
       if (!vorher && w.rundgaenge.length >= EIGENE_RUNDGAENGE_MAX)
@@ -436,7 +446,7 @@ export class RundgaengeWerkbank {
     const daten = tippDatenAus(x.daten);
     const p = pruefeTippDaten(daten, { ...k, herkunft: k.original?.herkunft });
     if (p.fehler.length) throw new Fachfehler(422, t('werkbank.tipps.fehler.pruefung'), { fehler: p.fehler });
-    const geaendert = (this.o.jetzt?.() ?? new Date()).toISOString();
+    let geaendert = (this.o.jetzt?.() ?? new Date()).toISOString();
     const stand = typeof x.stand === 'string' ? x.stand : undefined;
     const konflikt = () => new Fachfehler(409, t('werkbank.rundgaenge.fehler.konflikt'), { konflikt: true });
     let schluessel = alt ?? '';
@@ -444,6 +454,7 @@ export class RundgaengeWerkbank {
       if (k.original && alt) {
         const vorher = w.anpassungen[alt];
         if (stand !== undefined && (vorher?.geaendert ?? '') !== stand) throw konflikt();
+        geaendert = nachStand(geaendert, vorher?.geaendert);
         // Wie das Original: keine Anpassung (zurück auf das Original).
         const anpassungen = { ...w.anpassungen };
         if (gleich(daten, tippDaten(k.original))) delete anpassungen[alt];
@@ -455,6 +466,7 @@ export class RundgaengeWerkbank {
         const vorher = w.tipps.find((y) => y.schluessel === lokal);
         if (!vorher) throw new Fachfehler(404, t('werkbank.tipps.fehler.gibt-es-nicht'));
         if (stand !== undefined && vorher.geaendert !== stand) throw konflikt();
+        geaendert = nachStand(geaendert, vorher.geaendert);
         return { ...w, tipps: w.tipps.map((y) => (y === vorher ? { ...y, daten, geaendert, von } : y)) };
       }
       if (w.tipps.length >= EIGENE_TIPPS_MAX) throw new Fachfehler(422, t('werkbank.tipps.fehler.viele', { max: EIGENE_TIPPS_MAX }));
