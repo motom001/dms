@@ -125,4 +125,5 @@ Code, Oberfläche und Handbuch von Ablago benutzen dieselben deutschen Wörter. 
 | Zum Nachsehen | `nachsehen`, `NachsehenEintrag` | To review |
 | Zum Wiederfinden nutzen | `Feld.wiederfinden` | Use to find existing folders |
 | Zusammengesetztes Feld | `Feld typ: zusammengesetzt`, `vorlage` | Combined field |
+| Zusatzdienst | `erechnung_dienst` | Add-on service |
 | Übergeordnete Mappe | `uebergeordneteId`, `shared/src/teile.ts` | Parent folder |
