@@ -108,6 +108,7 @@ nav:
       - Users and security:
           - Who may administer Ablago?: verwalten.md
           - Users and roles: benutzer.md
+          - User profiles: benutzerprofile.md
           - Permissions: berechtigungen.md
       - Data protection:
           - Data protection in Ablago: datenschutz.md

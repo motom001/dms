@@ -7,6 +7,7 @@ import { DarfWegPanel } from '../Archiv';
 import { AuskuenfteListe, AuskunftRechts } from '../Datenschutz';
 import { LoeschkonzeptPanel } from '../Loeschkonzept';
 import { LoeschprotokollPanel } from '../Loeschprotokoll';
+import { BenutzerprofilePanel } from '../Benutzerprofile';
 import { AblaufvorlageEditor, AblaufvorlagenListe } from '../Ablaufvorlagen';
 import type { useDaten } from '../../daten';
 import { t } from '../../sprache';
@@ -184,4 +185,5 @@ export const benutzerSeiten = {
     }
     return { liste, rechts };
   },
+  benutzerprofile: () => ({ rechts: <BenutzerprofilePanel /> }),
 } satisfies Seiten;

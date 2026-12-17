@@ -35,5 +35,16 @@
   "webdav.stempel-ungueltig": "stempel: ID of a stamp template or null (no stamp).",
   "webdav.vorlage-fehlt": "This stamp template doesn’t exist (any more).",
   "webdav.nur-lesend-ungueltig": "nurLesend: true or false.",
-  "webdav.vorlage-in-gebrauch": "The template “{name}” stamps documents when they are read via the WebDAV drive. First choose another template or “No stamp” there."
+  "webdav.vorlage-in-gebrauch": "The template “{name}” stamps documents when they are read via the WebDAV drive. First choose another template or “No stamp” there.",
+  "schluessel.nur-einliefern": "This key belongs to an email program and may only deliver emails into “New post” (POST /api/v1/post/maildatei). For anything else you need a “read only” or “read and write” key.",
+  "schluessel.nur-einliefern-laufwerk": "This key belongs to an email program and doesn’t open the drive.",
+  "stufe.einliefern": "Deliver post",
+  "geraete.unbekannt": "Ablago doesn’t know this device. Possible: thunderbird.",
+  "geraete.zu-viele": "Too many devices want to connect right now. Try again in a few minutes.",
+  "geraete.zu-viele-versuche": "Too many wrong codes. Wait a few minutes and have the device show you a new code.",
+  "geraete.code-unbekannt": "Ablago doesn’t know this code, or it has expired. A code is valid for 10 minutes. Have the device show you a new one.",
+  "geraete.abholen-fehlt": "“abholen” is missing or invalid.",
+  "geraete.abgelaufen": "This pairing has expired or is already complete. Request a new code.",
+  "geraete.nicht-aendern": "This key belongs to a device. Ablago decides what it may do. Disconnect the device under My account → My devices and connect it again.",
+  "geraete.einliefern-zu-viele": "This email program has already sent {anzahl} emails in the last 10 minutes. Try again shortly."
 }

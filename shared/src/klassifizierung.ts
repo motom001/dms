@@ -16,7 +16,11 @@
  *   die Vorschläge.
  *
  * Was gegen einen Typ spricht (#1672: fehlende Überschrift, kein bekanntes Pflicht-Merkmal, kaum Wörter aus „Woran man
- * ihn erkennt“), senkt seine Sicherheit (`daempfe`); die Ähnlichkeit zählt nach Nähe, nicht nach Menge (`aehnlichkeitJeTyp`).
+ * ihn erkennt“; #1694: Hinweise auf Werbung aus Regionspaketen), senkt seine Sicherheit (`daempfe`); die Ähnlichkeit zählt
+ * nach Nähe, nicht nach Menge (`aehnlichkeitJeTyp`).
+ *
+ * „Kein passender Mappentyp“ (#1694) ist ein gültiges Ergebnis: Liegt kein Typ über der Schwelle, ist nichts vorgewählt,
+ * die Post bleibt in „Neue Post“, und `keinTyp` sagt, warum (`keinTypGrund`).
  *
  * Ergebnis ist **ein** Vorschlag mit den Belegen aller Wege. Hier stehen die reinen Teile: das feste Antwortformat
  * (JSON Schema), die strenge Prüfung einer Antwort und das Verbinden der Wege. Den Ablauf macht der Server
@@ -51,6 +55,23 @@ export function liesSchwelle(v: unknown): number {
 }
 
 /**
+ * Wann die Vorberechnung den KI-Dienst fragt (#1933, Variante B): `unsicher` (Vorgabe) – erst, wenn der lokale Vorschlag
+ * unter der KI-Schwelle liegt; `immer` – bei jedem Brief (etwa mit einem kostenlosen lokalen Modell).
+ */
+export type KiWann = 'unsicher' | 'immer';
+export const KI_WANN_EINSTELLUNG = 'erkennung_ki_wann';
+export const KI_SCHWELLE_EINSTELLUNG = 'erkennung_ki_schwelle';
+/** Unter dieser Sicherheit des lokalen Vorschlags fragt Ablago den KI-Dienst (Vorgabe: unter „sicher“, wie SICHER_AB). */
+export const KI_SCHWELLE_STANDARD = 0.75;
+/** Gespeichertes „KI fragen“ lesen; alles andere als `immer` = Vorgabe. */
+export const liesKiWann = (v: unknown): KiWann => (v === 'immer' ? 'immer' : 'unsicher');
+/** Gespeicherte KI-Schwelle lesen (Expertenmodus); ungültig oder fehlend = Vorgabe. Grenzen wie bei der Schwelle. */
+export function liesKiSchwelle(v: unknown): number {
+  const n = typeof v === 'number' ? v : typeof v === 'string' && v.trim() ? Number(v) : NaN;
+  return Number.isFinite(n) && n >= SCHWELLE_MIN && n <= SCHWELLE_MAX ? Math.round(n * 100) / 100 : KI_SCHWELLE_STANDARD;
+}
+
+/**
  * Was für oder gegen einen Typ spricht (#1645, „Wie sicher ist Ablago?“) – zusätzlich zu den Belegen. Nur Kennungen und
  * Zahlen, keine Inhalte aus dem Dokument; die Oberfläche macht Sätze daraus.
  * - `ueberschrift-fehlt`: Der Name des Typs steht nicht als Überschrift im Dokument.
@@ -63,6 +84,8 @@ export function liesSchwelle(v: unknown): number {
  *   sehr ähnlich (#1672); `beste` ist die größte Ähnlichkeit (0–1).
  * - `ohne-beispiele` (#1673): Es gibt noch keine Mappe dieses Typs – höchstens „wahrscheinlich“.
  * - `gesenkt` (#1672): `gegen` Gegenanzeichen haben die Sicherheit gesenkt.
+ * - `werbung` (#1694): `gefunden` Hinweise auf Werbung (aus Regionspaketen, z. B. „Newsletter abbestellen“) stehen im
+ *   Dokument – ab `WERBUNG_AB` ein Gegenanzeichen für jeden Typ, und kein Typ ist dann „sicher“.
  */
 export type Typgrund =
   | { art: 'ueberschrift-fehlt' }
@@ -71,7 +94,8 @@ export type Typgrund =
   | { art: 'erkennbar-leer' }
   | { art: 'aehnlich'; anzahl: number; sehr?: number; beste?: number }
   | { art: 'ohne-beispiele' }
-  | { art: 'gesenkt'; gegen: number };
+  | { art: 'gesenkt'; gegen: number }
+  | { art: 'werbung'; gefunden: number };
 
 /** Wörter, die in „Woran man ihn erkennt“ nichts unterscheiden. */
 const FUELLWOERTER = new Set(
@@ -273,6 +297,17 @@ export interface Klassifizierung {
   schwelle?: number;
   /** Was für oder gegen jeden möglichen Typ spricht (#1645) – je Typ-Id, nur Kennungen und Zahlen. */
   gruende?: Record<string, Typgrund[]>;
+  /**
+   * Kein passender Mappentyp (#1694): Es gibt Text und Typen, aber keiner liegt über der Schwelle – nichts ist vorgewählt.
+   * `grund`: `belege` – kein Typ hat genug Belege; `werbung` – dazu stehen `werbung` Hinweise auf Werbung im Dokument.
+   */
+  keinTyp?: KeinTyp;
+}
+
+/** Warum kein Mappentyp passt (#1694) – nur Kennung und Zahl, die Oberfläche macht den Satz daraus. */
+export interface KeinTyp {
+  grund: 'belege' | 'werbung';
+  werbung?: number;
 }
 
 /**
@@ -551,27 +586,69 @@ export function absenderSicherheit(zaehler: ReadonlyMap<string, number>): Map<st
 
 /** Ein Gegenanzeichen senkt die Sicherheit um diesen Faktor (#1672). */
 const GEGEN_FAKTOR = 0.8;
+/**
+ * Ab so vielen verschiedenen Hinweisen auf Werbung (#1694) spricht das gegen jeden Typ. Einer allein nicht: Auch echte
+ * Rechnungen eines Versandhändlers tragen unten „Newsletter abbestellen“.
+ */
+export const WERBUNG_AB = 2;
+/** Höchstens so viele Hinweise auf Werbung zählen (aus allen Regionspaketen zusammen). */
+const WERBUNG_MAX = 400;
+
+/** Für den Vergleich von Hinweisen: klein, nur Buchstaben und Ziffern, dazwischen je ein Leerzeichen. */
+const woertlich = (s: string) =>
+  s
+    .toLocaleLowerCase('de-DE')
+    .replace(/[^\p{L}\p{N}]+/gu, ' ')
+    .trim();
+
+/**
+ * Wie viele verschiedene Hinweise auf Werbung (#1694) im Text stehen – als ganze Wörter, Groß- und Kleinschreibung und
+ * Satzzeichen egal („Newsletter abbestellen“ trifft „Newsletter-Abbestellen“, „Werbung“ nicht „Werbungskosten“). Die
+ * Hinweise bringen Regionspakete mit (`werbung` in inhalt/region.yaml), der Kern kennt keine. Nur eine Zahl – was im
+ * Dokument steht, verlässt die Funktion nicht.
+ */
+export function werbungImText(hinweise: readonly string[], text: string): number {
+  if (!hinweise.length) return 0;
+  const t = ` ${woertlich(text)} `;
+  const gesehen = new Set<string>();
+  for (const h of hinweise.slice(0, WERBUNG_MAX)) {
+    const w = woertlich(h);
+    if (w && !gesehen.has(w) && t.includes(` ${w} `)) gesehen.add(w);
+  }
+  return gesehen.size;
+}
+
+/**
+ * Kein passender Mappentyp (#1694): Gibt es Typen und liegt keiner über der Schwelle, sagt das Ergebnis, warum – sonst
+ * null. Werbung ist der Grund, wenn genug Hinweise darauf im Dokument stehen.
+ */
+export function keinTypGrund(typen: readonly Einschaetzung[], schwelle: number, werbung = 0): KeinTyp | null {
+  if (typen[0] && typen[0].sicherheit >= schwelle) return null;
+  return werbung >= WERBUNG_AB ? { grund: 'werbung', werbung } : { grund: 'belege' };
+}
 
 /**
  * Was gegen einen Typ spricht (#1672): Sein Name steht nicht als Überschrift im Dokument, ein Pflicht-Verweis findet
- * keine bekannte Mappe (Kontoauszug ohne bekanntes Konto), kaum Wörter aus „Woran man ihn erkennt“ (ab drei Wörtern).
+ * keine bekannte Mappe (Kontoauszug ohne bekanntes Konto), kaum Wörter aus „Woran man ihn erkennt“ (ab drei Wörtern),
+ * mehrere Hinweise auf Werbung (#1694).
  */
-export function gegenanzeichen(g: readonly Typgrund[]): { zahl: number; pflicht: boolean } {
+export function gegenanzeichen(g: readonly Typgrund[]): { zahl: number; pflicht: boolean; werbung: boolean } {
   const pflicht = g.some((x) => x.art === 'merkmal-fehlt' && x.pflicht);
   const ueberschrift = g.some((x) => x.art === 'ueberschrift-fehlt');
   // Nennt sich das Dokument selbst wie eine der Arten (#1793), spricht der kleine Anteil nicht dagegen.
   const kaum = g.some((x) => x.art === 'erkennbar' && !x.dokumentart && x.von >= 3 && erkennbarStufe(x.gefunden, x.von) === 'kaum');
-  return { zahl: [pflicht, ueberschrift, kaum].filter(Boolean).length, pflicht };
+  const werbung = g.some((x) => x.art === 'werbung' && x.gefunden >= WERBUNG_AB);
+  return { zahl: [pflicht, ueberschrift, kaum, werbung].filter(Boolean).length, pflicht, werbung };
 }
 
 /**
  * Sicherheit nach den Gegenanzeichen (#1672) und ohne Beispiele (#1673): Ein Gegenanzeichen senkt sie, mehrere machen
- * den Typ „unsicher“ (unter der Schwelle, die Reihenfolge bleibt). Fehlt ein Pflicht-Merkmal oder gibt es noch keine
- * Mappe dieses Typs, ist er nie „sicher“.
+ * den Typ „unsicher“ (unter der Schwelle, die Reihenfolge bleibt). Fehlt ein Pflicht-Merkmal, gibt es noch keine
+ * Mappe dieses Typs oder sieht das Dokument nach Werbung aus (#1694), ist er nie „sicher“.
  */
 export function daempfe(s: number, g: readonly Typgrund[], schwelle: number, ohneBeispiele = false): number {
-  const { zahl, pflicht } = gegenanzeichen(g);
+  const { zahl, pflicht, werbung } = gegenanzeichen(g);
   let x = zahl >= 2 ? s * Math.max(0, schwelle - 0.01) : zahl === 1 ? s * GEGEN_FAKTOR : s;
-  if (pflicht || ohneBeispiele) x = Math.min(x, SICHER_AB - 0.01);
+  if (pflicht || werbung || ohneBeispiele) x = Math.min(x, SICHER_AB - 0.01);
   return Math.round(x * 100) / 100;
 }

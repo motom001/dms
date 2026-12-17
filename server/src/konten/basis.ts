@@ -18,6 +18,7 @@ import { hashePasswort, hashVeraltet, istWarteschlangeVoll, pruefePasswort } fro
 import { log, SCHUTZART_SCHLUESSEL } from './hilfen';
 import { type Einstellungen, speicherEinstellungen } from '../einstellungen/einstellungen';
 import { istSchutzart, type Schutzart } from '../../../shared/src/schutzart';
+import { Profilbilder } from './profilbilder';
 
 /** Zustand, Verbindungen und gemeinsame Hilfen. */
 export abstract class KontenBasis {
@@ -74,6 +75,14 @@ export abstract class KontenBasis {
     const w = await this.schutzSpeicher.lies(SCHUTZART_SCHLUESSEL);
     this.schutzartZuletzt = istSchutzart(w) ? w : 'voll';
     return this.schutzartZuletzt;
+  }
+  /** Profilbilder (#431): Bilder der Personen und Regeln der Verwaltung, in denselben Einstellungen der Installation. */
+  private bilderTeil?: Profilbilder;
+  get profilbilder(): Profilbilder {
+    return (this.bilderTeil ??= new Profilbilder(
+      () => this.repo,
+      () => this.schutzSpeicher,
+    ));
   }
   protected async schreibeSchutzart(s: Schutzart) {
     await this.schutzSpeicher.schreibe(SCHUTZART_SCHLUESSEL, s);

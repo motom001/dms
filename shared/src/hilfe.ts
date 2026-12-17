@@ -59,6 +59,7 @@ export const HILFE = {
   'werkbank.betrieb': admin('installation/', 'E-Mail und Adresse', 'e-mail-und-adresse'),
   'werkbank.mail': admin('e-mail-versand/', 'E-Mail-Versand'),
   'werkbank.mail.oauth': admin('e-mail-versand/', 'Anmeldung über OAuth', 'anmeldung-uber-oauth'),
+  'werkbank.benutzerprofile': admin('benutzerprofile/', 'Benutzerprofile'),
   'werkbank.verschluesselung': admin('verschluesselung/', 'Verschlüsselung'),
   'werkbank.designs': admin('designs/', 'Designs'),
   'werkbank.papierkorb': admin('papierkorb/', 'Papierkorb'),

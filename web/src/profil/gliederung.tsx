@@ -3,6 +3,8 @@ import { t } from '../sprache';
 import { useDaten } from '../daten';
 import { ApiSchluesselBlatt } from './ApiSchluessel';
 import { DokumentPasswoerter } from './DokumentPasswoerter';
+import { ProfilbildBlatt } from './ProfilbildBlatt';
+import { useKonto } from '../konto';
 import { EmailBlatt, MeineRechte, NameBlatt, SpracheWaehlen } from './KontoTeil';
 import { AnmeldungBlatt, KennworthinweisBlatt } from './Anmeldung';
 import { LaufwerkBereich } from './Laufwerk';
@@ -20,6 +22,7 @@ import {
   ZusammenfassungBlatt,
 } from './DarstellungTeil';
 import { MeineAbwesenheit } from './Abwesenheit';
+import { MeineGeraeteSeite } from './MeineGeraete';
 import { MeinExport } from './MeinExport';
 import { FehlerMelden } from './FehlerMelden';
 import type { ProfilZustand } from './useProfil';
@@ -68,6 +71,8 @@ const FRUEHER: Record<string, [string, string]> = { laufwerk: ['schnittstellen',
 /** Gruppen für diese Person: Papierkorb nur mit Papierkorb (#420), Laufwerk nur, wenn eingeschaltet (#720). */
 export function useGliederung(laufwerk: boolean): Gruppe[] {
   const d = useDaten();
+  // Profilbild (#431) nur, wenn die Verwaltung Profilbilder eingeschaltet hat.
+  const bilder = !!useKonto().profilbild?.an;
   return [
     {
       k: 'konto',
@@ -75,6 +80,7 @@ export function useGliederung(laufwerk: boolean): Gruppe[] {
       beschreibung: t('profil.gliederung.konto.beschreibung'),
       punkte: [
         p('name', (z) => <NameBlatt z={z} />),
+        ...(bilder ? [p('profilbild', () => <ProfilbildBlatt />)] : []),
         p('sprache', () => <SpracheWaehlen />),
         p('e-mail', (z) => <EmailBlatt z={z} />),
         p('anmeldung', () => <AnmeldungBlatt />),
@@ -119,6 +125,9 @@ export function useGliederung(laufwerk: boolean): Gruppe[] {
       punkte: [p('zusammenfassung', () => <ZusammenfassungBlatt />), p('favoriten', () => <FavoritenBlatt />)],
     },
     { k: 'abwesenheit', name: t('profil.profil.abwesenheit'), anker: 'konto.abwesenheit', punkte: [], seite: () => <MeineAbwesenheit /> },
+    // Meine Geräte (#1922): verbundene Programme und „Neues Gerät verbinden“; frei gewählte Schlüssel bleiben unter
+    // Schnittstellen (für Fachleute).
+    { k: 'meine-geraete', name: t('profil.geraete.titel'), anker: 'konto.meine-geraete', punkte: [], seite: () => <MeineGeraeteSeite /> },
     {
       k: 'schnittstellen',
       name: t('profil.gliederung.schnittstellen'),

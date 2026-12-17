@@ -1,4 +1,5 @@
 /** Erkennung (#1278 aus erkennung.ts): Art eines Felds, „Zum Wiederfinden nutzen“ und „Aus Dokument ausfüllen“ am Mappentyp. */
+import { FUNDORTE, type Fundort } from './fundort';
 import { t } from '../texte';
 import {
   ERKENNUNGSARTEN,
@@ -72,8 +73,16 @@ export function liesFeldErkennung(v: unknown, typ: Feldtyp, optionen?: readonly 
   if (e.art === 'code') Object.assign(e, liesCodeAngaben(o));
   const w = liesWoerter(o.woerter, typ, optionen);
   if (w) e.woerter = w;
+  return Object.assign(e, liesStelle(o, typ));
+}
+
+/** Wo und wie die Angabe steht: Nur Überschriften (#1901), Fundort (#1716) und Standard bei Verweisen (#1903). */
+function liesStelle(o: Record<string, unknown>, typ: Feldtyp): FeldErkennung {
+  const e: FeldErkennung = {};
   // Nur Überschriften (#1901): nur bei Auswahl.
   if (typ === 'auswahl' && o.ueberschrift === true) e.ueberschrift = true;
+  // Fundort (#1716): Rangfolge, wo die Angabe auf dem Papier steht.
+  if (typeof o.fundort === 'string' && (FUNDORTE as readonly string[]).includes(o.fundort)) e.fundort = o.fundort as Fundort;
   // Standard (#1903): nur bei Verweisen; ob es die Felder gibt, zählt erst bei der Erkennung.
   const st = typ === 'referenz' ? liesStandard(o.standard) : null;
   if (st) e.standard = st;

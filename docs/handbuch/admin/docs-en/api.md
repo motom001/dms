@@ -17,7 +17,7 @@ The complete description in **OpenAPI format** (version 3.1):
 Every user creates their keys themselves under **My account → Connections → API keys**, at most 50 per user. Via the interface every person works with their **everyday permissions**, never with administration permissions – even someone who manages Ablago and creates the key in administration mode. Best create a user of its own for a program (e.g. "Scanner"), sign in as that user and create the key there.
 
 - **Name** – what the key is for, e.g. "Scanner study".
-- **Permission** (level) – one of four:
+- **Permission** (level) – one of four (plus *Deliver post* for email programs, which only exists through [pairing](#koppeln)):
     - *read only* – reads everything the user may read (only `GET`). It may also record which tips and tours the user has seen or hidden (`POST /api/v1/entdecken/…`) – it changes nothing else.
     - *read and write* – reads and changes everything the user may.
     - *counters only* – **only** retrieves the [numbers](#zaehler) (`GET /api/v1/ich/zaehler`): new post, To do and overdue items. Every other call, including the [drive](webdav.md), gets `403`. Intended for home automation, wall tablets and displays: if the key gets lost, someone learns at most how much post and how many tasks the user has – no titles, names or content. "Read passwords" doesn't exist for this level.
@@ -184,6 +184,18 @@ Deleted folders are in the [Bin](papierkorb.md): `GET /api/v1/papierkorb` (own),
 **The client checks for new versions itself.** Ablago makes no outbound connection for this. Ablago's newest version is in the releases on GitHub (`releases/latest` of `motom001/dms`), a package's in the catalogue under `katalog`. Home Assistant checks both at most once a day.
 
 With `If-None-Match` and the `ETag` of the last request you get `304 Not Modified` without content, as with the [counters](#zaehler). The system status reads the same data as the Workbench overview; querying every few minutes (e.g. every 5 minutes) is fine.
+
+## Pairing devices: email programs and “Deliver post” { #koppeln }
+
+Email programs don't get their key by hand but through **pairing with a code** (today the Thunderbird extension “To Ablago”). The person never sees a key, and Ablago chooses the level:
+
+1. The device requests a code without signing in: `POST /api/v1/geraete/koppeln` with `{"art": "thunderbird"}`. Response `201` with `code` (to display, e.g. `K7PX-3MNA`), `abholen` (secret, stays on the device), `gueltigBis` and `intervall`.
+2. The person enters the code in Ablago under **My account → My devices → Connect a new device** and allows it.
+3. Every `intervall` seconds the device calls `POST /api/v1/geraete/koppeln/abholen` with `{"abholen": "…"}`: `202` (waiting), `403` (declined) or `200` with the key – exactly once, then `410`.
+
+The code is valid for 10 minutes and used up by the decision. Each person has 5 wrong codes in 10 minutes, each IP range 10 requests. The person gets an email for every new device.
+
+The key has the level **Deliver post** (`einliefern`): it may only call `POST /api/v1/post/maildatei?name=…` (raw `.eml` or `.msg` as body, like an email dragged into *New post*) and `GET /api/v1/post/maildatei/{id}` (is the own post still in *New post*, path to it). Everything else, the drive included, gets `403`. At most 100 emails in 10 minutes per key (`429`). Such a key cannot be changed; the person disconnects the device under *My devices* and connects it again.
 
 ## Changes to the API { #aenderungen }
 

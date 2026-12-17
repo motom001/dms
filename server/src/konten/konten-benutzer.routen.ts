@@ -47,8 +47,15 @@ export function benutzerListeRouten(k: RoutenKontext): Route[] {
         const offen = new Map<string, number>();
         for (const x of await dienst.ohneLeserecht.alleAufgaben())
           if (x.empfaengerId) offen.set(x.empfaengerId, (offen.get(x.empfaengerId) ?? 0) + 1);
+        const bilder = await konten.profilbilder.staende();
         return ok(
-          (await konten.listeBenutzer()).map((x) => ({ ...x, rollen: rollen.get(x.id) ?? [], offeneAufgaben: offen.get(x.id) ?? 0 })),
+          (await konten.listeBenutzer()).map((x) => ({
+            ...x,
+            rollen: rollen.get(x.id) ?? [],
+            offeneAufgaben: offen.get(x.id) ?? 0,
+            // Profilbild (#431): Stand für die Adresse und Herkunft, null = keines (oder Profilbilder aus).
+            profilbild: bilder.get(x.id) ?? null,
+          })),
         );
       },
     },

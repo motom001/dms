@@ -119,6 +119,8 @@ type MitgelieferteKennung = `ablago.${string}`;
 const EINTRAEGE = [
   // Benutzer und Sicherheit (#1947: als erste Gruppe – nach der Einrichtung am häufigsten gebraucht).
   { pfad: 'benutzer', gruppe: 'benutzer', ab: E, hilfe: 'werkbank.benutzer', mitte: true, zaehler: 'benutzer' },
+  // Benutzerprofile (#431): Profilbilder an oder aus und ob Benutzer ihr Bild selbst setzen – gleich nach den Benutzern.
+  { pfad: 'benutzerprofile', gruppe: 'benutzer', ab: H, hilfe: 'werkbank.benutzerprofile' },
   { pfad: 'verschluesselung', gruppe: 'benutzer', ab: E, hilfe: 'werkbank.verschluesselung' },
   // „Aufbewahrung abgelaufen“ (#725, früher „Darf weg“) und Stempel (#717) regeln, was die Ablage verlässt.
   { pfad: 'aufbewahrung', gruppe: 'benutzer', ab: S, hilfe: 'werkbank.aufbewahrung', zaehler: 'darfWeg' },

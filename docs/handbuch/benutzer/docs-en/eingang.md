@@ -8,6 +8,8 @@
 ??? info "The number in the browser tab"
     if there is something to do or new post, the number is shown at the front of the browser tab's title, e.g. "(3) Ablago – Library", and the tab's icon carries a dot. Ablago only shows the number there, never what it is about – and only while the tab is open; in the background Ablago checks once a minute. If that distracts you, switch it off under **My account → Appearance → New items in the tab** ([Profile](profil.md#im-tab)).
 
+    If you like, the browser itself also says "There's something new in Ablago" when something arrives in the background – without a number and without content, because such notifications also appear on the lock screen. You switch that on per device in the same place.
+
 At the top you switch between **List**, **Month** and **Year**: the list shows what needs to be done now; [Month and Year](#monat-und-jahr) show your dates in a calendar. There is no "coming up" preview – reminders of deadlines come into the list via [automations](https://help.ablago.app/admin/aktuell/en/automatisierungen/) exactly when it's time.
 
 ![To do with a task](bilder/eingang.png)
