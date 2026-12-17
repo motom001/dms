@@ -14,7 +14,7 @@ export interface SatzMappe {
   werte: Record<string, unknown>;
 }
 
-export interface SatzDokument {
+interface SatzDokument {
   id: string;
   datum: string;
   titel: string;

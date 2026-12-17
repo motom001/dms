@@ -31,7 +31,7 @@ import { istVorgabeWert, teileVorgabe, vorgabeKennung } from '../../../shared/sr
 import type { Dienst } from '../dienst/dienst';
 import type { Einstellungen } from '../einstellungen/einstellungen';
 import { Fachfehler } from '../grundlagen/fehler';
-import { DEMODATEN_ENTPACKT, DEMODATEN_VERZEICHNIS_MAX, DEMODATEN_ZIP_MAX } from '../grundlagen/grenzen';
+import { DEMODATEN_ENTPACKT, DEMODATEN_ZIP_MAX, MB } from '../grundlagen/grenzen';
 import { protokoll } from '../protokoll/protokoll';
 import { t } from '../sprache/sprache';
 import { beispielWerte, holeDaten, istBeispielVerweis, liesZip, type Handelnder, type Paketverwaltung } from '../pakete/verwaltung/index';
@@ -124,7 +124,7 @@ export class Demodaten {
 
   async verzeichnis(): Promise<DemodatenVerzeichnis> {
     if (this.cache && Date.now() - this.cache.zeit < VERZEICHNIS_MS) return this.cache.v;
-    const roh = await this.hole(this.quelle, DEMODATEN_VERZEICHNIS_MAX);
+    const roh = await this.hole(this.quelle, MB); // das Verzeichnis demodaten.json
     let json: unknown;
     try {
       json = JSON.parse(roh.toString('utf8'));
