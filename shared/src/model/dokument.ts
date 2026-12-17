@@ -99,6 +99,8 @@ export const HERKUNFT = {
   // Eingangskanäle (#1489): E-Mail-Postfach und Eingangsordner (Scanner, Laufwerk) – vorher „hochgeladen“.
   email: t('gemeinsam.model.per-e-mail'),
   ordner: t('gemeinsam.model.aus-dem-eingangsordner'),
+  // „Dokumente anfordern“ (#2004): von jemandem ohne Konto über einen Hochlade-Link.
+  link: t('gemeinsam.model.ueber-einen-hochlade-link'),
   zurueckgeholt: 'zurückgeholt',
   bearbeitet: t('gemeinsam.model.in-ablago-bearbeitet'),
   geschwaerzt: t('gemeinsam.model.in-ablago-geschwaerzt'),

@@ -112,6 +112,7 @@
   "vollexport.nicht-enthalten-nachweis-journal": "nicht enthalten: Nachweis-Journal je Monat (#1053, technisch, in der Sicherung)",
   "vollexport.nicht-enthalten-notfallcode-vom": "nicht enthalten: Notfallcode vom Notfallblatt (#815, nur ein Hash)",
   "vollexport.nicht-enthalten-abruf-links": "nicht enthalten: Abruf-Links von Auskünften (#455, Hashes; der Nachweis steht in daten/historie.jsonl)",
+  "vollexport.nicht-enthalten-hochlade-links": "nicht enthalten: Hochlade-Links (#2004, Hashes; was hochkam, steht in daten/historie.jsonl)",
   "vollexport.nicht-enthalten-anmeldungen": "nicht enthalten: Anmeldungen",
   "vollexport.nicht-enthalten-profilbilder": "nicht enthalten: Profilbilder (in der Sicherung enthalten)",
   "vollexport.nicht-enthalten-zustand-zwischen": "nicht enthalten: Zustand zwischen Anfragen (Fehlversuche, Sperren, Einmal-Tickets, #744)",

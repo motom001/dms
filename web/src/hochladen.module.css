@@ -1,0 +1,5 @@
+/* Hochladeseite (#2004): Text der anfordernden Person mit seinen Zeilenumbrüchen, Ergebnis je Datei. Werte nur aus web/src/tokens.css. */
+.text { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.ergebnisse { margin-top: 14px; }
+.ergebnisse p { margin: 0 0 6px; }
+.ergebnisse ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; overflow-wrap: anywhere; }
