@@ -97,7 +97,7 @@ echo "$e" | jq -e '.ergebnis == "gueltig" or .ergebnis == "fehler"' >/dev/null |
 if frage --post-file /x/doctype.xml http://e-rechnung:8080/pruefen >/dev/null 2>&1; then fehler "DOCTYPE angenommen"; fi
 for sprache in de en; do
   html=$(frage --post-file /x/cii.xml "http://e-rechnung:8080/anzeigen?sprache=$sprache")
-  echo "$html" | grep -q "<html lang=\"$sprache\"" || fehler "Ansicht ($sprache) ohne <html lang>"
+  grep -q "<html lang=\"$sprache\"" <<<"$html" || fehler "Ansicht ($sprache) ohne <html lang>"
   echo "Ansicht $sprache: $(echo "$html" | wc -c) Zeichen"
 done
 if curl -fsS --max-time 3 http://127.0.0.1:8080/status >/dev/null 2>&1; then fehler "Dienst ist vom Host aus erreichbar"; fi
