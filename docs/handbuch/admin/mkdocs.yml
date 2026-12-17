@@ -113,6 +113,7 @@ nav:
       - Benutzer und Sicherheit:
           - Wer darf Ablago verwalten?: verwalten.md
           - Benutzer und Rollen: benutzer.md
+          - Benutzerprofile: benutzerprofile.md
           - Berechtigungen: berechtigungen.md
       - Datenschutz:
           - Datenschutz in Ablago: datenschutz.md

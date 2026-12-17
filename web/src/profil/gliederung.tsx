@@ -3,6 +3,8 @@ import { t } from '../sprache';
 import { useDaten } from '../daten';
 import { ApiSchluesselBlatt } from './ApiSchluessel';
 import { DokumentPasswoerter } from './DokumentPasswoerter';
+import { ProfilbildBlatt } from './ProfilbildBlatt';
+import { useKonto } from '../konto';
 import { EmailBlatt, MeineRechte, NameBlatt, SpracheWaehlen } from './KontoTeil';
 import { AnmeldungBlatt, KennworthinweisBlatt } from './Anmeldung';
 import { LaufwerkBereich } from './Laufwerk';
@@ -105,6 +107,8 @@ const paketPunkt = (x: BenutzerPaket, aendere: (s: BenutzerPaket) => void): Punk
 export function useGliederung(laufwerk: boolean): Gruppe[] {
   const d = useDaten();
   const [pakete, aenderePaket] = useMeinePakete();
+  // Profilbild (#431) nur, wenn die Verwaltung Profilbilder eingeschaltet hat.
+  const bilder = !!useKonto().profilbild?.an;
   return [
     {
       k: 'konto',
@@ -112,6 +116,7 @@ export function useGliederung(laufwerk: boolean): Gruppe[] {
       beschreibung: t('profil.gliederung.konto.beschreibung'),
       punkte: [
         p('name', (z) => <NameBlatt z={z} />),
+        ...(bilder ? [p('profilbild', () => <ProfilbildBlatt />)] : []),
         p('sprache', () => <SpracheWaehlen />),
         p('e-mail', (z) => <EmailBlatt z={z} />),
         p('anmeldung', () => <AnmeldungBlatt />),

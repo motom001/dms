@@ -32,6 +32,8 @@ export interface KontoAngaben {
   zweiFaktor: boolean;
   apiSchluessel: Array<{ name: string; erstellt: string; zuletztBenutzt: string | null; ablauf: string | null }>;
   sperren: Array<{ art: string; seit: string | null; bis: string | null; versuche: number | null }>;
+  /** Profilbild (#431), falls gespeichert. */
+  profilbild?: { bild: Buffer; art: string; quelle: string } | null;
 }
 
 export interface KontoAuskunft {
@@ -46,6 +48,8 @@ export interface KontoAuskunft {
     abwesenheit: { an: boolean; von: string | null; bis: string | null } | null;
   };
   zweiFaktor: boolean;
+  /** Profilbild (#431): Datei in der Auskunft und woher es kommt; null = keines. */
+  profilbild: { datei: string; quelle: string; inhalt?: Buffer } | null;
   passkeys: Array<{ name: string; erstellt: string | null; zuletzt: string | null }>;
   sitzungen: Array<{ erstellt: string; zuletztAktiv: string; ablauf: string; geraet: string; ip: string }>;
   sperren: KontoAngaben['sperren'];
@@ -132,6 +136,7 @@ export async function kontoAuskunft(repo: KontoRepo, typen: Map<string, Mappenty
       abwesenheit: a ? { an: !!a.an, von: a.von ?? null, bis: a.bis ?? null } : null,
     },
     zweiFaktor: k.zweiFaktor,
+    profilbild: k.profilbild ? { datei: profilbildName(k.profilbild.art), quelle: k.profilbild.quelle, inhalt: k.profilbild.bild } : null,
     passkeys: passkeysVon(k.export?.passkeys),
     sitzungen: k.sitzungen.map((s) => ({
       erstellt: s.erstellt,
@@ -298,8 +303,14 @@ ${tabelle(t('meldungen.auskunft.konto.kopf.zusammenfassung'), zusammenfassung(k)
 }
 
 /** Konto.html, Taetigkeiten.csv und konto.json für die ZIP (in der Sprache der Installation, wie die übrige Auskunft). */
+/** Dateiname des Profilbilds in der Auskunft. */
+const profilbildName = (art: string) => `Profilbild.${art === 'image/jpeg' ? 'jpg' : art === 'image/webp' ? 'webp' : 'png'}`;
+
 export function kontoDateien(k: KontoAuskunft, titel: string): Array<{ name: string; daten: Buffer }> {
+  // Das Bild als eigene Datei (#431); in konto.json nur ihr Name und die Quelle.
+  const json = { ...k, profilbild: k.profilbild && { datei: k.profilbild.datei, quelle: k.profilbild.quelle } };
   return [
+    ...(k.profilbild?.inhalt ? [{ name: k.profilbild.datei, daten: k.profilbild.inhalt }] : []),
     { name: 'Konto.html', daten: Buffer.from(kontoHtml(k, titel), 'utf8') },
     {
       name: 'Taetigkeiten.csv',
@@ -308,6 +319,6 @@ export function kontoDateien(k: KontoAuskunft, titel: string): Array<{ name: str
         k.taetigkeiten.map((x) => [x.zeit, x.art, x.typ, x.mappe]),
       ),
     },
-    { name: 'konto.json', daten: Buffer.from(JSON.stringify(k, null, 2), 'utf8') },
+    { name: 'konto.json', daten: Buffer.from(JSON.stringify(json, null, 2), 'utf8') },
   ];
 }
