@@ -393,6 +393,7 @@ const STUFE_NEU = {
     'ablaufvorlagen',
     'tipps',
     'stempel',
+    'benutzerprofile',
     'postfaecher',
     'eingangsordner',
     'webdav',
