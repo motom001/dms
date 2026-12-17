@@ -1455,11 +1455,6 @@
       "count": 2
     }
   },
-  "web/src/ablage/Startseite.tsx": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "web/src/ablage/Suche.tsx": {
     "complexity": {
       "count": 1
