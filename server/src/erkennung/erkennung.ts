@@ -45,12 +45,14 @@ import {
   fuellfelder,
   wendeGutschriftAn,
   positionenAusText,
+  ohnePatientenzeilen,
 } from '../../../shared/src/erkennung';
 import { type ERechnung, erechnungText, vorschlaegeAusERechnung, textRechnung } from '../../../shared/src/erechnung';
 import { ohneErkennung } from '../../../shared/src/anlagen';
 import { Vorberechnung } from './vorberechnung';
 import { istXmlDatei } from './erechnung';
 import { DokumentCodes, giroVorschlaege } from './codes';
+import { Zugehoerigkeit } from './gehoert-zu';
 import { Erledigen } from './erledigen';
 
 export { sichereZuordnung, type PostErkennung } from './erkennung-hilfen';
@@ -77,6 +79,7 @@ export class Erkennung extends ErkennungPost {
     this.erledigen = new Erledigen(d, repo, (typId, e) => this.fuerTyp(typId, e));
     this.vorberechnung.danach = (postId, v) => this.erledigen.nachVorberechnung(postId, v);
     this.codes = new DokumentCodes(d, repo, () => this.standard());
+    this.zugehoerigkeit = new Zugehoerigkeit(repo, (z, ids) => this.d.rechtepruefung.lesbare(z, ids));
     // Mappentyp am Code (#1728): Codes nach der Vorberechnung rechnen sie neu.
     this.codes.gelesen = (mappe) => void this.vorberechnung.nachCodes(mappe);
     this.korrekturen = new Korrekturen(einst, repo, () => this.schwelle());
@@ -115,6 +118,8 @@ export class Erkennung extends ErkennungPost {
   readonly erledigen: Erledigen;
   /** Codes auf Dokumenten (#1723): von einem Paket mit dms:codes gelesen, für Felder mit der Erkennungsart „code“. */
   readonly codes: DokumentCodes;
+  /** „Gehört zu“ über den Aussteller (#1902). */
+  private readonly zugehoerigkeit: Zugehoerigkeit;
   /** Korrektur-Protokoll (#1676): „vorgeschlagen → gewählt“ beim Zuordnen, Trefferquote der letzten 30 Tage. */
   readonly korrekturen: Korrekturen;
   /** Selbsttest (#1675): Erkennung an der eigenen Ablage messen – nur lesen, nur Zahlen. */
@@ -331,7 +336,8 @@ export class Erkennung extends ErkennungPost {
     const an = aussteller ? typ.felder.find((f) => f.key === 'an' && f.typ === 'referenz' && !felder.includes(f)) : undefined;
     for (const f of an ? [...felder, an] : felder) {
       if (f.typ !== 'referenz' || !zieleVon(f).length || !erlaubt(f)) continue;
-      const v = await this.verweisFuer(f, mitCode, angaben, z, { eigen, aussteller });
+      // Der Patient (#1902, „Patient: …“) ist nie der Aussteller.
+      const v = await this.verweisFuer(f, f.key === 'von' ? ohnePatientenzeilen(mitCode) : mitCode, angaben, z, { eigen, aussteller });
       if (v?.mappe) {
         roh[f.key] = { wert: f.mehrfach ? [v.mappe.id] : v.mappe.id, sicherheit: v.sicherheit, fundstelle: v.fundstelle };
         if (v.hinweis) hinweise.set(f.key, v.hinweis);
@@ -391,6 +397,8 @@ export class Erkennung extends ErkennungPost {
     wendeGutschriftAn(typ, vorschlaege, angaben.gutschrift, new Set(Object.keys(ausER)));
     // Lieferschein und Rechnung (#1043): Eine Mappe des Zieltyps, in deren Dokumenten die Nummer dieses Belegs steht.
     await this.nenntNummer(typ, vorschlaege, bezuege, erlaubt, z);
+    // Gehört zu (#1902): der offene Behandlungsfall bei dieser Praxis – nur ein Vorschlag, nie bei „an“ oder „von“.
+    await this.zugehoerigkeit.vorschlaege(typ, { vorschlaege, bezuege }, { text, a: angaben, eigen, abgleich: abgl, erlaubt, mappe, z });
     // Folgt aus (#886): Felder, die aus einem vorgeschlagenen Verweis folgen, bekommen ihren Vorschlag dazu.
     await this.d.mappenEingaben.folgeVorschlaege(typ, { vorschlaege, bezuege, neu }, z);
     // Aus Datum ableiten (#1648): z. B. Steuerjahr aus „Bis“ – die passende Mappe oder „… anlegen“.

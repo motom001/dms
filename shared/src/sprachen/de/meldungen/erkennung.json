@@ -69,6 +69,8 @@
   "erkennung.anschrift-niederlassung": "gefunden: Anschrift „{fundstelle}“ der Niederlassung „{titel}“",
   "erkennung.standard": "als Standard markiert („{feld}“)",
   "erkennung.standard-person": "als Standard markiert („{feld}“) für {person}, Empfänger des Briefs",
+  "erkennung.gehoert-zu-aussteller": "passender Fall bei {titel}, dem Aussteller",
+  "erkennung.gehoert-zu-mehrere": "einer von {anzahl} passenden Fällen bei {titel}, dem Aussteller – bitte prüfen",
   "erkennung.aussteller-eigen": "Aussteller: {titel}",
   "erkennung.ausgehend-hinweis": "Aussteller ist deine eigene Organisation bzw. jemand aus deinem Haushalt – ausgehend? Bitte prüfen.",
   "erkennung.ausgehend-an": "Gegenseite eines ausgehenden Belegs",
