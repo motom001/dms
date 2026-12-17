@@ -140,6 +140,11 @@ export interface AblaufInstallation extends AblaufEingabe {
    * Einrichtung steht dann die Liste im Nachweis-Journal.
    */
   einrichtung?: 'ablago' | 'selbst';
+  /**
+   * Die Rechte gelten mit der Grenze aus „Was darf Ablago?“ als erteilt (#1997, Einrichtung mit „Empfohlen“): Die Person
+   * hat sie nicht einzeln bestätigt, sondern über die Grenze. `rechteStand` kommt trotzdem mit; das Nachweis-Journal nennt es.
+   */
+  rechteMitGrenze?: boolean;
 }
 export interface AblaufPaket<V> {
   /** Paket-Id (Katalog) bzw. Upload-Kennung (Sammeldatei). */

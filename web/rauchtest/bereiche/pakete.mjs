@@ -112,7 +112,7 @@ function updateVorschau(p, version, mehr = {}) {
  * Pakete (ändern sich mit jedem Update) und die Reihenfolge der Updates. scheitert: Ids, deren Update 409 meldet.
  */
 async function paketeAttrappe(s, { installiert = [], katalog = [], vorschau = {}, scheitert = [], empfohlen }) {
-  const z = { installiert: installiert.map((p) => ({ ...p })), updates: [], katalogUrl: '' };
+  const z = { installiert: installiert.map((p) => ({ ...p })), updates: [], anfragen: [], katalogUrl: '' };
   await s.route('**/api/werkbank/pakete', async (r) => {
     if (r.request().method() !== 'GET') return r.fallback();
     const echt = await (await r.fetch()).json();
@@ -153,6 +153,7 @@ async function paketeAttrappe(s, { installiert = [], katalog = [], vorschau = {}
     const id = decodeURIComponent(new URL(r.request().url()).pathname.split('/').at(-2));
     const { version } = r.request().postDataJSON();
     z.updates.push(id);
+    z.anfragen.push({ id, ...r.request().postDataJSON() });
     if (scheitert.includes(id)) return r.fulfill({ status: 409, json: { fehler: 'Das Archiv lässt sich nicht laden.' } });
     const p = z.installiert.find((x) => x.id === id);
     Object.assign(p, { version, aktualisiert: new Date().toISOString() });
@@ -367,6 +368,60 @@ rauchtest('Pakete: ein Knopf, Rückmeldung mit Uhrzeit, Merker nach dem Update w
     /1\.7\.0/,
   );
   assert.deepEqual(z.updates, ['basis']);
+});
+
+/** Update in Schritten (#1817): Basis mit geänderten heiklen Rechten, Verträge mit geänderten harmlosen Rechten. */
+const NETZ = (ziele) => ({ text: 'Netzwerk', hilfe: 'pakete.recht.netz', ziele });
+const LESEN = { text: 'Liest Verträge', hilfe: 'pakete.recht.lesen' };
+const PAKETE_RECHTE = {
+  ...PAKETE_DREI,
+  vorschau: {
+    basis: (p, v) =>
+      updateVorschau(p, v, { laeufer: { bestaetigen: true, rechte: [LESEN, NETZ(['api.example.org'])], vorher: [LESEN, NETZ([])] } }),
+    vertraege: (p, v) =>
+      updateVorschau(p, v, {
+        laeufer: {
+          bestaetigen: true,
+          rechte: [LESEN, { text: 'Schreibt Verträge', hilfe: 'pakete.recht.schreiben' }, NETZ([])],
+          vorher: [LESEN, NETZ([])],
+        },
+      }),
+  },
+};
+
+rauchtest('Pakete: Update in Schritten – ein Haken nur bei neuen heiklen Rechten (#1817)', { als: LENA }, async (s) => {
+  const z = await paketeAttrappe(s, PAKETE_RECHTE);
+  const elemente = await zuDenPaketen(s);
+  await elemente.getByRole('button', { name: 'Nach neuen Versionen suchen' }).click();
+  await elemente.getByRole('link', { name: 'Alle aktualisieren (2)' }).waitFor();
+  const bearbeitung = s.getByRole('region', { name: 'Bearbeitung' });
+  // Heikel neu: Schritt „Rechte“ mit genau einem Haken; „Weiter“ erst danach.
+  await elemente.getByRole('link', { name: /^Basis.*1\.7\.0/ }).click();
+  await bearbeitung.getByRole('button', { name: 'Auf 1.7.0 aktualisieren …' }).click();
+  const vorschau = bearbeitung.getByRole('region', { name: 'Vorschau' });
+  await vorschau.getByText('Schickt Daten an api.example.org.').waitFor();
+  assert.equal(await vorschau.getByRole('checkbox').count(), 1);
+  const weiter = vorschau.getByRole('button', { name: 'Weiter: Was sich ändert' });
+  assert.ok(await weiter.isDisabled());
+  await vorschau.getByRole('checkbox', { name: 'Ich erlaube das.' }).check();
+  await weiter.click();
+  await vorschau.getByRole('button', { name: 'Aktualisieren', exact: true }).click();
+  await bearbeitung.getByText('Basis ist jetzt auf Version 1.7.0.').waitFor();
+  // Nur harmlose Rechte geändert: Schritt „Rechte“ ohne Haken; weiter heißt erlauben.
+  await elemente.getByRole('link', { name: /^Verträge.*1\.2\.0/ }).click();
+  await bearbeitung.getByRole('button', { name: 'Auf 1.2.0 aktualisieren …' }).click();
+  await vorschau.getByText('Legt Mappen an und ändert sie.').waitFor();
+  assert.equal(await vorschau.getByRole('checkbox').count(), 0);
+  await vorschau.getByRole('button', { name: 'Weiter: Was sich ändert' }).click();
+  await vorschau.getByRole('button', { name: 'Aktualisieren', exact: true }).click();
+  await bearbeitung.getByText('Verträge ist jetzt auf Version 1.2.0.').waitFor();
+  assert.deepEqual(
+    z.anfragen.map((a) => [a.id, a.rechteBestaetigt]),
+    [
+      ['basis', true],
+      ['vertraege', true],
+    ],
+  );
 });
 
 /** Vier Pakete für „Alle aktualisieren“: eines braucht neue Rechte, eines scheitert, eines hängt am gescheiterten. */

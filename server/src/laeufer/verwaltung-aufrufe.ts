@@ -93,12 +93,14 @@ export abstract class PaketlaeuferAufrufe extends PaketlaeuferBasis {
     text: string,
     ms: number,
     art: VektorArt = 'suche',
+    /** Zum Text eines Dokuments (#1712): derselbe ohne eigene Anschrift, Briefkopf und Fußzeile. */
+    ohneKopf?: string,
   ): Promise<{ paket: string; modell: string; vektor: Float32Array; schwelle: number } | null> {
     // Die Suche fragt beim Tippen oft nach demselben Begriff: die letzten Antworten merken (je Art getrennt).
     const k = `${art}:${text.trim().toLowerCase()}`;
     const alt = this.suchvektoren.get(k);
     if (alt && alt.paket === this.vektorPaket()) return alt;
-    const r = await this.vektorAnfrage(text, ms, art);
+    const r = await this.vektorAnfrage(text, ms, art, ohneKopf);
     if (!r?.vektor) return null;
     const erg = { paket: r.paket, modell: r.modell, vektor: r.vektor, schwelle: r.schwelle };
     this.suchvektoren.set(k, erg);
@@ -110,6 +112,7 @@ export abstract class PaketlaeuferAufrufe extends PaketlaeuferBasis {
     text: string,
     ms: number,
     art?: VektorArt,
+    ohneKopf?: string,
   ): Promise<{ paket: string; modell: string; vektor: Float32Array | null; schwelle: number } | null> {
     // Leerer Text fragt nur das Modell – das braucht der Nachlauf, und der gilt dem gewählten Paket (#1707).
     const paket = text ? this.vektorPaket() : this.vektorZiel();
@@ -120,7 +123,13 @@ export abstract class PaketlaeuferAufrufe extends PaketlaeuferBasis {
       paket,
       'aktion',
       // `art` (#1706): Suchbegriff oder Dokument – genauere Modelle rechnen beides unterschiedlich („query:“/„passage:“).
-      { aktion: 'dms:vektor', text: text.slice(0, 2000), ...(text && art ? { art } : {}) },
+      // `textOhneKopf` (#1712): nur zum Text eines Dokuments; Pakete, die ihn kennen, rechnen damit.
+      {
+        aktion: 'dms:vektor',
+        text: text.slice(0, 2000),
+        ...(text && art ? { art } : {}),
+        ...(art === 'dokument' && ohneKopf !== undefined ? { textOhneKopf: ohneKopf.slice(0, 2000) } : {}),
+      },
       {
         ms,
         vorrang: true,

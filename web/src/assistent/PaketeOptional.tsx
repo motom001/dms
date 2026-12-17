@@ -16,7 +16,7 @@ import { Navigation, Probleme, pruefeSchritt, useSenden, weiterVon, zurueckVon }
 import { gesperrteAus } from './paketwahl';
 import { Laedt, PaketeVorschlag } from './PaketeVorschlag';
 import { NR, Rahmen, type Leiste } from './rahmen';
-import { geheim, paketeFuerBeispiele, setzeSammlung, type MailSammlung, type Sammlung } from './stand';
+import { ausfuehrlich, geheim, paketeFuerBeispiele, setzeSammlung, type MailSammlung, type Sammlung } from './stand';
 
 /** Schritte „Pakete dazuholen“ und „Optionales“ mit Notfallkontakten (#1279 aus Schritte.tsx gezogen). */
 
@@ -74,6 +74,7 @@ export function PaketeSchritt({ s, zurWahl, leiste }: { s: Sammlung; zurWahl: ()
             sammeln={(w) => gesammelt(w, 'ablago')}
             zurueck={zurueck}
             ueberspringen={() => gesammelt(null)}
+            knapp={!ausfuehrlich(s)}
           />
         )}
       </PaketApiKontext.Provider>

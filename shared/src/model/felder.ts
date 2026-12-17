@@ -90,6 +90,11 @@ export interface Feld {
    */
   auswahlReihenfolge?: import('./angaben').AuswahlReihenfolge;
   /**
+   * Auswahlfeld (#1717): Abgleich „steht im Dokument“ – ob Werte der verknüpften Mappe im Text vorkommen
+   * (dokumentabgleich.ts). Nur ein Vorschlag beim Ausfüllen aus dem Dokument.
+   */
+  abgleich?: import('./angaben').Dokumentabgleich;
+  /**
    * „Aus Dokument füllen“ (#336, #391; bis #938 „Für die Erkennung nutzen“): vorhanden = an, mit Art und
    * Erkennungshinweis. Der Name im Code bleibt `erkennung` – gespeicherte Daten und Pakete ändern sich nicht.
    */

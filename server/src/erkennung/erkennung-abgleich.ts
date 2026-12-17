@@ -280,11 +280,16 @@ export abstract class ErkennungAbgleich extends ErkennungPositionen {
       return null;
     const werte = Object.fromEntries(
       Object.entries(
-        vorschlaegeAus(ziel, text, {
-          ...a,
-          person: null,
-          briefkopf: { ...(a.briefkopf ?? { fundstelle: a.person?.fundstelle ?? '' }), name: firma },
-        }),
+        vorschlaegeAus(
+          ziel,
+          text,
+          {
+            ...a,
+            person: null,
+            briefkopf: { ...(a.briefkopf ?? { fundstelle: a.person?.fundstelle ?? '' }), name: firma },
+          },
+          { kennungen: false },
+        ),
       )
         .filter(([k, v]) => typeof v.wert === 'string' && ziel.felder.some((x) => x.key === k && x.typ !== 'referenz'))
         .map(([k, v]) => [k, v.wert as string]),
