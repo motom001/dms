@@ -94,8 +94,11 @@ function neben<T>(
   text: string,
   woerter: readonly string[],
   werte: Array<{ wert: T; i: number; laenge: number; sicherheit?: Fund['sicherheit'] }>,
+  /** Fundort (#1716): Punkte je Stelle – von mehreren beschrifteten Zeilen gewinnt die mit den meisten, sonst die erste. */
+  rang?: (i: number) => number,
 ): Fund<T> | null {
   if (!woerter.length || !werte.length) return null;
+  let best: { fund: Fund<T>; p: number } | undefined;
   const k = klein(text);
   let anfang = 0;
   const zeilen = text.split('\n').map((z) => {
@@ -116,9 +119,13 @@ function neben<T>(
     const x =
       werte.find((y) => y.i >= start && y.i < zeilen[n].e) ??
       (zeilen[n + 1] ? werte.find((y) => y.i >= zeilen[n + 1].a && y.i < zeilen[n + 1].e) : undefined);
-    if (x) return { wert: x.wert, sicherheit: x.sicherheit ?? 'mittel', fundstelle: ausschnitt(text, start, x.i + x.laenge - start) };
+    if (!x) continue;
+    const fund = { wert: x.wert, sicherheit: x.sicherheit ?? 'mittel', fundstelle: ausschnitt(text, start, x.i + x.laenge - start) };
+    if (!rang) return fund;
+    const p = rang(x.i);
+    if (!best || p > best.p) best = { fund, p };
   }
-  return null;
+  return best?.fund ?? null;
 }
 
 /** Frist in Tagen oder Wochen im Text: „innerhalb von 28 Tagen“, „binnen 14 Tagen“, „Zahlungsziel: 30 Tage“ (#1894). */
@@ -136,11 +143,11 @@ function plusTage(iso: string, tage: number): string {
  * der Bezeichnung: „Bitte überweisen Sie den Betrag innerhalb von 28 Tagen“ → `basis` + 28 Tage – nur in einer Zeile ohne
  * Datum; „zahlbar bis 15.12.2026 (14 Tage)“ bleibt der 15.12.
  */
-export function datumNeben(text: string, woerter: readonly string[], basis?: string): Fund | null {
+export function datumNeben(text: string, woerter: readonly string[], basis?: string, rang?: (i: number) => number): Fund | null {
   // Verlesen auf einem Knick (#1898): „Fällig am 3l.0e.2026“ – neben der Bezeichnung, aber nur „unsicher“.
   const verlesen = verleseneDaten(text, true).map((d) => ({ ...d, sicherheit: 'niedrig' as const }));
   const daten = [...alleDaten(text), ...verlesen].sort((a, b) => a.i - b.i);
-  if (!basis) return neben(text, woerter, daten);
+  if (!basis) return neben(text, woerter, daten, rang);
   // Eine Frist zählt nur in einer Zeile ohne Datum: „Zahlbar bis 25.02.2025 mit 2 % Skonto oder innerhalb von 30 Tagen
   // netto“ nennt das Datum schon – die 30 Tage gehören dort zu etwas anderem.
   const mitDatum = (i: number) => {
@@ -155,6 +162,7 @@ export function datumNeben(text: string, woerter: readonly string[], basis?: str
     text,
     woerter,
     [...daten, ...fristen].sort((a, b) => a.i - b.i),
+    rang,
   );
 }
 
@@ -175,7 +183,8 @@ export function monatNeben(text: string, woerter: readonly string[]): Fund | nul
 }
 
 /** Betrag neben der Bezeichnung des Felds. */
-export const betragNeben = (text: string, woerter: readonly string[]): Fund<Betrag> | null => neben(text, woerter, alleBetraege(text));
+export const betragNeben = (text: string, woerter: readonly string[], rang?: (i: number) => number): Fund<Betrag> | null =>
+  neben(text, woerter, alleBetraege(text), rang);
 
 /* ---------- Erkennungswörter vor dem Wert (#1714) ---------- */
 

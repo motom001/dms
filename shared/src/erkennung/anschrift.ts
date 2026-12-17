@@ -66,3 +66,27 @@ export function empfaengerAus(
   const ids = new Set(eigene.filter((e) => e.namen.some((n) => wertMuster(n, 'name')?.test(kopf))).map((e) => e.mappeId));
   return ids.size === 1 ? [...ids][0] : null;
 }
+
+/** Zeilen, die den Patienten bzw. die versicherte Person nennen (#1902): „Patient: …“, „Versicherte Person: …“. */
+const PATIENT_ZEILE =
+  /^[ \t]*(?:Patient(?:in)?|Patient\/in|Versicherte(?:r)?(?:[ \t]+Person)?|Behandelte[ \t]+Person|Name[ \t]+des[ \t]+Patienten)[ \t]*:[ \t]*(.+)$/gimu;
+
+/**
+ * Wo ein Brief die Person nennt, um die es geht (#1902): die Zeilen „Patient: …“ – die Rechnung für ein Kind geht an die
+ * Eltern, dann sagt das Anschriftfeld nichts –, sonst die ersten Zeilen ohne die Absenderzeile (das Anschriftfeld).
+ */
+export function personenZone(text: string, absenderzeile?: string): string {
+  const patient = [...text.matchAll(PATIENT_ZEILE)].map((m) => m[1]).join('\n');
+  if (patient) return patient;
+  return text
+    .split(/\r?\n/)
+    .slice(0, 25)
+    .filter((z) => !absenderzeile || !z.includes(absenderzeile.trim()))
+    .join('\n');
+}
+
+/** Der Text ohne die Zeilen „Patient: …“ (#1902): Der Patient ist nie der Aussteller. */
+export const ohnePatientenzeilen = (text: string): string => text.replace(PATIENT_ZEILE, '');
+
+/** Ob der Name in der Zone steht – wie im Anschriftfeld (#1897). */
+export const nameIn = (zone: string, name: string): boolean => !!name.trim() && !!wertMuster(name, 'name')?.test(zone);

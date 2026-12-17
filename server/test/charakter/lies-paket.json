@@ -2482,13 +2482,13 @@
         "manifest.yaml: code.mappentypen: „basis:organisation“ – das Paket muss diesen Mappentyp auch lesen dürfen (code.rechte.lesen).",
         "automatisierungen[2]: Die Karte „paket“ braucht zeitplan.ausgefuehrt in code.ereignisse.",
         "Mappentyp „Akte“: „Summe“ sind berechnet – dafür braucht das Paket Code mit code.rechte.schreiben auf diesen Mappentyp.",
-        "manifest.yaml: mappenaktionen[1]: Ohne Code (code:) geht nur eine Aktion mit dialog (dms:vorlage).",
+        "manifest.yaml: mappenaktionen[1]: Ohne Code (code:) geht nur eine Aktion mit dialog (dms:vorlage, dms:belege-zip).",
         "manifest.yaml: mappenaktionen[2]: ungültiger Schlüssel „Falsch“.",
         "manifest.yaml: mappenaktionen[2]: Name fehlt.",
         "manifest.yaml: mappenaktionen[2]: mappentypen nennt mindestens einen Mappentyp.",
         "manifest.yaml: mappenaktionen[2]: rechte nennt, was die Aktion am Ende braucht (lesen, dokument_hinzufuegen, aendern, mappen_anlegen, herausgeben).",
-        "manifest.yaml: mappenaktionen[2]: Ohne Code (code:) geht nur eine Aktion mit dialog (dms:vorlage).",
-        "manifest.yaml: mappenaktionen[3]: Ohne Code (code:) geht nur eine Aktion mit dialog (dms:vorlage).",
+        "manifest.yaml: mappenaktionen[2]: Ohne Code (code:) geht nur eine Aktion mit dialog (dms:vorlage, dms:belege-zip).",
+        "manifest.yaml: mappenaktionen[3]: Ohne Code (code:) geht nur eine Aktion mit dialog (dms:vorlage, dms:belege-zip).",
         "mappenaktionen „Notiz“: Den Mappentyp „gibtsnicht“ bringt weder dieses Paket noch eine seiner Abhängigkeiten.",
         "mappenaktionen „Notiz“: Den Mappentyp „fremd:typ“ bringt weder dieses Paket noch eine seiner Abhängigkeiten."
       ]
@@ -4023,8 +4023,8 @@
     "meldung": "Das Paket ist ungültig.",
     "details": {
       "gruende": [
-        "manifest.yaml: mappenaktionen[1]: Ohne Code (code:) geht nur eine Aktion mit dialog (dms:vorlage).",
-        "manifest.yaml: mappenaktionen[2]: Ohne Code (code:) geht nur eine Aktion mit dialog (dms:vorlage)."
+        "manifest.yaml: mappenaktionen[1]: Ohne Code (code:) geht nur eine Aktion mit dialog (dms:vorlage, dms:belege-zip).",
+        "manifest.yaml: mappenaktionen[2]: Ohne Code (code:) geht nur eine Aktion mit dialog (dms:vorlage, dms:belege-zip)."
       ]
     }
   },
@@ -4035,8 +4035,8 @@
       "gruende": [
         "automatisierungen[2]: Die Karte „paket“ braucht zeitplan.ausgefuehrt in code.ereignisse.",
         "Mappentyp „Akte“: „Summe“ sind berechnet – dafür braucht das Paket Code mit code.rechte.schreiben auf diesen Mappentyp.",
-        "manifest.yaml: mappenaktionen[1]: Ohne Code (code:) geht nur eine Aktion mit dialog (dms:vorlage).",
-        "manifest.yaml: mappenaktionen[2]: Ohne Code (code:) geht nur eine Aktion mit dialog (dms:vorlage)."
+        "manifest.yaml: mappenaktionen[1]: Ohne Code (code:) geht nur eine Aktion mit dialog (dms:vorlage, dms:belege-zip).",
+        "manifest.yaml: mappenaktionen[2]: Ohne Code (code:) geht nur eine Aktion mit dialog (dms:vorlage, dms:belege-zip)."
       ]
     }
   },

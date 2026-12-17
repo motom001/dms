@@ -109,6 +109,9 @@ rauchtest(
         mimeType: 'application/zip',
         buffer: paket('3.1.0', '{konto}', ['konto']),
       });
+      // Update in Schritten (#1817): hochgeladen, nicht signiert – erst die Herkunft bestätigen, dann „Was sich ändert“.
+      await s.getByRole('checkbox', { name: /Ich weiß, woher das Paket stammt/ }).check();
+      await s.getByRole('button', { name: 'Weiter: Was sich ändert' }).click();
       await s.getByText('„Zeitraum“ entfällt – die Werte aus 2 Mappen stehen danach in deren Notiz.').waitFor();
       await s.getByText(/Übernimmt aus dem Paket: Mappentyp \(Titel-Vorlage\)/).waitFor();
       assert.equal(await s.getByRole('checkbox', { name: '„Zeitraum“ als eigenes Feld behalten' }).count(), 0, 'nur aufgeklappt');
@@ -119,8 +122,6 @@ rauchtest(
         assert.deepEqual(await axePruefen(s, ['main']), [], `axe ${schema}`);
       }
       await schemaWechseln(s, 'light');
-      // Hochgeladen, nicht signiert: die Herkunft bestätigen.
-      await s.getByRole('checkbox', { name: /Ich weiß, woher das Paket stammt/ }).check();
       await s.getByRole('button', { name: 'Aktualisieren', exact: true }).click();
       await s.waitForURL(new RegExp(`/werkbank/pakete/${ID}`));
 

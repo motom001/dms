@@ -1,5 +1,6 @@
 /**
  * Neues im Tab (#922, Stufe 1): Zahl im Titel des Tabs aus „Zu erledigen“ und „Neue Post“ – nur Zahlen, keine Inhalte.
+ * Stufe 2: Benachrichtigung des Browsers nur auf Wunsch je Gerät und nur bei steigender Zahl im Hintergrund.
  */
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
@@ -18,7 +19,8 @@ g.document = {
   addEventListener() {},
   removeEventListener() {},
 };
-const { tabNeuesAn, tabTitel, tabZahl, HINTERGRUND_MS, TAB_NEUES } = await import('../src/tabzeichen');
+const { tabNeuesAn, tabTitel, tabZahl, HINTERGRUND_MS, TAB_NEUES, sollMelden, browserMeldungAn, browserMeldungErlaubnis } =
+  await import('../src/tabzeichen');
 
 describe('Neues im Tab (#922)', () => {
   it('zählt Zu erledigen und Neue Post', () => {
@@ -42,5 +44,27 @@ describe('Neues im Tab (#922)', () => {
 
   it('im Hintergrund höchstens einmal je Minute', () => {
     assert.equal(HINTERGRUND_MS, 60_000);
+  });
+
+  it('Stufe 2: meldet nur, wenn die Zahl im Hintergrund steigt', () => {
+    assert.equal(sollMelden(null, 3, false), false, 'erster Stand: keine Meldung');
+    assert.equal(sollMelden(2, 3, false), true);
+    assert.equal(sollMelden(2, 3, true), false, 'im sichtbaren Tab nicht');
+    assert.equal(sollMelden(3, 3, false), false, 'gleich bleibt still');
+    assert.equal(sollMelden(4, 2, false), false, 'weniger bleibt still');
+  });
+
+  it('Stufe 2: ohne Notification-Schnittstelle oder Erlaubnis aus', () => {
+    assert.equal(browserMeldungErlaubnis(), 'fehlt');
+    assert.equal(browserMeldungAn('u1'), false);
+    g.Notification = { permission: 'denied' };
+    assert.equal(browserMeldungAn('u1'), false);
+    g.Notification = { permission: 'granted' };
+    assert.equal(browserMeldungAn('u1'), false, 'erlaubt, aber auf diesem Gerät nicht eingeschaltet');
+    g.localStorage = { ...leer, getItem: (k: string) => (k === 'dms:browser-meldung:u1' ? 'an' : null) };
+    assert.equal(browserMeldungAn('u1'), true);
+    assert.equal(browserMeldungAn('u2'), false, 'je Person');
+    delete g.Notification;
+    g.localStorage = leer;
   });
 });
