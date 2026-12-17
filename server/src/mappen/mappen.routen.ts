@@ -4,7 +4,7 @@
  */
 import { liesAnlass } from '../../../shared/src/loeschprotokoll';
 import { liesQuelle } from '../sprache/uebersetzung';
-import { L, ok, leer, b, quelle, ich } from '../http/routen-hilfen';
+import { L, ok, leer, b, quelle, ich, ohneVertretung } from '../http/routen-hilfen';
 import type { RoutenKontext } from '../http/routen-kontext';
 import type { Route } from '../http/routen-typen';
 import { mappenPostRouten, zuordnenRouten } from './mappen-post.routen';
@@ -21,6 +21,7 @@ export function mappenRouten(k: RoutenKontext): Route[] {
     ...mappeBearbeitenRouten(k),
     ...mehrereMappenRouten(k),
     ...loeschenRouten(k),
+    ...mehrereAendernRouten(k),
     ...papierkorbRouten(k),
     ...werkbankPapierkorbRouten(k),
   ];
@@ -285,6 +286,56 @@ function mehrereMappenRouten(k: RoutenKontext): Route[] {
         await modusSpur(a, (Array.isArray(b(a).ids) ? (b(a).ids as unknown[]) : []).map(String), 'versendet');
         L.ablage.info('Mehrere Mappen per E-Mail verschickt', { von: i.email, mappen: r.mappen, anhaenge: r.anhaenge });
         return ok(r, 201);
+      },
+    },
+  ];
+}
+
+/**
+ * Felder für mehrere Mappen auf einmal ändern (#1414): Vorschau, Start, Stand und Abbrechen eines Laufs. Nicht in einer
+ * Vertretung – eine Massenänderung im Namen eines anderen ist zu viel.
+ */
+function mehrereAendernRouten(k: RoutenKontext): Route[] {
+  const { dienst, zg } = k;
+  const ma = () => dienst.mehrereAendern;
+  return [
+    {
+      methode: 'GET',
+      pfad: '/api/mehrere-aendern/recht',
+      zugang: 'angemeldet',
+      lesend: true,
+      handler: async (a) => ok({ darf: await ma().darf(await zg(a), !!a.sitzungsDaten?.vertretungId) }),
+    },
+    {
+      methode: 'POST',
+      pfad: '/api/mehrere-aendern/vorschau',
+      zugang: 'angemeldet',
+      lesend: true,
+      handler: async (a) => ok(await ma().vorschau(await zg(a), b(a), !!a.sitzungsDaten?.vertretungId)),
+    },
+    {
+      methode: 'POST',
+      pfad: '/api/mehrere-aendern',
+      zugang: 'angemeldet',
+      handler: async (a) => {
+        ohneVertretung(a);
+        return ok(await ma().starte(await zg(a), b(a)), 202);
+      },
+    },
+    {
+      methode: 'GET',
+      pfad: '/api/mehrere-aendern/:lauf',
+      zugang: 'angemeldet',
+      lesend: true,
+      handler: async (a) => ok(await ma().stand(await zg(a), a.params.lauf)),
+    },
+    {
+      methode: 'DELETE',
+      pfad: '/api/mehrere-aendern/:lauf',
+      zugang: 'angemeldet',
+      handler: async (a) => {
+        await ma().abbrechen(await zg(a), a.params.lauf);
+        return leer;
       },
     },
   ];

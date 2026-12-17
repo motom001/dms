@@ -58,6 +58,7 @@ import {
   type PaketAblaufvorlage,
 } from '../aufgaben';
 import { LoeschenDienst, Papierkorb, LoeschprotokollVerwaltung, MitVerknuepften, BeispielMappen, Zusammenfuehren } from '../loeschen';
+import { MehrereAendern, type AutomatisierungsBlick } from '../massenaenderung';
 import { DatenschutzDienst, VollexportQuellen, AuskunftZustellen } from '../datenschutz';
 import { WerkbankDienst } from '../werkbank';
 import { OrganisationDienst } from '../organisation';
@@ -282,6 +283,26 @@ export class Dienst extends DienstBauteile {
       versionen: this.dokumentVersionen,
       loeschen: this.loeschen,
       systemmappen: this.postSystemmappen,
+    }));
+  }
+  private mehrereAendernDienst?: MehrereAendern;
+  /** Felder für mehrere Mappen auf einmal ändern (#1414) – beim ersten Gebrauch gebaut. */
+  get mehrereAendern(): MehrereAendern {
+    return (this.mehrereAendernDienst ??= new MehrereAendern(this.kern, {
+      rechte: this.rechtepruefung,
+      mappen: this.mappen,
+      kurzzustand: () => this.kurzzustand,
+      wecke: () => this.ereignisse.wecke(),
+      automatisierungen: () => this.automatisierungsBlick,
+      benachrichtige: (an, schluessel, text) =>
+        this.vertretung.benachrichtigeGebuendelt({
+          empfaengerId: an,
+          mappeId: an,
+          art: 'aenderung',
+          schluessel,
+          von: null,
+          text: () => text,
+        }),
     }));
   }
   private textsatzDienst?: TextsatzDienst;
@@ -710,6 +731,8 @@ export class Dienst extends DienstBauteile {
   systemkonten?: (kennung: Systemkonto) => Promise<Benutzer>;
   /** Automatisierungen, die ein Konto ausführt (#674 setzt das); bis dahin keine. */
   automatisierungenVon?: (kontoId: string) => Promise<Array<{ id: string; name: string; angehalten?: boolean }>>;
+  /** Automatisierungen und ihre Läufe für „Felder mehrerer Mappen ändern“ (#1414) – setzt der Motor; bis dahin keine. */
+  automatisierungsBlick?: AutomatisierungsBlick;
   /** Tägliche Zusammenfassung an einen Benutzer (#678, Dann-Karte); setzt der Server aus der Aufgaben-Mail. */
   zusammenfassungAn?: (benutzerId: string, trocken: boolean) => Promise<{ gesendet: boolean; grund: string }>;
   /** Anmeldeschutz melden (#678, Dann-Karte): Sammelmeldung bzw. Kontosperre; setzt der Server aus dem Anmeldeschutz. */

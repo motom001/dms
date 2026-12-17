@@ -1679,5 +1679,17 @@
   "pakete.code-karten-doppelt": "code.karten: the key “{schluessel}” appears twice.",
   "pakete.code-karten-feld": "code.karten “{schluessel}”, field {nr}: schluessel, name and typ (text, zahl or janein) are required.",
   "model.zusammengefuehrt": "merged",
-  "loeschprotokoll.zusammengefuehrt": "merged with another folder"
+  "loeschprotokoll.zusammengefuehrt": "merged with another folder",
+  "regionspaket.werbung": "{wo}: expects an advertising hint of {min} to {max} characters, e.g. “Newsletter abbestellen”.",
+  "regionspaket.werbung-doppelt": "{wo}: the hint “{wert}” appears twice under werbung.",
+  "fragen.bereich.mappe": "The question is about a single folder; all excerpts come from it.",
+  "fragen.bereich.dokument": "The question is about a single document; all excerpts come from it (and from the details of its folder).",
+  "fragen.bereich.sicht": "The question is about the folders of one view; the excerpts come only from them.",
+  "model.systemfeld.rolle.mehrere-aendern": "Change several folders at once",
+  "model.systemhilfe.rolle.mehrere-aendern": "People with this role see “Change fields …” after selecting several folders. With “Full administration” this is always possible.",
+  "abgleich.nur-auswahl": "Matching with the document only works on a single-value choice field",
+  "abgleich.drei-optionen": "Matching with the document needs three choice values: found, not found, not checked",
+  "abgleich.verweis-fehlt": "Matching with the document: the reference field “{verweis}” with exactly one target folder type is missing",
+  "abgleich.feld-fehlt": "Matching with the document: the target folder type has no text or number field “{feld}”",
+  "typvergleich.abgleich": "Matching with the document"
 }

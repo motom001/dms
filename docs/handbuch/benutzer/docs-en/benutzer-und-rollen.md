@@ -21,6 +21,7 @@ A **role** groups users who are responsible for something – for example "Paren
 - **Create:** in the view *Role*, click **+ New**, enter a name, save. The name must be unique. If **+ New** is missing, whoever administers Ablago has restricted creating roles.
 - **Change and delete** like any other folder. If users have the role, they lose it when it is deleted. If a field still links to the role (such as "responsible role" in a contract), it can only be deleted once that link is removed.
 - **Who has a role** is shown on the role's tab *Users*. Only whoever administers Ablago can assign it.
+- **Change several folders at once:** If this box is ticked on the role, its users may change a field in many selected folders in one step ([Change fields](mappen.md#mehrere-andern)) – only in folders they may edit anyway. Whoever has full administration may always do this. Whoever may edit roles can tick the box.
 
 **Member** is the **system role**: every person has it; it can be neither renamed nor deleted. Whether someone may administer Ablago is not a role but a right of the person.
 

@@ -32,7 +32,16 @@ import { Entdecken } from './entdecken/Entdecken';
 import { RundgangAnzeige } from './entdecken/Rundgang';
 import { EntdeckenWerkzeuge } from './entdecken/werkzeuge';
 import { useRundgangBeimBesuch } from './entdecken/besuch';
-import { setzeTabSymbol, tabNeuesAn, tabTitel, tabZahl, useHintergrundStand } from './tabzeichen';
+import {
+  browserMeldungAn,
+  setzeTabSymbol,
+  tabNeuesAn,
+  tabTitel,
+  tabZahl,
+  useBrowserMeldung,
+  useHintergrundStand,
+  BROWSER_MELDUNG_GEAENDERT,
+} from './tabzeichen';
 import { emailAnzeige } from '../../shared/src/schutzart';
 
 /**
@@ -75,6 +84,15 @@ export function App() {
   const tabAn = !vertretung && tabNeuesAn(d.einstellungen);
   const neu = tabAn ? tabZahl(d.zaehler) : 0;
   useHintergrundStand(tabAn && d.geladen, d.auffrischen);
+  // Stufe 2: Benachrichtigung des Browsers – nur auf Wunsch je Gerät, ohne Inhalt, nicht im Verwaltungsmodus.
+  const [meldungAn, setMeldungAn] = useState(() => browserMeldungAn(ich.id));
+  useEffect(() => {
+    const neuLesen = () => setMeldungAn(browserMeldungAn(ich.id));
+    neuLesen();
+    addEventListener(BROWSER_MELDUNG_GEAENDERT, neuLesen);
+    return () => removeEventListener(BROWSER_MELDUNG_GEAENDERT, neuLesen);
+  }, [ich.id]);
+  useBrowserMeldung(tabAn && !admin && d.geladen && meldungAn, neu, marke);
   useEffect(() => {
     document.title = tabTitel(
       `${marke} – ${entdeckenSeite ? t('entdecken.menue') : { ablage: t('oberflaeche.app.ablage'), werkbank: t('oberflaeche.app.werkbank'), profil: t('oberflaeche.app.mein-konto') }[bereich]}`,

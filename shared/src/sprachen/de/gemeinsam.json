@@ -1679,5 +1679,17 @@
   "pakete.code-karten-doppelt": "code.karten: Den Schlüssel „{schluessel}“ gibt es doppelt.",
   "pakete.code-karten-feld": "code.karten „{schluessel}“, Feld {nr}: schluessel, name und typ (text, zahl oder janein) sind Pflicht.",
   "model.zusammengefuehrt": "zusammengeführt",
-  "loeschprotokoll.zusammengefuehrt": "mit einer anderen Mappe zusammengeführt"
+  "loeschprotokoll.zusammengefuehrt": "mit einer anderen Mappe zusammengeführt",
+  "regionspaket.werbung": "{wo}: erwartet einen Hinweis auf Werbung mit {min} bis {max} Zeichen, z. B. „Newsletter abbestellen“.",
+  "regionspaket.werbung-doppelt": "{wo}: der Hinweis „{wert}“ steht doppelt unter werbung.",
+  "fragen.bereich.mappe": "Die Frage bezieht sich auf eine einzelne Mappe; alle Ausschnitte stammen aus ihr.",
+  "fragen.bereich.dokument": "Die Frage bezieht sich auf ein einzelnes Dokument; alle Ausschnitte stammen aus ihm (und aus den Angaben seiner Mappe).",
+  "fragen.bereich.sicht": "Die Frage bezieht sich auf die Mappen einer Ansicht; die Ausschnitte stammen nur aus ihnen.",
+  "model.systemfeld.rolle.mehrere-aendern": "Mehrere Mappen auf einmal ändern",
+  "model.systemhilfe.rolle.mehrere-aendern": "Wer diese Rolle hat, sieht nach dem Auswählen mehrerer Mappen „Felder ändern …“. Mit „Gesamte Verwaltung“ geht das immer.",
+  "abgleich.nur-auswahl": "Abgleich mit dem Dokument nur an einem Auswahlfeld mit einem Wert",
+  "abgleich.drei-optionen": "Abgleich mit dem Dokument braucht drei Auswahlwerte: gefunden, nicht gefunden, nicht geprüft",
+  "abgleich.verweis-fehlt": "Abgleich mit dem Dokument: Das Verweisfeld „{verweis}“ mit genau einem Ziel-Mappentyp fehlt",
+  "abgleich.feld-fehlt": "Abgleich mit dem Dokument: Der Ziel-Mappentyp hat kein Text- oder Zahlenfeld „{feld}“",
+  "typvergleich.abgleich": "Abgleich mit dem Dokument"
 }
