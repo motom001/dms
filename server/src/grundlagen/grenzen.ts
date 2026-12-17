@@ -273,6 +273,15 @@ export const DEMO_GROSS_MAX = 95 * MB;
 export const DEMO_VORRAT_MAX = 5 * MB;
 export const DEMO_PLATZ_PRUEFEN = 200 * MB;
 
+/* ---------- Demo-Daten aus dms-grundlagen (#1918) ---------- */
+
+/** Eine ZIP-Datei der Demo-Daten, heruntergeladen oder hochgeladen; die größte ist heute wenige MB groß. */
+export const DEMODATEN_ZIP_MAX = 200 * MB;
+/** Schutz vor ZIP-Bomben: höchstens so viele Dateien und so viel entpackt je ZIP-Datei. */
+export const DEMODATEN_ENTPACKT = { dateien: 4000, entpackt: 400 * MB };
+/** Das Verzeichnis demodaten.json. */
+export const DEMODATEN_VERZEICHNIS_MAX = MB;
+
 /* ---------- Mappen-Abläufe (#1044, Bremse) ---------- */
 
 /** Höchstens so viele offene Abläufe je Person und Mappe – niemand plant über die API tausende Aufgaben an andere. */
