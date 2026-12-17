@@ -1,5 +1,5 @@
 /** Paketverwaltung (#1278 aus pakete.ts): Code eines Pakets lesen und prüfen (dms.code.json). */
-import { liesBenutzereinstellungen } from '../benutzereinstellungen';
+import { benutzereinstellungenImCode } from '../benutzereinstellungen';
 import {
   type PaketCode,
   CODE_MAX,
@@ -78,7 +78,7 @@ export function liesCode(c: unknown, dateien: Array<{ name: string; groesse: num
   // Angebote beim Ausfüllen (#1724): Paket holt zu einem Code auf dem Dokument Daten – erst nach Klick.
   const angebote = liesAngebote(x.angebote, fehler);
   // Einstellungen je Benutzer (#2163): in Mein Konto → Schnittstellen.
-  const benutzereinstellungen = liesBenutzereinstellungen(x.benutzereinstellungen, fehler);
+  const benutzereinstellungen = benutzereinstellungenImCode(x.benutzereinstellungen, fehler);
   // Einrichtung und Nachweise lesen (#1054): bekannte Bereiche, Nachweise nur, wo es welche gibt, nie mit Netz.
   const paketdaten = paketdatenRechte(r, liste, fehler, netz.length > 0 || adressen.length > 0);
   // Schreiben setzt Lesen voraus.
@@ -106,7 +106,7 @@ export function liesCode(c: unknown, dateien: Array<{ name: string; groesse: num
           ...(mappentypen.length ? { mappentypen } : {}),
           ...(karten.length ? { karten } : {}),
           ...angebote,
-          ...(benutzereinstellungen ? { benutzereinstellungen } : {}),
+          ...benutzereinstellungen,
         },
     fehler,
   };

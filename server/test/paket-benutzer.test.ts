@@ -10,8 +10,7 @@ import { speicherDateien } from '../src/dateien/dateispeicher';
 import { Dienst } from '../src/dienst/dienst';
 import { speicherEinstellungen } from '../src/einstellungen/einstellungen';
 import { Tresor } from '../src/geheimnisse/tresor';
-import type { PaketLaeufer } from '../src/pakete/verwaltung/optionen';
-import { PaketBenutzer, type BenutzerImPaket } from '../src/pakete/verwaltung/benutzer-einstellungen';
+import { PaketBenutzer, type BenutzerImPaket, type PaketLaeufer } from '../src/pakete/verwaltung/index';
 import { speicherRepo } from '../src/repo/speicher';
 
 const ROH = {

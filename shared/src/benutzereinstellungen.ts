@@ -30,13 +30,13 @@ import {
 import { inSprache, liesEinstellungBeschriftungen, type AktionBeschriftung, type JeSprache } from './paketeinstellungen-beschriftungen';
 
 /** Feldtypen, die es je Benutzer nicht gibt. */
-export const NICHT_JE_BENUTZER: readonly EinstellungTyp[] = ['mappentyp', 'feld', 'benutzer', 'rolle', 'sicht', 'adresse', ...KERN_TYPEN];
+const NICHT_JE_BENUTZER: readonly EinstellungTyp[] = ['mappentyp', 'feld', 'benutzer', 'rolle', 'sicht', 'adresse', ...KERN_TYPEN];
 /** Name und Hilfe des Bereichs höchstens so lang. */
-export const BEREICH_NAME_MAX = 60;
-export const BEREICH_HILFE_MAX = 500;
+const BEREICH_NAME_MAX = 60;
+const BEREICH_HILFE_MAX = 500;
 
 /** Wie der Bereich in Mein Konto heißt. */
-export interface Benutzerbereich {
+interface Benutzerbereich {
   name: string;
   hilfe?: string;
   beschriftungen?: JeSprache<AktionBeschriftung>;
@@ -104,6 +104,12 @@ export function liesBenutzereinstellungen(roh: unknown, fehler: string[]): Benut
     },
     beschreibung,
   };
+}
+
+/** Für `liesCode`: `{ benutzereinstellungen }` zum Einmischen, oder nichts. */
+export function benutzereinstellungenImCode(roh: unknown, fehler: string[]): { benutzereinstellungen?: Benutzereinstellungen } {
+  const b = liesBenutzereinstellungen(roh, fehler);
+  return b ? { benutzereinstellungen: b } : {};
 }
 
 /** Bereich und Felder mit den Texten in der Sprache (#1815). */
