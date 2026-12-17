@@ -15,6 +15,7 @@ import {
   log,
 } from './verwaltung-hilfen';
 import type { Grenzen, AnLaeufer } from './prozess';
+import type { BenutzerLauf } from './benutzer-fragen';
 import type { Benutzer } from '../../../shared/src/model';
 import type { InstalliertesPaket } from '../../../shared/src/pakete';
 import { t } from '../sprache/sprache';
@@ -56,6 +57,8 @@ export abstract class PaketlaeuferBasis {
   protected vektorWahl: { von: string | null; bisher: string | null } = { von: null, bisher: null };
   /** Laufende Aufrufe von Paket-Aktionen (#1039): Aufruf-Nummer → Paket, eingeschränkter Zugriff, abgelegte Dateien. */
   protected zugaenge = new Map<number, AktionsZugang>();
+  /** Aufrufe für einen Benutzer (#2165): Aufruf-Nummer → wer gemeint ist; seine Fragen laufen mit seinen Rechten. */
+  protected benutzerLaeufe = new Map<number, BenutzerLauf>();
   /** Gescheiterte Schreibversuche eines Aufrufs an die API (#1491): Aufruf-Nummer → „PUT /mappen/… → 409 …“. */
   protected schreibfehler = new Map<number, string[]>();
 

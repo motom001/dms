@@ -49,6 +49,11 @@ interface Benutzerbereich {
 export interface Benutzereinstellungen {
   bereich: Benutzerbereich;
   beschreibung: Einstellungsbeschreibung;
+  /**
+   * Feld (Ja/Nein), mit dem die Person Titel und Mappennamen mitschicken lässt (#2165). Ohne: Das Paket bekommt bei
+   * Terminen und Aufgaben nie Titel, nur Datum, Art und Ids.
+   */
+  titelFeld?: string;
 }
 
 /** Stand der letzten Aktion bzw. des letzten Laufs für diesen Benutzer (Mein Konto, Werkbank). */
@@ -133,6 +138,16 @@ export const nutzungSchluessel = (paket: string) => `paketnutzung:${paket}`;
 const istObjekt = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
 const text = (v: unknown, max: number) => (typeof v === 'string' && v.trim() && v.length <= max ? v.trim() : null);
 
+/** Feldtypen, die es je Benutzer nicht gibt, und `titelFeld` (#2165): die Kennung eines Ja/Nein-Felds. */
+function pruefeFelder(beschreibung: Einstellungsbeschreibung, roh: unknown, wo: string, fehler: string[]): string | undefined {
+  for (const f of [...abschnittsfelder(beschreibung), ...listen(beschreibung).flatMap((l) => l.felder)])
+    if (NICHT_JE_BENUTZER.includes(f.typ)) fehler.push(`${wo}/${f.schluessel}: Typ „${f.typ}“ gibt es je Benutzer nicht.`);
+  if (roh === undefined) return undefined;
+  if (typeof roh === 'string' && abschnittsfelder(beschreibung).some((f) => f.schluessel === roh && f.typ === 'janein')) return roh;
+  fehler.push(`${wo}.titelFeld: muss die Kennung eines Ja/Nein-Felds sein.`);
+  return undefined;
+}
+
 /**
  * Liest `code.benutzereinstellungen`; null = das Paket hat keine. Fehler mit „code.benutzereinstellungen“ davor, wie
  * die Paketprüfung sie zeigt.
@@ -155,10 +170,10 @@ export function liesBenutzereinstellungen(roh: unknown, fehler: string[]): Benut
   fehler.push(...r.fehler.map((f) => `${wo}.${f}`));
   const beschreibung = r.beschreibung;
   if (!beschreibung) return null;
-  for (const f of [...abschnittsfelder(beschreibung), ...listen(beschreibung).flatMap((l) => l.felder)])
-    if (NICHT_JE_BENUTZER.includes(f.typ)) fehler.push(`${wo}/${f.schluessel}: Typ „${f.typ}“ gibt es je Benutzer nicht.`);
+  const titelFeld = pruefeFelder(beschreibung, roh.titelFeld, wo, fehler);
   if (!name) return null;
   return {
+    ...(titelFeld ? { titelFeld } : {}),
     bereich: {
       name,
       ...(typeof roh.hilfe === 'string' && roh.hilfe.trim() ? { hilfe: roh.hilfe.trim() } : {}),
