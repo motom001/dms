@@ -3,7 +3,6 @@
  * eingetragen) gegen die Angaben des Dokuments. Nur lesbare Mappen, nie eigene (Haushalt, eigene Organisation), nie „an“.
  */
 import {
-  type Abweichung,
   type Angaben,
   kennungKompakt,
   stammdatenAbweichungen,
