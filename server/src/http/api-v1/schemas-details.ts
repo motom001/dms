@@ -331,6 +331,40 @@ export const SCHEMAS_DETAILS: Record<string, Schema> = {
     },
   },
   AufgabenListe: liste('Aufgabe'),
+  Termine: {
+    type: 'object',
+    description:
+      'Termine eines Zeitraums wie in „Zu erledigen“ → Monat (#528, #2165): Fristen, Erinnerungen und Aufgaben der lesbaren Mappen',
+    properties: {
+      heute: { type: 'string', format: 'date' },
+      von: { type: 'string', format: 'date' },
+      bis: { type: 'string', format: 'date' },
+      eintraege: {
+        type: 'array',
+        items: {
+          type: 'object',
+          properties: {
+            art: { type: 'string', enum: ['frist', 'erinnerung', 'aufgabe'] },
+            datum: { type: 'string', format: 'date' },
+            ab: { type: 'string', format: 'date', description: 'Seit wann die Aufgabe offen ist; sonst das Datum selbst' },
+            text: { type: 'string' },
+            mappeId: uuid,
+            mappeTitel: { type: 'string' },
+            typId: uuid,
+            faellig: { type: 'boolean', description: 'Steht schon als Aufgabe in „Zu erledigen“' },
+            feldKey: { type: 'string', nullable: true },
+            erinnerungId: uuid,
+            folgetermin: { type: 'boolean', description: 'Künftiger Termin einer wiederkehrenden Frist, noch nicht im Feld eingetragen' },
+          },
+        },
+      },
+      feiertage: {
+        type: 'object',
+        additionalProperties: { type: 'string' },
+        description: 'Gesetzliche Feiertage im Zeitraum: Datum → Name',
+      },
+    },
+  },
   AufgabeEingabe: { type: 'object', required: ['empfaengerId', 'text'], properties: { empfaengerId: uuid, text: { type: 'string' } } },
   Favorit: { type: 'object', properties: { favorit: { type: 'boolean' } } },
   Delegieren: { type: 'object', required: ['empfaengerId'], properties: { empfaengerId: uuid } },

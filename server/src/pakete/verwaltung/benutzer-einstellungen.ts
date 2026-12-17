@@ -271,7 +271,15 @@ export class PaketBenutzer {
       .find((v): v is string => typeof v === 'string' && !!v);
     const host = adressHost(adresse);
     const heimnetz = !!host && ((await this.nutzung(paket)).heimnetz ?? []).includes(host);
-    const benutzer = { id: ich.id, sprache: ich.sprache ?? null, zeitzone: zeitzone(), netz: { adresse: adresse ?? null, heimnetz } };
+    // Titel und Mappennamen gehen nur mit, wenn die Person es im Feld `titelFeld` erlaubt hat (#2165).
+    const titel = !!x.e.titelFeld && einstellungen[x.e.titelFeld] === true;
+    const benutzer = {
+      id: ich.id,
+      sprache: ich.sprache ?? null,
+      zeitzone: zeitzone(),
+      netz: { adresse: adresse ?? null, heimnetz },
+      titel,
+    };
     let uhr: ReturnType<typeof setTimeout> | undefined;
     let erg: { ok: boolean; text: string };
     try {

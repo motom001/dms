@@ -102,6 +102,7 @@
   "paketaktionen.aus-ungueltig": "Please only name actions of this package.",
   "paketaktionen.laeuft-schon": "An action from {paket} is already running. Please wait a moment.",
   "paketaktionen.kein-dialog": "This action is not waiting for any input.",
+  "paketaktionen.benutzer-verboten": "On behalf of a person, the package may only read their dates and open tasks.",
   "paketaktionen.antworten-fehlen": "Please complete the marked entries.",
   "paketaktionen.lauf-fehlt": "This action has already ended or expired. Please start it again.",
   "paketaktionen.aktion-fehlt": "This action is not available for this folder.",

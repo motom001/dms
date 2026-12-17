@@ -63,6 +63,8 @@ interface AufrufBenutzer {
   zeitzone: string;
   /** Netz zur Adresse, die er selbst eingetragen hat (#2164); heimnetz: Host vom Admin fürs Heimnetz freigegeben. */
   netz: { adresse: string | null; heimnetz: boolean };
+  /** Termine und Aufgaben mit Titel und Mappennamen (#2165); sonst nur Datum, Art und Ids. */
+  titel: boolean;
 }
 
 /** Schnittstelle zum Paket-Läufer (#197); kommt mit den Paketen mit Code. */
