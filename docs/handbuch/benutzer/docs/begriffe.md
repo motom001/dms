@@ -238,6 +238,10 @@ Siehe auch: [Dokument](#dokument), [Version](#version).
 Etwas, das ein Mensch an einer Mappe tun soll. Arten sind Passt nicht, Erwähnung, Zugewiesen (von Hand vergeben), Post für dich, Frist, Erinnerung, Vertretung und Auskunft.  
 Siehe auch: [Zu erledigen](#zu-erledigen), [Frist](#frist), [Erinnerung](#erinnerung), [Auftrag](#auftrag).
 
+<a id="beleg"></a>**Beleg** · ✓ Alltagswort · alle  
+Eine Mappe, die unter „Belege“ einer anderen Mappe steht, weil sie auf diese verweist – etwa Lohnsteuerbescheinigung, Spendenquittung oder Rechnung am Steuerjahr (Paket Finanzen). „Für die Steuer herunterladen“ (Mappe ▾) gibt alle Belege eines Steuerjahrs als ZIP-Datei – je Art ein Ordner, Archivfassung, wenn es eine gibt, dazu eine Übersicht als CSV und PDF mit Datum, Aussteller, Art und Betrag. Braucht das Exportrecht. Andere sagen dazu: Steuerunterlagen, Unterlagen für den Steuerberater, Nachweise.  
+Siehe auch: [Verknüpfungen](#verknupfungen), [Export](#export), [Archivfassung](#archivfassung).
+
 <a id="brief-aus-vorlage"></a>**Brief aus Vorlage** · ✓ Alltagswort · alle  
 Aus einer Vorlage und den Angaben einer Mappe entsteht ein Brief als PDF (Mappe ▾ → Brief aus Vorlage …) – mit Briefkopf, Anschrift, Datum und Betreff, etwa eine Kündigung zum Vertrag. Eingesetzt wird nur, was die Person sehen darf, nie Passwörter; fehlt etwas, steht eine sichtbare Lücke wie [Vertragsnummer] im Brief. Ablegen als Dokument oder herunterladen.  
 Siehe auch: [Vorlage](#vorlage), [Eigene Organisation](#eigene-organisation).
@@ -635,6 +639,10 @@ Eine kurze Prüfkennung, an der man einen Schlüssel wiedererkennt.
 <a id="gemeldete-fehler"></a>**Gemeldete Fehler** · ✓ Alltagswort · Verwaltung  
 Fehler, die Benutzer über „Fehler melden“ eingereicht haben (Werkbank → Gemeldete Fehler).
 
+<a id="gerat-auf-dem-ablago-lauft"></a>**Gerät, auf dem Ablago läuft** · ✓ Alltagswort · Verwaltung  
+Der Rechner, auf dem Ablago installiert ist – ein NAS, ein Mini-PC oder Raspberry Pi, ein gemieteter Server oder ein Container bei einem Cloud-Anbieter. So heißt er in Texten, die für jeden Betrieb gelten; „NAS“ steht nur, wo wirklich nur ein NAS gemeint ist (etwa dessen Docker-Oberfläche), und dann neben dem Weg beim Cloud-Anbieter (dessen Protokoll, dessen Volume). Andere sagen dazu: NAS, Server, Heimserver, Host, Cloud-Container.  
+Siehe auch: [Notfallblatt](#notfallblatt), [Sicherung](#sicherung), [Protokoll](#protokoll).
+
 <a id="haushalt"></a>**Haushalt** · ✓ Alltagswort · Verwaltung  
 Die Stufe unter „Werkbank anpassen“ für einen Haushalt, der mehr selbst einrichtet – Mappentypen, Automatisierungen, Post und Suche. Für die ganze Installation heißt es neutral „Ablage“; „Mandant“ steht nur im Code.  
 Siehe auch: [Betrieb](#betrieb), [Werkbank anpassen](#werkbank-anpassen), [Ablage](#ablage).
@@ -644,6 +652,10 @@ Der Befehl „dms“ im Container für Notfall und Betrieb.
 
 <a id="lasttest-daten"></a>**Lasttest-Daten** · ✓ Alltagswort · Verwaltung  
 Viele erzeugte Mappen mit zufälligen Werten für Lasttests und Messungen, nur in der Stufe „Alles“. Wer sehen will, wie eine gefüllte Ablage aussieht, nimmt die Beispiel-Ablage.
+
+<a id="liesmich"></a>**LIESMICH** · ✓ Alltagswort · Verwaltung  
+Die Textdatei in der ZIP, die Ablago beim Herunterladen einer Sicherung liefert (LIESMICH.txt). Sie nennt für Menschen Datum, Anlass, Version, Umfang, den Fingerabdruck des Schlüssels, den Platz zum Wiederherstellen und die Prüfsumme – und wie es weitergeht. Ohne persönliche Angaben, denn die ZIP ist nicht verschlüsselt.  
+Siehe auch: [Sicherung](#sicherung), [Fingerabdruck](#fingerabdruck), [Notfallblatt](#notfallblatt).
 
 <a id="meine-daten-exportieren"></a>**Meine Daten exportieren** · ✓ Alltagswort · alle  
 Ein Benutzer lädt unter Mein Konto seine eigenen Daten herunter.
@@ -805,6 +817,7 @@ Wer Oberfläche, Handbuch, Hilfetexte oder Release-Notizen schreibt, verwendet d
 | Beim Auswählen übernehmen | Vorbelegen (in der Oberfläche), Erben | `Feld.vorbelegen` |
 | Beispiel-Ablage | Demo-Daten | `beispielablage` |
 | Beispiel-Mappe | Lasttest-Mappe | `inhalt/beispiele, beispielMappen` |
+| Beleg | – | `dms:belege-zip, uebersicht.csv` |
 | Benutzer | User, Account | `Benutzer` |
 | Berechnetes Feld | Formelfeld, berechnete Spalte, automatisches Feld | `Feld.berechnetVon, berechnet (Paket)` |
 | Berechtigungen | Permissions | `Rechte` |
@@ -829,6 +842,7 @@ Wer Oberfläche, Handbuch, Hilfetexte oder Release-Notizen schreibt, verwendet d
 | Format | Validierung, Datentyp | `Feld.format, Feld.landFeld, FELDFORMATE, shared/src/feldformate.ts` |
 | Gemeldete Fehler | Fehlermeldungen | – |
 | Geplant | Ausstehend, Warteschlange | `mappen_ablaeufe, MappenAblauf` |
+| Gerät, auf dem Ablago läuft | „das NAS“ für jeden Betrieb, Host | – |
 | Gleich eingeschaltet | – | `eingeschaltet (Paket)` |
 | Gutschrift | – | `Feld.negativ` |
 | Herausgeber | Anbieter (für Pakete), Autor (ist die Person, die es geschrieben hat), Publisher | `herausgeber, InstalliertesPaket.herausgeber` |

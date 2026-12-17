@@ -212,7 +212,7 @@
   "sicherung.nein": "no",
   "sicherung.andere-platte-als-die": "Different disk from the documents",
   "sicherung.nein-dieselbe-platte": "no – the same disk",
-  "sicherung.faustregel-3-2-1": "Rule of thumb 3-2-1: three copies, on two different media, one of them off site. Let the NAS copy the backup folder on, e.g. to a USB disk or to the cloud.",
+  "sicherung.faustregel-3-2-1": "Rule of thumb 3-2-1: three copies, on two different media, one of them off site. Have the backup folder copied on – on a NAS with its backup app, e.g. to a USB disk, otherwise with an off-site backup target.",
   "sicherung.gespeichert": "Saved.",
   "sicherung.zeitplan-und-aufbewahrung": "Schedule and retention",
   "sicherung.schalter": "Automatic backup",
@@ -343,5 +343,9 @@
   "sicherung.erledigt": "done",
   "sicherung.prueft": "Checking …",
   "vollexport.veraendert": "changed {x}",
-  "vollexport.prueft": "Checking …"
+  "vollexport.prueft": "Checking …",
+  "sicherung.laden.text-zip": "Your browser is now downloading the backup from {zeit} as a ZIP: inside are the backup (encrypted, unchanged), README.txt with everything you need to know later, and angaben.json – without personal details. You will find progress and cancel in the browser’s downloads.",
+  "sicherung.laden.eine-datei-zip": "The ZIP contains everything needed to restore – also on a new device: in the setup assistant, Ablago takes it as it is and checks the checksum first. The only thing you must keep separately is the key: it is on the emergency sheet and never belongs next to the backup.",
+  "sicherung.laden.groesse-zip": "Size of the backup",
+  "sicherung.laden.sha256-zip": "Checksum of the backup (SHA-256)"
 }

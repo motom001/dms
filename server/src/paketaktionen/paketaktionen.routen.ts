@@ -10,7 +10,7 @@ import type { Anfrage, Route } from '../http/routen-typen';
 import { t } from '../sprache/sprache';
 
 export function paketaktionenRouten(k: RoutenKontext): Route[] {
-  const { dienst, zg, mitnehmen } = k;
+  const { dienst, zg, mitnehmen, modusSpur } = k;
   /** Person mit Zugriff; ein Dienstkonto (Paket) löst keine Paket-Aktion aus. */
   const wer = async (a: Anfrage) => {
     if (a.benutzer?.art) throw new Fachfehler(403, t('meldungen.paketaktionen.nicht-fuer-pakete'));
@@ -58,6 +58,42 @@ export function paketaktionenRouten(k: RoutenKontext): Route[] {
         const d = await pa().datei(h, a.params.lauf);
         L.dokumente.info('Datei einer Paket-Aktion herausgegeben', { mappe: d.mappeId, groesse: d.inhalt.length });
         return { datei: { inhalt: d.inhalt, name: d.name, mime: d.mime, anzeigen: false, groesse: d.inhalt.length } };
+      },
+    },
+    // Belege als ZIP (#2005, Kern-Dialog dms:belege-zip): Recht E an der Mappe über die Prüfstelle, je Beleg wie beim
+    // Export (Regel A); Historie der Mappe mit Person und Paket, Zeile im Protokoll.
+    {
+      methode: 'POST',
+      pfad: '/api/paketaktionen/laeufe/:lauf/belege-zip',
+      zugang: 'angemeldet',
+      handler: async (a) => {
+        const h = await wer(a);
+        const { mappeId } = await pa().belegeLauf(h, a.params.lauf);
+        await mitnehmen(a, mappeId);
+        const r = await dienst.ausgangExport.belegeZip(
+          h.ich,
+          h.z,
+          mappeId,
+          (ids) => modusSpur(a, ids, 'exportiert'),
+          a.apiSchluessel ? 'api' : 'oberflaeche',
+        );
+        await pa().belegeErledigt(h, a.params.lauf, { datei: r.name, groesse: r.groesse, belege: r.belege });
+        L.ablage.info('Belege als ZIP heruntergeladen', {
+          mappe: mappeId,
+          von: ich(a).email,
+          belege: r.belege,
+          ausgelassen: r.ausgelassen,
+        });
+        return {
+          datei: {
+            inhalt: r.inhalt,
+            name: r.name,
+            mime: r.mime,
+            anzeigen: false,
+            groesse: r.groesse,
+            koepfe: { 'x-dms-ausgelassen': String(r.ausgelassen) },
+          },
+        };
       },
     },
     // Angebote beim Ausfüllen (#1724): Abruf erst nach Klick; die Antwort sind Vorschläge, gespeichert wird nichts.

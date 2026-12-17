@@ -29,8 +29,24 @@ export const LOCK_EINTRAEGE = ['', 'server', 'web'];
 const ARTEN = ['keine', 'patch', 'minor'];
 /** Name eines Schnipsels: klein, ohne Pfad; README.md erklärt den Ordner und zählt nicht. */
 const NAME = /^[a-z0-9][a-z0-9._-]{0,80}\.md$/;
-/** Reihenfolge der Abschnitte in den Release-Notizen; Unbekannte folgen in der Reihenfolge ihres Auftretens. */
-const ABSCHNITTE = ['Sicherheit', 'Neu', 'Geändert', 'Behoben', 'Entfernt'];
+/**
+ * Abschnitte der Release-Notizen in ihrer Reihenfolge. Ein Schnipsel nutzt nur diese Überschriften, damit jedes
+ * Release gleich gegliedert ist (was ist neu, was geändert, was verbessert …).
+ */
+export const ABSCHNITTE = [
+  'Sicherheit',
+  'Beim Update beachten',
+  'Neu',
+  'Geändert',
+  'Verbessert',
+  'Behoben',
+  'Entfernt',
+  'Handbuch',
+  'Für Administratoren',
+  'Für Entwickler',
+  'Intern',
+];
+const BEISPIEL = '„## Neu“ und darunter „- **Kurzer Titel** (#123): Was sich ändert …“';
 
 /** Kopfzeile und Text eines Schnipsels. Wirft mit verständlicher Meldung. */
 export function liesSchnipsel(name, text) {
@@ -42,6 +58,29 @@ export function liesSchnipsel(name, text) {
   const inhalt = zeilen.slice(1).join('\n').trim();
   if (kopf[1] !== 'keine' && !inhalt) throw new Error(`${ORDNER}/${name}: Release-Notizen fehlen (unter der Kopfzeile)`);
   return { name, art: kopf[1], inhalt };
+}
+
+/**
+ * Prüft die Gliederung eines Schnipsels: zuerst eine bekannte Überschrift, darunter je Änderung ein Listenpunkt
+ * „- **Titel** (#123): …“. Fortsetzungen sind eingerückt, Codeblöcke bleiben unberührt. Ohne das landete Fließtext
+ * unter „Geändert“ und die Einträge liefen ineinander (v0.354.0). Gibt die Probleme zurück, leer = in Ordnung.
+ */
+export function gliederungPruefen(name, inhalt) {
+  const probleme = [];
+  let ueber = null;
+  let imCode = false;
+  for (const zeile of inhalt.split('\n')) {
+    if (/^\s*(```|~~~)/.test(zeile)) imCode = !imCode;
+    if (imCode || /^\s*(```|~~~)/.test(zeile) || !zeile.trim() || /^\s/.test(zeile)) continue;
+    const wo = `${ORDNER}/${name} („${zeile.length > 40 ? `${zeile.slice(0, 40)}…` : zeile}“)`;
+    const h = /^##\s+(.+?)\s*$/.exec(zeile);
+    if (h) {
+      ueber = h[1];
+      if (!ABSCHNITTE.includes(ueber)) probleme.push(`${wo}: Überschrift „${ueber}“ gibt es nicht – möglich: ${ABSCHNITTE.join(', ')}`);
+    } else if (!ueber) probleme.push(`${wo}: Text vor der ersten Überschrift. Bitte so gliedern: ${BEISPIEL}`);
+    else if (!/^- \*\*[^*]+\*\*/.test(zeile)) probleme.push(`${wo}: Jede Änderung ist ein eigener Listenpunkt, ${BEISPIEL}`);
+  }
+  return probleme;
 }
 
 /** Nächste Version: minor → x.(y+1).0, patch → x.y.(z+1); `belegt` (Tags/Dateien) werden übersprungen. */
@@ -67,14 +106,20 @@ export function zusammenfassen(schnipsel) {
   for (const s of schnipsel) {
     if (s.art === 'keine') continue;
     let ueber = 'Geändert';
+    let imCode = false;
     for (const zeile of s.inhalt.split('\n')) {
-      const h = /^##\s+(.+?)\s*$/.exec(zeile);
+      const zaun = /^\s*(```|~~~)/.test(zeile);
+      if (zaun) imCode = !imCode;
+      const h = !imCode && /^##\s+(.+?)\s*$/.exec(zeile);
       if (h) {
         ueber = h[1];
         continue;
       }
       if (!teile.has(ueber)) teile.set(ueber, []);
-      teile.get(ueber).push(zeile);
+      // Fließtext ohne Listenpunkt (Schnipsel vor der Prüfung der Gliederung) wird ein eigener Punkt, damit die
+      // Einträge nicht ineinanderlaufen.
+      const fliesstext = !imCode && !zaun && zeile.trim() && !/^(\s|- |<)/.test(zeile);
+      teile.get(ueber).push(fliesstext ? `- ${zeile}` : zeile);
     }
   }
   const reihe = [...ABSCHNITTE.filter((a) => teile.has(a)), ...[...teile.keys()].filter((a) => !ABSCHNITTE.includes(a))];
@@ -139,7 +184,8 @@ function pruefen(basis) {
   const alteArt = geaendert.some(([s, p]) => s === 'A' && /^docs\/releases\/v\d+\.\d+\.\d+\.md$/.test(p));
   for (const p of neu) {
     try {
-      liesSchnipsel(p.slice(ORDNER.length + 1), readFileSync(p, 'utf8'));
+      const s = liesSchnipsel(p.slice(ORDNER.length + 1), readFileSync(p, 'utf8'));
+      if (s.art !== 'keine') for (const problem of gliederungPruefen(s.name, s.inhalt)) fehler(problem);
     } catch (e) {
       fehler(e.message);
     }

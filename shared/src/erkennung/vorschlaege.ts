@@ -29,6 +29,7 @@ import { optionTexte } from '../beschriftung';
 import { nummerHinterWort, nummernWoerter } from './nummern';
 import { datenIn, datumsPaare, ungeklaerterZeitraum, zeitraumVorschlaege } from './zeitraum';
 import { pruefePlausibel } from './plausibel';
+import { findeSteuerangaben, steuerangabeWert } from './steuerangaben';
 
 /* ---------- Vorschläge für die Felder eines Mappentyps ---------- */
 
@@ -261,6 +262,7 @@ export function vorschlaegeAus(
     text,
     felder,
     erstesBetrag: lauf.erstes.get('betrag'),
+    briefdatum: a.datum?.wert,
     paare,
     gruppen: lauf.gruppen,
     heute: opt.heute ?? new Date(),
@@ -344,6 +346,10 @@ function vorschlagFuer(f: Feld, art: Erkennungsart, l: VorschlagLauf): void {
   else if (unter(BRIEFKOPF_ARTEN, art)) vorschlagBriefkopf(f, art, l);
   else if (art === 'nummer') vorschlagNummer(f, l);
   else if (art === 'auswahl') vorschlagAuswahl(f, l);
+  else if (art === 'steuerangabe') {
+    const w = steuerangabeWert(l.a.ustids, findeSteuerangaben(l.text));
+    if (w) l.setze(f, w.wert, w);
+  }
 }
 
 /** E-Mail, Telefon, Mobil und Fax (je Feld die nächste noch nicht vergebene), Internetseite, IBAN, USt-Id. */

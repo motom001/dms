@@ -61,7 +61,7 @@
   "anbindung.entferne-die-variable-aus": "{b} Entferne die Variable aus der Compose-Datei, damit es nicht zu Verwechslungen kommt.",
   "anbindung.die-datenbank-laeuft-in": "Die Datenbank läuft in diesem Container (dms-komplett).",
   "anbindung.hier-ist-nichts-einzustellen": "{b} Hier ist nichts einzustellen. Zum Umzug auf eine eigene Datenbank: Sicherung hier anlegen und dort wiederherstellen – siehe „Wachsen und umziehen“ im Administratorhandbuch.",
-  "anbindung.ohne-volume.text": "{b} Trage /data/postgres in der Compose-Datei ein (bzw. in der Oberfläche des NAS einen Ordner für /data/postgres). Rette die Daten vorher, sonst fängt Ablago mit einer leeren Datenbank an: {link}",
+  "anbindung.ohne-volume.text": "{b} Trage /data/postgres in der Compose-Datei ein (bzw. in der Oberfläche des NAS oder Anbieters einen Ordner oder ein Volume für /data/postgres). Rette die Daten vorher, sonst fängt Ablago mit einer leeren Datenbank an: {link}",
   "anbindung.ohne-volume.link": "Datenbank aus dem Container retten (docker compose stop, nicht down, dann docker cp)",
   "anbindung.database-url-ist-nicht": "ABLAGO_DATABASE_URL ist nicht mehr nötig.",
   "anbindung.die-anbindung-steht-in-2": "{b} Die Anbindung steht in der Datei; du kannst die Variable beim nächsten Update aus der Compose-Datei entfernen.",

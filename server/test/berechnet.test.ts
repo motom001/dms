@@ -638,3 +638,23 @@ describe('API v1 (#1034)', () => {
     assert.ok(o.components.schemas.PaketHinweis);
   });
 });
+
+describe('Merkmale für Paket-Code (#1905)', () => {
+  it('das Dienstkonto liest GET /merkmale ohne eigenes Recht – nur Ja/Nein-Werte, und sieht Änderungen sofort', async () => {
+    const x = await aufbau(false, 'merkmale');
+    const lies = async () => (await x.alsPaket('vertraege', 'GET', '/merkmale')).body as Record<string, unknown>;
+    assert.deepEqual(await lies(), { beruflich: false });
+    await x.d.werkbank.setzeMerkmale({ beruflich: true }, x.lena.id);
+    const m = await lies();
+    assert.deepEqual(m, { beruflich: true });
+    assert.ok(
+      Object.values(m).every((w) => typeof w === 'boolean'),
+      'nur Ja/Nein',
+    );
+    // Ändern darf das Paket die Merkmale nicht: Die Route gibt es in der API v1 nicht.
+    assert.equal(
+      routen(x.d, x.konten).some((r) => r.methode === 'PUT' && r.pfad === '/api/v1/merkmale'),
+      false,
+    );
+  });
+});

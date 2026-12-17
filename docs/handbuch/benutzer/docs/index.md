@@ -37,7 +37,7 @@ Oben rechts kannst du das ganze Handbuch durchsuchen. Was sich in neuen Versione
 
 ## Wer nutzt Ablago? { #wer-nutzt-das-dms }
 
-Du nutzt Ablago? [Erzähl, wie](https://github.com/motom001/dms/issues/new?template=ich-nutze-das-dms.yml) – freiwillig und öffentlich, alle Felder optional; was andere erzählen, steht unter [Wer nutzt Ablago?](https://github.com/motom001/dms/issues?q=label%3Anutzt-das-dms). Ablago selbst meldet nichts.
+Du nutzt Ablago? [Erzähl, wie](https://github.com/motom001/dms/discussions/new?category=show-and-tell) – freiwillig und öffentlich, alle Felder optional; was andere erzählen, steht unter [Wer nutzt Ablago?](https://github.com/motom001/dms/discussions/categories/show-and-tell). Ablago selbst meldet nichts.
 
 ## Projekt unterstützen
 

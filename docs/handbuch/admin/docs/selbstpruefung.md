@@ -64,7 +64,7 @@ Hier stehen die Ergebnisse an einem Ort, die neuesten oben. Die vollständigen T
 | 03.11.2026 | 0.146.0 | Lasttest | GitHub-Rechner, 4 Kerne | klein p95 60 ms, mittel p95 586 ms, Grenze 200 gleichzeitig |
 | 02.11.2026 | 0.139.0 | Lasttest | GitHub-Rechner, 4 Kerne | klein p95 95 ms, mittel p95 2.384 ms (vor dem Beschleunigen) |
 
-Die wöchentlichen Läufe auf den Rechnern von GitHub zeigen ihr Ergebnis in der Zusammenfassung des jeweiligen Laufs unter [Actions](https://github.com/motom001/dms/actions). Neue Messungen trägt das Projekt hier und in den verlinkten Tabellen ein. Eigene Messungen sind willkommen: im Sammel-Issue [Messergebnisse Lasttest](https://github.com/motom001/dms/issues/576).
+Die wöchentlichen Läufe auf den Rechnern von GitHub zeigen ihr Ergebnis in der Zusammenfassung des jeweiligen Laufs unter [Actions](https://github.com/motom001/dms/actions). Neue Messungen trägt das Projekt hier und in den verlinkten Tabellen ein. Eigene Messungen sind willkommen: in der Kategorie [Messergebnisse](https://github.com/motom001/dms/discussions/categories/messergebnisse-load-test-results).
 
 ## Sicherheit
 
