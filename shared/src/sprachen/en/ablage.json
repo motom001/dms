@@ -1666,6 +1666,7 @@
   "felderaendern.abbrechen-dialog": "Cancel",
   "felderaendern.aendern_one": "Change {zahl} folder …",
   "felderaendern.aendern_other": "Change {zahl} folders …",
+  "felderaendern.aendern-ohne-feld": "Change folders …",
   "felderaendern.nichts-zu-tun": "Choose a field and a value – nothing would change yet.",
   "felderaendern.frage": "Change “{feld}”?",
   "felderaendern.frage-automatisierungen": "Automations run as for a change by hand: {namen}.",

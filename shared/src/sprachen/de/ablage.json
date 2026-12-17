@@ -1666,6 +1666,7 @@
   "felderaendern.abbrechen-dialog": "Abbrechen",
   "felderaendern.aendern_one": "{zahl} Mappe ändern …",
   "felderaendern.aendern_other": "{zahl} Mappen ändern …",
+  "felderaendern.aendern-ohne-feld": "Mappen ändern …",
   "felderaendern.nichts-zu-tun": "Wähle ein Feld und einen Wert – so ändert sich noch keine Mappe.",
   "felderaendern.frage": "„{feld}“ ändern?",
   "felderaendern.frage-automatisierungen": "Automatisierungen laufen wie bei einer Änderung von Hand: {namen}.",

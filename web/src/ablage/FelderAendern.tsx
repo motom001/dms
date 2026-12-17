@@ -308,7 +308,9 @@ export function FelderAendern({ ids: start, fertig }: { ids: string[]; fertig(me
               art="haupt"
               gesperrt={!v.feld?.aendern ? t('ablage.felderaendern.nichts-zu-tun') : undefined}
               onClick={() => void starten()}>
-              {t('ablage.felderaendern.aendern', { anzahl: v.feld?.aendern ?? 0, zahl: zahl(v.feld?.aendern ?? 0) })}
+              {v.feld
+                ? t('ablage.felderaendern.aendern', { anzahl: v.feld.aendern, zahl: zahl(v.feld.aendern) })
+                : t('ablage.felderaendern.aendern-ohne-feld')}
             </Knopf>
           </div>
         </>
