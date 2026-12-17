@@ -14,6 +14,10 @@ Außerdem steht dort, wer dem Begriff begegnet: alle, nur wer Ablago verwaltet (
 
 ## Grundbegriffe
 
+<a id="abgleich"></a>**Abgleich** · ✓ Alltagswort · alle  
+Ablago bringt den verbundenen Kalender auf den Stand der Ablage – ein paar Minuten nach einer Änderung und jede Nacht. Neue Termine kommen hinzu, verschobene werden ersetzt, weggefallene verschwinden; fremde Einträge bleiben unberührt. Wie der letzte Abgleich lief, steht in Mein Konto.  
+Siehe auch: [Kalender verbinden](#kalender-verbinden).
+
 <a id="ablage"></a>**Ablage** · ✓ Alltagswort · alle  
 Der Arbeitsbereich für alle Benutzer – mit Ansichten, Listen und Mappen. Zugleich das Wort für die ganze Installation, zu Hause wie im Betrieb („Name deiner Ablage“, „Ablage-Id“); eine Installation ist eine Ablage.  
 Siehe auch: [Werkbank](#werkbank), [Ansicht](#ansicht).
@@ -41,6 +45,10 @@ Siehe auch: [Unteransicht](#unteransicht), [Bedingung](#bedingung), [Trefferlist
 <a id="anzeigen-wenn"></a>**Anzeigen, wenn …** · ~ mit Erklärung · Verwaltung  
 Einstellung an einem Feld oder Abschnitt eines Mappentyps – die Mappe zeigt es nur, wenn die Bedingungen zutreffen, z. B. Abschnitt „Miete“ nur bei Vertragsart Miete. Ein ausgeblendeter Abschnitt blendet alle Felder bis zum nächsten Abschnitt aus. Ausblenden ist Ordnung, kein Schutz – Werte bleiben gespeichert und stehen in Schnittstelle, Export und Auskunft; Pflicht ist ein Feld nur, solange es zu sehen ist.  
 Siehe auch: [Bedingung](#bedingung), [Beruflich genutzt](#beruflich-genutzt), [Mappentyp](#mappentyp).
+
+<a id="app-kennwort"></a>**App-Kennwort** · ~ mit Erklärung · alle  
+Ein eigenes Kennwort, das man beim Kalender- oder Cloud-Anbieter nur für ein Programm wie Ablago erzeugt – nicht das Hauptkennwort. Es lässt sich dort jederzeit widerrufen, ohne das Hauptkennwort zu ändern. Andere sagen dazu: App-Passwort, App-spezifisches Passwort, Anwendungskennwort.  
+Siehe auch: [Kalender verbinden](#kalender-verbinden).
 
 <a id="archivnummer"></a>**Archivnummer** · ✓ Alltagswort · alle  
 Nummer auf einem Aufkleber am Papieroriginal (z. B. A-000123), dieselbe steht am Dokument in Ablago. Eindeutig je Ablage; kommt aus dem Nummernkreis „Archivnummer“. Verbindet Papier und Dokument in beide Richtungen.  
@@ -101,6 +109,10 @@ Siehe auch: [Feld](#feld), [Feldart](#feldart).
 <a id="hinweis-von-paketen"></a>**Hinweis von Paketen** · ✓ Alltagswort · alle  
 Ein kurzer Satz, den ein Paket an eine Mappe setzt, z. B. „Die Positionen ergeben 118,40 €, die Rechnung sagt 120,80 €“. Er steht gelb in der Hinweiszeile über den Registern, immer mit dem Namen des Pakets, und hindert das Speichern nie.  
 Siehe auch: [Berechnetes Feld](#berechnetes-feld), [Paket](#paket).
+
+<a id="kalender-verbinden"></a>**Kalender verbinden** · ✓ Alltagswort · alle  
+Jede Person trägt unter Mein Konto → Schnittstellen → Kalender Adresse, Benutzername und App-Kennwort ihres eigenen Kalenders ein (etwa Nextcloud oder iCloud). Danach schreibt Ablago Fristen, Erinnerungen und Aufgaben, die sie sehen darf, als ganztägige Termine hinein; Titel nur, wenn sie es einschaltet. Trennen entfernt die Einträge wieder. Gibt es nur mit dem Paket „Kalender (CalDAV)“.  
+Siehe auch: [App-Kennwort](#app-kennwort), [Abgleich](#abgleich).
 
 <a id="kennung"></a>**Kennung** · ✗ Fachwort · Verwaltung  
 Der feste, technische Name eines Felds, Registers, Mappentyps oder Nummernkreises, z. B. vertragsnummer (bis 60 Zeichen). Nach dem Speichern bleibt er gleich, damit gespeicherte Werte, Links und Pakete passen. Mappentypen aus Paketen haben die Kennung Paket:Kennung, z. B. basis:person; eigene Mappentypen eine ohne Doppelpunkt.
@@ -844,6 +856,7 @@ Wer Oberfläche, Handbuch, Hilfetexte oder Release-Notizen schreibt, verwendet d
 
 | Begriff | nicht verwenden | im Code |
 |---|---|---|
+| Abgleich | Sync, Synchronisation | `kalender.abgleich` |
 | Ablage | Haushalt (für die Installation), Mandant (in der Oberfläche) | `mandant, haushalt_id` |
 | Ablageort | – | `basis:ablageort` |
 | Ablago | Ablago DMS, ABLAGO, „das DMS“ für das eigene Programm | – |
@@ -856,6 +869,7 @@ Wer Oberfläche, Handbuch, Hilfetexte oder Release-Notizen schreibt, verwendet d
 | Anmeldung über einen Anbieter | SSO, OIDC (in der Oberfläche) | – |
 | Ansicht | Sicht, Filter, View | `Sicht` |
 | Anzeigen, wenn … | Sichtbarkeitsregel, bedingtes Feld | `anzeigen (Anzeigeregel)` |
+| App-Kennwort | Token, App-spezifisches Passwort (außer im Wortlaut von Apple) | – |
 | Archivfassung | Archivkopie, Langzeitfassung | `Archivfassung` |
 | Archivmodus | – | `Archiv` |
 | Archivnummer | – | `archivnummer` |
@@ -905,6 +919,7 @@ Wer Oberfläche, Handbuch, Hilfetexte oder Release-Notizen schreibt, verwendet d
 | Hochlade-Link | Upload-Link, Freigabelink | `hochladeLinks, hochlade_links` |
 | Ist Teil einer anderen Mappe | Untertyp, Untermappentyp, Vererbung | `Mappentyp.teilVon, gehoertZu, shared/src/teile.ts` |
 | Kachel | Widget, Karte (für die Kachel) | `Kachel` |
+| Kalender verbinden | Kalender abonnieren, iCal-Link, Kalender-Feed | `kalender_caldav` |
 | Kann aus Post angelegt werden | – | `Mappentyp.ausPost` |
 | Kennung | Schlüssel (für Felder), Key | `key, schluessel` |
 | Kennworthinweis | Passworthinweis, Merkhilfe | – |

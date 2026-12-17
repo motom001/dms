@@ -1401,6 +1401,30 @@ begriffe:
     begegnet: alle
     verwandt: [Meine Geräte, API]
     code: einliefern
+  - begriff: Kalender verbinden
+    bereich: grundbegriffe
+    beschreibung: Jede Person trägt unter Mein Konto → Schnittstellen → Kalender Adresse, Benutzername und App-Kennwort ihres eigenen Kalenders ein (etwa Nextcloud oder iCloud). Danach schreibt Ablago Fristen, Erinnerungen und Aufgaben, die sie sehen darf, als ganztägige Termine hinein; Titel nur, wenn sie es einschaltet. Trennen entfernt die Einträge wieder. Gibt es nur mit dem Paket „Kalender (CalDAV)“.
+    einsteiger: alltag
+    begegnet: alle
+    nicht_verwenden: [Kalender abonnieren, iCal-Link, Kalender-Feed]
+    verwandt: [App-Kennwort, Abgleich]
+    code: kalender_caldav
+  - begriff: App-Kennwort
+    bereich: grundbegriffe
+    beschreibung: Ein eigenes Kennwort, das man beim Kalender- oder Cloud-Anbieter nur für ein Programm wie Ablago erzeugt – nicht das Hauptkennwort. Es lässt sich dort jederzeit widerrufen, ohne das Hauptkennwort zu ändern.
+    einsteiger: erklaeren
+    begegnet: alle
+    nicht_verwenden: [Token, App-spezifisches Passwort (außer im Wortlaut von Apple)]
+    andere_sagen: [App-Passwort, App-spezifisches Passwort, Anwendungskennwort]
+    verwandt: [Kalender verbinden]
+  - begriff: Abgleich
+    bereich: grundbegriffe
+    beschreibung: Ablago bringt den verbundenen Kalender auf den Stand der Ablage – ein paar Minuten nach einer Änderung und jede Nacht. Neue Termine kommen hinzu, verschobene werden ersetzt, weggefallene verschwinden; fremde Einträge bleiben unberührt. Wie der letzte Abgleich lief, steht in Mein Konto.
+    einsteiger: alltag
+    begegnet: alle
+    nicht_verwenden: [Sync, Synchronisation]
+    verwandt: [Kalender verbinden]
+    code: kalender.abgleich
   - begriff: Version von Ablago
     bereich: betrieb
     beschreibung: Der Stand des Programms, z. B. 0.73. Ein Update bringt eine neue Version von Ablago; an Dokumenten und ihren Versionen ändert das nichts. Was neu ist, steht unter „Neu in dieser Version“.

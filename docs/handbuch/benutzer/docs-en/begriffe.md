@@ -18,6 +18,10 @@ It also says who comes across the term: everyone, only whoever administers Ablag
 The name of the program – document filing for home and small businesses. One word, only the A in capitals. When the kind of program is meant, it is still called a "DMS" (document management system).  
 See also: [Library](#ablage), [Workbench](#werkbank).
 
+<a id="app-kennwort"></a>**App password** (*App-Kennwort*) · ~ with explanation · everyone  
+A password of its own that you create at the calendar or cloud provider just for one program such as Ablago – not your main password. You can revoke it there at any time without changing your main password.  
+See also: [Connect calendar](#kalender-verbinden).
+
 <a id="darstellung"></a>**Appearance** (*Darstellung*) · ✓ everyday word · everyone  
 The area under My account in which everyone sets how Ablago looks for them – the design (for their account), the font size and the width of the areas (per device).  
 See also: [Design](#design), [My account](#mein-konto).
@@ -51,6 +55,10 @@ See also: [Field](#feld), [Calculated field](#berechnetes-feld).
 
 <a id="bedingung"></a>**Condition** (*Bedingung*) · ~ with explanation · administration  
 A view's filter on field values, counts, deadlines, personal things or the Library attribute, e.g. a field equal to "current user", "is my favourite" or "Library is also used for work".
+
+<a id="kalender-verbinden"></a>**Connect calendar** (*Kalender verbinden*) · ✓ everyday word · everyone  
+Each person enters the address, user name and app password of their own calendar under My account → Connections → Calendar (for instance Nextcloud or iCloud). Ablago then writes the deadlines, reminders and tasks they may see into it as all-day events; titles only if they switch it on. Disconnecting removes the entries again. Only with the package “Calendar (CalDAV)”.  
+See also: [App password](#app-kennwort), [Sync](#abgleich).
 
 <a id="standardwert"></a>**Default value** (*Standardwert*) · ~ with explanation · administration  
 The prefilled value of a field when creating a folder, also with placeholders such as a number sequence.
@@ -168,6 +176,10 @@ See also: [Whereabouts of original documents](#verbleib-originaldokumente), [Fol
 
 <a id="unteransicht"></a>**Sub-view** (*Unteransicht*) · ~ with explanation · administration  
 A view below another one. It inherits its permissions.
+
+<a id="abgleich"></a>**Sync** (*Abgleich*) · ✓ everyday word · everyone  
+Ablago brings the connected calendar up to date with the Library – a few minutes after a change and every night. New dates are added, moved ones replaced, dropped ones removed; other entries stay untouched. How the last sync went is shown in My account.  
+See also: [Connect calendar](#kalender-verbinden).
 
 <a id="systemmappentyp"></a>**System folder type** (*Systemmappentyp*) · ~ with explanation · administration  
 A folder type that Ablago brings itself – User, Role and Post.  

@@ -582,6 +582,15 @@ begriffe:
   Post einliefern:
     begriff: Deliver post
     beschreibung: Level of a key that an email program gets when it is connected. It may only put emails into New post and read their state, nothing else – no folders, no search, no drive.
+  Kalender verbinden:
+    begriff: Connect calendar
+    beschreibung: Each person enters the address, user name and app password of their own calendar under My account → Connections → Calendar (for instance Nextcloud or iCloud). Ablago then writes the deadlines, reminders and tasks they may see into it as all-day events; titles only if they switch it on. Disconnecting removes the entries again. Only with the package “Calendar (CalDAV)”.
+  App-Kennwort:
+    begriff: App password
+    beschreibung: A password of its own that you create at the calendar or cloud provider just for one program such as Ablago – not your main password. You can revoke it there at any time without changing your main password.
+  Abgleich:
+    begriff: Sync
+    beschreibung: Ablago brings the connected calendar up to date with the Library – a few minutes after a change and every night. New dates are added, moved ones replaced, dropped ones removed; other entries stay untouched. How the last sync went is shown in My account.
   Version von Ablago:
     begriff: Version of Ablago
     beschreibung: The state of the program, e.g. 0.73. An update brings a new version of Ablago; it changes nothing about documents and their versions. What's new is listed under "New in this version".
