@@ -34,7 +34,7 @@ Der Kern weiß, **wer** verbunden ist und **was** dieser Mensch sehen darf. Das 
 
 ## 3. Was die Menschen sehen
 
-**Haushalts-Admin** installiert das Paket „Kalender (CalDAV)“ aus dem Katalog. Die Rechte-Vorschau nennt: liest Termine (Fristen, Erinnerungen, Aufgaben) **im Namen der Benutzer, die es verbinden**; Netz nur zu der Adresse, die jeder Benutzer selbst einträgt (nur `https://`, keine Adressen im Heimnetz); nächtlicher Abgleich. In der Werkbank beim Paket legt er fest, wer es nutzen darf (siehe Frage 3) und ob einzelne Adressen im Heimnetz erlaubt sind (Abschnitt 4.3).
+**Haushalts-Admin** installiert das Paket „Kalender (CalDAV)“ aus dem Katalog. Die Rechte-Vorschau nennt: liest Termine (Fristen, Erinnerungen, Aufgaben) **im Namen der Benutzer, die es verbinden**; Netz nur zu der Adresse, die jeder Benutzer selbst einträgt (nur `https://`, keine Adressen im Heimnetz); nächtlicher Abgleich. In der Werkbank beim Paket kann er einschränken, wer es nutzen darf (Vorgabe: alle, Frage 3) und ob einzelne Adressen im Heimnetz erlaubt sind (Abschnitt 4.3).
 
 **Familienmitglied** findet in *Mein Konto → Schnittstellen* einen neuen Punkt **Kalender** (neben Laufwerk und API-Schlüssel), gekennzeichnet mit dem Paketchip:
 
@@ -71,7 +71,7 @@ code:
 - **Gespeichert je (Paket, Benutzer)**, Geheimnisse wie heute einzeln mit dem Tresor-Schlüssel verschlüsselt (`dms1$…`, #39). Sie zählen im Geheimnis-Bestand (#410) als eigene Art „Kalender-Zugang je Benutzer“ und werden beim Schlüsselwechsel mit umgeschlüsselt. Ohne Tresor-Schlüssel lässt sich nichts verbinden; Mein Konto sagt das und nennt den Admin.
 - **Nur der Benutzer selbst** sieht und ändert seine Werte. Der Admin sieht in der Werkbank nur, *dass* jemand verbunden ist und den Stand (kein Kennwort, keine Adresse – nur den Host). Ein Geheimnis zeigt Mein Konto wie überall als „gespeichert“, nie im Klartext.
 - **Das Paket bekommt** bei jedem Aufruf für einen Benutzer `benutzer: { id, sprache, zeitzone }` und dessen Einstellungen (Geheimnisse im Klartext wie heute). Es bekommt nie Einstellungen eines anderen Benutzers im selben Aufruf.
-- **Werkbank-Schalter:** wer das Paket nutzen darf (Frage 3).
+- **Werkbank-Schalter:** wer das Paket nutzen darf – Vorgabe **alle Benutzer**, der Admin kann auf Rollen einschränken (Frage 3).
 
 Das ist dasselbe Muster wie die **Instanzen** in basis-app (ADR 0004): Einstellungen, bestätigte Adressen und Ereignisse hängen an einer Instanz. Eine Benutzer-Einstellung ist eine Instanz, die einem Benutzer gehört (`code.instanzen: benutzer`) – siehe Abschnitt 6.
 
@@ -136,7 +136,7 @@ Heute gibt es zwei Arten: Adressen aus dem Manifest (nur `https://`, nur öffent
 
 - Der Link verrät dem Anbieter Host und Mappen-Id von Ablago, aber keinen Inhalt; geöffnet wird er nur im Heimnetz oder mit Anmeldung.
 - **Titel nur aus Mappentypen, die ins Netz dürfen** (Was Ablago darf → Feinabstimmung). Was mit Terminen aus gesperrten Typen geschieht, ist Frage 1.
-- „Titel mitschicken“ ist eine Einstellung des Benutzers mit einmaligem Hinweis; ob der Admin sie erlauben muss, ist Frage 4.
+- „Titel mitschicken“ entscheidet **jeder Benutzer selbst**, mit einmaligem Hinweis; kein Schalter in der Werkbank (Frage 4).
 
 ## 5. Das Paket `kalender_caldav`
 
@@ -170,7 +170,7 @@ basis-app hat einen eigenen Paket-Läufer (`@basis-app/packages`, übernommen au
 | Abgleich vormerken | „Auftrag je Instanz mit Bündeln“ (frühestens/höchstens) im Runner | Jede Synchronisation nach außen |
 | Mein Konto → Schnittstellen → Punkt aus einem Paket | Bereich im Konto-Menü der Workbench, aus dem Manifest beschrieben | Dreiteilung von Mein Konto ist schon gemeinsam |
 
-**Nur Ablago:** `GET /termine` im Namen eines Benutzers, die Aufgaben-Ereignisse, Rechteänderung als Ereignis, die Sperre „darf ins Netz“ je Mappentyp, das Paket selbst. Wie die Arbeit zwischen den Repositories läuft, ist Frage 2.
+**Nur Ablago:** `GET /termine` im Namen eines Benutzers, die Aufgaben-Ereignisse, Rechteänderung als Ereignis, die Sperre „darf ins Netz“ je Mappentyp, das Paket selbst. Gebaut wird **zuerst in Ablago**, danach übernimmt basis-app die Bausteine und verweist auf die Ablago-Stellen (Frage 2).
 
 ## 7. Sicherheitsprüfung
 
@@ -205,14 +205,14 @@ Dazu ein Satz im Benutzerhandbuch bei *Mein Konto → Schnittstellen → Kalende
 4. **dms:** Aufgaben-Ereignisse, `benutzer.rechte_geaendert`, Abgleich vormerken und bündeln, Aufräumen – *mittel*
 5. **dms-registry:** Paket `kalender_caldav` mit Prüfstand (Radicale, Nextcloud) – *groß*
 6. **dms:** Handbuch (Benutzer, Admin, Entwickler), Datenschutz-Seite, Glossar – *klein*
-7. **basis-app:** Instanzen je Benutzer und Adress-Feld `scope: "public"` – Reihenfolge nach Frage 2
+7. **basis-app:** Instanzen je Benutzer und Adress-Feld `scope: "public"` – nach den Bau-Issues 1 und 2 (Frage 2)
 8. **Danach:** Google Kalender mit OAuth (eigenes Konzept)
 
 ## 10. Offene Fragen an Thomas
 
-Jede Frage mit Empfehlung; Antworten trägt dieses Kapitel nach.
+Jede Frage mit Empfehlung und, sobald da, der Antwort von Thomas.
 
 1. **Termine aus Bereichen, die nicht ins Netz dürfen** (z. B. Gesundheit): *gar nicht in den Kalender* (gleiche Regel wie für alle Pakete mit Netz, nichts verlässt das Haus) oder *als neutraler Eintrag „Frist“ ohne Titel und ohne Link*. **Empfehlung: neutral.** Das Datum allein verrät wenig, und genau diese Fristen (Arzttermin, Vorsorge) sind oft die wichtigen. Dafür braucht es eine eng umrissene Ausnahme in der Sperre „darf ins Netz“: nur Datum und Art, nur für dieses Paket.
-2. **Wo zuerst bauen:** *in Ablago, danach nach basis-app übernehmen* (wie bisher: der Läufer in basis-app ist „aus Ablago“) oder *zuerst in basis-app, dann in Ablago*. **Empfehlung: in Ablago zuerst.** Ablago nutzt den Läufer von basis-app noch nicht; ihn erst umzustellen wäre ein eigenes, großes Vorhaben. basis-app übernimmt die Bausteine gleich danach und verweist auf die Ablago-Stellen.
-3. **Wer darf das Paket nutzen**, wenn der Admin es installiert hat: *alle Benutzer* (Admin kann einschränken) oder *niemand, bis der Admin Rollen freigibt*. **Empfehlung: alle.** Die Installation ist schon die bewusste Entscheidung des Admins, und jeder sieht nur, was er ohnehin sehen darf.
-4. **Volle Titel:** *jeder Benutzer entscheidet selbst* (mit Hinweis) oder *nur, wenn der Admin es in der Werkbank erlaubt*. **Empfehlung: Admin erlaubt.** Titel nennen oft Dinge anderer Haushaltsmitglieder (Mappen, die alle lesen dürfen); die Vorgabe bleibt in beiden Fällen „ohne Titel“.
+2. **Wo zuerst bauen:** *in Ablago, danach nach basis-app übernehmen* (wie bisher: der Läufer in basis-app ist „aus Ablago“) oder *zuerst in basis-app, dann in Ablago*. **Empfehlung: in Ablago zuerst.** Ablago nutzt den Läufer von basis-app noch nicht; ihn erst umzustellen wäre ein eigenes, großes Vorhaben. basis-app übernimmt die Bausteine gleich danach und verweist auf die Ablago-Stellen. **Entschieden (17.12.2026): in Ablago zuerst.**
+3. **Wer darf das Paket nutzen**, wenn der Admin es installiert hat: *alle Benutzer* (Admin kann einschränken) oder *niemand, bis der Admin Rollen freigibt*. **Empfehlung: alle.** Die Installation ist schon die bewusste Entscheidung des Admins, und jeder sieht nur, was er ohnehin sehen darf. **Entschieden (17.12.2026): alle, der Admin kann einschränken.**
+4. **Volle Titel:** *jeder Benutzer entscheidet selbst* (mit Hinweis) oder *nur, wenn der Admin es in der Werkbank erlaubt*. **Empfehlung: Admin erlaubt.** Titel nennen oft Dinge anderer Haushaltsmitglieder (Mappen, die alle lesen dürfen); die Vorgabe bleibt in beiden Fällen „ohne Titel“. **Entschieden (17.12.2026): jeder Benutzer selbst, mit Hinweis.** Die Vorgabe bleibt „ohne Titel“; Titel nur aus Mappentypen, die ins Netz dürfen.
