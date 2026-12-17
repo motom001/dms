@@ -448,6 +448,7 @@
   "erkennung.name-oder-firma": "Name oder Firma",
   "erkennung.nummer-kunden-vertrags": "Nummer (Kunden-, Vertrags-, Rechnungsnummer, Kennzeichen …)",
   "erkennung.umsatzsteuer-id": "Umsatzsteuer-Id",
+  "erkennung.steuerangabe": "Steuerangaben einer Rechnung (USt-IdNr., Steuernummer, Steuerbefreiung)",
   "erkennung.e-mail-adresse": "E-Mail-Adresse",
   "erkennung.internetseite-oder-domain": "Internetseite oder Domain",
   "erkennung.passende-mappe-verweis": "passende Mappe (Verweis)",
