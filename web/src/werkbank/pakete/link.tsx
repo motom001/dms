@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Knopf, KnopfLink } from '../../bausteine';
 import type { Katalog } from '../../../../shared/src/pakete';
 import { PAKET_ID } from '../../../../shared/src/kennungen';
+import { mappenApi } from '../../api/mappen';
 import { paketeApi, type PaketVorschau } from '../../api/pakete';
 import { useDaten } from '../../daten';
 import { geheZu } from '../../ort';
@@ -184,10 +185,28 @@ function LinkAblauf({ z, id, version, katalog }: { z: PaketeZustand; id: string;
       }}
       fertig={(e) => {
         void z.abrufen(false);
-        geheZu(e.installiert.some((x) => x.id === id) ? `/werkbank/pakete/${id}?${NEU}` : '/werkbank/pakete');
+        const da = e.installiert.some((x) => x.id === id);
+        // Fehlendes Paket (#1920): aus „Neue Post“ gekommen – die Post neu erkennen und zurück zu ihr.
+        const { post, zurueck } = vonPost();
+        if (da && post && zurueck) {
+          void mappenApi
+            .erkennung(post, true)
+            .catch(() => undefined)
+            .finally(() => geheZu(zurueck));
+          return;
+        }
+        geheZu(da ? `/werkbank/pakete/${id}?${NEU}` : '/werkbank/pakete');
       }}
     />
   );
+}
+
+/** Aus „Neue Post“ (#1920): Post und Rückweg – nur Wege in die Ablage, nie anderswohin. */
+function vonPost(): { post: string | null; zurueck: string | null } {
+  const q = new URLSearchParams(location.search);
+  const post = q.get('post');
+  const zurueck = q.get('zurueck');
+  return { post: post && /^[\w-]+$/.test(post) ? post : null, zurueck: zurueck?.startsWith('/ablage/') ? zurueck : null };
 }
 
 export function PaketLink({ z, wert }: { z: PaketeZustand; wert: string }) {

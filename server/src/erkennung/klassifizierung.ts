@@ -57,6 +57,7 @@ import type { Repo } from '../repo';
 import { t } from '../sprache/sprache';
 import { ohneErkennung } from '../../../shared/src/anlagen';
 import { artenAlsNamen, namenVon, nenntSichPruefer, perAbsender, perAuswahl, perErkennbar, type Kurzform } from './klassifizierung-wege';
+import type { FehlendePakete } from './fehlendes-paket';
 import type { Gelerntes } from './gelerntes';
 import type { DokumentCodes } from './codes';
 import { codeBelege } from '../../../shared/src/klassifizierung-code';
@@ -112,6 +113,8 @@ export class Klassifizierung {
     private repo: () => Repo,
     /** Aus Korrekturen gelernt (#1681). */
     private gelerntes?: Pick<Gelerntes, 'typBelege'>,
+    /** Fehlendes Paket anbieten (#1920). */
+    private fehlende?: Pick<FehlendePakete, 'fuer'>,
   ) {}
 
   /** Wird gesetzt, sobald der Paket-Läufer läuft (verwaltung.ts bzw. fern.ts). */
@@ -228,7 +231,15 @@ export class Klassifizierung {
       keinTyp: grundVon(keinTyp),
       ms: Date.now() - start,
     });
-    return { vorschlag, typen, wege, ohneText, bezuege, schwelle, gruende, ...mitKeinTyp(keinTyp) };
+    const zusatz = { ...mitKeinTyp(keinTyp), ...(await this.fehlendesPaket(text, typen, ohne.mappe)) };
+    return { vorschlag, typen, wege, ohneText, bezuege, schwelle, gruende, ...zusatz };
+  }
+
+  /** Fehlendes Paket (#1920): nur im Alltag, nicht im Selbsttest – passt ein nicht installierter Typ sicherer. */
+  private async fehlendesPaket(text: string, typen: Ergebnis['typen'], selbsttest: unknown): Promise<Pick<Ergebnis, 'fehlendesPaket'>> {
+    if (selbsttest || !this.fehlende) return {};
+    const f = await this.fehlende.fuer(text, typen[0]?.sicherheit ?? 0);
+    return f ? { fehlendesPaket: f } : {};
   }
 
   /**

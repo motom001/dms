@@ -51,6 +51,7 @@ import {
 import { type ERechnung, erechnungText, vorschlaegeAusERechnung, textRechnung } from '../../../shared/src/erechnung';
 import { ohneErkennung } from '../../../shared/src/anlagen';
 import { Vorberechnung } from './vorberechnung';
+import { FehlendePakete } from './fehlendes-paket';
 import { istXmlDatei } from './erechnung';
 import { DokumentCodes, giroVorschlaege } from './codes';
 import { Zugehoerigkeit } from './gehoert-zu';
@@ -66,7 +67,8 @@ export class Erkennung extends ErkennungPost {
   ) {
     super();
     this.gelerntes = new Gelerntes(einst, repo, d);
-    this.klassifizierung = new Klassifizierung(d, this, repo, this.gelerntes);
+    this.fehlendePakete = new FehlendePakete(repo, einst);
+    this.klassifizierung = new Klassifizierung(d, this, repo, this.gelerntes, this.fehlendePakete);
     this.vorberechnung = new Vorberechnung(
       {
         klassifiziere: (e, z, o) => this.klassifizierung.klassifiziere(e, z, o),
@@ -115,6 +117,8 @@ export class Erkennung extends ErkennungPost {
 
   /** „Wohin gehört das?“ mehrstufig (#939): Pakete mit dms:klassifizieren, Kern-Erkennung und Abgleich. */
   readonly klassifizierung: Klassifizierung;
+  /** Fehlendes Paket anbieten (#1920): gemerkte Mappentypen des Katalogs, Bitten an die Verwaltenden. */
+  readonly fehlendePakete: FehlendePakete;
   /** Aus Korrekturen gelernt (#1681): Typ je Absender, Kennwort je Absender und Feld. */
   readonly gelerntes: Gelerntes;
   /** Erkennung im Hintergrund vorberechnen (#1567): Beim Öffnen der Post wird nur gelesen. */

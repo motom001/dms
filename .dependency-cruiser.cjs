@@ -115,6 +115,7 @@ const OHNE_TUER = {
     erkennung-positionen
     erkennung-post
     erledigen
+    fehlendes-paket
     gehoert-zu
     gelerntes
     klassifizierung

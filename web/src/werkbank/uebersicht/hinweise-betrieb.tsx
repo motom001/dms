@@ -263,6 +263,25 @@ export function paketeUndEinrichtung(u: WerkbankUebersicht, h: Hinweis[]) {
 
 /** Beschädigte (#1551) und angehaltene Pakete (#1563), Was Ablago darf nach dem Update (#1562). */
 export function paketeUndDarf(u: WerkbankUebersicht, h: Hinweis[]) {
+  // Fehlendes Paket (#1920): Familienmitglieder bitten darum – je Paket ein Hinweis, mit dem Weg zum Installieren.
+  const jePaket = new Map<string, NonNullable<WerkbankUebersicht['paketBitten']>>();
+  for (const x of u.paketBitten ?? []) jePaket.set(x.paket, [...(jePaket.get(x.paket) ?? []), x]);
+  for (const [paket, bitten] of jePaket) {
+    const b = bitten[0];
+    h.push({
+      schluessel: `paket.bitte:${paket}`,
+      datum: b.am,
+      art: 'info',
+      text: (
+        <>
+          <strong>{t('werkbank.uebersicht.paket-bitte', { paket: b.paketName })}</strong>{' '}
+          {t('werkbank.uebersicht.paket-bitte.text', { von: [...new Set(bitten.map((x) => x.von.name))].join(', '), typ: b.typName })}
+        </>
+      ),
+      ziel: `/werkbank/pakete?installieren=${encodeURIComponent(paket)}`,
+      knopf: t('werkbank.uebersicht.paket-bitte.knopf'),
+    });
+  }
   // Beschädigte Pakete (#1551): am Paket stehen die Lösungen.
   const bs = u.beschaedigt ?? [];
   if (bs.length)
