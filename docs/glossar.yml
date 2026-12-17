@@ -24,7 +24,7 @@
 # Neue Begriffe kommen mit dem Release hierher (Qualitätskontrolle).
 # Die Personas: docs/handbuch/entwickler/docs/personas.md
 
-stand: '2026-11-24'
+stand: '2026-12-16'
 
 begriffe:
 
@@ -833,6 +833,13 @@ begriffe:
     nicht_verwenden: [Plugin, Erweiterung, App, Modul]
     verwandt: [Paketkatalog, Expertenmodus, Paket-Läufer, Herausgeber]
     code: InstalliertesPaket
+  - begriff: Plakette
+    bereich: werkbank
+    beschreibung: Ein Kennzeichen eines Pakets in der Zeile „Prüfung“ unter Werkbank → Pakete, z. B. „vom Ablago-Projekt gepflegt“, „passt zu Ablago …“ oder „Verwaist“. Der Katalog trägt die Plaketten jeden Tag selbst ein; niemand bewertet damit ein Paket.
+    einsteiger: erklaeren
+    begegnet: admin
+    verwandt: [Paket, Paketkatalog]
+    code: plaketten
   - begriff: Beispiel-Mappe
     bereich: werkbank
     beschreibung: Eine Mappe mit erfundenen Daten, die ein Paket auf Wunsch beim Installieren anlegt (Haken „Beispiel-Mappen anlegen“), damit man sieht, was in eine Mappe gehört – zum Ausprobieren, nicht zum Behalten. Unveränderte Beispiele lassen sich samt Dokumenten wieder entfernen. Anders als eine Vorgabe.
@@ -1090,6 +1097,32 @@ begriffe:
     nicht_verwenden: [Passschlüssel, Zugangsschlüssel, FIDO2-Schlüssel, WebAuthn (in der Oberfläche)]
     verwandt: [Zwei-Faktor-Anmeldung]
     code: Passkeys, passkeys_<Konto>
+  - begriff: Windows Hello
+    bereich: werkbank
+    beschreibung: Die Anmeldung von Windows mit Gesicht, Fingerabdruck oder PIN. Im Browser dient sie als Passkey für Ablago.
+    einsteiger: alltag
+    begegnet: alle
+    verwandt: [Passkey]
+  - begriff: Schutzart
+    bereich: werkbank
+    beschreibung: Wie ein Konto beim Anmelden geschützt ist – mit E-Mail-Adresse und Passwort, nur mit Passwort oder bewusst ohne Passwort (nur solange es genau ein Konto gibt). Auf dem Bildschirm als Frage „Wie meldest du dich an?“ in der Einrichtung und unter Mein Konto → Konto → Anmeldung.
+    einsteiger: erklaeren
+    begegnet: alle
+    verwandt: [Kennworthinweis, Passkey]
+    code: schutzart (voll, passwort, ohne)
+  - begriff: Kennworthinweis
+    bereich: werkbank
+    beschreibung: Eine freiwillige Gedächtnisstütze zum eigenen Passwort. Erscheint erst nach einem falschen Passwort bei der Anmeldung, höchstens 120 Zeichen, und darf das Passwort nicht enthalten.
+    einsteiger: alltag
+    begegnet: alle
+    nicht_verwenden: [Passworthinweis, Merkhilfe]
+    verwandt: [Schutzart]
+  - begriff: Zugriffsstufe
+    bereich: betrieb
+    beschreibung: Bei Ablago als Programm auf dem PC – wer Ablago erreichen darf, in drei Stufen – nur der eigene Windows-Benutzer, alle Benutzer dieses PCs oder auch andere Geräte im Netzwerk. Lässt sich nur ändern, wenn Ablago über das Ablago-Symbol gestartet wurde.
+    einsteiger: erklaeren
+    begegnet: admin
+    code: pc.stufe (1, 2, 3)
   - begriff: Anmeldung über einen Anbieter
     bereich: werkbank
     beschreibung: Anmelden mit einem fremden Konto, z. B. Microsoft 365 (OpenID Connect).
