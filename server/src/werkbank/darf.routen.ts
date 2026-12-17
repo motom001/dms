@@ -4,7 +4,7 @@
  */
 import { t } from '../sprache/sprache';
 import { darfStand, setzeDarf } from '../pakete/index';
-import { gehaeufteFehler } from '../pakete/fehlerhaeufung';
+import { gehaeufteFehler } from '../pakete';
 import type { Darf, PaketStufe } from '../../../shared/src/darf';
 import {
   EMPFOHLENE_PAKETE,

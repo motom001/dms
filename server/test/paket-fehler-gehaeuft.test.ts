@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { after, describe, it } from 'node:test';
 import { fehlerGehaeuft, type VerlaufNeu } from '../../shared/src/paketreiter';
 import { ordneMeldungen } from '../../shared/src/meldungen';
-import { gehaeufteFehler } from '../src/pakete/fehlerhaeufung';
+import { gehaeufteFehler } from '../src/pakete';
 import type { Repo } from '../src/repo';
 import { speicherRepo } from '../src/repo/speicher';
 import { eigeneDatenbank, type EigeneDatenbank } from './hilfe-db';
