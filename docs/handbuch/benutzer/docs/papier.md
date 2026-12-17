@@ -74,3 +74,7 @@ Das geht leider nicht. Ein Browser darf nicht direkt auf einen Scanner am Rechne
     - Oder lass das Programm gleich in den Eingangsordner speichern, wenn er bei euch als Netzwerkordner eingebunden ist.
 
     Ob Ablago Scanner im Netz später direkt ansprechen kann, prüfen wir unter [dieser Idee](https://github.com/motom001/dms/issues/1599).
+
+## Und danach: Kann das Papier weg? { #kann-das-papier-weg }
+
+Ist der Brief in Ablago abgelegt, brauchst du das Papier oft nicht mehr. Urkunden, Zeugnisse, Testament und Vollmachten hebst du aber im Original auf. Was weg kann und was du besser behältst, steht unter [Original behalten oder vernichten?](original.md).
