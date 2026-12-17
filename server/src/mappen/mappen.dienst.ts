@@ -238,7 +238,7 @@ export class MappenDienst {
       ? aufgaben.filter((x) => !x.erledigt && ids.includes(x.mappeId))
       : await this.repo.offeneAufgaben({ mappeIds: ids });
     for (const a of offen.filter((x) => x.art === 'aenderung' && x.empfaengerId === ich.id)) {
-      await this.repo.erledigeAufgabe(a.id, ich.id);
+      await this.kern.erledigeAufgabe(a.id, ich.id);
     }
   }
 

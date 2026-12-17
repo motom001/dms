@@ -697,7 +697,7 @@ export class PostDienst {
           dokumente: zurueck,
         });
       const aufgabe = aufgabeId ?? auto.aufgabe;
-      if (aufgabe) await this.repo.erledigeAufgabe(aufgabe, ich.id);
+      if (aufgabe) await this.kern.erledigeAufgabe(aufgabe, ich.id);
       await this.repo.erkennungSchreibe(
         post.id,
         { ...gespeichert, auto: { ...auto, rueckgaengig: { zeit: new Date().toISOString(), von: ich.id } } },
@@ -722,7 +722,7 @@ export class PostDienst {
     const neu = !!m && auswahlText(m.werte.stand) === POST_STAND.neu;
     const an = neu ? (alsListe(m!.werte.an)[0] ?? null) : null;
     const schluessel = an ? `an:${an}` : null;
-    for (const a of offen) if (a.feldKey !== schluessel) await this.repo.erledigeAufgabe(a.id, von);
+    for (const a of offen) if (a.feldKey !== schluessel) await this.kern.erledigeAufgabe(a.id, von);
     if (m && !neu) await this.erledigeNachAnlass(mappeId, (x) => x.art === 'post', t('meldungen.dienst.post-zugeordnet-2'));
   }
 }

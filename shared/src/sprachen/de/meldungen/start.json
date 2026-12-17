@@ -91,6 +91,7 @@
   "verwaltung.modell-abfragen": "Modell abfragen",
   "verwaltung.antwort-auf-dms-vektor": "Antwort auf „dms:vektor“ unbrauchbar: {message}",
   "verwaltung.der-paket-laeufer-laeuft": "Der Paket-Läufer läuft gerade nicht.",
+  "verwaltung.abgleich-niemand": "Abgleich übersprungen: Der Benutzer ist nicht mehr verbunden, deaktiviert oder darf das Paket nicht mehr nutzen.",
   "verwaltung.keine-antwort-innerhalb-von": "Keine Antwort innerhalb von {ms} ms.",
   "verwaltung.der-paket-laeufer-hat": "Der Paket-Läufer hat nicht geantwortet.",
   "verwaltung.das-paket-hat-keinen": "Das Paket hat keinen Code mehr.",

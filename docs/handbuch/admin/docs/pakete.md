@@ -807,6 +807,12 @@ Unter **„Reagiert auf diese Ereignisse:“** nennt die Vorschau, wann der Code
 
 **Typisch:** Jeden Morgen den Status aller Verträge oder Rechnungen neu rechnen, der sich nur durch das Datum ändert.
 
+#### Kalender abgleichen { #ereignis-kalender-abgleich }
+
+**Wann:** Nur für Pakete mit Einstellungen je Benutzer (etwa **Kalender**), und nur für Benutzer, die sich in **Mein Konto** verbunden haben. Ablago merkt einen Abgleich vor, wenn sich etwas an ihren Terminen geändert haben kann: eine Mappe mit Fristen, eine Aufgabe für sie, eine Erinnerung, ihre Rechte oder ihre Einstellungen. Der Abgleich kommt frühestens **2 Minuten** nach der letzten Änderung und höchstens **alle 10 Minuten** je Benutzer; zehn geänderte Mappen ergeben einen Abgleich. Dazu nachts, wenn das Paket eine Automatisierung mit [Paket nach Zeitplan ausführen](automatisierungen.md#paket-nach-zeitplan) mitbringt: Dann bekommt jeder verbundene Benutzer einen eigenen Abgleich. Das Paket arbeitet dabei mit den Einstellungen, der Adresse und den Rechten **dieses** Benutzers, nie mit seinem Dienstkonto.
+
+**Typisch:** Fristen und Aufgaben in den eigenen Kalender schreiben und dort wieder entfernen, was nicht mehr gilt.
+
 ### Ähnlichkeit { #aehnlichkeit }
 
 Ein Paket mit dem Recht [Vektoren zu Dokumenten](#recht-vektoren) – etwa **KI lokal – Ähnlichkeit** – rechnet zu jedem Dokument mit Volltext einen Vektor. Damit zeigt Ablago:

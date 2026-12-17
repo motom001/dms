@@ -13,7 +13,8 @@ export { neueKennung, type Manifest, type PaketAutomatisierung } from './format'
 export { Paketverwaltung } from './paketverwaltung';
 // Einstellungen je Benutzer (#2163) – der Test prüft sie von außen.
 export { PaketBenutzer, type BenutzerImPaket } from './benutzer-einstellungen';
-export { type Handelnder, type PaketLaeufer, type SprachpaketHaken } from './optionen';
+export { BenutzerAbgleich, ABGLEICH, abgleichPaket, festeId } from './benutzer-abgleich';
+export { type AufrufBenutzer, type Handelnder, type PaketLaeufer, type SprachpaketHaken } from './optionen';
 export { type InstallierenEingabe, type UmbauEingabe } from './plan';
 // Zeitpunkte in Meldungen der Paketverwaltung (#1451: in der Zone der Region; der Test prüft das von außen).
 export { fremderSichtName, zeitText } from './hilfen';
