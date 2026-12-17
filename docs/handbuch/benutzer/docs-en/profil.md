@@ -202,6 +202,30 @@ For each device the list shows when it was **last used**, in words (“3 minutes
 
     **Drive** – only exists if it is switched on in the workbench. You then connect your library in Explorer, in Finder or in the Files app; how is described under [Connect as a drive](laufwerk.md).
 
+<span id="kalender"></span>**Calendar** – only exists if the package “Kalender (CalDAV)” is installed and you may use it. Then your deadlines, reminders and tasks also show up in the calendar on your phone, as all-day events. You enter:
+
+- **Address of the calendar or server** – only `https://`. Best a calendar of its own called “Ablago”; if you only enter the server address, the package looks for it and creates it where the provider allows it.
+- **User name** and **App password** – a password of its own just for Ablago, not your main password ([App password](begriffe.md#app-kennwort)).
+- **Send titles and folder names** – off: the calendar only shows “Deadline”, “Reminder” or “Task” with a link to the folder. On: also the title and the folder name; they then sit with your calendar provider.
+
+**Check connection** logs in, looks for the calendar and tells how many entries from Ablago are in it. From then on Ablago syncs a few minutes after every change and every night ([Sync](begriffe.md#abgleich)). How the last sync went is shown at the calendar, for example “Last …: Synced: 14 entries”.
+
+??? info "More on this"
+    **Where do I find the address and the app password?**
+
+    | Provider | Address | App password |
+    | --- | --- | --- |
+    | Nextcloud | the address of your Nextcloud, or at the calendar **⋯ → Copy link** (internal link) | *Settings → Security → Create new app password* |
+    | iCloud | `https://caldav.icloud.com`, the user name is the e-mail address of the Apple Account | *account.apple.com → Sign-In and Security → App-Specific Passwords*; create the calendar “Ablago” in the Calendar app beforehand |
+    | mailbox.org | `https://dav.mailbox.org`, the user name is the e-mail address | an app password from the settings |
+    | Posteo | `https://posteo.de:8443`, the user name is the e-mail address | – |
+
+    **What goes into the calendar:** only what you may see in Ablago, from 30 days back to one year ahead. Ablago only writes its own entries and leaves all others in your calendar alone. Only you see your details; the administration only sees that you are connected.
+
+    **If the login stops working** (for example because you revoked the app password), Ablago pauses syncing and tells you once. Check your details and save them; then it continues.
+
+    **Disconnect** takes Ablago's entries out of your calendar again and then deletes your credentials. It leaves the calendar “Ablago” itself in place. If the clean-up fails, you get a note to delete the entries yourself.
+
 ### My data { #meine-daten }
 
 Your Ablago runs at your home or in your business, not at a cloud provider, and it sends no usage data – not even anonymous data. What it stores about you is your account, the folders and documents you and others create, and who changed what when.

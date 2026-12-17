@@ -6,6 +6,15 @@
     "Aktenart": [
       "Mappentyp"
     ],
+    "Anwendungskennwort": [
+      "App-Kennwort"
+    ],
+    "App-Passwort": [
+      "App-Kennwort"
+    ],
+    "App-spezifisches Passwort": [
+      "App-Kennwort"
+    ],
     "Aufgabenliste": [
       "Zu erledigen"
     ],
