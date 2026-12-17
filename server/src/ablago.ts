@@ -296,6 +296,8 @@ const { systemlast, fehlermeldungen, systemwerkbank } = verbindePakete({
 });
 // Person gelöscht (Nachtrag zu #1331): Reste ihrer gelöschten Fehlermeldungen mit weg.
 konten.verbindeLoeschen((id) => fehlermeldungen.vergissPerson(id));
+// Einstellungen je Benutzer (#2163): Werte und Zugangsdaten der Person in allen Paketen mit weg.
+konten.verbindeLoeschen((id) => pakete.jeBenutzer.benutzerGeloescht(id));
 const { automatisierungen } = richteAutomatisierungenEin({
   messung,
   sql,

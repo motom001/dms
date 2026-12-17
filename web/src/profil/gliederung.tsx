@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { t } from '../sprache';
 import { useDaten } from '../daten';
 import { ApiSchluesselBlatt } from './ApiSchluessel';
@@ -26,6 +26,9 @@ import { MeineGeraeteSeite } from './MeineGeraete';
 import { MeinExport } from './MeinExport';
 import { FehlerMelden } from './FehlerMelden';
 import type { ProfilZustand } from './useProfil';
+import { PaketBereich } from './PaketBereich';
+import { paketeApi } from '../api/pakete';
+import type { BenutzerPaket } from '../../../shared/src/benutzereinstellungen';
 
 /**
  * Gliederung von Mein Konto in der Dreiteilung (#1826, Grundsatz 1 der Bedienung):
@@ -68,9 +71,42 @@ const p = (k: string, inhalt: Punkt['inhalt']): Punkt => ({
 /** Frühere Adressen (vor #1826): eigene Gruppe → jetzt Gruppe und Unterpunkt. */
 const FRUEHER: Record<string, [string, string]> = { laufwerk: ['schnittstellen', 'laufwerk'] };
 
+/**
+ * Pakete mit Einstellungen je Benutzer (#2163), die diese Person nutzen darf – je ein Unterpunkt unter Schnittstellen
+ * (`paket-<id>`). Ohne Antwort (Fehler, alter Server) gibt es eben keine.
+ */
+function useMeinePakete(): [BenutzerPaket[], (s: BenutzerPaket) => void] {
+  const [liste, setListe] = useState<BenutzerPaket[]>([]);
+  useEffect(() => {
+    let aktuell = true;
+    paketeApi
+      .meinePakete()
+      .then((l) => aktuell && setListe(l))
+      .catch(() => {});
+    return () => {
+      aktuell = false;
+    };
+  }, []);
+  const aendere = (s: BenutzerPaket) => setListe((l) => l.map((x) => (x.paket.id === s.paket.id ? s : x)));
+  return [liste, aendere];
+}
+
+/** Unterpunkt eines Pakets: Name des Bereichs aus dem Manifest, darunter verbunden oder nicht. */
+const paketPunkt = (x: BenutzerPaket, aendere: (s: BenutzerPaket) => void): Punkt => ({
+  k: `paket-${x.paket.id}`,
+  titel: x.bereich.name,
+  unter: x.verbunden
+    ? x.stand && !x.stand.ok
+      ? t('profil.paketbereich.unter-fehler')
+      : t('profil.paketbereich.unter-verbunden')
+    : t('profil.paketbereich.unter-nicht', { paket: x.paket.name }),
+  inhalt: () => <PaketBereich anfang={x} geaendert={aendere} />,
+});
+
 /** Gruppen für diese Person: Papierkorb nur mit Papierkorb (#420), Laufwerk nur, wenn eingeschaltet (#720). */
 export function useGliederung(laufwerk: boolean): Gruppe[] {
   const d = useDaten();
+  const [pakete, aenderePaket] = useMeinePakete();
   // Profilbild (#431) nur, wenn die Verwaltung Profilbilder eingeschaltet hat.
   const bilder = !!useKonto().profilbild?.an;
   return [
@@ -132,7 +168,11 @@ export function useGliederung(laufwerk: boolean): Gruppe[] {
       k: 'schnittstellen',
       name: t('profil.gliederung.schnittstellen'),
       beschreibung: t('profil.gliederung.schnittstellen.beschreibung'),
-      punkte: [p('api-schluessel', () => <ApiSchluesselBlatt />), ...(laufwerk ? [p('laufwerk', () => <LaufwerkBereich />)] : [])],
+      punkte: [
+        p('api-schluessel', () => <ApiSchluesselBlatt />),
+        ...(laufwerk ? [p('laufwerk', () => <LaufwerkBereich />)] : []),
+        ...pakete.map((x) => paketPunkt(x, aenderePaket)),
+      ],
     },
     { k: 'meine-daten', name: t('profil.gliederung.meine-daten'), punkte: [], seite: () => <MeinExport /> },
     // #1331: eigener Bereich, hervorgehoben wie die übrigen; dorthin führen Benutzermenü und Fehlerseite.

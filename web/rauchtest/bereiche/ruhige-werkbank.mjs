@@ -431,14 +431,14 @@ rauchtest(
     await jahre.fill(vorher);
     await blatt.getByRole('button', { name: 'Aufbewahrung speichern' }).click();
     await s.waitForFunction(() => document.querySelector('.lp-jahre [data-knopf="haupt"]')?.disabled);
-    // Systemzustand: genau eine Speicherleiste auf der Seite.
-    await s.goto(BASIS + '/werkbank/systemzustand');
+    // Grenzen und Warnungen (#1603, vorher im Systemzustand): genau eine Speicherleiste auf der Seite.
+    await s.goto(BASIS + '/werkbank/grenzen');
     await s.locator('#schwellen').waitFor();
     await s.locator('#ki-kosten').waitFor();
     assert.equal(
       await s.locator('.rumpf [data-knopf="haupt"]', { hasText: /speichern$/ }).count(),
       1,
-      'genau ein Speichern auf dem Systemzustand',
+      'genau ein Speichern auf Grenzen und Warnungen',
     );
   },
 );

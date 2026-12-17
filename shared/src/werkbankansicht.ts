@@ -163,11 +163,11 @@ const EINTRAEGE = [
   { pfad: 'sicherung', gruppe: 'sichern', ab: E, hilfe: 'werkbank.sicherung' },
   { pfad: 'vollexport', gruppe: 'sichern', ab: H, hilfe: 'werkbank.vollexport' },
   { pfad: 'papierkorb', gruppe: 'sichern', ab: E, hilfe: 'werkbank.papierkorb', mitte: true },
-  // Einstellungen zum Sichern (#1196, #1197): Aufbewahrung im Papierkorb und eigener Export der Benutzer – getrennt von
-  // den Abläufen (Grundsatz: Einstellungen und Abläufe nicht mischen). In dieser Gruppe, weil „Einstellungen“ schon
-  // sieben Bereiche hat (#354).
-  { pfad: 'daten', gruppe: 'sichern', ab: H, hilfe: 'werkbank.daten' },
   { pfad: 'betrieb', gruppe: 'einstellungen', ab: E, hilfe: 'werkbank.betrieb' },
+  // Grenzen und Warnungen (#1603): was man am Systemzustand einstellt – Schwellen für den Speicherplatz, ab wann ein
+  // Datenbankzugriff lang ist, Preise und Budget der KI. Der Systemzustand zeigt nur noch die Werte; wer ihn sehen darf,
+  // darf auch hier ändern (wie bis #1603 dort).
+  { pfad: 'grenzen', gruppe: 'einstellungen', ab: E, hilfe: 'werkbank.grenzen-warnungen', auchMit: ['systemzustand'] },
   // Region (#726): Land, Bundesland, Zeitzone an einer Stelle.
   { pfad: 'region', gruppe: 'einstellungen', ab: E, hilfe: 'werkbank.region' },
   // Sprachen (#729): erlaubte Sprachen und Sprache der Installation.
@@ -264,7 +264,7 @@ export const bereichName = (pfad: string) => t.frei(`werkbank.bereich.${pfad}.na
 
 /**
  * Name in der Leiste: dort steht die Gruppe schon darüber. Ein Bereich, dessen Name sonst den ganzen Weg trägt
- * („Daten sichern → Einstellungen“, #1310), hat dafür `werkbank.bereich.<pfad>.leiste` („Einstellungen“).
+ * (bis #1603 „Daten sichern → Einstellungen“, #1310), hat dafür `werkbank.bereich.<pfad>.leiste` („Einstellungen“).
  */
 export const bereichLeistenName = (pfad: string) => {
   const k = `werkbank.bereich.${pfad}.leiste`;
@@ -322,6 +322,9 @@ export const UMGEZOGEN: Readonly<Record<string, string>> = {
   datenschutz: 'auskuenfte',
   // #1170: Nutzung und Eigene Organisation auf einer Seite unter Einstellungen.
   nutzung: 'organisation',
+  // #1603: „Daten sichern → Einstellungen“ aufgelöst – jede Einstellung steht bei dem, was sie einstellt. Die Aufbewahrung
+  // steht im Papierkorb, „Was Benutzer selbst dürfen“ unter Benutzer (Sprungmarke unten).
+  daten: 'papierkorb',
 };
 
 /** Wohin ein umgezogener Bereich innerhalb seiner neuen Seite springt (Abschnitt, `#…`). */
@@ -331,6 +334,7 @@ export const UMGEZOGEN_ABSCHNITT: Readonly<Record<string, string>> = {
   technik: 'version',
   wartungsmodus: 'wartungsmodus',
   nutzung: 'nutzung',
+  daten: 'aufbewahrung',
 };
 
 /**
@@ -345,6 +349,11 @@ const ABSCHNITT_UMGEZOGEN: Readonly<Record<string, string>> = {
   'systemzustand#automatisch-verkleinern': `${anbieterSeite('ablago.pdf')}#automatisch-verkleinern`,
   'texterkennung#archivfassung': `${anbieterSeite('ablago.archiv')}#archivfassung`,
   'texterkennung#umwandlung': `${anbieterSeite('ablago.umwandeln')}#umwandlung`,
+  // #1603: „Daten sichern → Einstellungen“ aufgelöst.
+  'daten#papierkorb': '/werkbank/papierkorb#aufbewahrung',
+  'daten#benutzer-duerfen': '/werkbank/benutzer#benutzer-duerfen',
+  // #1603: Einstellungen des Systemzustands auf „Grenzen und Warnungen“.
+  'systemzustand#schwellen': '/werkbank/grenzen#schwellen',
 };
 export const abschnittUmleitung = (bereich: string, marke: string): string | null => ABSCHNITT_UMGEZOGEN[`${bereich}#${marke}`] ?? null;
 
