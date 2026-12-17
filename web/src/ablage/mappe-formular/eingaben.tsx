@@ -126,7 +126,16 @@ function einfacheEingabe({ feld: f, roh, setze }: FeldEingabeProps, { rahmen, un
             />
           )}
           {/* Datum (#1496): Kalender mit Kalenderwochen, Tippen bleibt direkt; Genauigkeit Monat (#1722): „MM/JJJJ“. */}
-          {f.typ === 'datum' && <DatumEingabe {...v} wert={String(roh ?? '')} setze={setze} nurMonat={f.genauigkeit === 'monat'} />}
+          {f.typ === 'datum' && (
+            <DatumEingabe
+              {...v}
+              wert={String(roh ?? '')}
+              setze={setze}
+              nurMonat={f.genauigkeit === 'monat'}
+              nurJahr={f.genauigkeit === 'jahr'}
+              monatstag={f.monatstag}
+            />
+          )}
           {f.typ === 'janein' && (
             <label className="haken">
               <input {...v} type="checkbox" checked={!!roh} onChange={(e) => setze(e.target.checked)} />
