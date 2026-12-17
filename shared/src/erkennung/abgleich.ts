@@ -543,14 +543,17 @@ function fundbereich(text: string): { bereich: string; wz: Set<string> } {
  */
 export function typAusText(
   text: string,
-  typen: Array<Pick<Mappentyp, 'id' | 'name' | 'beschriftungen'>>,
-  o: { schwach?: boolean } = {},
+  /** `dokumentart` (#2012): eine Dokumentart aus „Woran man ihn erkennt“ – sie zählt auch mit „Ihre“ davor (`IHR`). */
+  typen: Array<Pick<Mappentyp, 'id' | 'name' | 'beschriftungen'> & { dokumentart?: boolean }>,
+  /** `streng` (#2012): Auch in den ersten `TYP_FUND_ZEICHEN` Zeichen nie als Fortsetzung eines Satzes (`wieUeberschrift`). */
+  o: { schwach?: boolean; streng?: boolean } = {},
 ): TypFund | null {
   const { bereich: kopf, wz } = fundbereich(text ?? '');
   // Am Zeilenanfang dürfen Wasserzeichen-Wörter (mit Satzzeichen dazwischen) vor dem Namen stehen (#1713).
   const vor = wz.size ? `(?:(?:${[...wz].map(esc).join('|')})[^\\p{L}\\p{N}\\n]*)*` : '';
   const namenJeTyp = typen.map((x) => ({
     id: x.id,
+    ihr: !!x.dokumentart,
     namen: [
       ...new Set(
         [x.name, ...Object.values(x.beschriftungen ?? {}).map((b) => (b as { name?: string } | undefined)?.name ?? '')]
@@ -559,18 +562,18 @@ export function typAusText(
       ),
     ],
   }));
-  const suche = (finde: (n: string) => { i: number; wort: string } | null): TypFund | null => {
+  const suche = (finde: (n: string, ihr: boolean) => { i: number; wort: string } | null): TypFund | null => {
     let best: (TypFund & { i: number; n: number }) | null = null;
     for (const x of namenJeTyp)
       for (const n of x.namen) {
-        const f = finde(n);
+        const f = finde(n, x.ihr);
         // Früheste Stelle; an derselben Stelle der längere Name („Nebenkostenabrechnung“ vor „Rechnung“).
         if (f && (!best || f.i < best.i || (f.i === best.i && n.length > best.n)))
           best = { typId: x.id, wort: f.wort, fundstelle: ausschnitt(kopf, f.i, f.wort.length), i: f.i, n: n.length };
       }
     return best ? { typId: best.typId, wort: best.wort, fundstelle: best.fundstelle } : null;
   };
-  const stark = suche((n) => ersterFund(kopf, n, vor));
+  const stark = suche((n, ihr) => ersterFund(kopf, n, vor, { streng: o.streng, ihr }));
   if (stark || !o.schwach) return stark;
   const schwach = suche((n) => schwacherFund(kopf, n, vor));
   return schwach ? { ...schwach, schwach: true } : null;
@@ -648,14 +651,51 @@ function feldname(kopf: string, ende: number): boolean {
 }
 
 /** Die früheste Stelle, an der `n` als Überschrift steht (Zeilenanfang oder nach „Betreff:“). */
-function ersterFund(kopf: string, n: string, vor: string): { i: number; wort: string } | null {
-  const re = new RegExp(`(^[ \\t]*${vor}|(?:betreff|betr\\.|subject|re)\\s*:\\s*)(${esc(n)}(?:en|e|n|s)?)(?![\\p{L}\\p{N}])`, 'gimu');
+function ersterFund(
+  kopf: string,
+  n: string,
+  vor: string,
+  { streng = false, ihr = false }: { streng?: boolean; ihr?: boolean } = {},
+): { i: number; wort: string } | null {
+  const re = new RegExp(
+    `(^[ \\t]*${vor}(${IHR})?|(?:betreff|betr\\.|subject|re)\\s*:\\s*(${IHR})?)(${esc(n)}(?:en|e|n|s)?)(?![\\p{L}\\p{N}])`,
+    'gimu',
+  );
   for (let m = re.exec(kopf); m; m = re.exec(kopf)) {
     const i = m.index + m[1].length;
-    if (i < TYP_FUND_ZEICHEN || m[1].includes(':') || wieUeberschrift(kopf, i)) return { i, wort: m[2] };
+    // „Ihre Jahresabrechnung Erdgas“ (#2012): mit „Ihr“ davor nur eine Dokumentart und nur als kurze Zeile, nicht als Satz
+    // („Ihr Vertrag endet am …“). Der Name des Typs allein zählt so nie: „Ihr Vertrag WV-1043“ steht auf jeder Rechnung.
+    if ((m[2] || m[3]) && (!ihr || !kurzeZeile(kopf, i))) {
+      re.lastIndex = m.index + 1;
+      continue;
+    }
+    if ((i < TYP_FUND_ZEICHEN && !streng) || m[1].includes(':') || wieUeberschrift(kopf, i)) return { i, wort: m[4] };
     re.lastIndex = m.index + 1;
   }
   return null;
+}
+
+/** „Ihr“, „Ihre“, „Unsere“ … vor einer Dokumentart als Überschrift (#2012): „Ihre Jahresabrechnung Erdgas“, „Ihr Versicherungsbeitrag 2026“. */
+const IHR = '(?:ihre?[nmrs]?|unsere?[nmrs]?|your|our)\\s+';
+/** So viele Wörter hat eine Überschrift mit „Ihre“ davor höchstens. */
+const IHR_WOERTER = 6;
+/** Mit einem dieser Hilfsverben ist die Zeile ein Satz, keine Überschrift („Ihr Freistellungsauftrag wurde angepasst“). */
+const HILFSVERB =
+  /\s(?:wurde|wurden|wird|werden|ist|sind|war|waren|hat|haben|hatte|kann|können|muss|müssen|has|have|was|were|is|are)(?:\s|$)/iu;
+
+/**
+ * Ist die Zeile ab `i` (bzw. die Spalte, durch mindestens drei Leerzeichen getrennt) kurz wie eine Überschrift (#2012)?
+ * Höchstens `IHR_WOERTER` Wörter ab dem Zeilenanfang, kein Satzzeichen am Ende und kein Hilfsverb – „Ihre
+ * Jahresabrechnung Erdgas“ ja, „Ihr Vertrag verlängert sich um ein Jahr.“ und „Ihr Auftrag wurde angepasst“ nicht.
+ */
+function kurzeZeile(kopf: string, i: number): boolean {
+  const anfang = kopf.lastIndexOf('\n', i - 1) + 1;
+  const ende = kopf.indexOf('\n', i);
+  const zeile = kopf
+    .slice(anfang, ende < 0 ? kopf.length : ende)
+    .split(/ {3,}|\t/)[0]
+    .trim();
+  return zeile.split(/\s+/).length <= IHR_WOERTER && !/[.,;!?]$/u.test(zeile) && !HILFSVERB.test(zeile);
 }
 
 /**

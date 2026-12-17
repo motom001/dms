@@ -7,6 +7,7 @@ import {
   absenderSicherheit,
   AUSWAHL_KURZ_MAX,
   AUSWAHL_SICHERHEIT,
+  dokumentarten,
   erkennbarImText,
   erkennbarSicherheit,
   kurzText,
@@ -58,6 +59,43 @@ export function namenVon(zt: Mappentyp, gruppen: readonly string[][]): Array<Pic
   const klein = new Set(eigene.map((x) => x.toLocaleLowerCase('de-DE')));
   const dazu = gruppen.filter((g) => g.some((w) => klein.has(w.trim().toLocaleLowerCase('de-DE')))).flat();
   return [...new Set([...eigene, ...dazu.map((x) => x.trim())])].map((name) => ({ id: zt.id, name }));
+}
+
+/**
+ * Dokumentarten als Überschrift (#2012): Steht eine der Arten vom Anfang von „Woran man ihn erkennt“ als Überschrift im
+ * Dokument (nicht als Feldname wie „Vertragsnummer:“), zählt sie für den Kern wie der Name des Typs – „Lohnsteuer-
+ * bescheinigung“ spricht für den Steuernachweis, nicht für die Bescheinigung. Eine Art, die Name eines anderen Kandidaten
+ * ist („Zulassungsbescheinigung“ beim Fahrzeug), gehört diesem. Strenger als beim Namen: auch oben im Brief nie als
+ * Fortsetzung eines Satzes („… den Kaufbeleg und die⏎Wartungsnachweise.“). Je Typ die Arten, die so im Dokument stehen.
+ */
+export function artenAlsNamen(
+  text: string,
+  ziele: readonly Mappentyp[],
+): Map<string, Array<Pick<Mappentyp, 'id' | 'name'> & { dokumentart: true }>> {
+  const fremd = new Map<string, string>();
+  for (const zt of ziele)
+    for (const n of [
+      zt.name,
+      zt.mehrzahl ?? '',
+      ...Object.values(zt.beschriftungen ?? {}).flatMap((b) => [b?.name ?? '', b?.mehrzahl ?? '']),
+    ])
+      if (n.trim()) fremd.set(n.trim().toLocaleLowerCase('de-DE'), zt.id);
+  const erg = new Map<string, Array<Pick<Mappentyp, 'id' | 'name'> & { dokumentart: true }>>();
+  for (const zt of ziele) {
+    const arten = [zt.erkennbarAn, ...Object.values(zt.beschriftungen ?? {}).map((b) => b?.erkennbarAn)].flatMap(dokumentarten);
+    const da = [...new Set(arten)].filter((art) => {
+      const anderer = fremd.get(art.toLocaleLowerCase('de-DE'));
+      if (anderer && anderer !== zt.id) return false;
+      const f = typAusText(text, [{ id: zt.id, name: art, dokumentart: true }], { streng: true });
+      return !!f && !/^[ \t]*:/u.test(f.fundstelle.slice(f.wort.length));
+    });
+    if (da.length)
+      erg.set(
+        zt.id,
+        da.map((name) => ({ id: zt.id, name, dokumentart: true as const })),
+      );
+  }
+  return erg;
 }
 
 /**
