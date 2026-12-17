@@ -1699,5 +1699,10 @@
   "paketwenn.geaendert": "The package “{paket}” changed the If card “{karte}” (with or without a folder). Please choose the card again.",
   "paketwenn.typ": "If card “{karte}”: the package does not declare this folder type for it.",
   "pakete.wenn-karten": "Triggers its own If cards for automations (only the package itself, at most 30 per minute):",
-  "pakete.wenn-karte-mappe": "{name} – with a folder: {typen}"
+  "pakete.wenn-karte-mappe": "{name} – with a folder: {typen}",
+  "abgleich.nur-auswahl": "Matching with the document only works on a single-value choice field",
+  "abgleich.drei-optionen": "Matching with the document needs three choice values: found, not found, not checked",
+  "abgleich.verweis-fehlt": "Matching with the document: the reference field “{verweis}” with exactly one target folder type is missing",
+  "abgleich.feld-fehlt": "Matching with the document: the target folder type has no text or number field “{feld}”",
+  "typvergleich.abgleich": "Matching with the document"
 }

@@ -223,6 +223,16 @@ Afterwards, the task **Assigned automatically to "…" – please check** appear
 
 Why it was assigned ("Sender … clearly recognised (customer number 100-4711), only matching folder …") is shown in the box **Recognised** and in the [history](zusammenarbeit.md#historie) of the post and the folder. Post whose recipient may not read the target folder and post to folder types in archive mode are never assigned automatically.
 
+### Assigning several posts at once { #mehrere-zuordnen }
+
+When several letters of the same kind belong together, such as seven old bank statements for one account, you don't have to take each one over separately. Tick them in **New post** and choose **Assign …** in the bar above the list:
+
+1. Choose the **folder type**, e.g. *Bank statement*. Ablago offers the types in which you may create folders from post.
+2. Where the type refers to other folders, choose the **folder they all belong to**, e.g. the account. You can leave it empty: then Ablago reads it from each document.
+3. **Assign:** For each post, Ablago creates a new folder, fills the other fields from its documents as in [Taking values from the document](#werte-ubernehmen) (date, numbers, amounts, otherwise the post's subject and date) and dissolves the post into it.
+
+Ablago goes through the posts one after the other, with the same checks as by hand. Whatever did not work is listed below the list with a reason and stays in *New post*, for example while text recognition is still reading the documents or a required field is missing. At most 100 posts at once.
+
 ### One letter for several folders {#kopie-in-der-post-behalten}
 
 Ablago files every document only once. If a letter belongs to **several** folders, e.g. to the invoice and the contract, put it into one and link to the other from there – the invoice has its field *Contract* for that. If a post holds separate matters (two letters in one scan), split them first with [Splitting a post from a document](#post-ab-hier-teilen) or **Split off from here**. Keeping a copy in the post is not possible on this page; only via the [interface](https://help.ablago.app/admin/aktuell/en/api/) can you assign without turning the post into the folder.

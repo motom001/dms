@@ -1699,5 +1699,10 @@
   "paketwenn.geaendert": "Das Paket „{paket}“ hat die Wenn-Karte „{karte}“ geändert (mit oder ohne Mappe). Bitte die Karte neu wählen.",
   "paketwenn.typ": "Wenn-Karte „{karte}“: Diesen Mappentyp meldet das Paket dafür nicht an.",
   "pakete.wenn-karten": "Löst eigene Wenn-Karten für Automatisierungen aus (nur das Paket selbst, höchstens 30 je Minute):",
-  "pakete.wenn-karte-mappe": "{name} – mit einer Mappe: {typen}"
+  "pakete.wenn-karte-mappe": "{name} – mit einer Mappe: {typen}",
+  "abgleich.nur-auswahl": "Abgleich mit dem Dokument nur an einem Auswahlfeld mit einem Wert",
+  "abgleich.drei-optionen": "Abgleich mit dem Dokument braucht drei Auswahlwerte: gefunden, nicht gefunden, nicht geprüft",
+  "abgleich.verweis-fehlt": "Abgleich mit dem Dokument: Das Verweisfeld „{verweis}“ mit genau einem Ziel-Mappentyp fehlt",
+  "abgleich.feld-fehlt": "Abgleich mit dem Dokument: Der Ziel-Mappentyp hat kein Text- oder Zahlenfeld „{feld}“",
+  "typvergleich.abgleich": "Abgleich mit dem Dokument"
 }

@@ -50,6 +50,9 @@ export function useListe(p: ListeProps) {
   // Exportieren (#1285): alle Treffer über „⋯“ im Kopf oder die Auswahl über die Auswahlleiste.
   const [exportOffen, setExportOffen] = useState<false | 'alle' | 'auswahl'>(false);
   const [emailOffen, setEmailOffen] = useState(false);
+  // Mehrere Post auf einmal zuordnen (#1650): nur in „Neue Post“.
+  const [postOffen, setPostOffen] = useState(false);
+  const neuePost = !!d.zaehler.neuePost && p.sicht === d.zaehler.neuePost;
   async function alleWaehlen() {
     try {
       const r = await mappenApi.auswahl(p.sicht, suche, volltext, inNotizen, p.link);
@@ -64,7 +67,7 @@ export function useListe(p: ListeProps) {
     ...{ p, d, favoritenBenachrichtigung, anhang, suche, ...sort, volltext, inNotizen, s, mess, einTyp, spalten, tabelle, ende },
     ...{ zahl, neue },
     ...{ ...gesehen, w, wahl: p.auswahl ? w : undefined, ergebnis, setErgebnis, exportOffen, setExportOffen, emailOffen },
-    ...{ setEmailOffen, alleWaehlen, ...loesch, korb },
+    ...{ setEmailOffen, alleWaehlen, ...loesch, korb, postOffen, setPostOffen, neuePost },
   };
 }
 

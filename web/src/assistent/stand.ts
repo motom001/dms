@@ -13,6 +13,7 @@ import {
   type PlanDarf,
 } from '../../../shared/src/einrichtungsplan';
 import type { AblaufErgebnis } from '../../../shared/src/pakete';
+import { DARF_VORGABE } from '../../../shared/src/darf';
 import { BEISPIEL_NOETIG } from '../../../shared/src/beispielablage';
 import type { NotfallkontaktEingabe } from '../../../shared/src/notfallkontakte';
 import type { PaketWahl } from '../werkbank/PaketAblauf';
@@ -116,6 +117,11 @@ export interface Sammlung {
   werkbank?: Vorlage;
   /** Was Ablago darf (#1562): Schritt „Was darf Ablago?“ (#1566) bzw. Konfigurationsdatei, mit Höchstwerten vom Anbieter. */
   darf?: PlanDarf;
+  /**
+   * „Was darf Ablago?“ (#1997): „Anpassen“ gewählt – dann zeigt der Schritt „Pakete“ Rechte und Automatisierungen wie
+   * bisher einzeln. Fehlt bei Ständen von vorher und bei einer Konfigurationsdatei: dann zählt, ob `darf` von der Vorgabe abweicht.
+   */
+  darfAnpassen?: boolean;
   /** Schritte, die schon einmal mit „Weiter“ verlassen wurden. */
   besucht: Ansicht[];
   ansicht: Ansicht;
@@ -231,6 +237,15 @@ export const setzeSammlung = (f: (s: Sammlung) => Sammlung) => setzeStand((x) =>
 export const paketeFuerBeispiele = (s: Sammlung) => BEISPIEL_NOETIG.every((id) => s.pakete?.pakete.some((p) => p.id === id));
 export const mitBeispielablage = (s: Sammlung) => !!s.optional.beispielablage && paketeFuerBeispiele(s);
 export const holeStand = () => zustand;
+
+/**
+ * Alles einzeln zeigen (#1997)? Wer unter „Was darf Ablago?“ „Anpassen“ wählt oder die Werkbank auf „Alles“ stellt, sieht
+ * im Schritt „Pakete“ Rechte und Automatisierungen wie bisher als eigene Schritte. Sonst gilt die Zustimmung mit der
+ * gewählten Grenze, und beides steht kurz zum Aufklappen da.
+ */
+export const ausfuehrlich = (s: Pick<Sammlung, 'darf' | 'darfAnpassen' | 'werkbank'>): boolean =>
+  s.werkbank === 'alles' ||
+  (s.darfAnpassen ?? (!!s.darf && (s.darf.pakete !== DARF_VORGABE.pakete || s.darf.selbst !== DARF_VORGABE.selbst)));
 
 /** Alles vergessen (nach „Einrichtung abschließen“ oder „Neu einrichten“ abgewählt). */
 export function vergiss() {

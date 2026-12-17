@@ -18,6 +18,7 @@
  * fällt mit Hinweis weg. Es wird nichts gespeichert und nichts geschrieben: Das Ergebnis ist ein Vorschlag.
  * Netzaufrufe der Pakete protokolliert der Paket-Läufer (#807).
  */
+import { leise } from '../protokoll/protokoll';
 import { merkmalsfelder, typAusText } from '../../../shared/src/erkennung';
 import {
   aehnlichkeitJeTyp,
@@ -97,7 +98,11 @@ export class Klassifizierung {
   constructor(
     private d: ErkennungDienst,
     /** Nur Standard-Weg, Abgleich und Schwelle (#1278, Schritt 5b: statt der ganzen Klasse `Erkennung`). */
-    private erkennung: Pick<ErkennungPositionen, 'standard' | 'abgleich' | 'schwelle'> & { codes?: Pick<DokumentCodes, 'gemerkte'> },
+    private erkennung: Pick<ErkennungPositionen, 'standard' | 'abgleich' | 'schwelle'> & {
+      codes?: Pick<DokumentCodes, 'gemerkte'>;
+      /** Text ohne Kopf für die Vektoren (#1712). */
+      textOhneKopf?: (text: string) => Promise<string>;
+    },
     private repo: () => Repo,
     /** Aus Korrekturen gelernt (#1681). */
     private gelerntes?: Pick<Gelerntes, 'typBelege'>,
@@ -391,8 +396,9 @@ export class Klassifizierung {
     { text, z, ohne }: { text: string; z?: Zugriff; ohne?: { id: string; typId: string } },
   ): Promise<Map<string, Naehe>> {
     const ids = new Set(kandidaten.map((x) => x.id));
+    const ohneKopf = await this.erkennung.textOhneKopf?.(text).catch((x: unknown) => (leise('Text ohne Kopf', 'ablage')(x), undefined));
     const [liste, anzahl] = await Promise.all([
-      this.d.suche.aehnlicheTypen(z, paket, text, ids, AEHNLICHE_MAX, AEHNLICH_MS, ohne?.id).catch(() => null),
+      this.d.suche.aehnlicheTypen(z, paket, text, ids, AEHNLICHE_MAX, AEHNLICH_MS, ohne?.id, ohneKopf).catch(() => null),
       this.d.suche.typAnzahlen(paket, ids).catch(() => ({}) as Record<string, number>),
     ]);
     eingang.aehnliche = liste ?? [];
