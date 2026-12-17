@@ -54,6 +54,7 @@ Ablago's code, interface and manuals use the same German words. This list gives,
 | Hinweis von Paketen | `PaketHinweis`, `dms:hinweise` | Note from a package |
 | Historie | `Historieneintrag` | History |
 | Ist Teil einer anderen Mappe | `Mappentyp.teilVon`, `gehoertZu`, `shared/src/teile.ts` | Is part of another folder |
+| Kachel | `Kachel` | Tile |
 | Kann aus Post angelegt werden | `Mappentyp.ausPost` | Can be created from post |
 | Kennung | `key`, `schluessel` | Identifier |
 | Leerseite | `Dokument.leerseiten`, `dms:leerseiten` | Blank page |
@@ -84,6 +85,7 @@ Ablago's code, interface and manuals use the same German words. This list gives,
 | Selbsttest | `Selbsttest` | Self-test |
 | Sonst | `sonst` | Otherwise |
 | Standardkonto | `erkennung.standard`, `shared/src/erkennung/standard.ts` | Default account |
+| Startseite anpassen | `startseite_kacheln`, `StartKachel` | Customise home page |
 | Stichtag | `stichtag` | Reference date |
 | Stufe | `STUFEN`, `Vorlage` | Level |
 | Suchfeld oben | `KopfSuche`, `SucheOben` | Search box at the top |
