@@ -5,7 +5,7 @@ import { ARCHIV_MAX, SAMMEL_MAX, type InstallierenEingabe, type UmbauEingabe } f
 import type { AblaufEingabe, AblaufInstallation } from '../../../shared/src/pakete';
 import { eigeneVersion } from '../system/system';
 import { KOERPER_SPIELRAUM, PROBE_KOERPER_MAX } from '../grundlagen/grenzen';
-import { ich, ok } from '../http/routen-hilfen';
+import { ich, ohneVertretung, ok } from '../http/routen-hilfen';
 import { extern } from '../system/externmessung';
 import { nachweis } from '../protokoll/nachweisjournal';
 import { hatGesamt } from '../../../shared/src/verwaltungsrecht';
@@ -394,20 +394,29 @@ function jeBenutzerRouten(k: RoutenKontext): Route[] {
       methode: 'PUT',
       pfad: '/api/konto/pakete/:id',
       zugang: 'angemeldet',
-      handler: async (a) => ok(await jb().speichere(await benutzerVon(a), a.params.id, a.body)),
+      handler: async (a) => {
+        ohneVertretung(a);
+        return ok(await jb().speichere(await benutzerVon(a), a.params.id, a.body));
+      },
     },
     // Trennen: Werte und Zugangsdaten weg.
     {
       methode: 'DELETE',
       pfad: '/api/konto/pakete/:id',
       zugang: 'angemeldet',
-      handler: async (a) => ok(await jb().trenne(await benutzerVon(a), a.params.id)),
+      handler: async (a) => {
+        ohneVertretung(a);
+        return ok(await jb().trenne(await benutzerVon(a), a.params.id));
+      },
     },
     {
       methode: 'POST',
       pfad: '/api/konto/pakete/:id/aktionen/:aktion',
       zugang: 'angemeldet',
-      handler: async (a) => ok(await jb().aktion(await benutzerVon(a), a.params.id, a.params.aktion)),
+      handler: async (a) => {
+        ohneVertretung(a);
+        return ok(await jb().aktion(await benutzerVon(a), a.params.id, a.params.aktion));
+      },
     },
     {
       methode: 'GET',

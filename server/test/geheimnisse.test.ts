@@ -251,6 +251,10 @@ describe(
           liste: [{ id: 'e1', pw: dienst.verschluesselePaketGeheimnis('listen-geheim') }],
         },
       });
+      // Einstellungen je Benutzer (#2163): Zugangsdaten einer Person für ein Paket.
+      await einst.schreibe('paketbenutzer:kalender', {
+        [anna.id]: { werte: { kennwort: dienst.verschluesselePaketGeheimnis('kalender-geheim') }, geaendert: new Date().toISOString() },
+      });
       // Aufruf von außen (#679): Geheimnis für die Signatur in eigener Tabelle.
       const { pgAutomatisierungRepo } = await import('../src/automatisierung');
       const { pgAufrufRepo } = await import('../src/automatisierung/index');
@@ -306,6 +310,7 @@ describe(
         zweifaktor: 1,
         dokpasswort: 1,
         paket: 2,
+        paket_benutzer: 1,
         aufruf: 1,
         aussen: 1,
       });
@@ -350,6 +355,8 @@ describe(
       const paket = (await paketEinstellungen(dienst.kern, 'konten'))!.werte as { token: string; liste: Array<{ pw: string }> };
       assert.equal(e(paket.token), 'paket-geheim');
       assert.equal(e(paket.liste[0].pw), 'listen-geheim');
+      const kalender = (await einst.lies('paketbenutzer:kalender')) as Record<string, { werte: { kennwort: string } }>;
+      assert.equal(e(kalender[anna.id].werte.kennwort), 'kalender-geheim');
       await dienst.papierkorbVerwaltung.stelleWiederHer(m2.id, { id: 'x', rolle: 'admin' }, true);
       assert.equal((await dienst.passwortfelder.zeigePasswort(m2.id, 'pw')).wert, 'weg-geheim');
     });
