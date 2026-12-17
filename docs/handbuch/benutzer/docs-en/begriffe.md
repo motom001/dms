@@ -468,6 +468,10 @@ See also: [Self-test](#selbsttest).
 Short sentence in the basics of a folder type (at most 300 characters), e.g. "Contains invoice number, amount and payment deadline". Helps recognition assign a document to the right folder type. The description is for people, this sentence for recognition.  
 See also: [Can be created from post](#kann-aus-post-angelegt-werden).
 
+<a id="wenn-karte-eines-pakets"></a>**If card of a package** (*Wenn-Karte eines Pakets*) · ~ with explanation · administration  
+If card that a package with code declares in its manifest (e.g. "New invoice recognised") and only triggers itself through its service account. In the editor it is listed under "Package: name"; values sent along are available as placeholders, only as declared. With declared folder types, each trigger names a folder the package may read. If the package no longer offers the card, automations on it are switched off.  
+See also: [Call from outside](#aufruf-von-auen), [Run package on schedule](#paket-nach-zeitplan-ausfuhren), [Service account](#dienstkonto).
+
 <a id="von-ablago-mitgeliefert"></a>**Included with Ablago** (*Von Ablago mitgeliefert*) · ~ with explanation · administration  
 Section under Workbench → Packages for what Ablago itself does with documents – text from PDF and text recognition, archive version (PDF/A), convert, edit PDF, letter layout, read e-invoice. Each is shown like a package, with a switch on/off and its settings; it cannot be removed. If a package can do a task too, you choose under "Who does this?" who does it.  
 See also: [Package](#paket).

@@ -19,6 +19,7 @@ import {
   bereinigeAutomatisierung,
   werkbankBereiche,
   istAufruf,
+  istPaketWenn,
   aussenKarten,
   type Automatisierung,
 } from '../../../../shared/src/automatisierung';
@@ -127,7 +128,9 @@ export function gleicherStand(a: unknown, b: unknown): boolean {
 export function mitWerkbankKarte(paket: string, x: PaketAutomatisierung): boolean {
   const d = bereinigeAutomatisierung({ wenn: x.wenn, dann: x.dann, sonst: (x as { sonst?: unknown }).sonst });
   // Karten nach außen (#671): Ausleiten bleibt eine bewusste Entscheidung der Verwaltung – nie aus einem Paket.
-  const ja = werkbankBereiche(d).length > 0 || istAufruf(d.wenn) || aussenKarten(d).length > 0;
+  // Wenn-Karten von Paketen (#1318) nur aus dem eigenen Paket – fremde Ereignisse knüpft die Verwaltung selbst.
+  const fremd = istPaketWenn(d.wenn) && d.wenn.paket !== paket;
+  const ja = werkbankBereiche(d).length > 0 || istAufruf(d.wenn) || aussenKarten(d).length > 0 || fremd;
   if (ja) log.warn('Mitgelieferte Automatisierung mit Werkbank-Karte übergangen', { paket, automatisierung: x.schluessel });
   return ja;
 }

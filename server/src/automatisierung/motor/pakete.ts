@@ -14,6 +14,7 @@ import {
   type AutomatisierungDaten,
 } from '../../../../shared/src/automatisierung';
 import { log, t } from './gemeinsam';
+import { istPaketWenn } from '../../../../shared/src/paketwenn';
 import type { InstalliertesPaket } from '../../../../shared/src/pakete';
 import { mitWerkbankKarte, paketAutomatisierungId, fassungsStand, uuidAus } from './hilfen';
 import { beschreibeAenderungen } from '../../../../shared/src/fassungsvergleich';
@@ -195,8 +196,31 @@ export abstract class AutomatisierungPakete extends AutomatisierungAussen {
       }
     }
     await this.nichtMehrMitgeliefert(p, vorhanden, ids);
+    await this.wennKartenWeg(p.id);
     if (neu) log.info('Automatisierungen aus Paket angelegt (aus)', { paket: p.id, anzahl: neu });
     return neu;
+  }
+
+  /**
+   * Wenn-Karten des Pakets (#1318): Ist das Paket entfernt oder bietet es eine Karte nicht mehr an, werden die
+   * Automatisierungen daran ausgeschaltet und angehalten – mit Hinweis, der sagt, warum. Sie bleiben zum Bearbeiten.
+   */
+  async wennKartenWeg(paketId: string): Promise<number> {
+    const p = (await this.d.dienst.kern.repo.listePakete()).find((x) => x.id === paketId);
+    let n = 0;
+    for (const a of await this.d.repo.liste()) {
+      const w = a.wenn;
+      if (!istPaketWenn(w) || w.paket !== paketId || a.angehalten) continue;
+      const karte = p?.laeufer?.wennKarten?.find((x) => x.schluessel === w.karte);
+      if (karte && !!karte.mappentypen?.length === w.mappe) continue;
+      const text = !p
+        ? t('automatisierung.paketwenn.entfernt', { paket: paketId })
+        : t('automatisierung.paketwenn.karte-weg', { paket: p.name, karte: w.karte });
+      await this.d.repo.setze(a.id, { aktiv: false, angehalten: { grund: 'fehlerhaft', text, zeit: this.iso() } });
+      log.warn('Automatisierung ausgeschaltet: Wenn-Karte des Pakets fehlt', { id: a.id, paket: paketId, karte: w.karte });
+      n++;
+    }
+    return n;
   }
 
   /**
