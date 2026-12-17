@@ -2,21 +2,23 @@
  * Stammdatenabgleich (#1555) bei „Aus Dokument ausfüllen“: die verknüpften Mappen der Mappe (vorgeschlagen oder schon
  * eingetragen) gegen die Angaben des Dokuments. Nur lesbare Mappen, nie eigene (Haushalt, eigene Organisation), nie „an“.
  */
-import { type Abweichung, type Angaben, kennungKompakt, stammdatenAbweichungen, type Vorschlaege } from '../../../shared/src/erkennung';
+import {
+  type Abweichung,
+  type Angaben,
+  kennungKompakt,
+  stammdatenAbweichungen,
+  type Stammdatenhinweis,
+  type Vorschlaege,
+} from '../../../shared/src/erkennung';
 import type { Mappe, Mappentyp } from '../../../shared/src/model';
 import type { Zugriff } from '../kern';
 import type { ZugriffDienst } from '../zugriff';
 import type { Repo } from '../repo';
-import type { EigeneLage } from './erkennung-hilfen';
 
-/** Je verknüpfte Mappe mit abweichenden Angaben: wo sie verknüpft ist und was abweicht. */
-export interface Stammdatenhinweis {
-  mappeId: string;
-  typId: string;
-  titel: string;
-  /** Verweisfeld der Mappe, über das sie verknüpft ist. */
-  feld: string;
-  abweichungen: Abweichung[];
+/** Eigene Mappen und Angaben des Haushalts (`EigeneLage` der Erkennung): zählen nie. */
+interface Eigen {
+  ids: ReadonlySet<string>;
+  angaben: ReadonlyArray<{ ibans: string[]; ustids: string[] }>;
 }
 
 /** Höchstens so viele verknüpfte Mappen prüft der Abgleich (Verweisfelder mit mehreren Mappen eingeschlossen). */
@@ -25,7 +27,7 @@ const MAX_VERKNUEPFT = 10;
 export async function stammdatenHinweise(
   d: { repo: Pick<Repo, 'holeMappe' | 'holeTyp'>; rechte: Pick<ZugriffDienst, 'lesbare'> },
   typ: Mappentyp,
-  x: { vorschlaege: Vorschlaege; mappe?: Mappe; angaben: Angaben; eigen: EigeneLage; giroIban?: string; z?: Zugriff },
+  x: { vorschlaege: Vorschlaege; mappe?: Mappe; angaben: Angaben; eigen: Eigen; giroIban?: string; z?: Zugriff },
 ): Promise<Stammdatenhinweis[]> {
   const kandidaten = verknuepfte(typ, x);
   if (!kandidaten.length) return [];
@@ -52,10 +54,7 @@ export async function stammdatenHinweise(
 }
 
 /** Verknüpfte Mappen: vorgeschlagen oder schon eingetragen, je Mappe einmal – ohne „an“ und ohne eigene. */
-function verknuepfte(
-  typ: Mappentyp,
-  x: { vorschlaege: Vorschlaege; mappe?: Mappe; eigen: EigeneLage },
-): Array<{ id: string; feld: string }> {
+function verknuepfte(typ: Mappentyp, x: { vorschlaege: Vorschlaege; mappe?: Mappe; eigen: Eigen }): Array<{ id: string; feld: string }> {
   const aus: Array<{ id: string; feld: string }> = [];
   for (const f of typ.felder.filter((y) => y.typ === 'referenz' && y.key !== 'an'))
     for (const id of [x.vorschlaege[f.key]?.wert ?? x.mappe?.werte[f.key]].flat())

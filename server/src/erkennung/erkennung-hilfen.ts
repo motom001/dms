@@ -151,7 +151,7 @@ export interface TypVorschlaege {
    * Stammdatenabgleich (#1555): verknüpfte Mappen (etwa der Absender), deren IBAN, USt-IdNr., Anschrift oder Nummer im
    * Dokument anders steht. Nur ein Hinweis – geändert wird nichts. Nur lesbare Mappen.
    */
-  stammdaten?: import('./stammdaten').Stammdatenhinweis[];
+  stammdaten?: import('../../../shared/src/erkennung').Stammdatenhinweis[];
 }
 export const TEXT_MAX = 200_000;
 

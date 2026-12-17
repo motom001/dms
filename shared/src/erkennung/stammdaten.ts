@@ -29,6 +29,16 @@ export interface Abweichung {
   werte: Record<string, string>;
 }
 
+/** Je verknüpfte Mappe mit abweichenden Angaben: wo sie verknüpft ist und was abweicht (Antwort „Aus Dokument ausfüllen“). */
+export interface Stammdatenhinweis {
+  mappeId: string;
+  typId: string;
+  titel: string;
+  /** Verweisfeld der Mappe, über das sie verknüpft ist. */
+  feld: string;
+  abweichungen: Abweichung[];
+}
+
 /** Was nicht zählt: Angaben des eigenen Haushalts (eigene IBANs, USt-IdNr.). */
 export interface Abgleichsrahmen {
   eigeneIbans?: ReadonlySet<string>;

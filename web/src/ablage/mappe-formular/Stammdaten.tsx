@@ -4,7 +4,7 @@
  * abweichende IBAN ist hervorgehoben (Zahlungsbetrug) und lässt sich nur nach einer Rückfrage wegklicken.
  */
 import { useState } from 'react';
-import type { Abweichung } from '../../../../shared/src/erkennung/stammdaten';
+import type { Abweichung } from '../../../../shared/src/erkennung';
 import { typName } from '../../../../shared/src/beschriftung';
 import { mappenApi } from '../../api/mappen';
 import type { TypVorschlaege } from '../../api/werkbank';
