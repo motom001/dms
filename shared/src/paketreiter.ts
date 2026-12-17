@@ -283,4 +283,10 @@ export interface ProbeAntwort extends ProbeErgebnis {
   speicherMB: number;
   /** Erzeugte Dateien zum Ansehen oder Herunterladen (Base64) – nie in der Ablage. */
   dateien: Array<{ name: string; typ: string; daten: string }>;
+  /** Vorhandenes Dokument (#1313): Das Paket bekam die Fassung mit Pflicht-Stempel. */
+  gestempelt?: boolean;
+  /** Vorhandenes Dokument (#1313): so viele erzeugte Dateien, die die Person nicht mitnehmen darf (Recht E fehlt). */
+  dateienZurueckgehalten?: number;
 }
+/** `was` eines Verlaufseintrags „ausprobiert“ mit einem vorhandenen Dokument (#1313) – ohne Titel und Inhalt. */
+export const PROBE_VORHANDEN = 'vorhandenes-dokument';

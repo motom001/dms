@@ -5,12 +5,36 @@ import { ARCHIV_MAX, SAMMEL_MAX, type InstallierenEingabe, type UmbauEingabe } f
 import type { AblaufEingabe, AblaufInstallation } from '../../../shared/src/pakete';
 import { eigeneVersion } from '../system/system';
 import { KOERPER_SPIELRAUM, PROBE_KOERPER_MAX } from '../grundlagen/grenzen';
-import { ok } from '../http/routen-hilfen';
+import { ich, ok } from '../http/routen-hilfen';
 import { extern } from '../system/externmessung';
 import { nachweis } from '../protokoll/nachweisjournal';
 import { hatGesamt } from '../../../shared/src/verwaltungsrecht';
 import type { RoutenKontext } from '../http/routen-kontext';
 import type { Anfrage, Route } from '../http/routen-typen';
+import type { ProbeQuelle } from './verwaltung/einstellungen';
+
+/**
+ * Ausprobieren mit einem vorhandenen Dokument (#1313): Rechte der Person, die ausprobiert – nie die des Pakets. Lesen
+ * (R) zum Wählen, Pflicht-Stempel wie beim Herunterladen; erzeugte Dateien nur mit Recht E, dann als Abruf.
+ */
+function probeQuelle(k: RoutenKontext, a: Anfrage): ProbeQuelle {
+  return {
+    dokument: async (id) => {
+      await k.darf(a, await k.dienst.rechtepruefung.mappeVon('dokument', id), 'R');
+      const r = await k.dienst.ausgang.dokumentFuerProbe(id, ich(a));
+      return { name: r.name, typ: r.mime, inhalt: r.inhalt, gestempelt: r.gestempelt };
+    },
+    mitnehmen: async (id) => {
+      try {
+        await k.mitnehmen(a, await k.dienst.rechtepruefung.mappeVon('dokument', id));
+      } catch {
+        return false;
+      }
+      await k.abgerufen(a, id, { fassung: 'original' }, {});
+      return true;
+    },
+  };
+}
 
 export function paketeRouten(k: RoutenKontext): Route[] {
   return [...katalogRouten(k), ...erstellenRouten(k), ...installierenRouten(k)];
@@ -341,7 +365,7 @@ export function paketeEinstellungenRouten(k: RoutenKontext): Route[] {
       zugang: 'admin',
       lesend: true,
       roh: PROBE_KOERPER_MAX,
-      handler: async (a) => ok(await pakete.ausprobieren(a.params.id, a.body, wer(a))),
+      handler: async (a) => ok(await pakete.ausprobieren(a.params.id, a.body, wer(a), probeQuelle(k, a))),
     },
     {
       methode: 'GET',
