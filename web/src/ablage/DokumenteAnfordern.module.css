@@ -1,0 +1,13 @@
+/* „Dokumente anfordern“ (#2004): Fenster über der Ablage wie „Über Ablago“. Werte nur aus web/src/tokens.css. */
+.dialog { width: min(560px, calc(100vw - 32px)); max-height: calc(100vh - 32px); padding: 0; border: 1px solid var(--linie-stark); border-radius: 10px; background: var(--flaeche); color: var(--tinte); box-shadow: 0 12px 40px var(--schatten-stark); }
+.dialog::backdrop { background: var(--schleier); }
+.inhalt { padding: 20px 22px 18px; display: flex; flex-direction: column; gap: 10px; }
+.inhalt h2, .inhalt h3, .inhalt p { margin: 0; }
+.form, .neu { display: flex; flex-direction: column; gap: 10px; }
+.form textarea { resize: vertical; }
+.zeile { display: flex; flex-wrap: wrap; gap: 10px; }
+.zeile > * { flex: 1 1 140px; min-width: 0; }
+.knoepfe { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.liste { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.eintrag { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 0; border-top: 1px solid var(--linie); }
+.eintragText { min-width: 0; overflow-wrap: anywhere; }

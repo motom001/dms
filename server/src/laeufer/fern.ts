@@ -73,6 +73,14 @@ export function bedieneLaeufer(v: Verbund, l: Paketlaeufer, d: Dienst): void {
   v.bediene('laeufer.aktion', ([paket, aktion, einstellungen]) =>
     l.aktion(String(paket), String(aktion), einstellungen as Record<string, unknown>),
   );
+  v.bediene('laeufer.benutzerAktion', ([paket, aktion, einstellungen, benutzer]) =>
+    l.benutzerAktion(
+      String(paket),
+      String(aktion),
+      einstellungen as Record<string, unknown>,
+      benutzer as Parameters<Paketlaeufer['benutzerAktion']>[3],
+    ),
+  );
   v.bediene('laeufer.codeGeaendert', () => l.codeGeaendert());
   v.bediene('laeufer.ereignis', ([paket, felder]) => l.ereignis(String(paket), 'paket.einstellungen_geaendert', felder as string[]));
   v.bediene('laeufer.vektorFuer', ([text, ms, art, ohneKopf]) =>
@@ -184,6 +192,14 @@ export class Fernlaeufer implements PaketLaeufer, LaeuferSicht {
   }
   aktion(paket: string, aktion: string, einstellungen: Record<string, unknown>) {
     return this.v.rufe<string>('laeufer.aktion', [paket, aktion, einstellungen]);
+  }
+  benutzerAktion(
+    paket: string,
+    aktion: string,
+    einstellungen: Record<string, unknown>,
+    benutzer: Parameters<Paketlaeufer['benutzerAktion']>[3],
+  ) {
+    return this.v.rufe<string>('laeufer.benutzerAktion', [paket, aktion, einstellungen, benutzer]);
   }
   ausprobieren(paket: string, eingang: Record<string, unknown>, probe: Probedatei) {
     return this.v.rufe<Awaited<ReturnType<Paketlaeufer['ausprobieren']>>>('laeufer.ausprobieren', [paket, eingang, probe], { ms: 180_000 });

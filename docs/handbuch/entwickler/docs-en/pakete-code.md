@@ -304,7 +304,43 @@ code:
 ```
 
 - The card runs like "Run package on schedule": only with the when card `zeitplan`, as event `zeitplan.ausgefuehrt` with `aufgabe` = key of the card and `werte` – only fields of the card, numbers as numbers, yes/no as `true`/`false`, text at most 500 characters. The package works with its confirmed permissions in the package runner; the card grants none in addition.
-- At most 20 cards with 10 fields each. When cards from packages do not exist (yet).
+- At most 20 cards with 10 fields each. Own **If** cards: see [below](#eigene-wenn-karten).
+
+### Own If cards (`code.wenn_karten`) { #eigene-wenn-karten }
+
+(#1318) A package with code can declare its own **If cards**, e.g. "New invoice recognised". Admins attach their own automations to them; in the editor they are listed under "Package: *name*". The package triggers them itself:
+
+```yaml
+code:
+  rechte:
+    lesen: [dms:post]
+  wenn_karten:
+    - schluessel: rechnung_erkannt        # a–z, 0–9, _
+      name: New invoice recognised
+      beschreibung: The package recognised an invoice in the mail.
+      mappentypen: [dms:post]             # optional: each trigger names a folder of this type
+      werte:
+        - { schluessel: betrag, name: Amount, typ: zahl }    # text, zahl or janein
+    - schluessel: konto_leer
+      name: Account almost empty
+      werte:
+        - { schluessel: konto, name: Account, typ: text }
+```
+
+```http
+POST /api/v1/pakete/wenn/rechnung_erkannt
+Authorization: Bearer <key of the service account>
+
+{ "mappe": "<id of the mail>", "werte": { "betrag": 42.5 } }
+```
+
+- **Only the package itself** triggers its cards – through its service account; a read key is enough. Other accounts get 403, a card that was not declared 404. The response is always just `202 { "angenommen": true }` – it does not say whether or which automations are attached.
+- **Values** only with the declared keys and types (number as number, yes/no as `true`/`false`, text at most 500 characters, without control characters), otherwise 400. In the automation they are placeholders (`{betrag}`) – never field keys, never code.
+- **Folder:** If the card names `mappentypen`, `mappe` is required – a folder of one of these types that the package may read (otherwise 404 or 400). The folder types must be listed in `rechte.lesen` (or `schreiben`); `*` is not allowed. Without `mappentypen` there is no folder: conditions only on characteristics of the Library, recipients only people and roles – as with Call from outside.
+- **Brake:** at most 30 triggers per package and minute, above that 429. Every trigger and every rejection is listed in the package's history – without values.
+- At most 10 cards with 10 values each. The names `heute`, `automatisierung`, `zeitpunkt`, `titel`, `mappentyp`, `datum`, `tage`, `benutzer` and `paket` are already placeholders and not allowed as values.
+- **Update and removal:** If the package no longer offers a card (or switches it between with and without a folder), the automations on it are **switched off and paused** – with a reason; they stay for editing. Supplied automations may only use the If cards of their own package.
+- The permissions preview at installation lists the If cards.
 
 ### Automations in the package { #automatisierungen-im-paket }
 
@@ -708,6 +744,7 @@ code:
 - `code.umwandeln` names the file types (at most 20), `dms:umwandeln` allows returning version and thumbnail, `datei.umwandeln` must be in `ereignisse`. If one of them is missing, Ablago and `pruefen.py` reject the package. PDF, JPEG and PNG aren't allowed in `code.umwandeln`.
 - The question at installation shows "Convert files that Ablago can't read itself – … (dms:umwandeln): TIFF, WebP, GIF, BMP".
 - **Responsible** per file type is one package – with several, the first by id. If an update adds a file type, the core reports the existing files of this type.
+- `neuAb` (since 0.355.0, optional): from this version of the package on, **existing** archive versions get better (for example in colour instead of grey), e.g. `neuAb: "1.3.0"`. If an update jumps over this version (older before, at least `neuAb` after), the update preview offers "Recreate existing archive versions" with the number, unchecked by default. If checked, the same job as *Workbench → Maintenance → Recreate archive versions* starts after the update, but only for archive versions made with an older version (or without a known version); the reason in the history names the update. Older Ablago versions do not know `neuAb` and reject the package – if you use it, state `dms: ">=0.355.0"`.
 
 ### Process { #umwandeln-ablauf }
 

@@ -1,4 +1,5 @@
 /** Paketverwaltung (#1278 aus pakete.ts): Code eines Pakets lesen und prüfen (dms.code.json). */
+import { benutzereinstellungenImCode } from '../benutzereinstellungen';
 import {
   type PaketCode,
   CODE_MAX,
@@ -16,6 +17,7 @@ import {
   type Schnittstelle,
 } from './schnittstellen';
 import { t } from '../texte';
+import { VERSION } from './katalog';
 import { TYPVERWEIS_ODER_ALLE } from '../kennungen';
 import { MIME, kernTyp, dateitypName, UMWANDELN_TYPEN_MAX } from '../dateiumwandlung';
 import { VOLLTEXT_TYPEN_MAX } from '../paketvolltext';
@@ -24,6 +26,7 @@ import type { PaketKarte } from '../automatisierung';
 
 import { istPaketdatenBereich, PAKETDATEN_BEREICHE, NACHWEIS_BEREICHE } from '../paketdaten';
 import { liesAngebote } from '../angebote';
+import { liesWennKarten, wennKartenTeil } from '../paketwenn';
 
 /** Liest eine Liste von Texten; sonst ein Fehler mit der Stelle und eine leere Liste. Doppelte fallen weg. */
 type ListenLeser = (v: unknown, wo: string) => string[];
@@ -76,11 +79,15 @@ export function liesCode(c: unknown, dateien: Array<{ name: string; groesse: num
   const karten = liesKarten(x.karten, ereignisse, fehler);
   // Angebote beim Ausfüllen (#1724): Paket holt zu einem Code auf dem Dokument Daten – erst nach Klick.
   const angebote = liesAngebote(x.angebote, fehler);
+  // Einstellungen je Benutzer (#2163): in Mein Konto → Schnittstellen.
+  const benutzereinstellungen = benutzereinstellungenImCode(x.benutzereinstellungen, fehler);
   // Einrichtung und Nachweise lesen (#1054): bekannte Bereiche, Nachweise nur, wo es welche gibt, nie mit Netz.
   const paketdaten = paketdatenRechte(r, liste, fehler, netz.length > 0 || adressen.length > 0);
   // Schreiben setzt Lesen voraus.
   const lesenAlle = [...new Set([...rechte.lesen, ...rechte.schreiben])];
   pruefeMappentypenLesbar(mappentypen, lesenAlle, fehler);
+  // Eigene Wenn-Karten (#1318): Mappentypen nur, die das Paket lesen darf.
+  const wennKarten = liesWennKarten(x.wenn_karten, lesenAlle, fehler);
   const { schnittstellen, schreiben, dokumente } = rechte;
   return {
     code: fehler.length
@@ -102,7 +109,9 @@ export function liesCode(c: unknown, dateien: Array<{ name: string; groesse: num
           ...(archivfassung && schnittstellen.includes('dms:archivfassung') ? { archivfassung } : {}),
           ...(mappentypen.length ? { mappentypen } : {}),
           ...(karten.length ? { karten } : {}),
+          ...wennKartenTeil(wennKarten),
           ...angebote,
+          ...benutzereinstellungen,
         },
     fehler,
   };
@@ -246,9 +255,12 @@ function archivAus(
   if (!typen.length) fehler.push(t('gemeinsam.pakete.code-archivfassung-typen-mindestens'));
   if (typen.length > ARCHIV_TYPEN_MAX) fehler.push(t('gemeinsam.pakete.code-archivfassung-typen-hoechstens', { ARCHIV_TYPEN_MAX }));
   for (const k of Object.keys(a))
-    if (k !== 'typen' && k !== 'auswahl') fehler.push(t('gemeinsam.pakete.code-archivfassung-gibt-es', { k }));
+    if (k !== 'typen' && k !== 'auswahl' && k !== 'neuAb') fehler.push(t('gemeinsam.pakete.code-archivfassung-gibt-es', { k }));
   const auswahl = a.auswahl !== undefined ? liesArchivAuswahl(a.auswahl, x, fehler) : {};
-  return { typen: [...new Set(typen)], ...(Object.keys(auswahl).length ? { auswahl } : {}) };
+  // Ab welcher Version das Paket vorhandene Archivfassungen verbessert (#1864): die Update-Vorschau bietet dann an, sie neu zu erstellen.
+  const neuAb = typeof a.neuAb === 'string' && VERSION.test(a.neuAb) ? a.neuAb : undefined;
+  if (a.neuAb !== undefined && !neuAb) fehler.push(t('gemeinsam.pakete.code-archivfassung-neu-ab'));
+  return { typen: [...new Set(typen)], ...(Object.keys(auswahl).length ? { auswahl } : {}), ...(neuAb ? { neuAb } : {}) };
 }
 
 /** Felder der Abschnitte unter `code.einstellungen` (keine Listen), roh. */

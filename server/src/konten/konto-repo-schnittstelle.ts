@@ -3,6 +3,7 @@
  * Hilfen für „Zuletzt geöffnet“ und die Adressen von Dienst- und Systemkonten. Von außen über `konto-repo.ts`.
  */
 import type { Benutzer, Abwesenheit, Sitzung, Vertretung } from '../../../shared/src/model';
+import type { BildArt, BildQuelle } from '../../../shared/src/profilbild';
 import { dienstEmail } from '../repo';
 
 /** Adresse eines Dienstkontos: nie zustellbar (.invalid, RFC 2606). */
@@ -33,6 +34,14 @@ export { dienstEmail };
 export const systemEmail = (kennung: string, haushaltId: string) => `${kennung}.${haushaltId}@system.invalid`;
 
 export type Zweck = 'einladung' | 'zuruecksetzen';
+/** Profilbild einer Person (#431), geprüft und ohne Metadaten. */
+export interface GespeichertesBild {
+  bild: Buffer;
+  art: BildArt;
+  quelle: BildQuelle;
+  /** Kennung des Stands; wechselt bei jedem neuen Bild. */
+  stand: string;
+}
 /** Neue Person; `verwaltung` = Verwaltungsrecht (#818), sonst keines. Eine Rolle wird nicht mehr gespeichert. */
 export interface NeuerBenutzer {
   id: string;
@@ -179,4 +188,13 @@ export interface KontoRepo {
    * bei zwei gleichzeitigen Anfragen mit demselben Code gewinnt nur eine.
    */
   loeseNotfallcodeEin(erwartet: string, benutzerId: string, passwortHash: string): Promise<boolean>;
+
+  /** Profilbild einer Person dieses Haushalts (#431). */
+  profilbild(benutzerId: string): Promise<GespeichertesBild | undefined>;
+  /** Setzen oder ersetzen; null löscht es endgültig. */
+  setzeProfilbild(benutzerId: string, b: GespeichertesBild | null): Promise<void>;
+  /** Stand und Quelle aller Bilder des Haushalts (für Listen). */
+  profilbildStaende(): Promise<Map<string, { stand: string; quelle: BildQuelle }>>;
+  /** Alle Bilder des Haushalts löschen (Profilbilder abschalten, #431); liefert die Anzahl. */
+  loescheAlleProfilbilder(): Promise<number>;
 }

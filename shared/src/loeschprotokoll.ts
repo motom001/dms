@@ -46,6 +46,8 @@ export const LOESCHWEGE = {
   beispiele: t('gemeinsam.loeschprotokoll.beispiele-eines-pakets'),
   /** #1038: unbenutzte Vorgaben eines Pakets, das entfernt wird. */
   vorgaben: t('gemeinsam.loeschprotokoll.vorgaben-eines-pakets'),
+  /** #1554: mit einer anderen Mappe zusammengeführt; Dokumente, Notizen und Verweise liegen jetzt dort. */
+  zusammenfuehren: t('gemeinsam.loeschprotokoll.zusammengefuehrt'),
 } as const;
 export type Loeschweg = keyof typeof LOESCHWEGE;
 

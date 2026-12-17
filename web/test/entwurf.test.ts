@@ -84,9 +84,9 @@ describe('Entwurf in Werkbank-Formularen (#370)', () => {
       'Postfaecher',
       'Eingangsordner',
       'Anmeldeschutz',
-      'Datenbank',
       'Sicherung',
-      'Speicherplatz',
+      // Grenzen und Warnungen (#1603): die Editoren stehen in Speicherplatz, Datenbank und ExterneDienste.
+      'Grenzen',
       'PaketEinstellungen',
       'Sichten',
       'Designs',
@@ -95,14 +95,16 @@ describe('Entwurf in Werkbank-Formularen (#370)', () => {
       'DatenEinstellungen',
     ];
     const TEILE: Record<string, string> = { Postfaecher: 'postfach', Sicherung: 'sicherung', Sichten: 'sichten' };
+    const DAZU: Record<string, string[]> = { Grenzen: ['Speicherplatz', 'Datenbank', 'ExterneDienste'] };
     const dateien = new Set(readdirSync(wb).map((d) => d.replace(/\.tsx$/, '')));
     for (const f of erwartet) {
       assert.ok(dateien.has(f), f);
       // Türen (#1279): die Teile stehen im Unterordner.
       const ordner = TEILE[f];
       const teile = ordner ? readdirSync(join(wb, ordner)).map((d) => readFileSync(join(wb, ordner, d), 'utf8')) : [];
-      const q = [readFileSync(join(wb, `${f}.tsx`), 'utf8'), ...teile].join('\n');
-      // Seiten aus mehreren kleinen Editoren (Systemzustand, #1290) haben eine Sammelleiste – die eine Speicherleiste unten.
+      const dazu = (DAZU[f] ?? []).map((d) => readFileSync(join(wb, `${d}.tsx`), 'utf8'));
+      const q = [readFileSync(join(wb, `${f}.tsx`), 'utf8'), ...teile, ...dazu].join('\n');
+      // Seiten aus mehreren kleinen Editoren (Grenzen und Warnungen, #1290, #1603) haben eine Sammelleiste – die eine Speicherleiste unten.
       assert.match(q, /<(Speicherleiste|Sammelleiste)\b/, `${f}.tsx ohne <Speicherleiste>`);
       assert.match(q, /useEntwurf\(/, `${f}.tsx ohne useEntwurf`);
     }

@@ -4,6 +4,7 @@ import type { UeberfluessigeVariable } from '../../../shared/src/umgebungsvariab
 import type { Akzeptiert, Schwere } from '../../../shared/src/meldungen';
 import type { Darf, DarfStand } from '../../../shared/src/darf';
 import type { EmpfohlenesPaket } from '../../../shared/src/pakete';
+import type { GehaeufteFehler } from '../../../shared/src/paketreiter';
 import type { Auftrag } from '../../../shared/src/auftrag';
 import type { BudgetStand, KostenEinstellung } from '../../../shared/src/extern';
 import type { Notfallkontakt, NotfallkontaktEingabe, NotfallkontakteStand, NotfallMailStand } from '../../../shared/src/notfallkontakte';
@@ -344,6 +345,8 @@ export interface WerkbankUebersicht {
   /** #1312: fehlende eingebaute Werkzeuge (leer, wenn alles da ist oder noch nicht geprüft wurde). */
   werkzeugeFehlen?: WerkzeugArt[];
   aufgaben: { offen: number; ohneEmpfaenger: number };
+  /** #1920: Bitten um ein Paket, das zu einem Brief in „Neue Post“ passt (nur noch nicht installierte). */
+  paketBitten?: Array<{ paket: string; paketName: string; typName: string; post: string; von: { id: string; name: string }; am: string }>;
   /** #798: offene Fälle – Aufgaben bei Personen ohne Leserecht. */
   ohneLeserecht?: number;
   /** #877: Dokumentdateien, die beim Lesen fehlten und noch fehlen. */
@@ -444,6 +447,8 @@ export interface WerkbankUebersicht {
   angehalten?: Array<{ id: string; name: string; grund: string }>;
   /** Beschädigte Pakete (#1551): eigene Teile fehlen. */
   beschaedigt?: Array<{ id: string; name: string }>;
+  /** Pakete, bei denen sich Fehler häufen (#1314): Art der meisten Fehlschläge und Zahlen der letzten 24 Stunden. */
+  fehlerGehaeuft?: Array<{ id: string; name: string } & GehaeufteFehler>;
   /** Post automatisch zuordnen (#1639): Mappentypen mit „Hier nie“, bisher eingeschaltete und ob einmal „alle angleichen?“ steht. */
   zuordnen?: ZuordnenAusnahmen | null;
 }

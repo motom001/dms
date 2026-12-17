@@ -436,17 +436,13 @@ function definiereRoute(ziel: FastifyInstance, r: Route, u: RoutenUmgebung) {
     ...(r.ohneHead ? { exposeHeadRoute: false } : {}),
     // Große Uploads (#683): Anmeldung und Rolle prüfen, **bevor** der Körper (bis zu 256 MB) gelesen wird –
     // sonst hält jede Anfrage ohne Anmeldung den ganzen Körper im Speicher, bis die 401 kommt.
-    ...(r.roh && r.zugang !== 'offen'
+    // Öffentliche Uploads mit `vorab` (#2004): ebenso vorher Kennung, Ticket und Grenzen.
+    ...(r.roh && (r.zugang !== 'offen' || r.vorab)
       ? {
           onRequest: async (req: FastifyRequest) => {
-            await pruefeZugang(
-              r,
-              anfrageAus(req, opt),
-              (n) => req.headers[n] as string | undefined,
-              konten,
-              opt.apiSchluessel,
-              opt.konsole,
-            );
+            const a = anfrageAus(req, opt);
+            await pruefeZugang(r, a, (n) => req.headers[n] as string | undefined, konten, opt.apiSchluessel, opt.konsole);
+            if (r.vorab) await r.vorab(a);
           },
         }
       : {}),

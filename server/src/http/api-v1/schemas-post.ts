@@ -446,6 +446,34 @@ export const SCHEMAS_POST: Record<string, Schema> = {
           },
         },
       },
+      stammdaten: {
+        type: 'array',
+        description:
+          'Stammdatenabgleich (#1555): lesbare verknüpfte Mappen (Verweisfeld feld, nie „an“ oder eigene), deren IBAN, USt-IdNr., Anschrift oder Kunden-/Vertragsnummer im Dokument anders steht. werte: was „übernehmen“ per PUT /mappen/{id} in die Felder dieser Mappe schreiben würde. Geändert wird nichts.',
+        items: {
+          type: 'object',
+          properties: {
+            mappeId: uuid,
+            typId: uuid,
+            titel: { type: 'string' },
+            feld: { type: 'string' },
+            abweichungen: {
+              type: 'array',
+              items: {
+                type: 'object',
+                properties: {
+                  art: { type: 'string', enum: ['iban', 'ustid', 'anschrift', 'nummer'] },
+                  label: { type: 'string' },
+                  hinterlegt: { type: 'string' },
+                  imDokument: { type: 'string' },
+                  fundstelle: { type: 'string' },
+                  werte: { type: 'object', additionalProperties: { type: 'string' } },
+                },
+              },
+            },
+          },
+        },
+      },
       angebote: {
         type: 'array',
         description:

@@ -23,6 +23,8 @@ export interface KontextPaket {
   zeitplan: boolean;
   aufgaben: string[];
   karten?: PaketKarte[];
+  /** Eigene Wenn-Karten (#1318, `code.wenn_karten`), Mappentypen als Ids dieser Ablage. */
+  wennKarten?: import('./paketwenn').KontextWennKarte[];
 }
 
 /** Werte für Felder einer Paket-Karte: Schlüssel wie im Manifest, einfache Werte, Text höchstens 500 Zeichen. */

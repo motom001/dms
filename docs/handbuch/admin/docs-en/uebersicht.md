@@ -5,12 +5,12 @@ The **workbench** only exists in [Administration mode](verwalten.md#der-verwaltu
 <!-- bereiche:gruppen -->
 | Group | Areas |
 | --- | --- |
-| **Users and security** | [Users](benutzer.md), [Encryption](verschluesselung.md), [Retention expired](archiv.md#nach-der-frist-aufbewahrung-abgelaufen) (only with archive mode), [Stamps](stempel.md) |
+| **Users and security** | [Users](benutzer.md), [User profiles](benutzerprofile.md), [Encryption](verschluesselung.md), [Retention expired](archiv.md#nach-der-frist-aufbewahrung-abgelaufen) (only with archive mode), [Stamps](stempel.md) |
 | **Build the Library** | [Folder types](mappentypen.md), [Views](sichten.md), [Number sequences](nummernkreise.md), [Automations](automatisierungen.md), [Automation templates](automatisierungsvorlagen.md), [Tours](rundgaenge.md), [Tips](tipps.md), [Packages](pakete.md), [Example Library](beispielablage.md) |
 | **Data protection** | [Data protection requests](datenschutz.md#auskunft-erteilen), [Deletion concept](loeschkonzept.md#aus-dem-dms-erzeugen), [Deletion log](datenschutz.md#loschprotokoll) |
 | **Post and intake** | [Mailboxes](postfaecher.md), [Intake folder](eingangsordner.md) (only if the folder is mounted), [WebDAV drive](webdav.md), [Synonyms](suche.md#gleichbedeutende-worter) |
-| **Back up data** | [Backup](sicherung.md), [Full export](export.md), [Bin](papierkorb.md), [Back up data → Settings](daten-einstellungen.md) |
-| **Settings** | [Email and address](installation.md#e-mail-und-adresse), [Region](region.md), [Languages](sprachen.md), [Own organisation](organisation.md), [Tasks](aufgaben.md#werkbank-aufgaben), [Sign-in protection](anmeldeschutz.md), [Themes](designs.md), [Database connection](installation.md#datenbank-anbindung) |
+| **Back up data** | [Backup](sicherung.md), [Full export](export.md), [Bin](papierkorb.md) |
+| **Settings** | [Email and address](installation.md#e-mail-und-adresse), [Limits and warnings](technik.md#last), [Region](region.md), [Languages](sprachen.md), [Own organisation](organisation.md), [Tasks](aufgaben.md#werkbank-aufgaben), [Sign-in protection](anmeldeschutz.md), [Themes](designs.md), [Database connection](installation.md#datenbank-anbindung) |
 | **Maintenance and troubleshooting** | [System health](speicherplatz.md), [Log](fehlersuche.md#protokoll), [Reported errors](fehlersuche.md#gemeldete-fehler), [Maintenance](wartungsmodus.md), [Load test data](demo.md) |
 <!-- /bereiche:gruppen -->
 
@@ -169,7 +169,9 @@ Two notices you close with a button of their own instead – they don't come bac
 | ABLAGO_LASTTEST in a real installation | yellow | `lasttest` |
 | The [Example Library](beispielablage.md) is set up (until you remove it) | notice | `beispielablage` |
 | Package still needs settings | yellow | `paket-einstellungen` |
+| Request for a package – a family member asked for it in “New post”; **View package** leads to installing it | notice | `paket.bitte` |
 | Packages paused – each with the reason in words ([Pausing](pakete.md#anhalten)) | yellow | `pakete.angehalten` |
+| Errors are piling up for a package – one per package, with the kind of error in words ([Activity](pakete.md#fehler-gehaeuft)) | yellow | `paket-fehler` |
 | Packages not complete – solutions on the package ([Damaged package](pakete.md#beschaedigt)) | yellow | `pakete.beschaedigt` |
 | So far only these areas go to services on the network – allow all? (once, for existing installations with “Also helpers that use services on the network” and their previous list; “Hide”) | notice | `ki.typen` |
 | Assigning post automatically now follows “What Ablago may do” (once, for existing installations with folder types whose switch was off; “View exceptions”, “Hide”) | notice | `post.zuordnen` |
@@ -223,6 +225,7 @@ You choose the level in the setup wizard in the step “Use” and later here. E
 | --- | :-: | :-: | :-: | :-: | :-: |
 | Overview | ● | ● | ● | ● | ● |
 | [Users](benutzer.md) | ● | ● | ● | ● | ● |
+| [User profiles](benutzerprofile.md) |   | ● | ● | ● | ● |
 | [Encryption](verschluesselung.md) | ● | ● | ● | ● | ● |
 | [Retention expired](archiv.md#nach-der-frist-aufbewahrung-abgelaufen) |   |   | ● | ● | ● |
 | [Stamps](stempel.md) |   | ● | ● | ● | ● |
@@ -245,8 +248,8 @@ You choose the level in the setup wizard in the step “Use” and later here. E
 | [Backup](sicherung.md) | ● | ● | ● | ● | ● |
 | [Full export](export.md) |   | ● | ● | ● | ● |
 | [Bin](papierkorb.md) | ● | ● | ● | ● | ● |
-| [Back up data → Settings](daten-einstellungen.md) |   | ● | ● | ● | ● |
 | [Email and address](installation.md#e-mail-und-adresse) | ● | ● | ● | ● | ● |
+| [Limits and warnings](technik.md#last) | ● | ● | ● | ● | ● |
 | [Region](region.md) | ● | ● | ● | ● | ● |
 | [Languages](sprachen.md) |   | ● | ● | ● | ● |
 | [Own organisation](organisation.md) |   | ● | ● | ● | ● |
@@ -259,7 +262,7 @@ You choose the level in the setup wizard in the step “Use” and later here. E
 | [Reported errors](fehlersuche.md#gemeldete-fehler) |   | ● | ● | ● | ● |
 | [Maintenance](wartungsmodus.md) |   | ● | ● | ● | ● |
 | [Load test data](demo.md) |   |   |   |   | ● |
-| **Number** | **10** | **29** | **34** | **36** | **38** |
+| **Number** | **11** | **30** | **35** | **37** | **39** |
 <!-- /bereiche:stufen -->
 
 The data protection areas also follow only the level (from Self-employed) and your own shows and hides – whether Ablago is used for work does not matter for the bar. It still decides whether your own organisation appears in disclosures.
@@ -280,6 +283,7 @@ If a hidden area is set up, for instance a mailbox or sign-in via a provider, it
 | Area | What for | Level |
 | --- | --- | --- |
 | [Users](benutzer.md) | Create users and roles | from Beginner |
+| [User profiles](benutzerprofile.md) | What users show on their account and may change themselves, such as the profile picture | from Household |
 | [Encryption](verschluesselung.md) | The key for passwords and backups | from Beginner |
 | [Retention expired](archiv.md#nach-der-frist-aufbewahrung-abgelaufen) | Check and delete folders whose retention period has expired (only with archive mode) | from Self-employed |
 | [Stamps](stempel.md) | Templates for stamps and watermarks when passing on | from Household |
@@ -302,8 +306,8 @@ If a hidden area is set up, for instance a mailbox or sign-in via a provider, it
 | [Backup](sicherung.md) | Set up, check and restore backups | from Beginner |
 | [Full export](export.md) | Take all data with you in open formats | from Household |
 | [Bin](papierkorb.md) | Bring back deleted folders | from Beginner |
-| [Back up data → Settings](daten-einstellungen.md) | How long deleted items stay in the bin and whether users may export their own data | from Household |
 | [Email and address](installation.md#e-mail-und-adresse) | Email sending and Ablago’s address | from Beginner |
+| [Limits and warnings](technik.md#last) | Set when Ablago warns or holds back: storage space, long database accesses, prices and budget of the AI | from Beginner |
 | [Region](region.md) | Country, federal state, time zone and formats – for public holidays, “today”, times, dates, numbers, phone numbers and the first day of the week | from Beginner |
 | [Languages](sprachen.md) | If English or another language is also spoken in your library. | from Household |
 | [Own organisation](organisation.md) | Whether the Library is also used for work, plus name, address and controllers of your own business – kept at the organisation in the Library | from Household |

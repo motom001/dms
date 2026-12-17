@@ -161,7 +161,7 @@ rauchtest(
   async (s) => {
     // Startseite: Favoriten leer → leise, ohne Haken; „Nichts zu erledigen“ darf grün sein.
     await s.goto(BASIS + '/ablage/start');
-    const fav = s.locator('[data-kachel="wahl"]');
+    const fav = s.locator('[data-kachel="favoriten"]');
     await fav.waitFor();
     if (await fav.locator('[data-leer]').count()) assert.equal(await fav.locator('[data-leer]').getAttribute('data-leer'), 'leise');
     // Suchfeld „Ansicht suchen …“: leer ohne Platz für das „×“ (das war der Grund für „..“); reicht der Platz bei breiter
@@ -431,14 +431,14 @@ rauchtest(
     await jahre.fill(vorher);
     await blatt.getByRole('button', { name: 'Aufbewahrung speichern' }).click();
     await s.waitForFunction(() => document.querySelector('.lp-jahre [data-knopf="haupt"]')?.disabled);
-    // Systemzustand: genau eine Speicherleiste auf der Seite.
-    await s.goto(BASIS + '/werkbank/systemzustand');
+    // Grenzen und Warnungen (#1603, vorher im Systemzustand): genau eine Speicherleiste auf der Seite.
+    await s.goto(BASIS + '/werkbank/grenzen');
     await s.locator('#schwellen').waitFor();
     await s.locator('#ki-kosten').waitFor();
     assert.equal(
       await s.locator('.rumpf [data-knopf="haupt"]', { hasText: /speichern$/ }).count(),
       1,
-      'genau ein Speichern auf dem Systemzustand',
+      'genau ein Speichern auf Grenzen und Warnungen',
     );
   },
 );

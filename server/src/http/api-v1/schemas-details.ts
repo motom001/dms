@@ -136,6 +136,22 @@ export const SCHEMAS_DETAILS: Record<string, Schema> = {
     },
   },
   AktionsAntworten: { type: 'object', properties: { antworten: { type: 'object', additionalProperties: true } } },
+  PaketWennAusloesen: {
+    type: 'object',
+    description: 'Auslösung einer eigenen Wenn-Karte (#1318)',
+    properties: {
+      werte: {
+        type: 'object',
+        description: 'Nur die angemeldeten Schlüssel; Text (höchstens 500 Zeichen), Zahl oder Ja/Nein wie angemeldet',
+        additionalProperties: { oneOf: [{ type: 'string' }, { type: 'number' }, { type: 'boolean' }] },
+      },
+      mappe: { type: 'string', format: 'uuid', description: 'Pflicht, wenn die Karte Mappentypen angemeldet hat; sonst weglassen' },
+    },
+  },
+  Angenommen: {
+    type: 'object',
+    properties: { angenommen: { type: 'boolean', description: 'Immer true; sagt nicht, ob Automatisierungen daran hängen' } },
+  },
   HinweisEingabe: {
     type: 'object',
     required: ['text'],

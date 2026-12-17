@@ -154,6 +154,20 @@ export interface PapierkorbEintrag {
   /** Aufgelöste Post (#936): die Mappe, die aus ihr wurde; `da` = es gibt sie noch. Wiederherstellen geht dann nicht. */
   aufgeloestIn?: { id: string; typId: string; titel: string; da: boolean };
 }
+/** Vorschau beim Zusammenführen (#1554), wie der Server sie liefert. */
+export interface Zusammenfuehrvorschau {
+  bleibt: { id: string; typId: string; titel: string };
+  geht: { id: string; typId: string; titel: string };
+  felder: Array<{ key: string; label: string; bleibtText: string; gehtText: string }>;
+  dokumente: number;
+  notizen: number;
+  aufgaben: number;
+  verweise: number;
+  post: number;
+  gesperrt: number;
+  grund?: string;
+}
+
 export interface MappeDetails {
   /** #820: ohne Verwaltungsmodus nicht lesbar – steht in der Historie. */ nurImVerwaltungsmodus?: boolean;
   /** Wirksame Rechte an der Mappe (#126). */ rechte?: Rechte;
@@ -355,6 +369,15 @@ export const mappenApi = {
       hinweis?: string;
       /** Leerseiten (#997): so viele Seiten sind weggelassen. */ leerseiten?: number;
     }>('POST', `/api/mappen/${postId}/zuordnen`, e),
+  /** Doppelte zusammenführen (#1554): Vorschau mit den Unterschieden, dann Zusammenführen mit der Wahl je Feld. */
+  zusammenfuehrVorschau: (id: string, mit: string) =>
+    anfrage<Zusammenfuehrvorschau>('GET', `/api/mappen/${id}/zusammenfuehren/${encodeURIComponent(mit)}`),
+  zusammenfuehren: (id: string, e: { mit: string; felder: Record<string, 'bleibt' | 'geht'> }) =>
+    anfrage<{ mappe: Mappe; dokumente: number; notizen: number; aufgaben: number; verweise: number }>(
+      'POST',
+      `/api/mappen/${id}/zusammenfuehren`,
+      e,
+    ),
   /** „Dokument übernehmen“ (#934): Abgleich mit vorhandenen Mappen, Folgedokumente abtrennen, Wörter mit Lage. */
   abgleich: (e: { dokumente: string[]; typ?: string }) =>
     anfrage<Abgleich & { bezuege: Bezuege; ohneText: string[]; typ?: TypFund | null }>('POST', '/api/abgleich', e),
@@ -363,6 +386,8 @@ export const mappenApi = {
   postAbtrennen: (postId: string, dokumente: string[]) =>
     anfrage<{ post: Mappe; neu: Mappe }>('POST', `/api/mappen/${postId}/abtrennen`, { dokumente }),
   /** Erkennung (#336): Vorschläge beim Zuordnen; neu = jetzt neu rechnen. */
+  /** Fehlendes Paket (#1920): die Verwaltenden um ein Paket bitten, das zu dieser Post passt. */
+  paketBitte: (postId: string, paket: string, typ: string) => anfrage<unknown>('POST', `/api/post/${postId}/paket-bitte`, { paket, typ }),
   erkennung: (postId: string, neu = false) => anfrage<PostErkennung>(neu ? 'POST' : 'GET', `/api/mappen/${postId}/erkennung`),
   // Text setzen (#1040): Vorlagen einer Mappe, Brief ablegen oder herunterladen.
   vorlagenFuer: (mappeId: string) => anfrage<VorlagenListe>('GET', `/api/mappen/${mappeId}/vorlagen`),

@@ -82,6 +82,7 @@ If you have a **business card**, a till receipt or a letter in front of you, you
 
     **Belongs to this:** if an invoice shows the number of a delivery note that already exists, the box says "Delivery note "…" belongs to this – link it when saving". When you save, Ablago enters the invoice on the delivery note under *Belongs to invoice*. The other way round, Ablago suggests on a new delivery note the invoice whose documents mention its number.
 
+    **Different details than stored:** if the document gives a different **IBAN**, VAT ID, address or customer or contract number than the linked folder – usually the sender –, a notice appears above the form, e.g. "The document gives a different IBAN than the one stored for "Example City Utilities"." with both values. Ablago changes nothing by itself: **Apply to "…"** writes the new value into the linked folder (you need the right to edit it), **This is correct** hides the notice. A different IBAN is highlighted in red, because fraudsters use fake bank details: check it another way, for example by phone on the number you know, before you transfer money. For an IBAN both buttons ask again. This works with the built-in recognition, without AI; your own accounts don't count.
     **Medical case (Belongs to):** if an invoice comes from a practice with an open medical case, Ablago suggests that case under *Belongs to* – with low certainty and the source "matching case with …, the sender". If the letter says "Patient: …" or names a person in the address field, only that person's cases count; an invoice for a child thus goes to the child's case, even when it is addressed to you. Ablago suggests closed cases only if the invoice date falls within their period – handy when you add old papers. If several fit, the most recent one is shown, with "one of … matching cases – please check". If a therapy number that already exists is in the letter, that therapy comes first. It stays a suggestion: check it before you save. The same holds for other folder types with a *Status* that point to the sender.
 
 ### The fields {#die-felder}
@@ -179,6 +180,19 @@ Some details are only for reading and have a dashed border – for example name 
 
     This applies to all fields, including links and multiple selections (there the whole field counts) and the fields the title is made from. There is no lock ("being edited"); Ablago only asks when two changes really concern the same field. Automatic processes such as automatically assigning post or packages don't reset fields you have changed in the meantime either.
 
+### Changing several folders at once { #mehrere-andern }
+
+If the same field should get the same value in many folders – such as the **cost centre** for all invoices of a year – select the folders in the [filing](ablage.md) and click **Change fields …** in the bar at the bottom. Only whoever has full administration or a role with the right **Change several folders at once** sees the button (see [Roles](benutzer-und-rollen.md#rollen)).
+
+1. **Choose a field.** Only fields that exist as the same field in all selected folders are offered (same key, same field type, same link targets or choice values). Calculated, protected and unique fields are left out.
+2. **How to change?** **Only fill empty fields**, **Overwrite, also where a value is set** or **Clear the field**.
+3. **Enter the value.** Below it you see how many folders already have a value, how many will change and which are skipped – with the reason, for example a missing right. If automations run on this change, they are listed; "sends outside" means they send e-mails or call an address on the web.
+4. **Change … folders …** asks once more and then starts.
+
+Each folder is changed as if by hand: with your rights, the validation rules, an entry in the [history](zusammenarbeit.md#historie) and the automations – folder by folder, so an automation that sends e-mails does not send them all at once. The run continues in the background even if you close the window; when it is done you get a notification. **Cancel run** stops after the current folder; what has been changed stays.
+
+At the end you see how many folders were changed, **not applied** or skipped, and why. If someone [changed a folder in the meantime](#gleichzeitig-bearbeiten), Ablago does not overwrite it on its own: **Overwrite anyway …** starts a new run for exactly those folders. If an automation changed the value again afterwards or failed, this is shown with a link to its log.
+
 ## Translate content { #inhalte-ubersetzen }
 
 If a letter, a note or a field is in another language, press **Show translation** below it – the button appears on long text fields (on single-line ones only from a few words on), on notes and on a document's full text as soon as your library has a translation package. It translates into your language from [My account](profil.md#sprache), only when you press the button.
@@ -227,6 +241,16 @@ In the confirmation you choose the **reason** – *No longer needed*, *Period ex
     ![Locked button "Delete folder" with a dashed border, padlock and the opened explanation](bilder/mappe-loeschen-warum.png)
 
     Users and system roles can't be deleted in the Library at all; the button is missing there.
+
+### Merging duplicates { #zusammenfuhren }
+
+If you created an organisation or person twice, for example while quickly assigning new post, you can turn them into one. Open the folder that should stay and choose **Merge with another …** in the **Folder** menu:
+
+1. **Find the duplicate folder:** the second folder of the same folder type.
+2. **Preview:** Where the two have different values, you choose for each field which one stays. Below it says what comes along: documents, notes, open tasks and references from other folders and post.
+3. **Merge:** The documents, notes and tasks move to the folder that stays, and all references from other folders and post point to it afterwards. The second folder goes to the [bin](#loschen); restored, it is empty.
+
+The [history](zusammenarbeit.md#historie) of both folders shows an entry **merged**, the one that stays with the values you discarded. You may merge if you may change both folders and delete the second one – and may change every folder that refers to the second one. If a right is missing, the preview says why. Users, roles and post cannot be merged.
 
 ### Delete with linked folders { #mit-verknupften-mappen-loschen }
 

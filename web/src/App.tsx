@@ -22,6 +22,7 @@ import { NeuKnopf, PostAblage } from './ablage/NeuePost';
 import { SucheOben } from './ablage/SucheOben';
 import { Begleiter } from './begleiter/Begleiter';
 import { PostKamera } from './ablage/PostKamera';
+import { Teilen } from './ablage/Teilen';
 import { ErreichbarkeitsBanner, useBeiWiederErreichbar } from './erreichbar';
 import { Pikto } from './piktogramme';
 import { UeberDms } from './UeberDms';
@@ -43,6 +44,7 @@ import {
   BROWSER_MELDUNG_GEAENDERT,
 } from './tabzeichen';
 import { emailAnzeige } from '../../shared/src/schutzart';
+import { Profilbild } from './profil/Profilbild';
 
 /**
  * Suchfeld oben in der Werkbank (#1218)? Vorschlag Qualität (bis Thomas entscheidet): nein – die Werkbank hat ihre
@@ -137,6 +139,8 @@ export function App() {
   else if (bereich === 'werkbank') inhalt = <Werkbank teile={teile} />;
   else if (teile[0] === 'api-doku') inhalt = <ApiDoku />;
   else if (entdeckenSeite) inhalt = <Entdecken />;
+  // Teilen → Ablago (#2002): nach dem Teilen aus einer anderen App, nach der Anmeldung.
+  else if (teile[0] === 'teilen') inhalt = <Teilen />;
   else if (bereich === 'profil') inhalt = <Profil teile={teile} />;
   else inhalt = <Ablage teile={teile} suche={suche} />;
 
@@ -342,7 +346,8 @@ function Hinweise() {
  * Leitsatz: Alles zur Hilfe steckt im Assistenten (Handbuch, Tipps, „Ablago entdecken“), das Menü ist für dein Konto.
  */
 function Benutzermenue({ an, abmelden }: { an: boolean; abmelden: () => Promise<void> }) {
-  const { ich, vertretung, verwaltungsmodus, verwalten, verwaltungBeenden } = useKonto();
+  const { ich, vertretung, verwaltungsmodus, verwalten, verwaltungBeenden, profilbild } = useKonto();
+  const bildStand = profilbild?.an ? profilbild.bild : null;
   const [offen, setOffen] = useState(false);
   const [ueber, setUeber] = useState(false);
   const abwesend = abwesenheitWirkt(ich.abwesenheit, heuteIn());
@@ -377,6 +382,7 @@ function Benutzermenue({ an, abmelden }: { an: boolean; abmelden: () => Promise<
         aria-expanded={offen}
         aria-controls={offen ? menueId : undefined}
         onClick={() => setOffen(!offen)}>
+        {profilbild && <Profilbild id={ich.id} name={ich.name || ich.email} stand={bildStand} kante={24} />}
         <span className="wer-name">{ich.name || ich.email}</span>
         {abwesend && (
           <span className="abwesend-punkt" title={t('oberflaeche.app.du-bist-abwesend')} aria-label={t('oberflaeche.app.abwesend')} />
@@ -387,6 +393,7 @@ function Benutzermenue({ an, abmelden }: { an: boolean; abmelden: () => Promise<
       {offen && (
         <div className="menue" id={menueId}>
           <div className="menuekopf">
+            {profilbild && <Profilbild id={ich.id} name={ich.name || ich.email} stand={bildStand} kante={48} />}
             <strong>{ich.name || ich.email}</strong>
             <span className="leise klein">
               {emailAnzeige(ich.email)}

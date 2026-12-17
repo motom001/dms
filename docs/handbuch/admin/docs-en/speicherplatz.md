@@ -4,7 +4,7 @@ How is the server doing right now? That is shown by **Workbench → Maintenance 
 
 The same page also shows the **long database accesses** and what is running in the database right now, the [external services](#externe-dienste) with the [AI costs](#ki-kosten) as well as **Version and updates** (see [Troubleshooting](fehlersuche.md#technik)).
 
-So that nothing ever gets lost when saving and uploading, Ablago measures itself how much space is free, warns in good time and stops itself at the limit. At the top of the page are the **thresholds**, below them the [load](#auslastung), then the **folders** with their usage, after that **Shrinking large PDFs**.
+So that nothing ever gets lost when saving and uploading, Ablago measures itself how much space is free, warns in good time and stops itself at the limit. At the top of the page is the [load](#auslastung), below it the **folders** with their usage, after that **Shrinking large PDFs**. There is nothing to set here any more: thresholds, long database accesses and the prices and budget of the AI are under **Settings → [Limits and warnings](grenzen.md)**; system health shows the values and links there.
 
 --8<-- "ausgeblendet-schritt.md"
 
@@ -12,7 +12,7 @@ So that nothing ever gets lost when saving and uploading, Ablago measures itself
 
 ## Warning threshold and limit {#warnschwelle-und-grenze}
 
-At the very top of the page. You set both in **GB free** or **% free**; percentages refer to the size of the respective disk. They apply to every folder individually.
+The **folders** show from when Ablago warns and from when it blocks uploading. You set both under [Limits and warnings](grenzen.md#schwellen), in **GB free** or **% free**; percentages refer to the size of the respective disk. They apply to every folder individually.
 
 | Level | Default | What happens |
 | --- | --- | --- |
@@ -20,8 +20,6 @@ At the very top of the page. You set both in **GB free** or **% free**; percenta
 | **Limit** | below 2 GB free | **Uploading blocked immediately** (new documents, logos); saving values still works. Email to everyone who administers that area, and [maintenance mode](wartungsmodus.md) starts with **5 minutes' notice** and the text **"Storage limit reached"**. |
 
 The warning threshold must require more free space than the limit – otherwise the warning would only come afterwards.
-
-The page has **one save bar** at the very bottom: **Save settings** saves everything you changed on it – thresholds, long database queries, automatic shrinking and AI costs – at once; **Discard changes** resets everything.
 
 ## Load {#auslastung}
 
@@ -123,6 +121,8 @@ Below are the **latest calls** with time, service, function and duration. The sa
 ## AI costs and budget { #ki-kosten }
 
 An AI package with a provider on the internet costs money per token. The section **AI costs and budget** shows where the money went – per **month**, per **package**, per **person**, per **function** and the **most expensive requests** (time, person, function, tokens, duration, cost; without content).
+
+You set prices, currency, monthly budget and hard limit under [Limits and warnings](grenzen.md#ki-kosten).
 
 - **Price per 1 million tokens:** For each installed AI package you enter the price for input and output tokens as given in the provider's price list, plus the **currency**. Ablago uses it to calculate each response; the provider's invoice may differ (rounding, discounts, taxes). A new price applies to calls from now on.
 - **Local service:** Without a price a package costs nothing – the tokens are still counted and show how much work the device does (e.g. Ollama on the NAS).

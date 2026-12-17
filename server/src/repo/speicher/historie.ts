@@ -95,10 +95,10 @@ export function speicherHistorie(sp: SpeicherKontext) {
 export function speicherUebertragen(sp: SpeicherKontext) {
   const { aufgaben, faelle, notizen, ablaeufe, historie } = sp;
   return {
-    async uebertrageAnMappe(von, nach) {
+    async uebertrageAnMappe(von, nach, o) {
       const n = { historie: 0, notizen: 0, aufgaben: 0, ablaeufe: 0 };
       for (const h of historie)
-        if (h.mappeId === von) {
+        if (h.mappeId === von && !o?.ohneHistorie) {
           h.mappeId = nach;
           h.daten = { ...h.daten, ausPost: von };
           n.historie++;

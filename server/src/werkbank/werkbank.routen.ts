@@ -403,6 +403,8 @@ async function uebersichtDaten(k: RoutenKontext, wer: Benutzer) {
     // #1312: welche eingebauten Werkzeuge fehlen (poppler, qpdf, schriften) – auch auf der Startseite der Werkbank.
     werkzeugeFehlen: fehlendeWerkzeuge(werkzeuge),
     aufgaben: { offen: aufgaben.length, ohneEmpfaenger: aufgaben.filter((y) => !y.empfaengerId).length },
+    // #1920: Bitten von Familienmitgliedern um ein Paket, das zu einem Brief in „Neue Post“ passt.
+    paketBitten: (await sicher(() => dienst.erkennung.fehlendePakete.bitten())) ?? [],
     // #798: Aufgaben bei Personen ohne Leserecht (offene Fälle, abgeglichen alle fünf Minuten und beim Öffnen).
     ohneLeserecht: (await sicher(async () => (await dienst.ohneLeserecht.offeneFaelle()).length)) ?? 0,
     // Eingangsordner (#915): Warnungen (zu alt, zu groß, fehler/, zu viele), Ordner ohne Person, nicht umbenannte Ordner.
@@ -693,7 +695,7 @@ export function werkbankEinstellungenRouten(k: RoutenKontext): Route[] {
     { methode: 'GET', pfad: '/api/region', zugang: 'angemeldet', handler: async () => ok(await region().lies()) },
     // Merkmale der Ablage (#1032) für alle Angemeldeten (Apps mit Formularen, GET /api/v1/merkmale).
     { methode: 'GET', pfad: '/api/merkmale', zugang: 'angemeldet', handler: async () => ok(await dienst.werkbank.merkmale()) },
-    // Papierkorb und Export (#1196, #1197): Aufbewahrung im Papierkorb und „Benutzer dürfen ihre eigenen Daten
+    // Papierkorb und Export (#1196, #1197; seit #1603 im Papierkorb bzw. unter Benutzer): Aufbewahrung und „Benutzer dürfen ihre eigenen Daten
     // exportieren“; gespeichert wird über die bisherigen Wege (PUT …/papierkorb/einstellungen, …/export/persoenlich).
     {
       methode: 'GET',

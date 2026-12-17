@@ -82,6 +82,7 @@ Hast du eine **Visitenkarte**, einen Kassenbon oder einen Brief vor dir, musst d
 
     **Gehört dazu:** Steht auf einer Rechnung die Nummer eines Lieferscheins, den es schon gibt, steht im Kasten „Lieferschein „…“ gehört dazu – beim Speichern verknüpfen“. Beim Speichern trägt Ablago die Rechnung beim Lieferschein unter *Gehört zu Rechnung* ein. Umgekehrt schlägt Ablago an einem neuen Lieferschein die Rechnung vor, in deren Dokumenten seine Nummer steht.
 
+    **Andere Angaben als hinterlegt:** Nennt das Dokument eine andere **IBAN**, USt-IdNr., Anschrift oder Kunden- bzw. Vertragsnummer als die verknüpfte Mappe – meist der Absender –, steht über dem Formular ein Hinweis, z. B. „Das Dokument nennt eine andere IBAN als bei „Stadtwerke Beispielstadt“ hinterlegt.“ mit beiden Werten. Ablago ändert nichts von selbst: **In „…“ übernehmen** schreibt den neuen Wert in die verknüpfte Mappe (dafür brauchst du dort das Recht zum Bearbeiten), **Ist so richtig** blendet den Hinweis aus. Eine andere IBAN ist rot hervorgehoben, denn mit falschen Bankverbindungen wird betrogen: Prüfe sie auf einem anderen Weg, etwa per Telefon unter der bekannten Nummer, bevor du überweist. Beide Knöpfe fragen bei einer IBAN noch einmal nach. Das funktioniert mit der eingebauten Erkennung, ohne KI; deine eigenen Konten zählen nicht.
     **Behandlungsfall (Gehört zu):** Kommt eine Rechnung von einer Praxis, bei der es einen offenen Behandlungsfall gibt, schlägt Ablago diesen Fall unter *Gehört zu* vor – mit niedriger Sicherheit und der Fundstelle „passender Fall bei …, dem Aussteller“. Steht im Brief „Patient: …“ oder im Anschriftfeld eine Person, zählen nur ihre Fälle; die Rechnung für ein Kind geht so zum Fall des Kindes, auch wenn sie an dich adressiert ist. Abgeschlossene Fälle schlägt Ablago nur vor, wenn das Rechnungsdatum in ihren Zeitraum fällt – praktisch, wenn du alte Unterlagen nachträgst. Passen mehrere, steht der jüngste da, mit „einer von … passenden Fällen – bitte prüfen“. Steht eine Therapienummer im Brief, die es schon gibt, geht diese Therapie vor. Es bleibt ein Vorschlag: Prüf ihn, bevor du speicherst. Das gilt genauso für andere Mappentypen mit einem *Status*, die auf den Aussteller zeigen.
 
 ### Die Felder
@@ -179,6 +180,19 @@ Manche Angaben sind nur zum Lesen da und haben einen gestrichelten Rahmen – zu
 
     Das gilt für alle Felder, auch für Verweise und Mehrfachauswahl (dort zählt das ganze Feld) und für die Felder, aus denen der Titel entsteht. Eine Sperre („wird gerade bearbeitet“) gibt es nicht; Ablago fragt nur, wenn zwei Änderungen wirklich dasselbe Feld betreffen. Auch Automatiken wie das automatische Zuordnen von Post oder Pakete setzen keine Felder zurück, die du inzwischen geändert hast.
 
+### Mehrere Mappen auf einmal ändern { #mehrere-andern }
+
+Soll dasselbe Feld in vielen Mappen denselben Wert bekommen – etwa die **Kostenstelle** für alle Rechnungen eines Jahres –, wähle die Mappen in der [Ablage](ablage.md) aus und klicke in der Leiste unten auf **Felder ändern …**. Den Knopf sieht nur, wer die Gesamte Verwaltung hat oder eine Rolle mit dem Recht **Mehrere Mappen auf einmal ändern** (siehe [Rollen](benutzer-und-rollen.md#rollen)).
+
+1. **Feld wählen.** Angeboten werden nur Felder, die es in allen ausgewählten Mappen als dasselbe Feld gibt (gleiche Kennung, gleiche Feldart, gleiche Verweisziele bzw. Auswahlwerte). Berechnete, geschützte und eindeutige Felder fehlen.
+2. **Wie ändern?** **Nur leere Felder füllen**, **Überschreiben, auch wo schon ein Wert steht** oder **Feld leeren**.
+3. **Wert eingeben.** Darunter steht, bei wie vielen Mappen schon ein Wert gesetzt ist, wie viele geändert und welche ausgelassen werden – mit Grund, etwa weil dir das Recht fehlt. Laufen bei dieser Änderung Automatisierungen, stehen sie dabei; „sendet nach außen“ heißt, dass sie E-Mails verschicken oder eine Adresse im Netz aufrufen.
+4. **… Mappen ändern …** fragt noch einmal nach und startet dann.
+
+Jede Mappe wird geändert wie von Hand: mit deinen Rechten, den Prüfregeln, einem Eintrag in der [Historie](zusammenarbeit.md#historie) und den Automatisierungen – Mappe für Mappe, damit eine Automatisierung, die E-Mails versendet, nicht alle auf einmal verschickt. Der Lauf geht im Hintergrund weiter, auch wenn du das Fenster schließt; ist er fertig, bekommst du eine Benachrichtigung. **Lauf abbrechen** hört nach der aktuellen Mappe auf; was schon geändert ist, bleibt.
+
+Am Ende steht, wie viele Mappen geändert, **nicht übernommen** oder ausgelassen wurden, und warum. Hat jemand eine Mappe [zwischendurch geändert](#gleichzeitig-bearbeiten), überschreibt Ablago das nicht von sich aus: **Trotzdem überschreiben …** startet für genau diese Mappen einen neuen Lauf. Hat eine Automatisierung den Wert danach wieder geändert oder ist sie fehlgeschlagen, steht das mit einem Link zu ihrem Verlauf dabei.
+
 ## Inhalte übersetzen { #inhalte-ubersetzen }
 
 Ist ein Brief, eine Notiz oder ein Feld in einer anderen Sprache, drückst du darunter **Übersetzung anzeigen** – den Knopf gibt es an langen Textfeldern (bei einzeiligen erst ab ein paar Wörtern), an Notizen und am Volltext eines Dokuments, sobald deine Ablage ein Paket zum Übersetzen hat. Übersetzt wird in deine Sprache aus [Mein Konto](profil.md#sprache), nur auf Knopfdruck.
@@ -227,6 +241,16 @@ In der Rückfrage wählst du den **Grund** – *Nicht mehr nötig*, *Frist abgel
     ![Gesperrter Knopf „Mappe löschen“ mit gestricheltem Rand, Schloss und geöffneter Begründung](bilder/mappe-loeschen-warum.png)
 
     Benutzer und Systemrollen lassen sich in der Ablage gar nicht löschen; dort fehlt der Knopf.
+
+### Doppelte zusammenführen { #zusammenfuhren }
+
+Hast du eine Organisation oder Person zweimal angelegt, etwa beim schnellen Zuordnen neuer Post, machst du daraus eine. Öffne die Mappe, die bleiben soll, und wähle im Menü **Mappe** **Mit anderer zusammenführen …**:
+
+1. **Doppelte Mappe suchen:** die zweite Mappe desselben Mappentyps.
+2. **Vorschau:** Wo die beiden verschiedene Werte haben, wählst du je Feld, welcher bleibt. Darunter steht, was mitkommt: Dokumente, Notizen, offene Aufgaben und Verweise anderer Mappen und Post.
+3. **Zusammenführen:** Die Dokumente, Notizen und Aufgaben kommen in die bleibende Mappe, alle Verweise anderer Mappen und Post zeigen danach auf sie. Die zweite Mappe kommt in den [Papierkorb](#loschen); wiederhergestellt ist sie leer.
+
+In der [Historie](zusammenarbeit.md#historie) beider Mappen steht ein Eintrag **zusammengeführt**, bei der bleibenden mit den Werten, die du verworfen hast. Zusammenführen darf, wer beide Mappen ändern und die zweite löschen darf – und alle Mappen ändern darf, die auf die zweite verweisen. Fehlt dir ein Recht, sagt die Vorschau, woran es liegt. Benutzer, Rollen und Post lassen sich nicht zusammenführen.
 
 ### Mit verknüpften Mappen löschen
 

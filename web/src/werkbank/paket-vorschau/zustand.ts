@@ -30,6 +30,8 @@ export interface VorschauAntwort {
   typTeileErsetzen?: string[];
   felderBehalten?: string[];
   sichern?: boolean;
+  /** Nach dem Update vorhandene Archivfassungen neu erstellen (#1864). */
+  archivNeu?: boolean;
 }
 
 /** „Vorher sichern“ (#702): eine Sicherung starten und abwarten. Liefert den Fehler oder null; scheitert sie, kein Umbau. */
@@ -98,6 +100,7 @@ function antwortVon(x: {
   ersetzen: string[];
   typErsetzen: string[];
   behalten: string[];
+  archivNeu: boolean;
 }): VorschauAntwort {
   return {
     namen: x.namen,
@@ -114,6 +117,7 @@ function antwortVon(x: {
     ...(x.ersetzen.length ? { sichtenErsetzen: x.ersetzen } : {}),
     ...(x.typErsetzen.length ? { typTeileErsetzen: x.typErsetzen } : {}),
     ...(x.behalten.length ? { felderBehalten: x.behalten } : {}),
+    ...(x.archivNeu ? { archivNeu: true } : {}),
   };
 }
 
@@ -144,6 +148,8 @@ export function useVorschau({
   const [typErsetzen, setTypErsetzen] = useState<string[]>([]);
   const [behalten, setBehalten] = useState<string[]>([]);
   const [beispiele, setBeispiele] = useState(false);
+  // Archivfassungen neu erstellen (#1864): nur, wenn die Vorschau es anbietet; Vorgabe aus.
+  const [archivNeu, setArchivNeu] = useState(false);
   const [mit, setMit] = useState(true);
   const [ok, setOk] = useState(false);
   const [rechteOk, setRechteOk] = useState(false);
@@ -184,6 +190,7 @@ export function useVorschau({
     ersetzen,
     typErsetzen,
     behalten,
+    archivNeu: archivNeu && !!v.archivNeu,
   });
   // Ohne eigene Knöpfe (#1168): bei jeder Änderung melden – verglichen als Text, damit gleiche Antworten nicht erneut kommen.
   const gemeldet = JSON.stringify(gesperrt ? null : antwort);
@@ -203,6 +210,8 @@ export function useVorschau({
     setBehalten,
     beispiele,
     setBeispiele,
+    archivNeu,
+    setArchivNeu,
     mit,
     setMit,
     ok,

@@ -68,6 +68,16 @@ export function neueVersionen(
   return erg;
 }
 
+/**
+ * Archivfassungen neu erstellen beim Update (#1864): Verbessert ein Paket ab `neuAb` vorhandene Archivfassungen
+ * (`code.archivfassung.neuAb`) und springt das Update über diese Grenze (vorher älter, danach mindestens `neuAb`),
+ * liefert es `neuAb` – sonst null. Die mit älteren Versionen erstellten Archivfassungen lassen sich dann neu erstellen.
+ */
+export function archivNeuBeimUpdate(vorher: string | null | undefined, neu: string, neuAb: string | undefined): string | null {
+  if (!vorher || !neuAb) return null;
+  return vergleicheVersion(vorher, neuAb) < 0 && vergleicheVersion(neu, neuAb) >= 0 ? neuAb : null;
+}
+
 /** Ergänzungen zu einem installierten Paket (#1720), wie sie die Paketverwaltung nach dem Abruf anbietet. */
 export interface ErgaenzungenZu {
   haupt: { id: string; name: string };

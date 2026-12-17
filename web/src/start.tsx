@@ -7,9 +7,11 @@ import { starteSammler } from './diagnose';
 import { starteErreichbarkeit } from './erreichbar';
 import { Rueckfragen } from './bausteine';
 import { Abrufseite } from './abruf';
+import { Hochladeseite } from './hochladen';
 import { Notfallseite } from './notfall';
 import { PcAnmeldung } from './pc';
 import { Fehlergrenze } from './Fehlergrenze';
+import { teilenAnmelden } from './ablage/teilen-speicher';
 
 /**
  * Musterseite der Bausteine (#967): nur im Entwicklungsmodus und im Testbau (VITE_MUSTER=1). Vite setzt beide Werte
@@ -28,6 +30,15 @@ export function zeige() {
       <StrictMode>
         <Fehlergrenze>
           <Abrufseite />
+        </Fehlergrenze>
+      </StrictMode>,
+    );
+  } else if (location.pathname === '/hochladen') {
+    // Öffentliche Hochladeseite eines Hochlade-Links (#2004): eigenständig – ohne Anmeldung, Kontostatus und Diagnose.
+    wurzel.render(
+      <StrictMode>
+        <Fehlergrenze>
+          <Hochladeseite />
         </Fehlergrenze>
       </StrictMode>,
     );
@@ -50,6 +61,8 @@ export function zeige() {
       </StrictMode>,
     );
   } else {
+    // Teilen → Ablago (#2002): Der Service Worker nimmt Dateien an, die Android an die installierte App teilt.
+    teilenAnmelden();
     starteSammler();
     starteErreichbarkeit();
     wurzel.render(

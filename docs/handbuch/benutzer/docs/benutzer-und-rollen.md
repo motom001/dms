@@ -21,6 +21,7 @@ Eine **Rolle** fasst Benutzer zusammen, die für etwas zuständig sind – zum B
 - **Anlegen:** In der Ansicht *Rolle* auf **+ Neu**, Namen eingeben, speichern. Der Name muss eindeutig sein. Fehlt **+ Neu**, ist das Anlegen von Rollen eingeschränkt.
 - **Ändern und löschen** wie jede andere Mappe. Haben Benutzer die Rolle, verlieren sie sie beim Löschen. Verweist noch ein Feld auf die Rolle (etwa „verantwortliche Rolle“ in einem Vertrag), lässt sie sich erst löschen, wenn dieser Verweis entfernt ist.
 - **Wer eine Rolle hat**, zeigt das Register *Benutzer* der Rolle. Zuordnen kann das nur, wer Ablago verwaltet.
+- **Mehrere Mappen auf einmal ändern:** Ist das Häkchen an der Rolle gesetzt, dürfen ihre Benutzer ein Feld in vielen ausgewählten Mappen in einem Schritt ändern ([Felder ändern](mappen.md#mehrere-andern)) – nur in Mappen, die sie ohnehin bearbeiten dürfen. Wer die Gesamte Verwaltung hat, darf das immer. Setzen kann das Häkchen, wer Rollen bearbeiten darf.
 
 **Mitglied** ist die **Systemrolle**: Jede Person hat sie; sie lässt sich weder umbenennen noch löschen. Ob jemand Ablago verwalten darf, ist keine Rolle, sondern ein Recht an der Person.
 
