@@ -225,6 +225,16 @@ The deletion log records removed presets as "unused package presets removed".
 
 **New add-ons** for installed packages (such as "Abruf beim KBA" for the package Fahrzeuge) are shown by Ablago after the search at the top in a notice of their own: "New for Fahrzeuge: Abruf beim KBA". The button then also says "1 new add-on". Nothing is installed by itself, because some add-ons fetch data from the internet. **View and install** opens the add-on (with several, the main package with "Goes with it"). **Hide** is remembered by your browser; if another add-on comes along later, it shows up again.
 
+The update runs **in steps like installing**: the step bar at the top, **Back** and **Next: …** at the bottom, **Update** last. There are only the steps the update needs:
+
+- **Origin** – for packages outside the official catalogue or when the package names a [publisher](#herausgeber) for the first time; one tick.
+- **Permissions** – only if the [permissions](#rechte-eines-pakets) of the code have changed, in the same short sentences as when installing. There is a tick only if **sensitive** permissions are new (such as data to a service on the internet). Otherwise you allow the changed permissions with **Next**.
+- **Restructuring** – if the package [restructures](#umbau), with its questions.
+- **Names** – if a new folder type or view would get a name that already exists.
+- **What changes** – always last: what comes along, new settings, changed automations, services on the internet with the way to fine-tuning. Choices such as “replace view” or “keep field” are preset and sit under **Adjust**.
+
+So if an update changes nothing about permissions, origin or restructuring, it is one click on **Update**. The checks on the server stay the same.
+
 An update brings what the package brings new or changed – unless it [converts](#umbau); then the preview says so explicitly:
 
 - new folder types and views,
@@ -663,6 +673,7 @@ How **long** the network calls take is shown below under **External services** (
 - **Default for all folder types:** Workbench → Packages → *package* → tab **Settings** → section **Fill in from document** → **Use this package as the default for all folder types**, then **Save**. Without the tick, the built-in recognition stays the default.
 - **Per folder type:** in the [folder type's recognition](mappentypen.md#erkennung) you choose *Default from the Workbench*, *built in* or a specific package.
 - **Data outflow:** if the package may go on the network (fixed address or [service address](#dienst-adresse)), it sends the documents' text there. This choice only works explicitly: Ablago asks **"Send the documents' text to a service?"**, and only with **Confirm and choose** does it apply.
+- **Ask AI** (only for a package with network access, #1933): every call to a service on the network can cost money. With **only for uncertain letters** (default), Ablago first recognises new post itself and only asks the service when the best folder type is below the [AI threshold](texterkennung.md#schwelle) (default 75 %, from there a type counts as "sure"). The AI then fills in only the most likely folder type; if someone picks another one when taking over the document, Ablago asks the service at that moment. If Ablago was sure enough, *Where does this belong?* and the fields show "*Package* not asked …" with the certainty. **For every letter** always asks the service – worthwhile, for example, with a free model in your own network.
 
 **What the package gets:** the text from which it fills in (at most 50,000 characters), the name of the folder type and a description of the fields as JSON Schema – **never password fields** and never fields the user may not edit. Ablago itself still matches **links** (e.g. *Organisation*) with existing folders.
 
@@ -707,6 +718,9 @@ If a package with the permission [Answer questions about the Library](#recht-ant
 |---|---|---|
 | **Excerpts per question at most** | 1 to 20 | 8 |
 | **Characters per question at most** (all excerpts together) | 500 to 30,000 | 6,000 |
+| **At most excerpts when asking about a single document** | 1 to 30 | 12 |
+
+**In context:** if a view, a folder or a document is open while asking, Ablago looks for excerpts only there by default (the person asking can switch to "Whole library"). Permissions stay the same: a folder or a document only if they may read the folder, a view only with its readable hits. For a folder its details and documents count, even without a matching word. For a single document Ablago cuts several passages out of it – up to the third limit above; the characters per question still apply. The hint to the AI service says that the question is about a folder, a document or a view, not their names.
 
 A single excerpt is at most 1,500 characters long. Less means: less data to the service and faster answers, but more often "isn't in the excerpts".
 

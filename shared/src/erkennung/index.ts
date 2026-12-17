@@ -31,5 +31,6 @@ export * from './auswahlliste';
 export * from './kennung';
 export * from './kennung-angaben';
 export { feldWoerter, liesKennungAmAnfang } from './beschriftet';
+export * from './fundort';
 export * from './ohne-kopf';
 export * from './standard';

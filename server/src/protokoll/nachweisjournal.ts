@@ -51,6 +51,8 @@ export type JournalArt =
    * (#1568, „Zum Nachsehen“): je Tag, Art und Aktion mit Anzahl – die Einzelheiten stehen in der Historie der Mappe.
    */
   | 'betrieb.automatisch'
+  /** Felder mehrerer Mappen geändert (#1414): je Lauf Person, Feld, Anzahl und Ergebnis. */
+  | 'betrieb.massenaenderung'
   | 'unveraenderbarkeit.pruefung'
   | 'datenschutz.auskunft'
   | 'datenschutz.papierkorb'

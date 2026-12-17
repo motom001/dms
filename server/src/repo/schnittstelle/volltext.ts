@@ -135,5 +135,9 @@ export interface RepoVolltext {
     lesen: Lesefilter | null;
     dokumente: number;
     mappen: number;
+    /** Nur in diesen Mappen (#1553: Frage in einer Mappe, an einem Dokument oder in einer Ansicht). */
+    nurMappen?: string[];
+    /** Nur dieses Dokument (#1553). */
+    nurDokument?: string;
   }): Promise<{ dokumente: Array<{ id: string; mappeId: string; name: string; text: string }>; mappen: Mappe[] }>;
 }

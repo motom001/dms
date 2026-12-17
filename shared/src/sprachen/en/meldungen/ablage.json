@@ -70,5 +70,22 @@
   "aussen.geheimnis": "The secret for the signature cannot be read (key changed?) – please create a new one.",
   "aussen.kein-mailversand": "Sending e-mail is not set up (Workbench → E-mail and address).",
   "beispielablage.pakete-fehlen": "Packages for the example Library are missing: {pakete}. First install them under Workbench → Packages.",
-  "aufruf.nur-pakete": "Only the package itself triggers its If cards, through its service account."
+  "aufruf.nur-pakete": "Only the package itself triggers its If cards, through its service account.",
+  "mehrere-aendern.keine-mappen": "Select folders first.",
+  "mehrere-aendern.zu-viele": "At most {anzahl} folders at once.",
+  "mehrere-aendern.kein-recht": "You may not change several folders at once. The right comes with a role or with “Full administration”.",
+  "mehrere-aendern.kein-gemeinsames-feld": "Not all selected folders have this field as the same field.",
+  "mehrere-aendern.unbekannter-lauf": "This run does not exist (any more).",
+  "mehrere-aendern.eine-automatisierung": "an automation",
+  "mehrere-aendern.grund.unbekannt": "The folder no longer exists.",
+  "mehrere-aendern.grund.recht": "You may not edit this folder.",
+  "mehrere-aendern.grund.feld": "This folder no longer has the field as the same field.",
+  "mehrere-aendern.grund.gesetzt": "The field already has a value.",
+  "mehrere-aendern.grund.gleich": "The field already has this value.",
+  "mehrere-aendern.grund.zwischendurch": "Changed in the meantime by {name}.",
+  "mehrere-aendern.grund.pruefung": "A validation rule or required field does not allow the change.",
+  "mehrere-aendern.grund.automatisierung": "Not applied: “{name}” changed the value again afterwards.",
+  "mehrere-aendern.grund.fehler": "Not applied: the automation “{name}” failed.",
+  "mehrere-aendern.grund.abgebrochen": "Cancelled before it was this folder's turn.",
+  "mehrere-aendern.fertig": "Change fields done: “{feld}” changed in {geaendert} of {gesamt} folders, {nicht} not applied, {ausgelassen} skipped."
 }
