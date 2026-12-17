@@ -13,7 +13,6 @@
  * - **Bremse:** höchstens {@link PAKET_WENN_GRENZEN}.jeMinute Auslösungen je Paket und Minute; was darüber liegt und
  *   jede Ablehnung steht im Verlauf des Pakets.
  */
-import type { Lauf } from './automatisierung-typen';
 import { ALLE_TYPEN, PAKET_ID } from './kennungen';
 import { t } from './texte';
 
@@ -230,7 +229,7 @@ export function paketWennProbleme(w: WennPaket, pakete?: Array<{ id: string; nam
 }
 
 /** Lauf-Daten für den Verlauf: Werte sehen nur, wer Automatisierungen verwaltet (wie beim Aufruf von außen, #679). */
-export function paketWennLaufFuer(l: Lauf, darf: (bereich: string) => boolean): Lauf {
+export function paketWennLaufFuer<L extends { art: string; daten: Record<string, unknown> }>(l: L, darf: (bereich: string) => boolean): L {
   if (l.art !== 'paket' || darf('automatisierungen') || !('werte' in l.daten)) return l;
   return { ...l, daten: Object.fromEntries(Object.entries(l.daten).filter(([k]) => k !== 'werte')) };
 }
