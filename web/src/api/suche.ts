@@ -12,6 +12,7 @@ import type { FrageZeile, FragenGrenzen, VerlaufEintrag } from '../../../shared/
 import { erreichbarkeit, NICHT_ERREICHBAR } from '../erreichbarkeit';
 import { t } from '../sprache';
 import { sprache } from '../../../shared/src/sprache';
+import type { KiWann } from '../../../shared/src/klassifizierung';
 import type { Werkzeuge } from '../../../shared/src/werkzeuge';
 import { ABGEMELDET, ApiFehler, anfrage } from './anfrage';
 
@@ -21,6 +22,10 @@ export interface ErkennungStand {
   pakete: Array<{ id: string; name: string; netz: boolean; laeuft: boolean }>;
   /** Ab dieser Sicherheit schlägt „Wohin gehört das?“ einen Mappentyp vor (#1645). */
   schwelle?: number;
+  /** Wann die Vorberechnung einen KI-Dienst fragt (#1933): nur bei unsicheren Briefen oder bei jedem. */
+  kiWann?: KiWann;
+  /** Unter dieser Sicherheit des lokalen Vorschlags fragt Ablago den KI-Dienst (#1933, Expertenmodus). */
+  kiSchwelle?: number;
 }
 /** Werkbank → Suche (#356). */
 export interface SucheStand {
@@ -186,6 +191,10 @@ export const sucheApi = {
     anfrage<ErkennungStand>('PUT', '/api/werkbank/erkennung', { paket, ...(abfluss ? { abfluss: true } : {}) }),
   /** Nur die Schwelle für den Mappentyp (#1645, Expertenmodus); null = Vorgabe. */
   erkennungSchwelle: (schwelle: number | null) => anfrage<ErkennungStand>('PUT', '/api/werkbank/erkennung', { schwelle }),
+  /** KI-Schwelle (#1933, Expertenmodus); null = Vorgabe. */
+  erkennungKiSchwelle: (kiSchwelle: number | null) => anfrage<ErkennungStand>('PUT', '/api/werkbank/erkennung', { kiSchwelle }),
+  /** KI fragen (#1933): nur bei unsicheren Briefen oder bei jedem. */
+  erkennungKiWann: (kiWann: KiWann) => anfrage<ErkennungStand>('PUT', '/api/werkbank/erkennung', { kiWann }),
   /** Gelerntes (#1681): aus Korrekturen gelernt – Übersicht, je Eintrag löschen, alles für einen Absender vergessen. */
   gelerntes: () => anfrage<GelerntFuerWerkbank[]>('GET', '/api/werkbank/erkennung/gelerntes'),
   gelerntLoeschen: (id: string) => anfrage<{ geloescht: number }>('DELETE', `/api/werkbank/erkennung/gelerntes/${encodeURIComponent(id)}`),

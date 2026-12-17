@@ -9,7 +9,7 @@ import type { KernTyp } from '../../../shared/src/paketeinstellungen';
 import { ApiFehler } from '../api/anfrage';
 import { paketeApi } from '../api/pakete';
 import { sucheApi, type ErkennungStand, type FragenStand } from '../api/suche';
-import { abflussBestaetigen, ErkennungFeld } from './ErkennungPaket';
+import { abflussBestaetigen, ErkennungFeld, type ErkennungWert } from './ErkennungPaket';
 import { fragenEingabe, FragenGrenzenFeld, type FragenEingabe } from './FragenGrenzen';
 import { KiTypenFeld } from './KiTypen';
 import { PaketAktionenFeld } from './PaketAktionen';
@@ -29,7 +29,8 @@ export function kernWerte(paket: string, d: KernDaten, arten: readonly KernTyp[]
   for (const a of arten) {
     if (a === 'ki_mappentypen' && d.ki) w[a] = d.ki.typen.filter((x) => x.zugelassen).map((x) => x.id);
     if (a === 'fragen_grenzen' && d.fragen) w[a] = fragenEingabe(d.fragen.grenzen);
-    if (a === 'erkennung_standard' && d.erkennung) w[a] = d.erkennung.standard.paket === paket;
+    if (a === 'erkennung_standard' && d.erkennung)
+      w[a] = { an: d.erkennung.standard.paket === paket, wann: d.erkennung.kiWann ?? 'unsicher' } satisfies ErkennungWert;
     if (a === 'mappenaktionen' && d.aktionen) w[a] = d.aktionen.paketAus[paket] ?? [];
   }
   return w;
@@ -51,7 +52,8 @@ const gleich = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(
 /** Vor dem Speichern: Datenabfluss bestätigen, wenn ein Paket mit Netz Standard der Erkennung wird. false = abgebrochen. */
 export async function kernBestaetigen(paket: Paket, d: KernDaten, alt: KernWerte, neu: KernWerte): Promise<boolean> {
   const ich = d.erkennung?.pakete.find((x) => x.id === paket.id);
-  if (neu.erkennung_standard === true && alt.erkennung_standard !== true && ich?.netz) return abflussBestaetigen(ich.name);
+  const an = (w: KernWerte) => (w.erkennung_standard as ErkennungWert | undefined)?.an === true;
+  if (an(neu) && !an(alt) && ich?.netz) return abflussBestaetigen(ich.name);
   return true;
 }
 
@@ -61,6 +63,17 @@ async function kiSpeichern(k: KiUebersicht, alt: string[], neu: string[]): Promi
     nachher = new Set(neu);
   let stand = k;
   for (const x of k.typen.filter((y) => vorher.has(y.id) !== nachher.has(y.id))) stand = await sucheApi.setzeKiTyp(x.id, nachher.has(x.id));
+  return stand;
+}
+
+/** Standard für „Aus Dokument ausfüllen“ und „KI fragen“ (#1933) – nur, was sich geändert hat. */
+async function erkennungSpeichern(paket: string, d: KernDaten, alt: unknown, neu: unknown): Promise<ErkennungStand | undefined> {
+  const a = alt as ErkennungWert | undefined,
+    n = neu as ErkennungWert;
+  const netz = !!d.erkennung?.pakete.find((x) => x.id === paket)?.netz;
+  let stand = d.erkennung;
+  if (a?.an !== n.an) stand = await sucheApi.erkennungStandard(n.an ? paket : null, n.an && netz);
+  if (a?.wann !== n.wann) stand = await sucheApi.erkennungKiWann(n.wann);
   return stand;
 }
 
@@ -85,11 +98,7 @@ export async function speichereKern(
         const g = neu[art] as FragenEingabe;
         daten.fragen = await sucheApi.fragenGrenzen({ ausschnitte: Number(g.ausschnitte), zeichen: Number(g.zeichen) });
       }
-      if (art === 'erkennung_standard') {
-        const an = neu[art] === true;
-        const netz = !!d.erkennung?.pakete.find((x) => x.id === paket.id)?.netz;
-        daten.erkennung = await sucheApi.erkennungStandard(an ? paket.id : null, an && netz);
-      }
+      if (art === 'erkennung_standard') daten.erkennung = await erkennungSpeichern(paket.id, d, alt[art], neu[art]);
       if (art === 'mappenaktionen') daten.aktionen = await paketeApi.paketAktionenAusSetzen(paket.id, neu[art] as string[]);
     } catch (e) {
       const ff = e instanceof ApiFehler ? (e.details as { felderFehler?: Record<string, string> } | undefined)?.felderFehler : undefined;
@@ -120,6 +129,6 @@ export function KernEingabe({
     return d.ki ? <KiTypenFeld paket={paket.id} k={d.ki} wert={(wert as string[]) ?? []} setze={setze} /> : null;
   if (art === 'fragen_grenzen') return wert ? <FragenGrenzenFeld wert={wert as FragenEingabe} setze={setze} fehler={fehler} /> : null;
   if (art === 'erkennung_standard')
-    return d.erkennung ? <ErkennungFeld paket={paket.id} s={d.erkennung} wert={wert === true} setze={setze} /> : null;
+    return d.erkennung ? <ErkennungFeld paket={paket.id} s={d.erkennung} wert={wert as ErkennungWert} setze={setze} /> : null;
   return <PaketAktionenFeld paket={paket} wert={(wert as string[]) ?? []} setze={setze} />;
 }

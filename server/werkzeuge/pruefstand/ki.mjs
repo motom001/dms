@@ -55,6 +55,9 @@ export function kiAusUmgebung(env = process.env) {
     throw new Error(
       `Preis für ${modell} unbekannt: KI_PREIS_EIN und KI_PREIS_AUS (US-Dollar je 1 Mio. Token) angeben – oder KI_KOSTENLOS=ja für einen Dienst ohne Kosten`,
     );
+  // Wann die Vorberechnung den Dienst fragt (#1933): nur bei unsicheren Briefen (Vorgabe in Ablago) oder bei jedem.
+  const wann = env.KI_WANN?.trim().toLowerCase() || undefined;
+  if (wann && wann !== 'unsicher' && wann !== 'immer') throw new Error(`KI_WANN „${env.KI_WANN}“: unsicher oder immer`);
   const budget = zahl('KI_BUDGET', env.KI_BUDGET, 0.01, 10000) ?? (preis.ein || preis.aus ? BUDGET_STANDARD : null);
   return {
     anbieter: claude ? CLAUDE : OPENAI,
@@ -68,6 +71,7 @@ export function kiAusUmgebung(env = process.env) {
     hinweisWohin: env.KI_HINWEIS_WOHIN?.trim() || undefined,
     klassifizieren: janein(env.KI_KLASSIFIZIEREN, true),
     ausfuellen: janein(env.KI_AUSFUELLEN, true),
+    ...(wann ? { wann } : {}),
     preis,
     budget,
   };
@@ -116,7 +120,7 @@ export async function richteKiEin(api, ki, log) {
     await api.json('PUT', '/api/werkbank/system/extern/kosten', {
       body: { preise: { [KI_PAKET]: ki.preis }, waehrung: 'USD', budget: ki.budget, hart: ki.budget !== null },
     });
-  await api.json('PUT', '/api/werkbank/erkennung', { body: { paket: KI_PAKET, abfluss: true } });
+  await api.json('PUT', '/api/werkbank/erkennung', { body: { paket: KI_PAKET, abfluss: true, ...(ki.wann ? { kiWann: ki.wann } : {}) } });
   // Verbindung testen: falscher Schlüssel oder Modellname fällt hier auf, nicht erst nach 582 Dokumenten.
   const t = await api
     .json('POST', `/api/werkbank/pakete/${KI_PAKET}/aktionen/verbindung_testen`)

@@ -210,6 +210,15 @@ export class Klassifizierung {
     return { vorschlag, typen, wege, ohneText, bezuege, schwelle, gruende };
   }
 
+  /**
+   * Fragt „Wohin gehört das?“ einen KI-Dienst (#1933)? Ein geladenes Paket mit Netz und dms:klassifizieren, das als
+   * Standard für „Aus Dokument ausfüllen“ gewählt und dessen Datenabfluss bestätigt ist (wie in `perPaketen`).
+   */
+  async kiKlassifiziert(): Promise<boolean> {
+    const wahl = await this.erkennung.standard();
+    return !!wahl.abfluss && (this.anbieter?.pakete() ?? []).some((p) => p.netz && p.id === wahl.paket);
+  }
+
   /** Weg `code` (#1728): gemerkte Codes der Dokumente gegen die Code-Muster der Felder. */
   private async perCode(ziele: Mappentyp[], ids: string[]): Promise<Array<Klassbeleg & { typId: string }>> {
     return codeBelege(ziele, (await this.erkennung.codes?.gemerkte(ids)) ?? []);

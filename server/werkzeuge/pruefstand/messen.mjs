@@ -28,6 +28,25 @@ async function warteAufText(api, postId, { ocr, sekunden }) {
   return doks;
 }
 
+/** So lange wartet der Prüfstand höchstens auf die Vorberechnung im Hintergrund (Sekunden; ein KI-Dienst braucht Zeit). */
+const VORBERECHNUNG_SEKUNDEN = 180;
+
+/**
+ * Erkennung der Post lesen wie im Alltag (#1933): Ablago rechnet nach dem Volltext im Hintergrund vor; der Prüfstand
+ * wartet darauf (`GET`), statt mit „Erkennung neu starten“ (`POST`) alles – auch die Aufrufe des KI-Diensts – doppelt zu
+ * rechnen. Ist die Post schon automatisch zugeordnet, gibt es keine Vorberechnung. Kommt sie nicht, startet der Prüfstand
+ * neu wie früher und vermerkt es.
+ */
+async function liesErkennung(api, postId, sekunden, fehler) {
+  for (let t = 0; t <= sekunden * 2; t++) {
+    const r = await api.json('GET', `/api/mappen/${postId}/erkennung`);
+    if (r?.auto || r?.vorberechnung?.stand === 'fertig' || !r?.vorberechnung) return r;
+    await warte(500);
+  }
+  fehler.push('vorberechnung: nicht fertig geworden, neu gestartet');
+  return api.json('POST', `/api/mappen/${postId}/erkennung`);
+}
+
 /**
  * Vektor eines Dokuments (Paket für Ähnlichkeit) – damit das nächste Dokument es schon findet. Ob es ihn gibt, zeigt
  * „Ähnliche Dokumente“: ohne Vektor 404.
@@ -110,9 +129,10 @@ export async function messeDokument(api, bau, satz, d, o) {
     .json('GET', `/api/dokumente/${dokId}/volltext`)
     .then((v) => (e.text.zeichen = (v?.text ?? '').length))
     .catch((x) => fehler.push(`volltext: ${x.message}`));
-  await api
-    .json('POST', `/api/mappen/${post.id}/erkennung`)
+  await liesErkennung(api, post.id, o.vorberechnungSekunden ?? VORBERECHNUNG_SEKUNDEN, fehler)
     .then((r) => {
+      e.vorberechnung = r.vorberechnung?.stand ?? null;
+      if (r.vorberechnung?.ki) e.kiStufe = r.vorberechnung.ki;
       const n = (id) => bau.namen.get(id) ?? `?${id.slice(0, 8)}`;
       e.absender = (r.absender ?? []).map((x) => n(x.mappeId));
       e.neuerAbsender = !!r.neuerAbsender;

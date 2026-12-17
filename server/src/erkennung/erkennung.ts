@@ -66,9 +66,13 @@ export class Erkennung extends ErkennungPost {
     this.klassifizierung = new Klassifizierung(d, this, repo, this.gelerntes);
     this.vorberechnung = new Vorberechnung(
       {
-        klassifiziere: (e, z) => this.klassifizierung.klassifiziere(e, z),
-        fuerTyp: (typId, e, z) => this.fuerTyp(typId, e, z),
+        klassifiziere: (e, z, o) => this.klassifizierung.klassifiziere(e, z, o),
+        fuerTyp: (typId, e, z, o) => this.fuerTyp(typId, e, z, o),
         abgleichDokumente: (e, z) => this.abgleichDokumente(e, z),
+        kiKlassifiziert: () => this.klassifizierung.kiKlassifiziert(),
+        kiFuerTyp: (typId) => this.kiFuerTyp(typId),
+        kiWann: () => this.kiWann(),
+        kiSchwelle: () => this.kiSchwelle(),
       },
       repo,
       einst,
@@ -189,6 +193,16 @@ export class Erkennung extends ErkennungPost {
     };
   }
 
+  /**
+   * Würde „Aus Dokument ausfüllen“ für diesen Typ einen KI-Dienst fragen (#1933)? Name des Pakets mit Netz, das gewählt,
+   * geladen und mit bestätigtem Datenabfluss ist; sonst null.
+   */
+  async kiFuerTyp(typId: string): Promise<string | null> {
+    const wahl = await this.wahlFuer(typId);
+    const p = this.anbieter?.pakete().find((x) => x.id === wahl.engine);
+    return p?.netz && wahl.abfluss ? p.name : null;
+  }
+
   /** Typ und Zugriff prüfen: bestehende Mappe braucht Bearbeiten, eine neue das Anlegen. */
   private async typFuer(typId: string, mappeId: string | undefined, z?: Zugriff): Promise<{ typ: Mappentyp; mappe?: Mappe }> {
     const typ = z ? z.typen.get(typId) : await this.repo().holeTyp(typId);
@@ -230,7 +244,13 @@ export class Erkennung extends ErkennungPost {
      * `ohne` und `eingebaut` für den Selbsttest (#1675): Gelerntes aus dieser Mappe zählt nicht; nur die eingebaute
      * Erkennung, auch wenn ein Paket gewählt ist.
      */
-    zusatz?: { erechnung?: ERechnung | null; ohne?: string; eingebaut?: boolean },
+    zusatz?: {
+      erechnung?: ERechnung | null;
+      ohne?: string;
+      eingebaut?: boolean;
+      /** Vorberechnung (#1933): ein Paket mit Netz (KI-Dienst) nicht fragen, die eingebaute Erkennung rechnet. */
+      ohneNetz?: boolean;
+    },
   ): Promise<TypVorschlaege> {
     const e = (eingabe ?? {}) as { text?: unknown; dokumente?: unknown; mappe?: unknown; positionen?: unknown };
     const { typ, mappe } = await this.typFuer(typId, typeof e.mappe === 'string' && e.mappe ? e.mappe : undefined, z);
@@ -277,7 +297,8 @@ export class Erkennung extends ErkennungPost {
     let ausPaket: Record<string, unknown> | null = null;
     let gekuerzt = false;
     const wahl = text.trim() && !zusatz?.eingebaut ? await this.wahlFuer(typ.id) : { engine: ENGINE_EINGEBAUT, abfluss: false };
-    if (wahl.engine !== ENGINE_EINGEBAUT) {
+    const netzSparen = (id: string) => !!zusatz?.ohneNetz && !!this.anbieter?.pakete().find((x) => x.id === id)?.netz;
+    if (wahl.engine !== ENGINE_EINGEBAUT && !netzSparen(wahl.engine)) {
       const p = this.anbieter?.pakete().find((x) => x.id === wahl.engine);
       const gesperrt = p ? await this.d.ki.kiSperreFuer(p.id) : () => false;
       const kiTyp = [...quellTypen].find((x) => gesperrt(x));
