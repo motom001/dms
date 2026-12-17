@@ -21,7 +21,7 @@ const ROH = {
     {
       abschnitt: 'Verbindung',
       felder: [
-        { schluessel: 'adresse', name: 'Adresse des Kalenders', typ: 'text', pflicht: true },
+        { schluessel: 'adresse', name: 'Adresse des Kalenders', typ: 'adresse', pflicht: true },
         { schluessel: 'kennwort', name: 'App-Kennwort', typ: 'geheim', pflicht: true },
         { schluessel: 'titel', name: 'Volle Titel', typ: 'janein', standard: false },
       ],
@@ -63,7 +63,7 @@ describe('Einstellungen je Benutzer (#2163)', () => {
     liesBenutzereinstellungen({ einstellungen: [] }, f);
     assert.match(f.join('\n'), /code\.benutzereinstellungen\.name/);
     assert.match(f.join('\n'), /mindestens ein Abschnitt/);
-    for (const typ of ['mappentyp', 'benutzer', 'rolle', 'sicht', 'adresse']) {
+    for (const typ of ['mappentyp', 'benutzer', 'rolle', 'sicht']) {
       const g: string[] = [];
       liesBenutzereinstellungen(
         {
@@ -127,8 +127,11 @@ describe('Einstellungen je Benutzer (#2163)', () => {
   it('Nutzung: Vorgabe alle, sonst nur die Rollen; Werkbank zeigt Namen, nie Werte', async () => {
     const { pb, einst } = await aufbau();
     assert.equal((await pb.meine(BEN)).length, 1);
-    await assert.rejects(pb.setzeNutzung('kalender', ['r-unbekannt'], { email: null }, ['r-familie', 'r-gast']), /Rolle/);
-    assert.deepEqual(await pb.setzeNutzung('kalender', ['r-familie'], { email: null }, ['r-familie', 'r-gast']), { rollen: ['r-familie'] });
+    await assert.rejects(pb.setzeNutzung('kalender', { rollen: ['r-unbekannt'] }, { email: null }, ['r-familie', 'r-gast']), /Rolle/);
+    assert.deepEqual(await pb.setzeNutzung('kalender', { rollen: ['r-familie'] }, { email: null }, ['r-familie', 'r-gast']), {
+      rollen: ['r-familie'],
+      heimnetz: [],
+    });
     assert.equal((await pb.meine(BEN)).length, 0);
     await assert.rejects(pb.mein(BEN, 'kalender'), (e: Error & { status?: number }) => e.status === 403);
     await assert.rejects(pb.speichere(BEN, 'kalender', { werte: {} }), (e: Error & { status?: number }) => e.status === 403);
@@ -138,7 +141,7 @@ describe('Einstellungen je Benutzer (#2163)', () => {
     assert.deepEqual(w.rollen, ['r-familie']);
     assert.equal(w.verbunden.length, 1);
     assert.equal(w.verbunden[0].name, 'Anna');
-    assert.doesNotMatch(JSON.stringify(w), /kalender\.example\.org/, 'keine Werte in der Werkbank');
+    assert.doesNotMatch(JSON.stringify(w), /anna\/|geheim/, 'keine Werte in der Werkbank, nur der Host');
 
     await pb.paketEntfernt('kalender');
     assert.equal(await einst.lies(benutzerSchluessel('kalender')), null);
@@ -168,5 +171,40 @@ describe('Einstellungen je Benutzer (#2163)', () => {
       },
     ]);
     await assert.rejects(pb.aktion(ANNA, 'kalender', 'gibtsnicht'), (e: Error & { status?: number }) => e.status === 404);
+  });
+
+  it('Adresse (#2164): nur https und öffentlich beim Speichern, Heimnetz nur freigegeben, Werkbank sieht den Host', async () => {
+    const aufrufe: unknown[] = [];
+    const { pb } = await aufbau({
+      aktion: async () => '',
+      benutzerAktion: async (_p, _a, _e, benutzer) => {
+        aufrufe.push(benutzer.netz);
+        return 'ok';
+      },
+    } as PaketLaeufer);
+    const speichere = (adresse: string) => pb.speichere(ANNA, 'kalender', { werte: { adresse, kennwort: 'geheim-1', titel: false } });
+    for (const a of ['http://kalender.example.org/', 'https://nextcloud.fritz.box/dav/'])
+      await assert.rejects(
+        speichere(a),
+        (e: Error & { details?: { felderFehler?: Record<string, string> } }) => !!e.details?.felderFehler?.adresse,
+        a,
+      );
+
+    await assert.rejects(pb.setzeNutzung('kalender', { heimnetz: ['https://nextcloud.fritz.box/'] }, { email: null }, []), /Hostnamen/);
+    assert.deepEqual((await pb.setzeNutzung('kalender', { heimnetz: ['NextCloud.fritz.box '] }, { email: null }, [])).heimnetz, [
+      'nextcloud.fritz.box',
+    ]);
+    await speichere('https://nextcloud.fritz.box/dav/');
+    await pb.aktion(ANNA, 'kalender', 'pruefen');
+    assert.deepEqual(aufrufe.at(-1), { adresse: 'https://nextcloud.fritz.box/dav/', heimnetz: true });
+
+    await speichere('https://caldav.icloud.com/123/');
+    await pb.aktion(ANNA, 'kalender', 'pruefen');
+    assert.deepEqual(aufrufe.at(-1), { adresse: 'https://caldav.icloud.com/123/', heimnetz: false });
+    const w = await pb.werkbank('kalender', async () => new Map());
+    assert.equal(w.adresse, true);
+    assert.equal(w.verbunden[0].host, 'caldav.icloud.com');
+    assert.deepEqual(w.heimnetz, ['nextcloud.fritz.box']);
+    assert.doesNotMatch(JSON.stringify(w), /123/, 'nie der Pfad');
   });
 });

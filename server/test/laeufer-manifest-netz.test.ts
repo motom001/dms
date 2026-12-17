@@ -5,7 +5,8 @@
 import assert from 'node:assert/strict';
 import { createServer, type Server } from 'node:http';
 import { after, before, describe, it } from 'node:test';
-import { manifestHostGesperrt, netzErlaubt, netzZiel, oeffentlichesNetz } from '../src/laeufer/prozess';
+import { manifestHostGesperrt, oeffentlichesNetz } from '../src/laeufer/netz-agent';
+import { netzErlaubt, netzZiel } from '../src/laeufer/prozess';
 import { AdresseGesperrt } from '../src/grundlagen/netzadressen';
 
 let server: Server;

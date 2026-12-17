@@ -24,3 +24,7 @@ gekürzt mit server/werkzeuge/schriften/aufbereiten.py), stammen aus dem Noto-Pr
 (https://github.com/notofonts/latin-greek-cyrillic) und stehen unter der SIL Open Font License,
 Version 1.1 (server/schriften/OFL.txt):
 Copyright 2022 The Noto Project Authors (https://github.com/notofonts/latin-greek-cyrillic)
+
+Die eingebaute Kopie der Public Suffix List (server/src/grundlagen/public-suffix-liste.ts, erzeugt mit
+.github/werkzeuge/public-suffix-holen.mjs) stammt von https://publicsuffix.org und steht unter der
+Mozilla Public License, Version 2.0 (https://mozilla.org/MPL/2.0/).

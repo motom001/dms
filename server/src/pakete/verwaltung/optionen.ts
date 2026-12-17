@@ -61,6 +61,8 @@ interface AufrufBenutzer {
   id: string;
   sprache: string | null;
   zeitzone: string;
+  /** Netz zur Adresse, die er selbst eingetragen hat (#2164); heimnetz: Host vom Admin fürs Heimnetz freigegeben. */
+  netz: { adresse: string | null; heimnetz: boolean };
 }
 
 /** Schnittstelle zum Paket-Läufer (#197); kommt mit den Paketen mit Code. */

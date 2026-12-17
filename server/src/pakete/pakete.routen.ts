@@ -459,7 +459,14 @@ function jeBenutzerRouten(k: RoutenKontext): Route[] {
       pfad: '/api/werkbank/pakete/:id/nutzung',
       zugang: 'admin',
       handler: async (a) =>
-        ok(await jb().setzeNutzung(a.params.id, (a.body as { rollen?: unknown } | null)?.rollen ?? null, wer(a), await rollenIds())),
+        ok(
+          await jb().setzeNutzung(
+            a.params.id,
+            (a.body as { rollen?: unknown; heimnetz?: unknown } | null) ?? {},
+            wer(a),
+            await rollenIds(),
+          ),
+        ),
     },
   ];
 }
