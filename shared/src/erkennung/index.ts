@@ -29,3 +29,4 @@ export * from './zeitraum';
 export * from './auswahlliste';
 export * from './stammdaten';
 export { feldWoerter, liesKennungAmAnfang } from './beschriftet';
+export * from './standard';
