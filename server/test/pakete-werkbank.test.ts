@@ -16,6 +16,7 @@ import {
   aktualisierungsRunde,
   EMPFOHLEN_MAX,
   empfehlungen,
+  ergaenzungenZuInstallierten,
   liesKatalog,
   neueVersionen,
   paketArt,
@@ -57,6 +58,61 @@ function kp(id: string, versionen: string[], mehr: Partial<KatalogPaket> = {}): 
 }
 const katalog = (pakete: KatalogPaket[]): Katalog => ({ format: 1, erstellt: '', quelle: '', pakete });
 const inst = (id: string, version: string, url = OFFIZIELL) => ({ id, name: id, version, herkunft: { art: 'katalog' as const, url } });
+
+describe('Ergänzungen zu installierten Paketen (#1720)', () => {
+  const ergaenzung = (id: string, haupt: string, mehr: Partial<KatalogPaket> = {}) => {
+    const p = kp(id, ['1.0.0'], mehr);
+    p.versionen[0].ergaenzt = { paket: haupt };
+    p.versionen[0].abhaengigkeiten = { [haupt]: '>=1.0.0' };
+    return p;
+  };
+  const kataloge = [
+    {
+      url: OFFIZIELL,
+      katalog: katalog([
+        kp('fahrzeuge', ['1.0.0'], { name: 'Fahrzeuge' }),
+        ergaenzung('fahrzeuge.kba', 'fahrzeuge', { name: 'Fahrzeuge – Abruf beim KBA' }),
+        ergaenzung('texterkennung.fra', 'texterkennung'),
+        ergaenzung('texterkennung.ita', 'texterkennung'),
+        ergaenzung('vertraege.miete', 'vertraege'),
+      ]),
+    },
+    { url: WEITERER, katalog: katalog([ergaenzung('haus.extra', 'haus')]) },
+  ];
+
+  it('nennt je installiertem Paket die noch nicht installierten Ergänzungen aus seinem Katalog', () => {
+    const erg = ergaenzungenZuInstallierten(
+      [
+        { ...inst('fahrzeuge', '1.0.0'), name: 'Fahrzeuge' },
+        { ...inst('texterkennung', '1.0.0'), name: 'Texterkennung' },
+        inst('texterkennung.fra', '1.0.0'),
+        // Aus einem anderen Katalog: dort gibt es keine Ergänzung dazu.
+        inst('haus', '1.0.0', OFFIZIELL),
+      ],
+      kataloge,
+      '1.0.0',
+    );
+    assert.deepEqual(
+      erg.map((x) => `${x.haupt.name}: ${x.ergaenzungen.map((e) => e.id).join(', ')}`),
+      ['Fahrzeuge: fahrzeuge.kba', 'Texterkennung: texterkennung.ita'],
+    );
+  });
+
+  it('ausgeblendete zählen nicht; ohne Katalog, hochgeladen oder ohne Hauptpaket nichts', () => {
+    const fahrzeuge = { ...inst('fahrzeuge', '1.0.0'), name: 'Fahrzeuge' };
+    assert.deepEqual(ergaenzungenZuInstallierten([fahrzeuge], kataloge, '1.0.0', new Set(['fahrzeuge.kba'])), []);
+    assert.deepEqual(ergaenzungenZuInstallierten([fahrzeuge], [], '1.0.0'), []);
+    assert.deepEqual(
+      ergaenzungenZuInstallierten(
+        [{ id: 'fahrzeuge', name: 'Fahrzeuge', herkunft: { art: 'hochgeladen', von: null, am: '' } }],
+        kataloge,
+        '1.0.0',
+      ),
+      [],
+    );
+    assert.deepEqual(ergaenzungenZuInstallierten([inst('vertraege.miete', '1.0.0')], kataloge, '1.0.0'), []);
+  });
+});
 
 describe('Neuere Versionen aus den abgerufenen Katalogen (#1167)', () => {
   const kataloge = [
