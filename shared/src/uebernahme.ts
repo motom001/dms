@@ -32,7 +32,7 @@ import { t } from './texte';
 /** Ab dieser Version kennt Ablago `uebernehmen` (#1717); ältere übergehen die Angabe. */
 export const DMS_UEBERNAHME_AB = '0.355.0';
 /** Höchstzahl der Felder bzw. Prüffelder an einem Verweisfeld. */
-export const UEBERNAHME_MAX = 50;
+const UEBERNAHME_MAX = 50;
 
 const paare = (v: unknown): Record<string, string> => {
   if (!v || typeof v !== 'object' || Array.isArray(v)) return {};
