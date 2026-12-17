@@ -768,5 +768,11 @@
   "anbieter.name.ablago.briefsatz": "Letter layout",
   "anbieter.name.ablago.erechnung": "Read e-invoice",
   "ki.ausgenommen": "Excluded: {namen}",
-  "ki.zur-feinabstimmung": "To the fine-tuning"
+  "ki.zur-feinabstimmung": "To the fine-tuning",
+  "jebenutzer.fehler.kein-paket": "This package has no settings per user (or is not installed).",
+  "jebenutzer.fehler.nicht-erlaubt": "You may not use this package. The administration decides who may use it.",
+  "jebenutzer.fehler.gleichzeitig": "Several people are saving at the same time. Please try again.",
+  "jebenutzer.fehler.pflicht": "Required.",
+  "jebenutzer.fehler.zeit": "No answer after {s} seconds.",
+  "jebenutzer.fehler.rolle": "Please choose only existing roles – or “All users”."
 }

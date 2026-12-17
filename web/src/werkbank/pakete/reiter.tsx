@@ -1,3 +1,4 @@
+import { PaketNutzungBlock } from './nutzung';
 import { useEffect, useState, type ReactNode } from 'react';
 import { ReiterFlaeche, Reiter } from '../../bausteine';
 import type { InstalliertesPaket } from '../../../../shared/src/pakete';
@@ -68,7 +69,9 @@ function reiterVon(inst: InstalliertesPaket | null, bietet: boolean): PaketReite
   if (!inst) return [];
   return [
     'uebersicht',
-    ...(hatEinstellungen(inst) || (!!inst.laeufer && fragtPaketdatenAn(inst.laeufer)) ? ['einstellungen' as const] : []),
+    ...(hatEinstellungen(inst) || (!!inst.laeufer && fragtPaketdatenAn(inst.laeufer)) || !!inst.laeufer?.benutzereinstellungen
+      ? ['einstellungen' as const]
+      : []),
     ...(inst.laeufer?.reiter?.ausprobieren ? ['ausprobieren' as const] : []),
     ...(inst.laeufer ? ['verlauf' as const] : []),
     ...(bietet ? ['bietetan' as const] : []),
@@ -128,6 +131,8 @@ export function PaketReiterBlock({
         <ReiterFlaeche id="paket" wert={r.reiter}>
           {hatEinstellungen(inst) && <PaketEinstellungen paket={inst} gespeichert={() => void z.laden()} />}
           {inst.laeufer && fragtPaketdatenAn(inst.laeufer) && <PaketDatenBlock paket={inst.id} />}
+          {/* Einstellungen je Benutzer (#2163): wer das Paket nutzen darf und wer verbunden ist. */}
+          {inst.laeufer?.benutzereinstellungen && <PaketNutzungBlock paket={inst.id} />}
         </ReiterFlaeche>
       )}
       {r.reiter === 'verlauf' && (

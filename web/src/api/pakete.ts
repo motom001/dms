@@ -13,6 +13,7 @@ import type {
   LaeuferZustand,
   RechtePunkt,
 } from '../../../shared/src/pakete';
+import type { BenutzerNutzungStand, BenutzerPaket, PaketNutzung } from '../../../shared/src/benutzereinstellungen';
 import type { Einstellungsbeschreibung } from '../../../shared/src/paketeinstellungen';
 import type { Auslastung, AnzeigeWert, PaketAnzeige, ProbeAntwort, VerlaufEintrag } from '../../../shared/src/paketreiter';
 import type {
@@ -379,6 +380,19 @@ export const paketeApi = {
       'POST',
       `/api/werkbank/pakete/${encodeURIComponent(id)}/beispiele/entfernen`,
     ),
+  /* Einstellungen je Benutzer (#2163): Mein Konto → Schnittstellen und „Wer darf es nutzen“ in der Werkbank. */
+  meinePakete: () => anfrage<BenutzerPaket[]>('GET', '/api/konto/pakete'),
+  meinPaketSpeichern: (id: string, werte: Record<string, unknown>) =>
+    anfrage<BenutzerPaket>('PUT', `/api/konto/pakete/${encodeURIComponent(id)}`, { werte }),
+  meinPaketTrennen: (id: string) => anfrage<BenutzerPaket>('DELETE', `/api/konto/pakete/${encodeURIComponent(id)}`),
+  meinePaketAktion: (id: string, aktion: string) =>
+    anfrage<{ ok: boolean; text: string; stand: BenutzerPaket }>(
+      'POST',
+      `/api/konto/pakete/${encodeURIComponent(id)}/aktionen/${encodeURIComponent(aktion)}`,
+    ),
+  paketNutzung: (id: string) => anfrage<BenutzerNutzungStand>('GET', `/api/werkbank/pakete/${encodeURIComponent(id)}/nutzung`),
+  paketNutzungSpeichern: (id: string, rollen: string[] | null) =>
+    anfrage<PaketNutzung>('PUT', `/api/werkbank/pakete/${encodeURIComponent(id)}/nutzung`, { rollen }),
   paketEinstellungen: (id: string) =>
     anfrage<PaketEinstellungenStand>('GET', `/api/werkbank/pakete/${encodeURIComponent(id)}/einstellungen`),
   /** Einrichtung und Nachweise (#1054): was das Paket anfragt, was angehakt und wirksam ist. */

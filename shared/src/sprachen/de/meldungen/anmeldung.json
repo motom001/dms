@@ -157,5 +157,8 @@
   "konten.sprache-nicht-erlaubt": "Diese Sprache ist in deiner Ablage nicht erlaubt. Wähle eine aus der Liste.",
   "geheimnisse.aussen": "URL aufrufen (Geheimnis für die Signatur)",
   "geheimnisse.aussen.wo": "an der Karte „URL aufrufen“ „Neues Geheimnis“ wählen und beim Empfänger eintragen",
-  "geheimnisse.aussen.was": "Geheimnis von „URL aufrufen“ in „{wert}“"
+  "geheimnisse.aussen.was": "Geheimnis von „URL aufrufen“ in „{wert}“",
+  "geheimnisse.paket-benutzer": "Einstellungen je Benutzer (z. B. Kalender-Zugang)",
+  "geheimnisse.paket-benutzer.wo": "die Person trägt sie in Mein Konto → Schnittstellen neu ein",
+  "geheimnisse.paket-benutzer.was": "Paket „{paket}“: Zugang einer Person"
 }

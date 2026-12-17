@@ -67,6 +67,7 @@ describe('Geheimnisse je Art (#410)', () => {
         titel: 'Anna',
       },
       { quelle: 'einstellung', schluessel: 'paket:konten', wert: { werte: { token: g(9) } } },
+      { quelle: 'einstellung', schluessel: 'paketbenutzer:kalender', wert: { u1: { werte: { kennwort: g(13) } } } },
       { quelle: 'aufruf', schluessel: 'a1', wert: g(11), titel: 'Wassermelder' },
       { quelle: 'aussen', schluessel: 'a1:u', wert: g(12), titel: 'Monitoring' },
       { quelle: 'einstellung', schluessel: 'pruefwort', wert: g('kaputt-3') },
@@ -85,6 +86,7 @@ describe('Geheimnisse je Art (#410)', () => {
       zweifaktor: [1, 1],
       dokpasswort: [2, 1],
       paket: [1, 0],
+      paket_benutzer: [1, 0],
       aufruf: [1, 0],
       aussen: [1, 0],
     });

@@ -157,5 +157,8 @@
   "konten.sprache-nicht-erlaubt": "This language isn’t allowed in your library. Choose one from the list.",
   "geheimnisse.aussen": "Call URL (secret for the signature)",
   "geheimnisse.aussen.wo": "choose \"New secret\" on the \"Call URL\" card and enter it at the receiver",
-  "geheimnisse.aussen.was": "Secret of \"Call URL\" in \"{wert}\""
+  "geheimnisse.aussen.was": "Secret of \"Call URL\" in \"{wert}\"",
+  "geheimnisse.paket-benutzer": "Settings per user (e.g. calendar access)",
+  "geheimnisse.paket-benutzer.wo": "the person enters them again under My account → Connections",
+  "geheimnisse.paket-benutzer.was": "Package “{paket}”: access of one person"
 }

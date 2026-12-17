@@ -768,5 +768,11 @@
   "anbieter.name.ablago.briefsatz": "Briefsatz",
   "anbieter.name.ablago.erechnung": "E-Rechnung lesen",
   "ki.ausgenommen": "Ausgenommen: {namen}",
-  "ki.zur-feinabstimmung": "Zur Feinabstimmung"
+  "ki.zur-feinabstimmung": "Zur Feinabstimmung",
+  "jebenutzer.fehler.kein-paket": "Dieses Paket hat keine Einstellungen je Benutzer (oder ist nicht installiert).",
+  "jebenutzer.fehler.nicht-erlaubt": "Dieses Paket darfst du nicht nutzen. Wer es nutzen darf, legt die Verwaltung fest.",
+  "jebenutzer.fehler.gleichzeitig": "Gerade speichern mehrere gleichzeitig. Bitte noch einmal.",
+  "jebenutzer.fehler.pflicht": "Pflichtfeld.",
+  "jebenutzer.fehler.zeit": "Keine Antwort nach {s} Sekunden.",
+  "jebenutzer.fehler.rolle": "Bitte nur vorhandene Rollen wählen – oder „Alle Benutzer“."
 }
