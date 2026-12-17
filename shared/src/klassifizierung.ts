@@ -553,7 +553,7 @@ const GEGEN_FAKTOR = 0.8;
  */
 export const WERBUNG_AB = 2;
 /** Höchstens so viele Hinweise auf Werbung zählen (aus allen Regionspaketen zusammen). */
-export const WERBUNG_MAX = 400;
+const WERBUNG_MAX = 400;
 
 /** Für den Vergleich von Hinweisen: klein, nur Buchstaben und Ziffern, dazwischen je ein Leerzeichen. */
 const woertlich = (s: string) =>

@@ -5,7 +5,10 @@
  * Lena Muster, example.org).
  */
 import assert from 'node:assert/strict';
-import { describe, it } from 'node:test';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { after, describe, it } from 'node:test';
 import {
   daempfe,
   keinTypGrund,
@@ -16,7 +19,8 @@ import {
   type Einschaetzung,
 } from '../../shared/src/klassifizierung';
 import type { InstalliertesPaket } from '../../shared/src/pakete';
-import { pruefeRegionsregeln, werbungAusPaketen, type Regionsregeln } from '../../shared/src/regionspaket';
+import { DMS_REGION_WERBUNG_AB, pruefeRegionsregeln, werbungAusPaketen, type Regionsregeln } from '../../shared/src/regionspaket';
+import { pruefePakete } from '../src/pakete/paketpruefung';
 import type { Register } from '../../shared/src/model';
 import { speicherDateien } from '../src/dateien/dateispeicher';
 import { Dienst } from '../src/dienst/dienst';
@@ -99,6 +103,24 @@ describe('Hinweise auf Werbung (#1694, rein)', () => {
       ]),
       ['Werbung', 'Gutscheincode', 'Publicité'],
     );
+  });
+
+  it('Regionspaket mit `werbung`: der echte Installer speichert die Hinweise am Paket', async () => {
+    const tmp = mkdtempSync(join(tmpdir(), 'werbung-'));
+    after(() => rmSync(tmp, { recursive: true, force: true }));
+    mkdirSync(join(tmp, 'inhalt'));
+    writeFileSync(
+      join(tmp, 'manifest.yaml'),
+      `schema: 1\nid: region_de\nname: Region Deutschland\nversion: 1.1.0\nbeschreibung: Feiertage.\nautor: { name: Test, github: test }\nlizenz: MIT\ndms: ">=${DMS_REGION_WERBUNG_AB}"\ninhalt:\n  region: inhalt/region.yaml\n`,
+    );
+    writeFileSync(
+      join(tmp, 'inhalt/region.yaml'),
+      'land: DE\nregionen: []\nfeiertage: []\nwerbung: [Newsletter abbestellen, Gutscheincode]\n',
+    );
+    const repo = speicherRepo();
+    const [erg] = await pruefePakete([tmp], { version: DMS_REGION_WERBUNG_AB, repo });
+    assert.deepEqual(erg.gruende, []);
+    assert.deepEqual(werbungAusPaketen(await repo.listePakete()), ['Newsletter abbestellen', 'Gutscheincode']);
   });
 
   it('nie ohne Rückfrage zuordnen, wenn die Post nach Werbung aussieht – auch beim eindeutigen Absender', () => {
