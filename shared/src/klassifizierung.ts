@@ -273,6 +273,22 @@ export interface Klassifizierung {
   schwelle?: number;
   /** Was für oder gegen jeden möglichen Typ spricht (#1645) – je Typ-Id, nur Kennungen und Zahlen. */
   gruende?: Record<string, Typgrund[]>;
+  /**
+   * Fehlendes Paket (#1920): Ein Mappentyp aus einem nicht installierten Paket des Katalogs passt sicher – sicherer als
+   * jeder installierte Typ. Nur Namen aus dem Katalog, nichts aus dem Dokument.
+   */
+  fehlendesPaket?: FehlendesPaket;
+}
+
+/** Ein sicherer Treffer im Katalog für ein Paket, das nicht installiert ist (#1920). */
+export interface FehlendesPaket {
+  /** Id und Name des Pakets im Katalog. */
+  paket: string;
+  paketName: string;
+  /** Schlüssel und Name des Mappentyps im Paket. */
+  typ: string;
+  name: string;
+  sicherheit: number;
 }
 
 /**

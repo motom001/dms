@@ -5,7 +5,7 @@
 import { Fachfehler } from '../grundlagen/fehler';
 import { t } from '../sprache/sprache';
 import { VORSCHLAG_DATEI_MAX } from '../grundlagen/grenzen';
-import { ok, b } from '../http/routen-hilfen';
+import { ok, b, ich } from '../http/routen-hilfen';
 import type { RoutenKontext } from '../http/routen-kontext';
 import type { Route } from '../http/routen-typen';
 
@@ -80,6 +80,18 @@ export function erkennungRouten(k: RoutenKontext): Route[] {
       zugang: 'angemeldet',
       lesend: true,
       handler: async (a) => ok(await dienst.erkennung.fuerBenutzer(a.params.id, await zg(a))),
+    },
+    // Fehlendes Paket (#1920): Familienmitglieder bitten die Verwaltenden darum – ein Hinweis in der Werkbank.
+    {
+      methode: 'POST',
+      pfad: '/api/post/:id/paket-bitte',
+      zugang: 'angemeldet',
+      handler: async (a) => {
+        await dienst.rechtepruefung.pruefeRecht(await zg(a), a.params.id, 'R');
+        const x = (b(a) ?? {}) as { paket?: unknown; typ?: unknown };
+        const i = ich(a);
+        return ok(await dienst.erkennung.fehlendePakete.bitteUm(x.paket, x.typ, a.params.id, { id: i.id, name: i.name || i.email }));
+      },
     },
     {
       methode: 'POST',

@@ -18,6 +18,7 @@
   "erkennung.dieses-dokument-gibt-es": "This document doesn’t exist.",
   "erkennung.hat-noch-keinen-volltext": "“{name}” has no full text yet. Wait until text recognition is finished, or choose a photo.",
   "erkennung.das-paket-fuer-die": "The recognition package “{engine}” isn’t running right now – the built-in recognition has taken over.",
+  "erkennung.paket-unbekannt": "Ablago doesn’t know this package from the catalogue, or it is already installed.",
   "erkennung.fuer-ist-der-datenabfluss": "The data transfer for “{name}” isn’t confirmed – the built-in recognition has taken over.",
   "erkennung.hat-nichts-brauchbares-geliefert": "“{name}” delivered nothing usable – the built-in recognition has taken over.",
   "erkennung.hat-nicht-geantwortet-die": "“{name}” didn’t answer ({message}) – the built-in recognition has taken over.",

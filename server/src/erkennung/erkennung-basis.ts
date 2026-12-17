@@ -9,6 +9,7 @@ import type { DokumenteDienst, DokumentArchivfassung } from '../dokumente';
 import type { SucheDienst } from '../suche';
 import type { Repo } from '../repo';
 import type { Einstellungen } from '../einstellungen/einstellungen';
+import { PAKETVORSCHLAG_EINSTELLUNG } from './fehlendes-paket';
 import type { Auftrag, Fortschritt, PhasenPlan } from '../../../shared/src/auftrag';
 import {
   type ErkennAnbieter,
@@ -101,7 +102,13 @@ export abstract class ErkennungBasis {
 
   /** Für die Werkbank: Standard, die Pakete, die es gibt, und die Schwelle für den Mappentyp (#1645). */
   async engineStand() {
-    return { standard: await this.standard(), pakete: await this.erkennPakete(), schwelle: await this.schwelle() };
+    return {
+      standard: await this.standard(),
+      pakete: await this.erkennPakete(),
+      schwelle: await this.schwelle(),
+      // Fehlendes Paket anbieten (#1920): an, solange es niemand abschaltet.
+      paketvorschlag: (await this.einst()?.lies(PAKETVORSCHLAG_EINSTELLUNG)) !== false,
+    };
   }
 
   /**
@@ -119,7 +126,9 @@ export abstract class ErkennungBasis {
   async setzeStandard(e: unknown): Promise<ReturnType<ErkennungBasis['engineStand']>> {
     const s = this.einst();
     if (!s) throw new Fachfehler(404, t('meldungen.erkennung.einstellungen-sind-nicht'));
-    const x = (e ?? {}) as { paket?: unknown; abfluss?: unknown; schwelle?: unknown };
+    const x = (e ?? {}) as { paket?: unknown; abfluss?: unknown; schwelle?: unknown; paketvorschlag?: unknown };
+    // Fehlendes Paket anbieten (#1920): an oder aus; die Wahl der Erkennung bleibt.
+    if (await this.setzePaketvorschlag(s, x)) return this.engineStand();
     // Nur die Schwelle (#1645, Expertenmodus): die Wahl der Erkennung bleibt, wie sie ist. null = zurück zur Vorgabe.
     if ('schwelle' in x) {
       const n = x.schwelle === null ? null : Number(x.schwelle);
@@ -134,6 +143,14 @@ export abstract class ErkennungBasis {
     await s.schreibe('erkennung_engine', paket ? { paket, ...(x.abfluss === true ? { abfluss: true } : {}) } : null);
     log.info('Erkennung für „Aus Dokument ausfüllen“ gewählt', { paket: paket ?? ENGINE_EINGEBAUT, abfluss: x.abfluss === true });
     return this.engineStand();
+  }
+
+  /** „Ablago schlägt fehlende Pakete vor“ (#1920) speichern; true, wenn sonst nichts zu tun ist. */
+  private async setzePaketvorschlag(s: Einstellungen, x: Record<string, unknown>): Promise<boolean> {
+    if (!('paketvorschlag' in x)) return false;
+    await s.schreibe(PAKETVORSCHLAG_EINSTELLUNG, x.paketvorschlag === false ? false : null);
+    log.info('Fehlende Pakete vorschlagen', { an: x.paketvorschlag !== false });
+    return !('paket' in x) && !('schwelle' in x);
   }
 
   /** Wahl am Mappentyp prüfen (beim Speichern des Typs). */

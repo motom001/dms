@@ -21,6 +21,8 @@ export interface ErkennungStand {
   pakete: Array<{ id: string; name: string; netz: boolean; laeuft: boolean }>;
   /** Ab dieser Sicherheit schlägt „Wohin gehört das?“ einen Mappentyp vor (#1645). */
   schwelle?: number;
+  /** Fehlendes Paket anbieten (#1920); false = abgeschaltet. */
+  paketvorschlag?: boolean;
 }
 /** Werkbank → Suche (#356). */
 export interface SucheStand {
@@ -186,6 +188,8 @@ export const sucheApi = {
     anfrage<ErkennungStand>('PUT', '/api/werkbank/erkennung', { paket, ...(abfluss ? { abfluss: true } : {}) }),
   /** Nur die Schwelle für den Mappentyp (#1645, Expertenmodus); null = Vorgabe. */
   erkennungSchwelle: (schwelle: number | null) => anfrage<ErkennungStand>('PUT', '/api/werkbank/erkennung', { schwelle }),
+  /** Fehlendes Paket anbieten (#1920): an oder aus. */
+  erkennungPaketvorschlag: (paketvorschlag: boolean) => anfrage<ErkennungStand>('PUT', '/api/werkbank/erkennung', { paketvorschlag }),
   /** Gelerntes (#1681): aus Korrekturen gelernt – Übersicht, je Eintrag löschen, alles für einen Absender vergessen. */
   gelerntes: () => anfrage<GelerntFuerWerkbank[]>('GET', '/api/werkbank/erkennung/gelerntes'),
   gelerntLoeschen: (id: string) => anfrage<{ geloescht: number }>('DELETE', `/api/werkbank/erkennung/gelerntes/${encodeURIComponent(id)}`),
