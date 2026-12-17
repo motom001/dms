@@ -72,3 +72,11 @@ import { Kachel, Kacheln } from '../bausteine';
 - Component: `web/src/bausteine/kachel/Kachel.tsx`, appearance: `Kachel.module.css`
 - Pattern page: `web/src/bausteine/kachel/muster.tsx`
 - Test: `web/test/baustein-etikett.test.ts`
+
+### Customising the home page { #startseite-anpassen }
+
+Since #2142 everyone puts together their own home page. The tiles are stored as a list in the account setting `startseite_kacheln` (kind, size `klein`/`mittel`/`gross`, the id for views and folders, the display `zahl`/`liste` for views); without it, `START_VORGABE` applies. Reading, ordering, adding and removing are pure functions in `shared/src/startkacheln.ts` (tests: `shared/test/startkacheln.test.ts`); reading is lenient, anything unknown is dropped. The list only holds ids – what a tile shows it fetches on every call with the person's rights (counters, `GET /api/mappen?sicht=…`, the tree of a folder).
+
+- Grid and customise mode: `web/src/ablage/StartRaster.tsx` (four columns on a computer, two in the narrow middle, one on a phone), bar and "Add tile": `StartAnpassen.tsx`, view and pinned folder: `StartKacheln.tsx`.
+- Dragging via `useZiehen({ raster: true })`: in the grid the left or right half decides "before" or "after".
+- **Shared base:** the customisable grid would be a candidate for `basis-app`. Ablago does not use `@basis-app/ui` yet; until then it stays here, with the model in `shared/` free of UI dependencies, so that moving it only moves files.

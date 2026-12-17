@@ -535,5 +535,19 @@
   "erechnung.test-gut": "Verbunden: {konfiguration}, Validator {validator}.",
   "erechnung.gespeichert": "Gespeichert. E-Rechnungen werden jetzt beim Öffnen geprüft.",
   "erechnung.aus": "Gespeichert. Der Zusatzdienst ist aus.",
-  "erechnung.einstellung": "Zusatzdienst E-Rechnung"
+  "erechnung.einstellung": "Zusatzdienst E-Rechnung",
+  "paketnutzung.titel": "{name} je Benutzer",
+  "paketnutzung.erklaerung": "Die Angaben für „{name}“ trägt jede Person in Mein Konto → Schnittstellen selbst ein. Hier legst du fest, wer das Paket nutzen darf. Adressen und Kennwörter siehst du nie.",
+  "paketnutzung.wer": "Wer darf es nutzen?",
+  "paketnutzung.alle": "Alle Benutzer",
+  "paketnutzung.rollen": "Nur diese Rollen",
+  "paketnutzung.keine-rollen": "Es gibt noch keine Rollen. Ohne Rolle darf niemand das Paket nutzen.",
+  "paketnutzung.speichern": "Speichern",
+  "paketnutzung.gespeichert": "Gespeichert.",
+  "paketnutzung.verbunden": "Verbunden",
+  "paketnutzung.niemand": "Noch niemand ist verbunden.",
+  "paketnutzung.unbekannt": "Gelöschte Person",
+  "paketnutzung.stand-gut": "zuletzt {zeit} erfolgreich",
+  "paketnutzung.stand-fehler": "zuletzt {zeit} fehlgeschlagen",
+  "paketnutzung.seit": "verbunden seit {zeit}"
 }

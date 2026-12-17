@@ -535,5 +535,19 @@
   "erechnung.test-gut": "Connected: {konfiguration}, validator {validator}.",
   "erechnung.gespeichert": "Saved. E-invoices are now checked when opened.",
   "erechnung.aus": "Saved. The add-on service is off.",
-  "erechnung.einstellung": "E-invoice add-on service"
+  "erechnung.einstellung": "E-invoice add-on service",
+  "paketnutzung.titel": "{name} per user",
+  "paketnutzung.erklaerung": "Each person enters the details for “{name}” themselves under My account → Connections. Here you decide who may use the package. You never see addresses or passwords.",
+  "paketnutzung.wer": "Who may use it?",
+  "paketnutzung.alle": "All users",
+  "paketnutzung.rollen": "Only these roles",
+  "paketnutzung.keine-rollen": "There are no roles yet. Without a role, nobody may use the package.",
+  "paketnutzung.speichern": "Save",
+  "paketnutzung.gespeichert": "Saved.",
+  "paketnutzung.verbunden": "Connected",
+  "paketnutzung.niemand": "Nobody is connected yet.",
+  "paketnutzung.unbekannt": "Deleted person",
+  "paketnutzung.stand-gut": "last {zeit} successful",
+  "paketnutzung.stand-fehler": "last {zeit} failed",
+  "paketnutzung.seit": "connected since {zeit}"
 }
