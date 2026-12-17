@@ -282,6 +282,15 @@ export class Dienst extends DienstBauteile {
       kurzzustand: () => this.kurzzustand,
       wecke: () => this.ereignisse.wecke(),
       automatisierungen: () => this.automatisierungsBlick,
+      benachrichtige: (an, schluessel, text) =>
+        this.vertretung.benachrichtigeGebuendelt({
+          empfaengerId: an,
+          mappeId: an,
+          art: 'aenderung',
+          schluessel,
+          von: null,
+          text: () => text,
+        }),
     }));
   }
   private textsatzDienst?: TextsatzDienst;

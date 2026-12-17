@@ -85,5 +85,6 @@
   "mehrere-aendern.grund.pruefung": "Eine Prüfregel oder ein Pflichtfeld lässt die Änderung nicht zu.",
   "mehrere-aendern.grund.automatisierung": "Nicht übernommen: „{name}“ hat den Wert danach wieder geändert.",
   "mehrere-aendern.grund.fehler": "Nicht übernommen: Die Automatisierung „{name}“ ist fehlgeschlagen.",
-  "mehrere-aendern.grund.abgebrochen": "Abgebrochen, bevor die Mappe an der Reihe war."
+  "mehrere-aendern.grund.abgebrochen": "Abgebrochen, bevor die Mappe an der Reihe war.",
+  "mehrere-aendern.fertig": "Felder ändern fertig: „{feld}“ bei {geaendert} von {gesamt} Mappen geändert, {nicht} nicht übernommen, {ausgelassen} ausgelassen."
 }

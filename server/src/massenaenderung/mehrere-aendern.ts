@@ -19,6 +19,7 @@ import { randomUUID } from 'node:crypto';
 import { Fachfehler } from '../grundlagen/fehler';
 import type { Kern, Zugriff } from '../kern';
 import type { MappenDienst } from '../mappen';
+import { nachweis } from '../protokoll/nachweisjournal';
 import { kontext, protokoll } from '../protokoll/protokoll';
 import { istUuid } from '../repo';
 import { t } from '../sprache/sprache';
@@ -60,6 +61,8 @@ export interface MehrereAendernTeile {
   /** Ereignisse gleich verteilen (Verteiler wecken). */
   wecke: () => void;
   automatisierungen: () => AutomatisierungsBlick | undefined;
+  /** Benachrichtigung an die startende Person, wenn der Lauf fertig ist. */
+  benachrichtige: (an: string, schluessel: string, text: string) => Promise<unknown>;
 }
 
 export interface MehrereAendernVorschau {
@@ -310,6 +313,7 @@ export class MehrereAendern {
     lauf.ende = new Date().toISOString();
     await this.speichere(lauf);
     await this.zustand.loesche(STOPP, lauf.id);
+    await this.melde(lauf);
     log.info('Felder mehrerer Mappen geändert', {
       feld: lauf.feld,
       geaendert: lauf.geaendert,
@@ -317,6 +321,31 @@ export class MehrereAendern {
       ausgelassen: lauf.ausgelassen,
       zustand: lauf.zustand,
     });
+  }
+
+  /** Am Ende: Benachrichtigung an die Person und ein Eintrag im Nachweis-Journal für den ganzen Lauf. */
+  private async melde(lauf: MehrereAendernLauf) {
+    const ich = String((await this.repo.holeMappe(lauf.von))?.werte.email ?? lauf.von);
+    void nachweis('betrieb.massenaenderung', {
+      von: ich,
+      feld: lauf.label,
+      modus: lauf.modus,
+      anzahl: lauf.gesamt,
+      geaendert: lauf.geaendert,
+      nichtUebernommen: lauf.nichtUebernommen,
+      ausgelassen: lauf.ausgelassen,
+      zustand: lauf.zustand,
+    });
+    const text = t('meldungen.mehrere-aendern.fertig', {
+      feld: lauf.label,
+      geaendert: lauf.geaendert,
+      gesamt: lauf.gesamt,
+      nicht: lauf.nichtUebernommen,
+      ausgelassen: lauf.ausgelassen,
+    });
+    await this.teile
+      .benachrichtige(lauf.von, `mehrere-aendern:${lauf.id}`, text)
+      .catch((x: unknown) => log.warn('Benachrichtigung nach dem Ändern mehrerer Mappen nicht angelegt', { fehler: (x as Error).message }));
   }
 
   private vermerke(lauf: MehrereAendernLauf, e: AuslassEintrag) {

@@ -138,8 +138,8 @@ for (const pg of [false, ...(process.env.TEST_DATABASE_URL ? [true] : [])]) {
       );
     });
 
-    it('Lauf: nur leere füllen, überschreiben, leeren – mit Historie je Mappe', async () => {
-      const { d, zVera, r1, r2, r3, v1 } = await aufbau(pg);
+    it('Lauf: nur leere füllen, überschreiben, leeren – mit Historie je Mappe und Benachrichtigung', async () => {
+      const { d, admin, zVera, r1, r2, r3, v1 } = await aufbau(pg);
       const ids = [r1.id, r2.id, r3.id, v1.id];
       const l = await laufe(d, zVera, { ids, feld: 'kostenstelle', modus: 'leere', wert: 'K-2' });
       assert.equal(l.zustand, 'fertig');
@@ -149,6 +149,8 @@ for (const pg of [false, ...(process.env.TEST_DATABASE_URL ? [true] : [])]) {
       assert.equal((await d.kern.repo.holeMappe(v1.id))!.werte.kostenstelle, 'K-2');
       const h = (await d.kern.repo.historie(r2.id)).find((x) => x.art === 'geaendert');
       assert.equal((h?.daten.massenaenderung as { lauf?: string })?.lauf, l.id, 'Historie gekennzeichnet');
+      const note = (await d.kern.repo.offeneAufgaben({ mappeIds: [admin.id] })).find((a) => a.art === 'aenderung');
+      assert.match(note?.text ?? '', /Kostenstelle.*3 von 4/, 'Benachrichtigung am Ende');
       const u = await laufe(d, zVera, { ids, feld: 'kostenstelle', modus: 'ueberschreiben', wert: 'K-3' });
       assert.deepEqual([u.geaendert, u.ausgelassen], [4, 0]);
       const leer = await laufe(d, zVera, { ids: [r1.id, r2.id], feld: 'kostenstelle', modus: 'leeren' });

@@ -175,6 +175,19 @@ Manche Angaben sind nur zum Lesen da und haben einen gestrichelten Rahmen – zu
 
     Das gilt für alle Felder, auch für Verweise und Mehrfachauswahl (dort zählt das ganze Feld) und für die Felder, aus denen der Titel entsteht. Eine Sperre („wird gerade bearbeitet“) gibt es nicht; Ablago fragt nur, wenn zwei Änderungen wirklich dasselbe Feld betreffen. Auch Automatiken wie das automatische Zuordnen von Post oder Pakete setzen keine Felder zurück, die du inzwischen geändert hast.
 
+### Mehrere Mappen auf einmal ändern { #mehrere-andern }
+
+Soll dasselbe Feld in vielen Mappen denselben Wert bekommen – etwa die **Kostenstelle** für alle Rechnungen eines Jahres –, wähle die Mappen in der [Ablage](ablage.md) aus und klicke in der Leiste unten auf **Felder ändern …**. Den Knopf sieht nur, wer die Gesamte Verwaltung hat oder eine Rolle mit dem Recht **Mehrere Mappen auf einmal ändern** (siehe [Rollen](benutzer-und-rollen.md#rollen)).
+
+1. **Feld wählen.** Angeboten werden nur Felder, die es in allen ausgewählten Mappen als dasselbe Feld gibt (gleiche Kennung, gleiche Feldart, gleiche Verweisziele bzw. Auswahlwerte). Berechnete, geschützte und eindeutige Felder fehlen.
+2. **Wie ändern?** **Nur leere Felder füllen**, **Überschreiben, auch wo schon ein Wert steht** oder **Feld leeren**.
+3. **Wert eingeben.** Darunter steht, bei wie vielen Mappen schon ein Wert gesetzt ist, wie viele geändert und welche ausgelassen werden – mit Grund, etwa weil dir das Recht fehlt. Laufen bei dieser Änderung Automatisierungen, stehen sie dabei; „sendet nach außen“ heißt, dass sie E-Mails verschicken oder eine Adresse im Netz aufrufen.
+4. **… Mappen ändern …** fragt noch einmal nach und startet dann.
+
+Jede Mappe wird geändert wie von Hand: mit deinen Rechten, den Prüfregeln, einem Eintrag in der [Historie](zusammenarbeit.md#historie) und den Automatisierungen – Mappe für Mappe, damit eine Automatisierung, die E-Mails versendet, nicht alle auf einmal verschickt. Der Lauf geht im Hintergrund weiter, auch wenn du das Fenster schließt; ist er fertig, bekommst du eine Benachrichtigung. **Lauf abbrechen** hört nach der aktuellen Mappe auf; was schon geändert ist, bleibt.
+
+Am Ende steht, wie viele Mappen geändert, **nicht übernommen** oder ausgelassen wurden, und warum. Hat jemand eine Mappe [zwischendurch geändert](#gleichzeitig-bearbeiten), überschreibt Ablago das nicht von sich aus: **Trotzdem überschreiben …** startet für genau diese Mappen einen neuen Lauf. Hat eine Automatisierung den Wert danach wieder geändert oder ist sie fehlgeschlagen, steht das mit einem Link zu ihrem Verlauf dabei.
+
 ## Inhalte übersetzen { #inhalte-ubersetzen }
 
 Ist ein Brief, eine Notiz oder ein Feld in einer anderen Sprache, drückst du darunter **Übersetzung anzeigen** – den Knopf gibt es an langen Textfeldern (bei einzeiligen erst ab ein paar Wörtern), an Notizen und am Volltext eines Dokuments, sobald deine Ablage ein Paket zum Übersetzen hat. Übersetzt wird in deine Sprache aus [Mein Konto](profil.md#sprache), nur auf Knopfdruck.

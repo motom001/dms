@@ -673,6 +673,7 @@
   "daten.k.betrieb.assistent": "Assistant “Ask your library” available",
   "daten.k.betrieb.assistent-paket": "Assistant: package",
   "daten.k.betrieb.wartung": "Maintenance mode",
+  "daten.k.betrieb.massenaenderung": "Fields of several folders changed",
   "daten.k.sicherung.eingerichtet": "Backup set up",
   "daten.k.sicherung.zeitplan": "Backup schedule on",
   "daten.k.sicherung.haeufigkeit": "Backup: frequency",

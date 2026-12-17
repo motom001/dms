@@ -289,6 +289,9 @@ begriffe:
   Verwaltungsrecht:
     begriff: Administration right
     beschreibung: Allows setting up Ablago in administration mode – entirely ("Full administration") or for individual areas. In everyday use the folder type rules apply to this person too. At least one person always has "Full administration".
+  Felder ändern:
+    begriff: Change fields
+    beschreibung: Filling, overwriting or clearing one field in many selected folders in one step. Each folder is changed as if by hand, with rights, history and automations; the run continues in the background. Only full administration and roles with the right "Change several folders at once" may do this.
   Verwaltungsmodus:
     begriff: Administration mode
     beschreibung: A mode you switch on deliberately to administer Ablago, via "Administer Ablago" in the menu under your own name. You see all folders, and whatever you open that you otherwise couldn't see is recorded in its history. It ends at midnight at the latest.

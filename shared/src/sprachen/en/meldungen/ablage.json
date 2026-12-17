@@ -85,5 +85,6 @@
   "mehrere-aendern.grund.pruefung": "A validation rule or required field does not allow the change.",
   "mehrere-aendern.grund.automatisierung": "Not applied: “{name}” changed the value again afterwards.",
   "mehrere-aendern.grund.fehler": "Not applied: the automation “{name}” failed.",
-  "mehrere-aendern.grund.abgebrochen": "Cancelled before it was this folder's turn."
+  "mehrere-aendern.grund.abgebrochen": "Cancelled before it was this folder's turn.",
+  "mehrere-aendern.fertig": "Change fields done: “{feld}” changed in {geaendert} of {gesamt} folders, {nicht} not applied, {ausgelassen} skipped."
 }
