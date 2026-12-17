@@ -102,7 +102,7 @@ If you tick **Text of documents** under **Search in ▾**, Ablago also searches 
 
 ### Typos and other words {#tippfehler-und-andere-worter}
 
-If the search finds **nothing**, it continues with similarly spelled words from your Library – "washing machien" then finds the washing machine. Above the hits there is a notice about this, plus **Did you mean "washing machine"?** – a click searches for exactly this word. If there are exact hits, you only see those. If the administration has set it up, the search also suggests **Did you mean …?** when there are hits but a similar spelling finds more – with the number, e.g. “Did you mean “washing machine”? That finds 12 folders.”; the hits stay the exact ones.
+If the search finds **nothing**, it continues with similarly spelled words from your Library – "washing machien" then finds the washing machine, and "invoices" finds the folder "Invoice electrician", even if you only search the titles. Above the hits there is a notice about this, plus **Did you mean "washing machine"?** – a click searches for exactly this word. If there are exact hits, you only see those. If the administration has set it up, the search also suggests **Did you mean …?** when there are hits but a similar spelling finds more – with the number, e.g. “Did you mean “washing machine”? That finds 12 folders.”; the hits stay the exact ones.
 
 ??? info "More"
     It also finds **names that sound alike** this way: searching for “Meier” also finds “Mayer”, “Maier” and “Meyer” – handy if you only know a name from hearing it. These hits come after the similarly spelled ones.

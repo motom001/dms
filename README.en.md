@@ -193,11 +193,11 @@ Ablago manages personal documents – which is why everything can be checked ope
 
 ## Requests and bugs
 
-As an [issue](https://github.com/motom001/dms/issues/new/choose) in the form of a user story with acceptance criteria – in German or English. What gets implemented is what the maintainer labels `freigegeben` (approved). What comes next and in which order is in the [roadmap](ROADMAP.md) (German). How contributing works is described in [CONTRIBUTING.en.md](CONTRIBUTING.en.md) and in the [developer manual](https://help.ablago.app/entwickler/aktuell/en/).
+As an [issue](https://github.com/motom001/dms/issues/new/choose) in the form of a user story with acceptance criteria – in German or English. What gets implemented is what has moved from status *Draft* to *Backlog*. What comes next and in which order is in the [roadmap](ROADMAP.md) (German). How contributing works is described in [CONTRIBUTING.en.md](CONTRIBUTING.en.md) and in the [developer manual](https://help.ablago.app/entwickler/aktuell/en/).
 
 ## Join in
 
-You use Ablago? **[Tell us how](https://github.com/motom001/dms/issues/new?template=ich-nutze-das-dms.yml)** – voluntarily, with a short form, all fields optional. What others have told is listed under **[Who uses Ablago?](https://github.com/motom001/dms/issues?q=label%3Anutzt-das-dms)**. Ablago itself reports nothing: no telemetry, not even anonymous.
+You use Ablago? **[Tell us how](https://github.com/motom001/dms/discussions/new?category=show-and-tell)** – voluntarily, with a short form, all fields optional. What others have told is listed under **[Who uses Ablago?](https://github.com/motom001/dms/discussions/categories/show-and-tell)**. Ablago itself reports nothing: no telemetry, not even anonymous.
 
 ## Development
 

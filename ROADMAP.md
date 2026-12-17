@@ -17,7 +17,7 @@ Zusammengehörige Wünsche werden zu einer **Etappe** gebündelt – zum Beispie
 
 ## Eine Etappe nach der anderen
 
-- Umgesetzt wird nur, was der Maintainer mit dem Label **`freigegeben`** versieht – in der Regel die Issues der aktuellen Etappe.
+- Umgesetzt wird nur, was im Status **Backlog** oder weiter steht – in der Regel die Issues der aktuellen Etappe.
 - Die nächste Etappe ist schon beschrieben und sortiert, wird aber erst freigegeben, wenn die aktuelle fertig ist. So bauen spätere Funktionen auf dem auf, was es dann wirklich gibt, und Rückmeldungen aus dem Ausprobieren fließen ein.
 - Fehler, die beim Ausprobieren auffallen, werden meist als kleine Korrektur (Patch-Version) zwischendurch behoben.
 - Nach jeder Etappe schauen wir neu hin; die Reihenfolge kann sich dabei ändern.

@@ -12,8 +12,8 @@ import { gebietsschema } from '../../../shared/src/sprache';
  * zum Kopieren oder Herunterladen und das Herunterfahren.
  */
 
-const FORMULAR = 'https://github.com/motom001/dms/issues/new?template=messergebnis-lasttest.yml';
-const SAMMEL = 'https://github.com/motom001/dms/issues/576';
+const FORMULAR = 'https://github.com/motom001/dms/discussions/new?category=messergebnisse-load-test-results';
+const SAMMEL = 'https://github.com/motom001/dms/discussions/categories/messergebnisse-load-test-results';
 export const zahl = (n: number) => n.toLocaleString(gebietsschema());
 const prozent = (q: number) => `${(q * 100).toFixed(2).replace('.', ',')} %`;
 
@@ -219,7 +219,7 @@ export function ergaenzenAus(a: LasttestStand['angaben']): Ergaenzen {
 /**
  * Ergebnis (#1452): ein Ergebnis, der Platz dafür ist von Anfang an da. Solange es fehlt, der Hinweis und die Vorschau
  * von Gerät und Speicher; dann oben der kurze Block für die Gerätemeldung (bis „RAM …“), darunter zum Aufklappen der
- * Rest mit dem ganzen Bericht. Kopieren und Herunterladen nehmen immer alles. Dazu Formular und Sammel-Issue; der Link
+ * Rest mit dem ganzen Bericht. Kopieren und Herunterladen nehmen immer alles. Dazu Formular und Kategorie „Messergebnisse“ in den Discussions; der Link
  * zum Formular kopiert vorher nur den kurzen Block bis zur schließenden ```-Zeile (ein Formularfeld bei GitHub fasst
  * höchstens 65.536 Zeichen, ein ganzer Lauf mit `alle` etwa 121.000) und sagt das in einer kurzen Rückmeldung.
  */

@@ -28,10 +28,10 @@ export function crc32(b: Buffer, start = 0xffffffff): number {
   for (let i = 0; i < b.length; i++) c = TABELLE[(c ^ b[i]) & 0xff] ^ (c >>> 8);
   return c >>> 0;
 }
-const crcEnde = (c: number) => (c ^ 0xffffffff) >>> 0;
+export const crcEnde = (c: number) => (c ^ 0xffffffff) >>> 0;
 
 /** DOS-Zeit und -Datum (lokal). */
-function dosZeit(d: Date): { zeit: number; datum: number } {
+export function dosZeit(d: Date): { zeit: number; datum: number } {
   return {
     zeit: (d.getHours() << 11) | (d.getMinutes() << 5) | Math.floor(d.getSeconds() / 2),
     datum: ((Math.max(1980, d.getFullYear()) - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate(),
@@ -50,7 +50,7 @@ export function zipName(n: string): string {
   );
 }
 
-function lokalerKopf(
+export function lokalerKopf(
   name: Buffer,
   f: { methode: number; crc: number; groesse: number; komprimiert: number; flags: number; version?: number; extra?: Buffer },
   z: { zeit: number; datum: number },
@@ -70,7 +70,7 @@ function lokalerKopf(
   k.writeUInt16LE(extra.length, 28);
   return Buffer.concat([k, name, extra]);
 }
-function zentralerEintrag(
+export function zentralerEintrag(
   name: Buffer,
   f: {
     methode: number;

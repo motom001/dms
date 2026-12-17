@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import type { KatalogEreignis } from '../../shared/src/ereignisse';
 import { automatisierungsProbleme } from '../../shared/src/automatisierung';
-import { FRIST_SCHLUESSEL, fristBis, zustandAusHistorie } from '../../shared/src/auskunft';
+import { FRIST_SCHLUESSEL, FRIST_VERLAENGERT, fristBis, zustandAusHistorie } from '../../shared/src/auskunft';
 import { Automatisierungen, speicherAutomatisierungRepo } from '../src/automatisierung';
 import '../src/automatisierung/automatisierung-karten';
 import { speicherDateien } from '../src/dateien/dateispeicher';
@@ -41,7 +41,16 @@ async function aufbau() {
         key: 'zustand',
         label: 'Zustand',
         typ: 'auswahl',
-        optionen: ['angefragt', 'Auskunft erstellt', 'zugestellt', 'abgerufen', 'Auskunft gelöscht', 'erledigt', 'zurückgezogen'],
+        optionen: [
+          'angefragt',
+          'Frist verlängert',
+          'Auskunft erstellt',
+          'zugestellt',
+          'abgerufen',
+          'Auskunft gelöscht',
+          'erledigt',
+          'zurückgezogen',
+        ],
         beschriftungen: { en: { optionen: { 'Auskunft erstellt': 'access report created' } } },
       },
     ],
@@ -161,6 +170,39 @@ describe('Dann-Karte „Auskunftsanfrage melden“ (#669)', () => {
     assert.equal((await d.kern.repo.offeneAufgaben({ mappeIds: [lena.id] })).length, 1);
     const [l] = await motor.laeufe(zurueck.id);
     assert.match(l.schritte.at(-1)!.text!, /Nicht zurückgezogen \(1\): Es gibt schon eine Auskunft/);
+  });
+
+  it('Frist verlängern (Art. 12 Abs. 3 S. 2 DSGVO): einmal, um zwei Monate, nur mit Begründung und vor Ablauf', async () => {
+    const { d, admin, ersuchen, motor, ereignis, verteile, lena } = await aufbau();
+    const heute = new Date().toISOString().slice(0, 10);
+    const m = await d.mappen.legeMappeAn({ typId: ersuchen.id, werte: { person: lena.id, eingang: heute } }, admin.id);
+    await motor.ereignis(ereignis('mappe.angelegt', { mappe: m.id, typ: ersuchen.id }));
+    await verteile();
+    const [a] = await d.kern.repo.offeneAufgaben({ mappeIds: [lena.id] });
+    const z = await d.rechtepruefung.zugriff({ id: admin.id, rolle: 'admin' });
+    await assert.rejects(d.datenschutzDienst.auskunftVerlaengern(a.id, { begruendung: '  ' }, z, admin.id), { status: 400 });
+    const neu = await d.datenschutzDienst.auskunftVerlaengern(a.id, { begruendung: 'Viele Unterlagen im Keller' }, z, admin.id);
+    assert.equal(neu.datum, fristBis(a.datum!, 2));
+    const [b] = await d.kern.repo.offeneAufgaben({ mappeIds: [lena.id] });
+    assert.equal(b.feldKey, FRIST_VERLAENGERT);
+    assert.equal(b.datum, neu.datum);
+    assert.match(b.text, /Viele Unterlagen im Keller/);
+    await assert.rejects(d.datenschutzDienst.auskunftVerlaengern(a.id, { begruendung: 'noch mal' }, z, admin.id), { status: 409 });
+    assert.deepEqual(await verteile(), ['verlaengert']);
+    assert.equal((await d.mappen.holeMappe(m.id)).mappe.werte.zustand, 'Frist verlängert');
+    const liste = await d.datenschutzDienst.auskunftVerzeichnis([]);
+    const e = liste.find((x) => x.mappeId === lena.id);
+    assert.equal(e?.verlaengert, true);
+    assert.equal(e?.frist, neu.datum);
+  });
+
+  it('abgelaufene Frist lässt sich nicht mehr verlängern', async () => {
+    const { d, admin, ersuchen, motor, ereignis, lena } = await aufbau();
+    const m = await d.mappen.legeMappeAn({ typId: ersuchen.id, werte: { person: lena.id, eingang: '2020-01-15' } }, admin.id);
+    await motor.ereignis(ereignis('mappe.angelegt', { mappe: m.id, typ: ersuchen.id }));
+    const [a] = await d.kern.repo.offeneAufgaben({ mappeIds: [lena.id] });
+    const z = await d.rechtepruefung.zugriff({ id: admin.id, rolle: 'admin' });
+    await assert.rejects(d.datenschutzDienst.auskunftVerlaengern(a.id, { begruendung: 'zu spät' }, z, admin.id), { status: 409 });
   });
 
   it('leeres Personenfeld: übersprungen, kein Fehler', async () => {

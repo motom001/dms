@@ -7,7 +7,7 @@ import { Knopf } from './bausteine';
 
 /** Offizielles Repository; mit Version zeigt der Quellcode-Link auf genau diesen Stand (Tag vX.Y.Z). */
 export const REPOSITORY = 'https://github.com/motom001/dms';
-export const WER_NUTZT = `${REPOSITORY}/issues/466`;
+export const WER_NUTZT = `${REPOSITORY}/discussions/categories/show-and-tell`;
 const LIZENZ = 'https://www.apache.org/licenses/LICENSE-2.0';
 
 export const quellcodeUrl = (version: string | null | undefined) => (version ? `${REPOSITORY}/tree/v${version}` : REPOSITORY);

@@ -14,6 +14,8 @@ Without any setting, the search evens out:
 
 If the search finds **nothing**, it continues with similar words from your Library (similarity via letter groups, pg_trgm) and says so above the hits: "No exact hits for 'washing machien'. Similar spellings are shown." It also suggests **"Did you mean 'washing machine'?"**; a click searches for exactly this word. If there are exact hits, it stays with them – exact hits always come first.
 
+The search also knows **word forms**: "invoices" suggests "invoice", and in German "Rechnungen" suggests "rechnung". PostgreSQL determines the word stem in the languages of your Library (German first, plus every language that text recognition found in your documents). Another form of the same word comes before a similar spelling; compounds such as "Rechnungsbetrag" do not count as a form of "Rechnung".
+
 **Sounds alike:** on top come words that sound the same – using the *Cologne phonetics*, a sound key for German names: “Meier” also finds “Mayer”, “Maier” and “Meyer”. They come after the similarly spelled ones. Ablago computes the sound key itself (function `dms_koelner`), so no further database extension is needed – this works even without `pg_trgm`.
 
 ![Workbench → Packages → Text from PDF and text recognition → Search: typos](bilder/werkbank-suche.png)
