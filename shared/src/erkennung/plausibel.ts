@@ -122,7 +122,7 @@ function pruefeFristNachBrief(v: Record<string, PlausiVorschlag>, lage: PlausiLa
   const inPaar = new Set(lage.paare.flatMap((p) => [p.beginn.key, p.ende.key]));
   for (const { feld } of lage.felder) {
     const x = v[feld.key];
-    if (feld.typ !== 'datum' || nurMonat(feld) || inPaar.has(feld.key)) continue;
+    if (feld.typ !== 'datum' || ohneTag(feld) || inPaar.has(feld.key)) continue;
     if (!x || typeof x.wert !== 'string' || x.wert >= brief || !istFrist(feld, lage.gruppen)) continue;
     senke(x, t('gemeinsam.erkennung.plausibel-vor-brief', { feld: feld.label }));
   }
