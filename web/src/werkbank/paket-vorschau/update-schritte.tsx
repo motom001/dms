@@ -130,11 +130,14 @@ function Rechte({ v, z, heikel, letzter }: { v: PaketVorschau; z: Z; heikel: str
   );
 }
 
-/** Wahlen mit Vorgabe (#1125, #1658, #1174): Ansichten und Teile ersetzen, Automatisierungen – zugeklappt. */
+/**
+ * Wahlen mit Vorgabe (#1125, #1174): Ansichten ersetzen und neue Automatisierungen – zugeklappt. Die Mappentypen stehen
+ * offen in „Was sich ändert“: Was entfällt und wohin die Werte gehen, muss man sehen (#1658); „Felder behalten“ ist dort
+ * schon zugeklappt.
+ */
 function Anpassen({ v, z }: { v: PaketVorschau; z: Z }) {
   const [offen, setOffen] = useState(false);
-  const typen = v.typen.some((x) => x.vorhanden || !x.geloescht);
-  if (!typen && !v.sichten.length && !z.neueAutos.length) return null;
+  if (!v.sichten.length && !z.neueAutos.length) return null;
   return (
     <div>
       <Aufklapper offen={offen} umschalten={() => setOffen(!offen)} steuert="pu-anpassen">
@@ -143,7 +146,6 @@ function Anpassen({ v, z }: { v: PaketVorschau; z: Z }) {
       {offen && (
         <div id="pu-anpassen" className="stapel">
           <p className="leise klein">{t('pakete.update.anpassen.text')}</p>
-          <TypenListe v={v} z={z} />
           <SichtenListe v={v} z={z} />
           {z.neueAutos.length > 0 && (
             <section className="stapel" aria-label={tx('pakete.ablauf.automatisierungen')}>
@@ -168,6 +170,7 @@ function Aenderungen({ v, z }: { v: PaketVorschau; z: Z }) {
       <h3>{t('pakete.update.schritt.aenderungen')}</h3>
       <p className="leise">{z.umbau.length ? tx('pakete.umbau.vorschau.update') : tx('pakete.vorschau.update')}</p>
       <MitkommtAufklappen m={v.mitkommt} />
+      <TypenListe v={{ ...v, typen: v.typen.filter((x) => x.vorhanden || !x.geloescht) }} z={z} />
       {!v.laeufer?.bestaetigen && v.laeufer && <p className="leise">{t('pakete.update.rechte.gleich')}</p>}
       <HinweisListe art="info" liste={v.hinweise ?? []} />
       {/* Dienste im Netz (#1635): wer was bekommt, mit dem Weg zur Feinabstimmung. */}
