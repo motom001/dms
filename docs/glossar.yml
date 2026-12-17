@@ -1200,6 +1200,12 @@ begriffe:
     begegnet: admin
     nicht_verwenden: [Backup (in der Oberfläche)]
     verwandt: [Wiederherstellen, Probe-Wiederherstellung, Vollexport]
+  - begriff: LIESMICH
+    bereich: betrieb
+    beschreibung: Die Textdatei in der ZIP, die Ablago beim Herunterladen einer Sicherung liefert (LIESMICH.txt). Sie nennt für Menschen Datum, Anlass, Version, Umfang, den Fingerabdruck des Schlüssels, den Platz zum Wiederherstellen und die Prüfsumme – und wie es weitergeht. Ohne persönliche Angaben, denn die ZIP ist nicht verschlüsselt.
+    einsteiger: alltag
+    begegnet: admin
+    verwandt: [Sicherung, Fingerabdruck, Notfallblatt]
   - begriff: Probe-Wiederherstellung
     bereich: betrieb
     beschreibung: Prüft eine Sicherung, ohne die echten Daten anzutasten.
