@@ -27,8 +27,8 @@ export const PAKET_WENN_GRENZEN = {
   /** Auslösungen je Paket und Minute (alle Karten zusammen); darüber lehnt Ablago ab (429). */
   jeMinute: 30,
 } as const;
-export const PAKET_WENN_WERTTYPEN = ['text', 'zahl', 'janein'] as const;
-export type PaketWennWerttyp = (typeof PAKET_WENN_WERTTYPEN)[number];
+const PAKET_WENN_WERTTYPEN = ['text', 'zahl', 'janein'] as const;
+type PaketWennWerttyp = (typeof PAKET_WENN_WERTTYPEN)[number];
 
 /** Eine Wenn-Karte im Manifest: Schlüssel, Name, Beschreibung, mitgegebene Werte und – wenn mit Mappe – Mappentypen. */
 export interface PaketWennKarte {
