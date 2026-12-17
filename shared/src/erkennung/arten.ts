@@ -13,6 +13,7 @@ import {
 } from '../model/basis';
 import { PAKET_ID_TEIL, SCHLUESSEL } from '../kennungen';
 import { liesCodeAngaben } from '../codes';
+import { KENNUNG_TEIL_MAX, liesKennungen } from './kennung-angaben';
 /** Die Form der Angaben „Aus Dokument füllen“ steht im Fachmodell (#1278, Schritt 5); hier weiter erreichbar. */
 export { ERKENNUNGSARTEN, type AusDokument, type Erkennungsart, type FeldErkennung } from '../model/basis';
 
@@ -76,7 +77,15 @@ export function liesFeldErkennung(v: unknown, typ: Feldtyp, optionen?: readonly 
   // Standard (#1903): nur bei Verweisen; ob es die Felder gibt, zählt erst bei der Erkennung.
   const st = typ === 'referenz' ? liesStandard(o.standard) : null;
   if (st) e.standard = st;
-  return e;
+  return Object.assign(e, liesKennungAngaben(o, typ));
+}
+
+/** Amtliche Feldkennung und Teil (#1717): nicht bei Verweisen; der Teil nur mit Kennung. */
+function liesKennungAngaben(o: Record<string, unknown>, typ: Feldtyp): Pick<FeldErkennung, 'kennung' | 'teil'> {
+  const kennung = typ === 'referenz' ? [] : liesKennungen(o.kennung);
+  if (!kennung.length) return {};
+  const teil = typeof o.teil === 'number' && Number.isInteger(o.teil) && o.teil >= 1 && o.teil <= KENNUNG_TEIL_MAX ? o.teil : undefined;
+  return teil ? { kennung, teil } : { kennung };
 }
 
 /** `standard: { feld, wenn?: { feld, wert } }` (#1903) mit gültigen Feldkennungen; sonst null. */

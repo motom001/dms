@@ -10,6 +10,7 @@
  * ErkennungPositionen (erkennung-positionen.ts) → ErkennungAbgleich (erkennung-abgleich.ts) → ErkennungPost
  * (erkennung-post.ts) → Erkennung; Typen und Hilfen in erkennung-hilfen.ts.
  */
+import { dokumentabgleichVorschlaege } from './dokumentabgleich';
 import { ErkennungPost } from './erkennung-post';
 import type { ErkennungDienst } from './erkennung-basis';
 import type { Repo } from '../repo';
@@ -398,6 +399,14 @@ export class Erkennung extends ErkennungPost {
     // Beim Auswählen übernehmen (#1037): Werte aus vorgeschlagenen Mappen, mit den Rechten der Person – erst hier, nach
     // einer Erkennung per Paket, damit sie nie an ein KI-Paket gehen (#796).
     await this.d.mappenEingaben.vorbelegenVorschlaege(typ, { vorschlaege, bezuege, neu }, erlaubt, mappe, z);
+    // Abgleich „steht im Dokument“ (#1717): Werte der verknüpften Mappe im Text – nach den Verweisen, nie an ein KI-Paket.
+    await dokumentabgleichVorschlaege(typ, vorschlaege, {
+      text,
+      erlaubt,
+      mappe,
+      quelle: (f, id, zz) => this.d.mappenEingaben.lesbareQuelle(f, id, zz),
+      z,
+    });
     // Standard (#1903): etwa das Standardkonto für Überweisungen – nur, wenn sonst nichts dasteht.
     await this.standardVorschlaege(typ, { vorschlaege, bezuege }, { text, a: angaben, eigen, abgleich: abgl, erlaubt, mappe, z });
     if (verworfen.length)

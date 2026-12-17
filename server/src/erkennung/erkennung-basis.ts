@@ -60,7 +60,7 @@ export interface ErkennungDienst {
   readonly kern: Pick<Kern, 'liesGanz' | 'ereignis' | 'leistung'>;
   readonly rechtepruefung: Pick<ZugriffDienst, 'pruefeRecht' | 'rechteAn' | 'lesbare'>;
   readonly mappentypen: Pick<MappentypenDienst, 'ausDokumentVon' | 'ausPostZiele'>;
-  readonly mappenEingaben: Pick<MappenEingaben, 'vorbelegenVorschlaege' | 'folgeVorschlaege' | 'ausDatumVorschlaege'>;
+  readonly mappenEingaben: Pick<MappenEingaben, 'vorbelegenVorschlaege' | 'folgeVorschlaege' | 'ausDatumVorschlaege' | 'lesbareQuelle'>;
   readonly post: Pick<PostDienst, 'automatischZuordnen' | 'automatischErlaubt' | 'legeAusPostAn'>;
   /** „Alles erledigen“ (#1568): Mappe anlegen, leere Felder füllen – wie von Hand, ohne Person. */
   readonly mappen: Pick<MappenDienst, 'legeMappeAn' | 'aendereMappe'>;

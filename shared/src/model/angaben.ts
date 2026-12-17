@@ -54,6 +54,18 @@ export interface Vorbelegung {
   nach: string;
 }
 
+/**
+ * Abgleich „steht im Dokument“ (#1717, dokumentabgleich.ts) an einem Auswahlfeld: Kommen Werte der Mappe, auf die das
+ * Verweisfeld `verweis` zeigt, im Text des Dokuments vor? Gesucht werden die Felder `felder` des Ziels (etwa
+ * Typgenehmigung, HSN/TSN des Fahrzeugs bei einer ABE). `werte`: die Optionen dieses Felds für gefunden, nicht gefunden
+ * und nicht geprüft; fehlt = die ersten drei Optionen. Nur „gefunden“ ist eine sichere Aussage.
+ */
+export interface Dokumentabgleich {
+  verweis: string;
+  felder: string[];
+  werte?: [string, string, string];
+}
+
 /* ---------- Aus Dokument füllen – am Feld und am Mappentyp (erkennung/arten.ts) ---------- */
 
 export const ERKENNUNGSARTEN = {
@@ -123,6 +135,14 @@ export interface FeldErkennung {
    * Wert hat oder bekommt (etwa „Bezahlt per“ = Überweisung).
    */
   standard?: { feld: string; wenn?: { feld: string; wert: string } };
+  /**
+   * Amtliche Feldkennung (#1717, erkennung/kennung.ts), etwa „B“, „2.1“ oder „P.2/P.4“ auf der Zulassungsbescheinigung:
+   * Der Wert steht rechts neben oder unter ihr. Mehrere = Alternativen (ältere und neuere Nummerierung beim CoC). Gilt
+   * nur, wenn der Mappentyp feststeht – kurze Kennungen wie „K“ sind nur im Zusammenhang eindeutig.
+   */
+  kennung?: string[];
+  /** Nur mit `kennung` (#1717): Teil eines zusammengesetzten Werts, ab 1 („85/6000“: 1 = kW; „KCA00012 4“: 1 ohne Prüfziffer). */
+  teil?: number;
 }
 
 /**
