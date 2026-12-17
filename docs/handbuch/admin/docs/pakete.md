@@ -225,6 +225,16 @@ Das Löschprotokoll vermerkt entfernte Vorgaben als „Unbenutzte Vorgaben eines
 
 **Neue Ergänzungen** zu installierten Paketen (etwa „Abruf beim KBA“ zum Paket Fahrzeuge) zeigt Ablago nach der Suche oben in einem eigenen Hinweis: „Neu für Fahrzeuge: Abruf beim KBA“. Am Knopf steht dann zusätzlich „1 neue Ergänzung“. Installiert wird nichts von selbst, denn manche Ergänzungen holen Daten aus dem Netz. **Ansehen und installieren** öffnet die Ergänzung (bei mehreren das Hauptpaket mit „Dazu passend“). **Ausblenden** merkt sich dein Browser; kommt später eine weitere Ergänzung dazu, steht sie wieder da.
 
+Das Update läuft **in Schritten wie das Installieren**: oben die Schrittleiste, unten **Zurück** und **Weiter: …**, zuletzt **Aktualisieren**. Es gibt nur die Schritte, die das Update braucht:
+
+- **Herkunft** – bei Paketen außerhalb des offiziellen Katalogs oder wenn das Paket erstmals einen [Herausgeber](#herausgeber) nennt; ein Haken.
+- **Rechte** – nur, wenn sich die [Rechte](#rechte-eines-pakets) des Codes geändert haben, in denselben kurzen Sätzen wie beim Installieren. Einen Haken gibt es nur, wenn **heikle** Rechte neu dazukommen (etwa Daten an einen Dienst im Netz). Sonst erlaubst du die geänderten Rechte mit **Weiter**.
+- **Umbau** – wenn das Paket [umbaut](#umbau), mit seinen Rückfragen.
+- **Namen** – wenn ein neuer Mappentyp oder eine neue Ansicht einen Namen bekäme, den es schon gibt.
+- **Was sich ändert** – immer zuletzt: Was mitkommt, neue Einstellungen, geänderte Automatisierungen, Dienste im Netz mit dem Weg zur Feinabstimmung. Wahlen wie „Ansicht ersetzen“ oder „Feld behalten“ sind vorbelegt und liegen unter **Anpassen**.
+
+Ändert ein Update nichts an Rechten, Herkunft oder Umbau, ist es also ein Klick auf **Aktualisieren**. Die Prüfungen auf dem Server bleiben dieselben.
+
 Ein Update bringt, was das Paket neu oder anders mitbringt – außer es [baut um](#umbau), dann sagt die Vorschau das ausdrücklich:
 
 - neue Mappentypen und Ansichten,
@@ -663,6 +673,7 @@ Wie **lange** die Netzaufrufe dauern, steht darunter unter **Externe Dienste** (
 - **Standard für alle Mappentypen:** Werkbank → Pakete → *Paket* → Reiter **Einstellungen** → Abschnitt **Aus Dokument ausfüllen** → **Dieses Paket als Standard für alle Mappentypen nutzen**, dann **Speichern**. Ohne Haken bleibt die eingebaute Erkennung der Standard.
 - **Je Mappentyp:** In der [Erkennung des Mappentyps](mappentypen.md#erkennung) wählst du *Standard aus der Werkbank*, *eingebaut* oder ein bestimmtes Paket.
 - **Datenabfluss:** Darf das Paket ins Netz (feste Adresse oder [Dienst-Adresse](#dienst-adresse)), schickt es den Text der Dokumente dorthin. Diese Wahl geht nur ausdrücklich: Ablago fragt **„Text der Dokumente an einen Dienst schicken?“**, und erst mit **Bestätigen und wählen** gilt sie.
+- **KI fragen** (nur bei einem Paket mit Netz, #1933): Jeder Aufruf eines Dienstes im Netz kann kosten. Mit **nur bei unsicheren Briefen** (Standard) erkennt Ablago neue Post erst selbst und fragt den Dienst nur, wenn der beste Mappentyp unter der [KI-Schwelle](texterkennung.md#schwelle) liegt (Vorgabe 75 %, ab da heißt ein Typ „sicher“). Ausgefüllt wird per KI dann nur der wahrscheinlichste Mappentyp; wählt jemand beim Übernehmen einen anderen, fragt Ablago den Dienst in diesem Moment. War Ablago sicher genug, steht bei *Wohin gehört das?* und unter den Feldern „*Paket* nicht gefragt …“ mit der Sicherheit. **Bei jedem Brief** fragt den Dienst immer – das lohnt sich etwa mit einem kostenlosen Modell im eigenen Netz.
 
 **Was das Paket bekommt:** den Text, aus dem ausgefüllt wird (höchstens 50 000 Zeichen), den Namen des Mappentyps und eine Beschreibung der Felder als JSON Schema – **nie Passwortfelder** und nie Felder, die der Benutzer nicht bearbeiten darf. **Verweise** (z. B. *Organisation*) gleicht Ablago weiterhin selbst mit vorhandenen Mappen ab.
 
@@ -707,6 +718,9 @@ Ist ein Paket mit dem Recht [Fragen an die Ablage beantworten](#recht-antworten)
 |---|---|---|
 | **Höchstens Ausschnitte je Frage** | 1 bis 20 | 8 |
 | **Höchstens Zeichen je Frage** (alle Ausschnitte zusammen) | 500 bis 30 000 | 6 000 |
+| **Höchstens Ausschnitte, wenn nach einem einzelnen Dokument gefragt wird** | 1 bis 30 | 12 |
+
+**Im Zusammenhang:** Ist beim Fragen eine Ansicht, eine Mappe oder ein Dokument offen, sucht Ablago die Ausschnitte standardmäßig nur dort (der Fragende kann auf „Ganze Ablage“ wechseln). Die Rechte bleiben dieselben: Eine Mappe oder ein Dokument geht nur, wenn er die Mappe lesen darf, eine Ansicht nur mit ihren lesbaren Treffern. Bei einer Mappe gehören ihre Angaben und Dokumente dazu, auch ohne passendes Wort. Bei einem einzelnen Dokument schneidet Ablago mehrere Stellen aus ihm heraus – bis zur dritten Grenze oben, die Zeichen je Frage gelten weiter. Der KI-Dienst erfährt im Hinweis, dass sich die Frage auf eine Mappe, ein Dokument oder eine Ansicht bezieht, nicht deren Namen.
 
 Ein einzelner Ausschnitt ist höchstens 1 500 Zeichen lang. Weniger heißt: weniger Daten an den Dienst und schnellere Antworten, aber eher „steht nicht in den Ausschnitten“.
 
@@ -809,7 +823,7 @@ Jeder sieht dabei nur Mappen, die er lesen darf. Den Vektor des Suchbegriffs lie
 | **Vektoren von** | nur, wenn mehrere Pakete mit diesem Recht installiert sind: welches Paket die Vektoren liefert |
 | **Wechsel zu …** | nur während eines Wechsels: für wie viele Dokumente das neue Paket schon gerechnet hat („x von y Dokumenten“) |
 
-**Mehrere Pakete mit Vektoren** (etwa **KI lokal – Ähnlichkeit** und **KI lokal – Ähnlichkeit genau**): Die Vektoren liefert immer nur eins. Ohne Wahl ist es wie bisher das erste nach seiner Kennung. Wählen kannst du auf der Seite des anderen Pakets mit **Vektoren von diesem Paket**. Vorher fragt Ablago nach und nennt, wie lange das Nachrechnen ungefähr dauert – aus der Zahl der Dokumente und der Zeit, die das Paket bisher je Dokument gebraucht hat. Hat es noch keine Dokumente gerechnet, steht dort nur, dass es auf kleinen Geräten (etwa einem Raspberry Pi) Stunden dauern kann. Während des Wechsels:
+**Mehrere Pakete mit Vektoren** (etwa **KI lokal – Ähnlichkeit** und **KI lokal – Ähnlichkeit Stufe 2**): Die Vektoren liefert immer nur eins. Ohne Wahl ist es wie bisher das erste nach seiner Kennung. Wählen kannst du auf der Seite des anderen Pakets mit **Vektoren von diesem Paket**. Vorher fragt Ablago nach und nennt, wie lange das Nachrechnen ungefähr dauert – aus der Zahl der Dokumente und der Zeit, die das Paket bisher je Dokument gebraucht hat. Hat es noch keine Dokumente gerechnet, steht dort nur, dass es auf kleinen Geräten (etwa einem Raspberry Pi) Stunden dauern kann. Während des Wechsels:
 
 - rechnet das neue Paket den Bestand im Hintergrund nach, gedrosselt wie unten beschrieben; den Fortschritt zeigt die Zeile **Wechsel zu …**;
 - sucht Ablago weiter mit den Vektoren des bisherigen Pakets – „Ähnliche Dokumente“ und ähnliche Treffer bleiben also vollständig;

@@ -18,6 +18,8 @@
   "erkennung.dieses-dokument-gibt-es": "Dieses Dokument gibt es nicht.",
   "erkennung.hat-noch-keinen-volltext": "„{name}“ hat noch keinen Volltext. Warte, bis die Texterkennung fertig ist, oder wähle ein Foto.",
   "erkennung.das-paket-fuer-die": "Das Paket „{engine}“ für die Erkennung läuft gerade nicht – die eingebaute Erkennung hat übernommen.",
+  "erkennung.ki-wann-ungueltig": "„KI fragen“ ist entweder „nur bei unsicheren Briefen“ oder „bei jedem Brief“.",
+  "erkennung.ki-gespart": "{name} nicht gefragt: Ablago war sich beim Mappentyp schon sicher ({prozent} %, KI erst unter {schwelle} %).",
   "erkennung.fuer-ist-der-datenabfluss": "Für „{name}“ ist der Datenabfluss nicht bestätigt – die eingebaute Erkennung hat übernommen.",
   "erkennung.hat-nichts-brauchbares-geliefert": "„{name}“ hat nichts Brauchbares geliefert – die eingebaute Erkennung hat übernommen.",
   "erkennung.hat-nicht-geantwortet-die": "„{name}“ hat nicht geantwortet ({message}) – die eingebaute Erkennung hat übernommen.",
@@ -31,6 +33,7 @@
   "fragen.bitte-die-markierten-angaben": "Bitte die markierten Angaben prüfen.",
   "fragen.bitte-eine-frage-eingeben": "Bitte eine Frage eingeben.",
   "fragen.es-ist-kein-paket": "Es ist kein Paket installiert, das Fragen beantwortet.",
+  "fragen.bereich-fehlt": "Diese Mappe, dieses Dokument oder diese Ansicht gibt es nicht oder du darfst sie nicht lesen.",
   "fragen.deine-vorige-frage-laeuft": "Deine vorige Frage läuft noch. Bitte warte die Antwort ab.",
   "fragen.gerade-werden-schon-mehrere": "Gerade werden schon mehrere Fragen beantwortet. Bitte gleich noch einmal.",
   "fragen.angaben-der-mappe": "Angaben der Mappe",
@@ -69,6 +72,8 @@
   "erkennung.anschrift-niederlassung": "gefunden: Anschrift „{fundstelle}“ der Niederlassung „{titel}“",
   "erkennung.standard": "als Standard markiert („{feld}“)",
   "erkennung.standard-person": "als Standard markiert („{feld}“) für {person}, Empfänger des Briefs",
+  "erkennung.gehoert-zu-aussteller": "passender Fall bei {titel}, dem Aussteller",
+  "erkennung.gehoert-zu-mehrere": "einer von {anzahl} passenden Fällen bei {titel}, dem Aussteller – bitte prüfen",
   "erkennung.aussteller-eigen": "Aussteller: {titel}",
   "erkennung.ausgehend-hinweis": "Aussteller ist deine eigene Organisation bzw. jemand aus deinem Haushalt – ausgehend? Bitte prüfen.",
   "erkennung.ausgehend-an": "Gegenseite eines ausgehenden Belegs",
@@ -82,5 +87,8 @@
   "erkennung.selbsttest-ohne-einstellungen": "Der Selbsttest braucht die Einstellungen der Ablage – sie sind gerade nicht erreichbar.",
   "erkennung.postdiagnose-titel": "Warum liegt das in Neue Post?",
   "erkennung.postdiagnose-phase": "Post prüfen",
-  "erkennung.postdiagnose-einheit": "Post"
+  "erkennung.postdiagnose-einheit": "Post",
+  "erkennung.abgleich-gefunden": "{wert} aus {titel} steht im Dokument",
+  "erkennung.abgleich-nicht-gefunden": "Nichts aus {titel} im Dokument gefunden – bitte selbst prüfen",
+  "erkennung.abgleich-nicht-geprueft": "Nicht geprüft: keine verknüpfte Mappe mit Werten zum Vergleichen"
 }

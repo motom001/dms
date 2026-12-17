@@ -181,7 +181,11 @@ export interface Vorschau {
   /** Einstellungen des Pakets (#197): bei einem Update neue und wegfallende Felder. */
   einstellungen: { neu: string[]; weg: string[] } | null;
   /** Code (#338): Rechte, Netzwerkzugriff, Ereignisse (#449) – muss bestätigt werden (bei einem Update nur, wenn sie sich ändern). */
-  laeufer: { rechte: RechtePunkt[]; bestaetigen: boolean } | null;
+  /**
+   * `vorher` (#1817, nur beim Update mit geänderten Rechten): die Rechte der installierten Version – damit die
+   * Oberfläche nur nach geänderten **heiklen** Rechten mit einem Haken fragt. Die Prüfung beim Aktualisieren bleibt.
+   */
+  laeufer: { rechte: RechtePunkt[]; bestaetigen: boolean; vorher?: RechtePunkt[] } | null;
   /** Sprachpaket (#731): Sprache, Abdeckung gegen diese Version, übergangene Texte, Pakete mit Beschriftungen. */
   sprache?: (Sprachangabe & { abdeckung: Abdeckung; uebergangen: number; pakete: string[] }) | null;
   /**

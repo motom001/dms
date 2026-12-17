@@ -14,6 +14,10 @@ import type { Sammlung } from './stand';
  * Nutzung und der Empfehlung im Katalog. Je Paket ein Satz, Ziele im Internet ausdrücklich genannt, ohne Haken. Was die
  * Antwort nicht erlaubt, steht darunter mit einem Satz Grund (#1591). „Weiter“ führt zu den Fragen des Ablaufs (Rechte,
  * Einstellungen, Automatisierungen); „Selbst auswählen“ zeigt den Katalog.
+ *
+ * Knapp (#1997, „Empfohlen“ unter „Was darf Ablago?“): kein zweiter Durchgang. Die Auswahl steht mit je einer Zeile für
+ * Rechte („Rechte ansehen“) und Automatisierungen („Ansehen und ändern“) auf einer Seite; nur was noch fehlt (Pflicht-
+ * Einstellungen, Namen, Heikles) bekommt einen eigenen Schritt.
  */
 
 type Plan = AblaufPlan<PaketVorschau>;
@@ -113,9 +117,12 @@ export function PaketeVorschlag({
   sammeln,
   zurueck,
   ueberspringen,
+  knapp,
 }: {
   s: Sammlung;
   darf: PaketeGrenze;
+  /** Rechte und Automatisierungen knapp auf derselben Seite (#1997). */
+  knapp?: boolean;
   selbst(): void;
   sammeln(w: PaketWahl): void;
   zurueck(): void;
@@ -124,20 +131,35 @@ export function PaketeVorschlag({
   const [versuch, setVersuch] = useState(0);
   const [fragen, setFragen] = useState<Plan | null>(null);
   const { lage, fehler } = useVorschlag(s, darf, versuch);
-  if (fragen)
-    return (
-      <Fragen
-        key={fragen.rechte.stand}
-        plan={fragen}
-        eingabe={() => ({ pakete: fragen.pakete.filter((p) => p.gewaehlt).map((p) => p.id) })}
-        zurueck={() => setFragen(null)}
-        neuerPlan={setFragen}
-        fertig={() => {}}
-        sammeln={sammeln}
-        vorgabe={{ beispiele: [], automatisierungenAus: [] }}
-        ohneBeispielfrage
-      />
-    );
+  const fragenZu = (plan: Plan, l: Lage | null) => (
+    <Fragen
+      key={plan.rechte.stand}
+      plan={plan}
+      eingabe={() => ({ pakete: plan.pakete.filter((p) => p.gewaehlt).map((p) => p.id) })}
+      zurueck={knapp ? zurueck : () => setFragen(null)}
+      neuerPlan={setFragen}
+      fertig={() => {}}
+      sammeln={sammeln}
+      vorgabe={{ beispiele: [], automatisierungenAus: [] }}
+      ohneBeispielfrage
+      knapp={
+        knapp
+          ? {
+              kopf: l && <Auswahl lage={l} plan={plan} />,
+              zusatz: (
+                <>
+                  <Knopf onClick={selbst}>{t('einrichtung.pakete.selbst')}</Knopf>
+                  <Knopf onClick={ueberspringen}>{t('werkbank.paketedazuholen.ueberspringen')}</Knopf>
+                </>
+              ),
+              losText: t('einrichtung.weiter'),
+              zurueckText: t('einrichtung.zurueck'),
+            }
+          : undefined
+      }
+    />
+  );
+  if (fragen) return fragenZu(fragen, lage);
   if (fehler)
     return (
       <>
@@ -159,8 +181,29 @@ export function PaketeVorschlag({
     );
   if (!lage) return <Laedt />;
   const plan = lage.plan;
+  // Knapp (#1997): Auswahl, Rechte und Automatisierungen auf einer Seite – ohne zweiten Durchgang.
+  if (knapp && lage.signiert && plan?.pakete.length) return fragenZu(plan, lage);
   return (
     <div className="stapel">
+      <Auswahl lage={lage} plan={plan} />
+      <div className="knoepfe">
+        <Knopf symbol="pfeil-links" onClick={zurueck}>
+          {t('einrichtung.zurueck')}
+        </Knopf>
+        <Knopf art="haupt" onClick={() => (plan?.pakete.length ? setFragen(plan) : ueberspringen())}>
+          {t('einrichtung.weiter')}
+        </Knopf>
+        <Knopf onClick={selbst}>{t('einrichtung.pakete.selbst')}</Knopf>
+        <Knopf onClick={ueberspringen}>{t('werkbank.paketedazuholen.ueberspringen')}</Knopf>
+      </div>
+    </div>
+  );
+}
+
+/** Ablagos Auswahl (#1566): die Pakete mit je einem Satz, was nicht dabei ist, und was jetzt zu tun ist (#1946). */
+function Auswahl({ lage, plan }: { lage: Lage; plan: Plan | null }) {
+  return (
+    <>
       {!lage.signiert ? (
         <div className="hinweis warn" role="status">
           <p>{t('einrichtung.pakete.vorschlag.unsigniert')}</p>
@@ -190,16 +233,6 @@ export function PaketeVorschlag({
         <p>{t('einrichtung.pakete.vorschlag.aufgabe')}</p>
         <p className="leise klein">{t('einrichtung.pakete.erst')}</p>
       </div>
-      <div className="knoepfe">
-        <Knopf symbol="pfeil-links" onClick={zurueck}>
-          {t('einrichtung.zurueck')}
-        </Knopf>
-        <Knopf art="haupt" onClick={() => (plan?.pakete.length ? setFragen(plan) : ueberspringen())}>
-          {t('einrichtung.weiter')}
-        </Knopf>
-        <Knopf onClick={selbst}>{t('einrichtung.pakete.selbst')}</Knopf>
-        <Knopf onClick={ueberspringen}>{t('werkbank.paketedazuholen.ueberspringen')}</Knopf>
-      </div>
-    </div>
+    </>
   );
 }

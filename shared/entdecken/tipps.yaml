@@ -163,3 +163,9 @@
   handbuch: benutzer/post/#teilen
   fuer: lesen
   ab_version: 0.355.0
+# Meine Geräte (#1921, #1922): Mailprogramm verbinden, Mails mit einem Klick in „Neue Post“.
+- schluessel: meine_geraete
+  bereich: post
+  handbuch: benutzer/profil/#meine-geraete
+  fuer: lesen
+  ab_version: 0.355.0
