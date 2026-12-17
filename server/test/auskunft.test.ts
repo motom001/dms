@@ -779,7 +779,15 @@ for (const pg of [false, ...(process.env.TEST_DATABASE_URL ? [true] : [])]) {
       await new Promise((r) => setTimeout(r, 50));
       assert.ok((await rufe(admin, 'GET', '/api/werkbank/datenschutz')).body, 'noch da');
       dl.datei!.ausgeliefert?.();
-      await new Promise((r) => setTimeout(r, 50));
+      // Das Löschen läuft im Hintergrund; langsame Läufer brauchen dafür mehr als ein paar Millisekunden.
+      for (let i = 0; i < 100; i++) {
+        await new Promise((r) => setTimeout(r, 20));
+        const weg = await rufe(admin, 'GET', '/api/werkbank/auskunft/:id/zip', { params: { id: stand.id } }).then(
+          () => false,
+          () => true,
+        );
+        if (weg) break;
+      }
       await assert.rejects(
         rufe(admin, 'GET', '/api/werkbank/auskunft/:id/zip', { params: { id: stand.id } }),
         status(404),

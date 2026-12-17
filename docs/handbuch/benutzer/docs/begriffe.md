@@ -234,6 +234,10 @@ Siehe auch: [Suchfeld oben](#suchfeld-oben), [Erweiterte Suche](#erweiterte-such
 Für wen eingehende Post im Haushalt ist – eine Person (Benutzer). Solange die Post neu ist, steht sie bei ihr unter „Zu erledigen“ mit der Aufgabe „Post für dich“; die gibt es nur, wenn „An“ ein Benutzer ist. Die Adressen einer versendeten E-Mail stehen in „An (Adresse)“.  
 Siehe auch: [Post](#post), [Von (Post)](#von-post).
 
+<a id="anheften"></a>**Anheften** · ✓ Alltagswort · alle  
+Eine Mappe als Kachel auf die eigene Startseite holen („An die Startseite heften“, im Menü „Mappe ▾“). Die Kachel zeigt die Mappe und die Mappen, die an ihr hängen – nur, solange man sie lesen darf. Ansichten heftet man links im Baum an.  
+Siehe auch: [Startseite anpassen](#startseite-anpassen), [Favoriten](#favoriten).
+
 <a id="archivfassung"></a>**Archivfassung** · ~ mit Erklärung · alle  
 Ein durchsuchbares PDF/A, das ein Paket wie PDF/A zusätzlich zu einem Dokument ablegt – ein Format, das sich auch in vielen Jahren und ohne Ablago noch öffnen lässt. Das Original bleibt unverändert. Gibt es eine, zeigt Ablago sie an („Ansicht: Archivfassung (PDF/A)“). Auch PDFs, Scans, Fotos und E-Mails (.eml, .msg) bekommen eine; eine E-Mail liest man darin wie einen Brief.  
 Siehe auch: [Dokument](#dokument), [Version](#version).
@@ -298,6 +302,10 @@ Die Geschichte einer Mappe – Änderungen vorher und nachher, Dokumente, Papier
 Ein Link mit Ablaufdatum, Höchstzahl an Dateien und wahlweise Passwort. Wer ihn hat, sieht nur den Namen der Ablage und den Text der anfordernden Person und kann Dateien hochladen – nichts aus der Ablage selbst. Lässt sich jederzeit widerrufen; jedes Hochladen steht in der Historie der Post und im Protokoll. Andere sagen dazu: Datei-Anfrage, Upload-Link.  
 Siehe auch: [Dokumente anfordern](#dokumente-anfordern), [Neue Post](#neue-post).
 
+<a id="kachel"></a>**Kachel** · ✓ Alltagswort · alle  
+Ein Feld auf der Startseite (und der Übersicht der Werkbank) mit einer Zahl oder einer kurzen Liste und einem Klick dahinter, z. B. „Zu erledigen“ oder eine Ansicht.  
+Siehe auch: [Startseite anpassen](#startseite-anpassen).
+
 <a id="kanal"></a>**Kanal** · ✗ Fachwort · alle  
 Wie Post in Ablago kam oder hinausging. Ablago setzt Hochgeladen, E-Mail, Ordner (Eingangsordner) und API selbst; Scan, Import und WebDAV lassen sich in der Liste von Hand wählen.
 
@@ -325,6 +333,10 @@ Siehe auch: [Post](#post), [Neue Post](#neue-post).
 <a id="standardkonto"></a>**Standardkonto** · ✓ Alltagswort · alle  
 Ein Konto, an dem „Standard für Überweisungen“ angehakt ist. Ablago schlägt es an einer Rechnung zum Überweisen im Feld „Konto“ vor, wenn es sonst keins erkennt – unsicher, zum Prüfen. Es gibt eins je Person (das Konto, dessen einziger Inhaber sie ist) und eins für den Haushalt (gemeinsames Konto oder Konto ohne Inhaber); hakt man es an einem weiteren Konto für dieselben Personen an, ist es am bisherigen aus.  
 Siehe auch: [Aus Dokument füllen](#aus-dokument-fullen).
+
+<a id="startseite-anpassen"></a>**Startseite anpassen** · ✓ Alltagswort · alle  
+Jede Person stellt ihre Startseite selbst zusammen – welche Kacheln dort stehen, in welcher Reihenfolge und Größe (klein, mittel, groß). Dazu kommen jede Ansicht als Zahl oder Liste und angeheftete Mappen. Gilt nur für die eigene Person; „Zurück zur Vorgabe“ stellt die Startseite ab Werk wieder her.  
+Siehe auch: [Kachel](#kachel), [Ansicht](#ansicht), [Anheften](#anheften).
 
 <a id="suchfeld-oben"></a>**Suchfeld oben** · ✓ Alltagswort · alle  
 Das eine Suchfeld in der Kopfzeile, auf jeder Seite der Ablage. Enter zeigt alle Treffer in der erweiterten Suche; in einer Ansicht filtert es die Liste und zeigt den Bereich als Chip „in: …“.  
@@ -819,6 +831,7 @@ Wer Oberfläche, Handbuch, Hilfetexte oder Release-Notizen schreibt, verwendet d
 | Administrator | Admin (in der Oberfläche), Administrator (für eine Person mit Verwaltungsrecht) | – |
 | Allgemeine Suche | – | `inSuche, inAllgemeinerSuche` |
 | An (Post) | Für (als Feldname), Empfänger (als Feldname) | `an` |
+| Anheften | Pinnen | – |
 | Anlage | Anhang, Beilage, Unterdokument | `Dokument.anlageZu, Dokument.anlageNr, dms:anlagen` |
 | Anmeldung über einen Anbieter | SSO, OIDC (in der Oberfläche) | – |
 | Ansicht | Sicht, Filter, View | `Sicht` |
@@ -870,6 +883,7 @@ Wer Oberfläche, Handbuch, Hilfetexte oder Release-Notizen schreibt, verwendet d
 | Historie | Protokoll (an der Mappe), Verlauf (an der Mappe) | `Historieneintrag` |
 | Hochlade-Link | Upload-Link, Freigabelink | `hochladeLinks, hochlade_links` |
 | Ist Teil einer anderen Mappe | Untertyp, Untermappentyp, Vererbung | `Mappentyp.teilVon, gehoertZu, shared/src/teile.ts` |
+| Kachel | Widget, Karte (für die Kachel) | `Kachel` |
 | Kann aus Post angelegt werden | – | `Mappentyp.ausPost` |
 | Kennung | Schlüssel (für Felder), Key | `key, schluessel` |
 | Kennworthinweis | Passworthinweis, Merkhilfe | – |
@@ -909,6 +923,7 @@ Wer Oberfläche, Handbuch, Hilfetexte oder Release-Notizen schreibt, verwendet d
 | Sonst | Else-Zweig, Andernfalls | `sonst` |
 | Standardkonto | Hauptkonto, Default-Konto | `erkennung.standard, shared/src/erkennung/standard.ts` |
 | Standardwert | Defaultwert | – |
+| Startseite anpassen | Dashboard, Widget | `startseite_kacheln, StartKachel` |
 | Stichtag | – | `stichtag` |
 | Stufe | Expertenmodus (für die Werkbank-Leiste) | `STUFEN, Vorlage` |
 | Suchfeld oben | Schnellsuche, Schnell finden | `KopfSuche, SucheOben` |

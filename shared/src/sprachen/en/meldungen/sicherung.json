@@ -114,6 +114,7 @@
   "vollexport.nicht-enthalten-abruf-links": "not included: download links of access requests (#455, hashes; the evidence is in daten/historie.jsonl)",
   "vollexport.nicht-enthalten-hochlade-links": "not included: upload links (#2004, hashes; what was uploaded is in daten/historie.jsonl)",
   "vollexport.nicht-enthalten-anmeldungen": "not included: sign-ins",
+  "vollexport.nicht-enthalten-profilbilder": "not included: profile pictures (included in the backup)",
   "vollexport.nicht-enthalten-zustand-zwischen": "not included: state between requests (failed attempts, locks, one-time tickets, #744)",
   "vollexport.nicht-enthalten-ergebnis-der": "not included: recognition result per post (#336, recalculated from the full text)",
   "vollexport.nicht-enthalten-absender-ziele": "not included: where a sender's post was filed (#2013, also in the folders' history)",

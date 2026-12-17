@@ -161,7 +161,7 @@ rauchtest(
   async (s) => {
     // Startseite: Favoriten leer → leise, ohne Haken; „Nichts zu erledigen“ darf grün sein.
     await s.goto(BASIS + '/ablage/start');
-    const fav = s.locator('[data-kachel="wahl"]');
+    const fav = s.locator('[data-kachel="favoriten"]');
     await fav.waitFor();
     if (await fav.locator('[data-leer]').count()) assert.equal(await fav.locator('[data-leer]').getAttribute('data-leer'), 'leise');
     // Suchfeld „Ansicht suchen …“: leer ohne Platz für das „×“ (das war der Grund für „..“); reicht der Platz bei breiter

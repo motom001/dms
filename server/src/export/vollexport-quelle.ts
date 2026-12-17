@@ -64,6 +64,7 @@ export const EXPORT_TABELLEN: Record<string, string> = {
   auskunft_links: t('meldungen.vollexport.nicht-enthalten-abruf-links'),
   hochlade_links: t('meldungen.vollexport.nicht-enthalten-hochlade-links'),
   sitzungen: t('meldungen.vollexport.nicht-enthalten-anmeldungen'),
+  profilbilder: t('meldungen.vollexport.nicht-enthalten-profilbilder'),
   kurzzustand: t('meldungen.vollexport.nicht-enthalten-zustand-zwischen'),
   erkennungen: t('meldungen.vollexport.nicht-enthalten-ergebnis-der'),
   absender_ziele: t('meldungen.vollexport.nicht-enthalten-absender-ziele'),
