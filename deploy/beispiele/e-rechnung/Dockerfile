@@ -1,0 +1,60 @@
+# Zusatzdienst „E-Rechnung“ für Ablago (#2140) – baut sich beim ersten Start auf deinem Gerät (docker compose up -d --build).
+#
+# Holt die amtlichen Werkzeuge der KoSIT in festen Versionen und prüft jede Datei mit ihrer SHA-256-Prüfsumme:
+#   - Validator (Maven Central, enthält Saxon HE)
+#   - Prüfregeln für XRechnung und EN 16931 (validator-configuration-xrechnung)
+#   - Visualisierung (xrechnung-visualization, nur die XSLT-Dateien)
+# und übersetzt den kleinen Dienst ERechnungDienst.java. Das fertige Image enthält nur die Java-Laufzeit, die Werkzeuge
+# und den Dienst; es braucht danach kein Internet mehr.
+#
+# Neue Versionen: unten Version und Prüfsumme gemeinsam ändern. Die Probe der CI (probe.sh) nennt die richtige
+# Prüfsumme, wenn sie nicht passt.
+
+FROM eclipse-temurin:21-jdk-noble AS bau
+ARG VALIDATOR_VERSION=1.6.3
+ARG VALIDATOR_SHA256=799e64befca97d4080e03608c80b85dd5a5ecc5f4ae4f35d1116ec2855b9a7c9
+ARG KONFIGURATION_TAG=v2026-08-31
+ARG KONFIGURATION_DATEI=xrechnung-3.0.2-validator-configuration-2026-08-31.zip
+ARG KONFIGURATION_SHA256=0000000000000000000000000000000000000000000000000000000000000000
+ARG VISUALISIERUNG_TAG=v2026-12-03
+ARG VISUALISIERUNG_SHA256=0000000000000000000000000000000000000000000000000000000000000000
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl unzip && rm -rf /var/lib/apt/lists/*
+WORKDIR /bau
+# Jede Datei laden und prüfen; passt eine Prüfsumme nicht, bricht der Bau ab und nennt die gefundenen.
+RUN set -eu; falsch=0; \
+  hole() { \
+    curl -fsSL --retry 3 -o "$1" "$2"; \
+    ist=$(sha256sum "$1" | cut -d' ' -f1); \
+    if [ "$ist" != "$3" ]; then echo "Prüfsumme falsch: $1 ($2) hat $ist, erwartet $3" >&2; falsch=1; fi; \
+  }; \
+  hole validator.jar "https://repo1.maven.org/maven2/org/kosit/validator/${VALIDATOR_VERSION}/validator-${VALIDATOR_VERSION}-standalone.jar" "$VALIDATOR_SHA256"; \
+  hole konfiguration.zip "https://github.com/itplr-kosit/validator-configuration-xrechnung/releases/download/${KONFIGURATION_TAG}/${KONFIGURATION_DATEI}" "$KONFIGURATION_SHA256"; \
+  hole visualisierung.tar.gz "https://github.com/itplr-kosit/xrechnung-visualization/archive/refs/tags/${VISUALISIERUNG_TAG}.tar.gz" "$VISUALISIERUNG_SHA256"; \
+  [ "$falsch" = 0 ]; \
+  mkdir -p /opt/kosit/konfiguration /opt/kosit/visualisierung /opt/kosit/dienst; \
+  mv validator.jar /opt/kosit/validator.jar; \
+  unzip -q konfiguration.zip -d /opt/kosit/konfiguration; \
+  test -f /opt/kosit/konfiguration/scenarios.xml; \
+  tar -xzf visualisierung.tar.gz --strip-components=3 -C /opt/kosit/visualisierung --wildcards '*/src/xsl/*'; \
+  test -f /opt/kosit/visualisierung/xrechnung-html.xsl
+COPY ERechnungDienst.java .
+RUN javac -encoding UTF-8 -cp /opt/kosit/validator.jar -d /opt/kosit/dienst ERechnungDienst.java \
+  && chmod -R a+rX /opt/kosit
+
+FROM eclipse-temurin:21-jre-noble
+ARG VALIDATOR_VERSION=1.6.3
+ARG KONFIGURATION_TAG=v2026-08-31
+ARG VISUALISIERUNG_TAG=v2026-12-03
+ENV VALIDATOR_VERSION=${VALIDATOR_VERSION} \
+    KONFIGURATION_VERSION=${KONFIGURATION_TAG} \
+    VISUALISIERUNG_VERSION=${VISUALISIERUNG_TAG} \
+    KOSIT_ORDNER=/opt/kosit \
+    PORT=8080
+COPY --from=bau /opt/kosit /opt/kosit
+# Kein root: der Dienst läuft als „nobody“, braucht keine Rechte und schreibt nur nach /tmp.
+USER 65534:65534
+EXPOSE 8080
+HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
+  CMD ["java", "-Xmx32m", "-cp", "/opt/kosit/dienst", "Gesund"]
+ENTRYPOINT ["java", "-XX:MaxRAMPercentage=75", "-XX:+ExitOnOutOfMemoryError", "-Xss4m", "-Djava.io.tmpdir=/tmp", \
+  "-cp", "/opt/kosit/validator.jar:/opt/kosit/dienst", "ERechnungDienst"]
