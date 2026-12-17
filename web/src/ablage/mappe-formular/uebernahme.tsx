@@ -83,7 +83,7 @@ export function UebernahmeVorschlaege({ z }: { z: Kern }) {
         const vom = datumFeld && werte[datumFeld.key] ? formatiere(datumFeld, werte[datumFeld.key]) : '';
         const ziel = { typ: zielTyp ? typName(zielTyp) : '', titel: titelOder(v.ziel!.titel) };
         return (
-          <div key={k} className="hinweis" data-anker={`mappe.uebernahme:${k}`}>
+          <div key={k} className="hinweis info stapel" data-anker={`mappe.uebernahme:${k}`}>
             <p>
               <strong>{t('ablage.mappeformular.uebernahme-titel', ziel)}</strong>
             </p>

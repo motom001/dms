@@ -190,7 +190,11 @@ function useBekannt(details: MappeDetails | null | undefined, roh: RohWerte) {
  * Hat sich die Mappe anderswo geändert (z. B. „Datum auf … setzen“, #130) und ist hier nichts ungespeichert: übernehmen.
  * Dazu die Wache gegen Verlassen mit ungespeicherten Änderungen.
  */
-function useAenderungen(p: FormularProps, w: ReturnType<typeof useWerte>, ad: ReturnType<typeof useAusDokument>) {
+function useAenderungen(
+  p: FormularProps,
+  w: ReturnType<typeof useWerte>,
+  ad: ReturnType<typeof useAusDokument> & Pick<ReturnType<typeof useUebernahmeZustand>, 'ueAn'>,
+) {
   const { mappe, start } = p;
   const werteGeaendert = JSON.stringify(w.roh) !== w.basis;
   const startJson = JSON.stringify(start);
@@ -203,7 +207,8 @@ function useAenderungen(p: FormularProps, w: ReturnType<typeof useWerte>, ad: Re
     if (mappe && !werteGeaendert) w.setStand(mappe.geaendert);
   }, [startJson, mappe?.geaendert]); // eslint-disable-line react-hooks/exhaustive-deps -- nur übernehmen, wenn sich die gespeicherten Werte ändern (#609)
   const dokumenteGeaendert = w.neueDateien.length > 0 || w.entfernt.length > 0;
-  const danachOffen = !!ad.adPositionen?.an || ad.adDazu.some((x) => x.an);
+  // Angehakte Änderungen an der verknüpften Mappe (#1717) sind auch etwas zu speichern.
+  const danachOffen = !!ad.adPositionen?.an || ad.adDazu.some((x) => x.an) || Object.values(ad.ueAn).some(Boolean);
   useUngespeichert(werteGeaendert || dokumenteGeaendert);
   return { werteGeaendert, startJson, dokumenteGeaendert, danachOffen };
 }
@@ -313,7 +318,7 @@ export function useFormularKern(p: FormularProps) {
   // Vorschläge in die verknüpfte Mappe (#1717): Vorschau und Haken, angewendet nach dem Speichern.
   const ue = useUebernahmeZustand();
   const b = useBekannt(details, w.roh);
-  const ae = useAenderungen(p, w, ad);
+  const ae = useAenderungen(p, w, { ...ad, ueAn: ue.ueAn });
   // Speicherleiste (#1211): Reiter und Fläche gehören über diese Id zusammen.
   const registerId = `mappe-${useId().replace(/:/g, '')}`;
   const reg = register.find((x) => x.key === w.aktiv) ?? register[0];
