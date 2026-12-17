@@ -167,7 +167,7 @@ Zwei Hinweise schließt du stattdessen mit einem eigenen Knopf ab – sie kommen
 | Datenbank-Anbindung geändert, Neustart nötig | gelb | `anbindung.neustart` |
 | Ablago meldet sich noch mit MD5 an der Datenbank an – [auf SCRAM umstellen](installation.md#scram); auch im Systemzustand | gelb | `datenbank.md5` |
 | ABLAGO_LASTTEST in einer echten Installation | gelb | `lasttest` |
-| Die [Beispiel-Ablage](beispielablage.md) ist angelegt (bis du sie entfernst) | Hinweis | `beispielablage` |
+| [Demo-Daten](demodaten.md) sind geladen (bis du sie entfernst) | Hinweis | `demodaten` |
 | Paket braucht noch Einstellungen | gelb | `paket-einstellungen` |
 | Pakete angehalten – je mit Grund in Worten ([Anhalten](pakete.md#anhalten)) | gelb | `pakete.angehalten` |
 | Pakete nicht vollständig – Lösungen am Paket ([Beschädigtes Paket](pakete.md#beschaedigt)) | gelb | `pakete.beschaedigt` |

@@ -167,7 +167,7 @@ Two notices you close with a button of their own instead – they don't come bac
 | Database connection changed, restart needed | yellow | `anbindung.neustart` |
 | Ablago still logs in to the database with MD5 – [switch to SCRAM](installation.md#scram); also in the system status | yellow | `datenbank.md5` |
 | ABLAGO_LASTTEST in a real installation | yellow | `lasttest` |
-| The [Example Library](beispielablage.md) is set up (until you remove it) | notice | `beispielablage` |
+| [Demo data](demodaten.md) is loaded (until you remove it) | notice | `demodaten` |
 | Package still needs settings | yellow | `paket-einstellungen` |
 | Packages paused – each with the reason in words ([Pausing](pakete.md#anhalten)) | yellow | `pakete.angehalten` |
 | Packages not complete – solutions on the package ([Damaged package](pakete.md#beschaedigt)) | yellow | `pakete.beschaedigt` |
