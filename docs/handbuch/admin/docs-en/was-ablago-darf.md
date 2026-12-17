@@ -47,6 +47,8 @@ The tour **Keep areas away from services on the network** (assistant → Tips) s
 
 Values Ablago is unsure about are never applied on its own. Folder types with **Never assign automatically here** and folder types in archive mode stay with the proposal even with “Do everything”.
 
+**New folders only after a passed self-test:** Ablago creates a new folder without asking only for folder types the [self-test](texterkennung.md#selbsttest) confirms: at least 20 examples and under 1 % “sure, but wrong” – in both directions, so neither this type recognised wrongly nor another document wrongly taken for this type. Without a self-test, with an aborted one or with too few examples, it stays with the proposal. If you correct a folder type recognised with certainty twice in 30 days, Ablago proposes it again until a new self-test confirms it. Whether a folder type is filed without asking is shown in the self-test in the column **File without asking**.
+
 Before you raise to **Do everything, I check afterwards**, Ablago shows what will then change directly: Ablago itself (with the folder types that are excluded) and the packages that recognise or classify documents. It is saved only with **Understood, save**.
 
 ### Assign post automatically { #post-zuordnen }

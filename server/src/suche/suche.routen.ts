@@ -86,7 +86,11 @@ export function sucheRouten(k: RoutenKontext): Route[] {
       methode: 'GET',
       pfad: '/api/werkbank/erkennung/selbsttest',
       zugang: 'admin',
-      handler: async (a) => ok(await dienst.erkennung.selbsttest.letztes(await zg(a))),
+      handler: async (a) => {
+        const e = await dienst.erkennung.selbsttest.letztes(await zg(a));
+        // Ohne Rückfrage ablegen je Mappentyp (#1695): ob und warum (nicht).
+        return ok(e ? { ...e, ohneRueckfrage: await dienst.erkennung.ohneRueckfrage(e.jeTyp.map((x) => x.typId)) } : null);
+      },
     },
     {
       methode: 'POST',

@@ -47,6 +47,8 @@ Den Weg zeigt auch der Rundgang **Bereiche nicht an Dienste im Netz geben** (Ass
 
 Werte, bei denen sich Ablago unsicher ist, übernimmt es nie von selbst. Mappentypen mit **Hier nie automatisch zuordnen** und Mappentypen im Archivmodus bleiben auch bei „Alles erledigen“ beim Vorschlag.
 
+**Neue Mappe nur mit bestandenem Selbsttest:** Eine neue Mappe legt Ablago ohne Rückfrage nur für Mappentypen an, die der [Selbsttest](texterkennung.md#selbsttest) bestätigt: mindestens 20 Beispiele und unter 1 % „sicher, aber falsch“ – in beide Richtungen, also weder dieser Typ falsch erkannt noch ein anderes Dokument fälschlich als dieser Typ. Ohne Selbsttest, mit einem abgebrochenen oder für zu wenige Beispiele bleibt es beim Vorschlag. Korrigiert ihr einen sicher erkannten Mappentyp zweimal in 30 Tagen, legt Ablago ihn wieder vor, bis ein neuer Selbsttest ihn bestätigt. Ob ein Mappentyp ohne Rückfrage abgelegt wird, steht im Selbsttest in der Spalte **Ohne Rückfrage ablegen**.
+
 Bevor ihr auf **Alles erledigen, ich prüfe danach** erhöht, zeigt Ablago, was dann direkt ändert: Ablago selbst (mit den Mappentypen, die ausgenommen sind) und die Pakete, die Dokumente erkennen oder einordnen. Gespeichert wird erst mit **Verstanden und speichern**.
 
 ### Post automatisch zuordnen { #post-zuordnen }
