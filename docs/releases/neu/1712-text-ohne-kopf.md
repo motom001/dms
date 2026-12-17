@@ -6,4 +6,4 @@ art: minor
 
 ## Verbessert
 
-- Administratorhandbuch, „Mehrere Pakete mit Vektoren“: Das zweite Paket heißt **KI lokal – Ähnlichkeit Stufe 2**.
+- **Handbuch** (#1712): Administratorhandbuch, „Mehrere Pakete mit Vektoren“: Das zweite Paket heißt **KI lokal – Ähnlichkeit Stufe 2**.
