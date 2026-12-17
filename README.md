@@ -186,7 +186,7 @@ Ablago verwaltet persönliche Dokumente – deshalb ist alles offen nachprüfbar
 
 ## Wünsche und Fehler
 
-Als [Issue](https://github.com/motom001/dms/issues/new/choose) im Format einer User Story mit Akzeptanzkriterien – auf Deutsch oder Englisch. Umgesetzt wird, was der Maintainer mit dem Label `freigegeben` versieht. Was als Nächstes kommt und in welcher Reihenfolge, steht im [Fahrplan](ROADMAP.md). Wie Mitarbeit läuft, steht in [CONTRIBUTING.md](CONTRIBUTING.md) und im [Entwicklerhandbuch](https://help.ablago.app/entwickler/aktuell/).
+Als [Issue](https://github.com/motom001/dms/issues/new/choose) im Format einer User Story mit Akzeptanzkriterien – auf Deutsch oder Englisch. Umgesetzt wird, was vom Status *Draft* nach *Backlog* geschoben ist. Was als Nächstes kommt und in welcher Reihenfolge, steht im [Fahrplan](ROADMAP.md). Wie Mitarbeit läuft, steht in [CONTRIBUTING.md](CONTRIBUTING.md) und im [Entwicklerhandbuch](https://help.ablago.app/entwickler/aktuell/).
 
 ## Mitmachen
 

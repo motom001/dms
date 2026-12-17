@@ -4,7 +4,7 @@ Packages extend Ablago with ready-made folder types, views and sample folders. W
 
 ## Where packages live { #wo-pakete-liegen }
 
-All official packages are in the repository **[motom001/dms-registry](https://github.com/motom001/dms-registry)**, one folder per package under `pakete/<id>/`. The same rules apply there as in Ablago: first an issue as a user story; implementation follows the label `freigegeben`. The rules for packages (licences, what is forbidden, names) are in [REGELN.md](https://github.com/motom001/dms-registry/blob/main/REGELN.md).
+All official packages are in the repository **[motom001/dms-registry](https://github.com/motom001/dms-registry)**, one folder per package under `pakete/<id>/`. The same rules apply there as in Ablago: first an issue as a user story; what is in status *Backlog* gets implemented. The rules for packages (licences, what is forbidden, names) are in [REGELN.md](https://github.com/motom001/dms-registry/blob/main/REGELN.md).
 
 ## Package kinds and same keys { #paketarten }
 
