@@ -1,6 +1,7 @@
 import { darfVerwalten } from '../../../shared/src/verwaltungsrecht';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { datumDe, type Termin } from '../../../shared/src/fristen';
+import type { StartKachel } from '../../../shared/src/startkacheln';
 import { t, tn } from '../sprache';
 import { aufgabenApi } from '../api/aufgaben';
 import { mappenApi } from '../api/mappen';
@@ -8,16 +9,18 @@ import { useDaten } from '../daten';
 import { useHandbuch } from '../Hilfe';
 import { Listenkopf } from '../Listenkopf';
 import { useKonto } from '../konto';
-import { Link } from '../ort';
+import { Link, useOrt } from '../ort';
 import { titelOder } from '../seiten';
 import { neuePost } from './NeuePost';
 import { istTouch, postFotografieren } from './PostKamera';
-import { AnsichtSymbol, Symbol } from '../Symbol';
+import { Symbol } from '../Symbol';
 import { darfPostAnlegen } from '../../../shared/src/model';
 import { gebietsschema } from '../../../shared/src/sprache';
 import { sichtName } from '../../../shared/src/beschriftung';
-import { Kachel, Kacheln, Knopf } from '../bausteine';
+import { Kachel, Knopf } from '../bausteine';
 import { useNachsehenAnzahl } from './Nachsehen';
+import { MappeKachel, SichtListeKachel, SichtZahlKachel } from './StartKacheln';
+import { StartRaster, type KachelZusatz } from './StartRaster';
 
 /**
  * Startseite der Ablage (#334), ruhig seit #1219: Begrüßung, vier Kacheln mit je einer Zahl und „Zuletzt geöffnet“.
@@ -28,17 +31,38 @@ import { useNachsehenAnzahl } from './Nachsehen';
  * „Zuletzt geöffnet“ (daneben „Alle anzeigen ›“ öffnet die Liste der letzten 25, #940). In einer leeren
  * Installation stattdessen drei Einstiege. Solange noch keine eigene Post da ist (nur Beispiele aus Paketen), steht oben
  * „Leg deinen ersten Brief ab“ mit Foto, Datei und weiteren Wegen (#1999).
- * Abschalten und Kachel wählen: im Profil (Einstellungen „startseite“, „startseite_kachel“).
+ * Abschalten: im Profil (Einstellung „startseite“). Welche Kacheln in welcher Reihenfolge und Größe (#2142): „Startseite
+ * anpassen“ unten auf der Seite (StartRaster.tsx), gespeichert in „startseite_kacheln“ (shared/src/startkacheln.ts); die
+ * frühere Wahl der vierten Kachel („startseite_kachel“) wird beim ersten Lesen übernommen. Dazu kommen jede Ansicht als
+ * Zahl oder Liste und angeheftete Mappen (StartKacheln.tsx).
  *
- * Ohne geöffnete Mappe nutzt sie Mitte und rechten Bereich zusammen (#429, `breit`): ein Raster,
- * in dem jede Kachel einen festen Schlüssel (`data-kachel`) hat – Grundlage dafür, sie später
- * frei anzuordnen (#421). Mit geöffneter Mappe steht sie wie jede Liste in der Mitte.
+ * Ohne geöffnete Mappe nutzt sie Mitte und rechten Bereich zusammen (#429, `breit`): ein Raster mit vier Spalten, in
+ * dem jede Kachel einen festen Schlüssel (`data-kachel`) hat. Mit geöffneter Mappe steht sie wie jede Liste in der Mitte.
  */
 type Startdaten = { zuletzt: Array<{ id: string; typId: string; titel: string; am: string | null }>; leer: boolean; erstePost?: boolean };
 
 /** Kachel „Nächster Termin“ (#725): Datum und Mappe des nächsten Termins; öffnet den Monat in „Zu erledigen“. */
-function TerminKachel({ z }: { z: { termin: Termin | null; ueberfaellig: number } | null }) {
+function TerminKachel() {
   const d = useDaten();
+  // Nächster Termin (#725): eigene Aufgaben mit Datum, Erinnerungen, Fristen an lesbaren Mappen.
+  const [z, setZ] = useState<{ termin: Termin | null; ueberfaellig: number } | null>(null);
+  const terminStand = useRef(-1);
+  useEffect(() => {
+    let aktuell = true;
+    const nachgeladen = terminStand.current === d.stand;
+    terminStand.current = d.stand;
+    aufgabenApi.naechsterTermin().then(
+      (x) => {
+        if (aktuell) setZ(x);
+      },
+      () => {
+        if (aktuell && !nachgeladen) setZ({ termin: null, ueberfaellig: 0 });
+      },
+    );
+    return () => {
+      aktuell = false;
+    };
+  }, [d.stand, d.frisch]);
   const zumMonat = () => {
     if (d.einstellungen.erledigen_ansicht !== 'monat' && d.einstellungen.erledigen_ansicht !== 'jahr')
       d.setzeEinstellung('erledigen_ansicht', 'monat');
@@ -57,6 +81,127 @@ function TerminKachel({ z }: { z: { termin: Termin | null; ueberfaellig: number 
       unter={x && `${t.frei(`termine.art.${x.art}`)}: ${titelOder(x.mappeTitel)}`}
       zusatz={!!z?.ueberfaellig && t('termine.kachel.ueberfaellig', { anzahl: z.ueberfaellig })}
     />
+  );
+}
+
+/** Zahlen kommen nach (#512): bis dahin „…“ in der Kachel – ebenso, solange sie nach der eigenen Änderung neu gezählt werden (#1878). */
+function useZahl() {
+  const d = useDaten();
+  return (n: number, sicht?: string) => (d.zahlenDa && !(sicht && d.zahlVeraltet('sicht', sicht)) ? n : null);
+}
+
+function ZuErledigenKachel() {
+  const d = useDaten();
+  const zahl = useZahl();
+  return (
+    <Kachel
+      name="eingang"
+      anker="startseite.zu-erledigen"
+      to="/ablage/eingang"
+      titel={t('ablage.startseite.zu-erledigen')}
+      wert={zahl(d.zaehler.eingang)}
+      leer={t('ablage.startseite.nichts-zu-erledigen')}
+      leerGut
+      unter={t('ablage.startseite.aufgaben-und-mappen-an')}
+    />
+  );
+}
+
+/** Neue Post; ohne Sicht „Neue Post“ (kein Paket mit Post) gibt es sie nicht. */
+function PostKachel({ kamera }: { kamera: boolean }) {
+  const d = useDaten();
+  const zahl = useZahl();
+  const postSicht = d.zaehler.neuePost ? d.sicht(d.zaehler.neuePost) : undefined;
+  if (!postSicht) return null;
+  const postZahl = d.zaehler.sichten?.[postSicht.id] ?? 0;
+  return (
+    <Kachel
+      name="post"
+      anker="startseite.neue-post"
+      to={`/ablage/${postSicht.id}`}
+      titel={sichtName(postSicht)}
+      wert={zahl(postZahl, postSicht.id)}
+      leer={t('ablage.startseite.keine-neue-post')}
+      leerGut
+      unter={t('ablage.startseite.noch-nicht-zugeordnet')}
+      // Leer (#1999): ein Satz, wie Post hineinkommt (`unter` steht nur bei einer Zahl).
+      zusatz={d.zahlenDa && !postZahl && (kamera ? t('ablage.startseite.post-wie.touch') : t('ablage.startseite.post-wie'))}
+    />
+  );
+}
+
+function FavoritenKachel() {
+  const d = useDaten();
+  const zahl = useZahl();
+  return (
+    <Kachel
+      name="favoriten"
+      to="/ablage/favoriten"
+      titel={t('ablage.startseite.favoriten')}
+      wert={zahl(d.zaehler.favoriten ?? 0)}
+      leer={t('ablage.startseite.noch-keine-der-stern')}
+    />
+  );
+}
+
+type Zuletzt = Startdaten['zuletzt'];
+
+/** Zuletzt geöffnet (#940, #1219): klein 3, sonst 5 Mappen; daneben „Alle anzeigen ›“ zur Liste der letzten 25. */
+function ZuletztKachel({
+  zuletzt,
+  offen,
+  klein,
+  bereich,
+  loslassen,
+}: {
+  zuletzt: Zuletzt;
+  offen?: string;
+  klein: boolean;
+  bereich: RefObject<HTMLElement | null>;
+  loslassen(): void;
+}) {
+  const d = useDaten();
+  return (
+    <section
+      className="zuletzt"
+      data-kachel="zuletzt"
+      ref={bereich}
+      aria-labelledby="zuletzt-titel"
+      onPointerLeave={loslassen}
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) loslassen();
+      }}>
+      <div className="zl-kopf">
+        <h2 id="zuletzt-titel" className="h3">
+          {t('ablage.startseite.zuletzt-geoeffnet')}
+        </h2>
+        <Link to="/ablage/zuletzt" className="verweis klein" anker="startseite.zuletzt">
+          {t('ablage.startseite.alle-anzeigen')}
+        </Link>
+      </div>
+      <ul className="mappenliste">
+        {zuletzt.slice(0, klein ? 3 : 5).map((m) => (
+          <li key={m.id}>
+            <Link to={`/ablage/start/${m.id}`} className={`eintrag ${offen === m.id ? 'an' : ''}`}>
+              <span className="titel">{titelOder(m.titel)}</span>
+              <span className="unter">{d.typ(m.typId)?.name ?? ''}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/** Eine gespeicherte Ansicht als Zahl oder Liste; eine Ansicht, die der Benutzer nicht (mehr) sieht, fehlt. */
+function SichtKachel({ k, name }: { k: Extract<StartKachel, { art: 'sicht' }>; name: string }) {
+  const d = useDaten();
+  const sicht = d.sicht(k.id);
+  if (!sicht) return null;
+  return k.darstellung === 'liste' ? (
+    <SichtListeKachel sicht={sicht} groesse={k.groesse} name={name} />
+  ) : (
+    <SichtZahlKachel sicht={sicht} name={name} />
   );
 }
 
@@ -90,6 +235,7 @@ export function Startseite({ offen, breit = false }: { offen?: string; breit?: b
   const d = useDaten();
   const { ich } = useKonto();
   const handbuch = useHandbuch();
+  const ort = useOrt();
   const heute = new Date().toLocaleDateString(gebietsschema(), { weekday: 'long', day: 'numeric', month: 'long' });
   const [daten, setDaten] = useState<Startdaten | null>(null);
   const datei = useRef<HTMLInputElement>(null);
@@ -126,39 +272,27 @@ export function Startseite({ offen, breit = false }: { offen?: string; breit?: b
       zurueck.current = null;
     }
   };
-  // Nächster Termin (#725): eigene Aufgaben mit Datum, Erinnerungen, Fristen an lesbaren Mappen.
-  const [termin, setTermin] = useState<{ termin: Termin | null; ueberfaellig: number } | null>(null);
-  const terminStand = useRef(-1);
-  useEffect(() => {
-    let aktuell = true;
-    const nachgeladen = terminStand.current === d.stand;
-    terminStand.current = d.stand;
-    aufgabenApi.naechsterTermin().then(
-      (x) => {
-        if (aktuell) setTermin(x);
-      },
-      () => {
-        if (aktuell && !nachgeladen) setTermin({ termin: null, ueberfaellig: 0 });
-      },
-    );
-    return () => {
-      aktuell = false;
-    };
-  }, [d.stand, d.frisch]);
 
   // „Zum Nachsehen“ (#1568): ein Hinweis, solange Ablago etwas von sich aus übernommen hat, das noch niemand angesehen hat.
   const nachsehen = useNachsehenAnzahl();
-  const postSicht = d.zaehler.neuePost ? d.sicht(d.zaehler.neuePost) : undefined;
-  const postZahl = postSicht ? (d.zaehler.sichten?.[postSicht.id] ?? 0) : 0;
-  // Zahlen kommen nach (#512): bis dahin „…“ in der Kachel – ebenso, solange sie nach der eigenen Änderung neu gezählt
-  // werden (#1878).
-  const z = (n: number, sicht?: string) => (d.zahlenDa && !(sicht && d.zahlVeraltet('sicht', sicht)) ? n : null);
-  const wahl = typeof d.einstellungen.startseite_kachel === 'string' ? d.einstellungen.startseite_kachel : 'favoriten';
-  const lieblings = wahl !== 'favoriten' ? d.sicht(wahl) : undefined;
   const postTyp = d.typen.find((mappentyp) => mappentyp.system === 'post');
   const kamera = istTouch() && darfPostAnlegen(postTyp) && !!postTyp?.register.some((r) => r.art === 'dokumente');
   // Erster Brief (#1999): nur, wenn es schon Mappen gibt (sonst die drei Einstiege) und Post angelegt werden darf.
   const ersterBrief = !!daten?.erstePost && !daten.leer && darfPostAnlegen(postTyp);
+
+  /** Inhalt einer Kachel (#2142); `null` = gibt es für diesen Benutzer gerade nicht. */
+  const inhalt = (k: StartKachel, name: string, z: KachelZusatz): ReactNode => {
+    if (k.art === 'sicht') return <SichtKachel k={k} name={name} />;
+    if (k.art === 'mappe')
+      return z.unlesbar ? null : <MappeKachel id={k.id} groesse={k.groesse} name={name} fehlt={z.fehlt} titel={z.titel} />;
+    if (k.art === 'zuletzt')
+      return daten?.zuletzt.length ? (
+        <ZuletztKachel zuletzt={daten.zuletzt} offen={offen} klein={k.groesse === 'klein'} bereich={zuletzt} loslassen={loslassen} />
+      ) : null;
+    if (k.art === 'post') return <PostKachel kamera={kamera} />;
+    if (k.art === 'termin') return <TerminKachel />;
+    return k.art === 'eingang' ? <ZuErledigenKachel /> : <FavoritenKachel />;
+  };
 
   return (
     <>
@@ -194,111 +328,40 @@ export function Startseite({ offen, breit = false }: { offen?: string; breit?: b
         {/* #1999: drei Wege zum ersten Brief – Hineinziehen geht überall (PostAblage), Foto nur mit Touch. */}
         {ersterBrief && <ErsterBrief kamera={kamera} waehlen={() => datei.current?.click()} />}
         {daten?.leer ? (
-          <div className="einstiege">
-            <p>{t('ablage.startseite.noch-ist-die-ablage')}</p>
-            {/* Kachel als Sonderform des Knopfs (#1269); eigener Baustein „Kachel“ folgt in #1270. */}
-            <Knopf art="eigen" className="kachel post" onClick={() => datei.current?.click()}>
-              <span className="kacheltitel">{t('ablage.startseite.erste-post-ablegen')}</span>
-              <span className="kachelunter">{t('ablage.startseite.brief-scannen-oder-fotografieren')}</span>
-            </Knopf>
-            {/* #818: Wer verwalten darf, kommt darüber in den Verwaltungsmodus. */}
-            {(ich.rolle === 'admin' || darfVerwalten(ich)) && (
-              <Link to="/werkbank/pakete" className="kachel ruhig">
-                <span className="kacheltitel">{t('ablage.startseite.paket-haushalt-installieren')}</span>
-                <span className="kachelunter">{t('ablage.startseite.fertige-mappentypen-fuer-konten')}</span>
-              </Link>
-            )}
-            <a href={handbuch('benutzer', 'erste-schritte/')} target="_blank" rel="noreferrer" className="kachel ruhig">
-              <span className="kacheltitel">{t('ablage.startseite.hilfe-so-faengst-du')}</span>
-              <span className="kachelunter">{t('ablage.startseite.die-ersten-schritte-im')}</span>
-            </a>
-          </div>
+          <Einstiege
+            waehlen={() => datei.current?.click()}
+            verwalten={ich.rolle === 'admin' || darfVerwalten(ich)}
+            handbuch={handbuch('benutzer', 'erste-schritte/')}
+          />
         ) : (
-          <Kacheln className="start-raster">
-            <Kachel
-              name="eingang"
-              anker="startseite.zu-erledigen"
-              to="/ablage/eingang"
-              titel={t('ablage.startseite.zu-erledigen')}
-              wert={z(d.zaehler.eingang)}
-              leer={t('ablage.startseite.nichts-zu-erledigen')}
-              leerGut
-              unter={t('ablage.startseite.aufgaben-und-mappen-an')}
-            />
-            {postSicht && (
-              <Kachel
-                name="post"
-                anker="startseite.neue-post"
-                to={`/ablage/${postSicht.id}`}
-                titel={sichtName(postSicht)}
-                wert={z(d.zaehler.sichten?.[postSicht.id] ?? 0, postSicht.id)}
-                leer={t('ablage.startseite.keine-neue-post')}
-                leerGut
-                unter={t('ablage.startseite.noch-nicht-zugeordnet')}
-                // Leer (#1999): ein Satz, wie Post hineinkommt (`unter` steht nur bei einer Zahl).
-                zusatz={d.zahlenDa && !postZahl && (kamera ? t('ablage.startseite.post-wie.touch') : t('ablage.startseite.post-wie'))}
-              />
-            )}
-            <TerminKachel z={termin} />
-            {lieblings ? (
-              <Kachel
-                name="wahl"
-                to={`/ablage/${lieblings.id}`}
-                titel={
-                  lieblings.symbol ? (
-                    <>
-                      <AnsichtSymbol name={lieblings.symbol} /> {lieblings.name}
-                    </>
-                  ) : (
-                    lieblings.name
-                  )
-                }
-                wert={z(d.zaehler.sichten?.[lieblings.id] ?? 0, lieblings.id)}
-                leer={t('ablage.startseite.leer')}
-              />
-            ) : (
-              <Kachel
-                name="wahl"
-                to="/ablage/favoriten"
-                titel={t('ablage.startseite.favoriten')}
-                wert={z(d.zaehler.favoriten ?? 0)}
-                leer={t('ablage.startseite.noch-keine-der-stern')}
-              />
-            )}
-          </Kacheln>
-        )}
-        {daten && daten.zuletzt.length > 0 && (
-          <section
-            className="zuletzt"
-            data-kachel="zuletzt"
-            ref={zuletzt}
-            aria-labelledby="zuletzt-titel"
-            onPointerLeave={loslassen}
-            onBlur={(e) => {
-              if (!e.currentTarget.contains(e.relatedTarget as Node | null)) loslassen();
-            }}>
-            {/* #940, #1219: eine normale Überschrift, daneben ein Link zur Liste der letzten 25. */}
-            <div className="zl-kopf">
-              <h2 id="zuletzt-titel" className="h3">
-                {t('ablage.startseite.zuletzt-geoeffnet')}
-              </h2>
-              <Link to="/ablage/zuletzt" className="verweis klein" anker="startseite.zuletzt">
-                {t('ablage.startseite.alle-anzeigen')}
-              </Link>
-            </div>
-            <ul className="mappenliste">
-              {daten.zuletzt.map((m) => (
-                <li key={m.id}>
-                  <Link to={`/ablage/start/${m.id}`} className={`eintrag ${offen === m.id ? 'an' : ''}`}>
-                    <span className="titel">{titelOder(m.titel)}</span>
-                    <span className="unter">{d.typ(m.typId)?.name ?? ''}</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </section>
+          <StartRaster inhalt={inhalt} anpassenAnfangs={ort.suche.has('anpassen')} />
         )}
       </div>
     </>
+  );
+}
+
+/** In einer leeren Installation: drei Einstiege statt der Kacheln. */
+function Einstiege({ waehlen, verwalten, handbuch }: { waehlen(): void; verwalten: boolean; handbuch: string }) {
+  return (
+    <div className="einstiege">
+      <p>{t('ablage.startseite.noch-ist-die-ablage')}</p>
+      {/* Kachel als Sonderform des Knopfs (#1269); eigener Baustein „Kachel“ folgt in #1270. */}
+      <Knopf art="eigen" className="kachel post" onClick={waehlen}>
+        <span className="kacheltitel">{t('ablage.startseite.erste-post-ablegen')}</span>
+        <span className="kachelunter">{t('ablage.startseite.brief-scannen-oder-fotografieren')}</span>
+      </Knopf>
+      {/* #818: Wer verwalten darf, kommt darüber in den Verwaltungsmodus. */}
+      {verwalten && (
+        <Link to="/werkbank/pakete" className="kachel ruhig">
+          <span className="kacheltitel">{t('ablage.startseite.paket-haushalt-installieren')}</span>
+          <span className="kachelunter">{t('ablage.startseite.fertige-mappentypen-fuer-konten')}</span>
+        </Link>
+      )}
+      <a href={handbuch} target="_blank" rel="noreferrer" className="kachel ruhig">
+        <span className="kacheltitel">{t('ablage.startseite.hilfe-so-faengst-du')}</span>
+        <span className="kachelunter">{t('ablage.startseite.die-ersten-schritte-im')}</span>
+      </a>
+    </div>
   );
 }

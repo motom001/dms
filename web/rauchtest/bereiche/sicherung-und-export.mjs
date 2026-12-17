@@ -103,49 +103,42 @@ rauchtest('Werkbank: Vollexport mit Prüfsummen, Eintrag bleibt nach dem Herunte
   assert.match((await windows.getAttribute('href')) ?? '', /export\/#windows-ungueltig$/);
 });
 
-// „Benutzer dürfen ihre eigenen Daten exportieren“ unter Daten sichern → Einstellungen (#1196): im Vollexport nur ein
-// leiser Satz mit Link.
-rauchtest(
-  'Werkbank: eigener Export der Benutzer unter Daten sichern → Einstellungen, nicht im Vollexport (#1196)',
-  { als: LENA },
-  async (s) => {
-    await s.goto(BASIS + '/ablage/start');
-    await verwalten(s);
-    await s.goto(BASIS + '/werkbank/vollexport');
-    const bearbeitung = s.getByRole('region', { name: 'Bearbeitung' });
-    await bearbeitung.getByRole('heading', { name: 'Vollexport', level: 1 }).waitFor();
-    assert.equal(await bearbeitung.getByRole('switch').count(), 0, 'kein Schalter im Vollexport');
-    await bearbeitung
-      .getByText('Ob Benutzer ihre eigenen Daten exportieren dürfen, stellst du unter Daten sichern → Einstellungen ein.')
-      .waitFor();
-    await bearbeitung.getByRole('link', { name: 'Daten sichern → Einstellungen', exact: true }).click();
-    await s.waitForURL(/\/werkbank\/daten/);
-    await bearbeitung.getByRole('heading', { name: 'Daten sichern → Einstellungen', level: 1 }).waitFor();
-    const schalter = bearbeitung.getByRole('switch', { name: 'Benutzer dürfen ihre eigenen Daten exportieren' });
-    const vorher = await schalter.getAttribute('aria-checked');
-    await schalter.click();
-    await bearbeitung
-      .getByText(vorher === 'true' ? 'Meine Daten exportieren ist abgeschaltet.' : 'Benutzer dürfen ihre eigenen Daten exportieren.', {
-        exact: true,
-      })
-      .waitFor();
-    await schalter.click();
-    await bearbeitung
-      .getByText(vorher === 'true' ? 'Benutzer dürfen ihre eigenen Daten exportieren.' : 'Meine Daten exportieren ist abgeschaltet.', {
-        exact: true,
-      })
-      .waitFor();
-    // In der Leiste unter „Daten sichern“ kurz „Einstellungen“ (#1310).
-    await s
-      .getByRole('complementary', { name: 'Bereiche' })
-      .getByRole('link', { name: /^Einstellungen/ })
-      .waitFor();
-  },
-);
+// „Benutzer dürfen ihre eigenen Daten exportieren“ unter Benutzer → „Was Benutzer selbst dürfen“ (#1196, #1603, vorher
+// Daten sichern → Einstellungen): im Vollexport nur ein leiser Satz mit Link.
+rauchtest('Werkbank: eigener Export der Benutzer unter Benutzer, nicht im Vollexport (#1196, #1603)', { als: LENA }, async (s) => {
+  await s.goto(BASIS + '/ablage/start');
+  await verwalten(s);
+  await s.goto(BASIS + '/werkbank/vollexport');
+  const bearbeitung = s.getByRole('region', { name: 'Bearbeitung' });
+  await bearbeitung.getByRole('heading', { name: 'Vollexport', level: 1 }).waitFor();
+  assert.equal(await bearbeitung.getByRole('switch').count(), 0, 'kein Schalter im Vollexport');
+  await bearbeitung.getByText('Ob Benutzer ihre eigenen Daten exportieren dürfen, stellst du unter Benutzer ein.').waitFor();
+  await bearbeitung.getByRole('link', { name: 'Benutzer', exact: true }).click();
+  await s.waitForURL(/\/werkbank\/benutzer#benutzer-duerfen$/);
+  const block = s.locator('#benutzer-duerfen');
+  await block.getByRole('heading', { name: 'Was Benutzer selbst dürfen' }).waitFor();
+  const schalter = block.getByRole('switch', { name: 'Benutzer dürfen ihre eigenen Daten exportieren' });
+  const vorher = await schalter.getAttribute('aria-checked');
+  await schalter.click();
+  await block
+    .getByText(vorher === 'true' ? 'Meine Daten exportieren ist abgeschaltet.' : 'Benutzer dürfen ihre eigenen Daten exportieren.', {
+      exact: true,
+    })
+    .waitFor();
+  await schalter.click();
+  await block
+    .getByText(vorher === 'true' ? 'Benutzer dürfen ihre eigenen Daten exportieren.' : 'Meine Daten exportieren ist abgeschaltet.', {
+      exact: true,
+    })
+    .waitFor();
+  // Die alte Adresse leitet dorthin (#1603).
+  await s.goto(BASIS + '/werkbank/daten#benutzer-duerfen');
+  await s.waitForURL(/\/werkbank\/benutzer#benutzer-duerfen$/);
+});
 
-// Papierkorb (#1197): Suche, Filter und Mehrfachauswahl in der Ablage; die Aufbewahrung steht unter Daten sichern →
-// Einstellungen, im Papierkorb der Werkbank nur eine Zeile mit Link dorthin.
-rauchtest('Papierkorb: suchen, mehrere wiederherstellen; Aufbewahrung unter Einstellungen (#1197)', { als: LENA }, async (s) => {
+// Papierkorb (#1197): Suche, Filter und Mehrfachauswahl in der Ablage; die Aufbewahrung steht seit #1603 in der Werkbank
+// beim Papierkorb rechts, solange nichts gewählt ist; die Zeile über der Liste springt dorthin.
+rauchtest('Papierkorb: suchen, mehrere wiederherstellen; Aufbewahrung beim Papierkorb (#1197, #1603)', { als: LENA }, async (s) => {
   const cookie = await sitzung(LENA);
   for (const objekt of ['Korbtest Eins', 'Korbtest Zwei']) {
     const m = (await api('POST', '/api/mappen', { cookie, body: { typId: daten.bausteine.id, werte: { objekt } } })).daten;
@@ -166,15 +159,14 @@ rauchtest('Papierkorb: suchen, mehrere wiederherstellen; Aufbewahrung unter Eins
     .getByText(/Keine Treffer|Papierkorb ist leer/)
     .first()
     .waitFor();
-  // Werkbank: keine Aufbewahrung mehr im Papierkorb, nur die Zeile mit Link zu den Einstellungen.
+  // Werkbank: die Zeile über der Liste nennt die Aufbewahrung und springt zu ihr, rechts beim Papierkorb.
   await verwalten(s);
   await s.goto(BASIS + '/werkbank/papierkorb');
   await s.getByText(/im Papierkorb – ändern unter/).waitFor();
-  assert.equal(await s.getByLabel('Tage im Papierkorb').count(), 0, 'Aufbewahrung nicht im Papierkorb');
-  await s.getByRole('link', { name: 'Daten sichern → Einstellungen', exact: true }).first().click();
-  await s.waitForURL(/\/werkbank\/daten/);
-  await s.getByLabel('Tage im Papierkorb').waitFor();
-  await s.getByLabel('Historie endgültig gelöschter Mappen behalten (Tage)').waitFor();
+  await s.getByRole('link', { name: 'Aufbewahrung', exact: true }).first().click();
+  await s.waitForURL(/\/werkbank\/papierkorb#aufbewahrung$/);
+  await s.locator('#aufbewahrung').getByLabel('Tage im Papierkorb').waitFor();
+  await s.locator('#aufbewahrung').getByLabel('Historie endgültig gelöschter Mappen behalten (Tage)').waitFor();
 });
 
 // Entfernte Sicherungen (#976): Ohne echtes Ziel außer Haus ergänzt der Test die Antwort der Werkbank um zwei Sicherungen,

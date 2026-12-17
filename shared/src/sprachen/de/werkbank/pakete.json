@@ -525,5 +525,19 @@
   "pakete.bietet-an.macht": "macht es",
   "pakete.bietet-an.macht-anderer": "macht {wer}",
   "pakete.update.fremd-paket": "„{feld}“ gehört zum Paket {paket} – nicht übernommen.",
-  "pakete.update.fremd-selbst": "„{feld}“ hast du selbst angelegt – nicht übernommen."
+  "pakete.update.fremd-selbst": "„{feld}“ hast du selbst angelegt – nicht übernommen.",
+  "paketnutzung.titel": "{name} je Benutzer",
+  "paketnutzung.erklaerung": "Die Angaben für „{name}“ trägt jede Person in Mein Konto → Schnittstellen selbst ein. Hier legst du fest, wer das Paket nutzen darf. Adressen und Kennwörter siehst du nie.",
+  "paketnutzung.wer": "Wer darf es nutzen?",
+  "paketnutzung.alle": "Alle Benutzer",
+  "paketnutzung.rollen": "Nur diese Rollen",
+  "paketnutzung.keine-rollen": "Es gibt noch keine Rollen. Ohne Rolle darf niemand das Paket nutzen.",
+  "paketnutzung.speichern": "Speichern",
+  "paketnutzung.gespeichert": "Gespeichert.",
+  "paketnutzung.verbunden": "Verbunden",
+  "paketnutzung.niemand": "Noch niemand ist verbunden.",
+  "paketnutzung.unbekannt": "Gelöschte Person",
+  "paketnutzung.stand-gut": "zuletzt {zeit} erfolgreich",
+  "paketnutzung.stand-fehler": "zuletzt {zeit} fehlgeschlagen",
+  "paketnutzung.seit": "verbunden seit {zeit}"
 }

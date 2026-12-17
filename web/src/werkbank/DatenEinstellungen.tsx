@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { Feld, Schalter } from '../bausteine';
 import { betriebApi, type DatenStand } from '../api/betrieb';
 import { mappenApi } from '../api/mappen';
@@ -7,12 +7,11 @@ import { rueckfrage } from '../rueckfrage';
 import { Speicherleiste, useEntwurf } from '../Speicherleiste';
 import { t } from '../sprache';
 import { melde } from '../ablage/papierkorbStand';
-import { Kopf } from './Kopf';
 
 /**
- * Werkbank → Daten sichern → Einstellungen (#1196, #1197): dauerhafte Einstellungen, die vorher mitten in den
- * Abläufen unter „Daten sichern“ standen: Aufbewahrung im Papierkorb (#43, #800; vorher oben im Papierkorb) und „Was
- * Benutzer selbst dürfen“ (Meine Daten exportieren, #255; vorher im Vollexport).
+ * Dauerhafte Einstellungen zu Papierkorb und eigenem Export (#1196, #1197). Seit #1603 („jede Einstellung steht bei
+ * dem, was sie einstellt“) ohne eigene Seite „Daten sichern → Einstellungen“: Die Aufbewahrung steht im Papierkorb der
+ * Werkbank (rechts, solange kein Eintrag gewählt ist), „Was Benutzer selbst dürfen“ unter Benutzer (ebenso).
  */
 export function useDatenEinstellungen(offen: boolean) {
   const [stand, setStand] = useState<DatenStand | null>(null);
@@ -33,7 +32,7 @@ export function useDatenEinstellungen(offen: boolean) {
 export type DatenEinstellungenZustand = ReturnType<typeof useDatenEinstellungen>;
 
 /** Papierkorb (#1197): wie lange Gelöschtes bleibt, wie lange die Historie endgültig gelöschter Mappen. */
-function Papierkorb({ s, laden }: { s: DatenStand; laden(): Promise<void> }) {
+function PapierkorbForm({ s, laden }: { s: DatenStand; laden(): Promise<void> }) {
   const d = useDaten();
   const [tage, setTage] = useState(String(s.tage));
   const [hTage, setHTage] = useState(String(s.historieTage));
@@ -83,7 +82,8 @@ function Papierkorb({ s, laden }: { s: DatenStand; laden(): Promise<void> }) {
   return (
     <form
       className="blatt"
-      id="papierkorb"
+      id="aufbewahrung"
+      data-anker="werkbank.papierkorb.aufbewahrung"
       onSubmit={(ev) => {
         ev.preventDefault();
         void speichern();
@@ -144,7 +144,7 @@ function BenutzerDuerfen({ an, laden }: { an: boolean; laden(): Promise<void> })
     }
   }
   return (
-    <section className="blatt" id="benutzer-duerfen">
+    <section className="blatt" id="benutzer-duerfen" data-anker="werkbank.benutzer.duerfen">
       <h2 className="h3">{t('werkbank.daten.benutzer.titel')}</h2>
       <Schalter
         an={an}
@@ -161,23 +161,29 @@ function BenutzerDuerfen({ an, laden }: { an: boolean; laden(): Promise<void> })
   );
 }
 
-export function DatenEinstellungenPanel({ z }: { z: DatenEinstellungenZustand }) {
-  const s = z.stand;
-  if (!s)
-    return z.fehler ? (
-      <div className="hinweis schlecht">
-        <p>{z.fehler}</p>
-      </div>
-    ) : (
-      <p className="leise">{t('werkbank.daten.lade')}</p>
-    );
+/** Stand laden: solange er fehlt, Fehler oder „lädt“ – sonst der Inhalt. */
+function MitStand({ z, kind }: { z: DatenEinstellungenZustand; kind: (s: DatenStand) => ReactNode }) {
+  if (z.stand) return kind(z.stand);
+  return z.fehler ? (
+    <div className="hinweis schlecht">
+      <p>{z.fehler}</p>
+    </div>
+  ) : (
+    <p className="leise">{t('werkbank.daten.lade')}</p>
+  );
+}
+
+/** Werkbank → Papierkorb ohne Auswahl (#1603): die Aufbewahrung, unter dem Hinweis, links einen Eintrag zu wählen. */
+export function PapierkorbAufbewahrung({ z }: { z: DatenEinstellungenZustand }) {
   return (
     <div className="einspaltig">
-      <Kopf titel={t('werkbank.bereich.daten.name')} ueber={t('werkbank.daten.ueber')} hilfe="werkbank.daten">
-        <p className="leise">{t('werkbank.daten.einleitung')}</p>
-      </Kopf>
-      <Papierkorb key={`${s.tage}|${s.historieTage}`} s={s} laden={z.laden} />
-      <BenutzerDuerfen an={s.persoenlich} laden={z.laden} />
+      <p className="leise">{t('werkbank.werkbank.waehle-links-eine-geloeschte')}</p>
+      <MitStand z={z} kind={(s) => <PapierkorbForm key={`${s.tage}|${s.historieTage}`} s={s} laden={z.laden} />} />
     </div>
   );
+}
+
+/** Werkbank → Benutzer ohne Auswahl (#1603): „Was Benutzer selbst dürfen“ unter „Aufgaben ohne Empfänger“. */
+export function BenutzerDuerfenBlock({ z }: { z: DatenEinstellungenZustand }) {
+  return <MitStand z={z} kind={(s) => <BenutzerDuerfen an={s.persoenlich} laden={z.laden} />} />;
 }

@@ -54,7 +54,9 @@ Code, Oberfläche und Handbuch von Ablago benutzen dieselben deutschen Wörter. 
 | Herausgeber | `herausgeber`, `InstalliertesPaket.herausgeber` | Publisher |
 | Hinweis von Paketen | `PaketHinweis`, `dms:hinweise` | Note from a package |
 | Historie | `Historieneintrag` | History |
+| Hochlade-Link | `hochladeLinks`, `hochlade_links` | Upload link |
 | Ist Teil einer anderen Mappe | `Mappentyp.teilVon`, `gehoertZu`, `shared/src/teile.ts` | Is part of another folder |
+| Kachel | `Kachel` | Tile |
 | Kann aus Post angelegt werden | `Mappentyp.ausPost` | Can be created from post |
 | Kennung | `key`, `schluessel` | Identifier |
 | Leerseite | `Dokument.leerseiten`, `dms:leerseiten` | Blank page |
@@ -87,6 +89,7 @@ Code, Oberfläche und Handbuch von Ablago benutzen dieselben deutschen Wörter. 
 | Selbsttest | `Selbsttest` | Self-test |
 | Sonst | `sonst` | Otherwise |
 | Standardkonto | `erkennung.standard`, `shared/src/erkennung/standard.ts` | Default account |
+| Startseite anpassen | `startseite_kacheln`, `StartKachel` | Customise home page |
 | Stichtag | `stichtag` | Reference date |
 | Stufe | `STUFEN`, `Vorlage` | Level |
 | Suchfeld oben | `KopfSuche`, `SucheOben` | Search box at the top |
@@ -111,6 +114,7 @@ Code, Oberfläche und Handbuch von Ablago benutzen dieselben deutschen Wörter. 
 | Vorschaubild | `vorschau` | Preview |
 | Was Ablago darf | `darf`, `DarfStand`, `PAKETE_GRENZEN`, `SELBST_STUFEN (intern Vertrauensstufen)` | What Ablago may do |
 | Was mitkommt | `Mitkommt` | What comes with it |
+| Wenn-Karte eines Pakets | `WennPaket`, `art: paket`, `code.wenn_karten`, `/api/v1/pakete/wenn/{karte}` | If card of a package |
 | Werkbank anpassen | `WerkbankAnsicht`, `VORLAGEN` | Customise the workbench |
 | Werkbank-Karte | `BETRIEB_WENN`, `DannKarte art: sicherung`, `SYSTEMKONTO_WERKBANK` | Workbench card |
 | Woran man ihn erkennt | `Mappentyp.erkennbarAn` | How to recognise it |

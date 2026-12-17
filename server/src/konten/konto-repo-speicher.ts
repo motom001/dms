@@ -5,6 +5,7 @@ import {
   type SitzungIntern,
   type SitzungsVerwaltung,
   type Link,
+  type GespeichertesBild,
   systemEmail,
   zuletztListe,
   ZULETZT_RUHE_MS,
@@ -22,6 +23,7 @@ interface Stand {
   einstellungen: Map<string, Record<string, unknown>>;
   links: Map<string, Link>;
   notfall: { hash: string; erstellt: Date } | null;
+  bilder: Map<string, GespeichertesBild>;
 }
 const OHNE_MODUS: SitzungsVerwaltung = { verwaltungSeit: null, verwaltungAktiv: null, verwaltungBestaetigt: null, frisch: null };
 const ohneHash = ({ hash: _h, ...b }: Benutzer & { hash: string | null }): Benutzer => ({ ...b, hatPasswort: !!_h });
@@ -35,6 +37,7 @@ export function speicherKontoRepo(): KontoRepo {
     einstellungen: new Map(),
     links: new Map(),
     notfall: null,
+    bilder: new Map(),
   };
   return {
     ...speicherPersonen(s),
@@ -44,7 +47,31 @@ export function speicherKontoRepo(): KontoRepo {
     ...speicherVerwaltungsmodus(s),
     ...speicherVertretungen(s),
     ...speicherLinksUndNotfall(s),
+    ...speicherProfilbilder(s),
   };
+}
+
+/** Profilbilder (#431). */
+function speicherProfilbilder(s: Stand) {
+  const { bilder, benutzer } = s;
+  return {
+    async profilbild(id: string) {
+      const x = benutzer.has(id) ? bilder.get(id) : undefined;
+      return x && { ...x, bild: Buffer.from(x.bild) };
+    },
+    async setzeProfilbild(id: string, b: GespeichertesBild | null) {
+      if (!b) bilder.delete(id);
+      else if (benutzer.has(id)) bilder.set(id, { ...b, bild: Buffer.from(b.bild) });
+    },
+    async profilbildStaende() {
+      return new Map([...bilder].filter(([id]) => benutzer.has(id)).map(([id, x]) => [id, { stand: x.stand, quelle: x.quelle }]));
+    },
+    async loescheAlleProfilbilder() {
+      const n = bilder.size;
+      bilder.clear();
+      return n;
+    },
+  } satisfies Partial<KontoRepo>;
 }
 
 /** Personen: zählen, auflisten, holen, anlegen und löschen. */
@@ -98,6 +125,7 @@ function speicherPersonen(s: Stand) {
     },
     async loescheBenutzer(id) {
       benutzer.delete(id);
+      s.bilder.delete(id);
       for (const [k, s] of sitzungen) if (s.benutzerId === id) sitzungen.delete(k);
       for (const [k, l] of links) if (l.benutzerId === id) links.delete(k);
     },

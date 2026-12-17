@@ -185,7 +185,7 @@ rauchtest('Werkbank: kein MD5-Hinweis bei Anmeldung mit SCRAM (#1612)', { als: L
   await s.locator('.uebersicht-hinweise').waitFor();
   assert.equal(await s.getByText('Ablago meldet sich noch mit MD5').count(), 0);
   await s.goto(BASIS + '/werkbank/systemzustand');
-  await s.locator('.spalte.mappe .speicherleiste').waitFor();
+  await s.locator('#lange-zugriffe').waitFor({ state: 'attached' }); // Datenbank-Abschnitt geladen; die Speicherleiste steht seit #1603 unter Grenzen
   assert.equal(await s.locator('#datenbank-md5').count(), 0);
 });
 
