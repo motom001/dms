@@ -155,6 +155,25 @@ function jeAutomatisierungRouten(k: RoutenKontext): Route[] {
 function aufrufRouten(k: RoutenKontext): Route[] {
   const { autos } = k;
   return [
+    /*
+     * Wenn-Karte eines Pakets auslösen (#1318): nur das Paket selbst über sein Dienstkonto (sonst 403). Mit Mappe nur eine,
+     * die das Paket lesen darf (sonst 404 wie jede verborgene Mappe); Karte, Werte, Typ und Bremse prüft der Motor. Die
+     * Antwort sagt nur „angenommen“ – nicht, ob und welche Automatisierungen daran hängen.
+     */
+    {
+      methode: 'POST',
+      pfad: '/api/pakete/wenn/:karte',
+      zugang: 'angemeldet',
+      handler: async (a) => {
+        const paket = a.benutzer?.art === 'dienst' ? a.benutzer.paketId : undefined;
+        if (!paket) throw new Fachfehler(403, t('meldungen.aufruf.nur-pakete'));
+        const e = b(a) as { werte?: unknown; mappe?: unknown };
+        const mappe = typeof e.mappe === 'string' && e.mappe ? e.mappe : null;
+        const typ = mappe ? (await k.darf(a, mappe, 'R')).typId : null;
+        await autos().paketWenn(paket, a.params.karte ?? '', { werte: e.werte, mappe, typ });
+        return { status: 202, body: { angenommen: true } };
+      },
+    },
     // Fassungen (#1006): fassungen/fassungen.routen.ts, für alle Gegenstände gleich.
     // Aufruf von außen (#679): Adresse anlegen bzw. erneuern oder neues Geheimnis (frische Anmeldung, verwaltungsbereiche.ts) –
     // das Geheimnis steht nur in dieser Antwort; Adresse entfernen.

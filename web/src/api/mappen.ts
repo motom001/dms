@@ -386,6 +386,8 @@ export const mappenApi = {
   postAbtrennen: (postId: string, dokumente: string[]) =>
     anfrage<{ post: Mappe; neu: Mappe }>('POST', `/api/mappen/${postId}/abtrennen`, { dokumente }),
   /** Erkennung (#336): Vorschläge beim Zuordnen; neu = jetzt neu rechnen. */
+  /** Fehlendes Paket (#1920): die Verwaltenden um ein Paket bitten, das zu dieser Post passt. */
+  paketBitte: (postId: string, paket: string, typ: string) => anfrage<unknown>('POST', `/api/post/${postId}/paket-bitte`, { paket, typ }),
   erkennung: (postId: string, neu = false) => anfrage<PostErkennung>(neu ? 'POST' : 'GET', `/api/mappen/${postId}/erkennung`),
   // Text setzen (#1040): Vorlagen einer Mappe, Brief ablegen oder herunterladen.
   vorlagenFuer: (mappeId: string) => anfrage<VorlagenListe>('GET', `/api/mappen/${mappeId}/vorlagen`),

@@ -222,6 +222,18 @@ export function rechtePunkte(
         hilfe: EREIGNIS_HILFE[e],
       })),
     });
+  // Eigene Wenn-Karten (#1318): Was das Paket auslösen darf, mit den Mappentypen, zu denen es eine Mappe nennt.
+  if (c.wennKarten?.length)
+    z.push({
+      text: t('gemeinsam.pakete.wenn-karten'),
+      hilfe: 'pakete.ereignisse',
+      unter: c.wennKarten.map((k) => ({
+        text: k.mappentypen?.length
+          ? t('gemeinsam.pakete.wenn-karte-mappe', { name: k.name, typen: k.mappentypen.map(typName).join(', ') })
+          : k.name,
+        hilfe: 'werkbank.automatisierungen' as const,
+      })),
+    });
   // Mitgelieferte Zeitpläne (#1082): „Läuft nach Zeitplan: Verträge täglich prüfen (täglich um 05:00)“ – ohne zusätzliche
   // Rechte; das Paket arbeitet mit den Rechten oben.
   z.push(...zeitplanPunkte(zeitplaene));

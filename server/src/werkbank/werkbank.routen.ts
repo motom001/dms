@@ -403,6 +403,8 @@ async function uebersichtDaten(k: RoutenKontext, wer: Benutzer) {
     // #1312: welche eingebauten Werkzeuge fehlen (poppler, qpdf, schriften) – auch auf der Startseite der Werkbank.
     werkzeugeFehlen: fehlendeWerkzeuge(werkzeuge),
     aufgaben: { offen: aufgaben.length, ohneEmpfaenger: aufgaben.filter((y) => !y.empfaengerId).length },
+    // #1920: Bitten von Familienmitgliedern um ein Paket, das zu einem Brief in „Neue Post“ passt.
+    paketBitten: (await sicher(() => dienst.erkennung.fehlendePakete.bitten())) ?? [],
     // #798: Aufgaben bei Personen ohne Leserecht (offene Fälle, abgeglichen alle fünf Minuten und beim Öffnen).
     ohneLeserecht: (await sicher(async () => (await dienst.ohneLeserecht.offeneFaelle()).length)) ?? 0,
     // Eingangsordner (#915): Warnungen (zu alt, zu groß, fehler/, zu viele), Ordner ohne Person, nicht umbenannte Ordner.

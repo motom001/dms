@@ -1,5 +1,5 @@
 import { feldLabel, wertZuOption } from '../../../shared/src/beschriftung';
-import { istAufruf, istBetrieb, type DannKarte, type PaketKarte } from '../../../shared/src/automatisierung';
+import { istAufruf, istBetrieb, paketWennOhneMappe, type DannKarte, type PaketKarte } from '../../../shared/src/automatisierung';
 import { formatiere, tagVon, type AufgabenAnlass, type Feld } from '../../../shared/src/model';
 import { heuteIn, verschiebe } from '../../../shared/src/sichten';
 import { uebersetzer } from '../../../shared/src/sprache';
@@ -80,7 +80,8 @@ DANN_AUSFUEHRER.feld = async (k: DannKarte, c: KartenKontext) => {
 DANN_AUSFUEHRER.aufgabe = async (k: DannKarte, c: KartenKontext) => {
   if (k.art !== 'aufgabe') throw new Fachfehler(500, t('meldungen.automatisierungkarten.falsche-karte'));
   // Werkbank-Karten (#677) und „Aufruf von außen“ (#679) haben keine Mappe: Die Aufgabe kommt an die Benutzer-Mappe des Empfängers.
-  const ohneMappe = !c.mappe && (istBetrieb(c.automatisierung.wenn) || istAufruf(c.automatisierung.wenn));
+  const ohneMappe =
+    !c.mappe && (istBetrieb(c.automatisierung.wenn) || istAufruf(c.automatisierung.wenn) || paketWennOhneMappe(c.automatisierung.wenn));
   if (!c.mappe && !ohneMappe) throw new Fachfehler(422, uebersetzer2('automatisierung.karte.aufgabe.ohne-mappe'));
   const text = (await c.fuelle(k.text)).trim();
   if (!text) throw new Fachfehler(422, uebersetzer2('automatisierung.karte.aufgabe.leer'));

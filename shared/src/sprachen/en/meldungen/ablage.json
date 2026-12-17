@@ -70,6 +70,7 @@
   "aussen.geheimnis": "The secret for the signature cannot be read (key changed?) – please create a new one.",
   "aussen.kein-mailversand": "Sending e-mail is not set up (Workbench → E-mail and address).",
   "beispielablage.pakete-fehlen": "Packages for the example Library are missing: {pakete}. First install them under Workbench → Packages.",
+  "aufruf.nur-pakete": "Only the package itself triggers its If cards, through its service account.",
   "zusammenfuehren.zwei-mappen": "Please choose two folders.",
   "zusammenfuehren.dieselbe": "A folder cannot be merged with itself.",
   "zusammenfuehren.kein-loeschrecht": "The second folder goes to the bin afterwards – you lack the right to delete it.",
