@@ -289,7 +289,7 @@ export interface PaketFehlerZahl {
 /** Wann Fehler als gehäuft gelten: mindestens 5 und mehr als die Hälfte der Aufrufe in 24 Stunden. */
 export const FEHLER_HAEUFUNG = { stunden: 24, mindestens: 5 } as const;
 /** Art der meisten Fehler, in Alltagssprache übersetzt: bricht ab, braucht zu lange, braucht zu viel Speicher. */
-export type FehlerArt = 'fehler' | 'zeit' | 'speicher';
+type FehlerArt = 'fehler' | 'zeit' | 'speicher';
 /** Gehäufte Fehler eines Pakets, wie Übersicht und Paketseite sie zeigen – ohne Inhalte aus Dokumenten. */
 export interface GehaeufteFehler {
   art: FehlerArt;
