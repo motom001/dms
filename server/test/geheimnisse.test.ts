@@ -67,6 +67,7 @@ describe('Geheimnisse je Art (#410)', () => {
         titel: 'Anna',
       },
       { quelle: 'einstellung', schluessel: 'paket:konten', wert: { werte: { token: g(9) } } },
+      { quelle: 'einstellung', schluessel: 'paketbenutzer:kalender', wert: { u1: { werte: { kennwort: g(13) } } } },
       { quelle: 'aufruf', schluessel: 'a1', wert: g(11), titel: 'Wassermelder' },
       { quelle: 'aussen', schluessel: 'a1:u', wert: g(12), titel: 'Monitoring' },
       { quelle: 'einstellung', schluessel: 'pruefwort', wert: g('kaputt-3') },
@@ -85,6 +86,7 @@ describe('Geheimnisse je Art (#410)', () => {
       zweifaktor: [1, 1],
       dokpasswort: [2, 1],
       paket: [1, 0],
+      paket_benutzer: [1, 0],
       aufruf: [1, 0],
       aussen: [1, 0],
     });
@@ -249,6 +251,10 @@ describe(
           liste: [{ id: 'e1', pw: dienst.verschluesselePaketGeheimnis('listen-geheim') }],
         },
       });
+      // Einstellungen je Benutzer (#2163): Zugangsdaten einer Person für ein Paket.
+      await einst.schreibe('paketbenutzer:kalender', {
+        [anna.id]: { werte: { kennwort: dienst.verschluesselePaketGeheimnis('kalender-geheim') }, geaendert: new Date().toISOString() },
+      });
       // Aufruf von außen (#679): Geheimnis für die Signatur in eigener Tabelle.
       const { pgAutomatisierungRepo } = await import('../src/automatisierung');
       const { pgAufrufRepo } = await import('../src/automatisierung/index');
@@ -304,6 +310,7 @@ describe(
         zweifaktor: 1,
         dokpasswort: 1,
         paket: 2,
+        paket_benutzer: 1,
         aufruf: 1,
         aussen: 1,
       });
@@ -348,6 +355,8 @@ describe(
       const paket = (await paketEinstellungen(dienst.kern, 'konten'))!.werte as { token: string; liste: Array<{ pw: string }> };
       assert.equal(e(paket.token), 'paket-geheim');
       assert.equal(e(paket.liste[0].pw), 'listen-geheim');
+      const kalender = (await einst.lies('paketbenutzer:kalender')) as Record<string, { werte: { kennwort: string } }>;
+      assert.equal(e(kalender[anna.id].werte.kennwort), 'kalender-geheim');
       await dienst.papierkorbVerwaltung.stelleWiederHer(m2.id, { id: 'x', rolle: 'admin' }, true);
       assert.equal((await dienst.passwortfelder.zeigePasswort(m2.id, 'pw')).wert, 'weg-geheim');
     });

@@ -191,6 +191,12 @@ begriffe:
   Neue Post:
     begriff: New post
     beschreibung: The view with post that has not yet been assigned or completed. Whoever is given post additionally has the task "Post for you".
+  Dokumente anfordern:
+    begriff: Request documents
+    beschreibung: Under New post, create an upload link through which others send files without an account. They arrive as new post for the chosen person.
+  Hochlade-Link:
+    begriff: Upload link
+    beschreibung: A link with an expiry date, a maximum number of files and optionally a password. Whoever has it only sees the name of the Library and the text of the requesting person and can upload files – nothing from the Library itself. Can be revoked at any time; every upload is recorded in the post's history and in the log.
   Zuordnen:
     begriff: Assign
     beschreibung: Assigning post to an existing or new folder. The documents move into the folder's tab in the process.
@@ -539,6 +545,9 @@ begriffe:
   Systemzustand:
     begriff: System health
     beschreibung: How the server is doing right now – storage space with warning thresholds, shrinking large PDFs and the load of CPU, memory and network (Workbench → Maintenance and troubleshooting → system health). It means the state in operation, not the configuration.
+  Grenzen und Warnungen:
+    begriff: Limits and warnings
+    beschreibung: The page where you set when Ablago warns or holds back – thresholds for storage space, from when a database access counts as long, prices and budget of the AI (Workbench → Settings → Limits and warnings). System health shows the values in operation.
   Eingebautes Werkzeug:
     begriff: Built-in tool
     beschreibung: A program that the Ablago image includes and that Ablago calls itself – for reading PDFs (Poppler) and for editing PDFs (qpdf). The workbench only mentions it if one is missing, then with what follows and what helps (Text from PDF and text recognition, System health).
@@ -569,6 +578,15 @@ begriffe:
   Auftrag:
     begriff: Job
     beschreibung: Work that Ablago does in the background and whose progress you can see, e.g. creating load test data, full export, assigning numbers retrospectively. Only one job runs at a time. Work for people is called a task.
+  Startseite anpassen:
+    begriff: Customise home page
+    beschreibung: Everyone puts together their own home page – which tiles it shows, in which order and size (small, medium, large). Any view can be added as a number or a list, and folders can be pinned. Applies only to yourself; "Back to default" restores the home page as shipped.
+  Kachel:
+    begriff: Tile
+    beschreibung: A field on the home page (and the workbench overview) with a number or a short list and one click behind it, e.g. "To do" or a view.
+  Anheften:
+    begriff: Pin
+    beschreibung: Put a folder on your own home page as a tile ("Pin to home page" in the "Folder ▾" menu). The tile shows the folder and the folders linked to it – only as long as you may read it. Views are pinned in the tree on the left.
   Windows Hello:
     begriff: Windows Hello
     beschreibung: The Windows sign-in with face, fingerprint or PIN. In the browser it serves as a passkey for Ablago.

@@ -28,7 +28,15 @@ interface Volltextuebernahme {
   info: string | null;
 }
 /** Neue Dateien von außen, die automatisch verkleinert werden dürfen – nicht im DMS Bearbeitetes oder Zurückgeholtes. */
-const AUTOMATISCH_VERKLEINERN: ReadonlySet<Herkunft> = new Set<Herkunft>(['hochgeladen', 'api', 'webdav', 'eingang', 'email', 'ordner']);
+const AUTOMATISCH_VERKLEINERN: ReadonlySet<Herkunft> = new Set<Herkunft>([
+  'hochgeladen',
+  'api',
+  'webdav',
+  'eingang',
+  'email',
+  'ordner',
+  'link',
+]);
 
 /** Die Teile der Dokumente, die der Dokumente-Dienst ruft (eigene Klassen in diesem Ordner). */
 export interface DokumenteTeile {

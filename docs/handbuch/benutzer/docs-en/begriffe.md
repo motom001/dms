@@ -247,6 +247,10 @@ How post came into Ablago or went out. Ablago sets Uploaded, email, Folder (inta
 An amount you get back (also a refund) – in Ablago an amount with a minus, e.g. "−£25.00". This only works for amount fields where the administration has ticked "Allow negative amounts"; the field then says "Enter it with a minus".  
 See also: [Field](#feld).
 
+<a id="startseite-anpassen"></a>**Customise home page** (*Startseite anpassen*) · ✓ everyday word · everyone  
+Everyone puts together their own home page – which tiles it shows, in which order and size (small, medium, large). Any view can be added as a number or a list, and folders can be pinned. Applies only to yourself; "Back to default" restores the home page as shipped.  
+See also: [Tile](#kachel), [View](#ansicht), [Pin](#anheften).
+
 <a id="frist"></a>**Deadline** (*Frist*) · ✓ everyday word · everyone  
 A task that arises from a date field with a lead time, e.g. "Cancel by …".  
 See also: [Reminder](#erinnerung), [To do](#zu-erledigen).
@@ -312,6 +316,10 @@ See also: [Parent folder](#ubergeordnete-mappe), [Is part of another folder](#is
 <a id="weitergeben"></a>**Pass on** (*Weitergeben*) · ✓ everyday word · everyone  
 Transferring a task to another user.
 
+<a id="anheften"></a>**Pin** (*Anheften*) · ✓ everyday word · everyone  
+Put a folder on your own home page as a tile ("Pin to home page" in the "Folder ▾" menu). The tile shows the folder and the folders linked to it – only as long as you may read it. Views are pinned in the tree on the left.  
+See also: [Customise home page](#startseite-anpassen), [Favourites](#favoriten).
+
 <a id="geplant"></a>**Planned** (*Geplant*) · ✓ everyday word · everyone  
 Area at the top of a folder with everything still to come there – reminders, follow-ups and other runs from automation templates. What has run disappears and is in the history. “paused” means the person who set it up may no longer carry it out; the administrators see this.  
 See also: [Reminder](#erinnerung), [Automation template](#automatisierungsvorlage).
@@ -332,6 +340,10 @@ See also: [Links (tab)](#verknupfungen), [Export](#export), [Archive version](#a
 A to do set by hand for a particular day (folder ▾ → Remind). Until that day it is listed on the folder under “Planned”; technically a run of the automation template “Remind”. Elsewhere also called: follow-up, resubmission.  
 See also: [Planned](#geplant), [Automation template](#automatisierungsvorlage).
 
+<a id="dokumente-anfordern"></a>**Request documents** (*Dokumente anfordern*) · ✓ everyday word · everyone  
+Under New post, create an upload link through which others send files without an account. They arrive as new post for the chosen person.  
+See also: [Upload link](#hochlade-link), [New post](#neue-post).
+
 <a id="suchfeld-oben"></a>**Search box at the top** (*Suchfeld oben*) · ✓ everyday word · everyone  
 The one search box in the header, on every page of the Library. Enter shows all hits in the advanced search; in a view it filters the list and shows the scope as a chip “in: …”.  
 See also: [Advanced search](#erweiterte-suche), [View](#ansicht).
@@ -347,6 +359,10 @@ See also: [Post](#post), [New post](#neue-post).
 Something a person should do on a folder. Kinds are Doesn't fit, Mention, Assigned (given by hand), Post for you, Deadline, Reminder, stand-in and Access request.  
 See also: [To do](#zu-erledigen), [Deadline](#frist), [Reminder](#erinnerung), [Job](#auftrag).
 
+<a id="kachel"></a>**Tile** (*Kachel*) · ✓ everyday word · everyone  
+A field on the home page (and the workbench overview) with a number or a short list and one click behind it, e.g. "To do" or a view.  
+See also: [Customise home page](#startseite-anpassen).
+
 <a id="an-post"></a>**To (post)** (*An (Post)*) · ✓ everyday word · everyone  
 Who incoming post in the household is for – a person (user). While the post is new, it is listed under “To do” for them with the task “Post for you”; that only happens when “To” is a user. The addresses of a sent email are in “To (address)”. Formerly the field was called “For”.  
 See also: [Post](#post), [From (post)](#von-post).
@@ -358,6 +374,10 @@ See also: [Task](#aufgabe), [Deadline](#frist).
 <a id="zum-nachsehen"></a>**To review** (*Zum Nachsehen*) · ~ with explanation · everyone  
 List in the Library with everything Ablago applied on its own with “Do everything, I check afterwards” – post assigned, empty fields filled, folder created –, newest first, with the reason. Each entry has “Correct”, “Wrong” (undoes it and notes that it was wrong) and “Undo”. On the left among the views while something is open, and as a notice on the home page.  
 See also: [What Ablago may do](#was-ablago-darf), [New post](#neue-post), [History](#historie).
+
+<a id="hochlade-link"></a>**Upload link** (*Hochlade-Link*) · ~ with explanation · everyone  
+A link with an expiry date, a maximum number of files and optionally a password. Whoever has it only sees the name of the Library and the text of the requesting person and can upload files – nothing from the Library itself. Can be revoked at any time; every upload is recorded in the post's history and in the log.  
+See also: [Request documents](#dokumente-anfordern), [New post](#neue-post).
 
 ## Administration (workbench) {#verwaltung-werkbank}
 
@@ -676,6 +696,10 @@ Work that Ablago does in the background and whose progress you can see, e.g. cre
 The secret key with which password fields and backups are encrypted. It is never in the database. The fixed name of a field, on the other hand, is called identifier.  
 See also: [Fingerprint](#fingerabdruck), [Emergency sheet](#notfallblatt).
 
+<a id="grenzen-und-warnungen"></a>**Limits and warnings** (*Grenzen und Warnungen*) · ✓ everyday word · administration  
+The page where you set when Ablago warns or holds back – thresholds for storage space, from when a database access counts as long, prices and budget of the AI (Workbench → Settings → Limits and warnings). System health shows the values in operation.  
+See also: [System health](#systemzustand), [Storage space](#speicherplatz).
+
 <a id="lasttest-daten"></a>**Load test data** (*Lasttest-Daten*) · ✓ everyday word · administration  
 Many generated folders with random values for load tests and measurements, only at the level "Everything". To see what a filled Library looks like, use the example Library.
 
@@ -712,7 +736,7 @@ See also: [System health](#systemzustand).
 
 <a id="systemzustand"></a>**System health** (*Systemzustand*) · ~ with explanation · administration  
 How the server is doing right now – storage space with warning thresholds, shrinking large PDFs and the load of CPU, memory and network (Workbench → Maintenance and troubleshooting → system health). It means the state in operation, not the configuration.  
-See also: [Storage space](#speicherplatz).
+See also: [Storage space](#speicherplatz), [Limits and warnings](#grenzen-und-warnungen).
 
 <a id="probe-wiederherstellung"></a>**Test restore** (*Probe-Wiederherstellung*) · ~ with explanation · administration  
 Checks a backup without touching the real data.

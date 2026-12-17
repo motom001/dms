@@ -1,8 +1,8 @@
-import { Fragment, useCallback, useEffect, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { betriebApi, type OrdnerStand, type Schwelle, type SpeicherplatzEinstellung, type SpeicherplatzStand } from '../api/betrieb';
 import { Link } from '../ort';
 import { useEntwurf } from '../Speicherleiste';
-import { Sammelleiste, useSammelleiste, useTeilMelden, type Melde } from './sammelleiste';
+import { useTeilMelden, type Melde } from './sammelleiste';
 import { WARTUNG_GEAENDERT } from '../wartung';
 import { einDatentraeger } from '../../../shared/src/werkbankansicht';
 import { GrossePdfsVerkleinern } from './Verkleinern';
@@ -10,12 +10,12 @@ import { t, tn } from '../sprache';
 import { gebietsschema } from '../../../shared/src/sprache';
 import { Kopf } from './Kopf';
 import { useKonto } from '../konto-kontext';
-import { useWerkbankSchmal } from './rahmen/schmal';
 import { Etikett, etikettArt, Feld, Knopf } from '../bausteine';
 
 /**
  * Werkbank → Wartung und Fehlersuche → Systemzustand (#408, früher Einstellungen → Speicherplatz, #116):
- * oben Warnschwelle und Grenze, darunter belegt/frei je fester Ordner (#115). An der Grenze startet
+ * belegt/frei je fester Ordner (#115) mit Warnschwelle und Grenze – eingestellt seit #1603 unter Einstellungen →
+ * Grenzen und Warnungen (`SpeicherSchwellen`). An der Grenze startet
  * der Wartungsmodus von selbst; beenden muss ihn ein Administrator. Darunter die Auslastung (#409, `Auslastung.tsx`),
  * unten große PDFs verkleinern (#393; „Neue PDFs automatisch verkleinern“ seit #1570 bei „PDF bearbeiten“).
  */
@@ -29,8 +29,6 @@ const ORDNERNAME: Record<string, string> = {
   geheim: t('werkbank.speicherplatz.schluessel'),
   sicherung: t('werkbank.speicherplatz.sicherungen'),
 };
-/** Ein Teil der Seite mit Schlüssel, damit die Reihenfolge am Handy wechseln kann, ohne ihn neu anzulegen (#1291). */
-type Teil = [string, ReactNode];
 const ZUSTAND = {
   ok: { text: t('werkbank.speicherplatz.ausreichend'), art: 'gut' },
   warnung: { text: t('werkbank.speicherplatz.knapp'), art: 'warn' },
@@ -126,22 +124,12 @@ function SchwelleFeld({ name, wert, aendern, hilfe }: { name: string; wert: Schw
   );
 }
 
-export function SpeicherplatzPanel({
-  z,
-  nachAenderung,
-  hinweise,
-  auslastung,
-  unten,
-}: {
-  z: SpeicherplatzZustand;
-  nachAenderung?: () => void;
-  hinweise?: ReactNode;
-  auslastung?: ReactNode;
-  /** Weitere Abschnitte unten; `melde` meldet einen Editor bei der einen Speicherleiste der Seite an (#1290). */
-  unten?: (melde: Melde) => ReactNode;
-}) {
+/**
+ * Schwellen für den Speicherplatz (#1603: auf „Grenzen und Warnungen“, vorher oben im Systemzustand). `melde` meldet sie
+ * bei der einen Speicherleiste der Seite an (#1290).
+ */
+export function SpeicherSchwellen({ z, melde, nachAenderung }: { z: SpeicherplatzZustand; melde: Melde; nachAenderung?: () => void }) {
   const s = z.stand;
-  const { schutzart } = useKonto();
   const [e, setE] = useState<SpeicherplatzEinstellung | null>(null);
   const [meldung, setMeldung] = useState<{ art: 'gut' | 'schlecht'; text: string }>();
   const [laeuft, setLaeuft] = useState(false);
@@ -153,9 +141,6 @@ export function SpeicherplatzPanel({
     setMeldung(undefined);
   };
   const ent = useEntwurf(s?.einstellung ?? null, e, { aus: !s || !e, zuruecksetzen });
-  // Eine Speicherleiste für die ganze Seite (#1290): Schwellen und KI-Kosten melden sich an.
-  const { teile, melde } = useSammelleiste();
-  const schmal = useWerkbankSchmal();
   useTeilMelden(melde, 'schwellen', { geaendert: ent.geaendert, sendet: laeuft, speichern: () => speichern(), zuruecksetzen });
   if (!s || !e) return <p className="leise">{z.fehler ?? t('werkbank.speicherplatz.lade')}</p>;
 
@@ -174,25 +159,7 @@ export function SpeicherplatzPanel({
       setLaeuft(false);
     }
   }
-  async function wartungBeenden() {
-    setLaeuft(true);
-    setMeldung(undefined);
-    try {
-      await betriebApi.wartungAus();
-      dispatchEvent(new Event(WARTUNG_GEAENDERT));
-      await z.laden();
-      nachAenderung?.();
-      setMeldung({ art: 'gut', text: t('werkbank.speicherplatz.wartungsmodus-beendet-alle-koennen') });
-    } catch (x) {
-      setMeldung({ art: 'schlecht', text: (x as Error).message });
-    } finally {
-      setLaeuft(false);
-    }
-  }
-  const minFrei = Math.min(...s.ordner.map((o) => o.frei ?? Infinity));
-
-  const schwellenTeil: Teil = [
-    'schwellen',
+  return (
     <form
       className="blatt"
       id="schwellen"
@@ -202,6 +169,12 @@ export function SpeicherplatzPanel({
       }}
       onKeyDown={ent.tasten}>
       <h2 className="h3">{t('werkbank.speicherplatz.schwellen-fuer-den-speicherplatz')}</h2>
+      <p className="leise">
+        {tn('werkbank.grenzen.schwellen.text', {
+          b: <strong>{t('werkbank.speicherplatz.warnschwelle')}</strong>,
+          b2: <strong>{t('werkbank.speicherplatz.grenze')}</strong>,
+        })}
+      </p>
       <div className="raster">
         <SchwelleFeld
           name={t('werkbank.speicherplatz.warnschwelle')}
@@ -222,10 +195,55 @@ export function SpeicherplatzPanel({
           {meldung.text}
         </p>
       )}
-    </form>,
-  ];
-  const auslastungTeil: Teil = ['auslastung', auslastung];
-  const ordnerTeil: Teil = ['ordner', <OrdnerBlatt s={s} neuMessen={() => void z.laden()} />];
+    </form>
+  );
+}
+
+/** Verweis auf „Grenzen und Warnungen“ (#1603), wo man einstellt, was der Systemzustand nur zeigt. */
+export function GrenzenVerweis({ marke }: { marke: string }) {
+  return (
+    <Link to={`/werkbank/grenzen#${marke}`} className="verweis">
+      {t('werkbank.grenzen.aendern')}
+    </Link>
+  );
+}
+
+export function SpeicherplatzPanel({
+  z,
+  nachAenderung,
+  hinweise,
+  auslastung,
+  unten,
+}: {
+  z: SpeicherplatzZustand;
+  nachAenderung?: () => void;
+  hinweise?: ReactNode;
+  auslastung?: ReactNode;
+  /** Weitere Abschnitte unten. */
+  unten?: ReactNode;
+}) {
+  const s = z.stand;
+  const { schutzart } = useKonto();
+  const [meldung, setMeldung] = useState<{ art: 'gut' | 'schlecht'; text: string }>();
+  const [laeuft, setLaeuft] = useState(false);
+  if (!s) return <p className="leise">{z.fehler ?? t('werkbank.speicherplatz.lade')}</p>;
+
+  async function wartungBeenden() {
+    setLaeuft(true);
+    setMeldung(undefined);
+    try {
+      await betriebApi.wartungAus();
+      dispatchEvent(new Event(WARTUNG_GEAENDERT));
+      await z.laden();
+      nachAenderung?.();
+      setMeldung({ art: 'gut', text: t('werkbank.speicherplatz.wartungsmodus-beendet-alle-koennen') });
+    } catch (x) {
+      setMeldung({ art: 'schlecht', text: (x as Error).message });
+    } finally {
+      setLaeuft(false);
+    }
+  }
+  const minFrei = Math.min(...s.ordner.map((o) => o.frei ?? Infinity));
 
   return (
     <div className="einspaltig">
@@ -316,16 +334,19 @@ export function SpeicherplatzPanel({
           <p>{z.fehler}</p>
         </div>
       )}
-      {/* Auslastung (#409): am Rechner unter den Schwellen, über den Ordnern. Am Handy (#1291) zuerst der Stand – Auslastung
-          und Ordner –, die Einstellungen danach; mit Schlüsseln, damit beim Drehen nichts neu anfängt. */}
-      {(schmal ? [auslastungTeil, ordnerTeil, schwellenTeil] : [schwellenTeil, auslastungTeil, ordnerTeil]).map(([k, x]) => (
-        <Fragment key={k}>{x}</Fragment>
-      ))}
+      {meldung && (
+        <p className={meldung.art === 'gut' ? 'gutertext' : 'fehlertext'} role="status">
+          {meldung.text}
+        </p>
+      )}
+      {/* Auslastung (#409) über den Ordnern. Die Schwellen stellt man seit #1603 unter „Grenzen und Warnungen“ ein; der
+          Systemzustand nennt sie nur bei den Ordnern. */}
+      {auslastung}
+      <OrdnerBlatt s={s} neuMessen={() => void z.laden()} />
       {/* PDF verkleinern (#393): Platz schaffen bei großen Scans. „Neue PDFs automatisch verkleinern“ ist eine Einstellung
           von „PDF bearbeiten“ und steht seit #1570 dort (Pakete → Von Ablago mitgeliefert; von #1190 bis #1570 hier). */}
       <GrossePdfsVerkleinern />
-      {unten?.(melde)}
-      <Sammelleiste teile={teile} gegenstand={t('werkbank.speicherplatz.einstellungen')} />
+      {unten}
     </div>
   );
 }
@@ -338,6 +359,13 @@ function OrdnerBlatt({ s, neuMessen }: { s: SpeicherplatzStand; neuMessen: () =>
     <section className="blatt" id="ordner">
       <h2 className="h3">{t('werkbank.speicherplatz.ordner')}</h2>
       <p className="leise klein">{t('werkbank.speicherplatz.die-ordner-im-container')}</p>
+      <p className="leise klein" id="schwellen-stand">
+        {t('werkbank.grenzen.schwellen.stand', {
+          warnung: schwelleText(s.einstellung.warnung),
+          grenze: schwelleText(s.einstellung.grenze),
+        })}{' '}
+        <GrenzenVerweis marke="schwellen" />
+      </p>
       {ein ? (
         <div className="ordnerzeile">
           <div className="zeile-zwischen">
