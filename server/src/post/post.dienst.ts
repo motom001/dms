@@ -354,11 +354,10 @@ export class PostDienst {
           quelle,
           neu: await this.ebenAngelegt(ziel, von),
           leer,
-        }).then(async (r) => (await this.merkeAbsenderZiel(absender, post.id, ziel.id), r));
+        }).then(async (r) => (await this.merkeAbsenderZiel(absender, post.id, ziel.id), await this.benenneNachRegel(dokumente, von), r));
       hinweis = t('meldungen.dienst.post-bleibt-zugeordnet', { grund });
     }
-    for (const d of dokumente)
-      await this.uebertrage(d, { ziel, zielTyp, reg: reg!, kopieren, auto: !!auto, von }, leer, anlagenVon(alle, d.id));
+    await this.legeAb(dokumente, { ziel, zielTyp, reg: reg!, kopieren, auto: !!auto, von }, leer, alle);
     const betreff = auswahlText(post.werte.betreff) || t('meldungen.dienst.post');
     const zielTitel = await this.titel(ziel);
     const n = mit.length;
@@ -464,13 +463,13 @@ export class PostDienst {
     x: { ziel: Mappe; zielTyp: Mappentyp; reg: Register; kopieren: boolean; auto: boolean; von: string | null },
     leer: Map<string, LeerseitenPlan>,
     anlagen: Dokument[],
-  ) {
+  ): Promise<string> {
     if (x.kopieren) {
       // Anlagen (#998): Die Kopien hängen an der Kopie des Hauptdokuments.
       const neu = await this.kopiere(d, x, leer.get(d.id));
       for (const [i, a] of anlagen.entries())
         await this.repo.setzeAnlage((await this.kopiere(a, x, leer.get(a.id))).id, neu.id, a.anlageNr ?? i + 1);
-      return;
+      return neu.id;
     }
     // Die Anlagen wandern mit (Repo); Leerseiten gelten für jede einzeln.
     await this.verschiebeInRegister(d, x.ziel.id, x.zielTyp, x.reg.key);
@@ -479,6 +478,32 @@ export class PostDienst {
       if (plan) await this.teile.leerseiten.lasseWeg(y.id, plan, x.von);
       else if (!x.auto && y.leerseiten) await this.teile.leerseiten.vergiss(y.id);
     }
+    return d.id;
+  }
+
+  /** Die gewählten Dokumente in die Mappe (`uebertrage`), danach nach der Namensregel benennen (#1595). */
+  private async legeAb(
+    dokumente: Dokument[],
+    x: Parameters<PostDienst['uebertrage']>[1],
+    leer: Map<string, LeerseitenPlan>,
+    alle: Dokument[],
+  ) {
+    const abgelegt: Array<{ id: string }> = [];
+    for (const d of dokumente) abgelegt.push({ id: await this.uebertrage(d, x, leer, anlagenVon(alle, d.id)) });
+    await this.benenneNachRegel(abgelegt, x.von);
+  }
+
+  /**
+   * Namensregel (#1595): Abgelegte Dokumente heißen nach der Regel ihres Registers in der Zielmappe. Ein Fehler dabei hält
+   * das Zuordnen nicht auf – das Dokument behält dann seinen Namen.
+   */
+  private async benenneNachRegel(dokumente: Array<{ id: string }>, von: string | null): Promise<void> {
+    for (const { id } of dokumente)
+      await this.teile.dokumente
+        .benenneNachRegel(id, von)
+        .catch((x: Error) =>
+          protokoll.modul('ablage').warn('Dokument nicht nach Regel benannt', { dokument: id, fehler: x.message.slice(0, 200) }),
+        );
   }
 
   /** Kopie beim Zuordnen mit „Kopie in der Post behalten“: dieselbe Datei, Volltext mitnehmen, Leerseiten an der Kopie. */

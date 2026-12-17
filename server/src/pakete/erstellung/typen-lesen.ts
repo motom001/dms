@@ -94,6 +94,7 @@ const REGISTER = [
   'volltext',
   'versionierung',
   'versionenBehalten',
+  'namensregel',
   'zeigt',
   'beschriftungen',
   'abschnitte',

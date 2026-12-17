@@ -1867,5 +1867,8 @@
   "stammdaten.iban-uebernehmen-text": "Künftig gilt {neu}. Übernimm sie nur, wenn du sie auf einem anderen Weg geprüft hast.",
   "stammdaten.iban-richtig-frage": "Die andere IBAN ist richtig?",
   "stammdaten.iban-richtig-text": "Der Hinweis verschwindet, bei „{titel}“ bleibt die bisherige IBAN. Überweise erst, wenn du die IBAN im Dokument auf einem anderen Weg geprüft hast.",
-  "stammdaten.iban-richtig-ja": "Ja, geprüft"
+  "stammdaten.iban-richtig-ja": "Ja, geprüft",
+  "dokumente.menue.nach-regel": "Nach Regel benennen",
+  "dokumente.menue.nach-regel-titel": "Name aus der Namensregel des Registers: {regel}",
+  "dokumente.nach-regel.gleich": "„{name}“ heißt schon nach der Regel – oder ihr fehlen noch Werte in der Mappe."
 }

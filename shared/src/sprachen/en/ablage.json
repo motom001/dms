@@ -1867,5 +1867,8 @@
   "stammdaten.iban-uebernehmen-text": "From now on {neu} applies. Only apply it if you have checked it another way.",
   "stammdaten.iban-richtig-frage": "The other IBAN is correct?",
   "stammdaten.iban-richtig-text": "The notice disappears; “{titel}” keeps the previous IBAN. Only transfer money once you have checked the IBAN in the document another way.",
-  "stammdaten.iban-richtig-ja": "Yes, checked"
+  "stammdaten.iban-richtig-ja": "Yes, checked",
+  "dokumente.menue.nach-regel": "Name by rule",
+  "dokumente.menue.nach-regel-titel": "Name from the tab's naming rule: {regel}",
+  "dokumente.nach-regel.gleich": "“{name}” already follows the rule – or the folder still lacks values for it."
 }

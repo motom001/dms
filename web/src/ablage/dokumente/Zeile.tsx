@@ -17,7 +17,7 @@ import { punkte, type Zeilenlage } from './punkte';
 import { DokTeilen, Infozeile, Zustand } from './teile';
 import { Versionen } from './Versionen';
 import { ZeileDialoge } from './ZeileDialoge';
-import { DokumentUmbenennen } from './Umbenennen';
+import { DokumentUmbenennen, nachRegel } from './Umbenennen';
 
 /**
  * Anlage (#998, #1487): eine Zeile wie das Dokument, darüber „Anlage zu …“, mit Art und Namen. Sichtbar nur „Ansehen“
@@ -242,6 +242,19 @@ function DokZeile({ k, x }: { k: Kern; x: Dokument }) {
           inhalt: t('ablage.dokumente.menue.umbenennen'),
           tu: () => setUmbenennen(true),
         },
+        // Namensregel (#1595): vorhandene Dokumente auf Wunsch nach der Regel des Registers benennen.
+        ...(k.p.register.namensregel
+          ? [
+              {
+                key: 'nach-regel',
+                gruppe: t('ablage.dokumente.gruppe.ordnen'),
+                symbol: 'notiz' as const,
+                inhalt: t('ablage.dokumente.menue.nach-regel'),
+                titel: t('ablage.dokumente.menue.nach-regel-titel', { regel: k.p.register.namensregel }),
+                tu: () => void nachRegel(k, x),
+              },
+            ]
+          : []),
       ]
     : [];
   return (

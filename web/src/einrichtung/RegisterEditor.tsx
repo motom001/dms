@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { Ansage, umgestellt, useZiehen, Ziehgriff } from '../ziehen';
 import {
+  dokumentnameAus,
+  DOKUMENTPLATZHALTER,
   HISTORIENGRUPPEN,
   historiengruppeName,
   historiengruppenVon,
@@ -9,6 +11,8 @@ import {
   trefferlistenVon,
   zielErlaubt,
   zieleVon,
+  pruefeDokumentregel,
+  type Feld as FeldDef,
   type Historiengruppe,
   type Mappentyp,
   type Register,
@@ -20,10 +24,10 @@ import { Hilfe } from '../Hilfe';
 import { Symbol } from '../Symbol';
 import { t, tn } from '../sprache';
 import { hinweis, rueckfrage } from '../rueckfrage';
-import { Bereich, Etikett, Feld, FeldGruppe, HakenFeld, type Klappe, Knopf } from '../bausteine';
+import { Bereich, Etikett, Feld, FeldGruppe, HakenFeld, type Klappe, Knopf, Platzhalter, usePlatzhalterEinsetzen } from '../bausteine';
 import { SprachText } from './Beschriftung';
 import { Feldaufteilung } from './Feldaufteilung';
-import { ERST_BEIM_SPEICHERN, neueId, type Entwurf, type EntwurfRegister } from './entwurf';
+import { beispielWerte, ERST_BEIM_SPEICHERN, neueId, type Entwurf, type EntwurfRegister } from './entwurf';
 
 /** Register des Mappentyp-Editors (#1279 aus Einrichtung.tsx gezogen): Reihenfolge, Name, Art und ihre Einstellungen. */
 
@@ -254,7 +258,7 @@ function RegisterZeile({
           ))}
         {/* Ausblenden (#655): nicht bei Dokumentenregistern und Registern mit Systemfeldern. */}
         <RegisterAusblenden r={r} e={e} ausblenden={ausblenden} />
-        {r.art === 'dokumente' && <DokumentenEinstellung r={r} setzeReg={setzeReg} />}
+        {r.art === 'dokumente' && <DokumentenEinstellung r={r} e={e} setzeReg={setzeReg} />}
         {r.art === 'protokoll' && <HistorieEinstellung r={r} setzeReg={setzeReg} />}
         {r.art === 'verknuepfungen' && <VerknuepfungsQuellen r={r} e={e} setzeReg={setzeReg} quellen={quellen} />}
       </div>
@@ -354,11 +358,20 @@ function RegisterAusblenden({ r, e, ausblenden }: { r: EntwurfRegister; e: Entwu
   );
 }
 
-/** Dokumentenregister: Volltext und Versionierung (#194). */
-function DokumentenEinstellung({ r, setzeReg }: { r: EntwurfRegister; setzeReg: (patch: Partial<EntwurfRegister>) => void }) {
+/** Dokumentenregister: Volltext, Versionierung (#194) und Namensregel (#1595). */
+function DokumentenEinstellung({
+  r,
+  e,
+  setzeReg,
+}: {
+  r: EntwurfRegister;
+  e: Entwurf;
+  setzeReg: (patch: Partial<EntwurfRegister>) => void;
+}) {
   return (
     <>
       <p className="leise klein">{t('mappentypen.editor.hier-werden-dateien-hochgeladen')}</p>
+      <Namensregel r={r} e={e} setzeReg={setzeReg} />
       <HakenFeld beschriftung={t('mappentypen.editor.volltext-erzeugen')} hinweis={t('mappentypen.editor.textebene-von-pdfs-lesen')}>
         <input
           type="checkbox"
@@ -398,6 +411,65 @@ function DokumentenEinstellung({ r, setzeReg }: { r: EntwurfRegister; setzeReg: 
             }
           />
         </Feld>
+      )}
+    </>
+  );
+}
+
+/**
+ * Namensregel (#1595): Neue Dokumente im Register heißen nach dieser Vorlage – Platzhalter wie im Titel, dazu Titel der
+ * Mappe, Eingang und bisheriger Dateiname. Leer = der Dateiname bleibt.
+ */
+function Namensregel({ r, e, setzeReg }: { r: EntwurfRegister; e: Entwurf; setzeReg: (patch: Partial<EntwurfRegister>) => void }) {
+  const ein = usePlatzhalterEinsetzen({ trenner: ' ' });
+  const felder = e.felder as unknown as FeldDef[];
+  const regel = r.namensregel ?? '';
+  const setze = (v: string) => setzeReg({ namensregel: v || undefined });
+  const fehler = regel.trim() ? pruefeDokumentregel(regel, felder) : [];
+  const jetzt = new Date().toISOString();
+  const vorschau = regel.trim()
+    ? dokumentnameAus(
+        regel,
+        { felder },
+        beispielWerte(felder),
+        { mappe: t('mappentypen.editor.namensregel-beispiel-mappe'), eingang: jetzt, dateiname: 'scan_0042' },
+        { titelVon: () => t('mappentypen.editor.verwiesene-mappe'), index: { erstellt: jetzt, geaendert: jetzt } },
+      )
+    : '';
+  return (
+    <>
+      <Feld beschriftung={t('mappentypen.editor.namensregel')} hinweis={t('mappentypen.editor.namensregel-hinweis')}>
+        <input
+          {...ein.feld(`namensregel-${r._uid}`, regel, setze)}
+          className="mono"
+          value={regel}
+          maxLength={300}
+          onChange={(ev) => setze(ev.target.value)}
+          placeholder={t('mappentypen.editor.namensregel-beispiel')}
+        />
+      </Feld>
+      <Platzhalter
+        einsetzen={ein.einsetzen}
+        gruppen={[
+          {
+            name: e.name || t('mappentypen.editor.dieser-mappentyp-2'),
+            eintraege: felder
+              .filter((f) => f.typ !== 'passwort' && f.typ !== 'tabelle')
+              .map((f) => ({ key: f.key, text: f.label || f.key })),
+          },
+          {
+            name: t('mappentypen.editor.namensregel-dokument'),
+            eintraege: Object.entries(DOKUMENTPLATZHALTER).map(([k, name]) => ({ key: k, text: name })),
+          },
+        ]}
+      />
+      {fehler.map((x) => (
+        <p key={x} className="fehlertext">
+          {x}
+        </p>
+      ))}
+      {vorschau && !fehler.length && (
+        <p className="leise klein">{t('mappentypen.editor.namensregel-vorschau', { name: `${vorschau}.pdf` })}</p>
       )}
     </>
   );

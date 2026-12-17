@@ -1726,5 +1726,11 @@
   "benutzereinstellungen.ungueltiger-pfad": "Bitte ohne %2F oder %5C in der Adresse.",
   "benutzereinstellungen.heimnetz": "{host} liegt wohl im Heimnetz. Solche Adressen gibt nur die Verwaltung frei (Werkbank → Pakete → Einstellungen).",
   "pakete.adresse-je-benutzer": "der Adresse „{a}“, die jede Person selbst einträgt (nur https://, nicht ins Heimnetz)",
-  "erkennung.stammdaten.anschrift": "Anschrift"
+  "erkennung.stammdaten.anschrift": "Anschrift",
+  "model.dokumentname.mappe": "Titel der Mappe",
+  "model.dokumentname.eingang": "Eingang des Dokuments",
+  "model.dokumentname.dateiname": "Bisheriger Dateiname",
+  "model.dokumentname.unbekannt": "Die Namensregel nennt einen unbekannten Platzhalter: {key}.",
+  "model.dokumentname.nicht-erlaubt": "{key} kann nicht im Namen eines Dokuments stehen.",
+  "fassungen.register-namensregel": "Namensregel"
 }

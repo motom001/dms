@@ -64,6 +64,7 @@ Ablago's code, interface and manuals use the same German words. This list gives,
 | Mappe | `Mappe` | Folder |
 | Mappentyp | `Mappentyp` | Folder type |
 | Meine Geräte | `geraete` | My devices |
+| Namensregel | `namensregel`, `dokumentnameAus` | Naming rule |
 | Niederlassung | `basis:niederlassung` | Branch |
 | Notiz | `Notiz` | Note |
 | Nummernkreis | `Nummernkreis` | Number sequence |

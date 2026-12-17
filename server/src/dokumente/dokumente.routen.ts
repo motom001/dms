@@ -59,6 +59,11 @@ function ablegenRouten(k: RoutenKontext): Route[] {
           a.body,
           ich(a).id,
         );
+        // Namensregel (#1595): Hochgeladen in der Mappe – nicht über die API (der Aufrufer kennt seinen Namen), keine Version.
+        if (!a.apiSchluessel && !('version' in r && r.version)) {
+          const benannt = await dienst.dokumente.benenneNachRegel(r.dokument.id, ich(a).id);
+          if (benannt) r.dokument = benannt;
+        }
         // Gleicher Inhalt (#333): nur Mappen, die der Benutzer lesen darf.
         const lesbar = await dienst.rechtepruefung.lesbare(
           await zg(a),
