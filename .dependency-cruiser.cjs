@@ -53,7 +53,12 @@ const OHNE_TUER = {
     automatisierung-karten
     automatisierung-werkbank
   `),
-  beispiele: 'beispiele|beispielablage',
+  beispiele: namen(`
+    beispiele
+    beispielablage
+    demodaten
+    demodaten-satz
+  `),
   dateien: namen(`
     archivfassung
     dateispeicher
