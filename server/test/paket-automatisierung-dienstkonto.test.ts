@@ -101,7 +101,11 @@ async function aufbau(code = '') {
 
 describe('Mitgelieferte Automatisierungen unter dem Dienstkonto des Pakets (#1247)', () => {
   it('Rechte ohne Code: Lesen und Schreiben der eigenen Mappentypen, keine Dokumente; mit Code die bestätigten', () => {
-    assert.deepEqual(paketRechte({ typen: { ausweis: 't1', pass: 't2' } }), { lesen: ['ausweis', 'pass'], schreiben: ['ausweis', 'pass'], dokumente: 'keine' });
+    assert.deepEqual(paketRechte({ typen: { ausweis: 't1', pass: 't2' } }), {
+      lesen: ['ausweis', 'pass'],
+      schreiben: ['ausweis', 'pass'],
+      dokumente: 'keine',
+    });
     const rechte = { lesen: ['dms:post'], schreiben: [], dokumente: 'lesen' as const };
     assert.equal(paketRechte({ typen: {}, laeufer: { rechte } as never }), rechte);
   });
@@ -114,10 +118,7 @@ describe('Mitgelieferte Automatisierungen unter dem Dienstkonto des Pakets (#124
     assert.equal((await x.d.mappen.holeMappe(m.id)).mappe.werte.stand, 'vorgemerkt');
     assert.ok(await x.konten.dienstkontoVon('haushalt'), 'Dienstkonto angelegt');
     const verlauf = await x.d.kern.repo.paketVerlauf('haushalt', { anzahl: 20 });
-    assert.ok(
-      JSON.stringify(verlauf).includes('"art":"automatisierung"'),
-      'Lauf im Verlauf des Pakets',
-    );
+    assert.ok(JSON.stringify(verlauf).includes('"art":"automatisierung"'), 'Lauf im Verlauf des Pakets');
   });
 
   it('mit Code ohne Schreibrecht: bricht mit verständlichem Grund ab', async () => {

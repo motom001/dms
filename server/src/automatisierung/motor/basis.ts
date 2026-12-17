@@ -51,7 +51,9 @@ export abstract class AutomatisierungBasis {
    * Unter welchem Konto eine Automatisierung läuft (#1247): mitgelieferte unter dem Dienstkonto ihres Pakets – mit genau
    * dessen Rechten, Sperren und Regeln (#686, #796) –, eigene unter dem Systemkonto „Automatisierung“.
    */
-  protected async ausfuehrendes(a: Pick<Automatisierung, 'herkunft' | 'paketId'>): Promise<{ konto: Benutzer; z: Zugriff; paket: string | null }> {
+  protected async ausfuehrendes(
+    a: Pick<Automatisierung, 'herkunft' | 'paketId'>,
+  ): Promise<{ konto: Benutzer; z: Zugriff; paket: string | null }> {
     if (a.herkunft === 'paket' && a.paketId) {
       // Ohne Anschluss an die Konten (Tests, Werkzeuge) wie früher unter „Automatisierung“; im Betrieb setzt der Start ihn.
       if (!this.d.dienst.dienstkonten) return this.systemAusfuehrung();
