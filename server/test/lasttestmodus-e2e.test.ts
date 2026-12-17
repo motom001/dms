@@ -254,9 +254,13 @@ describe('Lasttest-Modus Ende zu Ende (#612)', { skip: !URL_DB && 'TEST_DATABASE
       fetch(`${d.basis}/api/werkbank/uebersicht`, { headers: { cookie, 'x-dms': '1' } }),
     );
     assert.match(u.lasttestAbbruch ?? '', /schon eingerichtet, aber nicht vom Lasttest/);
-    const demo = await json<Array<{ demo: number }>>(fetch(`${d.basis}/api/werkbank/demo`, { headers: { cookie, 'x-dms': '1' } }));
+    // Nach dem Abbruch gibt es die Erzeuger der Lasttest-Daten nicht mehr (#1919).
+    assert.equal((await fetch(`${d.basis}/api/werkbank/demo`, { headers: { cookie, 'x-dms': '1' } })).status, 404);
+    const z = await json<{ typen: Record<string, { demo: number }> }>(
+      fetch(`${d.basis}/api/sichten`, { headers: { cookie, 'x-dms': '1' } }),
+    );
     assert.equal(
-      demo.reduce((x, t) => x + t.demo, 0),
+      Object.values(z.typen).reduce((x, t) => x + t.demo, 0),
       0,
       'keine Demo-Mappen angelegt',
     );
