@@ -42,6 +42,9 @@ Hinter Dokumenten- und Verknüpfungsregistern steht, wie viel darin liegt. Ein r
 ??? info "Vorgeschlagen aus …"
     Manche Verweisfelder bringen Angaben mit: Wählst du bei einem Vertrag die *Vertragsart* „Mobilfunk“, stehen in leeren Feldern schon die üblichen Fristen, markiert mit **vorgeschlagen aus Vertragsart Mobilfunk**. Prüfe sie und ändere, was bei dir anders ist; **Zurücknehmen** leert das Feld wieder. Was du schon eingetragen hast, bleibt immer stehen. Wählst du vor dem Speichern eine andere Vertragsart, ersetzt Ablago die Vorschläge, die du noch nicht angefasst hast, durch die der neuen. Das gilt auch bei **Aus Dokument ausfüllen** und auf der Seite **Dokument übernehmen**. Du siehst nur Werte, die du lesen darfst.
 
+??? info "In die verknüpfte Mappe übernehmen"
+    Manche Papiere pflegen eine andere Mappe mit: Legst du eine Zulassungsbescheinigung für dein Fahrzeug ab, steht über **Mappe speichern**, was sich beim Fahrzeug ändern würde – etwa das Kennzeichen oder die nächste HU. War das Feld beim Fahrzeug leer, ist der Vorschlag angehakt; steht dort etwas anderes, heißt es „Neuer Wert laut … vom …“, und du hakst selbst an, ob er gelten soll. Ablago ändert die andere Mappe erst beim Speichern und nur, was angehakt ist – nie still. Passt eine Prüfangabe nicht, etwa die FIN, warnt Ablago: Dann ist vielleicht das falsche Fahrzeug verknüpft. Ist ein anderes Papier derselben Art neuer, schlägt ein älteres nichts vor.
+
 ??? info "Fortlaufende Nummern"
     Steht an einem Feld „Wird beim Speichern vergeben“, bekommt die Mappe dort beim Speichern automatisch die nächste Nummer, z. B. eine Rechnungsnummer. Die Nummer lässt sich danach nicht mehr ändern.
 

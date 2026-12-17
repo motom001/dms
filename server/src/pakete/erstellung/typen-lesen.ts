@@ -71,6 +71,7 @@ const FELD = [
   'auswahlFilter',
   'folgtAus',
   'ausDatum',
+  'uebernehmen',
   'abgleich',
   'auswahlReihenfolge',
   'vorbelegen',

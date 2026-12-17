@@ -14,6 +14,7 @@ import { vorlageFelder, istIndexplatzhalter, pruefeTitelFilter, INDEXPLATZHALTER
 import { folgtAusProbleme, folgtAusKreis } from '../folgtaus';
 import { ausDatumProbleme } from '../ausdatum';
 import { auswahlReihenfolgeProbleme } from '../auswahlreihenfolge';
+import { uebernahmeProbleme } from '../uebernahme';
 import { abgleichProbleme } from '../dokumentabgleich';
 import { vorbelegenProbleme } from '../vorbelegen';
 import { tabellenProbleme } from '../tabelle';
@@ -190,6 +191,9 @@ export function pruefeMappentyp(mappentypDaten: MappentypDaten, ctx: TypKontext)
     // Reihenfolge der Auswahl (#1671): Feld des (einen) Zieltyps, nach dem sich sortieren lässt, oder eine Systemspalte.
     if (f.auswahlReihenfolge)
       m.push(...auswahlReihenfolgeProbleme(f, (id) => (id === ctx.eigeneId ? mappentypDaten.felder : ctx.felderVon?.(id))));
+    // Vorschläge in die verknüpfte Mappe (#1717): ein Zieltyp, Felder hier und dort passen, Datum hier.
+    if (f.uebernehmen)
+      m.push(...uebernahmeProbleme(mappentypDaten.felder, f, (id) => (id === ctx.eigeneId ? mappentypDaten.felder : ctx.felderVon?.(id))));
     // Abgleich mit dem Dokument (#1717): Auswahlfeld, Verweis mit einem Zieltyp, suchbare Felder dort.
     if (f.abgleich)
       m.push(...abgleichProbleme(mappentypDaten.felder, f, (id) => (id === ctx.eigeneId ? mappentypDaten.felder : ctx.felderVon?.(id))));

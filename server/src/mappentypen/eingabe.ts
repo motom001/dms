@@ -37,6 +37,7 @@ import { bereinigeFolgtAus } from '../../../shared/src/folgtaus';
 import { bereinigeAusDatum } from '../../../shared/src/ausdatum';
 import { bereinigeAuswahlReihenfolge } from '../../../shared/src/auswahlreihenfolge';
 import { bereinigeVorbelegen } from '../../../shared/src/vorbelegen';
+import { bereinigeUebernahme } from '../../../shared/src/uebernahme';
 import { bereinigeDokumentabgleich } from '../../../shared/src/dokumentabgleich';
 import { HEUTE, type Feldformat } from '../../../shared/src/feldformate';
 import { bereinigeAuswahlfilter } from '../../../shared/src/sichten';
@@ -144,6 +145,10 @@ export function bereinigeFeld(e: unknown): Feld {
     // Beim Auswählen übernehmen (#1037): nur an Verweisfeldern mit festen Zieltypen; ob die Felder passen, prüft der Mappentyp.
     ...(typ === 'referenz' && !ziele.includes(BELIEBIGER_TYP) && bereinigeVorbelegen(f.vorbelegen).length
       ? { vorbelegen: bereinigeVorbelegen(f.vorbelegen) }
+      : {}),
+    // Vorschläge in die verknüpfte Mappe (#1717): nur an Verweisfeldern mit genau einem Zieltyp; geprüft im Mappentyp.
+    ...(typ === 'referenz' && einzigesZiel({ zielTypen: ziele }) && bereinigeUebernahme(f.uebernehmen)
+      ? { uebernehmen: bereinigeUebernahme(f.uebernehmen) }
       : {}),
     // Abgleich mit dem Dokument (#1717): nur an Auswahlfeldern; ob Verweis und Felder passen, prüft der Mappentyp.
     ...(typ === 'auswahl' && bereinigeDokumentabgleich(f.abgleich) ? { abgleich: bereinigeDokumentabgleich(f.abgleich) } : {}),

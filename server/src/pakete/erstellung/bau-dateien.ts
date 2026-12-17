@@ -15,6 +15,20 @@ import { type MindestFunktion } from './mindestversion';
 type Felder = Array<Record<string, unknown>>;
 type Datei = { name: string; daten: Buffer };
 
+/** Funktionen, die ein Feld nutzt (#651): Name und Prüfung am Feld. */
+const AM_FELD: ReadonlyArray<readonly [MindestFunktion, (f: Record<string, unknown>) => boolean]> = [
+  ['erkennung', (f) => 'erkennung' in f],
+  ['feldformate', (f) => 'format' in f || 'landFeld' in f || (f.typ === 'datum' && ('min' in f || 'max' in f))],
+  // Zeitraum, Prozent und negative Beträge (#1035): Ältere Ablago machten aus unbekannten Feldarten Text.
+  ['feldarten', (f) => f.typ === 'zeitraum' || f.typ === 'prozent' || f.negativ === true],
+  ['tabelle', (f) => f.typ === 'tabelle'],
+  // Vorschläge in die verknüpfte Mappe (#1717): Ältere Ablago übergehen die Angabe.
+  ['uebernahme', (f) => !!f.uebernehmen],
+  ['vorbelegen', (f) => Array.isArray(f.vorbelegen) && f.vorbelegen.length > 0],
+  // Zusammengesetzt (#1050): Ältere Ablago lehnen die unbekannte Feldart ab.
+  ['zusammengesetzt', (f) => f.typ === 'zusammengesetzt'],
+];
+
 /** Feldkennung (`erkennung.kennung`) oder Abgleich mit dem Dokument (#1717). */
 const nutztKennung = (typen: PaketTypDaten[]): boolean =>
   JSON.stringify(typen).includes('"kennung":[') || typen.some((t) => (t.felder as Felder).some((f) => !!f.abgleich));
@@ -37,23 +51,13 @@ export function genutzteFunktionen(x: {
   if (x.fremdeTypen) genutzt.push('fremdeTypen');
   if (x.wortlisten) genutzt.push('wortlisten');
   if (x.automatisierungen) genutzt.push('automatisierungen');
-  if (paketTypen.some((t) => (t.felder as Felder).some((f) => 'erkennung' in f))) genutzt.push('erkennung');
-  if (
-    paketTypen.some((t) =>
-      (t.felder as Felder).some((f) => 'format' in f || 'landFeld' in f || (f.typ === 'datum' && ('min' in f || 'max' in f))),
-    )
-  )
-    genutzt.push('feldformate');
-  // Zeitraum, Prozent und negative Beträge (#1035): Ältere Ablago machten aus unbekannten Feldarten Text.
-  if (paketTypen.some((t) => (t.felder as Felder).some((f) => f.typ === 'zeitraum' || f.typ === 'prozent' || f.negativ === true)))
-    genutzt.push('feldarten');
-  if (paketTypen.some((t) => (t.felder as Felder).some((f) => f.typ === 'tabelle'))) genutzt.push('tabelle');
+  // Was einzelne Felder nutzen (AM_FELD).
+  const felder = paketTypen.flatMap((t) => t.felder as Felder);
+  for (const [name, nutzt] of AM_FELD) if (felder.some(nutzt)) genutzt.push(name);
   if (JSON.stringify(paketTypen).includes('"art":"code"')) genutzt.push('codes');
   // Feldkennung und Abgleich mit dem Dokument (#1717).
   if (nutztKennung(paketTypen)) genutzt.push('kennung');
-  genutzt.push(...datumGenauigkeit(paketTypen.flatMap((t) => t.felder as Felder)));
-  if (paketTypen.some((t) => (t.felder as Felder).some((f) => Array.isArray(f.vorbelegen) && f.vorbelegen.length)))
-    genutzt.push('vorbelegen');
+  genutzt.push(...datumGenauigkeit(felder));
   if (paketTypen.some((t) => 'gehoertZu' in t)) genutzt.push('teile');
   if (paketTypen.some((t) => 'archiv' in t)) genutzt.push('archiv');
   // Eigene Organisation (#995): Merkmal, Schreibschutz oder die Anzeige-Bedingung „zeigt auf eine eigene Organisation“.
@@ -62,8 +66,6 @@ export function genutzteFunktionen(x: {
     JSON.stringify(paketTypen).includes('"art":"eigeneOrganisation"')
   )
     genutzt.push('organisation');
-  // Zusammengesetzt (#1050): Ältere Ablago lehnen die unbekannte Feldart ab.
-  if (paketTypen.some((t) => (t.felder as Felder).some((f) => f.typ === 'zusammengesetzt'))) genutzt.push('zusammengesetzt');
   // Anzeige-Bedingung „zeigt auf die Vorgabe …“ (#1038): Ältere Ablago ließen sie weg (Feld immer zu sehen).
   if (JSON.stringify(paketTypen).includes('"art":"vorgabe"')) genutzt.push('vorgaben');
   return genutzt;
