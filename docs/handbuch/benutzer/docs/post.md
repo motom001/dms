@@ -49,6 +49,24 @@ Briefe fotografierst du am schnellsten mit **Post fotografieren** – als große
 
     **Zwei Posts zusammenlegen:** Ist die Rückseite als eigene Post gelandet, öffne die Post mit der Vorderseite und tippe **Mit anderer Post zusammenlegen …** (auch am Rechner). Wähle die andere Post – ihre Seiten (PDFs und Fotos) kommen ans Ende des PDFs, die andere Post kommt in den Papierkorb. Dateien, die weder PDF noch Foto sind, lassen sich so nicht anhängen; solche Post ordnest du stattdessen zu.
 
+### Aus einer anderen App teilen { #teilen }
+
+Kommt ein Brief als PDF in der App deiner Bank, Versicherung oder deines Stromanbieters, schickst du ihn am Handy ohne Umweg in *Neue Post*:
+
+1. Tippe in der App beim PDF auf **Teilen** und wähle **Ablago**.
+2. Ablago öffnet sich auf der Seite **Geteilt an Ablago** und zeigt, welche Dateien angekommen sind. Bist du nicht angemeldet, meldest du dich zuerst an; danach geht es hier weiter.
+3. Tippe **In Neue Post legen**. Daraus wird eine Post wie bei **+ Neu → Post**, und sie öffnet sich gleich.
+
+Teilen kannst du PDFs, Fotos und Mails (`.eml`, `.msg`). Ablago legt erst ab, wenn du **In Neue Post legen** tippst. So kann dir keine fremde Webseite etwas unterschieben. **Verwerfen** lässt alles weg.
+
+??? info "Ablago steht nicht in der Liste? Und am iPhone?"
+    **Android:** Ablago erscheint beim Teilen, wenn du es in Chrome oder Edge als App installiert hast (Menü **⋮ → App installieren** bzw. **Zum Startbildschirm hinzufügen**) und Ablago danach einmal geöffnet hast. Fehlt es trotzdem, öffne Ablago einmal über das Symbol auf dem Startbildschirm und teile noch einmal.
+
+    **iPhone und iPad:** Dort kann eine Web-App kein Ziel beim Teilen sein; Ablago steht deshalb nicht in der Liste. Du hast zwei Wege:
+
+    - Sichere das PDF mit **Teilen → In Dateien sichern** und lege es in Ablago mit **+ Neu → Post – Datei oder Foto wählen** ab.
+    - Ist es ein Brief auf Papier oder auf dem Bildschirm eines anderen Geräts, nimm **Post fotografieren** (siehe [Post erfassen am Handy](#post-erfassen-am-handy)).
+
 ### Per E-Mail in Ablago { #per-e-mail-ins-dms }
 
 Ist ein [Postfach](https://help.ablago.app/admin/aktuell/postfaecher/) eingerichtet (z. B. `dms@…`), **leitest du Mails einfach dorthin weiter** – oder lässt Rechnungen gleich dorthin schicken. Jede Mail wird **genau eine** neue Post mit Kanal *E-Mail*: Betreff, Absender (bei *Von*) und Datum aus der Mail, der Text der Mail an der Post – und **jeder Anhang ein eigenes Dokument**. Drei Anhänge ergeben also drei Dokumente, jedes mit seinem Dateinamen und **in der Reihenfolge, in der sie in der Mail stehen** (nicht nach Namen sortiert). Kleine eingebettete Bilder wie Logos in der Signatur werden kein Dokument.

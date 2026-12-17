@@ -744,6 +744,7 @@ code:
 - `code.umwandeln` names the file types (at most 20), `dms:umwandeln` allows returning version and thumbnail, `datei.umwandeln` must be in `ereignisse`. If one of them is missing, Ablago and `pruefen.py` reject the package. PDF, JPEG and PNG aren't allowed in `code.umwandeln`.
 - The question at installation shows "Convert files that Ablago can't read itself – … (dms:umwandeln): TIFF, WebP, GIF, BMP".
 - **Responsible** per file type is one package – with several, the first by id. If an update adds a file type, the core reports the existing files of this type.
+- `neuAb` (since 0.355.0, optional): from this version of the package on, **existing** archive versions get better (for example in colour instead of grey), e.g. `neuAb: "1.3.0"`. If an update jumps over this version (older before, at least `neuAb` after), the update preview offers "Recreate existing archive versions" with the number, unchecked by default. If checked, the same job as *Workbench → Maintenance → Recreate archive versions* starts after the update, but only for archive versions made with an older version (or without a known version); the reason in the history names the update. Older Ablago versions do not know `neuAb` and reject the package – if you use it, state `dms: ">=0.355.0"`.
 
 ### Process { #umwandeln-ablauf }
 

@@ -144,14 +144,21 @@ export class Paketlaeufer extends PaketlaeuferPakete implements PaketLaeufer {
     paket: string,
     aktion: string,
     einstellungen: Record<string, unknown>,
-    benutzer: { id: string; sprache: string | null; zeitzone: string },
+    benutzer: { id: string; sprache: string | null; zeitzone: string; netz: { adresse: string | null; heimnetz: boolean } },
   ): Promise<string> {
     if (this.o.pausiert?.()) throw new Error('Während der Wartung laufen keine Pakete. Bitte danach noch einmal.');
+    const { netz, ...wer } = benutzer;
     const r = await this.rufe(
       paket,
       'aktion',
-      { aktion, einstellungen, benutzer },
-      { vorrang: true, ohneInhalt: true, zugang: { zugang: { mappe: {}, dokumente: {} }, dateien: [] } },
+      { aktion, einstellungen, benutzer: wer },
+      {
+        vorrang: true,
+        ohneInhalt: true,
+        zugang: { zugang: { mappe: {}, dokumente: {} }, dateien: [] },
+        // Netz nur für diesen Benutzer (#2164): zu seiner Adresse, im Protokoll mit seiner Id.
+        benutzer: { id: wer.id, ...netz },
+      },
     );
     if (!r.ok) throw new Error(r.fehler ?? 'Die Aktion ist fehlgeschlagen.');
     return r.text || 'Erledigt.';

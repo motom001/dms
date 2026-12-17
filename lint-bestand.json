@@ -485,7 +485,7 @@
   },
   "server/src/laeufer/prozess.ts": {
     "ablago/fehler-nicht-verschlucken": {
-      "count": 2
+      "count": 1
     }
   },
   "server/src/laeufer/verwaltung-basis.ts": {

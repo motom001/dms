@@ -17,6 +17,7 @@ import {
   type Schnittstelle,
 } from './schnittstellen';
 import { t } from '../texte';
+import { VERSION } from './katalog';
 import { TYPVERWEIS_ODER_ALLE } from '../kennungen';
 import { MIME, kernTyp, dateitypName, UMWANDELN_TYPEN_MAX } from '../dateiumwandlung';
 import { VOLLTEXT_TYPEN_MAX } from '../paketvolltext';
@@ -254,9 +255,12 @@ function archivAus(
   if (!typen.length) fehler.push(t('gemeinsam.pakete.code-archivfassung-typen-mindestens'));
   if (typen.length > ARCHIV_TYPEN_MAX) fehler.push(t('gemeinsam.pakete.code-archivfassung-typen-hoechstens', { ARCHIV_TYPEN_MAX }));
   for (const k of Object.keys(a))
-    if (k !== 'typen' && k !== 'auswahl') fehler.push(t('gemeinsam.pakete.code-archivfassung-gibt-es', { k }));
+    if (k !== 'typen' && k !== 'auswahl' && k !== 'neuAb') fehler.push(t('gemeinsam.pakete.code-archivfassung-gibt-es', { k }));
   const auswahl = a.auswahl !== undefined ? liesArchivAuswahl(a.auswahl, x, fehler) : {};
-  return { typen: [...new Set(typen)], ...(Object.keys(auswahl).length ? { auswahl } : {}) };
+  // Ab welcher Version das Paket vorhandene Archivfassungen verbessert (#1864): die Update-Vorschau bietet dann an, sie neu zu erstellen.
+  const neuAb = typeof a.neuAb === 'string' && VERSION.test(a.neuAb) ? a.neuAb : undefined;
+  if (a.neuAb !== undefined && !neuAb) fehler.push(t('gemeinsam.pakete.code-archivfassung-neu-ab'));
+  return { typen: [...new Set(typen)], ...(Object.keys(auswahl).length ? { auswahl } : {}), ...(neuAb ? { neuAb } : {}) };
 }
 
 /** Felder der Abschnitte unter `code.einstellungen` (keine Listen), roh. */
