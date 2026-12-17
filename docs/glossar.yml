@@ -15,7 +15,9 @@
 #   nicht_verwenden  Wörter, die wir dafür nicht schreiben (optional)
 #   verwandt         Verwandte Begriffe (optional)
 #   andere_sagen     Wörter, unter denen Menschen das aus Beruf oder Alltag kennen und danach suchen, z. B. „Wiedervorlage“
-#                    für Erinnerung (optional). Erscheinen auf der Seite „Begriffe“ und sind so in der Suche zu finden.
+#                    für Erinnerung (optional). Erscheinen auf der Seite „Begriffe“ und sind so in der Suche zu finden;
+#                    Ablago selbst kennt sie über shared/src/andere-sagen.json (Assistent, Werkbank-Suche, #1917) –
+#                    nach einer Änderung python3 docs/handbuch/werkzeuge/glossar.py ausführen.
 #   code             Bezeichner im Code (optional)
 #   profile          Abweichendes Wort je Sprachprofil, z. B. organisation: … (optional, siehe usability-grundsaetze 2.8).
 #                    Sprachprofile sind geplant; die Seite „Begriffe“ kennzeichnet sie so.
