@@ -523,6 +523,9 @@ begriffe:
   Gemeldete Fehler:
     begriff: Reported problems
     beschreibung: Problems that users have submitted via "Report a problem" (Workbench → Reported problems).
+  Gerät, auf dem Ablago läuft:
+    begriff: device Ablago runs on
+    beschreibung: The computer Ablago is installed on – a NAS, a mini PC or Raspberry Pi, a rented server or a container at a cloud provider. Texts that hold for every setup call it this; "NAS" is only written where only a NAS is meant (such as its Docker interface), and then next to the way at a cloud provider (its log, its volume).
   Systemzustand:
     begriff: System health
     beschreibung: How the server is doing right now – storage space with warning thresholds, shrinking large PDFs and the load of CPU, memory and network (Workbench → Maintenance and troubleshooting → system health). It means the state in operation, not the configuration.
