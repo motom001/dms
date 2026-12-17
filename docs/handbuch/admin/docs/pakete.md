@@ -223,6 +223,16 @@ Das Löschprotokoll vermerkt entfernte Vorgaben als „Unbenutzte Vorgaben eines
 
 **Nach neuen Versionen suchen** fragt die Kataloge ab (auf Knopfdruck) und markiert unter **Installiert** jedes Paket, für das es Neueres gibt, mit der neuen Version. Im Paket zeigt **Auf … aktualisieren …** eine Vorschau mit dem, was dazukommt, und einem Link zu den Änderungen. Nach dem Update verschwindet der Merker sofort; gibt es inzwischen eine noch neuere Version, steht diese da.
 
+Das Update läuft **in Schritten wie das Installieren**: oben die Schrittleiste, unten **Zurück** und **Weiter: …**, zuletzt **Aktualisieren**. Es gibt nur die Schritte, die das Update braucht:
+
+- **Herkunft** – bei Paketen außerhalb des offiziellen Katalogs oder wenn das Paket erstmals einen [Herausgeber](#herausgeber) nennt; ein Haken.
+- **Rechte** – nur, wenn sich die [Rechte](#rechte-eines-pakets) des Codes geändert haben, in denselben kurzen Sätzen wie beim Installieren. Einen Haken gibt es nur, wenn **heikle** Rechte neu dazukommen (etwa Daten an einen Dienst im Netz). Sonst erlaubst du die geänderten Rechte mit **Weiter**.
+- **Umbau** – wenn das Paket [umbaut](#umbau), mit seinen Rückfragen.
+- **Namen** – wenn ein neuer Mappentyp oder eine neue Ansicht einen Namen bekäme, den es schon gibt.
+- **Was sich ändert** – immer zuletzt: Was mitkommt, neue Einstellungen, geänderte Automatisierungen, Dienste im Netz mit dem Weg zur Feinabstimmung. Wahlen wie „Ansicht ersetzen“ oder „Feld behalten“ sind vorbelegt und liegen unter **Anpassen**.
+
+Ändert ein Update nichts an Rechten, Herkunft oder Umbau, ist es also ein Klick auf **Aktualisieren**. Die Prüfungen auf dem Server bleiben dieselben.
+
 Ein Update bringt, was das Paket neu oder anders mitbringt – außer es [baut um](#umbau), dann sagt die Vorschau das ausdrücklich:
 
 - neue Mappentypen und Ansichten,

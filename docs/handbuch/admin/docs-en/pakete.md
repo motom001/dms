@@ -223,6 +223,16 @@ The deletion log records removed presets as "unused package presets removed".
 
 **Look for new versions** queries the catalogues (at the push of a button) and marks every package under **Installed** for which there is something newer, with the new version. In the package, **Update to … …** shows a preview of what is added and a link to the changes. After the update the marker disappears at once; if there is an even newer version by now, that one is shown.
 
+The update runs **in steps like installing**: the step bar at the top, **Back** and **Next: …** at the bottom, **Update** last. There are only the steps the update needs:
+
+- **Origin** – for packages outside the official catalogue or when the package names a [publisher](#herausgeber) for the first time; one tick.
+- **Permissions** – only if the [permissions](#rechte-eines-pakets) of the code have changed, in the same short sentences as when installing. There is a tick only if **sensitive** permissions are new (such as data to a service on the internet). Otherwise you allow the changed permissions with **Next**.
+- **Restructuring** – if the package [restructures](#umbau), with its questions.
+- **Names** – if a new folder type or view would get a name that already exists.
+- **What changes** – always last: what comes along, new settings, changed automations, services on the internet with the way to fine-tuning. Choices such as “replace view” or “keep field” are preset and sit under **Adjust**.
+
+So if an update changes nothing about permissions, origin or restructuring, it is one click on **Update**. The checks on the server stay the same.
+
 An update brings what the package brings new or changed – unless it [converts](#umbau); then the preview says so explicitly:
 
 - new folder types and views,
