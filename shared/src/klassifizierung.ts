@@ -51,6 +51,23 @@ export function liesSchwelle(v: unknown): number {
 }
 
 /**
+ * Wann die Vorberechnung den KI-Dienst fragt (#1933, Variante B): `unsicher` (Vorgabe) – erst, wenn der lokale Vorschlag
+ * unter der KI-Schwelle liegt; `immer` – bei jedem Brief (etwa mit einem kostenlosen lokalen Modell).
+ */
+export type KiWann = 'unsicher' | 'immer';
+export const KI_WANN_EINSTELLUNG = 'erkennung_ki_wann';
+export const KI_SCHWELLE_EINSTELLUNG = 'erkennung_ki_schwelle';
+/** Unter dieser Sicherheit des lokalen Vorschlags fragt Ablago den KI-Dienst (Vorgabe: unter „sicher“, wie SICHER_AB). */
+export const KI_SCHWELLE_STANDARD = 0.75;
+/** Gespeichertes „KI fragen“ lesen; alles andere als `immer` = Vorgabe. */
+export const liesKiWann = (v: unknown): KiWann => (v === 'immer' ? 'immer' : 'unsicher');
+/** Gespeicherte KI-Schwelle lesen (Expertenmodus); ungültig oder fehlend = Vorgabe. Grenzen wie bei der Schwelle. */
+export function liesKiSchwelle(v: unknown): number {
+  const n = typeof v === 'number' ? v : typeof v === 'string' && v.trim() ? Number(v) : NaN;
+  return Number.isFinite(n) && n >= SCHWELLE_MIN && n <= SCHWELLE_MAX ? Math.round(n * 100) / 100 : KI_SCHWELLE_STANDARD;
+}
+
+/**
  * Was für oder gegen einen Typ spricht (#1645, „Wie sicher ist Ablago?“) – zusätzlich zu den Belegen. Nur Kennungen und
  * Zahlen, keine Inhalte aus dem Dokument; die Oberfläche macht Sätze daraus.
  * - `ueberschrift-fehlt`: Der Name des Typs steht nicht als Überschrift im Dokument.
@@ -98,6 +115,28 @@ const wichtigeWoerter = (s: string) => [
  * Führerschein“) – ein Dokument enthält naturgemäß nur eine davon. Dahinter ist „IBAN oder Kontonummer“ eine Angabe,
  * sonst zählt jedes Wort für sich („Kontostand, Buchungen, Saldo“).
  */
+/** Eine Dokumentart vom Anfang zählt als Überschrift nur mit höchstens so vielen Wörtern („Bescheinigung für das Finanzamt“). */
+const DOKUMENTART_WOERTER = 5;
+
+/**
+ * Die Dokumentarten vom Anfang von „Woran man ihn erkennt“ (#2012), so geschrieben wie dort: Steht vor dem ersten „:“, „;“
+ * oder „mit“ eine Aufzählung mit „oder“ (wie bei `angaben`), sind ihre Teile die Arten des Dokuments („Lohnsteuer-
+ * bescheinigung, Zuwendungsbestätigung oder Bescheinigung für das Finanzamt“). Ohne „oder“ keine. Kürzer als 4 Zeichen oder
+ * länger als `DOKUMENTART_WOERTER` Wörter zählt nicht.
+ */
+export function dokumentarten(erkennbarAn: string | undefined): string[] {
+  const vorn = (erkennbarAn ?? '').split(/[:;]|\s(?:mit|with)\s/u)[0] ?? '';
+  if (!/\s(?:oder|or)\s/u.test(vorn)) return [];
+  return [
+    ...new Set(
+      vorn
+        .split(/,|\s(?:oder|or)\s/u)
+        .map((x) => x.trim().replace(/\s+/g, ' '))
+        .filter((x) => x.length >= 4 && x.split(' ').length <= DOKUMENTART_WOERTER),
+    ),
+  ];
+}
+
 function angaben(erkennbarAn: string): Angabe[] {
   const erg: Angabe[] = [];
   const gesehen = new Set<string>();

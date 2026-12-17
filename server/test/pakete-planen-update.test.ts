@@ -146,6 +146,19 @@ describe('Paket-Vorschau: Update', () => {
           },
         ],
         bestaetigen: true,
+        // #1817: die Rechte der installierten Version, damit die Oberfläche neue heikle Punkte erkennt.
+        vorher: [
+          { text: 'Mappen lesen: Akte, Organisation (basis)', hilfe: 'pakete.recht.lesen' },
+          { text: 'Mappen anlegen und ändern: Akte', hilfe: 'pakete.recht.schreiben' },
+          { text: 'kein Zugriff auf Netzwerk und Internet', hilfe: 'pakete.recht.netz' },
+          {
+            text: 'Reagiert auf diese Ereignisse:',
+            hilfe: 'pakete.ereignisse',
+            unter: [
+              { text: 'Eine Mappe ist geändert (mit den Schlüsseln der geänderten Felder) – zu: Akte', hilfe: 'pakete.ereignis.mappe' },
+            ],
+          },
+        ],
       },
     });
   });

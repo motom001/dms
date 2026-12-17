@@ -20,7 +20,7 @@ import {
 } from './wiederherstellung-hilfen';
 import type { Metadaten } from './sicherung';
 import { t } from '../sprache/sprache';
-import { liesSicherung, ZWECK, type Gelesen } from './sicherungsformat';
+import { liesSicherung, ZWECK, type Gelesen, type Ort } from './sicherungsformat';
 import { bezeichner, type Tabelle, OHNE_INHALT } from './datenbankabzug';
 import { leiteAb } from '../geheimnisse/tresor';
 import { FASSUNG_PFAD } from '../dateien/dateiumwandlung';
@@ -197,7 +197,7 @@ async function spieleDatei(st: WhStand, e: Gelesen, z: Eingespielt) {
 }
 
 /** Die Sicherung entschlüsseln und Eintrag für Eintrag einspielen; erst am Ende ist der GCM-Prüfwert geprüft. */
-export async function liesEin(st: WhStand, pfad: string, k: Buffer): Promise<Eingespielt> {
+export async function liesEin(st: WhStand, pfad: Ort, k: Buffer): Promise<Eingespielt> {
   const { lauf, m } = st;
   const z: Eingespielt = {
     tabellen: 0,

@@ -14,6 +14,8 @@ Ohne Einstellung gleicht die Suche aus:
 
 Findet die Suche **nichts**, sucht sie mit ähnlichen Wörtern aus deiner Ablage weiter (Ähnlichkeit über Buchstabengruppen, pg_trgm) und sagt das über den Treffern: „Keine genauen Treffer für ‚Waschmaschiene‘. Gezeigt werden ähnliche Schreibweisen.“ Dazu schlägt sie **„Meintest du ‚waschmaschine‘?“** vor; ein Klick sucht genau dieses Wort. Gibt es genaue Treffer, bleibt es bei ihnen – genaue Treffer gehen immer vor.
 
+Die Suche kennt dabei auch **Wortformen**: „Rechnungen“ schlägt „rechnung“ vor, „Versicherungen“ „versicherung“, in einem englischen Brief „invoice“ „invoices“. Den Wortstamm bestimmt PostgreSQL in den Sprachen deiner Ablage (zuerst Deutsch, dazu jede Sprache, die die Texterkennung in deinen Dokumenten gefunden hat). Eine andere Form desselben Worts kommt vor einer ähnlichen Schreibweise; Zusammensetzungen wie „Rechnungsbetrag“ zählen nicht als Form von „Rechnung“.
+
 **Klingt ähnlich:** Dazu kommen Wörter, die gleich klingen – nach der *Kölner Phonetik*, einem Lautschlüssel für deutsche Namen: „Meier“ findet auch „Mayer“, „Maier“ und „Meyer“. Sie stehen nach den ähnlich geschriebenen. Ablago rechnet den Lautschlüssel selbst (Funktion `dms_koelner`), dafür braucht es keine weitere Erweiterung der Datenbank – auch ohne `pg_trgm` geht das.
 
 ![Werkbank → Pakete → Text aus PDF und Texterkennung → Suche: Tippfehler](bilder/werkbank-suche.png)

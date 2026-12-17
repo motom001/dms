@@ -1,5 +1,8 @@
 # Frequently asked questions {#haufige-fragen}
 
+??? question "Can the paper go after scanning?"
+    Often yes. **Keep** certificates, references, a will, powers of attorney and anything that proves something itself or has a value. **What can usually go** is what you only need for looking things up: bank statements, advertising, most invoices. Some receipts have periods, for instance two years for invoices from tradespeople for your home. The full list is under [Keep or destroy the original?](original.md). This is no legal or tax advice.
+
 ??? question "I don't see the workbench."
     The workbench only exists for people who may administer Ablago – and for them only after **Administer Ablago** in the menu under their name. Otherwise you only work in the Library.
 

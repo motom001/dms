@@ -18,6 +18,7 @@
  * fällt mit Hinweis weg. Es wird nichts gespeichert und nichts geschrieben: Das Ergebnis ist ein Vorschlag.
  * Netzaufrufe der Pakete protokolliert der Paket-Läufer (#807).
  */
+import { leise } from '../protokoll/protokoll';
 import { merkmalsfelder, typAusText } from '../../../shared/src/erkennung';
 import {
   aehnlichkeitJeTyp,
@@ -49,7 +50,7 @@ import { protokoll } from '../protokoll/protokoll';
 import type { Repo } from '../repo';
 import { t } from '../sprache/sprache';
 import { ohneErkennung } from '../../../shared/src/anlagen';
-import { namenVon, nenntSichPruefer, perAbsender, perAuswahl, perErkennbar, type Kurzform } from './klassifizierung-wege';
+import { artenAlsNamen, namenVon, nenntSichPruefer, perAbsender, perAuswahl, perErkennbar, type Kurzform } from './klassifizierung-wege';
 import type { Gelerntes } from './gelerntes';
 import type { DokumentCodes } from './codes';
 import { codeBelege } from '../../../shared/src/klassifizierung-code';
@@ -97,7 +98,11 @@ export class Klassifizierung {
   constructor(
     private d: ErkennungDienst,
     /** Nur Standard-Weg, Abgleich und Schwelle (#1278, Schritt 5b: statt der ganzen Klasse `Erkennung`). */
-    private erkennung: Pick<ErkennungPositionen, 'standard' | 'abgleich' | 'schwelle'> & { codes?: Pick<DokumentCodes, 'gemerkte'> },
+    private erkennung: Pick<ErkennungPositionen, 'standard' | 'abgleich' | 'schwelle'> & {
+      codes?: Pick<DokumentCodes, 'gemerkte'>;
+      /** Text ohne Kopf für die Vektoren (#1712). */
+      textOhneKopf?: (text: string) => Promise<string>;
+    },
     private repo: () => Repo,
     /** Aus Korrekturen gelernt (#1681). */
     private gelerntes?: Pick<Gelerntes, 'typBelege'>,
@@ -152,7 +157,11 @@ export class Klassifizierung {
       this.gelerntes?.typBelege([...mappen], ziele, z, ohne.id).catch(() => leer) ?? leer,
     ]);
     // Namen mit Mehrzahl und gleichbedeutenden Wörtern (#1673): „Police“ als Überschrift spricht für „Vertrag“.
-    const namen = new Map(ziele.map((x) => [x.id, namenVon(x, gruppen)] as const));
+    // Dazu die Dokumentarten aus „Woran man ihn erkennt“, die als Überschrift im Dokument stehen (#2012).
+    const arten = artenAlsNamen(text, ziele);
+    const namen = new Map<string, Array<Pick<Mappentyp, 'id' | 'name'>>>(
+      ziele.map((x) => [x.id, [...namenVon(x, gruppen), ...(arten.get(x.id) ?? [])]]),
+    );
     // Nennt sich das Dokument selbst wie eine Dokumentart aus „Woran man ihn erkennt“ (#1793)? Für Beleg und Gründe gleich.
     const nenntSich = nenntSichPruefer(text);
     const erkennbar = perErkennbar(text, ziele, nenntSich);
@@ -208,6 +217,15 @@ export class Klassifizierung {
       ms: Date.now() - start,
     });
     return { vorschlag, typen, wege, ohneText, bezuege, schwelle, gruende };
+  }
+
+  /**
+   * Fragt „Wohin gehört das?“ einen KI-Dienst (#1933)? Ein geladenes Paket mit Netz und dms:klassifizieren, das als
+   * Standard für „Aus Dokument ausfüllen“ gewählt und dessen Datenabfluss bestätigt ist (wie in `perPaketen`).
+   */
+  async kiKlassifiziert(): Promise<boolean> {
+    const wahl = await this.erkennung.standard();
+    return !!wahl.abfluss && (this.anbieter?.pakete() ?? []).some((p) => p.netz && p.id === wahl.paket);
   }
 
   /** Weg `code` (#1728): gemerkte Codes der Dokumente gegen die Code-Muster der Felder. */
@@ -387,8 +405,9 @@ export class Klassifizierung {
     { text, z, ohne }: { text: string; z?: Zugriff; ohne?: { id: string; typId: string } },
   ): Promise<Map<string, Naehe>> {
     const ids = new Set(kandidaten.map((x) => x.id));
+    const ohneKopf = await this.erkennung.textOhneKopf?.(text).catch((x: unknown) => (leise('Text ohne Kopf', 'ablage')(x), undefined));
     const [liste, anzahl] = await Promise.all([
-      this.d.suche.aehnlicheTypen(z, paket, text, ids, AEHNLICHE_MAX, AEHNLICH_MS, ohne?.id).catch(() => null),
+      this.d.suche.aehnlicheTypen(z, paket, text, ids, AEHNLICHE_MAX, AEHNLICH_MS, ohne?.id, ohneKopf).catch(() => null),
       this.d.suche.typAnzahlen(paket, ids).catch(() => ({}) as Record<string, number>),
     ]);
     eingang.aehnliche = liste ?? [];

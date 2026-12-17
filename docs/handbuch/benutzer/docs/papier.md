@@ -57,7 +57,7 @@ Eine Liste geprüfter Scanner gibt es noch nicht. Achte beim Kauf auf diese Punk
 - Ein **Einzug** für mehrere Blätter (oft „ADF“ genannt), wenn du Stapel scannst.
 - **Beidseitig scannen** in einem Durchgang (Duplex).
 
-Hast du einen Scanner, der gut mit Ablago zusammenarbeitet, oder kannst du einen leihen? Dann [hilf uns](https://github.com/motom001/dms/issues/589), eine geprüfte Anleitung dafür zu schreiben.
+Hast du einen Scanner, der gut mit Ablago zusammenarbeitet, oder kannst du einen leihen? Dann [hilf uns](https://github.com/motom001/dms/discussions/2092), eine geprüfte Anleitung dafür zu schreiben.
 
 ## Als Datei vom Rechner { #als-datei-vom-rechner }
 
@@ -74,3 +74,7 @@ Das geht leider nicht. Ein Browser darf nicht direkt auf einen Scanner am Rechne
     - Oder lass das Programm gleich in den Eingangsordner speichern, wenn er bei euch als Netzwerkordner eingebunden ist.
 
     Ob Ablago Scanner im Netz später direkt ansprechen kann, prüfen wir unter [dieser Idee](https://github.com/motom001/dms/issues/1599).
+
+## Und danach: Kann das Papier weg? { #kann-das-papier-weg }
+
+Ist der Brief in Ablago abgelegt, brauchst du das Papier oft nicht mehr. Urkunden, Zeugnisse, Testament und Vollmachten hebst du aber im Original auf. Was weg kann und was du besser behältst, steht unter [Original behalten oder vernichten?](original.md).

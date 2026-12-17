@@ -11,6 +11,7 @@ import {
   type Ergaenzung,
   VERSION,
   liesErgaenzt,
+  liesKatalogDarf,
   liesKatalogSprache,
   liesKatalogPlaketten,
   liesErsetzt,
@@ -65,6 +66,38 @@ export function neueVersionen(
       erg.push({ id: p.id, name: p.name, installiert: p.version, neu: v.version, quelle: url });
   }
   return erg;
+}
+
+/** Ergänzungen zu einem installierten Paket (#1720), wie sie die Paketverwaltung nach dem Abruf anbietet. */
+export interface ErgaenzungenZu {
+  haupt: { id: string; name: string };
+  /** Katalog, aus dem das Hauptpaket stammt (und die Ergänzungen kommen). */
+  quelle: string;
+  ergaenzungen: ErgaenzungAngebot[];
+}
+
+/**
+ * Ergänzungen zu installierten Paketen (#1720), z. B. „Abruf beim KBA“ zum Paket Fahrzeuge: je installiertem Paket aus
+ * dem Katalog, aus dem es stammt, die noch nicht installierten Ergänzungen, die zur DMS-Version passen. Ergänzungen mit
+ * Netz kommen bewusst nicht mit dem Hauptpaket; so findet man sie nach „Nach neuen Versionen suchen“ trotzdem.
+ * `ausser`: Ids, die die Person schon ausgeblendet hat.
+ */
+export function ergaenzungenZuInstallierten(
+  installiert: ReadonlyArray<Pick<InstalliertesPaket, 'id' | 'name' | 'herkunft'> & { version?: string }>,
+  kataloge: ReadonlyArray<{ url: string; katalog: Katalog | null }>,
+  dms: string,
+  ausser: ReadonlySet<string> = new Set(),
+): ErgaenzungenZu[] {
+  const erg: ErgaenzungenZu[] = [];
+  for (const p of installiert) {
+    if (p.herkunft.art !== 'katalog') continue;
+    const url = p.herkunft.url;
+    const k = kataloge.find((x) => x.url === url)?.katalog;
+    if (!k) continue;
+    const ergaenzungen = ergaenzungenVon(k, p.id, dms, [...installiert]).filter((x) => !ausser.has(x.id));
+    if (ergaenzungen.length) erg.push({ haupt: { id: p.id, name: p.name }, quelle: url, ergaenzungen });
+  }
+  return erg.sort((a, b) => a.haupt.name.localeCompare(b.haupt.name, 'de'));
 }
 
 /* ---------- Versionen ---------- */
@@ -265,6 +298,8 @@ export function liesKatalog(j: unknown): Katalog {
           liesErgaenzt(v.ergaenzt, v.abhaengigkeiten && typeof v.abhaengigkeiten === 'object' ? v.abhaengigkeiten : {}).ergaenzt ??
           undefined,
         sprache: liesKatalogSprache(v.sprache),
+        // Was Ablago darf (#2022): nur bei Paketen mit Code; Ungültiges zählt als fehlend.
+        darf: v.code ? liesKatalogDarf(v.darf) : undefined,
       }))
       .sort((a, b) => vergleicheVersion(b.version, a.version));
     if (!versionen.length) continue;
