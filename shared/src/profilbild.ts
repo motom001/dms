@@ -13,7 +13,7 @@
 /** Kantenlänge, auf die der Browser ein eigenes Bild herunterrechnet (Pixel). */
 export const BILD_KANTE = 256;
 /** Größte erlaubte Kantenlänge (Pixel) – auch für Bilder vom Anbieter (Microsoft liefert bis 648). */
-export const KANTE_MAX = 1024;
+const KANTE_MAX = 1024;
 /** Größte erlaubte Datei (Bytes). */
 export const BILD_MAX = 512 * 1024;
 
@@ -28,7 +28,7 @@ export interface ProfilbildRegeln {
   /** Benutzer dürfen ihr Bild selbst ändern; aus = nur die Verwaltung oder der Anbieter setzt es. */
   selbst: boolean;
 }
-export const PROFILBILD_STANDARD: ProfilbildRegeln = { an: true, selbst: true };
+/** Regeln aus der Einstellung; ohne Eintrag gilt die Vorgabe: Profilbilder an, jeder setzt sein Bild selbst. */
 export function liesRegeln(v: unknown): ProfilbildRegeln {
   const x = (v && typeof v === 'object' ? v : {}) as Record<string, unknown>;
   return { an: x.an !== false, selbst: x.selbst !== false };

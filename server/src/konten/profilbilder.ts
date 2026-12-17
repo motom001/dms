@@ -24,10 +24,10 @@ import type { Einstellungen } from '../einstellungen/einstellungen';
 import type { GespeichertesBild, KontoRepo } from './konto-repo';
 import { log } from './hilfen';
 
-export const PROFILBILD_SCHLUESSEL = 'profilbilder';
+const PROFILBILD_SCHLUESSEL = 'profilbilder';
 
 /** Ein Bild prüfen und ohne Metadaten zum Speichern vorbereiten; wirft mit einem Grund, den die Oberfläche zeigt. */
-export function bildZumSpeichern(inhalt: unknown, quelle: BildQuelle): GespeichertesBild {
+function bildZumSpeichern(inhalt: unknown, quelle: BildQuelle): GespeichertesBild {
   if (!Buffer.isBuffer(inhalt)) throw new Fachfehler(422, t('meldungen.profilbild.leer'));
   const p = pruefeBild(inhalt);
   if ('fehler' in p) throw new Fachfehler(p.fehler === 'gross' ? 413 : 422, t(`meldungen.profilbild.${p.fehler}`));
