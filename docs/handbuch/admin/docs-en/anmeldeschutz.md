@@ -211,6 +211,7 @@ Under **Workbench → Sign-in protection → Sign-in via a provider** you enter:
 Then click **Check connection**. Afterwards turn on the switch **Sign-in with this provider** and save. The client secret is stored in the database encrypted with [Ablago's key](verschluesselung.md).
 
 - **Matching:** via the email address. If it doesn't exist in Ablago, Ablago refuses – unless **Create unknown addresses as new users** is on; then a user is created – with "Full administration" or without management permission, depending on **Manage new users**. With Entra ID, the sign-in name (UPN) also serves as the address.
+- **Profile picture:** If "Use profile pictures" is on under [User profiles](benutzerprofile.md#anbieter), Ablago takes the provider's picture at every sign-in (`picture`, with Entra ID from Microsoft Graph) and stores it itself.
 - **Group for "Full administration":** if it is set, "Full administration" follows the group at every sign-in: whoever is in the group gets it, whoever no longer belongs loses it. The last person with "Full administration" keeps it. A selection of individual areas stays untouched (see [Who may manage Ablago?](verwalten.md)).
 - **Password sign-in only for people who may manage:** everyone else only signs in via the provider. Whoever may manage keeps their password as emergency access in case the provider can't be reached.
 - **On signing out, also sign out at the provider:** whoever signed in via the provider is also signed out there on signing out (if the provider offers this).

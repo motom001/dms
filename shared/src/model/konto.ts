@@ -35,6 +35,8 @@ export interface Benutzer {
   /** Verwaltungsrecht an der Person (#818): leer = verwaltet nicht, `['*']` = Gesamte Verwaltung, sonst Bereiche. */
   verwaltung?: string[];
   aktiv: boolean;
+  /** Profilbild (#431, nur in der Liste der Werkbank): Stand für die Adresse und Herkunft; null = keines. */
+  profilbild?: { stand: string; quelle: 'eigen' | 'anbieter' | 'verwaltung' } | null;
   /** false, solange der Benutzer sein Passwort noch nicht über den Link gesetzt hat. */
   hatPasswort: boolean;
   erstellt: string;

@@ -10,6 +10,7 @@ import type { RoutenKontext } from '../http/routen-kontext';
 import type { Route } from '../http/routen-typen';
 import { entdeckenRouten, rundgaengeRouten, tippsRouten } from './konten-entdecken.routen';
 import { benutzerListeRouten, benutzerVerwaltenRouten } from './konten-benutzer.routen';
+import { profilbildRouten } from './konten-profilbild.routen';
 
 export function kontenRouten(k: RoutenKontext): Route[] {
   return [
@@ -22,6 +23,7 @@ export function kontenRouten(k: RoutenKontext): Route[] {
     ...benutzerVerwaltenRouten(k),
     ...dokumentPasswoerterRouten(k),
     ...sitzungenRouten(k),
+    ...profilbildRouten(k),
   ];
 }
 
