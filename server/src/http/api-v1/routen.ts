@@ -53,6 +53,8 @@ export function v1Routen(intern: Route[], uebergang?: V1Uebergang): Route[] {
       ...(basis?.zugang === 'admin' ? { bereichVon: { methode: basis.methode, pfad: basis.pfad } } : {}),
       roh: basis?.roh,
       strom: basis?.strom,
+      // Koppeln (#1921): ohne Sitzung, also auch ohne X-DMS – wie die interne Route.
+      ...(basis?.ohneSitzung ? { ohneSitzung: true, lesend: basis.lesend } : {}),
       api: true,
       ...(e.lesenGenuegt ? { lesenGenuegt: true } : {}),
       handler: mitAlten(handler),

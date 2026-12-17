@@ -29,7 +29,7 @@ The window **About Ablago** shows what Ablago is, which **version** is currently
 
 ## My account { #profil }
 
-My account is laid out like the library and the workbench: you work from left to right. On the left you choose a section – Account, Security, Appearance, Notifications, Absence, Connections, My data and Report a problem. In the middle you see its items, for example under *Security* password, passkeys and two-factor sign-in. On the right you make your settings. Absence, My data and Report a problem have just one page, shown straight away on the right. On a smartphone this comes one step at a time: first the section, then the item. At the top you can always go back one step.
+My account is laid out like the library and the workbench: you work from left to right. On the left you choose a section – Account, Security, Appearance, Notifications, Absence, My devices, Connections, My data and Report a problem. In the middle you see its items, for example under *Security* password, passkeys and two-factor sign-in. On the right you make your settings. Absence, My devices, My data and Report a problem have just one page, shown straight away on the right. On a smartphone this comes one step at a time: first the section, then the item. At the top you can always go back one step.
 
 ![My account](bilder/profil.png){ loading=lazy }
 
@@ -166,6 +166,24 @@ You pass on all tasks currently with you under **To do → Pass on several tasks
     Passing on only works to people who may read the respective folder; what doesn't work is then listed with a reason and stays selected. Every passing-on is recorded in the folder's history.
 
     ![Pass on several tasks](bilder/profil-abwesenheit-aufgaben.png){ loading=lazy }
+
+### My devices { #meine-geraete }
+
+This lists the programs and devices you have connected to your Ablago. Ablago gives each exactly as much as it needs: Thunderbird, for example, may only put emails into your *New post* and cannot read anything else. You never see or type a key.
+
+**Connect a new device** asks: *What would you like to connect?*
+
+- **Email program** – Thunderbird for now. You install the extension “To Ablago”, enter the address of your Ablago in Thunderbird, and Thunderbird shows you a code like `K7PX-3MNA`. You enter it in Ablago. Ablago then asks **“Thunderbird would like to deliver post. Allow?”** and tells you whether the request came from your home network. After **Allow**, Thunderbird shows the button **To Ablago**: the email arrives with its attachments in *New post*, like an [email you drag in](post.md#neue-post-anlegen-von-uberall). A code is valid for 10 minutes.
+- **Something else / for experts** leads to the [API keys](#schnittstellen), where you choose the level yourself.
+
+Outlook, Home Assistant, Homey, the drive and the phone will be added later; until then they are under [Connections](#schnittstellen).
+
+For each device the list shows when it was **last used**, in words (“3 minutes ago”), and whether it came **from your home network** or **from outside**. **Disconnect** takes effect immediately: the device can no longer send anything. To use it again, connect it anew.
+
+??? info "“Was that you?” and not used for a long time"
+    If a device used to come from your home network and now comes from outside, it is shown at the top in yellow with **Was that you?**. If it wasn't you, disconnect it. A device nobody has used for more than 90 days carries the suggestion to disconnect it. For each device Ablago only remembers whether it came from the home network or from outside, never an address. You get an email for every new device.
+
+    Where you are signed in **with a browser** is still under *Security → Signed-in devices*.
 
 ### Connections { #schnittstellen }
 

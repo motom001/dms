@@ -1,0 +1,219 @@
+/**
+ * Meine Geräte (#1921, #1922): Koppeln per Code, Schlüssel-Stufe „Post einliefern“, Liste und Trennen. Über den echten
+ * HTTP-Adapter (Fastify), wie die Thunderbird-Erweiterung und die Oberfläche es tun. Namen und Adressen sind erfunden.
+ */
+import assert from 'node:assert/strict';
+import { after, before, describe, it } from 'node:test';
+import { koppelcodeAus, KOPPEL_ZEICHEN, zeigeKoppelcode } from '../../shared/src/geraete';
+import { speicherKurzzustand } from '../src/zwischenspeicher/kurzzustand';
+import { ApiSchluesselDienst, speicherApiSchluesselRepo } from '../src/anmeldung/apischluessel';
+import { FEHLVERSUCHE_MAX, herkunftVon, Koppeln } from '../src/anmeldung';
+
+const echtesFastify = await import('fastify').then(
+  (m) => typeof m.default === 'function',
+  () => false,
+);
+
+interface Antwort {
+  statusCode: number;
+  body: string;
+  headers: Record<string, string | string[] | undefined>;
+}
+interface App {
+  inject(o: { method: string; url: string; headers?: Record<string, string>; payload?: unknown; remoteAddress?: string }): Promise<Antwort>;
+  close(): Promise<unknown>;
+}
+
+const EML = Buffer.from(
+  [
+    'From: Stadtwerke Musterstadt <rechnung@example.org>',
+    'To: lena@example.org',
+    'Subject: Ihre Rechnung Dezember',
+    'Date: Tue, 15 Dec 2026 09:00:00 +0100',
+    'Message-ID: <rechnung-1@example.org>',
+    'Content-Type: text/plain; charset=utf-8',
+    '',
+    'Hallo Lena, anbei die Rechnung.',
+    '',
+  ].join('\r\n'),
+);
+
+describe('Kopplungscode (#1921)', () => {
+  it('liest Eingaben mit Strich, Leerzeichen und klein; verwechselbare Zeichen gibt es nicht', () => {
+    assert.equal(koppelcodeAus('k7px-3mna'), 'K7PX3MNA');
+    assert.equal(koppelcodeAus(' K7PX 3MNA '), 'K7PX3MNA');
+    assert.equal(koppelcodeAus('K7PX-3MN'), null);
+    assert.equal(koppelcodeAus('K0PX-3MNA'), null, 'keine Null');
+    assert.equal(koppelcodeAus(42), null);
+    assert.equal(zeigeKoppelcode('K7PX3MNA'), 'K7PX-3MNA');
+    for (const z of '01ILOUV') assert.ok(!KOPPEL_ZEICHEN.includes(z), z);
+  });
+
+  it('Herkunft nur grob: Heimnetz oder von außen', () => {
+    assert.equal(herkunftVon('192.168.178.20'), 'heimnetz');
+    assert.equal(herkunftVon('::ffff:10.0.0.5'), 'heimnetz');
+    assert.equal(herkunftVon('203.0.113.7'), 'aussen');
+  });
+
+  it('Ablauf: anfragen, prüfen, erlauben, genau einmal abholen; falsche Codes sind begrenzt', async () => {
+    let jetzt = Date.parse('2026-12-16T20:00:00Z');
+    const schluessel = new ApiSchluesselDienst(speicherApiSchluesselRepo());
+    const k = new Koppeln(
+      speicherKurzzustand(() => jetzt),
+      () => schluessel,
+      () => jetzt,
+    );
+    const lena = { id: '00000000-0000-4000-8000-0000000000aa' };
+    await assert.rejects(k.anfrage({ art: 'outlook' }, '192.168.1.2'), (e: { status?: number }) => e.status === 422);
+    const a = await k.anfrage({ art: 'thunderbird' }, '192.168.1.2');
+    assert.match(a.code, /^[A-Z2-9]{4}-[A-Z2-9]{4}$/);
+    assert.deepEqual(await k.abholen({ abholen: a.abholen }, '192.168.1.2'), { stand: 'wartet', intervall: 3 });
+    const p = await k.pruefe(lena, a.code.toLowerCase());
+    assert.equal(p.art.name, 'Thunderbird');
+    assert.equal(p.herkunft, 'heimnetz');
+    await k.entscheide(lena, a.code, true);
+    await assert.rejects(k.pruefe(lena, a.code), (e: { status?: number }) => e.status === 404, 'Code ist verbraucht');
+    const r = await k.abholen({ abholen: a.abholen }, '192.168.1.2');
+    assert.equal(r.stand, 'erlaubt');
+    assert.ok(r.stand === 'erlaubt' && r.schluessel.startsWith('dms_') && r.recht === 'einliefern');
+    await assert.rejects(k.abholen({ abholen: a.abholen }, '192.168.1.2'), (e: { status?: number }) => e.status === 410, 'nur einmal');
+    const [s] = await schluessel.liste(lena as never);
+    assert.deepEqual([s.geraet, s.recht, s.name, s.herkunftErst], ['thunderbird', 'einliefern', 'Thunderbird', 'heimnetz']);
+
+    // Abgelehnt: Das Gerät erfährt es, ein Schlüssel entsteht nicht.
+    const b = await k.anfrage({ art: 'thunderbird' }, '192.168.1.2');
+    await k.entscheide(lena, b.code, false);
+    assert.deepEqual(await k.abholen({ abholen: b.abholen }, '192.168.1.2'), { stand: 'abgelehnt' });
+    assert.equal((await schluessel.liste(lena as never)).length, 1);
+
+    // Abgelaufen nach 10 Minuten.
+    const c = await k.anfrage({ art: 'thunderbird' }, '192.168.1.2');
+    jetzt += 11 * 60_000;
+    await assert.rejects(k.pruefe(lena, c.code), (e: { status?: number }) => e.status === 404);
+    await assert.rejects(k.abholen({ abholen: c.abholen }, '192.168.1.2'), (e: { status?: number }) => e.status === 410);
+
+    // Falsche Codes: nach FEHLVERSUCHE_MAX ist Schluss, auch für den richtigen.
+    const d = await k.anfrage({ art: 'thunderbird' }, '192.168.1.2');
+    const jonas = { id: '00000000-0000-4000-8000-0000000000bb' };
+    for (let i = 0; i < FEHLVERSUCHE_MAX; i++)
+      await assert.rejects(k.pruefe(jonas, 'AAAA-AAAA'), (e: { status?: number }) => e.status === 404);
+    await assert.rejects(k.pruefe(jonas, d.code), (e: { status?: number }) => e.status === 429);
+  });
+
+  it('Anfragen je IP-Bereich sind begrenzt', async () => {
+    const k = new Koppeln(speicherKurzzustand(), () => new ApiSchluesselDienst(speicherApiSchluesselRepo()));
+    for (let i = 0; i < 10; i++) await k.anfrage({ art: 'thunderbird' }, `203.0.113.${i + 1}`, '203.0.113.0/24');
+    await assert.rejects(
+      k.anfrage({ art: 'thunderbird' }, '203.0.113.200', '203.0.113.0/24'),
+      (e: { status?: number }) => e.status === 429,
+    );
+    await k.anfrage({ art: 'thunderbird' }, '198.51.100.1');
+  });
+});
+
+describe(
+  'Thunderbird koppeln und Post einliefern über HTTP (#1921, #1922)',
+  { skip: echtesFastify ? false : 'Fastify nicht installiert' },
+  () => {
+    let app: App;
+    let cookie = '';
+    const sitzung = (method: string, url: string, payload?: unknown) =>
+      app.inject({ method, url, headers: { cookie, 'x-dms': '1' }, ...(payload !== undefined ? { payload } : {}) });
+    const mitSchluessel = (s: string, method: string, url: string, payload?: Buffer) =>
+      app.inject({
+        method,
+        url,
+        headers: { authorization: `Bearer ${s}`, ...(payload ? { 'content-type': 'application/octet-stream' } : {}) },
+        ...(payload ? { payload } : {}),
+      });
+    let schluessel = '';
+
+    before(async () => {
+      const { baueApp } = await import('../src/http/http');
+      const { Dienst } = await import('../src/dienst/dienst');
+      const { speicherRepo } = await import('../src/repo/speicher');
+      const { speicherDateien } = await import('../src/dateien/dateispeicher');
+      const { speicherEinstellungen } = await import('../src/einstellungen/einstellungen');
+      const { Konten } = await import('../src/konten');
+      const { speicherKontoRepo } = await import('../src/konten/konto-repo');
+      const dienst = new Dienst(speicherRepo(), speicherDateien(), { einstellungen: speicherEinstellungen() });
+      const konten = new Konten(speicherKontoRepo(), null, 'http://nas', dienst.systemtypen.benutzerspiegel());
+      dienst.verbindeKonten(konten.papierkorbHaken());
+      app = (await baueApp(dienst, konten, { apiSchluessel: new ApiSchluesselDienst(speicherApiSchluesselRepo()) })) as unknown as App;
+      const e = await app.inject({
+        method: 'POST',
+        url: '/api/konto/einrichten',
+        headers: { 'x-dms': '1' },
+        payload: { email: 'lena@example.org', name: 'Lena', passwort: 'ein-langes-passwort' },
+      });
+      assert.equal(e.statusCode, 201);
+      cookie = String(e.headers['set-cookie']).split(';')[0];
+    });
+    after(async () => {
+      await app?.close();
+    });
+
+    it('das Gerät fragt ohne Anmeldung und ohne X-DMS einen Code an; Lena erlaubt; das Gerät holt den Schlüssel', async () => {
+      const a = await app.inject({ method: 'POST', url: '/api/v1/geraete/koppeln', payload: { art: 'thunderbird' } });
+      assert.equal(a.statusCode, 201, a.body);
+      const { code, abholen } = JSON.parse(a.body) as { code: string; abholen: string };
+      const warten = await app.inject({ method: 'POST', url: '/api/v1/geraete/koppeln/abholen', payload: { abholen } });
+      assert.equal(warten.statusCode, 202);
+      const p = await sitzung('POST', '/api/konto/geraete/koppeln/pruefen', { code });
+      assert.equal(p.statusCode, 200, p.body);
+      assert.equal(JSON.parse(p.body).name, 'Thunderbird');
+      assert.equal((await sitzung('POST', '/api/konto/geraete/koppeln', { code, erlauben: true })).statusCode, 200);
+      const r = await app.inject({ method: 'POST', url: '/api/v1/geraete/koppeln/abholen', payload: { abholen } });
+      assert.equal(r.statusCode, 200);
+      schluessel = (JSON.parse(r.body) as { schluessel: string }).schluessel;
+      assert.ok(schluessel.startsWith('dms_'));
+    });
+
+    it('erlauben geht nur angemeldet und aus der eigenen Oberfläche', async () => {
+      const a = JSON.parse((await app.inject({ method: 'POST', url: '/api/v1/geraete/koppeln', payload: { art: 'thunderbird' } })).body);
+      const ohne = await app.inject({ method: 'POST', url: '/api/konto/geraete/koppeln', payload: { code: a.code, erlauben: true } });
+      assert.equal(ohne.statusCode, 403, 'ohne X-DMS');
+      const fremd = await app.inject({
+        method: 'POST',
+        url: '/api/konto/geraete/koppeln',
+        headers: { 'x-dms': '1' },
+        payload: { code: a.code, erlauben: true },
+      });
+      assert.equal(fremd.statusCode, 401);
+    });
+
+    it('„Post einliefern“: legt Mail-Dateien als Post an und liest ihren Stand – sonst nichts', async () => {
+      const r = await mitSchluessel(schluessel, 'POST', '/api/v1/post/maildatei?name=Rechnung.eml', EML);
+      assert.equal(r.statusCode, 201, r.body);
+      const post = JSON.parse(r.body) as { id: string; titel: string };
+      const s = await mitSchluessel(schluessel, 'GET', `/api/v1/post/maildatei/${post.id}`);
+      assert.equal(s.statusCode, 200, s.body);
+      const stand = JSON.parse(s.body) as { neu: boolean; link: string; titel: string };
+      assert.equal(stand.neu, true);
+      assert.match(stand.link, new RegExp(`^/ablage/[^/]+/${post.id}$`));
+      for (const [m, u] of [
+        ['GET', '/api/v1/mappen'],
+        ['GET', '/api/v1/ich'],
+        ['GET', '/api/v1/ich/zaehler'],
+        ['GET', `/api/v1/mappen/${post.id}`],
+        ['POST', '/api/v1/post'],
+        ['GET', '/api/konto/status'],
+      ] as const)
+        assert.equal((await mitSchluessel(schluessel, m, u)).statusCode, 403, `${m} ${u}`);
+    });
+
+    it('Meine Geräte: Liste ohne Schlüssel; Trennen wirkt sofort', async () => {
+      const l = await sitzung('GET', '/api/konto/geraete');
+      const geraete = JSON.parse(l.body) as Array<{ id: string; art: string; name: string; herkunft: string; auffaellig: boolean }>;
+      assert.equal(geraete.length, 1);
+      assert.deepEqual([geraete[0].art, geraete[0].name, geraete[0].auffaellig], ['thunderbird', 'Thunderbird', false]);
+      assert.ok(!l.body.includes(schluessel.slice(4, 20)));
+      // Ablago legt die Stufe fest: ändern geht nicht.
+      const aendern = await sitzung('PUT', `/api/konto/api-schluessel/${geraete[0].id}`, { name: 'X', recht: 'schreiben' });
+      assert.equal(aendern.statusCode, 409);
+      assert.equal((await sitzung('DELETE', `/api/konto/geraete/${geraete[0].id}`)).statusCode, 204);
+      assert.equal((await mitSchluessel(schluessel, 'POST', '/api/v1/post/maildatei?name=x.eml', EML)).statusCode, 401);
+      assert.deepEqual(JSON.parse((await sitzung('GET', '/api/konto/geraete')).body), []);
+    });
+  },
+);
