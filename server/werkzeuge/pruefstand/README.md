@@ -29,6 +29,11 @@ wöchentlich laufen und legt die Berichte ab. Die Tests hier nutzen einen winzig
    Oberfläche: Die Post wird dabei aufgelöst (#2013). Der Bericht stellt dann im Abschnitt „Lernen gegen Messen“ den
    Lernlauf dem Lauf ohne Lernen gegenüber, auch beim zweiten Brief eines bekannten Absenders.
 
+Dokumente ohne passenden Typ (#1694: Werbung, Newsletter, Kundenzeitschrift – im Satz `erwartung.mappe: keine`) zählen
+eigens: „ohne passenden Typ: richtig nichts vorgeschlagen“, wenn kein Typ über der Schwelle liegt; ein „sicherer“ Typ
+zählt dort als „sicher, aber falsch“. Hinweise auf Werbung bringt das Paket *Region Deutschland* mit (`pakete` in
+`pruefstand.yaml`).
+
 Gezählt wird nur Messbares: Absender nur, wenn es eine Mappe für ihn gibt; Zielmappe nur, wenn die Mappe vor dem
 Dokument schon da war; Mappentyp nur, wenn der Typ installiert ist.
 
