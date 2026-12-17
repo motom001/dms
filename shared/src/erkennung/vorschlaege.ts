@@ -27,6 +27,7 @@ import { optionTexte } from '../beschriftung';
 import { nummerHinterWort, nummernWoerter } from './nummern';
 import { datenIn, datumsPaare, ungeklaerterZeitraum, zeitraumVorschlaege } from './zeitraum';
 import { pruefePlausibel } from './plausibel';
+import { fundortPunkte, fundortVon, type Lage, seitenlage } from './fundort';
 
 /* ---------- Vorschläge für die Felder eines Mappentyps ---------- */
 
@@ -187,7 +188,12 @@ interface VorschlagLauf {
   /** Name des Typs (#1693): Nummer hinter ihm, wenn das Feld nur „Nummer“ heißt („Kontoauszug 1/2021“). */
   typName?: string;
   vorschlag: (k: string) => Vorschlag | undefined;
+  /** Fundort (#1716): Lage einer Stelle im Text. */
+  lage: (i: number) => Lage;
 }
+
+/** Punkte für den Fundort eines Felds an einer Stelle (#1716). */
+const ortRang = (f: Feld, art: Erkennungsart, l: VorschlagLauf) => (i: number) => fundortPunkte(l.lage(i), fundortVon(f, art));
 
 /** Was die Erkennung zusätzlich zum Text nutzt (#1657): Gruppen gleichbedeutender Wörter aus Werkbank und Paketen. */
 export interface VorschlagOptionen {
@@ -243,6 +249,7 @@ export function vorschlaegeAus(
         .map((x) => [x.art, x.feld.key] as const),
     ),
     typName: t.name,
+    lage: seitenlage(text),
   };
   // Erkennungshinweis mit Muster (#391) gewinnt vor allem anderen, danach die Erkennungswörter vor dem Wert aus dem
   // Paket (#1714) – auch vor Zeiträumen. „Fertig“ heißt auch: Die Wörter stehen da, aber ohne passenden Wert – leer.
@@ -409,7 +416,12 @@ function vorschlagDatum(f: Feld, l: VorschlagLauf) {
   if (nurMonat(f)) return vorschlagMonat(f, l);
   // Neben der eigenen Bezeichnung („Fällig am“, „zahlbar bis“); ist es das Briefdatum, mit dessen Sicherheit.
   // Frist in Tagen („innerhalb von 28 Tagen“, #1894) ab dem Datum des Schreibens – nicht für das Feld, das es selbst bekommt.
-  const nah = datumNeben(text, feldWoerter(f, l.gruppen), l.erstes.get('datum') === f.key ? undefined : a.datum?.wert);
+  const nah = datumNeben(
+    text,
+    feldWoerter(f, l.gruppen),
+    l.erstes.get('datum') === f.key ? undefined : a.datum?.wert,
+    ortRang(f, 'datum', l),
+  );
   if (nah) return l.setze(f, nah.wert, nah.wert === a.datum?.wert ? a.datum : nah);
   // Wörter vor dem Wert aus dem Paket (#2009), aber nicht im Text: lieber leer als das Datum des Schreibens.
   if (!a.datum || mitWoertern(f)) return;
@@ -438,7 +450,11 @@ function vorschlagMonat(f: Feld, l: VorschlagLauf) {
 function vorschlagBetrag(f: Feld, l: VorschlagLauf) {
   const woerter = feldWoerter(f, l.gruppen);
   const allgemein = l.erstes.get('betrag') === f.key || !woerter.length;
-  const b = allgemein ? l.a.betrag : woerter.includes('skonto') ? skontoBetrag(l, woerter) : betragNeben(l.text, woerter);
+  const b = allgemein
+    ? l.a.betrag
+    : woerter.includes('skonto')
+      ? skontoBetrag(l, woerter)
+      : betragNeben(l.text, woerter, ortRang(f, 'betrag', l));
   if (b) l.setze(f, f.typ === 'zahl' ? b.wert.betrag : b.wert, b);
 }
 
@@ -520,10 +536,16 @@ function vorschlagNummer(f: Feld, l: VorschlagLauf) {
     klein(s)
       .replace(/[^a-z]/g, '')
       .replace(/(nummer|nr)$/, '');
-  const beschriftet = l.a.nummern.filter((x) => {
-    const s = stamm(x.label);
-    return !!s && (s === stamm(f.label) || s === stamm(f.key));
-  });
+  // Fundort (#1716): von mehreren beschrifteten Stellen die am bevorzugten Ort – bei gleichem Ort die erste.
+  const rang = ortRang(f, 'nummer', l);
+  const beschriftet = l.a.nummern
+    .filter((x) => {
+      const s = stamm(x.label);
+      return !!s && (s === stamm(f.label) || s === stamm(f.key));
+    })
+    .map((x, n) => ({ x, n, p: x.i === undefined ? 0 : rang(x.i) }))
+    .sort((a, b) => b.p - a.p || a.n - b.n)
+    .map((y) => y.x);
   // Nummer aus der Zahlungsaufforderung („Bitte überweisen Sie … unter Angabe der Rechnungsnummer …“, #1895) ist der
   // Verwendungszweck: Sie zählt nur, wenn die Nummer sonst nirgends beschriftet steht – und dann nur unsicher.
   const zahlung = beschriftet.filter((x) => ZAHLUNGSAUFFORDERUNG.test(x.fundstelle));
@@ -602,17 +624,34 @@ function vorschlagAuswahl(f: Feld, l: VorschlagLauf) {
   // ihr Name allein sagt nichts. Sie zählt nur über ihre Erkennungswörter aus dem Paket („auf Rechnung“).
   const typName = l.typName ? klein(l.typName) : null;
   const eigene = (o: string) => new Set((f.erkennung?.woerter?.jeOption?.[o] ?? []).map(klein));
-  let best: { wert: string; i: number; laenge: number } | undefined;
+  // Fundort (#1716): Kleingedrucktes zählt weniger; sonst die früheste Stelle.
+  const rang = ortRang(f, 'auswahl', l);
+  let best: { wert: string; i: number; laenge: number; p: number } | undefined;
   for (const o of f.optionen ?? [])
     for (const x of optionsTexte(f, o)) {
       if (typName && klein(x) === typName && !eigene(o).has(typName)) continue;
-      const m = [...text.matchAll(wortMuster(x, 'gi'))].find(
-        (y) => !imBedingtenSatz(text, y.index) && !verneint(text, y.index) && !nachZahl(text, y.index) && !leeresKaestchen(text, y.index),
-      );
-      if (m && (!best || m.index < best.i || (m.index === best.i && x.length > best.laenge)))
-        best = { wert: o, i: m.index, laenge: x.length };
+      const m = besteStelle(text, x, rang);
+      const neu = m ? { wert: o, i: m.i, laenge: x.length, p: m.p } : undefined;
+      if (neu && besser(neu, best)) best = neu;
     }
   if (best) l.setze(f, f.mehrfach ? [best.wert] : best.wert, { sicherheit: 'niedrig', fundstelle: ausschnitt(text, best.i, best.laenge) });
+}
+
+/** Stelle `a` vor `b`: besserer Fundort, dann früher, dann der längere Text. */
+const besser = (a: { i: number; laenge: number; p: number }, b?: { i: number; laenge: number; p: number }) =>
+  !b || a.p > b.p || (a.p === b.p && (a.i < b.i || (a.i === b.i && a.laenge > b.laenge)));
+
+/**
+ * Die beste Stelle eines Optionstexts (#1716): nicht in bedingten oder verneinten Sätzen, nicht hinter einer Zahl, nicht
+ * an einem leeren Kästchen; Kleingedrucktes zählt weniger, sonst die früheste.
+ */
+function besteStelle(text: string, x: string, rang: (i: number) => number): { i: number; p: number } | undefined {
+  return [...text.matchAll(wortMuster(x, 'gi'))]
+    .filter(
+      (y) => !imBedingtenSatz(text, y.index) && !verneint(text, y.index) && !nachZahl(text, y.index) && !leeresKaestchen(text, y.index),
+    )
+    .map((y) => ({ i: y.index, p: Math.min(0, rang(y.index)) }))
+    .sort((a, b) => b.p - a.p || a.i - b.i)[0];
 }
 
 /**

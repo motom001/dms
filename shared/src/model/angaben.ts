@@ -114,6 +114,12 @@ export interface FeldErkennung {
    */
   ueberschrift?: true;
   /**
+   * Wo die Angabe auf dem Papier steht (#1716, shared/src/erkennung/fundort.ts): `kopf` Seite 1 oben, `ende` letzte
+   * Seite unten, `erste` Seite 1, `ueberall` ohne Vorzug. Eine Rangfolge zwischen sonst gleich guten Treffern, kein
+   * Filter. Fehlt = je Art: Datum und Nummer `kopf`, Betrag `ende`, Auswahl `erste`.
+   */
+  fundort?: 'kopf' | 'ende' | 'erste' | 'ueberall';
+  /**
    * Nur bei Verweisen (#1903): Bleibt das Feld sonst leer, schlägt Ablago die Mappe des Zieltyps vor, an der das Ja/Nein-Feld
    * `feld` gesetzt ist (etwa „Standard für Überweisungen“ am Konto) – unsicher. Steht der Empfänger des Briefs (eine
    * Person des Haushalts im Anschriftfeld) an einer solchen Mappe, deren; sonst die eine. `wenn`: nur, wenn ein Feld dieses
