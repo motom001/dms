@@ -60,6 +60,12 @@ export class Automatisierungen extends AutomatisierungZeitplan {
         : [];
     };
     d.dienst.fristenUebernehmen = () => this.fristenUebernehmen();
+    // Felder mehrerer Mappen ändern (#1414): welche laufen, ihre Läufe und die Bremse.
+    d.dienst.automatisierungsBlick = {
+      liste: () => this.d.repo.liste(),
+      laeufe: (id, n) => this.d.repo.laeufe(id, n),
+      zaehleSeit: (id, seit) => this.d.repo.zaehleSeit(id, seit),
+    };
     // Automatisierungsvorlagen (#1044): ein Motor – Platzhalter wie in jeder Automatisierung, mit den Rechten der Person,
     // die den Ablauf angelegt hat, und denen des Empfängers (#795). {automatisierung} ist der Name der Vorlage.
     d.dienst.ablaufPlatzhalter = (text, c, empf) =>

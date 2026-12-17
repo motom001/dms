@@ -1220,6 +1220,8 @@
   "model.systemhilfe.post.an-adresse": "The addresses a sent email went to; Ablago records them when sending",
   "model.systemhilfe.post.bezug": "The folders this post belongs to; set via “Assign”",
   "model.systemfeld.rolle.name": "Name",
+  "model.systemfeld.rolle.mehrere-aendern": "Change several folders at once",
+  "model.systemhilfe.rolle.mehrere-aendern": "People with this role see “Change fields …” after selecting several folders. With “Full administration” this is always possible.",
   "model.systemfeld.benutzer.name": "Name",
   "model.systemfeld.benutzer.email": "Email address",
   "model.systemfeld.benutzer.rollen": "Roles",

@@ -1220,6 +1220,8 @@
   "model.systemhilfe.post.an-adresse": "An welche Adressen eine versendete E-Mail ging; hält Ablago beim Versand fest",
   "model.systemhilfe.post.bezug": "Die Mappen, zu denen diese Post gehört; gesetzt über „Zuordnen“",
   "model.systemfeld.rolle.name": "Name",
+  "model.systemfeld.rolle.mehrere-aendern": "Mehrere Mappen auf einmal ändern",
+  "model.systemhilfe.rolle.mehrere-aendern": "Wer diese Rolle hat, sieht nach dem Auswählen mehrerer Mappen „Felder ändern …“. Mit „Gesamte Verwaltung“ geht das immer.",
   "model.systemfeld.benutzer.name": "Name",
   "model.systemfeld.benutzer.email": "E-Mail-Adresse",
   "model.systemfeld.benutzer.rollen": "Rollen",
