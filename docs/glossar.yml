@@ -689,6 +689,12 @@ begriffe:
     einsteiger: alltag
     begegnet: alle
     verwandt: [Verwaltungsmodus, Werkbank]
+  - begriff: Felder ändern
+    bereich: ablage
+    beschreibung: Ein Feld in vielen ausgewählten Mappen in einem Schritt füllen, überschreiben oder leeren. Jede Mappe wird geändert wie von Hand, mit Rechten, Historie und Automatisierungen; der Lauf geht im Hintergrund weiter. Dürfen nur die Gesamte Verwaltung und Rollen mit dem Recht „Mehrere Mappen auf einmal ändern“.
+    einsteiger: alltag
+    begegnet: alle
+    verwandt: [Verwaltungsrecht, Rolle]
   - begriff: Verwaltungsmodus
     bereich: werkbank
     beschreibung: Bewusst eingeschalteter Modus zum Verwalten, über „Ablago verwalten“ im Menü unter dem eigenen Namen. Man sieht alle Mappen, und was man öffnet, das man sonst nicht sehen dürfte, steht in deren Historie. Endet spätestens um Mitternacht.

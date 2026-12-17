@@ -236,6 +236,10 @@ See also: [Document](#dokument), [Version](#version).
 <a id="zuordnen"></a>**Assign** (*Zuordnen*) · ✓ everyday word · everyone  
 Assigning post to an existing or new folder. The documents move into the folder's tab in the process.
 
+<a id="felder-andern"></a>**Change fields** (*Felder ändern*) · ✓ everyday word · everyone  
+Filling, overwriting or clearing one field in many selected folders in one step. Each folder is changed as if by hand, with rights, history and automations; the run continues in the background. Only full administration and roles with the right "Change several folders at once" may do this.  
+See also: [Administration right](#verwaltungsrecht), [Role](#rolle).
+
 <a id="kanal"></a>**Channel** (*Kanal*) · ✗ technical term · everyone  
 How post came into Ablago or went out. Ablago sets Uploaded, email, Folder (intake folder) and API itself; Scan, Import and WebDAV can be chosen by hand in the list.
 
