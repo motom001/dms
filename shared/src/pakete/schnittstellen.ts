@@ -251,6 +251,11 @@ export interface PaketCode {
   karten?: PaketKarte[];
   /** Angebote beim Ausfüllen (#1724, `code.angebote`): zu einem Code auf dem Dokument Daten holen – erst nach Klick. */
   angebote?: import('../angebote').AusfuellAngebot[];
+  /**
+   * Einstellungen je Benutzer (#2163, `code.benutzereinstellungen`): jeder Benutzer trägt sie in Mein Konto →
+   * Schnittstellen selbst ein; gelesen in benutzereinstellungen.ts.
+   */
+  benutzereinstellungen?: import('../benutzereinstellungen').Benutzereinstellungen;
   /** Das WebAssembly-Modul (code/modul.wasm) und Daten (code/daten/…), nur im installierten Paket. */
   modul?: { sha256: string; groesse: number };
   daten?: string[];

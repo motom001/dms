@@ -5,7 +5,7 @@ import { ARCHIV_MAX, SAMMEL_MAX, type InstallierenEingabe, type UmbauEingabe } f
 import { archivNeuBeimUpdate, type AblaufEingabe, type AblaufInstallation } from '../../../shared/src/pakete';
 import { eigeneVersion } from '../system/system';
 import { KOERPER_SPIELRAUM, PROBE_KOERPER_MAX } from '../grundlagen/grenzen';
-import { ich, ok, verlangeFrisch } from '../http/routen-hilfen';
+import { ich, ohneVertretung, ok, verlangeFrisch } from '../http/routen-hilfen';
 import { starteArchivNeu } from '../wartung/wartung.routen';
 import { t } from '../sprache/sprache';
 import { extern } from '../system/externmessung';
@@ -314,6 +314,7 @@ function installierenRouten(k: RoutenKontext): Route[] {
 export function paketeEinstellungenRouten(k: RoutenKontext): Route[] {
   const { pakete, umwandlung, wer, zg } = k;
   return [
+    ...jeBenutzerRouten(k),
     {
       methode: 'DELETE',
       pfad: '/api/werkbank/pakete/:id',
@@ -426,6 +427,81 @@ export function paketeEinstellungenRouten(k: RoutenKontext): Route[] {
       pfad: '/api/werkbank/pakete/:id/aktionen/:aktion',
       zugang: 'admin',
       handler: async (a) => ok(await pakete.aktion(a.params.id, a.params.aktion, wer(a))),
+    },
+  ];
+}
+
+/**
+ * Einstellungen je Benutzer (#2163): Mein Konto → Schnittstellen (jeder nur seine eigenen) und in der Werkbank, wer das
+ * Paket nutzen darf und wer verbunden ist (nie Werte).
+ */
+function jeBenutzerRouten(k: RoutenKontext): Route[] {
+  const { pakete, wer, zg } = k;
+  const jb = () => pakete.jeBenutzer;
+  const benutzerVon = async (a: Anfrage) => {
+    const b = ich(a);
+    return { id: b.id, email: b.email, sprache: b.sprache ?? null, rollen: (await zg(a)).wer.rollen ?? [] };
+  };
+  const rollenIds = async () => (await k.dienst.postSystemmappen.listeRollen()).map((r) => r.id);
+  return [
+    {
+      methode: 'GET',
+      pfad: '/api/konto/pakete',
+      zugang: 'angemeldet',
+      handler: async (a) => ok(await jb().meine(await benutzerVon(a))),
+    },
+    {
+      methode: 'GET',
+      pfad: '/api/konto/pakete/:id',
+      zugang: 'angemeldet',
+      handler: async (a) => ok(await jb().mein(await benutzerVon(a), a.params.id)),
+    },
+    {
+      methode: 'PUT',
+      pfad: '/api/konto/pakete/:id',
+      zugang: 'angemeldet',
+      handler: async (a) => {
+        ohneVertretung(a);
+        return ok(await jb().speichere(await benutzerVon(a), a.params.id, a.body));
+      },
+    },
+    // Trennen: Werte und Zugangsdaten weg.
+    {
+      methode: 'DELETE',
+      pfad: '/api/konto/pakete/:id',
+      zugang: 'angemeldet',
+      handler: async (a) => {
+        ohneVertretung(a);
+        return ok(await jb().trenne(await benutzerVon(a), a.params.id));
+      },
+    },
+    {
+      methode: 'POST',
+      pfad: '/api/konto/pakete/:id/aktionen/:aktion',
+      zugang: 'angemeldet',
+      handler: async (a) => {
+        ohneVertretung(a);
+        return ok(await jb().aktion(await benutzerVon(a), a.params.id, a.params.aktion));
+      },
+    },
+    {
+      methode: 'GET',
+      pfad: '/api/werkbank/pakete/:id/nutzung',
+      zugang: 'admin',
+      handler: async (a) =>
+        ok(
+          await jb().werkbank(a.params.id, async (ids) => {
+            const alle = await k.konten.listeBenutzer();
+            return new Map(alle.filter((b) => ids.includes(b.id)).map((b) => [b.id, b.name || b.email]));
+          }),
+        ),
+    },
+    {
+      methode: 'PUT',
+      pfad: '/api/werkbank/pakete/:id/nutzung',
+      zugang: 'admin',
+      handler: async (a) =>
+        ok(await jb().setzeNutzung(a.params.id, (a.body as { rollen?: unknown } | null)?.rollen ?? null, wer(a), await rollenIds())),
     },
   ];
 }

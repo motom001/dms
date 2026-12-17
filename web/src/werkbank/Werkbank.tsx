@@ -50,8 +50,9 @@ import { useWerkbankHandy, WERKBANK_SCHMAL } from './rahmen/schmal';
  * /werkbank/verschluesselung#notfallkontakte  Notfallkontakte (#812) für „Wen fragen?“ auf dem Notfallblatt
  * /werkbank/anbindung[?offen=:id] Datenbank-Anbindung (#119), darunter lange Zugriffe, aufklappbar,
  *                                 und was gerade läuft (#407; früher /werkbank/datenbank, leitet weiter)
- * /werkbank/systemzustand         Systemzustand: Warnschwelle und Grenze, darunter Speicherplatz je Ordner
+ * /werkbank/systemzustand         Systemzustand: Speicherplatz je Ordner mit Warnschwelle und Grenze als Wert
  *                                 (#115, #116; #408, früher /werkbank/speicherplatz, leitet weiter)
+ * /werkbank/grenzen               Grenzen und Warnungen (#1603): Schwellen, lange Datenbankzugriffe, Preise und Budget der KI
  * /werkbank/webdav                WebDAV-Laufwerk an/aus, Stand, letzte Zugriffe (#346, rechts seit #366)
  * /werkbank/automatisierungen[/:id|/neu|/ziele]  Automatisierungen Wenn – Und – Dann (#675), dreiteilig; Ziele nach außen (#671)
  * /werkbank/stempel[/:id|/neu]     Vorlagen für Stempel beim Weitergeben (#394), dreiteilig seit #990
