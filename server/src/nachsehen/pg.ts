@@ -59,5 +59,11 @@ export function pgNachsehen(sql: postgres.Sql, haushaltId: string): Nachsehspeic
       if (!istUuid(id)) return 0;
       return (await sql`DELETE FROM nachsehen WHERE haushalt_id = ${haushaltId} AND (mappe = ${id} OR post = ${id})`).count;
     },
+    async bezogene() {
+      const rows = await sql`
+        SELECT mappe AS id FROM nachsehen WHERE haushalt_id = ${haushaltId}
+        UNION SELECT post FROM nachsehen WHERE haushalt_id = ${haushaltId} AND post IS NOT NULL`;
+      return rows.map((r) => r.id as string);
+    },
   };
 }
