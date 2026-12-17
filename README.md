@@ -190,7 +190,7 @@ Als [Issue](https://github.com/motom001/dms/issues/new/choose) im Format einer U
 
 ## Mitmachen
 
-Du nutzt Ablago? **[Erzähl uns, wie](https://github.com/motom001/dms/issues/new?template=ich-nutze-das-dms.yml)** – freiwillig, mit einem kurzen Formular, alle Felder optional. Was andere erzählen, steht unter **[Wer nutzt Ablago?](https://github.com/motom001/dms/issues?q=label%3Anutzt-das-dms)**. Ablago selbst meldet nichts: keine Telemetrie, auch nicht anonym.
+Du nutzt Ablago? **[Erzähl uns, wie](https://github.com/motom001/dms/discussions/new?category=show-and-tell)** – freiwillig, mit einem kurzen Formular, alle Felder optional. Was andere erzählen, steht unter **[Wer nutzt Ablago?](https://github.com/motom001/dms/discussions/categories/show-and-tell)**. Ablago selbst meldet nichts: keine Telemetrie, auch nicht anonym.
 
 ## Entwicklung
 

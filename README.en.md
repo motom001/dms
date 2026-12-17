@@ -197,7 +197,7 @@ As an [issue](https://github.com/motom001/dms/issues/new/choose) in the form of 
 
 ## Join in
 
-You use Ablago? **[Tell us how](https://github.com/motom001/dms/issues/new?template=ich-nutze-das-dms.yml)** – voluntarily, with a short form, all fields optional. What others have told is listed under **[Who uses Ablago?](https://github.com/motom001/dms/issues?q=label%3Anutzt-das-dms)**. Ablago itself reports nothing: no telemetry, not even anonymous.
+You use Ablago? **[Tell us how](https://github.com/motom001/dms/discussions/new?category=show-and-tell)** – voluntarily, with a short form, all fields optional. What others have told is listed under **[Who uses Ablago?](https://github.com/motom001/dms/discussions/categories/show-and-tell)**. Ablago itself reports nothing: no telemetry, not even anonymous.
 
 ## Development
 
