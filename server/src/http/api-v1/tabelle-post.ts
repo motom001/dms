@@ -372,7 +372,7 @@ export const V1_POST: V1[] = [
     gruppe: 'Ablage',
     zusammenfassung: 'Aktion eines Pakets starten',
     beschreibung:
-      'Startet die Aktion (#1039): Ablago prüft die Rechte (angekündigt ∩ Schlüssel ∩ Paket) und die Bedingung (409 mit Grund) und ruft das Paket mit Zeitgrenze auf (503 „Das Paket antwortet gerade nicht“). Antwort: ein Dialog (Felder text, auswahl, haken, textfeld, datum – nur Daten) mit der Kennung lauf, ein Ergebnis oder kern = dms:vorlage (dann „Brief aus Vorlage“ mit lauf im Körper von POST /mappen/{id}/vorlagen/{dokument}/setzen). Höchstens ein laufender Ablauf je Person und Paket (429).',
+      'Startet die Aktion (#1039): Ablago prüft die Rechte (angekündigt ∩ Schlüssel ∩ Paket) und die Bedingung (409 mit Grund) und ruft das Paket mit Zeitgrenze auf (503 „Das Paket antwortet gerade nicht“). Antwort: ein Dialog (Felder text, auswahl, haken, textfeld, datum – nur Daten) mit der Kennung lauf, ein Ergebnis oder kern = dms:vorlage (dann „Brief aus Vorlage“ mit lauf im Körper von POST /mappen/{id}/vorlagen/{dokument}/setzen) bzw. kern = dms:belege-zip (dann POST /paketaktionen/laeufe/{lauf}/belege-zip). Höchstens ein laufender Ablauf je Person und Paket (429).',
     intern: { methode: 'POST', pfad: '/api/mappen/:id/paketaktionen/:paket/:aktion' },
     parameter: [
       id('der Mappe'),
@@ -413,6 +413,17 @@ export const V1_POST: V1[] = [
       'Herausgeben (#1039) zählt wie Herunterladen (#723): braucht Lesen und das Exportrecht E; der Pflicht-Stempel des Mappentyps gilt. Immer als Anhang (Content-Disposition: attachment). Danach ist der Lauf zu Ende.',
     intern: { methode: 'POST', pfad: '/api/paketaktionen/laeufe/:lauf/datei' },
     parameter: [{ name: 'lauf', wo: 'path', typ: 'string', pflicht: true, beschreibung: 'Kennung des Laufs' }],
+    antwort: 'binaer',
+  },
+  {
+    methode: 'POST',
+    pfad: '/paketaktionen/laeufe/{lauf}/belege-zip',
+    gruppe: 'Ablage',
+    zusammenfassung: 'Belege einer Mappe als ZIP (Kern-Dialog dms:belege-zip)',
+    beschreibung:
+      'Nach dem Start einer Aktion mit kern = dms:belege-zip (#2005), z. B. „Für die Steuer herunterladen“ am Steuerjahr: alle Mappen aus den Verknüpfungs-Registern der Mappe (z. B. „Belege“) als ZIP – je Mappentyp ein Ordner mit den Dokumenten (Archivfassung, wenn es eine gibt; Pflicht-Stempel), dazu uebersicht.csv und uebersicht.pdf mit Datum, Aussteller, Art und Betrag. Braucht das Exportrecht E an der Mappe; Belege ohne E bleiben weg, ihre Zahl steht im Kopf X-Dms-Ausgelassen. 422, wenn kein Beleg übrig bleibt. Steht in der Historie (Person und Paket) und im Protokoll; danach ist der Lauf zu Ende.',
+    intern: { methode: 'POST', pfad: '/api/paketaktionen/laeufe/:lauf/belege-zip' },
+    parameter: [{ name: 'lauf', wo: 'path', typ: 'string', pflicht: true, beschreibung: 'Kennung aus der Antwort auf den Start' }],
     antwort: 'binaer',
   },
 ];

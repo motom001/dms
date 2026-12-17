@@ -23,7 +23,9 @@ import { randomUUID } from 'node:crypto';
 import { zeigtAn } from '../../../shared/src/anzeige';
 import { typKennung } from '../../../shared/src/kennungen';
 import type { Dokument, Mappe, Mappentyp } from '../../../shared/src/model';
+import { sprache } from '../../../shared/src/sprache';
 import {
+  aktionTexte,
   liesAktionenEinstellung,
   istEingebauteAktion,
   type AktionenAnMappe,
@@ -266,12 +268,14 @@ export class PaketAktionen {
         if (einst.paketAus[p.id]?.includes(a.schluessel)) continue;
         if (!a.dialog && !p.laeufer?.modul) continue;
         if (await this.fehlendesRecht(h, p, a, mappe)) continue;
-        const gesperrt = a.bedingung && !(await this.bedingungTrifft(a, typ, mappe)) ? a.bedingung.grund : undefined;
+        // In der Sprache der Person (#2005), sonst der Ausgangstext.
+        const texte = aktionTexte(a, sprache());
+        const gesperrt = a.bedingung && !(await this.bedingungTrifft(a, typ, mappe)) ? texte.grund : undefined;
         aktionen.push({
           paket: { id: p.id, name: p.name },
           schluessel: a.schluessel,
-          name: a.name,
-          ...(a.beschreibung ? { beschreibung: a.beschreibung } : {}),
+          name: texte.name,
+          ...(texte.beschreibung ? { beschreibung: texte.beschreibung } : {}),
           rechte: a.rechte,
           ...(a.dialog ? { dialog: a.dialog } : {}),
           ...(gesperrt ? { gesperrt } : {}),
@@ -362,7 +366,14 @@ export class PaketAktionen {
     if (a.dialog) {
       await this.merke(lauf);
       log.info('Paket-Aktion gestartet (Kern-Dialog)', { paket: p.id, aktion: a.schluessel, mappe: mappe.id, von: h.ich.id });
-      return { lauf: lauf.id, paket: lauf.paket, aktion: a.schluessel, name: a.name, kern: a.dialog, rechte: a.rechte };
+      return {
+        lauf: lauf.id,
+        paket: lauf.paket,
+        aktion: a.schluessel,
+        name: aktionTexte(a, sprache()).name,
+        kern: a.dialog,
+        rechte: a.rechte,
+      };
     }
     return this.schritt(h, lauf, {});
   }
@@ -424,9 +435,9 @@ export class PaketAktionen {
     const fehlt = await this.fehlendesRecht(h, p, a, mappe);
     if (fehlt) {
       log.warn('Paket-Aktion abgelehnt: Recht fehlt', { paket: p.id, aktion: a.schluessel, mappe: mappe.id, recht: fehlt });
-      throw new Fachfehler(403, t('meldungen.paketaktionen.recht-fehlt', { name: a.name }));
+      throw new Fachfehler(403, t('meldungen.paketaktionen.recht-fehlt', { name: aktionTexte(a, sprache()).name }));
     }
-    if (!(await this.bedingungTrifft(a, typ, mappe))) throw new Fachfehler(409, a.bedingung!.grund);
+    if (!(await this.bedingungTrifft(a, typ, mappe))) throw new Fachfehler(409, aktionTexte(a, sprache()).grund ?? '');
     return { p, a, mappe, typ };
   }
 
@@ -726,5 +737,28 @@ export class PaketAktionen {
     };
     await this.vergiss(lauf.id);
     await this.notiere(h, lauf, ergebnis);
+  }
+
+  /* ---------- Kern-Dialog „Belege als ZIP“ (#2005) ---------- */
+
+  /**
+   * Vor dem ZIP: Gehört der Lauf zu dieser Person, ist es eine Aktion mit `dms:belege-zip`, und gelten die Rechte noch
+   * (Herausgeben = Recht E an der Mappe)? Liefert die Mappe.
+   */
+  async belegeLauf(h: Handelnde, laufId: string): Promise<{ mappeId: string }> {
+    const lauf = await this.eigenerLauf(h, laufId);
+    if (lauf.aktion.dialog !== 'dms:belege-zip') throw new Fachfehler(404, t('meldungen.paketaktionen.lauf-fehlt'));
+    await this.pruefe(h, lauf.mappeId, lauf.paket.id, lauf.aktion.schluessel);
+    return { mappeId: lauf.mappeId };
+  }
+
+  /** Nach dem ZIP: Historie der Mappe mit Person und Paket; der Lauf ist zu Ende. */
+  async belegeErledigt(h: Handelnde, laufId: string, r: { datei: string; groesse: number; belege: number }): Promise<void> {
+    const lauf = await this.eigenerLauf(h, laufId);
+    await this.vergiss(lauf.id);
+    await this.notiere(h, lauf, {
+      meldung: t('meldungen.paketaktionen.belege-heruntergeladen', { anzahl: r.belege, name: r.datei }),
+      datei: { name: r.datei, groesse: r.groesse },
+    });
   }
 }
