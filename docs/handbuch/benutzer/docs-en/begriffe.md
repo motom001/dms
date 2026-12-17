@@ -119,6 +119,10 @@ See also: [Link (field)](#verweis).
 <a id="mein-konto"></a>**My account** (*Mein Konto*) · ✓ everyday word · everyone  
 The personal settings of the signed-in user – one click on your own name at the top right, then "My account". We describe paths the way you click, e.g. "My account → Security → Passkeys".
 
+<a id="meine-gerate"></a>**My devices** (*Meine Geräte*) · ✓ everyday word · everyone  
+Section in My account with the programs and devices a person has connected to their Ablago, such as Thunderbird. Each device shows when it was last used and whether it came from the home network or from outside; "Disconnect" takes effect immediately. Ablago decides what a device may do. Where you are signed in with a browser is under Security → Signed-in devices.  
+See also: [API](#api), [Deliver post](#post-einliefern).
+
 <a id="hinweis-von-paketen"></a>**Note from a package** (*Hinweis von Paketen*) · ✓ everyday word · everyone  
 A short sentence that a package sets on a folder, e.g. "The items add up to €118.40, the invoice says €120.80". It appears in yellow in the notes line above the tabs, always with the name of the package, and never stops you saving.  
 See also: [Calculated field](#berechnetes-feld), [Package](#paket).
@@ -232,6 +236,10 @@ See also: [Document](#dokument), [Version](#version).
 <a id="zuordnen"></a>**Assign** (*Zuordnen*) · ✓ everyday word · everyone  
 Assigning post to an existing or new folder. The documents move into the folder's tab in the process.
 
+<a id="felder-andern"></a>**Change fields** (*Felder ändern*) · ✓ everyday word · everyone  
+Filling, overwriting or clearing one field in many selected folders in one step. Each folder is changed as if by hand, with rights, history and automations; the run continues in the background. Only full administration and roles with the right "Change several folders at once" may do this.  
+See also: [Administration right](#verwaltungsrecht), [Role](#rolle).
+
 <a id="kanal"></a>**Channel** (*Kanal*) · ✗ technical term · everyone  
 How post came into Ablago or went out. Ablago sets Uploaded, email, Folder (intake folder) and API itself; Scan, Import and WebDAV can be chosen by hand in the list.
 
@@ -315,6 +323,10 @@ See also: [New post](#neue-post), [Assign](#zuordnen), [Channel](#kanal), [Direc
 <a id="vorschaubild"></a>**Preview** (*Vorschaubild*) · ✓ everyday word · everyone  
 A small image of the first page next to a PDF or image in the document list; created in the background and not backed up.  
 See also: [Document](#dokument).
+
+<a id="beleg"></a>**Receipt** (*Beleg*) · ✓ everyday word · everyone  
+A folder listed under "Receipts" of another folder because it refers to it – e.g. wage tax certificate, donation receipt or invoice on the tax year (Finances package). "Download for your taxes" (Folder ▾) gives all receipts of a tax year as a ZIP file – one directory per type, the archive version if there is one, plus an overview as CSV and PDF with date, issuer, type and amount. Needs the export right. Elsewhere also called: tax documents, documents for the tax adviser, proof.  
+See also: [Links (tab)](#verknupfungen), [Export](#export), [Archive version](#archivfassung).
 
 <a id="erinnerung"></a>**Reminder** (*Erinnerung*) · ✓ everyday word · everyone  
 A to do set by hand for a particular day (folder ▾ → Remind). Until that day it is listed on the folder under “Planned”; technically a run of the automation template “Remind”. Elsewhere also called: follow-up, resubmission.  
@@ -629,6 +641,10 @@ The command "dms" in the container for emergencies and operation.
 <a id="debug-modus"></a>**Debug mode** (*Debug-Modus*) · ✗ technical term · advanced users  
 A more detailed technical log for troubleshooting.
 
+<a id="post-einliefern"></a>**Deliver post** (*Post einliefern*) · ~ with explanation · everyone  
+Level of a key that an email program gets when it is connected. It may only put emails into New post and read their state, nothing else – no folders, no search, no drive.  
+See also: [My devices](#meine-gerate), [API](#api).
+
 <a id="gerat-auf-dem-ablago-lauft"></a>**device Ablago runs on** (*Gerät, auf dem Ablago läuft*) · ✓ everyday word · administration  
 The computer Ablago is installed on – a NAS, a mini PC or Raspberry Pi, a rented server or a container at a cloud provider. Texts that hold for every setup call it this; "NAS" is only written where only a NAS is meant (such as its Docker interface), and then next to the way at a cloud provider (its log, its volume).  
 See also: [Emergency sheet](#notfallblatt), [Backup](#sicherung), [Log](#protokoll).
@@ -676,6 +692,10 @@ A temporary lock for users with an announcement, e.g. during a restore.
 
 <a id="wartungsoperationen"></a>**Maintenance operations** (*Wartungsoperationen*) · ✗ technical term · administration  
 One-off upkeep work, e.g. assigning numbers retrospectively.
+
+<a id="liesmich"></a>**README** (*LIESMICH*) · ✓ everyday word · administration  
+The text file in the ZIP that Ablago delivers when a backup is downloaded (README.txt; LIESMICH.txt in German). For people, it gives the date, occasion, version, scope, the fingerprint of the key, the space needed to restore and the checksum – and what to do next. Without personal details, because the ZIP is not encrypted.  
+See also: [Backup](#sicherung), [Fingerprint](#fingerabdruck), [Emergency sheet](#notfallblatt).
 
 <a id="gemeldete-fehler"></a>**Reported problems** (*Gemeldete Fehler*) · ✓ everyday word · administration  
 Problems that users have submitted via "Report a problem" (Workbench → Reported problems).

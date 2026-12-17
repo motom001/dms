@@ -5,7 +5,7 @@ The **workbench** only exists in [Administration mode](verwalten.md#der-verwaltu
 <!-- bereiche:gruppen -->
 | Group | Areas |
 | --- | --- |
-| **Users and security** | [Users](benutzer.md), [Encryption](verschluesselung.md), [Retention expired](archiv.md#nach-der-frist-aufbewahrung-abgelaufen) (only with archive mode), [Stamps](stempel.md) |
+| **Users and security** | [Users](benutzer.md), [User profiles](benutzerprofile.md), [Encryption](verschluesselung.md), [Retention expired](archiv.md#nach-der-frist-aufbewahrung-abgelaufen) (only with archive mode), [Stamps](stempel.md) |
 | **Build the Library** | [Folder types](mappentypen.md), [Views](sichten.md), [Number sequences](nummernkreise.md), [Automations](automatisierungen.md), [Automation templates](automatisierungsvorlagen.md), [Tours](rundgaenge.md), [Tips](tipps.md), [Packages](pakete.md), [Example Library](beispielablage.md) |
 | **Data protection** | [Data protection requests](datenschutz.md#auskunft-erteilen), [Deletion concept](loeschkonzept.md#aus-dem-dms-erzeugen), [Deletion log](datenschutz.md#loschprotokoll) |
 | **Post and intake** | [Mailboxes](postfaecher.md), [Intake folder](eingangsordner.md) (only if the folder is mounted), [WebDAV drive](webdav.md), [Synonyms](suche.md#gleichbedeutende-worter) |
@@ -223,6 +223,7 @@ You choose the level in the setup wizard in the step “Use” and later here. E
 | --- | :-: | :-: | :-: | :-: | :-: |
 | Overview | ● | ● | ● | ● | ● |
 | [Users](benutzer.md) | ● | ● | ● | ● | ● |
+| [User profiles](benutzerprofile.md) |   | ● | ● | ● | ● |
 | [Encryption](verschluesselung.md) | ● | ● | ● | ● | ● |
 | [Retention expired](archiv.md#nach-der-frist-aufbewahrung-abgelaufen) |   |   | ● | ● | ● |
 | [Stamps](stempel.md) |   | ● | ● | ● | ● |
@@ -259,7 +260,7 @@ You choose the level in the setup wizard in the step “Use” and later here. E
 | [Reported errors](fehlersuche.md#gemeldete-fehler) |   | ● | ● | ● | ● |
 | [Maintenance](wartungsmodus.md) |   | ● | ● | ● | ● |
 | [Load test data](demo.md) |   |   |   |   | ● |
-| **Number** | **11** | **29** | **34** | **36** | **38** |
+| **Number** | **11** | **30** | **35** | **37** | **39** |
 <!-- /bereiche:stufen -->
 
 The data protection areas also follow only the level (from Self-employed) and your own shows and hides – whether Ablago is used for work does not matter for the bar. It still decides whether your own organisation appears in disclosures.
@@ -280,6 +281,7 @@ If a hidden area is set up, for instance a mailbox or sign-in via a provider, it
 | Area | What for | Level |
 | --- | --- | --- |
 | [Users](benutzer.md) | Create users and roles | from Beginner |
+| [User profiles](benutzerprofile.md) | What users show on their account and may change themselves, such as the profile picture | from Household |
 | [Encryption](verschluesselung.md) | The key for passwords and backups | from Beginner |
 | [Retention expired](archiv.md#nach-der-frist-aufbewahrung-abgelaufen) | Check and delete folders whose retention period has expired (only with archive mode) | from Self-employed |
 | [Stamps](stempel.md) | Templates for stamps and watermarks when passing on | from Household |

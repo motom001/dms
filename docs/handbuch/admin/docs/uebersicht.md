@@ -5,7 +5,7 @@ Die **Werkbank** gibt es nur im [Verwaltungsmodus](verwalten.md#der-verwaltungsm
 <!-- bereiche:gruppen -->
 | Gruppe | Bereiche |
 | --- | --- |
-| **Benutzer und Sicherheit** | [Benutzer](benutzer.md), [Verschlüsselung](verschluesselung.md), [Aufbewahrung abgelaufen](archiv.md#nach-der-frist-aufbewahrung-abgelaufen) (nur mit Archivmodus), [Stempel](stempel.md) |
+| **Benutzer und Sicherheit** | [Benutzer](benutzer.md), [Benutzerprofile](benutzerprofile.md), [Verschlüsselung](verschluesselung.md), [Aufbewahrung abgelaufen](archiv.md#nach-der-frist-aufbewahrung-abgelaufen) (nur mit Archivmodus), [Stempel](stempel.md) |
 | **Ablage aufbauen** | [Mappentypen](mappentypen.md), [Ansichten](sichten.md), [Nummernkreise](nummernkreise.md), [Automatisierungen](automatisierungen.md), [Automatisierungsvorlagen](automatisierungsvorlagen.md), [Rundgänge](rundgaenge.md), [Tipps](tipps.md), [Pakete](pakete.md), [Beispiel-Ablage](beispielablage.md) |
 | **Datenschutz** | [Datenschutz-Auskünfte](datenschutz.md#auskunft-erteilen), [Löschkonzept](loeschkonzept.md#aus-dem-dms-erzeugen), [Löschprotokoll](datenschutz.md#loschprotokoll) |
 | **Post und Eingänge** | [Postfächer](postfaecher.md), [Eingangsordner](eingangsordner.md) (nur wenn der Ordner eingebunden ist), [WebDAV-Laufwerk](webdav.md), [Gleichbedeutende Wörter](suche.md#gleichbedeutende-worter) |
@@ -223,6 +223,7 @@ Die Stufe wählst du im Einrichtungsassistenten im Schritt „Nutzung“ und sp�
 | --- | :-: | :-: | :-: | :-: | :-: |
 | Übersicht | ● | ● | ● | ● | ● |
 | [Benutzer](benutzer.md) | ● | ● | ● | ● | ● |
+| [Benutzerprofile](benutzerprofile.md) |   | ● | ● | ● | ● |
 | [Verschlüsselung](verschluesselung.md) | ● | ● | ● | ● | ● |
 | [Aufbewahrung abgelaufen](archiv.md#nach-der-frist-aufbewahrung-abgelaufen) |   |   | ● | ● | ● |
 | [Stempel](stempel.md) |   | ● | ● | ● | ● |
@@ -259,7 +260,7 @@ Die Stufe wählst du im Einrichtungsassistenten im Schritt „Nutzung“ und sp�
 | [Gemeldete Fehler](fehlersuche.md#gemeldete-fehler) |   | ● | ● | ● | ● |
 | [Wartung](wartungsmodus.md) |   | ● | ● | ● | ● |
 | [Lasttest-Daten](demo.md) |   |   |   |   | ● |
-| **Anzahl** | **11** | **29** | **34** | **36** | **38** |
+| **Anzahl** | **11** | **30** | **35** | **37** | **39** |
 <!-- /bereiche:stufen -->
 
 Auch die Datenschutz-Bereiche folgen nur der Stufe (ab Selbständig) und deinen Ein- und Ausblendungen – ob Ablago beruflich genutzt wird, spielt für die Leiste keine Rolle. Es entscheidet weiter, ob die eigene Organisation in Auskünften erscheint.
@@ -280,6 +281,7 @@ Ist ein ausgeblendeter Bereich eingerichtet, etwa ein Postfach oder die Anmeldun
 | Bereich | Wofür | Stufe |
 | --- | --- | --- |
 | [Benutzer](benutzer.md) | Benutzer und Rollen anlegen | ab Einsteiger |
+| [Benutzerprofile](benutzerprofile.md) | Was Benutzer an ihrem Konto zeigen und selbst ändern dürfen, etwa das Profilbild | ab Haushalt |
 | [Verschlüsselung](verschluesselung.md) | Den Schlüssel für Passwörter und Sicherungen | ab Einsteiger |
 | [Aufbewahrung abgelaufen](archiv.md#nach-der-frist-aufbewahrung-abgelaufen) | Mappen, deren Aufbewahrungsfrist abgelaufen ist, prüfen und löschen (nur mit Archivmodus) | ab Selbständig |
 | [Stempel](stempel.md) | Vorlagen für Stempel und Wasserzeichen beim Weitergeben | ab Haushalt |

@@ -6,6 +6,7 @@
  */
 import assert from 'node:assert/strict';
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
+import { execFileSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -68,6 +69,7 @@ class Attrappe {
   eingerichtet = false;
   mappen = new Map<string, Mappe>();
   anfragen: Array<{ m: string; pfad: string; body: unknown }> = [];
+  erkennungGelesen = new Map<string, number>();
   n = 0;
   id = (p: string) => `${p}${++this.n}`;
   nachName = (name: string) => [...this.mappen.values()].find((m) => m.werte.name === name || m.werte.vertragsnummer === name)?.id;
@@ -133,9 +135,18 @@ class Attrappe {
     if (rest === '/erkennung') {
       const org = this.nachName('Beispiel Strom AG');
       const vertrag = this.nachName('ST-100');
+      // Vorberechnung im Hintergrund (#1933): beim ersten Lesen läuft sie noch, danach ist sie fertig.
+      const gelesen = (this.erkennungGelesen.get(id) ?? 0) + 1;
+      this.erkennungGelesen.set(id, gelesen);
       return [
         200,
-        { absender: org ? [{ mappeId: org }] : [], ziele: vertrag ? [{ mappeId: vertrag }] : [], neuerAbsender: null, auto: null },
+        {
+          absender: org ? [{ mappeId: org }] : [],
+          ziele: vertrag ? [{ mappeId: vertrag }] : [],
+          neuerAbsender: null,
+          auto: null,
+          vorberechnung: gelesen > 1 ? { stand: 'fertig', ki: 'gespart' } : { stand: 'laeuft' },
+        },
       ];
     }
     if (rest === '/zuordnen') return [200, {}];
@@ -162,6 +173,10 @@ class Attrappe {
 
 const ordner = mkdtempSync(join(tmpdir(), 'pruefstand-lauf-'));
 const satz = miniSatz(join(ordner, 'satz'));
+// Derselbe Mini-Satz als „Demo-Satz“: Ordner demodaten in einem Klon von dms-grundlagen (nur Git-Kennung, kein Netz).
+const demo = miniSatz(join(ordner, 'grundlagen', 'demodaten'));
+execFileSync('git', ['init', '-q', join(ordner, 'grundlagen')]);
+execFileSync('git', ['-C', join(ordner, 'grundlagen'), 'remote', 'add', 'origin', 'https://github.com/motom001/dms-grundlagen.git']);
 let a: Attrappe;
 let server: ReturnType<typeof createServer>;
 let url = '';
@@ -209,6 +224,10 @@ describe('Prüfstand: Lauf gegen Ablago (#1679)', () => {
     assert.equal(e2.feldInfo?.['re_wasser.rechnungsnummer']?.art, 'nummer');
     assert.equal(e3.erwartet.mappeDa, true);
     assert.deepEqual(e3.ziele, ['vertrag_strom']);
+    // Wie im Alltag (#1933): auf die Vorberechnung warten und lesen, nie „Erkennung neu starten“.
+    assert.equal(a.anfragen.filter((x) => x.pfad.endsWith('/erkennung') && x.m === 'POST').length, 0);
+    assert.equal(e3.vorberechnung, 'fertig');
+    assert.equal(e3.kiStufe, 'gespart');
     assert.deepEqual(e3.typen?.[0].typ, 'vertraege:vertrag');
     // Vertrag mit Verweis auf die Organisation, Post im Register der Post, je Dokument zugeordnet.
     const vertrag = [...a.mappen.values()].find((m) => m.werte.vertragsnummer === 'ST-100')!;
@@ -233,9 +252,12 @@ describe('Prüfstand: Lauf gegen Ablago (#1679)', () => {
     Object.assign(process.env, env);
     const ab = a.anfragen.length;
     try {
+      // Nur der Demo-Satz geht an einen KI-Dienst (#1698): ein anderer Ordner wird abgelehnt, bevor Ablago etwas sieht.
+      await assert.rejects(cli.lauf({ ...basis(), ki: true, name: 'ki-assistent', aus }), /nur der Demo-Satz/);
+      assert.equal(a.anfragen.length, ab);
       // Die nachgebaute Ablago ist aus dem ersten Test schon eingerichtet: ohne --ki-bestehend lehnt der Prüfstand ab.
-      await assert.rejects(cli.lauf({ ...basis(), ki: true, name: 'messen-claude', aus }), /--ki-bestehend/);
-      await cli.lauf({ ...basis(), ki: true, 'ki-bestehend': true, name: 'messen-claude', aus });
+      await assert.rejects(cli.lauf({ ...basis(), satz: demo, ki: true, name: 'ki-assistent', aus }), /--ki-bestehend/);
+      await cli.lauf({ ...basis(), satz: demo, ki: true, 'ki-bestehend': true, name: 'ki-assistent', aus });
     } finally {
       for (const k of Object.keys(env)) if (!(k in vorher)) delete process.env[k];
     }
@@ -258,6 +280,10 @@ describe('Prüfstand: Lauf gegen Ablago (#1679)', () => {
     };
     assert.equal(r.ablago.ki.modell, 'claude-haiku-5-5');
     assert.deepEqual([r.lauf.ki.verbrauch.aufrufe, r.lauf.ki.verbrauch.kostenUsd], [6, 0.004]);
+    // Der Dienst nur als Hostname, Zeit je Dokument gemessen.
+    assert.equal((r.ablago.ki as { dienst?: string }).dienst, 'api.anthropic.com');
+    const e = (r.lauf as unknown as { ergebnisse: Array<{ ms: number; msErkennung: number }> }).ergebnisse;
+    assert.ok(e.every((x) => x.ms >= x.msErkennung && x.msErkennung >= 0));
   });
 
   it('Ungleichgewicht: füllt den Typ auf und misst nur seltene Stücke und andere Typen', async () => {

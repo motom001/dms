@@ -63,6 +63,7 @@ export const EXPORT_TABELLEN: Record<string, string> = {
   notfallcode: t('meldungen.vollexport.nicht-enthalten-notfallcode-vom'),
   auskunft_links: t('meldungen.vollexport.nicht-enthalten-abruf-links'),
   sitzungen: t('meldungen.vollexport.nicht-enthalten-anmeldungen'),
+  profilbilder: t('meldungen.vollexport.nicht-enthalten-profilbilder'),
   kurzzustand: t('meldungen.vollexport.nicht-enthalten-zustand-zwischen'),
   erkennungen: t('meldungen.vollexport.nicht-enthalten-ergebnis-der'),
   absender_ziele: t('meldungen.vollexport.nicht-enthalten-absender-ziele'),

@@ -25,6 +25,7 @@ import {
   TypenListe,
   VorschauKnoepfe,
 } from './paket-vorschau/teile';
+import { UpdateSchritte } from './paket-vorschau/update-schritte';
 import { useVorschau, type VorschauAntwort } from './paket-vorschau/zustand';
 
 /** Teile der Vorschau stehen seit #1279 unter paket-vorschau/; diese Datei bleibt die Tür. */
@@ -59,13 +60,42 @@ export function MeldungBox({ m }: { m?: Meldung }) {
   ) : null;
 }
 
+type VorschauEigenschaften = Parameters<typeof VorschauListe>[0];
+
+/** Ein Update mit eigenen Knöpfen läuft in Schritten wie das Installieren (#1817); „Alle aktualisieren“ bleibt eine Liste. */
+export function VorschauBlock(x: VorschauEigenschaften) {
+  return x.v.update && x.los ? <UpdateBlock {...x} los={x.los} /> : <VorschauListe {...x} />;
+}
+
+/** Update in Schritten (#1817): derselbe Zustand wie die Liste, andere Darstellung. */
+function UpdateBlock({
+  v,
+  warnung,
+  los,
+  abbrechen,
+  titel,
+  abbrechenText = t('werkbank.pakete.abbrechen'),
+  herkunftBestaetigt = false,
+}: VorschauEigenschaften & { los: NonNullable<VorschauEigenschaften['los']> }) {
+  const z = useVorschau({ v, warnung, herkunftBestaetigt, ohne: [] });
+  return (
+    <section className="blatt" aria-label={t('werkbank.pakete.vorschau')}>
+      <h2 className="h3">
+        {titel ?? t('werkbank.pakete.update-auf', { version: v.paket.version })}
+        <Herausgeber wer={v.paket.herausgeber} geprueft={v.paket.herausgeberGeprueft} />
+      </h2>
+      <UpdateSchritte v={v} z={z} los={los} abbrechen={abbrechen} abbrechenText={abbrechenText} />
+    </section>
+  );
+}
+
 /**
  * Vorschau mit Namen, Abhängigkeiten und Beispielen. Bei Paketen außerhalb des offiziellen
  * Katalogs (#189) eine deutliche Warnung, die man ausdrücklich bestätigen muss.
  * Auch im Einrichtungsassistenten und für Sammeldateien (#460, #461): je Paket ein Block, eigene Überschrift
  * und „Auslassen“ statt „Abbrechen“.
  */
-export function VorschauBlock({
+function VorschauListe({
   v,
   warnung,
   los,

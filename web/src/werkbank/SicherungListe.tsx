@@ -5,6 +5,7 @@ import { betriebApi, type SicherungEintrag, type SicherungsPlan, type SicherungS
 import { t, tn } from '../sprache';
 import { useHandbuch } from '../Hilfe';
 import { gebietsschema } from '../../../shared/src/sprache';
+import { huellenDateiname } from '../../../shared/src/sicherungshuelle';
 import { heikelLaden } from '../verwaltungsmodus';
 import { bytes, externStatus, zeit, zielName } from './sicherungFormat';
 import { Ausgeblendete, ausListeNehmen, EntfernteZeile, EntferntKopf, mitEntfernten, useHolen } from './SicherungEntfernt';
@@ -92,28 +93,32 @@ function OrtZelle({ e, s }: { e: SicherungEintrag; s: SicherungStand }) {
 
 /**
  * Nach „Herunterladen“ (#975): der Hinweis auf das Notfallblatt, Größe und Prüfsumme zum späteren Prüfen der Kopie. Die
- * Datei genügt zum Einspielen (#1611) – getrennt aufbewahren muss man nur den Schlüssel.
+ * Datei genügt zum Einspielen (#1611) – getrennt aufbewahren muss man nur den Schlüssel. Mit Metadaten kommt sie seit
+ * #1721 als selbsterklärende ZIP (Name mit „Wozu?“ und Version, wie der Server ihn vergibt).
  */
 function Heruntergeladen({ e, schliessen }: { e: SicherungEintrag; schliessen(): void }) {
   const handbuch = useHandbuch();
   const sha = e.meta?.sha256 ?? e.schlank?.sha256 ?? null;
   const beginn = beginnVon(e);
+  const zip = !!e.meta?.sha256;
   return (
     <div className="hinweis info" role="status">
       <p>
         <strong>{t('werkbank.sicherung.laden.notfallblatt')}</strong>{' '}
-        {t('werkbank.sicherung.laden.text', { zeit: beginn ? zeit(beginn) : e.name })}
+        {zip
+          ? t('werkbank.sicherung.laden.text-zip', { zeit: beginn ? zeit(beginn) : e.name })
+          : t('werkbank.sicherung.laden.text', { zeit: beginn ? zeit(beginn) : e.name })}
       </p>
       <dl className="eigenschaften">
         <dt>{t('werkbank.sicherung.laden.datei')}</dt>
-        <dd className="mono">{`${e.name}.dms-sicherung`}</dd>
-        <dt>{t('werkbank.sicherung.groesse')}</dt>
+        <dd className="mono">{zip ? huellenDateiname(e.name, e.meta) : `${e.name}.dms-sicherung`}</dd>
+        <dt>{zip ? t('werkbank.sicherung.laden.groesse-zip') : t('werkbank.sicherung.groesse')}</dt>
         <dd>{t('werkbank.sicherung.laden.bytes', { bytes: bytes(e.bytes), genau: e.bytes.toLocaleString(gebietsschema()) })}</dd>
-        <dt>{t('werkbank.sicherung.laden.sha256')}</dt>
+        <dt>{zip ? t('werkbank.sicherung.laden.sha256-zip') : t('werkbank.sicherung.laden.sha256')}</dt>
         <dd className="mono umbruch">{sha ?? t('werkbank.sicherung.metadaten-fehlen')}</dd>
       </dl>
       {/* #1611: Ein Download ist eine Datei – getrennt aufbewahren nur den Schlüssel. */}
-      <p>{t('werkbank.sicherung.laden.eine-datei')}</p>
+      <p>{zip ? t('werkbank.sicherung.laden.eine-datei-zip') : t('werkbank.sicherung.laden.eine-datei')}</p>
       <div className="knoepfe">
         <a href={`${handbuch('admin', 'sicherung/')}#kopie-prufen`} target="_blank" rel="noreferrer" className="verweis">
           {t('werkbank.sicherung.laden.handbuch')}

@@ -28,6 +28,7 @@ const BEREICHE = [
   'rundgaenge',
   'tipps',
   'benutzer',
+  'benutzerprofile',
   'verschluesselung',
   'aufbewahrung',
   'stempel',

@@ -65,6 +65,20 @@ function starteDateienPruefplan(b: Pick<Bisher, 'dienst' | 'wartung' | 'wiederhe
 }
 
 /**
+ * Zum Nachsehen (#1854): nachts (Stunde 3, Ortszeit) Einträge entfernen, deren Mappe oder Post es weder in der Ablage
+ * noch im Papierkorb gibt. Der Takt ist stündlich, also läuft es einmal in dieser Stunde. Nur im Leiter.
+ */
+function starteNachsehenAufraeumen(b: Pick<Bisher, 'dienst' | 'wartung' | 'wiederherstellung' | 'nurEiner' | 'log'>) {
+  const { dienst, wartung, wiederherstellung, nurEiner, log } = b;
+  wiederkehrend('nachsehen-aufraeumen', 60 * 60_000, () => {
+    if (wartung.aktiv || wiederherstellung.laeuft() || !ortszeit(new Date()).uhr.startsWith('03:')) return;
+    void nurEiner('nachsehen-aufraeumen', () => dienst.nachsehen.raeumeVerwaisteAuf()).catch((e) =>
+      log.warn('Zum Nachsehen: verwaiste Einträge nicht aufgeräumt', { fehler: (e as Error).message }),
+    );
+  });
+}
+
+/**
  * Debug-Modus (#1528): in jedem Prozess mit der Datenbank abgleichen – gleich und dann jede Minute. Bis hierher galt
  * die Stufe aus ABLAGO_LOG_LEVEL, damit Fehler beim Start vollständig im Protokoll stehen.
  */
@@ -180,6 +194,7 @@ export async function starteHintergrund(bisher: Bisher) {
         async () => (await dienst.dokumentArchiv.schriftNachlauf()) ?? (await dienst.dokumentArchiv.breitenNachlauf()),
       ).catch((e) => log.warn('PDFs mit nicht eingebetteten Schriften nicht neu erzeugt', { fehler: (e as Error).message }));
     });
+    starteNachsehenAufraeumen({ dienst, wartung, wiederherstellung, nurEiner, log });
     // Abgelaufenes aus dem Kurzzustand (#744) wegräumen – Fehlversuche, Tickets, Merker.
     wiederkehrend(
       'kurzzustand',

@@ -54,6 +54,18 @@ export interface Vorbelegung {
   nach: string;
 }
 
+/**
+ * Abgleich „steht im Dokument“ (#1717, dokumentabgleich.ts) an einem Auswahlfeld: Kommen Werte der Mappe, auf die das
+ * Verweisfeld `verweis` zeigt, im Text des Dokuments vor? Gesucht werden die Felder `felder` des Ziels (etwa
+ * Typgenehmigung, HSN/TSN des Fahrzeugs bei einer ABE). `werte`: die Optionen dieses Felds für gefunden, nicht gefunden
+ * und nicht geprüft; fehlt = die ersten drei Optionen. Nur „gefunden“ ist eine sichere Aussage.
+ */
+export interface Dokumentabgleich {
+  verweis: string;
+  felder: string[];
+  werte?: [string, string, string];
+}
+
 /* ---------- Aus Dokument füllen – am Feld und am Mappentyp (erkennung/arten.ts) ---------- */
 
 export const ERKENNUNGSARTEN = {
@@ -64,6 +76,8 @@ export const ERKENNUNGSARTEN = {
   nummer: t('gemeinsam.erkennung.nummer-kunden-vertrags'),
   iban: 'IBAN',
   ustid: t('gemeinsam.erkennung.umsatzsteuer-id'),
+  // Pflichtangaben (#1905): USt-IdNr., Steuernummer und Steuerhinweise einer Rechnung in einem Wert (erkennung/steuerangaben.ts).
+  steuerangabe: t('gemeinsam.erkennung.steuerangabe'),
   email: t('gemeinsam.erkennung.e-mail-adresse'),
   internet: t('gemeinsam.erkennung.internetseite-oder-domain'),
   telefon: 'Telefon',
@@ -114,6 +128,12 @@ export interface FeldErkennung {
    */
   ueberschrift?: true;
   /**
+   * Wo die Angabe auf dem Papier steht (#1716, shared/src/erkennung/fundort.ts): `kopf` Seite 1 oben, `ende` letzte
+   * Seite unten, `erste` Seite 1, `ueberall` ohne Vorzug. Eine Rangfolge zwischen sonst gleich guten Treffern, kein
+   * Filter. Fehlt = je Art: Datum und Nummer `kopf`, Betrag `ende`, Auswahl `erste`.
+   */
+  fundort?: 'kopf' | 'ende' | 'erste' | 'ueberall';
+  /**
    * Nur bei Verweisen (#1903): Bleibt das Feld sonst leer, schlägt Ablago die Mappe des Zieltyps vor, an der das Ja/Nein-Feld
    * `feld` gesetzt ist (etwa „Standard für Überweisungen“ am Konto) – unsicher. Gilt eine solche Mappe für den Empfänger des
    * Briefs (Person des Haushalts im Anschriftfeld), deren; sonst die des Haushalts (`standardWahl`, erkennung/standard.ts).
@@ -121,6 +141,14 @@ export interface FeldErkennung {
    * Wert hat oder bekommt (etwa „Bezahlt per“ = Überweisung).
    */
   standard?: { feld: string; wenn?: { feld: string; wert: string } };
+  /**
+   * Amtliche Feldkennung (#1717, erkennung/kennung.ts), etwa „B“, „2.1“ oder „P.2/P.4“ auf der Zulassungsbescheinigung:
+   * Der Wert steht rechts neben oder unter ihr. Mehrere = Alternativen (ältere und neuere Nummerierung beim CoC). Gilt
+   * nur, wenn der Mappentyp feststeht – kurze Kennungen wie „K“ sind nur im Zusammenhang eindeutig.
+   */
+  kennung?: string[];
+  /** Nur mit `kennung` (#1717): Teil eines zusammengesetzten Werts, ab 1 („85/6000“: 1 = kW; „KCA00012 4“: 1 ohne Prüfziffer). */
+  teil?: number;
 }
 
 /**

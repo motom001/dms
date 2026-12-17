@@ -87,6 +87,7 @@ export interface Ergebnis {
   erwartet: { typ: string | null; typId: string | null; mappe: string; mappeDa?: boolean; absenderMappe?: string | null };
   typen?: Array<{ typ: string; sicherheit: number; belege: Beleg[] }>;
   vorschlag?: string | null;
+  schwelle?: number | null;
   absender?: string[];
   ziele?: string[];
   felder?: Record<string, string>;
@@ -95,6 +96,9 @@ export interface Ergebnis {
   text?: { zeichen: number };
   fuellTyp?: string;
   fehler?: string[];
+  /** Stand der Vorberechnung und ob sie den KI-Dienst gefragt hat (#1933). */
+  vorberechnung?: string | null;
+  kiStufe?: 'gefragt' | 'gespart';
   /** Erstes Dokument dieses Absenders im Lauf. */
   absenderErstes?: boolean;
   /** Je Weg, wie er geantwortet hat (ok, leer, fehler …). */

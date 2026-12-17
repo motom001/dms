@@ -189,6 +189,7 @@ function installierenRouten(k: RoutenKontext): Route[] {
           void nachweis('betrieb.paket', {
             aktion: 'einrichtung',
             auswahl: e.einrichtung,
+            rechte: e.rechteMitGrenze ? 'grenze' : 'einzeln',
             pakete: erg.installiert.map((p) => `${p.id}@${p.version}`).join(', ') || '–',
             nicht: [...erg.fehlgeschlagen, ...erg.nichtInstalliert].map((p) => p.id).join(', ') || '–',
             von: wer(a).email,

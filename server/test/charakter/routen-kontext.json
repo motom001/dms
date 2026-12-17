@@ -551,7 +551,7 @@
       },
       {
         "kennung": "rolle",
-        "felder": ["name"],
+        "felder": ["name", "mehrere_aendern"],
         "register": ["allgemein", "benutzer"]
       },
       {

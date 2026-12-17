@@ -120,6 +120,10 @@ Siehe auch: [Mappe](#mappe), [Feld](#feld), [Systemmappentyp](#systemmappentyp).
 <a id="mein-konto"></a>**Mein Konto** · ✓ Alltagswort · alle  
 Die persönlichen Einstellungen des angemeldeten Benutzers – ein Klick oben rechts auf den eigenen Namen, dann „Mein Konto“. Wege beschreiben wir so, wie man klickt, z. B. „Mein Konto → Sicherheit → Passkeys“.
 
+<a id="meine-gerate"></a>**Meine Geräte** · ✓ Alltagswort · alle  
+Bereich in Mein Konto mit den Programmen und Geräten, die eine Person mit ihrem Ablago verbunden hat, etwa Thunderbird. Je Gerät stehen zuletzt benutzt und Heimnetz oder von außen; „Trennen“ wirkt sofort. Was ein Gerät darf, legt Ablago fest. Wo man im Browser angemeldet ist, steht unter Sicherheit → Angemeldete Geräte.  
+Siehe auch: [API](#api), [Post einliefern](#post-einliefern).
+
 <a id="niederlassung"></a>**Niederlassung** · ✓ Alltagswort · alle  
 Filiale, Zweigstelle, Praxis oder Außenstelle einer Organisation – mit eigener Anschrift und eigenem Telefon. Mappentyp aus dem Paket Basis; gehört zu genau einer Organisation.  
 Siehe auch: [Organisation](#organisation), [Person](#person).
@@ -238,6 +242,10 @@ Siehe auch: [Dokument](#dokument), [Version](#version).
 Etwas, das ein Mensch an einer Mappe tun soll. Arten sind Passt nicht, Erwähnung, Zugewiesen (von Hand vergeben), Post für dich, Frist, Erinnerung, Vertretung und Auskunft.  
 Siehe auch: [Zu erledigen](#zu-erledigen), [Frist](#frist), [Erinnerung](#erinnerung), [Auftrag](#auftrag).
 
+<a id="beleg"></a>**Beleg** · ✓ Alltagswort · alle  
+Eine Mappe, die unter „Belege“ einer anderen Mappe steht, weil sie auf diese verweist – etwa Lohnsteuerbescheinigung, Spendenquittung oder Rechnung am Steuerjahr (Paket Finanzen). „Für die Steuer herunterladen“ (Mappe ▾) gibt alle Belege eines Steuerjahrs als ZIP-Datei – je Art ein Ordner, Archivfassung, wenn es eine gibt, dazu eine Übersicht als CSV und PDF mit Datum, Aussteller, Art und Betrag. Braucht das Exportrecht. Andere sagen dazu: Steuerunterlagen, Unterlagen für den Steuerberater, Nachweise.  
+Siehe auch: [Verknüpfungen](#verknupfungen), [Export](#export), [Archivfassung](#archivfassung).
+
 <a id="brief-aus-vorlage"></a>**Brief aus Vorlage** · ✓ Alltagswort · alle  
 Aus einer Vorlage und den Angaben einer Mappe entsteht ein Brief als PDF (Mappe ▾ → Brief aus Vorlage …) – mit Briefkopf, Anschrift, Datum und Betreff, etwa eine Kündigung zum Vertrag. Eingesetzt wird nur, was die Person sehen darf, nie Passwörter; fehlt etwas, steht eine sichtbare Lücke wie [Vertragsnummer] im Brief. Ablegen als Dokument oder herunterladen.  
 Siehe auch: [Vorlage](#vorlage), [Eigene Organisation](#eigene-organisation).
@@ -259,6 +267,10 @@ Die Nennung einer Mappe mit @ in formatiertem Text oder einer Notiz – ein Benu
 <a id="export"></a>**Export** · ~ mit Erklärung · alle  
 Ausgewählte Mappen einer Ansicht als Excel, CSV, ZIP oder PDF herunterladen.  
 Siehe auch: [Vollexport](#vollexport), [Meine Daten exportieren](#meine-daten-exportieren), [Sicherung](#sicherung).
+
+<a id="felder-andern"></a>**Felder ändern** · ✓ Alltagswort · alle  
+Ein Feld in vielen ausgewählten Mappen in einem Schritt füllen, überschreiben oder leeren. Jede Mappe wird geändert wie von Hand, mit Rechten, Historie und Automatisierungen; der Lauf geht im Hintergrund weiter. Dürfen nur die Gesamte Verwaltung und Rollen mit dem Recht „Mehrere Mappen auf einmal ändern“.  
+Siehe auch: [Verwaltungsrecht](#verwaltungsrecht), [Rolle](#rolle).
 
 <a id="formatierter-text"></a>**Formatierter Text** · ~ mit Erklärung · alle  
 Text mit Überschriften, Listen und Hervorhebungen (Markdown) – als Feldart und in Notizen.
@@ -653,6 +665,10 @@ Der Befehl „dms“ im Container für Notfall und Betrieb.
 <a id="lasttest-daten"></a>**Lasttest-Daten** · ✓ Alltagswort · Verwaltung  
 Viele erzeugte Mappen mit zufälligen Werten für Lasttests und Messungen, nur in der Stufe „Alles“. Wer sehen will, wie eine gefüllte Ablage aussieht, nimmt die Beispiel-Ablage.
 
+<a id="liesmich"></a>**LIESMICH** · ✓ Alltagswort · Verwaltung  
+Die Textdatei in der ZIP, die Ablago beim Herunterladen einer Sicherung liefert (LIESMICH.txt). Sie nennt für Menschen Datum, Anlass, Version, Umfang, den Fingerabdruck des Schlüssels, den Platz zum Wiederherstellen und die Prüfsumme – und wie es weitergeht. Ohne persönliche Angaben, denn die ZIP ist nicht verschlüsselt.  
+Siehe auch: [Sicherung](#sicherung), [Fingerabdruck](#fingerabdruck), [Notfallblatt](#notfallblatt).
+
 <a id="meine-daten-exportieren"></a>**Meine Daten exportieren** · ✓ Alltagswort · alle  
 Ein Benutzer lädt unter Mein Konto seine eigenen Daten herunter.
 
@@ -662,6 +678,10 @@ Ein PDF mit dem Schlüssel und einer Anleitung zur Wiederherstellung.
 <a id="notfallkontakt"></a>**Notfallkontakt** · ✓ Alltagswort · Verwaltung  
 Eine Vertrauensperson, die im Ernstfall gefragt ist. Sie steht auf dem Notfallblatt und bekommt eine kurze Info-Mail, aber keinen Zugang.  
 Siehe auch: [Notfallblatt](#notfallblatt).
+
+<a id="post-einliefern"></a>**Post einliefern** · ~ mit Erklärung · alle  
+Stufe eines Schlüssels, die ein Mailprogramm beim Verbinden bekommt. Es darf damit nur E-Mails in die Neue Post legen und deren Stand lesen, sonst nichts – keine Mappen, keine Suche, kein Laufwerk.  
+Siehe auch: [Meine Geräte](#meine-gerate), [API](#api).
 
 <a id="probe-wiederherstellung"></a>**Probe-Wiederherstellung** · ~ mit Erklärung · Verwaltung  
 Prüft eine Sicherung, ohne die echten Daten anzutasten.
@@ -813,6 +833,7 @@ Wer Oberfläche, Handbuch, Hilfetexte oder Release-Notizen schreibt, verwendet d
 | Beim Auswählen übernehmen | Vorbelegen (in der Oberfläche), Erben | `Feld.vorbelegen` |
 | Beispiel-Ablage | Demo-Daten | `beispielablage` |
 | Beispiel-Mappe | Lasttest-Mappe | `inhalt/beispiele, beispielMappen` |
+| Beleg | – | `dms:belege-zip, uebersicht.csv` |
 | Benutzer | User, Account | `Benutzer` |
 | Berechnetes Feld | Formelfeld, berechnete Spalte, automatisches Feld | `Feld.berechnetVon, berechnet (Paket)` |
 | Berechtigungen | Permissions | `Rechte` |
@@ -855,6 +876,7 @@ Wer Oberfläche, Handbuch, Hilfetexte oder Release-Notizen schreibt, verwendet d
 | Mappentyp | Typ (allein), Vorlage, Klasse | `Mappentyp` |
 | Mein Konto | Profil | – |
 | Meine Daten exportieren | Persönlicher Export | – |
+| Meine Geräte | Clients, Integrationen (in der Oberfläche) | `geraete` |
 | Niederlassung | Standort (verwechselbar mit Ablageort), Filiale (als Mappentyp – ist eine der Arten) | `basis:niederlassung` |
 | Notiz | – | `Notiz` |
 | Nummernkreis | – | `Nummernkreis` |
@@ -869,6 +891,7 @@ Wer Oberfläche, Handbuch, Hilfetexte oder Release-Notizen schreibt, verwendet d
 | Plakette | – | `plaketten` |
 | Platzhalter | – | `Platzhalter (Baustein), platzhalterFuer, {feld}` |
 | Post | Posteingang, Inbox | – |
+| Post einliefern | – | `einliefern` |
 | Probelauf | Trockenlauf, trocken, Testen (am Paket) | `trocken` |
 | Prozent | – | `prozent, shared/src/feldarten.ts` |
 | Regel | – | `Regel` |

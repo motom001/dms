@@ -341,5 +341,9 @@
   "sicherung.erledigt": "erledigt",
   "sicherung.prueft": "Prüft …",
   "vollexport.veraendert": "verändert {x}",
-  "vollexport.prueft": "Prüft …"
+  "vollexport.prueft": "Prüft …",
+  "sicherung.laden.text-zip": "Die Sicherung vom {zeit} lädt dein Browser jetzt als ZIP herunter: darin die Sicherung (verschlüsselt, unverändert), LIESMICH.txt mit allem, was man später wissen muss, und angaben.json – ohne persönliche Angaben. Fortschritt und Abbrechen findest du bei den Downloads des Browsers.",
+  "sicherung.laden.eine-datei-zip": "Die ZIP enthält alles, was zum Einspielen nötig ist – auch auf einem neuen Gerät: Im Einrichtungsassistenten nimmt Ablago sie so, wie sie ist, und prüft vorher die Prüfsumme. Getrennt aufbewahren musst du nur den Schlüssel: Er steht auf dem Notfallblatt und gehört nie neben die Sicherung.",
+  "sicherung.laden.groesse-zip": "Größe der Sicherung",
+  "sicherung.laden.sha256-zip": "Prüfsumme der Sicherung (SHA-256)"
 }

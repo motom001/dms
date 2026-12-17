@@ -91,7 +91,7 @@ describe('Werkbank-Ansicht: Regeln', () => {
     assert.equal(BEREICHE.filter((x) => inVorlage('alles', x.pfad)).length, BEREICHE.length);
     // Anzahl der Einträge in der Leiste samt Übersicht – so im Handbuch und im Rauchtest. Seit #1570 ohne „Suche und
     // Volltext“ (steht unter Pakete → Von Ablago mitgeliefert).
-    assert.deepEqual(STUFEN.map(anzahlInVorlage), [11, 29, 34, 36, 38]);
+    assert.deepEqual(STUFEN.map(anzahlInVorlage), [11, 30, 35, 37, 39]);
     assert.deepEqual(BEREICHE.find((x) => x.pfad === 'stempel')?.in, ['haushalt', 'selbstaendig', 'organisation']);
   });
 
@@ -370,7 +370,7 @@ describe('Werkbank: mittlere Spalte für Sammlungen zum Anlegen und Bearbeiten (
       'pakete',
       'beispielablage',
     ]);
-    assert.deepEqual(je('benutzer'), ['benutzer', 'verschluesselung', 'aufbewahrung', 'stempel']);
+    assert.deepEqual(je('benutzer'), ['benutzer', 'benutzerprofile', 'verschluesselung', 'aufbewahrung', 'stempel']);
     assert.deepEqual(je('datenschutz'), ['auskuenfte', 'loeschkonzept', 'loeschprotokoll']);
     assert.deepEqual(je('post'), ['postfaecher', 'eingangsordner', 'webdav', 'texterkennung', 'woerter']);
     assert.deepEqual(je('sichern'), ['sicherung', 'vollexport', 'papierkorb']);
@@ -412,6 +412,7 @@ describe('Werkbank: mittlere Spalte für Sammlungen zum Anlegen und Bearbeiten (
         'automatisierungen',
         'beispielablage',
         'benutzer',
+        'benutzerprofile',
         'betrieb',
         'eingangsordner',
         'fehlermeldungen',

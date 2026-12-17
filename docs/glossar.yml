@@ -673,6 +673,12 @@ begriffe:
     einsteiger: alltag
     begegnet: alle
     verwandt: [Verwaltungsmodus, Werkbank]
+  - begriff: Felder ändern
+    bereich: ablage
+    beschreibung: Ein Feld in vielen ausgewählten Mappen in einem Schritt füllen, überschreiben oder leeren. Jede Mappe wird geändert wie von Hand, mit Rechten, Historie und Automatisierungen; der Lauf geht im Hintergrund weiter. Dürfen nur die Gesamte Verwaltung und Rollen mit dem Recht „Mehrere Mappen auf einmal ändern“.
+    einsteiger: alltag
+    begegnet: alle
+    verwandt: [Verwaltungsrecht, Rolle]
   - begriff: Verwaltungsmodus
     bereich: werkbank
     beschreibung: Bewusst eingeschalteter Modus zum Verwalten, über „Ablago verwalten“ im Menü unter dem eigenen Namen. Man sieht alle Mappen, und was man öffnet, das man sonst nicht sehen dürfte, steht in deren Historie. Endet spätestens um Mitternacht.
@@ -887,6 +893,14 @@ begriffe:
     nicht_verwenden: [Serienbrief, Seriendruck, Textbaustein]
     verwandt: [Vorlage, Eigene Organisation]
     code: textsatz, Text setzen
+  - begriff: Beleg
+    bereich: ablage
+    beschreibung: Eine Mappe, die unter „Belege“ einer anderen Mappe steht, weil sie auf diese verweist – etwa Lohnsteuerbescheinigung, Spendenquittung oder Rechnung am Steuerjahr (Paket Finanzen). „Für die Steuer herunterladen“ (Mappe ▾) gibt alle Belege eines Steuerjahrs als ZIP-Datei – je Art ein Ordner, Archivfassung, wenn es eine gibt, dazu eine Übersicht als CSV und PDF mit Datum, Aussteller, Art und Betrag. Braucht das Exportrecht.
+    einsteiger: alltag
+    begegnet: alle
+    andere_sagen: [Steuerunterlagen, Unterlagen für den Steuerberater, Nachweise]
+    verwandt: [Verknüpfungen, Export, Archivfassung]
+    code: dms:belege-zip, uebersicht.csv
   - begriff: Herausgeber
     bereich: werkbank
     beschreibung: Wer ein Paket herausgibt, als umgedrehte Domain, z. B. app.ablago für die offiziellen Pakete. Steht neben dem Namen, z. B. „Verträge · app.ablago“. Ablago ersetzt ein installiertes Paket nie durch eines mit derselben Id von einem anderen Herausgeber.
@@ -1200,6 +1214,12 @@ begriffe:
     begegnet: admin
     nicht_verwenden: [Backup (in der Oberfläche)]
     verwandt: [Wiederherstellen, Probe-Wiederherstellung, Vollexport]
+  - begriff: LIESMICH
+    bereich: betrieb
+    beschreibung: Die Textdatei in der ZIP, die Ablago beim Herunterladen einer Sicherung liefert (LIESMICH.txt). Sie nennt für Menschen Datum, Anlass, Version, Umfang, den Fingerabdruck des Schlüssels, den Platz zum Wiederherstellen und die Prüfsumme – und wie es weitergeht. Ohne persönliche Angaben, denn die ZIP ist nicht verschlüsselt.
+    einsteiger: alltag
+    begegnet: admin
+    verwandt: [Sicherung, Fingerabdruck, Notfallblatt]
   - begriff: Probe-Wiederherstellung
     bereich: betrieb
     beschreibung: Prüft eine Sicherung, ohne die echten Daten anzutasten.
@@ -1295,6 +1315,21 @@ begriffe:
     beschreibung: Die Schnittstelle, über die Programme mit Ablago arbeiten. Zugang mit einem persönlichen API-Schlüssel.
     einsteiger: fachwort
     begegnet: fortgeschritten
+  - begriff: Meine Geräte
+    bereich: grundbegriffe
+    beschreibung: Bereich in Mein Konto mit den Programmen und Geräten, die eine Person mit ihrem Ablago verbunden hat, etwa Thunderbird. Je Gerät stehen zuletzt benutzt und Heimnetz oder von außen; „Trennen“ wirkt sofort. Was ein Gerät darf, legt Ablago fest. Wo man im Browser angemeldet ist, steht unter Sicherheit → Angemeldete Geräte.
+    einsteiger: alltag
+    begegnet: alle
+    nicht_verwenden: [Clients, Integrationen (in der Oberfläche)]
+    verwandt: [API, Post einliefern]
+    code: geraete
+  - begriff: Post einliefern
+    bereich: betrieb
+    beschreibung: Stufe eines Schlüssels, die ein Mailprogramm beim Verbinden bekommt. Es darf damit nur E-Mails in die Neue Post legen und deren Stand lesen, sonst nichts – keine Mappen, keine Suche, kein Laufwerk.
+    einsteiger: erklaeren
+    begegnet: alle
+    verwandt: [Meine Geräte, API]
+    code: einliefern
   - begriff: Version von Ablago
     bereich: betrieb
     beschreibung: Der Stand des Programms, z. B. 0.73. Ein Update bringt eine neue Version von Ablago; an Dokumenten und ihren Versionen ändert das nichts. Was neu ist, steht unter „Neu in dieser Version“.

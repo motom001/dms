@@ -1,7 +1,7 @@
 # Raspberry Pi – step by step {#raspberry-pi-schritt-fur-schritt}
 
 !!! info "Tested: template and arm64 image automatically, device not yet"
-    GitHub's machines test the arm64 image with every change on a real ARM machine; the template is started there as a trial (amd64). There is no report from a Raspberry Pi yet; we are looking for a Raspberry Pi 5 for the project ([#589](https://github.com/motom001/dms/issues/589)). What that means is described under [Tested platforms](plattformen.md).
+    GitHub's machines test the arm64 image with every change on a real ARM machine; the template is started there as a trial (amd64). There is no report from a Raspberry Pi yet; we are looking for a Raspberry Pi 5 for the project ([#589](https://github.com/motom001/dms/discussions/2092)). What that means is described under [Tested platforms](plattformen.md).
 
 With this guide you get Ablago running on a **Raspberry Pi 4 or 5** – from unpacking to the first sign-in. You don't need any IT knowledge. You type or copy a few commands, and each one is explained. Allow **about an hour**, most of it waiting.
 
@@ -433,7 +433,7 @@ Here you measure how long the **Text recognition** package needs per page on the
 
 ### Report back {#zuruckmelden}
 
-Open the form **[Load test result](https://github.com/motom001/dms/issues/new?template=messergebnis-lasttest.yml)** on GitHub (you need a free GitHub account for it):
+Open the form **[Load test result](https://github.com/motom001/dms/discussions/new?category=messergebnisse-load-test-results)** on GitHub (you need a free GitHub account for it):
 
 - **Device/model:** e.g. `Raspberry Pi 5 (8 GB)`
 - **Image:** *dms-komplett* (the test installation)
@@ -447,7 +447,7 @@ Open the form **[Load test result](https://github.com/motom001/dms/issues/new?te
     duration 6 minutes → about 8 seconds per page. Package Text recognition, version per Workbench → Packages: …
     ```
 
-Instead of the form, a comment in [issue #576](https://github.com/motom001/dms/issues/576) also works. **The contribution is public:** the result block contains no names and addresses – don't add any yourself either (no IP addresses, no computer names, no screenshots with real paperwork).
+What others have measured is in the category [Load test results](https://github.com/motom001/dms/discussions/categories/messergebnisse-load-test-results). **The contribution is public:** the result block contains no names and addresses – don't add any yourself either (no IP addresses, no computer names, no screenshots with real paperwork).
 
 ### Clean up {#aufraumen}
 

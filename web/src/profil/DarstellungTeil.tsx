@@ -11,7 +11,7 @@ import { Hilfe } from '../Hilfe';
 import { t, tn } from '../sprache';
 import { Feld, FeldGruppe, Knopf, Schalter, Umschalter } from '../bausteine';
 import type { ProfilZustand } from './useProfil';
-import { TAB_NEUES, tabNeuesAn } from '../tabzeichen';
+import { browserMeldungAn, browserMeldungErlaubnis, setzeBrowserMeldung, TAB_NEUES, tabNeuesAn } from '../tabzeichen';
 
 /** Mein Konto → Darstellung (#1279 aus Profil.tsx gezogen, seit #1826 je Unterpunkt). */
 export function DesignBlatt() {
@@ -103,6 +103,9 @@ export function StartseiteBlatt() {
 /** Neues hervorheben (#1826): geänderte Mappen in Listen und Neues im Tab – beides Punkte, die auf Neues zeigen. */
 export function HervorhebenBlatt() {
   const d = useDaten();
+  const { ich } = useKonto();
+  const [meldung, setMeldung] = useState(() => browserMeldungAn(ich.id));
+  const erlaubnis = browserMeldungErlaubnis();
   return (
     <>
       {/* #725: Darstellung, keine Benachrichtigung – deshalb hier statt unter Benachrichtigungen. */}
@@ -124,6 +127,23 @@ export function HervorhebenBlatt() {
           setze={(an) => d.setzeEinstellung(TAB_NEUES, an ? null : false)}
           beschriftung={t('profil.profil.tab-neues')}
           hinweis={t('profil.profil.tab-neues-hinweis')}
+        />
+        {/* #922 Stufe 2: Benachrichtigung des Browsers – je Gerät, nur nach Zustimmung, ohne Inhalt. */}
+        <Schalter
+          an={meldung && tabNeuesAn(d.einstellungen)}
+          gesperrt={!tabNeuesAn(d.einstellungen) || erlaubnis === 'fehlt'}
+          setze={async (an) => {
+            await setzeBrowserMeldung(ich.id, an);
+            setMeldung(an);
+          }}
+          beschriftung={t('profil.profil.browser-meldung')}
+          hinweis={
+            erlaubnis === 'fehlt'
+              ? t('profil.profil.browser-meldung-fehlt')
+              : erlaubnis === 'denied'
+                ? t('profil.profil.browser-meldung-abgelehnt')
+                : t('profil.profil.browser-meldung-hinweis')
+          }
         />
       </div>
     </>

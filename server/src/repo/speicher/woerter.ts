@@ -2,7 +2,17 @@
 import { randomUUID } from 'node:crypto';
 import type { Mappe } from '../../../../shared/src/model';
 import { lesbar } from '../../../../shared/src/rechte';
-import { AEHNLICH_AB, aehnlichkeit, falte, koelnerPhonetik, LAUT_MIN, TIPPFEHLER_MIN } from '../../../../shared/src/suche';
+import {
+  AEHNLICH_AB,
+  aehnlichkeit,
+  falte,
+  grobStamm,
+  koelnerPhonetik,
+  LAUT_MIN,
+  STAMM_MIN,
+  TIPPFEHLER_MIN,
+  WORTFORM_LAENGER_MAX,
+} from '../../../../shared/src/suche';
 import { KonfigurationVeraltet, type RepoTeil } from '..';
 import { jetzt, kopie, standWeiter } from './hilfen';
 import type { SpeicherKontext } from './kontext';
@@ -18,13 +28,24 @@ export function speicherWoerter(sp: SpeicherKontext) {
       if (!ws.length) return r;
       const anzahl = alleWoerter();
       for (const w of ws) {
-        const a = [...anzahl.keys()]
-          .filter((x) => x !== w)
-          .map((x) => ({ x, s: aehnlichkeit(x, w) }))
-          .filter((y) => y.s >= AEHNLICH_AB)
-          .sort((p, q) => q.s - p.s || anzahl.get(q.x)! - anzahl.get(p.x)! || p.x.localeCompare(q.x))
-          .slice(0, max)
-          .map((y) => y.x);
+        // Wortformen zuerst (#1321): gleicher Stamm, nur wenig länger – „rechnungen“ ↔ „rechnung“.
+        const stamm = grobStamm(w);
+        const a =
+          stamm.length >= STAMM_MIN
+            ? [...anzahl.keys()]
+                .filter((x) => x !== w && x.startsWith(stamm) && x.length <= stamm.length + WORTFORM_LAENGER_MAX && grobStamm(x) === stamm)
+                .sort((p, q) => anzahl.get(q)! - anzahl.get(p)! || p.localeCompare(q))
+                .slice(0, max)
+            : [];
+        a.push(
+          ...[...anzahl.keys()]
+            .filter((x) => x !== w && !a.includes(x))
+            .map((x) => ({ x, s: aehnlichkeit(x, w) }))
+            .filter((y) => y.s >= AEHNLICH_AB)
+            .sort((p, q) => q.s - p.s || anzahl.get(q.x)! - anzahl.get(p.x)! || p.x.localeCompare(q.x))
+            .slice(0, max - a.length)
+            .map((y) => y.x),
+        );
         // Klingt ähnlich (#510): gleicher Lautschlüssel, nach den Tippfehler-Treffern.
         const laut = koelnerPhonetik(w);
         if (a.length < max && laut.length >= LAUT_MIN)
@@ -51,11 +72,12 @@ export function speicherWoerter(sp: SpeicherKontext) {
     async fragenFundstellen(o) {
       const woerter = o.woerter.map((w) => w.toLowerCase());
       if (!woerter.length) return { dokumente: [], mappen: [] };
-      const darf = (m: Mappe | undefined) => !!m && lesbar(o.lesen ?? null, m, zaehl);
+      const nur = o.nurMappen ? new Set(o.nurMappen) : null;
+      const darf = (m: Mappe | undefined) => !!m && (!nur || nur.has(m.id)) && lesbar(o.lesen ?? null, m, zaehl);
       const zaehleIn = (t: string) => woerter.filter((w) => t.toLowerCase().includes(w)).length;
       const docs = [...dokumente.values()]
         .map((d) => ({ d, n: zaehleIn(texte.get(d.id) ?? '') }))
-        .filter((x) => x.n > 0 && darf(mappen.get(x.d.mappeId)))
+        .filter((x) => x.n > 0 && (!o.nurDokument || x.d.id === o.nurDokument) && darf(mappen.get(x.d.mappeId)))
         .sort((a, b) => b.n - a.n || a.d.id.localeCompare(b.d.id))
         .slice(0, Math.max(0, o.dokumente))
         .map((x) => ({ id: x.d.id, mappeId: x.d.mappeId, name: x.d.name, text: texte.get(x.d.id) ?? '' }));
