@@ -57,7 +57,7 @@ export interface SprachpaketHaken {
 }
 
 /** Wer bei einem Aufruf je Benutzer gemeint ist (#2163): Id, Sprache und Zeitzone (der Ablage), sonst nichts. */
-interface AufrufBenutzer {
+export interface AufrufBenutzer {
   id: string;
   sprache: string | null;
   zeitzone: string;

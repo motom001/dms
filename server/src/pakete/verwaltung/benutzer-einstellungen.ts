@@ -41,7 +41,7 @@ import { zeitzone } from '../../../../shared/src/region';
 import type { Dienst } from '../../dienst/dienst';
 import { Fachfehler } from '../../grundlagen/fehler';
 import { t } from '../../sprache/sprache';
-import { AKTION_MS, log, type PaketOptionen } from './optionen';
+import { AKTION_MS, log, type AufrufBenutzer, type PaketOptionen } from './optionen';
 
 /** Wer gerade handelt: der angemeldete Benutzer mit seinen Rollen (Ids der Rollen-Mappen). */
 export interface BenutzerImPaket {
@@ -59,6 +59,9 @@ export class PaketBenutzer {
     private readonly d: Pick<Dienst, 'kern' | 'verschluesselePaketGeheimnis' | 'entschluessele'>,
     private readonly o: Pick<PaketOptionen, 'laeufer'>,
   ) {}
+
+  /** Nach dem Speichern eines Benutzers (#2166, Abgleich vormerken); setzt der Abgleich. */
+  gespeichert?: (paket: string, benutzer: string) => Promise<void>;
 
   /** Installierte Pakete mit Einstellungen je Benutzer. */
   private async pakete(): Promise<Array<{ p: InstalliertesPaket; e: Benutzereinstellungen }>> {
@@ -206,6 +209,8 @@ export class PaketBenutzer {
     const geaendert = Object.keys(r.werte).filter((k) => JSON.stringify(r.werte[k]) !== JSON.stringify(alt[k]));
     const jetzt = new Date().toISOString();
     await this.aendere(paket, (a) => ({ ...a, [ich.id]: { werte: r.werte, geaendert: jetzt, stand: a[ich.id]?.stand ?? null } }));
+    // Abgleich vormerken (#2166): etwa der Kalender mit der neuen Adresse.
+    await this.gespeichert?.(paket, ich.id);
     if (geaendert.length)
       log.info(`Einstellungen je Benutzer von Paket ${x.p.name} geändert (Felder ${geaendert.join(', ')})`, {
         von: ich.email,
@@ -243,6 +248,38 @@ export class PaketBenutzer {
     return v;
   }
 
+  /**
+   * Was ein Aufruf für diesen Benutzer mitbekommt (#2163–#2166): seine Werte im Klartext, Netz nur zu seiner Adresse
+   * (#2164; ins Heimnetz nur ein vom Admin freigegebener Host) und ob Titel mitgehen (#2165). null = nicht verbunden,
+   * nicht vollständig oder nicht (mehr) berechtigt.
+   */
+  async aufrufFuer(
+    paket: string,
+    ich: BenutzerImPaket,
+  ): Promise<{ einstellungen: Record<string, unknown>; benutzer: AufrufBenutzer } | null> {
+    const x = (await this.pakete()).find((y) => y.p.id === paket);
+    const w = x && (await this.alle(paket))[ich.id];
+    const nutzung = await this.nutzung(paket);
+    if (!x || !w || fehlendePflicht(x.e.beschreibung, w.werte).length || !darfNutzen(nutzung, ich.rollen)) return null;
+    const einstellungen = (await this.fuerPaket(paket, ich.id)) ?? {};
+    const adresse = adressfelder(x.e.beschreibung)
+      .map((f) => einstellungen[f.schluessel])
+      .find((v): v is string => typeof v === 'string' && !!v);
+    const host = adressHost(adresse);
+    const heimnetz = !!host && (nutzung.heimnetz ?? []).includes(host);
+    // Titel und Mappennamen gehen nur mit, wenn die Person es im Feld `titelFeld` erlaubt hat (#2165).
+    const titel = !!x.e.titelFeld && einstellungen[x.e.titelFeld] === true;
+    return {
+      einstellungen,
+      benutzer: { id: ich.id, sprache: ich.sprache ?? null, zeitzone: zeitzone(), netz: { adresse: adresse ?? null, heimnetz }, titel },
+    };
+  }
+
+  /** Wer bei diesem Paket verbunden ist (Werte gespeichert) – Ids, ohne Prüfung der Rollen. */
+  async verbundene(paket: string): Promise<string[]> {
+    return Object.keys(await this.alle(paket));
+  }
+
   /** Stand nach einem Aufruf für diesen Benutzer merken (Mein Konto, Werkbank). */
   async merkeStand(paket: string, benutzer: string, s: Omit<BenutzerStand, 'zeit'>) {
     const stand: BenutzerStand = { zeit: new Date().toISOString(), ok: s.ok, text: String(s.text).slice(0, 500) };
@@ -264,22 +301,7 @@ export class PaketBenutzer {
     const laeufer = this.o.laeufer;
     if (!laeufer?.benutzerAktion) throw new Fachfehler(409, t('meldungen.pakete.pakete-mit-code-laufen'));
     log.info(`Aktion „${a.name}“ von Paket ${x.p.name} für einen Benutzer`, { von: ich.email, paket, aktion: schluessel });
-    const einstellungen = (await this.fuerPaket(paket, ich.id)) ?? {};
-    // Netz nur zur eigenen Adresse (#2164); ins Heimnetz nur, wenn der Admin genau diesen Host freigegeben hat.
-    const adresse = adressfelder(x.e.beschreibung)
-      .map((f) => einstellungen[f.schluessel])
-      .find((v): v is string => typeof v === 'string' && !!v);
-    const host = adressHost(adresse);
-    const heimnetz = !!host && ((await this.nutzung(paket)).heimnetz ?? []).includes(host);
-    // Titel und Mappennamen gehen nur mit, wenn die Person es im Feld `titelFeld` erlaubt hat (#2165).
-    const titel = !!x.e.titelFeld && einstellungen[x.e.titelFeld] === true;
-    const benutzer = {
-      id: ich.id,
-      sprache: ich.sprache ?? null,
-      zeitzone: zeitzone(),
-      netz: { adresse: adresse ?? null, heimnetz },
-      titel,
-    };
+    const { einstellungen, benutzer } = (await this.aufrufFuer(paket, ich))!;
     let uhr: ReturnType<typeof setTimeout> | undefined;
     let erg: { ok: boolean; text: string };
     try {

@@ -23,7 +23,7 @@ import { mandantNamen } from './datenbank/mandant';
 import { Paketlaeufer } from './laeufer/verwaltung';
 import { beendeArbeiter } from './arbeit';
 import { liesErweiterungen } from './datenbank/erweiterungen';
-import { Paketverwaltung } from './pakete/verwaltung/index';
+import { BenutzerAbgleich, Paketverwaltung } from './pakete/verwaltung/index';
 import { Fachfehler } from './grundlagen/fehler';
 import { t } from './sprache/sprache';
 import { liesDateienErgebnis } from './mappen';
@@ -249,6 +249,8 @@ const paketlaeufer: Paketlaeufer | null = !leiter
       einstellungen: (id): Promise<Record<string, unknown>> => pakete.einstellungenFuerPaket(id).catch(() => ({})),
       speicher: { lies: (id) => paketSpeicher(dienst.kern, id), schreibe: (id, w) => setzePaketSpeicher(dienst.kern, id, w) },
       pausiert: () => wartung.aktiv,
+      // Aufträge für einen Benutzer (#2166): seine Einstellungen, Adresse und Rechte.
+      jeBenutzer: { aufruf: (p, b) => abgleich.aufruf(p, b), verbundene: (p) => abgleich.verbundene(p) },
     });
 const fernlaeufer = paketlaeufer ? null : new Fernlaeufer(verbund, dienst);
 const laeufer = paketlaeufer ?? fernlaeufer!;
@@ -302,6 +304,10 @@ const { systemlast, fehlermeldungen, systemwerkbank } = verbindePakete({
 konten.verbindeLoeschen((id) => fehlermeldungen.vergissPerson(id));
 // Einstellungen je Benutzer (#2163): Werte und Zugangsdaten der Person in allen Paketen mit weg.
 konten.verbindeLoeschen((id) => pakete.jeBenutzer.benutzerGeloescht(id));
+// Abgleich je Benutzer (#2166, Kalender): Abnehmer am Verteiler und Wecker für Vorgemerktes – auf jedem Server, der
+// Kurzzustand sorgt dafür, dass jeder Auftrag nur einmal entsteht.
+const abgleich = new BenutzerAbgleich(dienst, pakete.jeBenutzer, konten);
+abgleich.starte();
 const { automatisierungen } = richteAutomatisierungenEin({
   messung,
   sql,

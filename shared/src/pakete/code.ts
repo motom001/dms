@@ -81,6 +81,7 @@ export function liesCode(c: unknown, dateien: Array<{ name: string; groesse: num
   const angebote = liesAngebote(x.angebote, fehler);
   // Einstellungen je Benutzer (#2163): in Mein Konto → Schnittstellen.
   const benutzereinstellungen = benutzereinstellungenImCode(x.benutzereinstellungen, fehler);
+  pruefeJeBenutzer(ereignisse, !!benutzereinstellungen.benutzereinstellungen, fehler);
   // Einrichtung und Nachweise lesen (#1054): bekannte Bereiche, Nachweise nur, wo es welche gibt, nie mit Netz.
   const paketdaten = paketdatenRechte(r, liste, fehler, netz.length > 0 || adressen.length > 0);
   // Schreiben setzt Lesen voraus.
@@ -299,6 +300,11 @@ function liesArchivAuswahl(roh: unknown, x: Record<string, unknown>, fehler: str
     else auswahl[art] = w[art] as string;
   }
   return auswahl;
+}
+
+/** Abgleich je Benutzer (#2166): nur für Pakete mit Einstellungen je Benutzer – sonst gibt es niemanden, für den er läuft. */
+function pruefeJeBenutzer(ereignisse: string[], jeBenutzer: boolean, fehler: string[]) {
+  if (ereignisse.includes('kalender.abgleich') && !jeBenutzer) fehler.push(t('gemeinsam.pakete.code-kalender-abgleich'));
 }
 
 /** Sicherung außer Haus (#585, #976): Lesen nur mit dem Ereignis und umgekehrt, Holen nur mit Lesen. */

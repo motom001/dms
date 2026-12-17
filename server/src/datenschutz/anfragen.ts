@@ -119,7 +119,7 @@ export class AuskunftAnfragen {
       }
       erledigt++;
       if (trocken) continue;
-      await this.kern.repo.erledigeAufgabe(a.id, null);
+      await this.kern.erledigeAufgabe(a.id, null);
       await this.teile.historie.notiere(a.mappeId, von, 'aufgabe', {
         text: t('meldungen.dienst.auskunft-zurueckgezogen', { text: a.text }),
         aufgabe: a.id,

@@ -25,7 +25,8 @@ export const BETRIEB_WENN = ['fehler.gemeldet', 'protokoll.meldung', 'version.ne
 export type BetriebWenn = (typeof BETRIEB_WENN)[number];
 export const istBetriebWenn = (a: string): a is BetriebWenn => (BETRIEB_WENN as readonly string[]).includes(a);
 /** Kann das Ereignis eine Wenn-Karte sein (vor den Sonderfällen der Automatisierungen)? */
-export const wennFaehig = (a: KatalogArt) => !OHNE_WENN.includes(EREIGNISKATALOG[a].gruppe) || istBetriebWenn(a);
+export const wennFaehig = (a: KatalogArt) =>
+  (!OHNE_WENN.includes(EREIGNISKATALOG[a].gruppe) && !(EREIGNISKATALOG[a] as Katalogeintrag).ohneWenn) || istBetriebWenn(a);
 
 export interface Katalogeintrag {
   gruppe: Ereignisgruppe;
@@ -37,6 +38,8 @@ export interface Katalogeintrag {
   mappentyp?: boolean;
   /** Zusammenfassen: schnelle Folgen zur selben Mappe binnen so vieler Sekunden werden ein Ereignis. */
   buendelS?: number;
+  /** Keine Wenn-Karte (#2166): nur für Abnehmer im Kern, etwa den Abgleich der Kalender. */
+  ohneWenn?: boolean;
 }
 
 export const EREIGNISKATALOG = {
@@ -57,6 +60,12 @@ export const EREIGNISKATALOG = {
   'frist.erreicht': { gruppe: 'zeit', felder: ['mappe', 'typ', 'feld', 'datum', 'zeitpunkt', 'empfaenger'], paket: true, mappentyp: true },
   // Für Personen
   'aufgabe.neu': { gruppe: 'person', felder: ['aufgabe', 'mappe', 'typ', 'empfaenger', 'aufgabenart'] },
+  // #2166: Aufgabe erledigt bzw. geändert (weitergegeben, Text, Frist verlängert) – empfaenger nachher, vorher davor.
+  // Eine Aufgabe verschwindet nie allein, nur mit ihrer Mappe (mappe.geloescht, mappe.endgueltig_geloescht).
+  'aufgabe.erledigt': { gruppe: 'person', felder: ['aufgabe', 'mappe', 'typ', 'empfaenger'], ohneWenn: true },
+  'aufgabe.geaendert': { gruppe: 'person', felder: ['aufgabe', 'mappe', 'typ', 'empfaenger', 'vorher'], ohneWenn: true },
+  // #2166: Freie Erinnerung („Erinnern“) geplant, geändert oder gelöscht – für wen.
+  'erinnerung.geaendert': { gruppe: 'person', felder: ['mappe', 'typ', 'benutzer'], ohneWenn: true },
   // „an“ (#1042); „fuer“ mit demselben Wert nur noch bis 1.0.0 (server/src/grundlagen/uebergaenge.ts).
   'post.angelegt': { gruppe: 'person', felder: ['mappe', 'kanal', 'an', 'fuer'], paket: true },
   'favorit.neu': { gruppe: 'person', felder: ['benutzer', 'mappe', 'typ'] },
@@ -70,6 +79,8 @@ export const EREIGNISKATALOG = {
   'benutzer.gesperrt': { gruppe: 'benutzer', felder: ['benutzer', 'zeitpunkt', 'fehlversuche', 'bis', 'ip'] },
   'benutzer.deaktiviert': { gruppe: 'benutzer', felder: ['benutzer'] },
   'benutzer.aktiviert': { gruppe: 'benutzer', felder: ['benutzer'] },
+  // #2166: Was jemand lesen darf, kann sich geändert haben (Regeln am Mappentyp, Leserecht auf Zeit). benutzer null = alle.
+  'benutzer.rechte_geaendert': { gruppe: 'benutzer', felder: ['benutzer'], ohneWenn: true },
   // Verarbeitung
   'volltext.fertig': { gruppe: 'verarbeitung', felder: ['dokument', 'mappe', 'typ', 'quelle'], paket: true },
   'datei.umgewandelt': { gruppe: 'verarbeitung', felder: ['dokument', 'mappe', 'typ', 'paket'] },
@@ -92,6 +103,9 @@ export const EREIGNISKATALOG = {
   // #1082: Dann-Karte „Paket nach Zeitplan ausführen“ – nur an das Paket der Karte, nie an andere. automatisierung (Id),
   // aufgabe (Kennung oder null), zeitpunkt (geplant, ISO) und datum (Tag in der Zeitzone der Ablage).
   'zeitplan.ausgefuehrt': { gruppe: 'auftrag', felder: ['automatisierung', 'aufgabe', 'zeitpunkt', 'datum', 'werte'], paket: true },
+  // #2166: Abgleich für einen Benutzer (Kalender) – läuft mit seinen Einstellungen, seiner Adresse und seinen Rechten.
+  // grund: was ihn ausgelöst hat (mappen, aufgaben, erinnerungen, rechte, einstellungen, zeitplan).
+  'kalender.abgleich': { gruppe: 'auftrag', felder: ['benutzer', 'grund'], paket: true },
   // Leistungen (#1569): Antwort auf einen Auftrag im Hintergrund an den, der ihn gegeben hat – nur Ids und Fehlercode;
   // Ergebnis und `kontext` (unverändert) liest er beim Auftrag nach. Zustellen an Pakete kommt mit #1571.
   'leistung.fertig': { gruppe: 'auftrag', felder: ['auftrag', 'leistung', 'dokument'] },

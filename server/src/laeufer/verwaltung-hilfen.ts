@@ -10,6 +10,7 @@ import { type PaketCode, hatSchnittstelle, type InstalliertesPaket, istKiPaket }
 import type { Dienst } from '../dienst/dienst';
 import type { Konten } from '../konten';
 import type { ApiSchluesselDienst } from '../anmeldung/apischluessel';
+import type { AufrufBenutzer } from '../pakete/verwaltung/index';
 import { extern } from '../system/externmessung';
 
 /** Eingeschränkter Zugriff eines laufenden Aufrufs einer Paket-Aktion (#1039). */
@@ -158,6 +159,14 @@ export interface LaeuferOptionen {
   nachlaufMs?: number;
   /** Tests (#900): erste Nachberechnung nach dem Laden der Pakete (Standard 1 s); lang = nur ausdrücklich aufgerufen. */
   nachlaufErstMs?: number;
+  /**
+   * Aufrufe für einen Benutzer (#2166, Abgleich): Einstellungen, Netz und Titel eines verbundenen Benutzers (null = nicht
+   * mehr verbunden, inaktiv oder nicht berechtigt) und wer bei einem Paket verbunden ist (Abgleich nach Zeitplan).
+   */
+  jeBenutzer?: {
+    aufruf(paket: string, benutzer: string): Promise<{ einstellungen: Record<string, unknown>; benutzer: AufrufBenutzer } | null>;
+    verbundene(paket: string): Promise<string[]>;
+  };
 }
 
 export interface PaketStand {
