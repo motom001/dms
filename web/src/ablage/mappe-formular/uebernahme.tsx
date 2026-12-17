@@ -4,7 +4,7 @@
  * andere Werte als „Neuer Wert laut … vom …“ nicht angehakt, Prüffelder als Warnung. Geändert wird erst nach dem
  * Speichern, nur was angehakt ist, mit den Rechten der Person am Ziel. Nie still überschrieben.
  */
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import { feldLabel, typName } from '../../../../shared/src/beschriftung';
 import { formatiere, type Feld, type Mappe, type Wert } from '../../../../shared/src/model';
 import type { UebernahmeVorschau, ZielAenderung } from '../../../../shared/src/uebernahme';
@@ -16,13 +16,6 @@ import { werteAusRoh } from '../../werte';
 import type { Kern } from './kern';
 
 type Hinweis = { art: 'warn' | 'schlecht'; text: ReactNode };
-/** Je Verweisfeld die Vorschau; je „Verweisfeld:Zielfeld“ ob angehakt. */
-export function useUebernahmeZustand() {
-  const [ueVorschau, setUeVorschau] = useState<Record<string, UebernahmeVorschau>>({});
-  const [ueAn, setUeAn] = useState<Record<string, boolean>>({});
-  return { ueVorschau, setUeVorschau, ueAn, setUeAn };
-}
-
 const mitUebernahme = (felder: readonly Feld[]) => felder.filter((f) => f.typ === 'referenz' && f.uebernehmen);
 const schluessel = (feld: string, a: Pick<ZielAenderung, 'feld'>) => `${feld}:${a.feld}`;
 

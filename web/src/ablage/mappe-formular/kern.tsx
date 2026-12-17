@@ -33,7 +33,7 @@ import type { NeueDatei } from '../Dokumente';
 import { berechnetGesperrt, mitVerknuepftenFrage, registerVon, schreibschutzGesperrt, zusammengesetztGesperrt } from './hilfen';
 import { useLoeschsperre, type Loeschsperre } from './Verknuepfungen';
 import type { FeldVorschlag, Vorbelegt, ZuordnenNachher } from './werte';
-import { useUebernahmeZustand } from './uebernahme';
+import type { UebernahmeVorschau } from '../../../../shared/src/uebernahme';
 
 export interface FormularProps {
   typ: Mappentyp;
@@ -193,7 +193,7 @@ function useBekannt(details: MappeDetails | null | undefined, roh: RohWerte) {
 function useAenderungen(
   p: FormularProps,
   w: ReturnType<typeof useWerte>,
-  ad: ReturnType<typeof useAusDokument> & Pick<ReturnType<typeof useUebernahmeZustand>, 'ueAn'>,
+  ad: ReturnType<typeof useAusDokument> & { ueAn: Record<string, boolean> },
 ) {
   const { mappe, start } = p;
   const werteGeaendert = JSON.stringify(w.roh) !== w.basis;
@@ -316,7 +316,10 @@ export function useFormularKern(p: FormularProps) {
   const knopf = r.nurLesen || bruecke || imFenster ? null : ausDokumentKnopf(typ);
   const ad = useAusDokument();
   // Vorschläge in die verknüpfte Mappe (#1717): Vorschau und Haken, angewendet nach dem Speichern.
-  const ue = useUebernahmeZustand();
+  // Vorschläge in die verknüpfte Mappe (#1717, uebernahme.tsx): je Verweisfeld die Vorschau, je „Verweisfeld:Zielfeld“ ob angehakt.
+  const [ueVorschau, setUeVorschau] = useState<Record<string, UebernahmeVorschau>>({});
+  const [ueAn, setUeAn] = useState<Record<string, boolean>>({});
+  const ue = { ueVorschau, setUeVorschau, ueAn, setUeAn };
   const b = useBekannt(details, w.roh);
   const ae = useAenderungen(p, w, { ...ad, ueAn: ue.ueAn });
   // Speicherleiste (#1211): Reiter und Fläche gehören über diese Id zusammen.
