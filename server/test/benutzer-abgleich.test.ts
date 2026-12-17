@@ -201,6 +201,10 @@ describe('Abgleich je Benutzer (#2166)', () => {
     assert.equal(a?.benutzer.titel, true);
     assert.equal(a?.benutzer.netz.adresse, 'https://kalender.example.org/lena/');
     assert.equal(a?.einstellungen.adresse, 'https://kalender.example.org/lena/');
+    assert.equal(a?.benutzer.ablago, null, 'ohne gepflegte Adresse keine Links');
+    const mitAdresse = new PaketBenutzer(x.d, { ablagoAdresse: () => 'https://ablago.example.org/' });
+    const m = await mitAdresse.aufrufFuer('kalender', { ...x.ich(x.lena), sprache: null });
+    assert.equal(m?.benutzer.ablago, 'https://ablago.example.org');
     assert.equal(await x.abgleich.aufruf('kalender', x.jonas.id), null, 'nicht verbunden');
     assert.deepEqual(await x.abgleich.verbundene('kalender'), [x.lena.id]);
     await x.jb.setzeNutzung('kalender', { rollen: ['r-niemand'] }, { email: null }, ['r-niemand']);

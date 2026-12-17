@@ -267,6 +267,7 @@ const pakete: Paketverwaltung = new Paketverwaltung(dienst, {
   standardSprache: async () => (await sprachen.lies()).standard,
   dienstkonto: async (id, name, code) => (await konten.dienstkonto(id, name, code)).id,
   laeufer: laeufer as PaketLaeufer,
+  ablagoAdresse: () => betrieb.gepflegteAdresse(),
   // Mehrere Prozesse (#745): hochgeladene Pakete bis zur Installation neben den temporären Uploads (nicht in der Sicherung).
   ...(verbund.mehrere ? { uploadOrdner: join(ordner.dateien, 'hochladen', 'pakete') } : {}),
   // Sprachpakete (#731): sofort laden, Nutzung vor dem Entfernen, danach aus der Einstellung nehmen.

@@ -61,7 +61,7 @@ const TAUSCH_VERSUCHE = 5;
 export class PaketBenutzer {
   constructor(
     private readonly d: Pick<Dienst, 'kern' | 'verschluesselePaketGeheimnis' | 'entschluessele'>,
-    private readonly o: Pick<PaketOptionen, 'laeufer'>,
+    private readonly o: Pick<PaketOptionen, 'laeufer' | 'ablagoAdresse'>,
   ) {}
 
   /** Nach dem Speichern eines Benutzers (#2166, Abgleich vormerken); setzt der Abgleich. */
@@ -279,6 +279,7 @@ export class PaketBenutzer {
         id: benutzer.id,
         sprache: benutzer.sprache ?? null,
         zeitzone: zeitzone(),
+        ablago: this.ablagoAdresse(),
         netz: { adresse: adresse ?? null, heimnetz },
         titel: false,
       },
@@ -342,8 +343,20 @@ export class PaketBenutzer {
     const titel = !!x.e.titelFeld && einstellungen[x.e.titelFeld] === true;
     return {
       einstellungen,
-      benutzer: { id: ich.id, sprache: ich.sprache ?? null, zeitzone: zeitzone(), netz: { adresse: adresse ?? null, heimnetz }, titel },
+      benutzer: {
+        id: ich.id,
+        sprache: ich.sprache ?? null,
+        zeitzone: zeitzone(),
+        ablago: this.ablagoAdresse(),
+        netz: { adresse: adresse ?? null, heimnetz },
+        titel,
+      },
     };
+  }
+
+  /** Gepflegte Adresse für Links (#2166), ohne Schrägstrich am Ende; null, wenn keine gepflegt ist. */
+  private ablagoAdresse(): string | null {
+    return this.o.ablagoAdresse?.().replace(/\/+$/, '') || null;
   }
 
   /** Wer bei diesem Paket verbunden ist (Werte gespeichert) – Ids, ohne Prüfung der Rollen. */
