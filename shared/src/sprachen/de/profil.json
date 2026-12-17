@@ -280,9 +280,6 @@
   "profil.die-startseite-der-ablage": "Die Startseite der Ablage zeigt Zu erledigen, neue Post, den nächsten Termin, eine Kachel deiner Wahl und die zuletzt geöffneten Mappen.",
   "profil.aus-nach-der-anmeldung": "Aus: Nach der Anmeldung geht es direkt zu „Zu erledigen“.",
   "profil.mit-der-startseite-beginnen": "Mit der Startseite beginnen",
-  "profil.vierte-kachel": "Vierte Kachel",
-  "profil.favoriten": "Favoriten",
-  "profil.ansicht": "Ansicht „{name}“",
   "profil.geaenderte-mappen": "Geänderte Mappen",
   "profil.mit-einem-punkt-vor": "Mit einem Punkt vor dem Titel, bis du die Mappe öffnest – wie „ungelesen“ im E-Mail-Programm.",
   "profil.geaenderte-favoriten-und-eigene": "Geänderte Favoriten und eigene Mappen in Listen hervorheben",
@@ -481,5 +478,6 @@
   "anmeldung.hinweis.feld": "Hinweis",
   "anmeldung.hinweis.speichern": "Hinweis speichern",
   "anmeldung.hinweis.gespeichert": "Der Hinweis ist gespeichert.",
-  "anmeldung.hinweis.entfernt": "Es gibt jetzt keinen Hinweis mehr."
+  "anmeldung.hinweis.entfernt": "Es gibt jetzt keinen Hinweis mehr.",
+  "profil.kacheln-auf-der-startseite": "Welche Kacheln die Startseite zeigt, stellst du auf der Startseite selbst ein:"
 }

@@ -280,9 +280,6 @@
   "profil.die-startseite-der-ablage": "The library’s start page shows to do, new post, the next date, a tile of your choice and the most recently opened folders.",
   "profil.aus-nach-der-anmeldung": "Off: after signing in you go straight to “To do”.",
   "profil.mit-der-startseite-beginnen": "Start with the start page",
-  "profil.vierte-kachel": "Fourth tile",
-  "profil.favoriten": "Favourites",
-  "profil.ansicht": "View “{name}”",
   "profil.geaenderte-mappen": "Changed folders",
   "profil.mit-einem-punkt-vor": "With a dot in front of the title until you open the folder – like “unread” in an email program.",
   "profil.geaenderte-favoriten-und-eigene": "Highlight changed favourites and your own folders in lists",
@@ -481,5 +478,6 @@
   "anmeldung.hinweis.feld": "Hint",
   "anmeldung.hinweis.speichern": "Save hint",
   "anmeldung.hinweis.gespeichert": "The hint is saved.",
-  "anmeldung.hinweis.entfernt": "There is no hint any more."
+  "anmeldung.hinweis.entfernt": "There is no hint any more.",
+  "profil.kacheln-auf-der-startseite": "You choose the tiles of the home page on the home page itself:"
 }

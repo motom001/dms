@@ -72,3 +72,11 @@ import { Kachel, Kacheln } from '../bausteine';
 - Baustein: `web/src/bausteine/kachel/Kachel.tsx`, Aussehen: `Kachel.module.css`
 - Musterseite: `web/src/bausteine/kachel/muster.tsx`
 - Test: `web/test/baustein-etikett.test.ts`
+
+### Startseite selbst zusammenstellen { #startseite-anpassen }
+
+Seit #2142 stellt jede Person ihre Startseite selbst zusammen. Die Kacheln stehen als Liste in der Konto-Einstellung `startseite_kacheln` (Art, Größe `klein`/`mittel`/`gross`, bei Ansichten und Mappen die Id, bei Ansichten die Darstellung `zahl`/`liste`); fehlt sie, gilt `START_VORGABE`. Lesen, Ordnen, Hinzufügen und Entfernen sind reine Funktionen in `shared/src/startkacheln.ts` (Tests: `shared/test/startkacheln.test.ts`); gelesen wird nachsichtig, Unbekanntes fällt weg. Die Liste enthält nur Ids – was eine Kachel zeigt, holt sie bei jedem Abruf mit den Rechten der Person (Zähler, `GET /api/mappen?sicht=…`, Baum einer Mappe).
+
+- Raster und Anpassen-Modus: `web/src/ablage/StartRaster.tsx` (vier Spalten am Rechner, zwei in der schmalen Mitte, eine am Handy), Leiste und „Kachel hinzufügen“: `StartAnpassen.tsx`, Ansicht und angeheftete Mappe: `StartKacheln.tsx`.
+- Ziehen über `useZiehen({ raster: true })`: Im Raster entscheidet die linke oder rechte Hälfte über „vor“ oder „nach“.
+- **Gemeinsame Basis:** Das anpassbare Raster wäre ein Kandidat für `basis-app`. Ablago bindet `@basis-app/ui` aber noch nicht ein; solange bleibt es hier, mit dem Modell in `shared/` ohne Abhängigkeit zur Oberfläche, damit der Umzug nur Dateien verschiebt.

@@ -11,6 +11,8 @@ import { istKernVorlage } from '../../../../shared/src/ablaufvorlagen';
 import { mappenApi, type MappeDetails } from '../../api/mappen';
 import type { TypVorschlaege } from '../../api/werkbank';
 import { useKonto } from '../../konto';
+import { useDaten } from '../../daten';
+import { hinzugefuegt, entfernt, START_EINSTELLUNG, startKacheln } from '../../../../shared/src/startkacheln';
 import { geheZu, Link } from '../../ort';
 import { Ehemalig, Person } from '../../Person';
 import { titelOder } from '../../seiten';
@@ -251,7 +253,11 @@ function Menue({
   kopiert(k: { link: string; ok: boolean }): void;
 }) {
   const mappe = details.mappe;
+  const d = useDaten();
   const { vorlagen, kern, weitere } = vorlagenVon(details);
+  // An die Startseite heften (#2142): eine Kachel „Angeheftete Mappe“ in der eigenen Startseite, hinten angefügt.
+  const kacheln = startKacheln(d.einstellungen);
+  const angeheftet = kacheln.some((k) => k.art === 'mappe' && k.id === mappe.id);
   // Brief aus Vorlage (#1040): nur, wo Vorlagen sein können – an Mappen mit Verweisen (z. B. auf die Vertragsart) oder
   // einem Register „Vorlagen“. Ob es wirklich welche gibt, sagt erst der Dialog.
   const vorlagenMoeglich =
@@ -292,6 +298,14 @@ function Menue({
             }
           : undefined
       }
+      startseite={{
+        an: angeheftet,
+        tu: () =>
+          d.setzeEinstellung(
+            START_EINSTELLUNG,
+            angeheftet ? entfernt(kacheln, `mappe:${mappe.id}`) : hinzugefuegt(kacheln, { art: 'mappe', id: mappe.id, groesse: 'mittel' }),
+          ),
+      }}
       auskunft={details.auskunft ? () => geheZu(`/werkbank/auskuenfte/neu?mappe=${encodeURIComponent(details.mappe.id)}`) : undefined}
       // „Mit verknüpften Mappen löschen …“ (#424): dieselbe Rückfrage wie unter „Stattdessen“ am gesperrten Löschknopf
       // (#1211, Wunsch Thomas). „Mappe löschen“ selbst steht in der Speicherleiste, auch am Handy.
