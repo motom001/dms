@@ -2,6 +2,7 @@
 import type { Betrag } from '../model/basis';
 
 import { klein } from './arten';
+import { FUNDORT_STANDARD, fundortPunkte, type Lage, seitenlage } from './fundort';
 
 /* ---------- Angaben aus dem Text ---------- */
 
@@ -13,6 +14,8 @@ export interface Fund<T = string> {
 }
 export interface Nummernfund extends Fund {
   label: string;
+  /** Stelle im Text (#1716, Fundort). */
+  i?: number;
 }
 export interface Briefkopf {
   name?: string;
@@ -365,17 +368,25 @@ export function findeAngaben(roh: string, opt: { keineDaten?: ReadonlySet<string
     const label = beschriftung(m[1]);
     const verlesen = glatt !== text && text.slice(m.index!, m.index! + m[0].length) !== m[0];
     if (!doppelt(a.nummern, `${label}\u0000${w}`, true))
-      a.nummern.push({ label, wert: w, sicherheit: verlesen ? 'mittel' : 'hoch', fundstelle: ausschnitt(text, m.index!, m[0].length) });
+      a.nummern.push({
+        label,
+        wert: w,
+        sicherheit: verlesen ? 'mittel' : 'hoch',
+        fundstelle: ausschnitt(text, m.index!, m[0].length),
+        i: m.index!,
+      });
   }
   // Tabellenkopf (#1895): „Rechnungsnummer   Rechnungsdatum“ und die Nummer in der Zeile darunter, in derselben Spalte.
   for (const m of spalten) {
     const n = nummerDarunter(glatt, m.index!);
     const label = beschriftung(m[1]);
     if (n && !doppelt(a.nummern, `${label}\u0000${n.wert}`, true))
-      a.nummern.push({ label, wert: n.wert, sicherheit: 'mittel', fundstelle: ausschnitt(text, n.i, n.wert.length) });
+      a.nummern.push({ label, wert: n.wert, sicherheit: 'mittel', fundstelle: ausschnitt(text, n.i, n.wert.length), i: n.i });
   }
-  a.datum = findeDatum(text, opt.keineDaten);
-  a.betrag = findeBetrag(text);
+  // Fundort (#1716): Datum oben auf Seite 1, Betrag unten auf der letzten Seite; Kleingedrucktes zählt weniger.
+  const lage = seitenlage(text);
+  a.datum = findeDatum(text, opt.keineDaten, lage);
+  a.betrag = findeBetrag(text, lage);
   const zeilen = text
     .split('\n')
     .map((z) => z.replace(/\s+/g, ' ').trim())
@@ -514,8 +525,8 @@ export function nummernGeglaettet(text: string): string {
  * Datum des Schreibens: beschriftet („Datum:“, „Rechnung vom“), in der Ortszeile („Dresden, 12.03.2026“) oder das erste
  * im Kopf. `nie` (#1890): Daten, die es sicher nicht sind – etwa Geburtstage angelegter Personen.
  */
-function findeDatum(text: string, nie?: ReadonlySet<string>): Fund | null {
-  const kandidaten: Array<{ wert: string; punkte: number; i: number; laenge: number; verlesen?: true }> = [];
+function findeDatum(text: string, nie?: ReadonlySet<string>, lage?: (i: number) => Lage): Fund | null {
+  const kandidaten: Array<{ wert: string; punkte: number; i: number; laenge: number; verlesen?: true; ort?: number }> = [];
   for (const { wert: iso, i, laenge } of alleDaten(text)) {
     if (nie?.has(iso)) continue;
     const vorher = text.slice(Math.max(0, i - 40), i);
@@ -533,13 +544,14 @@ function findeDatum(text: string, nie?: ReadonlySet<string>): Fund | null {
       IN_AUFZAEHLUNG.test(vorher)
     )
       punkte -= 2;
-    kandidaten.push({ wert: iso, punkte, i: i, laenge: laenge });
+    // Fundort (#1716): nur für die Reihenfolge, nicht für die Sicherheit.
+    kandidaten.push({ wert: iso, punkte, i: i, laenge: laenge, ort: lage ? fundortPunkte(lage(i), FUNDORT_STANDARD.datum) : 0 });
   }
   // Texterkennung (#1898): „Datum: 14.0e.202s“ auf einem Knick – nur hinter der Beschriftung, nie vor einem lesbaren.
   for (const g of verleseneDaten(text))
     if (!nie?.has(g.wert)) kandidaten.push({ ...g, punkte: 2.5 - g.i / Math.max(1, text.length), verlesen: true });
   // Nur Daten, die nicht offensichtlich etwas anderes meinen („zum 1. Januar“, „fällig am“, „gültig bis“).
-  const best = kandidaten.filter((k) => k.punkte >= 0).sort((x, y) => y.punkte - x.punkte)[0];
+  const best = kandidaten.filter((k) => k.punkte >= 0).sort((x, y) => y.punkte + (y.ort ?? 0) - x.punkte - (x.ort ?? 0))[0];
   if (!best) return null;
   return {
     wert: best.wert,
@@ -565,7 +577,7 @@ export function alleBetraege(text: string): Array<{ wert: Betrag; i: number; lae
   return erg;
 }
 
-function findeBetrag(text: string): Fund<Betrag> | null {
+function findeBetrag(text: string, lage?: (i: number) => Lage): Fund<Betrag> | null {
   const RE = new RegExp(BETRAG_RE.source, BETRAG_RE.flags);
   const STUFEN: Array<[RegExp, number]> = [
     [
@@ -574,7 +586,7 @@ function findeBetrag(text: string): Fund<Betrag> | null {
     ],
     [/(Gesamt|Summe|Betrag|Brutto|Saldo|Abbuchung|abgebucht|Lastschrift)/i, 2],
   ];
-  let best: { betrag: number; waehrung: string; punkte: number; i: number; laenge: number } | null = null;
+  let best: { betrag: number; waehrung: string; punkte: number; ort: number; i: number; laenge: number } | null = null;
   for (const m of text.matchAll(RE)) {
     const zahl = zahlAus(m[2]);
     if (zahl == null || Math.abs(zahl) < 0.01 || Math.abs(zahl) > 10_000_000) continue;
@@ -583,6 +595,8 @@ function findeBetrag(text: string): Fund<Betrag> | null {
     const zeile = bezeichnungVor(text, m.index!);
     // Währung nur in der Bezeichnung („Betrag in EUR“, „zu zahlender Betrag in Euro“, #1896) zählt wie ein Zeichen.
     let punkte = zeichen || /(?<![\p{L}])(?:EUR|Euro)(?![\p{L}])|€/iu.test(zeile) ? 1 : 0;
+    // Fundort (#1716): nur für die Reihenfolge, nicht für die Sicherheit.
+    const ort = lage ? fundortPunkte(lage(m.index!), FUNDORT_STANDARD.betrag) : 0;
     for (const [re, p] of STUFEN)
       if (re.test(zeile)) {
         punkte += p;
@@ -590,8 +604,10 @@ function findeBetrag(text: string): Fund<Betrag> | null {
       }
     if (/(MwSt|USt|Mehrwertsteuer|Umsatzsteuer|netto|Rabatt|Skonto|davon)/i.test(zeile)) punkte -= 2;
     // Gleich gut: der größere Betrag (Summen sind größer als Positionen).
-    if (!best || punkte > best.punkte || (punkte === best.punkte && Math.abs(zahl) > Math.abs(best.betrag)))
-      best = { betrag: zahl, waehrung, punkte, i: m.index!, laenge: m[0].length };
+    const r = punkte + ort;
+    const rb = best ? best.punkte + best.ort : -Infinity;
+    if (!best || r > rb || (r === rb && Math.abs(zahl) > Math.abs(best.betrag)))
+      best = { betrag: zahl, waehrung, punkte, ort, i: m.index!, laenge: m[0].length };
   }
   if (!best || best.punkte < 1) return null;
   return {

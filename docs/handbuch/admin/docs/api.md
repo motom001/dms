@@ -17,7 +17,7 @@ Die vollständige Beschreibung im **OpenAPI-Format** (Version 3.1):
 Jeder Benutzer erzeugt seine Schlüssel selbst unter **Mein Konto → Schnittstellen → API-Schlüssel**, höchstens 50 je Benutzer. Über die Schnittstelle arbeitet jede Person mit ihren **Alltagsrechten**, nie mit Verwaltungsrechten – auch wer Ablago verwaltet und den Schlüssel im Verwaltungsmodus anlegt. Lege für ein Programm am besten einen eigenen Benutzer an (z. B. „Scanner“), melde dich als dieser an und erzeuge den Schlüssel dort.
 
 - **Name** – wofür der Schlüssel ist, z. B. „Scanner Arbeitszimmer“.
-- **Recht** (Stufe) – eine von vieren:
+- **Recht** (Stufe) – eine von vieren (dazu *Post einliefern* für Mailprogramme, die es nur beim [Koppeln](#koppeln) gibt):
     - *nur lesen* – liest alles, was der Benutzer lesen darf (nur `GET`). Dazu darf er sich merken, welche Tipps und Rundgänge der Benutzer gesehen oder ausgeblendet hat (`POST /api/v1/entdecken/…`) – sonst ändert er nichts.
     - *lesen und schreiben* – liest und ändert alles, was der Benutzer darf.
     - *nur Zähler* – ruft **nur** die [Zahlen](#zaehler) ab (`GET /api/v1/ich/zaehler`): neue Post, Zu erledigen und Überfälliges. Jeder andere Aufruf, auch das [Laufwerk](webdav.md), bekommt `403`. Gedacht für Hausautomatisierung, Wand-Tablets und Anzeigen: Geht der Schlüssel verloren, erfährt jemand höchstens, wie viel Post und Aufgaben der Benutzer hat – keine Titel, Namen oder Inhalte. „Passwörter lesen“ gibt es für diese Stufe nicht.
@@ -184,6 +184,18 @@ Gelöschte Mappen liegen im [Papierkorb](papierkorb.md): `GET /api/v1/papierkorb
 **Neue Versionen fragt der Client selbst.** Ablago baut dafür keine Verbindung nach außen auf. Die neueste Version von Ablago steht unter den Releases auf GitHub (`releases/latest` von `motom001/dms`), die eines Pakets im Katalog unter `katalog`. Home Assistant fragt beides höchstens einmal am Tag.
 
 Mit `If-None-Match` und dem `ETag` des letzten Abrufs kommt `304 Not Modified` ohne Inhalt, wie beim [Zähler](#zaehler). Der Betriebszustand liest dieselben Angaben wie die Übersicht der Werkbank; alle paar Minuten abzufragen (z. B. alle 5 Minuten) ist unbedenklich.
+
+## Geräte koppeln: Mailprogramme und „Post einliefern“ { #koppeln }
+
+Mailprogramme bekommen ihren Schlüssel nicht von Hand, sondern über **Koppeln per Code** (heute die Thunderbird-Erweiterung „An Ablago“). Die Person sieht dabei nie einen Schlüssel, und die Stufe wählt Ablago:
+
+1. Das Gerät fragt ohne Anmeldung einen Code an: `POST /api/v1/geraete/koppeln` mit `{"art": "thunderbird"}`. Antwort `201` mit `code` (zum Anzeigen, z. B. `K7PX-3MNA`), `abholen` (geheim, bleibt im Gerät), `gueltigBis` und `intervall`.
+2. Die Person gibt den Code in Ablago unter **Mein Konto → Meine Geräte → Neues Gerät verbinden** ein und erlaubt.
+3. Das Gerät fragt alle `intervall` Sekunden `POST /api/v1/geraete/koppeln/abholen` mit `{"abholen": "…"}`: `202` (wartet), `403` (abgelehnt) oder `200` mit dem Schlüssel – genau einmal, danach `410`.
+
+Der Code gilt 10 Minuten und wird mit der Entscheidung verbraucht. Je Person sind 5 falsche Codes in 10 Minuten möglich, je IP-Bereich 10 Anfragen. Für jedes neue Gerät bekommt die Person eine Mail.
+
+Der Schlüssel hat die Stufe **Post einliefern** (`einliefern`): Er darf nur `POST /api/v1/post/maildatei?name=…` (rohe `.eml` oder `.msg` als Body, wie eine in *Neue Post* gezogene Mail) und `GET /api/v1/post/maildatei/{id}` (liegt die eigene Post noch in *Neue Post*, Pfad dorthin). Alles andere, auch das Laufwerk, bekommt `403`. Höchstens 100 Mails in 10 Minuten je Schlüssel (`429`). Ändern lässt sich ein solcher Schlüssel nicht; die Person trennt das Gerät unter *Meine Geräte* und verbindet es neu.
 
 ## Änderungen der API { #aenderungen }
 

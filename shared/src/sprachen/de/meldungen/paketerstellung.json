@@ -164,5 +164,6 @@
   "paketerstellung.automatisierung-karte": "Die Dann-Karte „{karte}“ gibt es in Paketen nicht (Werkbank, nach außen, Paket aufrufen).",
   "paketerstellung.automatisierung-und": "Bedingungen mit Ansichten, Favoriten oder festen Mappen gehören zu dieser Ablage.",
   "paketerstellung.automatisierung-feld": "„Feld ändern“ setzt einen Verweis oder eine Person dieser Ablage.",
-  "paketerstellung.automatisierung-personen": "„{name}“: feste Personen und Rollen kommen nicht mit – Aufgaben gehen dort an die Person, die die Mappe angelegt hat. Nach der Installation anpassen."
+  "paketerstellung.automatisierung-personen": "„{name}“: feste Personen und Rollen kommen nicht mit – Aufgaben gehen dort an die Person, die die Mappe angelegt hat. Nach der Installation anpassen.",
+  "paketerstellung.kennung": "Amtliche Feldkennungen oder Abgleich mit dem Dokument"
 }

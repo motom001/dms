@@ -7,7 +7,7 @@ These guides name many devices and systems. Here we say honestly **what the proj
 | Level | What it means | Promise |
 | --- | --- | --- |
 | **Tested automatically** | GitHub's machines test every change before it goes into Ablago – without a real NAS, but on both architectures. | yes, for every version |
-| **Tested by the project** | The device stays with the project. We test on it before larger versions; the measurements are in [#576](https://github.com/motom001/dms/issues/576). | yes – until the date given |
+| **Tested by the project** | The device stays with the project. We test on it before larger versions; the measurements are under [Load test results](https://github.com/motom001/dms/discussions/categories/messergebnisse-load-test-results). | yes – until the date given |
 | **Reported several times** | At least two independent reports from the community, one of them from recent versions. | no, a hint |
 | **Single report** | "Runs according to one report." | no, a hint |
 
@@ -23,7 +23,7 @@ Every row names the **Ablago version and the date** of the last test or report. 
 
 **What the GitHub machines test:**
 
-- **x64:** all automated tests with PostgreSQL 18, the images `dms` and `dms-komplett`, the templates for Synology, UGREEN, QNAP, TrueNAS, Unraid and the Raspberry Pi (start, Ablago responds, the setup wizard begins correctly). On top of that comes a weekly [load test](https://help.ablago.app/admin/aktuell/en/verkraftet/); the measurements are in [#576](https://github.com/motom001/dms/issues/576).
+- **x64:** all automated tests with PostgreSQL 18, the images `dms` and `dms-komplett`, the templates for Synology, UGREEN, QNAP, TrueNAS, Unraid and the Raspberry Pi (start, Ablago responds, the setup wizard begins correctly). On top of that comes a weekly [load test](https://help.ablago.app/admin/aktuell/en/verkraftet/); the measurements are under [Load test results](https://github.com/motom001/dms/discussions/categories/messergebnisse-load-test-results).
 - **arm64:** on a real ARM machine (not emulated), build the images `dms` and `dms-komplett` and start them as a trial, plus the tools in the image.
 - **[Linux without Docker](linux-paket.md), x64 and arm64:** the package on freshly installed **Debian 13** and **Ubuntu 24.04** with systemd – install from the package repository, set up in the browser, smoke test, update from the previous version, remove. With the distribution's PostgreSQL (Debian 13: 17, Ubuntu 24.04: 16); full quality assurance stays on 18.
 - **[Windows without Docker](windows-programm.md), x64:** the installer on GitHub's **windows-latest** – silent install, smoke test of the installed version, update from the previous version via the built-in updater including `pg_upgrade` from PostgreSQL 17 to 18, rollback for a version that does not start, uninstall with and without data.
@@ -46,7 +46,7 @@ Ablago starts from **PostgreSQL 16** on. **Tested with 18 and 19:** all quality 
 
 How to move from 17 to 18 is described under [Updating → PostgreSQL 18](https://help.ablago.app/admin/aktuell/en/aktualisieren/#postgresql-18). Ablago's backups can be restored between 17 and 18 in both directions.
 
-**The Raspberry Pi 5** is meant to become the next device "tested by the project". For that, the project is still looking for a device, see [What the project needs](https://github.com/motom001/dms/issues/589).
+**The Raspberry Pi 5** is meant to become the next device "tested by the project". For that, the project is still looking for a device, see [What the project needs](https://github.com/motom001/dms/discussions/2092).
 
 ## Reported by the community {#aus-der-gemeinschaft-gemeldet}
 
@@ -72,9 +72,9 @@ When a device runs out, it does **not disappear quietly**: it visibly changes to
 
 Does Ablago run for you on a device that is missing here? We take reports in a fixed form, always with **device, Ablago version and date**:
 
-- **With measurements:** [Run a load test yourself](https://help.ablago.app/admin/aktuell/en/lasttest/) and report the result in [Load test results](https://github.com/motom001/dms/issues/576).
-- **Without measuring:** with the template "I use Ablago" – see [Who uses Ablago?](https://github.com/motom001/dms/issues/466).
+- **With measurements:** [Run a load test yourself](https://help.ablago.app/admin/aktuell/en/lasttest/) and report the result in [Load test results](https://github.com/motom001/dms/discussions/categories/messergebnisse-load-test-results).
+- **Without measuring:** with the template "I use Ablago" – see [Who uses Ablago?](https://github.com/motom001/dms/discussions/categories/show-and-tell).
 
 Everything there is public – please no personal data, addresses, computer names or IP addresses.
 
-Have a device to spare for the project – given, lent or for a few days? What we are looking for and why is in [What the project needs](https://github.com/motom001/dms/issues/589).
+Have a device to spare for the project – given, lent or for a few days? What we are looking for and why is in [What the project needs](https://github.com/motom001/dms/discussions/2092).

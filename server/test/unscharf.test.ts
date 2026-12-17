@@ -8,6 +8,7 @@ import { afterEach, describe, it } from 'node:test';
 import {
   aehnlichkeit,
   falte,
+  grobStamm,
   koelnerPhonetik,
   liesWortgruppe,
   normal,
@@ -70,6 +71,15 @@ describe('Unscharfe Suche (#356): Hilfsfunktionen', () => {
     assert.ok(aehnlichkeit('waschmaschine', 'wallbox') < 0.2);
     assert.equal(vorschlagAus(['Waschmaschiene', 'Garantie'], { waschmaschiene: ['waschmaschine'] }), 'waschmaschine Garantie');
     assert.equal(vorschlagAus(['Garantie'], {}), null);
+  });
+  it('#1321: grober Wortstamm im Arbeitsspeicher – Deutsch und Englisch', () => {
+    assert.equal(grobStamm('rechnungen'), 'rechnung');
+    assert.equal(grobStamm('rechnung'), 'rechnung');
+    assert.equal(grobStamm('versicherungen'), 'versicherung');
+    assert.equal(grobStamm('vertraege'), grobStamm('vertraeges'));
+    assert.equal(grobStamm('invoices'), grobStamm('invoice'));
+    assert.equal(grobStamm('contracts'), 'contract');
+    assert.equal(grobStamm('eier'), 'eier', 'zu kurzer Stamm bleibt das Wort');
   });
   it('Kölner Phonetik (#510): Beispiele aus der Beschreibung des Verfahrens', () => {
     for (const w of ['meier', 'mayer', 'maier', 'meyer']) assert.equal(koelnerPhonetik(w), '67');
@@ -337,6 +347,34 @@ function faelle(pg: boolean) {
         x = await suche('Waschmaschiene');
         assert.deepEqual([x.titel, x.unscharf?.vorschlag, x.unscharf?.treffer], [['Notiz'], 'waschmaschine', 2]);
         assert.equal(abgefragt.length, 3, 'mit „auch bei Treffern“ abgefragt');
+      });
+
+      it('#1321: „Meintest du …?“ kennt Wortformen – Deutsch und Englisch, vor ähnlichen Schreibweisen', async () => {
+        const { d, r, mappe, suche } = await aufbau();
+        await mappe('Rechnung Strom');
+        await mappe('Rechnung Wasser');
+        await mappe('Rechnungen 2025');
+        await mappe('Versicherung Hausrat');
+        const en = await mappe('Letter', 'Two invoices from the plumber');
+        const [dok] = await r.dokumenteVon([en.id]);
+        await r.ocrSetze(dok.id, { stand: 'fertig', text: 'Two invoices from the plumber', sprache: 'eng' });
+        await mappe('Brief', 'The invoice is paid');
+        await suche('x'); // Wörter einarbeiten
+        // Einzahl ↔ Mehrzahl, Wortformen zuerst.
+        assert.equal((await r.aehnlicheWoerter(['Versicherungen'], 5)).versicherungen?.[0], 'versicherung');
+        assert.equal((await r.aehnlicheWoerter(['Rechnung'], 1)).rechnung?.[0], 'rechnungen');
+        assert.equal((await r.aehnlicheWoerter(['invoice'], 5)).invoice?.[0], 'invoices');
+        // Nur im Titel gesucht und nichts gefunden: Vorschlag in der Grundform.
+        let x = await suche('Versicherungen', false);
+        assert.equal(x.unscharf?.vorschlag, 'versicherung');
+        assert.deepEqual(x.titel, ['Versicherung Hausrat']);
+        // Mit Treffern (#1191): nur, wenn die Wortform mehr findet.
+        await d.suche.setzeSuche({ meintest: 'mehr-treffer' }, ICH.email);
+        x = await suche('Rechnungen', false);
+        assert.deepEqual(x.titel, ['Rechnungen 2025']);
+        assert.deepEqual([x.unscharf?.vorschlag, x.unscharf?.treffer], ['rechnung', 3]);
+        x = await suche('Rechnung', false);
+        assert.equal(x.unscharf, null, '„Rechnungen“ fände nicht mehr');
       });
 
       it('keine Treffer und kein Vorschlag aus Mappen ohne Leserecht', async () => {

@@ -5,7 +5,9 @@
  *
  * - IBAN: nur mit richtiger Prüfziffer (sonst kein Vorschlag).
  * - Datum: weiter als zwei Jahre nach heute oder vor 1950 höchstens „unsicher“; in einem Datumspaar (#1646) liegt
- *   „Bis“ nicht vor „Von“, sonst sind beide höchstens „unsicher“.
+ *   „Bis“ nicht vor „Von“, sonst sind beide höchstens „unsicher“. Eine Fälligkeit oder Frist („Fällig am“, „Zahlbar
+ *   bis“) liegt nicht vor dem Datum des Schreibens, sonst höchstens „unsicher“ (eine Mahnung nennt manchmal die alte
+ *   Fälligkeit – deshalb nur gesenkt, nicht verworfen).
  * - Beträge: Netto + Steuer = Gesamtbetrag (bis 2 Cent). Stimmt es, sind Netto und Steuer „sicher“. Stimmt es nicht,
  *   gewinnt ein anderer Betrag aus dem Text, der passt (wenn der Gesamtbetrag nicht sicher war); sonst sind alle drei
  *   höchstens „unsicher“ mit Hinweis.
@@ -42,6 +44,8 @@ export interface PlausiLage {
   /** Datumspaare (#1646): Beginn und Ende. */
   paare: ReadonlyArray<{ beginn: Feld; ende: Feld }>;
   gruppen: readonly (readonly string[])[];
+  /** Datum des Schreibens (ISO), wenn gefunden. */
+  briefdatum?: string;
   /** Heute (für „weit in der Zukunft“); Tests geben es fest vor. */
   heute: Date;
 }
@@ -64,6 +68,7 @@ export function pruefePlausibel(v: Record<string, PlausiVorschlag>, lage: Plausi
   pruefeIban(v, lage);
   pruefeDatumRahmen(v, lage);
   pruefeDatumPaare(v, lage);
+  pruefeFristNachBrief(v, lage);
   pruefeBetraege(v, lage);
   pruefePositionsSumme(v, lage);
 }
@@ -103,6 +108,23 @@ function pruefeDatumPaare(v: Record<string, PlausiVorschlag>, lage: PlausiLage):
     const h = t('gemeinsam.erkennung.plausibel-zeitraum', { von: beginn.label, bis: ende.label });
     senke(a, h);
     senke(b, h);
+  }
+}
+
+/** Wörter eines Felds, das eine Fälligkeit oder Frist nach dem Schreiben meint (klein, ohne Umlaute wie feldWoerter). */
+const FRIST_WOERTER = ['fallig', 'zahlbar', 'zahlungsziel', 'zahlungsfrist', 'spatestens', 'frist'];
+const istFrist = (f: Feld, gruppen: PlausiLage['gruppen']) => feldWoerter(f, gruppen).some((w) => FRIST_WOERTER.some((x) => w.includes(x)));
+
+/** Fälligkeit vor dem Datum des Schreibens (#1693): höchstens „unsicher“. Monatsfelder (#1722) und Paare nicht. */
+function pruefeFristNachBrief(v: Record<string, PlausiVorschlag>, lage: PlausiLage): void {
+  const brief = lage.briefdatum;
+  if (!brief) return;
+  const inPaar = new Set(lage.paare.flatMap((p) => [p.beginn.key, p.ende.key]));
+  for (const { feld } of lage.felder) {
+    const x = v[feld.key];
+    if (feld.typ !== 'datum' || ohneTag(feld) || inPaar.has(feld.key)) continue;
+    if (!x || typeof x.wert !== 'string' || x.wert >= brief || !istFrist(feld, lage.gruppen)) continue;
+    senke(x, t('gemeinsam.erkennung.plausibel-vor-brief', { feld: feld.label }));
   }
 }
 

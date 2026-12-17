@@ -216,6 +216,7 @@ export abstract class SicherungAnlegen extends SicherungBasis {
         groessen: { datenbankBytes, dateienBytes, sicherungBytes: ergebnis.g.bytes },
         verschluesselung: { verfahren: t('meldungen.sicherung.aes-256-gcm-schluessel'), fingerabdruck },
         sha256: ergebnis.g.sha256,
+        crc32: ergebnis.g.crc32,
         migrationen: ergebnis.s.migrationen,
         ...(zusatz.wozu ? { wozu: zusatz.wozu } : {}),
         ...(zusatz.nachgeholt ? { nachgeholt: true } : {}),

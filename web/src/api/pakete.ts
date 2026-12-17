@@ -190,7 +190,7 @@ export interface PaketVorschau {
   /** Automatisierungsvorlagen (#1044) für die Rechte-Vorschau: Karten in Klartext, ersetzte Kern-Vorlage, neu bzw. mit anderen Karten. */
   ablaufvorlagen?: Array<{ schluessel: string; name: string; karten: string[]; ersetzt: string | null; neu: boolean; geaendert: boolean }>;
   /** Paket mit Code (#338): Rechte, Netzwerkzugriff und Ereignisse (#449); bestaetigen = muss ausdrücklich erlaubt werden. */
-  laeufer?: { rechte: RechtePunkt[]; bestaetigen: boolean } | null;
+  laeufer?: { rechte: RechtePunkt[]; bestaetigen: boolean; vorher?: RechtePunkt[] } | null;
   /** Sprachpaket (#731): Sprache, Abdeckung gegen diese Version, übergangene Texte, Pakete mit Beschriftungen. */
   sprache?: (Sprachangabe & { abdeckung: Abdeckung; uebergangen: number; pakete: string[] }) | null;
   /** Aktionen im Menü „Mappe“ (#1039) mit ihren Rechten; neu = beim Update dazu oder mit anderen Rechten. */
@@ -258,6 +258,9 @@ export const paketeApi = {
     anfrage<AktionsSchritt>('POST', `/api/paketaktionen/laeufe/${encodeURIComponent(lauf)}`, { antworten }),
   paketAktionAbbrechen: (lauf: string) => anfrage<null>('DELETE', `/api/paketaktionen/laeufe/${encodeURIComponent(lauf)}`),
   paketAktionDatei: (lauf: string, name: string) => speichereDatei(`/api/paketaktionen/laeufe/${encodeURIComponent(lauf)}/datei`, {}, name),
+  /** Belege als ZIP (#2005, Kern-Dialog `dms:belege-zip`); `ausgelassen`: Belege ohne Recht zum Exportieren. */
+  paketAktionBelegeZip: (lauf: string, name: string) =>
+    speichereDatei(`/api/paketaktionen/laeufe/${encodeURIComponent(lauf)}/belege-zip`, {}, name),
   mappenaktionenEinstellung: () => anfrage<AktionenEinstellung>('GET', '/api/werkbank/pakete/mappenaktionen'),
   eingebauteAktionenSetzen: (eingebautAus: EingebauteAktion[]) =>
     anfrage<AktionenEinstellung>('PUT', '/api/werkbank/pakete/mappenaktionen', { eingebautAus }),
