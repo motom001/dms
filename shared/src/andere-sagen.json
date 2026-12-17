@@ -1,44 +1,121 @@
 {
   "de": {
-    "Akte": ["Mappe"],
-    "Aktenart": ["Mappentyp"],
-    "Aufgabenliste": ["Zu erledigen"],
-    "Briefe": ["Post"],
-    "Datei": ["Dokument"],
-    "digitale Ablage": ["DMS"],
-    "Dokumentenmanagement": ["DMS"],
-    "Dokumentenverwaltung": ["DMS"],
-    "Filter": ["Ansicht"],
-    "gespeicherte Suche": ["Ansicht"],
-    "Link": ["Verweis"],
-    "Ordner": ["Mappe"],
-    "papierloses Büro": ["DMS"],
-    "Posteingang": ["Post"],
-    "Reiter": ["Register"],
-    "Scan": ["Dokument"],
-    "Tab": ["Register"],
-    "Termin": ["Erinnerung"],
-    "To-do-Liste": ["Zu erledigen"],
-    "Verknüpfung": ["Verweis"],
-    "Vorgang": ["Mappe"],
-    "Wiedervorlage": ["Erinnerung"]
+    "Akte": [
+      "Mappe"
+    ],
+    "Aktenart": [
+      "Mappentyp"
+    ],
+    "Aufgabenliste": [
+      "Zu erledigen"
+    ],
+    "Briefe": [
+      "Post"
+    ],
+    "Datei": [
+      "Dokument"
+    ],
+    "digitale Ablage": [
+      "DMS"
+    ],
+    "Dokumentenmanagement": [
+      "DMS"
+    ],
+    "Dokumentenverwaltung": [
+      "DMS"
+    ],
+    "Filter": [
+      "Ansicht"
+    ],
+    "gespeicherte Suche": [
+      "Ansicht"
+    ],
+    "Link": [
+      "Verweis"
+    ],
+    "Ordner": [
+      "Mappe"
+    ],
+    "papierloses Büro": [
+      "DMS"
+    ],
+    "Posteingang": [
+      "Post"
+    ],
+    "Reiter": [
+      "Register"
+    ],
+    "Scan": [
+      "Dokument"
+    ],
+    "Tab": [
+      "Register"
+    ],
+    "Termin": [
+      "Erinnerung"
+    ],
+    "To-do-Liste": [
+      "Zu erledigen"
+    ],
+    "Verknüpfung": [
+      "Verweis"
+    ],
+    "Vorgang": [
+      "Mappe"
+    ],
+    "Wiedervorlage": [
+      "Erinnerung"
+    ]
   },
   "en": {
-    "case": ["Folder"],
-    "file": ["Document", "Folder"],
-    "filter": ["View"],
-    "follow-up": ["Reminder"],
-    "inbox": ["Post"],
-    "letters": ["Post"],
-    "link": ["Link (field)"],
-    "record": ["Folder"],
-    "record type": ["Folder type"],
-    "relation": ["Link (field)"],
-    "resubmission": ["Reminder"],
-    "saved search": ["View"],
-    "scan": ["Document"],
-    "tab": ["Tab"],
-    "task list": ["To do"],
-    "to-do list": ["To do"]
+    "case": [
+      "Folder"
+    ],
+    "file": [
+      "Document",
+      "Folder"
+    ],
+    "filter": [
+      "View"
+    ],
+    "follow-up": [
+      "Reminder"
+    ],
+    "inbox": [
+      "Post"
+    ],
+    "letters": [
+      "Post"
+    ],
+    "link": [
+      "Link (field)"
+    ],
+    "record": [
+      "Folder"
+    ],
+    "record type": [
+      "Folder type"
+    ],
+    "relation": [
+      "Link (field)"
+    ],
+    "resubmission": [
+      "Reminder"
+    ],
+    "saved search": [
+      "View"
+    ],
+    "scan": [
+      "Document"
+    ],
+    "tab": [
+      "Tab"
+    ],
+    "task list": [
+      "To do"
+    ],
+    "to-do list": [
+      "To do"
+    ]
   }
 }
