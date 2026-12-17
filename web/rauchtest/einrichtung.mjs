@@ -96,9 +96,11 @@ rauchtest(
       const stufen = s.getByRole('group', { name: 'Wie viel soll die Werkbank zeigen?' });
       assert.ok(await stufen.getByRole('radio', { name: /^Einsteiger/ }).isChecked(), 'Vorgabe zu Hause: Einsteiger');
       await stufen.getByRole('radio', { name: /^Haushalt/ }).check();
-      // Beispiel-Ablage (#2000): eigene Frage, zu Hause vorgewählt „Ja“. Ohne Pakete (Rauchtest) bleibt es beim Hinweis.
-      const beispiele = s.getByRole('group', { name: 'Möchtest du mit Beispielen starten?' });
-      assert.ok(await beispiele.getByRole('radio', { name: /^Ja, mit Beispielen/ }).isChecked(), 'Vorgabe zu Hause: mit Beispielen');
+      // Demo-Daten (#2000, #1918): eigene Frage, zu Hause vorgewählt „Ja“. Der Rauchtest startet leer, damit er nicht
+      // aus dem Internet lädt; die Daten legt er danach selbst an.
+      const beispiele = s.getByRole('group', { name: 'Möchtest du mit Demo-Daten starten?' });
+      assert.ok(await beispiele.getByRole('radio', { name: /^Ja, mit Demo-Daten/ }).isChecked(), 'Vorgabe zu Hause: mit Demo-Daten');
+      await beispiele.getByRole('radio', { name: /^Nein, gleich leer/ }).check();
       await assistentAxe(s, 'Nutzung');
       await s.getByRole('button', { name: 'Weiter' }).click();
       await wasDarfAblago(s);
