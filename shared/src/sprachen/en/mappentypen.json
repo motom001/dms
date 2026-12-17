@@ -459,5 +459,11 @@
   "editor.chip.schreibschutz": "changeable only with administration rights",
   "editor.platzhalter-allgemein": "General",
   "herkunft.chip-paket": "from {paket}",
-  "herkunft.chip-selbst": "added by you"
+  "herkunft.chip-selbst": "added by you",
+  "editor.namensregel": "Naming rule",
+  "editor.namensregel-hinweis": "New documents in this tab are named by it – when uploaded in the folder and when filed from the post. The file extension stays, the original name is kept. Empty = the file name stays.",
+  "editor.namensregel-beispiel": "e.g. {datum} {von} {betreff}",
+  "editor.namensregel-beispiel-mappe": "Sample folder",
+  "editor.namensregel-dokument": "This document",
+  "editor.namensregel-vorschau": "For example: “{name}”"
 }

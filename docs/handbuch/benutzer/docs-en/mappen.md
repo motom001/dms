@@ -42,6 +42,9 @@ After document and link tabs it says how much is in them. A red dot shows on whi
 ??? info "Suggested from …"
     Some link fields bring details along: if you choose the *Contract type* "Mobile" for a contract, the usual notice periods are already in empty fields, marked **suggested from Contract type Mobile**. Check them and change whatever is different for you; **Take back** clears the field again. Anything you have already entered always stays. If you choose another contract type before saving, Ablago replaces the suggestions you haven't touched with those of the new one. The same applies with **Fill in from document** and on the page **Take over document**. You only see values you may read.
 
+??? info "Copy into the linked folder"
+    Some papers keep another folder up to date: when you file a registration certificate for your vehicle, above **Save folder** you see what would change at the vehicle – such as the number plate or the next inspection. If the field was empty there, the suggestion is ticked; if something else is there, it says "New value according to … of …", and you tick it yourself if it should apply. Ablago changes the other folder only when saving and only what is ticked – never silently. If a check value doesn't match, such as the VIN, Ablago warns you: maybe the wrong vehicle is linked. If another paper of the same kind is newer, an older one suggests nothing.
+
 ??? info "Sequential numbers"
     If a field says "Assigned on saving", the folder automatically gets the next number there when saved, e.g. an invoice number. The number can't be changed afterwards.
 

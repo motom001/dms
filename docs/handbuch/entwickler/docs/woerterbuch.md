@@ -64,6 +64,7 @@ Code, Oberfläche und Handbuch von Ablago benutzen dieselben deutschen Wörter. 
 | Mappe | `Mappe` | Folder |
 | Mappentyp | `Mappentyp` | Folder type |
 | Meine Geräte | `geraete` | My devices |
+| Namensregel | `namensregel`, `dokumentnameAus` | Naming rule |
 | Niederlassung | `basis:niederlassung` | Branch |
 | Notiz | `Notiz` | Note |
 | Nummernkreis | `Nummernkreis` | Number sequence |

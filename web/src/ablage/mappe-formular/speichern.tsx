@@ -17,6 +17,7 @@ import type { NeueDatei } from '../Dokumente';
 import { merkeAufloesung } from '../Post';
 import { naechstePost } from './hilfen';
 import type { Kern } from './kern';
+import { uebernahmeAnwenden } from './uebernahme';
 
 type Hinweis = { art: 'warn' | 'schlecht'; text: ReactNode };
 type Gespeichert = (Mappe & { hinweis?: string }) | undefined;
@@ -261,6 +262,8 @@ function nachDemSpeichern(z: Kern) {
     }
     z.setAdPositionen(null);
     z.setAdDazu([]);
+    // Vorschläge in die verknüpfte Mappe (#1717): nur, was die Person angehakt hat.
+    await uebernahmeAnwenden(z, gespeichert, neu);
   }
   async function zuordnen(gespeichert: Gespeichert): Promise<{ aufgeloest: boolean; leerseiten?: number }> {
     if (mappe || !zu) return { aufgeloest: false };

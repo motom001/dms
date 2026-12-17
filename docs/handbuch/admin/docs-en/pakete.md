@@ -819,6 +819,20 @@ Under **"Reacts to these events:"** the preview names when the code runs by itse
 
 **Typical:** every morning recalculating the status of all contracts or invoices, which changes only with the date.
 
+#### Sync calendar { #ereignis-kalender-abgleich }
+
+**When:** Only for packages with settings per user (for instance **Calendar**), and only for users who connected in **My account**. Ablago queues a sync when something about their dates may have changed: a folder with deadlines, a task for them, a reminder, their rights or their settings. The sync comes **2 minutes** after the last change at the earliest and at most **every 10 minutes** per user; ten changed folders make one sync. In addition at night, if the package brings an automation with [Run package on schedule](automatisierungen.md#paket-nach-zeitplan): then every connected user gets a sync of their own. The package works with the settings, the address and the rights of **this** user, never with its service account.
+
+**Typical:** writing deadlines and tasks into one's own calendar and removing there what no longer applies.
+
+#### Clean up calendar { #ereignis-kalender-aufraeumen }
+
+**When:** Only for packages with settings per user, when a connection ends: the user disconnects in **My account → Connections**, is deactivated or deleted, may no longer use the package (**Who may use it?** on the package), or you remove the package and choose **Clean up calendars**. The package gets the settings and the address of this user but reads nothing from the library. Until the clean-up has succeeded, Ablago keeps the credentials aside; afterwards they are gone. If the package gives up after the retries, Ablago deletes the credentials anyway and tells the user to remove the entries themselves.
+
+**Removing the package:** If users are still connected, Ablago asks first. **Clean up calendars** disconnects everyone and lets the package remove its entries; while that runs, the package cannot be removed. **Remove anyway** deletes at once; the entries then stay in the calendars.
+
+**Typical:** deleting the dates and tasks the package created from the calendar again.
+
 ### Similarity { #aehnlichkeit }
 
 A package with the permission [Vectors for documents](#recht-vektoren) – for instance **Local AI – similarity** – computes a vector for every document with full text. With it Ablago shows:

@@ -263,7 +263,13 @@ export class EreignisseDienst {
     paket: string,
     art: Extract<
       EreignisArt,
-      'datei.umwandeln' | 'datei.volltext' | 'datei.archivfassung' | 'paket.einstellungen_geaendert' | 'zeitplan.ausgefuehrt'
+      | 'datei.umwandeln'
+      | 'datei.volltext'
+      | 'datei.archivfassung'
+      | 'paket.einstellungen_geaendert'
+      | 'zeitplan.ausgefuehrt'
+      | 'kalender.abgleich'
+      | 'kalender.aufraeumen'
     >,
     daten: Record<string, unknown>,
     id: string = randomUUID(),

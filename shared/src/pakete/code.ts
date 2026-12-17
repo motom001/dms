@@ -1,5 +1,6 @@
 /** Paketverwaltung (#1278 aus pakete.ts): Code eines Pakets lesen und prüfen (dms.code.json). */
-import { benutzereinstellungenImCode } from '../benutzereinstellungen';
+import { benutzereinstellungenImCode, type Benutzereinstellungen } from '../benutzereinstellungen';
+import { abschnittsfelder } from '../paketeinstellungen';
 import {
   type PaketCode,
   CODE_MAX,
@@ -81,6 +82,8 @@ export function liesCode(c: unknown, dateien: Array<{ name: string; groesse: num
   const angebote = liesAngebote(x.angebote, fehler);
   // Einstellungen je Benutzer (#2163): in Mein Konto → Schnittstellen.
   const benutzereinstellungen = benutzereinstellungenImCode(x.benutzereinstellungen, fehler);
+  pruefeJeBenutzer(ereignisse, !!benutzereinstellungen.benutzereinstellungen, fehler);
+  const jeBenutzerAdressen = adressenJeBenutzerAus(benutzereinstellungen.benutzereinstellungen);
   // Einrichtung und Nachweise lesen (#1054): bekannte Bereiche, Nachweise nur, wo es welche gibt, nie mit Netz.
   const paketdaten = paketdatenRechte(r, liste, fehler, netz.length > 0 || adressen.length > 0);
   // Schreiben setzt Lesen voraus.
@@ -104,6 +107,7 @@ export function liesCode(c: unknown, dateien: Array<{ name: string; groesse: num
           },
           netz,
           ...(adressen.length ? { adressen } : {}),
+          ...jeBenutzerAdressen,
           ...(umwandeln.length ? { umwandeln: [...new Set(umwandeln)] } : {}),
           ...(volltext.length ? { volltext: [...new Set(volltext)] } : {}),
           ...(archivfassung && schnittstellen.includes('dms:archivfassung') ? { archivfassung } : {}),
@@ -301,6 +305,12 @@ function liesArchivAuswahl(roh: unknown, x: Record<string, unknown>, fehler: str
   return auswahl;
 }
 
+/** Abgleich je Benutzer (#2166): nur für Pakete mit Einstellungen je Benutzer – sonst gibt es niemanden, für den er läuft. */
+function pruefeJeBenutzer(ereignisse: string[], jeBenutzer: boolean, fehler: string[]) {
+  if ((ereignisse.includes('kalender.abgleich') || ereignisse.includes('kalender.aufraeumen')) && !jeBenutzer)
+    fehler.push(t('gemeinsam.pakete.code-kalender-abgleich'));
+}
+
 /** Sicherung außer Haus (#585, #976): Lesen nur mit dem Ereignis und umgekehrt, Holen nur mit Lesen. */
 function pruefeSicherung(schnittstellen: string[], ereignisse: string[], fehler: string[]) {
   // Sicherung außer Haus (#585): Lesen der verschlüsselten Sicherung nur zusammen mit dem Ereignis – und umgekehrt.
@@ -325,6 +335,16 @@ function liesNetz(x: Record<string, unknown>, liste: ListenLeser, fehler: string
     if (!ok) fehler.push(`code.netz: „${n}“ ist keine erlaubte Adresse (nur https://…, ohne Zugangsdaten).`);
   }
   return netz;
+}
+
+/** Adresse je Benutzer (#2164): Felder vom Typ adresse in den Einstellungen je Benutzer – zählt als Netz. */
+function adressenJeBenutzerAus(be: Benutzereinstellungen | undefined): Pick<PaketCode, 'adressenJeBenutzer'> {
+  const a = be
+    ? abschnittsfelder(be.beschreibung)
+        .filter((f) => f.typ === 'adresse')
+        .map((f) => ({ schluessel: f.schluessel, name: f.name || f.schluessel }))
+    : [];
+  return a.length ? { adressenJeBenutzer: a } : {};
 }
 
 /** Dienst-Adresse als Einstellung (#444): Felder vom Typ adresse in den Abschnitten (geprüft in paketeinstellungen.ts). */

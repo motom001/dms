@@ -506,6 +506,10 @@ A connected email account (IMAP) from which Ablago fetches post.
 Tick on the folder type, in the Permissions section right below “Default” – content of this folder type may leave Ablago through a package with network access, for example for “Ask your library” or a translation. Without the tick the folder type stays in Ablago. Applies to every package with network access that receives content, not only AI. Short form in lists “allowed on the network” or “stays in Ablago”. Not a permission rule – those decide who sees a folder, the tick decides where content flows.  
 See also: [What Ablago may do](#was-ablago-darf), [Permissions](#berechtigungen), [Package](#paket).
 
+<a id="namensregel"></a>**Naming rule** (*Namensregel*) · ~ with explanation · administration  
+A template on a documents tab that names new documents there – such as {datum} {von} {betreff}. Placeholders as in the title template, plus the folder title, the date the document arrived and the previous file name. Applies when uploading in the folder and when filing from the post; the extension stays and the original name is kept. "Name by rule" in a document's menu renames existing documents. Elsewhere also called: naming scheme, file naming pattern.  
+See also: [Placeholder](#platzhalter), [Tab](#register).
+
 <a id="nummernkreis"></a>**Number sequence** (*Nummernkreis*) · ✗ technical term · administration  
 Sequential numbers following a pattern such as {jjjj}-R{zaehler:4} (giving e.g. 2026-R0001), for instance for invoice numbers.
 

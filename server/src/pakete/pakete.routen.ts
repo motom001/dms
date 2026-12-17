@@ -322,13 +322,10 @@ export function paketeEinstellungenRouten(k: RoutenKontext): Route[] {
       handler: async (a) =>
         ok(
           await pakete.mitSperre(() =>
-            pakete.entferne(
-              a.params.id,
-              wer(a),
-              a.query.einstellungenBehalten === '1',
-              a.query.spracheBestaetigt === '1',
-              a.query.vorgaben === 'entfernen' || a.query.vorgaben === 'behalten' ? a.query.vorgaben : undefined,
-            ),
+            pakete.entferne(a.params.id, wer(a), a.query.einstellungenBehalten === '1', a.query.spracheBestaetigt === '1', {
+              vorgaben: a.query.vorgaben === 'entfernen' || a.query.vorgaben === 'behalten' ? a.query.vorgaben : undefined,
+              jeBenutzer: a.query.jeBenutzer === 'aufraeumen' || a.query.jeBenutzer === 'trotzdem' ? a.query.jeBenutzer : undefined,
+            }),
           ),
         ),
     },

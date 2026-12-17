@@ -45,6 +45,8 @@ export interface PaketOptionen {
    * nach dem Entfernen die Sprache aus der Einstellung „sprachen“ nehmen. Ohne (Tests): nichts davon.
    */
   sprachen?: SprachpaketHaken;
+  /** Gepflegte „Adresse von Ablago“ (Werkbank, E-Mail und Adresse) für Links, etwa im Kalender (#2166); leer = keine Links. */
+  ablagoAdresse?: () => string;
 }
 
 /** Was die Paketverwaltung für Sprachpakete vom Rest braucht (#731). */
@@ -57,7 +59,7 @@ export interface SprachpaketHaken {
 }
 
 /** Wer bei einem Aufruf je Benutzer gemeint ist (#2163): Id, Sprache und Zeitzone (der Ablage), sonst nichts. */
-interface AufrufBenutzer {
+export interface AufrufBenutzer {
   id: string;
   sprache: string | null;
   zeitzone: string;
@@ -65,6 +67,8 @@ interface AufrufBenutzer {
   netz: { adresse: string | null; heimnetz: boolean };
   /** Termine und Aufgaben mit Titel und Mappennamen (#2165); sonst nur Datum, Art und Ids. */
   titel: boolean;
+  /** Gepflegte Adresse von Ablago für Links (#2166), etwa `https://ablago.example.org`; null = keine bekannt. */
+  ablago: string | null;
 }
 
 /** Schnittstelle zum Paket-Läufer (#197); kommt mit den Paketen mit Code. */

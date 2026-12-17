@@ -493,6 +493,10 @@ Siehe auch: [Mappentyp](#mappentyp), [Post](#post), [Woran man ihn erkennt](#wor
 Eine freiwillige Gedächtnisstütze zum eigenen Passwort. Erscheint erst nach einem falschen Passwort bei der Anmeldung, höchstens 120 Zeichen, und darf das Passwort nicht enthalten.  
 Siehe auch: [Schutzart](#schutzart).
 
+<a id="namensregel"></a>**Namensregel** · ~ mit Erklärung · Verwaltung  
+Vorlage an einem Dokumentenregister, nach der neue Dokumente dort heißen – etwa {datum} {von} {betreff}. Platzhalter wie in der Titel-Vorlage, dazu Titel der Mappe, Eingang und bisheriger Dateiname. Gilt beim Hochladen in der Mappe und beim Zuordnen aus der Post; die Endung bleibt, der ursprüngliche Name bleibt gespeichert. Vorhandene Dokumente benennt „Nach Regel benennen“ im Menü des Dokuments. Andere sagen dazu: Benennungsschema, Dateinamensschema, Namensmuster.  
+Siehe auch: [Platzhalter](#platzhalter), [Register](#register).
+
 <a id="nummernkreis"></a>**Nummernkreis** · ✗ Fachwort · Verwaltung  
 Fortlaufende Nummern nach einem Muster wie {jjjj}-R{zaehler:4} (ergibt z. B. 2026-R0001), etwa für Rechnungsnummern.
 
@@ -927,6 +931,7 @@ Wer Oberfläche, Handbuch, Hilfetexte oder Release-Notizen schreibt, verwendet d
 | Mein Konto | Profil | – |
 | Meine Daten exportieren | Persönlicher Export | – |
 | Meine Geräte | Clients, Integrationen (in der Oberfläche) | `geraete` |
+| Namensregel | – | `namensregel, dokumentnameAus` |
 | Niederlassung | Standort (verwechselbar mit Ablageort), Filiale (als Mappentyp – ist eine der Arten) | `basis:niederlassung` |
 | Notiz | – | `Notiz` |
 | Nummernkreis | – | `Nummernkreis` |

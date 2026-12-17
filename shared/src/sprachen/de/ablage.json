@@ -1814,6 +1814,13 @@
   "aktionen.startseite-anheften": "An die Startseite heften",
   "aktionen.startseite-loesen": "Von der Startseite nehmen",
   "aktionen.startseite-titel": "Die Mappe steht dann als Kachel auf deiner Startseite, mit den Mappen, die an ihr hängen.",
+  "mappeformular.uebernahme-titel": "Beim Speichern in {typ} „{titel}“ übernehmen",
+  "mappeformular.uebernahme-feld": "{feld}: {wert}",
+  "mappeformular.uebernahme-bisher-leer": "Dort bisher leer",
+  "mappeformular.uebernahme-neuer-wert": "Neuer Wert laut {typ} vom {vom} – dort steht bisher {alt}",
+  "mappeformular.uebernahme-passt-nicht": "{feld} hier ({hier}) passt nicht zu „{titel}“ ({dort}). Bitte prüfen, ob die richtige Mappe verknüpft ist.",
+  "mappeformular.uebernahme-neuere": "Keine Vorschläge: „{titel}“ vom {datum} ist neuer und gilt.",
+  "mappeformular.uebernahme-fehler": "In die verknüpfte Mappe nicht übernommen: {message}",
   "anfordern.knopf": "Dokumente anfordern",
   "anfordern.knopf-titel": "Einen Link verschicken, über den andere ohne Konto Dateien in die Neue Post hochladen",
   "anfordern.titel": "Dokumente anfordern",
@@ -1860,5 +1867,8 @@
   "stammdaten.iban-uebernehmen-text": "Künftig gilt {neu}. Übernimm sie nur, wenn du sie auf einem anderen Weg geprüft hast.",
   "stammdaten.iban-richtig-frage": "Die andere IBAN ist richtig?",
   "stammdaten.iban-richtig-text": "Der Hinweis verschwindet, bei „{titel}“ bleibt die bisherige IBAN. Überweise erst, wenn du die IBAN im Dokument auf einem anderen Weg geprüft hast.",
-  "stammdaten.iban-richtig-ja": "Ja, geprüft"
+  "stammdaten.iban-richtig-ja": "Ja, geprüft",
+  "dokumente.menue.nach-regel": "Nach Regel benennen",
+  "dokumente.menue.nach-regel-titel": "Name aus der Namensregel des Registers: {regel}",
+  "dokumente.nach-regel.gleich": "„{name}“ heißt schon nach der Regel – oder ihr fehlen noch Werte in der Mappe."
 }
