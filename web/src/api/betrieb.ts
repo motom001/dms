@@ -4,6 +4,7 @@ import type { UeberfluessigeVariable } from '../../../shared/src/umgebungsvariab
 import type { Akzeptiert, Schwere } from '../../../shared/src/meldungen';
 import type { Darf, DarfStand } from '../../../shared/src/darf';
 import type { EmpfohlenesPaket } from '../../../shared/src/pakete';
+import type { GehaeufteFehler } from '../../../shared/src/paketreiter';
 import type { Auftrag } from '../../../shared/src/auftrag';
 import type { BudgetStand, KostenEinstellung } from '../../../shared/src/extern';
 import type { Notfallkontakt, NotfallkontaktEingabe, NotfallkontakteStand, NotfallMailStand } from '../../../shared/src/notfallkontakte';
@@ -444,6 +445,8 @@ export interface WerkbankUebersicht {
   angehalten?: Array<{ id: string; name: string; grund: string }>;
   /** Beschädigte Pakete (#1551): eigene Teile fehlen. */
   beschaedigt?: Array<{ id: string; name: string }>;
+  /** Pakete, bei denen sich Fehler häufen (#1314): Art der meisten Fehlschläge und Zahlen der letzten 24 Stunden. */
+  fehlerGehaeuft?: Array<{ id: string; name: string } & GehaeufteFehler>;
   /** Post automatisch zuordnen (#1639): Mappentypen mit „Hier nie“, bisher eingeschaltete und ob einmal „alle angleichen?“ steht. */
   zuordnen?: ZuordnenAusnahmen | null;
 }

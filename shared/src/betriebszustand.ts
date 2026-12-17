@@ -83,6 +83,7 @@ export interface UebersichtEingabe {
   variablen?: UeberfluessigeVariable[] | null;
   beschaedigt?: unknown[] | null;
   angehalten?: unknown[] | null;
+  fehlerGehaeuft?: Array<{ id: string }> | null;
   darfNeu?: unknown;
   mail?: boolean;
   ohnePasswort?: boolean;
@@ -240,6 +241,7 @@ function einrichtung(u: UebersichtEingabe, h: Liste) {
   if (variablenHinweis(u.variablen ?? [])) m(h, 'variablen', 'info');
   if (u.beschaedigt?.length) m(h, 'pakete.beschaedigt', 'warn');
   if (u.angehalten?.length) m(h, 'pakete.angehalten', 'warn');
+  for (const p of u.fehlerGehaeuft ?? []) m(h, `paket-fehler:${p.id}`, 'warn');
   if (u.darfNeu) m(h, 'darf.neu', 'info');
 }
 

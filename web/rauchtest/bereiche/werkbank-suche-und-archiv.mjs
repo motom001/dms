@@ -228,7 +228,7 @@ rauchtest(
     const zaehler = await ohnePoppler(s);
     for (const [weg, warte] of [
       ['/werkbank/texterkennung', 'Warteschlange'],
-      ['/werkbank/systemzustand', 'Schwellen für den Speicherplatz'],
+      ['/werkbank/systemzustand', 'Ordner'],
     ]) {
       await s.goto(BASIS + weg);
       await s.getByRole('heading', { name: warte }).first().waitFor();

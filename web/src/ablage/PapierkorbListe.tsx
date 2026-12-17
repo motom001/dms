@@ -342,22 +342,22 @@ export function PapierkorbListe({ z, werkbank, offen }: { z: PapierkorbZustand; 
         }>
         {leerenKnopf}
       </Listenkopf>
-      {/* #1197: Die Aufbewahrung stellt man unter Daten sichern → Einstellungen ein; hier nur eine leise Zeile dazu. */}
+      {/* #1197, #1603: Die Aufbewahrung steht rechts, solange kein Eintrag gewählt ist; hier eine leise Zeile mit Sprung dorthin. */}
       {werkbank && tage !== null && (
         <p className="leise klein">
           {tage
             ? tn('ablage.papierkorb.aufbewahrung.zeile', {
                 anzahl: tage,
                 link: (
-                  <Link to="/werkbank/daten#papierkorb" className="verweis">
-                    {t('werkbank.bereich.daten.name')}
+                  <Link to="/werkbank/papierkorb#aufbewahrung" className="verweis">
+                    {t('ablage.papierkorb.aufbewahrung')}
                   </Link>
                 ),
               })
             : tn('ablage.papierkorb.aufbewahrung.aus', {
                 link: (
-                  <Link to="/werkbank/daten#papierkorb" className="verweis">
-                    {t('werkbank.bereich.daten.name')}
+                  <Link to="/werkbank/papierkorb#aufbewahrung" className="verweis">
+                    {t('ablage.papierkorb.aufbewahrung')}
                   </Link>
                 ),
               })}
