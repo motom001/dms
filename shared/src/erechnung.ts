@@ -17,7 +17,6 @@ import type { Betrag, Feld, Mappentyp, Wert } from './model';
 import { zahlformat } from './region';
 import { t } from './texte';
 
-/** Dateinamen eingebetteter E-Rechnungen im PDF (ZUGFeRD, Factur-X, XRechnung im PDF, Order-X). */
 /** XML-Datei nach Name oder Typ (#1043) – E-Rechnungen kommen als .xml. */
 export const istXmlDatei = (name: string, mime: string) => /\.xml$/i.test(name) || /^(application|text)\/([\w.+-]+\+)?xml$/i.test(mime);
 /**
@@ -25,14 +24,24 @@ export const istXmlDatei = (name: string, mime: string) => /\.xml$/i.test(name) 
  * Blick auf den Anfang (Deklaration, Kommentare, Namensraum-Präfix); gelesen wird das XML woanders, sicher und mit Grenzen.
  */
 export function erechnungWurzel(xml: string): 'Invoice' | 'CreditNote' | 'CrossIndustryInvoice' | null {
-  const anfang = xml
-    .slice(0, 64 * 1024)
-    .replace(/^\uFEFF/, '')
-    .replace(/<\?[\s\S]*?\?>|<!--[\s\S]*?-->/g, '')
-    .trimStart();
-  const m = /^<(?:[A-Za-z_][\w.-]*:)?(Invoice|CreditNote|CrossIndustryInvoice)[\s>/]/.exec(anfang);
+  const anfang = xml.slice(0, 64 * 1024);
+  let i = anfang.charCodeAt(0) === 0xfeff ? 1 : 0;
+  // Leerraum, Deklaration und Verarbeitungsanweisungen (<?…?>) und Kommentare (<!--…-->) vor der Wurzel überspringen.
+  for (;;) {
+    while (i < anfang.length && /\s/.test(anfang[i])) i++;
+    const ende = anfang.startsWith('<?', i)
+      ? anfang.indexOf('?>', i + 2)
+      : anfang.startsWith('<!--', i)
+        ? anfang.indexOf('-->', i + 4)
+        : -2;
+    if (ende === -2) break;
+    if (ende === -1) return null;
+    i = ende + (anfang[ende] === '?' ? 2 : 3);
+  }
+  const m = /^<(?:[A-Za-z_][\w.-]*:)?(Invoice|CreditNote|CrossIndustryInvoice)[\s>/]/.exec(anfang.slice(i, i + 256));
   return m ? (m[1] as 'Invoice' | 'CreditNote' | 'CrossIndustryInvoice') : null;
 }
+/** Dateinamen eingebetteter E-Rechnungen im PDF (ZUGFeRD, Factur-X, XRechnung im PDF, Order-X). */
 export const ERECHNUNG_DATEINAME = /^(factur-x|zugferd-invoice|zugferd|xrechnung|order-x)\.xml$/i;
 
 export interface ERechnungPartei {

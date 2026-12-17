@@ -118,13 +118,15 @@ export function zaehleMeldungen(p: Pruefung): Record<Meldungsstufe, number> {
 }
 
 /**
- * Lesbare Ansicht der KoSIT für Ablago aufbereiten: Skripte heraus (die Sandbox der Auslieferung führt ohnehin nichts aus, auch keine onclick-Attribute) und
- * alle Reiter untereinander zeigen – ohne Skript schalten die Reiter nicht um. Der Rest bleibt, wie die KoSIT ihn baut.
+ * Lesbare Ansicht der KoSIT für Ablago aufbereiten: alle Reiter untereinander zeigen – ohne Skript schalten die Reiter
+ * nicht um – und Skript-Elemente zu `<template>` machen, deren Inhalt der Browser nie ausführt. Das ist kein Filter:
+ * Schutz gibt die Auslieferung (CSP `default-src 'none'` mit `sandbox`, im iframe `sandbox=""`), die keinerlei Skript
+ * zulässt, auch keine on…-Attribute. Der Rest bleibt, wie die KoSIT ihn baut.
  */
 export function ansichtOhneSkripte(html: string): string {
   const stil =
     '<style>.menue{display:none!important}.divHide{display:block!important}' +
     '#details,#zusaetze,#anlagen,#laufzettel{margin-top:2rem;border-top:1px solid #ccc;padding-top:1rem}</style>';
-  const ohne = html.replace(/<script\b[^>]*>[\s\S]*?<\/script\s*>/gi, '');
+  const ohne = html.replace(/<(\/?)script(?=[\s>/])/gi, '<$1template');
   return /<\/head>/i.test(ohne) ? ohne.replace(/<\/head>/i, `${stil}</head>`) : stil + ohne;
 }
