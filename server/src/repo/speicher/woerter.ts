@@ -72,11 +72,12 @@ export function speicherWoerter(sp: SpeicherKontext) {
     async fragenFundstellen(o) {
       const woerter = o.woerter.map((w) => w.toLowerCase());
       if (!woerter.length) return { dokumente: [], mappen: [] };
-      const darf = (m: Mappe | undefined) => !!m && lesbar(o.lesen ?? null, m, zaehl);
+      const nur = o.nurMappen ? new Set(o.nurMappen) : null;
+      const darf = (m: Mappe | undefined) => !!m && (!nur || nur.has(m.id)) && lesbar(o.lesen ?? null, m, zaehl);
       const zaehleIn = (t: string) => woerter.filter((w) => t.toLowerCase().includes(w)).length;
       const docs = [...dokumente.values()]
         .map((d) => ({ d, n: zaehleIn(texte.get(d.id) ?? '') }))
-        .filter((x) => x.n > 0 && darf(mappen.get(x.d.mappeId)))
+        .filter((x) => x.n > 0 && (!o.nurDokument || x.d.id === o.nurDokument) && darf(mappen.get(x.d.mappeId)))
         .sort((a, b) => b.n - a.n || a.d.id.localeCompare(b.d.id))
         .slice(0, Math.max(0, o.dokumente))
         .map((x) => ({ id: x.d.id, mappeId: x.d.mappeId, name: x.d.name, text: texte.get(x.d.id) ?? '' }));
