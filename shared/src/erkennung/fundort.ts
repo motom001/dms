@@ -8,7 +8,7 @@
  * Seite ist die Zeile unter allen nicht leeren Zeilen der Seite – so für die Textebene eines PDFs wie für die
  * Texterkennung, ohne Rahmen. Ein Paket kann den Fundort je Feld setzen (`erkennung.fundort`).
  */
-import type { Erkennungsart } from '../model';
+import type { Erkennungsart } from '../model/basis';
 
 /** Wo eine Angabe zuerst gesucht wird. `ueberall`: ohne Vorzug und ohne Abwertung. */
 export const FUNDORTE = ['kopf', 'ende', 'erste', 'ueberall'] as const;
