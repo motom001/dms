@@ -5,12 +5,14 @@
  */
 import type { RepoAufgaben } from './schnittstelle/aufgaben';
 import type { RepoDokumente } from './schnittstelle/dokumente';
+import type { RepoHochladeLinks } from './schnittstelle/hochladelinks';
 import type { RepoMappen } from './schnittstelle/mappen';
 import type { RepoPakete } from './schnittstelle/pakete';
 import type { RepoPapierkorb } from './schnittstelle/papierkorb';
 import type { RepoVolltext } from './schnittstelle/volltext';
 
 export * from './schnittstelle/typen';
+export type { HochladeLinkIntern } from './schnittstelle/hochladelinks';
 
 /**
  * Ein Teil eines Repos (#1278): Methoden eines Fachgebiets, zusammengesetzt in `pg/index.ts` bzw. `speicher/index.ts`.
@@ -18,7 +20,7 @@ export * from './schnittstelle/typen';
  */
 export type RepoTeil = Partial<Repo> & ThisType<Repo>;
 
-export interface Repo extends RepoMappen, RepoPakete, RepoDokumente, RepoPapierkorb, RepoVolltext, RepoAufgaben {
+export interface Repo extends RepoMappen, RepoPakete, RepoDokumente, RepoPapierkorb, RepoVolltext, RepoAufgaben, RepoHochladeLinks {
   /**
    * Mehrere Änderungen ganz oder gar nicht (#404), z. B. eine Änderung samt Ereignis im Ausgangskorb:
    * `f` bekommt ein Repo, das in der Transaktion arbeitet. Im Speicher-Repo (Tests) ohne Zurückrollen.

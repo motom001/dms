@@ -458,6 +458,31 @@ code:
 
 `werkzeuge/pruefen.py` prüft Kennungen, Vorgaben, Optionen, Geheimnisse und Verweise. Zum Ausprobieren eignet sich der Expertenmodus mit **Paket hochladen**.
 
+### Einstellungen je Benutzer { #einstellungen-je-benutzer }
+
+Manche Pakete brauchen Werte, die **jede Person für sich** einträgt, etwa die Zugangsdaten zum eigenen Kalender. Sie stehen unter `code.benutzereinstellungen` und erscheinen in **Mein Konto → Schnittstellen**, nie in der Werkbank:
+
+```yaml
+code:
+  benutzereinstellungen:
+    name: Kalender                       # Name des Bereichs in Mein Konto (höchstens 60 Zeichen)
+    hilfe: Fristen und Aufgaben in deinem eigenen Kalender.
+    beschriftungen: { en: { name: Calendar, hilfe: Deadlines and tasks in your own calendar. } }
+    einstellungen:
+      - abschnitt: Verbindung
+        felder:
+          - { schluessel: url, name: Adresse des Kalenders, typ: text, pflicht: true }
+          - { schluessel: kennwort, name: App-Kennwort, typ: geheim, pflicht: true }
+    aktionen:
+      - { schluessel: pruefen, name: Verbindung prüfen }
+```
+
+- Felder, Listen, Aktionen und `beschriftungen` wie unter `code.einstellungen`, aber **ohne** die Typen, die die Ablage betreffen (`mappentyp`, `feld`, `benutzer`, `rolle`, `sicht`), und ohne Feldarten des Kerns.
+- **Adresse je Benutzer** (`typ: adresse`, höchstens eine): Bei einer Aktion für diese Person darf das Paket zu ihr ins Netz, und zwar zum **Host mit Port** (nicht nur zum Pfad darunter) und zu Hosts **derselben registrierbaren Domain** mit demselben Port (`caldav.icloud.com` → `p42-caldav.icloud.com`; nach der eingebauten Public Suffix List, nicht unter privaten Endungen wie `github.io`). Nur `https://`, jede aufgelöste Adresse wird beim Verbinden geprüft, Weiterleitungen folgt der Läufer nicht. Ins Heimnetz nur Hosts, die die Verwaltung beim Paket freigibt. Dienst-Adressen der Verwaltung gelten in solchen Aufrufen nicht; das Protokoll nennt Host und Benutzer-Id, nie den Pfad.
+- Nur die Person selbst sieht und ändert ihre Werte; die Verwaltung sieht in der Werkbank nur, **wer** verbunden ist, und legt fest, wer das Paket nutzen darf (Vorgabe: alle Benutzer, sonst ausgewählte Rollen). Geheimnisse werden wie sonst einzeln verschlüsselt.
+- Eine Aktion bekommt `{ "aktion": "<schluessel>", "einstellungen": { … }, "benutzer": { "id", "sprache", "zeitzone" } }`: die Werte **dieser** Person im Klartext, ohne Zugriff auf die Ablage. Der zurückgegebene Text steht danach als Stand in Mein Konto.
+- Trennt jemand die Verbindung oder wird die Person gelöscht, sind ihre Werte weg; beim Entfernen des Pakets die Werte aller.
+
 ## Einstellungen und Anzeigen beschreiben { #einstellungen-und-anzeigen }
 
 **Das Paket beschreibt, Ablago stellt dar** (#996): Die Seite eines Pakets ist bei allen Paketen gleich aufgebaut – der Reiter **Übersicht** liest nur, der Reiter **Einstellungen** enthält alles, was man ändern kann. Kein Paket bringt eine eigene Einstellungs- oder Übersichtsseite mit.

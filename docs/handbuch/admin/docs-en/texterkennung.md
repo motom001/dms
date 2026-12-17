@@ -244,6 +244,8 @@ For example after an update of the **PDF/A** package that makes better archive v
 
 Without a package for archive versions the button is disabled; the page names the reason and the way to **Workbench → Packages**.
 
+**Right at the update:** If the package announces that a new version improves existing archive versions, the update preview under **Workbench → Packages** offers the checkbox **Recreate existing archive versions**, with the number (unchecked by default). If checked, the same job as here starts after the update, only for archive versions made with an older version; the history then shows “Archive version recreated (update of PDF/A to 1.3.0): …”. For this, too, Ablago asks for a fresh sign-in. If another job is running at that moment, Ablago says so after the update; then you start it here later.
+
 ### Clean up “From” { #absender-bereinigen }
 
 In older versions, for uploaded post without a sender, Ablago entered the **name of whoever created it** – for post from the intake folder "Intake folder". But *From* is whoever sent the letter. Since then, new post stays empty there as long as nobody enters the sender.

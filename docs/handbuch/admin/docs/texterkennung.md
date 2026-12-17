@@ -244,6 +244,8 @@ Etwa nach einem Update des Pakets **PDF/A**, das bessere Archivfassungen macht (
 
 Ohne Paket für die Archivfassung ist der Knopf gesperrt; die Seite nennt den Grund und den Weg zu **Werkbank → Pakete**.
 
+**Gleich beim Update:** Kündigt das Paket an, dass eine neue Version vorhandene Archivfassungen verbessert, bietet die Update-Vorschau unter **Werkbank → Pakete** den Haken **Vorhandene Archivfassungen neu erstellen** an, mit der Anzahl (Vorgabe aus). Angehakt startet nach dem Update derselbe Auftrag wie hier, nur für die mit einer älteren Version erstellten Archivfassungen; in der Historie steht dann „Archivfassung neu erzeugt (Update von PDF/A auf 1.3.0): …“. Auch dafür fragt Ablago nach einer frischen Anmeldung. Läuft gerade ein anderer Auftrag, sagt Ablago das nach dem Update; dann startest du es später hier.
+
 ### „Von“ bereinigen { #absender-bereinigen }
 
 Ältere Versionen trugen bei hochgeladener Post ohne Absender den **Namen dessen ein, der sie angelegt hat** – bei Post aus dem Eingangsordner „Eingangsordner“. Bei *Von* steht aber, wer den Brief geschickt hat. Neue Post bleibt dort seitdem leer, solange niemand den Absender einträgt.

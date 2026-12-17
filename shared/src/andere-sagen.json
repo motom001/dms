@@ -18,6 +18,13 @@
     "Datei": [
       "Dokument"
     ],
+    "Datei-Anfrage": [
+      "Dokumente anfordern",
+      "Hochlade-Link"
+    ],
+    "Dateien einsammeln": [
+      "Dokumente anfordern"
+    ],
     "digitale Ablage": [
       "DMS"
     ],
@@ -80,6 +87,10 @@
     ],
     "Unterlagen für den Steuerberater": [
       "Beleg"
+    ],
+    "Upload-Link": [
+      "Dokumente anfordern",
+      "Hochlade-Link"
     ],
     "Verknüpfung": [
       "Verweis"

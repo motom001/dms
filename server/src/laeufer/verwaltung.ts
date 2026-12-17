@@ -136,6 +136,35 @@ export class Paketlaeufer extends PaketlaeuferPakete implements PaketLaeufer {
   }
 
   /**
+   * Aktion für einen Benutzer (#2163): mit seinen Einstellungen je Benutzer und `benutzer` im Aufruf. Leerer Zugriff wie
+   * bei der Prüffunktion – keine Mappe, keine Dokumente, den eigenen Speicher nur lesen; was das Paket für den Benutzer
+   * lesen darf, kommt mit #2165.
+   */
+  async benutzerAktion(
+    paket: string,
+    aktion: string,
+    einstellungen: Record<string, unknown>,
+    benutzer: { id: string; sprache: string | null; zeitzone: string; netz: { adresse: string | null; heimnetz: boolean } },
+  ): Promise<string> {
+    if (this.o.pausiert?.()) throw new Error('Während der Wartung laufen keine Pakete. Bitte danach noch einmal.');
+    const { netz, ...wer } = benutzer;
+    const r = await this.rufe(
+      paket,
+      'aktion',
+      { aktion, einstellungen, benutzer: wer },
+      {
+        vorrang: true,
+        ohneInhalt: true,
+        zugang: { zugang: { mappe: {}, dokumente: {} }, dateien: [] },
+        // Netz nur für diesen Benutzer (#2164): zu seiner Adresse, im Protokoll mit seiner Id.
+        benutzer: { id: wer.id, ...netz },
+      },
+    );
+    if (!r.ok) throw new Error(r.fehler ?? 'Die Aktion ist fehlgeschlagen.');
+    return r.text || 'Erledigt.';
+  }
+
+  /**
    * Prüffunktion des Pakets (#996): Aktion `einstellungen_pruefen` mit den Werten im Klartext, kurzer Zeitgrenze und
    * leerem Zugriff (keine Mappe, keine Dokumente, eigener Speicher nur lesen) – das Paket kann nichts schreiben. Antwort
    * `{"fehler": {"feld": "Meldung"}}`; null, wenn das Paket nicht lief (dann gilt nur die Prüfung von Ablago).

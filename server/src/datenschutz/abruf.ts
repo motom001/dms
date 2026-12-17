@@ -120,6 +120,8 @@ export interface BremseOptionen {
   jetzt: () => number;
   /** Fehlversuche (#744): in der Datenbank, für alle Prozesse; ohne Angabe im Arbeitsspeicher (mit `jetzt`). */
   zustand?: Kurzzustand;
+  /** Eigener Zähler im Kurzzustand (#2004: Hochlade-Links zählen getrennt von der Abrufseite). */
+  art: string;
 }
 const FEHLER = 'abruf-fehler';
 
@@ -136,19 +138,19 @@ export class AbrufBremse {
   private o: BremseOptionen;
   private zustand: Kurzzustand;
   constructor(o: Partial<BremseOptionen> = {}) {
-    this.o = { fehlerMax: 5, sperreMs: 15 * 60_000, gleichzeitig: 2, jetzt: Date.now, ...o };
+    this.o = { fehlerMax: 5, sperreMs: 15 * 60_000, gleichzeitig: 2, jetzt: Date.now, art: FEHLER, ...o };
     this.zustand = this.o.zustand ?? speicherKurzzustand(this.o.jetzt);
   }
 
   /** Ist der Bereich gerade gesperrt? */
   async gesperrt(bereich: string): Promise<boolean> {
-    const x = await this.zustand.lies(FEHLER, bereich);
+    const x = await this.zustand.lies(this.o.art, bereich);
     return !!x && x.anzahl >= this.o.fehlerMax;
   }
 
   /** Fehlversuch zählen (atomar); jeder schiebt das Ende der Sperre hinaus. */
   async fehlschlag(bereich: string) {
-    await this.zustand.zaehle(FEHLER, bereich, this.o.sperreMs, { gleitend: true });
+    await this.zustand.zaehle(this.o.art, bereich, this.o.sperreMs, { gleitend: true });
   }
 
   /**
@@ -157,12 +159,12 @@ export class AbrufBremse {
    * null = gesperrt. War der Code richtig oder wurde gar nicht geprüft, nimmt `zurueck` den Versuch zurück.
    */
   async versuch(bereich: string): Promise<{ zurueck(): Promise<void> } | null> {
-    const { anzahl } = await this.zustand.zaehle(FEHLER, bereich, this.o.sperreMs, { gleitend: true });
+    const { anzahl } = await this.zustand.zaehle(this.o.art, bereich, this.o.sperreMs, { gleitend: true });
     let weg = false;
     const zurueck = async () => {
       if (!weg) {
         weg = true;
-        await this.zustand.erhoehe(FEHLER, bereich, -1);
+        await this.zustand.erhoehe(this.o.art, bereich, -1);
       }
     };
     if (anzahl > this.o.fehlerMax) {

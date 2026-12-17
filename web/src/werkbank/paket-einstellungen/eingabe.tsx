@@ -17,7 +17,11 @@ import { t } from '../../sprache';
  * Verweise als Auswahl oder Mehrfachauswahl. Auch der Ablauf beim Installieren (PaketAblauf) fragt Pflichtfelder damit.
  */
 
-export type Auswahl = PaketEinstellungenStand['auswahl'];
+/** adresseHinweis (#2164): eigener Hinweis am Adressfeld, z. B. in Mein Konto (dort gibt es nichts zu bestätigen). */
+export type Auswahl = PaketEinstellungenStand['auswahl'] & { adresseHinweis?: string };
+
+/** Hinweis am Adressfeld: in der Werkbank „bestätigst du“, in Mein Konto der eigene (#2164). */
+const adresseHinweis = (f: EinstellungFeld, a: Auswahl) => (f.typ === 'adresse' ? (a.adresseHinweis ?? t('fragen.adresse.feld')) : null);
 
 /** Mögliche Einträge eines Verweises (Mappentyp, Benutzer, Rolle, Ansicht). */
 export const optionenVon = (f: EinstellungFeld, a: Auswahl): Array<{ id: string; name: string }> =>
@@ -100,7 +104,7 @@ export function Eingabe({
   // der Beschriftung (nicht beim Haken – der ist immer an oder aus). Der Rahmen setzt Hinweis, Fehler und aria.
   const name = f.name;
   const optional = !f.pflicht;
-  const hinweis = [f.typ === 'adresse' ? t('fragen.adresse.feld') : null, f.hilfe];
+  const hinweis = [adresseHinweis(f, auswahl), f.hilfe];
   // Zahl (#657): die Prüfung am Feld zeigt der Rahmen wie jeden anderen Fehler.
   const zahl = f.typ === 'zahl' && wert != null ? String(wert).replace('.', ',').trim() : '';
   // Prüfregeln aus dem Manifest (#996): Länge und Muster – dieselbe Prüfung wie auf dem Server.
