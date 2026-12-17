@@ -11,8 +11,8 @@
 import { wertMuster } from './abgleich';
 
 /** So viele nicht leere Zeilen oben bzw. unten auf jeder Seite gelten als Kopf bzw. Fuß. */
-export const KOPF_ZEILEN = 15;
-export const FUSS_ZEILEN = 8;
+const KOPF_ZEILEN = 15;
+const FUSS_ZEILEN = 8;
 /** Bleibt weniger als dieser Anteil der Zeichen übrig, zählt der ganze Text (lieber zu viel als nichts). */
 const REST_MIN = 0.2;
 
