@@ -1653,7 +1653,7 @@
   "felderaendern.modus.leere": "Only fill empty fields",
   "felderaendern.modus.ueberschreiben": "Overwrite, also where a value is set",
   "felderaendern.modus.leeren": "Clear the field",
-  "felderaendern.zaehlung": "{gesetzt} folders already have a value, {leer} are empty.",
+  "felderaendern.zaehlung": "Already set: {gesetzt} · empty: {leer}",
   "felderaendern.werden-geaendert_one": "{zahl} folder will be changed.",
   "felderaendern.werden-geaendert_other": "{zahl} folders will be changed.",
   "felderaendern.ausgelassen.leere": "{zahl} will be skipped (already set or no right).",

@@ -132,6 +132,9 @@ function Zaehlung({ v, modus }: { v: NonNullable<MehrereAendernVorschau['feld']>
   );
 }
 
+/** Die Zählung gilt für die Art der Änderung, mit der sie geholt wurde – nicht für einen Klick, der noch unterwegs ist. */
+type Vorschau = MehrereAendernVorschau & { modus: AenderModus };
+
 /** Feld, Art der Änderung, neuer Wert und die Zählung dazu. */
 function FeldWahl({
   v,
@@ -142,7 +145,7 @@ function FeldWahl({
   roh,
   setRoh,
 }: {
-  v: MehrereAendernVorschau;
+  v: Vorschau;
   feld: string;
   setFeld(f: string): void;
   modus: AenderModus;
@@ -189,7 +192,7 @@ function FeldWahl({
               neuesFormular={() => null}
             />
           )}
-          {v.feld && <Zaehlung v={v.feld} modus={modus} />}
+          {v.feld && <Zaehlung v={v.feld} modus={v.modus} />}
         </>
       )}
     </>
@@ -207,7 +210,7 @@ const ergebnisText = (lauf: MehrereAendernLauf | null) =>
 
 export function FelderAendern({ ids: start, fertig }: { ids: string[]; fertig(meldung?: string): void }) {
   const [ids, setIds] = useState(start);
-  const [v, setV] = useState<MehrereAendernVorschau | null>(null);
+  const [v, setV] = useState<Vorschau | null>(null);
   const [feld, setFeld] = useState('');
   const [modus, setModus] = useState<AenderModus>('ueberschreiben');
   const [roh, setRoh] = useState<Roh>();
@@ -223,7 +226,7 @@ export function FelderAendern({ ids: start, fertig }: { ids: string[]; fertig(me
     const uhr = setTimeout(
       () =>
         void mehrereAendernApi.vorschau({ ids, ...(feld ? { feld, modus, wert } : {}) }).then(
-          (x) => !ab && setV(x),
+          (x) => !ab && setV({ ...x, modus }),
           (x: unknown) => !ab && setFehler((x as Error).message),
         ),
       feld ? 300 : 0,
