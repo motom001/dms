@@ -1834,5 +1834,19 @@
   "anfordern.stand.aktiv": "gültig",
   "anfordern.stand.voll": "voll",
   "anfordern.stand.abgelaufen": "abgelaufen",
-  "anfordern.stand.widerrufen": "widerrufen"
+  "anfordern.stand.widerrufen": "widerrufen",
+  "stammdaten.iban-anders": "Das Dokument nennt eine andere {label} als bei „{titel}“ hinterlegt.",
+  "stammdaten.anders": "Das Dokument nennt eine andere Angabe unter „{label}“ als bei „{titel}“ hinterlegt.",
+  "stammdaten.hinterlegt": "Hinterlegt:",
+  "stammdaten.im-dokument": "Im Dokument:",
+  "stammdaten.iban-pruefen": "Mit falschen Bankverbindungen wird betrogen. Prüfe die neue IBAN auf einem anderen Weg, etwa per Telefon unter der bekannten Nummer oder im Kundenkonto, bevor du überweist.",
+  "stammdaten.uebernehmen": "In „{titel}“ übernehmen",
+  "stammdaten.richtig": "Ist so richtig",
+  "stammdaten.uebernommen": "„{label}“ in „{titel}“ übernommen.",
+  "stammdaten.uebernehmen-ja": "Übernehmen",
+  "stammdaten.iban-uebernehmen-frage": "Neue IBAN in „{titel}“ übernehmen?",
+  "stammdaten.iban-uebernehmen-text": "Künftig gilt {neu}. Übernimm sie nur, wenn du sie auf einem anderen Weg geprüft hast.",
+  "stammdaten.iban-richtig-frage": "Die andere IBAN ist richtig?",
+  "stammdaten.iban-richtig-text": "Der Hinweis verschwindet, bei „{titel}“ bleibt die bisherige IBAN. Überweise erst, wenn du die IBAN im Dokument auf einem anderen Weg geprüft hast.",
+  "stammdaten.iban-richtig-ja": "Ja, geprüft"
 }

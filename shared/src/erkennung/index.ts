@@ -28,6 +28,7 @@ export * from './anschrift';
 export * from './zeitraum';
 export * from './steuerangaben';
 export * from './auswahlliste';
+export * from './stammdaten';
 export * from './kennung';
 export * from './kennung-angaben';
 export { feldWoerter, liesKennungAmAnfang } from './beschriftet';

@@ -102,6 +102,8 @@ export type WennKarte =
   | WennBetrieb
   /** „Aufruf von außen“ (#679): eigene Adresse mit Geheimnis; Parameter mit diesen Namen als Platzhalter – ohne Mappe. */
   | WennAufruf
+  /** Wenn-Karte eines Pakets (#1318): löst nur das Paket selbst aus; Werte als Platzhalter, Mappe nur wenn angemeldet. */
+  | import('./paketwenn').WennPaket
   /**
    * „Datum erreicht“ (#724): Das Datumsfeld ist in `vorlauf` Tagen/Wochen/Monaten erreicht (0 = am Tag selbst,
    * negativ = so lange danach) – Monate sind Kalendermonate. Geprüft täglich zur Uhrzeit. `wiederholung`: Termin

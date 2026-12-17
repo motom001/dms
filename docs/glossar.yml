@@ -759,6 +759,14 @@ begriffe:
     nicht_verwenden: [Cronjob, Tagesereignis, Paketlauf]
     verwandt: [Paket, Berechnetes Feld, Gleich eingeschaltet]
     code: "DannKarte art: paket, zeitplan.ausgefuehrt"
+  - begriff: Wenn-Karte eines Pakets
+    bereich: werkbank
+    beschreibung: 'Wenn-Karte, die ein Paket mit Code im Manifest anmeldet (z. B. „Neue Rechnung erkannt“) und nur selbst über sein Dienstkonto auslöst. Im Editor steht sie unter „Paket: Name“; mitgeschickte Werte stehen als Platzhalter bereit, nur wie angemeldet. Mit angemeldeten Mappentypen nennt jede Auslösung eine Mappe, die das Paket lesen darf. Bietet das Paket die Karte nicht mehr an, werden Automatisierungen daran ausgeschaltet.'
+    einsteiger: erklaeren
+    begegnet: admin
+    nicht_verwenden: [Trigger, Paket-Ereignis, Custom Event]
+    verwandt: [Aufruf von außen, Paket nach Zeitplan ausführen, Dienstkonto]
+    code: "WennPaket, art: paket, code.wenn_karten, /api/v1/pakete/wenn/{karte}"
   - begriff: Sonst
     bereich: werkbank
     beschreibung: Vierter Bereich einer Automatisierung – Karten, die laufen, wenn die Und-Bedingungen nicht zutreffen (dieselben Karten wie bei Dann). Je Lauf läuft entweder Dann oder Sonst.

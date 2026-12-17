@@ -70,6 +70,7 @@
   "aussen.geheimnis": "Das Geheimnis für die Signatur lässt sich nicht lesen (Schlüssel gewechselt?) – bitte ein neues anlegen.",
   "aussen.kein-mailversand": "Der E-Mail-Versand ist nicht eingerichtet (Werkbank → E-Mail und Adresse).",
   "beispielablage.pakete-fehlen": "Für die Beispiel-Ablage fehlen Pakete: {pakete}. Installiere sie zuerst unter Werkbank → Pakete.",
+  "aufruf.nur-pakete": "Wenn-Karten eines Pakets löst nur das Paket selbst aus, über sein Dienstkonto.",
   "zusammenfuehren.zwei-mappen": "Bitte zwei Mappen wählen.",
   "zusammenfuehren.dieselbe": "Eine Mappe lässt sich nicht mit sich selbst zusammenführen.",
   "zusammenfuehren.kein-loeschrecht": "Die zweite Mappe kommt danach in den Papierkorb – dafür fehlt dir das Recht zum Löschen.",

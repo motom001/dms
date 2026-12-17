@@ -612,6 +612,10 @@ Siehe auch: [Paket](#paket), [Übersicht](#ubersicht).
 Alles, was ein Paket mitbringt – Mappentypen, Ansichten, mitgelieferte Mappen, Beispiele, Wortlisten, Automatisierungen, Automatisierungsvorlagen, Aktionen im Menü „Mappe“, Einstellungen, Rechte und Netz – in derselben Reihenfolge wie im Katalog. Steht auf der Paketseite und in der Vorschau; beim Update ist Neues als „neu in dieser Version“ markiert. Dazu die Kurzanleitung „So nutzt du es“, die Ablago einmal direkt nach der Installation zeigt.  
 Siehe auch: [Paket](#paket), [Paketkatalog](#paketkatalog).
 
+<a id="wenn-karte-eines-pakets"></a>**Wenn-Karte eines Pakets** · ~ mit Erklärung · Verwaltung  
+Wenn-Karte, die ein Paket mit Code im Manifest anmeldet (z. B. „Neue Rechnung erkannt“) und nur selbst über sein Dienstkonto auslöst. Im Editor steht sie unter „Paket: Name“; mitgeschickte Werte stehen als Platzhalter bereit, nur wie angemeldet. Mit angemeldeten Mappentypen nennt jede Auslösung eine Mappe, die das Paket lesen darf. Bietet das Paket die Karte nicht mehr an, werden Automatisierungen daran ausgeschaltet.  
+Siehe auch: [Aufruf von außen](#aufruf-von-auen), [Paket nach Zeitplan ausführen](#paket-nach-zeitplan-ausfuhren), [Dienstkonto](#dienstkonto).
+
 <a id="werkbank-anpassen"></a>**Werkbank anpassen** · ~ mit Erklärung · Verwaltung  
 Legt fest, welche Bereiche links in der Werkbank stehen – nach einer Stufe („Einsteiger“, „Haushalt“, „Selbständig“, „Betrieb“ oder „Alles“) und mit Abweichungen. Gruppen und Bereiche lassen sich per Ziehen sortieren. Die Einstellung gilt für alle, die verwalten; jede Person sieht nur ihre eigenen Bereiche. Ausblenden schaltet nichts ab. Neue Installationen starten mit der Stufe aus dem Einrichtungsassistenten; Installationen von vor dieser Einstellung zeigen alles.  
 Siehe auch: [Werkbank](#werkbank), [Übersicht](#ubersicht), [Stufe](#stufe).
@@ -962,6 +966,7 @@ Wer Oberfläche, Handbuch, Hilfetexte oder Release-Notizen schreibt, verwendet d
 | Vorschaubild | Thumbnail, Miniatur | `vorschau` |
 | Was Ablago darf | Vertrauensstufe, Stufe 1/2/3, Sicherheitsstufe | `darf, DarfStand, PAKETE_GRENZEN, SELBST_STUFEN (intern Vertrauensstufen)` |
 | Was mitkommt | – | `Mitkommt` |
+| Wenn-Karte eines Pakets | Trigger, Paket-Ereignis, Custom Event | `WennPaket, art: paket, code.wenn_karten, /api/v1/pakete/wenn/{karte}` |
 | Werkbank anpassen | – | `WerkbankAnsicht, VORLAGEN` |
 | Werkbank-Karte | Betriebskarte, Systemkarte | `BETRIEB_WENN, DannKarte art: sicherung, SYSTEMKONTO_WERKBANK` |
 | Woran man ihn erkennt | – | `Mappentyp.erkennbarAn` |
