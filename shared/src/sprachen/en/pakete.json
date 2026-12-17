@@ -282,7 +282,6 @@
   "update.rechte.gleich": "The permissions of the code stay the same.",
   "update.anpassen": "Adjust",
   "update.anpassen.text": "Ablago has preset everything. You don't need to change anything here.",
-  "update.nichts": "This update changes nothing in your folder types and views.",
   "ablauf.fuer": "needed by {namen}",
   "ablauf.namen": "Names that already exist",
   "ablauf.namen.text": "These names are already taken in Ablago. Everything else gets its name from the package.",

@@ -282,7 +282,6 @@
   "update.rechte.gleich": "Die Rechte des Codes bleiben gleich.",
   "update.anpassen": "Anpassen",
   "update.anpassen.text": "Ablago hat alles vorbelegt. Du musst hier nichts ändern.",
-  "update.nichts": "Dieses Update ändert nichts an deinen Mappentypen und Ansichten.",
   "ablauf.fuer": "gebraucht von {namen}",
   "ablauf.namen": "Namen, die es schon gibt",
   "ablauf.namen.text": "Diese Namen sind in Ablago schon vergeben. Alles andere bekommt seinen Namen aus dem Paket.",
