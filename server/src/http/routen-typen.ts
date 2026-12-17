@@ -97,6 +97,12 @@ export interface Route {
    * Puffers – für Dokumente bis 100 MB, die nicht ganz im Arbeitsspeicher liegen sollen.
    */
   strom?: boolean;
+  /**
+   * Mit `roh` (#2004, Hochlade-Links): prüft vor dem Lesen des Körpers – nach der Anmeldung bzw. bei `offen` nach der
+   * Kennung X-DMS. Ein Fehler beendet die Anfrage, bevor ein Byte des Körpers gelesen ist (wie die Anmeldung, #683):
+   * Öffentliche Routen lesen so nur Körper, die ein gültiges Ticket tragen und innerhalb der Grenzen bleiben.
+   */
+  vorab?(a: Anfrage): Promise<void>;
   /** Teil der öffentlichen API (/api/v1): API-Schlüssel erlaubt. */
   api?: boolean;
   /** Nur über den Befehl `dms` im Container (#244). */

@@ -82,6 +82,7 @@ Hast du eine **Visitenkarte**, einen Kassenbon oder einen Brief vor dir, musst d
 
     **Gehört dazu:** Steht auf einer Rechnung die Nummer eines Lieferscheins, den es schon gibt, steht im Kasten „Lieferschein „…“ gehört dazu – beim Speichern verknüpfen“. Beim Speichern trägt Ablago die Rechnung beim Lieferschein unter *Gehört zu Rechnung* ein. Umgekehrt schlägt Ablago an einem neuen Lieferschein die Rechnung vor, in deren Dokumenten seine Nummer steht.
 
+    **Andere Angaben als hinterlegt:** Nennt das Dokument eine andere **IBAN**, USt-IdNr., Anschrift oder Kunden- bzw. Vertragsnummer als die verknüpfte Mappe – meist der Absender –, steht über dem Formular ein Hinweis, z. B. „Das Dokument nennt eine andere IBAN als bei „Stadtwerke Beispielstadt“ hinterlegt.“ mit beiden Werten. Ablago ändert nichts von selbst: **In „…“ übernehmen** schreibt den neuen Wert in die verknüpfte Mappe (dafür brauchst du dort das Recht zum Bearbeiten), **Ist so richtig** blendet den Hinweis aus. Eine andere IBAN ist rot hervorgehoben, denn mit falschen Bankverbindungen wird betrogen: Prüfe sie auf einem anderen Weg, etwa per Telefon unter der bekannten Nummer, bevor du überweist. Beide Knöpfe fragen bei einer IBAN noch einmal nach. Das funktioniert mit der eingebauten Erkennung, ohne KI; deine eigenen Konten zählen nicht.
     **Behandlungsfall (Gehört zu):** Kommt eine Rechnung von einer Praxis, bei der es einen offenen Behandlungsfall gibt, schlägt Ablago diesen Fall unter *Gehört zu* vor – mit niedriger Sicherheit und der Fundstelle „passender Fall bei …, dem Aussteller“. Steht im Brief „Patient: …“ oder im Anschriftfeld eine Person, zählen nur ihre Fälle; die Rechnung für ein Kind geht so zum Fall des Kindes, auch wenn sie an dich adressiert ist. Abgeschlossene Fälle schlägt Ablago nur vor, wenn das Rechnungsdatum in ihren Zeitraum fällt – praktisch, wenn du alte Unterlagen nachträgst. Passen mehrere, steht der jüngste da, mit „einer von … passenden Fällen – bitte prüfen“. Steht eine Therapienummer im Brief, die es schon gibt, geht diese Therapie vor. Es bleibt ein Vorschlag: Prüf ihn, bevor du speicherst. Das gilt genauso für andere Mappentypen mit einem *Status*, die auf den Aussteller zeigen.
 
 ### Die Felder
@@ -240,6 +241,16 @@ In der Rückfrage wählst du den **Grund** – *Nicht mehr nötig*, *Frist abgel
     ![Gesperrter Knopf „Mappe löschen“ mit gestricheltem Rand, Schloss und geöffneter Begründung](bilder/mappe-loeschen-warum.png)
 
     Benutzer und Systemrollen lassen sich in der Ablage gar nicht löschen; dort fehlt der Knopf.
+
+### Doppelte zusammenführen { #zusammenfuhren }
+
+Hast du eine Organisation oder Person zweimal angelegt, etwa beim schnellen Zuordnen neuer Post, machst du daraus eine. Öffne die Mappe, die bleiben soll, und wähle im Menü **Mappe** **Mit anderer zusammenführen …**:
+
+1. **Doppelte Mappe suchen:** die zweite Mappe desselben Mappentyps.
+2. **Vorschau:** Wo die beiden verschiedene Werte haben, wählst du je Feld, welcher bleibt. Darunter steht, was mitkommt: Dokumente, Notizen, offene Aufgaben und Verweise anderer Mappen und Post.
+3. **Zusammenführen:** Die Dokumente, Notizen und Aufgaben kommen in die bleibende Mappe, alle Verweise anderer Mappen und Post zeigen danach auf sie. Die zweite Mappe kommt in den [Papierkorb](#loschen); wiederhergestellt ist sie leer.
+
+In der [Historie](zusammenarbeit.md#historie) beider Mappen steht ein Eintrag **zusammengeführt**, bei der bleibenden mit den Werten, die du verworfen hast. Zusammenführen darf, wer beide Mappen ändern und die zweite löschen darf – und alle Mappen ändern darf, die auf die zweite verweisen. Fehlt dir ein Recht, sagt die Vorschau, woran es liegt. Benutzer, Rollen und Post lassen sich nicht zusammenführen.
 
 ### Mit verknüpften Mappen löschen
 

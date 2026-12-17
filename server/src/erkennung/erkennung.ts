@@ -51,10 +51,12 @@ import {
 import { type ERechnung, erechnungText, vorschlaegeAusERechnung, textRechnung } from '../../../shared/src/erechnung';
 import { ohneErkennung } from '../../../shared/src/anlagen';
 import { Vorberechnung } from './vorberechnung';
+import { FehlendePakete } from './fehlendes-paket';
 import { istXmlDatei } from './erechnung';
 import { DokumentCodes, giroVorschlaege } from './codes';
 import { Zugehoerigkeit } from './gehoert-zu';
 import { Erledigen } from './erledigen';
+import { stammdatenHinweise } from './stammdaten';
 
 export { sichereZuordnung, type PostErkennung } from './erkennung-hilfen';
 
@@ -66,7 +68,8 @@ export class Erkennung extends ErkennungPost {
   ) {
     super();
     this.gelerntes = new Gelerntes(einst, repo, d);
-    this.klassifizierung = new Klassifizierung(d, this, repo, this.gelerntes);
+    this.fehlendePakete = new FehlendePakete(repo, einst);
+    this.klassifizierung = new Klassifizierung(d, this, repo, this.gelerntes, this.fehlendePakete);
     this.vorberechnung = new Vorberechnung(
       {
         klassifiziere: (e, z, o) => this.klassifizierung.klassifiziere(e, z, o),
@@ -115,6 +118,8 @@ export class Erkennung extends ErkennungPost {
 
   /** „Wohin gehört das?“ mehrstufig (#939): Pakete mit dms:klassifizieren, Kern-Erkennung und Abgleich. */
   readonly klassifizierung: Klassifizierung;
+  /** Fehlendes Paket anbieten (#1920): gemerkte Mappentypen des Katalogs, Bitten an die Verwaltenden. */
+  readonly fehlendePakete: FehlendePakete;
   /** Aus Korrekturen gelernt (#1681): Typ je Absender, Kennwort je Absender und Feld. */
   readonly gelerntes: Gelerntes;
   /** Erkennung im Hintergrund vorberechnen (#1567): Beim Öffnen der Post wird nur gelesen. */
@@ -428,6 +433,17 @@ export class Erkennung extends ErkennungPost {
     // Beim Auswählen übernehmen (#1037): Werte aus vorgeschlagenen Mappen, mit den Rechten der Person – erst hier, nach
     // einer Erkennung per Paket, damit sie nie an ein KI-Paket gehen (#796).
     await this.d.mappenEingaben.vorbelegenVorschlaege(typ, { vorschlaege, bezuege, neu }, erlaubt, mappe, z);
+    // Stammdatenabgleich (#1555): Nennt das Dokument eine andere IBAN, Anschrift … als die verknüpfte Mappe?
+    const stammdaten = text.trim()
+      ? await stammdatenHinweise({ repo: this.repo(), rechte: this.d.rechtepruefung }, typ, {
+          vorschlaege,
+          mappe,
+          angaben,
+          eigen,
+          giroIban: giro?.giro.iban,
+          z,
+        }).catch((x: unknown) => (leise('Stammdatenabgleich', 'ablage')(x), []))
+      : [];
     // Abgleich „steht im Dokument“ (#1717): Werte der verknüpften Mappe im Text – nach den Verweisen, nie an ein KI-Paket.
     await dokumentabgleichVorschlaege(typ, vorschlaege, {
       text,
@@ -483,6 +499,7 @@ export class Erkennung extends ErkennungPost {
         : {}),
       ...(positionen?.zeilen.length || positionen?.zurueckgehalten ? { positionen } : {}),
       ...(dazu.length ? { dazu } : {}),
+      ...(stammdaten.length ? { stammdaten } : {}),
     };
   }
 }

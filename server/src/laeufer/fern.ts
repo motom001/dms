@@ -78,7 +78,7 @@ export function bedieneLaeufer(v: Verbund, l: Paketlaeufer, d: Dienst): void {
       String(paket),
       String(aktion),
       einstellungen as Record<string, unknown>,
-      benutzer as { id: string; sprache: string | null; zeitzone: string },
+      benutzer as Parameters<Paketlaeufer['benutzerAktion']>[3],
     ),
   );
   v.bediene('laeufer.codeGeaendert', () => l.codeGeaendert());
@@ -197,7 +197,7 @@ export class Fernlaeufer implements PaketLaeufer, LaeuferSicht {
     paket: string,
     aktion: string,
     einstellungen: Record<string, unknown>,
-    benutzer: { id: string; sprache: string | null; zeitzone: string },
+    benutzer: Parameters<Paketlaeufer['benutzerAktion']>[3],
   ) {
     return this.v.rufe<string>('laeufer.benutzerAktion', [paket, aktion, einstellungen, benutzer]);
   }

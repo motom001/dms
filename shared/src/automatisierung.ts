@@ -22,6 +22,7 @@
 import { EREIGNISKATALOG, KATALOG_ARTEN, wennFaehig, type BetriebWenn } from './ereignisse';
 import { bereinigeBetrieb, betriebKurz, betriebPlatzhalter, betriebProbleme, istBetrieb } from './automatisierung-werkbank';
 import { aufrufKurz, aufrufPlatzhalter, bereinigeAufruf, istAufruf } from './automatisierung-aufruf';
+import { bereinigePaketWenn, istPaketWenn, paketWennKurz, paketWennOhneMappe, paketWennPlatzhalter, paketWennProbleme } from './paketwenn';
 import { aussenKurz, aussenProbleme, bereinigeAussen, istAussenKarte } from './automatisierung-aussen';
 import { bereinigeVerknuepft, verknuepftKurz, verknuepftProbleme } from './automatisierung-verknuepft';
 import { auskunftKurz, auskunftProbleme, bereinigeAuskunft } from './automatisierung-auskunft';
@@ -83,6 +84,7 @@ export * from './automatisierung-aufruf';
 export * from './automatisierung-aussen';
 export * from './automatisierung-verknuepft';
 export * from './automatisierung-auskunft';
+export * from './paketwenn';
 
 /** Reihenfolge (1–99): kleiner = früher; Vorgaben je Herkunft. */
 export const REIHENFOLGE = { min: 1, max: 99, eigen: 50, dms: 10, paket: 30 } as const;
@@ -218,6 +220,8 @@ export function paketKarteLeer(paket: string, pakete: KontextPaket[] | undefined
 export function kontextTyp(w: WennKarte, typen: Mappentyp[]): Mappentyp | null {
   if (w.art === 'zeitplan') return w.jeBenutzer ? (typen.find((t) => t.system === 'benutzer') ?? null) : null;
   if (istBetrieb(w) || istAufruf(w)) return null;
+  // Wenn-Karte eines Pakets (#1318): Mappe nur, wenn angemeldet; Typ wie gewählt (leer = jeder angemeldete).
+  if (istPaketWenn(w)) return w.mappe && w.typ ? (typen.find((t) => t.id === w.typ) ?? null) : null;
   if (w.art !== 'datum' && EREIGNISKATALOG[w.art].gruppe === 'benutzer') return typen.find((t) => t.system === 'benutzer') ?? null;
   const id = w.typ;
   return id ? (typen.find((t) => t.id === id) ?? null) : null;
@@ -230,6 +234,7 @@ export function ausloeserSchluessel(w: WennKarte): string {
   if (w.art === 'protokoll.meldung') return `${w.art}|${w.stufe}|${w.modul ?? ''}|${w.enthaelt ?? ''}`;
   // Aufruf von außen (#679): je Automatisierung eine eigene Adresse – der Server hängt die Id an (laufen nie gemeinsam).
   if (istBetrieb(w) || istAufruf(w)) return w.art;
+  if (istPaketWenn(w)) return `paket|${w.paket}|${w.karte}|${w.typ ?? ''}`;
   return w.art === 'datum' ? `datum|${w.typ}|${w.feld}|${w.vorlauf}|${w.einheit}` : `${w.art}|${w.typ ?? ''}`;
 }
 
@@ -237,6 +242,7 @@ export function ausloeserSchluessel(w: WennKarte): string {
 export function platzhalterFuer(w: WennKarte, typ: Mappentyp | null): Array<{ key: string; label: string }> {
   if (istBetrieb(w)) return betriebPlatzhalter(w);
   if (istAufruf(w)) return aufrufPlatzhalter(w);
+  if (paketWennOhneMappe(w)) return paketWennPlatzhalter(w as Parameters<typeof paketWennPlatzhalter>[0]);
   const fest = [
     { key: 'titel', label: t('gemeinsam.automatisierung.titel-der-mappe') },
     { key: 'mappentyp', label: t('gemeinsam.automatisierung.mappentyp') },
@@ -261,6 +267,8 @@ export function platzhalterFuer(w: WennKarte, typ: Mappentyp | null): Array<{ ke
       { key: 'bis', label: t('gemeinsam.automatisierung.abwesend-bis') },
       { key: 'zeitraum', label: t('gemeinsam.automatisierung.zeitraum-der-abwesenheit') },
     );
+  // Wenn-Karte eines Pakets mit Mappe (#1318): dazu die Werte der Auslösung.
+  if (istPaketWenn(w)) fest.push(...paketWennPlatzhalter(w));
   return [...fest, ...(typ?.felder ?? []).filter((f) => f.typ !== 'passwort').map((f) => ({ key: f.key, label: f.label }))];
 }
 
@@ -315,7 +323,7 @@ function bereinigeWenn(e: unknown): WennKarte {
   }
   // Werkbank-Karten (#677): ohne Mappentyp; „Protokollmeldung“ mit Stufe (Vorgabe Fehler), Modul und Text.
   // Aufruf von außen (#679): nur die Namen der Parameter.
-  const betrieb = bereinigeBetrieb(x) ?? (x.art === 'aufruf' ? bereinigeAufruf(x) : null);
+  const betrieb = bereinigeBetrieb(x) ?? (x.art === 'aufruf' ? bereinigeAufruf(x) : x.art === 'paket' ? bereinigePaketWenn(x) : null);
   if (betrieb) return betrieb;
   const art = (WENN_EREIGNISSE as string[]).includes(String(x.art)) ? (x.art as WennEreignis) : 'mappe.angelegt';
   const w: WennKarte = { art, typ: id(x.typ) || null };
@@ -583,10 +591,13 @@ export function automatisierungsProblemOrte(a: AutomatisierungDaten, k: Kontextd
   } else if (w.art === 'zeitplan') {
     if (w.jeBenutzer && w.rolle && !k.rollen.some((r) => r.id === w.rolle)) p.push(t('gemeinsam.automatisierung.die-rolle-der-zeitplan'));
   } else if (istBetrieb(w) || istAufruf(w)) p.push(...betriebProbleme(a));
-  else if (w.typ && !typ) p.push(t('gemeinsam.automatisierung.den-mappentyp-der-wenn'));
+  else if (istPaketWenn(w)) {
+    p.push(...paketWennProbleme(w, k.pakete));
+    if (!w.mappe) p.push(...betriebProbleme(a));
+  } else if (w.typ && !typ) p.push(t('gemeinsam.automatisierung.den-mappentyp-der-wenn'));
   else if (w.felder?.length && typ)
     for (const f of w.felder) if (!feldIn(typ, f)) p.push(t('gemeinsam.automatisierung.das-feld-gibt-es-2', { f, name: typ.name }));
-  if (!istBetrieb(w) && !istAufruf(w)) for (const u of a.und.karten) p.push(...undProbleme(u, typ, k));
+  if (!istBetrieb(w) && !istAufruf(w) && !paketWennOhneMappe(w)) for (const u of a.und.karten) p.push(...undProbleme(u, typ, k));
   ort = 'dann';
   if (!a.dann.length) p.push(t('gemeinsam.automatisierung.bitte-mindestens-eine-dann'));
   for (const d of [...a.dann, ...a.sonst]) {
@@ -660,6 +671,10 @@ export function kurzform(
   });
 }
 
+/** Kurzform der Wenn-Karte eines Pakets (#1318), mit Mappentyp davor, wenn gewählt. */
+const paketWennText = (w: Parameters<typeof paketWennKurz>[0], typ: Mappentyp | null, k: object) =>
+  `${typ ? `${typ.name}: ` : ''}${paketWennKurz(w, (k as Partial<Kontextdaten>).pakete)}`;
+
 /** Der Wenn-Teil der Kurzform, z. B. „Vertrag angelegt“ – auch für die Fassungen (#1006). */
 export function wennText(
   w: WennKarte,
@@ -673,9 +688,11 @@ export function wennText(
       ? betriebKurz(w, ereignisName)
       : istAufruf(w)
         ? aufrufKurz(w)
-        : w.art === 'zeitplan'
-          ? `${zeitplanText(w)}${w.jeBenutzer ? t('gemeinsam.automatisierung.fuer-jeden-benutzer', { wert: w.rolle ? t('gemeinsam.automatisierung.der-rolle', { wert: k.rollen.find((r) => r.id === w.rolle)?.name ?? '?' }) : '' }) : ''}`
-          : `${typ && EREIGNISKATALOG[w.art].gruppe !== 'benutzer' ? `${typ.name} ` : ''}${w.art === 'mappe.geaendert' && w.angelegt ? t('gemeinsam.automatisierung.angelegt-oder', { wert: ereignisName(w.art) }) : ereignisName(w.art)}`;
+        : istPaketWenn(w)
+          ? paketWennText(w, typ, k)
+          : w.art === 'zeitplan'
+            ? `${zeitplanText(w)}${w.jeBenutzer ? t('gemeinsam.automatisierung.fuer-jeden-benutzer', { wert: w.rolle ? t('gemeinsam.automatisierung.der-rolle', { wert: k.rollen.find((r) => r.id === w.rolle)?.name ?? '?' }) : '' }) : ''}`
+            : `${typ && EREIGNISKATALOG[w.art].gruppe !== 'benutzer' ? `${typ.name} ` : ''}${w.art === 'mappe.geaendert' && w.angelegt ? t('gemeinsam.automatisierung.angelegt-oder', { wert: ereignisName(w.art) }) : ereignisName(w.art)}`;
 }
 
 const istFeldKarte = (d: DannKarte): d is Extract<DannKarte, { art: 'feld' | 'feld_verknuepft' }> =>

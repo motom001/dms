@@ -149,6 +149,8 @@ function useAusDokument() {
   // Nach dem Speichern (#1043): Positionen der E-Rechnung anlegen, Mappen, die dazugehören, verknüpfen – abwählbar.
   const [adPositionen, setAdPositionen] = useState<(NonNullable<TypVorschlaege['positionen']> & { an: boolean }) | null>(null);
   const [adDazu, setAdDazu] = useState<Array<NonNullable<TypVorschlaege['dazu']>[number] & { an: boolean }>>([]);
+  // Stammdatenabgleich (#1555): verknüpfte Mappen, deren IBAN, Anschrift … im Dokument anders steht.
+  const [adStammdaten, setAdStammdaten] = useState<NonNullable<TypVorschlaege['stammdaten']>>([]);
   // Hier angelegte Mappen (#1485): Id → Feld, aus dem heraus sie angelegt wurde; spätere Vorschläge nur für dieses Feld.
   const angelegtAus = useRef(new Map<string, string>());
   /** Felder, deren Wert vom Dokument kam – gezogen, angeklickt oder markiert (#1681: daraus lernt die Erkennung). */
@@ -158,6 +160,7 @@ function useAusDokument() {
   return {
     ...{ adOffen, setAdOffen, vorschlaege, setVorschlaege, adNeu, setAdNeu, adMeldung, setAdMeldung },
     ...{ adPositionen, setAdPositionen, adDazu, setAdDazu, angelegtAus, vomDokument, abgelehnt, adAngebote, setAdAngebote },
+    ...{ adStammdaten, setAdStammdaten },
   };
 }
 

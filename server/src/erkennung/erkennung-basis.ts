@@ -50,6 +50,9 @@ import {
   type KiWann,
 } from '../../../shared/src/klassifizierung';
 
+/** false: „Ablago schlägt keine weiteren Pakete vor“ (#1920). */
+export const PAKETVORSCHLAG_EINSTELLUNG = 'erkennung_paketvorschlag';
+
 /** Aufträge im Hintergrund für den Selbsttest (#1675; prozesse/auftrag.ts). */
 export interface SelbsttestAuftraege {
   starte(
@@ -125,6 +128,8 @@ export abstract class ErkennungBasis {
       standard: await this.standard(),
       pakete: await this.erkennPakete(),
       schwelle: await this.schwelle(),
+      // Fehlendes Paket anbieten (#1920): an, solange es niemand abschaltet.
+      paketvorschlag: (await this.einst()?.lies(PAKETVORSCHLAG_EINSTELLUNG)) !== false,
       kiWann: await this.kiWann(),
       kiSchwelle: await this.kiSchwelle(),
     };
@@ -145,15 +150,30 @@ export abstract class ErkennungBasis {
   async setzeStandard(e: unknown): Promise<ReturnType<ErkennungBasis['engineStand']>> {
     const s = this.einst();
     if (!s) throw new Fachfehler(404, t('meldungen.erkennung.einstellungen-sind-nicht'));
-    const x = (e ?? {}) as { paket?: unknown; abfluss?: unknown; schwelle?: unknown; kiWann?: unknown; kiSchwelle?: unknown };
-    // Nur die Schwellen (#1645, #1933, Expertenmodus) bzw. „KI fragen“: die Wahl der Erkennung bleibt, wie sie ist.
+    const x = (e ?? {}) as {
+      paket?: unknown;
+      abfluss?: unknown;
+      schwelle?: unknown;
+      kiWann?: unknown;
+      kiSchwelle?: unknown;
+      paketvorschlag?: unknown;
+    };
+    // Fehlendes Paket anbieten (#1920) und die Schwellen (#1645, #1933, Expertenmodus) bzw. „KI fragen“: die Wahl der Erkennung bleibt.
+    await this.setzePaketvorschlag(s, x);
     await this.setzeKi(s, x);
-    if (!('paket' in x) && ['schwelle', 'kiSchwelle', 'kiWann'].some((k) => k in x)) return this.engineStand();
+    if (!('paket' in x) && ['schwelle', 'kiSchwelle', 'kiWann', 'paketvorschlag'].some((k) => k in x)) return this.engineStand();
     const paket = typeof x.paket === 'string' && x.paket && x.paket !== ENGINE_EINGEBAUT ? x.paket : null;
     if (paket) await this.pruefeWahl(paket, x.abfluss === true);
     await s.schreibe('erkennung_engine', paket ? { paket, ...(x.abfluss === true ? { abfluss: true } : {}) } : null);
     log.info('Erkennung für „Aus Dokument ausfüllen“ gewählt', { paket: paket ?? ENGINE_EINGEBAUT, abfluss: x.abfluss === true });
     return this.engineStand();
+  }
+
+  /** „Ablago schlägt fehlende Pakete vor“ (#1920) speichern. */
+  private async setzePaketvorschlag(s: Einstellungen, x: Record<string, unknown>) {
+    if (!('paketvorschlag' in x)) return;
+    await s.schreibe(PAKETVORSCHLAG_EINSTELLUNG, x.paketvorschlag === false ? false : null);
+    log.info('Fehlende Pakete vorschlagen', { an: x.paketvorschlag !== false });
   }
 
   /** Schwellen (null = zurück zur Vorgabe) und „KI fragen“ (#1645, #1933) aus der Eingabe der Werkbank speichern. */

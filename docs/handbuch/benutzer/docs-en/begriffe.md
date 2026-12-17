@@ -299,6 +299,10 @@ An address of a view or folder, e.g. via "Copy link" – also readable via folde
 <a id="erwahnung"></a>**Mention** (*Erwähnung*) · ✓ everyday word · everyone  
 Naming a folder with @ in formatted text or a note – a user is the special case with an account. A mentioned user gets a task; for other folders, those who have it as a favourite hear about it. The current title is shown.
 
+<a id="zusammenfuhren"></a>**Merge** (*Zusammenführen*) · ✗ technical term · everyone  
+Turning two folders of the same type that were created twice into one. Documents, notes, tasks and references move to the folder that stays; the other goes to the bin.  
+See also: [Bin](#papierkorb), [Link (field)](#verweis).
+
 <a id="neue-post"></a>**New post** (*Neue Post*) · ✓ everyday word · everyone  
 The view with post that has not yet been assigned or completed. Whoever is given post additionally has the task "Post for you".
 
@@ -340,6 +344,10 @@ See also: [Links (tab)](#verknupfungen), [Export](#export), [Archive version](#a
 A to do set by hand for a particular day (folder ▾ → Remind). Until that day it is listed on the folder under “Planned”; technically a run of the automation template “Remind”. Elsewhere also called: follow-up, resubmission.  
 See also: [Planned](#geplant), [Automation template](#automatisierungsvorlage).
 
+<a id="dokumente-anfordern"></a>**Request documents** (*Dokumente anfordern*) · ✓ everyday word · everyone  
+Under New post, create an upload link through which others send files without an account. They arrive as new post for the chosen person.  
+See also: [Upload link](#hochlade-link), [New post](#neue-post).
+
 <a id="suchfeld-oben"></a>**Search box at the top** (*Suchfeld oben*) · ✓ everyday word · everyone  
 The one search box in the header, on every page of the Library. Enter shows all hits in the advanced search; in a view it filters the list and shows the scope as a chip “in: …”.  
 See also: [Advanced search](#erweiterte-suche), [View](#ansicht).
@@ -370,6 +378,10 @@ See also: [Task](#aufgabe), [Deadline](#frist).
 <a id="zum-nachsehen"></a>**To review** (*Zum Nachsehen*) · ~ with explanation · everyone  
 List in the Library with everything Ablago applied on its own with “Do everything, I check afterwards” – post assigned, empty fields filled, folder created –, newest first, with the reason. Each entry has “Correct”, “Wrong” (undoes it and notes that it was wrong) and “Undo”. On the left among the views while something is open, and as a notice on the home page.  
 See also: [What Ablago may do](#was-ablago-darf), [New post](#neue-post), [History](#historie).
+
+<a id="hochlade-link"></a>**Upload link** (*Hochlade-Link*) · ~ with explanation · everyone  
+A link with an expiry date, a maximum number of files and optionally a password. Whoever has it only sees the name of the Library and the text of the requesting person and can upload files – nothing from the Library itself. Can be revoked at any time; every upload is recorded in the post's history and in the log.  
+See also: [Request documents](#dokumente-anfordern), [New post](#neue-post).
 
 ## Administration (workbench) {#verwaltung-werkbank}
 
@@ -455,6 +467,10 @@ See also: [Self-test](#selbsttest).
 <a id="woran-man-ihn-erkennt"></a>**How to recognise it** (*Woran man ihn erkennt*) · ~ with explanation · administration  
 Short sentence in the basics of a folder type (at most 300 characters), e.g. "Contains invoice number, amount and payment deadline". Helps recognition assign a document to the right folder type. The description is for people, this sentence for recognition.  
 See also: [Can be created from post](#kann-aus-post-angelegt-werden).
+
+<a id="wenn-karte-eines-pakets"></a>**If card of a package** (*Wenn-Karte eines Pakets*) · ~ with explanation · administration  
+If card that a package with code declares in its manifest (e.g. "New invoice recognised") and only triggers itself through its service account. In the editor it is listed under "Package: name"; values sent along are available as placeholders, only as declared. With declared folder types, each trigger names a folder the package may read. If the package no longer offers the card, automations on it are switched off.  
+See also: [Call from outside](#aufruf-von-auen), [Run package on schedule](#paket-nach-zeitplan-ausfuhren), [Service account](#dienstkonto).
 
 <a id="von-ablago-mitgeliefert"></a>**Included with Ablago** (*Von Ablago mitgeliefert*) · ~ with explanation · administration  
 Section under Workbench → Packages for what Ablago itself does with documents – text from PDF and text recognition, archive version (PDF/A), convert, edit PDF, letter layout, read e-invoice. Each is shown like a package, with a switch on/off and its settings; it cannot be removed. If a package can do a task too, you choose under "Who does this?" who does it.  

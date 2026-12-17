@@ -14,6 +14,7 @@ import { FremdeMappenVorschau, Herausgeber, SprachVorschau, VorgabenVorschau } f
 import {
   Abhaengigkeiten,
   Ablaufvorlagen,
+  ArchivNeuHaken,
   BeispieleHaken,
   Einleitung,
   EinstellungenHinweis,
@@ -168,6 +169,7 @@ function VorschauListe({
       )}
       <Abhaengigkeiten v={v} z={z} />
       <BeispieleHaken v={v} z={z} />
+      <ArchivNeuHaken v={v} z={z} />
       {/* Mitgelieferte Automatisierungen (#1174): Schalter statt Haken – angelegt werden alle, gewählt wird, welche gleich laufen. */}
       {z.neueAutos.length > 0 && (
         <section className="stapel" aria-label={tx('pakete.ablauf.automatisierungen')}>

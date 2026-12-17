@@ -118,5 +118,6 @@
   "netz.ursache.ipv6": "No connection to {adresse} – network without IPv6?",
   "netz.ursache.verweigert": "Node.js denies network access ({code}).",
   "netz.ursache.name": "The name can’t be resolved ({code}).",
-  "netz.ursache.adresse": "{code} at {adresse}"
+  "netz.ursache.adresse": "{code} at {adresse}",
+  "verwaltung.netz-fuer-benutzer": " (for user {benutzer})"
 }

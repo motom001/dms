@@ -29,7 +29,8 @@ function zumFormular(s: BenutzerPaket): Werte {
 }
 
 /** Je Benutzer gibt es keine Verweise (Mappentyp, Benutzer, Rolle, Ansicht) und keine Feldarten des Kerns. */
-const KEINE_AUSWAHL = { typen: [], benutzer: [], rollen: [], sichten: [] };
+/** Keine Verweise je Benutzer; am Adressfeld der Hinweis für Mein Konto (#2164) – in der Sprache beim Zeichnen. */
+const keineAuswahl = () => ({ typen: [], benutzer: [], rollen: [], sichten: [], adresseHinweis: t('profil.paketbereich.adresse-hinweis') });
 
 type Meldung = { art: 'gut' | 'schlecht'; text: string };
 
@@ -101,7 +102,7 @@ export function PaketBereich({ anfang, geaendert }: { anfang: BenutzerPaket; gea
         </div>
       )}
       {stand.beschreibung.bloecke.map((blk, i) => (
-        <Block key={`${runde}-${i}`} blk={blk} werte={werte} setze={setWerte} fehler={fehler} auswahl={KEINE_AUSWAHL} kern={kern} />
+        <Block key={`${runde}-${i}`} blk={blk} werte={werte} setze={setWerte} fehler={fehler} auswahl={keineAuswahl()} kern={kern} />
       ))}
       <Speicherleiste
         ent={ent}

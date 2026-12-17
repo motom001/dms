@@ -160,6 +160,7 @@
   "archiv.grund.schriften": "fehlende Schriften",
   "archiv.grund.schriftbreiten": "zu breite Ersatzschriften",
   "archiv.grund.werkbank": "Werkbank → Wartung",
+  "archiv.grund.update": "Update von {name} auf {version}",
   "archiv.neu.titel": "Archivfassungen neu erstellen",
   "archiv.neu.phase": "Archivfassungen beim Paket neu anfordern",
   "archiv.neu.einheit": "Dokumente",
@@ -794,5 +795,6 @@
   "fehler-gehaeuft.fehler": "In den letzten 24 Stunden ist es {fehler}-mal von {aufrufe} Aufrufen mit einem Fehler abgebrochen. Im Verlauf siehst du, was es gemeldet hat.",
   "fehler-gehaeuft.zeit": "In den letzten 24 Stunden hat es {fehler}-mal von {aufrufe} Aufrufen zu lange gebraucht und wurde abgebrochen. Im Verlauf siehst du, wann.",
   "fehler-gehaeuft.speicher": "In den letzten 24 Stunden hat es {fehler}-mal von {aufrufe} Aufrufen zu viel Speicher gebraucht und wurde abgebrochen. Im Verlauf siehst du, wann.",
-  "fehler-gehaeuft.knopf": "Zum Verlauf"
+  "fehler-gehaeuft.knopf": "Zum Verlauf",
+  "jebenutzer.fehler.heimnetz": "Bitte nur Hostnamen oder IP-Adressen ohne https:// und Port, höchstens 20."
 }

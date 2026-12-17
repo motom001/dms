@@ -9,7 +9,10 @@
  * - Das Paket bekommt bei einem Aufruf für einen Benutzer nur dessen Werte und `benutzer: { id, sprache, zeitzone }`.
  */
 import {
+  adressHost,
   benutzereinstellungenInSprache,
+  HEIMNETZ_MAX,
+  pruefeBenutzerAdresse,
   benutzerSchluessel,
   darfNutzen,
   nutzungSchluessel,
@@ -23,6 +26,7 @@ import {
 } from '../../../../shared/src/benutzereinstellungen';
 import {
   abschnittsfelder,
+  adressfelder,
   EINTRAG_ID,
   fehlendePflicht,
   listen,
@@ -97,7 +101,10 @@ export class PaketBenutzer {
 
   async nutzung(paket: string): Promise<PaketNutzung> {
     const v = (await this.d.kern.einstellungen?.lies(nutzungSchluessel(paket))) as PaketNutzung | null;
-    return { rollen: Array.isArray(v?.rollen) ? v.rollen.map(String) : null };
+    return {
+      rollen: Array.isArray(v?.rollen) ? v.rollen.map(String) : null,
+      heimnetz: Array.isArray(v?.heimnetz) ? v.heimnetz.map(String) : [],
+    };
   }
 
   private async pruefeNutzung(paket: string, ich: BenutzerImPaket) {
@@ -162,6 +169,13 @@ export class PaketBenutzer {
       sichten: [],
       typVon: () => null,
     });
+    // Benutzer-Adresse (#2164): nur https, nicht ins Heimnetz – außer der Admin hat den Host freigegeben.
+    const heimnetz = (await this.nutzung(paket)).heimnetz ?? [];
+    for (const f of adressfelder(b)) {
+      const v = r.werte[f.schluessel];
+      const falsch = typeof v === 'string' && v ? pruefeBenutzerAdresse(v, heimnetz) : null;
+      if (falsch) r.fehler[f.schluessel] = falsch;
+    }
     const geheim = (f: EinstellungFeld, v: unknown, altWert: unknown, pfad: string) => {
       if (f.typ !== 'geheim') return v;
       const w =
@@ -250,12 +264,19 @@ export class PaketBenutzer {
     const laeufer = this.o.laeufer;
     if (!laeufer?.benutzerAktion) throw new Fachfehler(409, t('meldungen.pakete.pakete-mit-code-laufen'));
     log.info(`Aktion „${a.name}“ von Paket ${x.p.name} für einen Benutzer`, { von: ich.email, paket, aktion: schluessel });
-    const benutzer = { id: ich.id, sprache: ich.sprache ?? null, zeitzone: zeitzone() };
+    const einstellungen = (await this.fuerPaket(paket, ich.id)) ?? {};
+    // Netz nur zur eigenen Adresse (#2164); ins Heimnetz nur, wenn der Admin genau diesen Host freigegeben hat.
+    const adresse = adressfelder(x.e.beschreibung)
+      .map((f) => einstellungen[f.schluessel])
+      .find((v): v is string => typeof v === 'string' && !!v);
+    const host = adressHost(adresse);
+    const heimnetz = !!host && ((await this.nutzung(paket)).heimnetz ?? []).includes(host);
+    const benutzer = { id: ich.id, sprache: ich.sprache ?? null, zeitzone: zeitzone(), netz: { adresse: adresse ?? null, heimnetz } };
     let uhr: ReturnType<typeof setTimeout> | undefined;
     let erg: { ok: boolean; text: string };
     try {
       const text = await Promise.race([
-        laeufer.benutzerAktion(paket, schluessel, (await this.fuerPaket(paket, ich.id)) ?? {}, benutzer),
+        laeufer.benutzerAktion(paket, schluessel, einstellungen, benutzer),
         new Promise<never>((_, nein) => {
           uhr = setTimeout(() => nein(new Error(t('pakete.jebenutzer.fehler.zeit', { s: AKTION_MS / 1000 }))), AKTION_MS);
         }),
@@ -275,27 +296,58 @@ export class PaketBenutzer {
     const x = await this.paket(paket);
     const alle = await this.alle(paket);
     const n = await namen(Object.keys(alle));
+    const nutzung = await this.nutzung(paket);
+    const felder = adressfelder(x.e.beschreibung);
     return {
       bereich: x.e.bereich,
-      rollen: (await this.nutzung(paket)).rollen,
+      adresse: felder.length > 0,
+      rollen: nutzung.rollen,
+      heimnetz: nutzung.heimnetz ?? [],
       verbunden: Object.entries(alle)
-        .map(([benutzer, w]) => ({ benutzer, name: n.get(benutzer) ?? '', geaendert: w.geaendert, stand: w.stand ?? null }))
+        .map(([benutzer, w]) => ({
+          benutzer,
+          name: n.get(benutzer) ?? '',
+          geaendert: w.geaendert,
+          stand: w.stand ?? null,
+          host: felder.map((f) => adressHost(w.werte[f.schluessel])).find(Boolean) ?? null,
+        }))
         .sort((a, b) => a.name.localeCompare(b.name)),
     };
   }
 
-  /** Werkbank: wer das Paket nutzen darf. null = alle Benutzer. */
-  async setzeNutzung(paket: string, rollen: unknown, von: { email: string | null }, rollenIds: readonly string[]): Promise<PaketNutzung> {
+  /**
+   * Werkbank: wer das Paket nutzen darf (rollen null = alle Benutzer) und welche Hosts im Heimnetz Benutzer als Adresse
+   * eintragen dürfen (#2164; fehlt heimnetz, bleibt die Liste).
+   */
+  async setzeNutzung(
+    paket: string,
+    eingabe: { rollen?: unknown; heimnetz?: unknown },
+    von: { email: string | null },
+    rollenIds: readonly string[],
+  ): Promise<PaketNutzung> {
     const x = await this.paket(paket);
+    const rollen = eingabe.rollen ?? null;
     let r: string[] | null = null;
     if (Array.isArray(rollen)) {
       r = [...new Set(rollen.map(String))];
       const unbekannt = r.filter((id) => !rollenIds.includes(id));
       if (unbekannt.length) throw new Fachfehler(422, t('pakete.jebenutzer.fehler.rolle'));
     } else if (rollen !== null) throw new Fachfehler(422, t('pakete.jebenutzer.fehler.rolle'));
-    await this.d.kern.einstellungen?.schreibe(nutzungSchluessel(paket), r ? { rollen: r } : null);
+    const alt = await this.nutzung(paket);
+    const heimnetz = eingabe.heimnetz === undefined ? (alt.heimnetz ?? []) : heimnetzHosts(eingabe.heimnetz);
+    await this.d.kern.einstellungen?.schreibe(
+      nutzungSchluessel(paket),
+      r || heimnetz.length ? { rollen: r, ...(heimnetz.length ? { heimnetz } : {}) } : null,
+    );
     log.info(`Paket ${x.p.name}: nutzen dürfen ${r ? `die Rollen ${r.join(', ')}` : 'alle Benutzer'}`, { von: von.email, paket });
-    return { rollen: r };
+    const neu = heimnetz.filter((h) => !(alt.heimnetz ?? []).includes(h));
+    if (neu.length)
+      log.warn(`Paket ${x.p.name}: Adressen im Heimnetz für Benutzer freigegeben (${neu.join(', ')})`, {
+        von: von.email,
+        paket,
+        hosts: neu,
+      });
+    return { rollen: r, heimnetz };
   }
 
   /** Eine Person ist gelöscht: ihre Werte in allen Paketen mit weg. */
@@ -313,4 +365,25 @@ export class PaketBenutzer {
     await this.d.kern.einstellungen?.schreibe(benutzerSchluessel(paket), null);
     await this.d.kern.einstellungen?.schreibe(nutzungSchluessel(paket), null);
   }
+}
+
+/** Hosts fürs Heimnetz (#2164): nur Namen und IP-Adressen ohne Schema, Port oder Pfad, klein, ohne Doppelte. */
+function heimnetzHosts(v: unknown): string[] {
+  if (!Array.isArray(v) || v.length > HEIMNETZ_MAX) throw new Fachfehler(422, t('pakete.jebenutzer.fehler.heimnetz'));
+  const hosts = [
+    ...new Set(
+      v
+        .map((h) =>
+          String(h)
+            .trim()
+            .toLowerCase()
+            .replace(/^\[|\]$/g, ''),
+        )
+        .filter(Boolean),
+    ),
+  ];
+  for (const h of hosts)
+    if (h.length > 253 || !/^[a-z0-9.:-]+$/.test(h) || adressHost(`https://${h.includes(':') ? `[${h}]` : h}/`) === null)
+      throw new Fachfehler(422, t('pakete.jebenutzer.fehler.heimnetz'));
+  return hosts;
 }

@@ -82,6 +82,7 @@ If you have a **business card**, a till receipt or a letter in front of you, you
 
     **Belongs to this:** if an invoice shows the number of a delivery note that already exists, the box says "Delivery note "…" belongs to this – link it when saving". When you save, Ablago enters the invoice on the delivery note under *Belongs to invoice*. The other way round, Ablago suggests on a new delivery note the invoice whose documents mention its number.
 
+    **Different details than stored:** if the document gives a different **IBAN**, VAT ID, address or customer or contract number than the linked folder – usually the sender –, a notice appears above the form, e.g. "The document gives a different IBAN than the one stored for "Example City Utilities"." with both values. Ablago changes nothing by itself: **Apply to "…"** writes the new value into the linked folder (you need the right to edit it), **This is correct** hides the notice. A different IBAN is highlighted in red, because fraudsters use fake bank details: check it another way, for example by phone on the number you know, before you transfer money. For an IBAN both buttons ask again. This works with the built-in recognition, without AI; your own accounts don't count.
     **Medical case (Belongs to):** if an invoice comes from a practice with an open medical case, Ablago suggests that case under *Belongs to* – with low certainty and the source "matching case with …, the sender". If the letter says "Patient: …" or names a person in the address field, only that person's cases count; an invoice for a child thus goes to the child's case, even when it is addressed to you. Ablago suggests closed cases only if the invoice date falls within their period – handy when you add old papers. If several fit, the most recent one is shown, with "one of … matching cases – please check". If a therapy number that already exists is in the letter, that therapy comes first. It stays a suggestion: check it before you save. The same holds for other folder types with a *Status* that point to the sender.
 
 ### The fields {#die-felder}
@@ -240,6 +241,16 @@ In the confirmation you choose the **reason** – *No longer needed*, *Period ex
     ![Locked button "Delete folder" with a dashed border, padlock and the opened explanation](bilder/mappe-loeschen-warum.png)
 
     Users and system roles can't be deleted in the Library at all; the button is missing there.
+
+### Merging duplicates { #zusammenfuhren }
+
+If you created an organisation or person twice, for example while quickly assigning new post, you can turn them into one. Open the folder that should stay and choose **Merge with another …** in the **Folder** menu:
+
+1. **Find the duplicate folder:** the second folder of the same folder type.
+2. **Preview:** Where the two have different values, you choose for each field which one stays. Below it says what comes along: documents, notes, open tasks and references from other folders and post.
+3. **Merge:** The documents, notes and tasks move to the folder that stays, and all references from other folders and post point to it afterwards. The second folder goes to the [bin](#loschen); restored, it is empty.
+
+The [history](zusammenarbeit.md#historie) of both folders shows an entry **merged**, the one that stays with the values you discarded. You may merge if you may change both folders and delete the second one – and may change every folder that refers to the second one. If a right is missing, the preview says why. Users, roles and post cannot be merged.
 
 ### Delete with linked folders { #mit-verknupften-mappen-loschen }
 

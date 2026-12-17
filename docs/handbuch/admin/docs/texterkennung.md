@@ -129,6 +129,12 @@ Läuft ein Auftrag länger, bricht Ablago ihn ab:
 
 Liest ein Paket die Texte, gelten zusätzlich die Grenzen des [Paket-Läufers](pakete.md).
 
+## Fehlende Pakete { #fehlende-pakete }
+
+Passt ein Brief in *Neue Post* sicher zu einem Mappentyp aus einem Paket, das nicht installiert ist, steht das bei *Wohin gehört das?* – für alle, die den Brief sehen ([Post](https://help.ablago.app/benutzer/aktuell/post/#wohin-gehort-das)). „Sicher“ heißt: Der Brief nennt sich wie der Typ (Name oder eine der Dokumentarten aus *Woran man ihn erkennt*) **und** viele Angaben aus *Woran man ihn erkennt* stehen darin, zusammen mindestens 75 % – und das ist sicherer als jeder installierte Mappentyp. Ablago gleicht dafür nur mit den Mappentypen des offiziellen Katalogs ab, den es zuletzt abgerufen hat (beim Öffnen der Pakete oder in der Einrichtung); es ruft den Katalog dafür nie eigens ab, und nichts aus dem Brief geht hinaus.
+
+Installieren dürfen nur, wer die Pakete verwaltet; **Gleich installieren und verarbeiten** führt durch denselben Ablauf wie in der Werkbank und erkennt den Brief danach neu. Familienmitglieder **bitten** darum: Die Bitte steht auf der [Übersicht](uebersicht.md) mit dem Weg zum Paket, bis es installiert ist. Abschalten: **Ablago schlägt fehlende Pakete vor** auf dieser Seite. Bei *Was Ablago darf: nichts von sich aus* ist der Vorschlag ganz aus.
+
 ## Expertenmodus: Schwellen für den Mappentyp und den KI-Dienst { #schwelle }
 
 Ganz unten auf der Seite klappt **Expertenmodus** die **Schwelle für den Vorschlag** auf: Ab dieser Sicherheit wählt Ablago unter *Wohin gehört das?* einen Mappentyp vor (Vorgabe 30 %, erlaubt 5 bis 95 %). Darunter zeigt Ablago die besten Typen nur zur Auswahl. **Zurück zur Vorgabe** stellt 30 % wieder her. Wie sicher Ablago bei einem Dokument war, sieht man dort unter **Wie sicher ist Ablago?** ([Post](https://help.ablago.app/benutzer/aktuell/post/)). Meist hilft ein besserer Satz unter *Woran man ihn erkennt* am Mappentyp mehr als eine andere Schwelle.
@@ -243,6 +249,8 @@ Etwa nach einem Update des Pakets **PDF/A**, das bessere Archivfassungen macht (
 - Jede neue Archivfassung steht in der **Historie** der Mappe mit Grund: „Archivfassung neu erzeugt (Werkbank → Wartung): …“.
 
 Ohne Paket für die Archivfassung ist der Knopf gesperrt; die Seite nennt den Grund und den Weg zu **Werkbank → Pakete**.
+
+**Gleich beim Update:** Kündigt das Paket an, dass eine neue Version vorhandene Archivfassungen verbessert, bietet die Update-Vorschau unter **Werkbank → Pakete** den Haken **Vorhandene Archivfassungen neu erstellen** an, mit der Anzahl (Vorgabe aus). Angehakt startet nach dem Update derselbe Auftrag wie hier, nur für die mit einer älteren Version erstellten Archivfassungen; in der Historie steht dann „Archivfassung neu erzeugt (Update von PDF/A auf 1.3.0): …“. Auch dafür fragt Ablago nach einer frischen Anmeldung. Läuft gerade ein anderer Auftrag, sagt Ablago das nach dem Update; dann startest du es später hier.
 
 ### „Von“ bereinigen { #absender-bereinigen }
 

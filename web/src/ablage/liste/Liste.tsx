@@ -6,6 +6,7 @@ import { Knopf, KnopfLink, Menue, type MenuePunkt } from '../../bausteine';
 import { Symbol } from '../../Symbol';
 import { geheZu } from '../../ort';
 import { PostKnopf } from '../Post';
+import { DokumenteAnfordernKnopf } from '../DokumenteAnfordern';
 import { spaltenName } from '../spalten';
 import { zahl } from './hilfen';
 import type { ListeProps } from './liste-hooks';
@@ -61,6 +62,8 @@ function Kopf({ l }: { l: ListeKern }) {
             <PostKnopf />
           </div>
         )}
+        {/* „Dokumente anfordern“ (#2004): andere laden über einen Link in die Neue Post. */}
+        {p.post && p.typ && <DokumenteAnfordernKnopf />}
         <Knopf groesse="klein" nurSymbol={t('ablage.liste.neu-laden')} onClick={neuLaden}>
           <Symbol name="neu-laden" />
         </Knopf>

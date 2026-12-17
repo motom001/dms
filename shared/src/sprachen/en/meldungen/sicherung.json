@@ -112,6 +112,7 @@
   "vollexport.nicht-enthalten-nachweis-journal": "not included: monthly evidence journal (#1053, technical, part of the backup)",
   "vollexport.nicht-enthalten-notfallcode-vom": "not included: emergency code from the emergency sheet (#815, only a hash)",
   "vollexport.nicht-enthalten-abruf-links": "not included: download links of access requests (#455, hashes; the evidence is in daten/historie.jsonl)",
+  "vollexport.nicht-enthalten-hochlade-links": "not included: upload links (#2004, hashes; what was uploaded is in daten/historie.jsonl)",
   "vollexport.nicht-enthalten-anmeldungen": "not included: sign-ins",
   "vollexport.nicht-enthalten-profilbilder": "not included: profile pictures (included in the backup)",
   "vollexport.nicht-enthalten-zustand-zwischen": "not included: state between requests (failed attempts, locks, one-time tickets, #744)",

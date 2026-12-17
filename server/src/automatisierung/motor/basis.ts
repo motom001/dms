@@ -26,6 +26,7 @@ import {
 import { oeffentlichErreichbar } from '../../../../shared/src/auskunft';
 import type { Benutzer } from '../../../../shared/src/model';
 import type { Zugriff } from '../../kern';
+import type { InstalliertesPaket } from '../../../../shared/src/pakete';
 
 /** Uhr, Systemkonto, Kontext und Ansicht; die Felder aus dem Konstruktor abstrakt angekündigt. */
 export abstract class AutomatisierungBasis {
@@ -86,16 +87,28 @@ export abstract class AutomatisierungBasis {
             .flatMap((a) => a.dann.flatMap((d) => (d.art === 'paket' && d.aufgabe ? [d.aufgabe] : []))),
         ),
       ].sort();
+    // Wenn-Karten der Pakete (#1318): Mappentypen als Ids dieser Ablage.
+    const wennKarten = async (p: InstalliertesPaket) => {
+      const l = p.laeufer?.wennKarten;
+      if (!l?.length) return {};
+      const auf = await this.d.dienst.rechtepruefung.typverweise(p.id, pakete, k.typen);
+      return {
+        wennKarten: l.map(({ mappentypen, ...x }) => ({ ...x, ...(mappentypen?.length ? { typen: [...auf(mappentypen)] } : {}) })),
+      };
+    };
     // Ziele nach außen (#671): Eine Karte „URL aufrufen“ ohne freigegebenes Ziel ist ein Problem (rot, angehalten).
     return {
       ...k,
-      pakete: pakete.map((p) => ({
-        id: p.id,
-        name: p.name,
-        zeitplan: !!p.laeufer?.ereignisse.includes('zeitplan.ausgefuehrt'),
-        aufgaben: aufgaben(p.id),
-        ...(p.laeufer?.karten?.length ? { karten: p.laeufer.karten } : {}),
-      })),
+      pakete: await Promise.all(
+        pakete.map(async (p) => ({
+          id: p.id,
+          name: p.name,
+          zeitplan: !!p.laeufer?.ereignisse.includes('zeitplan.ausgefuehrt'),
+          aufgaben: aufgaben(p.id),
+          ...(p.laeufer?.karten?.length ? { karten: p.laeufer.karten } : {}),
+          ...(await wennKarten(p)),
+        })),
+      ),
       ziele: await this.ausleitung.ziele(),
     };
   }

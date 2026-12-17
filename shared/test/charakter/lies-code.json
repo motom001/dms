@@ -511,7 +511,7 @@
     "code": null,
     "fehler": [
       "code.archivfassung.typen: „kein mime“ ist kein Dateityp (z. B. image/jpeg).",
-      "code.archivfassung: „nur_scans“ gibt es nicht (nur typen und auswahl).",
+      "code.archivfassung: „nur_scans“ gibt es nicht (nur typen, auswahl und neuAb).",
       "code.archivfassung: braucht code.rechte.schnittstellen: [dms:archivfassung]."
     ]
   },

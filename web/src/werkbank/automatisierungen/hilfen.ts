@@ -1,6 +1,7 @@
 import {
   istAufruf,
   istBetrieb,
+  paketWennOhneMappe,
   REIHENFOLGE,
   WENN_EREIGNISSE,
   zeitplanFuerPaket,
@@ -38,7 +39,7 @@ export const ereignisName = (art: string) =>
         ? t('automatisierung.wenn.aufruf')
         : t.frei(`ereignisse.name.${ereignisSchluessel(art as never)}`);
 /** Wenn-Karte ohne Mappe: Werkbank-Karten (#677) und „Aufruf von außen“ (#679). */
-export const ohneMappeWenn = (w: WennKarte) => istBetrieb(w) || istAufruf(w);
+export const ohneMappeWenn = (w: WennKarte) => istBetrieb(w) || istAufruf(w) || paketWennOhneMappe(w);
 export const zeit = (iso: string | null | undefined) =>
   iso ? new Date(iso).toLocaleString(gebietsschema(), { dateStyle: 'short', timeStyle: 'short' }) : '';
 export const ZUSTAND_ART: Record<string, string> = {

@@ -477,7 +477,8 @@ code:
       - { schluessel: pruefen, name: Verbindung prüfen }
 ```
 
-- Felder, Listen, Aktionen und `beschriftungen` wie unter `code.einstellungen`, aber **ohne** die Typen, die die Ablage betreffen (`mappentyp`, `feld`, `benutzer`, `rolle`, `sicht`), ohne `adresse` und ohne Feldarten des Kerns.
+- Felder, Listen, Aktionen und `beschriftungen` wie unter `code.einstellungen`, aber **ohne** die Typen, die die Ablage betreffen (`mappentyp`, `feld`, `benutzer`, `rolle`, `sicht`), und ohne Feldarten des Kerns.
+- **Adresse je Benutzer** (`typ: adresse`, höchstens eine): Bei einer Aktion für diese Person darf das Paket zu ihr ins Netz, und zwar zum **Host mit Port** (nicht nur zum Pfad darunter) und zu Hosts **derselben registrierbaren Domain** mit demselben Port (`caldav.icloud.com` → `p42-caldav.icloud.com`; nach der eingebauten Public Suffix List, nicht unter privaten Endungen wie `github.io`). Nur `https://`, jede aufgelöste Adresse wird beim Verbinden geprüft, Weiterleitungen folgt der Läufer nicht. Ins Heimnetz nur Hosts, die die Verwaltung beim Paket freigibt. Dienst-Adressen der Verwaltung gelten in solchen Aufrufen nicht; das Protokoll nennt Host und Benutzer-Id, nie den Pfad.
 - Nur die Person selbst sieht und ändert ihre Werte; die Verwaltung sieht in der Werkbank nur, **wer** verbunden ist, und legt fest, wer das Paket nutzen darf (Vorgabe: alle Benutzer, sonst ausgewählte Rollen). Geheimnisse werden wie sonst einzeln verschlüsselt.
 - Eine Aktion bekommt `{ "aktion": "<schluessel>", "einstellungen": { … }, "benutzer": { "id", "sprache", "zeitzone" } }`: die Werte **dieser** Person im Klartext, ohne Zugriff auf die Ablage. Der zurückgegebene Text steht danach als Stand in Mein Konto.
 - Trennt jemand die Verbindung oder wird die Person gelöscht, sind ihre Werte weg; beim Entfernen des Pakets die Werte aller.

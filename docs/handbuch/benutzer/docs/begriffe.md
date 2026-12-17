@@ -254,6 +254,10 @@ Siehe auch: [Verknüpfungen](#verknupfungen), [Export](#export), [Archivfassung]
 Aus einer Vorlage und den Angaben einer Mappe entsteht ein Brief als PDF (Mappe ▾ → Brief aus Vorlage …) – mit Briefkopf, Anschrift, Datum und Betreff, etwa eine Kündigung zum Vertrag. Eingesetzt wird nur, was die Person sehen darf, nie Passwörter; fehlt etwas, steht eine sichtbare Lücke wie [Vertragsnummer] im Brief. Ablegen als Dokument oder herunterladen.  
 Siehe auch: [Vorlage](#vorlage), [Eigene Organisation](#eigene-organisation).
 
+<a id="dokumente-anfordern"></a>**Dokumente anfordern** · ✓ Alltagswort · alle  
+Unter Neue Post einen Hochlade-Link anlegen, über den andere ohne Konto Dateien schicken. Sie landen als Neue Post bei der gewählten Person. Andere sagen dazu: Datei-Anfrage, Upload-Link, Dateien einsammeln.  
+Siehe auch: [Hochlade-Link](#hochlade-link), [Neue Post](#neue-post).
+
 <a id="e-rechnung"></a>**E-Rechnung** · ~ mit Erklärung · alle  
 Rechnung als strukturierte Daten (XML) nach EN 16931 – XRechnung (UBL oder CII, als eigene XML-Datei) oder ZUGFeRD/Factur-X (die XML steckt im PDF). „Aus Dokument ausfüllen“ übernimmt Angaben und Positionen direkt aus den Daten; das Original bleibt unverändert.  
 Siehe auch: [Archivfassung](#archivfassung).
@@ -293,6 +297,10 @@ Siehe auch: [Feld](#feld).
 
 <a id="historie"></a>**Historie** · ✓ Alltagswort · alle  
 Die Geschichte einer Mappe – Änderungen vorher und nachher, Dokumente, Papierkorb, Notizen, Aufgaben. Das technische Betriebsprotokoll heißt dagegen „Protokoll“.
+
+<a id="hochlade-link"></a>**Hochlade-Link** · ~ mit Erklärung · alle  
+Ein Link mit Ablaufdatum, Höchstzahl an Dateien und wahlweise Passwort. Wer ihn hat, sieht nur den Namen der Ablage und den Text der anfordernden Person und kann Dateien hochladen – nichts aus der Ablage selbst. Lässt sich jederzeit widerrufen; jedes Hochladen steht in der Historie der Post und im Protokoll. Andere sagen dazu: Datei-Anfrage, Upload-Link.  
+Siehe auch: [Dokumente anfordern](#dokumente-anfordern), [Neue Post](#neue-post).
 
 <a id="kachel"></a>**Kachel** · ✓ Alltagswort · alle  
 Ein Feld auf der Startseite (und der Übersicht der Werkbank) mit einer Zahl oder einer kurzen Liste und einem Klick dahinter, z. B. „Zu erledigen“ oder eine Ansicht.  
@@ -366,6 +374,10 @@ Siehe auch: [Was Ablago darf](#was-ablago-darf), [Neue Post](#neue-post), [Histo
 
 <a id="zuordnen"></a>**Zuordnen** · ✓ Alltagswort · alle  
 Post einer vorhandenen oder neuen Mappe zuweisen. Die Dokumente wandern dabei in das Register der Mappe.
+
+<a id="zusammenfuhren"></a>**Zusammenführen** · ✗ Fachwort · alle  
+Zwei Mappen desselben Typs, die doppelt angelegt wurden, zu einer machen. Dokumente, Notizen, Aufgaben und Verweise kommen in die bleibende Mappe, die andere in den Papierkorb.  
+Siehe auch: [Papierkorb](#papierkorb), [Verweis](#verweis).
 
 <a id="ubergeordnete-mappe"></a>**Übergeordnete Mappe** · ✓ Alltagswort · alle  
 Die Mappe, zu der ein Teil gehört – etwa die Rechnung ihrer Positionen. An ihr stehen die Teile (meist als Tabelle), an ihr legt man neue an, und mit ihr gehen sie beim Löschen und Wiederherstellen.  
@@ -599,6 +611,10 @@ Siehe auch: [Paket](#paket), [Übersicht](#ubersicht).
 <a id="was-mitkommt"></a>**Was mitkommt** · ✓ Alltagswort · Verwaltung  
 Alles, was ein Paket mitbringt – Mappentypen, Ansichten, mitgelieferte Mappen, Beispiele, Wortlisten, Automatisierungen, Automatisierungsvorlagen, Aktionen im Menü „Mappe“, Einstellungen, Rechte und Netz – in derselben Reihenfolge wie im Katalog. Steht auf der Paketseite und in der Vorschau; beim Update ist Neues als „neu in dieser Version“ markiert. Dazu die Kurzanleitung „So nutzt du es“, die Ablago einmal direkt nach der Installation zeigt.  
 Siehe auch: [Paket](#paket), [Paketkatalog](#paketkatalog).
+
+<a id="wenn-karte-eines-pakets"></a>**Wenn-Karte eines Pakets** · ~ mit Erklärung · Verwaltung  
+Wenn-Karte, die ein Paket mit Code im Manifest anmeldet (z. B. „Neue Rechnung erkannt“) und nur selbst über sein Dienstkonto auslöst. Im Editor steht sie unter „Paket: Name“; mitgeschickte Werte stehen als Platzhalter bereit, nur wie angemeldet. Mit angemeldeten Mappentypen nennt jede Auslösung eine Mappe, die das Paket lesen darf. Bietet das Paket die Karte nicht mehr an, werden Automatisierungen daran ausgeschaltet.  
+Siehe auch: [Aufruf von außen](#aufruf-von-auen), [Paket nach Zeitplan ausführen](#paket-nach-zeitplan-ausfuhren), [Dienstkonto](#dienstkonto).
 
 <a id="werkbank-anpassen"></a>**Werkbank anpassen** · ~ mit Erklärung · Verwaltung  
 Legt fest, welche Bereiche links in der Werkbank stehen – nach einer Stufe („Einsteiger“, „Haushalt“, „Selbständig“, „Betrieb“ oder „Alles“) und mit Abweichungen. Gruppen und Bereiche lassen sich per Ziehen sortieren. Die Einstellung gilt für alle, die verwalten; jede Person sieht nur ihre eigenen Bereiche. Ausblenden schaltet nichts ab. Neue Installationen starten mit der Stufe aus dem Einrichtungsassistenten; Installationen von vor dieser Einstellung zeigen alles.  
@@ -878,6 +894,7 @@ Wer Oberfläche, Handbuch, Hilfetexte oder Release-Notizen schreibt, verwendet d
 | Herausgeber | Anbieter (für Pakete), Autor (ist die Person, die es geschrieben hat), Publisher | `herausgeber, InstalliertesPaket.herausgeber` |
 | Hinweis von Paketen | Warnung, Fehler, Meldung von Ablago | `PaketHinweis, dms:hinweise` |
 | Historie | Protokoll (an der Mappe), Verlauf (an der Mappe) | `Historieneintrag` |
+| Hochlade-Link | Upload-Link, Freigabelink | `hochladeLinks, hochlade_links` |
 | Ist Teil einer anderen Mappe | Untertyp, Untermappentyp, Vererbung | `Mappentyp.teilVon, gehoertZu, shared/src/teile.ts` |
 | Kachel | Widget, Karte (für die Kachel) | `Kachel` |
 | Kann aus Post angelegt werden | – | `Mappentyp.ausPost` |
@@ -949,6 +966,7 @@ Wer Oberfläche, Handbuch, Hilfetexte oder Release-Notizen schreibt, verwendet d
 | Vorschaubild | Thumbnail, Miniatur | `vorschau` |
 | Was Ablago darf | Vertrauensstufe, Stufe 1/2/3, Sicherheitsstufe | `darf, DarfStand, PAKETE_GRENZEN, SELBST_STUFEN (intern Vertrauensstufen)` |
 | Was mitkommt | – | `Mitkommt` |
+| Wenn-Karte eines Pakets | Trigger, Paket-Ereignis, Custom Event | `WennPaket, art: paket, code.wenn_karten, /api/v1/pakete/wenn/{karte}` |
 | Werkbank anpassen | – | `WerkbankAnsicht, VORLAGEN` |
 | Werkbank-Karte | Betriebskarte, Systemkarte | `BETRIEB_WENN, DannKarte art: sicherung, SYSTEMKONTO_WERKBANK` |
 | Woran man ihn erkennt | – | `Mappentyp.erkennbarAn` |
