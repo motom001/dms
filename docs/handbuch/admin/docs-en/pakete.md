@@ -223,6 +223,8 @@ The deletion log records removed presets as "unused package presets removed".
 
 **Look for new versions** queries the catalogues (at the push of a button) and marks every package under **Installed** for which there is something newer, with the new version. In the package, **Update to … …** shows a preview of what is added and a link to the changes. After the update the marker disappears at once; if there is an even newer version by now, that one is shown.
 
+**New add-ons** for installed packages (such as "Abruf beim KBA" for the package Fahrzeuge) are shown by Ablago after the search at the top in a notice of their own: "New for Fahrzeuge: Abruf beim KBA". The button then also says "1 new add-on". Nothing is installed by itself, because some add-ons fetch data from the internet. **View and install** opens the add-on (with several, the main package with "Goes with it"). **Hide** is remembered by your browser; if another add-on comes along later, it shows up again.
+
 The update runs **in steps like installing**: the step bar at the top, **Back** and **Next: …** at the bottom, **Update** last. There are only the steps the update needs:
 
 - **Origin** – for packages outside the official catalogue or when the package names a [publisher](#herausgeber) for the first time; one tick.
