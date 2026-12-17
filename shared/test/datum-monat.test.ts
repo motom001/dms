@@ -8,7 +8,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { pruefeVorschlaege, vorschlaegeAus } from '../src/erkennung';
 import { formatiere, pruefeMappe, type Feld, type Mappentyp } from '../src/model';
-import { leseMonat, monatsletzter, monatText, nurMonat } from '../src/monatsdatum';
+import { genauText, gespeichert, leseGenau, leseMonat, monatsletzter, monatText, nurJahr, nurMonat, ohneTag } from '../src/monatsdatum';
 
 type Typ = Pick<Mappentyp, 'felder'>;
 const feld = (key: string, label: string, typ: Feld['typ'], x: Partial<Feld> = {}): Feld => ({ key, label, typ, ...x });
@@ -133,5 +133,74 @@ describe('Genauigkeit Monat: Erkennung (#1722)', () => {
     assert.equal(vorschlaege.naechste_hu?.wert, '2028-04-30');
     const tag = pruefeVorschlaege(HU(null) as Mappentyp, { naechste_hu: '2028-04-01' });
     assert.equal(tag.vorschlaege.naechste_hu?.wert, '2028-04-01');
+  });
+});
+
+describe('Genauigkeit Jahr, Monatserster und weitere Schreibweisen (#1715)', () => {
+  const jahr = feld('geeicht_bis', 'Geeicht bis', 'datum', { genauigkeit: 'jahr' });
+  const abrechnung = feld('abrechnungsmonat', 'Abrechnungsmonat', 'datum', { genauigkeit: 'monat', monatstag: 'erster' });
+
+  it('gespeichert: Jahr → 31.12., mit monatstag erster der Erste; Tag bleibt', () => {
+    assert.equal(gespeichert(jahr, '2031'), '2031-12-31');
+    assert.equal(gespeichert(jahr, '2031-04-15'), '2031-12-31');
+    assert.equal(gespeichert({ ...jahr, monatstag: 'erster' }, '2031'), '2031-01-01');
+    assert.equal(gespeichert(abrechnung, '2026-11-30'), '2026-11-01');
+    assert.equal(gespeichert(abrechnung, '2026-11'), '2026-11-01');
+    assert.equal(gespeichert(feld('d', 'D', 'datum'), '2026-11-17'), '2026-11-17');
+    for (const x of ['31', '2031-13', 'abc']) assert.equal(gespeichert(jahr, x), null, x);
+  });
+
+  it('Anzeige „2031“ und „11/2026“; Eingabe Jahr oder Monat', () => {
+    assert.equal(formatiere(jahr, '2031-12-31'), '2031');
+    assert.equal(formatiere(abrechnung, '2026-11-01'), '11/2026');
+    assert.equal(genauText(jahr, '2031-12-31'), '2031');
+    for (const x of ['2031', ' 2031 ', '04/2031', '15.04.2031', '2031-04-15']) assert.equal(leseGenau(jahr, x), '2031-12-31', x);
+    assert.equal(leseGenau(abrechnung, '11/2026'), '2026-11-01');
+    for (const x of ['', '31', 'April']) assert.equal(leseGenau(jahr, x), null, x);
+    assert.ok(nurJahr(jahr) && ohneTag(jahr) && ohneTag(abrechnung) && !nurJahr(abrechnung));
+  });
+
+  const BRIEF = 'Prüfdienst Muster · Musterstraße 1 · 12345 Musterstadt\nHalterin: Lena Muster\nDatum: 14.01.2026\n';
+
+  it('Erkennung Monat: „04/28“, „04.28“, englische Monatsnamen, „OKT. 2028“', () => {
+    for (const [zeile, wert] of [
+      ['(8) Nächste HU: 04/28', '2028-04-30'],
+      ['(8) Nächste HU 06.23', '2023-06-30'],
+      ['(8) Nächste HU: OKT. 2028', '2028-10-31'],
+      ['(8) Nächste HU: October 2028', '2028-10-31'],
+      ['(8) Nächste HU: May 2028', '2028-05-31'],
+      ['(8) Nächste HU: Dec 2027', '2027-12-31'],
+      ['(8) Nächste HU: Mar. 2028', '2028-03-31'],
+    ])
+      assert.equal(hu(BRIEF + zeile)?.wert, wert, zeile);
+    // Ohne Erkennungswörter neben der Bezeichnung, aber nie aus einem Betrag.
+    assert.equal(hu(BRIEF + 'Nächste HU 04/28', 'monat', false)?.wert, '2028-04-30');
+    assert.equal(hu(BRIEF + 'Nächste HU Gebühr 04.28 €', 'monat', false), undefined);
+    // Ein Feld mit Genauigkeit Tag nimmt keinen Monat auf Englisch.
+    assert.equal(hu('(8) Nächste HU: October 2028', null), undefined);
+  });
+
+  it('Erkennung Jahr: „geeicht bis 2031“, ein Monat oder Datum zählt für sein Jahr', () => {
+    const typ = { felder: [feld('geeicht_bis', 'Geeicht bis', 'datum', { genauigkeit: 'jahr', erkennung: {} })] };
+    const v = (text: string) => vorschlaegeAus(typ, BRIEF + text, undefined, { heute: HEUTE }).geeicht_bis?.wert;
+    assert.equal(v('Zähler geeicht bis 2031'), '2031-12-31');
+    assert.equal(v('Geeicht bis: 04/2027'), '2027-12-31');
+    assert.equal(v('Geeicht bis 15.06.2027'), '2027-12-31');
+    assert.equal(v('Bitte prüfen.'), undefined, 'nie das Briefdatum');
+    assert.equal(v('Geeicht bis Zählernummer 120318'), undefined, 'keine Jahreszahl aus einer Nummer');
+    const mitWort = {
+      felder: [feld('geeicht_bis', 'Eichfrist', 'datum', { genauigkeit: 'jahr', erkennung: { woerter: { vor: ['geeicht bis'] } } })],
+    };
+    assert.equal(vorschlaegeAus(mitWort, BRIEF + 'Zähler geeicht bis 2031', undefined, { heute: HEUTE }).geeicht_bis?.wert, '2031-12-31');
+  });
+
+  it('Monatserster aus der Erkennung und aus Paketantworten', () => {
+    const typ = { felder: [{ ...abrechnung, erkennung: {} }] };
+    assert.equal(
+      vorschlaegeAus(typ, BRIEF + 'Abrechnungsmonat: November 2026', undefined, { heute: HEUTE }).abrechnungsmonat?.wert,
+      '2026-11-01',
+    );
+    const p = pruefeVorschlaege(typ as Mappentyp, { abrechnungsmonat: '2026-11-30' });
+    assert.equal(p.vorschlaege.abrechnungsmonat?.wert, '2026-11-01');
   });
 });
