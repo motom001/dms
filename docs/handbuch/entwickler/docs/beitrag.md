@@ -4,14 +4,14 @@
 
 1. **Voraussetzungen** aus [Loslegen](loslegen.md#voraussetzungen) installieren: Node.js 26, Docker (für PostgreSQL), `qpdf` und `poppler-utils`.
 2. **Holen und starten:** `git clone`, `npm install`, `docker compose up -d db`, dann `npm run dev` – Ablago läuft unter http://localhost:5173.
-3. **Ein Issue aussuchen:** am besten eines mit dem Label `good first issue`, das schon `freigegeben` ist. Im Issue kurz sagen, dass du es übernimmst.
+3. **Ein Issue aussuchen:** am besten eines mit dem Label `good first issue`, das schon im Status *Backlog* steht. Im Issue kurz sagen, dass du es übernimmst.
 4. **Einen Branch anlegen** und ändern. Die Begriffe im Code sind deutsch; das [Wörterbuch für Entwickler](woerterbuch.md) nennt zu jedem das englische Wort.
 5. **Prüfen:** `npm run pruefen` (eine Minute: Release-Schnipsel, Formatierung, Bestandslisten), dann `npm test -w server` oder nur die betroffene Testdatei, `npm run typecheck` und `npm run lint`. Für Änderungen an der Oberfläche `npm run rauchtest -- <bereich>`.
 6. **Pull Request** öffnen – die Punkte unten zeigen, was dazugehört. Beim ersten Pull Request stimmst du einmalig dem [CLA](#cla) zu.
 
 ## Vor dem Pull Request
 
-- Das Issue trägt das Label **`freigegeben`**.
+- Das Issue steht im Status **Backlog** oder weiter, nicht mehr im *Draft*. Den Pull Request erst als Entwurf öffnen, mit `Closes #…`.
 - **Leitplanken eingehalten** ([Was jeder Beitrag einhält](index.md#was-jeder-beitrag-einhalt)): kein neuer Weg nach draußen ohne ausdrückliche Zustimmung und ohne Zeile in [Wege nach draußen](nach-draussen.md#wege-nach-draussen), keine Telemetrie, nichts von fremden Servern, offene Formate im Export, keine heimliche Änderung bei Updates.
 - Ein eigener Branch, z. B. `abwesenheit-vertreter`, von aktuellem `main`.
 - **Tests** für das Neue, im Arbeitsspeicher und, wo Daten gespeichert werden, auch gegen PostgreSQL.

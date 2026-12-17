@@ -115,3 +115,29 @@ describe('Plausibilität der Felder (#1693, Teil 2)', () => {
     assert.equal(gut.ende?.hinweis, undefined);
   });
 });
+
+describe('Fälligkeit nicht vor dem Datum des Schreibens (#1693)', () => {
+  const typ = {
+    felder: [
+      f('datum', 'Rechnungsdatum', 'datum', { art: 'datum' }),
+      f('faellig_am', 'Fällig am', 'datum'),
+      f('leistung_am', 'Leistungsdatum', 'datum'),
+    ],
+  };
+
+  it('„Zahlbar bis“ vor dem Datum des Schreibens: unsicher mit Hinweis', () => {
+    const v = vorschlaegeAus(typ, `${kopf}\nZahlbar bis 20.11.2026`, undefined, opt);
+    assert.equal(v.faellig_am?.wert, '2026-11-20');
+    assert.equal(v.faellig_am?.sicherheit, 'niedrig');
+    assert.match(v.faellig_am?.hinweis ?? '', /Fällig am/);
+    assert.equal(v.datum?.wert, '2026-12-02');
+  });
+
+  it('danach bleibt es, wie es war; ein Leistungsdatum davor ist üblich', () => {
+    const v = vorschlaegeAus(typ, `${kopf}\nZahlbar bis 16.12.2026\nLeistungsdatum 20.11.2026`, undefined, opt);
+    assert.equal(v.faellig_am?.sicherheit, 'mittel');
+    assert.equal(v.faellig_am?.hinweis, undefined);
+    assert.equal(v.leistung_am?.wert, '2026-11-20');
+    assert.equal(v.leistung_am?.hinweis, undefined);
+  });
+});

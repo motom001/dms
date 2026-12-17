@@ -4,6 +4,7 @@
  * wird je Lauf nur über die Dokument-Ids, die beide Berichte haben; schlechtere Zahlen stehen als Hinweis da.
  */
 import { anteil, auswerten, bewerte, feldarten, WEGE } from './wertung.mjs';
+import { KI_PAKET } from './ki.mjs';
 
 const NAMEN = {
   typ1: 'Mappentyp Platz 1',
@@ -22,6 +23,15 @@ const WENIGER_BESSER = new Set(['sicherFalsch', 'fuellVorn']);
 const SPIELRAUM = 0.5;
 
 const zelle = (k) => (k?.von ? `${anteil(k).toFixed(1)} % (${k.ja}/${k.von})` : '–');
+
+/** Mittel und 90-%-Wert (nächster Rang) einer Liste von Millisekunden; null ohne Werte. */
+export function zeiten(ms) {
+  const w = ms.filter((x) => Number.isFinite(x)).sort((a, b) => a - b);
+  if (!w.length) return null;
+  return { mittel: w.reduce((a, b) => a + b, 0) / w.length, p90: w[Math.ceil(0.9 * w.length) - 1], n: w.length };
+}
+const sek = (ms) => `${(ms / 1000).toFixed(1)} s`;
+const zeitZelle = (z) => (z ? `${sek(z.mittel)} · ${sek(z.p90)}` : '–');
 
 /** Kennzahlen eines Laufs, wahlweise nur über bestimmte Ids. */
 function kennzahlen(lauf, ids) {
@@ -186,6 +196,7 @@ function kiAbschnitt(laeufe) {
       ['', ...mit.map(([n]) => n)],
       [
         ['Anbieter · Modell', ...mit.map(([, l]) => `${l.ki.anbieter} · ${l.ki.modell}`)],
+        ['Dienst', ...mit.map(([, l]) => l.ki.dienst ?? '–')],
         [
           'Antwort · Kontext · Zeitgrenze',
           ...mit.map(([, l]) =>
@@ -205,13 +216,85 @@ function kiAbschnitt(laeufe) {
         ],
         ['„Wohin gehört das?“ geantwortet', ...mit.map(([, l]) => kiStaende(l.ergebnisse) || '–')],
         ['Aufrufe (Fehler, Zeit um)', ...mit.map(([, l]) => `${v(l, 'aufrufe')} (${v(l, 'fehler')}, ${v(l, 'zeitueberschreitungen')})`)],
+        ['Aufrufe je Dokument', ...mit.map(([, l]) => (l.ergebnisse.length ? (v(l, 'aufrufe') / l.ergebnisse.length).toFixed(1) : '–'))],
+        [
+          'Von der Prüfung verworfen (Wohin · Ausfüllen)',
+          ...mit.map(([, l]) => {
+            const x = verworfen(l.ergebnisse);
+            return `${x.wohin} · ${x.ausfuellen} von ${x.abfragen} Abfragen`;
+          }),
+        ],
         ['Token hinein · heraus', ...mit.map(([, l]) => `${v(l, 'tokenEin')} · ${v(l, 'tokenAus')}`)],
         ['Kosten geschätzt', ...mit.map(([, l]) => `${Number(v(l, 'kostenUsd')).toFixed(2)} USD (Budget ${l.ki.budget ?? '–'})`)],
         ['Abgebrochen', ...mit.map(([, l]) => l.abgebrochen ?? 'nein')],
       ],
     ),
     '',
-    'Kosten aus den Token, die der Dienst meldet, mal Listenpreis; die Rechnung des Anbieters ist maßgeblich.',
+    'Kosten aus den Token, die der Dienst meldet, mal Listenpreis; die Rechnung des Anbieters ist maßgeblich. „Verworfen“: Angaben des KI-Assistenten, die die Prüfung des Kerns nicht übernommen hat (unbekannter Typ, Wert passt nicht zum Feld oder steht nicht im Dokument). Der Dienst steht nur als Hostname da, eine Adresse aus dem eigenen Netz als „eigenes Netz“.',
+  ];
+}
+
+/** Was die Prüfung des Kerns von den Antworten des KI-Assistenten verworfen hat (#1698). */
+function verworfen(ergebnisse) {
+  let wohin = 0;
+  let ausfuellen = 0;
+  let abfragen = 0;
+  for (const e of ergebnisse) {
+    for (const w of e.wegeStand ?? []) if (w.weg === 'ki') wohin += w.verworfen ?? 0;
+    const a = e.ausfuellen?.[KI_PAKET];
+    if (a) {
+      ausfuellen += a.verworfen;
+      abfragen += a.abfragen;
+    }
+  }
+  return { wohin, ausfuellen, abfragen };
+}
+
+/** Der Lauf ohne KI-Assistent zu einem Lauf mit: „ki-assistent“ → „messen“, „lernen-ki-assistent“ → „lernen“, „messen-claude“ → „messen“. */
+export const ohneKi = (name) => (name === 'ki-assistent' ? 'messen' : name.replace(/-(ki-assistent|claude|dienst)$/, ''));
+
+/**
+ * Mit und ohne KI-Assistent (#1698): je Lauf mit KI der Lauf ohne KI derselben Version, über dieselben Dokumente –
+ * Kennzahlen, Zeit je Dokument und Punkte Unterschied.
+ */
+function kiVergleichAbschnitt(laeufe) {
+  const je = new Map(laeufe);
+  const paare = laeufe.filter(([n, l]) => l.ki && ohneKi(n) !== n && je.has(ohneKi(n)));
+  if (!paare.length) return [];
+  const zeilen = [];
+  for (const [n, l] of paare) {
+    const m = je.get(ohneKi(n));
+    const ids = new Set(l.ergebnisse.map((e) => e.id).filter((id) => m.ergebnisse.some((x) => x.id === id)));
+    const a = auswerten(m.ergebnisse.filter((e) => ids.has(e.id))).gesamt;
+    const b = auswerten(l.ergebnisse.filter((e) => ids.has(e.id))).gesamt;
+    for (const k of Object.keys(NAMEN)) {
+      if (!a[k]?.von && !b[k]?.von) continue;
+      const d = a[k]?.von && b[k]?.von ? anteil(b[k]) - anteil(a[k]) : null;
+      zeilen.push([
+        `${n} gegen ${ohneKi(n)}`,
+        NAMEN[k],
+        zelle(a[k]),
+        zelle(b[k]),
+        d === null ? '–' : `${d >= 0 ? '+' : ''}${d.toFixed(1)}`,
+      ]);
+    }
+    const za = zeiten(m.ergebnisse.filter((e) => ids.has(e.id)).map((e) => e.msErkennung));
+    const zb = zeiten(l.ergebnisse.filter((e) => ids.has(e.id)).map((e) => e.msErkennung));
+    zeilen.push([
+      `${n} gegen ${ohneKi(n)}`,
+      'Erkennung je Dokument (Mittel · 90 %)',
+      zeitZelle(za),
+      zeitZelle(zb),
+      za && zb ? `${zb.mittel >= za.mittel ? '+' : '−'}${sek(Math.abs(zb.mittel - za.mittel))}` : '–',
+    ]);
+  }
+  return [
+    '',
+    '## Mit und ohne KI-Assistent',
+    '',
+    ...tabelle(['Läufe', 'Kennzahl', 'ohne KI', 'mit KI', 'Punkte'], zeilen),
+    '',
+    'Beide Läufe über dieselben Dokumente, je mit einer frischen Ablago. Bei „sicher“, aber falscher Typ ist weniger besser. Die Spalte „Punkte“ zeigt bei der Zeit den Unterschied in Sekunden.',
   ];
 }
 
@@ -234,11 +317,13 @@ export function markdown(bericht, vergleich) {
         ...Object.entries(NAMEN).map(([k, n]) => [n, ...laeufe.map(([, l]) => zelle(l.k.gesamt[k]))]),
         ['ohne Text', ...laeufe.map(([, l]) => String(l.k.ohneText))],
         ['Typ nicht installiert', ...laeufe.map(([, l]) => String(l.k.typFehlt))],
+        ['Zeit je Dokument (Mittel · 90 %)', ...laeufe.map(([, l]) => zeitZelle(zeiten(l.ergebnisse.map((e) => e.ms))))],
+        ['davon Erkennung (Mittel · 90 %)', ...laeufe.map(([, l]) => zeitZelle(zeiten(l.ergebnisse.map((e) => e.msErkennung))))],
         ['Dauer', ...laeufe.map(([, l]) => `${Math.round((l.dauerS ?? 0) / 60)} min`)],
       ],
     ),
     '',
-    `„sicher“ heißt wie in „Wie sicher ist Ablago?“: Sicherheit ab 0,75 (bzw. der Schwelle). Absender zählt nur mit einer Mappe für den Absender, Zielmappe nur, wenn die Mappe vor dem Dokument schon da war.`,
+    `„sicher“ heißt wie in „Wie sicher ist Ablago?“: Sicherheit ab 0,75 (bzw. der Schwelle). Absender zählt nur mit einer Mappe für den Absender, Zielmappe nur, wenn die Mappe vor dem Dokument schon da war. Zeit je Dokument: vom Hochladen bis zum letzten Vorschlag; „davon Erkennung“: ab dem fertigen Text (Absender, „Wohin gehört das?“, Ausfüllen).`,
   ];
   const ungl = laeufe.filter(([, l]) => l.auffuellen !== undefined && l.auffuellen !== null);
   if (ungl.length)
@@ -278,6 +363,7 @@ export function markdown(bericht, vergleich) {
   z.push(...lernAbschnitt(laeufe));
   z.push(...aehnlichAbschnitt(laeufe));
   z.push(...kiAbschnitt(laeufe));
+  z.push(...kiVergleichAbschnitt(laeufe));
   z.push('', ...feldartTabelle(laeufe));
   z.push('', '## Vergleich zum letzten Bericht', '');
   if (!vergleich?.zeilen.length) z.push('Kein früherer Bericht mit denselben Läufen.');

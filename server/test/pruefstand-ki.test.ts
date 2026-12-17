@@ -13,8 +13,13 @@ const ki = (await import(w('ki.mjs'))) as {
   kiBeschreibung: (k: Ki | null) => Record<string, unknown> | null;
   richteKiEin: (api: unknown, k: Ki, log: (s: string) => void) => Promise<void>;
   kiVerbrauch: (api: unknown, k: Ki) => Promise<Record<string, unknown>>;
+  dienstFuerBericht: (dienst: string, zeigen?: boolean) => string;
 };
-const bericht = (await import(w('bericht.mjs'))) as { markdown: (b: unknown, v: unknown) => string };
+const bericht = (await import(w('bericht.mjs'))) as {
+  markdown: (b: unknown, v: unknown) => string;
+  zeiten: (ms: number[]) => { mittel: number; p90: number; n: number } | null;
+  ohneKi: (name: string) => string;
+};
 
 const SCHLUESSEL = 'sk-ant-test-nie-im-bericht';
 
@@ -177,5 +182,85 @@ describe('Prüfstand: KI-Assistent aus Umgebungsvariablen', () => {
       { zeilen: [], hinweise: [], dokumente: [] },
     );
     assert.equal(ohne.includes('## KI-Dienst'), false);
+  });
+
+  it('Bericht zum Weitergeben (#1698): Dienst nur als Hostname, Heimnetz und auf Wunsch ausgeblendet', () => {
+    assert.equal(ki.dienstFuerBericht('https://api.anthropic.com/v1'), 'api.anthropic.com');
+    assert.equal(ki.dienstFuerBericht('http://nutzer:pw@ollama.fritz.box:11434/v1'), 'ollama.fritz.box');
+    assert.equal(ki.dienstFuerBericht('http://ollama.fritz.box:11434/v1', false), 'ausgeblendet');
+    for (const a of [
+      'http://192.168.178.20:11434/v1',
+      'http://10.0.0.5/v1',
+      'http://172.20.1.1/v1',
+      'http://[fd00::5]:11434/v1',
+      'http://127.0.0.1:11434',
+    ])
+      assert.equal(ki.dienstFuerBericht(a), 'eigenes Netz', a);
+    const k = ki.kiAusUmgebung({
+      KI_ANBIETER: 'openai',
+      KI_MODELL: 'granite4.1:3b',
+      KI_DIENST: 'http://192.168.178.20:11434/v1',
+      KI_KOSTENLOS: 'ja',
+    })!;
+    assert.equal(k.dienst, 'http://192.168.178.20:11434/v1', 'die Ablago bekommt die volle Adresse');
+    const b = ki.kiBeschreibung(k)!;
+    assert.equal(JSON.stringify(b).includes('192.168'), false, 'der Bericht nicht');
+    const aus = ki.kiAusUmgebung({
+      KI_ANBIETER: 'openai',
+      KI_MODELL: 'granite4.1:3b',
+      KI_DIENST: 'http://ollama:11434/v1',
+      KI_KOSTENLOS: 'ja',
+      KI_DIENST_ZEIGEN: 'nein',
+    });
+    assert.equal(ki.kiBeschreibung(aus)!.dienst, 'ausgeblendet');
+  });
+
+  it('Bericht (#1698): Zeit je Dokument, verworfene Antworten, Vergleich mit dem Lauf ohne KI', () => {
+    assert.deepEqual(bericht.zeiten([1000, 3000, 2000, 4000, 5000, 6000, 7000, 8000, 9000, 10000]), { mittel: 5500, p90: 9000, n: 10 });
+    assert.equal(bericht.zeiten([]), null);
+    assert.deepEqual(['ki-assistent', 'lernen-ki-assistent', 'messen-claude', 'messen'].map(bericht.ohneKi), [
+      'messen',
+      'lernen',
+      'messen',
+      'messen',
+    ]);
+    const k = ki.kiBeschreibung(ki.kiAusUmgebung({ KI_MODELL: 'claude-haiku-5-5', KI_SCHLUESSEL: SCHLUESSEL })!)!;
+    const dok = (id: string, mitKi: boolean, richtig: boolean) => ({
+      id,
+      form: 'pdf',
+      seltenheit: 'haeufig',
+      erwartet: { typ: 'vertraege:vertrag', typId: 't', mappe: 'm' },
+      typen: [{ typ: richtig ? 'vertraege:vertrag' : 'rechnung_bestellung:rechnung', sicherheit: 0.8, belege: [] }],
+      ms: mitKi ? 9000 : 4000,
+      msErkennung: mitKi ? 6000 : 1000,
+      wegeStand: [{ weg: 'ki', stand: mitKi ? 'ok' : 'aus', ...(mitKi && id === 'a' ? { verworfen: 1 } : {}) }],
+      ...(mitKi
+        ? { ausfuellen: { ki_assistent: { abfragen: 2, verworfen: id === 'b' ? 3 : 0 } } }
+        : { ausfuellen: { eingebaut: { abfragen: 2, verworfen: 0 } } }),
+    });
+    const md = bericht.markdown(
+      {
+        erstellt: '2026-12-16T18:00:00Z',
+        satz: { name: 'demodaten', commit: 'abc', dokumente: 2 },
+        ablago: {},
+        laeufe: {
+          messen: { ergebnisse: [dok('a', false, true), dok('b', false, false)], dauerS: 60 },
+          'ki-assistent': {
+            ergebnisse: [dok('a', true, true), dok('b', true, true)],
+            dauerS: 90,
+            ki: { ...k, verbrauch: { aufrufe: 8, fehler: 0, zeitueberschreitungen: 0, tokenEin: 9000, tokenAus: 700, kostenUsd: 0.0013 } },
+          },
+        },
+      },
+      { zeilen: [], hinweise: [], dokumente: [] },
+    );
+    assert.match(md, /\| Zeit je Dokument \(Mittel · 90 %\) \| 4\.0 s · 4\.0 s \| 9\.0 s · 9\.0 s \|/);
+    assert.match(md, /\| Dienst \| api\.anthropic\.com \|/);
+    assert.match(md, /\| Aufrufe je Dokument \| 4\.0 \|/);
+    assert.match(md, /\| Von der Prüfung verworfen \(Wohin · Ausfüllen\) \| 1 · 3 von 4 Abfragen \|/);
+    assert.match(md, /## Mit und ohne KI-Assistent/);
+    assert.match(md, /\| ki-assistent gegen messen \| Mappentyp Platz 1 \| 50\.0 % \(1\/2\) \| 100\.0 % \(2\/2\) \| \+50\.0 \|/);
+    assert.match(md, /Erkennung je Dokument \(Mittel · 90 %\) \| 1\.0 s · 1\.0 s \| 6\.0 s · 6\.0 s \| \+5\.0 s \|/);
+    assert.equal(md.includes(SCHLUESSEL), false);
   });
 });

@@ -6,11 +6,11 @@ Great that you want to contribute! Ablago is a small project with one maintainer
 
 ## How it works {#so-lauft-es}
 
-![How a contribution runs: issue as a user story, discussion, label "freigegeben", implementing in a branch, pull request, checks, merge by the maintainer, then release, image, manual and app stores automatically](grafiken/ablauf-beitrag.png){ loading=lazy }
+![How a contribution runs: issue as a user story, discussion, status Backlog, implementing in a branch, pull request, checks, merge by the maintainer, then release, image, manual and app stores automatically](grafiken/ablauf-beitrag.png){ loading=lazy }
 
 1. **Everything starts with an issue**, written as a user story: *"As … I want …, so that …"* and with acceptance criteria as a checklist. That applies to requests as well as bugs. Template: [New issue](https://github.com/motom001/dms/issues/new/choose). State **who** the request is for: which of the [personas](https://help.ablago.app/en/personas/), from the beginner family to the large enterprise.
 2. **Discussion happens in the issue** until it is clear what will be built and what won't.
-3. **Only what carries the label `freigegeben` (approved) is implemented.** Only the maintainer gives this label. Without approval a pull request isn't merged, even if it is good. Better ask in the issue before you get going.
+3. **Only issues in status *Backlog* or later are implemented.** New issues start as *Draft*; collaborators of the repository move them to *Backlog* once they are refined. A pull request for an issue in *Draft* goes back to draft automatically. Better ask in the issue before you get going. What each status means is in [CONTRIBUTING.en.md](https://github.com/motom001/dms/blob/main/CONTRIBUTING.en.md#where-an-issue-stands).
 4. **Pull request** with `Closes #…`, tests, updated manual and release notes (see [Submitting a contribution](beitrag.md)).
 5. **Only the maintainer merges.** Afterwards release, image, manual and the app store entries arise by themselves (see [Release](release.md)).
 
