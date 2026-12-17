@@ -43,4 +43,4 @@ Under **Optional → Demo data** there is **Start with demo data**. With **Set u
 The demo data comes from the public repository [dms-grundlagen](https://github.com/motom001/dms-grundlagen) and is licensed under CC BY 4.0. All people, companies and addresses are invented.
 
 !!! info "Demo data or load test data?"
-    The demo data is for **trying out**: consistent documents as they occur in life. For measurements with many thousands of folders there is the [load test data](demo.md), only at the level *Everything*.
+    The demo data is for **trying out**: consistent documents as they occur in life. For measurements with many thousands of folders the [load test](lasttest.md#lasttest-daten) creates its own load test data.

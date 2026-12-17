@@ -124,10 +124,11 @@ Der Lasttest steckt als Befehl `dms-lasttest` im Image. So misst du ohne die Sei
       -v /pfad/zu/dms-test/geheim:/data/geheim \
       -v /pfad/zu/dms-test/sicherung:/data/sicherung \
       -v /pfad/zu/dms-test/postgres:/data/postgres \
+      -e ABLAGO_LASTTEST_DATEN=ja \
       ghcr.io/motom001/dms-komplett:stabil
     ```
 
-    Willst du die Variante mit getrennter Datenbank messen, nimm deine Vorlage (Compose-Datei) als eigenes Projekt, z. B. `dms-test`, mit anderen Ordnern und anderem Port – dort geht auch der Weg im Browser mit `ABLAGO_LASTTEST`. Nicht einrichten – das macht der Lasttest.
+    `ABLAGO_LASTTEST_DATEN=ja` schaltet die Erzeuger für Lasttest-Mappen ein; ohne die Variable gibt es sie nur im Weg über den Browser (`ABLAGO_LASTTEST`). Willst du die Variante mit getrennter Datenbank messen, nimm deine Vorlage (Compose-Datei) als eigenes Projekt, z. B. `dms-test`, mit anderen Ordnern und anderem Port – dort geht auch der Weg im Browser mit `ABLAGO_LASTTEST`. Nicht einrichten – das macht der Lasttest.
 
 2. **Stufe starten** – im Test-Container, also auf demselben Gerät:
 
@@ -194,6 +195,22 @@ Starten mit `docker compose up -d`, dann weiter mit Schritt 2 oben (Seite im Bro
 
 !!! warning "Datenbank und Dateien gehören zusammen"
     Mit den Volumes bleiben Datenbank **und** Dokumente zwischen zwei Läufen erhalten; der nächste Lauf nimmt die Lasttest-Mappen wieder. Lässt du die Volumes weg, müssen vor jedem Lauf **beide** Container neu entstehen – `docker compose down`, dann `docker compose up -d`. Entsteht nur der Container `app` neu, bleibt die Datenbank stehen, die Dateien der Dokumente aber fehlen. Ablago läuft dann zwar weiter (die betroffenen Dokumente antworten mit „Die Datei zu diesem Dokument fehlt“), die Messung zählt aber Fehler statt Last. Der Lasttest prüft das am Anfang und warnt mit „Dokumente ohne Datei: n – ist `/data` als Volume eingebunden?“.
+
+## Lasttest-Daten {#lasttest-daten}
+
+Die Lasttest-Mappen legt der Lasttest selbst an; in der Werkbank gibt es dafür keine Seite mehr. Zum Ausprobieren mit stimmigen Unterlagen gibt es die [Demo-Daten](demodaten.md).
+
+Die Erzeuger dahinter gibt es nur im Lasttest-Modus, also mit `ABLAGO_LASTTEST` oder `ABLAGO_LASTTEST_DATEN=ja`. Sonst antworten die Schnittstellen mit „nicht gefunden“:
+
+| Schnittstelle | Was |
+| --- | --- |
+| `POST /api/werkbank/demo` | erzeugt bis zu 50.000 Lasttest-Mappen je Lauf, auf Wunsch mit Dokumenten; ein Startwert (`startwert`) macht den Lauf wiederholbar |
+| `POST /api/werkbank/demo/abschaetzung` | schätzt vorher Mappen, Dokumente, Größe und freien Platz |
+| `GET /api/werkbank/demo` | zählt die Lasttest-Mappen je Mappentyp |
+| `DELETE /api/werkbank/demo` | entfernt alle Lasttest-Mappen samt Dokumenten, sofort und ohne Papierkorb |
+| `POST /api/beispiele` | legt in einer leeren Ablage die Beispiel-Mappentypen *Vertragspartner*, *Vertrag*, *Rechnung* und *Zahlung* an |
+
+Lasttest-Mappen sind gekennzeichnet, lösen keine Ereignisse für Pakete aus und stehen nicht im Löschprotokoll. Die Systemmappentypen *Benutzer*, *Rolle* und *Post* bekommen keine. Entfernen kann man sie immer, auch ohne Lasttest-Modus.
 
 ## Ergebnis lesen
 

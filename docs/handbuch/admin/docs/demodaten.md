@@ -43,4 +43,4 @@ Unter **Optionales → Demo-Daten** steht **Mit Demo-Daten starten**. Mit **Jetz
 Die Demo-Daten kommen aus dem öffentlichen Repository [dms-grundlagen](https://github.com/motom001/dms-grundlagen) und stehen unter der Lizenz CC BY 4.0. Alle Personen, Firmen und Adressen sind erfunden.
 
 !!! info "Demo-Daten oder Lasttest-Daten?"
-    Die Demo-Daten sind zum **Ausprobieren**: stimmige Unterlagen, wie sie im Leben vorkommen. Für Messungen mit vielen tausend Mappen gibt es die [Lasttest-Daten](demo.md), nur in der Stufe *Alles*.
+    Die Demo-Daten sind zum **Ausprobieren**: stimmige Unterlagen, wie sie im Leben vorkommen. Für Messungen mit vielen tausend Mappen legt der [Lasttest](lasttest.md#lasttest-daten) eigene Lasttest-Daten an.

@@ -141,7 +141,6 @@ nav:
           - Systemzustand: speicherplatz.md
           - Protokoll, Datenbank, Technik: fehlersuche.md
           - Wartungsmodus: wartungsmodus.md
-          - Lasttest-Daten: demo.md
   - Notfall:
       - "Was ist dir passiert?": was-ist-passiert.md
       - "Notfall: kein Admin mehr": notfall.md

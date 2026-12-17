@@ -352,7 +352,14 @@ async function assistentAxe(s, schritt) {
 async function vorbereiten(cookie) {
   // Lena kennt Ablago schon: keine Rundgänge über ihren Tests. Die zeigen die Tests mit den neuen Konten.
   await rundgaengeGesehen(cookie);
-  await api('POST', '/api/beispiele', { cookie });
+  // Die Kern-Beispiele gibt es nur mit ABLAGO_LASTTEST_DATEN (#1919). Ohne – in den Proben der Linux- und Windows-Pakete,
+  // die nur Einrichtung und einen Brief prüfen – bleibt es bei der Einrichtung.
+  const beispiele = await fetch(BASIS + '/api/beispiele', { method: 'POST', headers: { 'x-dms': '1', cookie } });
+  if (beispiele.status === 404) {
+    console.log('# Ohne ABLAGO_LASTTEST_DATEN: keine Testdaten, nur die Einrichtung.');
+    return;
+  }
+  if (!beispiele.ok) throw new Error(`POST /api/beispiele: ${beispiele.status} ${await beispiele.text()}`);
   for (const [schluessel, betreff] of [
     ['brief', 'Preisanpassung Strom 2027'],
     ['briefHandy', 'Beitragsrechnung Hausrat 2027'],

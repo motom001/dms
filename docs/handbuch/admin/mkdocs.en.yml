@@ -135,7 +135,6 @@ nav:
           - System health: speicherplatz.md
           - Log, database, technology: fehlersuche.md
           - Maintenance mode: wartungsmodus.md
-          - Load test data: demo.md
   - Emergency:
       - "What has happened?": was-ist-passiert.md
       - "Emergency: no admin left": notfall.md

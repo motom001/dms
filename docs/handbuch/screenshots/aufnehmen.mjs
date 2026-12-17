@@ -2491,11 +2491,6 @@ async function main() {
     .first()
     .waitFor();
   await bild(s, 'werkbank-auslastung');
-  await geheZu(s, '/werkbank/demo');
-  // Mit Dokumenten (#365): Schieberegler, Mischung und Abschätzung sichtbar.
-  await s.locator('#demo-dokumente').check();
-  await s.getByText(w('Abschätzung:')).waitFor();
-  await bild(s, 'werkbank-demo');
   // Demo-Daten (#1918): Personas aus dem neuesten Release von dms-grundlagen; ohne Internet der Hinweis aufs Hochladen.
   await geheZu(s, '/werkbank/demodaten');
   await s.getByRole('heading', { name: w('Auswählen'), level: 2 }).waitFor();

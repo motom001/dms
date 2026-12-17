@@ -175,11 +175,12 @@ const REGELN: Regel[] = [
   R('*', '/api/werkbank/debug', 'protokoll'),
   R('*', '/api/werkbank/fehlermeldungen*', 'fehlermeldungen'),
   R('*', '/api/werkbank/wartung*', 'wartung'),
-  // Demo-Daten (#1918) vor „demo*“ (Lasttest-Daten); dazu die Beispiel-Mappen aus Paketen der früheren Beispiel-Ablage (#988).
+  // Demo-Daten (#1918) vor „demo*“; dazu die Beispiel-Mappen aus Paketen der früheren Beispiel-Ablage (#988).
   R('*', '/api/werkbank/demodaten*', 'demodaten'),
   R('*', '/api/werkbank/beispielablage*', 'demodaten'),
-  R('*', '/api/werkbank/demo*', 'demo'),
-  R('*', '/api/beispiele', 'demo'),
+  // Erzeuger der Lasttest-Daten (#1919): keine Werkbank-Seite mehr, nur im Lasttest-Modus und nur „Gesamte Verwaltung“.
+  R('*', '/api/werkbank/demo*', NUR_GESAMT),
+  R('*', '/api/beispiele', NUR_GESAMT),
 ];
 
 /** Bereiche, denen mindestens eine Route zugeordnet ist (für den Test: jede Seite der Liste hat eine). */

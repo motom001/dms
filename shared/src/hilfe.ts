@@ -203,7 +203,6 @@ export const HILFE = {
   'werkbank.ohne-root': admin('aktualisieren/', 'Ohne Administratorrechte', 'ohne-root'),
   // Startseite „Ablago startet …“ (#802): im Fehlerfall zum Protokoll des Containers.
   'start.fehler': admin('fehlersuche/', 'Container-Logs', 'container-logs'),
-  'werkbank.demo': admin('demo/', 'Lasttest-Daten'),
   'werkbank.demodaten': admin('demodaten/', 'Demo-Daten'),
   'werkbank.sicherung': admin('sicherung/', 'Sicherung'),
   'werkbank.wiederherstellung': admin('wiederherstellen/', 'Wiederherstellen'),

@@ -617,7 +617,7 @@ Siehe auch: [Werkbank](#werkbank).
 Die Schnittstelle, über die Programme mit Ablago arbeiten. Zugang mit einem persönlichen API-Schlüssel.
 
 <a id="auftrag"></a>**Auftrag** · ✗ Fachwort · Verwaltung  
-Arbeit, die Ablago im Hintergrund erledigt und deren Fortschritt man sieht, z. B. Lasttest-Daten erzeugen, Vollexport, Nummern nachträglich vergeben. Es läuft immer nur ein Auftrag. Arbeit für Menschen heißt Aufgabe.
+Arbeit, die Ablago im Hintergrund erledigt und deren Fortschritt man sieht, z. B. Vollexport, Nummern nachträglich vergeben. Es läuft immer nur ein Auftrag. Arbeit für Menschen heißt Aufgabe.
 
 <a id="debug-modus"></a>**Debug-Modus** · ✗ Fachwort · Fortgeschrittene  
 Ein ausführlicheres technisches Protokoll für die Fehlersuche.
@@ -647,7 +647,7 @@ Siehe auch: [Betrieb](#betrieb), [Werkbank anpassen](#werkbank-anpassen), [Ablag
 Der Befehl „dms“ im Container für Notfall und Betrieb.
 
 <a id="lasttest-daten"></a>**Lasttest-Daten** · ✓ Alltagswort · Verwaltung  
-Viele erzeugte Mappen mit zufälligen Werten für Lasttests und Messungen, nur in der Stufe „Alles“. Wer Ablago mit stimmigen Unterlagen ausprobieren will, nimmt die Demo-Daten.
+Viele erzeugte Mappen mit zufälligen Werten, die der Lasttest für seine Messungen anlegt; nur im Lasttest-Modus, nicht in der Werkbank. Wer Ablago mit stimmigen Unterlagen ausprobieren will, nimmt die Demo-Daten.
 
 <a id="meine-daten-exportieren"></a>**Meine Daten exportieren** · ✓ Alltagswort · alle  
 Ein Benutzer lädt unter Mein Konto seine eigenen Daten herunter.

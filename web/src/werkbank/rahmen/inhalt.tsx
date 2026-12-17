@@ -12,7 +12,6 @@ import type { useDaten } from '../../daten';
 import { t } from '../../sprache';
 import { BenutzerDetail, BenutzerListe, BenutzerNeu, SystemkontoDetail } from '../Benutzer';
 import { SichtEditor, SichtenListe } from '../Sichten';
-import { DemoPanel } from '../Demo';
 import { DemodatenPanel } from '../Demodaten';
 import { DesignEditor, DesignListe } from '../Designs';
 import { ProtokollDetail, ProtokollListe } from '../Protokoll';
@@ -81,7 +80,6 @@ export const pflegeSeiten = {
       waehle(t('werkbank.werkbank.waehle-links-eine-meldung'))
     ),
   }),
-  demo: () => ({ rechts: <DemoPanel /> }),
   demodaten: () => ({ rechts: <DemodatenPanel /> }),
   designs: ({ id }) => ({
     liste: <DesignListe offen={id} />,
