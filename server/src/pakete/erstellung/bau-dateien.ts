@@ -15,6 +15,10 @@ import { type MindestFunktion } from './mindestversion';
 type Felder = Array<Record<string, unknown>>;
 type Datei = { name: string; daten: Buffer };
 
+/** Feldkennung (`erkennung.kennung`) oder Abgleich mit dem Dokument (#1717). */
+const nutztKennung = (typen: PaketTypDaten[]): boolean =>
+  JSON.stringify(typen).includes('"kennung":[') || typen.some((t) => (t.felder as Felder).some((f) => !!f.abgleich));
+
 /** Was das Paket nutzt – daraus folgt die nötige Ablago-Version (#651). */
 export function genutzteFunktionen(x: {
   dmsVerweise: boolean;
@@ -46,8 +50,7 @@ export function genutzteFunktionen(x: {
   if (paketTypen.some((t) => (t.felder as Felder).some((f) => f.typ === 'tabelle'))) genutzt.push('tabelle');
   if (JSON.stringify(paketTypen).includes('"art":"code"')) genutzt.push('codes');
   // Feldkennung und Abgleich mit dem Dokument (#1717).
-  if (JSON.stringify(paketTypen).includes('"kennung":[') || paketTypen.some((t) => (t.felder as Felder).some((f) => !!f.abgleich)))
-    genutzt.push('kennung');
+  if (nutztKennung(paketTypen)) genutzt.push('kennung');
   genutzt.push(...datumGenauigkeit(paketTypen.flatMap((t) => t.felder as Felder)));
   if (paketTypen.some((t) => (t.felder as Felder).some((f) => Array.isArray(f.vorbelegen) && f.vorbelegen.length)))
     genutzt.push('vorbelegen');
