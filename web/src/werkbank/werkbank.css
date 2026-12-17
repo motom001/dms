@@ -206,3 +206,6 @@ fieldset.mischung legend { font-weight: 600; padding: 0 4px; }
 .wb-hier { margin: 0 2px 10px; }
 .wb-hier p { margin: 0; }
 .wb-hier-titel { font-weight: 700; font-size: calc(15px * var(--skala, 1)); }
+/* Werkbank → Benutzer (#431): Profilbild der Person mit Herkunft und „Profilbild entfernen“ unter dem Kopf. */
+.benutzer-profilbild { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.benutzer-profilbild p { margin: 0; flex: 1 1 12ch; }

@@ -56,11 +56,16 @@ export interface Feld {
   /** Datumsfeld (#129): Erinnerung als Aufgabe „Frist“ im Eingang; fehlt/null = keine. */
   frist?: import('./angaben').FristEinstellung | null;
   /**
-   * Datumsfeld (#1722): `monat` – nur Monat und Jahr („nächste HU 04/2028“). Gespeichert wird der Monatsletzte, damit
-   * Fristen, Kalender, Filter und Sortierung ohne Sonderfall stimmen; angezeigt und eingegeben wird nur der Monat
-   * (monatsdatum.ts). Fehlt = `tag`, wie bisher.
+   * Datumsfeld (#1722, #1715): `monat` – nur Monat und Jahr („nächste HU 04/2028“), `jahr` – nur das Jahr („geeicht bis
+   * 2031“). Gespeichert wird ein Tag darin (siehe `monatstag`), damit Fristen, Kalender, Filter und Sortierung ohne
+   * Sonderfall stimmen; angezeigt und eingegeben wird nur Monat bzw. Jahr (monatsdatum.ts). Fehlt = `tag`, wie bisher.
    */
   genauigkeit?: import('../monatsdatum').DatumGenauigkeit;
+  /**
+   * Datumsfeld mit Genauigkeit Monat oder Jahr (#1715): welcher Tag gespeichert wird – `letzter` (Vorgabe; Fälligkeiten
+   * wie „HU fällig“ enden am Monats- bzw. Jahresende) oder `erster` (Abrechnungsmonat, Beginn).
+   */
+  monatstag?: import('../monatsdatum').Monatstag;
   /** Referenzfeld (#172): nur Mappen des Zieltyps, die alle Bedingungen erfüllen. */
   auswahlFilter?: import('../sichten/bedingungen').Feldbedingung[];
   /**
@@ -84,6 +89,11 @@ export interface Feld {
    * absteigend nach „Jahr“. Fehlt = Titel aufsteigend in natürlicher Reihenfolge (shared/src/auswahlreihenfolge.ts).
    */
   auswahlReihenfolge?: import('./angaben').AuswahlReihenfolge;
+  /**
+   * Auswahlfeld (#1717): Abgleich „steht im Dokument“ – ob Werte der verknüpften Mappe im Text vorkommen
+   * (dokumentabgleich.ts). Nur ein Vorschlag beim Ausfüllen aus dem Dokument.
+   */
+  abgleich?: import('./angaben').Dokumentabgleich;
   /**
    * „Aus Dokument füllen“ (#336, #391; bis #938 „Für die Erkennung nutzen“): vorhanden = an, mit Art und
    * Erkennungshinweis. Der Name im Code bleibt `erkennung` – gespeicherte Daten und Pakete ändern sich nicht.

@@ -29,13 +29,14 @@ The window **About Ablago** shows what Ablago is, which **version** is currently
 
 ## My account { #profil }
 
-My account is laid out like the library and the workbench: you work from left to right. On the left you choose a section – Account, Security, Appearance, Notifications, Absence, Connections, My data and Report a problem. In the middle you see its items, for example under *Security* password, passkeys and two-factor sign-in. On the right you make your settings. Absence, My data and Report a problem have just one page, shown straight away on the right. On a smartphone this comes one step at a time: first the section, then the item. At the top you can always go back one step.
+My account is laid out like the library and the workbench: you work from left to right. On the left you choose a section – Account, Security, Appearance, Notifications, Absence, My devices, Connections, My data and Report a problem. In the middle you see its items, for example under *Security* password, passkeys and two-factor sign-in. On the right you make your settings. Absence, My devices, My data and Report a problem have just one page, shown straight away on the right. On a smartphone this comes one step at a time: first the section, then the item. At the top you can always go back one step.
 
 ![My account](bilder/profil.png){ loading=lazy }
 
 ### Account {#konto}
 
 - **Name** – this is how you appear under "created by" and "last changed by" – and as the title of your user folder.
+- <span id="profilbild"></span>**Profile picture** – available when the administration has switched profile pictures on. Your picture appears as a small circle at the top right in front of your name; without a picture your initials appear there. With **Choose picture** you take a photo (JPEG, PNG or WebP), move it into place in the circle, enlarge it with **Size** (or with the arrow keys, + and −) and save. Ablago stores only the cut-out, small and without metadata such as the location. **Remove picture** deletes it for good. If you sign in via a sign-in service (e.g. Microsoft 365), the picture can come from there; it then says so. If the administration does not allow changes, you only see where your picture comes from.
 - **Email address** – you sign in with it when you all sign in with email address and password. With "Password only" it is optional and only used for messages from Ablago. To change it you need your current password. If Ablago sends emails, the previous address gets a notice – so if someone else changed the address, you'll notice.
 - <span id="anmeldung"></span>**Sign-in** – how you all sign in to Ablago. It applies to all accounts; anyone with "Full administration" can change it.
     - **Password only:** no user name. If there is only one account, the sign-in page shows just the password field; with several, each person taps the tile with their name and enters their password. Ablago does not ask for the password again before [administering](#ablago-verwalten). Confirmations before big steps such as deleting stay, and after several wrong passwords Ablago blocks signing in as usual.
@@ -120,9 +121,10 @@ With two-factor sign-in, Ablago asks after the password additionally for a six-d
 
 - **Design** – how Ablago looks for you. **Default** follows the design whoever administers Ablago has set. Applies to your account on all devices.
 - **Font size** – small, normal or large. Only applies to the device you are sitting at; on your smartphone you can choose a different size than on your PC. Before the first [tour](entdecken.md#rundgang) on a device, Ablago asks about it once.
-- <span id="startseite"></span>**Start page and tips** – **Start with the home page** switches the [home page](startseite.md) on or off; without it you go directly to *To do* after signing in. **Fourth tile** chooses what appears next to To do, New post and Next date: your favourites or a view. **Tip of the day** switches the dot on the [assistant](assistent.md#tipps) for the [tip of the day](entdecken.md#tipps) on or off.
+- <span id="startseite"></span>**Start page and tips** – **Start with the home page** switches the [home page](startseite.md) on or off; without it you go directly to *To do* after signing in. Which tiles appear you set on the home page itself ([Customise home page](startseite.md#anpassen)). **Tip of the day** switches the dot on the [assistant](assistent.md#tipps) for the [tip of the day](entdecken.md#tipps) on or off.
 - <span id="geaenderte"></span>**Highlight new items → Changed folders** – **Highlight changed favourites and own folders in lists** (default: on) puts a dot in front of the title until you open the folder. What's behind it is described under [Favourites as a subscription](ablage.md#favoriten-als-abo).
 - <span id="im-tab"></span>**Highlight new items → New items in the tab** – **Show open tasks and new post in the tab** (default: on): when Ablago is in a background tab, the number appears at the start of the tab's title and the icon carries a dot ([more](eingang.md#im-tab)). Off: no number, no dot, and Ablago doesn't check for it in the background either. Applies to your account on all devices.
+  - <span id="browser-meldung"></span>**Also as a browser notification, on this device** (default: off): when something arrives in the background, the browser says "There's something new in Ablago" – no number, title or sender, because the notification also appears on the lock screen and on paired devices. When you switch it on, the browser asks for permission; if you refused earlier, allow it in the site settings (padlock next to the address). It only notifies while a tab with Ablago is open, without any third-party push service, not in admin mode and not while acting as someone else.
 - **Columns** – every device remembers the width of the columns and collapsed areas. If something can no longer be found, **Restore default appearance** restores the original layout.
 - **Developer mode** – shows at the bottom right how long a page request took.
 
@@ -165,6 +167,24 @@ You pass on all tasks currently with you under **To do → Pass on several tasks
     Passing on only works to people who may read the respective folder; what doesn't work is then listed with a reason and stays selected. Every passing-on is recorded in the folder's history.
 
     ![Pass on several tasks](bilder/profil-abwesenheit-aufgaben.png){ loading=lazy }
+
+### My devices { #meine-geraete }
+
+This lists the programs and devices you have connected to your Ablago. Ablago gives each exactly as much as it needs: Thunderbird, for example, may only put emails into your *New post* and cannot read anything else. You never see or type a key.
+
+**Connect a new device** asks: *What would you like to connect?*
+
+- **Email program** – Thunderbird for now. You install the extension “To Ablago”, enter the address of your Ablago in Thunderbird, and Thunderbird shows you a code like `K7PX-3MNA`. You enter it in Ablago. Ablago then asks **“Thunderbird would like to deliver post. Allow?”** and tells you whether the request came from your home network. After **Allow**, Thunderbird shows the button **To Ablago**: the email arrives with its attachments in *New post*, like an [email you drag in](post.md#neue-post-anlegen-von-uberall). A code is valid for 10 minutes.
+- **Something else / for experts** leads to the [API keys](#schnittstellen), where you choose the level yourself.
+
+Outlook, Home Assistant, Homey, the drive and the phone will be added later; until then they are under [Connections](#schnittstellen).
+
+For each device the list shows when it was **last used**, in words (“3 minutes ago”), and whether it came **from your home network** or **from outside**. **Disconnect** takes effect immediately: the device can no longer send anything. To use it again, connect it anew.
+
+??? info "“Was that you?” and not used for a long time"
+    If a device used to come from your home network and now comes from outside, it is shown at the top in yellow with **Was that you?**. If it wasn't you, disconnect it. A device nobody has used for more than 90 days carries the suggestion to disconnect it. For each device Ablago only remembers whether it came from the home network or from outside, never an address. You get an email for every new device.
+
+    Where you are signed in **with a browser** is still under *Security → Signed-in devices*.
 
 ### Connections { #schnittstellen }
 

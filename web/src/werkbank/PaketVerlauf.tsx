@@ -6,7 +6,7 @@
 import { Fragment, useCallback, useEffect, useState } from 'react';
 import { EREIGNISKATALOG, ereignisSchluessel, istKatalogArt, KATALOG_ARTEN } from '../../../shared/src/ereignisse';
 import { hatNetz, laeuferZustandText, type InstalliertesPaket } from '../../../shared/src/pakete';
-import { ampelVon, summeVon, type Ampel, type Auslastung, type VerlaufEintrag } from '../../../shared/src/paketreiter';
+import { ampelVon, PROBE_VORHANDEN, summeVon, type Ampel, type Auslastung, type VerlaufEintrag } from '../../../shared/src/paketreiter';
 import { gebietsschema } from '../../../shared/src/sprache';
 import { paketeApi, type PaketlaeuferStand } from '../api/pakete';
 import { Etikett, etikettArt, Feld, HakenFeld, Knopf, Suchfeld } from '../bausteine';
@@ -239,7 +239,9 @@ function wasText(e: VerlaufEintrag): string {
               ? t('pakete.verlauf.art.aktualisiert', { versionen: e.was })
               : e.art === 'einstellungen'
                 ? t('pakete.verlauf.art.einstellungen', { felder: e.was })
-                : t('pakete.verlauf.art.ausprobiert');
+                : e.was === PROBE_VORHANDEN
+                  ? t('pakete.verlauf.art.ausprobiert-vorhanden')
+                  : t('pakete.verlauf.art.ausprobiert');
 }
 /** Ergebnis als Chip. */
 function ErgebnisChip({ e }: { e: VerlaufEintrag }) {

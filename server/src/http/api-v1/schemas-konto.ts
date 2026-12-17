@@ -270,6 +270,34 @@ export const SCHEMAS_KONTO: Record<string, Schema> = {
       warnungen: { kritisch: 0, warnung: 1, hinweis: 0, codes: [{ code: 'mail', stufe: 'warnung', anzahl: 1 }] },
     },
   },
+  KoppelnAnfrage: {
+    type: 'object',
+    required: ['art'],
+    properties: { art: { type: 'string', enum: ['thunderbird'], description: 'Welches Gerät sich verbinden möchte' } },
+  },
+  Koppelcode: {
+    type: 'object',
+    required: ['code', 'abholen', 'gueltigBis', 'intervall'],
+    properties: {
+      code: { type: 'string', description: 'Zum Anzeigen, z. B. K7PX-3MNA; die Person gibt ihn in Ablago ein' },
+      abholen: { type: 'string', description: 'Geheim: nur das Gerät kennt es; damit holt es den Schlüssel ab' },
+      gueltigBis: zeit,
+      intervall: { type: 'integer', description: 'Sekunden zwischen zwei Abholversuchen' },
+    },
+    example: { code: 'K7PX-3MNA', abholen: '…', gueltigBis: '2026-12-16T20:10:00.000Z', intervall: 3 },
+  },
+  KoppelnAbholen: { type: 'object', required: ['abholen'], properties: { abholen: { type: 'string' } } },
+  KoppelnAbholung: {
+    type: 'object',
+    required: ['stand'],
+    properties: {
+      stand: { type: 'string', enum: ['wartet', 'erlaubt', 'abgelehnt'] },
+      intervall: { type: 'integer', description: 'Bei „wartet“: Sekunden bis zum nächsten Versuch' },
+      schluessel: { type: 'string', description: 'Bei „erlaubt“: der Schlüssel (Authorization: Bearer …), nur dieses eine Mal' },
+      name: { type: 'string' },
+      recht: { type: 'string', description: 'Stufe des Schlüssels, z. B. einliefern' },
+    },
+  },
   Ich: {
     type: 'object',
     properties: {
@@ -281,9 +309,9 @@ export const SCHEMAS_KONTO: Record<string, Schema> = {
           name: { type: 'string' },
           recht: {
             type: 'string',
-            enum: ['lesen', 'schreiben', 'zaehler', 'betrieb'],
+            enum: ['lesen', 'schreiben', 'zaehler', 'betrieb', 'einliefern'],
             description:
-              'zaehler = „nur Zähler“ (#625): nur GET /ich/zaehler; betrieb = „Betriebszustand“ (#1822): nur GET /betrieb/zustand',
+              'zaehler = „nur Zähler“ (#625): nur GET /ich/zaehler; betrieb = „Betriebszustand“ (#1822): nur GET /betrieb/zustand; einliefern = „Post einliefern“ (#1921): nur POST /post/maildatei und GET /post/maildatei/{id}',
           },
           passwoerter: { type: 'boolean', description: 'Recht „Passwörter lesen“' },
           ablauf: { ...zeit, nullable: true },

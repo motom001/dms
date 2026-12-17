@@ -120,6 +120,10 @@ Siehe auch: [Mappe](#mappe), [Feld](#feld), [Systemmappentyp](#systemmappentyp).
 <a id="mein-konto"></a>**Mein Konto** · ✓ Alltagswort · alle  
 Die persönlichen Einstellungen des angemeldeten Benutzers – ein Klick oben rechts auf den eigenen Namen, dann „Mein Konto“. Wege beschreiben wir so, wie man klickt, z. B. „Mein Konto → Sicherheit → Passkeys“.
 
+<a id="meine-gerate"></a>**Meine Geräte** · ✓ Alltagswort · alle  
+Bereich in Mein Konto mit den Programmen und Geräten, die eine Person mit ihrem Ablago verbunden hat, etwa Thunderbird. Je Gerät stehen zuletzt benutzt und Heimnetz oder von außen; „Trennen“ wirkt sofort. Was ein Gerät darf, legt Ablago fest. Wo man im Browser angemeldet ist, steht unter Sicherheit → Angemeldete Geräte.  
+Siehe auch: [API](#api), [Post einliefern](#post-einliefern).
+
 <a id="niederlassung"></a>**Niederlassung** · ✓ Alltagswort · alle  
 Filiale, Zweigstelle, Praxis oder Außenstelle einer Organisation – mit eigener Anschrift und eigenem Telefon. Mappentyp aus dem Paket Basis; gehört zu genau einer Organisation.  
 Siehe auch: [Organisation](#organisation), [Person](#person).
@@ -230,6 +234,10 @@ Siehe auch: [Suchfeld oben](#suchfeld-oben), [Erweiterte Suche](#erweiterte-such
 Für wen eingehende Post im Haushalt ist – eine Person (Benutzer). Solange die Post neu ist, steht sie bei ihr unter „Zu erledigen“ mit der Aufgabe „Post für dich“; die gibt es nur, wenn „An“ ein Benutzer ist. Die Adressen einer versendeten E-Mail stehen in „An (Adresse)“.  
 Siehe auch: [Post](#post), [Von (Post)](#von-post).
 
+<a id="anheften"></a>**Anheften** · ✓ Alltagswort · alle  
+Eine Mappe als Kachel auf die eigene Startseite holen („An die Startseite heften“, im Menü „Mappe ▾“). Die Kachel zeigt die Mappe und die Mappen, die an ihr hängen – nur, solange man sie lesen darf. Ansichten heftet man links im Baum an.  
+Siehe auch: [Startseite anpassen](#startseite-anpassen), [Favoriten](#favoriten).
+
 <a id="archivfassung"></a>**Archivfassung** · ~ mit Erklärung · alle  
 Ein durchsuchbares PDF/A, das ein Paket wie PDF/A zusätzlich zu einem Dokument ablegt – ein Format, das sich auch in vielen Jahren und ohne Ablago noch öffnen lässt. Das Original bleibt unverändert. Gibt es eine, zeigt Ablago sie an („Ansicht: Archivfassung (PDF/A)“). Auch PDFs, Scans, Fotos und E-Mails (.eml, .msg) bekommen eine; eine E-Mail liest man darin wie einen Brief.  
 Siehe auch: [Dokument](#dokument), [Version](#version).
@@ -237,6 +245,10 @@ Siehe auch: [Dokument](#dokument), [Version](#version).
 <a id="aufgabe"></a>**Aufgabe** · ✓ Alltagswort · alle  
 Etwas, das ein Mensch an einer Mappe tun soll. Arten sind Passt nicht, Erwähnung, Zugewiesen (von Hand vergeben), Post für dich, Frist, Erinnerung, Vertretung und Auskunft.  
 Siehe auch: [Zu erledigen](#zu-erledigen), [Frist](#frist), [Erinnerung](#erinnerung), [Auftrag](#auftrag).
+
+<a id="beleg"></a>**Beleg** · ✓ Alltagswort · alle  
+Eine Mappe, die unter „Belege“ einer anderen Mappe steht, weil sie auf diese verweist – etwa Lohnsteuerbescheinigung, Spendenquittung oder Rechnung am Steuerjahr (Paket Finanzen). „Für die Steuer herunterladen“ (Mappe ▾) gibt alle Belege eines Steuerjahrs als ZIP-Datei – je Art ein Ordner, Archivfassung, wenn es eine gibt, dazu eine Übersicht als CSV und PDF mit Datum, Aussteller, Art und Betrag. Braucht das Exportrecht. Andere sagen dazu: Steuerunterlagen, Unterlagen für den Steuerberater, Nachweise.  
+Siehe auch: [Verknüpfungen](#verknupfungen), [Export](#export), [Archivfassung](#archivfassung).
 
 <a id="brief-aus-vorlage"></a>**Brief aus Vorlage** · ✓ Alltagswort · alle  
 Aus einer Vorlage und den Angaben einer Mappe entsteht ein Brief als PDF (Mappe ▾ → Brief aus Vorlage …) – mit Briefkopf, Anschrift, Datum und Betreff, etwa eine Kündigung zum Vertrag. Eingesetzt wird nur, was die Person sehen darf, nie Passwörter; fehlt etwas, steht eine sichtbare Lücke wie [Vertragsnummer] im Brief. Ablegen als Dokument oder herunterladen.  
@@ -260,6 +272,10 @@ Die Nennung einer Mappe mit @ in formatiertem Text oder einer Notiz – ein Benu
 Ausgewählte Mappen einer Ansicht als Excel, CSV, ZIP oder PDF herunterladen.  
 Siehe auch: [Vollexport](#vollexport), [Meine Daten exportieren](#meine-daten-exportieren), [Sicherung](#sicherung).
 
+<a id="felder-andern"></a>**Felder ändern** · ✓ Alltagswort · alle  
+Ein Feld in vielen ausgewählten Mappen in einem Schritt füllen, überschreiben oder leeren. Jede Mappe wird geändert wie von Hand, mit Rechten, Historie und Automatisierungen; der Lauf geht im Hintergrund weiter. Dürfen nur die Gesamte Verwaltung und Rollen mit dem Recht „Mehrere Mappen auf einmal ändern“.  
+Siehe auch: [Verwaltungsrecht](#verwaltungsrecht), [Rolle](#rolle).
+
 <a id="formatierter-text"></a>**Formatierter Text** · ~ mit Erklärung · alle  
 Text mit Überschriften, Listen und Hervorhebungen (Markdown) – als Feldart und in Notizen.
 
@@ -277,6 +293,10 @@ Siehe auch: [Feld](#feld).
 
 <a id="historie"></a>**Historie** · ✓ Alltagswort · alle  
 Die Geschichte einer Mappe – Änderungen vorher und nachher, Dokumente, Papierkorb, Notizen, Aufgaben. Das technische Betriebsprotokoll heißt dagegen „Protokoll“.
+
+<a id="kachel"></a>**Kachel** · ✓ Alltagswort · alle  
+Ein Feld auf der Startseite (und der Übersicht der Werkbank) mit einer Zahl oder einer kurzen Liste und einem Klick dahinter, z. B. „Zu erledigen“ oder eine Ansicht.  
+Siehe auch: [Startseite anpassen](#startseite-anpassen).
 
 <a id="kanal"></a>**Kanal** · ✗ Fachwort · alle  
 Wie Post in Ablago kam oder hinausging. Ablago setzt Hochgeladen, E-Mail, Ordner (Eingangsordner) und API selbst; Scan, Import und WebDAV lassen sich in der Liste von Hand wählen.
@@ -301,6 +321,14 @@ Siehe auch: [Post](#post).
 <a id="stand-post"></a>**Stand (Post)** · ✓ Alltagswort · alle  
 Wie weit Post bearbeitet ist – Neu (noch nicht bearbeitet), Zugeordnet (liegt bei einer passenden Mappe) oder Erledigt (nichts mehr zu tun).  
 Siehe auch: [Post](#post), [Neue Post](#neue-post).
+
+<a id="standardkonto"></a>**Standardkonto** · ✓ Alltagswort · alle  
+Ein Konto, an dem „Standard für Überweisungen“ angehakt ist. Ablago schlägt es an einer Rechnung zum Überweisen im Feld „Konto“ vor, wenn es sonst keins erkennt – unsicher, zum Prüfen. Es gibt eins je Person (das Konto, dessen einziger Inhaber sie ist) und eins für den Haushalt (gemeinsames Konto oder Konto ohne Inhaber); hakt man es an einem weiteren Konto für dieselben Personen an, ist es am bisherigen aus.  
+Siehe auch: [Aus Dokument füllen](#aus-dokument-fullen).
+
+<a id="startseite-anpassen"></a>**Startseite anpassen** · ✓ Alltagswort · alle  
+Jede Person stellt ihre Startseite selbst zusammen – welche Kacheln dort stehen, in welcher Reihenfolge und Größe (klein, mittel, groß). Dazu kommen jede Ansicht als Zahl oder Liste und angeheftete Mappen. Gilt nur für die eigene Person; „Zurück zur Vorgabe“ stellt die Startseite ab Werk wieder her.  
+Siehe auch: [Kachel](#kachel), [Ansicht](#ansicht), [Anheften](#anheften).
 
 <a id="suchfeld-oben"></a>**Suchfeld oben** · ✓ Alltagswort · alle  
 Das eine Suchfeld in der Kopfzeile, auf jeder Seite der Ablage. Enter zeigt alle Treffer in der erweiterten Suche; in einer Ansicht filtert es die Liste und zeigt den Bereich als Chip „in: …“.  
@@ -437,6 +465,10 @@ Siehe auch: [Teil](#teil), [Übergeordnete Mappe](#ubergeordnete-mappe), [Tabell
 Haken in den Grunddaten eines Mappentyps. Nur Mappentypen damit stehen beim Übernehmen eines Dokuments aus der Post unter „Wohin gehört das?“ zur Wahl – für alle, die dort Mappen anlegen dürfen. Vorgabe an bei Mappentypen mit Dokumentenregister; Systemmappentypen nie.  
 Siehe auch: [Mappentyp](#mappentyp), [Post](#post), [Woran man ihn erkennt](#woran-man-ihn-erkennt).
 
+<a id="kennworthinweis"></a>**Kennworthinweis** · ✓ Alltagswort · alle  
+Eine freiwillige Gedächtnisstütze zum eigenen Passwort. Erscheint erst nach einem falschen Passwort bei der Anmeldung, höchstens 120 Zeichen, und darf das Passwort nicht enthalten.  
+Siehe auch: [Schutzart](#schutzart).
+
 <a id="nummernkreis"></a>**Nummernkreis** · ✗ Fachwort · Verwaltung  
 Fortlaufende Nummern nach einem Muster wie {jjjj}-R{zaehler:4} (ergibt z. B. 2026-R0001), etwa für Rechnungsnummern.
 
@@ -460,6 +492,10 @@ Siehe auch: [Paket](#paket), [Expertenmodus](#expertenmodus), [Was mitkommt](#wa
 Anmelden ohne Passwort, mit Fingerabdruck, Gesicht oder der PIN von Handy oder Rechner. Gilt nur für die Adresse von Ablago, unter der er angelegt wurde, und geht nur über HTTPS. Mehrere je Person; auch als zweiter Faktor und für die erneute Anmeldung.  
 Siehe auch: [Zwei-Faktor-Anmeldung](#zwei-faktor-anmeldung).
 
+<a id="plakette"></a>**Plakette** · ~ mit Erklärung · Verwaltung  
+Ein Kennzeichen eines Pakets in der Zeile „Prüfung“ unter Werkbank → Pakete, z. B. „vom Ablago-Projekt gepflegt“, „passt zu Ablago …“ oder „Verwaist“. Der Katalog trägt die Plaketten jeden Tag selbst ein; niemand bewertet damit ein Paket.  
+Siehe auch: [Paket](#paket), [Paketkatalog](#paketkatalog).
+
 <a id="platzhalter"></a>**Platzhalter** · ~ mit Erklärung · Verwaltung  
 Ein Feld oder Wert in geschweiften Klammern, den Ablago beim Anwenden einsetzt – etwa {titel} oder {kuendigung} in der Titel-Vorlage, einem zusammengesetzten Feld, einer Automatisierung oder Automatisierungsvorlage. Unter dem Text stehen sie mit verständlichem Namen zum Anklicken, gruppiert nach „Allgemein“ und Mappentyp; ein Klick setzt sie an der Schreibmarke ein.  
 Siehe auch: [Automatisierungsvorlage](#automatisierungsvorlage).
@@ -481,6 +517,10 @@ Siehe auch: [Tägliche Zusammenfassung](#tagliche-zusammenfassung).
 <a id="rolle"></a>**Rolle** · ~ mit Erklärung · Verwaltung  
 Eine Gruppe von Benutzern, z. B. „Eltern“. Grundlage für Berechtigungsregeln. Nicht zu verwechseln mit der Systemrolle.  
 Siehe auch: [Systemrolle](#systemrolle).
+
+<a id="schutzart"></a>**Schutzart** · ~ mit Erklärung · alle  
+Wie ein Konto beim Anmelden geschützt ist – mit E-Mail-Adresse und Passwort, nur mit Passwort oder bewusst ohne Passwort (nur solange es genau ein Konto gibt). Auf dem Bildschirm als Frage „Wie meldest du dich an?“ in der Einrichtung und unter Mein Konto → Konto → Anmeldung.  
+Siehe auch: [Kennworthinweis](#kennworthinweis), [Passkey](#passkey).
 
 <a id="selbsttest"></a>**Selbsttest** · ✗ Fachwort · Fortgeschrittene  
 Misst im Expertenmodus der Seite „Text aus PDF und Texterkennung“, wie gut Ablago die eigene Ablage erkennt. Ablago tut je abgelegter Mappe so, als wären ihre Dokumente neue Post, und vergleicht Mappentyp und Felder mit dem Abgelegten. Nur lesen, nur Zahlen, nichts verlässt das Gerät (#1675).  
@@ -568,6 +608,10 @@ Siehe auch: [Werkbank](#werkbank), [Übersicht](#ubersicht), [Stufe](#stufe).
 Karte einer Automatisierung, die den Betrieb von Ablago betrifft statt einer Mappe – Wenn „Fehler gemeldet“, „Protokollmeldung“, „Neue Version verfügbar“ und Dann „Sicherung anstoßen“. Das Systemkonto „Automatisierung“ hat dafür genau festgelegte Werkbank-Rechte; einrichten darf sie nur, wer den Bereich selbst verwaltet.  
 Siehe auch: [Sonst](#sonst), [Sicherung](#sicherung).
 
+<a id="windows-hello"></a>**Windows Hello** · ✓ Alltagswort · alle  
+Die Anmeldung von Windows mit Gesicht, Fingerabdruck oder PIN. Im Browser dient sie als Passkey für Ablago.  
+Siehe auch: [Passkey](#passkey).
+
 <a id="woran-man-ihn-erkennt"></a>**Woran man ihn erkennt** · ~ mit Erklärung · Verwaltung  
 Kurzer Satz in den Grunddaten eines Mappentyps (höchstens 300 Zeichen), z. B. „Enthält Rechnungsnummer, Betrag und Zahlungsziel“. Hilft der Erkennung, ein Dokument dem richtigen Mappentyp zuzuordnen. Die Beschreibung ist für Menschen, dieser Satz für die Erkennung.  
 Siehe auch: [Kann aus Post angelegt werden](#kann-aus-post-angelegt-werden).
@@ -615,6 +659,10 @@ Eine kurze Prüfkennung, an der man einen Schlüssel wiedererkennt.
 <a id="gemeldete-fehler"></a>**Gemeldete Fehler** · ✓ Alltagswort · Verwaltung  
 Fehler, die Benutzer über „Fehler melden“ eingereicht haben (Werkbank → Gemeldete Fehler).
 
+<a id="gerat-auf-dem-ablago-lauft"></a>**Gerät, auf dem Ablago läuft** · ✓ Alltagswort · Verwaltung  
+Der Rechner, auf dem Ablago installiert ist – ein NAS, ein Mini-PC oder Raspberry Pi, ein gemieteter Server oder ein Container bei einem Cloud-Anbieter. So heißt er in Texten, die für jeden Betrieb gelten; „NAS“ steht nur, wo wirklich nur ein NAS gemeint ist (etwa dessen Docker-Oberfläche), und dann neben dem Weg beim Cloud-Anbieter (dessen Protokoll, dessen Volume). Andere sagen dazu: NAS, Server, Heimserver, Host, Cloud-Container.  
+Siehe auch: [Notfallblatt](#notfallblatt), [Sicherung](#sicherung), [Protokoll](#protokoll).
+
 <a id="haushalt"></a>**Haushalt** · ✓ Alltagswort · Verwaltung  
 Die Stufe unter „Werkbank anpassen“ für einen Haushalt, der mehr selbst einrichtet – Mappentypen, Automatisierungen, Post und Suche. Für die ganze Installation heißt es neutral „Ablage“; „Mandant“ steht nur im Code.  
 Siehe auch: [Betrieb](#betrieb), [Werkbank anpassen](#werkbank-anpassen), [Ablage](#ablage).
@@ -625,6 +673,10 @@ Der Befehl „dms“ im Container für Notfall und Betrieb.
 <a id="lasttest-daten"></a>**Lasttest-Daten** · ✓ Alltagswort · Verwaltung  
 Viele erzeugte Mappen mit zufälligen Werten für Lasttests und Messungen, nur in der Stufe „Alles“. Wer sehen will, wie eine gefüllte Ablage aussieht, nimmt die Beispiel-Ablage.
 
+<a id="liesmich"></a>**LIESMICH** · ✓ Alltagswort · Verwaltung  
+Die Textdatei in der ZIP, die Ablago beim Herunterladen einer Sicherung liefert (LIESMICH.txt). Sie nennt für Menschen Datum, Anlass, Version, Umfang, den Fingerabdruck des Schlüssels, den Platz zum Wiederherstellen und die Prüfsumme – und wie es weitergeht. Ohne persönliche Angaben, denn die ZIP ist nicht verschlüsselt.  
+Siehe auch: [Sicherung](#sicherung), [Fingerabdruck](#fingerabdruck), [Notfallblatt](#notfallblatt).
+
 <a id="meine-daten-exportieren"></a>**Meine Daten exportieren** · ✓ Alltagswort · alle  
 Ein Benutzer lädt unter Mein Konto seine eigenen Daten herunter.
 
@@ -634,6 +686,10 @@ Ein PDF mit dem Schlüssel und einer Anleitung zur Wiederherstellung.
 <a id="notfallkontakt"></a>**Notfallkontakt** · ✓ Alltagswort · Verwaltung  
 Eine Vertrauensperson, die im Ernstfall gefragt ist. Sie steht auf dem Notfallblatt und bekommt eine kurze Info-Mail, aber keinen Zugang.  
 Siehe auch: [Notfallblatt](#notfallblatt).
+
+<a id="post-einliefern"></a>**Post einliefern** · ~ mit Erklärung · alle  
+Stufe eines Schlüssels, die ein Mailprogramm beim Verbinden bekommt. Es darf damit nur E-Mails in die Neue Post legen und deren Stand lesen, sonst nichts – keine Mappen, keine Suche, kein Laufwerk.  
+Siehe auch: [Meine Geräte](#meine-gerate), [API](#api).
 
 <a id="probe-wiederherstellung"></a>**Probe-Wiederherstellung** · ~ mit Erklärung · Verwaltung  
 Prüft eine Sicherung, ohne die echten Daten anzutasten.
@@ -673,6 +729,9 @@ Einmalige Pflegearbeiten, z. B. Nummern nachträglich vergeben.
 
 <a id="wiederherstellen"></a>**Wiederherstellen** · ✓ Alltagswort · Verwaltung  
 Eine Sicherung in Ablago zurückspielen.
+
+<a id="zugriffsstufe"></a>**Zugriffsstufe** · ~ mit Erklärung · Verwaltung  
+Bei Ablago als Programm auf dem PC – wer Ablago erreichen darf, in drei Stufen – nur der eigene Windows-Benutzer, alle Benutzer dieses PCs oder auch andere Geräte im Netzwerk. Lässt sich nur ändern, wenn Ablago über das Ablago-Symbol gestartet wurde.
 
 ## Noch offen
 
@@ -764,6 +823,7 @@ Wer Oberfläche, Handbuch, Hilfetexte oder Release-Notizen schreibt, verwendet d
 | Administrator | Admin (in der Oberfläche), Administrator (für eine Person mit Verwaltungsrecht) | – |
 | Allgemeine Suche | – | `inSuche, inAllgemeinerSuche` |
 | An (Post) | Für (als Feldname), Empfänger (als Feldname) | `an` |
+| Anheften | Pinnen | – |
 | Anlage | Anhang, Beilage, Unterdokument | `Dokument.anlageZu, Dokument.anlageNr, dms:anlagen` |
 | Anmeldung über einen Anbieter | SSO, OIDC (in der Oberfläche) | – |
 | Ansicht | Sicht, Filter, View | `Sicht` |
@@ -782,6 +842,7 @@ Wer Oberfläche, Handbuch, Hilfetexte oder Release-Notizen schreibt, verwendet d
 | Beim Auswählen übernehmen | Vorbelegen (in der Oberfläche), Erben | `Feld.vorbelegen` |
 | Beispiel-Ablage | Demo-Daten | `beispielablage` |
 | Beispiel-Mappe | Lasttest-Mappe | `inhalt/beispiele, beispielMappen` |
+| Beleg | – | `dms:belege-zip, uebersicht.csv` |
 | Benutzer | User, Account | `Benutzer` |
 | Berechnetes Feld | Formelfeld, berechnete Spalte, automatisches Feld | `Feld.berechnetVon, berechnet (Paket)` |
 | Berechtigungen | Permissions | `Rechte` |
@@ -806,14 +867,17 @@ Wer Oberfläche, Handbuch, Hilfetexte oder Release-Notizen schreibt, verwendet d
 | Format | Validierung, Datentyp | `Feld.format, Feld.landFeld, FELDFORMATE, shared/src/feldformate.ts` |
 | Gemeldete Fehler | Fehlermeldungen | – |
 | Geplant | Ausstehend, Warteschlange | `mappen_ablaeufe, MappenAblauf` |
+| Gerät, auf dem Ablago läuft | „das NAS“ für jeden Betrieb, Host | – |
 | Gleich eingeschaltet | – | `eingeschaltet (Paket)` |
 | Gutschrift | – | `Feld.negativ` |
 | Herausgeber | Anbieter (für Pakete), Autor (ist die Person, die es geschrieben hat), Publisher | `herausgeber, InstalliertesPaket.herausgeber` |
 | Hinweis von Paketen | Warnung, Fehler, Meldung von Ablago | `PaketHinweis, dms:hinweise` |
 | Historie | Protokoll (an der Mappe), Verlauf (an der Mappe) | `Historieneintrag` |
 | Ist Teil einer anderen Mappe | Untertyp, Untermappentyp, Vererbung | `Mappentyp.teilVon, gehoertZu, shared/src/teile.ts` |
+| Kachel | Widget, Karte (für die Kachel) | `Kachel` |
 | Kann aus Post angelegt werden | – | `Mappentyp.ausPost` |
 | Kennung | Schlüssel (für Felder), Key | `key, schluessel` |
+| Kennworthinweis | Passworthinweis, Merkhilfe | – |
 | Lasttest-Daten | Demo-Daten | – |
 | Leerseite | Blindseite, Vakatseite, leeres Blatt | `Dokument.leerseiten, dms:leerseiten` |
 | Link | Direktlink, sprechender Link | `Direktlink` |
@@ -821,6 +885,7 @@ Wer Oberfläche, Handbuch, Hilfetexte oder Release-Notizen schreibt, verwendet d
 | Mappentyp | Typ (allein), Vorlage, Klasse | `Mappentyp` |
 | Mein Konto | Profil | – |
 | Meine Daten exportieren | Persönlicher Export | – |
+| Meine Geräte | Clients, Integrationen (in der Oberfläche) | `geraete` |
 | Niederlassung | Standort (verwechselbar mit Ablageort), Filiale (als Mappentyp – ist eine der Arten) | `basis:niederlassung` |
 | Notiz | – | `Notiz` |
 | Nummernkreis | – | `Nummernkreis` |
@@ -832,8 +897,10 @@ Wer Oberfläche, Handbuch, Hilfetexte oder Release-Notizen schreibt, verwendet d
 | Paketkatalog | – | `Katalog, OFFIZIELLER_KATALOG` |
 | Passkey | Passschlüssel, Zugangsschlüssel, FIDO2-Schlüssel, WebAuthn (in der Oberfläche) | `Passkeys, passkeys_<Konto>` |
 | Person | Kontakt (als Mappentyp), Benutzer (für Kontakte) | `basis:person` |
+| Plakette | – | `plaketten` |
 | Platzhalter | – | `Platzhalter (Baustein), platzhalterFuer, {feld}` |
 | Post | Posteingang, Inbox | – |
+| Post einliefern | – | `einliefern` |
 | Probelauf | Trockenlauf, trocken, Testen (am Paket) | `trocken` |
 | Prozent | – | `prozent, shared/src/feldarten.ts` |
 | Regel | – | `Regel` |
@@ -841,10 +908,13 @@ Wer Oberfläche, Handbuch, Hilfetexte oder Release-Notizen schreibt, verwendet d
 | Register | Tab, Reiter | `Register` |
 | Rolle | Gruppe, Weitere Rollen | `rolle (Systemtyp), Benutzer.rollen` |
 | Rundgang | Tour, Onboarding, Tutorial | `Rundgang, rundgaenge.yaml` |
+| Schutzart | – | `schutzart (voll, passwort, ohne)` |
 | Selbsttest | – | `Selbsttest` |
 | Sicherung | Backup (in der Oberfläche) | – |
 | Sonst | Else-Zweig, Andernfalls | `sonst` |
+| Standardkonto | Hauptkonto, Default-Konto | `erkennung.standard, shared/src/erkennung/standard.ts` |
 | Standardwert | Defaultwert | – |
+| Startseite anpassen | Dashboard, Widget | `startseite_kacheln, StartKachel` |
 | Stichtag | – | `stichtag` |
 | Stufe | Expertenmodus (für die Werkbank-Leiste) | `STUFEN, Vorlage` |
 | Suchfeld oben | Schnellsuche, Schnell finden | `KopfSuche, SucheOben` |
@@ -881,10 +951,11 @@ Wer Oberfläche, Handbuch, Hilfetexte oder Release-Notizen schreibt, verwendet d
 | Ziel nach außen | Webhook-Ziel, Allowlist, Whitelist | `AussenZiel, automatisierung_ziele, zielFuer` |
 | Zieltyp | Zielklasse, Referenztyp | `Feld.zielTypen, Feld.gleicherTyp, Feld.zielOptional, zielOptional (Paket)` |
 | Zu erledigen | Eingang, Inbox, Posteingang, Anstehend | `eingang` |
+| Zugriffsstufe | – | `pc.stufe (1, 2, 3)` |
 | Zum Nachsehen | Prüfliste, Review-Queue, Protokoll (für diese Liste) | `nachsehen, NachsehenEintrag` |
 | Zum Wiederfinden nutzen | – | `Feld.wiederfinden` |
 | Zusammengesetztes Feld | Schlüsselfeld, Kombifeld, Verkettung | `Feld typ: zusammengesetzt, vorlage` |
 | Zwei-Faktor-Anmeldung | 2FA, MFA (in der Oberfläche) | – |
 | Übergeordnete Mappe | Elternmappe, Hauptmappe | `uebergeordneteId, shared/src/teile.ts` |
 
-*Stand: 2026-11-24*
+*Stand: 2026-12-16*

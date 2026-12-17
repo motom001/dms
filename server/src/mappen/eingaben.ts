@@ -54,7 +54,7 @@ import type { ZugriffDienst } from '../zugriff';
 import { keinSchluessel, passwortWert } from './passwortfelder';
 import { datumFelderVon, erstesDatum } from '../../../shared/src/ausdatum';
 import { ausDatumWert } from './ausdatum';
-import { monatsletzter, nurMonat } from '../../../shared/src/monatsdatum';
+import { gespeichert, ohneTag } from '../../../shared/src/monatsdatum';
 
 /** Auswahlfilter (#172) zählen nichts – nur Bedingungen auf Felder. */
 
@@ -97,9 +97,9 @@ export function bereinigeWerte(
  */
 function gleicheArtAn(f: Feld, v: Wert, gesendet: boolean): Wert {
   if (f.typ === 'zeitraum') return leseZeitraum(v) ?? v;
-  // Genauigkeit Monat (#1722): Gesendetes wird zum Monatsletzten; Gespeichertes bleibt, wie es ist (keine Änderung in
-  // der Historie, nur weil eine Mappe gespeichert wird). Was sich nicht lesen lässt, meldet die Prüfung.
-  if (gesendet && nurMonat(f) && typeof v === 'string') return monatsletzter(v) ?? v;
+  // Genauigkeit Monat oder Jahr (#1722, #1715): Gesendetes wird zum gespeicherten Tag; Gespeichertes bleibt, wie es ist
+  // (keine Änderung in der Historie, nur weil eine Mappe gespeichert wird). Was sich nicht lesen lässt, meldet die Prüfung.
+  if (gesendet && ohneTag(f) && typeof v === 'string') return gespeichert(f, v) ?? v;
   if (f.typ === 'prozent' && typeof v === 'string') {
     const n = leseProzent(v);
     return n != null && Number.isFinite(n) ? n : v;
@@ -580,7 +580,7 @@ export class MappenEingaben {
   }
 
   /** Die Mappe `id` als Quelle für `f` (#1037): vom passenden Typ und mit dem Zugriff der Person lesbar – sonst null. */
-  private async lesbareQuelle(f: Feld, id: string, z?: Zugriff): Promise<{ mappe: Mappe; typ: Mappentyp } | null> {
+  async lesbareQuelle(f: Feld, id: string, z?: Zugriff): Promise<{ mappe: Mappe; typ: Mappentyp } | null> {
     const m = istUuid(id) ? await this.repo.holeMappe(id) : undefined;
     if (!m || !zielErlaubt(f, m.typId)) return null;
     if (z && !z.admin && z.typen && !z.typen.has(m.typId)) return null;

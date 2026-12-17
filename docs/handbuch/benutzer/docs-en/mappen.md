@@ -78,7 +78,11 @@ If you have a **business card**, a till receipt or a letter in front of you, you
 
     **Your own organisation and household:** Ablago never suggests your own organisation or the people with an account in your Library as the sender (*from*, such as *Issued by*) – even if their name is in the address field. If they appear at the top as the issuer (in the small sender line, or as the seller in an e-invoice), it is probably an **outgoing** document: your organisation is then suggested in the field, with low certainty and the note "outgoing? Please check.", and *to* gets the other party. Ablago never decides this silently – check it before you save.
 
+    **Default account for transfers:** If you pay most invoices from one account, tick **Default for transfers** at that account. If an invoice says *Paid by* bank transfer and Ablago recognises no other account, it suggests this one – uncertain, with the note "marked as default ("Default for transfers")", so that you check it. If a person has an account of their own (they are its only holder), that one can be a default too: if they are in the address field, Ablago takes their account, otherwise the household's – the joint account or one without a holder. There is **one** default per person and one for the household: if you tick it at another account for the same people, Ablago removes it from the previous one, tells you after saving and notes it in that account's history. Accounts you may not edit stay as they are.
+
     **Belongs to this:** if an invoice shows the number of a delivery note that already exists, the box says "Delivery note "…" belongs to this – link it when saving". When you save, Ablago enters the invoice on the delivery note under *Belongs to invoice*. The other way round, Ablago suggests on a new delivery note the invoice whose documents mention its number.
+
+    **Medical case (Belongs to):** if an invoice comes from a practice with an open medical case, Ablago suggests that case under *Belongs to* – with low certainty and the source "matching case with …, the sender". If the letter says "Patient: …" or names a person in the address field, only that person's cases count; an invoice for a child thus goes to the child's case, even when it is addressed to you. Ablago suggests closed cases only if the invoice date falls within their period – handy when you add old papers. If several fit, the most recent one is shown, with "one of … matching cases – please check". If a therapy number that already exists is in the letter, that therapy comes first. It stays a suggestion: check it before you save. The same holds for other folder types with a *Status* that point to the sender.
 
 ### The fields {#die-felder}
 
@@ -174,6 +178,19 @@ Some details are only for reading and have a dashed border – for example name 
     For each field choose **Take mine** or **Keep Jonas's value** and click **Save like this**. If it was you yourself on another device, it says **Take the value from here** or **Keep the other value**. Your other changes and those of the others are merged without a question. **Back to editing** doesn't save anything yet – your entries stay. What applied is recorded in the [history](zusammenarbeit.md#historie) like every change.
 
     This applies to all fields, including links and multiple selections (there the whole field counts) and the fields the title is made from. There is no lock ("being edited"); Ablago only asks when two changes really concern the same field. Automatic processes such as automatically assigning post or packages don't reset fields you have changed in the meantime either.
+
+### Changing several folders at once { #mehrere-andern }
+
+If the same field should get the same value in many folders – such as the **cost centre** for all invoices of a year – select the folders in the [filing](ablage.md) and click **Change fields …** in the bar at the bottom. Only whoever has full administration or a role with the right **Change several folders at once** sees the button (see [Roles](benutzer-und-rollen.md#rollen)).
+
+1. **Choose a field.** Only fields that exist as the same field in all selected folders are offered (same key, same field type, same link targets or choice values). Calculated, protected and unique fields are left out.
+2. **How to change?** **Only fill empty fields**, **Overwrite, also where a value is set** or **Clear the field**.
+3. **Enter the value.** Below it you see how many folders already have a value, how many will change and which are skipped – with the reason, for example a missing right. If automations run on this change, they are listed; "sends outside" means they send e-mails or call an address on the web.
+4. **Change … folders …** asks once more and then starts.
+
+Each folder is changed as if by hand: with your rights, the validation rules, an entry in the [history](zusammenarbeit.md#historie) and the automations – folder by folder, so an automation that sends e-mails does not send them all at once. The run continues in the background even if you close the window; when it is done you get a notification. **Cancel run** stops after the current folder; what has been changed stays.
+
+At the end you see how many folders were changed, **not applied** or skipped, and why. If someone [changed a folder in the meantime](#gleichzeitig-bearbeiten), Ablago does not overwrite it on its own: **Overwrite anyway …** starts a new run for exactly those folders. If an automation changed the value again afterwards or failed, this is shown with a link to its log.
 
 ## Translate content { #inhalte-ubersetzen }
 

@@ -57,7 +57,7 @@ There is no list of tested scanners yet. When buying one, look for these points:
 - A **feeder** for several sheets (often called "ADF") if you scan stacks.
 - **Scanning both sides** in one pass (duplex).
 
-Do you have a scanner that works well with Ablago, or can you lend one? Then [help us](https://github.com/motom001/dms/issues/589) write a tested guide for it.
+Do you have a scanner that works well with Ablago, or can you lend one? Then [help us](https://github.com/motom001/dms/discussions/2092) write a tested guide for it.
 
 ## As a file from your computer { #als-datei-vom-rechner }
 
@@ -74,3 +74,7 @@ Unfortunately that is not possible. A browser may not access a scanner on your c
     - Or let the program save straight into the intake folder if it is connected as a network folder for you.
 
     Whether Ablago can address network scanners directly in the future is being looked into in [this idea](https://github.com/motom001/dms/issues/1599).
+
+## And then: can the paper go? { #kann-das-papier-weg }
+
+Once the letter is filed in Ablago, you often no longer need the paper. Keep certificates, references, a will and powers of attorney in the original, though. What can go and what you'd better keep is under [Keep or destroy the original?](original.md).

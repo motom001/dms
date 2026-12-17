@@ -1,3 +1,4 @@
+import { useAlsFragbereich } from '../fragbereich';
 import { Etikett } from '../../bausteine';
 import { useCallback, useEffect, useState } from 'react';
 import { typName } from '../../../../shared/src/beschriftung';
@@ -11,6 +12,8 @@ import { istKernVorlage } from '../../../../shared/src/ablaufvorlagen';
 import { mappenApi, type MappeDetails } from '../../api/mappen';
 import type { TypVorschlaege } from '../../api/werkbank';
 import { useKonto } from '../../konto';
+import { useDaten } from '../../daten';
+import { hinzugefuegt, entfernt, START_EINSTELLUNG, startKacheln } from '../../../../shared/src/startkacheln';
 import { geheZu, Link } from '../../ort';
 import { Ehemalig, Person } from '../../Person';
 import { titelOder } from '../../seiten';
@@ -81,6 +84,8 @@ function usePaketAktionen(mappe: Mappe) {
 
 export function MappeAnsicht({ typ, details, sicht, anhang = '', neuLaden, vorschlagStart }: AnsichtProps) {
   const mappe = details.mappe;
+  // „Frag deine Ablage“ (#1553): an einer Mappe standardmäßig nur in ihr.
+  useAlsFragbereich({ art: 'mappe', id: mappe.id, name: mappe.titel || typ.name });
   const bekannt = new Set(typ.felder.map((f) => f.key));
   const verwaist = Object.entries(mappe.werte).filter(([k, v]) => !bekannt.has(k) && !istLeer(v));
   // Sprung auf einen Register von außen, z. B. „Zur Notiz“ im Aufgaben-Banner (#427).
@@ -251,7 +256,11 @@ function Menue({
   kopiert(k: { link: string; ok: boolean }): void;
 }) {
   const mappe = details.mappe;
+  const d = useDaten();
   const { vorlagen, kern, weitere } = vorlagenVon(details);
+  // An die Startseite heften (#2142): eine Kachel „Angeheftete Mappe“ in der eigenen Startseite, hinten angefügt.
+  const kacheln = startKacheln(d.einstellungen);
+  const angeheftet = kacheln.some((k) => k.art === 'mappe' && k.id === mappe.id);
   // Brief aus Vorlage (#1040): nur, wo Vorlagen sein können – an Mappen mit Verweisen (z. B. auf die Vertragsart) oder
   // einem Register „Vorlagen“. Ob es wirklich welche gibt, sagt erst der Dialog.
   const vorlagenMoeglich =
@@ -292,6 +301,14 @@ function Menue({
             }
           : undefined
       }
+      startseite={{
+        an: angeheftet,
+        tu: () =>
+          d.setzeEinstellung(
+            START_EINSTELLUNG,
+            angeheftet ? entfernt(kacheln, `mappe:${mappe.id}`) : hinzugefuegt(kacheln, { art: 'mappe', id: mappe.id, groesse: 'mittel' }),
+          ),
+      }}
       auskunft={details.auskunft ? () => geheZu(`/werkbank/auskuenfte/neu?mappe=${encodeURIComponent(details.mappe.id)}`) : undefined}
       // „Mit verknüpften Mappen löschen …“ (#424): dieselbe Rückfrage wie unter „Stattdessen“ am gesperrten Löschknopf
       // (#1211, Wunsch Thomas). „Mappe löschen“ selbst steht in der Speicherleiste, auch am Handy.

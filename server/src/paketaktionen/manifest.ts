@@ -3,6 +3,7 @@
  * Entwicklerhandbuch („Aktionen im Menü „Mappe““). Die Paketprüfung (`liesPaket`) sammelt die Fehler.
  */
 import { bereinigeAnzeige } from '../../../shared/src/anzeige';
+import { SPRACHKENNUNG } from '../../../shared/src/beschriftung';
 import { SCHLUESSEL, TYPVERWEIS } from '../../../shared/src/kennungen';
 import {
   AKTION_BESCHREIBUNG_MAX,
@@ -12,6 +13,7 @@ import {
   KERN_DIALOGE,
   MAPPENAKTIONEN_MAX,
   type AktionBedingung,
+  type AktionBeschriftungen,
   type KernDialog,
   type MappenAktion,
 } from '../../../shared/src/paketaktionen';
@@ -49,6 +51,7 @@ export function liesMappenaktionen(roh: unknown, o: { hatCode: boolean }): { akt
     const { typen, rechte, anlegen } = liesListen(a, f);
     const dialog = liesDialogArt(a, rechte, o.hatCode, f);
     const bedingung = a.bedingung === undefined ? undefined : liesBedingung(a.bedingung, f);
+    const beschriftungen = liesBeschriftungen(a.beschriftungen, f);
     aktionen.push({
       schluessel,
       name,
@@ -58,9 +61,35 @@ export function liesMappenaktionen(roh: unknown, o: { hatCode: boolean }): { akt
       ...(anlegen.length ? { anlegen: [...new Set(anlegen)] } : {}),
       ...(bedingung ? { bedingung } : {}),
       ...(dialog ? { dialog } : {}),
+      ...(beschriftungen ? { beschriftungen } : {}),
     });
   }
   return { aktionen, fehler };
+}
+
+/** Übersetzungen (#2005): je Sprache Name, Beschreibung und Grund in denselben Grenzen wie der Ausgangstext. */
+function liesBeschriftungen(roh: unknown, f: (x: string) => void): AktionBeschriftungen | undefined {
+  if (roh === undefined || roh === null) return undefined;
+  if (!istObjekt(roh)) {
+    f('beschriftungen: erwartet je Sprache ein Objekt (z. B. en: { name: … }).');
+    return undefined;
+  }
+  const r: AktionBeschriftungen = {};
+  for (const [spr, b] of Object.entries(roh)) {
+    if (!SPRACHKENNUNG.test(spr) || !istObjekt(b)) {
+      f(`beschriftungen: „${spr}“ ist keine Sprache mit Texten.`);
+      continue;
+    }
+    const name = str(b.name).trim();
+    const beschreibung = str(b.beschreibung).trim();
+    const grund = str(b.grund).trim();
+    if (name.length > AKTION_NAME_MAX) f(`beschriftungen.${spr}.name höchstens ${AKTION_NAME_MAX} Zeichen.`);
+    if (beschreibung.length > AKTION_BESCHREIBUNG_MAX || grund.length > AKTION_BESCHREIBUNG_MAX)
+      f(`beschriftungen.${spr}: beschreibung und grund höchstens ${AKTION_BESCHREIBUNG_MAX} Zeichen.`);
+    if (name || beschreibung || grund)
+      r[spr] = { ...(name ? { name } : {}), ...(beschreibung ? { beschreibung } : {}), ...(grund ? { grund } : {}) };
+  }
+  return Object.keys(r).length ? r : undefined;
 }
 
 const keinPaketTyp = (v: string) => !TYPVERWEIS.test(v) || v.startsWith('dms:');
@@ -81,7 +110,10 @@ function liesListen(a: Record<string, unknown>, f: (x: string) => void): { typen
   return { typen, rechte, anlegen };
 }
 
-/** Kern-Dialog statt Code: nur aus der festen Liste; „Brief aus Vorlage“ legt nur ein Dokument ab (und lädt es herunter). */
+/**
+ * Kern-Dialog statt Code: nur aus der festen Liste; „Brief aus Vorlage“ legt nur ein Dokument ab (und lädt es herunter),
+ * „Belege als ZIP“ gibt nur heraus.
+ */
 function liesDialogArt(a: Record<string, unknown>, rechte: string[], hatCode: boolean, f: (x: string) => void): KernDialog | undefined {
   if (a.dialog === undefined) {
     if (!hatCode) f(`Ohne Code (code:) geht nur eine Aktion mit dialog (${KERN_DIALOGE.join(', ')}).`);
@@ -91,9 +123,16 @@ function liesDialogArt(a: Record<string, unknown>, rechte: string[], hatCode: bo
     f(`dialog „${str(a.dialog)}“ gibt es nicht (möglich: ${KERN_DIALOGE.join(', ')}).`);
     return undefined;
   }
+  const dialog = str(a.dialog) as KernDialog;
+  // „Belege als ZIP“ (#2005) gibt nur heraus – Herunterladen mit Recht E an der Mappe und an jedem Beleg.
+  if (dialog === 'dms:belege-zip') {
+    if (!rechte.includes('herausgeben') || rechte.some((r) => r !== 'herausgeben' && r !== 'lesen'))
+      f('dialog dms:belege-zip braucht das Recht herausgeben (dazu höchstens lesen).');
+    return dialog;
+  }
   if (!rechte.includes('dokument_hinzufuegen') || rechte.some((r) => r !== 'dokument_hinzufuegen' && r !== 'herausgeben'))
     f('dialog dms:vorlage braucht das Recht dokument_hinzufuegen (dazu höchstens herausgeben).');
-  return str(a.dialog) as KernDialog;
+  return dialog;
 }
 
 /** Bedingung wie „Anzeigen, wenn …“ (#1033) mit Grund; nur Feldwerte und Merkmale. */

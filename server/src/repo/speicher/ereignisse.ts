@@ -169,6 +169,9 @@ export function speicherKatalog(sp: SpeicherKontext) {
       for (const k of fristMeldungen) if (k.split('|')[2] < jahr) fristMeldungen.delete(k);
       return n;
     },
+    async offeneKatalogEreignisse(mappeId) {
+      return [...katalog.values()].filter((x) => !x.verteilt && !x.versuche && x.daten.mappe === mappeId).length;
+    },
     async katalogEreignisStand() {
       const alle = [...katalog.values()];
       const offen = alle.filter((x) => !x.verteilt);

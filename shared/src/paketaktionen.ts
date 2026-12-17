@@ -13,6 +13,7 @@
  *   Links nach außen, Text nur als Text. Der Paketname steht immer im Kopf („Aktion von Verträge“).
  */
 import { SCHLUESSEL } from './kennungen';
+import { AUSGANGSSPRACHE } from './sprache';
 import type { Anzeigeregel } from './model/basis';
 
 /** Ab dieser Version kennt Ablago `mappenaktionen` im Manifest; ältere übergehen den Abschnitt. */
@@ -29,9 +30,11 @@ export const istAktionRecht = (x: unknown): x is AktionRecht => typeof x === 'st
 
 /**
  * Dialoge des Kerns, die eine Aktion statt eigenem Code nutzen kann: `dms:vorlage` öffnet „Brief aus Vorlage“ (#1040)
- * mit den Vorlagen dieses Pakets – z. B. „Vorlage hinzufügen“ im Paket Verträge.
+ * mit den Vorlagen dieses Pakets – z. B. „Vorlage hinzufügen“ im Paket Verträge. `dms:belege-zip` (#2005) lädt alle
+ * Mappen aus den Verknüpfungs-Registern der Mappe als ZIP herunter – Dokumente in Ordnern je Mappentyp, dazu eine
+ * Übersicht als CSV und PDF – z. B. „Für die Steuer herunterladen“ am Steuerjahr im Paket Finanzen.
  */
-export const KERN_DIALOGE = ['dms:vorlage'] as const;
+export const KERN_DIALOGE = ['dms:vorlage', 'dms:belege-zip'] as const;
 export type KernDialog = (typeof KERN_DIALOGE)[number];
 
 /** Höchstens so viele Aktionen je Paket. */
@@ -59,6 +62,21 @@ export interface MappenAktion {
   bedingung?: AktionBedingung;
   /** Kern-Dialog statt Code des Pakets. */
   dialog?: KernDialog;
+  /** Übersetzungen (#2005): Sprache → Name, Beschreibung und Grund der Bedingung; fehlt etwas, gilt der Ausgangstext. */
+  beschriftungen?: AktionBeschriftungen;
+}
+
+/** Übersetzungen einer Aktion je Sprache. */
+export type AktionBeschriftungen = Record<string, { name?: string; beschreibung?: string; grund?: string }>;
+
+/** Name, Beschreibung und Grund einer Aktion in einer Sprache – sonst der Ausgangstext (Deutsch). */
+export function aktionTexte(a: Pick<MappenAktion, 'name' | 'beschreibung' | 'bedingung' | 'beschriftungen'>, spr: string) {
+  const b = spr === AUSGANGSSPRACHE ? undefined : a.beschriftungen?.[spr];
+  return {
+    name: b?.name || a.name,
+    beschreibung: a.beschreibung ? b?.beschreibung || a.beschreibung : undefined,
+    grund: a.bedingung ? b?.grund || a.bedingung.grund : undefined,
+  };
 }
 
 const istObjekt = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);

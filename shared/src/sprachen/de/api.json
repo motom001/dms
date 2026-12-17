@@ -35,5 +35,16 @@
   "webdav.stempel-ungueltig": "stempel: Id einer Stempel-Vorlage oder null (kein Stempel).",
   "webdav.vorlage-fehlt": "Diese Stempel-Vorlage gibt es nicht (mehr).",
   "webdav.nur-lesend-ungueltig": "nurLesend: true oder false.",
-  "webdav.vorlage-in-gebrauch": "Die Vorlage „{name}“ stempelt Dokumente beim Lesen über das WebDAV-Laufwerk. Wähle dort zuerst eine andere Vorlage oder „Kein Stempel“."
+  "webdav.vorlage-in-gebrauch": "Die Vorlage „{name}“ stempelt Dokumente beim Lesen über das WebDAV-Laufwerk. Wähle dort zuerst eine andere Vorlage oder „Kein Stempel“.",
+  "schluessel.nur-einliefern": "Dieser Schlüssel gehört zu einem Mailprogramm und darf nur E-Mails in „Neue Post“ einliefern (POST /api/v1/post/maildatei). Für alles andere brauchst du einen Schlüssel „nur lesen“ oder „lesen und schreiben“.",
+  "schluessel.nur-einliefern-laufwerk": "Dieser Schlüssel gehört zu einem Mailprogramm und öffnet das Laufwerk nicht.",
+  "stufe.einliefern": "Post einliefern",
+  "geraete.unbekannt": "Dieses Gerät kennt Ablago nicht. Möglich ist: thunderbird.",
+  "geraete.zu-viele": "Gerade wollen sich zu viele Geräte verbinden. Versuch es in ein paar Minuten noch einmal.",
+  "geraete.zu-viele-versuche": "Zu viele falsche Codes. Warte ein paar Minuten und lass dir im Gerät einen neuen Code zeigen.",
+  "geraete.code-unbekannt": "Diesen Code kennt Ablago nicht, oder er ist abgelaufen. Ein Code gilt 10 Minuten. Lass dir im Gerät einen neuen zeigen.",
+  "geraete.abholen-fehlt": "Angabe „abholen“ fehlt oder ist ungültig.",
+  "geraete.abgelaufen": "Diese Kopplung ist abgelaufen oder schon abgeschlossen. Fordere einen neuen Code an.",
+  "geraete.nicht-aendern": "Dieser Schlüssel gehört zu einem Gerät. Ablago legt fest, was er darf. Trenne das Gerät unter Mein Konto → Meine Geräte und verbinde es neu.",
+  "geraete.einliefern-zu-viele": "Dieses Mailprogramm hat in den letzten 10 Minuten schon {anzahl} E-Mails geschickt. Versuch es gleich noch einmal."
 }

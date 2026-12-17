@@ -10,6 +10,8 @@
  * - Abgleich über „Zum Wiederfinden nutzen“ (#938): wiedergefundene Mappen stärken Typen, deren Verweisfelder auf sie zeigen.
  * - Absender (#1680), „Woran man ihn erkennt“ (#1673) und Einträge von Auswahllisten (#1689), siehe klassifizierung-wege.ts.
  * Gegenanzeichen (#1672) senken danach die Sicherheit je Typ; ohne abgelegte Mappe ist ein Typ nie „sicher“ (#1673).
+ * Hinweise auf Werbung aus Regionspaketen (#1694) sprechen gegen jeden Typ. Liegt keiner über der Schwelle, ist „kein
+ * passender Mappentyp“ das Ergebnis (`keinTyp` mit Grund): nichts vorgewählt, die Post bleibt in „Neue Post“.
  *
  * Kandidaten für Pakete: Typen mit „Kann aus Post angelegt werden“, in denen die Person anlegen darf (#937). Für Pakete mit
  * Netz gilt dieselbe Sperre wie auf allen anderen Wegen (`kiSperre`, #796/#1635): nur Typen, die an Dienste im Netz gehen
@@ -18,6 +20,7 @@
  * fällt mit Hinweis weg. Es wird nichts gespeichert und nichts geschrieben: Das Ergebnis ist ein Vorschlag.
  * Netzaufrufe der Pakete protokolliert der Paket-Läufer (#807).
  */
+import { leise } from '../protokoll/protokoll';
 import { merkmalsfelder, typAusText } from '../../../shared/src/erkennung';
 import {
   aehnlichkeitJeTyp,
@@ -25,6 +28,7 @@ import {
   erkennbarImText,
   gegenanzeichen,
   KANDIDATEN_MAX,
+  keinTypGrund,
   type Naehe,
   SCHWELLE_STANDARD,
   KLASSIFIZIEREN_HINWEIS,
@@ -34,12 +38,15 @@ import {
   pruefeKlassifizierung,
   verbindeWege,
   type Kandidat,
+  type KeinTyp,
   type Klassbeleg,
   type Klassifizierung as Ergebnis,
   type NenntSich,
   type Typgrund,
   type Wegstand,
+  werbungImText,
 } from '../../../shared/src/klassifizierung';
+import { werbungAusPaketen } from '../../../shared/src/regionspaket';
 import { ERKENNBAR_AN_MAX, zieleVon, type MappenBezug, type Mappentyp } from '../../../shared/src/model';
 import type { ErkennungDienst } from './erkennung-basis';
 import type { Zugriff } from '../kern';
@@ -49,7 +56,7 @@ import { protokoll } from '../protokoll/protokoll';
 import type { Repo } from '../repo';
 import { t } from '../sprache/sprache';
 import { ohneErkennung } from '../../../shared/src/anlagen';
-import { namenVon, nenntSichPruefer, perAbsender, perAuswahl, perErkennbar, type Kurzform } from './klassifizierung-wege';
+import { artenAlsNamen, namenVon, nenntSichPruefer, perAbsender, perAuswahl, perErkennbar, type Kurzform } from './klassifizierung-wege';
 import type { Gelerntes } from './gelerntes';
 import type { DokumentCodes } from './codes';
 import { codeBelege } from '../../../shared/src/klassifizierung-code';
@@ -97,7 +104,11 @@ export class Klassifizierung {
   constructor(
     private d: ErkennungDienst,
     /** Nur Standard-Weg, Abgleich und Schwelle (#1278, Schritt 5b: statt der ganzen Klasse `Erkennung`). */
-    private erkennung: Pick<ErkennungPositionen, 'standard' | 'abgleich' | 'schwelle'> & { codes?: Pick<DokumentCodes, 'gemerkte'> },
+    private erkennung: Pick<ErkennungPositionen, 'standard' | 'abgleich' | 'schwelle'> & {
+      codes?: Pick<DokumentCodes, 'gemerkte'>;
+      /** Text ohne Kopf für die Vektoren (#1712). */
+      textOhneKopf?: (text: string) => Promise<string>;
+    },
     private repo: () => Repo,
     /** Aus Korrekturen gelernt (#1681). */
     private gelerntes?: Pick<Gelerntes, 'typBelege'>,
@@ -152,7 +163,11 @@ export class Klassifizierung {
       this.gelerntes?.typBelege([...mappen], ziele, z, ohne.id).catch(() => leer) ?? leer,
     ]);
     // Namen mit Mehrzahl und gleichbedeutenden Wörtern (#1673): „Police“ als Überschrift spricht für „Vertrag“.
-    const namen = new Map(ziele.map((x) => [x.id, namenVon(x, gruppen)] as const));
+    // Dazu die Dokumentarten aus „Woran man ihn erkennt“, die als Überschrift im Dokument stehen (#2012).
+    const arten = artenAlsNamen(text, ziele);
+    const namen = new Map<string, Array<Pick<Mappentyp, 'id' | 'name'>>>(
+      ziele.map((x) => [x.id, [...namenVon(x, gruppen), ...(arten.get(x.id) ?? [])]]),
+    );
     // Nennt sich das Dokument selbst wie eine Dokumentart aus „Woran man ihn erkennt“ (#1793)? Für Beleg und Gründe gleich.
     const nenntSich = nenntSichPruefer(text);
     const erkennbar = perErkennbar(text, ziele, nenntSich);
@@ -186,15 +201,20 @@ export class Klassifizierung {
     ];
     const schwelle = await this.erkennung.schwelle();
     // Wie sicher ist Ablago? (#1645): je möglichem Typ, was fehlte – nur Kennungen und Zahlen, nichts davon ins Protokoll.
+    // Hinweise auf Werbung (#1694): nur aus Regionspaketen, der Kern kennt keine.
+    const werbung = werbungImText(werbungAusPaketen(await this.repo().listePakete()), text);
     const gruende = await this.gruende(text, ziele, {
       gefunden: abgleich.gefunden,
       naehe: paketWege.naehe,
       namen,
       nenntSich,
       ohneTyp: ohne.typId,
+      werbung,
     });
     const typen = verbindeWege(belege, name, gesenkt(gruende, schwelle));
     const vorschlag = typen[0] && typen[0].sicherheit >= schwelle ? typen[0] : null;
+    // Kein passender Mappentyp (#1694): ein gültiges Ergebnis mit Grund, kein Typ vorgewählt.
+    const keinTyp = keinTypGrund(typen, schwelle, werbung);
     const genutzt = (id: string) => typen.some((x) => x.belege.some((b) => b.mappeId === id));
     const bezuege = Object.fromEntries(
       Object.entries({ ...abgleich.bezuege, ...absender.bezuege, ...gelernt.bezuege, ...auswahl.bezuege }).filter(([id]) => genutzt(id)),
@@ -205,9 +225,19 @@ export class Klassifizierung {
       wege: wege.map((w) => `${w.paket?.id ?? w.weg}:${w.stand}`).join(', '),
       vorschlag: vorschlag ? name(vorschlag.typId) : '',
       sicherheit: vorschlag?.sicherheit ?? 0,
+      keinTyp: grundVon(keinTyp),
       ms: Date.now() - start,
     });
-    return { vorschlag, typen, wege, ohneText, bezuege, schwelle, gruende };
+    return { vorschlag, typen, wege, ohneText, bezuege, schwelle, gruende, ...mitKeinTyp(keinTyp) };
+  }
+
+  /**
+   * Fragt „Wohin gehört das?“ einen KI-Dienst (#1933)? Ein geladenes Paket mit Netz und dms:klassifizieren, das als
+   * Standard für „Aus Dokument ausfüllen“ gewählt und dessen Datenabfluss bestätigt ist (wie in `perPaketen`).
+   */
+  async kiKlassifiziert(): Promise<boolean> {
+    const wahl = await this.erkennung.standard();
+    return !!wahl.abfluss && (this.anbieter?.pakete() ?? []).some((p) => p.netz && p.id === wahl.paket);
   }
 
   /** Weg `code` (#1728): gemerkte Codes der Dokumente gegen die Code-Muster der Felder. */
@@ -230,6 +260,8 @@ export class Klassifizierung {
       nenntSich: NenntSich;
       /** Selbsttest (#1675): Die geprüfte Mappe zählt nicht mit. */
       ohneTyp?: string;
+      /** Hinweise auf Werbung im Dokument (#1694) – gelten für jeden Typ. */
+      werbung?: number;
     },
   ): Promise<Record<string, Typgrund[]>> {
     const alle = new Map((await this.repo().listeTypen()).map((x) => [x.id, x] as const));
@@ -251,6 +283,7 @@ export class Klassifizierung {
       if (n) g.push({ art: 'aehnlich', anzahl: n.anzahl, sehr: n.sehr, beste: n.beste });
       // Noch keine Mappe dieses Typs (#1673): höchstens „wahrscheinlich“.
       if ((await this.repo().zaehleMappen(zt.id)) - (zt.id === o.ohneTyp ? 1 : 0) <= 0) g.push({ art: 'ohne-beispiele' });
+      if (o.werbung) g.push({ art: 'werbung', gefunden: o.werbung });
       erg[zt.id] = g;
     }
     return erg;
@@ -387,8 +420,9 @@ export class Klassifizierung {
     { text, z, ohne }: { text: string; z?: Zugriff; ohne?: { id: string; typId: string } },
   ): Promise<Map<string, Naehe>> {
     const ids = new Set(kandidaten.map((x) => x.id));
+    const ohneKopf = await this.erkennung.textOhneKopf?.(text).catch((x: unknown) => (leise('Text ohne Kopf', 'ablage')(x), undefined));
     const [liste, anzahl] = await Promise.all([
-      this.d.suche.aehnlicheTypen(z, paket, text, ids, AEHNLICHE_MAX, AEHNLICH_MS, ohne?.id).catch(() => null),
+      this.d.suche.aehnlicheTypen(z, paket, text, ids, AEHNLICHE_MAX, AEHNLICH_MS, ohne?.id, ohneKopf).catch(() => null),
       this.d.suche.typAnzahlen(paket, ids).catch(() => ({}) as Record<string, number>),
     ]);
     eingang.aehnliche = liste ?? [];
@@ -458,6 +492,10 @@ function gesenkt(gruende: Record<string, Typgrund[]>, schwelle: number) {
     return x;
   };
 }
+
+/** Kein passender Mappentyp (#1694): fürs Protokoll nur der Grund, im Ergebnis nur, wenn es so ist. */
+const grundVon = (k: KeinTyp | null) => k?.grund ?? '';
+const mitKeinTyp = (k: KeinTyp | null): { keinTyp?: KeinTyp } => (k ? { keinTyp: k } : {});
 
 /** Selbsttest (#1675): was ausgenommen ist – ohne Optionen nichts. */
 const ohneVon = (o?: KlassOptionen) => ({ mappe: o?.ohne, id: o?.ohne?.id, typId: o?.ohne?.typId, netz: !!o?.ohneNetz });

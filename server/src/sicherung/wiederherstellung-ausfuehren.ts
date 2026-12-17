@@ -20,7 +20,7 @@ import {
 import { uebernimmBetriebsangaben } from './betriebsangaben';
 import { ortszeit, PLAN_STANDARD, PROBE_STANDARD } from './sicherung-hilfen';
 import { t } from '../sprache/sprache';
-import { sha256Von } from './sicherungsformat';
+import { sha256Von, bereichVon, type Ort } from './sicherungsformat';
 import { bezeichner } from './datenbankabzug';
 import { istPruefwort, entschluesseleMit } from '../geheimnisse/tresor';
 import { FASSUNG_PFAD } from '../dateien/dateiumwandlung';
@@ -126,17 +126,20 @@ export abstract class WiederherstellungAusfuehren extends WiederherstellungBasis
     }
   }
 
-  /** Prüfsumme der Sicherungsdatei gegen die Metadaten; liefert ihren Pfad. */
-  private async pruefePruefsumme(st: WhStand): Promise<string> {
+  /**
+   * Prüfsumme der Sicherungsdatei gegen die Metadaten, vor dem Einspielen; liefert, wo sie liegt – als Datei oder in ihrer
+   * ZIP (#1721, gegen die Prüfsumme aus angaben.json: Eine unvollständige oder beschädigte ZIP fällt hier auf).
+   */
+  private async pruefePruefsumme(st: WhStand): Promise<Ort> {
     const { lauf, m } = st;
     st.schritt(t('meldungen.wiederherstellung.pruefsumme-der-datei'));
-    const pfad = join(this.q.sicherung.ordner, m.datei);
+    const pfad = await this.q.sicherung.fundort(st.a.name);
     // Nur die Sicherungsdatei (#1611): keine Prüfsumme daneben – die Echtheit zeigt der GCM-Prüfwert beim Einspielen.
     if (!m.sha256) {
       st.ok(t('meldungen.wiederherstellung.ohne-pruefsumme'));
       return pfad;
     }
-    lauf.gesamt = (await stat(pfad)).size;
+    lauf.gesamt = (await bereichVon(pfad)).groesse;
     const sha = await sha256Von(pfad, (n) => {
       lauf.bytes = n;
     });

@@ -2,7 +2,8 @@
  * Postfächer (#960: aus routen.ts): Postfächer und ihre Anmeldung per OAuth 2.0. Dazu eine abgelegte Mail-Datei als
  * Post (#1884), wie aus dem Postfach.
  */
-import { MAX_DATEIGROESSE, POST_KANAL } from '../../../shared/src/model';
+import { auswahlText, MAX_DATEIGROESSE, POST_KANAL, POST_STAND } from '../../../shared/src/model';
+import { EINLIEFERN } from '../anmeldung/apischluessel';
 import { darfBereich } from '../../../shared/src/verwaltungsrecht';
 import { Fachfehler } from '../grundlagen/fehler';
 import { t } from '../sprache/sprache';
@@ -156,6 +157,12 @@ export function maildateiRouten(k: RoutenKontext): Route[] {
       roh: MAX_DATEIGROESSE,
       handler: async (a) => {
         if (!Buffer.isBuffer(a.body)) throw new Fachfehler(422, t('meldungen.dienst.die-datei-ist-leer'));
+        // Überlastschutz je Schlüssel „Post einliefern“ (#1921): ein Mailprogramm, das sich verschluckt, füllt
+        // „Neue Post“ nicht unbegrenzt.
+        if (a.apiSchluessel?.recht === EINLIEFERN) {
+          const n = await dienst.kurzzustand.zaehle('einliefern', a.apiSchluessel.id, EINLIEFERN_FENSTER_MS);
+          if (n.anzahl > EINLIEFERN_MAX) throw new Fachfehler(429, t('api.geraete.einliefern-zu-viele', { anzahl: EINLIEFERN_MAX }));
+        }
         const i = ich(a);
         const r = await postAusMaildatei(
           dienst,
@@ -168,5 +175,33 @@ export function maildateiRouten(k: RoutenKontext): Route[] {
         return ok(r.post, 201);
       },
     },
+    // Stand einer selbst eingelieferten Post (#1921): Rückmeldung „Liegt in Neue Post“ mit Link im Mailprogramm. Nur
+    // eigene Post – auch mit „Post einliefern“ liest niemand darüber fremde Mappen.
+    {
+      methode: 'GET',
+      pfad: '/api/post/maildatei/:id',
+      zugang: 'angemeldet',
+      handler: async (a) => {
+        const post = (
+          await dienst.mappen.holeMappe(a.params.id, await zg(a)).catch(() => {
+            // Unbekannt oder nicht lesbar: dieselbe Antwort wie für fremde Post (404 unten), ohne mehr zu verraten.
+            return null;
+          })
+        )?.mappe;
+        if (!post || post.erstelltVon !== ich(a).id || post.typId !== (await dienst.kern.system()).post.id)
+          throw new Fachfehler(404, t('meldungen.dienst.diese-mappe-gibt-es'));
+        return ok({
+          id: post.id,
+          titel: post.titel ?? '',
+          neu: auswahlText(post.werte.stand) === POST_STAND.neu,
+          link: `/ablage/${post.typId}/${post.id}`,
+        });
+      },
+    },
   ];
 }
+
+/** Überlastschutz je Schlüssel „Post einliefern“: höchstens so viele Mails … */
+const EINLIEFERN_MAX = 100;
+/** … in diesem Fenster. */
+const EINLIEFERN_FENSTER_MS = 10 * 60_000;

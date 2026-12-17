@@ -78,7 +78,11 @@ Hast du eine **Visitenkarte**, einen Kassenbon oder einen Brief vor dir, musst d
 
     **Eigene Organisation und Haushalt:** Deine eigene Organisation und die Menschen mit einem Konto in deiner Ablage schlägt Ablago nie als Absender (*von*, etwa *Rechnungssteller*) vor – auch wenn ihr Name im Anschriftfeld steht. Stehen sie oben als Aussteller (in der kleinen Absenderzeile oder in der E-Rechnung als Verkäufer), ist es wohl ein **ausgehender** Beleg: Dann steht deine Organisation als Vorschlag im Feld, mit niedriger Sicherheit und dem Hinweis „ausgehend? Bitte prüfen.“, und *an* bekommt die Gegenseite. Ablago entscheidet das nie still – prüf es, bevor du speicherst.
 
+    **Standardkonto für Überweisungen:** Zahlt ihr Rechnungen meist von einem Konto, hakt am Konto **Standard für Überweisungen** an. Steht an einer Rechnung *Bezahlt per* Überweisung und erkennt Ablago sonst kein Konto, schlägt es dieses vor – unsicher, mit dem Hinweis „als Standard markiert („Standard für Überweisungen“)“, damit du es prüfst. Hat eine Person ein eigenes Konto (sie ist dort allein Inhaber), kann auch dieses Standard sein: Steht sie im Anschriftfeld, nimmt Ablago ihr Konto, sonst das des Haushalts – das gemeinsame Konto oder eins ohne Inhaber. Je Person und für den Haushalt gibt es **einen** Standard: Hakst du ihn an einem weiteren Konto für dieselben Personen an, nimmt Ablago ihn am bisherigen weg, sagt es dir nach dem Speichern und schreibt es in dessen Historie. Konten, die du nicht bearbeiten darfst, bleiben, wie sie sind.
+
     **Gehört dazu:** Steht auf einer Rechnung die Nummer eines Lieferscheins, den es schon gibt, steht im Kasten „Lieferschein „…“ gehört dazu – beim Speichern verknüpfen“. Beim Speichern trägt Ablago die Rechnung beim Lieferschein unter *Gehört zu Rechnung* ein. Umgekehrt schlägt Ablago an einem neuen Lieferschein die Rechnung vor, in deren Dokumenten seine Nummer steht.
+
+    **Behandlungsfall (Gehört zu):** Kommt eine Rechnung von einer Praxis, bei der es einen offenen Behandlungsfall gibt, schlägt Ablago diesen Fall unter *Gehört zu* vor – mit niedriger Sicherheit und der Fundstelle „passender Fall bei …, dem Aussteller“. Steht im Brief „Patient: …“ oder im Anschriftfeld eine Person, zählen nur ihre Fälle; die Rechnung für ein Kind geht so zum Fall des Kindes, auch wenn sie an dich adressiert ist. Abgeschlossene Fälle schlägt Ablago nur vor, wenn das Rechnungsdatum in ihren Zeitraum fällt – praktisch, wenn du alte Unterlagen nachträgst. Passen mehrere, steht der jüngste da, mit „einer von … passenden Fällen – bitte prüfen“. Steht eine Therapienummer im Brief, die es schon gibt, geht diese Therapie vor. Es bleibt ein Vorschlag: Prüf ihn, bevor du speicherst. Das gilt genauso für andere Mappentypen mit einem *Status*, die auf den Aussteller zeigen.
 
 ### Die Felder
 
@@ -174,6 +178,19 @@ Manche Angaben sind nur zum Lesen da und haben einen gestrichelten Rahmen – zu
     Wähle je Feld **Meins übernehmen** oder **Wert von Jonas behalten** und klicke auf **So speichern**. Warst du es selbst an einem anderen Gerät, heißt es **Den Wert von hier übernehmen** bzw. **Den anderen Wert behalten**. Deine übrigen Änderungen und die der anderen werden dabei ohne Frage zusammengeführt. **Zurück zum Bearbeiten** speichert noch nichts – deine Eingaben bleiben stehen. Was gegolten hat, steht wie jede Änderung in der [Historie](zusammenarbeit.md#historie).
 
     Das gilt für alle Felder, auch für Verweise und Mehrfachauswahl (dort zählt das ganze Feld) und für die Felder, aus denen der Titel entsteht. Eine Sperre („wird gerade bearbeitet“) gibt es nicht; Ablago fragt nur, wenn zwei Änderungen wirklich dasselbe Feld betreffen. Auch Automatiken wie das automatische Zuordnen von Post oder Pakete setzen keine Felder zurück, die du inzwischen geändert hast.
+
+### Mehrere Mappen auf einmal ändern { #mehrere-andern }
+
+Soll dasselbe Feld in vielen Mappen denselben Wert bekommen – etwa die **Kostenstelle** für alle Rechnungen eines Jahres –, wähle die Mappen in der [Ablage](ablage.md) aus und klicke in der Leiste unten auf **Felder ändern …**. Den Knopf sieht nur, wer die Gesamte Verwaltung hat oder eine Rolle mit dem Recht **Mehrere Mappen auf einmal ändern** (siehe [Rollen](benutzer-und-rollen.md#rollen)).
+
+1. **Feld wählen.** Angeboten werden nur Felder, die es in allen ausgewählten Mappen als dasselbe Feld gibt (gleiche Kennung, gleiche Feldart, gleiche Verweisziele bzw. Auswahlwerte). Berechnete, geschützte und eindeutige Felder fehlen.
+2. **Wie ändern?** **Nur leere Felder füllen**, **Überschreiben, auch wo schon ein Wert steht** oder **Feld leeren**.
+3. **Wert eingeben.** Darunter steht, bei wie vielen Mappen schon ein Wert gesetzt ist, wie viele geändert und welche ausgelassen werden – mit Grund, etwa weil dir das Recht fehlt. Laufen bei dieser Änderung Automatisierungen, stehen sie dabei; „sendet nach außen“ heißt, dass sie E-Mails verschicken oder eine Adresse im Netz aufrufen.
+4. **… Mappen ändern …** fragt noch einmal nach und startet dann.
+
+Jede Mappe wird geändert wie von Hand: mit deinen Rechten, den Prüfregeln, einem Eintrag in der [Historie](zusammenarbeit.md#historie) und den Automatisierungen – Mappe für Mappe, damit eine Automatisierung, die E-Mails versendet, nicht alle auf einmal verschickt. Der Lauf geht im Hintergrund weiter, auch wenn du das Fenster schließt; ist er fertig, bekommst du eine Benachrichtigung. **Lauf abbrechen** hört nach der aktuellen Mappe auf; was schon geändert ist, bleibt.
+
+Am Ende steht, wie viele Mappen geändert, **nicht übernommen** oder ausgelassen wurden, und warum. Hat jemand eine Mappe [zwischendurch geändert](#gleichzeitig-bearbeiten), überschreibt Ablago das nicht von sich aus: **Trotzdem überschreiben …** startet für genau diese Mappen einen neuen Lauf. Hat eine Automatisierung den Wert danach wieder geändert oder ist sie fehlgeschlagen, steht das mit einem Link zu ihrem Verlauf dabei.
 
 ## Inhalte übersetzen { #inhalte-ubersetzen }
 

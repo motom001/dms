@@ -223,6 +223,18 @@ The deletion log records removed presets as "unused package presets removed".
 
 **Look for new versions** queries the catalogues (at the push of a button) and marks every package under **Installed** for which there is something newer, with the new version. In the package, **Update to … …** shows a preview of what is added and a link to the changes. After the update the marker disappears at once; if there is an even newer version by now, that one is shown.
 
+**New add-ons** for installed packages (such as "Abruf beim KBA" for the package Fahrzeuge) are shown by Ablago after the search at the top in a notice of their own: "New for Fahrzeuge: Abruf beim KBA". The button then also says "1 new add-on". Nothing is installed by itself, because some add-ons fetch data from the internet. **View and install** opens the add-on (with several, the main package with "Goes with it"). **Hide** is remembered by your browser; if another add-on comes along later, it shows up again.
+
+The update runs **in steps like installing**: the step bar at the top, **Back** and **Next: …** at the bottom, **Update** last. There are only the steps the update needs:
+
+- **Origin** – for packages outside the official catalogue or when the package names a [publisher](#herausgeber) for the first time; one tick.
+- **Permissions** – only if the [permissions](#rechte-eines-pakets) of the code have changed, in the same short sentences as when installing. There is a tick only if **sensitive** permissions are new (such as data to a service on the internet). Otherwise you allow the changed permissions with **Next**.
+- **Restructuring** – if the package [restructures](#umbau), with its questions.
+- **Names** – if a new folder type or view would get a name that already exists.
+- **What changes** – always last: what comes along, new settings, changed automations, services on the internet with the way to fine-tuning. Choices such as “replace view” or “keep field” are preset and sit under **Adjust**.
+
+So if an update changes nothing about permissions, origin or restructuring, it is one click on **Update**. The checks on the server stay the same.
+
 An update brings what the package brings new or changed – unless it [converts](#umbau); then the preview says so explicitly:
 
 - new folder types and views,
@@ -472,6 +484,10 @@ The activity **never contains content** from documents. Of the package's answers
 
 ![The “Activity” tab of a package: load with traffic light, below the list with “Show errors only”](bilder/werkbank-paket-verlauf.png)
 
+#### Errors piling up { #fehler-gehaeuft }
+
+When errors pile up, Ablago tells you without you opening the activity: if a package fails at least five times in 24 hours and in more than half of its calls, a notice appears in the [Workbench overview](uebersicht.md) and on the package's page, with **To the activity**. It names the package and what mostly happened (stops with an error, takes too long, needs too much memory), never content from documents. There is one notice per package, not per error. **Acknowledge** hides it until errors pile up again.
+
 ### Try out { #ausprobieren }
 
 If a package offers it, there is a **Try out** tab – built the same way for every package. You upload a document and see what the package would do with it, **without anything changing in the Library**: for the separator sheet, for instance, “Page 1: barcode ABLAGO-TRENNEN · Page 4: ABLAGO-ANLAGE · 2 blank pages”, for PDF/A the archive version it creates, to **View** or **Download**.
@@ -480,6 +496,7 @@ If a package offers it, there is a **Try out** tab – built the same way for ev
 - **With your settings:** if you changed something in the **Settings** tab and have not saved it yet, Ablago tries out with exactly these values – “this is how it would look with these settings”. You can switch between **Settings** and **Try out** without losing the changes; they are only saved with the button in the settings.
 - **Trial mode:** the package gets the file but **may not write anything** – no splitting post, no archive number, no fields, no documents, not even its own storage. It does not see folders and documents from the Library while doing so; it may only go on the network as usual.
 - The result shows **duration** and **memory** of the trial run; the [runner's limits](#verlauf) apply as always.
+- **Choose an existing document:** instead of uploading, you can take a document that is already in the Library – first search for the folder, then pick the document. You only see what **you** may read; Ablago checks your rights, not the package's. The package gets only this one document, as you would download it: if a stamp is required for the folder type, the stamped version. Files it creates (such as an archive version) are only shown if you may also take documents out of this folder; this then counts as a retrieval in the folder's history. The package's activity records “Tried out with an existing document” – without title and content.
 - The file **never goes into the Library** and is discarded after viewing. The [activity](#verlauf) only records “Tried out”, by whom and when – without file name and content.
 
 ![The “Try out” tab: a file chosen, below “This is how it would look” with notes per page](bilder/werkbank-paket-ausprobieren.png)
@@ -661,6 +678,7 @@ How **long** the network calls take is shown below under **External services** (
 - **Default for all folder types:** Workbench → Packages → *package* → tab **Settings** → section **Fill in from document** → **Use this package as the default for all folder types**, then **Save**. Without the tick, the built-in recognition stays the default.
 - **Per folder type:** in the [folder type's recognition](mappentypen.md#erkennung) you choose *Default from the Workbench*, *built in* or a specific package.
 - **Data outflow:** if the package may go on the network (fixed address or [service address](#dienst-adresse)), it sends the documents' text there. This choice only works explicitly: Ablago asks **"Send the documents' text to a service?"**, and only with **Confirm and choose** does it apply.
+- **Ask AI** (only for a package with network access, #1933): every call to a service on the network can cost money. With **only for uncertain letters** (default), Ablago first recognises new post itself and only asks the service when the best folder type is below the [AI threshold](texterkennung.md#schwelle) (default 75 %, from there a type counts as "sure"). The AI then fills in only the most likely folder type; if someone picks another one when taking over the document, Ablago asks the service at that moment. If Ablago was sure enough, *Where does this belong?* and the fields show "*Package* not asked …" with the certainty. **For every letter** always asks the service – worthwhile, for example, with a free model in your own network.
 
 **What the package gets:** the text from which it fills in (at most 50,000 characters), the name of the folder type and a description of the fields as JSON Schema – **never password fields** and never fields the user may not edit. Ablago itself still matches **links** (e.g. *Organisation*) with existing folders.
 
@@ -705,6 +723,9 @@ If a package with the permission [Answer questions about the Library](#recht-ant
 |---|---|---|
 | **Excerpts per question at most** | 1 to 20 | 8 |
 | **Characters per question at most** (all excerpts together) | 500 to 30,000 | 6,000 |
+| **At most excerpts when asking about a single document** | 1 to 30 | 12 |
+
+**In context:** if a view, a folder or a document is open while asking, Ablago looks for excerpts only there by default (the person asking can switch to "Whole library"). Permissions stay the same: a folder or a document only if they may read the folder, a view only with its readable hits. For a folder its details and documents count, even without a matching word. For a single document Ablago cuts several passages out of it – up to the third limit above; the characters per question still apply. The hint to the AI service says that the question is about a folder, a document or a view, not their names.
 
 A single excerpt is at most 1,500 characters long. Less means: less data to the service and faster answers, but more often "isn't in the excerpts".
 
@@ -807,7 +828,7 @@ Everyone only sees folders they may read. The package supplies the vector of the
 | **Vectors from** | only when several packages with this permission are installed: which package supplies the vectors |
 | **Switching to …** | only during a switch: for how many documents the new package has already computed ("x of y documents") |
 
-**Several packages with vectors** (for instance **Local AI – similarity** and **Local AI – similarity, accurate**): only one of them supplies the vectors. Without a choice it is, as before, the first by its identifier. You choose on the other package's page with **Vectors from this package**. Ablago asks first and says roughly how long recalculating takes – from the number of documents and the time the package has needed per document so far. If it hasn't computed any documents yet, it only says that this can take hours on small devices (such as a Raspberry Pi). During the switch:
+**Several packages with vectors** (for instance **Local AI – similarity** and **KI lokal – Ähnlichkeit Stufe 2**): only one of them supplies the vectors. Without a choice it is, as before, the first by its identifier. You choose on the other package's page with **Vectors from this package**. Ablago asks first and says roughly how long recalculating takes – from the number of documents and the time the package has needed per document so far. If it hasn't computed any documents yet, it only says that this can take hours on small devices (such as a Raspberry Pi). During the switch:
 
 - the new package recalculates the existing stock in the background, throttled as described below; the line **Switching to …** shows the progress;
 - Ablago keeps searching with the previous package's vectors – "Similar documents" and similar results stay complete;
