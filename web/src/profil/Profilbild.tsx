@@ -10,10 +10,10 @@ import s from './Profilbild.module.css';
 export function Profilbild({ id, name, stand, kante = 28 }: { id: string; name: string; stand: string | null; kante?: number }) {
   const [kaputt, setKaputt] = useState<string | null>(null);
   const mitBild = !!stand && kaputt !== stand;
-  const farbe = s[`f${(farbtonVon(id) % 6) + 1}`];
   return (
     <span
-      className={`${s.kreis} ${mitBild ? s.mitBild : farbe}`}
+      className={mitBild ? `${s.kreis} ${s.mitBild}` : s.kreis}
+      data-farbe={(farbtonVon(id) % 6) + 1}
       style={{ '--kante': `${kante}px` } as CSSProperties}
       aria-hidden="true"
       data-profilbild={mitBild ? 'bild' : 'initialen'}>
