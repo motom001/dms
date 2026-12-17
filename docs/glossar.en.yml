@@ -51,6 +51,9 @@ begriffe:
   Beim Auswählen übernehmen:
     begriff: Copy when selected
     beschreibung: Setting on a link field – pairs "field of the referenced folder → field of this folder". When a folder is chosen, Ablago suggests its values in empty fields, marked "suggested from …" (e.g. the notice period from the contract type). Never overwrites, never passwords, only values you may read.
+  Standardkonto:
+    begriff: Default account
+    beschreibung: An account with "Default for transfers" ticked. Ablago suggests it in the field "Account" of an invoice to be paid by bank transfer when it recognises no other – uncertain, for you to check. There is one per person (the account whose only holder they are) and one for the household (joint account or account without holder); ticking it at another account for the same people turns it off at the previous one.
   Feld:
     begriff: Field
     beschreibung: A detail in a folder, e.g. the contract number. Every field has a field kind – text, long text, formatted text, number, amount, date, yes/no, choice list, link or password.
@@ -520,6 +523,9 @@ begriffe:
   Gemeldete Fehler:
     begriff: Reported problems
     beschreibung: Problems that users have submitted via "Report a problem" (Workbench → Reported problems).
+  Gerät, auf dem Ablago läuft:
+    begriff: device Ablago runs on
+    beschreibung: The computer Ablago is installed on – a NAS, a mini PC or Raspberry Pi, a rented server or a container at a cloud provider. Texts that hold for every setup call it this; "NAS" is only written where only a NAS is meant (such as its Docker interface), and then next to the way at a cloud provider (its log, its volume).
   Systemzustand:
     begriff: System health
     beschreibung: How the server is doing right now – storage space with warning thresholds, shrinking large PDFs and the load of CPU, memory and network (Workbench → Maintenance and troubleshooting → system health). It means the state in operation, not the configuration.
@@ -547,3 +553,18 @@ begriffe:
   Auftrag:
     begriff: Job
     beschreibung: Work that Ablago does in the background and whose progress you can see, e.g. creating load test data, full export, assigning numbers retrospectively. Only one job runs at a time. Work for people is called a task.
+  Windows Hello:
+    begriff: Windows Hello
+    beschreibung: The Windows sign-in with face, fingerprint or PIN. In the browser it serves as a passkey for Ablago.
+  Schutzart:
+    begriff: Sign-in protection
+    beschreibung: How an account is protected when signing in – with email address and password, with a password only, or deliberately without a password (only while there is exactly one account). On screen as the question "How do you sign in?" during setup and under My account → Account → Sign-in.
+  Kennworthinweis:
+    begriff: Password hint
+    beschreibung: An optional reminder for your own password. Appears only after a wrong password when signing in, at most 120 characters, and must not contain the password.
+  Zugriffsstufe:
+    begriff: Access level
+    beschreibung: For Ablago as a program on the PC – who may reach Ablago, in three levels – only your own Windows user, all users of this PC, or also other devices on the network. Can only be changed when Ablago was started via the Ablago icon.
+  Plakette:
+    begriff: Badge
+    beschreibung: A mark on a package in the line "Checks" under Workbench → Packages, e.g. "maintained by the Ablago project", "works with Ablago …" or "Orphaned". The catalogue adds the badges itself every day; nobody rates a package with them.

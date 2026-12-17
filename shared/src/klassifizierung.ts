@@ -105,6 +105,28 @@ const wichtigeWoerter = (s: string) => [
  * Führerschein“) – ein Dokument enthält naturgemäß nur eine davon. Dahinter ist „IBAN oder Kontonummer“ eine Angabe,
  * sonst zählt jedes Wort für sich („Kontostand, Buchungen, Saldo“).
  */
+/** Eine Dokumentart vom Anfang zählt als Überschrift nur mit höchstens so vielen Wörtern („Bescheinigung für das Finanzamt“). */
+const DOKUMENTART_WOERTER = 5;
+
+/**
+ * Die Dokumentarten vom Anfang von „Woran man ihn erkennt“ (#2012), so geschrieben wie dort: Steht vor dem ersten „:“, „;“
+ * oder „mit“ eine Aufzählung mit „oder“ (wie bei `angaben`), sind ihre Teile die Arten des Dokuments („Lohnsteuer-
+ * bescheinigung, Zuwendungsbestätigung oder Bescheinigung für das Finanzamt“). Ohne „oder“ keine. Kürzer als 4 Zeichen oder
+ * länger als `DOKUMENTART_WOERTER` Wörter zählt nicht.
+ */
+export function dokumentarten(erkennbarAn: string | undefined): string[] {
+  const vorn = (erkennbarAn ?? '').split(/[:;]|\s(?:mit|with)\s/u)[0] ?? '';
+  if (!/\s(?:oder|or)\s/u.test(vorn)) return [];
+  return [
+    ...new Set(
+      vorn
+        .split(/,|\s(?:oder|or)\s/u)
+        .map((x) => x.trim().replace(/\s+/g, ' '))
+        .filter((x) => x.length >= 4 && x.split(' ').length <= DOKUMENTART_WOERTER),
+    ),
+  ];
+}
+
 function angaben(erkennbarAn: string): Angabe[] {
   const erg: Angabe[] = [];
   const gesehen = new Set<string>();

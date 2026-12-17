@@ -55,7 +55,7 @@ import { protokoll } from '../protokoll/protokoll';
 import type { Repo } from '../repo';
 import { t } from '../sprache/sprache';
 import { ohneErkennung } from '../../../shared/src/anlagen';
-import { namenVon, nenntSichPruefer, perAbsender, perAuswahl, perErkennbar, type Kurzform } from './klassifizierung-wege';
+import { artenAlsNamen, namenVon, nenntSichPruefer, perAbsender, perAuswahl, perErkennbar, type Kurzform } from './klassifizierung-wege';
 import type { Gelerntes } from './gelerntes';
 import type { DokumentCodes } from './codes';
 import { codeBelege } from '../../../shared/src/klassifizierung-code';
@@ -158,7 +158,11 @@ export class Klassifizierung {
       this.gelerntes?.typBelege([...mappen], ziele, z, ohne.id).catch(() => leer) ?? leer,
     ]);
     // Namen mit Mehrzahl und gleichbedeutenden Wörtern (#1673): „Police“ als Überschrift spricht für „Vertrag“.
-    const namen = new Map(ziele.map((x) => [x.id, namenVon(x, gruppen)] as const));
+    // Dazu die Dokumentarten aus „Woran man ihn erkennt“, die als Überschrift im Dokument stehen (#2012).
+    const arten = artenAlsNamen(text, ziele);
+    const namen = new Map<string, Array<Pick<Mappentyp, 'id' | 'name'>>>(
+      ziele.map((x) => [x.id, [...namenVon(x, gruppen), ...(arten.get(x.id) ?? [])]]),
+    );
     // Nennt sich das Dokument selbst wie eine Dokumentart aus „Woran man ihn erkennt“ (#1793)? Für Beleg und Gründe gleich.
     const nenntSich = nenntSichPruefer(text);
     const erkennbar = perErkennbar(text, ziele, nenntSich);

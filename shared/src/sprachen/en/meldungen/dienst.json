@@ -482,5 +482,7 @@
   "dienst.ki-nicht-zugelassen": "Folder type may not go to services on the network",
   "dienst.ki-benutzer": "User folders never go to packages – not to services on the network either.",
   "dienst.anzeige-abschnitt": "Section “{name}”: {problem}",
-  "dienst.merkmal-ja-nein": "The attribute “{merkmal}” is yes or no (true or false)."
+  "dienst.merkmal-ja-nein": "The attribute “{merkmal}” is yes or no (true or false).",
+  "dienst.standard-weg": "“{feld}” is now on here and therefore off at {mappen} – there is one default per person and one for the household.",
+  "dienst.standard-jetzt-an": "“{feld}” is now on at “{titel}”."
 }
