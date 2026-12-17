@@ -26,9 +26,9 @@ import { nenntSichPruefer } from './klassifizierung-wege';
 const log = protokoll.modul('ablage');
 
 /** Gemerkte Mappentypen des offiziellen Katalogs (aller Pakete, installiert oder nicht). */
-export const KATALOG_TYPEN_EINSTELLUNG = 'katalog_mappentypen';
+const KATALOG_TYPEN_EINSTELLUNG = 'katalog_mappentypen';
 /** Bitten um ein Paket (Familienmitglieder an die Verwaltenden). */
-export const PAKETBITTEN_EINSTELLUNG = 'paket_bitten';
+const PAKETBITTEN_EINSTELLUNG = 'paket_bitten';
 /** Gewicht des Namens als Überschrift (wie die Kern-Erkennung und die Diagnose). */
 const KOPF = 0.6;
 /** Höchstens so viele offene Bitten. */
