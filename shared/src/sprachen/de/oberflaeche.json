@@ -209,7 +209,7 @@
   "wiederherstellen.wirklich-wiederherstellen": "Wirklich wiederherstellen?",
   "wiederherstellen.der-jetzige-stand-von": "Der jetzige Stand von Ablago wird durch die Sicherung ersetzt. Vorher wird er selbst gesichert.",
   "wiederherstellen.wiederherstellen": "Wiederherstellen",
-  "wiederherstellen.gesucht-im-sicherungsordner-lege": "Gesucht im Sicherungsordner {span}. Lege dort beide Dateien ab ({span2} und {span3}).",
+  "wiederherstellen.gesucht-im-sicherungsordner-lege": "Gesucht im Sicherungsordner {span}. Lege dort die heruntergeladene ZIP ab – oder die Sicherungsdatei ({span2}), mit der {span3} daneben, falls du sie hast.",
   "wiederherstellen.sicherungsordner-neu-pruefen": "Sicherungsordner neu prüfen",
   "wiederherstellen.sicherung-waehlen": "Sicherung wählen",
   "wiederherstellen.lade": "Lade …",
@@ -773,5 +773,13 @@
   "muster.rueckfrage.grund": "Mit Grund fürs Löschprotokoll",
   "muster.rueckfrage.hinweis": "Nur ein Hinweis",
   "muster.rueckfrage.hinweis.titel": "Gespeichert",
-  "muster.rueckfrage.hinweis.text": "Die Einstellungen gelten ab sofort."
+  "muster.rueckfrage.hinweis.text": "Die Einstellungen gelten ab sofort.",
+  "wiederherstellen.aus-zip": "aus der ZIP",
+  "wiederherstellen.angaben.datum": "Datum",
+  "wiederherstellen.angaben.wozu": "Wozu?",
+  "wiederherstellen.angaben.version": "Ablago-Version",
+  "wiederherstellen.angaben.fingerabdruck": "Fingerabdruck",
+  "wiederherstellen.angaben.platz": "Platz zum Einspielen",
+  "wiederherstellen.angaben.platz.wert": "etwa {benoetigt} · frei {frei}",
+  "wiederherstellen.angaben.platz.unbekannt": "etwa {benoetigt}"
 }

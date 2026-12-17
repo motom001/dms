@@ -27,6 +27,7 @@ Code, Oberfläche und Handbuch von Ablago benutzen dieselben deutschen Wörter. 
 | Beim Auswählen übernehmen | `Feld.vorbelegen` | Copy when selected |
 | Beispiel-Ablage | `beispielablage` | Example Library |
 | Beispiel-Mappe | `inhalt/beispiele`, `beispielMappen` | Sample folder |
+| Beleg | `dms:belege-zip`, `uebersicht.csv` | Receipt |
 | Benutzer | `Benutzer` | User |
 | Berechnetes Feld | `Feld.berechnetVon`, `berechnet (Paket)` | Calculated field |
 | Berechtigungen | `Rechte` | Permissions |

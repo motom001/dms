@@ -64,5 +64,8 @@ export const datenschutzApi = {
   benutzerAuskunftStarten: (id: string, e: { geprueft: boolean; passwort: string; empfaenger: string; anmerkung: string }) =>
     anfrage<Auftrag>('POST', `/api/werkbank/auskunft/benutzer/${encodeURIComponent(id)}`, e),
   auskunftFrist: (e: { mappeId: string; eingang: string }) => anfrage<Aufgabe>('POST', '/api/werkbank/auskunft/frist', e),
+  /** Antwortfrist um zwei Monate verlängern (#669), mit Begründung. */
+  auskunftVerlaengern: (aufgabe: string, begruendung: string) =>
+    anfrage<Aufgabe>('POST', `/api/werkbank/auskunft/frist/${encodeURIComponent(aufgabe)}/verlaengern`, { begruendung }),
   auskunftLoeschen: (id: string) => anfrage<null>('DELETE', `/api/werkbank/auskunft/${id}`),
 };

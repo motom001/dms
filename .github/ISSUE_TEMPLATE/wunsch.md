@@ -22,8 +22,8 @@ labels: wunsch
 
 ### Hinweise · Notes
 <!-- Beispiele, Skizzen, offene Fragen.
-     Umgesetzt wird erst, wenn der Maintainer das Label „freigegeben“ gesetzt hat.
+     Umgesetzt wird erst, wenn das Issue vom Status „Draft“ nach „Backlog“ geschoben ist.
      Mehr dazu im Entwicklerhandbuch: https://help.ablago.app/entwickler/aktuell/
      Examples, sketches, open questions.
-     Work starts only after the maintainer has set the label "freigegeben" (approved).
+     Work starts only after the issue has moved from status "Draft" to "Backlog".
      More in CONTRIBUTING.en.md: https://github.com/motom001/dms/blob/main/CONTRIBUTING.en.md -->

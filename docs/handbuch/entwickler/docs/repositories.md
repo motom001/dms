@@ -1,6 +1,6 @@
 # Unsere Repositories { #repositories }
 
-Ablago besteht aus mehreren öffentlichen Repositories auf GitHub. Sie folgen derselben Arbeitsweise ([Mitmachen](index.md)): erst ein Issue, umgesetzt wird, was das Label `freigegeben` trägt, gemergt wird nur vom Maintainer. Jedes hat eine eigene `README.md` und – wo man mitarbeiten kann – eine `CONTRIBUTING.md`, die hierher verweist.
+Ablago besteht aus mehreren öffentlichen Repositories auf GitHub. Sie folgen derselben Arbeitsweise ([Mitmachen](index.md)): erst ein Issue, umgesetzt wird, was im Status *Backlog* steht, gemergt wird nur vom Maintainer. Jedes hat eine eigene `README.md` und – wo man mitarbeiten kann – eine `CONTRIBUTING.md`, die hierher verweist.
 
 | Repository | Wofür | Wo du anfängst |
 | --- | --- | --- |

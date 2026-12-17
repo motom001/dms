@@ -151,6 +151,12 @@ function loeschprotokollRouten(k: RoutenKontext): Route[] {
       zugang: 'admin',
       handler: async (a) => ok(await dienst.datenschutzDienst.auskunftFrist(a.body, await zg(a), ich(a).id), 201),
     },
+    {
+      methode: 'POST',
+      pfad: '/api/werkbank/auskunft/frist/:id/verlaengern',
+      zugang: 'admin',
+      handler: async (a) => ok(await dienst.datenschutzDienst.auskunftVerlaengern(a.params.id, a.body, await zg(a), ich(a).id)),
+    },
   ];
 }
 
