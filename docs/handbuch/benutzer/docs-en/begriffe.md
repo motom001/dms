@@ -299,6 +299,10 @@ An address of a view or folder, e.g. via "Copy link" – also readable via folde
 <a id="erwahnung"></a>**Mention** (*Erwähnung*) · ✓ everyday word · everyone  
 Naming a folder with @ in formatted text or a note – a user is the special case with an account. A mentioned user gets a task; for other folders, those who have it as a favourite hear about it. The current title is shown.
 
+<a id="zusammenfuhren"></a>**Merge** (*Zusammenführen*) · ✗ technical term · everyone  
+Turning two folders of the same type that were created twice into one. Documents, notes, tasks and references move to the folder that stays; the other goes to the bin.  
+See also: [Bin](#papierkorb), [Link (field)](#verweis).
+
 <a id="neue-post"></a>**New post** (*Neue Post*) · ✓ everyday word · everyone  
 The view with post that has not yet been assigned or completed. Whoever is given post additionally has the task "Post for you".
 
