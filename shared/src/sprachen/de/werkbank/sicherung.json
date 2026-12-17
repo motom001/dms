@@ -212,7 +212,7 @@
   "sicherung.nein": "nein",
   "sicherung.andere-platte-als-die": "Andere Platte als die Dokumente",
   "sicherung.nein-dieselbe-platte": "nein – dieselbe Platte",
-  "sicherung.faustregel-3-2-1": "Faustregel 3-2-1: drei Kopien, auf zwei verschiedenen Medien, eine davon außer Haus. Lass das NAS den Sicherungsordner weiterkopieren, z. B. auf eine USB-Platte oder in die Cloud.",
+  "sicherung.faustregel-3-2-1": "Faustregel 3-2-1: drei Kopien, auf zwei verschiedenen Medien, eine davon außer Haus. Lass den Sicherungsordner weiterkopieren – auf dem NAS mit seiner Sicherungs-App, z. B. auf eine USB-Platte, sonst mit einem Sicherungsziel außer Haus.",
   "sicherung.gespeichert": "Gespeichert.",
   "sicherung.zeitplan-und-aufbewahrung": "Zeitplan und Aufbewahrung",
   "sicherung.schalter": "Automatische Sicherung",
@@ -343,5 +343,9 @@
   "sicherung.erledigt": "erledigt",
   "sicherung.prueft": "Prüft …",
   "vollexport.veraendert": "verändert {x}",
-  "vollexport.prueft": "Prüft …"
+  "vollexport.prueft": "Prüft …",
+  "sicherung.laden.text-zip": "Die Sicherung vom {zeit} lädt dein Browser jetzt als ZIP herunter: darin die Sicherung (verschlüsselt, unverändert), LIESMICH.txt mit allem, was man später wissen muss, und angaben.json – ohne persönliche Angaben. Fortschritt und Abbrechen findest du bei den Downloads des Browsers.",
+  "sicherung.laden.eine-datei-zip": "Die ZIP enthält alles, was zum Einspielen nötig ist – auch auf einem neuen Gerät: Im Einrichtungsassistenten nimmt Ablago sie so, wie sie ist, und prüft vorher die Prüfsumme. Getrennt aufbewahren musst du nur den Schlüssel: Er steht auf dem Notfallblatt und gehört nie neben die Sicherung.",
+  "sicherung.laden.groesse-zip": "Größe der Sicherung",
+  "sicherung.laden.sha256-zip": "Prüfsumme der Sicherung (SHA-256)"
 }

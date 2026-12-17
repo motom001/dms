@@ -28,6 +28,25 @@ async function warteAufText(api, postId, { ocr, sekunden }) {
   return doks;
 }
 
+/** So lange wartet der Prüfstand höchstens auf die Vorberechnung im Hintergrund (Sekunden; ein KI-Dienst braucht Zeit). */
+const VORBERECHNUNG_SEKUNDEN = 180;
+
+/**
+ * Erkennung der Post lesen wie im Alltag (#1933): Ablago rechnet nach dem Volltext im Hintergrund vor; der Prüfstand
+ * wartet darauf (`GET`), statt mit „Erkennung neu starten“ (`POST`) alles – auch die Aufrufe des KI-Diensts – doppelt zu
+ * rechnen. Ist die Post schon automatisch zugeordnet, gibt es keine Vorberechnung. Kommt sie nicht, startet der Prüfstand
+ * neu wie früher und vermerkt es.
+ */
+async function liesErkennung(api, postId, sekunden, fehler) {
+  for (let t = 0; t <= sekunden * 2; t++) {
+    const r = await api.json('GET', `/api/mappen/${postId}/erkennung`);
+    if (r?.auto || r?.vorberechnung?.stand === 'fertig' || !r?.vorberechnung) return r;
+    await warte(500);
+  }
+  fehler.push('vorberechnung: nicht fertig geworden, neu gestartet');
+  return api.json('POST', `/api/mappen/${postId}/erkennung`);
+}
+
 /**
  * Vektor eines Dokuments (Paket für Ähnlichkeit) – damit das nächste Dokument es schon findet. Ob es ihn gibt, zeigt
  * „Ähnliche Dokumente“: ohne Vektor 404.
@@ -46,7 +65,7 @@ export async function warteAufVektor(api, dokId, sekunden = 30) {
  * Vorschläge je erwartetem Feld vergleichen: richtig, falsch oder fehlt. In `info` je Feld die Feldart und die
  * Sicherheit des Vorschlags (#1693: Felder je Feldart, „sicher“, aber falsch).
  */
-async function felderMessen(api, bau, d, dokId, mitText, info = {}) {
+async function felderMessen(api, bau, d, dokId, mitText, info = {}, stat = {}) {
   const erg = {};
   for (const [schluessel, felder] of Object.entries(d.erwartung.felder ?? {})) {
     const typ = bau.typVon(schluessel);
@@ -60,6 +79,10 @@ async function felderMessen(api, bau, d, dokId, mitText, info = {}) {
     }
     const mappe = bau.ids.get(schluessel);
     const r = await api.json('POST', `/api/typen/${typ.id}/vorschlaege`, { body: { dokumente: [dokId], ...(mappe ? { mappe } : {}) } });
+    // Wer ausgefüllt hat und wie viele Werte die Prüfung des Kerns verworfen hat (#1698: Antworten eines Pakets, die
+    // nicht zum Feldtyp passen oder nicht im Dokument stehen).
+    const engine = r?.engine?.art === 'paket' ? r.engine.id : 'eingebaut';
+    stat[engine] = { abfragen: (stat[engine]?.abfragen ?? 0) + 1, verworfen: (stat[engine]?.verworfen ?? 0) + (Number(r?.verworfen) || 0) };
     for (const [feld, wert] of Object.entries(felder ?? {})) {
       const v = r?.vorschlaege?.[feld];
       const def = typ.felder?.find((f) => f.key === feld);
@@ -105,14 +128,18 @@ export async function messeDokument(api, bau, satz, d, o) {
   await api.json('POST', `/api/mappen/${post.id}/dokumente?${q}`, { body: readFileSync(d.datei), zeit: 300_000 });
   const doks = await warteAufText(api, post.id, { ocr: o.ocr, sekunden: o.textSekunden });
   const dokId = doks[0]?.id;
+  // Ab hier fragt der Prüfstand nur noch die Erkennung (Absender, „Wohin gehört das?“, Ausfüllen): mit KI-Assistent die
+  // Zeit, die der Dienst kostet (#1698).
+  const nachText = Date.now();
   e.text = { stand: doks[0]?.ocr?.stand ?? null, zeichen: 0 };
   await api
     .json('GET', `/api/dokumente/${dokId}/volltext`)
     .then((v) => (e.text.zeichen = (v?.text ?? '').length))
     .catch((x) => fehler.push(`volltext: ${x.message}`));
-  await api
-    .json('POST', `/api/mappen/${post.id}/erkennung`)
+  await liesErkennung(api, post.id, o.vorberechnungSekunden ?? VORBERECHNUNG_SEKUNDEN, fehler)
     .then((r) => {
+      e.vorberechnung = r.vorberechnung?.stand ?? null;
+      if (r.vorberechnung?.ki) e.kiStufe = r.vorberechnung.ki;
       const n = (id) => bau.namen.get(id) ?? `?${id.slice(0, 8)}`;
       e.absender = (r.absender ?? []).map((x) => n(x.mappeId));
       e.neuerAbsender = !!r.neuerAbsender;
@@ -132,14 +159,23 @@ export async function messeDokument(api, bau, satz, d, o) {
       }));
       e.vorschlag = r.vorschlag ? k(r.vorschlag.typId) : null;
       e.schwelle = r.schwelle ?? null;
-      e.wegeStand = (r.wege ?? []).map((w) => ({ weg: w.weg, stand: w.stand, paket: w.paket?.id }));
+      e.wegeStand = (r.wege ?? []).map((w) => ({
+        weg: w.weg,
+        stand: w.stand,
+        paket: w.paket?.id,
+        ...(w.verworfen ? { verworfen: w.verworfen } : {}),
+      }));
     })
     .catch((x) => fehler.push(`klassifizieren: ${x.message}`));
   e.feldInfo = {};
+  e.ausfuellen = {};
   // Eine XRechnung füllt Ablago auch ohne Volltext aus der E-Rechnung (#1746): immer fragen.
   const mitText = e.text.zeichen > 0 || /\.xml$/i.test(d.datei);
-  e.felder = await felderMessen(api, bau, d, dokId, mitText, e.feldInfo).catch((x) => (fehler.push(`felder: ${x.message}`), {}));
+  e.felder = await felderMessen(api, bau, d, dokId, mitText, e.feldInfo, e.ausfuellen).catch(
+    (x) => (fehler.push(`felder: ${x.message}`), {}),
+  );
   e.ms = Date.now() - start;
+  e.msErkennung = Date.now() - nachText;
   await nachDemMessen(api, bau, d, { post: post.id, dokId, e, o });
   return e;
 }

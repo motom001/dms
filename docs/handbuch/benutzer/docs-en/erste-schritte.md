@@ -86,7 +86,7 @@ As long as there is no post of your own in the Library, the [home page](startsei
 
 ## What Ablago may do {#was-ablago-darf}
 
-Whoever administers Ablago decides once **what Ablago may do**: which packages it may use – for example templates only, or also helpers that use services on the network – and how much it does on its own. Ablago keeps to this and no longer asks each time within this limit. Nothing changes for your daily work; if you miss a feature from a package, ask the person who administers Ablago. What comes with Ablago, such as text recognition, always works.
+Whoever administers Ablago decides once **what Ablago may do**: which packages it may use – for example templates only, or also helpers that use services on the network – and how much it does on its own. During setup one click on **Recommended** is enough. Ablago keeps to this and no longer asks each time within this limit, not even about single packages' permissions. Nothing changes for your daily work; if you miss a feature from a package, ask the person who administers Ablago. What comes with Ablago, such as text recognition, always works.
 
 ## Signing out {#abmelden}
 

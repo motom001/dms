@@ -303,7 +303,7 @@ export interface Diagnose {
   vertretung: boolean;
 }
 /** Stufe eines API-Schlüssels; „zaehler“ = nur Zähler (#625). */
-export type ApiSchluesselRecht = 'lesen' | 'schreiben' | 'zaehler' | 'betrieb';
+export type ApiSchluesselRecht = 'lesen' | 'schreiben' | 'zaehler' | 'betrieb' | 'einliefern';
 export interface ApiSchluessel {
   id: string;
   name: string;
@@ -313,6 +313,27 @@ export interface ApiSchluessel {
   ablauf: string | null;
   erstellt: string;
   zuletztBenutzt: string | null;
+  /** Gehört zu einem verbundenen Gerät (#1922): steht unter „Meine Geräte“, nicht bei den Schnittstellen. */
+  geraet?: string | null;
+}
+/** Ein verbundenes Gerät (#1922), ohne Schlüssel und ohne Adresse. */
+export interface VerbundenesGeraet {
+  id: string;
+  art: string;
+  name: string;
+  recht: ApiSchluesselRecht;
+  erstellt: string;
+  zuletztBenutzt: string | null;
+  herkunft: 'heimnetz' | 'aussen' | null;
+  auffaellig: boolean;
+  langeNicht: boolean;
+}
+/** Was hinter einem Kopplungscode steht (#1921). */
+export interface Kopplung {
+  art: string;
+  name: string;
+  recht: ApiSchluesselRecht;
+  herkunft: 'heimnetz' | 'aussen';
 }
 export interface ApiSchluesselEingabe {
   name: string;
@@ -490,6 +511,12 @@ export const kontoApi = {
     anfrage<ApiSchluessel & { schluessel: string }>('POST', '/api/konto/api-schluessel', d),
   apiSchluesselAendern: (id: string, d: ApiSchluesselEingabe) => anfrage<ApiSchluessel>('PUT', `/api/konto/api-schluessel/${id}`, d),
   apiSchluesselLoeschen: (id: string) => anfrage<null>('DELETE', `/api/konto/api-schluessel/${id}`),
+  /* Meine Geräte (#1921, #1922) */
+  geraete: () => anfrage<VerbundenesGeraet[]>('GET', '/api/konto/geraete'),
+  geraetTrennen: (id: string) => anfrage<null>('DELETE', `/api/konto/geraete/${id}`),
+  kopplungPruefen: (code: string) => anfrage<Kopplung>('POST', '/api/konto/geraete/koppeln/pruefen', { code }),
+  kopplungEntscheiden: (code: string, erlauben: boolean) =>
+    anfrage<{ erlaubt: boolean; name: string }>('POST', '/api/konto/geraete/koppeln', { code, erlauben }),
   einstellungSetzen: (schluessel: string, wert: unknown) =>
     anfrage<null>('PUT', `/api/konto/einstellungen/${encodeURIComponent(schluessel)}`, { wert }),
   /** Werkbank (#921): wer außer mir gerade im Verwaltungsmodus ist (Name und Beginn), nur im Verwaltungsmodus. */

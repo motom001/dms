@@ -7,4 +7,4 @@ art: minor
 
 ## Geändert
 
-- Die Beispiel-Ablage (#988) geht in den Demo-Daten auf. Beispiel-Mappen aus Paketen, die sie angelegt hat, lassen sich dort weiter entfernen.
+- **Beispiel-Ablage** (#988): geht in den Demo-Daten auf. Beispiel-Mappen aus Paketen, die sie angelegt hat, lassen sich dort weiter entfernen.

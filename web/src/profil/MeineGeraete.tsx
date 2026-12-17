@@ -1,0 +1,315 @@
+import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { THUNDERBIRD, zeigeKoppelcode, koppelcodeAus } from '../../../shared/src/geraete';
+import { gebietsschema } from '../../../shared/src/sprache';
+import { kontoApi, type Kopplung, type VerbundenesGeraet } from '../api/konto';
+import { Etikett, Feld, Knopf, KnopfLink, Schrittleiste } from '../bausteine';
+import { useKonto } from '../konto';
+import { geheZu, Link, useOrt } from '../ort';
+import { t } from '../sprache';
+
+/**
+ * Meine Geräte (#1922): Programme und Geräte, die die Person mit ihrem Ablago verbunden hat, und der Weg „Neues Gerät
+ * verbinden“. Aus Sicht der Person gibt es keine API und keine Schlüssel: Ablago fragt, was es ist, zeigt eine kurze
+ * Anleitung und kümmert sich um den passenden Schlüssel (Stufe aus `shared/src/geraete.ts`, nie frei gewählt).
+ *
+ *   /profil/meine-geraete                         die Liste
+ *   /profil/meine-geraete/verbinden               „Was möchtest du verbinden?“
+ *   /profil/meine-geraete/verbinden/thunderbird   Thunderbird in drei Schritten, Koppeln per Code (#1921)
+ *
+ * Erster Schritt (Thomas 16.12.2026): Mailprogramm → Thunderbird und „Etwas anderes / für Fachleute“.
+ */
+const BASIS = '/profil/meine-geraete';
+
+export function MeineGeraeteSeite() {
+  const { pfad } = useOrt();
+  const teile = pfad.split('/').filter(Boolean);
+  if (teile[2] === 'verbinden' && teile[3] === THUNDERBIRD.kennung) return <ThunderbirdVerbinden />;
+  if (teile[2] === 'verbinden') return <WasVerbinden />;
+  return <GeraeteListe />;
+}
+
+/** „vor 3 Minuten“, „vor 4 Monaten“ – in Worten, nicht auf die Sekunde. */
+function vorWann(iso: string, jetzt = Date.now()): string {
+  const f = new Intl.RelativeTimeFormat(gebietsschema(), { numeric: 'auto' });
+  const s = Math.round((Date.parse(iso) - jetzt) / 1000);
+  const stufen: Array<[Intl.RelativeTimeFormatUnit, number]> = [
+    ['year', 365 * 86400],
+    ['month', 30 * 86400],
+    ['week', 7 * 86400],
+    ['day', 86400],
+    ['hour', 3600],
+    ['minute', 60],
+  ];
+  for (const [einheit, sek] of stufen) if (Math.abs(s) >= sek) return f.format(Math.round(s / sek), einheit);
+  return t('profil.geraete.gerade-eben');
+}
+
+function GeraeteListe() {
+  const { vertretung } = useKonto();
+  const [liste, setListe] = useState<VerbundenesGeraet[] | null>(null);
+  const [meldung, setMeldung] = useState<{ art: 'gut' | 'schlecht'; text: string }>();
+  const laden = useCallback(async () => {
+    try {
+      setListe(await kontoApi.geraete());
+    } catch (e) {
+      setMeldung({ art: 'schlecht', text: (e as Error).message });
+    }
+  }, []);
+  useEffect(() => {
+    void laden();
+  }, [laden]);
+  async function trennen(g: VerbundenesGeraet) {
+    setMeldung(undefined);
+    try {
+      await kontoApi.geraetTrennen(g.id);
+      setMeldung({ art: 'gut', text: t('profil.geraete.getrennt', { name: g.name }) });
+      await laden();
+    } catch (e) {
+      setMeldung({ art: 'schlecht', text: (e as Error).message });
+    }
+  }
+  // Auffälliges zuerst (#1922): „Warst du das?“ steht oben.
+  const sortiert = [...(liste ?? [])].sort((a, b) => Number(b.auffaellig) - Number(a.auffaellig));
+  return (
+    <div className="blatt" data-anker="konto.geraete">
+      <h2 className="h3">{t('profil.geraete.titel')}</h2>
+      <p className="leise">{t('profil.geraete.einleitung')}</p>
+      {liste === null ? (
+        <p className="leise">{t('profil.profil.lade')}</p>
+      ) : liste.length === 0 ? (
+        <p className="leise">{t('profil.geraete.noch-keine')}</p>
+      ) : (
+        <ul className="sitzungsliste">
+          {sortiert.map((g) => (
+            <li key={g.id} className={g.auffaellig ? 'hinweis warn' : undefined}>
+              <div>
+                <strong>{g.name}</strong> <Etikett>{t.frei(`profil.geraete.darf.${g.recht}`)}</Etikett>
+                <span className="leise klein blockzeile">
+                  {g.zuletztBenutzt
+                    ? t('profil.geraete.zuletzt', { wann: vorWann(g.zuletztBenutzt) })
+                    : t('profil.geraete.noch-nie', { wann: vorWann(g.erstellt) })}
+                  {g.herkunft && ` · ${t.frei(`profil.geraete.herkunft.${g.herkunft}`)}`}
+                </span>
+                {g.auffaellig && <p>{t('profil.geraete.warst-du-das', { name: g.name })}</p>}
+                {!g.auffaellig && g.langeNicht && <p className="leise klein">{t('profil.geraete.lange-nicht', { name: g.name })}</p>}
+              </div>
+              {!vertretung && (
+                <Knopf
+                  art="gefahr"
+                  symbol="abmelden"
+                  rueckfrage={{
+                    titel: t('profil.geraete.trennen.frage', { name: g.name }),
+                    text: t('profil.geraete.trennen.text', { name: g.name }),
+                    ja: t('profil.geraete.trennen'),
+                  }}
+                  onClick={() => trennen(g)}>
+                  {t('profil.geraete.trennen')}
+                </Knopf>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+      {meldung && (
+        <p className={meldung.art === 'gut' ? 'gutertext' : 'fehlertext'} role="status">
+          {meldung.text}
+        </p>
+      )}
+      {!vertretung && (
+        <div className="knoepfe">
+          <KnopfLink to={`${BASIS}/verbinden`} art="haupt">
+            {t('profil.geraete.verbinden')}
+          </KnopfLink>
+        </div>
+      )}
+      <p className="leise klein">
+        {t('profil.geraete.browser')}{' '}
+        <Link to="/profil/sicherheit/geraete" className="verweis">
+          {t('profil.gliederung.geraete')}
+        </Link>
+      </p>
+    </div>
+  );
+}
+
+/** „Was möchtest du verbinden?“ – Kacheln je Art. Heute: Mailprogramm und „für Fachleute“. */
+function WasVerbinden() {
+  const wahl = [
+    {
+      to: `${BASIS}/verbinden/${THUNDERBIRD.kennung}`,
+      titel: t('profil.geraete.kachel.mailprogramm'),
+      unter: t('profil.geraete.kachel.mailprogramm.unter'),
+    },
+    {
+      to: '/profil/schnittstellen/api-schluessel',
+      titel: t('profil.geraete.kachel.fachleute'),
+      unter: t('profil.geraete.kachel.fachleute.unter'),
+    },
+  ];
+  return (
+    <div className="blatt" data-anker="konto.geraete.verbinden">
+      <p>
+        <Link to={BASIS} className="verweis">
+          {t('profil.geraete.zurueck')}
+        </Link>
+      </p>
+      <h2 className="h3">{t('profil.geraete.was')}</h2>
+      <ul className="mappenliste kontopunkte">
+        {wahl.map((w) => (
+          <li key={w.to}>
+            <Link to={w.to} className="eintrag werk">
+              <span className="titel">{w.titel}</span>
+              <span className="unter">{w.unter}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+      <p className="leise klein">{t('profil.geraete.spaeter')}</p>
+    </div>
+  );
+}
+
+/** Thunderbird verbinden (#1921): Erweiterung holen, Adresse eintragen, Code bestätigen. */
+function ThunderbirdVerbinden() {
+  const [schritt, setSchritt] = useState(0);
+  const [code, setCode] = useState('');
+  const [anfrage, setAnfrage] = useState<(Kopplung & { code: string }) | null>(null);
+  const [fehler, setFehler] = useState<string>();
+  const [fertig, setFertig] = useState<boolean | null>(null);
+  const [kopiert, setKopiert] = useState(false);
+  const adresse = location.origin;
+  const schritte = [
+    t('profil.geraete.tb.schritt.installieren'),
+    t('profil.geraete.tb.schritt.adresse'),
+    t('profil.geraete.tb.schritt.code'),
+  ];
+
+  async function pruefen(e: FormEvent) {
+    e.preventDefault();
+    setFehler(undefined);
+    const c = koppelcodeAus(code);
+    if (!c) {
+      setFehler(t('profil.geraete.tb.code-form'));
+      return;
+    }
+    try {
+      setAnfrage({ ...(await kontoApi.kopplungPruefen(c)), code: c });
+    } catch (x) {
+      setFehler((x as Error).message);
+    }
+  }
+  async function entscheiden(erlauben: boolean) {
+    if (!anfrage) return;
+    setFehler(undefined);
+    try {
+      await kontoApi.kopplungEntscheiden(anfrage.code, erlauben);
+      setFertig(erlauben);
+    } catch (x) {
+      setFehler((x as Error).message);
+      setAnfrage(null);
+    }
+  }
+
+  if (fertig !== null)
+    return (
+      <div className="blatt" data-anker="konto.geraete.fertig">
+        <div className={fertig ? 'hinweis gut' : 'hinweis'} role="status">
+          <p>
+            <strong>{fertig ? t('profil.geraete.tb.verbunden') : t('profil.geraete.tb.abgelehnt')}</strong>
+          </p>
+          {fertig && <p>{t('profil.geraete.tb.verbunden.text')}</p>}
+        </div>
+        <div className="knoepfe">
+          <Knopf art="haupt" onClick={() => geheZu(BASIS)}>
+            {t('profil.geraete.zur-liste')}
+          </Knopf>
+        </div>
+      </div>
+    );
+
+  return (
+    <div className="blatt" data-anker="konto.geraete.thunderbird">
+      <p>
+        <Link to={`${BASIS}/verbinden`} className="verweis">
+          {t('profil.geraete.zurueck-wahl')}
+        </Link>
+      </p>
+      <h2 className="h3">{t('profil.geraete.tb.titel')}</h2>
+      <p className="leise">{t('profil.geraete.tb.darf')}</p>
+      <Schrittleiste schritte={schritte} aktiv={schritt} klick={(i) => (i < schritt ? () => setSchritt(i) : null)} />
+      {schritt === 0 && (
+        <>
+          <p>{t('profil.geraete.tb.installieren.text')}</p>
+          <div className="knoepfe">
+            <KnopfLink href={THUNDERBIRD.download} neuesFenster>
+              {t('profil.geraete.tb.herunterladen')}
+            </KnopfLink>
+            <Knopf art="haupt" onClick={() => setSchritt(1)}>
+              {t('profil.geraete.weiter')}
+            </Knopf>
+          </div>
+        </>
+      )}
+      {schritt === 1 && (
+        <>
+          <p>{t('profil.geraete.tb.adresse.text')}</p>
+          <Feld beschriftung={t('profil.geraete.tb.adresse')}>
+            <input className="mono" readOnly value={adresse} onFocus={(e) => e.target.select()} />
+          </Feld>
+          <div className="knoepfe">
+            <Knopf
+              onClick={() =>
+                navigator.clipboard?.writeText(adresse).then(
+                  () => setKopiert(true),
+                  () => {},
+                )
+              }>
+              {kopiert ? t('profil.apischluessel.kopiert') : t('profil.apischluessel.kopieren')}
+            </Knopf>
+            <Knopf art="haupt" onClick={() => setSchritt(2)}>
+              {t('profil.geraete.weiter')}
+            </Knopf>
+          </div>
+        </>
+      )}
+      {schritt === 2 && !anfrage && (
+        <form onSubmit={(e) => void pruefen(e)}>
+          <p>{t('profil.geraete.tb.code.text')}</p>
+          <Feld beschriftung={t('profil.geraete.tb.code')} fehler={fehler} hinweis={t('profil.geraete.tb.code.hinweis')}>
+            <input
+              className="mono"
+              value={code}
+              autoComplete="off"
+              autoCapitalize="characters"
+              spellCheck={false}
+              maxLength={12}
+              placeholder="K7PX-3MNA"
+              onChange={(e) => setCode(e.target.value)}
+            />
+          </Feld>
+          <div className="knoepfe">
+            <Knopf art="haupt" type="submit">
+              {t('profil.geraete.weiter')}
+            </Knopf>
+          </div>
+        </form>
+      )}
+      {schritt === 2 && anfrage && (
+        <div className={anfrage.herkunft === 'aussen' ? 'hinweis warn stapel' : 'hinweis stapel'}>
+          <p>
+            <strong>{t('profil.geraete.tb.frage', { name: anfrage.name, code: zeigeKoppelcode(anfrage.code) })}</strong>
+          </p>
+          <p>{t.frei(`profil.geraete.tb.frage.${anfrage.herkunft}`)}</p>
+          <p className="leise">{t('profil.geraete.tb.frage.recht', { name: anfrage.name })}</p>
+          {fehler && <p className="fehlertext">{fehler}</p>}
+          <div className="knoepfe">
+            <Knopf art="haupt" onClick={() => entscheiden(true)}>
+              {t('profil.geraete.tb.erlauben')}
+            </Knopf>
+            <Knopf onClick={() => entscheiden(false)}>{t('profil.geraete.tb.ablehnen')}</Knopf>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

@@ -1,7 +1,8 @@
 /**
  * Sicherung herunterladen (#975): nur mit Bereich „Sicherung“ und frischer Anmeldung (heikle Handlung), die
  * verschlüsselte Datei unverändert als Strom, Weiterlesen nach Abbruch (Range), Metadaten daneben, Protokoll ohne
- * Geheimnisse und keine neue Datei im Sicherungsordner. Über HTTP (Fastify inject) wie im Betrieb.
+ * Geheimnisse und keine neue Datei im Sicherungsordner. Über HTTP (Fastify inject) wie im Betrieb. Seit #1721 kommt
+ * die Datei in einer ZIP mit LIESMICH.txt und angaben.json (Inhalt der ZIP: sicherung-zip.test.ts).
  */
 import assert from 'node:assert/strict';
 import { createHash, randomBytes } from 'node:crypto';
@@ -20,6 +21,7 @@ import { speicherKontoRepo } from '../src/konten/konto-repo';
 import { protokoll } from '../src/protokoll/protokoll';
 import { speicherRepo } from '../src/repo/speicher';
 import { routen, type Anfrage } from '../src/http/routen';
+import { liesZipVerzeichnis } from '../src/formate/zip-huelle';
 import { Sicherung } from '../src/sicherung/sicherung';
 import { Tresor } from '../src/geheimnisse/tresor';
 import { heikleHandlung } from '../src/werkbank/verwaltungsbereiche';
@@ -32,6 +34,15 @@ const ordner: string[] = [];
 const offen: Array<() => Promise<unknown>> = [];
 after(async () => { for (const f of offen) await f(); for (const o of ordner) await rm(o, { recursive: true, force: true }); });
 const marke = () => Math.max(0, ...protokoll.eintraege({}).map((e) => e.nr));
+
+/** Die Sicherung aus der heruntergeladenen ZIP (#1721) – unkomprimiert, also ein Ausschnitt. */
+async function ausZip(zip: Buffer, datei: string): Promise<Buffer> {
+  const o = await mkdtemp(join(tmpdir(), 'dms-laden-zip-'));
+  ordner.push(o);
+  await writeFile(join(o, 'x.zip'), zip);
+  const e = (await liesZipVerzeichnis(join(o, 'x.zip'))).find((x) => x.name === datei)!;
+  return zip.subarray(e.start, e.start + e.groesse);
+}
 
 function daten(): Datenquelle {
   return {
@@ -128,21 +139,23 @@ describe('Sicherung herunterladen (#975)', () => {
     const seit = marke();
     const r = await x.rufe(m, 'GET', x.url);
     assert.equal(r.statusCode, 200, r.body);
-    assert.ok(r.rawPayload.equals(x.inhalt), 'Inhalt gleich der Datei im Sicherungsordner (verschlüsselt, unverändert)');
-    assert.equal(createHash('sha256').update(r.rawPayload).digest('hex'), x.meta.sha256);
-    assert.equal(r.headers['content-type'], 'application/octet-stream');
-    assert.equal(Number(r.headers['content-length']), x.inhalt.length);
-    assert.match(String(r.headers['content-disposition']), new RegExp(`^attachment; filename="${x.name}\\.dms-sicherung"`));
+    // #1721: eine ZIP; darin die Datei aus dem Sicherungsordner, verschlüsselt und unverändert.
+    const innen = await ausZip(r.rawPayload, `${x.name}.dms-sicherung`);
+    assert.ok(innen.equals(x.inhalt), 'Inhalt gleich der Datei im Sicherungsordner (verschlüsselt, unverändert)');
+    assert.equal(createHash('sha256').update(innen).digest('hex'), x.meta.sha256);
+    assert.equal(r.headers['content-type'], 'application/zip');
+    assert.equal(Number(r.headers['content-length']), r.rawPayload.length);
+    assert.match(String(r.headers['content-disposition']), new RegExp(`^attachment; filename="${x.name}-0\\.250\\.0\\.zip"`));
     assert.match(x.name, /^\d{4}-\d{2}-\d{2}_\d{4}-manuell$/, 'Dateiname mit Datum');
     assert.equal(r.headers['accept-ranges'], 'bytes');
-    assert.equal(r.headers.etag, `"${x.meta.sha256}"`);
+    assert.match(String(r.headers.etag), /^"[0-9a-f]{64}"$/);
     assert.equal(r.headers['cache-control'], 'no-store');
     // Keine Datei neu angelegt (weder im Sicherungs- noch in einem Export-Ordner daneben).
     assert.deepEqual((await readdir(x.s.ordner)).sort(), vorher);
     // Protokoll: wer, welche Sicherung – ohne Schlüssel.
     const e = protokoll.eintraege({ seit }).filter((y) => y.modul === 'sicherung' && y.text === 'Sicherung heruntergeladen');
     assert.equal(e.length, 1);
-    assert.deepEqual([e[0].daten?.name, e[0].daten?.von, e[0].daten?.bytes], [x.name, 'markus@example.org', x.inhalt.length]);
+    assert.deepEqual([e[0].daten?.name, e[0].daten?.von, e[0].daten?.bytes], [x.name, 'markus@example.org', r.rawPayload.length]);
     const text = JSON.stringify(protokoll.eintraege({ seit }));
     assert.ok(!text.includes(x.tresor.alsText()!), 'kein Schlüssel im Protokoll');
     // Ein unbekannter oder unzulässiger Name: 404 bzw. 422 – nie eine Datei außerhalb des Ordners.
@@ -153,24 +166,29 @@ describe('Sicherung herunterladen (#975)', () => {
   it('Weiterlesen nach Abbruch (Range): Teil, Ende, hinter dem Ende, If-Range', async () => {
     const x = await aufbau();
     const c = await x.anmelden('lena@example.org');
-    const n = x.inhalt.length;
+    // #1721: Die ZIP entsteht bei jedem Abruf neu, byte-gleich – darum geht Range wie bei der Datei selbst.
+    const ganz = await x.rufe(c, 'GET', x.url);
+    const voll = ganz.rawPayload;
+    const etag = String(ganz.headers.etag);
+    assert.ok((await x.rufe(c, 'GET', x.url)).rawPayload.equals(voll), 'jedes Mal dieselben Bytes');
+    const n = voll.length;
     const teil = await x.rufe(c, 'GET', x.url, { range: 'bytes=100-1099' });
     assert.equal(teil.statusCode, 206, teil.body);
     assert.equal(teil.headers['content-range'], `bytes 100-1099/${n}`);
     assert.equal(Number(teil.headers['content-length']), 1000);
-    assert.ok(teil.rawPayload.equals(x.inhalt.subarray(100, 1100)));
-    const rest = await x.rufe(c, 'GET', x.url, { range: `bytes=${n - 10}-`, 'if-range': `"${x.meta.sha256}"` });
+    assert.ok(teil.rawPayload.equals(voll.subarray(100, 1100)));
+    const rest = await x.rufe(c, 'GET', x.url, { range: `bytes=${n - 10}-`, 'if-range': etag });
     assert.equal(rest.statusCode, 206);
-    assert.ok(rest.rawPayload.equals(x.inhalt.subarray(n - 10)));
+    assert.ok(rest.rawPayload.equals(voll.subarray(n - 10)));
     const ende = await x.rufe(c, 'GET', x.url, { range: 'bytes=-7' });
-    assert.ok(ende.rawPayload.equals(x.inhalt.subarray(n - 7)));
+    assert.ok(ende.rawPayload.equals(voll.subarray(n - 7)));
     const dahinter = await x.rufe(c, 'GET', x.url, { range: `bytes=${n}-` });
     assert.equal(dahinter.statusCode, 416);
     assert.equal(dahinter.headers['content-range'], `bytes */${n}`);
     // Die Datei hat sich geändert (anderer ETag): die ganze Datei statt des Teils.
     const anders = await x.rufe(c, 'GET', x.url, { range: 'bytes=0-9', 'if-range': '"anders"' });
     assert.equal(anders.statusCode, 200);
-    assert.ok(anders.rawPayload.equals(x.inhalt));
+    assert.ok(anders.rawPayload.equals(voll));
     // Mehrere Bereiche: die ganze Datei (erlaubt nach RFC 9110).
     assert.equal((await x.rufe(c, 'GET', x.url, { range: 'bytes=0-1,5-6' })).statusCode, 200);
   });
@@ -187,7 +205,11 @@ describe('Sicherung herunterladen (#975)', () => {
     const t: Buffer[] = [];
     for await (const b of a.datei.inhalt as Readable) t.push(b as Buffer);
     assert.ok(t.length > 1, 'in mehreren Stücken gelesen');
-    assert.ok(Buffer.concat(t).equals(x.inhalt.subarray(10)));
+    const voll = (await x.s.datei(x.name)).oeffne({ start: 0, ende: Number.MAX_SAFE_INTEGER });
+    const g: Buffer[] = [];
+    for await (const b of await voll) g.push(b as Buffer);
+    assert.ok(Buffer.concat(t).equals(Buffer.concat(g).subarray(10)));
+    assert.ok(Buffer.concat(g).includes(x.inhalt), 'die Sicherung liegt am Stück in der ZIP');
     const e = protokoll.eintraege({ seit }).find((y) => y.text === 'Sicherung heruntergeladen (Teil)')!;
     assert.deepEqual([e.daten?.name, e.daten?.von, e.daten?.ab], [x.name, 'lena@example.org', 10]);
   });

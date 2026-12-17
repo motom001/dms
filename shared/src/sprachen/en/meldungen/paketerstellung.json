@@ -145,6 +145,7 @@
   "paketerstellung.ansicht-merkmal": "View “{name}”: the package format for views does not know conditions on the library attribute; they are left out of the package.",
   "paketerstellung.tabelle": "Field type table",
   "paketerstellung.datum-monat": "Date field with month precision",
+  "paketerstellung.datum-jahr": "Date field with year precision or first day of the month",
   "paketerstellung.vorbelegen": "“Copy when selected” on reference fields",
   "paketerstellung.vorgaben": "“Show if … refers to the preset …”",
   "paketerstellung.tabelle-liste": "{wo}: the table shows another results list of “{name}” – only the default results list goes into the package; there the table shows its columns.",
@@ -163,5 +164,6 @@
   "paketerstellung.automatisierung-karte": "The then card “{karte}” does not exist in packages (Workbench, outward, call package).",
   "paketerstellung.automatisierung-und": "Conditions with views, favourites or fixed folders belong to this library.",
   "paketerstellung.automatisierung-feld": "“Change field” sets a reference or a person of this library.",
-  "paketerstellung.automatisierung-personen": "“{name}”: fixed people and roles do not come along – tasks there go to the person who created the folder. Adjust after installation."
+  "paketerstellung.automatisierung-personen": "“{name}”: fixed people and roles do not come along – tasks there go to the person who created the folder. Adjust after installation.",
+  "paketerstellung.kennung": "Official field codes or matching with the document"
 }

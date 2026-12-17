@@ -14,7 +14,8 @@ import { t } from '../sprache';
  * Texte stehen als Text da. Der Kopf nennt immer das Paket („Aktion von Verträge“), und das Blatt sieht anders aus als
  * Ablagos eigene Rückfragen (Ergänzung Sicherheit) – so kann kein Paket „Bitte melde dich erneut an“ vortäuschen.
  *
- * Kern-Dialoge (`dms:vorlage`) zeigt die Mappe selbst; dafür meldet `kern` den Lauf zurück.
+ * Kern-Dialoge (`dms:vorlage`) zeigt die Mappe selbst; dafür meldet `kern` den Lauf zurück. „Belege als ZIP“
+ * (`dms:belege-zip`, #2005) steht hier: kurz erklärt, ein Knopf zum Herunterladen.
  */
 export function PaketAktion({
   aktion,
@@ -41,11 +42,12 @@ export function PaketAktion({
           if (!('ergebnis' in s)) void paketeApi.paketAktionAbbrechen(s.lauf).catch(() => {});
           return;
         }
-        if ('kern' in s) {
+        // Belege als ZIP (#2005) zeigt dieses Blatt selbst, mit dem Paket im Kopf; andere Kern-Dialoge die Mappe.
+        if ('kern' in s && s.kern !== 'dms:belege-zip') {
           kern(s);
           return;
         }
-        offen.current = 'dialog' in s ? s.lauf : null;
+        offen.current = 'dialog' in s || 'kern' in s ? s.lauf : null;
         setSchritt(s);
         if ('ergebnis' in s) void neuLaden();
       },
@@ -99,6 +101,16 @@ export function PaketAktion({
       )}
       {schritt && 'dialog' in schritt && <Dialog key={`${schritt.lauf}-${schritt.schritt}`} dialog={schritt.dialog} absenden={weiter} />}
       {schritt && 'ergebnis' in schritt && <Ergebnis ergebnis={schritt.ergebnis} lauf={schritt.lauf} mappe={mappe} />}
+      {schritt && 'kern' in schritt && (
+        <BelegeZip
+          lauf={schritt.lauf}
+          name={mappe.titel || t('ablage.paketaktion.ohne-titel')}
+          fertig={() => {
+            offen.current = null;
+            void neuLaden();
+          }}
+        />
+      )}
       <p className="leise klein">{t('ablage.paketaktion.hinweis', { paket: aktion.paket.name })}</p>
     </section>
   );
@@ -238,6 +250,41 @@ function Ergebnis({ ergebnis, lauf, mappe }: { ergebnis: AktionsErgebnis; lauf: 
             {t('ablage.paketaktion.herunterladen', { name: ergebnis.datei.name })}
           </Knopf>
         )}
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Belege als ZIP (#2005): was hineinkommt, ein Knopf, danach was heruntergeladen wurde. Der Lauf endet mit dem
+ * Herunterladen; Belege ohne Recht zum Exportieren fehlen und werden genannt.
+ */
+function BelegeZip({ lauf, name, fertig }: { lauf: string; name: string; fertig(): void }) {
+  const [erledigt, setErledigt] = useState<{ name: string; ausgelassen: number } | null>(null);
+  if (erledigt)
+    return (
+      <div className="hinweis gut" role="status">
+        <p>{t('ablage.paketaktion.belege.fertig', { name: erledigt.name })}</p>
+        {erledigt.ausgelassen > 0 && (
+          <p className="klein">{t('ablage.paketaktion.belege.ausgelassen', { anzahl: erledigt.ausgelassen })}</p>
+        )}
+      </div>
+    );
+  return (
+    <div className="stapel">
+      <p>{t('ablage.paketaktion.belege.text')}</p>
+      <div className="knoepfe">
+        <Knopf
+          art="haupt"
+          symbol="herunterladen"
+          laeuftText={t('ablage.paketaktion.belege.laeuft')}
+          onClick={async () => {
+            const r = await paketeApi.paketAktionBelegeZip(lauf, `${name}.zip`);
+            setErledigt({ name: r.name, ausgelassen: r.ausgelassen });
+            fertig();
+          }}>
+          {t('ablage.paketaktion.belege.knopf')}
+        </Knopf>
       </div>
     </div>
   );

@@ -652,6 +652,14 @@ begriffe:
     nicht_verwenden: [Vorbelegen (in der Oberfläche), Erben]
     verwandt: [Aus Dokument füllen]
     code: Feld.vorbelegen
+  - begriff: Standardkonto
+    bereich: ablage
+    beschreibung: Ein Konto, an dem „Standard für Überweisungen“ angehakt ist. Ablago schlägt es an einer Rechnung zum Überweisen im Feld „Konto“ vor, wenn es sonst keins erkennt – unsicher, zum Prüfen. Es gibt eins je Person (das Konto, dessen einziger Inhaber sie ist) und eins für den Haushalt (gemeinsames Konto oder Konto ohne Inhaber); hakt man es an einem weiteren Konto für dieselben Personen an, ist es am bisherigen aus.
+    einsteiger: alltag
+    begegnet: alle
+    nicht_verwenden: [Hauptkonto, Default-Konto]
+    verwandt: [Aus Dokument füllen]
+    code: erkennung.standard, shared/src/erkennung/standard.ts
   - begriff: Administrator
     bereich: werkbank
     beschreibung: Ein eigenes Konto oder eine Rolle „Administrator“ gibt es nicht mehr. Gemeint ist meist eine Person mit Verwaltungsrecht; alle Mappen sieht sie nur im Verwaltungsmodus.
@@ -891,6 +899,14 @@ begriffe:
     nicht_verwenden: [Serienbrief, Seriendruck, Textbaustein]
     verwandt: [Vorlage, Eigene Organisation]
     code: textsatz, Text setzen
+  - begriff: Beleg
+    bereich: ablage
+    beschreibung: Eine Mappe, die unter „Belege“ einer anderen Mappe steht, weil sie auf diese verweist – etwa Lohnsteuerbescheinigung, Spendenquittung oder Rechnung am Steuerjahr (Paket Finanzen). „Für die Steuer herunterladen“ (Mappe ▾) gibt alle Belege eines Steuerjahrs als ZIP-Datei – je Art ein Ordner, Archivfassung, wenn es eine gibt, dazu eine Übersicht als CSV und PDF mit Datum, Aussteller, Art und Betrag. Braucht das Exportrecht.
+    einsteiger: alltag
+    begegnet: alle
+    andere_sagen: [Steuerunterlagen, Unterlagen für den Steuerberater, Nachweise]
+    verwandt: [Verknüpfungen, Export, Archivfassung]
+    code: dms:belege-zip, uebersicht.csv
   - begriff: Herausgeber
     bereich: werkbank
     beschreibung: Wer ein Paket herausgibt, als umgedrehte Domain, z. B. app.ablago für die offiziellen Pakete. Steht neben dem Namen, z. B. „Verträge · app.ablago“. Ablago ersetzt ein installiertes Paket nie durch eines mit derselben Id von einem anderen Herausgeber.
@@ -1204,6 +1220,12 @@ begriffe:
     begegnet: admin
     nicht_verwenden: [Backup (in der Oberfläche)]
     verwandt: [Wiederherstellen, Probe-Wiederherstellung, Vollexport]
+  - begriff: LIESMICH
+    bereich: betrieb
+    beschreibung: Die Textdatei in der ZIP, die Ablago beim Herunterladen einer Sicherung liefert (LIESMICH.txt). Sie nennt für Menschen Datum, Anlass, Version, Umfang, den Fingerabdruck des Schlüssels, den Platz zum Wiederherstellen und die Prüfsumme – und wie es weitergeht. Ohne persönliche Angaben, denn die ZIP ist nicht verschlüsselt.
+    einsteiger: alltag
+    begegnet: admin
+    verwandt: [Sicherung, Fingerabdruck, Notfallblatt]
   - begriff: Probe-Wiederherstellung
     bereich: betrieb
     beschreibung: Prüft eine Sicherung, ohne die echten Daten anzutasten.
@@ -1252,6 +1274,14 @@ begriffe:
     einsteiger: alltag
     begegnet: admin
     nicht_verwenden: [Fehlermeldungen]
+  - begriff: Gerät, auf dem Ablago läuft
+    bereich: betrieb
+    beschreibung: Der Rechner, auf dem Ablago installiert ist – ein NAS, ein Mini-PC oder Raspberry Pi, ein gemieteter Server oder ein Container bei einem Cloud-Anbieter. So heißt er in Texten, die für jeden Betrieb gelten; „NAS“ steht nur, wo wirklich nur ein NAS gemeint ist (etwa dessen Docker-Oberfläche), und dann neben dem Weg beim Cloud-Anbieter (dessen Protokoll, dessen Volume).
+    einsteiger: alltag
+    begegnet: admin
+    nicht_verwenden: [„das NAS“ für jeden Betrieb, Host]
+    andere_sagen: [NAS, Server, Heimserver, Host, Cloud-Container]
+    verwandt: [Notfallblatt, Sicherung, Protokoll]
   - begriff: Systemzustand
     bereich: betrieb
     beschreibung: Wie es dem Server gerade geht – Speicherplatz mit Warnschwellen, große PDFs verkleinern und die Auslastung von CPU, Arbeitsspeicher und Netzwerk (Werkbank → Wartung und Fehlersuche → Systemzustand). Gemeint ist der Zustand im Betrieb, nicht die Konfiguration.
@@ -1284,6 +1314,21 @@ begriffe:
     beschreibung: Die Schnittstelle, über die Programme mit Ablago arbeiten. Zugang mit einem persönlichen API-Schlüssel.
     einsteiger: fachwort
     begegnet: fortgeschritten
+  - begriff: Meine Geräte
+    bereich: grundbegriffe
+    beschreibung: Bereich in Mein Konto mit den Programmen und Geräten, die eine Person mit ihrem Ablago verbunden hat, etwa Thunderbird. Je Gerät stehen zuletzt benutzt und Heimnetz oder von außen; „Trennen“ wirkt sofort. Was ein Gerät darf, legt Ablago fest. Wo man im Browser angemeldet ist, steht unter Sicherheit → Angemeldete Geräte.
+    einsteiger: alltag
+    begegnet: alle
+    nicht_verwenden: [Clients, Integrationen (in der Oberfläche)]
+    verwandt: [API, Post einliefern]
+    code: geraete
+  - begriff: Post einliefern
+    bereich: betrieb
+    beschreibung: Stufe eines Schlüssels, die ein Mailprogramm beim Verbinden bekommt. Es darf damit nur E-Mails in die Neue Post legen und deren Stand lesen, sonst nichts – keine Mappen, keine Suche, kein Laufwerk.
+    einsteiger: erklaeren
+    begegnet: alle
+    verwandt: [Meine Geräte, API]
+    code: einliefern
   - begriff: Version von Ablago
     bereich: betrieb
     beschreibung: Der Stand des Programms, z. B. 0.73. Ein Update bringt eine neue Version von Ablago; an Dokumenten und ihren Versionen ändert das nichts. Was neu ist, steht unter „Neu in dieser Version“.
