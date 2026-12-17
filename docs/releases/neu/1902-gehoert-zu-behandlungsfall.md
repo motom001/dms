@@ -6,4 +6,4 @@ art: minor
 
 ## Für Entwickler
 
-- Neues Modul `server/src/erkennung/gehoert-zu.ts`: Verweisfelder auf Mappentypen mit einer Auswahl `status` (mit einer Option wie „abgeschlossen“) bekommen eine Mappe vorgeschlagen, die auf den erkannten Aussteller („von“) zeigt. Beginn und Ende aus `datumsPaare`, sonst aus den Datumsfeldern. `personenZone` und `ohnePatientenzeilen` in `shared/src/erkennung/anschrift.ts`.
+- **Gehört zu für Entwickler** (#1902): Neues Modul `server/src/erkennung/gehoert-zu.ts`: Verweisfelder auf Mappentypen mit einer Auswahl `status` (mit einer Option wie „abgeschlossen“) bekommen eine Mappe vorgeschlagen, die auf den erkannten Aussteller („von“) zeigt. Beginn und Ende aus `datumsPaare`, sonst aus den Datumsfeldern. `personenZone` und `ohnePatientenzeilen` in `shared/src/erkennung/anschrift.ts`.
