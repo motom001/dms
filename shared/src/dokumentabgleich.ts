@@ -18,9 +18,9 @@ import { SCHLUESSEL } from './kennungen';
 import { t } from './texte';
 
 /** Höchstens so viele Felder der verknüpften Mappe. */
-export const ABGLEICH_FELDER_MAX = 5;
+const ABGLEICH_FELDER_MAX = 5;
 /** Kürzere Werte zählen nicht – sie kämen zufällig im Text vor. */
-export const ABGLEICH_MIN_ZEICHEN = 4;
+const ABGLEICH_MIN_ZEICHEN = 4;
 /** Feldarten, deren Werte sich im Text suchen lassen. */
 const SUCHBAR = new Set<Feld['typ']>(['text', 'zahl']);
 
@@ -62,7 +62,7 @@ export function abgleichProbleme(felder: readonly Feld[], f: Feld, felderVon: (t
 }
 
 /** Text zum Vergleichen: ohne Leerzeichen, `*`, Punkte, Schrägstriche und Bindestriche, klein. */
-export const zumVergleich = (s: string) => s.replace(/[\s*.\-–/]+/g, '').toLocaleLowerCase('de-DE');
+const zumVergleich = (s: string) => s.replace(/[\s*.\-–/]+/g, '').toLocaleLowerCase('de-DE');
 
 /**
  * Steht einer der Werte im Text? `werte`: die Werte der Felder der verknüpften Mappe. nichtGeprueft = keine Mappe oder
