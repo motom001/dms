@@ -12,6 +12,9 @@
     "Briefe": [
       "Post"
     ],
+    "Cloud-Container": [
+      "Gerät, auf dem Ablago läuft"
+    ],
     "Datei": [
       "Dokument"
     ],
@@ -30,8 +33,17 @@
     "gespeicherte Suche": [
       "Ansicht"
     ],
+    "Heimserver": [
+      "Gerät, auf dem Ablago läuft"
+    ],
+    "Host": [
+      "Gerät, auf dem Ablago läuft"
+    ],
     "Link": [
       "Verweis"
+    ],
+    "NAS": [
+      "Gerät, auf dem Ablago läuft"
     ],
     "Ordner": [
       "Mappe"
@@ -47,6 +59,9 @@
     ],
     "Scan": [
       "Dokument"
+    ],
+    "Server": [
+      "Gerät, auf dem Ablago läuft"
     ],
     "Tab": [
       "Register"
