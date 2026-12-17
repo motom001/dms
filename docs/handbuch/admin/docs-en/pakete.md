@@ -484,6 +484,10 @@ The activity **never contains content** from documents. Of the package's answers
 
 ![The “Activity” tab of a package: load with traffic light, below the list with “Show errors only”](bilder/werkbank-paket-verlauf.png)
 
+#### Errors piling up { #fehler-gehaeuft }
+
+When errors pile up, Ablago tells you without you opening the activity: if a package fails at least five times in 24 hours and in more than half of its calls, a notice appears in the [Workbench overview](uebersicht.md) and on the package's page, with **To the activity**. It names the package and what mostly happened (stops with an error, takes too long, needs too much memory), never content from documents. There is one notice per package, not per error. **Acknowledge** hides it until errors pile up again.
+
 ### Try out { #ausprobieren }
 
 If a package offers it, there is a **Try out** tab – built the same way for every package. You upload a document and see what the package would do with it, **without anything changing in the Library**: for the separator sheet, for instance, “Page 1: barcode ABLAGO-TRENNEN · Page 4: ABLAGO-ANLAGE · 2 blank pages”, for PDF/A the archive version it creates, to **View** or **Download**.

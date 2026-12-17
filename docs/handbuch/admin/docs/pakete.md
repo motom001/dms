@@ -485,6 +485,10 @@ Im Verlauf stehen **nie Inhalte** aus Dokumenten. Von den Antworten des Pakets s
 
 ![Reiter „Verlauf“ eines Pakets: Auslastung mit Ampel, darunter die Liste mit „Nur Fehler zeigen“](bilder/werkbank-paket-verlauf.png)
 
+#### Gehäufte Fehler { #fehler-gehaeuft }
+
+Häufen sich Fehler, sagt Ablago es dir, ohne dass du den Verlauf öffnest: Scheitert ein Paket in 24 Stunden mindestens fünfmal und bei mehr als der Hälfte seiner Aufrufe, steht ein Hinweis in der [Übersicht der Werkbank](uebersicht.md) und auf der Seite des Pakets, mit **Zum Verlauf**. Er nennt das Paket und, was meistens passiert ist (bricht mit einem Fehler ab, braucht zu lange, braucht zu viel Speicher), nie Inhalte aus Dokumenten. Es gibt einen Hinweis je Paket, nicht je Fehler. Mit **Zur Kenntnis nehmen** blendest du ihn aus, bis sich die Fehler erneut häufen.
+
 ### Ausprobieren { #ausprobieren }
 
 Bietet ein Paket es an, gibt es den Reiter **Ausprobieren** – bei allen Paketen gleich aufgebaut. Du lädst ein Dokument hoch und siehst, was das Paket damit tun würde, **ohne dass sich in der Ablage etwas ändert**: beim Trennblatt etwa „Seite 1: Barcode ABLAGO-TRENNEN · Seite 4: ABLAGO-ANLAGE · 2 leere Seiten“, bei PDF/A die erzeugte Archivfassung zum **Ansehen** oder **Herunterladen**.
