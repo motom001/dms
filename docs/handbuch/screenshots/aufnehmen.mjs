@@ -716,6 +716,8 @@ async function einrichtenImBrowser(browser, bild) {
   await bild(s, 'einrichtung-nutzung', { fullPage: true });
   await s.getByLabel(w('Name'), { exact: true }).fill('');
   await s.getByRole('radio', { name: w(/^Für zu Hause/) }).check();
+  // Ohne Demo-Daten (#1918): Die Bilder legen ihre Daten danach selbst an (Beispiele, Lasttest-Mappen).
+  await s.getByRole('radio', { name: w(/^Nein, gleich leer/) }).check();
   await s.getByRole('button', { name: w('Weiter') }).click();
   // Was darf Ablago? (#1566): die empfohlenen Antworten, so wie sie vorgewählt sind.
   await s.getByRole('heading', { name: w('Was darf Ablago?') }).waitFor();
