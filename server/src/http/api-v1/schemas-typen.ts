@@ -150,6 +150,16 @@ export const SCHEMAS_TYPEN: Record<string, Schema> = {
           'Bei typ=referenz (#1037): „beim Auswählen übernehmen“ – Paare von (Feld der Mappe, auf die verwiesen wird) → nach (Feld dieser Mappe), z. B. kuendigungsfrist → kuendigungsfrist. Wählt man eine Mappe, schlägt die Oberfläche deren Werte in leeren Feldern vor (sichtbar, änderbar, nie überschrieben); „Aus Dokument ausfüllen“ liefert sie als Vorschläge mit aus. Gleiche Feldart nötig (Text auch in Langtext, Mehrfachwerte nur in Mehrfachfelder, Auswahlwerte und Verweisziele enthalten); nie aus oder in Passwortfelder, nie in berechnete Felder; nur Werte, die der Schlüssel lesen darf. Mehrere Zieltypen: gilt für jeden, der das Feld von hat. Speichern füllt nichts von selbst.',
         items: { type: 'object', required: ['von', 'nach'], properties: { von: { type: 'string' }, nach: { type: 'string' } } },
       },
+      uebernehmen: {
+        type: 'object',
+        description:
+          'Bei typ=referenz mit genau einem Zieltyp (#1717): Vorschläge in die verknüpfte Mappe. felder: Feld dieser Mappe → Feld des Ziels (gleiche Feldart wie bei vorbelegen); pruefen: Feld dieser Mappe → Feld des Ziels, nur zum Warnen (z. B. FIN); datum: Datumsfeld dieser Mappe – gibt es eine andere Mappe dieses Typs mit neuerem Datum, die auf dasselbe Ziel zeigt, schlägt Ablago nichts vor. Kurzform: nur die Paare der Felder. Die Oberfläche zeigt die Änderungen am Ziel beim Speichern zum Anhaken (leere Zielfelder angehakt, andere nicht); nie still überschrieben. Vorschau: POST /api/mappen/uebernahme.',
+        properties: {
+          felder: { type: 'object', additionalProperties: { type: 'string' } },
+          pruefen: { type: 'object', additionalProperties: { type: 'string' } },
+          datum: { type: 'string' },
+        },
+      },
       erkennung: {
         type: 'object',
         nullable: true,

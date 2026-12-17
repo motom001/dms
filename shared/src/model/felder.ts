@@ -75,6 +75,11 @@ export interface Feld {
    */
   vorbelegen?: import('./angaben').Vorbelegung[];
   /**
+   * Referenzfeld (#1717): Vorschläge in die verknüpfte Mappe – Werte dieser Mappe, die das Ziel bekommen soll (nur mit
+   * Klick, nie still überschrieben), Prüffelder und das Datum, nach dem nur das jüngste Papier zählt (uebernahme.ts).
+   */
+  uebernehmen?: import('./angaben').Uebernahme;
+  /**
    * Referenzfeld (#1648): aus einem Datumsfeld dieser Mappe ableiten – z. B. Steuerjahr = das Steuerjahr, dessen „Jahr“
    * dem Jahr von „Bis“ entspricht. Nur ein Vorschlag (shared/src/ausdatum.ts); nur bei genau einem Zieltyp.
    */

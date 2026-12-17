@@ -1639,5 +1639,12 @@
   "nachsehen.rueckgaengig": "Undo",
   "nachsehen.ist-rueckgaengig": "Undone",
   "nachsehen.rueckmeldung": "Thanks, noted.",
-  "nachsehen.passt-bestaetigt": "Correct"
+  "nachsehen.passt-bestaetigt": "Correct",
+  "mappeformular.uebernahme-titel": "When saving, copy into {typ} “{titel}”",
+  "mappeformular.uebernahme-feld": "{feld}: {wert}",
+  "mappeformular.uebernahme-bisher-leer": "Empty there so far",
+  "mappeformular.uebernahme-neuer-wert": "New value according to {typ} of {vom} – currently {alt} there",
+  "mappeformular.uebernahme-passt-nicht": "{feld} here ({hier}) doesn’t match “{titel}” ({dort}). Please check that the right folder is linked.",
+  "mappeformular.uebernahme-neuere": "No suggestions: “{titel}” of {datum} is newer and counts.",
+  "mappeformular.uebernahme-fehler": "Not copied into the linked folder: {message}"
 }

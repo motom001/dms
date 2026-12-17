@@ -1,5 +1,6 @@
 /** Schnittstelle (#1234): Mappen: laden, speichern, Notizen, Erkennung beim Zuordnen, Startseite, Archivnummern, Übersetzen, Papierkorb. */
 import type { ProtokollEingabe } from '../../../shared/src/korrekturen';
+import type { UebernahmeVorschau } from '../../../shared/src/uebernahme';
 import type { TextGesetzt, VorlagenListe } from '../../../shared/src/textsatz';
 import type { AktionenAnMappe, AktionsSchritt } from '../../../shared/src/paketaktionen';
 import type { StempelWunsch } from '../../../shared/src/stempel';
@@ -447,6 +448,9 @@ export const mappenApi = {
       werte,
     }),
   /** Folgt aus (#886): was aus den Quellen in `werte` folgt – je Feld die Mappe oder null. */
+  /** Vorschläge in die verknüpfte Mappe (#1717): was sich am Ziel des Verweisfelds `feldKey` ändern würde. */
+  uebernahme: (typId: string, feldKey: string, werte: Werte, mappe?: string) =>
+    anfrage<UebernahmeVorschau>('POST', '/api/mappen/uebernahme', { typId, feldKey, werte, ...(mappe ? { mappe } : {}) }),
   /** Beim Auswählen übernehmen (#1037): Werte der Mappe `id` für die Felder, die das Verweisfeld `feldKey` vorbelegt. */
   vorbelegen: (typId: string, feldKey: string, id: string) =>
     anfrage<{ felder: Record<string, Wert>; titel: string; typId: string; bezuege: Bezuege }>('POST', '/api/mappen/vorbelegen', {

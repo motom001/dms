@@ -48,6 +48,18 @@ export interface FolgtAus {
   zielFeld: string;
 }
 
+/**
+ * Vorschläge in die verknüpfte Mappe (#1717, uebernahme.ts) an einem Verweisfeld: Felder dieser Mappe, die auf Felder
+ * des Ziels wirken (`felder`: hier → dort, etwa Kennzeichen der Zulassungsbescheinigung → Kennzeichen des Fahrzeugs),
+ * Prüffelder, die nur warnen (`pruefen`, etwa die FIN), und das Datumsfeld dieser Mappe (`datum`): Dann schlägt nur das
+ * jüngste Papier etwas vor. Nie stilles Überschreiben – jede Änderung am Ziel wählt die Person.
+ */
+export interface Uebernahme {
+  felder: Record<string, string>;
+  pruefen?: Record<string, string>;
+  datum?: string;
+}
+
 /** Ein Paar: `von` ist ein Feld der Mappe, auf die das Verweisfeld zeigt, `nach` ein Feld dieser Mappe. */
 export interface Vorbelegung {
   von: string;

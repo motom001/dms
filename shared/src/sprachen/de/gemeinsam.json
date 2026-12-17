@@ -1675,5 +1675,11 @@
   "pakete.code-karten-ereignis": "code.karten braucht das Ereignis zeitplan.ausgefuehrt in code.ereignisse – so ruft Ablago die Karte auf.",
   "pakete.code-karten-karte": "code.karten[{nr}]: schluessel (a–z, 0–9, _) und name sind Pflicht.",
   "pakete.code-karten-doppelt": "code.karten: Den Schlüssel „{schluessel}“ gibt es doppelt.",
-  "pakete.code-karten-feld": "code.karten „{schluessel}“, Feld {nr}: schluessel, name und typ (text, zahl oder janein) sind Pflicht."
+  "pakete.code-karten-feld": "code.karten „{schluessel}“, Feld {nr}: schluessel, name und typ (text, zahl oder janein) sind Pflicht.",
+  "uebernahme.nur-verweis": "Vorschläge in die verknüpfte Mappe nur an einem Verweisfeld mit genau einem Ziel-Mappentyp",
+  "uebernahme.feld-fehlt": "Vorschläge in die verknüpfte Mappe: Das Feld „{feld}“ fehlt in diesem Mappentyp",
+  "uebernahme.ziel-passt-nicht": "Vorschläge in die verknüpfte Mappe: „{feld}“ passt nicht zum Feld „{ziel}“ des Ziel-Mappentyps",
+  "uebernahme.pruefen-fehlt": "Vorschläge in die verknüpfte Mappe: Prüffeld „{feld}“ oder „{ziel}“ im Ziel-Mappentyp fehlt",
+  "uebernahme.datum-fehlt": "Vorschläge in die verknüpfte Mappe: Das Datumsfeld „{feld}“ fehlt in diesem Mappentyp",
+  "typvergleich.uebernehmen": "Vorschläge in die verknüpfte Mappe"
 }

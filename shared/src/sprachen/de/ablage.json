@@ -1639,5 +1639,12 @@
   "nachsehen.rueckgaengig": "Rückgängig",
   "nachsehen.ist-rueckgaengig": "Rückgängig gemacht",
   "nachsehen.rueckmeldung": "Danke, notiert.",
-  "nachsehen.passt-bestaetigt": "Passt"
+  "nachsehen.passt-bestaetigt": "Passt",
+  "mappeformular.uebernahme-titel": "Beim Speichern in {typ} „{titel}“ übernehmen",
+  "mappeformular.uebernahme-feld": "{feld}: {wert}",
+  "mappeformular.uebernahme-bisher-leer": "Dort bisher leer",
+  "mappeformular.uebernahme-neuer-wert": "Neuer Wert laut {typ} vom {vom} – dort steht bisher {alt}",
+  "mappeformular.uebernahme-passt-nicht": "{feld} hier ({hier}) passt nicht zu „{titel}“ ({dort}). Bitte prüfen, ob die richtige Mappe verknüpft ist.",
+  "mappeformular.uebernahme-neuere": "Keine Vorschläge: „{titel}“ vom {datum} ist neuer und gilt.",
+  "mappeformular.uebernahme-fehler": "In die verknüpfte Mappe nicht übernommen: {message}"
 }

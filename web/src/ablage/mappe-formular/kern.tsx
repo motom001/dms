@@ -33,6 +33,7 @@ import type { NeueDatei } from '../Dokumente';
 import { berechnetGesperrt, mitVerknuepftenFrage, registerVon, schreibschutzGesperrt, zusammengesetztGesperrt } from './hilfen';
 import { useLoeschsperre, type Loeschsperre } from './Verknuepfungen';
 import type { FeldVorschlag, Vorbelegt, ZuordnenNachher } from './werte';
+import { useUebernahmeZustand } from './uebernahme';
 
 export interface FormularProps {
   typ: Mappentyp;
@@ -309,6 +310,8 @@ export function useFormularKern(p: FormularProps) {
   // Auf der Seite „Dokument übernehmen“ (#934) steht „Aus Dokument ausfüllen“ nicht – das Dokument ist schon da.
   const knopf = r.nurLesen || bruecke || imFenster ? null : ausDokumentKnopf(typ);
   const ad = useAusDokument();
+  // Vorschläge in die verknüpfte Mappe (#1717): Vorschau und Haken, angewendet nach dem Speichern.
+  const ue = useUebernahmeZustand();
   const b = useBekannt(details, w.roh);
   const ae = useAenderungen(p, w, ad);
   // Speicherleiste (#1211): Reiter und Fläche gehören über diese Id zusammen.
@@ -316,7 +319,7 @@ export function useFormularKern(p: FormularProps) {
   const reg = register.find((x) => x.key === w.aktiv) ?? register[0];
   const a = useAnzeige(typ, w.roh, d, b.bekannt);
   const ab = useAbschnitte(typ, p.start, d, a);
-  return { p, d, ich, register, ...r, sperreErklaerung, ...w, bruecke, knopf, ...ad, ...b, ...ae, registerId, reg, ...a, ...ab };
+  return { p, d, ich, register, ...r, sperreErklaerung, ...w, bruecke, knopf, ...ad, ...ue, ...b, ...ae, registerId, reg, ...a, ...ab };
 }
 
 export type Kern = ReturnType<typeof useFormularKern>;
