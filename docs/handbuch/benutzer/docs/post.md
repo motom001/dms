@@ -241,6 +241,16 @@ Danach steht bei dir unter [Zu erledigen](eingang.md) die Aufgabe **Automatisch 
 
 Warum zugeordnet wurde („Absender … eindeutig erkannt (Kundennummer 100-4711), einzige passende Mappe …“), steht im Kasten **Erkannt** und in der [Historie](zusammenarbeit.md#historie) der Post und der Mappe. Nie automatisch zugeordnet wird Post, deren Empfänger die Zielmappe nicht lesen darf, und Post zu Mappentypen im Archivmodus.
 
+### Mehrere Post auf einmal zuordnen { #mehrere-zuordnen }
+
+Gehören mehrere Briefe gleicher Art zusammen, etwa sieben alte Kontoauszüge zu einem Konto, musst du nicht jeden einzeln übernehmen. Markiere sie in **Neue Post** mit den Haken in der Liste und wähle in der Leiste darüber **Zuordnen …**:
+
+1. **Mappentyp** wählen, z. B. *Kontoauszug*. Angeboten werden die Typen, in denen du aus Post Mappen anlegen darfst.
+2. Wo der Typ auf andere Mappen verweist, die **Mappe, zu der alle gehören**, z. B. das Konto. Leer lassen geht: Dann liest Ablago es aus jedem Dokument.
+3. **Zuordnen:** Je Post legt Ablago eine neue Mappe an, füllt die übrigen Felder wie bei [Werte vom Dokument übernehmen](#werte-ubernehmen) aus ihren Dokumenten (Datum, Nummern, Beträge, sonst Betreff und Datum der Post) und löst die Post darin auf.
+
+Ablago geht die Post der Reihe nach durch, mit denselben Prüfungen wie von Hand. Was nicht geklappt hat, steht danach mit Grund unter der Liste und bleibt in *Neue Post*, z. B. wenn die Texterkennung die Dokumente noch liest oder ein Pflichtfeld fehlt. Höchstens 100 Post auf einmal.
+
 ### Ein Brief für mehrere Mappen { #kopie-in-der-post-behalten }
 
 Ablago legt jedes Dokument nur einmal ab. Gehört ein Brief zu **mehreren** Mappen, etwa zur Rechnung und zum Vertrag, legst du ihn in die eine und verweist von dort auf die andere – die Rechnung hat dafür ihr Feld *Vertrag*. Stehen in einer Post getrennte Themen (zwei Briefe in einem Scan), teilst du sie vorher mit [Post ab hier teilen](#post-ab-hier-teilen) bzw. **Ab hier abtrennen**. Eine Kopie in der Post zu behalten geht auf dieser Seite nicht; nur über die [Schnittstelle](https://help.ablago.app/admin/aktuell/api/) lässt sich zuordnen, ohne die Post aufzulösen.

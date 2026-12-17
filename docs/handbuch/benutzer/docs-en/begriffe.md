@@ -316,6 +316,10 @@ See also: [New post](#neue-post), [Assign](#zuordnen), [Channel](#kanal), [Direc
 A small image of the first page next to a PDF or image in the document list; created in the background and not backed up.  
 See also: [Document](#dokument).
 
+<a id="beleg"></a>**Receipt** (*Beleg*) · ✓ everyday word · everyone  
+A folder listed under "Receipts" of another folder because it refers to it – e.g. wage tax certificate, donation receipt or invoice on the tax year (Finances package). "Download for your taxes" (Folder ▾) gives all receipts of a tax year as a ZIP file – one directory per type, the archive version if there is one, plus an overview as CSV and PDF with date, issuer, type and amount. Needs the export right. Elsewhere also called: tax documents, documents for the tax adviser, proof.  
+See also: [Links (tab)](#verknupfungen), [Export](#export), [Archive version](#archivfassung).
+
 <a id="erinnerung"></a>**Reminder** (*Erinnerung*) · ✓ everyday word · everyone  
 A to do set by hand for a particular day (folder ▾ → Remind). Until that day it is listed on the folder under “Planned”; technically a run of the automation template “Remind”. Elsewhere also called: follow-up, resubmission.  
 See also: [Planned](#geplant), [Automation template](#automatisierungsvorlage).
