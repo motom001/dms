@@ -345,10 +345,10 @@ begriffe:
     code: merkmal eigeneOrganisation
   - begriff: E-Rechnung
     bereich: ablage
-    beschreibung: Rechnung als strukturierte Daten (XML) nach EN 16931 – XRechnung (UBL oder CII, als eigene XML-Datei) oder ZUGFeRD/Factur-X (die XML steckt im PDF). „Aus Dokument ausfüllen“ übernimmt Angaben und Positionen direkt aus den Daten; das Original bleibt unverändert.
+    beschreibung: Rechnung als strukturierte Daten (XML) nach EN 16931 – XRechnung (UBL oder CII, als eigene XML-Datei) oder ZUGFeRD/Factur-X (die XML steckt im PDF). „Aus Dokument ausfüllen“ übernimmt Angaben und Positionen direkt aus den Daten; das Original bleibt unverändert. Mit dem Zusatzdienst E-Rechnung prüft Ablago sie („Gültige E-Rechnung“, „E-Rechnung mit 2 Fehlern“) und zeigt sie lesbar an.
     einsteiger: erklaeren
     begegnet: alle
-    verwandt: [Archivfassung]
+    verwandt: [Archivfassung, Zusatzdienst]
     code: erechnung
   - begriff: Favoriten
     bereich: grundbegriffe
@@ -1228,6 +1228,14 @@ begriffe:
     nicht_verwenden: [Abhängigkeit, Binary]
     verwandt: [Systemzustand]
     code: werkzeuge
+  - begriff: Zusatzdienst
+    bereich: betrieb
+    beschreibung: Ein eigener Container neben Ablago im Heimnetz für etwas, das nicht ins Image von Ablago gehört – etwa der Zusatzdienst E-Rechnung mit den Werkzeugen der KoSIT (Java) zum Prüfen und lesbar Anzeigen von E-Rechnungen. Freiwillig; ohne ihn bleibt alles wie bisher. Ablago erreicht ihn über ein internes Docker-Netz und eine Adresse in der Werkbank.
+    einsteiger: fachwort
+    begegnet: admin
+    nicht_verwenden: [Sidecar, Microservice]
+    verwandt: [E-Rechnung, Eingebautes Werkzeug]
+    code: erechnung_dienst
   - begriff: Lasttest-Daten
     bereich: betrieb
     beschreibung: Viele erzeugte Mappen mit zufälligen Werten für Lasttests und Messungen, nur in der Stufe „Alles“. Wer sehen will, wie eine gefüllte Ablage aussieht, nimmt die Beispiel-Ablage.

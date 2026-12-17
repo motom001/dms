@@ -82,5 +82,14 @@
   "erkennung.selbsttest-ohne-einstellungen": "Der Selbsttest braucht die Einstellungen der Ablage – sie sind gerade nicht erreichbar.",
   "erkennung.postdiagnose-titel": "Warum liegt das in Neue Post?",
   "erkennung.postdiagnose-phase": "Post prüfen",
-  "erkennung.postdiagnose-einheit": "Post"
+  "erkennung.postdiagnose-einheit": "Post",
+  "erkennung.zusatzdienst-ohne-speicher": "Die Einstellung lässt sich hier nicht speichern.",
+  "erkennung.zusatzdienst-keine-adresse": "Bitte zuerst die Adresse des Zusatzdienstes eintragen, z. B. http://e-rechnung:8080.",
+  "erkennung.zusatzdienst-nicht-erreichbar": "Der Zusatzdienst E-Rechnung ist nicht erreichbar. Läuft er, und hängt Ablago im selben Netz (dms-erechnung)?",
+  "erkennung.zusatzdienst-zeit": "Der Zusatzdienst E-Rechnung hat nicht rechtzeitig geantwortet.",
+  "erkennung.zusatzdienst-antwort": "Unter dieser Adresse antwortet kein Zusatzdienst E-Rechnung.",
+  "erkennung.zusatzdienst-abgelehnt": "Der Zusatzdienst E-Rechnung konnte diese Datei nicht lesen.",
+  "erkennung.zusatzdienst-ausgelastet": "Der Zusatzdienst E-Rechnung ist gerade ausgelastet. Bitte gleich noch einmal versuchen.",
+  "erkennung.zusatzdienst-aus": "Für die lesbare Ansicht braucht es den Zusatzdienst E-Rechnung (Werkbank → Pakete → E-Rechnung lesen).",
+  "erkennung.zusatzdienst-ansicht-name": "lesbar"
 }

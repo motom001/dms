@@ -165,7 +165,7 @@ begriffe:
     beschreibung: The organisation in the Library that is "us" – your own business, company or trade. Marked by the field "Own organisation" (package Basis); only someone managing the own organisation may set it. Name, address, contact, controller and data protection officer are kept there once and used by requests and the deletion concept; recognition never takes it as sender ("from"); if it is the issuer, recognition only suggests "outgoing" with a note. Several are possible.
   E-Rechnung:
     begriff: E-invoice
-    beschreibung: An invoice as structured data (XML) according to EN 16931 – XRechnung (UBL or CII, as a separate XML file) or ZUGFeRD/Factur-X (the XML is inside the PDF). "Fill in from document" takes over details and items directly from the data; the original stays unchanged.
+    beschreibung: An invoice as structured data (XML) according to EN 16931 – XRechnung (UBL or CII, as a separate XML file) or ZUGFeRD/Factur-X (the XML is inside the PDF). "Fill in from document" takes over details and items directly from the data; the original stays unchanged. With the e-invoice add-on service, Ablago checks them ("Valid e-invoice", "E-invoice with 2 errors") and shows them readable.
   Favoriten:
     begriff: Favourites
     beschreibung: Folders a user has marked with the star – "this interests me". The view "Favourites" shows them. A favourite is also a subscription – if others change the folder, there is a bundled notification "Changed" (can be switched off per favourite); if it is mentioned with @, you hear about it right away, in the daily summary or never, depending on your setting.
@@ -526,6 +526,9 @@ begriffe:
   Eingebautes Werkzeug:
     begriff: Built-in tool
     beschreibung: A program that the Ablago image includes and that Ablago calls itself – for reading PDFs (Poppler) and for editing PDFs (qpdf). The workbench only mentions it if one is missing, then with what follows and what helps (Text from PDF and text recognition, System health).
+  Zusatzdienst:
+    begriff: Add-on service
+    beschreibung: A separate container next to Ablago in the home network for something that does not belong in Ablago's image – such as the e-invoice add-on service with KoSIT's tools (Java) for checking e-invoices and showing them readable. Optional; without it everything stays as before. Ablago reaches it through an internal Docker network and an address in the Workbench.
   Speicherplatz:
     begriff: Storage space
     beschreibung: How full the data folders are, with thresholds for warnings (under system health).

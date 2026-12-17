@@ -20,6 +20,19 @@ import { t } from './texte';
 /** Dateinamen eingebetteter E-Rechnungen im PDF (ZUGFeRD, Factur-X, XRechnung im PDF, Order-X). */
 /** XML-Datei nach Name oder Typ (#1043) – E-Rechnungen kommen als .xml. */
 export const istXmlDatei = (name: string, mime: string) => /\.xml$/i.test(name) || /^(application|text)\/([\w.+-]+\+)?xml$/i.test(mime);
+/**
+ * Wurzelelement einer E-Rechnung im XML (#2140): UBL Invoice, UBL CreditNote oder CII – sonst null. Nur ein schneller
+ * Blick auf den Anfang (Deklaration, Kommentare, Namensraum-Präfix); gelesen wird das XML woanders, sicher und mit Grenzen.
+ */
+export function erechnungWurzel(xml: string): 'Invoice' | 'CreditNote' | 'CrossIndustryInvoice' | null {
+  const anfang = xml
+    .slice(0, 64 * 1024)
+    .replace(/^\uFEFF/, '')
+    .replace(/<\?[\s\S]*?\?>|<!--[\s\S]*?-->/g, '')
+    .trimStart();
+  const m = /^<(?:[A-Za-z_][\w.-]*:)?(Invoice|CreditNote|CrossIndustryInvoice)[\s>/]/.exec(anfang);
+  return m ? (m[1] as 'Invoice' | 'CreditNote' | 'CrossIndustryInvoice') : null;
+}
 export const ERECHNUNG_DATEINAME = /^(factur-x|zugferd-invoice|zugferd|xrechnung|order-x)\.xml$/i;
 
 export interface ERechnungPartei {

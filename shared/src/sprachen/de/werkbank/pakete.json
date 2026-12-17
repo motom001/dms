@@ -515,5 +515,15 @@
   "pakete.bietet-an.macht": "macht es",
   "pakete.bietet-an.macht-anderer": "macht {wer}",
   "pakete.update.fremd-paket": "„{feld}“ gehört zum Paket {paket} – nicht übernommen.",
-  "pakete.update.fremd-selbst": "„{feld}“ hast du selbst angelegt – nicht übernommen."
+  "pakete.update.fremd-selbst": "„{feld}“ hast du selbst angelegt – nicht übernommen.",
+  "erechnung.titel": "Prüfen und lesbar anzeigen (Zusatzdienst)",
+  "erechnung.lade": "Lade …",
+  "erechnung.text": "Mit dem Zusatzdienst E-Rechnung prüft Ablago E-Rechnungen mit den amtlichen Werkzeugen der KoSIT und zeigt sie lesbar an – an der Post und am Dokument. Der Dienst läuft als eigener Container im Heimnetz; ohne ihn bleibt alles wie bisher.",
+  "erechnung.adresse": "Adresse des Zusatzdienstes",
+  "erechnung.adresse-hinweis": "Mit dem Beispiel aus deploy/beispiele/e-rechnung: {beispiel}. Leer lassen schaltet den Dienst ab.",
+  "erechnung.testen": "Verbindung testen",
+  "erechnung.test-gut": "Verbunden: {konfiguration}, Validator {validator}.",
+  "erechnung.gespeichert": "Gespeichert. E-Rechnungen werden jetzt beim Öffnen geprüft.",
+  "erechnung.aus": "Gespeichert. Der Zusatzdienst ist aus.",
+  "erechnung.einstellung": "Zusatzdienst E-Rechnung"
 }

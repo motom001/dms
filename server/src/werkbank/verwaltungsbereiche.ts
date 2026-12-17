@@ -127,6 +127,8 @@ const REGELN: Regel[] = [
   R('*', '/api/werkbank/vektoren*', 'texterkennung'),
   R('*', '/api/werkbank/verkleinern*', 'texterkennung'),
   R('*', '/api/werkbank/erkennung', 'texterkennung', 'pakete'),
+  // Zusatzdienst E-Rechnung (#2140): Seite „E-Rechnung“ unter Pakete → Von Ablago.
+  R('*', '/api/werkbank/erechnung*', 'pakete'),
   R('*', '/api/werkbank/erkennung/gelerntes*', 'texterkennung', 'pakete'),
   R('*', '/api/werkbank/erkennung/selbsttest', 'texterkennung', 'pakete'),
   R('*', '/api/werkbank/erkennung/neue-post', 'texterkennung', 'pakete'),

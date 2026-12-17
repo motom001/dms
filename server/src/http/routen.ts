@@ -27,6 +27,7 @@ import { nachsehenRouten } from '../nachsehen/nachsehen.routen';
 import { exportRouten } from '../ausgang/ausgang.routen';
 import { datenschutzRouten, abrufRouten } from '../datenschutz/datenschutz.routen';
 import { notfallkontakteRouten } from '../notfallkontakte/notfallkontakte.routen';
+import { erechnungRouten } from '../erechnung/erechnung.routen';
 import { organisationRouten } from '../organisation/organisation.routen';
 import { textsatzRouten } from '../textsatz/textsatz.routen';
 import { leistungenRouten } from '../leistungen/leistungen.routen';
@@ -80,6 +81,7 @@ const BEREICHE: Array<(k: RoutenKontext) => Route[]> = [
   datenschutzRouten,
   notfallRouten,
   notfallkontakteRouten,
+  erechnungRouten,
   abrufRouten,
   organisationRouten,
   textsatzRouten,
