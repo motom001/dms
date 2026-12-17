@@ -169,6 +169,7 @@ Zwei Hinweise schließt du stattdessen mit einem eigenen Knopf ab – sie kommen
 | ABLAGO_LASTTEST in einer echten Installation | gelb | `lasttest` |
 | Die [Beispiel-Ablage](beispielablage.md) ist angelegt (bis du sie entfernst) | Hinweis | `beispielablage` |
 | Paket braucht noch Einstellungen | gelb | `paket-einstellungen` |
+| Bitte um ein Paket – ein Familienmitglied hat in „Neue Post“ darum gebeten; **Paket ansehen** führt zum Installieren | Hinweis | `paket.bitte` |
 | Pakete angehalten – je mit Grund in Worten ([Anhalten](pakete.md#anhalten)) | gelb | `pakete.angehalten` |
 | Pakete nicht vollständig – Lösungen am Paket ([Beschädigtes Paket](pakete.md#beschaedigt)) | gelb | `pakete.beschaedigt` |
 | Bisher gehen nur diese Bereiche an Dienste im Netz – alle erlauben? (einmal, bei bestehenden Installationen mit „Auch Helfer, die Dienste im Netz nutzen“ und ihrer bisherigen Liste; „Ausblenden“) | Hinweis | `ki.typen` |
