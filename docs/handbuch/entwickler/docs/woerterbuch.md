@@ -61,6 +61,7 @@ Code, Oberfläche und Handbuch von Ablago benutzen dieselben deutschen Wörter. 
 | Link | `Direktlink` | Link (address) |
 | Mappe | `Mappe` | Folder |
 | Mappentyp | `Mappentyp` | Folder type |
+| Meine Geräte | `geraete` | My devices |
 | Namensregel | `namensregel`, `dokumentnameAus` | Naming rule |
 | Niederlassung | `basis:niederlassung` | Branch |
 | Notiz | `Notiz` | Note |
@@ -75,6 +76,7 @@ Code, Oberfläche und Handbuch von Ablago benutzen dieselben deutschen Wörter. 
 | Person | `basis:person` | Person |
 | Plakette | `plaketten` | Badge |
 | Platzhalter | `Platzhalter (Baustein)`, `platzhalterFuer`, `{feld}` | Placeholder |
+| Post einliefern | `einliefern` | Deliver post |
 | Probelauf | `trocken` | Trial run |
 | Prozent | `prozent`, `shared/src/feldarten.ts` | Percentage |
 | Regel | `Regel` | Rule |
