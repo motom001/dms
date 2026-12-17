@@ -29,4 +29,5 @@ export * from './zeitraum';
 export * from './steuerangaben';
 export * from './auswahlliste';
 export { feldWoerter, liesKennungAmAnfang } from './beschriftet';
+export * from './ohne-kopf';
 export * from './standard';

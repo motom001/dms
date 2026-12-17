@@ -94,7 +94,16 @@ export const V1_DOKUMENTE: V1[] = [
     zusammenfassung: 'Volltext eines Dokuments',
     beschreibung: 'Textebene des PDFs oder Ergebnis der Texterkennung; text ist null, solange es keinen gibt (siehe ocr.stand).',
     intern: { methode: 'GET', pfad: '/api/dokumente/:id/volltext' },
-    parameter: [id('des Dokuments')],
+    parameter: [
+      id('des Dokuments'),
+      {
+        name: 'fuer',
+        wo: 'query',
+        typ: 'string',
+        beschreibung:
+          'vektor (#1712): zusätzlich textOhneKopf – der Text ohne eigene Anschrift, Absenderzeile, Briefkopf und Fußzeile, für Pakete mit Vektoren',
+      },
+    ],
     antwort: 'Volltext',
   },
   {
