@@ -100,11 +100,11 @@ async function aufbau(code = '') {
 }
 
 describe('Mitgelieferte Automatisierungen unter dem Dienstkonto des Pakets (#1247)', () => {
-  it('Rechte ohne Code: Lesen und Schreiben der eigenen Mappentypen, keine Dokumente; mit Code die bestätigten', () => {
+  it('Rechte ohne Code: Lesen in der ganzen Ablage, Schreiben nur in eigenen Mappentypen; mit Code die bestätigten', () => {
     assert.deepEqual(paketRechte({ typen: { ausweis: 't1', pass: 't2' } }), {
-      lesen: ['ausweis', 'pass'],
+      lesen: ['*'],
       schreiben: ['ausweis', 'pass'],
-      dokumente: 'keine',
+      dokumente: 'lesen',
     });
     const rechte = { lesen: ['dms:post'], schreiben: [], dokumente: 'lesen' as const };
     assert.equal(paketRechte({ typen: {}, laeufer: { rechte } as never }), rechte);

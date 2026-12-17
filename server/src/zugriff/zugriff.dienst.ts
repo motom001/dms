@@ -186,7 +186,7 @@ export class ZugriffDienst {
   ): Promise<Zugriff> {
     const pakete = await this.repo.listePakete();
     const p = pakete.find((x) => x.id === ich.paketId);
-    // Ohne Code (#1247): die eigenen Mappentypen – für die mitgelieferten Automatisierungen, die unter dem Paket laufen.
+    // Ohne Code (#1247): liest die ganze Ablage, schreibt nur in eigene Mappentypen – für die mitgelieferten Automatisierungen.
     const r = paketRechte(p);
     const aufloesen = await this.typverweise(p?.id ?? '', pakete, typen);
     // „Pakete“ am Mappentyp (#686): Der Admin kann einem Paket einzelne Mappentypen verwehren – dann sieht es sie gar nicht.
