@@ -250,7 +250,11 @@ const paketlaeufer: Paketlaeufer | null = !leiter
       speicher: { lies: (id) => paketSpeicher(dienst.kern, id), schreibe: (id, w) => setzePaketSpeicher(dienst.kern, id, w) },
       pausiert: () => wartung.aktiv,
       // Aufträge für einen Benutzer (#2166): seine Einstellungen, Adresse und Rechte.
-      jeBenutzer: { aufruf: (p, b) => abgleich.aufruf(p, b), verbundene: (p) => abgleich.verbundene(p) },
+      jeBenutzer: {
+        aufruf: (p, b, art) => abgleich.aufruf(p, b, art),
+        verbundene: (p) => abgleich.verbundene(p),
+        aufgeraeumt: (p, b, ok) => abgleich.aufgeraeumt(p, b, ok),
+      },
     });
 const fernlaeufer = paketlaeufer ? null : new Fernlaeufer(verbund, dienst);
 const laeufer = paketlaeufer ?? fernlaeufer!;

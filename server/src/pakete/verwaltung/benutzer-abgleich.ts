@@ -11,14 +11,15 @@
  *   Benutzer und Zeitfenster und der Wiederholung jedes Ereignisses. Der Läufer ruft das Paket dafür mit den
  *   Einstellungen, der Adresse und den Rechten dieses Benutzers (verwaltung-zustellen.ts).
  */
-import { createHash } from 'node:crypto';
 import { darfNutzen } from '../../../../shared/src/benutzereinstellungen';
 import type { KatalogEreignis } from '../../../../shared/src/ereignisse';
 import type { InstalliertesPaket } from '../../../../shared/src/pakete';
 import type { Dienst } from '../../dienst/dienst';
 import type { AufrufBenutzer } from './optionen';
 import { log } from './optionen';
+import { t } from '../../sprache/sprache';
 import type { PaketBenutzer } from './benutzer-einstellungen';
+import { ABGLEICH, AUFRAEUMEN, abgleichPaket, festeId, jeBenutzerAuftrag } from './je-benutzer-auftraege';
 
 /** Frühestens so lange nach dem letzten Auslöser (bündelt schnelle Folgen). */
 const FRUEHESTENS_MS = 2 * 60_000;
@@ -32,7 +33,6 @@ const ZULETZT = 'abgleich-zuletzt';
 /** Vorgemerktes verfällt nach einem Tag (das Paket gibt es nicht mehr, Ablago lief nicht). */
 const VORGEMERKT_MS = 24 * 3600_000;
 
-export const ABGLEICH = 'kalender.abgleich';
 export type AbgleichGrund = 'mappen' | 'aufgaben' | 'erinnerungen' | 'rechte' | 'einstellungen' | 'zeitplan';
 
 interface Vorgemerkt {
@@ -40,17 +40,7 @@ interface Vorgemerkt {
   letzter: number;
 }
 
-type Teile = Pick<Dienst, 'kern' | 'kurzzustand' | 'ereignisse' | 'ereignisseDienst' | 'rechtepruefung' | 'systemtypen'>;
-
-/** Feste Id (UUID-Form) aus einem Text: Kommt derselbe Auftrag noch einmal, entsteht nichts doppelt. */
-export function festeId(text: string): string {
-  const h = createHash('sha256').update(text).digest('hex');
-  return `${h.slice(0, 8)}-${h.slice(8, 12)}-4${h.slice(13, 16)}-8${h.slice(17, 20)}-${h.slice(20, 32)}`;
-}
-
-/** Pakete mit Code, die den Abgleich je Benutzer abonniert haben (und Einstellungen je Benutzer haben). */
-export const abgleichPaket = (p: InstalliertesPaket) =>
-  !!p.laeufer?.benutzereinstellungen && !p.angehalten && (p.laeufer.ereignisse as string[]).includes(ABGLEICH);
+type Teile = Pick<Dienst, 'kern' | 'kurzzustand' | 'ereignisse' | 'ereignisseDienst' | 'rechtepruefung' | 'systemtypen' | 'vertretung'>;
 
 export class BenutzerAbgleich {
   private uhr: ReturnType<typeof setInterval> | null = null;
@@ -65,6 +55,8 @@ export class BenutzerAbgleich {
     private readonly jetzt: () => number = Date.now,
   ) {
     jb.gespeichert = (paket, benutzer) => this.vormerken(paket, benutzer, 'einstellungen');
+    jb.aufraeumen = (paket, benutzer, grund) => this.stelleAufraeumen(paket, benutzer, grund);
+    jb.nutzungGeaendert = (paket) => this.nutzungGeaendert(paket);
   }
 
   /** Am Verteiler anmelden und regelmäßig nachsehen (Start des Servers). */
@@ -98,9 +90,17 @@ export class BenutzerAbgleich {
     return ids.filter((id) => aktiv.has(id) && darfNutzen(nutzung, rollen?.get(id) ?? []));
   }
 
-  /** Einstellungen, Netz und Titel für einen Aufruf für diesen Benutzer; null = nicht (mehr) verbunden oder inaktiv. */
-  async aufruf(paket: string, benutzer: string): Promise<{ einstellungen: Record<string, unknown>; benutzer: AufrufBenutzer } | null> {
+  /**
+   * Einstellungen, Netz und Titel für einen Aufruf für diesen Benutzer; null = nicht (mehr) verbunden oder inaktiv.
+   * Aufräumen (#2166): mit den beim Trennen beiseitegelegten Werten – auch für Deaktivierte und Gelöschte.
+   */
+  async aufruf(
+    paket: string,
+    benutzer: string,
+    art: string = ABGLEICH,
+  ): Promise<{ einstellungen: Record<string, unknown>; benutzer: AufrufBenutzer } | null> {
     const b = (await this.konten.listeBenutzer()).find((x) => x.id === benutzer);
+    if (art === AUFRAEUMEN) return this.jb.aufrufZumAufraeumen(paket, { id: benutzer, sprache: b?.sprache ?? null });
     if (!b?.aktiv) return null;
     const rollen = (await this.d.systemtypen.weitereRollen()).get(benutzer) ?? [];
     return this.jb.aufrufFuer(paket, { id: b.id, email: b.email ?? '', sprache: b.sprache ?? null, rollen });
@@ -108,6 +108,8 @@ export class BenutzerAbgleich {
 
   /** Abnehmer am Verteiler: wer betroffen ist, bekommt einen Abgleich vorgemerkt. */
   async nachEreignis(e: KatalogEreignis): Promise<void> {
+    if (e.art === 'benutzer.deaktiviert' && typeof e.daten.benutzer === 'string')
+      return this.trenneUeberall(e.daten.benutzer, 'deaktiviert');
     const grund = grundVon(e.art);
     // Demo-Daten, Beispiele, Importe (still) lösen nichts aus.
     if (!grund || e.ausloeser.still) return;
@@ -175,6 +177,53 @@ export class BenutzerAbgleich {
     } finally {
       this.laeuft = false;
     }
+  }
+
+  /** Deaktiviert (#2166): bei jedem Paket mit Aufräumen trennen – das Paket räumt seinen Kalender auf. */
+  private async trenneUeberall(benutzer: string, grund: string) {
+    for (const p of await this.d.kern.repoOhneTransaktion.listePakete())
+      if (jeBenutzerAuftrag(p, AUFRAEUMEN)) await this.jb.trennen(p.id, benutzer, grund);
+  }
+
+  /** Wer das Paket nicht mehr nutzen darf (Rollen in der Werkbank), wird getrennt – mit Aufräumen (#2166). */
+  async nutzungGeaendert(paket: string): Promise<void> {
+    const p = (await this.d.kern.repoOhneTransaktion.listePakete()).find((x) => x.id === paket);
+    if (!jeBenutzerAuftrag(p, AUFRAEUMEN)) return;
+    const nutzung = await this.jb.nutzung(paket);
+    if (!nutzung.rollen) return;
+    const rollen = await this.d.systemtypen.weitereRollen();
+    for (const b of await this.jb.verbundene(paket))
+      if (!darfNutzen(nutzung, rollen.get(b) ?? [])) await this.jb.trennen(paket, b, 'nicht-berechtigt');
+  }
+
+  /** Aufräumen beauftragen (#2166): Vorgemerkter Abgleich entfällt; feste Id je Trennung. */
+  async stelleAufraeumen(paket: string, benutzer: string, grund: string): Promise<void> {
+    await this.d.kurzzustand.loesche(VORGEMERKT, `${paket}|${benutzer}`);
+    await this.d.ereignisseDienst.auftrag(
+      paket,
+      AUFRAEUMEN,
+      { benutzer, grund },
+      festeId(`${AUFRAEUMEN}|${paket}|${benutzer}|${this.jetzt()}`),
+    );
+  }
+
+  /**
+   * Aufräumen fertig (#2166): Zugangsdaten weg. Nach dem letzten vergeblichen Versuch sagt Ablago der Person, dass Einträge
+   * stehen geblieben sein können und wie sie sie loswird (gelöschte Personen erfahren es nicht mehr).
+   */
+  async aufgeraeumt(paket: string, benutzer: string, ok: boolean): Promise<void> {
+    if (!(await this.jb.aufgeraeumt(paket, benutzer)) || ok) return;
+    const b = (await this.konten.listeBenutzer()).find((x) => x.id === benutzer);
+    if (!b) return;
+    const name = (await this.d.kern.repoOhneTransaktion.listePakete()).find((x) => x.id === paket)?.name ?? paket;
+    await this.d.vertretung.benachrichtigeGebuendelt({
+      empfaengerId: benutzer,
+      mappeId: benutzer,
+      art: 'aenderung',
+      schluessel: `aufraeumen:${paket}`,
+      von: null,
+      text: () => t('pakete.jebenutzer.aufraeumen-gescheitert', { paket: name }),
+    });
   }
 
   /** Auftrag an genau dieses Paket, für genau diesen Benutzer. */

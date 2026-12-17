@@ -368,11 +368,18 @@ export const paketeApi = {
   paketFortsetzen: (id: string) => anfrage<InstalliertesPaket>('POST', `/api/werkbank/pakete/${encodeURIComponent(id)}/fortsetzen`),
   /** Beschädigtes Paket reparieren (#1551). */
   paketReparieren: (id: string) => anfrage<InstalliertesPaket>('POST', `/api/werkbank/pakete/${encodeURIComponent(id)}/reparieren`),
-  paketEntfernen: (id: string, einstellungenBehalten = false, spracheBestaetigt = false, vorgaben?: 'entfernen' | 'behalten') => {
+  paketEntfernen: (
+    id: string,
+    einstellungenBehalten = false,
+    spracheBestaetigt = false,
+    vorgaben?: 'entfernen' | 'behalten',
+    jeBenutzer?: 'aufraeumen' | 'trotzdem',
+  ) => {
     const q = [
       einstellungenBehalten ? 'einstellungenBehalten=1' : '',
       spracheBestaetigt ? 'spracheBestaetigt=1' : '',
       vorgaben ? `vorgaben=${vorgaben}` : '',
+      jeBenutzer ? `jeBenutzer=${jeBenutzer}` : '',
     ]
       .filter(Boolean)
       .join('&');

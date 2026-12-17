@@ -74,7 +74,7 @@
   "ereignisUnbekannt": {
     "code": null,
     "fehler": [
-      "code.ereignisse: „gibt.es.nicht“ gibt es nicht. Möglich: post.angelegt, dokument.hochgeladen, texterkennung.fertig, volltext.fertig, paket.einstellungen_geaendert, datei.umwandeln, sicherung.fertig, datei.volltext, datei.archivfassung, mappe.angelegt, mappe.geaendert, mappe.geloescht, mappe.wiederhergestellt, frist.erreicht, zeitplan.ausgefuehrt, kalender.abgleich."
+      "code.ereignisse: „gibt.es.nicht“ gibt es nicht. Möglich: post.angelegt, dokument.hochgeladen, texterkennung.fertig, volltext.fertig, paket.einstellungen_geaendert, datei.umwandeln, sicherung.fertig, datei.volltext, datei.archivfassung, mappe.angelegt, mappe.geaendert, mappe.geloescht, mappe.wiederhergestellt, frist.erreicht, zeitplan.ausgefuehrt, kalender.abgleich, kalender.aufraeumen."
     ]
   },
   "mappenOhneTypen": {
@@ -739,7 +739,7 @@
     "fehler": [
       "code/: Die Dateien unter code/ sind zusammen 400,0 MB groß – erlaubt sind höchstens 128 MB je Paket (modul.wasm, daten/ und Quellcode).",
       "code.sprache: eine von rust, go, c, assemblyscript, javascript.",
-      "code.ereignisse: „x“ gibt es nicht. Möglich: post.angelegt, dokument.hochgeladen, texterkennung.fertig, volltext.fertig, paket.einstellungen_geaendert, datei.umwandeln, sicherung.fertig, datei.volltext, datei.archivfassung, mappe.angelegt, mappe.geaendert, mappe.geloescht, mappe.wiederhergestellt, frist.erreicht, zeitplan.ausgefuehrt, kalender.abgleich.",
+      "code.ereignisse: „x“ gibt es nicht. Möglich: post.angelegt, dokument.hochgeladen, texterkennung.fertig, volltext.fertig, paket.einstellungen_geaendert, datei.umwandeln, sicherung.fertig, datei.volltext, datei.archivfassung, mappe.angelegt, mappe.geaendert, mappe.geloescht, mappe.wiederhergestellt, frist.erreicht, zeitplan.ausgefuehrt, kalender.abgleich, kalender.aufraeumen.",
       "code.rechte: dms:benutzer ist für Pakete nicht erlaubt – Pakete sehen keine Benutzer.",
       "code.rechte.dokumente: keine, lesen oder schreiben.",
       "code.rechte.schnittstellen: „y“ gibt es nicht. Möglich: dms:vektoren, dms:antworten, dms:erkennen, dms:texterkennung, dms:umwandeln, dms:sicherung-lesen, dms:sicherung-holen, dms:volltext, dms:archivfassung, dms:uebersetzen, dms:klassifizieren, dms:hinweise, dms:leerseiten, dms:anlagen, dms:codes.",

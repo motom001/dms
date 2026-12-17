@@ -106,6 +106,9 @@ export const EREIGNISKATALOG = {
   // #2166: Abgleich für einen Benutzer (Kalender) – läuft mit seinen Einstellungen, seiner Adresse und seinen Rechten.
   // grund: was ihn ausgelöst hat (mappen, aufgaben, erinnerungen, rechte, einstellungen, zeitplan).
   'kalender.abgleich': { gruppe: 'auftrag', felder: ['benutzer', 'grund'], paket: true },
+  // #2166: Was das Paket für diesen Benutzer angelegt hat, beim Anbieter wieder entfernen – nach Trennen, Deaktivieren,
+  // Löschen oder wenn er das Paket nicht mehr nutzen darf. Mit seinen Einstellungen und seiner Adresse, ohne Lesen.
+  'kalender.aufraeumen': { gruppe: 'auftrag', felder: ['benutzer', 'grund'], paket: true },
   // Leistungen (#1569): Antwort auf einen Auftrag im Hintergrund an den, der ihn gegeben hat – nur Ids und Fehlercode;
   // Ergebnis und `kontext` (unverändert) liest er beim Auftrag nach. Zustellen an Pakete kommt mit #1571.
   'leistung.fertig': { gruppe: 'auftrag', felder: ['auftrag', 'leistung', 'dokument'] },

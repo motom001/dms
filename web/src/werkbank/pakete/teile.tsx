@@ -50,15 +50,20 @@ export const vorgabenText = (l?: Array<{ titel: string }>) =>
 export async function entferneMitFragen(id: string, einstellungenBehalten: boolean) {
   let sprache = false;
   let vorgaben: 'entfernen' | 'behalten' | undefined;
+  let jeBenutzer: 'aufraeumen' | 'trotzdem' | undefined;
   for (;;) {
     try {
-      return await paketeApi.paketEntfernen(id, einstellungenBehalten, sprache, vorgaben);
+      return await paketeApi.paketEntfernen(id, einstellungenBehalten, sprache, vorgaben, jeBenutzer);
     } catch (e) {
       const d =
         e instanceof ApiFehler && e.status === 409
-          ? (e.details as { sprache?: unknown; vorgaben?: VorgabeFrage[] } | undefined)
+          ? (e.details as { sprache?: unknown; vorgaben?: VorgabeFrage[]; jeBenutzer?: JeBenutzerFrage } | undefined)
           : undefined;
-      if (d?.sprache && !sprache) {
+      if (d?.jeBenutzer && jeBenutzer !== 'trotzdem') {
+        // Verbundene Benutzer (#2166): erst die Kalender aufräumen lassen; läuft das, trotzdem entfernen oder später.
+        jeBenutzer = await jeBenutzerFrage((e as Error).message, d.jeBenutzer, jeBenutzer);
+        if (!jeBenutzer) throw e;
+      } else if (d?.sprache && !sprache) {
         if (
           !(await rueckfrage({
             titel: (e as Error).message,
@@ -93,6 +98,38 @@ export async function entferneMitFragen(id: string, einstellungenBehalten: boole
       } else throw e;
     }
   }
+}
+
+/** Rückfrage des Servers beim Entfernen (#2166): wie viele verbunden sind bzw. noch aufgeräumt werden. */
+type JeBenutzerFrage = { verbunden?: number; aufraeumen?: number };
+
+/**
+ * Verbundene Benutzer beim Entfernen (#2166): Sind noch welche verbunden, erst aufräumen lassen. Läuft das Aufräumen
+ * (gleich danach oder schon vorher), trotzdem entfernen – dann bleiben Einträge in ihren Kalendern stehen. undefined =
+ * abbrechen (später noch einmal).
+ */
+async function jeBenutzerFrage(
+  titel: string,
+  d: JeBenutzerFrage,
+  bisher: 'aufraeumen' | 'trotzdem' | undefined,
+): Promise<'aufraeumen' | 'trotzdem' | undefined> {
+  if (d.verbunden && !bisher)
+    return (await rueckfrage({
+      titel,
+      text: t('werkbank.pakete.jebenutzer.aufraeumen-frage'),
+      ja: t('werkbank.pakete.jebenutzer.aufraeumen'),
+    }))
+      ? 'aufraeumen'
+      : undefined;
+  return (await rueckfrage({
+    titel,
+    text: t('werkbank.pakete.jebenutzer.trotzdem-frage'),
+    ja: t('werkbank.pakete.jebenutzer.trotzdem'),
+    nein: t('werkbank.pakete.jebenutzer.spaeter'),
+    gefahr: true,
+  }))
+    ? 'trotzdem'
+    : undefined;
 }
 
 /**

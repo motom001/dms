@@ -77,6 +77,8 @@
   "text.zeitplan.ausgefuehrt": "Auftrag an ein Paket: Eine Automatisierung mit der Karte „Paket nach Zeitplan ausführen“ ist zu ihrem Zeitpunkt gelaufen – mit Aufgabe, Datum und geplantem Zeitpunkt.",
   "name.kalender.abgleich": "Kalender abgleichen",
   "text.kalender.abgleich": "Auftrag an ein Paket mit Einstellungen je Benutzer: den Kalender dieses Benutzers mit seinen Terminen abgleichen – mit seinen Einstellungen, seiner Adresse und seinen Rechten. Gebündelt, höchstens alle 10 Minuten je Benutzer, dazu nachts.",
+  "name.kalender.aufraeumen": "Kalender aufräumen",
+  "text.kalender.aufraeumen": "Auftrag an ein Paket mit Einstellungen je Benutzer: wieder entfernen, was das Paket in den Kalender dieses Benutzers geschrieben hat – nach Trennen, Deaktivieren, Löschen oder wenn er das Paket nicht mehr nutzen darf. Mit seinen Einstellungen und seiner Adresse, ohne Lesen in der Ablage.",
   "gruppe.mappe": "Mappen",
   "gruppe.zeit": "Zeit",
   "gruppe.person": "Für Personen",

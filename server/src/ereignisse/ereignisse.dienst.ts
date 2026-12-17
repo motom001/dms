@@ -269,6 +269,7 @@ export class EreignisseDienst {
       | 'paket.einstellungen_geaendert'
       | 'zeitplan.ausgefuehrt'
       | 'kalender.abgleich'
+      | 'kalender.aufraeumen'
     >,
     daten: Record<string, unknown>,
     id: string = randomUUID(),

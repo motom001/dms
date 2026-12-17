@@ -216,7 +216,11 @@ describe('Abgleich je Benutzer (#2166)', () => {
       api: async () => ({ status: 500, kopf: {}, body: Buffer.from('') }),
       einstellungen: async () => ({}),
       speicher: { lies: async () => ({}), schreibe: async () => {} },
-      jeBenutzer: { aufruf: (p, b) => x.abgleich.aufruf(p, b), verbundene: (p) => x.abgleich.verbundene(p) },
+      jeBenutzer: {
+        aufruf: (p, b, art) => x.abgleich.aufruf(p, b, art),
+        verbundene: (p) => x.abgleich.verbundene(p),
+        aufgeraeumt: (p, b, ok) => x.abgleich.aufgeraeumt(p, b, ok),
+      },
     });
     // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Innenleben des Läufers für den Test
     const innen = l as any;

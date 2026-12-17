@@ -164,8 +164,14 @@ export interface LaeuferOptionen {
    * mehr verbunden, inaktiv oder nicht berechtigt) und wer bei einem Paket verbunden ist (Abgleich nach Zeitplan).
    */
   jeBenutzer?: {
-    aufruf(paket: string, benutzer: string): Promise<{ einstellungen: Record<string, unknown>; benutzer: AufrufBenutzer } | null>;
+    aufruf(
+      paket: string,
+      benutzer: string,
+      art: string,
+    ): Promise<{ einstellungen: Record<string, unknown>; benutzer: AufrufBenutzer } | null>;
     verbundene(paket: string): Promise<string[]>;
+    /** Aufräumen fertig (ok) oder aufgegeben: Zugangsdaten weg, sonst Hinweis an die Person. */
+    aufgeraeumt(paket: string, benutzer: string, ok: boolean): Promise<void>;
   };
 }
 

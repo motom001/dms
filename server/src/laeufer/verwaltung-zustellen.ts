@@ -6,7 +6,7 @@ import type { PaketEreignis } from '../repo';
 import { t } from '../sprache/sprache';
 import type { LaeuferZustand } from '../../../shared/src/pakete';
 import type { Grenzen } from './prozess';
-import { ABGLEICH, abgleichPaket, festeId, type AufrufBenutzer } from '../pakete/verwaltung/index';
+import { ABGLEICH, AUFRAEUMEN, abgleichPaket, festeId, type AufrufBenutzer } from '../pakete/verwaltung/index';
 
 type JeBenutzer = { einstellungen: Record<string, unknown>; benutzer: AufrufBenutzer };
 
@@ -93,6 +93,7 @@ export abstract class PaketlaeuferZustellen extends PaketlaeuferAufrufe {
       if (r.ok) {
         await this.o.dienst.kern.repo.ereignisZugestellt(e.id);
         await nachher({ ok: true, text: r.text });
+        await this.nachAufraeumen(paket, e, true);
         continue;
       }
       if (r.ohneVersuch) return;
@@ -105,6 +106,7 @@ export abstract class PaketlaeuferZustellen extends PaketlaeuferAufrufe {
       if (w === undefined) {
         log.error(`Paket ${paket}: Ereignis aufgegeben`, { paket, art: e.art, fehler: r.fehler });
         await nachher({ ok: false, text: '', fehler: r.fehler, aufgegeben: true });
+        await this.nachAufraeumen(paket, e, false);
         continue;
       }
       return; // spätere Ereignisse dieses Pakets warten auf die Wiederholung (Reihenfolge)
@@ -125,7 +127,7 @@ export abstract class PaketlaeuferZustellen extends PaketlaeuferAufrufe {
           bezeichnung: `${e.art} (${wer.id})`,
           zugang: { zugang: { mappe: {}, dokumente: {} }, dateien: [] },
           benutzer: { id: wer.id, ...netz },
-          jeBenutzer: { benutzer: wer.id, titel },
+          jeBenutzer: { benutzer: wer.id, titel, ...(e.art === AUFRAEUMEN ? { nurAufraeumen: true } : {}) },
         },
       ),
     );
@@ -136,12 +138,20 @@ export abstract class PaketlaeuferZustellen extends PaketlaeuferAufrufe {
    * mehr verbunden, deaktiviert oder nicht mehr berechtigt – dann gilt der Auftrag als erledigt.
    */
   private async fuerBenutzer(paket: string, e: PaketEreignis): Promise<JeBenutzer | 'weg' | null> {
-    if (e.art !== ABGLEICH) return null;
+    if (e.art !== ABGLEICH && e.art !== AUFRAEUMEN) return null;
     const benutzer = typeof e.daten.benutzer === 'string' ? e.daten.benutzer : null;
-    const x = benutzer ? await this.o.jeBenutzer?.aufruf(paket, benutzer) : null;
+    const x = benutzer ? await this.o.jeBenutzer?.aufruf(paket, benutzer, e.art) : null;
     if (x) return x;
     this.notiere(paket, { stufe: 1, text: t('meldungen.verwaltung.abgleich-niemand') });
     return 'weg';
+  }
+
+  /** Aufräumen fertig oder aufgegeben (#2166): Zugangsdaten weg; aufgegeben mit Hinweis an die Person. */
+  private async nachAufraeumen(paket: string, e: PaketEreignis, ok: boolean) {
+    if (e.art !== AUFRAEUMEN || typeof e.daten.benutzer !== 'string') return;
+    await this.o.jeBenutzer
+      ?.aufgeraeumt(paket, e.daten.benutzer, ok)
+      .catch((f) => log.warn('Paket-Läufer: Zugangsdaten nach dem Aufräumen nicht gelöscht', { paket, fehler: (f as Error).message }));
   }
 
   /**
