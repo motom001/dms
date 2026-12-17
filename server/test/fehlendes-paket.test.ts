@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { DARF_EINSTELLUNG } from '../../shared/src/darf';
 import type { Register } from '../../shared/src/model';
-import type { Katalog } from '../../shared/src/pakete/katalog';
+import type { Katalog } from '../../shared/src/pakete';
 import { speicherDateien } from '../src/dateien/dateispeicher';
 import { Dienst } from '../src/dienst/dienst';
 import { speicherEinstellungen } from '../src/einstellungen/einstellungen';

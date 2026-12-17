@@ -13,21 +13,20 @@
 import { liesDarf, DARF_EINSTELLUNG } from '../../../shared/src/darf';
 import { typAusText } from '../../../shared/src/erkennung';
 import { erkennbarImText, erkennbarSicherheit, SICHER_AB, type FehlendesPaket } from '../../../shared/src/klassifizierung';
-import type { Katalog } from '../../../shared/src/pakete/katalog';
+import type { Katalog } from '../../../shared/src/pakete';
 import { katalogTypen, type KatalogTyp } from '../../../shared/src/postdiagnose';
 import type { Einstellungen } from '../einstellungen/einstellungen';
 import { Fachfehler } from '../grundlagen/fehler';
 import { protokoll } from '../protokoll/protokoll';
 import type { Repo } from '../repo';
 import { t } from '../sprache/sprache';
+import { PAKETVORSCHLAG_EINSTELLUNG } from './erkennung-basis';
 import { nenntSichPruefer } from './klassifizierung-wege';
 
 const log = protokoll.modul('ablage');
 
 /** Gemerkte Mappentypen des offiziellen Katalogs (aller Pakete, installiert oder nicht). */
 export const KATALOG_TYPEN_EINSTELLUNG = 'katalog_mappentypen';
-/** false: „Ablago schlägt keine weiteren Pakete vor“. */
-export const PAKETVORSCHLAG_EINSTELLUNG = 'erkennung_paketvorschlag';
 /** Bitten um ein Paket (Familienmitglieder an die Verwaltenden). */
 export const PAKETBITTEN_EINSTELLUNG = 'paket_bitten';
 /** Gewicht des Namens als Überschrift (wie die Kern-Erkennung und die Diagnose). */

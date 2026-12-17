@@ -9,7 +9,6 @@ import type { DokumenteDienst, DokumentArchivfassung } from '../dokumente';
 import type { SucheDienst } from '../suche';
 import type { Repo } from '../repo';
 import type { Einstellungen } from '../einstellungen/einstellungen';
-import { PAKETVORSCHLAG_EINSTELLUNG } from './fehlendes-paket';
 import type { Auftrag, Fortschritt, PhasenPlan } from '../../../shared/src/auftrag';
 import {
   type ErkennAnbieter,
@@ -40,6 +39,9 @@ import { liesMerkmale, MERKMALE_EINSTELLUNG } from '../../../shared/src/merkmale
 import { merkmalFeld, istEigeneOrganisation } from '../../../shared/src/organisation';
 import { ohneErkennung } from '../../../shared/src/anlagen';
 import { liesSchwelle, SCHWELLE_MAX, SCHWELLE_MIN } from '../../../shared/src/klassifizierung';
+
+/** false: „Ablago schlägt keine weiteren Pakete vor“ (#1920). */
+export const PAKETVORSCHLAG_EINSTELLUNG = 'erkennung_paketvorschlag';
 
 /** Aufträge im Hintergrund für den Selbsttest (#1675; prozesse/auftrag.ts). */
 export interface SelbsttestAuftraege {
