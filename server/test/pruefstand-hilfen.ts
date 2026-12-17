@@ -95,6 +95,9 @@ export interface Ergebnis {
   text?: { zeichen: number };
   fuellTyp?: string;
   fehler?: string[];
+  /** Stand der Vorberechnung und ob sie den KI-Dienst gefragt hat (#1933). */
+  vorberechnung?: string | null;
+  kiStufe?: 'gefragt' | 'gespart';
   /** Erstes Dokument dieses Absenders im Lauf. */
   absenderErstes?: boolean;
   /** Je Weg, wie er geantwortet hat (ok, leer, fehler …). */

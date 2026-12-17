@@ -29,6 +29,10 @@ const AM_FELD: ReadonlyArray<readonly [MindestFunktion, (f: Record<string, unkno
   ['zusammengesetzt', (f) => f.typ === 'zusammengesetzt'],
 ];
 
+/** Feldkennung (`erkennung.kennung`) oder Abgleich mit dem Dokument (#1717). */
+const nutztKennung = (typen: PaketTypDaten[]): boolean =>
+  JSON.stringify(typen).includes('"kennung":[') || typen.some((t) => (t.felder as Felder).some((f) => !!f.abgleich));
+
 /** Was das Paket nutzt – daraus folgt die nötige Ablago-Version (#651). */
 export function genutzteFunktionen(x: {
   dmsVerweise: boolean;
@@ -51,6 +55,8 @@ export function genutzteFunktionen(x: {
   const felder = paketTypen.flatMap((t) => t.felder as Felder);
   for (const [name, nutzt] of AM_FELD) if (felder.some(nutzt)) genutzt.push(name);
   if (JSON.stringify(paketTypen).includes('"art":"code"')) genutzt.push('codes');
+  // Feldkennung und Abgleich mit dem Dokument (#1717).
+  if (nutztKennung(paketTypen)) genutzt.push('kennung');
   genutzt.push(...datumGenauigkeit(felder));
   if (paketTypen.some((t) => 'gehoertZu' in t)) genutzt.push('teile');
   if (paketTypen.some((t) => 'archiv' in t)) genutzt.push('archiv');

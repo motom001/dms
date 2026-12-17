@@ -72,6 +72,7 @@ const FELD = [
   'folgtAus',
   'ausDatum',
   'uebernehmen',
+  'abgleich',
   'auswahlReihenfolge',
   'vorbelegen',
   'erkennung',

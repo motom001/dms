@@ -15,6 +15,7 @@ import { folgtAusProbleme, folgtAusKreis } from '../folgtaus';
 import { ausDatumProbleme } from '../ausdatum';
 import { auswahlReihenfolgeProbleme } from '../auswahlreihenfolge';
 import { uebernahmeProbleme } from '../uebernahme';
+import { abgleichProbleme } from '../dokumentabgleich';
 import { vorbelegenProbleme } from '../vorbelegen';
 import { tabellenProbleme } from '../tabelle';
 import { zusammengesetztProbleme, teileVon, meldefeld } from '../zusammengesetzt';
@@ -193,6 +194,9 @@ export function pruefeMappentyp(mappentypDaten: MappentypDaten, ctx: TypKontext)
     // Vorschläge in die verknüpfte Mappe (#1717): ein Zieltyp, Felder hier und dort passen, Datum hier.
     if (f.uebernehmen)
       m.push(...uebernahmeProbleme(mappentypDaten.felder, f, (id) => (id === ctx.eigeneId ? mappentypDaten.felder : ctx.felderVon?.(id))));
+    // Abgleich mit dem Dokument (#1717): Auswahlfeld, Verweis mit einem Zieltyp, suchbare Felder dort.
+    if (f.abgleich)
+      m.push(...abgleichProbleme(mappentypDaten.felder, f, (id) => (id === ctx.eigeneId ? mappentypDaten.felder : ctx.felderVon?.(id))));
     // Beim Auswählen übernehmen (#1037): Felder gibt es und sie passen zusammen; nie aus oder in Passwortfelder.
     if (f.vorbelegen?.length)
       m.push(...vorbelegenProbleme(mappentypDaten.felder, f, (id) => (id === ctx.eigeneId ? mappentypDaten.felder : ctx.felderVon?.(id))));

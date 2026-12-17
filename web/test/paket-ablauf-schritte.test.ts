@@ -5,7 +5,14 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import type { RechtePunkt } from '../../shared/src/pakete';
-import { ablaufSchritte, kurzfassung, type SchrittEingabe } from '../src/werkbank/paket-ablauf/schritte';
+import {
+  ablaufSchritte,
+  kurzfassung,
+  neueHeikle,
+  updateSchritte,
+  type SchrittEingabe,
+  type UpdateEingabe,
+} from '../src/werkbank/paket-ablauf/schritte';
 
 const leer: SchrittEingabe = {
   herkunftBestaetigen: false,
@@ -105,5 +112,53 @@ describe('Kurzfassung der Rechte (#1515)', () => {
   it('unbekanntes Recht (neuerer Server) ist nicht still harmlos: heikel mit vollem Text', () => {
     const k = kurzfassung([{ text: 'Darf etwas Neues', hilfe: 'pakete.recht.neu' as RechtePunkt['hilfe'] }]);
     assert.deepEqual(k, { saetze: [], heikel: ['Darf etwas Neues'] });
+  });
+});
+
+const ohneFragen: UpdateEingabe = {
+  herkunft: false,
+  herkunftOk: false,
+  rechteGeaendert: false,
+  heikelNeu: 0,
+  heikelOk: false,
+  umbau: false,
+  umbauOk: false,
+  namenOffen: null,
+};
+
+describe('Update in Schritten (#1817)', () => {
+  it('ohne Fragen nur „Was sich ändert“ – ein Klick auf „Aktualisieren“', () => {
+    assert.deepEqual(
+      updateSchritte(ohneFragen).map((s) => [s.schluessel, s.offen.length]),
+      [['aenderungen', 0]],
+    );
+  });
+
+  it('Reihenfolge: Herkunft, Rechte, Umbau, Namen, Was sich ändert', () => {
+    const s = updateSchritte({ ...ohneFragen, herkunft: true, rechteGeaendert: true, umbau: true, namenOffen: false });
+    assert.deepEqual(
+      s.map((x) => x.schluessel),
+      ['herkunft', 'rechte', 'umbau', 'namen', 'aenderungen'],
+    );
+    assert.deepEqual(
+      s.map((x) => x.offen.length),
+      [1, 0, 1, 0, 0],
+    );
+  });
+
+  it('Rechte: geändert, aber nichts Heikles neu – kein Haken offen; heikel neu erst mit Haken', () => {
+    const rechte = (e: Partial<UpdateEingabe>) => updateSchritte({ ...ohneFragen, rechteGeaendert: true, ...e })[0];
+    assert.deepEqual(rechte({}).offen, []);
+    assert.equal(rechte({ heikelNeu: 1 }).offen.length, 1);
+    assert.deepEqual(rechte({ heikelNeu: 1, heikelOk: true }).offen, []);
+  });
+
+  it('neue heikle Punkte: nur, was vorher nicht heikel war; ohne „vorher“ alle', () => {
+    const netz = (ziele: string[]) => punkt('pakete.recht.netz', { ziele });
+    const lesen = punkt('pakete.recht.lesen');
+    assert.deepEqual(neueHeikle([lesen, netz(['a.example'])], [lesen, netz(['a.example'])]), []);
+    assert.equal(neueHeikle([lesen, netz(['a.example', 'b.example'])], [lesen, netz(['a.example'])]).length, 1);
+    assert.deepEqual(neueHeikle([lesen, punkt('pakete.recht.schreiben'), netz([])], [lesen, netz([])]), []);
+    assert.equal(neueHeikle([punkt('pakete.recht.sicherung')], undefined).length, 1);
   });
 });

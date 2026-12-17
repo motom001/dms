@@ -85,6 +85,8 @@ Hast du eine **Visitenkarte**, einen Kassenbon oder einen Brief vor dir, musst d
 
     **Gehört dazu:** Steht auf einer Rechnung die Nummer eines Lieferscheins, den es schon gibt, steht im Kasten „Lieferschein „…“ gehört dazu – beim Speichern verknüpfen“. Beim Speichern trägt Ablago die Rechnung beim Lieferschein unter *Gehört zu Rechnung* ein. Umgekehrt schlägt Ablago an einem neuen Lieferschein die Rechnung vor, in deren Dokumenten seine Nummer steht.
 
+    **Behandlungsfall (Gehört zu):** Kommt eine Rechnung von einer Praxis, bei der es einen offenen Behandlungsfall gibt, schlägt Ablago diesen Fall unter *Gehört zu* vor – mit niedriger Sicherheit und der Fundstelle „passender Fall bei …, dem Aussteller“. Steht im Brief „Patient: …“ oder im Anschriftfeld eine Person, zählen nur ihre Fälle; die Rechnung für ein Kind geht so zum Fall des Kindes, auch wenn sie an dich adressiert ist. Abgeschlossene Fälle schlägt Ablago nur vor, wenn das Rechnungsdatum in ihren Zeitraum fällt – praktisch, wenn du alte Unterlagen nachträgst. Passen mehrere, steht der jüngste da, mit „einer von … passenden Fällen – bitte prüfen“. Steht eine Therapienummer im Brief, die es schon gibt, geht diese Therapie vor. Es bleibt ein Vorschlag: Prüf ihn, bevor du speicherst. Das gilt genauso für andere Mappentypen mit einem *Status*, die auf den Aussteller zeigen.
+
 ### Die Felder
 
 | Feld | So gibst du es ein |
