@@ -448,6 +448,7 @@
   "erkennung.name-oder-firma": "Name or company",
   "erkennung.nummer-kunden-vertrags": "Number (customer, contract, invoice number, registration …)",
   "erkennung.umsatzsteuer-id": "VAT ID",
+  "erkennung.steuerangabe": "Tax details of an invoice (VAT ID, tax number, exemption)",
   "erkennung.e-mail-adresse": "Email address",
   "erkennung.internetseite-oder-domain": "Website or domain",
   "erkennung.passende-mappe-verweis": "matching folder (link)",

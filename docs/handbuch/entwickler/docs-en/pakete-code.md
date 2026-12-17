@@ -1324,6 +1324,7 @@ If the answer is invalid or no entry is left, Ablago shows "*Package* didn’t d
 
 ## Useful endpoints of the API v1 { #nutzliche-endpunkte-der-api-v1 }
 
+- `GET /merkmale` – characteristics of the archive, e.g. `{ "beruflich": true }` (yes/no values only). Every package with code may read them without a permission of its own (dms #1905); this way a check only for archives in business use switches itself on and off. Ask again on every event – the administration can change them at any time. A package cannot change them.
 - `GET /dokumente/{id}/seiten/{nr}/scan?dpi=300` – a page as a greyscale image (PGM), e.g. for your own text recognition (72–400 dpi). Since 0.133.0 also for JPEG and PNG (page 1, original size), since 0.137.0 for converted files from their version. With `farbe=1` as a colour image (PPM, [Coloured page images](#archivfassung-farbe)).
 - `PUT /dokumente/{id}/fassung` and `PUT /dokumente/{id}/vorschaubild` – see [Converting files](#dateien-umwandeln) (permission `dms:umwandeln`).
 - `GET /sicherungen/{name}`, `GET /sicherungen/{name}/datei?versatz=&laenge=` (and during the transition `PUT /sicherungen/{name}/extern`) – see [Off-site backup](#sicherung-ausser-haus) (permission `dms:sicherung-lesen`, since 0.142.0).
