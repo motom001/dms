@@ -138,6 +138,7 @@ export function NeueMappeWahl({
     .map((x) => ({ id: x.id, text: typName(x) }));
   const einschaetzung = klass?.typen.find((x) => x.typId === zielTyp?.id);
   const vorgeschlagen = !!klass?.vorschlag && klass.vorschlag.typId === zielTyp?.id;
+  const ohneTyp = keinTypText(klass, zielTyp);
   return (
     <div className="ue-wahl">
       <Mehrfachauswahl
@@ -166,12 +167,13 @@ export function NeueMappeWahl({
         gewaehlt={[]}
         entferne={() => waehle(null)}
       />
+      {ohneTyp && <p className="leise klein ue-kein-typ">{ohneTyp}</p>}
       {klass === undefined && !chips.length ? (
         <p className="leise klein">{t('ablage.uebernehmen.erkenne')}</p>
       ) : chips.length ? (
         <Chips liste={chips} gewaehlt={zielTyp?.id} waehle={waehle} />
       ) : (
-        <p className="leise klein">{t('ablage.uebernehmen.kein-typ-vorschlag')}</p>
+        !ohneTyp && <p className="leise klein">{t('ablage.uebernehmen.kein-typ-vorschlag')}</p>
       )}
       {einschaetzung && <TypBelege e={einschaetzung} vorgeschlagen={vorgeschlagen} bezuege={klass!.bezuege} />}
       {/* Wie sicher ist Ablago? (#1645): zugeklappt – die besten Typen, Sicherheit und was fehlte. */}
@@ -194,6 +196,15 @@ export function NeueMappeWahl({
         ))}
     </div>
   );
+}
+
+/**
+ * Kein passender Mappentyp (#1694): nichts vorgewählt – der Satz, warum; die Chips bleiben zum Wählen. Null, sobald ein
+ * Typ gewählt ist oder es einen Vorschlag gibt.
+ */
+function keinTypText(klass: Pick<Klassifizierung, 'keinTyp'> | null | undefined, zielTyp?: Mappentyp): string | null {
+  if (!klass?.keinTyp || zielTyp) return null;
+  return klass.keinTyp.grund === 'werbung' ? t('ablage.uebernehmen.kein-typ-werbung') : t('ablage.uebernehmen.kein-typ-belege');
 }
 
 /** Woran Ablago den Typ erkennt (#939): je Weg ein Beleg – Paket mit Begründung und Zitat, Überschrift, wiedergefundene Mappe. */
