@@ -9,12 +9,14 @@ import {
   liesBetragAmAnfang,
   liesDatumAmAnfang,
   liesMonatAmAnfang,
+  liesJahrAmAnfang,
+  jahrNeben,
   liesKennungAmAnfang,
   liesZahlAmAnfang,
   monatNeben,
   wertHinter,
 } from './beschriftet';
-import { monatsletzter, nurMonat } from '../monatsdatum';
+import { gespeichert, nurJahr, ohneTag } from '../monatsdatum';
 import type { Wert, Mappentyp, Betrag, Feld } from '../model';
 import { type Sicherheit, type Fund, ausschnitt, type Angaben, findeAngaben } from './angaben';
 import { t } from '../texte';
@@ -27,6 +29,7 @@ import { optionTexte } from '../beschriftung';
 import { nummerHinterWort, nummernWoerter } from './nummern';
 import { datenIn, datumsPaare, ungeklaerterZeitraum, zeitraumVorschlaege } from './zeitraum';
 import { pruefePlausibel } from './plausibel';
+import { findeSteuerangaben, steuerangabeWert } from './steuerangaben';
 
 /* ---------- Vorschläge für die Felder eines Mappentyps ---------- */
 
@@ -222,8 +225,8 @@ export function vorschlaegeAus(
     personTyp: hatArt('vorname') || hatArt('nachname'),
     benutzt: new Set<string>(),
     setze: (f, w, fund) => {
-      // Genauigkeit Monat (#1722): jedes Datum (Zeitraum, Bezeichnung) wird zum Monatsletzten.
-      const wert = nurMonat(f) && typeof w === 'string' ? (monatsletzter(w) ?? w) : w;
+      // Genauigkeit Monat oder Jahr (#1722, #1715): jedes Datum (Zeitraum, Bezeichnung) wird zum gespeicherten Tag.
+      const wert = ohneTag(f) && typeof w === 'string' ? (gespeichert(f, w) ?? w) : w;
       if (wert !== '' && wert != null && !v[f.key] && passt(f, wert))
         v[f.key] = { wert, sicherheit: fund.sicherheit, fundstelle: fund.fundstelle };
     },
@@ -284,7 +287,7 @@ function leserFuer(f: Feld, art: Erkennungsart): ((rest: string) => Gelesen<Wert
   switch (art) {
     // Genauigkeit Monat (#1722): „April 2028“, „04/2028“, „042028“ … – an Tag-genauen Feldern bleibt ein Monat leer.
     case 'datum':
-      return nurMonat(f) ? liesMonatAmAnfang : liesDatumAmAnfang;
+      return nurJahr(f) ? liesJahrAmAnfang : ohneTag(f) ? liesMonatAmAnfang : liesDatumAmAnfang;
     case 'betrag':
       return (r) => {
         const b = liesBetragAmAnfang(r);
@@ -342,6 +345,10 @@ function vorschlagFuer(f: Feld, art: Erkennungsart, l: VorschlagLauf): void {
   else if (unter(BRIEFKOPF_ARTEN, art)) vorschlagBriefkopf(f, art, l);
   else if (art === 'nummer') vorschlagNummer(f, l);
   else if (art === 'auswahl') vorschlagAuswahl(f, l);
+  else if (art === 'steuerangabe') {
+    const w = steuerangabeWert(l.a.ustids, findeSteuerangaben(l.text));
+    if (w) l.setze(f, w.wert, w);
+  }
 }
 
 /** E-Mail, Telefon, Mobil und Fax (je Feld die nächste noch nicht vergebene), Internetseite, IBAN, USt-Id. */
@@ -406,7 +413,7 @@ function vorschlagWert(f: Feld, art: (typeof WERT_ARTEN)[number], l: VorschlagLa
 /** Datum (#1693): neben der eigenen Bezeichnung, sonst das Briefdatum – für weitere Datumsfelder nur unsicher. */
 function vorschlagDatum(f: Feld, l: VorschlagLauf) {
   const { a, text } = l;
-  if (nurMonat(f)) return vorschlagMonat(f, l);
+  if (ohneTag(f)) return vorschlagMonat(f, l);
   // Neben der eigenen Bezeichnung („Fällig am“, „zahlbar bis“); ist es das Briefdatum, mit dessen Sicherheit.
   // Frist in Tagen („innerhalb von 28 Tagen“, #1894) ab dem Datum des Schreibens – nicht für das Feld, das es selbst bekommt.
   const nah = datumNeben(text, feldWoerter(f, l.gruppen), l.erstes.get('datum') === f.key ? undefined : a.datum?.wert);
@@ -425,9 +432,12 @@ function vorschlagDatum(f: Feld, l: VorschlagLauf) {
   l.setze(f, a.datum.wert, l.erstes.get('datum') === f.key ? a.datum : { ...a.datum, sicherheit: 'niedrig' });
 }
 
-/** Genauigkeit Monat (#1722): nur neben der eigenen Bezeichnung – ein Briefdatum ist tagesgenau, nie „nächste HU“. */
+/**
+ * Genauigkeit Monat oder Jahr (#1722, #1715): nur neben der eigenen Bezeichnung – ein Briefdatum ist tagesgenau, nie
+ * „nächste HU“. `setze` macht daraus den gespeicherten Tag.
+ */
 function vorschlagMonat(f: Feld, l: VorschlagLauf) {
-  const m = monatNeben(l.text, feldWoerter(f, l.gruppen));
+  const m = (nurJahr(f) ? jahrNeben : monatNeben)(l.text, feldWoerter(f, l.gruppen));
   if (m) l.setze(f, m.wert, m);
 }
 

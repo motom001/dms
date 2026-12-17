@@ -1323,6 +1323,7 @@ Ist die Antwort ungültig oder bleibt kein Eintrag übrig, zeigt Ablago „*Pake
 
 ## Nützliche Endpunkte der API v1
 
+- `GET /merkmale` – Merkmale der Ablage, z. B. `{ "beruflich": true }` (nur Ja/Nein-Werte). Jedes Paket mit Code darf sie lesen, ohne eigenes Recht (dms #1905); so schaltet sich etwa eine Prüfung nur für beruflich genutzte Ablagen von selbst ein und aus. Frag sie bei jedem Ereignis neu – die Verwaltung kann sie jederzeit ändern. Ändern kann ein Paket sie nicht.
 - `GET /dokumente/{id}/seiten/{nr}/scan?dpi=300` – eine Seite als Graustufenbild (PGM), z. B. für eigene Texterkennung (72–400 dpi). Seit 0.133.0 auch für JPEG und PNG (Seite 1, Originalgröße), seit 0.137.0 für umgewandelte Dateien aus ihrer Fassung. Mit `farbe=1` als Farbbild (PPM, [Farbige Seitenbilder](#archivfassung-farbe)).
 - `PUT /dokumente/{id}/fassung` und `PUT /dokumente/{id}/vorschaubild` – siehe [Dateien umwandeln](#dateien-umwandeln) (Recht `dms:umwandeln`).
 - `GET /sicherungen/{name}`, `GET /sicherungen/{name}/datei?versatz=&laenge=` (und im Übergang `PUT /sicherungen/{name}/extern`) – siehe [Sicherung außer Haus](#sicherung-ausser-haus) (Recht `dms:sicherung-lesen`, seit 0.142.0).

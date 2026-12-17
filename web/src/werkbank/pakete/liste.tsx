@@ -25,6 +25,7 @@ import type { PaketeZustand } from '../paketeZustand';
 import { Herausgeber } from '../PaketVorschau';
 import { ALLE, datum, SAMMEL, UPLOAD } from './pfade';
 import { MitgeliefertListe } from '../mitgeliefert/liste';
+import { NeueErgaenzungen, useNeueErgaenzungen } from './neue-ergaenzungen';
 import type { MitgeliefertZustand } from '../mitgeliefert/zustand';
 
 /**
@@ -187,9 +188,11 @@ function Installiert({ z, offen }: { z: PaketeZustand; offen?: string }) {
 
 export function PaketeListe({ z, offen, mitgeliefert }: { z: PaketeZustand; offen?: string; mitgeliefert: MitgeliefertZustand }) {
   const installiert: InstalliertesPaket[] = z.stand?.installiert ?? [];
+  // Neue Ergänzungen zu installierten Paketen (#1720): Hinweis oben und Zahl am Knopf.
+  const ergaenzungen = useNeueErgaenzungen(z);
   const abrufErgebnis = useMemo(
-    () => ergebnisDesAbrufs(z.kataloge, z.updates, installiert.length > 0),
-    [z.kataloge, z.updates, installiert.length],
+    () => ergebnisDesAbrufs(z.kataloge, z.updates, installiert.length > 0, ergaenzungen.anzahl),
+    [z.kataloge, z.updates, installiert.length, ergaenzungen.anzahl],
   );
   return (
     <>
@@ -221,6 +224,7 @@ export function PaketeListe({ z, offen, mitgeliefert }: { z: PaketeZustand; offe
           <p>{z.fehler}</p>
         </div>
       )}
+      <NeueErgaenzungen n={ergaenzungen} />
       <div className="zeile-zwischen">
         <h2 className="ueber">{t('werkbank.pakete.installiert')}</h2>
         {z.updates.length > 0 && (
@@ -255,14 +259,22 @@ export function PaketeListe({ z, offen, mitgeliefert }: { z: PaketeZustand; offe
  * Rückmeldung nach dem Abruf (#1168), am Knopf: Uhrzeit und Ergebnis – „3 neue Versionen“, „Alles aktuell“ oder ohne
  * installierte Pakete nur „Katalog abgerufen“. Ist kein Katalog erreichbar, steht das dort; die Gründe stehen über der Liste.
  */
-function ergebnisDesAbrufs(k: PaketeZustand['kataloge'], updates: NeueVersion[], mitInstalliert: boolean): KnopfErgebnis | null {
+function ergebnisDesAbrufs(
+  k: PaketeZustand['kataloge'],
+  updates: NeueVersion[],
+  mitInstalliert: boolean,
+  ergaenzungen = 0,
+): KnopfErgebnis | null {
   if (!k) return null;
   const zeit = new Date(k.abgerufen).toLocaleTimeString(gebietsschema(), { timeStyle: 'short' });
   if (!k.liste.some((x) => x.katalog)) return { art: 'warn', text: t('werkbank.pakete.abruf.fehler', { zeit }) };
   if (!mitInstalliert) return { art: 'gut', text: t('werkbank.pakete.abruf.katalog', { zeit }) };
-  return updates.length
-    ? { art: 'info', text: t('werkbank.pakete.abruf.neu', { zeit, anzahl: updates.length }) }
-    : { art: 'gut', text: t('werkbank.pakete.abruf.aktuell', { zeit }) };
+  const text = updates.length
+    ? t('werkbank.pakete.abruf.neu', { zeit, anzahl: updates.length })
+    : t('werkbank.pakete.abruf.aktuell', { zeit });
+  // Neue Ergänzungen (#1720) hängen hinten an: „Alles aktuell · 1 neue Ergänzung“.
+  if (ergaenzungen) return { art: 'info', text: t('werkbank.pakete.abruf.ergaenzungen', { text, anzahl: ergaenzungen }) };
+  return { art: updates.length ? 'info' : 'gut', text };
 }
 
 /**

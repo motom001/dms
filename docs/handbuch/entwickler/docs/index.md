@@ -6,11 +6,11 @@ Schön, dass du mitmachen möchtest! Ablago ist ein kleines Projekt mit einem Ma
 
 ## So läuft es
 
-![Ablauf eines Beitrags: Issue als User Story, Diskussion, Label „freigegeben“, Umsetzen im Branch, Pull Request, Prüfungen, Merge durch den Maintainer, dann Release, Image, Handbuch und App-Stores automatisch](grafiken/ablauf-beitrag.png){ loading=lazy }
+![Ablauf eines Beitrags: Issue als User Story, Diskussion, Status Backlog, Umsetzen im Branch, Pull Request, Prüfungen, Merge durch den Maintainer, dann Release, Image, Handbuch und App-Stores automatisch](grafiken/ablauf-beitrag.png){ loading=lazy }
 
 1. **Alles beginnt mit einem Issue**, geschrieben als User Story: *„Als … möchte ich …, damit …“* und mit Akzeptanzkriterien als Checkliste. Das gilt für Wünsche wie für Fehler. Vorlage: [Neues Issue](https://github.com/motom001/dms/issues/new/choose). Schreib dazu, **für wen** der Wunsch ist: für welche der [Personas](https://help.ablago.app/personas/), von der Einsteiger-Familie bis zum Großunternehmen.
 2. **Diskutiert wird im Issue**, bis klar ist, was gebaut wird und was nicht.
-3. **Umgesetzt wird nur, was das Label `freigegeben` trägt.** Dieses Label vergibt allein der Maintainer. Ohne Freigabe wird ein Pull Request nicht gemergt, auch wenn er gut ist. Frag lieber im Issue nach, bevor du loslegst.
+3. **Umgesetzt wird nur, was im Status *Backlog* oder weiter steht.** Neue Issues beginnen als *Draft*; Collaborators des Repositorys schieben sie nach *Backlog*, wenn sie geklärt sind. Ein Pull Request zu einem Issue im *Draft* geht automatisch zurück in den Entwurf. Frag lieber im Issue nach, bevor du loslegst. Was jeder Status bedeutet, steht in [CONTRIBUTING.md](https://github.com/motom001/dms/blob/main/CONTRIBUTING.md#wo-ein-issue-steht).
 4. **Pull Request** mit `Closes #…`, Tests, angepasstem Handbuch und Release-Notizen (siehe [Beitrag einreichen](beitrag.md)).
 5. **Gemergt wird nur vom Maintainer.** Danach entstehen Release, Image, Handbuch und die Einträge in den App-Stores von selbst (siehe [Release](release.md)).
 

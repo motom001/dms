@@ -172,6 +172,7 @@
   "pakete.das-paket-laesst-sich": "The package can’t be downloaded: {wert}",
   "pakete.das-paket-laesst-sich-2": "The package can’t be downloaded: {message}",
   "pakete.die-pruefsumme-von-passt": "The checksum of “{name}” {version} doesn’t match the catalogue. The package won’t be installed.",
+  "pakete.darf-passt-nicht": "The catalogue details for “{name}” {version} don’t match the package: it uses the internet or interfaces differently from what the catalogue says. The package won’t be installed.",
   "pakete.das-archiv-enthaelt-statt": "The archive contains {id} {version} instead of {id2} {version2}.",
   "pakete.bitte-eine-zip-datei": "Please upload a .zip file.",
   "pakete.fehlt-2": "{archiv} missing.",

@@ -4,14 +4,14 @@
 
 1. **Install the prerequisites** from [Getting started](loslegen.md#voraussetzungen): Node.js 26, Docker (for PostgreSQL), `qpdf` and `poppler-utils`.
 2. **Fetch and start:** `git clone`, `npm install`, `docker compose up -d db`, then `npm run dev` – Ablago runs at http://localhost:5173.
-3. **Pick an issue:** ideally one labelled `good first issue` that is already `freigegeben` (approved). Say briefly in the issue that you are taking it.
+3. **Pick an issue:** ideally one labelled `good first issue` that is already in status *Backlog*. Say briefly in the issue that you are taking it.
 4. **Create a branch** and make your change. The terms in the code are German; the [developer glossary](woerterbuch.md) gives the English word for each.
 5. **Check:** `npm run pruefen` (one minute: release snippet, formatting, baseline lists), then `npm test -w server` or just the affected test file, `npm run typecheck` and `npm run lint`. For changes to the interface `npm run rauchtest -- <area>`.
 6. **Open the pull request** – the points below show what belongs to it. With your first pull request you agree once to the [CLA](#cla).
 
 ## Before the pull request {#vor-dem-pull-request}
 
-- The issue carries the label **`freigegeben`**.
+- The issue is in status **Backlog** or later, no longer in *Draft*. Open the pull request as a draft first, with `Closes #…`.
 - **Guard rails kept** ([What every contribution keeps to](index.md#was-jeder-beitrag-einhalt)): no new way outside without explicit consent and without a line in [Ways outside](nach-draussen.md#wege-nach-draussen), no telemetry, nothing from outside servers, open formats in the export, no secret change on updates.
 - A branch of its own, e.g. `abwesenheit-vertreter`, from current `main`.
 - **Tests** for what is new, in memory and, where data is stored, also against PostgreSQL.
