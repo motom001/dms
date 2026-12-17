@@ -62,16 +62,15 @@ describe('Tresor (#39)', () => {
 
   it('Nachladen mitten im Erzeugen (Notfallblatt, mehrere Prozesse) setzt den neuen Fingerabdruck nicht zurück', async () => {
     const roh = speicherBetrieb();
-    let t: Tresor | undefined;
     // Liest jemand nach, bevor der Fingerabdruck in der Datenbank steht, sieht er noch den alten Stand (null).
     const einst = {
       lies: roh.lies,
       async schreibe(k: string, w: unknown) {
-        if (k === 'tresor') await t!.nachladen();
+        if (k === 'tresor') await t.nachladen();
         await roh.schreibe(k, w);
       },
     };
-    t = new Tresor(einst, join(await ordner(), 'dms.schluessel'), () => null);
+    const t: Tresor = new Tresor(einst, join(await ordner(), 'dms.schluessel'), () => null);
     await t.laden();
     const st = await t.erzeuge();
     assert.equal(st.zustand, 'vorhanden');
