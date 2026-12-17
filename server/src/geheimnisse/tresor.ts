@@ -414,6 +414,18 @@ export class Tresor {
   async erzeuge(): Promise<TresorStatus> {
     if (this.zustand === 'vorhanden') throw new Fachfehler(409, t('meldungen.tresor.es-gibt-schon-einen'));
     if (this.schluessel) throw new Fachfehler(409, t('meldungen.tresor.die-schluesseldatei-gehoert-nicht', { datei: this.datei }));
+    if (this.wechselLaeuft) throw new Fachfehler(409, t('meldungen.tresor.der-schluessel-wird-gerade'));
+    // Wie beim Wechsel: `nachladen` (Notfallblatt, Abgleich mehrerer Prozesse) liest sonst mittendrin den alten Stand
+    // aus der Datenbank und setzt den eben gespeicherten Fingerabdruck wieder auf null.
+    this.wechselLaeuft = true;
+    try {
+      return await this.erzeugeNeu();
+    } finally {
+      this.wechselLaeuft = false;
+    }
+  }
+
+  private async erzeugeNeu(): Promise<TresorStatus> {
     const k = randomBytes(32);
     try {
       await mkdir(dirname(this.datei), { recursive: true, mode: 0o700 });
@@ -427,12 +439,13 @@ export class Tresor {
     }
     const vorher = this.gespeichert?.fingerabdruck ?? null;
     this.schluessel = k;
-    this.gespeichert = { fingerabdruck: fingerabdruck(k), erstellt: new Date().toISOString() };
-    await this.einstellungen.schreibe('tresor', this.gespeichert);
+    const neu = { fingerabdruck: fingerabdruck(k), erstellt: new Date().toISOString() };
+    this.gespeichert = neu;
+    await this.einstellungen.schreibe('tresor', neu);
     // Neues Prüfwort zum neuen Schlüssel (#103).
     await this.einstellungen.schreibe('pruefwort', this.verschluessele(PRUEFWORT));
     protokoll.modul('werkbank').warn('Schlüssel für Zugangsdaten erzeugt', {
-      fingerabdruck: this.gespeichert.fingerabdruck,
+      fingerabdruck: neu.fingerabdruck,
       datei: this.datei,
       ...(vorher ? { ersetzt: vorher } : {}),
     });
