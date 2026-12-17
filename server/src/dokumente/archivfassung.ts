@@ -4,6 +4,7 @@
  */
 import { MAIL_TYPEN, type PdfaKennung } from '../../../shared/src/archivfassung';
 import type { Dokument } from '../../../shared/src/model';
+import { vergleicheVersion } from '../../../shared/src/pakete';
 import { vorgaben } from '../../../shared/src/paketeinstellungen';
 import type { ArchivAblage, ArchivAnbindung, Archivfassung } from '../dateien/archivfassung';
 import { Fachfehler } from '../grundlagen/fehler';
@@ -78,6 +79,8 @@ export interface SchriftNachlaufStand {
 export interface ArchivNeuAuswahl {
   vor?: string;
   version?: string;
+  /** Nur mit einer älteren Version des Pakets (oder ohne bekannte Version) erstellte (#1864, Update-Vorschau). */
+  aelterAls?: string;
 }
 /** Pause zwischen zwei neu angeforderten Archivfassungen (#1165) – das Paket rechnet jede Seite mit 300 dpi. */
 const ARCHIV_NEU_PAUSE_MS = 300;
@@ -146,7 +149,7 @@ export class DokumentArchivfassung {
   async archivNeuKandidaten(auswahl: ArchivNeuAuswahl = {}): Promise<{
     dokumente: Dokument[];
     versionen: string[];
-    paket: { name: string; version: string } | null;
+    paket: { id: string; name: string; version: string } | null;
   }> {
     if (!this.archiv) return { dokumente: [], versionen: [], paket: null };
     const p = (await this.archiv.pakete())[0];
@@ -158,13 +161,14 @@ export class DokumentArchivfassung {
       if (info.paket?.version) versionen.add(info.paket.version);
       if (auswahl.vor && !(info.erstellt < auswahl.vor)) continue;
       if (auswahl.version && info.paket?.version !== auswahl.version) continue;
+      if (auswahl.aelterAls && info.paket?.version && vergleicheVersion(info.paket.version, auswahl.aelterAls) >= 0) continue;
       const d = (await this.repo.dokumenteMitSha(sha))[0];
       if (d) dokumente.push(d);
     }
     return {
       dokumente,
       versionen: [...versionen].sort((a, b) => b.localeCompare(a, 'de', { numeric: true })),
-      paket: p ? { name: p.name, version: p.version } : null,
+      paket: p ? { id: p.id, name: p.name, version: p.version } : null,
     };
   }
 
@@ -175,11 +179,18 @@ export class DokumentArchivfassung {
    */
   async archivNeu(
     auswahl: ArchivNeuAuswahl,
-    o: { fortschritt?: (fertig: number, gesamt: number) => void; signal?: AbortSignal; pauseMs?: number; von?: string } = {},
+    o: {
+      fortschritt?: (fertig: number, gesamt: number) => void;
+      signal?: AbortSignal;
+      pauseMs?: number;
+      von?: string;
+      /** Grund in der Historie (Vorgabe: „Werkbank → Wartung“; beim Update #1864 das Update). */
+      grund?: string;
+    } = {},
   ): Promise<{ dokumente: number; gemeldet: number; abgebrochen: boolean }> {
     const { dokumente, paket } = await this.archivNeuKandidaten(auswahl);
     if (!paket) throw new Fachfehler(409, t('pakete.archiv.neu.ohne-paket'));
-    const grund = t('pakete.archiv.grund.werkbank');
+    const grund = o.grund ?? t('pakete.archiv.grund.werkbank');
     SCHRIFT_LOG.info('Archivfassungen neu erstellen', { dokumente: dokumente.length, ...auswahl, von: o.von });
     const pause = o.pauseMs ?? ARCHIV_NEU_PAUSE_MS;
     let fertig = 0,

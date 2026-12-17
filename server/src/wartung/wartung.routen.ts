@@ -3,10 +3,24 @@
  * Wartungsmodus.
  */
 import { ok, b, ich, verlangeFrisch } from '../http/routen-hilfen';
-import { archivNeuAuswahl } from '../dokumente';
+import { archivNeuAuswahl, type ArchivNeuAuswahl } from '../dokumente';
 import { t } from '../sprache/sprache';
 import type { RoutenKontext } from '../http/routen-kontext';
 import type { Route } from '../http/routen-typen';
+
+/**
+ * „Archivfassungen neu erstellen“ als Auftrag (#1165): gedrosselt, mit Fortschritt, abbrechbar. Auch nach einem
+ * Paket-Update mit Haken in der Vorschau (#1864) – dann mit dem Update als Grund in der Historie.
+ */
+export function starteArchivNeu(dienst: RoutenKontext['dienst'], auswahl: ArchivNeuAuswahl, o: { von: string; grund?: string }) {
+  return dienst.auftraege.starte(
+    'archiv-neu',
+    t('pakete.archiv.neu.titel'),
+    (fortschritt, signal) => dienst.dokumentArchiv.archivNeu(auswahl, { fortschritt, signal, ...o }),
+    [{ key: 'dokumente', name: t('pakete.archiv.neu.phase'), einheit: t('pakete.archiv.neu.einheit') }],
+    { abbrechbar: true },
+  );
+}
 
 export function wartungRouten(k: RoutenKontext): Route[] {
   const { dienst, konten, wartung } = k;
@@ -137,20 +151,7 @@ export function wartungRouten(k: RoutenKontext): Route[] {
       zugang: 'admin',
       handler: async (a) => {
         verlangeFrisch(konten, a, 'archivfassungen-neu');
-        const auswahl = archivNeuAuswahl(b(a));
-        const von = ich(a).email;
-        return ok(
-          await dienst.auftraege.angemeldet(
-            dienst.auftraege.starte(
-              'archiv-neu',
-              t('pakete.archiv.neu.titel'),
-              (fortschritt, signal) => dienst.dokumentArchiv.archivNeu(auswahl, { fortschritt, signal, von }),
-              [{ key: 'dokumente', name: t('pakete.archiv.neu.phase'), einheit: t('pakete.archiv.neu.einheit') }],
-              { abbrechbar: true },
-            ),
-          ),
-          202,
-        );
+        return ok(await dienst.auftraege.angemeldet(starteArchivNeu(dienst, archivNeuAuswahl(b(a)), { von: ich(a).email })), 202);
       },
     },
     {

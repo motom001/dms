@@ -100,6 +100,8 @@ export interface PaketVorschau {
   dmsOk: boolean;
   installiert: string | null;
   update: boolean;
+  /** Update über `code.archivfassung.neuAb` (#1864): so viele Archivfassungen sind mit einer älteren Version entstanden. */
+  archivNeu?: { ab: string; anzahl: number } | null;
   herkunft: InstalliertesPaket['herkunft'] | null;
   /** Umzug (#1084): frühere Id, von der das Update die Installation auf die neue zieht. */
   umzug?: string | null;
@@ -343,14 +345,19 @@ export const paketeApi = {
       sichtenErsetzen?: string[];
       typTeileErsetzen?: string[];
       felderBehalten?: string[];
+      archivNeu?: boolean;
     } = {},
   ) =>
-    anfrage<InstalliertesPaket>('POST', `/api/werkbank/pakete/${encodeURIComponent(id)}/aktualisieren`, {
-      version,
-      bestaetigt,
-      rechteBestaetigt,
-      ...mehr,
-    }),
+    anfrage<InstalliertesPaket & { archivNeu?: 'gestartet' | 'belegt' }>(
+      'POST',
+      `/api/werkbank/pakete/${encodeURIComponent(id)}/aktualisieren`,
+      {
+        version,
+        bestaetigt,
+        rechteBestaetigt,
+        ...mehr,
+      },
+    ),
   paketLaeufer: () => anfrage<PaketlaeuferStand | null>('GET', '/api/werkbank/pakete/laeufer'),
   /** Paket-Update (#1658): Werte entfallener Felder, die gerade übertragen werden – je Mappentyp, wie weit. */
   paketUebernahme: () =>

@@ -2,10 +2,12 @@
  * Pakete (#960: aus routen.ts): Paketverwaltung, Paket erstellen, Läufer, Paket-Einstellungen und Umwandlungen.
  */
 import { ARCHIV_MAX, SAMMEL_MAX, type InstallierenEingabe, type UmbauEingabe } from './verwaltung/index';
-import type { AblaufEingabe, AblaufInstallation } from '../../../shared/src/pakete';
+import { archivNeuBeimUpdate, type AblaufEingabe, type AblaufInstallation } from '../../../shared/src/pakete';
 import { eigeneVersion } from '../system/system';
 import { KOERPER_SPIELRAUM, PROBE_KOERPER_MAX } from '../grundlagen/grenzen';
-import { ich, ohneVertretung, ok } from '../http/routen-hilfen';
+import { ich, ohneVertretung, ok, verlangeFrisch } from '../http/routen-hilfen';
+import { starteArchivNeu } from '../wartung/wartung.routen';
+import { t } from '../sprache/sprache';
 import { extern } from '../system/externmessung';
 import { nachweis } from '../protokoll/nachweisjournal';
 import { hatGesamt } from '../../../shared/src/verwaltungsrecht';
@@ -34,6 +36,20 @@ function probeQuelle(k: RoutenKontext, a: Anfrage): ProbeQuelle {
       return true;
     },
   };
+}
+
+/**
+ * Update-Vorschau (#1864): Springt das Update über `code.archivfassung.neuAb`, zählt sie die Archivfassungen dieses Pakets,
+ * die mit einer älteren Version entstanden sind – die Vorschau bietet dann an, sie neu zu erstellen.
+ */
+async function mitArchivNeu<V extends { paket: { id: string }; archivNeuAb: string | null }>(
+  k: RoutenKontext,
+  v: V,
+): Promise<V & { archivNeu: { ab: string; anzahl: number } | null }> {
+  if (!v.archivNeuAb) return { ...v, archivNeu: null };
+  const r = await k.dienst.dokumentArchiv.archivNeuKandidaten({ aelterAls: v.archivNeuAb });
+  const anzahl = r.paket?.id === v.paket.id ? r.dokumente.length : 0;
+  return { ...v, archivNeu: anzahl ? { ab: v.archivNeuAb, anzahl } : null };
 }
 
 export function paketeRouten(k: RoutenKontext): Route[] {
@@ -165,6 +181,38 @@ function erstellenRouten(k: RoutenKontext): Route[] {
   ];
 }
 
+/**
+ * Paket aktualisieren; mit `archivNeu` (#1864) danach die mit älteren Versionen erstellten Archivfassungen neu erstellen,
+ * wenn das Update über `code.archivfassung.neuAb` springt.
+ */
+async function aktualisieren(k: RoutenKontext, a: Anfrage, mitRecht: <T extends object>(a: Anfrage) => T) {
+  const { pakete, wer } = k;
+  // Archivfassungen neu erstellen (#1864): wie der Knopf in der Wartung nur mit frischer Anmeldung – vor dem Update gefragt.
+  const archivNeu = (a.body as { archivNeu?: unknown } | null)?.archivNeu === true;
+  if (archivNeu) verlangeFrisch(k.konten, a, 'archivfassungen-neu');
+  const vorher = (await pakete.installierte()).find((p) => p.id === a.params.id)?.version;
+  const neu = await pakete.mitSperre(() =>
+    pakete.aktualisiere(
+      a.params.id,
+      mitRecht<{ version?: string; bestaetigt?: boolean; rechteBestaetigt?: boolean; herausgeberBestaetigt?: boolean } & UmbauEingabe>(a),
+      wer(a),
+    ),
+  );
+  const ab = archivNeu ? archivNeuBeimUpdate(vorher, neu.version, neu.laeufer?.archivfassung?.neuAb) : null;
+  if (!ab) return ok(neu);
+  // Das Update ist durch; läuft gerade ein anderer Auftrag, sagt die Antwort das (dann bleibt der Knopf in der Wartung).
+  try {
+    starteArchivNeu(
+      k.dienst,
+      { aelterAls: ab },
+      { von: ich(a).email, grund: t('pakete.archiv.grund.update', { name: neu.name, version: neu.version }) },
+    );
+    return ok({ ...neu, archivNeu: 'gestartet' });
+  } catch {
+    return ok({ ...neu, archivNeu: 'belegt' });
+  }
+}
+
 /** Hochladen, Vorschau, Installieren, Ablauf (#405), Updates und Paket-Läufer (#338). */
 function installierenRouten(k: RoutenKontext): Route[] {
   const { x, pakete, wer } = k;
@@ -185,7 +233,12 @@ function installierenRouten(k: RoutenKontext): Route[] {
       zugang: 'admin',
       lesend: true,
       handler: async (a) =>
-        ok(await pakete.vorschau((a.body ?? {}) as { id?: string; version?: string; quelle?: string; upload?: string })),
+        ok(
+          await mitArchivNeu(
+            k,
+            await pakete.vorschau((a.body ?? {}) as { id?: string; version?: string; quelle?: string; upload?: string }),
+          ),
+        ),
     },
     {
       methode: 'POST',
@@ -246,18 +299,7 @@ function installierenRouten(k: RoutenKontext): Route[] {
       methode: 'POST',
       pfad: '/api/werkbank/pakete/:id/aktualisieren',
       zugang: 'admin',
-      handler: async (a) =>
-        ok(
-          await pakete.mitSperre(() =>
-            pakete.aktualisiere(
-              a.params.id,
-              mitRecht<
-                { version?: string; bestaetigt?: boolean; rechteBestaetigt?: boolean; herausgeberBestaetigt?: boolean } & UmbauEingabe
-              >(a),
-              wer(a),
-            ),
-          ),
-        ),
+      handler: async (a) => aktualisieren(k, a, mitRecht),
     },
     // Paket-Läufer (#338): Stand je Paket mit Code – geladen, Aufrufe, Fehler, Ereignisse.
     {
