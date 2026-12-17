@@ -166,7 +166,7 @@ export function datumNeben(text: string, woerter: readonly string[], basis?: str
 export function monatNeben(text: string, woerter: readonly string[]): Fund | null {
   const werte = [
     ...alleDaten(text).map((d) => ({ ...d, wert: monatsletzter(d.wert) ?? d.wert })),
-    ...[...text.matchAll(new RegExp(`(?<![\\p{L}\\p{N}./])${MONAT.source}`, 'giu'))].flatMap((m) => {
+    ...[...text.matchAll(new RegExp(`(?<![\\p{L}\\p{N}./])(?:${MONAT.source})`, 'giu'))].flatMap((m) => {
       const wert = monatAus(m);
       return wert ? [{ wert, i: m.index, laenge: m[0].length }] : [];
     }),
@@ -234,25 +234,37 @@ export function wertHinter<T>(text: string, woerter: readonly string[], lies: (r
   return abgelehnt ? 'leer' : null;
 }
 
+/** Monatsnamen auf Deutsch und Englisch (#1722, #1715), lange vor kurzen. */
+const MONATSNAMEN =
+  'Januar|Februar|März|Maerz|April|Mai|Juni|Juli|August|September|Oktober|November|Dezember|January|February|March|May|June|July|October|December|Jan|Feb|Mär|Mrz|Mar|Apr|Jun|Jul|Aug|Sept|Sep|Okt|Oct|Nov|Dez|Dec';
+
 /** Monat ohne Tag („April 2028“, „OKT. 2028“, „04/2028“): Das Datumsfeld kennt keinen Monat allein (#1714). */
-const NUR_MONAT =
-  /^(?:(?:Januar|Februar|März|Maerz|April|Mai|Juni|Juli|August|September|Oktober|November|Dezember|Jan|Feb|Mär|Mrz|Apr|Jun|Jul|Aug|Sep|Sept|Okt|Nov|Dez)\.?|\d{1,2}[./])[ \t]?\d{4}(?!\d)/i;
+const NUR_MONAT = new RegExp(`^(?:(?:${MONATSNAMEN})\\.?|\\d{1,2}[./])[ \\t]?\\d{4}(?!\\d)`, 'i');
 
 /** Monatsnamen (#1722) nach ihren ersten drei Buchstaben, klein und ohne Umlaute („mär“ → „mar“, „Mrz“). */
 const MONATSANFANG = ['jan', 'feb', 'mar', 'apr', 'mai', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dez'];
-/** Monat ohne Tag (#1722): „April 2028“, „Apr. 2028“, „04/2028“, „04.2028“ – Monat in Gruppe 1 (Name) oder 2 (Zahl). */
-const MONAT =
-  /(?:(Januar|Februar|März|Maerz|April|Mai|Juni|Juli|August|September|Oktober|November|Dezember|Jan|Feb|Mär|Mrz|Apr|Jun|Jul|Aug|Sep|Sept|Okt|Nov|Dez)\.?[ \t]?|(\d{1,2})[./][ \t]?)(\d{4})(?!\d)/;
+/** Englische und kurze Anfänge, die anders lauten (#1715). */
+const ANFANG_GLEICH: Readonly<Record<string, string>> = { mae: 'mar', mrz: 'mar', may: 'mai', oct: 'okt', dec: 'dez' };
+/**
+ * Monat ohne Tag (#1722, #1715): „April 2028“, „Apr. 2028“, „OCT 2028“, „04/2028“, „04.2028“ – Monat in Gruppe 1 (Name)
+ * oder 2 (Zahl), Jahr in 3; „04/28“, „04.28“ mit Monat in 4 und Jahr in 5 (zweistellig = 20JJ, wie auf Plakette und im
+ * Fahrzeugschein). Nie ein Betrag („04.28 €“).
+ */
+const MONAT = new RegExp(
+  `(?:(${MONATSNAMEN})\\.?[ \\t]?|(\\d{1,2})[./][ \\t]?)(\\d{4})(?!\\d)|(\\d{1,2})[./](\\d{2})(?![\\d.,/]|[ \\t]?(?:€|EUR|%))`,
+  'i',
+);
+/** Jahr und Monat aus einem Treffer von MONAT; null = kein Monat. */
+function jahrMonat(m: RegExpExecArray | RegExpMatchArray): { jahr: number; monat: number } | null {
+  if (m[4]) return { jahr: 2000 + Number(m[5]), monat: Number(m[4]) };
+  const anfang = m[1] ? klein(m[1]).slice(0, 3) : '';
+  const monat = m[1] ? MONATSANFANG.indexOf(ANFANG_GLEICH[anfang] ?? anfang) + 1 : Number(m[2]);
+  return monat >= 1 && monat <= 12 ? { jahr: Number(m[3]), monat } : null;
+}
 /** Monatsletzter aus einem Treffer von MONAT. */
 function monatAus(m: RegExpExecArray | RegExpMatchArray): string | null {
-  const nr = m[1]
-    ? MONATSANFANG.indexOf(
-        klein(m[1])
-          .replace(/^(?:mae|mrz)/, 'mar')
-          .slice(0, 3),
-      ) + 1
-    : Number(m[2]);
-  return monatsletzter(`${m[3]}-${String(nr).padStart(2, '0')}`);
+  const x = jahrMonat(m);
+  return x ? monatsletzter(`${x.jahr}-${String(x.monat).padStart(2, '0')}`) : null;
 }
 
 /**
@@ -263,12 +275,42 @@ function monatAus(m: RegExpExecArray | RegExpMatchArray): string | null {
 export function liesMonatAmAnfang(rest: string): Gelesen<string> {
   const d = alleDaten(rest)[0];
   if (d && d.i === 0) return { wert: monatsletzter(d.wert) ?? d.wert, laenge: d.laenge };
-  const m = new RegExp(`^${MONAT.source}`, 'i').exec(rest);
+  const m = new RegExp(`^(?:${MONAT.source})`, 'i').exec(rest);
   const wert = m ? monatAus(m) : null;
   if (m && wert) return { wert, laenge: m[0].length };
   const z = /^(\d{2})(\d{4})(?!\d)/.exec(rest);
   const sechs = z ? monatsletzter(`${z[2]}-${z[1]}`) : null;
   return z && sechs ? { wert: sechs, laenge: 6 } : null;
+}
+
+/** Jahreszahl allein (#1715): 1900 bis 2099, nicht Teil einer längeren Zahl, eines Datums oder einer Nummer („R-2031“). */
+const JAHR = /(?<![\p{L}\p{N}./,-])((?:19|20)\d{2})(?![\p{L}\p{N}]|[.,/-]\d)/u;
+
+/**
+ * Jahr neben der Bezeichnung eines Felds mit Genauigkeit „Jahr“ (#1715): „geeicht bis 2031“, „Auffrischung fällig
+ * 2031“; ein Monat oder ganzes Datum zählt für sein Jahr. Wert ist das Jahr („2031“) – `setze` macht daraus den Tag.
+ */
+export function jahrNeben(text: string, woerter: readonly string[]): Fund | null {
+  const werte = [
+    ...alleDaten(text).map((d) => ({ ...d, wert: d.wert.slice(0, 4) })),
+    ...[...text.matchAll(new RegExp(`(?<![\\p{L}\\p{N}./])(?:${MONAT.source})`, 'giu'))].flatMap((m) => {
+      const x = jahrMonat(m);
+      return x ? [{ wert: String(x.jahr), i: m.index, laenge: m[0].length }] : [];
+    }),
+    ...[...text.matchAll(new RegExp(JAHR.source, 'gu'))].map((m) => ({ wert: m[1], i: m.index, laenge: m[0].length })),
+  ].sort((a, b) => a.i - b.i || b.laenge - a.laenge);
+  return neben(text, woerter, werte);
+}
+
+/** Jahr direkt am Anfang, für ein Feld mit Genauigkeit „Jahr“ (#1715): „2031“, ein Monat oder ein Datum darin. */
+export function liesJahrAmAnfang(rest: string): Gelesen<string> {
+  const d = alleDaten(rest)[0];
+  if (d && d.i === 0) return { wert: d.wert.slice(0, 4), laenge: d.laenge };
+  const m = new RegExp(`^(?:${MONAT.source})`, 'i').exec(rest);
+  const x = m ? jahrMonat(m) : null;
+  if (m && x) return { wert: String(x.jahr), laenge: m[0].length };
+  const j = new RegExp(`^${JAHR.source}`, 'u').exec(rest);
+  return j ? { wert: j[1], laenge: j[0].length } : null;
 }
 
 /** Datum direkt am Anfang (ISO); ein Monat ohne Tag passt nicht – lieber leer als ein erfundener Tag. */
