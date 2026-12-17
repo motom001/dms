@@ -1,9 +1,6 @@
-# Messergebnis Lasttest (#563): Betreiber melden freiwillig, was Ablago auf ihrer Hardware verkraftet.
-# Sammel-Issue für alle Messergebnisse: #576.
-# Daraus pflegt das Projekt die Tabelle „Was Ablago verkraftet“ im Administratorhandbuch.
-# Ablago selbst meldet nichts (keine Telemetrie, #389) – Rückmeldung gibt es nur auf diesem Weg.
-name: Messergebnis Lasttest · Load test result
-description: Melde freiwillig, was Ablago auf deinem Gerät verkraftet – mit dem Ergebnisblock des Lasttests. · Voluntarily report what Ablago handles on your device – with the result block of the load test.
+# Kategorie „Messergebnisse · Load test results“ (#563, früher das Sammel-Issue #576): Betreiber melden freiwillig,
+# was Ablago auf ihrer Hardware verkraftet. Daraus pflegt das Projekt die Tabelle „Was Ablago verkraftet“ im
+# Administratorhandbuch. Ablago selbst meldet nichts (keine Telemetrie, #389).
 title: "Messergebnis Lasttest: "
 labels: ["messergebnis-lasttest"]
 body:
@@ -12,7 +9,7 @@ body:
       value: |
         Danke, dass du den Lasttest auf deinem Gerät hast laufen lassen! Wie das geht, steht im Administratorhandbuch unter [Lasttest selbst durchführen](https://help.ablago.app/admin/aktuell/lasttest/). Aus den Meldungen entsteht die Tabelle [Was Ablago verkraftet](https://help.ablago.app/admin/aktuell/verkraftet/).
 
-        Alle Messergebnisse sammeln wir im Issue [#576 Messergebnisse Lasttest](https://github.com/motom001/dms/issues/576) – dort siehst du, was andere gemessen haben. Statt dieses Formulars geht auch ein Kommentar dort.
+        Alle Messergebnisse stehen in der Kategorie [Messergebnisse](https://github.com/motom001/dms/discussions/categories/messergebnisse-load-test-results) – dort siehst du, was andere gemessen haben.
 
         Der Lasttest läuft **nur gegen eine eigene Test-Installation**, nie gegen deine echte Ablage.
 
@@ -20,7 +17,7 @@ body:
 
         ---
 
-        **English:** Thank you for running the load test on your device! How to run it is described in the administrator manual (in German) under [Lasttest selbst durchführen](https://help.ablago.app/admin/aktuell/lasttest/). The reports are collected in the table [Was Ablago verkraftet](https://help.ablago.app/admin/aktuell/verkraftet/); all results are gathered in issue [#576](https://github.com/motom001/dms/issues/576), where you can see what others measured – instead of this form, a comment there works too. Only run the load test **against a separate test installation**, never against your real documents.
+        **English:** Thank you for running the load test on your device! How to run it is described in the administrator manual (in German) under [Lasttest selbst durchführen](https://help.ablago.app/admin/aktuell/lasttest/). The reports are collected in the table [Was Ablago verkraftet](https://help.ablago.app/admin/aktuell/verkraftet/); all results are gathered in the category [Load test results](https://github.com/motom001/dms/discussions/categories/messergebnisse-load-test-results), where you can see what others measured. Only run the load test **against a separate test installation**, never against your real documents.
 
         > **This post is publicly visible.** The result block contains no names, addresses or host names – do not add any elsewhere either: no names, domains, IP addresses, serial numbers or screenshots of real documents.
   - type: input
@@ -70,7 +67,7 @@ body:
       label: Ergebnisblock · Result block
       # Ohne „render: text“ (#1452): Der Block bringt seinen eigenen ```text-Rahmen mit. Nur der Block: Ein Feld fasst höchstens
       # 65.536 Zeichen, ein ganzer Lauf mit `alle` hat etwa 121.000.
-      description: Der Block „Messergebnis Lasttest“ von der Lasttest-Seite, unverändert (mit den Zeilen „… + Speichern“, „… + Pakete und Tabellen“, „Paketaufrufe …“ und „… + Anmeldeschutz“, falls vorhanden) – bis einschließlich der Zeile mit ```. Der Knopf zum Formular auf der Seite hat ihn schon kopiert, du musst ihn nur einfügen. Der ganze Bericht passt nicht in dieses Feld (höchstens 65.536 Zeichen); ihn nimmt „Kopieren“ für einen Kommentar im Sammel-Issue mit. · The block "Messergebnis Lasttest" from the load test page, unchanged (including the lines "… + Speichern", "… + Pakete und Tabellen", "Paketaufrufe …" and "… + Anmeldeschutz", if present) – up to and including the line with ```. The form button on the page has already copied it, you only need to paste it. The whole report doesn't fit into this field (at most 65,536 characters); "Copy" takes it along for a comment on the collective issue.
+      description: Der Block „Messergebnis Lasttest“ von der Lasttest-Seite, unverändert (mit den Zeilen „… + Speichern“, „… + Pakete und Tabellen“, „Paketaufrufe …“ und „… + Anmeldeschutz“, falls vorhanden) – bis einschließlich der Zeile mit ```. Der Knopf zum Formular auf der Seite hat ihn schon kopiert, du musst ihn nur einfügen. Der ganze Bericht passt nicht in dieses Feld (höchstens 65.536 Zeichen); ihn kannst du mit „Kopieren“ als Kommentar unter deinen Beitrag setzen. · The block "Messergebnis Lasttest" from the load test page, unchanged (including the lines "… + Speichern", "… + Pakete und Tabellen", "Paketaufrufe …" and "… + Anmeldeschutz", if present) – up to and including the line with ```. The form button on the page has already copied it, you only need to paste it. The whole report doesn't fit into this field (at most 65,536 characters); with "Copy" you can add it as a comment below your post.
     validations:
       required: true
   - type: textarea

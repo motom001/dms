@@ -5,7 +5,15 @@ import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, existsSync, readdi
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { test } from 'node:test';
-import { istProgramm, liesSchnipsel, naechsteVersion, setzeLockVersion, setzeVersion, zusammenfassen } from './version.mjs';
+import {
+  gliederungPruefen,
+  istProgramm,
+  liesSchnipsel,
+  naechsteVersion,
+  setzeLockVersion,
+  setzeVersion,
+  zusammenfassen,
+} from './version.mjs';
 
 const SKRIPT = resolve(import.meta.dirname, 'version.mjs');
 
@@ -17,6 +25,16 @@ test('Kopfzeile und Text', () => {
   assert.throws(() => liesSchnipsel('a.md', 'art: patch\n\n'), /fehlen/);
   assert.throws(() => liesSchnipsel('../x.md', 'art: patch\n- x'), /Dateiname/);
   assert.throws(() => liesSchnipsel('Groß.md', 'art: patch\n- x'), /Dateiname/);
+});
+
+test('Gliederung: Überschrift, dann je Änderung ein Listenpunkt mit Titel', () => {
+  assert.deepEqual(gliederungPruefen('a.md', '## Neu\n\n- **Titel** (#1): Text\n  weiter eingerückt\n\n## Verbessert\n- **B**: x'), []);
+  assert.deepEqual(gliederungPruefen('a.md', '## Neu\n\n- **Titel**: so\n\n```sh\nablago hilfe\n```'), []);
+  // So kam v0.354.0 zustande: Fließtext ohne Überschrift und ohne Listenpunkt.
+  assert.match(gliederungPruefen('a.md', 'Windows-Installer (#1961): installiert …')[0], /vor der ersten Überschrift/);
+  assert.match(gliederungPruefen('a.md', '## Neu\n\nWindows-Installer (#1961): …')[0], /eigener Listenpunkt/);
+  assert.match(gliederungPruefen('a.md', '## Neu\n\n- ohne fetten Titel')[0], /eigener Listenpunkt/);
+  assert.match(gliederungPruefen('a.md', '## Neuerungen\n\n- **A**: x')[0], /gibt es nicht/);
 });
 
 test('nächste Version', () => {
@@ -38,6 +56,19 @@ test('zusammenfassen: Abschnitte gebündelt, feste Reihenfolge, „keine“ fäl
   ]);
   assert.equal(t, '## Sicherheit\n\n- S\n\n## Neu\n\n- A\n\n## Geändert\n\n- B\n- ohne Überschrift\n');
   assert.ok(!t.includes('unsichtbar'));
+});
+
+test('zusammenfassen: Fließtext wird ein eigener Punkt, Abschnitte in fester Reihenfolge (v0.354.0)', () => {
+  const t = zusammenfassen([
+    { art: 'patch', inhalt: '## Für Administratoren\n\n- **C**: z' },
+    { art: 'minor', inhalt: 'Erstens (#1): a' },
+    { art: 'minor', inhalt: 'Zweitens (#2): b\n\n```sh\nnicht anfassen\n```' },
+    { art: 'patch', inhalt: '## Verbessert\n\n- **V**: v' },
+  ]);
+  assert.equal(
+    t,
+    '## Geändert\n\n- Erstens (#1): a\n- Zweitens (#2): b\n\n```sh\nnicht anfassen\n```\n\n## Verbessert\n\n- **V**: v\n\n## Für Administratoren\n\n- **C**: z\n',
+  );
 });
 
 test('Version setzen ändert nur die Version', () => {
@@ -126,7 +157,7 @@ test('pruefen: Programm ohne Notiz schlägt fehl, mit Notiz geht es', () => {
   writeFileSync(join(d, 'server/src/a.ts'), '2');
   g('commit', '-qam', 'pr');
   assert.match(lauf(d, 'pruefen', basis).out, /ohne Release-Notiz/);
-  writeFileSync(join(d, 'docs/releases/neu/fs-1.md'), 'art: patch\n\n## Behoben\n\n- x (#1)\n');
+  writeFileSync(join(d, 'docs/releases/neu/fs-1.md'), 'art: patch\n\n## Behoben\n\n- **x** (#1): y\n');
   g('add', '-A');
   g('commit', '-qm', 'notiz');
   assert.ok(lauf(d, 'pruefen', basis).ok);

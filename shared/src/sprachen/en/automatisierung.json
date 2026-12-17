@@ -65,6 +65,7 @@
   "platzhalter.zeitraum.bis": "from now until {bis}",
   "platzhalter.zeitraum.offen": "from now until the absence ends",
   "platzhalter.zustand.angefragt": "requested",
+  "platzhalter.zustand.verlaengert": "deadline extended",
   "platzhalter.zustand.bereit": "access report created",
   "platzhalter.zustand.zugestellt": "delivered",
   "platzhalter.zustand.abgerufen": "retrieved",

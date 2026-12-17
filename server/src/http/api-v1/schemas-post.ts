@@ -25,6 +25,16 @@ export const SCHEMAS_POST: Record<string, Schema> = {
       werte: { ...ref('Werte'), description: 'Werte weiterer Felder, die der Administrator am Typ Post ergänzt hat' },
     },
   },
+  MaildateiStand: {
+    type: 'object',
+    required: ['id', 'titel', 'neu', 'link'],
+    properties: {
+      id: uuid,
+      titel: { type: 'string' },
+      neu: { type: 'boolean', description: 'Liegt noch in „Neue Post“ (Stand „Neu“)' },
+      link: { type: 'string', description: 'Pfad der Post in der Oberfläche, an die Adresse von Ablago anzuhängen' },
+    },
+  },
   Zuordnen: {
     type: 'object',
     required: ['ziel'],

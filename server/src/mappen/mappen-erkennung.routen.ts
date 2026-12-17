@@ -79,7 +79,11 @@ export function erkennungRouten(k: RoutenKontext): Route[] {
       pfad: '/api/mappen/:id/erkennung',
       zugang: 'angemeldet',
       lesend: true,
-      handler: async (a) => ok(await dienst.erkennung.fuerBenutzer(a.params.id, await zg(a))),
+      handler: async (a) => {
+        const r = await dienst.erkennung.fuerBenutzer(a.params.id, await zg(a));
+        // Stand der Vorberechnung (#1933): Der Prüfstand wartet darauf, statt neu zu starten.
+        return ok({ ...r, vorberechnung: await dienst.erkennung.vorberechnung.stand(a.params.id) });
+      },
     },
     // Fehlendes Paket (#1920): Familienmitglieder bitten die Verwaltenden darum – ein Hinweis in der Werkbank.
     {

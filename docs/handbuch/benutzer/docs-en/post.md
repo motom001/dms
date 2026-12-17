@@ -144,6 +144,9 @@ If none of the suggestions fits, search for the folder type in the search box. O
 
 **Just mark as done:** Nothing is deleted. The post leaves *New post* and stays under *Post* with status *Done*. **Done** confirms this; the page then shows the next post. In the post itself (**Open as post**), **New again** resets it if there is something to do after all.
 
+!!! tip "And the paper?"
+    Once the letter is filed, you may wonder whether the original can go now. Keep certificates, references, a will and powers of attorney; bank statements, advertising and most invoices you usually no longer need on paper. The rules of thumb and the exceptions are under [Keep or destroy the original?](original.md).
+
 ### Taking values from the document { #werte-ubernehmen }
 
 The folder is already filled in: dates, amounts, numbers and links (e.g. the issuer) that Ablago found in the text, plus the post's date. Ablago only suggests the post's subject for the first field of the title, and only if free text belongs there (e.g. *Description* for a contract) – never for a number such as the invoice number. Each value is marked as a **Suggestion** at the field, with how certain it is and where it was found; **Take back** empties the field again. If a link follows from another one (such as the issuer from the contract), it comes along with "from Contract". If it follows from a date (such as the tax year from *To*), it says "from “To”: year 2012"; if that tax year doesn't exist yet, Ablago offers to create it. If the document shows a period ("01.07.2012 – 31.07.2012", also "vom 20.11.2026 bis einschl. 19.12.2026"), *From* gets the first and *To* the second date. If Ablago cannot read the period reliably (such as "bis ausschließlich", up to but excluding), *From* and *To* rather stay empty than wrong. If you enter *To* yourself – typed, picked in the calendar or dragged or marked from the document – Ablago suggests the matching tax year just the same.
@@ -222,6 +225,16 @@ Afterwards, the task **Assigned automatically to "…" – please check** appear
 
 Why it was assigned ("Sender … clearly recognised (customer number 100-4711), only matching folder …") is shown in the box **Recognised** and in the [history](zusammenarbeit.md#historie) of the post and the folder. Post whose recipient may not read the target folder and post to folder types in archive mode are never assigned automatically.
 
+### Assigning several posts at once { #mehrere-zuordnen }
+
+When several letters of the same kind belong together, such as seven old bank statements for one account, you don't have to take each one over separately. Tick them in **New post** and choose **Assign …** in the bar above the list:
+
+1. Choose the **folder type**, e.g. *Bank statement*. Ablago offers the types in which you may create folders from post.
+2. Where the type refers to other folders, choose the **folder they all belong to**, e.g. the account. You can leave it empty: then Ablago reads it from each document.
+3. **Assign:** For each post, Ablago creates a new folder, fills the other fields from its documents as in [Taking values from the document](#werte-ubernehmen) (date, numbers, amounts, otherwise the post's subject and date) and dissolves the post into it.
+
+Ablago goes through the posts one after the other, with the same checks as by hand. Whatever did not work is listed below the list with a reason and stays in *New post*, for example while text recognition is still reading the documents or a required field is missing. At most 100 posts at once.
+
 ### One letter for several folders {#kopie-in-der-post-behalten}
 
 Ablago files every document only once. If a letter belongs to **several** folders, e.g. to the invoice and the contract, put it into one and link to the other from there – the invoice has its field *Contract* for that. If a post holds separate matters (two letters in one scan), split them first with [Splitting a post from a document](#post-ab-hier-teilen) or **Split off from here**. Keeping a copy in the post is not possible on this page; only via the [interface](https://help.ablago.app/admin/aktuell/en/api/) can you assign without turning the post into the folder.
@@ -260,7 +273,9 @@ If you scanned several letters at once, they arrive as **one post** with a long 
 4. **Apply** and confirm the question.
 
 ??? info "Separator sheet, new posts and merging"
-    With the package **Trennblatt** this happens by itself: a separator sheet between the letters starts a new post. This does not apply to the [email inbox](#per-e-mail-ins-dms) – an email stays one post, even if an attached PDF contains separator sheets. With a second barcode for **enclosures** (once the package knows it), "invoice, report, work done, parts order" becomes one main document with **enclosure 1, 2, 3** in the same new post – see [Enclosures](dokumente.md#anlagen).
+    With the package **Trennblatt** this happens by itself: a separator sheet between the letters starts a new post. This does not apply to the [email inbox](#per-e-mail-ins-dms) – an email stays one post, even if an attached PDF contains separator sheets. From Trennblatt 1.3.0 there is a second sheet for **enclosures** (barcode `ABLAGO-ANLAGE`, print template `anlagen-trennblatt.pdf` in the package; the normal separator sheet now defaults to `ABLAGO-TRENNEN`, you set both in the package settings). An enclosure separator sheet starts an enclosure to the document before it, several in a row give **enclosure 1, 2, 3** – see [Enclosures](dokumente.md#anlagen).
+
+    Example garage: summary · enclosure sheet · MOT report · enclosure sheet · work done · enclosure sheet · parts order – this becomes one post with the summary as the main document and enclosures 1 to 3. A normal separator sheet ends the enclosures and starts the next post. If an enclosure sheet comes first, it counts as a normal separator sheet, and the post gets a note about it.
 
     For each part, a **new post** with status *New* is created: subject "Batch scan (part 1)", "Batch scan (part 2)" …, date, “From” and “To” as in the original post. You can then [assign](#zuordnen) each one as usual. The original post keeps the whole PDF, is *Done* and links to the new ones under "Assigned to" – nothing is lost. At the top there is a notice with links to the new posts.
 

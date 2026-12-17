@@ -102,7 +102,7 @@ Setzt du unter **Suchen in ▾** den Haken **Text der Dokumente**, sucht Ablago 
 
 ### Tippfehler und andere Wörter
 
-Findet die Suche **nichts**, sucht sie mit ähnlich geschriebenen Wörtern aus deiner Ablage weiter – „Waschmaschiene“ findet dann die Waschmaschine. Über den Treffern steht das als Hinweis, dazu **Meintest du „waschmaschine“?** – ein Klick sucht genau dieses Wort. Gibt es genaue Treffer, siehst du nur diese. Hat die Verwaltung es eingestellt, schlägt die Suche **Meintest du …?** auch bei Treffern vor, wenn eine ähnliche Schreibweise mehr findet – mit der Zahl, z. B. „Meintest du „waschmaschine“? Das findet 12 Mappen.“; die Treffer bleiben die genauen.
+Findet die Suche **nichts**, sucht sie mit ähnlich geschriebenen Wörtern aus deiner Ablage weiter – „Waschmaschiene“ findet dann die Waschmaschine, und „Versicherungen“ findet die Mappe „Versicherung Hausrat“, auch wenn du nur in den Titeln suchst. Über den Treffern steht das als Hinweis, dazu **Meintest du „waschmaschine“?** – ein Klick sucht genau dieses Wort. Gibt es genaue Treffer, siehst du nur diese. Hat die Verwaltung es eingestellt, schlägt die Suche **Meintest du …?** auch bei Treffern vor, wenn eine ähnliche Schreibweise mehr findet – mit der Zahl, z. B. „Meintest du „waschmaschine“? Das findet 12 Mappen.“; die Treffer bleiben die genauen.
 
 ??? info "Mehr dazu"
     Auch **gleich klingende Namen** findet sie so: Wer nach „Meier“ sucht, findet auch „Mayer“, „Maier“ und „Meyer“ – praktisch, wenn du einen Namen nur vom Hören kennst. Diese Treffer kommen nach den ähnlich geschriebenen.

@@ -135,9 +135,11 @@ If a letter in *New post* clearly fits a folder type from a package that isn't i
 
 Only those who manage the packages may install; **Install now and process** leads through the same flow as in the Workbench and recognises the letter again afterwards. Family members **ask** for it: the request is shown on the [overview](uebersicht.md) with the way to the package until it is installed. To switch it off: **Ablago suggests missing packages** on this page. With *What Ablago may do: nothing on its own* the suggestion is off entirely.
 
-## Expert mode: threshold for the folder type { #schwelle }
+## Expert mode: thresholds for the folder type and the AI service { #schwelle }
 
 At the very bottom of the page, **Expert mode** opens the **Threshold for the suggestion**: from this certainty on, Ablago preselects a folder type under *Where does this belong?* (default 30 %, allowed 5 to 95 %). Below it, Ablago only lists the best types to choose from. **Back to the default** restores 30 %. How sure Ablago was for a document is shown there under **How sure is Ablago?** ([Post](https://help.ablago.app/benutzer/aktuell/en/post/)). Usually a better sentence under *How to recognise it* on the folder type helps more than another threshold.
+
+Below it is **Ask AI below (per cent)** (#1933): if an AI service on the network is the default and [Ask AI](pakete.md#erkennung-durch-ein-paket) is set to *only for uncertain letters*, Ablago only asks it for new post when the best folder type it recognises itself is below this certainty. Default 75 % – from there a type counts as "sure". Higher means asking more often and higher costs, lower means less often.
 
 ## Learned { #gelerntes }
 

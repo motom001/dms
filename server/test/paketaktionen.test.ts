@@ -348,6 +348,8 @@ for (const pg of [false, ...(url ? [true] : [])]) {
       assert.equal(v.aktionen?.find((a) => a.schluessel === 'gekuendigt')?.neu, false);
       assert.deepEqual(z?.typen, ['Vertrag']);
       assert.equal(v.laeufer?.bestaetigen, true);
+      // Update (#1817): die Rechte von vorher, damit die Oberfläche nur nach neuen heiklen Punkten fragt.
+      assert.ok(v.laeufer?.vorher?.some((r) => r.hilfe === 'pakete.recht.netz'));
     });
 
     it('Angebot: Schnittmenge der Rechte, Bedingung sperrt mit Grund, ausgeschaltet fehlt', async () => {

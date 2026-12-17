@@ -4,8 +4,12 @@ import { Hilfe } from '../Hilfe';
 import { t } from '../sprache';
 
 /** Eingabe der Höchstmenge als Text (leer erlaubt, solange man tippt). */
-export type FragenEingabe = { ausschnitte: string; zeichen: string };
-export const fragenEingabe = (g: FragenGrenzen): FragenEingabe => ({ ausschnitte: String(g.ausschnitte), zeichen: String(g.zeichen) });
+export type FragenEingabe = { ausschnitte: string; zeichen: string; dokument: string };
+export const fragenEingabe = (g: FragenGrenzen): FragenEingabe => ({
+  ausschnitte: String(g.ausschnitte),
+  zeichen: String(g.zeichen),
+  dokument: String(g.dokument),
+});
 
 /**
  * Werkbank → Pakete → Paket mit dms:antworten → Einstellungen (#444, #996 Feldart `fragen_grenzen`): Höchstmenge je
@@ -45,6 +49,8 @@ export function FragenGrenzenFeld({
       <div className="frag-grenzen">
         {feld('ausschnitte', t('fragen.werkbank.ausschnitte'))}
         {feld('zeichen', t('fragen.werkbank.zeichen'))}
+        {/* #1553: Fragt man nach einem einzelnen Dokument, dürfen mehr Stellen daraus mit. */}
+        {feld('dokument', t('fragen.werkbank.dokument'))}
       </div>
     </>
   );

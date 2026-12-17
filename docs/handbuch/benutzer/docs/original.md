@@ -22,6 +22,7 @@ Du hast ein Papier eingescannt und in Ablago abgelegt. Darf das Original jetzt w
 ## Original behalten
 
 - Urkunden (Geburt, Heirat, Scheidung) und Ausweise
+- Zeugnisse aus Schule, Ausbildung, Studium und Beruf
 - Notarielle Verträge und Unterlagen zu Haus, Wohnung, Grundstück
 - Vollmachten, Patientenverfügung, Betreuungsverfügung
 - Testament, am besten in amtlicher Verwahrung beim Nachlassgericht
@@ -98,4 +99,4 @@ Ist das Paket **Basis** installiert (oder hat deine Ablage den Ablageort aus ein
 - [§ 14b Umsatzsteuergesetz](https://www.gesetze-im-internet.de/ustg_1980/__14b.html): Aufbewahrung von Rechnungen
 - [§ 420 Zivilprozessordnung](https://www.gesetze-im-internet.de/zpo/__420.html): Vorlegung von Urkunden
 
-*Stand: Oktober 2026.*
+*Stand: Dezember 2026.*

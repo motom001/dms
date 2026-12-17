@@ -135,9 +135,11 @@ Passt ein Brief in *Neue Post* sicher zu einem Mappentyp aus einem Paket, das ni
 
 Installieren dürfen nur, wer die Pakete verwaltet; **Gleich installieren und verarbeiten** führt durch denselben Ablauf wie in der Werkbank und erkennt den Brief danach neu. Familienmitglieder **bitten** darum: Die Bitte steht auf der [Übersicht](uebersicht.md) mit dem Weg zum Paket, bis es installiert ist. Abschalten: **Ablago schlägt fehlende Pakete vor** auf dieser Seite. Bei *Was Ablago darf: nichts von sich aus* ist der Vorschlag ganz aus.
 
-## Expertenmodus: Schwelle für den Mappentyp { #schwelle }
+## Expertenmodus: Schwellen für den Mappentyp und den KI-Dienst { #schwelle }
 
 Ganz unten auf der Seite klappt **Expertenmodus** die **Schwelle für den Vorschlag** auf: Ab dieser Sicherheit wählt Ablago unter *Wohin gehört das?* einen Mappentyp vor (Vorgabe 30 %, erlaubt 5 bis 95 %). Darunter zeigt Ablago die besten Typen nur zur Auswahl. **Zurück zur Vorgabe** stellt 30 % wieder her. Wie sicher Ablago bei einem Dokument war, sieht man dort unter **Wie sicher ist Ablago?** ([Post](https://help.ablago.app/benutzer/aktuell/post/)). Meist hilft ein besserer Satz unter *Woran man ihn erkennt* am Mappentyp mehr als eine andere Schwelle.
+
+Darunter steht **KI fragen unter (Prozent)** (#1933): Ist ein KI-Dienst im Netz als Standard gewählt und steht dort [KI fragen](pakete.md#erkennung-durch-ein-paket) auf *nur bei unsicheren Briefen*, fragt Ablago ihn bei neuer Post nur, wenn der beste Mappentyp, den es selbst erkennt, unter dieser Sicherheit liegt. Vorgabe 75 % – ab da heißt ein Typ „sicher“. Höher heißt öfter fragen und mehr Kosten, niedriger heißt seltener.
 
 ## Gelerntes { #gelerntes }
 

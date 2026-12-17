@@ -1,8 +1,7 @@
-# Mitmach-Seite „Wer nutzt Ablago?“ (#446): freiwillig erzählen, wie du Ablago einsetzt.
-# Ablago selbst meldet nichts (keine Telemetrie, #389) – Rückmeldung gibt es nur auf diesem Weg.
-name: Ich nutze Ablago · I use Ablago
-description: Erzähl freiwillig, seit wann und wofür du Ablago einsetzt – alle Felder sind freiwillig. · Tell us voluntarily since when and what for you use Ablago – all fields are optional.
-title: "Ich nutze Ablago"
+# Kategorie „Show and Tell“: „Ich nutze Ablago“ (#446, früher das Sammel-Issue #466).
+# Freiwillig erzählen, wie du Ablago einsetzt. Ablago selbst meldet nichts (keine Telemetrie, #389).
+# Enthält auch die Fragen der beiden Umfragen „Wie hast du Ablago installiert?“ und „Wie schnell bist du klargekommen?“.
+title: "Ich nutze Ablago · I use Ablago"
 labels: ["nutzt-das-dms"]
 body:
   - type: markdown
@@ -28,6 +27,19 @@ body:
       description: Ungefähr reicht, z. B. „seit Frühjahr 2026“ oder „seit Version 0.60“. · Roughly is enough, e.g. "since spring 2026" or "since version 0.60".
     validations:
       required: false
+  - type: input
+    id: version-start
+    attributes:
+      label: Mit welcher Version hast du angefangen? · Which version did you start with?
+      description: Steht unter „Über Ablago“ bzw. in deiner ersten Installation, z. B. „0.354.0“. Ungefähr reicht. · Shown under "About Ablago", e.g. "0.354.0". Roughly is enough.
+    validations:
+      required: false
+  - type: input
+    id: version-jetzt
+    attributes:
+      label: Welche Version nutzt du jetzt? · Which version do you use now?
+    validations:
+      required: false
   - type: dropdown
     id: plattform
     attributes:
@@ -45,6 +57,37 @@ body:
         - Ein Container (dms-komplett) · single container
         - Bei einem Anbieter (vServer, Docker-Plattform, fertige App) · at a provider
         - Etwas anderes · Something else
+    validations:
+      required: false
+  - type: dropdown
+    id: installiert
+    attributes:
+      label: Wie hast du Ablago installiert? · How did you install Ablago?
+      options:
+        - Docker / Docker Compose
+        - NAS-App-Store (Unraid, TrueNAS, ZimaOS, Umbrel)
+        - Proxmox / VM
+        - Linux-Paket (.deb / apt) · Linux package
+        - Windows-Programm · Windows program
+        - Etwas anderes · Something else
+    validations:
+      required: false
+  - type: dropdown
+    id: klargekommen
+    attributes:
+      label: Wie schnell bist du klargekommen, vom Installieren bis zum ersten abgelegten Brief? · How quickly did you get going, from installing to filing your first letter?
+      options:
+        - Unter 10 Minuten, lief einfach · Under 10 minutes, just worked
+        - Unter einer Stunde, mit kleinen Hürden · Under an hour, some bumps
+        - Länger, ich musste viel suchen · Longer, had to search a lot
+        - Hängen geblieben · Got stuck
+    validations:
+      required: false
+  - type: textarea
+    id: gehakt
+    attributes:
+      label: Wo hat es gehakt? · Where did you get stuck?
+      description: Jeder Hinweis hilft, die Einrichtung einfacher zu machen. · Every hint helps to make the setup easier.
     validations:
       required: false
   - type: dropdown
@@ -80,6 +123,6 @@ body:
     id: fehlt
     attributes:
       label: Was fehlt dir? · What are you missing?
-      description: Größere Wünsche gern zusätzlich als eigenes Issue mit der Vorlage „Wunsch“. · Larger requests are welcome as a separate issue with the template "Wunsch / Feature request".
+      description: Größere Wünsche gern zusätzlich unter Ideas oder als Issue mit der Vorlage „Wunsch“. · Larger requests are welcome under Ideas or as an issue with the template "Wunsch / Feature request".
     validations:
       required: false

@@ -1,5 +1,11 @@
 import { useEffect, useState } from 'react';
-import { istOffen, type AuskunftEintrag } from '../../../../shared/src/auskunft';
+import {
+  AUSKUNFT_VERLAENGERUNG_MONATE,
+  fristBis,
+  istOffen,
+  VERLAENGERUNG_GRUND_MAX,
+  type AuskunftEintrag,
+} from '../../../../shared/src/auskunft';
 import { LinkZeile, Zustellen } from '../Zustellen';
 import { datumText } from '../../../../shared/src/archiv';
 import { datenschutzApi } from '../../api/datenschutz';
@@ -9,7 +15,7 @@ import { Hilfe } from '../../Hilfe';
 import { Link } from '../../ort';
 import { t } from '../../sprache';
 import { titelOder } from '../../seiten';
-import { Bereich, type BereichListe, Etikett, etikettArt, Knopf, KnopfLink, useBereiche } from '../../bausteine';
+import { Bereich, type BereichListe, Etikett, etikettArt, Feld, Knopf, KnopfLink, useBereiche } from '../../bausteine';
 import { FristText } from './AuskuenfteListe';
 import { groesse, zeit, ZUSTAND_CHIP } from './hilfen';
 import type { DatenschutzZustand } from './zustand';
@@ -56,7 +62,7 @@ export function AuskunftDetail({ e, z }: { e: AuskunftEintrag; z: DatenschutzZus
         </p>
       </div>
       {bereiche.leiste(undefined, t('werkbank.auskunft.bereiche'))}
-      {angaben(e, d, bereiche)}
+      {angaben(e, d, bereiche, z)}
       {b && zustellenBereich({ b, z, bereiche, fehler, setFehler, zustellen, setZustellen })}
       {links.length > 0 && (
         <Bereich
@@ -78,7 +84,7 @@ export function AuskunftDetail({ e, z }: { e: AuskunftEintrag; z: DatenschutzZus
 }
 
 /** Angaben: Person, Zeit, Frist, Inhalt; bei einer Anfrage der Weg zum Erzeugen. */
-function angaben(e: AuskunftEintrag, d: Daten, bereiche: Bereiche) {
+function angaben(e: AuskunftEintrag, d: Daten, bereiche: Bereiche, z: DatenschutzZustand) {
   const b = e.bereit;
   return (
     <Bereich
@@ -104,20 +110,7 @@ function angaben(e: AuskunftEintrag, d: Daten, bereiche: Bereiche) {
         )}
         <dt>{e.art === 'anfrage' ? t('werkbank.auskunft.detail.angefragt') : t('werkbank.auskunft.detail.erstellt')}</dt>
         <dd>{zeit(e.zeit)}</dd>
-        {e.frist && (
-          <>
-            <dt>{t('werkbank.auskunft.detail.frist')}</dt>
-            <dd>
-              {datumText(e.frist)}
-              {istOffen(e.zustand) && (
-                <>
-                  {' '}
-                  (<FristText frist={e.frist} />)
-                </>
-              )}
-            </dd>
-          </>
-        )}
+        {e.frist && <FristZeile e={e} frist={e.frist} />}
         {e.mappen !== undefined && (
           <>
             <dt>{t('werkbank.auskunft.detail.inhalt')}</dt>
@@ -144,6 +137,7 @@ function angaben(e: AuskunftEintrag, d: Daten, bereiche: Bereiche) {
       )}
       {e.art === 'auftrag' && <p className="leise">{t('werkbank.auskunft.detail.auftrag')}</p>}
       {e.art === 'auskunft' && !b && <p className="leise klein">{t('werkbank.auskunft.detail.weg')}</p>}
+      <FristVerlaengerung e={e} z={z} />
       {e.fristAufgabe && e.mappeId && d.typen.length > 0 && (
         <p className="klein">
           <Link to={`/ablage/eingang/${e.fristAufgabe}`} className="verweis">
@@ -247,6 +241,33 @@ function verlauf(e: AuskunftEintrag, bereiche: Bereiche) {
 }
 
 /** Verweis auf die Mappe der Person – der Typ kommt aus den geladenen Daten, sonst nur der Titel. */
+/** Zeile „Antwortfrist“: Datum, „verlängert“ und, solange offen, die Restzeit. */
+function FristZeile({ e, frist }: { e: AuskunftEintrag; frist: string }) {
+  return (
+    <>
+      <dt>{t('werkbank.auskunft.detail.frist')}</dt>
+      <dd>
+        {datumText(frist)}
+        {e.verlaengert && <> · {t('werkbank.auskunft.detail.verlaengert')}</>}
+        {istOffen(e.zustand) && (
+          <>
+            {' '}
+            (<FristText frist={frist} />)
+          </>
+        )}
+      </dd>
+    </>
+  );
+}
+
+/** Verlängern (#669) oder, schon verlängert, die Erinnerung, der Person Bescheid zu geben. */
+function FristVerlaengerung({ e, z }: { e: AuskunftEintrag; z: DatenschutzZustand }) {
+  if (!e.fristAufgabe || !e.frist || !istOffen(e.zustand)) return null;
+  if (e.verlaengert)
+    return <p className="leise klein">{t('werkbank.auskunft.detail.verlaengern.fertig', { datum: datumText(e.frist) })}</p>;
+  return <Verlaengern aufgabe={e.fristAufgabe} frist={e.frist} nachher={z.laden} />;
+}
+
 function PersonVerweis({ id, titel }: { id: string; titel: string }) {
   const [typId, setTypId] = useState<string>();
   useEffect(() => {
@@ -261,5 +282,57 @@ function PersonVerweis({ id, titel }: { id: string; titel: string }) {
     </Link>
   ) : (
     <span>{titelOder(titel)}</span>
+  );
+}
+
+/**
+ * Antwortfrist verlängern (#669, Art. 12 Abs. 3 Satz 2 DSGVO): einmal um zwei Monate, mit Pflicht-Begründung. Erst auf
+ * Klick aufgeklappt; danach sagt die Seite, dass die Person Bescheid bekommen muss.
+ */
+function Verlaengern({ aufgabe, frist, nachher }: { aufgabe: string; frist: string; nachher(): Promise<void> | void }) {
+  const [offen, setOffen] = useState(false);
+  const [grund, setGrund] = useState('');
+  const [laeuft, setLaeuft] = useState(false);
+  const [fehler, setFehler] = useState<string>();
+  const bis = fristBis(frist, AUSKUNFT_VERLAENGERUNG_MONATE);
+  if (!offen)
+    return (
+      <p className="knoepfe">
+        <Knopf groesse="klein" onClick={() => setOffen(true)}>
+          {t('werkbank.auskunft.detail.verlaengern')}
+        </Knopf>
+      </p>
+    );
+  return (
+    <section className="stapel" aria-label={t('werkbank.auskunft.detail.verlaengern.titel')}>
+      <h3>{t('werkbank.auskunft.detail.verlaengern.titel')}</h3>
+      <p className="leise">{t('werkbank.auskunft.detail.verlaengern.text')}</p>
+      <Feld
+        beschriftung={t('werkbank.auskunft.detail.verlaengern.grund')}
+        hinweis={t('werkbank.auskunft.detail.verlaengern.grund-hinweis')}
+        fehler={fehler}>
+        <textarea value={grund} maxLength={VERLAENGERUNG_GRUND_MAX} rows={3} onChange={(x) => setGrund(x.target.value)} />
+      </Feld>
+      <div className="knoepfe">
+        <Knopf
+          art="haupt"
+          gesperrt={!grund.trim()}
+          laeuft={laeuft}
+          onClick={() => {
+            setLaeuft(true);
+            setFehler(undefined);
+            void datenschutzApi
+              .auskunftVerlaengern(aufgabe, grund)
+              .then(async () => {
+                await nachher();
+              })
+              .catch((x: unknown) => setFehler((x as Error).message))
+              .finally(() => setLaeuft(false));
+          }}>
+          {t('werkbank.auskunft.detail.verlaengern.los', { datum: datumText(bis) })}
+        </Knopf>
+        <Knopf onClick={() => setOffen(false)}>{t('werkbank.pakete.abbrechen')}</Knopf>
+      </div>
+    </section>
   );
 }

@@ -201,3 +201,101 @@ describe('Erkennung vorberechnen (#1567)', () => {
     assert.equal((await x.d.mappen.holeMappe(x.post.id)).mappe.werte.stand, 'Neu');
   });
 });
+
+describe('KI-Dienst nur bei unsicheren Briefen (#1933)', () => {
+  /**
+   * Wie mit einem KI-Dienst als Standard: „Wohin gehört das?“ und „Aus Dokument ausfüllen“ würden ihn fragen. Gemessen
+   * wird, wie die Vorberechnung die Erkennung aufruft; die Sicherheit des besten Typs gibt der Test vor.
+   */
+  async function mitKi(sicherheit: number, wann?: 'immer') {
+    const x = await aufbau();
+    if (wann) await x.d.erkennung.setzeStandard({ kiWann: wann });
+    const k = x.d.erkennung.klassifizierung;
+    const echt = k.klassifiziere.bind(k);
+    const klassAufrufe: Array<{ ohneNetz: boolean }> = [];
+    k.kiKlassifiziert = async () => true;
+    k.klassifiziere = async (e, z, o) => {
+      klassAufrufe.push({ ohneNetz: !!o?.ohneNetz });
+      const r = await echt(e, z, o);
+      // Ein zweiter möglicher Typ (Vertrag), damit sich „nur der beste Typ“ prüfen lässt.
+      const vertrag = (await x.d.kern.repo.listeTypen()).find((t) => t.name === 'Vertrag')!;
+      const typen = [
+        ...r.typen.map((t, i) => (i === 0 ? { ...t, sicherheit } : t)),
+        ...(r.typen.some((t) => t.typId === vertrag.id) ? [] : [{ typId: vertrag.id, name: 'Vertrag', sicherheit: 0.1, belege: [] }]),
+      ];
+      return {
+        ...r,
+        typen,
+        vorschlag: typen[0] ?? null,
+        wege: [...r.wege, { weg: 'ki', stand: o?.ohneNetz ? 'aus' : 'ok', paket: { id: 'ki_assistent', name: 'KI-Assistent' } }],
+      };
+    };
+    const felderAufrufe: Array<{ typ: string; ohneNetz: boolean }> = [];
+    const fuerTyp = x.d.erkennung.fuerTyp.bind(x.d.erkennung);
+    x.d.erkennung.kiFuerTyp = async () => 'KI-Assistent';
+    x.d.erkennung.fuerTyp = async (typId, e, z, o) => {
+      felderAufrufe.push({ typ: typId, ohneNetz: !!o?.ohneNetz });
+      return fuerTyp(typId, e, z, o);
+    };
+    assert.equal(await x.d.erkennung.vorberechnung.rechne(x.post.id), true);
+    return { ...x, klassAufrufe, felderAufrufe, v: (await x.vorberechnet())! };
+  }
+
+  it('sicherer Brief: kein Aufruf des KI-Diensts, mit Hinweis warum', async () => {
+    const x = await mitKi(0.9);
+    assert.deepEqual(x.klassAufrufe, [{ ohneNetz: true }]);
+    assert.ok(x.felderAufrufe.length >= 1);
+    assert.ok(
+      x.felderAufrufe.every((f) => f.ohneNetz),
+      'auch „Aus Dokument ausfüllen“ ohne KI',
+    );
+    assert.equal(x.v.ki, 'gespart');
+    assert.match(x.v.klass.wege.find((w) => w.weg === 'ki')?.hinweis ?? '', /nicht gefragt.*90 %.*75 %/);
+    assert.match(x.v.je[x.rechnung.id]?.vorschlaege?.hinweis ?? '', /KI-Assistent nicht gefragt/);
+    // Der beste Typ wird gelesen, wie er vorberechnet ist – auch beim Öffnen kein Aufruf.
+    assert.ok(await x.d.erkennung.vorberechnung.felder(x.rechnung.id, { dokumente: [x.dok.id] }, x.A));
+    const stand = await x.d.erkennung.vorberechnung.stand(x.post.id);
+    assert.equal(stand.stand, 'fertig');
+    assert.equal(stand.ki, 'gespart');
+  });
+
+  it('unsicherer Brief: zweite Stufe mit KI, ausgefüllt per KI nur der beste Typ', async () => {
+    const x = await mitKi(0.4);
+    assert.deepEqual(x.klassAufrufe, [{ ohneNetz: true }, { ohneNetz: false }]);
+    assert.equal(x.v.ki, 'gefragt');
+    const [erster, ...rest] = x.felderAufrufe;
+    assert.ok(rest.length >= 1, JSON.stringify(x.felderAufrufe));
+    assert.equal(erster.ohneNetz, false, 'bester Typ mit KI');
+    assert.ok(
+      rest.every((f) => f.ohneNetz),
+      'die übrigen ohne',
+    );
+    for (const f of rest) {
+      assert.equal(x.v.je[f.typ]?.live, true, 'beim Öffnen live rechnen');
+      assert.equal(await x.d.erkennung.vorberechnung.felder(f.typ, { dokumente: [x.dok.id] }, x.A), null);
+    }
+  });
+
+  it('„bei jedem Brief“: gleich mit KI, wie bisher', async () => {
+    const x = await mitKi(0.9, 'immer');
+    assert.deepEqual(x.klassAufrufe, [{ ohneNetz: false }]);
+    assert.equal(x.v.ki, 'gefragt');
+    assert.equal(x.felderAufrufe[0]?.ohneNetz, false);
+  });
+
+  it('Werkbank: KI fragen und KI-Schwelle einstellen, Unsinn abgelehnt', async () => {
+    const x = await aufbau();
+    let s = await x.d.erkennung.engineStand();
+    assert.equal(s.kiWann, 'unsicher');
+    assert.equal(s.kiSchwelle, 0.75);
+    s = await x.d.erkennung.setzeStandard({ kiWann: 'immer', kiSchwelle: 0.5 });
+    assert.equal(s.kiWann, 'immer');
+    assert.equal(s.kiSchwelle, 0.5);
+    assert.equal(s.standard.paket, null, 'die Wahl der Erkennung bleibt');
+    await assert.rejects(x.d.erkennung.setzeStandard({ kiWann: 'manchmal' }), /KI fragen/);
+    await assert.rejects(x.d.erkennung.setzeStandard({ kiSchwelle: 2 }), /zwischen 5 und 95 Prozent/);
+    s = await x.d.erkennung.setzeStandard({ kiWann: 'unsicher', kiSchwelle: null });
+    assert.equal(s.kiWann, 'unsicher');
+    assert.equal(s.kiSchwelle, 0.75);
+  });
+});

@@ -19,6 +19,8 @@
   "erkennung.hat-noch-keinen-volltext": "“{name}” has no full text yet. Wait until text recognition is finished, or choose a photo.",
   "erkennung.das-paket-fuer-die": "The recognition package “{engine}” isn’t running right now – the built-in recognition has taken over.",
   "erkennung.paket-unbekannt": "Ablago doesn’t know this package from the catalogue, or it is already installed.",
+  "erkennung.ki-wann-ungueltig": "“Ask AI” is either “only for uncertain letters” or “for every letter”.",
+  "erkennung.ki-gespart": "{name} not asked: Ablago was already sure of the folder type ({prozent} %, AI only below {schwelle} %).",
   "erkennung.fuer-ist-der-datenabfluss": "The data transfer for “{name}” isn’t confirmed – the built-in recognition has taken over.",
   "erkennung.hat-nichts-brauchbares-geliefert": "“{name}” delivered nothing usable – the built-in recognition has taken over.",
   "erkennung.hat-nicht-geantwortet-die": "“{name}” didn’t answer ({message}) – the built-in recognition has taken over.",
@@ -32,6 +34,7 @@
   "fragen.bitte-die-markierten-angaben": "Please check the marked details.",
   "fragen.bitte-eine-frage-eingeben": "Please enter a question.",
   "fragen.es-ist-kein-paket": "No package that answers questions is installed.",
+  "fragen.bereich-fehlt": "This folder, document or view doesn’t exist or you may not read it.",
   "fragen.deine-vorige-frage-laeuft": "Your previous question is still running. Please wait for the answer.",
   "fragen.gerade-werden-schon-mehrere": "Several questions are already being answered. Please try again in a moment.",
   "fragen.angaben-der-mappe": "Folder details",
@@ -70,6 +73,8 @@
   "erkennung.anschrift-niederlassung": "found: address “{fundstelle}” of the branch “{titel}”",
   "erkennung.standard": "marked as default (“{feld}”)",
   "erkennung.standard-person": "marked as default (“{feld}”) for {person}, recipient of the letter",
+  "erkennung.gehoert-zu-aussteller": "matching case with {titel}, the sender",
+  "erkennung.gehoert-zu-mehrere": "one of {anzahl} matching cases with {titel}, the sender – please check",
   "erkennung.aussteller-eigen": "Issuer: {titel}",
   "erkennung.ausgehend-hinweis": "The issuer is your own organisation or someone in your household – outgoing? Please check.",
   "erkennung.ausgehend-an": "Other party of an outgoing document",
@@ -83,5 +88,8 @@
   "erkennung.selbsttest-ohne-einstellungen": "The self-test needs the Library's settings – they cannot be reached right now.",
   "erkennung.postdiagnose-titel": "Why is this still in New post?",
   "erkennung.postdiagnose-phase": "Check post",
-  "erkennung.postdiagnose-einheit": "items"
+  "erkennung.postdiagnose-einheit": "items",
+  "erkennung.abgleich-gefunden": "{wert} from {titel} appears in the document",
+  "erkennung.abgleich-nicht-gefunden": "Nothing from {titel} found in the document – please check yourself",
+  "erkennung.abgleich-nicht-geprueft": "Not checked: no linked folder with values to compare"
 }
