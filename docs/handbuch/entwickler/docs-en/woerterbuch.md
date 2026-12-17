@@ -60,6 +60,7 @@ Ablago's code, interface and manuals use the same German words. This list gives,
 | Link | `Direktlink` | Link (address) |
 | Mappe | `Mappe` | Folder |
 | Mappentyp | `Mappentyp` | Folder type |
+| Meine Geräte | `geraete` | My devices |
 | Niederlassung | `basis:niederlassung` | Branch |
 | Notiz | `Notiz` | Note |
 | Nummernkreis | `Nummernkreis` | Number sequence |
@@ -73,6 +74,7 @@ Ablago's code, interface and manuals use the same German words. This list gives,
 | Person | `basis:person` | Person |
 | Plakette | `plaketten` | Badge |
 | Platzhalter | `Platzhalter (Baustein)`, `platzhalterFuer`, `{feld}` | Placeholder |
+| Post einliefern | `einliefern` | Deliver post |
 | Probelauf | `trocken` | Trial run |
 | Prozent | `prozent`, `shared/src/feldarten.ts` | Percentage |
 | Regel | `Regel` | Rule |
