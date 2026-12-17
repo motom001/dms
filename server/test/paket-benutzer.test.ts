@@ -138,7 +138,7 @@ describe('Einstellungen je Benutzer (#2163)', () => {
     assert.deepEqual(w.rollen, ['r-familie']);
     assert.equal(w.verbunden.length, 1);
     assert.equal(w.verbunden[0].name, 'Anna');
-    assert.ok(!JSON.stringify(w).includes('kalender.example.org'));
+    assert.doesNotMatch(JSON.stringify(w), /kalender\.example\.org/, 'keine Werte in der Werkbank');
 
     await pb.paketEntfernt('kalender');
     assert.equal(await einst.lies(benutzerSchluessel('kalender')), null);
