@@ -31,8 +31,8 @@ The first step asks in which language Ablago talks to you: **Deutsch** or **Engl
 
 If you set up Ablago **from your home network**, i.e. from a computer or phone at home, the assistant skips this step. The same holds in the **first 5 minutes after every start**, from outside too: whoever has just started Ablago usually sets it up right away. If you come later, simply restart the container. Only after that, when you open Ablago **from outside**, for example through a port forwarding or a reverse proxy, does it ask for a code like `K7PX-3MNA-Q9TR`. That way no stranger from the internet can take over setup. The code is in two places:
 
-- in the **container's log** – in the NAS's Docker interface, open the project's container `app` and look at the log (on UGREEN *Docker → Container → dms-app → Log*, on Synology *Container Manager → Container → Details → Log*) or `docker compose logs app` (with [dms-komplett](https://help.ablago.app/installieren/aktuell/en/komplett/): `docker compose logs dms`). You are looking for the line `Einrichtungscode für Ablago: XXXX-XXXX-XXXX`;
-- in the file **`EINRICHTUNGSCODE`** in the folder `geheim` (in the template `/volume1/docker/dms/geheim`).
+- in the **container's log** – in the NAS's Docker interface, open the project's container `app` and look at the log (on UGREEN *Docker → Container → dms-app → Log*, on Synology *Container Manager → Container → Details → Log*) or `docker compose logs app` (with [dms-komplett](https://help.ablago.app/installieren/aktuell/en/komplett/): `docker compose logs dms`), at a cloud provider in the container's log in the provider's interface. You are looking for the line `Einrichtungscode für Ablago: XXXX-XXXX-XXXX`;
+- in the file **`EINRICHTUNGSCODE`** in the folder `geheim` – in the container `/data/geheim`, on a NAS with the template `/volume1/docker/dms/geheim`, at a cloud provider in the volume for `/data`.
 
 Where exactly that is on your device is shown by the guide for your platform under [How do I get a DMS?](https://help.ablago.app/installieren/aktuell/en/) – for Synology, UGREEN, QNAP, Unraid, TrueNAS, umbrelOS, ZimaOS, CasaOS and others.
 

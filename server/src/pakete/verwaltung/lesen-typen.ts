@@ -9,7 +9,7 @@ import { type Beschriftungen, type TypTeile } from '../../../../shared/src/besch
 import { paketArchivFehler, type PaketArchiv } from '../../../../shared/src/archiv';
 import { SCHLUESSEL, TYP_KENNUNG } from '../../../../shared/src/kennungen';
 import { musterProblem, musterText } from '../../../../shared/src/muster';
-import { DATUM_GENAUIGKEITEN } from '../../../../shared/src/monatsdatum';
+import { DATUM_GENAUIGKEITEN, MONATSTAGE } from '../../../../shared/src/monatsdatum';
 import { t } from '../../sprache/sprache';
 import {
   fremdeEltern,
@@ -119,11 +119,22 @@ function pruefeFeld(l: LeseLauf, f: PaketFeld, felder: PaketFeld[], wo: string) 
   pruefeAusText(l, f, felder, wo);
 }
 
-/** Genauigkeit (#1722): nur am Datumsfeld, tag oder monat – Unbekanntes nicht still zum Tag machen. */
+/**
+ * Genauigkeit (#1722, #1715): nur am Datumsfeld, tag, monat oder jahr; monatstag nur mit monat oder jahr, erster oder
+ * letzter – Unbekanntes nicht still zum Tag machen.
+ */
 function genauigkeitFehler(f: PaketFeld, wo: string): string[] {
-  if (f.genauigkeit === undefined) return [];
-  if (f.typ === 'datum' && (DATUM_GENAUIGKEITEN as readonly unknown[]).includes(f.genauigkeit)) return [];
-  return [`${wo}: Feld „${f.key}“: genauigkeit gibt es nur bei Datumsfeldern (typ: datum), möglich: ${DATUM_GENAUIGKEITEN.join(', ')}.`];
+  const fehler: string[] = [];
+  if (f.genauigkeit !== undefined && !(f.typ === 'datum' && (DATUM_GENAUIGKEITEN as readonly unknown[]).includes(f.genauigkeit)))
+    fehler.push(
+      `${wo}: Feld „${f.key}“: genauigkeit gibt es nur bei Datumsfeldern (typ: datum), möglich: ${DATUM_GENAUIGKEITEN.join(', ')}.`,
+    );
+  const ohneTag = f.typ === 'datum' && (f.genauigkeit === 'monat' || f.genauigkeit === 'jahr');
+  if (f.monatstag !== undefined && !(ohneTag && (MONATSTAGE as readonly unknown[]).includes(f.monatstag)))
+    fehler.push(
+      `${wo}: Feld „${f.key}“: monatstag gibt es nur bei Datumsfeldern mit genauigkeit monat oder jahr, möglich: ${MONATSTAGE.join(', ')}.`,
+    );
+  return fehler;
 }
 
 /** Prüfmuster (#1315): wie beim Anlegen des Mappentyps, aber schon beim Lesen – ein unsicheres Muster kommt nicht herein. */

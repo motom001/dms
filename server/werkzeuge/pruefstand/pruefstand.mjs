@@ -19,7 +19,7 @@ import { dokRegister, fuelleAuf } from './fuellen.mjs';
 import { messeDokument, warteAufVektor } from './messen.mjs';
 import { liesSatz, entstehung, noetigePakete, typKennung } from './satz.mjs';
 import { markdown, vergleiche } from './bericht.mjs';
-import { KI_PAKET, erlaubeNetz, kiAusUmgebung, kiBeschreibung, kiVerbrauch, richteKiEin } from './ki.mjs';
+import { KI_PAKET, erlaubeNetz, kiAusUmgebung, kiBeschreibung, kiVerbrauch, pruefeDemoSatz, richteKiEin } from './ki.mjs';
 
 /** Argumente: --schalter, --name wert, sonst Dateien. */
 export function argumente(liste) {
@@ -58,6 +58,8 @@ export async function lauf(o) {
   // Zuerst die KI-Einstellungen prüfen: ein Tippfehler soll scheitern, bevor Ablago aufgebaut wird.
   const ki = o.ki ? kiAusUmgebung() : null;
   if (o.ki && !ki) throw new Error('--ki braucht mindestens KI_MODELL (und für Claude KI_SCHLUESSEL)');
+  // An einen KI-Dienst gehen nur die erfundenen Demo-Dokumente (#1698).
+  if (ki) pruefeDemoSatz(o.satz);
   const satz = liesSatz(o.satz);
   for (const f of satz.fehler) log(`Satz: ${f}`);
   const ungleich = o.auffuellen !== undefined;
