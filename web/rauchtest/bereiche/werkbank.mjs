@@ -386,7 +386,18 @@ rauchtest('Werkbank: Mappentypen als Datei exportieren und die Vorschau beim Ein
 
 // Bereiche je Stufe, aufsteigend (shared/src/werkbankansicht.ts, Feld `ab`); jede Stufe enthält die vorige.
 const STUFE_NEU = {
-  einsteiger: ['pakete', 'beispielablage', 'benutzer', 'verschluesselung', 'sicherung', 'papierkorb', 'betrieb', 'region', 'systemzustand'],
+  einsteiger: [
+    'pakete',
+    'beispielablage',
+    'benutzer',
+    'verschluesselung',
+    'sicherung',
+    'papierkorb',
+    'betrieb',
+    'grenzen',
+    'region',
+    'systemzustand',
+  ],
   haushalt: [
     'typen',
     'sichten',
@@ -400,7 +411,6 @@ const STUFE_NEU = {
     'webdav',
     'woerter',
     'vollexport',
-    'daten',
     'sprachen',
     'organisation',
     'aufgaben',
@@ -456,7 +466,7 @@ rauchtest('Werkbank: fünf Stufen – Einträge je Stufe; Reihenfolge per Ziehen
       const fehlt = bisher.filter((p) => !leiste.includes(p) && !BEDINGT.includes(p));
       assert.deepEqual([fremd, fehlt], [[], []], `Stufe ${stufe}: nicht in der Stufe ${fremd.join(', ')} | fehlt ${fehlt.join(', ')}`);
       assert.ok(leiste.length > vorher, `Stufe ${stufe} zeigt mehr als die vorige (${leiste.length} > ${vorher})`);
-      if (stufe === 'einsteiger') assert.equal(leiste.length, 10, 'Einsteiger: Übersicht und neun Bereiche');
+      if (stufe === 'einsteiger') assert.equal(leiste.length, 11, 'Einsteiger: Übersicht und zehn Bereiche');
       vorher = leiste.length;
     }
     // Reihenfolge (#1957): Gruppe „Ablage aufbauen“ vor „Benutzer und Sicherheit“, darin „Beispiel-Ablage“ vor „Pakete“ –

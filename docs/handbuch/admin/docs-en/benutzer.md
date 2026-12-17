@@ -40,6 +40,10 @@ Some tasks have no single recipient: tasks without a recipient, post without **T
 - Ablago writes to the people who manage the matching area (with "Full administration": everything) an email **at most once a day** (from 7 a.m.) when something new has come up. What sends its own email immediately anyway – backup failed or too old, storage space, emergency access – doesn't come again as new in it. Without set-up [Email sending](installation.md#e-mail-und-adresse) there is no e-mail.
 - Whoever manages the area sees, outside administration mode, the notice **"Something needs attention for administration."** at the top with the button **Administer Ablago**. The notice never says what it is and disappears as soon as nothing is open any more.
 
+## What users may do themselves {#benutzer-duerfen}
+
+Below the section [Tasks without a recipient](#aufgaben-ohne-empfanger) (again without choosing a user) is **What users may do themselves**. The switch **Users may export their own data** switches *Export my data* under **My account → Account** on or off for all users. It is off by default. What the own export contains and what users see while it is off is described under [Export my data](export.md#meine-daten-exportieren). The setting applies to everyone, also in a purely private household.
+
 ## Forgotten password {#passwort-vergessen}
 
 With email sending, users request the link themselves. Without email sending, you create it on the user with **Create password link** and pass it on. A password link is valid for one hour; the previous password applies until a new one is set. If Ablago shows you the password link instead of sending it, you confirm your sign-in first; the person sees a notice about it the next time they sign in, and the entry stays under **My account** → **Security**.

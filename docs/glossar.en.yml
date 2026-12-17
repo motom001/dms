@@ -539,6 +539,9 @@ begriffe:
   Systemzustand:
     begriff: System health
     beschreibung: How the server is doing right now – storage space with warning thresholds, shrinking large PDFs and the load of CPU, memory and network (Workbench → Maintenance and troubleshooting → system health). It means the state in operation, not the configuration.
+  Grenzen und Warnungen:
+    begriff: Limits and warnings
+    beschreibung: The page where you set when Ablago warns or holds back – thresholds for storage space, from when a database access counts as long, prices and budget of the AI (Workbench → Settings → Limits and warnings). System health shows the values in operation.
   Eingebautes Werkzeug:
     begriff: Built-in tool
     beschreibung: A program that the Ablago image includes and that Ablago calls itself – for reading PDFs (Poppler) and for editing PDFs (qpdf). The workbench only mentions it if one is missing, then with what follows and what helps (Text from PDF and text recognition, System health).

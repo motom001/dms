@@ -88,7 +88,8 @@ rauchtest(
       };
     });
     assert.ok(uebersicht.unten <= a.oben, `Letzter Inhalt der Übersicht endet über dem Assistenten (${uebersicht.unten} / ${a.oben})`);
-    await s.goto(BASIS + '/werkbank/systemzustand');
+    // Die Speicherleiste der Schwellen steht seit #1603 unter Grenzen und Warnungen, nicht mehr am Systemzustand.
+    await s.goto(BASIS + '/werkbank/grenzen');
     const leiste = s.locator('.spalte.mappe .speicherleiste');
     await leiste.waitFor();
     await ansEnde(s);
@@ -98,7 +99,7 @@ rauchtest(
       mappe: Math.round(document.querySelector('.spalte.mappe').getBoundingClientRect().bottom),
       leiste: document.querySelector('.spalte.mappe .speicherleiste').getBoundingClientRect().bottom,
     }));
-    assert.equal(sz.mappe, sz.hoehe, 'Systemzustand: Spalte reicht bis unten, kein leerer Streifen');
+    assert.equal(sz.mappe, sz.hoehe, 'Grenzen und Warnungen: Spalte reicht bis unten, kein leerer Streifen');
     assert.ok(sz.hoehe - sz.leiste < 40, `Speicherleiste am Ende dicht über dem Rand (${sz.hoehe - sz.leiste} px frei)`);
     const knoepfe = await leiste.locator('[data-knopf]').evaluateAll((l) => l.map((k) => k.getBoundingClientRect().toJSON()));
     for (const k of knoepfe) assert.ok(k.right <= a.links || k.bottom <= a.oben, 'Kein Knopf der Speicherleiste unter dem Assistenten');
