@@ -45,6 +45,21 @@ export function liesWeiter(text: string): Record<string, unknown> | null {
   }
 }
 
+/**
+ * Stand aus der Antwort auf einen Auftrag für einen Benutzer (#2166): `{"stand": {"ok", "text", "ruhen"}}`. `ruhen`
+ * heißt: keine weiteren Abgleiche, bis die Person ihre Einstellungen speichert (etwa Anmeldung abgelehnt).
+ */
+export function liesBenutzerStand(text: string): { ok: boolean; text: string; ruht?: boolean } | null {
+  if (!text.startsWith('{') || !text.includes('"stand"')) return null;
+  try {
+    const s = (JSON.parse(text) as { stand?: { ok?: unknown; text?: unknown; ruhen?: unknown } }).stand;
+    if (!s || typeof s !== 'object' || typeof s.text !== 'string') return null;
+    return { ok: s.ok !== false, text: s.text.slice(0, 500), ...(s.ruhen === true ? { ruht: true } : {}) };
+  } catch {
+    return null;
+  }
+}
+
 export const LETZTE = 20;
 /** Protokollzeilen eines Pakets im Verlauf (#1003): höchstens so viele je Stunde. */
 export const VERLAUF_ZEILEN = 60;
@@ -172,6 +187,8 @@ export interface LaeuferOptionen {
     verbundene(paket: string): Promise<string[]>;
     /** Aufräumen fertig (ok) oder aufgegeben: Zugangsdaten weg, sonst Hinweis an die Person. */
     aufgeraeumt(paket: string, benutzer: string, ok: boolean): Promise<void>;
+    /** Stand, den das Paket nach einem Auftrag für diesen Benutzer meldet (Mein Konto, Werkbank). */
+    gemeldet(paket: string, benutzer: string, stand: { ok: boolean; text: string; ruht?: boolean }): Promise<void>;
   };
 }
 
