@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ChangeEvent, type KeyboardEvent, type RefObject } from 'react';
 import { blaettere, istTag, kwDerZeile, monatVon, monatsraster, tagNachTaste } from '../../../../shared/src/kalender';
-import { leseMonat, monatText, monatsletzter } from '../../../../shared/src/monatsdatum';
+import { genauText, gespeichert, leseGenau, type GenauFeld, type Monatstag } from '../../../../shared/src/monatsdatum';
 import { gebietsschema } from '../../../../shared/src/sprache';
 import { Symbol } from '../../Symbol';
 import { t } from '../../sprache';
@@ -27,6 +27,8 @@ import s from './Datum.module.css';
  * - **Nur Monat** (`nurMonat`, #1722, Datumsfeld mit Genauigkeit „Monat“): Getippt werden Monat und Jahr („04/2028“),
  *   ein Tag im Kalender wählt seinen Monat. Der Wert ist der Monatsletzte (2028-04-30); was sich nicht lesen lässt, geht
  *   unverändert hinaus, damit die Prüfung es meldet.
+ * - **Nur Jahr** (`nurJahr`, #1715): Getippt wird das Jahr („2031“), ein Tag im Kalender wählt sein Jahr; Wert ist der
+ *   31.12. Mit `monatstag="erster"` ist der Wert bei beiden der Erste (2028-04-01, 2031-01-01).
  *
  * Wert wie beim Datumsfeld des Browsers: JJJJ-MM-TT oder leer. Anleitung im Entwicklerhandbuch, „Gestaltung und
  * Bausteine → Datum“.
@@ -44,6 +46,10 @@ export interface DatumEingabeProps extends Partial<FeldVerknuepfung> {
   offenZeigen?: boolean;
   /** Nur Monat und Jahr (#1722): Eingabe „MM/JJJJ“, Wert der Monatsletzte. */
   nurMonat?: boolean;
+  /** Nur das Jahr (#1715): Eingabe „JJJJ“, Wert der 31.12. */
+  nurJahr?: boolean;
+  /** Mit `nurMonat` oder `nurJahr` (#1715): der Erste statt des Letzten. */
+  monatstag?: Monatstag;
 }
 
 const klassen = (...k: Array<string | false | undefined | null>) => k.filter(Boolean).join(' ');
@@ -53,9 +59,23 @@ const heuteHier = () => new Intl.DateTimeFormat('sv-SE').format(new Date());
 /** Offen ohne Fokus (`zeigen`, nach einem Klick ins Feld) oder mit dem Fokus im Kalender (`fokus`). */
 type Offen = false | 'zeigen' | 'fokus';
 
-export function DatumEingabe({ wert, setze, id, min, max, disabled, className, offenZeigen, nurMonat, ...aria }: DatumEingabeProps) {
+export function DatumEingabe({
+  wert,
+  setze,
+  id,
+  min,
+  max,
+  disabled,
+  className,
+  offenZeigen,
+  nurMonat,
+  nurJahr,
+  monatstag,
+  ...aria
+}: DatumEingabeProps) {
   const [offen, setOffen] = useState<Offen>(offenZeigen ? 'zeigen' : false);
-  const monat = useMonatsText(wert, setze, !!nurMonat);
+  const genau = nurJahr || nurMonat ? { typ: 'datum', genauigkeit: nurJahr ? 'jahr' : 'monat', monatstag } : null;
+  const monat = useMonatsText(wert, setze, genau);
   const rahmen = useRef<HTMLSpanElement>(null);
   const eingabe = useRef<HTMLInputElement>(null);
   useAussenKlick(rahmen, !!offen && !offenZeigen, () => setOffen(false));
@@ -106,7 +126,7 @@ export function DatumEingabe({ wert, setze, id, min, max, disabled, className, o
           fokus={offen === 'fokus'}
           fest={offenZeigen}
           waehle={(iso) => {
-            setze(nurMonat ? (monatsletzter(iso) ?? iso) : iso);
+            setze(genau ? (gespeichert(genau, iso) ?? iso) : iso);
             zurueck();
           }}
           schliessen={zurueck}
@@ -117,25 +137,25 @@ export function DatumEingabe({ wert, setze, id, min, max, disabled, className, o
 }
 
 /**
- * Eingabe „nur Monat“ (#1722): ein Textfeld mit „MM/JJJJ“. Der getippte Text bleibt stehen, solange er denselben Wert
- * meint; kommt ein anderer Wert von außen (Kalender, Vorschlag aus dem Dokument), zeigt das Feld ihn als „04/2028“.
- * null = Tag-genau, dann bleibt es das Datumsfeld des Browsers.
+ * Eingabe „nur Monat“ (#1722) oder „nur Jahr“ (#1715): ein Textfeld mit „MM/JJJJ“ bzw. „JJJJ“. Der getippte Text bleibt
+ * stehen, solange er denselben Wert meint; kommt ein anderer Wert von außen (Kalender, Vorschlag aus dem Dokument),
+ * zeigt das Feld ihn als „04/2028“ bzw. „2031“. `genau` null = Tag-genau, dann bleibt es das Datumsfeld des Browsers.
  */
-function useMonatsText(wert: string, setze: (w: string) => void, an: boolean) {
-  const [text, setText] = useState(() => monatText(wert));
+function useMonatsText(wert: string, setze: (w: string) => void, genau: GenauFeld | null) {
+  const [text, setText] = useState(() => (genau ? genauText(genau, wert) : wert));
   useEffect(() => {
-    if (an && wert !== text && (leseMonat(text) ?? '') !== wert) setText(monatText(wert));
+    if (genau && wert !== text && (leseGenau(genau, text) ?? '') !== wert) setText(genauText(genau, wert));
   }, [wert]); // eslint-disable-line react-hooks/exhaustive-deps -- nur ein neuer Wert von außen zählt, nicht das Tippen
-  if (!an) return null;
+  if (!genau) return null;
   return {
     type: 'text',
     inputMode: 'numeric' as const,
     autoComplete: 'off',
-    placeholder: t('oberflaeche.datum.monat-platzhalter'),
+    placeholder: t(genau.genauigkeit === 'jahr' ? 'oberflaeche.datum.jahr-platzhalter' : 'oberflaeche.datum.monat-platzhalter'),
     value: text,
     onChange: (e: ChangeEvent<HTMLInputElement>) => {
       setText(e.target.value);
-      setze(e.target.value.trim() ? (leseMonat(e.target.value) ?? e.target.value) : '');
+      setze(e.target.value.trim() ? (leseGenau(genau, e.target.value) ?? e.target.value) : '');
     },
   };
 }

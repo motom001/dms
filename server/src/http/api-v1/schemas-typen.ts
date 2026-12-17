@@ -7,7 +7,7 @@ import { ERKENNUNGSARTEN } from '../../../../shared/src/erkennung';
 import { ERKENNUNGSWOERTER_MAX, ERKENNUNGSWORT_MAX, ERKENNUNGSWORT_MIN } from '../../grundlagen/grenzen';
 import { FELDFORMATE } from '../../../../shared/src/feldformate';
 import { VORLAGE_MAX } from '../../../../shared/src/zusammengesetzt';
-import { DATUM_GENAUIGKEITEN } from '../../../../shared/src/monatsdatum';
+import { DATUM_GENAUIGKEITEN, MONATSTAGE } from '../../../../shared/src/monatsdatum';
 import { ANZEIGE_BEDINGUNGEN_MAX } from '../../../../shared/src/anzeige';
 import { MERKMALE } from '../../../../shared/src/merkmale';
 import { AUSDATUM_FELDER_MAX } from '../../../../shared/src/ausdatum';
@@ -67,7 +67,13 @@ export const SCHEMAS_TYPEN: Record<string, Schema> = {
         type: 'string',
         enum: [...DATUM_GENAUIGKEITEN],
         description:
-          'Nur bei typ=datum (#1722, ab 0.336.0): monat – nur Monat und Jahr („nächste HU 04/2028“). Der Wert ist immer der Monatsletzte (JJJJ-MM-TT, z. B. 2028-04-30); beim Schreiben gilt auch JJJJ-MM oder ein Tag des Monats, gespeichert wird der Monatsletzte. Fehlt = tag (wie bisher).',
+          'Nur bei typ=datum (#1722, ab 0.336.0): monat – nur Monat und Jahr („nächste HU 04/2028“); jahr (#1715, ab 0.355.0) – nur das Jahr („geeicht bis 2031“). Der Wert ist immer ein Datum (JJJJ-MM-TT) – der Monats- bzw. Jahresletzte (2028-04-30, 2031-12-31), mit monatstag erster der Erste; beim Schreiben gilt auch JJJJ-MM, JJJJ (bei jahr) oder ein Tag darin. Fehlt = tag (wie bisher).',
+      },
+      monatstag: {
+        type: 'string',
+        enum: [...MONATSTAGE],
+        description:
+          'Nur bei typ=datum mit genauigkeit monat oder jahr (#1715, ab 0.355.0): welcher Tag gespeichert wird – letzter (Fälligkeit, „HU fällig“) oder erster (Abrechnungsmonat). Fehlt = letzter.',
       },
       standard: {
         oneOf: [{ type: 'string' }, { type: 'boolean' }],
@@ -189,7 +195,7 @@ export const SCHEMAS_TYPEN: Record<string, Schema> = {
           standard: {
             type: 'object',
             description:
-              'Nur bei Verweisen (#1903): Bleibt das Feld sonst leer, schlägt Ablago die Mappe des Zieltyps vor, an der das Ja/Nein-Feld feld gesetzt ist (z. B. „Standard für Überweisungen“ am Konto) – unsicher. Steht der Empfänger (Person des Haushalts im Anschriftfeld) an einer solchen Mappe, deren. wenn: nur, wenn das Feld wenn.feld dieses Typs den Wert wenn.wert hat oder bekommt.',
+              'Nur bei Verweisen (#1903): Bleibt das Feld sonst leer, schlägt Ablago die Mappe des Zieltyps vor, an der das Ja/Nein-Feld feld gesetzt ist (z. B. „Standard für Überweisungen“ am Konto) – unsicher. Gilt eine solche Mappe für den Empfänger (Person des Haushalts im Anschriftfeld; über ihre Verweise auf Personen), deren – bei mehreren die mit den wenigsten Personen –, sonst die des Haushalts. Je Personenkreis ein Standard: Setzen an einer Mappe nimmt es den anderen mit denselben Personen. wenn: nur, wenn das Feld wenn.feld dieses Typs den Wert wenn.wert hat oder bekommt.',
             properties: {
               feld: { type: 'string' },
               wenn: { type: 'object', properties: { feld: { type: 'string' }, wert: { type: 'string' } } },
