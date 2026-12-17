@@ -231,7 +231,17 @@ export class Klassifizierung {
       keinTyp: grundVon(keinTyp),
       ms: Date.now() - start,
     });
-    return { vorschlag, typen, wege, ohneText, bezuege, schwelle, gruende, ...mitKeinTyp(keinTyp), ...(await this.fehlendesPaket(text, typen, ohne.mappe)) };
+    return {
+      vorschlag,
+      typen,
+      wege,
+      ohneText,
+      bezuege,
+      schwelle,
+      gruende,
+      ...mitKeinTyp(keinTyp),
+      ...(await this.fehlendesPaket(text, typen, ohne.mappe)),
+    };
   }
 
   /** Fehlendes Paket (#1920): nur im Alltag, nicht im Selbsttest – passt ein nicht installierter Typ sicherer. */
