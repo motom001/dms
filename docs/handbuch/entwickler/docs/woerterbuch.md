@@ -53,6 +53,7 @@ Code, Oberfläche und Handbuch von Ablago benutzen dieselben deutschen Wörter. 
 | Herausgeber | `herausgeber`, `InstalliertesPaket.herausgeber` | Publisher |
 | Hinweis von Paketen | `PaketHinweis`, `dms:hinweise` | Note from a package |
 | Historie | `Historieneintrag` | History |
+| Hochlade-Link | `hochladeLinks`, `hochlade_links` | Upload link |
 | Ist Teil einer anderen Mappe | `Mappentyp.teilVon`, `gehoertZu`, `shared/src/teile.ts` | Is part of another folder |
 | Kann aus Post angelegt werden | `Mappentyp.ausPost` | Can be created from post |
 | Kennung | `key`, `schluessel` | Identifier |
