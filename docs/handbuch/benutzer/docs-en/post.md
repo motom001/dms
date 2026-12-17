@@ -142,6 +142,9 @@ If none of the suggestions fits, search for the folder type in the search box. O
 
 **Just mark as done:** Nothing is deleted. The post leaves *New post* and stays under *Post* with status *Done*. **Done** confirms this; the page then shows the next post. In the post itself (**Open as post**), **New again** resets it if there is something to do after all.
 
+!!! tip "And the paper?"
+    Once the letter is filed, you may wonder whether the original can go now. Keep certificates, references, a will and powers of attorney; bank statements, advertising and most invoices you usually no longer need on paper. The rules of thumb and the exceptions are under [Keep or destroy the original?](original.md).
+
 ### Taking values from the document { #werte-ubernehmen }
 
 The folder is already filled in: dates, amounts, numbers and links (e.g. the issuer) that Ablago found in the text, plus the post's date. Ablago only suggests the post's subject for the first field of the title, and only if free text belongs there (e.g. *Description* for a contract) – never for a number such as the invoice number. Each value is marked as a **Suggestion** at the field, with how certain it is and where it was found; **Take back** empties the field again. If a link follows from another one (such as the issuer from the contract), it comes along with "from Contract". If it follows from a date (such as the tax year from *To*), it says "from “To”: year 2012"; if that tax year doesn't exist yet, Ablago offers to create it. If the document shows a period ("01.07.2012 – 31.07.2012", also "vom 20.11.2026 bis einschl. 19.12.2026"), *From* gets the first and *To* the second date. If Ablago cannot read the period reliably (such as "bis ausschließlich", up to but excluding), *From* and *To* rather stay empty than wrong. If you enter *To* yourself – typed, picked in the calendar or dragged or marked from the document – Ablago suggests the matching tax year just the same.
@@ -258,7 +261,9 @@ If you scanned several letters at once, they arrive as **one post** with a long 
 4. **Apply** and confirm the question.
 
 ??? info "Separator sheet, new posts and merging"
-    With the package **Trennblatt** this happens by itself: a separator sheet between the letters starts a new post. This does not apply to the [email inbox](#per-e-mail-ins-dms) – an email stays one post, even if an attached PDF contains separator sheets. With a second barcode for **enclosures** (once the package knows it), "invoice, report, work done, parts order" becomes one main document with **enclosure 1, 2, 3** in the same new post – see [Enclosures](dokumente.md#anlagen).
+    With the package **Trennblatt** this happens by itself: a separator sheet between the letters starts a new post. This does not apply to the [email inbox](#per-e-mail-ins-dms) – an email stays one post, even if an attached PDF contains separator sheets. From Trennblatt 1.3.0 there is a second sheet for **enclosures** (barcode `ABLAGO-ANLAGE`, print template `anlagen-trennblatt.pdf` in the package; the normal separator sheet now defaults to `ABLAGO-TRENNEN`, you set both in the package settings). An enclosure separator sheet starts an enclosure to the document before it, several in a row give **enclosure 1, 2, 3** – see [Enclosures](dokumente.md#anlagen).
+
+    Example garage: summary · enclosure sheet · MOT report · enclosure sheet · work done · enclosure sheet · parts order – this becomes one post with the summary as the main document and enclosures 1 to 3. A normal separator sheet ends the enclosures and starts the next post. If an enclosure sheet comes first, it counts as a normal separator sheet, and the post gets a note about it.
 
     For each part, a **new post** with status *New* is created: subject "Batch scan (part 1)", "Batch scan (part 2)" …, date, “From” and “To” as in the original post. You can then [assign](#zuordnen) each one as usual. The original post keeps the whole PDF, is *Done* and links to the new ones under "Assigned to" – nothing is lost. At the top there is a notice with links to the new posts.
 

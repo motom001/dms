@@ -24,6 +24,8 @@ import { alleSichtRechte } from '../../../shared/src/sichtrechte';
 import type { Sicht } from '../../../shared/src/sichten';
 import { type GeltenderStempel, wunschAus } from '../../../shared/src/stempel';
 import type { AusgangDienst } from './ausgang.dienst';
+import { belegDateinamen, belegIds, belegKopf, belegOrdner, belegZeile } from './belege';
+import { mappenPdfZeichnen } from '../pdf';
 import { sichtVerboten, verboten } from './pruefstelle';
 
 const text = (v: unknown) => (v == null ? '' : String(v)).trim();
@@ -352,6 +354,105 @@ export class AusgangExport {
     );
     await d.historie();
     return b;
+  }
+
+  /**
+   * Belege als ZIP (#2005, Kern-Dialog `dms:belege-zip`): alle Mappen unter den Verknüpfungs-Registern der Mappe, die die
+   * Person mitnehmen darf (Recht E wie beim Export, Regel A #294; die übrigen ausgelassen und gezählt) – ihre Dokumente
+   * in der Archivfassung, wenn es eine gibt, mit Pflicht-Stempel, in Ordnern je Mappentyp; dazu `uebersicht.csv` und
+   * `uebersicht.pdf` mit Datum, Aussteller, Art und Betrag. Recht E an der Mappe selbst prüft die Route vorher.
+   */
+  async belegeZip(
+    ich: { id: string; rolle: string; name?: string },
+    z: Zugriff,
+    mappeId: string,
+    spur?: (ids: string[]) => Promise<unknown>,
+    weg: Abrufweg = 'oberflaeche',
+  ): Promise<ExportDatei & { belege: number }> {
+    const mappe = await this.repo.holeMappe(mappeId);
+    const typ = mappe ? z.typen.get(mappe.typId) : undefined;
+    if (!mappe || !typ) throw new Fachfehler(404, t('meldungen.dienst.diese-mappe-gibt-es'));
+    const lesbar = await this.teile.rechte.lesbare(z, belegIds(mappe.id, typ, await this.repo.rueckverweise(mappe.id), z.typen));
+    let ids = [...lesbar];
+    let ausgelassen = 0;
+    if (!z.admin) {
+      const erlaubt = await this.mitnehmbar(ich, z, ids);
+      ausgelassen = ids.length - erlaubt.size;
+      ids = ids.filter((id) => erlaubt.has(id));
+    }
+    if (!ids.length) throw new Fachfehler(422, t('meldungen.export.belege-keine'), ausgelassen ? { ausgelassen } : undefined);
+    // Verwaltungsmodus (#820): fremde Mappen im ZIP dauerhaft in ihrer Historie.
+    await spur?.(ids);
+    const l = await this.bereiteVor({}, z, ids, undefined, '');
+    const titel = mappe.titel?.trim() || t('meldungen.dienst.ohne-titel');
+    const datei = sichererName(titel, 60);
+    // Reihenfolge: nach Ordner (Mappentyp), darin nach Titel.
+    const ordner = new Map(l.mappen.map((m) => [m.id, belegOrdner(z.typen.get(m.typId))]));
+    l.mappen.sort(
+      (a, b) =>
+        ordner.get(a.id)!.localeCompare(ordner.get(b.id)!, 'de') || (a.titel ?? '').localeCompare(b.titel ?? '', 'de', { numeric: true }),
+    );
+    const d = await this.bereiteDokumenteVor(ich, { fassung: 'archiv' }, { ...l, titel, datei }, 'zip', weg);
+    const { inhalt, groesse } = await this.belegeAlsZip({ ...l, titel, datei }, d, ordner);
+    return {
+      name: `${datei}.zip`,
+      mime: 'application/zip',
+      inhalt,
+      groesse,
+      mappen: l.mappen.length,
+      belege: l.mappen.length,
+      ausgelassen,
+    };
+  }
+
+  /** Das ZIP der Belege: Übersicht als CSV und PDF, die Dokumente in Ordnern je Mappentyp. */
+  private async belegeAlsZip(l: ExportLauf, d: DokumentExport, ordner: Map<string, string>) {
+    const { dokJe, fw } = d;
+    const eintraege: ZipEintrag[] = [];
+    const zeilen: string[][] = [];
+    const vergeben = new Map<string, Set<string>>();
+    const ausDatei: Dokument[] = [];
+    for (const m of l.mappen) {
+      const docs = dokJe.get(m.id) ?? [];
+      const o = ordner.get(m.id)!;
+      if (!vergeben.has(o)) vergeben.set(o, new Set());
+      // Gestempelte Kopien entstehen vorab: das ZIP braucht die Größen im Voraus.
+      const aus = d.bearbeiten(m) ? await Promise.all(docs.map((x) => d.ausgabe(m, x, false))) : null;
+      const namen = belegDateinamen(
+        m.titel,
+        docs.map((x, j) => aus?.[j].name ?? x.name),
+        vergeben.get(o)!,
+      ).map((n) => `${o}/${n}`);
+      docs.forEach((x, j) => {
+        const a = aus?.[j];
+        if (!a && !fw.archiv(x)) ausDatei.push(x);
+        eintraege.push(
+          a
+            ? { name: namen[j], groesse: a.inhalt.length, inhalt: async () => a.inhalt }
+            : { name: namen[j], groesse: x.groesse, inhalt: () => fw.strom(x) },
+        );
+      });
+      zeilen.push(belegZeile(m, l.z.typen.get(m.typId)!, l.quelle.titel, namen));
+    }
+    const kopf = belegKopf();
+    const csv = (await arbeite('exportTabellen', { titel: l.titel, kopf, text: zeilen, zeitzone: zeitzone() })).csv!;
+    const pdf = await mappenPdfZeichnen({
+      titel: l.titel,
+      uebersicht: { zeile: t('meldungen.export.belege-zeile', { anzahl: zeilen.length, zeit: tagIn(new Date()) }), kopf, zeilen },
+      mappen: [],
+    });
+    eintraege.unshift(
+      ...[
+        { name: 'uebersicht.csv', daten: csv },
+        { name: 'uebersicht.pdf', daten: pdf },
+      ].map((x) => ({ name: x.name, groesse: x.daten.length, inhalt: async () => x.daten })),
+    );
+    // Fehlende Datei (#877): vorher melden – im ZIP wäre der Kopf schon unterwegs, die Antwort bräche nur ab.
+    await this.pruefeVorhanden(ausDatei);
+    const groesse = zipGroesse(eintraege);
+    if (groesse > ZIP_MAX) throw new Fachfehler(422, t('meldungen.dienst.der-export-waere-groesser'));
+    await d.historie();
+    return { inhalt: zipStrom(eintraege), groesse };
   }
 
   /** ZIP: Tabelle als Excel und CSV, je Mappe ein Ordner mit ihren Dokumenten. */

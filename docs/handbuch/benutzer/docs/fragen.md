@@ -1,5 +1,8 @@
 # Häufige Fragen
 
+??? question "Kann das Papier nach dem Scannen weg?"
+    Oft ja. **Aufheben** solltest du Urkunden, Zeugnisse, Testament, Vollmachten und alles, was selbst etwas beweist oder einen Wert hat. **Weg kann** meist, was du nur zum Nachlesen brauchst: Kontoauszüge, Werbung, die meisten Rechnungen. Für einige Belege gelten Fristen, etwa zwei Jahre für Handwerkerrechnungen am Haus. Die ganze Liste steht unter [Original behalten oder vernichten?](original.md). Das ist keine Rechts- oder Steuerberatung.
+
 ??? question "Ich sehe die Werkbank nicht."
     Die Werkbank gibt es nur für Personen, die Ablago verwalten dürfen – und auch für sie erst nach **Ablago verwalten** im Menü unter ihrem Namen. Sonst arbeitest du nur in der Ablage.
 

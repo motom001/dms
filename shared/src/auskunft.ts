@@ -41,6 +41,9 @@ export const AUSKUNFT_TAGE = 7;
 export const EXPORT_TAGE = AUSKUNFT_TAGE;
 /** Frist zur Beantwortung (Art. 12 Abs. 3 DSGVO): ein Monat ab Eingang. */
 export const AUSKUNFT_FRIST_MONATE = 1;
+/** Verlängerung (Art. 12 Abs. 3 Satz 2 DSGVO, #669): einmal um zwei Monate, nur mit Begründung. */
+export const AUSKUNFT_VERLAENGERUNG_MONATE = 2;
+export const VERLAENGERUNG_GRUND_MAX = 1000;
 /** Begründung, warum eine Notiz nicht herausgegeben wird (Pflicht). */
 export const GRUND_MIN = 5;
 export const GRUND_MAX = 500;
@@ -78,10 +81,10 @@ export const personenTypen = (d: Datenschutz) =>
     .filter(([, t]) => t.person)
     .map(([id]) => id);
 
-/** Ende der Antwortfrist: Eingang + 1 Monat (31.01. → 28./29.02.), JJJJ-MM-TT. */
-export function fristBis(eingang: string): string {
+/** Ende der Antwortfrist: Eingang + 1 Monat (31.01. → 28./29.02.), JJJJ-MM-TT; `monate` für die Verlängerung. */
+export function fristBis(eingang: string, monate = AUSKUNFT_FRIST_MONATE): string {
   const [j, m, t] = eingang.slice(0, 10).split('-').map(Number);
-  const ziel = new Date(Date.UTC(j, m - 1 + AUSKUNFT_FRIST_MONATE, 1));
+  const ziel = new Date(Date.UTC(j, m - 1 + monate, 1));
   const letzter = new Date(Date.UTC(ziel.getUTCFullYear(), ziel.getUTCMonth() + 1, 0)).getUTCDate();
   ziel.setUTCDate(Math.min(t, letzter));
   return ziel.toISOString().slice(0, 10);
@@ -418,6 +421,8 @@ export interface AuskunftEintrag {
   /** Antwortfrist (Datum JJJJ-MM-TT), solange offen und eine Frist-Aufgabe besteht. */
   frist: string | null;
   fristAufgabe: string | null;
+  /** Die Antwortfrist ist schon verlängert (#669) – ein zweites Mal geht nicht. */
+  verlaengert?: boolean;
   mappen?: number;
   dokumente?: number;
   verschluesselt?: boolean;
@@ -428,6 +433,9 @@ export interface AuskunftEintrag {
 
 /** Woran eine Frist-Aufgabe der Auskunft zu erkennen ist (#396 legt sie als manuelle Aufgabe an). */
 export const FRIST_SCHLUESSEL = 'auskunft.frist';
+/** Dieselbe Frist nach der Verlängerung (#669) – so geht sie kein zweites Mal. */
+export const FRIST_VERLAENGERT = 'auskunft.frist.verlaengert';
+export const istFristSchluessel = (k: string | null | undefined) => k === FRIST_SCHLUESSEL || k === FRIST_VERLAENGERT;
 export const FRIST_TEXT_ANFANG = t('gemeinsam.auskunft.auskunft-nach-art-15');
 
 export interface VerzeichnisQuelle {
@@ -435,7 +443,7 @@ export interface VerzeichnisQuelle {
   historie: Array<{ mappeId: string; zeit: string; benutzerId: string | null; daten: Record<string, unknown> }>;
   bereit: AuskunftStand[];
   /** Offene Frist-Aufgaben (Art manuell, siehe FRIST_SCHLUESSEL). */
-  fristen: Array<{ id: string; mappeId: string; mappeTitel?: string; datum: string | null; erstellt: string }>;
+  fristen: Array<{ id: string; mappeId: string; mappeTitel?: string; datum: string | null; erstellt: string; verlaengert?: boolean }>;
   titel: Map<string, string>;
   namen: Map<string, string>;
   laufend?: { id: string; titel: string; gestartet: string } | null;
@@ -522,6 +530,7 @@ export function auskunftVerzeichnis(q: VerzeichnisQuelle): AuskunftEintrag[] {
     if (ziel) {
       ziel.frist = f.datum;
       ziel.fristAufgabe = f.id;
+      if (f.verlaengert) ziel.verlaengert = true;
       continue;
     }
     liste.push({
@@ -533,6 +542,7 @@ export function auskunftVerzeichnis(q: VerzeichnisQuelle): AuskunftEintrag[] {
       zeit: f.erstellt,
       frist: f.datum,
       fristAufgabe: f.id,
+      ...(f.verlaengert ? { verlaengert: true } : {}),
       verlauf: [],
     });
   }
@@ -560,11 +570,20 @@ export function tageBisFrist(frist: string, heute: string): number {
 
 /**
  * Zustände, die das Ereignis „Zustand einer Auskunft geändert“ (`auskunft.zustand`) an die Mappe der Anfrage meldet:
- * angefragt (Frist angelegt), bereit (Auskunft erstellt), zugestellt (E-Mail, Abruf-Link, Herunterladen), abgerufen,
+ * angefragt (Frist angelegt), verlaengert (Antwortfrist um zwei Monate verlängert), bereit (Auskunft erstellt), zugestellt (E-Mail, Abruf-Link, Herunterladen), abgerufen,
  * geloescht (ZIP gelöscht), erledigt (Frist-Aufgabe erledigt), zurueckgezogen (Anfrage zurückgezogen, bevor eine Auskunft
  * entstand). Nur der Zustand – nie Inhalte der Auskunft.
  */
-const ANFRAGE_ZUSTAENDE = ['angefragt', 'bereit', 'zugestellt', 'abgerufen', 'geloescht', 'erledigt', 'zurueckgezogen'] as const;
+const ANFRAGE_ZUSTAENDE = [
+  'angefragt',
+  'verlaengert',
+  'bereit',
+  'zugestellt',
+  'abgerufen',
+  'geloescht',
+  'erledigt',
+  'zurueckgezogen',
+] as const;
 export type AnfrageZustand = (typeof ANFRAGE_ZUSTAENDE)[number];
 export const istAnfrageZustand = (z: unknown): z is AnfrageZustand => (ANFRAGE_ZUSTAENDE as readonly unknown[]).includes(z);
 

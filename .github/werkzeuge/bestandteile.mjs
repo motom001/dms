@@ -858,12 +858,30 @@ function abschnittAenderungen(aenderungen, vorherTag) {
     return [`Kein Vergleich: ${vorherTag ? `${vorherTag} hat keine Liste der Bestandteile als Anhang.` : 'kein voriges Release.'}`];
   const { lizenz, neu, entfernt, version } = aenderungen;
   if (!lizenz.length && !neu.length && !entfernt.length && !version.length) return ['Keine Änderungen an Bestandteilen.'];
+  // Je Art eine Unterliste, ein Bestandteil je Zeile: Als Fließtext mit Semikolons ließ sich eine lange Liste
+  // (etwa nach einem neuen Basis-Image) kaum noch lesen.
   const z = [];
-  if (lizenz.length)
-    z.push(`- **Geänderte Lizenz:** ${lizenz.map((e) => `${e.name} (${e.vorher || 'ohne'} → **${e.jetzt || 'ohne'}**)`).join('; ')}`);
-  if (neu.length) z.push(`- **Neu:** ${neu.map((e) => `${e.name} ${e.version} (${e.lizenz || 'ohne erkannte Lizenz'})`).join('; ')}`);
-  if (entfernt.length) z.push(`- **Entfernt:** ${entfernt.map((e) => `${e.name} ${e.version}`).join('; ')}`);
-  if (version.length) z.push(`- **Neue Version:** ${version.map((e) => `${e.name} ${e.vorher} → ${e.jetzt}`).join('; ')}`);
+  const gruppe = (titel, eintraege) => {
+    if (!eintraege.length) return;
+    z.push(`- **${titel}** (${eintraege.length}):`);
+    for (const e of eintraege) z.push(`  - ${e}`);
+  };
+  gruppe(
+    'Geänderte Lizenz',
+    lizenz.map((e) => `${e.name} (${e.vorher || 'ohne'} → **${e.jetzt || 'ohne'}**)`),
+  );
+  gruppe(
+    'Neu',
+    neu.map((e) => `${e.name} ${e.version} (${e.lizenz || 'ohne erkannte Lizenz'})`),
+  );
+  gruppe(
+    'Entfernt',
+    entfernt.map((e) => `${e.name} ${e.version}`),
+  );
+  gruppe(
+    'Neue Version',
+    version.map((e) => `${e.name} ${e.vorher} → ${e.jetzt}`),
+  );
   return z;
 }
 

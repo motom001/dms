@@ -24,6 +24,7 @@ import {
   type KatalogStufe,
   type KatalogStufen,
   type PaketCode,
+  codeAusDarf,
 } from '../../../../shared/src/pakete';
 import { erlaubt, type PaketeGrenze, type PaketStufe } from '../../../../shared/src/darf';
 import { istOffiziellerHerausgeber } from '../../../../shared/src/kennungen';
@@ -286,7 +287,8 @@ export abstract class PaketAblauf extends PaketInstallieren {
   /**
    * Pakete des offiziellen Katalogs nach „Was Ablago darf“ (#1566, #1591): für die Auswahl im Einrichtungsassistenten –
    * je Paket die Stufe, ob es unter `grenze` erlaubt ist (Grund in Worten) und seine Ziele im Internet. Die Stufe kommt
-   * wie beim Installieren aus dem Manifest: Pakete ohne Code sind Vorlagen; Pakete mit Code lädt Ablago dafür (je
+   * wie beim Installieren aus dem Manifest: Pakete ohne Code sind Vorlagen; für Pakete mit Code stehen die Angaben im
+   * signierten Katalog (`darf`, #2022) – nur wo sie fehlen (ältere oder fremde Kataloge), lädt Ablago das Archiv (je
    * Archiv einmal, nach Prüfsumme gemerkt). Lässt sich eines nicht laden, gilt es als nicht erlaubt.
    */
   async katalogStufen(grenze: PaketeGrenze): Promise<KatalogStufen> {
@@ -299,7 +301,7 @@ export abstract class PaketAblauf extends PaketInstallieren {
       const ohne = { id: kp.id, netz: [], adressen: [] };
       if (!v?.code) return { ...ohne, stufe: 'vorlagen', ...this.erlaubtUnter(grenze, kp.name, 'vorlagen') };
       try {
-        const c = await this.codeAngabe(kp.id, v, url);
+        const c = v.darf ? { code: codeAusDarf(v.darf), herausgeber: v.darf.herausgeber ?? null } : await this.codeAngabe(kp.id, v, url);
         const herausgeber = c.herausgeber ?? this.standardHerausgeber({ art: 'katalog', url }, pruefung);
         const geprueft =
           !!herausgeber && (istOffiziellerHerausgeber(herausgeber) ? offiziellBelegt(pruefung) : pruefung.art === 'anbieter');

@@ -65,6 +65,7 @@
   "platzhalter.zeitraum.bis": "ab sofort bis {bis}",
   "platzhalter.zeitraum.offen": "ab sofort, bis die Abwesenheit endet",
   "platzhalter.zustand.angefragt": "angefragt",
+  "platzhalter.zustand.verlaengert": "Frist verlängert",
   "platzhalter.zustand.bereit": "Auskunft erstellt",
   "platzhalter.zustand.zugestellt": "zugestellt",
   "platzhalter.zustand.abgerufen": "abgerufen",

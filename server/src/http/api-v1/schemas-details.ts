@@ -1,6 +1,7 @@
 /** OpenAPI-Schemas (#1278, vorher in `http/api-v1.ts`), Teil Mappe mit Einzelheiten. */
 import type { Schema } from './typen';
 import { uuid, ref, zeit, liste } from './schema-hilfen';
+import { KERN_DIALOGE } from '../../../../shared/src/paketaktionen';
 
 /** Vorlagen, Text setzen, Paket-Aktionen, Hinweise, Mappe mit Einzelheiten, Tabellen, Seiten, Aufgaben, Sammelaktionen, Erwähnungen und Notizen. */
 export const SCHEMAS_DETAILS: Record<string, Schema> = {
@@ -80,7 +81,7 @@ export const SCHEMAS_DETAILS: Record<string, Schema> = {
               type: 'array',
               items: { type: 'string', enum: ['lesen', 'dokument_hinzufuegen', 'aendern', 'mappen_anlegen', 'herausgeben'] },
             },
-            dialog: { type: 'string', enum: ['dms:vorlage'] },
+            dialog: { type: 'string', enum: [...KERN_DIALOGE] },
             gesperrt: { type: 'string', description: 'Grund, solange die Bedingung nicht zutrifft' },
           },
         },
@@ -131,7 +132,7 @@ export const SCHEMAS_DETAILS: Record<string, Schema> = {
           datei: { type: 'object', properties: { name: { type: 'string' }, groesse: { type: 'integer' } } },
         },
       },
-      kern: { type: 'string', enum: ['dms:vorlage'] },
+      kern: { type: 'string', enum: [...KERN_DIALOGE] },
     },
   },
   AktionsAntworten: { type: 'object', properties: { antworten: { type: 'object', additionalProperties: true } } },
