@@ -15,7 +15,9 @@
 #   nicht_verwenden  Wörter, die wir dafür nicht schreiben (optional)
 #   verwandt         Verwandte Begriffe (optional)
 #   andere_sagen     Wörter, unter denen Menschen das aus Beruf oder Alltag kennen und danach suchen, z. B. „Wiedervorlage“
-#                    für Erinnerung (optional). Erscheinen auf der Seite „Begriffe“ und sind so in der Suche zu finden.
+#                    für Erinnerung (optional). Erscheinen auf der Seite „Begriffe“ und sind so in der Suche zu finden;
+#                    Ablago selbst kennt sie über shared/src/andere-sagen.json (Assistent, Werkbank-Suche, #1917) –
+#                    nach einer Änderung python3 docs/handbuch/werkzeuge/glossar.py ausführen.
 #   code             Bezeichner im Code (optional)
 #   profile          Abweichendes Wort je Sprachprofil, z. B. organisation: … (optional, siehe usability-grundsaetze 2.8).
 #                    Sprachprofile sind geplant; die Seite „Begriffe“ kennzeichnet sie so.
@@ -1001,6 +1003,29 @@ begriffe:
     nicht_verwenden: [Prüfliste, Review-Queue, Protokoll (für diese Liste)]
     verwandt: [Was Ablago darf, Neue Post, Historie]
     code: nachsehen, NachsehenEintrag
+  - begriff: Startseite anpassen
+    bereich: ablage
+    beschreibung: Jede Person stellt ihre Startseite selbst zusammen – welche Kacheln dort stehen, in welcher Reihenfolge und Größe (klein, mittel, groß). Dazu kommen jede Ansicht als Zahl oder Liste und angeheftete Mappen. Gilt nur für die eigene Person; „Zurück zur Vorgabe“ stellt die Startseite ab Werk wieder her.
+    einsteiger: alltag
+    begegnet: alle
+    nicht_verwenden: [Dashboard, Widget]
+    verwandt: [Kachel, Ansicht, Anheften]
+    code: startseite_kacheln, StartKachel
+  - begriff: Kachel
+    bereich: ablage
+    beschreibung: Ein Feld auf der Startseite (und der Übersicht der Werkbank) mit einer Zahl oder einer kurzen Liste und einem Klick dahinter, z. B. „Zu erledigen“ oder eine Ansicht.
+    einsteiger: alltag
+    begegnet: alle
+    nicht_verwenden: [Widget, Karte (für die Kachel)]
+    verwandt: [Startseite anpassen]
+    code: Kachel
+  - begriff: Anheften
+    bereich: ablage
+    beschreibung: Eine Mappe als Kachel auf die eigene Startseite holen („An die Startseite heften“, im Menü „Mappe ▾“). Die Kachel zeigt die Mappe und die Mappen, die an ihr hängen – nur, solange man sie lesen darf. Ansichten heftet man links im Baum an.
+    einsteiger: alltag
+    begegnet: alle
+    nicht_verwenden: [Pinnen]
+    verwandt: [Startseite anpassen, Favoriten]
   - begriff: Werkbank anpassen
     bereich: werkbank
     beschreibung: Legt fest, welche Bereiche links in der Werkbank stehen – nach einer Stufe („Einsteiger“, „Haushalt“, „Selbständig“, „Betrieb“ oder „Alles“) und mit Abweichungen. Gruppen und Bereiche lassen sich per Ziehen sortieren. Die Einstellung gilt für alle, die verwalten; jede Person sieht nur ihre eigenen Bereiche. Ausblenden schaltet nichts ab. Neue Installationen starten mit der Stufe aus dem Einrichtungsassistenten; Installationen von vor dieser Einstellung zeigen alles.
