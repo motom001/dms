@@ -133,7 +133,12 @@ function systemfelderRoh(s: Systemtyp, rolleTypId: string, benutzerTypId = ''): 
       },
       { key: 'nachricht', label: l('nachricht'), typ: 'langtext', system: true },
     ];
-  if (s === 'rolle') return [{ key: 'name', label: l('name'), typ: 'text', pflicht: true, eindeutig: true, maxLen: 80, system: true }];
+  if (s === 'rolle')
+    return [
+      { key: 'name', label: l('name'), typ: 'text', pflicht: true, eindeutig: true, maxLen: 80, system: true },
+      // Recht an der Rolle (#1414): Felder für mehrere Mappen auf einmal ändern.
+      { key: 'mehrere_aendern', label: l('mehrere_aendern'), typ: 'janein', system: true, hilfe: h('mehrere_aendern') },
+    ];
   return [
     { key: 'name', label: l('name'), typ: 'text', pflicht: true, system: true },
     { key: 'email', label: l('email'), typ: 'text', pflicht: true, eindeutig: true, system: true },
