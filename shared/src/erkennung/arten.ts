@@ -13,7 +13,7 @@ import {
 } from '../model/basis';
 import { PAKET_ID_TEIL, SCHLUESSEL } from '../kennungen';
 import { liesCodeAngaben } from '../codes';
-import { KENNUNG_TEIL_MAX, liesKennungen } from './kennung';
+import { KENNUNG_TEIL_MAX, liesKennungen } from './kennung-angaben';
 /** Die Form der Angaben „Aus Dokument füllen“ steht im Fachmodell (#1278, Schritt 5); hier weiter erreichbar. */
 export { ERKENNUNGSARTEN, type AusDokument, type Erkennungsart, type FeldErkennung } from '../model/basis';
 

@@ -14,7 +14,7 @@ import { DMS_ZUSAMMENGESETZT_AB } from '../../../../shared/src/zusammengesetzt';
 import { DMS_VORGABEN_AB } from '../../../../shared/src/vorgaben';
 import { DMS_ORGANISATION_AB } from '../../../../shared/src/organisation';
 import { DMS_CODES_AB } from '../../../../shared/src/codes';
-import { DMS_KENNUNG_AB } from '../../../../shared/src/erkennung/kennung';
+import { DMS_KENNUNG_AB } from '../../../../shared/src/erkennung';
 
 /**
  * Ab dieser Version kennt Ablago die Feldarten Zeitraum und Prozent und negative Beträge (#1035). Beim Einreihen auf die

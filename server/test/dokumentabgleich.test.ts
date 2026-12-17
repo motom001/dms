@@ -9,7 +9,7 @@ import { Dienst } from '../src/dienst/dienst';
 import { speicherEinstellungen } from '../src/einstellungen/einstellungen';
 import { speicherRepo } from '../src/repo/speicher';
 import { genutzteFunktionen, mindestversion } from '../src/pakete/erstellung/index';
-import { DMS_KENNUNG_AB } from '../../shared/src/erkennung/kennung';
+import { DMS_KENNUNG_AB } from '../../shared/src/erkennung';
 
 async function aufbau() {
   const d = new Dienst(speicherRepo(), speicherDateien(), { einstellungen: speicherEinstellungen() });

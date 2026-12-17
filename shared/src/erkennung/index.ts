@@ -29,5 +29,6 @@ export * from './zeitraum';
 export * from './steuerangaben';
 export * from './auswahlliste';
 export * from './kennung';
+export * from './kennung-angaben';
 export { feldWoerter, liesKennungAmAnfang } from './beschriftet';
 export * from './standard';
