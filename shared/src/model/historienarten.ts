@@ -45,6 +45,8 @@ export const HISTORIENARTEN = {
   anlage: t('gemeinsam.model.anlage'),
   /** #1594: Dokument umbenannt (vorher, nachher). */
   dokument_umbenannt: t('gemeinsam.model.dokument-umbenannt'),
+  /** #1554: zwei Mappen zu einer zusammengeführt – an der bleibenden und an der, die in den Papierkorb ging. */
+  zusammengefuehrt: t('gemeinsam.model.zusammengefuehrt'),
 } as const;
 /** Was im Verwaltungsmodus mit einer fremden Mappe geschah (#820). */
 export type Modusspur = 'angesehen' | 'heruntergeladen' | 'geaendert' | 'exportiert' | 'versendet';
@@ -56,7 +58,17 @@ export type Historienart = keyof typeof HISTORIENARTEN;
  * steht immer da. Jede andere Art liegt in genau einer Gruppe.
  */
 export const HISTORIENGRUPPEN = {
-  anlegen: ['angelegt', 'papierkorb', 'wiederhergestellt', 'endgueltig', 'uebernommen', 'zugeordnet', 'post_geteilt', 'archivnummer'],
+  anlegen: [
+    'angelegt',
+    'papierkorb',
+    'wiederhergestellt',
+    'endgueltig',
+    'uebernommen',
+    'zugeordnet',
+    'post_geteilt',
+    'archivnummer',
+    'zusammengefuehrt',
+  ],
   felder: ['geaendert', 'passwort_angezeigt'],
   dokumente: [
     'dokument_hochgeladen',

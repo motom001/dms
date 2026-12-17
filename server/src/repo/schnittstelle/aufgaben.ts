@@ -118,8 +118,13 @@ export interface RepoAufgaben {
   /**
    * Post auflösen (#936): Historie, Notizen, Aufgaben (ohne „Post für dich“) und Erinnerungen der Mappe `von` gehören
    * danach der Mappe `nach`. Jeder Historieneintrag bekommt `ausPost: von` dazu, damit man sieht, woher er stammt.
+   * `ohneHistorie` (Zusammenführen, #1554): Die Historie bleibt an `von` – die Mappe kommt in den Papierkorb und behält sie.
    */
-  uebertrageAnMappe(von: string, nach: string): Promise<{ historie: number; notizen: number; aufgaben: number; ablaeufe: number }>;
+  uebertrageAnMappe(
+    von: string,
+    nach: string,
+    o?: { ohneHistorie?: boolean },
+  ): Promise<{ historie: number; notizen: number; aufgaben: number; ablaeufe: number }>;
   /** Aufgelöste Post (#936): Id → Zielmappe aus dem Eintrag „Aufgelöst in …“ in ihrer Historie. */
   aufgeloesteIn(ids: string[]): Promise<Map<string, { ziel: string; zielTyp: string }>>;
   /** Alle Einträge einer Art, neueste zuerst (#668: Verzeichnis der Auskünfte). */
