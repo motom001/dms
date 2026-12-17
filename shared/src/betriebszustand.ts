@@ -75,6 +75,7 @@ export interface UebersichtEingabe {
   lasttestAbbruch?: unknown;
   demodaten?: number | null;
   paketeEinstellungen?: Array<{ id: string }> | null;
+  paketBitten?: Array<{ paket: string }> | null;
   kiTypen?: { bisher?: unknown } | null;
   darf?: { pakete?: string; selbst?: string } | null;
   zuordnen?: { hinweis?: boolean; nie: unknown[]; bisherAn: unknown[] } | null;
@@ -227,6 +228,8 @@ function anbindung(u: UebersichtEingabe, h: Liste) {
 
 function paketeUndEinrichtung(u: UebersichtEingabe, h: Liste) {
   for (const p of u.paketeEinstellungen ?? []) m(h, `paket-einstellungen:${p.id}`, 'warn');
+  // Bitten um ein Paket (#1920): je Paket eine Meldung.
+  for (const paket of new Set((u.paketBitten ?? []).map((b) => b.paket))) m(h, `paket.bitte:${paket}`, 'info');
   if (u.kiTypen?.bisher && u.darf?.pakete === 'netz') m(h, 'ki.typen', 'info');
   const z = u.zuordnen;
   if (z?.hinweis && (z.nie.length || (z.bisherAn.length > 0 && u.darf?.selbst !== 'alles'))) m(h, 'post.zuordnen', 'info');

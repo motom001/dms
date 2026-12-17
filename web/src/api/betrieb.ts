@@ -345,6 +345,8 @@ export interface WerkbankUebersicht {
   /** #1312: fehlende eingebaute Werkzeuge (leer, wenn alles da ist oder noch nicht geprüft wurde). */
   werkzeugeFehlen?: WerkzeugArt[];
   aufgaben: { offen: number; ohneEmpfaenger: number };
+  /** #1920: Bitten um ein Paket, das zu einem Brief in „Neue Post“ passt (nur noch nicht installierte). */
+  paketBitten?: Array<{ paket: string; paketName: string; typName: string; post: string; von: { id: string; name: string }; am: string }>;
   /** #798: offene Fälle – Aufgaben bei Personen ohne Leserecht. */
   ohneLeserecht?: number;
   /** #877: Dokumentdateien, die beim Lesen fehlten und noch fehlen. */

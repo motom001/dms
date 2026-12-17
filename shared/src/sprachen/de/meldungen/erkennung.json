@@ -18,6 +18,7 @@
   "erkennung.dieses-dokument-gibt-es": "Dieses Dokument gibt es nicht.",
   "erkennung.hat-noch-keinen-volltext": "„{name}“ hat noch keinen Volltext. Warte, bis die Texterkennung fertig ist, oder wähle ein Foto.",
   "erkennung.das-paket-fuer-die": "Das Paket „{engine}“ für die Erkennung läuft gerade nicht – die eingebaute Erkennung hat übernommen.",
+  "erkennung.paket-unbekannt": "Dieses Paket kennt Ablago nicht aus dem Katalog, oder es ist schon installiert.",
   "erkennung.ki-wann-ungueltig": "„KI fragen“ ist entweder „nur bei unsicheren Briefen“ oder „bei jedem Brief“.",
   "erkennung.ki-gespart": "{name} nicht gefragt: Ablago war sich beim Mappentyp schon sicher ({prozent} %, KI erst unter {schwelle} %).",
   "erkennung.fuer-ist-der-datenabfluss": "Für „{name}“ ist der Datenabfluss nicht bestätigt – die eingebaute Erkennung hat übernommen.",

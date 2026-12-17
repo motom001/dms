@@ -128,7 +128,9 @@ export abstract class AutomatisierungAusfuehren extends AutomatisierungFuellen {
               ? t('automatisierung.wenn.zeitplan')
               : anlass.art === 'aufruf'
                 ? t('automatisierung.wenn.aufruf')
-                : t.frei(`ereignisse.name.${anlass.art.replace(/_/g, '-')}`),
+                : anlass.art === 'paket'
+                  ? t('automatisierung.wenn.paket', { karte: String(anlass.daten.karte ?? '') })
+                  : t.frei(`ereignisse.name.${anlass.art.replace(/_/g, '-')}`),
       },
       { teil: 'und', zustand: 'offen' },
       ...a.dann.map((k): Schritt => ({ teil: 'dann', karte: k.id, zustand: 'offen' })),

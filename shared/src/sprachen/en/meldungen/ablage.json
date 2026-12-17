@@ -82,6 +82,7 @@
   "demodaten.pruefsumme": "“{titel}” did not arrive complete (checksum does not match). Please try again.",
   "demodaten.typ-fehlt": "Folder type “{typ}” is missing; these folders were left out.",
   "demodaten.mappe-fehlt": "Folder “{schluessel}” could not be created: {grund}",
+  "aufruf.nur-pakete": "Only the package itself triggers its If cards, through its service account.",
   "zusammenfuehren.zwei-mappen": "Please choose two folders.",
   "zusammenfuehren.dieselbe": "A folder cannot be merged with itself.",
   "zusammenfuehren.kein-loeschrecht": "The second folder goes to the bin afterwards – you lack the right to delete it.",

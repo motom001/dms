@@ -129,6 +129,12 @@ If a job runs longer, Ablago cancels it:
 
 If a package reads the texts, the limits of the [package runner](pakete.md) apply in addition.
 
+## Missing packages { #fehlende-pakete }
+
+If a letter in *New post* clearly fits a folder type from a package that isn't installed, *Where does this belong?* says so – for everyone who sees the letter ([Post](https://help.ablago.app/benutzer/aktuell/en/post/#wohin-gehort-das)). "Clearly" means: the letter calls itself like the type (its name or one of the document kinds from *How to recognise it*) **and** many details from *How to recognise it* are in it, together at least 75 % – and that is surer than any installed folder type. For this, Ablago only compares with the folder types of the official catalogue it last fetched (when opening the packages or during setup); it never fetches the catalogue just for this, and nothing from the letter goes out.
+
+Only those who manage the packages may install; **Install now and process** leads through the same flow as in the Workbench and recognises the letter again afterwards. Family members **ask** for it: the request is shown on the [overview](uebersicht.md) with the way to the package until it is installed. To switch it off: **Ablago suggests missing packages** on this page. With *What Ablago may do: nothing on its own* the suggestion is off entirely.
+
 ## Expert mode: thresholds for the folder type and the AI service { #schwelle }
 
 At the very bottom of the page, **Expert mode** opens the **Threshold for the suggestion**: from this certainty on, Ablago preselects a folder type under *Where does this belong?* (default 30 %, allowed 5 to 95 %). Below it, Ablago only lists the best types to choose from. **Back to the default** restores 30 %. How sure Ablago was for a document is shown there under **How sure is Ablago?** ([Post](https://help.ablago.app/benutzer/aktuell/en/post/)). Usually a better sentence under *How to recognise it* on the folder type helps more than another threshold.

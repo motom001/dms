@@ -169,6 +169,7 @@ Zwei Hinweise schließt du stattdessen mit einem eigenen Knopf ab – sie kommen
 | ABLAGO_LASTTEST in einer echten Installation | gelb | `lasttest` |
 | [Demo-Daten](demodaten.md) sind geladen (bis du sie entfernst) | Hinweis | `demodaten` |
 | Paket braucht noch Einstellungen | gelb | `paket-einstellungen` |
+| Bitte um ein Paket – ein Familienmitglied hat in „Neue Post“ darum gebeten; **Paket ansehen** führt zum Installieren | Hinweis | `paket.bitte` |
 | Pakete angehalten – je mit Grund in Worten ([Anhalten](pakete.md#anhalten)) | gelb | `pakete.angehalten` |
 | Bei einem Paket häufen sich Fehler – je Paket, mit Art der Fehler in Worten ([Verlauf](pakete.md#fehler-gehaeuft)) | gelb | `paket-fehler` |
 | Pakete nicht vollständig – Lösungen am Paket ([Beschädigtes Paket](pakete.md#beschaedigt)) | gelb | `pakete.beschaedigt` |

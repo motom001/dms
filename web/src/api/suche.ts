@@ -22,6 +22,8 @@ export interface ErkennungStand {
   pakete: Array<{ id: string; name: string; netz: boolean; laeuft: boolean }>;
   /** Ab dieser Sicherheit schlägt „Wohin gehört das?“ einen Mappentyp vor (#1645). */
   schwelle?: number;
+  /** Fehlendes Paket anbieten (#1920); false = abgeschaltet. */
+  paketvorschlag?: boolean;
   /** Wann die Vorberechnung einen KI-Dienst fragt (#1933): nur bei unsicheren Briefen oder bei jedem. */
   kiWann?: KiWann;
   /** Unter dieser Sicherheit des lokalen Vorschlags fragt Ablago den KI-Dienst (#1933, Expertenmodus). */
@@ -192,6 +194,8 @@ export const sucheApi = {
     anfrage<ErkennungStand>('PUT', '/api/werkbank/erkennung', { paket, ...(abfluss ? { abfluss: true } : {}) }),
   /** Nur die Schwelle für den Mappentyp (#1645, Expertenmodus); null = Vorgabe. */
   erkennungSchwelle: (schwelle: number | null) => anfrage<ErkennungStand>('PUT', '/api/werkbank/erkennung', { schwelle }),
+  /** Fehlendes Paket anbieten (#1920): an oder aus. */
+  erkennungPaketvorschlag: (paketvorschlag: boolean) => anfrage<ErkennungStand>('PUT', '/api/werkbank/erkennung', { paketvorschlag }),
   /** KI-Schwelle (#1933, Expertenmodus); null = Vorgabe. */
   erkennungKiSchwelle: (kiSchwelle: number | null) => anfrage<ErkennungStand>('PUT', '/api/werkbank/erkennung', { kiSchwelle }),
   /** KI fragen (#1933): nur bei unsicheren Briefen oder bei jedem. */

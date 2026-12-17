@@ -5,6 +5,7 @@ import type { Nummernkreis } from '../../../shared/src/nummernkreis';
 import type { StempelVorlage } from '../../../shared/src/stempel';
 import type { UebersetzenEinstellung } from '../../../shared/src/uebersetzung';
 import type { Mappentyp, Wert } from '../../../shared/src/model';
+import type { Abweichung } from '../../../shared/src/erkennung';
 import type { Formate } from '../../../shared/src/region';
 import type { Feldbedingung, Sicht, SichtDaten } from '../../../shared/src/sichten';
 import type { Ergebnis, Regelwerk } from '../../../shared/src/rechte';
@@ -68,6 +69,8 @@ export interface TypVorschlaege {
   };
   /** Gehört dazu (#1043): vorhandene Mappen, die beim Speichern über ihr leeres Verweisfeld verknüpft werden. */
   dazu?: Array<{ mappeId: string; typId: string; titel: string; feldKey: string; feld: string; gruende: string[] }>;
+  /** Stammdatenabgleich (#1555): verknüpfte Mappen, deren IBAN, Anschrift … im Dokument anders steht. */
+  stammdaten?: Array<{ mappeId: string; typId: string; titel: string; feld: string; abweichungen: Abweichung[] }>;
 }
 export interface Zaehler {
   typen: Record<string, { anzahl: number; unpassend: number; demo: number }>;

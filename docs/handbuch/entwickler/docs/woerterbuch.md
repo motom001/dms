@@ -114,6 +114,7 @@ Code, Oberfläche und Handbuch von Ablago benutzen dieselben deutschen Wörter. 
 | Vorschaubild | `vorschau` | Preview |
 | Was Ablago darf | `darf`, `DarfStand`, `PAKETE_GRENZEN`, `SELBST_STUFEN (intern Vertrauensstufen)` | What Ablago may do |
 | Was mitkommt | `Mitkommt` | What comes with it |
+| Wenn-Karte eines Pakets | `WennPaket`, `art: paket`, `code.wenn_karten`, `/api/v1/pakete/wenn/{karte}` | If card of a package |
 | Werkbank anpassen | `WerkbankAnsicht`, `VORLAGEN` | Customise the workbench |
 | Werkbank-Karte | `BETRIEB_WENN`, `DannKarte art: sicherung`, `SYSTEMKONTO_WERKBANK` | Workbench card |
 | Woran man ihn erkennt | `Mappentyp.erkennbarAn` | How to recognise it |

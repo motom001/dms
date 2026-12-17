@@ -82,6 +82,7 @@
   "demodaten.pruefsumme": "„{titel}“ kam nicht vollständig an (Prüfsumme passt nicht). Versuche es bitte noch einmal.",
   "demodaten.typ-fehlt": "Mappentyp „{typ}“ fehlt; diese Mappen wurden ausgelassen.",
   "demodaten.mappe-fehlt": "Mappe „{schluessel}“ ließ sich nicht anlegen: {grund}",
+  "aufruf.nur-pakete": "Wenn-Karten eines Pakets löst nur das Paket selbst aus, über sein Dienstkonto.",
   "zusammenfuehren.zwei-mappen": "Bitte zwei Mappen wählen.",
   "zusammenfuehren.dieselbe": "Eine Mappe lässt sich nicht mit sich selbst zusammenführen.",
   "zusammenfuehren.kein-loeschrecht": "Die zweite Mappe kommt danach in den Papierkorb – dafür fehlt dir das Recht zum Löschen.",
