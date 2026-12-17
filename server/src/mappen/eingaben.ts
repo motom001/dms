@@ -55,7 +55,7 @@ import { keinSchluessel, passwortWert } from './passwortfelder';
 import { datumFelderVon, erstesDatum } from '../../../shared/src/ausdatum';
 import { ausDatumWert } from './ausdatum';
 import { uebernahmeVorschau, type UebernahmeVorschau } from './uebernahme';
-import { monatsletzter, nurMonat } from '../../../shared/src/monatsdatum';
+import { gespeichert, ohneTag } from '../../../shared/src/monatsdatum';
 
 /** Auswahlfilter (#172) zählen nichts – nur Bedingungen auf Felder. */
 
@@ -98,9 +98,9 @@ export function bereinigeWerte(
  */
 function gleicheArtAn(f: Feld, v: Wert, gesendet: boolean): Wert {
   if (f.typ === 'zeitraum') return leseZeitraum(v) ?? v;
-  // Genauigkeit Monat (#1722): Gesendetes wird zum Monatsletzten; Gespeichertes bleibt, wie es ist (keine Änderung in
-  // der Historie, nur weil eine Mappe gespeichert wird). Was sich nicht lesen lässt, meldet die Prüfung.
-  if (gesendet && nurMonat(f) && typeof v === 'string') return monatsletzter(v) ?? v;
+  // Genauigkeit Monat oder Jahr (#1722, #1715): Gesendetes wird zum gespeicherten Tag; Gespeichertes bleibt, wie es ist
+  // (keine Änderung in der Historie, nur weil eine Mappe gespeichert wird). Was sich nicht lesen lässt, meldet die Prüfung.
+  if (gesendet && ohneTag(f) && typeof v === 'string') return gespeichert(f, v) ?? v;
   if (f.typ === 'prozent' && typeof v === 'string') {
     const n = leseProzent(v);
     return n != null && Number.isFinite(n) ? n : v;

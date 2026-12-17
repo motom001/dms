@@ -24,8 +24,6 @@ const AM_FELD: ReadonlyArray<readonly [MindestFunktion, (f: Record<string, unkno
   ['tabelle', (f) => f.typ === 'tabelle'],
   // Vorschläge in die verknüpfte Mappe (#1717): Ältere Ablago übergehen die Angabe.
   ['uebernahme', (f) => !!f.uebernehmen],
-  // Genauigkeit Monat (#1722): Ältere Ablago zeigen den Monatsletzten als Tag und lesen „April 2028“ nicht.
-  ['datumMonat', (f) => f.genauigkeit === 'monat'],
   ['vorbelegen', (f) => Array.isArray(f.vorbelegen) && f.vorbelegen.length > 0],
   // Zusammengesetzt (#1050): Ältere Ablago lehnen die unbekannte Feldart ab.
   ['zusammengesetzt', (f) => f.typ === 'zusammengesetzt'],
@@ -53,6 +51,7 @@ export function genutzteFunktionen(x: {
   const felder = paketTypen.flatMap((t) => t.felder as Felder);
   for (const [name, nutzt] of AM_FELD) if (felder.some(nutzt)) genutzt.push(name);
   if (JSON.stringify(paketTypen).includes('"art":"code"')) genutzt.push('codes');
+  genutzt.push(...datumGenauigkeit(felder));
   if (paketTypen.some((t) => 'gehoertZu' in t)) genutzt.push('teile');
   if (paketTypen.some((t) => 'archiv' in t)) genutzt.push('archiv');
   // Eigene Organisation (#995): Merkmal, Schreibschutz oder die Anzeige-Bedingung „zeigt auf eine eigene Organisation“.
@@ -279,5 +278,16 @@ export function dateienVon(x: BauTeile): Datei[] {
     { name: 'CHANGELOG.md', daten: Buffer.from(changelog) },
     { name: 'LICENSE', daten: Buffer.from(lizenzDatei) },
     { name: 'tests/erwartung.yaml', daten: y(erwartung) },
+  ];
+}
+
+/**
+ * Genauigkeit an Datumsfeldern: Monat (#1722) – ältere Ablago zeigen den Monatsletzten als Tag und lesen „April 2028“
+ * nicht; Jahr und Monatserster (#1715) – ältere zeigen den Tag und kennen den Ersten nicht.
+ */
+function datumGenauigkeit(felder: Felder): Array<'datumMonat' | 'datumJahr'> {
+  return [
+    ...(felder.some((f) => f.genauigkeit === 'monat') ? (['datumMonat'] as const) : []),
+    ...(felder.some((f) => f.genauigkeit === 'jahr' || f.monatstag != null) ? (['datumJahr'] as const) : []),
   ];
 }
