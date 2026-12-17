@@ -57,8 +57,8 @@ export function liesSchwelle(v: unknown): number {
 export type KiWann = 'unsicher' | 'immer';
 export const KI_WANN_EINSTELLUNG = 'erkennung_ki_wann';
 export const KI_SCHWELLE_EINSTELLUNG = 'erkennung_ki_schwelle';
-/** Unter dieser Sicherheit des lokalen Vorschlags fragt Ablago den KI-Dienst (Vorgabe: unter „sicher“). */
-export const KI_SCHWELLE_STANDARD = SICHER_AB;
+/** Unter dieser Sicherheit des lokalen Vorschlags fragt Ablago den KI-Dienst (Vorgabe: unter „sicher“, wie SICHER_AB). */
+export const KI_SCHWELLE_STANDARD = 0.75;
 /** Gespeichertes „KI fragen“ lesen; alles andere als `immer` = Vorgabe. */
 export const liesKiWann = (v: unknown): KiWann => (v === 'immer' ? 'immer' : 'unsicher');
 /** Gespeicherte KI-Schwelle lesen (Expertenmodus); ungültig oder fehlend = Vorgabe. Grenzen wie bei der Schwelle. */
