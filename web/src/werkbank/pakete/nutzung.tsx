@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { BenutzerNutzungStand } from '../../../../shared/src/benutzereinstellungen';
 import { inSprache } from '../../../../shared/src/paketeinstellungen-beschriftungen';
-import { HakenFeld, Knopf, Umschalter, type KnopfErgebnis } from '../../bausteine';
+import { Feld, HakenFeld, Knopf, Umschalter, type KnopfErgebnis } from '../../bausteine';
 import { kontoApi } from '../../api/konto';
 import { paketeApi } from '../../api/pakete';
 import { t } from '../../sprache';
@@ -16,6 +16,8 @@ export function PaketNutzungBlock({ paket }: { paket: string }) {
   const [stand, setStand] = useState<BenutzerNutzungStand | null>(null);
   const [rollen, setRollen] = useState<Array<{ id: string; name: string }>>([]);
   const [wahl, setWahl] = useState<string[] | null>(null);
+  // Hosts im Heimnetz (#2164), einer je Zeile.
+  const [heimnetz, setHeimnetz] = useState('');
   const [fehler, setFehler] = useState<string>();
   useEffect(() => {
     let aktuell = true;
@@ -24,6 +26,7 @@ export function PaketNutzungBlock({ paket }: { paket: string }) {
         if (!aktuell) return;
         setStand(s);
         setWahl(s.rollen);
+        setHeimnetz(s.heimnetz.join('\n'));
         setRollen(r.filter((x) => !x.system));
       })
       .catch((e) => aktuell && setFehler((e as Error).message));
@@ -39,11 +42,16 @@ export function PaketNutzungBlock({ paket }: { paket: string }) {
     );
   if (!stand) return null;
   const name = inSprache(stand.bereich.name, stand.bereich.beschriftungen, 'name');
-  const geaendert = JSON.stringify(wahl) !== JSON.stringify(stand.rollen);
+  const hosts = heimnetz
+    .split(/[\s,]+/)
+    .map((h) => h.trim().toLowerCase())
+    .filter(Boolean);
+  const geaendert = JSON.stringify(wahl) !== JSON.stringify(stand.rollen) || JSON.stringify(hosts) !== JSON.stringify(stand.heimnetz);
   async function speichern(): Promise<KnopfErgebnis> {
-    const n = await paketeApi.paketNutzungSpeichern(paket, wahl);
-    setStand((s) => (s ? { ...s, rollen: n.rollen } : s));
+    const n = await paketeApi.paketNutzungSpeichern(paket, { rollen: wahl, heimnetz: hosts });
+    setStand((s) => (s ? { ...s, rollen: n.rollen, heimnetz: n.heimnetz ?? [] } : s));
     setWahl(n.rollen);
+    setHeimnetz((n.heimnetz ?? []).join('\n'));
     return { art: 'gut', text: t('werkbank.paketnutzung.gespeichert') };
   }
   return (
@@ -73,6 +81,11 @@ export function PaketNutzungBlock({ paket }: { paket: string }) {
           ))}
         </div>
       )}
+      {stand.adresse && (
+        <Feld beschriftung={t('werkbank.paketnutzung.heimnetz')} hinweis={t('werkbank.paketnutzung.heimnetz-hinweis')} optional>
+          <textarea rows={3} value={heimnetz} placeholder="nextcloud.fritz.box" onChange={(e) => setHeimnetz(e.target.value)} />
+        </Feld>
+      )}
       <div className="knoepfe">
         <Knopf gesperrt={!geaendert} onClick={speichern}>
           {t('werkbank.paketnutzung.speichern')}
@@ -83,7 +96,7 @@ export function PaketNutzungBlock({ paket }: { paket: string }) {
         <ul className="stapel klein">
           {stand.verbunden.map((v) => (
             <li key={v.benutzer}>
-              <strong>{v.name || t('werkbank.paketnutzung.unbekannt')}</strong>{' '}
+              <strong>{v.name || t('werkbank.paketnutzung.unbekannt')}</strong> {v.host && <span className="leise">{v.host} </span>}
               <span className={`klein ${v.stand && !v.stand.ok ? 'schlecht' : 'leise'}`}>
                 {v.stand
                   ? t(v.stand.ok ? 'werkbank.paketnutzung.stand-gut' : 'werkbank.paketnutzung.stand-fehler', { zeit: zeit(v.stand.zeit) })

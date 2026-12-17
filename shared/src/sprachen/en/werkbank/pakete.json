@@ -544,5 +544,7 @@
   "paketnutzung.unbekannt": "Deleted person",
   "paketnutzung.stand-gut": "last {zeit} successful",
   "paketnutzung.stand-fehler": "last {zeit} failed",
-  "paketnutzung.seit": "connected since {zeit}"
+  "paketnutzung.seit": "connected since {zeit}",
+  "paketnutzung.heimnetz": "Allow addresses in the home network",
+  "paketnutzung.heimnetz-hinweis": "One host per line, e.g. nextcloud.fritz.box. Users may then enter this host as their address, and Ablago sends their login there. Only https://. Empty: no addresses in the home network."
 }

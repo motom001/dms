@@ -544,5 +544,7 @@
   "paketnutzung.unbekannt": "Gelöschte Person",
   "paketnutzung.stand-gut": "zuletzt {zeit} erfolgreich",
   "paketnutzung.stand-fehler": "zuletzt {zeit} fehlgeschlagen",
-  "paketnutzung.seit": "verbunden seit {zeit}"
+  "paketnutzung.seit": "verbunden seit {zeit}",
+  "paketnutzung.heimnetz": "Adressen im Heimnetz erlauben",
+  "paketnutzung.heimnetz-hinweis": "Ein Host je Zeile, z. B. nextcloud.fritz.box. Benutzer dürfen dann diesen Host als Adresse eintragen, und Ablago schickt ihre Zugangsdaten dorthin. Nur https://. Leer: keine Adressen im Heimnetz."
 }

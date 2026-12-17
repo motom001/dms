@@ -1691,5 +1691,9 @@
   "abgleich.drei-optionen": "Abgleich mit dem Dokument braucht drei Auswahlwerte: gefunden, nicht gefunden, nicht geprüft",
   "abgleich.verweis-fehlt": "Abgleich mit dem Dokument: Das Verweisfeld „{verweis}“ mit genau einem Ziel-Mappentyp fehlt",
   "abgleich.feld-fehlt": "Abgleich mit dem Dokument: Der Ziel-Mappentyp hat kein Text- oder Zahlenfeld „{feld}“",
-  "typvergleich.abgleich": "Abgleich mit dem Dokument"
+  "typvergleich.abgleich": "Abgleich mit dem Dokument",
+  "benutzereinstellungen.nur-https": "Nur https:// – die Zugangsdaten gehen sonst unverschlüsselt durchs Netz.",
+  "benutzereinstellungen.ungueltiger-pfad": "Bitte ohne %2F oder %5C in der Adresse.",
+  "benutzereinstellungen.heimnetz": "{host} liegt wohl im Heimnetz. Solche Adressen gibt nur die Verwaltung frei (Werkbank → Pakete → Einstellungen).",
+  "pakete.adresse-je-benutzer": "der Adresse „{a}“, die jede Person selbst einträgt (nur https://, nicht ins Heimnetz)"
 }

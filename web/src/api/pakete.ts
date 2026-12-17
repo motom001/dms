@@ -398,8 +398,8 @@ export const paketeApi = {
       `/api/konto/pakete/${encodeURIComponent(id)}/aktionen/${encodeURIComponent(aktion)}`,
     ),
   paketNutzung: (id: string) => anfrage<BenutzerNutzungStand>('GET', `/api/werkbank/pakete/${encodeURIComponent(id)}/nutzung`),
-  paketNutzungSpeichern: (id: string, rollen: string[] | null) =>
-    anfrage<PaketNutzung>('PUT', `/api/werkbank/pakete/${encodeURIComponent(id)}/nutzung`, { rollen }),
+  paketNutzungSpeichern: (id: string, n: PaketNutzung) =>
+    anfrage<PaketNutzung>('PUT', `/api/werkbank/pakete/${encodeURIComponent(id)}/nutzung`, n),
   paketEinstellungen: (id: string) =>
     anfrage<PaketEinstellungenStand>('GET', `/api/werkbank/pakete/${encodeURIComponent(id)}/einstellungen`),
   /** Einrichtung und Nachweise (#1054): was das Paket anfragt, was angehakt und wirksam ist. */

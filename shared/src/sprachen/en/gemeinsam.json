@@ -1691,5 +1691,9 @@
   "abgleich.drei-optionen": "Matching with the document needs three choice values: found, not found, not checked",
   "abgleich.verweis-fehlt": "Matching with the document: the reference field “{verweis}” with exactly one target folder type is missing",
   "abgleich.feld-fehlt": "Matching with the document: the target folder type has no text or number field “{feld}”",
-  "typvergleich.abgleich": "Matching with the document"
+  "typvergleich.abgleich": "Matching with the document",
+  "benutzereinstellungen.nur-https": "Only https:// – otherwise the login would travel unencrypted.",
+  "benutzereinstellungen.ungueltiger-pfad": "Please leave out %2F and %5C in the address.",
+  "benutzereinstellungen.heimnetz": "{host} seems to be in the home network. Only the admin can allow such addresses (Workbench → Packages → Settings).",
+  "pakete.adresse-je-benutzer": "the address “{a}” each person enters themselves (only https://, not into the home network)"
 }
