@@ -1,0 +1,50 @@
+# Kategorie „Ideas“: Ideen und Konzepte, an denen gerade niemand baut. Aufbau wie unsere User Stories (CLAUDE.md, „Issues“).
+title: "Idee: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Danke für deine Idee! Ideen sammeln wir hier, besprechen sie offen und machen daraus ein Issue, sobald jemand daran baut. Daumen hoch unter einer Idee zeigt, dass sie dir auch wichtig ist.
+
+        > **Dieser Beitrag ist öffentlich sichtbar.** Trage keine persönlichen Daten ein – keine Namen, Adressen, Domains, IP-Adressen oder Bildschirmfotos mit echten Unterlagen.
+
+        ---
+
+        **English:** Thanks for your idea! We collect ideas here, discuss them openly and turn them into an issue once someone builds it. A thumbs-up shows that an idea matters to you too. German or English are both fine. **This post is publicly visible** – no personal data.
+  - type: dropdown
+    id: wer
+    attributes:
+      label: Wer braucht das? · Who needs this?
+      multiple: true
+      options:
+        - Ich zu Hause, ohne viel Technik · Me at home, without much tech
+        - Wer Ablago für den Haushalt einrichtet · Whoever sets up Ablago for the household
+        - Ein Familienmitglied, das nur mitnutzt · A family member who just uses it
+        - Wer sich um die Unterlagen der Eltern kümmert · Whoever looks after their parents' papers
+        - Selbständige oder Freiberufler · Self-employed or freelance
+        - Vermieter · Landlords
+        - Kleiner Betrieb · Small business
+        - Entwickler von Paketen oder Clients · Developers of packages or clients
+        - Jemand anderes · Someone else
+    validations:
+      required: false
+  - type: textarea
+    id: wunsch
+    attributes:
+      label: Was wünschst du dir, und wozu? · What do you wish for, and what for?
+      description: Am besten so – „Als … wünsche ich mir …, damit ich …“. · Ideally like this – "As … I wish for …, so that I …".
+    validations:
+      required: true
+  - type: textarea
+    id: wichtig
+    attributes:
+      label: Was ist dir dabei wichtig? · What matters to you about it?
+    validations:
+      required: false
+  - type: textarea
+    id: heute
+    attributes:
+      label: Wie machst du es heute? · How do you do it today?
+      description: Ein Umweg, ein anderes Programm, Papier – alles hilft beim Verstehen. · A workaround, another program, paper – everything helps.
+    validations:
+      required: false

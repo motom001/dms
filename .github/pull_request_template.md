@@ -1,4 +1,4 @@
-<!-- Was ändert sich, welches Issue schließt es? GitHub schließt das Issue nur mit den englischen Wörtern (Closes, Fixes, Resolves). -->
+<!-- Was ändert sich, welches Issue schließt es? GitHub schließt das Issue nur mit den englischen Wörtern (Closes, Fixes, Resolves); damit setzt es auch den Status des Issues (In progress, In review). Erst als Entwurf öffnen. -->
 
 Closes #
 

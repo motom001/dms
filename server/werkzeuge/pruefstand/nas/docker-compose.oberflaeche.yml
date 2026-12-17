@@ -32,6 +32,7 @@ services:
       KI_SCHLUESSEL: '' # API-Schlüssel hier eintragen; diese Datei nirgends hochladen oder weitergeben
       KI_BUDGET: '5' # USD, hartes Limit: danach bricht der Lauf ab
       KI_DIENST: '' # leer = https://api.anthropic.com/v1
+      KI_DIENST_ZEIGEN: '' # 'nein' = Dienst im Bericht ausblenden (sonst nur der Hostname)
       KI_ANTWORTLAENGE: '' # leer = Vorgabe des Pakets (800)
       KI_KONTEXT: '32768'
       KI_ZEITGRENZE: '' # leer = 50 Sekunden

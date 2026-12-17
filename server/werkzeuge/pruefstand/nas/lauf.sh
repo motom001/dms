@@ -15,7 +15,7 @@ if [ "${1:-}" = oberflaeche ]; then
     LAUF=messen ABLAGO_URL="${OHNE_KI_URL:-http://ohne-ki:3000}" sh "$0" || { fehler=1; echo "!! Lauf messen gescheitert"; }
   fi
   if [ -n "${KI_ANBIETER:-}" ]; then
-    LAUF=messen-claude ABLAGO_URL="${MIT_KI_URL:-http://mit-ki:3000}" sh "$0" || { fehler=1; echo "!! Lauf messen-claude gescheitert"; }
+    LAUF=ki-assistent ABLAGO_URL="${MIT_KI_URL:-http://mit-ki:3000}" sh "$0" || { fehler=1; echo "!! Lauf ki-assistent gescheitert"; }
   else
     echo "KI_ANBIETER ist leer – Lauf mit KI übersprungen."
   fi
@@ -30,8 +30,12 @@ mkdir -p "$ERGEBNIS"
 
 holen() {
   command -v git >/dev/null || apk add --no-cache -q git >/dev/null
-  # Satz (dms-grundlagen/demodaten) und Werkzeug (dms/server/werkzeuge/pruefstand) in genau diesem Stand.
-  if [ "$(cat "$W/satz.ref" 2>/dev/null)" != "$SATZ_REF" ] || [ ! -d "$W/satz/demodaten" ]; then
+  # Ein eingebundener Klon gehört meist einem anderen Benutzer als root: Git soll ihn trotzdem lesen (Commit, Herkunft).
+  git config --global --add safe.directory '*'
+  # Satz: ein lokaler Klon von dms-grundlagen unter /satz (start.sh mit SATZ=…) oder frisch geholt in SATZ_REF.
+  if [ -d /satz/demodaten ]; then
+    SATZ_ORDNER=/satz/demodaten
+  elif [ "$(cat "$W/satz.ref" 2>/dev/null)" != "$SATZ_REF" ] || [ ! -d "$W/satz/demodaten" ]; then
     rm -rf "$W/satz"
     git clone -q --depth 1 --branch "$SATZ_REF" https://github.com/motom001/dms-grundlagen "$W/satz"
     echo "$SATZ_REF" > "$W/satz.ref"
@@ -45,7 +49,8 @@ holen() {
   cp "$W/dms/server/werkzeuge/pruefstand/"*.mjs "$W/tool/"
   v=$(node -e "console.log(require('$W/dms/package-lock.json').packages['node_modules/yaml'].version)" 2>/dev/null || echo latest)
   [ -d "$W/tool/node_modules/yaml" ] || (cd "$W/tool" && npm init -y >/dev/null && npm install -s --no-audit --no-fund "yaml@$v" >/dev/null)
-  echo "Werkzeug: dms@$(git -C "$W/dms" rev-parse --short HEAD), Satz: dms-grundlagen@$(git -C "$W/satz" rev-parse --short HEAD)"
+  SATZ_ORDNER="${SATZ_ORDNER:-$W/satz/demodaten}"
+  echo "Werkzeug: dms@$(git -C "$W/dms" rev-parse --short HEAD), Satz: $SATZ_ORDNER@$(git -C "$SATZ_ORDNER" rev-parse --short HEAD 2>/dev/null || echo ?)"
 }
 
 # Dateien gehören danach dem, dem der Ordner ergebnis gehört (nicht root).
@@ -74,14 +79,16 @@ if [ -d /geheim ]; then
   code=$(cat /geheim/EINRICHTUNGSCODE)
 fi
 
-set -- --satz "$W/satz/demodaten" --url "${ABLAGO_URL:-http://ablago:3000}" --email pruefstand@example.org \
+set -- --satz "$SATZ_ORDNER" --url "${ABLAGO_URL:-http://ablago:3000}" --email pruefstand@example.org \
   --passwort "pruefstand-$(head -c 12 /dev/urandom | od -An -tx1 | tr -d ' \n')" --code "$code" \
   --name "$LAUF" --image "$ABLAGO_IMAGE" --aus "$ERGEBNIS/$LAUF.json"
-# Name des Laufs wie im Workflow: lernen… = Lernlauf, Teil „ki“ = KI lokal – Ähnlichkeit, Teil „claude“ oder „dienst“ =
-# KI-Assistent aus ki.env, ungleichgewicht-<n> = so viele Kontoauszüge auffüllen.
+# Name des Laufs wie im Workflow: lernen… = Lernlauf, Teil „ki-assistent“ (früher „claude“, „dienst“) = KI-Assistent aus
+# ki.env bzw. Ollama, Teil „ki“ allein = KI lokal – Ähnlichkeit, ungleichgewicht-<n> = so viele Kontoauszüge auffüllen.
 case "$LAUF" in lernen*) set -- "$@" --lernen ;; esac
-case "-$LAUF-" in *-ki-*|ungleichgewicht-*) set -- "$@" --zusatz ki_aehnlich ;; esac
-case "-$LAUF-" in *-claude-*|*-dienst-*) set -- "$@" --ki ;; esac
+case "-$LAUF-" in
+  *-ki-assistent-*|*-claude-*|*-dienst-*) set -- "$@" --ki ;;
+  *-ki-*|ungleichgewicht-*) set -- "$@" --zusatz ki_aehnlich ;;
+esac
 case "$LAUF" in ungleichgewicht-*) set -- "$@" --auffuellen "${LAUF#ungleichgewicht-}" ;; esac
 [ -n "$HOECHSTENS" ] && set -- "$@" --hoechstens "$HOECHSTENS"
 # Weitere Schalter des Werkzeugs, z. B. PRUEFSTAND_ARGS="--text-sekunden 300" für ein langsames NAS.

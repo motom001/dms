@@ -64,6 +64,8 @@ export const ERKENNUNGSARTEN = {
   nummer: t('gemeinsam.erkennung.nummer-kunden-vertrags'),
   iban: 'IBAN',
   ustid: t('gemeinsam.erkennung.umsatzsteuer-id'),
+  // Pflichtangaben (#1905): USt-IdNr., Steuernummer und Steuerhinweise einer Rechnung in einem Wert (erkennung/steuerangaben.ts).
+  steuerangabe: t('gemeinsam.erkennung.steuerangabe'),
   email: t('gemeinsam.erkennung.e-mail-adresse'),
   internet: t('gemeinsam.erkennung.internetseite-oder-domain'),
   telefon: 'Telefon',
@@ -115,9 +117,10 @@ export interface FeldErkennung {
   ueberschrift?: true;
   /**
    * Nur bei Verweisen (#1903): Bleibt das Feld sonst leer, schlägt Ablago die Mappe des Zieltyps vor, an der das Ja/Nein-Feld
-   * `feld` gesetzt ist (etwa „Standard für Überweisungen“ am Konto) – unsicher. Steht der Empfänger des Briefs (eine
-   * Person des Haushalts im Anschriftfeld) an einer solchen Mappe, deren; sonst die eine. `wenn`: nur, wenn ein Feld dieses
-   * Typs diesen Wert hat oder bekommt (etwa „Bezahlt per“ = Überweisung).
+   * `feld` gesetzt ist (etwa „Standard für Überweisungen“ am Konto) – unsicher. Gilt eine solche Mappe für den Empfänger des
+   * Briefs (Person des Haushalts im Anschriftfeld), deren; sonst die des Haushalts (`standardWahl`, erkennung/standard.ts).
+   * Je Personenkreis gibt es einen Standard (server/src/mappen/standard.ts). `wenn`: nur, wenn ein Feld dieses Typs diesen
+   * Wert hat oder bekommt (etwa „Bezahlt per“ = Überweisung).
    */
   standard?: { feld: string; wenn?: { feld: string; wert: string } };
 }
