@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { einrichtungApi, type SicherungSchlank, type SicherungsMeta, type WhAbgleich } from '../api/einrichtung';
+import { einrichtungApi, type WhAbgleich, type WhSicherung } from '../api/einrichtung';
 import { t, tn } from '../sprache';
 import { Etikett, etikettArt, Feld, FeldGruppe, HakenFeld, Knopf } from '../bausteine';
 import { gebietsschema } from '../../../shared/src/sprache';
@@ -19,7 +19,7 @@ const ART: Record<string, string> = {
   'vor-wiederherstellung': t('oberflaeche.wiederherstellen.vor-einer-wiederherstellung'),
 };
 
-type Eintrag = { name: string; bytes: number; meta: SicherungsMeta | null; schlank?: SicherungSchlank };
+type Eintrag = WhSicherung;
 
 /** Sicherungen laden, eine wählen (Abgleich, auf Wunsch mit Schlüssel) und die Wiederherstellung starten. */
 export function useWiederherstellung(frisch: boolean, gestartet: () => void) {
@@ -148,6 +148,7 @@ export function SicherungsListe({ w }: { w: Wiederherstellung }) {
               <input
                 type="radio"
                 name="sicherung"
+                disabled={!!x.huelle?.problem}
                 checked={gewaehlt === x.name}
                 onChange={() => {
                   setSchluessel('');
@@ -180,18 +181,32 @@ export function SicherungsListe({ w }: { w: Wiederherstellung }) {
                   </span>
                 )}
                 {/* #1611: nur die Sicherungsdatei, z. B. heruntergeladen – lässt sich mit dem Schlüssel einspielen. */}
-                {!x.meta && !x.schlank && (
+                {!x.meta && !x.schlank && !x.huelle?.problem && (
                   <span className="leise klein">
                     {' '}
                     · {t('oberflaeche.wiederherstellen.nur-datei')} · {groesse(x.bytes)}
                   </span>
                 )}
+                {x.huelle && <AusZip huelle={x.huelle} />}
               </span>
             </label>
           </li>
         ))}
       </ul>
     </FeldGruppe>
+  );
+}
+
+/** #1721: heruntergeladen als ZIP – eingespielt wird die Sicherung darin, ohne Entpacken; oder warum das nicht geht. */
+function AusZip({ huelle }: { huelle: NonNullable<Eintrag['huelle']> }) {
+  return (
+    <>
+      <span className="leise klein">
+        {' '}
+        · {t('oberflaeche.wiederherstellen.aus-zip')} <span className="mono">{huelle.zip}</span>
+      </span>
+      {huelle.problem && <span className="fehlertext klein"> {huelle.problem}</span>}
+    </>
   );
 }
 
@@ -289,5 +304,48 @@ export function VorherSichern({ w, abgleich }: { w: Wiederherstellung; abgleich:
       }>
       <input type="checkbox" checked={w.vorher} disabled={!v.reicht} onChange={(e) => void w.setVorher(e.target.checked)} />
     </HakenFeld>
+  );
+}
+
+/**
+ * Vor dem Einspielen (#1721): Datum, Anlass („Wozu?“), Version, Fingerabdruck und Platz – wie in der LIESMICH der ZIP.
+ * Reicht der Platz nicht, steht das als Problem darüber; hier nur die Zahlen.
+ */
+export function SicherungsAngaben({ abgleich }: { abgleich: WhAbgleich }) {
+  const m = abgleich.meta;
+  const p = abgleich.platz;
+  return (
+    <dl className="eigenschaften">
+      {m.beginn && (
+        <>
+          <dt>{t('oberflaeche.wiederherstellen.angaben.datum')}</dt>
+          <dd>{zeit(m.beginn)}</dd>
+        </>
+      )}
+      {m.wozu && (
+        <>
+          <dt>{t('oberflaeche.wiederherstellen.angaben.wozu')}</dt>
+          <dd>{m.wozu}</dd>
+        </>
+      )}
+      {/^\d/.test(m.umgebung.dms) && (
+        <>
+          <dt>{t('oberflaeche.wiederherstellen.angaben.version')}</dt>
+          <dd className="mono">{m.umgebung.dms}</dd>
+        </>
+      )}
+      <dt>{t('oberflaeche.wiederherstellen.angaben.fingerabdruck')}</dt>
+      <dd className="mono">{m.verschluesselung.fingerabdruck}</dd>
+      {p && (
+        <>
+          <dt>{t('oberflaeche.wiederherstellen.angaben.platz')}</dt>
+          <dd>
+            {p.frei === null
+              ? t('oberflaeche.wiederherstellen.angaben.platz.unbekannt', { benoetigt: groesse(p.benoetigt) })
+              : t('oberflaeche.wiederherstellen.angaben.platz.wert', { benoetigt: groesse(p.benoetigt), frei: groesse(p.frei) })}
+          </dd>
+        </>
+      )}
+    </dl>
   );
 }

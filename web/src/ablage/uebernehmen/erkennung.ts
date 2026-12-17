@@ -118,17 +118,25 @@ export function useWoerter(doks: Dokument[]) {
 
 /** Vorschläge, wie das Formular sie einträgt: Erkennung, dazu Verweise aus dem Abgleich und bei Post Betreff und Datum. */
 export function useVorschlagStart(zielTyp: Mappentyp | undefined, erkannt: Erkannt | null, post: boolean, werte: Werte) {
-  return useMemo<TypVorschlaege | undefined>(() => {
-    if (!zielTyp || !erkannt || erkannt.typId !== zielTyp.id) return undefined;
-    const r = ausErkennung(erkannt);
-    verweiseDazu(r, zielTyp, erkannt.abgleich);
-    if (post) {
-      for (const [k, w] of Object.entries(vorschlagFuer(zielTyp, werte, null))) {
-        if (!r.vorschlaege[k]) r.vorschlaege[k] = { wert: w, sicherheit: 'niedrig', fundstelle: t('ablage.uebernehmen.aus-der-post') };
-      }
+  return useMemo<TypVorschlaege | undefined>(
+    () => (zielTyp && erkannt && erkannt.typId === zielTyp.id ? vorschlagStart(zielTyp, erkannt, post, werte) : undefined),
+    [zielTyp, erkannt, post, werte],
+  );
+}
+
+/**
+ * Was das Formular einträgt, ohne React: auch für mehrere Post auf einmal (#1650), wo kein Formular offen ist. Bei Post
+ * kommen Betreff und Datum der Post dazu, wo die Erkennung nichts findet.
+ */
+export function vorschlagStart(zielTyp: Mappentyp, erkannt: Erkannt, post: boolean, werte: Werte): TypVorschlaege {
+  const r = ausErkennung(erkannt);
+  verweiseDazu(r, zielTyp, erkannt.abgleich);
+  if (post) {
+    for (const [k, w] of Object.entries(vorschlagFuer(zielTyp, werte, null))) {
+      if (!r.vorschlaege[k]) r.vorschlaege[k] = { wert: w, sicherheit: 'niedrig', fundstelle: t('ablage.uebernehmen.aus-der-post') };
     }
-    return r;
-  }, [zielTyp, erkannt, post, werte]);
+  }
+  return r;
 }
 
 /** Die Vorschläge der Erkennung als neue Liste (das Formular trägt sie ein), mit den Bezügen aus dem Abgleich. */
