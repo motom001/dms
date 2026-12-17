@@ -170,6 +170,7 @@ export abstract class PaketHochladen extends PaketPlanung {
               quelle: { herkunft: { art: 'hochgeladen', von: von.email, am }, pruefung },
               ablauf: true,
               sammel: sammelKennungen(gelesen.map((g) => g.paket)),
+              mit: gelesen.map((g) => g.paket),
             },
           ),
           pruefung,

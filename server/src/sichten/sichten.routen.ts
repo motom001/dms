@@ -261,12 +261,18 @@ function mappeUndStartseiteRouten(k: RoutenKontext): Route[] {
         };
       },
     },
-    // Startseite (#334): zuletzt geöffnete Mappen (nur lesbare, höchstens 5) und ob es schon eigene Mappen gibt.
+    // Startseite (#334): zuletzt geöffnete Mappen (nur lesbare, höchstens 5), ob es schon eigene Mappen gibt und ob
+    // schon eigene Post da ist (#1999, „Leg deinen ersten Brief ab“).
     {
       methode: 'GET',
       pfad: '/api/startseite',
       zugang: 'angemeldet',
-      handler: async (a) => ok({ zuletzt: await zuletztGeoeffnet(a, 5), leer: await dienst.dokumente.ohneEigeneMappen() }),
+      handler: async (a) =>
+        ok({
+          zuletzt: await zuletztGeoeffnet(a, 5),
+          leer: await dienst.dokumente.ohneEigeneMappen(),
+          erstePost: await dienst.dokumente.ohneEigenePost(),
+        }),
     },
     // „Zuletzt geöffnet“ als Liste (#940): die letzten 25 lesbaren Mappen der Person, neueste oben, mit Zeitpunkt.
     {

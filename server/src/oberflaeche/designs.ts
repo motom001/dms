@@ -11,15 +11,15 @@ import { LOGO_MAX } from '../grundlagen/grenzen';
  * einer Sekundärfarbe – daraus leitet die Oberfläche Abstufungen ab – und
  * eigenem CSS. Ein Design ist Standard: für neue Benutzer und als Rückfall.
  */
-export const GRUNDLAGEN = ['automatisch', 'hell', 'dunkel', 'kontrast'] as const;
-export type Grundlage = (typeof GRUNDLAGEN)[number];
+const GRUNDLAGEN = ['automatisch', 'hell', 'dunkel', 'kontrast'] as const;
+type Grundlage = (typeof GRUNDLAGEN)[number];
 /** Logo eines Designs (#72): Datei im eigenen Ordner, angezeigt nur als Bild. */
-export interface DesignLogo {
+interface DesignLogo {
   sha256: string;
   mime: string;
   groesse: number;
 }
-export interface Design {
+interface Design {
   id: string;
   name: string;
   grundlage: Grundlage;
@@ -30,9 +30,8 @@ export interface Design {
   schriftzug?: string | null;
   logo?: DesignLogo | null;
 }
-export type DesignDaten = Omit<Design, 'id' | 'logo'>;
-export const SCHRIFTZUG_MAX = 30;
-export { LOGO_MAX };
+type DesignDaten = Omit<Design, 'id' | 'logo'>;
+const SCHRIFTZUG_MAX = 30;
 
 export interface DesignRepo {
   liste(): Promise<Design[]>;

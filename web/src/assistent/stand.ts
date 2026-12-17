@@ -15,7 +15,7 @@ import {
 import type { AblaufErgebnis } from '../../../shared/src/pakete';
 import type { NotfallkontaktEingabe } from '../../../shared/src/notfallkontakte';
 import type { PaketWahl } from '../werkbank/PaketAblauf';
-import type { Vorlage } from '../../../shared/src/werkbankansicht';
+import { vorlageFuer, type Vorlage } from '../../../shared/src/werkbankansicht';
 import { t } from '../sprache';
 
 /**
@@ -140,6 +140,11 @@ export interface Assistentenstand {
   /** Ein Schritt, der während des Laufs geändert wird (nach einem Fehler). */
   aendern: Ansicht | null;
   dateiFehler: DateiFehler[];
+  /**
+   * Kommen „Code“ und „Datenbank“ in dieser Einrichtung vor (#1996)? Aus dem Heimnetz fällt der Code meist weg (#1965), mit
+   * schon angebundener Datenbank ihr Schritt. Fehlt die Angabe, zeigt die Schrittleiste beide.
+   */
+  technisch?: { code: boolean; datenbank: boolean };
 }
 
 /** Nur im Speicher – nie in sessionStorage. */
@@ -221,6 +226,8 @@ export function setzeStand(f: (s: Assistentenstand) => Assistentenstand) {
   for (const h of hoerer) h();
 }
 export const setzeSammlung = (f: (s: Sammlung) => Sammlung) => setzeStand((x) => ({ ...x, sammlung: f(x.sammlung) }));
+/** Demo-Daten (#988, #2000, #1918): gewünscht im Schritt „Nutzung“; die nötigen Pakete kommen beim Laden mit. */
+export const mitBeispielablage = (s: Sammlung) => !!s.optional.beispielablage;
 export const holeStand = () => zustand;
 
 /** Alles vergessen (nach „Einrichtung abschließen“ oder „Neu einrichten“ abgewählt). */
@@ -331,7 +338,8 @@ export function sammlungAus(p: Einrichtungsplan, hinweise: string[]): Sammlung {
       adresse: p.optional.adresse ?? '',
       bundesland: p.optional.bundesland ?? '',
       beispiele: false,
-      ...(mitBeispielen(p) ? { beispielablage: true } : {}),
+      // Die Datei beantwortet die Frage (#2000) – auch mit Nein, sonst gälte im Schritt „Nutzung“ die Vorgabe.
+      beispielablage: mitBeispielen(p),
       ...(p.optional.beruflich ? { beruflich: true } : {}),
       ...(p.optional.hilfeOnline ? { hilfeOnline: true } : {}),
       mail: m
@@ -354,3 +362,11 @@ export function sammlungAus(p: Einrichtungsplan, hinweise: string[]): Sammlung {
     hinweise,
   };
 }
+
+/**
+ * Wohin „Einrichtung abschließen“ führt (#1999): Wer Ablago zu Hause nutzt und die Werkbank als Einsteiger sieht, kommt
+ * auf die Startseite der Ablage – das Ziel ist der erste Brief, nicht die Verwaltung. Alle anderen landen wie bisher in
+ * der Werkbank.
+ */
+export const inDieAblage = (s: Pick<Sammlung, 'nutzung' | 'werkbank'>): boolean =>
+  s.nutzung === 'privat' && (s.werkbank ?? vorlageFuer({ beruflich: false })) === 'einsteiger';

@@ -8,7 +8,7 @@ import { t } from '../sprache';
 import { sprache } from '../../../shared/src/sprache';
 import { DEMODATEN_START } from '../../../shared/src/demodaten-release';
 import { vorlageFuer } from '../../../shared/src/werkbankansicht';
-import { geheim, holeStand, setzeStand, STUFEN, type Lauf, type Stufe, type StufeStand } from './stand';
+import { geheim, holeStand, mitBeispielablage, setzeStand, STUFEN, type Lauf, type Stufe, type StufeStand } from './stand';
 
 /**
  * „Jetzt einrichten“ (#804): führt aus, was der Assistent gesammelt hat – Stufe für Stufe mit Fortschritt. Scheitert
@@ -164,7 +164,7 @@ const AUSFUEHREN: Record<Stufe, () => Promise<string | void | 'ausgelassen'>> = 
   // Fehlers – laden lassen sie sich später unter Werkbank → Demo-Daten.
   async beispielablage() {
     const s = holeStand().sammlung;
-    if (!s.optional.beispielablage) return 'ausgelassen';
+    if (!mitBeispielablage(s)) return 'ausgelassen';
     try {
       const plan = await werkbankApi.demodatenPlan([DEMODATEN_START]);
       const r = await werkbankApi.demodatenLaden([DEMODATEN_START], plan.rechteStand);

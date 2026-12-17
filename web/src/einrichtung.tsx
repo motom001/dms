@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useLayoutEffect, useState, type FormEvent } from 'react';
 import { installierenUrl } from '../../shared/src/hilfe';
 import { ApiFehler, hatEinrichtungscode, setzeEinrichtungscode } from './api/anfrage';
 import { einrichtungApi, type AnbindungEingabe, type AnbindungPruefung } from './api/einrichtung';
@@ -64,6 +64,14 @@ export function Einrichtungsassistent({ status, fertig }: { status: KontoStatus;
   const [codeOk, setCodeOk] = useState(!e?.code || false);
   const [sicherung, setSicherung] = useState(false);
   const st = useAssistent();
+  // Schrittleiste (#1996): „Code“ und „Datenbank“ nur, wenn diese Einrichtung sie zeigt. Einmal gezeigt, bleiben sie –
+  // nach „Übernehmen und weiter“ meldet der Server „konto“, der Schritt Datenbank war aber da. Vor dem Zeichnen setzen,
+  // damit die Leiste nicht kurz zwölf Schritte zeigt.
+  const technisch = { code: !!e?.code || !!st.technisch?.code, datenbank: phase !== 'konto' || !!st.technisch?.datenbank };
+  const technischNeu = st.technisch?.code !== technisch.code || st.technisch?.datenbank !== technisch.datenbank;
+  useLayoutEffect(() => {
+    if (technischNeu) setzeStand((x) => ({ ...x, technisch }));
+  });
   // Neue Version (#933): ohne Rückfrage neu laden – der Stand liegt im Browser, nur Passwörter gehen verloren. Nicht,
   // solange „Jetzt einrichten“ läuft.
   useNeuLadenBeiNeuerVersion(

@@ -7,6 +7,7 @@ import {
   absenderSicherheit,
   AUSWAHL_KURZ_MAX,
   AUSWAHL_SICHERHEIT,
+  dokumentarten,
   erkennbarImText,
   erkennbarSicherheit,
   kurzText,
@@ -27,6 +28,27 @@ type Beleg = Klassbeleg & { typId: string };
 const alsListe = (v: unknown): string[] => (Array.isArray(v) ? v.map(String) : typeof v === 'string' && v ? [v] : []);
 
 /**
+ * Wohin die frühere Post eines Absenders ging, je Post die Zielmappen (#2013): aus dem Gedächtnis der Zuordnungen – das
+ * bleibt, wenn die Post beim Übernehmen aufgelöst wird – und aus dem Feld „Bezug“ der Post, die es noch gibt (älter als
+ * das Gedächtnis oder von Hand verknüpft). Höchstens `max` Post, neueste zuerst; `ohne` zählt nicht.
+ */
+export async function fruehereZiele(
+  repo: Pick<Repo, 'absenderZiele' | 'erkennungenMitAbsender' | 'holeMappen'>,
+  absender: string,
+  max: number,
+  ohne: readonly string[] = [],
+): Promise<string[][]> {
+  const [gemerkt, posten] = await Promise.all([repo.absenderZiele(absender, max), repo.erkennungenMitAbsender(absender, max)]);
+  const je = new Map<string, Set<string>>();
+  for (const g of gemerkt) je.set(g.post, new Set(g.ziele));
+  for (const p of await repo.holeMappen(posten)) je.set(p.id, new Set([...(je.get(p.id) ?? []), ...alsListe(p.werte.bezug)]));
+  return [...je]
+    .filter(([post, z]) => !ohne.includes(post) && z.size)
+    .slice(0, max)
+    .map(([, z]) => [...z]);
+}
+
+/**
  * Namen eines Typs für die Überschrift (#1673): Name, Mehrzahl, Beschriftungen in anderen Sprachen und gleichbedeutende
  * Wörter dazu („Police“ zu „Vertrag“, aus der Werkbank). Als eigene Einträge für `typAusText`.
  */
@@ -37,6 +59,43 @@ export function namenVon(zt: Mappentyp, gruppen: readonly string[][]): Array<Pic
   const klein = new Set(eigene.map((x) => x.toLocaleLowerCase('de-DE')));
   const dazu = gruppen.filter((g) => g.some((w) => klein.has(w.trim().toLocaleLowerCase('de-DE')))).flat();
   return [...new Set([...eigene, ...dazu.map((x) => x.trim())])].map((name) => ({ id: zt.id, name }));
+}
+
+/**
+ * Dokumentarten als Überschrift (#2012): Steht eine der Arten vom Anfang von „Woran man ihn erkennt“ als Überschrift im
+ * Dokument (nicht als Feldname wie „Vertragsnummer:“), zählt sie für den Kern wie der Name des Typs – „Lohnsteuer-
+ * bescheinigung“ spricht für den Steuernachweis, nicht für die Bescheinigung. Eine Art, die Name eines anderen Kandidaten
+ * ist („Zulassungsbescheinigung“ beim Fahrzeug), gehört diesem. Strenger als beim Namen: auch oben im Brief nie als
+ * Fortsetzung eines Satzes („… den Kaufbeleg und die⏎Wartungsnachweise.“). Je Typ die Arten, die so im Dokument stehen.
+ */
+export function artenAlsNamen(
+  text: string,
+  ziele: readonly Mappentyp[],
+): Map<string, Array<Pick<Mappentyp, 'id' | 'name'> & { dokumentart: true }>> {
+  const fremd = new Map<string, string>();
+  for (const zt of ziele)
+    for (const n of [
+      zt.name,
+      zt.mehrzahl ?? '',
+      ...Object.values(zt.beschriftungen ?? {}).flatMap((b) => [b?.name ?? '', b?.mehrzahl ?? '']),
+    ])
+      if (n.trim()) fremd.set(n.trim().toLocaleLowerCase('de-DE'), zt.id);
+  const erg = new Map<string, Array<Pick<Mappentyp, 'id' | 'name'> & { dokumentart: true }>>();
+  for (const zt of ziele) {
+    const arten = [zt.erkennbarAn, ...Object.values(zt.beschriftungen ?? {}).map((b) => b?.erkennbarAn)].flatMap(dokumentarten);
+    const da = [...new Set(arten)].filter((art) => {
+      const anderer = fremd.get(art.toLocaleLowerCase('de-DE'));
+      if (anderer && anderer !== zt.id) return false;
+      const f = typAusText(text, [{ id: zt.id, name: art, dokumentart: true }], { streng: true });
+      return !!f && !/^[ \t]*:/u.test(f.fundstelle.slice(f.wort.length));
+    });
+    if (da.length)
+      erg.set(
+        zt.id,
+        da.map((name) => ({ id: zt.id, name, dokumentart: true as const })),
+      );
+  }
+  return erg;
 }
 
 /**
@@ -95,8 +154,7 @@ export async function perAbsender(
   }
   if (!absender) return leer;
   const kandidaten = new Map(ziele.filter((x) => !istAbsenderTyp(x)).map((x) => [x.id, x] as const));
-  const frueher = (await repo.erkennungenMitAbsender(absender, FRUEHERE_POST_MAX)).filter((id) => !posten.includes(id));
-  const jePost = (await repo.holeMappen(frueher)).map((p) => alsListe(p.werte.bezug));
+  const jePost = await fruehereZiele(repo, absender, FRUEHERE_POST_MAX, posten);
   const ziel = await repo.holeMappen([...new Set(jePost.flat())].filter((id) => id !== ohne));
   const lesbar = await d.rechtepruefung.lesbare(z, [...ziel.map((m) => m.id), absender]);
   const typVon = new Map(ziel.filter((m) => lesbar.has(m.id) && kandidaten.has(m.typId)).map((m) => [m.id, m.typId] as const));

@@ -9,7 +9,7 @@ import { ausfuehren, neuerLauf } from './ausfuehren';
 import { pruefeAlles, speichereDatei } from './datei';
 import { Navigation, useSenden, zurueckVon } from './ablauf';
 import { NR, Rahmen, REIHE, SCHRITTE, type Leiste } from './rahmen';
-import { geheim, setzeSammlung, setzeStand, type Ansicht, type Sammlung } from './stand';
+import { geheim, mitBeispielablage, setzeSammlung, setzeStand, type Ansicht, type Sammlung } from './stand';
 
 /** Zusammenfassung vor „Jetzt einrichten“ (#1279 aus Schritte.tsx gezogen). */
 
@@ -105,6 +105,10 @@ function ZfNutzung({ s }: { s: Sammlung }) {
           vorlage: VORLAGEN[s.werkbank ?? vorlageFuer({ beruflich: beruflichBei(s.nutzung) })].name,
         })}
       </p>
+      <p>
+        {t('einrichtung.optional.beispiele.titel')}:{' '}
+        {mitBeispielablage(s) ? t('einrichtung.zf.beispielablage') : t('einrichtung.zf.nein')}
+      </p>
       {beruflichBei(s.nutzung) && (
         <p>
           {t('einrichtung.zf.organisation')}:{' '}
@@ -172,8 +176,6 @@ function ZfOptional({ s }: { s: Sammlung }) {
           <span className="leise">{t('einrichtung.optional.bundesland.keins')}</span>
         )}
       </dd>
-      <dt>{t('einrichtung.optional.beispiele.titel')}</dt>
-      <dd>{s.optional.beispielablage ? t('einrichtung.zf.beispielablage') : t('einrichtung.zf.nein')}</dd>
       {s.optional.hilfeOnline && (
         <>
           <dt>{t('einrichtung.zf.hilfe-online')}</dt>

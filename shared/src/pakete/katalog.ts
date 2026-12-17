@@ -58,6 +58,86 @@ export interface KatalogVersion {
   ergaenzt?: Ergaenzung;
   /** Sprachpaket (#731): Sprache, maschinell übersetzt oder geprüft – für den Hinweis im Katalog. */
   sprache?: KatalogSprache;
+  /** Angaben für „Was Ablago darf“ (#2022, dms-registry #342), nur bei Paketen mit Code; fehlt in älteren Katalogen. */
+  darf?: KatalogDarf;
+}
+
+/**
+ * Was Ablago für „Was Ablago darf“ aus dem Manifest braucht (#2022): feste Ziele im Internet (`code.netz`), Adressen,
+ * die man selbst einträgt (Einstellungen vom Typ „adresse“), Schnittstellen (eingebauter Helfer) und Herausgeber. Der
+ * signierte Katalog trägt sie je Version, damit der Einrichtungsassistent die Pakete ohne ihre Archive einordnet.
+ */
+export interface KatalogDarf {
+  netz: string[];
+  adressen: Array<{ schluessel: string; name: string }>;
+  schnittstellen: string[];
+  herausgeber?: string;
+}
+
+const texte = (v: unknown): string[] | null =>
+  Array.isArray(v) && v.length <= 200 && v.every((x) => typeof x === 'string' && x.length <= 300) ? (v as string[]) : null;
+
+/** Liest `darf` einer Katalogversion (#2022); Ungültiges zählt als fehlend – dann lädt Ablago das Archiv wie bisher. */
+export function liesKatalogDarf(v: unknown): KatalogDarf | undefined {
+  if (!v || typeof v !== 'object' || Array.isArray(v)) return undefined;
+  const o = v as Record<string, unknown>;
+  const netz = texte(o.netz);
+  const schnittstellen = texte(o.schnittstellen);
+  const adressen = Array.isArray(o.adressen) && o.adressen.length <= 50 ? o.adressen : null;
+  if (!netz || !schnittstellen || !adressen) return undefined;
+  const a: KatalogDarf['adressen'] = [];
+  for (const x of adressen) {
+    const e = x as Record<string, unknown> | null;
+    if (!e || typeof e.schluessel !== 'string' || typeof e.name !== 'string') return undefined;
+    a.push({ schluessel: e.schluessel, name: e.name || e.schluessel });
+  }
+  return {
+    netz,
+    adressen: a,
+    schnittstellen,
+    ...(typeof o.herausgeber === 'string' && o.herausgeber ? { herausgeber: o.herausgeber } : {}),
+  };
+}
+
+/** Dieselben Angaben aus dem Code eines geladenen Pakets (#2022) – zum Vergleich beim Installieren. */
+export function darfAusCode(code: PaketCode | null | undefined, herausgeber: string | null | undefined): KatalogDarf {
+  return {
+    netz: code?.netz ?? [],
+    adressen: code?.adressen ?? [],
+    schnittstellen: code?.rechte.schnittstellen ?? [],
+    ...(herausgeber ? { herausgeber } : {}),
+  };
+}
+
+/** Stimmen die Angaben aus dem Katalog mit denen aus dem Archiv überein (#2022)? Reihenfolge und Doppelte zählen nicht. */
+export function gleicheDarf(a: KatalogDarf, b: KatalogDarf): boolean {
+  const menge = (l: string[]) => [...new Set(l)].sort().join('\n');
+  const adr = (d: KatalogDarf) => menge(d.adressen.map((x) => `${x.schluessel}\t${x.name}`));
+  return (
+    menge(a.netz) === menge(b.netz) &&
+    menge(a.schnittstellen) === menge(b.schnittstellen) &&
+    adr(a) === adr(b) &&
+    (a.herausgeber ?? '') === (b.herausgeber ?? '')
+  );
+}
+
+/**
+ * Der Teil des Codes, den „Was Ablago darf“ liest (#2022): Netz, Adressen und Schnittstellen – für `darfStufe`, wenn
+ * die Angaben aus dem Katalog kommen. Ereignisse und weitere Rechte bleiben leer; installiert wird nie damit.
+ */
+export function codeAusDarf(d: KatalogDarf): PaketCode {
+  return {
+    sprache: '',
+    ereignisse: [],
+    rechte: {
+      lesen: [],
+      schreiben: [],
+      dokumente: 'keine',
+      schnittstellen: d.schnittstellen as NonNullable<PaketCode['rechte']['schnittstellen']>,
+    },
+    netz: d.netz,
+    ...(d.adressen.length ? { adressen: d.adressen } : {}),
+  };
 }
 /** Angaben eines Sprachpakets im Katalog (#731, dms-registry #116). */
 export interface KatalogSprache {

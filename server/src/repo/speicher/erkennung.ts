@@ -4,7 +4,7 @@ import type { SpeicherKontext } from './kontext';
 
 /** Vektoren der Dokumente und Ergebnisse der Erkennung (#336). */
 export function speicherErkennung(sp: SpeicherKontext) {
-  const { mappen, dokumente, erkennungen, texte, vektoren } = sp;
+  const { mappen, dokumente, erkennungen, absenderZiele, texte, vektoren } = sp;
   return {
     /* Vektoren (#442): mit dem Dokument weg wie ON DELETE CASCADE. */
     async vektorSetze(e) {
@@ -75,6 +75,25 @@ export function speicherErkennung(sp: SpeicherKontext) {
         .sort((a, b) => b[1].zeit.localeCompare(a[1].zeit))
         .slice(0, max)
         .map(([id]) => id);
+    },
+    /* Wohin Post eines Absenders ging (#2013): mit Absender oder Zielmappe weg wie ON DELETE CASCADE. */
+    async merkeAbsenderZiel(absenderId, postId, zielId) {
+      if (mappen.has(absenderId) && mappen.has(zielId))
+        absenderZiele.set(`${postId}|${zielId}`, { absenderId, postId, zielId, zeit: jetzt() });
+    },
+    async absenderZiele(absenderId, max) {
+      const je = new Map<string, { ziele: string[]; zuletzt: string }>();
+      for (const e of [...absenderZiele.values()].sort((a, b) => a.zeit.localeCompare(b.zeit)))
+        if (e.absenderId === absenderId && mappen.has(absenderId) && mappen.has(e.zielId)) {
+          const x = je.get(e.postId) ?? { ziele: [], zuletzt: e.zeit };
+          x.ziele.push(e.zielId);
+          x.zuletzt = e.zeit;
+          je.set(e.postId, x);
+        }
+      return [...je]
+        .sort((a, b) => b[1].zuletzt.localeCompare(a[1].zuletzt))
+        .slice(0, max)
+        .map(([post, x]) => ({ post, ziele: x.ziele }));
     },
   } satisfies RepoTeil;
 }

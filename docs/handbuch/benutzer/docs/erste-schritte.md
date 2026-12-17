@@ -80,6 +80,10 @@ Steht neben einer Überschrift ein kleines **?**, öffnet es in einem neuen Tab 
     - Bei sehr Folgenreichem (Wiederherstellen einer Sicherung, Schlüssel wechseln) tippst du zur Bestätigung ein Wort ein.
     - Auf dem Smartphone erscheint die Frage unten am Bildschirm, mit großen Knöpfen.
 
+## Dein erster Brief { #erster-brief }
+
+Solange noch keine eigene Post in der Ablage liegt, zeigt die [Startseite](startseite.md#erster-brief) oben **Leg deinen ersten Brief ab**: am Handy **Foto machen**, sonst **Datei auswählen** – oder die Datei einfach auf die Seite ziehen. Daraus wird eine [Post](post.md), und Ablago schlägt vor, wohin sie gehört.
+
 ## Was Ablago darf { #was-ablago-darf }
 
 Wer Ablago verwaltet, legt einmal fest, **was Ablago darf**: welche Pakete es nutzen darf – etwa nur Vorlagen oder auch Helfer, die Dienste im Netz nutzen – und wie viel es von sich aus tut. Ablago hält sich daran und fragt innerhalb dieser Grenze nicht mehr einzeln nach. Für dich ändert sich beim Arbeiten nichts; fehlt dir eine Funktion aus einem Paket, frag die Person, die Ablago verwaltet. Was Ablago mitbringt, etwa die Texterkennung, arbeitet immer.

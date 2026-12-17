@@ -242,6 +242,10 @@ export function speicherDateien(sp: SpeicherKontext) {
         .sort((a, b) => a.erstellt.localeCompare(b.erstellt) || a.id.localeCompare(b.id))
         .map(kopie);
     },
+    async gibtEigeneDokumente() {
+      for (const d of dokumente.values()) if (d.herkunft !== 'paket') return true;
+      return false;
+    },
     async dokumentTypen() {
       const z: Record<string, number> = {};
       for (const d of dokumente.values()) z[d.mime] = (z[d.mime] ?? 0) + 1;

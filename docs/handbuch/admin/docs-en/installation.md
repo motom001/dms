@@ -11,7 +11,7 @@ Ablago runs – **recommended** – as two containers: the application (`ghcr.io
 
 ## The setup assistant {#der-einrichtungsassistent}
 
-On the first visit, an assistant guides you through setup in twelve steps. Every step has a **?** at the top that opens exactly the matching section here.
+On the first visit, an assistant guides you through setup in up to twelve steps. Every step has a **?** at the top that opens exactly the matching section here. Steps your installation does not need are left out of the step bar and the count: from the home network usually the [code](#einrichtungscode), with a database already connected (e.g. in the `dms-komplett` image or with `ABLAGO_DATABASE_URL`) the [database](#datenbank). Then there are ten steps.
 
 **First collect, then set up:** language, code, database and "New or backup" take effect immediately because they are technically necessary. From "Library" onwards the assistant only collects: name of the Library, your account, what you use Ablago for, what Ablago may do, packages and optional items. **Nothing** is created in the process. With **Back** or a click in the step bar you can get to each of these steps at any time. At the end the [summary](#zusammenfassung) shows everything on one page, and only **Set up now** gets going. If you cancel before that or reload the page, no half-finished setup remains. The browser remembers your entries until then, but not passwords.
 
@@ -29,7 +29,7 @@ The first step asks in which language Ablago talks to you: **Deutsch** or **Engl
 
 ![Setup code](bilder/einrichtung-code.png)
 
-If you set up Ablago **from your home network**, i.e. from a computer or phone at home, the assistant skips this step. Only when you open Ablago **from outside**, for example through a port forwarding or a reverse proxy, does it ask for a code like `K7PX-3MNA-Q9TR`. That way no stranger from the internet can take over setup. The code is in two places:
+If you set up Ablago **from your home network**, i.e. from a computer or phone at home, the assistant skips this step. The same holds in the **first 5 minutes after every start**, from outside too: whoever has just started Ablago usually sets it up right away. If you come later, simply restart the container. Only after that, when you open Ablago **from outside**, for example through a port forwarding or a reverse proxy, does it ask for a code like `K7PX-3MNA-Q9TR`. That way no stranger from the internet can take over setup. The code is in two places:
 
 - in the **container's log** – in the NAS's Docker interface, open the project's container `app` and look at the log (on UGREEN *Docker → Container → dms-app → Log*, on Synology *Container Manager → Container → Details → Log*) or `docker compose logs app` (with [dms-komplett](https://help.ablago.app/installieren/aktuell/en/komplett/): `docker compose logs dms`). You are looking for the line `Einrichtungscode für Ablago: XXXX-XXXX-XXXX`;
 - in the file **`EINRICHTUNGSCODE`** in the folder `geheim` (in the template `/volume1/docker/dms/geheim`).
@@ -37,6 +37,13 @@ If you set up Ablago **from your home network**, i.e. from a computer or phone a
 Where exactly that is on your device is shown by the guide for your platform under [How do I get a DMS?](https://help.ablago.app/installieren/aktuell/en/) – for Synology, UGREEN, QNAP, Unraid, TrueNAS, umbrelOS, ZimaOS, CasaOS and others.
 
 After "Set up now" the code is worthless; Ablago deletes the file. After ten wrong attempts it blocks input for ten minutes.
+
+**Your own code or a link.** If you don't want to search the log, there are two more ways:
+
+- **Set your own code.** Put `ABLAGO_EINRICHTUNGSCODE` with your own code into the compose file, at least 12 letters and digits, 6 of them different. The assistant then asks for exactly this code. A weaker value doesn't count: Ablago names the reason in the log and creates a random code. Ablago doesn't write your own code to the log. Whoever provides Ablago automatically, a hoster for example, can instead put the code into the file `EINRICHTUNGSCODE` in the folder `geheim` beforehand. Remove the variable after setup, otherwise it stays in the compose file and in `docker inspect`.
+- **Send a link.** Next to the code, the log shows the line `Link zum Weitergeben: <Adresse von Ablago>/#einrichtungscode=XXXX-XXXX-XXXX` (link to pass on). Fill in the address under which Ablago can be reached from outside and send the link to the person who sets up. Whoever opens it skips the step. The code sits after the `#`: browsers never send this part to Ablago or a reverse proxy, so it ends up in no access log. Ablago removes it from the address bar right after opening.
+
+Code, link and time window only work until "Set up now". Whoever has the link or the code can take over setup – so send it only to the person who sets up, and preferably shortly before. You set the time window with `ABLAGO_EINRICHTUNGSFENSTER` (minutes, `0` switches it off).
 
 What counts as home network is checked as for [emergency access](anmeldeschutz.md): private addresses, behind a reverse proxy only with a matching `ABLAGO_TRUST_PROXY`. If you share your network with people you don't want to leave setup to (for example in a shared flat or a dorm), `ABLAGO_EINRICHTUNGSCODE=immer` requires the code in the home network too.
 
@@ -77,6 +84,7 @@ First you choose **how you all sign in**: **With a password only** (preselected;
 - **For my work or my business** and **Both** set the attribute [used for work](organisation.md#nutzung): folder types then show their work-related fields, and packages that keep records longer for work use set this up straight away when installed.
 - The answer **helps decide which packages Ablago chooses** ([Packages](#pakete-dazuholen)): for home Basis, Household, Contracts and Invoices; for work Basis, Contracts, Invoices and Compliance; for "Both" all of them – as far as they exist in the catalogue and [What may Ablago do?](#was-darf-ablago) allows them.
 - **How much should the Workbench show?** After the answer you choose one of the five levels *Beginner*, *Household*, *Self-employed*, *Business* or *Everything*. Preselected is *Beginner* for home and *Self-employed* for work. Everyone who manages can later choose a different level for themselves (see [Customising the workbench](uebersicht.md#werkbank-anpassen)).
+- **Would you like to start with demo data?** A question of its own in this step: **Yes, with demo data** loads, with **Set up now**, the invented documents of Lena and her family, **No, start empty** does not. Preselected is *Yes* for home and *No* for work. The packages needed come along when loading; under **Workbench → [Demo data](demodaten.md)** the documents are gone again with one click.
 
 **Your organisation:** for work use, the step asks right below for your own organisation – name, address, email and phone. Only the name is required, everything else is optional. With **Set up now**, Ablago creates an organisation with the attribute [own organisation](organisation.md) from it, so Ablago knows who "we" are, for example for GDPR access requests. This needs the **Basis** package (1.7.0 or later) – once an organisation is entered, Basis is required, and the summary tells you if it is missing. If you leave all fields empty, Ablago creates none; you can do that later in the library.
 
@@ -104,7 +112,7 @@ Installation only happens with **Set up now**; here you only see what is coming.
 - **No packages are added on their own later**, even if the catalogue recommends new ones.
 - The list of installed packages and who chose them (Ablago or you) is recorded in the evidence journal (operation, packages).
 
-**Next** leads to **one** page with the packages' questions: the [permissions](pakete.md#rechte-eines-pakets) of all packages with code (one tick for all), names only in case of conflicts, supplied automations and required settings, then **Take over packages and continue** (see [Installing several packages in one step](pakete.md#mehrere-pakete-in-einem-schritt-installieren)). Examples are only asked about under [Optional items](#optionales).
+**Next** leads to **one** page with the packages' questions: the [permissions](pakete.md#rechte-eines-pakets) of all packages with code (one tick for all), names only in case of conflicts, supplied automations and required settings, then **Take over packages and continue** (see [Installing several packages in one step](pakete.md#mehrere-pakete-in-einem-schritt-installieren)). Examples are already asked about in the [Use](#nutzung) step.
 
 **Choose yourself** shows the whole catalogue as under Workbench → Packages. What the first question does not allow is greyed out, with the reason in words. **Dependencies come along**, e.g. "Basis" for "Household"; **Further languages?** asks for additional languages of text recognition. **Show Ablago's choice** leads back. **Skip** is possible at any time; you add packages later under **Workbench → [Packages](pakete.md)**.
 
@@ -118,7 +126,6 @@ Five sections of the same structure, without save buttons of their own:
 
 - **Ablago's address**, suggested with the address in the browser. Clear the field if Ablago is not to have a fixed address.
 - **Region:** the state for public holidays, at first *none*. You set country and time zone under [Workbench → Settings → Region](region.md).
-- **Demo data:** a single question, **Start with demo data** – the invented documents of Lena and her family, the packages needed come along, gone again in one click (see [Demo data](demodaten.md)).
 - **Email sending:** only after the tick "Set up email sending now". For [email sending](e-mail-versand.md) your address and password are usually enough; the assistant suggests server, user and sender and marks them, **Next** takes them over into the summary. Sending is only set up with **Set up now**. You can test it after setup under **Workbench → Email and address**.
 - **Emergency contacts:** people you trust for an emergency, with name, email and optionally phone and note. They get no access, only a short info email without a link once sending is set up, and appear on the emergency sheet under "Whom to ask?". They are added with **Set up now**; later you manage them under [Workbench → Encryption](verschluesselung.md#notfallkontakte). They are deliberately not in the configuration file – it's third-party data.
 
@@ -147,6 +154,8 @@ Below it, the assistant offers **two-factor sign-in** – with **Set up now** (a
 If the assistant runs over **HTTPS** (or on `localhost`), it then offers a **passkey**: **Add now** creates it on this device (fingerprint, face or PIN); **Later** works too – at any time under **My account → Security → Passkeys**. Without HTTPS the offer is missing, because passkeys do not work there (see [Passkeys](anmeldeschutz.md#passkeys)).
 
 Plus links to both manuals, "Report a problem" as a prepared GitHub issue and the note about GitHub Sponsors.
+
+**Where you go next:** If you chose **For home** and the *Beginner* level in the [Use](#nutzung) step, **Complete setup** ends administration mode and opens the home page of the Library – where the card **File your first letter** is waiting ([Home page](https://help.ablago.app/benutzer/aktuell/en/startseite/#erster-brief)). With any other choice the Workbench opens. In both cases the Workbench tour only starts when you open it for the first time.
 
 Afterwards: how to continue is summarised under [Setting up in five steps](fuenf-schritte.md) – switch on the schedule under **Workbench → [Backup](sicherung.md)**, create your own [folder types](mappentypen.md) and [invite more users](benutzer.md) – ideally also a second person who may manage.
 
@@ -240,7 +249,8 @@ These settings are environment variables in the Compose project:
 | --- | --- |
 | `ABLAGO_DATABASE_URL` | Only for switching over: taken over into the [database connection](#datenbank-anbindung) at the first start and ignored afterwards |
 | `ABLAGO_DB_PASSWORT`, `ABLAGO_DB_HOST`, `ABLAGO_DB_PORT` | Instead of `ABLAGO_DATABASE_URL`: password (and server, default `db`, and port, default `5432`) of the standard connection; likewise only for the first start |
-| `ABLAGO_EINRICHTUNGSCODE` | Empty (default): from the home network setup works without a code, from outside only with the [setup code](#einrichtungscode). `immer`: code in the home network too, for example in a shared network. `aus`: setup assistant without a code – for app stores in which the container log can't be read without a command line. Until whoever administers Ablago is created, anyone in the home network can then take over setup. From outside private networks (also via a reverse proxy, see `ABLAGO_TRUST_PROXY`) Ablago refuses setup without a code; the start log says "ohne Einrichtungscode – nur aus dem Heimnetz" (without setup code – home network only) |
+| `ABLAGO_EINRICHTUNGSCODE` | Empty (default): from the home network setup works without a code, from outside only with the [setup code](#einrichtungscode). Any other value with at least 12 letters and digits is your own code instead of the random one. `immer`: code in the home network too, for example in a shared network. `aus`: setup assistant without a code – for app stores in which the container log can't be read without a command line. Until whoever administers Ablago is created, anyone in the home network can then take over setup. From outside private networks (also via a reverse proxy, see `ABLAGO_TRUST_PROXY`) Ablago refuses setup without a code; the start log says "ohne Einrichtungscode – nur aus dem Heimnetz" (without setup code – home network only) |
+| `ABLAGO_EINRICHTUNGSFENSTER` | Minutes after every start in which setup works without a [setup code](#einrichtungscode), from outside too. Empty (default): 5, with `ABLAGO_EINRICHTUNGSCODE=immer`: 0. `0` switches the time window off, at most 60 |
 | `ABLAGO_TRUST_PROXY` | Whom Ablago believes a reverse proxy's information from. Not set or `auto`: your own computer and private networks – fits almost always. `false` (also `0`, `no`, `off`, `nein`): nobody, `true`: everyone, or a list like `172.18.0.0/16`. If a network covers the gateway of the Docker network, Ablago also believes requests that merely come through the gateway – then enter only your proxy's address, e.g. `172.17.0.1`; the Workbench points this out. An invalid value counts as `false`, with a message in the log. See [Behind a reverse proxy](#hinter-einem-reverse-proxy) |
 | `ABLAGO_EINBETTEN` | Pages that may embed Ablago (e.g. a dashboard), such as `https://ha.example.org http://nas.home.arpa:8123`. Not set: only Ablago itself. See [Security headers](#sicherheits-header) |
 | `ABLAGO_LOG_LEVEL` | Base level of the log: `debug`, `info` (default), `warn`, `error`. `debug` applies from the first line of the start and ends by itself after 24 hours (see [Debug mode](fehlersuche.md#debug-modus)) |

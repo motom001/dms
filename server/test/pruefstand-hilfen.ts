@@ -95,6 +95,10 @@ export interface Ergebnis {
   text?: { zeichen: number };
   fuellTyp?: string;
   fehler?: string[];
+  /** Erstes Dokument dieses Absenders im Lauf. */
+  absenderErstes?: boolean;
+  /** Je Weg, wie er geantwortet hat (ok, leer, fehler …). */
+  wegeStand?: Array<{ weg: string; stand: string; paket?: string }>;
 }
 interface SatzDokument {
   id: string;
@@ -122,7 +126,7 @@ export interface Pruefstand {
     noetigePakete(s: Satz): string[];
   };
   wertung: {
-    gleich(a: unknown, b: unknown): boolean;
+    gleich(a: unknown, b: unknown, o?: { monat?: boolean }): boolean;
     auswerten(e: Ergebnis[]): Auswertung;
     bewerte(e: Ergebnis): Record<string, unknown>;
     anteil(k: Kennzahl): number | null;

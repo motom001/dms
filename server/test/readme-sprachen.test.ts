@@ -2,7 +2,7 @@
  * Bilder der README je Sprache (#574): README.en.md bindet nur englische Grafiken ein (`name.en.svg`), README.md
  * nur deutsche. Ausnahme sind Bildschirmfotos der Oberfläche, solange es sie nur auf Deutsch gibt (#357) – dann
  * steht in README.en.md direkt darunter der Hinweis „German only“. Abzeichen tragen in jeder Fassung eigene
- * Beschriftungen. Regel: CONTRIBUTING.md / CONTRIBUTING.en.md → Grafiken und Bilder je Sprache.
+ * Beschriftungen; Abzeichen von Verzeichnissen gibt es nur in einer Fassung. Regel: CONTRIBUTING.md / CONTRIBUTING.en.md → Grafiken und Bilder je Sprache.
  */
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
@@ -11,13 +11,20 @@ import { describe, it } from 'node:test';
 const WURZEL = new URL('../../', import.meta.url);
 const lies = (datei: string) => readFileSync(new URL(datei, WURZEL), 'utf8');
 
-/** Bildschirmfotos der Oberfläche aus dem Handbuch-Workflow, die es noch nicht auf Englisch gibt. */
-const NUR_DEUTSCH = ['bilder/readme.png', 'bilder/readme-dunkel.png'];
+/** Bildschirmfotos und Videovorschauen der Oberfläche, die es noch nicht auf Englisch gibt. */
+const NUR_DEUTSCH = [
+  'bilder/readme.png',
+  'bilder/readme-dunkel.png',
+  // Bewegte Vorschau des Videos „Neue Post ablegen“ von cdn.ablago.app: aufgenommen mit der deutschen Oberfläche.
+  'videos/neue-post-ablegen.gif',
+];
 /** Abzeichen: Dienste, die das Bild selbst erzeugen (die Beschriftung steht in der Adresse). */
 const ABZEICHEN = [
   /^https:\/\/img\.shields\.io\//,
   /^https:\/\/api\.scorecard\.dev\//,
   /^https:\/\/github\.com\/[^/]+\/[^/]+\/actions\/workflows\/.+\/badge\.svg$/,
+  // Verzeichnisse, die Ablago führen: ihr Abzeichen gibt es nur in einer Fassung, mit dem Namen des Verzeichnisses.
+  /^https:\/\/www\.opensourcealternatives\.to\/badge-osa\.svg$/,
 ];
 
 /** Alle Bilder einer Markdown-Datei: ![…](…), <img src>, <source srcset>. */

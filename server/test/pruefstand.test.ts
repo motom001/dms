@@ -88,6 +88,10 @@ describe('Prüfstand: Werte vergleichen und werten', () => {
     assert.ok(gleich('Beispiel  Strom', 'beispiel strom'));
     assert.ok(gleich('2026-01-31', '2026-01-31'));
     assert.ok(!gleich('2026-01-31', '2026-02-01'));
+    // Genauigkeit Monat (#2010): Ablago speichert den Monatsletzten – Jahr und Monat zählen.
+    assert.ok(gleich('2025-06-01', '2025-06-30', { monat: true }));
+    assert.ok(!gleich('2025-06-01', '2025-07-31', { monat: true }));
+    assert.ok(!gleich('2025-06-01', '2025-06-30'));
     assert.ok(!gleich('x', null));
   });
   it('zählt nur Messbares und jeden Weg für sich', () => {
@@ -195,6 +199,45 @@ describe('Prüfstand: Bericht mit Vergleich zum letzten', () => {
     assert.match(md2, /> \*\*Hinweis:\*\*/);
     assert.match(md2, /jetzt nicht: messen: b/);
     assert.match(md2, /org_x: ohne iban/);
+  });
+});
+
+describe('Prüfstand: Lernen gegen Messen und Ähnlichkeit im Bericht (#2013)', () => {
+  it('stellt den Lernlauf dem Lauf ohne Lernen gegenüber und zeigt, wie oft die Ähnlichkeit geantwortet hat', () => {
+    const ber = join(ordner, 'berichte-lernen');
+    const falsch = { typen: [{ typ: 'aemter:bescheid', sicherheit: 0.5, belege: [] }] };
+    const bekannt = { absenderErstes: false };
+    const erstes = { absenderErstes: true };
+    const lauf = (name: string, lernen: boolean, e: Ergebnis[]) => ({
+      name,
+      satz: { name: 'mini', commit: 'abc', dokumente: e.length },
+      ablago: { version: '0.1.0', pakete: [] },
+      lauf: { lernen, auffuellen: null, zusatz: name.endsWith('-ki') ? ['ki_aehnlich'] : [], ergebnisse: e, hinweise: [] },
+    });
+    const aeh = (stand: string) => ({ wegeStand: [{ weg: 'aehnlichkeit', stand }] });
+    const datei = (n: string, inhalt: unknown) => {
+      const f = join(ordner, n);
+      writeFileSync(f, JSON.stringify(inhalt));
+      return f;
+    };
+    const dateien = [
+      datei('m.json', lauf('messen', false, [ergebnis('a', erstes), ergebnis('b', { ...falsch, ...bekannt })])),
+      datei('l.json', lauf('lernen', true, [ergebnis('a', erstes), ergebnis('b', bekannt)])),
+      datei('mk.json', lauf('messen-ki', false, [ergebnis('a', aeh('leer')), ergebnis('b', aeh('ok'))])),
+      datei('lk.json', lauf('lernen-ki', true, [ergebnis('a', aeh('leer'))])),
+    ];
+    const r = ps.cli.bericht({ ordner: ber, dateien }, new Date('2026-12-16T10:00:00Z'));
+    const md = readFileSync(`${r.stamm}.md`, 'utf8');
+    assert.match(md, /## Lernen gegen Messen/);
+    assert.match(md, /\| lernen gegen messen \| Mappentyp Platz 1 \| 50\.0 % \(1\/2\) \| 100\.0 % \(2\/2\) \| \+50\.0 \|/);
+    assert.match(
+      md,
+      /\| lernen gegen messen \| Mappentyp Platz 1, Absender bekannt \| 0\.0 % \(0\/1\) \| 100\.0 % \(1\/1\) \| \+100\.0 \|/,
+    );
+    // Nur gemeinsame Dokumente: „lernen-ki“ hat nur „a“.
+    assert.match(md, /\| lernen-ki gegen messen-ki \| Mappentyp Platz 1 \| 100\.0 % \(1\/1\) \| 100\.0 % \(1\/1\) \| \+0\.0 \|/);
+    assert.match(md, /## Ähnlichkeit/);
+    assert.match(md, /\| „Wohin gehört das\?“ geantwortet \| (leer 1 · ok 1|ok 1 · leer 1) \| leer 1 \|/);
   });
 });
 

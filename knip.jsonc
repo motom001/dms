@@ -16,6 +16,9 @@
         // Bindet mkdocs über extra_javascript ein (docs/handbuch/benutzer/mkdocs.yml).
         "docs/handbuch/benutzer/docs/javascripts/selbstcheck.js",
         "docs/handbuch/benutzer/docs/javascripts/aufklappen.js",
+        // Videos (#2028): aufnehmen.mjs startet der Workflow „Videos“, seite.js lädt die gebaute Videoseite per <script>.
+        "docs/handbuch/videos/aufnehmen.mjs",
+        "docs/handbuch/videos/seite/seite.js",
       ],
       "project": [".github/werkzeuge/**", "docs/handbuch/**/*.{js,mjs,ts}"],
     },

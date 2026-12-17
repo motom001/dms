@@ -144,8 +144,7 @@ export function sicherungUndAnbindung(u: WerkbankUebersicht, h: Hinweis[], mitNo
       art: 'info',
       text: (
         <>
-          <strong>{t('werkbank.demodaten.uebersicht', { anzahl: u.demodaten })}</strong>{' '}
-          {t('werkbank.demodaten.uebersicht.text')}
+          <strong>{t('werkbank.demodaten.uebersicht', { anzahl: u.demodaten })}</strong> {t('werkbank.demodaten.uebersicht.text')}
         </>
       ),
       ziel: '/werkbank/demodaten',

@@ -18,10 +18,14 @@ const zahl = (w) => (typeof w === 'number' ? w : istObjekt(w) && typeof w.betrag
 /**
  * Ist der vorgeschlagene Wert der erwartete? Verweise (`{ beispiel }`) und Vorgaben (`{ vorgabe }`) vergleicht der
  * Aufrufer über Schlüssel: Ablagos Mappen-Ids sind vorher in `schluessel` bzw. `vorgabe:<schluessel>` übersetzt.
+ * `monat`: Datumsfeld mit Genauigkeit Monat (#1722) – Ablago speichert den Monatsletzten, der Satz oft den Ersten; es
+ * zählen Jahr und Monat (#2010).
  */
-export function gleich(erwartet, bekommen) {
+export function gleich(erwartet, bekommen, { monat = false } = {}) {
   if (bekommen === undefined || bekommen === null || bekommen === '') return false;
-  if (Array.isArray(bekommen)) return bekommen.some((b) => gleich(erwartet, b));
+  if (Array.isArray(bekommen)) return bekommen.some((b) => gleich(erwartet, b, { monat }));
+  if (monat && typeof erwartet === 'string' && typeof bekommen === 'string' && /^\d{4}-\d{2}/.test(erwartet))
+    return erwartet.slice(0, 7) === bekommen.slice(0, 7);
   if (istObjekt(erwartet) && 'beispiel' in erwartet) return bekommen === erwartet.beispiel;
   if (istObjekt(erwartet) && 'vorgabe' in erwartet) return bekommen === `vorgabe:${erwartet.vorgabe}`;
   if (istObjekt(erwartet) && 'anzahl' in erwartet)

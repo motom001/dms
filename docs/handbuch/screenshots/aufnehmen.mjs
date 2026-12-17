@@ -721,9 +721,10 @@ async function einrichtenImBrowser(browser, bild) {
   await s.getByRole('heading', { name: w('Was darf Ablago?') }).waitFor();
   await bild(s, 'einrichtung-darf', { fullPage: true });
   await s.getByRole('button', { name: w('Weiter') }).click();
-  // Pakete (#460, #1566): Ablago wählt aus dem Katalog (ohne Internet: Hinweis), dann überspringen.
+  // Pakete (#460, #1566): Ablago wählt aus dem Katalog (ohne Internet: Hinweis), dann überspringen. Mit Internet lädt
+  // die Einordnung die Archive der Pakete mit Code (über 100 MB) – bei langsamem Netz länger als 30 s.
   await s.getByRole('heading', { name: w('Diese Pakete richtet Ablago für euch ein') }).waitFor();
-  await s.getByRole('button', { name: w('Überspringen') }).waitFor({ timeout: 30_000 });
+  await s.getByRole('button', { name: w('Überspringen') }).waitFor({ timeout: 120_000 });
   await bild(s, 'einrichtung-pakete', { fullPage: true });
   await s.getByRole('button', { name: w('Überspringen') }).click();
   await s.getByRole('heading', { name: w('Optionales') }).waitFor();
@@ -769,11 +770,15 @@ async function einrichtenImBrowser(browser, bild) {
     .first()
     .click();
   await s.getByRole('button', { name: w('Einrichtung abschließen') }).click();
-  await s.waitForURL(/\/werkbank/);
+  // Zu Hause als Einsteiger (#1999): Ablago beendet die Verwaltung und öffnet die Startseite der Ablage.
+  await s.waitForURL(/\/ablage\/start/);
   const sitzung = (await k.cookies()).find((c) => c.name === 'dms_sitzung');
   if (!sitzung) throw new Error('Nach der Einrichtung keine Sitzung im Browser.');
   cookie = `${sitzung.name}=${sitzung.value}`;
   await k.close();
+  // Die Bilder richten danach über die Schnittstelle ein: dafür wieder in den Verwaltungsmodus – so kurz nach der
+  // Anmeldung ohne erneute Abfrage.
+  await api('POST', '/api/konto/verwaltung', {});
 }
 
 /** Stand der Lasttest-Seite (#612) wie von GET /api/lasttest – erfundene, typische Werte für ein NAS. */

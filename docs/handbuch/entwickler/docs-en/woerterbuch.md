@@ -71,6 +71,7 @@ Ablago's code, interface and manuals use the same German words. This list gives,
 | Paketkatalog | `Katalog`, `OFFIZIELLER_KATALOG` | Package catalogue |
 | Passkey | `Passkeys`, `passkeys_<Konto>` | Passkey |
 | Person | `basis:person` | Person |
+| Plakette | `plaketten` | Badge |
 | Platzhalter | `Platzhalter (Baustein)`, `platzhalterFuer`, `{feld}` | Placeholder |
 | Probelauf | `trocken` | Trial run |
 | Prozent | `prozent`, `shared/src/feldarten.ts` | Percentage |
@@ -79,6 +80,7 @@ Ablago's code, interface and manuals use the same German words. This list gives,
 | Register | `Register` | Tab |
 | Rolle | `rolle (Systemtyp)`, `Benutzer.rollen` | Role |
 | Rundgang | `Rundgang`, `rundgaenge.yaml` | Tour |
+| Schutzart | `schutzart (voll`, `passwort`, `ohne)` | Sign-in protection |
 | Selbsttest | `Selbsttest` | Self-test |
 | Sonst | `sonst` | Otherwise |
 | Stichtag | `stichtag` | Reference date |
@@ -112,6 +114,7 @@ Ablago's code, interface and manuals use the same German words. This list gives,
 | Ziel nach außen | `AussenZiel`, `automatisierung_ziele`, `zielFuer` | Destination outside |
 | Zieltyp | `Feld.zielTypen`, `Feld.gleicherTyp`, `Feld.zielOptional`, `zielOptional (Paket)` | Target type |
 | Zu erledigen | `eingang` | To do |
+| Zugriffsstufe | `pc.stufe (1`, `2`, `3)` | Access level |
 | Zum Nachsehen | `nachsehen`, `NachsehenEintrag` | To review |
 | Zum Wiederfinden nutzen | `Feld.wiederfinden` | Use to find existing folders |
 | Zusammengesetztes Feld | `Feld typ: zusammengesetzt`, `vorlage` | Combined field |

@@ -279,7 +279,6 @@ export function OptionalSchritt({ s, zurWahl, leiste }: { s: Sammlung; zurWahl: 
       optional: {
         ...o,
         beispiele: false,
-        beispielablage: !!o.beispielablage,
         mail: m ? { ...m, ...angaben, mitPasswort: !!passwort } : null,
       },
     }));
@@ -317,12 +316,6 @@ export function OptionalSchritt({ s, zurWahl, leiste }: { s: Sammlung; zurWahl: 
               ))}
             </select>
           </Feld>
-        </section>
-        <section className="blatt">
-          <h2 className="h3">{t('einrichtung.optional.beispiele.titel')}</h2>
-          <HakenFeld beschriftung={t('einrichtung.optional.beispielablage')} hinweis={t('einrichtung.optional.beispielablage.hinweis')}>
-            <input type="checkbox" checked={!!o.beispielablage} onChange={(e) => setO({ ...o, beispielablage: e.target.checked })} />
-          </HakenFeld>
         </section>
         <section className="blatt" id="mail">
           <h2 className="h3">{t('einrichtung.optional.mail')}</h2>

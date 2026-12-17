@@ -410,7 +410,7 @@ export const mappenApi = {
     anfrage<{ tage: number; geleert: number; historieTage: number }>('PUT', '/api/werkbank/papierkorb/einstellungen', e),
   /* Fristen und Erinnerungen (#129–#132) */
   /** Startseite (#334): zuletzt geöffnete Mappen und ob es schon eigene Mappen gibt. */
-  startseite: () => anfrage<{ zuletzt: ZuletztGeoeffnet[]; leer: boolean }>('GET', '/api/startseite'),
+  startseite: () => anfrage<{ zuletzt: ZuletztGeoeffnet[]; leer: boolean; erstePost?: boolean }>('GET', '/api/startseite'),
   /** „Zuletzt geöffnet“ als Liste (#940): die letzten 25 lesbaren Mappen, neueste oben. */
   zuletztGeoeffnet: () => anfrage<ZuletztGeoeffnet[]>('GET', '/api/startseite/zuletzt'),
   /** Automatisierungsvorlage an einer Mappe anwenden (#1044): „Aufgabe vergeben“, „Erinnern“, Wiedervorlage … */

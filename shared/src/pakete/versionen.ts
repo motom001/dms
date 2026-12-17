@@ -11,6 +11,7 @@ import {
   type Ergaenzung,
   VERSION,
   liesErgaenzt,
+  liesKatalogDarf,
   liesKatalogSprache,
   liesKatalogPlaketten,
   liesErsetzt,
@@ -265,6 +266,8 @@ export function liesKatalog(j: unknown): Katalog {
           liesErgaenzt(v.ergaenzt, v.abhaengigkeiten && typeof v.abhaengigkeiten === 'object' ? v.abhaengigkeiten : {}).ergaenzt ??
           undefined,
         sprache: liesKatalogSprache(v.sprache),
+        // Was Ablago darf (#2022): nur bei Paketen mit Code; Ungültiges zählt als fehlend.
+        darf: v.code ? liesKatalogDarf(v.darf) : undefined,
       }))
       .sort((a, b) => vergleicheVersion(b.version, a.version));
     if (!versionen.length) continue;

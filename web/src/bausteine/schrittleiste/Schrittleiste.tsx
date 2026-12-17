@@ -8,6 +8,7 @@ import { Knopf } from '../knopf/Knopf';
  * „Paket erstellen“ und „Paket installieren“ nutzen genau diese. Erledigte Schritte sind anklickbar (zurück), der aktuelle
  * ist markiert (`aria-current="step"`), spätere sind gesperrt und nennen auf Klick den Grund (Leitsatz 6). Die Leiste
  * sagt Screenreadern „Schritt 2 von 3: Rechte“. Schrittnamen kurz, je ein Wort; „fertig“ ist kein eigener Schritt.
+ * Ausgelassene Schritte (#1996, z. B. „Code“ aus dem Heimnetz) fehlen ganz – in der Leiste, in der Nummer und in der Zählung.
  * Aussehen: `.assistent-schritte` (stile/gemeinsam-seiten.css). Anleitung: Entwicklerhandbuch „Gestaltung und Bausteine“.
  */
 export interface SchrittleisteProps {
@@ -19,21 +20,30 @@ export interface SchrittleisteProps {
   klick?(i: number): (() => void) | null;
   /** Grund, warum Schritt i gesperrt ist (Leitsatz 6); null = kein Grund zu zeigen. */
   gesperrt?(i: number): string | null;
+  /** Kommt in diesem Ablauf nicht vor (#1996): nicht zeigen, nicht mitzählen. Der aktuelle Schritt wird immer gezeigt. */
+  ausgelassen?(i: number): boolean;
 }
 
-export function Schrittleiste({ schritte, aktiv, erledigt, klick, gesperrt }: SchrittleisteProps) {
+export function Schrittleiste({ schritte, aktiv, erledigt, klick, gesperrt, ausgelassen }: SchrittleisteProps) {
   const [grund, setGrund] = useState<string | null>(null);
   const istErledigt = (i: number) => i !== aktiv && (erledigt ? erledigt(i) : i < aktiv);
+  // Index im Ablauf → Nummer in der Leiste; ausgelassene Schritte bekommen keine.
+  const sichtbar = schritte.map((_, i) => i).filter((i) => i === aktiv || !ausgelassen?.(i));
   return (
     <>
       <ol
         className="assistent-schritte"
-        aria-label={t('oberflaeche.schrittleiste.leiste', { nr: aktiv + 1, von: schritte.length, name: schritte[aktiv] ?? '' })}>
-        {schritte.map((s, i) => {
+        aria-label={t('oberflaeche.schrittleiste.leiste', {
+          nr: sichtbar.indexOf(aktiv) + 1 || aktiv + 1,
+          von: sichtbar.length,
+          name: schritte[aktiv] ?? '',
+        })}>
+        {sichtbar.map((i, nr) => {
+          const s = schritte[i]!;
           const inhalt = (
             <>
               <span className="nr" aria-hidden="true">
-                {istErledigt(i) ? <Symbol name="haken" /> : i + 1}
+                {istErledigt(i) ? <Symbol name="haken" /> : nr + 1}
               </span>
               <span className="name">{s}</span>
             </>

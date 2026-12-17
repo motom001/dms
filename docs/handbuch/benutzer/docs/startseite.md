@@ -36,6 +36,18 @@ Gesucht wird im **Suchfeld oben in der Kopfzeile** – es steht auf jeder Seite 
 - **Die Liste gehört dir allein.** Sie zeigt nur Mappen, die du noch lesen darfst; Mappen im Papierkorb fehlen.
 - Einen eigenen Eintrag links unter den Ansichten gibt es dafür nicht – der Weg führt über die Startseite.
 
+## Dein erster Brief { #erster-brief }
+
+Solange in deiner Ablage noch keine eigene Post liegt, steht über den Kacheln die Karte **Leg deinen ersten Brief ab**. Beispiele aus Paketen zählen dabei nicht mit. Die Karte zeigt drei Wege:
+
+- **Foto machen** – nur am Handy oder Tablet: öffnet die Kamera, mehrere Seiten werden ein PDF ([Post erfassen am Handy](post.md#post-erfassen-am-handy)).
+- **Datei auswählen** – ein PDF oder Bild von deinem Gerät. Du kannst die Datei auch einfach auf die Seite ziehen.
+- **Weitere Wege: E-Mail, Scanner, Eingangsordner** – führt zu [Neue Post](post.md#neue-post) hier im Handbuch.
+
+Daraus wird eine [Post](post.md); Ablago liest sie und schlägt vor, wohin sie gehört. Sobald die erste eigene Post da ist, verschwindet die Karte. Ist **Neue Post** leer, sagt die Kachel in einem Satz, wie Post hineinkommt.
+
+Wer Ablago zu Hause als Einsteiger einrichtet, landet nach der Einrichtung genau hier.
+
 ## Wenn die Ablage noch leer ist
 
 In einem neuen Ablago gibt es noch nichts zu zählen. Dann zeigt die Startseite drei Einstiege:

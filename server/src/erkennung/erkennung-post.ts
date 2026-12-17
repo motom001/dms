@@ -4,6 +4,7 @@ import { type PostErkennung, ausstellerAus, MAX_ABSENDER, type Zielvorschlag, MA
 import { findeAngaben, findeMappen, eigenerAussteller, istAbsenderTyp, eindeutigerTreffer } from '../../../shared/src/erkennung';
 import { t } from '../sprache/sprache';
 import { DEMODATEN_LOESUNGEN } from '../../../shared/src/demodaten-release';
+import { fruehereZiele } from './klassifizierung-wege';
 
 export abstract class ErkennungPost extends ErkennungAbgleich {
   /** Erkennung einer Post rechnen und speichern. */
@@ -51,10 +52,10 @@ export abstract class ErkennungPost extends ErkennungAbgleich {
           t('meldungen.erkennung.verweist-ueber-auf-den', { wert: qt.felder.find((f) => f.key === r.feldKey)?.label ?? r.feldKey }),
         );
       }
-      const frueher = (await repo.erkennungenMitAbsender(haupt.mappeId, 50)).filter((id) => id !== post.id);
+      // Auch Post, die beim Übernehmen aufgelöst wurde (#2013).
       const zaehler = new Map<string, number>();
-      for (const p of await repo.holeMappen(frueher))
-        for (const z of Array.isArray(p.werte.bezug) ? p.werte.bezug.map(String) : []) zaehler.set(z, (zaehler.get(z) ?? 0) + 1);
+      for (const ziele of await fruehereZiele(repo, haupt.mappeId, 50, [post.id]))
+        for (const z of ziele) zaehler.set(z, (zaehler.get(z) ?? 0) + 1);
       const ziel = await repo.holeMappen([...zaehler.keys()]);
       for (const m of ziel) {
         const n = zaehler.get(m.id)!;

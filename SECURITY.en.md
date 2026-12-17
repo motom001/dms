@@ -10,6 +10,8 @@ If that does not work for you (e.g. without a GitHub account), write to **[secur
 
 Helpful details: the affected version (Werkbank → Technik), steps to reproduce, and what an attacker could achieve with it. We get back to you as soon as we have seen the report, and publish a fix as a patch release with a note in the release notes.
 
+**No rewards.** This project is maintained by one person in their spare time and has no bug bounty programme. We do not pay money or give rewards in kind for reports. If you like, we credit you in the release notes or the advisory. We do not answer requests that make a payment a condition.
+
 ## Supported versions
 
 Fixes are provided for the **latest version**. Please update first before reporting – see [Updating](https://help.ablago.app/admin/aktuell/aktualisieren/) (German).

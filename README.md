@@ -18,8 +18,49 @@
 [![Sicherheit](https://img.shields.io/badge/Sicherheit-SECURITY.md-2ea44f)](SECURITY.md)<br>
 [![Lizenz](https://img.shields.io/badge/Lizenz-Apache--2.0-blue)](LICENSE)
 [![Unterstützen](https://img.shields.io/badge/Unterst%C3%BCtzen-GitHub_Sponsors-ea4aaa?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/motom001)
+[![As seen on Open Source Alternatives](https://www.opensourcealternatives.to/badge-osa.svg)](https://www.opensourcealternatives.to)
 
-**Deine Unterlagen an einem Ort, zu Hause und im kleinen Betrieb – selbst gehostet, kostenlos, deine Daten bleiben bei dir.**
+**Deine Unterlagen kümmern sich um sich selbst und melden sich, wenn du sie brauchst.**
+
+Ablago ist ein Dokumentenmanagementsystem (DMS), also eine digitale Ablage für Post, Verträge und Rechnungen, zu Hause und im kleinen Betrieb. Es läuft auf deinem eigenen Gerät, ist kostenlos, und deine Daten bleiben bei dir.
+
+**Post wird erkannt und abgelegt** · **Fristen und Aufgaben im Blick** · **Bleibt bei dir, offen und kostenlos** · **Am Rechner und am Handy**
+
+> [!TIP]
+> <details>
+> <summary><b>Schnellstart:</b> Ablago in wenigen Minuten installieren <sub>· zum Aufklappen klicken</sub></summary>
+>
+> <br>
+>
+> **Mit Docker** (PC, Mini-PC, Raspberry Pi, Server) – ein einziger Container mit Ablago und Datenbank:
+>
+> ```sh
+> docker run -d --name dms --restart unless-stopped --stop-timeout 60 -p 8080:3000 \
+>   -v /pfad/zu/dms/files:/data/files \
+>   -v /pfad/zu/dms/geheim:/data/geheim \
+>   -v /pfad/zu/dms/sicherung:/data/sicherung \
+>   -v /pfad/zu/dms/postgres:/data/postgres \
+>   ghcr.io/motom001/dms-komplett:stabil
+> ```
+>
+> **Debian 13 oder Ubuntu 24.04, ohne Docker:**
+>
+> ```sh
+> sudo apt install -y curl
+> sudo curl -fsSLo /usr/share/keyrings/ablago.gpg https://apt.ablago.app/ablago.gpg
+> sudo curl -fsSLo /etc/apt/sources.list.d/ablago.sources https://apt.ablago.app/ablago-stabil.sources
+> sudo apt update && sudo apt install ablago
+> ```
+>
+> Danach `http://<Gerät>:8080` öffnen: Der Einrichtungsassistent führt durch alles Weitere.
+>
+> **Windows:** `Ablago-Setup-<Version>.exe` aus dem [neuesten Release](https://github.com/motom001/dms/releases/latest) laden und starten ([Anleitung](https://help.ablago.app/installieren/aktuell/windows-programm/)). Ablago öffnet sich danach im Browser.
+>
+> **umbrelOS, ZimaOS, CasaOS:** Ablago aus dem [Ablago App Store](https://github.com/motom001/dms-appstore) mit einem Klick.
+>
+> Alle Wege, auch für dein NAS: **[Wie komme ich an ein DMS?](https://help.ablago.app/installieren/aktuell/)**
+>
+> </details>
 
 Statt loser Dateien in Ordnern legst du **Mappen** an: für den Vertrag, die Rechnung, die Heizung, den Handwerker. Mappen verweisen aufeinander. So findest du von der Heizung den Wartungsvertrag, von dort jede Rechnung und den Handwerker, der sie gestellt hat. Und an die Kündigungsfrist erinnert dich Ablago rechtzeitig.
 
@@ -29,7 +70,15 @@ Statt loser Dateien in Ordnern legst du **Mappen** an: für den Vertrag, die Rec
   <img alt="Die Ablage von Ablago: links die Ansichten, in der Mitte die Liste, rechts eine geöffnete Mappe mit Angaben und Dokumenten" src="https://help.ablago.app/benutzer/aktuell/bilder/readme.png">
 </picture>
 
+<a href="https://cdn.ablago.app/#neue-post-ablegen"><img alt="Video: Neue Post ablegen. Ablago erkennt eine Werkstattrechnung, schlägt Art und Angaben vor, und mit einem Klick ist die Mappe angelegt." src="https://cdn.ablago.app/videos/neue-post-ablegen.gif" width="800"></a>
+
+**Neue Post ablegen, in einer halben Minute:** Ablago erkennt die Rechnung und schlägt vor, du prüfst und legst ab. [Video in voller Größe](https://cdn.ablago.app/#neue-post-ablegen) · [alle Videos](https://cdn.ablago.app)
+
 ## Für wen?
+
+- **Für zu Hause:** Verträge, Rechnungen und Briefe an einem Ort, Fristen wie Kündigung oder HU im Blick, und die ganze Familie findet, was sie braucht.
+- **Für kleine Betriebe:** Angebote, Lieferscheine und Rechnungen geordnet, ein Archiv, das dich bei der GoBD-gerechten Ablage unterstützt, und eine Vorlage für die Verfahrensdokumentation.
+- **Für Technikbegeisterte:** Docker Compose auf NAS, Mini-PC oder Raspberry Pi, eine offene Schnittstelle (API), eigene Pakete und der Vollexport in offenen Formaten. Mehr unter [Für Technikbegeisterte](#für-technikbegeisterte).
 
 <img alt="Für wen Ablago gebaut ist: Kernfokus Familien, Fokus auch für Eltern-Sorgende, Vermieter, Selbständige und Kleinbetriebe, unterstützt der Mittelstand, nicht im Fokus Großunternehmen" src="docs/handbuch/benutzer/docs/grafiken/personas-skala.svg" width="100%">
 
@@ -67,6 +116,8 @@ Software allein macht noch keinen Datenschutz – dazu gehören deine Abläufe. 
 | einen Heimserver mit **umbrelOS, ZimaOS oder CasaOS** | aus dem [Ablago App Store](https://github.com/motom001/dms-appstore) mit einem Klick: [umbrelOS](https://help.ablago.app/installieren/aktuell/umbrel/), [ZimaOS](https://help.ablago.app/installieren/aktuell/zimaos/), [CasaOS](https://help.ablago.app/installieren/aktuell/casaos/) |
 | ein **NAS** von Synology, UGREEN, QNAP, TrueNAS oder Unraid | eine fertige Vorlage in die Docker-Oberfläche einfügen: [Anleitungen](https://help.ablago.app/installieren/aktuell/) |
 | einen **PC, Raspberry Pi oder Server mit Docker** | [ein einziger Container](https://help.ablago.app/installieren/aktuell/komplett/), für Fortgeschrittene [zwei Container mit Docker Compose](https://help.ablago.app/installieren/aktuell/docker/) |
+| einen **PC mit Windows** | [als Programm](https://help.ablago.app/installieren/aktuell/windows-programm/) nur für dich, ohne Adminrechte, oder [als Dienst](https://help.ablago.app/installieren/aktuell/windows-server/) für das ganze Heimnetz. Die Installer sind noch nicht signiert, Windows fragt deshalb einmal nach. |
+| einen **Rechner mit Debian oder Ubuntu** | [ohne Docker mit `apt`](https://help.ablago.app/installieren/aktuell/linux-paket/), Updates kommen mit denen des Systems |
 | **keinen eigenen Server** | [Ohne eigenen Server: Ablago bei einem Anbieter](https://help.ablago.app/installieren/aktuell/anbieter/) – drei Wege und eine Checkliste, worauf du beim Anbieter achtest |
 
 Alle Wege im Überblick: **[Wie komme ich an ein DMS?](https://help.ablago.app/installieren/aktuell/)**
@@ -78,7 +129,7 @@ Alle Wege im Überblick: **[Wie komme ich an ein DMS?](https://help.ablago.app/i
 - **Kein „GoBD-zertifiziertes“ Archiv.** Für Selbständige gibt es einen Archivmodus und eine Vorlage für die Verfahrensdokumentation – Werkzeuge, kein Zertifikat.
 - **Nicht für große Unternehmen gebaut.**
 
-## Für Bastler und Administratoren
+## Für Technikbegeisterte
 
 - **Mappentypen selbst gestalten:** Felder, Verweise, Register, Titel-Vorlagen und Trefferlisten – in der Werkbank, ohne Programmieren. Fertige **Pakete** aus dem [Paketkatalog](https://github.com/motom001/dms-registry).
 - **Post** aus Postfächern (IMAP) und einem Eingangsordner, **Versionierung** von Dokumenten, **erweiterte Suche** über Felder und Volltext.
@@ -86,6 +137,23 @@ Alle Wege im Überblick: **[Wie komme ich an ein DMS?](https://help.ablago.app/i
 - **Archivmodus** mit Löschsperre bis Fristende, **Werkbank anpassen** mit den Vorlagen Haushalt, Betrieb und Alles.
 - **Konsole** `dms` im Container für Notfall und Betrieb, **Schnittstelle** `/api/v1` mit API-Schlüsseln.
 - Ein Image für **amd64 und arm64**, öffentlich unter `ghcr.io/motom001/dms`.
+
+## Häufige Fragen
+
+**Kostet Ablago etwas?**<br>
+Nein. Ablago ist offen (Lizenz Apache-2.0), ohne Abo, ohne Bezahlversion und ohne Funktionen, die erst gegen Geld freigeschaltet werden. Du brauchst nur ein Gerät, auf dem es läuft. Wer das Projekt unterstützen möchte, kann über [GitHub Sponsors](https://github.com/sponsors/motom001) spenden.
+
+**Wie installiere ich Ablago?**<br>
+Auf einem Heimserver mit umbrelOS, ZimaOS oder CasaOS mit einem Klick aus dem App-Store. Auf einem NAS oder jedem Rechner mit Docker als ein einziger Container. Auf Debian oder Ubuntu ohne Docker mit `apt install ablago`. Auf Windows als Programm für deinen PC oder als Dienst für das ganze Heimnetz. Danach führt der Einrichtungsassistent im Browser durch alles Weitere. Alle Wege: [Wie komme ich an ein DMS?](https://help.ablago.app/installieren/aktuell/)
+
+**Sind meine Unterlagen bei Ablago sicher?**<br>
+Ablago läuft auf deinem eigenen Gerät und schickt nichts nach außen: keine Nutzungsdaten, keine Werbung, keine KI im Kern. Sicherungen sind verschlüsselt, ein Notfallblatt zum Ausdrucken hilft beim Wiederherstellen, und eine Probe-Wiederherstellung zeigt, dass die Sicherung funktioniert. Jede Änderung am Code läuft durch Tests und Sicherheitsprüfungen, die jeder auf GitHub nachsehen kann.
+
+**Was unterscheidet Ablago von einer klassischen Dokumentenverwaltung?**<br>
+Eine klassische Dokumentenverwaltung ordnet jedes Dokument mit Schlagwörtern. Ablago ordnet nach der Sache, um die es geht: dem Vertrag, dem Auto, der Heizung. Dokumente hängen an dieser Mappe, Mappen verweisen aufeinander, und Fristen wie Kündigung oder HU rechnet Ablago selbst aus und erinnert dich. Die ausführliche Gegenüberstellung: [Ablago und eine klassische Dokumentenverwaltung](https://help.ablago.app/warum/vergleich/)
+
+**Kann ich meine vorhandenen Unterlagen mitnehmen?**<br>
+Ja, als Dateien: Lade sie hoch oder lege sie in den Eingangsordner. Ablago erkennt den Text und schlägt vor, wohin sie gehören. Einen Umstieg aus einer anderen Dokumentenverwaltung, der Schlagwörter und Felder mitnimmt, gibt es noch nicht. Und umgekehrt: Aus Ablago nimmst du mit dem Vollexport jederzeit alles in offenen Formaten mit.
 
 ## Handbücher
 
@@ -97,14 +165,9 @@ Alle Wege im Überblick: **[Wie komme ich an ein DMS?](https://help.ablago.app/i
 
 In Ablago führt **Hilfe** im Menü unter dem eigenen Namen dorthin. Was in welcher Version dazukam, steht in den **[Releases](https://github.com/motom001/dms/releases)**.
 
-## Schnellstart mit Docker Compose
+## Docker und Image-Tags
 
-Die Images unter `ghcr.io/motom001` sind öffentlich – eine Anmeldung bei der Registry ist nicht nötig.
-
-1. Die Vorlage [`deploy/komplett/docker-compose.yml`](deploy/komplett/docker-compose.yml) als Compose-Projekt anlegen: **ein Container** mit Ablago und Datenbank, ohne Passwort. Die Ordner `files`, `geheim`, `sicherung` und `postgres` legt sie neben sich an; eigene Pfade trägst du dort ein.
-2. Starten und `http://<NAS>:8080` aufrufen. Ein Assistent führt durch die Einrichtung: Einrichtungscode nur von außerhalb des Heimnetzes (steht im Protokoll des Containers und in `geheim/EINRICHTUNGSCODE`), dann **Neu einrichten** oder **Aus einer Sicherung wiederherstellen**, Name deiner Ablage, dein Konto, Schlüssel und Notfallblatt.
-
-Für Fortgeschrittene gibt es **zwei Container** (Ablago und `postgres:18` getrennt): Vorlage [`deploy/nas/docker-compose.yml`](deploy/nas/docker-compose.yml) mit einer `.env` daneben, die `DB_PASSWORD=<langes zufälliges Passwort>` enthält. Was beide Wege unterscheidet: [Ein oder zwei Container?](https://help.ablago.app/installieren/aktuell/#ein-oder-zwei-container)
+Die Images unter `ghcr.io/motom001` sind öffentlich, eine Anmeldung bei der Registry ist nicht nötig. Für den Anfang reicht **ein Container** mit Ablago und Datenbank ([Vorlage](deploy/komplett/docker-compose.yml), [Anleitung](https://help.ablago.app/installieren/aktuell/komplett/)). Für Fortgeschrittene gibt es **zwei Container** mit getrennter Datenbank ([Vorlage](deploy/nas/docker-compose.yml), [Anleitung](https://help.ablago.app/installieren/aktuell/docker/)). Was beide unterscheidet: [Ein oder zwei Container?](https://help.ablago.app/installieren/aktuell/#ein-oder-zwei-container)
 
 Welches Image-Tag (gilt ebenso für `ghcr.io/motom001/dms-komplett`):
 
@@ -142,7 +205,7 @@ npm run dev -w web              # Oberfläche auf http://localhost:5173
 
 Tests: `npm test`. Aufbau, Tests gegen PostgreSQL, Pakete und der Weg zum Release stehen im [Entwicklerhandbuch](https://help.ablago.app/entwickler/aktuell/).
 
-**Neue Version:** Versionsnummer in den drei `package.json` erhöhen und `docs/releases/v<version>.md` schreiben – Release, Image, Handbuch und das Bildschirmfoto oben entstehen nach dem Merge automatisch. Dabei kurz prüfen, ob „Was du davon hast“, „Für Bastler und Administratoren“ und der Schnellstart noch stimmen – in beiden Sprachfassungen dieser README; alles Ausführliche gehört ins Handbuch, nicht hierher.
+**Neue Version:** Versionsnummer in den drei `package.json` erhöhen und `docs/releases/v<version>.md` schreiben – Release, Image, Handbuch und das Bildschirmfoto oben entstehen nach dem Merge automatisch. Dabei kurz prüfen, ob „Was du davon hast“, „Für Technikbegeisterte“, die häufigen Fragen und der Schnellstart noch stimmen – in beiden Sprachfassungen dieser README; alles Ausführliche gehört ins Handbuch, nicht hierher.
 
 Wichtig: **Keine echten Dokumente oder persönlichen Daten committen** – nur Code und Beispieldaten.
 

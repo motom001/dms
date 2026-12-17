@@ -60,7 +60,8 @@ label.wahlkarte { flex-direction: row; align-items: center; gap: 10px; }
 .anmelden-passkey { display: flex; flex-direction: column; gap: 8px; }
 /* Kacheln der Anmeldung „Nur ein Passwort“ (#1963): je Konto Anfangsbuchstabe und Name, ab 110 px nebeneinander. */
 .anmeldekacheln { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 12px; }
-.anmeldekachel { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px 8px; border: 1px solid var(--linie); border-radius: 12px; background: var(--flaeche); color: inherit; cursor: pointer; }
+/* Doppelte Klasse: Die Stile des Knopfs (art="eigen") dürfen die Kachel nicht in eine Zeile legen. */
+.anmeldekacheln .anmeldekachel { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px 8px; border: 1px solid var(--linie); border-radius: 12px; background: var(--flaeche); color: inherit; cursor: pointer; }
 .anmeldekachel:hover, .anmeldekachel:focus-visible { border-color: var(--akzent); }
 .anmeldekachel-bild { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: var(--akzent-zart); color: var(--akzent); font-size: calc(24px * var(--skala, 1)); font-weight: 700; }
 .anmeldekachel-name { font-weight: 600; text-align: center; overflow-wrap: anywhere; }
@@ -97,4 +98,6 @@ td.umbruch { overflow-wrap: anywhere; }
 [data-knopf="eigen"].schrittknopf { display: flex; color: inherit; }
 [data-knopf="eigen"].schrittknopf > span, [data-knopf="eigen"].schrittknopf > span > span:first-child { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; }
 [data-knopf="eigen"].schrittknopf.schrittknopf:hover { text-decoration: none; }
+/* #1996: In der Karte stehen eigene Knöpfe sonst links (gemeinsam-listen.css) – dann rückten anklickbare Schritte nach links. */
+.assistent-schritte [data-knopf="eigen"].schrittknopf { align-self: center; }
 [data-knopf="eigen"].schrittknopf:hover .name { text-decoration: underline; }

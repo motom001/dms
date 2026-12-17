@@ -11,7 +11,7 @@
  * „Nettobetrag“).
  */
 import type { Betrag, Feld } from '../model';
-import { alleBetraege, alleDaten, ausschnitt, type Fund } from './angaben';
+import { alleBetraege, alleDaten, ausschnitt, type Fund, verleseneDaten } from './angaben';
 import { esc } from './abgleich';
 import { monatsletzter } from '../monatsdatum';
 
@@ -90,7 +90,11 @@ export function feldWoerter(f: Pick<Feld, 'key' | 'label'>, gruppen: readonly (r
  * Erster Wert in der Zeile hinter einem der Wörter, sonst in der Zeile darunter; null = keins. Sicherheit mittel – die
  * Bezeichnung steht da, aber die Erkennung weiß nicht sicher, dass sie zum Feld gehört.
  */
-function neben<T>(text: string, woerter: readonly string[], werte: Array<{ wert: T; i: number; laenge: number }>): Fund<T> | null {
+function neben<T>(
+  text: string,
+  woerter: readonly string[],
+  werte: Array<{ wert: T; i: number; laenge: number; sicherheit?: Fund['sicherheit'] }>,
+): Fund<T> | null {
   if (!woerter.length || !werte.length) return null;
   const k = klein(text);
   let anfang = 0;
@@ -112,7 +116,7 @@ function neben<T>(text: string, woerter: readonly string[], werte: Array<{ wert:
     const x =
       werte.find((y) => y.i >= start && y.i < zeilen[n].e) ??
       (zeilen[n + 1] ? werte.find((y) => y.i >= zeilen[n + 1].a && y.i < zeilen[n + 1].e) : undefined);
-    if (x) return { wert: x.wert, sicherheit: 'mittel', fundstelle: ausschnitt(text, start, x.i + x.laenge - start) };
+    if (x) return { wert: x.wert, sicherheit: x.sicherheit ?? 'mittel', fundstelle: ausschnitt(text, start, x.i + x.laenge - start) };
   }
   return null;
 }
@@ -133,7 +137,9 @@ function plusTage(iso: string, tage: number): string {
  * Datum; „zahlbar bis 15.12.2026 (14 Tage)“ bleibt der 15.12.
  */
 export function datumNeben(text: string, woerter: readonly string[], basis?: string): Fund | null {
-  const daten = alleDaten(text);
+  // Verlesen auf einem Knick (#1898): „Fällig am 3l.0e.2026“ – neben der Bezeichnung, aber nur „unsicher“.
+  const verlesen = verleseneDaten(text, true).map((d) => ({ ...d, sicherheit: 'niedrig' as const }));
+  const daten = [...alleDaten(text), ...verlesen].sort((a, b) => a.i - b.i);
   if (!basis) return neben(text, woerter, daten);
   // Eine Frist zählt nur in einer Zeile ohne Datum: „Zahlbar bis 25.02.2025 mit 2 % Skonto oder innerhalb von 30 Tagen
   // netto“ nennt das Datum schon – die 30 Tage gehören dort zu etwas anderem.
@@ -315,12 +321,55 @@ export function liesZahlAmAnfang(rest: string, feldWorte: string): Gelesen<numbe
 }
 
 /** Nummer direkt am Anfang („R-2026-1120“, „4711“): mit mindestens einer Ziffer, 3 bis 40 Zeichen, kein Datum. */
-export function liesNummerAmAnfang(rest: string): Gelesen<string> {
+function liesNummerAmAnfang(rest: string): Gelesen<string> {
   const m = /^[A-Za-z0-9](?:[A-Za-z0-9/.-]*[A-Za-z0-9])?(?![\p{L}\p{N}])/u.exec(rest);
   if (!m || !/\d/.test(m[0]) || m[0].length < 3 || m[0].length > 40) return null;
   if (alleDaten(m[0])[0]?.i === 0) return null;
   return { wert: m[0], laenge: m[0].length };
 }
+
+/** Teil einer Kennung mit Leerzeichen (#2010): nur Großbuchstaben, Ziffern, „/“, „.“ und „-“ – „AF-MW“, „714“, „W“. */
+const KENNUNG_TEIL = /^[A-ZÄÖÜ0-9](?:[A-ZÄÖÜ0-9/.-]*[A-ZÄÖÜ0-9])?(?=[ \t]|$)/u;
+/** Höchstens so viele Teile hat eine Kennung mit Leerzeichen („99 220481 W 999“). */
+const KENNUNG_TEILE_MAX = 5;
+
+/**
+ * Kennung direkt am Anfang, auch mit einzelnen Leerzeichen (#2010): „AF-MW 714“ (Kennzeichen), „G 214/2010“
+ * (Registernummer), „99 220481 W 999“ (Versicherungsnummer). Weitere Teile nur aus Großbuchstaben und Ziffern, mit Ziffer
+ * oder höchstens zwei Buchstaben – ein Wort wie „vom“, „Blatt“ oder „EUR“ und ein Datum beenden sie. `passt` prüft eine Lesart (Muster und Länge des Felds); die längste passende
+ * gewinnt, sonst die Nummer ohne Leerzeichen wie bisher.
+ */
+export function liesKennungAmAnfang(rest: string, passt: (wert: string) => boolean = () => true): Gelesen<string> {
+  const roh = liesNummerAmAnfang(rest);
+  const einfach = roh && roh !== 'passtNicht' ? roh : null;
+  const teile = kennungTeile(rest);
+  for (let n = teile.length; n >= 2; n--) {
+    const wert = teile.slice(0, n).join(' ');
+    if (kennungMitLeerzeichen(wert, teile[n - 1]) && (!einfach || wert.length > einfach.wert.length) && passt(wert))
+      return { wert, laenge: wert.length };
+  }
+  return einfach && !passt(einfach.wert) ? 'passtNicht' : einfach;
+}
+
+/** Teile einer Kennung, durch je ein Leerzeichen getrennt (#2010); weitere Teile mit Ziffer oder ein, zwei Buchstaben. */
+function kennungTeile(rest: string): string[] {
+  const teile: string[] = [];
+  let pos = 0;
+  while (teile.length < KENNUNG_TEILE_MAX) {
+    const m = KENNUNG_TEIL.exec(rest.slice(pos));
+    // Kein Wort wie „VOM“ oder „EUR“, kein Datum.
+    if (!m || (teile.length && !weitererTeil(m[0]))) break;
+    teile.push(m[0]);
+    pos += m[0].length;
+    if (!/^[ \t](?![ \t])/.test(rest.slice(pos))) break;
+    pos += 1;
+  }
+  return teile;
+}
+
+const weitererTeil = (teil: string) => (/\d/.test(teil) || teil.length <= 2) && alleDaten(teil)[0]?.i !== 0;
+/** Mit Ziffer am Ende (kein angehängtes Wort), höchstens 40 Zeichen, kein Datum am Anfang. */
+const kennungMitLeerzeichen = (wert: string, letzter: string) => /\d/.test(letzter) && wert.length <= 40 && alleDaten(wert)[0]?.i !== 0;
 
 /** Wörter eines Felds für den Vergleich mit einer Einheit: Bezeichnungen, Kennung und Erkennungswörter, klein. */
 export function feldWorteFuerEinheit(f: Pick<Feld, 'key' | 'label' | 'beschriftungen'> & { erkennung?: Feld['erkennung'] }): string {
