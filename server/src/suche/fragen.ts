@@ -74,6 +74,9 @@ export interface FrageBereichAufgeloest {
   dokument?: string;
 }
 
+/** Ein möglicher Ausschnitt: woher er kommt und wie sein Text entsteht (erst, wenn er gebraucht wird). */
+type Kandidat = { mappeId: string; quelle: FrageAusschnitt['quelle']; text: () => Promise<string>; schluessel?: string };
+
 export class FragenAnDieAblage {
   /** Wird gesetzt, sobald der Paket-Läufer läuft (index.ts). */
   anbieter?: AntwortAnbieter;
@@ -126,9 +129,10 @@ export class FragenAnDieAblage {
     frage: string,
     vorher: string[],
     g: FragenGrenzen,
-    kiGesperrt: (typId: string) => boolean = () => false,
-    bereich: FrageBereichAufgeloest | null = null,
+    o: { kiGesperrt?: (typId: string) => boolean; bereich?: FrageBereichAufgeloest | null } = {},
   ): Promise<FrageAusschnitt[]> {
+    const kiGesperrt = o.kiGesperrt ?? (() => false);
+    const bereich = o.bereich ?? null;
     const woerter = frageWoerter([frage, ...vorher].join(' '));
     const typen = new Map((await this.repo().listeTypen()).map((t) => [t.id, t]));
     // Benutzer-Mappen gehen nie an ein Paket (wie bei Paketen allgemein); an ein KI-Paket nur zugelassene Mappentypen (#796).
@@ -147,43 +151,13 @@ export class FragenAnDieAblage {
     );
 
     const je = Math.max(200, Math.min(AUSSCHNITT_MAX, Math.floor((g.zeichen / Math.max(1, anzahl)) * 1.5)));
-    type Kandidat = { mappeId: string; quelle: FrageAusschnitt['quelle']; text: () => Promise<string>; schluessel?: string };
     let dok: Kandidat[] = f.dokumente.map((x) => ({
       mappeId: x.mappeId,
       quelle: { art: 'dokument', id: x.id, name: x.name },
       text: async () => ausschnittUm(x.text, woerter, je),
     }));
     const mappenDaten = [...f.mappen];
-    if (bereich && bereich.art !== 'sicht') {
-      // In einer Mappe oder an einem Dokument gehören ihre Angaben und Dokumente dazu, auch wenn kein Wort der Frage
-      // darin vorkommt („Worum geht es hier?“) – dann der Anfang des Texts.
-      const [mappeId] = bereich.mappen;
-      if (!mappenDaten.some((m) => m.id === mappeId)) {
-        const m = await this.repo().holeMappe(mappeId);
-        if (m) mappenDaten.push(m);
-      }
-      const dokumente = (await this.repo().dokumenteVon([mappeId])).filter((x) => !bereich.dokument || x.id === bereich.dokument);
-      const texte = await this.repo().volltexte(dokumente.map((x) => x.id));
-      if (bereich.dokument) {
-        const x = dokumente[0];
-        const text = x && texte.get(x.id);
-        dok = text
-          ? stellenIn(text, woerter, je, anzahl).map((s, i) => ({
-              mappeId,
-              quelle: { art: 'dokument', id: x.id, name: x.name },
-              text: async () => s,
-              schluessel: `d:${x.id}:${i}`,
-            }))
-          : [];
-      } else
-        for (const x of dokumente)
-          if (texte.get(x.id) && !dok.some((y) => y.quelle.art === 'dokument' && y.quelle.id === x.id))
-            dok.push({
-              mappeId,
-              quelle: { art: 'dokument', id: x.id, name: x.name },
-              text: async () => ausschnittUm(texte.get(x.id)!, woerter, je),
-            });
-    }
+    if (bereich && bereich.art !== 'sicht') dok = await this.ausDemBereich(bereich, mappenDaten, dok, { woerter, je, anzahl });
     const angaben: Kandidat[] = mappenDaten.map((m) => ({
       mappeId: m.id,
       quelle: { art: 'angaben' },
@@ -292,6 +266,45 @@ export class FragenAnDieAblage {
   }
 
   /**
+   * In einer Mappe oder an einem Dokument (#1553) gehören ihre Angaben und Dokumente dazu, auch wenn kein Wort der Frage
+   * darin vorkommt („Worum geht es hier?“) – dann der Anfang des Texts. Bei einem Dokument mehrere Stellen daraus.
+   * Ergänzt `mappenDaten` und liefert die Dokument-Kandidaten.
+   */
+  private async ausDemBereich(
+    bereich: FrageBereichAufgeloest,
+    mappenDaten: Awaited<ReturnType<Repo['fragenFundstellen']>>['mappen'],
+    dok: Kandidat[],
+    o: { woerter: string[]; je: number; anzahl: number },
+  ): Promise<Kandidat[]> {
+    const [mappeId] = bereich.mappen;
+    if (!mappenDaten.some((m) => m.id === mappeId)) {
+      const m = await this.repo().holeMappe(mappeId);
+      if (m) mappenDaten.push(m);
+    }
+    const dokumente = (await this.repo().dokumenteVon([mappeId])).filter((x) => !bereich.dokument || x.id === bereich.dokument);
+    const texte = await this.repo().volltexte(dokumente.map((x) => x.id));
+    if (bereich.dokument) {
+      const x = dokumente[0];
+      const text = x && texte.get(x.id);
+      return text
+        ? stellenIn(text, o.woerter, o.je, o.anzahl).map((s, i) => ({
+            mappeId,
+            quelle: { art: 'dokument', id: x.id, name: x.name },
+            text: async () => s,
+            schluessel: `d:${x.id}:${i}`,
+          }))
+        : [];
+    }
+    const neu = [...dok];
+    for (const x of dokumente) {
+      const text = texte.get(x.id);
+      if (text && !neu.some((y) => y.quelle.art === 'dokument' && y.quelle.id === x.id))
+        neu.push({ mappeId, quelle: { art: 'dokument', id: x.id, name: x.name }, text: async () => ausschnittUm(text, o.woerter, o.je) });
+    }
+    return neu;
+  }
+
+  /**
    * Bereich einer Frage auflösen (#1553) – vor dem ersten Schreiben, damit ein Fehler als normale Antwort kommt. Eine
    * Mappe oder ein Dokument nur, wenn der Fragende die Mappe lesen darf; eine Ansicht mit ihren Treffern wie in der
    * Liste (höchstens so viele wie bei der Auswahl, nur lesbare).
@@ -300,7 +313,10 @@ export class FragenAnDieAblage {
     if (!b) return null;
     const fehlt = () => new Fachfehler(404, t('meldungen.fragen.bereich-fehlt'));
     if (b.art === 'sicht') {
-      const r = await this.d.sichten.trefferIds(z.ich, { sicht: b.id }, z).catch(() => null);
+      const r = await this.d.sichten.trefferIds(z.ich, { sicht: b.id }, z).catch(() => {
+        // Unbekannte oder nicht sichtbare Ansicht: wie „gibt es nicht“ (darunter), ohne zu verraten, welches von beiden.
+        return null;
+      });
       if (!r) throw fehlt();
       return { art: 'sicht', mappen: r.ids };
     }
@@ -322,6 +338,7 @@ export class FragenAnDieAblage {
     if (this.laufend.has(z.ich.id)) throw new Fachfehler(429, t('meldungen.fragen.deine-vorige-frage-laeuft'));
     if (this.laufend.size >= GLEICHZEITIG) throw new Fachfehler(429, t('meldungen.fragen.gerade-werden-schon-mehrere'));
     const bereich = await this.bereichAus(z, liesBereich(e.bereich));
+    const imBereich = bereichFeld(bereich);
     // Monatsbudget mit harter Grenze (#565): gleich sagen, bis wann die KI-Funktionen pausieren – vor den Ausschnitten.
     await extern.pruefePause(paket.id);
     this.laufend.add(z.ich.id);
@@ -335,19 +352,19 @@ export class FragenAnDieAblage {
         .filter((v) => v.rolle === 'frage')
         .slice(-1)
         .map((v) => v.text);
-      ausschnitte = await this.ausschnitte(z, frage, vorige, g, await this.d.ki.kiSperreFuer(paket.id), bereich);
+      ausschnitte = await this.ausschnitte(z, frage, vorige, g, { kiGesperrt: await this.d.ki.kiSperreFuer(paket.id), bereich });
       const mappen = new Set(ausschnitte.map((a) => a.mappe.id)).size;
-      schreibe({ art: 'ausschnitte', ausschnitte, mappen, ...(bereich ? { bereich: bereich.art } : {}) });
+      schreibe({ art: 'ausschnitte', ausschnitte, mappen, ...imBereich });
       geschrieben = true;
       const r = await this.anbieter.antworte(
         paket.id,
         {
           frage,
           verlauf,
-          hinweis: kiHinweisFuer(bereich?.art ?? null),
+          hinweis: kiHinweisFuer(imBereich.bereich ?? null),
           sprache: 'de',
           // Gefragt nur in einer Mappe, einem Dokument oder einer Ansicht (#1553); fehlt es, die ganze Ablage.
-          ...(bereich ? { bereich: bereich.art } : {}),
+          ...imBereich,
           // Für das Paket: die Ausschnitte einzeln und – als Daten gekennzeichnet – fertig als Text.
           ausschnitte: ausschnitte.map((a) => ({
             nr: a.nr,
@@ -394,7 +411,7 @@ export class FragenAnDieAblage {
         paket: paket.id,
         ausschnitte: ausschnitte.length,
         mappen,
-        ...(bereich ? { bereich: bereich.art } : {}),
+        ...imBereich,
         quellen: quellen.length,
         ms: Date.now() - start,
         ...(a.gekuerzt ? { geschickt: a.gekuerzt.geschickt.length, verlaufWeg: a.gekuerzt.verlauf } : {}),
@@ -419,6 +436,9 @@ export class FragenAnDieAblage {
     }
   }
 }
+
+/** Feld `bereich` für Zeile, Paket und Protokoll (#1553): leer, wenn in der ganzen Ablage gefragt wird. */
+const bereichFeld = (b: FrageBereichAufgeloest | null): { bereich?: FrageBereichArt } => (b ? { bereich: b.art } : {});
 
 /**
  * Mehrere Stellen aus einem Dokument (#1553): der Text in Stücke von `laenge` Zeichen; die mit den meisten Wörtern der

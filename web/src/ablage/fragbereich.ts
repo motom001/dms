@@ -27,7 +27,7 @@ const setze = (neu: Stand) => {
   for (const h of hoerer) h();
 };
 
-export const fragbereich = {
+const fragbereich = {
   anmelden(b: Fragbereich) {
     const alt = stand[b.art];
     if (alt && alt.id === b.id && alt.name === b.name) return;
@@ -41,7 +41,7 @@ export const fragbereich = {
 };
 
 /** Der genaueste offene Bereich; null = nichts offen, ganze Ablage. */
-export const genauester = (s: Stand): Fragbereich | null => s.dokument ?? s.mappe ?? s.sicht ?? null;
+const genauester = (s: Stand): Fragbereich | null => s.dokument ?? s.mappe ?? s.sicht ?? null;
 
 /** Für den Assistenten: der genaueste offene Bereich. */
 export function useFragbereich(): Fragbereich | null {

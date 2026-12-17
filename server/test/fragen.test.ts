@@ -300,12 +300,13 @@ for (const pg of [false, true]) {
         const frage = 'Was steht zur Versicherung?';
         const ganz = await x.d.fragen.ausschnitte(x.L, frage, [], FRAGEN_STANDARD);
         assert.ok(ganz.some((a) => a.mappe.id === x.kfz.id) && ganz.some((a) => a.mappe.id === x.garten.id), 'ohne Bereich beide');
-        const nurGarten = await x.d.fragen.ausschnitte(x.L, frage, [], FRAGEN_STANDARD, undefined, { art: 'mappe', mappen: [x.garten.id] });
+        const nurGarten = await x.d.fragen.ausschnitte(x.L, frage, [], FRAGEN_STANDARD, {
+          bereich: { art: 'mappe', mappen: [x.garten.id] },
+        });
         assert.ok(nurGarten.length > 0 && nurGarten.every((a) => a.mappe.id === x.garten.id), JSON.stringify(nurGarten));
         // Auch ohne passendes Wort: Angaben und Dokumente der Mappe.
-        const worum = await x.d.fragen.ausschnitte(x.L, 'Worum geht es hier?', [], FRAGEN_STANDARD, undefined, {
-          art: 'mappe',
-          mappen: [x.garten.id],
+        const worum = await x.d.fragen.ausschnitte(x.L, 'Worum geht es hier?', [], FRAGEN_STANDARD, {
+          bereich: { art: 'mappe', mappen: [x.garten.id] },
         });
         assert.ok(
           worum.some((a) => a.quelle.art === 'dokument' && a.quelle.id === x.brief) && worum.some((a) => a.quelle.art === 'angaben'),
@@ -316,8 +317,7 @@ for (const pg of [false, true]) {
           'Wann läuft die Kfz-Versicherung aus?',
           [],
           { ...FRAGEN_STANDARD, zeichen: 3000, dokument: 4 },
-          undefined,
-          { art: 'dokument', mappen: [x.kfz.id], dokument: x.police },
+          { bereich: { art: 'dokument', mappen: [x.kfz.id], dokument: x.police } },
         );
         const stellen = imDok.filter((a) => a.quelle.art === 'dokument');
         assert.ok(stellen.length > 1 && stellen.length <= 4, JSON.stringify(imDok));
