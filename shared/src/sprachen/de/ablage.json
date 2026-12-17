@@ -1677,7 +1677,6 @@
   "felderaendern.ende.fertig": "Fertig.",
   "felderaendern.ende.abgebrochen": "Abgebrochen.",
   "felderaendern.ende.unterbrochen": "Unterbrochen (Ablago wurde neu gestartet).",
-  "felderaendern.ende.laeuft": "",
   "felderaendern.ergebnis": "{geaendert} geändert, {nicht} nicht übernommen, {ausgelassen} ausgelassen.",
   "felderaendern.nicht-geaendert": "Nicht geänderte Mappen mit Grund ({anzahl})",
   "felderaendern.verlauf": "Verlauf der Automatisierung",

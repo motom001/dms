@@ -1677,7 +1677,6 @@
   "felderaendern.ende.fertig": "Done.",
   "felderaendern.ende.abgebrochen": "Cancelled.",
   "felderaendern.ende.unterbrochen": "Interrupted (Ablago was restarted).",
-  "felderaendern.ende.laeuft": "",
   "felderaendern.ergebnis": "{geaendert} changed, {nicht} not applied, {ausgelassen} skipped.",
   "felderaendern.nicht-geaendert": "Folders not changed, with reason ({anzahl})",
   "felderaendern.verlauf": "Automation history",

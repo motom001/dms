@@ -70,7 +70,7 @@ function LaufStand({ lauf, nochmal }: { lauf: MehrereAendernLauf; nochmal(ids: s
   return (
     <>
       <p role="status">
-        {t(`ablage.felderaendern.ende.${lauf.zustand}`)}{' '}
+        {t(`ablage.felderaendern.ende.${lauf.zustand as Exclude<typeof lauf.zustand, 'laeuft'>}`)}{' '}
         {t('ablage.felderaendern.ergebnis', {
           geaendert: zahl(lauf.geaendert),
           nicht: zahl(lauf.nichtUebernommen),
@@ -275,7 +275,10 @@ export function FelderAendern({ ids: start, fertig }: { ids: string[]; fertig(me
   const schliessen = () => fertig(ergebnisText(lauf));
 
   return (
-    <section className="exportdialog blatt" role="dialog" aria-label={t('ablage.felderaendern.titel', { anzahl: ids.length })}>
+    <section
+      className="exportdialog blatt"
+      role="dialog"
+      aria-label={t('ablage.felderaendern.titel', { anzahl: ids.length, zahl: zahl(ids.length) })}>
       <div className="blattkopf zeile-zwischen">
         <h2 className="h3">{tn('ablage.felderaendern.titel', { anzahl: ids.length, zahl: zahl(ids.length) })}</h2>
         <Knopf onClick={schliessen}>{t('ablage.felderaendern.schliessen')}</Knopf>
