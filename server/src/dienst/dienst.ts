@@ -57,7 +57,7 @@ import {
   type AblaufPlatzhalter,
   type PaketAblaufvorlage,
 } from '../aufgaben';
-import { LoeschenDienst, Papierkorb, LoeschprotokollVerwaltung, MitVerknuepften, BeispielMappen } from '../loeschen';
+import { LoeschenDienst, Papierkorb, LoeschprotokollVerwaltung, MitVerknuepften, BeispielMappen, Zusammenfuehren } from '../loeschen';
 import { MehrereAendern, type AutomatisierungsBlick } from '../massenaenderung';
 import { DatenschutzDienst, VollexportQuellen, AuskunftZustellen } from '../datenschutz';
 import { WerkbankDienst } from '../werkbank';
@@ -272,6 +272,18 @@ export class Dienst extends DienstBauteile {
   /** Notfallkontakte (#812): Werkbank → Verschlüsselung, Info-Mail an Vertrauenspersonen, „Wen fragen?“ im Notfallblatt. */
   get notfallkontakte(): NotfallkontakteDienst {
     return (this.notfallkontakteDienst ??= new NotfallkontakteDienst(this.kern, { kurzzustand: () => this.kurzzustand }));
+  }
+  private zusammenfuehrenDienst?: Zusammenfuehren;
+  /** Doppelte Mappen zusammenführen (#1554) – beim ersten Gebrauch gebaut. */
+  get zusammenfuehren(): Zusammenfuehren {
+    return (this.zusammenfuehrenDienst ??= new Zusammenfuehren(this.kern, {
+      rechte: this.rechtepruefung,
+      mappen: this.mappen,
+      historie: this.mappenHistorie,
+      versionen: this.dokumentVersionen,
+      loeschen: this.loeschen,
+      systemmappen: this.postSystemmappen,
+    }));
   }
   private hochladeLinksDienst?: HochladeLinksDienst;
   /** Hochlade-Links (#2004, „Dokumente anfordern“): andere laden ohne Konto Dateien in die Neue Post. */

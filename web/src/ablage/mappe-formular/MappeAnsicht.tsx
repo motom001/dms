@@ -22,6 +22,7 @@ import { Aktionsmenue, Druckansicht, EmailMaske } from '../Aktionen';
 import { AblaufFormular, AufgabenHinweis, ErinnerungFormular, Geplant, NeueAufgabe } from '../Aufgaben';
 import { BriefAusVorlage, type VorlagenAktion } from '../BriefAusVorlage';
 import { LoeschBaum } from '../LoeschBaum';
+import { Zusammenfuehren } from '../Zusammenfuehren';
 import { PaketAktion } from '../PaketAktion';
 import { PostLeiste } from '../Post';
 import { Stern } from '../Stern';
@@ -53,11 +54,12 @@ function useDialoge() {
   const [vorlagenAktion, setVorlagenAktion] = useState<VorlagenAktion | null>(null);
   const [drucken, setDrucken] = useState(false);
   const [loeschBaum, setLoeschBaum] = useState(false);
+  const [zusammenfuehren, setZusammenfuehren] = useState(false);
   const druckEnde = useCallback(() => setDrucken(false), []);
   return {
     ...{ aufgabeOffen, setAufgabeOffen, erinnernOffen, setErinnernOffen, vorlageOffen, setVorlageOffen, emailOffen, setEmailOffen },
     ...{ briefOffen, setBriefOffen, paketAktion, setPaketAktion, vorlagenAktion, setVorlagenAktion, drucken, setDrucken },
-    ...{ loeschBaum, setLoeschBaum, druckEnde },
+    ...{ loeschBaum, setLoeschBaum, druckEnde, zusammenfuehren, setZusammenfuehren },
   };
 }
 type Dialoge = ReturnType<typeof useDialoge>;
@@ -229,6 +231,12 @@ function MappeKopf({
   );
 }
 
+/** „Mit anderer zusammenführen …“ (#1554): nur, wer die Mappe ändern und löschen darf; nicht an Systemtypen. */
+function zusammenfuehrPunkt(typ: Mappentyp, details: MappeDetails, dl: Dialoge): (() => void) | undefined {
+  if (typ.system || !details.rechte?.U || !details.rechte.D) return undefined;
+  return () => dl.setZusammenfuehren(true);
+}
+
 /** Hinweis an der Mappe einer Systemrolle (Nachtrag zu #1288): je Rolle ein eigener Satz; ohne passenden keiner. */
 function systemrollenHinweis(kennung: string | null | undefined): string | null {
   if (kennung === 'rolle:mitglied') return t('mappen.systemrolle.hinweis');
@@ -310,6 +318,7 @@ function Menue({
           ),
       }}
       auskunft={details.auskunft ? () => geheZu(`/werkbank/auskuenfte/neu?mappe=${encodeURIComponent(details.mappe.id)}`) : undefined}
+      zusammenfuehren={zusammenfuehrPunkt(typ, details, dl)}
       // „Mit verknüpften Mappen löschen …“ (#424): dieselbe Rückfrage wie unter „Stattdessen“ am gesperrten Löschknopf
       // (#1211, Wunsch Thomas). „Mappe löschen“ selbst steht in der Speicherleiste, auch am Handy.
       loeschwege={
@@ -427,6 +436,17 @@ function MappeDialoge({
           titel={mappe.titel ?? ''}
           sicht={sicht}
           schliessen={() => dl.setLoeschBaum(false)}
+          neuLaden={neuLaden}
+        />
+      )}
+      {dl.zusammenfuehren && (
+        <Zusammenfuehren
+          key={mappe.id}
+          typ={typ}
+          mappeId={mappe.id}
+          titel={mappe.titel ?? ''}
+          sicht={sicht}
+          schliessen={() => dl.setZusammenfuehren(false)}
           neuLaden={neuLaden}
         />
       )}

@@ -242,6 +242,16 @@ In the confirmation you choose the **reason** – *No longer needed*, *Period ex
 
     Users and system roles can't be deleted in the Library at all; the button is missing there.
 
+### Merging duplicates { #zusammenfuhren }
+
+If you created an organisation or person twice, for example while quickly assigning new post, you can turn them into one. Open the folder that should stay and choose **Merge with another …** in the **Folder** menu:
+
+1. **Find the duplicate folder:** the second folder of the same folder type.
+2. **Preview:** Where the two have different values, you choose for each field which one stays. Below it says what comes along: documents, notes, open tasks and references from other folders and post.
+3. **Merge:** The documents, notes and tasks move to the folder that stays, and all references from other folders and post point to it afterwards. The second folder goes to the [bin](#loschen); restored, it is empty.
+
+The [history](zusammenarbeit.md#historie) of both folders shows an entry **merged**, the one that stays with the values you discarded. You may merge if you may change both folders and delete the second one – and may change every folder that refers to the second one. If a right is missing, the preview says why. Users, roles and post cannot be merged.
+
 ### Delete with linked folders { #mit-verknupften-mappen-loschen }
 
 If you want to get rid of a folder **with everything attached to it** – such as a contract partner you haven't had anything to do with for years, including contracts, invoices and documents –, use **Folder ▾ → Delete with linked folders …** (set apart at the very bottom of the menu, with a bin icon). If the folder can't be deleted on its own because others still link to it, the same way is also available under **Why is deleting locked?** at the delete button. You need the permission to delete the folder.
