@@ -247,6 +247,10 @@ See also: [Tile](#kachel), [View](#ansicht), [Pin](#anheften).
 A task that arises from a date field with a lead time, e.g. "Cancel by …".  
 See also: [Reminder](#erinnerung), [To do](#zu-erledigen).
 
+<a id="standardkonto"></a>**Default account** (*Standardkonto*) · ✓ everyday word · everyone  
+An account with "Default for transfers" ticked. Ablago suggests it in the field "Account" of an invoice to be paid by bank transfer when it recognises no other – uncertain, for you to check. There is one per person (the account whose only holder they are) and one for the household (joint account or account without holder); ticking it at another account for the same people turns it off at the previous one.  
+See also: [Fill from document](#aus-dokument-fullen).
+
 <a id="richtung-post"></a>**Direction (post)** (*Richtung (Post)*) · ✓ everyday word · everyone  
 Whether post is incoming or outgoing. "Send by email" creates outgoing post.  
 See also: [Post](#post).

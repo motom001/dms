@@ -66,16 +66,17 @@ const VORBEREITUNG = `
 
 /**
  * Startet einen Browser. Mit `aufnahme` (Ordner) wird das Video dorthin geschrieben.
- * `schritte` sind die Texte der Schritte aus videos.json (Deutsch), Nummer = Stelle + 1.
+ * `schritte` sind die Texte der Schritte aus videos.json in der `sprache` des Videos, Nummer = Stelle + 1.
  */
-export async function starte({ aufnahme = null, sitzung = null, schritte = [] } = {}) {
+export async function starte({ aufnahme = null, sitzung = null, schritte = [], sprache = 'de' } = {}) {
+  const gebiet = sprache === 'en' ? 'en-GB' : 'de-DE';
   const browser = await chromium.launch({
-    args: ['--lang=de-DE', `--force-device-scale-factor=${SCHAERFE}`, `--window-size=${BREITE},${HOEHE}`],
+    args: [`--lang=${gebiet}`, `--force-device-scale-factor=${SCHAERFE}`, `--window-size=${BREITE},${HOEHE}`],
   });
   const ctx = await browser.newContext({
     // Fenstergröße und Skalierung kommen aus den Startoptionen.
     viewport: null,
-    locale: 'de-DE',
+    locale: gebiet,
     timezoneId: 'Europe/Berlin',
     colorScheme: 'light',
     acceptDownloads: true,
