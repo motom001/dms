@@ -43,6 +43,11 @@ export interface RepoAufgaben {
   delegiereAufgabe(id: string, an: string | null): Promise<void>;
   /** Text einer offenen Aufgabe ersetzen – für gebündelte Benachrichtigungen, die hochzählen (#415, #422). */
   aendereAufgabeText(id: string, text: string): Promise<void>;
+  /**
+   * Antwortfrist einer Auskunft verlängern (#669): Datum, Text und Kennung (`auskunft.frist` → `…verlaengert`) einer
+   * offenen Frist-Aufgabe in einem Schritt – nur, solange sie noch nicht verlängert ist. false sonst.
+   */
+  verlaengereFrist(id: string, datum: string, text: string): Promise<boolean>;
   /** Fristen (#129): alle Aufgaben der Art „frist“ (offen und erledigt), ggf. nur dieser Mappen. */
   fristAufgaben(mappeIds?: string[]): Promise<Aufgabe[]>;
 

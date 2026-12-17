@@ -474,6 +474,8 @@ mappenaktionen:
 
 - **Rechte:** `lesen` (R), `dokument_hinzufuegen` und `aendern` (Bearbeiten an der Mappe), `mappen_anlegen` (Anlegen im Zieltyp), `herausgeben` (Herunterladen mit Recht E, Pflicht-Stempel). Ablago zeigt die Aktion nur Personen, die genau diese Rechte haben, und nur, wenn das Paket sie laut `code.rechte` auch hat (`lesen` für die Mappentypen ist Pflicht – das Paket bekommt die Werte). Ein KI-Paket (mit Netz) bietet an nicht zugelassenen Mappentypen nichts an.
 - **`dialog: dms:vorlage`** öffnet „Brief aus Vorlage“ mit den Vorlagen dieses Pakets (siehe [Text-Vorlagen schreiben](pakete.md#text-vorlagen-schreiben)) – ohne eigenen Code. Rechte: `dokument_hinzufuegen`, dazu höchstens `herausgeben` (dann auch „PDF herunterladen“).
+- **`dialog: dms:belege-zip`** (ab Ablago 0.355.0, dms #2005) lädt alle Mappen aus den Verknüpfungs-Registern der Mappe als ZIP herunter – je Mappentyp ein Ordner mit den Dokumenten (Archivfassung, wenn es eine gibt; Pflicht-Stempel), dazu `uebersicht.csv` und `uebersicht.pdf` mit Datum, Aussteller, Art und Betrag. Die Spalten kommen aus den [gleichen Kennungen](https://github.com/motom001/dms-registry/blob/main/REGELN.md#gleiche-kennungen): `datum` (sonst `ausgestellt_am`, `ende`, `beginn`), `von`, Mappentyp mit `art`, `betrag` (sonst das erste Betragsfeld mit Wert). Rechte: `herausgeben`, dazu höchstens `lesen`; Belege ohne Exportrecht fehlen und werden gezählt. Beispiel Finanzen: `{ schluessel: steuer_zip, name: Für die Steuer herunterladen, mappentypen: [steuerjahr], rechte: [herausgeben], dialog: dms:belege-zip }`.
+- **`beschriftungen`** (ab Ablago 0.355.0): Name, Beschreibung und Grund je Sprache, z. B. `beschriftungen: { en: { name: "Download for your taxes" } }` – wie an Mappentypen; fehlt eine Sprache, gilt der Ausgangstext.
 - Höchstens 20 Aktionen; Name bis 60, Beschreibung und Grund bis 300 Zeichen. Die Rechte-Vorschau beim Installieren nennt jede Aktion mit ihren Rechten.
 
 **Aufruf:** Klickt die Person, ruft Ablago `dms_aktion` mit Antwort auf (Zeitgrenze 30 s, sonst „Das Paket antwortet gerade nicht“):
@@ -1323,6 +1325,7 @@ Ist die Antwort ungültig oder bleibt kein Eintrag übrig, zeigt Ablago „*Pake
 
 ## Nützliche Endpunkte der API v1
 
+- `GET /merkmale` – Merkmale der Ablage, z. B. `{ "beruflich": true }` (nur Ja/Nein-Werte). Jedes Paket mit Code darf sie lesen, ohne eigenes Recht (dms #1905); so schaltet sich etwa eine Prüfung nur für beruflich genutzte Ablagen von selbst ein und aus. Frag sie bei jedem Ereignis neu – die Verwaltung kann sie jederzeit ändern. Ändern kann ein Paket sie nicht.
 - `GET /dokumente/{id}/seiten/{nr}/scan?dpi=300` – eine Seite als Graustufenbild (PGM), z. B. für eigene Texterkennung (72–400 dpi). Seit 0.133.0 auch für JPEG und PNG (Seite 1, Originalgröße), seit 0.137.0 für umgewandelte Dateien aus ihrer Fassung. Mit `farbe=1` als Farbbild (PPM, [Farbige Seitenbilder](#archivfassung-farbe)).
 - `PUT /dokumente/{id}/fassung` und `PUT /dokumente/{id}/vorschaubild` – siehe [Dateien umwandeln](#dateien-umwandeln) (Recht `dms:umwandeln`).
 - `GET /sicherungen/{name}`, `GET /sicherungen/{name}/datei?versatz=&laenge=` (und im Übergang `PUT /sicherungen/{name}/extern`) – siehe [Sicherung außer Haus](#sicherung-ausser-haus) (Recht `dms:sicherung-lesen`, seit 0.142.0).

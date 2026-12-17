@@ -8,6 +8,9 @@
  */
 
 export const KI_PAKET = 'ki_assistent';
+import { execFileSync } from 'node:child_process';
+import { isIP } from 'node:net';
+
 const CLAUDE = 'Claude (Anthropic)';
 const OPENAI = 'OpenAI-kompatibel';
 
@@ -67,17 +70,76 @@ export function kiAusUmgebung(env = process.env) {
     hinweisAusfuellen: env.KI_HINWEIS_AUSFUELLEN?.trim() || undefined,
     hinweisWohin: env.KI_HINWEIS_WOHIN?.trim() || undefined,
     klassifizieren: janein(env.KI_KLASSIFIZIEREN, true),
+    dienstZeigen: janein(env.KI_DIENST_ZEIGEN, true),
     ausfuellen: janein(env.KI_AUSFUELLEN, true),
     preis,
     budget,
   };
 }
 
-/** Was in den Bericht darf: alles außer dem Schlüssel; eigene Hinweise im Wortlaut (sie sind Teil des Versuchs). */
+/** Adressen aus dem eigenen Netz: privat, Loopback, Link-Local, ULA (IPv4 und IPv6). */
+function heimnetzIp(host) {
+  const h = host.replace(/^\[|\]$/g, '').toLowerCase();
+  if (isIP(h) === 4) {
+    const [a, b] = h.split('.').map(Number);
+    return (
+      a === 10 ||
+      a === 127 ||
+      (a === 172 && b >= 16 && b <= 31) ||
+      (a === 192 && b === 168) ||
+      (a === 169 && b === 254) ||
+      (a === 100 && b >= 64 && b <= 127)
+    );
+  }
+  if (isIP(h) === 6) return h === '::1' || /^f[cd]/.test(h) || /^fe[89ab]/.test(h) || /^::ffff:/.test(h);
+  return false;
+}
+
+/**
+ * Wie der Dienst im Bericht steht (#1698): nur der Hostname – ohne Schema, Port, Pfad und Zugangsdaten. Eine IP aus dem
+ * eigenen Netz wird zu „eigenes Netz“; mit KI_DIENST_ZEIGEN=nein steht da nur „ausgeblendet“.
+ */
+export function dienstFuerBericht(dienst, zeigen = true) {
+  if (!zeigen) return 'ausgeblendet';
+  let host;
+  try {
+    host = new URL(dienst).hostname;
+  } catch {
+    return 'ausgeblendet';
+  }
+  return heimnetzIp(host) ? 'eigenes Netz' : host;
+}
+
+/**
+ * Was in den Bericht darf: alles außer dem Schlüssel; der Dienst nur als Hostname (siehe oben); eigene Hinweise im
+ * Wortlaut (sie sind Teil des Versuchs).
+ */
 export function kiBeschreibung(ki) {
   if (!ki) return null;
-  const { schluessel: _, ...rest } = ki;
-  return rest;
+  const { schluessel: _, dienstZeigen, ...rest } = ki;
+  return { ...rest, dienst: dienstFuerBericht(ki.dienst, dienstZeigen !== false) };
+}
+
+const git = (wurzel, ...args) => {
+  try {
+    return execFileSync('git', ['-C', wurzel, ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+  } catch {
+    return '';
+  }
+};
+
+/**
+ * Nur der Demo-Satz geht an einen KI-Dienst (#1698): der Ordner `demodaten` in einem Klon von motom001/dms-grundlagen.
+ * Ein anderer Satz – etwa eigene Post – wird abgelehnt, bevor Ablago aufgebaut wird. Schutz vor einem Versehen, kein
+ * Schutz vor Absicht.
+ */
+export function pruefeDemoSatz(wurzel) {
+  const quelle = git(wurzel, 'remote', 'get-url', 'origin');
+  const teil = git(wurzel, 'rev-parse', '--show-prefix');
+  if (!/github\.com[/:]motom001\/dms-grundlagen(\.git)?\/?$/.test(quelle) || teil !== 'demodaten/')
+    throw new Error(
+      `Mit --ki nur der Demo-Satz: der Ordner demodaten in einem Klon von motom001/dms-grundlagen (bekommen: ${wurzel}${quelle ? `, Quelle ${quelle}` : ', kein Git-Klon'})`,
+    );
 }
 
 /**

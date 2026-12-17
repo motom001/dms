@@ -43,5 +43,5 @@ Installationsart · Installation type:
 ### Akzeptanzkriterien · Acceptance criteria
 - [ ] …
 
-<!-- Umgesetzt wird erst, wenn der Maintainer das Label „freigegeben“ gesetzt hat.
-     Work starts only after the maintainer has set the label "freigegeben" (approved). -->
+<!-- Umgesetzt wird erst, wenn das Issue vom Status „Draft“ nach „Backlog“ geschoben ist.
+     Work starts only after the issue has moved from status "Draft" to "Backlog". -->

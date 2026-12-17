@@ -4,7 +4,7 @@
 
 ## Where clients live { #wo-clients-liegen }
 
-All clients are in the repository [motom001/dms-clients](https://github.com/motom001/dms-clients), each in a **folder of its own directly below the root** (e.g. `homey/`) with `README.md` and `CHANGELOG.md`. Which exist and which are planned is in the [README](https://github.com/motom001/dms-clients#readme). Like everything at Ablago, a new client starts with an issue (template "New client") and the label `freigegeben`.
+All clients are in the repository [motom001/dms-clients](https://github.com/motom001/dms-clients), each in a **folder of its own directly below the root** (e.g. `homey/`) with `README.md` and `CHANGELOG.md`. Which exist and which are planned is in the [README](https://github.com/motom001/dms-clients#readme). Like everything at Ablago, a new client starts with an issue (template "New client") and the status *Backlog*.
 
 The rules in detail are in the [CONTRIBUTING of dms-clients](https://github.com/motom001/dms-clients/blob/main/CONTRIBUTING.md) – that is their one place. In short:
 

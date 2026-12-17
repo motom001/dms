@@ -1,6 +1,6 @@
 flowchart LR
   A[Issue als User Story] --> B[Diskussion im Issue]
-  B --> C{Label „freigegeben“?}
+  B --> C{Status Backlog?}
   C -- nein --> B
   C -- ja --> D[Umsetzen im Branch]
   D --> E[Pull Request]

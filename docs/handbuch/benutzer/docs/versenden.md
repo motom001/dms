@@ -136,7 +136,24 @@ Pakete können eigene Einträge ins Menü **Mappe ▾** bringen, z. B. **Vorlage
 
     Das Paket handelt in deinem Auftrag: Es kann nie mehr, als du selbst an der Mappe kannst, und nie mehr, als es bei der Installation angekündigt hat. Antwortet ein Paket gerade nicht, steht „Das Paket … antwortet gerade nicht“ – dann später noch einmal.
 
-    **Vorlage hinzufügen** (Paket Verträge) öffnet [Brief aus Vorlage](#brief-aus-vorlage) mit den Vorlagen des Pakets – im Aussehen einer Paket-Aktion.
+    **Vorlage hinzufügen** (Paket Verträge) öffnet [Brief aus Vorlage](#brief-aus-vorlage) mit den Vorlagen des Pakets – im Aussehen einer Paket-Aktion. **Für die Steuer herunterladen** (Paket Finanzen) packt die Belege eines Steuerjahrs in eine ZIP-Datei, siehe [unten](#fuer-die-steuer-herunterladen).
+
+## Für die Steuer herunterladen { #fuer-die-steuer-herunterladen }
+
+Unter **Belege** am *Steuerjahr* (Paket Finanzen) steht alles, was du diesem Jahr zugeordnet hast – Lohnsteuerbescheinigung, Spendenquittung, Rechnungen, Steuerbescheid. **Mappe ▾ → Für die Steuer herunterladen** und dann **ZIP herunterladen** gibt dir alles in einer Datei, z. B. `Steuerjahr 2025.zip` – für den Steuerberater, den Lohnsteuerhilfeverein oder für dich beim Ausfüllen der Steuererklärung.
+
+??? info "Mehr dazu"
+    **Was in der ZIP-Datei steht:**
+
+    - **Je Art ein Ordner**, z. B. `Steuernachweise`, `Rechnungen`, `Kontoauszüge`. Darin die Dokumente jedes Belegs, benannt nach dem Beleg, z. B. `Lohnsteuerbescheinigung – Steuerjahr 2025.pdf`; hat ein Beleg mehrere Dokumente, steht der Dateiname dahinter.
+    - Jedes Dokument in der [Archivfassung](dokumente.md#archivfassung-pdfa), wenn es eine gibt (ein PDF/A, das sich auch in vielen Jahren noch öffnen lässt), sonst das Original. Verlangt der Mappentyp einen Stempel, ist er drauf.
+    - **`uebersicht.csv`** und **`uebersicht.pdf`** – eine Zeile je Beleg mit **Datum**, **Aussteller**, **Art** und **Betrag**, dazu der Titel des Belegs und die Dateien in der ZIP-Datei. Die CSV-Datei öffnest du mit Excel oder LibreOffice; das PDF kannst du ausdrucken. Ein Beleg ohne Dokument steht nur in der Übersicht, mit „ohne Dokument“.
+
+    **Woher die Spalten kommen:** *Datum* ist das Datum des Schriftstücks, sonst „Ausgestellt am“ oder der Zeitraum; *Aussteller* das Feld „von“ (Rechnungssteller, Arbeitgeber, Verein …); *Art* der Mappentyp, bei Steuernachweisen und Kontoauszügen mit ihrer Art, z. B. „Steuernachweis: Spendenquittung“; *Betrag* der Betrag des Belegs, bei der Lohnsteuerbescheinigung der Bruttoarbeitslohn. Fehlt eine Angabe, bleibt die Zelle leer.
+
+    **Rechte:** Die Aktion braucht dasselbe Recht wie **Exportieren** (E) in einer Ansicht, die das Steuerjahr zeigt. Belege, die du nicht exportieren darfst, fehlen in der Datei; Ablago sagt dir, wie viele es sind. Belege, die du gar nicht sehen darfst, kommen nicht vor.
+
+    **Nachvollziehbar:** Das Herunterladen steht in der **Historie** des Steuerjahrs (mit dir und dem Paket), an jedem Beleg als Herunterladen und im Protokoll der Werkbank.
 
 ## Link kopieren
 

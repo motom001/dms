@@ -2,7 +2,17 @@
 import { randomUUID } from 'node:crypto';
 import type { Mappe } from '../../../../shared/src/model';
 import { lesbar } from '../../../../shared/src/rechte';
-import { AEHNLICH_AB, aehnlichkeit, falte, koelnerPhonetik, LAUT_MIN, TIPPFEHLER_MIN } from '../../../../shared/src/suche';
+import {
+  AEHNLICH_AB,
+  aehnlichkeit,
+  falte,
+  grobStamm,
+  koelnerPhonetik,
+  LAUT_MIN,
+  STAMM_MIN,
+  TIPPFEHLER_MIN,
+  WORTFORM_LAENGER_MAX,
+} from '../../../../shared/src/suche';
 import { KonfigurationVeraltet, type RepoTeil } from '..';
 import { jetzt, kopie, standWeiter } from './hilfen';
 import type { SpeicherKontext } from './kontext';
@@ -18,13 +28,24 @@ export function speicherWoerter(sp: SpeicherKontext) {
       if (!ws.length) return r;
       const anzahl = alleWoerter();
       for (const w of ws) {
-        const a = [...anzahl.keys()]
-          .filter((x) => x !== w)
-          .map((x) => ({ x, s: aehnlichkeit(x, w) }))
-          .filter((y) => y.s >= AEHNLICH_AB)
-          .sort((p, q) => q.s - p.s || anzahl.get(q.x)! - anzahl.get(p.x)! || p.x.localeCompare(q.x))
-          .slice(0, max)
-          .map((y) => y.x);
+        // Wortformen zuerst (#1321): gleicher Stamm, nur wenig länger – „rechnungen“ ↔ „rechnung“.
+        const stamm = grobStamm(w);
+        const a =
+          stamm.length >= STAMM_MIN
+            ? [...anzahl.keys()]
+                .filter((x) => x !== w && x.startsWith(stamm) && x.length <= stamm.length + WORTFORM_LAENGER_MAX && grobStamm(x) === stamm)
+                .sort((p, q) => anzahl.get(q)! - anzahl.get(p)! || p.localeCompare(q))
+                .slice(0, max)
+            : [];
+        a.push(
+          ...[...anzahl.keys()]
+            .filter((x) => x !== w && !a.includes(x))
+            .map((x) => ({ x, s: aehnlichkeit(x, w) }))
+            .filter((y) => y.s >= AEHNLICH_AB)
+            .sort((p, q) => q.s - p.s || anzahl.get(q.x)! - anzahl.get(p.x)! || p.x.localeCompare(q.x))
+            .slice(0, max - a.length)
+            .map((y) => y.x),
+        );
         // Klingt ähnlich (#510): gleicher Lautschlüssel, nach den Tippfehler-Treffern.
         const laut = koelnerPhonetik(w);
         if (a.length < max && laut.length >= LAUT_MIN)

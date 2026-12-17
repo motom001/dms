@@ -1,4 +1,5 @@
 /** Aufgaben (PostgreSQL, #54) und Aufgaben bei Personen ohne Leserecht (#798). */
+import { FRIST_SCHLUESSEL, FRIST_VERLAENGERT } from '../../../../shared/src/auskunft';
 import { t } from '../../sprache/sprache';
 import { istUuid, type RepoTeil } from '..';
 import type { PgKontext } from './kontext';
@@ -90,6 +91,13 @@ export function pgAufgaben(k: PgKontext) {
     },
     async aendereAufgabeText(id, text) {
       await sql`UPDATE aufgaben SET text = ${text} WHERE haushalt_id = ${haushaltId} AND id = ${id} AND erledigt IS NULL`;
+    },
+    async verlaengereFrist(id, datum, text) {
+      if (!istUuid(id)) return false;
+      const r = await sql`
+        UPDATE aufgaben SET datum = ${datum}::date, text = ${text}, feld_key = ${FRIST_VERLAENGERT}
+        WHERE haushalt_id = ${haushaltId} AND id = ${id} AND erledigt IS NULL AND feld_key = ${FRIST_SCHLUESSEL}`;
+      return r.count > 0;
     },
     async fristAufgaben(mappeIds) {
       const welche = mappeIds ? sql`AND a.mappe_id = ANY(${mappeIds.filter(istUuid)}::uuid[])` : sql``;

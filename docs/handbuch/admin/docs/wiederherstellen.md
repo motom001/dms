@@ -16,15 +16,22 @@ Eine [Sicherung](sicherung.md) spielst du in der Werkbank ein – ohne Kommandoz
 
 ## Neues NAS, alte Sicherung
 
-Du brauchst: die Sicherungsdatei (`.dms-sicherung`) und das [Notfallblatt](verschluesselung.md#notfallblatt). Läuft das alte Gerät noch, lädst du sie in der Werkbank [herunter](sicherung.md#sicherung-herunterladen). Liegt die Metadaten-Datei (`.json`) noch daneben – etwa bei einer Kopie des ganzen Sicherungsordners –, nimm sie mit; nötig ist sie nicht.
+Du brauchst: die heruntergeladene **ZIP** (oder die Sicherungsdatei `.dms-sicherung` allein) und das [Notfallblatt](verschluesselung.md#notfallblatt). Läuft das alte Gerät noch, lädst du die Sicherung in der Werkbank [herunter](sicherung.md#sicherung-herunterladen). Was in der ZIP steht – auch wie viel Platz das Einspielen braucht –, liest du in ihrer `LIESMICH.txt`. Hast du statt der ZIP den ganzen Sicherungsordner kopiert, nimm die Metadaten-Datei (`.json`) neben der Sicherung mit; nötig ist sie nicht.
 
 1. Auf dem neuen NAS den Ordner für Ablago anlegen, darin `postgres`, `files`, `geheim` und `sicherung` (siehe [Installation](installation.md)).
 2. Ablago neu installieren, wie unter [Wie komme ich an ein DMS?](https://help.ablago.app/installieren/aktuell/) beschrieben – empfohlen mit zwei Containern (z. B. die [Compose-Vorlage](https://github.com/motom001/dms/blob/main/deploy/nas/docker-compose.yml) mit einer `.env` mit neuem `DB_PASSWORD`), oder mit [dms-komplett](https://help.ablago.app/installieren/aktuell/komplett/) ohne Passwort.
-3. Die Sicherungsdatei (und, falls vorhanden, die `.json` daneben) in den Ordner `sicherung` kopieren.
+3. Die **ZIP so, wie sie ist**, in den Ordner `sicherung` kopieren. Entpacken musst du nichts: Ablago liest die Sicherung in der ZIP. Hast du sie doch entpackt, kopiere die Datei `.dms-sicherung` (und, falls vorhanden, die `.json` daneben) – auch das geht.
 4. Das Projekt starten und Ablago im Browser öffnen. Der [Einrichtungsassistent](installation.md#der-einrichtungsassistent) fragt – falls nötig – nach der Datenbank, von außerhalb des Heimnetzes auch nach dem **Einrichtungscode**. Dann **Aus einer Sicherung wiederherstellen** wählen; einen „Wegwerf-Admin“ brauchst du nicht.
-5. Die Sicherung auswählen. Der **Abgleich** zeigt, mit welcher Version sie entstand und was heute läuft (Ablago, Datenbank-Stand, PostgreSQL, Architektur, Ablage-Id). Gehört die Sicherung zu einem anderen Mandanten, übernimmt Ablago dessen Id.
+5. Die Sicherung auswählen; eine aus einer ZIP steht mit **aus der ZIP** und deren Namen in der Liste. Vor dem Einspielen zeigt Ablago **Datum, Wozu?, Ablago-Version, Fingerabdruck** des Schlüssels und den **Platz zum Einspielen** (gebraucht und frei). Reicht der Platz für die Dateien nicht, steht das gleich dort – nicht erst mitten im Einspielen. Der **Abgleich** zeigt, mit welcher Version sie entstand und was heute läuft (Ablago, Datenbank-Stand, PostgreSQL, Architektur, Ablage-Id). Gehört die Sicherung zu einem anderen Mandanten, übernimmt Ablago dessen Id.
 6. Den **Schlüssel vom Notfallblatt** eingeben (Leerzeichen zählen nicht) und **Schlüssel prüfen** – Ablago vergleicht ihn mit dem Fingerabdruck aus dem Kopf der Sicherung. Ohne `.json` daneben liest Ablago erst danach Datenbank-Stand, Ablage-Id und Anzahlen aus der Sicherung selbst; die Ablago-Version, mit der sie entstand, steht dann als „unbekannt“ im Abgleich – maßgeblich ist der Datenbank-Stand. Statt der Prüfsumme prüft dann das Entschlüsseln, ob die Datei echt ist (GCM-Prüfwert); umgeschaltet wird erst, wenn alles gelesen ist.
-7. **Wiederherstellen**. Der Bildschirm zeigt jeden Schritt; du kannst die Seite neu laden. Am Ende startet Ablago neu.
+7. **Wiederherstellen**. Der Bildschirm zeigt jeden Schritt; du kannst die Seite neu laden. Am Ende startet Ablago neu. Aus einer ZIP prüft Ablago als Erstes die Sicherung gegen die Prüfsumme aus `angaben.json`: Ist die Datei unvollständig oder beschädigt, bricht es hier ab, bevor etwas eingespielt ist.
+
+Was Ablago mit einer ZIP im Ordner `sicherung` macht:
+
+- Ist sie **unvollständig** (etwa ein abgebrochener Download), steht sie mit diesem Hinweis in der Liste und lässt sich nicht wählen – lade die Sicherung noch einmal herunter.
+- Hat jemand die ZIP **neu gepackt** (komprimiert oder mit Passwort), lässt sich die Sicherung darin nicht lesen; Ablago sagt das und bittet, die ZIP zu entpacken und nur die Datei `.dms-sicherung` in den Ordner zu legen.
+- Liegt die Datei `.dms-sicherung` gleichen Namens schon im Ordner, nimmt Ablago die und lässt die ZIP aus.
+- Eine ZIP ohne Sicherung darin (etwa ein [Vollexport](export.md)) erscheint nicht in der Liste.
 8. **Weiter zur Anmeldung** und mit den bisherigen Zugangsdaten anmelden. Die Schlüsseldatei hat Ablago dabei selbst angelegt.
 
 Dieser Weg ist nur offen, solange es noch keinen Benutzer gibt, und von außerhalb des Heimnetzes nur mit dem Einrichtungscode – genau wie die Einrichtung.

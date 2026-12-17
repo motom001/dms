@@ -142,6 +142,9 @@ Passt keiner der Vorschläge, suchst du den Mappentyp im Suchfeld. Zur Wahl steh
 
 **Nur erledigen:** Nichts wird gelöscht. Die Post verschwindet aus *Neue Post* und bleibt unter *Post* mit Stand *Erledigt*. **Erledigt** bestätigt das; danach zeigt die Seite die nächste Post. In der Post selbst (**Als Post öffnen**) setzt **Wieder neu** sie zurück, wenn doch noch etwas zu tun ist.
 
+!!! tip "Und das Papier?"
+    Ist der Brief abgelegt, fragst du dich vielleicht, ob das Original jetzt weg kann. Urkunden, Zeugnisse, Testament und Vollmachten hebst du auf; Kontoauszüge, Werbung und die meisten Rechnungen brauchst du als Papier meist nicht mehr. Die Faustregeln und die Ausnahmen stehen unter [Original behalten oder vernichten?](original.md).
+
 ### Werte vom Dokument übernehmen { #werte-ubernehmen }
 
 Die Mappe ist schon vorausgefüllt: Datum, Betrag, Nummern und Verweise (z. B. der Aussteller), die Ablago im Text gefunden hat, dazu das Datum der Post. Den Betreff der Post schlägt Ablago nur für das erste Feld des Titels vor und nur, wenn dort freier Text hingehört (z. B. *Bezeichnung* beim Vertrag) – nie für eine Nummer wie die Rechnungsnummer. Jeder Wert steht als **Vorschlag** am Feld, mit Sicherheit und Fundstelle; **Zurücknehmen** leert das Feld wieder. Folgt ein Verweis aus einem anderen (etwa der Aussteller aus dem Vertrag), kommt er mit „aus Vertrag“ dazu. Ergibt er sich aus einem Datum (etwa das Steuerjahr aus *Bis*), steht „aus „Bis“: Jahr 2012“ dabei; gibt es das Steuerjahr noch nicht, bietet Ablago an, es anzulegen ([mehr](https://help.ablago.app/admin/aktuell/mappentypen/#aus-datum)). Steht im Dokument ein Zeitraum („vom 01.07.2012 – 31.07.2012“, auch „vom 20.11.2026 bis einschl. 19.12.2026“), bekommt *Von* das erste und *Bis* das zweite Datum. Kann Ablago den Zeitraum nicht sicher lesen (etwa „bis ausschließlich“), bleiben *Von* und *Bis* lieber leer als falsch. Trägst du *Bis* selbst ein – getippt, im Kalender gewählt oder aus dem Dokument gezogen oder markiert –, schlägt Ablago das passende Steuerjahr ebenso vor.
@@ -220,6 +223,16 @@ Danach steht bei dir unter [Zu erledigen](eingang.md) die Aufgabe **Automatisch 
 
 Warum zugeordnet wurde („Absender … eindeutig erkannt (Kundennummer 100-4711), einzige passende Mappe …“), steht im Kasten **Erkannt** und in der [Historie](zusammenarbeit.md#historie) der Post und der Mappe. Nie automatisch zugeordnet wird Post, deren Empfänger die Zielmappe nicht lesen darf, und Post zu Mappentypen im Archivmodus.
 
+### Mehrere Post auf einmal zuordnen { #mehrere-zuordnen }
+
+Gehören mehrere Briefe gleicher Art zusammen, etwa sieben alte Kontoauszüge zu einem Konto, musst du nicht jeden einzeln übernehmen. Markiere sie in **Neue Post** mit den Haken in der Liste und wähle in der Leiste darüber **Zuordnen …**:
+
+1. **Mappentyp** wählen, z. B. *Kontoauszug*. Angeboten werden die Typen, in denen du aus Post Mappen anlegen darfst.
+2. Wo der Typ auf andere Mappen verweist, die **Mappe, zu der alle gehören**, z. B. das Konto. Leer lassen geht: Dann liest Ablago es aus jedem Dokument.
+3. **Zuordnen:** Je Post legt Ablago eine neue Mappe an, füllt die übrigen Felder wie bei [Werte vom Dokument übernehmen](#werte-ubernehmen) aus ihren Dokumenten (Datum, Nummern, Beträge, sonst Betreff und Datum der Post) und löst die Post darin auf.
+
+Ablago geht die Post der Reihe nach durch, mit denselben Prüfungen wie von Hand. Was nicht geklappt hat, steht danach mit Grund unter der Liste und bleibt in *Neue Post*, z. B. wenn die Texterkennung die Dokumente noch liest oder ein Pflichtfeld fehlt. Höchstens 100 Post auf einmal.
+
 ### Ein Brief für mehrere Mappen { #kopie-in-der-post-behalten }
 
 Ablago legt jedes Dokument nur einmal ab. Gehört ein Brief zu **mehreren** Mappen, etwa zur Rechnung und zum Vertrag, legst du ihn in die eine und verweist von dort auf die andere – die Rechnung hat dafür ihr Feld *Vertrag*. Stehen in einer Post getrennte Themen (zwei Briefe in einem Scan), teilst du sie vorher mit [Post ab hier teilen](#post-ab-hier-teilen) bzw. **Ab hier abtrennen**. Eine Kopie in der Post zu behalten geht auf dieser Seite nicht; nur über die [Schnittstelle](https://help.ablago.app/admin/aktuell/api/) lässt sich zuordnen, ohne die Post aufzulösen.
@@ -258,7 +271,9 @@ Hast du mehrere Briefe auf einmal gescannt, kommen sie als **eine Post** mit ein
 4. **Übernehmen** und die Rückfrage bestätigen.
 
 ??? info "Trennblatt, neue Posts und Zusammenfügen"
-    Mit dem Paket **Trennblatt** geht das von selbst: Ein Trennblatt zwischen den Briefen beginnt eine neue Post. Im [E-Mail-Postfach](#per-e-mail-ins-dms) gilt das nicht – eine Mail bleibt eine Post, auch wenn ein angehängtes PDF Trennblätter enthält. Mit einem zweiten Barcode für **Anlagen** (sobald das Paket ihn kennt) wird aus „Rechnung, Protokoll, Arbeiten, Teilebestellung“ ein Hauptdokument mit **Anlage 1, 2, 3** in derselben neuen Post – siehe [Anlagen](dokumente.md#anlagen).
+    Mit dem Paket **Trennblatt** geht das von selbst: Ein Trennblatt zwischen den Briefen beginnt eine neue Post. Im [E-Mail-Postfach](#per-e-mail-ins-dms) gilt das nicht – eine Mail bleibt eine Post, auch wenn ein angehängtes PDF Trennblätter enthält. Ab Trennblatt 1.3.0 gibt es ein zweites Blatt für **Anlagen** (Barcode `ABLAGO-ANLAGE`, Druckvorlage `anlagen-trennblatt.pdf` im Paket; das normale Trennblatt hat jetzt die Vorgabe `ABLAGO-TRENNEN`, beide stellst du in den Einstellungen des Pakets ein). Ein Anlagen-Trennblatt beginnt eine Anlage zum Dokument davor, mehrere hintereinander ergeben **Anlage 1, 2, 3** – siehe [Anlagen](dokumente.md#anlagen).
+
+    Beispiel Werkstatt: Zusammenfassung · Anlagen-Trennblatt · HU/AU-Protokoll · Anlagen-Trennblatt · Arbeiten · Anlagen-Trennblatt · Teilebestellung – daraus wird eine Post mit der Zusammenfassung als Hauptdokument und Anlage 1 bis 3. Ein normales Trennblatt beendet die Anlagen und beginnt die nächste Post. Steht ein Anlagen-Trennblatt ganz am Anfang, zählt es wie ein normales Trennblatt, und die Post bekommt dazu einen Hinweis.
 
     Je Teil entsteht eine **neue Post** mit Stand *Neu*: Betreff „Sammelscan (Teil 1)“, „Sammelscan (Teil 2)“ …, Datum, „Von“ und „An“ wie bei der Ausgangspost. Jede kannst du dann wie gewohnt [zuordnen](#zuordnen). Die Ausgangspost behält das ganze PDF, ist *Erledigt* und verweist unter „Zugeordnet zu“ auf die neuen – nichts geht verloren. Oben steht ein Hinweis mit Links zu den neuen Posts.
 
