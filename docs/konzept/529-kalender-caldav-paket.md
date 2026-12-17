@@ -79,7 +79,8 @@ Das ist dasselbe Muster wie die **Instanzen** in basis-app (ADR 0004): Einstellu
 
 Das Paket liest **nicht** mit seinem Dienstkonto, sondern mit einem eingeschränkten Zugriff je Aufruf – wie die Aktionen im Menü „Mappe“ (#1039):
 
-- **Schnittmenge** aus den Rechten des Benutzers, den bestätigten Rechten des Pakets und der Sperre „darf ins Netz“ (Was Ablago darf → Feinabstimmung, #796/#1644). Geprüft auf dem Server bei jeder Anfrage.
+- **Schnittmenge** aus den Rechten des Benutzers und den bestätigten Rechten des Pakets. Geprüft auf dem Server bei jeder Anfrage.
+- **Kein Unterschied zwischen Mappentypen** (Frage 1): Die Sperre „darf ins Netz“ (Was Ablago darf → Feinabstimmung, #796/#1644) gilt für Benutzer-Aufrufe dieses Pakets nicht. Was ein Benutzer in Ablago sehen darf, darf er sich auch in den eigenen Kalender schreiben lassen – wie er es abschreiben oder ausdrucken könnte. Ablago erklärt in Mein Konto, was hinausgeht, und mischt sich nicht weiter ein. Für das Dienstkonto des Pakets und alle anderen Pakete bleibt die Sperre, wie sie ist; der Kern erkennt Benutzer-Aufrufe am Lauf, nicht an einer Angabe des Pakets.
 - **Erlaubt sind während eines Benutzer-Aufrufs nur:** `GET /termine?von=&bis=&favoriten=` (neu in der API v1; dieselbe Rechnung wie *Zu erledigen → Monat*, `Fristen.termine`, mit Zwischenspeicher) und `GET /aufgaben?empfaenger=ich&offen=1` (nur Id, Datum, Art, Mappe; Titel nur, wenn der Benutzer „Titel mitschicken“ gewählt hat). Alles andere 403.
 - **Benutzer und Zeitraum stehen im Lauf auf dem Server**; das Paket nennt nur die Kennung des Laufs. Es kann nicht „im Namen von Paula“ fragen, wenn der Lauf für Lena ist.
 - **Ein deaktivierter oder gelöschter Benutzer** bekommt keine Aufrufe mehr außer dem Aufräumen (4.4).
@@ -113,7 +114,7 @@ Heute gibt es zwei Arten: Adressen aus dem Manifest (nur `https://`, nur öffent
 | Frist-Feld einer Mappe geändert (`mappe.geaendert` mit einem Datumsfeld mit Frist), Mappe angelegt, in den Papierkorb, wiederhergestellt | alle verbundenen Benutzer, die die Mappe lesen dürfen – oder vor der Änderung durften | Abnehmer `kalender` am Verteiler |
 | Aufgabe angelegt (`aufgabe.neu`), geändert, erledigt, zurückgenommen, weitergegeben, gelöscht | Empfänger vorher und nachher | `aufgabe.geaendert`, `aufgabe.erledigt`, `aufgabe.geloescht` in den Katalog (heute gibt es nur `aufgabe.neu`, und nicht für Pakete) |
 | Freie Erinnerung angelegt, geändert, gelöscht | ihr Besitzer | Meldung aus `Fristen` |
-| Rechte geändert: Rolle des Benutzers, Regeln am Mappentyp, Ansicht, „darf ins Netz“ | betroffene verbundene Benutzer, im Zweifel alle verbundenen | `benutzer.rechte_geaendert` (nur Id) |
+| Rechte geändert: Rolle des Benutzers, Regeln am Mappentyp, Ansicht | betroffene verbundene Benutzer, im Zweifel alle verbundenen | `benutzer.rechte_geaendert` (nur Id) |
 | Einstellungen des Benutzers gespeichert | dieser Benutzer | – |
 | Nachts (Vorgabe 03:00, Zeitzone der Ablage) | alle verbundenen Benutzer | mitgelieferte Automatisierung `zeitplan` mit Karte `paket` (#1082), Zustellung **je Benutzer** |
 
@@ -135,7 +136,7 @@ Heute gibt es zwei Arten: Adressen aus dem Manifest (nur `https://`, nur öffent
 | Kategorien, Ort, Teilnehmer, Anhänge | nie | nie |
 
 - Der Link verrät dem Anbieter Host und Mappen-Id von Ablago, aber keinen Inhalt; geöffnet wird er nur im Heimnetz oder mit Anmeldung.
-- **Titel nur aus Mappentypen, die ins Netz dürfen** (Was Ablago darf → Feinabstimmung). Was mit Terminen aus gesperrten Typen geschieht, ist Frage 1.
+- **Alle Mappentypen gleich** (Frage 1): Fristen aus jedem Typ, den der Benutzer lesen darf, kommen in den Kalender; ob mit Titel, entscheidet allein seine Einstellung. Einem Benutzer kann der Kaufvertrag wichtiger sein als der Arzttermin – Ablago sortiert nicht vor.
 - „Titel mitschicken“ entscheidet **jeder Benutzer selbst**, mit einmaligem Hinweis; kein Schalter in der Werkbank (Frage 4).
 
 ## 5. Das Paket `kalender_caldav`
@@ -170,7 +171,7 @@ basis-app hat einen eigenen Paket-Läufer (`@basis-app/packages`, übernommen au
 | Abgleich vormerken | „Auftrag je Instanz mit Bündeln“ (frühestens/höchstens) im Runner | Jede Synchronisation nach außen |
 | Mein Konto → Schnittstellen → Punkt aus einem Paket | Bereich im Konto-Menü der Workbench, aus dem Manifest beschrieben | Dreiteilung von Mein Konto ist schon gemeinsam |
 
-**Nur Ablago:** `GET /termine` im Namen eines Benutzers, die Aufgaben-Ereignisse, Rechteänderung als Ereignis, die Sperre „darf ins Netz“ je Mappentyp, das Paket selbst. Gebaut wird **zuerst in Ablago**, danach übernimmt basis-app die Bausteine und verweist auf die Ablago-Stellen (Frage 2).
+**Nur Ablago:** `GET /termine` im Namen eines Benutzers, die Aufgaben-Ereignisse, Rechteänderung als Ereignis, die Ausnahme von der Sperre „darf ins Netz“ für Benutzer-Aufrufe, das Paket selbst. Gebaut wird **zuerst in Ablago**, danach übernimmt basis-app die Bausteine und verweist auf die Ablago-Stellen (Frage 2).
 
 ## 7. Sicherheitsprüfung
 
@@ -181,7 +182,7 @@ basis-app hat einen eigenen Paket-Läufer (`@basis-app/packages`, übernommen au
 | Paket schickt Daten von Benutzer A an den Kalender von Benutzer B | ein Aufruf = ein Benutzer; der Läufer erlaubt Netz nur zur Adresse **dieses** Benutzers; Einstellungen anderer Benutzer sind im Aufruf nicht da |
 | Paket schickt Daten an Dritte | kein `code.netz`; Netz nur zur Benutzer-Adresse; Vorschau sagt das; Paket ist signiert und im Katalog geprüft |
 | Gestohlene Zugangsdaten zum Kalender | App-Kennwort statt Hauptkennwort (Hilfe sagt es, Feld heißt so); verschlüsselt gespeichert; nie im Protokoll, nie in der Werkbank; beim Trennen gelöscht |
-| Inhalte bei Google/Apple/Hoster | Vorgabe ohne Titel; Titel nur auf Wunsch, nur aus Typen, die ins Netz dürfen; Datenschutz-Seite nennt es |
+| Inhalte bei Google/Apple/Hoster | Vorgabe ohne Titel; Titel nur auf Wunsch des Benutzers, mit einmaligem Hinweis; Datenschutz-Seite nennt es. Bewusst ohne Sperre je Mappentyp (Frage 1): Der Benutzer gibt nur heraus, was er ohnehin sehen darf. |
 | Entzogene Rechte wirken zu spät | Vormerken bei Rechteänderung (Minuten), nachts in jedem Fall |
 | Verwaiste Einträge nach Trennen oder Löschen | Aufräum-Auftrag vor dem Löschen der Zugangsdaten; sonst klarer Hinweis an Benutzer bzw. Admin |
 | Viele Benutzer, große Kalender legen Ablago lahm | 2 gleichzeitige Aufrufe für alle Pakete, Bündeln je Benutzer, Zeitraum begrenzt, Fortsetzung statt langer Aufrufe |
@@ -193,7 +194,7 @@ Vor dem Bau prüft die Sicherheitsrolle den Entwurf der Bau-Issues; der Pull Req
 
 Ergänzung im Admin-Handbuch unter *Datenschutz* (#389), Entwurf:
 
-> **Kalender (Paket „Kalender (CalDAV)“).** Wer seinen Kalender verbindet, lässt Ablago Termine in diesen Kalender schreiben. Dorthin gehen: das Datum, die Art („Frist“, „Erinnerung“, „Aufgabe“) und ein Link zu Ablago. Titel und Mappennamen nur, wenn die Person das selbst einschaltet, und nur aus Bereichen, die ins Netz dürfen. Der Kalender-Anbieter (z. B. Apple, ein Hoster mit Nextcloud) speichert diese Einträge nach seinen eigenen Regeln. Ablago speichert dafür die Kalender-Adresse, den Benutzernamen und ein App-Kennwort, verschlüsselt, nur für diese Person. Beim Trennen, beim Löschen des Benutzers und beim Entfernen des Pakets entfernt Ablago seine Einträge aus dem Kalender und löscht die Zugangsdaten.
+> **Kalender (Paket „Kalender (CalDAV)“).** Wer seinen Kalender verbindet, lässt Ablago Termine in diesen Kalender schreiben. Dorthin gehen: das Datum, die Art („Frist“, „Erinnerung“, „Aufgabe“) und ein Link zu Ablago. Titel und Mappennamen nur, wenn die Person das selbst einschaltet – aus allen Bereichen, die sie lesen darf, auch aus solchen, die in „Was Ablago darf“ für Dienste im Netz gesperrt sind. Der Kalender-Anbieter (z. B. Apple, ein Hoster mit Nextcloud) speichert diese Einträge nach seinen eigenen Regeln. Ablago speichert dafür die Kalender-Adresse, den Benutzernamen und ein App-Kennwort, verschlüsselt, nur für diese Person. Beim Trennen, beim Löschen des Benutzers und beim Entfernen des Pakets entfernt Ablago seine Einträge aus dem Kalender und löscht die Zugangsdaten.
 
 Dazu ein Satz im Benutzerhandbuch bei *Mein Konto → Schnittstellen → Kalender* und neue Wörter im Glossar (`docs/glossar.yml`): **Kalender verbinden**, **App-Kennwort**, **Abgleich**.
 
@@ -208,11 +209,11 @@ Dazu ein Satz im Benutzerhandbuch bei *Mein Konto → Schnittstellen → Kalende
 7. **basis-app:** Instanzen je Benutzer und Adress-Feld `scope: "public"` – nach den Bau-Issues 1 und 2 (Frage 2)
 8. **Danach:** Google Kalender mit OAuth (eigenes Konzept)
 
-## 10. Offene Fragen an Thomas
+## 10. Fragen an Thomas (alle entschieden)
 
 Jede Frage mit Empfehlung und, sobald da, der Antwort von Thomas.
 
-1. **Termine aus Bereichen, die nicht ins Netz dürfen** (z. B. Gesundheit): *gar nicht in den Kalender* (gleiche Regel wie für alle Pakete mit Netz, nichts verlässt das Haus) oder *als neutraler Eintrag „Frist“ ohne Titel und ohne Link*. **Empfehlung: neutral.** Das Datum allein verrät wenig, und genau diese Fristen (Arzttermin, Vorsorge) sind oft die wichtigen. Dafür braucht es eine eng umrissene Ausnahme in der Sperre „darf ins Netz“: nur Datum und Art, nur für dieses Paket.
+1. **Termine aus Bereichen, die nicht ins Netz dürfen** (z. B. Gesundheit): *gar nicht in den Kalender* (gleiche Regel wie für alle Pakete mit Netz, nichts verlässt das Haus) oder *als neutraler Eintrag „Frist“ ohne Titel und ohne Link*. **Empfehlung: neutral.** Das Datum allein verrät wenig, und genau diese Fristen (Arzttermin, Vorsorge) sind oft die wichtigen. Dafür braucht es eine eng umrissene Ausnahme in der Sperre „darf ins Netz“: nur Datum und Art, nur für dieses Paket. **Entschieden (17.12.2026): kein Unterschied zwischen Mappentypen.** Fristen aus allen Typen, die der Benutzer lesen darf, kommen gleich in den Kalender, mit Titel nur, wenn er das selbst einschaltet. Ablago zeigt, wie Berechtigungen wirken, mischt sich aber nicht weiter ein; für die Zielpersona spielen Berechtigungen im ersten Schritt keine große Rolle.
 2. **Wo zuerst bauen:** *in Ablago, danach nach basis-app übernehmen* (wie bisher: der Läufer in basis-app ist „aus Ablago“) oder *zuerst in basis-app, dann in Ablago*. **Empfehlung: in Ablago zuerst.** Ablago nutzt den Läufer von basis-app noch nicht; ihn erst umzustellen wäre ein eigenes, großes Vorhaben. basis-app übernimmt die Bausteine gleich danach und verweist auf die Ablago-Stellen. **Entschieden (17.12.2026): in Ablago zuerst.**
 3. **Wer darf das Paket nutzen**, wenn der Admin es installiert hat: *alle Benutzer* (Admin kann einschränken) oder *niemand, bis der Admin Rollen freigibt*. **Empfehlung: alle.** Die Installation ist schon die bewusste Entscheidung des Admins, und jeder sieht nur, was er ohnehin sehen darf. **Entschieden (17.12.2026): alle, der Admin kann einschränken.**
-4. **Volle Titel:** *jeder Benutzer entscheidet selbst* (mit Hinweis) oder *nur, wenn der Admin es in der Werkbank erlaubt*. **Empfehlung: Admin erlaubt.** Titel nennen oft Dinge anderer Haushaltsmitglieder (Mappen, die alle lesen dürfen); die Vorgabe bleibt in beiden Fällen „ohne Titel“. **Entschieden (17.12.2026): jeder Benutzer selbst, mit Hinweis.** Die Vorgabe bleibt „ohne Titel“; Titel nur aus Mappentypen, die ins Netz dürfen.
+4. **Volle Titel:** *jeder Benutzer entscheidet selbst* (mit Hinweis) oder *nur, wenn der Admin es in der Werkbank erlaubt*. **Empfehlung: Admin erlaubt.** Titel nennen oft Dinge anderer Haushaltsmitglieder (Mappen, die alle lesen dürfen); die Vorgabe bleibt in beiden Fällen „ohne Titel“. **Entschieden (17.12.2026): jeder Benutzer selbst, mit Hinweis.** Die Vorgabe bleibt „ohne Titel“, ohne Sonderregel je Mappentyp (siehe Frage 1).
