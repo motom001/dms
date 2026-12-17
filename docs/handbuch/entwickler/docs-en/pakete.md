@@ -573,8 +573,11 @@ inhalt:
 | `regionen` | only in these regions (each listed under `regionen`); missing: the whole country |
 | `ab`, `bis` | applies from or until this year (inclusive), 1583–9999 |
 | `jahre` | applies only in these years (at most 30), e.g. Reformation Day 2017 nationwide |
+| `werbung` | optional (from Ablago 0.355.0, `DMS_REGION_WERBUNG_AB`, dms #1694): **signs of advertising** in the language of the country, e.g. `Newsletter abbestellen`, `Gutscheincode`, `Angebot gültig bis` – 3 to 60 characters each, none twice, at most 200 |
 
 Each rule has exactly one of `datum`, `ostern` and `vorDatum`; the conditions apply together. Unknown entries, wrong days, regions without an entry and lists that are too long are rejected when installing and updating – with file name, position and reason (de/en), e.g. `inhalt/region.yaml: feiertage[5]: exactly one of datum, ostern and vorDatum.` The file may be at most 64 KB. The same check runs in [`pakete-pruefen`](#pakete-mit-ablago-pruefen) (real installer).
+
+**Signs of advertising (#1694):** “Where does this belong?” looks for the hints under `werbung` of all installed region packages as whole words in the document (case and punctuation don't matter, `werbungImText` in `shared/src/klassifizierung.ts`). From two different hits (`WERBUNG_AB`) on, this speaks against every folder type: one counter-sign, no type is *sure* then, and the post is never assigned automatically (`sichereZuordnung`). A single hit doesn't count – real invoices carry “Newsletter abbestellen” in the footer too. If afterwards no type is above the threshold, `POST /api/klassifizieren` returns `keinTyp: { grund: 'werbung', werbung: <count> }` (otherwise `grund: 'belege'`). The core itself knows no hints; without a region package with `werbung`, only the other counter-signs apply. Choose phrases that hardly appear in real post.
 
 Excerpt of the German rules (complete: `shared/regionen/de.yaml`; for all 16 federal states 1990–2100 it yields exactly the same as the built-in calculator `shared/src/feiertage.ts` – test `server/test/regionspaket.test.ts`):
 

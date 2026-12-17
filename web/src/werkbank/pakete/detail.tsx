@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Etikett, Feld, HakenFeld, Knopf } from '../../bausteine';
 import { Angehalten } from './angehalten';
+import { FehlerGehaeuft } from './fehler-gehaeuft';
 import { Beschaedigt } from './beschaedigt';
 import {
   hatNetz,
@@ -580,6 +581,7 @@ export function PaketDetail({
             <Zusaetze x={x} />
             <GehoertDazu x={x} />
             <Beschaedigt x={x} />
+            <FehlerGehaeuft x={x} />
             <Angehalten x={x} />
             <Knoepfe x={x} />
             <EntfernenWahl x={x} />

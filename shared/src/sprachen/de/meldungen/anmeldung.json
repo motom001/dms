@@ -157,5 +157,13 @@
   "konten.sprache-nicht-erlaubt": "Diese Sprache ist in deiner Ablage nicht erlaubt. Wähle eine aus der Liste.",
   "geheimnisse.aussen": "URL aufrufen (Geheimnis für die Signatur)",
   "geheimnisse.aussen.wo": "an der Karte „URL aufrufen“ „Neues Geheimnis“ wählen und beim Empfänger eintragen",
-  "geheimnisse.aussen.was": "Geheimnis von „URL aufrufen“ in „{wert}“"
+  "geheimnisse.aussen.was": "Geheimnis von „URL aufrufen“ in „{wert}“",
+  "profilbild.leer": "Bitte ein Bild wählen.",
+  "profilbild.gross": "Das Bild ist zu groß – höchstens 512 KB.",
+  "profilbild.art": "Bitte ein Bild als JPEG, PNG oder WebP – andere Formate (auch SVG) gehen nicht.",
+  "profilbild.kante": "Das Bild ist zu groß – höchstens 1024 × 1024 Pixel.",
+  "profilbild.keines": "Kein Profilbild.",
+  "profilbild.aus": "Profilbilder sind in dieser Ablage ausgeschaltet.",
+  "profilbild.nicht-selbst": "Dein Profilbild ändert hier nur die Verwaltung.",
+  "profilbild.regeln": "Bitte „an“ und „selbst“ als ja oder nein angeben."
 }

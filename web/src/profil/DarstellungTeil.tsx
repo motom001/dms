@@ -8,8 +8,9 @@ import { GRUNDLAGEN, leseSchrift, SCHRIFTEN, setzeSchrift, type Schrift } from '
 import { Farbfelder } from '../werkbank/Designs';
 import { useKonto } from '../konto';
 import { Hilfe } from '../Hilfe';
+import { Link } from '../ort';
 import { t, tn } from '../sprache';
-import { Feld, FeldGruppe, Knopf, Schalter, Umschalter } from '../bausteine';
+import { FeldGruppe, Knopf, Schalter, Umschalter } from '../bausteine';
 import type { ProfilZustand } from './useProfil';
 import { browserMeldungAn, browserMeldungErlaubnis, setzeBrowserMeldung, TAB_NEUES, tabNeuesAn } from '../tabzeichen';
 
@@ -71,21 +72,14 @@ export function StartseiteBlatt() {
         beschriftung={t('profil.profil.mit-der-startseite-beginnen')}
         hinweis={t('profil.profil.aus-nach-der-anmeldung')}
       />
+      {/* #2142: Kacheln wählt man auf der Startseite selbst („Startseite anpassen“), nicht mehr hier. */}
       {d.einstellungen.startseite !== false && (
-        <Feld beschriftung={t('profil.profil.vierte-kachel')}>
-          <select
-            value={typeof d.einstellungen.startseite_kachel === 'string' ? d.einstellungen.startseite_kachel : 'favoriten'}
-            onChange={(e) => d.setzeEinstellung('startseite_kachel', e.target.value === 'favoriten' ? null : e.target.value)}>
-            <option value="favoriten">{t('profil.profil.favoriten')}</option>
-            {d.sichten
-              .filter((s) => s.typen.length > 0)
-              .map((s) => (
-                <option key={s.id} value={s.id}>
-                  {t('profil.profil.ansicht', { name: s.name })}
-                </option>
-              ))}
-          </select>
-        </Feld>
+        <p className="leise">
+          {t('profil.profil.kacheln-auf-der-startseite')}{' '}
+          <Link to="/ablage/start?anpassen" className="verweis">
+            {t('ablage.startseite.anpassen')}
+          </Link>
+        </p>
       )}
       {/* Tipp des Tages (#832): an (Vorgabe) oder aus; „Ablago entdecken“ zeigt alle Tipps trotzdem. */}
       <div data-anker="konto.tipps">

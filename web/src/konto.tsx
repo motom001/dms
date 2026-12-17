@@ -274,6 +274,7 @@ export function KontoProvider({ children }: { children: ReactNode }) {
         schutzart: status.schutzart ?? 'voll',
         sprachen: status.sprachen ?? { sprache: sprache(), standard: 'de', erlaubt: erlaubteSprachen(), maschinell: [] },
         uebersetzen: status.uebersetzen ?? null,
+        profilbild: status.profilbild ?? null,
       }}>
       {/* … danach mit „Gesamte Verwaltung“ (#818) im Verwaltungsmodus: „Jetzt einrichten“ läuft weiter, dann Notfallblatt und Abschluss (#804). */}
       {status.einrichtung?.assistent ? seite(<AssistentAngemeldet />) : children}

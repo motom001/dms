@@ -8,7 +8,8 @@ import { useKonto } from '../../konto';
 import { Link } from '../../ort';
 import { Speicherleiste, useEntwurf } from '../../Speicherleiste';
 import { Hilfe } from '../../Hilfe';
-import { Bereich, type BereicheZustand, Etikett, etikettArt, Feld, useBereiche } from '../../bausteine';
+import { Bereich, type BereicheZustand, Etikett, etikettArt, Feld, Knopf, useBereiche } from '../../bausteine';
+import { Profilbild } from '../../profil/Profilbild';
 import { WasSiehtBlatt } from '../Berechtigungen';
 import { benutzerBereiche, datumZeit, status, type Aktion, type BenutzerBereich } from './hilfen';
 import { entwurfVon, rechteKurz, speichereBenutzer, teilweiseText, vertretungKurz, type Entwurf, type Teil } from './entwurf';
@@ -99,6 +100,7 @@ export function BenutzerDetail({ b, neuLaden }: { b: Benutzer; neuLaden: () => P
   return (
     <div className="editorform">
       {kopf(b, d)}
+      {b.profilbild && <ProfilbildZeile b={b} aktion={aktion} />}
       {b2.leiste(hatFehler, t('werkbank.benutzer.bereiche'))}
       <Sofort b={b} b2={b2} selbst={selbst} aktion={aktion} abgemeldet={() => setAbgemeldet((n) => n + 1)} />
       {meldung && (
@@ -206,6 +208,35 @@ function kopf(b: Benutzer, d: Daten) {
           )}
         </p>
       )}
+    </div>
+  );
+}
+
+/** Profilbild (#431): Bild und Herkunft; die Verwaltung kann es entfernen (endgültig, kein Papierkorb). */
+function ProfilbildZeile({ b, aktion }: { b: Benutzer; aktion: (fn: () => Promise<unknown>, gut?: string) => Promise<void> }) {
+  const bild = b.profilbild;
+  if (!bild) return null;
+  const name = b.name || b.email;
+  return (
+    <div className="benutzer-profilbild">
+      <Profilbild id={b.id} name={name} stand={bild.stand} kante={48} />
+      <p className="leise klein">
+        <strong>{t('werkbank.benutzer.profilbild')}</strong>
+        <br />
+        {t(`werkbank.benutzer.profilbild.quelle.${bild.quelle}`)}
+      </p>
+      <Knopf
+        art="gefahr"
+        symbol="geloescht"
+        groesse="klein"
+        rueckfrage={{
+          titel: t('werkbank.benutzer.profilbild.entfernen.frage', { name }),
+          text: t('werkbank.benutzer.profilbild.entfernen.text'),
+          ja: t('werkbank.benutzer.profilbild.entfernen'),
+        }}
+        onClick={() => aktion(() => kontoApi.profilbildEntfernenVon(b.id), t('werkbank.benutzer.profilbild.entfernt'))}>
+        {t('werkbank.benutzer.profilbild.entfernen')}
+      </Knopf>
     </div>
   );
 }
