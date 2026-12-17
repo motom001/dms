@@ -53,6 +53,7 @@ const AUSNAHMEN: Record<string, { texte: string[]; grund: string }[]> = {
       grund: 'Namen von Produkten und Diensten.',
     },
   ],
+  'werkbank/Demodaten.tsx': [{ texte: ['dms-grundlagen'], grund: 'Name des Repositorys der Demo-Daten (#1918).' }],
 };
 
 /** Attribute, deren Werte Technik sind (Klassen, Kennungen, Adressen, Varianten) – sie zeigt niemand an. */
