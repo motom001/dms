@@ -364,6 +364,17 @@ describe('Volltext aus Paketen (#614): API für Pakete', () => {
     assert.equal((r.body as { ocr: { stand: string } }).ocr.stand, 'fertig');
     assert.match((r.body as { ocr: { info: string } }).ocr.info, /^Volltext durch Paket Office und E-Mail 1\.1\.0/);
     await rufe('office_email', 'PUT', '/api/v1/dokumente/:id/sprache', { id: word }, { sprache: 'deu' });
+    // Text ohne Kopf für Vektoren (#1712): nur mit fuer=vektor.
+    const ohne = (await rufe('office_email', 'GET', '/api/v1/dokumente/:id/volltext', { id: word }, undefined, { fuer: 'vektor' }))
+      .body as {
+      text: string;
+      textOhneKopf?: string;
+    };
+    assert.equal(ohne.textOhneKopf, TEXT);
+    const mit = (await rufe('office_email', 'GET', '/api/v1/dokumente/:id/volltext', { id: word }, undefined)).body as {
+      textOhneKopf?: string;
+    };
+    assert.equal(mit.textOhneKopf, undefined);
     // Nicht für PDFs (nicht zuständig) und nicht ohne dms:volltext.
     await assert.rejects(
       rufe('office_email', 'PUT', '/api/v1/dokumente/:id/volltext', { id: pdf }, { text: 'fremd' }),

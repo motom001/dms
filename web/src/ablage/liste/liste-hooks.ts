@@ -14,6 +14,7 @@ import { geheZu } from '../../ort';
 import type { useSeiten } from '../../seiten';
 import { t } from '../../sprache';
 import { useSucheImBereich } from '../kopfsuche';
+import { useAlsFragbereich } from '../fragbereich';
 import type { Auswahl } from './auswahl';
 import { zahl } from './hilfen';
 
@@ -66,6 +67,8 @@ export function useListenSuche(p: ListeProps) {
       ? null
       : { schluessel: `${p.sicht}?${p.link ?? ''}`, name: p.bereich ?? p.titel, typ: p.typ ? (p.typ.schluessel ?? p.typ.id) : undefined },
   );
+  // „Frag deine Ablage“ (#1553): in einer Ansicht standardmäßig nur dort – nicht in Suche, sprechendem Link und Papierkorb.
+  useAlsFragbereich(['suche', 'link', 'papierkorb'].includes(p.sicht) ? null : { art: 'sicht', id: p.sicht, name: p.bereich ?? p.titel });
   const [suche, setSuche] = useState('');
   // Suche erst nach einer kurzen Tipppause an den Server schicken.
   useEffect(() => {

@@ -557,6 +557,12 @@ begriffe:
   API:
     begriff: API
     beschreibung: The interface through which programs work with Ablago. Access with a personal API key.
+  Meine Geräte:
+    begriff: My devices
+    beschreibung: Section in My account with the programs and devices a person has connected to their Ablago, such as Thunderbird. Each device shows when it was last used and whether it came from the home network or from outside; "Disconnect" takes effect immediately. Ablago decides what a device may do. Where you are signed in with a browser is under Security → Signed-in devices.
+  Post einliefern:
+    begriff: Deliver post
+    beschreibung: Level of a key that an email program gets when it is connected. It may only put emails into New post and read their state, nothing else – no folders, no search, no drive.
   Version von Ablago:
     begriff: Version of Ablago
     beschreibung: The state of the program, e.g. 0.73. An update brings a new version of Ablago; it changes nothing about documents and their versions. What's new is listed under "New in this version".

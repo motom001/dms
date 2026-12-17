@@ -1318,6 +1318,21 @@ begriffe:
     beschreibung: Die Schnittstelle, über die Programme mit Ablago arbeiten. Zugang mit einem persönlichen API-Schlüssel.
     einsteiger: fachwort
     begegnet: fortgeschritten
+  - begriff: Meine Geräte
+    bereich: grundbegriffe
+    beschreibung: Bereich in Mein Konto mit den Programmen und Geräten, die eine Person mit ihrem Ablago verbunden hat, etwa Thunderbird. Je Gerät stehen zuletzt benutzt und Heimnetz oder von außen; „Trennen“ wirkt sofort. Was ein Gerät darf, legt Ablago fest. Wo man im Browser angemeldet ist, steht unter Sicherheit → Angemeldete Geräte.
+    einsteiger: alltag
+    begegnet: alle
+    nicht_verwenden: [Clients, Integrationen (in der Oberfläche)]
+    verwandt: [API, Post einliefern]
+    code: geraete
+  - begriff: Post einliefern
+    bereich: betrieb
+    beschreibung: Stufe eines Schlüssels, die ein Mailprogramm beim Verbinden bekommt. Es darf damit nur E-Mails in die Neue Post legen und deren Stand lesen, sonst nichts – keine Mappen, keine Suche, kein Laufwerk.
+    einsteiger: erklaeren
+    begegnet: alle
+    verwandt: [Meine Geräte, API]
+    code: einliefern
   - begriff: Version von Ablago
     bereich: betrieb
     beschreibung: Der Stand des Programms, z. B. 0.73. Ein Update bringt eine neue Version von Ablago; an Dokumenten und ihren Versionen ändert das nichts. Was neu ist, steht unter „Neu in dieser Version“.

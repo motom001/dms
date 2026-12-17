@@ -175,18 +175,89 @@ describe('Einrichtungsassistent ohne KontoProvider (#881)', () => {
       // #1566: Ablago wählt die Pakete – die Liste kommt erst aus dem Netz.
       if (ansicht === 'pakete') assert.match(html, /Diese Pakete richtet Ablago für euch ein/, 'Pakete: Ablagos Auswahl');
       if (ansicht === 'darf') {
-        // Zwei Optionsgruppen, die Vorgaben gewählt und als „Empfohlen“ markiert, der Satz nur unter der gewählten.
-        assert.match(html, /Welche Pakete darf Ablago nutzen\?/);
-        assert.match(html, /Wie viel soll Ablago von sich aus tun\?/);
-        assert.equal((html.match(/type="radio"/g) ?? []).length, 7);
-        assert.equal((html.match(/checked=""/g) ?? []).length, 2);
-        assert.equal((html.match(/Empfohlen/g) ?? []).length, 2);
-        assert.match(html, /Nichts verlässt Ablago\./, 'Satz unter „Auch Helfer, die nur hier arbeiten“');
-        assert.doesNotMatch(html, /Sicherung an ein entferntes Ziel/, 'kein Satz unter nicht gewählten Antworten');
+        // #1997: oben „Empfohlen“ (gewählt) mit einem Satz, die beiden Fragen erst unter „Anpassen“.
+        assert.equal((html.match(/type="radio"/g) ?? []).length, 2);
+        assert.equal((html.match(/checked=""/g) ?? []).length, 1);
+        assert.match(html, /Ablago nutzt auch Helfer mit eigenem Code, die nur hier arbeiten\./, 'Satz zu „Empfohlen“');
+        assert.doesNotMatch(html, /Welche Pakete darf Ablago nutzen\?/, 'Fragen zugeklappt');
         assert.match(html, /Was darf Ablago\?/);
       }
     });
   }
+
+  it('„Was darf Ablago?“ mit „Anpassen“ (#1997) zeigt beide Fragen wie bisher', () => {
+    for (const sammlung of [{ darfAnpassen: true }, { werkbank: 'alles' }]) {
+      setzeStand((x: Record<string, unknown>) => ({
+        ...x,
+        neu: true,
+        spracheGewaehlt: true,
+        lauf: null,
+        aendern: null,
+        sammlung: { ...leereSammlung(), ansicht: 'darf', ...sammlung },
+      }));
+      const html = zeichne(
+        h(PaketApiKontext.Provider, { value: ohneNetz }, h(Sammelassistent, { zurWahl: nichts, abschliessen: async () => {} })),
+      );
+      {
+        // Zwei Optionsgruppen, die Vorgaben gewählt und als „Empfohlen“ markiert, der Satz nur unter der gewählten.
+        assert.match(html, /Welche Pakete darf Ablago nutzen\?/);
+        assert.match(html, /Wie viel soll Ablago von sich aus tun\?/);
+        assert.equal((html.match(/type="radio"/g) ?? []).length, 9);
+        assert.equal((html.match(/checked=""/g) ?? []).length, 3);
+        assert.equal((html.match(/>Empfohlen</g) ?? []).length, 3, 'Wahl „Empfohlen“ und die Marken an beiden Vorgaben');
+        assert.match(html, /Nichts verlässt Ablago\./, 'Satz unter „Auch Helfer, die nur hier arbeiten“');
+        assert.doesNotMatch(html, /Sicherung an ein entferntes Ziel/, 'kein Satz unter nicht gewählten Antworten');
+      }
+    }
+  });
+
+  it('Pakete knapp (#1997): Rechte in der Grenze und Automatisierungen als je eine Zeile, ohne eigene Schritte', () => {
+    const lokal = {
+      ...plan,
+      herkunft: { art: 'projekt', offiziell: true, bestaetigen: false },
+      herkunftBestaetigen: false,
+      pakete: [
+        {
+          ...plan.pakete[0],
+          einstellungen: [],
+          vorschau: vorschau({
+            laeufer: { rechte: [{ text: 'Darf Mappen lesen', hilfe: 'pakete.recht.lesen' }], bestaetigen: true },
+          }),
+        },
+      ],
+    };
+    const knapp = { kopf: h('p', null, 'Ablagos Auswahl'), losText: 'Weiter', zurueckText: 'Zurück' };
+    const zeichneFragen = (p: unknown) =>
+      zeichne(
+        h(
+          PaketApiKontext.Provider,
+          { value: ohneNetz },
+          h(Fragen, {
+            plan: p,
+            eingabe: () => ({ pakete: ['haushalt'] }),
+            zurueck: nichts,
+            neuerPlan: nichts,
+            fertig: nichts,
+            sammeln: nichts,
+            knapp,
+          }),
+        ),
+      );
+    let html = zeichneFragen(lokal);
+    assert.match(html, /Ablagos Auswahl/, 'Auswahl darüber');
+    assert.doesNotMatch(html, /assistent-schritte/, 'keine Schrittleiste – nichts mehr zu fragen');
+    assert.match(html, /liegen in der Grenze/);
+    assert.match(html, /Rechte ansehen/);
+    assert.doesNotMatch(html, /Darf Mappen lesen/, 'Rechte zugeklappt');
+    assert.match(html, /1 Erinnerung oder Prüfung ist an\./);
+    assert.match(html, /Ansehen und ändern/);
+    assert.doesNotMatch(html, /Mit „Weiter“ erlaubst du diese Rechte/);
+    assert.match(html, />Weiter</);
+    // Heikles (hier: eine Dienst-Adresse) behält seinen Schritt mit eigenem Haken.
+    html = zeichneFragen({ ...lokal, pakete: [{ ...lokal.pakete[0], vorschau: vorschau() }] });
+    assert.match(html, /pakete-heikel|Rechte der Pakete mit Code/);
+    assert.doesNotMatch(html, /liegen in der Grenze/);
+  });
 
   it('Einstieg, Fortschritt und Abschluss zeichnen ohne Konto', () => {
     setzeStand((x: Record<string, unknown>) => ({ ...x, neu: false, spracheGewaehlt: true, lauf: null, aendern: null }));

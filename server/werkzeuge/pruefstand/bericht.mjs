@@ -124,6 +124,12 @@ function kiStaende(ergebnisse, weg = 'ki') {
     .join(' · ');
 }
 
+/** Wie oft die Vorberechnung den KI-Dienst gefragt bzw. gespart hat (#1933) – aus dem Stand je Post. */
+function kiStufen(ergebnisse) {
+  const n = (s) => ergebnisse.filter((e) => e.kiStufe === s).length;
+  return n('gefragt') + n('gespart') ? `${n('gefragt')} · ${n('gespart')}` : '–';
+}
+
 /** Der Lauf ohne Lernen zu einem Lernlauf: „lernen“ → „messen“, „lernen-ki“ → „messen-ki“. */
 const ohneLernen = (name) => name.replace(/^lernen/, 'messen');
 
@@ -214,6 +220,8 @@ function kiAbschnitt(laeufe) {
               `${l.ki.hinweisWohin ? `„${l.ki.hinweisWohin}“` : '–'} · ${l.ki.hinweisAusfuellen ? `„${l.ki.hinweisAusfuellen}“` : '–'}`,
           ),
         ],
+        ['KI fragen', ...mit.map(([, l]) => (l.ki.wann === 'immer' ? 'bei jedem Brief' : 'nur bei unsicheren Briefen'))],
+        ['Briefe mit KI · ohne (sicher genug)', ...mit.map(([, l]) => kiStufen(l.ergebnisse))],
         ['„Wohin gehört das?“ geantwortet', ...mit.map(([, l]) => kiStaende(l.ergebnisse) || '–')],
         ['Aufrufe (Fehler, Zeit um)', ...mit.map(([, l]) => `${v(l, 'aufrufe')} (${v(l, 'fehler')}, ${v(l, 'zeitueberschreitungen')})`)],
         ['Aufrufe je Dokument', ...mit.map(([, l]) => (l.ergebnisse.length ? (v(l, 'aufrufe') / l.ergebnisse.length).toFixed(1) : '–'))],
