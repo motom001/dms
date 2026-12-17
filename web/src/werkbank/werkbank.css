@@ -137,6 +137,8 @@ fieldset.mischung legend { font-weight: 600; padding: 0 4px; }
 .wb-einleitung:not([data-offen]) .wb-einleitung-text > :not(:first-child) { display: none; }
 .wb-einleitung[data-offen] { flex-direction: column; align-items: flex-start; }
 .wb-einleitung-mehr { flex: none; }
+/* Steht das „?“ der Überschrift über „Mehr“ (langer Titel), überlappten sich ihre 44-px-Tippflächen um ein paar Pixel. */
+@media (pointer: coarse) { .mappenkopf > h1:has(.hilfesymbol) + .wb-einleitung { margin-top: 6px; } }
 @media (pointer: coarse) {
   /* Bereiche am Handy und Tablet (#1204): jeder Eintrag der Leiste, „Projekt unterstützen“ und das Handbuch mit 44 px. */
   .werkbankleiste .sicht { min-height: 44px; }
