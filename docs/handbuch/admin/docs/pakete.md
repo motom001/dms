@@ -225,6 +225,16 @@ Das Löschprotokoll vermerkt entfernte Vorgaben als „Unbenutzte Vorgaben eines
 
 **Neue Ergänzungen** zu installierten Paketen (etwa „Abruf beim KBA“ zum Paket Fahrzeuge) zeigt Ablago nach der Suche oben in einem eigenen Hinweis: „Neu für Fahrzeuge: Abruf beim KBA“. Am Knopf steht dann zusätzlich „1 neue Ergänzung“. Installiert wird nichts von selbst, denn manche Ergänzungen holen Daten aus dem Netz. **Ansehen und installieren** öffnet die Ergänzung (bei mehreren das Hauptpaket mit „Dazu passend“). **Ausblenden** merkt sich dein Browser; kommt später eine weitere Ergänzung dazu, steht sie wieder da.
 
+Das Update läuft **in Schritten wie das Installieren**: oben die Schrittleiste, unten **Zurück** und **Weiter: …**, zuletzt **Aktualisieren**. Es gibt nur die Schritte, die das Update braucht:
+
+- **Herkunft** – bei Paketen außerhalb des offiziellen Katalogs oder wenn das Paket erstmals einen [Herausgeber](#herausgeber) nennt; ein Haken.
+- **Rechte** – nur, wenn sich die [Rechte](#rechte-eines-pakets) des Codes geändert haben, in denselben kurzen Sätzen wie beim Installieren. Einen Haken gibt es nur, wenn **heikle** Rechte neu dazukommen (etwa Daten an einen Dienst im Netz). Sonst erlaubst du die geänderten Rechte mit **Weiter**.
+- **Umbau** – wenn das Paket [umbaut](#umbau), mit seinen Rückfragen.
+- **Namen** – wenn ein neuer Mappentyp oder eine neue Ansicht einen Namen bekäme, den es schon gibt.
+- **Was sich ändert** – immer zuletzt: Was mitkommt, neue Einstellungen, geänderte Automatisierungen, Dienste im Netz mit dem Weg zur Feinabstimmung. Wahlen wie „Ansicht ersetzen“ oder „Feld behalten“ sind vorbelegt und liegen unter **Anpassen**.
+
+Ändert ein Update nichts an Rechten, Herkunft oder Umbau, ist es also ein Klick auf **Aktualisieren**. Die Prüfungen auf dem Server bleiben dieselben.
+
 Ein Update bringt, was das Paket neu oder anders mitbringt – außer es [baut um](#umbau), dann sagt die Vorschau das ausdrücklich:
 
 - neue Mappentypen und Ansichten,
