@@ -807,7 +807,7 @@ Everyone only sees folders they may read. The package supplies the vector of the
 | **Vectors from** | only when several packages with this permission are installed: which package supplies the vectors |
 | **Switching to …** | only during a switch: for how many documents the new package has already computed ("x of y documents") |
 
-**Several packages with vectors** (for instance **Local AI – similarity** and **Local AI – similarity, accurate**): only one of them supplies the vectors. Without a choice it is, as before, the first by its identifier. You choose on the other package's page with **Vectors from this package**. Ablago asks first and says roughly how long recalculating takes – from the number of documents and the time the package has needed per document so far. If it hasn't computed any documents yet, it only says that this can take hours on small devices (such as a Raspberry Pi). During the switch:
+**Several packages with vectors** (for instance **Local AI – similarity** and **KI lokal – Ähnlichkeit Stufe 2**): only one of them supplies the vectors. Without a choice it is, as before, the first by its identifier. You choose on the other package's page with **Vectors from this package**. Ablago asks first and says roughly how long recalculating takes – from the number of documents and the time the package has needed per document so far. If it hasn't computed any documents yet, it only says that this can take hours on small devices (such as a Raspberry Pi). During the switch:
 
 - the new package recalculates the existing stock in the background, throttled as described below; the line **Switching to …** shows the progress;
 - Ablago keeps searching with the previous package's vectors – "Similar documents" and similar results stay complete;

@@ -28,3 +28,4 @@ export * from './anschrift';
 export * from './zeitraum';
 export * from './auswahlliste';
 export { feldWoerter, liesKennungAmAnfang } from './beschriftet';
+export * from './ohne-kopf';

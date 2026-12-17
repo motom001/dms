@@ -33,6 +33,7 @@ import {
   eigeneAngaben,
   type Vergleichsmappe,
   merkmalsfelder,
+  textOhneKopf,
 } from '../../../shared/src/erkennung';
 import { type Mappentyp, type Feld, auswahlText, type Werte, type Mappe, geschuetzteFelder } from '../../../shared/src/model';
 import { liesMerkmale, MERKMALE_EINSTELLUNG } from '../../../shared/src/merkmale';
@@ -184,6 +185,19 @@ export abstract class ErkennungBasis {
     // Verweise nie vom Paket: Es kennt keine Mappen; eine Id daraus wäre ungeprüft.
     const vorschlaege = Object.fromEntries(Object.entries(v).filter(([k]) => typ.felder.find((f) => f.key === k)?.typ !== 'referenz'));
     return { vorschlaege, gekuerzt: text.length > PAKET_TEXT_MAX || (huelle && o.gekuerzt === true) };
+  }
+
+  /** Eigene Namen für den Text ohne Kopf (#1712), eine Minute gemerkt: Pakete holen beim Bestand Text um Text. */
+  private eigeneNamen: { bis: number; namen: Promise<Array<{ namen: string[] }>> } | null = null;
+
+  /**
+   * Der Text ohne eigene Anschrift, Absenderzeile, Briefkopf und Fußzeile (#1712) – für Pakete mit Vektoren, über
+   * `GET /dokumente/{id}/volltext?fuer=vektor` und `dms:vektor` mit `art: dokument`.
+   */
+  async textOhneKopf(text: string): Promise<string> {
+    if (!this.eigeneNamen || this.eigeneNamen.bis < Date.now())
+      this.eigeneNamen = { bis: Date.now() + 60_000, namen: this.eigeneLage().then((l) => l.angaben.map((e) => ({ namen: e.namen }))) };
+    return textOhneKopf(text, await this.eigeneNamen.namen);
   }
 
   /**
