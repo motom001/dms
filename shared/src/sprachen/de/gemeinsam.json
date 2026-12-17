@@ -1719,5 +1719,6 @@
   "benutzereinstellungen.nur-https": "Nur https:// – die Zugangsdaten gehen sonst unverschlüsselt durchs Netz.",
   "benutzereinstellungen.ungueltiger-pfad": "Bitte ohne %2F oder %5C in der Adresse.",
   "benutzereinstellungen.heimnetz": "{host} liegt wohl im Heimnetz. Solche Adressen gibt nur die Verwaltung frei (Werkbank → Pakete → Einstellungen).",
-  "pakete.adresse-je-benutzer": "der Adresse „{a}“, die jede Person selbst einträgt (nur https://, nicht ins Heimnetz)"
+  "pakete.adresse-je-benutzer": "der Adresse „{a}“, die jede Person selbst einträgt (nur https://, nicht ins Heimnetz)",
+  "erkennung.stammdaten.anschrift": "Anschrift"
 }

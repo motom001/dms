@@ -1719,5 +1719,6 @@
   "benutzereinstellungen.nur-https": "Only https:// – otherwise the login would travel unencrypted.",
   "benutzereinstellungen.ungueltiger-pfad": "Please leave out %2F and %5C in the address.",
   "benutzereinstellungen.heimnetz": "{host} seems to be in the home network. Only the admin can allow such addresses (Workbench → Packages → Settings).",
-  "pakete.adresse-je-benutzer": "the address “{a}” each person enters themselves (only https://, not into the home network)"
+  "pakete.adresse-je-benutzer": "the address “{a}” each person enters themselves (only https://, not into the home network)",
+  "erkennung.stammdaten.anschrift": "Address"
 }
