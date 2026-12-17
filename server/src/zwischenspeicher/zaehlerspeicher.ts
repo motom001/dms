@@ -261,6 +261,7 @@ export const OHNE_FOLGEN = new Set<string>([
   'katalogEreignisFehlgeschlagen',
   'raeumeKatalogEreignisseAuf',
   'katalogEreignisStand',
+  'offeneKatalogEreignisse',
   'merkeFristMeldung',
   // #918: nur lesend bzw. ohne Folgen für Zahlen, Listen und Termine (Löschprotokoll, Erkennung, Vektoren, Sprachen
   // der Seiten, Hinweis „Post teilen?“, Fragen an die Ablage, Verzeichnis der Auskünfte).

@@ -268,6 +268,10 @@ Die Nennung einer Mappe mit @ in formatiertem Text oder einer Notiz – ein Benu
 Ausgewählte Mappen einer Ansicht als Excel, CSV, ZIP oder PDF herunterladen.  
 Siehe auch: [Vollexport](#vollexport), [Meine Daten exportieren](#meine-daten-exportieren), [Sicherung](#sicherung).
 
+<a id="felder-andern"></a>**Felder ändern** · ✓ Alltagswort · alle  
+Ein Feld in vielen ausgewählten Mappen in einem Schritt füllen, überschreiben oder leeren. Jede Mappe wird geändert wie von Hand, mit Rechten, Historie und Automatisierungen; der Lauf geht im Hintergrund weiter. Dürfen nur die Gesamte Verwaltung und Rollen mit dem Recht „Mehrere Mappen auf einmal ändern“.  
+Siehe auch: [Verwaltungsrecht](#verwaltungsrecht), [Rolle](#rolle).
+
 <a id="formatierter-text"></a>**Formatierter Text** · ~ mit Erklärung · alle  
 Text mit Überschriften, Listen und Hervorhebungen (Markdown) – als Feldart und in Notizen.
 

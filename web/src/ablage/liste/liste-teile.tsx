@@ -13,6 +13,7 @@ import { AehnlicheTreffer } from '../Aehnlich';
 import { EmailMehrere } from '../EmailMehrere';
 import { PostMehrere } from '../PostMehrere';
 import { ExportDialog } from '../Export';
+import { FelderAendern } from '../FelderAendern';
 import { kopfsuche } from '../kopfsuche';
 import { Stern } from '../Stern';
 import { UnscharfHinweis } from '../Unscharf';
@@ -42,6 +43,16 @@ export function Dialoge({ l }: { l: ListeKern }) {
           fertig={(meldung) => {
             l.setExportOffen(false);
             if (meldung) l.setErgebnis({ text: meldung, liste: [] });
+          }}
+        />
+      )}
+      {l.felderOffen && wahl && wahl.gewaehlt.size > 0 && (
+        <FelderAendern
+          ids={[...wahl.gewaehlt]}
+          fertig={(meldung) => {
+            l.setFelderOffen(false);
+            if (meldung) l.setErgebnis({ text: meldung, liste: [] });
+            void l.d.neuLaden?.();
           }}
         />
       )}
@@ -164,6 +175,7 @@ export function Aktionsleiste({ l, wahl }: { l: ListeKern; wahl: Auswahl }) {
           onClick={() => {
             l.setExportOffen(false);
             l.setEmailOffen(false);
+            l.setFelderOffen(false);
             l.setPostOffen(true);
           }}>
           {t('ablage.postmehrere.knopf')}
@@ -180,10 +192,23 @@ export function Aktionsleiste({ l, wahl }: { l: ListeKern; wahl: Auswahl }) {
           symbol="email"
           onClick={() => {
             l.setExportOffen(false);
+            l.setFelderOffen(false);
             l.setPostOffen(false);
             l.setEmailOffen(true);
           }}>
           {t('ablage.ablage.per-e-mail')}
+        </Knopf>
+      )}
+      {l.felderAendern && (
+        <Knopf
+          groesse="klein"
+          onClick={() => {
+            l.setExportOffen(false);
+            l.setEmailOffen(false);
+            l.setPostOffen(false);
+            l.setFelderOffen(true);
+          }}>
+          {t('ablage.felderaendern.knopf')}
         </Knopf>
       )}
       {/* Gefahr leise mit Mülleimer (Leitsatz 4), Rückfrage mit Grund (#470) – rot gefüllt nur dort. */}

@@ -81,5 +81,22 @@
   "demodaten.paket-fehlt": "Package “{name}” could not be installed; what it needs is missing from the demo data.",
   "demodaten.pruefsumme": "“{titel}” did not arrive complete (checksum does not match). Please try again.",
   "demodaten.typ-fehlt": "Folder type “{typ}” is missing; these folders were left out.",
-  "demodaten.mappe-fehlt": "Folder “{schluessel}” could not be created: {grund}"
+  "demodaten.mappe-fehlt": "Folder “{schluessel}” could not be created: {grund}",
+  "mehrere-aendern.keine-mappen": "Select folders first.",
+  "mehrere-aendern.zu-viele": "At most {anzahl} folders at once.",
+  "mehrere-aendern.kein-recht": "You may not change several folders at once. The right comes with a role or with “Full administration”.",
+  "mehrere-aendern.kein-gemeinsames-feld": "Not all selected folders have this field as the same field.",
+  "mehrere-aendern.unbekannter-lauf": "This run does not exist (any more).",
+  "mehrere-aendern.eine-automatisierung": "an automation",
+  "mehrere-aendern.grund.unbekannt": "The folder no longer exists.",
+  "mehrere-aendern.grund.recht": "You may not edit this folder.",
+  "mehrere-aendern.grund.feld": "This folder no longer has the field as the same field.",
+  "mehrere-aendern.grund.gesetzt": "The field already has a value.",
+  "mehrere-aendern.grund.gleich": "The field already has this value.",
+  "mehrere-aendern.grund.zwischendurch": "Changed in the meantime by {name}.",
+  "mehrere-aendern.grund.pruefung": "A validation rule or required field does not allow the change.",
+  "mehrere-aendern.grund.automatisierung": "Not applied: “{name}” changed the value again afterwards.",
+  "mehrere-aendern.grund.fehler": "Not applied: the automation “{name}” failed.",
+  "mehrere-aendern.grund.abgebrochen": "Cancelled before it was this folder's turn.",
+  "mehrere-aendern.fertig": "Change fields done: “{feld}” changed in {geaendert} of {gesamt} folders, {nicht} not applied, {ausgelassen} skipped."
 }
