@@ -65,6 +65,11 @@ export interface RepoPakete {
   katalogEreignisFehlgeschlagen(id: string, fehler: string, naechster: Date | null): Promise<void>;
   /** Verteiltes nach `tage` Tagen löschen, alte Fristmeldungen nach einem Jahr. */
   raeumeKatalogEreignisseAuf(tage: number): Promise<number>;
+  /**
+   * Ereignisse zu dieser Mappe, die noch auf ihre Verteilung warten (#1414: Felder mehrerer Mappen ändern wartet,
+   * bis die Automatisierungen gelaufen sind). Ohne fehlgeschlagene, die erst später wiederholt werden.
+   */
+  offeneKatalogEreignisse(mappeId: string): Promise<number>;
   /** Stand des Ausgangskorbs (Werkbank, Tests). */
   katalogEreignisStand(): Promise<{ offen: number; aufgegeben: number; verteilt: number; aeltestesOffen: string | null }>;
   /** „Frist erreicht“ (#670) je Mappe, Feld, Datum und Zeitpunkt genau einmal: true, wenn diese Meldung neu ist. */

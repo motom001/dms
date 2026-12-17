@@ -1,9 +1,11 @@
 /** Konten-Ablage in PostgreSQL (#1278, vorher in `konten/konto-repo.ts`). */
 import type postgres from 'postgres';
 import type { Benutzer, Vertretung } from '../../../shared/src/model';
+import type { BildArt, BildQuelle } from '../../../shared/src/profilbild';
 import {
   type SitzungIntern,
   type KontoRepo,
+  type GespeichertesBild,
   systemEmail,
   type SitzungsVerwaltung,
   ZULETZT_RUHE_MS,
@@ -83,7 +85,44 @@ export function pgKontoRepo(sql: postgres.Sql, haushaltId: string): KontoRepo {
     ...pgVerwaltungsmodus(sql, haushaltId),
     ...pgVertretungen(sql, haushaltId),
     ...pgLinksUndNotfall(sql, haushaltId),
+    ...pgProfilbilder(sql, haushaltId),
   };
+}
+
+/** Profilbilder (#431): nur von Personen dieses Haushalts. */
+function pgProfilbilder(sql: postgres.Sql, haushaltId: string) {
+  return {
+    async profilbild(id: string) {
+      if (!istUuid(id)) return undefined;
+      const [r] = await sql`
+        SELECT p.bild, p.art, p.quelle, p.stand FROM profilbilder p JOIN benutzer b ON b.id = p.benutzer_id
+        WHERE p.benutzer_id = ${id} AND b.haushalt_id = ${haushaltId}`;
+      return r
+        ? { bild: Buffer.from(r.bild as Uint8Array), art: r.art as BildArt, quelle: r.quelle as BildQuelle, stand: r.stand as string }
+        : undefined;
+    },
+    async setzeProfilbild(id: string, b: GespeichertesBild | null) {
+      if (!istUuid(id)) return;
+      if (!b) {
+        await sql`DELETE FROM profilbilder p USING benutzer b WHERE p.benutzer_id = ${id} AND b.id = p.benutzer_id AND b.haushalt_id = ${haushaltId}`;
+        return;
+      }
+      await sql`
+        INSERT INTO profilbilder (benutzer_id, bild, art, quelle, stand)
+        SELECT id, ${b.bild}, ${b.art}, ${b.quelle}, ${b.stand} FROM benutzer WHERE id = ${id} AND haushalt_id = ${haushaltId}
+        ON CONFLICT (benutzer_id) DO UPDATE SET bild = EXCLUDED.bild, art = EXCLUDED.art, quelle = EXCLUDED.quelle,
+          stand = EXCLUDED.stand, geaendert = now()`;
+    },
+    async profilbildStaende() {
+      const r = await sql`
+        SELECT p.benutzer_id, p.stand, p.quelle FROM profilbilder p JOIN benutzer b ON b.id = p.benutzer_id WHERE b.haushalt_id = ${haushaltId}`;
+      return new Map(r.map((z) => [z.benutzer_id as string, { stand: z.stand as string, quelle: z.quelle as BildQuelle }]));
+    },
+    async loescheAlleProfilbilder() {
+      const r = await sql`DELETE FROM profilbilder p USING benutzer b WHERE b.id = p.benutzer_id AND b.haushalt_id = ${haushaltId}`;
+      return r.count;
+    },
+  } satisfies Partial<KontoRepo>;
 }
 
 /** Personen: zählen, auflisten, holen, anlegen und löschen. */

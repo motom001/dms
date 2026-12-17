@@ -22,12 +22,13 @@ async function kontoAngaben(k: RoutenKontext, a: Anfrage, id: string): Promise<K
   const benutzer = (await konten.listeBenutzer()).find((b) => b.id === id && !b.art);
   if (!benutzer) throw new Fachfehler(404, t('meldungen.routen.benutzer-gibt-es-nicht'));
   const email = benutzer.email.toLowerCase();
-  const [daten, sitzungen, zweiFaktor, schluessel, sperren] = await Promise.all([
+  const [daten, sitzungen, zweiFaktor, schluessel, sperren, profilbild] = await Promise.all([
     konten.exportDatenVon(id),
     konten.sitzungenVon(id),
     konten.zweifaktor?.aktiv(id) ?? false,
     x.apiSchluessel?.liste(benutzer) ?? [],
     konten.sperre.aktiveSperren(),
+    konten.profilbilder.gespeichert(id),
   ]);
   return {
     benutzer,
@@ -35,6 +36,8 @@ async function kontoAngaben(k: RoutenKontext, a: Anfrage, id: string): Promise<K
     vertretungen: daten.vertretungen,
     sitzungen,
     zweiFaktor,
+    // Profilbild (#431) als Datei.
+    profilbild: profilbild ? { bild: profilbild.bild, art: profilbild.art, quelle: profilbild.quelle } : null,
     // API-Schlüssel (#471): nur Name und Zeitpunkte – kein Präfix, kein Prüfwert.
     apiSchluessel: schluessel.map((s) => ({ name: s.name, erstellt: s.erstellt, zuletztBenutzt: s.zuletztBenutzt, ablauf: s.ablauf })),
     // Sperren des Kontos, ohne Adressen (sie können von anderen stammen).

@@ -247,11 +247,11 @@ async function anfrageEinmal<T>(methode: string, url: string, body?: unknown, st
   nachErfolg(methode, url, gesendetAktiv, still);
   return daten as T;
 }
-export async function sendeDatei(url: string, datei: Blob): Promise<unknown> {
+export async function sendeDatei(url: string, datei: Blob, methode: 'POST' | 'PUT' = 'POST'): Promise<unknown> {
   let r: Response;
   try {
     r = await fetch(url, {
-      method: 'POST',
+      method: methode,
       credentials: 'same-origin',
       body: datei,
       headers: { 'x-dms': '1', 'x-sprache': sprache(), 'content-type': 'application/octet-stream' },

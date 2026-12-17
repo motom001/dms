@@ -69,5 +69,22 @@
   "aussen.angehalten": "Zustellung an {ziel} aufgegeben ({fehler}). Bitte Ziel prüfen und die Automatisierung wieder einschalten.",
   "aussen.geheimnis": "Das Geheimnis für die Signatur lässt sich nicht lesen (Schlüssel gewechselt?) – bitte ein neues anlegen.",
   "aussen.kein-mailversand": "Der E-Mail-Versand ist nicht eingerichtet (Werkbank → E-Mail und Adresse).",
-  "beispielablage.pakete-fehlen": "Für die Beispiel-Ablage fehlen Pakete: {pakete}. Installiere sie zuerst unter Werkbank → Pakete."
+  "beispielablage.pakete-fehlen": "Für die Beispiel-Ablage fehlen Pakete: {pakete}. Installiere sie zuerst unter Werkbank → Pakete.",
+  "mehrere-aendern.keine-mappen": "Wähle zuerst Mappen aus.",
+  "mehrere-aendern.zu-viele": "Höchstens {anzahl} Mappen auf einmal.",
+  "mehrere-aendern.kein-recht": "Mehrere Mappen auf einmal ändern darfst du nicht. Das Recht gibt es an einer Rolle oder mit „Gesamte Verwaltung“.",
+  "mehrere-aendern.kein-gemeinsames-feld": "Dieses Feld gibt es nicht in allen ausgewählten Mappen als dasselbe Feld.",
+  "mehrere-aendern.unbekannter-lauf": "Diesen Lauf gibt es nicht (mehr).",
+  "mehrere-aendern.eine-automatisierung": "eine Automatisierung",
+  "mehrere-aendern.grund.unbekannt": "Die Mappe gibt es nicht mehr.",
+  "mehrere-aendern.grund.recht": "Du darfst diese Mappe nicht bearbeiten.",
+  "mehrere-aendern.grund.feld": "Das Feld gibt es in dieser Mappe nicht mehr als dasselbe Feld.",
+  "mehrere-aendern.grund.gesetzt": "Das Feld hat schon einen Wert.",
+  "mehrere-aendern.grund.gleich": "Das Feld hat diesen Wert schon.",
+  "mehrere-aendern.grund.zwischendurch": "Zwischendurch geändert von {name}.",
+  "mehrere-aendern.grund.pruefung": "Eine Prüfregel oder ein Pflichtfeld lässt die Änderung nicht zu.",
+  "mehrere-aendern.grund.automatisierung": "Nicht übernommen: „{name}“ hat den Wert danach wieder geändert.",
+  "mehrere-aendern.grund.fehler": "Nicht übernommen: Die Automatisierung „{name}“ ist fehlgeschlagen.",
+  "mehrere-aendern.grund.abgebrochen": "Abgebrochen, bevor die Mappe an der Reihe war.",
+  "mehrere-aendern.fertig": "Felder ändern fertig: „{feld}“ bei {geaendert} von {gesamt} Mappen geändert, {nicht} nicht übernommen, {ausgelassen} ausgelassen."
 }
