@@ -158,7 +158,7 @@ export class Systemtypen {
           titelVorlage: '{name}',
           felder: systemfelder('rolle', ids.rolle),
           register: [
-            { key: 'allgemein', name: REGISTERNAMEN.allgemein, art: 'felder', felder: ['name'] },
+            { key: 'allgemein', name: REGISTERNAMEN.allgemein, art: 'felder', felder: ['name', 'mehrere_aendern'] },
             { key: 'benutzer', name: REGISTERNAMEN.benutzer, art: 'verknuepfungen', quellen: [{ typId: ids.benutzer, feldKey: 'rollen' }] },
           ],
           trefferliste: [],
@@ -229,6 +229,8 @@ export class Systemtypen {
     }
     post = await this.wandleZuPost(post, rolle.id, benutzer.id);
     benutzer = await this.ergaenzeSystemfelder(benutzer, rolle.id);
+    // Recht „Mehrere Mappen auf einmal ändern“ (#1414) an vorhandenen Rollen nachziehen.
+    rolle = await this.ergaenzeSystemfelder(rolle, rolle.id, benutzer.id);
     for (const r of Object.keys(ROLLEN) as Array<keyof typeof ROLLEN>) {
       const kennung = systemrolleKennung(r);
       if (await this.repo.holeSystemMappe(kennung)) continue;
