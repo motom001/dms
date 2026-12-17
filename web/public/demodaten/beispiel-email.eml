@@ -1,0 +1,31 @@
+From: Stadtwerke Musterstadt <kundenservice@stadtwerke.example.org>
+To: Lena Beispiel <lena@example.com>
+Subject: =?UTF-8?Q?Ihr_neuer_Abschlagsplan_f=C3=BCr_2027?=
+Date: Mon, 11 Jan 2027 09:30:00 +0100
+Message-ID: <demodaten-abschlag-2027@stadtwerke.example.org>
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="ablago-demo"
+
+--ablago-demo
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: base64
+
+SGFsbG8gRnJhdSBCZWlzcGllbCwKCmFuYmVpIElociBuZXVlciBBYnNjaGxhZ3NwbGFuIGbDvHIg
+U3Ryb20gYWIgRmVicnVhciAyMDI3LiBEZXIgbW9uYXRsaWNoZQpBYnNjaGxhZyBzdGVpZ3QgYXVm
+IDg2LDAwIEVVUi4gU2llIG3DvHNzZW4gbmljaHRzIHR1biwgd2lyIGJ1Y2hlbiBkZW4KQmV0cmFn
+IHdpZSBnZXdvaG50IGFiLgoKRnJldW5kbGljaGUgR3LDvMOfZQpJaHJlIFN0YWR0d2Vya2UgTXVz
+dGVyc3RhZHQKCi0tCkRpZXNlIEUtTWFpbCBpc3QgZXJmdW5kZW4gdW5kIGdlaMO2cnQgenUgZGVu
+IERlbW8tRGF0ZW4gdm9uIEFibGFnby4K
+
+--ablago-demo
+Content-Type: text/plain; charset=utf-8; name="Abschlagsplan-2027.txt"
+Content-Disposition: attachment; filename="Abschlagsplan-2027.txt"
+Content-Transfer-Encoding: base64
+
+U3RhZHR3ZXJrZSBNdXN0ZXJzdGFkdApBYnNjaGxhZ3NwbGFuIDIwMjcKCkt1bmRlbm51bW1lcjog
+NDcxMS0wODE1ClZlcmJyYXVjaHNzdGVsbGU6IEJlaXNwaWVsd2VnIDMsIDEyMzQ1IE11c3RlcnN0
+YWR0CgpNb25hdGxpY2hlciBBYnNjaGxhZyBhYiAwMS4wMi4yMDI3OiA4NiwwMCBFVVIKRsOkbGxp
+ZyBqZXdlaWxzIHp1bSAxNS4gZGVzIE1vbmF0cy4KCkRpZXNlcyBEb2t1bWVudCBpc3QgZXJmdW5k
+ZW4gdW5kIGdlaMO2cnQgenUgZGVuIERlbW8tRGF0ZW4gdm9uIEFibGFnby4K
+
+--ablago-demo--

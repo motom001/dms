@@ -69,5 +69,17 @@
   "aussen.angehalten": "Zustellung an {ziel} aufgegeben ({fehler}). Bitte Ziel prüfen und die Automatisierung wieder einschalten.",
   "aussen.geheimnis": "Das Geheimnis für die Signatur lässt sich nicht lesen (Schlüssel gewechselt?) – bitte ein neues anlegen.",
   "aussen.kein-mailversand": "Der E-Mail-Versand ist nicht eingerichtet (Werkbank → E-Mail und Adresse).",
-  "beispielablage.pakete-fehlen": "Für die Beispiel-Ablage fehlen Pakete: {pakete}. Installiere sie zuerst unter Werkbank → Pakete."
+  "beispielablage.pakete-fehlen": "Für die Beispiel-Ablage fehlen Pakete: {pakete}. Installiere sie zuerst unter Werkbank → Pakete.",
+  "demodaten.kein-satz": "Die Datei enthält keine Demo-Daten (kein Lebenslauf mit mappen.yaml gefunden).",
+  "demodaten.verzeichnis": "Das Verzeichnis der Demo-Daten lässt sich gerade nicht laden. Ohne Internet kannst du eine heruntergeladene ZIP-Datei hochladen.",
+  "demodaten.ohne-datenbank": "Demo-Daten brauchen die Datenbank.",
+  "demodaten.auswahl": "Wähle mindestens eine Persona oder einen Lebenslauf.",
+  "demodaten.unbekannt": "„{id}“ gibt es in den Demo-Daten nicht (mehr).",
+  "demodaten.braucht-anderes": "Braucht ein Paket, das nicht installiert werden kann.",
+  "demodaten.eigene-datei": "Eigene ZIP-Datei",
+  "demodaten.plan-neu": "Seit der Vorschau hat sich geändert, welche Pakete dazukommen. Sieh es dir bitte noch einmal an.",
+  "demodaten.paket-fehlt": "Paket „{name}“ konnte nicht installiert werden; was es braucht, fehlt in den Demo-Daten.",
+  "demodaten.pruefsumme": "„{titel}“ kam nicht vollständig an (Prüfsumme passt nicht). Versuche es bitte noch einmal.",
+  "demodaten.typ-fehlt": "Mappentyp „{typ}“ fehlt; diese Mappen wurden ausgelassen.",
+  "demodaten.mappe-fehlt": "Mappe „{schluessel}“ ließ sich nicht anlegen: {grund}"
 }

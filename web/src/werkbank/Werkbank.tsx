@@ -31,7 +31,7 @@ import { useWerkbankHandy, WERKBANK_SCHMAL } from './rahmen/schmal';
  * /werkbank/benutzer[/:id|/neu]
  * /werkbank/sichten[/:id|/neu]       Sichten der Ablage (#38)
  * /werkbank/demo                    Lasttest-Daten (#988, früher Demo-Daten)
- * /werkbank/beispielablage          Beispiel-Ablage (#988)
+ * /werkbank/demodaten               Demo-Daten (#1918, vorher Beispiel-Ablage #988)
  * /werkbank/protokoll[/:nr]
  * /werkbank/designs[/:id|/neu]
  * /werkbank/betrieb                 E-Mail-Versand und Adresse des DMS (#37)

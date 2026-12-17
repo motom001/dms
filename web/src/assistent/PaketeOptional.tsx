@@ -3,7 +3,6 @@ import { BUNDESLAENDER } from '../../../shared/src/feiertage';
 import { REGION_STANDARD } from '../../../shared/src/region';
 import { regionenAusRegeln, regionspaketFuer } from '../../../shared/src/regionspaket';
 import { PAKETE_JE_NUTZUNG } from '../../../shared/src/einrichtungsplan';
-import { BEISPIEL_NOETIG } from '../../../shared/src/beispielablage';
 import { DARF_VORGABE, type PaketeGrenze } from '../../../shared/src/darf';
 import { erreichbar, NOTFALLKONTAKTE_MAX, pruefeNotfallkontakt, type NotfallkontaktEingabe } from '../../../shared/src/notfallkontakte';
 import { Etikett, Feld, HakenFeld, Knopf } from '../bausteine';
@@ -115,7 +114,7 @@ function PaketeSelbst({
     ? s.pakete.pakete.map((p) => ({ id: p.id, automatisierungen: p.automatisierungen, gewaehlt: p.gewaehlt }))
     : (s.paketeVorgabe?.map((p) => ({ ...p, gewaehlt: true })) ?? null);
   const start = quelle?.filter((p) => p.gewaehlt).map((p) => p.id);
-  // Beispiele je Paket fragt der Assistent nicht mehr (#1592) – die Beispiel-Ablage unter „Optionales“ legt sie an.
+  // Beispiele je Paket fragt der Assistent nicht mehr (#1592) – „Mit Demo-Daten starten“ unter „Optionales“ (#1918).
   const vorgabe = {
     beispiele: [],
     automatisierungenAus: (quelle ?? []).flatMap((p) =>
@@ -269,8 +268,6 @@ export function OptionalSchritt({ s, zurWahl, leiste }: { s: Sammlung; zurWahl: 
   // E-Mail-Versand mit demselben Formular wie in der Werkbank (#813); es sammelt nur, gespeichert wird bei „Jetzt einrichten“.
   const mail = useRef<MailGriff | null>(null);
   const vorschlag = typeof location !== 'undefined' ? location.origin : '';
-  // Eine Frage nach Beispielen (#1592): Die Beispiel-Ablage braucht Basis, Haushalt und Verträge unter den Paketen.
-  const beispielOk = BEISPIEL_NOETIG.every((id) => s.pakete?.pakete.some((p) => p.id === id));
   const m = o.mail;
   const merke = () => {
     // Passwort nur im Speicher (geheim), im Sammelstand (sessionStorage) steht nur, ob eines eingegeben ist.
@@ -282,7 +279,7 @@ export function OptionalSchritt({ s, zurWahl, leiste }: { s: Sammlung; zurWahl: 
       optional: {
         ...o,
         beispiele: false,
-        beispielablage: !!o.beispielablage && beispielOk,
+        beispielablage: !!o.beispielablage,
         mail: m ? { ...m, ...angaben, mitPasswort: !!passwort } : null,
       },
     }));
@@ -323,15 +320,8 @@ export function OptionalSchritt({ s, zurWahl, leiste }: { s: Sammlung; zurWahl: 
         </section>
         <section className="blatt">
           <h2 className="h3">{t('einrichtung.optional.beispiele.titel')}</h2>
-          <HakenFeld
-            beschriftung={t('einrichtung.optional.beispielablage')}
-            hinweis={beispielOk ? t('einrichtung.optional.beispielablage.hinweis') : t('einrichtung.optional.beispielablage.ohne')}>
-            <input
-              type="checkbox"
-              checked={!!o.beispielablage && beispielOk}
-              disabled={!beispielOk}
-              onChange={(e) => setO({ ...o, beispielablage: e.target.checked })}
-            />
+          <HakenFeld beschriftung={t('einrichtung.optional.beispielablage')} hinweis={t('einrichtung.optional.beispielablage.hinweis')}>
+            <input type="checkbox" checked={!!o.beispielablage} onChange={(e) => setO({ ...o, beispielablage: e.target.checked })} />
           </HakenFeld>
         </section>
         <section className="blatt" id="mail">

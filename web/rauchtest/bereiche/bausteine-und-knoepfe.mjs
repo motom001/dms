@@ -226,7 +226,7 @@ rauchtest(
     await bereiche.getByRole('link').first().waitFor();
     const alle = [
       'pakete',
-      'beispielablage',
+      'demodaten',
       'typen',
       'sichten',
       'nummernkreise',

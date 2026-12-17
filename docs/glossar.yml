@@ -24,7 +24,7 @@
 # Neue Begriffe kommen mit dem Release hierher (Qualitätskontrolle).
 # Die Personas: docs/handbuch/entwickler/docs/personas.md
 
-stand: '2026-11-24'
+stand: '2026-12-17'
 
 begriffe:
 
@@ -839,16 +839,28 @@ begriffe:
     einsteiger: alltag
     begegnet: admin
     nicht_verwenden: [Lasttest-Mappe]
-    verwandt: [Paket, Vorgabe, Beispiel-Ablage, Lasttest-Daten]
+    verwandt: [Paket, Vorgabe, Demo-Daten, Lasttest-Daten]
     code: inhalt/beispiele, beispielMappen
-  - begriff: Beispiel-Ablage
+  - begriff: Demo-Daten
     bereich: werkbank
-    beschreibung: Eine kleine, stimmige Ablage einer erfundenen Familie zum Umsehen – die Beispiel-Mappen der installierten Pakete auf einen Klick, ohne Automatisierungen und Benachrichtigungen. Mit einem Klick wieder weg; eigene Daten und geänderte Beispiele bleiben.
+    beschreibung: Stimmige, erfundene Unterlagen zum Ausprobieren aus dem öffentlichen Demo-Satz (dms-grundlagen, CC BY 4.0) – Mappen und Post einer Persona oder eines Lebenslaufs, die nötigen Pakete kommen mit. In „Neue Post“ steht die richtige Mappe als Vorschlag. Mit einem Klick wieder weg; eigene Daten und Geändertes bleiben. Ersetzt die frühere Beispiel-Ablage.
     einsteiger: alltag
     begegnet: admin
-    nicht_verwenden: [Demo-Daten]
-    verwandt: [Beispiel-Mappe, Lasttest-Daten]
-    code: beispielablage
+    nicht_verwenden: [Beispiel-Ablage, Testdaten]
+    verwandt: [Persona, Lebenslauf, Beispiel-Mappe, Lasttest-Daten]
+    code: demodaten
+  - begriff: Persona
+    bereich: werkbank
+    beschreibung: Ein erfundener Mensch oder Betrieb in den Demo-Daten, z. B. Lena mit ihrer Familie oder die Tischlerei Brandt, mit allen Lebensläufen.
+    einsteiger: erklaeren
+    begegnet: admin
+    verwandt: [Demo-Daten, Lebenslauf]
+  - begriff: Lebenslauf
+    bereich: werkbank
+    beschreibung: Ein Stück Geschichte einer Persona in den Demo-Daten, z. B. „Handyvertrag“ – mit den Briefen, Rechnungen und E-Mails, die dazu gehören, und den Mappen, in die sie gehören.
+    einsteiger: erklaeren
+    begegnet: admin
+    verwandt: [Demo-Daten, Persona]
   - begriff: Vorgabe
     bereich: werkbank
     beschreibung: Eine Mappe, die ein Paket zum Behalten mitbringt – etwa die Vertragsarten „Strom“ oder „Miete“ aus dem Paket Verträge, oft mit Vorlagen. Kommt immer mit, trägt die Kennzeichnung „Vorgabe aus dem Paket …“ und ist sonst eine gewöhnliche Mappe. Updates bringen neue Fassungen nur, solange niemand sie geändert hat; Gelöschtes bleibt gelöscht. Anders als ein Beispiel (erfundene Daten zum Ausprobieren, auf Wunsch, entfernbar).
@@ -1230,10 +1242,10 @@ begriffe:
     code: werkzeuge
   - begriff: Lasttest-Daten
     bereich: betrieb
-    beschreibung: Viele erzeugte Mappen mit zufälligen Werten für Lasttests und Messungen, nur in der Stufe „Alles“. Wer sehen will, wie eine gefüllte Ablage aussieht, nimmt die Beispiel-Ablage.
+    beschreibung: Viele erzeugte Mappen mit zufälligen Werten für Lasttests und Messungen, nur in der Stufe „Alles“. Wer Ablago mit stimmigen Unterlagen ausprobieren will, nimmt die Demo-Daten.
     einsteiger: alltag
     begegnet: admin
-    nicht_verwenden: [Demo-Daten]
+    nicht_verwenden: [Demo-Daten, Testdaten]
   - begriff: API
     bereich: betrieb
     beschreibung: Die Schnittstelle, über die Programme mit Ablago arbeiten. Zugang mit einem persönlichen API-Schlüssel.

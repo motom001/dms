@@ -6,7 +6,7 @@ The **workbench** only exists in [Administration mode](verwalten.md#der-verwaltu
 | Group | Areas |
 | --- | --- |
 | **Users and security** | [Users](benutzer.md), [Encryption](verschluesselung.md), [Retention expired](archiv.md#nach-der-frist-aufbewahrung-abgelaufen) (only with archive mode), [Stamps](stempel.md) |
-| **Build the Library** | [Folder types](mappentypen.md), [Views](sichten.md), [Number sequences](nummernkreise.md), [Automations](automatisierungen.md), [Automation templates](automatisierungsvorlagen.md), [Tours](rundgaenge.md), [Tips](tipps.md), [Packages](pakete.md), [Example Library](beispielablage.md) |
+| **Build the Library** | [Folder types](mappentypen.md), [Views](sichten.md), [Number sequences](nummernkreise.md), [Automations](automatisierungen.md), [Automation templates](automatisierungsvorlagen.md), [Tours](rundgaenge.md), [Tips](tipps.md), [Packages](pakete.md), [Demo data](demodaten.md) |
 | **Data protection** | [Data protection requests](datenschutz.md#auskunft-erteilen), [Deletion concept](loeschkonzept.md#aus-dem-dms-erzeugen), [Deletion log](datenschutz.md#loschprotokoll) |
 | **Post and intake** | [Mailboxes](postfaecher.md), [Intake folder](eingangsordner.md) (only if the folder is mounted), [WebDAV drive](webdav.md), [Synonyms](suche.md#gleichbedeutende-worter) |
 | **Back up data** | [Backup](sicherung.md), [Full export](export.md), [Bin](papierkorb.md), [Back up data → Settings](daten-einstellungen.md) |
@@ -167,7 +167,7 @@ Two notices you close with a button of their own instead – they don't come bac
 | Database connection changed, restart needed | yellow | `anbindung.neustart` |
 | Ablago still logs in to the database with MD5 – [switch to SCRAM](installation.md#scram); also in the system status | yellow | `datenbank.md5` |
 | ABLAGO_LASTTEST in a real installation | yellow | `lasttest` |
-| The [Example Library](beispielablage.md) is set up (until you remove it) | notice | `beispielablage` |
+| [Demo data](demodaten.md) is loaded (until you remove it) | notice | `demodaten` |
 | Package still needs settings | yellow | `paket-einstellungen` |
 | Packages paused – each with the reason in words ([Pausing](pakete.md#anhalten)) | yellow | `pakete.angehalten` |
 | Packages not complete – solutions on the package ([Damaged package](pakete.md#beschaedigt)) | yellow | `pakete.beschaedigt` |
@@ -234,7 +234,7 @@ You choose the level in the setup wizard in the step “Use” and later here. E
 | [Tours](rundgaenge.md) |   |   |   | ● | ● |
 | [Tips](tipps.md) |   | ● | ● | ● | ● |
 | [Packages](pakete.md) | ● | ● | ● | ● | ● |
-| [Example Library](beispielablage.md) | ● | ● | ● | ● | ● |
+| [Demo data](demodaten.md) | ● | ● | ● | ● | ● |
 | [Data protection requests](datenschutz.md#auskunft-erteilen) |   |   | ● | ● | ● |
 | [Deletion concept](loeschkonzept.md#aus-dem-dms-erzeugen) |   |   | ● | ● | ● |
 | [Deletion log](datenschutz.md#loschprotokoll) |   |   | ● | ● | ● |
@@ -291,7 +291,7 @@ If a hidden area is set up, for instance a mailbox or sign-in via a provider, it
 | [Tours](rundgaenge.md) | When your business wants to write its own tours or switch tours on or off – short guided tours of the real interface. | from Business |
 | [Tips](tipps.md) | When you want to adapt tips to the way you work, write your own or switch some off. | from Household |
 | [Packages](pakete.md) | Install ready-made folder types and views | from Beginner |
-| [Example Library](beispielablage.md) | Create a filled Library to look around in and remove it again | from Beginner |
+| [Demo data](demodaten.md) | Load invented, consistent documents to try out and remove them again | from Beginner |
 | [Data protection requests](datenschutz.md#auskunft-erteilen) | Access requests under Art. 15 GDPR for customers, tenants and contacts: request, create, deliver, evidence | from Self-employed |
 | [Deletion concept](loeschkonzept.md#aus-dem-dms-erzeugen) | Create a deletion concept: close gaps and set which folder types contain personal data | from Self-employed |
 | [Deletion log](datenschutz.md#loschprotokoll) | Evidence of what was deleted when – view, filter, export as PDF or CSV | from Self-employed |

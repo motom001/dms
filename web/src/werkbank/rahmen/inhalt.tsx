@@ -13,7 +13,7 @@ import { t } from '../../sprache';
 import { BenutzerDetail, BenutzerListe, BenutzerNeu, SystemkontoDetail } from '../Benutzer';
 import { SichtEditor, SichtenListe } from '../Sichten';
 import { DemoPanel } from '../Demo';
-import { BeispielAblagePanel } from '../BeispielAblage';
+import { DemodatenPanel } from '../Demodaten';
 import { DesignEditor, DesignListe } from '../Designs';
 import { ProtokollDetail, ProtokollListe } from '../Protokoll';
 import { TresorPanel } from '../Verschluesselung';
@@ -61,7 +61,7 @@ const waehle = (text: string) => (
   </div>
 );
 
-/** Übersicht, Fehlermeldungen, Demo, Beispiel-Ablage, Designs, Protokoll, Verschlüsselung. */
+/** Übersicht, Fehlermeldungen, Demo, Demo-Daten, Designs, Protokoll, Verschlüsselung. */
 export const pflegeSeiten = {
   // Zweigeteilt wie die Startseite der Ablage (#1284): die Seite steht breit in der Mitte, rechts nichts.
   uebersicht: ({ z }) => ({ liste: <UebersichtSeite u={z.uebersicht} />, rechts: null }),
@@ -82,7 +82,7 @@ export const pflegeSeiten = {
     ),
   }),
   demo: () => ({ rechts: <DemoPanel /> }),
-  beispielablage: () => ({ rechts: <BeispielAblagePanel /> }),
+  demodaten: () => ({ rechts: <DemodatenPanel /> }),
   designs: ({ id }) => ({
     liste: <DesignListe offen={id} />,
     rechts: id ? <DesignEditor key={id} id={id} /> : waehle(t('werkbank.werkbank.waehle-ein-design-zum')),

@@ -6,6 +6,7 @@ import { paketeApi } from '../api/pakete';
 import { werkbankApi } from '../api/werkbank';
 import { t } from '../sprache';
 import { sprache } from '../../../shared/src/sprache';
+import { DEMODATEN_START } from '../../../shared/src/demodaten-release';
 import { vorlageFuer } from '../../../shared/src/werkbankansicht';
 import { geheim, holeStand, setzeStand, STUFEN, type Lauf, type Stufe, type StufeStand } from './stand';
 
@@ -158,16 +159,18 @@ const AUSFUEHREN: Record<Stufe, () => Promise<string | void | 'ausgelassen'>> = 
     if (!st.typen.length) return t('einrichtung.lauf.organisation.ohne-basis', { name: s.organisation.name });
     await werkbankApi.organisationAnlegen(s.organisation);
   },
-  // „Erst mal umsehen“ (#988): Beispiel-Ablage nach den Paketen. Fehlt ein nötiges Paket (409), bleibt ein Hinweis statt
-  // eines Fehlers – anlegen lässt sie sich später unter Werkbank → Beispiel-Ablage.
+  // „Mit Demo-Daten starten“ (#1918, vorher Beispiel-Ablage #988): Lenas Unterlagen nach den Paketen; was sie noch braucht,
+  // kommt innerhalb der Grenze aus „Was Ablago darf“ mit. Geht es nicht (ohne Internet), bleibt ein Hinweis statt eines
+  // Fehlers – laden lassen sie sich später unter Werkbank → Demo-Daten.
   async beispielablage() {
     const s = holeStand().sammlung;
-    if (!s.optional.beispielablage || !s.pakete) return 'ausgelassen';
+    if (!s.optional.beispielablage) return 'ausgelassen';
     try {
-      const r = await werkbankApi.beispielAblageAnlegen();
-      if (r.fehler.length) return r.fehler.map((f) => `${f.name}: ${f.meldung}`).join(' · ');
+      const plan = await werkbankApi.demodatenPlan([DEMODATEN_START]);
+      const r = await werkbankApi.demodatenLaden([DEMODATEN_START], plan.rechteStand);
+      if (r.hinweise.length) return r.hinweise.join(' · ');
     } catch (e) {
-      if (!(e instanceof ApiFehler && e.status === 409)) throw e;
+      if (!(e instanceof ApiFehler)) throw e;
       return e.message;
     }
   },

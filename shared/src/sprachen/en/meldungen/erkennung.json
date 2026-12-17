@@ -82,5 +82,6 @@
   "erkennung.selbsttest-ohne-einstellungen": "The self-test needs the Library's settings – they cannot be reached right now.",
   "erkennung.postdiagnose-titel": "Why is this still in New post?",
   "erkennung.postdiagnose-phase": "Check post",
-  "erkennung.postdiagnose-einheit": "items"
+  "erkennung.postdiagnose-einheit": "items",
+  "erkennung.demodaten": "the solution from the demo data"
 }

@@ -82,5 +82,6 @@
   "erkennung.selbsttest-ohne-einstellungen": "Der Selbsttest braucht die Einstellungen der Ablage – sie sind gerade nicht erreichbar.",
   "erkennung.postdiagnose-titel": "Warum liegt das in Neue Post?",
   "erkennung.postdiagnose-phase": "Post prüfen",
-  "erkennung.postdiagnose-einheit": "Post"
+  "erkennung.postdiagnose-einheit": "Post",
+  "erkennung.demodaten": "die Lösung aus den Demo-Daten"
 }

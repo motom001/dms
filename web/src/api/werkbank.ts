@@ -10,7 +10,14 @@ import type { Feldbedingung, Sicht, SichtDaten } from '../../../shared/src/sicht
 import type { Ergebnis, Regelwerk } from '../../../shared/src/rechte';
 import type { PlanOrganisation } from '../../../shared/src/einrichtungsplan';
 import type { WerkbankAnsicht } from '../../../shared/src/werkbankansicht';
-import type { BeispielAblageAnlegen, BeispielAblageEntfernen, BeispielAblageStand } from '../../../shared/src/beispielablage';
+import type { BeispielAblageEntfernen } from '../../../shared/src/beispielablage';
+import type {
+  DemodatenDateiErgebnis,
+  DemodatenEntfernenErgebnis,
+  DemodatenLadenErgebnis,
+  DemodatenPlan,
+  DemodatenStand,
+} from '../../../shared/src/demodaten-release';
 import type { Merkmale } from '../../../shared/src/merkmale';
 import type { SichtRechte, SichtRegelwerk, SichtSchritt } from '../../../shared/src/sichtrechte';
 import type { Sicherheit, Vorschlag } from '../../../shared/src/erkennung';
@@ -281,9 +288,19 @@ export const werkbankApi = {
   // Ansicht der Werkbank (#281)
   werkbankAnsicht: () => anfrage<WerkbankAnsichtStand>('GET', '/api/werkbank/ansicht'),
   setzeWerkbankAnsicht: (e: { installation: WerkbankAnsicht }) => anfrage<WerkbankAnsichtStand>('PUT', '/api/werkbank/ansicht', e),
-  // Beispiel-Ablage (#988).
-  beispielAblage: () => anfrage<BeispielAblageStand>('GET', '/api/werkbank/beispielablage'),
-  beispielAblageAnlegen: () => anfrage<BeispielAblageAnlegen>('POST', '/api/werkbank/beispielablage'),
+  // Demo-Daten (#1918).
+  demodaten: () => anfrage<DemodatenStand>('GET', '/api/werkbank/demodaten'),
+  demodatenPlan: (ids: string[]) => anfrage<DemodatenPlan>('POST', '/api/werkbank/demodaten/plan', { ids }),
+  demodatenLaden: (ids: string[], rechteStand: string | null) =>
+    anfrage<DemodatenLadenErgebnis>('POST', '/api/werkbank/demodaten/laden', { ids, rechteStand }),
+  /** Ohne Internet: ZIP hochladen – ohne `rechteStand` der Plan, mit ihm wird geladen. */
+  demodatenDatei: (datei: Blob, rechteStand?: string | null) =>
+    sendeDatei(
+      `/api/werkbank/demodaten/datei${rechteStand === undefined ? '' : `?rechteStand=${encodeURIComponent(rechteStand ?? '')}`}`,
+      datei,
+    ) as Promise<DemodatenDateiErgebnis>,
+  demodatenEntfernen: () => anfrage<DemodatenEntfernenErgebnis>('DELETE', '/api/werkbank/demodaten'),
+  // Beispiel-Mappen aus Paketen (frühere Beispiel-Ablage, #988): nur noch entfernen.
   beispielAblageEntfernen: () => anfrage<BeispielAblageEntfernen>('DELETE', '/api/werkbank/beispielablage'),
   nummernkreisAnlegen: (k: NummernkreisEingabe) => anfrage<NummernkreisAnsicht[]>('POST', '/api/werkbank/nummernkreise', k),
   nummernkreisAendern: (s: string, k: Omit<NummernkreisEingabe, 'schluessel'>) =>

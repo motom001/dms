@@ -118,7 +118,7 @@ Five sections of the same structure, without save buttons of their own:
 
 - **Ablago's address**, suggested with the address in the browser. Clear the field if Ablago is not to have a fixed address.
 - **Region:** the state for public holidays, at first *none*. You set country and time zone under [Workbench → Settings → Region](region.md).
-- **Examples:** a single question, **Start with an example Library** – a small Library of an invented family from the packages' examples, gone again in one click (see [Example Library](beispielablage.md)). It needs the packages Basis, Household and Contracts; if they are not in the choice, the tick is locked and says why.
+- **Demo data:** a single question, **Start with demo data** – the invented documents of Lena and her family, the packages needed come along, gone again in one click (see [Demo data](demodaten.md)).
 - **Email sending:** only after the tick "Set up email sending now". For [email sending](e-mail-versand.md) your address and password are usually enough; the assistant suggests server, user and sender and marks them, **Next** takes them over into the summary. Sending is only set up with **Set up now**. You can test it after setup under **Workbench → Email and address**.
 - **Emergency contacts:** people you trust for an emergency, with name, email and optionally phone and note. They get no access, only a short info email without a link once sending is set up, and appear on the emergency sheet under "Whom to ask?". They are added with **Set up now**; later you manage them under [Workbench → Encryption](verschluesselung.md#notfallkontakte). They are deliberately not in the configuration file – it's third-party data.
 

@@ -377,13 +377,9 @@ Siehe auch: [Geplant](#geplant), [Erinnerung](#erinnerung), [Paket](#paket).
 Einstellung an einem Verweisfeld – Paare „Feld der verwiesenen Mappe → Feld dieser Mappe“. Wählt man eine Mappe, schlägt Ablago deren Werte in leeren Feldern vor, markiert „vorgeschlagen aus …“ (z. B. Kündigungsfrist aus der Vertragsart). Nie überschreiben, nie Passwörter, nur Werte, die man lesen darf.  
 Siehe auch: [Aus Dokument füllen](#aus-dokument-fullen).
 
-<a id="beispiel-ablage"></a>**Beispiel-Ablage** · ✓ Alltagswort · Verwaltung  
-Eine kleine, stimmige Ablage einer erfundenen Familie zum Umsehen – die Beispiel-Mappen der installierten Pakete auf einen Klick, ohne Automatisierungen und Benachrichtigungen. Mit einem Klick wieder weg; eigene Daten und geänderte Beispiele bleiben.  
-Siehe auch: [Beispiel-Mappe](#beispiel-mappe), [Lasttest-Daten](#lasttest-daten).
-
 <a id="beispiel-mappe"></a>**Beispiel-Mappe** · ✓ Alltagswort · Verwaltung  
 Eine Mappe mit erfundenen Daten, die ein Paket auf Wunsch beim Installieren anlegt (Haken „Beispiel-Mappen anlegen“), damit man sieht, was in eine Mappe gehört – zum Ausprobieren, nicht zum Behalten. Unveränderte Beispiele lassen sich samt Dokumenten wieder entfernen. Anders als eine Vorgabe.  
-Siehe auch: [Paket](#paket), [Vorgabe](#vorgabe), [Beispiel-Ablage](#beispiel-ablage), [Lasttest-Daten](#lasttest-daten).
+Siehe auch: [Paket](#paket), [Vorgabe](#vorgabe), [Demo-Daten](#demo-daten), [Lasttest-Daten](#lasttest-daten).
 
 <a id="benutzer"></a>**Benutzer** · ✓ Alltagswort · alle  
 Ein Konto, mit dem sich jemand anmeldet. Liegt als Systemmappe in Ablago. Personen und Firmen, mit denen man zu tun hat (Kontakte), sind keine Benutzer, sondern gewöhnliche Mappen vom Mappentyp „Person“ bzw. „Organisation“ aus dem Paket Basis.
@@ -398,6 +394,10 @@ Siehe auch: [Werkbank anpassen](#werkbank-anpassen), [Stufe](#stufe).
 <a id="darf-an-dienste-im-netz-gehen"></a>**Darf an Dienste im Netz gehen** · ~ mit Erklärung · Verwaltung  
 Haken am Mappentyp, im Abschnitt Berechtigungen direkt unter „Standard“ – Inhalte dieses Mappentyps dürfen Ablago über ein Paket mit Netz verlassen, etwa für „Frag deine Ablage“ oder eine Übersetzung. Ohne Haken bleibt der Mappentyp in Ablago. Gilt für jedes Paket mit Netz, das Inhalte bekommt, nicht nur für KI. Kurz in Listen „im Netz erlaubt“ bzw. „bleibt in Ablago“. Keine Regel der Berechtigungen – die regeln, wer eine Mappe sieht, der Haken, wohin Inhalte fließen.  
 Siehe auch: [Was Ablago darf](#was-ablago-darf), [Berechtigungen](#berechtigungen), [Paket](#paket).
+
+<a id="demo-daten"></a>**Demo-Daten** · ✓ Alltagswort · Verwaltung  
+Stimmige, erfundene Unterlagen zum Ausprobieren aus dem öffentlichen Demo-Satz (dms-grundlagen, CC BY 4.0) – Mappen und Post einer Persona oder eines Lebenslaufs, die nötigen Pakete kommen mit. In „Neue Post“ steht die richtige Mappe als Vorschlag. Mit einem Klick wieder weg; eigene Daten und Geändertes bleiben. Ersetzt die frühere Beispiel-Ablage.  
+Siehe auch: [Persona](#persona), [Lebenslauf](#lebenslauf), [Beispiel-Mappe](#beispiel-mappe), [Lasttest-Daten](#lasttest-daten).
 
 <a id="design"></a>**Design** · ✓ Alltagswort · Verwaltung  
 Wie die Oberfläche aussieht – Logo, Schriftzug, Farben (hell, dunkel, hoher Kontrast oder nach Gerät) und eigenes CSS. Wer verwaltet, legt Designs unter Werkbank → Designs an und bestimmen den Standard; jeder Benutzer wählt seines unter Mein Konto unter „Darstellung“.  
@@ -437,6 +437,10 @@ Siehe auch: [Teil](#teil), [Übergeordnete Mappe](#ubergeordnete-mappe), [Tabell
 Haken in den Grunddaten eines Mappentyps. Nur Mappentypen damit stehen beim Übernehmen eines Dokuments aus der Post unter „Wohin gehört das?“ zur Wahl – für alle, die dort Mappen anlegen dürfen. Vorgabe an bei Mappentypen mit Dokumentenregister; Systemmappentypen nie.  
 Siehe auch: [Mappentyp](#mappentyp), [Post](#post), [Woran man ihn erkennt](#woran-man-ihn-erkennt).
 
+<a id="lebenslauf"></a>**Lebenslauf** · ~ mit Erklärung · Verwaltung  
+Ein Stück Geschichte einer Persona in den Demo-Daten, z. B. „Handyvertrag“ – mit den Briefen, Rechnungen und E-Mails, die dazu gehören, und den Mappen, in die sie gehören.  
+Siehe auch: [Demo-Daten](#demo-daten), [Persona](#persona).
+
 <a id="nummernkreis"></a>**Nummernkreis** · ✗ Fachwort · Verwaltung  
 Fortlaufende Nummern nach einem Muster wie {jjjj}-R{zaehler:4} (ergibt z. B. 2026-R0001), etwa für Rechnungsnummern.
 
@@ -459,6 +463,10 @@ Siehe auch: [Paket](#paket), [Expertenmodus](#expertenmodus), [Was mitkommt](#wa
 <a id="passkey"></a>**Passkey** · ~ mit Erklärung · alle  
 Anmelden ohne Passwort, mit Fingerabdruck, Gesicht oder der PIN von Handy oder Rechner. Gilt nur für die Adresse von Ablago, unter der er angelegt wurde, und geht nur über HTTPS. Mehrere je Person; auch als zweiter Faktor und für die erneute Anmeldung.  
 Siehe auch: [Zwei-Faktor-Anmeldung](#zwei-faktor-anmeldung).
+
+<a id="persona"></a>**Persona** · ~ mit Erklärung · Verwaltung  
+Ein erfundener Mensch oder Betrieb in den Demo-Daten, z. B. Lena mit ihrer Familie oder die Tischlerei Brandt, mit allen Lebensläufen.  
+Siehe auch: [Demo-Daten](#demo-daten), [Lebenslauf](#lebenslauf).
 
 <a id="platzhalter"></a>**Platzhalter** · ~ mit Erklärung · Verwaltung  
 Ein Feld oder Wert in geschweiften Klammern, den Ablago beim Anwenden einsetzt – etwa {titel} oder {kuendigung} in der Titel-Vorlage, einem zusammengesetzten Feld, einer Automatisierung oder Automatisierungsvorlage. Unter dem Text stehen sie mit verständlichem Namen zum Anklicken, gruppiert nach „Allgemein“ und Mappentyp; ein Klick setzt sie an der Schreibmarke ein.  
@@ -623,7 +631,7 @@ Siehe auch: [Betrieb](#betrieb), [Werkbank anpassen](#werkbank-anpassen), [Ablag
 Der Befehl „dms“ im Container für Notfall und Betrieb.
 
 <a id="lasttest-daten"></a>**Lasttest-Daten** · ✓ Alltagswort · Verwaltung  
-Viele erzeugte Mappen mit zufälligen Werten für Lasttests und Messungen, nur in der Stufe „Alles“. Wer sehen will, wie eine gefüllte Ablage aussieht, nimmt die Beispiel-Ablage.
+Viele erzeugte Mappen mit zufälligen Werten für Lasttests und Messungen, nur in der Stufe „Alles“. Wer Ablago mit stimmigen Unterlagen ausprobieren will, nimmt die Demo-Daten.
 
 <a id="meine-daten-exportieren"></a>**Meine Daten exportieren** · ✓ Alltagswort · alle  
 Ein Benutzer lädt unter Mein Konto seine eigenen Daten herunter.
@@ -780,7 +788,6 @@ Wer Oberfläche, Handbuch, Hilfetexte oder Release-Notizen schreibt, verwendet d
 | Automatisierungsvorlage | Makro, Workflow-Vorlage, Ablaufvorlage | `Ablaufvorlage, ablaufvorlagen, inhalt.ablaufvorlagen` |
 | Bedingung | – | `Bedingung` |
 | Beim Auswählen übernehmen | Vorbelegen (in der Oberfläche), Erben | `Feld.vorbelegen` |
-| Beispiel-Ablage | Demo-Daten | `beispielablage` |
 | Beispiel-Mappe | Lasttest-Mappe | `inhalt/beispiele, beispielMappen` |
 | Benutzer | User, Account | `Benutzer` |
 | Berechnetes Feld | Formelfeld, berechnete Spalte, automatisches Feld | `Feld.berechnetVon, berechnet (Paket)` |
@@ -790,6 +797,7 @@ Wer Oberfläche, Handbuch, Hilfetexte oder Release-Notizen schreibt, verwendet d
 | Brief aus Vorlage | Serienbrief, Seriendruck, Textbaustein | `textsatz, Text setzen` |
 | Darf an Dienste im Netz gehen | Darf an KI-Dienste gehen, KI-Dienste (für diese Sperre), KI-Paket (für Pakete mit Netz) | `ki_typen, istKiPaket (intern weiter KI)` |
 | Darstellung | Theme, Ansicht (für das Aussehen) | – |
+| Demo-Daten | Beispiel-Ablage, Testdaten | `demodaten` |
 | Design | Theme | – |
 | Dienstkonto | Systembenutzer, Bot, technischer Benutzer | `benutzer.art = 'dienst'` |
 | Dokument | – | `Dokument` |
@@ -814,7 +822,7 @@ Wer Oberfläche, Handbuch, Hilfetexte oder Release-Notizen schreibt, verwendet d
 | Ist Teil einer anderen Mappe | Untertyp, Untermappentyp, Vererbung | `Mappentyp.teilVon, gehoertZu, shared/src/teile.ts` |
 | Kann aus Post angelegt werden | – | `Mappentyp.ausPost` |
 | Kennung | Schlüssel (für Felder), Key | `key, schluessel` |
-| Lasttest-Daten | Demo-Daten | – |
+| Lasttest-Daten | Demo-Daten, Testdaten | – |
 | Leerseite | Blindseite, Vakatseite, leeres Blatt | `Dokument.leerseiten, dms:leerseiten` |
 | Link | Direktlink, sprechender Link | `Direktlink` |
 | Mappe | Akte, Ordner, Datensatz | `Mappe` |
@@ -887,4 +895,4 @@ Wer Oberfläche, Handbuch, Hilfetexte oder Release-Notizen schreibt, verwendet d
 | Zwei-Faktor-Anmeldung | 2FA, MFA (in der Oberfläche) | – |
 | Übergeordnete Mappe | Elternmappe, Hauptmappe | `uebergeordneteId, shared/src/teile.ts` |
 
-*Stand: 2026-11-24*
+*Stand: 2026-12-17*

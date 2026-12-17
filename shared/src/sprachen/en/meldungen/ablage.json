@@ -69,5 +69,17 @@
   "aussen.angehalten": "Delivery to {ziel} given up ({fehler}). Please check the destination and switch the automation on again.",
   "aussen.geheimnis": "The secret for the signature cannot be read (key changed?) – please create a new one.",
   "aussen.kein-mailversand": "Sending e-mail is not set up (Workbench → E-mail and address).",
-  "beispielablage.pakete-fehlen": "Packages for the example Library are missing: {pakete}. First install them under Workbench → Packages."
+  "beispielablage.pakete-fehlen": "Packages for the example Library are missing: {pakete}. First install them under Workbench → Packages.",
+  "demodaten.kein-satz": "The file holds no demo data (no life story with mappen.yaml found).",
+  "demodaten.verzeichnis": "The list of demo data cannot be loaded right now. Without internet you can upload a downloaded ZIP file.",
+  "demodaten.ohne-datenbank": "Demo data needs the database.",
+  "demodaten.auswahl": "Choose at least one persona or life story.",
+  "demodaten.unbekannt": "“{id}” is not (or no longer) part of the demo data.",
+  "demodaten.braucht-anderes": "Needs a package that cannot be installed.",
+  "demodaten.eigene-datei": "Own ZIP file",
+  "demodaten.plan-neu": "Which packages come along has changed since the preview. Please look at it again.",
+  "demodaten.paket-fehlt": "Package “{name}” could not be installed; what it needs is missing from the demo data.",
+  "demodaten.pruefsumme": "“{titel}” did not arrive complete (checksum does not match). Please try again.",
+  "demodaten.typ-fehlt": "Folder type “{typ}” is missing; these folders were left out.",
+  "demodaten.mappe-fehlt": "Folder “{schluessel}” could not be created: {grund}"
 }

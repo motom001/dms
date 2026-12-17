@@ -19,7 +19,7 @@ const BEREICHE = [
   'uebersicht',
   'ansicht',
   'pakete',
-  'beispielablage',
+  'demodaten',
   'typen',
   'sichten',
   'nummernkreise',

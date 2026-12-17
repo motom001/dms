@@ -6,7 +6,7 @@ Die **Werkbank** gibt es nur im [Verwaltungsmodus](verwalten.md#der-verwaltungsm
 | Gruppe | Bereiche |
 | --- | --- |
 | **Benutzer und Sicherheit** | [Benutzer](benutzer.md), [Verschlüsselung](verschluesselung.md), [Aufbewahrung abgelaufen](archiv.md#nach-der-frist-aufbewahrung-abgelaufen) (nur mit Archivmodus), [Stempel](stempel.md) |
-| **Ablage aufbauen** | [Mappentypen](mappentypen.md), [Ansichten](sichten.md), [Nummernkreise](nummernkreise.md), [Automatisierungen](automatisierungen.md), [Automatisierungsvorlagen](automatisierungsvorlagen.md), [Rundgänge](rundgaenge.md), [Tipps](tipps.md), [Pakete](pakete.md), [Beispiel-Ablage](beispielablage.md) |
+| **Ablage aufbauen** | [Mappentypen](mappentypen.md), [Ansichten](sichten.md), [Nummernkreise](nummernkreise.md), [Automatisierungen](automatisierungen.md), [Automatisierungsvorlagen](automatisierungsvorlagen.md), [Rundgänge](rundgaenge.md), [Tipps](tipps.md), [Pakete](pakete.md), [Demo-Daten](demodaten.md) |
 | **Datenschutz** | [Datenschutz-Auskünfte](datenschutz.md#auskunft-erteilen), [Löschkonzept](loeschkonzept.md#aus-dem-dms-erzeugen), [Löschprotokoll](datenschutz.md#loschprotokoll) |
 | **Post und Eingänge** | [Postfächer](postfaecher.md), [Eingangsordner](eingangsordner.md) (nur wenn der Ordner eingebunden ist), [WebDAV-Laufwerk](webdav.md), [Gleichbedeutende Wörter](suche.md#gleichbedeutende-worter) |
 | **Daten sichern** | [Sicherung](sicherung.md), [Vollexport](export.md), [Papierkorb](papierkorb.md), [Daten sichern → Einstellungen](daten-einstellungen.md) |
@@ -167,7 +167,7 @@ Zwei Hinweise schließt du stattdessen mit einem eigenen Knopf ab – sie kommen
 | Datenbank-Anbindung geändert, Neustart nötig | gelb | `anbindung.neustart` |
 | Ablago meldet sich noch mit MD5 an der Datenbank an – [auf SCRAM umstellen](installation.md#scram); auch im Systemzustand | gelb | `datenbank.md5` |
 | ABLAGO_LASTTEST in einer echten Installation | gelb | `lasttest` |
-| Die [Beispiel-Ablage](beispielablage.md) ist angelegt (bis du sie entfernst) | Hinweis | `beispielablage` |
+| [Demo-Daten](demodaten.md) sind geladen (bis du sie entfernst) | Hinweis | `demodaten` |
 | Paket braucht noch Einstellungen | gelb | `paket-einstellungen` |
 | Pakete angehalten – je mit Grund in Worten ([Anhalten](pakete.md#anhalten)) | gelb | `pakete.angehalten` |
 | Pakete nicht vollständig – Lösungen am Paket ([Beschädigtes Paket](pakete.md#beschaedigt)) | gelb | `pakete.beschaedigt` |
@@ -234,7 +234,7 @@ Die Stufe wählst du im Einrichtungsassistenten im Schritt „Nutzung“ und sp�
 | [Rundgänge](rundgaenge.md) |   |   |   | ● | ● |
 | [Tipps](tipps.md) |   | ● | ● | ● | ● |
 | [Pakete](pakete.md) | ● | ● | ● | ● | ● |
-| [Beispiel-Ablage](beispielablage.md) | ● | ● | ● | ● | ● |
+| [Demo-Daten](demodaten.md) | ● | ● | ● | ● | ● |
 | [Datenschutz-Auskünfte](datenschutz.md#auskunft-erteilen) |   |   | ● | ● | ● |
 | [Löschkonzept](loeschkonzept.md#aus-dem-dms-erzeugen) |   |   | ● | ● | ● |
 | [Löschprotokoll](datenschutz.md#loschprotokoll) |   |   | ● | ● | ● |
@@ -266,7 +266,7 @@ Auch die Datenschutz-Bereiche folgen nur der Stufe (ab Selbständig) und deinen 
 
 Darunter stehen die Gruppen mit ihren Bereichen. Je Bereich blendest du ihn mit dem Schalter **in der Leiste** ein oder aus, abweichend von der Stufe.
 
-**Reihenfolge:** Am Griff ziehst du eine ganze Gruppe nach oben oder unten, zum Beispiel *Ablage aufbauen* vor *Benutzer und Sicherheit*. Innerhalb einer Gruppe sortierst du die Bereiche genauso, zum Beispiel *Beispiel-Ablage* vor *Pakete*. Ein Bereich bleibt dabei in seiner Gruppe – die Zusammensetzung der Gruppen ist fest, damit Hilfe und Handbuch zu jeder Werkbank passen. Ohne Maus geht es mit **Alt + Pfeil nach oben/unten** am Griff. **Ursprüngliche Reihenfolge** stellt die mitgelieferte wieder her. Nach einem Update erscheint ein neuer Bereich am Ende seiner Gruppe. Am Handy stehen die wichtigsten Bereiche weiter fest oben; die Gruppen darunter folgen deiner Reihenfolge.
+**Reihenfolge:** Am Griff ziehst du eine ganze Gruppe nach oben oder unten, zum Beispiel *Ablage aufbauen* vor *Benutzer und Sicherheit*. Innerhalb einer Gruppe sortierst du die Bereiche genauso, zum Beispiel *Demo-Daten* vor *Pakete*. Ein Bereich bleibt dabei in seiner Gruppe – die Zusammensetzung der Gruppen ist fest, damit Hilfe und Handbuch zu jeder Werkbank passen. Ohne Maus geht es mit **Alt + Pfeil nach oben/unten** am Griff. **Ursprüngliche Reihenfolge** stellt die mitgelieferte wieder her. Nach einem Update erscheint ein neuer Bereich am Ende seiner Gruppe. Am Handy stehen die wichtigsten Bereiche weiter fest oben; die Gruppen darunter folgen deiner Reihenfolge.
 
 Eine eigene Stufe je Person („Meine Leiste“) und „nur für mich“ gibt es nicht mehr. Was einzelne Personen für sich eingeblendet hatten, steht seit dem Update für alle in der Leiste, die den Bereich verwalten dürfen. Die Stufe ordnet nur die Leiste und ist kein Recht.
 
@@ -291,7 +291,7 @@ Ist ein ausgeblendeter Bereich eingerichtet, etwa ein Postfach oder die Anmeldun
 | [Rundgänge](rundgaenge.md) | Wenn ihr im Betrieb eigene Rundgänge schreiben oder Rundgänge ein- und ausschalten wollt – kurze Führungen an der echten Oberfläche. | ab Betrieb |
 | [Tipps](tipps.md) | Wenn du Tipps an eure Arbeitsweise anpassen, eigene schreiben oder einzelne ausschalten willst. | ab Haushalt |
 | [Pakete](pakete.md) | Fertige Mappentypen und Ansichten installieren | ab Einsteiger |
-| [Beispiel-Ablage](beispielablage.md) | Eine gefüllte Ablage zum Umsehen anlegen und wieder entfernen | ab Einsteiger |
+| [Demo-Daten](demodaten.md) | Erfundene, stimmige Unterlagen zum Ausprobieren laden und wieder entfernen | ab Einsteiger |
 | [Datenschutz-Auskünfte](datenschutz.md#auskunft-erteilen) | Auskunft nach Art. 15 DSGVO an Kunden, Mieter und Kontakte: anfragen, erzeugen, zustellen, Nachweis | ab Selbständig |
 | [Löschkonzept](loeschkonzept.md#aus-dem-dms-erzeugen) | Löschkonzept erzeugen: Lücken schließen und festlegen, welche Mappentypen Personendaten enthalten | ab Selbständig |
 | [Löschprotokoll](datenschutz.md#loschprotokoll) | Nachweis, was wann gelöscht wurde – ansehen, filtern, als PDF oder CSV ausgeben | ab Selbständig |

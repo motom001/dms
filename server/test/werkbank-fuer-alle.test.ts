@@ -44,7 +44,7 @@ describe('Werkbank für alle (#1957): Migration 131', { skip: !pg && 'ohne TEST_
     const P = 'werkbank_ansicht:00000000-0000-4000-8000-0000000000a1';
     const Q = 'werkbank_ansicht:00000000-0000-4000-8000-0000000000a2';
     const R = 'werkbank_ansicht:env@example.org';
-    const folge = { ablage: ['beispielablage', 'pakete'] };
+    const folge = { ablage: ['demodaten', 'pakete'] };
     await sql`INSERT INTO einstellungen (haushalt_id, schluessel, wert) VALUES
       (${H}, 'werkbank_ansicht', ${sql.json({ vorlage: 'einsteiger', ein: ['webdav'], aus: ['papierkorb', 'protokoll'], folge })}),
       (${H}, ${P}, ${sql.json({ ein: ['protokoll', 'demo'], vorlage: 'alles' })}),

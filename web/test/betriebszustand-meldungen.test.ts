@@ -123,7 +123,7 @@ const voll = (x: Record<string, unknown> = {}) =>
     exporte: { pfad: '/x', imSicherungsordner: true, umzug: { uebrig: 2, nach: '/y', anzahl: 2 } },
     anbindung: { umgebung: 'abweichend', neustartNoetig: true, ohneVolume: true, md5: true },
     lasttestAbbruch: 'nein',
-    beispielablage: 4,
+    demodaten: 4,
     paketeEinstellungen: [{ id: 'paket.a', name: 'A' }],
     kiTypen: { pakete: [], bisher: ['Rechnung'] },
     darf: { pakete: 'netz', selbst: 'wenig' },

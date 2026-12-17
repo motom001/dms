@@ -33,7 +33,7 @@ import { istMitgeliefert } from '../mitgeliefert/zustand';
 /* Inhalte der Bereiche, Ablage aufbauen (#819, Tabelle seit #1281): Mappentypen samt ihrer Liste, Pakete, Automatisierungen. */
 
 export const ablageSeiten = {
-  // Mappentypen (#978): Liste in der Mitte, rechts neu (auch als Kopie, #147), ein Typ oder der Weg zur Beispiel-Ablage.
+  // Mappentypen (#978): Liste in der Mitte, rechts neu (auch als Kopie, #147), ein Typ oder der Weg zu den Demo-Daten.
   typen: ({ id, d, z: { pakete } }) => {
     let rechts: ReactNode;
     const liste = <TypenListe offen={id} pakete={pakete.stand?.installiert ?? []} />;
@@ -60,8 +60,8 @@ export const ablageSeiten = {
           <p>
             {tn('werkbank.werkbank.noch-keine-mappentypen-lege', {
               link: (
-                <Link to="/werkbank/beispielablage" className="verweis">
-                  {t('werkbank.bereich.beispielablage.name')}
+                <Link to="/werkbank/demodaten" className="verweis">
+                  {t('werkbank.bereich.demodaten.name')}
                 </Link>
               ),
             })}

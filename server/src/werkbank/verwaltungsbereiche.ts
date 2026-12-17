@@ -175,9 +175,10 @@ const REGELN: Regel[] = [
   R('*', '/api/werkbank/debug', 'protokoll'),
   R('*', '/api/werkbank/fehlermeldungen*', 'fehlermeldungen'),
   R('*', '/api/werkbank/wartung*', 'wartung'),
+  // Demo-Daten (#1918) vor „demo*“ (Lasttest-Daten); dazu die Beispiel-Mappen aus Paketen der früheren Beispiel-Ablage (#988).
+  R('*', '/api/werkbank/demodaten*', 'demodaten'),
+  R('*', '/api/werkbank/beispielablage*', 'demodaten'),
   R('*', '/api/werkbank/demo*', 'demo'),
-  // Beispiel-Ablage (#988): legt Beispiel-Mappen der installierten Pakete an und entfernt sie.
-  R('*', '/api/werkbank/beispielablage*', 'beispielablage'),
   R('*', '/api/beispiele', 'demo'),
 ];
 

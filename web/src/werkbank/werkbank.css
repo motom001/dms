@@ -206,3 +206,10 @@ fieldset.mischung legend { font-weight: 600; padding: 0 4px; }
 .wb-hier { margin: 0 2px 10px; }
 .wb-hier p { margin: 0; }
 .wb-hier-titel { font-weight: 700; font-size: calc(15px * var(--skala, 1)); }
+
+/* Demo-Daten (#1918): eine Karte je Persona, darunter aufklappbar ihre Lebensläufe; das Bild zum Hineinziehen einer E-Mail. */
+.demodaten-personas { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.demodaten-persona { border: 1px solid var(--linie); border-radius: 8px; padding: 12px; display: flex; flex-direction: column; gap: 6px; }
+.demodaten-laeufe { list-style: none; margin: 0; padding: 0 0 0 28px; }
+.demodaten-email { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+.demodaten-bild { width: 160px; height: 90px; flex: none; color: var(--akzent); }
