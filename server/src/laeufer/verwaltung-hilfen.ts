@@ -67,15 +67,19 @@ export function bytesText(n: number): string {
 
 /** Text eines Netzaufrufs im Protokoll des Pakets (#807): Anzahl, Methode, Host, Status, Bytes – nie Inhalte. */
 export function netzText(e: NetzEintrag): string {
-  if (e.abgelehnt) return t('meldungen.verwaltung.netz-abgelehnt', { anzahl: e.anzahl, methode: e.methode, host: e.host });
-  return t('meldungen.verwaltung.netz-aufruf', {
-    anzahl: e.anzahl,
-    methode: e.methode,
-    host: e.host,
-    status: e.status ?? t('meldungen.verwaltung.netz-ohne-antwort'),
-    hin: bytesText(e.hin),
-    zurueck: bytesText(e.zurueck),
-  });
+  // Aufruf für einen Benutzer (#2164): seine Id dahinter – nie Pfad oder Adresse.
+  const fuer = e.benutzer ? t('meldungen.verwaltung.netz-fuer-benutzer', { benutzer: e.benutzer }) : '';
+  if (e.abgelehnt) return t('meldungen.verwaltung.netz-abgelehnt', { anzahl: e.anzahl, methode: e.methode, host: e.host }) + fuer;
+  return (
+    t('meldungen.verwaltung.netz-aufruf', {
+      anzahl: e.anzahl,
+      methode: e.methode,
+      host: e.host,
+      status: e.status ?? t('meldungen.verwaltung.netz-ohne-antwort'),
+      hin: bytesText(e.hin),
+      zurueck: bytesText(e.zurueck),
+    }) + fuer
+  );
 }
 
 type Protokolleintrag = { zeit: string; stufe: number; text: string; netz?: NetzEintrag };
@@ -86,7 +90,7 @@ type Protokolleintrag = { zeit: string; stufe: number; text: string; netz?: Netz
  */
 export function merkeNetz(protokoll: Protokolleintrag[], neu: NetzEintrag[], max = PROTOKOLL_MAX): void {
   const gleich = (a: NetzEintrag, b: NetzEintrag) =>
-    a.methode === b.methode && a.host === b.host && a.status === b.status && !!a.abgelehnt === !!b.abgelehnt;
+    a.methode === b.methode && a.host === b.host && a.status === b.status && !!a.abgelehnt === !!b.abgelehnt && a.benutzer === b.benutzer;
   for (const n of neu) {
     let i = protokoll.length - 1;
     while (

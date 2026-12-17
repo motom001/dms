@@ -19,6 +19,7 @@ import { DesignEditor, DesignListe } from '../Designs';
 import { ProtokollDetail, ProtokollListe } from '../Protokoll';
 import { TresorPanel } from '../Verschluesselung';
 import { AufgabenEmpfaengerBlock } from '../AufgabenEmpfaenger';
+import { BenutzerDuerfenBlock } from '../DatenEinstellungen';
 import { UebersichtSeite } from '../Uebersicht';
 import { FehlermeldungDetail, FehlermeldungenListe } from '../Fehlermeldungen';
 import type { WerkbankZustaende } from './zustaende';
@@ -164,11 +165,17 @@ export const vorlagenSeiten = {
 
 /** Benutzer: Liste, ohne Auswahl der Empfänger der Aufgaben (#719), neu, Systemkonto oder ein Benutzer. */
 export const benutzerSeiten = {
-  benutzer: ({ id, z: { benutzer, aufgabenEmpfaenger } }) => {
+  benutzer: ({ id, z: { benutzer, aufgabenEmpfaenger, daten } }) => {
     let rechts: ReactNode;
     const liste = <BenutzerListe liste={benutzer.liste} offen={id} alltag={aufgabenEmpfaenger.stand?.benutzerId ?? null} />;
-    // Ohne Auswahl (#719): wer im Alltag die Aufgaben ohne Empfänger bekommt.
-    if (!id) rechts = <AufgabenEmpfaengerBlock z={aufgabenEmpfaenger} benutzer={benutzer.liste} />;
+    // Ohne Auswahl (#719): wer im Alltag die Aufgaben ohne Empfänger bekommt; darunter, was Benutzer selbst dürfen (#1603).
+    if (!id)
+      rechts = (
+        <>
+          <AufgabenEmpfaengerBlock z={aufgabenEmpfaenger} benutzer={benutzer.liste} />
+          <BenutzerDuerfenBlock z={daten} />
+        </>
+      );
     else if (id === 'neu') rechts = <BenutzerNeu key="neu" neuLaden={benutzer.laden} />;
     else if (id?.startsWith('konto-')) rechts = <SystemkontoDetail key={id} id={id.slice(6)} />;
     else if (id) {

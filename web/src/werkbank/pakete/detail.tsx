@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Etikett, Feld, HakenFeld, Knopf } from '../../bausteine';
 import { Angehalten } from './angehalten';
+import { FehlerGehaeuft } from './fehler-gehaeuft';
 import { Beschaedigt } from './beschaedigt';
 import {
   hatNetz,
@@ -18,6 +19,7 @@ import { useDaten } from '../../daten';
 import { Hilfe } from '../../Hilfe';
 import { geheZu, Link } from '../../ort';
 import { t as tx, t, tn } from '../../sprache';
+import { archivNeuText } from '../paket-vorschau/teile';
 import { Symbol } from '../../Symbol';
 import { VektorStandBlock } from '../../ablage/Aehnlich';
 import { KlassifizierenBlock } from '../ErkennungPaket';
@@ -501,10 +503,13 @@ function Update({ x: zustand, id, quelle }: { x: DetailZustand; id: string; quel
               sichtenErsetzen: x.sichtenErsetzen,
               typTeileErsetzen: x.typTeileErsetzen,
               felderBehalten: x.felderBehalten,
+              archivNeu: x.archivNeu,
             });
             // Umzug (#1084): Das Paket heißt jetzt anders – dorthin.
             if (r.id !== id) geheZu(`/werkbank/pakete/${r.id}`);
-            return t('werkbank.pakete.ist-jetzt-auf-version', { name: r.name, version: r.version });
+            return [t('werkbank.pakete.ist-jetzt-auf-version', { name: r.name, version: r.version }), archivNeuText(r.archivNeu)]
+              .filter(Boolean)
+              .join(' ');
           }
           const r = await paketeApi.paketInstallieren({ id, version: vorschau.paket.version, quelle, ...x });
           return t('werkbank.pakete.ist-installiert', { name: r.name, version: r.version });
@@ -576,6 +581,7 @@ export function PaketDetail({
             <Zusaetze x={x} />
             <GehoertDazu x={x} />
             <Beschaedigt x={x} />
+            <FehlerGehaeuft x={x} />
             <Angehalten x={x} />
             <Knoepfe x={x} />
             <EntfernenWahl x={x} />

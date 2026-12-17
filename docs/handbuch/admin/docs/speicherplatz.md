@@ -4,7 +4,7 @@ Wie geht es dem Server gerade? Das zeigt **Werkbank → Wartung und Fehlersuche 
 
 Auf derselben Seite stehen auch die **langen Datenbankzugriffe** und was gerade in der Datenbank läuft, die [externen Dienste](#externe-dienste) mit den [KI-Kosten](#ki-kosten) sowie **Version und Updates** (siehe [Fehlersuche](fehlersuche.md#technik)).
 
-Damit beim Speichern und Hochladen nie etwas verloren geht, misst Ablago selbst, wie viel Platz frei ist, warnt rechtzeitig und hält sich an der Grenze selbst an. Oben auf der Seite stehen die **Schwellen**, darunter die [Auslastung](#auslastung), dann die **Ordner** mit ihrer Belegung, danach **Große PDFs verkleinern**.
+Damit beim Speichern und Hochladen nie etwas verloren geht, misst Ablago selbst, wie viel Platz frei ist, warnt rechtzeitig und hält sich an der Grenze selbst an. Oben auf der Seite steht die [Auslastung](#auslastung), darunter die **Ordner** mit ihrer Belegung, danach **Große PDFs verkleinern**. Einstellen kannst du hier nichts mehr: Schwellen, lange Datenbankzugriffe sowie Preise und Budget der KI stehen unter **Einstellungen → [Grenzen und Warnungen](grenzen.md)**; der Systemzustand nennt die Werte und verweist dorthin.
 
 --8<-- "ausgeblendet-schritt.md"
 
@@ -12,7 +12,7 @@ Damit beim Speichern und Hochladen nie etwas verloren geht, misst Ablago selbst,
 
 ## Warnschwelle und Grenze
 
-Ganz oben auf der Seite. Beide stellst du in **GB frei** oder **% frei** ein; Prozent beziehen sich auf die Größe des jeweiligen Datenträgers. Sie gelten für jeden Ordner einzeln.
+Bei den **Ordnern** steht, ab wann Ablago warnt und ab wann es das Hochladen sperrt. Beide stellst du unter [Grenzen und Warnungen](grenzen.md#schwellen) ein, in **GB frei** oder **% frei**; Prozent beziehen sich auf die Größe des jeweiligen Datenträgers. Sie gelten für jeden Ordner einzeln.
 
 | Stufe | Standard | Was passiert |
 | --- | --- | --- |
@@ -20,8 +20,6 @@ Ganz oben auf der Seite. Beide stellst du in **GB frei** oder **% frei** ein; Pr
 | **Grenze** | unter 2 GB frei | **Hochladen sofort gesperrt** (neue Dokumente, Logos); Werte speichern geht noch. Mail an alle, die den Systemzustand verwalten, und der [Wartungsmodus](wartungsmodus.md) startet mit **5 Minuten Vorlauf** und dem Text **„Speicherplatzlimit erreicht“**. |
 
 Die Warnschwelle muss mehr freien Platz verlangen als die Grenze – sonst käme die Warnung erst danach.
-
-Die Seite hat **eine Speicherleiste** ganz unten: **Einstellungen speichern** speichert alles, was du auf ihr geändert hast – Schwellen, lange Datenbankzugriffe, automatisches Verkleinern und KI-Kosten – auf einmal; **Änderungen verwerfen** setzt alles zurück.
 
 ## Auslastung
 
@@ -123,6 +121,8 @@ Darunter stehen die **letzten Aufrufe** mit Zeit, Dienst, Funktion und Dauer. Di
 ## KI-Kosten und Budget { #ki-kosten }
 
 Ein KI-Paket mit einem Anbieter im Internet kostet je Token Geld. Der Abschnitt **KI-Kosten und Budget** zeigt, wohin das Geld geflossen ist – je **Monat**, je **Paket**, je **Person**, je **Funktion** und die **teuersten Abfragen** (Zeit, Person, Funktion, Token, Dauer, Kosten; ohne Inhalt).
+
+Preise, Währung, Monatsbudget und harte Grenze stellst du unter [Grenzen und Warnungen](grenzen.md#ki-kosten) ein.
 
 - **Preis je 1 Mio. Token:** Je installiertem KI-Paket trägst du den Preis für Eingabe- und Ausgabe-Token ein, wie er in der Preisliste des Anbieters steht, dazu die **Währung**. Ablago rechnet damit jede Antwort aus; die Rechnung des Anbieters kann abweichen (Rundung, Rabatte, Steuern). Ein neuer Preis gilt für Aufrufe ab jetzt.
 - **Lokaler Dienst:** Ohne Preis kostet ein Paket nichts – die Token zählen trotzdem und zeigen, wie viel das Gerät leistet (z. B. Ollama auf dem NAS).

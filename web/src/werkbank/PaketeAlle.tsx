@@ -6,6 +6,7 @@ import { useDaten } from '../daten';
 import { Hilfe } from '../Hilfe';
 import { geheZu, Link } from '../ort';
 import { t } from '../sprache';
+import { archivNeuText } from './paket-vorschau/teile';
 import { Kopf } from './Kopf';
 import { alsMeldung, sicherungVorher, VorschauBlock, type Meldung, type VorschauAntwort } from './PaketVorschau';
 import type { PaketeZustand } from './paketeZustand';
@@ -106,8 +107,12 @@ export function AlleAktualisieren({ z }: { z: PaketeZustand }) {
           sichtenErsetzen: x?.sichtenErsetzen,
           typTeileErsetzen: x?.typTeileErsetzen,
           felderBehalten: x?.felderBehalten,
+          archivNeu: x?.archivNeu,
         });
-        stand[e.u.id] = { zustand: 'fertig', text: t('werkbank.pakete.alle.fertig', { version: r.version }) };
+        stand[e.u.id] = {
+          zustand: 'fertig',
+          text: [t('werkbank.pakete.alle.fertig', { version: r.version }), archivNeuText(r.archivNeu)].filter(Boolean).join(' '),
+        };
       } catch (f) {
         const m = alsMeldung(f);
         gescheitert.push(e.id);

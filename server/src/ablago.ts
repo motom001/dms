@@ -122,17 +122,21 @@ const { dienst, konten, personenMitSprache, sprachpakete, wartung, anVerwaltende
 });
 // Wartungsmodus (#1549): nichts geht hinaus – auch keine E-Mail (Benachrichtigungen, Zusammenfassung, Meldungen).
 betrieb.ruht = () => wartung.aktiv;
+/** Name der Ablage: wie eingestellt, sonst der Schriftzug der Marke. */
+const ablageName = async () =>
+  (await mandantNamen(sql, cfg.haushalt)
+    .name()
+    .catch(() => '')) ||
+  (await designs.marke().catch(() => null))?.schriftzug ||
+  '';
 // Notfallkontakte (#812): Info-Mail über den Versand von Ablago, Name der Ablage, eintragende Person.
 dienst.notfallkontakte.verbinde({
   mailer: () => betrieb.mailer(),
-  ablageName: async () =>
-    (await mandantNamen(sql, cfg.haushalt)
-      .name()
-      .catch(() => '')) ||
-    (await designs.marke().catch(() => null))?.schriftzug ||
-    '',
+  ablageName,
   person: (id) => konten.benutzerMitId(id),
 });
+// Hochlade-Links (#2004): Die Hochladeseite zeigt nur den Namen der Ablage.
+dienst.hochladeLinks.verbinde({ ablageName });
 const { anmeldesperre } = richteAnmeldungEin({ spDeps, anVerwaltendeVon, sql, cfg, zustandDb, konten, dienst, tresor });
 // Schutzart der Anmeldung (#1963, #1964): in den Einstellungen der Installation, für alle Prozesse gleich.
 konten.verbindeSchutzart(pgEinstellungen(sql, cfg.haushalt));
@@ -296,6 +300,8 @@ const { systemlast, fehlermeldungen, systemwerkbank } = verbindePakete({
 });
 // Person gelöscht (Nachtrag zu #1331): Reste ihrer gelöschten Fehlermeldungen mit weg.
 konten.verbindeLoeschen((id) => fehlermeldungen.vergissPerson(id));
+// Einstellungen je Benutzer (#2163): Werte und Zugangsdaten der Person in allen Paketen mit weg.
+konten.verbindeLoeschen((id) => pakete.jeBenutzer.benutzerGeloescht(id));
 const { automatisierungen } = richteAutomatisierungenEin({
   messung,
   sql,

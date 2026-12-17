@@ -178,7 +178,6 @@ export const HILFE = {
   'werkbank.nummernkreise.nachtragen': admin('nummernkreise/', 'Nummern nachträglich vergeben', 'nummern-nachtraglich-vergeben'),
   'werkbank.aufkleber': admin('nummernkreise/', 'Aufkleber für Archivnummern', 'archivnummern-und-aufkleber'),
   'werkbank.region': admin('region/', 'Region'),
-  'werkbank.daten': admin('daten-einstellungen/', 'Einstellungen zum Sichern'),
   'werkbank.nutzung': admin('organisation/', 'Nutzung: privat oder beruflich', 'nutzung'),
   // Eigene Organisation (#995).
   'werkbank.organisation': admin('organisation/', 'Eigene Organisation'),
@@ -211,6 +210,8 @@ export const HILFE = {
   'werkbank.wartungsmodus': admin('wartungsmodus/', 'Wartungsmodus'),
   'wartungsmodus.sofort': admin('wartungsmodus/', 'Jetzt sofort sperren', 'jetzt-sofort-sperren'),
   'werkbank.speicherplatz': admin('speicherplatz/', 'Systemzustand'),
+  // Grenzen und Warnungen (#1603): Schwellen, lange Datenbankzugriffe, Preise und Budget der KI.
+  'werkbank.grenzen-warnungen': admin('grenzen/', 'Grenzen und Warnungen'),
   'werkbank.auslastung': admin('speicherplatz/', 'Auslastung', 'auslastung'),
   // Externe Dienste und KI-Kosten (#565).
   'werkbank.extern': admin('speicherplatz/', 'Externe Dienste', 'externe-dienste'),

@@ -5,6 +5,7 @@
  * Verzeichnis lesen, Text ohne HTML, suchen und ordnen. Gesucht wird wie in den Listen (`durchsuche`): ohne Groß- und
  * Kleinschreibung, Akzente und mit Umlaut-Varianten; mehrere Wörter müssen alle vorkommen.
  */
+import { andereSagen, begriffsstamm } from './andere-sagen';
 import { durchsuche, type Textteil } from './listensuche';
 
 /** Ein Abschnitt des Handbuchs, wie ihn die Suche braucht. */
@@ -76,10 +77,29 @@ export function handbuchVerzeichnis(roh: unknown): HandbuchAbschnitt[] {
 
 /**
  * Sucht im Handbuch: Treffer im Titel zuerst, dann die übrigen – je Gruppe in der Reihenfolge des Handbuchs.
- * Höchstens `max` Treffer; ohne Suchwort keine.
+ * Höchstens `max` Treffer; ohne Suchwort keine. Ein Wort aus Beruf und Alltag (#1917) findet auch den Begriff von
+ * Ablago (`spr`: Sprache der Wörter, sonst die aktuelle).
  */
-export function sucheImHandbuch(abschnitte: readonly HandbuchAbschnitt[], suche: string, max = 8): HandbuchTreffer[] {
+export function sucheImHandbuch(abschnitte: readonly HandbuchAbschnitt[], suche: string, max = 8, spr?: string): HandbuchTreffer[] {
   if (!suche.trim()) return [];
+  const eigene = suchen(abschnitte, suche);
+  // Wörter aus Beruf und Alltag (#1917): „Wiedervorlage“ meint die Erinnerung. Reihenfolge: das Wort selbst in einer
+  // Überschrift, der Begriff in einer Überschrift („Erinnern“), das Wort im Text (etwa auf der Seite „Begriffe“), der
+  // Begriff im Text.
+  const begriffe = andereSagen(suche, spr);
+  const geordnet = begriffe.length
+    ? [
+        ...eigene.filter((x) => x.titel),
+        ...begriffe.flatMap((b) => suchen(abschnitte, begriffsstamm(b)).filter((x) => x.titel)),
+        ...eigene,
+        ...begriffe.flatMap((b) => suchen(abschnitte, b)),
+      ].filter((x, i, alle) => alle.findIndex((y) => y.abschnitt.adresse === x.abschnitt.adresse) === i)
+    : eigene;
+  return geordnet.slice(0, max);
+}
+
+/** Treffer zu einem Suchwort: im Titel zuerst, dann die übrigen – je Gruppe in der Reihenfolge des Handbuchs. */
+function suchen(abschnitte: readonly HandbuchAbschnitt[], suche: string): HandbuchTreffer[] {
   const treffer = durchsuche(
     abschnitte,
     (a) => [
@@ -90,7 +110,7 @@ export function sucheImHandbuch(abschnitte: readonly HandbuchAbschnitt[], suche:
     { umfeld: 48 },
   );
   const geordnet = [...treffer.filter((x) => x.titel), ...treffer.filter((x) => !x.titel)];
-  return geordnet.slice(0, max).map((x) => ({
+  return geordnet.map((x) => ({
     abschnitt: x.eintrag,
     ...(x.titel ? { titel: x.titel } : {}),
     ausschnitt: x.funde[0]?.teile ?? [{ text: ersteWorte(x.eintrag.text), treffer: false }],

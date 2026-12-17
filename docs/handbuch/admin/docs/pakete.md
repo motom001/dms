@@ -485,6 +485,10 @@ Im Verlauf stehen **nie Inhalte** aus Dokumenten. Von den Antworten des Pakets s
 
 ![Reiter „Verlauf“ eines Pakets: Auslastung mit Ampel, darunter die Liste mit „Nur Fehler zeigen“](bilder/werkbank-paket-verlauf.png)
 
+#### Gehäufte Fehler { #fehler-gehaeuft }
+
+Häufen sich Fehler, sagt Ablago es dir, ohne dass du den Verlauf öffnest: Scheitert ein Paket in 24 Stunden mindestens fünfmal und bei mehr als der Hälfte seiner Aufrufe, steht ein Hinweis in der [Übersicht der Werkbank](uebersicht.md) und auf der Seite des Pakets, mit **Zum Verlauf**. Er nennt das Paket und, was meistens passiert ist (bricht mit einem Fehler ab, braucht zu lange, braucht zu viel Speicher), nie Inhalte aus Dokumenten. Es gibt einen Hinweis je Paket, nicht je Fehler. Mit **Zur Kenntnis nehmen** blendest du ihn aus, bis sich die Fehler erneut häufen.
+
 ### Ausprobieren { #ausprobieren }
 
 Bietet ein Paket es an, gibt es den Reiter **Ausprobieren** – bei allen Paketen gleich aufgebaut. Du lädst ein Dokument hoch und siehst, was das Paket damit tun würde, **ohne dass sich in der Ablage etwas ändert**: beim Trennblatt etwa „Seite 1: Barcode ABLAGO-TRENNEN · Seite 4: ABLAGO-ANLAGE · 2 leere Seiten“, bei PDF/A die erzeugte Archivfassung zum **Ansehen** oder **Herunterladen**.
@@ -493,6 +497,7 @@ Bietet ein Paket es an, gibt es den Reiter **Ausprobieren** – bei allen Pakete
 - **Mit deinen Einstellungen:** Hast du im Reiter **Einstellungen** etwas geändert und noch nicht gespeichert, probiert Ablago mit genau diesen Werten aus – „So würde es mit diesen Einstellungen aussehen“. Zwischen **Einstellungen** und **Ausprobieren** kannst du wechseln, ohne dass die Änderungen verloren gehen; gespeichert wird erst mit dem Knopf in den Einstellungen.
 - **Probemodus:** Das Paket bekommt die Datei, darf aber **nichts schreiben** – keine Post teilen, keine Archivnummer, keine Felder, keine Dokumente, nicht einmal seinen eigenen Speicher. Mappen und Dokumente aus der Ablage sieht es dabei nicht; ins Netz darf es nur wie sonst auch.
 - Das Ergebnis zeigt **Dauer** und **Speicher** des Probelaufs; die [Grenzen des Läufers](#verlauf) gelten wie immer.
+- **Vorhandenes Dokument wählen:** Statt hochzuladen kannst du ein Dokument nehmen, das schon in der Ablage liegt – erst die Mappe suchen, dann das Dokument. Du siehst nur, was **du** lesen darfst; Ablago prüft deine Rechte, nicht die des Pakets. Das Paket bekommt nur dieses eine Dokument, so wie du es herunterladen würdest: Gilt für den Mappentyp ein Stempel als Pflicht, die gestempelte Fassung. Erzeugte Dateien (etwa eine Archivfassung) zeigt Ablago nur, wenn du Dokumente dieser Mappe auch mitnehmen darfst; dann steht das als Abruf in der Historie der Mappe. Im Verlauf des Pakets steht „Ausprobiert mit einem vorhandenen Dokument“ – ohne Titel und Inhalt.
 - Die Datei kommt **nie in die Ablage** und wird nach dem Ansehen verworfen. Im [Verlauf](#verlauf) steht nur „Ausprobiert“, von wem und wann – ohne Dateiname und Inhalt.
 
 ![Reiter „Ausprobieren“: Datei gewählt, darunter „So würde es aussehen“ mit Hinweisen je Seite](bilder/werkbank-paket-ausprobieren.png)

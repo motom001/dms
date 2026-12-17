@@ -192,7 +192,7 @@ Below the connection, the page shows how the database is doing in operation: the
 
 ### Long database accesses {#lange-datenbankzugriffe}
 
-Every database access is timed. Whatever takes longer than a threshold lands in the list and as a warning in the [log](fehlersuche.md#protokoll) (module *datenbank*) – there, as one line per minute and kind (route pattern or access) with count, highest and average duration; the list still shows each one. Directly above the list you set:
+Every database access is timed. Whatever takes longer than a threshold lands in the list and as a warning in the [log](fehlersuche.md#protokoll) (module *datenbank*) – there, as one line per minute and kind (route pattern or access) with count, highest and average duration; the list still shows each one. Under **Settings → [Limits and warnings](grenzen.md#lange-zugriffe)** you set:
 
 - **Long from** – the threshold in milliseconds (default 500),
 - **Keep** – how many days the entries stay (default 30).
@@ -317,6 +317,22 @@ Ablago accepts this information **by itself** if the proxy sits on your own comp
 
 !!! tip "Maintain the address anyway"
     The address in the Workbench is more reliable than any detection: emails from the background (reminders, summary) have no request from which Ablago could read the address.
+
+### Upload links { #hochlade-links }
+
+With [Request documents](https://help.ablago.app/benutzer/aktuell/en/post/#dokumente-anfordern) others send documents into your New mail through a link. The link only works if the page can be reached from outside; it begins with the address under **Email and address**. To expose only this page, open `/hochladen`, `/api/hochladen`, `/api/hochladen/datei`, `/api/abruf/anrede` and the files of the interface (`/assets/`) at the proxy. The proxy has to let files of up to 100 MB through (nginx: `client_max_body_size 100m;`).
+
+Ablago throttles the page itself; nothing needs setting at the proxy:
+
+| Limit | Value |
+| --- | --- |
+| Wrong or unknown links per IP address | 10 in 15 minutes, then a pause |
+| Wrong passwords per link | 20 in an hour |
+| Files per IP address | 60 in an hour |
+| Files across all links together | 300 in an hour |
+| Size of one file | 100 MB, as for normal upload |
+
+The limits per IP address only work properly if Ablago knows the real address – i.e. believes the proxy (see above, `ABLAGO_TRUST_PROXY`). Otherwise all visitors share the proxy's address. Every upload is in the log with a shortened IP address.
 
 ### Security headers {#sicherheits-header}
 

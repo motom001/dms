@@ -9,6 +9,7 @@ import { bytes, datum, zahl } from './hilfen';
 import { empfohlenePakete, umstiegTexterkennung } from './empfohlen';
 import type { Hinweis } from './hilfen';
 import { Md5Text } from '../Datenbank';
+import { fehlerGehaeuftText } from '../pakete/fehler-gehaeuft';
 
 /* Meldungen der Übersicht (#68, #816), zweiter Teil: Post, Sicherung, Anbindung, Pakete, Einrichtung, Texterkennung, Aufgaben. */
 
@@ -291,6 +292,19 @@ export function paketeUndDarf(u: WerkbankUebersicht, h: Hinweis[]) {
       ),
       ziel: ah.length === 1 ? `/werkbank/pakete/${encodeURIComponent(ah[0].id)}` : '/werkbank/pakete',
       knopf: t('werkbank.darf.angehalten.knopf'),
+    });
+  // Gehäufte Fehler (#1314): ein Hinweis je Paket, mit Weg in den Verlauf; „Zur Kenntnis nehmen“ bis zur nächsten Häufung.
+  for (const p of u.fehlerGehaeuft ?? [])
+    h.push({
+      schluessel: `paket-fehler:${p.id}`,
+      art: 'warn',
+      text: (
+        <>
+          <strong>{t('pakete.fehler-gehaeuft.titel', { name: p.name })}</strong> {fehlerGehaeuftText(p)}
+        </>
+      ),
+      ziel: `/werkbank/pakete/${encodeURIComponent(p.id)}?reiter=verlauf`,
+      knopf: t('pakete.fehler-gehaeuft.knopf'),
     });
   // Was Ablago darf (#1562): einmal nach dem Update, bis jemand mit „Gesamte Verwaltung“ es zur Kenntnis nimmt.
   if (u.darfNeu)

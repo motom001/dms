@@ -298,6 +298,8 @@ export abstract class PaketEntfernen extends PaketEinstellungen {
         .catch((e: Error) => log.warn('Wartende Dokumente nach dem Entfernen nicht zurückgesetzt', { paket: id, fehler: e.message }));
     // Einstellungen (#197): nur auf ausdrücklichen Wunsch für eine spätere Neuinstallation behalten.
     if (!behalten) await this.d.kern.fassungen.geloescht('paketeinstellungen', id, () => setzePaketEinstellungen(this.d.kern, id, null));
+    // Einstellungen je Benutzer (#2163): gehen mit, außer die Einstellungen sollen bleiben.
+    if (!behalten) await this.jeBenutzer.paketEntfernt(id);
     log.info('Paket entfernt', {
       von: von.email,
       paket: id,
