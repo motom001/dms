@@ -214,6 +214,8 @@ describe('Verklemmung im Pool (#1198)', { skip: !url && 'ohne TEST_DATABASE_URL'
     let jetzt = 0;
     const p = new Datenbankpruefung(sql, { grenzeMs: 200, gueltigMs: 1000, jetzt: () => jetzt });
     try {
+      // Erst eine Verbindung aufbauen: ein kalter Aufbau dauert auf langsamen Läufern länger als die Grenze.
+      await sql`SELECT 1`;
       assert.equal(await p.pruefe(), true);
       // Pool voll: beide Verbindungen fest vergeben (wie die Verklemmung).
       const v1 = await sql.reserve();

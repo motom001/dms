@@ -22,6 +22,8 @@ docs/messungen/
 lint-bestand.json
 knip-bestand.json
 .dependency-cruiser-known-violations.json
+# Wörter aus Beruf und Alltag: schreibt docs/handbuch/werkzeuge/glossar.py (#1917).
+shared/src/andere-sagen.json
 
 # Test-Fixtures, deren Bytes zählen (Bedingung Sicherheit, #1280): Rohtext, signierte Körper, Prüfsummen.
 # Aufruf von außen: HMAC über Zeitstempel und Rumpf (#679).

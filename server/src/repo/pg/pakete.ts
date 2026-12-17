@@ -177,6 +177,20 @@ export function pgPaketVerlauf(k: PgKontext) {
         zuletzt: z?.zuletzt ? (z.zuletzt as Date).toISOString() : null,
       };
     },
+    async paketFehlerSeit(seit) {
+      const zeilen = await sql`SELECT paket_id, count(*)::int AS aufrufe,
+          count(*) FILTER (WHERE ergebnis IN ('fehler', 'zeit', 'speicher'))::int AS fehler,
+          count(*) FILTER (WHERE ergebnis = 'zeit')::int AS zeit, count(*) FILTER (WHERE ergebnis = 'speicher')::int AS speicher
+        FROM paket_verlauf WHERE haushalt_id = ${haushaltId} AND art IN ('ereignis', 'aufruf') AND zeit >= ${seit}
+        GROUP BY 1 ORDER BY 1`;
+      return zeilen.map((r) => ({
+        paket: r.paket_id as string,
+        aufrufe: r.aufrufe as number,
+        fehler: r.fehler as number,
+        zeit: r.zeit as number,
+        speicher: r.speicher as number,
+      }));
+    },
     async loescheVerlauf(id) {
       await sql`DELETE FROM paket_verlauf WHERE haushalt_id = ${haushaltId} AND paket_id = ${id}`;
     },

@@ -192,7 +192,7 @@ Unter der Verbindung zeigt die Seite, wie es der Datenbank im Betrieb geht: die 
 
 ### Lange Datenbankzugriffe
 
-Jeder Datenbankzugriff wird gestoppt. Was länger dauert als eine Schwelle, landet in der Liste und als Warnung im [Protokoll](fehlersuche.md#protokoll) (Modul *datenbank*) – dort je Minute und Art (Routenmuster bzw. Zugriff) in einer Zeile mit Anzahl, höchster und mittlerer Dauer; die Liste zeigt weiter jeden einzeln. Direkt über der Liste stellst du ein:
+Jeder Datenbankzugriff wird gestoppt. Was länger dauert als eine Schwelle, landet in der Liste und als Warnung im [Protokoll](fehlersuche.md#protokoll) (Modul *datenbank*) – dort je Minute und Art (Routenmuster bzw. Zugriff) in einer Zeile mit Anzahl, höchster und mittlerer Dauer; die Liste zeigt weiter jeden einzeln. Unter **Einstellungen → [Grenzen und Warnungen](grenzen.md#lange-zugriffe)** stellst du ein:
 
 - **Lang ab** – die Schwelle in Millisekunden (Standard 500),
 - **Aufbewahren** – wie viele Tage die Einträge bleiben (Standard 30).
@@ -317,6 +317,22 @@ Ablago nimmt diese Angaben **von selbst** an, wenn der Proxy im eigenen Rechner 
 
 !!! tip "Die Adresse trotzdem pflegen"
     Die Adresse in der Werkbank ist verlässlicher als jede Erkennung: E-Mails aus dem Hintergrund (Erinnerungen, Zusammenfassung) haben keine Anfrage, aus der Ablago die Adresse ablesen könnte.
+
+### Hochlade-Links { #hochlade-links }
+
+Mit [Dokumente anfordern](https://help.ablago.app/benutzer/aktuell/post/#dokumente-anfordern) schicken andere Dokumente über einen Link in die Neue Post. Der Link funktioniert nur, wenn die Seite von außen erreichbar ist; er beginnt mit der Adresse unter **E-Mail und Adresse**. Wer nur diese Seite nach außen geben will, gibt am Proxy `/hochladen`, `/api/hochladen`, `/api/hochladen/datei`, `/api/abruf/anrede` und die Dateien der Oberfläche (`/assets/`) frei. Der Proxy muss Dateien bis 100 MB durchlassen (nginx: `client_max_body_size 100m;`).
+
+Ablago bremst die Seite selbst, du musst am Proxy nichts einstellen:
+
+| Grenze | Wert |
+| --- | --- |
+| Falsche oder unbekannte Links je IP-Adresse | 10 in 15 Minuten, danach Pause |
+| Falsche Passwörter je Link | 20 in einer Stunde |
+| Dateien je IP-Adresse | 60 in einer Stunde |
+| Dateien über alle Links zusammen | 300 in einer Stunde |
+| Größe einer Datei | 100 MB, wie beim normalen Hochladen |
+
+Die Grenzen je IP-Adresse greifen nur richtig, wenn Ablago die echte Adresse kennt – also dem Proxy glaubt (siehe oben, `ABLAGO_TRUST_PROXY`). Sonst teilen sich alle Besucher die Adresse des Proxys. Jedes Hochladen steht mit gekürzter IP-Adresse im Protokoll.
 
 ### Sicherheits-Header
 

@@ -1,6 +1,13 @@
 /** Pakete (Arbeitsspeicher): installierte Pakete, Code, Sprachpakete, Verlauf (#1003) und Hinweise (#1034). */
 import { teileKennung } from '../../../../shared/src/kennungen';
-import { VERLAUF_FEHLER, VERLAUF_MAX, VERLAUF_TAGE, type VerlaufEintrag, type VerlaufTag } from '../../../../shared/src/paketreiter';
+import {
+  VERLAUF_FEHLER,
+  VERLAUF_MAX,
+  VERLAUF_TAGE,
+  type PaketFehlerZahl,
+  type VerlaufEintrag,
+  type VerlaufTag,
+} from '../../../../shared/src/paketreiter';
 import type { RepoTeil } from '..';
 import { jetzt, kopie, mitPaket } from './hilfen';
 import type { SpeicherKontext } from './kontext';
@@ -162,6 +169,20 @@ export function speicherPaketVerlauf(sp: SpeicherKontext) {
         jeTag.set(tag, d);
       }
       return { tage: [...jeTag.values()].sort((a, b) => a.tag.localeCompare(b.tag)), zuletzt: aufrufe.at(-1)?.zeit ?? null };
+    },
+    async paketFehlerSeit(seit) {
+      const ab = Date.parse(seit);
+      const je = new Map<string, PaketFehlerZahl>();
+      for (const e of verlauf) {
+        if ((e.art !== 'ereignis' && e.art !== 'aufruf') || Date.parse(e.zeit) < ab) continue;
+        const z = je.get(e.paket) ?? { paket: e.paket, aufrufe: 0, fehler: 0, zeit: 0, speicher: 0 };
+        z.aufrufe++;
+        if (e.ergebnis === 'fehler' || e.ergebnis === 'zeit' || e.ergebnis === 'speicher') z.fehler++;
+        if (e.ergebnis === 'zeit') z.zeit++;
+        if (e.ergebnis === 'speicher') z.speicher++;
+        je.set(e.paket, z);
+      }
+      return [...je.values()].sort((a, b) => a.paket.localeCompare(b.paket));
     },
     async loescheVerlauf(id) {
       for (let i = verlauf.length - 1; i >= 0; i--) if (verlauf[i].paket === id) verlauf.splice(i, 1);

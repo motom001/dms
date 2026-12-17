@@ -174,7 +174,8 @@ jobs:
           LFTP_PASSWORD: ${{ secrets.ABLAGO_CDN_PASSWORD }}
         run: |
           test -n "$H" && test -n "$U" && test -n "$LFTP_PASSWORD" || { echo "::error title=CDN::Secrets fehlen"; exit 1; }
-          lftp --env-password -e "set ftp:ssl-force true; set ssl:verify-certificate true; set net:max-retries 2; set net:timeout 30; mirror -R --verbose=1 --parallel=2 . .; bye" "ftp://$U@$H"
+          # Eine Verbindung statt zwei, längere Pausen zwischen Versuchen; debug -t 2 zeigt die Antworten des Servers.
+          lftp --env-password -e "set ftp:ssl-force true; set ssl:verify-certificate true; debug -t 2; set net:max-retries 3; set net:timeout 30; set net:reconnect-interval-base 20; set ftp:passive-mode true; mirror -R --verbose=1 --parallel=1 . .; bye" "ftp://$U@$H"
 
       - name: Aufnahme gescheitert
         if: steps.aufnahme.outcome == 'failure' || steps.aufnahme_en.outcome == 'failure'

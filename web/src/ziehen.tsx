@@ -21,6 +21,8 @@ interface Optionen {
   erlaubt?: (quelle: string, ziel: string, ort: Ort) => boolean;
   /** Baum: die Mitte eines Eintrags heißt „hinein“ (als Kind). */
   hinein?: boolean;
+  /** Raster (Startseite, #2142): Einträge stehen nebeneinander – die linke Hälfte heißt „vor“, die rechte „nach“. */
+  raster?: boolean;
   fertig: (quelle: string, ziel: string, ort: Ort) => void;
 }
 
@@ -63,7 +65,7 @@ export function useZiehen(o: Optionen) {
       else {
         if (id === quelle) return null;
         const r = el.getBoundingClientRect();
-        const rel = (y - r.top) / Math.max(1, r.height);
+        const rel = opt.current.raster ? (x - r.left) / Math.max(1, r.width) : (y - r.top) / Math.max(1, r.height);
         ort = opt.current.hinein ? (rel < 0.28 ? 'vor' : rel > 0.72 ? 'nach' : 'in') : rel < 0.5 ? 'vor' : 'nach';
       }
       if (opt.current.erlaubt && !opt.current.erlaubt(quelle, id, ort)) return null;

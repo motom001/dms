@@ -16,6 +16,7 @@ export {
   type SitzungsVerwaltung,
   type ZuletztEintrag,
   type Zweck,
+  type GespeichertesBild,
 } from './konto-repo-schnittstelle';
 export { speicherKontoRepo } from './konto-repo-speicher';
 export { pgKontoRepo } from './konto-repo-pg';

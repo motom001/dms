@@ -19,6 +19,7 @@ import { pgGeheimnisse } from './geheimnisse';
 import { pgHistorie, pgUebertragen } from './historie';
 import { pgMappenLesen, pgMappenSchreiben, pgMappenTitel, pgSystemmappen, pgVerweise } from './mappen';
 import { pgNotfallkontakte } from './notfallkontakte';
+import { pgHochladeLinks } from './hochladelinks';
 import { pgNotizen } from './notizen';
 import { pgNummern } from './nummern';
 import { pgPakete, pgPaketVerlauf } from './pakete';
@@ -82,6 +83,7 @@ export function pgRepo(sql: Sql, haushaltId: string, imTx = false): Repo {
     ...pgFavoriten(k),
     ...pgAuskunft(k),
     ...pgNotfallkontakte(k),
+    ...pgHochladeLinks(k),
     ...pgPapierkorb(k),
     ...pgDokumentPapierkorb(k),
     ...pgLoeschprotokoll(k),

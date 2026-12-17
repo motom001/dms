@@ -223,6 +223,9 @@ body:has(.gezogen) { cursor: grabbing; user-select: none; -webkit-user-select: n
 /* Abwesenheit (#78) */
 .abwesend-punkt { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--warn); margin-left: 6px; vertical-align: middle; }
 .menuekopf .abwesend-hinweis { align-self: flex-start; }
+/* Profilbild (#431): im Kopf des Menüs groß über dem Namen; im Knopf klein vor dem Namen (nicht „display: contents“). */
+.menuekopf [data-profilbild] { margin-bottom: 4px; }
+.benutzermenue [data-knopf="eigen"].wer > span > [data-profilbild]:first-child { display: inline-flex; }
 /* Listenkopf (#601): das „?“ steht immer in der Überschrift, mit und ohne Beschreibung. */
 .listenkopf h1 .hilfesymbol { font-size: .65em; vertical-align: .2em; }
 @media (pointer: coarse) {

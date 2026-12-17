@@ -20,7 +20,7 @@ import { mailTyp, pdfaKennungAus, pruefeWoerter } from '../../shared/src/archivf
 import { HILFE } from '../../shared/src/hilfe';
 import { liesBeschreibung } from '../../shared/src/paketeinstellungen';
 import { setzeZeitzone, STANDARD_ZEITZONE } from '../../shared/src/region';
-import { gleicheRechte, liesCode, rechtePunkte, type InstalliertesPaket } from '../../shared/src/pakete';
+import { archivNeuBeimUpdate, gleicheRechte, liesCode, rechtePunkte, type InstalliertesPaket } from '../../shared/src/pakete';
 import { speicherApiSchluesselRepo, ApiSchluesselDienst } from '../src/anmeldung/apischluessel';
 import { Archivfassung, ordnerArchiv, speicherArchiv } from '../src/dateien/archivfassung';
 import { beendeArbeiter } from '../src/arbeit';
@@ -317,6 +317,12 @@ describe('Archivfassung (#631): Manifest und Rechte', () => {
     assert.match(f({ archivfassung: { typen: [PDF], nur_scans: 'pdf_text' } }), /„nur_scans“ gibt es nicht/);
     assert.deepEqual(liesCode({ ...MANIFEST_CODE, archivfassung: { typen: [PDF] } }).code!.archivfassung, { typen: [PDF] });
     assert.match(f({ archivfassung: { typen: [PDF], stufe: 'B' } }), /„stufe“ gibt es nicht/);
+    // #1864: ab welcher Version vorhandene Archivfassungen besser werden.
+    assert.deepEqual(liesCode({ ...MANIFEST_CODE, archivfassung: { typen: [PDF], neuAb: '1.3.0' } }).code!.archivfassung, {
+      typen: [PDF],
+      neuAb: '1.3.0',
+    });
+    assert.match(f({ archivfassung: { typen: [PDF], neuAb: 'bald' } }), /neuAb: eine Version/);
     assert.match(f({ rechte: { lesen: ['*'], schnittstellen: ['dms:archivfassung'] } }), /braucht auch code.rechte.dokumente: lesen/);
     assert.match(f({ ereignisse: [] }), /braucht das Ereignis datei.archivfassung/);
     assert.match(f({ rechte: { lesen: ['*'], dokumente: 'lesen' } }), /code.archivfassung: braucht code.rechte.schnittstellen/);
@@ -1200,6 +1206,35 @@ describe('Archivfassungen neu erstellen (#1165): Werkbank → Wartung', () => {
       gemeldet: 0,
       abgebrochen: true,
     });
+  });
+
+  it('beim Paket-Update (#1864): nur mit älterer Version erstellte, Update als Grund in der Historie', async () => {
+    const x = await aufbau();
+    const a = await x.hoch('rechnung.pdf', probePdf());
+    await warte(async () => (await x.offen()).length === 1);
+    await x.laeufer();
+    const version = x.ablage.fassungen.get((await x.dok(a)).sha256)!.info.paket!.version;
+    const k = await x.d.dokumentArchiv.archivNeuKandidaten();
+    assert.ok(k.paket?.id, 'Kandidaten nennen das Paket mit Id');
+    assert.equal((await x.d.dokumentArchiv.archivNeuKandidaten({ aelterAls: version })).dokumente.length, 0);
+    assert.equal((await x.d.dokumentArchiv.archivNeuKandidaten({ aelterAls: '999.0.0' })).dokumente.length, 1);
+    const r = await x.d.dokumentArchiv.archivNeu({ aelterAls: '999.0.0' }, { pauseMs: 0, grund: 'Update von PDF/A auf 999.0.0' });
+    assert.deepEqual(r, { dokumente: 1, gemeldet: 1, abgebrochen: false });
+    await x.laeufer();
+    const h = await x.d.mappenHistorie.historie(x.m.id);
+    assert.ok(
+      h.some((y) => y.art === 'archivfassung' && /\(Update von PDF\/A auf 999\.0\.0\)/.test(String(y.daten?.text))),
+      JSON.stringify(h.map((y) => y.daten?.text)),
+    );
+  });
+
+  it('Update über code.archivfassung.neuAb (#1864): nur, wenn es die Grenze überspringt', () => {
+    assert.equal(archivNeuBeimUpdate('1.2.0', '1.3.0', '1.3.0'), '1.3.0');
+    assert.equal(archivNeuBeimUpdate('1.2.0', '1.4.1', '1.3.0'), '1.3.0');
+    assert.equal(archivNeuBeimUpdate('1.3.0', '1.4.0', '1.3.0'), null, 'schon darüber');
+    assert.equal(archivNeuBeimUpdate('1.1.0', '1.2.0', '1.3.0'), null, 'noch nicht dort');
+    assert.equal(archivNeuBeimUpdate('1.2.0', '1.3.0', undefined), null);
+    assert.equal(archivNeuBeimUpdate(null, '1.3.0', '1.3.0'), null, 'Installation, kein Update');
   });
 
   it('ohne Paket: keine Kandidaten-Angabe zum Paket, Anfordern abgelehnt; Auswahl aus der Anfrage geprüft', async () => {

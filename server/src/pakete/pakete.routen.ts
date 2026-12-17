@@ -2,15 +2,55 @@
  * Pakete (#960: aus routen.ts): Paketverwaltung, Paket erstellen, Läufer, Paket-Einstellungen und Umwandlungen.
  */
 import { ARCHIV_MAX, SAMMEL_MAX, type InstallierenEingabe, type UmbauEingabe } from './verwaltung/index';
-import type { AblaufEingabe, AblaufInstallation } from '../../../shared/src/pakete';
+import { archivNeuBeimUpdate, type AblaufEingabe, type AblaufInstallation } from '../../../shared/src/pakete';
 import { eigeneVersion } from '../system/system';
 import { KOERPER_SPIELRAUM, PROBE_KOERPER_MAX } from '../grundlagen/grenzen';
-import { ok } from '../http/routen-hilfen';
+import { ich, ohneVertretung, ok, verlangeFrisch } from '../http/routen-hilfen';
+import { starteArchivNeu } from '../wartung/wartung.routen';
+import { t } from '../sprache/sprache';
 import { extern } from '../system/externmessung';
 import { nachweis } from '../protokoll/nachweisjournal';
 import { hatGesamt } from '../../../shared/src/verwaltungsrecht';
 import type { RoutenKontext } from '../http/routen-kontext';
 import type { Anfrage, Route } from '../http/routen-typen';
+import type { ProbeQuelle } from './verwaltung/einstellungen';
+
+/**
+ * Ausprobieren mit einem vorhandenen Dokument (#1313): Rechte der Person, die ausprobiert – nie die des Pakets. Lesen
+ * (R) zum Wählen, Pflicht-Stempel wie beim Herunterladen; erzeugte Dateien nur mit Recht E, dann als Abruf.
+ */
+function probeQuelle(k: RoutenKontext, a: Anfrage): ProbeQuelle {
+  return {
+    dokument: async (id) => {
+      await k.darf(a, await k.dienst.rechtepruefung.mappeVon('dokument', id), 'R');
+      const r = await k.dienst.ausgang.dokumentFuerProbe(id, ich(a));
+      return { name: r.name, typ: r.mime, inhalt: r.inhalt, gestempelt: r.gestempelt };
+    },
+    mitnehmen: async (id) => {
+      try {
+        await k.mitnehmen(a, await k.dienst.rechtepruefung.mappeVon('dokument', id));
+      } catch {
+        return false;
+      }
+      await k.abgerufen(a, id, { fassung: 'original' }, {});
+      return true;
+    },
+  };
+}
+
+/**
+ * Update-Vorschau (#1864): Springt das Update über `code.archivfassung.neuAb`, zählt sie die Archivfassungen dieses Pakets,
+ * die mit einer älteren Version entstanden sind – die Vorschau bietet dann an, sie neu zu erstellen.
+ */
+async function mitArchivNeu<V extends { paket: { id: string }; archivNeuAb: string | null }>(
+  k: RoutenKontext,
+  v: V,
+): Promise<V & { archivNeu: { ab: string; anzahl: number } | null }> {
+  if (!v.archivNeuAb) return { ...v, archivNeu: null };
+  const r = await k.dienst.dokumentArchiv.archivNeuKandidaten({ aelterAls: v.archivNeuAb });
+  const anzahl = r.paket?.id === v.paket.id ? r.dokumente.length : 0;
+  return { ...v, archivNeu: anzahl ? { ab: v.archivNeuAb, anzahl } : null };
+}
 
 export function paketeRouten(k: RoutenKontext): Route[] {
   return [...katalogRouten(k), ...erstellenRouten(k), ...installierenRouten(k)];
@@ -141,6 +181,38 @@ function erstellenRouten(k: RoutenKontext): Route[] {
   ];
 }
 
+/**
+ * Paket aktualisieren; mit `archivNeu` (#1864) danach die mit älteren Versionen erstellten Archivfassungen neu erstellen,
+ * wenn das Update über `code.archivfassung.neuAb` springt.
+ */
+async function aktualisieren(k: RoutenKontext, a: Anfrage, mitRecht: <T extends object>(a: Anfrage) => T) {
+  const { pakete, wer } = k;
+  // Archivfassungen neu erstellen (#1864): wie der Knopf in der Wartung nur mit frischer Anmeldung – vor dem Update gefragt.
+  const archivNeu = (a.body as { archivNeu?: unknown } | null)?.archivNeu === true;
+  if (archivNeu) verlangeFrisch(k.konten, a, 'archivfassungen-neu');
+  const vorher = (await pakete.installierte()).find((p) => p.id === a.params.id)?.version;
+  const neu = await pakete.mitSperre(() =>
+    pakete.aktualisiere(
+      a.params.id,
+      mitRecht<{ version?: string; bestaetigt?: boolean; rechteBestaetigt?: boolean; herausgeberBestaetigt?: boolean } & UmbauEingabe>(a),
+      wer(a),
+    ),
+  );
+  const ab = archivNeu ? archivNeuBeimUpdate(vorher, neu.version, neu.laeufer?.archivfassung?.neuAb) : null;
+  if (!ab) return ok(neu);
+  // Das Update ist durch; läuft gerade ein anderer Auftrag, sagt die Antwort das (dann bleibt der Knopf in der Wartung).
+  try {
+    starteArchivNeu(
+      k.dienst,
+      { aelterAls: ab },
+      { von: ich(a).email, grund: t('pakete.archiv.grund.update', { name: neu.name, version: neu.version }) },
+    );
+    return ok({ ...neu, archivNeu: 'gestartet' });
+  } catch {
+    return ok({ ...neu, archivNeu: 'belegt' });
+  }
+}
+
 /** Hochladen, Vorschau, Installieren, Ablauf (#405), Updates und Paket-Läufer (#338). */
 function installierenRouten(k: RoutenKontext): Route[] {
   const { x, pakete, wer } = k;
@@ -161,7 +233,12 @@ function installierenRouten(k: RoutenKontext): Route[] {
       zugang: 'admin',
       lesend: true,
       handler: async (a) =>
-        ok(await pakete.vorschau((a.body ?? {}) as { id?: string; version?: string; quelle?: string; upload?: string })),
+        ok(
+          await mitArchivNeu(
+            k,
+            await pakete.vorschau((a.body ?? {}) as { id?: string; version?: string; quelle?: string; upload?: string }),
+          ),
+        ),
     },
     {
       methode: 'POST',
@@ -222,18 +299,7 @@ function installierenRouten(k: RoutenKontext): Route[] {
       methode: 'POST',
       pfad: '/api/werkbank/pakete/:id/aktualisieren',
       zugang: 'admin',
-      handler: async (a) =>
-        ok(
-          await pakete.mitSperre(() =>
-            pakete.aktualisiere(
-              a.params.id,
-              mitRecht<
-                { version?: string; bestaetigt?: boolean; rechteBestaetigt?: boolean; herausgeberBestaetigt?: boolean } & UmbauEingabe
-              >(a),
-              wer(a),
-            ),
-          ),
-        ),
+      handler: async (a) => aktualisieren(k, a, mitRecht),
     },
     // Paket-Läufer (#338): Stand je Paket mit Code – geladen, Aufrufe, Fehler, Ereignisse.
     {
@@ -248,6 +314,7 @@ function installierenRouten(k: RoutenKontext): Route[] {
 export function paketeEinstellungenRouten(k: RoutenKontext): Route[] {
   const { pakete, umwandlung, wer, zg } = k;
   return [
+    ...jeBenutzerRouten(k),
     {
       methode: 'DELETE',
       pfad: '/api/werkbank/pakete/:id',
@@ -341,7 +408,7 @@ export function paketeEinstellungenRouten(k: RoutenKontext): Route[] {
       zugang: 'admin',
       lesend: true,
       roh: PROBE_KOERPER_MAX,
-      handler: async (a) => ok(await pakete.ausprobieren(a.params.id, a.body, wer(a))),
+      handler: async (a) => ok(await pakete.ausprobieren(a.params.id, a.body, wer(a), probeQuelle(k, a))),
     },
     {
       methode: 'GET',
@@ -360,6 +427,88 @@ export function paketeEinstellungenRouten(k: RoutenKontext): Route[] {
       pfad: '/api/werkbank/pakete/:id/aktionen/:aktion',
       zugang: 'admin',
       handler: async (a) => ok(await pakete.aktion(a.params.id, a.params.aktion, wer(a))),
+    },
+  ];
+}
+
+/**
+ * Einstellungen je Benutzer (#2163): Mein Konto → Schnittstellen (jeder nur seine eigenen) und in der Werkbank, wer das
+ * Paket nutzen darf und wer verbunden ist (nie Werte).
+ */
+function jeBenutzerRouten(k: RoutenKontext): Route[] {
+  const { pakete, wer, zg } = k;
+  const jb = () => pakete.jeBenutzer;
+  const benutzerVon = async (a: Anfrage) => {
+    const b = ich(a);
+    return { id: b.id, email: b.email, sprache: b.sprache ?? null, rollen: (await zg(a)).wer.rollen ?? [] };
+  };
+  const rollenIds = async () => (await k.dienst.postSystemmappen.listeRollen()).map((r) => r.id);
+  return [
+    {
+      methode: 'GET',
+      pfad: '/api/konto/pakete',
+      zugang: 'angemeldet',
+      handler: async (a) => ok(await jb().meine(await benutzerVon(a))),
+    },
+    {
+      methode: 'GET',
+      pfad: '/api/konto/pakete/:id',
+      zugang: 'angemeldet',
+      handler: async (a) => ok(await jb().mein(await benutzerVon(a), a.params.id)),
+    },
+    {
+      methode: 'PUT',
+      pfad: '/api/konto/pakete/:id',
+      zugang: 'angemeldet',
+      handler: async (a) => {
+        ohneVertretung(a);
+        return ok(await jb().speichere(await benutzerVon(a), a.params.id, a.body));
+      },
+    },
+    // Trennen: Werte und Zugangsdaten weg.
+    {
+      methode: 'DELETE',
+      pfad: '/api/konto/pakete/:id',
+      zugang: 'angemeldet',
+      handler: async (a) => {
+        ohneVertretung(a);
+        return ok(await jb().trenne(await benutzerVon(a), a.params.id));
+      },
+    },
+    {
+      methode: 'POST',
+      pfad: '/api/konto/pakete/:id/aktionen/:aktion',
+      zugang: 'angemeldet',
+      handler: async (a) => {
+        ohneVertretung(a);
+        return ok(await jb().aktion(await benutzerVon(a), a.params.id, a.params.aktion));
+      },
+    },
+    {
+      methode: 'GET',
+      pfad: '/api/werkbank/pakete/:id/nutzung',
+      zugang: 'admin',
+      handler: async (a) =>
+        ok(
+          await jb().werkbank(a.params.id, async (ids) => {
+            const alle = await k.konten.listeBenutzer();
+            return new Map(alle.filter((b) => ids.includes(b.id)).map((b) => [b.id, b.name || b.email]));
+          }),
+        ),
+    },
+    {
+      methode: 'PUT',
+      pfad: '/api/werkbank/pakete/:id/nutzung',
+      zugang: 'admin',
+      handler: async (a) =>
+        ok(
+          await jb().setzeNutzung(
+            a.params.id,
+            (a.body as { rollen?: unknown; heimnetz?: unknown } | null) ?? {},
+            wer(a),
+            await rollenIds(),
+          ),
+        ),
     },
   ];
 }

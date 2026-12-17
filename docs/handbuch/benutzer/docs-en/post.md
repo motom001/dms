@@ -49,6 +49,24 @@ The quickest way to photograph letters is **Photograph post** – as a large but
 
     **Merging two posts:** if the back ended up as a separate post, open the post with the front and tap **Merge with another post …** (also on the computer). Choose the other post – its pages (PDFs and photos) go at the end of the PDF, and the other post goes into the bin. Files that are neither PDF nor photo can't be appended this way; assign such post instead.
 
+### Sharing from another app { #teilen }
+
+If a letter arrives as a PDF in the app of your bank, insurer or energy supplier, you send it straight to *New post* from your phone:
+
+1. In the app, tap **Share** on the PDF and choose **Ablago**.
+2. Ablago opens on the page **Shared to Ablago** and shows which files have arrived. If you are not signed in, you sign in first; then it continues here.
+3. Tap **Put into New post**. This becomes a post just like with **+ New → Post**, and it opens straight away.
+
+You can share PDFs, photos and emails (`.eml`, `.msg`). Ablago only files them once you tap **Put into New post**. That way no other website can slip anything in. **Discard** drops everything.
+
+??? info "Ablago is not in the list? And on the iPhone?"
+    **Android:** Ablago appears when sharing once you have installed it as an app in Chrome or Edge (menu **⋮ → Install app** or **Add to home screen**) and opened Ablago once afterwards. If it is still missing, open Ablago once from the icon on the home screen and share again.
+
+    **iPhone and iPad:** There a web app cannot be a share target, so Ablago is not in the list. You have two ways:
+
+    - Save the PDF with **Share → Save to Files** and file it in Ablago with **+ New → Post – choose file or photo**.
+    - For a letter on paper or on the screen of another device, use **Photograph post** (see [Capturing post with your phone](#post-erfassen-am-handy)).
+
 ### Into Ablago by email { #per-e-mail-ins-dms }
 
 If whoever administers your Ablago has set up a [mailbox](https://help.ablago.app/admin/aktuell/en/postfaecher/) (e.g. `dms@…`), **you simply forward emails there** – or have invoices sent there right away. Every email becomes **exactly one** new post with the channel *Email*: subject, sender (under *From*) and date from the email, the text of the email on the post – and **every attachment a document of its own**. Three attachments give three documents, each with its file name and **in the order in which they appear in the email** (not sorted by name). Small embedded images such as logos in the signature do not become documents.
@@ -66,6 +84,22 @@ If whoever administers your Ablago has set up a [mailbox](https://help.ablago.ap
 ### Scanning into the intake folder {#scannen-in-den-eingangsordner}
 
 If whoever administers your Ablago has set up an [Intake folder](https://help.ablago.app/admin/aktuell/en/eingangsordner/), you simply scan into this folder ("Scan to Folder" on the scanner). **Every file becomes a separate new post** with the channel *Folder*; Ablago takes the subject from the file name. If you scan into your own subfolder, e.g. `eingang/lena@example.org/`, the post is **for you** straight away and appears under "To do" for you. The file then disappears from the folder: depending on the setting, it is in `erledigt/` or deleted. What Ablago can't take over (e.g. an empty or too large file) ends up in `fehler/`.
+
+### Requesting documents { #dokumente-anfordern }
+
+If documents are with other people – your brother, the care service, the tax office or customers – they don't need an account in your Library. Send them an **upload link**: what they upload through it arrives as new post for you.
+
+1. Open **New post** and choose **Request documents** at the top.
+2. Enter a **title** (it is shown at the top of the upload page and becomes the subject of the post) and optionally a **text**, e.g. "Please upload the care insurance notices from 2026".
+3. Choose **who receives the post** – yourself or another person in your Library. The post shows up under "To do" for them.
+4. Set **how long** the link is valid (up to 90 days) and **how many files** may be uploaded at most (up to 50). Optionally a **password** (at least 8 characters) – send it separately from the link, e.g. by text message.
+5. **Create link** and copy the link. It is shown only this once; Ablago does not store it in plain text.
+
+Whoever opens the link only sees the **name of your Library**, your title and text and a field for uploading – nothing from the Library itself, not even what others have already uploaded. Optionally the person enters their name; it appears on the post under *From*. All files of one visit go into **one** post, their documents carry the origin *via an upload link*. The same limits as for normal uploads apply (at most 100 MB per file). The post's history shows which link it came through.
+
+Under **Request documents → My upload links** you see your links with recipient, number of files and expiry. **Revoke** makes a link invalid immediately. A link also stops working when it has expired or is full or your account is deactivated. To everyone who opens it, an invalid link looks the same – whatever the reason.
+
+You can request documents for everyone you may create post for. After several wrong passwords or very many files in a short time, Ablago slows down for a while so that nobody can use the link to guess or to overload it.
 
 ![+ New](bilder/neu-knopf.png)
 
@@ -132,7 +166,9 @@ You can also use the toggle with the keyboard: Tab jumps to the chosen option, t
     - A **QR code or barcode** on the document matches a field of the folder type – such as the link to the digital inspection report on a German MOT report: “Recognised by the QR code on page 1”. This works if whoever administers your Ablago has set up a package that reads codes (e.g. *Barcodes*), and it counts a lot.
     - Many words from **How to recognise it** are in the document – or a heading in the document calls it like one of the kinds listed there (say “Impfpass” for “Impfpass, Mutterpass oder Untersuchungsheft”). So Ablago also suggests a folder type that has no folder yet – then at most as *likely*.
 
-    Below it, open **How sure is Ablago?**: it lists the best folder types – and the one you chose, if it isn't among them – as *sure*, *likely* or *unsure*; with **Show as a number** also in per cent, for instance "48 % – below the threshold of 60 %". Below the threshold Ablago doesn't preselect a type. For each type it says what spoke for it and what was missing, for instance "“Bank statement” is not a heading in the document", "No known “Account” found in the document (looked for IBAN)" or "Hardly fits “How to recognise it”". What speaks against a type **lowers the confidence**: if the heading is missing, no known required feature is in the document (a bank statement without a known account) or *How to recognise it* hardly fits, Ablago is more careful – then it says "Because something speaks against it, Ablago is more careful here." If several come together, the type is *unsure*. If a required feature is missing or there is no folder of this type yet, it is never *sure*. For similar documents it says how similar they are ("Very similar to 3 of 10 …" or "Only loosely similar …"). So you see why a type is missing – and whoever administers your Ablago sees what to add to the folder type. This information is only shown here, never in a log.
+    Below it, open **How sure is Ablago?**: it lists the best folder types – and the one you chose, if it isn't among them – as *sure*, *likely* or *unsure*; with **Show as a number** also in per cent, for instance "48 % – below the threshold of 60 %". Below the threshold Ablago doesn't preselect a type. For each type it says what spoke for it and what was missing, for instance "“Bank statement” is not a heading in the document", "No known “Account” found in the document (looked for IBAN)" or "Hardly fits “How to recognise it”". What speaks against a type **lowers the confidence**: if the heading is missing, no known required feature is in the document (a bank statement without a known account) or *How to recognise it* hardly fits, Ablago is more careful – then it says "Because something speaks against it, Ablago is more careful here." If several come together, the type is *unsure*. If a required feature is missing or there is no folder of this type yet, it is never *sure*. With the package *Region Deutschland*, Ablago also recognises **advertising**: if the letter contains several hints such as “Newsletter abbestellen” or “Gutscheincode”, this speaks against every folder type, and none is *sure*. For similar documents it says how similar they are ("Very similar to 3 of 10 …" or "Only loosely similar …"). So you see why a type is missing – and whoever administers your Ablago sees what to add to the folder type. This information is only shown here, never in a log.
+
+**No matching folder type:** If no type is above the threshold – for advertising, newsletters or customer magazines –, Ablago preselects nothing and says why: “No folder type fits well enough” or “This looks like advertising”. The post stays in *New post* until you decide; if you don't need it, choose **Just mark as done**. Ablago never files such post on its own, not even with *Do everything, I check afterwards*.
 
 If none of the suggestions fits, search for the folder type in the search box. Only folder types that can be created from post and in which you may create folders are offered – never users, roles or post. Choosing another type replaces the folder below.
 
@@ -207,7 +243,7 @@ If you create a folder from a post – or put it into an **existing** one –, t
     - **From:** the sender – an organisation (or branch, person) whose customer number, IBAN, email address, website, phone number or name appears in the letter – with a reason, e.g. "found: customer number 100-4711". **Enter under “From”** writes the name into the post's field *From*. If none matches but the letterhead can be recognised reliably (e.g. the small sender line above the address field), it shows **Create as new organisation** – with name and address prefilled.
     - **Date** of the letter (not the service period or due date) – **Enter as date of the post** takes it over.
     - **Amount** (the total amount) and **numbers** such as customer, invoice or contract number.
-    - **Outgoing?** If your own organisation or someone in your household is in the sender line, it is probably your own post. Ablago only says so – you change the direction of the post yourself, and Ablago never assigns such post automatically. Ablago never suggests your own organisation as the sender, even if it is in the address field.
+    - **Outgoing?** If your own organisation or someone in your household is in the sender line, it is probably your own post. Ablago only says so – you change the direction of the post yourself, and Ablago never assigns such post automatically. Nor post that looks like advertising (several hints such as “Newsletter abbestellen”, with the package *Region Deutschland*). Ablago never suggests your own organisation as the sender, even if it is in the address field.
     - **Credit note:** if "Gutschrift", "Erstattung" or "Rückzahlung" (credit note, refund, repayment) is on the document, the amount arrives in the new folder with a minus sign – where the field allows negative amounts.
 
     What Ablago uses to recognise senders and other folders is set by the folder type: fields where whoever administers Ablago has set "Use to find existing folders" (the packages *Basis* & co. come with this). If you have just created an organisation or added a customer number, click **Recognise again** in the box. Only folders you may see are suggested.
