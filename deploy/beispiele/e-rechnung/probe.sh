@@ -41,9 +41,11 @@ echo "::endgroup::"
 echo "::group::Image bauen"
 gebaut=0
 compose build --progress plain >"$arbeit/bau.log" 2>&1 || gebaut=$?
-grep -E 'Prüfsumme|ERROR|error:' "$arbeit/bau.log" || true
-if grep -q 'Prüfsumme falsch' "$arbeit/bau.log"; then
-  fehler "$(grep -o 'Prüfsumme falsch.*' "$arbeit/bau.log" | head -3 | tr '\n' ' ') – im Dockerfile eintragen"
+# Nur Ausgaben der Schritte („#12 0.479 …“), nicht die Zeile des RUN-Befehls, die den Text selbst enthält.
+falsch=$(grep -E '^#[0-9]+ [0-9.]+ Prüfsumme falsch' "$arbeit/bau.log" | sed -E 's/^#[0-9]+ [0-9.]+ //' | sort -u || true)
+if [ -n "$falsch" ]; then
+  echo "$falsch"
+  fehler "$(echo "$falsch" | head -3 | tr '\n' ' ')– im Dockerfile eintragen"
 fi
 [ "$gebaut" = 0 ] || { tail -40 "$arbeit/bau.log"; fehler "Bau fehlgeschlagen"; }
 docker image inspect dms-beispiel/e-rechnung:2026-12 >/dev/null || fehler "Bau fehlgeschlagen"
