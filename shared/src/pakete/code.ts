@@ -1,5 +1,6 @@
 /** Paketverwaltung (#1278 aus pakete.ts): Code eines Pakets lesen und prüfen (dms.code.json). */
-import { benutzereinstellungenImCode } from '../benutzereinstellungen';
+import { benutzereinstellungenImCode, type Benutzereinstellungen } from '../benutzereinstellungen';
+import { abschnittsfelder } from '../paketeinstellungen';
 import {
   type PaketCode,
   CODE_MAX,
@@ -82,6 +83,7 @@ export function liesCode(c: unknown, dateien: Array<{ name: string; groesse: num
   // Einstellungen je Benutzer (#2163): in Mein Konto → Schnittstellen.
   const benutzereinstellungen = benutzereinstellungenImCode(x.benutzereinstellungen, fehler);
   pruefeJeBenutzer(ereignisse, !!benutzereinstellungen.benutzereinstellungen, fehler);
+  const jeBenutzerAdressen = adressenJeBenutzerAus(benutzereinstellungen.benutzereinstellungen);
   // Einrichtung und Nachweise lesen (#1054): bekannte Bereiche, Nachweise nur, wo es welche gibt, nie mit Netz.
   const paketdaten = paketdatenRechte(r, liste, fehler, netz.length > 0 || adressen.length > 0);
   // Schreiben setzt Lesen voraus.
@@ -105,6 +107,7 @@ export function liesCode(c: unknown, dateien: Array<{ name: string; groesse: num
           },
           netz,
           ...(adressen.length ? { adressen } : {}),
+          ...jeBenutzerAdressen,
           ...(umwandeln.length ? { umwandeln: [...new Set(umwandeln)] } : {}),
           ...(volltext.length ? { volltext: [...new Set(volltext)] } : {}),
           ...(archivfassung && schnittstellen.includes('dms:archivfassung') ? { archivfassung } : {}),
@@ -332,6 +335,16 @@ function liesNetz(x: Record<string, unknown>, liste: ListenLeser, fehler: string
     if (!ok) fehler.push(`code.netz: „${n}“ ist keine erlaubte Adresse (nur https://…, ohne Zugangsdaten).`);
   }
   return netz;
+}
+
+/** Adresse je Benutzer (#2164): Felder vom Typ adresse in den Einstellungen je Benutzer – zählt als Netz. */
+function adressenJeBenutzerAus(be: Benutzereinstellungen | undefined): Pick<PaketCode, 'adressenJeBenutzer'> {
+  const a = be
+    ? abschnittsfelder(be.beschreibung)
+        .filter((f) => f.typ === 'adresse')
+        .map((f) => ({ schluessel: f.schluessel, name: f.name || f.schluessel }))
+    : [];
+  return a.length ? { adressenJeBenutzer: a } : {};
 }
 
 /** Dienst-Adresse als Einstellung (#444): Felder vom Typ adresse in den Abschnitten (geprüft in paketeinstellungen.ts). */
