@@ -68,12 +68,16 @@ Zeitgrenze, eigene Hinweise, „Wohin gehört das?“ und „Aus Dokument ausfü
 mit bestätigtem Datenabfluss, Preise und hartes Budget unter „KI-Kosten“. Danach „Verbindung testen“ – ein falscher
 Schlüssel fällt vor dem ersten Brief auf. Variablen: `KI_ANBIETER`, `KI_DIENST`, `KI_MODELL`, `KI_SCHLUESSEL` (sonst
 `ANTHROPIC_API_KEY`), `KI_ANTWORTLAENGE`, `KI_KONTEXT`, `KI_ZEITGRENZE`, `KI_KLASSIFIZIEREN`, `KI_HINWEIS_WOHIN`,
-`KI_AUSFUELLEN`, `KI_HINWEIS_AUSFUELLEN`, `KI_WANN`, `KI_BUDGET`, `KI_PREIS_EIN`, `KI_PREIS_AUS`, `KI_KOSTENLOS` (Erklärung in
-`nas/ki.env.beispiel`). Ist das Budget erreicht, bricht der Lauf ab. Ohne Preis läuft ein Dienst nur mit `KI_KOSTENLOS=ja`. `--ki` gilt nur für eine
+`KI_AUSFUELLEN`, `KI_HINWEIS_AUSFUELLEN`, `KI_WANN`, `KI_BUDGET`, `KI_PREIS_EIN`, `KI_PREIS_AUS`, `KI_KOSTENLOS`,
+`KI_DIENST_ZEIGEN` (Erklärung in `nas/ki.env.beispiel`). Mit `--ki` nimmt der Prüfstand nur den Demo-Satz – den Ordner
+`demodaten` in einem Klon von `motom001/dms-grundlagen` – und lehnt jeden anderen ab, bevor Ablago etwas sieht (#1698). Ist das Budget erreicht, bricht der Lauf ab. Ohne Preis läuft ein Dienst nur mit `KI_KOSTENLOS=ja`. `--ki` gilt nur für eine
 Ablago, die der Lauf selbst eingerichtet hat; gegen eine bestehende nur mit `--ki-bestehend`, denn der Lauf ändert dort
 „Was Ablago darf“. Ergebnis und Bericht nennen Modell, Einstellungen,
-Aufrufe, Token und geschätzte Kosten, nie den Schlüssel. Für den eigenen Rechner oder ein NAS liegt in `nas/` alles
-für Docker Compose (Anleitung `nas/README.md`).
+Aufrufe (auch je Dokument), Token, geschätzte Kosten und die Antworten, die die Prüfung des Kerns verworfen hat – nie den
+Schlüssel; den Dienst nur als Hostname (eine IP aus dem eigenen Netz als „eigenes Netz“). Liegt ein Lauf ohne KI
+derselben Version im Bericht (`messen` zu `ki-assistent`, `lernen` zu `lernen-ki-assistent`), stellt der Abschnitt „Mit
+und ohne KI-Assistent“ beide über dieselben Dokumente gegenüber. Für den eigenen Rechner oder ein NAS liegt in `nas/`
+alles für Docker Compose – ein Befehl, mit Claude oder Ollama (Anleitung `nas/README.md`).
 
 ## Der Satz
 
@@ -90,7 +94,7 @@ ungleichgewicht: { typ: finanzen:kontoauszug }
 
 ## Bericht
 
-JSON (alles, auch je Dokument) und Markdown: Kennzahlen je Lauf, nach Seltenheit, Form und Absender (erstes Dokument
+JSON (alles, auch je Dokument) und Markdown: Kennzahlen je Lauf mit Zeit je Dokument (Mittel und 90 %), nach Seltenheit, Form und Absender (erstes Dokument
 oder bekannt), je Weg, „Bei Ungleichgewicht“, „Felder je Feldart“ (#1693: richtig, falsch, fehlt und „sicher“, aber
 falsch je Erkennungsart wie datum, betrag, nummer) und „Hinweise beim Aufbau“. Der Bericht nennt Commit und Zahl der Dokumente
 des Satzes. Verglichen wird mit dem letzten Bericht im Ordner, je Lauf nur über die Dokument-Ids, die beide haben;

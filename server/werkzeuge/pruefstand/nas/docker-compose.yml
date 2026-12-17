@@ -16,7 +16,8 @@ services:
   pruefstand:
     image: node:24-alpine
     depends_on: [ablago]
-    # Die KI-Einstellungen (KI_*) stehen in ki.env (start.sh legt sie leer an, falls sie fehlt).
+    # Die KI-Einstellungen (KI_*) stehen in ki.env (start.sh legt sie leer an, falls sie fehlt); den Schlüssel und die
+    # Angaben für Ollama reicht start.sh beim Aufruf herein (docker compose run -e …). Ein lokaler Satz kommt als /satz.
     env_file: ki.env
     environment:
       LAUF: ${LAUF:-messen}
@@ -32,6 +33,14 @@ services:
       - geheim:/geheim:ro
       - werkzeug:/werkzeug
     entrypoint: ['sh', '/lauf.sh']
+
+  # KI-Assistent mit Ollama im eigenen Container (start.sh mit OLLAMA_MODELL=…). Die Modelle bleiben in ./ollama, damit
+  # nicht jeder Lauf sie neu lädt. Kein Port nach außen: Ablago erreicht den Dienst als http://ollama:11434/v1.
+  ollama:
+    image: ollama/ollama:latest
+    profiles: [ollama]
+    volumes:
+      - ./ollama:/root/.ollama
 
 volumes:
   files:

@@ -77,6 +77,8 @@ import { DatumEingabe, Feld } from '../bausteine';
 | `disabled` | gesperrt: Feld und Kalenderknopf |
 | `aria-label` | Name, wenn keine sichtbare Beschriftung auf die Eingabe zeigt |
 | `nurMonat` | nur Monat und Jahr (#1722, Datumsfeld mit `genauigkeit: monat`): ein Textfeld „MM/JJJJ“ statt des Datumsfelds des Browsers, gleicher Kalenderknopf; ein Tag im Kalender wählt seinen Monat. `setze` bekommt den Monatsletzten (`2028-04-30`) oder – solange sich der Text nicht lesen lässt – den Text, damit die Prüfung ihn meldet |
+| `nurJahr` | nur das Jahr (#1715, `genauigkeit: jahr`): ein Textfeld „JJJJ“, gleicher Kalenderknopf; ein Tag im Kalender wählt sein Jahr. `setze` bekommt den 31.12. (`2031-12-31`) |
+| `monatstag` | mit `nurMonat` oder `nurJahr` (#1715): `erster` – `setze` bekommt den Ersten (`2026-11-01`, `2031-01-01`) statt des Letzten |
 
 ### Dateien und Tests { #dateien }
 

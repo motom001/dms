@@ -76,6 +76,14 @@ describe('Baustein Datum (#1496)', () => {
     assert.match(leer, /value=""/);
   });
 
+  // #1715: Genauigkeit Jahr – getippt wird nur das Jahr.
+  it('nur Jahr: Textfeld „JJJJ“ mit dem Jahr des gespeicherten Datums', () => {
+    const html = renderToStaticMarkup(h(DatumEingabe, { id: 'eich', wert: '2031-12-31', setze() {}, nurJahr: true }));
+    assert.match(html, /<input id="eich" type="text" inputMode="numeric" autoComplete="off" placeholder="JJJJ" value="2031"/);
+    const erster = renderToStaticMarkup(h(DatumEingabe, { wert: '2026-11-01', setze() {}, nurMonat: true, monatstag: 'erster' }));
+    assert.match(erster, /value="11\/2026"/);
+  });
+
   // #1532: Überall derselbe Baustein – kein eigenes Datumsfeld des Browsers außerhalb von bausteine/datum.
   it('kein <input type="date"> außerhalb des Bausteins', async () => {
     const { readdirSync, readFileSync } = await import('node:fs');
