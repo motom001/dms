@@ -33,7 +33,12 @@ async function aufbau() {
   const e = new ERechnungDienst(d.kern, {
     eingebettet: async () => null,
     dienst: (adresse) => ({
-      status: async () => ({ validator: '1.6.3', konfiguration: 'XRechnung 3.0.2', konfigurationStand: '2026-08-31', visualisierung: 'v2026-12-03' }),
+      status: async () => ({
+        validator: '1.6.3',
+        konfiguration: 'XRechnung 3.0.2',
+        konfigurationStand: '2026-08-31',
+        visualisierung: 'v2026-12-03',
+      }),
       pruefe: async (xml) => {
         aufrufe.push(`pruefe ${adresse} ${xml.length}`);
         return PRUEFUNG;
@@ -115,7 +120,15 @@ describe('Zusatzdienst über HTTP (#2140)', () => {
     q.on('end', () => {
       if (q.url === '/status') {
         r.setHeader('content-type', 'application/json');
-        r.end(JSON.stringify({ dienst: 'ablago-e-rechnung', validator: '1.6.3', konfiguration: 'XRechnung', konfigurationStand: 'x', visualisierung: 'y' }));
+        r.end(
+          JSON.stringify({
+            dienst: 'ablago-e-rechnung',
+            validator: '1.6.3',
+            konfiguration: 'XRechnung',
+            konfigurationStand: 'x',
+            visualisierung: 'y',
+          }),
+        );
       } else if (q.url === '/pruefen') {
         r.setHeader('content-type', 'application/json');
         r.end(
@@ -139,7 +152,9 @@ describe('Zusatzdienst über HTTP (#2140)', () => {
       }
     });
   });
-  const bereit = new Promise<string>((ok) => server.listen(0, '127.0.0.1', () => ok(`http://127.0.0.1:${(server.address() as AddressInfo).port}`)));
+  const bereit = new Promise<string>((ok) =>
+    server.listen(0, '127.0.0.1', () => ok(`http://127.0.0.1:${(server.address() as AddressInfo).port}`)),
+  );
   after(() => server.close());
 
   it('Status, Prüfen (Antwort geprüft und bereinigt), Anzeigen', async () => {
