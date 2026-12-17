@@ -102,6 +102,7 @@
   "texterkennung.ki-schwelle.text": "Mit einem KI-Dienst im Netz und „KI fragen: nur bei unsicheren Briefen“: Liegt der beste Mappentyp, den Ablago selbst erkennt, unter dieser Sicherheit, fragt Ablago den Dienst. Höher heißt öfter fragen und mehr Kosten. Vorgabe {vorgabe} % (ab da heißt ein Typ „sicher“).",
   "texterkennung.ki-schwelle": "KI fragen unter (Prozent)",
   "texterkennung.ki-schwelle.gespeichert": "Gespeichert – Ablago fragt den KI-Dienst unter {prozent} %.",
+  "texterkennung.ki-schwelle.speichern": "KI-Schwelle speichern",
   "texterkennung.zeitgrenze.uebersicht_one": "Ein Auftrag der Texterkennung wurde in den letzten 24 Stunden wegen der Zeitgrenze abgebrochen.",
   "texterkennung.zeitgrenze.uebersicht_other": "{anzahl} Aufträge der Texterkennung wurden in den letzten 24 Stunden wegen der Zeitgrenze abgebrochen.",
   "texterkennung.zeitgrenze.uebersicht.text": "Hängen sie an einem Paket oder sind die Dokumente sehr groß? Prüfe die Fehler unter Texterkennung, erhöhe bei Bedarf die Zeitgrenze und versuche sie erneut.",

@@ -102,6 +102,7 @@
   "texterkennung.ki-schwelle.text": "With an AI service on the network and “Ask AI: only for uncertain letters”: if the best folder type Ablago recognises itself is below this certainty, Ablago asks the service. Higher means asking more often and higher costs. Default {vorgabe} % (from there a type counts as “sure”).",
   "texterkennung.ki-schwelle": "Ask AI below (per cent)",
   "texterkennung.ki-schwelle.gespeichert": "Saved – Ablago asks the AI service below {prozent} %.",
+  "texterkennung.ki-schwelle.speichern": "Save AI threshold",
   "texterkennung.zeitgrenze.uebersicht_one": "One text recognition job was cancelled in the last 24 hours because of the time limit.",
   "texterkennung.zeitgrenze.uebersicht_other": "{anzahl} text recognition jobs were cancelled in the last 24 hours because of the time limit.",
   "texterkennung.zeitgrenze.uebersicht.text": "Are they stuck in a package or are the documents very large? Check the errors under Text recognition, raise the time limit if needed and try them again.",

@@ -35,6 +35,7 @@ const ARTEN = {
     text: 'werkbank.texterkennung.schwelle.text',
     feld: 'werkbank.texterkennung.schwelle',
     gespeichert: 'werkbank.texterkennung.schwelle.gespeichert',
+    speichern: 'werkbank.texterkennung.schwelle.speichern',
     lies: (s: ErkennungStand) => s.schwelle,
     speichere: (n: number | null) => sucheApi.erkennungSchwelle(n),
   },
@@ -43,6 +44,7 @@ const ARTEN = {
     text: 'werkbank.texterkennung.ki-schwelle.text',
     feld: 'werkbank.texterkennung.ki-schwelle',
     gespeichert: 'werkbank.texterkennung.ki-schwelle.gespeichert',
+    speichern: 'werkbank.texterkennung.ki-schwelle.speichern',
     lies: (s: ErkennungStand) => s.kiSchwelle,
     speichere: (n: number | null) => sucheApi.erkennungKiSchwelle(n),
   },
@@ -99,7 +101,7 @@ function EineSchwelle({ art }: { art: keyof typeof ARTEN }) {
       </Feld>
       <div className="knoepfe">
         <Knopf type="submit" laeuft={sendet} gesperrt={wert === null}>
-          {t('werkbank.texterkennung.schwelle.speichern')}
+          {t(a.speichern)}
         </Knopf>
         <Knopf gesperrt={wert === null || wert === a.vorgabe} onClick={() => speichere(null)}>
           {t('werkbank.texterkennung.schwelle.vorgabe')}
