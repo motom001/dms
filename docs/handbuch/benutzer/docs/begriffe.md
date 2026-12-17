@@ -302,6 +302,10 @@ Siehe auch: [Post](#post).
 Wie weit Post bearbeitet ist – Neu (noch nicht bearbeitet), Zugeordnet (liegt bei einer passenden Mappe) oder Erledigt (nichts mehr zu tun).  
 Siehe auch: [Post](#post), [Neue Post](#neue-post).
 
+<a id="standardkonto"></a>**Standardkonto** · ✓ Alltagswort · alle  
+Ein Konto, an dem „Standard für Überweisungen“ angehakt ist. Ablago schlägt es an einer Rechnung zum Überweisen im Feld „Konto“ vor, wenn es sonst keins erkennt – unsicher, zum Prüfen. Es gibt eins je Person (das Konto, dessen einziger Inhaber sie ist) und eins für den Haushalt (gemeinsames Konto oder Konto ohne Inhaber); hakt man es an einem weiteren Konto für dieselben Personen an, ist es am bisherigen aus.  
+Siehe auch: [Aus Dokument füllen](#aus-dokument-fullen).
+
 <a id="suchfeld-oben"></a>**Suchfeld oben** · ✓ Alltagswort · alle  
 Das eine Suchfeld in der Kopfzeile, auf jeder Seite der Ablage. Enter zeigt alle Treffer in der erweiterten Suche; in einer Ansicht filtert es die Liste und zeigt den Bereich als Chip „in: …“.  
 Siehe auch: [Erweiterte Suche](#erweiterte-suche), [Ansicht](#ansicht).
@@ -631,6 +635,10 @@ Eine kurze Prüfkennung, an der man einen Schlüssel wiedererkennt.
 <a id="gemeldete-fehler"></a>**Gemeldete Fehler** · ✓ Alltagswort · Verwaltung  
 Fehler, die Benutzer über „Fehler melden“ eingereicht haben (Werkbank → Gemeldete Fehler).
 
+<a id="gerat-auf-dem-ablago-lauft"></a>**Gerät, auf dem Ablago läuft** · ✓ Alltagswort · Verwaltung  
+Der Rechner, auf dem Ablago installiert ist – ein NAS, ein Mini-PC oder Raspberry Pi, ein gemieteter Server oder ein Container bei einem Cloud-Anbieter. So heißt er in Texten, die für jeden Betrieb gelten; „NAS“ steht nur, wo wirklich nur ein NAS gemeint ist (etwa dessen Docker-Oberfläche), und dann neben dem Weg beim Cloud-Anbieter (dessen Protokoll, dessen Volume). Andere sagen dazu: NAS, Server, Heimserver, Host, Cloud-Container.  
+Siehe auch: [Notfallblatt](#notfallblatt), [Sicherung](#sicherung), [Protokoll](#protokoll).
+
 <a id="haushalt"></a>**Haushalt** · ✓ Alltagswort · Verwaltung  
 Die Stufe unter „Werkbank anpassen“ für einen Haushalt, der mehr selbst einrichtet – Mappentypen, Automatisierungen, Post und Suche. Für die ganze Installation heißt es neutral „Ablage“; „Mandant“ steht nur im Code.  
 Siehe auch: [Betrieb](#betrieb), [Werkbank anpassen](#werkbank-anpassen), [Ablage](#ablage).
@@ -825,6 +833,7 @@ Wer Oberfläche, Handbuch, Hilfetexte oder Release-Notizen schreibt, verwendet d
 | Format | Validierung, Datentyp | `Feld.format, Feld.landFeld, FELDFORMATE, shared/src/feldformate.ts` |
 | Gemeldete Fehler | Fehlermeldungen | – |
 | Geplant | Ausstehend, Warteschlange | `mappen_ablaeufe, MappenAblauf` |
+| Gerät, auf dem Ablago läuft | „das NAS“ für jeden Betrieb, Host | – |
 | Gleich eingeschaltet | – | `eingeschaltet (Paket)` |
 | Gutschrift | – | `Feld.negativ` |
 | Herausgeber | Anbieter (für Pakete), Autor (ist die Person, die es geschrieben hat), Publisher | `herausgeber, InstalliertesPaket.herausgeber` |
@@ -866,6 +875,7 @@ Wer Oberfläche, Handbuch, Hilfetexte oder Release-Notizen schreibt, verwendet d
 | Selbsttest | – | `Selbsttest` |
 | Sicherung | Backup (in der Oberfläche) | – |
 | Sonst | Else-Zweig, Andernfalls | `sonst` |
+| Standardkonto | Hauptkonto, Default-Konto | `erkennung.standard, shared/src/erkennung/standard.ts` |
 | Standardwert | Defaultwert | – |
 | Stichtag | – | `stichtag` |
 | Stufe | Expertenmodus (für die Werkbank-Leiste) | `STUFEN, Vorlage` |

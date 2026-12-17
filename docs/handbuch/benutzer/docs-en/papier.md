@@ -74,3 +74,7 @@ Unfortunately that is not possible. A browser may not access a scanner on your c
     - Or let the program save straight into the intake folder if it is connected as a network folder for you.
 
     Whether Ablago can address network scanners directly in the future is being looked into in [this idea](https://github.com/motom001/dms/issues/1599).
+
+## And then: can the paper go? { #kann-das-papier-weg }
+
+Once the letter is filed in Ablago, you often no longer need the paper. Keep certificates, references, a will and powers of attorney in the original, though. What can go and what you'd better keep is under [Keep or destroy the original?](original.md).

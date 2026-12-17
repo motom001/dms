@@ -243,6 +243,10 @@ See also: [Field](#feld).
 A task that arises from a date field with a lead time, e.g. "Cancel by …".  
 See also: [Reminder](#erinnerung), [To do](#zu-erledigen).
 
+<a id="standardkonto"></a>**Default account** (*Standardkonto*) · ✓ everyday word · everyone  
+An account with "Default for transfers" ticked. Ablago suggests it in the field "Account" of an invoice to be paid by bank transfer when it recognises no other – uncertain, for you to check. There is one per person (the account whose only holder they are) and one for the household (joint account or account without holder); ticking it at another account for the same people turns it off at the previous one.  
+See also: [Fill from document](#aus-dokument-fullen).
+
 <a id="richtung-post"></a>**Direction (post)** (*Richtung (Post)*) · ✓ everyday word · everyone  
 Whether post is incoming or outgoing. "Send by email" creates outgoing post.  
 See also: [Post](#post).
@@ -624,6 +628,10 @@ The command "dms" in the container for emergencies and operation.
 
 <a id="debug-modus"></a>**Debug mode** (*Debug-Modus*) · ✗ technical term · advanced users  
 A more detailed technical log for troubleshooting.
+
+<a id="gerat-auf-dem-ablago-lauft"></a>**device Ablago runs on** (*Gerät, auf dem Ablago läuft*) · ✓ everyday word · administration  
+The computer Ablago is installed on – a NAS, a mini PC or Raspberry Pi, a rented server or a container at a cloud provider. Texts that hold for every setup call it this; "NAS" is only written where only a NAS is meant (such as its Docker interface), and then next to the way at a cloud provider (its log, its volume).  
+See also: [Emergency sheet](#notfallblatt), [Backup](#sicherung), [Log](#protokoll).
 
 <a id="notfallkontakt"></a>**Emergency contact** (*Notfallkontakt*) · ✓ everyday word · administration  
 A person you trust who should be asked in an emergency. They appear on the emergency sheet and get a short info email, but no access.  

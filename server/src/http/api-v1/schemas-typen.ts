@@ -200,7 +200,7 @@ export const SCHEMAS_TYPEN: Record<string, Schema> = {
           standard: {
             type: 'object',
             description:
-              'Nur bei Verweisen (#1903): Bleibt das Feld sonst leer, schlägt Ablago die Mappe des Zieltyps vor, an der das Ja/Nein-Feld feld gesetzt ist (z. B. „Standard für Überweisungen“ am Konto) – unsicher. Steht der Empfänger (Person des Haushalts im Anschriftfeld) an einer solchen Mappe, deren. wenn: nur, wenn das Feld wenn.feld dieses Typs den Wert wenn.wert hat oder bekommt.',
+              'Nur bei Verweisen (#1903): Bleibt das Feld sonst leer, schlägt Ablago die Mappe des Zieltyps vor, an der das Ja/Nein-Feld feld gesetzt ist (z. B. „Standard für Überweisungen“ am Konto) – unsicher. Gilt eine solche Mappe für den Empfänger (Person des Haushalts im Anschriftfeld; über ihre Verweise auf Personen), deren – bei mehreren die mit den wenigsten Personen –, sonst die des Haushalts. Je Personenkreis ein Standard: Setzen an einer Mappe nimmt es den anderen mit denselben Personen. wenn: nur, wenn das Feld wenn.feld dieses Typs den Wert wenn.wert hat oder bekommt.',
             properties: {
               feld: { type: 'string' },
               wenn: { type: 'object', properties: { feld: { type: 'string' }, wert: { type: 'string' } } },

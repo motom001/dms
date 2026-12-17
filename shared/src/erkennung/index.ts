@@ -26,6 +26,8 @@ export * from './maskiert';
 export * from './positionen';
 export * from './anschrift';
 export * from './zeitraum';
+export * from './steuerangaben';
 export * from './auswahlliste';
 export * from './kennung';
 export { feldWoerter, liesKennungAmAnfang } from './beschriftet';
+export * from './standard';
