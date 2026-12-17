@@ -58,21 +58,37 @@ For a copy on a USB stick, at relatives' or for moving to a new device, you down
 
 1. In the list, choose **Download** for the backup you want.
 2. If your last sign-in was more than 10 minutes ago, Ablago first asks for your password (and the code) or a passkey – downloading is a [sensitive action](verwalten.md#frische-anmeldung).
-3. Your browser downloads the file `<name>.dms-sicherung`, e.g. `2026-10-29_0200-automatisch.dms-sicherung` – the date is in the name. You will find progress, cancel and resume in the browser's downloads. Several GB work too: Ablago delivers the file as a stream, piece by piece.
-4. Below the list, the notice **"To restore, you need your emergency sheet (key)."** appears with the file name, size (to the byte) and **checksum (SHA-256)**. **The one file is enough** – also on a new device (see [New NAS, old backup](wiederherstellen.md#neues-nas-alte-sicherung)). The only thing you must keep separately is the key from the emergency sheet.
+3. Your browser downloads a **ZIP**. Its name gives the date, time and kind, plus the [What for?](#jetzt-sichern) and the Ablago version, e.g. `2026-10-29_0819-manuell-Before-the-move-0.334.0.zip` – so you find the right one in the file list straight away. You will find progress, cancel and resume in the browser's downloads. Several GB work too: Ablago delivers the ZIP as a stream, piece by piece.
+4. Below the list, the notice **"To restore, you need your emergency sheet (key)."** appears with the file name, the size of the backup (to the byte) and the **checksum (SHA-256)** of the backup. **The one ZIP is enough** – also on a new device (see [New NAS, old backup](wiederherstellen.md#neues-nas-alte-sicherung)). The only thing you must keep separately is the key from the emergency sheet.
+
+### What the ZIP contains { #was-in-der-zip-steht }
+
+The ZIP is only an envelope: Ablago doesn't store it but creates it while downloading. Everything in the backup folder stays as it is.
+
+| File | Contents |
+| --- | --- |
+| `<name>.dms-sicherung` | the backup, **encrypted and unchanged**, exactly as in the backup folder |
+| `README.txt` | for people: date and time, kind and **What for?**, Ablago version, number of folders and documents, the **fingerprint of the key** ("You will find this fingerprint on your emergency sheet …"), the **storage space** needed to restore, the checksum (SHA-256) and what to do next, with links to the handbook (with a German installation: `LIESMICH.txt`) |
+| `angaben.json` | the metadata for reading in, as in the backup folder, with the space needed – but **without personal details**: who created the backup (e-mail address) is not in it |
+
+The ZIP is not encrypted; anyone who finds the stick can read `README.txt` and `angaben.json`. That's why nothing personal is in them – the Library id, counts and versions are. The backup itself isn't packed again (it already is), so the ZIP is hardly larger than the backup; above 4 GB Ablago uses ZIP64, which all common programs read.
+
+The **storage space** in `README.txt` gives the size of the backup and the space restoring additionally needs on the target device: files and database unpacked, plus a buffer. So you know beforehand whether the new NAS is big enough.
+
+Without metadata next to the backup (for example a backup you put into the folder yourself), what belongs in `README.txt` is missing. Then Ablago downloads only the file `<name>.dms-sicherung`, as before.
 
 Good to know:
 
-- The backup is downloaded **encrypted and unchanged**, exactly as it is in the backup folder. Without the key from the [emergency sheet](verschluesselung.md#notfallblatt) nobody can read it – so the emergency sheet doesn't belong on the same stick.
+- The backup in the ZIP is **encrypted and unchanged**. Without the key from the [emergency sheet](verschluesselung.md#notfallblatt) nobody can read it – so the emergency sheet doesn't belong on the same stick.
 - You need the **Backup** area in your [administration permission](verwalten.md).
 - What the backup file contains: at the front, unencrypted, the method and the fingerprint of the key; encrypted, the table of contents (Library id, database state, time, counts, "What for?"), the database and the files. The metadata file (`.json`) in the backup folder summarises this in readable form and adds the checksum; it is not needed for restoring.
-- If the download breaks off, the browser resumes it where it stopped (HTTP range). If your sign-in is then more than 10 minutes old, choose **Download** again in the Workbench.
+- If the download breaks off, the browser resumes it where it stopped (HTTP range): the ZIP is the same byte for byte on every request. If you changed the **What for?** in between, it is a different ZIP and the download starts again. If your sign-in is more than 10 minutes old, choose **Download** again in the Workbench.
 - Backups that **only exist off-site** are in the list too; **Download** first fetches them back through the destination's package (see [Off-site backup](sicherung-ausser-haus.md#nur-ausser-haus)).
 - Every download is recorded in the [log](fehlersuche.md#protokoll), module *sicherung*: who, when, which backup (when resuming, with the position). Ablago doesn't create a new file for it – neither in the backup folder nor in the export folder.
 
 ### Checking the copy on your computer { #kopie-prufen }
 
-Compare the checksum of the downloaded file with the SHA-256 from the Workbench (or from the `.json` in the backup folder, field `sha256`). If both match, the copy is unchanged:
+The checksum applies to the backup **inside** the ZIP. The easiest way is to let Ablago check it: when [restoring](wiederherstellen.md#neues-nas-alte-sicherung) from the ZIP it compares it with `angaben.json` before restoring anything. By hand, you unpack the ZIP and compare the checksum of the `.dms-sicherung` file with the SHA-256 from the Workbench (or from `README.txt`, `angaben.json` or the `.json` in the backup folder, field `sha256`). If both match, the copy is unchanged:
 
 | System | Command |
 | --- | --- |

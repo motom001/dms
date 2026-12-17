@@ -7,7 +7,7 @@ import { describe, it } from 'node:test';
 import { parse } from 'yaml';
 import type { Feld, Mappentyp } from '../../shared/src/model';
 import type { Bedingung } from '../../shared/src/sichten';
-import { DMS_DATUM_MONAT_AB } from '../../shared/src/monatsdatum';
+import { DMS_DATUM_JAHR_AB, DMS_DATUM_MONAT_AB } from '../../shared/src/monatsdatum';
 import { speicherDateien } from '../src/dateien/dateispeicher';
 import { Dienst } from '../src/dienst/dienst';
 import { speicherEinstellungen } from '../src/einstellungen/einstellungen';
@@ -47,7 +47,18 @@ describe('Feldangabe genauigkeit (#1722)', () => {
     assert.equal(bereinigeFeld({ key: 'hu', label: 'HU', typ: 'datum', genauigkeit: 'tag' }).genauigkeit, undefined);
     assert.equal(bereinigeFeld({ key: 'hu', label: 'HU', typ: 'datum' }).genauigkeit, undefined);
     assert.equal(bereinigeFeld({ key: 'hu', label: 'HU', typ: 'text', genauigkeit: 'monat' }).genauigkeit, undefined);
-    assert.equal(bereinigeFeld({ key: 'hu', label: 'HU', typ: 'datum', genauigkeit: 'jahr' }).genauigkeit, undefined);
+    assert.equal(bereinigeFeld({ key: 'hu', label: 'HU', typ: 'datum', genauigkeit: 'woche' as never }).genauigkeit, undefined);
+  });
+
+  it('Jahr und Monatserster (#1715): monatstag nur mit monat oder jahr, nur „erster“ gespeichert', () => {
+    assert.equal(bereinigeFeld({ key: 'e', label: 'Eichfrist', typ: 'datum', genauigkeit: 'jahr' }).genauigkeit, 'jahr');
+    const erster = bereinigeFeld({ key: 'a', label: 'Monat', typ: 'datum', genauigkeit: 'monat', monatstag: 'erster' });
+    assert.equal(erster.monatstag, 'erster');
+    assert.equal(
+      bereinigeFeld({ key: 'a', label: 'Monat', typ: 'datum', genauigkeit: 'monat', monatstag: 'letzter' }).monatstag,
+      undefined,
+    );
+    assert.equal(bereinigeFeld({ key: 'a', label: 'Tag', typ: 'datum', monatstag: 'erster' }).monatstag, undefined);
   });
 });
 
@@ -115,10 +126,23 @@ describe('Paketformat (#1722)', () => {
       undefined,
       'ältere Pakete wie bisher',
     );
-    for (const f of ['{ key: hu, label: HU, typ: text, genauigkeit: monat }', '{ key: hu, label: HU, typ: datum, genauigkeit: jahr }'])
+    for (const f of ['{ key: hu, label: HU, typ: text, genauigkeit: monat }', '{ key: hu, label: HU, typ: datum, genauigkeit: woche }'])
       assert.throws(
         () => lies(`    - ${f}\n`),
         (e) => /genauigkeit gibt es nur bei Datumsfeldern/.test(gruende(e)),
+        f,
+      );
+    // Jahr und Monatserster (#1715).
+    const e = lies('    - { key: e, label: Eichfrist, typ: datum, genauigkeit: jahr, monatstag: erster }\n').typen[0].felder[0];
+    assert.equal(e.genauigkeit, 'jahr');
+    assert.equal(e.monatstag, 'erster');
+    for (const f of [
+      '{ key: e, label: E, typ: datum, monatstag: erster }',
+      '{ key: e, label: E, typ: datum, genauigkeit: monat, monatstag: mitte }',
+    ])
+      assert.throws(
+        () => lies(`    - ${f}\n`),
+        (x) => /monatstag gibt es nur bei Datumsfeldern/.test(gruende(x)),
         f,
       );
   });
@@ -132,6 +156,14 @@ describe('Paketformat (#1722)', () => {
     assert.deepEqual(formatNeu(paket, { felder: [{ key: 'hu', label: 'Nächste HU', typ: 'text' }] }), []);
     const ohne = { felder: [{ key: 'hu', label: 'Nächste HU', typ: 'datum' }] } as never;
     assert.deepEqual(formatNeu(ohne, { felder: [{ key: 'hu', label: 'Nächste HU', typ: 'datum' }] }), []);
+  });
+
+  it('Jahr und Monatserster (#1715): Update setzt sie an einem Feld ohne Genauigkeit, Mindestversion', () => {
+    const paket = { felder: [{ key: 'e', label: 'Eichfrist', typ: 'datum', genauigkeit: 'jahr', monatstag: 'erster' }] } as never;
+    assert.deepEqual(formatNeu(paket, { felder: [{ key: 'e', label: 'Eichfrist', typ: 'datum' }] }), [
+      { key: 'e', label: 'Eichfrist', vorgaben: { genauigkeit: 'jahr', monatstag: 'erster' } },
+    ]);
+    assert.equal(mindestversion(['datumJahr']).version, DMS_DATUM_JAHR_AB);
   });
 
   it('Paket erstellen nimmt die Genauigkeit mit und hebt die Mindestversion', async () => {

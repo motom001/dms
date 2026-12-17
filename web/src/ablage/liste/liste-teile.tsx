@@ -11,6 +11,7 @@ import { titelOder } from '../../seiten';
 import { t, tn } from '../../sprache';
 import { AehnlicheTreffer } from '../Aehnlich';
 import { EmailMehrere } from '../EmailMehrere';
+import { PostMehrere } from '../PostMehrere';
 import { ExportDialog } from '../Export';
 import { FelderAendern } from '../FelderAendern';
 import { kopfsuche } from '../kopfsuche';
@@ -23,7 +24,7 @@ import type { ListeKern } from './liste-kern';
 import { Tabelle } from './Tabelle';
 import { Fundstelle, GeaendertPunkt, Unter, Zeilenhaken } from './teile';
 
-/** Exportieren (#153) und „Per E-Mail“ (#151) für die Auswahl. */
+/** Exportieren (#153), „Per E-Mail“ (#151) und „Zuordnen …“ (#1650) für die Auswahl. */
 export function Dialoge({ l }: { l: ListeKern }) {
   const { p, wahl, s } = l;
   return (
@@ -61,6 +62,24 @@ export function Dialoge({ l }: { l: ListeKern }) {
           fertig={(meldung) => {
             l.setEmailOffen(false);
             if (meldung) l.setErgebnis({ text: meldung, liste: [] });
+          }}
+        />
+      )}
+      {l.postOffen && wahl && wahl.gewaehlt.size > 0 && (
+        <PostMehrere
+          ids={[...wahl.gewaehlt]}
+          fertig={(r) => {
+            l.setPostOffen(false);
+            if (!r) return;
+            wahl.leeren();
+            l.setErgebnis({
+              text: t('ablage.postmehrere.ergebnis', {
+                anzahl: r.zugeordnet,
+                zahl: zahl(r.zugeordnet),
+                wert: r.liste.length ? t('ablage.postmehrere.ergebnis-nicht', { zahl: zahl(r.liste.length) }) : '',
+              }),
+              liste: r.liste,
+            });
           }}
         />
       )}
@@ -149,6 +168,19 @@ export function Aktionsleiste({ l, wahl }: { l: ListeKern; wahl: Auswahl }) {
         </Knopf>
       )}
       <span className="luecke" aria-hidden="true" />
+      {l.neuePost && (
+        <Knopf
+          groesse="klein"
+          symbol="bezug"
+          onClick={() => {
+            l.setExportOffen(false);
+            l.setEmailOffen(false);
+            l.setFelderOffen(false);
+            l.setPostOffen(true);
+          }}>
+          {t('ablage.postmehrere.knopf')}
+        </Knopf>
+      )}
       {p.export && (
         <Knopf groesse="klein" symbol="herunterladen" onClick={() => l.setExportOffen('auswahl')}>
           {t('ablage.ablage.exportieren')}
@@ -161,6 +193,7 @@ export function Aktionsleiste({ l, wahl }: { l: ListeKern; wahl: Auswahl }) {
           onClick={() => {
             l.setExportOffen(false);
             l.setFelderOffen(false);
+            l.setPostOffen(false);
             l.setEmailOffen(true);
           }}>
           {t('ablage.ablage.per-e-mail')}
@@ -172,6 +205,7 @@ export function Aktionsleiste({ l, wahl }: { l: ListeKern; wahl: Auswahl }) {
           onClick={() => {
             l.setExportOffen(false);
             l.setEmailOffen(false);
+            l.setPostOffen(false);
             l.setFelderOffen(true);
           }}>
           {t('ablage.felderaendern.knopf')}

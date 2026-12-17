@@ -256,6 +256,9 @@ export const paketeApi = {
     anfrage<AktionsSchritt>('POST', `/api/paketaktionen/laeufe/${encodeURIComponent(lauf)}`, { antworten }),
   paketAktionAbbrechen: (lauf: string) => anfrage<null>('DELETE', `/api/paketaktionen/laeufe/${encodeURIComponent(lauf)}`),
   paketAktionDatei: (lauf: string, name: string) => speichereDatei(`/api/paketaktionen/laeufe/${encodeURIComponent(lauf)}/datei`, {}, name),
+  /** Belege als ZIP (#2005, Kern-Dialog `dms:belege-zip`); `ausgelassen`: Belege ohne Recht zum Exportieren. */
+  paketAktionBelegeZip: (lauf: string, name: string) =>
+    speichereDatei(`/api/paketaktionen/laeufe/${encodeURIComponent(lauf)}/belege-zip`, {}, name),
   mappenaktionenEinstellung: () => anfrage<AktionenEinstellung>('GET', '/api/werkbank/pakete/mappenaktionen'),
   eingebauteAktionenSetzen: (eingebautAus: EingebauteAktion[]) =>
     anfrage<AktionenEinstellung>('PUT', '/api/werkbank/pakete/mappenaktionen', { eingebautAus }),

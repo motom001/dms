@@ -128,6 +128,8 @@
   "paketaktionen.historie": "„{name}“ (Paket {paket})",
   "paketaktionen.vorlage-abgelegt": "„{name}“ als Dokument hinzugefügt.",
   "paketaktionen.vorlage-heruntergeladen": "„{name}“ heruntergeladen.",
+  "paketaktionen.belege-heruntergeladen_one": "{anzahl} Beleg als „{name}“ heruntergeladen.",
+  "paketaktionen.belege-heruntergeladen_other": "{anzahl} Belege als „{name}“ heruntergeladen.",
   "paketaktionen.nicht-fuer-pakete": "Paket-Aktionen starten nur Menschen – kein Paket und kein Systemkonto.",
   "pakete.beispiele-verweis-das-paket": "beispiele[{wert}]: Verweis „{z}“ – das Paket „{p}“ steht nicht unter abhaengigkeiten.",
   "pakete.beispiele-die-verweise-zwischen": "beispiele: Die Verweise zwischen den Beispielen bilden einen Kreis (A zeigt auf B, B auf A). Ein Verweis muss weg.",

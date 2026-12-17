@@ -54,6 +54,9 @@ export function useListe(p: ListeProps) {
   // Felder für mehrere Mappen ändern (#1414): nur mit dem Recht an der Rolle bzw. „Gesamte Verwaltung“.
   const [felderOffen, setFelderOffen] = useState(false);
   const felderAendern = useDarfMehrereAendern();
+  // Mehrere Post auf einmal zuordnen (#1650): nur in „Neue Post“.
+  const [postOffen, setPostOffen] = useState(false);
+  const neuePost = !!d.zaehler.neuePost && p.sicht === d.zaehler.neuePost;
   async function alleWaehlen() {
     try {
       const r = await mappenApi.auswahl(p.sicht, suche, volltext, inNotizen, p.link);
@@ -68,7 +71,7 @@ export function useListe(p: ListeProps) {
     ...{ p, d, favoritenBenachrichtigung, anhang, suche, ...sort, volltext, inNotizen, s, mess, einTyp, spalten, tabelle, ende },
     ...{ zahl, neue },
     ...{ ...gesehen, w, wahl: p.auswahl ? w : undefined, ergebnis, setErgebnis, exportOffen, setExportOffen, emailOffen },
-    ...{ setEmailOffen, alleWaehlen, ...loesch, korb, felderOffen, setFelderOffen, felderAendern },
+    ...{ setEmailOffen, alleWaehlen, ...loesch, korb, felderOffen, setFelderOffen, felderAendern, postOffen, setPostOffen, neuePost },
   };
 }
 
