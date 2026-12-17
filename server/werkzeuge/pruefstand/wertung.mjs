@@ -4,10 +4,17 @@
  * Ein Ergebnis je Dokument (aus messen.mjs) trägt die richtige Antwort (`erwartet`) und was Ablago vorschlug. Gezählt
  * wird nur, was messbar ist: Absender nur mit einer Mappe für den Absender, Zielmappe nur, wenn die Mappe vor dem
  * Dokument schon da war, Mappentyp nur, wenn der Typ installiert ist.
+ *
+ * Dokumente ohne passenden Typ (#1694, `erwartung.mappe: keine` – Werbung, Newsletter …) zählen eigens: „richtig nichts
+ * vorgeschlagen“, wenn kein Typ über der Schwelle liegt, und „sicher“ für irgendeinen Typ als „sicher, aber falsch“.
  */
 
 export const WEGE = ['kern', 'abgleich', 'aehnlichkeit', 'ki'];
-const KENNZAHLEN = ['typ1', 'typ3', 'vorschlag', 'sicherFalsch', 'fuellVorn', 'absender', 'ziel1', 'ziel3', 'felder'];
+const KENNZAHLEN = ['typ1', 'typ3', 'vorschlag', 'nichts', 'sicherFalsch', 'fuellVorn', 'absender', 'ziel1', 'ziel3', 'felder'];
+/** So heißt im Satz die Mappe eines Dokuments ohne passenden Typ (#1694, FORMAT.md des Satzes). */
+export const KEINE_MAPPE = 'keine';
+/** Ein Dokument ohne passenden Typ (#1694)? Gilt auch für Berichte von vor #1694 – dort steht es schon so im Ergebnis. */
+export const ohneTyp = (e) => e.erwartet?.mappe === KEINE_MAPPE;
 /** Ab hier zeigt „Wie sicher ist Ablago?“ „sicher“ (wie SICHER_AB in web/src/ablage/WieSicher.tsx, mindestens die Schwelle). */
 const SICHER_AB = 0.75;
 
@@ -47,14 +54,19 @@ export function bewerte(e) {
   const typen = e.typen ?? [];
   const erw = e.erwartet;
   const typDa = !!erw.typId;
+  const keiner = ohneTyp(e);
   const ziele = e.ziele ?? [];
   const felder = Object.values(e.felder ?? {});
+  const sicher = !!typen[0] && typen[0].sicherheit >= Math.max(SICHER_AB, e.schwelle ?? 0);
   return {
     typ1: typDa ? typen[0]?.typ === erw.typ : null,
     typ3: typDa ? typen.slice(0, 3).some((t) => t.typ === erw.typ) : null,
     vorschlag: typDa ? e.vorschlag === erw.typ : null,
-    // #1672: „sicher“, aber der falsche Typ – und beim Ungleichgewicht der aufgefüllte Typ fälschlich vorn.
-    sicherFalsch: typDa ? !!typen[0] && typen[0].typ !== erw.typ && typen[0].sicherheit >= Math.max(SICHER_AB, e.schwelle ?? 0) : null,
+    // #1694: Ohne passenden Typ ist richtig, nichts vorzuschlagen (höchstens „unsicher“, also unter der Schwelle).
+    nichts: keiner ? !e.vorschlag : null,
+    // #1672: „sicher“, aber der falsche Typ – und beim Ungleichgewicht der aufgefüllte Typ fälschlich vorn. Ohne
+    // passenden Typ (#1694) ist jeder „sichere“ Typ falsch.
+    sicherFalsch: keiner ? sicher : typDa ? sicher && typen[0].typ !== erw.typ : null,
     fuellVorn: e.fuellTyp && erw.typ !== e.fuellTyp ? typen[0]?.typ === e.fuellTyp : null,
     absender: erw.absenderMappe ? (e.absender ?? [])[0] === erw.absenderMappe : null,
     ziel1: erw.mappeDa ? ziele[0] === erw.mappe : null,
@@ -109,7 +121,7 @@ export function auswerten(ergebnisse) {
     zaehle(gesamt, b);
     for (const [g, f] of Object.entries(GRUPPEN)) zaehle((nach[g][f(e)] ??= leer()), b);
     if (!e.text?.zeichen) ohneText++;
-    if (!e.erwartet.typId) typFehlt++;
+    if (!e.erwartet.typId && !ohneTyp(e)) typFehlt++;
     for (const w of WEGE) {
       const x = b.wege[w];
       if (!x) continue;
