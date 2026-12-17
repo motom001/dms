@@ -254,6 +254,7 @@ const paketlaeufer: Paketlaeufer | null = !leiter
         aufruf: (p, b, art) => abgleich.aufruf(p, b, art),
         verbundene: (p) => abgleich.verbundene(p),
         aufgeraeumt: (p, b, ok) => abgleich.aufgeraeumt(p, b, ok),
+        gemeldet: (p, b, s) => abgleich.gemeldet(p, b, s),
       },
     });
 const fernlaeufer = paketlaeufer ? null : new Fernlaeufer(verbund, dienst);

@@ -17,6 +17,7 @@ import { speicherEinstellungen } from '../src/einstellungen/einstellungen';
 import { Konten } from '../src/konten';
 import { speicherKontoRepo } from '../src/konten/konto-repo';
 import { Paketlaeufer } from '../src/laeufer/verwaltung';
+import { liesBenutzerStand } from '../src/laeufer/verwaltung-hilfen';
 import { BenutzerAbgleich, PaketBenutzer, festeId } from '../src/pakete/verwaltung/index';
 import { speicherRepo } from '../src/repo/speicher';
 import { speicherKurzzustand } from '../src/zwischenspeicher/kurzzustand';
@@ -220,6 +221,7 @@ describe('Abgleich je Benutzer (#2166)', () => {
         aufruf: (p, b, art) => x.abgleich.aufruf(p, b, art),
         verbundene: (p) => x.abgleich.verbundene(p),
         aufgeraeumt: (p, b, ok) => x.abgleich.aufgeraeumt(p, b, ok),
+        gemeldet: (p, b, s) => x.abgleich.gemeldet(p, b, s),
       },
     });
     // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Innenleben des Läufers für den Test
@@ -255,5 +257,30 @@ describe('Abgleich je Benutzer (#2166)', () => {
     await warten;
     assert.deepEqual(reihenfolge, ['erster fertig', 'zweiter']);
     assert.equal(await innen.alleinFuer('kalender', x.jonas.id, false, async () => 'ok'), 'ok', 'andere Benutzer laufen nebenher');
+  });
+  it('Stand: Das Paket meldet ihn; „ruhen“ hält Abgleiche an, sagt es einmal, Speichern hebt es auf', async () => {
+    const x = await aufbau();
+    const hinweise = async () =>
+      (await x.d.kern.repo.offeneAufgaben({ mappeIds: [x.lena.id] })).filter((a) => a.empfaengerId === x.lena.id);
+    assert.deepEqual(liesBenutzerStand('{"stand":{"ok":true,"text":"14 Einträge"}}'), { ok: true, text: '14 Einträge' });
+    assert.deepEqual(liesBenutzerStand('{"stand":{"ok":false,"text":"Anmeldung abgelehnt","ruhen":true}}'), {
+      ok: false,
+      text: 'Anmeldung abgelehnt',
+      ruht: true,
+    });
+    assert.equal(liesBenutzerStand('fertig'), null);
+    await x.abgleich.gemeldet('kalender', x.lena.id, { ok: true, text: '14 Einträge' });
+    assert.equal((await x.jb.mein(x.ich(x.lena), 'kalender')).stand?.text, '14 Einträge');
+    assert.ok(await x.abgleich.aufruf('kalender', x.lena.id));
+    await x.abgleich.gemeldet('kalender', x.lena.id, { ok: false, text: 'Anmeldung abgelehnt.', ruht: true });
+    await x.abgleich.gemeldet('kalender', x.lena.id, { ok: false, text: 'Anmeldung abgelehnt.', ruht: true });
+    assert.equal(await x.abgleich.aufruf('kalender', x.lena.id), null, 'ruht');
+    assert.ok((await x.abgleich.aufruf('kalender', x.lena.id, 'kalender.aufraeumen')) === null, 'nicht getrennt: nichts aufzuräumen');
+    const h = await hinweise();
+    assert.equal(h.length, 1, 'einmal');
+    assert.match(h[0].text, /Anmeldung abgelehnt/);
+    await x.jb.speichere(x.ich(x.lena), 'kalender', { werte: { adresse: 'https://kalender.example.org/lena/', titel: true } });
+    assert.ok(await x.abgleich.aufruf('kalender', x.lena.id), 'nach dem Speichern geht es weiter');
+    assert.equal((await x.jb.mein(x.ich(x.lena), 'kalender')).stand?.text, 'Anmeldung abgelehnt.', 'Stand bleibt sichtbar');
   });
 });

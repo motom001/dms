@@ -215,7 +215,9 @@ export class PaketBenutzer {
       });
     const geaendert = Object.keys(r.werte).filter((k) => JSON.stringify(r.werte[k]) !== JSON.stringify(alt[k]));
     const jetzt = new Date().toISOString();
-    await this.aendere(paket, (a) => ({ ...a, [ich.id]: { werte: r.werte, geaendert: jetzt, stand: a[ich.id]?.stand ?? null } }));
+    // Gespeichert heißt auch: Abgleiche ruhen nicht mehr (#2166).
+    const stand = (s?: BenutzerStand | null) => (s ? { zeit: s.zeit, ok: s.ok, text: s.text } : null);
+    await this.aendere(paket, (a) => ({ ...a, [ich.id]: { werte: r.werte, geaendert: jetzt, stand: stand(a[ich.id]?.stand) } }));
     // Abgleich vormerken (#2166): etwa der Kalender mit der neuen Adresse.
     await this.gespeichert?.(paket, ich.id);
     if (geaendert.length)
@@ -349,10 +351,22 @@ export class PaketBenutzer {
     return Object.keys(await this.alle(paket));
   }
 
-  /** Stand nach einem Aufruf für diesen Benutzer merken (Mein Konto, Werkbank). */
-  async merkeStand(paket: string, benutzer: string, s: Omit<BenutzerStand, 'zeit'>) {
-    const stand: BenutzerStand = { zeit: new Date().toISOString(), ok: s.ok, text: String(s.text).slice(0, 500) };
+  /** Stand nach einem Aufruf für diesen Benutzer merken (Mein Konto, Werkbank); liefert, ob Abgleiche vorher ruhten. */
+  async merkeStand(paket: string, benutzer: string, s: Omit<BenutzerStand, 'zeit'>): Promise<boolean> {
+    const vorher = await this.ruht(paket, benutzer);
+    const stand: BenutzerStand = {
+      zeit: new Date().toISOString(),
+      ok: s.ok,
+      text: String(s.text).slice(0, 500),
+      ...(s.ruht ? { ruht: true } : {}),
+    };
     await this.aendere(paket, (a) => (a[benutzer] ? { ...a, [benutzer]: { ...a[benutzer], stand } } : a));
+    return vorher;
+  }
+
+  /** Ruhen die Abgleiche für diesen Benutzer (#2166), bis er seine Einstellungen speichert? */
+  async ruht(paket: string, benutzer: string): Promise<boolean> {
+    return (await this.alle(paket))[benutzer]?.stand?.ruht === true;
   }
 
   /**

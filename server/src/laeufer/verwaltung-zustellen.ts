@@ -1,7 +1,7 @@
 /** Paket-Läufer, Seite des DMS (#1278 aus verwaltung.ts): Ereignisse zustellen (mit Wiederholung) und Übersicht für die Werkbank. */
 import { PaketlaeuferAufrufe } from './verwaltung-aufrufe';
 import { extern } from '../system/externmessung';
-import { log, type Ergebnis, liesWeiter, WEITER_MAX, WARTEN_MIN, type PaketStand } from './verwaltung-hilfen';
+import { log, type Ergebnis, liesBenutzerStand, liesWeiter, WEITER_MAX, WARTEN_MIN, type PaketStand } from './verwaltung-hilfen';
 import type { PaketEreignis } from '../repo';
 import { t } from '../sprache/sprache';
 import type { LaeuferZustand } from '../../../shared/src/pakete';
@@ -94,6 +94,7 @@ export abstract class PaketlaeuferZustellen extends PaketlaeuferAufrufe {
         await this.o.dienst.kern.repo.ereignisZugestellt(e.id);
         await nachher({ ok: true, text: r.text });
         await this.nachAufraeumen(paket, e, true);
+        await this.meldeStand(paket, fuer, liesBenutzerStand(r.text));
         continue;
       }
       if (r.ohneVersuch) return;
@@ -107,6 +108,7 @@ export abstract class PaketlaeuferZustellen extends PaketlaeuferAufrufe {
         log.error(`Paket ${paket}: Ereignis aufgegeben`, { paket, art: e.art, fehler: r.fehler });
         await nachher({ ok: false, text: '', fehler: r.fehler, aufgegeben: true });
         await this.nachAufraeumen(paket, e, false);
+        await this.meldeStand(paket, fuer, { ok: false, text: r.fehler ?? 'Fehler' });
         continue;
       }
       return; // spätere Ereignisse dieses Pakets warten auf die Wiederholung (Reihenfolge)
@@ -152,6 +154,14 @@ export abstract class PaketlaeuferZustellen extends PaketlaeuferAufrufe {
     await this.o.jeBenutzer
       ?.aufgeraeumt(paket, e.daten.benutzer, ok)
       .catch((f) => log.warn('Paket-Läufer: Zugangsdaten nach dem Aufräumen nicht gelöscht', { paket, fehler: (f as Error).message }));
+  }
+
+  /** Stand nach einem Abgleich für diesen Benutzer (#2166): steht in Mein Konto; `ruht` hält weitere Abgleiche an. */
+  private async meldeStand(paket: string, fuer: JeBenutzer | null, stand: { ok: boolean; text: string; ruht?: boolean } | null) {
+    if (!fuer || !stand) return;
+    await this.o.jeBenutzer
+      ?.gemeldet(paket, fuer.benutzer.id, stand)
+      .catch((f) => log.warn('Paket-Läufer: Stand für den Benutzer nicht gemerkt', { paket, fehler: (f as Error).message }));
   }
 
   /**

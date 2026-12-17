@@ -101,7 +101,7 @@ export class BenutzerAbgleich {
   ): Promise<{ einstellungen: Record<string, unknown>; benutzer: AufrufBenutzer } | null> {
     const b = (await this.konten.listeBenutzer()).find((x) => x.id === benutzer);
     if (art === AUFRAEUMEN) return this.jb.aufrufZumAufraeumen(paket, { id: benutzer, sprache: b?.sprache ?? null });
-    if (!b?.aktiv) return null;
+    if (!b?.aktiv || (await this.jb.ruht(paket, benutzer))) return null;
     const rollen = (await this.d.systemtypen.weitereRollen()).get(benutzer) ?? [];
     return this.jb.aufrufFuer(paket, { id: b.id, email: b.email ?? '', sprache: b.sprache ?? null, rollen });
   }
@@ -223,6 +223,24 @@ export class BenutzerAbgleich {
       schluessel: `aufraeumen:${paket}`,
       von: null,
       text: () => t('pakete.jebenutzer.aufraeumen-gescheitert', { paket: name }),
+    });
+  }
+
+  /**
+   * Stand nach einem Abgleich (#2166). Ruhen die Abgleiche ab jetzt (etwa Anmeldung abgelehnt), erfährt die Person es
+   * einmal; weiter geht es, wenn sie ihre Einstellungen speichert.
+   */
+  async gemeldet(paket: string, benutzer: string, s: { ok: boolean; text: string; ruht?: boolean }): Promise<void> {
+    const ruhteSchon = await this.jb.merkeStand(paket, benutzer, s);
+    if (!s.ruht || ruhteSchon) return;
+    const name = (await this.d.kern.repoOhneTransaktion.listePakete()).find((x) => x.id === paket)?.name ?? paket;
+    await this.d.vertretung.benachrichtigeGebuendelt({
+      empfaengerId: benutzer,
+      mappeId: benutzer,
+      art: 'aenderung',
+      schluessel: `ruht:${paket}`,
+      von: null,
+      text: () => t('pakete.jebenutzer.ruht', { paket: name, text: s.text }),
     });
   }
 

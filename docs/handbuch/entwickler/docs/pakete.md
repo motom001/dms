@@ -486,7 +486,8 @@ code:
   - `GET /aufgaben?empfaenger=ich&offen=1`: die eigenen offenen Aufgaben.
 
   Beide liefern Art, Datum und Ids. Titel und Mappennamen (`text`, `mappeTitel`) kommen nur mit, wenn die Person das Ja/Nein-Feld angehakt hat, das `titelFeld` nennt (`"titelFeld": "titel"`); ohne `titelFeld` nie. Wer gemeint ist, steht im Aufruf auf dem Server, nicht in der Anfrage: Ein Paket kann nicht im Namen eines anderen fragen. Die Sperre für KI-Dienste gilt hier nicht, denn was jemand in Ablago sieht, darf er sich in den eigenen Kalender holen. Für deaktivierte Personen antwortet Ablago mit 403. Den eigenen Speicher darf das Paket in diesen Aufrufen nur lesen.
-- Trennt jemand die Verbindung oder wird die Person gelöscht, sind ihre Werte weg; beim Entfernen des Pakets die Werte aller.
+- **Stand nach einem Auftrag** (`kalender.abgleich`, #2166): Antwortet das Paket mit `{"stand": {"ok": true, "text": "14 Einträge"}}`, steht der Text als Stand in Mein Konto. Mit `"ruhen": true` (etwa nach „Anmeldung abgelehnt“ oder „Speicher voll“) stellt Ablago dieser Person keine Abgleiche mehr zu, bis sie ihre Einstellungen speichert, und sagt es ihr einmal. Gibt Ablago einen Auftrag nach den Wiederholungen auf, steht der Fehler als Stand da.
+- Trennt jemand die Verbindung, wird die Person deaktiviert oder gelöscht oder darf sie das Paket nicht mehr nutzen, sind ihre Werte weg; beim Entfernen des Pakets die Werte aller. Abonniert das Paket `kalender.aufraeumen`, legt Ablago sie bis nach dem Aufräumen beiseite ([Aufträge](pakete-code.md)).
 
 ## Einstellungen und Anzeigen beschreiben { #einstellungen-und-anzeigen }
 
