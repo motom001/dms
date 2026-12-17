@@ -158,7 +158,7 @@ export async function setzeBrowserMeldung(benutzer: string, an: boolean): Promis
 export const sollMelden = (vorher: number | null, jetzt: number, sichtbar: boolean) => !sichtbar && vorher !== null && jetzt > vorher;
 
 /** Kennzeichen der Meldung: eine neue ersetzt die vorige, statt sich zu stapeln. */
-export const MELDUNG_TAG = 'ablago-neues';
+const MELDUNG_TAG = 'ablago-neues';
 
 /** Benachrichtigt bei steigender Zahl im Hintergrund-Tab; `titel` ist der Name von Ablago (Schriftzug des Designs). */
 export function useBrowserMeldung(an: boolean, zahl: number, titel: string) {
