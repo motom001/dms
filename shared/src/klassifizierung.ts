@@ -51,6 +51,23 @@ export function liesSchwelle(v: unknown): number {
 }
 
 /**
+ * Wann die Vorberechnung den KI-Dienst fragt (#1933, Variante B): `unsicher` (Vorgabe) – erst, wenn der lokale Vorschlag
+ * unter der KI-Schwelle liegt; `immer` – bei jedem Brief (etwa mit einem kostenlosen lokalen Modell).
+ */
+export type KiWann = 'unsicher' | 'immer';
+export const KI_WANN_EINSTELLUNG = 'erkennung_ki_wann';
+export const KI_SCHWELLE_EINSTELLUNG = 'erkennung_ki_schwelle';
+/** Unter dieser Sicherheit des lokalen Vorschlags fragt Ablago den KI-Dienst (Vorgabe: unter „sicher“, wie SICHER_AB). */
+export const KI_SCHWELLE_STANDARD = 0.75;
+/** Gespeichertes „KI fragen“ lesen; alles andere als `immer` = Vorgabe. */
+export const liesKiWann = (v: unknown): KiWann => (v === 'immer' ? 'immer' : 'unsicher');
+/** Gespeicherte KI-Schwelle lesen (Expertenmodus); ungültig oder fehlend = Vorgabe. Grenzen wie bei der Schwelle. */
+export function liesKiSchwelle(v: unknown): number {
+  const n = typeof v === 'number' ? v : typeof v === 'string' && v.trim() ? Number(v) : NaN;
+  return Number.isFinite(n) && n >= SCHWELLE_MIN && n <= SCHWELLE_MAX ? Math.round(n * 100) / 100 : KI_SCHWELLE_STANDARD;
+}
+
+/**
  * Was für oder gegen einen Typ spricht (#1645, „Wie sicher ist Ablago?“) – zusätzlich zu den Belegen. Nur Kennungen und
  * Zahlen, keine Inhalte aus dem Dokument; die Oberfläche macht Sätze daraus.
  * - `ueberschrift-fehlt`: Der Name des Typs steht nicht als Überschrift im Dokument.
