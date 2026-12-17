@@ -29,7 +29,7 @@ Das Fenster **Über Ablago** zeigt, was Ablago ist, welche **Version** gerade l�
 
 ## Mein Konto { #profil }
 
-Mein Konto ist aufgebaut wie die Ablage und die Werkbank: Du arbeitest von links nach rechts. Links wählst du einen Bereich – Konto, Sicherheit, Darstellung, Benachrichtigungen, Abwesenheit, Schnittstellen, Meine Daten und Fehler melden. In der Mitte stehen seine Punkte, zum Beispiel unter *Sicherheit* Passwort, Passkeys und Zwei-Faktor-Anmeldung. Rechts stellst du ein. Abwesenheit, Meine Daten und Fehler melden haben nur eine Seite, sie steht gleich rechts. Am Smartphone kommt das nacheinander: erst der Bereich, dann der Punkt. Oben geht es jeweils einen Schritt zurück.
+Mein Konto ist aufgebaut wie die Ablage und die Werkbank: Du arbeitest von links nach rechts. Links wählst du einen Bereich – Konto, Sicherheit, Darstellung, Benachrichtigungen, Abwesenheit, Meine Geräte, Schnittstellen, Meine Daten und Fehler melden. In der Mitte stehen seine Punkte, zum Beispiel unter *Sicherheit* Passwort, Passkeys und Zwei-Faktor-Anmeldung. Rechts stellst du ein. Abwesenheit, Meine Geräte, Meine Daten und Fehler melden haben nur eine Seite, sie steht gleich rechts. Am Smartphone kommt das nacheinander: erst der Bereich, dann der Punkt. Oben geht es jeweils einen Schritt zurück.
 
 ![Mein Konto](bilder/profil.png){ loading=lazy }
 
@@ -123,6 +123,7 @@ Mit der Zwei-Faktor-Anmeldung fragt Ablago nach dem Passwort zusätzlich einen s
 - <span id="startseite"></span>**Startseite und Tipps** – **Mit der Startseite beginnen** schaltet die [Startseite](startseite.md) ein oder aus; ohne sie geht es nach der Anmeldung direkt zu *Zu erledigen*. Welche Kacheln dort stehen, stellst du auf der Startseite selbst ein ([Startseite anpassen](startseite.md#anpassen)). **Tipp des Tages** schaltet den Punkt am [Assistenten](assistent.md#tipps) für den [Tipp des Tages](entdecken.md#tipps) ein oder aus.
 - <span id="geaenderte"></span>**Neues hervorheben → Geänderte Mappen** – **Geänderte Favoriten und eigene Mappen in Listen hervorheben** (Standard: an) setzt einen Punkt vor den Titel, bis du die Mappe öffnest. Was dahintersteckt, steht unter [Favoriten als Abo](ablage.md#favoriten-als-abo).
 - <span id="im-tab"></span>**Neues hervorheben → Neues im Tab** – **Offene Aufgaben und neue Post im Tab zeigen** (Standard: an): Liegt Ablago in einem Tab im Hintergrund, steht die Zahl vorn im Titel des Tabs und das Symbol trägt einen Punkt ([mehr](eingang.md#im-tab)). Aus: keine Zahl, kein Punkt, und Ablago fragt dafür auch nicht im Hintergrund nach. Gilt für dein Konto auf allen Geräten.
+  - <span id="browser-meldung"></span>**Auch als Benachrichtigung des Browsers, auf diesem Gerät** (Standard: aus): Kommt im Hintergrund etwas dazu, meldet der Browser „Es gibt etwas Neues in Ablago“ – ohne Zahl, Titel oder Absender, denn die Meldung erscheint auch auf dem Sperrbildschirm und auf gekoppelten Geräten. Beim Einschalten fragt der Browser um Erlaubnis; hast du sie früher abgelehnt, erlaubst du es in den Einstellungen der Seite (Schloss neben der Adresse). Es meldet nur, solange ein Tab mit Ablago offen ist, ohne fremden Push-Dienst, nicht im Verwaltungsmodus und nicht in Vertretung.
 - **Spalten** – die Breite der Spalten und eingeklappte Bereiche merkt sich jedes Gerät. Ist etwas nicht mehr zu finden, stellt **Standard-Darstellung wiederherstellen** die ursprüngliche Aufteilung her.
 - **Entwicklermodus** – zeigt unten rechts, wie lange ein Seitenaufruf gedauert hat.
 
@@ -165,6 +166,24 @@ Alle Aufgaben, die gerade bei dir liegen, gibst du unter **Zu erledigen → Mehr
     Weitergeben geht nur an Personen, die die jeweilige Mappe lesen dürfen; was nicht geht, steht danach mit Grund da und bleibt ausgewählt. Jede Weitergabe steht in der Historie der Mappe.
 
     ![Mehrere Aufgaben weitergeben](bilder/profil-abwesenheit-aufgaben.png){ loading=lazy }
+
+### Meine Geräte { #meine-geraete }
+
+Hier stehen die Programme und Geräte, die du mit deinem Ablago verbunden hast. Ablago gibt jedem genau so viel, wie es braucht: Thunderbird zum Beispiel darf nur E-Mails in deine *Neue Post* legen und sonst nichts lesen. Einen Schlüssel siehst und tippst du dabei nie.
+
+**Neues Gerät verbinden** fragt: *Was möchtest du verbinden?*
+
+- **Mailprogramm** – heute Thunderbird. Du installierst die Erweiterung „An Ablago“, trägst in Thunderbird die Adresse deines Ablago ein, und Thunderbird zeigt dir einen Code wie `K7PX-3MNA`. Den gibst du in Ablago ein. Ablago fragt dann **„Thunderbird möchte Post einliefern. Erlauben?“** und sagt dazu, ob die Anfrage aus deinem Heimnetz kam. Nach **Erlauben** steht in Thunderbird der Knopf **An Ablago**: Die E-Mail kommt samt Anhängen in *Neue Post*, wie eine [hineingezogene Mail](post.md#neue-post-anlegen-von-uberall). Ein Code gilt 10 Minuten.
+- **Etwas anderes / für Fachleute** führt zu den [API-Schlüsseln](#schnittstellen), wo du die Stufe selbst wählst.
+
+Outlook, Home Assistant, Homey, das Laufwerk und das Handy kommen später dazu; bis dahin stehen sie unter [Schnittstellen](#schnittstellen).
+
+In der Liste steht je Gerät, wann es **zuletzt benutzt** wurde, in Worten („vor 3 Minuten“), und ob es **aus deinem Heimnetz** oder **von außen** kam. **Trennen** wirkt sofort: Das Gerät kann danach nichts mehr schicken. Willst du es wieder nutzen, verbindest du es neu.
+
+??? info "„Warst du das?“ und lange nicht benutzt"
+    Hat sich ein Gerät bisher aus deinem Heimnetz gemeldet und kommt jetzt von außen, steht es oben gelb mit **Warst du das?**. Warst du es nicht, trenne es. Ein Gerät, das seit über 90 Tagen niemand benutzt hat, trägt den Vorschlag, es zu trennen. Ablago merkt sich je Gerät nur, ob es aus dem Heimnetz oder von außen kam, keine Adresse. Für jedes neue Gerät bekommst du eine Mail.
+
+    Wo du **im Browser** angemeldet bist, steht weiter unter *Sicherheit → Angemeldete Geräte*.
 
 ### Schnittstellen { #schnittstellen }
 

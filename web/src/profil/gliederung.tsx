@@ -20,6 +20,7 @@ import {
   ZusammenfassungBlatt,
 } from './DarstellungTeil';
 import { MeineAbwesenheit } from './Abwesenheit';
+import { MeineGeraeteSeite } from './MeineGeraete';
 import { MeinExport } from './MeinExport';
 import { FehlerMelden } from './FehlerMelden';
 import type { ProfilZustand } from './useProfil';
@@ -119,6 +120,9 @@ export function useGliederung(laufwerk: boolean): Gruppe[] {
       punkte: [p('zusammenfassung', () => <ZusammenfassungBlatt />), p('favoriten', () => <FavoritenBlatt />)],
     },
     { k: 'abwesenheit', name: t('profil.profil.abwesenheit'), anker: 'konto.abwesenheit', punkte: [], seite: () => <MeineAbwesenheit /> },
+    // Meine Geräte (#1922): verbundene Programme und „Neues Gerät verbinden“; frei gewählte Schlüssel bleiben unter
+    // Schnittstellen (für Fachleute).
+    { k: 'meine-geraete', name: t('profil.geraete.titel'), anker: 'konto.meine-geraete', punkte: [], seite: () => <MeineGeraeteSeite /> },
     {
       k: 'schnittstellen',
       name: t('profil.gliederung.schnittstellen'),

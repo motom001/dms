@@ -717,7 +717,7 @@ async function einrichtenImBrowser(browser, bild) {
   await s.getByLabel(w('Name'), { exact: true }).fill('');
   await s.getByRole('radio', { name: w(/^Für zu Hause/) }).check();
   await s.getByRole('button', { name: w('Weiter') }).click();
-  // Was darf Ablago? (#1566): die empfohlenen Antworten, so wie sie vorgewählt sind.
+  // Was darf Ablago? (#1566, #1997): „Empfohlen“ vorgewählt, die beiden Fragen erst unter „Anpassen“.
   await s.getByRole('heading', { name: w('Was darf Ablago?') }).waitFor();
   await bild(s, 'einrichtung-darf', { fullPage: true });
   await s.getByRole('button', { name: w('Weiter') }).click();
