@@ -142,6 +142,7 @@ const OHNE_TUER = {
     xlsx
     xml
     zip
+    zip-huelle
   `),
   geheimnisse: namen(`
     geheimnis-sperre
@@ -232,6 +233,7 @@ const OHNE_TUER = {
     sicherung-entfernt
     sicherung-extern
     sicherung-hilfen
+    sicherung-huelle
     sicherungsformat
     wiederherstellung
     wiederherstellung-ausfuehren

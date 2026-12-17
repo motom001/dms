@@ -209,7 +209,7 @@
   "wiederherstellen.wirklich-wiederherstellen": "Really restore?",
   "wiederherstellen.der-jetzige-stand-von": "The current state of Ablago will be replaced by the backup. It is backed up itself first.",
   "wiederherstellen.wiederherstellen": "Restore",
-  "wiederherstellen.gesucht-im-sicherungsordner-lege": "Looked in the backup folder {span}. Put both files there ({span2} and {span3}).",
+  "wiederherstellen.gesucht-im-sicherungsordner-lege": "Looked in the backup folder {span}. Put the downloaded ZIP there – or the backup file ({span2}), with the {span3} next to it if you have it.",
   "wiederherstellen.sicherungsordner-neu-pruefen": "Check backup folder again",
   "wiederherstellen.sicherung-waehlen": "Choose a backup",
   "wiederherstellen.lade": "Loading …",
@@ -773,5 +773,13 @@
   "muster.rueckfrage.grund": "With a reason for the deletion log",
   "muster.rueckfrage.hinweis": "Just a notice",
   "muster.rueckfrage.hinweis.titel": "Saved",
-  "muster.rueckfrage.hinweis.text": "The settings apply right away."
+  "muster.rueckfrage.hinweis.text": "The settings apply right away.",
+  "wiederherstellen.aus-zip": "from the ZIP",
+  "wiederherstellen.angaben.datum": "Date",
+  "wiederherstellen.angaben.wozu": "What for?",
+  "wiederherstellen.angaben.version": "Ablago version",
+  "wiederherstellen.angaben.fingerabdruck": "Fingerprint",
+  "wiederherstellen.angaben.platz": "Space to restore",
+  "wiederherstellen.angaben.platz.wert": "about {benoetigt} · {frei} free",
+  "wiederherstellen.angaben.platz.unbekannt": "about {benoetigt}"
 }

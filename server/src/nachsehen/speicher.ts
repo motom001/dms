@@ -22,6 +22,8 @@ export interface Nachsehspeicher {
   setze(id: string, teil: Partial<Pick<NachsehenEintrag, 'bewertung' | 'rueckgaengig'>>): Promise<void>;
   /** Endgültig gelöscht (#1784): alle Einträge zu dieser Mappe oder Post entfernen; gibt die Anzahl zurück. */
   loescheZu(id: string): Promise<number>;
+  /** Alle Mappen und Post, auf die Einträge zeigen (#1854: verwaiste aufräumen). */
+  bezogene(): Promise<string[]>;
 }
 
 export function speicherNachsehen(): Nachsehspeicher {
@@ -57,6 +59,9 @@ export function speicherNachsehen(): Nachsehspeicher {
       let n = 0;
       for (const e of [...alle.values()]) if (e.mappe === id || e.post === id) n += alle.delete(e.id) ? 1 : 0;
       return n;
+    },
+    async bezogene() {
+      return [...new Set([...alle.values()].flatMap((e) => (e.post ? [e.mappe, e.post] : [e.mappe])))];
     },
   };
 }

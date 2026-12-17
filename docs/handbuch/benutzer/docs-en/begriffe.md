@@ -677,6 +677,10 @@ One-off upkeep work, e.g. assigning numbers retrospectively.
 The built-in manual under /hilfe/ including screenshots. Ablago ships it without images to stay small; an admin adds the version with images in the Workbench under “Email and address” → Help (download or upload the file). After that every workstation shows the images without going to the internet.  
 See also: [Workbench](#werkbank).
 
+<a id="liesmich"></a>**README** (*LIESMICH*) · ✓ everyday word · administration  
+The text file in the ZIP that Ablago delivers when a backup is downloaded (README.txt; LIESMICH.txt in German). For people, it gives the date, occasion, version, scope, the fingerprint of the key, the space needed to restore and the checksum – and what to do next. Without personal details, because the ZIP is not encrypted.  
+See also: [Backup](#sicherung), [Fingerprint](#fingerabdruck), [Emergency sheet](#notfallblatt).
+
 <a id="gemeldete-fehler"></a>**Reported problems** (*Gemeldete Fehler*) · ✓ everyday word · administration  
 Problems that users have submitted via "Report a problem" (Workbench → Reported problems).
 

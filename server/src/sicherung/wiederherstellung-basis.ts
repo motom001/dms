@@ -1,5 +1,4 @@
 /** Wiederherstellung (#1278 aus wiederherstellung.ts): Grundklasse – Zugang, Abgleich mit der Sicherung, Lauf und Schritte, Ergebnis der Probe. */
-import { join } from 'node:path';
 import { statfs } from 'node:fs/promises';
 import {
   type WiederherstellungsQuellen,
@@ -16,6 +15,7 @@ import { WOZU_MAX } from './sicherung-hilfen';
 import { schluesselAusText, fingerabdruck, leiteAb } from '../geheimnisse/tresor';
 import { liesKopf, liesSicherung, ZWECK } from './sicherungsformat';
 import { PLATZ_RESERVE, GB } from '../grundlagen/grenzen';
+import { platzbedarf } from './sicherung-huelle';
 
 export abstract class WiederherstellungBasis {
   /** Was die Klasse Wiederherstellung setzt (Felder und Konstruktor, wiederherstellung.ts). */
@@ -52,12 +52,20 @@ export abstract class WiederherstellungBasis {
   /* ---------- Abgleich ---------- */
 
   async abgleich(name: string, schluesselText?: string): Promise<Abgleich> {
-    const eintrag = (await this.q.sicherung.liste()).find((x) => x.name === name);
+    const eintrag = (await this.q.sicherung.listeZumWiederherstellen()).find((x) => x.name === name);
     if (!eintrag) throw new Fachfehler(404, t('meldungen.wiederherstellung.diese-sicherung-gibt-es'));
+    // In einer ZIP, die sich nicht einspielen lässt (#1721): gleich sagen, warum – nicht erst beim Einspielen.
+    if (eintrag.huelle?.problem) throw new Fachfehler(422, eintrag.huelle.problem);
     const probleme: string[] = [];
     const hinweise: string[] = [];
     // Kopie außer Haus (#585): daneben nur die schlanke Metadaten-Datei – den Rest liest das DMS mit dem Schlüssel aus der Sicherung.
     // Nur die Sicherungsdatei (#1611, z. B. heruntergeladen): Fingerabdruck und Verfahren aus ihrem Kopf, der Rest ebenso.
+    if (eintrag.huelle)
+      hinweise.push(
+        t(eintrag.meta ? 'meldungen.wiederherstellung.aus-zip' : 'meldungen.wiederherstellung.aus-zip-ohne-angaben', {
+          zip: eintrag.huelle.zip,
+        }),
+      );
     const schlank = eintrag.meta ? undefined : (eintrag.schlank ?? (await this.schlankAusKopf(eintrag)));
     const aussen = schlank ? await this.metaAusSicherung({ ...eintrag, schlank }, schluesselText, !eintrag.schlank) : null;
     if (!eintrag.meta && !aussen) throw new Fachfehler(422, t('meldungen.wiederherstellung.zu-dieser-sicherung-fehlt'));
@@ -72,7 +80,7 @@ export abstract class WiederherstellungBasis {
       if (!aussen.gelesen) {
         if (!aussen.problem)
           hinweise.push(t('meldungen.wiederherstellung.gib-den-schluessel-vom', { fingerabdruck: m.verschluesselung.fingerabdruck }));
-        return { name, meta: m, vergleich: [], probleme, hinweise, schluesselNoetig: true };
+        return { name, meta: m, vergleich: [], probleme, hinweise, schluesselNoetig: true, platz: await this.platz(m) };
       }
     }
     const heute = await this.q.laufzeit();
@@ -176,13 +184,16 @@ export abstract class WiederherstellungBasis {
         t('meldungen.wiederherstellung.der-schluessel-dieser-installation', { fingerabdruck: m.verschluesselung.fingerabdruck }),
       );
     try {
-      const { kopf } = await liesKopf(join(this.q.sicherung.ordner, m.datei));
+      const { kopf } = await liesKopf(await this.q.sicherung.fundort(name));
       if (kopf.fingerabdruck !== m.verschluesselung.fingerabdruck)
         probleme.push(t('meldungen.wiederherstellung.sicherungsdatei-und-metadaten-passen'));
     } catch (e) {
       probleme.push((e as Error).message);
     }
-    return { name, meta: m, vergleich, probleme, hinweise, schluesselNoetig };
+    // Platz (#1721): Reicht er für die Dateien nicht, sagt Ablago das jetzt – nicht erst mitten im Einspielen.
+    const platz = await this.platz(m);
+    if (!platz.reicht) probleme.push(this.zuWenigPlatz(platz.frei ?? 0, m));
+    return { name, meta: m, vergleich, probleme, hinweise, schluesselNoetig, platz };
   }
 
   /**
@@ -240,7 +251,7 @@ export abstract class WiederherstellungBasis {
         }),
       };
     try {
-      const it = liesSicherung(join(this.q.sicherung.ordner, s.datei), leiteAb(k, ZWECK))[Symbol.asyncIterator]();
+      const it = liesSicherung(await this.q.sicherung.fundort(e.name), leiteAb(k, ZWECK))[Symbol.asyncIterator]();
       const erst = await it.next();
       await it.return?.(undefined);
       const kopf = (erst.done ? null : erst.value.art === 'M' ? erst.value.kopf : null) as {
@@ -297,7 +308,7 @@ export abstract class WiederherstellungBasis {
    */
   private async schlankAusKopf(e: Eintragsliste): Promise<SchlankeMetadaten> {
     const datei = `${e.name}.dms-sicherung`;
-    const { kopf } = await liesKopf(join(this.q.sicherung.ordner, datei)).catch((x: Error) => {
+    const { kopf } = await liesKopf(await this.q.sicherung.fundort(e.name)).catch((x: Error) => {
       throw new Fachfehler(422, x.message);
     });
     return {
@@ -357,21 +368,33 @@ export abstract class WiederherstellungBasis {
   }
 
   protected async pruefePlatz(m: Metadaten) {
+    const p = await this.platz(m);
+    if (!p.reicht) throw new Fachfehler(507, this.zuWenigPlatz(p.frei ?? 0, m));
+  }
+
+  /**
+   * Platz zum Einspielen (#1721): was die Sicherung braucht (Dateien und Datenbank entpackt, dazu Puffer – wie in der
+   * LIESMICH der ZIP) und was neben den Dateien frei ist. Prüfen lässt sich nur der Platz für die Dateien; die Datenbank
+   * liegt oft in einem eigenen Container. Nicht feststellbar: Es reicht.
+   */
+  protected async platz(m: Metadaten): Promise<NonNullable<Abgleich['platz']>> {
+    const benoetigt = platzbedarf(m.groessen).benoetigtBytes;
+    let frei: number;
     try {
       const f = await statfs(this.q.dateiWurzel);
-      const frei = f.bavail * f.bsize;
-      if (frei < m.groessen.dateienBytes * 1.05 + PLATZ_RESERVE) {
-        throw new Fachfehler(
-          507,
-          t('meldungen.wiederherstellung.zu-wenig-platz-fuer', {
-            replace: (frei / GB).toFixed(1).replace('.', ','),
-            replace2: (m.groessen.dateienBytes / GB).toFixed(1).replace('.', ','),
-          }),
-        );
-      }
-    } catch (e) {
-      if (e instanceof Fachfehler) throw e;
+      frei = f.bavail * f.bsize;
+    } catch {
+      // Nicht feststellbar (Ordner fehlt noch): nicht verhindern, das Einspielen legt ihn an.
+      return { benoetigt, frei: null, reicht: true };
     }
+    return { benoetigt, frei, reicht: frei >= m.groessen.dateienBytes * 1.05 + PLATZ_RESERVE };
+  }
+
+  private zuWenigPlatz(frei: number, m: Metadaten) {
+    return t('meldungen.wiederherstellung.zu-wenig-platz-fuer', {
+      replace: (frei / GB).toFixed(1).replace('.', ','),
+      replace2: (m.groessen.dateienBytes / GB).toFixed(1).replace('.', ','),
+    });
   }
 
   /* ---------- Probe (#109): Ergebnisse, Zeitplan, Ampel ---------- */

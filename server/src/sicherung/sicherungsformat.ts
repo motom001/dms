@@ -3,6 +3,7 @@ import { createReadStream } from 'node:fs';
 import { open, stat } from 'node:fs/promises';
 import { Readable } from 'node:stream';
 import { createGunzip, createGzip } from 'node:zlib';
+import { crc32, crcEnde } from '../formate/zip';
 import { SICHERUNGSKOPF_MAX, SICHERUNG_STUECK as STUECK } from '../grundlagen/grenzen';
 
 /**
@@ -77,6 +78,8 @@ async function* eintraegeAlsBytes(eintraege: AsyncIterable<Eintrag>): AsyncGener
 export interface Geschrieben {
   bytes: number;
   sha256: string;
+  /** CRC-32 der Datei (#1721): für die ZIP-Hülle beim Herunterladen, damit sie gleich vorn im Kopf stehen kann. */
+  crc32: number;
 }
 
 /**
@@ -104,12 +107,14 @@ export async function schreibeSicherung(
   const cipher = createCipheriv('aes-256-gcm', schluessel, nonce);
   cipher.setAAD(vorspann);
   const hash = createHash('sha256');
+  let crc = 0xffffffff;
   const datei = await open(ziel, 'wx', 0o600);
   let bytes = 0;
   try {
     const schreibe = async (b: Buffer) => {
       if (!b.length) return;
       hash.update(b);
+      crc = crc32(b, crc);
       bytes += b.length;
       await datei.write(b);
     };
@@ -142,14 +147,25 @@ export async function schreibeSicherung(
   } finally {
     await datei.close();
   }
-  return { bytes, sha256: hash.digest('hex') };
+  return { bytes, sha256: hash.digest('hex'), crc32: crcEnde(crc) };
 }
 
-/** SHA-256 einer Datei (Prüfsummen-Check der Liste). */
-export async function sha256Von(pfad: string, fortschritt: (bytes: number) => void = () => {}): Promise<string> {
+/**
+ * Wo eine Sicherung liegt: als eigene Datei (Pfad) oder als Bereich einer anderen Datei – die unveränderte Sicherung in
+ * ihrer ZIP-Hülle (#1721), unkomprimiert und damit am Stück. Gelesen wird dann nur dieser Bereich.
+ */
+export type Ort = string | { pfad: string; start: number; groesse: number };
+export async function bereichVon(o: Ort): Promise<{ pfad: string; start: number; groesse: number }> {
+  return typeof o === 'string' ? { pfad: o, start: 0, groesse: (await stat(o)).size } : o;
+}
+
+/** SHA-256 einer Datei (Prüfsummen-Check der Liste) oder des Bereichs einer Sicherung in ihrer Hülle (#1721). */
+export async function sha256Von(ort: Ort, fortschritt: (bytes: number) => void = () => {}): Promise<string> {
   const h = createHash('sha256');
   let n = 0;
-  for await (const c of createReadStream(pfad)) {
+  const b = await bereichVon(ort);
+  if (!b.groesse) return h.digest('hex');
+  for await (const c of createReadStream(b.pfad, { start: b.start, end: b.start + b.groesse - 1 })) {
     h.update(c as Buffer);
     n += (c as Buffer).length;
     fortschritt(n);
@@ -158,17 +174,18 @@ export async function sha256Von(pfad: string, fortschritt: (bytes: number) => vo
 }
 
 /** Liest nur den unverschlüsselten Kopf (Fingerabdruck), ohne Schlüssel. */
-export async function liesKopf(pfad: string): Promise<{ kopf: Dateikopf; vorspann: Buffer }> {
-  const f = await open(pfad, 'r');
+export async function liesKopf(ort: Ort): Promise<{ kopf: Dateikopf; vorspann: Buffer }> {
+  const b = await bereichVon(ort);
+  const f = await open(b.pfad, 'r');
   try {
     const anfang = Buffer.alloc(MAGIE.length + 4);
-    const { bytesRead } = await f.read(anfang, 0, anfang.length, 0);
+    const { bytesRead } = await f.read(anfang, 0, Math.min(anfang.length, b.groesse), b.start);
     if (bytesRead < anfang.length || !anfang.subarray(0, MAGIE.length).equals(MAGIE))
       throw new Error('Das ist keine Sicherungsdatei von Ablago (oder ein unbekanntes Format).');
     const laenge = anfang.readUInt32BE(MAGIE.length);
-    if (laenge > SICHERUNGSKOPF_MAX) throw new Error('Der Kopf der Sicherungsdatei ist beschädigt.');
+    if (laenge > SICHERUNGSKOPF_MAX || anfang.length + laenge > b.groesse) throw new Error('Der Kopf der Sicherungsdatei ist beschädigt.');
     const kopfBytes = Buffer.alloc(laenge);
-    await f.read(kopfBytes, 0, laenge, anfang.length);
+    await f.read(kopfBytes, 0, laenge, b.start + anfang.length);
     const kopf = JSON.parse(kopfBytes.toString('utf8')) as Dateikopf;
     if (kopf.format !== FORMAT)
       throw new Error(`Die Sicherung hat das Format ${kopf.format}; dieser Installation kennt Format ${FORMAT}. Aktualisiere Ablago.`);
@@ -222,17 +239,18 @@ export interface Gelesen {
  * Bei falschem Schlüssel oder veränderter Datei wirft das Lesen spätestens am Ende.
  */
 export async function* liesSicherung(
-  pfad: string,
+  ort: Ort,
   schluessel: Buffer,
   fortschritt: (bytes: number) => void = () => {},
 ): AsyncGenerator<Gelesen> {
-  const { vorspann, kopf } = await liesKopf(pfad);
-  const groesse = (await stat(pfad)).size;
+  const b = await bereichVon(ort);
+  const { vorspann, kopf } = await liesKopf(b);
+  const groesse = b.groesse;
   if (groesse < vorspann.length + 16) throw new Error('Die Sicherungsdatei ist unvollständig.');
   const tag = Buffer.alloc(16);
-  const f = await open(pfad, 'r');
+  const f = await open(b.pfad, 'r');
   try {
-    await f.read(tag, 0, 16, groesse - 16);
+    await f.read(tag, 0, 16, b.start + groesse - 16);
   } finally {
     await f.close();
   }
@@ -240,7 +258,7 @@ export async function* liesSicherung(
   decipher.setAAD(vorspann);
   decipher.setAuthTag(tag);
   let gelesen = vorspann.length;
-  const geheim = createReadStream(pfad, { start: vorspann.length, end: groesse - 17 });
+  const geheim = createReadStream(b.pfad, { start: b.start + vorspann.length, end: b.start + groesse - 17 });
   geheim.on('data', (c) => {
     gelesen += (c as Buffer).length;
     fortschritt(gelesen);
