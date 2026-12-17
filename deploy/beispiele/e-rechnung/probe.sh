@@ -47,7 +47,12 @@ if [ -n "$falsch" ]; then
   echo "$falsch"
   fehler "$(echo "$falsch" | head -3 | tr '\n' ' ')– im Dockerfile eintragen"
 fi
-[ "$gebaut" = 0 ] || { tail -40 "$arbeit/bau.log"; fehler "Bau fehlgeschlagen"; }
+if [ "$gebaut" != 0 ]; then
+  # Die Ausgaben der Schritte („#12 0.479 …“) zeigen, warum; der Rest nennt den Befehl.
+  grep -E '^#[0-9]+ [0-9.]+ ' "$arbeit/bau.log" | tail -40 || true
+  tail -15 "$arbeit/bau.log"
+  fehler "Bau fehlgeschlagen"
+fi
 docker image inspect dms-beispiel/e-rechnung:2026-12 >/dev/null || fehler "Bau fehlgeschlagen"
 echo "::endgroup::"
 

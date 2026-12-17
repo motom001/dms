@@ -20,7 +20,8 @@ ARG VISUALISIERUNG_TAG=v2026-12-03
 ARG VISUALISIERUNG_SHA256=fd6bc1751b7f87d50c0fb57fcf816cf902f13ea9c69e8335e7e80cc28b027a56
 RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl unzip && rm -rf /var/lib/apt/lists/*
 WORKDIR /bau
-# Jede Datei laden und prüfen; passt eine Prüfsumme nicht, bricht der Bau ab und nennt die gefundenen.
+# Jede Datei laden und prüfen; passt eine Prüfsumme nicht, bricht der Bau ab und nennt die gefundenen. Danach die
+# Ordner mit scenarios.xml (der oberste) und src/xsl übernehmen, gleich wie tief sie im Archiv liegen.
 RUN set -eu; falsch=0; \
   hole() { \
     curl -fsSL --retry 3 -o "$1" "$2"; \
@@ -33,10 +34,17 @@ RUN set -eu; falsch=0; \
   [ "$falsch" = 0 ]; \
   mkdir -p /opt/kosit/konfiguration /opt/kosit/visualisierung /opt/kosit/dienst; \
   mv validator.jar /opt/kosit/validator.jar; \
-  unzip -q konfiguration.zip -d /opt/kosit/konfiguration; \
-  test -f /opt/kosit/konfiguration/scenarios.xml; \
-  tar -xzf visualisierung.tar.gz --strip-components=3 -C /opt/kosit/visualisierung --wildcards '*/src/xsl/*'; \
-  test -f /opt/kosit/visualisierung/xrechnung-html.xsl
+  mkdir -p auspacken/konfiguration auspacken/visualisierung; \
+  unzip -q konfiguration.zip -d auspacken/konfiguration; \
+  tar -xzf visualisierung.tar.gz -C auspacken/visualisierung; \
+  szenarien=$(find auspacken/konfiguration -name scenarios.xml -printf '%d %p\n' | sort -n | head -n 1 | cut -d' ' -f2-); \
+  ansicht=$(find auspacken/visualisierung -path '*/src/xsl/xrechnung-html.xsl' -print | head -n 1); \
+  if [ -z "$szenarien" ] || [ -z "$ansicht" ]; then \
+    echo "Archiv anders aufgebaut als erwartet:" >&2; find auspacken -maxdepth 3 >&2; exit 1; \
+  fi; \
+  cp -a "$(dirname "$szenarien")"/. /opt/kosit/konfiguration/; \
+  cp -a "$(dirname "$ansicht")"/. /opt/kosit/visualisierung/; \
+  rm -rf auspacken konfiguration.zip visualisierung.tar.gz
 COPY ERechnungDienst.java .
 RUN javac -encoding UTF-8 -cp /opt/kosit/validator.jar -d /opt/kosit/dienst ERechnungDienst.java \
   && chmod -R a+rX /opt/kosit
