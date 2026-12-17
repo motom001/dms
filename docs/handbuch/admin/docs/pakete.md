@@ -718,6 +718,9 @@ Ist ein Paket mit dem Recht [Fragen an die Ablage beantworten](#recht-antworten)
 |---|---|---|
 | **Höchstens Ausschnitte je Frage** | 1 bis 20 | 8 |
 | **Höchstens Zeichen je Frage** (alle Ausschnitte zusammen) | 500 bis 30 000 | 6 000 |
+| **Höchstens Ausschnitte, wenn nach einem einzelnen Dokument gefragt wird** | 1 bis 30 | 12 |
+
+**Im Zusammenhang:** Ist beim Fragen eine Ansicht, eine Mappe oder ein Dokument offen, sucht Ablago die Ausschnitte standardmäßig nur dort (der Fragende kann auf „Ganze Ablage“ wechseln). Die Rechte bleiben dieselben: Eine Mappe oder ein Dokument geht nur, wenn er die Mappe lesen darf, eine Ansicht nur mit ihren lesbaren Treffern. Bei einer Mappe gehören ihre Angaben und Dokumente dazu, auch ohne passendes Wort. Bei einem einzelnen Dokument schneidet Ablago mehrere Stellen aus ihm heraus – bis zur dritten Grenze oben, die Zeichen je Frage gelten weiter. Der KI-Dienst erfährt im Hinweis, dass sich die Frage auf eine Mappe, ein Dokument oder eine Ansicht bezieht, nicht deren Namen.
 
 Ein einzelner Ausschnitt ist höchstens 1 500 Zeichen lang. Weniger heißt: weniger Daten an den Dienst und schnellere Antworten, aber eher „steht nicht in den Ausschnitten“.
 

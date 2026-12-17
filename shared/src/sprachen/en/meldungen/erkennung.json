@@ -33,6 +33,7 @@
   "fragen.bitte-die-markierten-angaben": "Please check the marked details.",
   "fragen.bitte-eine-frage-eingeben": "Please enter a question.",
   "fragen.es-ist-kein-paket": "No package that answers questions is installed.",
+  "fragen.bereich-fehlt": "This folder, document or view doesn’t exist or you may not read it.",
   "fragen.deine-vorige-frage-laeuft": "Your previous question is still running. Please wait for the answer.",
   "fragen.gerade-werden-schon-mehrere": "Several questions are already being answered. Please try again in a moment.",
   "fragen.angaben-der-mappe": "Folder details",
