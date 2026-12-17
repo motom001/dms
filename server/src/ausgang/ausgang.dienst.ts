@@ -351,6 +351,33 @@ export class AusgangDienst {
     };
   }
 
+  /**
+   * Vorhandenes Dokument zum Ausprobieren eines Pakets (#1313): das Original, mit Pflicht-Stempel des Mappentyps die
+   * gestempelte Fassung – wie beim Herunterladen, aber ohne Wunsch-Stempel und ohne Eintrag „heruntergeladen“: Die
+   * Datei verlässt Ablago hier nicht, sie geht nur in den Probelauf. Rechte prüfen die Routen vorher.
+   */
+  async dokumentFuerProbe(id: string, ich: { id: string | null; name: string }) {
+    const dokument = await this.repo.holeDokument(id);
+    if (!dokument) throw new Fachfehler(404, t('meldungen.dienst.dieses-dokument-gibt-es'));
+    const m = await this.repo.holeMappe(dokument.mappeId);
+    const plan = m ? await this.stempelPlan(m.typId, null) : null;
+    const inhalt = await this.liesGanz(dokument.sha256);
+    if (!plan) return { name: dokument.name, mime: dokument.mime, inhalt, gestempelt: false };
+    const a = await fuerAusgabe(
+      { name: dokument.name, mime: dokument.mime, inhalt },
+      { stempel: plan },
+      {
+        benutzer: ich.name,
+        mappe: m!.titel || t('meldungen.dienst.ohne-titel'),
+        archivnummer: dokument.archivnummer,
+        entsperrt: this.entsperrtZu,
+        leistung: this.kern.leistung,
+      },
+      true,
+    );
+    return { name: a.name, mime: a.mime, inhalt: a.inhalt, gestempelt: !!a.gestempelt };
+  }
+
   async dokumentFuerAusgabe(
     id: string,
     o: { version?: number; stempel?: unknown; verkleinern?: unknown; fassung?: unknown; ich: { id: string | null; name: string } },

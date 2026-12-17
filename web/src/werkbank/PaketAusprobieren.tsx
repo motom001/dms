@@ -1,16 +1,22 @@
 /**
- * Reiter „Ausprobieren“ (#1004): Datei hochladen und sehen, was das Paket damit tun würde – ohne dass sich in der Ablage
- * etwas ändert. Gleich aufgebaut bei allen Paketen, die im Manifest `code.ausprobieren` nennen. Ausprobiert wird mit
+ * Reiter „Ausprobieren“ (#1004): Datei hochladen oder ein vorhandenes Dokument wählen (#1313) und sehen, was das Paket
+ * damit tun würde – ohne dass sich in der Ablage etwas ändert. Ein vorhandenes Dokument liest Ablago mit den Rechten
+ * der Person, die ausprobiert (Leserecht, Pflicht-Stempel wie beim Herunterladen). Gleich aufgebaut bei allen Paketen, die im Manifest `code.ausprobieren` nennen. Ausprobiert wird mit
  * den gerade eingetragenen, noch nicht gespeicherten Einstellungen; die Datei bleibt im Browser und im Arbeitsspeicher
  * des Servers und wird danach verworfen.
  */
 import { useEffect, useMemo, useState } from 'react';
+import type { Dokument } from '../../../shared/src/model';
+import { inAllgemeinerSuche } from '../../../shared/src/model';
 import type { InstalliertesPaket } from '../../../shared/src/pakete';
 import { dateiartPasst, type ProbeAntwort } from '../../../shared/src/paketreiter';
 import { gebietsschema } from '../../../shared/src/sprache';
 import { ApiFehler } from '../api/anfrage';
+import { mappenApi, type Bezuege } from '../api/mappen';
 import { paketeApi } from '../api/pakete';
-import { Etikett, Feld, Knopf } from '../bausteine';
+import { MappenWahl } from '../ablage/MappeFormular';
+import { useDaten } from '../daten';
+import { Etikett, Feld, Knopf, Umschalter } from '../bausteine';
 import { useUngespeichert } from '../ort';
 import { t } from '../sprache';
 import { paketEntwurf } from './PaketEinstellungen';
@@ -46,6 +52,7 @@ function Ergebnis({ e }: { e: ProbeAntwort }) {
         {e.ok ? <Etikett art="gut">{t('pakete.probe.ok')}</Etikett> : <Etikett art="schlecht">{t('pakete.probe.fehler')}</Etikett>}{' '}
         <span className="leise klein">{t('pakete.probe.messung', { sekunden: s, mb: e.speicherMB })}</span>
       </p>
+      {e.gestempelt && <p className="leise klein">{t('pakete.probe.gestempelt')}</p>}
       {e.fehler && (
         <p className="fehlertext" role="alert">
           {e.fehler}
@@ -67,7 +74,12 @@ function Ergebnis({ e }: { e: ProbeAntwort }) {
           ))}
         </ul>
       )}
-      {e.ok && !e.zeilen.length && !e.seiten.length && !e.dateien.length && <p className="leise">{t('pakete.probe.nichts')}</p>}
+      {e.ok && !e.zeilen.length && !e.seiten.length && !e.dateien.length && !e.dateienZurueckgehalten && (
+        <p className="leise">{t('pakete.probe.nichts')}</p>
+      )}
+      {!!e.dateienZurueckgehalten && (
+        <p className="hinweis klein">{t('pakete.probe.zurueckgehalten', { anzahl: e.dateienZurueckgehalten })}</p>
+      )}
       {e.dateien.length > 0 && (
         <ul className="klein">
           {e.dateien.map((d, i) => (
@@ -88,9 +100,81 @@ function Ergebnis({ e }: { e: ProbeAntwort }) {
   );
 }
 
+/**
+ * Vorhandenes Dokument wählen (#1313): erst die Mappe wie in einem Verweisfeld (alle Mappentypen der Suche, nur was die
+ * Person lesen darf), dann eines ihrer Dokumente, dessen Dateiart das Paket nimmt.
+ */
+function VorhandenesDokument({ dateiarten, wert, setze }: { dateiarten: readonly string[]; wert: string; setze: (id: string) => void }) {
+  const d = useDaten();
+  const ziele = useMemo(() => d.typen.filter((x) => !x.system && inAllgemeinerSuche(x)), [d.typen]);
+  const [mappe, setMappe] = useState('');
+  const [bekannt, setBekannt] = useState<Bezuege>({});
+  const [dokumente, setDokumente] = useState<Dokument[] | null>(null);
+  useEffect(() => {
+    setDokumente(null);
+    if (!mappe) return;
+    let aktuell = true;
+    mappenApi
+      .mappe(mappe)
+      .then((m) => {
+        if (!aktuell) return;
+        const passend = m.dokumente.filter((x) => dateiartPasst(dateiarten, x.mime));
+        setDokumente(passend);
+        if (passend.length === 1) setze(passend[0].id);
+      })
+      .catch(() => aktuell && setDokumente([]));
+    return () => {
+      aktuell = false;
+    };
+  }, [mappe, dateiarten, setze]);
+  if (!ziele.length) return null;
+  return (
+    <>
+      <Feld beschriftung={t('pakete.probe.mappe')} hinweis={t('pakete.probe.mappe.hinweis')} id="probe-mappe">
+        {(x) => (
+          <MappenWahl
+            id={x.id}
+            ziel={ziele[0]}
+            ziele={ziele}
+            mehrfach={false}
+            wert={mappe || undefined}
+            bekannt={bekannt}
+            ohneAnlegen
+            platzhalter={t('pakete.probe.mappe.suchen')}
+            merke={(id, y) => setBekannt((b) => ({ ...b, [id]: y }))}
+            setze={(y) => {
+              setMappe(typeof y === 'string' ? y : '');
+              setze('');
+            }}
+          />
+        )}
+      </Feld>
+      {mappe && dokumente && !dokumente.length && (
+        <p className="leise klein">{t('pakete.probe.keine-passenden', { arten: dateiarten.join(', ') })}</p>
+      )}
+      {mappe && !!dokumente?.length && (
+        <Feld beschriftung={t('pakete.probe.dokument')} id="probe-dokument">
+          {(v) => (
+            <select {...v} value={wert} onChange={(x) => setze(x.target.value)}>
+              <option value="">{t('pakete.probe.dokument.waehlen')}</option>
+              {dokumente.map((x) => (
+                <option key={x.id} value={x.id}>
+                  {x.name}
+                </option>
+              ))}
+            </select>
+          )}
+        </Feld>
+      )}
+    </>
+  );
+}
+
 export function PaketAusprobieren({ inst, zuEinstellungen }: { inst: InstalliertesPaket; zuEinstellungen: () => void }) {
   const pr = inst.laeufer?.reiter?.ausprobieren;
+  const [quelle, setQuelle] = useState<'datei' | 'vorhanden'>('datei');
   const [datei, setDatei] = useState<File | null>(null);
+  const [dokument, setDokument] = useState('');
   const [laeuft, setLaeuft] = useState(false);
   const [fehler, setFehler] = useState('');
   const [e, setE] = useState<ProbeAntwort | null>(null);
@@ -99,19 +183,25 @@ export function PaketAusprobieren({ inst, zuEinstellungen }: { inst: Installiert
   useUngespeichert(!!entwurf);
   if (!pr) return null;
   const passt = !datei || dateiartPasst(pr.dateiarten, datei.type);
+  const bereit = quelle === 'datei' ? !!datei && passt : !!dokument;
   async function los() {
-    if (!datei) return;
+    if (!bereit) return;
     setLaeuft(true);
     setFehler('');
     setE(null);
     try {
       setE(
-        await paketeApi.paketAusprobieren(inst.id, {
-          name: datei.name,
-          typ: datei.type,
-          daten: await alsBase64(datei),
-          werte: paketEntwurf(inst.id),
-        }),
+        await paketeApi.paketAusprobieren(
+          inst.id,
+          quelle === 'vorhanden'
+            ? { dokument, werte: paketEntwurf(inst.id) }
+            : {
+                name: datei!.name,
+                typ: datei!.type,
+                daten: await alsBase64(datei!),
+                werte: paketEntwurf(inst.id),
+              },
+        ),
       );
     } catch (x) {
       const ff = x instanceof ApiFehler ? (x.details as { felderFehler?: Record<string, string> } | undefined)?.felderFehler : undefined;
@@ -136,29 +226,56 @@ export function PaketAusprobieren({ inst, zuEinstellungen }: { inst: Installiert
             t('pakete.probe.mit-gespeicherten')
           ) : null}
         </p>
-        <Feld
-          beschriftung={t('pakete.probe.datei')}
-          hinweis={t('pakete.probe.datei.hinweis', { arten: pr.dateiarten.join(', ') })}
-          fehler={passt ? undefined : t('pakete.probe.art-passt-nicht')}>
-          {(v) => (
-            <input
-              {...v}
-              type="file"
-              accept={pr.dateiarten.join(',')}
-              onChange={(x) => {
-                setDatei(x.target.files?.[0] ?? null);
-                setE(null);
-                setFehler('');
-              }}
-            />
-          )}
-        </Feld>
+        <Umschalter
+          wert={quelle}
+          setze={(w) => {
+            setQuelle(w);
+            setE(null);
+            setFehler('');
+          }}
+          beschriftung={t('pakete.probe.quelle')}
+          anker="pakete.ausprobieren.quelle"
+          schmalUntereinander
+          wahlen={[
+            { wert: 'datei', text: t('pakete.probe.quelle.datei') },
+            { wert: 'vorhanden', text: t('pakete.probe.quelle.vorhanden') },
+          ]}
+        />
+        {quelle === 'datei' ? (
+          <Feld
+            beschriftung={t('pakete.probe.datei')}
+            hinweis={t('pakete.probe.datei.hinweis', { arten: pr.dateiarten.join(', ') })}
+            fehler={passt ? undefined : t('pakete.probe.art-passt-nicht')}>
+            {(v) => (
+              <input
+                {...v}
+                type="file"
+                accept={pr.dateiarten.join(',')}
+                onChange={(x) => {
+                  setDatei(x.target.files?.[0] ?? null);
+                  setE(null);
+                  setFehler('');
+                }}
+              />
+            )}
+          </Feld>
+        ) : (
+          <VorhandenesDokument
+            dateiarten={pr.dateiarten}
+            wert={dokument}
+            setze={(id) => {
+              setDokument(id);
+              setE(null);
+              setFehler('');
+            }}
+          />
+        )}
         <div className="knoepfe">
-          <Knopf art="haupt" gesperrt={!datei || !passt} laeuft={laeuft} onClick={() => void los()}>
+          <Knopf art="haupt" gesperrt={!bereit} laeuft={laeuft} onClick={() => void los()}>
             {t('pakete.probe.los')}
           </Knopf>
         </div>
-        <p className="leise klein">{t('pakete.probe.verworfen')}</p>
+        <p className="leise klein">{t(quelle === 'datei' ? 'pakete.probe.verworfen' : 'pakete.probe.vorhanden.text')}</p>
         {fehler && (
           <div className="hinweis schlecht" role="alert">
             <p>{fehler}</p>
