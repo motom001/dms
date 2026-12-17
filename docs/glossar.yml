@@ -1248,6 +1248,14 @@ begriffe:
     einsteiger: alltag
     begegnet: admin
     nicht_verwenden: [Fehlermeldungen]
+  - begriff: Gerät, auf dem Ablago läuft
+    bereich: betrieb
+    beschreibung: Der Rechner, auf dem Ablago installiert ist – ein NAS, ein Mini-PC oder Raspberry Pi, ein gemieteter Server oder ein Container bei einem Cloud-Anbieter. So heißt er in Texten, die für jeden Betrieb gelten; „NAS“ steht nur, wo wirklich nur ein NAS gemeint ist (etwa dessen Docker-Oberfläche), und dann neben dem Weg beim Cloud-Anbieter (dessen Protokoll, dessen Volume).
+    einsteiger: alltag
+    begegnet: admin
+    nicht_verwenden: [„das NAS“ für jeden Betrieb, Host]
+    andere_sagen: [NAS, Server, Heimserver, Host, Cloud-Container]
+    verwandt: [Notfallblatt, Sicherung, Protokoll]
   - begriff: Systemzustand
     bereich: betrieb
     beschreibung: Wie es dem Server gerade geht – Speicherplatz mit Warnschwellen, große PDFs verkleinern und die Auslastung von CPU, Arbeitsspeicher und Netzwerk (Werkbank → Wartung und Fehlersuche → Systemzustand). Gemeint ist der Zustand im Betrieb, nicht die Konfiguration.

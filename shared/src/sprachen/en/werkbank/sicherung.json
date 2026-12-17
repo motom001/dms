@@ -212,7 +212,7 @@
   "sicherung.nein": "no",
   "sicherung.andere-platte-als-die": "Different disk from the documents",
   "sicherung.nein-dieselbe-platte": "no – the same disk",
-  "sicherung.faustregel-3-2-1": "Rule of thumb 3-2-1: three copies, on two different media, one of them off site. Let the NAS copy the backup folder on, e.g. to a USB disk or to the cloud.",
+  "sicherung.faustregel-3-2-1": "Rule of thumb 3-2-1: three copies, on two different media, one of them off site. Have the backup folder copied on – on a NAS with its backup app, e.g. to a USB disk, otherwise with an off-site backup target.",
   "sicherung.gespeichert": "Saved.",
   "sicherung.zeitplan-und-aufbewahrung": "Schedule and retention",
   "sicherung.schalter": "Automatic backup",

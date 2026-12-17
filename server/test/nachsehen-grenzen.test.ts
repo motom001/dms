@@ -13,7 +13,7 @@ import { Nachsehen, NACHSEHEN_SEITEN, speicherNachsehen, type NachsehenAnschluss
 
 const TYP = { id: 't', name: 'Vertrag', felder: [] } as unknown as Mappentyp;
 
-function aufbau(lesbar: (id: string) => boolean = () => true) {
+function aufbau(lesbar: (id: string) => boolean = () => true, vorhanden: (id: string) => boolean = () => true) {
   const speicher = speicherNachsehen();
   const anschluss = {
     holeTyp: async () => TYP,
@@ -21,6 +21,7 @@ function aufbau(lesbar: (id: string) => boolean = () => true) {
     lesbare: async (_z: unknown, ids: string[]) => new Set(ids.filter(lesbar)),
     pruefeRecht: async () => ({}) as never,
     texte: async () => ({}),
+    vorhanden: async (ids: string[]) => new Set(ids.filter(vorhanden)),
   } as unknown as NachsehenAnschluss;
   const n = new Nachsehen(anschluss, speicher);
   let uhr = Date.parse('2026-12-01T00:00:00Z');
@@ -64,6 +65,25 @@ describe('Zum Nachsehen (#1784)', () => {
     // Wiederholte Zustellung (mindestens einmal) schadet nicht.
     await n.nachEreignis(ereignis('mappe.endgueltig_geloescht', 'm1'));
     assert.equal((await speicher.liste({ grenze: 10 })).length, 1);
+  });
+
+  it('nächtliches Aufräumen (#1854): verwaist geht, Papierkorb und Ablage bleiben – auch über Mappe oder Post', async () => {
+    // Ablage: m-da, p-da; Papierkorb: m-korb, p-korb; weg: m-weg, p-weg.
+    const gibt = new Set(['m-da', 'p-da', 'm-korb', 'p-korb']);
+    const { n, speicher, lege } = aufbau(undefined, (id) => gibt.has(id));
+    await lege({ mappe: 'm-da' });
+    await lege({ mappe: 'm-korb' });
+    await lege({ mappe: 'm-da', post: 'p-korb' });
+    await lege({ mappe: 'm-weg' });
+    await lege({ mappe: 'm-da', post: 'p-weg' });
+    await lege({ mappe: 'm-weg', post: 'p-da' });
+    assert.equal(await n.raeumeVerwaisteAuf(), 3);
+    assert.deepEqual((await speicher.liste({ grenze: 10 })).map((e) => `${e.mappe}/${e.post ?? ''}`).sort(), [
+      'm-da/',
+      'm-da/p-korb',
+      'm-korb/',
+    ]);
+    assert.equal(await n.raeumeVerwaisteAuf(), 0, 'ein zweiter Lauf findet nichts mehr');
   });
 
   it('Grenze nach dem Rechtefilter: eigene Einträge erscheinen, auch wenn viele fremde neuer sind', async () => {
@@ -144,6 +164,7 @@ describe('Zum Nachsehen in PostgreSQL (#1784)', { skip: !url && 'TEST_DATABASE_U
     );
     assert.deepEqual(await s.liste({ grenze: 10, aufgabe: 'keine-uuid' }), []);
 
+    assert.deepEqual((await s.bezogene()).sort(), [m1, m2, p1].sort(), 'Mappen und Post, je einmal, nur eigener Haushalt');
     assert.equal(await s.loescheZu(m1), 1);
     assert.equal(await s.loescheZu(p1), 1);
     assert.equal(await s.loescheZu('keine-uuid'), 0);
