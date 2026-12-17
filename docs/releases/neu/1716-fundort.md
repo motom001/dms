@@ -6,4 +6,4 @@ art: minor
 
 ## Für Entwickler
 
-- Feld-Eigenschaft `erkennung.fundort` (`kopf`, `ende`, `erste`, `ueberall`) für Pakete; ohne Angabe je Art der Erkennung. Lage aus dem Text (`shared/src/erkennung/fundort.ts`), nicht aus Rahmen.
+- **Fundort für Pakete** (#1716): Feld-Eigenschaft `erkennung.fundort` (`kopf`, `ende`, `erste`, `ueberall`) für Pakete; ohne Angabe je Art der Erkennung. Lage aus dem Text (`shared/src/erkennung/fundort.ts`), nicht aus Rahmen.
