@@ -339,6 +339,10 @@ Siehe auch: [Was Ablago darf](#was-ablago-darf), [Neue Post](#neue-post), [Histo
 <a id="zuordnen"></a>**Zuordnen** · ✓ Alltagswort · alle  
 Post einer vorhandenen oder neuen Mappe zuweisen. Die Dokumente wandern dabei in das Register der Mappe.
 
+<a id="zusammenfuhren"></a>**Zusammenführen** · ✗ Fachwort · alle  
+Zwei Mappen desselben Typs, die doppelt angelegt wurden, zu einer machen. Dokumente, Notizen, Aufgaben und Verweise kommen in die bleibende Mappe, die andere in den Papierkorb.  
+Siehe auch: [Papierkorb](#papierkorb), [Verweis](#verweis).
+
 <a id="ubergeordnete-mappe"></a>**Übergeordnete Mappe** · ✓ Alltagswort · alle  
 Die Mappe, zu der ein Teil gehört – etwa die Rechnung ihrer Positionen. An ihr stehen die Teile (meist als Tabelle), an ihr legt man neue an, und mit ihr gehen sie beim Löschen und Wiederherstellen.  
 Siehe auch: [Teil](#teil).
