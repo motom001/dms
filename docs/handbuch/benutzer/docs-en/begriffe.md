@@ -368,6 +368,10 @@ A setting per folder type for retention obligations – with versions and a dele
 An automation with gaps that you apply to one folder – “Assign task”, “Remind”, “Follow-up”. It runs straight away, on the chosen date or in a number of days, weeks or months (fixed or as a suggestion that can be changed when applying), asks for recipient, text or date when applied and only knows the “Task / notification” card. An applied template (folder run) runs with the rights of the person who set it up – checked when it runs. Workbench → Build the library → Automation templates.  
 See also: [Planned](#geplant), [Reminder](#erinnerung), [Package](#paket).
 
+<a id="plakette"></a>**Badge** (*Plakette*) · ~ with explanation · administration  
+A mark on a package in the line "Checks" under Workbench → Packages, e.g. "maintained by the Ablago project", "works with Ablago …" or "Orphaned". The catalogue adds the badges itself every day; nobody rates a package with them.  
+See also: [Package](#paket), [Package catalogue](#paketkatalog).
+
 <a id="betrieb"></a>**Business** (*Betrieb*) · ✓ everyday word · administration  
 The level under "Customise the workbench" for businesses with several people – everything from "Self-employed" plus themes.  
 See also: [Customise the workbench](#werkbank-anpassen), [Level](#stufe).
@@ -473,6 +477,10 @@ See also: [Package](#paket), [Service account](#dienstkonto).
 Signing in without a password, with the fingerprint, face or PIN of a phone or computer. Only works for the address of Ablago it was created under, and only over HTTPS. Several per person; also as a second factor and for signing in again.  
 See also: [Two-factor sign-in](#zwei-faktor-anmeldung).
 
+<a id="kennworthinweis"></a>**Password hint** (*Kennworthinweis*) · ✓ everyday word · everyone  
+An optional reminder for your own password. Appears only after a wrong password when signing in, at most 120 characters, and must not contain the password.  
+See also: [Sign-in protection](#schutzart).
+
 <a id="berechtigungen"></a>**Permissions** (*Berechtigungen*) · ✓ everyday word · administration  
 Who may do what. On the folder type – create, read, edit, delete, see passwords – with a default plus rules; on the view – see, create, export – inherited by the sub-views. They don't apply to administrators.
 
@@ -536,6 +544,10 @@ See also: [Package runner](#paket-laufer), [User](#benutzer).
 <a id="anmeldeschutz"></a>**Sign-in protection** (*Anmeldeschutz*) · ~ with explanation · administration  
 Lock after failed attempts, blocked IP addresses, requirements for two-factor sign-in and for passkeys, and sign-in via a provider.
 
+<a id="schutzart"></a>**Sign-in protection** (*Schutzart*) · ~ with explanation · everyone  
+How an account is protected when signing in – with email address and password, with a password only, or deliberately without a password (only while there is exactly one account). On screen as the question "How do you sign in?" during setup and under My account → Account → Sign-in.  
+See also: [Password hint](#kennworthinweis), [Passkey](#passkey).
+
 <a id="anmeldung-uber-einen-anbieter"></a>**Sign-in via a provider** (*Anmeldung über einen Anbieter*) · ~ with explanation · everyone  
 Signing in with someone else's account, e.g. Microsoft 365 (OpenID Connect).
 
@@ -583,11 +595,18 @@ See also: [Package](#paket), [Overview](#ubersicht).
 Everything a package brings – folder types, views, included folders, examples, word lists, automations, automation templates, actions in the "Folder" menu, settings, permissions and network – in the same order as in the catalogue. Shown on the package page and in the preview; on an update, new things are marked "new in this version". Plus the quick guide "How to use it", which Ablago shows once right after the installation.  
 See also: [Package](#paket), [Package catalogue](#paketkatalog).
 
+<a id="windows-hello"></a>**Windows Hello** · ✓ everyday word · everyone  
+The Windows sign-in with face, fingerprint or PIN. In the browser it serves as a passkey for Ablago.  
+See also: [Passkey](#passkey).
+
 <a id="werkbank-karte"></a>**Workbench card** (*Werkbank-Karte*) · ~ with explanation · administration  
 Card of an automation that concerns the operation of Ablago instead of a folder – When "Error reported", "Log message", "New version available" and Then "Start a backup". The system account "Automation" has precisely defined Workbench permissions for them; only someone who manages the area themselves may set them up.  
 See also: [Otherwise](#sonst), [Backup](#sicherung).
 
 ## Operation and security {#betrieb-und-sicherheit}
+
+<a id="zugriffsstufe"></a>**Access level** (*Zugriffsstufe*) · ~ with explanation · administration  
+For Ablago as a program on the PC – who may reach Ablago, in three levels – only your own Windows user, all users of this PC, or also other devices on the network. Can only be changed when Ablago was started via the Ablago icon.
 
 <a id="api"></a>**API** · ✗ technical term · advanced users  
 The interface through which programs work with Ablago. Access with a personal API key.
@@ -678,4 +697,4 @@ See also: [Version](#version).
 
 Which German words are still being discussed, which questions have been decided and which words the German texts avoid is listed on the [German page](../../begriffe/). It concerns the German wording.
 
-*As of: 2026-11-24*
+*As of: 2026-12-16*
