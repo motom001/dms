@@ -258,7 +258,9 @@ Hast du mehrere Briefe auf einmal gescannt, kommen sie als **eine Post** mit ein
 4. **Übernehmen** und die Rückfrage bestätigen.
 
 ??? info "Trennblatt, neue Posts und Zusammenfügen"
-    Mit dem Paket **Trennblatt** geht das von selbst: Ein Trennblatt zwischen den Briefen beginnt eine neue Post. Im [E-Mail-Postfach](#per-e-mail-ins-dms) gilt das nicht – eine Mail bleibt eine Post, auch wenn ein angehängtes PDF Trennblätter enthält. Mit einem zweiten Barcode für **Anlagen** (sobald das Paket ihn kennt) wird aus „Rechnung, Protokoll, Arbeiten, Teilebestellung“ ein Hauptdokument mit **Anlage 1, 2, 3** in derselben neuen Post – siehe [Anlagen](dokumente.md#anlagen).
+    Mit dem Paket **Trennblatt** geht das von selbst: Ein Trennblatt zwischen den Briefen beginnt eine neue Post. Im [E-Mail-Postfach](#per-e-mail-ins-dms) gilt das nicht – eine Mail bleibt eine Post, auch wenn ein angehängtes PDF Trennblätter enthält. Ab Trennblatt 1.3.0 gibt es ein zweites Blatt für **Anlagen** (Barcode `ABLAGO-ANLAGE`, Druckvorlage `anlagen-trennblatt.pdf` im Paket; das normale Trennblatt hat jetzt die Vorgabe `ABLAGO-TRENNEN`, beide stellst du in den Einstellungen des Pakets ein). Ein Anlagen-Trennblatt beginnt eine Anlage zum Dokument davor, mehrere hintereinander ergeben **Anlage 1, 2, 3** – siehe [Anlagen](dokumente.md#anlagen).
+
+    Beispiel Werkstatt: Zusammenfassung · Anlagen-Trennblatt · HU/AU-Protokoll · Anlagen-Trennblatt · Arbeiten · Anlagen-Trennblatt · Teilebestellung – daraus wird eine Post mit der Zusammenfassung als Hauptdokument und Anlage 1 bis 3. Ein normales Trennblatt beendet die Anlagen und beginnt die nächste Post. Steht ein Anlagen-Trennblatt ganz am Anfang, zählt es wie ein normales Trennblatt, und die Post bekommt dazu einen Hinweis.
 
     Je Teil entsteht eine **neue Post** mit Stand *Neu*: Betreff „Sammelscan (Teil 1)“, „Sammelscan (Teil 2)“ …, Datum, „Von“ und „An“ wie bei der Ausgangspost. Jede kannst du dann wie gewohnt [zuordnen](#zuordnen). Die Ausgangspost behält das ganze PDF, ist *Erledigt* und verweist unter „Zugeordnet zu“ auf die neuen – nichts geht verloren. Oben steht ein Hinweis mit Links zu den neuen Posts.
 
