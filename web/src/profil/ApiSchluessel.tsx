@@ -17,7 +17,7 @@ const datum = (iso: string | null) =>
  */
 const STUFEN: ApiSchluesselRecht[] = ['lesen', 'schreiben', 'zaehler', 'betrieb'];
 /** Stufen, die genau eine Adresse lesen – ohne Mappen, also auch ohne Passwörter. */
-const nurEineAdresse = (r: ApiSchluesselRecht) => r === 'zaehler' || r === 'betrieb';
+const nurEineAdresse = (r: ApiSchluesselRecht) => r === 'zaehler' || r === 'betrieb' || r === 'einliefern';
 const stufe = (r: ApiSchluesselRecht) => t.frei(`api.stufe.${r}`);
 const alsDatum = (iso: string | null) => (iso ? iso.slice(0, 10) : '');
 const ausDatum = (text: string) => (text ? new Date(`${text}T23:59:59`).toISOString() : null);
@@ -32,7 +32,8 @@ export function ApiSchluesselBlatt() {
   const [bearbeite, setBearbeite] = useState<string | null>(null);
   const laden = useCallback(async () => {
     try {
-      setListe(await kontoApi.apiSchluessel());
+      // Schlüssel verbundener Geräte (#1922) stehen unter „Meine Geräte“; hier nur die frei angelegten.
+      setListe((await kontoApi.apiSchluessel()).filter((s) => !s.geraet));
     } catch (e) {
       setFehler((e as Error).message);
     }

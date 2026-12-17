@@ -42,6 +42,30 @@ export const V1_POST: V1[] = [
   },
   {
     methode: 'POST',
+    pfad: '/post/maildatei',
+    gruppe: 'Ablage',
+    zusammenfassung: 'E-Mail als Post einliefern',
+    beschreibung:
+      'Rohe .eml oder Outlook-.msg als Body (#1921), wie eine in „Neue Post“ gezogene Mail (#1884): Betreff, Absender, Datum und Text an der Post, jeder Anhang ein eigenes Dokument, die Mail selbst als Original-E-Mail dahinter. Kanal „API“, angelegt von der Person des Schlüssels. Größe wie beim Hochladen (100 MB). Dafür genügt ein Schlüssel der Stufe „Post einliefern“ (einliefern), den ein Mailprogramm beim Koppeln bekommt (POST /geraete/koppeln) und der sonst nur GET /post/maildatei/{id} darf; „lesen und schreiben“ darf es ebenfalls. 429, wenn ein Schlüssel „Post einliefern“ mehr als 100 Mails in 10 Minuten schickt; 422, wenn die Datei keine lesbare Mail ist.',
+    intern: { methode: 'POST', pfad: '/api/post/maildatei' },
+    parameter: [{ name: 'name', wo: 'query', typ: 'string', beschreibung: 'Dateiname der Mail, z. B. Rechnung.eml' }],
+    body: 'binaer',
+    antwort: 'Mappe',
+    status: 201,
+  },
+  {
+    methode: 'GET',
+    pfad: '/post/maildatei/{id}',
+    gruppe: 'Ablage',
+    zusammenfassung: 'Stand einer eingelieferten E-Mail',
+    beschreibung:
+      'Für die Rückmeldung im Mailprogramm (#1921): ob die Post noch in „Neue Post“ liegt (neu) und der Pfad zu ihr in der Oberfläche. Nur Post, die die Person des Schlüssels selbst angelegt hat; sonst 404. Geht auch mit einem Schlüssel „Post einliefern“.',
+    intern: { methode: 'GET', pfad: '/api/post/maildatei/:id' },
+    parameter: [id('der Post')],
+    antwort: 'MaildateiStand',
+  },
+  {
+    methode: 'POST',
     pfad: '/post/{id}/zuordnen',
     gruppe: 'Ablage',
     zusammenfassung: 'Post einer Mappe zuordnen',

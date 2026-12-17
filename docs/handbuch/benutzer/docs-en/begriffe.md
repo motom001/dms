@@ -119,6 +119,10 @@ See also: [Link (field)](#verweis).
 <a id="mein-konto"></a>**My account** (*Mein Konto*) · ✓ everyday word · everyone  
 The personal settings of the signed-in user – one click on your own name at the top right, then "My account". We describe paths the way you click, e.g. "My account → Security → Passkeys".
 
+<a id="meine-gerate"></a>**My devices** (*Meine Geräte*) · ✓ everyday word · everyone  
+Section in My account with the programs and devices a person has connected to their Ablago, such as Thunderbird. Each device shows when it was last used and whether it came from the home network or from outside; "Disconnect" takes effect immediately. Ablago decides what a device may do. Where you are signed in with a browser is under Security → Signed-in devices.  
+See also: [API](#api), [Deliver post](#post-einliefern).
+
 <a id="hinweis-von-paketen"></a>**Note from a package** (*Hinweis von Paketen*) · ✓ everyday word · everyone  
 A short sentence that a package sets on a folder, e.g. "The items add up to €118.40, the invoice says €120.80". It appears in yellow in the notes line above the tabs, always with the name of the package, and never stops you saving.  
 See also: [Calculated field](#berechnetes-feld), [Package](#paket).
@@ -605,6 +609,10 @@ The command "dms" in the container for emergencies and operation.
 
 <a id="debug-modus"></a>**Debug mode** (*Debug-Modus*) · ✗ technical term · advanced users  
 A more detailed technical log for troubleshooting.
+
+<a id="post-einliefern"></a>**Deliver post** (*Post einliefern*) · ~ with explanation · everyone  
+Level of a key that an email program gets when it is connected. It may only put emails into New post and read their state, nothing else – no folders, no search, no drive.  
+See also: [My devices](#meine-gerate), [API](#api).
 
 <a id="notfallkontakt"></a>**Emergency contact** (*Notfallkontakt*) · ✓ everyday word · administration  
 A person you trust who should be asked in an emergency. They appear on the emergency sheet and get a short info email, but no access.  
