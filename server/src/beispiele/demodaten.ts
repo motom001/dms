@@ -32,6 +32,7 @@ import { istVorgabeWert, teileVorgabe, vorgabeKennung } from '../../../shared/sr
 import type { Dienst } from '../dienst/dienst';
 import type { Einstellungen } from '../einstellungen/einstellungen';
 import { Fachfehler } from '../grundlagen/fehler';
+import { DEMODATEN_ENTPACKT, DEMODATEN_VERZEICHNIS_MAX, DEMODATEN_ZIP_MAX } from '../grundlagen/grenzen';
 import { protokoll } from '../protokoll/protokoll';
 import { t } from '../sprache/sprache';
 import type { Handelnder, Paketverwaltung } from '../pakete/verwaltung/index';
@@ -46,9 +47,6 @@ const log = protokoll.modul('werkbank');
 /** Gespeicherter Stand (Einstellungen): je geladenem Eintrag, was entstanden ist. */
 const STAND = 'demodaten';
 
-/** Grenzen einer ZIP: Markus hat rund 180 Dokumente, alle Personas zusammen über 550. */
-export const DEMODATEN_ZIP_MAX = 200 * 1024 * 1024;
-const GRENZEN = { dateien: 4000, entpackt: 400 * 1024 * 1024 };
 /** Ohne Paket „Office und E-Mail“ liest Ablago den Text von E-Mails nicht (#1746). */
 const EMAIL_PAKET = 'office_email';
 const VERZEICHNIS_MS = 10 * 60_000;
@@ -130,7 +128,7 @@ export class Demodaten {
 
   async verzeichnis(): Promise<DemodatenVerzeichnis> {
     if (this.cache && Date.now() - this.cache.zeit < VERZEICHNIS_MS) return this.cache.v;
-    const roh = await this.hole(this.quelle, 1024 * 1024);
+    const roh = await this.hole(this.quelle, DEMODATEN_VERZEICHNIS_MAX);
     let json: unknown;
     try {
       json = JSON.parse(roh.toString('utf8'));
@@ -230,7 +228,7 @@ export class Demodaten {
    */
   async datei(zip: Buffer, rechteStand: string | undefined, von: Handelnder & { name?: string }): Promise<DemodatenDateiErgebnis> {
     if (!zip.length) throw new Fachfehler(422, t('meldungen.routen.die-datei-ist-leer'));
-    const satz = liesSatz(liesZip(zip, GRENZEN));
+    const satz = liesSatz(liesZip(zip, DEMODATEN_ENTPACKT));
     const summe = sha256(zip);
     const bekannt = this.cache?.v.eintraege.find((e) => e.sha256 === summe);
     const pakete = [...new Set([...satz.mappen.values()].map((m) => m.typ.split(':')[0]).filter(Boolean))].sort();
@@ -321,7 +319,7 @@ export class Demodaten {
   private async holeSatz(v: DemodatenVerzeichnis, e: DemodatenEintrag): Promise<Satz> {
     const zip = await this.hole(demodatenDatei(this.quelle, v.tag, e.datei), Math.min(DEMODATEN_ZIP_MAX, Math.max(e.groesse, 1) * 2));
     if (sha256(zip) !== e.sha256) throw new Fachfehler(502, t('meldungen.demodaten.pruefsumme', { titel: e.titel }));
-    return liesSatz(liesZip(zip, GRENZEN));
+    return liesSatz(liesZip(zip, DEMODATEN_ENTPACKT));
   }
 
   /** Typ-Kennung `paket:schluessel` → Mappentyp der installierten Pakete. */
