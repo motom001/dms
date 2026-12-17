@@ -201,7 +201,8 @@ function CodeSchritt({ ok }: { ok: () => void }) {
           {tn('einrichtung.assistent.namens-im-ordner-fuer', {
             b: <strong>{t('einrichtung.assistent.in-einer-datei')}</strong>,
             span: <span className="mono">{t('einrichtung.assistent.einrichtungscode-2')}</span>,
-            span2: <span className="mono">{'/volume1/docker/dms/geheim'}</span>,
+            span2: <span className="mono">{'/data/geheim'}</span>,
+            span3: <span className="mono">{'/volume1/docker/dms/geheim'}</span>,
           })}
         </li>
       </ol>

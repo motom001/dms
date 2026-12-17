@@ -102,7 +102,7 @@
   "notfall.seite.titel": "Emergency access",
   "notfall.seite.fehler": "That didn’t work. Please try again.",
   "notfall.seite.verbindung": "Ablago can’t be reached right now. Check the connection and try again.",
-  "notfall.seite.heimnetz.rat": "If you are on your home Wi-Fi and still see this message, open Ablago via its address in the home network, for example the NAS’s IP address. If that doesn’t help, there is still the route via the RESCUE file (administrator manual → Emergency).",
+  "notfall.seite.heimnetz.rat": "If you are on your home Wi-Fi and still see this message, open Ablago via its address in the home network, for example the IP address of the device Ablago runs on. If that doesn’t help, there is still the route via the RESCUE file (administrator manual → Emergency).",
   "notfall.seite.einleitung": "Locked out? With the emergency code from your emergency sheet you can get back in. It is in the box “Locked out?” at the bottom of the sheet.",
   "notfall.seite.code": "Emergency code",
   "notfall.seite.code.platzhalter": "XXXX-XXXX-XXXX-…",

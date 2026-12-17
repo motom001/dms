@@ -16,6 +16,8 @@ import {
   type KatalogPaket,
   type KatalogVersion,
   katalogPaketZu,
+  darfAusCode,
+  gleicheDarf,
 } from '../../../../shared/src/pakete';
 import { fehlendePflicht } from '../../../../shared/src/paketeinstellungen';
 import type { PaketQuelleEintrag } from '../index';
@@ -350,6 +352,9 @@ export abstract class PaketKataloge extends PaketHerkunft {
           version2: v.version,
         }),
       );
+    // Was Ablago darf (#2022): Der Assistent ordnet nach den Angaben im Katalog ein – das Archiv muss dazu passen.
+    if (v.darf && !gleicheDarf(v.darf, darfAusCode(paket.code?.info, paket.manifest.herausgeber)))
+      throw new Fachfehler(422, t('meldungen.pakete.darf-passt-nicht', { name: kp.name, version: v.version }));
     return { paket, kp, v, url, katalog, pruefung };
   }
 

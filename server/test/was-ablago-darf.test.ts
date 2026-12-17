@@ -18,7 +18,15 @@ import {
   type PaketeGrenze,
   type PaketStufe,
 } from '../../shared/src/darf';
-import { eingebauterHelfer, liesKatalog, paketStufe, type Katalog, type PaketCode } from '../../shared/src/pakete';
+import {
+  darfAusCode,
+  eingebauterHelfer,
+  liesKatalog,
+  paketStufe,
+  type Katalog,
+  type KatalogDarf,
+  type PaketCode,
+} from '../../shared/src/pakete';
 import { speicherDateien } from '../src/dateien/dateispeicher';
 import { Dienst } from '../src/dienst/dienst';
 import { speicherEinstellungen } from '../src/einstellungen/einstellungen';
@@ -55,10 +63,16 @@ const archiv = (d: Record<string, string>) =>
     new Date('2026-01-01T12:00:00Z'),
   );
 
-function katalog(eintraege: Array<Record<string, string>>, daten: Map<string, Buffer>) {
+/** Angaben `darf` im Katalog (#2022): wie die Registry aus dem Manifest, auf Wunsch je Paket verändert. */
+type MitDarf = boolean | ((id: string, echt: KatalogDarf) => KatalogDarf);
+
+function katalog(eintraege: Array<Record<string, string>>, daten: Map<string, Buffer>, mitDarf: MitDarf = false) {
   const pakete = new Map<string, Katalog['pakete'][number]>();
   for (const d of eintraege) {
-    const m = liesPaket(new Map(Object.entries(d).map(([n, x]) => [n, Buffer.from(x)]))).manifest;
+    const gelesen = liesPaket(new Map(Object.entries(d).map(([n, x]) => [n, Buffer.from(x)])));
+    const m = gelesen.manifest;
+    const echt = darfAusCode(gelesen.code?.info, m.herausgeber);
+    const darf = !mitDarf || m.code === undefined ? undefined : mitDarf === true ? echt : mitDarf(m.id, echt);
     const b = archiv(d);
     daten.set(`https://katalog.test/archive/${m.id}-${m.version}.zip`, b);
     const p = pakete.get(m.id) ?? {
@@ -84,6 +98,7 @@ function katalog(eintraege: Array<Record<string, string>>, daten: Map<string, Bu
         quelle: '',
         readme: '',
         changelog: '',
+        ...(darf ? { darf } : {}),
       },
       ...p.versionen.filter((v) => v.version !== m.version),
     ];
@@ -98,9 +113,9 @@ function katalog(eintraege: Array<Record<string, string>>, daten: Map<string, Bu
   daten.set(KATALOG, Buffer.from(JSON.stringify(k)));
 }
 
-async function aufbau(eintraege: Array<Record<string, string>>, grenze?: PaketeGrenze) {
+async function aufbau(eintraege: Array<Record<string, string>>, grenze?: PaketeGrenze, mitDarf: MitDarf = false) {
   const daten = new Map<string, Buffer>();
-  katalog(eintraege, daten);
+  katalog(eintraege, daten, mitDarf);
   const einst = speicherEinstellungen();
   if (grenze) await einst.schreibe('darf', { pakete: grenze, selbst: 'vorschlag', hoechstens: {}, herkunft: 'neu' });
   const d = new Dienst(speicherRepo(), speicherDateien(), { einstellungen: einst });
@@ -401,6 +416,38 @@ describe('Was Ablago darf im Einrichtungsassistenten (#1566, #1591)', () => {
     assert.equal(geladen.length, new Set(geladen).size, `jedes Archiv einmal: ${geladen.join(', ')}`);
     await p.katalogStufen(PAKETE_GRENZEN[0]);
     assert.equal(geladen.length, new Set(geladen).size, 'auch beim nächsten Aufruf nicht neu');
+  });
+
+  it('Angaben im Katalog (#2022): Einordnung ohne ein einziges Archiv, mit demselben Ergebnis', async () => {
+    const pakete = [ARTEN.vorlagen, ARTEN.lokal, ARTEN.netz, ocr];
+    const ohne = await aufbau(pakete);
+    const mit = await aufbau(pakete, undefined, true);
+    const geladen: string[] = [];
+    const lies = mit.daten.get.bind(mit.daten);
+    mit.daten.get = (url: string) => {
+      if (url !== KATALOG && !url.endsWith('.sig')) geladen.push(url);
+      return lies(url);
+    };
+    for (const grenze of PAKETE_GRENZEN) {
+      const sortiert = (x: Awaited<ReturnType<Paketverwaltung['katalogStufen']>>) => [...x.pakete].sort((a, b) => a.id.localeCompare(b.id));
+      assert.deepEqual(sortiert(await mit.p.katalogStufen(grenze)), sortiert(await ohne.p.katalogStufen(grenze)), grenze);
+    }
+    assert.deepEqual(geladen, [], 'kein Archiv geladen');
+  });
+
+  it('Angaben im Katalog (#2022): Installieren prüft sie gegen das Archiv und bricht bei Abweichung ab', async () => {
+    const leise = (id: string, echt: KatalogDarf) => (id === 'dienst' ? { ...echt, netz: [] } : echt);
+    const { p, d } = await aufbau([ARTEN.netz, ARTEN.lokal], 'netz', leise);
+    await assert.rejects(
+      installiere(p, 'dienst'),
+      (e: unknown) => e instanceof Fachfehler && e.status === 422 && /passen nicht zum Paket/.test(e.message),
+    );
+    await installiere(p, 'helfer');
+    assert.deepEqual(
+      (await d.kern.repo.listePakete()).map((x) => x.id),
+      ['helfer'],
+      'nur das passende Paket installiert',
+    );
   });
 
   for (const grenze of PAKETE_GRENZEN)
