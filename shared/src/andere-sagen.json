@@ -42,6 +42,9 @@
     "Link": [
       "Verweis"
     ],
+    "Nachweise": [
+      "Beleg"
+    ],
     "NAS": [
       "Gerät, auf dem Ablago läuft"
     ],
@@ -63,6 +66,9 @@
     "Server": [
       "Gerät, auf dem Ablago läuft"
     ],
+    "Steuerunterlagen": [
+      "Beleg"
+    ],
     "Tab": [
       "Register"
     ],
@@ -71,6 +77,9 @@
     ],
     "To-do-Liste": [
       "Zu erledigen"
+    ],
+    "Unterlagen für den Steuerberater": [
+      "Beleg"
     ],
     "Verknüpfung": [
       "Verweis"
@@ -85,6 +94,9 @@
   "en": {
     "case": [
       "Folder"
+    ],
+    "documents for the tax adviser": [
+      "Receipt"
     ],
     "file": [
       "Document",
@@ -104,6 +116,9 @@
     ],
     "link": [
       "Link (field)"
+    ],
+    "proof": [
+      "Receipt"
     ],
     "record": [
       "Folder"
@@ -128,6 +143,9 @@
     ],
     "task list": [
       "To do"
+    ],
+    "tax documents": [
+      "Receipt"
     ],
     "to-do list": [
       "To do"
