@@ -60,6 +60,7 @@ Code, Oberfläche und Handbuch von Ablago benutzen dieselben deutschen Wörter. 
 | Link | `Direktlink` | Link (address) |
 | Mappe | `Mappe` | Folder |
 | Mappentyp | `Mappentyp` | Folder type |
+| Namensregel | `namensregel`, `dokumentnameAus` | Naming rule |
 | Niederlassung | `basis:niederlassung` | Branch |
 | Notiz | `Notiz` | Note |
 | Nummernkreis | `Nummernkreis` | Number sequence |

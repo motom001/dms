@@ -60,6 +60,7 @@ Ablago's code, interface and manuals use the same German words. This list gives,
 | Link | `Direktlink` | Link (address) |
 | Mappe | `Mappe` | Folder |
 | Mappentyp | `Mappentyp` | Folder type |
+| Namensregel | `namensregel`, `dokumentnameAus` | Naming rule |
 | Niederlassung | `basis:niederlassung` | Branch |
 | Notiz | `Notiz` | Note |
 | Nummernkreis | `Nummernkreis` | Number sequence |
