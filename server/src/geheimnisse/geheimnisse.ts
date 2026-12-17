@@ -27,6 +27,7 @@ export type GeheimArt =
   | 'zweifaktor'
   | 'dokpasswort'
   | 'paket'
+  | 'paket_benutzer'
   | 'aufruf'
   | 'aussen'
   | 'pruefwort'
@@ -101,6 +102,12 @@ export const GEHEIM_ARTEN: Record<GeheimArt, { name: string; bereich: string; wo
     bereich: 'Pakete',
     wo: t('meldungen.geheimnisse.in-den-einstellungen-des'),
   },
+  // Einstellungen je Benutzer (#2163), z. B. das App-Kennwort zum eigenen Kalender.
+  paket_benutzer: {
+    name: t('meldungen.geheimnisse.paket-benutzer'),
+    bereich: 'Pakete',
+    wo: t('meldungen.geheimnisse.paket-benutzer.wo'),
+  },
   aufruf: { name: t('meldungen.geheimnisse.aufruf'), bereich: 'Automatisierungen', wo: t('meldungen.geheimnisse.aufruf.wo') },
   aussen: { name: t('meldungen.geheimnisse.aussen'), bereich: 'Automatisierungen', wo: t('meldungen.geheimnisse.aussen.wo') },
   pruefwort: {
@@ -131,6 +138,7 @@ export function artVon(f: Pick<Fundstelle, 'quelle' | 'schluessel'>): GeheimArt 
   if (k.startsWith('zweifaktor_') && k !== 'zweifaktor_pflicht' && k !== 'zweifaktor_pflicht_seit') return 'zweifaktor';
   if (k.startsWith('dokpasswoerter_')) return 'dokpasswort';
   if (k.startsWith('paket:')) return 'paket';
+  if (k.startsWith('paketbenutzer:')) return 'paket_benutzer';
   if (k === 'pruefwort') return 'pruefwort';
   return 'sonstige';
 }
@@ -192,6 +200,10 @@ export function bestandAus(
         was = t('meldungen.geheimnisse.gemerktes-passwort-fuer-dokumente', { wert: f.titel || t('meldungen.geheimnisse.einem-benutzer') });
       else if (art === 'paket')
         was = `Paket „${f.schluessel.slice('paket:'.length)}“: ${String(w.pfad.filter((x) => typeof x === 'string' && x !== 'werte').join('.') || 'Geheimnis')}`;
+      else if (art === 'paket_benutzer')
+        was = t('meldungen.geheimnisse.paket-benutzer.was', {
+          paket: f.schluessel.slice('paketbenutzer:'.length),
+        });
       else if (art === 'aufruf') was = t('meldungen.geheimnisse.aufruf.was', { wert: f.titel || t('meldungen.geheimnisse.ohne-namen') });
       else if (art === 'aussen') was = t('meldungen.geheimnisse.aussen.was', { wert: f.titel || t('meldungen.geheimnisse.ohne-namen') });
       else if (art === 'mail') was = t('meldungen.geheimnisse.passwort-des-mailservers');

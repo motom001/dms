@@ -95,6 +95,17 @@ export interface PostAnschluss {
   sichereZuordnung(e: PostErkennung, autoTypen: Set<string>): { ziel: { mappeId: string } | null; grund: string };
 }
 
+/** Eine neue Post, wie sie das Anlegen prüft – noch ohne Id. */
+const entwurfVon = (typ: Mappentyp, werte: Werte, von: string | null): Mappe => ({
+  id: '00000000-0000-4000-8000-000000000000',
+  typId: typ.id,
+  werte,
+  erstellt: new Date().toISOString(),
+  erstelltVon: von,
+  geaendert: new Date().toISOString(),
+  geaendertVon: von,
+});
+
 export class PostDienst {
   constructor(
     private readonly kern: Kern,
@@ -228,18 +239,8 @@ export class PostDienst {
       {},
       this.verschluessele,
     );
-    if (z && !z.admin) {
-      const entwurf: Mappe = {
-        id: '00000000-0000-4000-8000-000000000000',
-        typId: typ.id,
-        werte,
-        erstellt: new Date().toISOString(),
-        erstelltVon: ich.id,
-        geaendert: new Date().toISOString(),
-        geaendertVon: ich.id,
-      };
-      if (!(await this.rechteAn(z, entwurf, true)).C) throw new Fachfehler(403, t('meldungen.dienst.post-anlegen-darfst-du'));
-    }
+    if (z && !z.admin && !(await this.rechteAn(z, entwurfVon(typ, werte, ich.id), true)).C)
+      throw new Fachfehler(403, t('meldungen.dienst.post-anlegen-darfst-du'));
     await this.pruefeVerweisziele(z, typ, werte, alt);
     await this.pruefeWerte(typ, werte);
     // Vorgegebene Id (#196): Eingangskanäle merken sie sich vorher und erkennen nach einem Absturz, dass es die Post schon gibt.
@@ -261,6 +262,27 @@ export class PostDienst {
     });
     protokoll.modul('ablage').info('Post angelegt', { mappe: m.id, kanal: werte.kanal });
     return { ...m, titel };
+  }
+
+  /**
+   * Darf diese Person Post für `an` anlegen (#2004, „Dokumente anfordern“)? Dieselbe Prüfung wie beim Anlegen: Post
+   * muss sich anlegen lassen, und die Person braucht das Recht C an einer neuen, eingehenden Post mit diesem „an“.
+   */
+  async darfAnlegen(z: Zugriff, an: string | null): Promise<boolean> {
+    const { post: typ } = await this.kern.system();
+    if (!darfPostAnlegen(typ)) return false;
+    if (z.admin) return true;
+    const werte: Werte = {
+      betreff: t('meldungen.dienst.neue-post'),
+      datum: heuteIn(),
+      kanal: POST_KANAL.hochgeladen,
+      richtung: POST_RICHTUNG.eingehend,
+      stand: POST_STAND.neu,
+      von: null,
+      bezug: null,
+      an,
+    };
+    return (await this.rechteAn(z, entwurfVon(typ, werte, z.ich.id), true)).C;
   }
 
   /**

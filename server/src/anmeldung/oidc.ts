@@ -23,6 +23,7 @@ import { t } from '../sprache/sprache';
  * Getestet gegen das Verhalten von Entra ID, Google, Keycloak, Authentik und Authelia.
  */
 
+import { BILD_MAX } from '../../../shared/src/profilbild';
 const log = protokoll.modul('konto');
 
 /** Das Nötigste von fetch (ohne DOM-Typen), damit Tests einen Anbieter nachstellen können. */
@@ -34,6 +35,7 @@ export type Abruf = (
   status: number;
   json(): Promise<unknown>;
   text(): Promise<string>;
+  arrayBuffer?(): Promise<ArrayBuffer>;
   headers?: { get(name: string): string | null };
 }>;
 
@@ -89,6 +91,11 @@ export interface AnbieterIdentitaet {
   email: string;
   name: string;
   gruppen: string[];
+  /**
+   * Profilbild beim Anbieter holen (#431), falls er eines nennt: Claim `picture` (https) oder bei Microsoft Entra das
+   * Foto über Microsoft Graph. Läuft auf dem Server; null = keines.
+   */
+  bild?: () => Promise<Buffer | null>;
 }
 
 const b64url = (b: Buffer) => b.toString('base64url');
@@ -273,7 +280,7 @@ export class Oidc {
     return this.deps.jetzt?.() ?? Date.now();
   }
   /** Externe Dienste (#565): jeder Abruf beim Anbieter wird gemessen (Dauer bis zur Antwort, Bytes, Ergebnis) – ohne Adresse. */
-  private abruf(url: string, init: Parameters<Abruf>[1] | undefined, funktion: 'konfiguration' | 'schluessel' | 'token') {
+  private abruf(url: string, init: Parameters<Abruf>[1] | undefined, funktion: 'konfiguration' | 'schluessel' | 'token' | 'bild') {
     const f = this.deps.abruf ?? (fetch as unknown as Abruf);
     return extern
       .messe({ dienst: 'oidc', funktion }, async (m) => {
@@ -455,7 +462,12 @@ export class Oidc {
       body.set('client_secret', secret);
     }
     const r = await this.abruf(d.token_endpoint, { method: 'POST', headers: koepfe, body: body.toString() }, 'token');
-    const antwort = (await r.json().catch(() => null)) as { id_token?: string; error?: string; error_description?: string } | null;
+    const antwort = (await r.json().catch(() => null)) as {
+      id_token?: string;
+      access_token?: string;
+      error?: string;
+      error_description?: string;
+    } | null;
     if (!r.ok || !antwort?.id_token) {
       throw new Fachfehler(
         502,
@@ -473,7 +485,44 @@ export class Oidc {
       if (!(x instanceof SchluesselFehlt)) throw x;
       claims = pruefeIdToken(antwort.id_token, await this.schluessel(d, true), p);
     }
-    return identitaetAus(claims, e.gruppenClaim);
+    const bild = this.bildQuelle(claims, e.aussteller, antwort.access_token);
+    return { ...identitaetAus(claims, e.gruppenClaim), ...(bild ? { bild } : {}) };
+  }
+
+  /**
+   * Woher das Profilbild kommt (#431): Claim `picture`, wenn es eine https-Adresse ist; bei Microsoft Entra (kein
+   * `picture` im Token) das Foto über Microsoft Graph mit dem Zugriffstoken der Anmeldung. Höchstens BILD_MAX Bytes,
+   * 10 Sekunden; 404 heißt: keines.
+   */
+  private bildQuelle(claims: Record<string, unknown>, aussteller: string, zugriff: string | undefined) {
+    const p = typeof claims.picture === 'string' ? claims.picture : '';
+    let url: string | null = null;
+    let koepfe: Record<string, string> = {};
+    if (/^https:\/\//i.test(p)) url = p;
+    else if (zugriff && /^https:\/\/login\.microsoftonline\.(com|us)\//i.test(aussteller)) {
+      url = 'https://graph.microsoft.com/v1.0/me/photos/240x240/$value';
+      koepfe = { authorization: `Bearer ${zugriff}` };
+    }
+    if (!url) return null;
+    const ziel = url;
+    return async (): Promise<Buffer | null> => {
+      const f = this.deps.abruf ?? (fetch as unknown as Abruf);
+      const r = await extern.messe({ dienst: 'oidc', funktion: 'bild' }, async (m) => {
+        const x = await f(ziel, {
+          headers: { ...koepfe, accept: 'image/png, image/jpeg, image/webp' },
+          signal: AbortSignal.timeout(10_000),
+        });
+        m.erste();
+        if (!x.ok) m.ergebnis('fehler');
+        return x;
+      });
+      if (r.status === 404) return null;
+      if (!r.ok || !r.arrayBuffer) throw new Error(`HTTP ${r.status}`);
+      if (Number(r.headers?.get('content-length')) > BILD_MAX) throw new Error('zu groß');
+      const b = Buffer.from(await r.arrayBuffer());
+      if (b.length > BILD_MAX) throw new Error('zu groß');
+      return b;
+    };
   }
 
   /** Abmelde-Adresse beim Anbieter (RP-initiated logout), falls eingeschaltet und angeboten. */

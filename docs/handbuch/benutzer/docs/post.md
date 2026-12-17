@@ -85,6 +85,22 @@ Ist ein [Postfach](https://help.ablago.app/admin/aktuell/postfaecher/) eingerich
 
 Ist ein [Eingangsordner](https://help.ablago.app/admin/aktuell/eingangsordner/) eingerichtet, scannst du einfach in diesen Ordner („Scan to Folder“ am Scanner). **Jede Datei wird eine eigene neue Post** mit Kanal *Ordner*; den Betreff nimmt Ablago aus dem Dateinamen. Scannst du in deinen eigenen Unterordner, z. B. `eingang/lena@example.org/`, steht die Post gleich **für dich** bei dir unter „Zu erledigen“. Die Datei verschwindet danach aus dem Ordner: Je nach Einstellung liegt sie in `erledigt/` oder ist gelöscht. Was Ablago nicht übernehmen kann (z. B. eine leere oder zu große Datei), landet in `fehler/`.
 
+### Dokumente anfordern { #dokumente-anfordern }
+
+Liegen Unterlagen bei anderen – beim Bruder, beim Pflegedienst, beim Steuerbüro oder bei Kundschaft –, müssen sie dafür kein Konto in deiner Ablage haben. Schick ihnen einen **Hochlade-Link**: Was sie darüber hochladen, kommt als neue Post zu dir.
+
+1. Öffne **Neue Post** und wähle oben **Dokumente anfordern**.
+2. Gib einen **Titel** ein (er steht über der Hochladeseite und wird zum Betreff der Post) und wahlweise einen **Text**, z. B. „Bitte die Bescheide der Pflegekasse von 2026“.
+3. Wähle, **wer die Post bekommt** – du selbst oder eine andere Person deiner Ablage. Bei ihr steht die Post unter „Zu erledigen“.
+4. Lege fest, **wie lange** der Link gilt (bis 90 Tage) und **wie viele Dateien** höchstens hochkommen dürfen (bis 50). Wahlweise ein **Passwort** (mindestens 8 Zeichen) – schick es getrennt vom Link, z. B. per SMS.
+5. **Link anlegen** und den Link kopieren. Er wird nur dieses eine Mal angezeigt; Ablago speichert ihn nicht im Klartext.
+
+Wer den Link öffnet, sieht nur den **Namen deiner Ablage**, deinen Titel und Text und ein Feld zum Hochladen – nichts aus der Ablage selbst, auch nicht, was andere schon hochgeladen haben. Wahlweise trägt die Person ihren Namen ein; er steht an der Post unter *Von*. Alle Dateien eines Besuchs kommen in **eine** Post, ihre Dokumente tragen die Herkunft *über einen Hochlade-Link*. Es gelten dieselben Grenzen wie beim normalen Hochladen (höchstens 100 MB je Datei). In der Historie der Post steht, über welchen Link sie kam.
+
+Unter **Dokumente anfordern → Meine Hochlade-Links** siehst du deine Links mit Empfänger, Zahl der Dateien und Ablauf. **Widerrufen** macht einen Link sofort ungültig. Ein Link gilt außerdem nicht mehr, wenn er abgelaufen oder voll ist oder dein Konto deaktiviert wird. Für alle, die ihn öffnen, sieht ein ungültiger Link gleich aus – egal warum.
+
+Dokumente anfordern kannst du für alle, für die du auch Post anlegen darfst. Nach mehreren falschen Passwörtern oder sehr vielen Dateien in kurzer Zeit bremst Ablago eine Weile, damit niemand den Link zum Raten oder zum Überlasten nutzt.
+
 ![+ Neu](bilder/neu-knopf.png)
 
 Unter der Ansicht **Post** findest du alle Post, auch die zugeordnete und erledigte, mit den Unteransichten **Eingegangen** und **Versendet**.

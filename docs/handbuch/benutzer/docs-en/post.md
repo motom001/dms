@@ -85,6 +85,22 @@ If whoever administers your Ablago has set up a [mailbox](https://help.ablago.ap
 
 If whoever administers your Ablago has set up an [Intake folder](https://help.ablago.app/admin/aktuell/en/eingangsordner/), you simply scan into this folder ("Scan to Folder" on the scanner). **Every file becomes a separate new post** with the channel *Folder*; Ablago takes the subject from the file name. If you scan into your own subfolder, e.g. `eingang/lena@example.org/`, the post is **for you** straight away and appears under "To do" for you. The file then disappears from the folder: depending on the setting, it is in `erledigt/` or deleted. What Ablago can't take over (e.g. an empty or too large file) ends up in `fehler/`.
 
+### Requesting documents { #dokumente-anfordern }
+
+If documents are with other people – your brother, the care service, the tax office or customers – they don't need an account in your Library. Send them an **upload link**: what they upload through it arrives as new post for you.
+
+1. Open **New post** and choose **Request documents** at the top.
+2. Enter a **title** (it is shown at the top of the upload page and becomes the subject of the post) and optionally a **text**, e.g. "Please upload the care insurance notices from 2026".
+3. Choose **who receives the post** – yourself or another person in your Library. The post shows up under "To do" for them.
+4. Set **how long** the link is valid (up to 90 days) and **how many files** may be uploaded at most (up to 50). Optionally a **password** (at least 8 characters) – send it separately from the link, e.g. by text message.
+5. **Create link** and copy the link. It is shown only this once; Ablago does not store it in plain text.
+
+Whoever opens the link only sees the **name of your Library**, your title and text and a field for uploading – nothing from the Library itself, not even what others have already uploaded. Optionally the person enters their name; it appears on the post under *From*. All files of one visit go into **one** post, their documents carry the origin *via an upload link*. The same limits as for normal uploads apply (at most 100 MB per file). The post's history shows which link it came through.
+
+Under **Request documents → My upload links** you see your links with recipient, number of files and expiry. **Revoke** makes a link invalid immediately. A link also stops working when it has expired or is full or your account is deactivated. To everyone who opens it, an invalid link looks the same – whatever the reason.
+
+You can request documents for everyone you may create post for. After several wrong passwords or very many files in a short time, Ablago slows down for a while so that nobody can use the link to guess or to overload it.
+
 ![+ New](bilder/neu-knopf.png)
 
 Under the view **Post** you find all post, including assigned and completed post, with the sub-views **Received** and **Sent**.
