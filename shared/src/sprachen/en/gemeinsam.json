@@ -1160,6 +1160,7 @@
   "model.bereits-vergeben": "Already taken.",
   "model.ueber-die-schnittstelle": "via the interface for programs",
   "model.ueber-webdav": "via WebDAV",
+  "model.ueber-einen-hochlade-link": "via an upload link",
   "model.per-e-mail": "by email",
   "model.aus-dem-eingangsordner": "from the intake folder",
   "model.von-einem-paket": "by a package",

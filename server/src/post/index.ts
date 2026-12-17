@@ -5,3 +5,4 @@ export { PostSystemmappen, type SystemkontoEintrag, type SystemmappenAnschluss, 
 export { Eingangskanaele, type EingangskanaeleTeile, type Fundstelle } from './eingangskanaele';
 export { PostFotos, type FotoAnschluss, type FotoTeile } from './foto';
 export { PostLeerseiten, type LeerseitenPlan, type LeerseitenStand, type LeerseitenTeile } from './leerseiten';
+export { HochladeLinksDienst, HOCHLADEN_DATEIEN_JE_IP, HOCHLADEN_FEHLER_MAX } from './hochladelinks';

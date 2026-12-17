@@ -54,6 +54,7 @@ Ablago's code, interface and manuals use the same German words. This list gives,
 | Herausgeber | `herausgeber`, `InstalliertesPaket.herausgeber` | Publisher |
 | Hinweis von Paketen | `PaketHinweis`, `dms:hinweise` | Note from a package |
 | Historie | `Historieneintrag` | History |
+| Hochlade-Link | `hochladeLinks`, `hochlade_links` | Upload link |
 | Ist Teil einer anderen Mappe | `Mappentyp.teilVon`, `gehoertZu`, `shared/src/teile.ts` | Is part of another folder |
 | Kachel | `Kachel` | Tile |
 | Kann aus Post angelegt werden | `Mappentyp.ausPost` | Can be created from post |

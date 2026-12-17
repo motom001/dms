@@ -18,6 +18,7 @@ import { speicherGeheimnisse } from './geheimnisse';
 import { speicherHistorie, speicherUebertragen } from './historie';
 import { speicherMappenLesen, speicherMappenSchreiben, speicherMappenTitel, speicherSystemmappen, speicherVerweise } from './mappen';
 import { speicherNotfallkontakte } from './notfallkontakte';
+import { speicherHochladeLinks } from './hochladelinks';
 import { speicherNotizen } from './notizen';
 import { speicherNummern } from './nummern';
 import { speicherPakete, speicherPaketVerlauf } from './pakete';
@@ -65,6 +66,7 @@ export function speicherRepo(): Repo {
     ...speicherFavoriten(sp),
     ...speicherAuskunft(sp),
     ...speicherNotfallkontakte(sp),
+    ...speicherHochladeLinks(sp),
     ...speicherPapierkorb(sp),
     ...speicherDokumentPapierkorb(sp),
     ...speicherLoeschprotokoll(sp),

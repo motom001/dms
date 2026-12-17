@@ -7,6 +7,7 @@ import { starteSammler } from './diagnose';
 import { starteErreichbarkeit } from './erreichbar';
 import { Rueckfragen } from './bausteine';
 import { Abrufseite } from './abruf';
+import { Hochladeseite } from './hochladen';
 import { Notfallseite } from './notfall';
 import { PcAnmeldung } from './pc';
 import { Fehlergrenze } from './Fehlergrenze';
@@ -28,6 +29,15 @@ export function zeige() {
       <StrictMode>
         <Fehlergrenze>
           <Abrufseite />
+        </Fehlergrenze>
+      </StrictMode>,
+    );
+  } else if (location.pathname === '/hochladen') {
+    // Öffentliche Hochladeseite eines Hochlade-Links (#2004): eigenständig – ohne Anmeldung, Kontostatus und Diagnose.
+    wurzel.render(
+      <StrictMode>
+        <Fehlergrenze>
+          <Hochladeseite />
         </Fehlergrenze>
       </StrictMode>,
     );

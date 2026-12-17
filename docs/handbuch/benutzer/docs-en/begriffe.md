@@ -340,6 +340,10 @@ See also: [Links (tab)](#verknupfungen), [Export](#export), [Archive version](#a
 A to do set by hand for a particular day (folder ▾ → Remind). Until that day it is listed on the folder under “Planned”; technically a run of the automation template “Remind”. Elsewhere also called: follow-up, resubmission.  
 See also: [Planned](#geplant), [Automation template](#automatisierungsvorlage).
 
+<a id="dokumente-anfordern"></a>**Request documents** (*Dokumente anfordern*) · ✓ everyday word · everyone  
+Under New post, create an upload link through which others send files without an account. They arrive as new post for the chosen person.  
+See also: [Upload link](#hochlade-link), [New post](#neue-post).
+
 <a id="suchfeld-oben"></a>**Search box at the top** (*Suchfeld oben*) · ✓ everyday word · everyone  
 The one search box in the header, on every page of the Library. Enter shows all hits in the advanced search; in a view it filters the list and shows the scope as a chip “in: …”.  
 See also: [Advanced search](#erweiterte-suche), [View](#ansicht).
@@ -370,6 +374,10 @@ See also: [Task](#aufgabe), [Deadline](#frist).
 <a id="zum-nachsehen"></a>**To review** (*Zum Nachsehen*) · ~ with explanation · everyone  
 List in the Library with everything Ablago applied on its own with “Do everything, I check afterwards” – post assigned, empty fields filled, folder created –, newest first, with the reason. Each entry has “Correct”, “Wrong” (undoes it and notes that it was wrong) and “Undo”. On the left among the views while something is open, and as a notice on the home page.  
 See also: [What Ablago may do](#was-ablago-darf), [New post](#neue-post), [History](#historie).
+
+<a id="hochlade-link"></a>**Upload link** (*Hochlade-Link*) · ~ with explanation · everyone  
+A link with an expiry date, a maximum number of files and optionally a password. Whoever has it only sees the name of the Library and the text of the requesting person and can upload files – nothing from the Library itself. Can be revoked at any time; every upload is recorded in the post's history and in the log.  
+See also: [Request documents](#dokumente-anfordern), [New post](#neue-post).
 
 ## Administration (workbench) {#verwaltung-werkbank}
 
