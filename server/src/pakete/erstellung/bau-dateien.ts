@@ -48,8 +48,7 @@ export function genutzteFunktionen(x: {
   // Feldkennung und Abgleich mit dem Dokument (#1717).
   if (JSON.stringify(paketTypen).includes('"kennung":[') || paketTypen.some((t) => (t.felder as Felder).some((f) => !!f.abgleich)))
     genutzt.push('kennung');
-  // Genauigkeit Monat (#1722): Ältere Ablago zeigen den Monatsletzten als Tag und lesen „April 2028“ nicht.
-  if (paketTypen.some((t) => (t.felder as Felder).some((f) => f.genauigkeit === 'monat'))) genutzt.push('datumMonat');
+  genutzt.push(...datumGenauigkeit(paketTypen.flatMap((t) => t.felder as Felder)));
   if (paketTypen.some((t) => (t.felder as Felder).some((f) => Array.isArray(f.vorbelegen) && f.vorbelegen.length)))
     genutzt.push('vorbelegen');
   if (paketTypen.some((t) => 'gehoertZu' in t)) genutzt.push('teile');
@@ -280,5 +279,16 @@ export function dateienVon(x: BauTeile): Datei[] {
     { name: 'CHANGELOG.md', daten: Buffer.from(changelog) },
     { name: 'LICENSE', daten: Buffer.from(lizenzDatei) },
     { name: 'tests/erwartung.yaml', daten: y(erwartung) },
+  ];
+}
+
+/**
+ * Genauigkeit an Datumsfeldern: Monat (#1722) – ältere Ablago zeigen den Monatsletzten als Tag und lesen „April 2028“
+ * nicht; Jahr und Monatserster (#1715) – ältere zeigen den Tag und kennen den Ersten nicht.
+ */
+function datumGenauigkeit(felder: Felder): Array<'datumMonat' | 'datumJahr'> {
+  return [
+    ...(felder.some((f) => f.genauigkeit === 'monat') ? (['datumMonat'] as const) : []),
+    ...(felder.some((f) => f.genauigkeit === 'jahr' || f.monatstag != null) ? (['datumJahr'] as const) : []),
   ];
 }

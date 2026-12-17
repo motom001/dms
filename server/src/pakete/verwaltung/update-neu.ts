@@ -136,8 +136,10 @@ function datumNeu(f: PaketFeld, g: Feld): Array<{ key: string; label: string; vo
   const vorgaben: Partial<Feld> = {
     ...(grenzen && istDatumsgrenze(f.min) ? { min: f.min } : {}),
     ...(grenzen && istDatumsgrenze(f.max) ? { max: f.max } : {}),
-    // Genauigkeit Monat (#1722, „nächste HU“): Gespeicherte Daten bleiben, angezeigt wird ihr Monat.
-    ...(f.genauigkeit === 'monat' && g.genauigkeit !== 'monat' ? { genauigkeit: 'monat' as const } : {}),
+    // Genauigkeit Monat oder Jahr (#1722, #1715, „nächste HU“): Gespeicherte Daten bleiben, angezeigt wird ihr Monat
+    // bzw. Jahr. Der Tag (`monatstag`) gilt erst für neue Eingaben.
+    ...((f.genauigkeit === 'monat' || f.genauigkeit === 'jahr') && !g.genauigkeit ? { genauigkeit: f.genauigkeit } : {}),
+    ...(f.monatstag === 'erster' && !g.monatstag ? { monatstag: 'erster' as const } : {}),
   };
   return Object.keys(vorgaben).length ? [{ key: g.key, label: g.label, vorgaben }] : [];
 }

@@ -559,6 +559,7 @@
   "datum.kalenderwoche": "Calendar week",
   "datum.heute": "Today",
   "datum.monat-platzhalter": "MM/YYYY",
+  "datum.jahr-platzhalter": "YYYY",
   "muster.datum.titel": "Date",
   "muster.datum.text": "Type a date as usual; a click into the field or on the calendar icon opens the calendar with week numbers (ISO 8601). Alt + Down arrow opens it from the keyboard.",
   "muster.datum.rechts": "At the right edge",

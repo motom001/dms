@@ -60,6 +60,7 @@ const FELD = [
   'waehrung',
   'negativ',
   'genauigkeit',
+  'monatstag',
   'optionen',
   'mehrfach',
   'ziel',
