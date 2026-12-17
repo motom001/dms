@@ -1,4 +1,6 @@
 /** Aufgaben (Arbeitsspeicher, #54) und Aufgaben bei Personen ohne Leserecht (#798). */
+import { FRIST_SCHLUESSEL, FRIST_VERLAENGERT } from '../../../../shared/src/auskunft';
+import type { Aufgabe } from '../../../../shared/src/model';
 import { randomUUID } from 'node:crypto';
 import { t } from '../../sprache/sprache';
 import type { RepoTeil } from '..';
@@ -103,6 +105,7 @@ export function speicherAufgaben(sp: SpeicherKontext) {
       const a = aufgaben.get(id);
       if (a && !a.erledigt) a.text = text;
     },
+    verlaengereFrist: async (id, datum, text) => verlaengereFrist(aufgaben.get(id), datum, text),
     async fristAufgaben(mappeIds) {
       return [...aufgaben.values()]
         .filter((a) => a.art === 'frist' && mappen.has(a.mappeId) && (!mappeIds || mappeIds.includes(a.mappeId)))
@@ -184,4 +187,11 @@ export function speicherAufgabenDurch(sp: SpeicherKontext) {
         .map(mitMappe);
     },
   } satisfies RepoTeil;
+}
+
+/** Antwortfrist einer Auskunft verlängern (#669): nur eine offene, noch nicht verlängerte. */
+function verlaengereFrist(a: Aufgabe | undefined, datum: string, text: string): boolean {
+  if (!a || a.erledigt || a.feldKey !== FRIST_SCHLUESSEL) return false;
+  Object.assign(a, { datum, text, feldKey: FRIST_VERLAENGERT });
+  return true;
 }

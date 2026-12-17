@@ -64,7 +64,12 @@ export interface NachsehenAnschluss {
   texte(typ: Mappentyp, werte: Record<string, Wert>): Promise<Record<string, string>>;
   /** Aufgabe „Automatisch zugeordnet – bitte prüfen“ erledigen (wenn noch offen). */
   erledigeAufgabe(id: string, von: string): Promise<void>;
+  /** Welche dieser Mappen (oder Post) es noch gibt – in der Ablage oder im Papierkorb (#1854). */
+  vorhanden(ids: string[]): Promise<Set<string>>;
 }
+
+/** So viele Mappen prüft das Aufräumen je Abfrage (#1854). */
+const AUFRAEUMEN_STAPEL = 500;
 
 const gleich = (a: unknown, b: unknown) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
 const leer = (v: unknown) => v === null || v === undefined || v === '' || (Array.isArray(v) && !v.length);
@@ -300,5 +305,22 @@ export class Nachsehen {
     if (e.art !== 'mappe.endgueltig_geloescht' || typeof e.daten.mappe !== 'string') return;
     const n = await this.speicher.loescheZu(e.daten.mappe);
     if (n) log.info('Zum Nachsehen: Einträge zur endgültig gelöschten Mappe entfernt', { mappe: e.daten.mappe, anzahl: n });
+  }
+
+  /**
+   * Verwaiste Einträge aufräumen (#1854, nächtlich): Einträge, deren Mappe oder Post es weder in der Ablage noch im
+   * Papierkorb gibt – endgültig gelöscht vor #1784 oder ein Löschereignis, das der Verteiler aufgegeben hat. Einträge zu
+   * Dingen im Papierkorb bleiben (Wiederherstellen). Gibt die Zahl der entfernten Einträge zurück.
+   */
+  async raeumeVerwaisteAuf(): Promise<number> {
+    const ids = await this.speicher.bezogene();
+    let n = 0;
+    for (let i = 0; i < ids.length; i += AUFRAEUMEN_STAPEL) {
+      const stapel = ids.slice(i, i + AUFRAEUMEN_STAPEL);
+      const da = await this.a.vorhanden(stapel);
+      for (const id of stapel) if (!da.has(id)) n += await this.speicher.loescheZu(id);
+    }
+    if (n) log.info('Zum Nachsehen: verwaiste Einträge entfernt', { anzahl: n });
+    return n;
   }
 }

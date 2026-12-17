@@ -223,6 +223,8 @@ Das Löschprotokoll vermerkt entfernte Vorgaben als „Unbenutzte Vorgaben eines
 
 **Nach neuen Versionen suchen** fragt die Kataloge ab (auf Knopfdruck) und markiert unter **Installiert** jedes Paket, für das es Neueres gibt, mit der neuen Version. Im Paket zeigt **Auf … aktualisieren …** eine Vorschau mit dem, was dazukommt, und einem Link zu den Änderungen. Nach dem Update verschwindet der Merker sofort; gibt es inzwischen eine noch neuere Version, steht diese da.
 
+**Neue Ergänzungen** zu installierten Paketen (etwa „Abruf beim KBA“ zum Paket Fahrzeuge) zeigt Ablago nach der Suche oben in einem eigenen Hinweis: „Neu für Fahrzeuge: Abruf beim KBA“. Am Knopf steht dann zusätzlich „1 neue Ergänzung“. Installiert wird nichts von selbst, denn manche Ergänzungen holen Daten aus dem Netz. **Ansehen und installieren** öffnet die Ergänzung (bei mehreren das Hauptpaket mit „Dazu passend“). **Ausblenden** merkt sich dein Browser; kommt später eine weitere Ergänzung dazu, steht sie wieder da.
+
 Ein Update bringt, was das Paket neu oder anders mitbringt – außer es [baut um](#umbau), dann sagt die Vorschau das ausdrücklich:
 
 - neue Mappentypen und Ansichten,
@@ -807,7 +809,7 @@ Jeder sieht dabei nur Mappen, die er lesen darf. Den Vektor des Suchbegriffs lie
 | **Vektoren von** | nur, wenn mehrere Pakete mit diesem Recht installiert sind: welches Paket die Vektoren liefert |
 | **Wechsel zu …** | nur während eines Wechsels: für wie viele Dokumente das neue Paket schon gerechnet hat („x von y Dokumenten“) |
 
-**Mehrere Pakete mit Vektoren** (etwa **KI lokal – Ähnlichkeit** und **KI lokal – Ähnlichkeit genau**): Die Vektoren liefert immer nur eins. Ohne Wahl ist es wie bisher das erste nach seiner Kennung. Wählen kannst du auf der Seite des anderen Pakets mit **Vektoren von diesem Paket**. Vorher fragt Ablago nach und nennt, wie lange das Nachrechnen ungefähr dauert – aus der Zahl der Dokumente und der Zeit, die das Paket bisher je Dokument gebraucht hat. Hat es noch keine Dokumente gerechnet, steht dort nur, dass es auf kleinen Geräten (etwa einem Raspberry Pi) Stunden dauern kann. Während des Wechsels:
+**Mehrere Pakete mit Vektoren** (etwa **KI lokal – Ähnlichkeit** und **KI lokal – Ähnlichkeit Stufe 2**): Die Vektoren liefert immer nur eins. Ohne Wahl ist es wie bisher das erste nach seiner Kennung. Wählen kannst du auf der Seite des anderen Pakets mit **Vektoren von diesem Paket**. Vorher fragt Ablago nach und nennt, wie lange das Nachrechnen ungefähr dauert – aus der Zahl der Dokumente und der Zeit, die das Paket bisher je Dokument gebraucht hat. Hat es noch keine Dokumente gerechnet, steht dort nur, dass es auf kleinen Geräten (etwa einem Raspberry Pi) Stunden dauern kann. Während des Wechsels:
 
 - rechnet das neue Paket den Bestand im Hintergrund nach, gedrosselt wie unten beschrieben; den Fortschritt zeigt die Zeile **Wechsel zu …**;
 - sucht Ablago weiter mit den Vektoren des bisherigen Pakets – „Ähnliche Dokumente“ und ähnliche Treffer bleiben also vollständig;

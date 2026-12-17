@@ -223,6 +223,8 @@ The deletion log records removed presets as "unused package presets removed".
 
 **Look for new versions** queries the catalogues (at the push of a button) and marks every package under **Installed** for which there is something newer, with the new version. In the package, **Update to … …** shows a preview of what is added and a link to the changes. After the update the marker disappears at once; if there is an even newer version by now, that one is shown.
 
+**New add-ons** for installed packages (such as "Abruf beim KBA" for the package Fahrzeuge) are shown by Ablago after the search at the top in a notice of their own: "New for Fahrzeuge: Abruf beim KBA". The button then also says "1 new add-on". Nothing is installed by itself, because some add-ons fetch data from the internet. **View and install** opens the add-on (with several, the main package with "Goes with it"). **Hide** is remembered by your browser; if another add-on comes along later, it shows up again.
+
 An update brings what the package brings new or changed – unless it [converts](#umbau); then the preview says so explicitly:
 
 - new folder types and views,
@@ -807,7 +809,7 @@ Everyone only sees folders they may read. The package supplies the vector of the
 | **Vectors from** | only when several packages with this permission are installed: which package supplies the vectors |
 | **Switching to …** | only during a switch: for how many documents the new package has already computed ("x of y documents") |
 
-**Several packages with vectors** (for instance **Local AI – similarity** and **Local AI – similarity, accurate**): only one of them supplies the vectors. Without a choice it is, as before, the first by its identifier. You choose on the other package's page with **Vectors from this package**. Ablago asks first and says roughly how long recalculating takes – from the number of documents and the time the package has needed per document so far. If it hasn't computed any documents yet, it only says that this can take hours on small devices (such as a Raspberry Pi). During the switch:
+**Several packages with vectors** (for instance **Local AI – similarity** and **KI lokal – Ähnlichkeit Stufe 2**): only one of them supplies the vectors. Without a choice it is, as before, the first by its identifier. You choose on the other package's page with **Vectors from this package**. Ablago asks first and says roughly how long recalculating takes – from the number of documents and the time the package has needed per document so far. If it hasn't computed any documents yet, it only says that this can take hours on small devices (such as a Raspberry Pi). During the switch:
 
 - the new package recalculates the existing stock in the background, throttled as described below; the line **Switching to …** shows the progress;
 - Ablago keeps searching with the previous package's vectors – "Similar documents" and similar results stay complete;

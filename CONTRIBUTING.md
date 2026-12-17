@@ -6,8 +6,27 @@ Danke für dein Interesse an Ablago! **Issues und Pull Requests sind auf Deutsch
 
 1. **Erst ein Issue**, als User Story („Als … möchte ich …, damit …“) mit Akzeptanzkriterien. Das gilt für Wünsche wie für Fehler.
 2. **Diskussion im Issue**, bis klar ist, was gebaut wird.
-3. **Umgesetzt wird nur, was das Label `freigegeben` trägt.** Dieses Label vergibt allein der Maintainer ([@motom001](https://github.com/motom001)). Pull Requests zu nicht freigegebenen Issues werden nicht gemergt.
+3. **Umgesetzt wird nur, was im Status *Backlog* oder weiter steht.** Neue Issues beginnen als *Draft*; wer im Repository mitarbeitet (Collaborator, etwa der Maintainer [@motom001](https://github.com/motom001)), schiebt sie nach *Backlog*, sobald klar ist, was gebaut wird. Das ist die Freigabe. Ein Pull Request zu einem Issue im *Draft* geht automatisch zurück in den Entwurf, bis das Issue geklärt ist (siehe unten).
 4. **Pull Request** mit `Closes #…`, Tests, angepasstem Handbuch und – wenn er das Programm ändert – einem Notizschnipsel `docs/releases/neu/<branch>.md` (erste Zeile `art: patch`, `art: minor` oder `art: keine`, darunter die Release-Notizen). Die Versionsnummer entsteht erst beim Merge (Entwicklerhandbuch → Release). Gemergt wird nur vom Maintainer.
+
+## Wo ein Issue steht
+
+Jedes Issue trägt den **Status** von GitHub (Feld oben am Issue, #2113):
+
+| Status | Bedeutung | Wer setzt ihn |
+|---|---|---|
+| Draft | Idee, braucht noch Klärung; jedes neue Issue beginnt hier | GitHub beim Anlegen, wer klärt |
+| Backlog | geklärt und freigegeben, noch niemand dran | Collaborators des Repositorys |
+| Todo | jemand hat es übernommen und plant | wer es übernimmt |
+| In progress | wird gebaut | wer den Entwurfs-PR mit `Closes #…` öffnet (GitHub macht es nicht immer selbst) |
+| In review | fertig, wartet auf CI oder Review | wer den PR auf „Ready for review“ stellt |
+| Done / Not planned | erledigt oder verworfen | GitHub beim Merge / der Maintainer |
+
+Deshalb wird jeder Pull Request **erst als Entwurf** geöffnet, mit `Closes #…` in der Beschreibung. Entwürfe bekommen nur die schnellen Prüfungen. Steht ein verknüpftes Issue noch auf *Draft*, stellt die Prüfung „Issue-Status“ den Pull Request zurück in den Entwurf und sagt warum; so laufen keine schweren Prüfungen für etwas, das noch nicht geklärt ist.
+
+Sagt der Maintainer in einem Gespräch oder Kommentar, dass ein Issue umgesetzt werden kann, schiebt es derjenige, der es umsetzt, selbst nach *Backlog*.
+
+Per API (für Werkzeuge und Agenten): `gh api -X PATCH repos/<owner>/<repo>/issues/<n> -f status="Todo"`. Möglich sind die Namen aus `gh api repos/<owner>/<repo>/planning-statuses` (Draft, Backlog, Todo, In progress, In review). Gelesen wird der Status mit `gh api repos/<owner>/<repo>/issues/<n> --jq .status`.
 
 ## Neue Abhängigkeiten nur mit Begründung
 

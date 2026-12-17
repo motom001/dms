@@ -176,6 +176,22 @@ export const AEHNLICH_AB = 0.45;
 export const TIPPFEHLER_MIN = 4;
 
 /**
+ * Wortformen (#1321): grober Wortstamm eines gefalteten Worts für Deutsch und Englisch – „rechnungen“ → „rechnung“,
+ * „versicherungen“ → „versicherung“, „invoices“ → „invoic“. In PostgreSQL bestimmt den Stamm der Snowball-Stemmer der
+ * Sprachen der Ablage (`to_tsvector`); diese Näherung gilt nur im Arbeitsspeicher (Tests, Vorführung). Der Stamm bleibt
+ * mindestens {@link STAMM_MIN} Zeichen lang.
+ */
+export function grobStamm(wort: string): string {
+  for (const e of ['ungen', 'ies', 'ern', 'en', 'er', 'es', 'em', 'e', 'n', 's'])
+    if (wort.endsWith(e) && wort.length - e.length >= STAMM_MIN) return e === 'ungen' ? wort.slice(0, -2) : wort.slice(0, -e.length);
+  return wort;
+}
+/** Wortformen erst ab einem so langen Stamm – „Ei“ und „Eier“ sind keine Wortformen mit gutem Vorschlag. */
+export const STAMM_MIN = 4;
+/** Höchstens so viele Zeichen länger als der Stamm darf eine Wortform sein („rechnung“ → „rechnungen“, nicht „rechnungsbetrag“). */
+export const WORTFORM_LAENGER_MAX = 4;
+
+/**
  * Lautschlüssel nach der Kölner Phonetik (#510): „Meier“, „Mayer“, „Maier“ und „Meyer“ ergeben „67“. Für gefaltete
  * Wörter (Kleinbuchstaben, ohne Umlaute); andere Zeichen zählen nicht. Genauso in der Datenbank (`dms_koelner`,
  * Migration 130) – beide müssen dasselbe liefern.

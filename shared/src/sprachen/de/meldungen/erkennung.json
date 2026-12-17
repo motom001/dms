@@ -91,5 +91,8 @@
   "erkennung.zusatzdienst-abgelehnt": "Der Zusatzdienst E-Rechnung konnte diese Datei nicht lesen.",
   "erkennung.zusatzdienst-ausgelastet": "Der Zusatzdienst E-Rechnung ist gerade ausgelastet. Bitte gleich noch einmal versuchen.",
   "erkennung.zusatzdienst-aus": "Für die lesbare Ansicht braucht es den Zusatzdienst E-Rechnung (Werkbank → Pakete → E-Rechnung lesen).",
-  "erkennung.zusatzdienst-ansicht-name": "lesbar"
+  "erkennung.zusatzdienst-ansicht-name": "lesbar",
+  "erkennung.abgleich-gefunden": "{wert} aus {titel} steht im Dokument",
+  "erkennung.abgleich-nicht-gefunden": "Nichts aus {titel} im Dokument gefunden – bitte selbst prüfen",
+  "erkennung.abgleich-nicht-geprueft": "Nicht geprüft: keine verknüpfte Mappe mit Werten zum Vergleichen"
 }

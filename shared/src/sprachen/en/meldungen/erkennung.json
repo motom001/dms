@@ -91,5 +91,8 @@
   "erkennung.zusatzdienst-abgelehnt": "The e-invoice add-on service could not read this file.",
   "erkennung.zusatzdienst-ausgelastet": "The e-invoice add-on service is busy right now. Please try again in a moment.",
   "erkennung.zusatzdienst-aus": "The readable view needs the e-invoice add-on service (Workbench → Packages → Read e-invoice).",
-  "erkennung.zusatzdienst-ansicht-name": "readable"
+  "erkennung.zusatzdienst-ansicht-name": "readable",
+  "erkennung.abgleich-gefunden": "{wert} from {titel} appears in the document",
+  "erkennung.abgleich-nicht-gefunden": "Nothing from {titel} found in the document – please check yourself",
+  "erkennung.abgleich-nicht-geprueft": "Not checked: no linked folder with values to compare"
 }

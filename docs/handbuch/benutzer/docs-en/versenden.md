@@ -136,7 +136,24 @@ Packages can add their own entries to the **Folder ▾** menu, e.g. **Add templa
 
     The package acts on your behalf: it can never do more than you can do with the folder yourself, and never more than it announced when it was installed. If a package is not responding, you see "The package … is not responding right now" – try again later.
 
-    **Add template** (Contracts package) opens [Letter from template](#brief-aus-vorlage) with the package's templates – styled like a package action.
+    **Add template** (Contracts package) opens [Letter from template](#brief-aus-vorlage) with the package's templates – styled like a package action. **Download for your taxes** (Finances package) packs the receipts of a tax year into a ZIP file, see [below](#fuer-die-steuer-herunterladen).
+
+## Download for your taxes { #fuer-die-steuer-herunterladen }
+
+Under **Receipts** on a *tax year* (Finances package) you find everything you assigned to that year – wage tax certificate, donation receipt, invoices, tax assessment. **Folder ▾ → Download for your taxes** and then **Download ZIP** gives you all of it in one file, e.g. `Steuerjahr 2025.zip` – for your tax adviser, a wage tax assistance association or for yourself when filling in your tax return.
+
+??? info "More"
+    **What is in the ZIP file:**
+
+    - **One directory per type**, e.g. `Tax certificates`, `Invoices`, `Bank statements`. In it the documents of each receipt, named after the receipt; if a receipt has several documents, the file name follows.
+    - Each document in its [archive version](dokumente.md#archivfassung-pdfa) if there is one (a PDF/A that can still be opened in many years), otherwise the original. If the folder type requires a stamp, it is on it.
+    - **`uebersicht.csv`** and **`uebersicht.pdf`** (overview) – one line per receipt with **date**, **issuer**, **type** and **amount**, plus the receipt's title and its files in the ZIP file. Open the CSV file with Excel or LibreOffice; the PDF is ready to print. A receipt without a document only appears in the overview, with "no document".
+
+    **Where the columns come from:** *Date* is the date of the document, otherwise "Issued on" or the period; *issuer* is the "from" field (invoice issuer, employer, association …); *type* is the folder type, for tax certificates and bank statements with their type, e.g. "Tax certificate: Donation receipt"; *amount* is the receipt's amount, for the wage tax certificate the gross wages. If a detail is missing, the cell stays empty.
+
+    **Rights:** The action needs the same right as **Export** (E) in a view that shows the tax year. Receipts you may not export are left out of the file; Ablago tells you how many. Receipts you may not see at all don't appear.
+
+    **Traceable:** The download is listed in the tax year's **history** (with you and the package), on each receipt as a download and in the Workbench log.
 
 ## Copy link {#link-kopieren}
 

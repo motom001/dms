@@ -77,6 +77,8 @@ import { DatumEingabe, Feld } from '../bausteine';
 | `disabled` | disabled: field and calendar button |
 | `aria-label` | name when no visible label points to the input |
 | `nurMonat` | month and year only (#1722, date field with `genauigkeit: monat`): a text field “MM/YYYY” instead of the browser's date field, same calendar button; a day in the calendar picks its month. `setze` gets the last day of the month (`2028-04-30`) or – as long as the text can't be read – the text, so that validation reports it |
+| `nurJahr` | year only (#1715, `genauigkeit: jahr`): a text field “YYYY”, same calendar button; a day in the calendar picks its year. `setze` gets 31 December (`2031-12-31`) |
+| `monatstag` | with `nurMonat` or `nurJahr` (#1715): `erster` – `setze` gets the first day (`2026-11-01`, `2031-01-01`) instead of the last |
 
 ### Files and tests { #dateien }
 

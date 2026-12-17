@@ -49,4 +49,32 @@ describe('dms:vektor mit Art (#1706)', () => {
     await (x.vektorAnfrage as (t: string, ms: number) => Promise<unknown>).call(l, '', 1000);
     assert.deepEqual(gesendet, [{ aktion: 'dms:vektor', text: '' }]);
   });
+
+  it('Text ohne Kopf (#1712) nur zum Text eines Dokuments', async () => {
+    const d = new Dienst(speicherRepo(), speicherDateien(), { einstellungen: speicherEinstellungen() });
+    const konten = new Konten(speicherKontoRepo(), null, 'http://nas', d.systemtypen.benutzerspiegel());
+    const l = new Paketlaeufer({
+      dienst: d,
+      konten,
+      schluessel: new ApiSchluesselDienst(speicherApiSchluesselRepo()),
+      api: async () => ({ status: 404, kopf: {}, body: Buffer.from('{}') }),
+      einstellungen: async () => ({}),
+      speicher: { lies: async () => ({}), schreibe: async () => {} },
+      grenzen: { sekunden: 5, speicherMB: 16 },
+    });
+    const gesendet: unknown[] = [];
+    const x = l as unknown as Record<string, unknown>;
+    x.vektorPaket = () => 'ki_genau';
+    x.laeuft = () => true;
+    x.rufe = async (_p: string, _w: string, daten: unknown) => {
+      gesendet.push(daten);
+      return { ok: true, text: JSON.stringify({ modell: 'e5/8', vektor: [1, 0, 0, 0, 0, 0, 0, 0] }) };
+    };
+    await l.vektorFuer('Beispiel GmbH\nIhre Rechnung', 1000, 'dokument', 'Ihre Rechnung');
+    await l.vektorFuer('Rechnung', 1000, 'suche', 'nie');
+    assert.deepEqual(gesendet, [
+      { aktion: 'dms:vektor', text: 'Beispiel GmbH\nIhre Rechnung', art: 'dokument', textOhneKopf: 'Ihre Rechnung' },
+      { aktion: 'dms:vektor', text: 'Rechnung', art: 'suche' },
+    ]);
+  });
 });

@@ -22,6 +22,7 @@ You have scanned a paper and filed it in Ablago. May the original go now? Often 
 ## Keep the original {#original-behalten}
 
 - Certificates (birth, marriage, divorce) and identity documents
+- School, training, university and job references
 - Notarised contracts and documents about a house, flat or plot of land
 - Powers of attorney, advance healthcare directive, care directive
 - Will, ideally in official custody at the probate court
@@ -98,4 +99,4 @@ If the **Basis** package is installed (or your Library has the storage location 
 - [§ 14b Value Added Tax Act](https://www.gesetze-im-internet.de/ustg_1980/__14b.html): keeping invoices
 - [§ 420 Code of Civil Procedure](https://www.gesetze-im-internet.de/zpo/__420.html): presenting documents
 
-*As of: October 2026.*
+*As of: December 2026.*

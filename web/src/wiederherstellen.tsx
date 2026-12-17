@@ -7,6 +7,7 @@ import { Symbol, type SymbolName } from './Symbol';
 import {
   AbgleichTabelle,
   SchluesselFormular,
+  SicherungsAngaben,
   SicherungsListe,
   SicherungsOrdner,
   useWiederherstellung,
@@ -147,6 +148,7 @@ function AbgleichAnsicht({
   return (
     <>
       <h3 className="h3">{t('oberflaeche.wiederherstellen.abgleich-damals-heute')}</h3>
+      <SicherungsAngaben abgleich={abgleich} />
       {abgleich.vergleich.length > 0 && <AbgleichTabelle abgleich={abgleich} />}
       {abgleich.probleme.map((p) => (
         <div key={p} className="hinweis schlecht">
