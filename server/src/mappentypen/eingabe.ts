@@ -37,6 +37,7 @@ import { bereinigeFolgtAus } from '../../../shared/src/folgtaus';
 import { bereinigeAusDatum } from '../../../shared/src/ausdatum';
 import { bereinigeAuswahlReihenfolge } from '../../../shared/src/auswahlreihenfolge';
 import { bereinigeVorbelegen } from '../../../shared/src/vorbelegen';
+import { bereinigeDokumentabgleich } from '../../../shared/src/dokumentabgleich';
 import { HEUTE, type Feldformat } from '../../../shared/src/feldformate';
 import { bereinigeAuswahlfilter } from '../../../shared/src/sichten';
 import { bereinigeFrist } from '../../../shared/src/fristen';
@@ -144,6 +145,8 @@ export function bereinigeFeld(e: unknown): Feld {
     ...(typ === 'referenz' && !ziele.includes(BELIEBIGER_TYP) && bereinigeVorbelegen(f.vorbelegen).length
       ? { vorbelegen: bereinigeVorbelegen(f.vorbelegen) }
       : {}),
+    // Abgleich mit dem Dokument (#1717): nur an Auswahlfeldern; ob Verweis und Felder passen, prüft der Mappentyp.
+    ...(typ === 'auswahl' && bereinigeDokumentabgleich(f.abgleich) ? { abgleich: bereinigeDokumentabgleich(f.abgleich) } : {}),
     verweisart: f.verweisart === 'zugehoerigkeit' ? 'zugehoerigkeit' : 'bezug',
     // Fristen (#129): nur an Datumsfeldern.
     ...(typ === 'datum' && bereinigeFrist(f.frist) ? { frist: bereinigeFrist(f.frist) } : {}),

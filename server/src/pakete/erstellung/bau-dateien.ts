@@ -45,6 +45,9 @@ export function genutzteFunktionen(x: {
     genutzt.push('feldarten');
   if (paketTypen.some((t) => (t.felder as Felder).some((f) => f.typ === 'tabelle'))) genutzt.push('tabelle');
   if (JSON.stringify(paketTypen).includes('"art":"code"')) genutzt.push('codes');
+  // Feldkennung und Abgleich mit dem Dokument (#1717).
+  if (JSON.stringify(paketTypen).includes('"kennung":[') || paketTypen.some((t) => (t.felder as Felder).some((f) => !!f.abgleich)))
+    genutzt.push('kennung');
   // Genauigkeit Monat (#1722): Ältere Ablago zeigen den Monatsletzten als Tag und lesen „April 2028“ nicht.
   if (paketTypen.some((t) => (t.felder as Felder).some((f) => f.genauigkeit === 'monat'))) genutzt.push('datumMonat');
   if (paketTypen.some((t) => (t.felder as Felder).some((f) => Array.isArray(f.vorbelegen) && f.vorbelegen.length)))

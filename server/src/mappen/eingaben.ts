@@ -580,7 +580,7 @@ export class MappenEingaben {
   }
 
   /** Die Mappe `id` als Quelle für `f` (#1037): vom passenden Typ und mit dem Zugriff der Person lesbar – sonst null. */
-  private async lesbareQuelle(f: Feld, id: string, z?: Zugriff): Promise<{ mappe: Mappe; typ: Mappentyp } | null> {
+  async lesbareQuelle(f: Feld, id: string, z?: Zugriff): Promise<{ mappe: Mappe; typ: Mappentyp } | null> {
     const m = istUuid(id) ? await this.repo.holeMappe(id) : undefined;
     if (!m || !zielErlaubt(f, m.typId)) return null;
     if (z && !z.admin && z.typen && !z.typen.has(m.typId)) return null;

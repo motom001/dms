@@ -82,5 +82,8 @@
   "erkennung.selbsttest-ohne-einstellungen": "Der Selbsttest braucht die Einstellungen der Ablage – sie sind gerade nicht erreichbar.",
   "erkennung.postdiagnose-titel": "Warum liegt das in Neue Post?",
   "erkennung.postdiagnose-phase": "Post prüfen",
-  "erkennung.postdiagnose-einheit": "Post"
+  "erkennung.postdiagnose-einheit": "Post",
+  "erkennung.abgleich-gefunden": "{wert} aus {titel} steht im Dokument",
+  "erkennung.abgleich-nicht-gefunden": "Nichts aus {titel} im Dokument gefunden – bitte selbst prüfen",
+  "erkennung.abgleich-nicht-geprueft": "Nicht geprüft: keine verknüpfte Mappe mit Werten zum Vergleichen"
 }

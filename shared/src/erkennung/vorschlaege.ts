@@ -27,6 +27,7 @@ import { optionTexte } from '../beschriftung';
 import { nummerHinterWort, nummernWoerter } from './nummern';
 import { datenIn, datumsPaare, ungeklaerterZeitraum, zeitraumVorschlaege } from './zeitraum';
 import { pruefePlausibel } from './plausibel';
+import { wertBeiKennung } from './kennung';
 
 /* ---------- Vorschläge für die Felder eines Mappentyps ---------- */
 
@@ -99,8 +100,12 @@ export function fuellfelder(
   const markiert = geeignet.filter((f) => f.erkennung);
   return (
     (markiert.length ? markiert : geeignet)
-      // Erkennungswörter vor dem Wert (#1714) an einem Feld ohne erkennbare Art („Kilometerstand“, Zahl): als Nummer.
-      .map((f) => ({ feld: f, art: artVon(f) ?? (f.erkennung?.woerter?.vor?.length ? ('nummer' as const) : null) }))
+      // Erkennungswörter vor dem Wert (#1714) oder eine Feldkennung (#1717) an einem Feld ohne erkennbare Art
+      // („Kilometerstand“, Zahl; „HSN“, Text): als Nummer.
+      .map((f) => ({
+        feld: f,
+        art: artVon(f) ?? (f.erkennung?.woerter?.vor?.length || f.erkennung?.kennung?.length ? ('nummer' as const) : null),
+      }))
       // Erkennungswörter (#1689) beschreiben die Mappe, sie stehen nicht im Dokument – nie aus dem Dokument füllen.
       .filter((x): x is { feld: Feld; art: Erkennungsart } => !!x.art && x.art !== 'woerter')
   );
@@ -186,6 +191,8 @@ interface VorschlagLauf {
   erstes: Map<Erkennungsart, string>;
   /** Name des Typs (#1693): Nummer hinter ihm, wenn das Feld nur „Nummer“ heißt („Kontoauszug 1/2021“). */
   typName?: string;
+  /** Amtliche Feldkennungen aller Felder des Typs (#1717); null = nicht nutzen. */
+  kennungen: ReadonlySet<string> | null;
   vorschlag: (k: string) => Vorschlag | undefined;
 }
 
@@ -194,6 +201,11 @@ export interface VorschlagOptionen {
   gruppen?: readonly (readonly string[])[];
   /** Heute (#1693, „Datum weit in der Zukunft“); fehlt = jetzt. Für Tests. */
   heute?: Date;
+  /**
+   * Amtliche Feldkennungen nutzen (#1717); fehlt = ja. Nein, wenn der Text nicht zu diesem Typ gehört – etwa die
+   * Angaben für eine neue Organisation aus dem Brief eines anderen Typs: Kurze Kennungen wie „K“ wären dort Zufall.
+   */
+  kennungen?: boolean;
 }
 
 /**
@@ -243,10 +255,16 @@ export function vorschlaegeAus(
         .map((x) => [x.art, x.feld.key] as const),
     ),
     typName: t.name,
+    kennungen: opt.kennungen === false ? null : new Set(t.felder.flatMap((x) => x.erkennung?.kennung ?? [])),
   };
   // Erkennungshinweis mit Muster (#391) gewinnt vor allem anderen, danach die Erkennungswörter vor dem Wert aus dem
   // Paket (#1714) – auch vor Zeiträumen. „Fertig“ heißt auch: Die Wörter stehen da, aber ohne passenden Wert – leer.
-  const fertig = new Set(felder.filter(({ feld: f, art }) => nachMuster(f, lauf) || nachWoertern(f, art, lauf)).map((x) => x.feld.key));
+  // Amtliche Feldkennung (#1717) dazwischen: Steht sie im Text, gilt ihr Kästchen – auch wenn es leer ist.
+  const fertig = new Set(
+    felder
+      .filter(({ feld: f, art }) => nachMuster(f, lauf) || nachKennung(f, art, lauf) || nachWoertern(f, art, lauf))
+      .map((x) => x.feld.key),
+  );
   // Zeitraum (#1646): Datumspaare („vom 01.07.2012 – 31.07.2012“) gehen an Beginn und Ende – vor dem einzelnen Datum.
   for (const [k, x] of Object.entries(zeitraumVorschlaege(t, text, felder))) {
     const f = t.felder.find((y) => y.key === k);
@@ -325,6 +343,25 @@ function nachWoertern(f: Feld, art: Erkennungsart, l: VorschlagLauf): boolean {
   const lies = vor.length ? leserFuer(f, art) : null;
   const x = lies ? wertHinter<Wert>(l.text, vor, lies) : null;
   if (x && x !== 'leer') l.setze(f, x.wert, x);
+  return !!x;
+}
+
+/**
+ * Amtliche Feldkennung (#1717, `erkennung.kennung`): Der Wert rechts neben oder unter der Kennung gilt (Sicherheit hoch),
+ * gelesen wie hinter Erkennungswörtern. true = erledigt, auch wenn das Kästchen leer ist; false = keine Kennung im Text.
+ */
+function nachKennung(f: Feld, art: Erkennungsart, l: VorschlagLauf): boolean {
+  const kennungen = l.kennungen ? (f.erkennung?.kennung ?? []) : [];
+  if (!kennungen.length) return false;
+  // Text nimmt das ganze Kästchen („e9*2007/46*0412*05“); Datum, Zahl, Auswahl … lesen wie hinter Erkennungswörtern.
+  const lies = f.typ === 'text' || f.typ === 'langtext' ? null : leserFuer(f, art);
+  const wertVon = (roh: string): Wert | null => {
+    if (!lies) return formatFehler(f, roh, { felder: [f], werte: {} }) ? null : roh;
+    const x = lies(roh);
+    return x && x !== 'passtNicht' ? x.wert : null;
+  };
+  const x = wertBeiKennung(l.text, kennungen, { bekannt: l.kennungen!, teil: f.erkennung?.teil, passt: (w) => wertVon(w) != null });
+  if (x && x !== 'leer') l.setze(f, wertVon(x.wert)!, { sicherheit: 'hoch', fundstelle: x.fundstelle });
   return !!x;
 }
 

@@ -14,6 +14,7 @@ import { DMS_ZUSAMMENGESETZT_AB } from '../../../../shared/src/zusammengesetzt';
 import { DMS_VORGABEN_AB } from '../../../../shared/src/vorgaben';
 import { DMS_ORGANISATION_AB } from '../../../../shared/src/organisation';
 import { DMS_CODES_AB } from '../../../../shared/src/codes';
+import { DMS_KENNUNG_AB } from '../../../../shared/src/erkennung/kennung';
 
 /**
  * Ab dieser Version kennt Ablago die Feldarten Zeitraum und Prozent und negative Beträge (#1035). Beim Einreihen auf die
@@ -38,6 +39,8 @@ export const MINDEST_FUNKTIONEN = {
   feldarten: { ab: FELDARTEN_AB, grund: t('meldungen.paketerstellung.feldarten') },
   // Erkennungsart „Code auf dem Dokument“ (#1723): Ältere Ablago übergehen die Art, das Feld bliebe ohne Vorschlag.
   codes: { ab: DMS_CODES_AB, grund: t('meldungen.paketerstellung.code-felder') },
+  // Feldkennung und Abgleich mit dem Dokument (#1717): Ältere Ablago übergehen beides, die Felder blieben ohne Vorschlag.
+  kennung: { ab: DMS_KENNUNG_AB, grund: t('meldungen.paketerstellung.kennung') },
   tabelle: { ab: DMS_TABELLE_AB, grund: t('meldungen.paketerstellung.tabelle') },
   datumMonat: { ab: DMS_DATUM_MONAT_AB, grund: t('meldungen.paketerstellung.datum-monat') },
   vorbelegen: { ab: DMS_VORBELEGEN_AB, grund: t('meldungen.paketerstellung.vorbelegen') },
