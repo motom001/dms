@@ -216,7 +216,9 @@ export function rechtePunkte(
       text: t('gemeinsam.pakete.wenn-karten'),
       hilfe: 'pakete.ereignisse',
       unter: c.wennKarten.map((k) => ({
-        text: k.mappentypen?.length ? t('gemeinsam.pakete.wenn-karte-mappe', { name: k.name, typen: k.mappentypen.map(typName).join(', ') }) : k.name,
+        text: k.mappentypen?.length
+          ? t('gemeinsam.pakete.wenn-karte-mappe', { name: k.name, typen: k.mappentypen.map(typName).join(', ') })
+          : k.name,
         hilfe: 'werkbank.automatisierungen' as const,
       })),
     });

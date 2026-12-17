@@ -101,8 +101,7 @@ async function aufbau() {
       ip: '1',
       benutzer: wieImModus((await konten.listeBenutzer()).find((b) => b.id === markus.id)!),
     } as unknown as Anfrage);
-  const benachrichtigungen = async () =>
-    (await d.ohneLeserecht.alleAufgaben()).filter((x) => x.empfaengerId === markus.id);
+  const benachrichtigungen = async () => (await d.ohneLeserecht.alleAufgaben()).filter((x) => x.empfaengerId === markus.id);
   const lege = (wenn: Record<string, unknown>, text: string) =>
     motor.lege(
       {
@@ -150,7 +149,14 @@ describe('Wenn-Karten aus Paketen: Manifest und Werte (#1318)', () => {
     assert.notEqual(f([{ schluessel: 'a', name: 'A', mappentypen: ['dms:vertrag'] }]), '', 'nicht lesbarer Typ');
     assert.notEqual(f([{ schluessel: 'a', name: 'A', mappentypen: ['*'] }], ['*']), '', 'alle Typen');
     assert.notEqual(f([{ schluessel: 'A!', name: 'A' }]), '', 'Schlüssel');
-    assert.notEqual(f([{ schluessel: 'a', name: 'A' }, { schluessel: 'a', name: 'B' }]), '', 'doppelt');
+    assert.notEqual(
+      f([
+        { schluessel: 'a', name: 'A' },
+        { schluessel: 'a', name: 'B' },
+      ]),
+      '',
+      'doppelt',
+    );
     assert.notEqual(f([{ schluessel: 'a', name: 'A', werte: [{ schluessel: 'titel', name: 'T' }] }]), '', 'reservierter Platzhalter');
     assert.notEqual(f([{ schluessel: 'a', name: 'A', werte: [{ schluessel: 'x', name: 'X', typ: 'datei' }] }]), '', 'Werttyp');
     assert.notEqual(f(Array.from({ length: PAKET_WENN_GRENZEN.karten + 1 }, (_, i) => ({ schluessel: `k${i}`, name: 'K' }))), '');
@@ -190,7 +196,10 @@ describe('Wenn-Karten aus Paketen: Manifest und Werte (#1318)', () => {
       platzhalterFuer(d.wenn, null).map((x) => x.key),
       ['heute', 'automatisierung', 'zeitpunkt', 'konto'],
     );
-    const mit = platzhalterFuer({ art: 'paket', paket: 'rechnungen', karte: 'k', werte: ['betrag'], mappe: true, typ: null } as WennPaket, null);
+    const mit = platzhalterFuer(
+      { art: 'paket', paket: 'rechnungen', karte: 'k', werte: ['betrag'], mappe: true, typ: null } as WennPaket,
+      null,
+    );
     assert.ok(mit.some((x) => x.key === 'titel') && mit.some((x) => x.key === 'betrag'));
   });
 });
@@ -208,7 +217,11 @@ describe('Wenn-Karten aus Paketen: auslösen (#1318)', () => {
     const post = (await x.d.mappentypen.listeTypen()).find((t) => t.system === 'post')!;
     assert.deepEqual(karten?.[0].typen, [post.id]);
     const daten = (wenn: Record<string, unknown>) =>
-      bereinigeAutomatisierung({ name: 'x', wenn, dann: [{ id: 'a', art: 'aufgabe', als: 'benachrichtigung', empfaenger: [], text: 'x' }] });
+      bereinigeAutomatisierung({
+        name: 'x',
+        wenn,
+        dann: [{ id: 'a', art: 'aufgabe', als: 'benachrichtigung', empfaenger: [], text: 'x' }],
+      });
     const p = (wenn: Record<string, unknown>) => automatisierungsProbleme(daten(wenn), k).join(' ');
     assert.doesNotMatch(p({ art: 'paket', paket: 'rechnungen', karte: 'konto_leer', werte: [], mappe: false }), /Wenn-Karte/);
     assert.match(p({ art: 'paket', paket: 'rechnungen', karte: 'fehlt', werte: [], mappe: false }), /nicht mehr an/);
@@ -219,9 +232,15 @@ describe('Wenn-Karten aus Paketen: auslösen (#1318)', () => {
   it('nur das Paket über sein Dienstkonto; Werte als Platzhalter; Verlauf ohne Werte; Fehler werden abgelehnt', async () => {
     const x = await aufbau();
     await x.installiere();
-    await x.lege({ art: 'paket', paket: 'rechnungen', karte: 'konto_leer', werte: ['konto', 'dringend'], mappe: false }, 'Konto {konto} (dringend: {dringend})');
+    await x.lege(
+      { art: 'paket', paket: 'rechnungen', karte: 'konto_leer', werte: ['konto', 'dringend'], mappe: false },
+      'Konto {konto} (dringend: {dringend})',
+    );
     await fehler(x.alsMensch('konto_leer', { werte: { konto: 'Giro' } }), 403);
-    const r = (await x.alsPaket('rechnungen', 'konto_leer', { werte: { konto: 'Giro', dringend: true } })) as { status: number; body: unknown };
+    const r = (await x.alsPaket('rechnungen', 'konto_leer', { werte: { konto: 'Giro', dringend: true } })) as {
+      status: number;
+      body: unknown;
+    };
     assert.equal(r.status, 202);
     assert.deepEqual(r.body, { angenommen: true });
     await warte(async () => (await x.benachrichtigungen()).length === 1);
@@ -238,7 +257,10 @@ describe('Wenn-Karten aus Paketen: auslösen (#1318)', () => {
     const x = await aufbau();
     await x.installiere();
     const post = await x.d.post.legePostAn({ betreff: 'Stromrechnung' }, { id: x.markus.id, name: 'Markus' });
-    await x.lege({ art: 'paket', paket: 'rechnungen', karte: 'rechnung_erkannt', werte: ['betrag'], mappe: true, typ: null }, '{titel}: {betrag} €');
+    await x.lege(
+      { art: 'paket', paket: 'rechnungen', karte: 'rechnung_erkannt', werte: ['betrag'], mappe: true, typ: null },
+      '{titel}: {betrag} €',
+    );
     await fehler(x.alsPaket('rechnungen', 'rechnung_erkannt', { werte: { betrag: 42 } }), 400);
     await fehler(x.alsPaket('rechnungen', 'konto_leer', { mappe: post.id }), 400);
     await fehler(x.alsPaket('rechnungen', 'rechnung_erkannt', { mappe: '00000000-0000-4000-8000-00000000dead' }), 404);

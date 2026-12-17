@@ -174,7 +174,8 @@ async function adressen(e: MailEmpfaenger, c: KartenKontext): Promise<MailZiel[]
 
 /** Alle Adressen der Karte, je Adresse einmal (ohne Groß/klein); ohne Mappe nur Personen, Rollen und Adressen. */
 async function empfaengerDerMail(k: DannEmail, c: KartenKontext): Promise<MailZiel[]> {
-  const ohneMappe = !c.mappe && (istBetrieb(c.automatisierung.wenn) || istAufruf(c.automatisierung.wenn) || paketWennOhneMappe(c.automatisierung.wenn));
+  const ohneMappe =
+    !c.mappe && (istBetrieb(c.automatisierung.wenn) || istAufruf(c.automatisierung.wenn) || paketWennOhneMappe(c.automatisierung.wenn));
   // Ohne Mappe (Werkbank-Karten, Aufruf von außen) nur Personen, Rollen und Adressen – wie die Prüfung beim Speichern.
   const an = ohneMappe ? k.an.filter((e) => e.art === 'person' || e.art === 'rolle' || e.art === 'adresse') : k.an;
   const ziele = new Map<string, MailZiel>();

@@ -117,9 +117,14 @@ export abstract class AutomatisierungAusloesen extends AutomatisierungAusfuehren
     const w = paketWennWerte(k, eingabe.werte);
     if (w.fehler) return ablehnen(400, w.fehler);
     const mitMappe = !!k.mappentypen?.length;
-    if (mitMappe !== !!eingabe.mappe) return ablehnen(400, t(mitMappe ? 'automatisierung.paketwenn.mappe-fehlt' : 'automatisierung.paketwenn.ohne-mappe'));
+    if (mitMappe !== !!eingabe.mappe)
+      return ablehnen(400, t(mitMappe ? 'automatisierung.paketwenn.mappe-fehlt' : 'automatisierung.paketwenn.ohne-mappe'));
     if (mitMappe) {
-      const typen = await this.d.dienst.rechtepruefung.typverweise(paketId, await this.d.dienst.kern.repo.listePakete(), await this.d.dienst.kern.repo.listeTypen());
+      const typen = await this.d.dienst.rechtepruefung.typverweise(
+        paketId,
+        await this.d.dienst.kern.repo.listePakete(),
+        await this.d.dienst.kern.repo.listeTypen(),
+      );
       if (!eingabe.typ || !typen(k.mappentypen!).has(eingabe.typ)) return ablehnen(400, t('automatisierung.paketwenn.mappe-typ'));
     }
     const liste = (await this.d.repo.liste()).filter(
@@ -133,7 +138,15 @@ export abstract class AutomatisierungAusloesen extends AutomatisierungAusfuehren
         (!a.wenn.typ || a.wenn.typ === eingabe.typ),
     );
     await this.d.dienst.kern.repo
-      .notiereVerlauf([{ paket: paketId, art: 'aufruf', was: `wenn:${karte}`, ergebnis: 'ok', text: t('automatisierung.paketwenn.verlauf', { anzahl: liste.length }) }])
+      .notiereVerlauf([
+        {
+          paket: paketId,
+          art: 'aufruf',
+          was: `wenn:${karte}`,
+          ergebnis: 'ok',
+          text: t('automatisierung.paketwenn.verlauf', { anzahl: liste.length }),
+        },
+      ])
       .catch(leise('Verlauf des Pakets nicht geschrieben', 'automatisierung'));
     if (liste.length)
       await this.reihe(liste, {

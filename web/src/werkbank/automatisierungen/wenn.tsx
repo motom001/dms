@@ -51,7 +51,11 @@ export function neueWenn(art: string, alt: WennKarte, typ: Mappentyp | null, k: 
 
 /** Mappentyp, der beim Wechsel der Wenn-Karte bleibt: nur von Karten mit Mappentyp. */
 const typBleibt = (alt: WennKarte) =>
-  alt.art === 'zeitplan' || istBetrieb(alt) || istAufruf(alt) || istPaketWenn(alt) ? null : alt.art === 'datum' ? alt.typ : (alt.typ ?? null);
+  alt.art === 'zeitplan' || istBetrieb(alt) || istAufruf(alt) || istPaketWenn(alt)
+    ? null
+    : alt.art === 'datum'
+      ? alt.typ
+      : (alt.typ ?? null);
 
 /** Wenn-Karte eines Pakets (#1318) aus dem Wert „paket:<Paket>:<Karte>“; Werte und Mappe wie angemeldet. */
 function paketWennNeu(art: string, k: Kontextdaten): WennKarte {

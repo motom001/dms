@@ -55,7 +55,8 @@ export function liesWennKarten(roh: unknown, lesen: string[], fehler: string[]):
     fehler.push(t('gemeinsam.pakete.code-wenn-karten-liste'));
     return [];
   }
-  if (roh.length > PAKET_WENN_GRENZEN.karten) fehler.push(t('gemeinsam.pakete.code-wenn-karten-max', { anzahl: PAKET_WENN_GRENZEN.karten }));
+  if (roh.length > PAKET_WENN_GRENZEN.karten)
+    fehler.push(t('gemeinsam.pakete.code-wenn-karten-max', { anzahl: PAKET_WENN_GRENZEN.karten }));
   const aus: PaketWennKarte[] = [];
   for (const [i, k] of roh.slice(0, PAKET_WENN_GRENZEN.karten).entries()) {
     const karte = liesWennKarte(k, i, lesen, fehler);
@@ -110,7 +111,13 @@ function liesWerte(roh: unknown, karte: string, fehler: string[]) {
     const s = text(y.schluessel, 40),
       n = text(y.name, 80),
       typ = y.typ ?? 'text';
-    if (!NAME.test(s) || RESERVIERT.includes(s) || !n || !(PAKET_WENN_WERTTYPEN as readonly unknown[]).includes(typ) || aus.some((z) => z.schluessel === s)) {
+    if (
+      !NAME.test(s) ||
+      RESERVIERT.includes(s) ||
+      !n ||
+      !(PAKET_WENN_WERTTYPEN as readonly unknown[]).includes(typ) ||
+      aus.some((z) => z.schluessel === s)
+    ) {
       fehler.push(t('gemeinsam.pakete.code-wenn-karten-wert', { schluessel: karte, nr: j + 1 }));
       continue;
     }

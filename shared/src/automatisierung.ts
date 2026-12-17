@@ -22,14 +22,7 @@
 import { EREIGNISKATALOG, KATALOG_ARTEN, wennFaehig, type BetriebWenn } from './ereignisse';
 import { bereinigeBetrieb, betriebKurz, betriebPlatzhalter, betriebProbleme, istBetrieb } from './automatisierung-werkbank';
 import { aufrufKurz, aufrufPlatzhalter, bereinigeAufruf, istAufruf } from './automatisierung-aufruf';
-import {
-  bereinigePaketWenn,
-  istPaketWenn,
-  paketWennKurz,
-  paketWennOhneMappe,
-  paketWennPlatzhalter,
-  paketWennProbleme,
-} from './paketwenn';
+import { bereinigePaketWenn, istPaketWenn, paketWennKurz, paketWennOhneMappe, paketWennPlatzhalter, paketWennProbleme } from './paketwenn';
 import { aussenKurz, aussenProbleme, bereinigeAussen, istAussenKarte } from './automatisierung-aussen';
 import { bereinigeVerknuepft, verknuepftKurz, verknuepftProbleme } from './automatisierung-verknuepft';
 import { auskunftKurz, auskunftProbleme, bereinigeAuskunft } from './automatisierung-auskunft';
@@ -698,8 +691,8 @@ export function wennText(
         : istPaketWenn(w)
           ? paketWennText(w, typ, k)
           : w.art === 'zeitplan'
-          ? `${zeitplanText(w)}${w.jeBenutzer ? t('gemeinsam.automatisierung.fuer-jeden-benutzer', { wert: w.rolle ? t('gemeinsam.automatisierung.der-rolle', { wert: k.rollen.find((r) => r.id === w.rolle)?.name ?? '?' }) : '' }) : ''}`
-          : `${typ && EREIGNISKATALOG[w.art].gruppe !== 'benutzer' ? `${typ.name} ` : ''}${w.art === 'mappe.geaendert' && w.angelegt ? t('gemeinsam.automatisierung.angelegt-oder', { wert: ereignisName(w.art) }) : ereignisName(w.art)}`;
+            ? `${zeitplanText(w)}${w.jeBenutzer ? t('gemeinsam.automatisierung.fuer-jeden-benutzer', { wert: w.rolle ? t('gemeinsam.automatisierung.der-rolle', { wert: k.rollen.find((r) => r.id === w.rolle)?.name ?? '?' }) : '' }) : ''}`
+            : `${typ && EREIGNISKATALOG[w.art].gruppe !== 'benutzer' ? `${typ.name} ` : ''}${w.art === 'mappe.geaendert' && w.angelegt ? t('gemeinsam.automatisierung.angelegt-oder', { wert: ereignisName(w.art) }) : ereignisName(w.art)}`;
 }
 
 const istFeldKarte = (d: DannKarte): d is Extract<DannKarte, { art: 'feld' | 'feld_verknuepft' }> =>
