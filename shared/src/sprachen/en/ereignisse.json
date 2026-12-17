@@ -77,6 +77,8 @@
   "text.zeitplan.ausgefuehrt": "Job for a package: an automation with the card “Run package on schedule” has run at its time – with task, date and planned time.",
   "name.kalender.abgleich": "Sync calendar",
   "text.kalender.abgleich": "Job for a package with settings per user: bring this user's calendar in line with their dates – with their settings, their address and their rights. Bundled, at most every 10 minutes per user, and at night.",
+  "name.kalender.aufraeumen": "Clean up calendar",
+  "text.kalender.aufraeumen": "Job for a package with settings per user: remove again what the package wrote into this user's calendar – after disconnecting, deactivating, deleting or when they may no longer use the package. With their settings and their address, without reading the library.",
   "gruppe.mappe": "Folders",
   "gruppe.zeit": "Time",
   "gruppe.person": "For people",

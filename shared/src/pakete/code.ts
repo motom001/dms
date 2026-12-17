@@ -300,7 +300,8 @@ function liesArchivAuswahl(roh: unknown, x: Record<string, unknown>, fehler: str
 
 /** Abgleich je Benutzer (#2166): nur für Pakete mit Einstellungen je Benutzer – sonst gibt es niemanden, für den er läuft. */
 function pruefeJeBenutzer(ereignisse: string[], jeBenutzer: boolean, fehler: string[]) {
-  if (ereignisse.includes('kalender.abgleich') && !jeBenutzer) fehler.push(t('gemeinsam.pakete.code-kalender-abgleich'));
+  if ((ereignisse.includes('kalender.abgleich') || ereignisse.includes('kalender.aufraeumen')) && !jeBenutzer)
+    fehler.push(t('gemeinsam.pakete.code-kalender-abgleich'));
 }
 
 /** Sicherung außer Haus (#585, #976): Lesen nur mit dem Ereignis und umgekehrt, Holen nur mit Lesen. */

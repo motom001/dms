@@ -42,6 +42,10 @@ import type { Dienst } from '../../dienst/dienst';
 import { Fachfehler } from '../../grundlagen/fehler';
 import { t } from '../../sprache/sprache';
 import { AKTION_MS, log, type AufrufBenutzer, type PaketOptionen } from './optionen';
+import { AUFRAEUMEN, jeBenutzerAuftrag } from './je-benutzer-auftraege';
+
+/** Beiseitegelegte Werte getrennter Benutzer bis zum Aufräumen (#2166) – mit `paketbenutzer:` vorn, also beim Schlüsselwechsel dabei. */
+const aufraeumSchluessel = (paket: string) => `${benutzerSchluessel(paket)}:aufraeumen`;
 
 /** Wer gerade handelt: der angemeldete Benutzer mit seinen Rollen (Ids der Rollen-Mappen). */
 export interface BenutzerImPaket {
@@ -62,6 +66,10 @@ export class PaketBenutzer {
 
   /** Nach dem Speichern eines Benutzers (#2166, Abgleich vormerken); setzt der Abgleich. */
   gespeichert?: (paket: string, benutzer: string) => Promise<void>;
+  /** Aufräumen beim Anbieter beauftragen (#2166); setzt der Abgleich. Ohne: Werte beim Trennen gleich weg. */
+  aufraeumen?: (paket: string, benutzer: string, grund: string) => Promise<void>;
+  /** Wer das Paket nutzen darf, hat sich geändert (#2166): Wer nicht mehr darf, wird getrennt; setzt der Abgleich. */
+  nutzungGeaendert?: (paket: string) => Promise<void>;
 
   /** Installierte Pakete mit Einstellungen je Benutzer. */
   private async pakete(): Promise<Array<{ p: InstalliertesPaket; e: Benutzereinstellungen }>> {
@@ -76,8 +84,8 @@ export class PaketBenutzer {
     return x;
   }
 
-  private async alle(paket: string): Promise<BenutzerWerteJePaket> {
-    const v = await this.d.kern.einstellungen?.lies(benutzerSchluessel(paket));
+  private async alle(paket: string, k = benutzerSchluessel(paket)): Promise<BenutzerWerteJePaket> {
+    const v = await this.d.kern.einstellungen?.lies(k);
     return v && typeof v === 'object' && !Array.isArray(v) ? (v as BenutzerWerteJePaket) : {};
   }
 
@@ -85,10 +93,9 @@ export class PaketBenutzer {
    * Werte aller Benutzer eines Pakets ändern. Mehrere Personen können gleichzeitig speichern: mit `tausche` (nur, wenn
    * noch der gelesene Stand drinsteht), sonst neu lesen und noch einmal.
    */
-  private async aendere(paket: string, f: (alle: BenutzerWerteJePaket) => BenutzerWerteJePaket) {
+  private async aendere(paket: string, f: (alle: BenutzerWerteJePaket) => BenutzerWerteJePaket, k = benutzerSchluessel(paket)) {
     const e = this.d.kern.einstellungen;
     if (!e) throw new Fachfehler(404, t('meldungen.dienst.einstellungen-sind-nicht'));
-    const k = benutzerSchluessel(paket);
     for (let i = 0; i < TAUSCH_VERSUCHE; i++) {
       const roh = (await e.lies(k)) ?? null;
       const alt = typeof roh === 'object' && roh && !Array.isArray(roh) ? (roh as BenutzerWerteJePaket) : {};
@@ -220,23 +227,85 @@ export class PaketBenutzer {
     return this.mein(ich, paket);
   }
 
-  /** Trennen: Werte und Zugangsdaten dieses Benutzers weg. (Das Aufräumen beim Anbieter kommt mit #2166.) */
+  /** Trennen in Mein Konto: Werte weg; räumt das Paket beim Anbieter auf (#2166), erst danach auch die Zugangsdaten. */
   async trenne(ich: BenutzerImPaket, paket: string): Promise<BenutzerPaket> {
     const x = await this.paket(paket);
-    if ((await this.alle(paket))[ich.id]) {
-      await this.aendere(paket, (a) => {
-        delete a[ich.id];
-        return a;
-      });
+    if (await this.trennen(paket, ich.id, 'getrennt'))
       log.info(`Paket ${x.p.name}: Benutzer hat die Verbindung getrennt`, { von: ich.email, paket });
-    }
     return this.stand(x, undefined, ich.sprache);
   }
 
-  /** Werte im Klartext für das Paket, für genau einen Benutzer; null = nicht verbunden. Nie über die API. */
-  async fuerPaket(paket: string, benutzer: string): Promise<Record<string, unknown> | null> {
+  /**
+   * Einen Benutzer von einem Paket trennen (#2166): Trennen, deaktiviert, gelöscht, darf das Paket nicht mehr nutzen. Hat
+   * das Paket `kalender.aufraeumen` abonniert, wandern seine Werte samt Zugangsdaten nach `…:aufraeumen` und das Paket
+   * bekommt den Auftrag; weg sind sie erst nach dem Aufräumen (oder dem letzten Versuch). Sonst gleich weg. false = war
+   * nicht verbunden.
+   */
+  async trennen(paket: string, benutzer: string, grund: string): Promise<boolean> {
+    const w = (await this.alle(paket))[benutzer];
+    if (!w) return false;
+    const p = (await this.pakete()).find((y) => y.p.id === paket)?.p;
+    const aufraeumen = jeBenutzerAuftrag(p, AUFRAEUMEN) ? this.aufraeumen : undefined;
+    if (aufraeumen) await this.aendere(paket, (a) => ({ ...a, [benutzer]: { ...w, stand: null } }), aufraeumSchluessel(paket));
+    await this.aendere(paket, (a) => {
+      delete a[benutzer];
+      return a;
+    });
+    if (aufraeumen) await aufraeumen(paket, benutzer, grund);
+    return true;
+  }
+
+  /**
+   * Aufruf zum Aufräumen (#2166): die Werte, die beim Trennen beiseitegelegt wurden – Netz nur zur damaligen Adresse,
+   * nie mit Titeln. null = nichts (mehr) aufzuräumen.
+   */
+  async aufrufZumAufraeumen(
+    paket: string,
+    benutzer: { id: string; sprache?: string | null },
+  ): Promise<{ einstellungen: Record<string, unknown>; benutzer: AufrufBenutzer } | null> {
     const x = (await this.pakete()).find((y) => y.p.id === paket);
-    const w = x ? (await this.alle(paket))[benutzer] : undefined;
+    const einstellungen = x ? await this.fuerPaket(paket, benutzer.id, aufraeumSchluessel(paket)) : null;
+    if (!x || !einstellungen) return null;
+    const adresse = adressfelder(x.e.beschreibung)
+      .map((f) => einstellungen[f.schluessel])
+      .find((v): v is string => typeof v === 'string' && !!v);
+    const host = adressHost(adresse);
+    const heimnetz = !!host && ((await this.nutzung(paket)).heimnetz ?? []).includes(host);
+    return {
+      einstellungen,
+      benutzer: {
+        id: benutzer.id,
+        sprache: benutzer.sprache ?? null,
+        zeitzone: zeitzone(),
+        netz: { adresse: adresse ?? null, heimnetz },
+        titel: false,
+      },
+    };
+  }
+
+  /** Aufgeräumt oder aufgegeben (#2166): beiseitegelegte Werte samt Zugangsdaten weg. false = gab es nicht (mehr). */
+  async aufgeraeumt(paket: string, benutzer: string): Promise<boolean> {
+    if (!(await this.alle(paket, aufraeumSchluessel(paket)))[benutzer]) return false;
+    await this.aendere(
+      paket,
+      (a) => {
+        delete a[benutzer];
+        return a;
+      },
+      aufraeumSchluessel(paket),
+    );
+    return true;
+  }
+
+  /** Wie viele Benutzer verbunden sind oder auf das Aufräumen warten – vor dem Entfernen des Pakets (#2166). */
+  async offene(paket: string): Promise<{ verbunden: string[]; aufraeumen: string[] }> {
+    return { verbunden: Object.keys(await this.alle(paket)), aufraeumen: Object.keys(await this.alle(paket, aufraeumSchluessel(paket))) };
+  }
+
+  /** Werte im Klartext für das Paket, für genau einen Benutzer; null = nicht verbunden. Nie über die API. */
+  async fuerPaket(paket: string, benutzer: string, k = benutzerSchluessel(paket)): Promise<Record<string, unknown> | null> {
+    const x = (await this.pakete()).find((y) => y.p.id === paket);
+    const w = x ? (await this.alle(paket, k))[benutzer] : undefined;
     if (!x || !w) return null;
     const b = x.e.beschreibung;
     const v = structuredClone(w.werte);
@@ -370,6 +439,7 @@ export class PaketBenutzer {
       r || heimnetz.length ? { rollen: r, ...(heimnetz.length ? { heimnetz } : {}) } : null,
     );
     log.info(`Paket ${x.p.name}: nutzen dürfen ${r ? `die Rollen ${r.join(', ')}` : 'alle Benutzer'}`, { von: von.email, paket });
+    await this.nutzungGeaendert?.(paket);
     const neu = heimnetz.filter((h) => !(alt.heimnetz ?? []).includes(h));
     if (neu.length)
       log.warn(`Paket ${x.p.name}: Adressen im Heimnetz für Benutzer freigegeben (${neu.join(', ')})`, {
@@ -380,19 +450,15 @@ export class PaketBenutzer {
     return { rollen: r, heimnetz };
   }
 
-  /** Eine Person ist gelöscht: ihre Werte in allen Paketen mit weg. */
+  /** Eine Person ist gelöscht: von allen Paketen trennen (mit Aufräumen beim Anbieter, #2166). */
   async benutzerGeloescht(id: string) {
-    for (const { p } of await this.pakete())
-      if ((await this.alle(p.id))[id])
-        await this.aendere(p.id, (a) => {
-          delete a[id];
-          return a;
-        });
+    for (const { p } of await this.pakete()) await this.trennen(p.id, id, 'geloescht');
   }
 
   /** Ein Paket ist entfernt: Werte aller Benutzer und die Nutzung weg. */
   async paketEntfernt(paket: string) {
     await this.d.kern.einstellungen?.schreibe(benutzerSchluessel(paket), null);
+    await this.d.kern.einstellungen?.schreibe(aufraeumSchluessel(paket), null);
     await this.d.kern.einstellungen?.schreibe(nutzungSchluessel(paket), null);
   }
 }

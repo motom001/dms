@@ -47,6 +47,7 @@ export const EREIGNISSE = {
   'zeitplan.ausgefuehrt': t('gemeinsam.pakete.zeitplan-ausgefuehrt'),
   // #2166: nur mit code.benutzereinstellungen; der Aufruf läuft für genau diesen Benutzer.
   'kalender.abgleich': t('gemeinsam.pakete.kalender-abgleich'),
+  'kalender.aufraeumen': t('gemeinsam.pakete.kalender-aufraeumen'),
 } as const satisfies Record<PaketKatalogArt | keyof typeof VERALTETE_EREIGNISSE, string>;
 /** Ereignisse zu Mappen (#670): brauchen code.mappentypen, gelten nur für diese Typen (seit #686 auch fremde). */
 export const MAPPEN_EREIGNISSE: readonly EreignisArt[] = [
@@ -146,6 +147,7 @@ export const EREIGNISSE_OHNE_INHALT: readonly EreignisArt[] = [
   'paket.einstellungen_geaendert',
   'zeitplan.ausgefuehrt',
   'kalender.abgleich',
+  'kalender.aufraeumen',
 ];
 /** Ereignisse, mit denen ein Paket etwas aus der Ablage erfährt (#796): alle außer {@link EREIGNISSE_OHNE_INHALT}. */
 export const INHALT_EREIGNISSE: readonly EreignisArt[] = (Object.keys(EREIGNISSE) as EreignisArt[]).filter(

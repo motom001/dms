@@ -813,6 +813,14 @@ Under **"Reacts to these events:"** the preview names when the code runs by itse
 
 **Typical:** writing deadlines and tasks into one's own calendar and removing there what no longer applies.
 
+#### Clean up calendar { #ereignis-kalender-aufraeumen }
+
+**When:** Only for packages with settings per user, when a connection ends: the user disconnects in **My account → Connections**, is deactivated or deleted, may no longer use the package (**Who may use it?** on the package), or you remove the package and choose **Clean up calendars**. The package gets the settings and the address of this user but reads nothing from the library. Until the clean-up has succeeded, Ablago keeps the credentials aside; afterwards they are gone. If the package gives up after the retries, Ablago deletes the credentials anyway and tells the user to remove the entries themselves.
+
+**Removing the package:** If users are still connected, Ablago asks first. **Clean up calendars** disconnects everyone and lets the package remove its entries; while that runs, the package cannot be removed. **Remove anyway** deletes at once; the entries then stay in the calendars.
+
+**Typical:** deleting the dates and tasks the package created from the calendar again.
+
 ### Similarity { #aehnlichkeit }
 
 A package with the permission [Vectors for documents](#recht-vektoren) – for instance **Local AI – similarity** – computes a vector for every document with full text. With it Ablago shows:

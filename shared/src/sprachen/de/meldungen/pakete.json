@@ -266,6 +266,8 @@
   "pakete.laesst-sich-noch-nicht": "„{name}“ lässt sich noch nicht entfernen.",
   "pakete.laesst-sich-nicht-ganz": "„{name}“ lässt sich nicht ganz entfernen.",
   "pakete.entfernen-abgebrochen": "„{name}“ wurde nicht entfernt, es ist nichts verändert.",
+  "pakete.jebenutzer.verbunden": "{anzahl, plural, one {Eine Person ist} other {# Personen sind}} mit „{name}“ verbunden.",
+  "pakete.jebenutzer.aufraeumen-laeuft": "„{name}“ räumt gerade {anzahl, plural, one {einen Kalender} other {# Kalender}} auf.",
   "sprachpakete.kein-code": "Ein Sprachpaket enthält nur Texte – manifest.yaml: code gibt es darin nicht.",
   "sprachpakete.kein-inhalt": "Ein Sprachpaket enthält nur Texte – manifest.yaml: inhalt bleibt leer (keine Mappentypen, Ansichten, Beispiele, Wortlisten oder Automatisierungen).",
   "sprachpakete.keine-abhaengigkeiten": "Ein Sprachpaket hängt von keinem anderen Paket ab und ergänzt keins (abhaengigkeiten, ergaenzt).",
