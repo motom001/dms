@@ -260,7 +260,7 @@ Die Stufe wählst du im Einrichtungsassistenten im Schritt „Nutzung“ und sp�
 | [Gemeldete Fehler](fehlersuche.md#gemeldete-fehler) |   | ● | ● | ● | ● |
 | [Wartung](wartungsmodus.md) |   | ● | ● | ● | ● |
 | [Lasttest-Daten](demo.md) |   |   |   |   | ● |
-| **Anzahl** | **10** | **29** | **34** | **36** | **38** |
+| **Anzahl** | **10** | **30** | **35** | **37** | **39** |
 <!-- /bereiche:stufen -->
 
 Auch die Datenschutz-Bereiche folgen nur der Stufe (ab Selbständig) und deinen Ein- und Ausblendungen – ob Ablago beruflich genutzt wird, spielt für die Leiste keine Rolle. Es entscheidet weiter, ob die eigene Organisation in Auskünften erscheint.
