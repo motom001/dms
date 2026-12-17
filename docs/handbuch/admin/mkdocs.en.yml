@@ -85,6 +85,7 @@ nav:
       - What Ablago can handle: verkraftet.md
       - Running a load test yourself: lasttest.md
       - Running AI locally: ki-lokal.md
+      - Checking and showing e-invoices: e-rechnung.md
       - Encryption: verschluesselung.md
   - Workbench:
       - Workbench and overview: uebersicht.md

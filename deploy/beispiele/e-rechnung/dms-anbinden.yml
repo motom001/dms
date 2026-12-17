@@ -1,0 +1,23 @@
+# Ergänzung für das Compose-Projekt von Ablago (#2140): hängt Ablago in das Netz dms-erechnung des Zusatzdienstes.
+# Danach trägst du in Ablago unter Werkbank → E-Rechnung als Adresse ein: http://e-rechnung:8080
+#
+# Zwei Wege:
+#   - Kommandozeile, neben der Compose-Datei von Ablago:
+#       docker compose -f docker-compose.yml -f /pfad/zu/e-rechnung/dms-anbinden.yml up -d
+#   - Oberfläche des NAS (z. B. UGREEN Docker → Projekt): die Zeilen unten von Hand in die Compose-Datei
+#     von Ablago übernehmen – „networks“ unter den Dienst „app“, den Block „networks:“ ganz ans Ende.
+#
+# Den Zusatzdienst zuerst starten: Er legt das Netz dms-erechnung an. Fehlt es, startet Ablago nicht
+# („network dms-erechnung declared as external, but could not be found“).
+#
+# Der Dienst heißt in den Vorlagen deploy/nas, synology, ugreen, qnap, truenas und unraid „app“,
+# in deploy/komplett „dms“ – dann „app“ unten durch „dms“ ersetzen.
+services:
+  app:
+    networks:
+      - default
+      - dms-erechnung
+
+networks:
+  dms-erechnung:
+    external: true

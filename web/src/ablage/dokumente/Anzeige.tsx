@@ -9,6 +9,7 @@ import { Umschalter } from '../../bausteine';
 import { klebenderKopf, Seitenbilder, SeitenSprung, useSeitenlage, useSeitenmasse, type Seitenlage } from '../Seitenbetrachter';
 import type { Sicht } from './hilfen';
 import { OhneBrowseransicht } from './MailOriginal';
+import { ERechnungAnsicht, ERechnungLeiste, useERechnung } from './ERechnung';
 
 /**
  * Die geöffnete Anzeige (#1211): Umschalter „PDF/A · Original“, „In neuem Tab“, das Dokument, „Über dieses Dokument“.
@@ -35,9 +36,12 @@ export function Anzeige({
   const seiten = useSeitenmasse(x, art);
   const lage = useSeitenlage(Array.isArray(seiten) ? seiten.length : 0);
   const mitSeiten = Array.isArray(seiten) && seiten.length > 0;
+  // E-Rechnung über den Zusatzdienst (#2140): Prüfergebnis über dem Dokument, eine XML-Datei gleich lesbar.
+  const erechnung = useERechnung(x);
   return (
     <div className="dokansicht" ref={lage.wurzel}>
       <Kopf x={x} sicht={sicht} imOriginal={imOriginal} wechsle={wechsle} lage={mitSeiten ? lage : null} />
+      {erechnung && <ERechnungLeiste x={x} stand={erechnung} />}
       {mitSeiten ? (
         <div className="dokansicht-seiten" tabIndex={0} role="group" aria-label={x.name}>
           <Seitenbilder lage={lage} seiten={seiten} bild={(nr) => schwaerzBildUrl(x, nr, art === 'archiv')} />
@@ -45,7 +49,7 @@ export function Anzeige({
       ) : sicht && seiten === null ? (
         <p className="leise dokansicht-lade">{t('ablage.uebernehmen.lade')}</p>
       ) : (
-        <Browseranzeige x={x} sicht={sicht} laden={laden} />
+        <Browseranzeige x={x} sicht={sicht} laden={laden} lesbar={!!erechnung && !erechnung.fehler} />
       )}
       {ueber}
     </div>
@@ -99,9 +103,13 @@ function Kopf({
   );
 }
 
-/** Ohne Seiten: der Browser zeigt PDF oder Bild, eine E-Mail die Lese-Ansicht (#1322) – sonst ein Satz und „Original herunterladen“. */
-function Browseranzeige({ x, sicht, laden }: { x: Dokument; sicht: Sicht; laden: boolean }) {
+/**
+ * Ohne Seiten: der Browser zeigt PDF oder Bild, eine E-Mail die Lese-Ansicht (#1322), eine XML-E-Rechnung mit
+ * Zusatzdienst die lesbare Ansicht (#2140) – sonst ein Satz und „Original herunterladen“.
+ */
+function Browseranzeige({ x, sicht, laden, lesbar }: { x: Dokument; sicht: Sicht; laden: boolean; lesbar: boolean }) {
   if (sicht) return sicht.pdf ? <iframe src={sicht.url} title={x.name} /> : <img src={sicht.url} alt={x.name} />;
+  if (lesbar) return <ERechnungAnsicht x={x} />;
   // Original, das der Browser nicht zeigt (#946): kein Link, der heimlich herunterlädt.
   return <OhneBrowseransicht x={x} herunterladen={laden} />;
 }

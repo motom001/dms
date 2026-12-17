@@ -219,6 +219,7 @@ export const HILFE = {
   'werkbank.grenzen': admin('technik/', 'Viele gleichzeitige Anfragen', 'last'),
   'werkbank.erweiterungen': admin('suche/', 'Erweiterungen der Datenbank', 'erweiterungen-der-datenbank'),
   'werkbank.verkleinern': admin('speicherplatz/', 'Große PDFs verkleinern', 'grosse-pdfs-verkleinern'),
+  'werkbank.erechnung': admin('e-rechnung/', 'E-Rechnung prüfen und anzeigen'),
   'werkbank.anbindung': admin('installation/', 'der Datenbank-Anbindung', 'datenbank-anbindung'),
   // Anmeldung mit SCRAM statt MD5 (#1612).
   'werkbank.scram': admin('installation/', 'der Anmeldung mit SCRAM', 'scram'),
@@ -298,6 +299,7 @@ export const HILFE = {
   'dokumente.sprachen': benutzer('dokumente/', 'Dokumente in mehreren Sprachen', 'mehrere-sprachen'),
   'dokumente.archivfassung': benutzer('dokumente/', 'Archivfassung (PDF/A)', 'archivfassung-pdfa'),
   'dokumente.entsperren': benutzer('dokumente/', 'Passwortgeschützte PDFs', 'passwortgeschuetzte-pdfs'),
+  'dokumente.erechnung': benutzer('dokumente/', 'E-Rechnungen prüfen und lesbar anzeigen', 'e-rechnung-pruefen'),
   'profil.rechte': benutzer('profil/', 'deinen Rechten', 'meine-rechte'),
   'profil.abwesenheit': benutzer('profil/', 'Abwesenheit', 'abwesenheit'),
   'profil.sprache': benutzer('profil/', 'Sprache', 'sprache'),

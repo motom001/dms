@@ -264,8 +264,8 @@ Whether post is incoming or outgoing. "Send by email" creates outgoing post.
 See also: [Post](#post).
 
 <a id="e-rechnung"></a>**E-invoice** (*E-Rechnung*) · ~ with explanation · everyone  
-An invoice as structured data (XML) according to EN 16931 – XRechnung (UBL or CII, as a separate XML file) or ZUGFeRD/Factur-X (the XML is inside the PDF). "Fill in from document" takes over details and items directly from the data; the original stays unchanged.  
-See also: [Archive version](#archivfassung).
+An invoice as structured data (XML) according to EN 16931 – XRechnung (UBL or CII, as a separate XML file) or ZUGFeRD/Factur-X (the XML is inside the PDF). "Fill in from document" takes over details and items directly from the data; the original stays unchanged. With the e-invoice add-on service, Ablago checks them ("Valid e-invoice", "E-invoice with 2 errors") and shows them readable.  
+See also: [Archive version](#archivfassung), [Add-on service](#zusatzdienst).
 
 <a id="export"></a>**Export** · ~ with explanation · everyone  
 Downloading selected folders of a view as Excel, CSV, ZIP or PDF.  
@@ -651,6 +651,10 @@ See also: [Otherwise](#sonst), [Backup](#sicherung).
 
 <a id="zugriffsstufe"></a>**Access level** (*Zugriffsstufe*) · ~ with explanation · administration  
 For Ablago as a program on the PC – who may reach Ablago, in three levels – only your own Windows user, all users of this PC, or also other devices on the network. Can only be changed when Ablago was started via the Ablago icon.
+
+<a id="zusatzdienst"></a>**Add-on service** (*Zusatzdienst*) · ✗ technical term · administration  
+A separate container next to Ablago in the home network for something that does not belong in Ablago's image – such as the e-invoice add-on service with KoSIT's tools (Java) for checking e-invoices and showing them readable. Optional; without it everything stays as before. Ablago reaches it through an internal Docker network and an address in the Workbench.  
+See also: [E-invoice](#e-rechnung), [Built-in tool](#eingebautes-werkzeug).
 
 <a id="api"></a>**API** · ✗ technical term · advanced users  
 The interface through which programs work with Ablago. Access with a personal API key.

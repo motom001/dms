@@ -63,6 +63,7 @@ import { DatenschutzDienst, VollexportQuellen, AuskunftZustellen } from '../date
 import { WerkbankDienst } from '../werkbank';
 import { OrganisationDienst } from '../organisation';
 import { NotfallkontakteDienst } from '../notfallkontakte';
+import { ERechnungDienst } from '../erechnung';
 import { TextsatzDienst } from '../textsatz';
 import { LeistungenDienst, eingebauteAnbieter, pruefeEinschraenkung } from '../leistungen';
 import { leseERechnungDatei } from '../erkennung/erechnung';
@@ -272,6 +273,11 @@ export class Dienst extends DienstBauteile {
   /** Notfallkontakte (#812): Werkbank → Verschlüsselung, Info-Mail an Vertrauenspersonen, „Wen fragen?“ im Notfallblatt. */
   get notfallkontakte(): NotfallkontakteDienst {
     return (this.notfallkontakteDienst ??= new NotfallkontakteDienst(this.kern, { kurzzustand: () => this.kurzzustand }));
+  }
+  private erechnungDienst?: ERechnungDienst;
+  /** E-Rechnung prüfen und lesbar anzeigen über den Zusatzdienst (#2140) – beim ersten Gebrauch gebaut. */
+  get erechnung(): ERechnungDienst {
+    return (this.erechnungDienst ??= new ERechnungDienst(this.kern, { eingebettet: (pdf) => eingebetteteERechnung(pdf) }));
   }
   private zusammenfuehrenDienst?: Zusammenfuehren;
   /** Doppelte Mappen zusammenführen (#1554) – beim ersten Gebrauch gebaut. */
