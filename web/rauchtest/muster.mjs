@@ -227,12 +227,14 @@ export async function tippflaechenPruefen(seite, bereich) {
       // Unsichtbar (visibility: hidden) heißt: kein Tippziel – der Finger trifft, was darunter liegt (#1227: die Auswahl
       // der Trefferliste steht unsichtbar und gesperrt da, bis die Quelle angehakt ist, damit keine Zeile springt).
       const unsichtbar = (el) => getComputedStyle(el).visibility !== 'visible';
+      // Ist ein Fenster offen (#2208), ist alles dahinter inert: nur das Fenster zählt.
+      const fenster = document.querySelector('dialog:modal');
       const sichtbar = [...document.querySelectorAll(AUSWAHL)].filter(
         (el) =>
           el.getClientRects().length > 0 &&
           !verborgen(el) &&
           !unsichtbar(el) &&
-          drin(el) &&
+          (fenster ? fenster.contains(el) : drin(el)) &&
           !Object.keys(ausnahmen).some((a) => el.matches(a)),
       );
       // Lange Listen (z. B. das Protokoll, das mit jedem Rauchtest wächst) bestehen aus vielen gleichen Zeilen: Von
