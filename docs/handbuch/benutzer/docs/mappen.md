@@ -67,7 +67,7 @@ Hast du eine **Visitenkarte**, einen Kassenbon oder einen Brief vor dir, musst d
 5. **Mappe speichern.** Erst jetzt ist etwas gespeichert. Das Foto bzw. die Datei liegt dann im Dokumentenregister der Mappe – außer, du hast den Haken „im Register … ablegen“ abgewählt.
 
 ??? info "Visitenkarte, E-Rechnung, Gutschrift und mehr"
-    Welche Felder die Erkennung füllt, ist am Mappentyp eingestellt; Passwortfelder füllt sie nie. Hat er dafür ein Paket gewählt, etwa einen KI-Assistenten, steht unter dem Ergebnis „Erkannt mit „…“.“ – auch dann sind es nur Vorschläge. Der Text des Dokuments geht dabei an den KI-Dienst des Pakets – im Heimnetz bleibt er bei dir; ob es ein Anbieter ist, sieht man in der Werkbank an der Dienst-Adresse des Pakets. Antwortet das Paket nicht, übernimmt die eingebaute Erkennung, und ein Satz sagt dir das. Geht etwas schief (unscharfes Foto, kein Text), steht der Grund im Kasten – versuch es mit mehr Licht und gerade gehaltener Karte.
+    Welche Felder die Erkennung füllt, ist am Mappentyp eingestellt; Passwortfelder füllt sie nie. Hat er dafür ein Paket gewählt, etwa einen KI-Assistenten, steht unter dem Ergebnis „Erkannt mit „…“.“ – auch dann sind es nur Vorschläge. Der Text des Dokuments geht dabei an den Dienst im Netz des Pakets – im Heimnetz bleibt er bei dir; ob es ein Anbieter ist, sieht man in der Werkbank an der Dienst-Adresse des Pakets. Antwortet das Paket nicht, übernimmt die eingebaute Erkennung, und ein Satz sagt dir das. Geht etwas schief (unscharfes Foto, kein Text), steht der Grund im Kasten – versuch es mit mehr Licht und gerade gehaltener Karte.
 
     **Visitenkarte mit QR-Code:** Viele Karten tragen einen QR-Code mit allen Kontaktdaten (vCard). Ist dafür das Paket **Barcodes** gewählt, übernimmt Ablago die Angaben aus diesem Code statt aus dem erkannten Text – Telefonnummern und Namen stimmen dann Zeichen für Zeichen. Unter dem Ergebnis steht „Erkannt mit „Barcodes“.“; die Fundstelle nennt die Zeile aus der vCard. Das Paket liest Dokumente, die schon in der Mappe oder in einer Post liegen: Lege das Foto der Karte also zuerst ab (oder öffne die Post, in der es angekommen ist) und klicke dann **Aus Dokument ausfüllen** mit diesem Dokument. Hat die Karte keinen QR-Code oder steht darin etwas anderes (eine Internetadresse, ein GiroCode), liest Ablago wie gewohnt den Text, und ein Satz sagt dir das.
 
@@ -283,7 +283,7 @@ Fehlt der Knopf, dürfen Mappen dieses Mappentyps nicht gelöscht werden.
 
 ## Was du sehen und ändern darfst
 
-Wer Ablago verwaltet, kann je Mappentyp festlegen, wer Mappen anlegen, lesen, bearbeiten, löschen und Passwörter darin sehen darf – zum Beispiel, dass nur die Buchhaltung Rechnungen bearbeitet oder dass vertrauliche Mappen nur ihre Verantwortlichen sehen. Was für dich gilt, steht unter Mein Konto unter [Meine Rechte](profil.md#meine-rechte).
+Wer Ablago verwaltet, kann je Mappentyp festlegen, wer Mappen anlegen, lesen, bearbeiten, löschen und Passwörter darin sehen darf – zum Beispiel, dass nur die Buchhaltung Rechnungen bearbeitet oder dass vertrauliche Mappen nur ihre Verantwortlichen sehen. Was für dich gilt, steht unter Mein Konto unter [Meine Berechtigungen](profil.md#meine-rechte).
 
 Auch an jeder **Ansicht** kann er Rechte setzen: wer sie **sieht**, wer dort mit **+ ‹Mappentyp›** **anlegen** darf und wer aus ihr **exportieren** darf. Eine Ansicht zeigt dir aber nie Mappen, die du am Mappentyp nicht lesen darfst.
 

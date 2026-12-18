@@ -442,6 +442,7 @@
   "dienst.auskunft-nach-art-15": "Auskunft nach Art. 15 DSGVO erstellt: {mappen} {wert}, {dokumente} {wert2}",
   "dienst.auskunft-nach-art-15-2": "Auskunft nach Art. 15 DSGVO an {wert} bis {datumText} (Anfrage vom {datumText2})",
   "dienst.auskunft-kanal": " – eingegangen über: {kanal}",
+  "dienst.auskunft-kanal-mein-konto": "Mein Konto (von der Person selbst)",
   "dienst.auskunft-zurueckgezogen": "Anfrage zurückgezogen: {text}",
   "dienst.auskunft-verlaengern-grund": "Bitte begründe die Verlängerung – die Person hat ein Recht darauf, den Grund zu erfahren.",
   "dienst.auskunft-verlaengern-zu-lang": "Die Begründung ist zu lang (höchstens {max} Zeichen).",

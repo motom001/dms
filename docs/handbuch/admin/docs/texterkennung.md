@@ -135,11 +135,11 @@ Passt ein Brief in *Neue Post* sicher zu einem Mappentyp aus einem Paket, das ni
 
 Installieren dürfen nur, wer die Pakete verwaltet; **Gleich installieren und verarbeiten** führt durch denselben Ablauf wie in der Werkbank und erkennt den Brief danach neu. Familienmitglieder **bitten** darum: Die Bitte steht auf der [Übersicht](uebersicht.md) mit dem Weg zum Paket, bis es installiert ist. Abschalten: **Ablago schlägt fehlende Pakete vor** auf dieser Seite. Bei *Was Ablago darf: nichts von sich aus* ist der Vorschlag ganz aus.
 
-## Expertenmodus: Schwellen für den Mappentyp und den KI-Dienst { #schwelle }
+## Expertenmodus: Schwellen für den Mappentyp und den Dienst im Netz { #schwelle }
 
 Ganz unten auf der Seite klappt **Expertenmodus** die **Schwelle für den Vorschlag** auf: Ab dieser Sicherheit wählt Ablago unter *Wohin gehört das?* einen Mappentyp vor (Vorgabe 30 %, erlaubt 5 bis 95 %). Darunter zeigt Ablago die besten Typen nur zur Auswahl. **Zurück zur Vorgabe** stellt 30 % wieder her. Wie sicher Ablago bei einem Dokument war, sieht man dort unter **Wie sicher ist Ablago?** ([Post](https://help.ablago.app/benutzer/aktuell/post/)). Meist hilft ein besserer Satz unter *Woran man ihn erkennt* am Mappentyp mehr als eine andere Schwelle.
 
-Darunter steht **KI fragen unter (Prozent)** (#1933): Ist ein KI-Dienst im Netz als Standard gewählt und steht dort [KI fragen](pakete.md#erkennung-durch-ein-paket) auf *nur bei unsicheren Briefen*, fragt Ablago ihn bei neuer Post nur, wenn der beste Mappentyp, den es selbst erkennt, unter dieser Sicherheit liegt. Vorgabe 75 % – ab da heißt ein Typ „sicher“. Höher heißt öfter fragen und mehr Kosten, niedriger heißt seltener.
+Darunter steht **KI fragen unter (Prozent)** (#1933): Ist ein Dienst im Netz als Standard gewählt und steht dort [KI fragen](pakete.md#erkennung-durch-ein-paket) auf *nur bei unsicheren Briefen*, fragt Ablago ihn bei neuer Post nur, wenn der beste Mappentyp, den es selbst erkennt, unter dieser Sicherheit liegt. Vorgabe 75 % – ab da heißt ein Typ „sicher“. Höher heißt öfter fragen und mehr Kosten, niedriger heißt seltener.
 
 ## Gelerntes { #gelerntes }
 
@@ -195,7 +195,7 @@ Das Ergebnis zeigt oben die Zahlen: wie oft der richtige Mappentyp **vorn** steh
 
 **Schwelle:** Liegt „sicher, aber falsch“ über 1 %, schlägt der Selbsttest eine höhere [Schwelle](#schwelle) vor, bei der es darunter läge – und sagt dazu, wie viele Dokumente dann noch einen Vorschlag bekämen. **Schwelle auf … setzen** übernimmt sie; zurück geht es jederzeit mit *Zurück zur Vorgabe*.
 
-**Nichts verlässt das Gerät.** Ohne Haken bei **Mit Sprachmodell** misst Ablago nur, was es selbst kann – auch wenn ein Sprachmodell gewählt ist. Mit Haken gelten dieselben Regeln wie bei neuer Post: Ein Paket mit Internet bekommt den Text nur mit bestätigtem Datenabfluss und nur aus Mappentypen, die für KI-Dienste zugelassen sind. Ablago sendet keine Zahlen irgendwohin. **Zahlen kopieren** legt nur die Zahlen in die Zwischenablage – ohne Titel oder Inhalte; eigene Mappentypen und Felder stehen dort nur nummeriert („eigener Typ 1“), weil ihre Namen Persönliches verraten können. So lassen sie sich in einem Issue teilen.
+**Nichts verlässt das Gerät.** Ohne Haken bei **Mit Sprachmodell** misst Ablago nur, was es selbst kann – auch wenn ein Sprachmodell gewählt ist. Mit Haken gelten dieselben Regeln wie bei neuer Post: Ein Paket mit Internet bekommt den Text nur mit bestätigtem Datenabfluss und nur aus Mappentypen, die für Dienste im Netz zugelassen sind. Ablago sendet keine Zahlen irgendwohin. **Zahlen kopieren** legt nur die Zahlen in die Zwischenablage – ohne Titel oder Inhalte; eigene Mappentypen und Felder stehen dort nur nummeriert („eigener Typ 1“), weil ihre Namen Persönliches verraten können. So lassen sie sich in einem Issue teilen.
 
 Gespeichert wird nur das letzte Ergebnis, mit Kennungen und Zahlen; **Ergebnis löschen** entfernt es.
 

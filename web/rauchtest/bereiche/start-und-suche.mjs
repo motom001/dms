@@ -241,7 +241,7 @@ rauchtest('Assistent: Fragen · Tipps · Handbuch, Tastatur (#1219)', { als: LEN
     ['Fragen', 'Tipps', 'Handbuch'],
   );
   await fenster.getByRole('textbox', { name: 'Frag deine Ablage' }).waitFor();
-  await fenster.getByText(/KI-Dienst des Pakets „KI-Assistent“/).waitFor();
+  await fenster.getByText(/Paket „KI-Assistent“ mit seinem Dienst im Netz/).waitFor();
   await reiter.getByRole('radio', { name: /^Tipps/ }).click();
   await fenster.getByRole('link', { name: 'Alle Tipps und Rundgänge ›' }).waitFor();
   await reiter.getByRole('radio', { name: 'Handbuch' }).click();

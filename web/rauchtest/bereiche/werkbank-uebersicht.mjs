@@ -285,13 +285,13 @@ rauchtest('Werkbank-Übersicht: Feinabstimmung „Dienste im Netz“ – alle Be
     await zurUebersicht(s);
     const karte = s.getByRole('region', { name: 'Was Ablago darf' });
     await karte.waitFor();
-    const aufklapper = karte.getByRole('button', { name: /^Feinabstimmung: Bereiche für Dienste im Netz/ });
+    const aufklapper = karte.getByRole('button', { name: /^Feinabstimmung: Mappentypen, die nicht an Dienste im Netz gehen/ });
     assert.equal(await aufklapper.count(), 0, 'nur bei „Auch Helfer, die Dienste im Netz nutzen“');
     await api('PUT', '/api/werkbank/darf', { cookie, body: { pakete: 'netz' } });
     await s.reload();
     await s.locator('.uebersicht-hinweise').waitFor();
-    // Neue Installation: alle Bereiche dürfen hinaus – auch Post.
-    await aufklapper.getByText('Alle Bereiche dürfen hinaus').waitFor();
+    // Neue Installation: alle Mappentypen dürfen hinaus – auch Post.
+    await aufklapper.getByText('Keine Ausnahmen').waitFor();
     await aufklapper.click();
     const post = karte.getByRole('checkbox', { name: 'Post' });
     assert.ok(await post.isChecked());

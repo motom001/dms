@@ -365,7 +365,7 @@
   "abschluss.passkey.fertig": "Passkey added.",
   "abschluss.passkey.spaeter.text": "You can add one at any time under My account → Security → Passkeys.",
   "konto.schutzart": "How do you sign in?",
-  "konto.schutzart.spaeter": "You can change this later under My account → Account → Sign-in.",
+  "konto.schutzart.spaeter": "You can change this later under Workbench → Sign-in protection.",
   "konto.schutzart.passwort": "With a password only",
   "konto.schutzart.passwort.text": "The simplest way. If there are several accounts later, everyone taps their name and enters their password. Ablago does not ask again before administering.",
   "konto.schutzart.voll": "With email address and password",

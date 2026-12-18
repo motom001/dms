@@ -323,7 +323,7 @@ function kontoSeiten() {
     },
   });
   return [
-    seite('Konto', '/profil/konto/rechte', (p) => p.getByRole('heading', { name: /^Meine Rechte/ }).waitFor()),
+    seite('Konto', '/profil/konto/rechte', (p) => p.getByRole('heading', { name: /^Meine Berechtigungen/ }).waitFor()),
     seite('Sicherheit', '/profil/sicherheit/geraete', (p) => p.locator('.sitzungsliste').first().waitFor()),
     seite('Darstellung', '/profil/darstellung/schrift', (p) => p.getByRole('radiogroup', { name: 'Schriftgröße' }).waitFor()),
     seite('Benachrichtigungen', '/profil/benachrichtigungen/zusammenfassung', (p) => p.getByRole('switch').first().waitFor()),
