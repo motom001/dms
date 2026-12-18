@@ -256,5 +256,7 @@
   "postfaecher.bereich.an": "fetching",
   "postfaecher.bereich.angemeldet": "signed in",
   "postfaecher.bereich.abholen.kurz_one": "Folder {ordner} · every minute",
-  "postfaecher.bereich.abholen.kurz_other": "Folder {ordner} · every {anzahl} minutes"
+  "postfaecher.bereich.abholen.kurz_other": "Folder {ordner} · every {anzahl} minutes",
+  "postfaecher.letzter-fehler": "Last error at the mail server: {zeit} – {meldung}.",
+  "postfaecher.letzter-fehler.extern": "External services"
 }

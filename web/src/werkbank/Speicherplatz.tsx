@@ -271,7 +271,7 @@ export function SpeicherplatzPanel({
         <div className="hinweis warn">
           <p>
             <strong>{t('profil.anmeldung.ohne.titel')}</strong> {t('profil.anmeldung.abschalten.warnung')}{' '}
-            <Link to="/profil/konto/anmeldung" className="verweis">
+            <Link to="/werkbank/anmeldeschutz#anmeldeart" className="verweis">
               {t('profil.anmeldung.einschalten.knopf')}
             </Link>
           </p>

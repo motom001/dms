@@ -1765,6 +1765,7 @@
   "felderaendern.trotzdem_one": "Overwrite anyway ({anzahl} folder changed in the meantime) …",
   "felderaendern.trotzdem_other": "Overwrite anyway ({anzahl} folders changed in the meantime) …",
   "startseite.anpassen": "Customise home page",
+  "startseite.anpassen.knopf": "Customise",
   "startseite.anpassen.erklaerung": "Drag tiles by the handle to another place, or use ‹ and ›. With the keyboard: Alt+arrow keys on the handle. Choose size and display on each tile; × removes it. Every change is saved at once and applies only to you.",
   "startseite.anpassen.fertig": "Done",
   "startseite.anpassen.vorgabe": "Back to default",

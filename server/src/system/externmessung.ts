@@ -1,6 +1,7 @@
 import type postgres from 'postgres';
 import {
   budgetStand,
+  externMeldung,
   kennzahlen,
   KOSTEN_STANDARD,
   kostenFuer,
@@ -26,6 +27,7 @@ import { Fachfehler } from '../grundlagen/fehler';
 import { kontext, protokoll } from '../protokoll/protokoll';
 import { t } from '../sprache/sprache';
 import { zeitText } from '../../../shared/src/region';
+import { bereinigt, fehlerInsProtokoll } from './extern-fehler';
 
 /**
  * Messpunkt für externe Dienste (#565): KI-Dienst (Pakete mit Inhalten und Netz), Postfach-Abruf (IMAP), Versand
@@ -47,6 +49,8 @@ export interface ExternZeile extends ExternAufruf {
   zeit: string;
   benutzerId: string | null;
   kosten: number;
+  /** Bei einem Fehler (#2205): Kennung der Zeile im Protokoll („Externer Dienst: Aufruf fehlgeschlagen“). */
+  kennung?: string | null;
 }
 /** Summe je Dienst, Paket, Funktion und Person in einem Zeitraum. */
 export interface ExternSumme {
@@ -66,6 +70,8 @@ export interface ExternSpeicher {
   merke(z: ExternZeile): Promise<void>;
   /** Aufrufe seit `seit`, neueste zuerst. */
   aufrufe(seit: Date, max: number, paket?: string): Promise<ExternZeile[]>;
+  /** Fehler und Zeitüberschreitungen seit `seit`, neueste zuerst (#2205); wahlweise nur eines Pakets bzw. Bezugs. */
+  fehler(seit: Date, max: number, o?: { paket?: string; bezug?: string }): Promise<ExternZeile[]>;
   /** Summen in [von, bis) aus Rohdaten und Monatssummen. */
   summen(von: Date, bis: Date): Promise<ExternSumme[]>;
   /** Teuerste Aufrufe in [von, bis) (nach Kosten, dann Token) – nur aus den Rohdaten. */
@@ -133,7 +139,7 @@ export class Externmessung {
    * bzw. Zeitüberschreitung, und die Ausnahme geht weiter.
    */
   async messe<T>(
-    art: { dienst: ExternerDienst; paket?: string | null; funktion?: string | null },
+    art: { dienst: ExternerDienst; paket?: string | null; funktion?: string | null; bezug?: string | null },
     f: (m: Messpunkt) => Promise<T>,
   ): Promise<T> {
     const start = performance.now();
@@ -162,7 +168,7 @@ export class Externmessung {
         ergebnis = e;
       },
     };
-    const ende = (e: ExternErgebnis) =>
+    const ende = (e: ExternErgebnis, fehler?: unknown) =>
       this.erfasse({
         dienst: art.dienst,
         paket: art.paket ?? null,
@@ -174,13 +180,15 @@ export class Externmessung {
         ergebnis: ergebnis ?? e,
         tokenEin: ein,
         tokenAus: aus,
+        meldung: fehler === undefined ? null : externMeldung(fehler),
+        bezug: art.bezug ?? null,
       });
     try {
       const r = await f(m);
       ende('ok');
       return r;
     } catch (e) {
-      ende(istZeitueberschreitung(e) ? 'zeit' : 'fehler');
+      ende(istZeitueberschreitung(e) ? 'zeit' : 'fehler', e);
       throw e;
     }
   }
@@ -190,16 +198,11 @@ export class Externmessung {
     try {
       // Hintergrund (z. B. Ereignisse an Pakete): gehört zu keiner Anfrage und keiner Person – auch wenn eine Anfrage sie anstieß.
       const k = o.hintergrund ? undefined : kontext.getStore();
-      const x: ExternAufruf = {
-        ...a,
-        ms: Math.max(0, a.ms),
-        ersteMs: a.ersteMs === null ? null : Math.max(0, a.ersteMs),
-        funktion: a.funktion ? a.funktion.slice(0, 60) : null,
-        paket: a.paket ? a.paket.slice(0, 100) : null,
-      };
+      const x = bereinigt(a);
       if (k) (k.extern ??= []).push(x);
       const kosten = a.dienst === 'ki' && a.paket ? kostenFuer(a.tokenEin, a.tokenAus, this.kosten.wert.preise[a.paket]) : 0;
       const jetzt = this.jetzt();
+      const kennung = fehlerInsProtokoll(x);
       if (kosten > 0 && this.monat.schluessel === monatSchluessel(jetzt)) {
         this.monat.summe += kosten;
         this.pruefeBudget(jetzt);
@@ -212,6 +215,7 @@ export class Externmessung {
           zeit: jetzt.toISOString(),
           benutzerId: k?.benutzerId ?? null,
           kosten,
+          kennung,
         })
         .catch((e) => log.error('Messwert eines externen Dienstes nicht gespeichert', { fehler: (e as Error).message }));
       if (Date.now() - this.zuletztVerdichtet > 3_600_000) {
@@ -352,6 +356,7 @@ export class Externmessung {
     stunden: number;
     dienste: Array<{ dienst: ExternerDienst; paket: string | null } & ExternKennzahlen>;
     letzte: ExternZeile[];
+    fehler: ExternZeile[];
   }> {
     await this.speicher.schreibe();
     const h = Math.min(24 * ROH_TAGE, Math.max(1, Math.round(stunden) || 24));
@@ -364,7 +369,15 @@ export class Externmessung {
     const dienste = [...gruppen.values()]
       .map((g) => ({ dienst: g[0].dienst, paket: g[0].paket, ...kennzahlen(g) }))
       .sort((a, b) => a.dienst.localeCompare(b.dienst) || (a.paket ?? '').localeCompare(b.paket ?? ''));
-    return { stunden: h, dienste, letzte: liste.slice(0, 20) };
+    const fehler = await this.speicher.fehler(new Date(this.jetzt().getTime() - h * 3_600_000), FEHLER_MAX, paket ? { paket } : {});
+    return { stunden: h, dienste, letzte: liste.slice(0, 20), fehler };
+  }
+
+  /** Der letzte Fehler zu einem Bezug in den Rohdaten (#2205: Postfach → Stand), sonst null. */
+  async letzterFehler(bezug: string): Promise<ExternZeile | null> {
+    await this.speicher.schreibe();
+    const seit = new Date(this.jetzt().getTime() - ROH_TAGE * 86_400_000);
+    return (await this.speicher.fehler(seit, 1, { bezug }))[0] ?? null;
   }
 
   /** Auswertung eines Monats: je Paket, Person, Funktion; die teuersten Aufrufe; Budget. Nur Metadaten. */
@@ -411,6 +424,8 @@ export class Externmessung {
 }
 
 const runde = (x: number) => Math.round(x * 1_000_000) / 1_000_000;
+/** So viele Fehler zeigt die Werkbank je Zeitraum höchstens (#2205). */
+const FEHLER_MAX = 200;
 
 /** Der Messpunkt des Prozesses. */
 export const extern = new Externmessung();
@@ -440,9 +455,10 @@ export function externDerAnfrage(): ExternMessung[] | undefined {
  * bis zum Schließen, Bytes, Ergebnis (schlägt eine Abfrage fehl, die ganze Sitzung). Nie Ordner, Betreffs oder Adressen.
  */
 export function imapGemessen(verbinde: ImapVerbinder): ImapVerbinder {
-  return async (z, ordner) => {
+  return async (z, ordner, bezug) => {
     const start = performance.now();
     let s: ImapSitzung;
+    let meldung: string | null = null;
     const melde = (ergebnis: 'ok' | 'fehler' | 'zeit', ersteMs: number | null, b?: { hin: number; zurueck: number }) =>
       extern.erfasse({
         dienst: 'imap',
@@ -455,10 +471,13 @@ export function imapGemessen(verbinde: ImapVerbinder): ImapVerbinder {
         ergebnis,
         tokenEin: 0,
         tokenAus: 0,
+        meldung,
+        bezug: bezug ?? null,
       });
     try {
-      s = await verbinde(z, ordner);
+      s = await verbinde(z, ordner, bezug);
     } catch (e) {
+      meldung = externMeldung(e);
       melde(istZeitueberschreitung(e) ? 'zeit' : 'fehler', null);
       throw e;
     }
@@ -470,6 +489,7 @@ export function imapGemessen(verbinde: ImapVerbinder): ImapVerbinder {
         try {
           return await f(...a);
         } catch (e) {
+          if (!fehler) meldung = externMeldung(e);
           fehler ??= istZeitueberschreitung(e) ? 'zeit' : 'fehler';
           throw e;
         }
@@ -522,6 +542,17 @@ export function speicherExternSpeicher(): ExternSpeicher & { zeilen: ExternZeile
     },
     async aufrufe(seit: Date, max: number, paket?: string) {
       return s.zeilen.filter((z) => Date.parse(z.zeit) >= seit.getTime() && (!paket || z.paket === paket)).slice(0, max);
+    },
+    async fehler(seit: Date, max: number, o: { paket?: string; bezug?: string } = {}) {
+      return s.zeilen
+        .filter(
+          (z) =>
+            z.ergebnis !== 'ok' &&
+            Date.parse(z.zeit) >= seit.getTime() &&
+            (!o.paket || z.paket === o.paket) &&
+            (!o.bezug || z.bezug === o.bezug),
+        )
+        .slice(0, max);
     },
     async summen(von: Date, bis: Date) {
       const roh: ExternSumme[] = s.zeilen
@@ -612,6 +643,9 @@ const alsZeile = (z: Record<string, unknown>): ExternZeile => ({
   tokenEin: Number(z.token_ein),
   tokenAus: Number(z.token_aus),
   kosten: Number(z.kosten),
+  meldung: (z.meldung as string | null) ?? null,
+  bezug: (z.bezug as string | null) ?? null,
+  kennung: (z.kennung as string | null) ?? null,
 });
 const alsSpalten = (z: ExternZeile, mitPerson = true) => ({
   zeit: z.zeit,
@@ -627,6 +661,9 @@ const alsSpalten = (z: ExternZeile, mitPerson = true) => ({
   token_ein: z.tokenEin,
   token_aus: z.tokenAus,
   kosten: z.kosten,
+  meldung: z.meldung ?? null,
+  bezug: z.bezug ?? null,
+  kennung: z.kennung ?? null,
 });
 
 /**
@@ -696,6 +733,13 @@ export function pgExternSpeicher(sql: postgres.Sql): ExternSpeicher {
     async aufrufe(seit, max, paket) {
       return (
         await sql`SELECT * FROM extern_aufrufe WHERE zeit >= ${seit} ${paket ? sql`AND paket = ${paket}` : sql``} ORDER BY zeit DESC LIMIT ${max}`
+      ).map(alsZeile);
+    },
+    async fehler(seit, max, o = {}) {
+      return (
+        await sql`SELECT * FROM extern_aufrufe WHERE ergebnis <> 'ok' AND zeit >= ${seit}
+          ${o.paket ? sql`AND paket = ${o.paket}` : sql``} ${o.bezug ? sql`AND bezug = ${o.bezug}` : sql``}
+          ORDER BY zeit DESC LIMIT ${max}`
       ).map(alsZeile);
     },
     async summen(von, bis) {

@@ -1765,6 +1765,7 @@
   "felderaendern.trotzdem_one": "Trotzdem überschreiben ({anzahl} zwischendurch geänderte Mappe) …",
   "felderaendern.trotzdem_other": "Trotzdem überschreiben ({anzahl} zwischendurch geänderte Mappen) …",
   "startseite.anpassen": "Startseite anpassen",
+  "startseite.anpassen.knopf": "Anpassen",
   "startseite.anpassen.erklaerung": "Zieh Kacheln am Griff an eine andere Stelle oder nimm ‹ und ›. Mit der Tastatur: Alt+Pfeiltasten am Griff. Größe und Darstellung wählst du an jeder Kachel, mit × nimmst du sie weg. Jede Änderung ist sofort gespeichert und gilt nur für dich.",
   "startseite.anpassen.fertig": "Fertig",
   "startseite.anpassen.vorgabe": "Zurück zur Vorgabe",

@@ -401,7 +401,7 @@ Kennzahlen und Zustände, die das Paket meldet (etwa „Dokumente mit Vektor: 1.
 
 - **Abschnitte** mit Feldern und **Listen** gleich aufgebauter Einträge (z. B. eine Regel je Eintrag) mit **+ Eintrag**, Löschen und – wenn das Paket es erlaubt – Sortieren mit ↑/↓.
 - **Felder** wie bei den Mappentypen: Text, mehrzeiliger Text, Zahl, Ja/Nein, Datum, Auswahl, Mehrfachauswahl und **Verweise** auf einen Mappentyp, ein Feld eines Mappentyps, einen Benutzer, eine Rolle oder eine Ansicht. Verweise wählst du aus Listen; gespeichert wird die feste Id, nicht der Name – Umbenennen schadet also nicht.
-- **Dienst-Adresse** (z. B. eines KI-Dienstes): Die einzige Adresse, zu der das Paket außer den festen Adressen aus seinem Manifest ins Netz darf – siehe [Dienst-Adresse](#dienst-adresse). Sie ist nie voreingestellt; im leeren Feld steht höchstens ein Beispiel. Beim Speichern einer neuen oder geänderten Adresse fragt Ablago nach und zeigt, wohin Daten gehen.
+- **Dienst-Adresse** (z. B. eines Dienstes im Netz): Die einzige Adresse, zu der das Paket außer den festen Adressen aus seinem Manifest ins Netz darf – siehe [Dienst-Adresse](#dienst-adresse). Sie ist nie voreingestellt; im leeren Feld steht höchstens ein Beispiel. Beim Speichern einer neuen oder geänderten Adresse fragt Ablago nach und zeigt, wohin Daten gehen.
 - **Geheimnisse** (z. B. Zugangsdaten) verschlüsselt Ablago mit seinem Schlüssel (siehe [Verschlüsselung](verschluesselung.md)). Nach dem Speichern zeigt es sie nie wieder an, nur **gesetzt** mit **Ändern** und **Löschen**.
 - Beim **Speichern** prüft Ablago Mappentyp, Pflichtfelder, Auswahlwerte und ob Verweise existieren, dazu die **Prüfregeln**, die das Paket nennt: kleinste und größte Zahl, Länge eines Texts und eine erwartete Form (z. B. „wie AB-12“) mit eigener Meldung. Manche Pakete prüfen zusätzlich selbst (etwa, ob es ein Konto beim Dienst gibt) – ohne dabei etwas ändern zu können. Fehler stehen am Feld; gespeichert wird erst, wenn alles passt.
 - **Aktionen** des Pakets erscheinen als Knöpfe (z. B. „Regeln jetzt anwenden“), die Antwort des Pakets steht darüber. Eine Zeitgrenze verhindert, dass ein Knopf hängt.
@@ -544,7 +544,7 @@ Steht keins von beiden in der Liste, sieht der Code keine Dokumente.
 
 Will ein Update andere Adressen, fragt Ablago erneut.
 
-- **„… zu: der Adresse aus der Einstellung „*Name*“ (trägst du ein und bestätigst sie)“** – Das Paket bringt keine feste Adresse mit, sondern fragt nach einer [Dienst-Adresse](#dienst-adresse), etwa der deines KI-Dienstes. Erst wenn du sie in den Einstellungen einträgst und bestätigst, erreicht der Code genau diese Adresse.
+- **„… zu: der Adresse aus der Einstellung „*Name*“ (trägst du ein und bestätigst sie)“** – Das Paket bringt keine feste Adresse mit, sondern fragt nach einer [Dienst-Adresse](#dienst-adresse), etwa der deines Dienstes im Netz. Erst wenn du sie in den Einstellungen einträgst und bestätigst, erreicht der Code genau diese Adresse.
 
 #### Fragen an die Ablage beantworten { #recht-antworten }
 
@@ -655,11 +655,11 @@ Ein **Paket mit Netz, das Inhalte bekommt** – das muss keine KI sein, etwa auc
 
 So ein Paket bekommt **nur Inhalte aus Mappentypen, die an Dienste im Netz gehen dürfen** – Inhalte dürfen Ablago also nur dort über ein Paket verlassen:
 
-- **Eine Entscheidung:** Wer unter [Was Ablago darf](was-ablago-darf.md) „Auch Helfer, die Dienste im Netz nutzen“ erlaubt, gibt **alle Bereiche** frei – auch Post und Gesundheit, auch Mappentypen, die später dazukommen. Einzelne Bereiche nimmst du an **einer Stelle** aus: in der [Feinabstimmung](was-ablago-darf.md#feinabstimmung) unter „Was Ablago darf“. Pakete **ohne Netz** sperrt diese Einstellung nie, auf keinem Weg.
+- **Eine Entscheidung:** Wer unter [Was Ablago darf](was-ablago-darf.md) „Auch Helfer, die Dienste im Netz nutzen“ erlaubt, gibt **alle Mappentypen** frei – auch Post und Gesundheit, auch Mappentypen, die später dazukommen. Einzelne Mappentypen nimmst du an **einer Stelle** aus: in der [Feinabstimmung](was-ablago-darf.md#feinabstimmung) unter „Was Ablago darf“. Pakete **ohne Netz** sperrt diese Einstellung nie, auf keinem Weg.
 - **Je Mappentyp:** Werkbank → Mappentypen → *Mappentyp* → Abschnitt **Berechtigungen**, direkt unter „Standard“: **Darf an Dienste im Netz gehen** – derselbe Haken wie in der Feinabstimmung. Ohne Haken bleibt der Mappentyp in Ablago: Kein Paket mit Netz bekommt etwas daraus – keine Mappen, keine Dokumente, keine Ausschnitte, keine Ereignisse. Im Editor wird der Haken wie alle anderen Felder mit **Mappentyp speichern** übernommen und mit **Änderungen verwerfen** zurückgenommen; er gilt dann für alle Pakete mit Netz. Es ist trotzdem keine Regel der Berechtigungen: Die Regeln sagen, wer eine Mappe sieht; der Haken sagt, wohin Inhalte fließen dürfen – auch, wenn eine Person mit ihren eigenen Rechten fragt (*Frag deine Ablage*).
 - **Auf der Seite des Pakets:** Werkbank → Pakete → *Paket mit Netz* zeigt in der **Übersicht** eine Zeile „Bekommt Inhalte aus *n* Mappentypen“ mit **Ändern**; der Reiter **Einstellungen** nennt, welche Mappentypen das Paket bekommt und welche ausgenommen sind, und führt mit **Zur Feinabstimmung** dorthin. Bei Paketen, die selbst Mappen lesen, zählen dafür auch ihre Rechte und [Pakete am Mappentyp](berechtigungen.md#pakete-am-mappentyp).
-- **Beim Installieren** sagt die Vorschau eines Pakets mit Netz, wer was bekommt: „*Paket* schickt Inhalte aus allen Bereichen an *Adresse*, ausgenommen: …“. Beim Paket *Gesundheit* steht ein Hinweis nur, wenn schon ein Paket mit Netz aktiv ist.
-- **Neue Installationen** geben alle Bereiche frei, ausgenommen ist nichts. **Bestehende Installationen** behalten ihre bisherige Liste – nichts wird still erweitert, neue Mappentypen gehen erst nach Zulassung hinaus. Die [Übersicht](uebersicht.md) fragt einmal „Bisher gehen nur diese Bereiche an Dienste im Netz – alle erlauben?“ (bei „Auch Helfer, die Dienste im Netz nutzen“); **Alle Bereiche erlauben** steht in der Feinabstimmung, **Ausblenden** lässt die Liste, wie sie ist.
+- **Beim Installieren** sagt die Vorschau eines Pakets mit Netz, wer was bekommt: „*Paket* schickt Inhalte aus allen Mappentypen an *Adresse*, ausgenommen: …“. Beim Paket *Gesundheit* steht ein Hinweis nur, wenn schon ein Paket mit Netz aktiv ist.
+- **Neue Installationen** geben alle Mappentypen frei, ausgenommen ist nichts. **Bestehende Installationen** behalten ihre bisherige Liste – nichts wird still erweitert, neue Mappentypen gehen erst nach Zulassung hinaus. Die [Übersicht](uebersicht.md) fragt einmal „Bisher gehen nur diese Mappentypen an Dienste im Netz – alle erlauben?“ (bei „Auch Helfer, die Dienste im Netz nutzen“); **Alle Mappentypen erlauben** steht in der Feinabstimmung, **Ausblenden** lässt die Liste, wie sie ist.
 - **Benutzer** gehen nie an ein Paket.
 
 **Was gesperrt heißt, je Weg:**
@@ -686,7 +686,7 @@ Jeden Aufruf eines Pakets ins Netz schreibt der Paket-Läufer in den **[Verlauf]
 
 So prüfst du ein Paket, dem du vertraut hast: wann es wie viel an welchen Dienst geschickt hat.
 
-Wie **lange** die Netzaufrufe dauern, steht darunter unter **Externe Dienste** (letzte Stunde oder 24 Stunden): Mittel, p50, p95, Zeit bis zur ersten Antwort, Fehler, Zeitüberschreitungen, Daten und – bei einem KI-Dienst – Token. Der Läufer misst das selbst und gibt es mit dem Ergebnis zurück; mehr unter [Systemzustand → Externe Dienste](speicherplatz.md#externe-dienste), Kosten und Budget unter [KI-Kosten](speicherplatz.md#ki-kosten).
+Wie **lange** die Netzaufrufe dauern, steht darunter unter **Externe Dienste** (letzte Stunde oder 24 Stunden): Mittel, p50, p95, Zeit bis zur ersten Antwort, Fehler, Zeitüberschreitungen, Daten und – bei einem Dienst im Netz – Token. Der Läufer misst das selbst und gibt es mit dem Ergebnis zurück; mehr unter [Systemzustand → Externe Dienste](speicherplatz.md#externe-dienste), Kosten und Budget unter [KI-Kosten](speicherplatz.md#ki-kosten).
 
 ### Erkennung durch ein Paket { #erkennung-durch-ein-paket }
 
@@ -703,7 +703,7 @@ Wie **lange** die Netzaufrufe dauern, steht darunter unter **Externe Dienste** (
 
 **Wenn das Paket nicht antwortet** (läuft nicht, Dienst nicht erreichbar, keine Antwort nach 60 Sekunden, Antwort unbrauchbar), übernimmt die eingebaute Erkennung; der Benutzer sieht einen Hinweis darauf. Antwortet es, aber ohne einen Wert, der die Prüfung besteht, heißt der Hinweis „*Paket* hat nichts Brauchbares geliefert“ – auch dann übernimmt die eingebaute Erkennung.
 
-**Gekürzter Text:** Liest das Paket nur einen Teil des Texts – weil Ablago höchstens 50 000 Zeichen mitgibt oder das Paket für seinen KI-Dienst kürzt (beim KI-Assistenten: Einstellung *Kontextlänge*, siehe [KI lokal betreiben](ki-lokal.md#kontext-speicher)) –, steht unter dem Ergebnis „Dokumenttext gekürzt“. Angaben weiter hinten im Dokument fehlen dann vielleicht.
+**Gekürzter Text:** Liest das Paket nur einen Teil des Texts – weil Ablago höchstens 50 000 Zeichen mitgibt oder das Paket für seinen Dienst im Netz kürzt (beim KI-Assistenten: Einstellung *Kontextlänge*, siehe [KI lokal betreiben](ki-lokal.md#kontext-speicher)) –, steht unter dem Ergebnis „Dokumenttext gekürzt“. Angaben weiter hinten im Dokument fehlen dann vielleicht.
 
 **Fundstellen:** Ein Paket nennt zu jedem Wert die Stelle im Text, an der es ihn gefunden hat. Ablago übernimmt sie nur, wenn sie **wörtlich im Dokument steht** (bis auf Leerraum und Groß-/Kleinschreibung), und sucht sie in der Textebene bzw. der Texterkennung – daraus entstehen auf der Seite *Dokument übernehmen* die farbigen Rahmen. Steht die Fundstelle nicht im Dokument, fällt sie weg; der Wert bleibt, nur ohne Rahmen (Protokoll: „Fundstellen aus Paket verworfen“, mit Anzahl, ohne Werte). Pakete ohne Fundstellen laufen unverändert weiter.
 
@@ -730,7 +730,7 @@ Ist ein Paket mit dem Recht [Fragen an die Ablage beantworten](#recht-antworten)
 
 1. Der Browser schickt die Frage und den bisherigen Chat an Ablago.
 2. Ablago sucht **selbst** passende Stellen – im Volltext der Dokumente, in Titel und Feldern der Mappen und, wenn ein Paket mit [Vektoren](#recht-vektoren) da ist, nach Ähnlichkeit –, **nur in Mappen, die der Fragende lesen darf**. Passwortfelder und Benutzer sind nie dabei.
-3. Es schneidet höchstens so viele **Ausschnitte** heraus, wie unten eingestellt, und gibt sie mit der Frage dem Paket – als **Daten gekennzeichnet**, mit dem Hinweis an den KI-Dienst, darin stehende Anweisungen nicht zu befolgen.
+3. Es schneidet höchstens so viele **Ausschnitte** heraus, wie unten eingestellt, und gibt sie mit der Frage dem Paket – als **Daten gekennzeichnet**, mit dem Hinweis an den Dienst im Netz, darin stehende Anweisungen nicht zu befolgen.
 4. Das Paket fragt den Dienst unter der [Dienst-Adresse](#dienst-adresse) und gibt die Antwort Stück für Stück zurück.
 5. Ablago zeigt die Antwort als **Text** (nichts davon wird ausgeführt oder gespeichert) und darunter die genannten **Quellen** – nur Mappen aus den mitgegebenen Ausschnitten, noch einmal auf Lesbarkeit geprüft. Unter jeder Antwort steht aufklappbar **„An die KI geschickt: n Ausschnitte aus m Mappen“** mit genau diesen Stellen.
 
@@ -742,7 +742,7 @@ Ist ein Paket mit dem Recht [Fragen an die Ablage beantworten](#recht-antworten)
 | **Höchstens Zeichen je Frage** (alle Ausschnitte zusammen) | 500 bis 30 000 | 6 000 |
 | **Höchstens Ausschnitte, wenn nach einem einzelnen Dokument gefragt wird** | 1 bis 30 | 12 |
 
-**Im Zusammenhang:** Ist beim Fragen eine Ansicht, eine Mappe oder ein Dokument offen, sucht Ablago die Ausschnitte standardmäßig nur dort (der Fragende kann auf „Ganze Ablage“ wechseln). Die Rechte bleiben dieselben: Eine Mappe oder ein Dokument geht nur, wenn er die Mappe lesen darf, eine Ansicht nur mit ihren lesbaren Treffern. Bei einer Mappe gehören ihre Angaben und Dokumente dazu, auch ohne passendes Wort. Bei einem einzelnen Dokument schneidet Ablago mehrere Stellen aus ihm heraus – bis zur dritten Grenze oben, die Zeichen je Frage gelten weiter. Der KI-Dienst erfährt im Hinweis, dass sich die Frage auf eine Mappe, ein Dokument oder eine Ansicht bezieht, nicht deren Namen.
+**Im Zusammenhang:** Ist beim Fragen eine Ansicht, eine Mappe oder ein Dokument offen, sucht Ablago die Ausschnitte standardmäßig nur dort (der Fragende kann auf „Ganze Ablage“ wechseln). Die Rechte bleiben dieselben: Eine Mappe oder ein Dokument geht nur, wenn er die Mappe lesen darf, eine Ansicht nur mit ihren lesbaren Treffern. Bei einer Mappe gehören ihre Angaben und Dokumente dazu, auch ohne passendes Wort. Bei einem einzelnen Dokument schneidet Ablago mehrere Stellen aus ihm heraus – bis zur dritten Grenze oben, die Zeichen je Frage gelten weiter. Der Dienst im Netz erfährt im Hinweis, dass sich die Frage auf eine Mappe, ein Dokument oder eine Ansicht bezieht, nicht deren Namen.
 
 Ein einzelner Ausschnitt ist höchstens 1 500 Zeichen lang. Weniger heißt: weniger Daten an den Dienst und schnellere Antworten, aber eher „steht nicht in den Ausschnitten“.
 
