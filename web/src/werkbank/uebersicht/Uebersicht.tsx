@@ -1,3 +1,4 @@
+import type { MouseEvent } from 'react';
 import type { WerkbankUebersicht } from '../../api/betrieb';
 import { Link } from '../../ort';
 import { t, tn } from '../../sprache';
@@ -39,7 +40,7 @@ export function UebersichtSeite({ u }: { u: UebersichtZustand }) {
         ) : (
           <>
             <WasAblagoDarf u={u} />
-            <UebersichtKacheln s={s} />
+            <UebersichtKacheln s={s} offen={u.geordnet?.offen.length ?? null} warnungen={u.hinweise} />
             <Hinweise u={u} />
             <BewusstAkzeptiert u={u} />
           </>
@@ -111,15 +112,24 @@ function Wege() {
   );
 }
 
-/** Kacheln der Übersicht (#816) – derselbe Baustein wie auf der Startseite der Ablage (#1271, #1284). */
-function UebersichtKacheln({ s }: { s: WerkbankUebersicht }) {
+/**
+ * Kacheln der Übersicht (#816) – derselbe Baustein wie auf der Startseite der Ablage (#1271, #1284). Vorne „Zu tun für
+ * dich“ (#2202): die offenen Hinweise darunter, also das, was die verwaltende Person selbst tun soll; ein Klick springt zu
+ * ihnen. „davon … Warnungen“ ist dieselbe Zahl wie an „Übersicht“ in der Leiste. Die Aufgaben der Benutzer stehen beim Bestand als „Aufgaben in der Ablage“.
+ */
+function UebersichtKacheln({ s, offen, warnungen }: { s: WerkbankUebersicht; offen: number | null; warnungen: number }) {
   return (
     <Kacheln>
       <Kachel
-        titel={t('werkbank.uebersicht.aufgaben-2')}
-        to="/werkbank/aufgaben"
-        wert={s.aufgaben.offen}
-        unter={t('werkbank.uebersicht.offen')}
+        name="zu-tun"
+        titel={t('werkbank.uebersicht.zu-tun')}
+        to="/werkbank#uebersicht-hinweise-titel"
+        vorher={zuDenHinweisen}
+        wert={offen}
+        leer={t('werkbank.uebersicht.zu-tun.leer')}
+        leerGut
+        unter={offen === null ? undefined : t('werkbank.uebersicht.zu-tun.unter', { anzahl: offen })}
+        zusatz={warnungen ? t('werkbank.uebersicht.zu-tun.warnungen', { anzahl: warnungen, zahl: zahl(warnungen) }) : undefined}
       />
       <Kachel
         titel={t('werkbank.uebersicht.texterkennung')}
@@ -159,6 +169,7 @@ function UebersichtKacheln({ s }: { s: WerkbankUebersicht }) {
             bytes: bytes(s.bestand.dokumenteBytes),
             zahl2: zahl(s.bestand.benutzer),
           })}
+          zusatz={t('werkbank.uebersicht.aufgaben-in-der-ablage', { anzahl: s.aufgaben.offen, zahl: zahl(s.aufgaben.offen) })}
         />
       )}
       <Kachel
@@ -173,4 +184,15 @@ function UebersichtKacheln({ s }: { s: WerkbankUebersicht }) {
       />
     </Kacheln>
   );
+}
+
+/** „Zu tun für dich“ (#2202): auf derselben Seite zu den Hinweisen springen, statt neu zu laden. */
+function zuDenHinweisen(e: MouseEvent) {
+  const ziel = document.getElementById('uebersicht-hinweise-titel');
+  if (!ziel) return;
+  e.preventDefault();
+  e.stopPropagation();
+  ziel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  ziel.setAttribute('tabindex', '-1');
+  ziel.focus({ preventScroll: true });
 }

@@ -63,6 +63,34 @@ rauchtest(
   },
 );
 
+rauchtest(
+  'Werkbank-Übersicht: Kachel „Zu tun für dich“ zählt die offenen Hinweise und springt zu ihnen (#2202)',
+  { als: LENA },
+  async (s) => {
+    await zurUebersicht(s);
+    const kachel = s.locator('[data-kachel="zu-tun"]');
+    await kachel.getByText('Zu tun für dich').waitFor();
+    const offen = await s.locator('.uebersicht-hinweisliste > li').count();
+    assert.ok(offen > 0, 'nach der Einrichtung gibt es offene Hinweise');
+    assert.equal(Number(await kachel.locator('a > span').nth(1).textContent()), offen, 'Zahl = offene Hinweise');
+    await kachel.getByText(offen === 1 ? 'offener Hinweis' : 'offene Hinweise', { exact: true }).waitFor();
+    // Die Aufgaben der Benutzer stehen beim Bestand, nicht als eigene Kachel.
+    assert.equal(await s.locator('[data-kachel]', { hasText: /^Aufgaben/ }).count(), 0);
+    await s
+      .getByRole('link', { name: /^Bestand/ })
+      .getByText(/Aufgaben? in der Ablage offen$/)
+      .waitFor();
+    // Ein Klick bleibt auf der Seite und bringt die Hinweise in den Blick.
+    await s.setViewportSize({ width: 1366, height: 500 });
+    await kachel.click();
+    await s.waitForFunction(() => {
+      const r = document.getElementById('uebersicht-hinweise-titel').getBoundingClientRect();
+      return r.top >= 0 && r.top < innerHeight / 2;
+    });
+    assert.equal(new URL(s.url()).pathname, '/werkbank');
+  },
+);
+
 rauchtest('Werkbank-Übersicht: Hinweis erledigt, zurück – weg ohne „Neu laden“ (#1513)', { als: LENA }, async (s) => {
   const satz = 'Ein Werkzeug zum Bearbeiten von PDFs fehlt.';
   // Bis der Knopf geklickt ist, meldet der Server ein fehlendes Werkzeug; danach ist es „erledigt“.
