@@ -134,7 +134,7 @@
   "bereich.automatisierungen.auch": "Notifications|Daily summary|Notify about favourites|Post for you",
   "bereich.webdav.auch": "Drive|Network drive",
   "bereich.region.auch": "Federal state|Time zone|Public holidays|Country|Date format|Number format|Phone number|First day of the week|Working days|Currency",
-  "bereich.betrieb.auch": "Address|Sender|SMTP",
+  "bereich.betrieb.auch": "Address|Sender|SMTP|Manual|Help",
   "suche.platzhalter": "Find setting …",
   "suche.label": "Search the Workbench: areas and settings",
   "suche.nichts": "Nothing found.",

@@ -194,7 +194,9 @@ const OHNE_TUER = {
     auslieferer
     designs
     hilfe
+    hilfe-bilder
     oberflaeche
+    tar
   `),
   pakete: namen(`
     katalogsignatur

@@ -1251,6 +1251,12 @@ begriffe:
     einsteiger: alltag
     begegnet: admin
     verwandt: [Betrieb, Werkbank anpassen, Ablage]
+  - begriff: Handbuch mit Bildern
+    bereich: betrieb
+    beschreibung: Das eingebaute Handbuch unter /hilfe/ samt Bildschirmfotos. Ablago bringt es ohne Bilder mit, damit es klein bleibt; ein Admin lädt die Fassung mit Bildern in der Werkbank unter „E-Mail und Adresse“ → Hilfe nach (herunterladen oder Datei hochladen). Danach zeigt jeder Arbeitsplatz die Bilder, ohne ins Internet zu gehen.
+    einsteiger: erklaeren
+    begegnet: admin
+    verwandt: [Werkbank]
   - begriff: Einrichtungsassistent
     bereich: betrieb
     beschreibung: Die Schritte beim ersten Start von Ablago.

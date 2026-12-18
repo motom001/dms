@@ -134,7 +134,7 @@
   "bereich.automatisierungen.auch": "Benachrichtigungen|Tägliche Zusammenfassung|Favoriten benachrichtigen|Post für dich",
   "bereich.webdav.auch": "Laufwerk|Netzlaufwerk",
   "bereich.region.auch": "Bundesland|Zeitzone|Feiertage|Land|Datumsformat|Zahlenformat|Telefonnummer|Wochenbeginn|Arbeitstage|Währung",
-  "bereich.betrieb.auch": "Adresse|Absender|SMTP",
+  "bereich.betrieb.auch": "Adresse|Absender|SMTP|Handbuch|Hilfe",
   "suche.platzhalter": "Einstellung suchen …",
   "suche.label": "Werkbank durchsuchen: Bereiche und Einstellungen",
   "suche.nichts": "Nichts gefunden.",
