@@ -3,9 +3,7 @@
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { vorschlaegeAus } from '../src/erkennung';
-import { liesZahlAmAnfang } from '../src/erkennung/beschriftet';
-import { istZaehlerstand, pruefeZaehlerstand } from '../src/erkennung/plausibel';
+import { istZaehlerstand, liesZahlAmAnfang, pruefeZaehlerstand, vorschlaegeAus } from '../src/erkennung';
 import type { Feld, Mappentyp } from '../src/model';
 
 const KM: Feld = {

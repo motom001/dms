@@ -3,8 +3,7 @@
  * der vorher zum selben Fahrzeug abgelegt wurde (gleicher Mappentyp, gleicher Bezug, früheres Datum), ist er höchstens
  * „unsicher“ – die Texterkennung hat sich wohl verlesen („93 63“). Nur lesbare Mappen; exakt gelesene Werte bleiben.
  */
-import type { Vorschlaege } from '../../../shared/src/erkennung';
-import { type FruehererStand, istZaehlerstand, pruefeZaehlerstand } from '../../../shared/src/erkennung/plausibel';
+import { type FruehererStand, istZaehlerstand, pruefeZaehlerstand, type Vorschlaege } from '../../../shared/src/erkennung';
 import { type Mappe, type Mappentyp } from '../../../shared/src/model';
 import { regionZahl } from '../../../shared/src/region';
 import type { Zugriff } from '../kern';

@@ -129,6 +129,7 @@ const OHNE_TUER = {
     postdiagnose
     selbsttest
     vorberechnung
+    zaehlerstand
   `),
   export: namen(`
     export
