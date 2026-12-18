@@ -213,13 +213,14 @@ export function App() {
         }}
       />
       <WartungsBanner admin={admin} abgemeldet={() => void aktualisieren()} />
-      {!vertretung && <AuftragFertigZeilen />}
       {/* Verwaltungsmodus (#819, #1252): in Werkbank und Mein Konto eine ruhige Zeile, in der Ablage der rote Balken. */}
       {admin && !vertretung && (
         <Verwaltungsbalken ruhig={bereich !== 'ablage' || entdeckenSeite} stand={verwaltungsmodus} beenden={verwaltungBeenden} />
       )}
       {/* #921: nur in der Werkbank und nur im Modus – wer außer mir gerade auch verwaltet. */}
       {admin && !vertretung && bereich === 'werkbank' && <GeradeImModus />}
+      {/* Fertige Aufträge (#2181): ruhig unter den Balken, nicht über dem Verwaltungsmodus. */}
+      {!vertretung && <AuftragFertigZeilen />}
       <header className="kopf">
         <Link
           to={startseiteVon(vertretung ? undefined : ich.rolle, d.einstellungen.startseite === false)}
