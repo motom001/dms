@@ -40,6 +40,9 @@
     "Dateinamensschema": [
       "Namensregel"
     ],
+    "Datenauskunft": [
+      "Auskunft"
+    ],
     "digitale Ablage": [
       "DMS"
     ],
@@ -48,6 +51,9 @@
     ],
     "Dokumentenverwaltung": [
       "DMS"
+    ],
+    "DSGVO-Auskunft": [
+      "Auskunft"
     ],
     "Filter": [
       "Ansicht"
@@ -87,6 +93,9 @@
     ],
     "Scan": [
       "Dokument"
+    ],
+    "Selbstauskunft": [
+      "Auskunft"
     ],
     "Server": [
       "Gerät, auf dem Ablago läuft"

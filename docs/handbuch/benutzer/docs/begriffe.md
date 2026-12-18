@@ -421,6 +421,10 @@ Siehe auch: [Werkbank-Karte](#werkbank-karte), [Notfallblatt](#notfallblatt).
 Haken an einem Feld – der Knopf „Aus Dokument ausfüllen“ darf dieses Feld aus einem Foto oder Dokument als Vorschlag füllen. Mit Art („Was steht im Feld?“) und Erkennungshinweis.  
 Siehe auch: [Zum Wiederfinden nutzen](#zum-wiederfinden-nutzen).
 
+<a id="auskunft"></a>**Auskunft** · ~ mit Erklärung · alle  
+Die Antwort auf die Frage einer Person, welche Daten Ablago über sie hat (Art. 15 DSGVO). Die Verwaltung erstellt sie in der Werkbank und stellt sie zu; die Antwortfrist ist ein Monat. Ist „Meine Daten exportieren“ aus, bittet eine Person in Mein Konto mit „Auskunft anfragen“ selbst darum. Andere sagen dazu: Datenauskunft, Selbstauskunft, DSGVO-Auskunft.  
+Siehe auch: [Mein Konto](#mein-konto).
+
 <a id="automatisierungsvorlage"></a>**Automatisierungsvorlage** · ~ mit Erklärung · Verwaltung  
 Eine Automatisierung mit Lücken, die man an einer Mappe anwendet – „Aufgabe vergeben“, „Erinnern“, „Wiedervorlage“. Sie läuft sofort, am gewählten Datum oder in einigen Tagen, Wochen oder Monaten (fest oder als Vorschlag, den man beim Anwenden ändern darf), fragt beim Anwenden nach Empfänger, Text oder Datum und kennt nur die Karte „Aufgabe / Benachrichtigung“. Eine angewendete Vorlage (Mappen-Ablauf) läuft mit den Rechten der Person, die sie angelegt hat – geprüft, wenn sie läuft. Werkbank → Ablage aufbauen → Automatisierungsvorlagen.  
 Siehe auch: [Geplant](#geplant), [Erinnerung](#erinnerung), [Paket](#paket).
