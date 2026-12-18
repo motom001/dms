@@ -7,4 +7,4 @@ art: minor
 ## Geändert
 
 - **„Wo du angemeldet bist“** (#2197): Der Punkt unter Mein Konto → Sicherheit, der bisher „Angemeldete Geräte“ hieß, heißt jetzt „Wo du angemeldet bist“. So meint „Gerät“ nur noch verbundene Programme und Geräte.
-- Unter Schnittstellen → API-Schlüssel steht, wie viele Schlüssel zu verbundenen Programmen gehören, mit einem Link zu Meine Geräte.
+- **Schlüssel von Programmen unter API-Schlüssel** (#2197): Unter Schnittstellen → API-Schlüssel steht, wie viele Schlüssel zu verbundenen Programmen gehören, mit einem Link zu Meine Geräte.
