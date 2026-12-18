@@ -732,14 +732,14 @@ export function pgExternSpeicher(sql: postgres.Sql): ExternSpeicher {
     },
     async aufrufe(seit, max, paket) {
       return (
-        await sql`SELECT * FROM extern_aufrufe WHERE zeit >= ${seit} ${paket ? sql`AND paket = ${paket}` : sql``} ORDER BY zeit DESC LIMIT ${max}`
+        await sql`SELECT * FROM extern_aufrufe WHERE zeit >= ${seit} ${paket ? sql`AND paket = ${paket}` : sql``} ORDER BY zeit DESC, id DESC LIMIT ${max}`
       ).map(alsZeile);
     },
     async fehler(seit, max, o = {}) {
       return (
         await sql`SELECT * FROM extern_aufrufe WHERE ergebnis <> 'ok' AND zeit >= ${seit}
           ${o.paket ? sql`AND paket = ${o.paket}` : sql``} ${o.bezug ? sql`AND bezug = ${o.bezug}` : sql``}
-          ORDER BY zeit DESC LIMIT ${max}`
+          ORDER BY zeit DESC, id DESC LIMIT ${max}`
       ).map(alsZeile);
     },
     async summen(von, bis) {
