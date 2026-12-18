@@ -6,8 +6,20 @@
     "Aktenart": [
       "Mappentyp"
     ],
+    "Anwendungskennwort": [
+      "App-Kennwort"
+    ],
+    "App-Passwort": [
+      "App-Kennwort"
+    ],
+    "App-spezifisches Passwort": [
+      "App-Kennwort"
+    ],
     "Aufgabenliste": [
       "Zu erledigen"
+    ],
+    "Benennungsschema": [
+      "Namensregel"
     ],
     "Briefe": [
       "Post"
@@ -24,6 +36,9 @@
     ],
     "Dateien einsammeln": [
       "Dokumente anfordern"
+    ],
+    "Dateinamensschema": [
+      "Namensregel"
     ],
     "digitale Ablage": [
       "DMS"
@@ -51,6 +66,9 @@
     ],
     "Nachweise": [
       "Beleg"
+    ],
+    "Namensmuster": [
+      "Namensregel"
     ],
     "NAS": [
       "Gerät, auf dem Ablago läuft"
@@ -113,6 +131,9 @@
       "Document",
       "Folder"
     ],
+    "file naming pattern": [
+      "Naming rule"
+    ],
     "filter": [
       "View"
     ],
@@ -127,6 +148,9 @@
     ],
     "link": [
       "Link (field)"
+    ],
+    "naming scheme": [
+      "Naming rule"
     ],
     "proof": [
       "Receipt"

@@ -78,6 +78,15 @@ Payslips, medical reports or bank statements often come as a PDF with a password
     !!! warning "What protects it afterwards"
         After unlocking, it is no longer the PDF password that protects the document but Ablago: the permissions on the folder and the encryption of the Library and the backup. Whoever may read the folder sees the document without a password – for your parents' doctors' letters, for example, your siblings, as far as their permissions allow. So think beforehand about where the document is and who may read it. The unlocked version goes into the backup and the full export too.
 
+### Checking e-invoices and showing them readable { #e-rechnung-pruefen }
+
+If whoever administers Ablago has set up the **e-invoice add-on service**, Ablago checks every e-invoice (XRechnung as `.xml`, ZUGFeRD or Factur-X in the PDF) as soon as you open it. Above the document it then says, for example, **Valid e-invoice** or **E-invoice with 2 errors**, plus which rules it was checked against.
+
+- **Show readable** opens the invoice in a new tab as a clear page: issuer, recipient, items, amounts, payment details. An XRechnung as `.xml` is shown like this straight away instead of just "cannot be displayed".
+- Fold out the **messages** below the result: for each error or warning the rule (e.g. `BR-DE-15`) and what is missing. With errors, an authority for example won't accept the invoice – ask the issuer for a corrected one.
+- For some formats (ZUGFeRD BASIC or EXTENDED) there are no checking rules; it then says "there are no checking rules for this format", and showing it readable still works.
+- The **original** stays unchanged and is what is filed and passed on.
+
 ### On the phone: showing a document {#am-handy-dokument-vorzeigen}
 
 On the phone, Ablago doesn't show documents **embedded** in the folder – that way the page doesn't get stuck in the document when swiping. Instead, every card has large buttons:
@@ -287,6 +296,8 @@ If **versioning** is switched on for a document tab (whoever administers Ablago 
 - The folder's [history](zusammenarbeit.md#historie) records every rename with old and new name.
 - **Archive mode:** while the folder's retention period runs, a document can't be renamed – just as it can't be deleted.
 - Enclosures are renamed as before on their row via **⋯ → Rename** ([Enclosures](#anlagen)); there is no original name there.
+
+**Naming rule:** if the tab has a naming rule (set on the folder type in the Workbench), new documents get their name from it when uploaded and when filed from the post, e.g. `2026-11-03 Example City Utilities Annual statement.pdf`. **⋯ → Name by rule** brings older documents in line. If the folder still lacks the values for the rule, the name stays.
 
 ## Archive number { #archivnummer }
 

@@ -790,6 +790,8 @@
   "jebenutzer.fehler.gleichzeitig": "Several people are saving at the same time. Please try again.",
   "jebenutzer.fehler.pflicht": "Required.",
   "jebenutzer.fehler.zeit": "No answer after {s} seconds.",
+  "jebenutzer.aufraeumen-gescheitert": "The connection to {paket} is closed, but {paket} could not remove its entries from your calendar. Please delete them there yourself – or the whole calendar if it was only meant for this. Your credentials are deleted in Ablago.",
+  "jebenutzer.ruht": "Ablago has stopped syncing {paket}: {text} Please check your details under My account → Connections and save them; then syncing continues.",
   "jebenutzer.fehler.rolle": "Please choose only existing roles – or “All users”.",
   "fehler-gehaeuft.titel": "Errors are piling up for “{name}”.",
   "fehler-gehaeuft.fehler": "In the last 24 hours it stopped with an error {fehler} times out of {aufrufe} calls. The activity shows what it reported.",

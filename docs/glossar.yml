@@ -347,10 +347,10 @@ begriffe:
     code: merkmal eigeneOrganisation
   - begriff: E-Rechnung
     bereich: ablage
-    beschreibung: Rechnung als strukturierte Daten (XML) nach EN 16931 – XRechnung (UBL oder CII, als eigene XML-Datei) oder ZUGFeRD/Factur-X (die XML steckt im PDF). „Aus Dokument ausfüllen“ übernimmt Angaben und Positionen direkt aus den Daten; das Original bleibt unverändert.
+    beschreibung: Rechnung als strukturierte Daten (XML) nach EN 16931 – XRechnung (UBL oder CII, als eigene XML-Datei) oder ZUGFeRD/Factur-X (die XML steckt im PDF). „Aus Dokument ausfüllen“ übernimmt Angaben und Positionen direkt aus den Daten; das Original bleibt unverändert. Mit dem Zusatzdienst E-Rechnung prüft Ablago sie („Gültige E-Rechnung“, „E-Rechnung mit 2 Fehlern“) und zeigt sie lesbar an.
     einsteiger: erklaeren
     begegnet: alle
-    verwandt: [Archivfassung]
+    verwandt: [Archivfassung, Zusatzdienst]
     code: erechnung
   - begriff: Favoriten
     bereich: grundbegriffe
@@ -821,6 +821,14 @@ begriffe:
     begegnet: admin
     verwandt: [Automatisierungsvorlage]
     code: "Platzhalter (Baustein), platzhalterFuer, {feld}"
+  - begriff: Namensregel
+    bereich: werkbank
+    beschreibung: Vorlage an einem Dokumentenregister, nach der neue Dokumente dort heißen – etwa {datum} {von} {betreff}. Platzhalter wie in der Titel-Vorlage, dazu Titel der Mappe, Eingang und bisheriger Dateiname. Gilt beim Hochladen in der Mappe und beim Zuordnen aus der Post; die Endung bleibt, der ursprüngliche Name bleibt gespeichert. Vorhandene Dokumente benennt „Nach Regel benennen“ im Menü des Dokuments.
+    andere_sagen: [Benennungsschema, Dateinamensschema, Namensmuster]
+    einsteiger: erklaeren
+    begegnet: admin
+    verwandt: [Platzhalter, Register]
+    code: namensregel, dokumentnameAus
   - begriff: Nummernkreis
     bereich: werkbank
     beschreibung: Fortlaufende Nummern nach einem Muster wie {jjjj}-R{zaehler:4} (ergibt z. B. 2026-R0001), etwa für Rechnungsnummern.
@@ -1359,6 +1367,14 @@ begriffe:
     nicht_verwenden: [Abhängigkeit, Binary]
     verwandt: [Systemzustand]
     code: werkzeuge
+  - begriff: Zusatzdienst
+    bereich: betrieb
+    beschreibung: Ein eigener Container neben Ablago im Heimnetz für etwas, das nicht ins Image von Ablago gehört – etwa der Zusatzdienst E-Rechnung mit den Werkzeugen der KoSIT (Java) zum Prüfen und lesbar Anzeigen von E-Rechnungen. Freiwillig; ohne ihn bleibt alles wie bisher. Ablago erreicht ihn über ein internes Docker-Netz und eine Adresse in der Werkbank.
+    einsteiger: fachwort
+    begegnet: admin
+    nicht_verwenden: [Sidecar, Microservice]
+    verwandt: [E-Rechnung, Eingebautes Werkzeug]
+    code: erechnung_dienst
   - begriff: Lasttest-Daten
     bereich: betrieb
     beschreibung: Viele erzeugte Mappen mit zufälligen Werten für Lasttests und Messungen, nur in der Stufe „Alles“. Wer sehen will, wie eine gefüllte Ablage aussieht, nimmt die Beispiel-Ablage.
@@ -1385,6 +1401,30 @@ begriffe:
     begegnet: alle
     verwandt: [Meine Geräte, API]
     code: einliefern
+  - begriff: Kalender verbinden
+    bereich: grundbegriffe
+    beschreibung: Jede Person trägt unter Mein Konto → Schnittstellen → Kalender Adresse, Benutzername und App-Kennwort ihres eigenen Kalenders ein (etwa Nextcloud oder iCloud). Danach schreibt Ablago Fristen, Erinnerungen und Aufgaben, die sie sehen darf, als ganztägige Termine hinein; Titel nur, wenn sie es einschaltet. Trennen entfernt die Einträge wieder. Gibt es nur mit dem Paket „Kalender (CalDAV)“.
+    einsteiger: alltag
+    begegnet: alle
+    nicht_verwenden: [Kalender abonnieren, iCal-Link, Kalender-Feed]
+    verwandt: [App-Kennwort, Abgleich]
+    code: kalender_caldav
+  - begriff: App-Kennwort
+    bereich: grundbegriffe
+    beschreibung: Ein eigenes Kennwort, das man beim Kalender- oder Cloud-Anbieter nur für ein Programm wie Ablago erzeugt – nicht das Hauptkennwort. Es lässt sich dort jederzeit widerrufen, ohne das Hauptkennwort zu ändern.
+    einsteiger: erklaeren
+    begegnet: alle
+    nicht_verwenden: [Token, App-spezifisches Passwort (außer im Wortlaut von Apple)]
+    andere_sagen: [App-Passwort, App-spezifisches Passwort, Anwendungskennwort]
+    verwandt: [Kalender verbinden]
+  - begriff: Abgleich
+    bereich: grundbegriffe
+    beschreibung: Ablago bringt den verbundenen Kalender auf den Stand der Ablage – ein paar Minuten nach einer Änderung und jede Nacht. Neue Termine kommen hinzu, verschobene werden ersetzt, weggefallene verschwinden; fremde Einträge bleiben unberührt. Wie der letzte Abgleich lief, steht in Mein Konto.
+    einsteiger: alltag
+    begegnet: alle
+    nicht_verwenden: [Sync, Synchronisation]
+    verwandt: [Kalender verbinden]
+    code: kalender.abgleich
   - begriff: Version von Ablago
     bereich: betrieb
     beschreibung: Der Stand des Programms, z. B. 0.73. Ein Update bringt eine neue Version von Ablago; an Dokumenten und ihren Versionen ändert das nichts. Was neu ist, steht unter „Neu in dieser Version“.

@@ -290,8 +290,15 @@ export const SCHEMAS_MAPPEN: Record<string, Schema> = {
   AnlageName: { type: 'object', required: ['name'], properties: { name: { type: 'string', maxLength: 200 } } },
   DokumentName: {
     type: 'object',
-    required: ['name'],
-    properties: { name: { type: 'string', maxLength: 200, description: 'Neuer Name; die Endung des bisherigen bleibt (#1594)' } },
+    description: 'Entweder name oder nachRegel',
+    properties: {
+      name: { type: 'string', maxLength: 200, description: 'Neuer Name; die Endung des bisherigen bleibt (#1594)' },
+      nachRegel: {
+        type: 'boolean',
+        description:
+          'true: Name aus der Namensregel des Registers (#1595). Ohne Regel oder ohne Werte für ihre Platzhalter bleibt der Name.',
+      },
+    },
   },
   Leerseiten: {
     type: 'object',

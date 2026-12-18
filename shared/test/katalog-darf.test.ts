@@ -1,7 +1,7 @@
 /** Angaben „Was Ablago darf“ im Katalog (#2022): lesen, vergleichen, als Code für die Einordnung. */
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { codeAusDarf, gleicheDarf, liesKatalogDarf, paketStufe } from '../../shared/src/pakete';
+import { codeAusDarf, darfAusCode, gleicheDarf, liesCode, liesKatalogDarf, paketStufe } from '../../shared/src/pakete';
 
 describe('Angaben „Was Ablago darf“ im Katalog (#2022)', () => {
   const darf = {
@@ -41,5 +41,27 @@ describe('Angaben „Was Ablago darf“ im Katalog (#2022)', () => {
     assert.equal(paketStufe(codeAusDarf(darf)), 'netz');
     assert.equal(paketStufe(codeAusDarf({ ...darf, netz: [] })), 'netz', 'eine Adresse zum Eintragen reicht');
     assert.equal(paketStufe(codeAusDarf({ netz: [], adressen: [], schnittstellen: [] })), 'lokal');
+  });
+
+  it('Adresse je Benutzer (#2164): zählt als Netz, gelesen, verglichen und aus dem Manifest abgeleitet', () => {
+    const jb = { netz: [], adressen: [], adressenJeBenutzer: [{ schluessel: 'adresse', name: 'Kalender' }], schnittstellen: [] };
+    assert.deepEqual(liesKatalogDarf(jb), jb);
+    assert.equal(liesKatalogDarf({ ...jb, adressenJeBenutzer: [{ name: 'x' }] }), undefined);
+    assert.equal(paketStufe(codeAusDarf(jb)), 'netz');
+    assert.ok(!gleicheDarf(jb, { ...jb, adressenJeBenutzer: undefined }));
+    assert.ok(gleicheDarf({ ...jb, adressenJeBenutzer: [] }, { ...jb, adressenJeBenutzer: undefined }));
+    const { code } = liesCode({
+      sprache: 'c',
+      ereignisse: ['kalender.abgleich'],
+      rechte: { lesen: ['*'] },
+      netz: [],
+      benutzereinstellungen: {
+        name: 'Kalender',
+        einstellungen: [{ abschnitt: 'Verbindung', felder: [{ schluessel: 'adresse', name: 'Kalender', typ: 'adresse', pflicht: true }] }],
+      },
+    });
+    assert.deepEqual(code?.adressenJeBenutzer, [{ schluessel: 'adresse', name: 'Kalender' }]);
+    assert.equal(paketStufe(code), 'netz');
+    assert.ok(gleicheDarf(darfAusCode(code, null), jb));
   });
 });

@@ -254,6 +254,7 @@ export class MappenAblaeufe {
       erstelltVon: von,
       angehalten: null,
     });
+    await this.kern.erinnerungMelden(a, von);
     await this.notiere(mappeId, von, 'aufgabe', {
       ...this.geplantText(v, a, await this.name(a.empfaengerId ?? von)),
       aufgabenart: 'erinnerung',
@@ -532,6 +533,7 @@ export class MappenAblaeufe {
       text: v.fragen.includes('text') ? x.text : alt.text,
       empfaengerId: v.fragen.includes('empfaenger') ? x.empfaengerId : alt.empfaengerId,
     }))!;
+    await this.kern.erinnerungMelden(neu, ich.id, alt);
     const name = await this.name(neu.empfaengerId ?? neu.erstelltVon);
     const text =
       v.kennung === 'erinnern'
@@ -556,6 +558,7 @@ export class MappenAblaeufe {
   async loesche(id: string, ich: { id: string; rolle: string }) {
     const a = await this.eigener(id, ich);
     if (!(await this.repo.loescheAblauf(id))) return;
+    await this.kern.erinnerungMelden(a, ich.id);
     const v = (await this.vorlagen()).find((x) => x.kennung === a.vorlage);
     const text =
       a.vorlage === 'erinnern' || !v

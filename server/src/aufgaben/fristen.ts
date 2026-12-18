@@ -141,7 +141,7 @@ export class Fristen {
               : wert > (a.datum ?? '')
                 ? t('meldungen.dienst.verschoben-auf', { datumDe: datumDe(wert) })
                 : t('meldungen.dienst.geaendert-auf', { datumDe: datumDe(wert) });
-        await this.repo.erledigeAufgabe(a.id, null);
+        await this.kern.erledigeAufgabe(a.id, null);
         await this.notiere(m.id, null, 'aufgabe', {
           text: t('meldungen.dienst.erledigt-3', { grund, text: a.text }),
           aufgabe: a.id,

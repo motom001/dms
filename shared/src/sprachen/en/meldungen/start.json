@@ -91,6 +91,7 @@
   "verwaltung.modell-abfragen": "Query model",
   "verwaltung.antwort-auf-dms-vektor": "Response to “dms:vektor” unusable: {message}",
   "verwaltung.der-paket-laeufer-laeuft": "The package runner isn’t running right now.",
+  "verwaltung.abgleich-niemand": "Sync skipped: the user is no longer connected, deactivated or no longer allowed to use the package.",
   "verwaltung.keine-antwort-innerhalb-von": "No response within {ms} ms.",
   "verwaltung.der-paket-laeufer-hat": "The package runner didn’t answer.",
   "verwaltung.das-paket-hat-keinen": "The package no longer has code.",

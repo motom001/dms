@@ -13,6 +13,7 @@ import { t, t as tx } from '../sprache/sprache';
 import type { Hostantwort } from './arbeiter';
 import { PAKET_SPEICHER_MAX as SPEICHER_MAX, KB } from '../grundlagen/grenzen';
 import { beantworteZugang } from '../paketaktionen';
+import { benutzerFrage } from './benutzer-fragen';
 
 export abstract class PaketlaeuferPakete extends PaketlaeuferZustellen {
   /* ---------- Pakete und Dienstkonten ---------- */
@@ -238,6 +239,10 @@ export abstract class PaketlaeuferPakete extends PaketlaeuferZustellen {
    * Dienstkonto; den eigenen Speicher darf das Paket dann nur lesen.
    */
   private async beantworte(paket: string, q: Extract<VomLaeufer, { art: 'frage' }>['anfrage'], aufruf?: number): Promise<Hostantwort> {
+    // Aufruf für einen Benutzer (#2165): nur seine Termine und Aufgaben; den eigenen Speicher wie bei Aktionen.
+    const lauf = aufruf === undefined ? undefined : this.benutzerLaeufe.get(aufruf);
+    const fuerBenutzer = lauf ? await benutzerFrage({ dienst: this.o.dienst, konten: this.o.konten }, lauf, paket, q) : null;
+    if (fuerBenutzer) return fuerBenutzer;
     const zugang = aufruf === undefined ? undefined : this.zugaenge.get(aufruf);
     return (zugang ? await this.aktionsFrage(paket, zugang, q) : null) ?? this.mitDienstkonto(paket, q, aufruf);
   }

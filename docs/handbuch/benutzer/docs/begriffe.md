@@ -14,6 +14,10 @@ Außerdem steht dort, wer dem Begriff begegnet: alle, nur wer Ablago verwaltet (
 
 ## Grundbegriffe
 
+<a id="abgleich"></a>**Abgleich** · ✓ Alltagswort · alle  
+Ablago bringt den verbundenen Kalender auf den Stand der Ablage – ein paar Minuten nach einer Änderung und jede Nacht. Neue Termine kommen hinzu, verschobene werden ersetzt, weggefallene verschwinden; fremde Einträge bleiben unberührt. Wie der letzte Abgleich lief, steht in Mein Konto.  
+Siehe auch: [Kalender verbinden](#kalender-verbinden).
+
 <a id="ablage"></a>**Ablage** · ✓ Alltagswort · alle  
 Der Arbeitsbereich für alle Benutzer – mit Ansichten, Listen und Mappen. Zugleich das Wort für die ganze Installation, zu Hause wie im Betrieb („Name deiner Ablage“, „Ablage-Id“); eine Installation ist eine Ablage.  
 Siehe auch: [Werkbank](#werkbank), [Ansicht](#ansicht).
@@ -41,6 +45,10 @@ Siehe auch: [Unteransicht](#unteransicht), [Bedingung](#bedingung), [Trefferlist
 <a id="anzeigen-wenn"></a>**Anzeigen, wenn …** · ~ mit Erklärung · Verwaltung  
 Einstellung an einem Feld oder Abschnitt eines Mappentyps – die Mappe zeigt es nur, wenn die Bedingungen zutreffen, z. B. Abschnitt „Miete“ nur bei Vertragsart Miete. Ein ausgeblendeter Abschnitt blendet alle Felder bis zum nächsten Abschnitt aus. Ausblenden ist Ordnung, kein Schutz – Werte bleiben gespeichert und stehen in Schnittstelle, Export und Auskunft; Pflicht ist ein Feld nur, solange es zu sehen ist.  
 Siehe auch: [Bedingung](#bedingung), [Beruflich genutzt](#beruflich-genutzt), [Mappentyp](#mappentyp).
+
+<a id="app-kennwort"></a>**App-Kennwort** · ~ mit Erklärung · alle  
+Ein eigenes Kennwort, das man beim Kalender- oder Cloud-Anbieter nur für ein Programm wie Ablago erzeugt – nicht das Hauptkennwort. Es lässt sich dort jederzeit widerrufen, ohne das Hauptkennwort zu ändern. Andere sagen dazu: App-Passwort, App-spezifisches Passwort, Anwendungskennwort.  
+Siehe auch: [Kalender verbinden](#kalender-verbinden).
 
 <a id="archivnummer"></a>**Archivnummer** · ✓ Alltagswort · alle  
 Nummer auf einem Aufkleber am Papieroriginal (z. B. A-000123), dieselbe steht am Dokument in Ablago. Eindeutig je Ablage; kommt aus dem Nummernkreis „Archivnummer“. Verbindet Papier und Dokument in beide Richtungen.  
@@ -101,6 +109,10 @@ Siehe auch: [Feld](#feld), [Feldart](#feldart).
 <a id="hinweis-von-paketen"></a>**Hinweis von Paketen** · ✓ Alltagswort · alle  
 Ein kurzer Satz, den ein Paket an eine Mappe setzt, z. B. „Die Positionen ergeben 118,40 €, die Rechnung sagt 120,80 €“. Er steht gelb in der Hinweiszeile über den Registern, immer mit dem Namen des Pakets, und hindert das Speichern nie.  
 Siehe auch: [Berechnetes Feld](#berechnetes-feld), [Paket](#paket).
+
+<a id="kalender-verbinden"></a>**Kalender verbinden** · ✓ Alltagswort · alle  
+Jede Person trägt unter Mein Konto → Schnittstellen → Kalender Adresse, Benutzername und App-Kennwort ihres eigenen Kalenders ein (etwa Nextcloud oder iCloud). Danach schreibt Ablago Fristen, Erinnerungen und Aufgaben, die sie sehen darf, als ganztägige Termine hinein; Titel nur, wenn sie es einschaltet. Trennen entfernt die Einträge wieder. Gibt es nur mit dem Paket „Kalender (CalDAV)“.  
+Siehe auch: [App-Kennwort](#app-kennwort), [Abgleich](#abgleich).
 
 <a id="kennung"></a>**Kennung** · ✗ Fachwort · Verwaltung  
 Der feste, technische Name eines Felds, Registers, Mappentyps oder Nummernkreises, z. B. vertragsnummer (bis 60 Zeichen). Nach dem Speichern bleibt er gleich, damit gespeicherte Werte, Links und Pakete passen. Mappentypen aus Paketen haben die Kennung Paket:Kennung, z. B. basis:person; eigene Mappentypen eine ohne Doppelpunkt.
@@ -259,8 +271,8 @@ Unter Neue Post einen Hochlade-Link anlegen, über den andere ohne Konto Dateien
 Siehe auch: [Hochlade-Link](#hochlade-link), [Neue Post](#neue-post).
 
 <a id="e-rechnung"></a>**E-Rechnung** · ~ mit Erklärung · alle  
-Rechnung als strukturierte Daten (XML) nach EN 16931 – XRechnung (UBL oder CII, als eigene XML-Datei) oder ZUGFeRD/Factur-X (die XML steckt im PDF). „Aus Dokument ausfüllen“ übernimmt Angaben und Positionen direkt aus den Daten; das Original bleibt unverändert.  
-Siehe auch: [Archivfassung](#archivfassung).
+Rechnung als strukturierte Daten (XML) nach EN 16931 – XRechnung (UBL oder CII, als eigene XML-Datei) oder ZUGFeRD/Factur-X (die XML steckt im PDF). „Aus Dokument ausfüllen“ übernimmt Angaben und Positionen direkt aus den Daten; das Original bleibt unverändert. Mit dem Zusatzdienst E-Rechnung prüft Ablago sie („Gültige E-Rechnung“, „E-Rechnung mit 2 Fehlern“) und zeigt sie lesbar an.  
+Siehe auch: [Archivfassung](#archivfassung), [Zusatzdienst](#zusatzdienst).
 
 <a id="erinnerung"></a>**Erinnerung** · ✓ Alltagswort · alle  
 Eine von Hand gesetzte Aufgabe für einen bestimmten Tag (Mappe ▾ → Erinnern). Bis zum Tag steht sie an der Mappe unter „Geplant“; technisch ein Ablauf der Automatisierungsvorlage „Erinnern“. Andere sagen dazu: Wiedervorlage, Termin.  
@@ -480,6 +492,10 @@ Siehe auch: [Mappentyp](#mappentyp), [Post](#post), [Woran man ihn erkennt](#wor
 <a id="kennworthinweis"></a>**Kennworthinweis** · ✓ Alltagswort · alle  
 Eine freiwillige Gedächtnisstütze zum eigenen Passwort. Erscheint erst nach einem falschen Passwort bei der Anmeldung, höchstens 120 Zeichen, und darf das Passwort nicht enthalten.  
 Siehe auch: [Schutzart](#schutzart).
+
+<a id="namensregel"></a>**Namensregel** · ~ mit Erklärung · Verwaltung  
+Vorlage an einem Dokumentenregister, nach der neue Dokumente dort heißen – etwa {datum} {von} {betreff}. Platzhalter wie in der Titel-Vorlage, dazu Titel der Mappe, Eingang und bisheriger Dateiname. Gilt beim Hochladen in der Mappe und beim Zuordnen aus der Post; die Endung bleibt, der ursprüngliche Name bleibt gespeichert. Vorhandene Dokumente benennt „Nach Regel benennen“ im Menü des Dokuments. Andere sagen dazu: Benennungsschema, Dateinamensschema, Namensmuster.  
+Siehe auch: [Platzhalter](#platzhalter), [Register](#register).
 
 <a id="nummernkreis"></a>**Nummernkreis** · ✗ Fachwort · Verwaltung  
 Fortlaufende Nummern nach einem Muster wie {jjjj}-R{zaehler:4} (ergibt z. B. 2026-R0001), etwa für Rechnungsnummern.
@@ -753,6 +769,10 @@ Eine Sicherung in Ablago zurückspielen.
 <a id="zugriffsstufe"></a>**Zugriffsstufe** · ~ mit Erklärung · Verwaltung  
 Bei Ablago als Programm auf dem PC – wer Ablago erreichen darf, in drei Stufen – nur der eigene Windows-Benutzer, alle Benutzer dieses PCs oder auch andere Geräte im Netzwerk. Lässt sich nur ändern, wenn Ablago über das Ablago-Symbol gestartet wurde.
 
+<a id="zusatzdienst"></a>**Zusatzdienst** · ✗ Fachwort · Verwaltung  
+Ein eigener Container neben Ablago im Heimnetz für etwas, das nicht ins Image von Ablago gehört – etwa der Zusatzdienst E-Rechnung mit den Werkzeugen der KoSIT (Java) zum Prüfen und lesbar Anzeigen von E-Rechnungen. Freiwillig; ohne ihn bleibt alles wie bisher. Ablago erreicht ihn über ein internes Docker-Netz und eine Adresse in der Werkbank.  
+Siehe auch: [E-Rechnung](#e-rechnung), [Eingebautes Werkzeug](#eingebautes-werkzeug).
+
 ## Noch offen
 
 Manche Wörter stehen für mehr als eine Sache oder klingen zu ähnlich. Das wollen wir nach und nach klären. Bis dahin gelten die Begriffe oben.
@@ -836,6 +856,7 @@ Wer Oberfläche, Handbuch, Hilfetexte oder Release-Notizen schreibt, verwendet d
 
 | Begriff | nicht verwenden | im Code |
 |---|---|---|
+| Abgleich | Sync, Synchronisation | `kalender.abgleich` |
 | Ablage | Haushalt (für die Installation), Mandant (in der Oberfläche) | `mandant, haushalt_id` |
 | Ablageort | – | `basis:ablageort` |
 | Ablago | Ablago DMS, ABLAGO, „das DMS“ für das eigene Programm | – |
@@ -848,6 +869,7 @@ Wer Oberfläche, Handbuch, Hilfetexte oder Release-Notizen schreibt, verwendet d
 | Anmeldung über einen Anbieter | SSO, OIDC (in der Oberfläche) | – |
 | Ansicht | Sicht, Filter, View | `Sicht` |
 | Anzeigen, wenn … | Sichtbarkeitsregel, bedingtes Feld | `anzeigen (Anzeigeregel)` |
+| App-Kennwort | Token, App-spezifisches Passwort (außer im Wortlaut von Apple) | – |
 | Archivfassung | Archivkopie, Langzeitfassung | `Archivfassung` |
 | Archivmodus | – | `Archiv` |
 | Archivnummer | – | `archivnummer` |
@@ -897,6 +919,7 @@ Wer Oberfläche, Handbuch, Hilfetexte oder Release-Notizen schreibt, verwendet d
 | Hochlade-Link | Upload-Link, Freigabelink | `hochladeLinks, hochlade_links` |
 | Ist Teil einer anderen Mappe | Untertyp, Untermappentyp, Vererbung | `Mappentyp.teilVon, gehoertZu, shared/src/teile.ts` |
 | Kachel | Widget, Karte (für die Kachel) | `Kachel` |
+| Kalender verbinden | Kalender abonnieren, iCal-Link, Kalender-Feed | `kalender_caldav` |
 | Kann aus Post angelegt werden | – | `Mappentyp.ausPost` |
 | Kennung | Schlüssel (für Felder), Key | `key, schluessel` |
 | Kennworthinweis | Passworthinweis, Merkhilfe | – |
@@ -908,6 +931,7 @@ Wer Oberfläche, Handbuch, Hilfetexte oder Release-Notizen schreibt, verwendet d
 | Mein Konto | Profil | – |
 | Meine Daten exportieren | Persönlicher Export | – |
 | Meine Geräte | Clients, Integrationen (in der Oberfläche) | `geraete` |
+| Namensregel | – | `namensregel, dokumentnameAus` |
 | Niederlassung | Standort (verwechselbar mit Ablageort), Filiale (als Mappentyp – ist eine der Arten) | `basis:niederlassung` |
 | Notiz | – | `Notiz` |
 | Nummernkreis | – | `Nummernkreis` |
@@ -978,6 +1002,7 @@ Wer Oberfläche, Handbuch, Hilfetexte oder Release-Notizen schreibt, verwendet d
 | Zum Nachsehen | Prüfliste, Review-Queue, Protokoll (für diese Liste) | `nachsehen, NachsehenEintrag` |
 | Zum Wiederfinden nutzen | – | `Feld.wiederfinden` |
 | Zusammengesetztes Feld | Schlüsselfeld, Kombifeld, Verkettung | `Feld typ: zusammengesetzt, vorlage` |
+| Zusatzdienst | Sidecar, Microservice | `erechnung_dienst` |
 | Zwei-Faktor-Anmeldung | 2FA, MFA (in der Oberfläche) | – |
 | Übergeordnete Mappe | Elternmappe, Hauptmappe | `uebergeordneteId, shared/src/teile.ts` |
 

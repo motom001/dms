@@ -176,6 +176,34 @@ export class ZugriffDienst {
     };
   }
 
+  /**
+   * Zugriff eines Pakets im Namen eines Benutzers (#2165, Kalender): die Schnittmenge aus dem, was die Person im Alltag
+   * lesen darf (Rolle „mitglied“, auch Leserechte auf Zeit), und den Mappentypen, die das Paket bei der Installation
+   * bekommen hat (ohne die, die der Admin ihm verwehrt). Die Sperre für Dienste im Netz (#796/#1644) gilt hier nicht:
+   * Was jemand in Ablago sieht, darf er sich auch in den eigenen Kalender schreiben lassen. Nie Verwaltungsrechte, nie
+   * Schreibrechte.
+   */
+  async benutzerImPaket(benutzerId: string, paketId: string): Promise<Zugriff> {
+    const z = await rechteMessen(() => this.bildeZugriff({ id: benutzerId, rolle: 'mitglied' }));
+    const typen = await this.repo.listeTypen();
+    const pakete = await this.repo.listePakete();
+    const p = pakete.find((x) => x.id === paketId);
+    const lesbar = (await this.typverweise(paketId, pakete, typen))(p?.laeufer?.rechte.lesen ?? []);
+    const verwehrt = await this.paketVerwehrt();
+    const erlaubt = new Set([...lesbar].filter((id) => !verwehrt[id]?.includes(paketId)));
+    // Nie null („alles lesbar“): null hieße für Repo und lesbare() „alle Mappen aller Typen“.
+    const lesen = z.lesen
+      ? { offen: z.lesen.offen.filter((id) => erlaubt.has(id)), je: z.lesen.je.filter((x) => erlaubt.has(x.typId)) }
+      : { offen: typen.filter((t) => erlaubt.has(t.id)).map((t) => t.id), je: [] };
+    return {
+      ...z,
+      ich: { id: benutzerId, rolle: 'mitglied' },
+      admin: false,
+      typen: new Map([...z.typen].filter(([id]) => erlaubt.has(id))),
+      lesen,
+    };
+  }
+
   /** Zugriff eines Dienstkontos (#338): nur die Typen und Rechte, die bei der Installation bestätigt wurden. */
   private async paketZugriff(
     ich: { id: string; rolle: string; paketId?: string },

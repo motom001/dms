@@ -513,7 +513,7 @@
   "paketbereich.einstellungen": "Einstellungen",
   "paketbereich.trennen": "Trennen",
   "paketbereich.trennen-frage": "„{name}“ trennen?",
-  "paketbereich.trennen-text": "Ablago löscht deine Angaben und Zugangsdaten für dieses Paket.",
+  "paketbereich.trennen-text": "Ablago löscht deine Angaben für dieses Paket. Hat das Paket etwas für dich angelegt, etwa Einträge in deinem Kalender, entfernt es sie vorher wieder; erst danach löscht Ablago auch die Zugangsdaten.",
   "paketbereich.getrennt": "Getrennt. Deine Angaben sind gelöscht.",
   "paketbereich.aktionen": "Aktionen",
   "paketbereich.stand-gut": "Zuletzt {zeit}: {text}",
