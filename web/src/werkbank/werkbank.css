@@ -209,3 +209,11 @@
 .demodaten-laeufe { list-style: none; margin: 0; padding: 0 0 0 28px; }
 .demodaten-email { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
 .demodaten-bild { width: 160px; height: 90px; flex: none; color: var(--akzent); }
+/* Externe Dienste (#2205): Fehlerliste unter der Tabelle – je Fehler eine Zeile mit Zeit, Meldung und Wegen. */
+.extern-fehler { margin-top: 12px; }
+.extern-fehler[open] > summary { margin-bottom: 8px; }
+.extern-fehler > [data-knopf] { margin-bottom: 8px; }
+.extern-fehlerliste { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; width: 100%; }
+.extern-fehlerliste li { display: flex; flex-direction: column; gap: 2px; }
+.extern-meldung { overflow-wrap: anywhere; }
+.extern-wege { display: flex; flex-wrap: wrap; gap: 4px 16px; }

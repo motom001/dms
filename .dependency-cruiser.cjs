@@ -256,6 +256,7 @@ const OHNE_TUER = {
   `),
   suche: 'fragen|vektoren',
   system: namen(`
+    extern-ziele
     externmessung
     fehlermeldungen
     konsole
