@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { feldLabel } from '../../../../shared/src/beschriftung';
 import { type Betrag, zielErlaubt, type Feld as FeldDef, type Mappentyp, type Wert } from '../../../../shared/src/model';
-import { gegenprobeBetrag } from '../../../../shared/src/erkennung/gegenprobe';
+import { gegenprobeBetrag } from '../../../../shared/src/erkennung';
 import { regionZahl } from '../../../../shared/src/region';
 import { musterTeil, wertAusText } from '../../../../shared/src/uebernehmen';
 import { t } from '../../sprache';
