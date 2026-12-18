@@ -447,7 +447,6 @@ function Installieren({ z, x, id }: { z: PaketeZustand; x: DetailZustand; id: st
   return (
     // Im großen Fenster wie ein Einrichtungsassistent (#2208); die Schritte richten sich nach „Was Ablago darf“ (#1566).
     <Fenster
-      groesse="gross"
       verlauf={false}
       titel={
         <>
@@ -494,7 +493,6 @@ function Update({ x: zustand, id, quelle }: { x: DetailZustand; id: string; quel
   // Im großen Fenster (#2208); solange das Update läuft, lässt es sich nicht schließen.
   return (
     <Fenster
-      groesse="gross"
       verlauf={false}
       titel={t('werkbank.pakete.vorschau-von', { name: inst?.name ?? kp?.name ?? vorschau.paket.name })}
       schliessen={laeuft ? undefined : () => setVorschau(null)}>
