@@ -57,14 +57,14 @@ async function auswahlDaten() {
   return { beleg };
 }
 
-/** Lage der Liste: innerhalb des Fensters, über oder unter dem Feld, und `data-oben`. */
+/** Lage der Liste: innerhalb des Fensters, über oder unter dem Feld (seit #2192 das Auswahlfeld aus basis-app). */
 async function lage(s, feld) {
   return feld.evaluate((el) => {
     const l = document.getElementById(el.getAttribute('aria-controls'));
     const f = el.getBoundingClientRect();
     const r = l.getBoundingClientRect();
     return {
-      oben: l.dataset.oben,
+      oben: r.bottom <= f.top ? 'ja' : 'nein',
       ueber: r.bottom <= f.top,
       unter: r.top >= f.bottom,
       imFenster: r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth,

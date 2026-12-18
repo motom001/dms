@@ -23,6 +23,8 @@
 - **Gruppen** mit Überschrift in Kapitälchen wie in der Navigation; `depth` rückt Unteransichten ein, ein Treffer behält seine Eltern (leise) als Orientierung. `icon` setzt das Symbol der Navigation davor.
 - **Vorschläge** (`vorschlaege`) stehen oben, solange nichts getippt ist, und verschwinden beim Suchen, damit nichts doppelt steht.
 - **„+ … anlegen“** (`onCreate`) ist die letzte Zeile, wenn nichts passt (`create="always"`: immer).
+- **Eigene letzte Zeilen** (`actions`): stehen zuletzt, was auch getippt ist, und kommen über `waehle`, etwa „+ Vertragspartner anlegen …“ je Mappentyp am Verweisfeld (#2192). Sie zählen nicht als Treffer, deshalb steht `nichts` („Vertragspartner „xyz“ nicht gefunden“) über ihnen.
+- **Nach unten oder oben:** unter dem Feld, darüber, wenn unten kein Platz ist (Ende einer Seite oder eines Fensters).
 - **Gesperrt** (`disabled`): sichtbar, aber nicht wählbar, etwa „schon auf der Startseite“.
 
 ## Einsatz { #einsatz }
@@ -39,4 +41,4 @@ import { Auswahl } from '../bausteine';
 />;
 ```
 
-Steht ein `<label htmlFor>` am Feld, muss `beschriftung` denselben Text tragen: Das Feld nennt sich für Bildschirmleser nach `beschriftung`. Sucht der Server (`filter={false}`), geben `query`/`onQueryChange`, `busy` und `foot` („… insgesamt – tippe, um einzugrenzen“) den Stand wieder.
+In einem [Feld](bausteine-feld.md) nennt sich das Auswahlfeld nach dessen sichtbarer Beschriftung: `labelledBy={beschriftungVon(id)}` (die id der Beschriftung); `beschriftung` springt dann nur ein, wo keine steht. Ohne `labelledBy` nennt `beschriftung` das Feld. Sucht der Server (`filter={false}`), geben `query`/`onQueryChange`, `busy` und `foot` („… insgesamt – tippe, um einzugrenzen“) den Stand wieder.

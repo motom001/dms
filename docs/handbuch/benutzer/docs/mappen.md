@@ -142,11 +142,11 @@ Hast du eine **Visitenkarte**, einen Kassenbon oder einen Brief vor dir, musst d
 
 ### Auf andere Mappen verweisen
 
-Ein **Verweis** verbindet zwei Mappen – die Rechnung mit ihrem Vertrag, den Vertrag mit dem Vertragspartner. Klick in das Feld (etwa „Vertrag suchen …“), tippe ein paar Buchstaben des Titels und wähle die passende Mappe aus den Vorschlägen. Mit der Tastatur wandern die **Pfeiltasten** durch die Vorschläge, **Enter** übernimmt den markierten (ohne Markierung den ersten), **Esc** schließt die Liste – nur die Liste: Deine Eingabe und deine Änderungen an der Mappe bleiben; erst ein zweites Esc verwirft wie gewohnt.
+Ein **Verweis** verbindet zwei Mappen – die Rechnung mit ihrem Vertrag, den Vertrag mit dem Vertragspartner. Klick in das Feld (etwa „Vertrag suchen …“): Oben stehen unter **Vorschläge** die passenden Mappen, die du zuletzt geöffnet hast, darunter unter **Alle** alle, die in Frage kommen. Oft genügt ein Klick; sonst tippe ein paar Buchstaben des Titels – dann stehen nur noch die Treffer da, und der erste ist schon markiert. Mit der Tastatur wandern die **Pfeiltasten** durch die Liste, **Enter** übernimmt den markierten Eintrag, **Esc** schließt die Liste – nur die Liste: Deine Eingabe und deine Änderungen an der Mappe bleiben; erst ein zweites Esc verwirft wie gewohnt.
 
 ![Haus, Heizung, Wartungsvertrag, Rechnung und Fachbetrieb sind über Verweise miteinander verbunden](grafiken/zusammenhang.svg){ .grafik }
 
-Ein gesetzter Verweis zeigt den Titel der Mappe als Link, davor das Symbol ihres Mappentyps. Das kleine **Kreuz** dahinter entfernt den Verweis; danach steht der Cursor im leeren Suchfeld, und du wählst neu. Ein eigenes „Ändern“ gibt es nicht.
+Ein gesetzter Verweis zeigt den Titel der Mappe als Link, davor das Symbol ihres Mappentyps. Das kleine **Kreuz** dahinter entfernt den Verweis; danach steht der Cursor im leeren Suchfeld, die Liste ist offen, und du wählst neu. Ein eigenes „Ändern“ gibt es nicht.
 
 Bei Feldern, die **mehrere Verweise** erlauben (z. B. *Für Rechnungen* bei einer Zahlung), wiederholst du das. Das Suchfeld bleibt oben direkt unter der Beschriftung; die gewählten Mappen stehen **darunter**, jede mit einem kleinen **Kreuz** zum Entfernen. So wählst du überall mehrere Einträge aus einer Liste, auch die Mappentypen in der [Erweiterten Suche](ablage.md#erweiterte-suche).
 

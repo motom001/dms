@@ -297,7 +297,6 @@ rauchtest('Verweisfeld: anlegen über die Liste, ✕ entfernt, neu wählen (#128
   const anlegen = feld.getByRole('option', { name: '+ Vertragspartner „Rauchtest Neu GmbH“ anlegen …' });
   await anlegen.waitFor();
   await suche.press('ArrowDown');
-  assert.equal(await anlegen.getAttribute('aria-selected'), 'true');
   assert.equal(await suche.getAttribute('aria-activedescendant'), await anlegen.getAttribute('id'));
   await suche.press('Enter');
   const fenster = s.getByRole('dialog', { name: 'Vertragspartner anlegen' });
@@ -311,14 +310,41 @@ rauchtest('Verweisfeld: anlegen über die Liste, ✕ entfernt, neu wählen (#128
   await link.waitFor();
   await s.waitForFunction(() => document.activeElement?.closest('[data-anker="mappe.feld:aussteller"]')?.contains(document.activeElement));
   assert.equal(await feld.getByRole('button', { name: 'Ändern' }).count(), 0, '„Ändern“ am Verweis');
-  // ✕ entfernt; der Fokus springt ins leere Suchfeld, die Liste bleibt zu.
+  // ✕ entfernt; der Fokus springt ins leere Suchfeld, die Auswahl geht auf (#2192); Esc schließt nur sie.
   await feld.getByRole('button', { name: 'Aussteller entfernen' }).click();
   await s.waitForFunction(() => document.activeElement?.matches('[data-anker="mappe.feld:aussteller"] [role="combobox"]'));
   assert.equal(await suche.inputValue(), '');
+  await suche.press('Escape');
   assert.equal(await suche.getAttribute('aria-expanded'), 'false');
+  assert.equal(await s.getByRole('button', { name: 'Mappe speichern' }).count(), 1, 'Esc verwirft den Entwurf nicht');
   // Neu wählen.
   await suche.fill('Stadtwerke');
   await feld.getByRole('option', { name: 'Stadtwerke Musterstadt' }).click();
+  await feld.getByRole('link', { name: 'Stadtwerke Musterstadt' }).waitFor();
+});
+
+rauchtest('Verweisfeld: Vorschläge oben, darunter alle, Name aus der Beschriftung (#2192)', { als: LENA }, async (s) => {
+  const cookie = await sitzung(LENA);
+  const typen = (await api('GET', '/api/typen', { cookie })).daten;
+  const partner = typen.find((x) => x.name === 'Vertragspartner');
+  const alle = (await api('GET', `/api/mappen?${new URLSearchParams({ sicht: partner.id, von: '0', anzahl: '50' })}`, { cookie })).daten;
+  const stadtwerke = alle.mappen.find((m) => m.titel === 'Stadtwerke Musterstadt');
+  // Einmal geöffnet: steht danach unter „Vorschläge“.
+  await s.goto(BASIS + `/ablage/${partner.id}/${stadtwerke.id}`);
+  await s.getByRole('heading', { name: 'Stadtwerke Musterstadt' }).first().waitFor();
+  const feld = await neueRechnung(s);
+  const suche = s.getByRole('combobox', { name: /^Aussteller/ });
+  await suche.click();
+  const vorschlaege = feld.getByRole('group', { name: 'Vorschläge' });
+  await vorschlaege.getByRole('option', { name: 'Stadtwerke Musterstadt' }).waitFor();
+  await feld.getByRole('group', { name: 'Alle' }).getByRole('option', { name: 'Stadtwerke Musterstadt' }).waitFor();
+  assert.equal(await feld.getByRole('option').last().textContent(), '+ Vertragspartner anlegen …');
+  // Beim Tippen ohne Vorschläge, der erste Treffer ist für Enter bereit.
+  await suche.fill('Stadtwerke');
+  await vorschlaege.waitFor({ state: 'detached' });
+  // Gesucht wird auf dem Server: erst der Treffer und „+ … anlegen“, dann Enter.
+  await s.waitForFunction((f) => document.querySelectorAll(`${f} [role="option"]`).length === 2, '[data-anker="mappe.feld:aussteller"]');
+  await suche.press('Enter');
   await feld.getByRole('link', { name: 'Stadtwerke Musterstadt' }).waitFor();
 });
 

@@ -142,11 +142,11 @@ If you have a **business card**, a till receipt or a letter in front of you, you
 
 ### Linking to other folders { #auf-andere-mappen-verweisen }
 
-A **link** connects two folders – the invoice with its contract, the contract with the contract partner. Click into the field (e.g. “Find contract …”), type a few letters of the title and choose the matching folder from the suggestions. With the keyboard, the **arrow keys** move through the suggestions, **Enter** takes the highlighted one (without a highlight the first), **Esc** closes the list – only the list: your input and your changes to the folder stay; only a second Esc discards as usual.
+A **link** connects two folders – the invoice with its contract, the contract with the contract partner. Click into the field (e.g. “Find contract …”): on top, under **Suggestions**, are the matching folders you opened last, below them, under **All**, every folder that fits. Often one click is enough; otherwise type a few letters of the title – then only the matches are left, and the first one is already highlighted. With the keyboard, the **arrow keys** move through the list, **Enter** takes the highlighted entry, **Esc** closes the list – only the list: your input and your changes to the folder stay; only a second Esc discards as usual.
 
 ![House, boiler, maintenance contract, invoice and specialist firm are connected with each other by links](grafiken/zusammenhang.en.svg){ .grafik }
 
-A link that has been set shows the folder's title as a link, with the symbol of its folder type in front. The small **cross** after it removes the link; the cursor is then in the empty search field, and you choose again. There is no separate “Change”.
+A link that has been set shows the folder's title as a link, with the symbol of its folder type in front. The small **cross** after it removes the link; the cursor is then in the empty search field, the list is open, and you choose again. There is no separate “Change”.
 
 For fields that allow **several links** (e.g. *For invoices* on a payment), you repeat this. The search field stays at the top directly below the label; the chosen folders appear **below it**, each with a small **cross** to remove it. This is how you choose several entries from a list everywhere, including the folder types in the [advanced search](ablage.md#erweiterte-suche).
 
