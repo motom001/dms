@@ -1,5 +1,5 @@
 /** Erkennung (#1278 aus erkennung.ts): Abgleich mit vorhandenen Mappen und einfacher Typ-Vorschlag. */
-import { type Erkennungsart, merkmalsfelder, MERKMAL, wiederfindenArt } from './arten';
+import { artVon, type Erkennungsart, merkmalsfelder, MERKMAL, wiederfindenArt } from './arten';
 
 import { FREIE_MAILDIENSTE, type Sicherheit, ausschnitt, alleBetraege } from './angaben';
 import type { Mappentyp, Feld } from '../model';
@@ -77,6 +77,8 @@ export function findeMappen(
 ): Treffer[] {
   const t = (text ?? '').replace(/ /g, ' ');
   const felderJe = new Map(typen.map((x) => [x.id, merkmalsfelder(x)]));
+  // Felder mit dem Ort (#2191): Ein Name, der nur der Ort ist („Musterstadt“ als Niederlassung), zählt nicht.
+  const orteJe = new Map(typen.map((x) => [x.id, x.felder.filter((f) => artVon(f) === 'ort').map((f) => f.key)]));
   const erg: Treffer[] = [];
   const gekuerzt = o.teilweise ? gekuerzteFunde(t, felderJe, mappen) : new Map<string, GekuerzterFund>();
   for (const m of mappen) {
@@ -86,7 +88,7 @@ export function findeMappen(
     let punkte = 0;
     let stark = false;
     for (const { feld, art } of felder) {
-      const f = feldTreffer(t, m, feld, art, gekuerzt.get(m.id));
+      const f = feldTreffer(t, m, feld, art, { gekuerzt: gekuerzt.get(m.id), orte: orteJe.get(m.typId) ?? [] });
       if (!f) continue;
       punkte += f.gewicht;
       if (f.gewicht === 3) stark = true;
@@ -106,15 +108,35 @@ function feldTreffer(
   m: Vergleichsmappe,
   feld: Feld,
   art: Erkennungsart,
-  gekuerzt: GekuerzterFund | undefined,
+  { gekuerzt, orte }: { gekuerzt: GekuerzterFund | undefined; orte: readonly string[] },
 ): { gewicht: number; grund: string } | null {
   const roh = m.werte[feld.key];
   for (const w of (Array.isArray(roh) ? roh : [roh]).filter((x): x is string | number => typeof x === 'string' || typeof x === 'number')) {
-    if (wertMuster(String(w), art)?.test(t))
+    if (art === 'name' ? nameImText(t, String(w), m, orte) : wertMuster(String(w), art)?.test(t))
       return { gewicht: MERKMAL[art] === 'stark' ? 3 : 1, grund: `${feld.label} ${String(w).trim()}` };
     if (gekuerzt?.feldKey === feld.key) return { gewicht: 1, grund: `${feld.label} ${gekuerzt.sichtbar}` };
   }
   return null;
+}
+
+/** Vergleichbarer Ortsname: klein, Leerzeichen zusammengefasst. */
+const ortNorm = (s: string) => s.toLocaleLowerCase('de-DE').replace(/\s+/g, ' ').trim();
+/** Vor dem Namen steht eine Postleitzahl („12345 Musterstadt“): Dort ist er ein Ort, kein Absender. */
+const NACH_PLZ = /(?:^|[^\d])\d{4,5}[ \t]+$/;
+
+/**
+ * Steht der Name einer Mappe im Text (#2191)? Nicht, wenn er nur ihr Ort ist (eine Niederlassung „Musterstadt“ in
+ * Musterstadt) und nicht, wo er hinter einer Postleitzahl steht („12345 Musterstadt“ in einer beliebigen Anschrift) –
+ * ein Ort allein ist kein Grund für einen Absender.
+ */
+function nameImText(t: string, name: string, m: Vergleichsmappe, orte: readonly string[]): boolean {
+  const muster = wertMuster(name, 'name');
+  if (!muster) return false;
+  const n = ortNorm(name);
+  if (orte.some((k) => [m.werte[k]].flat().some((o) => typeof o === 'string' && ortNorm(o) === n))) return false;
+  const alle = new RegExp(muster.source, `${muster.flags}g`);
+  for (const x of t.matchAll(alle)) if (!NACH_PLZ.test(t.slice(Math.max(0, x.index - 12), x.index))) return true;
+  return false;
 }
 
 /** Der eine Absender, wenn er eindeutig ist: genau ein Treffer mit starkem Merkmal. */
