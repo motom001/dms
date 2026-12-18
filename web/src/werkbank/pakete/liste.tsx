@@ -312,7 +312,7 @@ export function PaketeListe({ z, offen, mitgeliefert }: { z: PaketeZustand; offe
           { wert: 'verfuegbar', text: t('werkbank.pakete.verfuegbar'), anzahl: z.kataloge ? verfuegbarZahl(z) : undefined },
         ]}
       />
-      <ReiterFlaeche id="pakete-liste" wert={reiter} className="pakete-flaeche">
+      <ReiterFlaeche id="pakete-liste" wert={reiter}>
         {reiter === 'installiert' && (
           <>
             <Installiert z={z} offen={offen} />
@@ -357,7 +357,7 @@ function ergebnisDesAbrufs(
 function KatalogAnsehen({ z }: { z: PaketeZustand }) {
   if (z.kataloge?.liste.some((k) => k.offiziell && k.fehler)) return <p className="leise klein">{tx('pakete.katalog.ohneinternet')}</p>;
   return (
-    <p className="leise klein">
+    <p className="leise klein katalog-ansehen">
       <a className="verweis" href={katalogSeiteMitVersion(z.stand?.dms ?? '')} target="_blank" rel={KATALOG_LINK_REL}>
         {tx('pakete.katalog.ansehen')} <Symbol name="extern" />
       </a>
