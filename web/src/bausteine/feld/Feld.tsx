@@ -5,6 +5,8 @@ import { Symbol, type SymbolName } from '../../Symbol';
 import { t } from '../../sprache';
 import s from './Feld.module.css';
 
+/** id der sichtbaren Beschriftung eines Felds mit `fuer` (#2192): Ein eigenes Eingabefeld (Baustein Auswahl) nennt sich danach. */
+export const beschriftungVon = (fuer: string) => `${fuer}-beschriftung`;
 /**
  * Feldrahmen (#967): umschließt genau ein Eingabeelement und setzt alles, was jedes Feld braucht – Beschriftung mit
  * `htmlFor`, Hilfesymbol an der Beschriftung, Hinweis, Fehlermeldung, `aria-invalid` und `aria-describedby`.
@@ -115,7 +117,7 @@ function Kopf({
   // Nur für Screenreader: ohne eigene Zeile, das „?“ und der Zusatz entfallen (die Umgebung erklärt die Eingabe).
   if (verbergen)
     return fuer ? (
-      <label htmlFor={fuer} className={s.sr}>
+      <label htmlFor={fuer} id={beschriftungVon(fuer)} className={s.sr}>
         {inhalt}
       </label>
     ) : (
@@ -126,7 +128,7 @@ function Kopf({
   return (
     <div className={hilfe ? `${className} ${s.mitHilfe}` : className}>
       {fuer ? (
-        <label htmlFor={fuer} className={s.beschriftung}>
+        <label htmlFor={fuer} id={beschriftungVon(fuer)} className={s.beschriftung}>
           {inhalt}
         </label>
       ) : (

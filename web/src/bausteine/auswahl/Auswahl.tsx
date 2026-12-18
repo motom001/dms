@@ -12,19 +12,21 @@ import { t } from '../../sprache';
  * Kein eigener Code: Verhalten und Aussehen kommen aus basis-app; die Farben folgen Ablagos Tokens (stile/basis-app.css).
  */
 export type AuswahlEintrag = PickerItem;
-type AuswahlGruppe = PickerGroup;
+export type AuswahlGruppe = PickerGroup;
 
 type AuswahlProps = Omit<PickerProps, 'texts' | 'locale' | 'groups' | 'onPick' | 'suggestions'> & {
   /** Name des Felds für Bildschirmleser, etwa „Ansicht wählen“. */
   beschriftung: string;
   /** Platzhalter im Suchfeld; Vorgabe „Suchen …“. */
   platzhalter?: string;
+  /** Satz, wenn nichts passt; Vorgabe „Nichts gefunden“ (#2192: „Vertragspartner „xyz“ nicht gefunden“). */
+  nichts?: string;
   gruppen: readonly AuswahlGruppe[];
   vorschlaege?: readonly AuswahlEintrag[];
   waehle: (eintrag: AuswahlEintrag) => void;
 };
 
-export function Auswahl({ beschriftung, platzhalter, gruppen, vorschlaege, waehle, ...rest }: AuswahlProps) {
+export function Auswahl({ beschriftung, platzhalter, nichts, gruppen, vorschlaege, waehle, ...rest }: AuswahlProps) {
   return (
     <Picker
       {...rest}
@@ -36,7 +38,7 @@ export function Auswahl({ beschriftung, platzhalter, gruppen, vorschlaege, waehl
         label: beschriftung,
         search: platzhalter ?? t('oberflaeche.auswahl.suchen'),
         suggestions: t('oberflaeche.auswahl.vorschlaege'),
-        nothing: t('oberflaeche.auswahl.nichts'),
+        nothing: nichts ?? t('oberflaeche.auswahl.nichts'),
         create: t('oberflaeche.auswahl.anlegen'),
         createNew: t('oberflaeche.auswahl.neu'),
         count: t('oberflaeche.auswahl.anzahl'),

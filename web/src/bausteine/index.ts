@@ -9,6 +9,7 @@ export {
   FeldGruppe,
   HakenFeld,
   NurLesenFeld,
+  beschriftungVon,
   type FeldEingabe,
   type FeldGruppeProps,
   type FeldProps,
@@ -38,7 +39,7 @@ export {
 } from './knopf/Knopf';
 export { Rueckfragen } from './rueckfrage/Rueckfrage';
 export { Fenster, FensterSchritt, FensterSchritte } from './fenster/Fenster';
-export { Auswahl, type AuswahlEintrag } from './auswahl/Auswahl';
+export { Auswahl, type AuswahlEintrag, type AuswahlGruppe } from './auswahl/Auswahl';
 export {
   Speicherleiste,
   useEntwurf,

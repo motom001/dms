@@ -13,6 +13,7 @@ import { EBENEN_MAX, useEbene, type EbeneLage } from '../ebenen';
 import { Mehrfachauswahl } from '../Mehrfachauswahl';
 import { TypMarke, TypSymbol } from '../TypMarke';
 import { VerweisFenster } from '../VerweisFenster';
+import { VerweisAuswahl } from './VerweisAuswahl';
 import { titelFeld, unpassendText } from './hilfen';
 import { useAngelegt, useFehlendeTitel, useLivePruefung, useTreffer, useZuletzt, type TrefferQuelle } from './mappen-wahl-hooks';
 import { belegeVor } from './werte';
@@ -86,7 +87,7 @@ export function MappenWahlKern(p: MappenWahlProps) {
   const [eingabe, setEingabe] = useState('');
   // Kein „Ändern“ (#1288): Ein gesetzter Verweis wird mit ✕ entfernt und neu gewählt.
   const zeigeSuche = mehrfach || !gewaehlt.length;
-  const zuletzt = useZuletzt(mehrere, offen, p.reihenfolge);
+  const { zuletzt, rang } = useZuletzt(mehrere, offen, p.reihenfolge);
   useFehlendeTitel(gewaehlt, bekannt, merke);
   const quelle = p.quelle;
   const { treffer, gesamt, jeTyp } = useTreffer({
@@ -122,7 +123,7 @@ export function MappenWahlKern(p: MappenWahlProps) {
     alle,
     treffer,
     eigeneId,
-    zuletzt,
+    zuletzt: rang,
   });
   const anlegbar = p.ohneAnlegen ? [] : moeglich.filter((x) => darfErstellen(x));
   const neuTyp = fenster?.typ ?? ziel;
@@ -145,6 +146,16 @@ export function MappenWahlKern(p: MappenWahlProps) {
       zurueck: () => window.setTimeout(() => zurueck.ziel.current?.focus(), 0),
     });
 
+  function legeAn(tid: string) {
+    const x = anlegbar.find((y) => y.id === tid);
+    if (!x || gesperrt) return;
+    if (!ebene) setFenster({ typ: x, text });
+    else {
+      setOffen(false);
+      inEbene(x);
+    }
+  }
+
   return (
     <Mehrfachauswahl
       id={p.id}
@@ -156,19 +167,23 @@ export function MappenWahlKern(p: MappenWahlProps) {
       offen={offen}
       setOffen={setOffen}
       ohneSuche={!zeigeSuche}
+      suche={
+        zeigeSuche && !p.jeGruppe ? (
+          <VerweisSuche
+            p={p}
+            lage={{ eingabe, setEingabe, offen: () => setOffen(true), treffer, auswahl, alle, zuletzt, ebene: !!ebene, gesamt }}
+            anlegbar={anlegbar}
+            gesperrt={gesperrt}
+            legeAn={legeAn}
+            waehle={waehle}
+          />
+        ) : undefined
+      }
       vorschlaege={treffer === null ? null : vorschlaegeVon(auswahl, mehrere ? alle : null, ziel)}
       leerText={leerVon(text, mehrere ? null : ziel, p.leer ?? leerStandard(!!ebene, namen))}
       {...gruppenLage(p.jeGruppe, alle, jeTyp, fussVon(gesamt, treffer))}
       anlegen={anlegenListe(anlegbar, text, gesperrt)}
-      legeAn={(tid) => {
-        const x = anlegbar.find((y) => y.id === tid);
-        if (!x || gesperrt) return;
-        if (!ebene) setFenster({ typ: x, text });
-        else {
-          setOffen(false);
-          inEbene(x);
-        }
-      }}
+      legeAn={legeAn}
       waehle={(mid) => {
         const m = auswahl.find((x) => x.id === mid);
         if (m) waehle(m);
@@ -239,6 +254,60 @@ function EbeneGesperrt({ typ }: { typ: Mappentyp }) {
     </span>
   );
 }
+
+/** Das Suchfeld des Verweisfelds mit dem gemeinsamen Auswahlfeld (#2192); `jeGruppe` (#1690) bleibt bei der alten Liste. */
+function VerweisSuche({
+  p,
+  lage,
+  anlegbar,
+  gesperrt,
+  legeAn,
+  waehle,
+}: {
+  p: MappenWahlProps;
+  lage: {
+    eingabe: string;
+    setEingabe(v: string): void;
+    offen(): void;
+    treffer: Mappe[] | null;
+    auswahl: Mappe[];
+    alle: Mappentyp[];
+    zuletzt: Map<string, number> | null;
+    ebene: boolean;
+    gesamt: number;
+  };
+  anlegbar: Mappentyp[];
+  gesperrt: boolean;
+  legeAn(typId: string): void;
+  waehle(m: Mappe): void;
+}) {
+  const { eingabe, treffer, alle } = lage;
+  const mehrere = alle.length > 1;
+  const namen = mehrere ? alle.map((x) => typName(x)).join(', ') : typName(p.ziel);
+  const text = eingabe.trim();
+  return (
+    <VerweisAuswahl
+      id={p.id}
+      eingabeLabel={p.eingabeLabel}
+      namen={namen}
+      platzhalter={p.platzhalter ?? t('felder.verweis.suchen', { typ: namen })}
+      eingabe={eingabe}
+      setEingabe={lage.setEingabe}
+      oeffne={lage.offen}
+      auswahl={treffer === null ? null : lage.auswahl}
+      typen={mehrere ? alle : null}
+      zuletzt={lage.zuletzt}
+      leerText={leerVon(text, mehrere ? null : p.ziel, p.leer ?? leerStandard(lage.ebene, namen))}
+      fuss={fussVon(lage.gesamt, treffer)}
+      anlegen={anlegbar.map((x) => ({ typ: x, text: gesperrt ? gesperrtText(x) : anlegenText(x, text), gesperrt }))}
+      legeAn={legeAn}
+      waehle={waehle}
+    />
+  );
+}
+
+/** Dasselbe als Text für das Auswahlfeld (#2192): Es zeigt die Zeile leise und lässt sie nicht wählen. */
+const gesperrtText = (typ: Mappentyp) => t('ablage.ebenen.gesperrt', { gesperrt: t('ablage.ebenen.gesperrt-wort'), typ: typName(typ) });
 
 /** „+ Vertrag anlegen …“ – mit dem Getippten, wenn es die neue Mappe vorbelegt: „+ Vertrag „xyz“ anlegen …“ (#1288). */
 const anlegenText = (typ: Mappentyp, text: string) =>

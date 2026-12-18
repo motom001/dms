@@ -78,6 +78,8 @@
 }
 /* Seitenweise Liste */
 .listenzahl { margin: -4px 0 0; }
+/* Verweisfeld mit dem Auswahlfeld aus basis-app (#2192): so hoch wie die Vorschläge bisher (#1670). */
+.verweis-auswahl { --ba-picker-height: 280px; }
 .wahlliste { position: absolute; z-index: var(--ebene-aufklapper); top: calc(100% + 4px); left: 0; right: 0; max-height: 280px; overflow-y: auto; background: var(--flaeche); border: 1px solid var(--linie-stark); border-radius: var(--r); box-shadow: 0 8px 24px var(--schatten); padding: 4px; display: flex; flex-direction: column; }
 .wahlliste button, .wahlliste .wahloption { text-align: left; background: none; border: 0; padding: 7px 10px; border-radius: 6px; font: inherit; color: inherit; cursor: pointer; }
 .wahlliste button:hover, .wahlliste button:focus-visible, .wahlliste .wahloption:hover { background: var(--akzent-zart); outline: none; }
