@@ -803,7 +803,7 @@
   "fenster.zustand.wartet": "wartet",
   "fenster.zustand.fehler": "fehlgeschlagen",
   "muster.fenster.titel": "Fenster",
-  "muster.fenster.text": "Ein Ablauf mit Schritten und einer Entscheidung öffnet sich in einem Fenster über der Seite: Schritte in der Mitte, Hinweis und Knöpfe unten fest. Esc, ✕ und die Zurück-Taste schließen es.",
+  "muster.fenster.text": "Ein Ablauf mit Schritten und einer Entscheidung öffnet sich in einem Fenster über der Seite: Schritte in der Mitte, Hinweis und Knöpfe unten fest. Esc, „Schließen“ oben rechts und die Zurück-Taste schließen es.",
   "muster.fenster.oeffnen": "Alle aktualisieren (5)",
   "muster.fenster.fenstertitel": "5 Pakete aktualisieren",
   "muster.fenster.einleitung": "Ablago erledigt alles in einem Durchgang. Eine Sache kannst nur du entscheiden.",
