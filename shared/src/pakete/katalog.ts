@@ -1,5 +1,5 @@
 /** Paketverwaltung (#1278 aus pakete.ts): Katalog der Registry und installierte Pakete – Adressen, Typen, Ergänzungen. */
-import { PAKET_ID, hauptpaket } from '../kennungen';
+import { ALLE_TYPEN, PAKET_ID, hauptpaket } from '../kennungen';
 import { t } from '../texte';
 import type { BeispielStand, PaketCode } from './schnittstellen';
 import type { Mitkommt } from '../mitkommt';
@@ -532,4 +532,15 @@ export interface RegisterEntfallPlan {
   name: string;
   /** Beschriftungen der Felder, die bleiben und ins erste Feldregister rücken. */
   felder: string[];
+}
+
+/**
+ * Rechte des Dienstkontos eines Pakets (#1247): mit Code die bei der Installation bestätigten (`code.rechte`). Ohne Code
+ * (Entscheidung Thomas, 17.12.2026): Lesen in der ganzen Ablage – Mappen und Dokumente, die Sperren am Mappentyp (#686)
+ * gelten weiter –, Schreiben nur in den eigenen Mappentypen, keine Schnittstellen. So brechen mitgelieferte
+ * Automatisierungen nicht ab, wenn sie fremde Typen lesen (Platzhalter, Bedingungen), ändern aber nur, was das Paket mitbringt.
+ */
+export function paketRechte(p: Pick<InstalliertesPaket, 'laeufer' | 'typen'> | undefined): PaketCode['rechte'] {
+  if (p?.laeufer) return p.laeufer.rechte;
+  return { lesen: [ALLE_TYPEN], schreiben: Object.keys(p?.typen ?? {}), dokumente: 'lesen' };
 }

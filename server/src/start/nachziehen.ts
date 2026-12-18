@@ -40,6 +40,12 @@ export async function zieheNach(bisher: Bisher) {
   // Systemkonto „Automatisierung“ (#673): sichtbar, nie anmeldbar; Automatisierungen (#674) laufen darunter.
   await konten.systemkonto('automatisierung');
   dienst.systemkonten = (k) => konten.systemkonto(k);
+  // Mitgelieferte Automatisierungen (#1247) laufen unter dem Dienstkonto ihres Pakets.
+  // Fehlt es (Paket ohne Code und ohne Vorgaben), legt es der erste Lauf an – ausgeschaltet wie bei der Installation.
+  dienst.dienstkonten = async (id) => {
+    const p = (await dienst.kern.repo.listePakete()).find((x) => x.id === id);
+    return p ? konten.dienstkonto(id, p.name, !!p.laeufer) : undefined;
+  };
   // Ereigniskatalog (#670): verteilt aus der Datenbank; ruht in Wartung und Wiederherstellung.
   dienst.ereignisseRuhen = () => wartung.aktiv || wiederherstellung.laeuft();
   // Mehrere Prozesse (#745): verteilt nur der Leiter – bei den anderen fehlen die Abnehmer (Automatisierungen).

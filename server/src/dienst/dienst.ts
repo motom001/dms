@@ -744,6 +744,8 @@ export class Dienst extends DienstBauteile {
 
   /** Systemkonten des DMS (#673), vom Start gesetzt (Konten legen sie bei Bedarf an). */
   systemkonten?: (kennung: Systemkonto) => Promise<Benutzer>;
+  /** Dienstkonto eines Pakets (#1247): Mitgelieferte Automatisierungen laufen darunter. */
+  dienstkonten?: (paketId: string) => Promise<Benutzer | undefined>;
   /** Automatisierungen, die ein Konto ausführt (#674 setzt das); bis dahin keine. */
   automatisierungenVon?: (kontoId: string) => Promise<Array<{ id: string; name: string; angehalten?: boolean }>>;
   /** Automatisierungen und ihre Läufe für „Felder mehrerer Mappen ändern“ (#1414) – setzt der Motor; bis dahin keine. */

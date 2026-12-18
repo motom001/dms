@@ -174,6 +174,13 @@ function VorschauListe({
       {z.neueAutos.length > 0 && (
         <section className="stapel" aria-label={tx('pakete.ablauf.automatisierungen')}>
           <h3>{tx('pakete.ablauf.automatisierungen')}</h3>
+          {/* Dienstkonto je Paket (#1247): unter welchem Konto und mit welchen Rechten sie laufen. */}
+          <p className="leise">
+            {tx(
+              v.laeufer ? 'pakete.ablauf.automatisierungen.laeuft-als-mit-code' : 'pakete.ablauf.automatisierungen.laeuft-als-ohne-code',
+              { name: v.paket.name },
+            )}
+          </p>
           <AutomatisierungenSchalter
             aus={z.ohneAuto}
             setAus={z.setOhneAuto}

@@ -10,7 +10,7 @@ import { t } from '../../sprache';
 import { Symbol } from '../../Symbol';
 import { Ansage, umgestellt, useZiehen, Ziehgriff } from '../../ziehen';
 import { paketHerkunft } from '../listensuche';
-import { GRUPPIERUNGEN, haengt, istAngehalten, zeilenTipp, zeit, zielVon, type Gruppierung, type Stand } from './hilfen';
+import { GRUPPIERUNGEN, haengt, istAngehalten, laeuftUnterPaket, zeilenTipp, zeit, zielVon, type Gruppierung, type Stand } from './hilfen';
 import type { AutomatisierungenZustand } from './zustand';
 
 /**
@@ -175,11 +175,15 @@ function useListe(z: AutomatisierungenZustand, pakete: InstalliertesPaket[]) {
     const schluessel = (a: AutomatisierungAnsicht) =>
       gruppierung === 'ausloeser'
         ? a.ausloeser
-        : gruppierung === 'paket'
-          ? a.herkunft === 'paket'
-            ? `paket:${a.paketId}`
-            : a.herkunft
-          : zielVon(a);
+        : gruppierung === 'konto'
+          ? laeuftUnterPaket(a)
+            ? `konto:${a.paketId}`
+            : 'konto'
+          : gruppierung === 'paket'
+            ? a.herkunft === 'paket'
+              ? `paket:${a.paketId}`
+              : a.herkunft
+            : zielVon(a);
     const m = new Map<string, AutomatisierungAnsicht[]>();
     for (const a of liste) m.set(schluessel(a), [...(m.get(schluessel(a)) ?? []), a]);
     return [...m.entries()];
@@ -187,6 +191,9 @@ function useListe(z: AutomatisierungenZustand, pakete: InstalliertesPaket[]) {
   const gruppenTitel = (k: string, g: AutomatisierungAnsicht[]) => {
     if (gruppierung === 'ausloeser') return g[0].kurz.split(' →')[0];
     if (gruppierung === 'ziel') return t.frei(`automatisierung.ui.liste.ziel.${k}`);
+    if (k === 'konto') return t('automatisierung.ui.liste.laeuft-als-automatisierung');
+    if (k.startsWith('konto:'))
+      return t('automatisierung.ui.liste.laeuft-als', { name: paketHerkunft(g[0].paketId, pakete)?.name ?? g[0].paketId ?? '' });
     if (k === 'eigen') return t('automatisierung.ui.liste.eigene');
     if (k === 'dms') return t('oberflaeche.paketchip.ablago');
     return paketHerkunft(g[0].paketId, pakete)?.name ?? g[0].paketId ?? '';

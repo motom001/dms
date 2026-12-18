@@ -229,17 +229,19 @@ function wasText(e: VerlaufEintrag): string {
     ? ereignisName(e.was)
     : e.art === 'aufruf'
       ? e.was
-      : e.art === 'protokoll'
-        ? t('pakete.verlauf.art.protokoll')
-        : e.art === 'installiert'
-          ? t('pakete.verlauf.art.installiert', { version: e.was })
-          : e.art === 'aktualisiert'
-            ? t('pakete.verlauf.art.aktualisiert', { versionen: e.was })
-            : e.art === 'einstellungen'
-              ? t('pakete.verlauf.art.einstellungen', { felder: e.was })
-              : e.was === PROBE_VORHANDEN
-                ? t('pakete.verlauf.art.ausprobiert-vorhanden')
-                : t('pakete.verlauf.art.ausprobiert');
+      : e.art === 'automatisierung'
+        ? t('pakete.verlauf.art.automatisierung', { name: e.was })
+        : e.art === 'protokoll'
+          ? t('pakete.verlauf.art.protokoll')
+          : e.art === 'installiert'
+            ? t('pakete.verlauf.art.installiert', { version: e.was })
+            : e.art === 'aktualisiert'
+              ? t('pakete.verlauf.art.aktualisiert', { versionen: e.was })
+              : e.art === 'einstellungen'
+                ? t('pakete.verlauf.art.einstellungen', { felder: e.was })
+                : e.was === PROBE_VORHANDEN
+                  ? t('pakete.verlauf.art.ausprobiert-vorhanden')
+                  : t('pakete.verlauf.art.ausprobiert');
 }
 /** Ergebnis als Chip. */
 function ErgebnisChip({ e }: { e: VerlaufEintrag }) {

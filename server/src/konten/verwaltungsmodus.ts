@@ -293,6 +293,11 @@ export abstract class KontenVerwaltungsmodus extends KontenPasskeys {
     return da;
   }
 
+  /** Dienstkonto eines Pakets nur nachschlagen (#1247: das Konto, unter dem seine Automatisierungen laufen). */
+  dienstkontoVon(paketId: string): Promise<Benutzer | undefined> {
+    return this.repo.dienstkonto(paketId);
+  }
+
   /** Dienstkonto ausschalten (Paket entfernt): Historie behält den Namen, Schlüssel gelten nicht mehr. */
   async dienstkontoAus(paketId: string): Promise<void> {
     const da = await this.repo.dienstkonto(paketId);
