@@ -54,6 +54,7 @@ Vite bundles the web interface libraries into one file at build time; they are n
 
 | Package | Purpose | Licence | Brings along |
 | --- | --- | --- | ---: |
+| `@basis-app/ui` | Shared building blocks of the app family from basis-app, first the large window for flows with steps. | Apache-2.0 | 0 |
 | `libphonenumber-js` | Reading phone numbers and showing them uniformly: length of area codes per country (only the small “min” data, #1609). | MIT | 0 |
 | `qrcode` | QR codes, e.g. for two-factor sign-in and the emergency sheet. | MIT | 28 |
 | `react` | Foundation of the web interface. | MIT | 0 |
@@ -114,7 +115,7 @@ These packages are only needed by whoever builds or checks Ablago (`devDependenc
 | `axe-core` | Test | Checks accessibility in the smoke tests. | MPL-2.0 | 0 |
 | `dependency-cruiser` | Development | Checks boundaries and cycles between folders; dependency diagram. | MIT | 42 |
 | `esbuild` | Development | Bundles the server for the image. | MIT | 26 |
-| `knip` | Development | Finds unused files, exports and dependencies. | ISC | 61 |
+| `knip` | Development | Finds unused files, exports and dependencies. | ISC | 64 |
 | `oxlint` | Development | Checks style and rules in the code (with own rules as a JS plugin). | MIT | 25 |
 | `oxlint-tsgolint` | Development | Rules with type information for OXLint (ships TypeScript 7). | MIT | 6 |
 | `playwright` | Test | Drives the browser in the smoke tests (own lockfile in web/rauchtest). | Apache-2.0 | 1 |
@@ -125,7 +126,7 @@ These packages are only needed by whoever builds or checks Ablago (`devDependenc
 
 <!-- mitgebracht:anfang -->
 
-Together 227 packages that are installed only for development and test.
+Together 231 packages that are installed only for development and test.
 
 <!-- mitgebracht:ende -->
 
@@ -158,8 +159,8 @@ Together 227 packages that are installed only for development and test.
 ??? note "esbuild brings along 26 packages"
     @esbuild/aix-ppc64, @esbuild/android-arm, @esbuild/android-arm64, @esbuild/android-x64, @esbuild/darwin-arm64, @esbuild/darwin-x64, @esbuild/freebsd-arm64, @esbuild/freebsd-x64, @esbuild/linux-arm, @esbuild/linux-arm64, @esbuild/linux-ia32, @esbuild/linux-loong64, @esbuild/linux-mips64el, @esbuild/linux-ppc64, @esbuild/linux-riscv64, @esbuild/linux-s390x, @esbuild/linux-x64, @esbuild/netbsd-arm64, @esbuild/netbsd-x64, @esbuild/openbsd-arm64, @esbuild/openbsd-x64, @esbuild/openharmony-arm64, @esbuild/sunos-x64, @esbuild/win32-arm64, @esbuild/win32-ia32, @esbuild/win32-x64
 
-??? note "knip brings along 61 packages"
-    @emnapi/core, @emnapi/runtime, @emnapi/wasi-threads, @napi-rs/wasm-runtime, @oxc-parser/binding-android-arm-eabi, @oxc-parser/binding-android-arm64, @oxc-parser/binding-darwin-arm64, @oxc-parser/binding-darwin-x64, @oxc-parser/binding-freebsd-x64, @oxc-parser/binding-linux-arm-gnueabihf, @oxc-parser/binding-linux-arm-musleabihf, @oxc-parser/binding-linux-arm64-gnu, @oxc-parser/binding-linux-arm64-musl, @oxc-parser/binding-linux-ppc64-gnu, @oxc-parser/binding-linux-riscv64-gnu, @oxc-parser/binding-linux-riscv64-musl, @oxc-parser/binding-linux-s390x-gnu, @oxc-parser/binding-linux-x64-gnu, @oxc-parser/binding-linux-x64-musl, @oxc-parser/binding-openharmony-arm64, @oxc-parser/binding-win32-arm64-msvc, @oxc-parser/binding-win32-ia32-msvc, @oxc-parser/binding-win32-x64-msvc, @oxc-project/types, @oxc-resolver/binding-android-arm-eabi, @oxc-resolver/binding-android-arm64, @oxc-resolver/binding-darwin-arm64, @oxc-resolver/binding-darwin-x64, @oxc-resolver/binding-freebsd-x64, @oxc-resolver/binding-linux-arm-gnueabihf, @oxc-resolver/binding-linux-arm-musleabihf, @oxc-resolver/binding-linux-arm64-gnu, @oxc-resolver/binding-linux-arm64-musl, @oxc-resolver/binding-linux-ppc64-gnu, @oxc-resolver/binding-linux-riscv64-gnu, @oxc-resolver/binding-linux-riscv64-musl, @oxc-resolver/binding-linux-s390x-gnu, @oxc-resolver/binding-linux-x64-gnu, @oxc-resolver/binding-linux-x64-musl, @oxc-resolver/binding-openharmony-arm64, @oxc-resolver/binding-wasm32-wasi, @oxc-resolver/binding-win32-arm64-msvc, @oxc-resolver/binding-win32-x64-msvc, @tybys/wasm-util, fd-package-json, fdir, formatly, get-tsconfig, jiti, oxc-parser, oxc-resolver, package-manager-detector, picomatch, resolve-pkg-maps, smol-toml, strip-json-comments, tinyglobby, tslib, unbash, walk-up-path, yaml
+??? note "knip brings along 64 packages"
+    @emnapi/core, @emnapi/runtime, @emnapi/wasi-threads, @napi-rs/wasm-runtime, @oxc-parser/binding-android-arm-eabi, @oxc-parser/binding-android-arm64, @oxc-parser/binding-darwin-arm64, @oxc-parser/binding-darwin-x64, @oxc-parser/binding-freebsd-x64, @oxc-parser/binding-linux-arm-gnueabihf, @oxc-parser/binding-linux-arm-musleabihf, @oxc-parser/binding-linux-arm64-gnu, @oxc-parser/binding-linux-arm64-musl, @oxc-parser/binding-linux-ppc64-gnu, @oxc-parser/binding-linux-riscv64-gnu, @oxc-parser/binding-linux-riscv64-musl, @oxc-parser/binding-linux-s390x-gnu, @oxc-parser/binding-linux-x64-gnu, @oxc-parser/binding-linux-x64-musl, @oxc-parser/binding-openharmony-arm64, @oxc-parser/binding-win32-arm64-msvc, @oxc-parser/binding-win32-ia32-msvc, @oxc-parser/binding-win32-x64-msvc, @oxc-project/types, @oxc-resolver/binding-android-arm-eabi, @oxc-resolver/binding-android-arm64, @oxc-resolver/binding-darwin-arm64, @oxc-resolver/binding-darwin-x64, @oxc-resolver/binding-freebsd-x64, @oxc-resolver/binding-linux-arm-gnueabihf, @oxc-resolver/binding-linux-arm-musleabihf, @oxc-resolver/binding-linux-arm64-gnu, @oxc-resolver/binding-linux-arm64-musl, @oxc-resolver/binding-linux-ppc64-gnu, @oxc-resolver/binding-linux-riscv64-gnu, @oxc-resolver/binding-linux-riscv64-musl, @oxc-resolver/binding-linux-s390x-gnu, @oxc-resolver/binding-linux-x64-gnu, @oxc-resolver/binding-linux-x64-musl, @oxc-resolver/binding-openharmony-arm64, @oxc-resolver/binding-wasm32-wasi, @oxc-resolver/binding-win32-arm64-msvc, @oxc-resolver/binding-win32-x64-msvc, @standard-schema/spec, @tybys/wasm-util, fd-package-json, formatly, get-tsconfig, globster, jiti, oxc-parser, oxc-resolver, package-manager-detector, parse-standard-args, picomatch, resolve-pkg-maps, smol-toml, strip-json-comments, tinyexec, tslib, unbash, walk-up-path, yaml, zod
 
 ??? note "oxlint brings along 25 packages"
     @oxlint-tsgolint/darwin-arm64, @oxlint-tsgolint/darwin-x64, @oxlint-tsgolint/linux-arm64, @oxlint-tsgolint/linux-x64, @oxlint-tsgolint/win32-arm64, @oxlint-tsgolint/win32-x64, @oxlint/binding-android-arm-eabi, @oxlint/binding-android-arm64, @oxlint/binding-darwin-arm64, @oxlint/binding-darwin-x64, @oxlint/binding-freebsd-x64, @oxlint/binding-linux-arm-gnueabihf, @oxlint/binding-linux-arm-musleabihf, @oxlint/binding-linux-arm64-gnu, @oxlint/binding-linux-arm64-musl, @oxlint/binding-linux-ppc64-gnu, @oxlint/binding-linux-riscv64-gnu, @oxlint/binding-linux-riscv64-musl, @oxlint/binding-linux-s390x-gnu, @oxlint/binding-linux-x64-gnu, @oxlint/binding-linux-x64-musl, @oxlint/binding-openharmony-arm64, @oxlint/binding-win32-arm64-msvc, @oxlint/binding-win32-ia32-msvc, @oxlint/binding-win32-x64-msvc
