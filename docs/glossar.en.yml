@@ -184,6 +184,7 @@ begriffe:
   Papierkorb:
     begriff: Bin
     beschreibung: Deleted folders. They can be restored until the set number of days has passed.
+    andere_sagen: [trash, recycle bin]
   Post:
     begriff: Post
     beschreibung: Everything that comes into Ablago or goes out – scan, upload, email. Post is a system folder type with channel, direction and status.
@@ -247,6 +248,7 @@ begriffe:
   Abwesenheit:
     begriff: Absence
     beschreibung: A period in which a user is not there – with a stand-in who takes over their tasks.
+    andere_sagen: [vacation, holiday, leave]
   Vertretung:
     begriff: Stand-in
     beschreibung: A user takes over another's tasks during an absence. The stand-in gets a task of the kind "Stand-in" for this.

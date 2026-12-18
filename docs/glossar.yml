@@ -384,6 +384,7 @@ begriffe:
     beschreibung: Gelöschte Mappen. Sie lassen sich wiederherstellen, bis die eingestellte Zahl an Tagen abgelaufen ist.
     einsteiger: alltag
     begegnet: alle
+    andere_sagen: [Mülleimer]
 
   # ---------- Arbeiten in der Ablage ----------
   - begriff: Post
@@ -514,6 +515,7 @@ begriffe:
     einsteiger: alltag
     begegnet: alle
     code: Abwesenheit
+    andere_sagen: [Urlaub, Krankheit]
   - begriff: Vertretung
     bereich: ablage
     beschreibung: Ein Benutzer übernimmt während einer Abwesenheit die Aufgaben eines anderen. Der Vertreter bekommt dazu eine Aufgabe der Art „Vertretung“.
@@ -1289,6 +1291,7 @@ begriffe:
     begegnet: admin
     nicht_verwenden: [Backup (in der Oberfläche)]
     verwandt: [Wiederherstellen, Probe-Wiederherstellung, Vollexport]
+    andere_sagen: [Backup, Datensicherung]
   - begriff: LIESMICH
     bereich: betrieb
     beschreibung: Die Textdatei in der ZIP, die Ablago beim Herunterladen einer Sicherung liefert (LIESMICH.txt). Sie nennt für Menschen Datum, Anlass, Version, Umfang, den Fingerabdruck des Schlüssels, den Platz zum Wiederherstellen und die Prüfsumme – und wie es weitergeht. Ohne persönliche Angaben, denn die ZIP ist nicht verschlüsselt.

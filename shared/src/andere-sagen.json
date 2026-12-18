@@ -18,6 +18,9 @@
     "Aufgabenliste": [
       "Zu erledigen"
     ],
+    "Backup": [
+      "Sicherung"
+    ],
     "Benennungsschema": [
       "Namensregel"
     ],
@@ -40,6 +43,9 @@
     "Dateinamensschema": [
       "Namensregel"
     ],
+    "Datensicherung": [
+      "Sicherung"
+    ],
     "digitale Ablage": [
       "DMS"
     ],
@@ -61,8 +67,14 @@
     "Host": [
       "Gerät, auf dem Ablago läuft"
     ],
+    "Krankheit": [
+      "Abwesenheit"
+    ],
     "Link": [
       "Verweis"
+    ],
+    "Mülleimer": [
+      "Papierkorb"
     ],
     "Nachweise": [
       "Beleg"
@@ -110,6 +122,9 @@
       "Dokumente anfordern",
       "Hochlade-Link"
     ],
+    "Urlaub": [
+      "Abwesenheit"
+    ],
     "Verknüpfung": [
       "Verweis"
     ],
@@ -140,8 +155,14 @@
     "follow-up": [
       "Reminder"
     ],
+    "holiday": [
+      "Absence"
+    ],
     "inbox": [
       "Post"
+    ],
+    "leave": [
+      "Absence"
     ],
     "letters": [
       "Post"
@@ -160,6 +181,9 @@
     ],
     "record type": [
       "Folder type"
+    ],
+    "recycle bin": [
+      "Bin"
     ],
     "relation": [
       "Link (field)"
@@ -184,6 +208,12 @@
     ],
     "to-do list": [
       "To do"
+    ],
+    "trash": [
+      "Bin"
+    ],
+    "vacation": [
+      "Absence"
     ]
   }
 }

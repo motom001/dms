@@ -149,7 +149,7 @@ Die aus einem Postfach abgeholte E-Mail selbst (.eml), ganz hinten in ihrer Post
 Siehe auch: [Anlage](#anlage), [Post](#post), [Postfach](#postfach).
 
 <a id="papierkorb"></a>**Papierkorb** · ✓ Alltagswort · alle  
-Gelöschte Mappen. Sie lassen sich wiederherstellen, bis die eingestellte Zahl an Tagen abgelaufen ist.
+Gelöschte Mappen. Sie lassen sich wiederherstellen, bis die eingestellte Zahl an Tagen abgelaufen ist. Andere sagen dazu: Mülleimer.
 
 <a id="person"></a>**Person** · ✓ Alltagswort · alle  
 Ein Mensch, mit dem man zu tun hat – Ansprechpartnerin, Arzt, Vermieter, Verwandte. Mappentyp aus dem Paket Basis. Eine Person ist **kein Benutzer** und kann sich nicht anmelden.  
@@ -233,7 +233,7 @@ Siehe auch: [Feld](#feld), [Berechnetes Feld](#berechnetes-feld).
 ## Arbeiten in der Ablage
 
 <a id="abwesenheit"></a>**Abwesenheit** · ✓ Alltagswort · alle  
-Ein Zeitraum, in dem ein Benutzer nicht da ist – mit einem Vertreter, der seine Aufgaben übernimmt.
+Ein Zeitraum, in dem ein Benutzer nicht da ist – mit einem Vertreter, der seine Aufgaben übernimmt. Andere sagen dazu: Urlaub, Krankheit.
 
 <a id="aktionen"></a>**Aktionen** · ✓ Alltagswort · alle  
 Das Menü „Mappe ▾“ neben dem Titel einer Mappe – Aufgabe vergeben, Erinnern, Versenden, Exportieren und mehr.
@@ -747,7 +747,7 @@ Der geheime Schlüssel, mit dem Passwortfelder und Sicherungen verschlüsselt si
 Siehe auch: [Fingerabdruck](#fingerabdruck), [Notfallblatt](#notfallblatt).
 
 <a id="sicherung"></a>**Sicherung** · ✓ Alltagswort · Verwaltung  
-Eine verschlüsselte Gesamtsicherung, die sich in Ablago zurückspielen lässt. Kein Export – ohne Ablago nicht lesbar. Mit einem Ziel außer Haus gibt es sie lokal, am Ziel oder an beiden Orten; eine Sicherung „nur außer Haus“ holt Ablago zum Herunterladen, Prüfen oder Wiederherstellen erst zurück.  
+Eine verschlüsselte Gesamtsicherung, die sich in Ablago zurückspielen lässt. Kein Export – ohne Ablago nicht lesbar. Mit einem Ziel außer Haus gibt es sie lokal, am Ziel oder an beiden Orten; eine Sicherung „nur außer Haus“ holt Ablago zum Herunterladen, Prüfen oder Wiederherstellen erst zurück. Andere sagen dazu: Backup, Datensicherung.  
 Siehe auch: [Wiederherstellen](#wiederherstellen), [Probe-Wiederherstellung](#probe-wiederherstellung), [Vollexport](#vollexport).
 
 <a id="speicherplatz"></a>**Speicherplatz** · ✓ Alltagswort · Verwaltung  
