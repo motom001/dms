@@ -269,6 +269,9 @@ export const filme = {
     await schritt(4);
     await klick(s.getByRole('button', { name: t('Nach neuen Versionen suchen', 'Look for new versions') }));
     await pause(2500);
+    // Seit #2208 im Reiter „Verfügbar“.
+    await klick(s.getByRole('tab', { name: t(/^Verfügbar/, /^Available/) }));
+    await pause(1000);
     await tippe(
       s
         .getByRole('searchbox')
@@ -290,7 +293,8 @@ export const filme = {
     await schritt(6);
     await klick(s.getByRole('button', { name: t(/^Installieren/, /^Install/) }));
     await pause(1500);
-    const blatt = s.locator('section.blatt.stapel').last();
+    // Der Ablauf läuft im großen Fenster (#2208).
+    const blatt = s.getByRole('dialog');
     await hin(blatt.getByText(/Weitere Funktionen|More functions|Further functions/).first());
     await pause(1500);
     await klick(blatt.getByRole('button', { name: t(/^Weiter mit/, /^Continue with/) }));

@@ -188,6 +188,8 @@
   "pakete.eine-datei-im-format": "A {code} file in the registry format, e.g. for testing a package of your own, or a bundle file with several packages from the catalogue (without internet).",
   "pakete.paket-oder-sammeldatei-als": "Upload package or bundle file as ZIP",
   "pakete.installiert": "Installed",
+  "pakete.reiter.beschriftung": "Show packages",
+  "pakete.reiter.neu": "New versions",
   "pakete.lade": "Loading …",
   "pakete.noch-keine-pakete-installiert": "No packages installed yet.",
   "pakete.neuere-version-in-der": "Newer version in the source",
