@@ -484,29 +484,36 @@ rauchtest(
     await elemente.getByRole('button', { name: 'Nach neuen Versionen suchen' }).click();
     await elemente.getByRole('link', { name: 'Alle aktualisieren (5)' }).click();
     const bearbeitung = s.getByRole('region', { name: 'Bearbeitung' });
-    const reihe = bearbeitung.getByRole('region', { name: 'Reihenfolge' }).getByRole('listitem');
-    await reihe.first().waitFor();
-    const namen = (await reihe.allInnerTexts()).map((x) => x.split(' ')[0]);
+    // Im großen Fenster (#2184): was ohne Rückfrage läuft, als ein Schritt; das Paket mit neuen Rechten als Karte.
+    const fenster = s.getByRole('dialog', { name: '5 Pakete aktualisieren' });
+    await fenster.getByRole('list', { name: 'Reihenfolge' }).waitFor();
+    const ki = fenster.getByRole('region', { name: 'KI-Assistent' });
+    await ki.getByText('Dokumente lesen').waitFor();
+    // Ohne Haken bleibt „Alle 5“ gesperrt, die übrigen vier laufen trotzdem, wenn man will.
+    const los = fenster.getByRole('button', { name: 'Alle 5 aktualisieren', exact: true });
+    assert.equal(await los.getAttribute('aria-disabled'), 'true');
+    await fenster.getByRole('button', { name: '4 aktualisieren, KI-Assistent später' }).waitFor();
+    await fenster.getByText('Ohne Zustimmung bleibt KI-Assistent auf seiner Version; alle anderen laufen trotzdem.').waitFor();
+    await ki.getByRole('checkbox', { name: 'Die Rechte haben sich geändert. Ich erlaube sie.' }).check();
+    await los.click();
+    const summe = fenster.getByRole('status').filter({ hasText: '3 Pakete aktualisiert.' });
+    await summe.waitFor();
+    assert.match(await summe.innerText(), /1 gescheitert\. 1 ausgelassen\./);
+    // Reihenfolge: erst das, wovon andere abhängen.
+    const namen = (await fenster.getByRole('list', { name: 'Fortschritt' }).locator('[data-zustand]').allInnerTexts()).map(
+      (x) => x.split(' ')[0],
+    );
     assert.ok(
       namen.indexOf('Basis') < namen.indexOf('Verträge') && namen.indexOf('Fahrzeuge') < namen.indexOf('Fahrtenbuch'),
       namen.join(', '),
     );
-    // Nur das Paket mit neuen Rechten ist aufgeklappt; ohne Haken bleibt der Knopf gesperrt.
-    const ki = bearbeitung.getByRole('region', { name: 'KI-Assistent' });
-    await ki.getByText('Dokumente lesen').waitFor();
-    const los = bearbeitung.getByRole('button', { name: 'Alle aktualisieren (5)', exact: true });
-    assert.equal(await los.getAttribute('aria-disabled'), 'true');
-    await ki.getByRole('checkbox', { name: 'Die Rechte haben sich geändert. Ich erlaube sie.' }).check();
-    await los.click();
-    const summe = bearbeitung.getByRole('status').filter({ hasText: '3 Pakete aktualisiert.' });
-    await summe.waitFor();
-    assert.match(await summe.innerText(), /1 gescheitert\. 1 ausgelassen\./);
     assert.ok(z.updates.indexOf('basis') < z.updates.indexOf('vertraege'));
     assert.ok(!z.updates.includes('fahrtenbuch'), 'Fahrtenbuch hängt an Fahrzeuge und wird ausgelassen');
-    await bearbeitung.getByText('Das Archiv lässt sich nicht laden.').waitFor();
-    await bearbeitung.getByText(/ausgelassen – braucht Fahrzeuge/).waitFor();
-    await bearbeitung.getByRole('button', { name: 'Fertig' }).click();
+    await fenster.getByText('Das Archiv lässt sich nicht laden.').waitFor();
+    await fenster.getByText(/ausgelassen – braucht Fahrzeuge/).waitFor();
+    await fenster.getByRole('button', { name: 'Fertig' }).click();
     await elemente.getByRole('link', { name: 'Alle aktualisieren (2)' }).waitFor();
+    assert.equal(await bearbeitung.getByRole('dialog').count(), 0);
   },
 );
 
@@ -530,7 +537,7 @@ async function paketSeiten(s, verwaltet = false) {
     name: 'Alle aktualisieren',
     weg: async () => {
       await elemente.getByRole('link', { name: /^Alle aktualisieren/ }).click();
-      await s.getByRole('region', { name: 'Reihenfolge' }).waitFor();
+      await s.getByRole('dialog').getByRole('list', { name: 'Reihenfolge' }).waitFor();
       // Zusammengefasste Pakete aufklappen, damit axe auch ihre Vorschau sieht.
       const zu = s.locator('.spalte.mappe details:not([open]) > summary');
       while (await zu.count()) await zu.first().click();
