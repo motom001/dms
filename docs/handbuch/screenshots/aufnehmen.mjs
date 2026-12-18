@@ -1761,11 +1761,11 @@ async function main() {
   await s.locator('[data-kachel]').first().waitFor();
   await s.locator('[data-anker="startseite.anpassen"]').click(); // Knopf „Anpassen“ oben rechts (#2206)
   const dazu = s.locator('[data-anker="startseite.hinzufuegen"]');
-  const ansichtWahl = dazu.getByRole('combobox', { name: w('Ansicht'), exact: true });
-  const vertraege = (await ansichtWahl.locator('option').allInnerTexts()).find((o) => /^(Vertrag|Contract)/.test(o.trim()));
-  if (vertraege) await ansichtWahl.selectOption({ label: vertraege });
+  // Ansicht wählen (#2206): erst „Als Liste“, dann im Auswahlfeld „Vertrag“ (sonst die erste wählbare) – der Klick legt sie an.
   await dazu.getByRole('radio', { name: w('Als Liste') }).click();
-  await dazu.getByRole('button', { name: w('+ Ansicht hinzufügen') }).click();
+  const ansichten = dazu.getByRole('listbox', { name: w('Ansicht wählen') });
+  const vertragSicht = ansichten.getByRole('option', { name: /^(Vertrag|Contract)$/ }).first();
+  await ((await vertragSicht.count()) ? vertragSicht : ansichten.locator('[role="option"]:not([aria-disabled])').first()).click();
   await dazu.getByRole('searchbox').fill('Stromvertrag');
   await dazu.locator('.start-dazu-treffer button').first().click();
   await s.locator('[data-zelle^="mappe:"] .start-inhalt [data-kachel]').waitFor();

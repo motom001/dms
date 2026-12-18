@@ -243,7 +243,6 @@
 .start-anpassen-kopf .knoepfe { margin-top: 8px; }
 .start-dazu .start-dazu-gruppe { display: flex; flex-direction: column; gap: 8px; }
 .start-dazu .h4 { margin: 0; }
-.start-dazu-zeile { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px 12px; }
 .start-dazu-treffer .eintrag { width: 100%; text-align: left; }
 .start-leiste .start-leiste-wahl select { min-height: 30px; padding-top: 2px; padding-bottom: 2px; font-size: calc(13px * var(--skala, 1)); }
-.start-dazu-zeile .start-dazu-darstellung { align-self: flex-end; margin-bottom: 4px; }
+.start-dazu-ansicht { --ba-picker-height: 320px; max-width: 520px; }
