@@ -174,7 +174,7 @@ function ohnePasswort(u: WerkbankUebersicht, h: Hinweis[]) {
         <strong>{t('profil.anmeldung.ohne.titel')}</strong> {t('profil.anmeldung.abschalten.warnung')}
       </>
     ),
-    ziel: '/profil/konto/anmeldung',
+    ziel: '/werkbank/anmeldeschutz#anmeldeart',
     knopf: t('profil.anmeldung.einschalten.knopf'),
   });
 }

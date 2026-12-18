@@ -84,6 +84,7 @@
   "anbindung.uebernehmen-geht-erst-nach": "Applying only works after a successful check. The data doesn’t move along – to move to another database, use a {link} and restore it there.",
   "anmeldeschutz.lade": "Loading …",
   "anmeldeschutz.gespeichert": "Saved.",
+  "anmeldeart.lockern": "Applies to all accounts of this library. Switching to \"Password only\" asks for your password once; after that Ablago no longer asks before administering.",
   "anmeldeschutz.werkbank": "Workbench",
   "anmeldeschutz.anmeldeschutz": "Sign-in protection",
   "anmeldeschutz.nach-zu-vielen-falschen": "After too many wrong passwords Ablago locks the sign-in – per email address and IP, and additionally per IP across all addresses. Locks survive a restart. Your address right now: {code}",

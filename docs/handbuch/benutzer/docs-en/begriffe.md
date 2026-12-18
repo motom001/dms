@@ -617,7 +617,7 @@ See also: [Package runner](#paket-laufer), [User](#benutzer).
 Lock after failed attempts, blocked IP addresses, requirements for two-factor sign-in and for passkeys, and sign-in via a provider.
 
 <a id="schutzart"></a>**Sign-in protection** (*Schutzart*) · ~ with explanation · everyone  
-How an account is protected when signing in – with email address and password, with a password only, or deliberately without a password (only while there is exactly one account). On screen as the question "How do you sign in?" during setup and under My account → Account → Sign-in.  
+How an account is protected when signing in – with email address and password, with a password only, or deliberately without a password (only while there is exactly one account). On screen as the question "How do you sign in?" during setup and in the workbench under Sign-in protection.  
 See also: [Password hint](#kennworthinweis), [Passkey](#passkey).
 
 <a id="anmeldung-uber-einen-anbieter"></a>**Sign-in via a provider** (*Anmeldung über einen Anbieter*) · ~ with explanation · everyone  
