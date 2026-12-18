@@ -312,7 +312,7 @@ export function PaketeListe({ z, offen, mitgeliefert }: { z: PaketeZustand; offe
           { wert: 'verfuegbar', text: t('werkbank.pakete.verfuegbar'), anzahl: z.kataloge ? verfuegbarZahl(z) : undefined },
         ]}
       />
-      <ReiterFlaeche id="pakete-liste" wert={reiter}>
+      <ReiterFlaeche id="pakete-liste" wert={reiter} className="pakete-flaeche">
         {reiter === 'installiert' && (
           <>
             <Installiert z={z} offen={offen} />
