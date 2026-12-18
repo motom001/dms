@@ -3,7 +3,8 @@ name: Handbuch
 # Baut alle vier Handbücher mit aktuellen Screenshots, auf Deutsch und Englisch (#730: …/<handbuch>/aktuell/en/).
 # Online gibt es nur noch „aktuell“ (#846). Veröffentlicht wird nicht mehr hier, sondern in motom001/dms-grundlagen
 # (help.ablago.app seit 5.12.2026); dafür hängt jedes Release die Handbücher als handbuch.tar.gz an.
-# Ältere Fassungen bringt jede Installation unter /hilfe/ mit (#219).
+# Ältere Fassungen bringt jede Installation unter /hilfe/ mit (#219), ohne Bilder; dieselbe Fassung mit Bildern hängt als
+# hilfe-mit-bildern.tar.gz am Release und lässt sich in der Werkbank nachladen (#2115).
 #   Release (image.yml)    → bauen (image.yml hängt das Ergebnis ans Release)
 #   von Hand auf main      → bauen
 #   PRs                    → nur bauen und prüfen; PRs legen die Screenshots als Artefakt ab.
@@ -420,6 +421,30 @@ jobs:
         run: |
           python3 docs/handbuch/werkzeuge/offline.py "$RUNNER_TEMP/hilfe"
           npx tsx docs/handbuch/werkzeuge/hilfe-pruefen.ts "$RUNNER_TEMP/hilfe"
+
+      # Eingebaute Hilfe mit Bildern zum Nachladen (#2115): wie die Offline-Hilfe, aber mit den Bildern dieses Laufs.
+      # Ein Release hängt sie als hilfe-mit-bildern.tar.gz an (image.yml, handbuch-anhaengen); Ablago lädt sie in der
+      # Werkbank nach. Gleiche Bilder sind harte Links und stehen nur einmal im Archiv.
+      - name: Hilfe mit Bildern bauen
+        run: |
+          python3 docs/handbuch/werkzeuge/offline.py --mit-bildern "$RUNNER_TEMP/hilfe-mit-bildern"
+          npx tsx docs/handbuch/werkzeuge/hilfe-pruefen.ts "$RUNNER_TEMP/hilfe-mit-bildern"
+          mkdir -p "$RUNNER_TEMP/asset"
+          tar -czf "$RUNNER_TEMP/asset/hilfe-mit-bildern.tar.gz" --owner=0 --group=0 --numeric-owner -C "$RUNNER_TEMP/hilfe-mit-bildern" .
+          (cd "$RUNNER_TEMP/asset" && sha256sum hilfe-mit-bildern.tar.gz > hilfe-mit-bildern.tar.gz.sha256)
+          echo "Hilfe mit Bildern: $(du -h "$RUNNER_TEMP/asset/hilfe-mit-bildern.tar.gz" | cut -f1)" >> "$GITHUB_STEP_SUMMARY"
+          # Ablago nimmt höchstens 250 MB an (HILFE_BILDER_ARCHIV_MAX): rechtzeitig warnen.
+          groesse=$(stat -c %s "$RUNNER_TEMP/asset/hilfe-mit-bildern.tar.gz")
+          if [ "$groesse" -gt 209715200 ]; then echo "::warning title=Hilfe mit Bildern::Archiv ist $((groesse / 1048576)) MB – Ablago nimmt höchstens 250 MB an (HILFE_BILDER_ARCHIV_MAX)"; fi
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: github.event_name != 'pull_request'
+        with:
+          name: hilfe-mit-bildern
+          path: ${{ runner.temp }}/asset
+          # Schon gepackt: nicht noch einmal komprimieren.
+          compression-level: 0
+          retention-days: 3
 
       - name: Screenshots zum Ansehen
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

@@ -498,6 +498,9 @@ begriffe:
   Haushalt:
     begriff: Household
     beschreibung: The level under "Customise the workbench" for a household that sets up more itself – folder types, automations, post and search. The whole installation is neutrally called "Library" (Ablage); "Mandant" only appears in the code.
+  Handbuch mit Bildern:
+    begriff: Manual with images
+    beschreibung: The built-in manual under /hilfe/ including screenshots. Ablago ships it without images to stay small; an admin adds the version with images in the Workbench under “Email and address” → Help (download or upload the file). After that every workstation shows the images without going to the internet.
   Einrichtungsassistent:
     begriff: Setup wizard
     beschreibung: The steps when Ablago is started for the first time.

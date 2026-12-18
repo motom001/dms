@@ -749,6 +749,10 @@ A temporary lock for users with an announcement, e.g. during a restore.
 <a id="wartungsoperationen"></a>**Maintenance operations** (*Wartungsoperationen*) · ✗ technical term · administration  
 One-off upkeep work, e.g. assigning numbers retrospectively.
 
+<a id="handbuch-mit-bildern"></a>**Manual with images** (*Handbuch mit Bildern*) · ~ with explanation · administration  
+The built-in manual under /hilfe/ including screenshots. Ablago ships it without images to stay small; an admin adds the version with images in the Workbench under “Email and address” → Help (download or upload the file). After that every workstation shows the images without going to the internet.  
+See also: [Workbench](#werkbank).
+
 <a id="liesmich"></a>**README** (*LIESMICH*) · ✓ everyday word · administration  
 The text file in the ZIP that Ablago delivers when a backup is downloaded (README.txt; LIESMICH.txt in German). For people, it gives the date, occasion, version, scope, the fingerprint of the key, the space needed to restore and the checksum – and what to do next. Without personal details, because the ZIP is not encrypted.  
 See also: [Backup](#sicherung), [Fingerprint](#fingerabdruck), [Emergency sheet](#notfallblatt).

@@ -1,7 +1,7 @@
 /** Sicherheits-Header (#239). */
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { einbettenAus, sicherheitsKoepfe } from '../src/http/koepfe';
+import { einbettenAus, hilfeNachgeladenCsp, sicherheitsKoepfe } from '../src/http/koepfe';
 
 describe('Sicherheits-Header (#239)', () => {
   const ohne = einbettenAus(undefined);
@@ -41,5 +41,12 @@ describe('Sicherheits-Header (#239)', () => {
     const k = sicherheitsKoepfe({ pfad: '/', https: false, html: true, csp: false }, e);
     assert.equal(k['x-frame-options'], undefined);
     assert.match(k['content-security-policy'], /frame-ancestors 'self' https:\/\/ha\.example\.org http:\/\/nas:8123/);
+  });
+  it('nachgeladene Hilfe mit Bildern nur in der Sandbox, ohne eigenen Ursprung (#2115)', () => {
+    const csp = hilfeNachgeladenCsp(einbettenAus('https://ha.example.org'));
+    assert.match(csp, /; sandbox allow-scripts allow-popups allow-popups-to-escape-sandbox allow-downloads$/);
+    assert.doesNotMatch(csp, /allow-same-origin/);
+    assert.match(csp, /frame-ancestors 'self' https:\/\/ha\.example\.org;/);
+    assert.match(csp, /script-src 'self' 'unsafe-inline'/);
   });
 });

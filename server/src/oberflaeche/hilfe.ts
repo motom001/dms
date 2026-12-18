@@ -1,4 +1,5 @@
 import { existsSync, readFileSync } from 'node:fs';
+import type { FastifyReply } from 'fastify';
 import { join } from 'node:path';
 import { HANDBUCH_BASIS, HANDBUCH_ONLINE_ORDNER, HANDBUCH_SPRACHEN } from '../../../shared/src/hilfe';
 import { t } from '../sprache/sprache';
@@ -24,6 +25,8 @@ export interface HilfeOptionen {
   online?: boolean;
   /** Referer der Anfrage: Klicks innerhalb des eingebauten Handbuchs bleiben dort. */
   referer?: string;
+  /** Handbuch mit Bildern (#2115, `HilfeMitBildern.sende`): sendet die Datei, wenn die nachgeladene Fassung sie hat. */
+  mitBildern?: (url: string, reply: FastifyReply) => unknown;
 }
 
 export function hilfeAntwort(url: string, webDir: string | undefined, o: HilfeOptionen = {}): HilfeAntwort | null {
@@ -54,7 +57,7 @@ function onlineZiel(teile: string[]): HilfeAntwort {
 }
 
 /** `?eingebaut` (auch `?eingebaut=1`) oder ein Klick aus dem eingebauten Handbuch heraus (#1560). */
-function eingebautGewuenscht(abfrage: string | undefined, referer: string | undefined): boolean {
+export function eingebautGewuenscht(abfrage: string | undefined, referer: string | undefined): boolean {
   if (abfrage && new URLSearchParams(abfrage).has('eingebaut')) return true;
   if (!referer) return false;
   try {

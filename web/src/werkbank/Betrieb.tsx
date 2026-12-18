@@ -8,6 +8,7 @@ import { t, tn } from '../sprache';
 import { abfangen, Feld, Knopf, Schalter } from '../bausteine';
 import { Kopf } from './Kopf';
 import { PcZugriff } from './PcZugriff';
+import { HandbuchMitBildern } from './HandbuchMitBildern';
 
 /**
  * E-Mail-Versand und Adresse des DMS (#37) – früher Umgebungsvariablen (SMTP_*, APP_URL),
@@ -168,6 +169,8 @@ function HilfeOnline({ b }: { b: BetriebZustand }) {
           {t('werkbank.betrieb.eingebautes-handbuch-oeffnen')}
         </a>
       </p>
+      {/* Handbuch mit Bildern (#2115): eingebaute Hilfe samt Bildschirmfotos nachladen. */}
+      <HandbuchMitBildern />
     </section>
   );
 }
