@@ -236,6 +236,8 @@ export function Startseite({ offen, breit = false }: { offen?: string; breit?: b
   const { ich } = useKonto();
   const handbuch = useHandbuch();
   const ort = useOrt();
+  // Anpassen-Modus (#2142, #2206): auch über „?anpassen“ (Rundgang, Handbuch); der Knopf steht im Kopf.
+  const [anpassen, setAnpassen] = useState(() => ort.suche.has('anpassen'));
   const heute = new Date().toLocaleDateString(gebietsschema(), { weekday: 'long', day: 'numeric', month: 'long' });
   const [daten, setDaten] = useState<Startdaten | null>(null);
   const datei = useRef<HTMLInputElement>(null);
@@ -296,7 +298,7 @@ export function Startseite({ offen, breit = false }: { offen?: string; breit?: b
 
   return (
     <>
-      <Listenkopf titel={t('ablage.startseite.gruss', { name: ich.name?.split(/\s+/)[0] || ich.email })} beschreibung={heute} />
+      <StartKopf heute={heute} anpassbar={!!daten && !daten.leer && !anpassen} anpassen={() => setAnpassen(true)} />
       <div className={`listenrumpf startseite${breit ? ' start-breit' : ''}`}>
         {/* Handy (#490): mit einem Tipp in die Kamera – mehrseitig, ein PDF, eine Post. Nur mit Touch. */}
         {kamera && !ersterBrief && (
@@ -334,10 +336,24 @@ export function Startseite({ offen, breit = false }: { offen?: string; breit?: b
             handbuch={handbuch('benutzer', 'erste-schritte/')}
           />
         ) : (
-          <StartRaster inhalt={inhalt} anpassenAnfangs={ort.suche.has('anpassen')} />
+          <StartRaster inhalt={inhalt} anpassen={anpassen} setAnpassen={setAnpassen} />
         )}
       </div>
     </>
+  );
+}
+
+/** Kopf der Startseite: Gruß mit Datum, rechts der Knopf „Anpassen“ (#2206, Leitsatz 7) statt eines Verweises unter den Kacheln. */
+function StartKopf({ heute, anpassbar, anpassen }: { heute: string; anpassbar: boolean; anpassen(): void }) {
+  const { ich } = useKonto();
+  return (
+    <Listenkopf titel={t('ablage.startseite.gruss', { name: ich.name?.split(/\s+/)[0] || ich.email })} beschreibung={heute}>
+      {anpassbar && (
+        <Knopf art="neben" title={t('ablage.startseite.anpassen')} onClick={anpassen} data-anker="startseite.anpassen">
+          {t('ablage.startseite.anpassen.knopf')}
+        </Knopf>
+      )}
+    </Listenkopf>
   );
 }
 
