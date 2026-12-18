@@ -110,7 +110,14 @@ export abstract class AutomatisierungBasis {
         })),
       ),
       ziele: await this.ausleitung.ziele(),
+      ...(await this.nachAussenStand()),
     };
+  }
+
+  /** Nach außen (#1564): ob die Karten gerade gehen – für die Auswahl im Editor. */
+  private async nachAussenStand(): Promise<Pick<Kontextdaten, 'nachAussen'>> {
+    const n = await this.d.dienst.nachAussen?.();
+    return n ? { nachAussen: { frei: n.frei, ...(n.grund ? { grund: n.grund } : {}) } } : {};
   }
 
   protected async ansicht(

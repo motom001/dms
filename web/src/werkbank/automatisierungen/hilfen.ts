@@ -145,8 +145,10 @@ const VORRAT: Array<{ bereich: 'wenn' | 'und' | 'dann'; art: string }> = [
 export type VorratKarte = { bereich: 'wenn' | 'und' | 'dann'; art: string; name?: string };
 /** Karten aus Paketen mit Code (#680, `code.karten`) im Vorrat: als „Paket: Name“, Art `paket:<paket>:<karte>`. */
 export const PAKET_KARTE = /^paket:([^:]+):(.+)$/;
+/** Nach außen (#1564): „URL aufrufen“ und „E-Mail senden“ nur, wenn sie gerade gehen (offizielles Paket, Frage 1). */
+const AUSSEN = new Set(['url', 'email']);
 export const vorratMit = (k: Kontextdaten): VorratKarte[] => [
-  ...VORRAT,
+  ...VORRAT.filter((v) => k.nachAussen?.frei !== false || !AUSSEN.has(v.art)),
   ...(k.pakete ?? [])
     .filter((p) => p.zeitplan)
     .flatMap((p) =>

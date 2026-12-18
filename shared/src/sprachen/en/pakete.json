@@ -276,6 +276,7 @@
   "ablauf.kurz.einrichtung": "Reads parts of Ablago's setup.",
   "ablauf.kurz.nachweise": "Reads Ablago's records.",
   "ablauf.kurz.sicherung": "Works with your backups.",
+  "ablauf.kurz.nach-aussen": "Calls addresses and sends e-mails in automations – only to targets you allow under Workbench → Automations.",
   "ablauf.kurz.ki": "Sends content of your folders to a service on the network.",
   "ablauf.herausgeber.ja": "I confirm: from now on the named publisher applies to these packages ({liste}); later updates must come from the same publisher.",
   "update.schritt.umbau": "Restructuring",

@@ -276,7 +276,7 @@ export abstract class AutomatisierungAusfuehren extends AutomatisierungFuellen {
       werkbank: this.d.werkbank,
       laufId: l.id,
       anlassArt: anlass.art,
-      aussen: { ausleitung: this.ausleitung, basis: this.aussenBasis },
+      aussen: { ausleitung: this.ausleitung, basis: this.aussenBasis, frei: () => this.d.dienst.nachAussen?.() },
     };
   }
 

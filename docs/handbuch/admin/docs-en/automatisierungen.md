@@ -259,7 +259,9 @@ Some packages with code declare **their own If cards**, such as "New invoice rec
 
 ## Reporting to the outside { #nach-aussen }
 
-Two Then cards pass something out of Ablago: **Call URL** (to another system, such as the home automation or a monitoring) and **Send e-mail**. Both are a deliberate decision of the administration: only someone who manages *Automations* may set them up; [packages](#aus-paketen) never bring these cards. What leaves is also listed under [What leaves your Library](datenschutz.md#was-deine-ablage-verlasst).
+Two Then cards pass something out of Ablago: **Call URL** (to another system, such as the home automation or a monitoring) and **Send e-mail**. Both are a deliberate decision of the administration: only someone who manages *Automations* may set them up; [packages](#aus-paketen) never ship automations with these cards. What leaves is also listed under [What leaves your Library](datenschutz.md#was-deine-ablage-verlasst).
+
+Both cards come with the official package **Outbound** (Workbench → Packages). Because they send data to the network, they exist only if Ablago may use “Also helpers that use services on the web” under [What Ablago may do](was-ablago-darf.md). Without the package, while it is paused or below that answer, the cards are missing from the selection; existing cards stay editable but do not run and give the reason. If you lower the answer, the switched-on automations with these cards are listed first. If your library used the cards before this package, they keep running after the update without the package, as long as Ablago may use services on the web. The cards run in Ablago itself – with all safeguards below; no other package can offer them.
 
 ### Destinations outside { #ziele-nach-aussen }
 

@@ -49,6 +49,8 @@ export function darfRouten(k: RoutenKontext): Route[] {
                   },
                 }
               : {}),
+            // Nach außen (#1564): eingeschaltete Automatisierungen mit Karten nach außen stehen beim Senken in der Liste.
+            ...(x.automatisierungen ? { nachAussen: async () => (await x.automatisierungen!.mitNachAussen()).filter((y) => y.aktiv) } : {}),
             // „Alles erledigen“ (#1568): vorher nennen, was dann direkt ändert.
             direkt: () => wasDirektAendert(dienst),
             von: ich(a).email,

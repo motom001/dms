@@ -573,6 +573,10 @@ If an update wants other addresses, Ablago asks again.
 
 **"Reads QR codes and barcodes on documents it may read – Ablago keeps kind, content and page for “Fill in from document” (dms:codes)"** – The package (e.g. *Barcodes*) reads the codes of a document once when it arrives, and again only if the file changes. Ablago keeps them on the document and, on [Fill in from document](mappentypen.md#aus-dokument-fullen), puts them into fields with the recognition kind **Code on the document** – for example the link to the digital inspection report on a German MOT report. For that it needs the rights [read folders](#recht-mappen-lesen) and [read documents](#recht-dokumente); it only sees the pages of documents it may read and changes nothing. Without such a package these fields stay empty, without a message. A package with network access only reads if it is chosen as recognition and you have confirmed the data outflow. The contents of the codes are neither in the log nor in the full export.
 
+#### Call URL and send e-mail { #recht-nach-aussen }
+
+**"Call URLs and send e-mails in automations – to targets and addresses you enter under Workbench → Automations (dms:nach-aussen)"** – Only the official package *Outbound* may do this; Ablago does not install another package with this right. It unlocks the Then cards [Call URL and Send e-mail](automatisierungen.md#nach-aussen), which Ablago runs itself – only to allowed targets, only https, without redirects, with limits. Because data leaves Ablago, the package counts as a helper that uses services on the web.
+
 #### Calculated fields { #recht-berechnet }
 
 **"Calculates fields that only this package writes (read-only in Ablago): *folder type: fields*"** – The fields named are read-only in the folder; only the package writes their value (see [Calculated fields](mappentypen.md#berechnete-felder)). For that it needs the right [create and change folders](#recht-mappen-anlegen-und-andern) on its own folder type.

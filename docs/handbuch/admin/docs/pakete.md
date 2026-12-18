@@ -573,6 +573,10 @@ Will ein Update andere Adressen, fragt Ablago erneut.
 
 **„Liest QR-Codes und Barcodes auf Dokumenten, die es lesen darf – Ablago merkt sich Art, Inhalt und Seite für „Aus Dokument ausfüllen“ (dms:codes)“** – Das Paket (z. B. *Barcodes*) liest die Codes eines Dokuments einmal, wenn es eingegangen ist, und noch einmal nur, wenn sich die Datei ändert. Ablago merkt sie sich am Dokument und trägt sie beim [Aus Dokument ausfüllen](mappentypen.md#aus-dokument-fullen) in Felder mit der Erkennungsart **Code auf dem Dokument** ein – zum Beispiel den Link zum Digitalen Untersuchungsbericht auf dem HU-Bericht. Dafür braucht es die Rechte [Mappen lesen](#recht-mappen-lesen) und [Dokumente lesen](#recht-dokumente); es sieht nur die Seiten von Dokumenten, die es lesen darf, und ändert nichts. Ohne ein solches Paket bleiben diese Felder leer, ohne Meldung. Ein Paket mit Netz liest nur, wenn es als Erkennung gewählt ist und du den Datenabfluss bestätigt hast. Die Inhalte der Codes stehen nicht im Protokoll und nicht im Vollexport.
 
+#### URL aufrufen und E-Mail senden { #recht-nach-aussen }
+
+**„URL aufrufen und E-Mail senden in Automatisierungen – an Ziele und Adressen, die du unter Werkbank → Automatisierungen einträgst (dms:nach-aussen)“** – Nur das offizielle Paket *Nach außen* darf das; ein anderes Paket mit diesem Recht installiert Ablago nicht. Es schaltet die Dann-Karten [URL aufrufen und E-Mail senden](automatisierungen.md#nach-aussen) frei, die Ablago selbst ausführt – nur an freigegebene Ziele, nur https, ohne Weiterleitungen, mit Bremsen. Weil dabei Daten Ablago verlassen, zählt das Paket als Helfer mit Diensten im Netz.
+
 #### Berechnete Felder { #recht-berechnet }
 
 **„Berechnet Felder, die nur dieses Paket schreibt (in Ablago nur lesbar): *Mappentyp: Felder*“** – Die genannten Felder sind in der Mappe nur lesbar; ihren Wert schreibt nur das Paket (siehe [Berechnete Felder](mappentypen.md#berechnete-felder)). Dafür braucht es das Recht [Mappen anlegen und ändern](#recht-mappen-anlegen-und-andern) auf den eigenen Mappentyp.

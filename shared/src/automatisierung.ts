@@ -201,6 +201,11 @@ export interface Kontextdaten {
   /** Dazu die freigegebenen Ziele nach außen (#671); fehlt = nicht geprüft (z. B. Vorschau beim Installieren eines Pakets). */
   pakete?: KontextPaket[];
   ziele?: AussenZiel[];
+  /**
+   * Nach außen (#1564): Gehen „URL aufrufen“ und „E-Mail senden“ gerade (offizielles Paket bzw. Bestand, Frage 1)? Sonst
+   * der Grund in Worten. Fehlt = ja (ältere Aufrufer).
+   */
+  nachAussen?: { frei: boolean; grund?: string };
 }
 
 /** Passt die Wenn-Karte zur Karte „Paket nach Zeitplan ausführen“ (#1082)? Nur „Zeitplan“, nicht „für jeden Benutzer“. */

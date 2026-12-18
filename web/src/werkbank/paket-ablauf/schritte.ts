@@ -101,6 +101,7 @@ const EINSTUFUNG: Record<RechtHilfe, Einstufung> = {
   'pakete.recht.leerseiten': sonst,
   'pakete.recht.anlagen': sonst,
   'pakete.recht.codes': sonst,
+  'pakete.recht.nach-aussen': { heikel: () => t('pakete.ablauf.kurz.nach-aussen') },
 };
 
 export interface Kurzfassung {

@@ -65,6 +65,13 @@ export abstract class AutomatisierungAussen extends AutomatisierungBearbeiten {
 
   /* ---------- Nach außen (#671) ---------- */
 
+  /** Automatisierungen mit „URL aufrufen“ oder „E-Mail senden“ (#1564): für den Bestand und die Liste beim Senken. */
+  async mitNachAussen(): Promise<Array<{ id: string; name: string; aktiv: boolean }>> {
+    return (await this.d.repo.liste())
+      .filter((a) => aussenKarten(a).length > 0)
+      .map((a) => ({ id: a.id, name: a.name, aktiv: a.aktiv && !a.angehalten }));
+  }
+
   /** Freigegebene Ziele (Werkbank → Automatisierungen → Ziele nach außen). */
   ziele() {
     return this.ausleitung.ziele();

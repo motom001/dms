@@ -8,6 +8,7 @@ import type { oeffneStartseite } from './startseite';
 import type { baueDienst } from './dienst';
 import type { richteSicherungEin } from './sicherung';
 import type { richteAutomatisierungenEin } from './automatisierungen';
+import { nachAussen, nachAussenBestand } from '../pakete';
 
 /** Was zieheNach von früher braucht. */
 type Bisher = Pick<Awaited<ReturnType<typeof richteBetriebEin>>, 'betrieb'> &
@@ -46,6 +47,10 @@ export async function zieheNach(bisher: Bisher) {
     const p = (await dienst.kern.repo.listePakete()).find((x) => x.id === id);
     return p ? konten.dienstkonto(id, p.name, !!p.laeufer) : undefined;
   };
+  // Nach außen (#1564): „URL aufrufen“ und „E-Mail senden“ nur mit dem offiziellen Paket – wer sie schon nutzt (Bestand),
+  // behält sie, solange „Was Ablago darf“ Dienste im Netz erlaubt.
+  await nachAussenBestand(dienst.kern.einstellungen, async () => (await automatisierungen.mitNachAussen()).length > 0);
+  dienst.nachAussen = async () => nachAussen(dienst.kern.einstellungen, await dienst.kern.repo.listePakete());
   // Ereigniskatalog (#670): verteilt aus der Datenbank; ruht in Wartung und Wiederherstellung.
   dienst.ereignisseRuhen = () => wartung.aktiv || wiederherstellung.laeuft();
   // Mehrere Prozesse (#745): verteilt nur der Leiter – bei den anderen fehlen die Abnehmer (Automatisierungen).
