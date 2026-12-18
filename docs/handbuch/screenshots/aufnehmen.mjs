@@ -1859,9 +1859,9 @@ async function main() {
     const test = s.locator('#testlauf');
     // Benutzer und Testmappe wie im Verweisfeld (#371); das Ergebnis erscheint ohne „Prüfen“.
     await test.getByLabel(w('Benutzer'), { exact: true }).fill(MITGLIED.name);
-    await test.locator('.wahlliste button').first().click();
+    await test.locator('.ba-picker [role="option"]:not([aria-disabled])').first().click();
     await test.getByLabel(w('Testmappe'), { exact: true }).fill('Stromvertrag');
-    await test.locator('.wahlliste button').first().click();
+    await test.locator('.ba-picker [role="option"]:not([aria-disabled])').first().click();
     await s.locator('.testlauf table').waitFor();
     await test.evaluate((e) => e.scrollIntoView({ block: 'start' }));
     await bild(s, 'werkbank-berechtigungen-testlauf');
