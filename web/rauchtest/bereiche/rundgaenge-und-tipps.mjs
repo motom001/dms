@@ -316,8 +316,11 @@ rauchtest(
     assert.deepEqual(funde, [], `axe meldet Verstöße:\n${funde.join('\n')}`);
     await hinweis.getByRole('button', { name: 'Hinweis ausblenden' }).click();
     await hinweis.waitFor({ state: 'detached' });
+    // Erst speichern lassen, dann neu laden; das Fenster „Mein Konto“ (#2198) steht vor dem Stand der Rundgänge da.
+    await s.waitForLoadState('networkidle');
     await s.reload();
-    await s.getByRole('heading', { name: 'Mein Konto', level: 2 }).waitFor();
+    await s.getByRole('dialog', { name: 'Mein Konto' }).locator('.kontoleiste').waitFor();
+    await s.waitForLoadState('networkidle');
     assert.equal(await hinweis.count(), 0);
   },
 );
