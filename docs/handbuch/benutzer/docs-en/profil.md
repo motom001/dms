@@ -16,7 +16,7 @@ A click on your name at the top right opens a menu:
 
 Every entry has a small icon in front, so you find it faster. Every path appears only once: the **manual**, the tips and **Discover Ablago** are in the [assistant](assistent.md) at the bottom right, the **network drive** is under *My account → Connections*.
 
-At the top of *My account*, **‹ Back to the library** takes you back on every page to where you last were in the library – for example after enlarging the font.
+*My account* opens as a large window over the library, which stays blurred underneath. On the left are the sections with their icons, in the middle the items of the chosen section, on the right the form. The **✕** at the top right and the Esc key close the window – you are back where you were in the library, for example after enlarging the font. The browser's back button goes one step back within the account and closes the window at the end. On a phone the window fills the whole screen. A link to a page of *My account* opens the window right at that place.
 
 ### About Ablago { #uber-das-dms }
 

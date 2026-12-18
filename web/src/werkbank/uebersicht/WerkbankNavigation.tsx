@@ -3,6 +3,8 @@ import { Link } from '../../ort';
 import { t, tn } from '../../sprache';
 import { Etikett, Knopf, Suchfeld, Zahl } from '../../bausteine';
 import { HandyBereiche } from './HandyBereiche';
+import { AnsichtSymbol } from '../../Symbol';
+import { WERKBANK_SYMBOLE } from '../bereichsymbole';
 import { bereichPasst, GRUPPEN, GRUPPEN_VORGABE, type Gruppe } from '../../../../shared/src/werkbankansicht';
 
 /* ---------- Leiste mit Gruppen (#68) ---------- */
@@ -172,6 +174,8 @@ function navEintrag(e: WerkbankEintrag, bereich: string, zeigen: (pfad: string) 
       to={e.weg ?? (e.pfad === 'uebersicht' ? '/werkbank' : `/werkbank/${e.pfad}`)}
       className={`sicht ${bereich === e.pfad ? 'an' : ''} ${aus ? 'ausgeblendet' : ''}`}
       title={aus ? (e.warn ? t('werkbank.uebersicht.ausgeblendet-steht-hier-wegen') : t('werkbank.uebersicht.ausgeblendet')) : undefined}>
+      {/* #2198: Symbol vor dem Namen; der Name bleibt die Beschriftung. */}
+      <AnsichtSymbol name={WERKBANK_SYMBOLE[e.pfad]} className="leistensymbol" />
       <span className="nm">{e.name}</span>
       {/* Gelb nur für Warnungen; Mengen leise grau, auch die 0 (#1287, Leitsatz 9). */}
       {e.warn ? (

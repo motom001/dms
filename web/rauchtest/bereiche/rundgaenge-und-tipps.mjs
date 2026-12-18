@@ -235,7 +235,8 @@ async function neuePerson(s, name) {
 
 /** Geht einen laufenden Rundgang durch und gibt je Schritt die Hervorhebung zurück (null: ohne Hervorhebung). */
 async function durchgehen(s, titel, anzahl) {
-  const rundgang = s.getByRole('dialog');
+  // Nicht das Fenster „Mein Konto“ (#2198), das selbst ein Dialog ist.
+  const rundgang = s.locator('dialog.rundgang');
   await rundgang.getByText(`Rundgang: ${titel}`, { exact: true }).waitFor();
   const licht = [];
   for (let i = 1; i <= anzahl; i++) {
@@ -275,7 +276,7 @@ rauchtest(
     const hinweis = s.locator('.stiller-hinweis');
     await hinweis.getByRole('link', { name: /^Neu hier\?/ }).waitFor();
     await s.waitForTimeout(1500);
-    assert.equal(await s.getByRole('dialog').count(), 0, 'Mein Konto startet nichts von selbst');
+    assert.equal(await s.locator('dialog.rundgang').count(), 0, 'Mein Konto startet nichts von selbst');
     await hinweis.getByRole('link', { name: /^Neu hier\?/ }).click();
     const k = await durchgehen(s, 'Mein Konto', 8);
     assert.ok(k.every(Boolean), 'jeder Schritt in Mein Konto hebt etwas hervor');
@@ -315,8 +316,11 @@ rauchtest(
     assert.deepEqual(funde, [], `axe meldet Verstöße:\n${funde.join('\n')}`);
     await hinweis.getByRole('button', { name: 'Hinweis ausblenden' }).click();
     await hinweis.waitFor({ state: 'detached' });
+    // Erst speichern lassen, dann neu laden; das Fenster „Mein Konto“ (#2198) steht vor dem Stand der Rundgänge da.
+    await s.waitForLoadState('networkidle');
     await s.reload();
-    await s.getByRole('heading', { name: 'Mein Konto', level: 2 }).waitFor();
+    await s.getByRole('dialog', { name: 'Mein Konto' }).locator('.kontoleiste').waitFor();
+    await s.waitForLoadState('networkidle');
     assert.equal(await hinweis.count(), 0);
   },
 );

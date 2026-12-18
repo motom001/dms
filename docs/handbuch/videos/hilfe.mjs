@@ -50,7 +50,7 @@ const VORBEREITUNG = `
     // Der Balken schiebt die Seite um seine Höhe nach unten; der Rahmen der Ablage (100dvh) wird um so viel kürzer,
     // sonst ragte er unten hinaus und Mausrad oder Heranrollen verschöben die ganze Seite samt Kopfzeile.
     const kuerzer = document.createElement('style');
-    kuerzer.textContent = '.rahmen.ablage, .rahmen.werkbank, .rahmen.profil:has(.drei) { height: calc(100dvh - ${BALKEN}px) !important; }';
+    kuerzer.textContent = '.rahmen.ablage, .rahmen.werkbank { height: calc(100dvh - ${BALKEN}px) !important; }';
     document.head.appendChild(kuerzer);
     window.__schritt = (n, t) => {
       sessionStorage.setItem('__schritt', JSON.stringify([n, t]));
