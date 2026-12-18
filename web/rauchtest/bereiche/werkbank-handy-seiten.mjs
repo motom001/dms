@@ -270,7 +270,10 @@ rauchtest(
                 // als letzter Ausweg; das meldet der Test nur als Hinweis.
                 const a = n.closest('a');
                 const st = getComputedStyle(a);
-                const zeile = a.clientWidth - parseFloat(st.paddingLeft) - parseFloat(st.paddingRight);
+                // Das Symbol vorn (#2198) steht fest daneben; die Zeile für den Namen ist um Symbol und Abstand kürzer.
+                const symbol = a.querySelector('.leistensymbol');
+                const vorn = symbol ? symbol.getBoundingClientRect().width + (parseFloat(st.columnGap) || 0) : 0;
+                const zeile = a.clientWidth - parseFloat(st.paddingLeft) - parseFloat(st.paddingRight) - vorn;
                 const probe = Object.assign(document.createElement('span'), { textContent: wort });
                 probe.style.cssText = `position:absolute;white-space:nowrap;font:${getComputedStyle(n).font}`;
                 document.body.append(probe);
