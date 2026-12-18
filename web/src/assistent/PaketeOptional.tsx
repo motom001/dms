@@ -16,7 +16,7 @@ import { Navigation, Probleme, pruefeSchritt, useSenden, weiterVon, zurueckVon }
 import { gesperrteAus } from './paketwahl';
 import { Laedt, PaketeVorschlag } from './PaketeVorschlag';
 import { NR, Rahmen, type Leiste } from './rahmen';
-import { ausfuehrlich, geheim, paketeFuerBeispiele, setzeSammlung, type MailSammlung, type Sammlung } from './stand';
+import { ausfuehrlich, geheim, setzeSammlung, type MailSammlung, type Sammlung } from './stand';
 
 /** Schritte „Pakete dazuholen“ und „Optionales“ mit Notfallkontakten (#1279 aus Schritte.tsx gezogen). */
 
@@ -115,7 +115,7 @@ function PaketeSelbst({
     ? s.pakete.pakete.map((p) => ({ id: p.id, automatisierungen: p.automatisierungen, gewaehlt: p.gewaehlt }))
     : (s.paketeVorgabe?.map((p) => ({ ...p, gewaehlt: true })) ?? null);
   const start = quelle?.filter((p) => p.gewaehlt).map((p) => p.id);
-  // Beispiele je Paket fragt der Assistent nicht mehr (#1592) – die Beispiel-Ablage unter „Optionales“ legt sie an.
+  // Beispiele je Paket fragt der Assistent nicht mehr (#1592) – „Mit Demo-Daten starten“ unter „Optionales“ (#1918).
   const vorgabe = {
     beispiele: [],
     automatisierungenAus: (quelle ?? []).flatMap((p) =>
@@ -269,8 +269,6 @@ export function OptionalSchritt({ s, zurWahl, leiste }: { s: Sammlung; zurWahl: 
   // E-Mail-Versand mit demselben Formular wie in der Werkbank (#813); es sammelt nur, gespeichert wird bei „Jetzt einrichten“.
   const mail = useRef<MailGriff | null>(null);
   const vorschlag = typeof location !== 'undefined' ? location.origin : '';
-  // Beispiel-Ablage (#2000): gefragt im Schritt „Nutzung“; hier nur der Hinweis, wenn dafür Pakete fehlen.
-  const ohnePaketeFuerBeispiele = !!s.optional.beispielablage && !paketeFuerBeispiele(s);
   const m = o.mail;
   const merke = () => {
     // Passwort nur im Speicher (geheim), im Sammelstand (sessionStorage) steht nur, ob eines eingegeben ist.
@@ -320,13 +318,6 @@ export function OptionalSchritt({ s, zurWahl, leiste }: { s: Sammlung; zurWahl: 
             </select>
           </Feld>
         </section>
-        {ohnePaketeFuerBeispiele && (
-          <div className="hinweis info klein">
-            <p>
-              <strong>{t('einrichtung.optional.beispiele.titel')}:</strong> {t('einrichtung.optional.beispielablage.ohne')}
-            </p>
-          </div>
-        )}
         <section className="blatt" id="mail">
           <h2 className="h3">{t('einrichtung.optional.mail')}</h2>
           <p className="leise klein">{t('einrichtung.optional.mail.text')}</p>

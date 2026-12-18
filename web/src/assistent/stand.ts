@@ -14,7 +14,6 @@ import {
 } from '../../../shared/src/einrichtungsplan';
 import type { AblaufErgebnis } from '../../../shared/src/pakete';
 import { DARF_VORGABE } from '../../../shared/src/darf';
-import { BEISPIEL_NOETIG } from '../../../shared/src/beispielablage';
 import type { NotfallkontaktEingabe } from '../../../shared/src/notfallkontakte';
 import type { PaketWahl } from '../werkbank/PaketAblauf';
 import { vorlageFuer, type Vorlage } from '../../../shared/src/werkbankansicht';
@@ -233,9 +232,8 @@ export function setzeStand(f: (s: Assistentenstand) => Assistentenstand) {
   for (const h of hoerer) h();
 }
 export const setzeSammlung = (f: (s: Sammlung) => Sammlung) => setzeStand((x) => ({ ...x, sammlung: f(x.sammlung) }));
-/** Beispiel-Ablage (#988, #2000): gewünscht (Schritt „Nutzung“) und die nötigen Pakete gewählt (Basis, Haushalt, Verträge). */
-export const paketeFuerBeispiele = (s: Sammlung) => BEISPIEL_NOETIG.every((id) => s.pakete?.pakete.some((p) => p.id === id));
-export const mitBeispielablage = (s: Sammlung) => !!s.optional.beispielablage && paketeFuerBeispiele(s);
+/** Demo-Daten (#988, #2000, #1918): gewünscht im Schritt „Nutzung“; die nötigen Pakete kommen beim Laden mit. */
+export const mitBeispielablage = (s: Sammlung) => !!s.optional.beispielablage;
 export const holeStand = () => zustand;
 
 /**

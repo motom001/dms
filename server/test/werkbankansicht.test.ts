@@ -61,7 +61,7 @@ describe('Werkbank-Ansicht: Regeln', () => {
       'benutzer',
       'verschluesselung',
       'pakete',
-      'beispielablage',
+      'demodaten',
       'sicherung',
       'papierkorb',
       'betrieb',
@@ -143,19 +143,19 @@ describe('Werkbank-Ansicht: Reihenfolge der Leiste für alle (#1957)', () => {
       aus: [],
       gruppen: ['ablage', 'benutzer'],
       // „benutzer“ gehört nicht zu „Ablage aufbauen“ und fällt weg; fehlende kommen wie mitgeliefert ans Ende.
-      folge: { ablage: ['beispielablage', 'pakete', 'benutzer', 'gibtsnicht'] },
+      folge: { ablage: ['demodaten', 'pakete', 'benutzer', 'gibtsnicht'] },
     })!;
     const gruppen = gruppenFolge(a);
     assert.deepEqual(gruppen.slice(0, 2), ['ablage', 'benutzer']);
     assert.deepEqual([...gruppen].sort(), [...GRUPPEN_VORGABE].sort(), 'jede Gruppe genau einmal');
     const ablage = bereicheIn(a, 'ablage');
-    assert.deepEqual(ablage.slice(0, 2), ['beispielablage', 'pakete']);
+    assert.deepEqual(ablage.slice(0, 2), ['demodaten', 'pakete']);
     assert.ok(!ablage.includes('benutzer'));
     assert.deepEqual([...ablage].sort(), [...bereicheIn(OHNE_EINSTELLUNG, 'ablage')].sort(), 'Zusammensetzung bleibt');
     assert.deepEqual(bereicheIn(a, 'benutzer'), bereicheIn(OHNE_EINSTELLUNG, 'benutzer'), 'andere Gruppen unverändert');
     // Rang: Gruppe für Gruppe, so sortieren Leiste und Handy.
     const rang = leistenRang(a);
-    assert.ok(rang('beispielablage') < rang('pakete'));
+    assert.ok(rang('demodaten') < rang('pakete'));
     assert.ok(rang('pakete') < rang('benutzer'));
   });
 
@@ -184,14 +184,14 @@ describe('Werkbank-Ansicht: Dienst', () => {
   it('Installation samt Reihenfolge gilt für alle (#1957)', async () => {
     const d = neu();
     await d.werkbank.setzeWerkbankAnsicht(ICH, {
-      installation: { vorlage: 'haushalt', ein: [], aus: [], gruppen: ['ablage'], folge: { ablage: ['beispielablage'] } },
+      installation: { vorlage: 'haushalt', ein: [], aus: [], gruppen: ['ablage'], folge: { ablage: ['demodaten'] } },
       eigene: { ein: ['protokoll'], vorlage: 'alles' },
     });
     const s = await d.werkbank.werkbankAnsicht();
     assert.equal(s.eingestellt, true);
     assert.equal(s.installation.vorlage, 'haushalt');
     assert.equal(gruppenFolge(s.installation)[0], 'ablage');
-    assert.equal(bereicheIn(s.installation, 'ablage')[0], 'beispielablage');
+    assert.equal(bereicheIn(s.installation, 'ablage')[0], 'demodaten');
     // „eigene“ von älteren Oberflächen wird nicht mehr gespeichert.
     assert.equal(fuerAlle(s.installation, 'protokoll'), true, 'Protokoll steckt ohnehin in Haushalt');
     assert.equal(fuerAlle(s.installation, 'demo'), false);
@@ -368,7 +368,7 @@ describe('Werkbank: mittlere Spalte für Sammlungen zum Anlegen und Bearbeiten (
       'rundgaenge',
       'tipps',
       'pakete',
-      'beispielablage',
+      'demodaten',
     ]);
     assert.deepEqual(je('benutzer'), ['benutzer', 'benutzerprofile', 'verschluesselung', 'aufbewahrung', 'stempel']);
     assert.deepEqual(je('datenschutz'), ['auskuenfte', 'loeschkonzept', 'loeschprotokoll']);
@@ -410,10 +410,10 @@ describe('Werkbank: mittlere Spalte für Sammlungen zum Anlegen und Bearbeiten (
         'anmeldeschutz',
         'aufgaben',
         'automatisierungen',
-        'beispielablage',
         'benutzer',
         'benutzerprofile',
         'betrieb',
+        'demodaten',
         'eingangsordner',
         'fehlermeldungen',
         'grenzen',

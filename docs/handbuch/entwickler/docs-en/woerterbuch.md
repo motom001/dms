@@ -26,7 +26,6 @@ Ablago's code, interface and manuals use the same German words. This list gives,
 | Automatisierungsvorlage | `Ablaufvorlage`, `ablaufvorlagen`, `inhalt.ablaufvorlagen` | Automation template |
 | Bedingung | `Bedingung` | Condition |
 | Beim Auswählen übernehmen | `Feld.vorbelegen` | Copy when selected |
-| Beispiel-Ablage | `beispielablage` | Example Library |
 | Beispiel-Mappe | `inhalt/beispiele`, `beispielMappen` | Sample folder |
 | Beleg | `dms:belege-zip`, `uebersicht.csv` | Receipt |
 | Benutzer | `Benutzer` | User |
@@ -36,6 +35,7 @@ Ablago's code, interface and manuals use the same German words. This list gives,
 | Betrieb | `organisation (Vorlage)` | Business |
 | Brief aus Vorlage | `textsatz`, `Text setzen` | Letter from template |
 | Darf an Dienste im Netz gehen | `ki_typen`, `istKiPaket (intern weiter KI)` | May go to services on the network |
+| Demo-Daten | `demodaten` | Demo data |
 | Dienstkonto | `benutzer.art = 'dienst'` | Service account |
 | Dokument | `Dokument` | Document |
 | E-Rechnung | `erechnung` | E-invoice |

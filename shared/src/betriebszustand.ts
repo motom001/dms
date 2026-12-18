@@ -73,7 +73,7 @@ export interface UebersichtEingabe {
   exporte?: { imSicherungsordner?: boolean; umzug?: { uebrig?: number } | null } | null;
   anbindung?: { ohneVolume?: boolean; umgebung?: string; neustartNoetig?: boolean; md5?: boolean } | null;
   lasttestAbbruch?: unknown;
-  beispielablage?: number | null;
+  demodaten?: number | null;
   paketeEinstellungen?: Array<{ id: string }> | null;
   paketBitten?: Array<{ paket: string }> | null;
   kiTypen?: { bisher?: unknown } | null;
@@ -223,7 +223,7 @@ function anbindung(u: UebersichtEingabe, h: Liste) {
   if (u.anbindung?.neustartNoetig) m(h, 'anbindung.neustart', 'warn');
   if (u.anbindung?.md5) m(h, 'datenbank.md5', 'warn');
   if (u.lasttestAbbruch) m(h, 'lasttest', 'warn');
-  if (u.beispielablage) m(h, 'beispielablage', 'info');
+  if (u.demodaten) m(h, 'demodaten', 'info');
 }
 
 function paketeUndEinrichtung(u: UebersichtEingabe, h: Liste) {

@@ -69,7 +69,7 @@ export function eingangsordner(u: WerkbankUebersicht, h: Hinweis[]) {
   }
 }
 
-/** Sicherung (#105), Export-Ordner (#797), Datenbank-Anbindung (#119, #943), Lasttest (#612), Beispiel-Ablage (#988). */
+/** Sicherung (#105), Export-Ordner (#797), Datenbank-Anbindung (#119, #943), Lasttest (#612), Demo-Daten (#1918). */
 export function sicherungUndAnbindung(u: WerkbankUebersicht, h: Hinweis[], mitNotfallblatt: boolean) {
   // Sicherung (#105): fehlgeschlagen, zu alt, Notfallblatt, Speicherort. Das Notfallblatt führt zur Verschlüsselung (#993).
   if (u.sicherung)
@@ -138,19 +138,18 @@ export function sicherungUndAnbindung(u: WerkbankUebersicht, h: Hinweis[], mitNo
       ziel: '/werkbank/systemzustand#version',
       knopf: t('lasttest.uebersicht.knopf'),
     });
-  // Beispiel-Ablage (#988): deutlich als Beispiel gekennzeichnet, bis sie wieder entfernt ist.
-  if (u.beispielablage)
+  // Demo-Daten (#1918, vorher Beispiel-Ablage #988): deutlich als Beispiel gekennzeichnet, bis sie wieder entfernt sind.
+  if (u.demodaten)
     h.push({
-      schluessel: 'beispielablage',
+      schluessel: 'demodaten',
       art: 'info',
       text: (
         <>
-          <strong>{t('werkbank.beispielablage.uebersicht', { anzahl: u.beispielablage })}</strong>{' '}
-          {t('werkbank.beispielablage.uebersicht.text')}
+          <strong>{t('werkbank.demodaten.uebersicht', { anzahl: u.demodaten })}</strong> {t('werkbank.demodaten.uebersicht.text')}
         </>
       ),
-      ziel: '/werkbank/beispielablage',
-      knopf: t('werkbank.beispielablage.uebersicht.knopf'),
+      ziel: '/werkbank/demodaten',
+      knopf: t('werkbank.demodaten.uebersicht.knopf'),
     });
 }
 

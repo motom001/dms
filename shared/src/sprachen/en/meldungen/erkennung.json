@@ -90,6 +90,7 @@
   "erkennung.postdiagnose-titel": "Why is this still in New post?",
   "erkennung.postdiagnose-phase": "Check post",
   "erkennung.postdiagnose-einheit": "items",
+  "erkennung.demodaten": "the solution from the demo data",
   "erkennung.zusatzdienst-ohne-speicher": "The setting cannot be saved here.",
   "erkennung.zusatzdienst-keine-adresse": "Please enter the address of the add-on service first, e.g. http://e-rechnung:8080.",
   "erkennung.zusatzdienst-nicht-erreichbar": "The e-invoice add-on service cannot be reached. Is it running, and is Ablago in the same network (dms-erechnung)?",

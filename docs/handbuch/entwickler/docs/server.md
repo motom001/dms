@@ -66,7 +66,7 @@ Seit #1278 (Schritt 4a) liegt jede Datei in einem Ordner; direkt in `server/src/
 | `oberflaeche/` | Ausweichregel der Oberfläche, Designs, Offline-Hilfe |
 | `entdecken/` | Rundgänge und Tipps, auch aus der Werkbank |
 | `webdav/` | WebDAV-Laufwerk |
-| `beispiele/` | Beispiel-Mappentypen und Beispiel-Ablage der Pakete |
+| `beispiele/` | Beispiel-Mappentypen, Beispiel-Mappen der Pakete und Demo-Daten (#1918) |
 | `demo/` | Demo-Mappen und Demo-Dokumente, Zufall mit Startwert |
 | `start/` | die Abschnitte des Starts aus `ablago.ts` (#1278, Schritt 4b), je eine Funktion in der alten Reihenfolge; nur `ablago.ts` bindet sie ein (`start-nur-aus-ablago`) |
 

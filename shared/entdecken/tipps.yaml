@@ -79,6 +79,11 @@
   bereich: verwalten
   ziel: benutzermenue
   fuer: verwalten
+# Demo-Daten (#1918): erst einmal mit erfundenen Unterlagen ausprobieren, mit einem Klick wieder weg.
+- schluessel: demodaten
+  bereich: verwalten
+  ziel: benutzermenue
+  fuer: verwalten
 - schluessel: benutzer_einladen
   bereich: verwalten
   ziel: benutzermenue

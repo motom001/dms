@@ -356,7 +356,7 @@ const UEBERSICHT_BEREICHE: Record<string, { bereich: Bereichskennung | typeof NU
   variablen: { bereich: 'systemzustand', leer: [] },
   bestand: { bereich: 'systemzustand', leer: null },
   lasttestAbbruch: { bereich: 'systemzustand', leer: null },
-  beispielablage: { bereich: 'beispielablage', leer: 0 },
+  demodaten: { bereich: 'demodaten', leer: 0 },
   anbindung: { bereich: 'anbindung', leer: null },
   einrichtung: { bereich: NUR_GESAMT, leer: null },
   automatisierungen: { bereich: 'automatisierungen', leer: null },

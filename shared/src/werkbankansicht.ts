@@ -144,8 +144,8 @@ const EINTRAEGE = [
   { pfad: 'tipps', gruppe: 'ablage', ab: H, hilfe: 'werkbank.tipps', mitte: true, zaehler: 'tipps' },
   // Pakete (#1947): am Ende der Gruppe – gebraucht vor allem beim Einrichten; die Übersicht empfiehlt passende Pakete.
   { pfad: 'pakete', gruppe: 'ablage', ab: E, hilfe: 'werkbank.pakete', mitte: true, zaehler: 'pakete' },
-  // Beispiel-Ablage (#988): gleich nach den Paketen, deren Beispiele sie anlegt – schon für Einsteiger.
-  { pfad: 'beispielablage', gruppe: 'ablage', ab: E, hilfe: 'werkbank.beispielablage' },
+  // Demo-Daten (#1918, vorher Beispiel-Ablage #988): gleich nach den Paketen, die sie mitbringen – schon für Einsteiger.
+  { pfad: 'demodaten', gruppe: 'ablage', ab: E, hilfe: 'werkbank.demodaten' },
   // Datenschutz (#1184, vorher unter „Benutzer und Sicherheit“, #668): Auskünfte (mit Mitte, wachsende Sammlung),
   // Löschkonzept und Löschprotokoll (vorher Abschnitt des Löschkonzepts) als drei klar getrennte Einträge.
   { pfad: 'auskuenfte', gruppe: 'datenschutz', ab: S, hilfe: 'werkbank.auskuenfte', mitte: true, zaehler: 'auskuenfte' },

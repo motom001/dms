@@ -66,7 +66,7 @@ Since #1278 (step 4a) every file lives in a folder; directly in `server/src/` th
 | `oberflaeche/` | fallback rule of the interface, designs, offline help |
 | `entdecken/` | tours and tips, also from the workbench |
 | `webdav/` | WebDAV drive |
-| `beispiele/` | example folder types and example archive of the packages |
+| `beispiele/` | example folder types, example folders of the packages and demo data (#1918) |
 | `demo/` | demo folders and demo documents, seeded randomness |
 | `start/` | the sections of start-up from `ablago.ts` (#1278, step 4b), one function each in the old order; only `ablago.ts` imports them (`start-nur-aus-ablago`) |
 

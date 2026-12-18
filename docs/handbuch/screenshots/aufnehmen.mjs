@@ -716,6 +716,8 @@ async function einrichtenImBrowser(browser, bild) {
   await bild(s, 'einrichtung-nutzung', { fullPage: true });
   await s.getByLabel(w('Name'), { exact: true }).fill('');
   await s.getByRole('radio', { name: w(/^Für zu Hause/) }).check();
+  // Ohne Demo-Daten (#1918): Die Bilder legen ihre Daten danach selbst an (Beispiele, Lasttest-Mappen).
+  await s.getByRole('radio', { name: w(/^Nein, gleich leer/) }).check();
   await s.getByRole('button', { name: w('Weiter') }).click();
   // Was darf Ablago? (#1566, #1997): „Empfohlen“ vorgewählt, die beiden Fragen erst unter „Anpassen“.
   await s.getByRole('heading', { name: w('Was darf Ablago?') }).waitFor();
@@ -2536,10 +2538,11 @@ async function main() {
   await s.locator('#demo-dokumente').check();
   await s.getByText(w('Abschätzung:')).waitFor();
   await bild(s, 'werkbank-demo');
-  // Beispiel-Ablage (#988): nötige Pakete mit Stand, Anlegen und – falls schon da – Entfernen.
-  await geheZu(s, '/werkbank/beispielablage');
-  await s.getByRole('heading', { name: w('Anlegen'), level: 2 }).waitFor();
-  await bild(s, 'werkbank-beispielablage');
+  // Demo-Daten (#1918): Personas aus dem neuesten Release von dms-grundlagen; ohne Internet der Hinweis aufs Hochladen.
+  await geheZu(s, '/werkbank/demodaten');
+  await s.getByRole('heading', { name: w('Auswählen'), level: 2 }).waitFor();
+  await s.getByRole('checkbox').first().or(s.locator('.hinweis.info')).first().waitFor();
+  await bild(s, 'werkbank-demodaten');
 
   // Sicherung (#103–#106): jetzt sichern, Zeitplan. Das Notfallblatt steht seit #993 nur unter Verschlüsselung:
   // dort herunterladen (als Bild fürs Handbuch) und den Abschnitt aufnehmen.

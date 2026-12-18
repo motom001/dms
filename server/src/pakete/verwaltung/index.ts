@@ -4,7 +4,7 @@
  * eine eigene Tür neben `pakete/index.ts`, das der Dienst selbst einbindet (sonst liefe ein Kreis über `dienst.ts`).
  */
 export { ARCHIV_MAX, liesZip } from './zip-lesen';
-export { beispielDateiart, beispielName } from './beispiele';
+export { beispielDateiart, beispielName, beispielWerte, istBeispielVerweis } from './beispiele';
 export { berechnetAenderung, beschriftungenNeu, formatNeu } from './update-neu';
 export { holeDaten } from './abruf';
 export { KLEIN_MAX, liesSammelVerzeichnis, SAMMEL_MAX, type Sammeldatei } from './sammeldatei';

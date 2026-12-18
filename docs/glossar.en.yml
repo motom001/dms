@@ -569,10 +569,16 @@ begriffe:
     beschreibung: How full the data folders are, with thresholds for warnings (under system health).
   Lasttest-Daten:
     begriff: Load test data
-    beschreibung: Many generated folders with random values for load tests and measurements, only at the level "Everything". To see what a filled Library looks like, use the example Library.
-  Beispiel-Ablage:
-    begriff: Example Library
-    beschreibung: A small, consistent Library of an invented family to look around in – the example folders of the installed packages in one click, without automations and notifications. Gone again in one click; your own data and changed examples stay.
+    beschreibung: Many generated folders with random values for load tests and measurements, only at the level "Everything". To try Ablago with consistent documents, use the demo data.
+  Demo-Daten:
+    begriff: Demo data
+    beschreibung: Consistent, invented documents to try out, from the public demo set (dms-grundlagen, CC BY 4.0) – folders and post of a persona or life story, the packages needed come along. In "New post" the right folder is suggested. Gone again in one click; your own data and what you changed stay. Replaces the former example Library.
+  Persona:
+    begriff: Persona
+    beschreibung: An invented person or business in the demo data, e.g. Lena with her family or the Brandt joinery, with all their life stories.
+  Lebenslauf:
+    begriff: Life story
+    beschreibung: A piece of a persona's story in the demo data, e.g. "Mobile contract" – with the letters, invoices and emails that belong to it, and the folders they belong in.
   API:
     begriff: API
     beschreibung: The interface through which programs work with Ablago. Access with a personal API key.

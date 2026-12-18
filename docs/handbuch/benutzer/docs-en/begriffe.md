@@ -452,6 +452,10 @@ See also: [Workbench](#werkbank), [Overview](#ubersicht), [Level](#stufe).
 An email that lists a user's open tasks once a day – only if they have some and aren't absent. Whoever administers Ablago switches it on under Workbench → Settings → Notifications and tasks; everyone chooses the time and weekdays under My account.  
 See also: [Task](#aufgabe), [To do](#zu-erledigen).
 
+<a id="demo-daten"></a>**Demo data** (*Demo-Daten*) · ✓ everyday word · administration  
+Consistent, invented documents to try out, from the public demo set (dms-grundlagen, CC BY 4.0) – folders and post of a persona or life story, the packages needed come along. In "New post" the right folder is suggested. Gone again in one click; your own data and what you changed stay. Replaces the former example Library.  
+See also: [Persona](#persona), [Life story](#lebenslauf), [Sample folder](#beispiel-mappe), [Load test data](#lasttest-daten).
+
 <a id="design"></a>**Design** · ✓ everyday word · administration  
 What the interface looks like – logo, lettering, colours (light, dark, high contrast or following the device) and your own CSS. Whoever administers Ablago creates designs under Workbench → Designs and set the default; every user chooses theirs under My account in "Appearance".  
 See also: [Appearance](#darstellung).
@@ -459,10 +463,6 @@ See also: [Appearance](#darstellung).
 <a id="ziel-nach-auen"></a>**Destination outside** (*Ziel nach außen*) · ~ with explanation · administration  
 Approved beginning of an address (host and path) to which the Then card "Call URL" of an automation may report – under Workbench → Automations → Destinations outside. Only https; "On the home network" explicitly also allows http and devices on your own network. Ablago does not call other addresses and never follows redirects. The emergency sheet lists the hosts.  
 See also: [Call from outside](#aufruf-von-auen), [Emergency sheet](#notfallblatt).
-
-<a id="beispiel-ablage"></a>**Example Library** (*Beispiel-Ablage*) · ✓ everyday word · administration  
-A small, consistent Library of an invented family to look around in – the example folders of the installed packages in one click, without automations and notifications. Gone again in one click; your own data and changed examples stay.  
-See also: [Sample folder](#beispiel-mappe), [Load test data](#lasttest-daten).
 
 <a id="expertenmodus"></a>**Expert mode** (*Expertenmodus*) · ✗ technical term · advanced users  
 An expandable section under Workbench → Packages, directly below the buttons. Expanded, it shows "Further sources" and "Upload package" – for package developers and Ablago without the internet. Collapsed at first; the browser remembers per user whether it is open.  
@@ -498,6 +498,10 @@ See also: [Part](#teil), [Parent folder](#ubergeordnete-mappe), [Table](#tabelle
 <a id="stufe"></a>**Level** (*Stufe*) · ✓ everyday word · administration  
 How much the Workbench bar shows – five levels, each includes the previous one - Beginner (only the essentials), Household, Self-employed, Business and Everything. Only order in the bar, not a permission. Replaces the former expert mode of the Workbench.  
 See also: [Customise the workbench](#werkbank-anpassen), [Household](#haushalt), [Business](#betrieb).
+
+<a id="lebenslauf"></a>**Life story** (*Lebenslauf*) · ~ with explanation · administration  
+A piece of a persona's story in the demo data, e.g. "Mobile contract" – with the letters, invoices and emails that belong to it, and the folders they belong in.  
+See also: [Demo data](#demo-daten), [Persona](#persona).
 
 <a id="postfach"></a>**Mailbox** (*Postfach*) · ~ with explanation · administration  
 A connected email account (IMAP) from which Ablago fetches post.
@@ -544,6 +548,10 @@ See also: [Sign-in protection](#schutzart).
 <a id="berechtigungen"></a>**Permissions** (*Berechtigungen*) · ✓ everyday word · administration  
 Who may do what. On the folder type – create, read, edit, delete, see passwords – with a default plus rules; on the view – see, create, export – inherited by the sub-views. They don't apply to administrators.
 
+<a id="persona"></a>**Persona** · ~ with explanation · administration  
+An invented person or business in the demo data, e.g. Lena with her family or the Brandt joinery, with all their life stories.  
+See also: [Demo data](#demo-daten), [Life story](#lebenslauf).
+
 <a id="platzhalter"></a>**Placeholder** (*Platzhalter*) · ~ with explanation · administration  
 A field or value in curly brackets that Ablago fills in when applying – such as {titel} or {kuendigung} in the title template, a combined field, an automation or an automation template. Below the text they are listed with understandable names to click, grouped by “General” and folder type; a click inserts them at the cursor.  
 See also: [Automation template](#automatisierungsvorlage).
@@ -587,7 +595,7 @@ See also: [Package](#paket), [Calculated field](#berechnetes-feld), [Switched on
 
 <a id="beispiel-mappe"></a>**Sample folder** (*Beispiel-Mappe*) · ✓ everyday word · administration  
 A folder with invented data that a package creates on request when installing (tick "Create sample folders"), so you can see what belongs in a folder – to try out, not to keep. Unchanged examples can be removed again together with their documents. Unlike a preset.  
-See also: [Package](#paket), [Preset](#vorgabe), [Example Library](#beispiel-ablage), [Load test data](#lasttest-daten).
+See also: [Package](#paket), [Preset](#vorgabe), [Demo data](#demo-daten), [Load test data](#lasttest-daten).
 
 <a id="suche-und-volltext"></a>**Search and full text** (*Suche und Volltext*) · ~ with explanation · administration  
 Former workbench area under Post and incoming for text recognition, archive version, typos and the way to the synonyms. Today the page is called "Text from PDF and text recognition" and is under Packages → Included with Ablago; archive version and other file types have their own pages there. Combined the former areas "Text recognition" and "Search".  
@@ -729,7 +737,7 @@ The page where you set when Ablago warns or holds back – thresholds for storag
 See also: [System health](#systemzustand), [Storage space](#speicherplatz).
 
 <a id="lasttest-daten"></a>**Load test data** (*Lasttest-Daten*) · ✓ everyday word · administration  
-Many generated folders with random values for load tests and measurements, only at the level "Everything". To see what a filled Library looks like, use the example Library.
+Many generated folders with random values for load tests and measurements, only at the level "Everything". To try Ablago with consistent documents, use the demo data.
 
 <a id="protokoll"></a>**Log** (*Protokoll*) · ~ with explanation · advanced users  
 The server's running operating log with modules and levels (Workbench → Log). A folder's story, on the other hand, is called history.  
@@ -777,4 +785,4 @@ See also: [Version](#version).
 
 Which German words are still being discussed, which questions have been decided and which words the German texts avoid is listed on the [German page](../../begriffe/). It concerns the German wording.
 
-*As of: 2026-12-16*
+*As of: 2026-12-17*
