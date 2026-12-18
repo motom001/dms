@@ -1,15 +1,17 @@
 /** Eine Dokumentzeile (#85, #1211; #1279 in Teile gegliedert): Kopf, Name mit Infozeile, Knöpfe und was darunter aufgeht. */
-import { useState } from 'react';
+import { useRef, useState, type MouseEvent, type RefObject } from 'react';
 import type { Dokument, OcrStand } from '../../../../shared/src/model';
 import { anlagenVon } from '../../../../shared/src/anlagen';
 import { kannStempeln } from '../../../../shared/src/stempel';
 import { t } from '../../sprache';
+import { schwaerzBildUrl } from '../../api/dokumente';
 import { Hilfe } from '../../Hilfe';
-import { Feld, Knopf, KnopfLink, Menue, Wahlhaken, type MenuePunkt } from '../../bausteine';
+import { Feld, Knopf, KnopfLink, Menue, Wahlhaken, type MenuePunkt, type MenueSteuerung } from '../../bausteine';
 import { AnlageMarke, anlagePunkte, AnlageUmbenennen, AnlageZu } from '../Anlagen';
 import { Uebersetzbar } from '../Uebersetzung';
 import { Vorschaubild } from '../Vorschaubild';
 import { anlagenFertig, entfernen, erneut, waehle } from './aktionen';
+import { grossesVorschaubild, rechtsklickOeffnetMenue } from './gross';
 import { ansichtVon } from './hilfen';
 import type { Kern } from './kern';
 import { PdfSchutzAnzeige } from './PdfSchutzAnzeige';
@@ -27,6 +29,7 @@ import { DokumentUmbenennen, nachRegel } from './Umbenennen';
 function AnlageEintrag({ k, x, haupt }: { k: Kern; x: Dokument; haupt: Dokument }) {
   const { p, a } = k;
   const [umbenennen, setUmbenennen] = useState(false);
+  const steuerung = useRef<MenueSteuerung>(null);
   const mit = p.entfernt.includes(haupt.id);
   const weg = p.entfernt.includes(x.id) || mit;
   const auf = x.id === a.ansicht && !weg;
@@ -46,16 +49,21 @@ function AnlageEintrag({ k, x, haupt }: { k: Kern; x: Dokument; haupt: Dokument 
       ref={auf ? a.offenRef : undefined}
       className={`anlagezeile ${auf ? 'an' : ''} ${weg ? 'weg' : ''} ${klickbar ? 'klickbar' : ''}`}
       data-anlage={x.anlageNr ?? undefined}
-      onClick={(e) => a.zeilenKlick(x, e)}>
+      onClick={(e) => a.zeilenKlick(x, e)}
+      onContextMenu={weg || mit ? undefined : (e) => rechtsklick(e, a.handy, steuerung)}>
       <AnlageZu haupt={haupt} />
       <div className="dokzeile">
         <span className="wahlplatz" aria-hidden="true" />
-        <Vorschaubild d={x} />
+        <Vorschaubild
+          d={x}
+          gross={weg ? null : grossesVorschaubild(sicht, (archiv) => schwaerzBildUrl(x, 1, archiv))}
+          oeffnen={klickbar ? () => a.setGross(x.id) : undefined}
+        />
         <DokName k={k} x={x} s={s} weg={weg} klickbar={klickbar} auf={auf} />
         {mit ? (
           <span className="leise klein">{t('ablage.anlagen.geht-mit')}</span>
         ) : (
-          <Zeilenaktionen k={k} x={x} weg={weg} klickbar={klickbar} lage={lage} zusatz={zusatz} />
+          <Zeilenaktionen k={k} x={x} weg={weg} klickbar={klickbar} lage={lage} zusatz={zusatz} steuerung={steuerung} />
         )}
       </div>
       {umbenennen && !weg && (
@@ -103,7 +111,8 @@ function DokName({ k, x, s, weg, klickbar, auf }: { k: Kern; x: Dokument; s?: Oc
   return (
     <div className="dokname">
       {klickbar ? (
-        <Knopf groesse="klein" className="dokname-knopf" aria-expanded={auf} onClick={() => k.a.umschalten(x)}>
+        // Der Name ist ein Knopf, sieht aber aus wie Text (#2207, Leitsatz 8): kein Rahmen, der an ein Eingabefeld erinnert.
+        <Knopf art="eigen" className="dokname-knopf" aria-expanded={auf} onClick={() => k.a.umschalten(x)}>
           {x.name}
         </Knopf>
       ) : (
@@ -158,6 +167,7 @@ function Zeilenaktionen({
   klickbar,
   lage,
   zusatz,
+  steuerung,
 }: {
   k: Kern;
   x: Dokument;
@@ -166,6 +176,8 @@ function Zeilenaktionen({
   lage: Zeilenlage;
   /** Weitere Punkte im Menü, z. B. was nur eine Anlage kann (#1487). */
   zusatz: MenuePunkt[];
+  /** Öffnet das Menü „⋯“ beim Rechtsklick auf die Zeile (#2207). */
+  steuerung: RefObject<MenueSteuerung | null>;
 }) {
   const { p, a } = k;
   const { handy } = a;
@@ -198,6 +210,7 @@ function Zeilenaktionen({
             beschriftung={t('ablage.dokumente.mehr', { name: x.name })}
             nurSymbol
             groesse={handy ? 'normal' : 'klein'}
+            steuerung={steuerung}
             punkte={[
               ...menuePunkte,
               ...(!p.nurLesen
@@ -233,6 +246,7 @@ function DokZeile({ k, x }: { k: Kern; x: Dokument }) {
   const lage: Zeilenlage = { anlagen, ziele, sicht, klickbar: !!sicht, auf };
   // Umbenennen (#1594); Anlagen haben ihr eigenes (#998).
   const [umbenennen, setUmbenennen] = useState(false);
+  const steuerung = useRef<MenueSteuerung>(null);
   const zusatz: MenuePunkt[] = k.bearbeitbar
     ? [
         {
@@ -261,7 +275,8 @@ function DokZeile({ k, x }: { k: Kern; x: Dokument }) {
     <li
       ref={auf ? a.offenRef : undefined}
       className={`${auf ? 'an' : ''} ${weg ? 'weg' : ''} ${klickbar ? 'klickbar' : ''} ${w.gewaehlt.has(x.id) && !weg ? 'gewaehlt' : ''}`}
-      onClick={(e) => a.zeilenKlick(x, e)}>
+      onClick={(e) => a.zeilenKlick(x, e)}
+      onContextMenu={weg ? undefined : (e) => rechtsklick(e, a.handy, steuerung)}>
       <div className="dokzeile">
         <Wahlhaken
           an={w.gewaehlt.has(x.id) && !weg}
@@ -269,14 +284,25 @@ function DokZeile({ k, x }: { k: Kern; x: Dokument }) {
           beschriftung={t('ablage.dokumente.auswaehlen-2', { name: x.name })}
           setze={(an, bereich) => waehle(k, x, an, bereich)}
         />
-        <Vorschaubild d={x} />
+        <Vorschaubild
+          d={x}
+          gross={weg ? null : grossesVorschaubild(sicht, (archiv) => schwaerzBildUrl(x, 1, archiv))}
+          oeffnen={klickbar ? () => a.setGross(x.id) : undefined}
+        />
         <DokName k={k} x={x} s={s} weg={weg} klickbar={klickbar} auf={auf} />
-        <Zeilenaktionen k={k} x={x} weg={weg} klickbar={klickbar} lage={lage} zusatz={zusatz} />
+        <Zeilenaktionen k={k} x={x} weg={weg} klickbar={klickbar} lage={lage} zusatz={zusatz} steuerung={steuerung} />
       </div>
       {umbenennen && !weg && <DokumentUmbenennen d={x} schliessen={() => setUmbenennen(false)} fertig={(m) => anlagenFertig(k, m)} />}
       <ZeileDialoge k={k} x={x} s={s} weg={weg} lage={lage} />
     </li>
   );
+}
+
+/** Rechtsklick auf die Zeile (#2207): das Menü „⋯“ am Zeiger; mit Umschalt bleibt es beim Menü des Browsers. */
+function rechtsklick(e: MouseEvent, handy: boolean, steuerung: RefObject<MenueSteuerung | null>) {
+  if (!steuerung.current || !rechtsklickOeffnetMenue(e, handy)) return;
+  e.preventDefault();
+  steuerung.current.oeffnen({ x: e.clientX, y: e.clientY });
 }
 
 /** Eine Zeile der Liste: Anlage unter ihrem Hauptdokument oder Hauptdokument. */

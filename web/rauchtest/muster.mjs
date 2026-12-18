@@ -20,7 +20,8 @@
  *   muster-platzhalter, muster-platzhalter-dunkel – der Bereich „Platzhalter“ (#1177);
  *   muster-etikett, muster-zahl, muster-kachel, muster-aufklapper, muster-schrittleiste, muster-datum, muster-einheit,
  *     muster-tabelle, muster-suche, muster-umschalter, muster-rueckfrage (je auch -dunkel) – je ein Bereich, damit jede
- *     Bausteinseite im Entwicklerhandbuch ihre Zustände hell und dunkel zeigt (#1825).
+ *     Bausteinseite im Entwicklerhandbuch ihre Zustände hell und dunkel zeigt (#1825);
+ *   muster-fenster, muster-fenster-dunkel – das Fenster (#2213) offen über der Seite.
  *
  * Im Handy-Kontext (390 px, Touch: `pointer: coarse`) misst `tippflaechenPruefen` jedes Bedienelement der Seite
  * (#1027, Musterkatalog D6): Jedes muss eine eigene Tippfläche von mindestens 44 × 44 px haben.
@@ -226,12 +227,14 @@ export async function tippflaechenPruefen(seite, bereich) {
       // Unsichtbar (visibility: hidden) heißt: kein Tippziel – der Finger trifft, was darunter liegt (#1227: die Auswahl
       // der Trefferliste steht unsichtbar und gesperrt da, bis die Quelle angehakt ist, damit keine Zeile springt).
       const unsichtbar = (el) => getComputedStyle(el).visibility !== 'visible';
+      // Ist ein Fenster offen (#2208), ist alles dahinter inert: nur das Fenster zählt.
+      const fenster = document.querySelector('dialog:modal');
       const sichtbar = [...document.querySelectorAll(AUSWAHL)].filter(
         (el) =>
           el.getClientRects().length > 0 &&
           !verborgen(el) &&
           !unsichtbar(el) &&
-          drin(el) &&
+          (fenster ? fenster.contains(el) : drin(el)) &&
           !Object.keys(ausnahmen).some((a) => el.matches(a)),
       );
       // Lange Listen (z. B. das Protokoll, das mit jedem Rauchtest wächst) bestehen aus vielen gleichen Zeilen: Von
@@ -488,6 +491,12 @@ export async function musterAufnehmen(browser, { basis, ziel, gebiet = 'de-DE', 
           'rueckfrage',
         ])
           await foto(s.locator(`#${b}`), `muster-${b}${suffix}`);
+        // Fenster (#2213): offen über der Seite, dann wieder zu.
+        await s.locator('[data-zustand="fenster-schritte"] button').first().click();
+        await s.locator('dialog.ba-dialog[open]').waitFor();
+        await foto(s, `muster-fenster${suffix}`);
+        await s.keyboard.press('Escape');
+        await s.locator('dialog.ba-dialog').waitFor({ state: 'detached' });
         // Benutzerhandbuch „So sehen Knöpfe aus“ (#1524): einzelne Karten der Musterseite, damit die Bilder von selbst
         // stimmen, wenn sich ein Baustein ändert.
         // Ohne die Überschrift der Musterseite (Fachwörter für Entwickler) und nur so hoch wie der Inhalt.

@@ -187,6 +187,8 @@ function useAnsicht(roh: Dokument[], entfernt: string[]) {
   // Archivfassung (#631): Dokumente, bei denen jemand „Original anzeigen“ gewählt hat.
   const [original, setOriginal] = useState<Set<string>>(new Set());
   const offenRef = useRef<HTMLLIElement>(null);
+  // Großes Fenster (#2207): das Dokument, das gerade groß zu sehen ist (Klick aufs Vorschaubild).
+  const [gross, setGross] = useState<string | undefined>();
   // Die geöffnete Anzeige steht direkt unter ihrer Zeile und wird sichtbar gescrollt (#85).
   useEffect(() => {
     if (ansicht) offenRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
@@ -218,7 +220,7 @@ function useAnsicht(roh: Dokument[], entfernt: string[]) {
     else n.add(x.id);
     setOriginal(n);
   };
-  return { ansicht, setAnsicht, original, offenRef, handy, umschalten, zeilenKlick, wechsle };
+  return { ansicht, setAnsicht, original, offenRef, handy, umschalten, zeilenKlick, wechsle, gross, setGross };
 }
 
 /** Hochladen: Auswahl, Ziehen in die Zone und Ablegen irgendwo im Fenster (#193). */

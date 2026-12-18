@@ -22,6 +22,8 @@ import { join, relative, sep, basename } from 'node:path';
 export const AUSNAHMEN = {
   // Wird von außen gesetzt: Design „Hoher Kontrast“ und Ansichten über <html>.
   'hoher-kontrast': 'Design über data-Attribute und Klasse an <html> (design.ts setzt sie über classList).',
+  // Kommt aus @basis-app/ui (Dialog): Mein Konto (#2198) rollt seine drei Spalten selbst, nicht den Inhalt des Fensters.
+  'ba-dialog__body': 'Inhalt des Fensters aus @basis-app/ui (Dialog); Mein Konto setzt dort Abstand und Rollen zurück (#2198).',
 };
 
 /** Erlaubte z-index-Werte außer den Stufen aus tokens.css (`var(--ebene-…)`). */

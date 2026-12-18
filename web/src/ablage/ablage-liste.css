@@ -80,6 +80,9 @@
    Dokument“ darunter; Infozeile und Zustand in der Zeile. */
 /* Nur Bilder, die der Browser direkt zeigt – nicht die Seiten des Seitenbetrachters (#1486). */
 .dokansicht > img { max-height: min(72vh, 760px); object-fit: contain; }
+/* Im großen Fenster (#2207) füllt die Anzeige den Inhalt; der Rahmen der Zeile entfällt. */
+dialog .dokansicht { border: 0; border-radius: 0; background: none; }
+dialog .dokansicht iframe { height: 75vh; }
 .dokansicht-tab { margin-left: auto; display: inline-flex; align-items: center; gap: 4px; }
 .dokansicht-leer { padding: 18px 14px; display: flex; flex-direction: column; gap: 10px; align-items: flex-start; background: var(--flaeche); }
 .dokansicht-leer p { margin: 0; }
@@ -95,7 +98,9 @@
 .dokzustand > span { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
 .dokleiste-alle { display: inline-flex; align-items: center; gap: 6px; }
 .dokzeile > .zeilenaktionen { align-items: center; }
-.dokname-knopf { text-align: left; overflow-wrap: anywhere; white-space: normal; }
+.dokname-knopf { text-align: left; overflow-wrap: anywhere; white-space: normal; background: none; border: 0; padding: 0; font: inherit; font-weight: 600; color: var(--tinte); cursor: pointer; align-self: flex-start; }
+.dokname-knopf:hover { color: var(--akzent); text-decoration: underline; }
+.dokname-knopf:focus-visible { outline: 2px solid var(--akzent); outline-offset: 2px; border-radius: 2px; }
 .dokansicht > img { display: block; max-width: 100%; margin: 0 auto; }
 
 .dokumentliste li.neu { background: var(--gruen-zart); }
@@ -179,7 +184,7 @@ th[aria-sort] .spaltenknopf .pfeil { opacity: 1; }
    ragten über das Ende der Anzeige hinaus. */
 .dokumentliste li .dokansicht { cursor: default; margin: 0 -4px; width: calc(100% + 8px); box-sizing: border-box; }
 @media (max-width: 600px) {
-  .dokansicht { display: none; }
+  .dokumentliste .dokansicht { display: none; }
   .dokzeile .vorschaubild { width: 60px; height: 78px; }
   .dokzeile > .zeilenaktionen.dk-handy { flex: 1 1 100%; display: flex; gap: 8px; flex-wrap: nowrap; white-space: normal; }
   .dokzeile .dokname > :is([data-knopf="link"], [data-knopf="eigen"]) { min-height: 44px; text-align: left; font-size: 16px; }

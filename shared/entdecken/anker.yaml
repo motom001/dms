@@ -188,6 +188,16 @@
   beschreibung: Schalter „Offene Aufgaben und neue Post im Tab zeigen“ unter Mein Konto → Darstellung → Neues hervorheben (#1625)
   handy: true
   clients: false
+- anker: werkbank.anmeldeart
+  seite: /werkbank/anmeldeschutz
+  beschreibung: Abschnitt „Wie ihr euch anmeldet“ unter Werkbank → Einstellungen → Anmeldeschutz (#2200)
+  handy: true
+  clients: false
+- anker: konto.browser-meldung
+  seite: /profil/benachrichtigungen/browser
+  beschreibung: Schalter „Auch als Benachrichtigung des Browsers, auf diesem Gerät“ unter Mein Konto → Benachrichtigungen → Im Browser (#2196)
+  handy: true
+  clients: false
 - anker: konto.zusammenfassung
   seite: /profil/benachrichtigungen/zusammenfassung
   beschreibung: Tägliche Zusammenfassung unter Mein Konto → Benachrichtigungen → Tägliche Zusammenfassung
@@ -195,7 +205,7 @@
   clients: false
 - anker: konto.zurueck
   seite: /profil
-  beschreibung: „Zurück zur Ablage“ oben links in Mein Konto (#1302)
+  beschreibung: ✕ oben rechts im Fenster Mein Konto, schließt es zurück zur Ablage (#1302, #2198)
   handy: true
   clients: false
 - anker: konto.bereich:<seite>

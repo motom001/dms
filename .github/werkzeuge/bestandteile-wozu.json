@@ -180,6 +180,12 @@
       "wozu": "QR-Codes, z. B. für die Zwei-Faktor-Anmeldung und das Notfallblatt.",
       "en": "QR codes, e.g. for two-factor sign-in and the emergency sheet."
     },
+    "@basis-app/ui": {
+      "einsatz": "Betrieb",
+      "teil": "Oberfläche",
+      "wozu": "Gemeinsame Bausteine der App-Familie aus basis-app, zuerst das große Fenster für Abläufe mit Schritten.",
+      "en": "Shared building blocks of the app family from basis-app, first the large window for flows with steps."
+    },
     "@typescript/native": {
       "einsatz": "Entwicklung",
       "teil": "Werkzeug",

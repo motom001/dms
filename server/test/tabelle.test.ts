@@ -592,6 +592,9 @@ describe('Tabelle – PostgreSQL (#1030)', { skip: !process.env.TEST_DATABASE_UR
       const lena = await d.rechtepruefung.zugriff({ id: '00000000-0000-4000-8000-0000000000bb', rolle: 'mitglied' });
       assert.ok(lena.lesen, 'Lena hat einen Lesefilter');
       await d.sichten.tabelle(r.id, 'positionen', {}, lena); // Typen, Rechte und Lesespeicher vorab laden
+      // Den Ausgangskorb erst leeren: Seine Verteilung läuft nach den Änderungen oben im Hintergrund weiter und zählte
+      // auf einem langsamen Rechner sonst in die gemessene Seite hinein.
+      await d.ereignisse.verteile();
       abfragen = 0;
       const s1 = await d.sichten.tabelle(r.id, 'positionen', { sortierung: 'nr' }, lena);
       const proSeite = abfragen;

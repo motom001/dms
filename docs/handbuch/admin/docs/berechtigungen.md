@@ -117,7 +117,7 @@ Wer eine **Ansicht** im Baum sieht, dort „+ Neu“ bekommt und aus ihr exporti
 - Ohne **Bearbeiten** zeigt die Mappe ihre Felder nur an; ohne **Löschen** ist „Mappe löschen“ gesperrt (gestrichelt mit Schloss), das **ⓘ** daneben erklärt den Grund; ohne **Anlegen** fehlt „+ Neu“.
 - Ohne **Exportieren** (E an einer Ansicht) lassen sich die Dokumente einer Mappe nur ansehen: Statt „Herunterladen“ steht ein gesperrter Knopf (gestrichelt mit Schloss), das **ⓘ** daneben sagt, warum; Teilen, Kopien mit Stempel, „Per E-Mail versenden“ und „Als PDF exportieren“ fehlen. Über die API antwortet Ablago mit 403.
 - Bei der Auswahl von Benutzern (Verantwortlich, Erwähnungen, Vertreter, Aufgaben-Empfänger) erscheinen nur Benutzer, deren Benutzer-Mappe man sehen darf.
-- Unter Mein Konto zeigt **Meine Rechte** je Mappentyp, was man darf: ja, nein oder „je nach Mappe“ – die Regeln selbst bleiben verborgen.
+- Unter Mein Konto zeigt **Meine Berechtigungen** je Mappentyp, was man darf: ja, nein oder „je nach Mappe“ – die Regeln selbst bleiben verborgen.
 
 ## Beispiele
 

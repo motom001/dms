@@ -1,12 +1,13 @@
 import { randomBytes, randomInt } from 'node:crypto';
 import {
-  geraeteArt,
+  koppelArt,
   KOPPEL_LAENGE,
   KOPPEL_ZEICHEN,
   koppelcodeAus,
   zeigeKoppelcode,
   type GeraeteArt,
   type Herkunft,
+  type KoppelArt,
 } from '../../../shared/src/geraete';
 import type { Benutzer } from '../../../shared/src/model';
 import { istPrivat } from '../datenschutz/abruf';
@@ -74,7 +75,7 @@ export class Koppeln {
 
   /** Das Gerät fragt einen Code an (ohne Anmeldung). `bereich`: IP-Bereich wie beim Überlastschutz (/24, /64). */
   async anfrage(e: unknown, ip: string | undefined, bereich = ip ?? '–') {
-    const art = geraeteArt((e as { art?: unknown } | null)?.art);
+    const art = koppelArt((e as { art?: unknown } | null)?.art);
     if (!art) throw new Fachfehler(422, t('api.geraete.unbekannt'));
     const n = await this.zustand.zaehle(BEREICH, bereich, GUELTIG_MS);
     if (n.anzahl > ANFRAGEN_JE_BEREICH || (await this.zustand.anzahl(CODE)) >= OFFEN_MAX)
@@ -90,13 +91,13 @@ export class Koppeln {
   }
 
   /** Was hinter einem Code steht – für die Frage „Thunderbird möchte Post einliefern. Erlauben?“. */
-  async pruefe(ich: Pick<Benutzer, 'id'>, eingabe: unknown): Promise<{ code: string; art: GeraeteArt; herkunft: Herkunft }> {
+  async pruefe(ich: Pick<Benutzer, 'id'>, eingabe: unknown): Promise<{ code: string; art: KoppelArt; herkunft: Herkunft }> {
     const versuche = await this.zustand.lies(FEHLER, ich.id);
     if (versuche && versuche.anzahl >= FEHLVERSUCHE_MAX) throw new Fachfehler(429, t('api.geraete.zu-viele-versuche'));
     const code = koppelcodeAus(eingabe);
     const e = code ? await this.zustand.lies(CODE, code) : null;
     const w = e?.wert as CodeWert | undefined;
-    const art = w && geraeteArt(w.art);
+    const art = w && koppelArt(w.art);
     if (!code || !w || !art) {
       await this.zustand.zaehle(FEHLER, ich.id, GUELTIG_MS);
       throw new Fachfehler(404, t('api.geraete.code-unbekannt'));
@@ -130,7 +131,7 @@ export class Koppeln {
     const genommen = (await this.zustand.nimm(ABHOLEN, h))?.wert as AbholWert | undefined;
     if (!genommen || genommen.stand === 'wartet') throw new Fachfehler(410, t('api.geraete.abgelaufen'));
     if (genommen.stand === 'abgelehnt') return { stand: 'abgelehnt' };
-    const art = geraeteArt(genommen.art);
+    const art = koppelArt(genommen.art);
     if (!art) throw new Fachfehler(410, t('api.geraete.abgelaufen'));
     const s = await this.schluessel().fuerGeraet({ id: genommen.benutzerId }, art, herkunftVon(ip));
     return { stand: 'erlaubt', schluessel: s.schluessel, name: s.name, recht: s.recht };

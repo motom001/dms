@@ -50,7 +50,7 @@ const REGELN: Regel[] = [
   // Einrichtungsassistent und Liste „Im Verwaltungsmodus angesehen“ (#820): nur Gesamte Verwaltung.
   R('*', '/api/werkbank/einrichtung*', NUR_GESAMT),
   R('*', '/api/werkbank/verwaltungsmodus*', NUR_GESAMT),
-  // Schutzart der Anmeldung (#1963, #1964): gilt für die ganze Installation – Mein Konto → Konto → Anmeldung.
+  // Schutzart der Anmeldung (#1963, #1964): gilt für die ganze Installation – Werkbank → Anmeldeschutz (#2200; Mein Konto zeigt sie nur an).
   R('PUT', '/api/konto/schutzart', NUR_GESAMT),
   R('POST', '/api/konto/passwort-abschalten', NUR_GESAMT),
   R('POST', '/api/konto/passwort-einschalten', NUR_GESAMT),

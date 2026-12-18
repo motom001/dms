@@ -12,6 +12,7 @@
     "test:datei": "node --import tsx --import ./test/lader.mjs --test --test-reporter=spec"
   },
   "dependencies": {
+    "@basis-app/ui": "0.7.1-next.202612182025",
     "libphonenumber-js": "^1.13.18",
     "qrcode": "^1.5.4",
     "react": "^19.1.0",

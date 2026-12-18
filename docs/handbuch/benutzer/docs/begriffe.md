@@ -133,8 +133,8 @@ Siehe auch: [Mappe](#mappe), [Feld](#feld), [Systemmappentyp](#systemmappentyp).
 Die persönlichen Einstellungen des angemeldeten Benutzers – ein Klick oben rechts auf den eigenen Namen, dann „Mein Konto“. Wege beschreiben wir so, wie man klickt, z. B. „Mein Konto → Sicherheit → Passkeys“.
 
 <a id="meine-gerate"></a>**Meine Geräte** · ✓ Alltagswort · alle  
-Bereich in Mein Konto mit den Programmen und Geräten, die eine Person mit ihrem Ablago verbunden hat, etwa Thunderbird. Je Gerät stehen zuletzt benutzt und Heimnetz oder von außen; „Trennen“ wirkt sofort. Was ein Gerät darf, legt Ablago fest. Wo man im Browser angemeldet ist, steht unter Sicherheit → Angemeldete Geräte.  
-Siehe auch: [API](#api), [Post einliefern](#post-einliefern).
+Bereich in Mein Konto mit allen Programmen und Geräten, die mit dem eigenen Ablago verbunden sind – etwa Thunderbird, Homey, Home Assistant oder CustosHome, auch solche mit einem selbst angelegten API-Schlüssel. Je Eintrag stehen zuletzt benutzt und Heimnetz oder von außen; „Trennen“ wirkt sofort. Was ein Gerät aus dem Assistenten darf, legt Ablago fest. Wo man im Browser angemeldet ist, steht unter Sicherheit → Wo du angemeldet bist.  
+Siehe auch: [API](#api), [Post einliefern](#post-einliefern), [Wo du angemeldet bist](#wo-du-angemeldet-bist).
 
 <a id="niederlassung"></a>**Niederlassung** · ✓ Alltagswort · alle  
 Filiale, Zweigstelle, Praxis oder Außenstelle einer Organisation – mit eigener Anschrift und eigenem Telefon. Mappentyp aus dem Paket Basis; gehört zu genau einer Organisation.  
@@ -217,6 +217,10 @@ Siehe auch: [Verweis](#verweis).
 <a id="werkbank"></a>**Werkbank** · ~ mit Erklärung · Verwaltung  
 Der Arbeitsbereich zum Verwalten, erreichbar im Verwaltungsmodus. Hier werden Mappentypen, Ansichten, Benutzer und Einstellungen gepflegt und Ablago betrieben.  
 Siehe auch: [Ablage](#ablage), [Verwaltungsmodus](#verwaltungsmodus), [Werkbank anpassen](#werkbank-anpassen).
+
+<a id="wo-du-angemeldet-bist"></a>**Wo du angemeldet bist** · ✓ Alltagswort · alle  
+Punkt unter Mein Konto → Sicherheit mit jeder laufenden Anmeldung der Person – Browser, Gerät und letzte Aktivität; „dieses Gerät“ ist markiert. Einzelne oder alle anderen Anmeldungen lassen sich beenden. Programme mit einem Schlüssel stehen nicht hier, sondern unter Meine Geräte.  
+Siehe auch: [Meine Geräte](#meine-gerate).
 
 <a id="zeitraum"></a>**Zeitraum** · ✓ Alltagswort · alle  
 Feldart für eine Dauer aus ganzer Zahl und Einheit – Tage, Wochen, Monate oder Jahre, z. B. die Kündigungsfrist „3 Monate“ oder die Laufzeit „1 Jahr“. Sortiert und verglichen wird nach der Länge. Nicht zu verwechseln mit „im Zeitraum“ bei Datumsbedingungen (Jahr, Monat).  
@@ -459,6 +463,10 @@ Siehe auch: [Persona](#persona), [Lebenslauf](#lebenslauf), [Beispiel-Mappe](#be
 Wie die Oberfläche aussieht – Logo, Schriftzug, Farben (hell, dunkel, hoher Kontrast oder nach Gerät) und eigenes CSS. Wer verwaltet, legt Designs unter Werkbank → Designs an und bestimmen den Standard; jeder Benutzer wählt seines unter Mein Konto unter „Darstellung“.  
 Siehe auch: [Darstellung](#darstellung).
 
+<a id="dienste-im-netz"></a>**Dienste im Netz** · ~ mit Erklärung · Verwaltung  
+Was ein Paket außerhalb von Ablago anfragt – im Internet oder bei euch zu Hause, etwa ein KI-Assistent, ein Sprachmodell auf dem NAS, ein Versanddienst für Mails oder der Abruf beim Kraftfahrt-Bundesamt. Einzahl „Dienst im Netz“. Ein bestimmter Dienst heißt nach seinem Paket („KBA-Abruf“, „KI-Assistent“). Pakete, die Dienste im Netz nutzen, bekommen Inhalte aus allen Mappentypen außer denen, die in der Feinabstimmung unter „Was Ablago darf“ ausgenommen sind; dort steht „Keine Ausnahmen“ oder z. B. „3 Mappentypen ausgenommen“.  
+Siehe auch: [Darf an Dienste im Netz gehen](#darf-an-dienste-im-netz-gehen), [Was Ablago darf](#was-ablago-darf), [Paket](#paket).
+
 <a id="dienstkonto"></a>**Dienstkonto** · ~ mit Erklärung · Verwaltung  
 Das Konto, mit dem ein Paket mit Code in Ablago arbeitet, z. B. „Paket Texterkennung“. Es meldet sich nie an, steht nicht unter Benutzer, löscht nie und hat nur die Rechte aus dem Paket. In der Historie steht es dort, wo das Paket etwas geändert hat.  
 Siehe auch: [Paket-Läufer](#paket-laufer), [Benutzer](#benutzer).
@@ -559,7 +567,7 @@ Eine Gruppe von Benutzern, z. B. „Eltern“. Grundlage für Berechtigungsregel
 Siehe auch: [Systemrolle](#systemrolle).
 
 <a id="schutzart"></a>**Schutzart** · ~ mit Erklärung · alle  
-Wie ein Konto beim Anmelden geschützt ist – mit E-Mail-Adresse und Passwort, nur mit Passwort oder bewusst ohne Passwort (nur solange es genau ein Konto gibt). Auf dem Bildschirm als Frage „Wie meldest du dich an?“ in der Einrichtung und unter Mein Konto → Konto → Anmeldung.  
+Wie ein Konto beim Anmelden geschützt ist – mit E-Mail-Adresse und Passwort, nur mit Passwort oder bewusst ohne Passwort (nur solange es genau ein Konto gibt). Auf dem Bildschirm als Frage „Wie meldest du dich an?“ in der Einrichtung und in der Werkbank unter Anmeldeschutz.  
 Siehe auch: [Kennworthinweis](#kennworthinweis), [Passkey](#passkey).
 
 <a id="selbsttest"></a>**Selbsttest** · ✗ Fachwort · Fortgeschrittene  
@@ -902,7 +910,7 @@ Wer Oberfläche, Handbuch, Hilfetexte oder Release-Notizen schreibt, verwendet d
 | Beleg | – | `dms:belege-zip, uebersicht.csv` |
 | Benutzer | User, Account | `Benutzer` |
 | Berechnetes Feld | Formelfeld, berechnete Spalte, automatisches Feld | `Feld.berechnetVon, berechnet (Paket)` |
-| Berechtigungen | Permissions | `Rechte` |
+| Berechtigungen | Permissions, Rechte (wird mit rechts verwechselt; auch nicht „Meine Rechte“) | `Rechte` |
 | Beruflich genutzt | – | `merkmale.beruflich` |
 | Betrieb | Organisation (für die Vorlage) | `organisation (Vorlage)` |
 | Brief aus Vorlage | Serienbrief, Seriendruck, Textbaustein | `textsatz, Text setzen` |
@@ -910,6 +918,7 @@ Wer Oberfläche, Handbuch, Hilfetexte oder Release-Notizen schreibt, verwendet d
 | Darstellung | Theme, Ansicht (für das Aussehen) | – |
 | Demo-Daten | Beispiel-Ablage, Testdaten | `demodaten` |
 | Design | Theme | – |
+| Dienste im Netz | KI-Dienst (auch nicht, wenn er eine KI ist), externer Dienst (außer im Systemzustand „Externe Dienste“), Bereiche (für Mappentypen, die hinaus dürfen) | `ki (externer Dienst), ki_typen` |
 | Dienstkonto | Systembenutzer, Bot, technischer Benutzer | `benutzer.art = 'dienst'` |
 | Dokument | – | `Dokument` |
 | E-Rechnung | – | `erechnung` |
@@ -1009,6 +1018,7 @@ Wer Oberfläche, Handbuch, Hilfetexte oder Release-Notizen schreibt, verwendet d
 | Wenn-Karte eines Pakets | Trigger, Paket-Ereignis, Custom Event | `WennPaket, art: paket, code.wenn_karten, /api/v1/pakete/wenn/{karte}` |
 | Werkbank anpassen | – | `WerkbankAnsicht, VORLAGEN` |
 | Werkbank-Karte | Betriebskarte, Systemkarte | `BETRIEB_WENN, DannKarte art: sicherung, SYSTEMKONTO_WERKBANK` |
+| Wo du angemeldet bist | Angemeldete Geräte, Sitzungen (in der Oberfläche) | `sitzungen` |
 | Woran man ihn erkennt | – | `Mappentyp.erkennbarAn` |
 | Zeitraum | Dauer (als Feldart), Periode, Intervall | `zeitraum, Zeitraum, shared/src/feldarten.ts` |
 | Ziel nach außen | Webhook-Ziel, Allowlist, Whitelist | `AussenZiel, automatisierung_ziele, zielFuer` |
@@ -1022,4 +1032,4 @@ Wer Oberfläche, Handbuch, Hilfetexte oder Release-Notizen schreibt, verwendet d
 | Zwei-Faktor-Anmeldung | 2FA, MFA (in der Oberfläche) | – |
 | Übergeordnete Mappe | Elternmappe, Hauptmappe | `uebergeordneteId, shared/src/teile.ts` |
 
-*Stand: 2026-12-17*
+*Stand: 2026-12-18*

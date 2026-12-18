@@ -12,8 +12,8 @@ import { geheZu, Link, useOrt } from './ort';
 import { Messpanel } from './Messpanel';
 import { logoUrl, Marke, schriftzugVon } from './Marke';
 import { ApiDoku } from './profil/ApiDoku';
-import { Profil } from './profil/Profil';
-import { merkeAblage } from './profil/rueckweg';
+import { KontoFenster } from './profil/KontoFenster';
+import { ablageUnterKonto, letzteAblage, merkeAblage } from './profil/rueckweg';
 import { Werkbank } from './werkbank/Werkbank';
 import { GeradeImModus } from './werkbank/GeradeImModus';
 import { Verwaltungsbalken } from './verwaltungsbalken';
@@ -83,6 +83,7 @@ export function App() {
   const marke = schriftzugVon(d.meinDesign) || 'Ablago';
   const symbol = logoUrl(d.meinDesign);
   const entdeckenSeite = teile[0] === 'entdecken';
+  const kontoFenster = teile[0] === 'profil';
   // Neues im Tab (#922): Zahl im Titel, Punkt im Symbol – nur Zahlen, nicht in Vertretung; im Hintergrund einmal je Minute.
   // Abschaltbar je Konto (#1625): dann weder Zahl noch Punkt noch Nachfragen im Hintergrund.
   const tabAn = !vertretung && tabNeuesAn(d.einstellungen);
@@ -147,11 +148,14 @@ export function App() {
   else if (entdeckenSeite) inhalt = <Entdecken />;
   // Teilen → Ablago (#2002): nach dem Teilen aus einer anderen App, nach der Anmeldung.
   else if (teile[0] === 'teilen') inhalt = <Teilen />;
-  else if (bereich === 'profil') inhalt = <Profil teile={teile} />;
-  else inhalt = <Ablage teile={teile} suche={suche} />;
+  // Mein Konto (#2198): großes Fenster über der Ablage – darunter die zuletzt besuchte Seite der Ablage.
+  else if (kontoFenster) {
+    const unten = new URL(ablageUnterKonto(letzteAblage(), d.einstellungen.startseite !== false), location.origin);
+    inhalt = <Ablage teile={unten.pathname.split('/').filter(Boolean)} suche={unten.searchParams} />;
+  } else inhalt = <Ablage teile={teile} suche={suche} />;
 
   return (
-    <div className={`rahmen ${entdeckenSeite ? 'entdecken-seite' : bereich}`}>
+    <div className={`rahmen ${entdeckenSeite ? 'entdecken-seite' : kontoFenster ? 'ablage' : bereich}`}>
       {vertretung && (
         <div className="vertretungsbanner" role="alert">
           <p>
@@ -263,6 +267,7 @@ export function App() {
         )}
         {inhalt}
       </main>
+      {d.geladen && kontoFenster && <KontoFenster teile={teile} />}
       <PostAblage werkbank={bereich === 'werkbank'} />
       <PostKamera />
       <RundgangAnzeige />

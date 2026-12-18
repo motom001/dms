@@ -26,8 +26,9 @@ test('Musterseite der Bausteine: Bilder, axe ohne Verstoß (#967)', { timeout: 4
     k.on('weberror', (e) => fehler.push(`Fehler in der Seite: ${e.error().message}`));
   };
   const { bilder, verstoesse } = await musterAufnehmen(browser, { basis: BASIS, ziel: MUSTERORDNER, beobachte });
-  // 52 der Musterseite und 18 fürs Benutzerhandbuch „So sehen Knöpfe aus“ (#1524, je hell und dunkel).
-  assert.equal(bilder.length, 70, `Bilder der Musterseite: ${bilder.join(', ')}`);
+  // 54 der Musterseite (seit #2213 mit dem Fenster, hell und dunkel) und 18 fürs Benutzerhandbuch „So sehen Knöpfe aus“
+  // (#1524, je hell und dunkel).
+  assert.equal(bilder.length, 72, `Bilder der Musterseite: ${bilder.join(', ')}`);
   assert.deepEqual(verstoesse, [], `axe meldet Verstöße auf der Musterseite:\n${verstoesse.join('\n')}`);
   assert.deepEqual(fehler, [], 'Fehler im Browser auf der Musterseite');
 });
