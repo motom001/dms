@@ -84,7 +84,7 @@ rauchtest('Verweisfeld: Auswahl unten klappt nach oben, oben nach unten; Reihenf
   // Oben: nach unten, ohne Einstellung nach Titel mit Zahlen der Größe nach.
   const vorjahr = s.getByRole('combobox', { name: 'Vorjahr' });
   await vorjahr.click();
-  await s.getByRole('option', { name: 'Steuerjahr 9', exact: true }).waitFor();
+  await s.getByRole('option', { name: 'Steuerjahr 9', exact: true }).first().waitFor();
   let l = await lage(s, vorjahr);
   assert.equal(l.oben, 'nein');
   assert.ok(l.unter && l.imFenster, JSON.stringify(l));
@@ -95,7 +95,7 @@ rauchtest('Verweisfeld: Auswahl unten klappt nach oben, oben nach unten; Reihenf
   const steuerjahr = s.getByRole('combobox', { name: 'Steuerjahr' });
   await steuerjahr.evaluate((el) => el.scrollIntoView({ block: 'end' }));
   await steuerjahr.click();
-  await s.getByRole('option', { name: 'Steuerjahr 2030', exact: true }).waitFor();
+  await s.getByRole('option', { name: 'Steuerjahr 2030', exact: true }).first().waitFor();
   l = await lage(s, steuerjahr);
   assert.equal(l.oben, 'ja', JSON.stringify(l));
   assert.ok(l.ueber && l.imFenster && l.hoehe <= 281, JSON.stringify(l));
@@ -117,7 +117,7 @@ rauchtest('Handy: Auswahl unten bleibt im Fenster (#1670)', { als: LENA, handy: 
   const steuerjahr = s.getByRole('combobox', { name: 'Steuerjahr' });
   await steuerjahr.evaluate((el) => el.scrollIntoView({ block: 'end' }));
   await steuerjahr.click();
-  await s.getByRole('option', { name: 'Steuerjahr 2030', exact: true }).waitFor();
+  await s.getByRole('option', { name: 'Steuerjahr 2030', exact: true }).first().waitFor();
   const l = await lage(s, steuerjahr);
   assert.equal(l.oben, 'ja', JSON.stringify(l));
   assert.ok(l.ueber && l.imFenster, JSON.stringify(l));
