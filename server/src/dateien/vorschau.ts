@@ -42,6 +42,11 @@ export const VORSCHAU_PX = 104;
 export { VORSCHAU_MAX_BYTES };
 export const VORSCHAU_TYPEN = ['application/pdf', 'image/jpeg', 'image/png'] as const;
 
+type Belegung = { anzahl: number; bytes: number };
+/** Wie lange die gezählte Belegung der Vorschaubilder gilt und wie lange der Systemzustand höchstens auf sie wartet (#2178). */
+export const BELEGUNG_GILT_MS = 10 * 60_000;
+export const BELEGUNG_WARTEN_MS = 2_000;
+
 export const hatVorschau = (mime: string) => (VORSCHAU_TYPEN as readonly string[]).includes(mime);
 
 /** Ablage der Vorschaubilder: Bild (JPEG) oder „fehlgeschlagen“ je Prüfwert. */
@@ -91,11 +96,11 @@ export function ordnerAblage(wurzel: string): VorschauAblage {
     async belegung() {
       let anzahl = 0;
       let bytes = 0;
+      // Je Unterordner alle Bilder zugleich (#2178): eins nach dem anderen dauerte auf einer langsamen Platte Sekunden.
       const ordner = await readdir(wurzel).catch(() => [] as string[]);
       for (const o of ordner) {
-        for (const n of await readdir(join(wurzel, o)).catch(() => [] as string[])) {
-          if (!n.endsWith('.jpg')) continue;
-          const s = await stat(join(wurzel, o, n)).catch(() => null);
+        const namen = (await readdir(join(wurzel, o)).catch(() => [] as string[])).filter((n) => n.endsWith('.jpg'));
+        for (const s of await Promise.all(namen.map((n) => stat(join(wurzel, o, n)).catch(() => null)))) {
           if (s?.isFile()) {
             anzahl++;
             bytes += s.size;
@@ -470,6 +475,39 @@ export class Vorschaubilder {
 
   belegung() {
     return this.ablage.belegung();
+  }
+
+  private gezaehlt: { wert: Belegung; zeit: number } | null = null;
+  private zaehlung: Promise<Belegung> | null = null;
+
+  /**
+   * Belegung für den Systemzustand (#2178): Das Zählen geht über jedes Bild und dauert auf einer langsamen Platte
+   * Sekunden bis Minuten. Darum gemerkt (`BELEGUNG_GILT_MS`), nur eine Zählung zugleich, und höchstens `warteMs` warten –
+   * sonst der letzte Stand (oder null), die Zählung läuft im Hintergrund zu Ende.
+   */
+  async belegungGemerkt(warteMs = BELEGUNG_WARTEN_MS): Promise<Belegung | null> {
+    if (this.gezaehlt && Date.now() - this.gezaehlt.zeit < BELEGUNG_GILT_MS) return this.gezaehlt.wert;
+    this.zaehlung ??= this.ablage
+      .belegung()
+      .then((wert) => {
+        this.gezaehlt = { wert, zeit: Date.now() };
+        return wert;
+      })
+      .finally(() => {
+        this.zaehlung = null;
+      });
+    let zeitgeber: NodeJS.Timeout | undefined;
+    const spaeter = new Promise<null>((fertig) => {
+      zeitgeber = setTimeout(() => fertig(null), warteMs);
+    });
+    try {
+      return (await Promise.race([this.zaehlung, spaeter])) ?? this.gezaehlt?.wert ?? null;
+    } catch (e) {
+      log.debug('Vorschaubilder nicht gezählt', { fehler: (e as Error).message });
+      return this.gezaehlt?.wert ?? null;
+    } finally {
+      clearTimeout(zeitgeber);
+    }
   }
 
   stop() {

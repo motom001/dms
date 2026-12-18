@@ -481,11 +481,12 @@ function laufwerkRouten(k: RoutenKontext): Route[] {
       },
     },
     // Mit der Belegung der Vorschaubilder (#332) – sie liegen im Ordner der Dateien, werden aber nicht gesichert.
+    // Gemerkt und ohne langes Warten (#2178): Das Zählen dauert auf einer langsamen Platte.
     {
       methode: 'GET',
       pfad: '/api/werkbank/speicherplatz',
       zugang: 'admin',
-      handler: async () => ok({ ...(await speicherplatz().pruefe()), vorschau: x.vorschau ? await x.vorschau.belegung() : null }),
+      handler: async () => ok({ ...(await speicherplatz().pruefe()), vorschau: x.vorschau ? await x.vorschau.belegungGemerkt() : null }),
     },
     {
       methode: 'PUT',

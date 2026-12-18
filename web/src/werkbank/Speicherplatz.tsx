@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { betriebApi, type OrdnerStand, type Schwelle, type SpeicherplatzEinstellung, type SpeicherplatzStand } from '../api/betrieb';
 import { Link } from '../ort';
 import { useEntwurf } from '../Speicherleiste';
@@ -38,13 +38,21 @@ const ZUSTAND = {
 export function useSpeicherplatz(offen: boolean) {
   const [stand, setStand] = useState<SpeicherplatzStand | null>(null);
   const [fehler, setFehler] = useState<string>();
+  // Läuft schon eine Messung, wartet ein weiterer Abruf auf sie (#2178): Das Neuladen alle 30 Sekunden stapelte sonst
+  // Anfragen, wenn eine Messung länger dauert.
+  const laeuft = useRef<Promise<void> | null>(null);
   const laden = useCallback(async () => {
-    try {
-      setStand(await betriebApi.speicherplatz());
-      setFehler(undefined);
-    } catch (e) {
-      setFehler((e as Error).message);
-    }
+    laeuft.current ??= (async () => {
+      try {
+        setStand(await betriebApi.speicherplatz());
+        setFehler(undefined);
+      } catch (e) {
+        setFehler((e as Error).message);
+      } finally {
+        laeuft.current = null;
+      }
+    })();
+    return laeuft.current;
   }, []);
   useEffect(() => {
     if (!offen) return;
@@ -226,7 +234,8 @@ export function SpeicherplatzPanel({
   const { schutzart } = useKonto();
   const [meldung, setMeldung] = useState<{ art: 'gut' | 'schlecht'; text: string }>();
   const [laeuft, setLaeuft] = useState(false);
-  if (!s) return <p className="leise">{z.fehler ?? t('werkbank.speicherplatz.lade')}</p>;
+  // Ohne Messung steht die Seite trotzdem (#2178): Nur der Abschnitt „Ordner“ wartet, die Messung kann auf einer
+  // langsamen Platte dauern.
 
   async function wartungBeenden() {
     setLaeuft(true);
@@ -243,7 +252,7 @@ export function SpeicherplatzPanel({
       setLaeuft(false);
     }
   }
-  const minFrei = Math.min(...s.ordner.map((o) => o.frei ?? Infinity));
+  const minFrei = Math.min(...(s?.ordner ?? []).map((o) => o.frei ?? Infinity));
 
   return (
     <div className="einspaltig">
@@ -269,7 +278,7 @@ export function SpeicherplatzPanel({
         </div>
       )}
 
-      {s.zustand === 'grenze' && (
+      {s?.zustand === 'grenze' && (
         <div className="hinweis schlecht">
           <p>
             {tn('werkbank.speicherplatz.hochladen-ist-gesperrt-schaffe', {
@@ -298,7 +307,7 @@ export function SpeicherplatzPanel({
           </p>
         </div>
       )}
-      {s.zustand === 'warnung' && (
+      {s?.zustand === 'warnung' && (
         <div className="hinweis warn">
           <p>
             {tn('werkbank.speicherplatz.noch-arbeiten-alle-normal', {
@@ -308,7 +317,7 @@ export function SpeicherplatzPanel({
           </p>
         </div>
       )}
-      {s.wartungBeenden && (
+      {s?.wartungBeenden && (
         <div className="hinweis gut hinweiszeile">
           <p>
             {tn('werkbank.speicherplatz.der-wartungsmodus-wegen-des', {
@@ -342,7 +351,14 @@ export function SpeicherplatzPanel({
       {/* Auslastung (#409) über den Ordnern. Die Schwellen stellt man seit #1603 unter „Grenzen und Warnungen“ ein; der
           Systemzustand nennt sie nur bei den Ordnern. */}
       {auslastung}
-      <OrdnerBlatt s={s} neuMessen={() => void z.laden()} />
+      {s ? (
+        <OrdnerBlatt s={s} neuMessen={() => void z.laden()} />
+      ) : (
+        <section className="blatt" id="ordner" aria-busy={!z.fehler}>
+          <h2 className="h3">{t('werkbank.speicherplatz.ordner')}</h2>
+          {!z.fehler && <p className="leise">{t('werkbank.speicherplatz.lade')}</p>}
+        </section>
+      )}
       {/* PDF verkleinern (#393): Platz schaffen bei großen Scans. „Neue PDFs automatisch verkleinern“ ist eine Einstellung
           von „PDF bearbeiten“ und steht seit #1570 dort (Pakete → Von Ablago mitgeliefert; von #1190 bis #1570 hier). */}
       <GrossePdfsVerkleinern />
