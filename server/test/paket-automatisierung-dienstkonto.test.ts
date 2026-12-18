@@ -130,6 +130,20 @@ describe('Mitgelieferte Automatisierungen unter dem Dienstkonto des Pakets (#124
     assert.equal((await x.d.mappen.holeMappe(m.id)).mappe.werte.stand ?? null, null, 'nichts geschrieben');
   });
 
+  it('ohne Code, eigener Mappentyp am Typ verwehrt (#686): übersprungen mit Grund, nichts geschrieben', async () => {
+    const x = await aufbau();
+    assert.ok(
+      (await x.d.typpakete.paketeAmTyp(x.typId)).some((p) => p.id === 'haushalt'),
+      'steht unter „Pakete“ am Typ',
+    );
+    await x.d.typpakete.setzePaketVerwehrt(x.typId, 'haushalt', true, ICH.email);
+    const m = await x.lege();
+    const l = await x.lauf(x.auto.id);
+    assert.equal(l.zustand, 'uebersprungen');
+    assert.match(l.schritte[1]?.text ?? '', /Paket „Haushalt“/);
+    assert.equal((await x.d.mappen.holeMappe(m.id)).mappe.werte.stand ?? null, null, 'nichts geschrieben');
+  });
+
   it('eine Kopie läuft als „Automatisierung“ – auch mit Rechten, die das Paket nicht hat', async () => {
     const x = await aufbau('code:\n  sprache: c\n  quelle: code/\n  ereignisse: [dokument.hochgeladen]\n  rechte:\n    lesen: [ausweis]\n');
     const kopie = await x.motor.kopiere(x.auto.id, x.markus.id);

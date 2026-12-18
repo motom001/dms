@@ -3,7 +3,7 @@
  * verwehren, und ob ein Paket eine Mappe bei der Zustellung sehen darf. Schicht 2.
  */
 import type { Benutzer, Mappe } from '../../../shared/src/model';
-import { MAPPEN_EREIGNISSE, type InstalliertesPaket } from '../../../shared/src/pakete';
+import { MAPPEN_EREIGNISSE, paketRechte, type InstalliertesPaket } from '../../../shared/src/pakete';
 import { Fachfehler } from '../grundlagen/fehler';
 import type { Kern, Zugreifender, Zugriff } from '../kern';
 import { protokoll } from '../protokoll/protokoll';
@@ -74,7 +74,7 @@ export class TypPakete {
   }
 
   /**
-   * Pakete mit Code, die Mappen dieses Typs lesen dürften (bestätigte Rechte), samt ob sie Ereignisse dazu abonniert
+   * Pakete mit Code (und ohne Code mit mitgelieferten Automatisierungen, #1247), die Mappen dieses Typs lesen dürften (bestätigte Rechte), samt ob sie Ereignisse dazu abonniert
    * haben und ob der Admin ihnen den Typ verwehrt hat – für den Abschnitt „Pakete“ im Mappentyp-Editor.
    */
   async paketeAmTyp(
@@ -87,15 +87,17 @@ export class TypPakete {
     const erg: Array<{ id: string; name: string; ereignisse: boolean; schreiben: boolean; verwehrt: boolean }> = [];
     for (const p of pakete) {
       const l = p.laeufer;
-      if (!l) continue;
+      // Ohne Code (#1247): nur mit mitgelieferten Automatisierungen – deren Dienstkonto liest die ganze Ablage.
+      if (!l && !p.automatisierungen?.length) continue;
+      const r = paketRechte(p);
       const auf = await this.typverweise(p.id, pakete, typen);
-      if (!auf(l.rechte.lesen).has(typId)) continue;
+      if (!auf(r.lesen).has(typId)) continue;
       erg.push({
         id: p.id,
         name: p.name,
-        schreiben: auf(l.rechte.schreiben).has(typId),
+        schreiben: auf(r.schreiben).has(typId),
         verwehrt: !!verwehrt[typId]?.includes(p.id),
-        ereignisse: l.ereignisse.some((e) => MAPPEN_EREIGNISSE.includes(e)) && auf(l.mappentypen ?? []).has(typId),
+        ereignisse: !!l && l.ereignisse.some((e) => MAPPEN_EREIGNISSE.includes(e)) && auf(l.mappentypen ?? []).has(typId),
       });
     }
     return erg.sort((a, b) => a.name.localeCompare(b.name, 'de'));

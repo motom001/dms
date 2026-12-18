@@ -55,6 +55,7 @@
   "lauf.gestoppt": "Übersprungen durch „{name}“ (Danach keine weiteren Automatisierungen).",
   "lauf.kette": "Übersprungen: Automatisierungen lösen einander höchstens {tiefe}-mal hintereinander aus.",
   "lauf.nicht-lesbar": "Übersprungen: Das Systemkonto „Automatisierung“ darf diese Mappe nicht lesen.",
+  "lauf.nicht-lesbar-paket": "Übersprungen: Das Paket „{paket}“ darf diese Mappe nicht lesen (am Mappentyp unter „Pakete“ verwehrt oder ohne Leserecht).",
   "lauf.zeit": "Abgebrochen: Der Lauf dauerte länger als {s} Sekunden.",
   "loeschen.herkunft": "Automatisierungen aus Ablago oder einem Paket lassen sich nur ausschalten. Kopiere sie, um eine eigene daraus zu machen.",
   "nicht-gefunden": "Diese Automatisierung gibt es nicht (mehr).",

@@ -39,6 +39,12 @@ interface Fortschreiber {
 }
 /** Die Mappe des Anlasses darf das Systemkonto nicht lesen. */
 const NICHT_LESBAR = Symbol('nicht lesbar');
+/** Übersprungen, weil das ausführende Konto die Mappe nicht lesen darf – unter einem Paket mit dessen Namen (#1247). */
+async function nichtLesbar(f: Fortschreiber): Promise<Lauf> {
+  const text = f.paket ? t('automatisierung.lauf.nicht-lesbar-paket', { paket: f.paket }) : t('automatisierung.lauf.nicht-lesbar');
+  await f.schritt(1, { zustand: 'uebersprungen', text });
+  return f.ende('uebersprungen');
+}
 
 /** Einen Lauf ausführen. */
 export abstract class AutomatisierungAusfuehren extends AutomatisierungFuellen {
@@ -84,11 +90,8 @@ export abstract class AutomatisierungAusfuehren extends AutomatisierungFuellen {
       // Mitgelieferte unter dem Dienstkonto ihres Pakets (#1247), eigene unter „Automatisierung“.
       const { konto, z, paket } = await this.ausfuehrendes(a);
       f.paket = await this.paketName(paket);
-      const mappe = await this.lesbareMappe(z, mappeId);
-      if (mappe === NICHT_LESBAR) {
-        await f.schritt(1, { zustand: 'uebersprungen', text: t('automatisierung.lauf.nicht-lesbar') });
-        return await f.ende('uebersprungen');
-      }
+      const mappe = await this.lesbareMappe(z, mappeId, !!paket);
+      if (mappe === NICHT_LESBAR) return await nichtLesbar(f);
       if (typ && mappe && mappe.typId !== typ.id) {
         await f.schritt(1, { zustand: 'uebersprungen', text: t('automatisierung.lauf.anderer-typ') });
         return await f.ende('uebersprungen');
@@ -202,18 +205,23 @@ export abstract class AutomatisierungAusfuehren extends AutomatisierungFuellen {
     };
   }
 
-  /** Mappe mit den Rechten des Systemkontos: Was es nicht lesen darf, sieht die Automatisierung nicht. */
-  private async lesbareMappe(z: KartenKontext['z'], mappeId: string | null): Promise<Mappe | null | typeof NICHT_LESBAR> {
-    let mappe: Mappe | null = null;
-    if (mappeId) {
-      try {
-        mappe = await this.d.dienst.rechtepruefung.pruefeRecht(z, mappeId, 'R');
-      } catch (x) {
-        if (x instanceof Fachfehler && x.status === 403) return NICHT_LESBAR;
-        if (!(x instanceof Fachfehler && x.status === 404)) throw x;
-      }
+  /**
+   * Mappe mit den Rechten des ausführenden Kontos: Was es nicht lesen darf, sieht die Automatisierung nicht. Unter einem
+   * Paket (#1247) heißt „gibt es nicht“ bei einer vorhandenen Mappe: Der Typ ist dem Paket verwehrt (#686).
+   */
+  private async lesbareMappe(
+    z: KartenKontext['z'],
+    mappeId: string | null,
+    unterPaket: boolean,
+  ): Promise<Mappe | null | typeof NICHT_LESBAR> {
+    if (!mappeId) return null;
+    try {
+      return await this.d.dienst.rechtepruefung.pruefeRecht(z, mappeId, 'R');
+    } catch (x) {
+      if (x instanceof Fachfehler && x.status === 403) return NICHT_LESBAR;
+      if (!(x instanceof Fachfehler && x.status === 404)) throw x;
+      return unterPaket && (await this.d.dienst.kern.repo.holeMappe(mappeId)) ? NICHT_LESBAR : null;
     }
-    return mappe;
   }
 
   /** Empfänger einer Karte als Personen-Ids. */

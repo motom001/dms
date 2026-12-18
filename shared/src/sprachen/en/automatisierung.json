@@ -55,6 +55,7 @@
   "lauf.gestoppt": "Skipped by “{name}” (No further automations after this).",
   "lauf.kette": "Skipped: automations trigger each other at most {tiefe} times in a row.",
   "lauf.nicht-lesbar": "Skipped: the system account “Automation” may not read this folder.",
+  "lauf.nicht-lesbar-paket": "Skipped: the package “{paket}” may not read this folder (blocked on the folder type under “Packages”, or no read right).",
   "lauf.zeit": "Cancelled: the run took longer than {s} seconds.",
   "loeschen.herkunft": "Automations from Ablago or a package can only be switched off. Copy them to make your own from them.",
   "nicht-gefunden": "This automation doesn’t exist (any more).",
