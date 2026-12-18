@@ -455,6 +455,10 @@ Siehe auch: [Persona](#persona), [Lebenslauf](#lebenslauf), [Beispiel-Mappe](#be
 Wie die Oberfläche aussieht – Logo, Schriftzug, Farben (hell, dunkel, hoher Kontrast oder nach Gerät) und eigenes CSS. Wer verwaltet, legt Designs unter Werkbank → Designs an und bestimmen den Standard; jeder Benutzer wählt seines unter Mein Konto unter „Darstellung“.  
 Siehe auch: [Darstellung](#darstellung).
 
+<a id="dienste-im-netz"></a>**Dienste im Netz** · ~ mit Erklärung · Verwaltung  
+Was ein Paket außerhalb von Ablago anfragt – im Internet oder bei euch zu Hause, etwa ein KI-Assistent, ein Sprachmodell auf dem NAS, ein Versanddienst für Mails oder der Abruf beim Kraftfahrt-Bundesamt. Einzahl „Dienst im Netz“. Ein bestimmter Dienst heißt nach seinem Paket („KBA-Abruf“, „KI-Assistent“). Pakete, die Dienste im Netz nutzen, bekommen Inhalte aus allen Mappentypen außer denen, die in der Feinabstimmung unter „Was Ablago darf“ ausgenommen sind; dort steht „Keine Ausnahmen“ oder z. B. „3 Mappentypen ausgenommen“.  
+Siehe auch: [Darf an Dienste im Netz gehen](#darf-an-dienste-im-netz-gehen), [Was Ablago darf](#was-ablago-darf), [Paket](#paket).
+
 <a id="dienstkonto"></a>**Dienstkonto** · ~ mit Erklärung · Verwaltung  
 Das Konto, mit dem ein Paket mit Code in Ablago arbeitet, z. B. „Paket Texterkennung“. Es meldet sich nie an, steht nicht unter Benutzer, löscht nie und hat nur die Rechte aus dem Paket. In der Historie steht es dort, wo das Paket etwas geändert hat.  
 Siehe auch: [Paket-Läufer](#paket-laufer), [Benutzer](#benutzer).
@@ -894,7 +898,7 @@ Wer Oberfläche, Handbuch, Hilfetexte oder Release-Notizen schreibt, verwendet d
 | Beleg | – | `dms:belege-zip, uebersicht.csv` |
 | Benutzer | User, Account | `Benutzer` |
 | Berechnetes Feld | Formelfeld, berechnete Spalte, automatisches Feld | `Feld.berechnetVon, berechnet (Paket)` |
-| Berechtigungen | Permissions | `Rechte` |
+| Berechtigungen | Permissions, Rechte (wird mit rechts verwechselt; auch nicht „Meine Rechte“) | `Rechte` |
 | Beruflich genutzt | – | `merkmale.beruflich` |
 | Betrieb | Organisation (für die Vorlage) | `organisation (Vorlage)` |
 | Brief aus Vorlage | Serienbrief, Seriendruck, Textbaustein | `textsatz, Text setzen` |
@@ -902,6 +906,7 @@ Wer Oberfläche, Handbuch, Hilfetexte oder Release-Notizen schreibt, verwendet d
 | Darstellung | Theme, Ansicht (für das Aussehen) | – |
 | Demo-Daten | Beispiel-Ablage, Testdaten | `demodaten` |
 | Design | Theme | – |
+| Dienste im Netz | KI-Dienst (auch nicht, wenn er eine KI ist), externer Dienst (außer im Systemzustand „Externe Dienste“), Bereiche (für Mappentypen, die hinaus dürfen) | `ki (externer Dienst), ki_typen` |
 | Dienstkonto | Systembenutzer, Bot, technischer Benutzer | `benutzer.art = 'dienst'` |
 | Dokument | – | `Dokument` |
 | E-Rechnung | – | `erechnung` |
@@ -1014,4 +1019,4 @@ Wer Oberfläche, Handbuch, Hilfetexte oder Release-Notizen schreibt, verwendet d
 | Zwei-Faktor-Anmeldung | 2FA, MFA (in der Oberfläche) | – |
 | Übergeordnete Mappe | Elternmappe, Hauptmappe | `uebergeordneteId, shared/src/teile.ts` |
 
-*Stand: 2026-12-17*
+*Stand: 2026-12-18*

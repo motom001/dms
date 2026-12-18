@@ -101,7 +101,7 @@ Per folder, the page shows used, free and the size of the disk, as a bar with ma
 
 ## External services { #externe-dienste }
 
-Some things Ablago doesn't do itself but waits for another service: a package's **AI service** (e.g. "Ask your library" with a model on the NAS, see [Running AI locally](ki-lokal.md)), the mail server for **mailbox retrieval** (IMAP) and **sending** (SMTP), the provider for **sign-in through a provider** (OIDC) and the network access of other **packages**. The section **External services** shows per service – for packages per package – for the **last hour** or the **last 24 hours**:
+Some things Ablago doesn't do itself but waits for another service: a package's **service on the network** (e.g. "Ask your library" with a model on the NAS, see [Running AI locally](ki-lokal.md)), the mail server for **mailbox retrieval** (IMAP) and **sending** (SMTP), the provider for **sign-in through a provider** (OIDC) and the network access of other **packages**. The section **External services** shows per service – for packages per package – for the **last hour** or the **last 24 hours**:
 
 | Column | What it means |
 | --- | --- |
@@ -110,11 +110,11 @@ Some things Ablago doesn't do itself but waits for another service: a package's 
 | **First response** | Until the service started to answer (response header, sign-in at the mail server, mail accepted). If the first response is quick but the total duration long, the service is computing – e.g. a language model writing word by word. |
 | **Errors, timeouts** | Calls without a usable answer (no connection, error of the service, response 5xx) and calls that stopped at a time limit. |
 | **Data out / in** | Bytes that went out and came in (as far as known: for sending the size of the mail, for the provider the stated size of the response). |
-| **Tokens in / out** | Only for AI services: the tokens the service reports in its response (`usage`). |
+| **Tokens in / out** | Only for services on the network: the tokens the service reports in its response (`usage`). |
 
 Below are the **latest calls** with time, service, function and duration. The same figures for a single package are under **Workbench → Packages → package** with the package runner.
 
-**Where is the time going?** If a page is slow and the time is here, it is the service or the network, not Ablago: for an AI service a smaller model or better hardware helps (see [How fast is it?](ki-lokal.md#geschwindigkeit)), for a mail server a look at its availability. In [developer mode](fehlersuche.md#zeitmessung-entwicklermodus) the timing shows the same values per request.
+**Where is the time going?** If a page is slow and the time is here, it is the service or the network, not Ablago: for an service on the network a smaller model or better hardware helps (see [How fast is it?](ki-lokal.md#geschwindigkeit)), for a mail server a look at its availability. In [developer mode](fehlersuche.md#zeitmessung-entwicklermodus) the timing shows the same values per request.
 
 **What is stored:** only service, package, function (e.g. "Ask your library" or the kind of an event), the person who triggered the call, duration, data volume, result and tokens – **never** questions, answers, emails, subjects, addresses or links. None of it leaves Ablago. Individual calls are kept for **35 days**, after that only monthly totals, which are kept for **24 months**. If an account is deleted, its figures remain without the person. The measurements are part of the [backup](sicherung.md) but not of the [full export](export.md).
 

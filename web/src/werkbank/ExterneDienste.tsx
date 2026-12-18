@@ -119,8 +119,15 @@ export function Kennzahlen({ u, pakete }: { u: ExternUebersicht; pakete?: Record
           {u.dienste.map((d) => (
             <tr key={`${d.dienst}-${d.paket ?? ''}`}>
               <td>
-                {dienstName(d.dienst)}
-                {d.paket ? <span className="leise"> · {pakete?.[d.paket] ?? d.paket}</span> : null}
+                {/* Nach dem Paket benannt (#2195), etwa „KBA-Abruf · Dienst im Netz“. */}
+                {d.paket ? (
+                  <>
+                    {pakete?.[d.paket] ?? d.paket}
+                    <span className="leise"> · {dienstName(d.dienst)}</span>
+                  </>
+                ) : (
+                  dienstName(d.dienst)
+                )}
               </td>
               <td className="rechts">{zahl(d.anzahl)}</td>
               <td className="rechts">{ms(d.mittelMs)}</td>
@@ -150,8 +157,8 @@ function Letzte({ liste, pakete }: { liste: ExternZeile[]; pakete?: Record<strin
       <ul>
         {liste.slice(0, 20).map((z, i) => (
           <li key={z.id ?? i} className={z.ergebnis === 'ok' ? undefined : 'fehlertext'}>
-            {zeit(z.zeit)} · {dienstName(z.dienst)}
-            {z.paket ? ` (${pakete?.[z.paket] ?? z.paket})` : ''} · {funktionName(z.funktion)} · {ms(z.ms)}
+            {zeit(z.zeit)} · {z.paket ? `${pakete?.[z.paket] ?? z.paket} (${dienstName(z.dienst)})` : dienstName(z.dienst)} ·{' '}
+            {funktionName(z.funktion)} · {ms(z.ms)}
             {z.ergebnis === 'ok' ? '' : ` · ${t.frei(`systemzustand.extern.ergebnis.${z.ergebnis}`)}`}
           </li>
         ))}

@@ -20,5 +20,5 @@
   "typ.engine.netz": "Package “{name}” – sends text over the network",
   "typ.engine.hilfe": "The built-in recognition finds email addresses, phone numbers, dates, amounts and the like using patterns. A package such as an AI assistant also recognises free text and difficult receipts.",
   "ergebnis.paket": "Recognised with “{name}”.",
-  "ergebnis.gekuerzt": "Document text shortened – the AI service only read the beginning, details further down may be missing."
+  "ergebnis.gekuerzt": "Document text shortened – the service on the network only read the beginning, details further down may be missing."
 }
