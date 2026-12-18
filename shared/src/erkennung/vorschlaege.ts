@@ -186,7 +186,7 @@ interface VorschlagLauf {
   personTyp: boolean;
   /** Schon in einem Feld vorgeschlagene E-Mail-Adressen und Telefonnummern – das nächste Feld bekommt die nächste. */
   benutzt: Set<string>;
-  setze: (f: Feld, wert: Wert, fund: { sicherheit: Sicherheit; fundstelle: string }) => void;
+  setze: (f: Feld, wert: Wert, fund: { sicherheit: Sicherheit; fundstelle: string; hinweis?: string }) => void;
   /** Gruppen gleichbedeutender Wörter (#1657): weitere Wortformen, hinter denen eine Nummer steht. */
   gruppen: readonly (readonly string[])[];
   /** Datumspaare (#1646): je Feld das andere Feld des Paars. */
@@ -246,7 +246,7 @@ export function vorschlaegeAus(
       // Genauigkeit Monat oder Jahr (#1722, #1715): jedes Datum (Zeitraum, Bezeichnung) wird zum gespeicherten Tag.
       const wert = ohneTag(f) && typeof w === 'string' ? (gespeichert(f, w) ?? w) : w;
       if (wert !== '' && wert != null && !v[f.key] && passt(f, wert))
-        v[f.key] = { wert, sicherheit: fund.sicherheit, fundstelle: fund.fundstelle };
+        v[f.key] = { wert, sicherheit: fund.sicherheit, fundstelle: fund.fundstelle, ...(fund.hinweis ? { hinweis: fund.hinweis } : {}) };
     },
     gruppen: opt.gruppen ?? [],
     partner: new Map(
@@ -366,13 +366,16 @@ function nachKennung(f: Feld, art: Erkennungsart, l: VorschlagLauf): boolean {
   if (!kennungen.length) return false;
   // Text nimmt das ganze Kästchen („e9*2007/46*0412*05“); Datum, Zahl, Auswahl … lesen wie hinter Erkennungswörtern.
   const lies = f.typ === 'text' || f.typ === 'langtext' ? null : leserFuer(f, art);
-  const wertVon = (roh: string): Wert | null => {
-    if (!lies) return formatFehler(f, roh, { felder: [f], werte: {} }) ? null : roh;
+  const gelesen = (roh: string): Exclude<Gelesen<Wert>, 'passtNicht'> => {
+    if (!lies) return formatFehler(f, roh, { felder: [f], werte: {} }) ? null : { wert: roh, laenge: roh.length };
     const x = lies(roh);
-    return x && x !== 'passtNicht' ? x.wert : null;
+    return x && x !== 'passtNicht' ? x : null;
   };
-  const x = wertBeiKennung(l.text, kennungen, { bekannt: l.kennungen!, teil: f.erkennung?.teil, passt: (w) => wertVon(w) != null });
-  if (x && x !== 'leer') l.setze(f, wertVon(x.wert)!, { sicherheit: 'hoch', fundstelle: x.fundstelle });
+  const x = wertBeiKennung(l.text, kennungen, { bekannt: l.kennungen!, teil: f.erkennung?.teil, passt: (w) => gelesen(w) != null });
+  const g = x && x !== 'leer' ? gelesen(x.wert) : null;
+  // Unsicher gelesen (#2187, „93 63“) bleibt unsicher – auch am amtlichen Kästchen.
+  if (x && x !== 'leer' && g)
+    l.setze(f, g.wert, { sicherheit: g.sicherheit ?? 'hoch', fundstelle: x.fundstelle, ...(g.hinweis ? { hinweis: g.hinweis } : {}) });
   return !!x;
 }
 
