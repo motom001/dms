@@ -188,6 +188,11 @@
   beschreibung: Schalter „Offene Aufgaben und neue Post im Tab zeigen“ unter Mein Konto → Darstellung → Neues hervorheben (#1625)
   handy: true
   clients: false
+- anker: konto.browser-meldung
+  seite: /profil/benachrichtigungen/browser
+  beschreibung: Schalter „Auch als Benachrichtigung des Browsers, auf diesem Gerät“ unter Mein Konto → Benachrichtigungen → Im Browser (#2196)
+  handy: true
+  clients: false
 - anker: konto.zusammenfassung
   seite: /profil/benachrichtigungen/zusammenfassung
   beschreibung: Tägliche Zusammenfassung unter Mein Konto → Benachrichtigungen → Tägliche Zusammenfassung

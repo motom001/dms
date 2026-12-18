@@ -66,5 +66,6 @@
   "werkbank.sicht.speichern",
   "werkbank.erkennung.selbsttest",
   "werkbank.erkennung.trefferquote",
-  "werkbank.erkennung.neuepost"
+  "werkbank.erkennung.neuepost",
+  "konto.browser-meldung"
 ]
