@@ -6,7 +6,8 @@ import type { Hinweis } from './hilfen';
 
 /**
  * Empfohlene Pakete (#1511): ein Hinweis statt drei. Je fehlendem Paket eine Zeile mit Name, einem Satz und „Installieren“
- * (derselbe Ablauf wie „Installieren per Link“, #191/#405); darunter „Alle Pakete ansehen“. Installierte verschwinden,
+ * gleich dahinter (derselbe Ablauf wie „Installieren per Link“, #191/#405); darunter wie bei jedem Hinweis der Hauptknopf
+ * „Alle Pakete ansehen“ und daneben „Ausblenden“ (#2194). Installierte verschwinden,
  * sind alle da, verschwindet der Hinweis ganz. Warten schon Scans auf die Texterkennung, wird er zur Warnung.
  *
  * Kommt die Installation von einer älteren Version (`umstieg`) und fehlt die Texterkennung, sagt das der eigene
@@ -24,7 +25,6 @@ export function empfohlenePakete(u: WerkbankUebersicht, h: Hinweis[]) {
     text: <EmpfohleneListe liste={liste} warten={warten} />,
     ziel: '/werkbank/pakete',
     knopf: t('werkbank.uebersicht.empfohlen.alle'),
-    eigeneKnoepfe: true,
   });
 }
 
@@ -51,9 +51,6 @@ function EmpfohleneListe({ liste, warten }: { liste: EmpfohlenesPaket[]; warten:
           </span>
         ))}
       </span>
-      <KnopfLink to="/werkbank/pakete" art="link">
-        {t('werkbank.uebersicht.empfohlen.alle')}
-      </KnopfLink>
     </span>
   );
 }

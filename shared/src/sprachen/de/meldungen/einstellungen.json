@@ -91,5 +91,15 @@
   "notfallkontakte.erneut-heute": "Die Info-Mail an diesen Kontakt wurde heute schon erneut gesendet. Morgen geht es wieder.",
   "notfallkontakte.grenze": "Heute sind schon {max} Mails an Notfallkontakte verschickt worden. Morgen geht es wieder.",
   "notfallkontakte.mail-name": "Ein Name für die Mail fehlt oder sieht aus wie ein Link (eigener Name, Name der Ablage oder des Kontakts).",
-  "notfallkontakte.vertretung": "Notfallkontakte pflegt nur, wer selbst angemeldet ist – nicht in einer Vertretung."
+  "notfallkontakte.vertretung": "Notfallkontakte pflegt nur, wer selbst angemeldet ist – nicht in einer Vertretung.",
+  "hilfe-bilder.pruefsumme": "Die heruntergeladene Datei ist nicht vollständig oder passt nicht zu ihrer Prüfsumme. Bitte noch einmal versuchen.",
+  "hilfe-bilder.laeuft": "Das Handbuch mit Bildern wird gerade geladen. Bitte warte, bis das fertig ist.",
+  "hilfe-bilder.kein-archiv": "Die Datei ist kein gültiges Handbuch-Archiv ({grund}). Nimm die Datei „hilfe-mit-bildern.tar.gz“ vom Release.",
+  "hilfe-bilder.kein-handbuch": "In der Datei steckt kein Handbuch mit Bildern. Nimm die Datei „hilfe-mit-bildern.tar.gz“ vom Release.",
+  "hilfe-bilder.andere-version": "Die Datei gehört zu Version {version}, Ablago läuft mit Version {eigene}. Lade die Datei für Version {eigene}.",
+  "hilfe-bilder.nicht-erreichbar": "Das Handbuch mit Bildern ließ sich nicht herunterladen ({grund}). Ohne Internet: Datei auf einem anderen Rechner laden und hier hochladen.",
+  "hilfe-bilder.noch-nicht-da": "Für Version {version} gibt es das Handbuch mit Bildern noch nicht. Es kommt kurz nach dem Release; versuche es später noch einmal.",
+  "hilfe-bilder.zu-gross": "Die Datei ist zu groß für ein Handbuch mit Bildern.",
+  "hilfe-bilder.keine-datei": "Es kam keine Datei an.",
+  "hilfe-bilder.nicht-eingerichtet": "Das Handbuch mit Bildern lässt sich hier nicht nachladen."
 }

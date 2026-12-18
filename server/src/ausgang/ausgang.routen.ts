@@ -258,7 +258,21 @@ function persoenlicherExportRouten(k: RoutenKontext): Route[] {
         const id = ich(a).id;
         const ordner = persoenlicherOrdner(exportZiel(), id);
         const fertig = (await exporteIn(ordner))[0] ?? null;
-        return ok({ erlaubt: await dienst.auskunftZustellen.persoenlicherExportErlaubt(), ...(await eigenerExport(id)), fertig });
+        const erlaubt = await dienst.auskunftZustellen.persoenlicherExportErlaubt();
+        // #2201: Ist der Export aus, sieht die Person ihre offene Bitte um Auskunft.
+        const auskunft = erlaubt ? null : await dienst.datenschutzDienst.anfragen.selbstStand(id);
+        return ok({ erlaubt, ...(await eigenerExport(id)), fertig, auskunft });
+      },
+    },
+    {
+      // „Auskunft anfragen“ (#2201): wenn „Meine Daten exportieren“ aus ist – eine Antwortfrist für die Verwaltung.
+      methode: 'POST',
+      pfad: '/api/konto/auskunft-anfragen',
+      zugang: 'angemeldet',
+      handler: async (a) => {
+        if (a.sitzungsDaten?.vertretungId) throw new Fachfehler(403, t('meldungen.routen.waehrend-jemand-in-diesem'));
+        const id = ich(a).id;
+        return ok(await dienst.datenschutzDienst.anfragen.selbstAnfragen(id, id));
       },
     },
     {
