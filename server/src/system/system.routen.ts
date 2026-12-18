@@ -12,7 +12,8 @@ import { VERSAND_OAUTH_ID } from '../post/postfach-oauth';
 import { heimnetzStand } from '../notfall/notfallcode';
 import { gegenstellenBeobachtung } from '../http/gateway';
 import { proxyNetzHinweis } from '../http/proxy';
-import { FEHLERMELDUNG_KOERPER_MAX, MB } from '../grundlagen/grenzen';
+import { FEHLERMELDUNG_KOERPER_MAX, HILFE_BILDER_ARCHIV_MAX, MB } from '../grundlagen/grenzen';
+import { Hochgeladen } from '../dateien/hochladen';
 import {
   L,
   ok,
@@ -29,6 +30,7 @@ import {
 import type { RoutenKontext } from '../http/routen-kontext';
 import type { Route } from '../http/routen-typen';
 import { extern } from './externmessung';
+import { mitZielen } from './extern-ziele';
 import { monatAus } from '../../../shared/src/extern';
 import { istKiPaket } from '../../../shared/src/pakete';
 
@@ -75,7 +77,11 @@ function mailRouten(k: RoutenKontext): Route[] {
 
 /** Anmeldung über OAuth für den Versand (#813), Adresse, Verbindung prüfen und Testmail. */
 function mailOauthRouten(k: RoutenKontext): Route[] {
-  const { betrieb, pfOAuth, pfRueckruf } = k;
+  const { x, betrieb, pfOAuth, pfRueckruf } = k;
+  const hilfeBilder = () => {
+    if (!x.hilfeMitBildern) throw new Fachfehler(404, t('meldungen.hilfe-bilder.nicht-eingerichtet'));
+    return x.hilfeMitBildern;
+  };
   return [
     // Anmeldung über OAuth für den Versand (#813): dieselbe App und derselbe Rückruf wie bei den Postfächern.
     {
@@ -120,6 +126,36 @@ function mailOauthRouten(k: RoutenKontext): Route[] {
       pfad: '/api/werkbank/betrieb/hilfe',
       zugang: 'admin',
       handler: async (a) => ok(await betrieb().speichereHilfeOnline(b(a).online)),
+    },
+    // Handbuch mit Bildern (#2115): Stand, im Hintergrund herunterladen, Datei hochladen, entfernen.
+    {
+      methode: 'GET',
+      pfad: '/api/werkbank/betrieb/hilfe-bilder',
+      zugang: 'admin',
+      handler: async () => ok(await hilfeBilder().ansicht()),
+    },
+    {
+      methode: 'POST',
+      pfad: '/api/werkbank/betrieb/hilfe-bilder/herunterladen',
+      zugang: 'admin',
+      handler: async (a) => ok(await hilfeBilder().starteHerunterladen(ich(a).email)),
+    },
+    {
+      methode: 'POST',
+      pfad: '/api/werkbank/betrieb/hilfe-bilder',
+      zugang: 'admin',
+      roh: HILFE_BILDER_ARCHIV_MAX,
+      strom: true,
+      handler: async (a) => {
+        if (!(a.body instanceof Hochgeladen)) throw new Fachfehler(400, t('meldungen.hilfe-bilder.keine-datei'));
+        return ok(await hilfeBilder().hochladen(a.body.pfad, ich(a).email));
+      },
+    },
+    {
+      methode: 'DELETE',
+      pfad: '/api/werkbank/betrieb/hilfe-bilder',
+      zugang: 'admin',
+      handler: async (a) => ok(await hilfeBilder().entfernen(ich(a).email)),
     },
     {
       methode: 'POST',
@@ -399,8 +435,10 @@ function externRouten(k: RoutenKontext): Route[] {
       methode: 'GET',
       pfad: '/api/werkbank/system/extern',
       zugang: 'admin',
-      handler: async (a) =>
-        ok({ ...(await extern.uebersicht(Number(a.query.stunden) || 24)), budget: extern.budget(), pakete: (await namen()).pakete }),
+      handler: async (a) => {
+        const u = await extern.uebersicht(Number(a.query.stunden) || 24);
+        return ok({ ...u, fehler: await mitZielen(k.dienst, u.fehler), budget: extern.budget(), pakete: (await namen()).pakete });
+      },
     },
     {
       methode: 'GET',

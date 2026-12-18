@@ -31,7 +31,8 @@ export interface ImapSitzung {
   /** Bytes hin und zurück in dieser Sitzung (#565, Messung externer Dienste), soweit bekannt. */
   bytes?(): { hin: number; zurueck: number };
 }
-export type ImapVerbinder = (z: Zugang, ordner: string) => Promise<ImapSitzung>;
+/** `bezug` (#2205): `postfach:<id>` – die Messung der externen Dienste merkt sich, zu welchem Postfach ein Fehler gehört. */
+export type ImapVerbinder = (z: Zugang, ordner: string, bezug?: string) => Promise<ImapSitzung>;
 
 export interface GeleseneMail {
   messageId?: string;

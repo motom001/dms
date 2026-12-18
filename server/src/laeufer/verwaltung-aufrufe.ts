@@ -12,6 +12,7 @@ import {
   type Ergebnis,
   abbruch,
   LETZTE,
+  bezugAus,
   erfasseNetz,
   merkeNetz,
 } from './verwaltung-hilfen';
@@ -347,7 +348,17 @@ export abstract class PaketlaeuferAufrufe extends PaketlaeuferBasis {
     });
     if (s.letzte.length > LETZTE) s.letzte.splice(0, s.letzte.length - LETZTE);
     if (!r.ok) log.warn(`Paket ${paket}: Aufruf fehlgeschlagen`, { paket, art, fehler: r.fehler, ms: r.ms });
-    erfasseNetz(p, { ereignis: art === 'ereignis', funktion: opt.funktion, art: String(eingang.art) }, r.messung);
+    erfasseNetz(
+      p,
+      {
+        ereignis: art === 'ereignis',
+        funktion: opt.funktion,
+        art: String(eingang.art),
+        meldung: r.ok ? null : r.fehler,
+        bezug: bezugAus(eingang.json),
+      },
+      r.messung,
+    );
     this.verlauf(paket, art, eingang, { ...opt, schreibfehler }, r);
     // Netzaufrufe (#807): ins Protokoll des Pakets und eine Zeile mit der Summe ins Systemprotokoll – Hosts und Bytes, nie Inhalte.
     if (r.netz?.length) {

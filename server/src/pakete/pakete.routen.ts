@@ -9,6 +9,7 @@ import { ich, ohneVertretung, ok, verlangeFrisch } from '../http/routen-hilfen';
 import { starteArchivNeu } from '../wartung/wartung.routen';
 import { t } from '../sprache/sprache';
 import { extern } from '../system/externmessung';
+import { mitZielen } from '../system/extern-ziele';
 import { nachweis } from '../protokoll/nachweisjournal';
 import { hatGesamt } from '../../../shared/src/verwaltungsrecht';
 import type { RoutenKontext } from '../http/routen-kontext';
@@ -377,7 +378,10 @@ export function paketeEinstellungenRouten(k: RoutenKontext): Route[] {
       methode: 'GET',
       pfad: '/api/werkbank/pakete/:id/extern',
       zugang: 'admin',
-      handler: async (a) => ok(await extern.uebersicht(Number(a.query.stunden) || 24, a.params.id)),
+      handler: async (a) => {
+        const u = await extern.uebersicht(Number(a.query.stunden) || 24, a.params.id);
+        return ok({ ...u, fehler: await mitZielen(k.dienst, u.fehler) });
+      },
     },
     {
       methode: 'GET',

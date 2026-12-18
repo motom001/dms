@@ -91,5 +91,15 @@
   "notfallkontakte.erneut-heute": "The info email to this contact has already been sent again today. Try again tomorrow.",
   "notfallkontakte.grenze": "{max} emails to emergency contacts have already been sent today. Try again tomorrow.",
   "notfallkontakte.mail-name": "A name for the email is missing or looks like a link (your name, the library name or the contact’s name).",
-  "notfallkontakte.vertretung": "Only someone signed in as themselves can manage emergency contacts – not while acting on someone’s behalf."
+  "notfallkontakte.vertretung": "Only someone signed in as themselves can manage emergency contacts – not while acting on someone’s behalf.",
+  "hilfe-bilder.pruefsumme": "The downloaded file is incomplete or doesn’t match its checksum. Please try again.",
+  "hilfe-bilder.laeuft": "The manual with images is being loaded right now. Please wait until it has finished.",
+  "hilfe-bilder.kein-archiv": "The file is not a valid manual archive ({grund}). Use the file “hilfe-mit-bildern.tar.gz” from the release.",
+  "hilfe-bilder.kein-handbuch": "The file doesn’t contain a manual with images. Use the file “hilfe-mit-bildern.tar.gz” from the release.",
+  "hilfe-bilder.andere-version": "The file belongs to version {version}, Ablago runs version {eigene}. Get the file for version {eigene}.",
+  "hilfe-bilder.nicht-erreichbar": "The manual with images could not be downloaded ({grund}). Without internet: get the file on another computer and upload it here.",
+  "hilfe-bilder.noch-nicht-da": "The manual with images for version {version} isn’t available yet. It follows shortly after the release; please try again later.",
+  "hilfe-bilder.zu-gross": "The file is too large for a manual with images.",
+  "hilfe-bilder.keine-datei": "No file arrived.",
+  "hilfe-bilder.nicht-eingerichtet": "The manual with images can’t be added here."
 }

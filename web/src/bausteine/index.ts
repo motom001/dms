@@ -37,6 +37,7 @@ export {
   type KnopfSperre,
 } from './knopf/Knopf';
 export { Rueckfragen } from './rueckfrage/Rueckfrage';
+export { Fenster, FensterSchritt, FensterSchritte } from './fenster/Fenster';
 export {
   Speicherleiste,
   useEntwurf,
