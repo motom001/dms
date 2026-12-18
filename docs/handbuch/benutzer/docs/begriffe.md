@@ -133,8 +133,8 @@ Siehe auch: [Mappe](#mappe), [Feld](#feld), [Systemmappentyp](#systemmappentyp).
 Die persönlichen Einstellungen des angemeldeten Benutzers – ein Klick oben rechts auf den eigenen Namen, dann „Mein Konto“. Wege beschreiben wir so, wie man klickt, z. B. „Mein Konto → Sicherheit → Passkeys“.
 
 <a id="meine-gerate"></a>**Meine Geräte** · ✓ Alltagswort · alle  
-Bereich in Mein Konto mit den Programmen und Geräten, die eine Person mit ihrem Ablago verbunden hat, etwa Thunderbird. Je Gerät stehen zuletzt benutzt und Heimnetz oder von außen; „Trennen“ wirkt sofort. Was ein Gerät darf, legt Ablago fest. Wo man im Browser angemeldet ist, steht unter Sicherheit → Angemeldete Geräte.  
-Siehe auch: [API](#api), [Post einliefern](#post-einliefern).
+Bereich in Mein Konto mit allen Programmen und Geräten, die mit dem eigenen Ablago verbunden sind – etwa Thunderbird, Homey, Home Assistant oder CustosHome, auch solche mit einem selbst angelegten API-Schlüssel. Je Eintrag stehen zuletzt benutzt und Heimnetz oder von außen; „Trennen“ wirkt sofort. Was ein Gerät aus dem Assistenten darf, legt Ablago fest. Wo man im Browser angemeldet ist, steht unter Sicherheit → Wo du angemeldet bist.  
+Siehe auch: [API](#api), [Post einliefern](#post-einliefern), [Wo du angemeldet bist](#wo-du-angemeldet-bist).
 
 <a id="niederlassung"></a>**Niederlassung** · ✓ Alltagswort · alle  
 Filiale, Zweigstelle, Praxis oder Außenstelle einer Organisation – mit eigener Anschrift und eigenem Telefon. Mappentyp aus dem Paket Basis; gehört zu genau einer Organisation.  
@@ -217,6 +217,10 @@ Siehe auch: [Verweis](#verweis).
 <a id="werkbank"></a>**Werkbank** · ~ mit Erklärung · Verwaltung  
 Der Arbeitsbereich zum Verwalten, erreichbar im Verwaltungsmodus. Hier werden Mappentypen, Ansichten, Benutzer und Einstellungen gepflegt und Ablago betrieben.  
 Siehe auch: [Ablage](#ablage), [Verwaltungsmodus](#verwaltungsmodus), [Werkbank anpassen](#werkbank-anpassen).
+
+<a id="wo-du-angemeldet-bist"></a>**Wo du angemeldet bist** · ✓ Alltagswort · alle  
+Punkt unter Mein Konto → Sicherheit mit jeder laufenden Anmeldung der Person – Browser, Gerät und letzte Aktivität; „dieses Gerät“ ist markiert. Einzelne oder alle anderen Anmeldungen lassen sich beenden. Programme mit einem Schlüssel stehen nicht hier, sondern unter Meine Geräte.  
+Siehe auch: [Meine Geräte](#meine-gerate).
 
 <a id="zeitraum"></a>**Zeitraum** · ✓ Alltagswort · alle  
 Feldart für eine Dauer aus ganzer Zahl und Einheit – Tage, Wochen, Monate oder Jahre, z. B. die Kündigungsfrist „3 Monate“ oder die Laufzeit „1 Jahr“. Sortiert und verglichen wird nach der Länge. Nicht zu verwechseln mit „im Zeitraum“ bei Datumsbedingungen (Jahr, Monat).  
@@ -1014,6 +1018,7 @@ Wer Oberfläche, Handbuch, Hilfetexte oder Release-Notizen schreibt, verwendet d
 | Wenn-Karte eines Pakets | Trigger, Paket-Ereignis, Custom Event | `WennPaket, art: paket, code.wenn_karten, /api/v1/pakete/wenn/{karte}` |
 | Werkbank anpassen | – | `WerkbankAnsicht, VORLAGEN` |
 | Werkbank-Karte | Betriebskarte, Systemkarte | `BETRIEB_WENN, DannKarte art: sicherung, SYSTEMKONTO_WERKBANK` |
+| Wo du angemeldet bist | Angemeldete Geräte, Sitzungen (in der Oberfläche) | `sitzungen` |
 | Woran man ihn erkennt | – | `Mappentyp.erkennbarAn` |
 | Zeitraum | Dauer (als Feldart), Periode, Intervall | `zeitraum, Zeitraum, shared/src/feldarten.ts` |
 | Ziel nach außen | Webhook-Ziel, Allowlist, Whitelist | `AussenZiel, automatisierung_ziele, zielFuer` |

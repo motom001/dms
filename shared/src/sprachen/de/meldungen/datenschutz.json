@@ -76,7 +76,7 @@
   "auskunft.konto.einleitung": "Daten des Benutzerkontos in Ablago. Nicht enthalten sind Passwort, Schlüssel, Codes und andere Geheimnisse sowie Inhalte von Mappen anderer Personen: Bei Aufgaben, Favoriten und Tätigkeiten steht nur die Art der Mappe mit ihrer Nummer.",
   "auskunft.konto.profil": "Profil",
   "auskunft.konto.passkeys": "Passkeys",
-  "auskunft.konto.sitzungen": "Angemeldete Geräte (Sitzungen)",
+  "auskunft.konto.sitzungen": "Wo du angemeldet bist (Sitzungen)",
   "auskunft.konto.sperren": "Anmeldesperren",
   "auskunft.konto.api-schluessel": "API-Schlüssel",
   "auskunft.konto.vertretungen": "Ein Administrator hat als diese Person gehandelt",

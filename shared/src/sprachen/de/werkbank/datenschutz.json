@@ -325,7 +325,7 @@
   "auskunft.benutzer.mappe.ja": "mit {dokumente} Dokumenten, {notizen} Notizen, {historie} Einträgen in der Historie",
   "auskunft.benutzer.mappe.nein": "liegt nicht mehr in der Ablage",
   "auskunft.benutzer.anmeldung": "Anmeldung",
-  "auskunft.benutzer.anmeldung.text": "{sitzungen} angemeldete Geräte, {passkeys} Passkeys, {schluessel} API-Schlüssel (nur Name und Zeitpunkte)",
+  "auskunft.benutzer.anmeldung.text": "{sitzungen} Anmeldungen (wo angemeldet), {passkeys} Passkeys, {schluessel} API-Schlüssel (nur Name und Zeitpunkte)",
   "auskunft.benutzer.zwei-faktor": "Zwei-Faktor-Anmeldung",
   "auskunft.benutzer.an": "an",
   "auskunft.benutzer.aus": "aus",

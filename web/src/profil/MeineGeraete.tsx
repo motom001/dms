@@ -1,11 +1,20 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
-import { THUNDERBIRD, zeigeKoppelcode, koppelcodeAus } from '../../../shared/src/geraete';
+import {
+  CUSTOSHOME,
+  HOME_ASSISTANT,
+  HOMEY,
+  schluesselArt,
+  THUNDERBIRD,
+  zeigeKoppelcode,
+  koppelcodeAus,
+  type SchluesselArt,
+} from '../../../shared/src/geraete';
 import { gebietsschema } from '../../../shared/src/sprache';
 import { kontoApi, type Kopplung, type VerbundenesGeraet } from '../api/konto';
 import { Etikett, Feld, Knopf, KnopfLink, Schrittleiste } from '../bausteine';
 import { useKonto } from '../konto';
 import { geheZu, Link, useOrt } from '../ort';
-import { t } from '../sprache';
+import { t, tn } from '../sprache';
 
 /**
  * Meine Geräte (#1922): Programme und Geräte, die die Person mit ihrem Ablago verbunden hat, und der Weg „Neues Gerät
@@ -15,6 +24,10 @@ import { t } from '../sprache';
  *   /profil/meine-geraete                         die Liste
  *   /profil/meine-geraete/verbinden               „Was möchtest du verbinden?“
  *   /profil/meine-geraete/verbinden/thunderbird   Thunderbird in drei Schritten, Koppeln per Code (#1921)
+ *   /profil/meine-geraete/verbinden/homey         Homey, Home Assistant, CustosHome: Schlüssel zum Eintragen (#2197)
+ *
+ * Seit #2197 steht jeder eigene Schlüssel in der Liste, auch einer, den die Person unter Schnittstellen selbst angelegt
+ * hat (etwa für ein MCP-Programm) – so sieht sie an einer Stelle alles, was in ihr Ablago kommt.
  *
  * Erster Schritt (Thomas 16.12.2026): Mailprogramm → Thunderbird und „Etwas anderes / für Fachleute“.
  */
@@ -24,6 +37,8 @@ export function MeineGeraeteSeite() {
   const { pfad } = useOrt();
   const teile = pfad.split('/').filter(Boolean);
   if (teile[2] === 'verbinden' && teile[3] === THUNDERBIRD.kennung) return <ThunderbirdVerbinden />;
+  const art = teile[2] === 'verbinden' ? schluesselArt(teile[3]) : undefined;
+  if (art) return <SchluesselVerbinden art={art} />;
   if (teile[2] === 'verbinden') return <WasVerbinden />;
   return <GeraeteListe />;
 }
@@ -83,13 +98,24 @@ function GeraeteListe() {
           {sortiert.map((g) => (
             <li key={g.id} className={g.auffaellig ? 'hinweis warn' : undefined}>
               <div>
-                <strong>{g.name}</strong> <Etikett>{t.frei(`profil.geraete.darf.${g.recht}`)}</Etikett>
+                <strong>{g.name}</strong> <Etikett>{t.frei(`api.stufe.${g.recht}`)}</Etikett>
                 <span className="leise klein blockzeile">
                   {g.zuletztBenutzt
                     ? t('profil.geraete.zuletzt', { wann: vorWann(g.zuletztBenutzt) })
                     : t('profil.geraete.noch-nie', { wann: vorWann(g.erstellt) })}
                   {g.herkunft && ` · ${t.frei(`profil.geraete.herkunft.${g.herkunft}`)}`}
                 </span>
+                {!g.art && (
+                  <span className="leise klein blockzeile">
+                    {tn('profil.geraete.eigener-schluessel', {
+                      link: (
+                        <Link to="/profil/schnittstellen/api-schluessel" className="verweis">
+                          {t('profil.geraete.eigener-schluessel-link')}
+                        </Link>
+                      ),
+                    })}
+                  </span>
+                )}
                 {g.auffaellig && <p>{t('profil.geraete.warst-du-das', { name: g.name })}</p>}
                 {!g.auffaellig && g.langeNicht && <p className="leise klein">{t('profil.geraete.lange-nicht', { name: g.name })}</p>}
               </div>
@@ -132,13 +158,23 @@ function GeraeteListe() {
   );
 }
 
-/** „Was möchtest du verbinden?“ – Kacheln je Art. Heute: Mailprogramm und „für Fachleute“. */
+/** „Was möchtest du verbinden?“ – Kacheln je Art: Mailprogramm, Zuhause, Assistent und „für Fachleute“ (#2197). */
 function WasVerbinden() {
   const wahl = [
     {
       to: `${BASIS}/verbinden/${THUNDERBIRD.kennung}`,
       titel: t('profil.geraete.kachel.mailprogramm'),
       unter: t('profil.geraete.kachel.mailprogramm.unter'),
+    },
+    ...[HOMEY, HOME_ASSISTANT].map((a) => ({
+      to: `${BASIS}/verbinden/${a.kennung}`,
+      titel: `${t('profil.geraete.kachel.zuhause')}: ${a.name}`,
+      unter: t('profil.geraete.kachel.zuhause.unter'),
+    })),
+    {
+      to: `${BASIS}/verbinden/${CUSTOSHOME.kennung}`,
+      titel: `${t('profil.geraete.kachel.assistent')}: ${CUSTOSHOME.name}`,
+      unter: t('profil.geraete.kachel.assistent.unter'),
     },
     {
       to: '/profil/schnittstellen/api-schluessel',
@@ -165,6 +201,87 @@ function WasVerbinden() {
         ))}
       </ul>
       <p className="leise klein">{t('profil.geraete.spaeter')}</p>
+    </div>
+  );
+}
+
+/**
+ * Homey, Home Assistant oder CustosHome verbinden (#2197): Diese Programme koppeln sich nicht per Code, sondern bekommen
+ * Adresse und Schlüssel eingetragen. Ablago sagt, was der Schlüssel darf, legt ihn mit der Stufe aus der Geräte-Tabelle
+ * an und zeigt ihn genau einmal. Danach steht das Programm unter Meine Geräte.
+ */
+function SchluesselVerbinden({ art }: { art: SchluesselArt }) {
+  const { vertretung } = useKonto();
+  const [schluessel, setSchluessel] = useState<string | null>(null);
+  const [fehler, setFehler] = useState<string>();
+  const [kopiert, setKopiert] = useState<'adresse' | 'schluessel' | null>(null);
+  const adresse = location.origin;
+  const name = art.name;
+  const kopieren = (was: 'adresse' | 'schluessel', text: string) =>
+    navigator.clipboard?.writeText(text).then(
+      () => setKopiert(was),
+      () => {},
+    );
+  async function erzeugen() {
+    setFehler(undefined);
+    try {
+      setSchluessel((await kontoApi.geraetSchluessel(art.kennung)).schluessel);
+    } catch (x) {
+      setFehler((x as Error).message);
+    }
+  }
+  return (
+    <div className="blatt stapel" data-anker="konto.geraete.schluessel">
+      <p>
+        <Link to={`${BASIS}/verbinden`} className="verweis">
+          {t('profil.geraete.zurueck-wahl')}
+        </Link>
+      </p>
+      <h2 className="h3">{t('profil.geraete.s.titel', { name })}</h2>
+      <p className="leise">{t.frei(`profil.geraete.s.darf.${art.recht}`, { name })}</p>
+      {art.recht === 'zaehler' && <p className="leise klein">{t('profil.geraete.s.mehrere', { name })}</p>}
+      {fehler && <p className="fehlertext">{fehler}</p>}
+      {!schluessel ? (
+        !vertretung && (
+          <div className="knoepfe">
+            <Knopf art="haupt" onClick={erzeugen}>
+              {t('profil.geraete.s.erzeugen')}
+            </Knopf>
+          </div>
+        )
+      ) : (
+        <div className="hinweis gut stapel" role="status">
+          <p>{t('profil.geraete.s.fertig', { name })}</p>
+          <Feld beschriftung={t('profil.geraete.tb.adresse')}>
+            <input className="mono" readOnly value={adresse} onFocus={(e) => e.target.select()} />
+          </Feld>
+          <div className="knoepfe">
+            <Knopf onClick={() => kopieren('adresse', adresse)}>
+              {kopiert === 'adresse' ? t('profil.apischluessel.kopiert') : t('profil.apischluessel.kopieren')}
+            </Knopf>
+          </div>
+          <Feld beschriftung={t('profil.geraete.s.schluessel')}>
+            <input className="mono" readOnly value={schluessel} onFocus={(e) => e.target.select()} />
+          </Feld>
+          <div className="knoepfe">
+            <Knopf onClick={() => kopieren('schluessel', schluessel)}>
+              {kopiert === 'schluessel' ? t('profil.apischluessel.kopiert') : t('profil.apischluessel.kopieren')}
+            </Knopf>
+          </div>
+        </div>
+      )}
+      <div className="knoepfe">
+        {art.anleitung && (
+          <KnopfLink href={art.anleitung} neuesFenster>
+            {t('profil.geraete.s.anleitung', { name })}
+          </KnopfLink>
+        )}
+        {schluessel && (
+          <Knopf art="haupt" onClick={() => geheZu(BASIS)}>
+            {t('profil.geraete.zur-liste')}
+          </Knopf>
+        )}
+      </div>
     </div>
   );
 }

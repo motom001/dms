@@ -57,7 +57,7 @@ Under **Account → My permissions** it says what you may do per folder type: **
 - **Password** – enter your current password and the new one twice (at least 10 characters). After changing it, all other sign-ins are ended. If you have [API keys](#api-schluessel), Ablago then shows them and offers to delete them – otherwise programs with a key still get in. Keys that may read passwords are preselected.
 - **Passkeys** – sign in without a password, with Windows Hello, Face ID, your fingerprint or device PIN; see [below](#passkeys).
 - **Two-factor sign-in** – see [below](#zwei-faktor-anmeldung).
-- **My signed-in devices** – everywhere you are currently signed in, with browser, device and last activity; *this device* is marked. **Sign out** ends a single sign-in, **Sign out all others** all except this one – for instance if you have lost a phone. Both ask once more first. After **Sign out all others**, Ablago shows your API keys as after a new password and offers to delete them. Then it's best to change your password too.
+- <span id="wo-du-angemeldet-bist"></span>**Where you're signed in** – everywhere you are currently signed in, with browser, device and last activity; *this device* is marked. **Sign out** ends a single sign-in, **Sign out all others** all except this one – for instance if you have lost a phone. Both ask once more first. After **Sign out all others**, Ablago shows your API keys as after a new password and offers to delete them. Then it's best to change your password too.
 - <span id="passwoerter-fuer-dokumente"></span>**Passwords for documents** – the passwords of protected PDFs that you stored with **Remember for further documents** when [unlocking](dokumente.md#passwortgeschuetzte-pdfs). For each password you see the name, the password hidden and when Ablago last used it. The eye shows it, **Change** lets you enter a new name or a new password, and **Delete** deletes it after a confirmation. Documents already unlocked stay unlocked.
     - **Showing and changing** the password only works after you have confirmed yourself again: with your Ablago password, with two-factor sign-in also with a code from the app, or with a [passkey](#passkeys) (**Confirm with a passkey**). The confirmation applies for five minutes to this area.
     - The passwords belong **only to you**: Ablago stores them in your account, encrypted with Ablago's key. Nobody else sees them in Ablago, not even whoever administers Ablago (not even in administration mode), and not in a stand-in arrangement either. They never come out via API keys or packages; they are missing from the full export and are only stored encrypted in the backup. To be honest: whoever has the server itself and Ablago's key in their hands could technically decrypt them – like any password field in a folder.
@@ -171,21 +171,23 @@ You pass on all tasks currently with you under **To do → Pass on several tasks
 
 ### My devices { #meine-geraete }
 
-This lists the programs and devices you have connected to your Ablago. Ablago gives each exactly as much as it needs: Thunderbird, for example, may only put emails into your *New post* and cannot read anything else. You never see or type a key.
+This lists all programs and devices connected to your Ablago – including those for which you created an API key yourself under [Connections](#schnittstellen), say for an MCP program or a script. Those carry the note *API key you created yourself*; you still change them under Connections. Ablago gives each device from the wizard exactly as much as it needs: Thunderbird, for example, may only put emails into your *New post* and cannot read anything else.
 
 **Connect a new device** asks: *What would you like to connect?*
 
 - **Email program** – Thunderbird for now. You install the extension “To Ablago”, enter the address of your Ablago in Thunderbird, and Thunderbird shows you a code like `K7PX-3MNA`. You enter it in Ablago. Ablago then asks **“Thunderbird would like to deliver post. Allow?”** and tells you whether the request came from your home network. After **Allow**, Thunderbird shows the button **To Ablago**: the email arrives with its attachments in *New post*, like an [email you drag in](post.md#neue-post-anlegen-von-uberall). A code is valid for 10 minutes.
+- **Home: Homey** and **Home: Home Assistant** – show the numbers on post and tasks, say for a lamp in the hallway ([home automation](hausautomatisierung.md)). Ablago says what the key may do (**numbers only**, no titles or documents) and creates it with **Create key**. Then address and key are shown, each with **Copy**; enter both in Homey or Home Assistant. You see the whole key only this once. A link leads to the app's instructions.
+- **Assistant: CustosHome** – CustosHome answers questions about your post, tasks and folders. It gets a key **read only**: reading as you see it, but changing nothing, and no password fields. Because that is a lot, Ablago first asks for your password (or a passkey) again if you signed in more than ten minutes ago, and you get an email.
 - **Something else / for experts** leads to the [API keys](#schnittstellen), where you choose the level yourself.
 
-Outlook, Home Assistant, Homey, the drive and the phone will be added later; until then they are under [Connections](#schnittstellen).
+Outlook, the drive and the phone will be added later; until then they are under [Connections](#schnittstellen).
 
-For each device the list shows when it was **last used**, in words (“3 minutes ago”), and whether it came **from your home network** or **from outside**. **Disconnect** takes effect immediately: the device can no longer send anything. To use it again, connect it anew.
+For each device the list shows when it was **last used**, in words (“3 minutes ago”), and whether it came **from your home network** or **from outside**. **Disconnect** takes effect immediately: the program can no longer get into your Ablago. To use it again, connect it anew.
 
 ??? info "“Was that you?” and not used for a long time"
     If a device used to come from your home network and now comes from outside, it is shown at the top in yellow with **Was that you?**. If it wasn't you, disconnect it. A device nobody has used for more than 90 days carries the suggestion to disconnect it. For each device Ablago only remembers whether it came from the home network or from outside, never an address. You get an email for every new device.
 
-    Where you are signed in **with a browser** is still under *Security → Signed-in devices*.
+    Where you are signed in **with a browser** is under *Security → Where you're signed in*.
 
 ### Connections { #schnittstellen }
 
@@ -275,4 +277,4 @@ With **End administration** (in the bar or in the menu) you are back to everyday
 
 ## Notice "… has worked in your name" { #in-deinem-namen }
 
-To reproduce a problem, someone who administers Ablago can sign in as you. They then see exactly what you see – with your permissions, not in administration mode. They cannot change or use your sign-in (password, email address, passkeys, two-factor sign-in), your API keys or your export with passwords while doing so. Afterwards, Ablago shows you a notice at the top next time saying who did this and when. **Understood** hides it. While someone is working as you, the notice **someone is working in your name** appears for that sign-in under *My signed-in devices*.
+To reproduce a problem, someone who administers Ablago can sign in as you. They then see exactly what you see – with your permissions, not in administration mode. They cannot change or use your sign-in (password, email address, passkeys, two-factor sign-in), your API keys or your export with passwords while doing so. Afterwards, Ablago shows you a notice at the top next time saying who did this and when. **Understood** hides it. While someone is working as you, the notice **someone is working in your name** appears for that sign-in under *Where you're signed in*.

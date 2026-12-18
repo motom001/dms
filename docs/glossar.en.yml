@@ -590,7 +590,10 @@ begriffe:
     beschreibung: The interface through which programs work with Ablago. Access with a personal API key.
   Meine Geräte:
     begriff: My devices
-    beschreibung: Section in My account with the programs and devices a person has connected to their Ablago, such as Thunderbird. Each device shows when it was last used and whether it came from the home network or from outside; "Disconnect" takes effect immediately. Ablago decides what a device may do. Where you are signed in with a browser is under Security → Signed-in devices.
+    beschreibung: Section in My account with all programs and devices connected to your own Ablago – such as Thunderbird, Homey, Home Assistant or CustosHome, including those with an API key you created yourself. Each entry shows when it was last used and whether it came from the home network or from outside; "Disconnect" takes effect immediately. Ablago decides what a device from the wizard may do. Where you are signed in with a browser is under Security → Where you're signed in.
+  Wo du angemeldet bist:
+    begriff: Where you're signed in
+    beschreibung: Item under My account → Security with every running sign-in of the person – browser, device and last activity; "this device" is marked. Single sign-ins or all others can be ended. Programs with a key are not listed here but under My devices.
   Post einliefern:
     begriff: Deliver post
     beschreibung: Level of a key that an email program gets when it is connected. It may only put emails into New post and read their state, nothing else – no folders, no search, no drive.

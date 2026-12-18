@@ -1421,12 +1421,20 @@ begriffe:
     begegnet: fortgeschritten
   - begriff: Meine Geräte
     bereich: grundbegriffe
-    beschreibung: Bereich in Mein Konto mit den Programmen und Geräten, die eine Person mit ihrem Ablago verbunden hat, etwa Thunderbird. Je Gerät stehen zuletzt benutzt und Heimnetz oder von außen; „Trennen“ wirkt sofort. Was ein Gerät darf, legt Ablago fest. Wo man im Browser angemeldet ist, steht unter Sicherheit → Angemeldete Geräte.
+    beschreibung: Bereich in Mein Konto mit allen Programmen und Geräten, die mit dem eigenen Ablago verbunden sind – etwa Thunderbird, Homey, Home Assistant oder CustosHome, auch solche mit einem selbst angelegten API-Schlüssel. Je Eintrag stehen zuletzt benutzt und Heimnetz oder von außen; „Trennen“ wirkt sofort. Was ein Gerät aus dem Assistenten darf, legt Ablago fest. Wo man im Browser angemeldet ist, steht unter Sicherheit → Wo du angemeldet bist.
     einsteiger: alltag
     begegnet: alle
     nicht_verwenden: [Clients, Integrationen (in der Oberfläche)]
-    verwandt: [API, Post einliefern]
+    verwandt: [API, Post einliefern, Wo du angemeldet bist]
     code: geraete
+  - begriff: Wo du angemeldet bist
+    bereich: grundbegriffe
+    beschreibung: Punkt unter Mein Konto → Sicherheit mit jeder laufenden Anmeldung der Person – Browser, Gerät und letzte Aktivität; „dieses Gerät“ ist markiert. Einzelne oder alle anderen Anmeldungen lassen sich beenden. Programme mit einem Schlüssel stehen nicht hier, sondern unter Meine Geräte.
+    einsteiger: alltag
+    begegnet: alle
+    nicht_verwenden: [Angemeldete Geräte, Sitzungen (in der Oberfläche)]
+    verwandt: [Meine Geräte]
+    code: sitzungen
   - begriff: Post einliefern
     bereich: betrieb
     beschreibung: Stufe eines Schlüssels, die ein Mailprogramm beim Verbinden bekommt. Es darf damit nur E-Mails in die Neue Post legen und deren Stand lesen, sonst nichts – keine Mappen, keine Suche, kein Laufwerk.
