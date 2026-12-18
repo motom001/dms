@@ -16,7 +16,7 @@ Ein Klick auf deinen Namen oben rechts öffnet ein Menü:
 
 Jeder Eintrag hat vorn ein kleines Piktogramm, damit du ihn schneller findest. Jeder Weg steht nur einmal: Das **Handbuch**, die Tipps und **Ablago entdecken** findest du im [Assistenten](assistent.md) unten rechts, das **Laufwerk** unter *Mein Konto → Schnittstellen*.
 
-Oben in *Mein Konto* führt **‹ Zurück zur Ablage** auf jeder Seite dorthin zurück, wo du in der Ablage zuletzt warst – zum Beispiel, nachdem du die Schrift vergrößert hast.
+*Mein Konto* öffnet sich als großes Fenster über der Ablage, die verschwommen darunter stehen bleibt. Links stehen die Bereiche mit ihren Piktogrammen, in der Mitte die Punkte des gewählten Bereichs, rechts das Formular. Das **✕** oben rechts und die Taste Esc schließen das Fenster – du bist wieder dort, wo du in der Ablage warst, zum Beispiel, nachdem du die Schrift vergrößert hast. Die Zurück-Taste des Browsers geht einen Schritt im Konto zurück und schließt das Fenster am Ende. Am Handy füllt das Fenster den ganzen Bildschirm. Ein Link auf eine Seite von *Mein Konto* öffnet das Fenster gleich an der richtigen Stelle.
 
 ### Über Ablago { #uber-das-dms }
 

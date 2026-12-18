@@ -205,7 +205,7 @@
   clients: false
 - anker: konto.zurueck
   seite: /profil
-  beschreibung: „Zurück zur Ablage“ oben links in Mein Konto (#1302)
+  beschreibung: ✕ oben rechts im Fenster Mein Konto, schließt es zurück zur Ablage (#1302, #2198)
   handy: true
   clients: false
 - anker: konto.bereich:<seite>

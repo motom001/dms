@@ -310,7 +310,8 @@ rauchtest('Werkbank „Ablage aufbauen“ aus Bausteinen: axe ohne Verstoß, hel
 /* ---------- Mein Konto, Entdecken und Systemseiten aus Bausteinen: axe und Tippflächen (#1215) ---------- */
 
 /** Inhalt der Seite und das Benutzermenü – ohne die Kopfzeile selbst (seit #1218/#1219 mit eigenen Rauchtests, #1271). */
-const KONTO_BEREICHE = ['main.rumpf', '.benutzermenue .menue'];
+// Mein Konto steht seit #2198 in einem Fenster über der Ablage.
+const KONTO_BEREICHE = ['.kontofenster'];
 
 /** Seiten, die #1215 auf Bausteine umgestellt hat: je Name, Weg, worauf gewartet wird und welcher Bereich zählt. */
 function kontoSeiten() {
@@ -330,10 +331,12 @@ function kontoSeiten() {
     seite('Schnittstellen', '/profil/schnittstellen/api-schluessel', (p) => p.getByRole('heading', { name: 'API-Schlüssel' }).waitFor()),
     seite('Abwesenheit', '/profil/abwesenheit', (p) => p.getByRole('switch', { name: 'Abwesend' }).waitFor()),
     seite('Fehler melden', '/profil/fehler-melden', (p) => p.getByLabel('Was ist passiert?').waitFor()),
-    seite('Ablago entdecken', '/entdecken', (p) => p.getByRole('region', { name: 'Tipps' }).getByRole('link').first().waitFor()),
+    seite('Ablago entdecken', '/entdecken', (p) => p.getByRole('region', { name: 'Tipps' }).getByRole('link').first().waitFor(), [
+      'main.rumpf',
+    ]),
     seite(
       'Benutzermenü',
-      '/profil/konto',
+      '/ablage/start',
       async (p) => {
         await p.locator('.benutzermenue .wer').click();
         await p.locator('.benutzermenue .menue').waitFor();

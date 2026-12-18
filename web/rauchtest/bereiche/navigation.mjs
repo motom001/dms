@@ -165,42 +165,58 @@ rauchtest('Fehler melden: Bereich in „Mein Konto“, „Meine Meldungen“ off
     .getByText(/^erledigt am /)
     .first()
     .waitFor();
-  const funde = await axePruefen(s, ['.profil']);
+  const funde = await axePruefen(s, ['.kontofenster']);
   assert.deepEqual(funde, [], `axe meldet Verstöße:\n${funde.join('\n')}`);
 });
 
-/* ---------- #1302: Weg zurück zur Ablage ---------- */
+/* ---------- #1302, #2198: Mein Konto als Fenster über der Ablage ---------- */
 
-rauchtest('Mein Konto: „Zurück zur Ablage“ führt zur zuletzt besuchten Seite der Ablage (#1302)', { als: JONAS }, async (s) => {
+rauchtest('Mein Konto: Fenster über der Ablage, ✕ und Esc führen zur zuletzt besuchten Seite (#1302, #2198)', { als: JONAS }, async (s) => {
   await ohneErstenRundgang();
   await s.goto(BASIS + '/ablage/post');
   await s.waitForLoadState('networkidle');
   for (const bereich of ['konto', 'darstellung', 'fehler-melden', 'abwesenheit']) {
+    // Ein Link auf /profil/… öffnet das Fenster gleich; darunter steht die Ablage.
     await s.goto(BASIS + `/profil/${bereich}`);
-    const zurueck = s.getByRole('link', { name: 'Zurück zur Ablage' });
-    await zurueck.waitFor();
-    assert.equal(new URL(await zurueck.evaluate((a) => a.href)).pathname, '/ablage/post', `${bereich}: falsches Ziel`);
+    await s.getByRole('dialog', { name: 'Mein Konto' }).waitFor();
+    assert.ok(await s.locator('.rahmen.ablage').count(), `${bereich}: Ablage fehlt unter dem Fenster`);
   }
-  await s.getByRole('link', { name: 'Zurück zur Ablage' }).click();
+  await s.getByRole('dialog', { name: 'Mein Konto' }).getByRole('button', { name: 'Schließen' }).click();
   await s.waitForURL(/\/ablage\/post$/);
-  // „Ablage“ in der Kopfzeile ist auch nicht gewählt als Weg erkennbar: Reiter-Form mit Rand.
-  await s.goto(BASIS + '/profil/konto');
-  const rand = await s
-    .getByRole('navigation', { name: 'Bereiche' })
-    .getByRole('link', { name: 'Ablage' })
-    .evaluate((a) => getComputedStyle(a).borderTopStyle);
-  assert.equal(rand, 'solid');
+  await s.getByRole('dialog', { name: 'Mein Konto' }).waitFor({ state: 'detached' });
+  await s.goto(BASIS + '/profil/sicherheit');
+  await s.getByRole('dialog', { name: 'Mein Konto' }).waitFor();
+  await s.keyboard.press('Escape');
+  await s.waitForURL(/\/ablage\/post$/);
+  // Die Zurück-Taste geht im Konto einen Schritt zurück und schließt das Fenster, sobald sie in der Ablage ankommt.
+  await s.goto(BASIS + '/ablage/post');
+  await s.waitForLoadState('networkidle');
+  await s.evaluate(() => {
+    history.pushState(null, '', '/profil');
+    dispatchEvent(new PopStateEvent('popstate'));
+  });
+  await s.getByRole('dialog', { name: 'Mein Konto' }).getByRole('link', { name: 'Darstellung' }).click();
+  await s.waitForURL(/\/profil\/darstellung$/);
+  await s.goBack();
+  await s.waitForURL(/\/profil$/);
+  await s.goBack();
+  await s.waitForURL(/\/ablage\/post$/);
+  await s.getByRole('dialog', { name: 'Mein Konto' }).waitFor({ state: 'detached' });
 });
 
-rauchtest('Handy: Mein Konto mit „Zurück zur Ablage“, Tippflächen (#1302)', { als: JONAS, handy: true }, async (s) => {
+rauchtest('Handy: Mein Konto füllt den Bildschirm, Tippflächen (#1302, #2198)', { als: JONAS, handy: true }, async (s) => {
   await ohneErstenRundgang();
-  // Am Handy steht „Zurück zur Ablage“ bei den Bereichen (#1826); jeder Schritt darunter führt oben einen zurück.
+  // Am Handy Schritt für Schritt (#1826); jeder Schritt darunter führt oben einen zurück.
   await s.goto(BASIS + '/profil/darstellung/schrift');
-  await s.getByRole('link', { name: 'Darstellung', exact: true }).click();
-  await s.getByRole('link', { name: 'Mein Konto', exact: true }).click();
-  await s.getByRole('link', { name: 'Zurück zur Ablage' }).waitFor();
+  const fenster = s.getByRole('dialog', { name: 'Mein Konto' });
+  await fenster.getByRole('link', { name: 'Darstellung', exact: true }).click();
+  await fenster.getByRole('link', { name: 'Mein Konto', exact: true }).click();
+  await fenster.getByRole('button', { name: 'Schließen' }).waitFor();
+  const box = await s.locator('.kontofenster .ba-dialog__window').boundingBox();
+  const breite = await s.evaluate(() => innerWidth);
+  assert.ok(box && Math.round(box.width) >= breite - 1, 'Fenster füllt den Bildschirm nicht');
   await keineWaagerechteRolle(s);
-  const zuKlein = await tippflaechenPruefen(s, ['.zurueck-ablage', '.kontoleiste']);
+  const zuKlein = await tippflaechenPruefen(s, ['.ba-dialog__close', '.kontoleiste']);
   assert.deepEqual(zuKlein, [], `Zu kleine Tippflächen:\n${zuKlein.join('\n')}`);
 });
 
@@ -287,7 +303,7 @@ rauchtest('Mein Konto → Laufwerk: oben Erklärung und Gerätewahl, darunter di
     const geraet = s.getByRole('radiogroup', { name: 'Dein Gerät' });
     await geraet.waitFor();
     // Reihenfolge: Erklärung, Gerät, dann die drei Schritte.
-    const titel = (await s.locator('main h2, main h3').allTextContents()).map((x) => x.trim());
+    const titel = (await s.locator('.kontofenster h2, .kontofenster h3').allTextContents()).map((x) => x.trim());
     const stelle = (t) => titel.findIndex((x) => x.startsWith(t));
     const folge = [
       'Als Laufwerk einbinden',
@@ -326,7 +342,7 @@ rauchtest('Handy: Laufwerk ohne waagerechtes Rollen, Gerätewahl mit 44-px-Tippf
     await s.goto(BASIS + '/profil/schnittstellen/laufwerk');
     await s.getByRole('radiogroup', { name: 'Dein Gerät' }).waitFor();
     await keineWaagerechteRolle(s);
-    const funde = await tippflaechenPruefen(s, ['main']);
+    const funde = await tippflaechenPruefen(s, ['.kontofenster']);
     assert.deepEqual(funde, [], `Zu kleine Tippflächen am Handy:\n${funde.join('\n')}`);
   }),
 );

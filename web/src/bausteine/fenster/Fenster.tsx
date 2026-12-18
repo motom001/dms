@@ -29,6 +29,8 @@ interface FensterProps {
   adresse?: string;
   /** Ob die Zurück-Taste es schließt (ein Eintrag im Verlauf). Vorgabe: ja. */
   verlauf?: boolean;
+  /** Eigene Klasse am Fenster, für Inhalte mit eigener Aufteilung (Mein Konto: drei Spalten, #2198). */
+  klasse?: string;
   children?: ReactNode;
 }
 
@@ -41,6 +43,7 @@ export function Fenster({
   knoepfe,
   adresse,
   verlauf = true,
+  klasse,
   children,
 }: FensterProps) {
   return (
@@ -53,6 +56,7 @@ export function Fenster({
       actions={knoepfe}
       address={adresse}
       history={verlauf}
+      className={klasse}
       texts={{ ...DIALOG_TEXTS_DE, close: t('oberflaeche.fenster.schliessen') }}>
       {children}
     </Dialog>
