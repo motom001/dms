@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { feldLabel } from '../../../../shared/src/beschriftung';
-import { zielErlaubt, type Feld as FeldDef, type Mappentyp, type Wert } from '../../../../shared/src/model';
+import { type Betrag, zielErlaubt, type Feld as FeldDef, type Mappentyp, type Wert } from '../../../../shared/src/model';
+import { gegenprobeBetrag } from '../../../../shared/src/erkennung/gegenprobe';
+import { regionZahl } from '../../../../shared/src/region';
 import { musterTeil, wertAusText } from '../../../../shared/src/uebernehmen';
 import { t } from '../../sprache';
 import type { Bruecke, FormularAnschluss, Marke, Nutzlast } from '../bruecke';
@@ -9,7 +11,7 @@ import { kurz } from './hilfen';
 import { VerweisBelege } from './teile';
 
 /** Meldung oben in der Mitte: übernommen, passt nicht, erst ein Feld wählen. */
-export type UeMeldung = { text: string; art: 'gut' | 'warn' } | null;
+export type UeMeldung = { text: string; art: 'gut' | 'warn'; aktion?: { text: string; tun(): void } } | null;
 
 /**
  * Brücke zwischen Dokument und Formular (#934): welches Feld hervorgehoben und welches gewählt ist, Werte vom Dokument
@@ -21,7 +23,8 @@ export function useBrueckeZustand(zielTyp: Mappentyp | undefined, erkannt: Erkan
   const [meldung, setMeldung] = useState<UeMeldung>(null);
   useEffect(() => {
     if (!meldung) return;
-    const z = window.setTimeout(() => setMeldung(null), 5000);
+    // Mit Knopf (#2189) länger – man soll ihn lesen und drücken können.
+    const z = window.setTimeout(() => setMeldung(null), meldung.aktion ? 20000 : 5000);
     return () => window.clearTimeout(z);
   }, [meldung]);
   const anschluss = useRef<FormularAnschluss | null>(null);
@@ -49,6 +52,25 @@ export function useBrueckeZustand(zielTyp: Mappentyp | undefined, erkannt: Erkan
     // Feldmuster (#1607): passt kein Teil, steht der Text trotzdem im Feld – mit Hinweis statt stiller Übernahme.
     if (f.typ === 'text' && f.muster && typeof wert === 'string' && musterTeil(f.muster, wert) !== wert) {
       setMeldung({ art: 'warn', text: t('ablage.uebernehmen.muster-passt-nicht', { text: kurz(wert), feld: feldLabel(f) }) });
+      return;
+    }
+    // Gegenprobe (#2189): Ergeben die Posten auf der Seite einen anderen Betrag, fragt Ablago nach.
+    const probe = f.typ === 'betrag' && n.kontext ? gegenprobe(wert as Betrag, n.kontext) : null;
+    if (probe) {
+      setMeldung({
+        art: 'warn',
+        text: t(probe.verlesen ? 'ablage.uebernehmen.posten-verlesen' : 'ablage.uebernehmen.posten-anders', {
+          text: kurz(n.text),
+          betrag: probe.text,
+        }),
+        aktion: {
+          text: t('ablage.uebernehmen.posten-nehmen', { betrag: probe.text }),
+          tun: () => {
+            a.setze(f.key, probe.wert);
+            setMeldung({ art: 'gut', text: t('ablage.uebernehmen.uebernommen', { text: probe.text, feld: feldLabel(f) }) });
+          },
+        },
+      });
       return;
     }
     setMeldung({
@@ -114,6 +136,17 @@ export function useBrueckeZustand(zielTyp: Mappentyp | undefined, erkannt: Erkan
     [marken, hervor, aktiv, nimm, anschliessen, unterFeld, fenster],
   );
   return { bruecke, hervor, setHervor, meldung, setMeldung, insAktive };
+}
+
+/** Gegenprobe eines Betrags über die Summe der Posten auf der Seite (#2189); null = passt oder nichts zu prüfen. */
+function gegenprobe(wert: Betrag, kontext: string): { wert: Betrag; text: string; verlesen: boolean } | null {
+  const g = gegenprobeBetrag(kontext, wert.betrag);
+  if (!g || g.art === 'passt') return null;
+  return {
+    wert: { ...wert, betrag: g.betrag },
+    text: regionZahl(g.betrag, { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
+    verlesen: g.art === 'verlesen',
+  };
 }
 
 /** Wert fürs Feld aus dem, was vom Dokument kommt: Verweis nur aus einem Rahmen mit Mappe, sonst aus Wert oder Text. */

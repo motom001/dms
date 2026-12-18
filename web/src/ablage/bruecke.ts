@@ -23,6 +23,8 @@ export interface Nutzlast {
   mappeId?: string;
   typId?: string;
   titel?: string;
+  /** Text der Seite, von der der Wert kommt (#2189): für die Gegenprobe eines Betrags über die Summe der Posten. */
+  kontext?: string;
 }
 
 /** Ein nummerierter, farbiger Rahmen an einer Fundstelle (oder nur die Nummer am Feld, wenn die Stelle fehlt). */
