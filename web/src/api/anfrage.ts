@@ -7,6 +7,7 @@ import { istAusfall, istDatenbankAusfall } from '../../../shared/src/erreichbark
 import { t } from '../sprache';
 import { sprache } from '../../../shared/src/sprache';
 import { nimmCodeAusAdresse } from '../einrichtungslink';
+import { beobachte, istNeuerAuftrag } from '../auftrag-fertig';
 
 export class ApiFehler extends Error {
   constructor(
@@ -245,6 +246,9 @@ async function anfrageEinmal<T>(methode: string, url: string, body?: unknown, st
     throw new ApiFehler(r.status, daten?.fehler ?? t('oberflaeche.api.fehler', { status: r.status }), daten?.details);
   }
   nachErfolg(methode, url, gesendetAktiv, still);
+  // Ein gerade angestoßener Auftrag (#2181): Dieser Tab wartet auf sein Ende und meldet es ruhig, auch nach dem Verlassen der Seite.
+  if (methode === 'POST' && istNeuerAuftrag(daten))
+    beobachte({ quelle: 'auftrag', id: daten.id, titel: daten.titel, pfad: location.pathname + location.search });
   return daten as T;
 }
 export async function sendeDatei(url: string, datei: Blob, methode: 'POST' | 'PUT' = 'POST'): Promise<unknown> {

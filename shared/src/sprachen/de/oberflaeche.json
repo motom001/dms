@@ -781,5 +781,19 @@
   "wiederherstellen.angaben.fingerabdruck": "Fingerabdruck",
   "wiederherstellen.angaben.platz": "Platz zum Einspielen",
   "wiederherstellen.angaben.platz.wert": "etwa {benoetigt} · frei {frei}",
-  "wiederherstellen.angaben.platz.unbekannt": "etwa {benoetigt}"
+  "wiederherstellen.angaben.platz.unbekannt": "etwa {benoetigt}",
+  "auftrag-fertig.fertig": "Fertig: {titel}",
+  "auftrag-fertig.fehler": "Fehlgeschlagen: {titel} – {fehler}",
+  "auftrag-fertig.fehler-ohne-grund": "Fehlgeschlagen: {titel}",
+  "auftrag-fertig.ansehen": "Ansehen",
+  "auftrag-fertig.schliessen": "Hinweis schließen",
+  "auftrag-fertig.sicherung": "Sicherung",
+  "auftrag-fertig.am-bereich-fertig": "fertig",
+  "auftrag-fertig.am-bereich-fehler": "Fehler",
+  "auftrag-fertig.am-bereich-titel": "Ein Auftrag, den du hier angestoßen hast, ist fertig.",
+  "auftrag-fertig.am-bereich-titel-fehler": "Ein Auftrag, den du hier angestoßen hast, ist fehlgeschlagen.",
+  "auftrag-fertig.meldung.sicherung-fertig": "Die Sicherung ist fertig.",
+  "auftrag-fertig.meldung.sicherung-fehler": "Die Sicherung ist fehlgeschlagen.",
+  "auftrag-fertig.meldung.auftrag-fertig": "Dein Auftrag in der Werkbank ist fertig.",
+  "auftrag-fertig.meldung.auftrag-fehler": "Dein Auftrag in der Werkbank ist fehlgeschlagen."
 }

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from '../../ort';
 import { t, tn } from '../../sprache';
-import { Knopf, Suchfeld, Zahl } from '../../bausteine';
+import { Etikett, Knopf, Suchfeld, Zahl } from '../../bausteine';
 import { HandyBereiche } from './HandyBereiche';
 import { bereichPasst, GRUPPEN, GRUPPEN_VORGABE, type Gruppe } from '../../../../shared/src/werkbankansicht';
 
@@ -18,6 +18,8 @@ export interface WerkbankEintrag {
   nurSuche?: true;
   /** Wohin der Eintrag führt, wenn nicht nach /werkbank/<pfad> (#1570: Seite eines mitgelieferten Anbieters). */
   weg?: string;
+  /** Ein hier angestoßener Auftrag ist zu Ende (#2181) – bis man den Bereich öffnet. */
+  auftrag?: 'fertig' | 'fehler';
 }
 
 /**
@@ -177,6 +179,21 @@ function navEintrag(e: WerkbankEintrag, bereich: string, zeigen: (pfad: string) 
       ) : e.zahl !== undefined ? (
         <Zahl wert={e.zahl} />
       ) : null}
+      {e.auftrag && <AuftragAmBereich art={e.auftrag} />}
     </Link>
+  );
+}
+
+/** „fertig“ am Bereich (#2181): ein hier angestoßener Auftrag ist zu Ende; grün, ein Fehlschlag gelb. */
+function AuftragAmBereich({ art }: { art: 'fertig' | 'fehler' }) {
+  const gut = art === 'fertig';
+  return (
+    <Etikett
+      art={gut ? 'gut' : 'warn'}
+      punkt
+      klein
+      title={gut ? t('oberflaeche.auftrag-fertig.am-bereich-titel') : t('oberflaeche.auftrag-fertig.am-bereich-titel-fehler')}>
+      {gut ? t('oberflaeche.auftrag-fertig.am-bereich-fertig') : t('oberflaeche.auftrag-fertig.am-bereich-fehler')}
+    </Etikett>
   );
 }

@@ -781,5 +781,19 @@
   "wiederherstellen.angaben.fingerabdruck": "Fingerprint",
   "wiederherstellen.angaben.platz": "Space to restore",
   "wiederherstellen.angaben.platz.wert": "about {benoetigt} · {frei} free",
-  "wiederherstellen.angaben.platz.unbekannt": "about {benoetigt}"
+  "wiederherstellen.angaben.platz.unbekannt": "about {benoetigt}",
+  "auftrag-fertig.fertig": "Done: {titel}",
+  "auftrag-fertig.fehler": "Failed: {titel} – {fehler}",
+  "auftrag-fertig.fehler-ohne-grund": "Failed: {titel}",
+  "auftrag-fertig.ansehen": "View",
+  "auftrag-fertig.schliessen": "Close notice",
+  "auftrag-fertig.sicherung": "Backup",
+  "auftrag-fertig.am-bereich-fertig": "done",
+  "auftrag-fertig.am-bereich-fehler": "error",
+  "auftrag-fertig.am-bereich-titel": "A job you started here is done.",
+  "auftrag-fertig.am-bereich-titel-fehler": "A job you started here has failed.",
+  "auftrag-fertig.meldung.sicherung-fertig": "The backup is done.",
+  "auftrag-fertig.meldung.sicherung-fehler": "The backup has failed.",
+  "auftrag-fertig.meldung.auftrag-fertig": "Your job in the Workbench is done.",
+  "auftrag-fertig.meldung.auftrag-fehler": "Your job in the Workbench has failed."
 }

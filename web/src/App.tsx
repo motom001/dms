@@ -45,6 +45,8 @@ import {
 } from './tabzeichen';
 import { emailAnzeige } from '../../shared/src/schutzart';
 import { Profilbild } from './profil/Profilbild';
+import { AuftragFertigZeilen, useAuftragWache } from './AuftragFertig';
+import { useAuftragFertig } from './auftrag-fertig';
 
 /**
  * Suchfeld oben in der Werkbank (#1218)? Vorschlag Qualität (bis Thomas entscheidet): nein – die Werkbank hat ihre
@@ -95,13 +97,17 @@ export function App() {
     return () => removeEventListener(BROWSER_MELDUNG_GEAENDERT, neuLesen);
   }, [ich.id]);
   useBrowserMeldung(tabAn && !admin && d.geladen && meldungAn, neu, marke);
+  // Fertige Aufträge ruhig melden (#2181): Zeile oben, Punkt im Tab, Benachrichtigung des Browsers – auch im Verwaltungsmodus,
+  // denn sie nennt nur, dass ein Auftrag fertig ist. „Neues im Tab“ aus schaltet Punkt und Benachrichtigung mit ab.
+  useAuftragWache({ pfad, browserMeldung: tabAn && meldungAn, marke });
+  const auftragFertig = useAuftragFertig().fertig.some((f) => f.zeile);
   useEffect(() => {
     document.title = tabTitel(
       `${marke} – ${entdeckenSeite ? t('entdecken.menue') : { ablage: t('oberflaeche.app.ablage'), werkbank: t('oberflaeche.app.werkbank'), profil: t('oberflaeche.app.mein-konto') }[bereich]}`,
       neu,
     );
   }, [marke, bereich, entdeckenSeite, neu]);
-  const punkt = neu > 0;
+  const punkt = neu > 0 || (tabAn && auftragFertig);
   useEffect(() => {
     void setzeTabSymbol(symbol, punkt);
   }, [symbol, punkt]);
@@ -207,6 +213,7 @@ export function App() {
         }}
       />
       <WartungsBanner admin={admin} abgemeldet={() => void aktualisieren()} />
+      {!vertretung && <AuftragFertigZeilen />}
       {/* Verwaltungsmodus (#819, #1252): in Werkbank und Mein Konto eine ruhige Zeile, in der Ablage der rote Balken. */}
       {admin && !vertretung && (
         <Verwaltungsbalken ruhig={bereich !== 'ablage' || entdeckenSeite} stand={verwaltungsmodus} beenden={verwaltungBeenden} />

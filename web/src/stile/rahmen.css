@@ -118,6 +118,14 @@
 .hinweisbanner { background: var(--warn-zart); color: var(--tinte); border-bottom: 1px solid var(--linie); }
 .vertretungsbanner p, .hinweisbanner p { margin: 0; }
 .hinweisbanner ul { margin: 4px 0 0; padding-left: 18px; }
+/* Fertige Aufträge (#2181): ruhige Zeile wie der Verwaltungsbalken in der Werkbank; nur ein Fehlschlag ist gelb. */
+.auftragfertig { border-bottom: 1px solid var(--linie); background: var(--flaeche); font-size: calc(12.5px * var(--skala, 1)); }
+.af-zeile { display: flex; gap: 4px 10px; align-items: center; flex-wrap: wrap; margin: 0; padding: 4px max(16px, env(safe-area-inset-left)); color: var(--leise); }
+.af-zeile + .af-zeile { border-top: 1px solid var(--linie); }
+.af-zeile.gut > svg { color: var(--gruen); }
+.af-zeile.fehler { background: var(--warn-zart); color: var(--tinte); }
+.af-zeile.fehler > svg { color: var(--warn); }
+.af-text { flex: 1 1 240px; }
 /* Zeitmessung (Entwicklermodus) */
 .messpanel { position: fixed; right: 12px; bottom: 12px; z-index: var(--ebene-panel); width: min(380px, calc(100vw - 24px)); background: var(--flaeche); border: 1px solid var(--linie-stark); border-radius: var(--r); box-shadow: 0 10px 30px var(--schatten); font-size: calc(12.5px * var(--skala, 1)); }
 /* Zeitmessung (Entwicklermodus): Kopf zum Auf- und Zuklappen. */

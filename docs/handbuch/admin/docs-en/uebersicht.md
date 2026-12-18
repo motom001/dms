@@ -49,6 +49,17 @@ Buttons such as **Test connection** or **Check now** are above it in the form; o
 
 To **create** something, every list has a green button at the top right that names the item – in the Workbench **+ Folder type**, **+ Number sequence**, **+ Template** …, in the Library for example **+ Contract**.
 
+### When a job is done { #auftrag-fertig }
+
+Some things run for a while in the background – **Back up now**, the [full export](export.md), *Assign numbers retrospectively*, *Check all files* … You can leave the page and carry on. If a job you started yourself runs for longer than about half a minute, Ablago quietly lets you know when it is done:
+
+- **A quiet line at the top**, wherever you are – in the Workbench, in the Library and under My account: “Done: Full export” with **View**. It disappears by itself after a few seconds. If the job **failed**, the line is yellow, gives the reason and stays until you close it or open the page.
+- **“done” next to the area** in the Workbench sidebar (yellow “error” if it failed), until you open the area once.
+- **The dot in the tab** while the line is showing – if [New items in the tab](https://help.ablago.app/benutzer/aktuell/en/profil/#im-tab) is on.
+- **The browser notification**, if you switched it on for this device ([My account → Appearance](https://help.ablago.app/benutzer/aktuell/en/profil/#browser-meldung)) and Ablago is in the background. It only says “The backup is done” or “Your job in the Workbench is done” – no title, because a job can name a person (“Access request for …”) and the notification also appears on the lock screen.
+
+If you are on the job’s page, you see the end there and no notice comes. Only the tab in which you started the job reports it, and only while it is open – without any third-party push service and without email. While the tab is in the background, the browser checks less often, so the notice can come up to a minute later. If you end admin mode before the job is done, there is no notice. That a backup **failed** you also learn [by email](sicherung.md#hinweise-bei-problemen), as before.
+
 ## The workbench on a phone { #am-handy }
 
 On a phone the workbench uses the screen for the content. What it looks like depends on the **width**, not on the device: up to 767 pixels – any phone – you get the phone view; an **iPad in portrait** (from 768 pixels) and in landscape shows the full workbench as on a computer. Turn the device and the view changes with it. On an iPad in portrait (768 to 820 pixels) the bar with the areas starts collapsed so that the list and the page have room; the narrow tab on the left expands it, and it then stays that way. There is no separate template for the phone: your [template](#werkbank-anpassen) applies on all devices.
