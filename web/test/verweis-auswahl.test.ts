@@ -114,7 +114,7 @@ describe('Verweisfeld mit dem Auswahlfeld (#2192)', () => {
   });
 
   it('nennt sich nach der Beschriftung des Felds, sonst nach eingabeLabel', () => {
-    const html = renderToStaticMarkup(h(Feld, { beschriftung: 'Aussteller', id: 'feld-aussteller' }, () => h('span', {}, zeichne())));
+    const html = renderToStaticMarkup(h(Feld, { beschriftung: 'Aussteller', id: 'feld-aussteller' }, h('input', { type: 'text' })));
     assert.match(html, new RegExp(`<label[^>]*id="${beschriftungVon('feld-aussteller')}"`));
     const input = /<input[^>]*>/.exec(zeichne())?.[0] ?? '';
     assert.match(input, new RegExp(`aria-labelledby="${beschriftungVon('feld-aussteller')}"`));
