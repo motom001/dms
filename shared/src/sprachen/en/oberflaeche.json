@@ -803,7 +803,7 @@
   "fenster.zustand.wartet": "waiting",
   "fenster.zustand.fehler": "failed",
   "muster.fenster.titel": "Dialog",
-  "muster.fenster.text": "A flow with steps and one decision opens in a window over the page: steps in the middle, hint and buttons fixed at the bottom. Esc, ✕ and the back button close it.",
+  "muster.fenster.text": "A flow with steps and one decision opens in a window over the page: steps in the middle, hint and buttons fixed at the bottom. Esc, “Close” at the top right and the back button close it.",
   "muster.fenster.oeffnen": "Update all (5)",
   "muster.fenster.fenstertitel": "Update 5 packages",
   "muster.fenster.einleitung": "Ablago does everything in one go. One thing only you can decide.",
