@@ -726,7 +726,7 @@ The level under "Customise the workbench" for a household that sets up more itse
 See also: [Business](#betrieb), [Customise the workbench](#werkbank-anpassen), [Library](#ablage).
 
 <a id="auftrag"></a>**Job** (*Auftrag*) · ✗ technical term · administration  
-Work that Ablago does in the background and whose progress you can see, e.g. creating load test data, full export, assigning numbers retrospectively. Only one job runs at a time. Work for people is called a task.
+Work that Ablago does in the background and whose progress you can see, e.g. full export, assigning numbers retrospectively. Only one job runs at a time. Work for people is called a task.
 
 <a id="schlussel"></a>**Key** (*Schlüssel*) · ~ with explanation · administration  
 The secret key with which password fields and backups are encrypted. It is never in the database. The fixed name of a field, on the other hand, is called identifier.  
@@ -737,7 +737,7 @@ The page where you set when Ablago warns or holds back – thresholds for storag
 See also: [System health](#systemzustand), [Storage space](#speicherplatz).
 
 <a id="lasttest-daten"></a>**Load test data** (*Lasttest-Daten*) · ✓ everyday word · administration  
-Many generated folders with random values for load tests and measurements, only at the level "Everything". To try Ablago with consistent documents, use the demo data.
+Many generated folders with random values that the load test creates for its measurements; only in load test mode, not in the workbench. To try Ablago with consistent documents, use the demo data.
 
 <a id="protokoll"></a>**Log** (*Protokoll*) · ~ with explanation · advanced users  
 The server's running operating log with modules and levels (Workbench → Log). A folder's story, on the other hand, is called history.  

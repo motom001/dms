@@ -47,10 +47,10 @@ describe('Werkbank für alle (#1957): Migration 131', { skip: !pg && 'ohne TEST_
     const folge = { ablage: ['demodaten', 'pakete'] };
     await sql`INSERT INTO einstellungen (haushalt_id, schluessel, wert) VALUES
       (${H}, 'werkbank_ansicht', ${sql.json({ vorlage: 'einsteiger', ein: ['webdav'], aus: ['papierkorb', 'protokoll'], folge })}),
-      (${H}, ${P}, ${sql.json({ ein: ['protokoll', 'demo'], vorlage: 'alles' })}),
-      (${H}, ${Q}, ${sql.json({ ein: ['demo'], experte: true })}),
+      (${H}, ${P}, ${sql.json({ ein: ['protokoll', 'anbindung'], vorlage: 'alles' })}),
+      (${H}, ${Q}, ${sql.json({ ein: ['anbindung'], experte: true })}),
       (${H}, ${R}, ${sql.json({ ein: [] })}),
-      (${H2}, ${P}, ${sql.json({ ein: ['demo'] })}),
+      (${H2}, ${P}, ${sql.json({ ein: ['anbindung'] })}),
       (${H3}, 'werkbank_ansicht', ${sql.json({ vorlage: 'haushalt', ein: [], aus: ['vollexport'] })})`;
 
     await migriere(sql, alle, () => {});
@@ -66,8 +66,8 @@ describe('Werkbank für alle (#1957): Migration 131', { skip: !pg && 'ohne TEST_
     assert.equal(w.vorlage, 'einsteiger', 'eigene Stufe fällt weg');
     assert.deepEqual([...w.ein].sort(), [
       'ablaufvorlagen',
+      'anbindung',
       'automatisierungen',
-      'demo',
       'protokoll',
       'rundgaenge',
       'texterkennung',
@@ -78,7 +78,7 @@ describe('Werkbank für alle (#1957): Migration 131', { skip: !pg && 'ohne TEST_
     assert.deepEqual(w.aus, ['papierkorb'], 'eingeblendet heißt nicht mehr ausgeblendet');
     assert.deepEqual(w.folge, folge, 'Reihenfolge bleibt');
     const gelesen = liesAnsicht(w)!;
-    assert.ok(fuerAlle(gelesen, 'protokoll') && fuerAlle(gelesen, 'demo'));
+    assert.ok(fuerAlle(gelesen, 'protokoll') && fuerAlle(gelesen, 'anbindung'));
     assert.ok(!fuerAlle(gelesen, 'papierkorb'));
     // Nie angepasst: Es bleibt alles sichtbar, nur die eigene Auswahl ist weg.
     assert.deepEqual(await ansicht(H2), {});

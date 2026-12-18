@@ -32,7 +32,7 @@ import { Verwaltung } from './werkbank/verwaltung';
 import { pgEinstellungen } from './einstellungen/einstellungen';
 import { eigeneVersion } from './system/system';
 import { createServer, type Server } from 'node:http';
-import { Lasttestmodus, lasttestSkript, pruefeZiel } from './lasttest/lasttestmodus';
+import { Lasttestmodus, lasttestSkript, pruefeZiel, testdatenAn } from './lasttest/lasttestmodus';
 import { type GruppenStand } from './lasttest/prozessgruppen';
 import { erkenneSpeicherart } from './lasttest/speicherart';
 import { Fernlaeufer } from './laeufer/fern';
@@ -521,6 +521,8 @@ const app = await baueApp(dienst, konten, {
   postfachOAuth,
   ordner: ordnerPruefung,
   lasttestAbbruch: () => lasttestAbbruch,
+  // Bricht der Lasttest vor dem Start ab, läuft Ablago normal weiter – dann ohne die Erzeuger.
+  testdaten: () => testdatenAn(env) && !lasttestAbbruch,
   fehlermeldungen,
   verwaltung,
   verbund,

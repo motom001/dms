@@ -62,7 +62,6 @@ const BEREICHE = [
   'protokoll',
   'fehlermeldungen',
   'wartung',
-  'demo',
 ];
 /** Bereiche mit Liste in der Mitte: dazu der erste Eintrag und, wo es das gibt, „neu“. */
 const MIT_NEU = [

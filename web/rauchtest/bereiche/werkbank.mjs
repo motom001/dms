@@ -422,7 +422,7 @@ const STUFE_NEU = {
   selbstaendig: ['nummernkreise', 'aufbewahrung', 'auskuenfte', 'loeschkonzept', 'loeschprotokoll'],
   // Rundgänge ab Betrieb (#1298).
   organisation: ['rundgaenge', 'designs'],
-  alles: ['anbindung', 'demo'],
+  alles: ['anbindung'],
 };
 // Stehen nur unter einer Bedingung in der Leiste (Archivmodus, eingebundener Ordner). Die Gruppe Datenschutz hängt seit
 // #1319 nur an der Stufe – auch in dieser privat genutzten Testinstallation steht sie ab Selbständig da.
@@ -558,9 +558,10 @@ rauchtest('Werkbank → Demo-Daten: Persona wählen, Pakete vorher genannt, lade
   const eml = await s.request.get(BASIS + '/demodaten/beispiel-email.eml');
   assert.equal(eml.status(), 200);
   assert.match(await eml.text(), /^From: /);
-  // Getrennt von den Lasttest-Daten: eigener Name in der Leiste.
+  // Eigener Name in der Leiste; die Lasttest-Daten stehen nicht mehr in der Werkbank (#1919).
   const leiste = s.getByRole('complementary', { name: 'Bereiche' });
   await leiste.getByRole('link', { name: /^Demo-Daten/ }).waitFor();
+  assert.equal(await leiste.getByRole('link', { name: /^Lasttest-Daten/ }).count(), 0);
   const funde = [];
   for (const schema of ['light', 'dark']) {
     await schemaWechseln(s, schema);

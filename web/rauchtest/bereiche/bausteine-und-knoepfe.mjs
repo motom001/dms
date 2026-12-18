@@ -263,7 +263,6 @@ rauchtest(
       'protokoll',
       'fehlermeldungen',
       'wartung',
-      'demo',
     ].map((b) => `/werkbank/${b}`);
     const leiste = await bereiche.evaluate((b) =>
       [...b.querySelectorAll('a[href^="/werkbank/"]')].map((a) => a.getAttribute('href').split(/[?#]/)[0]),

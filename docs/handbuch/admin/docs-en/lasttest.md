@@ -124,10 +124,11 @@ The load test is in the image as the command `dms-lasttest`. That way you measur
       -v /path/to/dms-test/geheim:/data/geheim \
       -v /path/to/dms-test/sicherung:/data/sicherung \
       -v /path/to/dms-test/postgres:/data/postgres \
+      -e ABLAGO_LASTTEST_DATEN=ja \
       ghcr.io/motom001/dms-komplett:stabil
     ```
 
-    If you want to measure the variant with a separate database, take your template (Compose file) as a project of its own, e.g. `dms-test`, with other folders and another port – the way in the browser with `ABLAGO_LASTTEST` also works there. Don't set it up – the load test does that.
+    `ABLAGO_LASTTEST_DATEN=ja` switches on the generators for load test folders; without the variable they only exist in the way via the browser (`ABLAGO_LASTTEST`). If you want to measure the variant with a separate database, take your template (Compose file) as a project of its own, e.g. `dms-test`, with other folders and another port – the way in the browser with `ABLAGO_LASTTEST` also works there. Don't set it up – the load test does that.
 
 2. **Start a level** – in the test container, i.e. on the same device:
 
@@ -194,6 +195,22 @@ Start with `docker compose up -d`, then continue with step 2 above (page in the 
 
 !!! warning "Database and files belong together"
     With the volumes, the database **and** the documents are kept between two runs; the next run reuses the load test folders. If you leave out the volumes, **both** containers have to be recreated before every run – `docker compose down`, then `docker compose up -d`. If only the `app` container is recreated, the database stays but the documents' files are missing. Ablago keeps running (the affected documents answer with “The file for this document is missing”), but the measurement counts errors instead of load. The load test checks this at the start and warns with “Documents without a file: n – is `/data` mounted as a volume?”.
+
+## Load test data {#lasttest-daten}
+
+The load test creates its load test folders itself; the workbench no longer has a page for them. To try Ablago out with consistent documents, use the [demo data](demodaten.md).
+
+The generators behind it exist only in load test mode, that is with `ABLAGO_LASTTEST` or `ABLAGO_LASTTEST_DATEN=ja`. Otherwise the endpoints answer "not found":
+
+| Endpoint | What |
+| --- | --- |
+| `POST /api/werkbank/demo` | creates up to 50,000 load test folders per run, with documents if wanted; a seed (`startwert`) makes the run repeatable |
+| `POST /api/werkbank/demo/abschaetzung` | estimates folders, documents, size and free space beforehand |
+| `GET /api/werkbank/demo` | counts the load test folders per folder type |
+| `DELETE /api/werkbank/demo` | removes all load test folders with their documents, at once and without the bin |
+| `POST /api/beispiele` | creates the example folder types *Contract partner*, *Contract*, *Invoice* and *Payment* in an empty archive |
+
+Load test folders are marked, trigger no events for packages and are not in the deletion log. The system folder types *User*, *Role* and *Post* get none. They can always be removed, also without load test mode.
 
 ## Reading the result {#ergebnis-lesen}
 

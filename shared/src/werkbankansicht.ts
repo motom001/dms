@@ -185,7 +185,6 @@ const EINTRAEGE = [
   { pfad: 'fehlermeldungen', gruppe: 'wartung', ab: H, hilfe: 'werkbank.fehlermeldungen', mitte: true },
   // Wartung (#725): Wartungsmodus und Wartungsoperationen auf einer Seite.
   { pfad: 'wartung', gruppe: 'wartung', ab: H, hilfe: 'werkbank.wartungsmodus' },
-  { pfad: 'demo', gruppe: 'wartung', ab: A, hilfe: 'werkbank.demo' },
 ] as const satisfies readonly Eintrag[];
 
 /** Kennung einer Werkbank-Seite aus der Liste (ohne die Übersicht). */

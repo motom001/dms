@@ -256,7 +256,7 @@ describe('Merkmal „beruflich genutzt“ und Anzeige-Bedingungen (#1032, #1033)
       'selbstaendig',
       'Vorgabe der Vorlage (#987): beruflich → Selbständig',
     );
-    await d.werkbank.setzeWerkbankAnsicht({ email: 'x' }, { installation: { vorlage: 'selbstaendig', ein: ['demo'], aus: [] } });
+    await d.werkbank.setzeWerkbankAnsicht({ email: 'x' }, { installation: { vorlage: 'selbstaendig', ein: ['anbindung'], aus: [] } });
     await d.werkbank.setzeMerkmale({ beruflich: false }, 'markus@example.org');
     assert.equal(await d.kern.einstellungen!.lies('merkmale'), null);
     assert.equal((await d.werkbank.werkbankAnsicht()).installation.vorlage, 'selbstaendig', 'angepasste Leiste bleibt');

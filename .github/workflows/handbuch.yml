@@ -105,6 +105,8 @@ jobs:
           ABLAGO_DATENWURZEL: ${{ runner.temp }}/daten
           PORT: '3000'
           ABLAGO_VERSION: handbuch
+          # Testdaten-Erzeuger (#1919): Kern-Beispiele und Lasttest-Daten gibt es nur damit.
+          ABLAGO_LASTTEST_DATEN: ja
           # Bild des Schritts „Einrichtungscode“ (#1965): Aus dem Heimnetz – hier localhost – fragt Ablago sonst nicht danach.
           ABLAGO_EINRICHTUNGSCODE: immer
           # Ein Prozess wie bisher (gleiche Bilder des Systemzustands): Ohne ABLAGO_PROZESSE nähme Ablago seit #1309 zwei.
@@ -357,7 +359,7 @@ jobs:
           fi
           # Die Anleitung für den Raspberry Pi (#578) zeigt ein paar Bilder des Einrichtungsassistenten selbst.
           mkdir -p docs/handbuch/installieren/docs/bilder
-          for b in einrichtung-code einrichtung-pakete anmelden werkbank-demo; do
+          for b in einrichtung-code einrichtung-pakete anmelden; do
             cp "docs/handbuch/bilder/$b.png" docs/handbuch/installieren/docs/bilder/
             # Englische Fassung, falls aufgenommen (#730)
             if [ -f "docs/handbuch/bilder/en/$b.png" ]; then mkdir -p docs/handbuch/installieren/docs/bilder/en; cp "docs/handbuch/bilder/en/$b.png" docs/handbuch/installieren/docs/bilder/en/; fi

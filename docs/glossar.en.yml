@@ -569,7 +569,7 @@ begriffe:
     beschreibung: How full the data folders are, with thresholds for warnings (under system health).
   Lasttest-Daten:
     begriff: Load test data
-    beschreibung: Many generated folders with random values for load tests and measurements, only at the level "Everything". To try Ablago with consistent documents, use the demo data.
+    beschreibung: Many generated folders with random values that the load test creates for its measurements; only in load test mode, not in the workbench. To try Ablago with consistent documents, use the demo data.
   Demo-Daten:
     begriff: Demo data
     beschreibung: Consistent, invented documents to try out, from the public demo set (dms-grundlagen, CC BY 4.0) – folders and post of a persona or life story, the packages needed come along. In "New post" the right folder is suggested. Gone again in one click; your own data and what you changed stay. Replaces the former example Library.
@@ -605,7 +605,7 @@ begriffe:
     beschreibung: The command "dms" in the container for emergencies and operation.
   Auftrag:
     begriff: Job
-    beschreibung: Work that Ablago does in the background and whose progress you can see, e.g. creating load test data, full export, assigning numbers retrospectively. Only one job runs at a time. Work for people is called a task.
+    beschreibung: Work that Ablago does in the background and whose progress you can see, e.g. full export, assigning numbers retrospectively. Only one job runs at a time. Work for people is called a task.
   Startseite anpassen:
     begriff: Customise home page
     beschreibung: Everyone puts together their own home page – which tiles it shows, in which order and size (small, medium, large). Any view can be added as a number or a list, and folders can be pinned. Applies only to yourself; "Back to default" restores the home page as shipped.

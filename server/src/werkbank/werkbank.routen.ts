@@ -118,7 +118,11 @@ function beispielUndProtokollRouten(k: RoutenKontext): Route[] {
       methode: 'POST',
       pfad: '/api/werkbank/beispielablage',
       zugang: 'admin',
-      handler: async (a) => ok(await pakete.mitSperre(() => beispielAblage().anlegen(wer(a)))),
+      // Anlegen nur noch als Testdaten (#1919, für Messungen); Entfernen bleibt für Ablagen, die sie noch haben.
+      handler: async (a) => {
+        if (!x.testdaten?.()) throw new Fachfehler(404, t('meldungen.routen.nur-testdaten'));
+        return ok(await pakete.mitSperre(() => beispielAblage().anlegen(wer(a))));
+      },
     },
     {
       methode: 'DELETE',

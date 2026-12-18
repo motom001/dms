@@ -11,7 +11,7 @@ The **workbench** only exists in [Administration mode](verwalten.md#der-verwaltu
 | **Post and intake** | [Mailboxes](postfaecher.md), [Intake folder](eingangsordner.md) (only if the folder is mounted), [WebDAV drive](webdav.md), [Synonyms](suche.md#gleichbedeutende-worter) |
 | **Back up data** | [Backup](sicherung.md), [Full export](export.md), [Bin](papierkorb.md) |
 | **Settings** | [Email and address](installation.md#e-mail-und-adresse), [Limits and warnings](technik.md#last), [Region](region.md), [Languages](sprachen.md), [Own organisation](organisation.md), [Tasks](aufgaben.md#werkbank-aufgaben), [Sign-in protection](anmeldeschutz.md), [Themes](designs.md), [Database connection](installation.md#datenbank-anbindung) |
-| **Maintenance and troubleshooting** | [System health](speicherplatz.md), [Log](fehlersuche.md#protokoll), [Reported errors](fehlersuche.md#gemeldete-fehler), [Maintenance](wartungsmodus.md), [Load test data](demo.md) |
+| **Maintenance and troubleshooting** | [System health](speicherplatz.md), [Log](fehlersuche.md#protokoll), [Reported errors](fehlersuche.md#gemeldete-fehler), [Maintenance](wartungsmodus.md) |
 <!-- /bereiche:gruppen -->
 
 Every setting has exactly one place. The areas' addresses (`/werkbank/sicherung` …) stayed the same when they were re-sorted in version 0.116; bookmarks and a saved selection under *Customise workbench* still apply.
@@ -261,8 +261,7 @@ You choose the level in the setup wizard in the step “Use” and later here. E
 | [Log](fehlersuche.md#protokoll) |   | ● | ● | ● | ● |
 | [Reported errors](fehlersuche.md#gemeldete-fehler) |   | ● | ● | ● | ● |
 | [Maintenance](wartungsmodus.md) |   | ● | ● | ● | ● |
-| [Load test data](demo.md) |   |   |   |   | ● |
-| **Number** | **11** | **30** | **35** | **37** | **39** |
+| **Number** | **11** | **30** | **35** | **37** | **38** |
 <!-- /bereiche:stufen -->
 
 The data protection areas also follow only the level (from Self-employed) and your own shows and hides – whether Ablago is used for work does not matter for the bar. It still decides whether your own organisation appears in disclosures.
@@ -319,5 +318,4 @@ If a hidden area is set up, for instance a mailbox or sign-in via a provider, it
 | [Log](fehlersuche.md#protokoll) | Read the technical log | from Household |
 | [Reported errors](fehlersuche.md#gemeldete-fehler) | Errors users have reported | from Household |
 | [Maintenance](wartungsmodus.md) | Temporarily lock users out (maintenance mode) and one-off upkeep work | from Household |
-| [Load test data](demo.md) | Many folders for load tests and measurements | Everything only |
 <!-- /bereiche:wofuer -->
