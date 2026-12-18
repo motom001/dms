@@ -63,6 +63,12 @@ async function mitErwaehnung(h, feld, vor, anfang, vorschlag, nach) {
  * Benutzerwechsel im Bild: Menü unter dem Namen → Abmelden → Kachel → Passwort. Die Ablage meldet sich nur mit
  * Passwort an; darum stehen auf der Anmeldeseite die Kacheln aller Personen.
  */
+/** Mein Konto ist ein Fenster über der Ablage (#2198): mit dem Kreuz oben rechts schließen, zurück in die Ablage. */
+async function kontoSchliessen(h) {
+  await h.klick(h.s.locator('.kontofenster .ba-dialog__close'));
+  await h.pause(1200);
+}
+
 async function wechsle(h, name) {
   const { s, pause, klick, tippe } = h;
   await klick(kontoKnopf(s, h.wer));
@@ -634,6 +640,7 @@ export const filme = {
     await pause(1500);
     await h.zeige(h.breite * 0.7, h.hoehe * 0.45);
     await pause(3000);
+    await kontoSchliessen(h);
     await schritt(4);
     await wechsle(h, 'Lena');
     await oeffne(h, 'Kfz', titel);
@@ -709,6 +716,7 @@ export const filme = {
     await schritt(3);
     await h.zeige(h.breite * 0.5, h.hoehe * 0.5);
     await pause(3500);
+    await kontoSchliessen(h);
     await schritt(4);
     await klick(kontoKnopf(s, 'Lena'));
     await pause(2500);
