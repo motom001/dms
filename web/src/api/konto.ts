@@ -569,10 +569,16 @@ export const kontoApi = {
     anfrage<{ benutzer: Benutzer }>('PUT', '/api/konto/passwort', { passwortAlt, passwortNeu }),
   /* Persönlicher Export (#255) */
   meinExport: () =>
-    anfrage<{ erlaubt: boolean; laeuft: boolean; fehler: string | null; fertig: VollexportStand['exporte'][number] | null }>(
-      'GET',
-      '/api/konto/export',
-    ),
+    anfrage<{
+      erlaubt: boolean;
+      laeuft: boolean;
+      fehler: string | null;
+      fertig: VollexportStand['exporte'][number] | null;
+      /** #2201: offene eigene Bitte um Auskunft, solange der Export aus ist. */
+      auskunft?: { angefragt: string; bis: string } | null;
+    }>('GET', '/api/konto/export'),
+  /** „Auskunft anfragen“ (#2201), wenn „Meine Daten exportieren“ aus ist. */
+  auskunftAnfragen: () => anfrage<{ angefragt: string; bis: string }>('POST', '/api/konto/auskunft-anfragen'),
   meinExportStarten: (passwoerter: boolean, passwoerterBestaetigt: boolean) =>
     anfrage<{ laeuft: boolean }>('POST', '/api/konto/export', { passwoerter, passwoerterBestaetigt }),
 };

@@ -488,6 +488,10 @@ See also: [Call from outside](#aufruf-von-auen), [Run package on schedule](#pake
 Section under Workbench → Packages for what Ablago itself does with documents – text from PDF and text recognition, archive version (PDF/A), convert, edit PDF, letter layout, read e-invoice. Each is shown like a package, with a switch on/off and its settings; it cannot be removed. If a package can do a task too, you choose under "Who does this?" who does it.  
 See also: [Package](#paket).
 
+<a id="auskunft"></a>**Information request** (*Auskunft*) · ~ with explanation · everyone  
+The answer to a person's question which data Ablago holds about them (Art. 15 GDPR). The administrator creates it in the Workbench and delivers it; the deadline is one month. When "Export my data" is off, a person asks for it themselves in My account with "Request information".  
+See also: [My account](#mein-konto).
+
 <a id="eingangsordner"></a>**Intake folder** (*Eingangsordner*) · ~ with explanation · administration  
 A folder that Ablago watches, e.g. for "Scan to Folder". Every file in it becomes post.
 
