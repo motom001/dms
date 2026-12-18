@@ -17,7 +17,7 @@ import { kopfsuche, useKopfsuche } from './kopfsuche';
  *   (`suche_volltext`, `suche_notizen`); darunter „Mehr Filter …“ in die erweiterte Suche mit dem Mappentyp der Ansicht.
  * - Eine **Archivnummer** mit Enter springt wie bisher zum Dokument (#345).
  */
-const istArchivnummer = (x: string) => !!x && !/\s/.test(x) && /\d/.test(x) && x.length <= 50;
+const istArchivnummer = (x: string) => !!x && !/\s/.test(x) && /\d/.test(x) && x.replace(/^DMS-ASN:/i, '').length <= 40;
 
 export function SucheOben() {
   const s = useKopfsuche();
@@ -35,10 +35,13 @@ export function SucheOben() {
     if (!text) return;
     if (istArchivnummer(text)) {
       try {
+        // Ohne Treffer kommt `null` (#2209), ohne 404 in der Konsole: weiter wie sonst.
         const r = await mappenApi.archivnummer(text);
-        kopfsuche.setzeText('');
-        geheZu(`/ablage/${r.typId}/${r.mappeId}?register=${encodeURIComponent(r.dokument.registerKey)}&dokument=${r.dokument.id}`);
-        return;
+        if (r) {
+          kopfsuche.setzeText('');
+          geheZu(`/ablage/${r.typId}/${r.mappeId}?register=${encodeURIComponent(r.dokument.registerKey)}&dokument=${r.dokument.id}`);
+          return;
+        }
       } catch {
         /* keine Archivnummer: weiter wie sonst */
       }

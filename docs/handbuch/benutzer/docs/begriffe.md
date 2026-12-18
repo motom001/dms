@@ -421,6 +421,10 @@ Siehe auch: [Werkbank-Karte](#werkbank-karte), [Notfallblatt](#notfallblatt).
 Haken an einem Feld – der Knopf „Aus Dokument ausfüllen“ darf dieses Feld aus einem Foto oder Dokument als Vorschlag füllen. Mit Art („Was steht im Feld?“) und Erkennungshinweis.  
 Siehe auch: [Zum Wiederfinden nutzen](#zum-wiederfinden-nutzen).
 
+<a id="auskunft"></a>**Auskunft** · ~ mit Erklärung · alle  
+Die Antwort auf die Frage einer Person, welche Daten Ablago über sie hat (Art. 15 DSGVO). Die Verwaltung erstellt sie in der Werkbank und stellt sie zu; die Antwortfrist ist ein Monat. Ist „Meine Daten exportieren“ aus, bittet eine Person in Mein Konto mit „Auskunft anfragen“ selbst darum. Andere sagen dazu: Datenauskunft, Selbstauskunft, DSGVO-Auskunft.  
+Siehe auch: [Mein Konto](#mein-konto).
+
 <a id="automatisierungsvorlage"></a>**Automatisierungsvorlage** · ~ mit Erklärung · Verwaltung  
 Eine Automatisierung mit Lücken, die man an einer Mappe anwendet – „Aufgabe vergeben“, „Erinnern“, „Wiedervorlage“. Sie läuft sofort, am gewählten Datum oder in einigen Tagen, Wochen oder Monaten (fest oder als Vorschlag, den man beim Anwenden ändern darf), fragt beim Anwenden nach Empfänger, Text oder Datum und kennt nur die Karte „Aufgabe / Benachrichtigung“. Eine angewendete Vorlage (Mappen-Ablauf) läuft mit den Rechten der Person, die sie angelegt hat – geprüft, wenn sie läuft. Werkbank → Ablage aufbauen → Automatisierungsvorlagen.  
 Siehe auch: [Geplant](#geplant), [Erinnerung](#erinnerung), [Paket](#paket).
@@ -454,6 +458,10 @@ Siehe auch: [Persona](#persona), [Lebenslauf](#lebenslauf), [Beispiel-Mappe](#be
 <a id="design"></a>**Design** · ✓ Alltagswort · Verwaltung  
 Wie die Oberfläche aussieht – Logo, Schriftzug, Farben (hell, dunkel, hoher Kontrast oder nach Gerät) und eigenes CSS. Wer verwaltet, legt Designs unter Werkbank → Designs an und bestimmen den Standard; jeder Benutzer wählt seines unter Mein Konto unter „Darstellung“.  
 Siehe auch: [Darstellung](#darstellung).
+
+<a id="dienste-im-netz"></a>**Dienste im Netz** · ~ mit Erklärung · Verwaltung  
+Was ein Paket außerhalb von Ablago anfragt – im Internet oder bei euch zu Hause, etwa ein KI-Assistent, ein Sprachmodell auf dem NAS, ein Versanddienst für Mails oder der Abruf beim Kraftfahrt-Bundesamt. Einzahl „Dienst im Netz“. Ein bestimmter Dienst heißt nach seinem Paket („KBA-Abruf“, „KI-Assistent“). Pakete, die Dienste im Netz nutzen, bekommen Inhalte aus allen Mappentypen außer denen, die in der Feinabstimmung unter „Was Ablago darf“ ausgenommen sind; dort steht „Keine Ausnahmen“ oder z. B. „3 Mappentypen ausgenommen“.  
+Siehe auch: [Darf an Dienste im Netz gehen](#darf-an-dienste-im-netz-gehen), [Was Ablago darf](#was-ablago-darf), [Paket](#paket).
 
 <a id="dienstkonto"></a>**Dienstkonto** · ~ mit Erklärung · Verwaltung  
 Das Konto, mit dem ein Paket mit Code in Ablago arbeitet, z. B. „Paket Texterkennung“. Es meldet sich nie an, steht nicht unter Benutzer, löscht nie und hat nur die Rechte aus dem Paket. In der Historie steht es dort, wo das Paket etwas geändert hat.  
@@ -555,7 +563,7 @@ Eine Gruppe von Benutzern, z. B. „Eltern“. Grundlage für Berechtigungsregel
 Siehe auch: [Systemrolle](#systemrolle).
 
 <a id="schutzart"></a>**Schutzart** · ~ mit Erklärung · alle  
-Wie ein Konto beim Anmelden geschützt ist – mit E-Mail-Adresse und Passwort, nur mit Passwort oder bewusst ohne Passwort (nur solange es genau ein Konto gibt). Auf dem Bildschirm als Frage „Wie meldest du dich an?“ in der Einrichtung und unter Mein Konto → Konto → Anmeldung.  
+Wie ein Konto beim Anmelden geschützt ist – mit E-Mail-Adresse und Passwort, nur mit Passwort oder bewusst ohne Passwort (nur solange es genau ein Konto gibt). Auf dem Bildschirm als Frage „Wie meldest du dich an?“ in der Einrichtung und in der Werkbank unter Anmeldeschutz.  
 Siehe auch: [Kennworthinweis](#kennworthinweis), [Passkey](#passkey).
 
 <a id="selbsttest"></a>**Selbsttest** · ✗ Fachwort · Fortgeschrittene  
@@ -706,6 +714,10 @@ Siehe auch: [Notfallblatt](#notfallblatt), [Sicherung](#sicherung), [Protokoll](
 <a id="grenzen-und-warnungen"></a>**Grenzen und Warnungen** · ✓ Alltagswort · Verwaltung  
 Die Seite, auf der man einstellt, ab wann Ablago warnt oder bremst – Schwellen für den Speicherplatz, ab wann ein Datenbankzugriff lang ist, Preise und Budget der KI (Werkbank → Einstellungen → Grenzen und Warnungen). Die Werte im Betrieb zeigt der Systemzustand.  
 Siehe auch: [Systemzustand](#systemzustand), [Speicherplatz](#speicherplatz).
+
+<a id="handbuch-mit-bildern"></a>**Handbuch mit Bildern** · ~ mit Erklärung · Verwaltung  
+Das eingebaute Handbuch unter /hilfe/ samt Bildschirmfotos. Ablago bringt es ohne Bilder mit, damit es klein bleibt; ein Admin lädt die Fassung mit Bildern in der Werkbank unter „E-Mail und Adresse“ → Hilfe nach (herunterladen oder Datei hochladen). Danach zeigt jeder Arbeitsplatz die Bilder, ohne ins Internet zu gehen.  
+Siehe auch: [Werkbank](#werkbank).
 
 <a id="haushalt"></a>**Haushalt** · ✓ Alltagswort · Verwaltung  
 Die Stufe unter „Werkbank anpassen“ für einen Haushalt, der mehr selbst einrichtet – Mappentypen, Automatisierungen, Post und Suche. Für die ganze Installation heißt es neutral „Ablage“; „Mandant“ steht nur im Code.  
@@ -894,7 +906,7 @@ Wer Oberfläche, Handbuch, Hilfetexte oder Release-Notizen schreibt, verwendet d
 | Beleg | – | `dms:belege-zip, uebersicht.csv` |
 | Benutzer | User, Account | `Benutzer` |
 | Berechnetes Feld | Formelfeld, berechnete Spalte, automatisches Feld | `Feld.berechnetVon, berechnet (Paket)` |
-| Berechtigungen | Permissions | `Rechte` |
+| Berechtigungen | Permissions, Rechte (wird mit rechts verwechselt; auch nicht „Meine Rechte“) | `Rechte` |
 | Beruflich genutzt | – | `merkmale.beruflich` |
 | Betrieb | Organisation (für die Vorlage) | `organisation (Vorlage)` |
 | Brief aus Vorlage | Serienbrief, Seriendruck, Textbaustein | `textsatz, Text setzen` |
@@ -902,6 +914,7 @@ Wer Oberfläche, Handbuch, Hilfetexte oder Release-Notizen schreibt, verwendet d
 | Darstellung | Theme, Ansicht (für das Aussehen) | – |
 | Demo-Daten | Beispiel-Ablage, Testdaten | `demodaten` |
 | Design | Theme | – |
+| Dienste im Netz | KI-Dienst (auch nicht, wenn er eine KI ist), externer Dienst (außer im Systemzustand „Externe Dienste“), Bereiche (für Mappentypen, die hinaus dürfen) | `ki (externer Dienst), ki_typen` |
 | Dienstkonto | Systembenutzer, Bot, technischer Benutzer | `benutzer.art = 'dienst'` |
 | Dokument | – | `Dokument` |
 | E-Rechnung | – | `erechnung` |
@@ -1014,4 +1027,4 @@ Wer Oberfläche, Handbuch, Hilfetexte oder Release-Notizen schreibt, verwendet d
 | Zwei-Faktor-Anmeldung | 2FA, MFA (in der Oberfläche) | – |
 | Übergeordnete Mappe | Elternmappe, Hauptmappe | `uebergeordneteId, shared/src/teile.ts` |
 
-*Stand: 2026-12-17*
+*Stand: 2026-12-18*

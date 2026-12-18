@@ -26,7 +26,7 @@
 # Neue Begriffe kommen mit dem Release hierher (Qualitätskontrolle).
 # Die Personas: docs/handbuch/entwickler/docs/personas.md
 
-stand: '2026-12-17'
+stand: '2026-12-18'
 
 begriffe:
 
@@ -601,6 +601,13 @@ begriffe:
     verwandt: [Dokument, Version]
     code: Archivfassung
   # ---------- Verwaltung (Werkbank) ----------
+  - begriff: Auskunft
+    bereich: werkbank
+    beschreibung: Die Antwort auf die Frage einer Person, welche Daten Ablago über sie hat (Art. 15 DSGVO). Die Verwaltung erstellt sie in der Werkbank und stellt sie zu; die Antwortfrist ist ein Monat. Ist „Meine Daten exportieren“ aus, bittet eine Person in Mein Konto mit „Auskunft anfragen“ selbst darum.
+    andere_sagen: [Datenauskunft, Selbstauskunft, DSGVO-Auskunft]
+    einsteiger: erklaeren
+    begegnet: alle
+    verwandt: [Mein Konto]
   - begriff: Benutzer
     bereich: werkbank
     beschreibung: Ein Konto, mit dem sich jemand anmeldet. Liegt als Systemmappe in Ablago. Personen und Firmen, mit denen man zu tun hat (Kontakte), sind keine Benutzer, sondern gewöhnliche Mappen vom Mappentyp „Person“ bzw. „Organisation“ aus dem Paket Basis.
@@ -730,7 +737,7 @@ begriffe:
     beschreibung: Wer was darf. Am Mappentyp – Anlegen, Lesen, Bearbeiten, Löschen, Passwörter sehen – mit einem Standard plus Regeln; an der Ansicht – Sehen, Anlegen, Exportieren – mit Vererbung an die Unteransichten. Für Administratoren gelten sie nicht.
     einsteiger: alltag
     begegnet: admin
-    nicht_verwenden: [Permissions]
+    nicht_verwenden: [Permissions, Rechte (wird mit rechts verwechselt; auch nicht „Meine Rechte“)]
     code: Rechte
   - begriff: Regel
     bereich: werkbank
@@ -1037,6 +1044,14 @@ begriffe:
     nicht_verwenden: [Darf an KI-Dienste gehen, KI-Dienste (für diese Sperre), KI-Paket (für Pakete mit Netz)]
     verwandt: [Was Ablago darf, Berechtigungen, Paket]
     code: ki_typen, istKiPaket (intern weiter KI)
+  - begriff: Dienste im Netz
+    bereich: werkbank
+    beschreibung: Was ein Paket außerhalb von Ablago anfragt – im Internet oder bei euch zu Hause, etwa ein KI-Assistent, ein Sprachmodell auf dem NAS, ein Versanddienst für Mails oder der Abruf beim Kraftfahrt-Bundesamt. Einzahl „Dienst im Netz“. Ein bestimmter Dienst heißt nach seinem Paket („KBA-Abruf“, „KI-Assistent“). Pakete, die Dienste im Netz nutzen, bekommen Inhalte aus allen Mappentypen außer denen, die in der Feinabstimmung unter „Was Ablago darf“ ausgenommen sind; dort steht „Keine Ausnahmen“ oder z. B. „3 Mappentypen ausgenommen“.
+    einsteiger: erklaeren
+    begegnet: admin
+    nicht_verwenden: [KI-Dienst (auch nicht, wenn er eine KI ist), externer Dienst (außer im Systemzustand „Externe Dienste“), Bereiche (für Mappentypen, die hinaus dürfen)]
+    verwandt: [Darf an Dienste im Netz gehen, Was Ablago darf, Paket]
+    code: ki (externer Dienst), ki_typen
   - begriff: Was Ablago darf
     bereich: werkbank
     beschreibung: Zwei Antworten für die ganze Installation – welche Pakete Ablago nutzen darf (keine, nur Vorlagen, auch Helfer, die nur hier arbeiten, auch Helfer, die Dienste im Netz nutzen) und wie viel es von sich aus tut (nichts, erkennen und vorlegen, alles erledigen). Ablago hält sich im Server daran und fragt innerhalb dieser Grenze nicht mehr einzeln nach. Was Ablago mitbringt, etwa die Texterkennung, arbeitet auf jeder Antwort. Festgelegt im Einrichtungsassistenten („Was darf Ablago?“), danach wählt Ablago dort die Pakete; später als Karte oben in der Übersicht der Werkbank, erhöhen geht nur mit frischer Anmeldung.
@@ -1202,7 +1217,7 @@ begriffe:
     verwandt: [Passkey]
   - begriff: Schutzart
     bereich: werkbank
-    beschreibung: Wie ein Konto beim Anmelden geschützt ist – mit E-Mail-Adresse und Passwort, nur mit Passwort oder bewusst ohne Passwort (nur solange es genau ein Konto gibt). Auf dem Bildschirm als Frage „Wie meldest du dich an?“ in der Einrichtung und unter Mein Konto → Konto → Anmeldung.
+    beschreibung: Wie ein Konto beim Anmelden geschützt ist – mit E-Mail-Adresse und Passwort, nur mit Passwort oder bewusst ohne Passwort (nur solange es genau ein Konto gibt). Auf dem Bildschirm als Frage „Wie meldest du dich an?“ in der Einrichtung und in der Werkbank unter Anmeldeschutz.
     einsteiger: erklaeren
     begegnet: alle
     verwandt: [Kennworthinweis, Passkey]
@@ -1249,6 +1264,12 @@ begriffe:
     einsteiger: alltag
     begegnet: admin
     verwandt: [Betrieb, Werkbank anpassen, Ablage]
+  - begriff: Handbuch mit Bildern
+    bereich: betrieb
+    beschreibung: Das eingebaute Handbuch unter /hilfe/ samt Bildschirmfotos. Ablago bringt es ohne Bilder mit, damit es klein bleibt; ein Admin lädt die Fassung mit Bildern in der Werkbank unter „E-Mail und Adresse“ → Hilfe nach (herunterladen oder Datei hochladen). Danach zeigt jeder Arbeitsplatz die Bilder, ohne ins Internet zu gehen.
+    einsteiger: erklaeren
+    begegnet: admin
+    verwandt: [Werkbank]
   - begriff: Einrichtungsassistent
     bereich: betrieb
     beschreibung: Die Schritte beim ersten Start von Ablago.

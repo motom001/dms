@@ -207,7 +207,16 @@ function archivnummernRouten(k: RoutenKontext): Route[] {
       methode: 'GET',
       pfad: '/api/archivnummern/:nr',
       zugang: 'angemeldet',
-      handler: async (a) => ok(await dienst.mappenArchiv.findeArchivnummer(a.params.nr, await zg(a))),
+      // `?ohneTreffer=leer` (#2209): Die Kopfsuche fragt jedes Wort mit Ziffer ab; ohne Treffer kommt dann 204 statt 404,
+      // damit die Browser-Konsole sauber bleibt. Ohne den Parameter bleibt es bei 404 (API v1).
+      handler: async (a) => {
+        try {
+          return ok(await dienst.mappenArchiv.findeArchivnummer(a.params.nr, await zg(a)));
+        } catch (e) {
+          if (a.query.ohneTreffer === 'leer' && e instanceof Fachfehler && e.status === 404) return { status: 204 };
+          throw e;
+        }
+      },
     },
     {
       methode: 'POST',

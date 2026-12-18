@@ -28,6 +28,28 @@ export interface ExternAufruf {
   ergebnis: ExternErgebnis;
   tokenEin: number;
   tokenAus: number;
+  /** Bei einem Fehler (#2205): die Meldung, gekürzt, ohne E-Mail-Adressen und URLs (`externMeldung`). */
+  meldung?: string | null;
+  /** Wobei der Fehler geschah (#2205): `dokument:<id>`, `mappe:<id>` oder `postfach:<id>`. */
+  bezug?: string | null;
+}
+
+/** So lang darf die gespeicherte Meldung eines Fehlers sein (#2205). */
+export const MELDUNG_MAX = 300;
+
+/**
+ * Meldung eines Fehlers zum Speichern (#2205): nur der Text der Ausnahme, E-Mail-Adressen und URLs ersetzt, Leerraum
+ * zusammengezogen, höchstens `MELDUNG_MAX` Zeichen. Inhalte (Fragen, Mails) stehen in einer Fehlermeldung nicht.
+ */
+export function externMeldung(e: unknown): string | null {
+  const roh = e instanceof Error ? e.message : typeof e === 'string' ? e : e ? String((e as { message?: unknown }).message ?? '') : '';
+  const text = roh
+    .replace(/\b[a-z][a-z0-9+.-]*:\/\/\S+/gi, '<URL>')
+    .replace(/[^\s<>()"',;:@]+@[^\s<>()"',;:@]+\.[a-z]{2,}/gi, '<E-Mail>')
+    .replace(/\s+/g, ' ')
+    .trim();
+  if (!text) return null;
+  return text.length > MELDUNG_MAX ? `${text.slice(0, MELDUNG_MAX - 1)}…` : text;
 }
 
 /** Rohdaten (je Aufruf) so viele Tage – deckt einen ganzen Monat für „teuerste Abfragen“; danach nur Monatssummen. */

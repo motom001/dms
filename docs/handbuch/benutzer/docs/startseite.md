@@ -60,7 +60,7 @@ In einem neuen Ablago gibt es noch nichts zu zählen. Dann zeigt die Startseite 
 
 ## Startseite anpassen { #anpassen }
 
-Ganz unten auf der Startseite steht klein **Startseite anpassen**. Damit stellst du deine Startseite selbst zusammen. Was du hier tust, gilt nur für dich; alle anderen behalten ihre eigene Startseite. Wer nichts anpasst, sieht die Startseite ab Werk und muss nichts tun.
+Oben rechts auf der Startseite steht der Knopf **Anpassen**. Damit stellst du deine Startseite selbst zusammen. Was du hier tust, gilt nur für dich; alle anderen behalten ihre eigene Startseite. Wer nichts anpasst, sieht die Startseite ab Werk und muss nichts tun.
 
 ![Startseite anpassen: über jeder Kachel eine Leiste mit Griff, Pfeilen, Größe und ×, darunter „Kachel hinzufügen“](bilder/startseite-anpassen.png)
 

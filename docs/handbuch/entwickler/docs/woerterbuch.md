@@ -36,6 +36,7 @@ Code, Oberfläche und Handbuch von Ablago benutzen dieselben deutschen Wörter. 
 | Brief aus Vorlage | `textsatz`, `Text setzen` | Letter from template |
 | Darf an Dienste im Netz gehen | `ki_typen`, `istKiPaket (intern weiter KI)` | May go to services on the network |
 | Demo-Daten | `demodaten` | Demo data |
+| Dienste im Netz | `ki (externer Dienst)`, `ki_typen` | Services on the network |
 | Dienstkonto | `benutzer.art = 'dienst'` | Service account |
 | Dokument | `Dokument` | Document |
 | E-Rechnung | `erechnung` | E-invoice |
