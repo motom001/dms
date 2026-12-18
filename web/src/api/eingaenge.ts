@@ -136,6 +136,8 @@ export interface PostfachEreignis {
 }
 export interface PostfachAnsicht extends Omit<PostfachEingabe, 'passwort' | 'absender'> {
   id: string;
+  /** Letzter Fehler beim Mailserver (#2205, Externe Dienste), auch wenn der Abruf danach weiterlief. */
+  letzterFehler?: { zeit: string; meldung: string | null; kennung: string | null } | null;
   absender: string[];
   passwortGesetzt: boolean;
   oauth: OAuthStatus | null;

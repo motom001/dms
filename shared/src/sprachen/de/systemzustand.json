@@ -127,7 +127,7 @@
   "extern.keine_other": "In den letzten {anzahl} Stunden hat Ablago keinen externen Dienst aufgerufen.",
   "extern.lade": "Lade Messwerte …",
   "extern.letzte": "Letzte Aufrufe",
-  "extern.datenschutz": "Gespeichert werden nur Dienst, Paket, Funktion, Person, Dauer, Datenmenge, Ergebnis und Token – nie Fragen, Antworten, Mails, Adressen oder Links. Nichts davon verlässt Ablago.",
+  "extern.datenschutz": "Gespeichert werden nur Dienst, Paket, Funktion, Person, Dauer, Datenmenge, Ergebnis und Token, bei einem Fehler dazu seine Meldung (ohne E-Mail-Adressen und Links) und das Dokument, die Mappe oder das Postfach, um das es ging – nie Fragen, Antworten oder Mails. Nichts davon verlässt Ablago.",
   "extern.dienst.ki": "Dienst im Netz",
   "extern.dienst.imap": "Postfach-Abruf (IMAP)",
   "extern.dienst.smtp": "E-Mail-Versand (SMTP)",
@@ -224,5 +224,16 @@
   "werkzeuge.gemeinsam.text": "Die Programme, mit denen Ablago PDFs liest und rastert, laufen unter dem Benutzer von Ablago – meist, weil der Container mit „docker run --user“ oder „user:“ in der Compose-Datei startet. Die Grenzen gelten weiter, die Trennung nicht: Ein präpariertes PDF käme dann an die Dateien von Ablago. Ohne „--user“ bzw. „user:“ startet das Image die Werkzeuge getrennt; den Benutzer von Ablago bestimmen dann der Besitzer der Ordner oder PUID und PGID.",
   "werkzeuge.gemeinsam.mehr": "Mehr dazu",
   "kennung.hinweis": "PUID und PGID fehlen – deine Datenordner gehören jetzt {benutzer}:{gruppe}.",
-  "kennung.hinweis.text": "Sie liegen in Ordnern deines NAS ({ordner}). Ohne PUID und PGID hat Ablago die Vorgabe genommen, weil die Ordner root oder einem Systembenutzer gehörten, und sie dafür übernommen. Über die Dateifreigabe des NAS kommst du dann womöglich nicht mehr an Sicherungen und Exporte. Trage Benutzer und Gruppe deines NAS-Benutzers als PUID und PGID in die Compose-Datei ein oder gib ihm die Ordner auf dem NAS zurück (chown).{hilfe}"
+  "kennung.hinweis.text": "Sie liegen in Ordnern deines NAS ({ordner}). Ohne PUID und PGID hat Ablago die Vorgabe genommen, weil die Ordner root oder einem Systembenutzer gehörten, und sie dafür übernommen. Über die Dateifreigabe des NAS kommst du dann womöglich nicht mehr an Sicherungen und Exporte. Trage Benutzer und Gruppe deines NAS-Benutzers als PUID und PGID in die Compose-Datei ein oder gib ihm die Ordner auf dem NAS zurück (chown).{hilfe}",
+  "extern.fehler.titel": "Fehler im Zeitraum ({anzahl})",
+  "extern.fehler.titel-von": "Fehler: {name} ({anzahl})",
+  "extern.fehler.alle": "Alle Fehler",
+  "extern.fehler.keine": "In diesem Zeitraum gab es hier keine Fehler.",
+  "extern.fehler.ohne-meldung": "Ohne Meldung",
+  "extern.fehler.zeigen_one": "Einen Fehler bei {name} zeigen",
+  "extern.fehler.zeigen_other": "{anzahl} Fehler bei {name} zeigen",
+  "extern.fehler.protokoll": "Im Protokoll",
+  "extern.fehler.ziel.dokument": "Zum Dokument",
+  "extern.fehler.ziel.mappe": "Zur Mappe",
+  "extern.fehler.ziel.postfach": "Zum Postfach"
 }

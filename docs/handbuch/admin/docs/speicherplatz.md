@@ -114,9 +114,20 @@ Manches erledigt Ablago nicht selbst, sondern wartet auf einen anderen Dienst: d
 
 Darunter stehen die **letzten Aufrufe** mit Zeit, Dienst, Funktion und Dauer. Dieselben Zahlen für ein einzelnes Paket stehen unter **Werkbank → Pakete → Paket** beim Paket-Läufer.
 
+### Einem Fehler nachgehen { #fehler }
+
+Steht bei **Fehler** oder **Zeitüberschr.** eine rote Zahl, klickst du sie an: Darunter öffnet sich **Fehler: …** mit den Fehlern dieses Dienstes im gewählten Zeitraum, die neuesten oben (**Alle Fehler** zeigt die aller Dienste). Je Fehler steht:
+
+- **Zeit, Dienst, Funktion und Art** (Fehler oder Zeitüberschreitung),
+- die **Meldung** des Dienstes, etwa „401 Unauthorized“ oder „connect ECONNREFUSED“ – E-Mail-Adressen und Links darin ersetzt Ablago durch `<E-Mail>` und `<URL>`,
+- **Zum Dokument**, **Zur Mappe** oder **Zum Postfach**, wenn der Aufruf einem Dokument (etwa der Texterkennung), einer Mappe oder einem Postfach galt,
+- **Im Protokoll**: öffnet das [Protokoll](fehlersuche.md#protokoll) mit genau der Zeile dieses Fehlers („Externer Dienst: Aufruf fehlgeschlagen“). Ein Klick darauf zeigt die Anfrage, zu der er gehörte; deren übrige Zeilen findest du über die Anfrage-Nummer. Das Protokoll hält 24 Stunden, ältere Fehler haben diesen Weg nicht mehr.
+
+Beim **Postfach** steht der letzte Fehler mit dem Mailserver außerdem unter **Werkbank → Postfächer → Postfach → Stand**, auch wenn der Abruf danach wieder lief.
+
 **Woran liegt es?** Ist eine Seite langsam und die Zeit steckt hier, liegt es am Dienst oder am Netz, nicht an Ablago: Bei einem Dienst im Netz helfen ein kleineres Modell oder bessere Hardware (siehe [Wie schnell ist das?](ki-lokal.md#geschwindigkeit)), bei einem Mailserver ein Blick auf dessen Erreichbarkeit. Im [Entwicklermodus](fehlersuche.md#zeitmessung-entwicklermodus) zeigt die Zeitmessung dieselben Werte je Anfrage.
 
-**Was gespeichert wird:** nur Dienst, Paket, Funktion (z. B. „Frag deine Ablage“ oder die Art eines Ereignisses), die Person, die den Aufruf auslöste, Dauer, Datenmenge, Ergebnis und Token – **nie** Fragen, Antworten, Mails, Betreffs, Adressen oder Links. Nichts davon verlässt Ablago. Einzelne Aufrufe bleiben **35 Tage**, danach nur noch Summen je Monat, die **24 Monate** bleiben. Wird ein Konto gelöscht, bleiben seine Werte ohne Person stehen. Die Messwerte sind Teil der [Sicherung](sicherung.md), aber nicht des [Vollexports](export.md).
+**Was gespeichert wird:** nur Dienst, Paket, Funktion (z. B. „Frag deine Ablage“ oder die Art eines Ereignisses), die Person, die den Aufruf auslöste, Dauer, Datenmenge, Ergebnis und Token, bei einem Fehler dazu seine Meldung (höchstens 300 Zeichen, ohne E-Mail-Adressen und Links) und das Dokument, die Mappe oder das Postfach, um das es ging – **nie** Fragen, Antworten, Mails oder Betreffs. Nichts davon verlässt Ablago. Einzelne Aufrufe bleiben **35 Tage**, danach nur noch Summen je Monat, die **24 Monate** bleiben. Wird ein Konto gelöscht, bleiben seine Werte ohne Person stehen. Die Messwerte sind Teil der [Sicherung](sicherung.md), aber nicht des [Vollexports](export.md).
 
 ## KI-Kosten und Budget { #ki-kosten }
 

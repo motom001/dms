@@ -114,9 +114,20 @@ Some things Ablago doesn't do itself but waits for another service: a package's 
 
 Below are the **latest calls** with time, service, function and duration. The same figures for a single package are under **Workbench → Packages → package** with the package runner.
 
-**Where is the time going?** If a page is slow and the time is here, it is the service or the network, not Ablago: for an service on the network a smaller model or better hardware helps (see [How fast is it?](ki-lokal.md#geschwindigkeit)), for a mail server a look at its availability. In [developer mode](fehlersuche.md#zeitmessung-entwicklermodus) the timing shows the same values per request.
+### Following up an error { #fehler }
 
-**What is stored:** only service, package, function (e.g. "Ask your library" or the kind of an event), the person who triggered the call, duration, data volume, result and tokens – **never** questions, answers, emails, subjects, addresses or links. None of it leaves Ablago. Individual calls are kept for **35 days**, after that only monthly totals, which are kept for **24 months**. If an account is deleted, its figures remain without the person. The measurements are part of the [backup](sicherung.md) but not of the [full export](export.md).
+If **Errors** or **Timeouts** shows a red number, click it: below, **Errors: …** opens with the errors of this service in the chosen period, newest first (**All errors** shows those of all services). Each error shows:
+
+- **time, service, function and kind** (error or timeout),
+- the service's **message**, such as "401 Unauthorized" or "connect ECONNREFUSED" – Ablago replaces email addresses and links in it with `<E-Mail>` and `<URL>`,
+- **Go to document**, **Go to folder** or **Go to mailbox** when the call concerned a document (such as text recognition), a folder or a mailbox,
+- **In the log**: opens the [log](fehlersuche.md#protokoll) at exactly the line of this error ("Externer Dienst: Aufruf fehlgeschlagen"). Clicking it shows the request it belonged to; its other lines are found through the request number. The log keeps 24 hours; older errors no longer have this link.
+
+For a **mailbox**, the last error with the mail server is also shown under **Workbench → Mailboxes → mailbox → Status**, even if retrieval ran again afterwards.
+
+**Where is the time going?** If a page is slow and the time is here, it is the service or the network, not Ablago: for a service on the network a smaller model or better hardware helps (see [How fast is it?](ki-lokal.md#geschwindigkeit)), for a mail server a look at its availability. In [developer mode](fehlersuche.md#zeitmessung-entwicklermodus) the timing shows the same values per request.
+
+**What is stored:** only service, package, function (e.g. "Ask your library" or the kind of an event), the person who triggered the call, duration, data volume, result and tokens, and for an error its message (at most 300 characters, without email addresses and links) and the document, folder or mailbox it concerned – **never** questions, answers, emails or subjects. None of it leaves Ablago. Individual calls are kept for **35 days**, after that only monthly totals, which are kept for **24 months**. If an account is deleted, its figures remain without the person. The measurements are part of the [backup](sicherung.md) but not of the [full export](export.md).
 
 ## AI costs and budget { #ki-kosten }
 

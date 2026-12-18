@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
-import { WARNUNG_AB, type KostenEinstellung, type Preis } from '../../../shared/src/extern';
+import { WARNUNG_AB, type ExternerDienst, type KostenEinstellung, type Preis } from '../../../shared/src/extern';
 import { gebietsschema } from '../../../shared/src/sprache';
 import { ApiFehler } from '../api/anfrage';
 import { betriebApi, type ExternKosten, type ExterneDiensteStand, type ExternSummeZeile, type ExternZeile } from '../api/betrieb';
-import { paketeApi, type ExternUebersicht } from '../api/pakete';
+import { paketeApi, type ExternFehler, type ExternUebersicht } from '../api/pakete';
 import { Feld, HakenFeld, Knopf } from '../bausteine';
 import { Hilfe } from '../Hilfe';
 import { useEntwurf } from '../Speicherleiste';
@@ -96,7 +96,22 @@ function Rollrahmen({ beschriftung, children }: { beschriftung: string; children
   );
 }
 
-export function Kennzahlen({ u, pakete }: { u: ExternUebersicht; pakete?: Record<string, string> }) {
+/** Filter der Fehlerliste (#2205): ein Dienst (und Paket) aus der Tabelle. */
+interface FehlerAuswahl {
+  dienst: ExternerDienst;
+  paket: string | null;
+}
+
+export function Kennzahlen({
+  u,
+  pakete,
+  zeigeFehler,
+}: {
+  u: ExternUebersicht;
+  pakete?: Record<string, string>;
+  /** #2205: Die Zahl der Fehler bzw. Zeitüberschreitungen ist ein Knopf, der die Fehlerliste darauf filtert. */
+  zeigeFehler?: (a: FehlerAuswahl) => void;
+}) {
   if (!u.dienste.length) return <p className="leise">{t('systemzustand.extern.keine', { anzahl: u.stunden })}</p>;
   return (
     <Rollrahmen beschriftung={t('systemzustand.extern.titel')}>
@@ -134,8 +149,12 @@ export function Kennzahlen({ u, pakete }: { u: ExternUebersicht; pakete?: Record
               <td className="rechts">{ms(d.p50Ms)}</td>
               <td className="rechts">{ms(d.p95Ms)}</td>
               <td className="rechts">{ms(d.ersteMs)}</td>
-              <td className={`rechts${d.fehler ? ' fehlertext' : ''}`}>{zahl(d.fehler)}</td>
-              <td className={`rechts${d.zeit ? ' fehlertext' : ''}`}>{zahl(d.zeit)}</td>
+              <td className={`rechts${d.fehler ? ' fehlertext' : ''}`}>
+                <FehlerZahl n={d.fehler} name={dienstName(d.dienst)} zeige={zeigeFehler && (() => zeigeFehler(d))} />
+              </td>
+              <td className={`rechts${d.zeit ? ' fehlertext' : ''}`}>
+                <FehlerZahl n={d.zeit} name={dienstName(d.dienst)} zeige={zeigeFehler && (() => zeigeFehler(d))} />
+              </td>
               <td className="rechts">{t('systemzustand.extern.hin-zurueck', { hin: groesse(d.hin), zurueck: groesse(d.zurueck) })}</td>
               <td className="rechts">
                 {d.tokenEin || d.tokenAus ? t('systemzustand.extern.token-ein-aus', { ein: zahl(d.tokenEin), aus: zahl(d.tokenAus) }) : '–'}
@@ -145,6 +164,113 @@ export function Kennzahlen({ u, pakete }: { u: ExternUebersicht; pakete?: Record
         </tbody>
       </table>
     </Rollrahmen>
+  );
+}
+
+/** So lange hält der Server das Protokoll; ältere Fehler haben keinen Weg mehr dorthin (#2205). */
+const PROTOKOLL_MS = 24 * 3_600_000;
+
+/** Zahl der Fehler in der Tabelle; über 0 ein Knopf, der die Fehlerliste darauf filtert (#2205). */
+function FehlerZahl({ n, name, zeige }: { n: number; name: string; zeige?: () => void }) {
+  if (!n || !zeige) return <>{zahl(n)}</>;
+  return (
+    <Knopf groesse="klein" className="fehlertext" onClick={zeige} aria-label={t('systemzustand.extern.fehler.zeigen', { anzahl: n, name })}>
+      {zahl(n)}
+    </Knopf>
+  );
+}
+
+/**
+ * Fehlerliste (#2205): je Fehler Zeit, Dienst, Funktion und die Meldung, dazu der Weg zum Dokument, zur Mappe oder zum
+ * Postfach, um das es ging, und „Im Protokoll“ an die Zeile dieses Fehlers. Gefiltert auf einen Dienst aus der Tabelle;
+ * „Alle Fehler“ hebt den Filter auf.
+ */
+function Fehlerliste({
+  liste,
+  auswahl,
+  setzeAuswahl,
+  offen,
+  setzeOffen,
+  pakete,
+}: {
+  liste: ExternFehler[];
+  auswahl: FehlerAuswahl | null;
+  setzeAuswahl: (a: FehlerAuswahl | null) => void;
+  offen: boolean;
+  setzeOffen: (o: boolean) => void;
+  pakete?: Record<string, string>;
+}) {
+  const gezeigt = auswahl ? liste.filter((z) => z.dienst === auswahl.dienst && z.paket === auswahl.paket) : liste;
+  const name = (d: ExternerDienst, p: string | null) => (p ? `${dienstName(d)} · ${pakete?.[p] ?? p}` : dienstName(d));
+  return (
+    <details
+      className="extern-fehler klein"
+      id="externe-dienste-fehler"
+      open={offen}
+      onToggle={(e) => setzeOffen((e.currentTarget as HTMLDetailsElement).open)}>
+      <summary>
+        {auswahl
+          ? t('systemzustand.extern.fehler.titel-von', { name: name(auswahl.dienst, auswahl.paket), anzahl: gezeigt.length })
+          : t('systemzustand.extern.fehler.titel', { anzahl: liste.length })}
+      </summary>
+      {auswahl && (
+        <Knopf groesse="klein" onClick={() => setzeAuswahl(null)}>
+          {t('systemzustand.extern.fehler.alle')}
+        </Knopf>
+      )}
+      {!gezeigt.length ? (
+        <p className="leise">{t('systemzustand.extern.fehler.keine')}</p>
+      ) : (
+        <ul className="extern-fehlerliste">
+          {gezeigt.map((z, i) => (
+            <li key={z.id ?? i}>
+              <span className="leise">
+                {zeit(z.zeit)} · {name(z.dienst, z.paket)} · {funktionName(z.funktion)} ·{' '}
+                {t.frei(`systemzustand.extern.ergebnis.${z.ergebnis}`)}
+              </span>
+              <span className="extern-meldung">{z.meldung || t('systemzustand.extern.fehler.ohne-meldung')}</span>
+              <span className="extern-wege">
+                {z.ziel && (
+                  <Link to={z.ziel.pfad} className="verweis">
+                    {t.frei(`systemzustand.extern.fehler.ziel.${z.ziel.art}`)}
+                  </Link>
+                )}
+                {z.kennung && Date.now() - Date.parse(z.zeit) < PROTOKOLL_MS && (
+                  <Link to={`/werkbank/protokoll?suche=${encodeURIComponent(z.kennung)}`} className="verweis">
+                    {t('systemzustand.extern.fehler.protokoll')}
+                  </Link>
+                )}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </details>
+  );
+}
+
+/** Tabelle, Fehlerliste (wenn es Fehler gibt) und die letzten Aufrufe – im Systemzustand und je Paket gleich. */
+function KennzahlenUndFehler({ u, pakete }: { u: ExternUebersicht; pakete?: Record<string, string> }) {
+  const [auswahl, setAuswahl] = useState<FehlerAuswahl | null>(null);
+  const [offen, setOffen] = useState(false);
+  const fehler = u.fehler ?? [];
+  const zeige = (a: FehlerAuswahl) => {
+    setAuswahl({ dienst: a.dienst, paket: a.paket });
+    setOffen(true);
+    requestAnimationFrame(() => {
+      const ziel = document.querySelector<HTMLElement>('#externe-dienste-fehler > summary');
+      ziel?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      ziel?.focus({ preventScroll: true });
+    });
+  };
+  return (
+    <>
+      <Kennzahlen u={u} pakete={pakete} zeigeFehler={fehler.length ? zeige : undefined} />
+      {fehler.length > 0 && (
+        <Fehlerliste liste={fehler} auswahl={auswahl} setzeAuswahl={setAuswahl} offen={offen} setzeOffen={setOffen} pakete={pakete} />
+      )}
+      <Letzte liste={u.letzte} pakete={pakete} />
+    </>
   );
 }
 
@@ -183,14 +309,7 @@ export function ExterneDiensteAbschnitt({ z }: { z: ExternZustand }) {
         </div>
       )}
       {s?.budget.warnung && <BudgetHinweis b={s.budget} />}
-      {!s ? (
-        !z.fehler && <p className="leise">{t('systemzustand.extern.lade')}</p>
-      ) : (
-        <>
-          <Kennzahlen u={s} pakete={s.pakete} />
-          <Letzte liste={s.letzte} pakete={s.pakete} />
-        </>
-      )}
+      {!s ? !z.fehler && <p className="leise">{t('systemzustand.extern.lade')}</p> : <KennzahlenUndFehler u={s} pakete={s.pakete} />}
       <p className="leise klein">{t('systemzustand.extern.datenschutz')}</p>
     </div>
   );
@@ -237,12 +356,7 @@ export function PaketExternBlock({ paket }: { paket: string }) {
       <p className="leise klein">{t('systemzustand.extern.paket.text')}</p>
       <Zeitraum stunden={stunden} setze={setStunden} />
       {fehler && <p className="fehlertext">{fehler}</p>}
-      {u && (
-        <>
-          <Kennzahlen u={u} />
-          <Letzte liste={u.letzte} />
-        </>
-      )}
+      {u && <KennzahlenUndFehler u={u} />}
     </>
   );
 }
