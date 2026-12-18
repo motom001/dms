@@ -72,7 +72,8 @@ describe('Rechnungsdatum: kein Geburtsdatum, kein Termin (#1890)', () => {
 
   it('Geburtstag einer angelegten Person ohne Beschriftung: über keineDaten ausgeschlossen', () => {
     const text = `Beispiel Versicherung AG\nIhre Daten\nLena Muster 12.03.1960\nBeitragsrechnung\nErstellt 05.01.2026`;
-    assert.equal(findeAngaben(text).datum?.wert, '1960-03-12', 'ohne Wissen um die Person: das erste Datum im Kopf');
+    // Seit #2186 auch ohne Wissen um die Person: mehr als zehn Jahre vor dem jüngsten Datum ist es nicht das Briefdatum.
+    assert.equal(findeAngaben(text).datum?.wert, '2026-01-05', 'ohne Wissen um die Person: zu weit vor dem jüngsten Datum');
     assert.equal(findeAngaben(text, { keineDaten: new Set(['1960-03-12']) }).datum?.wert, '2026-01-05');
   });
 });

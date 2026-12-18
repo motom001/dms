@@ -43,13 +43,15 @@ The tour **Keep areas away from services on the network** (assistant → Tips) s
 | --- | --- |
 | **Nothing on its own** | Ablago recognises nothing and proposes nothing; you assign post yourselves. What bundled routines do keeps running: reminders from packages, “Post for you” and exactly read values that a routine applies. |
 | **Recognise and propose** | Ablago recognises post and proposes in **Where does this belong?** where it belongs and what goes into the fields. Nothing is applied until you confirm it. |
-| **Do everything, I check afterwards** | Ablago assigns post recognised with certainty on its own, fills **only empty fields** there from the document (never overwrites) and creates a new folder if the folder type is recognised with certainty and there is no fitting folder yet. All of it is listed under [To review](https://help.ablago.app/benutzer/aktuell/en/nachsehen/) – with **Correct**, **Wrong** and **Undo**. |
+| **Do everything, I check afterwards** | Ablago assigns post recognised with certainty on its own, fills **only empty fields** there from the document (never overwrites), enters **From**, **date** and **subject** in the post itself as long as nothing, only the day of arrival or the scanner's file name is there, and creates a new folder if the folder type is recognised with certainty and there is no fitting folder yet. All of it is listed under [To review](https://help.ablago.app/benutzer/aktuell/en/nachsehen/) – with **Correct**, **Wrong** and **Undo**. |
 
 Values Ablago is unsure about are never applied on its own. Folder types with **Never assign automatically here** and folder types in archive mode stay with the proposal even with “Do everything”.
 
 **New folders only after a passed self-test:** Ablago creates a new folder without asking only for folder types the [self-test](texterkennung.md#selbsttest) confirms: at least 20 examples and under 1 % “sure, but wrong” – in both directions, so neither this type recognised wrongly nor another document wrongly taken for this type. Without a self-test, with an aborted one or with too few examples, it stays with the proposal. If you correct a folder type recognised with certainty twice in 30 days, Ablago proposes it again until a new self-test confirms it. Whether a folder type is filed without asking is shown in the self-test in the column **File without asking**.
 
 Before you raise to **Do everything, I check afterwards**, Ablago shows what will then change directly: Ablago itself (with the folder types that are excluded) and the packages that recognise or classify documents. It is saved only with **Understood, save**.
+
+If *New post* still holds post that arrived before the change, the card offers to handle it the same way now – with the number of letters. **Process … letters** runs in the background; what happens is listed under [To review](https://help.ablago.app/benutzer/aktuell/nachsehen/). For a single post, **Recognise again** does the same.
 
 ### Assign post automatically { #post-zuordnen }
 

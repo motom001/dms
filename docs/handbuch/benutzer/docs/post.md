@@ -248,7 +248,7 @@ Legst du aus einer Post eine Mappe an – oder legst du sie in eine **vorhandene
     - **Ausgehend?** Steht deine eigene Organisation oder jemand aus deinem Haushalt in der Absenderzeile, ist es wohl eigene Post. Ablago sagt das nur – die Richtung der Post änderst du selbst, und solche Post ordnet Ablago nie automatisch zu. Ebenso wenig Post, die nach Werbung aussieht (mehrere Hinweise wie „Newsletter abbestellen“, mit dem Paket *Region Deutschland*). Als Absender schlägt Ablago deine eigene Organisation nie vor, auch wenn sie im Anschriftfeld steht.
     - **Gutschrift:** Steht „Gutschrift“, „Erstattung“ oder „Rückzahlung“ auf dem Beleg, kommt der Betrag in der neuen Mappe mit Minus an – wo das Feld negative Beträge erlaubt.
 
-    Woran Ablago Absender und andere Mappen wiedererkennt, legt der Mappentyp fest: Felder, an denen „Zum Wiederfinden nutzen“ eingestellt ist (die Pakete *Basis* & Co. bringen das mit). Hast du gerade eine Organisation angelegt oder eine Kundennummer nachgetragen, klick im Kasten auf **Neu erkennen**. Vorgeschlagen werden nur Mappen, die du sehen darfst.
+    Woran Ablago Absender und andere Mappen wiedererkennt, legt der Mappentyp fest: Felder, an denen „Zum Wiederfinden nutzen“ eingestellt ist (die Pakete *Basis* & Co. bringen das mit). Hast du gerade eine Organisation angelegt oder eine Kundennummer nachgetragen, klick im Kasten auf **Neu erkennen**. Steht „Was Ablago darf“ auf *Alles erledigen*, wendet **Neu erkennen** das auch an: Ablago ordnet sicher erkannte Post zu und trägt Von, Datum und Betreff der Post ein. Vorgeschlagen werden nur Mappen, die du sehen darfst.
 
 ### Automatisch zugeordnet
 

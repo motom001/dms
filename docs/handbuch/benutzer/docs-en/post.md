@@ -248,7 +248,7 @@ If you create a folder from a post – or put it into an **existing** one –, t
     - **Outgoing?** If your own organisation or someone in your household is in the sender line, it is probably your own post. Ablago only says so – you change the direction of the post yourself, and Ablago never assigns such post automatically. Nor post that looks like advertising (several hints such as “Newsletter abbestellen”, with the package *Region Deutschland*). Ablago never suggests your own organisation as the sender, even if it is in the address field.
     - **Credit note:** if "Gutschrift", "Erstattung" or "Rückzahlung" (credit note, refund, repayment) is on the document, the amount arrives in the new folder with a minus sign – where the field allows negative amounts.
 
-    What Ablago uses to recognise senders and other folders is set by the folder type: fields where whoever administers Ablago has set "Use to find existing folders" (the packages *Basis* & co. come with this). If you have just created an organisation or added a customer number, click **Recognise again** in the box. Only folders you may see are suggested.
+    What Ablago uses to recognise senders and other folders is set by the folder type: fields where whoever administers Ablago has set "Use to find existing folders" (the packages *Basis* & co. come with this). If you have just created an organisation or added a customer number, click **Recognise again** in the box. If “What Ablago may do” is set to *Do everything*, **Recognise again** applies that too: Ablago files post recognised with certainty and enters From, date and subject of the post. Only folders you may see are suggested.
 
 ### Assigned automatically {#automatisch-zugeordnet}
 
