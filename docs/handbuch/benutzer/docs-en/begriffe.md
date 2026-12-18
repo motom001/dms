@@ -279,6 +279,10 @@ See also: [Post](#post).
 An invoice as structured data (XML) according to EN 16931 – XRechnung (UBL or CII, as a separate XML file) or ZUGFeRD/Factur-X (the XML is inside the PDF). "Fill in from document" takes over details and items directly from the data; the original stays unchanged. With the e-invoice add-on service, Ablago checks them ("Valid e-invoice", "E-invoice with 2 errors") and shows them readable.  
 See also: [Archive version](#archivfassung), [Add-on service](#zusatzdienst).
 
+<a id="beiblatt"></a>**Enclosure** (*Beiblatt*) · ✓ everyday word · everyone  
+A page attached to many letters that does not belong to this one – terms and conditions, cancellation policy, privacy notice, explanations, price list, back of a bank statement. Recognition only looks there if the rest of the document yields nothing, and then says so at the suggestion. Elsewhere also called: small print, terms and conditions.  
+See also: [New post](#neue-post).
+
 <a id="export"></a>**Export** · ~ with explanation · everyone  
 Downloading selected folders of a view as Excel, CSV, ZIP or PDF.  
 See also: [Full export](#vollexport), [Export my data](#meine-daten-exportieren), [Backup](#sicherung).

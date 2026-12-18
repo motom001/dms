@@ -35,3 +35,4 @@ export { feldWoerter, liesKennungAmAnfang } from './beschriftet';
 export * from './fundort';
 export * from './ohne-kopf';
 export * from './standard';
+export * from './beiblatt';

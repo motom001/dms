@@ -19,7 +19,7 @@ import {
 import { gespeichert, nurJahr, ohneTag } from '../monatsdatum';
 import type { Wert, Mappentyp, Betrag, Feld } from '../model';
 import { type Sicherheit, type Fund, ausschnitt, type Angaben, findeAngaben } from './angaben';
-import { t } from '../texte';
+import { t, t as tx } from '../texte';
 import { type Erkennungsart, ERKENNUNG_FELDTYPEN, ERKENNUNGSWORT_MIN, artVon, klein } from './arten';
 import { vonAussenFuellbar } from '../berechnet';
 import { esc, domainVon, wertMuster, ueberschriftFund } from './abgleich';
@@ -29,6 +29,7 @@ import { optionTexte } from '../beschriftung';
 import { nummerHinterWort, nummernWoerter } from './nummern';
 import { datenIn, datumsPaare, ungeklaerterZeitraum, zeitraumVorschlaege } from './zeitraum';
 import { pruefePlausibel } from './plausibel';
+import { beiblaetter, ohneBeiblaetter, seiteVon } from './beiblatt';
 import { fundortPunkte, fundortVon, type Lage, seitenlage } from './fundort';
 import { wertBeiKennung } from './kennung';
 import { findeSteuerangaben, steuerangabeWert } from './steuerangaben';
@@ -215,6 +216,8 @@ export interface VorschlagOptionen {
    * Angaben für eine neue Organisation aus dem Brief eines anderen Typs: Kurze Kennungen wie „K“ wären dort Zufall.
    */
   kennungen?: boolean;
+  /** Angaben für einen Teil des Texts (#2188, ohne Beiblätter); fehlt = `findeAngaben` ohne Optionen. */
+  angaben?: (text: string) => Angaben;
 }
 
 /**
@@ -226,6 +229,27 @@ export function vorschlaegeAus(
   text: string,
   a: Angaben = findeAngaben(text),
   opt: VorschlagOptionen = {},
+): Vorschlaege {
+  // Beiblätter (#2188): erst ohne sie suchen; was nur dort steht, ist höchstens „unsicher“, mit der Seite.
+  const bb = beiblaetter(text);
+  if (!bb.length) return vorschlaegeImText(t, text, a, opt);
+  const kern = ohneBeiblaetter(text, bb);
+  const v = vorschlaegeImText(t, kern, (opt.angaben ?? findeAngaben)(kern), opt);
+  for (const [k, x] of Object.entries(vorschlaegeImText(t, text, a, opt))) {
+    if (v[k]) continue;
+    const seite = seiteVon(text, x.fundstelle) ?? bb[0].seite;
+    const blatt = bb.find((y) => y.seite === seite) ?? bb[0];
+    v[k] = { ...x, sicherheit: 'niedrig', hinweis: tx('gemeinsam.erkennung.beiblatt', { seite: blatt.seite, grund: blatt.grund }) };
+  }
+  return v;
+}
+
+/** Vorschläge aus einem Text (ohne Rücksicht auf Beiblätter). */
+function vorschlaegeImText(
+  t: Pick<Mappentyp, 'felder'> & { name?: string },
+  text: string,
+  a: Angaben,
+  opt: VorschlagOptionen,
 ): Vorschlaege {
   const v: Vorschlaege = {};
   const felder = fuellfelder(t);
