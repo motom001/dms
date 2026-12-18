@@ -73,8 +73,7 @@ function zeichne(p: Record<string, unknown> = {}) {
   );
 }
 /** Texte der Optionen in ihrer Reihenfolge. */
-const optionen = (html: string) =>
-  [...html.matchAll(/role="option"[^>]*>(.*?)<\/div>(?=<div|<\/div>)/g)].map((m) => m[1].replace(/<[^>]+>/g, ''));
+const optionen = (html: string) => [...html.matchAll(/class="ba-picker__label"[^>]*>([^<]*)</g)].map((m) => m[1]);
 const titel = (html: string) => [...html.matchAll(/class="ba-picker__title"[^>]*>([^<]*)</g)].map((m) => m[1]);
 
 describe('Verweisfeld mit dem Auswahlfeld (#2192)', () => {
