@@ -359,7 +359,7 @@ jobs:
           fi
           # Die Anleitung für den Raspberry Pi (#578) zeigt ein paar Bilder des Einrichtungsassistenten selbst.
           mkdir -p docs/handbuch/installieren/docs/bilder
-          for b in einrichtung-code einrichtung-pakete anmelden werkbank-demo; do
+          for b in einrichtung-code einrichtung-pakete anmelden; do
             cp "docs/handbuch/bilder/$b.png" docs/handbuch/installieren/docs/bilder/
             # Englische Fassung, falls aufgenommen (#730)
             if [ -f "docs/handbuch/bilder/en/$b.png" ]; then mkdir -p docs/handbuch/installieren/docs/bilder/en; cp "docs/handbuch/bilder/en/$b.png" docs/handbuch/installieren/docs/bilder/en/; fi
