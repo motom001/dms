@@ -132,6 +132,31 @@ rauchtest('Dokumentzeile: Rechtsklick öffnet „⋯“, Vorschau beim Darüberf
   await gross.waitFor({ state: 'detached' });
 });
 
+rauchtest('Großes Fenster: Klick aufs Vorschaubild, blättern mit →, Esc schließt (#2207)', { als: LENA }, async (s) => {
+  const c = await sitzung(LENA);
+  const { m } = await mappeMit(c, 'A Vertrag.pdf', beispielPdf('Vertrag'), 'application/pdf');
+  await api('POST', `/api/mappen/${m.id}/dokumente?register=dokumente&name=${encodeURIComponent('B Rechnung.pdf')}&typ=application/pdf`, {
+    cookie: c,
+    body: beispielPdf('Rechnung'),
+    roh: true,
+  });
+  await s.goto(BASIS + `/ablage/${typ.id}/${m.id}`);
+  const mappe = s.getByRole('region', { name: 'Mappe' });
+  await mappe.getByRole('tab', { name: /^Dokumente/ }).click();
+  await mappe.getByRole('button', { name: 'A Vertrag.pdf groß ansehen' }).click();
+  const fenster = s.getByRole('dialog', { name: 'A Vertrag.pdf' });
+  await fenster.waitFor();
+  await fenster.getByText('1 von 2').waitFor();
+  await s.keyboard.press('ArrowRight');
+  await s.getByRole('dialog', { name: 'B Rechnung.pdf' }).getByText('2 von 2').waitFor();
+  await s.getByRole('dialog').getByRole('button', { name: 'Vorheriges' }).click();
+  await fenster.waitFor();
+  const funde = await axePruefen(s, ['dialog']);
+  assert.deepEqual(funde, [], `axe meldet Verstöße:\n${funde.join('\n')}`);
+  await s.keyboard.press('Escape');
+  await s.getByRole('dialog').waitFor({ state: 'detached' });
+});
+
 rauchtest('Scan mit 600 dpi: Hinweis „von 600 auf 300 dpi verkleinert“ am Dokument (#1600)', { als: LENA }, async (s) => {
   const c = await sitzung(LENA);
   const { m, d } = await mappeMit(c, 'scan-600.png', png(1200, 800, 600), 'image/png');

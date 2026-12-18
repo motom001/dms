@@ -270,4 +270,10 @@ a.mappe-erwaehnung:hover, a.mappe-erwaehnung:focus-visible { text-decoration: un
 /* Favoriten (#62): Stern in Mappenkopf, Listen und Tabellen. */
 [data-knopf="eigen"].stern { display: inline-flex; align-items: center; justify-content: center; min-width: 24px; min-height: 24px; background: none; border: 0; padding: 2px; margin: 0; cursor: pointer; color: var(--leise); font-size: calc(18px * var(--skala, 1)); line-height: 1; border-radius: 6px; flex: none; text-decoration: none; }
 [data-knopf="eigen"].stern:hover { color: var(--warn); background: var(--senke); text-decoration: none; }
-[data-knopf="eigen"].stern.an { color: var(--warn); }
+[data-knopf="eigen"].stern.an { color: var(--warn); }/* Vorschaubild als Knopf (#2207): öffnet das große Fenster. */
+.vorschaubild-knopf { display: inline-flex; flex: none; border-radius: 4px; cursor: zoom-in; }
+.vorschaubild-knopf:focus-visible { outline: 2px solid var(--akzent); outline-offset: 2px; }
+.grossansicht-stelle { align-self: center; white-space: nowrap; }
+/* Im großen Fenster (#2207) füllt die Anzeige den Inhalt; der Rahmen der Zeile entfällt. */
+dialog .dokansicht { border: 0; border-radius: 0; background: none; }
+dialog .dokansicht iframe { height: 75vh; }

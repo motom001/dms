@@ -4,6 +4,7 @@ import { kernTyp } from '../../../shared/src/dateiumwandlung';
 import { vorschauUrl } from '../api/dokumente';
 import { t } from '../sprache';
 import { Symbol } from '../Symbol';
+import { Knopf } from '../bausteine';
 import { GROSS_BREITE, grossLage, VORSCHAU_NACH_MS } from './dokumente/gross';
 
 /**
@@ -16,6 +17,7 @@ import { GROSS_BREITE, grossLage, VORSCHAU_NACH_MS } from './dokumente/gross';
  * Hochladen. Wartet sie noch, wenige weitere Versuche in größeren Abständen; kommt sie mit dem nächsten Abruf der
  * Liste als fertig, beginnt es von vorn – ohne die Mappe neu zu laden.
  *
+ * Mit `oeffnen` (#2207) ist das Bild ein Knopf, der das Dokument im großen Fenster öffnet.
  * Mit `gross` (#2207): Bleibt der Mauszeiger kurz auf dem Bild, erscheint daneben die erste Seite groß. Nur mit Maus
  * (`hover: hover`), nicht am Handy; sie fängt keine Klicks.
  */
@@ -29,12 +31,22 @@ const endung = (name: string, mime: string) => {
 export function Vorschaubild({
   d,
   gross,
+  oeffnen,
 }: {
   d: { id: string; name: string; mime: string; sha256: string; archivfassung?: { stand: string } | null };
   /** Bild für die große Vorschau beim Darüberfahren (#2207). */
   gross?: string | null;
+  /** Klick aufs Bild öffnet das Dokument im großen Fenster (#2207). */
+  oeffnen?: () => void;
 }) {
-  const klein = <Kleinbild d={d} />;
+  const bild = <Kleinbild d={d} />;
+  const klein = oeffnen ? (
+    <Knopf art="eigen" className="vorschaubild-knopf" nurSymbol={t('ablage.dokumente.gross.oeffnen', { name: d.name })} onClick={oeffnen}>
+      {bild}
+    </Knopf>
+  ) : (
+    bild
+  );
   return gross ? <MitGrosserVorschau url={gross}>{klein}</MitGrosserVorschau> : klein;
 }
 

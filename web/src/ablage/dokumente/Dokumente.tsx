@@ -6,6 +6,7 @@ import { t } from '../../sprache';
 import { Ablagezone, Dokleiste, LeerText, NeueZeile, Zusammenfuegen } from './Leiste';
 import { useDokumente, type DokumenteProps, type Kern } from './kern';
 import { Eintrag } from './Zeile';
+import { GrossAnsicht } from './GrossAnsicht';
 
 /** Hinweise über der Liste: zu große Dateien, Fehler beim Ersetzen. */
 function Fehler({ k }: { k: Kern }) {
@@ -61,6 +62,7 @@ function Liste({ k }: { k: Kern }) {
           <Eintrag key={roh.id} k={k} roh={roh} />
         ))}
       </ul>
+      <GrossAnsicht k={k} />
     </>
   );
 }

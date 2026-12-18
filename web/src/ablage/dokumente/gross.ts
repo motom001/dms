@@ -2,6 +2,7 @@
  * Dokumente in der Mappe groß ansehen (#2207): was ein Rechtsklick auf die Zeile tut und welches Bild die Vorschau beim
  * Darüberfahren zeigt. Ohne React, damit es sich prüfen lässt.
  */
+import type { Dokument } from '../../../../shared/src/model';
 import type { Sicht } from './hilfen';
 
 /** Wartezeit, bis die Vorschau beim Darüberfahren erscheint – kurz, aber nicht schon beim Vorbeiziehen der Maus. */
@@ -46,4 +47,25 @@ export function grossLage(
   const left = rechts ? bild.right + rand : Math.max(rand, bild.left - rand - GROSS_BREITE);
   const top = Math.max(rand, Math.min(bild.top, fenster.hoehe - rand - hoehe));
   return { top, left };
+}
+
+/** Was im großen Fenster blättert (#2207): die Dokumente der Liste in ihrer Reihenfolge, ohne Entfernte und ohne, was
+ * sich nicht ansehen lässt. */
+export function fensterReihe(reihe: Dokument[], entfernt: string[], ansehbar: (x: Dokument) => boolean): Dokument[] {
+  return reihe.filter((x) => !entfernt.includes(x.id) && ansehbar(x));
+}
+
+/** Das Dokument einen Schritt weiter oder zurück; am Anfang und am Ende keins (kein Sprung ans andere Ende). */
+export function blaettern<T>(reihe: T[], jetzt: number, schritt: -1 | 1): T | undefined {
+  if (jetzt < 0) return undefined;
+  return reihe[jetzt + schritt];
+}
+
+/** Punkte im Menü „⋯“, die im Fenster bleiben: ein neuer Tab und Herunterladen. */
+const IM_FENSTER = new Set(['tab', 'laden', 'pdfa', 'original', 'anlagen']);
+
+/** Schließt ein Punkt im Menü „⋯“ das Fenster zuerst? Ja, außer neuer Tab und Herunterladen – alles andere (Text,
+ * Seiten, Schwärzen, Umbenennen …) geht unter der Zeile auf. */
+export function schliesstFenster(key: string): boolean {
+  return !IM_FENSTER.has(key);
 }

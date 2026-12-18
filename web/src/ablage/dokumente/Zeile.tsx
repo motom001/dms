@@ -54,7 +54,11 @@ function AnlageEintrag({ k, x, haupt }: { k: Kern; x: Dokument; haupt: Dokument 
       <AnlageZu haupt={haupt} />
       <div className="dokzeile">
         <span className="wahlplatz" aria-hidden="true" />
-        <Vorschaubild d={x} gross={weg ? null : grossesVorschaubild(sicht, (archiv) => schwaerzBildUrl(x, 1, archiv))} />
+        <Vorschaubild
+          d={x}
+          gross={weg ? null : grossesVorschaubild(sicht, (archiv) => schwaerzBildUrl(x, 1, archiv))}
+          oeffnen={klickbar ? () => a.setGross(x.id) : undefined}
+        />
         <DokName k={k} x={x} s={s} weg={weg} klickbar={klickbar} auf={auf} />
         {mit ? (
           <span className="leise klein">{t('ablage.anlagen.geht-mit')}</span>
@@ -280,7 +284,11 @@ function DokZeile({ k, x }: { k: Kern; x: Dokument }) {
           beschriftung={t('ablage.dokumente.auswaehlen-2', { name: x.name })}
           setze={(an, bereich) => waehle(k, x, an, bereich)}
         />
-        <Vorschaubild d={x} gross={weg ? null : grossesVorschaubild(sicht, (archiv) => schwaerzBildUrl(x, 1, archiv))} />
+        <Vorschaubild
+          d={x}
+          gross={weg ? null : grossesVorschaubild(sicht, (archiv) => schwaerzBildUrl(x, 1, archiv))}
+          oeffnen={klickbar ? () => a.setGross(x.id) : undefined}
+        />
         <DokName k={k} x={x} s={s} weg={weg} klickbar={klickbar} auf={auf} />
         <Zeilenaktionen k={k} x={x} weg={weg} klickbar={klickbar} lage={lage} zusatz={zusatz} steuerung={steuerung} />
       </div>

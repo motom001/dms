@@ -4,7 +4,16 @@
  */
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { GROSS_BREITE, grossesVorschaubild, grossLage, rechtsklickOeffnetMenue } from '../src/ablage/dokumente/gross';
+import type { Dokument } from '../../shared/src/model';
+import {
+  blaettern,
+  fensterReihe,
+  GROSS_BREITE,
+  grossesVorschaubild,
+  grossLage,
+  rechtsklickOeffnetMenue,
+  schliesstFenster,
+} from '../src/ablage/dokumente/gross';
 
 const ziel = (treffer: string | null) =>
   ({ closest: (s: string) => (treffer && s.split(', ').includes(treffer) ? {} : null) }) as unknown as EventTarget;
@@ -53,5 +62,28 @@ describe('Vorschau beim Darüberfahren (#2207)', () => {
   });
   it('wird senkrecht ins Fenster geschoben', () => {
     assert.equal(grossLage({ top: 800, left: 300, right: 340 }, { breite: 1366, hoehe: 900 }, 450).top, 900 - 8 - 450);
+  });
+});
+
+describe('Großes Fenster (#2207)', () => {
+  const d = (id: string) => ({ id }) as Dokument;
+  it('blättert durch die ansehbaren Dokumente in der Reihenfolge der Liste, ohne Entfernte', () => {
+    const reihe = fensterReihe([d('a'), d('b'), d('c'), d('d')], ['b'], (x) => x.id !== 'd');
+    assert.deepEqual(
+      reihe.map((x) => x.id),
+      ['a', 'c'],
+    );
+  });
+  it('vor und zurück, am Rand nicht weiter', () => {
+    const r = ['a', 'b', 'c'];
+    assert.equal(blaettern(r, 1, 1), 'c');
+    assert.equal(blaettern(r, 1, -1), 'a');
+    assert.equal(blaettern(r, 0, -1), undefined);
+    assert.equal(blaettern(r, 2, 1), undefined);
+    assert.equal(blaettern(r, -1, 1), undefined);
+  });
+  it('neuer Tab und Herunterladen bleiben im Fenster, alles andere schließt es zuerst', () => {
+    for (const k of ['tab', 'laden', 'pdfa', 'original', 'anlagen']) assert.equal(schliesstFenster(k), false, k);
+    for (const k of ['text', 'seiten', 'schwarz', 'umbenennen', 'asn']) assert.equal(schliesstFenster(k), true, k);
   });
 });

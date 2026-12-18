@@ -181,7 +181,7 @@ th[aria-sort] .spaltenknopf .pfeil { opacity: 1; }
    ragten über das Ende der Anzeige hinaus. */
 .dokumentliste li .dokansicht { cursor: default; margin: 0 -4px; width: calc(100% + 8px); box-sizing: border-box; }
 @media (max-width: 600px) {
-  .dokansicht { display: none; }
+  .dokumentliste .dokansicht { display: none; }
   .dokzeile .vorschaubild { width: 60px; height: 78px; }
   .dokzeile > .zeilenaktionen.dk-handy { flex: 1 1 100%; display: flex; gap: 8px; flex-wrap: nowrap; white-space: normal; }
   .dokzeile .dokname > :is([data-knopf="link"], [data-knopf="eigen"]) { min-height: 44px; text-align: left; font-size: 16px; }
