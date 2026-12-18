@@ -1,0 +1,40 @@
+name: E-Rechnung-Beispiel
+
+# Beispiel „Zusatzdienst E-Rechnung“ (#2140): deploy/beispiele/e-rechnung/probe.sh prüft die Dateien (gültiges Compose,
+# kein Port nach außen, Regeln für Container), baut das Image mit den Werkzeugen der KoSIT (Prüfsummen), startet es
+# und fragt den Dienst aus dem Netz dms-erechnung – so, wie es Ablago tut.
+# Nicht bei jedem Pull Request – nur, wenn sich das Beispiel ändert, und jeden Monat (neue Basis-Images).
+
+on:
+  pull_request:
+    paths:
+      - 'deploy/beispiele/e-rechnung/**'
+      - 'deploy/*/docker-compose.yml'
+      - '.github/workflows/erechnung-beispiel.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'deploy/beispiele/e-rechnung/**'
+      - '.github/workflows/erechnung-beispiel.yml'
+  workflow_dispatch:
+  schedule:
+    - cron: '41 4 3 * *'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+# Grundsätzlich nur lesen (#221).
+permissions:
+  contents: read
+
+jobs:
+  e-rechnung:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Beispiel probehalber bauen und starten
+        run: deploy/beispiele/e-rechnung/probe.sh

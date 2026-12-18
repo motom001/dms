@@ -86,6 +86,8 @@ export const EREIGNIS_HILFE: Record<EreignisArt, Hilfeort> = {
   'mappe.wiederhergestellt': 'pakete.ereignis.mappe',
   'frist.erreicht': 'pakete.ereignis.frist_erreicht',
   'zeitplan.ausgefuehrt': 'pakete.ereignis.zeitplan_ausgefuehrt',
+  'kalender.abgleich': 'pakete.ereignis.kalender_abgleich',
+  'kalender.aufraeumen': 'pakete.ereignis.kalender_aufraeumen',
 };
 
 /**

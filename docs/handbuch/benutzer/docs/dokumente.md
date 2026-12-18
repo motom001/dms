@@ -78,6 +78,15 @@ Lohnabrechnungen, Arztbefunde oder Kontoauszüge kommen oft als PDF mit Passwort
     !!! warning "Was danach schützt"
         Nach dem Entsperren schützt nicht mehr das PDF-Passwort das Dokument, sondern Ablago: die Rechte an der Mappe und die Verschlüsselung der Ablage und der Sicherung. Wer die Mappe lesen darf, sieht das Dokument ohne Passwort – bei Arztbriefen der Eltern zum Beispiel die Geschwister, soweit ihre Rechte das erlauben. Überlege also vorher, wo das Dokument liegt und wer es lesen darf. Die entsperrte Fassung geht mit in die Sicherung und in den Vollexport.
 
+### E-Rechnungen prüfen und lesbar anzeigen { #e-rechnung-pruefen }
+
+Hat deine Verwaltung den **Zusatzdienst E-Rechnung** eingerichtet, prüft Ablago jede E-Rechnung (XRechnung als `.xml`, ZUGFeRD oder Factur-X im PDF), sobald du sie öffnest. Über dem Dokument steht dann zum Beispiel **Gültige E-Rechnung** oder **E-Rechnung mit 2 Fehlern**, dazu nach welchen Regeln geprüft wurde.
+
+- **Lesbar anzeigen** öffnet die Rechnung in einem neuen Tab als übersichtliche Seite: Rechnungssteller, Empfänger, Positionen, Beträge, Zahlungsangaben. Eine XRechnung als `.xml` siehst du gleich so, statt nur „lässt sich nicht anzeigen“.
+- **Meldungen** klappst du unter dem Ergebnis auf: je Fehler oder Warnung die Regel (z. B. `BR-DE-15`) und was fehlt. Mit Fehlern nimmt etwa eine Behörde die Rechnung nicht an – frag beim Rechnungssteller eine korrigierte nach.
+- Für manche Formate (ZUGFeRD BASIC oder EXTENDED) gibt es keine Prüfregeln; dann steht „für dieses Format gibt es keine Prüfregeln“, lesbar anzeigen geht trotzdem.
+- Das **Original** bleibt unverändert und ist das, was abgelegt und weitergegeben wird.
+
 ### Am Handy: Dokument vorzeigen
 
 Am Handy zeigt Ablago Dokumente **nicht eingebettet** in der Mappe – so bleibt die Seite beim Wischen nicht im Dokument hängen. Jede Karte hat stattdessen große Knöpfe:
@@ -287,6 +296,8 @@ Ist an einem Dokumentenregister die **Versionierung** eingeschaltet (das geschie
 - In der [Historie](zusammenarbeit.md#historie) der Mappe steht jede Umbenennung mit altem und neuem Namen.
 - **Archivmodus:** Solange die Aufbewahrungsfrist der Mappe läuft, lässt sich ein Dokument nicht umbenennen – wie es sich auch nicht löschen lässt.
 - Anlagen benennst du wie bisher an ihrer Zeile unter **⋯ → Umbenennen** um ([Anlagen](#anlagen)); dort gibt es keinen ursprünglichen Namen.
+
+**Namensregel:** Hat das Register eine Namensregel (eingestellt in der Werkbank am Mappentyp), heißen neue Dokumente beim Hochladen und beim Zuordnen aus der Post gleich danach, etwa `2026-11-03 Stadtwerke Musterstadt Jahresabrechnung.pdf`. Ältere Dokumente bringst du mit **⋯ → Nach Regel benennen** auf denselben Stand. Fehlen der Mappe noch die Werte für die Regel, bleibt der Name.
 
 ## Archivnummer
 

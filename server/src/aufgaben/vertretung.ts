@@ -152,7 +152,7 @@ export class AufgabenVertretung implements VertretungTeil {
     if (a.art === 'vertretung' || !a.empfaengerId) return a;
     const { ziel, abwesende } = await this.empfaengerAufloesen(a.empfaengerId);
     if (!ziel || ziel === a.empfaengerId) return a;
-    await this.repo.delegiereAufgabe(a.id, ziel);
+    await this.kern.delegiereAufgabe(a.id, ziel);
     const namen = (await Promise.all(abwesende.map((x) => this.name(x)))).join(', ');
     await this.notiere(a.mappeId, null, 'aufgabe', {
       text: t('meldungen.dienst.weitergegeben-wegen-abwesenheit-von', {
@@ -188,7 +188,7 @@ export class AufgabenVertretung implements VertretungTeil {
     if (!ziel || ziel === id) throw new Fachfehler(422, t('meldungen.dienst.bitte-einen-anderen-benutzer'));
     const offen = (await this.repo.offeneAufgaben({ benutzerId: id })).filter((a) => a.empfaengerId === id);
     for (const a of offen) {
-      await this.repo.delegiereAufgabe(a.id, ziel);
+      await this.kern.delegiereAufgabe(a.id, ziel, von);
       await this.notiere(a.mappeId, von, 'aufgabe', {
         text: t('meldungen.dienst.weitergegeben-von-an', {
           name: await this.name(id),
@@ -274,7 +274,7 @@ export class AufgabenVertretung implements VertretungTeil {
     // Seit #712 legt der Kern keine Vertretungs-Aufgabe mehr an – das macht die Automatisierung „Vertretung eingetragen“
     // (Paket Benachrichtigungen bzw. beim Update übernommen). Alte Vertretungs-Aufgaben erledigen sich wie bisher.
     for (const a of (await this.repo.offeneAufgaben({ mappeIds: [b.id] })).filter((x) => x.art === 'vertretung')) {
-      await this.repo.erledigeAufgabe(a.id, null);
+      await this.kern.erledigeAufgabe(a.id, null);
       await this.notiere(b.id, null, 'aufgabe', {
         text: t('meldungen.dienst.erledigt', {
           wert: endet ? t('meldungen.dienst.abwesenheit-beendet-2') : t('meldungen.dienst.vertretung-geaendert'),
@@ -316,7 +316,7 @@ export class AufgabenVertretung implements VertretungTeil {
       await this.gesehen(ich, [a.mappeId]);
       return (await this.repo.holeAufgabe(id))!;
     }
-    await this.repo.erledigeAufgabe(id, ich.id);
+    await this.kern.erledigeAufgabe(id, ich.id);
     await this.notiere(a.mappeId, ich.id, 'aufgabe', {
       text: t('meldungen.dienst.erledigt-2', { text: historienAufgabentext(a) }),
       aufgabe: id,
@@ -336,7 +336,7 @@ export class AufgabenVertretung implements VertretungTeil {
     const a = await this.eigeneAufgabe(id, ich);
     const ziel = await this.pruefeEmpfaenger(an);
     if (ziel === a.empfaengerId) return a;
-    await this.repo.delegiereAufgabe(id, ziel);
+    await this.kern.delegiereAufgabe(id, ziel, ich.id);
     const von = await this.name(a.empfaengerId),
       nach = await this.name(ziel);
     await this.notiere(a.mappeId, ich.id, 'aufgabe', {
@@ -388,9 +388,9 @@ export class AufgabenVertretung implements VertretungTeil {
       }
       // Lesen kann auch erst die Aufgabe selbst erlauben (Regel „hat eine Aufgabe“) – deshalb nach dem Umhängen
       // prüfen und bei Bedarf zurückhängen.
-      await this.repo.delegiereAufgabe(id, ziel);
+      await this.kern.delegiereAufgabe(id, ziel, ich.id);
       if (!(await this.kannLesen(ziel, a.mappeId))) {
-        await this.repo.delegiereAufgabe(id, a.empfaengerId);
+        await this.kern.delegiereAufgabe(id, a.empfaengerId, ich.id);
         nicht.push({ id, grund: t('meldungen.dienst.darf-die-mappe-nicht', { nach }) });
         continue;
       }
@@ -454,7 +454,7 @@ export class AufgabenVertretung implements VertretungTeil {
     );
     const text = (await e.text(offen)).slice(0, AUFGABE_MAX);
     if (offen) {
-      if (offen.text !== text) await this.repo.aendereAufgabeText(offen.id, text);
+      if (offen.text !== text) await this.kern.aendereAufgabeText(offen.id, text);
       return offen.id;
     }
     const a = await this.neueAufgabe({

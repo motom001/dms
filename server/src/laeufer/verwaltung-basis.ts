@@ -15,6 +15,7 @@ import {
   log,
 } from './verwaltung-hilfen';
 import type { Grenzen, AnLaeufer } from './prozess';
+import type { BenutzerLauf } from './benutzer-fragen';
 import type { Benutzer } from '../../../shared/src/model';
 import type { InstalliertesPaket } from '../../../shared/src/pakete';
 import { t } from '../sprache/sprache';
@@ -56,6 +57,31 @@ export abstract class PaketlaeuferBasis {
   protected vektorWahl: { von: string | null; bisher: string | null } = { von: null, bisher: null };
   /** Laufende Aufrufe von Paket-Aktionen (#1039): Aufruf-Nummer → Paket, eingeschränkter Zugriff, abgelegte Dateien. */
   protected zugaenge = new Map<number, AktionsZugang>();
+  /** Aufrufe für einen Benutzer (#2165): Aufruf-Nummer → wer gemeint ist; seine Fragen laufen mit seinen Rechten. */
+  protected benutzerLaeufe = new Map<number, BenutzerLauf>();
+  /** Laufende Aufrufe je Paket und Benutzer (#2166): höchstens einer gleichzeitig (Aktion oder Abgleich). */
+  protected benutzerBelegt = new Map<string, Promise<unknown>>();
+
+  /**
+   * Einen Aufruf für einen Benutzer ausführen, nie zwei gleichzeitig. `warten`: auf einen laufenden warten (Zustellung);
+   * sonst gleich ablehnen (Aktion aus Mein Konto – die Person versucht es gleich noch einmal).
+   */
+  protected async alleinFuer<T>(paket: string, benutzer: string, warten: boolean, f: () => Promise<T>): Promise<T> {
+    const k = `${paket}|${benutzer}`;
+    for (let x = this.benutzerBelegt.get(k); x; x = this.benutzerBelegt.get(k)) {
+      if (!warten) throw new Error(t('meldungen.paketaktionen.laeuft-schon', { paket }));
+      await x.catch(() => {
+        // Den Fehler des laufenden Aufrufs meldet dessen Aufrufer; hier nur warten, bis er fertig ist.
+      });
+    }
+    const p = f();
+    this.benutzerBelegt.set(k, p);
+    try {
+      return await p;
+    } finally {
+      this.benutzerBelegt.delete(k);
+    }
+  }
   /** Gescheiterte Schreibversuche eines Aufrufs an die API (#1491): Aufruf-Nummer → „PUT /mappen/… → 409 …“. */
   protected schreibfehler = new Map<number, string[]>();
 

@@ -28,6 +28,7 @@ const ROH = {
     },
   ],
   aktionen: [{ schluessel: 'pruefen', name: 'Verbindung prüfen' }],
+  titelFeld: 'titel',
 };
 
 const ANNA: BenutzerImPaket = { id: 'u-anna', email: 'anna@example.org', rollen: ['r-familie'] };
@@ -153,7 +154,7 @@ describe('Einstellungen je Benutzer (#2163)', () => {
     const { pb } = await aufbau({
       aktion: async () => '',
       benutzerAktion: async (paket, aktion, e, benutzer) => {
-        aufrufe.push({ paket, aktion, e, benutzer: benutzer.id });
+        aufrufe.push({ paket, aktion, e, benutzer: benutzer.id, titel: benutzer.titel });
         return 'Verbunden.';
       },
     } as PaketLaeufer);
@@ -168,8 +169,15 @@ describe('Einstellungen je Benutzer (#2163)', () => {
         aktion: 'pruefen',
         e: { adresse: 'https://kalender.example.org/anna/', kennwort: 'geheim-1', titel: false },
         benutzer: ANNA.id,
+        titel: false,
       },
     ]);
+    // „Titel mitschicken“ (#2165): erst mit dem Haken gehen Titel an das Paket.
+    await pb.speichere(ANNA, 'kalender', {
+      werte: { adresse: 'https://kalender.example.org/anna/', kennwort: { behalten: true }, titel: true },
+    });
+    await pb.aktion(ANNA, 'kalender', 'pruefen');
+    assert.equal((aufrufe.at(-1) as { titel: boolean }).titel, true);
     await assert.rejects(pb.aktion(ANNA, 'kalender', 'gibtsnicht'), (e: Error & { status?: number }) => e.status === 404);
   });
 

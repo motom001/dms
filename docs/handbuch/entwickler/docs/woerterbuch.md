@@ -6,6 +6,7 @@ Code, Oberfläche und Handbuch von Ablago benutzen dieselben deutschen Wörter. 
 
 | Begriff | Im Code | Englisch |
 | --- | --- | --- |
+| Abgleich | `kalender.abgleich` | Sync |
 | Ablage | `mandant`, `haushalt_id` | Library |
 | Ablageort | `basis:ablageort` | Storage location |
 | Abwesenheit | `Abwesenheit` | Absence |
@@ -57,6 +58,7 @@ Code, Oberfläche und Handbuch von Ablago benutzen dieselben deutschen Wörter. 
 | Hochlade-Link | `hochladeLinks`, `hochlade_links` | Upload link |
 | Ist Teil einer anderen Mappe | `Mappentyp.teilVon`, `gehoertZu`, `shared/src/teile.ts` | Is part of another folder |
 | Kachel | `Kachel` | Tile |
+| Kalender verbinden | `kalender_caldav` | Connect calendar |
 | Kann aus Post angelegt werden | `Mappentyp.ausPost` | Can be created from post |
 | Kennung | `key`, `schluessel` | Identifier |
 | Leerseite | `Dokument.leerseiten`, `dms:leerseiten` | Blank page |
@@ -64,6 +66,7 @@ Code, Oberfläche und Handbuch von Ablago benutzen dieselben deutschen Wörter. 
 | Mappe | `Mappe` | Folder |
 | Mappentyp | `Mappentyp` | Folder type |
 | Meine Geräte | `geraete` | My devices |
+| Namensregel | `namensregel`, `dokumentnameAus` | Naming rule |
 | Niederlassung | `basis:niederlassung` | Branch |
 | Notiz | `Notiz` | Note |
 | Nummernkreis | `Nummernkreis` | Number sequence |
@@ -126,4 +129,5 @@ Code, Oberfläche und Handbuch von Ablago benutzen dieselben deutschen Wörter. 
 | Zum Nachsehen | `nachsehen`, `NachsehenEintrag` | To review |
 | Zum Wiederfinden nutzen | `Feld.wiederfinden` | Use to find existing folders |
 | Zusammengesetztes Feld | `Feld typ: zusammengesetzt`, `vorlage` | Combined field |
+| Zusatzdienst | `erechnung_dienst` | Add-on service |
 | Übergeordnete Mappe | `uebergeordneteId`, `shared/src/teile.ts` | Parent folder |

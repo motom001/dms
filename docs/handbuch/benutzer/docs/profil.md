@@ -202,6 +202,30 @@ In der Liste steht je Gerät, wann es **zuletzt benutzt** wurde, in Worten („v
 
     **Laufwerk** – gibt es nur, wenn es in der Werkbank eingeschaltet ist. Dann bindest du deine Ablage im Explorer, im Finder oder in der Dateien-App ein; wie, steht unter [Als Laufwerk einbinden](laufwerk.md).
 
+<span id="kalender"></span>**Kalender** – gibt es nur, wenn das Paket „Kalender (CalDAV)“ installiert ist und du es nutzen darfst. Dann stehen deine Fristen, Erinnerungen und Aufgaben auch im Kalender auf deinem Handy, als ganztägige Termine. Du trägst ein:
+
+- **Adresse des Kalenders oder Servers** – nur `https://`. Am besten ein eigener Kalender „Ablago“; trägst du nur die Adresse des Servers ein, sucht das Paket ihn und legt ihn an, wo der Anbieter es erlaubt.
+- **Benutzername** und **App-Kennwort** – ein eigenes Kennwort nur für Ablago, nicht dein Hauptkennwort ([App-Kennwort](begriffe.md#app-kennwort)).
+- **Titel und Mappennamen mitschicken** – aus: Im Kalender steht nur „Frist“, „Erinnerung“ oder „Aufgabe“ mit einem Link zur Mappe. An: auch Titel und Mappenname; sie liegen dann bei deinem Kalender-Anbieter.
+
+**Verbindung prüfen** meldet sich an, sucht den Kalender und sagt, wie viele Einträge von Ablago darin stehen. Danach gleicht Ablago ein paar Minuten nach jeder Änderung ab und jede Nacht ([Abgleich](begriffe.md#abgleich)). Wie der letzte Abgleich lief, steht am Kalender, etwa „Zuletzt …: Abgeglichen: 14 Einträge“.
+
+??? info "Mehr dazu"
+    **Wo finde ich Adresse und App-Kennwort?**
+
+    | Anbieter | Adresse | App-Kennwort |
+    | --- | --- | --- |
+    | Nextcloud | die Adresse deiner Nextcloud, oder am Kalender **⋯ → Link kopieren** (interner Link) | *Einstellungen → Sicherheit → Neues App-Passwort* |
+    | iCloud | `https://caldav.icloud.com`, Benutzername ist die E-Mail-Adresse der Apple-ID | *account.apple.com → Anmelden und Sicherheit → App-spezifische Passwörter*; den Kalender „Ablago“ vorher in der Kalender-App anlegen |
+    | mailbox.org | `https://dav.mailbox.org`, Benutzername ist die E-Mail-Adresse | ein App-Passwort aus den Einstellungen |
+    | Posteo | `https://posteo.de:8443`, Benutzername ist die E-Mail-Adresse | – |
+
+    **Was in den Kalender geht:** nur, was du in Ablago sehen darfst, von 30 Tagen zurück bis ein Jahr voraus. Ablago schreibt nur eigene Einträge und lässt alle anderen in deinem Kalender in Ruhe. Deine Angaben siehst nur du; die Verwaltung sieht nur, dass du verbunden bist.
+
+    **Klappt die Anmeldung nicht mehr** (etwa weil du das App-Kennwort widerrufen hast), hält Ablago den Abgleich an und sagt es dir einmal. Prüf deine Angaben und speichere sie, dann geht es weiter.
+
+    **Trennen** nimmt die Einträge von Ablago wieder aus deinem Kalender und löscht danach deine Zugangsdaten. Den Kalender „Ablago“ selbst lässt es stehen. Klappt das Aufräumen nicht, bekommst du einen Hinweis, die Einträge selbst zu löschen.
+
 ### Meine Daten { #meine-daten }
 
 Dein Ablago läuft bei dir zu Hause oder in deinem Betrieb, nicht bei einem Cloud-Anbieter, und es sendet keine Nutzungsdaten – auch keine anonymen. Was es über dich speichert, sind dein Konto, die Mappen und Dokumente, die du und andere anlegen, und wer wann was geändert hat.

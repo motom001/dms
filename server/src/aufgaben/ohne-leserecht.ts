@@ -241,6 +241,8 @@ export class OhneLeserecht {
     if (!f) throw new Fachfehler(409, t('werkbank.ohne-leserecht.fehler.weg'));
     if (!f.leserechtSeit) {
       if (!(await this.repo.gibLeserechtAufZeit(f.id, von))) throw new Fachfehler(409, t('werkbank.ohne-leserecht.fehler.weg'));
+      // #2166: Die Person liest jetzt mehr – etwa ihr Kalender gleicht ab.
+      await this.kern.ereignis('benutzer.rechte_geaendert', { benutzer: f.benutzerId }, von);
       const name = await this.name(f.benutzerId);
       const aufgabe = f.aufgabentext.length > 80 ? `${f.aufgabentext.slice(0, 79)}…` : f.aufgabentext;
       await this.notiere(f.mappeId, von, 'leserecht', {

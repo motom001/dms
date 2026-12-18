@@ -622,6 +622,18 @@ Ein Paket wie **KI-Assistent** rechnet nicht selbst, sondern fragt einen Dienst,
 - **Nur dorthin.** Der Paket-Läufer erlaubt Netz nur zu dieser Adresse und Pfaden darunter (gleicher Rechner, gleicher Port), ohne Weiterleitungen. Weil Dienste im Heimnetz selten HTTPS sprechen, ist hier auch `http://` erlaubt. Zugangsdaten gehören nicht in die Adresse, sondern in ein eigenes Feld (Geheimnis).
 - **Betrieb und Hosting dieses Dienstes liegen außerhalb von Ablago.** Läuft er bei dir im eigenen Netz, verlassen die Daten das Haus nicht. Gehört er einem anderen Anbieter, ist das eine **Vertrauensbeziehung zu diesem Dienstleister** – wie beim Hosten von Ablago selbst: Standort, Auftragsverarbeitung, Speicherung, Nutzung zum Training. Diese Entscheidung triffst du mit dem Eintragen und Bestätigen; Ablago hat dafür keinen weiteren Schalter. Den Hinweis zeigt es auch schon in der Vorschau vor der Installation.
 
+### Einstellungen je Benutzer { #einstellungen-je-benutzer }
+
+Manche Pakete brauchen Angaben, die **jede Person selbst** einträgt – etwa **Kalender (CalDAV)**: Adresse, Benutzername und App-Kennwort ihres eigenen Kalenders. Diese Angaben stehen nicht in der Werkbank, sondern bei jeder Person unter **Mein Konto → Schnittstellen** ([Benutzerhandbuch](https://help.ablago.app/benutzer/aktuell/profil/#kalender)). Im Reiter **Einstellungen** des Pakets steht dafür der Abschnitt **„{Name} je Benutzer“**:
+
+- **Wer darf es nutzen?** **Alle Benutzer** (Vorgabe) oder **Nur diese Rollen**. Wer nicht (mehr) darf, sieht den Bereich in Mein Konto nicht; war er verbunden, trennt Ablago ihn und das Paket räumt auf.
+- **Verbunden:** wer das Paket nutzt, seit wann und wie der letzte Lauf ging – nie Adressen oder Kennwörter. Benutzername und Kennwort speichert Ablago je Person verschlüsselt; sie stehen weder im Protokoll noch in Meldungen.
+- **Adressen im Heimnetz erlauben:** Von Haus aus nimmt Ablago nur `https://`-Adressen im Internet an. Läuft der Dienst bei dir (etwa Radicale auf dem NAS), trägst du hier seinen Host ein, einen je Zeile. Dann darf jede Person, die das Paket nutzt, diesen Host eintragen, und Ablago schickt ihre Zugangsdaten dorthin.
+
+**Mit den Rechten der Person:** Ein solches Paket liest mit seinem eigenen Konto nichts. Ablago ruft es **für eine Person** auf (beim Kalender: *Kalender abgleichen*, ein paar Minuten nach einer Änderung und nachts), und dann sieht es nur, was diese Person sehen darf – geschnitten mit den Rechten aus der Installation. Ein Unterschied zwischen Mappentypen besteht dabei nicht: Was die Person in Ablago sehen darf, darf sie in ihren Kalender holen. Willst du etwas davon ausnehmen, regelst du das an den [Berechtigungen](berechtigungen.md).
+
+**Aufräumen:** Trennt eine Person die Verbindung, wird sie deaktiviert oder gelöscht oder darf sie das Paket nicht mehr nutzen, entfernt das Paket seine Einträge wieder ([Kalender aufräumen](#ereignis-kalender-aufraeumen)); erst danach löscht Ablago die Zugangsdaten. Willst du das Paket **entfernen**, solange noch jemand verbunden ist, fragt Ablago nach: **Kalender aufräumen** trennt alle, und das Paket entfernt seine Einträge – das dauert ein paar Minuten, danach entfernst du das Paket noch einmal. **Trotzdem entfernen** geht sofort; die Einträge bleiben dann in den Kalendern stehen, und die Personen müssen sie dort selbst löschen.
+
 ### Einrichtung und Nachweise { #einrichtung-und-nachweise }
 
 Fragt ein Paket [Einrichtung](#recht-einrichtung) oder [Nachweise](#recht-nachweise) an, steht im Reiter **Einstellungen** des Pakets (Werkbank → Pakete → *Paket*) der Abschnitt **Einrichtung und Nachweise** mit einem Haken je angefragtem Bereich; die Übersicht zeigt, was freigegeben ist. **Vorgabe: nichts angehakt** – auch nach einem Update, das weitere Bereiche anfragt.
@@ -806,6 +818,20 @@ Unter **„Reagiert auf diese Ereignisse:“** nennt die Vorschau, wann der Code
 **Wann:** Wenn eine Automatisierung mit der Karte [Paket nach Zeitplan ausführen](automatisierungen.md#paket-nach-zeitplan) läuft – nur an das Paket, das die Karte nennt, je Automatisierung und Tag **genau einmal**. Das Paket erfährt Datum, geplanten Zeitpunkt und die Aufgabe (z. B. `taeglich`), keine Inhalte der Ablage. Uhrzeit, Tage und an/aus bestimmst du an der Automatisierung; das Paket bekommt dadurch **keine zusätzlichen Rechte**.
 
 **Typisch:** Jeden Morgen den Status aller Verträge oder Rechnungen neu rechnen, der sich nur durch das Datum ändert.
+
+#### Kalender abgleichen { #ereignis-kalender-abgleich }
+
+**Wann:** Nur für Pakete mit Einstellungen je Benutzer (etwa **Kalender**), und nur für Benutzer, die sich in **Mein Konto** verbunden haben. Ablago merkt einen Abgleich vor, wenn sich etwas an ihren Terminen geändert haben kann: eine Mappe mit Fristen, eine Aufgabe für sie, eine Erinnerung, ihre Rechte oder ihre Einstellungen. Der Abgleich kommt frühestens **2 Minuten** nach der letzten Änderung und höchstens **alle 10 Minuten** je Benutzer; zehn geänderte Mappen ergeben einen Abgleich. Dazu nachts, wenn das Paket eine Automatisierung mit [Paket nach Zeitplan ausführen](automatisierungen.md#paket-nach-zeitplan) mitbringt: Dann bekommt jeder verbundene Benutzer einen eigenen Abgleich. Das Paket arbeitet dabei mit den Einstellungen, der Adresse und den Rechten **dieses** Benutzers, nie mit seinem Dienstkonto.
+
+**Typisch:** Fristen und Aufgaben in den eigenen Kalender schreiben und dort wieder entfernen, was nicht mehr gilt.
+
+#### Kalender aufräumen { #ereignis-kalender-aufraeumen }
+
+**Wann:** Nur für Pakete mit Einstellungen je Benutzer, wenn eine Verbindung endet: Der Benutzer trennt in **Mein Konto → Schnittstellen**, wird deaktiviert oder gelöscht, darf das Paket nicht mehr nutzen (**Wer darf es nutzen?** am Paket), oder du entfernst das Paket und wählst **Kalender aufräumen**. Das Paket bekommt die Einstellungen und die Adresse dieses Benutzers, liest aber nichts aus der Ablage. Bis das Aufräumen gelungen ist, legt Ablago die Zugangsdaten beiseite; danach sind sie weg. Gibt das Paket nach den Wiederholungen auf, löscht Ablago die Zugangsdaten trotzdem und schreibt dem Benutzer, dass er die Einträge selbst entfernen muss.
+
+**Paket entfernen:** Sind noch Benutzer verbunden, fragt Ablago zuerst. **Kalender aufräumen** trennt alle und lässt das Paket seine Einträge entfernen; solange das läuft, lässt sich das Paket nicht entfernen. **Trotzdem entfernen** löscht sofort, die Einträge bleiben dann in den Kalendern.
+
+**Typisch:** Die vom Paket angelegten Termine und Aufgaben wieder aus dem Kalender löschen.
 
 ### Ähnlichkeit { #aehnlichkeit }
 

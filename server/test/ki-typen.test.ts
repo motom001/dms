@@ -162,7 +162,7 @@ describe('KI-Dienste (#796): Was ist ein KI-Paket?', () => {
       Object.keys(EREIGNISSE)
         .filter((e) => !INHALT_EREIGNISSE.includes(e as never))
         .sort(),
-      ['paket.einstellungen_geaendert', 'sicherung.fertig', 'zeitplan.ausgefuehrt'],
+      ['kalender.abgleich', 'kalender.aufraeumen', 'paket.einstellungen_geaendert', 'sicherung.fertig', 'zeitplan.ausgefuehrt'],
       'neue Ereignisarten zählen als Inhalt',
     );
     // #1082: zeitplan.ausgefuehrt trägt nur Id der Automatisierung, Aufgabe, Datum und Zeitpunkt – bewusst ohne Inhalt.

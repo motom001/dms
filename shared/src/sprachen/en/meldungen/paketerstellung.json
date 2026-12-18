@@ -165,5 +165,6 @@
   "paketerstellung.automatisierung-und": "Conditions with views, favourites or fixed folders belong to this library.",
   "paketerstellung.automatisierung-feld": "“Change field” sets a reference or a person of this library.",
   "paketerstellung.automatisierung-personen": "“{name}”: fixed people and roles do not come along – tasks there go to the person who created the folder. Adjust after installation.",
+  "paketerstellung.uebernahme": "Suggestions for the linked folder",
   "paketerstellung.kennung": "Official field codes or matching with the document"
 }

@@ -16,6 +16,7 @@ import {
   merkeNetz,
 } from './verwaltung-hilfen';
 import type { BenutzerNetz } from './benutzer-netz';
+import type { BenutzerLauf } from './benutzer-fragen';
 import type { NetzEintrag } from './prozess';
 
 /** Was `dms:vektor` rechnet (#1706): einen Suchbegriff bzw. eine Frage oder den Text eines Dokuments. */
@@ -256,6 +257,15 @@ export abstract class PaketlaeuferAufrufe extends PaketlaeuferBasis {
     return { text: r.text, ms: r.ms };
   }
 
+  /**
+   * Paket-Aktion (#1039): Fragen aus diesem Aufruf gehen an den eingeschränkten Zugriff, nicht ans Dienstkonto; im
+   * Aufruf für einen Benutzer (#2165) zuerst an dessen Termine und Aufgaben.
+   */
+  private merkeZugang(nr: number, paket: string, opt: { zugang?: Omit<AktionsZugang, 'paket'>; jeBenutzer?: Omit<BenutzerLauf, 'paket'> }) {
+    if (opt.zugang) this.zugaenge.set(nr, { paket, ...opt.zugang });
+    if (opt.jeBenutzer) this.benutzerLaeufe.set(nr, { paket, ...opt.jeBenutzer });
+  }
+
   /** Einen Aufruf ausführen und auf das Ergebnis warten. ms: eigene, kürzere Wartezeit; vorrang: vor die Warteschlange. */
   protected async rufe(
     paket: string,
@@ -271,14 +281,14 @@ export abstract class PaketlaeuferAufrufe extends PaketlaeuferBasis {
       funktion?: string;
       ohneVerlauf?: boolean;
       benutzer?: BenutzerNetz;
+      jeBenutzer?: Omit<BenutzerLauf, 'paket'>;
     } = {},
   ): Promise<Ergebnis> {
     if (!this.kind || !this.bereit) return abbruch(t('meldungen.verwaltung.der-paket-laeufer-laeuft'), true);
     const p = this.pakete.find((x) => x.id === paket);
     if (!p) throw new Error('Dieses Paket hat keinen Code.');
     const nr = this.nr++;
-    // Paket-Aktion (#1039): Fragen aus diesem Aufruf gehen an den eingeschränkten Zugriff, nicht ans Dienstkonto.
-    if (opt.zugang) this.zugaenge.set(nr, { paket, ...opt.zugang });
+    this.merkeZugang(nr, paket, opt);
     const json = JSON.stringify({
       ...eingang,
       paket: { id: p.id, version: p.version },
@@ -315,7 +325,10 @@ export abstract class PaketlaeuferAufrufe extends PaketlaeuferBasis {
         ...(opt.vorrang ? { vorrang: true } : {}),
         ...(opt.benutzer ? { benutzer: opt.benutzer } : {}),
       });
-    }).finally(() => this.zugaenge.delete(nr));
+    }).finally(() => {
+      this.zugaenge.delete(nr);
+      this.benutzerLaeufe.delete(nr);
+    });
     const schreibfehler = this.nimmSchreibfehler(nr);
     const s = this.standVon(paket);
     s.aufrufe++;

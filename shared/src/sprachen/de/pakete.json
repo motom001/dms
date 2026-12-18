@@ -789,6 +789,8 @@
   "jebenutzer.fehler.gleichzeitig": "Gerade speichern mehrere gleichzeitig. Bitte noch einmal.",
   "jebenutzer.fehler.pflicht": "Pflichtfeld.",
   "jebenutzer.fehler.zeit": "Keine Antwort nach {s} Sekunden.",
+  "jebenutzer.aufraeumen-gescheitert": "Die Verbindung zu {paket} ist getrennt, aber {paket} konnte seine Einträge nicht aus deinem Kalender entfernen. Lösche sie dort bitte selbst – oder den ganzen Kalender, wenn er nur dafür da war. Deine Zugangsdaten sind in Ablago gelöscht.",
+  "jebenutzer.ruht": "Ablago gleicht {paket} nicht mehr ab: {text} Bitte prüfe deine Angaben unter Mein Konto → Schnittstellen und speichere sie; danach geht es weiter.",
   "jebenutzer.fehler.rolle": "Bitte nur vorhandene Rollen wählen – oder „Alle Benutzer“.",
   "fehler-gehaeuft.titel": "Bei „{name}“ häufen sich Fehler.",
   "fehler-gehaeuft.fehler": "In den letzten 24 Stunden ist es {fehler}-mal von {aufrufe} Aufrufen mit einem Fehler abgebrochen. Im Verlauf siehst du, was es gemeldet hat.",

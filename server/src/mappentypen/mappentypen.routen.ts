@@ -270,6 +270,14 @@ export function typenArchivRouten(k: RoutenKontext): Route[] {
       lesend: true,
       handler: async (a) => ok(await dienst.mappenEingaben.vorbelegen(a.body, await zg(a))),
     },
+    // Vorschläge in die verknüpfte Mappe (#1717): was sich am Ziel ändern würde – geändert wird erst beim Speichern.
+    {
+      methode: 'POST',
+      pfad: '/api/mappen/uebernahme',
+      zugang: 'angemeldet',
+      lesend: true,
+      handler: async (a) => ok(await dienst.mappenEingaben.uebernahme(a.body, await zg(a))),
+    },
     {
       methode: 'POST',
       pfad: '/api/werkbank/auswahlfilter/zaehlen',

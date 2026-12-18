@@ -45,6 +45,9 @@ export const EREIGNISSE = {
   'frist.erreicht': t('gemeinsam.pakete.eine-frist-ist-erreicht'),
   // #1082: nur über eine Automatisierung mit der Karte „Paket nach Zeitplan ausführen“, die genau dieses Paket nennt.
   'zeitplan.ausgefuehrt': t('gemeinsam.pakete.zeitplan-ausgefuehrt'),
+  // #2166: nur mit code.benutzereinstellungen; der Aufruf läuft für genau diesen Benutzer.
+  'kalender.abgleich': t('gemeinsam.pakete.kalender-abgleich'),
+  'kalender.aufraeumen': t('gemeinsam.pakete.kalender-aufraeumen'),
 } as const satisfies Record<PaketKatalogArt | keyof typeof VERALTETE_EREIGNISSE, string>;
 /** Ereignisse zu Mappen (#670): brauchen code.mappentypen, gelten nur für diese Typen (seit #686 auch fremde). */
 export const MAPPEN_EREIGNISSE: readonly EreignisArt[] = [
@@ -129,7 +132,8 @@ export const DMS_VOLLTEXT_AB = '0.133.0';
 /** Höchstens so viele Gruppen gleichbedeutender Wörter je Paket (#356). */
 export const WORTLISTEN_MAX = 1000;
 /** Darf ein Paket mit Code ins Netz (feste Adressen oder Dienst-Adresse)? Dann verlassen Daten das DMS. */
-export const hatNetz = (c: PaketCode | undefined) => !!c && (c.netz.length > 0 || (c.adressen?.length ?? 0) > 0);
+export const hatNetz = (c: PaketCode | undefined) =>
+  !!c && (c.netz.length > 0 || (c.adressen?.length ?? 0) > 0 || (c.adressenJeBenutzer?.length ?? 0) > 0);
 /**
  * Schnittstellen, über die ein Paket Inhalte bekommt (#796): Ausschnitte, Text, Dateien. `dms:sicherung-lesen` fehlt
  * bewusst – die Sicherung ist verschlüsselt und enthält immer alles.
@@ -139,7 +143,13 @@ export const hatNetz = (c: PaketCode | undefined) => !!c && (c.netz.length > 0 |
  * Ereignisart gilt damit erst einmal als „mit Inhalt“ (Mappen-, Dokument-, Post-Ereignisse tragen Ids, Typen,
  * Dateinamen oder „Für“).
  */
-export const EREIGNISSE_OHNE_INHALT: readonly EreignisArt[] = ['sicherung.fertig', 'paket.einstellungen_geaendert', 'zeitplan.ausgefuehrt'];
+export const EREIGNISSE_OHNE_INHALT: readonly EreignisArt[] = [
+  'sicherung.fertig',
+  'paket.einstellungen_geaendert',
+  'zeitplan.ausgefuehrt',
+  'kalender.abgleich',
+  'kalender.aufraeumen',
+];
 /** Ereignisse, mit denen ein Paket etwas aus der Ablage erfährt (#796): alle außer {@link EREIGNISSE_OHNE_INHALT}. */
 export const INHALT_EREIGNISSE: readonly EreignisArt[] = (Object.keys(EREIGNISSE) as EreignisArt[]).filter(
   (e) => !EREIGNISSE_OHNE_INHALT.includes(e),
@@ -217,6 +227,11 @@ export interface PaketCode {
    * Administrator einträgt und bestätigt. Steht hier, damit die Rückfrage bei der Installation sie nennt.
    */
   adressen?: Array<{ schluessel: string; name: string }>;
+  /**
+   * Adresse je Benutzer (#2164) aus `code.benutzereinstellungen`: Jede Person trägt ihre eigene ein. Zählt wie eine
+   * Dienst-Adresse als Netz (Stufe „Internet“ in „Was Ablago darf“), ist aber keine Einstellung der Verwaltung.
+   */
+  adressenJeBenutzer?: Array<{ schluessel: string; name: string }>;
   /**
    * Dateitypen, die das Paket umwandelt (#577, `code.umwandeln`, nur mit `dms:umwandeln`): Dafür bekommt es das
    * Ereignis `datei.umwandeln` und darf eine Fassung (PDF, PNG, JPEG) und ein Vorschaubild zurückgeben.

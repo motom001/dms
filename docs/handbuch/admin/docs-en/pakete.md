@@ -622,6 +622,18 @@ A package such as **AI assistant** doesn't compute itself but asks a service tha
 - **Only there.** The package runner only allows network access to this address and paths below it (same computer, same port), without redirects. Because services in the home network rarely speak HTTPS, `http://` is also allowed here. Credentials don't belong in the address but in a field of their own (secret).
 - **Operating and hosting this service is outside Ablago.** If it runs at your place in your own network, the data doesn't leave the house. If it belongs to another provider, that is a **relationship of trust with this service provider** – as with hosting Ablago itself: location, data processing, storage, use for training. You make this decision by entering and confirming; Ablago has no further switch for it. It already shows the notice in the preview before installation.
 
+### Settings per user { #einstellungen-je-benutzer }
+
+Some packages need details that **each person enters themselves** – for example **Kalender (CalDAV)**: address, user name and app password of their own calendar. These details are not in the Workbench but with each person under **My account → Connections** ([User manual](https://help.ablago.app/benutzer/aktuell/en/profil/#kalender)). For this, the package's **Settings** tab has the section **“{Name} per user”**:
+
+- **Who may use it?** **All users** (default) or **Only these roles**. Anyone who may not (any longer) does not see the section in My account; if they were connected, Ablago disconnects them and the package cleans up.
+- **Connected:** who uses the package, since when and how the last run went – never addresses or passwords. Ablago stores the user name and password per person, encrypted; they appear neither in the log nor in messages.
+- **Allow home network addresses:** By default Ablago only accepts `https://` addresses on the internet. If the service runs at your place (for example Radicale on the NAS), enter its host here, one per line. Then everyone who uses the package may enter this host, and Ablago sends their credentials there.
+
+**With the person's rights:** Such a package reads nothing with its own account. Ablago calls it **for one person** (for the calendar: *Sync calendar*, a few minutes after a change and at night), and then it only sees what this person may see – intersected with the permissions from the installation. There is no difference between folder types: what the person may see in Ablago, they may bring into their calendar. To leave something out, set it in the [permissions](berechtigungen.md).
+
+**Cleaning up:** If a person disconnects, is deactivated or deleted, or may no longer use the package, the package removes its entries again ([Clean up calendar](#ereignis-kalender-aufraeumen)); only then does Ablago delete the credentials. If you want to **remove** the package while someone is still connected, Ablago asks: **Clean up calendars** disconnects everyone and the package removes its entries – this takes a few minutes, then you remove the package again. **Remove anyway** removes it right away; the entries then remain in the calendars, and the people have to delete them there themselves.
+
 ### Setup and evidence { #einrichtung-und-nachweise }
 
 If a package requests [setup](#recht-einrichtung) or [evidence](#recht-nachweise), the **Settings** tab of the package (Workbench → Packages → *package*) has the section **Setup and evidence** with one tick per requested area; the overview shows what is released. **Default: nothing ticked** – also after an update that requests more areas.
@@ -806,6 +818,20 @@ Under **"Reacts to these events:"** the preview names when the code runs by itse
 **When:** when an automation with the card [Run package on schedule](automatisierungen.md#paket-nach-zeitplan) runs – only to the package the card names, **exactly once** per automation and day. The package learns the date, the planned time and the task (e.g. `taeglich`), no content of the library. You decide time, days and on/off at the automation; the package gets **no additional rights** from it.
 
 **Typical:** every morning recalculating the status of all contracts or invoices, which changes only with the date.
+
+#### Sync calendar { #ereignis-kalender-abgleich }
+
+**When:** Only for packages with settings per user (for instance **Calendar**), and only for users who connected in **My account**. Ablago queues a sync when something about their dates may have changed: a folder with deadlines, a task for them, a reminder, their rights or their settings. The sync comes **2 minutes** after the last change at the earliest and at most **every 10 minutes** per user; ten changed folders make one sync. In addition at night, if the package brings an automation with [Run package on schedule](automatisierungen.md#paket-nach-zeitplan): then every connected user gets a sync of their own. The package works with the settings, the address and the rights of **this** user, never with its service account.
+
+**Typical:** writing deadlines and tasks into one's own calendar and removing there what no longer applies.
+
+#### Clean up calendar { #ereignis-kalender-aufraeumen }
+
+**When:** Only for packages with settings per user, when a connection ends: the user disconnects in **My account → Connections**, is deactivated or deleted, may no longer use the package (**Who may use it?** on the package), or you remove the package and choose **Clean up calendars**. The package gets the settings and the address of this user but reads nothing from the library. Until the clean-up has succeeded, Ablago keeps the credentials aside; afterwards they are gone. If the package gives up after the retries, Ablago deletes the credentials anyway and tells the user to remove the entries themselves.
+
+**Removing the package:** If users are still connected, Ablago asks first. **Clean up calendars** disconnects everyone and lets the package remove its entries; while that runs, the package cannot be removed. **Remove anyway** deletes at once; the entries then stay in the calendars.
+
+**Typical:** deleting the dates and tasks the package created from the calendar again.
 
 ### Similarity { #aehnlichkeit }
 

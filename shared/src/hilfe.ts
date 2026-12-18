@@ -143,6 +143,8 @@ export const HILFE = {
   'pakete.ereignis.mappe': admin('pakete/', 'den Ereignissen zu Mappen', 'ereignis-mappe'),
   'pakete.ereignis.frist_erreicht': admin('pakete/', 'dem Ereignis „Frist erreicht“', 'ereignis-frist-erreicht'),
   'pakete.ereignis.zeitplan_ausgefuehrt': admin('pakete/', 'dem Ereignis „Nach Zeitplan ausgeführt“', 'ereignis-zeitplan-ausgefuehrt'),
+  'pakete.ereignis.kalender_abgleich': admin('pakete/', 'dem Ereignis „Kalender abgleichen“', 'ereignis-kalender-abgleich'),
+  'pakete.ereignis.kalender_aufraeumen': admin('pakete/', 'dem Ereignis „Kalender aufräumen“', 'ereignis-kalender-aufraeumen'),
   // #1082: Dann-Karte „Paket nach Zeitplan ausführen“ und mitgelieferte Zeitpläne in der Rechte-Vorschau.
   'pakete.zeitplan': admin('automatisierungen/', '„Paket nach Zeitplan ausführen“', 'paket-nach-zeitplan'),
   'mappentyp.archiv': admin('archiv/', 'Archivmodus und Aufbewahrung'),
@@ -219,6 +221,7 @@ export const HILFE = {
   'werkbank.grenzen': admin('technik/', 'Viele gleichzeitige Anfragen', 'last'),
   'werkbank.erweiterungen': admin('suche/', 'Erweiterungen der Datenbank', 'erweiterungen-der-datenbank'),
   'werkbank.verkleinern': admin('speicherplatz/', 'Große PDFs verkleinern', 'grosse-pdfs-verkleinern'),
+  'werkbank.erechnung': admin('e-rechnung/', 'E-Rechnung prüfen und anzeigen'),
   'werkbank.anbindung': admin('installation/', 'der Datenbank-Anbindung', 'datenbank-anbindung'),
   // Anmeldung mit SCRAM statt MD5 (#1612).
   'werkbank.scram': admin('installation/', 'der Anmeldung mit SCRAM', 'scram'),
@@ -298,6 +301,7 @@ export const HILFE = {
   'dokumente.sprachen': benutzer('dokumente/', 'Dokumente in mehreren Sprachen', 'mehrere-sprachen'),
   'dokumente.archivfassung': benutzer('dokumente/', 'Archivfassung (PDF/A)', 'archivfassung-pdfa'),
   'dokumente.entsperren': benutzer('dokumente/', 'Passwortgeschützte PDFs', 'passwortgeschuetzte-pdfs'),
+  'dokumente.erechnung': benutzer('dokumente/', 'E-Rechnungen prüfen und lesbar anzeigen', 'e-rechnung-pruefen'),
   'profil.rechte': benutzer('profil/', 'deinen Rechten', 'meine-rechte'),
   'profil.abwesenheit': benutzer('profil/', 'Abwesenheit', 'abwesenheit'),
   'profil.sprache': benutzer('profil/', 'Sprache', 'sprache'),
