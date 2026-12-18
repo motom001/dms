@@ -67,5 +67,6 @@
   "werkbank.erkennung.selbsttest",
   "werkbank.erkennung.trefferquote",
   "werkbank.erkennung.neuepost",
-  "werkbank.anmeldeart"
+  "werkbank.anmeldeart",
+  "konto.browser-meldung"
 ]
