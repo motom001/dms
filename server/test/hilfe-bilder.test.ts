@@ -30,6 +30,8 @@ interface Eintrag {
   art?: '0' | '1' | '2' | '5';
   daten?: string;
   link?: string;
+  /** Größe im Kopf, auch für Ordner und Links (sonst 0 bzw. die Länge der Daten). */
+  groesse?: number;
 }
 
 function kopf(e: Eintrag, groesse: number): Buffer {
@@ -56,7 +58,7 @@ function tarGz(eintraege: Eintrag[]): Buffer {
   const teile: Buffer[] = [];
   for (const e of eintraege) {
     const daten = Buffer.from(e.daten ?? '');
-    const g = e.art && e.art !== '0' ? 0 : daten.length;
+    const g = e.groesse ?? (e.art && e.art !== '0' ? 0 : daten.length);
     teile.push(kopf(e, g));
     if (g) teile.push(daten, Buffer.alloc((512 - (g % 512)) % 512));
   }
@@ -120,6 +122,39 @@ describe('tar entpacken (#2115)', () => {
     await assert.rejects(entpacke(handbuch('1.2.3'), { ...GRENZEN, zusammen: 10 }), /zu groß/);
     await assert.rejects(entpacke(Buffer.from('kein gzip')), TarFehler);
     await assert.rejects(entpacke(gzipSync(Buffer.alloc(512, 1))), /Kein gültiges tar/);
+  });
+
+  it('Ordner und harte Links mit Größe sind ungültig; doppelte Namen ein TarFehler', async () => {
+    // Die Größe würde sonst ungezählt in den Speicher gelesen (Prüfung #2122).
+    const riesig = 8 ** 11 - 1;
+    await assert.rejects(entpacke(tarGz([{ name: 'ordner/', art: '5', groesse: riesig }])), /Ungültiger Eintrag/);
+    await assert.rejects(
+      entpacke(
+        tarGz([
+          { name: 'a', daten: 'A' },
+          { name: 'b', art: '1', link: 'a', groesse: riesig },
+        ]),
+      ),
+      /Ungültiger Eintrag/,
+    );
+    await assert.rejects(
+      entpacke(
+        tarGz([
+          { name: 'a', daten: 'A' },
+          { name: 'a', daten: 'B' },
+        ]),
+      ),
+      (x) => x instanceof TarFehler && /doppelt/.test(x.message),
+    );
+    await assert.rejects(
+      entpacke(
+        tarGz([
+          { name: 'a', daten: 'A' },
+          { name: 'a/b', daten: 'B' },
+        ]),
+      ),
+      (x) => x instanceof TarFehler,
+    );
   });
 });
 
@@ -243,17 +278,23 @@ describe('Handbuch mit Bildern (#2115)', () => {
       const app = fastify() as unknown as FastifyInstance;
       richteOberflaecheEin(app, web);
       app.setNotFoundHandler((q, r) =>
-        oberflaecheSenden(q.url, r, web, { online, referer: q.headers.referer, mitBildern: (u, x) => h.sende(u, x) }),
+        oberflaecheSenden(q.url, r, web, { online, referer: q.headers.referer, mitBildern: (u, x) => h.sende(u, x, 'SANDBOX') }),
       );
       const hole = async (url: string) => {
         const r = await app.inject({ method: 'GET', url });
-        return { status: r.statusCode, body: r.body, ort: r.headers.location };
+        return { status: r.statusCode, body: r.body, ort: r.headers.location, csp: r.headers['content-security-policy'] };
       };
       assert.equal((await hole('/hilfe/benutzer/')).body, 'BENUTZER EINGEBAUT', 'ohne Nachladen: eingebaut');
       await h.herunterladen();
-      assert.equal((await hole('/hilfe/benutzer/')).body, 'BENUTZER MIT BILDERN');
-      assert.equal((await hole('/hilfe/admin/bilder/ablage.png')).body, 'PNG');
-      assert.equal((await hole('/hilfe/')).body, 'START EINGEBAUT', 'was die Fassung nicht hat, kommt aus der eingebauten');
+      const mit = await hole('/hilfe/benutzer/');
+      assert.equal(mit.body, 'BENUTZER MIT BILDERN');
+      assert.equal(mit.csp, 'SANDBOX', 'nachgeladene Seiten nur in der Sandbox');
+      const bild = await hole('/hilfe/admin/bilder/ablage.png');
+      assert.equal(bild.body, 'PNG');
+      assert.equal(bild.csp, 'SANDBOX', 'jede Datei daraus, nicht nur HTML');
+      const start = await hole('/hilfe/');
+      assert.equal(start.body, 'START EINGEBAUT', 'was die Fassung nicht hat, kommt aus der eingebauten');
+      assert.equal(start.csp, undefined, 'eingebaute Seiten ohne Sandbox');
       assert.equal((await hole('/hilfe/benutzer')).status, 301, 'Schrägstrich wie bisher');
       online = true;
       assert.equal((await hole('/hilfe/benutzer/?eingebaut')).body, 'BENUTZER MIT BILDERN', 'Link „Eingebautes Handbuch öffnen“');

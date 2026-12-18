@@ -234,6 +234,7 @@ Haben deine Arbeitsplätze kein Internet, oder soll niemand für die Hilfe ins I
 - **Datei hochladen** – für einen Server ohne Internet: Lade die Datei über den Link **Datei auf GitHub** auf einem anderen Rechner herunter und gib sie hier hinein. Ablago nimmt nur die Datei seiner eigenen Version an.
 - Danach zeigt das [eingebaute Handbuch](technik.md#hilfe-ohne-internet) an jedem Arbeitsplatz die Bildschirmfotos, ohne Internet. Ablago legt sie im Datenordner unter `files/hilfe/` ab, nicht in der Sicherung.
 - **Nach einem Update** passt die nachgeladene Fassung nicht mehr; bis die neue da ist, zeigt die Hilfe wieder Links statt Bildern. Hast du heruntergeladen, holt Ablago die neue Fassung von selbst, sobald sie am Release hängt (kurz nach dem Image, spätestens sechs Stunden danach ein neuer Versuch). Hast du hochgeladen, lade die neue Datei wieder hoch.
+- Die Fassung mit Bildern läuft getrennt von deiner Anmeldung (in einer Sandbox des Browsers), damit eine untergeschobene Datei nichts in Ablago anrichten kann. Die **Suche** im Handbuch bleibt darin deshalb leer; blättere über das Inhaltsverzeichnis.
 - **Entfernen** gibt den Platz frei; die Hilfe zeigt dann wieder Links auf die Online-Hilfe.
 - Ist **Hilfe online öffnen** an, gilt weiter die Online-Hilfe; **Eingebautes Handbuch öffnen** zeigt dann die Fassung mit Bildern.
 

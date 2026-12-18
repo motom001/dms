@@ -234,6 +234,7 @@ If your workstations have no internet, or nobody should go to the internet for h
 - **Upload file** – for a server without internet: download the file via the link **File on GitHub** on another computer and add it here. Ablago only accepts the file of its own version.
 - After that the [built-in manual](technik.md#hilfe-ohne-internet) shows the screenshots on every workstation, without internet. Ablago keeps them in the data folder under `files/hilfe/`, not in the backup.
 - **After an update** the added version no longer matches; until the new one is here, help shows links instead of images again. If you downloaded it, Ablago fetches the new version by itself as soon as it is attached to the release (shortly after the image; otherwise it tries again every six hours). If you uploaded it, upload the new file again.
+- The version with images runs apart from your sign-in (in a browser sandbox), so a planted file cannot do anything in Ablago. That is why the **search** in the manual stays empty there; browse the table of contents instead.
 - **Remove** frees the space; help then shows links to the online help again.
 - If **Open help online** is on, the online help still applies; **Open built-in manual** then shows the version with images.
 

@@ -111,8 +111,11 @@ export async function entpackeTarGz(quelle: Readable, ziel: string, g: TarGrenze
   } catch (x) {
     gz.destroy();
     if (x instanceof TarFehler) throw x;
+    // Ein Name doppelt oder eine Datei, wo ein Ordner sein müsste: Fehler im Archiv, nicht im Server.
+    const code = (x as NodeJS.ErrnoException).code;
+    if (code === 'EEXIST' || code === 'ENOTDIR') throw new TarFehler('Ein Name kommt im Archiv doppelt vor');
     // Kaputtes gzip (oder ein Fehler beim Lesen der Quelle) – für die Meldung dasselbe wie ein kaputtes tar.
-    if ((x as NodeJS.ErrnoException).code?.startsWith('Z_')) throw new TarFehler('Kein gültiges .tar.gz-Archiv');
+    if (code?.startsWith('Z_')) throw new TarFehler('Kein gültiges .tar.gz-Archiv');
     throw x;
   }
   return { dateien: e.dateien, bytes: e.bytes };
@@ -150,8 +153,9 @@ class Entpacker {
       return true;
     }
     const rel = sichererPfad(k.name);
+    // Ordner und harte Links haben keinen Inhalt; eine Größe daran würde ungezählt in den Speicher gelesen.
+    if ((k.art === '5' || k.art === '1') && k.groesse > 0) throw new TarFehler(`Ungültiger Eintrag im Archiv: ${rel ?? k.name}`);
     if (k.art === '5') {
-      await this.daten(k.groesse);
       if (rel) await mkdir(this.imZiel(rel), { recursive: true });
     } else if (k.art === '0' || k.art === '7') await this.datei(rel, k.groesse);
     else if (k.art === '1') await this.harterLink(rel, k);
@@ -205,7 +209,6 @@ class Entpacker {
 
   /** Nur auf eine schon entpackte Datei desselben Archivs. */
   private async harterLink(rel: string | null, k: Kopf) {
-    await this.daten(k.groesse);
     if (!rel) throw new TarFehler('Link ohne Namen im Archiv');
     const auf = sichererPfad(k.linkZiel);
     if (!auf || !this.entpackt.has(auf)) throw new TarFehler(`Harter Link auf eine unbekannte Datei: ${rel}`);

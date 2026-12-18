@@ -140,14 +140,19 @@ export class HilfeMitBildern {
     return dateien;
   }
 
-  /** Adresse unter /hilfe/ aus der nachgeladenen Fassung senden; false, wenn sie die Datei nicht hat. */
-  sende(url: string, reply: FastifyReply): FastifyReply | false {
+  /**
+   * Adresse unter /hilfe/ aus der nachgeladenen Fassung senden; false, wenn sie die Datei nicht hat. `csp` ist die
+   * Sandbox-Richtlinie (hilfeNachgeladenCsp): Sie gilt für jede Datei daraus, denn deren Inhalt kommt nicht aus dem Image.
+   */
+  sende(url: string, reply: FastifyReply, csp: string): FastifyReply | false {
     const pfad = url.split('?', 1)[0];
     if (pfad !== '/hilfe/' && !pfad.startsWith('/hilfe/')) return false;
     const dateien = this.dateien();
     if (!dateien) return false;
     const rel = eintragZurAdresse(dateien, url.slice('/hilfe'.length));
-    return rel ? sendeEintrag(reply, dateien.get(rel)!) : false;
+    if (!rel) return false;
+    reply.header('content-security-policy', csp);
+    return sendeEintrag(reply, dateien.get(rel)!);
   }
 
   async ansicht(): Promise<HilfeBilderAnsicht> {
