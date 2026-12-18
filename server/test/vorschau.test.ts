@@ -408,4 +408,41 @@ describe('Vorschaubild aus der Archivfassung (#1216)', () => {
       assert.equal(Math.max(...groesseJpeg(bild!)), VORSCHAU_PX);
     },
   );
+
+  it('Systemzustand: Belegung gemerkt, eine Zählung zugleich, wartet nicht länger als erlaubt (#2178)', async () => {
+    const ablage = speicherAblage();
+    let zaehlungen = 0;
+    let freigeben: () => void = () => {};
+    let tor = new Promise<void>((r) => (freigeben = r));
+    const zaehle = ablage.belegung;
+    ablage.belegung = async () => {
+      zaehlungen++;
+      await tor;
+      return zaehle();
+    };
+    await ablage.schreibe('ab'.repeat(32), Buffer.from('bild'));
+    const v = new Vorschaubilder(ablage, speicherDateien());
+    // Zählung hängt: nach der Wartezeit null statt Warten, und ein zweiter Abruf startet keine zweite Zählung.
+    assert.equal(await v.belegungGemerkt(10), null);
+    assert.equal(await v.belegungGemerkt(10), null);
+    assert.equal(zaehlungen, 1);
+    freigeben();
+    await new Promise((r) => setImmediate(r));
+    assert.deepEqual(await v.belegungGemerkt(10), { anzahl: 1, bytes: 4 });
+    // Gemerkt: kein neues Zählen, auch wenn sich etwas ändert.
+    tor = new Promise<void>((r) => (freigeben = r));
+    await ablage.schreibe('cd'.repeat(32), Buffer.from('bild'));
+    assert.deepEqual(await v.belegungGemerkt(10), { anzahl: 1, bytes: 4 });
+    assert.equal(zaehlungen, 1);
+    freigeben();
+  });
+
+  it('zählt die Vorschaubilder im Ordner (#2178: je Unterordner zugleich)', async () => {
+    const ablage = ordnerAblage(await mkdtemp(join(tmpdir(), 'dms-vorschau-')));
+    await ablage.schreibe('ab'.repeat(32), Buffer.from('eins'));
+    await ablage.schreibe('ab' + 'cd'.repeat(31), Buffer.from('zwei!'));
+    await ablage.schreibe('ef'.repeat(32), Buffer.from('drei'));
+    await ablage.merkeFehler('12'.repeat(32));
+    assert.deepEqual(await ablage.belegung(), { anzahl: 3, bytes: 13 });
+  });
 });
