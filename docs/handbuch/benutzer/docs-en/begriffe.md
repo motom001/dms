@@ -613,6 +613,10 @@ See also: [Hit rate](#trefferquote), [Expert mode](#expertenmodus).
 The account with which a package with code works in Ablago, e.g. "Package Text recognition". It never signs in, isn't listed under Users, never deletes and only has the permissions from the package. In the history it appears where the package changed something.  
 See also: [Package runner](#paket-laufer), [User](#benutzer).
 
+<a id="dienste-im-netz"></a>**Services on the network** (*Dienste im Netz*) · ~ with explanation · administration  
+What a package asks for outside Ablago – on the internet or in your home, such as an AI assistant, a language model on the NAS, a mail sending service or the lookup at the German Federal Motor Transport Authority. Singular “service on the network”. A specific service is named after its package (“KBA lookup”, “AI assistant”). Packages that use services on the network get content from all folder types except those excluded in the fine-tuning under “What Ablago may do”; it says “No exceptions” or, for example, “3 folder types excluded”.  
+See also: [May go to services on the network](#darf-an-dienste-im-netz-gehen), [What Ablago may do](#was-ablago-darf), [Package](#paket).
+
 <a id="anmeldeschutz"></a>**Sign-in protection** (*Anmeldeschutz*) · ~ with explanation · administration  
 Lock after failed attempts, blocked IP addresses, requirements for two-factor sign-in and for passkeys, and sign-in via a provider.
 
@@ -793,4 +797,4 @@ See also: [Version](#version).
 
 Which German words are still being discussed, which questions have been decided and which words the German texts avoid is listed on the [German page](../../begriffe/). It concerns the German wording.
 
-*As of: 2026-12-17*
+*As of: 2026-12-18*

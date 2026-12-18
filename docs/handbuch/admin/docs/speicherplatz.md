@@ -101,7 +101,7 @@ Je Ordner zeigt die Seite belegt, frei und die Größe des Datenträgers, als Ba
 
 ## Externe Dienste { #externe-dienste }
 
-Manches erledigt Ablago nicht selbst, sondern wartet auf einen anderen Dienst: den **KI-Dienst** eines Pakets (z. B. „Frag deine Ablage“ mit einem Modell auf dem NAS, siehe [KI lokal betreiben](ki-lokal.md)), den Mailserver beim **Postfach-Abruf** (IMAP) und beim **Versand** (SMTP), den Anbieter bei der **Anmeldung über einen Anbieter** (OIDC) und die Netzzugriffe anderer **Pakete**. Der Abschnitt **Externe Dienste** zeigt je Dienst – bei Paketen je Paket – für die **letzte Stunde** oder die **letzten 24 Stunden**:
+Manches erledigt Ablago nicht selbst, sondern wartet auf einen anderen Dienst: den **Dienst im Netz** eines Pakets (z. B. „Frag deine Ablage“ mit einem Modell auf dem NAS, siehe [KI lokal betreiben](ki-lokal.md)), den Mailserver beim **Postfach-Abruf** (IMAP) und beim **Versand** (SMTP), den Anbieter bei der **Anmeldung über einen Anbieter** (OIDC) und die Netzzugriffe anderer **Pakete**. Der Abschnitt **Externe Dienste** zeigt je Dienst – bei Paketen je Paket – für die **letzte Stunde** oder die **letzten 24 Stunden**:
 
 | Spalte | Was sie bedeutet |
 | --- | --- |
@@ -110,7 +110,7 @@ Manches erledigt Ablago nicht selbst, sondern wartet auf einen anderen Dienst: d
 | **Erste Antwort** | Bis der Dienst zu antworten begann (Kopf der Antwort, Anmeldung am Mailserver, Mail angenommen). Ist die erste Antwort schnell, die Gesamtdauer aber lang, rechnet der Dienst – z. B. ein Sprachmodell, das Wort für Wort schreibt. |
 | **Fehler, Zeitüberschr.** | Aufrufe ohne brauchbare Antwort (keine Verbindung, Fehler des Dienstes, Antwort 5xx) und Aufrufe, die an einer Zeitgrenze abbrachen. |
 | **Daten hin / zurück** | Bytes, die hinausgingen und hereinkamen (soweit bekannt: beim Versand die Größe der Mail, beim Anbieter die angegebene Größe der Antwort). |
-| **Token ein / aus** | Nur bei KI-Diensten: die Token, die der Dienst in seiner Antwort meldet (`usage`). |
+| **Token ein / aus** | Nur bei Diensten im Netz: die Token, die der Dienst in seiner Antwort meldet (`usage`). |
 
 Darunter stehen die **letzten Aufrufe** mit Zeit, Dienst, Funktion und Dauer. Dieselben Zahlen für ein einzelnes Paket stehen unter **Werkbank → Pakete → Paket** beim Paket-Läufer.
 
@@ -125,7 +125,7 @@ Steht bei **Fehler** oder **Zeitüberschr.** eine rote Zahl, klickst du sie an: 
 
 Beim **Postfach** steht der letzte Fehler mit dem Mailserver außerdem unter **Werkbank → Postfächer → Postfach → Stand**, auch wenn der Abruf danach wieder lief.
 
-**Woran liegt es?** Ist eine Seite langsam und die Zeit steckt hier, liegt es am Dienst oder am Netz, nicht an Ablago: Bei einem KI-Dienst helfen ein kleineres Modell oder bessere Hardware (siehe [Wie schnell ist das?](ki-lokal.md#geschwindigkeit)), bei einem Mailserver ein Blick auf dessen Erreichbarkeit. Im [Entwicklermodus](fehlersuche.md#zeitmessung-entwicklermodus) zeigt die Zeitmessung dieselben Werte je Anfrage.
+**Woran liegt es?** Ist eine Seite langsam und die Zeit steckt hier, liegt es am Dienst oder am Netz, nicht an Ablago: Bei einem Dienst im Netz helfen ein kleineres Modell oder bessere Hardware (siehe [Wie schnell ist das?](ki-lokal.md#geschwindigkeit)), bei einem Mailserver ein Blick auf dessen Erreichbarkeit. Im [Entwicklermodus](fehlersuche.md#zeitmessung-entwicklermodus) zeigt die Zeitmessung dieselben Werte je Anfrage.
 
 **Was gespeichert wird:** nur Dienst, Paket, Funktion (z. B. „Frag deine Ablage“ oder die Art eines Ereignisses), die Person, die den Aufruf auslöste, Dauer, Datenmenge, Ergebnis und Token, bei einem Fehler dazu seine Meldung (höchstens 300 Zeichen, ohne E-Mail-Adressen und Links) und das Dokument, die Mappe oder das Postfach, um das es ging – **nie** Fragen, Antworten, Mails oder Betreffs. Nichts davon verlässt Ablago. Einzelne Aufrufe bleiben **35 Tage**, danach nur noch Summen je Monat, die **24 Monate** bleiben. Wird ein Konto gelöscht, bleiben seine Werte ohne Person stehen. Die Messwerte sind Teil der [Sicherung](sicherung.md), aber nicht des [Vollexports](export.md).
 

@@ -1823,7 +1823,7 @@ async function main() {
   await geheZu(s, `/ablage/${d.benutzerTyp.id}/${d.mitglied.id}`);
   await bild(s, 'benutzer-mappe');
 
-  // Berechtigungen (#123–#127, #142): Regeln am Mappentyp Vertrag, Prüfung, „Meine Rechte“ eines Mitglieds
+  // Berechtigungen (#123–#127, #142): Regeln am Mappentyp Vertrag, Prüfung, „Meine Berechtigungen“ eines Mitglieds
   await api('PUT', `/api/werkbank/berechtigungen/${vertrag.id}`, {
     bestaetigt: true,
     berechtigungen: {
@@ -1882,7 +1882,7 @@ async function main() {
     await km.addCookies([{ name, value: wert, url: BASIS }]);
     const sm = await km.newPage();
     await geheZu(sm, '/profil/konto/rechte');
-    const blatt = sm.locator('.blatt', { hasText: w(/^Meine Rechte/) });
+    const blatt = sm.locator('.blatt', { hasText: w(/^Meine Berechtigungen/) });
     await blatt.locator('table').waitFor();
     await blatt.scrollIntoViewIfNeeded();
     const box = await blatt.boundingBox();
