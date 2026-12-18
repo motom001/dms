@@ -38,6 +38,7 @@ export {
 } from './knopf/Knopf';
 export { Rueckfragen } from './rueckfrage/Rueckfrage';
 export { Fenster, FensterSchritt, FensterSchritte } from './fenster/Fenster';
+export { Auswahl, type AuswahlEintrag } from './auswahl/Auswahl';
 export {
   Speicherleiste,
   useEntwurf,

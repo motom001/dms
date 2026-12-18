@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { mappenApi } from '../../api/mappen';
 import { t } from '../../sprache';
 import { titelOder } from '../../seiten';
-import { Mehrfachauswahl } from '../../ablage/Mehrfachauswahl';
+import { Auswahl } from '../../bausteine';
 import { formatiere, type Mappe, type Mappentyp } from '../../../../shared/src/model';
 import { falte } from '../../../../shared/src/suche';
 import { gebietsschema } from '../../../../shared/src/sprache';
@@ -25,12 +25,10 @@ function grundVon(typ: Mappentyp | undefined, m: Mappe, eingabe: string): string
  */
 export function PersonWahl({ typen, waehle }: { typen: Mappentyp[]; waehle(m: { id: string; typId: string; titel: string }): void }) {
   const [eingabe, setEingabe] = useState('');
-  const [offen, setOffen] = useState(false);
   const [treffer, setTreffer] = useState<Mappe[] | null>(null);
   const [gesamt, setGesamt] = useState(0);
   const ids = typen.map((mappentyp) => mappentyp.id).join(',');
   useEffect(() => {
-    if (!offen) return;
     let aktuell = true;
     const timer = setTimeout(() => {
       Promise.all(ids.split(',').map((id) => mappenApi.seite(`typ:${id}`, 0, 20, eingabe.trim())))
@@ -45,50 +43,43 @@ export function PersonWahl({ typen, waehle }: { typen: Mappentyp[]; waehle(m: { 
       aktuell = false;
       clearTimeout(timer);
     };
-  }, [offen, eingabe, ids]);
-  const typ = (id: string) => typen.find((mappentyp) => mappentyp.id === id);
+  }, [eingabe, ids]);
+  // Gruppen je Mappentyp (#2193), wie die Auswahl „Für“ in der Ablage: Überschrift = Typ, dahinter leise das Feld, in dem
+  // das Suchwort steht. Gesucht wird auf dem Server, darum zeigt das Feld die Treffer so, wie sie kommen.
+  const gruppen = typen
+    .map((mappentyp) => ({
+      title: mappentyp.name,
+      items: (treffer ?? [])
+        .filter((m) => m.typId === mappentyp.id)
+        .map((m) => {
+          const grund = grundVon(mappentyp, m, eingabe);
+          return { id: m.id, label: titelOder(m.titel), ...(grund ? { hint: grund } : {}) };
+        }),
+    }))
+    .filter((g) => g.items.length > 0);
   return (
-    <Mehrfachauswahl
+    <Auswahl
       id="auskunft-person"
-      name={t('werkbank.datenschutz.person')}
+      beschriftung={t('werkbank.datenschutz.1-person-die-nach')}
       platzhalter={t('werkbank.datenschutz.suchen', { map: typen.map((mappentyp) => mappentyp.name).join(', ') })}
-      eingabe={eingabe}
-      setEingabe={setEingabe}
-      offen={offen}
-      setOffen={setOffen}
-      vorschlaege={
-        treffer === null
-          ? null
-          : treffer.map((m) => {
-              const grund = grundVon(typ(m.typId), m, eingabe);
-              return {
-                id: m.id,
-                text: (
-                  <span>
-                    {titelOder(m.titel)}{' '}
-                    <span className="leise klein">
-                      {typ(m.typId)?.name}
-                      {grund ? ` · ${grund}` : ''}
-                    </span>
-                  </span>
-                ),
-              };
-            })
+      gruppen={gruppen}
+      filter={false}
+      query={eingabe}
+      onQueryChange={setEingabe}
+      busy={treffer === null}
+      foot={
+        treffer?.length === 0
+          ? eingabe
+            ? undefined
+            : t('werkbank.datenschutz.noch-keine-mappe-dieser')
+          : gesamt > (treffer?.length ?? 0)
+            ? t('werkbank.datenschutz.insgesamt-tippe-um-einzugrenzen', { gesamt: gesamt.toLocaleString(gebietsschema()) })
+            : undefined
       }
-      leerText={eingabe ? t('werkbank.datenschutz.nichts-gefunden') : t('werkbank.datenschutz.noch-keine-mappe-dieser')}
-      fuss={
-        gesamt > (treffer?.length ?? 0) && (
-          <p className="leise klein">
-            {t('werkbank.datenschutz.insgesamt-tippe-um-einzugrenzen', { gesamt: gesamt.toLocaleString(gebietsschema()) })}
-          </p>
-        )
-      }
-      waehle={(id) => {
-        const m = treffer?.find((x) => x.id === id);
+      waehle={(e) => {
+        const m = treffer?.find((x) => x.id === e.id);
         if (m) waehle({ id: m.id, typId: m.typId, titel: m.titel ?? '' });
       }}
-      gewaehlt={[]}
-      entferne={() => {}}
     />
   );
 }

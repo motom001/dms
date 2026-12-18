@@ -25,5 +25,6 @@
   --ba-font: var(--schrift);
   --ba-mono: var(--mono);
   --ba-radius: var(--r);
+  --ba-layer-dropdown: var(--ebene-aufklapper);
   --ba-layer-sheet: var(--ebene-blatt);
 }
