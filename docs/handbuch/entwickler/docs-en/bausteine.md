@@ -127,6 +127,7 @@ Every page follows the [structure](#schema): What it is for · How to use it · 
 | [Field](bausteine-feld.md) | Frame for every input: label, input, error, hint, help icon |
 | [Button](bausteine-knopf.md) | Every button: kinds main (blue), create (green, “+ …”), secondary, danger (with a confirmation), special form; ways as `KnopfLink` (also downloads and addresses outside); disabled in two forms, “working”, result and error at the button |
 | [Save bar](bausteine-speicherleiste.md) | At the bottom of every form: “… delete” on the left, state, “Discard” with a border and the blue main button; draft with Esc and a warning when leaving |
+| [Window](bausteine-fenster.md) | Large window over the page for a process with steps and one decision (update all, install, rebuild, demo data); from `@basis-app/ui` |
 | [Tabs](bausteine-reiter.md) | Tabs above some content, one active look, keyboard and `aria` following WAI-ARIA |
 | [Switch](bausteine-schalter.md) | Something is on or off (function, service, automation) – sliding switch; choices and options stay checkboxes |
 | [Tag](bausteine-etikett.md) | Plain label without border and without click (principle 8): kinds quiet, info, good, warn, bad; chosen entry with ✕ |
