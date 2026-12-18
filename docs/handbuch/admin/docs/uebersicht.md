@@ -49,6 +49,17 @@ Knöpfe wie **Verbindung testen** oder **Jetzt prüfen** stehen darüber im Form
 
 Zum **Anlegen** steht in jeder Liste oben rechts ein grüner Knopf, der den Gegenstand nennt – in der Werkbank **+ Mappentyp**, **+ Nummernkreis**, **+ Vorlage** …, in der Ablage etwa **+ Vertrag**.
 
+### Wenn ein Auftrag fertig ist { #auftrag-fertig }
+
+Manches läuft länger im Hintergrund – **Jetzt sichern**, der [Vollexport](export.md), *Nummern nachträglich vergeben*, *Alle Dateien prüfen* … Du kannst die Seite verlassen und weiterarbeiten. Läuft ein Auftrag, den du selbst angestoßen hast, länger als etwa eine halbe Minute, sagt Ablago dir ruhig Bescheid, wenn er fertig ist:
+
+- **Oben eine leise Zeile**, wo du gerade bist – in der Werkbank, in der Ablage und unter Mein Konto: „Fertig: Vollexport“ mit **Ansehen**. Sie verschwindet nach ein paar Sekunden von selbst. Ist der Auftrag **fehlgeschlagen**, ist die Zeile gelb, nennt den Grund und bleibt stehen, bis du sie schließt oder die Seite öffnest.
+- **„fertig“ am Bereich** in der Leiste der Werkbank (bei einem Fehlschlag gelb „Fehler“), bis du den Bereich einmal öffnest.
+- **Der Punkt im Tab**, solange die Zeile steht – wenn [Neues im Tab](https://help.ablago.app/benutzer/aktuell/profil/#im-tab) an ist.
+- **Die Benachrichtigung des Browsers**, wenn du sie auf diesem Gerät eingeschaltet hast ([Mein Konto → Darstellung](https://help.ablago.app/benutzer/aktuell/profil/#browser-meldung)) und Ablago gerade im Hintergrund liegt. Sie sagt nur „Die Sicherung ist fertig“ oder „Dein Auftrag in der Werkbank ist fertig“ – ohne Titel, denn ein Auftrag kann eine Person nennen („Auskunft für …“), und die Meldung erscheint auch auf dem Sperrbildschirm.
+
+Bist du gerade auf der Seite des Auftrags, siehst du das Ende dort und es kommt keine Meldung. Gemeldet wird nur in dem Tab, in dem du den Auftrag angestoßen hast, und nur solange er offen ist – ohne Push-Dienst Dritter und ohne E-Mail. Liegt der Tab im Hintergrund, fragt der Browser seltener nach; dann kann die Meldung bis zu einer Minute später kommen. Beendest du den Verwaltungsmodus, bevor der Auftrag fertig ist, entfällt die Meldung. Dass eine Sicherung **fehlgeschlagen** ist, erfährst du außerdem wie bisher [per E-Mail](sicherung.md#hinweise-bei-problemen).
+
 ## Werkbank am Handy { #am-handy }
 
 Am Handy nutzt die Werkbank den Bildschirm für den Inhalt. Wie sie aussieht, richtet sich nach der **Breite**, nicht nach dem Gerät: Bis 767 Pixel – jedes Handy – bekommst du die Handy-Ansicht, ein **iPad hochkant** (ab 768 Pixel) und quer zeigt die volle Werkbank wie am Rechner. Drehst du das Gerät, wechselt die Ansicht mit. Am iPad hochkant (768 bis 820 Pixel) beginnt die Leiste mit den Bereichen eingeklappt, damit Liste und Seite Platz haben; mit der schmalen Lasche links klappst du sie auf, und so bleibt sie dann. Eine eigene Vorlage fürs Handy gibt es nicht: Deine [Vorlage](#werkbank-anpassen) gilt auf allen Geräten.

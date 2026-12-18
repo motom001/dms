@@ -9,6 +9,7 @@ import type { Auftrag } from '../../../shared/src/auftrag';
 import type { BudgetStand, KostenEinstellung } from '../../../shared/src/extern';
 import type { Notfallkontakt, NotfallkontaktEingabe, NotfallkontakteStand, NotfallMailStand } from '../../../shared/src/notfallkontakte';
 import { anfrage } from './anfrage';
+import { beobachte } from '../auftrag-fertig';
 import type { ExportUmzug, KontaktZuordnung, VollexportStand, WartungOeffentlich } from './konto';
 import type { EinrichtungStand, MailSuche, SicherungSchlank, SicherungsMeta, Verbindung, WhLauf } from './einrichtung';
 import type { WerkzeugArt, Werkzeuge } from '../../../shared/src/werkzeuge';
@@ -629,7 +630,13 @@ export const betriebApi = {
   sicherungHolen: (name: string, paket: string) =>
     anfrage<SicherungsLauf>('POST', `/api/werkbank/sicherung/${encodeURIComponent(name)}/holen`, { paket }),
   sicherungLauf: () => anfrage<SicherungsLauf | null>('GET', '/api/werkbank/sicherung/lauf'),
-  sicherungJetzt: (wozu?: string) => anfrage<SicherungsLauf>('POST', '/api/werkbank/sicherung/jetzt', wozu ? { wozu } : {}),
+  /** Jetzt sichern; dieser Tab meldet das Ende ruhig, auch nach dem Verlassen der Seite (#2181). */
+  sicherungJetzt: (wozu?: string) =>
+    anfrage<SicherungsLauf>('POST', '/api/werkbank/sicherung/jetzt', wozu ? { wozu } : {}).then((l) => {
+      if (l?.status === 'laeuft')
+        beobachte({ quelle: 'sicherung', id: l.gestartet, titel: l.titel, pfad: location.pathname + location.search });
+      return l;
+    }),
   sicherungWozu: (name: string, wozu: string) =>
     anfrage<{ wozu: string | null }>('PUT', `/api/werkbank/sicherung/${encodeURIComponent(name)}/wozu`, { wozu }),
   sicherungAusblenden: (namen: string[]) => anfrage<{ namen: string[] }>('POST', '/api/werkbank/sicherung/ausblenden', { namen }),
