@@ -280,14 +280,15 @@ Bringt das Update ein Feld mit einer Kennung, die du am Mappentyp schon selbst v
 
 ### Alle Pakete aktualisieren { #alle-pakete-aktualisieren }
 
-Gibt es für mehrere Pakete Neues, steht über der Liste **Installiert** der Knopf **Alle aktualisieren (3)**. Er öffnet **eine** gemeinsame Vorschau:
+Gibt es für mehrere Pakete Neues, steht über der Liste **Installiert** der Knopf **Alle aktualisieren (3)**. Er öffnet **ein großes Fenster** über der Seite mit einer gemeinsamen Vorschau in Schritten:
 
-- **Reihenfolge** – erst die Pakete, von denen andere abhängen, Ergänzungen (z. B. Zusatzsprachen der Texterkennung) nach ihrem Hauptpaket. Braucht ein Paket eine neuere Version eines anderen, das in derselben Runde aktualisiert wird, ist das kein Hindernis.
-- **Aufgeklappt** ist nur, was du entscheiden oder bestätigen musst – dieselben Bestätigungen wie beim einzelnen Update: neue [Rechte](#rechte-eines-pakets), ein [Umbau](#umbau) mit seinen Rückfragen, ein erstmals gesetzter [Herausgeber](#herausgeber), die Herkunft bei Paketen außerhalb des offiziellen Katalogs und Namen, die es schon gibt.
-- **Ohne Rückfrage** – die übrigen Pakete, zusammengefasst. Ein Klick auf ein Paket zeigt, was sich ändert, wie in der einzelnen Vorschau.
-- Updates, die gerade nicht gehen (z. B. eine zu alte Ablago-Version), stehen mit Grund oben und laufen nicht mit.
+- **Ohne Rückfrage** – die Pakete, die nichts von dir brauchen, in einem Schritt zusammengefasst. „Alle anzeigen“ listet sie; ein Klick auf ein Paket zeigt, was sich ändert, wie in der einzelnen Vorschau.
+- **Braucht deine Zustimmung** – je Paket eine Karte mit Nummer, mit dem, was du entscheiden oder bestätigen musst: dieselben Bestätigungen wie beim einzelnen Update, also neue [Rechte](#rechte-eines-pakets), ein [Umbau](#umbau) mit seinen Rückfragen, ein erstmals gesetzter [Herausgeber](#herausgeber), die Herkunft bei Paketen außerhalb des offiziellen Katalogs und Namen, die es schon gibt. Gefragt wird nur, was über das hinausgeht, was die installierte Version schon durfte; ein Update mit denselben Rechten läuft ohne Rückfrage.
+- Updates, die gerade nicht gehen (z. B. eine zu alte Ablago-Version), stehen mit Grund darunter und laufen nicht mit.
 
-**Alle aktualisieren** bleibt gesperrt, bis alles Nötige bestätigt ist. Danach siehst du den **Fortschritt je Paket**. Scheitert eines, laufen die übrigen weiter; nur Pakete, die davon abhängen, werden ausgelassen. Am Ende steht eine Zusammenfassung: wie viele aktualisiert, gescheitert oder ausgelassen sind, jeweils mit Grund. Einzelne Pakete aktualisierst du weiterhin auf ihrer Seite.
+Unten im Fenster stehen die Knöpfe nebeneinander, darüber ein Satz, warum. Fehlt noch eine Zustimmung, musst du nicht warten: **13 aktualisieren, Trennblatt später** aktualisiert alle anderen, das offene Paket bleibt auf seiner Version (und mit ihm, was davon abhängt). **Alle 14 aktualisieren** geht, sobald alles bestätigt ist. Die Reihenfolge legt Ablago fest: erst die Pakete, von denen andere abhängen, Ergänzungen (z. B. Zusatzsprachen der Texterkennung) nach ihrem Hauptpaket; braucht ein Paket eine neuere Version eines anderen aus derselben Runde, ist das kein Hindernis.
+
+Danach zeigt das Fenster den **Fortschritt je Paket**; solange es läuft, lässt es sich nicht schließen. Scheitert eines, laufen die übrigen weiter; nur Pakete, die davon abhängen, werden ausgelassen. Am Ende steht oben die Zusammenfassung: wie viele aktualisiert, gescheitert oder ausgelassen sind, jeweils mit Grund. Einzelne Pakete aktualisierst du weiterhin auf ihrer Seite.
 
 ## Umbau: Mappentypen ziehen in ein anderes Paket { #umbau }
 

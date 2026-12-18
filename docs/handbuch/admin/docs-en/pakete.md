@@ -281,14 +281,15 @@ If the update brings a field with a key you already used yourself in the folder 
 
 ### Updating all packages { #alle-pakete-aktualisieren }
 
-If there is something new for several packages, the button **Update all (3)** appears above the **Installed** list. It opens **one** joint preview:
+If there is something new for several packages, the button **Update all (3)** appears above the **Installed** list. It opens **a large window** over the page with one joint preview in steps:
 
-- **Order** – first the packages others depend on, add-ons (e.g. additional languages of text recognition) after their main package. If a package needs a newer version of another one that is updated in the same round, that is no obstacle.
-- **Expanded** is only what you need to decide or confirm – the same confirmations as for a single update: new [permissions](#rechte-eines-pakets), a [conversion](#umbau) with its questions, a publisher set for the first time ([publisher](#herausgeber)), the origin of packages outside the official catalogue and names that already exist.
-- **No questions** – the other packages, summarised. Click a package to see what changes, as in the single preview.
-- Updates that are not possible right now (e.g. an Ablago version that is too old) are listed at the top with the reason and are not included.
+- **Without asking** – the packages that need nothing from you, summed up in one step. "Show all" lists them; click a package to see what changes, as in the single preview.
+- **Needs your consent** – one numbered card per package with what you need to decide or confirm: the same confirmations as for a single update, that is new [permissions](#rechte-eines-pakets), a [conversion](#umbau) with its questions, a publisher set for the first time ([publisher](#herausgeber)), the origin of packages outside the official catalogue and names that already exist. Only what goes beyond what the installed version was already allowed is asked; an update with the same permissions runs without asking.
+- Updates that are not possible right now (e.g. an Ablago version that is too old) are listed below with the reason and are not included.
 
-**Update all** stays locked until everything necessary is confirmed. Then you see the **progress per package**. If one fails, the others continue; only packages that depend on it are skipped. At the end there is a summary: how many were updated, failed or skipped, each with the reason. You can still update a single package on its own page.
+At the bottom of the window the buttons sit side by side, with a sentence above them saying why. If a consent is still missing, you do not have to wait: **Update 13, Divider later** updates all others; the open package stays on its version (and so does whatever depends on it). **Update all 14** works once everything is confirmed. Ablago sets the order: first the packages others depend on, add-ons (e.g. additional languages of text recognition) after their main package; if a package needs a newer version of another one in the same round, that is no obstacle.
+
+Then the window shows the **progress per package**; while it runs it cannot be closed. If one fails, the others continue; only packages that depend on it are skipped. At the end the summary stands at the top: how many were updated, failed or skipped, each with the reason. You can still update a single package on its own page.
 
 ## Conversion: folder types move to another package { #umbau }
 
