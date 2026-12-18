@@ -1,4 +1,5 @@
-import { hilfeAntwort, hilfeSenden, type HilfeOptionen } from './hilfe';
+import { eingebautGewuenscht, hilfeAntwort, hilfeSenden, type HilfeOptionen } from './hilfe';
+import type { FastifyReply } from 'fastify';
 import { t } from '../sprache/sprache';
 
 /**
@@ -58,6 +59,11 @@ type Antwort = Parameters<typeof hilfeSenden>[0] & {
  */
 export function oberflaecheSenden(url: string, reply: Antwort, webDir: string | undefined, hilfe: HilfeOptionen = {}) {
   const m = reply.request.method;
+  // Handbuch mit Bildern (#2115) vor der eingebauten Fassung – außer „Hilfe online öffnen“ (#1560) leitet ohnehin um.
+  if (hilfe.mitBildern && (m === 'GET' || m === 'HEAD') && (!hilfe.online || eingebautGewuenscht(url.split('?', 2)[1], hilfe.referer))) {
+    const gesendet = hilfe.mitBildern(url, reply as unknown as FastifyReply);
+    if (gesendet) return gesendet;
+  }
   const rel = m === 'GET' || m === 'HEAD' ? reply.dateiZurAdresse(url) : null;
   if (rel) return reply.sendFile(rel);
   const h = hilfeAntwort(url, webDir, hilfe);

@@ -498,6 +498,9 @@ begriffe:
   Haushalt:
     begriff: Household
     beschreibung: The level under "Customise the workbench" for a household that sets up more itself – folder types, automations, post and search. The whole installation is neutrally called "Library" (Ablage); "Mandant" only appears in the code.
+  Handbuch mit Bildern:
+    begriff: Manual with images
+    beschreibung: The built-in manual under /hilfe/ including screenshots. Ablago ships it without images to stay small; an admin adds the version with images in the Workbench under “Email and address” → Help (download or upload the file). After that every workstation shows the images without going to the internet.
   Einrichtungsassistent:
     begriff: Setup wizard
     beschreibung: The steps when Ablago is started for the first time.
@@ -633,3 +636,6 @@ begriffe:
   Plakette:
     begriff: Badge
     beschreibung: A mark on a package in the line "Checks" under Workbench → Packages, e.g. "maintained by the Ablago project", "works with Ablago …" or "Orphaned". The catalogue adds the badges itself every day; nobody rates a package with them.
+  Auskunft:
+    begriff: Information request
+    beschreibung: The answer to a person's question which data Ablago holds about them (Art. 15 GDPR). The administrator creates it in the Workbench and delivers it; the deadline is one month. When "Export my data" is off, a person asks for it themselves in My account with "Request information".

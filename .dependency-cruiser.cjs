@@ -194,7 +194,9 @@ const OHNE_TUER = {
     auslieferer
     designs
     hilfe
+    hilfe-bilder
     oberflaeche
+    tar
   `),
   pakete: namen(`
     katalogsignatur
@@ -256,6 +258,7 @@ const OHNE_TUER = {
   `),
   suche: 'fragen|vektoren',
   system: namen(`
+    extern-ziele
     externmessung
     fehlermeldungen
     konsole

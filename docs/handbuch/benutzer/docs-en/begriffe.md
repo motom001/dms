@@ -492,6 +492,10 @@ See also: [Call from outside](#aufruf-von-auen), [Run package on schedule](#pake
 Section under Workbench → Packages for what Ablago itself does with documents – text from PDF and text recognition, archive version (PDF/A), convert, edit PDF, letter layout, read e-invoice. Each is shown like a package, with a switch on/off and its settings; it cannot be removed. If a package can do a task too, you choose under "Who does this?" who does it.  
 See also: [Package](#paket).
 
+<a id="auskunft"></a>**Information request** (*Auskunft*) · ~ with explanation · everyone  
+The answer to a person's question which data Ablago holds about them (Art. 15 GDPR). The administrator creates it in the Workbench and delivers it; the deadline is one month. When "Export my data" is off, a person asks for it themselves in My account with "Request information".  
+See also: [My account](#mein-konto).
+
 <a id="eingangsordner"></a>**Intake folder** (*Eingangsordner*) · ~ with explanation · administration  
 A folder that Ablago watches, e.g. for "Scan to Folder". Every file in it becomes post.
 
@@ -752,6 +756,10 @@ A temporary lock for users with an announcement, e.g. during a restore.
 
 <a id="wartungsoperationen"></a>**Maintenance operations** (*Wartungsoperationen*) · ✗ technical term · administration  
 One-off upkeep work, e.g. assigning numbers retrospectively.
+
+<a id="handbuch-mit-bildern"></a>**Manual with images** (*Handbuch mit Bildern*) · ~ with explanation · administration  
+The built-in manual under /hilfe/ including screenshots. Ablago ships it without images to stay small; an admin adds the version with images in the Workbench under “Email and address” → Help (download or upload the file). After that every workstation shows the images without going to the internet.  
+See also: [Workbench](#werkbank).
 
 <a id="liesmich"></a>**README** (*LIESMICH*) · ✓ everyday word · administration  
 The text file in the ZIP that Ablago delivers when a backup is downloaded (README.txt; LIESMICH.txt in German). For people, it gives the date, occasion, version, scope, the fingerprint of the key, the space needed to restore and the checksum – and what to do next. Without personal details, because the ZIP is not encrypted.  

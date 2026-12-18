@@ -51,6 +51,12 @@ interface AnfrageErgebnis {
   titel: string;
 }
 
+/** Eigene Bitte um Auskunft aus Mein Konto (#2201): seit wann, Antwort bis. */
+export interface SelbstAnfrage {
+  angefragt: string;
+  bis: string;
+}
+
 const istAnfrageVon = (a: Aufgabe, anfrage: string) => a.anlass?.art === 'auskunft' && a.anlass.anfrage === anfrage;
 
 export class AuskunftAnfragen {
@@ -97,6 +103,55 @@ export class AuskunftAnfragen {
     await this.melde(e.anfrage, m.id, 'angefragt', null, e.von);
     protokoll.modul('datenschutz').info('Auskunftsanfrage gemeldet', { mappeId: m.id, anfrage: e.anfrage, frist: bis });
     return { aufgabe: a.id, vorhanden: false, bis, titel };
+  }
+
+  /**
+   * „Auskunft anfragen“ in Mein Konto (#2201): Ist „Meine Daten exportieren“ aus, bittet die Person selbst um eine
+   * Auskunft. Wie eine gemeldete Anfrage: Antwortfrist an ihrer eigenen Mappe für die Administratoren, Anlass zeigt auf
+   * sie selbst. Höchstens eine offene; eine zweite Bitte gibt die offene zurück. Keine Rechteprüfung: es ist die eigene.
+   */
+  async selbstAnfragen(person: string, von: string): Promise<SelbstAnfrage> {
+    const schon = await this.selbstStand(person);
+    if (schon) return schon;
+    const m = await this.kern.repo.holeMappe(person);
+    if (!m) throw new Error(`Keine Mappe zur Person ${person}`);
+    const eingang = heuteIn();
+    const bis = fristBis(eingang);
+    const text =
+      t('meldungen.dienst.auskunft-nach-art-15-2', {
+        wert: m.titel || t('meldungen.dienst.ohne-titel'),
+        datumText: datumText(bis),
+        datumText2: datumText(eingang),
+      }) + t('meldungen.dienst.auskunft-kanal', { kanal: t('meldungen.dienst.auskunft-kanal-mein-konto') });
+    const a = await this.teile.ereignisse.neueAufgabe({
+      id: randomUUID(),
+      mappeId: m.id,
+      empfaengerId: null,
+      art: 'manuell',
+      feldKey: FRIST_SCHLUESSEL,
+      text,
+      datum: bis,
+      anlass: { art: 'auskunft', anfrage: person },
+      erstellt: '',
+      erstelltVon: von,
+      erledigt: null,
+      erledigtVon: null,
+    });
+    await this.teile.historie.notiere(m.id, von, 'aufgabe', {
+      text: t('meldungen.dienst.fuer', { name: await this.kern.name(null), text }),
+      aufgabe: a.id,
+      aufgabenart: 'manuell',
+      fuer: null,
+      aufgabentext: text,
+    });
+    protokoll.modul('datenschutz').info('Auskunft in Mein Konto angefragt', { mappeId: m.id, frist: bis });
+    return { angefragt: a.erstellt || new Date().toISOString(), bis };
+  }
+
+  /** Die offene eigene Bitte um Auskunft (#2201), sonst `null`. */
+  async selbstStand(person: string): Promise<SelbstAnfrage | null> {
+    const a = (await this.kern.repo.offeneAufgaben({ mappeIds: [person] })).find((x) => istAnfrageVon(x, person));
+    return a ? { angefragt: a.erstellt, bis: a.datum ?? fristBis(a.erstellt.slice(0, 10)) } : null;
   }
 
   /**

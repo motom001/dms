@@ -26,6 +26,4 @@ export interface Hinweis {
    * echten Ja/Nein-Frage (#821), „Gelesen“ (#815), sonst „Zur Kenntnis nehmen“ (#1511: ein Hinweis, der nur einmal kommt).
    */
   erledigen?: string;
-  /** Die Handlungen stehen im Text selbst (#1511: „Empfohlene Pakete“, je Zeile „Installieren“) – kein eigener Hauptknopf. */
-  eigeneKnoepfe?: boolean;
 }
