@@ -71,11 +71,9 @@ function Hinweise({ u }: { u: UebersichtZustand }) {
                 {x.text}
               </p>
               <div className="knoepfe">
-                {!x.eigeneKnoepfe && (
-                  <KnopfLink to={x.ziel} groesse="klein" art="haupt">
-                    {x.knopf}
-                  </KnopfLink>
-                )}
+                <KnopfLink to={x.ziel} groesse="klein" art="haupt">
+                  {x.knopf}
+                </KnopfLink>
                 <Akzeptieren h={x} u={u} />
               </div>
             </li>

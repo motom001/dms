@@ -587,6 +587,11 @@ describe('Anbindung und Mandant gegen PostgreSQL (#119)', { skip: !process.env.T
           throw new Error('nichts zu merken');
         });
         assert.deepEqual([datei.id, datei.quelle], [STANDARD_MANDANT, 'datei']);
+        // #2203: Dienst- und Systemkonten zählen nicht als Benutzer.
+        await sql`INSERT INTO benutzer (id, haushalt_id, email, name, rolle, art, paket_id)
+          VALUES (gen_random_uuid(), ${id}, 'paket@dienst.invalid', 'Paket', 'mitglied', 'dienst', 'kontakte')`;
+        await sql`INSERT INTO benutzer (id, haushalt_id, email, name, rolle, art, systemkonto)
+          VALUES (gen_random_uuid(), ${id}, 'automatisierung@system.invalid', 'Automatisierung', 'mitglied', 'system', 'automatisierung')`;
         const ok = await pruefeAnbindung(a);
         assert.deepEqual(ok.ok && [ok.eingerichtet, ok.benutzer], [true, 1]);
       } finally {
