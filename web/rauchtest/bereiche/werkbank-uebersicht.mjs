@@ -24,6 +24,30 @@ import { axePruefen } from '../muster.mjs';
 const hinweisTexte = (s) =>
   s.locator('main').evaluate((m) => [...m.querySelectorAll('.uebersicht-hinweisliste > li > p')].map((p) => p.textContent.trim()));
 
+/**
+ * #2194: In jedem offenen Hinweis stehen Hauptknopf und Neben-Knopf in einer Reihe nebeneinander (Muster „Hinweis in der
+ * Übersicht“), nicht untereinander oder an entgegengesetzten Rändern.
+ */
+async function knoepfeNebeneinander(s) {
+  const reihen = await s.locator('.uebersicht-hinweisliste > li').evaluateAll((l) =>
+    l.map((li) => ({
+      text: li.querySelector('p')?.textContent?.slice(0, 40),
+      knoepfe: [...li.querySelectorAll(':scope > .knoepfe > a, :scope > .knoepfe > button')].map((k) => {
+        const r = k.getBoundingClientRect();
+        return { links: r.left, rechts: r.right, oben: r.top };
+      }),
+    })),
+  );
+  assert.ok(reihen.length > 0, 'Hinweise da');
+  for (const { text, knoepfe } of reihen) {
+    assert.ok(knoepfe.length >= 1, `Knöpfe: ${text}`);
+    for (let i = 1; i < knoepfe.length; i++) {
+      assert.ok(Math.abs(knoepfe[i].oben - knoepfe[0].oben) < 2, `in einer Reihe: ${text}`);
+      assert.ok(knoepfe[i].links - knoepfe[i - 1].rechts <= 24, `direkt nebeneinander: ${text}`);
+    }
+  }
+}
+
 async function zurUebersicht(s) {
   await s.goto(BASIS + '/ablage/start');
   await verwalten(s);
@@ -42,11 +66,23 @@ rauchtest(
     assert.match(paket[0], /Empfohlene Pakete\./);
     assert.ok(!texte.some((x) => /jetzt ein Paket|wieder Text/.test(x)), 'kein Umstiegs-Hinweis nach einer Neueinrichtung');
     const hinweis = s.locator('.hinweiszeile', { hasText: 'Empfohlene Pakete.' });
-    // Je Paket eine Zeile mit demselben Knopf, darunter der Weg zu allen Paketen; kein zweiter Hauptknopf.
+    // Je Paket eine Zeile mit demselben Knopf, darunter der Hauptknopf zu allen Paketen.
     assert.equal(await hinweis.getByRole('link', { name: /^Installieren: / }).count(), 2);
     await hinweis.getByRole('link', { name: 'Alle Pakete ansehen' }).waitFor();
     // Reiner Hinweis (#1587): „Ausblenden“ statt „Zur Kenntnis nehmen“.
     await hinweis.getByRole('button', { name: 'Ausblenden' }).waitFor();
+    // #2194: „Installieren“ steht gleich hinter dem Satz, nicht am rechten Rand.
+    const [zeileText, knopf, rahmen] = await Promise.all([
+      hinweis.locator('.empfohlen-zeile > span').first().boundingBox(),
+      hinweis.getByRole('link', { name: 'Installieren: Texterkennung' }).boundingBox(),
+      hinweis.boundingBox(),
+    ]);
+    assert.ok(
+      knopf.x - (zeileText.x + zeileText.width) <= 40,
+      `Installieren gleich hinter dem Satz: ${JSON.stringify({ zeileText, knopf })}`,
+    );
+    assert.ok(knopf.x + knopf.width < rahmen.x + rahmen.width - 100, 'nicht am rechten Rand');
+    await knoepfeNebeneinander(s);
     const reihe = await hinweis.locator('.empfohlen-zeile').allTextContents();
     assert.match(reihe[0], /^Texterkennung – damit Scans durchsuchbar werden\./);
     assert.match(reihe[1], /^Benachrichtigungen – tägliche Zusammenfassung, Post für dich\./);
