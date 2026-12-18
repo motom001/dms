@@ -30,6 +30,7 @@ import {
 import type { RoutenKontext } from '../http/routen-kontext';
 import type { Route } from '../http/routen-typen';
 import { extern } from './externmessung';
+import { mitZielen } from './extern-ziele';
 import { monatAus } from '../../../shared/src/extern';
 import { istKiPaket } from '../../../shared/src/pakete';
 
@@ -434,8 +435,10 @@ function externRouten(k: RoutenKontext): Route[] {
       methode: 'GET',
       pfad: '/api/werkbank/system/extern',
       zugang: 'admin',
-      handler: async (a) =>
-        ok({ ...(await extern.uebersicht(Number(a.query.stunden) || 24)), budget: extern.budget(), pakete: (await namen()).pakete }),
+      handler: async (a) => {
+        const u = await extern.uebersicht(Number(a.query.stunden) || 24);
+        return ok({ ...u, fehler: await mitZielen(k.dienst, u.fehler), budget: extern.budget(), pakete: (await namen()).pakete });
+      },
     },
     {
       methode: 'GET',

@@ -12,6 +12,7 @@ import type { Konten } from '../konten';
 import type { ApiSchluesselDienst } from '../anmeldung/apischluessel';
 import type { AufrufBenutzer } from '../pakete/verwaltung/index';
 import { extern } from '../system/externmessung';
+import { externMeldung } from '../../../shared/src/extern';
 
 /** Eingeschränkter Zugriff eines laufenden Aufrufs einer Paket-Aktion (#1039). */
 export interface AktionsZugang {
@@ -234,8 +235,13 @@ export const abbruch = (fehler: string, ohneVersuch = false): Ergebnis => ({
  * Paket mit Inhalten und Netz (#796); Funktion ist die Schnittstelle bzw. die Art des Ereignisses –
  * nie ein Text des Pakets. Ereignisse laufen im Hintergrund: ohne Anfrage und Person.
  */
-export function erfasseNetz(p: InstalliertesPaket, a: { ereignis: boolean; funktion?: string; art: string }, m: NetzMessung | undefined) {
+export function erfasseNetz(
+  p: InstalliertesPaket,
+  a: { ereignis: boolean; funktion?: string; art: string; meldung?: string | null; bezug?: string | null },
+  m: NetzMessung | undefined,
+) {
   if (!m?.anzahl) return;
+  const fehlgeschlagen = !!(m.zeit || m.fehler);
   extern.erfasse(
     {
       dienst: istKiPaket(p.laeufer) ? 'ki' : 'netz',
@@ -248,7 +254,24 @@ export function erfasseNetz(p: InstalliertesPaket, a: { ereignis: boolean; funkt
       ergebnis: m.zeit ? 'zeit' : m.fehler ? 'fehler' : 'ok',
       tokenEin: m.tokenEin,
       tokenAus: m.tokenAus,
+      // #2205: Meldung des gescheiterten Aufrufs und das Dokument bzw. die Mappe, um die es ging.
+      meldung: fehlgeschlagen && a.meldung ? externMeldung(a.meldung) : null,
+      bezug: fehlgeschlagen ? (a.bezug ?? null) : null,
     },
     { hintergrund: a.ereignis },
   );
+}
+
+/**
+ * Bezug eines Aufrufs (#2205) aus seinen Daten: das Dokument, sonst die Mappe eines Ereignisses (`daten.dokument`,
+ * `daten.mappe`, auch direkt am Eingang) – als `dokument:<id>` bzw. `mappe:<id>`, sonst null.
+ */
+export function bezugAus(json: unknown): string | null {
+  const o = (json && typeof json === 'object' ? json : {}) as Record<string, unknown>;
+  const d = (o.daten && typeof o.daten === 'object' ? o.daten : o) as Record<string, unknown>;
+  const id = (v: unknown) => (typeof v === 'string' ? v : v && typeof v === 'object' ? (v as { id?: unknown }).id : undefined);
+  const dok = id(d.dokument) ?? d.dokumentId;
+  if (typeof dok === 'string' && dok) return `dokument:${dok}`;
+  const mappe = id(d.mappe) ?? d.mappeId;
+  return typeof mappe === 'string' && mappe ? `mappe:${mappe}` : null;
 }

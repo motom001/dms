@@ -9,7 +9,7 @@ import { Fachfehler } from '../grundlagen/fehler';
 import { ohne } from '../../../shared/src/fassungen';
 import { legeAnhaengeAb, type AnhaengeDienst } from './postfach-anhaenge';
 import { leise, protokoll } from '../protokoll/protokoll';
-import { imapGemessen } from '../system/externmessung';
+import { extern, imapGemessen } from '../system/externmessung';
 import { AnmeldungAbgelaufen, OAUTH_ANBIETER, type OAuthAnbieter, type OAuthStatus, type PostfachOAuth } from './postfach-oauth';
 import { t } from '../sprache/sprache';
 import { tagIn, zeitText } from '../../../shared/src/region';
@@ -273,6 +273,12 @@ interface Journal {
   erstellt: boolean;
 }
 
+/** Letzter Fehler beim Mailserver zu einem Postfach (#2205): Zeit, Meldung und Kennung im Protokoll; sonst null. */
+async function letzterImapFehler(id: string): Promise<{ zeit: string; meldung: string | null; kennung: string | null } | null> {
+  const z = await extern.letzterFehler(`postfach:${id}`).catch(leise('letzter Fehler des Postfachs nicht gelesen', 'ablage'));
+  return z ? { zeit: z.zeit, meldung: z.meldung ?? null, kennung: z.kennung ?? null } : null;
+}
+
 export class Postfaecher {
   private laeuft = new Set<string>();
   private zeitgeber?: NodeJS.Timeout;
@@ -336,6 +342,8 @@ export class Postfaecher {
           passwortGesetzt: !!passwort,
           stand: await this.stand(p.id),
           oauth: p.anmeldung === 'oauth' && this.d.oauth ? await this.d.oauth.status(p.id) : null,
+          // #2205: der letzte Fehler beim Mailserver (Externe Dienste), auch wenn der Abruf danach weiterlief.
+          letzterFehler: await letzterImapFehler(p.id),
         };
       }),
     );
@@ -447,7 +455,7 @@ export class Postfaecher {
       return { ok: false, text: (e as Error).message };
     }
     try {
-      const s = await this.d.verbinde(zugang, p.ordner);
+      const s = await this.d.verbinde(zugang, p.ordner, alt ? `postfach:${alt.id}` : undefined);
       try {
         const ordner = await s.ordnerListe();
         return {
@@ -504,7 +512,7 @@ export class Postfaecher {
     this.laeuft.add(id);
     let n = 0;
     try {
-      const s = await this.d.verbinde(await this.zugang(p), p.ordner);
+      const s = await this.d.verbinde(await this.zugang(p), p.ordner, `postfach:${p.id}`);
       try {
         n = await this.uebernimmAlle(p, s);
       } finally {
