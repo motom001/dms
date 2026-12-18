@@ -124,6 +124,12 @@ export const SCHEMAS_BEARBEITEN: Record<string, Schema> = {
       },
       weitereSprachen: { type: 'array', items: { type: 'string' }, description: 'Weitere Sprachen im Dokument (#579, „enthält auch“)' },
       text: { type: 'string', nullable: true },
+      textOhneKopf: {
+        type: 'string',
+        nullable: true,
+        description:
+          'Nur mit fuer=vektor (#1712): der Text ohne Namen und Anschrift des Haushalts und der eigenen Organisation, ohne Absenderzeile, Briefkopf und Fußzeile (Kontakt, Bank, Register) – für Vektoren, die den Inhalt vergleichen sollen',
+      },
       seiten: {
         type: 'array',
         description: 'Nur wenn Ablago die Seiten kennt (#579: mehrsprachig oder gemischtes PDF): Text und Sprache(n) je Seite',

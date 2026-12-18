@@ -25,6 +25,16 @@ export const SCHEMAS_POST: Record<string, Schema> = {
       werte: { ...ref('Werte'), description: 'Werte weiterer Felder, die der Administrator am Typ Post ergänzt hat' },
     },
   },
+  MaildateiStand: {
+    type: 'object',
+    required: ['id', 'titel', 'neu', 'link'],
+    properties: {
+      id: uuid,
+      titel: { type: 'string' },
+      neu: { type: 'boolean', description: 'Liegt noch in „Neue Post“ (Stand „Neu“)' },
+      link: { type: 'string', description: 'Pfad der Post in der Oberfläche, an die Adresse von Ablago anzuhängen' },
+    },
+  },
   Zuordnen: {
     type: 'object',
     required: ['ziel'],
@@ -205,7 +215,7 @@ export const SCHEMAS_POST: Record<string, Schema> = {
       gruende: {
         type: 'object',
         description:
-          'Wie sicher ist Ablago? (#1645) Je möglichem Mappentyp (Id), was fehlte bzw. dafür sprach – nur Kennungen und Zahlen, keine Inhalte aus dem Dokument: ueberschrift-fehlt (Name nicht als Überschrift), merkmal-fehlt (feld: Verweisfeld, typId: Typ, von dem keine bekannte Mappe im Dokument steht, z. B. kein bekanntes Konto), erkennbar (gefunden von von Angaben aus „Woran man ihn erkennt“ stehen im Dokument, eine Oder-Liste zählt als eine Angabe; dokumentart: das Dokument nennt sich in einer Überschrift wie eine der Arten vom Anfang, #1793), erkennbar-leer, aehnlich (anzahl ähnliche abgelegte Mappen, davon sehr sehr ähnliche, beste Ähnlichkeit; nur mit einem Paket für Ähnlichkeit), ohne-beispiele (noch keine Mappe dieses Typs: höchstens „wahrscheinlich“, #1673), gesenkt (gegen Gegenanzeichen haben die Sicherheit gesenkt, #1672). merkmal-fehlt hat pflicht: true, wenn das Verweisfeld ein Pflichtfeld ist.',
+          'Wie sicher ist Ablago? (#1645) Je möglichem Mappentyp (Id), was fehlte bzw. dafür sprach – nur Kennungen und Zahlen, keine Inhalte aus dem Dokument: ueberschrift-fehlt (Name nicht als Überschrift), merkmal-fehlt (feld: Verweisfeld, typId: Typ, von dem keine bekannte Mappe im Dokument steht, z. B. kein bekanntes Konto), erkennbar (gefunden von von Angaben aus „Woran man ihn erkennt“ stehen im Dokument, eine Oder-Liste zählt als eine Angabe; dokumentart: das Dokument nennt sich in einer Überschrift wie eine der Arten vom Anfang, #1793), erkennbar-leer, aehnlich (anzahl ähnliche abgelegte Mappen, davon sehr sehr ähnliche, beste Ähnlichkeit; nur mit einem Paket für Ähnlichkeit), ohne-beispiele (noch keine Mappe dieses Typs: höchstens „wahrscheinlich“, #1673), gesenkt (gegen Gegenanzeichen haben die Sicherheit gesenkt, #1672), werbung (gefunden Hinweise auf Werbung aus Regionspaketen stehen im Dokument; ab 2 ein Gegenanzeichen für jeden Typ und kein Typ „sicher“, #1694). merkmal-fehlt hat pflicht: true, wenn das Verweisfeld ein Pflichtfeld ist.',
         additionalProperties: {
           type: 'array',
           items: {
@@ -214,7 +224,16 @@ export const SCHEMAS_POST: Record<string, Schema> = {
             properties: {
               art: {
                 type: 'string',
-                enum: ['ueberschrift-fehlt', 'merkmal-fehlt', 'erkennbar', 'erkennbar-leer', 'aehnlich', 'ohne-beispiele', 'gesenkt'],
+                enum: [
+                  'ueberschrift-fehlt',
+                  'merkmal-fehlt',
+                  'erkennbar',
+                  'erkennbar-leer',
+                  'aehnlich',
+                  'ohne-beispiele',
+                  'gesenkt',
+                  'werbung',
+                ],
               },
               feld: { type: 'string' },
               typId: uuid,
@@ -228,6 +247,20 @@ export const SCHEMAS_POST: Record<string, Schema> = {
               dokumentart: { type: 'boolean' },
             },
           },
+        },
+      },
+      keinTyp: {
+        type: 'object',
+        required: ['grund'],
+        description:
+          'Kein passender Mappentyp (#1694): Es gibt Text und Typen, aber keiner liegt über der Schwelle – nichts ist vorgewählt, die Post bleibt in Neue Post. Fehlt, wenn es einen Vorschlag gibt oder kein Text da ist.',
+        properties: {
+          grund: {
+            type: 'string',
+            enum: ['belege', 'werbung'],
+            description: 'belege: kein Typ hat genug Belege; werbung: dazu stehen mehrere Hinweise auf Werbung im Dokument',
+          },
+          werbung: { type: 'integer', description: 'Nur bei werbung: so viele Hinweise auf Werbung stehen im Dokument' },
         },
       },
     },
@@ -410,6 +443,34 @@ export const SCHEMAS_POST: Record<string, Schema> = {
             feldKey: { type: 'string' },
             feld: { type: 'string' },
             gruende: { type: 'array', items: { type: 'string' } },
+          },
+        },
+      },
+      stammdaten: {
+        type: 'array',
+        description:
+          'Stammdatenabgleich (#1555): lesbare verknüpfte Mappen (Verweisfeld feld, nie „an“ oder eigene), deren IBAN, USt-IdNr., Anschrift oder Kunden-/Vertragsnummer im Dokument anders steht. werte: was „übernehmen“ per PUT /mappen/{id} in die Felder dieser Mappe schreiben würde. Geändert wird nichts.',
+        items: {
+          type: 'object',
+          properties: {
+            mappeId: uuid,
+            typId: uuid,
+            titel: { type: 'string' },
+            feld: { type: 'string' },
+            abweichungen: {
+              type: 'array',
+              items: {
+                type: 'object',
+                properties: {
+                  art: { type: 'string', enum: ['iban', 'ustid', 'anschrift', 'nummer'] },
+                  label: { type: 'string' },
+                  hinterlegt: { type: 'string' },
+                  imDokument: { type: 'string' },
+                  fundstelle: { type: 'string' },
+                  werte: { type: 'object', additionalProperties: { type: 'string' } },
+                },
+              },
+            },
           },
         },
       },

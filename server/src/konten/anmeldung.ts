@@ -277,6 +277,8 @@ export abstract class KontenAnmeldung extends KontenBasis {
       }
     }
     if (!b.aktiv) throw new Fachfehler(403, t('anmeldung.fehler.deaktiviert'), { anmeldefehler: 'deaktiviert' });
+    // Profilbild vom Anbieter (#431): vor dem zweiten Faktor, Fehler nur im Protokoll.
+    await this.profilbilder.vomAnbieter(b.id, id.bild);
     return this.nachErstemFaktor(b, g);
   }
 

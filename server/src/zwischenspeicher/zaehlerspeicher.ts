@@ -181,6 +181,7 @@ export const OHNE_FOLGEN = new Set<string>([
   'notiereVerlauf',
   'paketVerlauf',
   'paketAuslastung',
+  'paketFehlerSeit',
   'loescheVerlauf',
   'speicherePaketCode',
   'loeschePaketCode',
@@ -237,6 +238,13 @@ export const OHNE_FOLGEN = new Set<string>([
   'aendereNotfallkontakt',
   'setzeNotfallkontaktMail',
   'loescheNotfallkontakt',
+  // Hochlade-Links (#2004): nur „Dokumente anfordern“; die Post selbst zählt über ihre eigenen Methoden.
+  'hochladeLinks',
+  'hochladeLinkPerSchluessel',
+  'legeHochladeLinkAn',
+  'belegeHochladeLink',
+  'gibHochladeLinkFrei',
+  'widerrufeHochladeLink',
   // Sprache eines Dokuments (#400): nur für die Volltextsuche.
   'setzeDokumentSprache',
   // Zähler-Endpunkt (#625): merkt sich nur den Stand der Zahlen.
@@ -261,6 +269,7 @@ export const OHNE_FOLGEN = new Set<string>([
   'katalogEreignisFehlgeschlagen',
   'raeumeKatalogEreignisseAuf',
   'katalogEreignisStand',
+  'offeneKatalogEreignisse',
   'merkeFristMeldung',
   // #918: nur lesend bzw. ohne Folgen für Zahlen, Listen und Termine (Löschprotokoll, Erkennung, Vektoren, Sprachen
   // der Seiten, Hinweis „Post teilen?“, Fragen an die Ablage, Verzeichnis der Auskünfte).

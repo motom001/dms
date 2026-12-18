@@ -31,8 +31,8 @@ Der erste Schritt fragt, in welcher Sprache Ablago mit dir spricht: **Deutsch** 
 
 Richtest du Ablago **aus dem Heimnetz** ein, also vom Rechner oder Handy zu Hause, überspringt der Assistent diesen Schritt. Dasselbe gilt in den **ersten 5 Minuten nach jedem Start**, auch von außerhalb: Wer Ablago gerade gestartet hat, richtet es meist gleich ein. Kommst du später, starte den Container einfach neu. Erst danach wird nach einem Code gefragt, wenn du Ablago **von außerhalb** aufrufst, etwa über eine Port-Freigabe oder einen Reverse-Proxy, nach einem Code wie `K7PX-3MNA-Q9TR`. So kann kein Fremder aus dem Internet die Einrichtung übernehmen. Der Code steht an zwei Stellen:
 
-- im **Protokoll des Containers** – in der Docker-Oberfläche des NAS den Container `app` des Projekts öffnen und das Protokoll ansehen (bei UGREEN *Docker → Container → dms-app → Protokoll*, bei Synology *Container Manager → Container → Details → Protokoll*) oder `docker compose logs app` (bei [dms-komplett](https://help.ablago.app/installieren/aktuell/komplett/): `docker compose logs dms`). Gesucht ist die Zeile `Einrichtungscode für Ablago: XXXX-XXXX-XXXX`;
-- in der Datei **`EINRICHTUNGSCODE`** im Ordner `geheim` (in der Vorlage `/volume1/docker/dms/geheim`).
+- im **Protokoll des Containers** – in der Docker-Oberfläche des NAS den Container `app` des Projekts öffnen und das Protokoll ansehen (bei UGREEN *Docker → Container → dms-app → Protokoll*, bei Synology *Container Manager → Container → Details → Protokoll*) oder `docker compose logs app` (bei [dms-komplett](https://help.ablago.app/installieren/aktuell/komplett/): `docker compose logs dms`), bei einem Cloud-Anbieter im Protokoll (Log) des Containers in dessen Oberfläche. Gesucht ist die Zeile `Einrichtungscode für Ablago: XXXX-XXXX-XXXX`;
+- in der Datei **`EINRICHTUNGSCODE`** im Ordner `geheim` – im Container `/data/geheim`, auf dem NAS mit der Vorlage `/volume1/docker/dms/geheim`, bei einem Cloud-Anbieter im Volume für `/data`.
 
 Wo genau das bei deinem Gerät ist, zeigt die Anleitung deiner Plattform unter [Wie komme ich an ein DMS?](https://help.ablago.app/installieren/aktuell/) – für Synology, UGREEN, QNAP, Unraid, TrueNAS, umbrelOS, ZimaOS, CasaOS und andere.
 
@@ -92,7 +92,9 @@ Zuerst wählst du, **wie ihr euch anmeldet**: **Nur mit Passwort** (vorgewählt;
 
 ![Was darf Ablago?](bilder/einrichtung-darf.png)
 
-Hier legst du **einmal** fest, was Ablago darf – für die ganze Installation (siehe [Was Ablago darf](was-ablago-darf.md)). Zwei Fragen, je eine Zeile pro Antwort; der erklärende Satz steht unter der gewählten, darunter in einem Satz, was das für euch heißt. Vorgewählt sind die empfohlenen Antworten:
+Hier legst du **einmal** fest, was Ablago darf – für die ganze Installation (siehe [Was Ablago darf](was-ablago-darf.md)). Oben steht die Wahl **Empfohlen** mit einem Satz, was das heißt; sie ist vorgewählt und passt für die meisten. Mit **Empfohlen** gelten die Rechte der Pakete innerhalb dieser Grenze als erteilt: Der Schritt [Pakete](#pakete-dazuholen) fragt nicht noch einmal einzeln nach.
+
+Erst **Anpassen** klappt die beiden Fragen auf, je eine Zeile pro Antwort; der erklärende Satz steht unter der gewählten, darunter in einem Satz, was das für euch heißt. Vorgewählt sind auch dort die empfohlenen Antworten. Hast du im Schritt [Nutzung](#nutzung) die Werkbank-Stufe *Alles* gewählt, sind die Fragen gleich offen.
 
 - **Welche Pakete darf Ablago nutzen?** *Keine – nur Ablago selbst*, *Nur Vorlagen*, **Auch Helfer, die nur hier arbeiten** (empfohlen) oder *Auch Helfer, die Dienste im Netz nutzen*. Was Ablago mitbringt, etwa die Texterkennung, läuft auf jeder Antwort.
 - **Wie viel soll Ablago von sich aus tun?** *Nichts von sich aus*, **Erkennen und vorlegen** (empfohlen) oder *Alles erledigen, ich prüfe danach*.
@@ -112,7 +114,14 @@ Installiert wird erst mit **Jetzt einrichten**; hier siehst du nur, was kommt. E
 - **Später kommen keine Pakete von selbst dazu**, auch wenn der Katalog neue empfiehlt.
 - Die Liste der installierten Pakete und wer sie gewählt hat (Ablago oder du) steht im Nachweis-Journal (Betrieb, Pakete).
 
-**Weiter** führt zu **einer** Seite mit den Fragen der Pakete: die [Rechte](pakete.md#rechte-eines-pakets) aller Pakete mit Code (ein Haken für alle), Namen nur bei Konflikten, mitgelieferte Automatisierungen und Pflicht-Einstellungen, dann **Pakete übernehmen und weiter** (siehe [Mehrere Pakete in einem Schritt installieren](pakete.md#mehrere-pakete-in-einem-schritt-installieren)). Nach Beispielen fragt schon der Schritt [Nutzung](#nutzung).
+**Mit „Empfohlen“** steht alles auf dieser einen Seite, unter der Auswahl je eine Zeile:
+
+- **Rechte:** Die [Rechte](pakete.md#rechte-eines-pakets) der Pakete mit Code liegen in der gewählten Grenze und gelten damit als erteilt. **Rechte ansehen** klappt sie im Einzelnen auf. Im Nachweis-Journal (Betrieb, Pakete) steht, dass sie mit der Grenze erteilt wurden.
+- **Automatisierungen:** etwa „13 Erinnerungen und Prüfungen sind an“. **Ansehen und ändern** zeigt die Schalter.
+
+**Weiter** übernimmt die Auswahl. Einen eigenen Schritt gibt es nur noch für das, was wirklich fehlt: Pflicht-Einstellungen, Namen bei Konflikten und heikle Rechte mit eigenem Haken.
+
+**Mit „Anpassen“** (oder der Werkbank-Stufe *Alles*) führt **Weiter** wie bisher zu den Fragen der Pakete in Schritten: die Rechte aller Pakete mit Code, Namen nur bei Konflikten, mitgelieferte Automatisierungen und Pflicht-Einstellungen, dann **Pakete übernehmen und weiter** (siehe [Mehrere Pakete in einem Schritt installieren](pakete.md#mehrere-pakete-in-einem-schritt-installieren)). Nach Beispielen fragt schon der Schritt [Nutzung](#nutzung).
 
 **Selbst auswählen** zeigt den ganzen Katalog wie unter Werkbank → Pakete. Was die erste Frage nicht erlaubt, ist ausgegraut, mit dem Grund in Worten. **Abhängigkeiten kommen mit**, z. B. „Basis“ für „Haushalt“; **Weitere Sprachen?** fragt nach Zusatzsprachen der Texterkennung. **Ablagos Auswahl zeigen** führt zurück. **Überspringen** geht jederzeit; Pakete holst du später unter **Werkbank → [Pakete](pakete.md)**.
 
@@ -182,7 +191,7 @@ Unter der Verbindung zeigt die Seite, wie es der Datenbank im Betrieb geht: die 
 
 ### Lange Datenbankzugriffe
 
-Jeder Datenbankzugriff wird gestoppt. Was länger dauert als eine Schwelle, landet in der Liste und als Warnung im [Protokoll](fehlersuche.md#protokoll) (Modul *datenbank*) – dort je Minute und Art (Routenmuster bzw. Zugriff) in einer Zeile mit Anzahl, höchster und mittlerer Dauer; die Liste zeigt weiter jeden einzeln. Direkt über der Liste stellst du ein:
+Jeder Datenbankzugriff wird gestoppt. Was länger dauert als eine Schwelle, landet in der Liste und als Warnung im [Protokoll](fehlersuche.md#protokoll) (Modul *datenbank*) – dort je Minute und Art (Routenmuster bzw. Zugriff) in einer Zeile mit Anzahl, höchster und mittlerer Dauer; die Liste zeigt weiter jeden einzeln. Unter **Einstellungen → [Grenzen und Warnungen](grenzen.md#lange-zugriffe)** stellst du ein:
 
 - **Lang ab** – die Schwelle in Millisekunden (Standard 500),
 - **Aufbewahren** – wie viele Tage die Einträge bleiben (Standard 30).
@@ -307,6 +316,22 @@ Ablago nimmt diese Angaben **von selbst** an, wenn der Proxy im eigenen Rechner 
 
 !!! tip "Die Adresse trotzdem pflegen"
     Die Adresse in der Werkbank ist verlässlicher als jede Erkennung: E-Mails aus dem Hintergrund (Erinnerungen, Zusammenfassung) haben keine Anfrage, aus der Ablago die Adresse ablesen könnte.
+
+### Hochlade-Links { #hochlade-links }
+
+Mit [Dokumente anfordern](https://help.ablago.app/benutzer/aktuell/post/#dokumente-anfordern) schicken andere Dokumente über einen Link in die Neue Post. Der Link funktioniert nur, wenn die Seite von außen erreichbar ist; er beginnt mit der Adresse unter **E-Mail und Adresse**. Wer nur diese Seite nach außen geben will, gibt am Proxy `/hochladen`, `/api/hochladen`, `/api/hochladen/datei`, `/api/abruf/anrede` und die Dateien der Oberfläche (`/assets/`) frei. Der Proxy muss Dateien bis 100 MB durchlassen (nginx: `client_max_body_size 100m;`).
+
+Ablago bremst die Seite selbst, du musst am Proxy nichts einstellen:
+
+| Grenze | Wert |
+| --- | --- |
+| Falsche oder unbekannte Links je IP-Adresse | 10 in 15 Minuten, danach Pause |
+| Falsche Passwörter je Link | 20 in einer Stunde |
+| Dateien je IP-Adresse | 60 in einer Stunde |
+| Dateien über alle Links zusammen | 300 in einer Stunde |
+| Größe einer Datei | 100 MB, wie beim normalen Hochladen |
+
+Die Grenzen je IP-Adresse greifen nur richtig, wenn Ablago die echte Adresse kennt – also dem Proxy glaubt (siehe oben, `ABLAGO_TRUST_PROXY`). Sonst teilen sich alle Besucher die Adresse des Proxys. Jedes Hochladen steht mit gekürzter IP-Adresse im Protokoll.
 
 ### Sicherheits-Header
 

@@ -68,6 +68,8 @@ export interface KatalogTyp {
   schluessel: string;
   name: string;
   erkennbarAn?: string;
+  /** Name des Pakets im Katalog (#1920: „aus dem Paket Fahrzeuge“). */
+  paketName?: string;
 }
 
 /**
@@ -83,7 +85,13 @@ export function katalogTypen(k: Pick<Katalog, 'pakete'>, installiert: ReadonlySe
       const roh = x as { schluessel?: unknown; name?: unknown; erkennbarAn?: unknown };
       if (typeof roh.schluessel !== 'string' || typeof roh.name !== 'string' || !roh.name.trim()) continue;
       const er = typeof roh.erkennbarAn === 'string' ? roh.erkennbarAn.trim().slice(0, KATALOG_ERKENNBAR_MAX) : '';
-      aus.push({ paket: p.id, schluessel: roh.schluessel, name: roh.name.trim(), ...(er ? { erkennbarAn: er } : {}) });
+      aus.push({
+        paket: p.id,
+        schluessel: roh.schluessel,
+        name: roh.name.trim(),
+        ...(er ? { erkennbarAn: er } : {}),
+        ...(p.name?.trim() ? { paketName: p.name.trim() } : {}),
+      });
     }
   }
   return aus;

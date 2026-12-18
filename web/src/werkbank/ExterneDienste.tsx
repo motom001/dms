@@ -6,14 +6,16 @@ import { betriebApi, type ExternKosten, type ExterneDiensteStand, type ExternSum
 import { paketeApi, type ExternUebersicht } from '../api/pakete';
 import { Feld, HakenFeld, Knopf } from '../bausteine';
 import { Hilfe } from '../Hilfe';
-import { Speicherleiste, useEntwurf } from '../Speicherleiste';
+import { useEntwurf } from '../Speicherleiste';
+import { Link } from '../ort';
+import { GrenzenVerweis } from './Speicherplatz';
 import { useTeilMelden, type Melde } from './sammelleiste';
-import { t } from '../sprache';
+import { t, tn } from '../sprache';
 
 /**
  * Externe Dienste (#565, Werkbank → Systemzustand): je Dienst Mittelwert, p50, p95, Fehler und Zeitüberschreitungen der
  * letzten Stunde bzw. 24 Stunden; darunter die KI-Kosten eines Monats (je Paket, Person, Funktion, teuerste Aufrufe)
- * mit Preisen je 1 Mio. Token und Monatsbudget. Nur Metadaten – nie Fragen, Antworten, Mails oder Adressen.
+ * (Preise je 1 Mio. Token und Monatsbudget stellt man seit #1603 unter Grenzen und Warnungen ein). Nur Metadaten – nie Fragen, Antworten, Mails oder Adressen.
  */
 
 const zahl = (n: number) => n.toLocaleString(gebietsschema());
@@ -259,18 +261,8 @@ const alsEingabe = (e: KostenEinstellung, pakete: Array<{ id: string }>): Eingab
 });
 const zahlAus = (x: string) => (x.trim() === '' ? 0 : Number(x.replace(',', '.')));
 
-/** Werkbank → Systemzustand → KI-Kosten und Budget. */
-export function KiKostenAbschnitt({
-  sichtbar,
-  nachAenderung,
-  melde,
-}: {
-  sichtbar: boolean;
-  nachAenderung?: () => void;
-  /** Auf dem Systemzustand: bei der einen Speicherleiste der Seite anmelden (#1290). */
-  melde?: Melde;
-}) {
-  const [monat, setMonat] = useState<string>();
+/** Kosten eines Monats laden (ohne Monat: der laufende). */
+function useKosten(sichtbar: boolean, monat?: string) {
   const [k, setK] = useState<ExternKosten | null>(null);
   const [fehler, setFehler] = useState<string>();
   const laden = useCallback(async () => {
@@ -284,6 +276,13 @@ export function KiKostenAbschnitt({
   useEffect(() => {
     if (sichtbar) void laden();
   }, [sichtbar, laden]);
+  return { k, setK, fehler };
+}
+
+/** Werkbank → Systemzustand → KI-Kosten und Budget. Preise und Budget stellt man seit #1603 unter „Grenzen und Warnungen“ ein. */
+export function KiKostenAbschnitt({ sichtbar }: { sichtbar: boolean }) {
+  const [monat, setMonat] = useState<string>();
+  const { k, fehler } = useKosten(sichtbar, monat);
   if (!k)
     return fehler ? (
       <div className="blatt" id="ki-kosten">
@@ -351,14 +350,9 @@ export function KiKostenAbschnitt({
       />
       <h3 className="h4">{t('systemzustand.extern.kosten.teuerste')}</h3>
       <Teuerste k={k} name={name} />
-      <KostenEinstellungen
-        k={k}
-        melde={melde}
-        gespeichert={(x) => {
-          setK(x);
-          nachAenderung?.();
-        }}
-      />
+      <p className="leise klein" id="ki-kosten-stand">
+        {t('werkbank.grenzen.ki.stand')} <GrenzenVerweis marke="ki-kosten" />
+      </p>
       <p className="leise klein">{t('systemzustand.extern.kosten.datenschutz', { tage: k.rohTage, monate: k.monateAufbewahrt })}</p>
     </div>
   );
@@ -476,7 +470,41 @@ function Teuerste({ k, name }: { k: ExternKosten; name: { paket: (x: string | nu
 }
 
 /** Preise je 1 Mio. Token je KI-Paket, Währung, Monatsbudget, harte Grenze. */
-function KostenEinstellungen({ k, gespeichert, melde }: { k: ExternKosten; gespeichert: (x: ExternKosten) => void; melde?: Melde }) {
+/**
+ * Preise und Budget der KI (#565) – seit #1603 unter Einstellungen → Grenzen und Warnungen; die Kosten je Monat zeigt
+ * weiter der Systemzustand. `melde` meldet sie bei der einen Speicherleiste der Seite an (#1290).
+ */
+export function KiKostenGrenzen({ melde }: { melde: Melde }) {
+  const { k, setK, fehler } = useKosten(true);
+  return (
+    <div className="blatt" id="ki-kosten">
+      <h2 className="h3">
+        {t('systemzustand.extern.kosten.einstellungen')} <Hilfe ort="werkbank.kikosten" />
+      </h2>
+      <p className="leise">
+        {tn('werkbank.grenzen.ki.text', {
+          link: (
+            <Link to="/werkbank/systemzustand#ki-kosten" className="verweis">
+              {t('werkbank.bereich.systemzustand.name')}
+            </Link>
+          ),
+        })}
+      </p>
+      {fehler && (
+        <div className="hinweis schlecht">
+          <p>{fehler}</p>
+        </div>
+      )}
+      {k ? (
+        <KostenEinstellungen k={k} melde={melde} gespeichert={setK} />
+      ) : (
+        !fehler && <p className="leise">{t('werkbank.datenbank.lade')}</p>
+      )}
+    </div>
+  );
+}
+
+function KostenEinstellungen({ k, gespeichert, melde }: { k: ExternKosten; gespeichert: (x: ExternKosten) => void; melde: Melde }) {
   const basis = alsEingabe(k.einstellung, k.kiPakete);
   const [e, setE] = useState<Eingabe>(basis);
   const [felder, setFelder] = useState<Record<string, string>>({});
@@ -523,7 +551,6 @@ function KostenEinstellungen({ k, gespeichert, melde }: { k: ExternKosten; gespe
         void speichern();
       }}
       onKeyDown={ent.tasten}>
-      <h3 className="h4">{t('systemzustand.extern.kosten.einstellungen')}</h3>
       {!pakete.length ? (
         <p className="leise klein">{t('systemzustand.extern.kosten.keine-pakete')}</p>
       ) : (
@@ -595,7 +622,6 @@ function KostenEinstellungen({ k, gespeichert, melde }: { k: ExternKosten; gespe
           {meldung.text}
         </p>
       )}
-      {!melde && <Speicherleiste ent={ent} gegenstand={t('systemzustand.extern.kosten.einstellungen')} sendet={sendet} />}
     </form>
   );
 }

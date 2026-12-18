@@ -139,7 +139,16 @@ export function anzeigeWert(art: AnzeigeArt, roh: string | undefined | null): An
  * Art eines Eintrags im Verlauf: zugestelltes Ereignis, anderer Aufruf (Aktion, Schnittstelle, Prüffunktion),
  * Protokollzeile des Pakets, Verwaltung (installiert, aktualisiert, Einstellungen geändert) und Ausprobieren (#1004).
  */
-export type VerlaufArt = 'ereignis' | 'aufruf' | 'protokoll' | 'installiert' | 'aktualisiert' | 'einstellungen' | 'ausprobiert';
+export type VerlaufArt =
+  | 'ereignis'
+  | 'aufruf'
+  | 'protokoll'
+  | 'installiert'
+  | 'aktualisiert'
+  | 'einstellungen'
+  | 'ausprobiert'
+  /** Lauf einer mitgelieferten Automatisierung unter dem Dienstkonto des Pakets (#1247); `was` = Name. */
+  | 'automatisierung';
 /** Ergebnis eines Aufrufs; „zeit“ und „speicher“: abgebrochen, weil die Grenze des Läufers erreicht war. warnung: Protokollzeile ab Stufe 2. */
 export type VerlaufErgebnis = 'ok' | 'fehler' | 'zeit' | 'speicher' | 'warnung';
 export const VERLAUF_FEHLER: readonly VerlaufErgebnis[] = ['fehler', 'zeit', 'speicher', 'warnung'];
@@ -275,6 +284,35 @@ export function liesProbeErgebnis(text: string): ProbeErgebnis {
       .map((x) => ({ seite: x.seite as number, text: zeile(x.text) })),
   };
 }
+/* ---------- Gehäufte Fehler (#1314) ---------- */
+
+/** Aufrufe und Fehler eines Pakets in einem Zeitraum (Ereignisse und Aufrufe, wie die Auslastung). */
+export interface PaketFehlerZahl {
+  paket: string;
+  aufrufe: number;
+  /** Alle gescheiterten Aufrufe (Fehler, Zeitgrenze, Speichergrenze). */
+  fehler: number;
+  zeit: number;
+  speicher: number;
+}
+/** Wann Fehler als gehäuft gelten: mindestens 5 und mehr als die Hälfte der Aufrufe in 24 Stunden. */
+export const FEHLER_HAEUFUNG = { stunden: 24, mindestens: 5 } as const;
+/** Art der meisten Fehler, in Alltagssprache übersetzt: bricht ab, braucht zu lange, braucht zu viel Speicher. */
+type FehlerArt = 'fehler' | 'zeit' | 'speicher';
+/** Gehäufte Fehler eines Pakets, wie Übersicht und Paketseite sie zeigen – ohne Inhalte aus Dokumenten. */
+export interface GehaeufteFehler {
+  art: FehlerArt;
+  fehler: number;
+  aufrufe: number;
+}
+/** Häufen sich die Fehler (#1314)? Dann mit der Art der meisten Fehlschläge, sonst null. */
+export function fehlerGehaeuft(z: Omit<PaketFehlerZahl, 'paket'>): GehaeufteFehler | null {
+  if (z.fehler < FEHLER_HAEUFUNG.mindestens || z.fehler * 2 <= z.aufrufe) return null;
+  const sonst = z.fehler - z.zeit - z.speicher;
+  const art: FehlerArt = z.zeit > sonst && z.zeit >= z.speicher ? 'zeit' : z.speicher > sonst ? 'speicher' : 'fehler';
+  return { art, fehler: z.fehler, aufrufe: z.aufrufe };
+}
+
 /** Antwort des Servers auf „Ausprobieren“. */
 export interface ProbeAntwort extends ProbeErgebnis {
   ok: boolean;
@@ -283,4 +321,10 @@ export interface ProbeAntwort extends ProbeErgebnis {
   speicherMB: number;
   /** Erzeugte Dateien zum Ansehen oder Herunterladen (Base64) – nie in der Ablage. */
   dateien: Array<{ name: string; typ: string; daten: string }>;
+  /** Vorhandenes Dokument (#1313): Das Paket bekam die Fassung mit Pflicht-Stempel. */
+  gestempelt?: boolean;
+  /** Vorhandenes Dokument (#1313): so viele erzeugte Dateien, die die Person nicht mitnehmen darf (Recht E fehlt). */
+  dateienZurueckgehalten?: number;
 }
+/** `was` eines Verlaufseintrags „ausprobiert“ mit einem vorhandenen Dokument (#1313) – ohne Titel und Inhalt. */
+export const PROBE_VORHANDEN = 'vorhandenes-dokument';

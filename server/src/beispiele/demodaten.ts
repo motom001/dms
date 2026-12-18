@@ -25,20 +25,16 @@ import {
   type DemodatenStand,
   type DemodatenVerzeichnis,
 } from '../../../shared/src/demodaten-release';
-import type { Feld, Mappentyp } from '../../../shared/src/model';
-import { POST_KANAL } from '../../../shared/src/model/systemtypen';
+import { POST_KANAL, type Feld, type Mappentyp } from '../../../shared/src/model';
 import type { BeispielStand, InstalliertesPaket } from '../../../shared/src/pakete';
 import { istVorgabeWert, teileVorgabe, vorgabeKennung } from '../../../shared/src/vorgaben';
 import type { Dienst } from '../dienst/dienst';
 import type { Einstellungen } from '../einstellungen/einstellungen';
 import { Fachfehler } from '../grundlagen/fehler';
-import { DEMODATEN_ENTPACKT, DEMODATEN_VERZEICHNIS_MAX, DEMODATEN_ZIP_MAX } from '../grundlagen/grenzen';
+import { DEMODATEN_ENTPACKT, DEMODATEN_ZIP_MAX, MB } from '../grundlagen/grenzen';
 import { protokoll } from '../protokoll/protokoll';
 import { t } from '../sprache/sprache';
-import type { Handelnder, Paketverwaltung } from '../pakete/verwaltung/index';
-import { holeDaten } from '../pakete/verwaltung/abruf';
-import { liesZip } from '../pakete/verwaltung/zip-lesen';
-import { beispielWerte, istBeispielVerweis } from '../pakete/verwaltung/beispiele';
+import { beispielWerte, holeDaten, istBeispielVerweis, liesZip, type Handelnder, type Paketverwaltung } from '../pakete/verwaltung/index';
 import { vorgabeMappen } from '../pakete/index';
 import { liesSatz, mimeVon, type Satz, type SatzMappe } from './demodaten-satz';
 
@@ -128,7 +124,7 @@ export class Demodaten {
 
   async verzeichnis(): Promise<DemodatenVerzeichnis> {
     if (this.cache && Date.now() - this.cache.zeit < VERZEICHNIS_MS) return this.cache.v;
-    const roh = await this.hole(this.quelle, DEMODATEN_VERZEICHNIS_MAX);
+    const roh = await this.hole(this.quelle, MB); // das Verzeichnis demodaten.json
     let json: unknown;
     try {
       json = JSON.parse(roh.toString('utf8'));

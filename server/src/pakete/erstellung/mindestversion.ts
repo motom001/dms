@@ -6,7 +6,7 @@ import { type PaketEntwurf, type PaketErstellenEingabe } from '../../../../share
 import { t } from '../../sprache/sprache';
 import { DMS_VERWEISE_AB, FREMDE_TYPEN_AB } from '../verwaltung/format';
 import { DMS_TABELLE_AB } from '../../../../shared/src/tabelle';
-import { DMS_DATUM_MONAT_AB } from '../../../../shared/src/monatsdatum';
+import { DMS_DATUM_JAHR_AB, DMS_DATUM_MONAT_AB } from '../../../../shared/src/monatsdatum';
 import { DMS_VORBELEGEN_AB } from '../../../../shared/src/vorbelegen';
 import { DMS_TEILE_AB } from '../../../../shared/src/teile';
 import { DMS_ARCHIV_PAKET_AB } from '../../../../shared/src/archiv';
@@ -14,6 +14,8 @@ import { DMS_ZUSAMMENGESETZT_AB } from '../../../../shared/src/zusammengesetzt';
 import { DMS_VORGABEN_AB } from '../../../../shared/src/vorgaben';
 import { DMS_ORGANISATION_AB } from '../../../../shared/src/organisation';
 import { DMS_CODES_AB } from '../../../../shared/src/codes';
+import { DMS_UEBERNAHME_AB } from '../../../../shared/src/uebernahme';
+import { DMS_KENNUNG_AB } from '../../../../shared/src/erkennung';
 
 /**
  * Ab dieser Version kennt Ablago die Feldarten Zeitraum und Prozent und negative Beträge (#1035). Beim Einreihen auf die
@@ -38,8 +40,13 @@ export const MINDEST_FUNKTIONEN = {
   feldarten: { ab: FELDARTEN_AB, grund: t('meldungen.paketerstellung.feldarten') },
   // Erkennungsart „Code auf dem Dokument“ (#1723): Ältere Ablago übergehen die Art, das Feld bliebe ohne Vorschlag.
   codes: { ab: DMS_CODES_AB, grund: t('meldungen.paketerstellung.code-felder') },
+  // Vorschläge in die verknüpfte Mappe (#1717): Ältere Ablago übergehen die Angabe.
+  uebernahme: { ab: DMS_UEBERNAHME_AB, grund: t('meldungen.paketerstellung.uebernahme') },
+  // Feldkennung und Abgleich mit dem Dokument (#1717): Ältere Ablago übergehen beides, die Felder blieben ohne Vorschlag.
+  kennung: { ab: DMS_KENNUNG_AB, grund: t('meldungen.paketerstellung.kennung') },
   tabelle: { ab: DMS_TABELLE_AB, grund: t('meldungen.paketerstellung.tabelle') },
   datumMonat: { ab: DMS_DATUM_MONAT_AB, grund: t('meldungen.paketerstellung.datum-monat') },
+  datumJahr: { ab: DMS_DATUM_JAHR_AB, grund: t('meldungen.paketerstellung.datum-jahr') },
   vorbelegen: { ab: DMS_VORBELEGEN_AB, grund: t('meldungen.paketerstellung.vorbelegen') },
   teile: { ab: DMS_TEILE_AB, grund: t('meldungen.paketerstellung.teile') },
   zusammengesetzt: { ab: DMS_ZUSAMMENGESETZT_AB, grund: t('meldungen.paketerstellung.zusammengesetzt') },

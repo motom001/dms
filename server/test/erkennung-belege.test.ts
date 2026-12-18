@@ -486,6 +486,24 @@ Gesamtbetrag 1.190,00 €`;
     assert.equal(ohne.neu.von, undefined);
   });
 
+  it('Stammdatenabgleich (#1555): andere USt-IdNr. beim Absender als Hinweis, nichts geändert; gleiche ohne', async () => {
+    const x = await aufbau();
+    const gleich = await x.d.erkennung.fuerTyp(x.rechnung.id, { text: EINGEHEND }, await x.z());
+    assert.equal(gleich.stammdaten, undefined);
+    const r = await x.d.erkennung.fuerTyp(x.rechnung.id, { text: EINGEHEND.replace('DE123456789', 'DE987654321') }, await x.z());
+    assert.equal(r.vorschlaege.von.wert, x.garten.id);
+    assert.equal(r.stammdaten?.length, 1);
+    const h = r.stammdaten![0];
+    assert.equal(h.mappeId, x.garten.id);
+    assert.equal(h.feld, 'von');
+    assert.deepEqual(
+      h.abweichungen.map((a) => [a.art, a.hinterlegt, a.imDokument]),
+      [['ustid', 'DE123456789', 'DE987654321']],
+    );
+    assert.deepEqual(h.abweichungen[0].werte, { ustid: 'DE987654321' });
+    assert.equal((await x.d.kern.repo.holeMappe(x.garten.id))!.werte.ustid, 'DE123456789', 'nichts wird von selbst geändert');
+  });
+
   it('eigene Organisation als Aussteller: „ausgehend“ nur als Vorschlag mit Hinweis, „an“ die Gegenseite', async () => {
     const x = await aufbau();
     const r = await x.d.erkennung.fuerTyp(x.rechnung.id, { text: AUSGEHEND }, await x.z());
@@ -1069,5 +1087,49 @@ Bitte überweisen Sie den Betrag von 84,20 € bis zum 30.11.2026.`;
     const lastschrift = BRIEF('Lena Muster').replace('Bitte überweisen Sie den Betrag', 'Der Betrag wird abgebucht');
     const r4 = await x.d.erkennung.fuerTyp(x.rechnungK.id, { text: lastschrift }, await x.z());
     assert.equal(r4.vorschlaege.konto, undefined, 'bei Lastschrift kein Standard');
+  });
+
+  it('Standardkonto: gemeinsames Konto für den Haushalt, eigenes für eine Person; ohne Standard keins', async () => {
+    const x = await aufbauStandard();
+    const r0 = await x.d.erkennung.fuerTyp(x.rechnungK.id, { text: BRIEF('Lena Muster') }, await x.z());
+    assert.equal(r0.vorschlaege.zahlweise?.wert, 'Überweisung');
+    assert.equal(r0.vorschlaege.konto, undefined, 'kein Konto als Standard: keins');
+    const konto = (bank: string, inhaber: string[]) =>
+      x.d.mappen.legeMappeAn({ typId: x.konto.id, werte: { bank, inhaber, standard_ueberweisung: true } }, x.lena.id);
+    const gemeinsam = await konto('Sparkasse', [x.lenaP.id, x.jonasP.id]);
+    const jonas = await konto('Postbank', [x.jonasP.id]);
+    const vorschlag = async (an: string) =>
+      (await x.d.erkennung.fuerTyp(x.rechnungK.id, { text: BRIEF(an) }, await x.z())).vorschlaege.konto;
+    const anJonas = await vorschlag('Herrn Jonas Muster');
+    assert.equal(anJonas?.wert, jonas.id, 'sein eigenes vor dem gemeinsamen');
+    assert.equal(anJonas?.sicherheit, 'niedrig');
+    assert.equal((await vorschlag('Lena Muster'))?.wert, gemeinsam.id, 'Lena hat kein eigenes: das gemeinsame');
+    const familie = await vorschlag('Familie Muster');
+    assert.equal(familie?.wert, gemeinsam.id, 'kein Empfänger: das des Haushalts');
+    assert.equal(familie?.sicherheit, 'niedrig');
+  });
+
+  it('Standardkonto: ein neues für dieselben Personen nimmt es dem alten, andere bleiben', async () => {
+    const x = await aufbauStandard();
+    const konto = (bank: string, inhaber: string[]) =>
+      x.d.mappen.legeMappeAn({ typId: x.konto.id, werte: { bank, inhaber, standard_ueberweisung: true } }, x.lena.id);
+    const gemeinsam = await konto('Sparkasse', [x.lenaP.id, x.jonasP.id]);
+    const alt = await konto('Postbank', [x.jonasP.id]);
+    const neu = await konto('Volksbank', [x.jonasP.id]);
+    assert.match(neu.hinweis ?? '', /Standard für Überweisungen/);
+    const wert = async (id: string) => (await x.d.kern.repo.holeMappe(id))?.werte.standard_ueberweisung;
+    assert.equal(await wert(alt.id), false, 'das alte Konto von Jonas ist nicht mehr Standard');
+    assert.equal(await wert(gemeinsam.id), true, 'das gemeinsame bleibt');
+    assert.equal(await wert(neu.id), true);
+    const eintraege = await x.d.mappenHistorie.historie(alt.id);
+    assert.ok(
+      eintraege.some((e) => String(e.daten?.text ?? '').includes('Standard für Überweisungen')),
+      'steht in der Historie',
+    );
+    // Ändern: Wer das alte wieder zum Standard macht, nimmt es dem neuen.
+    const zurueck = await x.d.mappen.aendereMappe(alt.id, { werte: { standard_ueberweisung: true } }, x.lena.id);
+    assert.match(zurueck.hinweis ?? '', /Volksbank/);
+    assert.equal(await wert(neu.id), false);
+    assert.equal(await wert(gemeinsam.id), true);
   });
 });

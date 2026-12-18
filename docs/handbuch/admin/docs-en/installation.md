@@ -31,8 +31,8 @@ The first step asks in which language Ablago talks to you: **Deutsch** or **Engl
 
 If you set up Ablago **from your home network**, i.e. from a computer or phone at home, the assistant skips this step. The same holds in the **first 5 minutes after every start**, from outside too: whoever has just started Ablago usually sets it up right away. If you come later, simply restart the container. Only after that, when you open Ablago **from outside**, for example through a port forwarding or a reverse proxy, does it ask for a code like `K7PX-3MNA-Q9TR`. That way no stranger from the internet can take over setup. The code is in two places:
 
-- in the **container's log** – in the NAS's Docker interface, open the project's container `app` and look at the log (on UGREEN *Docker → Container → dms-app → Log*, on Synology *Container Manager → Container → Details → Log*) or `docker compose logs app` (with [dms-komplett](https://help.ablago.app/installieren/aktuell/en/komplett/): `docker compose logs dms`). You are looking for the line `Einrichtungscode für Ablago: XXXX-XXXX-XXXX`;
-- in the file **`EINRICHTUNGSCODE`** in the folder `geheim` (in the template `/volume1/docker/dms/geheim`).
+- in the **container's log** – in the NAS's Docker interface, open the project's container `app` and look at the log (on UGREEN *Docker → Container → dms-app → Log*, on Synology *Container Manager → Container → Details → Log*) or `docker compose logs app` (with [dms-komplett](https://help.ablago.app/installieren/aktuell/en/komplett/): `docker compose logs dms`), at a cloud provider in the container's log in the provider's interface. You are looking for the line `Einrichtungscode für Ablago: XXXX-XXXX-XXXX`;
+- in the file **`EINRICHTUNGSCODE`** in the folder `geheim` – in the container `/data/geheim`, on a NAS with the template `/volume1/docker/dms/geheim`, at a cloud provider in the volume for `/data`.
 
 Where exactly that is on your device is shown by the guide for your platform under [How do I get a DMS?](https://help.ablago.app/installieren/aktuell/en/) – for Synology, UGREEN, QNAP, Unraid, TrueNAS, umbrelOS, ZimaOS, CasaOS and others.
 
@@ -92,7 +92,9 @@ First you choose **how you all sign in**: **With a password only** (preselected;
 
 ![What may Ablago do?](bilder/einrichtung-darf.png)
 
-Here you decide **once** what Ablago may do – for the whole installation (see [What Ablago may do](was-ablago-darf.md)). Two questions, one line per answer; the explaining sentence is shown under the chosen one, below it in one sentence what this means for you. The recommended answers are preselected:
+Here you decide **once** what Ablago may do – for the whole installation (see [What Ablago may do](was-ablago-darf.md)). At the top is the choice **Recommended** with one sentence on what it means; it is preselected and suits most people. With **Recommended**, the packages' permissions within this limit count as granted: the [Packages](#pakete-dazuholen) step does not ask about each one again.
+
+Only **Customise** opens the two questions, one line per answer; the explaining sentence is shown under the chosen one, below it in one sentence what this means for you. There too the recommended answers are preselected. If you chose the Workbench level *Everything* in the [Use](#nutzung) step, the questions are open straight away.
 
 - **Which packages may Ablago use?** *None – only Ablago itself*, *Templates only*, **Also helpers that only work here** (recommended) or *Also helpers that use services on the network*. What comes with Ablago, such as text recognition, runs with every answer.
 - **How much should Ablago do on its own?** *Nothing on its own*, **Recognise and propose** (recommended) or *Do everything, I check afterwards*.
@@ -112,7 +114,14 @@ Installation only happens with **Set up now**; here you only see what is coming.
 - **No packages are added on their own later**, even if the catalogue recommends new ones.
 - The list of installed packages and who chose them (Ablago or you) is recorded in the evidence journal (operation, packages).
 
-**Next** leads to **one** page with the packages' questions: the [permissions](pakete.md#rechte-eines-pakets) of all packages with code (one tick for all), names only in case of conflicts, supplied automations and required settings, then **Take over packages and continue** (see [Installing several packages in one step](pakete.md#mehrere-pakete-in-einem-schritt-installieren)). Examples are already asked about in the [Use](#nutzung) step.
+**With "Recommended"** everything is on this one page, below the selection one line each:
+
+- **Permissions:** the [permissions](pakete.md#rechte-eines-pakets) of the packages with code lie within the chosen limit and so count as granted. **View permissions** shows them in detail. The evidence journal (Operations, Packages) records that they were granted with the limit.
+- **Automations:** for example "13 reminders and checks are on". **View and change** shows the switches.
+
+**Next** takes over the selection. Only what is really missing still gets its own step: required settings, names in case of conflicts and sensitive permissions with their own tick.
+
+**With "Customise"** (or the Workbench level *Everything*) **Next** leads as before to the packages' questions in steps: the permissions of all packages with code, names only in case of conflicts, supplied automations and required settings, then **Take over packages and continue** (see [Installing several packages in one step](pakete.md#mehrere-pakete-in-einem-schritt-installieren)). Examples are already asked about in the [Use](#nutzung) step.
 
 **Choose yourself** shows the whole catalogue as under Workbench → Packages. What the first question does not allow is greyed out, with the reason in words. **Dependencies come along**, e.g. "Basis" for "Household"; **Further languages?** asks for additional languages of text recognition. **Show Ablago's choice** leads back. **Skip** is possible at any time; you add packages later under **Workbench → [Packages](pakete.md)**.
 
@@ -182,7 +191,7 @@ Below the connection, the page shows how the database is doing in operation: the
 
 ### Long database accesses {#lange-datenbankzugriffe}
 
-Every database access is timed. Whatever takes longer than a threshold lands in the list and as a warning in the [log](fehlersuche.md#protokoll) (module *datenbank*) – there, as one line per minute and kind (route pattern or access) with count, highest and average duration; the list still shows each one. Directly above the list you set:
+Every database access is timed. Whatever takes longer than a threshold lands in the list and as a warning in the [log](fehlersuche.md#protokoll) (module *datenbank*) – there, as one line per minute and kind (route pattern or access) with count, highest and average duration; the list still shows each one. Under **Settings → [Limits and warnings](grenzen.md#lange-zugriffe)** you set:
 
 - **Long from** – the threshold in milliseconds (default 500),
 - **Keep** – how many days the entries stay (default 30).
@@ -307,6 +316,22 @@ Ablago accepts this information **by itself** if the proxy sits on your own comp
 
 !!! tip "Maintain the address anyway"
     The address in the Workbench is more reliable than any detection: emails from the background (reminders, summary) have no request from which Ablago could read the address.
+
+### Upload links { #hochlade-links }
+
+With [Request documents](https://help.ablago.app/benutzer/aktuell/en/post/#dokumente-anfordern) others send documents into your New mail through a link. The link only works if the page can be reached from outside; it begins with the address under **Email and address**. To expose only this page, open `/hochladen`, `/api/hochladen`, `/api/hochladen/datei`, `/api/abruf/anrede` and the files of the interface (`/assets/`) at the proxy. The proxy has to let files of up to 100 MB through (nginx: `client_max_body_size 100m;`).
+
+Ablago throttles the page itself; nothing needs setting at the proxy:
+
+| Limit | Value |
+| --- | --- |
+| Wrong or unknown links per IP address | 10 in 15 minutes, then a pause |
+| Wrong passwords per link | 20 in an hour |
+| Files per IP address | 60 in an hour |
+| Files across all links together | 300 in an hour |
+| Size of one file | 100 MB, as for normal upload |
+
+The limits per IP address only work properly if Ablago knows the real address – i.e. believes the proxy (see above, `ABLAGO_TRUST_PROXY`). Otherwise all visitors share the proxy's address. Every upload is in the log with a shortened IP address.
 
 ### Security headers {#sicherheits-header}
 

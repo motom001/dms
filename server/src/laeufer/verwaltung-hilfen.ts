@@ -10,6 +10,7 @@ import { type PaketCode, hatSchnittstelle, type InstalliertesPaket, istKiPaket }
 import type { Dienst } from '../dienst/dienst';
 import type { Konten } from '../konten';
 import type { ApiSchluesselDienst } from '../anmeldung/apischluessel';
+import type { AufrufBenutzer } from '../pakete/verwaltung/index';
 import { extern } from '../system/externmessung';
 
 /** Eingeschränkter Zugriff eines laufenden Aufrufs einer Paket-Aktion (#1039). */
@@ -44,6 +45,21 @@ export function liesWeiter(text: string): Record<string, unknown> | null {
   }
 }
 
+/**
+ * Stand aus der Antwort auf einen Auftrag für einen Benutzer (#2166): `{"stand": {"ok", "text", "ruhen"}}`. `ruhen`
+ * heißt: keine weiteren Abgleiche, bis die Person ihre Einstellungen speichert (etwa Anmeldung abgelehnt).
+ */
+export function liesBenutzerStand(text: string): { ok: boolean; text: string; ruht?: boolean } | null {
+  if (!text.startsWith('{') || !text.includes('"stand"')) return null;
+  try {
+    const s = (JSON.parse(text) as { stand?: { ok?: unknown; text?: unknown; ruhen?: unknown } }).stand;
+    if (!s || typeof s !== 'object' || typeof s.text !== 'string') return null;
+    return { ok: s.ok !== false, text: s.text.slice(0, 500), ...(s.ruhen === true ? { ruht: true } : {}) };
+  } catch {
+    return null;
+  }
+}
+
 export const LETZTE = 20;
 /** Protokollzeilen eines Pakets im Verlauf (#1003): höchstens so viele je Stunde. */
 export const VERLAUF_ZEILEN = 60;
@@ -67,15 +83,19 @@ export function bytesText(n: number): string {
 
 /** Text eines Netzaufrufs im Protokoll des Pakets (#807): Anzahl, Methode, Host, Status, Bytes – nie Inhalte. */
 export function netzText(e: NetzEintrag): string {
-  if (e.abgelehnt) return t('meldungen.verwaltung.netz-abgelehnt', { anzahl: e.anzahl, methode: e.methode, host: e.host });
-  return t('meldungen.verwaltung.netz-aufruf', {
-    anzahl: e.anzahl,
-    methode: e.methode,
-    host: e.host,
-    status: e.status ?? t('meldungen.verwaltung.netz-ohne-antwort'),
-    hin: bytesText(e.hin),
-    zurueck: bytesText(e.zurueck),
-  });
+  // Aufruf für einen Benutzer (#2164): seine Id dahinter – nie Pfad oder Adresse.
+  const fuer = e.benutzer ? t('meldungen.verwaltung.netz-fuer-benutzer', { benutzer: e.benutzer }) : '';
+  if (e.abgelehnt) return t('meldungen.verwaltung.netz-abgelehnt', { anzahl: e.anzahl, methode: e.methode, host: e.host }) + fuer;
+  return (
+    t('meldungen.verwaltung.netz-aufruf', {
+      anzahl: e.anzahl,
+      methode: e.methode,
+      host: e.host,
+      status: e.status ?? t('meldungen.verwaltung.netz-ohne-antwort'),
+      hin: bytesText(e.hin),
+      zurueck: bytesText(e.zurueck),
+    }) + fuer
+  );
 }
 
 type Protokolleintrag = { zeit: string; stufe: number; text: string; netz?: NetzEintrag };
@@ -86,7 +106,7 @@ type Protokolleintrag = { zeit: string; stufe: number; text: string; netz?: Netz
  */
 export function merkeNetz(protokoll: Protokolleintrag[], neu: NetzEintrag[], max = PROTOKOLL_MAX): void {
   const gleich = (a: NetzEintrag, b: NetzEintrag) =>
-    a.methode === b.methode && a.host === b.host && a.status === b.status && !!a.abgelehnt === !!b.abgelehnt;
+    a.methode === b.methode && a.host === b.host && a.status === b.status && !!a.abgelehnt === !!b.abgelehnt && a.benutzer === b.benutzer;
   for (const n of neu) {
     let i = protokoll.length - 1;
     while (
@@ -154,6 +174,22 @@ export interface LaeuferOptionen {
   nachlaufMs?: number;
   /** Tests (#900): erste Nachberechnung nach dem Laden der Pakete (Standard 1 s); lang = nur ausdrücklich aufgerufen. */
   nachlaufErstMs?: number;
+  /**
+   * Aufrufe für einen Benutzer (#2166, Abgleich): Einstellungen, Netz und Titel eines verbundenen Benutzers (null = nicht
+   * mehr verbunden, inaktiv oder nicht berechtigt) und wer bei einem Paket verbunden ist (Abgleich nach Zeitplan).
+   */
+  jeBenutzer?: {
+    aufruf(
+      paket: string,
+      benutzer: string,
+      art: string,
+    ): Promise<{ einstellungen: Record<string, unknown>; benutzer: AufrufBenutzer } | null>;
+    verbundene(paket: string): Promise<string[]>;
+    /** Aufräumen fertig (ok) oder aufgegeben: Zugangsdaten weg, sonst Hinweis an die Person. */
+    aufgeraeumt(paket: string, benutzer: string, ok: boolean): Promise<void>;
+    /** Stand, den das Paket nach einem Auftrag für diesen Benutzer meldet (Mein Konto, Werkbank). */
+    gemeldet(paket: string, benutzer: string, stand: { ok: boolean; text: string; ruht?: boolean }): Promise<void>;
+  };
 }
 
 export interface PaketStand {

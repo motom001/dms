@@ -1,7 +1,7 @@
 # Raspberry Pi – Schritt für Schritt
 
 !!! info "Geprüft: Vorlage und arm64-Image automatisch, Gerät noch nicht"
-    Das Image für arm64 prüfen die Rechner von GitHub bei jeder Änderung auf einem echten ARM-Rechner, die Vorlage startet dort probehalber (amd64). Von einem Raspberry Pi gibt es noch keine Meldung; für das Projekt suchen wir einen Raspberry Pi 5 ([#589](https://github.com/motom001/dms/issues/589)). Was das heißt, steht unter [Geprüfte Plattformen](plattformen.md).
+    Das Image für arm64 prüfen die Rechner von GitHub bei jeder Änderung auf einem echten ARM-Rechner, die Vorlage startet dort probehalber (amd64). Von einem Raspberry Pi gibt es noch keine Meldung; für das Projekt suchen wir einen Raspberry Pi 5 ([#589](https://github.com/motom001/dms/discussions/2092)). Was das heißt, steht unter [Geprüfte Plattformen](plattformen.md).
 
 Mit dieser Anleitung bringst du Ablago auf einem **Raspberry Pi 4 oder 5** zum Laufen – vom Auspacken bis zur ersten Anmeldung. Du brauchst dafür keine IT-Kenntnisse. Ein paar Befehle tippst du ab oder kopierst sie, jeder ist erklärt. Rechne mit **etwa einer Stunde**, das meiste davon ist Warten.
 
@@ -430,7 +430,7 @@ Hier misst du, wie lange das Paket **Texterkennung** auf dem Pi für eine Seite 
 
 ### Zurückmelden
 
-Öffne das Formular **[Messergebnis Lasttest](https://github.com/motom001/dms/issues/new?template=messergebnis-lasttest.yml)** auf GitHub (dafür brauchst du ein kostenloses Konto bei GitHub):
+Öffne das Formular **[Messergebnis Lasttest](https://github.com/motom001/dms/discussions/new?category=messergebnisse-load-test-results)** auf GitHub (dafür brauchst du ein kostenloses Konto bei GitHub):
 
 - **Gerät/Modell:** z. B. `Raspberry Pi 5 (8 GB)`
 - **Image:** *dms-komplett* (die Test-Installation)
@@ -444,7 +444,7 @@ Hier misst du, wie lange das Paket **Texterkennung** auf dem Pi für eine Seite 
     Dauer 6 Minuten → etwa 8 Sekunden je Seite. Paket Texterkennung, Version laut Werkbank → Pakete: …
     ```
 
-Statt des Formulars geht auch ein Kommentar in [Issue #576](https://github.com/motom001/dms/issues/576). **Der Beitrag ist öffentlich:** Der Ergebnisblock enthält keine Namen und Adressen – füg auch selbst keine hinzu (keine IP-Adressen, keine Rechnernamen, keine Bildschirmfotos mit echten Unterlagen).
+Was andere gemessen haben, steht in der Kategorie [Messergebnisse](https://github.com/motom001/dms/discussions/categories/messergebnisse-load-test-results). **Der Beitrag ist öffentlich:** Der Ergebnisblock enthält keine Namen und Adressen – füg auch selbst keine hinzu (keine IP-Adressen, keine Rechnernamen, keine Bildschirmfotos mit echten Unterlagen).
 
 ### Aufräumen
 

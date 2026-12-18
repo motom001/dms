@@ -68,6 +68,48 @@ export function neueVersionen(
   return erg;
 }
 
+/**
+ * Archivfassungen neu erstellen beim Update (#1864): Verbessert ein Paket ab `neuAb` vorhandene Archivfassungen
+ * (`code.archivfassung.neuAb`) und springt das Update über diese Grenze (vorher älter, danach mindestens `neuAb`),
+ * liefert es `neuAb` – sonst null. Die mit älteren Versionen erstellten Archivfassungen lassen sich dann neu erstellen.
+ */
+export function archivNeuBeimUpdate(vorher: string | null | undefined, neu: string, neuAb: string | undefined): string | null {
+  if (!vorher || !neuAb) return null;
+  return vergleicheVersion(vorher, neuAb) < 0 && vergleicheVersion(neu, neuAb) >= 0 ? neuAb : null;
+}
+
+/** Ergänzungen zu einem installierten Paket (#1720), wie sie die Paketverwaltung nach dem Abruf anbietet. */
+export interface ErgaenzungenZu {
+  haupt: { id: string; name: string };
+  /** Katalog, aus dem das Hauptpaket stammt (und die Ergänzungen kommen). */
+  quelle: string;
+  ergaenzungen: ErgaenzungAngebot[];
+}
+
+/**
+ * Ergänzungen zu installierten Paketen (#1720), z. B. „Abruf beim KBA“ zum Paket Fahrzeuge: je installiertem Paket aus
+ * dem Katalog, aus dem es stammt, die noch nicht installierten Ergänzungen, die zur DMS-Version passen. Ergänzungen mit
+ * Netz kommen bewusst nicht mit dem Hauptpaket; so findet man sie nach „Nach neuen Versionen suchen“ trotzdem.
+ * `ausser`: Ids, die die Person schon ausgeblendet hat.
+ */
+export function ergaenzungenZuInstallierten(
+  installiert: ReadonlyArray<Pick<InstalliertesPaket, 'id' | 'name' | 'herkunft'> & { version?: string }>,
+  kataloge: ReadonlyArray<{ url: string; katalog: Katalog | null }>,
+  dms: string,
+  ausser: ReadonlySet<string> = new Set(),
+): ErgaenzungenZu[] {
+  const erg: ErgaenzungenZu[] = [];
+  for (const p of installiert) {
+    if (p.herkunft.art !== 'katalog') continue;
+    const url = p.herkunft.url;
+    const k = kataloge.find((x) => x.url === url)?.katalog;
+    if (!k) continue;
+    const ergaenzungen = ergaenzungenVon(k, p.id, dms, [...installiert]).filter((x) => !ausser.has(x.id));
+    if (ergaenzungen.length) erg.push({ haupt: { id: p.id, name: p.name }, quelle: url, ergaenzungen });
+  }
+  return erg.sort((a, b) => a.haupt.name.localeCompare(b.haupt.name, 'de'));
+}
+
 /* ---------- Versionen ---------- */
 
 const teile = (v: string) => v.split('.').map((x) => Number.parseInt(x, 10) || 0);

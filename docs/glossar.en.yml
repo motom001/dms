@@ -51,6 +51,9 @@ begriffe:
   Beim Auswählen übernehmen:
     begriff: Copy when selected
     beschreibung: Setting on a link field – pairs "field of the referenced folder → field of this folder". When a folder is chosen, Ablago suggests its values in empty fields, marked "suggested from …" (e.g. the notice period from the contract type). Never overwrites, never passwords, only values you may read.
+  Standardkonto:
+    begriff: Default account
+    beschreibung: An account with "Default for transfers" ticked. Ablago suggests it in the field "Account" of an invoice to be paid by bank transfer when it recognises no other – uncertain, for you to check. There is one per person (the account whose only holder they are) and one for the household (joint account or account without holder); ticking it at another account for the same people turns it off at the previous one.
   Feld:
     begriff: Field
     beschreibung: A detail in a folder, e.g. the contract number. Every field has a field kind – text, long text, formatted text, number, amount, date, yes/no, choice list, link or password.
@@ -165,7 +168,7 @@ begriffe:
     beschreibung: The organisation in the Library that is "us" – your own business, company or trade. Marked by the field "Own organisation" (package Basis); only someone managing the own organisation may set it. Name, address, contact, controller and data protection officer are kept there once and used by requests and the deletion concept; recognition never takes it as sender ("from"); if it is the issuer, recognition only suggests "outgoing" with a note. Several are possible.
   E-Rechnung:
     begriff: E-invoice
-    beschreibung: An invoice as structured data (XML) according to EN 16931 – XRechnung (UBL or CII, as a separate XML file) or ZUGFeRD/Factur-X (the XML is inside the PDF). "Fill in from document" takes over details and items directly from the data; the original stays unchanged.
+    beschreibung: An invoice as structured data (XML) according to EN 16931 – XRechnung (UBL or CII, as a separate XML file) or ZUGFeRD/Factur-X (the XML is inside the PDF). "Fill in from document" takes over details and items directly from the data; the original stays unchanged. With the e-invoice add-on service, Ablago checks them ("Valid e-invoice", "E-invoice with 2 errors") and shows them readable.
   Favoriten:
     begriff: Favourites
     beschreibung: Folders a user has marked with the star – "this interests me". The view "Favourites" shows them. A favourite is also a subscription – if others change the folder, there is a bundled notification "Changed" (can be switched off per favourite); if it is mentioned with @, you hear about it right away, in the daily summary or never, depending on your setting.
@@ -188,9 +191,18 @@ begriffe:
   Neue Post:
     begriff: New post
     beschreibung: The view with post that has not yet been assigned or completed. Whoever is given post additionally has the task "Post for you".
+  Dokumente anfordern:
+    begriff: Request documents
+    beschreibung: Under New post, create an upload link through which others send files without an account. They arrive as new post for the chosen person.
+  Hochlade-Link:
+    begriff: Upload link
+    beschreibung: A link with an expiry date, a maximum number of files and optionally a password. Whoever has it only sees the name of the Library and the text of the requesting person and can upload files – nothing from the Library itself. Can be revoked at any time; every upload is recorded in the post's history and in the log.
   Zuordnen:
     begriff: Assign
     beschreibung: Assigning post to an existing or new folder. The documents move into the folder's tab in the process.
+  Zusammenführen:
+    begriff: Merge
+    beschreibung: Turning two folders of the same type that were created twice into one. Documents, notes, tasks and references move to the folder that stays; the other goes to the bin.
   Kanal:
     begriff: Channel
     beschreibung: How post came into Ablago or went out. Ablago sets Uploaded, email, Folder (intake folder) and API itself; Scan, Import and WebDAV can be chosen by hand in the list.
@@ -289,6 +301,9 @@ begriffe:
   Verwaltungsrecht:
     begriff: Administration right
     beschreibung: Allows setting up Ablago in administration mode – entirely ("Full administration") or for individual areas. In everyday use the folder type rules apply to this person too. At least one person always has "Full administration".
+  Felder ändern:
+    begriff: Change fields
+    beschreibung: Filling, overwriting or clearing one field in many selected folders in one step. Each folder is changed as if by hand, with rights, history and automations; the run continues in the background. Only full administration and roles with the right "Change several folders at once" may do this.
   Verwaltungsmodus:
     begriff: Administration mode
     beschreibung: A mode you switch on deliberately to administer Ablago, via "Administer Ablago" in the menu under your own name. You see all folders, and whatever you open that you otherwise couldn't see is recorded in its history. It ends at midnight at the latest.
@@ -313,6 +328,9 @@ begriffe:
   Paket nach Zeitplan ausführen:
     begriff: Run package on schedule
     beschreibung: Then card of an automation with the trigger "Schedule" – it tells a package that its time has been reached (e.g. "Check contracts daily" at 5 a.m.) so that it recalculates something that depends only on the date. The package works with its own rights; an automation supplied with a package only calls its own package.
+  Wenn-Karte eines Pakets:
+    begriff: If card of a package
+    beschreibung: 'If card that a package with code declares in its manifest (e.g. "New invoice recognised") and only triggers itself through its service account. In the editor it is listed under "Package: name"; values sent along are available as placeholders, only as declared. With declared folder types, each trigger names a folder the package may read. If the package no longer offers the card, automations on it are switched off.'
   Sonst:
     begriff: Otherwise
     beschreibung: Fourth area of an automation – cards that run if the And conditions are not met (the same cards as under Then). Per run either Then or Otherwise runs.
@@ -331,6 +349,10 @@ begriffe:
   Platzhalter:
     begriff: Placeholder
     beschreibung: A field or value in curly brackets that Ablago fills in when applying – such as {titel} or {kuendigung} in the title template, a combined field, an automation or an automation template. Below the text they are listed with understandable names to click, grouped by “General” and folder type; a click inserts them at the cursor.
+  Namensregel:
+    begriff: Naming rule
+    beschreibung: A template on a documents tab that names new documents there – such as {datum} {von} {betreff}. Placeholders as in the title template, plus the folder title, the date the document arrived and the previous file name. Applies when uploading in the folder and when filing from the post; the extension stays and the original name is kept. "Name by rule" in a document's menu renames existing documents.
+    andere_sagen: [naming scheme, file naming pattern]
   Nummernkreis:
     begriff: Number sequence
     beschreibung: Sequential numbers following a pattern such as {jjjj}-R{zaehler:4} (giving e.g. 2026-R0001), for instance for invoice numbers.
@@ -367,6 +389,10 @@ begriffe:
   Brief aus Vorlage:
     begriff: Letter from template
     beschreibung: A template and the details of a folder become a letter as a PDF (Folder ▾ → Letter from template …) – with letterhead, address, date and subject, e.g. a cancellation for a contract. Only what the person may see is filled in, never passwords; if something is missing, the letter shows a visible gap such as [Contract number]. File as a document or download.
+  Beleg:
+    begriff: Receipt
+    beschreibung: A folder listed under "Receipts" of another folder because it refers to it – e.g. wage tax certificate, donation receipt or invoice on the tax year (Finances package). "Download for your taxes" (Folder ▾) gives all receipts of a tax year as a ZIP file – one directory per type, the archive version if there is one, plus an overview as CSV and PDF with date, issuer, type and amount. Needs the export right.
+    andere_sagen: [tax documents, documents for the tax adviser, proof]
   Herausgeber:
     begriff: Publisher
     beschreibung: Who publishes a package, as a reversed domain, e.g. app.ablago for the official packages. It is shown next to the name, e.g. "Contracts · app.ablago". Ablago never replaces an installed package with one of the same ID from a different publisher.
@@ -493,6 +519,9 @@ begriffe:
   Sicherung:
     begriff: Backup
     beschreibung: An encrypted complete backup that can be restored in Ablago. Not an export – not readable without Ablago. With an off-site destination it exists locally, at the destination or in both places; Ablago first fetches an "off-site only" backup back before downloading, checking or restoring it.
+  LIESMICH:
+    begriff: README
+    beschreibung: The text file in the ZIP that Ablago delivers when a backup is downloaded (README.txt; LIESMICH.txt in German). For people, it gives the date, occasion, version, scope, the fingerprint of the key, the space needed to restore and the checksum – and what to do next. Without personal details, because the ZIP is not encrypted.
   Probe-Wiederherstellung:
     begriff: Test restore
     beschreibung: Checks a backup without touching the real data.
@@ -520,12 +549,21 @@ begriffe:
   Gemeldete Fehler:
     begriff: Reported problems
     beschreibung: Problems that users have submitted via "Report a problem" (Workbench → Reported problems).
+  Gerät, auf dem Ablago läuft:
+    begriff: device Ablago runs on
+    beschreibung: The computer Ablago is installed on – a NAS, a mini PC or Raspberry Pi, a rented server or a container at a cloud provider. Texts that hold for every setup call it this; "NAS" is only written where only a NAS is meant (such as its Docker interface), and then next to the way at a cloud provider (its log, its volume).
   Systemzustand:
     begriff: System health
     beschreibung: How the server is doing right now – storage space with warning thresholds, shrinking large PDFs and the load of CPU, memory and network (Workbench → Maintenance and troubleshooting → system health). It means the state in operation, not the configuration.
+  Grenzen und Warnungen:
+    begriff: Limits and warnings
+    beschreibung: The page where you set when Ablago warns or holds back – thresholds for storage space, from when a database access counts as long, prices and budget of the AI (Workbench → Settings → Limits and warnings). System health shows the values in operation.
   Eingebautes Werkzeug:
     begriff: Built-in tool
     beschreibung: A program that the Ablago image includes and that Ablago calls itself – for reading PDFs (Poppler) and for editing PDFs (qpdf). The workbench only mentions it if one is missing, then with what follows and what helps (Text from PDF and text recognition, System health).
+  Zusatzdienst:
+    begriff: Add-on service
+    beschreibung: A separate container next to Ablago in the home network for something that does not belong in Ablago's image – such as the e-invoice add-on service with KoSIT's tools (Java) for checking e-invoices and showing them readable. Optional; without it everything stays as before. Ablago reaches it through an internal Docker network and an address in the Workbench.
   Speicherplatz:
     begriff: Storage space
     beschreibung: How full the data folders are, with thresholds for warnings (under system health).
@@ -544,6 +582,21 @@ begriffe:
   API:
     begriff: API
     beschreibung: The interface through which programs work with Ablago. Access with a personal API key.
+  Meine Geräte:
+    begriff: My devices
+    beschreibung: Section in My account with the programs and devices a person has connected to their Ablago, such as Thunderbird. Each device shows when it was last used and whether it came from the home network or from outside; "Disconnect" takes effect immediately. Ablago decides what a device may do. Where you are signed in with a browser is under Security → Signed-in devices.
+  Post einliefern:
+    begriff: Deliver post
+    beschreibung: Level of a key that an email program gets when it is connected. It may only put emails into New post and read their state, nothing else – no folders, no search, no drive.
+  Kalender verbinden:
+    begriff: Connect calendar
+    beschreibung: Each person enters the address, user name and app password of their own calendar under My account → Connections → Calendar (for instance Nextcloud or iCloud). Ablago then writes the deadlines, reminders and tasks they may see into it as all-day events; titles only if they switch it on. Disconnecting removes the entries again. Only with the package “Calendar (CalDAV)”.
+  App-Kennwort:
+    begriff: App password
+    beschreibung: A password of its own that you create at the calendar or cloud provider just for one program such as Ablago – not your main password. You can revoke it there at any time without changing your main password.
+  Abgleich:
+    begriff: Sync
+    beschreibung: Ablago brings the connected calendar up to date with the Library – a few minutes after a change and every night. New dates are added, moved ones replaced, dropped ones removed; other entries stay untouched. How the last sync went is shown in My account.
   Version von Ablago:
     begriff: Version of Ablago
     beschreibung: The state of the program, e.g. 0.73. An update brings a new version of Ablago; it changes nothing about documents and their versions. What's new is listed under "New in this version".
@@ -553,6 +606,15 @@ begriffe:
   Auftrag:
     begriff: Job
     beschreibung: Work that Ablago does in the background and whose progress you can see, e.g. full export, assigning numbers retrospectively. Only one job runs at a time. Work for people is called a task.
+  Startseite anpassen:
+    begriff: Customise home page
+    beschreibung: Everyone puts together their own home page – which tiles it shows, in which order and size (small, medium, large). Any view can be added as a number or a list, and folders can be pinned. Applies only to yourself; "Back to default" restores the home page as shipped.
+  Kachel:
+    begriff: Tile
+    beschreibung: A field on the home page (and the workbench overview) with a number or a short list and one click behind it, e.g. "To do" or a view.
+  Anheften:
+    begriff: Pin
+    beschreibung: Put a folder on your own home page as a tile ("Pin to home page" in the "Folder ▾" menu). The tile shows the folder and the folders linked to it – only as long as you may read it. Views are pinned in the tree on the left.
   Windows Hello:
     begriff: Windows Hello
     beschreibung: The Windows sign-in with face, fingerprint or PIN. In the browser it serves as a passkey for Ablago.

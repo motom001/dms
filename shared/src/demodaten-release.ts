@@ -16,7 +16,7 @@ export const DEMODATEN_START = 'lena';
 /** Herkunft und Lizenz an einer Stelle (#1918). */
 export const DEMODATEN_REPO = 'https://github.com/motom001/dms-grundlagen';
 
-export type DemodatenArt = 'persona' | 'lebenslauf';
+type DemodatenArt = 'persona' | 'lebenslauf';
 
 /** Ein Eintrag aus demodaten.json (Format 1). */
 export interface DemodatenEintrag {
@@ -51,7 +51,7 @@ export interface DemodatenVerzeichnis {
 }
 
 /** Was schon geladen ist: je Eintrag Tag, Zahl der Mappen und der Post. */
-export interface DemodatenGeladen {
+interface DemodatenGeladen {
   id: string;
   titel: string;
   tag: string;

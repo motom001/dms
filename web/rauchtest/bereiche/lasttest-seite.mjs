@@ -272,7 +272,7 @@ rauchtest('Lasttest-Seite fertig: Knopf zum Formular kopiert nur den Block (#145
     s.waitForEvent('popup'),
     ergebnis.getByRole('link', { name: 'Formular „Messergebnis Lasttest“' }).click(),
   ]);
-  assert.match(fenster.url(), /^https:\/\/github\.com\/motom001\/dms\/issues\/new\?template=messergebnis-lasttest\.yml/);
+  assert.match(fenster.url(), /^https:\/\/github\.com\/motom001\/dms\/discussions\/new\?category=messergebnisse-load-test-results/);
   await fenster.close();
   await ergebnis.getByRole('status').getByText('Block kopiert – im Formular einfügen', { exact: true }).waitFor();
   assert.equal(await s.locator('.lasttest-behelf').count(), 0, 'Ausweichfeld wieder weg');

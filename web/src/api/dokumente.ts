@@ -10,6 +10,7 @@ import type { Auftrag } from '../../../shared/src/auftrag';
 import type { LoeschAnlass } from '../../../shared/src/loeschprotokoll';
 import type { WortSeite } from '../../../shared/src/archivfassung';
 import type { MailAnsicht } from '../../../shared/src/mailansicht';
+import type { ERechnungStand } from '../../../shared/src/erechnung-pruefung';
 import { anfrage, sendeDatei, speichereDatei } from './anfrage';
 import { anlassQuery } from './mappen';
 
@@ -80,6 +81,8 @@ export const seitenbildUrl = (d: { id: string; sha256: string }, nr: number) =>
   `/api/dokumente/${d.id}/seiten/${nr}/bild?v=${d.sha256.slice(0, 12)}`;
 /** Umgewandelte Fassung eines Dokuments (#577): PDF, PNG oder JPEG aus einem Paket. */
 export const fassungUrl = (id: string) => `/api/dokumente/${id}/fassung`;
+/** Lesbare Ansicht einer E-Rechnung über den Zusatzdienst (#2140): HTML in der Sandbox, in der Sprache der Person. */
+export const erechnungAnsichtUrl = (id: string) => `/api/dokumente/${id}/erechnung/ansicht`;
 /** Archivfassung (PDF/A) eines Dokuments (#631) – zur aktuellen Datei; 404 ohne. */
 export const archivfassungUrl = (id: string, herunterladen = false) =>
   `/api/dokumente/${id}/archivfassung${herunterladen ? '?herunterladen=1' : ''}`;
@@ -120,6 +123,8 @@ export const dokumenteApi = {
   volltext: (id: string) => anfrage<{ id: string; name: string; text: string | null }>('GET', `/api/dokumente/${id}/volltext`),
   /** Lese-Ansicht einer E-Mail unter „Original“ (#1322). */
   mail: (id: string) => anfrage<MailAnsicht>('GET', `/api/dokumente/${id}/mail`),
+  /** E-Rechnung über den Zusatzdienst (#2140): Prüfergebnis; ohne Dienst nur `dienst: false`. */
+  erechnung: (id: string) => anfrage<ERechnungStand>('GET', `/api/dokumente/${id}/erechnung`),
   texterkennungErneut: (id: string) => anfrage<Dokument>('POST', `/api/dokumente/${id}/texterkennung`),
   /** Post (#192): anlegen (Dokumente danach mit ladeHoch) und einer Mappe zuordnen. */
   postAnlegen: (e: { betreff?: string; an?: string | null }) => anfrage<Mappe>('POST', '/api/post', e),
@@ -220,6 +225,8 @@ export const dokumenteApi = {
   setzeArchivnummer: (id: string, archivnummer: string) => anfrage<Dokument>('PUT', `/api/dokumente/${id}/archivnummer`, { archivnummer }),
   /** Umbenennen (#1594): die Endung bleibt; der Server merkt sich den ursprünglichen Namen. */
   umbenennen: (id: string, name: string) => anfrage<Dokument>('PUT', `/api/dokumente/${id}/name`, { name }),
+  /** Namensregel (#1595): Name aus der Regel des Registers. */
+  nachRegel: (id: string) => anfrage<Dokument>('PUT', `/api/dokumente/${id}/name`, { nachRegel: true }),
   /** Hinweis „Post teilen?“ wegklicken (#579). */
   // Anlagen (#998): lesen, „Als Anlage an … hängen“, umsortieren, umbenennen, „Zum eigenen Dokument machen“.
   anlagen: (id: string) => anfrage<AnlagenStand>('GET', `/api/dokumente/${id}/anlagen`),

@@ -1,0 +1,40 @@
+# Zusatzdienst „E-Rechnung“ neben Ablago (#2140) – Beispiel aus https://github.com/motom001/dms (deploy/beispiele/e-rechnung)
+# Anleitung: https://help.ablago.app/admin/aktuell/e-rechnung/
+#
+# Prüft E-Rechnungen (XRechnung, ZUGFeRD/Factur-X) mit den amtlichen Werkzeugen der KoSIT und zeigt sie lesbar an.
+# Das Image baut sich beim ersten Start auf deinem Gerät (Dockerfile in diesem Ordner): Es lädt die Werkzeuge einmal
+# aus dem Internet (rund 40 MB) und braucht danach kein Internet mehr.
+#
+#   docker compose up -d --build
+#
+# Danach Ablago ins Netz dms-erechnung hängen (dms-anbinden.yml) und in Ablago unter Werkbank → E-Rechnung die
+# Adresse http://e-rechnung:8080 eintragen.
+
+services:
+  e-rechnung:
+    image: dms-beispiel/e-rechnung:2026-12
+    pull_policy: build
+    build: .
+    restart: unless-stopped
+    # Regeln für Container der Ablago-Familie: kein root (das Image läuft als „nobody“), keine Rechte, nur lesen.
+    user: "65534:65534"
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m
+    # Java mit den Prüfregeln braucht rund 300–500 MB; die Grenze hält es berechenbar.
+    mem_limit: 1g
+    memswap_limit: 1g
+    # Wenn beide rechnen, bekommt Ablago den Vorrang (Standard ist 1024).
+    cpu_shares: 512
+    networks:
+      - dms-erechnung
+    # Absichtlich kein „ports:“ – der Dienst hat keine Anmeldung und ist nur für Ablago im Netz dms-erechnung da.
+
+networks:
+  # Gemeinsames Netz für Ablago und den Dienst. „internal“: kein Weg nach draußen – der Dienst ist offline.
+  dms-erechnung:
+    name: dms-erechnung
+    internal: true

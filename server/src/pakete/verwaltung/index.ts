@@ -4,14 +4,18 @@
  * eine eigene Tür neben `pakete/index.ts`, das der Dienst selbst einbindet (sonst liefe ein Kreis über `dienst.ts`).
  */
 export { ARCHIV_MAX, liesZip } from './zip-lesen';
-export { beispielDateiart, beispielName } from './beispiele';
+export { beispielDateiart, beispielName, beispielWerte, istBeispielVerweis } from './beispiele';
 export { berechnetAenderung, beschriftungenNeu, formatNeu } from './update-neu';
 export { holeDaten } from './abruf';
 export { KLEIN_MAX, liesSammelVerzeichnis, SAMMEL_MAX, type Sammeldatei } from './sammeldatei';
 export { liesPaket } from './lesen';
 export { neueKennung, type Manifest, type PaketAutomatisierung } from './format';
 export { Paketverwaltung } from './paketverwaltung';
-export { type Handelnder, type PaketLaeufer, type SprachpaketHaken } from './optionen';
+// Einstellungen je Benutzer (#2163) – der Test prüft sie von außen.
+export { PaketBenutzer, type BenutzerImPaket } from './benutzer-einstellungen';
+export { BenutzerAbgleich } from './benutzer-abgleich';
+export { ABGLEICH, AUFRAEUMEN, abgleichPaket, festeId } from './je-benutzer-auftraege';
+export { type AufrufBenutzer, type Handelnder, type PaketLaeufer, type SprachpaketHaken } from './optionen';
 export { type InstallierenEingabe, type UmbauEingabe } from './plan';
 // Zeitpunkte in Meldungen der Paketverwaltung (#1451: in der Zone der Region; der Test prüft das von außen).
 export { fremderSichtName, zeitText } from './hilfen';

@@ -1,0 +1,44 @@
+# Kategorie „Q&A“: Fragen zur Nutzung und Einrichtung. Fehler gehören weiter in ein Issue mit der Vorlage „Fehler“.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Stell deine Frage – andere Nutzer und das Projekt antworten hier. Die beste Antwort lässt sich als Lösung markieren. Ist etwas kaputt, öffne bitte ein Issue mit der Vorlage „Fehler“.
+
+        > **Dieser Beitrag ist öffentlich sichtbar.** Keine persönlichen Daten, keine Zugangsdaten, keine Bildschirmfotos mit echten Unterlagen.
+
+        ---
+
+        **English:** Ask your question – other users and the project answer here; the best answer can be marked as the solution. If something is broken, please open an issue with the template "Fehler / Bug". German or English are both fine. **This post is publicly visible.**
+  - type: textarea
+    id: frage
+    attributes:
+      label: Deine Frage · Your question
+    validations:
+      required: true
+  - type: textarea
+    id: versucht
+    attributes:
+      label: Was hast du schon versucht? · What have you tried already?
+    validations:
+      required: false
+  - type: input
+    id: version
+    attributes:
+      label: Ablago-Version · Ablago version
+      description: Steht unter „Über Ablago“, z. B. „0.354.0“. · Shown under "About Ablago", e.g. "0.354.0".
+    validations:
+      required: false
+  - type: dropdown
+    id: installiert
+    attributes:
+      label: Wie hast du Ablago installiert? · How did you install Ablago?
+      options:
+        - Docker / Docker Compose
+        - NAS-App-Store (Unraid, TrueNAS, ZimaOS, Umbrel)
+        - Proxmox / VM
+        - Linux-Paket (.deb / apt) · Linux package
+        - Windows-Programm · Windows program
+        - Etwas anderes · Something else
+    validations:
+      required: false

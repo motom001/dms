@@ -391,7 +391,7 @@ export class AufgabenDienst {
     let n = 0;
     for (const a of await this.repo.offeneAufgaben({ mappeIds: [mappeId] })) {
       if (!a.anlass || !passt(a.anlass, a)) continue;
-      await this.repo.erledigeAufgabe(a.id, null);
+      await this.kern.erledigeAufgabe(a.id, null);
       await this.notiere(mappeId, null, 'aufgabe', {
         text: t('meldungen.dienst.erledigt-3', { grund, text: historienAufgabentext(a) }),
         aufgabe: a.id,

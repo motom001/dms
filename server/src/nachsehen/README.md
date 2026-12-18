@@ -29,3 +29,6 @@ Rückgängig über den normalen Änderungsweg. Schicht 3 der Zielaufteilung – 
   seitenweise, höchstens `NACHSEHEN_SEITEN` Seiten (#1784). Aufgabe und Eintrag finden sich direkt über `aufgabe`.
 - Endgültig gelöscht (Ereignis `mappe.endgueltig_geloescht`, Abnehmer `nachsehen`): Einträge mit dieser Mappe oder
   Post gehen mit, denn sie enthalten übernommene Werte (#1784). Im Papierkorb bleiben sie für das Wiederherstellen.
+- Verwaist (#1854): Nachts (Stunde 3, Ortszeit, `start/hintergrund.ts`) entfernt `raeumeVerwaisteAuf` Einträge, deren
+  Mappe oder Post es weder in der Ablage noch im Papierkorb gibt – gelöscht vor #1784 oder ein aufgegebenes
+  Löschereignis. Ob es sie gibt, sagt der Anschluss (`vorhanden`); Einträge zu Dingen im Papierkorb bleiben.

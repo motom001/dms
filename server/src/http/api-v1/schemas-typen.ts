@@ -7,7 +7,7 @@ import { ERKENNUNGSARTEN } from '../../../../shared/src/erkennung';
 import { ERKENNUNGSWOERTER_MAX, ERKENNUNGSWORT_MAX, ERKENNUNGSWORT_MIN } from '../../grundlagen/grenzen';
 import { FELDFORMATE } from '../../../../shared/src/feldformate';
 import { VORLAGE_MAX } from '../../../../shared/src/zusammengesetzt';
-import { DATUM_GENAUIGKEITEN } from '../../../../shared/src/monatsdatum';
+import { DATUM_GENAUIGKEITEN, MONATSTAGE } from '../../../../shared/src/monatsdatum';
 import { ANZEIGE_BEDINGUNGEN_MAX } from '../../../../shared/src/anzeige';
 import { MERKMALE } from '../../../../shared/src/merkmale';
 import { AUSDATUM_FELDER_MAX } from '../../../../shared/src/ausdatum';
@@ -67,7 +67,13 @@ export const SCHEMAS_TYPEN: Record<string, Schema> = {
         type: 'string',
         enum: [...DATUM_GENAUIGKEITEN],
         description:
-          'Nur bei typ=datum (#1722, ab 0.336.0): monat – nur Monat und Jahr („nächste HU 04/2028“). Der Wert ist immer der Monatsletzte (JJJJ-MM-TT, z. B. 2028-04-30); beim Schreiben gilt auch JJJJ-MM oder ein Tag des Monats, gespeichert wird der Monatsletzte. Fehlt = tag (wie bisher).',
+          'Nur bei typ=datum (#1722, ab 0.336.0): monat – nur Monat und Jahr („nächste HU 04/2028“); jahr (#1715, ab 0.355.0) – nur das Jahr („geeicht bis 2031“). Der Wert ist immer ein Datum (JJJJ-MM-TT) – der Monats- bzw. Jahresletzte (2028-04-30, 2031-12-31), mit monatstag erster der Erste; beim Schreiben gilt auch JJJJ-MM, JJJJ (bei jahr) oder ein Tag darin. Fehlt = tag (wie bisher).',
+      },
+      monatstag: {
+        type: 'string',
+        enum: [...MONATSTAGE],
+        description:
+          'Nur bei typ=datum mit genauigkeit monat oder jahr (#1715, ab 0.355.0): welcher Tag gespeichert wird – letzter (Fälligkeit, „HU fällig“) oder erster (Abrechnungsmonat). Fehlt = letzter.',
       },
       standard: {
         oneOf: [{ type: 'string' }, { type: 'boolean' }],
@@ -150,6 +156,27 @@ export const SCHEMAS_TYPEN: Record<string, Schema> = {
           'Bei typ=referenz (#1037): „beim Auswählen übernehmen“ – Paare von (Feld der Mappe, auf die verwiesen wird) → nach (Feld dieser Mappe), z. B. kuendigungsfrist → kuendigungsfrist. Wählt man eine Mappe, schlägt die Oberfläche deren Werte in leeren Feldern vor (sichtbar, änderbar, nie überschrieben); „Aus Dokument ausfüllen“ liefert sie als Vorschläge mit aus. Gleiche Feldart nötig (Text auch in Langtext, Mehrfachwerte nur in Mehrfachfelder, Auswahlwerte und Verweisziele enthalten); nie aus oder in Passwortfelder, nie in berechnete Felder; nur Werte, die der Schlüssel lesen darf. Mehrere Zieltypen: gilt für jeden, der das Feld von hat. Speichern füllt nichts von selbst.',
         items: { type: 'object', required: ['von', 'nach'], properties: { von: { type: 'string' }, nach: { type: 'string' } } },
       },
+      uebernehmen: {
+        type: 'object',
+        description:
+          'Bei typ=referenz mit genau einem Zieltyp (#1717): Vorschläge in die verknüpfte Mappe. felder: Feld dieser Mappe → Feld des Ziels (gleiche Feldart wie bei vorbelegen); pruefen: Feld dieser Mappe → Feld des Ziels, nur zum Warnen (z. B. FIN); datum: Datumsfeld dieser Mappe – gibt es eine andere Mappe dieses Typs mit neuerem Datum, die auf dasselbe Ziel zeigt, schlägt Ablago nichts vor. Kurzform: nur die Paare der Felder. Die Oberfläche zeigt die Änderungen am Ziel beim Speichern zum Anhaken (leere Zielfelder angehakt, andere nicht); nie still überschrieben. Vorschau: POST /api/mappen/uebernahme.',
+        properties: {
+          felder: { type: 'object', additionalProperties: { type: 'string' } },
+          pruefen: { type: 'object', additionalProperties: { type: 'string' } },
+          datum: { type: 'string' },
+        },
+      },
+      abgleich: {
+        type: 'object',
+        required: ['verweis', 'felder'],
+        description:
+          'Bei typ=auswahl (#1717): Abgleich „steht im Dokument“. Beim Ausfüllen aus dem Dokument sucht Ablago die Werte der Felder felder der Mappe, auf die das Verweisfeld verweis (ein Zieltyp) zeigt, im Text – ohne Leerzeichen, *, Punkte, / und Bindestriche, Groß- und Kleinschreibung egal, Werte ab 4 Zeichen. Vorschlag: werte[0] (gefunden, sicher), werte[1] (nicht gefunden – selbst prüfen) oder werte[2] (nicht geprüft: keine Mappe, keine Werte). werte fehlt = die ersten drei Optionen. Nur Werte, die die Person lesen darf.',
+        properties: {
+          verweis: { type: 'string' },
+          felder: { type: 'array', minItems: 1, maxItems: 5, items: { type: 'string' } },
+          werte: { type: 'array', minItems: 3, maxItems: 3, items: { type: 'string' } },
+        },
+      },
       erkennung: {
         type: 'object',
         nullable: true,
@@ -175,6 +202,12 @@ export const SCHEMAS_TYPEN: Record<string, Schema> = {
             description:
               'Nur mit art=code (#1723): Art des Codes als kurzer Bezeichner, z. B. qr, ean13, itf, aztec – so, wie das Paket, das Codes liest, sie nennt. Fehlt = jede.',
           },
+          fundort: {
+            type: 'string',
+            enum: ['kopf', 'ende', 'erste', 'ueberall'],
+            description:
+              'Wo die Angabe auf dem Papier steht (#1716): kopf = Seite 1 oben, ende = letzte Seite unten, erste = Seite 1, ueberall = ohne Vorzug. Eine Rangfolge, kein Filter: entscheidet zwischen sonst gleich guten Treffern; Treffer in der Fußzeile oder unter „Erläuterungen“ zählen weniger (außer bei ueberall). Fehlt = je Art: Datum und Nummer kopf, Betrag ende, Auswahl erste.',
+          },
           ueberschrift: {
             type: 'boolean',
             description:
@@ -183,11 +216,26 @@ export const SCHEMAS_TYPEN: Record<string, Schema> = {
           standard: {
             type: 'object',
             description:
-              'Nur bei Verweisen (#1903): Bleibt das Feld sonst leer, schlägt Ablago die Mappe des Zieltyps vor, an der das Ja/Nein-Feld feld gesetzt ist (z. B. „Standard für Überweisungen“ am Konto) – unsicher. Steht der Empfänger (Person des Haushalts im Anschriftfeld) an einer solchen Mappe, deren. wenn: nur, wenn das Feld wenn.feld dieses Typs den Wert wenn.wert hat oder bekommt.',
+              'Nur bei Verweisen (#1903): Bleibt das Feld sonst leer, schlägt Ablago die Mappe des Zieltyps vor, an der das Ja/Nein-Feld feld gesetzt ist (z. B. „Standard für Überweisungen“ am Konto) – unsicher. Gilt eine solche Mappe für den Empfänger (Person des Haushalts im Anschriftfeld; über ihre Verweise auf Personen), deren – bei mehreren die mit den wenigsten Personen –, sonst die des Haushalts. Je Personenkreis ein Standard: Setzen an einer Mappe nimmt es den anderen mit denselben Personen. wenn: nur, wenn das Feld wenn.feld dieses Typs den Wert wenn.wert hat oder bekommt.',
             properties: {
               feld: { type: 'string' },
               wenn: { type: 'object', properties: { feld: { type: 'string' }, wert: { type: 'string' } } },
             },
+          },
+          kennung: {
+            oneOf: [
+              { type: 'string', maxLength: 12 },
+              { type: 'array', maxItems: 5, items: { type: 'string', maxLength: 12 } },
+            ],
+            description:
+              'Amtliche Feldkennung (#1717), z. B. „B“, „2.1“, „P.2/P.4“ auf der Zulassungsbescheinigung oder „0.2“ beim CoC: Der Wert steht rechts neben oder unter ihr (Text in Zeilen mit Spalten, wie die Textebene ihn liefert). Mehrere = Alternativen (ältere und neuere Nummerierung). Steht die Kennung im Text, gilt ihr Kästchen – auch leer; sonst die übliche Erkennung. Nur, wenn der Mappentyp feststeht. Nicht an Verweisfeldern. Gelesen wird zurück als Liste.',
+          },
+          teil: {
+            type: 'integer',
+            minimum: 1,
+            maximum: 9,
+            description:
+              'Nur mit kennung (#1717): Teil eines zusammengesetzten Werts, ab 1 – getrennt an „/“, sonst an Leerzeichen. „85/6000“ bei P.2/P.4: 1 = kW, 2 = Drehzahl; „KCA00012 4“ bei 2.2: 1 ohne Prüfziffer.',
           },
           woerter: {
             type: 'object',

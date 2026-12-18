@@ -400,7 +400,7 @@ function faelle(pg: boolean) {
           (e: Fachfehler) =>
             e.status === 409 && (e.details as { vorgaben: Array<{ titel: string }> }).vorgaben[0].titel === 'Pkw-Kaufvertrag',
         );
-        const erg = await p.entferne('fahrzeuge', ICH, false, false, 'entfernen');
+        const erg = await p.entferne('fahrzeuge', ICH, false, false, { vorgaben: 'entfernen' });
         assert.deepEqual(erg.vorgabenBehalten, []);
         assert.equal(await vorgabe(r, 'fahrzeuge', 'pkw'), undefined);
         assert.deepEqual(
@@ -429,7 +429,7 @@ function faelle(pg: boolean) {
         assert.equal(paket.vorgaben!.pkw.mappe, pkw.id);
         assert.equal((await r.mappenMitVorgabe('paket:fahrzeuge:')).length, 1, 'keine Doppel-Anlage');
         // Eine benutzte Vorgabe im eigenen Typ verhindert das Entfernen von Verträge (nach Fahrzeuge).
-        await p.entferne('fahrzeuge', ICH, false, false, 'behalten');
+        await p.entferne('fahrzeuge', ICH, false, false, { vorgaben: 'behalten' });
         const miete = (await vorgabe(r, 'vertraege', 'miete'))!;
         await d.mappen.aendereMappe(golf.id, { werte: { art: miete.id } }, ICH.id);
         await assert.rejects(p.entferne('vertraege', ICH), gruende(/„Miete“ wird noch verwendet/));

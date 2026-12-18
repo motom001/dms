@@ -5,7 +5,15 @@ import { Fachfehler } from '../grundlagen/fehler';
 import { bekannteAnmeldungen, type Konten } from '../konten';
 import type { SitzungIntern } from '../konten/konto-repo';
 import { API_VERSION_OHNE_ANMELDUNG, openapi, v1Routen } from './api-v1';
-import { BETRIEB, BETRIEB_PFAD, NUR_ZAEHLER, ZAEHLER_PFAD, type ApiSchluesselDienst } from '../anmeldung/apischluessel';
+import {
+  BETRIEB,
+  BETRIEB_PFAD,
+  EINLIEFERN,
+  EINLIEFERN_ROUTEN,
+  NUR_ZAEHLER,
+  ZAEHLER_PFAD,
+  type ApiSchluesselDienst,
+} from '../anmeldung/apischluessel';
 import { t } from '../sprache/sprache';
 import { ALS_KOPF, KONSOLE_KOPF, istLoopback, konsolenBenutzer, type Konsolenzugang } from '../system/konsole';
 import { bereicheDerRoute, heikleHandlung, JEDER, NUR_GESAMT } from '../werkbank/verwaltungsbereiche';
@@ -27,6 +35,7 @@ import { nachsehenRouten } from '../nachsehen/nachsehen.routen';
 import { exportRouten } from '../ausgang/ausgang.routen';
 import { datenschutzRouten, abrufRouten } from '../datenschutz/datenschutz.routen';
 import { notfallkontakteRouten } from '../notfallkontakte/notfallkontakte.routen';
+import { erechnungRouten } from '../erechnung/erechnung.routen';
 import { organisationRouten } from '../organisation/organisation.routen';
 import { textsatzRouten } from '../textsatz/textsatz.routen';
 import { leistungenRouten } from '../leistungen/leistungen.routen';
@@ -38,6 +47,9 @@ import { wartungRouten } from '../wartung/wartung.routen';
 import { sicherungRouten } from '../sicherung/sicherung.routen';
 import { betriebRouten, systemRouten, systemzustandRouten } from '../system/system.routen';
 import { maildateiRouten, postfaecherRouten } from '../post/post.routen';
+import { hochladeLinksRouten } from '../post/hochladelinks.routen';
+import { geraeteRouten } from '../anmeldung/geraete.routen';
+import { herkunftVon } from '../anmeldung';
 import { automatisierungRouten } from '../automatisierung/automatisierung.routen';
 import { fassungenRouten } from '../fassungen/fassungen.routen';
 import { ablageRouten } from '../sichten/sichten.routen';
@@ -80,6 +92,7 @@ const BEREICHE: Array<(k: RoutenKontext) => Route[]> = [
   datenschutzRouten,
   notfallRouten,
   notfallkontakteRouten,
+  erechnungRouten,
   abrufRouten,
   organisationRouten,
   textsatzRouten,
@@ -99,6 +112,7 @@ const BEREICHE: Array<(k: RoutenKontext) => Route[]> = [
   systemRouten,
   postfaecherRouten,
   maildateiRouten,
+  hochladeLinksRouten,
   automatisierungRouten,
   fassungenRouten,
   systemzustandRouten,
@@ -109,6 +123,7 @@ const BEREICHE: Array<(k: RoutenKontext) => Route[]> = [
   mappenRouten,
   dokumenteRouten,
   apiSchluesselRouten,
+  geraeteRouten,
   pcRouten,
 ];
 
@@ -260,7 +275,7 @@ export async function pruefeZugang(
   // Öffentliche API: Anmeldung per API-Schlüssel statt Sitzung; kein X-DMS nötig (kein Cookie im Spiel).
   const auth = kopf('authorization');
   if (r.api && auth && schluessel) {
-    const s = await schluessel.pruefe(auth);
+    const s = await schluessel.pruefe(auth, herkunftVon(a.ip));
     const b = s ? await konten.benutzerMitId(s.benutzerId) : undefined;
     if (!s || !b) throw new Fachfehler(401, t('meldungen.routen.der-benutzer-dieses-schluessels'));
     a.benutzer = b;
@@ -272,6 +287,9 @@ export async function pruefeZugang(
     // „Betriebszustand“ (#1822): ebenso genau eine Adresse.
     if (s.recht === BETRIEB && !(r.methode === 'GET' && r.pfad === BETRIEB_PFAD))
       throw new Fachfehler(403, t('api.schluessel.nur-betrieb'));
+    // „Post einliefern“ (#1921): nur Mail-Dateien einliefern und ihren Stand lesen.
+    if (s.recht === EINLIEFERN && !EINLIEFERN_ROUTEN.some(([m, p]) => m === r.methode && p === r.pfad))
+      throw new Fachfehler(403, t('api.schluessel.nur-einliefern'));
     // Übergang (#636): Pakete für die Kopie außer Haus haben seit 0.158.1 nur noch einen Leseschlüssel und melden ihren
     // Stand in der Antwort auf das Ereignis. Ältere Fassungen dürfen noch per PUT melden (die Route prüft, ob ein Paket
     // mit dms:sicherung-lesen fragt). Entfällt mit 1.0.0 (uebergaenge.ts, #902).
@@ -290,6 +308,7 @@ export async function pruefeZugang(
     const s = await schluessel.pruefe(auth).catch(() => undefined);
     if (s?.recht === NUR_ZAEHLER) throw new Fachfehler(403, t('api.schluessel.nur-zaehler'));
     if (s?.recht === BETRIEB) throw new Fachfehler(403, t('api.schluessel.nur-betrieb'));
+    if (s?.recht === EINLIEFERN) throw new Fachfehler(403, t('api.schluessel.nur-einliefern'));
   }
   if (r.methode !== 'GET' && kopf('x-dms') !== '1') throw new Fachfehler(403, t('meldungen.routen.anfrage-ohne-kennung-der'));
   type Sitzung = { benutzer?: Benutzer; sitzungsDaten?: SitzungIntern; verwaltungsmodus?: boolean };

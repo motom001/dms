@@ -1,7 +1,8 @@
-import { useRef, useSyncExternalStore } from 'react';
+import { useRef, useState, useSyncExternalStore } from 'react';
 import type { FrageAusschnitt, FrageGekuerzt, VerlaufEintrag } from '../../../shared/src/fragen';
 import { frageStellen } from '../api/suche';
-import { Feld, Knopf } from '../bausteine';
+import { Feld, Knopf, Umschalter } from '../bausteine';
+import { useFragbereich, type Fragbereich } from './fragbereich';
 import { Link } from '../ort';
 import { titelOder } from '../seiten';
 import { t } from '../sprache';
@@ -15,10 +16,16 @@ import { t } from '../sprache';
  * Seit #1219 der Reiter „Fragen“ im Assistenten unten rechts (web/src/begleiter): oben das Gespräch mit Quellen unter
  * jeder Antwort, darunter das Feld und eine kleine Zeile mit dem KI-Hinweis. Die Eingabe gehört dem Assistenten, damit
  * sie beim Wechsel der Reiter stehen bleibt; das Gespräch bleibt beim Seitenwechsel erhalten (bis zum Neuladen).
+ *
+ * Im Zusammenhang (#1553): Ist eine Ansicht, eine Mappe oder ein Dokument offen, fragt der Assistent standardmäßig nur
+ * dort – wie die Suche oben in einer Ansicht. Der Schalter über dem Feld wechselt zu „Ganze Ablage“; wechselt das
+ * Offene, gilt wieder „nur hier“.
  */
 
 interface Runde {
   frage: string;
+  /** Gefragt nur in diesem Bereich (#1553); fehlt er, in der ganzen Ablage. */
+  bereich?: Fragbereich;
   ausschnitte?: FrageAusschnitt[];
   mappen?: number;
   teil: string;
@@ -60,13 +67,18 @@ export function FragAblage({ eingabe, setEingabe, paket }: { eingabe: string; se
   );
   const abbruch = useRef<AbortController | null>(null);
   const laeuft = runden.some((r) => r.laeuft);
+  const offen = useFragbereich();
+  // „Ganze Ablage“ gilt nur für das, was gerade offen ist; wechselt es, fragt der Assistent wieder nur dort.
+  const [ganzFuer, setGanzFuer] = useState<string | null>(null);
+  const schluessel = offen ? `${offen.art}:${offen.id}` : null;
+  const bereich = offen && ganzFuer !== schluessel ? offen : null;
 
   async function fragen() {
     const frage = eingabe.trim();
     if (!frage || laeuft) return;
     const vorher = verlauf();
     setEingabe('');
-    setzeChat([...chat, { frage, teil: '', laeuft: true }]);
+    setzeChat([...chat, { frage, teil: '', laeuft: true, ...(bereich ? { bereich } : {}) }]);
     const ab = new AbortController();
     abbruch.current = ab;
     try {
@@ -87,6 +99,7 @@ export function FragAblage({ eingabe, setEingabe, paket }: { eingabe: string; se
           else aendereLetzte((r) => ({ ...r, fehler: z.text, laeuft: false }));
         },
         ab.signal,
+        bereich ? { art: bereich.art, id: bereich.id } : null,
       );
       aendereLetzte((r) => (r.laeuft ? { ...r, laeuft: false, fehler: r.antwort ? undefined : t('fragen.abgebrochen') } : r));
     } catch (e) {
@@ -119,6 +132,18 @@ export function FragAblage({ eingabe, setEingabe, paket }: { eingabe: string; se
           e.preventDefault();
           void fragen();
         }}>
+        {offen && (
+          <Umschalter
+            className="frag-bereich"
+            beschriftung={t('fragen.bereich.wo')}
+            wert={bereich ? 'hier' : 'ganz'}
+            setze={(w) => setGanzFuer(w === 'ganz' ? schluessel : null)}
+            wahlen={[
+              { wert: 'hier', text: t(`fragen.bereich.nur.${offen.art}`, { name: offen.name }) },
+              { wert: 'ganz', text: t('fragen.bereich.ganz') },
+            ]}
+          />
+        )}
         <Feld beschriftung={t('fragen.titel')} beschriftungVerbergen id="frag-feld">
           <textarea
             className="frag-feld"
@@ -199,6 +224,7 @@ function RundeAnzeige({ r }: { r: Runde }) {
                 {r.gekuerzt
                   ? t('fragen.geschickt.gekuerzt', { geschickt: geschickt!.length, anzahl: r.ausschnitte.length })
                   : t('fragen.geschickt', { anzahl: r.ausschnitte.length, mappen: r.mappen ?? 0 })}
+                {r.bereich && ` · ${t(`fragen.bereich.nur.${r.bereich.art}`, { name: r.bereich.name })}`}
               </summary>
               <ol className="frag-ausschnitte">
                 {geschickt!.map((a) => (
@@ -216,7 +242,9 @@ function RundeAnzeige({ r }: { r: Runde }) {
               </ol>
             </details>
           ) : (
-            <p className="leise klein">{t('fragen.geschickt.keine')}</p>
+            <p className="leise klein">
+              {r.bereich ? t('fragen.geschickt.keine-hier', { name: r.bereich.name }) : t('fragen.geschickt.keine')}
+            </p>
           ))}
         {r.gekuerzt && r.gekuerzt.verlauf > 0 && (
           <p className="leise klein">{t('fragen.verlauf.gekuerzt', { anzahl: r.gekuerzt.verlauf })}</p>

@@ -61,7 +61,7 @@
   "anbindung.entferne-die-variable-aus": "{b} Remove the variable from the Compose file to avoid confusion.",
   "anbindung.die-datenbank-laeuft-in": "The database runs in this container (dms-komplett).",
   "anbindung.hier-ist-nichts-einzustellen": "{b} There is nothing to set here. To move to a database of your own: create a backup here and restore it there – see “Growing and moving” in the administrator manual.",
-  "anbindung.ohne-volume.text": "{b} Add /data/postgres to the Compose file (or, in your NAS interface, a folder for /data/postgres). Rescue the data first, otherwise Ablago starts with an empty database: {link}",
+  "anbindung.ohne-volume.text": "{b} Add /data/postgres to the Compose file (or, in the interface of your NAS or provider, a folder or volume for /data/postgres). Rescue the data first, otherwise Ablago starts with an empty database: {link}",
   "anbindung.ohne-volume.link": "Rescue the database from the container (docker compose stop, not down, then docker cp)",
   "anbindung.database-url-ist-nicht": "ABLAGO_DATABASE_URL is no longer needed.",
   "anbindung.die-anbindung-steht-in-2": "{b} The connection is in the file; you can remove the variable from the Compose file at the next update.",
@@ -229,7 +229,6 @@
   "datenbank.lang-ab": "Long from",
   "datenbank.tage-standard-30": "days, default 30",
   "datenbank.aufbewahren": "Keep",
-  "datenbank.einstellungen": "Settings",
   "datenbank.auslastung-des-servers": "Server load",
   "datenbank.noch-keine-messwerte": "No measurements yet.",
   "datenbank.der-server-war-zeitweise": "The server was busy at times: requests had to wait up to {zahl} before it could process them.",
@@ -410,5 +409,14 @@
   "betrieb.zugriff.stufe-3-text": "Phones and other computers on the home network can reach Ablago too, via the address of this PC. Sign-in with password.",
   "betrieb.zugriff.vorgabe": "(default)",
   "betrieb.zugriff.speichern": "Change access",
-  "betrieb.zugriff.neustart": "Ablago restarts with the new access – one moment …"
+  "betrieb.zugriff.neustart": "Ablago restarts with the new access – one moment …",
+  "grenzen.ueber": "Workbench · Settings",
+  "grenzen.einleitung": "Set here when Ablago warns or holds back. What is going on right now is shown under {link}.",
+  "grenzen.aendern": "Change under Limits and warnings",
+  "grenzen.schwellen.text": "Ablago measures every minute and before each upload how much space is free. Below the {b} there is a notice and a mail to everyone who manages system health. Below the {b2} uploading is blocked, and after 5 minutes maintenance mode begins.",
+  "grenzen.schwellen.stand": "Warning below {warnung} free, limit below {grenze} free.",
+  "grenzen.datenbank.stand": "Long from {ms} ms, kept for {tage} days.",
+  "grenzen.datenbank.liste": "The list of long accesses is shown under {link}.",
+  "grenzen.ki.text": "Ablago estimates what the AI costs from these prices. The costs per month are shown under {link}.",
+  "grenzen.ki.stand": "Prices and budget:"
 }

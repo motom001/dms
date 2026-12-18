@@ -162,3 +162,15 @@
   handbuch: benutzer/post/#neue-post-anlegen-von-uberall
   fuer: lesen
   ab_version: 0.350.0
+# Teilen → Ablago (#2002): am Android-Handy PDFs aus anderen Apps in „Neue Post“ teilen.
+- schluessel: teilen_an_ablago
+  bereich: post
+  handbuch: benutzer/post/#teilen
+  fuer: lesen
+  ab_version: 0.355.0
+# Meine Geräte (#1921, #1922): Mailprogramm verbinden, Mails mit einem Klick in „Neue Post“.
+- schluessel: meine_geraete
+  bereich: post
+  handbuch: benutzer/profil/#meine-geraete
+  fuer: lesen
+  ab_version: 0.355.0

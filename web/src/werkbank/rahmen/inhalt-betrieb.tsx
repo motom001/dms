@@ -1,7 +1,7 @@
 import { WoerterListe, WoerterRechts } from '../Woerter';
 import { AnmeldeschutzPanel } from '../Anmeldeschutz';
 import { RegionPanel } from '../Region';
-import { DatenEinstellungenPanel } from '../DatenEinstellungen';
+import { PapierkorbAufbewahrung } from '../DatenEinstellungen';
 import { OrganisationPanel } from '../Organisation';
 import { SprachenPanel } from '../Sprachen';
 import { VollexportPanel } from '../Vollexport';
@@ -10,6 +10,7 @@ import { EingangsordnerPanel } from '../Eingangsordner';
 import { WebdavPanel } from '../Webdav';
 import { t } from '../../sprache';
 import { BetriebPanel } from '../Betrieb';
+import { GrenzenPanel } from '../Grenzen';
 import { DatenbankAbschnitte, Md5Hinweis } from '../Datenbank';
 import { ExterneDiensteAbschnitt, KiKostenAbschnitt } from '../ExterneDienste';
 import { TechnikPanel } from '../Technik';
@@ -27,9 +28,22 @@ import { editorSchluessel, type Seiten } from './inhalt';
 
 /* Inhalte der Bereiche, zweiter Teil (#819, Tabelle seit #1281): Einstellungen, Post, Wartung, Sichern, Systemzustand. */
 
-/** E-Mail-Versand, Aufgaben, Anbindung, Region, Daten, Organisation, Sprachen, Anmeldeschutz, Vollexport. */
+/** E-Mail-Versand, Aufgaben, Anbindung, Region, Organisation, Sprachen, Anmeldeschutz, Vollexport. */
 export const einstellungenSeiten = {
   betrieb: ({ z }) => ({ rechts: <BetriebPanel b={z.betrieb} /> }),
+  // Grenzen und Warnungen (#1603): die Einstellungen, die vorher im Systemzustand standen.
+  grenzen: ({ z: { speicherplatz, datenbank, uebersicht, wartungsmodus } }) => ({
+    rechts: (
+      <GrenzenPanel
+        speicherplatz={speicherplatz}
+        datenbank={datenbank}
+        nachAenderung={() => {
+          void uebersicht.laden();
+          void wartungsmodus.laden();
+        }}
+      />
+    ),
+  }),
   aufgaben: ({ id, z: { aufgaben, aufgabenFilter } }) => ({
     liste: <AufgabenListe z={aufgaben} filter={aufgabenFilter} offen={id} />,
     rechts: <AufgabenPanel z={aufgaben} id={id} />,
@@ -38,7 +52,6 @@ export const einstellungenSeiten = {
     rechts: <AnbindungPanel z={anbindung} nachAenderung={() => void uebersicht.laden()} />,
   }),
   region: ({ z }) => ({ rechts: <RegionPanel z={z.region} /> }),
-  daten: ({ z }) => ({ rechts: <DatenEinstellungenPanel z={z.daten} /> }),
   // Nutzung und Eigene Organisation auf einer Seite (#1170).
   organisation: ({ z: { organisation, nutzung, datenschutzRecht, datenschutz, ansicht } }) => ({
     rechts: (
@@ -95,15 +108,10 @@ export const postUndWartungSeiten = {
   }),
   eingangsordner: ({ z }) => ({ rechts: <EingangsordnerPanel z={z.eingang} /> }),
   webdav: ({ z }) => ({ rechts: <WebdavPanel z={z.webdav} /> }),
-  papierkorb: ({ id, z: { papierkorb } }) => ({
+  // Ohne Auswahl steht rechts die Aufbewahrung (#1603: die Einstellung beim Papierkorb, vorher „Daten sichern → Einstellungen“).
+  papierkorb: ({ id, z: { papierkorb, daten } }) => ({
     liste: <PapierkorbListe z={papierkorb} werkbank offen={id} />,
-    rechts: id ? (
-      <PapierkorbDetail key={id} id={id} werkbank />
-    ) : (
-      <div className="platzhalter">
-        <p>{t('werkbank.werkbank.waehle-links-eine-geloeschte')}</p>
-      </div>
-    ),
+    rechts: id ? <PapierkorbDetail key={id} id={id} werkbank /> : <PapierkorbAufbewahrung z={daten} />,
   }),
 } satisfies Seiten;
 
@@ -131,17 +139,17 @@ export const systemSeiten = {
             <AuslastungAbschnitt z={systemlast} />
           </>
         }
-        unten={(melde) => (
+        unten={
           <>
             <div id="datenbank">
-              <DatenbankAbschnitte z={datenbank} melde={melde} offen={new URLSearchParams(location.search).get('offen') ?? undefined} />
+              <DatenbankAbschnitte z={datenbank} offen={new URLSearchParams(location.search).get('offen') ?? undefined} />
             </div>
-            {/* Externe Dienste und KI-Kosten (#565). */}
+            {/* Externe Dienste und KI-Kosten (#565); Preise und Budget stellt man unter Grenzen und Warnungen ein (#1603). */}
             <ExterneDiensteAbschnitt z={externeDienste} />
-            <KiKostenAbschnitt sichtbar melde={melde} nachAenderung={() => void externeDienste.laden()} />
+            <KiKostenAbschnitt sichtbar />
             <TechnikPanel t={technik} abschnitt />
           </>
-        )}
+        }
       />
     ),
   }),

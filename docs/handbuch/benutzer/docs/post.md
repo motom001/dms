@@ -49,6 +49,24 @@ Briefe fotografierst du am schnellsten mit **Post fotografieren** – als große
 
     **Zwei Posts zusammenlegen:** Ist die Rückseite als eigene Post gelandet, öffne die Post mit der Vorderseite und tippe **Mit anderer Post zusammenlegen …** (auch am Rechner). Wähle die andere Post – ihre Seiten (PDFs und Fotos) kommen ans Ende des PDFs, die andere Post kommt in den Papierkorb. Dateien, die weder PDF noch Foto sind, lassen sich so nicht anhängen; solche Post ordnest du stattdessen zu.
 
+### Aus einer anderen App teilen { #teilen }
+
+Kommt ein Brief als PDF in der App deiner Bank, Versicherung oder deines Stromanbieters, schickst du ihn am Handy ohne Umweg in *Neue Post*:
+
+1. Tippe in der App beim PDF auf **Teilen** und wähle **Ablago**.
+2. Ablago öffnet sich auf der Seite **Geteilt an Ablago** und zeigt, welche Dateien angekommen sind. Bist du nicht angemeldet, meldest du dich zuerst an; danach geht es hier weiter.
+3. Tippe **In Neue Post legen**. Daraus wird eine Post wie bei **+ Neu → Post**, und sie öffnet sich gleich.
+
+Teilen kannst du PDFs, Fotos und Mails (`.eml`, `.msg`). Ablago legt erst ab, wenn du **In Neue Post legen** tippst. So kann dir keine fremde Webseite etwas unterschieben. **Verwerfen** lässt alles weg.
+
+??? info "Ablago steht nicht in der Liste? Und am iPhone?"
+    **Android:** Ablago erscheint beim Teilen, wenn du es in Chrome oder Edge als App installiert hast (Menü **⋮ → App installieren** bzw. **Zum Startbildschirm hinzufügen**) und Ablago danach einmal geöffnet hast. Fehlt es trotzdem, öffne Ablago einmal über das Symbol auf dem Startbildschirm und teile noch einmal.
+
+    **iPhone und iPad:** Dort kann eine Web-App kein Ziel beim Teilen sein; Ablago steht deshalb nicht in der Liste. Du hast zwei Wege:
+
+    - Sichere das PDF mit **Teilen → In Dateien sichern** und lege es in Ablago mit **+ Neu → Post – Datei oder Foto wählen** ab.
+    - Ist es ein Brief auf Papier oder auf dem Bildschirm eines anderen Geräts, nimm **Post fotografieren** (siehe [Post erfassen am Handy](#post-erfassen-am-handy)).
+
 ### Per E-Mail in Ablago { #per-e-mail-ins-dms }
 
 Ist ein [Postfach](https://help.ablago.app/admin/aktuell/postfaecher/) eingerichtet (z. B. `dms@…`), **leitest du Mails einfach dorthin weiter** – oder lässt Rechnungen gleich dorthin schicken. Jede Mail wird **genau eine** neue Post mit Kanal *E-Mail*: Betreff, Absender (bei *Von*) und Datum aus der Mail, der Text der Mail an der Post – und **jeder Anhang ein eigenes Dokument**. Drei Anhänge ergeben also drei Dokumente, jedes mit seinem Dateinamen und **in der Reihenfolge, in der sie in der Mail stehen** (nicht nach Namen sortiert). Kleine eingebettete Bilder wie Logos in der Signatur werden kein Dokument.
@@ -66,6 +84,22 @@ Ist ein [Postfach](https://help.ablago.app/admin/aktuell/postfaecher/) eingerich
 ### Scannen in den Eingangsordner
 
 Ist ein [Eingangsordner](https://help.ablago.app/admin/aktuell/eingangsordner/) eingerichtet, scannst du einfach in diesen Ordner („Scan to Folder“ am Scanner). **Jede Datei wird eine eigene neue Post** mit Kanal *Ordner*; den Betreff nimmt Ablago aus dem Dateinamen. Scannst du in deinen eigenen Unterordner, z. B. `eingang/lena@example.org/`, steht die Post gleich **für dich** bei dir unter „Zu erledigen“. Die Datei verschwindet danach aus dem Ordner: Je nach Einstellung liegt sie in `erledigt/` oder ist gelöscht. Was Ablago nicht übernehmen kann (z. B. eine leere oder zu große Datei), landet in `fehler/`.
+
+### Dokumente anfordern { #dokumente-anfordern }
+
+Liegen Unterlagen bei anderen – beim Bruder, beim Pflegedienst, beim Steuerbüro oder bei Kundschaft –, müssen sie dafür kein Konto in deiner Ablage haben. Schick ihnen einen **Hochlade-Link**: Was sie darüber hochladen, kommt als neue Post zu dir.
+
+1. Öffne **Neue Post** und wähle oben **Dokumente anfordern**.
+2. Gib einen **Titel** ein (er steht über der Hochladeseite und wird zum Betreff der Post) und wahlweise einen **Text**, z. B. „Bitte die Bescheide der Pflegekasse von 2026“.
+3. Wähle, **wer die Post bekommt** – du selbst oder eine andere Person deiner Ablage. Bei ihr steht die Post unter „Zu erledigen“.
+4. Lege fest, **wie lange** der Link gilt (bis 90 Tage) und **wie viele Dateien** höchstens hochkommen dürfen (bis 50). Wahlweise ein **Passwort** (mindestens 8 Zeichen) – schick es getrennt vom Link, z. B. per SMS.
+5. **Link anlegen** und den Link kopieren. Er wird nur dieses eine Mal angezeigt; Ablago speichert ihn nicht im Klartext.
+
+Wer den Link öffnet, sieht nur den **Namen deiner Ablage**, deinen Titel und Text und ein Feld zum Hochladen – nichts aus der Ablage selbst, auch nicht, was andere schon hochgeladen haben. Wahlweise trägt die Person ihren Namen ein; er steht an der Post unter *Von*. Alle Dateien eines Besuchs kommen in **eine** Post, ihre Dokumente tragen die Herkunft *über einen Hochlade-Link*. Es gelten dieselben Grenzen wie beim normalen Hochladen (höchstens 100 MB je Datei). In der Historie der Post steht, über welchen Link sie kam.
+
+Unter **Dokumente anfordern → Meine Hochlade-Links** siehst du deine Links mit Empfänger, Zahl der Dateien und Ablauf. **Widerrufen** macht einen Link sofort ungültig. Ein Link gilt außerdem nicht mehr, wenn er abgelaufen oder voll ist oder dein Konto deaktiviert wird. Für alle, die ihn öffnen, sieht ein ungültiger Link gleich aus – egal warum.
+
+Dokumente anfordern kannst du für alle, für die du auch Post anlegen darfst. Nach mehreren falschen Passwörtern oder sehr vielen Dateien in kurzer Zeit bremst Ablago eine Weile, damit niemand den Link zum Raten oder zum Überlasten nutzt.
 
 ![+ Neu](bilder/neu-knopf.png)
 
@@ -132,15 +166,22 @@ Den Umschalter bedienst du auch mit der Tastatur: Tab springt auf die gewählte 
     - Ein **QR-Code oder Barcode** auf dem Dokument passt zu einem Feld des Mappentyps – etwa der Link zum Digitalen Untersuchungsbericht auf dem HU-Bericht: „Erkannt an QR-Code auf Seite 1“. Das geht, wenn ein Paket eingerichtet ist, das Codes liest (z. B. *Barcodes*), und zählt viel.
     - Viele Wörter aus **Woran man ihn erkennt** stehen im Dokument – oder das Dokument nennt sich in einer Überschrift selbst wie eine der Arten dort (etwa „Impfpass“ bei „Impfpass, Mutterpass oder Untersuchungsheft“). So schlägt Ablago einen Mappentyp auch vor, wenn es noch keine Mappe davon gibt – dann höchstens als *wahrscheinlich*.
 
-    Darunter klappst du **Wie sicher ist Ablago?** auf: Dort stehen die besten Mappentypen – und der, den du gewählt hast, falls er nicht dabei ist – mit *sicher*, *wahrscheinlich* oder *unsicher*; mit **Als Zahl zeigen** auch in Prozent, etwa „48 % – unter der Schwelle von 60 %“. Unter der Schwelle wählt Ablago keinen Typ vor. Je Typ steht, was dafür sprach und was fehlte, etwa „Kontoauszug steht nicht als Überschrift im Dokument“, „Kein bekanntes „Konto“ im Dokument gefunden (gesucht über IBAN)“ oder „Passt kaum zu „Woran man ihn erkennt““. Was dagegen spricht, **senkt die Sicherheit**: Fehlt die Überschrift, steht kein bekanntes Pflicht-Merkmal im Dokument (ein Kontoauszug ohne bekanntes Konto) oder passt *Woran man ihn erkennt* kaum, ist Ablago vorsichtiger – dann steht dort „Weil etwas dagegen spricht, ist Ablago hier vorsichtiger.“ Kommt mehreres zusammen, ist der Typ *unsicher*. Fehlt ein Pflicht-Merkmal oder gibt es noch keine Mappe dieses Typs, ist er nie *sicher*. Bei ähnlichen Dokumenten steht dabei, wie ähnlich sie sind („Sehr ähnlich zu 3 von 10 …“ oder „Nur entfernt ähnlich …“). So siehst du, warum ein Typ fehlt – und wer Ablago verwaltet, was am Mappentyp zu ergänzen ist. Diese Angaben stehen nur hier, nicht in einem Protokoll.
+    Darunter klappst du **Wie sicher ist Ablago?** auf: Dort stehen die besten Mappentypen – und der, den du gewählt hast, falls er nicht dabei ist – mit *sicher*, *wahrscheinlich* oder *unsicher*; mit **Als Zahl zeigen** auch in Prozent, etwa „48 % – unter der Schwelle von 60 %“. Unter der Schwelle wählt Ablago keinen Typ vor. Je Typ steht, was dafür sprach und was fehlte, etwa „Kontoauszug steht nicht als Überschrift im Dokument“, „Kein bekanntes „Konto“ im Dokument gefunden (gesucht über IBAN)“ oder „Passt kaum zu „Woran man ihn erkennt““. Was dagegen spricht, **senkt die Sicherheit**: Fehlt die Überschrift, steht kein bekanntes Pflicht-Merkmal im Dokument (ein Kontoauszug ohne bekanntes Konto) oder passt *Woran man ihn erkennt* kaum, ist Ablago vorsichtiger – dann steht dort „Weil etwas dagegen spricht, ist Ablago hier vorsichtiger.“ Kommt mehreres zusammen, ist der Typ *unsicher*. Fehlt ein Pflicht-Merkmal oder gibt es noch keine Mappe dieses Typs, ist er nie *sicher*. Mit dem Paket *Region Deutschland* erkennt Ablago auch **Werbung**: Stehen mehrere Hinweise wie „Newsletter abbestellen“ oder „Gutscheincode“ im Brief, spricht das gegen jeden Mappentyp, und keiner ist *sicher*. Bei ähnlichen Dokumenten steht dabei, wie ähnlich sie sind („Sehr ähnlich zu 3 von 10 …“ oder „Nur entfernt ähnlich …“). So siehst du, warum ein Typ fehlt – und wer Ablago verwaltet, was am Mappentyp zu ergänzen ist. Diese Angaben stehen nur hier, nicht in einem Protokoll.
+
+**Kein passender Mappentyp:** Liegt kein Typ über der Schwelle – bei Werbung, Newslettern oder Kundenzeitschriften –, wählt Ablago nichts vor und sagt, warum: „Kein Mappentyp passt sicher genug“ oder „Das sieht nach Werbung aus“. Die Post bleibt in *Neue Post*, bis du entscheidest; brauchst du sie nicht, nimm **Nur erledigen**. Solche Post legt Ablago auch bei *Alles erledigen, ich prüfe danach* nie von sich aus ab.
 
 Passt keiner der Vorschläge, suchst du den Mappentyp im Suchfeld. Zur Wahl stehen nur Mappentypen, die man aus Post anlegen kann und in denen du Mappen anlegen darfst – nie Benutzer, Rollen oder Post. Ein anderer Typ tauscht die Mappe darunter aus.
+
+**Fehlt ein Paket?** Sieht der Brief sicher nach einem Mappentyp aus, den es in deiner Ablago noch nicht gibt, aber in einem Paket aus dem Katalog – etwa ein HU-Bericht ohne das Paket *Fahrzeuge* –, steht oben unter *Wohin gehört das?*: „Das sieht aus wie „Hauptuntersuchung“ aus dem Paket „Fahrzeuge“.“ So weißt du, warum der Brief in *Neue Post* liegt. Wer die Pakete verwaltet, kann **Gleich installieren und verarbeiten** (danach erkennt Ablago den Brief neu) oder **Erst zeigen, was dahintersteckt**. Alle anderen tippen auf **Verwaltende darum bitten**; die Verwaltenden sehen die Bitte in der Werkbank auf der Übersicht.
 
 ![„Vorhandene Mappe“: der Stromvertrag als Vorschlag, darunter die Kurzansicht](bilder/post-vorhanden.png)
 
 **Vorhandene Mappe:** **Mappe suchen …** sucht in allen Mappentypen, in die Dokumente passen – du musst vorher keinen Typ wählen. Als **Vorschläge** stehen die Mappen da, die Ablago im Brief wiedergefunden hat, etwa an Absender, Vertrags- oder Kundennummer (dieselbe Erkennung wie beim [automatischen Zuordnen](#automatisch-zugeordnet)). Die Treffer der Suche stehen je Mappentyp unter einer Überschrift mit Anzahl, Organisationen, Personen, Konten und Verträge zuerst, danach Belege wie Kontoauszüge. Je Typ siehst du drei; **Weitere anzeigen** zeigt mehr. Findest du die Mappe nicht, tippe weiter, um einzugrenzen. Unter der gewählten Mappe steht **Was hängt daran?**: die Mappen, die mit ihr verbunden sind, etwa Konten und Verträge einer Bank. Ein Klick auf einen Eintrag wählt ihn als Ziel; **▸** klappt auf, was wiederum daran hängt. Mit der Tastatur wandern die Pfeiltasten durch den Baum, Enter wählt. Nach der Wahl zeigt eine Kurzansicht die Mappe – Typ, Titel, ein paar Angaben und in welches Register die Dokumente kommen. **Zu „…“ legen** legt die Post hinein; auch dann wird [aus der Post die Mappe](#post-auflosen).
 
 **Nur erledigen:** Nichts wird gelöscht. Die Post verschwindet aus *Neue Post* und bleibt unter *Post* mit Stand *Erledigt*. **Erledigt** bestätigt das; danach zeigt die Seite die nächste Post. In der Post selbst (**Als Post öffnen**) setzt **Wieder neu** sie zurück, wenn doch noch etwas zu tun ist.
+
+!!! tip "Und das Papier?"
+    Ist der Brief abgelegt, fragst du dich vielleicht, ob das Original jetzt weg kann. Urkunden, Zeugnisse, Testament und Vollmachten hebst du auf; Kontoauszüge, Werbung und die meisten Rechnungen brauchst du als Papier meist nicht mehr. Die Faustregeln und die Ausnahmen stehen unter [Original behalten oder vernichten?](original.md).
 
 ### Werte vom Dokument übernehmen { #werte-ubernehmen }
 
@@ -204,7 +245,7 @@ Legst du aus einer Post eine Mappe an – oder legst du sie in eine **vorhandene
     - **Von:** der Absender – eine Organisation (oder Niederlassung, Person), deren Kundennummer, IBAN, E-Mail-Adresse, Internetseite, Telefonnummer oder Name im Brief steht – mit Begründung, z. B. „gefunden: Kundennummer 100-4711“. **Bei „Von“ eintragen** schreibt den Namen ins Feld *Von* der Post. Passt keine, aber der Briefkopf ist sicher erkennbar (z. B. die kleine Absenderzeile über dem Anschriftfeld), steht dort **Als neue Organisation anlegen** – mit Name und Anschrift vorbelegt.
     - **Datum** des Schreibens (nicht Leistungszeitraum oder Fälligkeit) – **Als Datum der Post eintragen** übernimmt es.
     - **Betrag** (der Gesamtbetrag) und **Nummern** wie Kunden-, Rechnungs- oder Vertragsnummer.
-    - **Ausgehend?** Steht deine eigene Organisation oder jemand aus deinem Haushalt in der Absenderzeile, ist es wohl eigene Post. Ablago sagt das nur – die Richtung der Post änderst du selbst, und solche Post ordnet Ablago nie automatisch zu. Als Absender schlägt Ablago deine eigene Organisation nie vor, auch wenn sie im Anschriftfeld steht.
+    - **Ausgehend?** Steht deine eigene Organisation oder jemand aus deinem Haushalt in der Absenderzeile, ist es wohl eigene Post. Ablago sagt das nur – die Richtung der Post änderst du selbst, und solche Post ordnet Ablago nie automatisch zu. Ebenso wenig Post, die nach Werbung aussieht (mehrere Hinweise wie „Newsletter abbestellen“, mit dem Paket *Region Deutschland*). Als Absender schlägt Ablago deine eigene Organisation nie vor, auch wenn sie im Anschriftfeld steht.
     - **Gutschrift:** Steht „Gutschrift“, „Erstattung“ oder „Rückzahlung“ auf dem Beleg, kommt der Betrag in der neuen Mappe mit Minus an – wo das Feld negative Beträge erlaubt.
 
     Woran Ablago Absender und andere Mappen wiedererkennt, legt der Mappentyp fest: Felder, an denen „Zum Wiederfinden nutzen“ eingestellt ist (die Pakete *Basis* & Co. bringen das mit). Hast du gerade eine Organisation angelegt oder eine Kundennummer nachgetragen, klick im Kasten auf **Neu erkennen**. Vorgeschlagen werden nur Mappen, die du sehen darfst.
@@ -219,6 +260,16 @@ Danach steht bei dir unter [Zu erledigen](eingang.md) die Aufgabe **Automatisch 
 - **Rückgängig** holt die Dokumente zurück in die Post, entfernt den Verweis und setzt den Stand wieder auf *Neu*. Diese Post ordnet Ablago danach nicht mehr von selbst zu.
 
 Warum zugeordnet wurde („Absender … eindeutig erkannt (Kundennummer 100-4711), einzige passende Mappe …“), steht im Kasten **Erkannt** und in der [Historie](zusammenarbeit.md#historie) der Post und der Mappe. Nie automatisch zugeordnet wird Post, deren Empfänger die Zielmappe nicht lesen darf, und Post zu Mappentypen im Archivmodus.
+
+### Mehrere Post auf einmal zuordnen { #mehrere-zuordnen }
+
+Gehören mehrere Briefe gleicher Art zusammen, etwa sieben alte Kontoauszüge zu einem Konto, musst du nicht jeden einzeln übernehmen. Markiere sie in **Neue Post** mit den Haken in der Liste und wähle in der Leiste darüber **Zuordnen …**:
+
+1. **Mappentyp** wählen, z. B. *Kontoauszug*. Angeboten werden die Typen, in denen du aus Post Mappen anlegen darfst.
+2. Wo der Typ auf andere Mappen verweist, die **Mappe, zu der alle gehören**, z. B. das Konto. Leer lassen geht: Dann liest Ablago es aus jedem Dokument.
+3. **Zuordnen:** Je Post legt Ablago eine neue Mappe an, füllt die übrigen Felder wie bei [Werte vom Dokument übernehmen](#werte-ubernehmen) aus ihren Dokumenten (Datum, Nummern, Beträge, sonst Betreff und Datum der Post) und löst die Post darin auf.
+
+Ablago geht die Post der Reihe nach durch, mit denselben Prüfungen wie von Hand. Was nicht geklappt hat, steht danach mit Grund unter der Liste und bleibt in *Neue Post*, z. B. wenn die Texterkennung die Dokumente noch liest oder ein Pflichtfeld fehlt. Höchstens 100 Post auf einmal.
 
 ### Ein Brief für mehrere Mappen { #kopie-in-der-post-behalten }
 
@@ -258,7 +309,9 @@ Hast du mehrere Briefe auf einmal gescannt, kommen sie als **eine Post** mit ein
 4. **Übernehmen** und die Rückfrage bestätigen.
 
 ??? info "Trennblatt, neue Posts und Zusammenfügen"
-    Mit dem Paket **Trennblatt** geht das von selbst: Ein Trennblatt zwischen den Briefen beginnt eine neue Post. Im [E-Mail-Postfach](#per-e-mail-ins-dms) gilt das nicht – eine Mail bleibt eine Post, auch wenn ein angehängtes PDF Trennblätter enthält. Mit einem zweiten Barcode für **Anlagen** (sobald das Paket ihn kennt) wird aus „Rechnung, Protokoll, Arbeiten, Teilebestellung“ ein Hauptdokument mit **Anlage 1, 2, 3** in derselben neuen Post – siehe [Anlagen](dokumente.md#anlagen).
+    Mit dem Paket **Trennblatt** geht das von selbst: Ein Trennblatt zwischen den Briefen beginnt eine neue Post. Im [E-Mail-Postfach](#per-e-mail-ins-dms) gilt das nicht – eine Mail bleibt eine Post, auch wenn ein angehängtes PDF Trennblätter enthält. Ab Trennblatt 1.3.0 gibt es ein zweites Blatt für **Anlagen** (Barcode `ABLAGO-ANLAGE`, Druckvorlage `anlagen-trennblatt.pdf` im Paket; das normale Trennblatt hat jetzt die Vorgabe `ABLAGO-TRENNEN`, beide stellst du in den Einstellungen des Pakets ein). Ein Anlagen-Trennblatt beginnt eine Anlage zum Dokument davor, mehrere hintereinander ergeben **Anlage 1, 2, 3** – siehe [Anlagen](dokumente.md#anlagen).
+
+    Beispiel Werkstatt: Zusammenfassung · Anlagen-Trennblatt · HU/AU-Protokoll · Anlagen-Trennblatt · Arbeiten · Anlagen-Trennblatt · Teilebestellung – daraus wird eine Post mit der Zusammenfassung als Hauptdokument und Anlage 1 bis 3. Ein normales Trennblatt beendet die Anlagen und beginnt die nächste Post. Steht ein Anlagen-Trennblatt ganz am Anfang, zählt es wie ein normales Trennblatt, und die Post bekommt dazu einen Hinweis.
 
     Je Teil entsteht eine **neue Post** mit Stand *Neu*: Betreff „Sammelscan (Teil 1)“, „Sammelscan (Teil 2)“ …, Datum, „Von“ und „An“ wie bei der Ausgangspost. Jede kannst du dann wie gewohnt [zuordnen](#zuordnen). Die Ausgangspost behält das ganze PDF, ist *Erledigt* und verweist unter „Zugeordnet zu“ auf die neuen – nichts geht verloren. Oben steht ein Hinweis mit Links zu den neuen Posts.
 

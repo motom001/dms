@@ -359,6 +359,22 @@ export const V1_WERKBANK: V1[] = [
     body: 'SicherungRueckmeldung',
     antwort: 'SicherungExtern',
   },
+  // Wenn-Karten eines Pakets (#1318): nur das Paket selbst über sein Dienstkonto.
+  {
+    methode: 'POST',
+    pfad: '/pakete/wenn/{karte}',
+    gruppe: 'Werkbank',
+    zusammenfassung: 'Eigene Wenn-Karte auslösen (Pakete)',
+    beschreibung:
+      'Für Pakete mit Wenn-Karten im Manifest (code.wenn_karten, #1318): löst die Karte aus, Automatisierungen daran laufen. Nur das Paket selbst über sein Dienstkonto, sonst 403; eine Karte, die das Paket nicht angemeldet hat, 404. werte nur mit den angemeldeten Schlüsseln und Typen (Text, Zahl, Ja/Nein), sonst 400. Hat die Karte Mappentypen angemeldet, ist mappe Pflicht: eine Mappe eines dieser Typen, die das Paket lesen darf (sonst 404 bzw. 400); ohne Mappentypen keine mappe. Höchstens 30 Auslösungen je Paket und Minute, darüber 429. Die Antwort sagt nur „angenommen“; Ablehnungen und Auslösungen stehen im Verlauf des Pakets, ohne Werte.',
+    intern: { methode: 'POST', pfad: '/api/pakete/wenn/:karte' },
+    parameter: [{ name: 'karte', wo: 'path', typ: 'string', pflicht: true, beschreibung: 'Schlüssel der Wenn-Karte aus code.wenn_karten' }],
+    body: 'PaketWennAusloesen',
+    antwort: 'Angenommen',
+    status: 202,
+    // Auslösen ändert nichts an der Ablage selbst – auch ein Paket mit Leseschlüssel meldet seine Ereignisse.
+    lesenGenuegt: true,
+  },
   // Einrichtung und Nachweise (#1053, #1054): nur Pakete über ihr Dienstkonto, nur freigegebene Bereiche.
   {
     methode: 'GET',

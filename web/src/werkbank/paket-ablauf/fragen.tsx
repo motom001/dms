@@ -1,6 +1,6 @@
 import { inMB, type AblaufEingabe, type AblaufErgebnis, type AblaufPlan } from '../../../../shared/src/pakete';
 import type { EinstellungFeld } from '../../../../shared/src/paketeinstellungen';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Aufklapper, Feld, HakenFeld, Knopf, KnopfLink, Schrittleiste } from '../../bausteine';
 import type { PaketVorschau } from '../../api/pakete';
 import { Hilfe } from '../../Hilfe';
@@ -472,9 +472,9 @@ function Zusammenfassung({ z }: { z: Z }) {
 }
 
 /** Die Schritte dieses Plans (schritte.ts) aus dem Zustand der Fragen. */
-function schritteVon(z: Z, plan: Plan, heikel: string[], ohneBeispielfrage?: boolean): AblaufSchritt[] {
+function schritteVon(z: Z, plan: Plan, heikel: string[], ohneBeispielfrage?: boolean, knapp?: boolean): AblaufSchritt[] {
   const mitKonflikt = z.pk.some((p) => konfliktTypen(p).length || konfliktSichten(p).length);
-  return ablaufSchritte({
+  const alle = ablaufSchritte({
     herkunftBestaetigen: !!plan.herkunftBestaetigen,
     herkunftOk: z.herkunftOk,
     erstmals: z.erstmals.length,
@@ -490,21 +490,85 @@ function schritteVon(z: Z, plan: Plan, heikel: string[], ohneBeispielfrage?: boo
     adressen: z.adressen.length,
     adresseOk: z.adresseOk,
   });
+  // Knapp (#1997): Rechte innerhalb der Grenze und die Automatisierungen stehen kurz im letzten Schritt. Heikles behält
+  // seinen Schritt mit eigenem Haken (Prüfung Sicherheit, Punkt 3) – das kommt unter „Empfohlen“ aber nicht vor.
+  return knapp ? alle.filter((x) => x.schluessel !== 'automatisierungen' && (x.schluessel !== 'rechte' || heikel.length > 0)) : alle;
+}
+
+/**
+ * Knapp (#1997) statt der Schritte „Rechte“ und „Automatisierungen“: je eine Zeile, aufklappbar – „Rechte ansehen“ zeigt
+ * alle Rechte im Einzelnen, „Ansehen und ändern“ die Schalter der Automatisierungen.
+ */
+function Knapp({ z, mitGrenze }: { z: Z; mitGrenze: boolean }) {
+  const [rechte, setRechte] = useState(false);
+  const [autos, setAutos] = useState(false);
+  if (!mitGrenze && !z.mitAutomatisierungen.length) return null;
+  return (
+    <div className="stapel pa-knapp">
+      {mitGrenze && (
+        <div>
+          <p className="klein">{t('pakete.ablauf.knapp.rechte')}</p>
+          <Aufklapper offen={rechte} umschalten={() => setRechte(!rechte)} steuert="pa-knapp-rechte">
+            {t('pakete.ablauf.knapp.rechte.ansehen')}
+          </Aufklapper>
+          {rechte && (
+            <div id="pa-knapp-rechte" className="stapel">
+              {z.mitCode.map((p) => (
+                <PaketRechte key={p.schluessel} p={p} pk={z.pk} />
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+      {z.mitAutomatisierungen.length > 0 && (
+        <div>
+          <p className="klein">
+            {z.anzahlAn
+              ? t('pakete.ablauf.knapp.automatisierungen', { anzahl: z.anzahlAn })
+              : t('pakete.ablauf.knapp.automatisierungen.keine')}
+          </p>
+          <Aufklapper offen={autos} umschalten={() => setAutos(!autos)} steuert="pa-knapp-automatisierungen">
+            {t('pakete.ablauf.knapp.automatisierungen.ansehen')}
+          </Aufklapper>
+          {autos && (
+            <div id="pa-knapp-automatisierungen">
+              <Automatisierungen z={z} />
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
 }
 
 /** Inhalt des aktuellen Schritts – im letzten dazu die Zusammenfassung. */
-function SchrittInhalt(x: { z: Z; plan: Plan; jetzt?: AblaufSchritt; heikel: string[]; letzter: boolean }) {
-  const { z, plan } = x;
+function SchrittInhalt(x: {
+  z: Z;
+  plan: Plan;
+  jetzt?: AblaufSchritt;
+  heikel: string[];
+  letzter: boolean;
+  knapp?: { kopf?: ReactNode; mitGrenze: boolean; erster: boolean };
+}) {
+  const { z, plan, knapp } = x;
   const k = x.jetzt?.schluessel;
   return (
     <>
+      {knapp?.erster && knapp.kopf}
       {k === 'herkunft' && <Herkunft z={z} plan={plan} />}
       {k === 'rechte' && <Rechte z={z} plan={plan} heikel={x.heikel} letzter={x.letzter} />}
       {k === 'namen' && <Namen z={z} />}
       {k === 'beispiele' && <Beispiele z={z} />}
       {k === 'automatisierungen' && <Automatisierungen z={z} />}
       {k === 'einstellungen' && <Einstellungen z={z} plan={plan} />}
-      {x.letzter && <Zusammenfassung z={z} />}
+      {x.letzter && !knapp && <Zusammenfassung z={z} />}
+      {x.letzter && knapp && (
+        <>
+          <Knapp z={z} mitGrenze={knapp.mitGrenze} />
+          <AblaufMeldung m={z.meldung} />
+          {z.nochKonflikt && z.namenskonflikte.length > 0 && <NamenskonfliktHinweis liste={z.namenskonflikte} />}
+        </>
+      )}
     </>
   );
 }
@@ -518,6 +582,10 @@ function Knopfleiste(x: {
   zurueck(): void;
   weiter(): void;
   los(): void;
+  /** Knapp (#1997): Text des letzten Knopfs und weitere Knöpfe dahinter. */
+  losText?: string;
+  zurueckText?: string;
+  zusatz?: ReactNode;
 }) {
   const { z, schritte, aktiv } = x;
   const offen = schritte[aktiv]?.offen ?? [];
@@ -533,7 +601,7 @@ function Knopfleiste(x: {
       )}
       <div className="knoepfe">
         <Knopf gesperrt={z.laeuft} onClick={x.zurueck}>
-          {aktiv > 0 ? t('pakete.ablauf.zurueck-schritt') : t('pakete.ablauf.zurueck')}
+          {aktiv > 0 ? t('pakete.ablauf.zurueck-schritt') : (x.zurueckText ?? t('pakete.ablauf.zurueck'))}
         </Knopf>
         {naechster ? (
           <Knopf art="haupt" gesperrt={offen.length > 0} onClick={x.weiter}>
@@ -546,11 +614,13 @@ function Knopfleiste(x: {
             laeuft={z.laeuft}
             laeuftText={t('pakete.ablauf.installiere')}
             onClick={x.los}>
-            {x.sammeln
-              ? t('einrichtung.pakete.uebernehmen', { anzahl: z.pk.length })
-              : t('pakete.ablauf.installieren', { anzahl: z.pk.length })}
+            {x.losText ??
+              (x.sammeln
+                ? t('einrichtung.pakete.uebernehmen', { anzahl: z.pk.length })
+                : t('pakete.ablauf.installieren', { anzahl: z.pk.length }))}
           </Knopf>
         )}
+        {x.zusatz}
       </div>
     </div>
   );
@@ -596,8 +666,14 @@ export function Fragen({
   sammeln,
   vorgabe,
   ohneBeispielfrage,
+  knapp,
 }: {
   plan: Plan;
+  /**
+   * Einrichtung mit „Empfohlen“ (#1997): Rechte innerhalb der Grenze gelten als erteilt, Rechte und Automatisierungen
+   * stehen als je eine Zeile zum Aufklappen. `kopf` steht über dem ersten Schritt, `zusatz` hinter dem letzten Knopf.
+   */
+  knapp?: { kopf?: ReactNode; zusatz?: ReactNode; losText?: string; zurueckText?: string };
   /** Keine eigene Frage nach Beispielen (#1592, Einrichtungsassistent): dort fragt nur die Beispiel-Ablage. */
   ohneBeispielfrage?: boolean;
   eingabe(): AblaufEingabe;
@@ -609,10 +685,16 @@ export function Fragen({
 }) {
   const z = useFragen({ plan, vorgabe, eingabe });
   const heikel = heikleSaetze(z);
-  const schritte = schritteVon(z, plan, heikel, ohneBeispielfrage);
+  const schritte = schritteVon(z, plan, heikel, ohneBeispielfrage, !!knapp);
   const s = useSchritt(z, schritte);
+  // Knapp ohne eigenen Schritt „Rechte“: Die Rechte gelten mit der Grenze als erteilt (#1997), das Journal nennt es.
+  const mitGrenze = !!knapp && z.mitCode.length > 0 && !schritte.some((x) => x.schluessel === 'rechte');
   // Mit „Installieren“ im Schritt „Rechte“ gelten die Rechte als erlaubt, bevor der Zustand nachzieht.
-  const extra = s.jetzt?.schluessel === 'rechte' ? { rechteStand: plan.rechte.stand } : {};
+  const extra = mitGrenze
+    ? { rechteStand: plan.rechte.stand, rechteMitGrenze: true }
+    : s.jetzt?.schluessel === 'rechte'
+      ? { rechteStand: plan.rechte.stand }
+      : {};
   // Im Einrichtungsassistenten (#804): nur merken – installiert wird erst mit „Jetzt einrichten“.
   const los = () => (sammeln ? sammeln(wahlVon(z, extra)) : void installiere(z, { plan, eingabe, neuerPlan, fertig }, extra));
   return (
@@ -621,7 +703,14 @@ export function Fragen({
         <Schrittleiste schritte={schritte.map((x) => x.name)} aktiv={s.aktiv} erledigt={s.erledigt} klick={s.klick} gesperrt={s.gesperrt} />
       )}
       <Probleme z={z} plan={plan} nochmalLos={() => void nochmal(z, eingabe, neuerPlan)} />
-      <SchrittInhalt z={z} plan={plan} jetzt={s.jetzt} heikel={heikel} letzter={s.letzter} />
+      <SchrittInhalt
+        z={z}
+        plan={plan}
+        jetzt={s.jetzt}
+        heikel={heikel}
+        letzter={s.letzter}
+        knapp={knapp && { kopf: knapp.kopf, mitGrenze, erster: s.aktiv === 0 }}
+      />
       <Knopfleiste
         z={z}
         schritte={schritte}
@@ -630,6 +719,9 @@ export function Fragen({
         zurueck={s.aktiv > 0 ? () => s.gehe(s.aktiv - 1) : zurueck}
         weiter={() => s.gehe(s.aktiv + 1)}
         los={los}
+        losText={knapp?.losText}
+        zurueckText={knapp?.zurueckText}
+        zusatz={knapp?.zusatz}
       />
     </div>
   );

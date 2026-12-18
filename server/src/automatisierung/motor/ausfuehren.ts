@@ -19,17 +19,32 @@ import { type Anlass, mappeVon } from './hilfen';
 import { t, log, alsListe } from './gemeinsam';
 import type { Mappe } from '../../../../shared/src/model';
 import { Fachfehler } from '../../grundlagen/fehler';
+import { leise } from '../../protokoll/protokoll';
 import { istUuid } from '../../repo';
 import { type KartenKontext, DANN_AUSFUEHRER, KarteLeer } from './karten';
 
 type LaufOptionen = { trocken: boolean; test: boolean; wiederholtVon?: string };
 /** Schritte und Ende eines Laufs fortschreiben (im Lauf und in der Datenbank). */
+/** Unter dem Paket (#1247): Was es nicht darf (403/404), bricht mit einem verständlichen Grund ab statt still zu scheitern. */
+const paketGrund = (x: unknown, text: string, paket: string | null) =>
+  paket && x instanceof Fachfehler && (x.status === 403 || x.status === 404)
+    ? t('automatisierung.lauf.paket-darf-nicht', { paket, grund: text })
+    : text;
+
 interface Fortschreiber {
+  /** Name des Pakets, unter dessen Dienstkonto der Lauf geht (#1247); null = Systemkonto „Automatisierung“. */
+  paket: string | null;
   ende(zustand: LaufZustand, fehler?: string | null): Promise<Lauf>;
   schritt(i: number, s: Partial<Schritt>): Promise<void>;
 }
 /** Die Mappe des Anlasses darf das Systemkonto nicht lesen. */
 const NICHT_LESBAR = Symbol('nicht lesbar');
+/** Übersprungen, weil das ausführende Konto die Mappe nicht lesen darf – unter einem Paket mit dessen Namen (#1247). */
+async function nichtLesbar(f: Fortschreiber): Promise<Lauf> {
+  const text = f.paket ? t('automatisierung.lauf.nicht-lesbar-paket', { paket: f.paket }) : t('automatisierung.lauf.nicht-lesbar');
+  await f.schritt(1, { zustand: 'uebersprungen', text });
+  return f.ende('uebersprungen');
+}
 
 /** Einen Lauf ausführen. */
 export abstract class AutomatisierungAusfuehren extends AutomatisierungFuellen {
@@ -72,13 +87,11 @@ export abstract class AutomatisierungAusfuehren extends AutomatisierungFuellen {
         return await f.ende('fehlgeschlagen', probleme.join(' '));
       }
       const typ = kontextTyp(a.wenn, k.typen);
-      const konto = await this.konto();
-      const z = await this.d.dienst.postSystemmappen.systemZugriff('automatisierung');
-      const mappe = await this.lesbareMappe(z, mappeId);
-      if (mappe === NICHT_LESBAR) {
-        await f.schritt(1, { zustand: 'uebersprungen', text: t('automatisierung.lauf.nicht-lesbar') });
-        return await f.ende('uebersprungen');
-      }
+      // Mitgelieferte unter dem Dienstkonto ihres Pakets (#1247), eigene unter „Automatisierung“.
+      const { konto, z, paket } = await this.ausfuehrendes(a);
+      f.paket = await this.paketName(paket);
+      const mappe = await this.lesbareMappe(z, mappeId, !!paket);
+      if (mappe === NICHT_LESBAR) return await nichtLesbar(f);
       if (typ && mappe && mappe.typId !== typ.id) {
         await f.schritt(1, { zustand: 'uebersprungen', text: t('automatisierung.lauf.anderer-typ') });
         return await f.ende('uebersprungen');
@@ -96,6 +109,12 @@ export abstract class AutomatisierungAusfuehren extends AutomatisierungFuellen {
     } catch (x) {
       return f.ende('fehlgeschlagen', (x as Error).message);
     }
+  }
+
+  /** Name des Pakets, unter dem ein Lauf geht (#1247); null = Systemkonto. */
+  private async paketName(id: string | null): Promise<string | null> {
+    if (!id) return null;
+    return (await this.d.dienst.kern.repo.listePakete()).find((p) => p.id === id)?.name ?? id;
   }
 
   /** Kette zu tief oder zu viele Läufe in der letzten Minute (Bremse): nur vermerken, bei der Bremse anhalten. */
@@ -128,7 +147,9 @@ export abstract class AutomatisierungAusfuehren extends AutomatisierungFuellen {
               ? t('automatisierung.wenn.zeitplan')
               : anlass.art === 'aufruf'
                 ? t('automatisierung.wenn.aufruf')
-                : t.frei(`ereignisse.name.${anlass.art.replace(/_/g, '-')}`),
+                : anlass.art === 'paket'
+                  ? t('automatisierung.wenn.paket', { karte: String(anlass.daten.karte ?? '') })
+                  : t.frei(`ereignisse.name.${anlass.art.replace(/_/g, '-')}`),
       },
       { teil: 'und', zustand: 'offen' },
       ...a.dann.map((k): Schritt => ({ teil: 'dann', karte: k.id, zustand: 'offen' })),
@@ -156,9 +177,24 @@ export abstract class AutomatisierungAusfuehren extends AutomatisierungFuellen {
   /** Schritte und Ende des Laufs fortschreiben. */
   private fortschreiber(a: Automatisierung, l: Lauf): Fortschreiber {
     return {
+      paket: null,
       ende: async (zustand, fehler = null) => {
         Object.assign(l, { zustand, fehler, beendet: this.iso() });
         await this.d.repo.aktualisiere(l.id, { zustand, fehler, beendet: l.beendet, schritte: l.schritte });
+        // Im Verlauf des Pakets (#1247): Läufe seiner Automatisierungen, nicht Tests und nicht „trifft nicht zu“.
+        if (a.paketId && a.herkunft === 'paket' && !l.test && zustand !== 'unzutreffend' && zustand !== 'uebersprungen')
+          await this.d.dienst.kern.repo
+            .notiereVerlauf([
+              {
+                paket: a.paketId,
+                art: 'automatisierung',
+                was: a.name.slice(0, 120),
+                ergebnis: zustand === 'fehlgeschlagen' ? 'fehler' : 'ok',
+                ms: Date.parse(l.beendet!) - Date.parse(l.gestartet),
+                ...(fehler ? { text: fehler.slice(0, 500) } : {}),
+              },
+            ])
+            .catch(leise('Lauf nicht im Verlauf des Pakets', 'automatisierung'));
         if (zustand === 'fehlgeschlagen') log.warn('Automatisierung fehlgeschlagen', { id: a.id, name: a.name, fehler });
         return l;
       },
@@ -169,18 +205,23 @@ export abstract class AutomatisierungAusfuehren extends AutomatisierungFuellen {
     };
   }
 
-  /** Mappe mit den Rechten des Systemkontos: Was es nicht lesen darf, sieht die Automatisierung nicht. */
-  private async lesbareMappe(z: KartenKontext['z'], mappeId: string | null): Promise<Mappe | null | typeof NICHT_LESBAR> {
-    let mappe: Mappe | null = null;
-    if (mappeId) {
-      try {
-        mappe = await this.d.dienst.rechtepruefung.pruefeRecht(z, mappeId, 'R');
-      } catch (x) {
-        if (x instanceof Fachfehler && x.status === 403) return NICHT_LESBAR;
-        if (!(x instanceof Fachfehler && x.status === 404)) throw x;
-      }
+  /**
+   * Mappe mit den Rechten des ausführenden Kontos: Was es nicht lesen darf, sieht die Automatisierung nicht. Unter einem
+   * Paket (#1247) heißt „gibt es nicht“ bei einer vorhandenen Mappe: Der Typ ist dem Paket verwehrt (#686).
+   */
+  private async lesbareMappe(
+    z: KartenKontext['z'],
+    mappeId: string | null,
+    unterPaket: boolean,
+  ): Promise<Mappe | null | typeof NICHT_LESBAR> {
+    if (!mappeId) return null;
+    try {
+      return await this.d.dienst.rechtepruefung.pruefeRecht(z, mappeId, 'R');
+    } catch (x) {
+      if (x instanceof Fachfehler && x.status === 403) return NICHT_LESBAR;
+      if (!(x instanceof Fachfehler && x.status === 404)) throw x;
+      return unterPaket && (await this.d.dienst.kern.repo.holeMappe(mappeId)) ? NICHT_LESBAR : null;
     }
-    return mappe;
   }
 
   /** Empfänger einer Karte als Personen-Ids. */
@@ -281,11 +322,12 @@ export abstract class AutomatisierungAusfuehren extends AutomatisierungFuellen {
           leer++;
           continue;
         }
-        await schritt(si, { zustand: 'fehler', text });
+        const grund = paketGrund(x, text, f.paket);
+        await schritt(si, { zustand: 'fehler', text: grund });
         l.schritte.forEach((x, j) => {
           if (j > si && x.teil === zweig) x.zustand = 'uebersprungen';
         });
-        return await ende('fehlgeschlagen', text);
+        return await ende('fehlgeschlagen', grund);
       }
     }
     // Liefen alle Karten ins Leere, ist der Lauf übersprungen (zählt nicht als Fehlschlag).

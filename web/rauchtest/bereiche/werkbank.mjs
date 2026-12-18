@@ -314,7 +314,7 @@ rauchtest(
 );
 
 // Sicherung herunterladen (#975): anlegen, „Herunterladen“ als Erstes in der Zeile, der Browser lädt die verschlüsselte
-// Datei (Name mit Datum), darunter Hinweis auf das Notfallblatt, Größe und Prüfsumme.
+// Datei in ihrer ZIP-Hülle (#1721, Name mit Datum), darunter Hinweis auf das Notfallblatt, Größe und Prüfsumme.
 rauchtest(
   'Werkbank: Sicherung anlegen und herunterladen (#975)',
   { als: LENA, erwartet: [{ status: 409, pfad: /^\/api\/wiederherstellung\/sicherungen$/ }] },
@@ -339,12 +339,13 @@ rauchtest(
       'Herunterladen · Prüfen · Löschen',
     );
     const [download] = await Promise.all([s.waitForEvent('download'), laden.click()]);
-    assert.match(download.suggestedFilename(), /^\d{4}-\d{2}-\d{2}_\d{4}-manuell(-\d+)?\.dms-sicherung$/);
+    // #1721: eine ZIP mit Sicherung, LIESMICH und angaben.json; im Namen dazu „Wozu?“ und die Version, sofern bekannt.
+    assert.match(download.suggestedFilename(), /^\d{4}-\d{2}-\d{2}_\d{4}-manuell(-\d+)?(-[A-Za-z0-9-]+)?\.zip$/);
     assert.equal(await download.failure(), null);
     await bearbeitung.getByText('Zum Wiederherstellen brauchst du dein Notfallblatt (Schlüssel).').waitFor();
-    await bearbeitung.getByText('Prüfsumme (SHA-256)').waitFor();
-    // #1611: Die eine Datei genügt – getrennt aufbewahren nur den Schlüssel; keine Metadaten zum Daneben-Legen mehr.
-    await bearbeitung.getByText(/Die Datei enthält alles, was zum Einspielen nötig ist/).waitFor();
+    await bearbeitung.getByText('Prüfsumme der Sicherung (SHA-256)').waitFor();
+    // #1611, #1721: Die ZIP genügt – getrennt aufbewahren nur den Schlüssel; keine Metadaten zum Daneben-Legen mehr.
+    await bearbeitung.getByText(/Die ZIP enthält alles, was zum Einspielen nötig ist/).waitFor();
     assert.equal(await bearbeitung.getByRole('link', { name: '.json herunterladen' }).count(), 0, 'kein zweiter Download');
   },
 );
@@ -385,7 +386,18 @@ rauchtest('Werkbank: Mappentypen als Datei exportieren und die Vorschau beim Ein
 
 // Bereiche je Stufe, aufsteigend (shared/src/werkbankansicht.ts, Feld `ab`); jede Stufe enthält die vorige.
 const STUFE_NEU = {
-  einsteiger: ['pakete', 'demodaten', 'benutzer', 'verschluesselung', 'sicherung', 'papierkorb', 'betrieb', 'region', 'systemzustand'],
+  einsteiger: [
+    'pakete',
+    'demodaten',
+    'benutzer',
+    'verschluesselung',
+    'sicherung',
+    'papierkorb',
+    'betrieb',
+    'grenzen',
+    'region',
+    'systemzustand',
+  ],
   haushalt: [
     'typen',
     'sichten',
@@ -393,12 +405,12 @@ const STUFE_NEU = {
     'ablaufvorlagen',
     'tipps',
     'stempel',
+    'benutzerprofile',
     'postfaecher',
     'eingangsordner',
     'webdav',
     'woerter',
     'vollexport',
-    'daten',
     'sprachen',
     'organisation',
     'aufgaben',
@@ -454,7 +466,7 @@ rauchtest('Werkbank: fünf Stufen – Einträge je Stufe; Reihenfolge per Ziehen
       const fehlt = bisher.filter((p) => !leiste.includes(p) && !BEDINGT.includes(p));
       assert.deepEqual([fremd, fehlt], [[], []], `Stufe ${stufe}: nicht in der Stufe ${fremd.join(', ')} | fehlt ${fehlt.join(', ')}`);
       assert.ok(leiste.length > vorher, `Stufe ${stufe} zeigt mehr als die vorige (${leiste.length} > ${vorher})`);
-      if (stufe === 'einsteiger') assert.equal(leiste.length, 10, 'Einsteiger: Übersicht und neun Bereiche');
+      if (stufe === 'einsteiger') assert.equal(leiste.length, 11, 'Einsteiger: Übersicht und zehn Bereiche');
       vorher = leiste.length;
     }
     // Reihenfolge (#1957): Gruppe „Ablage aufbauen“ vor „Benutzer und Sicherheit“, darin „Demo-Daten“ vor „Pakete“ –
@@ -486,6 +498,10 @@ rauchtest('Werkbank: fünf Stufen – Einträge je Stufe; Reihenfolge per Ziehen
  * macht, prüft server/test/demodaten.laden.test.ts.
  */
 const DEMO_EINTRAG = { formen: { pdf: 3 }, herkunft: '', sha256: '0'.repeat(64), groesse: 512000, dokumente: 3 };
+const demo = (id, art, titel, pakete, mehr) => ({
+  ...DEMO_EINTRAG,
+  ...{ id, art, persona: id.split('-')[0], titel, beschreibung: '', datei: `${id}.zip`, pakete, ...mehr },
+});
 const DEMO_VERZEICHNIS = {
   format: 1,
   tag: 'demodaten-2026-12-17',
@@ -494,39 +510,9 @@ const DEMO_VERZEICHNIS = {
   lizenz: { name: 'CC BY 4.0', url: 'https://creativecommons.org/licenses/by/4.0/' },
   namensnennung: 'Demo-Daten',
   eintraege: [
-    {
-      ...DEMO_EINTRAG,
-      id: 'lena',
-      art: 'persona',
-      persona: 'lena',
-      titel: 'Lena',
-      beschreibung: 'Lena (38), Mietwohnung.',
-      datei: 'lena.zip',
-      pakete: ['basis', 'vertraege'],
-      lebenslaeufe: ['lena-l1-handy'],
-    },
-    {
-      ...DEMO_EINTRAG,
-      id: 'lena-l1-handy',
-      art: 'lebenslauf',
-      persona: 'lena',
-      titel: 'Lena: Handyvertrag',
-      untertitel: 'Vertrag, Rechnung, Kündigung',
-      beschreibung: '',
-      datei: 'lena-l1-handy.zip',
-      pakete: ['vertraege'],
-    },
-    {
-      ...DEMO_EINTRAG,
-      id: 'jonas',
-      art: 'persona',
-      persona: 'jonas',
-      titel: 'Jonas',
-      beschreibung: 'Jonas (16), nutzt fast nur das Handy.',
-      datei: 'jonas.zip',
-      pakete: ['basis'],
-      lebenslaeufe: [],
-    },
+    demo('lena', 'persona', 'Lena', ['basis', 'vertraege'], { beschreibung: 'Lena (38), Mietwohnung.', lebenslaeufe: ['lena-l1-handy'] }),
+    demo('lena-l1-handy', 'lebenslauf', 'Lena: Handyvertrag', ['vertraege'], { untertitel: 'Vertrag, Rechnung, Kündigung' }),
+    demo('jonas', 'persona', 'Jonas', ['basis'], { beschreibung: 'Jonas (16), nutzt fast nur das Handy.', lebenslaeufe: [] }),
   ],
 };
 

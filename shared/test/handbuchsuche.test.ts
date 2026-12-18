@@ -61,7 +61,8 @@ describe('Suche im Handbuch (#1219)', () => {
     const nurTitel = sucheImHandbuch(v, 'willkommen')[0];
     assert.deepEqual(nurTitel.ausschnitt, [{ text: 'Ablago ordnet deine Unterlagen.', treffer: false }]);
     // Fund im Text: Ausschnitt mit hervorgehobenem Wort.
-    assert.ok(sucheImHandbuch(v, 'Scan')[0].ausschnitt.some((x) => x.treffer && x.text === 'Scan'));
+    // („Scan“ ist auch ein Wort aus dem Alltag für Dokument, #1917 – mit 'en' bleibt es hier beim Wort selbst.)
+    assert.ok(sucheImHandbuch(v, 'Scan', 8, 'en')[0].ausschnitt.some((x) => x.treffer && x.text === 'Scan'));
   });
 
   it('Hilfen: HTML, erste Worte, Adresse des Verzeichnisses je Handbuch und Sprache', () => {

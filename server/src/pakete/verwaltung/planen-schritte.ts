@@ -5,6 +5,7 @@
  */
 import { istLeer, type Mappentyp } from '../../../../shared/src/model';
 import {
+  archivNeuBeimUpdate,
   DMS_ALIAS,
   veralteteVerweise,
   gleicheRechte,
@@ -486,17 +487,20 @@ export abstract class PaketPlanSchritte extends PaketVorschauTeile {
   /** Rechte des Paket-Läufers und ob sie (neu) zu bestätigen sind. */
   private laeuferPlan(l: PlanLauf, aktionen: Aktionsplan): Vorschau['laeufer'] {
     const { paket, ich, installierte, typen } = l;
-    return paket.code
-      ? {
-          rechte: rechtePunkte(
-            paket.code.info,
-            (vw) => this.typName(vw, paket, installierte, typen),
-            paket.typen.map((x) => ({ typ: x.name, felder: x.felder.filter((f) => f.berechnet === true).map((f) => f.label) })),
-            paketZeitplaene(paket),
-          ),
-          bestaetigen: !ich || !gleicheRechte(ich.laeufer, paket.code.info) || aktionen.some((a) => a.neu && !a.dialog),
-        }
-      : null;
+    if (!paket.code) return null;
+    const typName = (vw: string) => this.typName(vw, paket, installierte, typen);
+    const bestaetigen = !ich || !gleicheRechte(ich.laeufer, paket.code.info) || aktionen.some((a) => a.neu && !a.dialog);
+    return {
+      rechte: rechtePunkte(
+        paket.code.info,
+        typName,
+        paket.typen.map((x) => ({ typ: x.name, felder: x.felder.filter((f) => f.berechnet === true).map((f) => f.label) })),
+        paketZeitplaene(paket),
+      ),
+      bestaetigen,
+      // Update (#1817): die Rechte von vorher, nur für den Vergleich der heiklen Punkte in der Oberfläche.
+      ...(bestaetigen && ich ? { vorher: ich.laeufer ? rechtePunkte(ich.laeufer, typName) : [] } : {}),
+    };
   }
 }
 
@@ -553,6 +557,7 @@ function vorschauKopf(l: PlanLauf, h: { herausgeberErstmals: string | null; gepr
     dmsOk: l.dmsOk,
     installiert: ich?.version ?? null,
     update: !!ich,
+    archivNeuAb: archivNeuBeimUpdate(ich?.version, m.version, l.paket.code?.info.archivfassung?.neuAb),
     umzug: l.umzug,
     herausgeberBestaetigen: h.herausgeberErstmals,
     herausgeberSchluessel: quelle?.pruefung.art === 'anbieter' && herausgeber ? (quelle.pruefung.fingerabdruck ?? null) : null,

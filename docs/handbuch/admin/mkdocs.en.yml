@@ -85,6 +85,7 @@ nav:
       - What Ablago can handle: verkraftet.md
       - Running a load test yourself: lasttest.md
       - Running AI locally: ki-lokal.md
+      - Checking and showing e-invoices: e-rechnung.md
       - Encryption: verschluesselung.md
   - Workbench:
       - Workbench and overview: uebersicht.md
@@ -107,6 +108,7 @@ nav:
       - Users and security:
           - Who may administer Ablago?: verwalten.md
           - Users and roles: benutzer.md
+          - User profiles: benutzerprofile.md
           - Permissions: berechtigungen.md
       - Data protection:
           - Data protection in Ablago: datenschutz.md
@@ -123,7 +125,6 @@ nav:
           - Restoring: wiederherstellen.md
           - Exporting data: export.md
           - Bin: papierkorb.md
-          - Back up data → Settings: daten-einstellungen.md
       - Settings:
           - Notifications and tasks: aufgaben.md
           - Region: region.md
@@ -131,6 +132,7 @@ nav:
           - Own organisation: organisation.md
           - Sign-in protection: anmeldeschutz.md
           - Designs: designs.md
+          - Limits and warnings: grenzen.md
       - Maintenance and troubleshooting:
           - System health: speicherplatz.md
           - Log, database, technology: fehlersuche.md

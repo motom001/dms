@@ -4,7 +4,7 @@ import { t } from '../sprache/sprache';
 import type { Treffer, Fund, Nummernfund, Briefkopf, Vorschlaege, EigeneAngaben, Angaben, Aussteller } from '../../../shared/src/erkennung';
 import type { Betrag, MappenBezug, Wert } from '../../../shared/src/model';
 import type { ERechnung } from '../../../shared/src/erechnung';
-import { stehtImText } from '../../../shared/src/klassifizierung';
+import { stehtImText, WERBUNG_AB } from '../../../shared/src/klassifizierung';
 
 export const log = protokoll.modul('ablage');
 
@@ -36,11 +36,13 @@ export interface AutoZuordnung {
  * Liefert Ziel und Begründung oder den Grund dagegen.
  */
 export function sichereZuordnung(
-  e: Pick<PostErkennung, 'absender' | 'eindeutig' | 'ziele' | 'ausgehend'>,
+  e: Pick<PostErkennung, 'absender' | 'eindeutig' | 'ziele' | 'ausgehend' | 'werbung'>,
   autoTypen: Set<string>,
 ): { ziel: Zielvorschlag; grund: string } | { ziel: null; grund: string } {
   // Eigene Post (#1043): nie still zuordnen – „ausgehend“ ist nur ein Vorschlag (Ergänzung Sicherheit).
   if (e.ausgehend) return { ziel: null, grund: t('meldungen.erkennung.ausgehend-nicht-automatisch') };
+  // Sieht nach Werbung aus (#1694): nie ohne Rückfrage ablegen, auch nicht beim bekannten Absender.
+  if ((e.werbung ?? 0) >= WERBUNG_AB) return { ziel: null, grund: t('meldungen.erkennung.werbung-nicht-automatisch') };
   const abs = e.absender.find((x) => x.mappeId === e.eindeutig);
   if (!abs || !abs.stark) return { ziel: null, grund: t('meldungen.erkennung.absender-nicht-eindeutig-erkannt') };
   const kandidaten = e.ziele.filter((z) => autoTypen.has(z.typId));
@@ -87,6 +89,8 @@ export interface PostErkennung {
    * Absenderzeile. Nur ein Hinweis – die Richtung der Post ändert die Erkennung nie selbst.
    */
   ausgehend?: { mappeId: string; fundstelle: string };
+  /** So viele Hinweise auf Werbung aus Regionspaketen stehen in der Post (#1694); nur gespeichert ab `WERBUNG_AB`. */
+  werbung?: number;
 }
 
 /** Was ein Benutzer davon sieht: nur lesbare Mappen, mit Titeln. */
@@ -147,6 +151,11 @@ export interface TypVorschlaege {
    * so lässt; nur lesbare Mappen.
    */
   dazu?: Array<{ mappeId: string; typId: string; titel: string; feldKey: string; feld: string; gruende: string[] }>;
+  /**
+   * Stammdatenabgleich (#1555): verknüpfte Mappen (etwa der Absender), deren IBAN, USt-IdNr., Anschrift oder Nummer im
+   * Dokument anders steht. Nur ein Hinweis – geändert wird nichts. Nur lesbare Mappen.
+   */
+  stammdaten?: import('../../../shared/src/erkennung').Stammdatenhinweis[];
 }
 export const TEXT_MAX = 200_000;
 

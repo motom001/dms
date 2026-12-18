@@ -161,8 +161,8 @@
               E(v.titel) +
               ' ' +
               E(L.abspielen) +
-              '"><img src="/videos/' +
-              E(v.id) +
+              '"><img src="' +
+              E(v.pfad + v.id) +
               '.jpg" alt="" loading="lazy"><span class="play"></span><span class="dauer">' +
               zeit(v.dauer) +
               '</span>' +
@@ -224,10 +224,10 @@
     $('detail-innen').innerHTML =
       '<a class="zurueck" href="#">' +
       E(L.zurueck) +
-      '</a><div class="detail"><div><video id="film" controls playsinline preload="metadata" poster="/videos/' +
-      E(v.id) +
-      '.jpg" src="/videos/' +
-      E(v.id) +
+      '</a><div class="detail"><div><video id="film" controls playsinline preload="metadata" poster="' +
+      E(v.pfad + v.id) +
+      '.jpg" src="' +
+      E(v.pfad + v.id) +
       '.mp4"></video></div><div><h1>' +
       E(v.titel) +
       '</h1><p class="lang">' +
@@ -268,8 +268,8 @@
       E(v.handbuch) +
       '">' +
       E(L.weiter) +
-      '</a> <a class="laden" href="/videos/' +
-      E(v.id) +
+      '</a> <a class="laden" href="' +
+      E(v.pfad + v.id) +
       '.mp4" download="ablago-' +
       E(v.id) +
       '.mp4">' +

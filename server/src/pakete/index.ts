@@ -66,3 +66,5 @@ export { abhaengigeTypen, abhaengigkeitsKonflikte, eigeneKonflikte, Namensherkun
 // Was Ablago darf (#1562): Grenze für Pakete, Stand, Ändern.
 export { DARF_HINWEIS, darfStand, setzeDarf, ueberGrenze, type DarfKontext } from './darf';
 export { UPDATE_WERTE, UpdateWerte, type WerteAuftrag, type WerteAuftragNeu } from './update-werte';
+// Gehäufte Fehler eines Pakets (#1314): Übersicht der Werkbank und Liste der Pakete.
+export { gehaeufteFehler } from './fehlerhaeufung';

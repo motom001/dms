@@ -24,6 +24,9 @@ import {
   ausloeserSchluessel,
 } from '../../../../shared/src/automatisierung';
 import { oeffentlichErreichbar } from '../../../../shared/src/auskunft';
+import type { Benutzer } from '../../../../shared/src/model';
+import type { Zugriff } from '../../kern';
+import type { InstalliertesPaket } from '../../../../shared/src/pakete';
 
 /** Uhr, Systemkonto, Kontext und Ansicht; die Felder aus dem Konstruktor abstrakt angekündigt. */
 export abstract class AutomatisierungBasis {
@@ -45,6 +48,27 @@ export abstract class AutomatisierungBasis {
     return this.d.dienst.systemkonten('automatisierung');
   }
 
+  /**
+   * Unter welchem Konto eine Automatisierung läuft (#1247): mitgelieferte unter dem Dienstkonto ihres Pakets – mit genau
+   * dessen Rechten, Sperren und Regeln (#686, #796) –, eigene unter dem Systemkonto „Automatisierung“.
+   */
+  protected async ausfuehrendes(
+    a: Pick<Automatisierung, 'herkunft' | 'paketId'>,
+  ): Promise<{ konto: Benutzer; z: Zugriff; paket: string | null }> {
+    if (a.herkunft === 'paket' && a.paketId) {
+      // Ohne Anschluss an die Konten (Tests, Werkzeuge) wie früher unter „Automatisierung“; im Betrieb setzt der Start ihn.
+      if (!this.d.dienst.dienstkonten) return this.systemAusfuehrung();
+      // Paket entfernt: Seine Automatisierungen laufen nicht mehr (sie sind verwaist und lassen sich löschen).
+      const konto = await this.d.dienst.dienstkonten(a.paketId);
+      if (!konto) throw new Fachfehler(409, t('automatisierung.konto.paket-fehlt', { paket: a.paketId }));
+      return { konto, z: await this.d.dienst.rechtepruefung.zugriff(konto), paket: a.paketId };
+    }
+    return this.systemAusfuehrung();
+  }
+  private async systemAusfuehrung() {
+    return { konto: await this.konto(), z: await this.d.dienst.postSystemmappen.systemZugriff('automatisierung'), paket: null };
+  }
+
   /* ---------- Verwalten ---------- */
 
   async kontext(): Promise<Kontextdaten> {
@@ -63,16 +87,28 @@ export abstract class AutomatisierungBasis {
             .flatMap((a) => a.dann.flatMap((d) => (d.art === 'paket' && d.aufgabe ? [d.aufgabe] : []))),
         ),
       ].sort();
+    // Wenn-Karten der Pakete (#1318): Mappentypen als Ids dieser Ablage.
+    const wennKarten = async (p: InstalliertesPaket) => {
+      const l = p.laeufer?.wennKarten;
+      if (!l?.length) return {};
+      const auf = await this.d.dienst.rechtepruefung.typverweise(p.id, pakete, k.typen);
+      return {
+        wennKarten: l.map(({ mappentypen, ...x }) => ({ ...x, ...(mappentypen?.length ? { typen: [...auf(mappentypen)] } : {}) })),
+      };
+    };
     // Ziele nach außen (#671): Eine Karte „URL aufrufen“ ohne freigegebenes Ziel ist ein Problem (rot, angehalten).
     return {
       ...k,
-      pakete: pakete.map((p) => ({
-        id: p.id,
-        name: p.name,
-        zeitplan: !!p.laeufer?.ereignisse.includes('zeitplan.ausgefuehrt'),
-        aufgaben: aufgaben(p.id),
-        ...(p.laeufer?.karten?.length ? { karten: p.laeufer.karten } : {}),
-      })),
+      pakete: await Promise.all(
+        pakete.map(async (p) => ({
+          id: p.id,
+          name: p.name,
+          zeitplan: !!p.laeufer?.ereignisse.includes('zeitplan.ausgefuehrt'),
+          aufgaben: aufgaben(p.id),
+          ...(p.laeufer?.karten?.length ? { karten: p.laeufer.karten } : {}),
+          ...(await wennKarten(p)),
+        })),
+      ),
       ziele: await this.ausleitung.ziele(),
     };
   }

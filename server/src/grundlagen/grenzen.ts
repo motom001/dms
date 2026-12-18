@@ -207,6 +207,10 @@ export const ERECHNUNG_TIEFE_MAX = 64;
 export const ERECHNUNG_ELEMENTE_MAX = 200_000;
 /** E-Rechnung: höchstens so viele Positionen werden übernommen; weitere bleiben im Original (Hinweis). */
 export const ERECHNUNG_POSITIONEN_MAX = 500;
+/** Zusatzdienst E-Rechnung (#2140): PDFs bis zu dieser Größe auf eine eingebettete E-Rechnung ansehen. */
+export const ERECHNUNG_PDF_MAX = 50 * MB;
+/** Zusatzdienst E-Rechnung: Antworten höchstens so groß (Prüfergebnis als JSON, lesbare Ansicht als HTML). */
+export const ERECHNUNG_ANTWORT_MAX = { json: MB, html: 16 * MB } as const;
 
 /* ---------- Ausgaben externer Programme (`maxBuffer`) ---------- */
 
@@ -279,8 +283,6 @@ export const DEMO_PLATZ_PRUEFEN = 200 * MB;
 export const DEMODATEN_ZIP_MAX = 200 * MB;
 /** Schutz vor ZIP-Bomben: höchstens so viele Dateien und so viel entpackt je ZIP-Datei. */
 export const DEMODATEN_ENTPACKT = { dateien: 4000, entpackt: 400 * MB };
-/** Das Verzeichnis demodaten.json. */
-export const DEMODATEN_VERZEICHNIS_MAX = MB;
 
 /* ---------- Mappen-Abläufe (#1044, Bremse) ---------- */
 

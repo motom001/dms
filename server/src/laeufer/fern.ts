@@ -73,9 +73,19 @@ export function bedieneLaeufer(v: Verbund, l: Paketlaeufer, d: Dienst): void {
   v.bediene('laeufer.aktion', ([paket, aktion, einstellungen]) =>
     l.aktion(String(paket), String(aktion), einstellungen as Record<string, unknown>),
   );
+  v.bediene('laeufer.benutzerAktion', ([paket, aktion, einstellungen, benutzer]) =>
+    l.benutzerAktion(
+      String(paket),
+      String(aktion),
+      einstellungen as Record<string, unknown>,
+      benutzer as Parameters<Paketlaeufer['benutzerAktion']>[3],
+    ),
+  );
   v.bediene('laeufer.codeGeaendert', () => l.codeGeaendert());
   v.bediene('laeufer.ereignis', ([paket, felder]) => l.ereignis(String(paket), 'paket.einstellungen_geaendert', felder as string[]));
-  v.bediene('laeufer.vektorFuer', ([text, ms, art]) => l.vektorFuer(String(text), Number(ms), art === 'dokument' ? 'dokument' : 'suche'));
+  v.bediene('laeufer.vektorFuer', ([text, ms, art, ohneKopf]) =>
+    l.vektorFuer(String(text), Number(ms), art === 'dokument' ? 'dokument' : 'suche', typeof ohneKopf === 'string' ? ohneKopf : undefined),
+  );
   v.bediene('laeufer.schnittstelle', ([paket, aktion, eingang, opt], teil) => {
     const o = opt as { bezeichnung: string; ms?: number; mitTeil?: boolean };
     return l.schnittstelle(String(paket), String(aktion), eingang as Record<string, unknown>, {
@@ -119,7 +129,7 @@ export class Fernlaeufer implements PaketLaeufer, LaeuferSicht {
     dienst.ereignisWecker = () => v.melde('laeufer.stelleZu');
     dienst.suche.vektorAnbieter = {
       paket: () => this.z.vektorPaket,
-      vektorFuer: (text, ms, art) => v.rufe('laeufer.vektorFuer', [text, ms, art], { ms: ms + 5000 }),
+      vektorFuer: (text, ms, art, ohneKopf) => v.rufe('laeufer.vektorFuer', [text, ms, art, ohneKopf], { ms: ms + 5000 }),
     };
     dienst.fragen.anbieter = {
       paket: () => this.z.antworten,
@@ -182,6 +192,14 @@ export class Fernlaeufer implements PaketLaeufer, LaeuferSicht {
   }
   aktion(paket: string, aktion: string, einstellungen: Record<string, unknown>) {
     return this.v.rufe<string>('laeufer.aktion', [paket, aktion, einstellungen]);
+  }
+  benutzerAktion(
+    paket: string,
+    aktion: string,
+    einstellungen: Record<string, unknown>,
+    benutzer: Parameters<Paketlaeufer['benutzerAktion']>[3],
+  ) {
+    return this.v.rufe<string>('laeufer.benutzerAktion', [paket, aktion, einstellungen, benutzer]);
   }
   ausprobieren(paket: string, eingang: Record<string, unknown>, probe: Probedatei) {
     return this.v.rufe<Awaited<ReturnType<Paketlaeufer['ausprobieren']>>>('laeufer.ausprobieren', [paket, eingang, probe], { ms: 180_000 });

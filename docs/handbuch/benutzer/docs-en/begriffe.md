@@ -18,6 +18,10 @@ It also says who comes across the term: everyone, only whoever administers Ablag
 The name of the program – document filing for home and small businesses. One word, only the A in capitals. When the kind of program is meant, it is still called a "DMS" (document management system).  
 See also: [Library](#ablage), [Workbench](#werkbank).
 
+<a id="app-kennwort"></a>**App password** (*App-Kennwort*) · ~ with explanation · everyone  
+A password of its own that you create at the calendar or cloud provider just for one program such as Ablago – not your main password. You can revoke it there at any time without changing your main password.  
+See also: [Connect calendar](#kalender-verbinden).
+
 <a id="darstellung"></a>**Appearance** (*Darstellung*) · ✓ everyday word · everyone  
 The area under My account in which everyone sets how Ablago looks for them – the design (for their account), the font size and the width of the areas (per device).  
 See also: [Design](#design), [My account](#mein-konto).
@@ -51,6 +55,10 @@ See also: [Field](#feld), [Calculated field](#berechnetes-feld).
 
 <a id="bedingung"></a>**Condition** (*Bedingung*) · ~ with explanation · administration  
 A view's filter on field values, counts, deadlines, personal things or the Library attribute, e.g. a field equal to "current user", "is my favourite" or "Library is also used for work".
+
+<a id="kalender-verbinden"></a>**Connect calendar** (*Kalender verbinden*) · ✓ everyday word · everyone  
+Each person enters the address, user name and app password of their own calendar under My account → Connections → Calendar (for instance Nextcloud or iCloud). Ablago then writes the deadlines, reminders and tasks they may see into it as all-day events; titles only if they switch it on. Disconnecting removes the entries again. Only with the package “Calendar (CalDAV)”.  
+See also: [App password](#app-kennwort), [Sync](#abgleich).
 
 <a id="standardwert"></a>**Default value** (*Standardwert*) · ~ with explanation · administration  
 The prefilled value of a field when creating a folder, also with placeholders such as a number sequence.
@@ -119,6 +127,10 @@ See also: [Link (field)](#verweis).
 <a id="mein-konto"></a>**My account** (*Mein Konto*) · ✓ everyday word · everyone  
 The personal settings of the signed-in user – one click on your own name at the top right, then "My account". We describe paths the way you click, e.g. "My account → Security → Passkeys".
 
+<a id="meine-gerate"></a>**My devices** (*Meine Geräte*) · ✓ everyday word · everyone  
+Section in My account with the programs and devices a person has connected to their Ablago, such as Thunderbird. Each device shows when it was last used and whether it came from the home network or from outside; "Disconnect" takes effect immediately. Ablago decides what a device may do. Where you are signed in with a browser is under Security → Signed-in devices.  
+See also: [API](#api), [Deliver post](#post-einliefern).
+
 <a id="hinweis-von-paketen"></a>**Note from a package** (*Hinweis von Paketen*) · ✓ everyday word · everyone  
 A short sentence that a package sets on a folder, e.g. "The items add up to €118.40, the invoice says €120.80". It appears in yellow in the notes line above the tabs, always with the name of the package, and never stops you saving.  
 See also: [Calculated field](#berechnetes-feld), [Package](#paket).
@@ -164,6 +176,10 @@ See also: [Whereabouts of original documents](#verbleib-originaldokumente), [Fol
 
 <a id="unteransicht"></a>**Sub-view** (*Unteransicht*) · ~ with explanation · administration  
 A view below another one. It inherits its permissions.
+
+<a id="abgleich"></a>**Sync** (*Abgleich*) · ✓ everyday word · everyone  
+Ablago brings the connected calendar up to date with the Library – a few minutes after a change and every night. New dates are added, moved ones replaced, dropped ones removed; other entries stay untouched. How the last sync went is shown in My account.  
+See also: [Connect calendar](#kalender-verbinden).
 
 <a id="systemmappentyp"></a>**System folder type** (*Systemmappentyp*) · ~ with explanation · administration  
 A folder type that Ablago brings itself – User, Role and Post.  
@@ -232,6 +248,10 @@ See also: [Document](#dokument), [Version](#version).
 <a id="zuordnen"></a>**Assign** (*Zuordnen*) · ✓ everyday word · everyone  
 Assigning post to an existing or new folder. The documents move into the folder's tab in the process.
 
+<a id="felder-andern"></a>**Change fields** (*Felder ändern*) · ✓ everyday word · everyone  
+Filling, overwriting or clearing one field in many selected folders in one step. Each folder is changed as if by hand, with rights, history and automations; the run continues in the background. Only full administration and roles with the right "Change several folders at once" may do this.  
+See also: [Administration right](#verwaltungsrecht), [Role](#rolle).
+
 <a id="kanal"></a>**Channel** (*Kanal*) · ✗ technical term · everyone  
 How post came into Ablago or went out. Ablago sets Uploaded, email, Folder (intake folder) and API itself; Scan, Import and WebDAV can be chosen by hand in the list.
 
@@ -239,17 +259,25 @@ How post came into Ablago or went out. Ablago sets Uploaded, email, Folder (inta
 An amount you get back (also a refund) – in Ablago an amount with a minus, e.g. "−£25.00". This only works for amount fields where the administration has ticked "Allow negative amounts"; the field then says "Enter it with a minus".  
 See also: [Field](#feld).
 
+<a id="startseite-anpassen"></a>**Customise home page** (*Startseite anpassen*) · ✓ everyday word · everyone  
+Everyone puts together their own home page – which tiles it shows, in which order and size (small, medium, large). Any view can be added as a number or a list, and folders can be pinned. Applies only to yourself; "Back to default" restores the home page as shipped.  
+See also: [Tile](#kachel), [View](#ansicht), [Pin](#anheften).
+
 <a id="frist"></a>**Deadline** (*Frist*) · ✓ everyday word · everyone  
 A task that arises from a date field with a lead time, e.g. "Cancel by …".  
 See also: [Reminder](#erinnerung), [To do](#zu-erledigen).
+
+<a id="standardkonto"></a>**Default account** (*Standardkonto*) · ✓ everyday word · everyone  
+An account with "Default for transfers" ticked. Ablago suggests it in the field "Account" of an invoice to be paid by bank transfer when it recognises no other – uncertain, for you to check. There is one per person (the account whose only holder they are) and one for the household (joint account or account without holder); ticking it at another account for the same people turns it off at the previous one.  
+See also: [Fill from document](#aus-dokument-fullen).
 
 <a id="richtung-post"></a>**Direction (post)** (*Richtung (Post)*) · ✓ everyday word · everyone  
 Whether post is incoming or outgoing. "Send by email" creates outgoing post.  
 See also: [Post](#post).
 
 <a id="e-rechnung"></a>**E-invoice** (*E-Rechnung*) · ~ with explanation · everyone  
-An invoice as structured data (XML) according to EN 16931 – XRechnung (UBL or CII, as a separate XML file) or ZUGFeRD/Factur-X (the XML is inside the PDF). "Fill in from document" takes over details and items directly from the data; the original stays unchanged.  
-See also: [Archive version](#archivfassung).
+An invoice as structured data (XML) according to EN 16931 – XRechnung (UBL or CII, as a separate XML file) or ZUGFeRD/Factur-X (the XML is inside the PDF). "Fill in from document" takes over details and items directly from the data; the original stays unchanged. With the e-invoice add-on service, Ablago checks them ("Valid e-invoice", "E-invoice with 2 errors") and shows them readable.  
+See also: [Archive version](#archivfassung), [Add-on service](#zusatzdienst).
 
 <a id="export"></a>**Export** · ~ with explanation · everyone  
 Downloading selected folders of a view as Excel, CSV, ZIP or PDF.  
@@ -283,6 +311,10 @@ An address of a view or folder, e.g. via "Copy link" – also readable via folde
 <a id="erwahnung"></a>**Mention** (*Erwähnung*) · ✓ everyday word · everyone  
 Naming a folder with @ in formatted text or a note – a user is the special case with an account. A mentioned user gets a task; for other folders, those who have it as a favourite hear about it. The current title is shown.
 
+<a id="zusammenfuhren"></a>**Merge** (*Zusammenführen*) · ✗ technical term · everyone  
+Turning two folders of the same type that were created twice into one. Documents, notes, tasks and references move to the folder that stays; the other goes to the bin.  
+See also: [Bin](#papierkorb), [Link (field)](#verweis).
+
 <a id="neue-post"></a>**New post** (*Neue Post*) · ✓ everyday word · everyone  
 The view with post that has not yet been assigned or completed. Whoever is given post additionally has the task "Post for you".
 
@@ -300,6 +332,10 @@ See also: [Parent folder](#ubergeordnete-mappe), [Is part of another folder](#is
 <a id="weitergeben"></a>**Pass on** (*Weitergeben*) · ✓ everyday word · everyone  
 Transferring a task to another user.
 
+<a id="anheften"></a>**Pin** (*Anheften*) · ✓ everyday word · everyone  
+Put a folder on your own home page as a tile ("Pin to home page" in the "Folder ▾" menu). The tile shows the folder and the folders linked to it – only as long as you may read it. Views are pinned in the tree on the left.  
+See also: [Customise home page](#startseite-anpassen), [Favourites](#favoriten).
+
 <a id="geplant"></a>**Planned** (*Geplant*) · ✓ everyday word · everyone  
 Area at the top of a folder with everything still to come there – reminders, follow-ups and other runs from automation templates. What has run disappears and is in the history. “paused” means the person who set it up may no longer carry it out; the administrators see this.  
 See also: [Reminder](#erinnerung), [Automation template](#automatisierungsvorlage).
@@ -312,9 +348,17 @@ See also: [New post](#neue-post), [Assign](#zuordnen), [Channel](#kanal), [Direc
 A small image of the first page next to a PDF or image in the document list; created in the background and not backed up.  
 See also: [Document](#dokument).
 
+<a id="beleg"></a>**Receipt** (*Beleg*) · ✓ everyday word · everyone  
+A folder listed under "Receipts" of another folder because it refers to it – e.g. wage tax certificate, donation receipt or invoice on the tax year (Finances package). "Download for your taxes" (Folder ▾) gives all receipts of a tax year as a ZIP file – one directory per type, the archive version if there is one, plus an overview as CSV and PDF with date, issuer, type and amount. Needs the export right. Elsewhere also called: tax documents, documents for the tax adviser, proof.  
+See also: [Links (tab)](#verknupfungen), [Export](#export), [Archive version](#archivfassung).
+
 <a id="erinnerung"></a>**Reminder** (*Erinnerung*) · ✓ everyday word · everyone  
 A to do set by hand for a particular day (folder ▾ → Remind). Until that day it is listed on the folder under “Planned”; technically a run of the automation template “Remind”. Elsewhere also called: follow-up, resubmission.  
 See also: [Planned](#geplant), [Automation template](#automatisierungsvorlage).
+
+<a id="dokumente-anfordern"></a>**Request documents** (*Dokumente anfordern*) · ✓ everyday word · everyone  
+Under New post, create an upload link through which others send files without an account. They arrive as new post for the chosen person.  
+See also: [Upload link](#hochlade-link), [New post](#neue-post).
 
 <a id="suchfeld-oben"></a>**Search box at the top** (*Suchfeld oben*) · ✓ everyday word · everyone  
 The one search box in the header, on every page of the Library. Enter shows all hits in the advanced search; in a view it filters the list and shows the scope as a chip “in: …”.  
@@ -331,6 +375,10 @@ See also: [Post](#post), [New post](#neue-post).
 Something a person should do on a folder. Kinds are Doesn't fit, Mention, Assigned (given by hand), Post for you, Deadline, Reminder, stand-in and Access request.  
 See also: [To do](#zu-erledigen), [Deadline](#frist), [Reminder](#erinnerung), [Job](#auftrag).
 
+<a id="kachel"></a>**Tile** (*Kachel*) · ✓ everyday word · everyone  
+A field on the home page (and the workbench overview) with a number or a short list and one click behind it, e.g. "To do" or a view.  
+See also: [Customise home page](#startseite-anpassen).
+
 <a id="an-post"></a>**To (post)** (*An (Post)*) · ✓ everyday word · everyone  
 Who incoming post in the household is for – a person (user). While the post is new, it is listed under “To do” for them with the task “Post for you”; that only happens when “To” is a user. The addresses of a sent email are in “To (address)”. Formerly the field was called “For”.  
 See also: [Post](#post), [From (post)](#von-post).
@@ -342,6 +390,10 @@ See also: [Task](#aufgabe), [Deadline](#frist).
 <a id="zum-nachsehen"></a>**To review** (*Zum Nachsehen*) · ~ with explanation · everyone  
 List in the Library with everything Ablago applied on its own with “Do everything, I check afterwards” – post assigned, empty fields filled, folder created –, newest first, with the reason. Each entry has “Correct”, “Wrong” (undoes it and notes that it was wrong) and “Undo”. On the left among the views while something is open, and as a notice on the home page.  
 See also: [What Ablago may do](#was-ablago-darf), [New post](#neue-post), [History](#historie).
+
+<a id="hochlade-link"></a>**Upload link** (*Hochlade-Link*) · ~ with explanation · everyone  
+A link with an expiry date, a maximum number of files and optionally a password. Whoever has it only sees the name of the Library and the text of the requesting person and can upload files – nothing from the Library itself. Can be revoked at any time; every upload is recorded in the post's history and in the log.  
+See also: [Request documents](#dokumente-anfordern), [New post](#neue-post).
 
 ## Administration (workbench) {#verwaltung-werkbank}
 
@@ -428,6 +480,10 @@ See also: [Self-test](#selbsttest).
 Short sentence in the basics of a folder type (at most 300 characters), e.g. "Contains invoice number, amount and payment deadline". Helps recognition assign a document to the right folder type. The description is for people, this sentence for recognition.  
 See also: [Can be created from post](#kann-aus-post-angelegt-werden).
 
+<a id="wenn-karte-eines-pakets"></a>**If card of a package** (*Wenn-Karte eines Pakets*) · ~ with explanation · administration  
+If card that a package with code declares in its manifest (e.g. "New invoice recognised") and only triggers itself through its service account. In the editor it is listed under "Package: name"; values sent along are available as placeholders, only as declared. With declared folder types, each trigger names a folder the package may read. If the package no longer offers the card, automations on it are switched off.  
+See also: [Call from outside](#aufruf-von-auen), [Run package on schedule](#paket-nach-zeitplan-ausfuhren), [Service account](#dienstkonto).
+
 <a id="von-ablago-mitgeliefert"></a>**Included with Ablago** (*Von Ablago mitgeliefert*) · ~ with explanation · administration  
 Section under Workbench → Packages for what Ablago itself does with documents – text from PDF and text recognition, archive version (PDF/A), convert, edit PDF, letter layout, read e-invoice. Each is shown like a package, with a switch on/off and its settings; it cannot be removed. If a package can do a task too, you choose under "Who does this?" who does it.  
 See also: [Package](#paket).
@@ -453,6 +509,10 @@ A connected email account (IMAP) from which Ablago fetches post.
 <a id="darf-an-dienste-im-netz-gehen"></a>**May go to services on the network** (*Darf an Dienste im Netz gehen*) · ~ with explanation · administration  
 Tick on the folder type, in the Permissions section right below “Default” – content of this folder type may leave Ablago through a package with network access, for example for “Ask your library” or a translation. Without the tick the folder type stays in Ablago. Applies to every package with network access that receives content, not only AI. Short form in lists “allowed on the network” or “stays in Ablago”. Not a permission rule – those decide who sees a folder, the tick decides where content flows.  
 See also: [What Ablago may do](#was-ablago-darf), [Permissions](#berechtigungen), [Package](#paket).
+
+<a id="namensregel"></a>**Naming rule** (*Namensregel*) · ~ with explanation · administration  
+A template on a documents tab that names new documents there – such as {datum} {von} {betreff}. Placeholders as in the title template, plus the folder title, the date the document arrived and the previous file name. Applies when uploading in the folder and when filing from the post; the extension stays and the original name is kept. "Name by rule" in a document's menu renames existing documents. Elsewhere also called: naming scheme, file naming pattern.  
+See also: [Placeholder](#platzhalter), [Tab](#register).
 
 <a id="nummernkreis"></a>**Number sequence** (*Nummernkreis*) · ✗ technical term · administration  
 Sequential numbers following a pattern such as {jjjj}-R{zaehler:4} (giving e.g. 2026-R0001), for instance for invoice numbers.
@@ -616,6 +676,10 @@ See also: [Otherwise](#sonst), [Backup](#sicherung).
 <a id="zugriffsstufe"></a>**Access level** (*Zugriffsstufe*) · ~ with explanation · administration  
 For Ablago as a program on the PC – who may reach Ablago, in three levels – only your own Windows user, all users of this PC, or also other devices on the network. Can only be changed when Ablago was started via the Ablago icon.
 
+<a id="zusatzdienst"></a>**Add-on service** (*Zusatzdienst*) · ✗ technical term · administration  
+A separate container next to Ablago in the home network for something that does not belong in Ablago's image – such as the e-invoice add-on service with KoSIT's tools (Java) for checking e-invoices and showing them readable. Optional; without it everything stays as before. Ablago reaches it through an internal Docker network and an address in the Workbench.  
+See also: [E-invoice](#e-rechnung), [Built-in tool](#eingebautes-werkzeug).
+
 <a id="api"></a>**API** · ✗ technical term · advanced users  
 The interface through which programs work with Ablago. Access with a personal API key.
 
@@ -632,6 +696,14 @@ The command "dms" in the container for emergencies and operation.
 
 <a id="debug-modus"></a>**Debug mode** (*Debug-Modus*) · ✗ technical term · advanced users  
 A more detailed technical log for troubleshooting.
+
+<a id="post-einliefern"></a>**Deliver post** (*Post einliefern*) · ~ with explanation · everyone  
+Level of a key that an email program gets when it is connected. It may only put emails into New post and read their state, nothing else – no folders, no search, no drive.  
+See also: [My devices](#meine-gerate), [API](#api).
+
+<a id="gerat-auf-dem-ablago-lauft"></a>**device Ablago runs on** (*Gerät, auf dem Ablago läuft*) · ✓ everyday word · administration  
+The computer Ablago is installed on – a NAS, a mini PC or Raspberry Pi, a rented server or a container at a cloud provider. Texts that hold for every setup call it this; "NAS" is only written where only a NAS is meant (such as its Docker interface), and then next to the way at a cloud provider (its log, its volume).  
+See also: [Emergency sheet](#notfallblatt), [Backup](#sicherung), [Log](#protokoll).
 
 <a id="notfallkontakt"></a>**Emergency contact** (*Notfallkontakt*) · ✓ everyday word · administration  
 A person you trust who should be asked in an emergency. They appear on the emergency sheet and get a short info email, but no access.  
@@ -660,6 +732,10 @@ Work that Ablago does in the background and whose progress you can see, e.g. ful
 The secret key with which password fields and backups are encrypted. It is never in the database. The fixed name of a field, on the other hand, is called identifier.  
 See also: [Fingerprint](#fingerabdruck), [Emergency sheet](#notfallblatt).
 
+<a id="grenzen-und-warnungen"></a>**Limits and warnings** (*Grenzen und Warnungen*) · ✓ everyday word · administration  
+The page where you set when Ablago warns or holds back – thresholds for storage space, from when a database access counts as long, prices and budget of the AI (Workbench → Settings → Limits and warnings). System health shows the values in operation.  
+See also: [System health](#systemzustand), [Storage space](#speicherplatz).
+
 <a id="lasttest-daten"></a>**Load test data** (*Lasttest-Daten*) · ✓ everyday word · administration  
 Many generated folders with random values that the load test creates for its measurements; only in load test mode, not in the workbench. To try Ablago with consistent documents, use the demo data.
 
@@ -672,6 +748,10 @@ A temporary lock for users with an announcement, e.g. during a restore.
 
 <a id="wartungsoperationen"></a>**Maintenance operations** (*Wartungsoperationen*) · ✗ technical term · administration  
 One-off upkeep work, e.g. assigning numbers retrospectively.
+
+<a id="liesmich"></a>**README** (*LIESMICH*) · ✓ everyday word · administration  
+The text file in the ZIP that Ablago delivers when a backup is downloaded (README.txt; LIESMICH.txt in German). For people, it gives the date, occasion, version, scope, the fingerprint of the key, the space needed to restore and the checksum – and what to do next. Without personal details, because the ZIP is not encrypted.  
+See also: [Backup](#sicherung), [Fingerprint](#fingerabdruck), [Emergency sheet](#notfallblatt).
 
 <a id="gemeldete-fehler"></a>**Reported problems** (*Gemeldete Fehler*) · ✓ everyday word · administration  
 Problems that users have submitted via "Report a problem" (Workbench → Reported problems).
@@ -692,7 +772,7 @@ See also: [System health](#systemzustand).
 
 <a id="systemzustand"></a>**System health** (*Systemzustand*) · ~ with explanation · administration  
 How the server is doing right now – storage space with warning thresholds, shrinking large PDFs and the load of CPU, memory and network (Workbench → Maintenance and troubleshooting → system health). It means the state in operation, not the configuration.  
-See also: [Storage space](#speicherplatz).
+See also: [Storage space](#speicherplatz), [Limits and warnings](#grenzen-und-warnungen).
 
 <a id="probe-wiederherstellung"></a>**Test restore** (*Probe-Wiederherstellung*) · ~ with explanation · administration  
 Checks a backup without touching the real data.

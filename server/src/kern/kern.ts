@@ -297,6 +297,64 @@ export class Kern {
     return (await this.repo.holeMappe(mappeId))?.typId ?? null;
   }
 
+  /* ---------- Aufgaben ändern und melden (#2166) ---------- */
+  // Wer eine Aufgabe erledigt, weitergibt oder ändert, nimmt diese Wege statt des Repos: Der Abgleich der Kalender erfährt
+  // es über den Ausgangskorb (aufgabe.erledigt, aufgabe.geaendert).
+
+  private async aufgabeMelden(
+    art: 'aufgabe.erledigt' | 'aufgabe.geaendert',
+    a: { id: string; mappeId: string; empfaengerId?: string | null },
+    von: string | null,
+    extra: Record<string, unknown> = {},
+  ) {
+    const daten = { aufgabe: a.id, mappe: a.mappeId, typ: await this.typVon(a.mappeId), empfaenger: a.empfaengerId ?? null, ...extra };
+    await this.ereignis(art, daten, von);
+  }
+
+  /** Aufgabe erledigen (aufgabe.erledigt, nur wenn sie offen war). */
+  async erledigeAufgabe(id: string, von: string | null): Promise<void> {
+    const a = await this.repo.holeAufgabe(id);
+    await this.repo.erledigeAufgabe(id, von);
+    if (a && !a.erledigt) await this.aufgabeMelden('aufgabe.erledigt', a, von);
+  }
+
+  /** Aufgabe weitergeben (aufgabe.geaendert mit Empfänger vorher und nachher). */
+  async delegiereAufgabe(id: string, an: string | null, von: string | null = null): Promise<void> {
+    const a = await this.repo.holeAufgabe(id);
+    await this.repo.delegiereAufgabe(id, an);
+    if (a && (a.empfaengerId ?? null) !== an)
+      await this.aufgabeMelden('aufgabe.geaendert', { ...a, empfaengerId: an }, von, { vorher: a.empfaengerId ?? null });
+  }
+
+  /** Text einer offenen Aufgabe ersetzen (aufgabe.geaendert). */
+  async aendereAufgabeText(id: string, text: string): Promise<void> {
+    const a = await this.repo.holeAufgabe(id);
+    await this.repo.aendereAufgabeText(id, text);
+    if (a && a.text !== text) await this.aufgabeMelden('aufgabe.geaendert', a, null, { vorher: a.empfaengerId ?? null });
+  }
+
+  /** Antwortfrist einer Auskunft verlängern (aufgabe.geaendert, wenn es geklappt hat). */
+  async verlaengereFrist(id: string, datum: string, text: string, von: string | null): Promise<boolean> {
+    const ok = await this.repo.verlaengereFrist(id, datum, text);
+    const a = ok ? await this.repo.holeAufgabe(id) : undefined;
+    if (a) await this.aufgabeMelden('aufgabe.geaendert', a, von, { vorher: a.empfaengerId ?? null });
+    return ok;
+  }
+
+  /**
+   * Geplante Erinnerung angelegt, geändert oder gelöscht (#2166): für wen sie ist (Empfänger, sonst wer sie angelegt
+   * hat) – vorher und nachher.
+   */
+  async erinnerungMelden(
+    a: { mappeId: string; empfaengerId?: string | null; erstelltVon?: string | null },
+    von: string | null,
+    vorher?: { empfaengerId?: string | null; erstelltVon?: string | null },
+  ): Promise<void> {
+    const typ = await this.typVon(a.mappeId);
+    const fuer = new Set([a.empfaengerId ?? a.erstelltVon, vorher ? (vorher.empfaengerId ?? vorher.erstelltVon) : null]);
+    for (const benutzer of fuer) if (benutzer) await this.ereignis('erinnerung.geaendert', { mappe: a.mappeId, typ, benutzer }, von);
+  }
+
   /** Aufbewahrung in Tagen; 0 = kein Papierkorb (Löschen ist sofort endgültig). */
   async papierkorbTage(): Promise<number> {
     if (!this.einstellungen) return 0;

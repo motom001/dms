@@ -14,6 +14,7 @@ import { FremdeMappenVorschau, Herausgeber, SprachVorschau, VorgabenVorschau } f
 import {
   Abhaengigkeiten,
   Ablaufvorlagen,
+  ArchivNeuHaken,
   BeispieleHaken,
   Einleitung,
   EinstellungenHinweis,
@@ -25,6 +26,7 @@ import {
   TypenListe,
   VorschauKnoepfe,
 } from './paket-vorschau/teile';
+import { UpdateSchritte } from './paket-vorschau/update-schritte';
 import { useVorschau, type VorschauAntwort } from './paket-vorschau/zustand';
 
 /** Teile der Vorschau stehen seit #1279 unter paket-vorschau/; diese Datei bleibt die Tür. */
@@ -59,13 +61,42 @@ export function MeldungBox({ m }: { m?: Meldung }) {
   ) : null;
 }
 
+type VorschauEigenschaften = Parameters<typeof VorschauListe>[0];
+
+/** Ein Update mit eigenen Knöpfen läuft in Schritten wie das Installieren (#1817); „Alle aktualisieren“ bleibt eine Liste. */
+export function VorschauBlock(x: VorschauEigenschaften) {
+  return x.v.update && x.los ? <UpdateBlock {...x} los={x.los} /> : <VorschauListe {...x} />;
+}
+
+/** Update in Schritten (#1817): derselbe Zustand wie die Liste, andere Darstellung. */
+function UpdateBlock({
+  v,
+  warnung,
+  los,
+  abbrechen,
+  titel,
+  abbrechenText = t('werkbank.pakete.abbrechen'),
+  herkunftBestaetigt = false,
+}: VorschauEigenschaften & { los: NonNullable<VorschauEigenschaften['los']> }) {
+  const z = useVorschau({ v, warnung, herkunftBestaetigt, ohne: [] });
+  return (
+    <section className="blatt" aria-label={t('werkbank.pakete.vorschau')}>
+      <h2 className="h3">
+        {titel ?? t('werkbank.pakete.update-auf', { version: v.paket.version })}
+        <Herausgeber wer={v.paket.herausgeber} geprueft={v.paket.herausgeberGeprueft} />
+      </h2>
+      <UpdateSchritte v={v} z={z} los={los} abbrechen={abbrechen} abbrechenText={abbrechenText} />
+    </section>
+  );
+}
+
 /**
  * Vorschau mit Namen, Abhängigkeiten und Beispielen. Bei Paketen außerhalb des offiziellen
  * Katalogs (#189) eine deutliche Warnung, die man ausdrücklich bestätigen muss.
  * Auch im Einrichtungsassistenten und für Sammeldateien (#460, #461): je Paket ein Block, eigene Überschrift
  * und „Auslassen“ statt „Abbrechen“.
  */
-export function VorschauBlock({
+function VorschauListe({
   v,
   warnung,
   los,
@@ -138,10 +169,18 @@ export function VorschauBlock({
       )}
       <Abhaengigkeiten v={v} z={z} />
       <BeispieleHaken v={v} z={z} />
+      <ArchivNeuHaken v={v} z={z} />
       {/* Mitgelieferte Automatisierungen (#1174): Schalter statt Haken – angelegt werden alle, gewählt wird, welche gleich laufen. */}
       {z.neueAutos.length > 0 && (
         <section className="stapel" aria-label={tx('pakete.ablauf.automatisierungen')}>
           <h3>{tx('pakete.ablauf.automatisierungen')}</h3>
+          {/* Dienstkonto je Paket (#1247): unter welchem Konto und mit welchen Rechten sie laufen. */}
+          <p className="leise">
+            {tx(
+              v.laeufer ? 'pakete.ablauf.automatisierungen.laeuft-als-mit-code' : 'pakete.ablauf.automatisierungen.laeuft-als-ohne-code',
+              { name: v.paket.name },
+            )}
+          </p>
           <AutomatisierungenSchalter
             aus={z.ohneAuto}
             setAus={z.setOhneAuto}

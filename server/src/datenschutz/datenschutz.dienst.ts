@@ -37,9 +37,13 @@ import {
   type BenutzerAuskunftVorschau,
   auswahlProbleme as auskunftProbleme,
   type Datenschutz,
+  AUSKUNFT_VERLAENGERUNG_MONATE,
   FRIST_SCHLUESSEL,
+  FRIST_VERLAENGERT,
   FRIST_TEXT_ANFANG,
   fristBis,
+  istFristSchluessel,
+  VERLAENGERUNG_GRUND_MAX,
   liesAuswahl,
   liesDatenschutz,
   personenTypen,
@@ -640,6 +644,52 @@ export class DatenschutzDienst {
   }
 
   /**
+   * Antwortfrist verlängern (#669, Art. 12 Abs. 3 Satz 2 DSGVO): einmal um zwei Monate, nur mit Begründung und nur bis
+   * zum Ende der bisherigen Frist. Die Begründung steht in der Historie der Person und im Text der Aufgabe; eine Mappe,
+   * die die Anfrage gemeldet hat, erfährt nur den Zustand „verlängert“. Der Person Bescheid geben bleibt Sache des
+   * Verantwortlichen (das sagt die Oberfläche).
+   */
+  async auskunftVerlaengern(aufgabeId: string, e: unknown, z: Zugriff, von: string): Promise<Aufgabe> {
+    const grund = String(((e ?? {}) as Record<string, unknown>).begruendung ?? '')
+      .replace(/\r\n/g, '\n')
+      .trim();
+    if (!grund) throw new Fachfehler(400, t('meldungen.dienst.auskunft-verlaengern-grund'));
+    if (grund.length > VERLAENGERUNG_GRUND_MAX)
+      throw new Fachfehler(400, t('meldungen.dienst.auskunft-verlaengern-zu-lang', { max: VERLAENGERUNG_GRUND_MAX }));
+    const a = await this.repo.holeAufgabe(aufgabeId);
+    if (!a || a.art !== 'manuell' || !istFristSchluessel(a.feldKey) || !a.datum)
+      throw new Fachfehler(404, t('meldungen.dienst.auskunft-verlaengern-keine-frist'));
+    const m = await this.pruefeRecht(z, a.mappeId, 'R');
+    if (a.erledigt) throw new Fachfehler(409, t('meldungen.dienst.auskunft-verlaengern-erledigt'));
+    if (a.feldKey !== FRIST_SCHLUESSEL) throw new Fachfehler(409, t('meldungen.dienst.auskunft-verlaengern-schon'));
+    if (heuteIn() > a.datum) throw new Fachfehler(409, t('meldungen.dienst.auskunft-verlaengern-abgelaufen'));
+    const bis = fristBis(a.datum, AUSKUNFT_VERLAENGERUNG_MONATE);
+    const text = t('meldungen.dienst.auskunft-verlaengert-aufgabe', {
+      wert: m.titel || t('meldungen.dienst.ohne-titel'),
+      datumText: datumText(bis),
+      grund,
+    });
+    if (!(await this.kern.verlaengereFrist(a.id, bis, text, von)))
+      throw new Fachfehler(409, t('meldungen.dienst.auskunft-verlaengern-schon'));
+    await this.notiere(m.id, von, 'aufgabe', {
+      text: t('meldungen.dienst.auskunft-verlaengert', { datumText: datumText(bis), vorher: datumText(a.datum), grund }),
+      aufgabe: a.id,
+      aufgabenart: a.art,
+      fuer: a.empfaengerId,
+      aufgabentext: text,
+      verlaengert: true,
+    });
+    if (a.anlass?.art === 'auskunft')
+      await this.kern.ereignis(
+        'auskunft.zustand',
+        { mappe: a.anlass.anfrage, typ: await this.kern.typVon(a.anlass.anfrage), person: m.id, zustand: 'verlaengert', auskunft: null },
+        von,
+      );
+    protokoll.modul('datenschutz').info('Antwortfrist einer Auskunft verlängert', { mappeId: m.id, aufgabe: a.id, bis });
+    return this.leiteUm({ ...a, datum: bis, text, feldKey: FRIST_VERLAENGERT });
+  }
+
+  /**
    * Liste der Auskünfte (#668): aus Historie (Nachweis auch nach dem Löschen der ZIP), bereitliegenden Dateien und
    * offenen Antwortfristen. `laufend`: der gerade erzeugte Auftrag (nur einer zur Zeit).
    */
@@ -649,7 +699,7 @@ export class DatenschutzDienst {
   ): Promise<AuskunftEintrag[]> {
     const historie = await this.repo.historieArt('auskunft', 2000);
     const fristen = (await this.repo.offeneAufgaben({})).filter(
-      (a) => a.art === 'manuell' && (a.feldKey === FRIST_SCHLUESSEL || a.text.startsWith(FRIST_TEXT_ANFANG)),
+      (a) => a.art === 'manuell' && (istFristSchluessel(a.feldKey) || a.text.startsWith(FRIST_TEXT_ANFANG)),
     );
     const ids = [
       ...new Set([
@@ -677,6 +727,7 @@ export class DatenschutzDienst {
         mappeTitel: f.mappeTitel,
         datum: f.datum ?? null,
         erstellt: f.erstellt,
+        verlaengert: f.feldKey !== FRIST_SCHLUESSEL && istFristSchluessel(f.feldKey),
       })),
     });
   }

@@ -14,25 +14,37 @@
  * Mappe, die die Person nicht lesen darf.
  *
  * Bei „Was Ablago darf“ → „Nichts von sich aus“ rechnet Ablago nichts im Hintergrund.
+ *
+ * KI-Dienst als zweite Stufe (#1933): Ein Dienst im Netz kostet je Aufruf. Standard („KI fragen: nur bei unsicheren
+ * Briefen“) rechnet Ablago erst ohne ihn; nur wenn der beste lokale Mappentyp unter der KI-Schwelle liegt (Vorgabe: unter
+ * „sicher“), fragt es ihn für „Wohin gehört das?“ und „Aus Dokument ausfüllen“. Ausgefüllt per KI wird nur der beste Typ;
+ * die übrigen rechnet die eingebaute Erkennung, und wählt jemand beim Öffnen einen davon, rechnet Ablago ihn dann live.
  */
 import { createHash } from 'node:crypto';
 import { liesDarf, DARF_EINSTELLUNG } from '../../../shared/src/darf';
 import { GELERNTES_EINSTELLUNG } from '../../../shared/src/gelerntes';
-import type { Klassifizierung as Ergebnis } from '../../../shared/src/klassifizierung';
+import {
+  KI_SCHWELLE_EINSTELLUNG,
+  KI_WANN_EINSTELLUNG,
+  type Klassifizierung as Ergebnis,
+  type KiWann,
+} from '../../../shared/src/klassifizierung';
+import { t } from '../sprache/sprache';
 import type { MappenBezug } from '../../../shared/src/model';
 import { ohneErkennung } from '../../../shared/src/anlagen';
 import type { Einstellungen } from '../einstellungen/einstellungen';
 import type { Zugriff } from '../kern';
-import { protokoll } from '../protokoll/protokoll';
+import { leise, protokoll } from '../protokoll/protokoll';
 import type { Repo } from '../repo';
 import type { TypVorschlaege } from './erkennung-hilfen';
+import type { KlassOptionen } from './klassifizierung';
 
 const log = protokoll.modul('ablage');
 
 /** Für so viele der wahrscheinlichsten Typen werden Felder und Abgleich mitgerechnet. */
 const VORBERECHNET_TYPEN = 3;
 /** Einstellungen, die das Ergebnis bestimmen (Schwelle, Weg für „Aus Dokument ausfüllen“). */
-const EINSTELLUNGEN = ['erkennung_engine', 'erkennung_schwelle', GELERNTES_EINSTELLUNG];
+const EINSTELLUNGEN = ['erkennung_engine', 'erkennung_schwelle', GELERNTES_EINSTELLUNG, KI_WANN_EINSTELLUNG, KI_SCHWELLE_EINSTELLUNG];
 
 type Klass = Ergebnis & { bezuege: Record<string, MappenBezug> };
 
@@ -43,15 +55,32 @@ export interface Vorberechnet {
   zeit: string;
   ms: number;
   klass: Klass;
-  je: Record<string, { vorschlaege: TypVorschlaege | null; abgleich: unknown }>;
+  /**
+   * Je Typ Felder und Abgleich. `live` (#1933): Für diesen Typ hätte „Aus Dokument ausfüllen“ einen KI-Dienst gefragt,
+   * im Hintergrund rechnete aber nur die eingebaute Erkennung (nicht der beste Typ) – beim Öffnen rechnet Ablago ihn neu.
+   */
+  je: Record<string, { vorschlaege: TypVorschlaege | null; abgleich: unknown; live?: true }>;
+  /**
+   * KI-Dienst (#1933): `gefragt` – unsicherer Brief oder „bei jedem Brief“; `gespart` – lokal schon sicher genug;
+   * fehlt – kein KI-Dienst gewählt.
+   */
+  ki?: 'gefragt' | 'gespart';
 }
 
 /** Was die Vorberechnung von der Erkennung braucht. */
 export interface Rechner {
-  klassifiziere(eingabe: unknown, z?: Zugriff): Promise<Klass>;
-  fuerTyp(typId: string, eingabe: unknown, z?: Zugriff): Promise<TypVorschlaege>;
+  klassifiziere(eingabe: unknown, z?: Zugriff, opt?: KlassOptionen): Promise<Klass>;
+  fuerTyp(typId: string, eingabe: unknown, z?: Zugriff, opt?: { ohneNetz?: boolean }): Promise<TypVorschlaege>;
   abgleichDokumente(eingabe: unknown, z?: Zugriff): Promise<unknown>;
+  /** Fragt „Wohin gehört das?“ einen KI-Dienst (#1933)? */
+  kiKlassifiziert(): Promise<boolean>;
+  /** Name des KI-Diensts, den „Aus Dokument ausfüllen“ für diesen Typ fragen würde, sonst null. */
+  kiFuerTyp(typId: string): Promise<string | null>;
+  kiWann(): Promise<KiWann>;
+  kiSchwelle(): Promise<number>;
 }
+
+const prozent = (x: number) => Math.round(x * 100);
 
 const gleich = (a: readonly string[], b: readonly string[]) => a.length === b.length && [...a].sort().join() === [...b].sort().join();
 const ids = (x: unknown): string[] => (Array.isArray(x) ? [...new Set(x.filter((y): y is string => typeof y === 'string'))] : []);
@@ -139,21 +168,23 @@ export class Vorberechnung {
       if (!dokumente) return false;
       const start = Date.now();
       const schluessel = await this.schluessel();
-      const klass = await this.rechner.klassifiziere({ dokumente });
+      const { klass, ki, kiFelder } = await this.klassMitStufen(dokumente);
       const je: Vorberechnet['je'] = {};
-      for (const x of klass.typen.slice(0, VORBERECHNET_TYPEN)) {
-        const [v, a] = await Promise.allSettled([
-          this.rechner.fuerTyp(x.typId, { dokumente }),
-          this.rechner.abgleichDokumente({ dokumente, typ: x.typId }),
-        ]);
-        je[x.typId] = { vorschlaege: v.status === 'fulfilled' ? v.value : null, abgleich: a.status === 'fulfilled' ? a.value : null };
-      }
+      for (const [i, x] of klass.typen.slice(0, VORBERECHNET_TYPEN).entries()) je[x.typId] = await this.jeTyp(dokumente, x, i, kiFelder);
       const da = await this.repo().erkennungLies(postId);
       if (!da) return false;
       const ergebnis = da.ergebnis as Record<string, unknown> & { eindeutig?: string | null };
-      const vorberechnet: Vorberechnet = { schluessel, dokumente, zeit: new Date().toISOString(), ms: Date.now() - start, klass, je };
+      const vorberechnet: Vorberechnet = {
+        schluessel,
+        dokumente,
+        zeit: new Date().toISOString(),
+        ms: Date.now() - start,
+        klass,
+        je,
+        ...(ki ? { ki } : {}),
+      };
       await this.repo().erkennungSchreibe(postId, { ...ergebnis, vorberechnet }, ergebnis.eindeutig ?? null);
-      log.info('Erkennung vorberechnet', { post: postId, typen: Object.keys(je).length, ms: vorberechnet.ms });
+      log.info('Erkennung vorberechnet', { post: postId, typen: Object.keys(je).length, ki: ki ?? '', ms: vorberechnet.ms });
       await this.danach?.(postId, vorberechnet).catch((x: Error) =>
         log.warn('Nach der Vorberechnung nichts erledigt', { post: postId, fehler: x.message.slice(0, 300) }),
       );
@@ -162,6 +193,79 @@ export class Vorberechnung {
       log.warn('Erkennung nicht vorberechnet', { post: postId, fehler: (x as Error).message.slice(0, 300) });
       return false;
     }
+  }
+
+  /**
+   * Felder und Abgleich für einen der wahrscheinlichsten Typen (Platz `i`). KI für „Aus Dokument ausfüllen“ nur beim
+   * besten Typ und nur, wenn die KI gefragt werden soll (#1933).
+   */
+  private async jeTyp(dokumente: string[], x: Klass['typen'][number], i: number, kiFelder: boolean): Promise<Vorberechnet['je'][string]> {
+    const mitKi = i === 0 && kiFelder;
+    const kiName = mitKi ? null : await this.kiName(x.typId);
+    const [v, a] = await Promise.allSettled([
+      this.rechner.fuerTyp(x.typId, { dokumente }, undefined, { ohneNetz: !mitKi }),
+      this.rechner.abgleichDokumente({ dokumente, typ: x.typId }),
+    ]);
+    const vorschlaege = v.status === 'fulfilled' ? v.value : null;
+    // Bester Typ, aber sicher genug: sagen, warum die KI nicht gefragt wurde.
+    if (vorschlaege && kiName && i === 0 && !vorschlaege.hinweis)
+      vorschlaege.hinweis = t('meldungen.erkennung.ki-gespart', {
+        name: kiName,
+        prozent: prozent(x.sicherheit),
+        schwelle: prozent(await this.rechner.kiSchwelle()),
+      });
+    return {
+      vorschlaege,
+      abgleich: a.status === 'fulfilled' ? a.value : null,
+      ...(kiName && i > 0 ? { live: true as const } : {}),
+    };
+  }
+
+  /** Name des KI-Diensts für „Aus Dokument ausfüllen“ dieses Typs; ein Fehler heißt: keiner. */
+  private kiName(typId: string | undefined): Promise<string | null> {
+    if (!typId) return Promise.resolve(null);
+    return this.rechner.kiFuerTyp(typId).catch((x: unknown) => (leise('KI-Dienst des Mappentyps', 'ablage')(x), null));
+  }
+
+  /**
+   * „Wohin gehört das?“ in Stufen (#1933). Standard: erst ohne KI-Dienst; nur unter der KI-Schwelle noch einmal mit ihm.
+   * `kiFelder`: Darf „Aus Dokument ausfüllen“ für den besten Typ einen KI-Dienst fragen?
+   */
+  private async klassMitStufen(dokumente: string[]): Promise<{ klass: Klass; ki?: 'gefragt' | 'gespart'; kiFelder: boolean }> {
+    const [wann, kiKlass] = await Promise.all([
+      this.rechner.kiWann(),
+      this.rechner.kiKlassifiziert().catch((x: unknown) => (leise('KI-Dienst für „Wohin gehört das?“', 'ablage')(x), false)),
+    ]);
+    if (wann === 'immer') {
+      const klass = await this.rechner.klassifiziere({ dokumente });
+      const kiTyp = await this.kiName(klass.typen[0]?.typId);
+      return { klass, kiFelder: true, ...(kiKlass || kiTyp ? { ki: 'gefragt' as const } : {}) };
+    }
+    const lokal = await this.rechner.klassifiziere({ dokumente }, undefined, { ohneNetz: true });
+    const beste = lokal.typen[0];
+    const unsicher = (beste?.sicherheit ?? 0) < (await this.rechner.kiSchwelle());
+    const klass = unsicher && kiKlass ? await this.rechner.klassifiziere({ dokumente }) : lokal;
+    const kiTyp = await this.kiName(klass.typen[0]?.typId);
+    if (!kiKlass && !kiTyp) return { klass, kiFelder: false };
+    if (unsicher) return { klass, ki: 'gefragt', kiFelder: true };
+    // Sicher genug: In „Wohin gehört das?“ steht beim KI-Dienst, warum er nicht gefragt wurde.
+    const schwelle = prozent(await this.rechner.kiSchwelle());
+    const wege = klass.wege.map((w) =>
+      w.weg === 'ki' && w.stand === 'aus' && w.paket
+        ? { ...w, hinweis: t('meldungen.erkennung.ki-gespart', { name: w.paket.name, prozent: prozent(beste!.sicherheit), schwelle }) }
+        : w,
+    );
+    return { klass: { ...klass, wege }, ki: 'gespart', kiFelder: false };
+  }
+
+  /**
+   * Stand der Vorberechnung einer Post (#1933), nur Zahlen und Kennungen – damit der Prüfstand liest, was im Alltag im
+   * Hintergrund entsteht, statt es mit „Erkennung neu starten“ noch einmal zu rechnen.
+   */
+  async stand(postId: string): Promise<{ stand: 'laeuft' | 'fertig' | 'keine'; zeit?: string; ki?: Vorberechnet['ki'] }> {
+    if (this.laeuft.has(postId)) return { stand: 'laeuft' };
+    const v = ((await this.repo().erkennungLies(postId))?.ergebnis as { vorberechnet?: Vorberechnet } | undefined)?.vorberechnet;
+    return v ? { stand: 'fertig', zeit: v.zeit, ...(v.ki ? { ki: v.ki } : {}) } : { stand: 'keine' };
   }
 
   /** Gültiges Ergebnis für diese Dokumente, wenn die Person es bekommen darf; sonst null (dann wird live gerechnet). */
@@ -183,7 +287,9 @@ export class Vorberechnung {
   async felder(typId: string, eingabe: unknown, z?: Zugriff): Promise<TypVorschlaege | null> {
     const e = (eingabe ?? {}) as Record<string, unknown>;
     if (e.text || e.mappe || e.positionen) return null;
-    return (await this.gueltig(ids(e.dokumente), z))?.je[typId]?.vorschlaege ?? null;
+    const je = (await this.gueltig(ids(e.dokumente), z))?.je[typId];
+    // Im Hintergrund ohne KI-Dienst gerechnet, obwohl er für diesen Typ gewählt ist (#1933): jetzt live, mit ihm.
+    return je && !je.live ? je.vorschlaege : null;
   }
 
   /** Abgleich für einen Typ aus der Vorberechnung. */

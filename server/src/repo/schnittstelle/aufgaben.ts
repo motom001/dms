@@ -43,6 +43,11 @@ export interface RepoAufgaben {
   delegiereAufgabe(id: string, an: string | null): Promise<void>;
   /** Text einer offenen Aufgabe ersetzen – für gebündelte Benachrichtigungen, die hochzählen (#415, #422). */
   aendereAufgabeText(id: string, text: string): Promise<void>;
+  /**
+   * Antwortfrist einer Auskunft verlängern (#669): Datum, Text und Kennung (`auskunft.frist` → `…verlaengert`) einer
+   * offenen Frist-Aufgabe in einem Schritt – nur, solange sie noch nicht verlängert ist. false sonst.
+   */
+  verlaengereFrist(id: string, datum: string, text: string): Promise<boolean>;
   /** Fristen (#129): alle Aufgaben der Art „frist“ (offen und erledigt), ggf. nur dieser Mappen. */
   fristAufgaben(mappeIds?: string[]): Promise<Aufgabe[]>;
 
@@ -113,8 +118,13 @@ export interface RepoAufgaben {
   /**
    * Post auflösen (#936): Historie, Notizen, Aufgaben (ohne „Post für dich“) und Erinnerungen der Mappe `von` gehören
    * danach der Mappe `nach`. Jeder Historieneintrag bekommt `ausPost: von` dazu, damit man sieht, woher er stammt.
+   * `ohneHistorie` (Zusammenführen, #1554): Die Historie bleibt an `von` – die Mappe kommt in den Papierkorb und behält sie.
    */
-  uebertrageAnMappe(von: string, nach: string): Promise<{ historie: number; notizen: number; aufgaben: number; ablaeufe: number }>;
+  uebertrageAnMappe(
+    von: string,
+    nach: string,
+    o?: { ohneHistorie?: boolean },
+  ): Promise<{ historie: number; notizen: number; aufgaben: number; ablaeufe: number }>;
   /** Aufgelöste Post (#936): Id → Zielmappe aus dem Eintrag „Aufgelöst in …“ in ihrer Historie. */
   aufgeloesteIn(ids: string[]): Promise<Map<string, { ziel: string; zielTyp: string }>>;
   /** Alle Einträge einer Art, neueste zuerst (#668: Verzeichnis der Auskünfte). */
