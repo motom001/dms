@@ -1764,8 +1764,8 @@ async function main() {
   // Ansicht wählen (#2206): erst „Als Liste“, dann im Auswahlfeld „Vertrag“ (sonst die erste wählbare) – der Klick legt sie an.
   await dazu.getByRole('radio', { name: w('Als Liste') }).click();
   const ansichten = dazu.getByRole('listbox', { name: w('Ansicht wählen') });
-  const vertrag = ansichten.getByRole('option', { name: /^(Vertrag|Contract)$/ }).first();
-  await ((await vertrag.count()) ? vertrag : ansichten.locator('[role="option"]:not([aria-disabled])').first()).click();
+  const vertragSicht = ansichten.getByRole('option', { name: /^(Vertrag|Contract)$/ }).first();
+  await ((await vertragSicht.count()) ? vertragSicht : ansichten.locator('[role="option"]:not([aria-disabled])').first()).click();
   await dazu.getByRole('searchbox').fill('Stromvertrag');
   await dazu.locator('.start-dazu-treffer button').first().click();
   await s.locator('[data-zelle^="mappe:"] .start-inhalt [data-kachel]').waitFor();
