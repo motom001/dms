@@ -18,9 +18,8 @@
  */
 import { SICHER_AB } from '../../../shared/src/klassifizierung';
 import { auswahlText, darfErstellen, type Mappe, POST_RICHTUNG, POST_STAND, type Wert } from '../../../shared/src/model';
-import { ohneSatzzeichenAmEnde } from '../../../shared/src/erkennung/angaben';
 import type { PostErkennung } from './erkennung-hilfen';
-import type { Abgleich } from '../../../shared/src/erkennung';
+import { type Abgleich, ohneSatzzeichenAmEnde } from '../../../shared/src/erkennung';
 import type { NachsehenFeld } from '../../../shared/src/nachsehen';
 import type { OhneRueckfrage } from '../../../shared/src/ohne-rueckfrage';
 import { protokoll } from '../protokoll/protokoll';
