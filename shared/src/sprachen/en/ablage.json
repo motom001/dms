@@ -326,7 +326,7 @@
   "dokumente.aktuell": "{b} (current)",
   "dokumente.ansehen": "View",
   "dokumente.mehr": "More actions for {name}",
-  "dokumente.gross.oeffnen": "View {name} large",
+  "dokumente.gross.oeffnen": "Open {name} in the large window",
   "dokumente.gross.vorheriges": "Previous",
   "dokumente.gross.naechstes": "Next",
   "dokumente.gross.stelle": "{nr} of {anzahl}",

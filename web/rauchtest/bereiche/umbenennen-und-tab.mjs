@@ -143,7 +143,7 @@ rauchtest('Großes Fenster: Klick aufs Vorschaubild, blättern mit →, Esc schl
   await s.goto(BASIS + `/ablage/${typ.id}/${m.id}`);
   const mappe = s.getByRole('region', { name: 'Mappe' });
   await mappe.getByRole('tab', { name: /^Dokumente/ }).click();
-  await mappe.getByRole('button', { name: 'A Vertrag.pdf groß ansehen' }).click();
+  await mappe.getByRole('button', { name: 'A Vertrag.pdf im großen Fenster öffnen' }).click();
   const fenster = s.getByRole('dialog', { name: 'A Vertrag.pdf' });
   await fenster.waitFor();
   await fenster.getByText('1 von 2').waitFor();
