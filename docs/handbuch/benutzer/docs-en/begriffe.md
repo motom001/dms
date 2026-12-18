@@ -128,8 +128,8 @@ See also: [Link (field)](#verweis).
 The personal settings of the signed-in user – one click on your own name at the top right, then "My account". We describe paths the way you click, e.g. "My account → Security → Passkeys".
 
 <a id="meine-gerate"></a>**My devices** (*Meine Geräte*) · ✓ everyday word · everyone  
-Section in My account with the programs and devices a person has connected to their Ablago, such as Thunderbird. Each device shows when it was last used and whether it came from the home network or from outside; "Disconnect" takes effect immediately. Ablago decides what a device may do. Where you are signed in with a browser is under Security → Signed-in devices.  
-See also: [API](#api), [Deliver post](#post-einliefern).
+Section in My account with all programs and devices connected to your own Ablago – such as Thunderbird, Homey, Home Assistant or CustosHome, including those with an API key you created yourself. Each entry shows when it was last used and whether it came from the home network or from outside; "Disconnect" takes effect immediately. Ablago decides what a device from the wizard may do. Where you are signed in with a browser is under Security → Where you're signed in.  
+See also: [API](#api), [Deliver post](#post-einliefern), [Where you're signed in](#wo-du-angemeldet-bist).
 
 <a id="hinweis-von-paketen"></a>**Note from a package** (*Hinweis von Paketen*) · ✓ everyday word · everyone  
 A short sentence that a package sets on a folder, e.g. "The items add up to €118.40, the invoice says €120.80". It appears in yellow in the notes line above the tabs, always with the name of the package, and never stops you saving.  
@@ -221,6 +221,10 @@ See also: [Document](#dokument), [Archive mode](#archivmodus), [Version of Ablag
 <a id="ansicht"></a>**View** (*Ansicht*) · ~ with explanation · everyone  
 A saved selection of folders – which folder types, with which conditions. Views are in the tree on the left of the Library. How something looks, on the other hand, is called "appearance". Elsewhere also called: saved search, filter.  
 See also: [Sub-view](#unteransicht), [Condition](#bedingung), [Result list](#trefferliste).
+
+<a id="wo-du-angemeldet-bist"></a>**Where you're signed in** (*Wo du angemeldet bist*) · ✓ everyday word · everyone  
+Item under My account → Security with every running sign-in of the person – browser, device and last activity; "this device" is marked. Single sign-ins or all others can be ended. Programs with a key are not listed here but under My devices.  
+See also: [My devices](#meine-gerate).
 
 <a id="verbleib-originaldokumente"></a>**Whereabouts of original documents** (*Verbleib Originaldokumente*) · ✓ everyday word · everyone  
 The field on a folder that points to the paper's storage location. In all folder types with the same identifier, so that common lists and views work.  

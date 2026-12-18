@@ -57,7 +57,7 @@ Unter **Konto → Meine Rechte** steht, was du je Mappentyp darfst: **anlegen, l
 - **Passwort** – gib dein aktuelles und zweimal das neue Passwort ein (mindestens 10 Zeichen). Nach dem Ändern sind alle anderen Anmeldungen beendet. Hast du [API-Schlüssel](#api-schluessel), zeigt Ablago sie danach und bietet an, sie zu löschen – Programme mit einem Schlüssel kommen sonst weiter herein. Vorausgewählt sind die Schlüssel, die Passwörter lesen dürfen.
 - **Passkeys** – anmelden ohne Passwort, mit Windows Hello, Face ID, Fingerabdruck oder Geräte-PIN; siehe [unten](#passkeys).
 - **Zwei-Faktor-Anmeldung** – siehe [unten](#zwei-faktor-anmeldung).
-- **Meine angemeldeten Geräte** – überall, wo du gerade angemeldet bist, mit Browser, Gerät und letzter Aktivität; *dieses Gerät* ist markiert. **Abmelden** beendet eine einzelne Anmeldung, **Alle anderen abmelden** alle außer dieser – etwa wenn du ein Handy verloren hast. Beides fragt vorher noch einmal nach. Nach **Alle anderen abmelden** zeigt Ablago wie nach einem neuen Passwort deine API-Schlüssel und bietet an, sie zu löschen. Ändere dann am besten auch dein Passwort.
+- <span id="wo-du-angemeldet-bist"></span>**Wo du angemeldet bist** – überall, wo du gerade angemeldet bist, mit Browser, Gerät und letzter Aktivität; *dieses Gerät* ist markiert. **Abmelden** beendet eine einzelne Anmeldung, **Alle anderen abmelden** alle außer dieser – etwa wenn du ein Handy verloren hast. Beides fragt vorher noch einmal nach. Nach **Alle anderen abmelden** zeigt Ablago wie nach einem neuen Passwort deine API-Schlüssel und bietet an, sie zu löschen. Ändere dann am besten auch dein Passwort.
 - <span id="passwoerter-fuer-dokumente"></span>**Passwörter für Dokumente** – die Passwörter geschützter PDFs, die du beim [Entsperren](dokumente.md#passwortgeschuetzte-pdfs) mit **Für weitere Dokumente merken** abgelegt hast. Je Passwort siehst du den Namen, das Passwort verdeckt und wann Ablago es zuletzt benutzt hat. Mit dem Auge zeigst du es an, mit **Ändern** gibst du einen neuen Namen oder ein neues Passwort ein, und **Löschen** löscht es nach einer Rückfrage. Bereits entsperrte Dokumente bleiben dabei entsperrt.
     - **Anzeigen und Ändern** des Passworts geht erst, nachdem du dich noch einmal bestätigt hast: mit deinem Ablago-Passwort, mit Zwei-Faktor-Anmeldung auch mit einem Code aus der App, oder mit einem [Passkey](#passkeys) (**Mit Passkey bestätigen**). Die Bestätigung gilt fünf Minuten für diesen Bereich.
     - Die Passwörter gehören **nur dir**: Ablago speichert sie in deinem Konto, verschlüsselt mit dem Schlüssel von Ablago. In Ablago sieht sie niemand sonst, auch nicht, wer Ablago verwaltet (auch nicht im Verwaltungsmodus), und auch nicht in einer Vertretung. Über API-Schlüssel oder Pakete kommen sie nie heraus; im Vollexport fehlen sie, in der Sicherung stehen sie nur verschlüsselt. Ehrlich gesagt: Wer den Server selbst und den Schlüssel von Ablago in der Hand hat, könnte sie technisch entschlüsseln – wie jedes Passwortfeld in einer Mappe.
@@ -170,21 +170,23 @@ Alle Aufgaben, die gerade bei dir liegen, gibst du unter **Zu erledigen → Mehr
 
 ### Meine Geräte { #meine-geraete }
 
-Hier stehen die Programme und Geräte, die du mit deinem Ablago verbunden hast. Ablago gibt jedem genau so viel, wie es braucht: Thunderbird zum Beispiel darf nur E-Mails in deine *Neue Post* legen und sonst nichts lesen. Einen Schlüssel siehst und tippst du dabei nie.
+Hier stehen alle Programme und Geräte, die mit deinem Ablago verbunden sind – auch solche, für die du unter [Schnittstellen](#schnittstellen) selbst einen API-Schlüssel angelegt hast, etwa für ein MCP-Programm oder ein Skript. Die tragen den Vermerk *Selbst angelegter API-Schlüssel*; ändern lassen sie sich weiter unter Schnittstellen. Ablago gibt jedem Gerät aus dem Assistenten genau so viel, wie es braucht: Thunderbird zum Beispiel darf nur E-Mails in deine *Neue Post* legen und sonst nichts lesen.
 
 **Neues Gerät verbinden** fragt: *Was möchtest du verbinden?*
 
 - **Mailprogramm** – heute Thunderbird. Du installierst die Erweiterung „An Ablago“, trägst in Thunderbird die Adresse deines Ablago ein, und Thunderbird zeigt dir einen Code wie `K7PX-3MNA`. Den gibst du in Ablago ein. Ablago fragt dann **„Thunderbird möchte Post einliefern. Erlauben?“** und sagt dazu, ob die Anfrage aus deinem Heimnetz kam. Nach **Erlauben** steht in Thunderbird der Knopf **An Ablago**: Die E-Mail kommt samt Anhängen in *Neue Post*, wie eine [hineingezogene Mail](post.md#neue-post-anlegen-von-uberall). Ein Code gilt 10 Minuten.
+- **Zuhause: Homey** und **Zuhause: Home Assistant** – zeigen die Zahlen zu Post und Aufgaben, etwa für eine Lampe im Flur ([Hausautomatisierung](hausautomatisierung.md)). Ablago sagt, was der Schlüssel darf (**nur Zähler**: nur Zahlen, keine Titel oder Dokumente), und erzeugt ihn mit **Schlüssel erzeugen**. Dann stehen Adresse und Schlüssel da, je mit **Kopieren**; trag beides in Homey oder Home Assistant ein. Den Schlüssel siehst du nur dieses eine Mal ganz. Ein Link führt zur Anleitung der App.
+- **Assistent: CustosHome** – CustosHome beantwortet Fragen zu deiner Post, deinen Aufgaben und Mappen. Es bekommt einen Schlüssel **nur lesen**: lesen, so wie du es siehst, aber nichts ändern, und keine Passwortfelder. Weil das viel ist, fragt Ablago vorher noch einmal nach deinem Passwort (oder einem Passkey), wenn deine Anmeldung länger als zehn Minuten zurückliegt, und du bekommst eine Mail.
 - **Etwas anderes / für Fachleute** führt zu den [API-Schlüsseln](#schnittstellen), wo du die Stufe selbst wählst.
 
-Outlook, Home Assistant, Homey, das Laufwerk und das Handy kommen später dazu; bis dahin stehen sie unter [Schnittstellen](#schnittstellen).
+Outlook, das Laufwerk und das Handy kommen später dazu; bis dahin stehen sie unter [Schnittstellen](#schnittstellen).
 
-In der Liste steht je Gerät, wann es **zuletzt benutzt** wurde, in Worten („vor 3 Minuten“), und ob es **aus deinem Heimnetz** oder **von außen** kam. **Trennen** wirkt sofort: Das Gerät kann danach nichts mehr schicken. Willst du es wieder nutzen, verbindest du es neu.
+In der Liste steht je Gerät, wann es **zuletzt benutzt** wurde, in Worten („vor 3 Minuten“), und ob es **aus deinem Heimnetz** oder **von außen** kam. **Trennen** wirkt sofort: Das Programm kommt danach nicht mehr in dein Ablago. Willst du es wieder nutzen, verbindest du es neu.
 
 ??? info "„Warst du das?“ und lange nicht benutzt"
     Hat sich ein Gerät bisher aus deinem Heimnetz gemeldet und kommt jetzt von außen, steht es oben gelb mit **Warst du das?**. Warst du es nicht, trenne es. Ein Gerät, das seit über 90 Tagen niemand benutzt hat, trägt den Vorschlag, es zu trennen. Ablago merkt sich je Gerät nur, ob es aus dem Heimnetz oder von außen kam, keine Adresse. Für jedes neue Gerät bekommst du eine Mail.
 
-    Wo du **im Browser** angemeldet bist, steht weiter unter *Sicherheit → Angemeldete Geräte*.
+    Wo du **im Browser** angemeldet bist, steht unter *Sicherheit → Wo du angemeldet bist*.
 
 ### Schnittstellen { #schnittstellen }
 
@@ -274,4 +276,4 @@ Mit **Verwaltung beenden** (im Balken oder im Menü) bist du zurück im Alltag. 
 
 ## Hinweis „… hat in deinem Namen gearbeitet“ { #in-deinem-namen }
 
-Um einen Fehler nachzustellen, kann sich jemand, der Ablago verwaltet, als du anmelden. Er sieht dann genau, was du siehst – mit deinen Rechten, nicht im Verwaltungsmodus. Deine Anmeldung (Passwort, E-Mail-Adresse, Passkeys, Zwei-Faktor-Anmeldung), deine API-Schlüssel und deinen Export mit Passwörtern kann er dabei nicht ändern oder nutzen. Danach zeigt dir Ablago beim nächsten Mal oben einen Hinweis, wer das wann getan hat. Mit **Verstanden** blendest du ihn aus. Solange jemand als du arbeitet, steht bei dieser Anmeldung unter *Meine angemeldeten Geräte* der Hinweis **jemand arbeitet in deinem Namen**.
+Um einen Fehler nachzustellen, kann sich jemand, der Ablago verwaltet, als du anmelden. Er sieht dann genau, was du siehst – mit deinen Rechten, nicht im Verwaltungsmodus. Deine Anmeldung (Passwort, E-Mail-Adresse, Passkeys, Zwei-Faktor-Anmeldung), deine API-Schlüssel und deinen Export mit Passwörtern kann er dabei nicht ändern oder nutzen. Danach zeigt dir Ablago beim nächsten Mal oben einen Hinweis, wer das wann getan hat. Mit **Verstanden** blendest du ihn aus. Solange jemand als du arbeitet, steht bei dieser Anmeldung unter *Wo du angemeldet bist* der Hinweis **jemand arbeitet in deinem Namen**.

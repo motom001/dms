@@ -95,7 +95,7 @@ A family member or someone from the business who has or had an account in Ablago
 4. **You add what is missing:** folders about them, such as a personnel file or a folder *Employee* – for those, also give access [as for a person who isn't a user](#auskunft-an-eine-person-die-kein-benutzer-ist) –, and entries in the [log](fehlersuche.md#protokoll) (sign-ins, errors).
 5. **Deadline:** answer within one month (Art. 12(3) GDPR). For many or complex requests you can [extend](#frist-verlangern) it once by two months.
 
-**What goes in:** `Konto.html` with profile, administration rights, absence, two-factor sign-in (only "on" or "off"), passkeys and API keys (only name and times), signed-in devices, locks on the account, times an administrator acted as them, tasks to and from them, favourites and a summary of activities. Every single activity is in `Taetigkeiten.csv`, everything machine-readable in `konto.json`.
+**What goes in:** `Konto.html` with profile, administration rights, absence, two-factor sign-in (only "on" or "off"), passkeys and API keys (only name and times), where the person is signed in, locks on the account, times an administrator acted as them, tasks to and from them, favourites and a summary of activities. Every single activity is in `Taetigkeiten.csv`, everything machine-readable in `konto.json`.
 
 **What never goes in:** password, keys, codes and other secrets – and contents of other people's folders. Tasks, favourites and activities only show the kind of folder with its number (e.g. "Invoice R-2026-0042"), never its title. The text of a task is included – read it before delivering.
 

@@ -1969,7 +1969,7 @@ async function main() {
 
   // Profil (#69) und Fehler melden (#70); seit #1826 dreigeteilt: links die Bereiche, Mitte die Punkte, rechts das Formular.
   await geheZu(s, '/profil/sicherheit/geraete');
-  await s.getByRole('heading', { name: w('Meine angemeldeten Geräte') }).waitFor();
+  await s.getByRole('heading', { name: w('Wo du angemeldet bist') }).waitFor();
   await bild(s, 'profil', { fullPage: true });
   // #420, #725: Startseite und „Geänderte Mappen“ unter Darstellung, Benachrichtigungen nur noch Benachrichtigungen.
   await geheZu(s, '/profil/darstellung/hervorheben');

@@ -322,7 +322,8 @@ export interface ApiSchluessel {
 /** Ein verbundenes Gerät (#1922), ohne Schlüssel und ohne Adresse. */
 export interface VerbundenesGeraet {
   id: string;
-  art: string;
+  /** Kennung aus `shared/src/geraete.ts`; null bei einem selbst angelegten API-Schlüssel (#2197). */
+  art: string | null;
   name: string;
   recht: ApiSchluesselRecht;
   erstellt: string;
@@ -523,6 +524,9 @@ export const kontoApi = {
   apiSchluesselLoeschen: (id: string) => anfrage<null>('DELETE', `/api/konto/api-schluessel/${id}`),
   /* Meine Geräte (#1921, #1922) */
   geraete: () => anfrage<VerbundenesGeraet[]>('GET', '/api/konto/geraete'),
+  /** #2197: Schlüssel für Homey, Home Assistant oder CustosHome – Stufe aus der Geräte-Tabelle, nur dieses eine Mal ganz. */
+  geraetSchluessel: (art: string) =>
+    anfrage<{ id: string; name: string; recht: ApiSchluesselRecht; schluessel: string }>('POST', '/api/konto/geraete/schluessel', { art }),
   geraetTrennen: (id: string) => anfrage<null>('DELETE', `/api/konto/geraete/${id}`),
   kopplungPruefen: (code: string) => anfrage<Kopplung>('POST', '/api/konto/geraete/koppeln/pruefen', { code }),
   kopplungEntscheiden: (code: string, erlauben: boolean) =>

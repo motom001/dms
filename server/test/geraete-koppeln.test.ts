@@ -215,5 +215,34 @@ describe(
       assert.equal((await mitSchluessel(schluessel, 'POST', '/api/v1/post/maildatei?name=x.eml', EML)).statusCode, 401);
       assert.deepEqual(JSON.parse((await sitzung('GET', '/api/konto/geraete')).body), []);
     });
+
+    it('#2197: Homey, Home Assistant und CustosHome bekommen einen Schlüssel mit fester Stufe; jeder eigene Schlüssel steht in der Liste', async () => {
+      const homey = await sitzung('POST', '/api/konto/geraete/schluessel', { art: 'homey' });
+      assert.equal(homey.statusCode, 201, homey.body);
+      const h = JSON.parse(homey.body) as { name: string; recht: string; schluessel: string };
+      assert.deepEqual([h.name, h.recht], ['Homey', 'zaehler']);
+      assert.equal((await mitSchluessel(h.schluessel, 'GET', '/api/v1/ich/zaehler')).statusCode, 200);
+      assert.equal((await mitSchluessel(h.schluessel, 'GET', '/api/v1/mappen')).statusCode, 403);
+      const custos = JSON.parse((await sitzung('POST', '/api/konto/geraete/schluessel', { art: 'custoshome', recht: 'schreiben' })).body);
+      assert.equal(custos.recht, 'lesen', 'die Stufe kommt aus der Tabelle, nicht aus der Anfrage');
+      // Was sich per Code koppelt, bekommt hier keinen Schlüssel – und umgekehrt.
+      assert.equal((await sitzung('POST', '/api/konto/geraete/schluessel', { art: 'thunderbird' })).statusCode, 422);
+      assert.equal((await app.inject({ method: 'POST', url: '/api/v1/geraete/koppeln', payload: { art: 'homey' } })).statusCode, 422);
+      // Ein unter Schnittstellen selbst angelegter Schlüssel (etwa für ein MCP-Programm) steht auch unter Meine Geräte.
+      assert.equal((await sitzung('POST', '/api/konto/api-schluessel', { name: 'Eigenes Skript', recht: 'zaehler' })).statusCode, 201);
+      const liste = JSON.parse((await sitzung('GET', '/api/konto/geraete')).body) as Array<{
+        art: string | null;
+        name: string;
+        recht: string;
+      }>;
+      assert.deepEqual(
+        liste.map((g) => [g.art, g.name, g.recht]).sort(),
+        [
+          ['custoshome', 'CustosHome', 'lesen'],
+          ['homey', 'Homey', 'zaehler'],
+          [null, 'Eigenes Skript', 'zaehler'],
+        ].sort(),
+      );
+    });
   },
 );

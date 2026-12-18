@@ -5,25 +5,40 @@
  */
 
 /** Stufen eines Schlüssels, die ein Gerät bekommen kann (Teilmenge der Stufen in `apischluessel.ts`). */
-type GeraeteRecht = 'einliefern';
+export type GeraeteRecht = 'einliefern' | 'zaehler' | 'lesen';
 
-export interface GeraeteArt {
-  /** Kennung, die der Client beim Koppeln nennt. */
+interface GeraeteArtBasis {
+  /** Kennung, die der Client beim Koppeln nennt und die am Schlüssel steht. */
   kennung: string;
   /** Anzeigename, zugleich Name des Schlüssels. */
   name: string;
   /** Gruppe im Assistenten „Neues Gerät verbinden“. */
-  gruppe: 'mailprogramm';
+  gruppe: 'mailprogramm' | 'zuhause' | 'assistent';
   /** Was der Schlüssel darf. */
   recht: GeraeteRecht;
-  /** Verbindet sich per Code (#1921): Das Gerät zeigt einen Code, die Person bestätigt ihn in Ablago. */
+}
+
+/** Verbindet sich per Code (#1921): Das Gerät zeigt einen Code, die Person bestätigt ihn in Ablago. */
+export interface KoppelArt extends GeraeteArtBasis {
   koppeln: true;
   /** Wo es den Client gibt. */
   download: string;
 }
 
+/**
+ * Verbindet sich mit einem Schlüssel, den die Person dort einträgt (#2197): Ablago legt ihn mit der passenden Stufe an,
+ * zeigt ihn einmal und merkt sich, wofür er ist – so steht das Programm unter Meine Geräte.
+ */
+export interface SchluesselArt extends GeraeteArtBasis {
+  koppeln: false;
+  /** Anleitung für die andere Seite, falls es eine öffentliche gibt. */
+  anleitung?: string;
+}
+
+export type GeraeteArt = KoppelArt | SchluesselArt;
+
 /** Thunderbird-Erweiterung „An Ablago“ (motom001/dms-clients#64): schickt Mails in „Neue Post“. */
-export const THUNDERBIRD: GeraeteArt = {
+export const THUNDERBIRD: KoppelArt = {
   kennung: 'thunderbird',
   name: 'Thunderbird',
   gruppe: 'mailprogramm',
@@ -32,10 +47,51 @@ export const THUNDERBIRD: GeraeteArt = {
   download: 'https://github.com/motom001/dms-clients/releases',
 };
 
-const GERAETE: readonly GeraeteArt[] = [THUNDERBIRD];
+/** Homey Pro (motom001/dms-clients, homey): zeigt die Zahlen – Schlüssel „nur Zähler“. */
+export const HOMEY: SchluesselArt = {
+  kennung: 'homey',
+  name: 'Homey',
+  gruppe: 'zuhause',
+  recht: 'zaehler',
+  koppeln: false,
+  anleitung: 'https://github.com/motom001/dms-clients/blob/main/homey/README.md',
+};
+
+/** Home Assistant (motom001/dms-clients-homeassistant): zeigt die Zahlen – Schlüssel „nur Zähler“. */
+export const HOME_ASSISTANT: SchluesselArt = {
+  kennung: 'home-assistant',
+  name: 'Home Assistant',
+  gruppe: 'zuhause',
+  recht: 'zaehler',
+  koppeln: false,
+  anleitung: 'https://github.com/motom001/dms-clients-homeassistant/blob/main/README.md',
+};
+
+/** CustosHome (#2197): liest über MCP Post, Aufgaben und Mappen, um Fragen zu beantworten – Schlüssel „nur lesen“. */
+export const CUSTOSHOME: SchluesselArt = {
+  kennung: 'custoshome',
+  name: 'CustosHome',
+  gruppe: 'assistent',
+  recht: 'lesen',
+  koppeln: false,
+};
+
+export const GERAETE: readonly GeraeteArt[] = [THUNDERBIRD, HOMEY, HOME_ASSISTANT, CUSTOSHOME];
 
 export const geraeteArt = (kennung: unknown): GeraeteArt | undefined =>
   typeof kennung === 'string' ? GERAETE.find((g) => g.kennung === kennung) : undefined;
+
+/** Nur Arten, die sich per Code koppeln – alles andere lehnt das Koppeln ab. */
+export function koppelArt(kennung: unknown): KoppelArt | undefined {
+  const a = geraeteArt(kennung);
+  return a?.koppeln ? a : undefined;
+}
+
+/** Nur Arten mit einem Schlüssel zum Eintragen (#2197). */
+export function schluesselArt(kennung: unknown): SchluesselArt | undefined {
+  const a = geraeteArt(kennung);
+  return a && !a.koppeln ? a : undefined;
+}
 
 /** Zeichen eines Kopplungscodes: ohne 0/O, 1/I/L und U/V, die man verwechselt. */
 export const KOPPEL_ZEICHEN = 'ABCDEFGHJKMNPQRSTWXYZ23456789';
