@@ -44,8 +44,8 @@ export const VORSCHAU_TYPEN = ['application/pdf', 'image/jpeg', 'image/png'] as 
 
 type Belegung = { anzahl: number; bytes: number };
 /** Wie lange die gezählte Belegung der Vorschaubilder gilt und wie lange der Systemzustand höchstens auf sie wartet (#2178). */
-export const BELEGUNG_GILT_MS = 10 * 60_000;
-export const BELEGUNG_WARTEN_MS = 2_000;
+const BELEGUNG_GILT_MS = 10 * 60_000;
+const BELEGUNG_WARTEN_MS = 2_000;
 
 export const hatVorschau = (mime: string) => (VORSCHAU_TYPEN as readonly string[]).includes(mime);
 
