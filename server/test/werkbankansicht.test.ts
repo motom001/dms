@@ -61,10 +61,11 @@ describe('Werkbank-Ansicht: Regeln', () => {
       'benutzer',
       'verschluesselung',
       'pakete',
-      'beispielablage',
+      'demodaten',
       'sicherung',
       'papierkorb',
       'betrieb',
+      'grenzen',
       'region',
       'systemzustand',
     ]);
@@ -85,12 +86,12 @@ describe('Werkbank-Ansicht: Regeln', () => {
     );
     assert.deepEqual(
       BEREICHE.filter((x) => !inVorlage('organisation', x.pfad)).map((x) => x.pfad),
-      ['anbindung', 'demo'],
+      ['anbindung'],
     );
     assert.equal(BEREICHE.filter((x) => inVorlage('alles', x.pfad)).length, BEREICHE.length);
     // Anzahl der Einträge in der Leiste samt Übersicht – so im Handbuch und im Rauchtest. Seit #1570 ohne „Suche und
     // Volltext“ (steht unter Pakete → Von Ablago mitgeliefert).
-    assert.deepEqual(STUFEN.map(anzahlInVorlage), [10, 29, 34, 36, 38]);
+    assert.deepEqual(STUFEN.map(anzahlInVorlage), [11, 30, 35, 37, 38]);
     assert.deepEqual(BEREICHE.find((x) => x.pfad === 'stempel')?.in, ['haushalt', 'selbstaendig', 'organisation']);
   });
 
@@ -99,21 +100,21 @@ describe('Werkbank-Ansicht: Regeln', () => {
     assert.equal(fuerAlle(a, 'uebersicht'), true);
     assert.equal(fuerAlle(a, 'protokoll'), true);
     assert.equal(fuerAlle(a, 'papierkorb'), false);
-    assert.equal(fuerAlle(a, 'demo'), false);
+    assert.equal(fuerAlle(a, 'anbindung'), false);
   });
 
   it('ansichtAus speichert nur Abweichungen', () => {
     const an = BEREICHE.filter((b) => inVorlage('haushalt', b.pfad))
       .map((b) => b.pfad)
       .filter((p) => p !== 'vollexport');
-    assert.deepEqual(ansichtAus('haushalt', [...an, 'demo']), { vorlage: 'haushalt', ein: ['demo'], aus: ['vollexport'] });
+    assert.deepEqual(ansichtAus('haushalt', [...an, 'anbindung']), { vorlage: 'haushalt', ein: ['anbindung'], aus: ['vollexport'] });
   });
 
   it('liest nur bekannte Bereiche und gültige Vorlagen', () => {
     assert.equal(liesAnsicht(null), null);
-    assert.deepEqual(liesAnsicht({ vorlage: 'quatsch', ein: ['demo', 'gibtsnicht', 'demo', 3], aus: 'x' }), {
+    assert.deepEqual(liesAnsicht({ vorlage: 'quatsch', ein: ['anbindung', 'gibtsnicht', 'anbindung', 3], aus: 'x' }), {
       vorlage: 'alles',
-      ein: ['demo'],
+      ein: ['anbindung'],
       aus: [],
     });
     for (const v of STUFEN) assert.equal(liesAnsicht({ vorlage: v, ein: [], aus: [] })?.vorlage, v);
@@ -142,19 +143,19 @@ describe('Werkbank-Ansicht: Reihenfolge der Leiste für alle (#1957)', () => {
       aus: [],
       gruppen: ['ablage', 'benutzer'],
       // „benutzer“ gehört nicht zu „Ablage aufbauen“ und fällt weg; fehlende kommen wie mitgeliefert ans Ende.
-      folge: { ablage: ['beispielablage', 'pakete', 'benutzer', 'gibtsnicht'] },
+      folge: { ablage: ['demodaten', 'pakete', 'benutzer', 'gibtsnicht'] },
     })!;
     const gruppen = gruppenFolge(a);
     assert.deepEqual(gruppen.slice(0, 2), ['ablage', 'benutzer']);
     assert.deepEqual([...gruppen].sort(), [...GRUPPEN_VORGABE].sort(), 'jede Gruppe genau einmal');
     const ablage = bereicheIn(a, 'ablage');
-    assert.deepEqual(ablage.slice(0, 2), ['beispielablage', 'pakete']);
+    assert.deepEqual(ablage.slice(0, 2), ['demodaten', 'pakete']);
     assert.ok(!ablage.includes('benutzer'));
     assert.deepEqual([...ablage].sort(), [...bereicheIn(OHNE_EINSTELLUNG, 'ablage')].sort(), 'Zusammensetzung bleibt');
     assert.deepEqual(bereicheIn(a, 'benutzer'), bereicheIn(OHNE_EINSTELLUNG, 'benutzer'), 'andere Gruppen unverändert');
     // Rang: Gruppe für Gruppe, so sortieren Leiste und Handy.
     const rang = leistenRang(a);
-    assert.ok(rang('beispielablage') < rang('pakete'));
+    assert.ok(rang('demodaten') < rang('pakete'));
     assert.ok(rang('pakete') < rang('benutzer'));
   });
 
@@ -183,17 +184,17 @@ describe('Werkbank-Ansicht: Dienst', () => {
   it('Installation samt Reihenfolge gilt für alle (#1957)', async () => {
     const d = neu();
     await d.werkbank.setzeWerkbankAnsicht(ICH, {
-      installation: { vorlage: 'haushalt', ein: [], aus: [], gruppen: ['ablage'], folge: { ablage: ['beispielablage'] } },
+      installation: { vorlage: 'haushalt', ein: [], aus: [], gruppen: ['ablage'], folge: { ablage: ['demodaten'] } },
       eigene: { ein: ['protokoll'], vorlage: 'alles' },
     });
     const s = await d.werkbank.werkbankAnsicht();
     assert.equal(s.eingestellt, true);
     assert.equal(s.installation.vorlage, 'haushalt');
     assert.equal(gruppenFolge(s.installation)[0], 'ablage');
-    assert.equal(bereicheIn(s.installation, 'ablage')[0], 'beispielablage');
+    assert.equal(bereicheIn(s.installation, 'ablage')[0], 'demodaten');
     // „eigene“ von älteren Oberflächen wird nicht mehr gespeichert.
     assert.equal(fuerAlle(s.installation, 'protokoll'), true, 'Protokoll steckt ohnehin in Haushalt');
-    assert.equal(fuerAlle(s.installation, 'demo'), false);
+    assert.equal(fuerAlle(s.installation, 'anbindung'), false);
   });
 
   it('lehnt Unbrauchbares ab', async () => {
@@ -220,8 +221,8 @@ describe('Werkbank: mittlere Spalte für Sammlungen zum Anlegen und Bearbeiten (
     ])
       assert.ok(hatMitte(b), b);
     for (const b of [
-      'demo',
       'betrieb',
+      'grenzen',
       'verschluesselung',
       'texterkennung',
       'wartung',
@@ -303,6 +304,10 @@ describe('Werkbank: mittlere Spalte für Sammlungen zum Anlegen und Bearbeiten (
     assert.equal(werkbankUmleitung('stempel', undefined, '?offen=kopie'), '/werkbank/stempel/kopie');
     assert.equal(werkbankUmleitung('stempel', undefined, '?offen=a%20b'), '/werkbank/stempel/a%20b');
     assert.equal(werkbankUmleitung('stempel', 'kopie'), null, '/werkbank/stempel/:id gilt direkt');
+    // #1603: „Daten sichern → Einstellungen“ aufgelöst – die Aufbewahrung im Papierkorb, der eigene Export unter Benutzer.
+    assert.equal(werkbankUmleitung('daten'), '/werkbank/papierkorb#aufbewahrung');
+    assert.equal(abschnittUmleitung('daten', 'papierkorb'), '/werkbank/papierkorb#aufbewahrung');
+    assert.equal(abschnittUmleitung('daten', 'benutzer-duerfen'), '/werkbank/benutzer#benutzer-duerfen');
     assert.equal(werkbankUmleitung('stempel'), null);
     assert.equal(werkbankUmleitung('stempel', undefined, '?x=1'), null);
   });
@@ -326,9 +331,10 @@ describe('Werkbank: mittlere Spalte für Sammlungen zum Anlegen und Bearbeiten (
       'alter Direktlink auf einen langen Zugriff',
     );
     // Gespeicherte Ansichten übernehmen die neue Kennung.
+    // Die frühere Seite „Lasttest-Daten“ (#1919) fällt aus gespeicherten Ansichten heraus.
     assert.deepEqual(liesAnsicht({ vorlage: 'haushalt', ein: ['datenbank', 'demo'], aus: [] }), {
       vorlage: 'haushalt',
-      ein: ['anbindung', 'demo'],
+      ein: ['anbindung'],
       aus: [],
     });
   });
@@ -362,14 +368,15 @@ describe('Werkbank: mittlere Spalte für Sammlungen zum Anlegen und Bearbeiten (
       'rundgaenge',
       'tipps',
       'pakete',
-      'beispielablage',
+      'demodaten',
     ]);
-    assert.deepEqual(je('benutzer'), ['benutzer', 'verschluesselung', 'aufbewahrung', 'stempel']);
+    assert.deepEqual(je('benutzer'), ['benutzer', 'benutzerprofile', 'verschluesselung', 'aufbewahrung', 'stempel']);
     assert.deepEqual(je('datenschutz'), ['auskuenfte', 'loeschkonzept', 'loeschprotokoll']);
     assert.deepEqual(je('post'), ['postfaecher', 'eingangsordner', 'webdav', 'texterkennung', 'woerter']);
-    assert.deepEqual(je('sichern'), ['sicherung', 'vollexport', 'papierkorb', 'daten']);
+    assert.deepEqual(je('sichern'), ['sicherung', 'vollexport', 'papierkorb']);
     assert.deepEqual(je('einstellungen'), [
       'betrieb',
+      'grenzen',
       'region',
       'sprachen',
       'organisation',
@@ -378,10 +385,10 @@ describe('Werkbank: mittlere Spalte für Sammlungen zum Anlegen und Bearbeiten (
       'designs',
       'anbindung',
     ]);
-    assert.deepEqual(je('wartung'), ['systemzustand', 'protokoll', 'fehlermeldungen', 'wartung', 'demo']);
-    // 7 ± 2: Einstellungen hat mit „Eigene Organisation“ (#1170) acht, „Ablage aufbauen“ mit der Beispiel-Ablage (#988)
-    // neun – Einsteiger sehen davon nur Pakete und Beispiel-Ablage.
-    for (const g of Object.keys(GRUPPEN)) assert.ok(je(g).length <= (g === 'ablage' ? 9 : 8), g);
+    assert.deepEqual(je('wartung'), ['systemzustand', 'protokoll', 'fehlermeldungen', 'wartung']);
+    // 7 ± 2: Einstellungen hat mit „Grenzen und Warnungen“ (#1603) neun, „Ablage aufbauen“ mit der Beispiel-Ablage (#988)
+    // neun – Einsteiger sehen davon nur wenige (Pakete und Beispiel-Ablage, E-Mail und Adresse, Grenzen, Region).
+    for (const g of Object.keys(GRUPPEN)) assert.ok(je(g).length <= (g === 'ablage' || g === 'einstellungen' ? 9 : 8), g);
     assert.equal(bereichName('texterkennung'), 'Text aus PDF und Texterkennung');
     assert.equal(bereichName('aufbewahrung'), 'Aufbewahrung abgelaufen');
     // Aufgaben und Tägliche Zusammenfassung: ein Eintrag unter Einstellungen, Kennung bleibt „aufgaben“.
@@ -403,12 +410,13 @@ describe('Werkbank: mittlere Spalte für Sammlungen zum Anlegen und Bearbeiten (
         'anmeldeschutz',
         'aufgaben',
         'automatisierungen',
-        'beispielablage',
         'benutzer',
+        'benutzerprofile',
         'betrieb',
-        'daten',
+        'demodaten',
         'eingangsordner',
         'fehlermeldungen',
+        'grenzen',
         'organisation',
         'pakete',
         'papierkorb',

@@ -5,6 +5,7 @@
  */
 import type { AutomatisierungDaten, Lauf, WennBetrieb } from './automatisierung-typen';
 import { aufrufLaufFuer } from './automatisierung-aufruf';
+import { paketWennLaufFuer } from './paketwenn';
 import { istBetriebWenn, type BetriebWenn } from './ereignisse';
 import { MODULE } from './protokollmodule';
 import { t } from './texte';
@@ -129,7 +130,7 @@ export function betriebKurz(w: WennBetrieb, ereignisName: (art: string) => strin
  */
 export function laufFuer(roh: Lauf, darf?: (bereich: string) => boolean): Lauf {
   if (!darf) return roh;
-  const l = aufrufLaufFuer(roh, darf);
+  const l = paketWennLaufFuer(aufrufLaufFuer(roh, darf), darf);
   const weg =
     l.art === 'protokoll.meldung' && !darf(SYSTEMKONTO_WERKBANK.protokoll)
       ? ['text']

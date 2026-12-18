@@ -87,5 +87,6 @@
   "apiv1.sicht-angeben": "Please give “sicht”: the ID of a folder type or “eingang”.",
   "routen.keine-eml": "This document is not an email (.eml or .msg).",
   "routen.mail-zu-gross": "This email is too large for the reading view. Download the original.",
-  "routen.benutzer-gibt-es-nicht": "This user does not exist."
+  "routen.benutzer-gibt-es-nicht": "This user does not exist.",
+  "routen.nur-testdaten": "Test data generators exist only in load test mode or with ABLAGO_LASTTEST_DATEN. To try things out, use the demo data under Workbench → Demo data."
 }

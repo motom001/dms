@@ -54,6 +54,7 @@ import type { ZugriffDienst } from '../zugriff';
 import { keinSchluessel, passwortWert } from './passwortfelder';
 import { datumFelderVon, erstesDatum } from '../../../shared/src/ausdatum';
 import { ausDatumWert } from './ausdatum';
+import { uebernahmeVorschau, type UebernahmeVorschau } from './uebernahme';
 import { gespeichert, ohneTag } from '../../../shared/src/monatsdatum';
 
 /** Auswahlfilter (#172) zählen nichts – nur Bedingungen auf Felder. */
@@ -580,7 +581,7 @@ export class MappenEingaben {
   }
 
   /** Die Mappe `id` als Quelle für `f` (#1037): vom passenden Typ und mit dem Zugriff der Person lesbar – sonst null. */
-  private async lesbareQuelle(f: Feld, id: string, z?: Zugriff): Promise<{ mappe: Mappe; typ: Mappentyp } | null> {
+  async lesbareQuelle(f: Feld, id: string, z?: Zugriff): Promise<{ mappe: Mappe; typ: Mappentyp } | null> {
     const m = istUuid(id) ? await this.repo.holeMappe(id) : undefined;
     if (!m || !zielErlaubt(f, m.typId)) return null;
     if (z && !z.admin && z.typen && !z.typen.has(m.typId)) return null;
@@ -640,6 +641,15 @@ export class MappenEingaben {
       }
       Object.assign(v.bezuege, r.bezuege);
     }
+  }
+
+  /** Vorschläge in die verknüpfte Mappe (#1717): Vorschau für das Formular, mit den Rechten der Person (mappen/uebernahme.ts). */
+  uebernahme(e: unknown, z?: Zugriff): Promise<UebernahmeVorschau> {
+    return uebernahmeVorschau(
+      { repo: this.repo, quelle: (f, id, zz) => this.lesbareQuelle(f, id, zz), lesbare: (zz, ids) => this.lesbare(zz, ids) },
+      e,
+      z,
+    );
   }
 
   /** Auswahlfilter (#172) in der Werkbank: wie viele Mappen der Zieltypen passen? `zielTypen` (#1036) oder wie bisher `zielTyp`. */

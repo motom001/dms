@@ -1,6 +1,7 @@
 import { randomBytes, randomUUID } from 'node:crypto';
 import type postgres from 'postgres';
 import type { Benutzer } from '../../../shared/src/model';
+import type { GeraeteArt, Herkunft } from '../../../shared/src/geraete';
 import { darfVerwalten } from '../../../shared/src/verwaltungsrecht';
 import { Fachfehler } from '../grundlagen/fehler';
 import { hasheSchluessel } from './passwort';
@@ -15,7 +16,7 @@ import { t } from '../sprache/sprache';
  *
  * Verwendung: Header „Authorization: Bearer dms_…“ an /api/v1/….
  */
-export type Recht = 'lesen' | 'schreiben' | 'zaehler' | 'betrieb';
+export type Recht = 'lesen' | 'schreiben' | 'zaehler' | 'betrieb' | 'einliefern';
 /**
  * Stufe „nur Zähler“ (#625): darf nur GET /api/v1/ich/zaehler aufrufen (Zahlen ohne Inhalte), alles andere
  * – auch das Laufwerk und die internen Schnittstellen – beantwortet das DMS mit 403.
@@ -30,8 +31,19 @@ export const ZAEHLER_PFAD = '/api/v1/ich/zaehler';
 export const BETRIEB: Recht = 'betrieb';
 /** Die einzige Adresse, die ein Schlüssel „Betriebszustand“ aufrufen darf. */
 export const BETRIEB_PFAD = '/api/v1/betrieb/zustand';
-/** Stufen, die genau eine Adresse lesen und sonst nichts – keine Mappen, kein Laufwerk, keine Passwörter. */
-const nurEineAdresse = (r: Recht) => r === NUR_ZAEHLER || r === BETRIEB;
+/**
+ * Stufe „Post einliefern“ (#1921): darf nur Mail-Dateien als Post anlegen und den Stand dieser Post lesen – für
+ * Mailprogramme (Thunderbird). Keine Mappen, keine Suche, kein Laufwerk. Wer den Schlüssel aus dem Profil des
+ * Mailprogramms erwischt, kann damit nichts lesen. Entsteht nur beim Koppeln eines Geräts, nie von Hand.
+ */
+export const EINLIEFERN: Recht = 'einliefern';
+/** Die einzigen Adressen eines Schlüssels „Post einliefern“ (Methode und Pfad der Route). */
+export const EINLIEFERN_ROUTEN: ReadonlyArray<readonly [string, string]> = [
+  ['POST', '/api/v1/post/maildatei'],
+  ['GET', '/api/v1/post/maildatei/:id'],
+];
+/** Stufen mit festen Adressen und sonst nichts – keine Mappen, kein Laufwerk, keine Passwörter. */
+const nurEineAdresse = (r: Recht) => r === NUR_ZAEHLER || r === BETRIEB || r === EINLIEFERN;
 export interface ApiSchluessel {
   id: string;
   benutzerId: string;
@@ -43,6 +55,11 @@ export interface ApiSchluessel {
   ablauf: string | null;
   erstellt: string;
   zuletztBenutzt: string | null;
+  /** Gehört zu einem verbundenen Gerät (#1922): Kennung aus `shared/src/geraete.ts`; sonst null. */
+  geraet?: string | null;
+  /** Grobe Herkunft beim Koppeln und bei der letzten Anfrage (#1922). */
+  herkunftErst?: Herkunft | null;
+  herkunftZuletzt?: Herkunft | null;
 }
 export interface ApiSchluesselRepo {
   liste(benutzerId: string): Promise<ApiSchluessel[]>;
@@ -51,7 +68,7 @@ export interface ApiSchluesselRepo {
   lege(s: ApiSchluessel & { hash: string }): Promise<void>;
   aendere(id: string, d: Pick<ApiSchluessel, 'name' | 'recht' | 'ablauf' | 'passwoerter'>): Promise<ApiSchluessel>;
   loesche(id: string): Promise<void>;
-  benutzt(id: string): Promise<void>;
+  benutzt(id: string, herkunft?: Herkunft): Promise<void>;
 }
 
 export const PRAEFIX = 'dms_';
@@ -83,7 +100,7 @@ function daten(e: unknown): Pick<ApiSchluessel, 'name' | 'recht' | 'ablauf' | 'p
   return { name, recht, ablauf, passwoerter: !nurEineAdresse(recht) && x.passwoerter === true };
 }
 
-const STUFE: Record<Recht, number> = { zaehler: 0, betrieb: 0, lesen: 1, schreiben: 2 };
+const STUFE: Record<Recht, number> = { zaehler: 0, betrieb: 0, einliefern: 0, lesen: 1, schreiben: 2 };
 
 /**
  * Braucht das Anlegen oder Ändern eine erneute Bestätigung (#1352)? Neu: jeder Schlüssel außer „nur Zähler“. Bestehend:
@@ -157,6 +174,31 @@ export class ApiSchluesselDienst {
     return schluessel;
   }
 
+  /**
+   * Schlüssel für ein gekoppeltes Gerät (#1921, #1922): Stufe aus der Geräte-Tabelle, nie frei gewählt. Liefert den
+   * vollständigen Schlüssel – nur dieses eine Mal, für das Gerät, das ihn abholt.
+   */
+  async fuerGeraet(ich: Pick<Benutzer, 'id'>, art: GeraeteArt, herkunft: Herkunft) {
+    if ((await this.repo.liste(ich.id)).length >= 50) throw new Fachfehler(409, t('meldungen.apischluessel.hoechstens-50-schluessel-je'));
+    const schluessel = `${PRAEFIX}${randomBytes(30).toString('base64url')}`;
+    const s: ApiSchluessel = {
+      id: randomUUID(),
+      benutzerId: ich.id,
+      name: art.name,
+      recht: art.recht,
+      passwoerter: false,
+      ablauf: null,
+      praefix: sichtbar(schluessel),
+      erstellt: new Date().toISOString(),
+      zuletztBenutzt: null,
+      geraet: art.kennung,
+      herkunftErst: herkunft,
+      herkunftZuletzt: herkunft,
+    };
+    await this.repo.lege({ ...s, hash: hasheSchluessel(schluessel) });
+    return { ...s, schluessel };
+  }
+
   private async eigener(ich: Benutzer, id: string) {
     const s = istUuid(id) ? await this.repo.hole(id) : undefined;
     if (!s || s.benutzerId !== ich.id) throw new Fachfehler(404, t('meldungen.apischluessel.diesen-schluessel-gibt-es'));
@@ -166,6 +208,8 @@ export class ApiSchluesselDienst {
   /** Ändern; bekommt der Schlüssel mehr Rechte (#1352), nur mit erneuter Bestätigung (`bestaetigt` wirft sonst). */
   async aendere(ich: Benutzer, id: string, e: unknown, bestaetigt: () => void = () => {}) {
     const alt = await this.eigener(ich, id);
+    // Geräte (#1922): Ablago wählt die Stufe; ändern heißt trennen und neu verbinden.
+    if (alt.geraet) throw new Fachfehler(409, t('api.geraete.nicht-aendern'));
     const d = daten(e);
     if (d.recht !== alt.recht) nurVerwaltende(ich, d.recht);
     if (brauchtBestaetigung(alt, d)) bestaetigt();
@@ -189,7 +233,7 @@ export class ApiSchluesselDienst {
   }
 
   /** Schlüssel aus dem Authorization-Header prüfen; undefined, wenn keiner angegeben ist. */
-  async pruefe(kopf: string | undefined): Promise<ApiSchluessel | undefined> {
+  async pruefe(kopf: string | undefined, herkunft?: Herkunft): Promise<ApiSchluessel | undefined> {
     const m = /^Bearer\s+(\S+)$/i.exec(kopf ?? '');
     if (!m) return undefined;
     if (!m[1].startsWith(PRAEFIX)) throw new Fachfehler(401, t('meldungen.apischluessel.unbekanntes-schluesselformat'));
@@ -197,10 +241,11 @@ export class ApiSchluesselDienst {
     if (!s) throw new Fachfehler(401, t('meldungen.apischluessel.dieser-api-schluessel-ist'));
     if (s.ablauf && Date.parse(s.ablauf) < Date.now())
       throw new Fachfehler(401, t('meldungen.apischluessel.dieser-api-schluessel-ist-2', { ablauf: s.ablauf.slice(0, 10) }));
-    // „Zuletzt benutzt“ höchstens einmal je Minute schreiben.
-    if (Date.now() - (this.zuletzt.get(s.id) ?? 0) > 60_000) {
+    // „Zuletzt benutzt“ höchstens einmal je Minute schreiben – sofort, wenn ein Gerät von anderswo kommt (#1922).
+    const woanders = !!s.geraet && !!herkunft && herkunft !== s.herkunftZuletzt;
+    if (woanders || Date.now() - (this.zuletzt.get(s.id) ?? 0) > 60_000) {
       this.zuletzt.set(s.id, Date.now());
-      await this.repo.benutzt(s.id);
+      await this.repo.benutzt(s.id, s.geraet ? herkunft : undefined);
     }
     return s;
   }
@@ -234,9 +279,10 @@ export function speicherApiSchluesselRepo(): ApiSchluesselRepo {
     async loesche(id) {
       liste.delete(id);
     },
-    async benutzt(id) {
+    async benutzt(id, herkunft) {
       const s = liste.get(id);
       if (s) s.zuletztBenutzt = new Date().toISOString();
+      if (s && herkunft) s.herkunftZuletzt = herkunft;
     },
   };
 }
@@ -253,6 +299,9 @@ export function pgApiSchluesselRepo(sql: postgres.Sql): ApiSchluesselRepo {
     ablauf: iso(r.ablauf),
     erstellt: iso(r.erstellt)!,
     zuletztBenutzt: iso(r.zuletzt_benutzt),
+    geraet: (r.geraet as string | null) ?? null,
+    herkunftErst: (r.herkunft_erst as Herkunft | null) ?? null,
+    herkunftZuletzt: (r.herkunft_zuletzt as Herkunft | null) ?? null,
   });
   return {
     async liste(b) {
@@ -267,8 +316,9 @@ export function pgApiSchluesselRepo(sql: postgres.Sql): ApiSchluesselRepo {
       return r ? als(r) : undefined;
     },
     async lege(s) {
-      await sql`INSERT INTO api_schluessel (id, benutzer_id, name, praefix, hash, recht, passwoerter, ablauf)
-        VALUES (${s.id}, ${s.benutzerId}, ${s.name}, ${s.praefix}, ${s.hash}, ${s.recht}, ${s.passwoerter}, ${s.ablauf})`;
+      await sql`INSERT INTO api_schluessel (id, benutzer_id, name, praefix, hash, recht, passwoerter, ablauf, geraet, herkunft_erst, herkunft_zuletzt)
+        VALUES (${s.id}, ${s.benutzerId}, ${s.name}, ${s.praefix}, ${s.hash}, ${s.recht}, ${s.passwoerter}, ${s.ablauf},
+          ${s.geraet ?? null}, ${s.herkunftErst ?? null}, ${s.herkunftZuletzt ?? null})`;
     },
     async aendere(id, d) {
       const [r] =
@@ -278,8 +328,9 @@ export function pgApiSchluesselRepo(sql: postgres.Sql): ApiSchluesselRepo {
     async loesche(id) {
       await sql`DELETE FROM api_schluessel WHERE id = ${id}`;
     },
-    async benutzt(id) {
-      await sql`UPDATE api_schluessel SET zuletzt_benutzt = now() WHERE id = ${id}`;
+    async benutzt(id, herkunft) {
+      if (herkunft) await sql`UPDATE api_schluessel SET zuletzt_benutzt = now(), herkunft_zuletzt = ${herkunft} WHERE id = ${id}`;
+      else await sql`UPDATE api_schluessel SET zuletzt_benutzt = now() WHERE id = ${id}`;
     },
   };
 }

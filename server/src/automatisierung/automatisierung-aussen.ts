@@ -2,6 +2,7 @@ import {
   AUSSEN_GRENZEN,
   istAufruf,
   istBetrieb,
+  paketWennOhneMappe,
   istEmailFeld,
   platzhalterErlaubt,
   zielHost,
@@ -39,6 +40,15 @@ import { istVerschluesselt } from '../geheimnisse/tresor';
  *   zusammen (über alle Prozesse).
  */
 const tx = uebersetzer({ automatisierung: texte });
+
+/**
+ * Nach außen (#1564): Die Karten gehen nur mit dem offiziellen Paket bzw. im Bestand, und nur, wenn Frage 1 Dienste im
+ * Netz erlaubt – sonst bricht der Lauf mit dem Grund in Worten ab (auch beim Ausprobieren).
+ */
+async function nachAussenFrei(a: NonNullable<KartenKontext['aussen']>) {
+  const n = await a.frei?.();
+  if (n && !n.frei) throw new Fachfehler(409, n.grund ?? '');
+}
 
 /** Kontext ohne die Karte: was beide Karten zusammenstellen. */
 function meldung(c: KartenKontext): Record<string, unknown> {
@@ -107,6 +117,7 @@ async function parameter(k: DannUrl, c: KartenKontext): Promise<Record<string, s
 DANN_AUSFUEHRER.url = async (k: DannKarte, c: KartenKontext) => {
   if (k.art !== 'url') throw new Fachfehler(500, t('meldungen.automatisierungkarten.falsche-karte'));
   if (!c.aussen) throw new Fachfehler(500, tx('automatisierung.karte.url.fehlt'));
+  await nachAussenFrei(c.aussen);
   // Sicherheit (zweite Stelle neben der Prüfung beim Speichern): Werte nur per POST und nach Bestätigung.
   if (k.inhalt === 'werte' && (k.methode !== 'POST' || !k.bestaetigt)) throw new Fachfehler(422, tx('automatisierung.karte.url.werte'));
   const inhalt: Record<string, unknown> = {
@@ -173,7 +184,8 @@ async function adressen(e: MailEmpfaenger, c: KartenKontext): Promise<MailZiel[]
 
 /** Alle Adressen der Karte, je Adresse einmal (ohne Groß/klein); ohne Mappe nur Personen, Rollen und Adressen. */
 async function empfaengerDerMail(k: DannEmail, c: KartenKontext): Promise<MailZiel[]> {
-  const ohneMappe = !c.mappe && (istBetrieb(c.automatisierung.wenn) || istAufruf(c.automatisierung.wenn));
+  const ohneMappe =
+    !c.mappe && (istBetrieb(c.automatisierung.wenn) || istAufruf(c.automatisierung.wenn) || paketWennOhneMappe(c.automatisierung.wenn));
   // Ohne Mappe (Werkbank-Karten, Aufruf von außen) nur Personen, Rollen und Adressen – wie die Prüfung beim Speichern.
   const an = ohneMappe ? k.an.filter((e) => e.art === 'person' || e.art === 'rolle' || e.art === 'adresse') : k.an;
   const ziele = new Map<string, MailZiel>();
@@ -210,6 +222,7 @@ async function mailFuer(k: DannEmail, z: MailZiel, c: KartenKontext, fuss: strin
 DANN_AUSFUEHRER.email = async (k: DannKarte, c: KartenKontext) => {
   if (k.art !== 'email') throw new Fachfehler(500, t('meldungen.automatisierungkarten.falsche-karte'));
   if (!c.aussen) throw new Fachfehler(500, tx('automatisierung.karte.url.fehlt'));
+  await nachAussenFrei(c.aussen);
   const fuss = tx('automatisierung.karte.email.fuss', {
     name: c.automatisierung.name,
     adresse: (c.aussen.basis() || 'Ablago').replace(/\/+$/, ''),

@@ -23,7 +23,7 @@ import { mandantNamen } from './datenbank/mandant';
 import { Paketlaeufer } from './laeufer/verwaltung';
 import { beendeArbeiter } from './arbeit';
 import { liesErweiterungen } from './datenbank/erweiterungen';
-import { Paketverwaltung } from './pakete/verwaltung/index';
+import { BenutzerAbgleich, Paketverwaltung } from './pakete/verwaltung/index';
 import { Fachfehler } from './grundlagen/fehler';
 import { t } from './sprache/sprache';
 import { liesDateienErgebnis } from './mappen';
@@ -33,7 +33,7 @@ import { pgEinstellungen } from './einstellungen/einstellungen';
 import { eigeneVersion, releaseVersion } from './system/system';
 import { HilfeMitBildern } from './oberflaeche/hilfe-bilder';
 import { createServer, type Server } from 'node:http';
-import { Lasttestmodus, lasttestSkript, pruefeZiel } from './lasttest/lasttestmodus';
+import { Lasttestmodus, lasttestSkript, pruefeZiel, testdatenAn } from './lasttest/lasttestmodus';
 import { type GruppenStand } from './lasttest/prozessgruppen';
 import { erkenneSpeicherart } from './lasttest/speicherart';
 import { Fernlaeufer } from './laeufer/fern';
@@ -126,17 +126,21 @@ const hilfeMitBildern = new HilfeMitBildern({ ordner: join(ordner.dateien, 'hilf
 if (leiter) hilfeMitBildern.starteNachladen();
 // Wartungsmodus (#1549): nichts geht hinaus – auch keine E-Mail (Benachrichtigungen, Zusammenfassung, Meldungen).
 betrieb.ruht = () => wartung.aktiv;
+/** Name der Ablage: wie eingestellt, sonst der Schriftzug der Marke. */
+const ablageName = async () =>
+  (await mandantNamen(sql, cfg.haushalt)
+    .name()
+    .catch(() => '')) ||
+  (await designs.marke().catch(() => null))?.schriftzug ||
+  '';
 // Notfallkontakte (#812): Info-Mail über den Versand von Ablago, Name der Ablage, eintragende Person.
 dienst.notfallkontakte.verbinde({
   mailer: () => betrieb.mailer(),
-  ablageName: async () =>
-    (await mandantNamen(sql, cfg.haushalt)
-      .name()
-      .catch(() => '')) ||
-    (await designs.marke().catch(() => null))?.schriftzug ||
-    '',
+  ablageName,
   person: (id) => konten.benutzerMitId(id),
 });
+// Hochlade-Links (#2004): Die Hochladeseite zeigt nur den Namen der Ablage.
+dienst.hochladeLinks.verbinde({ ablageName });
 const { anmeldesperre } = richteAnmeldungEin({ spDeps, anVerwaltendeVon, sql, cfg, zustandDb, konten, dienst, tresor });
 // Schutzart der Anmeldung (#1963, #1964): in den Einstellungen der Installation, für alle Prozesse gleich.
 konten.verbindeSchutzart(pgEinstellungen(sql, cfg.haushalt));
@@ -249,6 +253,13 @@ const paketlaeufer: Paketlaeufer | null = !leiter
       einstellungen: (id): Promise<Record<string, unknown>> => pakete.einstellungenFuerPaket(id).catch(() => ({})),
       speicher: { lies: (id) => paketSpeicher(dienst.kern, id), schreibe: (id, w) => setzePaketSpeicher(dienst.kern, id, w) },
       pausiert: () => wartung.aktiv,
+      // Aufträge für einen Benutzer (#2166): seine Einstellungen, Adresse und Rechte.
+      jeBenutzer: {
+        aufruf: (p, b, art) => abgleich.aufruf(p, b, art),
+        verbundene: (p) => abgleich.verbundene(p),
+        aufgeraeumt: (p, b, ok) => abgleich.aufgeraeumt(p, b, ok),
+        gemeldet: (p, b, s) => abgleich.gemeldet(p, b, s),
+      },
     });
 const fernlaeufer = paketlaeufer ? null : new Fernlaeufer(verbund, dienst);
 const laeufer = paketlaeufer ?? fernlaeufer!;
@@ -260,6 +271,7 @@ const pakete: Paketverwaltung = new Paketverwaltung(dienst, {
   standardSprache: async () => (await sprachen.lies()).standard,
   dienstkonto: async (id, name, code) => (await konten.dienstkonto(id, name, code)).id,
   laeufer: laeufer as PaketLaeufer,
+  ablagoAdresse: () => betrieb.gepflegteAdresse(),
   // Mehrere Prozesse (#745): hochgeladene Pakete bis zur Installation neben den temporären Uploads (nicht in der Sicherung).
   ...(verbund.mehrere ? { uploadOrdner: join(ordner.dateien, 'hochladen', 'pakete') } : {}),
   // Sprachpakete (#731): sofort laden, Nutzung vor dem Entfernen, danach aus der Einstellung nehmen.
@@ -300,6 +312,12 @@ const { systemlast, fehlermeldungen, systemwerkbank } = verbindePakete({
 });
 // Person gelöscht (Nachtrag zu #1331): Reste ihrer gelöschten Fehlermeldungen mit weg.
 konten.verbindeLoeschen((id) => fehlermeldungen.vergissPerson(id));
+// Einstellungen je Benutzer (#2163): Werte und Zugangsdaten der Person in allen Paketen mit weg.
+konten.verbindeLoeschen((id) => pakete.jeBenutzer.benutzerGeloescht(id));
+// Abgleich je Benutzer (#2166, Kalender): Abnehmer am Verteiler und Wecker für Vorgemerktes – auf jedem Server, der
+// Kurzzustand sorgt dafür, dass jeder Auftrag nur einmal entsteht.
+const abgleich = new BenutzerAbgleich(dienst, pakete.jeBenutzer, konten);
+abgleich.starte();
 const { automatisierungen } = richteAutomatisierungenEin({
   messung,
   sql,
@@ -508,6 +526,8 @@ const app = await baueApp(dienst, konten, {
   postfachOAuth,
   ordner: ordnerPruefung,
   lasttestAbbruch: () => lasttestAbbruch,
+  // Bricht der Lasttest vor dem Start ab, läuft Ablago normal weiter – dann ohne die Erzeuger.
+  testdaten: () => testdatenAn(env) && !lasttestAbbruch,
   fehlermeldungen,
   verwaltung,
   verbund,

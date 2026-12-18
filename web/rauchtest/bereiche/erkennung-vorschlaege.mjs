@@ -193,9 +193,10 @@ rauchtest('Werkbank: „Woran man ihn erkennt“ unter Erkennung, Schwelle im Ex
   const feld = s.getByLabel('Schwelle für den Vorschlag (Prozent)');
   await s.waitForFunction(() => document.querySelector('#schwelle-inhalt input')?.value === '30');
   await feld.fill('40');
-  await s.getByRole('button', { name: 'Schwelle speichern' }).click();
+  await s.getByRole('button', { name: 'Schwelle speichern', exact: true }).click();
   await s.getByText('Gespeichert – Ablago schlägt ab 40 % einen Mappentyp vor.').waitFor();
-  await s.getByRole('button', { name: 'Zurück zur Vorgabe' }).click();
+  // Zwei Schwellen (#1933): die für den Vorschlag steht zuerst, danach die für den KI-Dienst.
+  await s.getByRole('button', { name: 'Zurück zur Vorgabe' }).first().click();
   await s.getByText('Gespeichert – Ablago schlägt ab 30 % einen Mappentyp vor.').waitFor();
 });
 

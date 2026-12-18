@@ -33,12 +33,25 @@ import {
   eigeneAngaben,
   type Vergleichsmappe,
   merkmalsfelder,
+  textOhneKopf,
 } from '../../../shared/src/erkennung';
 import { type Mappentyp, type Feld, auswahlText, type Werte, type Mappe, geschuetzteFelder } from '../../../shared/src/model';
 import { liesMerkmale, MERKMALE_EINSTELLUNG } from '../../../shared/src/merkmale';
 import { merkmalFeld, istEigeneOrganisation } from '../../../shared/src/organisation';
 import { ohneErkennung } from '../../../shared/src/anlagen';
-import { liesSchwelle, SCHWELLE_MAX, SCHWELLE_MIN } from '../../../shared/src/klassifizierung';
+import {
+  KI_SCHWELLE_EINSTELLUNG,
+  KI_WANN_EINSTELLUNG,
+  liesKiSchwelle,
+  liesKiWann,
+  liesSchwelle,
+  SCHWELLE_MAX,
+  SCHWELLE_MIN,
+  type KiWann,
+} from '../../../shared/src/klassifizierung';
+
+/** false: „Ablago schlägt keine weiteren Pakete vor“ (#1920). */
+export const PAKETVORSCHLAG_EINSTELLUNG = 'erkennung_paketvorschlag';
 
 /** Aufträge im Hintergrund für den Selbsttest (#1675; prozesse/auftrag.ts). */
 export interface SelbsttestAuftraege {
@@ -59,7 +72,7 @@ export interface ErkennungDienst {
   readonly kern: Pick<Kern, 'liesGanz' | 'ereignis' | 'leistung'>;
   readonly rechtepruefung: Pick<ZugriffDienst, 'pruefeRecht' | 'rechteAn' | 'lesbare'>;
   readonly mappentypen: Pick<MappentypenDienst, 'ausDokumentVon' | 'ausPostZiele'>;
-  readonly mappenEingaben: Pick<MappenEingaben, 'vorbelegenVorschlaege' | 'folgeVorschlaege' | 'ausDatumVorschlaege'>;
+  readonly mappenEingaben: Pick<MappenEingaben, 'vorbelegenVorschlaege' | 'folgeVorschlaege' | 'ausDatumVorschlaege' | 'lesbareQuelle'>;
   readonly post: Pick<PostDienst, 'automatischZuordnen' | 'automatischErlaubt' | 'legeAusPostAn'>;
   /** „Alles erledigen“ (#1568): Mappe anlegen, leere Felder füllen – wie von Hand, ohne Person. */
   readonly mappen: Pick<MappenDienst, 'legeMappeAn' | 'aendereMappe'>;
@@ -99,9 +112,27 @@ export abstract class ErkennungBasis {
     return liesSchwelle(await this.einst()?.lies('erkennung_schwelle'));
   }
 
-  /** Für die Werkbank: Standard, die Pakete, die es gibt, und die Schwelle für den Mappentyp (#1645). */
+  /** Wann die Vorberechnung den KI-Dienst fragt (#1933): nur bei unsicheren Briefen (Vorgabe) oder bei jedem. */
+  async kiWann(): Promise<KiWann> {
+    return liesKiWann(await this.einst()?.lies(KI_WANN_EINSTELLUNG));
+  }
+
+  /** Unter dieser Sicherheit des lokalen Vorschlags fragt die Vorberechnung den KI-Dienst (#1933, Expertenmodus). */
+  async kiSchwelle(): Promise<number> {
+    return liesKiSchwelle(await this.einst()?.lies(KI_SCHWELLE_EINSTELLUNG));
+  }
+
+  /** Für die Werkbank: Standard, die Pakete, die es gibt, die Schwelle für den Mappentyp (#1645) und wann die KI gefragt wird (#1933). */
   async engineStand() {
-    return { standard: await this.standard(), pakete: await this.erkennPakete(), schwelle: await this.schwelle() };
+    return {
+      standard: await this.standard(),
+      pakete: await this.erkennPakete(),
+      schwelle: await this.schwelle(),
+      // Fehlendes Paket anbieten (#1920): an, solange es niemand abschaltet.
+      paketvorschlag: (await this.einst()?.lies(PAKETVORSCHLAG_EINSTELLUNG)) !== false,
+      kiWann: await this.kiWann(),
+      kiSchwelle: await this.kiSchwelle(),
+    };
   }
 
   /**
@@ -119,21 +150,53 @@ export abstract class ErkennungBasis {
   async setzeStandard(e: unknown): Promise<ReturnType<ErkennungBasis['engineStand']>> {
     const s = this.einst();
     if (!s) throw new Fachfehler(404, t('meldungen.erkennung.einstellungen-sind-nicht'));
-    const x = (e ?? {}) as { paket?: unknown; abfluss?: unknown; schwelle?: unknown };
-    // Nur die Schwelle (#1645, Expertenmodus): die Wahl der Erkennung bleibt, wie sie ist. null = zurück zur Vorgabe.
-    if ('schwelle' in x) {
-      const n = x.schwelle === null ? null : Number(x.schwelle);
-      if (n !== null && (!Number.isFinite(n) || n < SCHWELLE_MIN || n > SCHWELLE_MAX))
-        throw new Fachfehler(422, t('meldungen.erkennung.schwelle-ungueltig', { min: SCHWELLE_MIN * 100, max: SCHWELLE_MAX * 100 }));
-      await s.schreibe('erkennung_schwelle', n === null ? null : Math.round(n * 100) / 100);
-      log.info('Schwelle für den Mappentyp eingestellt', { schwelle: n ?? 'Vorgabe' });
-      if (!('paket' in x)) return this.engineStand();
-    }
+    const x = (e ?? {}) as {
+      paket?: unknown;
+      abfluss?: unknown;
+      schwelle?: unknown;
+      kiWann?: unknown;
+      kiSchwelle?: unknown;
+      paketvorschlag?: unknown;
+    };
+    // Fehlendes Paket anbieten (#1920) und die Schwellen (#1645, #1933, Expertenmodus) bzw. „KI fragen“: die Wahl der Erkennung bleibt.
+    await this.setzePaketvorschlag(s, x);
+    await this.setzeKi(s, x);
+    if (!('paket' in x) && ['schwelle', 'kiSchwelle', 'kiWann', 'paketvorschlag'].some((k) => k in x)) return this.engineStand();
     const paket = typeof x.paket === 'string' && x.paket && x.paket !== ENGINE_EINGEBAUT ? x.paket : null;
     if (paket) await this.pruefeWahl(paket, x.abfluss === true);
     await s.schreibe('erkennung_engine', paket ? { paket, ...(x.abfluss === true ? { abfluss: true } : {}) } : null);
     log.info('Erkennung für „Aus Dokument ausfüllen“ gewählt', { paket: paket ?? ENGINE_EINGEBAUT, abfluss: x.abfluss === true });
     return this.engineStand();
+  }
+
+  /** „Ablago schlägt fehlende Pakete vor“ (#1920) speichern. */
+  private async setzePaketvorschlag(s: Einstellungen, x: Record<string, unknown>) {
+    if (!('paketvorschlag' in x)) return;
+    await s.schreibe(PAKETVORSCHLAG_EINSTELLUNG, x.paketvorschlag === false ? false : null);
+    log.info('Fehlende Pakete vorschlagen', { an: x.paketvorschlag !== false });
+  }
+
+  /** Schwellen (null = zurück zur Vorgabe) und „KI fragen“ (#1645, #1933) aus der Eingabe der Werkbank speichern. */
+  private async setzeKi(s: Einstellungen, x: { schwelle?: unknown; kiWann?: unknown; kiSchwelle?: unknown }) {
+    for (const [feld, schluessel] of [
+      ['schwelle', 'erkennung_schwelle'],
+      ['kiSchwelle', KI_SCHWELLE_EINSTELLUNG],
+    ] as const) {
+      if (!(feld in x)) continue;
+      const n = x[feld] === null ? null : Number(x[feld]);
+      if (n !== null && (!Number.isFinite(n) || n < SCHWELLE_MIN || n > SCHWELLE_MAX))
+        throw new Fachfehler(422, t('meldungen.erkennung.schwelle-ungueltig', { min: SCHWELLE_MIN * 100, max: SCHWELLE_MAX * 100 }));
+      await s.schreibe(schluessel, n === null ? null : Math.round(n * 100) / 100);
+      log.info(feld === 'schwelle' ? 'Schwelle für den Mappentyp eingestellt' : 'Schwelle für den KI-Dienst eingestellt', {
+        schwelle: n ?? 'Vorgabe',
+      });
+    }
+    // KI fragen (#1933): nur bei unsicheren Briefen oder bei jedem.
+    if ('kiWann' in x) {
+      if (x.kiWann !== 'unsicher' && x.kiWann !== 'immer') throw new Fachfehler(422, t('meldungen.erkennung.ki-wann-ungueltig'));
+      await s.schreibe(KI_WANN_EINSTELLUNG, x.kiWann === 'immer' ? 'immer' : null);
+      log.info('KI-Dienst fragen eingestellt', { wann: x.kiWann });
+    }
   }
 
   /** Wahl am Mappentyp prüfen (beim Speichern des Typs). */
@@ -184,6 +247,19 @@ export abstract class ErkennungBasis {
     // Verweise nie vom Paket: Es kennt keine Mappen; eine Id daraus wäre ungeprüft.
     const vorschlaege = Object.fromEntries(Object.entries(v).filter(([k]) => typ.felder.find((f) => f.key === k)?.typ !== 'referenz'));
     return { vorschlaege, gekuerzt: text.length > PAKET_TEXT_MAX || (huelle && o.gekuerzt === true) };
+  }
+
+  /** Eigene Namen für den Text ohne Kopf (#1712), eine Minute gemerkt: Pakete holen beim Bestand Text um Text. */
+  private eigeneNamen: { bis: number; namen: Promise<Array<{ namen: string[] }>> } | null = null;
+
+  /**
+   * Der Text ohne eigene Anschrift, Absenderzeile, Briefkopf und Fußzeile (#1712) – für Pakete mit Vektoren, über
+   * `GET /dokumente/{id}/volltext?fuer=vektor` und `dms:vektor` mit `art: dokument`.
+   */
+  async textOhneKopf(text: string): Promise<string> {
+    if (!this.eigeneNamen || this.eigeneNamen.bis < Date.now())
+      this.eigeneNamen = { bis: Date.now() + 60_000, namen: this.eigeneLage().then((l) => l.angaben.map((e) => ({ namen: e.namen }))) };
+    return textOhneKopf(text, await this.eigeneNamen.namen);
   }
 
   /**

@@ -220,7 +220,7 @@ async function werkbankSeiten(s) {
     seite('Vollexport', '/werkbank/vollexport'),
     seite('Betrieb', '/werkbank/betrieb'),
     seite('Region', '/werkbank/region'),
-    seite('Einstellungen zum Sichern', '/werkbank/daten'),
+    seite('Grenzen und Warnungen', '/werkbank/grenzen', (s) => s.locator('#schwellen').waitFor()),
     seite('Sprachen', '/werkbank/sprachen'),
     seite('Eigene Organisation', '/werkbank/organisation', (s) => s.locator('#eigene-organisation').waitFor()),
     seite('Aufgaben', '/werkbank/aufgaben', (s) => s.locator('[data-anker="werkbank.aufgaben.suche"]').waitFor()),
@@ -229,7 +229,6 @@ async function werkbankSeiten(s) {
     seite('Protokoll', '/werkbank/protokoll'),
     seite('Fehlermeldungen', '/werkbank/fehlermeldungen', (s) => s.getByRole('searchbox').first().waitFor()),
     seite('Wartung', '/werkbank/wartung'),
-    seite('Lasttest-Daten', '/werkbank/demo'),
   ];
 }
 

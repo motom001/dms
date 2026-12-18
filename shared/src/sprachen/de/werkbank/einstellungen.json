@@ -244,7 +244,6 @@
   "datenbank.lang-ab": "Lang ab",
   "datenbank.tage-standard-30": "Tage, Standard 30",
   "datenbank.aufbewahren": "Aufbewahren",
-  "datenbank.einstellungen": "Einstellungen",
   "datenbank.auslastung-des-servers": "Auslastung des Servers",
   "datenbank.noch-keine-messwerte": "Noch keine Messwerte.",
   "datenbank.der-server-war-zeitweise": "Der Server war zeitweise beschäftigt: Anfragen mussten bis zu {zahl} warten, bevor er sie bearbeiten konnte.",
@@ -425,5 +424,14 @@
   "betrieb.zugriff.stufe-3-text": "Auch Handys und andere Rechner im Heimnetz erreichen Ablago, über die Adresse dieses PCs. Anmelden mit Passwort.",
   "betrieb.zugriff.vorgabe": "(Vorgabe)",
   "betrieb.zugriff.speichern": "Zugriff ändern",
-  "betrieb.zugriff.neustart": "Ablago startet mit dem neuen Zugriff neu – einen Moment …"
+  "betrieb.zugriff.neustart": "Ablago startet mit dem neuen Zugriff neu – einen Moment …",
+  "grenzen.ueber": "Werkbank · Einstellungen",
+  "grenzen.einleitung": "Hier stellst du ein, ab wann Ablago warnt oder bremst. Was gerade los ist, zeigt der {link}.",
+  "grenzen.aendern": "Unter Grenzen und Warnungen ändern",
+  "grenzen.schwellen.text": "Ablago misst jede Minute und vor jedem Hochladen, wie viel Platz frei ist. Unter der {b} gibt es einen Hinweis und eine Mail an alle, die den Systemzustand verwalten. Unter der {b2} ist das Hochladen gesperrt, und nach 5 Minuten beginnt der Wartungsmodus.",
+  "grenzen.schwellen.stand": "Warnung unter {warnung} frei, Grenze unter {grenze} frei.",
+  "grenzen.datenbank.stand": "Lang ab {ms} ms, aufbewahrt {tage} Tage.",
+  "grenzen.datenbank.liste": "Die Liste der langen Zugriffe steht im {link}.",
+  "grenzen.ki.text": "Mit diesen Preisen schätzt Ablago, was die KI kostet. Die Kosten je Monat stehen im {link}.",
+  "grenzen.ki.stand": "Preise und Budget:"
 }

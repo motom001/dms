@@ -10,10 +10,19 @@ import { type TeilKontext, teilProbleme } from '../teile';
 import { type Pruefergebnis, type Werte, type Betrag, istPasswortWert, istLeer } from './mappe';
 import { t } from '../texte';
 import { zielErlaubt, zieleVon, jedeMappe, gemeinsameFelder } from '../verweisziele';
-import { vorlageFelder, istIndexplatzhalter, pruefeTitelFilter, INDEXPLATZHALTER, type Indexplatzhalter } from './werte';
+import {
+  vorlageFelder,
+  istIndexplatzhalter,
+  pruefeTitelFilter,
+  pruefeDokumentregel,
+  INDEXPLATZHALTER,
+  type Indexplatzhalter,
+} from './werte';
 import { folgtAusProbleme, folgtAusKreis } from '../folgtaus';
 import { ausDatumProbleme } from '../ausdatum';
 import { auswahlReihenfolgeProbleme } from '../auswahlreihenfolge';
+import { uebernahmeProbleme } from '../uebernahme';
+import { abgleichProbleme } from '../dokumentabgleich';
 import { vorbelegenProbleme } from '../vorbelegen';
 import { tabellenProbleme } from '../tabelle';
 import { zusammengesetztProbleme, teileVon, meldefeld } from '../zusammengesetzt';
@@ -91,6 +100,9 @@ function pruefeRegister(mappentypDaten: MappentypDaten, ctx: TypKontext, p: Prue
         feldAuf.set(k, r.key);
       }
     }
+    // Namensregel (#1595): Platzhalter aus Feldern dieses Typs und den Angaben des Dokuments.
+    if (r.art === 'dokumente' && r.namensregel)
+      for (const x of pruefeDokumentregel(r.namensregel, mappentypDaten.felder)) melde(p, 'register', `${name}: ${x}`);
     if (r.art === 'verknuepfungen') {
       for (const q of r.quellen ?? []) {
         const felder = q.typId === ctx.eigeneId ? mappentypDaten.felder : ctx.felderVon?.(q.typId);
@@ -189,6 +201,12 @@ export function pruefeMappentyp(mappentypDaten: MappentypDaten, ctx: TypKontext)
     // Reihenfolge der Auswahl (#1671): Feld des (einen) Zieltyps, nach dem sich sortieren lässt, oder eine Systemspalte.
     if (f.auswahlReihenfolge)
       m.push(...auswahlReihenfolgeProbleme(f, (id) => (id === ctx.eigeneId ? mappentypDaten.felder : ctx.felderVon?.(id))));
+    // Vorschläge in die verknüpfte Mappe (#1717): ein Zieltyp, Felder hier und dort passen, Datum hier.
+    if (f.uebernehmen)
+      m.push(...uebernahmeProbleme(mappentypDaten.felder, f, (id) => (id === ctx.eigeneId ? mappentypDaten.felder : ctx.felderVon?.(id))));
+    // Abgleich mit dem Dokument (#1717): Auswahlfeld, Verweis mit einem Zieltyp, suchbare Felder dort.
+    if (f.abgleich)
+      m.push(...abgleichProbleme(mappentypDaten.felder, f, (id) => (id === ctx.eigeneId ? mappentypDaten.felder : ctx.felderVon?.(id))));
     // Beim Auswählen übernehmen (#1037): Felder gibt es und sie passen zusammen; nie aus oder in Passwortfelder.
     if (f.vorbelegen?.length)
       m.push(...vorbelegenProbleme(mappentypDaten.felder, f, (id) => (id === ctx.eigeneId ? mappentypDaten.felder : ctx.felderVon?.(id))));

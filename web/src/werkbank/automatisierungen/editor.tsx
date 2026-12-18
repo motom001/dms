@@ -17,7 +17,7 @@ import { Ansage } from '../../ziehen';
 import { AufrufAdresse } from '../AutomatisierungAufruf';
 import { Zustellungen } from '../AutomatisierungAussen';
 import { dannKurz, DannEditor } from './dann';
-import { Bereichskasten, KarteHinzu, KartenListe, mitgeliefertSperre, Probleme, Vorrat } from './editor-teile';
+import { Bereichskasten, KarteHinzu, KartenListe, LaeuftAls, mitgeliefertSperre, Probleme, Vorrat } from './editor-teile';
 import { kurzWennVon, useEditor, type EditorZustand } from './editor-zustand';
 import { passt, vorratMit, vorratName } from './hilfen';
 import { UndListe } from './und';
@@ -147,6 +147,7 @@ function Wenn({ x, k, z }: { x: X; k: Kontextdaten; z: AutomatisierungenZustand 
   const kurzWenn = kurzWennVon(x, k);
   return (
     <Bereich id="wenn" titel={t('automatisierung.ui.wenn')} klappe={klappe('wenn')} kurz={kurzWenn}>
+      <LaeuftAls a={a} k={k} />
       <div className="zeile">
         <Knopf groesse="klein" aria-expanded={vorratOffen} onClick={() => setVorratOffen(!vorratOffen)}>
           {t('automatisierung.ui.vorrat')}

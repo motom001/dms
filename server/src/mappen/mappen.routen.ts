@@ -4,7 +4,7 @@
  */
 import { liesAnlass } from '../../../shared/src/loeschprotokoll';
 import { liesQuelle } from '../sprache/uebersetzung';
-import { L, ok, leer, b, quelle, ich } from '../http/routen-hilfen';
+import { L, ok, leer, b, quelle, ich, ohneVertretung } from '../http/routen-hilfen';
 import type { RoutenKontext } from '../http/routen-kontext';
 import type { Route } from '../http/routen-typen';
 import { mappenPostRouten, zuordnenRouten } from './mappen-post.routen';
@@ -21,6 +21,7 @@ export function mappenRouten(k: RoutenKontext): Route[] {
     ...mappeBearbeitenRouten(k),
     ...mehrereMappenRouten(k),
     ...loeschenRouten(k),
+    ...mehrereAendernRouten(k),
     ...papierkorbRouten(k),
     ...werkbankPapierkorbRouten(k),
   ];
@@ -290,6 +291,56 @@ function mehrereMappenRouten(k: RoutenKontext): Route[] {
   ];
 }
 
+/**
+ * Felder für mehrere Mappen auf einmal ändern (#1414): Vorschau, Start, Stand und Abbrechen eines Laufs. Nicht in einer
+ * Vertretung – eine Massenänderung im Namen eines anderen ist zu viel.
+ */
+function mehrereAendernRouten(k: RoutenKontext): Route[] {
+  const { dienst, zg } = k;
+  const ma = () => dienst.mehrereAendern;
+  return [
+    {
+      methode: 'GET',
+      pfad: '/api/mehrere-aendern/recht',
+      zugang: 'angemeldet',
+      lesend: true,
+      handler: async (a) => ok({ darf: await ma().darf(await zg(a), !!a.sitzungsDaten?.vertretungId) }),
+    },
+    {
+      methode: 'POST',
+      pfad: '/api/mehrere-aendern/vorschau',
+      zugang: 'angemeldet',
+      lesend: true,
+      handler: async (a) => ok(await ma().vorschau(await zg(a), b(a), !!a.sitzungsDaten?.vertretungId)),
+    },
+    {
+      methode: 'POST',
+      pfad: '/api/mehrere-aendern',
+      zugang: 'angemeldet',
+      handler: async (a) => {
+        ohneVertretung(a);
+        return ok(await ma().starte(await zg(a), b(a)), 202);
+      },
+    },
+    {
+      methode: 'GET',
+      pfad: '/api/mehrere-aendern/:lauf',
+      zugang: 'angemeldet',
+      lesend: true,
+      handler: async (a) => ok(await ma().stand(await zg(a), a.params.lauf)),
+    },
+    {
+      methode: 'DELETE',
+      pfad: '/api/mehrere-aendern/:lauf',
+      zugang: 'angemeldet',
+      handler: async (a) => {
+        await ma().abbrechen(await zg(a), a.params.lauf);
+        return leer;
+      },
+    },
+  ];
+}
+
 /** Mappen löschen, auch mit allen verknüpften (#424). */
 function loeschenRouten(k: RoutenKontext): Route[] {
   const { dienst, zg } = k;
@@ -333,6 +384,21 @@ function loeschenRouten(k: RoutenKontext): Route[] {
       pfad: '/api/mappen/:id/mit-verknuepften-loeschen',
       zugang: 'angemeldet',
       handler: async (a) => ok(await dienst.mitVerknuepften.loescheMitVerknuepften(a.params.id, a.body, ich(a).id, await zg(a), quelle(a))),
+    },
+
+    // Doppelte zusammenführen (#1554): Vorschau mit den Unterschieden, dann Zusammenführen mit der Wahl je Feld.
+    {
+      methode: 'GET',
+      pfad: '/api/mappen/:id/zusammenfuehren/:mit',
+      zugang: 'angemeldet',
+      lesend: true,
+      handler: async (a) => ok(await dienst.zusammenfuehren.vorschau(a.params.id, a.params.mit, await zg(a))),
+    },
+    {
+      methode: 'POST',
+      pfad: '/api/mappen/:id/zusammenfuehren',
+      zugang: 'angemeldet',
+      handler: async (a) => ok(await dienst.zusammenfuehren.fuehreZusammen(a.params.id, a.body, ich(a).id, await zg(a), quelle(a))),
     },
   ];
 }

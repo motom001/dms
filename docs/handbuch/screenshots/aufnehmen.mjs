@@ -716,8 +716,10 @@ async function einrichtenImBrowser(browser, bild) {
   await bild(s, 'einrichtung-nutzung', { fullPage: true });
   await s.getByLabel(w('Name'), { exact: true }).fill('');
   await s.getByRole('radio', { name: w(/^Für zu Hause/) }).check();
+  // Ohne Demo-Daten (#1918): Die Bilder legen ihre Daten danach selbst an (Beispiele, Lasttest-Mappen).
+  await s.getByRole('radio', { name: w(/^Nein, gleich leer/) }).check();
   await s.getByRole('button', { name: w('Weiter') }).click();
-  // Was darf Ablago? (#1566): die empfohlenen Antworten, so wie sie vorgewählt sind.
+  // Was darf Ablago? (#1566, #1997): „Empfohlen“ vorgewählt, die beiden Fragen erst unter „Anpassen“.
   await s.getByRole('heading', { name: w('Was darf Ablago?') }).waitFor();
   await bild(s, 'einrichtung-darf', { fullPage: true });
   await s.getByRole('button', { name: w('Weiter') }).click();
@@ -1753,6 +1755,40 @@ async function main() {
   await s.locator('.zuletzt .eintrag').first().click();
   await s.locator('.spalte.mappe .mappenkopf h1').waitFor();
   await bild(s, 'startseite-mappe');
+  // Startseite anpassen (#2142): Anpassen-Modus mit einer Ansicht als Liste und einer angehefteten Mappe, danach die
+  // eigene Startseite. Am Ende zurück zur Vorgabe, damit spätere Bilder die Startseite ab Werk zeigen.
+  await geheZu(s, '/ablage/start');
+  await s.locator('[data-kachel]').first().waitFor();
+  await s.getByRole('button', { name: w('Startseite anpassen') }).click();
+  const dazu = s.locator('[data-anker="startseite.hinzufuegen"]');
+  const ansichtWahl = dazu.getByRole('combobox', { name: w('Ansicht'), exact: true });
+  const vertraege = (await ansichtWahl.locator('option').allInnerTexts()).find((o) => /^(Vertrag|Contract)/.test(o.trim()));
+  if (vertraege) await ansichtWahl.selectOption({ label: vertraege });
+  await dazu.getByRole('radio', { name: w('Als Liste') }).click();
+  await dazu.getByRole('button', { name: w('+ Ansicht hinzufügen') }).click();
+  await dazu.getByRole('searchbox').fill('Stromvertrag');
+  await dazu.locator('.start-dazu-treffer button').first().click();
+  await s.locator('[data-zelle^="mappe:"] .start-inhalt [data-kachel]').waitFor();
+  await s
+    .locator('[data-zelle="zuletzt"]')
+    .getByRole('button', { name: w(/nach hinten$/) })
+    .click();
+  await s
+    .locator('[data-zelle="zuletzt"]')
+    .getByRole('button', { name: w(/nach hinten$/) })
+    .click();
+  await s
+    .locator('[data-zelle="zuletzt"]')
+    .getByRole('combobox')
+    .selectOption({ label: w('Mittel') });
+  await s.locator('[data-zelle^="sicht:"] .startliste .eintrag').first().waitFor();
+  await bild(s, 'startseite-anpassen');
+  await s.getByRole('button', { name: w('Fertig') }).click();
+  await s.locator('[data-anker="startseite.anpassen"]').waitFor();
+  await bild(s, 'startseite-eigene');
+  await s.getByRole('button', { name: w('Startseite anpassen') }).click();
+  await s.getByRole('button', { name: w('Zurück zur Vorgabe') }).click();
+  await s.getByRole('button', { name: w('Fertig') }).click();
   // Assistent unten rechts (#1219), Reiter „Tipps“. Ein Antwort-Paket gibt es bei den Aufnahmen nicht – die Seite bekommt
   // es nur gemeldet, damit „Fragen · Tipps · Handbuch“ zu sehen ist.
   await s.route('**/api/fragen', (r) => r.fulfill({ json: { verfuegbar: true, paket: 'KI-Assistent' } }));
@@ -2407,7 +2443,7 @@ async function main() {
     .getByRole('heading', { name: w('Papierkorb') })
     .first()
     .waitFor();
-  // #366: Liste in der Mitte, rechts die gewählte Mappe; die Aufbewahrung steht seit #1197 unter Daten sichern → Einstellungen.
+  // #366: Liste in der Mitte, rechts die gewählte Mappe; ohne Auswahl stünde rechts die Aufbewahrung (#1603).
   if (await s.locator('.spalte.liste a.eintrag, .spalte.liste tbody tr').count()) {
     await s.locator('.spalte.liste a.eintrag, .spalte.liste tbody tr').first().click();
     await s
@@ -2480,26 +2516,28 @@ async function main() {
   await s.getByRole('heading', { name: w('Installiert'), exact: true }).waitFor();
   await s.locator('#version').evaluate((e) => e.scrollIntoView({ block: 'start' }));
   await bild(s, 'werkbank-technik');
-  // #408: Systemzustand unter Wartung und Fehlersuche – Schwellen oben, Ordner darunter.
+  // #408: Systemzustand unter Wartung und Fehlersuche – seit #1603 oben die Auslastung, darunter die Ordner mit den
+  // Schwellen als Wert; eingestellt werden sie unter Grenzen und Warnungen.
   await geheZu(s, '/werkbank/systemzustand');
-  await s.getByRole('heading', { name: w('Schwellen für den Speicherplatz') }).waitFor();
+  await s.locator('#schwellen-stand').waitFor();
   await bild(s, 'werkbank-speicherplatz');
-  // #409: Auslastung zwischen Schwellen und Ordnern (Kurven erst nach zwei Minuten).
+  // #1603: Grenzen und Warnungen – Schwellen, lange Datenbankzugriffe, Preise und Budget der KI.
+  await geheZu(s, '/werkbank/grenzen');
+  await s.getByRole('heading', { name: w('Schwellen für den Speicherplatz') }).waitFor();
+  await bild(s, 'werkbank-grenzen');
+  await geheZu(s, '/werkbank/systemzustand');
+  // #409: Auslastung oben im Systemzustand (Kurven erst nach zwei Minuten).
   await s.locator('#auslastung').scrollIntoViewIfNeeded();
   await s
     .getByRole('heading', { name: w(/^Auslastung\b/) })
     .first()
     .waitFor();
   await bild(s, 'werkbank-auslastung');
-  await geheZu(s, '/werkbank/demo');
-  // Mit Dokumenten (#365): Schieberegler, Mischung und Abschätzung sichtbar.
-  await s.locator('#demo-dokumente').check();
-  await s.getByText(w('Abschätzung:')).waitFor();
-  await bild(s, 'werkbank-demo');
-  // Beispiel-Ablage (#988): nötige Pakete mit Stand, Anlegen und – falls schon da – Entfernen.
-  await geheZu(s, '/werkbank/beispielablage');
-  await s.getByRole('heading', { name: w('Anlegen'), level: 2 }).waitFor();
-  await bild(s, 'werkbank-beispielablage');
+  // Demo-Daten (#1918): Personas aus dem neuesten Release von dms-grundlagen; ohne Internet der Hinweis aufs Hochladen.
+  await geheZu(s, '/werkbank/demodaten');
+  await s.getByRole('heading', { name: w('Auswählen'), level: 2 }).waitFor();
+  await s.getByRole('checkbox').first().or(s.locator('.hinweis.info')).first().waitFor();
+  await bild(s, 'werkbank-demodaten');
 
   // Sicherung (#103–#106): jetzt sichern, Zeitplan. Das Notfallblatt steht seit #993 nur unter Verschlüsselung:
   // dort herunterladen (als Bild fürs Handbuch) und den Abschnitt aufnehmen.

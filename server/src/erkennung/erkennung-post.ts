@@ -3,7 +3,10 @@ import { ErkennungAbgleich } from './erkennung-abgleich';
 import { type PostErkennung, ausstellerAus, MAX_ABSENDER, type Zielvorschlag, MAX_ZIELE, log } from './erkennung-hilfen';
 import { findeAngaben, findeMappen, eigenerAussteller, istAbsenderTyp, eindeutigerTreffer } from '../../../shared/src/erkennung';
 import { t } from '../sprache/sprache';
+import { DEMODATEN_LOESUNGEN } from '../../../shared/src/demodaten-release';
 import { fruehereZiele } from './klassifizierung-wege';
+import { WERBUNG_AB, werbungImText } from '../../../shared/src/klassifizierung';
+import { werbungAusPaketen } from '../../../shared/src/regionspaket';
 
 export abstract class ErkennungPost extends ErkennungAbgleich {
   /** Erkennung einer Post rechnen und speichern. */
@@ -70,6 +73,12 @@ export abstract class ErkennungPost extends ErkennungAbgleich {
       if (at?.register.some((r) => r.art === 'dokumente'))
         dazu(haupt.mappeId, haupt.typId, 1, t('meldungen.erkennung.der-absender-selbst'));
     }
+    // Demo-Daten (#1918): Die Lösung aus dem Demo-Satz steht obenan – Lena übt das Zuordnen und bestätigt nur.
+    const demo = ((await this.einst()?.lies(DEMODATEN_LOESUNGEN)) as Record<string, string> | null)?.[post.id];
+    const demoZiel = demo ? (await repo.holeMappen([demo]))[0] : undefined;
+    if (demoZiel) dazu(demoZiel.id, demoZiel.typId, 100, t('meldungen.erkennung.demodaten'), true);
+    // Hinweise auf Werbung (#1694): dann nie automatisch zuordnen (sichereZuordnung).
+    const werbung = werbungImText(werbungAusPaketen(await repo.listePakete()), text);
     const vorher = await repo.erkennungLies(post.id);
     const auto = (vorher?.ergebnis as PostErkennung | undefined)?.auto;
     const ergebnis: PostErkennung = {
@@ -88,6 +97,7 @@ export abstract class ErkennungPost extends ErkennungAbgleich {
       briefkopf: absender.length || aus ? null : angaben.briefkopf,
       ziele: [...ziele.values()].sort((a, b) => b.punkte - a.punkte).slice(0, MAX_ZIELE),
       ...(aus ? { ausgehend: { mappeId: aus.mappeId, fundstelle: angaben.briefkopf?.fundstelle ?? '' } } : {}),
+      ...(werbung >= WERBUNG_AB ? { werbung } : {}),
     };
     await repo.erkennungSchreibe(post.id, ergebnis, ergebnis.eindeutig);
     log.info('Erkennung für Post', {

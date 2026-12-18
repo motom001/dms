@@ -43,7 +43,7 @@ import { SichtenVerwaltung, Systemsichten, SichtenDienst } from '../sichten';
 import { BerechtigungenDienst } from '../berechtigungen';
 import { VolltextAusPaketen, VolltextDienst, type EreignisAufruf } from '../volltext';
 import { Stempelvorlagen, PdfBearbeiten, PdfVerkleinern, Schwaerzen } from '../pdf-bearbeiten';
-import { PostSystemmappen, PostAufloesen, PostLeerseiten, PostDienst, Eingangskanaele, PostFotos } from '../post';
+import { PostSystemmappen, PostAufloesen, PostLeerseiten, PostDienst, Eingangskanaele, PostFotos, HochladeLinksDienst } from '../post';
 import { AusgangDienst, AusgangEmail, AusgangExport } from '../ausgang';
 import { Systemausstattung } from '../systemausstattung';
 import { EreignisseDienst, Automatisierungshilfen } from '../ereignisse/index';
@@ -57,11 +57,13 @@ import {
   type AblaufPlatzhalter,
   type PaketAblaufvorlage,
 } from '../aufgaben';
-import { LoeschenDienst, Papierkorb, LoeschprotokollVerwaltung, MitVerknuepften, BeispielMappen } from '../loeschen';
+import { LoeschenDienst, Papierkorb, LoeschprotokollVerwaltung, MitVerknuepften, BeispielMappen, Zusammenfuehren } from '../loeschen';
+import { MehrereAendern, type AutomatisierungsBlick } from '../massenaenderung';
 import { DatenschutzDienst, VollexportQuellen, AuskunftZustellen } from '../datenschutz';
 import { WerkbankDienst } from '../werkbank';
 import { OrganisationDienst } from '../organisation';
 import { NotfallkontakteDienst } from '../notfallkontakte';
+import { ERechnungDienst } from '../erechnung';
 import { TextsatzDienst } from '../textsatz';
 import { LeistungenDienst, eingebauteAnbieter, pruefeEinschraenkung } from '../leistungen';
 import { leseERechnungDatei } from '../erkennung/erechnung';
@@ -272,6 +274,52 @@ export class Dienst extends DienstBauteile {
   get notfallkontakte(): NotfallkontakteDienst {
     return (this.notfallkontakteDienst ??= new NotfallkontakteDienst(this.kern, { kurzzustand: () => this.kurzzustand }));
   }
+  private erechnungDienst?: ERechnungDienst;
+  /** E-Rechnung prüfen und lesbar anzeigen über den Zusatzdienst (#2140) – beim ersten Gebrauch gebaut. */
+  get erechnung(): ERechnungDienst {
+    return (this.erechnungDienst ??= new ERechnungDienst(this.kern, { eingebettet: (pdf) => eingebetteteERechnung(pdf) }));
+  }
+  private zusammenfuehrenDienst?: Zusammenfuehren;
+  /** Doppelte Mappen zusammenführen (#1554) – beim ersten Gebrauch gebaut. */
+  get zusammenfuehren(): Zusammenfuehren {
+    return (this.zusammenfuehrenDienst ??= new Zusammenfuehren(this.kern, {
+      rechte: this.rechtepruefung,
+      mappen: this.mappen,
+      historie: this.mappenHistorie,
+      versionen: this.dokumentVersionen,
+      loeschen: this.loeschen,
+      systemmappen: this.postSystemmappen,
+    }));
+  }
+  private hochladeLinksDienst?: HochladeLinksDienst;
+  /** Hochlade-Links (#2004, „Dokumente anfordern“): andere laden ohne Konto Dateien in die Neue Post. */
+  get hochladeLinks(): HochladeLinksDienst {
+    return (this.hochladeLinksDienst ??= new HochladeLinksDienst(
+      this.kern,
+      { post: this.post, dokumente: this.dokumente, rechte: this.rechtepruefung },
+      { kurzzustand: () => this.kurzzustand, benutzer: async () => (await this.konten?.benutzer?.()) ?? [] },
+    ));
+  }
+  private mehrereAendernDienst?: MehrereAendern;
+  /** Felder für mehrere Mappen auf einmal ändern (#1414) – beim ersten Gebrauch gebaut. */
+  get mehrereAendern(): MehrereAendern {
+    return (this.mehrereAendernDienst ??= new MehrereAendern(this.kern, {
+      rechte: this.rechtepruefung,
+      mappen: this.mappen,
+      kurzzustand: () => this.kurzzustand,
+      wecke: () => this.ereignisse.wecke(),
+      automatisierungen: () => this.automatisierungsBlick,
+      benachrichtige: (an, schluessel, text) =>
+        this.vertretung.benachrichtigeGebuendelt({
+          empfaengerId: an,
+          mappeId: an,
+          art: 'aenderung',
+          schluessel,
+          von: null,
+          text: () => text,
+        }),
+    }));
+  }
   private textsatzDienst?: TextsatzDienst;
   /** Text setzen (#1040): Brief aus einer Text-Vorlage als PDF – beim ersten Gebrauch gebaut. */
   get textsatz(): TextsatzDienst {
@@ -348,7 +396,7 @@ export class Dienst extends DienstBauteile {
       inPapierkorb: (id, von, z) => this.loeschen.loescheMappe(id, von, z),
       texte: async (typ, werte) =>
         Object.fromEntries((await this.mappenHistorie.aenderungen(typ, {}, werte)).map((x) => [x.feld, x.geheim ? '••••' : (x.neu ?? '')])),
-      erledigeAufgabe: (id, von) => this.repo.erledigeAufgabe(id, von),
+      erledigeAufgabe: (id, von) => this.kern.erledigeAufgabe(id, von),
       vorhanden: async (ids) => {
         const da = new Set((await this.repo.typenVon(ids)).keys());
         // Nicht in der Ablage: nur dann im Papierkorb nachsehen – das sind wenige.
@@ -696,8 +744,14 @@ export class Dienst extends DienstBauteile {
 
   /** Systemkonten des DMS (#673), vom Start gesetzt (Konten legen sie bei Bedarf an). */
   systemkonten?: (kennung: Systemkonto) => Promise<Benutzer>;
+  /** Dienstkonto eines Pakets (#1247): Mitgelieferte Automatisierungen laufen darunter. */
+  dienstkonten?: (paketId: string) => Promise<Benutzer | undefined>;
+  /** Nach außen (#1564): Gehen „URL aufrufen“ und „E-Mail senden“ gerade, und wenn nicht, warum? Ohne: ja (Tests). */
+  nachAussen?: () => Promise<{ frei: boolean; grund?: string; paket?: string; bestand?: boolean }>;
   /** Automatisierungen, die ein Konto ausführt (#674 setzt das); bis dahin keine. */
   automatisierungenVon?: (kontoId: string) => Promise<Array<{ id: string; name: string; angehalten?: boolean }>>;
+  /** Automatisierungen und ihre Läufe für „Felder mehrerer Mappen ändern“ (#1414) – setzt der Motor; bis dahin keine. */
+  automatisierungsBlick?: AutomatisierungsBlick;
   /** Tägliche Zusammenfassung an einen Benutzer (#678, Dann-Karte); setzt der Server aus der Aufgaben-Mail. */
   zusammenfassungAn?: (benutzerId: string, trocken: boolean) => Promise<{ gesendet: boolean; grund: string }>;
   /** Anmeldeschutz melden (#678, Dann-Karte): Sammelmeldung bzw. Kontosperre; setzt der Server aus dem Anmeldeschutz. */

@@ -304,13 +304,49 @@ code:
 ```
 
 - The card runs like "Run package on schedule": only with the when card `zeitplan`, as event `zeitplan.ausgefuehrt` with `aufgabe` = key of the card and `werte` – only fields of the card, numbers as numbers, yes/no as `true`/`false`, text at most 500 characters. The package works with its confirmed permissions in the package runner; the card grants none in addition.
-- At most 20 cards with 10 fields each. When cards from packages do not exist (yet).
+- At most 20 cards with 10 fields each. Own **If** cards: see [below](#eigene-wenn-karten).
+
+### Own If cards (`code.wenn_karten`) { #eigene-wenn-karten }
+
+(#1318) A package with code can declare its own **If cards**, e.g. "New invoice recognised". Admins attach their own automations to them; in the editor they are listed under "Package: *name*". The package triggers them itself:
+
+```yaml
+code:
+  rechte:
+    lesen: [dms:post]
+  wenn_karten:
+    - schluessel: rechnung_erkannt        # a–z, 0–9, _
+      name: New invoice recognised
+      beschreibung: The package recognised an invoice in the mail.
+      mappentypen: [dms:post]             # optional: each trigger names a folder of this type
+      werte:
+        - { schluessel: betrag, name: Amount, typ: zahl }    # text, zahl or janein
+    - schluessel: konto_leer
+      name: Account almost empty
+      werte:
+        - { schluessel: konto, name: Account, typ: text }
+```
+
+```http
+POST /api/v1/pakete/wenn/rechnung_erkannt
+Authorization: Bearer <key of the service account>
+
+{ "mappe": "<id of the mail>", "werte": { "betrag": 42.5 } }
+```
+
+- **Only the package itself** triggers its cards – through its service account; a read key is enough. Other accounts get 403, a card that was not declared 404. The response is always just `202 { "angenommen": true }` – it does not say whether or which automations are attached.
+- **Values** only with the declared keys and types (number as number, yes/no as `true`/`false`, text at most 500 characters, without control characters), otherwise 400. In the automation they are placeholders (`{betrag}`) – never field keys, never code.
+- **Folder:** If the card names `mappentypen`, `mappe` is required – a folder of one of these types that the package may read (otherwise 404 or 400). The folder types must be listed in `rechte.lesen` (or `schreiben`); `*` is not allowed. Without `mappentypen` there is no folder: conditions only on characteristics of the Library, recipients only people and roles – as with Call from outside.
+- **Brake:** at most 30 triggers per package and minute, above that 429. Every trigger and every rejection is listed in the package's history – without values.
+- At most 10 cards with 10 values each. The names `heute`, `automatisierung`, `zeitpunkt`, `titel`, `mappentyp`, `datum`, `tage`, `benutzer` and `paket` are already placeholders and not allowed as values.
+- **Update and removal:** If the package no longer offers a card (or switches it between with and without a folder), the automations on it are **switched off and paused** – with a reason; they stay for editing. Supplied automations may only use the If cards of their own package.
+- The permissions preview at installation lists the If cards.
 
 ### Automations in the package { #automatisierungen-im-paket }
 
 - **Installation:** The preview shows every bundled automation with a switch and in plain language ("When … → then …"), plus what it does beyond the library: emails to people of the library, calling the package code (with network access: data may leave the house). Outward cards (call URL, email to outsiders) do not exist in packages.
 - **Update:** Unchanged automations take over the new version; ones the admin changed stay as they are – the preview shows what the new version would do differently (#1174).
-- **Execution:** Bundled automations run like your own under the system account "Automation"; the card "Run package on schedule" and own cards call the package code, which works with the package's service account.
+- **Execution:** Supplied automations run under the **service account of the package** (#1247) – with exactly its permissions: with code those confirmed in `code.rechte`, without code reading the whole Library (folders and documents) and writing only its own folder types, no interfaces. Blocks on the folder type (#686) and for AI services (#796) apply as well; folders the package may not read never reach its automations. If a permission is missing, the run stops with a reason that names the package; no permission is ever added that way. Every run is listed in the package's history. If the admin copies a supplied automation, the copy runs under the system account "Automation". The card "Run package on schedule" and own cards call the package's code, which works with the service account anyway.
 - **Create package:** Your own automations can be ticked and come along as `inhalt/automatisierungen.yaml`, `eingeschaltet: false`. Folder types become keys in the package (or `paket:typ`, `dms:post`); fixed people and roles become the creator of the folder. Workbench cards, outward cards, "Call from outside", views in conditions and fixed folders in "Change field" do not fit into a package – "Create package" lists them as problems.
 
 ## Calculated fields and notes { #berechnet-und-hinweise }
@@ -475,6 +511,8 @@ mappenaktionen:
 
 - **Rights:** `lesen` (R), `dokument_hinzufuegen` and `aendern` (edit the folder), `mappen_anlegen` (create in the target type), `herausgeben` (download with right E, mandatory stamp). Ablago only shows the action to people who have exactly these rights, and only if the package has them too according to `code.rechte` (`lesen` for the folder types is required – the package receives the values). An AI package (with network access) offers nothing on folder types that are not approved.
 - **`dialog: dms:vorlage`** opens “Letter from template” with this package's templates (see [Writing text templates](pakete.md#text-vorlagen-schreiben)) – without code of its own. Rights: `dokument_hinzufuegen`, plus at most `herausgeben` (then also “Download PDF”).
+- **`dialog: dms:belege-zip`** (since Ablago 0.355.0, dms #2005) downloads all folders from the folder's link tabs as a ZIP – one directory per folder type with the documents (archive version if there is one; mandatory stamp), plus `uebersicht.csv` and `uebersicht.pdf` with date, issuer, type and amount. The columns come from the [shared keys](https://github.com/motom001/dms-registry/blob/main/REGELN.en.md#same-keys): `datum` (otherwise `ausgestellt_am`, `ende`, `beginn`), `von`, folder type with `art`, `betrag` (otherwise the first amount field with a value). Rights: `herausgeben`, plus at most `lesen`; receipts without the export right are left out and counted. Example Finances: `{ schluessel: steuer_zip, name: Für die Steuer herunterladen, mappentypen: [steuerjahr], rechte: [herausgeben], dialog: dms:belege-zip }`.
+- **`beschriftungen`** (since Ablago 0.355.0): name, description and reason per language, e.g. `beschriftungen: { en: { name: "Download for your taxes" } }` – as on folder types; if a language is missing, the source text applies.
 - At most 20 actions; name up to 60, description and reason up to 300 characters. The rights preview during installation lists each action with its rights.
 
 **Call:** When the person clicks, Ablago calls `dms_aktion` and waits for the answer (time limit 30 s, otherwise “The package is not responding right now”):
@@ -618,6 +656,7 @@ code:
 
 1. Event `volltext.fertig` → fetch the full text (`GET /dokumente/{id}/volltext`), compute the vector, store it: `PUT /dokumente/{id}/vektor` with `{ "modell": "my-model/256", "vektor": [0.01, …] }`. Ablago normalises the vector; all vectors of a model have the same length (8 to 4096 numbers).
 2. **Search term:** the search calls `dms_aktion` with `{ "aktion": "dms:vektor", "text": "Rechnung Heizung", … }`. The package answers with `ergebnis` as JSON: `{ "modell": "my-model/256", "vektor": [ … ], "schwelle": 0.45 }`. `schwelle` (optional, cosine) says from when a document counts as similar (default 0.5). With empty `text`, `{ "modell": "…" }` is enough – that way Ablago asks for the current model. **`art`** (from Ablago 0.331.0, dms #1706) says what comes: `"suche"` for search terms and questions to the archive, `"dokument"` for the text of a document (e.g. for "Where does this belong?"). Models like multilingual-e5 prefix `query: ` or `passage: `. Documents from the event `volltext.fertig` are always documents. Without `art` (older Ablago), the package should treat the text as a document and only short texts as a search term. The search waits at most **1.5 s** (the call goes ahead of the waiting ones); if the package doesn't answer, it searches without similarity.
+   **Text without letterhead** (from this version, dms #1712): with `GET /dokumente/{id}/volltext?fuer=vektor` the answer carries `textOhneKopf` beside `text` – the same text without the names and address block of the household's people and of your own organisation, without the sender line and without the sender's letterhead and footer (name with legal form, address, phone, e-mail, web, bank, register, management). Only the first 15 and last 8 lines of each page are searched; if almost nothing would remain, it equals `text`. Likewise `dms:vektor` with `art: "dokument"` also gets `textOhneKopf`. A package that uses it should do so everywhere (event and action), otherwise the vectors don't match; older Ablago versions don't send it – then `text` counts.
 3. **Existing stock:** if the package has no open events, Ablago sends up to 50 events `volltext.fertig` with `nachberechnung: true` every 30 s for documents without a vector of the current model.
 4. **Change of model:** if the package reports another `modell` (e.g. after an update), Ablago deletes its old vectors and has them recalculated as under 3.
 5. **Several packages with `dms:vektoren`** (#1707): exactly one supplies the vectors – without a choice the first by id, otherwise the one chosen under **Vectors from** (workbench, the package's page). Only that one gets the recalculation under 3. and `dms:vektor` for search terms. Once one is chosen, the other packages with `dms:vektoren` get **no** `volltext.fertig` any more either – except the previous one during a switch. So a package with `dms:vektoren` should use `volltext.fertig` only for vectors. After a switch Ablago removes the previous package's vectors; the core never compares vectors of different packages or models.
@@ -705,6 +744,7 @@ code:
 - `code.umwandeln` names the file types (at most 20), `dms:umwandeln` allows returning version and thumbnail, `datei.umwandeln` must be in `ereignisse`. If one of them is missing, Ablago and `pruefen.py` reject the package. PDF, JPEG and PNG aren't allowed in `code.umwandeln`.
 - The question at installation shows "Convert files that Ablago can't read itself – … (dms:umwandeln): TIFF, WebP, GIF, BMP".
 - **Responsible** per file type is one package – with several, the first by id. If an update adds a file type, the core reports the existing files of this type.
+- `neuAb` (since 0.355.0, optional): from this version of the package on, **existing** archive versions get better (for example in colour instead of grey), e.g. `neuAb: "1.3.0"`. If an update jumps over this version (older before, at least `neuAb` after), the update preview offers "Recreate existing archive versions" with the number, unchecked by default. If checked, the same job as *Workbench → Maintenance → Recreate archive versions* starts after the update, but only for archive versions made with an older version (or without a known version); the reason in the history names the update. Older Ablago versions do not know `neuAb` and reject the package – if you use it, state `dms: ">=0.355.0"`.
 
 ### Process { #umwandeln-ablauf }
 

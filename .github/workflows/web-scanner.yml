@@ -91,7 +91,7 @@ jobs:
         env:
           IMAGE: ${{ steps.image.outputs.ref }}
         run: |
-          docker run -d --name ablago --network host -e ABLAGO_HOST=127.0.0.1 -e PORT=3000 "$IMAGE" >/dev/null
+          docker run -d --name ablago --network host -e ABLAGO_HOST=127.0.0.1 -e PORT=3000 -e ABLAGO_LASTTEST_DATEN=ja "$IMAGE" >/dev/null
           docker inspect ablago --format 'Image {{.Config.Image}}, Version {{range .Config.Env}}{{println .}}{{end}}' | grep -E '^Image|^ABLAGO_VERSION=' || true
       - name: Ablago einrichten und anmelden
         run: |

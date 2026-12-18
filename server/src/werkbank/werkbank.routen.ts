@@ -20,11 +20,12 @@ import { debugAbgleich, debugWerkbank } from '../protokoll/debugmodus';
 import { werkbankZahlen } from './werkbankzahlen';
 import { auskuenfteIn } from '../datenschutz/auskunft';
 import { BeispielAblage } from '../beispiele/beispielablage';
+import { Demodaten, demodatenZahl } from '../beispiele/demodaten';
 import { akzeptanzAufheben, akzeptierteMeldungen, meldungAkzeptieren } from './meldungen';
 import { ueberfluessigeVariablen } from '../../../shared/src/umgebungsvariablen';
 import { zeitzone } from '../../../shared/src/region';
 import { fehlendeWerkzeuge } from '../../../shared/src/werkzeuge';
-import { KOERPER_SPIELRAUM, LOGO_MAX } from '../grundlagen/grenzen';
+import { DEMODATEN_ZIP_MAX, KOERPER_SPIELRAUM, LOGO_MAX } from '../grundlagen/grenzen';
 import { L, ok, leer, b, ich, grenzenUndEngpaesse, ZWEITE_ABGELEHNT, nurEigeneBereiche } from '../http/routen-hilfen';
 import type { RoutenKontext } from '../http/routen-kontext';
 import type { Route } from '../http/routen-typen';
@@ -67,18 +68,61 @@ function pruefplanRouten(k: RoutenKontext): Route[] {
   ];
 }
 
-/** Beispiel-Ablage (#988), Protokoll und Debug-Modus. */
+/** Demo-Daten (#1918), Beispiel-Ablage (#988), Protokoll und Debug-Modus. */
 function beispielUndProtokollRouten(k: RoutenKontext): Route[] {
   const { dienst, pakete, wer, x } = k;
   const beispielAblage = () => new BeispielAblage(pakete, () => dienst.kern.repo.listePakete());
+  // Eine je Prozess: Sie hält das Verzeichnis zehn Minuten.
+  const demodaten = new Demodaten(dienst, pakete);
   return [
+    /* ---------- Demo-Daten (#1918) ---------- */
+    { methode: 'GET', pfad: '/api/werkbank/demodaten', zugang: 'admin', handler: async () => ok(await demodaten.stand()) },
+    {
+      methode: 'POST',
+      pfad: '/api/werkbank/demodaten/plan',
+      zugang: 'admin',
+      lesend: true,
+      handler: async (a) => ok(await demodaten.plan((a.body as { ids?: unknown } | null)?.ids)),
+    },
+    {
+      methode: 'POST',
+      pfad: '/api/werkbank/demodaten/laden',
+      zugang: 'admin',
+      handler: async (a) => ok(await pakete.mitSperre(() => demodaten.laden(a.body, wer(a)))),
+    },
+    // Ohne Internet: die ZIP selbst hochladen – erst der Plan, mit ?rechteStand=… wird geladen.
+    {
+      methode: 'POST',
+      pfad: '/api/werkbank/demodaten/datei',
+      zugang: 'admin',
+      roh: DEMODATEN_ZIP_MAX + KOERPER_SPIELRAUM,
+      handler: async (a) => {
+        const stand = a.query.rechteStand;
+        const zip = a.body as Buffer;
+        return ok(
+          stand === undefined
+            ? await demodaten.datei(zip, undefined, wer(a))
+            : await pakete.mitSperre(() => demodaten.datei(zip, stand, wer(a))),
+        );
+      },
+    },
+    {
+      methode: 'DELETE',
+      pfad: '/api/werkbank/demodaten',
+      zugang: 'admin',
+      handler: async (a) => ok(await pakete.mitSperre(() => demodaten.entfernen(wer(a)))),
+    },
     /* ---------- Beispiel-Ablage (#988) ---------- */
     { methode: 'GET', pfad: '/api/werkbank/beispielablage', zugang: 'admin', handler: async () => ok(await beispielAblage().stand()) },
     {
       methode: 'POST',
       pfad: '/api/werkbank/beispielablage',
       zugang: 'admin',
-      handler: async (a) => ok(await pakete.mitSperre(() => beispielAblage().anlegen(wer(a)))),
+      // Anlegen nur noch als Testdaten (#1919, für Messungen); Entfernen bleibt für Ablagen, die sie noch haben.
+      handler: async (a) => {
+        if (!x.testdaten?.()) throw new Fachfehler(404, t('meldungen.routen.nur-testdaten'));
+        return ok(await pakete.mitSperre(() => beispielAblage().anlegen(wer(a))));
+      },
     },
     {
       methode: 'DELETE',
@@ -403,6 +447,8 @@ async function uebersichtDaten(k: RoutenKontext, wer: Benutzer) {
     // #1312: welche eingebauten Werkzeuge fehlen (poppler, qpdf, schriften) – auch auf der Startseite der Werkbank.
     werkzeugeFehlen: fehlendeWerkzeuge(werkzeuge),
     aufgaben: { offen: aufgaben.length, ohneEmpfaenger: aufgaben.filter((y) => !y.empfaengerId).length },
+    // #1920: Bitten von Familienmitgliedern um ein Paket, das zu einem Brief in „Neue Post“ passt.
+    paketBitten: (await sicher(() => dienst.erkennung.fehlendePakete.bitten())) ?? [],
     // #798: Aufgaben bei Personen ohne Leserecht (offene Fälle, abgeglichen alle fünf Minuten und beim Öffnen).
     ohneLeserecht: (await sicher(async () => (await dienst.ohneLeserecht.offeneFaelle()).length)) ?? 0,
     // Eingangsordner (#915): Warnungen (zu alt, zu groß, fehler/, zu viele), Ordner ohne Person, nicht umbenannte Ordner.
@@ -510,9 +556,8 @@ async function uebersichtBetrieb(k: RoutenKontext, sicher: Sicher, anb: Anbindun
     anbindung: anb
       ? { umgebung: anb.umgebung, neustartNoetig: anb.neustartNoetig, ohneVolume: anb.ohneVolume, md5: anb.anmeldung === 'md5' }
       : null,
-    // Beispiel-Ablage (#988): Zahl der Beispiel-Mappen aus Paketen – die Übersicht kennzeichnet sie, bis sie weg sind.
-    beispielablage:
-      (await sicher(async () => (await dienst.kern.repo.listePakete()).reduce((n, p) => n + (p.beispielMappen?.length ?? 0), 0))) ?? 0,
+    // Demo-Daten (#1918) und Beispiel-Mappen aus Paketen (#988): Die Übersicht kennzeichnet sie, bis sie weg sind.
+    demodaten: (await sicher(() => demodatenZahl(dienst.kern))) ?? 0,
     // ABLAGO_LASTTEST in einer echten Installation (#612): nicht gestartet, das DMS läuft normal.
     lasttestAbbruch: x.lasttestAbbruch?.() ?? null,
     einrichtung: x.einrichtung ? await sicher(() => x.einrichtung!.stand()) : null,
@@ -693,7 +738,7 @@ export function werkbankEinstellungenRouten(k: RoutenKontext): Route[] {
     { methode: 'GET', pfad: '/api/region', zugang: 'angemeldet', handler: async () => ok(await region().lies()) },
     // Merkmale der Ablage (#1032) für alle Angemeldeten (Apps mit Formularen, GET /api/v1/merkmale).
     { methode: 'GET', pfad: '/api/merkmale', zugang: 'angemeldet', handler: async () => ok(await dienst.werkbank.merkmale()) },
-    // Papierkorb und Export (#1196, #1197): Aufbewahrung im Papierkorb und „Benutzer dürfen ihre eigenen Daten
+    // Papierkorb und Export (#1196, #1197; seit #1603 im Papierkorb bzw. unter Benutzer): Aufbewahrung und „Benutzer dürfen ihre eigenen Daten
     // exportieren“; gespeichert wird über die bisherigen Wege (PUT …/papierkorb/einstellungen, …/export/persoenlich).
     {
       methode: 'GET',

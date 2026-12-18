@@ -96,9 +96,11 @@ rauchtest(
       const stufen = s.getByRole('group', { name: 'Wie viel soll die Werkbank zeigen?' });
       assert.ok(await stufen.getByRole('radio', { name: /^Einsteiger/ }).isChecked(), 'Vorgabe zu Hause: Einsteiger');
       await stufen.getByRole('radio', { name: /^Haushalt/ }).check();
-      // Beispiel-Ablage (#2000): eigene Frage, zu Hause vorgewählt „Ja“. Ohne Pakete (Rauchtest) bleibt es beim Hinweis.
-      const beispiele = s.getByRole('group', { name: 'Möchtest du mit Beispielen starten?' });
-      assert.ok(await beispiele.getByRole('radio', { name: /^Ja, mit Beispielen/ }).isChecked(), 'Vorgabe zu Hause: mit Beispielen');
+      // Demo-Daten (#2000, #1918): eigene Frage, zu Hause vorgewählt „Ja“. Der Rauchtest startet leer, damit er nicht
+      // aus dem Internet lädt; die Daten legt er danach selbst an.
+      const beispiele = s.getByRole('group', { name: 'Möchtest du mit Demo-Daten starten?' });
+      assert.ok(await beispiele.getByRole('radio', { name: /^Ja, mit Demo-Daten/ }).isChecked(), 'Vorgabe zu Hause: mit Demo-Daten');
+      await beispiele.getByRole('radio', { name: /^Nein, gleich leer/ }).check();
       await assistentAxe(s, 'Nutzung');
       await s.getByRole('button', { name: 'Weiter' }).click();
       await wasDarfAblago(s);
@@ -165,10 +167,16 @@ rauchtest(
 
 /**
  * „Was darf Ablago?“ (#1566): zwei Optionsgruppen, die empfohlenen Antworten gewählt, der Satz nur unter der gewählten.
- * Die Rauchtests bleiben bei der Vorgabe „Auch Helfer, die nur hier arbeiten“.
+ * Seit #1997 oben „Empfohlen“ mit einem Klick; die Fragen klappt erst „Anpassen“ auf. Die Rauchtests bleiben bei
+ * „Empfohlen“ (Vorgabe „Auch Helfer, die nur hier arbeiten“).
  */
 async function wasDarfAblago(s) {
   await s.getByRole('heading', { name: 'Was darf Ablago?' }).waitFor();
+  const art = s.getByRole('group', { name: 'Wie möchtest du das festlegen?' });
+  assert.ok(await art.getByRole('radio', { name: /^Empfohlen/ }).isChecked(), 'Vorgabe: Empfohlen');
+  assert.equal(await s.getByRole('group', { name: 'Welche Pakete darf Ablago nutzen?' }).count(), 0, 'Fragen zugeklappt');
+  await assistentAxe(s, 'Was darf Ablago? (Empfohlen)');
+  await art.getByRole('radio', { name: /^Anpassen/ }).check();
   const pakete = s.getByRole('group', { name: 'Welche Pakete darf Ablago nutzen?' });
   assert.ok(await pakete.getByRole('radio', { name: /^Auch Helfer, die nur hier arbeiten/ }).isChecked(), 'Vorgabe Frage 1');
   assert.ok(
@@ -187,6 +195,8 @@ async function wasDarfAblago(s) {
   await s.keyboard.press('ArrowUp');
   await pakete.getByText('Nichts verlässt Ablago.', { exact: false }).waitFor();
   await assistentAxe(s, 'Was darf Ablago?');
+  await art.getByRole('radio', { name: /^Empfohlen/ }).check();
+  await s.getByRole('group', { name: 'Welche Pakete darf Ablago nutzen?' }).waitFor({ state: 'detached' });
   await s.getByRole('button', { name: 'Weiter' }).click();
 }
 
@@ -247,7 +257,17 @@ async function ablagoWaehltPakete(s) {
         gewaehlt: true,
         fuer: [],
         ergaenzt: null,
-        vorschau: { fehlercodes: [], probleme: [], beispiele: 0 },
+        vorschau: {
+          paket: { id: 'haushalt', name: 'Haushalt', version: '1.0.0' },
+          fehlercodes: [],
+          probleme: [],
+          hinweise: [],
+          beispiele: 0,
+          update: false,
+          typen: [],
+          sichten: [],
+          automatisierungen: [{ schluessel: 'frist', name: 'An Fristen erinnern', beschreibung: '', neu: true, eingeschaltet: true }],
+        },
         einstellungen: [],
       },
     ],
@@ -280,6 +300,11 @@ async function ablagoWaehltPakete(s) {
     await s.getByText('Schau die Auswahl kurz an und tippe auf „Weiter“.').waitFor();
     assert.equal(await s.getByText(/^Installiert wird erst mit/).count(), 1, 'Hinweis aufs Installieren einmal, unter der Auswahl');
     assert.equal(await liste.getByRole('checkbox').count(), 0, 'Ablagos Auswahl ohne Haken');
+    // „Empfohlen“ (#1997): die Automatisierungen als eine Zeile, die Schalter erst mit „Ansehen und ändern“.
+    await s.getByText('1 Erinnerung oder Prüfung ist an.').waitFor();
+    assert.equal(await s.getByRole('switch').count(), 0, 'Schalter zugeklappt');
+    await s.getByRole('button', { name: 'Ansehen und ändern' }).click();
+    await s.getByRole('switch', { name: /An Fristen erinnern/ }).waitFor();
     assert.equal(await liste.getByText('Sicherung WebDAV').count(), 0, 'nie ein Paket mit Netz unter „nur hier“');
     const nicht = s.getByRole('region', { name: 'Nicht dabei' });
     await nicht.getByText(grund).waitFor();
@@ -352,7 +377,14 @@ async function assistentAxe(s, schritt) {
 async function vorbereiten(cookie) {
   // Lena kennt Ablago schon: keine Rundgänge über ihren Tests. Die zeigen die Tests mit den neuen Konten.
   await rundgaengeGesehen(cookie);
-  await api('POST', '/api/beispiele', { cookie });
+  // Die Kern-Beispiele gibt es nur mit ABLAGO_LASTTEST_DATEN (#1919). Ohne – in den Proben der Linux- und Windows-Pakete,
+  // die nur Einrichtung und einen Brief prüfen – bleibt es bei der Einrichtung.
+  const beispiele = await fetch(BASIS + '/api/beispiele', { method: 'POST', headers: { 'x-dms': '1', cookie } });
+  if (beispiele.status === 404) {
+    console.log('# Ohne ABLAGO_LASTTEST_DATEN: keine Testdaten, nur die Einrichtung.');
+    return;
+  }
+  if (!beispiele.ok) throw new Error(`POST /api/beispiele: ${beispiele.status} ${await beispiele.text()}`);
   for (const [schluessel, betreff] of [
     ['brief', 'Preisanpassung Strom 2027'],
     ['briefHandy', 'Beitragsrechnung Hausrat 2027'],

@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
-import { betriebApi, type DatenbankStand } from '../api/betrieb';
+import { betriebApi, type DatenbankStand, type MessEinstellungen } from '../api/betrieb';
 import { Link } from '../ort';
 import { Hilfe, HilfeVerweis } from '../Hilfe';
-import { Speicherleiste, useEntwurf } from '../Speicherleiste';
+import { useEntwurf } from '../Speicherleiste';
+import { GrenzenVerweis } from './Speicherplatz';
 import { useTeilMelden, type Melde } from './sammelleiste';
 import { t, tn } from '../sprache';
 import { gebietsschema } from '../../../shared/src/sprache';
@@ -10,9 +11,9 @@ import { ProzessTabelle } from './Auslastung';
 import { abfangen, Aufklapper, Etikett, Feld } from '../bausteine';
 
 /**
- * Lange Datenbankzugriffe (#12) und was gerade in der Datenbank läuft – seit #407 unter
- * Einstellungen → Datenbank-Anbindung, unter der Verbindung: Einstellungen (Schwelle, Aufbewahrung)
- * direkt bei der Liste der gespeicherten Langläufer (#366), darunter „Was läuft gerade“.
+ * Lange Datenbankzugriffe (#12) und was gerade in der Datenbank läuft, im Systemzustand: die Liste der gespeicherten
+ * Langläufer (#366), darunter „Was läuft gerade“. Schwelle und Aufbewahrung stellt man seit #1603 unter Einstellungen →
+ * Grenzen und Warnungen ein (`DatenbankGrenzen`).
  */
 const zeit = (iso: string) => new Date(iso).toLocaleString(gebietsschema(), { dateStyle: 'short', timeStyle: 'medium' });
 const dauer = (ms: number) => (ms >= 10_000 ? `${(ms / 1000).toFixed(1).replace('.', ',')} s` : `${ms.toLocaleString(gebietsschema())} ms`);
@@ -61,8 +62,7 @@ export function useDatenbank(sichtbar: boolean) {
 export type DatenbankZustand = ReturnType<typeof useDatenbank>;
 
 /** Abschnitte unter der Verbindung (#407): lange Datenbankzugriffe, was gerade läuft. */
-/** `melde`: Auf dem Systemzustand speichert die eine Leiste der Seite mit (#1290). */
-export function DatenbankAbschnitte({ z, offen, melde }: { z: DatenbankZustand; offen?: string; melde?: Melde }) {
+export function DatenbankAbschnitte({ z, offen }: { z: DatenbankZustand; offen?: string }) {
   return (
     <>
       {z.fehler && (
@@ -70,11 +70,7 @@ export function DatenbankAbschnitte({ z, offen, melde }: { z: DatenbankZustand; 
           <p>{z.fehler}</p>
         </div>
       )}
-      {z.stand?.einstellungen ? (
-        <Einstellungen z={z} offen={offen} melde={melde} />
-      ) : (
-        !z.stand && <p className="leise">{t('werkbank.datenbank.lade')}</p>
-      )}
+      {z.stand?.einstellungen ? <LangeZugriffe z={z} offen={offen} /> : !z.stand && <p className="leise">{t('werkbank.datenbank.lade')}</p>}
       <Auslastung z={z} />
       <Laufend z={z} />
     </>
@@ -163,8 +159,35 @@ function Langlaeufer({ z, offen }: { z: DatenbankZustand; offen?: string }) {
   );
 }
 
-function Einstellungen({ z, offen, melde }: { z: DatenbankZustand; offen?: string; melde?: Melde }) {
+/** Lange Datenbankzugriffe im Systemzustand: die Liste, die Einstellung nur als Wert (#1603). */
+function LangeZugriffe({ z, offen }: { z: DatenbankZustand; offen?: string }) {
   const e = z.stand!.einstellungen!;
+  return (
+    <div className="blatt" id="lange-zugriffe">
+      <h2 className="h3">
+        {t('werkbank.datenbank.lange-datenbankzugriffe')} <Hilfe ort="werkbank.datenbank" />
+      </h2>
+      <p className="leise klein">
+        {t('werkbank.grenzen.datenbank.stand', { ms: e.schwelleMs.toLocaleString(gebietsschema()), tage: e.tage })}{' '}
+        <GrenzenVerweis marke="lange-zugriffe" />
+      </p>
+      <Langlaeufer z={z} offen={offen} />
+    </div>
+  );
+}
+
+/**
+ * Ab wann ein Datenbankzugriff lang ist und wie lange die Liste ihn aufbewahrt – seit #1603 unter Einstellungen →
+ * Grenzen und Warnungen; `melde` meldet sie bei der einen Speicherleiste der Seite an (#1290).
+ */
+export function DatenbankGrenzen({ z, melde }: { z: DatenbankZustand; melde: Melde }) {
+  const e = z.stand?.einstellungen;
+  // Ohne Messung (Datenbank im Arbeitsspeicher) gibt es nichts einzustellen – wie bisher im Systemzustand.
+  if (!e) return z.stand ? null : <p className="leise">{z.fehler ?? t('werkbank.datenbank.lade')}</p>;
+  return <DatenbankGrenzenForm z={z} e={e} melde={melde} />;
+}
+
+function DatenbankGrenzenForm({ z, e, melde }: { z: DatenbankZustand; e: MessEinstellungen; melde: Melde }) {
   const [schwelle, setSchwelle] = useState(String(e.schwelleMs));
   const [tage, setTage] = useState(String(e.tage));
   const [meldung, setMeldung] = useState<{ art: 'gut' | 'schlecht'; text: string }>();
@@ -210,9 +233,16 @@ function Einstellungen({ z, offen, melde }: { z: DatenbankZustand; offen?: strin
           <input type="number" min={1} max={3650} value={tage} onChange={(x) => setTage(x.target.value)} />
         </Feld>
       </div>
-      <Langlaeufer z={z} offen={offen} />
+      <p className="leise klein">
+        {tn('werkbank.grenzen.datenbank.liste', {
+          link: (
+            <Link to="/werkbank/systemzustand#lange-zugriffe" className="verweis">
+              {t('werkbank.bereich.systemzustand.name')}
+            </Link>
+          ),
+        })}
+      </p>
       {meldung && <p className={meldung.art === 'gut' ? 'gutertext' : 'fehlertext'}>{meldung.text}</p>}
-      {!melde && <Speicherleiste ent={ent} gegenstand={t('werkbank.datenbank.einstellungen')} sendet={sendet} />}
     </form>
   );
 }

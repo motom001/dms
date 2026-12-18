@@ -70,6 +70,8 @@ describe('PostgreSQL und HTTP', { skip: url ? false : 'TEST_DATABASE_URL nicht g
     await dienst.postSystemmappen.gleicheBenutzerAb(await konten.listeBenutzer());
     app = await baueApp(dienst, konten, {
       betrieb,
+      // Testdaten-Erzeuger (#1919): Kern-Beispiele und Lasttest-Daten werden hier gebraucht.
+      testdaten: () => true,
       tresor,
       texterkennung,
       sicher: () => betrieb.cookieNurHttps(),

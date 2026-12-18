@@ -8,6 +8,23 @@ import type { Dokument } from '../../../../shared/src/model';
 import { dokumenteApi } from '../../api/dokumente';
 import { Feld, Knopf } from '../../bausteine';
 import { t } from '../../sprache';
+import { anlagenFertig } from './aktionen';
+import type { Kern } from './kern';
+
+/** „Nach Regel benennen“ (#1595): Name aus der Namensregel des Registers; ohne Werte für die Regel bleibt er. */
+export async function nachRegel(k: Kern, d: Pick<Dokument, 'id' | 'name'>) {
+  try {
+    const neu = await dokumenteApi.nachRegel(d.id);
+    await anlagenFertig(
+      k,
+      neu.name === d.name
+        ? t('ablage.dokumente.nach-regel.gleich', { name: d.name })
+        : t('ablage.dokumente.umbenennen.fertig', { vorher: d.name, name: neu.name }),
+    );
+  } catch (x) {
+    k.o.setPdfMeldung((x as Error).message);
+  }
+}
 
 export function DokumentUmbenennen({
   d,

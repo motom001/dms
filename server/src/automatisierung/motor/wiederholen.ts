@@ -3,7 +3,7 @@
  */
 import { randomUUID } from 'node:crypto';
 import { AutomatisierungAusloesen } from './ausloesen';
-import { type Lauf, istBetrieb, istAufruf, kontextTyp } from '../../../../shared/src/automatisierung';
+import { type Automatisierung, type Lauf, istBetrieb, istAufruf, istPaketWenn, kontextTyp } from '../../../../shared/src/automatisierung';
 import { t } from './gemeinsam';
 import { eigeneVersion } from '../../system/system';
 import { istUuid } from '../../repo';
@@ -45,6 +45,11 @@ export abstract class AutomatisierungWiederholen extends AutomatisierungAusloese
       const l = await this.fuehreAus(a, { id: randomUUID(), art: 'aufruf', daten, kette: 0 }, { trocken, test: true });
       return l ?? this.lauf(id);
     }
+    const paket = this.paketTestDaten(a.wenn);
+    if (paket?.ohneMappe) {
+      const l = await this.fuehreAus(a, { id: randomUUID(), art: 'paket', daten: paket.daten, kette: 0 }, { trocken, test: true });
+      return l ?? this.lauf(id);
+    }
     if (!istUuid(mappeId)) throw new Fachfehler(422, t('automatisierung.test.mappe'));
     const k = await this.kontext();
     const typ = kontextTyp(a.wenn, k.typen);
@@ -60,6 +65,7 @@ export abstract class AutomatisierungWiederholen extends AutomatisierungAusloese
     if (typ && m.typId !== typ.id) throw new Fachfehler(422, t('automatisierung.test.typ', { typ: typ.name }));
     // Zeitplan „für jeden Benutzer“ (#1001, statt „Jetzt senden“ unter Werkbank → Aufgaben): die gewählte Benutzer-Mappe ist der Benutzer des Laufs.
     const daten: Record<string, unknown> = {
+      ...paket?.daten,
       mappe: m.id,
       typ: m.typId,
       ...(a.wenn.art === 'datum' ? { feld: a.wenn.feld, datum: m.werte[a.wenn.feld] ?? null, tage: tageBis(m.werte[a.wenn.feld]) } : {}),
@@ -67,6 +73,13 @@ export abstract class AutomatisierungWiederholen extends AutomatisierungAusloese
     };
     const l = await this.fuehreAus(a, { id: randomUUID(), art: a.wenn.art, daten, kette: 0 }, { trocken, test: true });
     return l ?? this.lauf(id);
+  }
+
+  /** Wenn-Karte eines Pakets (#1318): je Wert ein Beispiel; ohne Mappe läuft der Test sofort, mit Mappe mit der gewählten. */
+  private paketTestDaten(w: Automatisierung['wenn']) {
+    if (!istPaketWenn(w)) return null;
+    const werte = Object.fromEntries(w.werte.map((n) => [n, t('automatisierung.test.beispiel.parameter')]));
+    return { ohneMappe: !w.mappe, daten: { paket: w.paket, karte: w.karte, zeitpunkt: this.iso(), werte } };
   }
 
   /** Einen fehlgeschlagenen Lauf noch einmal (mit den Angaben des Ereignisses, gegen den heutigen Stand). */

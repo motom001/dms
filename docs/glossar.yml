@@ -15,7 +15,9 @@
 #   nicht_verwenden  Wörter, die wir dafür nicht schreiben (optional)
 #   verwandt         Verwandte Begriffe (optional)
 #   andere_sagen     Wörter, unter denen Menschen das aus Beruf oder Alltag kennen und danach suchen, z. B. „Wiedervorlage“
-#                    für Erinnerung (optional). Erscheinen auf der Seite „Begriffe“ und sind so in der Suche zu finden.
+#                    für Erinnerung (optional). Erscheinen auf der Seite „Begriffe“ und sind so in der Suche zu finden;
+#                    Ablago selbst kennt sie über shared/src/andere-sagen.json (Assistent, Werkbank-Suche, #1917) –
+#                    nach einer Änderung python3 docs/handbuch/werkzeuge/glossar.py ausführen.
 #   code             Bezeichner im Code (optional)
 #   profile          Abweichendes Wort je Sprachprofil, z. B. organisation: … (optional, siehe usability-grundsaetze 2.8).
 #                    Sprachprofile sind geplant; die Seite „Begriffe“ kennzeichnet sie so.
@@ -24,7 +26,7 @@
 # Neue Begriffe kommen mit dem Release hierher (Qualitätskontrolle).
 # Die Personas: docs/handbuch/entwickler/docs/personas.md
 
-stand: '2026-12-16'
+stand: '2026-12-17'
 
 begriffe:
 
@@ -345,10 +347,10 @@ begriffe:
     code: merkmal eigeneOrganisation
   - begriff: E-Rechnung
     bereich: ablage
-    beschreibung: Rechnung als strukturierte Daten (XML) nach EN 16931 – XRechnung (UBL oder CII, als eigene XML-Datei) oder ZUGFeRD/Factur-X (die XML steckt im PDF). „Aus Dokument ausfüllen“ übernimmt Angaben und Positionen direkt aus den Daten; das Original bleibt unverändert.
+    beschreibung: Rechnung als strukturierte Daten (XML) nach EN 16931 – XRechnung (UBL oder CII, als eigene XML-Datei) oder ZUGFeRD/Factur-X (die XML steckt im PDF). „Aus Dokument ausfüllen“ übernimmt Angaben und Positionen direkt aus den Daten; das Original bleibt unverändert. Mit dem Zusatzdienst E-Rechnung prüft Ablago sie („Gültige E-Rechnung“, „E-Rechnung mit 2 Fehlern“) und zeigt sie lesbar an.
     einsteiger: erklaeren
     begegnet: alle
-    verwandt: [Archivfassung]
+    verwandt: [Archivfassung, Zusatzdienst]
     code: erechnung
   - begriff: Favoriten
     bereich: grundbegriffe
@@ -397,11 +399,33 @@ begriffe:
     beschreibung: Die Ansicht mit Post, die noch nicht zugeordnet oder erledigt ist. Wer Post zugewiesen bekommt, hat zusätzlich die Aufgabe „Post für dich“.
     einsteiger: alltag
     begegnet: alle
+  - begriff: Dokumente anfordern
+    bereich: ablage
+    beschreibung: Unter Neue Post einen Hochlade-Link anlegen, über den andere ohne Konto Dateien schicken. Sie landen als Neue Post bei der gewählten Person.
+    einsteiger: alltag
+    begegnet: alle
+    andere_sagen: [Datei-Anfrage, Upload-Link, Dateien einsammeln]
+    verwandt: [Hochlade-Link, Neue Post]
+  - begriff: Hochlade-Link
+    bereich: ablage
+    beschreibung: Ein Link mit Ablaufdatum, Höchstzahl an Dateien und wahlweise Passwort. Wer ihn hat, sieht nur den Namen der Ablage und den Text der anfordernden Person und kann Dateien hochladen – nichts aus der Ablage selbst. Lässt sich jederzeit widerrufen; jedes Hochladen steht in der Historie der Post und im Protokoll.
+    einsteiger: erklaeren
+    begegnet: alle
+    nicht_verwenden: [Upload-Link, Freigabelink]
+    andere_sagen: [Datei-Anfrage, Upload-Link]
+    verwandt: [Dokumente anfordern, Neue Post]
+    code: hochladeLinks, hochlade_links
   - begriff: Zuordnen
     bereich: ablage
     beschreibung: Post einer vorhandenen oder neuen Mappe zuweisen. Die Dokumente wandern dabei in das Register der Mappe.
     einsteiger: alltag
     begegnet: alle
+  - begriff: Zusammenführen
+    bereich: ablage
+    beschreibung: Zwei Mappen desselben Typs, die doppelt angelegt wurden, zu einer machen. Dokumente, Notizen, Aufgaben und Verweise kommen in die bleibende Mappe, die andere in den Papierkorb.
+    einsteiger: fachwort
+    begegnet: alle
+    verwandt: [Papierkorb, Verweis]
   - begriff: Kanal
     bereich: ablage
     beschreibung: Wie Post in Ablago kam oder hinausging. Ablago setzt Hochgeladen, E-Mail, Ordner (Eingangsordner) und API selbst; Scan, Import und WebDAV lassen sich in der Liste von Hand wählen.
@@ -673,6 +697,12 @@ begriffe:
     einsteiger: alltag
     begegnet: alle
     verwandt: [Verwaltungsmodus, Werkbank]
+  - begriff: Felder ändern
+    bereich: ablage
+    beschreibung: Ein Feld in vielen ausgewählten Mappen in einem Schritt füllen, überschreiben oder leeren. Jede Mappe wird geändert wie von Hand, mit Rechten, Historie und Automatisierungen; der Lauf geht im Hintergrund weiter. Dürfen nur die Gesamte Verwaltung und Rollen mit dem Recht „Mehrere Mappen auf einmal ändern“.
+    einsteiger: alltag
+    begegnet: alle
+    verwandt: [Verwaltungsrecht, Rolle]
   - begriff: Verwaltungsmodus
     bereich: werkbank
     beschreibung: Bewusst eingeschalteter Modus zum Verwalten, über „Ablago verwalten“ im Menü unter dem eigenen Namen. Man sieht alle Mappen, und was man öffnet, das man sonst nicht sehen dürfte, steht in deren Historie. Endet spätestens um Mitternacht.
@@ -729,6 +759,14 @@ begriffe:
     nicht_verwenden: [Cronjob, Tagesereignis, Paketlauf]
     verwandt: [Paket, Berechnetes Feld, Gleich eingeschaltet]
     code: "DannKarte art: paket, zeitplan.ausgefuehrt"
+  - begriff: Wenn-Karte eines Pakets
+    bereich: werkbank
+    beschreibung: 'Wenn-Karte, die ein Paket mit Code im Manifest anmeldet (z. B. „Neue Rechnung erkannt“) und nur selbst über sein Dienstkonto auslöst. Im Editor steht sie unter „Paket: Name“; mitgeschickte Werte stehen als Platzhalter bereit, nur wie angemeldet. Mit angemeldeten Mappentypen nennt jede Auslösung eine Mappe, die das Paket lesen darf. Bietet das Paket die Karte nicht mehr an, werden Automatisierungen daran ausgeschaltet.'
+    einsteiger: erklaeren
+    begegnet: admin
+    nicht_verwenden: [Trigger, Paket-Ereignis, Custom Event]
+    verwandt: [Aufruf von außen, Paket nach Zeitplan ausführen, Dienstkonto]
+    code: "WennPaket, art: paket, code.wenn_karten, /api/v1/pakete/wenn/{karte}"
   - begriff: Sonst
     bereich: werkbank
     beschreibung: Vierter Bereich einer Automatisierung – Karten, die laufen, wenn die Und-Bedingungen nicht zutreffen (dieselben Karten wie bei Dann). Je Lauf läuft entweder Dann oder Sonst.
@@ -783,6 +821,14 @@ begriffe:
     begegnet: admin
     verwandt: [Automatisierungsvorlage]
     code: "Platzhalter (Baustein), platzhalterFuer, {feld}"
+  - begriff: Namensregel
+    bereich: werkbank
+    beschreibung: Vorlage an einem Dokumentenregister, nach der neue Dokumente dort heißen – etwa {datum} {von} {betreff}. Platzhalter wie in der Titel-Vorlage, dazu Titel der Mappe, Eingang und bisheriger Dateiname. Gilt beim Hochladen in der Mappe und beim Zuordnen aus der Post; die Endung bleibt, der ursprüngliche Name bleibt gespeichert. Vorhandene Dokumente benennt „Nach Regel benennen“ im Menü des Dokuments.
+    andere_sagen: [Benennungsschema, Dateinamensschema, Namensmuster]
+    einsteiger: erklaeren
+    begegnet: admin
+    verwandt: [Platzhalter, Register]
+    code: namensregel, dokumentnameAus
   - begriff: Nummernkreis
     bereich: werkbank
     beschreibung: Fortlaufende Nummern nach einem Muster wie {jjjj}-R{zaehler:4} (ergibt z. B. 2026-R0001), etwa für Rechnungsnummern.
@@ -854,16 +900,28 @@ begriffe:
     einsteiger: alltag
     begegnet: admin
     nicht_verwenden: [Lasttest-Mappe]
-    verwandt: [Paket, Vorgabe, Beispiel-Ablage, Lasttest-Daten]
+    verwandt: [Paket, Vorgabe, Demo-Daten, Lasttest-Daten]
     code: inhalt/beispiele, beispielMappen
-  - begriff: Beispiel-Ablage
+  - begriff: Demo-Daten
     bereich: werkbank
-    beschreibung: Eine kleine, stimmige Ablage einer erfundenen Familie zum Umsehen – die Beispiel-Mappen der installierten Pakete auf einen Klick, ohne Automatisierungen und Benachrichtigungen. Mit einem Klick wieder weg; eigene Daten und geänderte Beispiele bleiben.
+    beschreibung: Stimmige, erfundene Unterlagen zum Ausprobieren aus dem öffentlichen Demo-Satz (dms-grundlagen, CC BY 4.0) – Mappen und Post einer Persona oder eines Lebenslaufs, die nötigen Pakete kommen mit. In „Neue Post“ steht die richtige Mappe als Vorschlag. Mit einem Klick wieder weg; eigene Daten und Geändertes bleiben. Ersetzt die frühere Beispiel-Ablage.
     einsteiger: alltag
     begegnet: admin
-    nicht_verwenden: [Demo-Daten]
-    verwandt: [Beispiel-Mappe, Lasttest-Daten]
-    code: beispielablage
+    nicht_verwenden: [Beispiel-Ablage, Testdaten]
+    verwandt: [Persona, Lebenslauf, Beispiel-Mappe, Lasttest-Daten]
+    code: demodaten
+  - begriff: Persona
+    bereich: werkbank
+    beschreibung: Ein erfundener Mensch oder Betrieb in den Demo-Daten, z. B. Lena mit ihrer Familie oder die Tischlerei Brandt, mit allen Lebensläufen.
+    einsteiger: erklaeren
+    begegnet: admin
+    verwandt: [Demo-Daten, Lebenslauf]
+  - begriff: Lebenslauf
+    bereich: werkbank
+    beschreibung: Ein Stück Geschichte einer Persona in den Demo-Daten, z. B. „Handyvertrag“ – mit den Briefen, Rechnungen und E-Mails, die dazu gehören, und den Mappen, in die sie gehören.
+    einsteiger: erklaeren
+    begegnet: admin
+    verwandt: [Demo-Daten, Persona]
   - begriff: Vorgabe
     bereich: werkbank
     beschreibung: Eine Mappe, die ein Paket zum Behalten mitbringt – etwa die Vertragsarten „Strom“ oder „Miete“ aus dem Paket Verträge, oft mit Vorlagen. Kommt immer mit, trägt die Kennzeichnung „Vorgabe aus dem Paket …“ und ist sonst eine gewöhnliche Mappe. Updates bringen neue Fassungen nur, solange niemand sie geändert hat; Gelöschtes bleibt gelöscht. Anders als ein Beispiel (erfundene Daten zum Ausprobieren, auf Wunsch, entfernbar).
@@ -887,6 +945,14 @@ begriffe:
     nicht_verwenden: [Serienbrief, Seriendruck, Textbaustein]
     verwandt: [Vorlage, Eigene Organisation]
     code: textsatz, Text setzen
+  - begriff: Beleg
+    bereich: ablage
+    beschreibung: Eine Mappe, die unter „Belege“ einer anderen Mappe steht, weil sie auf diese verweist – etwa Lohnsteuerbescheinigung, Spendenquittung oder Rechnung am Steuerjahr (Paket Finanzen). „Für die Steuer herunterladen“ (Mappe ▾) gibt alle Belege eines Steuerjahrs als ZIP-Datei – je Art ein Ordner, Archivfassung, wenn es eine gibt, dazu eine Übersicht als CSV und PDF mit Datum, Aussteller, Art und Betrag. Braucht das Exportrecht.
+    einsteiger: alltag
+    begegnet: alle
+    andere_sagen: [Steuerunterlagen, Unterlagen für den Steuerberater, Nachweise]
+    verwandt: [Verknüpfungen, Export, Archivfassung]
+    code: dms:belege-zip, uebersicht.csv
   - begriff: Herausgeber
     bereich: werkbank
     beschreibung: Wer ein Paket herausgibt, als umgedrehte Domain, z. B. app.ablago für die offiziellen Pakete. Steht neben dem Namen, z. B. „Verträge · app.ablago“. Ablago ersetzt ein installiertes Paket nie durch eines mit derselben Id von einem anderen Herausgeber.
@@ -987,6 +1053,29 @@ begriffe:
     nicht_verwenden: [Prüfliste, Review-Queue, Protokoll (für diese Liste)]
     verwandt: [Was Ablago darf, Neue Post, Historie]
     code: nachsehen, NachsehenEintrag
+  - begriff: Startseite anpassen
+    bereich: ablage
+    beschreibung: Jede Person stellt ihre Startseite selbst zusammen – welche Kacheln dort stehen, in welcher Reihenfolge und Größe (klein, mittel, groß). Dazu kommen jede Ansicht als Zahl oder Liste und angeheftete Mappen. Gilt nur für die eigene Person; „Zurück zur Vorgabe“ stellt die Startseite ab Werk wieder her.
+    einsteiger: alltag
+    begegnet: alle
+    nicht_verwenden: [Dashboard, Widget]
+    verwandt: [Kachel, Ansicht, Anheften]
+    code: startseite_kacheln, StartKachel
+  - begriff: Kachel
+    bereich: ablage
+    beschreibung: Ein Feld auf der Startseite (und der Übersicht der Werkbank) mit einer Zahl oder einer kurzen Liste und einem Klick dahinter, z. B. „Zu erledigen“ oder eine Ansicht.
+    einsteiger: alltag
+    begegnet: alle
+    nicht_verwenden: [Widget, Karte (für die Kachel)]
+    verwandt: [Startseite anpassen]
+    code: Kachel
+  - begriff: Anheften
+    bereich: ablage
+    beschreibung: Eine Mappe als Kachel auf die eigene Startseite holen („An die Startseite heften“, im Menü „Mappe ▾“). Die Kachel zeigt die Mappe und die Mappen, die an ihr hängen – nur, solange man sie lesen darf. Ansichten heftet man links im Baum an.
+    einsteiger: alltag
+    begegnet: alle
+    nicht_verwenden: [Pinnen]
+    verwandt: [Startseite anpassen, Favoriten]
   - begriff: Werkbank anpassen
     bereich: werkbank
     beschreibung: Legt fest, welche Bereiche links in der Werkbank stehen – nach einer Stufe („Einsteiger“, „Haushalt“, „Selbständig“, „Betrieb“ oder „Alles“) und mit Abweichungen. Gruppen und Bereiche lassen sich per Ziehen sortieren. Die Einstellung gilt für alle, die verwalten; jede Person sieht nur ihre eigenen Bereiche. Ausblenden schaltet nichts ab. Neue Installationen starten mit der Stufe aus dem Einrichtungsassistenten; Installationen von vor dieser Einstellung zeigen alles.
@@ -1270,11 +1359,18 @@ begriffe:
     verwandt: [Notfallblatt, Sicherung, Protokoll]
   - begriff: Systemzustand
     bereich: betrieb
-    beschreibung: Wie es dem Server gerade geht – Speicherplatz mit Warnschwellen, große PDFs verkleinern und die Auslastung von CPU, Arbeitsspeicher und Netzwerk (Werkbank → Wartung und Fehlersuche → Systemzustand). Gemeint ist der Zustand im Betrieb, nicht die Konfiguration.
+    beschreibung: Wie es dem Server gerade geht – Speicherplatz mit Warnschwellen, große PDFs verkleinern und die Auslastung von CPU, Arbeitsspeicher und Netzwerk (Werkbank → Wartung und Fehlersuche → Systemzustand). Gemeint ist der Zustand im Betrieb, nicht die Konfiguration; eingestellt wird unter „Grenzen und Warnungen“.
     einsteiger: erklaeren
     begegnet: admin
     nicht_verwenden: [Systemumgebung]
-    verwandt: [Speicherplatz]
+    verwandt: [Speicherplatz, Grenzen und Warnungen]
+  - begriff: Grenzen und Warnungen
+    bereich: betrieb
+    beschreibung: Die Seite, auf der man einstellt, ab wann Ablago warnt oder bremst – Schwellen für den Speicherplatz, ab wann ein Datenbankzugriff lang ist, Preise und Budget der KI (Werkbank → Einstellungen → Grenzen und Warnungen). Die Werte im Betrieb zeigt der Systemzustand.
+    einsteiger: alltag
+    begegnet: admin
+    nicht_verwenden: [Limits, Schwellwerte]
+    verwandt: [Systemzustand, Speicherplatz]
   - begriff: Speicherplatz
     bereich: betrieb
     beschreibung: Wie voll die Datenordner sind, mit Schwellen für Warnungen (unter Systemzustand).
@@ -1289,17 +1385,64 @@ begriffe:
     nicht_verwenden: [Abhängigkeit, Binary]
     verwandt: [Systemzustand]
     code: werkzeuge
+  - begriff: Zusatzdienst
+    bereich: betrieb
+    beschreibung: Ein eigener Container neben Ablago im Heimnetz für etwas, das nicht ins Image von Ablago gehört – etwa der Zusatzdienst E-Rechnung mit den Werkzeugen der KoSIT (Java) zum Prüfen und lesbar Anzeigen von E-Rechnungen. Freiwillig; ohne ihn bleibt alles wie bisher. Ablago erreicht ihn über ein internes Docker-Netz und eine Adresse in der Werkbank.
+    einsteiger: fachwort
+    begegnet: admin
+    nicht_verwenden: [Sidecar, Microservice]
+    verwandt: [E-Rechnung, Eingebautes Werkzeug]
+    code: erechnung_dienst
   - begriff: Lasttest-Daten
     bereich: betrieb
-    beschreibung: Viele erzeugte Mappen mit zufälligen Werten für Lasttests und Messungen, nur in der Stufe „Alles“. Wer sehen will, wie eine gefüllte Ablage aussieht, nimmt die Beispiel-Ablage.
+    beschreibung: Viele erzeugte Mappen mit zufälligen Werten, die der Lasttest für seine Messungen anlegt; nur im Lasttest-Modus, nicht in der Werkbank. Wer Ablago mit stimmigen Unterlagen ausprobieren will, nimmt die Demo-Daten.
     einsteiger: alltag
     begegnet: admin
-    nicht_verwenden: [Demo-Daten]
+    nicht_verwenden: [Demo-Daten, Testdaten]
   - begriff: API
     bereich: betrieb
     beschreibung: Die Schnittstelle, über die Programme mit Ablago arbeiten. Zugang mit einem persönlichen API-Schlüssel.
     einsteiger: fachwort
     begegnet: fortgeschritten
+  - begriff: Meine Geräte
+    bereich: grundbegriffe
+    beschreibung: Bereich in Mein Konto mit den Programmen und Geräten, die eine Person mit ihrem Ablago verbunden hat, etwa Thunderbird. Je Gerät stehen zuletzt benutzt und Heimnetz oder von außen; „Trennen“ wirkt sofort. Was ein Gerät darf, legt Ablago fest. Wo man im Browser angemeldet ist, steht unter Sicherheit → Angemeldete Geräte.
+    einsteiger: alltag
+    begegnet: alle
+    nicht_verwenden: [Clients, Integrationen (in der Oberfläche)]
+    verwandt: [API, Post einliefern]
+    code: geraete
+  - begriff: Post einliefern
+    bereich: betrieb
+    beschreibung: Stufe eines Schlüssels, die ein Mailprogramm beim Verbinden bekommt. Es darf damit nur E-Mails in die Neue Post legen und deren Stand lesen, sonst nichts – keine Mappen, keine Suche, kein Laufwerk.
+    einsteiger: erklaeren
+    begegnet: alle
+    verwandt: [Meine Geräte, API]
+    code: einliefern
+  - begriff: Kalender verbinden
+    bereich: grundbegriffe
+    beschreibung: Jede Person trägt unter Mein Konto → Schnittstellen → Kalender Adresse, Benutzername und App-Kennwort ihres eigenen Kalenders ein (etwa Nextcloud oder iCloud). Danach schreibt Ablago Fristen, Erinnerungen und Aufgaben, die sie sehen darf, als ganztägige Termine hinein; Titel nur, wenn sie es einschaltet. Trennen entfernt die Einträge wieder. Gibt es nur mit dem Paket „Kalender (CalDAV)“.
+    einsteiger: alltag
+    begegnet: alle
+    nicht_verwenden: [Kalender abonnieren, iCal-Link, Kalender-Feed]
+    verwandt: [App-Kennwort, Abgleich]
+    code: kalender_caldav
+  - begriff: App-Kennwort
+    bereich: grundbegriffe
+    beschreibung: Ein eigenes Kennwort, das man beim Kalender- oder Cloud-Anbieter nur für ein Programm wie Ablago erzeugt – nicht das Hauptkennwort. Es lässt sich dort jederzeit widerrufen, ohne das Hauptkennwort zu ändern.
+    einsteiger: erklaeren
+    begegnet: alle
+    nicht_verwenden: [Token, App-spezifisches Passwort (außer im Wortlaut von Apple)]
+    andere_sagen: [App-Passwort, App-spezifisches Passwort, Anwendungskennwort]
+    verwandt: [Kalender verbinden]
+  - begriff: Abgleich
+    bereich: grundbegriffe
+    beschreibung: Ablago bringt den verbundenen Kalender auf den Stand der Ablage – ein paar Minuten nach einer Änderung und jede Nacht. Neue Termine kommen hinzu, verschobene werden ersetzt, weggefallene verschwinden; fremde Einträge bleiben unberührt. Wie der letzte Abgleich lief, steht in Mein Konto.
+    einsteiger: alltag
+    begegnet: alle
+    nicht_verwenden: [Sync, Synchronisation]
+    verwandt: [Kalender verbinden]
+    code: kalender.abgleich
   - begriff: Version von Ablago
     bereich: betrieb
     beschreibung: Der Stand des Programms, z. B. 0.73. Ein Update bringt eine neue Version von Ablago; an Dokumenten und ihren Versionen ändert das nichts. Was neu ist, steht unter „Neu in dieser Version“.
@@ -1314,7 +1457,7 @@ begriffe:
     begegnet: fortgeschritten
   - begriff: Auftrag
     bereich: betrieb
-    beschreibung: Arbeit, die Ablago im Hintergrund erledigt und deren Fortschritt man sieht, z. B. Lasttest-Daten erzeugen, Vollexport, Nummern nachträglich vergeben. Es läuft immer nur ein Auftrag. Arbeit für Menschen heißt Aufgabe.
+    beschreibung: Arbeit, die Ablago im Hintergrund erledigt und deren Fortschritt man sieht, z. B. Vollexport, Nummern nachträglich vergeben. Es läuft immer nur ein Auftrag. Arbeit für Menschen heißt Aufgabe.
     einsteiger: fachwort
     begegnet: admin
     nicht_verwenden: [Job]

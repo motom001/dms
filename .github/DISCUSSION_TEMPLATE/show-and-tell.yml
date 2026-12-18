@@ -1,0 +1,128 @@
+# Kategorie „Show and Tell“: „Ich nutze Ablago“ (#446, früher das Sammel-Issue #466).
+# Freiwillig erzählen, wie du Ablago einsetzt. Ablago selbst meldet nichts (keine Telemetrie, #389).
+# Enthält auch die Fragen der beiden Umfragen „Wie hast du Ablago installiert?“ und „Wie schnell bist du klargekommen?“.
+title: "Ich nutze Ablago · I use Ablago"
+labels: ["nutzt-das-dms"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Schön, dass du Ablago nutzt! Mit diesem Formular erzählst du, **dass und wie** du es einsetzt. Das hilft zu sehen, dass es echte Installationen gibt, was gut läuft und was fehlt – und anderen Interessierten, dass Ablago im Alltag läuft.
+
+        Ablago selbst sendet **keine Nutzungsdaten** – auch keine anonymen. Rückmeldung gibt es nur, wenn du dich bewusst dafür entscheidest, so wie hier.
+
+        **Alles ist freiwillig.** Fülle nur aus, was du erzählen möchtest; leere Felder sind in Ordnung.
+
+        > **Dieser Beitrag ist öffentlich sichtbar.** Trage keine persönlichen Daten ein – keine Namen, Adressen, Domains, IP-Adressen, Bildschirmfotos mit echten Unterlagen oder Zugangsdaten.
+
+        ---
+
+        **English:** Great that you use Ablago! With this form you tell us **that and how** you use it – in German or English. Ablago itself sends **no usage data**, not even anonymous data. **Everything is optional.** Fill in only what you would like to share; empty fields are fine.
+
+        > **This post is publicly visible.** Do not enter personal data – no names, addresses, domains, IP addresses, screenshots of real documents or credentials.
+  - type: input
+    id: seit
+    attributes:
+      label: Seit wann nutzt du Ablago? · Since when do you use Ablago?
+      description: Ungefähr reicht, z. B. „seit Frühjahr 2026“ oder „seit Version 0.60“. · Roughly is enough, e.g. "since spring 2026" or "since version 0.60".
+    validations:
+      required: false
+  - type: input
+    id: version-start
+    attributes:
+      label: Mit welcher Version hast du angefangen? · Which version did you start with?
+      description: Steht unter „Über Ablago“ bzw. in deiner ersten Installation, z. B. „0.354.0“. Ungefähr reicht. · Shown under "About Ablago", e.g. "0.354.0". Roughly is enough.
+    validations:
+      required: false
+  - type: input
+    id: version-jetzt
+    attributes:
+      label: Welche Version nutzt du jetzt? · Which version do you use now?
+    validations:
+      required: false
+  - type: dropdown
+    id: plattform
+    attributes:
+      label: Worauf läuft es? · What does it run on?
+      multiple: true
+      options:
+        - umbrelOS
+        - CasaOS oder ZimaOS
+        - Synology
+        - UGREEN
+        - QNAP
+        - TrueNAS
+        - Unraid
+        - Docker Compose auf eigenem Rechner (PC, Mini-PC, Raspberry Pi, VM) · on your own computer
+        - Ein Container (dms-komplett) · single container
+        - Bei einem Anbieter (vServer, Docker-Plattform, fertige App) · at a provider
+        - Etwas anderes · Something else
+    validations:
+      required: false
+  - type: dropdown
+    id: installiert
+    attributes:
+      label: Wie hast du Ablago installiert? · How did you install Ablago?
+      options:
+        - Docker / Docker Compose
+        - NAS-App-Store (Unraid, TrueNAS, ZimaOS, Umbrel)
+        - Proxmox / VM
+        - Linux-Paket (.deb / apt) · Linux package
+        - Windows-Programm · Windows program
+        - Etwas anderes · Something else
+    validations:
+      required: false
+  - type: dropdown
+    id: klargekommen
+    attributes:
+      label: Wie schnell bist du klargekommen, vom Installieren bis zum ersten abgelegten Brief? · How quickly did you get going, from installing to filing your first letter?
+      options:
+        - Unter 10 Minuten, lief einfach · Under 10 minutes, just worked
+        - Unter einer Stunde, mit kleinen Hürden · Under an hour, some bumps
+        - Länger, ich musste viel suchen · Longer, had to search a lot
+        - Hängen geblieben · Got stuck
+    validations:
+      required: false
+  - type: textarea
+    id: gehakt
+    attributes:
+      label: Wo hat es gehakt? · Where did you get stuck?
+      description: Jeder Hinweis hilft, die Einrichtung einfacher zu machen. · Every hint helps to make the setup easier.
+    validations:
+      required: false
+  - type: dropdown
+    id: fuer-wen
+    attributes:
+      label: Grob für wen? · Roughly for whom?
+      multiple: true
+      options:
+        - Für mich allein · Just for me
+        - Haushalt oder Familie · Household or family
+        - Für meine Eltern bzw. Angehörige · For my parents or relatives
+        - Vermietung · Renting out
+        - Selbständig oder freiberuflich · Self-employed or freelance
+        - Kleiner Betrieb · Small business
+        - Verein oder Ehrenamt · Club or volunteering
+        - Etwas anderes · Something else
+    validations:
+      required: false
+  - type: textarea
+    id: pakete
+    attributes:
+      label: Welche Pakete nutzt du? · Which packages do you use?
+      description: Aus dem Paketkatalog (Werkbank → Pakete) oder eigene Mappentypen – soweit du es erzählen möchtest. · From the package catalogue (Werkbank → Pakete) or your own Mappe types – as far as you want to share.
+    validations:
+      required: false
+  - type: textarea
+    id: gut
+    attributes:
+      label: Was läuft gut? · What works well?
+    validations:
+      required: false
+  - type: textarea
+    id: fehlt
+    attributes:
+      label: Was fehlt dir? · What are you missing?
+      description: Größere Wünsche gern zusätzlich unter Ideas oder als Issue mit der Vorlage „Wunsch“. · Larger requests are welcome under Ideas or as an issue with the template "Wunsch / Feature request".
+    validations:
+      required: false

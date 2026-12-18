@@ -256,6 +256,8 @@ jobs:
           ABLAGO_EINGANG: ${{ runner.temp }}/rauchtest-eingang
           PORT: '3000'
           ABLAGO_VERSION: rauchtest
+          # Testdaten-Erzeuger (#1919): Kern-Beispiele und Lasttest-Daten gibt es nur damit.
+          ABLAGO_LASTTEST_DATEN: ja
           # Ein Prozess wie bisher: Ohne ABLAGO_PROZESSE nähme Ablago seit #1309 auf diesem Runner (4 Kerne, 16 GB) zwei.
           ABLAGO_PROZESSE: '1'
       # Playwright mit fester Version aus web/rauchtest/package.json und eigenem Lockfile (#289, #1272), nur Chromium.
@@ -375,6 +377,8 @@ jobs:
           ABLAGO_EINGANG: ${{ runner.temp }}/rauchtest-eingang
           PORT: '3000'
           ABLAGO_VERSION: rauchtest
+          # Testdaten-Erzeuger (#1919): Kern-Beispiele und Lasttest-Daten gibt es nur damit.
+          ABLAGO_LASTTEST_DATEN: ja
           ABLAGO_PROZESSE: '2'
       - name: Browser aus dem Zwischenspeicher
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0

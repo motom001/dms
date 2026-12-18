@@ -1,7 +1,7 @@
 # Raspberry Pi – step by step {#raspberry-pi-schritt-fur-schritt}
 
 !!! info "Tested: template and arm64 image automatically, device not yet"
-    GitHub's machines test the arm64 image with every change on a real ARM machine; the template is started there as a trial (amd64). There is no report from a Raspberry Pi yet; we are looking for a Raspberry Pi 5 for the project ([#589](https://github.com/motom001/dms/issues/589)). What that means is described under [Tested platforms](plattformen.md).
+    GitHub's machines test the arm64 image with every change on a real ARM machine; the template is started there as a trial (amd64). There is no report from a Raspberry Pi yet; we are looking for a Raspberry Pi 5 for the project ([#589](https://github.com/motom001/dms/discussions/2092)). What that means is described under [Tested platforms](plattformen.md).
 
 With this guide you get Ablago running on a **Raspberry Pi 4 or 5** – from unpacking to the first sign-in. You don't need any IT knowledge. You type or copy a few commands, and each one is explained. Allow **about an hour**, most of it waiting.
 
@@ -396,6 +396,7 @@ docker run -d --name dms-test -p 8099:3000 \
   -v "$HOME/dms-test/geheim:/data/geheim" \
   -v "$HOME/dms-test/sicherung:/data/sicherung" \
   -v "$HOME/dms-test/postgres:/data/postgres" \
+  -e ABLAGO_LASTTEST_DATEN=ja \
   ghcr.io/motom001/dms-komplett:stabil
 until curl -fsS http://127.0.0.1:8099/api/konto/status >/dev/null; do sleep 5; done; echo bereit
 ```
@@ -418,22 +419,21 @@ Here you measure how long the **Text recognition** package needs per page on the
 
 1. Open `http://dms.local:8099` and sign in with the account the load test created: email `lena@example.org`, password `lasttest-passwort-1`. (Both only apply to this test installation, which you delete afterwards.)
 2. **Workbench → Packages** → **Fetch catalogue** → at **Text recognition**, click **Install** and confirm the permissions.
-3. **Workbench → Load test data** – the area is hidden in the sidebar; the hidden areas are listed at the bottom of the sidebar, and one click shows them. Set there:
-    - **Number:** `20`
-    - **Seed:** `pi-probe-1` – this way everyone who measures gets **the same** documents, and the times can be compared.
-    - Tick **Create documents**, **Folders with documents** at 100 %, **Documents per folder** from 1 to 1.
-    - Under **Mix**, move the slider **"Scanned" PDF** all the way to the right to 100 % (the others go to 0 % by themselves).
-    - Write down the number from the **estimate**: "≈ … pages for text recognition".
+3. Back in the terminal: create 20 folders with one "scanned" PDF each. The seed `pi-probe-1` makes sure that everyone who measures gets **the same** documents, so the times can be compared:
 
-    ![Workbench → Load test data](bilder/werkbank-demo.png)
+    ```sh
+    docker exec -it dms-test dms-lasttest scans --anzahl 20 --startwert pi-probe-1
+    ```
 
-4. Click **Create load test data**. As soon as "… load test folders and … documents created" appears below, **note the time**.
+    Write down the number the command names first: "… Seiten für die Texterkennung" (pages for text recognition).
+
+4. As soon as the command reports "Erzeugt um … Uhr" (created at …), **note the time**.
 5. Open **Workbench → Packages → Text from PDF and text recognition** and reload now and then. When **nothing is waiting any more** under *Text recognition for scans and images*, **note the time** again.
 6. **Calculate:** minutes × 60 ÷ pages = **seconds per page**. Example: 6 minutes for 45 pages → 360 ÷ 45 = 8 seconds per page.
 
 ### Report back {#zuruckmelden}
 
-Open the form **[Load test result](https://github.com/motom001/dms/issues/new?template=messergebnis-lasttest.yml)** on GitHub (you need a free GitHub account for it):
+Open the form **[Load test result](https://github.com/motom001/dms/discussions/new?category=messergebnisse-load-test-results)** on GitHub (you need a free GitHub account for it):
 
 - **Device/model:** e.g. `Raspberry Pi 5 (8 GB)`
 - **Image:** *dms-komplett* (the test installation)
@@ -447,7 +447,7 @@ Open the form **[Load test result](https://github.com/motom001/dms/issues/new?te
     duration 6 minutes → about 8 seconds per page. Package Text recognition, version per Workbench → Packages: …
     ```
 
-Instead of the form, a comment in [issue #576](https://github.com/motom001/dms/issues/576) also works. **The contribution is public:** the result block contains no names and addresses – don't add any yourself either (no IP addresses, no computer names, no screenshots with real paperwork).
+What others have measured is in the category [Load test results](https://github.com/motom001/dms/discussions/categories/messergebnisse-load-test-results). **The contribution is public:** the result block contains no names and addresses – don't add any yourself either (no IP addresses, no computer names, no screenshots with real paperwork).
 
 ### Clean up {#aufraumen}
 

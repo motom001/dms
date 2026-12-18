@@ -46,7 +46,9 @@
  * --code <Einrichtungscode> (sonst aus /data/geheim/EINRICHTUNGSCODE), --geraet <Text>, --speicher <HDD|SSD|NVMe>,
  * --bericht <Datei> (Markdown), --json <Datei>, --vorher <Datei> (JSON eines früheren Laufs), --grenzen,
  * --gleichzeitig <n> [--ohne-export] [--mit-speichern] (ein einzelner Durchgang), --einrichten [--mappen <n>] (nur
- * einrichten), --mappen <n> (extrem: 500000 oder 1000000; kleinere Zahlen nur zum Ausprobieren), --ohne-speichern.
+ * einrichten), --mappen <n> (extrem: 500000 oder 1000000; kleinere Zahlen nur zum Ausprobieren), --ohne-speichern,
+ * scans [--anzahl <n>] [--startwert <Text>] (Mappen mit je einem „gescannten“ PDF, um die Texterkennung zu messen).
+ * Die Lasttest-Daten gibt es nur im Lasttest-Modus oder mit ABLAGO_LASTTEST_DATEN=ja (#1919).
  *
  * Gemischtes Profil wie im Alltag: Startseite, Liste einer Ansicht, Mappe öffnen, Suche, Vorschaubild,
  * Dokument herunterladen. Jede „Person“ des Tests schickt eine Anfrage nach der anderen; „100 gleichzeitig“ heißt:
@@ -459,17 +461,19 @@ async function code() {
 /** Demo-Mappen (Teil von höchstens 50.000) erzeugen und auf das Ende warten. */
 async function demo(c, anzahl, nr) {
   const t0 = Date.now();
-  await json('POST', '/api/werkbank/demo', {
-    ...c,
-    body: {
-      anzahl,
-      startwert: `lasttest-563-${nr}`,
-      dokumente:
-        DOKUMENTE_ANTEIL > 0
-          ? { anteil: DOKUMENTE_ANTEIL, von: 1, bis: 1, mischung: { brief: 100, mehrseitig: 0, scan: 0, bild: 0, gross: 0 } }
-          : null,
-    },
-  });
+  await mitTestdaten(() =>
+    json('POST', '/api/werkbank/demo', {
+      ...c,
+      body: {
+        anzahl,
+        startwert: `lasttest-563-${nr}`,
+        dokumente:
+          DOKUMENTE_ANTEIL > 0
+            ? { anteil: DOKUMENTE_ANTEIL, von: 1, bis: 1, mischung: { brief: 100, mehrseitig: 0, scan: 0, bild: 0, gross: 0 } }
+            : null,
+      },
+    }),
+  );
   for (;;) {
     const { daten: a } = await json('GET', '/api/werkbank/auftrag', c);
     if (a && typeof a.fertig === 'number') melde({ art: 'demo', fertig: a.fertig, gesamt: a.gesamt ?? anzahl });
@@ -478,6 +482,32 @@ async function demo(c, anzahl, nr) {
     await warte(2000);
   }
   console.log(`${anzahl} Demo-Mappen in ${Math.round((Date.now() - t0) / 1000)} s erzeugt.`);
+}
+
+/**
+ * Texterkennung messen (#1919, Handbuch Raspberry Pi): `anzahl` Lasttest-Mappen mit je einem „gescannten“ PDF. Nennt
+ * vorher die Seiten für die Texterkennung und danach die Uhrzeit, ab der die Texterkennung läuft – bisher über die
+ * Werkbank-Seite „Lasttest-Daten“, die es nicht mehr gibt.
+ */
+async function scans(anzahl, startwert) {
+  const p = await pruefen();
+  const c = { cookie: p.frisch ? await einrichten() : p.admin };
+  const body = {
+    anzahl,
+    startwert,
+    dokumente: { anteil: 100, von: 1, bis: 1, duplikate: 0, mischung: { brief: 0, mehrseitig: 0, scan: 100, bild: 0, gross: 0 } },
+  };
+  const { daten: s } = await mitTestdaten(() => json('POST', '/api/werkbank/demo/abschaetzung', { ...c, body }));
+  console.log(`${anzahl} Mappen mit je einem „gescannten“ PDF: ${s.dokumente?.ocrSeiten ?? '?'} Seiten für die Texterkennung.`);
+  await json('POST', '/api/werkbank/demo', { ...c, body });
+  for (;;) {
+    const { daten: a } = await json('GET', '/api/werkbank/auftrag', c);
+    if (!a || a.status === 'fertig') break;
+    if (a.status === 'fehler') throw new Error(a.fehler);
+    await warte(2000);
+  }
+  const jetzt = new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+  console.log(`Erzeugt um ${jetzt} Uhr – ab jetzt läuft die Texterkennung.`);
 }
 
 /** Frisches DMS: Konten, Beispiele, Rolle, Mitglieder, Regeln wie in einem Haushalt (wie ladezeiten.mjs, #477). */
@@ -499,7 +529,7 @@ async function einrichten() {
     .then((r) => r.arrayBuffer())
     .catch(() => {});
   await json('POST', '/api/werkbank/einrichtung/schritt', { ...c, body: { schritt: 'fertig' } }).catch(() => {});
-  await json('POST', '/api/beispiele', c);
+  await mitTestdaten(() => json('POST', '/api/beispiele', c));
   const { daten: typen } = await json('GET', '/api/typen', c);
   const { daten: rolle } = await json('POST', '/api/mappen', {
     ...c,
@@ -544,8 +574,20 @@ async function einrichten() {
   return admin;
 }
 
+/** Ohne Lasttest-Modus gibt es die Erzeuger der Lasttest-Daten nicht (#1919): dann ein klarer Abbruch statt „404“. */
+const OHNE_TESTDATEN =
+  'Ablago läuft ohne Lasttest-Daten. Starte die Test-Installation mit der Variable ABLAGO_LASTTEST_DATEN=ja (Handbuch: Lasttest selbst durchführen).';
+async function mitTestdaten(f) {
+  try {
+    return await f();
+  } catch (e) {
+    if (e instanceof Antwortfehler && e.status === 404) throw new Abbruch(OHNE_TESTDATEN);
+    throw e;
+  }
+}
+
 const zaehle = async (c) => {
-  const { daten } = await json('GET', '/api/werkbank/demo', c);
+  const { daten } = await mitTestdaten(() => json('GET', '/api/werkbank/demo', c));
   return { demo: daten.reduce((a, t) => a + t.demo, 0), gesamt: daten.reduce((a, t) => a + t.gesamt, 0) };
 };
 
@@ -3269,6 +3311,7 @@ if (direkt) {
       );
     } else if (wahl === 'einrichten' || hat('--einrichten'))
       console.log(await sicherstellen(Number(arg('--mappen', STUFEN.mittel.mappen))));
+    else if (wahl === 'scans') await scans(Number(arg('--anzahl', 20)), arg('--startwert', 'pi-probe-1'));
     else if (arg('--gleichzeitig')) await einzeln(Number(arg('--gleichzeitig')));
     else {
       const stufe = ALT[wahl] ?? wahl;

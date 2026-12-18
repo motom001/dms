@@ -197,7 +197,6 @@ const WARTUNG: Zusaetze = {
     warn: wartungsPlakette(wartungsmodus.stand?.stufe ?? 'aus', wartungsmodus.stand?.aktivAb ?? null),
     warnTitel: wartungAn ? t('werkbank.leiste.wartung.an') : t('werkbank.leiste.wartung.angekuendigt'),
   }),
-  demo: ({ d }) => ({ zahl: Object.values(d.zaehler.typen).reduce((a, z) => a + z.demo, 0) }),
 };
 
 const ZUSATZ: Zusaetze = { ...ABLAGE, ...BENUTZER, ...POST, ...SICHERN, ...EINSTELLUNGEN, ...WARTUNG };

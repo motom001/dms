@@ -18,7 +18,7 @@ This manual is for everyone who **installs, sets up and runs** Ablago. How to wo
 | Set which views the Library offers | Workbench → Views | [Views](sichten.md) |
 | Invite users, assign roles, block accounts | Workbench → Users | [Users and roles](benutzer.md) |
 | Adjust colours, logo and lettering | Workbench → Designs | [Themes](designs.md) |
-| Try things out with sample data | Workbench → Load test data | [Load test data](demo.md) |
+| Try things out with sample data | Workbench → Demo data | [Demo data](demodaten.md) |
 | Overview of what needs doing | Workbench → Overview | [Workbench and overview](uebersicht.md) |
 | Set which areas the workbench shows | Workbench → Customise the workbench (at the bottom of the sidebar) | [Customise the workbench](uebersicht.md#werkbank-anpassen) |
 | Set who may see and change what | Workbench → folder types → Permissions, Workbench → Views | [Permissions](berechtigungen.md) |
@@ -54,7 +54,7 @@ Every installation brings the manual of its version – even without the interne
 !!! tip "The ? next to headings"
     In the workbench, every area and many subheadings have a small **?** – always directly after the heading, never at the end of the text below it. It opens exactly the matching section of this manual in a new tab. A **?** on a single field or checkbox sits at its label and explains just that field.
 
-Please submit wishes and bugs as an [issue](https://github.com/motom001/dms/issues/new?template=wunsch.md) – describe briefly what you want to do and how you notice that it works; what carries the label `freigegeben` gets built.
+Please submit wishes and bugs as an [issue](https://github.com/motom001/dms/issues/new?template=wunsch.md) – describe briefly what you want to do and how you notice that it works; what is in status *Backlog* gets built.
 
 ## Support the project {#projekt-unterstutzen}
 

@@ -101,6 +101,8 @@ export class SucheDienst {
       text: string,
       ms: number,
       art?: 'suche' | 'dokument',
+      /** Zum Text eines Dokuments (#1712): derselbe Text ohne eigene Anschrift, Briefkopf und Fußzeile. */
+      ohneKopf?: string,
     ): Promise<{ paket: string; modell: string; vektor: Float32Array; schwelle: number } | null>;
   };
   /** Zwischenspeicher je Modell (beim ersten Bedarf aus der Datenbank geladen). */
@@ -597,11 +599,13 @@ export class SucheDienst {
     ms: number,
     /** Selbsttest (#1675): diese Mappe nicht als ähnliche zählen. */
     ohne?: string,
+    /** Der Text ohne Kopf (#1712) – Pakete mit Vektoren nehmen ihn, wenn sie ihn kennen. */
+    ohneKopf?: string,
   ): Promise<Array<{ typ: string; aehnlichkeit: number }> | null> {
     if (this.vektorAnbieter?.paket() !== paket || text.trim().length < 3 || !typen.size) return null;
     const start = Date.now();
     // Der Text eines Dokuments, kein Suchbegriff (#1706).
-    const q = await this.vektorAnbieter.vektorFuer(text, ms, 'dokument').catch(() => null);
+    const q = await this.vektorAnbieter.vektorFuer(text, ms, 'dokument', ohneKopf).catch(() => null);
     if (!q || q.paket !== paket) return null;
     await this.merkeVektorModell(q.paket, q.modell);
     if (!this.vektorGeladen.has(q.modell)) {

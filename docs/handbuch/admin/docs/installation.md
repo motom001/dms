@@ -84,7 +84,7 @@ Zuerst wählst du, **wie ihr euch anmeldet**: **Nur mit Passwort** (vorgewählt;
 - **Für meine Arbeit oder meinen Betrieb** und **Beides** setzen das Merkmal [beruflich genutzt](organisation.md#nutzung): Mappentypen zeigen dann ihre beruflichen Felder, und Pakete, die bei beruflicher Nutzung länger aufbewahren, richten das beim Installieren gleich so ein.
 - Die Antwort **bestimmt mit, welche Pakete Ablago wählt** ([Pakete](#pakete-dazuholen)): zu Hause Basis, Haushalt, Verträge und Rechnungen; beruflich Basis, Verträge, Rechnungen und Compliance; bei „Beides“ alle davon – soweit es sie im Katalog gibt und [Was darf Ablago?](#was-darf-ablago) sie erlaubt.
 - **Wie viel soll die Werkbank zeigen?** Nach der Antwort wählst du eine der fünf Stufen *Einsteiger*, *Haushalt*, *Selbständig*, *Betrieb* oder *Alles*. Vorgewählt ist zu Hause *Einsteiger*, beruflich *Selbständig*. Jede Person, die verwaltet, kann später für sich eine andere Stufe wählen (siehe [Werkbank anpassen](uebersicht.md#werkbank-anpassen)).
-- **Möchtest du mit Beispielen starten?** Eine eigene Frage in diesem Schritt: **Ja, mit Beispielen** legt mit **Jetzt einrichten** eine kleine Ablage einer erfundenen Familie aus den Beispielen der Pakete an, **Nein, gleich leer** nicht. Vorgewählt ist zu Hause *Ja*, beruflich *Nein*. Unter **Werkbank → [Beispiel-Ablage](beispielablage.md)** sind die Beispiele mit einem Klick wieder weg. Dafür braucht es die Pakete Basis, Haushalt und Verträge; fehlen sie in der Auswahl, sagen es [Optionales](#optionales) und die Zusammenfassung.
+- **Möchtest du mit Demo-Daten starten?** Eine eigene Frage in diesem Schritt: **Ja, mit Demo-Daten** lädt mit **Jetzt einrichten** die erfundenen Unterlagen von Lena und ihrer Familie, **Nein, gleich leer** nicht. Vorgewählt ist zu Hause *Ja*, beruflich *Nein*. Die nötigen Pakete kommen beim Laden mit; unter **Werkbank → [Demo-Daten](demodaten.md)** sind die Unterlagen mit einem Klick wieder weg.
 
 **Deine Organisation:** Bei beruflicher Nutzung fragt der Schritt gleich darunter nach deiner eigenen Organisation – Name, Anschrift, E-Mail und Telefon. Nur der Name ist Pflicht, alles andere ist freiwillig. Mit **Jetzt einrichten** legt Ablago daraus eine Organisation mit dem Merkmal [eigene Organisation](organisation.md) an; so weiß Ablago, wer „wir“ sind, etwa für Auskünfte nach der DSGVO. Dafür braucht es das Paket **Basis** (ab 1.7.0) – ist eine Organisation angegeben, ist Basis Pflicht, und die Zusammenfassung meldet, wenn es fehlt. Lässt du alle Felder leer, legt Ablago keine an; das geht auch später in der Ablage.
 
@@ -92,7 +92,9 @@ Zuerst wählst du, **wie ihr euch anmeldet**: **Nur mit Passwort** (vorgewählt;
 
 ![Was darf Ablago?](bilder/einrichtung-darf.png)
 
-Hier legst du **einmal** fest, was Ablago darf – für die ganze Installation (siehe [Was Ablago darf](was-ablago-darf.md)). Zwei Fragen, je eine Zeile pro Antwort; der erklärende Satz steht unter der gewählten, darunter in einem Satz, was das für euch heißt. Vorgewählt sind die empfohlenen Antworten:
+Hier legst du **einmal** fest, was Ablago darf – für die ganze Installation (siehe [Was Ablago darf](was-ablago-darf.md)). Oben steht die Wahl **Empfohlen** mit einem Satz, was das heißt; sie ist vorgewählt und passt für die meisten. Mit **Empfohlen** gelten die Rechte der Pakete innerhalb dieser Grenze als erteilt: Der Schritt [Pakete](#pakete-dazuholen) fragt nicht noch einmal einzeln nach.
+
+Erst **Anpassen** klappt die beiden Fragen auf, je eine Zeile pro Antwort; der erklärende Satz steht unter der gewählten, darunter in einem Satz, was das für euch heißt. Vorgewählt sind auch dort die empfohlenen Antworten. Hast du im Schritt [Nutzung](#nutzung) die Werkbank-Stufe *Alles* gewählt, sind die Fragen gleich offen.
 
 - **Welche Pakete darf Ablago nutzen?** *Keine – nur Ablago selbst*, *Nur Vorlagen*, **Auch Helfer, die nur hier arbeiten** (empfohlen) oder *Auch Helfer, die Dienste im Netz nutzen*. Was Ablago mitbringt, etwa die Texterkennung, läuft auf jeder Antwort.
 - **Wie viel soll Ablago von sich aus tun?** *Nichts von sich aus*, **Erkennen und vorlegen** (empfohlen) oder *Alles erledigen, ich prüfe danach*.
@@ -112,7 +114,14 @@ Installiert wird erst mit **Jetzt einrichten**; hier siehst du nur, was kommt. E
 - **Später kommen keine Pakete von selbst dazu**, auch wenn der Katalog neue empfiehlt.
 - Die Liste der installierten Pakete und wer sie gewählt hat (Ablago oder du) steht im Nachweis-Journal (Betrieb, Pakete).
 
-**Weiter** führt zu **einer** Seite mit den Fragen der Pakete: die [Rechte](pakete.md#rechte-eines-pakets) aller Pakete mit Code (ein Haken für alle), Namen nur bei Konflikten, mitgelieferte Automatisierungen und Pflicht-Einstellungen, dann **Pakete übernehmen und weiter** (siehe [Mehrere Pakete in einem Schritt installieren](pakete.md#mehrere-pakete-in-einem-schritt-installieren)). Nach Beispielen fragt schon der Schritt [Nutzung](#nutzung).
+**Mit „Empfohlen“** steht alles auf dieser einen Seite, unter der Auswahl je eine Zeile:
+
+- **Rechte:** Die [Rechte](pakete.md#rechte-eines-pakets) der Pakete mit Code liegen in der gewählten Grenze und gelten damit als erteilt. **Rechte ansehen** klappt sie im Einzelnen auf. Im Nachweis-Journal (Betrieb, Pakete) steht, dass sie mit der Grenze erteilt wurden.
+- **Automatisierungen:** etwa „13 Erinnerungen und Prüfungen sind an“. **Ansehen und ändern** zeigt die Schalter.
+
+**Weiter** übernimmt die Auswahl. Einen eigenen Schritt gibt es nur noch für das, was wirklich fehlt: Pflicht-Einstellungen, Namen bei Konflikten und heikle Rechte mit eigenem Haken.
+
+**Mit „Anpassen“** (oder der Werkbank-Stufe *Alles*) führt **Weiter** wie bisher zu den Fragen der Pakete in Schritten: die Rechte aller Pakete mit Code, Namen nur bei Konflikten, mitgelieferte Automatisierungen und Pflicht-Einstellungen, dann **Pakete übernehmen und weiter** (siehe [Mehrere Pakete in einem Schritt installieren](pakete.md#mehrere-pakete-in-einem-schritt-installieren)). Nach Beispielen fragt schon der Schritt [Nutzung](#nutzung).
 
 **Selbst auswählen** zeigt den ganzen Katalog wie unter Werkbank → Pakete. Was die erste Frage nicht erlaubt, ist ausgegraut, mit dem Grund in Worten. **Abhängigkeiten kommen mit**, z. B. „Basis“ für „Haushalt“; **Weitere Sprachen?** fragt nach Zusatzsprachen der Texterkennung. **Ablagos Auswahl zeigen** führt zurück. **Überspringen** geht jederzeit; Pakete holst du später unter **Werkbank → [Pakete](pakete.md)**.
 
@@ -126,7 +135,6 @@ Fünf gleich aufgebaute Abschnitte, ohne eigene Speichern-Knöpfe:
 
 - **Adresse von Ablago**, vorgeschlagen mit der Adresse im Browser. Feld leeren, wenn Ablago keine feste Adresse haben soll.
 - **Region:** das Bundesland für die Feiertage, anfangs *keins*. Land und Zeitzone stellst du unter [Werkbank → Einstellungen → Region](region.md) ein.
-- **Beispiele:** gefragt im Schritt [Nutzung](#nutzung). Hast du dort *Ja* gewählt, fehlen aber Basis, Haushalt oder Verträge unter den Paketen, steht hier ein Hinweis – die Ablage startet dann leer.
 - **E-Mail-Versand:** erst nach dem Häkchen „E-Mail-Versand jetzt einrichten“. Für den [E-Mail-Versand](e-mail-versand.md) genügen meist deine Adresse und dein Passwort; Server, Benutzer und Absender schlägt der Assistent vor und kennzeichnet sie, **Weiter** übernimmt sie in die Zusammenfassung. Eingerichtet wird der Versand erst mit **Jetzt einrichten**. Testen kannst du ihn nach der Einrichtung unter **Werkbank → E-Mail und Adresse**.
 - **Notfallkontakte:** Vertrauenspersonen für den Ernstfall, mit Name, E-Mail und wahlweise Telefon und Notiz. Sie bekommen keinen Zugang, nur eine kurze Info-Mail ohne Link, sobald der Versand eingerichtet ist, und stehen auf dem Notfallblatt unter „Wen fragen?“. Eingetragen werden sie mit **Jetzt einrichten**, später pflegst du sie unter [Werkbank → Verschlüsselung](verschluesselung.md#notfallkontakte). In der Konfigurationsdatei stehen sie bewusst nicht – es sind Daten Dritter.
 
@@ -140,7 +148,7 @@ Alles auf einer Seite, je Abschnitt mit **Ändern**: Ablage, dein Konto (mit „
 
 **Als Datei speichern** legt die Einrichtung als [Konfigurationsdatei](einrichtungsdatei.md) ab, ohne Passwörter und ohne Schlüssel.
 
-**Jetzt einrichten** prüft alles noch einmal und führt es dann aus, mit Fortschritt: Ablage und dein Konto anlegen, Schlüssel erzeugen, Adresse, Bundesland, Nutzung, was Ablago darf und E-Mail-Versand speichern, Pakete installieren, deine Organisation und die Beispiel-Ablage anlegen. Klappt etwas nicht, steht dort, was und warum – jede Meldung einmal. Lassen sich die Pakete nicht installieren, hält das die Einrichtung nicht auf: Der Grund steht an der Stufe, Organisation und Beispiel-Ablage folgen trotzdem, und die Pakete holst du unter Werkbank → Pakete nach. Was schon erledigt ist, bleibt erhalten; mit **Ändern** korrigierst du die Angabe, mit **Erneut versuchen** geht es an dieser Stelle weiter. Doppelt angelegt wird nichts.
+**Jetzt einrichten** prüft alles noch einmal und führt es dann aus, mit Fortschritt: Ablage und dein Konto anlegen, Schlüssel erzeugen, Adresse, Bundesland, Nutzung, was Ablago darf und E-Mail-Versand speichern, Pakete installieren, deine Organisation anlegen und die Demo-Daten laden. Klappt etwas nicht, steht dort, was und warum – jede Meldung einmal. Lassen sich die Pakete nicht installieren, hält das die Einrichtung nicht auf: Der Grund steht an der Stufe, Organisation und Demo-Daten folgen trotzdem, und die Pakete holst du unter Werkbank → Pakete nach. Was schon erledigt ist, bleibt erhalten; mit **Ändern** korrigierst du die Angabe, mit **Erneut versuchen** geht es an dieser Stelle weiter. Doppelt angelegt wird nichts.
 
 ### Fertig: Notfallblatt { #fertig }
 
@@ -183,7 +191,7 @@ Unter der Verbindung zeigt die Seite, wie es der Datenbank im Betrieb geht: die 
 
 ### Lange Datenbankzugriffe
 
-Jeder Datenbankzugriff wird gestoppt. Was länger dauert als eine Schwelle, landet in der Liste und als Warnung im [Protokoll](fehlersuche.md#protokoll) (Modul *datenbank*) – dort je Minute und Art (Routenmuster bzw. Zugriff) in einer Zeile mit Anzahl, höchster und mittlerer Dauer; die Liste zeigt weiter jeden einzeln. Direkt über der Liste stellst du ein:
+Jeder Datenbankzugriff wird gestoppt. Was länger dauert als eine Schwelle, landet in der Liste und als Warnung im [Protokoll](fehlersuche.md#protokoll) (Modul *datenbank*) – dort je Minute und Art (Routenmuster bzw. Zugriff) in einer Zeile mit Anzahl, höchster und mittlerer Dauer; die Liste zeigt weiter jeden einzeln. Unter **Einstellungen → [Grenzen und Warnungen](grenzen.md#lange-zugriffe)** stellst du ein:
 
 - **Lang ab** – die Schwelle in Millisekunden (Standard 500),
 - **Aufbewahren** – wie viele Tage die Einträge bleiben (Standard 30).
@@ -319,6 +327,22 @@ Ablago nimmt diese Angaben **von selbst** an, wenn der Proxy im eigenen Rechner 
 
 !!! tip "Die Adresse trotzdem pflegen"
     Die Adresse in der Werkbank ist verlässlicher als jede Erkennung: E-Mails aus dem Hintergrund (Erinnerungen, Zusammenfassung) haben keine Anfrage, aus der Ablago die Adresse ablesen könnte.
+
+### Hochlade-Links { #hochlade-links }
+
+Mit [Dokumente anfordern](https://help.ablago.app/benutzer/aktuell/post/#dokumente-anfordern) schicken andere Dokumente über einen Link in die Neue Post. Der Link funktioniert nur, wenn die Seite von außen erreichbar ist; er beginnt mit der Adresse unter **E-Mail und Adresse**. Wer nur diese Seite nach außen geben will, gibt am Proxy `/hochladen`, `/api/hochladen`, `/api/hochladen/datei`, `/api/abruf/anrede` und die Dateien der Oberfläche (`/assets/`) frei. Der Proxy muss Dateien bis 100 MB durchlassen (nginx: `client_max_body_size 100m;`).
+
+Ablago bremst die Seite selbst, du musst am Proxy nichts einstellen:
+
+| Grenze | Wert |
+| --- | --- |
+| Falsche oder unbekannte Links je IP-Adresse | 10 in 15 Minuten, danach Pause |
+| Falsche Passwörter je Link | 20 in einer Stunde |
+| Dateien je IP-Adresse | 60 in einer Stunde |
+| Dateien über alle Links zusammen | 300 in einer Stunde |
+| Größe einer Datei | 100 MB, wie beim normalen Hochladen |
+
+Die Grenzen je IP-Adresse greifen nur richtig, wenn Ablago die echte Adresse kennt – also dem Proxy glaubt (siehe oben, `ABLAGO_TRUST_PROXY`). Sonst teilen sich alle Besucher die Adresse des Proxys. Jedes Hochladen steht mit gekürzter IP-Adresse im Protokoll.
 
 ### Sicherheits-Header
 

@@ -62,9 +62,11 @@ export function Aktionsmenue({
   brief,
   link,
   auskunft,
+  zusammenfuehren,
   loeschwege = [],
   aus = [],
   pakete = [],
+  startseite,
 }: {
   /**
    * „Aus Dokument ausfüllen“ (#1494): immer zuerst, für jeden Mappentyp, unabhängig vom Zustand der Mappe – öffnet die
@@ -83,9 +85,12 @@ export function Aktionsmenue({
   /** Brief aus Vorlage (#1040). */ brief?: () => void;
   link?: () => void;
   auskunft?: () => void;
+  /** Doppelte zusammenführen (#1554): nur, wer die Mappe ändern und löschen darf; nicht an Systemtypen. */
+  zusammenfuehren?: () => void;
   loeschwege?: Loeschweg[];
   /** Eingebaute Aktionen, die die Werkbank ausgeblendet hat (#1039). */ aus?: readonly string[];
   /** Aktionen von Paketen (#1039). */ pakete?: PaketEintrag[];
+  /** An die Startseite heften oder davon nehmen (#2142); `an` = steht schon dort. */ startseite?: { an: boolean; tu(): void };
 }) {
   // Einträge als Liste (#1040: „Brief aus Vorlage“ dazu) – ein Menüpunkt, ein Aussehen.
   // Paket-Aktionen (#1039) reihen sich nach den eingebauten ein – gekennzeichnet mit dem Paket; ausgeblendete fehlen.
@@ -132,12 +137,26 @@ export function Aktionsmenue({
         titel: t('ablage.aktionen.link-ueber-mappentyp-und'),
         inhalt: t('ablage.aktionen.link-kopieren'),
       },
+      startseite && {
+        key: 'startseite',
+        tu: startseite.tu,
+        symbol: 'pin',
+        titel: t('ablage.aktionen.startseite-titel'),
+        inhalt: startseite.an ? t('ablage.aktionen.startseite-loesen') : t('ablage.aktionen.startseite-anheften'),
+      },
       auskunft && {
         key: 'auskunft',
         tu: auskunft,
         symbol: 'auskunft',
         titel: t('ablage.aktionen.alles-zu-dieser-person'),
         inhalt: t('ablage.aktionen.auskunft-erstellen'),
+      },
+      zusammenfuehren && {
+        key: 'zusammenfuehren',
+        tu: zusammenfuehren,
+        symbol: 'bezug',
+        titel: t('ablage.zusammenfuehren.menue-titel'),
+        inhalt: t('ablage.zusammenfuehren.menue'),
       },
     ] as Array<MenuePunkt | false | undefined | null | ''>
   ).filter((e): e is MenuePunkt => !!e && !aus.includes(e.key));

@@ -226,7 +226,7 @@ rauchtest(
     await bereiche.getByRole('link').first().waitFor();
     const alle = [
       'pakete',
-      'beispielablage',
+      'demodaten',
       'typen',
       'sichten',
       'nummernkreise',
@@ -234,6 +234,7 @@ rauchtest(
       'rundgaenge',
       'tipps',
       'benutzer',
+      'benutzerprofile',
       'verschluesselung',
       'organisation',
       'auskuenfte',
@@ -250,8 +251,8 @@ rauchtest(
       'sicherung',
       'vollexport',
       'papierkorb',
-      'daten',
       'betrieb',
+      'grenzen',
       'region',
       'sprachen',
       'aufgaben',
@@ -262,7 +263,6 @@ rauchtest(
       'protokoll',
       'fehlermeldungen',
       'wartung',
-      'demo',
     ].map((b) => `/werkbank/${b}`);
     const leiste = await bereiche.evaluate((b) =>
       [...b.querySelectorAll('a[href^="/werkbank/"]')].map((a) => a.getAttribute('href').split(/[?#]/)[0]),

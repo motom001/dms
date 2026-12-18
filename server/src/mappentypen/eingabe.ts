@@ -37,6 +37,8 @@ import { bereinigeFolgtAus } from '../../../shared/src/folgtaus';
 import { bereinigeAusDatum } from '../../../shared/src/ausdatum';
 import { bereinigeAuswahlReihenfolge } from '../../../shared/src/auswahlreihenfolge';
 import { bereinigeVorbelegen } from '../../../shared/src/vorbelegen';
+import { bereinigeUebernahme } from '../../../shared/src/uebernahme';
+import { bereinigeDokumentabgleich } from '../../../shared/src/dokumentabgleich';
 import { HEUTE, type Feldformat } from '../../../shared/src/feldformate';
 import { bereinigeAuswahlfilter } from '../../../shared/src/sichten';
 import { bereinigeFrist } from '../../../shared/src/fristen';
@@ -144,6 +146,12 @@ export function bereinigeFeld(e: unknown): Feld {
     ...(typ === 'referenz' && !ziele.includes(BELIEBIGER_TYP) && bereinigeVorbelegen(f.vorbelegen).length
       ? { vorbelegen: bereinigeVorbelegen(f.vorbelegen) }
       : {}),
+    // Vorschläge in die verknüpfte Mappe (#1717): nur an Verweisfeldern mit genau einem Zieltyp; geprüft im Mappentyp.
+    ...(typ === 'referenz' && einzigesZiel({ zielTypen: ziele }) && bereinigeUebernahme(f.uebernehmen)
+      ? { uebernehmen: bereinigeUebernahme(f.uebernehmen) }
+      : {}),
+    // Abgleich mit dem Dokument (#1717): nur an Auswahlfeldern; ob Verweis und Felder passen, prüft der Mappentyp.
+    ...(typ === 'auswahl' && bereinigeDokumentabgleich(f.abgleich) ? { abgleich: bereinigeDokumentabgleich(f.abgleich) } : {}),
     verweisart: f.verweisart === 'zugehoerigkeit' ? 'zugehoerigkeit' : 'bezug',
     // Fristen (#129): nur an Datumsfeldern.
     ...(typ === 'datum' && bereinigeFrist(f.frist) ? { frist: bereinigeFrist(f.frist) } : {}),
@@ -300,6 +308,9 @@ export function bereinigeRegister(e: unknown, felder: Feld[]): Register[] {
     if (art === 'dokumente' && x?.volltext === false) r.volltext = false;
     // Historie (#800): welche Gruppen das Register zeigt – nur bekannte, jede einmal; fehlt = Vorauswahl.
     if (art === 'protokoll' && Array.isArray(x?.zeigt)) r.zeigt = [...new Set(x.zeigt.filter(istHistoriengruppe))];
+    // Namensregel (#1595): nur an Dokumentenregistern; leer = keine (nichts gespeichert).
+    if (art === 'dokumente' && typeof x?.namensregel === 'string' && x.namensregel.trim())
+      r.namensregel = x.namensregel.replace(/\s+/g, ' ').trim().slice(0, VORLAGE_MAX);
     // Versionierung (#194): Standard aus; „nur die letzten N“ ab 2, leer = alle.
     if (art === 'dokumente' && x?.versionierung === true) {
       r.versionierung = true;

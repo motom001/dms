@@ -122,6 +122,24 @@ describe('Prüfstand: Werte vergleichen und werten', () => {
     assert.equal(anteil(k.gesamt.felder), 50);
     assert.equal(bewerte(e[2]).typ1, null);
   });
+
+  it('ohne passenden Typ (#1694): richtig nichts vorgeschlagen, „sicher“ für irgendeinen Typ ist falsch', () => {
+    const keine = { typ: '', typId: null, mappe: 'keine', mappeDa: false, absenderMappe: null };
+    const unsicher = [{ typ: 'vertraege:vertrag', sicherheit: 0.2, belege: [{ weg: 'auswahl', sicherheit: 0.2 }] }];
+    const e = [
+      ergebnis('a'),
+      ergebnis('w1', { erwartet: keine, typen: [], vorschlag: null, schwelle: 0.3 }),
+      ergebnis('w2', { erwartet: keine, typen: unsicher, vorschlag: null, schwelle: 0.3 }),
+      ergebnis('w3', { erwartet: keine, typen: [{ ...unsicher[0], sicherheit: 0.4 }], vorschlag: 'vertraege:vertrag', schwelle: 0.3 }),
+      ergebnis('w4', { erwartet: keine, typen: [{ ...unsicher[0], sicherheit: 0.8 }], vorschlag: 'vertraege:vertrag', schwelle: 0.3 }),
+    ];
+    const k = auswerten(e);
+    assert.deepEqual(k.gesamt.nichts, { ja: 2, von: 4 });
+    assert.deepEqual(k.gesamt.sicherFalsch, { ja: 1, von: 5 }, 'nur das „sichere“ zählt, „wahrscheinlich“ fehlt bei „nichts“');
+    assert.deepEqual(k.gesamt.typ1, { ja: 1, von: 1 }, 'Platz 1 misst nur Dokumente mit Typ');
+    assert.equal(k.typFehlt, 0, 'ohne passenden Typ ist kein fehlender Typ');
+    assert.equal(bewerte(e[0]).nichts, null);
+  });
 });
 
 describe('Prüfstand: Felder je Feldart (#1693)', () => {

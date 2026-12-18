@@ -59,6 +59,7 @@ export const HILFE = {
   'werkbank.betrieb': admin('installation/', 'E-Mail und Adresse', 'e-mail-und-adresse'),
   'werkbank.mail': admin('e-mail-versand/', 'E-Mail-Versand'),
   'werkbank.mail.oauth': admin('e-mail-versand/', 'Anmeldung über OAuth', 'anmeldung-uber-oauth'),
+  'werkbank.benutzerprofile': admin('benutzerprofile/', 'Benutzerprofile'),
   'werkbank.verschluesselung': admin('verschluesselung/', 'Verschlüsselung'),
   'werkbank.designs': admin('designs/', 'Designs'),
   'werkbank.papierkorb': admin('papierkorb/', 'Papierkorb'),
@@ -110,6 +111,7 @@ export const HILFE = {
   'pakete.recht.leerseiten': admin('pakete/', 'dem Recht „Leere Seiten in neuer Post markieren“', 'recht-leerseiten'),
   'pakete.recht.anlagen': admin('pakete/', 'dem Recht „Anlagen beim Teilen einer Post anlegen“', 'recht-anlagen'),
   'pakete.recht.codes': admin('pakete/', 'dem Recht „Codes auf Dokumenten lesen“', 'recht-codes'),
+  'pakete.recht.nach-aussen': admin('pakete/', 'dem Recht „URL aufrufen und E-Mail senden“', 'recht-nach-aussen'),
   'pakete.recht.einrichtung': admin('pakete/', 'dem Recht „Einrichtung lesen“', 'recht-einrichtung'),
   'pakete.recht.nachweise': admin('pakete/', 'dem Recht „Nachweise lesen“', 'recht-nachweise'),
   'pakete.recht.berechnet': admin('pakete/', 'berechneten Feldern', 'recht-berechnet'),
@@ -142,6 +144,8 @@ export const HILFE = {
   'pakete.ereignis.mappe': admin('pakete/', 'den Ereignissen zu Mappen', 'ereignis-mappe'),
   'pakete.ereignis.frist_erreicht': admin('pakete/', 'dem Ereignis „Frist erreicht“', 'ereignis-frist-erreicht'),
   'pakete.ereignis.zeitplan_ausgefuehrt': admin('pakete/', 'dem Ereignis „Nach Zeitplan ausgeführt“', 'ereignis-zeitplan-ausgefuehrt'),
+  'pakete.ereignis.kalender_abgleich': admin('pakete/', 'dem Ereignis „Kalender abgleichen“', 'ereignis-kalender-abgleich'),
+  'pakete.ereignis.kalender_aufraeumen': admin('pakete/', 'dem Ereignis „Kalender aufräumen“', 'ereignis-kalender-aufraeumen'),
   // #1082: Dann-Karte „Paket nach Zeitplan ausführen“ und mitgelieferte Zeitpläne in der Rechte-Vorschau.
   'pakete.zeitplan': admin('automatisierungen/', '„Paket nach Zeitplan ausführen“', 'paket-nach-zeitplan'),
   'mappentyp.archiv': admin('archiv/', 'Archivmodus und Aufbewahrung'),
@@ -177,7 +181,6 @@ export const HILFE = {
   'werkbank.nummernkreise.nachtragen': admin('nummernkreise/', 'Nummern nachträglich vergeben', 'nummern-nachtraglich-vergeben'),
   'werkbank.aufkleber': admin('nummernkreise/', 'Aufkleber für Archivnummern', 'archivnummern-und-aufkleber'),
   'werkbank.region': admin('region/', 'Region'),
-  'werkbank.daten': admin('daten-einstellungen/', 'Einstellungen zum Sichern'),
   'werkbank.nutzung': admin('organisation/', 'Nutzung: privat oder beruflich', 'nutzung'),
   // Eigene Organisation (#995).
   'werkbank.organisation': admin('organisation/', 'Eigene Organisation'),
@@ -203,13 +206,14 @@ export const HILFE = {
   'werkbank.ohne-root': admin('aktualisieren/', 'Ohne Administratorrechte', 'ohne-root'),
   // Startseite „Ablago startet …“ (#802): im Fehlerfall zum Protokoll des Containers.
   'start.fehler': admin('fehlersuche/', 'Container-Logs', 'container-logs'),
-  'werkbank.demo': admin('demo/', 'Lasttest-Daten'),
-  'werkbank.beispielablage': admin('beispielablage/', 'Beispiel-Ablage'),
+  'werkbank.demodaten': admin('demodaten/', 'Demo-Daten'),
   'werkbank.sicherung': admin('sicherung/', 'Sicherung'),
   'werkbank.wiederherstellung': admin('wiederherstellen/', 'Wiederherstellen'),
   'werkbank.wartungsmodus': admin('wartungsmodus/', 'Wartungsmodus'),
   'wartungsmodus.sofort': admin('wartungsmodus/', 'Jetzt sofort sperren', 'jetzt-sofort-sperren'),
   'werkbank.speicherplatz': admin('speicherplatz/', 'Systemzustand'),
+  // Grenzen und Warnungen (#1603): Schwellen, lange Datenbankzugriffe, Preise und Budget der KI.
+  'werkbank.grenzen-warnungen': admin('grenzen/', 'Grenzen und Warnungen'),
   'werkbank.auslastung': admin('speicherplatz/', 'Auslastung', 'auslastung'),
   // Externe Dienste und KI-Kosten (#565).
   'werkbank.extern': admin('speicherplatz/', 'Externe Dienste', 'externe-dienste'),
@@ -217,6 +221,7 @@ export const HILFE = {
   'werkbank.grenzen': admin('technik/', 'Viele gleichzeitige Anfragen', 'last'),
   'werkbank.erweiterungen': admin('suche/', 'Erweiterungen der Datenbank', 'erweiterungen-der-datenbank'),
   'werkbank.verkleinern': admin('speicherplatz/', 'Große PDFs verkleinern', 'grosse-pdfs-verkleinern'),
+  'werkbank.erechnung': admin('e-rechnung/', 'E-Rechnung prüfen und anzeigen'),
   'werkbank.anbindung': admin('installation/', 'der Datenbank-Anbindung', 'datenbank-anbindung'),
   // Anmeldung mit SCRAM statt MD5 (#1612).
   'werkbank.scram': admin('installation/', 'der Anmeldung mit SCRAM', 'scram'),
@@ -296,6 +301,7 @@ export const HILFE = {
   'dokumente.sprachen': benutzer('dokumente/', 'Dokumente in mehreren Sprachen', 'mehrere-sprachen'),
   'dokumente.archivfassung': benutzer('dokumente/', 'Archivfassung (PDF/A)', 'archivfassung-pdfa'),
   'dokumente.entsperren': benutzer('dokumente/', 'Passwortgeschützte PDFs', 'passwortgeschuetzte-pdfs'),
+  'dokumente.erechnung': benutzer('dokumente/', 'E-Rechnungen prüfen und lesbar anzeigen', 'e-rechnung-pruefen'),
   'profil.rechte': benutzer('profil/', 'deinen Rechten', 'meine-rechte'),
   'profil.abwesenheit': benutzer('profil/', 'Abwesenheit', 'abwesenheit'),
   'profil.sprache': benutzer('profil/', 'Sprache', 'sprache'),

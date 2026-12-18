@@ -8,7 +8,8 @@
  *   - Mappe mit vielen Dokumenten: ein Vertrag mit 59 Briefen und einem PDF mit 60 Seiten;
  *   - Tabelle mit vielen Zeilen: Tabellenfeld „Rechnungen“ am Vertrag, ein Vertrag mit 300 Rechnungen.
  *
- * `einrichten` braucht ein frisches Ablago (mit Datenbank-Anbindung, noch ohne Haushalt). `laden` sucht die Ids für
+ * `einrichten` braucht ein frisches Ablago (mit Datenbank-Anbindung, noch ohne Haushalt) mit ABLAGO_LASTTEST_DATEN=ja
+ * (#1919). `laden` sucht die Ids für
  * die Messung über die Schnittstelle zusammen – über Namen, damit auch ein zweiter Lauf ohne Zustandsdatei klappt.
  */
 import { beispielPdf, beispielPdfSeiten } from '../pdf.mjs';

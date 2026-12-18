@@ -45,6 +45,8 @@ export interface PaketOptionen {
    * nach dem Entfernen die Sprache aus der Einstellung „sprachen“ nehmen. Ohne (Tests): nichts davon.
    */
   sprachen?: SprachpaketHaken;
+  /** Gepflegte „Adresse von Ablago“ (Werkbank, E-Mail und Adresse) für Links, etwa im Kalender (#2166); leer = keine Links. */
+  ablagoAdresse?: () => string;
 }
 
 /** Was die Paketverwaltung für Sprachpakete vom Rest braucht (#731). */
@@ -56,9 +58,27 @@ export interface SprachpaketHaken {
   abdeckung?(kennung: string): number | null;
 }
 
+/** Wer bei einem Aufruf je Benutzer gemeint ist (#2163): Id, Sprache und Zeitzone (der Ablage), sonst nichts. */
+export interface AufrufBenutzer {
+  id: string;
+  sprache: string | null;
+  zeitzone: string;
+  /** Netz zur Adresse, die er selbst eingetragen hat (#2164); heimnetz: Host vom Admin fürs Heimnetz freigegeben. */
+  netz: { adresse: string | null; heimnetz: boolean };
+  /** Termine und Aufgaben mit Titel und Mappennamen (#2165); sonst nur Datum, Art und Ids. */
+  titel: boolean;
+  /** Gepflegte Adresse von Ablago für Links (#2166), etwa `https://ablago.example.org`; null = keine bekannt. */
+  ablago: string | null;
+}
+
 /** Schnittstelle zum Paket-Läufer (#197); kommt mit den Paketen mit Code. */
 export interface PaketLaeufer {
   aktion(paket: string, aktion: string, einstellungen: Record<string, unknown>): Promise<string>;
+  /**
+   * Aktion für einen Benutzer (#2163): mit dessen Einstellungen je Benutzer und `benutzer` im Aufruf, ohne Zugriff auf
+   * die Ablage. Ohne (ältere Läufer, Tests): keine Aktionen je Benutzer.
+   */
+  benutzerAktion?(paket: string, aktion: string, einstellungen: Record<string, unknown>, benutzer: AufrufBenutzer): Promise<string>;
   /** Prüffunktion des Pakets (#996): Meldungen je Feld; null = das Paket lief nicht (dann gilt die Prüfung von Ablago). */
   pruefeEinstellungen?(paket: string, einstellungen: Record<string, unknown>): Promise<Record<string, string> | null>;
   /** Ausprobieren (#1004): Ereignis im Probemodus mit der Probedatei; erzeugte Dateien kommen mit. */

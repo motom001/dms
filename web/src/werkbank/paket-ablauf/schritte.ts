@@ -101,6 +101,7 @@ const EINSTUFUNG: Record<RechtHilfe, Einstufung> = {
   'pakete.recht.leerseiten': sonst,
   'pakete.recht.anlagen': sonst,
   'pakete.recht.codes': sonst,
+  'pakete.recht.nach-aussen': { heikel: () => t('pakete.ablauf.kurz.nach-aussen') },
 };
 
 export interface Kurzfassung {
@@ -131,4 +132,67 @@ export function kurzfassung(punkte: readonly RechtePunkt[]): Kurzfassung {
   const ende = [t('pakete.ablauf.kurz.sonst'), t('pakete.ablauf.kurz.ohne-netz')];
   saetze.sort((a, b) => ende.indexOf(a) - ende.indexOf(b));
   return { saetze, heikel };
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Paket aktualisieren in Schritten (#1817)
+
+type UpdateSchluessel = 'herkunft' | 'rechte' | 'umbau' | 'namen' | 'aenderungen';
+export interface UpdateSchritt {
+  schluessel: UpdateSchluessel;
+  name: string;
+  offen: string[];
+}
+
+/** Was die Schritte eines Updates aus Vorschau und Zustand brauchen (ohne React, für den Test). */
+export interface UpdateEingabe {
+  /** Herkunft bestätigen (nicht geprüfte Quelle) bzw. erstmals ein Herausgeber (#1084): ein Haken für beides. */
+  herkunft: boolean;
+  herkunftOk: boolean;
+  /** Die Rechte des Codes haben sich geändert (laut Server). */
+  rechteGeaendert: boolean;
+  /** Davon neu dazugekommene heikle Punkte: nur dann ein Haken. */
+  heikelNeu: number;
+  heikelOk: boolean;
+  umbau: boolean;
+  umbauOk: boolean;
+  /** Namen schon vergeben: null = kein Konflikt, kein Schritt; true = noch offen. */
+  namenOffen: boolean | null;
+}
+
+/**
+ * Schritte eines Updates (#1817) – nur aus der Vorschau des Servers: Herkunft, Rechte (nur wenn geändert), Umbau, Namen
+ * und zuletzt immer „Was sich ändert“ mit dem Knopf „Aktualisieren“. Ohne Fragen bleibt nur dieser eine Schritt.
+ */
+export function updateSchritte(e: UpdateEingabe): UpdateSchritt[] {
+  const s: UpdateSchritt[] = [];
+  if (e.herkunft)
+    s.push({
+      schluessel: 'herkunft',
+      name: t('pakete.ablauf.schritt.herkunft'),
+      offen: e.herkunftOk ? [] : [t('pakete.ablauf.fehlt.herkunft')],
+    });
+  if (e.rechteGeaendert)
+    s.push({
+      schluessel: 'rechte',
+      name: t('pakete.ablauf.schritt.rechte'),
+      offen: e.heikelNeu && !e.heikelOk ? [t('pakete.ablauf.fehlt.heikel')] : [],
+    });
+  if (e.umbau)
+    s.push({ schluessel: 'umbau', name: t('pakete.update.schritt.umbau'), offen: e.umbauOk ? [] : [t('pakete.update.fehlt.umbau')] });
+  if (e.namenOffen !== null)
+    s.push({ schluessel: 'namen', name: t('pakete.ablauf.schritt.namen'), offen: e.namenOffen ? [t('pakete.ablauf.fehlt.namen')] : [] });
+  s.push({ schluessel: 'aenderungen', name: t('pakete.update.schritt.aenderungen'), offen: [] });
+  return s;
+}
+
+/**
+ * Heikle Punkte, die mit dem Update neu dazukommen (#1817): die heiklen Sätze der neuen Rechte ohne die, die es vorher
+ * schon gab. Ohne `vorher` (älterer Server) gelten alle heiklen als neu – lieber einmal zu oft fragen.
+ */
+export function neueHeikle(rechte: readonly RechtePunkt[], vorher: readonly RechtePunkt[] | undefined): string[] {
+  const jetzt = kurzfassung(rechte).heikel;
+  if (!vorher) return jetzt;
+  const alt = new Set(kurzfassung(vorher).heikel);
+  return jetzt.filter((x) => !alt.has(x));
 }

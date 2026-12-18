@@ -110,7 +110,36 @@ export interface DarfKontext {
    * mit Erkennung). Mit: erst nach Bestätigung (`bestaetigt`), sonst 409 mit der Liste `direkt`.
    */
   direkt?: () => Promise<string[]>;
+  /**
+   * Nach außen (#1564): eingeschaltete Automatisierungen mit „URL aufrufen“ oder „E-Mail senden“. Senken unter „Dienste
+   * im Netz“ nennt sie in der Liste – die Karten laufen danach nicht mehr; angehalten wird dafür nichts.
+   */
+  nachAussen?: () => Promise<Array<{ id: string; name: string }>>;
   von: string;
+}
+
+/**
+ * Senken in Frage 1 (#1563): Pakete über der neuen Grenze und Automatisierungen mit Karten nach außen (#1564) erst
+ * nennen (409 mit der Liste), nach Bestätigung die Pakete anhalten. Gibt die Ids der angehaltenen Pakete zurück.
+ */
+async function senken(alt: Darf, neu: Darf, k: DarfKontext, bestaetigt: boolean): Promise<string[]> {
+  const betroffen = ueberGrenze(await k.pakete(), neu.pakete);
+  const liste = [...betroffen, ...(await nachAussenBetroffen(alt, neu, k))];
+  if (!liste.length) return [];
+  if (betroffen.length && !k.anhalten) throw new Fachfehler(409, t('werkbank.darf.fehler.entfernen'), { betroffen: liste });
+  if (!bestaetigt) throw new Fachfehler(409, t('werkbank.darf.fehler.anhalten'), { betroffen: liste });
+  return betroffen.length && k.anhalten ? k.anhalten(betroffen) : [];
+}
+
+/** Senken unter „Dienste im Netz“ (#1564): Automatisierungen mit Karten nach außen, als Einträge der Liste. */
+async function nachAussenBetroffen(alt: Darf, neu: Darf, k: DarfKontext) {
+  if (!k.nachAussen || !erlaubt(alt.pakete, 'netz') || erlaubt(neu.pakete, 'netz')) return [];
+  return (await k.nachAussen()).map((a) => ({
+    id: `automatisierung:${a.id}`,
+    name: a.name,
+    stufe: 'netz' as const,
+    grund: t('werkbank.darf.nach-aussen.senken', { name: a.name }),
+  }));
 }
 
 const wert = (d: Darf) => `${d.pakete}, ${d.selbst}`;
@@ -148,16 +177,7 @@ export async function setzeDarf(einst: Einstellungen | undefined, e: unknown, k:
   if (hoeher(alt, neu)) k.frisch();
   if (neu.selbst === 'alles' && alt.selbst !== 'alles' && k.direkt && x.bestaetigt !== true)
     throw new Fachfehler(409, t('werkbank.darf.fehler.direkt'), { direkt: await k.direkt() });
-  let angehalten: string[] = [];
-  if (strenger(alt, neu)) {
-    const alle = await k.pakete();
-    const betroffen = ueberGrenze(alle, neu.pakete);
-    if (betroffen.length) {
-      if (!k.anhalten) throw new Fachfehler(409, t('werkbank.darf.fehler.entfernen'), { betroffen });
-      if (x.bestaetigt !== true) throw new Fachfehler(409, t('werkbank.darf.fehler.anhalten'), { betroffen });
-      angehalten = await k.anhalten(betroffen);
-    }
-  }
+  const angehalten = strenger(alt, neu) ? await senken(alt, neu, k, x.bestaetigt === true) : [];
   const stand: DarfStand = { ...neu, hoechstens, herkunft: alt.herkunft };
   await einst.schreibe(DARF_EINSTELLUNG, stand);
   if (wert(alt) !== wert(neu) || hoechstens !== alt.hoechstens) {

@@ -16,9 +16,10 @@ import { ladeArgumente, pruefeModul, SEITE, type Modulpruefung } from './modul';
 import { t } from '../sprache/sprache';
 import { MB, NETZ_LANG_AB, NETZ_MAX, NETZ_TOKEN_LESEN } from '../grundlagen/grenzen';
 import { mitNetzUrsache } from '../grundlagen/fehler';
-import { AdresseGesperrt, adresseErlaubt, dnsAlle, pruefendesLookup, type Aufloesen } from '../grundlagen/netzadressen';
-import { isIP } from 'node:net';
+import { AdresseGesperrt } from '../grundlagen/netzadressen';
 import { liesToken } from '../../../shared/src/extern';
+import { benutzerZiel, type BenutzerNetz } from './benutzer-netz';
+import { heimnetzNetz, manifestHostGesperrt, oeffentlichesNetz } from './netz-agent';
 
 export interface Grenzen {
   speicherMB: number;
@@ -39,7 +40,14 @@ export type AnLaeufer =
   /** pakete: neue bzw. geänderte Pakete (werden neu geladen); behalten: unveränderte, schon geladene (#403). Alle anderen fallen weg. */
   | { art: 'pakete'; pakete: PaketImLaeufer[]; behalten?: string[]; grenzen: Grenzen; angehalten?: string[] }
   /** vorrang: vor die wartenden Aufrufe (z. B. Vektor eines Suchbegriffs, #442 – jemand wartet darauf). */
-  | { art: 'aufruf'; nr: number; paket: string; eingang: { art: 'ereignis' | 'aktion'; json: string }; vorrang?: boolean }
+  | {
+      art: 'aufruf';
+      nr: number;
+      paket: string;
+      eingang: { art: 'ereignis' | 'aktion'; json: string };
+      vorrang?: boolean;
+      benutzer?: BenutzerNetz;
+    }
   | { art: 'antwort'; nr: number; antwort: Hostantwort };
 /** Nachrichten Läufer → DMS. */
 export type VomLaeufer =
@@ -188,6 +196,8 @@ export interface NetzEintrag {
   hin: number;
   zurueck: number;
   abgelehnt?: true;
+  /** Aufruf für diesen Benutzer (#2164): seine Id, nie Pfad oder Adresse. */
+  benutzer?: string;
 }
 /** Erfasst einen Netzaufruf; liefert den Eintrag, damit eine Antwort Stück für Stück ihre Bytes nachtragen kann. */
 type NetzLog = (x: {
@@ -302,7 +312,8 @@ function lade(liste: PaketImLaeufer[], behalten: string[] = []) {
 }
 
 /** Netz gesperrt: angehaltenes Paket (#1563, zweite Sicherung) oder Adresse nicht erlaubt (#807). */
-const netzGesperrt = (g: Geladen, url: string) => angehalten.has(g.info.id) || !netzErlaubt(url, g.info.netz, g.info.adressen);
+const netzGesperrt = (g: Pick<Geladen, 'info'>, url: string) =>
+  angehalten.has(g.info.id) || !netzErlaubt(url, g.info.netz, g.info.adressen);
 
 /** Liegt url unter der Adresse e (gleicher Ursprung, gleicher Pfad oder darunter)? */
 function unter(u: URL, e: string): boolean {
@@ -345,53 +356,6 @@ export function netzZiel(url: string, erlaubt: string[], adressen: string[] = []
   if ((u.protocol === 'https:' || u.protocol === 'http:') && adressen.some((e) => unter(u, e))) return 'dienst';
   if (u.protocol === 'https:' && erlaubt.some((e) => unter(u, e))) return 'manifest';
   return null;
-}
-
-/**
- * Verbindungen für Manifest-Adressen (#1628): wie „URL aufrufen“ ohne Heimnetz (`pruefendesLookup`) – jede aufgelöste
- * Adresse wird beim Verbinden geprüft, private, Loopback- und Link-Local-Adressen sind gesperrt, kein zweites Auflösen.
- * `fetch` von Node nimmt dafür einen eigenen Dispatcher; dessen Klasse (Agent aus dem in Node eingebauten undici) holen
- * wir vom globalen Dispatcher (`agentKlasse`), damit keine Abhängigkeit dazukommt. Fehlt sie, ist das Netz für Manifest-Adressen zu
- * (lieber kein Abruf als einer ohne Prüfung) – der Test `laeufer-manifest-netz` hält fest, dass es sie gibt.
- */
-let oeffentlich: unknown = null;
-
-type AgentKlasse = new (o: unknown) => unknown;
-const DISPATCHER_SCHLUESSEL = /^undici\.globalDispatcher\.(\d+)$/;
-
-/**
- * Die Klasse `Agent` des in Node eingebauten undici – vom globalen Dispatcher. Der Schlüssel dafür wechselt mit der
- * undici-Version (Node 22: `…globalDispatcher.1`, ab Node 26 `…globalDispatcher.2`, unter `.1` dann nur eine Hülle);
- * genommen wird der höchste, dessen Wert ein `Agent` ist. Nichts gefunden → null (Netz für Manifest-Adressen zu).
- */
-function agentKlasse(): AgentKlasse | null {
-  const g = globalThis as unknown as Record<symbol, { constructor?: unknown } | undefined>;
-  const kandidaten = Object.getOwnPropertySymbols(g)
-    .map((s) => ({ s, nr: Number(DISPATCHER_SCHLUESSEL.exec(s.description ?? '')?.[1] ?? NaN) }))
-    .filter((k) => Number.isFinite(k.nr))
-    .sort((x, y) => y.nr - x.nr);
-  for (const { s } of kandidaten) {
-    const k = g[s]?.constructor;
-    if (typeof k === 'function' && k.name === 'Agent') return k as AgentKlasse;
-  }
-  return null;
-}
-
-export async function oeffentlichesNetz(aufloesen: Aufloesen = dnsAlle): Promise<unknown> {
-  if (oeffentlich && aufloesen === dnsAlle) return oeffentlich;
-  // Der globale Dispatcher entsteht erst beim ersten Abruf.
-  if (!agentKlasse()) await fetch('data:,').catch(() => undefined);
-  const Agent = agentKlasse();
-  if (!Agent) return null;
-  const d = new Agent({ connect: { lookup: pruefendesLookup(false, aufloesen) } });
-  if (aufloesen === dnsAlle) oeffentlich = d;
-  return d;
-}
-
-/** Steht im Host einer Manifest-Adresse gleich eine IP, gibt es nichts aufzulösen – sie wird hier geprüft (#1628). */
-export function manifestHostGesperrt(url: string): boolean {
-  const host = new URL(url).hostname.replace(/^\[|\]$/g, '');
-  return isIP(host) !== 0 && !adresseErlaubt(host, false);
 }
 
 /**
@@ -440,18 +404,40 @@ export async function liesBegrenzt(
  * (`dispatcher` undefined) oder für Manifest-Adressen ein Dispatcher mit geprüftem `lookup` – steht dort eine IP im Host,
  * die nicht öffentlich ist, oder gibt es keinen geprüften Weg, ist der Abruf gesperrt.
  */
-async function netzWeg(
-  g: Geladen,
+export async function netzWeg(
+  g: Pick<Geladen, 'info'>,
   url: string,
   log: NetzLog,
   methode: string,
+  benutzer?: BenutzerNetz,
 ): Promise<{ antwort: Hostantwort } | { dispatcher: unknown }> {
   const abgelehnt = (schluessel: 'meldungen.prozess.netz-gesperrt-steht-weder' | 'meldungen.prozess.netz-privat') => {
     log({ methode, url, status: null, hin: 0, zurueck: 0, abgelehnt: true });
     return { antwort: fehlerAntwort(-2, t(schluessel, { url })) };
   };
+  if (benutzer) return benutzerWeg(g, url, benutzer, abgelehnt);
   if (netzGesperrt(g, url)) return abgelehnt('meldungen.prozess.netz-gesperrt-steht-weder');
   if (netzZiel(url, g.info.netz, g.info.adressen) !== 'manifest') return { dispatcher: undefined };
+  const d = manifestHostGesperrt(url) ? null : await oeffentlichesNetz();
+  return d ? { dispatcher: d } : abgelehnt('meldungen.prozess.netz-privat');
+}
+
+/**
+ * Weg für einen Aufruf für einen Benutzer (#2164): Manifest-Adressen wie sonst, dazu die Adresse des Benutzers – beide nur
+ * öffentlich, geprüft beim Verbinden. Ins Heimnetz nur der Host, den der Admin freigegeben hat, und nur genau er.
+ */
+async function benutzerWeg(
+  g: Pick<Geladen, 'info'>,
+  url: string,
+  b: BenutzerNetz,
+  abgelehnt: (s: 'meldungen.prozess.netz-gesperrt-steht-weder' | 'meldungen.prozess.netz-privat') => { antwort: Hostantwort },
+): Promise<{ antwort: Hostantwort } | { dispatcher: unknown }> {
+  const ziel = netzZiel(url, g.info.netz) === 'manifest' ? 'manifest' : benutzerZiel(url, b.adresse);
+  if (angehalten.has(g.info.id) || !ziel) return abgelehnt('meldungen.prozess.netz-gesperrt-steht-weder');
+  if (ziel === 'genau' && b.heimnetz) {
+    const d = await heimnetzNetz();
+    return d ? { dispatcher: d } : abgelehnt('meldungen.prozess.netz-privat');
+  }
   const d = manifestHostGesperrt(url) ? null : await oeffentlichesNetz();
   return d ? { dispatcher: d } : abgelehnt('meldungen.prozess.netz-privat');
 }
@@ -480,7 +466,7 @@ async function netz(
   json: string,
   body: Uint8Array | undefined,
   strom: { setze(s: Strom | null): void; ms: number } | null,
-  z: { log: NetzLog; messer: NetzMesser },
+  z: { log: NetzLog; messer: NetzMesser; benutzer?: BenutzerNetz },
 ): Promise<Hostantwort> {
   const { log } = z;
   let a: { methode?: string; url?: string; kopf?: Record<string, string> };
@@ -498,7 +484,7 @@ async function netz(
     return fehlerAntwort(-1, t('meldungen.prozess.ungueltige-methode'));
   }
   // Abgelehnt (#807, #1628): steht als Warnung im Protokoll des Pakets – nur der Host, nichts hinausgegangen.
-  const weg = await netzWeg(g, url, log, methode);
+  const weg = await netzWeg(g, url, log, methode, z.benutzer);
   if ('antwort' in weg) return weg.antwort;
   const kopf = Object.fromEntries(
     Object.entries(a.kopf ?? {})
@@ -674,7 +660,8 @@ class Aufruf {
     this.strom?.ende.abort();
     this.strom = null;
     void this.w.terminate();
-    const n = this.netzLog.liste();
+    const b = this.a.benutzer?.id;
+    const n = this.netzLog.liste().map((e) => (b ? { ...e, benutzer: b } : e));
     const m = this.messer.ergebnis();
     laufend--;
     this.ende({ ...x, ...(n.length ? { netz: n } : {}), ...(m ? { messung: m } : {}) });
@@ -741,7 +728,7 @@ class Aufruf {
               ms: grenzen.sekunden * 1000,
             }
           : null,
-        { log: this.netzLog.log, messer: this.messer },
+        { log: this.netzLog.log, messer: this.messer, benutzer: a.benutzer },
       ).then((r) => this.antworte(r));
       return;
     }

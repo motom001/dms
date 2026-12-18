@@ -69,6 +69,7 @@ class Attrappe {
   eingerichtet = false;
   mappen = new Map<string, Mappe>();
   anfragen: Array<{ m: string; pfad: string; body: unknown }> = [];
+  erkennungGelesen = new Map<string, number>();
   n = 0;
   id = (p: string) => `${p}${++this.n}`;
   nachName = (name: string) => [...this.mappen.values()].find((m) => m.werte.name === name || m.werte.vertragsnummer === name)?.id;
@@ -134,9 +135,18 @@ class Attrappe {
     if (rest === '/erkennung') {
       const org = this.nachName('Beispiel Strom AG');
       const vertrag = this.nachName('ST-100');
+      // Vorberechnung im Hintergrund (#1933): beim ersten Lesen läuft sie noch, danach ist sie fertig.
+      const gelesen = (this.erkennungGelesen.get(id) ?? 0) + 1;
+      this.erkennungGelesen.set(id, gelesen);
       return [
         200,
-        { absender: org ? [{ mappeId: org }] : [], ziele: vertrag ? [{ mappeId: vertrag }] : [], neuerAbsender: null, auto: null },
+        {
+          absender: org ? [{ mappeId: org }] : [],
+          ziele: vertrag ? [{ mappeId: vertrag }] : [],
+          neuerAbsender: null,
+          auto: null,
+          vorberechnung: gelesen > 1 ? { stand: 'fertig', ki: 'gespart' } : { stand: 'laeuft' },
+        },
       ];
     }
     if (rest === '/zuordnen') return [200, {}];
@@ -214,6 +224,10 @@ describe('Prüfstand: Lauf gegen Ablago (#1679)', () => {
     assert.equal(e2.feldInfo?.['re_wasser.rechnungsnummer']?.art, 'nummer');
     assert.equal(e3.erwartet.mappeDa, true);
     assert.deepEqual(e3.ziele, ['vertrag_strom']);
+    // Wie im Alltag (#1933): auf die Vorberechnung warten und lesen, nie „Erkennung neu starten“.
+    assert.equal(a.anfragen.filter((x) => x.pfad.endsWith('/erkennung') && x.m === 'POST').length, 0);
+    assert.equal(e3.vorberechnung, 'fertig');
+    assert.equal(e3.kiStufe, 'gespart');
     assert.deepEqual(e3.typen?.[0].typ, 'vertraege:vertrag');
     // Vertrag mit Verweis auf die Organisation, Post im Register der Post, je Dokument zugeordnet.
     const vertrag = [...a.mappen.values()].find((m) => m.werte.vertragsnummer === 'ST-100')!;

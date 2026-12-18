@@ -95,11 +95,12 @@ export function pgHistorie(k: PgKontext) {
 export function pgUebertragen(k: PgKontext) {
   const { sql, haushaltId } = k;
   return {
-    async uebertrageAnMappe(von, nach) {
+    async uebertrageAnMappe(von, nach, o) {
       if (!istUuid(von) || !istUuid(nach)) return { historie: 0, notizen: 0, aufgaben: 0, ablaeufe: 0 };
       // Aufgaben „Post für dich“ bleiben an der Post: Sie gelten nur dort und sind beim Auflösen schon erledigt.
-      const h =
-        await sql`UPDATE historie SET mappe_id = ${nach}, daten = daten || ${json(sql, { ausPost: von })}::jsonb WHERE haushalt_id = ${haushaltId} AND mappe_id = ${von}`;
+      const h = o?.ohneHistorie
+        ? { count: 0 }
+        : await sql`UPDATE historie SET mappe_id = ${nach}, daten = daten || ${json(sql, { ausPost: von })}::jsonb WHERE haushalt_id = ${haushaltId} AND mappe_id = ${von}`;
       const n = await sql`UPDATE notizen SET mappe_id = ${nach} WHERE haushalt_id = ${haushaltId} AND mappe_id = ${von}`;
       const a = await sql`UPDATE aufgaben SET mappe_id = ${nach} WHERE haushalt_id = ${haushaltId} AND mappe_id = ${von} AND art <> 'post'`;
       const e = await sql`UPDATE mappen_ablaeufe SET mappe_id = ${nach} WHERE haushalt_id = ${haushaltId} AND mappe_id = ${von}`;

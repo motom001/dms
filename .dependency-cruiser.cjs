@@ -53,7 +53,12 @@ const OHNE_TUER = {
     automatisierung-karten
     automatisierung-werkbank
   `),
-  beispiele: 'beispiele|beispielablage',
+  beispiele: namen(`
+    beispiele
+    beispielablage
+    demodaten
+    demodaten-satz
+  `),
   dateien: namen(`
     archivfassung
     dateispeicher
@@ -115,6 +120,8 @@ const OHNE_TUER = {
     erkennung-positionen
     erkennung-post
     erledigen
+    fehlendes-paket
+    gehoert-zu
     gelerntes
     klassifizierung
     klassifizierung-wege
@@ -154,6 +161,8 @@ const OHNE_TUER = {
     fehler
     grenzen
     netzadressen
+    public-suffix
+    public-suffix-liste
     regex-grenze
     uebergaenge
   `),
@@ -302,6 +311,8 @@ const BASIS = namen(`
   grundlagen/fehler
   grundlagen/grenzen
   grundlagen/netzadressen
+  grundlagen/public-suffix
+  grundlagen/public-suffix-liste
   protokoll/nachweisjournal
   protokoll/protokoll
   sprache/sprache

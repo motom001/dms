@@ -80,6 +80,11 @@ export interface Feld {
    */
   vorbelegen?: import('./angaben').Vorbelegung[];
   /**
+   * Referenzfeld (#1717): Vorschläge in die verknüpfte Mappe – Werte dieser Mappe, die das Ziel bekommen soll (nur mit
+   * Klick, nie still überschrieben), Prüffelder und das Datum, nach dem nur das jüngste Papier zählt (uebernahme.ts).
+   */
+  uebernehmen?: import('./angaben').Uebernahme;
+  /**
    * Referenzfeld (#1648): aus einem Datumsfeld dieser Mappe ableiten – z. B. Steuerjahr = das Steuerjahr, dessen „Jahr“
    * dem Jahr von „Bis“ entspricht. Nur ein Vorschlag (shared/src/ausdatum.ts); nur bei genau einem Zieltyp.
    */
@@ -89,6 +94,11 @@ export interface Feld {
    * absteigend nach „Jahr“. Fehlt = Titel aufsteigend in natürlicher Reihenfolge (shared/src/auswahlreihenfolge.ts).
    */
   auswahlReihenfolge?: import('./angaben').AuswahlReihenfolge;
+  /**
+   * Auswahlfeld (#1717): Abgleich „steht im Dokument“ – ob Werte der verknüpften Mappe im Text vorkommen
+   * (dokumentabgleich.ts). Nur ein Vorschlag beim Ausfüllen aus dem Dokument.
+   */
+  abgleich?: import('./angaben').Dokumentabgleich;
   /**
    * „Aus Dokument füllen“ (#336, #391; bis #938 „Für die Erkennung nutzen“): vorhanden = an, mit Art und
    * Erkennungshinweis. Der Name im Code bleibt `erkennung` – gespeicherte Daten und Pakete ändern sich nicht.

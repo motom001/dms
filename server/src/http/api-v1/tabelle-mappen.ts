@@ -285,6 +285,26 @@ export const V1_MAPPEN: V1[] = [
     antwort: 'AufgabenListe',
   },
   {
+    methode: 'GET',
+    pfad: '/termine',
+    gruppe: 'Ablage',
+    zusammenfassung: 'Termine eines Zeitraums',
+    beschreibung:
+      'Fristen, Erinnerungen und Aufgaben der Mappen, die der Schlüssel lesen darf, wie in „Zu erledigen“ → Monat (#528, #2165), mit den Feiertagen der Region. Höchstens 400 Tage; ungültige Daten oder bis vor von: 422.',
+    intern: { methode: 'GET', pfad: '/api/termine' },
+    parameter: [
+      { name: 'von', wo: 'query', typ: 'string', pflicht: true, beschreibung: 'Erster Tag (JJJJ-MM-TT)' },
+      { name: 'bis', wo: 'query', typ: 'string', pflicht: true, beschreibung: 'Letzter Tag (JJJJ-MM-TT)' },
+      {
+        name: 'favoriten',
+        wo: 'query',
+        typ: 'string',
+        beschreibung: '1 = nur Mappen, die der Benutzer des Schlüssels als Favorit markiert hat',
+      },
+    ],
+    antwort: 'Termine',
+  },
+  {
     methode: 'POST',
     pfad: '/mappen/{id}/aufgaben',
     gruppe: 'Ablage',

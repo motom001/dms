@@ -16,6 +16,7 @@ import { RegisterInhalt } from './RegisterInhalt';
 import { loeschWege, speichernWege } from './speichern';
 import { eingabeWege } from './vorbelegen';
 import { ausDokumentWege } from './vorschlaege';
+import { UebernahmeVorschlaege } from './uebernahme';
 import { FensterKopf, KonfliktZeile, Konfliktfrage, PaketHinweisZeile, VorgabeZeile } from './Zeilen';
 
 /**
@@ -102,6 +103,7 @@ export function Formular(p: FormularProps) {
             }}
           />
         )}
+        <UebernahmeVorschlaege z={z} />
         {/* Gemeinsame Speicherleiste (#1210, #1211): „Mappe löschen“ links (Gefahr mit Rückfrage und Grund), „Verwerfen“
           mit Rand, „Mappe speichern“ blau – wie in der Werkbank. Ohne Recht zum Bearbeiten nur Löschen und der Status. */}
         <Speicherleiste

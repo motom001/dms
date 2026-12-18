@@ -111,11 +111,32 @@ function setzeEin(
   titelVon: (id: string) => string,
   index: Indexwerte,
 ): string {
+  return setzeEinGezaehlt(vorlage, t, werte, { titelVon, index }).text;
+}
+
+/** Ein weiterer Platzhalter, den nur ein Aufrufer kennt (#1595: Namensregel für Dokumente). */
+interface Zusatzwert {
+  text: string;
+  roh: unknown;
+  art: string;
+}
+
+/** Wie `setzeEin`, dazu wie viele Platzhalter einen Wert bekamen (#1595: ohne Wert kein neuer Name). */
+function setzeEinGezaehlt(
+  vorlage: string,
+  t: Pick<Mappentyp, 'felder'>,
+  werte: Werte,
+  { titelVon, index, zusatz = {} }: { titelVon: (id: string) => string; index: Indexwerte; zusatz?: Record<string, Zusatzwert> },
+): { text: string; gefuellt: number } {
+  let gefuellt = 0;
   const ersetzt = vorlage.replace(PLATZHALTER, (_, k: string, kette: string) => {
     let text = '';
     let roh: unknown;
     let art: string | undefined;
-    if (k === 'angelegt' || k === 'geaendert') {
+    // Felder des Typs gehen den Zusatzwerten vor (ein Feld „eingang“ bleibt das Feld).
+    if (Object.prototype.hasOwnProperty.call(zusatz, k) && !t.felder.some((f) => f.key === k)) {
+      ({ text, roh, art } = zusatz[k]);
+    } else if (k === 'angelegt' || k === 'geaendert') {
       const z = k === 'angelegt' ? index.erstellt : index.geaendert;
       text = tagVon(z);
       roh = z ? isoTag(z) : undefined;
@@ -141,11 +162,82 @@ function setzeEin(
         art = alt.typ;
       }
     }
+    if (text.trim()) gefuellt++;
     const mitFiltern = wendeFilterAn(text, roh, art, liesFilter(kette));
     // Leere Teile fallen samt Trenner weg („Strom –  – 2026“ wird „Strom – 2026“).
     return mitFiltern.trim() ? mitFiltern : LEER;
   });
-  return ohneLeereTeile(ersetzt).replace(/\s+/g, ' ').trim();
+  return { text: ohneLeereTeile(ersetzt).replace(/\s+/g, ' ').trim(), gefuellt };
+}
+
+/**
+ * Platzhalter, die eine Namensregel für Dokumente (#1595) zusätzlich zu den Feldern und `{angelegt}`/`{geaendert}` der
+ * Mappe kennt. Heißt ein Feld des Typs genauso, gilt das Feld.
+ */
+export const DOKUMENTPLATZHALTER = {
+  mappe: t('gemeinsam.model.dokumentname.mappe'),
+  eingang: t('gemeinsam.model.dokumentname.eingang'),
+  dateiname: t('gemeinsam.model.dokumentname.dateiname'),
+} as const;
+const istDokumentplatzhalter = (k: string): k is keyof typeof DOKUMENTPLATZHALTER =>
+  Object.prototype.hasOwnProperty.call(DOKUMENTPLATZHALTER, k);
+
+/** Was ein Dokument zur Namensregel beiträgt (#1595). */
+export interface Dokumentangaben {
+  /** Titel der Mappe, in die das Dokument kommt. */
+  mappe: string;
+  /** Wann das Dokument eingegangen ist (Zeitstempel). */
+  eingang?: string;
+  /** Bisheriger Dateiname ohne Endung. */
+  dateiname: string;
+}
+
+/** Zeichen, die in Dateinamen stören (Windows, WebDAV, ZIP): werden zu „-“. */
+const UNGUELTIG_IM_DATEINAMEN = /[\\/:*?"<>|]+/g;
+
+/**
+ * Name eines Dokuments nach der Regel seines Registers (#1595), ohne Endung: Platzhalter und Filter wie in der
+ * Titel-Vorlage. Leer, wenn kein Platzhalter einen Wert bekam – dann bleibt der bisherige Name.
+ */
+export function dokumentnameAus(
+  regel: string,
+  typ: Pick<Mappentyp, 'felder'>,
+  werte: Werte,
+  dok: Dokumentangaben,
+  { titelVon = (id) => id, index = {} }: { titelVon?: (id: string) => string; index?: Indexwerte } = {},
+): string {
+  const zusatz: Record<string, Zusatzwert> = {
+    mappe: { text: dok.mappe, roh: dok.mappe, art: 'text' },
+    eingang: { text: tagVon(dok.eingang), roh: dok.eingang ? isoTag(dok.eingang) : undefined, art: 'datum' },
+    dateiname: { text: dok.dateiname, roh: dok.dateiname, art: 'text' },
+  };
+  const { text, gefuellt } = setzeEinGezaehlt(regel, typ, werte, { titelVon, index, zusatz });
+  if (!gefuellt) return '';
+  return text
+    .replace(UNGUELTIG_IM_DATEINAMEN, '-')
+    .replace(/\s+/g, ' ')
+    .replace(/^[\s.-]+|[\s.-]+$/g, '')
+    .slice(0, 180);
+}
+
+/** Fehler einer Namensregel (#1595): unbekannte Platzhalter, Passwörter, Tabellen, Filter. */
+export function pruefeDokumentregel(regel: string, felder: readonly Feld[]): string[] {
+  const m: string[] = [];
+  for (const x of regel.matchAll(PLATZHALTER)) {
+    const k = x[1];
+    const f = felder.find((y) => y.key === k);
+    if (!f && !istIndexplatzhalter(k) && !istDokumentplatzhalter(k)) {
+      m.push(t('gemeinsam.model.dokumentname.unbekannt', { key: `{${k}}` }));
+      continue;
+    }
+    if (f?.typ === 'passwort' || f?.typ === 'tabelle') {
+      m.push(t('gemeinsam.model.dokumentname.nicht-erlaubt', { key: `{${k}}` }));
+      continue;
+    }
+    const art = f ? f.typ : istIndexplatzhalter(k) || k === 'eingang' ? 'datum' : 'text';
+    m.push(...pruefeFilter(k, x[2] ?? '', art));
+  }
+  return m;
 }
 
 /** Zeitstempel → „JJJJ-MM-TT“ in der Zeitzone des Haushalts (für Datumsfilter an angelegt/geaendert). */

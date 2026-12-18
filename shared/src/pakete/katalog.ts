@@ -1,5 +1,5 @@
 /** Paketverwaltung (#1278 aus pakete.ts): Katalog der Registry und installierte Pakete – Adressen, Typen, Ergänzungen. */
-import { PAKET_ID, hauptpaket } from '../kennungen';
+import { ALLE_TYPEN, PAKET_ID, hauptpaket } from '../kennungen';
 import { t } from '../texte';
 import type { BeispielStand, PaketCode } from './schnittstellen';
 import type { Mitkommt } from '../mitkommt';
@@ -70,6 +70,8 @@ export interface KatalogVersion {
 export interface KatalogDarf {
   netz: string[];
   adressen: Array<{ schluessel: string; name: string }>;
+  /** Adresse je Benutzer (#2164): jede Person trägt ihre eigene ein; fehlt bei Paketen ohne. */
+  adressenJeBenutzer?: Array<{ schluessel: string; name: string }>;
   schnittstellen: string[];
   herausgeber?: string;
 }
@@ -83,20 +85,28 @@ export function liesKatalogDarf(v: unknown): KatalogDarf | undefined {
   const o = v as Record<string, unknown>;
   const netz = texte(o.netz);
   const schnittstellen = texte(o.schnittstellen);
-  const adressen = Array.isArray(o.adressen) && o.adressen.length <= 50 ? o.adressen : null;
-  if (!netz || !schnittstellen || !adressen) return undefined;
-  const a: KatalogDarf['adressen'] = [];
-  for (const x of adressen) {
-    const e = x as Record<string, unknown> | null;
-    if (!e || typeof e.schluessel !== 'string' || typeof e.name !== 'string') return undefined;
-    a.push({ schluessel: e.schluessel, name: e.name || e.schluessel });
-  }
+  const a = liesAdressen(o.adressen);
+  // Adresse je Benutzer (#2164): fehlt sie, hat das Paket keine; ungültig zählt wie ungültiges `darf`.
+  const jb = o.adressenJeBenutzer === undefined ? [] : liesAdressen(o.adressenJeBenutzer);
+  if (!netz || !schnittstellen || !a || !jb) return undefined;
   return {
     netz,
     adressen: a,
+    ...(jb.length ? { adressenJeBenutzer: jb } : {}),
     schnittstellen,
     ...(typeof o.herausgeber === 'string' && o.herausgeber ? { herausgeber: o.herausgeber } : {}),
   };
+}
+
+function liesAdressen(v: unknown): KatalogDarf['adressen'] | null {
+  if (!Array.isArray(v) || v.length > 50) return null;
+  const a: KatalogDarf['adressen'] = [];
+  for (const x of v) {
+    const e = x as Record<string, unknown> | null;
+    if (!e || typeof e.schluessel !== 'string' || typeof e.name !== 'string') return null;
+    a.push({ schluessel: e.schluessel, name: e.name || e.schluessel });
+  }
+  return a;
 }
 
 /** Dieselben Angaben aus dem Code eines geladenen Pakets (#2022) – zum Vergleich beim Installieren. */
@@ -104,6 +114,7 @@ export function darfAusCode(code: PaketCode | null | undefined, herausgeber: str
   return {
     netz: code?.netz ?? [],
     adressen: code?.adressen ?? [],
+    ...(code?.adressenJeBenutzer?.length ? { adressenJeBenutzer: code.adressenJeBenutzer } : {}),
     schnittstellen: code?.rechte.schnittstellen ?? [],
     ...(herausgeber ? { herausgeber } : {}),
   };
@@ -112,11 +123,12 @@ export function darfAusCode(code: PaketCode | null | undefined, herausgeber: str
 /** Stimmen die Angaben aus dem Katalog mit denen aus dem Archiv überein (#2022)? Reihenfolge und Doppelte zählen nicht. */
 export function gleicheDarf(a: KatalogDarf, b: KatalogDarf): boolean {
   const menge = (l: string[]) => [...new Set(l)].sort().join('\n');
-  const adr = (d: KatalogDarf) => menge(d.adressen.map((x) => `${x.schluessel}\t${x.name}`));
+  const adr = (l: KatalogDarf['adressen'] = []) => menge(l.map((x) => `${x.schluessel}\t${x.name}`));
   return (
     menge(a.netz) === menge(b.netz) &&
     menge(a.schnittstellen) === menge(b.schnittstellen) &&
-    adr(a) === adr(b) &&
+    adr(a.adressen) === adr(b.adressen) &&
+    adr(a.adressenJeBenutzer) === adr(b.adressenJeBenutzer) &&
     (a.herausgeber ?? '') === (b.herausgeber ?? '')
   );
 }
@@ -137,6 +149,7 @@ export function codeAusDarf(d: KatalogDarf): PaketCode {
     },
     netz: d.netz,
     ...(d.adressen.length ? { adressen: d.adressen } : {}),
+    ...(d.adressenJeBenutzer?.length ? { adressenJeBenutzer: d.adressenJeBenutzer } : {}),
   };
 }
 /** Angaben eines Sprachpakets im Katalog (#731, dms-registry #116). */
@@ -421,6 +434,8 @@ export interface InstalliertesPaket {
   einstellungen?: import('../paketeinstellungen').Einstellungsbeschreibung | null;
   /** Nur in der Antwort der Werkbank: beschädigt (#1551) – diese eigenen Mappentypen bzw. Ansichten fehlen. */
   fehlt?: FehlendeTeile;
+  /** Nur in der Antwort der Werkbank: Fehler häufen sich in den letzten 24 Stunden (#1314). */
+  fehlerGehaeuft?: import('../paketreiter').GehaeufteFehler;
   /** Nur in der Antwort der Werkbank: Pflichtfelder der Einstellungen fehlen (#197). */
   einstellungenNoetig?: boolean;
   /** Nur in der Antwort der Werkbank: Sprachpaket (#731) – Übersetzung zu so viel Prozent vollständig (diese Version). */
@@ -517,4 +532,15 @@ export interface RegisterEntfallPlan {
   name: string;
   /** Beschriftungen der Felder, die bleiben und ins erste Feldregister rücken. */
   felder: string[];
+}
+
+/**
+ * Rechte des Dienstkontos eines Pakets (#1247): mit Code die bei der Installation bestätigten (`code.rechte`). Ohne Code
+ * (Entscheidung Thomas, 17.12.2026): Lesen in der ganzen Ablage – Mappen und Dokumente, die Sperren am Mappentyp (#686)
+ * gelten weiter –, Schreiben nur in den eigenen Mappentypen, keine Schnittstellen. So brechen mitgelieferte
+ * Automatisierungen nicht ab, wenn sie fremde Typen lesen (Platzhalter, Bedingungen), ändern aber nur, was das Paket mitbringt.
+ */
+export function paketRechte(p: Pick<InstalliertesPaket, 'laeufer' | 'typen'> | undefined): PaketCode['rechte'] {
+  if (p?.laeufer) return p.laeufer.rechte;
+  return { lesen: [ALLE_TYPEN], schreiben: Object.keys(p?.typen ?? {}), dokumente: 'lesen' };
 }

@@ -19,7 +19,7 @@ const BEREICHE = [
   'uebersicht',
   'ansicht',
   'pakete',
-  'beispielablage',
+  'demodaten',
   'typen',
   'sichten',
   'nummernkreise',
@@ -28,6 +28,7 @@ const BEREICHE = [
   'rundgaenge',
   'tipps',
   'benutzer',
+  'benutzerprofile',
   'verschluesselung',
   'aufbewahrung',
   'stempel',
@@ -48,8 +49,8 @@ const BEREICHE = [
   'sicherung',
   'vollexport',
   'papierkorb',
-  'daten',
   'betrieb',
+  'grenzen',
   'region',
   'sprachen',
   'organisation',
@@ -61,7 +62,6 @@ const BEREICHE = [
   'protokoll',
   'fehlermeldungen',
   'wartung',
-  'demo',
 ];
 /** Bereiche mit Liste in der Mitte: dazu der erste Eintrag und, wo es das gibt, „neu“. */
 const MIT_NEU = [

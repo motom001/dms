@@ -4,8 +4,6 @@ import type { LasttestStandMitAblauf } from '../../../shared/src/lasttestablauf'
 import type { AblaufEingabe, AblaufPlan, InstalliertesPaket, Katalog, KatalogStufen } from '../../../shared/src/pakete';
 import type { PaketeGrenze } from '../../../shared/src/darf';
 import type { DateiFehler, Einrichtungsplan, Planprobleme } from '../../../shared/src/einrichtungsplan';
-import type { Auftrag } from '../../../shared/src/auftrag';
-import type { Dokumentart } from '../../../shared/src/demodaten';
 import { anfrage } from './anfrage';
 import type { AnbindungAnsicht } from './konto';
 import type { PaketVorschau } from './pakete';
@@ -125,48 +123,6 @@ export interface WhAbgleich {
   /** #1530, nur im laufenden System: geschätzte Größe der Sicherung davor und ob der Platz voraussichtlich reicht. */
   vorher?: { reicht: boolean; frei: number | null; geschaetzt: number; mindest: number } | null;
 }
-export type DemoStufe = 'leicht' | 'realistisch' | 'schwer';
-export interface DemoOptionen {
-  anzahl: number;
-  startwert?: string;
-  dokumente?: {
-    anteil: number;
-    von: number;
-    bis: number;
-    stufe?: DemoStufe;
-    mischung?: Record<Dokumentart, number>;
-    duplikate: number;
-  } | null;
-}
-export interface DemoAbschaetzung {
-  mappen: number;
-  mappenMitRegister: number;
-  frei: number | null;
-  mindest: number;
-  reicht: boolean;
-  rastern: boolean;
-  /** Mappentypen, die sich nicht erzeugen lassen (#711). */
-  nichtErzeugbar?: Array<{ typ: string; anzahl: number; grund: string }>;
-  dokumente: { dokumente: number; bytes: number; ocrSeiten: number; seiten: number; jeArt: Record<Dokumentart, number> } | null;
-}
-export interface DemoErgebnis {
-  gesamt: number;
-  erzeugt: Record<string, number>;
-  uebersprungen: Array<{ typ: string; grund: string; anzahl?: number }>;
-  startwert?: string;
-  dauerMs?: number;
-  abgebrochen?: string;
-  ohneRastern?: boolean;
-  dokumente?: {
-    anzahl: number;
-    bytes: number;
-    seiten: number;
-    texterkennung: number;
-    duplikate: number;
-    jeArt: Record<Dokumentart, number>;
-    dauerMs: number;
-  } | null;
-}
 export type Verbindung = 'starttls' | 'ssl' | 'keine';
 /** Server zur Adresse (#813); `gefragt`: wen Ablago dafür gefragt hat. */
 export interface MailSuche {
@@ -237,9 +193,4 @@ export const einrichtungApi = {
     anfrage<WhAbgleich>('POST', '/api/wiederherstellung/abgleich', { name, ...(schluessel ? { schluessel } : {}) }),
   whStart: (d: { name: string; schluessel?: string; bestaetigt?: boolean; vorherSichern?: boolean }) =>
     anfrage<WhLauf>('POST', '/api/wiederherstellung/start', d),
-  beispiele: () => anfrage<null>('POST', '/api/beispiele'),
-  demoUebersicht: () => anfrage<Array<{ typId: string; name: string; demo: number; gesamt: number }>>('GET', '/api/werkbank/demo'),
-  demoErzeugen: (o: DemoOptionen) => anfrage<Auftrag>('POST', '/api/werkbank/demo', o),
-  demoAbschaetzung: (o: DemoOptionen) => anfrage<DemoAbschaetzung>('POST', '/api/werkbank/demo/abschaetzung', o),
-  demoEntfernen: () => anfrage<Auftrag>('DELETE', '/api/werkbank/demo'),
 };

@@ -45,6 +45,9 @@ export const EREIGNISSE = {
   'frist.erreicht': t('gemeinsam.pakete.eine-frist-ist-erreicht'),
   // #1082: nur über eine Automatisierung mit der Karte „Paket nach Zeitplan ausführen“, die genau dieses Paket nennt.
   'zeitplan.ausgefuehrt': t('gemeinsam.pakete.zeitplan-ausgefuehrt'),
+  // #2166: nur mit code.benutzereinstellungen; der Aufruf läuft für genau diesen Benutzer.
+  'kalender.abgleich': t('gemeinsam.pakete.kalender-abgleich'),
+  'kalender.aufraeumen': t('gemeinsam.pakete.kalender-aufraeumen'),
 } as const satisfies Record<PaketKatalogArt | keyof typeof VERALTETE_EREIGNISSE, string>;
 /** Ereignisse zu Mappen (#670): brauchen code.mappentypen, gelten nur für diese Typen (seit #686 auch fremde). */
 export const MAPPEN_EREIGNISSE: readonly EreignisArt[] = [
@@ -80,6 +83,8 @@ export const SCHNITTSTELLEN = {
   'dms:anlagen': t('gemeinsam.pakete.anlagen-anlegen'),
   // Codes lesen (#1723): QR-Codes und Barcodes auf Dokumenten, Antwort wie dokument.lesen.barcode@1.
   'dms:codes': t('gemeinsam.pakete.codes-lesen'),
+  // Nach außen (#1564): „URL aufrufen“ und „E-Mail senden“ in Automatisierungen – nur vom offiziellen Paket.
+  'dms:nach-aussen': t('gemeinsam.pakete.nach-aussen'),
 } as const;
 export type Schnittstelle = keyof typeof SCHNITTSTELLEN;
 /** Ab dieser Version kennt das DMS `code.rechte.schnittstellen` und das Ereignis `volltext.fertig` (#442). */
@@ -107,6 +112,7 @@ export const SCHNITTSTELLE_HILFE = {
   'dms:leerseiten': 'pakete.recht.leerseiten',
   'dms:anlagen': 'pakete.recht.anlagen',
   'dms:codes': 'pakete.recht.codes',
+  'dms:nach-aussen': 'pakete.recht.nach-aussen',
 } as const satisfies Record<Schnittstelle, Hilfeort>;
 /**
  * Ab dieser Version (#585) kennt das DMS das Ereignis `sicherung.fertig` und die Schnittstelle `dms:sicherung-lesen`:
@@ -129,7 +135,13 @@ export const DMS_VOLLTEXT_AB = '0.133.0';
 /** Höchstens so viele Gruppen gleichbedeutender Wörter je Paket (#356). */
 export const WORTLISTEN_MAX = 1000;
 /** Darf ein Paket mit Code ins Netz (feste Adressen oder Dienst-Adresse)? Dann verlassen Daten das DMS. */
-export const hatNetz = (c: PaketCode | undefined) => !!c && (c.netz.length > 0 || (c.adressen?.length ?? 0) > 0);
+export const hatNetz = (c: PaketCode | undefined) =>
+  !!c &&
+  (c.netz.length > 0 ||
+    (c.adressen?.length ?? 0) > 0 ||
+    (c.adressenJeBenutzer?.length ?? 0) > 0 ||
+    // Nach außen (#1564): Die Karten schicken an Ziele, die der Administrator einträgt – das ist Netz.
+    (c.rechte.schnittstellen ?? []).includes('dms:nach-aussen'));
 /**
  * Schnittstellen, über die ein Paket Inhalte bekommt (#796): Ausschnitte, Text, Dateien. `dms:sicherung-lesen` fehlt
  * bewusst – die Sicherung ist verschlüsselt und enthält immer alles.
@@ -139,7 +151,13 @@ export const hatNetz = (c: PaketCode | undefined) => !!c && (c.netz.length > 0 |
  * Ereignisart gilt damit erst einmal als „mit Inhalt“ (Mappen-, Dokument-, Post-Ereignisse tragen Ids, Typen,
  * Dateinamen oder „Für“).
  */
-export const EREIGNISSE_OHNE_INHALT: readonly EreignisArt[] = ['sicherung.fertig', 'paket.einstellungen_geaendert', 'zeitplan.ausgefuehrt'];
+export const EREIGNISSE_OHNE_INHALT: readonly EreignisArt[] = [
+  'sicherung.fertig',
+  'paket.einstellungen_geaendert',
+  'zeitplan.ausgefuehrt',
+  'kalender.abgleich',
+  'kalender.aufraeumen',
+];
 /** Ereignisse, mit denen ein Paket etwas aus der Ablage erfährt (#796): alle außer {@link EREIGNISSE_OHNE_INHALT}. */
 export const INHALT_EREIGNISSE: readonly EreignisArt[] = (Object.keys(EREIGNISSE) as EreignisArt[]).filter(
   (e) => !EREIGNISSE_OHNE_INHALT.includes(e),
@@ -218,6 +236,11 @@ export interface PaketCode {
    */
   adressen?: Array<{ schluessel: string; name: string }>;
   /**
+   * Adresse je Benutzer (#2164) aus `code.benutzereinstellungen`: Jede Person trägt ihre eigene ein. Zählt wie eine
+   * Dienst-Adresse als Netz (Stufe „Internet“ in „Was Ablago darf“), ist aber keine Einstellung der Verwaltung.
+   */
+  adressenJeBenutzer?: Array<{ schluessel: string; name: string }>;
+  /**
    * Dateitypen, die das Paket umwandelt (#577, `code.umwandeln`, nur mit `dms:umwandeln`): Dafür bekommt es das
    * Ereignis `datei.umwandeln` und darf eine Fassung (PDF, PNG, JPEG) und ein Vorschaubild zurückgeben.
    */
@@ -231,8 +254,10 @@ export interface PaketCode {
    * Archivfassung (#631, `code.archivfassung`, nur mit `dms:archivfassung`): Dateitypen, zu denen das Paket ein PDF/A
    * ablegt (PDF, JPEG und PNG erlaubt), und optional je Art (#660: `pdf_text`, `pdf_scan`, `bilder`, #946: `emails`) der Schlüssel einer
    * Ja/Nein-Einstellung des Pakets: an = diese Dokumente bekommen eine Archivfassung (fehlt der Schlüssel: immer).
+   * `neuAb` (#1864): ab dieser Version verbessert das Paket vorhandene Archivfassungen – die Update-Vorschau bietet an,
+   * die mit einer älteren Version erstellten neu zu erstellen.
    */
-  archivfassung?: { typen: string[]; auswahl?: ArchivAuswahl };
+  archivfassung?: { typen: string[]; auswahl?: ArchivAuswahl; neuAb?: string };
   /**
    * Mappentypen, zu denen das Paket Mappen-Ereignisse bekommt (#670, `code.mappentypen`): Schlüssel aus dem eigenen
    * `inhalt`, Verweise auf fremde Typen wie in `code.rechte` (#686, `paket:typ`, `dms:post`) oder `*` (alle, die das
@@ -247,8 +272,18 @@ export interface PaketCode {
    * Ausgeführt nur nach Zeitplan, als Ereignis `zeitplan.ausgefuehrt` mit `aufgabe` = Schlüssel der Karte und `werte`.
    */
   karten?: PaketKarte[];
+  /**
+   * Eigene Wenn-Karten (#1318, `code.wenn_karten`): Ereignisse des Pakets für Automatisierungen. Nur das Paket selbst
+   * löst sie aus, über sein Dienstkonto; Werte und Mappe wie angemeldet (paketwenn.ts).
+   */
+  wennKarten?: import('../paketwenn').PaketWennKarte[];
   /** Angebote beim Ausfüllen (#1724, `code.angebote`): zu einem Code auf dem Dokument Daten holen – erst nach Klick. */
   angebote?: import('../angebote').AusfuellAngebot[];
+  /**
+   * Einstellungen je Benutzer (#2163, `code.benutzereinstellungen`): jeder Benutzer trägt sie in Mein Konto →
+   * Schnittstellen selbst ein; gelesen in benutzereinstellungen.ts.
+   */
+  benutzereinstellungen?: import('../benutzereinstellungen').Benutzereinstellungen;
   /** Das WebAssembly-Modul (code/modul.wasm) und Daten (code/daten/…), nur im installierten Paket. */
   modul?: { sha256: string; groesse: number };
   daten?: string[];

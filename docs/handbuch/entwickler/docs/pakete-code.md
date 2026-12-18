@@ -92,7 +92,7 @@ code:
 
 ## Ereignisse
 
-Seit #724 kommen alle Ereignisse aus dem einen Ereigniskatalog und Ausgangskorb des Kerns ([Aufbau](ereignisse.md#ereigniskatalog)). Sie tragen zusätzlich `ereignis` (Id im Ausgangskorb; gleich bei einer Wiederholung) und – zu Mappen und Dokumenten – `typ` (Mappentyp). Aufträge an genau ein Paket (`datei.*`, `paket.einstellungen_geaendert`, `zeitplan.ausgefuehrt`) kommen direkt.
+Seit #724 kommen alle Ereignisse aus dem einen Ereigniskatalog und Ausgangskorb des Kerns ([Aufbau](ereignisse.md#ereigniskatalog)). Sie tragen zusätzlich `ereignis` (Id im Ausgangskorb; gleich bei einer Wiederholung) und – zu Mappen und Dokumenten – `typ` (Mappentyp). Aufträge an genau ein Paket (`datei.*`, `paket.einstellungen_geaendert`, `zeitplan.ausgefuehrt`, `kalender.abgleich`, `kalender.aufraeumen`) kommen direkt.
 
 | Ereignis | Auslöser | `daten` |
 |---|---|---|
@@ -108,6 +108,8 @@ Seit #724 kommen alle Ereignisse aus dem einen Ereigniskatalog und Ausgangskorb 
 | `mappe.angelegt`, `mappe.geaendert`, `mappe.geloescht`, `mappe.wiederhergestellt` | Seit 0.153.0, nur zu Typen aus `code.mappentypen` (seit 0.166.0 auch fremde) und nur zu Mappen, die das Paket lesen darf: Mappe angelegt, gespeichert und dabei geändert, in den Papierkorb gelegt, wiederhergestellt. `mappe.geaendert` bündelt schnelle Folgen (etwa 5 s) zu einem Ereignis. Beispiele, Lasttest-Daten und Wiederherstellungen lösen nichts aus. | `mappe`, `typ`, bei `mappe.geaendert` `felder` (Schlüssel, nie Werte), `ereignis` |
 | `frist.erreicht` | Seit 0.153.0, nur zu Typen aus `code.mappentypen`: Ein Datumsfeld mit Frist erreicht den Erinnerungszeitpunkt (`zeitpunkt: vorlauf`) bzw. den Tag selbst (`faellig`) – je Mappe, Feld, Datum und Zeitpunkt genau einmal | `mappe`, `typ`, `feld`, `datum`, `zeitpunkt`, `empfaenger`, `ereignis` |
 | `zeitplan.ausgefuehrt` | Seit 0.233.0: Eine Automatisierung mit der Dann-Karte **Paket nach Zeitplan ausführen** ist zu ihrem Zeitpunkt gelaufen – siehe [Nach Zeitplan rechnen](#nach-zeitplan). Nur an das Paket der Karte, je Automatisierung, Karte und Tag genau einmal (gleiche Id bei Wiederholung). Ohne Inhalte der Ablage. | `automatisierung` (Id), `aufgabe` (Kennung oder `null`), `zeitpunkt` (geplant, ISO in UTC), `datum` (Tag in der Zeitzone der Ablage, JJJJ-MM-TT) |
+| `kalender.abgleich` | Nur mit `code.benutzereinstellungen` (#2166): Für einen verbundenen Benutzer hat sich etwas an seinen Terminen geändert haben können (Mappen, Aufgaben, Erinnerungen, Rechte, eigene Einstellungen), frühestens 2 Minuten nach dem letzten Auslöser und höchstens alle 10 Minuten; dazu je Benutzer, wenn eine Automatisierung **Paket nach Zeitplan ausführen** des Pakets läuft (dann kommt kein `zeitplan.ausgefuehrt`). Der Aufruf läuft **für diesen Benutzer**: `einstellungen` sind seine, `benutzer` steht im Eingang, Netz nur zu seiner Adresse, Fragen nur mit seinen Rechten (siehe [Einstellungen je Benutzer](pakete.md#einstellungen-je-benutzer)). Höchstens ein Aufruf je Benutzer gleichzeitig. | `benutzer` (Id), `grund` (durch Komma getrennt: `mappen`, `aufgaben`, `erinnerungen`, `rechte`, `einstellungen`, `zeitplan`) |
+| `kalender.aufraeumen` | Nur mit `code.benutzereinstellungen` (#2166): Eine Verbindung endet (getrennt, deaktiviert, gelöscht, nicht mehr berechtigt, Paket wird entfernt). Das Paket entfernt, was es in den Kalender dieses Benutzers geschrieben hat. `einstellungen` sind seine (Ablago hält sie bis dahin beiseite), Netz nur zu seiner Adresse, **keine** Fragen an die Ablage (403). Gelingt der Aufruf, sind die Werte weg; gibt Ablago nach den Wiederholungen auf, auch – und der Benutzer bekommt einen Hinweis. | `benutzer` (Id), `grund` (`getrennt`, `deaktiviert`, `geloescht`, `nicht-berechtigt`, `paket-entfernt`) |
 
 **Ereignis-Id (seit 0.153.0):** Die Ereignisse zu Mappen und Fristen kommen aus dem [Ereigniskatalog](ereignisse.md#ereigniskatalog). Sie werden **mindestens einmal** zugestellt; `daten.ereignis` ist die Id im Katalog – kommt dieselbe Id noch einmal, war es eine Wiederholung. Was das Paket selbst ändert, bekommt es nicht gemeldet.
 
@@ -304,13 +306,49 @@ code:
 ```
 
 - Ausgeführt wird die Karte wie „Paket nach Zeitplan ausführen“: nur mit der Wenn-Karte `zeitplan`, als Ereignis `zeitplan.ausgefuehrt` mit `aufgabe` = Schlüssel der Karte und `werte` – nur Felder der Karte, Zahlen als Zahl, Ja/Nein als `true`/`false`, Text höchstens 500 Zeichen. Das Paket arbeitet mit seinen bestätigten Rechten im Paket-Läufer; die Karte gibt keine zusätzlichen.
-- Höchstens 20 Karten mit je 10 Feldern. Wenn-Karten aus Paketen gibt es (noch) nicht.
+- Höchstens 20 Karten mit je 10 Feldern. Eigene **Wenn**-Karten: siehe [unten](#eigene-wenn-karten).
+
+### Eigene Wenn-Karten (`code.wenn_karten`) { #eigene-wenn-karten }
+
+(#1318) Ein Paket mit Code kann eigene **Wenn-Karten** anmelden, z. B. „Neue Rechnung erkannt“. Admins knüpfen eigene Automatisierungen daran; im Editor stehen sie unter „Paket: *Name*“. Das Paket löst sie selbst aus:
+
+```yaml
+code:
+  rechte:
+    lesen: [dms:post]
+  wenn_karten:
+    - schluessel: rechnung_erkannt        # a–z, 0–9, _
+      name: Neue Rechnung erkannt
+      beschreibung: Das Paket hat in der Post eine Rechnung erkannt.
+      mappentypen: [dms:post]             # optional: jede Auslösung nennt eine Mappe dieses Typs
+      werte:
+        - { schluessel: betrag, name: Betrag, typ: zahl }    # text, zahl oder janein
+    - schluessel: konto_leer
+      name: Konto fast leer
+      werte:
+        - { schluessel: konto, name: Konto, typ: text }
+```
+
+```http
+POST /api/v1/pakete/wenn/rechnung_erkannt
+Authorization: Bearer <Schlüssel des Dienstkontos>
+
+{ "mappe": "<Id der Post>", "werte": { "betrag": 42.5 } }
+```
+
+- **Nur das Paket selbst** löst seine Karten aus – über sein Dienstkonto; ein Leseschlüssel genügt. Andere Konten bekommen 403, eine nicht angemeldete Karte 404. Die Antwort ist immer nur `202 { "angenommen": true }` – sie sagt nicht, ob und welche Automatisierungen daran hängen.
+- **Werte** nur mit den angemeldeten Schlüsseln und Typen (Zahl als Zahl, Ja/Nein als `true`/`false`, Text höchstens 500 Zeichen, ohne Steuerzeichen), sonst 400. In der Automatisierung sind sie Platzhalter (`{betrag}`) – nie Feldschlüssel, nie Code.
+- **Mappe:** Nennt die Karte `mappentypen`, ist `mappe` Pflicht – eine Mappe eines dieser Typen, die das Paket lesen darf (sonst 404 bzw. 400). Die Mappentypen müssen in `rechte.lesen` (oder `schreiben`) stehen, `*` geht nicht. Ohne `mappentypen` gibt es keine Mappe: Bedingungen nur auf Merkmale der Ablage, Empfänger nur Personen und Rollen – wie beim Aufruf von außen.
+- **Bremse:** höchstens 30 Auslösungen je Paket und Minute, darüber 429. Jede Auslösung und jede Ablehnung steht im Verlauf des Pakets – ohne Werte.
+- Höchstens 10 Karten mit je 10 Werten. Die Namen `heute`, `automatisierung`, `zeitpunkt`, `titel`, `mappentyp`, `datum`, `tage`, `benutzer` und `paket` sind schon Platzhalter und als Wert nicht erlaubt.
+- **Update und Entfernen:** Bietet das Paket eine Karte nicht mehr an (oder wechselt sie zwischen mit und ohne Mappe), werden die Automatisierungen daran **ausgeschaltet und angehalten** – mit Grund; sie bleiben zum Bearbeiten. Mitgelieferte Automatisierungen dürfen nur die Wenn-Karten des eigenen Pakets verwenden.
+- Die Rechte-Vorschau bei der Installation nennt die Wenn-Karten.
 
 ### Automatisierungen im Paket { #automatisierungen-im-paket }
 
 - **Installation:** Die Vorschau zeigt jede mitgelieferte Automatisierung mit Schalter und in Klartext („Wenn … → Dann …“), dazu, was sie über die Ablage hinaus tut: E-Mails an Personen der Ablage, Aufruf des Paket-Codes (mit Netz: Daten können das Haus verlassen). Karten nach außen (URL aufrufen, E-Mail an Fremde) gibt es in Paketen nicht.
 - **Update:** Unveränderte Automatisierungen ziehen die neue Fassung nach; vom Admin geänderte bleiben, wie sie sind – die Vorschau zeigt, was die neue Fassung anders machen würde (#1174).
-- **Ausführung:** Mitgelieferte Automatisierungen laufen wie eigene unter dem Systemkonto „Automatisierung“; die Karte „Paket nach Zeitplan ausführen“ und eigene Karten rufen den Code des Pakets, der mit dem Dienstkonto des Pakets arbeitet.
+- **Ausführung:** Mitgelieferte Automatisierungen laufen unter dem **Dienstkonto des Pakets** (#1247) – mit genau dessen Rechten: mit Code die in `code.rechte` bestätigten, ohne Code Lesen in der ganzen Ablage (Mappen und Dokumente) und Schreiben nur in den eigenen Mappentypen, keine Schnittstellen. Sperren am Mappentyp (#686) und für KI-Dienste (#796) gelten mit; Mappen, die das Paket nicht lesen darf, erreichen seine Automatisierungen nicht. Fehlt ein Recht, bricht der Lauf mit einem Grund ab, der das Paket nennt; ein Recht kommt dadurch nie dazu. Jeder Lauf steht im Verlauf des Pakets. Kopiert der Admin eine mitgelieferte Automatisierung, läuft die Kopie unter dem Systemkonto „Automatisierung“. Die Karte „Paket nach Zeitplan ausführen“ und eigene Karten rufen den Code des Pakets, der ohnehin mit dem Dienstkonto arbeitet.
 - **Paket erstellen:** Eigene Automatisierungen lassen sich ankreuzen und kommen als `inhalt/automatisierungen.yaml` mit, `eingeschaltet: false`. Mappentypen werden zu Schlüsseln im Paket (bzw. `paket:typ`, `dms:post`); feste Personen und Rollen werden zum Ersteller der Mappe. Werkbank-Karten, Karten nach außen, „Aufruf von außen“, Ansichten in Bedingungen und feste Mappen in „Feld ändern“ passen nicht in ein Paket – „Paket erstellen“ nennt sie als Problem.
 
 ## Berechnete Felder und Hinweise { #berechnet-und-hinweise }
@@ -474,6 +512,8 @@ mappenaktionen:
 
 - **Rechte:** `lesen` (R), `dokument_hinzufuegen` und `aendern` (Bearbeiten an der Mappe), `mappen_anlegen` (Anlegen im Zieltyp), `herausgeben` (Herunterladen mit Recht E, Pflicht-Stempel). Ablago zeigt die Aktion nur Personen, die genau diese Rechte haben, und nur, wenn das Paket sie laut `code.rechte` auch hat (`lesen` für die Mappentypen ist Pflicht – das Paket bekommt die Werte). Ein KI-Paket (mit Netz) bietet an nicht zugelassenen Mappentypen nichts an.
 - **`dialog: dms:vorlage`** öffnet „Brief aus Vorlage“ mit den Vorlagen dieses Pakets (siehe [Text-Vorlagen schreiben](pakete.md#text-vorlagen-schreiben)) – ohne eigenen Code. Rechte: `dokument_hinzufuegen`, dazu höchstens `herausgeben` (dann auch „PDF herunterladen“).
+- **`dialog: dms:belege-zip`** (ab Ablago 0.355.0, dms #2005) lädt alle Mappen aus den Verknüpfungs-Registern der Mappe als ZIP herunter – je Mappentyp ein Ordner mit den Dokumenten (Archivfassung, wenn es eine gibt; Pflicht-Stempel), dazu `uebersicht.csv` und `uebersicht.pdf` mit Datum, Aussteller, Art und Betrag. Die Spalten kommen aus den [gleichen Kennungen](https://github.com/motom001/dms-registry/blob/main/REGELN.md#gleiche-kennungen): `datum` (sonst `ausgestellt_am`, `ende`, `beginn`), `von`, Mappentyp mit `art`, `betrag` (sonst das erste Betragsfeld mit Wert). Rechte: `herausgeben`, dazu höchstens `lesen`; Belege ohne Exportrecht fehlen und werden gezählt. Beispiel Finanzen: `{ schluessel: steuer_zip, name: Für die Steuer herunterladen, mappentypen: [steuerjahr], rechte: [herausgeben], dialog: dms:belege-zip }`.
+- **`beschriftungen`** (ab Ablago 0.355.0): Name, Beschreibung und Grund je Sprache, z. B. `beschriftungen: { en: { name: "Download for your taxes" } }` – wie an Mappentypen; fehlt eine Sprache, gilt der Ausgangstext.
 - Höchstens 20 Aktionen; Name bis 60, Beschreibung und Grund bis 300 Zeichen. Die Rechte-Vorschau beim Installieren nennt jede Aktion mit ihren Rechten.
 
 **Aufruf:** Klickt die Person, ruft Ablago `dms_aktion` mit Antwort auf (Zeitgrenze 30 s, sonst „Das Paket antwortet gerade nicht“):
@@ -617,6 +657,7 @@ code:
 
 1. Ereignis `volltext.fertig` → Volltext holen (`GET /dokumente/{id}/volltext`), Vektor rechnen, ablegen: `PUT /dokumente/{id}/vektor` mit `{ "modell": "mein-modell/256", "vektor": [0.01, …] }`. Ablago normiert den Vektor; alle Vektoren eines Modells haben dieselbe Länge (8 bis 4096 Zahlen).
 2. **Suchbegriff:** Die Suche ruft `dms_aktion` mit `{ "aktion": "dms:vektor", "text": "Rechnung Heizung", … }`. Das Paket antwortet mit `ergebnis` als JSON: `{ "modell": "mein-modell/256", "vektor": [ … ], "schwelle": 0.45 }`. `schwelle` (optional, Kosinus) sagt, ab wann ein Dokument als ähnlich gilt (Standard 0,5). Mit leerem `text` genügt `{ "modell": "…" }` – so erfragt Ablago das aktuelle Modell. **`art`** (ab Ablago 0.331.0, dms #1706) sagt, was kommt: `"suche"` für Suchbegriffe und Fragen an die Ablage, `"dokument"` für den Text eines Dokuments (z. B. bei „Wohin gehört das?“). Modelle wie multilingual-e5 setzen davor `query: ` bzw. `passage: `. Dokumente aus dem Ereignis `volltext.fertig` sind immer Dokumente. Fehlt `art` (ältere Ablago), behandelt das Paket den Text am besten als Dokument und nur kurze Texte als Suchbegriff. Die Suche wartet höchstens **1,5 s** (der Aufruf kommt vor die wartenden); antwortet das Paket nicht, sucht sie ohne Ähnlichkeit.
+   **Text ohne Kopf** (ab dieser Version, dms #1712): Mit `GET /dokumente/{id}/volltext?fuer=vektor` steht neben `text` auch `textOhneKopf` – derselbe Text ohne Namen und Anschriftfeld der Personen des Haushalts und der eigenen Organisation, ohne Absenderzeile und ohne Briefkopf und Fußzeile des Absenders (Name mit Rechtsform, Anschrift, Telefon, E-Mail, Internet, Bank, Register, Geschäftsführung). Gesucht wird nur in den ersten 15 und letzten 8 Zeilen jeder Seite; bleibt fast nichts übrig, ist er gleich `text`. Ebenso bekommt `dms:vektor` mit `art: "dokument"` zusätzlich `textOhneKopf`. Ein Paket, das ihn nimmt, sollte es überall tun (Ereignis und Aktion), sonst passen die Vektoren nicht zueinander; ältere Ablago-Versionen schicken ihn nicht – dann zählt `text`.
 3. **Bestand:** Hat das Paket keine offenen Ereignisse, schickt Ablago alle 30 s bis zu 50 Ereignisse `volltext.fertig` mit `nachberechnung: true` für Dokumente ohne Vektor des aktuellen Modells.
 4. **Modellwechsel:** Meldet das Paket ein anderes `modell` (z. B. nach einem Update), löscht Ablago dessen alte Vektoren und lässt sie wie unter 3. neu berechnen.
 5. **Mehrere Pakete mit `dms:vektoren`** (#1707): Die Vektoren liefert genau eins – ohne Wahl das erste nach Id, sonst das unter **Vektoren von** gewählte (Werkbank, Seite des Pakets). Nur dieses bekommt die Nachberechnung unter 3. und `dms:vektor` für Suchbegriffe. Ist eins gewählt, bekommen die anderen Pakete mit `dms:vektoren` auch **kein** `volltext.fertig` mehr – außer während eines Wechsels das bisherige. Ein Paket mit `dms:vektoren` sollte `volltext.fertig` also nur für Vektoren nutzen. Nach einem Wechsel entfernt Ablago die Vektoren des bisherigen Pakets; der Kern vergleicht nie Vektoren verschiedener Pakete oder Modelle.
@@ -921,6 +962,7 @@ code:
 - `auswahl` (ersetzt `nur_scans`): je Art der Schlüssel einer Ja/Nein-Einstellung des Pakets. Der Kern bestimmt die Art je Dokument – bei PDFs an der Textebene (`voll` → `pdf_text`, `teilweise`/`keine` → `pdf_scan`), E-Mails sind `emails`, alle anderen Typen sind `bilder` – und meldet es nur, wenn die Einstellung **an** ist. Fehlt ein Schlüssel, ist die Art immer an. Abgewähltes steht am Dokument als „ausgelassen – laut Einstellung“ (kein Fehler); kreuzt die Verwaltung eine Art später an, meldet der Kern den Bestand nach.
 - Die Rückfrage bei der Installation zeigt „Archivfassung (PDF/A) ablegen – … (dms:archivfassung): PDF, JPEG, PNG, TIFF“. Andere Dateitypen bei einem Update heißen neu bestätigen; neue Dateitypen meldet der Kern für den Bestand.
 - **Zuständig** ist je Dateityp ein Paket – bei mehreren das erste nach Id.
+- `neuAb` (seit 0.355.0, optional): ab dieser Version des Pakets werden **vorhandene** Archivfassungen besser (etwa farbig statt grau), z. B. `neuAb: "1.3.0"`. Springt ein Update über diese Version (vorher älter, danach mindestens `neuAb`), bietet die Update-Vorschau „Vorhandene Archivfassungen neu erstellen“ mit der Anzahl an, Vorgabe aus. Angehakt startet nach dem Update derselbe Auftrag wie *Werkbank → Wartung → Archivfassungen neu erstellen*, aber nur für Archivfassungen, die mit einer älteren Version (oder ohne bekannte Version) entstanden sind; der Grund in der Historie nennt das Update. Ältere Ablago-Versionen kennen `neuAb` nicht und lehnen das Paket ab – wer es nutzt, gibt `dms: ">=0.355.0"` an.
 - **E-Mails** (seit 0.221.0, Art `emails`): `message/rfc822` (`.eml`) und `application/vnd.ms-outlook` (`.msg`); Dateien, die als `application/octet-stream` abgelegt sind, zählen nur mit der Endung `.eml` bzw. `.msg` im Namen – sonst bekommt ein Paket sie nie gemeldet, auch wenn es `application/octet-stream` in `typen` nennt. Ein Paket, das nur `message/rfc822` und `application/vnd.ms-outlook` nennt, ist auch für solche Dateien zuständig. Wer `emails` in `auswahl` nutzt, gibt `dms: ">=0.221.0"` an – ältere Versionen kennen die Art nicht und lehnen das Paket ab.
 
 ### Ablauf { #archivfassung-ablauf }

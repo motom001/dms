@@ -83,6 +83,7 @@ export function ausDokumentWege(z: Kern, setze: (k: string, v: Roh) => void) {
     // Hat die Mappe schon Positionen, ist der Haken aus – sonst lägen sie doppelt da.
     z.setAdPositionen(r.positionen?.zeilen.length && z.d.typ(r.positionen.typId) ? { ...r.positionen, an: !r.positionen.vorhanden } : null);
     z.setAdDazu((r.dazu ?? []).filter((x) => x.mappeId !== mappe?.id).map((x) => ({ ...x, an: true })));
+    z.setAdStammdaten(r.stammdaten ?? []);
   }
   function vorschlagZuruecknehmen(k: string) {
     const v = z.vorschlaege[k];

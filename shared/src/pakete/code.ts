@@ -1,4 +1,6 @@
 /** Paketverwaltung (#1278 aus pakete.ts): Code eines Pakets lesen und prüfen (dms.code.json). */
+import { benutzereinstellungenImCode, type Benutzereinstellungen } from '../benutzereinstellungen';
+import { abschnittsfelder } from '../paketeinstellungen';
 import {
   type PaketCode,
   CODE_MAX,
@@ -16,6 +18,7 @@ import {
   type Schnittstelle,
 } from './schnittstellen';
 import { t } from '../texte';
+import { VERSION } from './katalog';
 import { TYPVERWEIS_ODER_ALLE } from '../kennungen';
 import { MIME, kernTyp, dateitypName, UMWANDELN_TYPEN_MAX } from '../dateiumwandlung';
 import { VOLLTEXT_TYPEN_MAX } from '../paketvolltext';
@@ -24,6 +27,7 @@ import type { PaketKarte } from '../automatisierung';
 
 import { istPaketdatenBereich, PAKETDATEN_BEREICHE, NACHWEIS_BEREICHE } from '../paketdaten';
 import { liesAngebote } from '../angebote';
+import { liesWennKarten, wennKartenTeil } from '../paketwenn';
 
 /** Liest eine Liste von Texten; sonst ein Fehler mit der Stelle und eine leere Liste. Doppelte fallen weg. */
 type ListenLeser = (v: unknown, wo: string) => string[];
@@ -76,11 +80,17 @@ export function liesCode(c: unknown, dateien: Array<{ name: string; groesse: num
   const karten = liesKarten(x.karten, ereignisse, fehler);
   // Angebote beim Ausfüllen (#1724): Paket holt zu einem Code auf dem Dokument Daten – erst nach Klick.
   const angebote = liesAngebote(x.angebote, fehler);
+  // Einstellungen je Benutzer (#2163): in Mein Konto → Schnittstellen.
+  const benutzereinstellungen = benutzereinstellungenImCode(x.benutzereinstellungen, fehler);
+  pruefeJeBenutzer(ereignisse, !!benutzereinstellungen.benutzereinstellungen, fehler);
+  const jeBenutzerAdressen = adressenJeBenutzerAus(benutzereinstellungen.benutzereinstellungen);
   // Einrichtung und Nachweise lesen (#1054): bekannte Bereiche, Nachweise nur, wo es welche gibt, nie mit Netz.
   const paketdaten = paketdatenRechte(r, liste, fehler, netz.length > 0 || adressen.length > 0);
   // Schreiben setzt Lesen voraus.
   const lesenAlle = [...new Set([...rechte.lesen, ...rechte.schreiben])];
   pruefeMappentypenLesbar(mappentypen, lesenAlle, fehler);
+  // Eigene Wenn-Karten (#1318): Mappentypen nur, die das Paket lesen darf.
+  const wennKarten = liesWennKarten(x.wenn_karten, lesenAlle, fehler);
   const { schnittstellen, schreiben, dokumente } = rechte;
   return {
     code: fehler.length
@@ -97,12 +107,15 @@ export function liesCode(c: unknown, dateien: Array<{ name: string; groesse: num
           },
           netz,
           ...(adressen.length ? { adressen } : {}),
+          ...jeBenutzerAdressen,
           ...(umwandeln.length ? { umwandeln: [...new Set(umwandeln)] } : {}),
           ...(volltext.length ? { volltext: [...new Set(volltext)] } : {}),
           ...(archivfassung && schnittstellen.includes('dms:archivfassung') ? { archivfassung } : {}),
           ...(mappentypen.length ? { mappentypen } : {}),
           ...(karten.length ? { karten } : {}),
+          ...wennKartenTeil(wennKarten),
           ...angebote,
+          ...benutzereinstellungen,
         },
     fehler,
   };
@@ -246,9 +259,12 @@ function archivAus(
   if (!typen.length) fehler.push(t('gemeinsam.pakete.code-archivfassung-typen-mindestens'));
   if (typen.length > ARCHIV_TYPEN_MAX) fehler.push(t('gemeinsam.pakete.code-archivfassung-typen-hoechstens', { ARCHIV_TYPEN_MAX }));
   for (const k of Object.keys(a))
-    if (k !== 'typen' && k !== 'auswahl') fehler.push(t('gemeinsam.pakete.code-archivfassung-gibt-es', { k }));
+    if (k !== 'typen' && k !== 'auswahl' && k !== 'neuAb') fehler.push(t('gemeinsam.pakete.code-archivfassung-gibt-es', { k }));
   const auswahl = a.auswahl !== undefined ? liesArchivAuswahl(a.auswahl, x, fehler) : {};
-  return { typen: [...new Set(typen)], ...(Object.keys(auswahl).length ? { auswahl } : {}) };
+  // Ab welcher Version das Paket vorhandene Archivfassungen verbessert (#1864): die Update-Vorschau bietet dann an, sie neu zu erstellen.
+  const neuAb = typeof a.neuAb === 'string' && VERSION.test(a.neuAb) ? a.neuAb : undefined;
+  if (a.neuAb !== undefined && !neuAb) fehler.push(t('gemeinsam.pakete.code-archivfassung-neu-ab'));
+  return { typen: [...new Set(typen)], ...(Object.keys(auswahl).length ? { auswahl } : {}), ...(neuAb ? { neuAb } : {}) };
 }
 
 /** Felder der Abschnitte unter `code.einstellungen` (keine Listen), roh. */
@@ -289,6 +305,12 @@ function liesArchivAuswahl(roh: unknown, x: Record<string, unknown>, fehler: str
   return auswahl;
 }
 
+/** Abgleich je Benutzer (#2166): nur für Pakete mit Einstellungen je Benutzer – sonst gibt es niemanden, für den er läuft. */
+function pruefeJeBenutzer(ereignisse: string[], jeBenutzer: boolean, fehler: string[]) {
+  if ((ereignisse.includes('kalender.abgleich') || ereignisse.includes('kalender.aufraeumen')) && !jeBenutzer)
+    fehler.push(t('gemeinsam.pakete.code-kalender-abgleich'));
+}
+
 /** Sicherung außer Haus (#585, #976): Lesen nur mit dem Ereignis und umgekehrt, Holen nur mit Lesen. */
 function pruefeSicherung(schnittstellen: string[], ereignisse: string[], fehler: string[]) {
   // Sicherung außer Haus (#585): Lesen der verschlüsselten Sicherung nur zusammen mit dem Ereignis – und umgekehrt.
@@ -313,6 +335,16 @@ function liesNetz(x: Record<string, unknown>, liste: ListenLeser, fehler: string
     if (!ok) fehler.push(`code.netz: „${n}“ ist keine erlaubte Adresse (nur https://…, ohne Zugangsdaten).`);
   }
   return netz;
+}
+
+/** Adresse je Benutzer (#2164): Felder vom Typ adresse in den Einstellungen je Benutzer – zählt als Netz. */
+function adressenJeBenutzerAus(be: Benutzereinstellungen | undefined): Pick<PaketCode, 'adressenJeBenutzer'> {
+  const a = be
+    ? abschnittsfelder(be.beschreibung)
+        .filter((f) => f.typ === 'adresse')
+        .map((f) => ({ schluessel: f.schluessel, name: f.name || f.schluessel }))
+    : [];
+  return a.length ? { adressenJeBenutzer: a } : {};
 }
 
 /** Dienst-Adresse als Einstellung (#444): Felder vom Typ adresse in den Abschnitten (geprüft in paketeinstellungen.ts). */

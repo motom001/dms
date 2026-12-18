@@ -56,6 +56,11 @@ export interface Register {
   versionierung?: boolean;
   /** Nur die letzten N Versionen behalten (mit der aktuellen); leer = alle. */
   versionenBehalten?: number | null;
+  /**
+   * Dokumentenregister (#1595): Namensregel wie die Titel-Vorlage, z. B. „{datum} {von} {art}“. Neue Dokumente (Hochladen
+   * in der Mappe, Post zuordnen) heißen danach; die Endung bleibt. Fehlt = Dateiname bleibt.
+   */
+  namensregel?: string;
   /** Historie (#800): welche Gruppen von Einträgen das Register zeigt; fehlt = HISTORIE_VORAUSWAHL. */
   zeigt?: Historiengruppe[];
   /** Name in weiteren Sprachen (#728). */

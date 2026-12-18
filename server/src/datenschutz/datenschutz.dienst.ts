@@ -669,7 +669,8 @@ export class DatenschutzDienst {
       datumText: datumText(bis),
       grund,
     });
-    if (!(await this.repo.verlaengereFrist(a.id, bis, text))) throw new Fachfehler(409, t('meldungen.dienst.auskunft-verlaengern-schon'));
+    if (!(await this.kern.verlaengereFrist(a.id, bis, text, von)))
+      throw new Fachfehler(409, t('meldungen.dienst.auskunft-verlaengern-schon'));
     await this.notiere(m.id, von, 'aufgabe', {
       text: t('meldungen.dienst.auskunft-verlaengert', { datumText: datumText(bis), vorher: datumText(a.datum), grund }),
       aufgabe: a.id,

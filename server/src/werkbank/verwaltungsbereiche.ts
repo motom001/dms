@@ -97,6 +97,8 @@ const REGELN: Regel[] = [
   R('GET', '/api/benutzer', 'benutzer', 'typen', 'sichten', 'automatisierungen', 'aufgaben'),
   R('GET', '/api/benutzer/systemkonten', 'benutzer', 'typen', 'sichten', 'automatisierungen'),
   R('*', '/api/benutzer*', 'benutzer'),
+  // Benutzerprofile (#431): Regeln für Profilbilder.
+  R('*', '/api/werkbank/profilbilder', 'benutzerprofile'),
   R('*', '/api/werkbank/aufgaben-empfaenger', 'benutzer', 'aufgaben'),
   R('*', '/api/werkbank/tresor*', 'verschluesselung'),
   // Das Notfallblatt trägt den Schlüssel aller Sicherungen: nur, wer die Verschlüsselung verwaltet (#993, Thomas 10.11.2026).
@@ -127,19 +129,20 @@ const REGELN: Regel[] = [
   R('*', '/api/werkbank/vektoren*', 'texterkennung'),
   R('*', '/api/werkbank/verkleinern*', 'texterkennung'),
   R('*', '/api/werkbank/erkennung', 'texterkennung', 'pakete'),
+  // Zusatzdienst E-Rechnung (#2140): Seite „E-Rechnung“ unter Pakete → Von Ablago.
+  R('*', '/api/werkbank/erechnung*', 'pakete'),
   R('*', '/api/werkbank/erkennung/gelerntes*', 'texterkennung', 'pakete'),
   R('*', '/api/werkbank/erkennung/selbsttest', 'texterkennung', 'pakete'),
   R('*', '/api/werkbank/erkennung/neue-post', 'texterkennung', 'pakete'),
   R('*', '/api/werkbank/erkennung/korrekturen', 'texterkennung', 'pakete'),
   R('*', '/api/werkbank/fragen', 'texterkennung', 'pakete'),
 
-  // Papierkorb und Export (#1196, #1197): dauerhafte Einstellungen unter Einstellungen – vor den Regeln der Seiten,
-  // von denen sie dorthin umgezogen sind.
-  R('GET', '/api/werkbank/daten', 'daten'),
-  R('PUT', '/api/werkbank/export/persoenlich', 'daten'),
-  R('PUT', '/api/werkbank/papierkorb/einstellungen', 'daten'),
-  // Aufbewahrung abgeschlossener Aufträge an Leistungen (#1569).
-  R('*', '/api/werkbank/leistungen/einstellungen', 'daten'),
+  // Papierkorb und eigener Export (#1196, #1197): seit #1603 bei dem, was sie einstellen – die Aufbewahrung im Papierkorb,
+  // „Was Benutzer selbst dürfen“ unter Benutzer. Vor den Regeln für den Vollexport (/api/werkbank/export*).
+  R('GET', '/api/werkbank/daten', 'papierkorb', 'benutzer'),
+  R('PUT', '/api/werkbank/export/persoenlich', 'benutzer'),
+  // Aufbewahrung abgeschlossener Aufträge an Leistungen (#1569): gehört zu den mitgelieferten Anbietern unter Pakete.
+  R('*', '/api/werkbank/leistungen/einstellungen', 'pakete'),
   // Von Ablago mitgeliefert (#1570): unter Pakete. Lesen auch, wer „Text aus PDF und Texterkennung“ verwaltet (die Seite
   // zeigt den Schalter); schalten und wählen nur mit dem Recht auf die Pakete.
   R('GET', '/api/werkbank/leistungen/anbieter', 'pakete', 'texterkennung'),
@@ -167,18 +170,22 @@ const REGELN: Regel[] = [
   R('*', '/api/werkbank/neustart', 'anbindung'),
 
   // Wartung und Fehlersuche
+  // Grenzen und Warnungen (#1603): die Einstellungen des Systemzustands. Recht „Systemzustand“ gibt sie weiter (`auchMit`).
+  S('*', '/api/werkbank/system/extern/kosten', 'grenzen'),
+  S('*', '/api/werkbank/speicherplatz', 'grenzen'),
+  S('*', '/api/werkbank/datenbank', 'grenzen'),
   R('*', '/api/werkbank/system*', 'systemzustand'),
-  R('*', '/api/werkbank/speicherplatz', 'systemzustand'),
-  R('*', '/api/werkbank/datenbank', 'systemzustand'),
   R('*', '/api/werkbank/last*', 'systemzustand'),
   R('*', '/api/werkbank/protokoll', 'protokoll'),
   R('*', '/api/werkbank/debug', 'protokoll'),
   R('*', '/api/werkbank/fehlermeldungen*', 'fehlermeldungen'),
   R('*', '/api/werkbank/wartung*', 'wartung'),
-  R('*', '/api/werkbank/demo*', 'demo'),
-  // Beispiel-Ablage (#988): legt Beispiel-Mappen der installierten Pakete an und entfernt sie.
-  R('*', '/api/werkbank/beispielablage*', 'beispielablage'),
-  R('*', '/api/beispiele', 'demo'),
+  // Demo-Daten (#1918) vor „demo*“; dazu die Beispiel-Mappen aus Paketen der früheren Beispiel-Ablage (#988).
+  R('*', '/api/werkbank/demodaten*', 'demodaten'),
+  R('*', '/api/werkbank/beispielablage*', 'demodaten'),
+  // Erzeuger der Lasttest-Daten (#1919): keine Werkbank-Seite mehr, nur im Lasttest-Modus und nur „Gesamte Verwaltung“.
+  R('*', '/api/werkbank/demo*', NUR_GESAMT),
+  R('*', '/api/beispiele', NUR_GESAMT),
 ];
 
 /** Bereiche, denen mindestens eine Route zugeordnet ist (für den Test: jede Seite der Liste hat eine). */

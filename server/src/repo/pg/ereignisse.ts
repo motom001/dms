@@ -127,6 +127,11 @@ export function pgKatalog(k: PgKontext) {
       await sql`DELETE FROM frist_meldungen WHERE haushalt_id = ${haushaltId} AND datum < (now() - interval '1 year')::date`;
       return r.count;
     },
+    async offeneKatalogEreignisse(mappeId) {
+      const [r] = await sql`SELECT count(*)::int AS n FROM ereignisse
+        WHERE haushalt_id = ${haushaltId} AND verteilt IS NULL AND versuche = 0 AND daten->>'mappe' = ${mappeId}`;
+      return r.n as number;
+    },
     async katalogEreignisStand() {
       const [r] = await sql`SELECT count(*) FILTER (WHERE verteilt IS NULL)::int AS offen,
           count(*) FILTER (WHERE verteilt IS NOT NULL AND fehler IS NOT NULL)::int AS aufgegeben,

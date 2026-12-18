@@ -84,7 +84,7 @@ First you choose **how you all sign in**: **With a password only** (preselected;
 - **For my work or my business** and **Both** set the attribute [used for work](organisation.md#nutzung): folder types then show their work-related fields, and packages that keep records longer for work use set this up straight away when installed.
 - The answer **helps decide which packages Ablago chooses** ([Packages](#pakete-dazuholen)): for home Basis, Household, Contracts and Invoices; for work Basis, Contracts, Invoices and Compliance; for "Both" all of them – as far as they exist in the catalogue and [What may Ablago do?](#was-darf-ablago) allows them.
 - **How much should the Workbench show?** After the answer you choose one of the five levels *Beginner*, *Household*, *Self-employed*, *Business* or *Everything*. Preselected is *Beginner* for home and *Self-employed* for work. Everyone who manages can later choose a different level for themselves (see [Customising the workbench](uebersicht.md#werkbank-anpassen)).
-- **Would you like to start with examples?** A question of its own in this step: **Yes, with examples** creates, with **Set up now**, a small Library of a made-up family from the packages' examples, **No, start empty** does not. Preselected is *Yes* for home and *No* for work. Under **Workbench → [Example Library](beispielablage.md)** the examples are gone again with one click. It needs the packages Basis, Household and Contracts; if they are not in the choice, [Optional items](#optionales) and the summary say so.
+- **Would you like to start with demo data?** A question of its own in this step: **Yes, with demo data** loads, with **Set up now**, the invented documents of Lena and her family, **No, start empty** does not. Preselected is *Yes* for home and *No* for work. The packages needed come along when loading; under **Workbench → [Demo data](demodaten.md)** the documents are gone again with one click.
 
 **Your organisation:** for work use, the step asks right below for your own organisation – name, address, email and phone. Only the name is required, everything else is optional. With **Set up now**, Ablago creates an organisation with the attribute [own organisation](organisation.md) from it, so Ablago knows who "we" are, for example for GDPR access requests. This needs the **Basis** package (1.7.0 or later) – once an organisation is entered, Basis is required, and the summary tells you if it is missing. If you leave all fields empty, Ablago creates none; you can do that later in the library.
 
@@ -92,7 +92,9 @@ First you choose **how you all sign in**: **With a password only** (preselected;
 
 ![What may Ablago do?](bilder/einrichtung-darf.png)
 
-Here you decide **once** what Ablago may do – for the whole installation (see [What Ablago may do](was-ablago-darf.md)). Two questions, one line per answer; the explaining sentence is shown under the chosen one, below it in one sentence what this means for you. The recommended answers are preselected:
+Here you decide **once** what Ablago may do – for the whole installation (see [What Ablago may do](was-ablago-darf.md)). At the top is the choice **Recommended** with one sentence on what it means; it is preselected and suits most people. With **Recommended**, the packages' permissions within this limit count as granted: the [Packages](#pakete-dazuholen) step does not ask about each one again.
+
+Only **Customise** opens the two questions, one line per answer; the explaining sentence is shown under the chosen one, below it in one sentence what this means for you. There too the recommended answers are preselected. If you chose the Workbench level *Everything* in the [Use](#nutzung) step, the questions are open straight away.
 
 - **Which packages may Ablago use?** *None – only Ablago itself*, *Templates only*, **Also helpers that only work here** (recommended) or *Also helpers that use services on the network*. What comes with Ablago, such as text recognition, runs with every answer.
 - **How much should Ablago do on its own?** *Nothing on its own*, **Recognise and propose** (recommended) or *Do everything, I check afterwards*.
@@ -112,7 +114,14 @@ Installation only happens with **Set up now**; here you only see what is coming.
 - **No packages are added on their own later**, even if the catalogue recommends new ones.
 - The list of installed packages and who chose them (Ablago or you) is recorded in the evidence journal (operation, packages).
 
-**Next** leads to **one** page with the packages' questions: the [permissions](pakete.md#rechte-eines-pakets) of all packages with code (one tick for all), names only in case of conflicts, supplied automations and required settings, then **Take over packages and continue** (see [Installing several packages in one step](pakete.md#mehrere-pakete-in-einem-schritt-installieren)). Examples are already asked about in the [Use](#nutzung) step.
+**With "Recommended"** everything is on this one page, below the selection one line each:
+
+- **Permissions:** the [permissions](pakete.md#rechte-eines-pakets) of the packages with code lie within the chosen limit and so count as granted. **View permissions** shows them in detail. The evidence journal (Operations, Packages) records that they were granted with the limit.
+- **Automations:** for example "13 reminders and checks are on". **View and change** shows the switches.
+
+**Next** takes over the selection. Only what is really missing still gets its own step: required settings, names in case of conflicts and sensitive permissions with their own tick.
+
+**With "Customise"** (or the Workbench level *Everything*) **Next** leads as before to the packages' questions in steps: the permissions of all packages with code, names only in case of conflicts, supplied automations and required settings, then **Take over packages and continue** (see [Installing several packages in one step](pakete.md#mehrere-pakete-in-einem-schritt-installieren)). Examples are already asked about in the [Use](#nutzung) step.
 
 **Choose yourself** shows the whole catalogue as under Workbench → Packages. What the first question does not allow is greyed out, with the reason in words. **Dependencies come along**, e.g. "Basis" for "Household"; **Further languages?** asks for additional languages of text recognition. **Show Ablago's choice** leads back. **Skip** is possible at any time; you add packages later under **Workbench → [Packages](pakete.md)**.
 
@@ -126,7 +135,6 @@ Five sections of the same structure, without save buttons of their own:
 
 - **Ablago's address**, suggested with the address in the browser. Clear the field if Ablago is not to have a fixed address.
 - **Region:** the state for public holidays, at first *none*. You set country and time zone under [Workbench → Settings → Region](region.md).
-- **Examples:** asked in the [Use](#nutzung) step. If you chose *Yes* there but Basis, Household or Contracts are missing from the packages, a note appears here – the Library then starts empty.
 - **Email sending:** only after the tick "Set up email sending now". For [email sending](e-mail-versand.md) your address and password are usually enough; the assistant suggests server, user and sender and marks them, **Next** takes them over into the summary. Sending is only set up with **Set up now**. You can test it after setup under **Workbench → Email and address**.
 - **Emergency contacts:** people you trust for an emergency, with name, email and optionally phone and note. They get no access, only a short info email without a link once sending is set up, and appear on the emergency sheet under "Whom to ask?". They are added with **Set up now**; later you manage them under [Workbench → Encryption](verschluesselung.md#notfallkontakte). They are deliberately not in the configuration file – it's third-party data.
 
@@ -183,7 +191,7 @@ Below the connection, the page shows how the database is doing in operation: the
 
 ### Long database accesses {#lange-datenbankzugriffe}
 
-Every database access is timed. Whatever takes longer than a threshold lands in the list and as a warning in the [log](fehlersuche.md#protokoll) (module *datenbank*) – there, as one line per minute and kind (route pattern or access) with count, highest and average duration; the list still shows each one. Directly above the list you set:
+Every database access is timed. Whatever takes longer than a threshold lands in the list and as a warning in the [log](fehlersuche.md#protokoll) (module *datenbank*) – there, as one line per minute and kind (route pattern or access) with count, highest and average duration; the list still shows each one. Under **Settings → [Limits and warnings](grenzen.md#lange-zugriffe)** you set:
 
 - **Long from** – the threshold in milliseconds (default 500),
 - **Keep** – how many days the entries stay (default 30).
@@ -319,6 +327,22 @@ Ablago accepts this information **by itself** if the proxy sits on your own comp
 
 !!! tip "Maintain the address anyway"
     The address in the Workbench is more reliable than any detection: emails from the background (reminders, summary) have no request from which Ablago could read the address.
+
+### Upload links { #hochlade-links }
+
+With [Request documents](https://help.ablago.app/benutzer/aktuell/en/post/#dokumente-anfordern) others send documents into your New mail through a link. The link only works if the page can be reached from outside; it begins with the address under **Email and address**. To expose only this page, open `/hochladen`, `/api/hochladen`, `/api/hochladen/datei`, `/api/abruf/anrede` and the files of the interface (`/assets/`) at the proxy. The proxy has to let files of up to 100 MB through (nginx: `client_max_body_size 100m;`).
+
+Ablago throttles the page itself; nothing needs setting at the proxy:
+
+| Limit | Value |
+| --- | --- |
+| Wrong or unknown links per IP address | 10 in 15 minutes, then a pause |
+| Wrong passwords per link | 20 in an hour |
+| Files per IP address | 60 in an hour |
+| Files across all links together | 300 in an hour |
+| Size of one file | 100 MB, as for normal upload |
+
+The limits per IP address only work properly if Ablago knows the real address – i.e. believes the proxy (see above, `ABLAGO_TRUST_PROXY`). Otherwise all visitors share the proxy's address. Every upload is in the log with a shortened IP address.
 
 ### Security headers {#sicherheits-header}
 

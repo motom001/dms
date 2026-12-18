@@ -8,6 +8,7 @@
 
 import type { Hilfeort } from './hilfe';
 import { uebersetzer } from './sprache';
+import { andereSagen, begriffsstamm } from './andere-sagen';
 import werkbank from './sprachen/de/werkbank';
 
 /** Texte der Werkbank (#473): Gruppen, Bereiche, Vorlagen stehen in `sprachen/de/werkbank/rahmen.json`. */
@@ -119,6 +120,8 @@ type MitgelieferteKennung = `ablago.${string}`;
 const EINTRAEGE = [
   // Benutzer und Sicherheit (#1947: als erste Gruppe – nach der Einrichtung am häufigsten gebraucht).
   { pfad: 'benutzer', gruppe: 'benutzer', ab: E, hilfe: 'werkbank.benutzer', mitte: true, zaehler: 'benutzer' },
+  // Benutzerprofile (#431): Profilbilder an oder aus und ob Benutzer ihr Bild selbst setzen – gleich nach den Benutzern.
+  { pfad: 'benutzerprofile', gruppe: 'benutzer', ab: H, hilfe: 'werkbank.benutzerprofile' },
   { pfad: 'verschluesselung', gruppe: 'benutzer', ab: E, hilfe: 'werkbank.verschluesselung' },
   // „Aufbewahrung abgelaufen“ (#725, früher „Darf weg“) und Stempel (#717) regeln, was die Ablage verlässt.
   { pfad: 'aufbewahrung', gruppe: 'benutzer', ab: S, hilfe: 'werkbank.aufbewahrung', zaehler: 'darfWeg' },
@@ -141,8 +144,8 @@ const EINTRAEGE = [
   { pfad: 'tipps', gruppe: 'ablage', ab: H, hilfe: 'werkbank.tipps', mitte: true, zaehler: 'tipps' },
   // Pakete (#1947): am Ende der Gruppe – gebraucht vor allem beim Einrichten; die Übersicht empfiehlt passende Pakete.
   { pfad: 'pakete', gruppe: 'ablage', ab: E, hilfe: 'werkbank.pakete', mitte: true, zaehler: 'pakete' },
-  // Beispiel-Ablage (#988): gleich nach den Paketen, deren Beispiele sie anlegt – schon für Einsteiger.
-  { pfad: 'beispielablage', gruppe: 'ablage', ab: E, hilfe: 'werkbank.beispielablage' },
+  // Demo-Daten (#1918, vorher Beispiel-Ablage #988): gleich nach den Paketen, die sie mitbringen – schon für Einsteiger.
+  { pfad: 'demodaten', gruppe: 'ablage', ab: E, hilfe: 'werkbank.demodaten' },
   // Datenschutz (#1184, vorher unter „Benutzer und Sicherheit“, #668): Auskünfte (mit Mitte, wachsende Sammlung),
   // Löschkonzept und Löschprotokoll (vorher Abschnitt des Löschkonzepts) als drei klar getrennte Einträge.
   { pfad: 'auskuenfte', gruppe: 'datenschutz', ab: S, hilfe: 'werkbank.auskuenfte', mitte: true, zaehler: 'auskuenfte' },
@@ -160,11 +163,11 @@ const EINTRAEGE = [
   { pfad: 'sicherung', gruppe: 'sichern', ab: E, hilfe: 'werkbank.sicherung' },
   { pfad: 'vollexport', gruppe: 'sichern', ab: H, hilfe: 'werkbank.vollexport' },
   { pfad: 'papierkorb', gruppe: 'sichern', ab: E, hilfe: 'werkbank.papierkorb', mitte: true },
-  // Einstellungen zum Sichern (#1196, #1197): Aufbewahrung im Papierkorb und eigener Export der Benutzer – getrennt von
-  // den Abläufen (Grundsatz: Einstellungen und Abläufe nicht mischen). In dieser Gruppe, weil „Einstellungen“ schon
-  // sieben Bereiche hat (#354).
-  { pfad: 'daten', gruppe: 'sichern', ab: H, hilfe: 'werkbank.daten' },
   { pfad: 'betrieb', gruppe: 'einstellungen', ab: E, hilfe: 'werkbank.betrieb' },
+  // Grenzen und Warnungen (#1603): was man am Systemzustand einstellt – Schwellen für den Speicherplatz, ab wann ein
+  // Datenbankzugriff lang ist, Preise und Budget der KI. Der Systemzustand zeigt nur noch die Werte; wer ihn sehen darf,
+  // darf auch hier ändern (wie bis #1603 dort).
+  { pfad: 'grenzen', gruppe: 'einstellungen', ab: E, hilfe: 'werkbank.grenzen-warnungen', auchMit: ['systemzustand'] },
   // Region (#726): Land, Bundesland, Zeitzone an einer Stelle.
   { pfad: 'region', gruppe: 'einstellungen', ab: E, hilfe: 'werkbank.region' },
   // Sprachen (#729): erlaubte Sprachen und Sprache der Installation.
@@ -182,7 +185,6 @@ const EINTRAEGE = [
   { pfad: 'fehlermeldungen', gruppe: 'wartung', ab: H, hilfe: 'werkbank.fehlermeldungen', mitte: true },
   // Wartung (#725): Wartungsmodus und Wartungsoperationen auf einer Seite.
   { pfad: 'wartung', gruppe: 'wartung', ab: H, hilfe: 'werkbank.wartungsmodus' },
-  { pfad: 'demo', gruppe: 'wartung', ab: A, hilfe: 'werkbank.demo' },
 ] as const satisfies readonly Eintrag[];
 
 /** Kennung einer Werkbank-Seite aus der Liste (ohne die Übersicht). */
@@ -261,7 +263,7 @@ export const bereichName = (pfad: string) => t.frei(`werkbank.bereich.${pfad}.na
 
 /**
  * Name in der Leiste: dort steht die Gruppe schon darüber. Ein Bereich, dessen Name sonst den ganzen Weg trägt
- * („Daten sichern → Einstellungen“, #1310), hat dafür `werkbank.bereich.<pfad>.leiste` („Einstellungen“).
+ * (bis #1603 „Daten sichern → Einstellungen“, #1310), hat dafür `werkbank.bereich.<pfad>.leiste` („Einstellungen“).
  */
 export const bereichLeistenName = (pfad: string) => {
   const k = `werkbank.bereich.${pfad}.leiste`;
@@ -287,11 +289,16 @@ const falte = (x: string) =>
     .replace(/[\u0300-\u036f]/g, '')
     .replace(/ß/g, 'ss');
 
-/** Findet die Werkbank-Suche diesen Bereich? Name, „wann“ und frühere Namen, Groß/klein und Umlaute egal. */
+/**
+ * Findet die Werkbank-Suche diesen Bereich? Name, „wann“ und frühere Namen, Groß/klein und Umlaute egal. Ein Wort aus
+ * Beruf und Alltag (#1917) zählt wie der Begriff von Ablago: „Aktenart“ findet die Mappentypen.
+ */
 export function bereichPasst(pfad: string, suche: string): boolean {
   const s = falte(suche.trim());
   if (!s) return true;
-  return [bereichName(pfad), t.frei(`werkbank.bereich.${pfad}.wann`), ...bereichAuch(pfad)].some((x) => falte(x).includes(s));
+  const texte = [bereichName(pfad), t.frei(`werkbank.bereich.${pfad}.wann`), ...bereichAuch(pfad)].map(falte);
+  const gesucht = [s, ...andereSagen(suche).map((b) => falte(begriffsstamm(b)))];
+  return texte.some((x) => gesucht.some((g) => x.includes(g)));
 }
 
 const BEKANNT = new Set(BEREICHE.map((b) => b.pfad));
@@ -314,6 +321,9 @@ export const UMGEZOGEN: Readonly<Record<string, string>> = {
   datenschutz: 'auskuenfte',
   // #1170: Nutzung und Eigene Organisation auf einer Seite unter Einstellungen.
   nutzung: 'organisation',
+  // #1603: „Daten sichern → Einstellungen“ aufgelöst – jede Einstellung steht bei dem, was sie einstellt. Die Aufbewahrung
+  // steht im Papierkorb, „Was Benutzer selbst dürfen“ unter Benutzer (Sprungmarke unten).
+  daten: 'papierkorb',
 };
 
 /** Wohin ein umgezogener Bereich innerhalb seiner neuen Seite springt (Abschnitt, `#…`). */
@@ -323,6 +333,7 @@ export const UMGEZOGEN_ABSCHNITT: Readonly<Record<string, string>> = {
   technik: 'version',
   wartungsmodus: 'wartungsmodus',
   nutzung: 'nutzung',
+  daten: 'aufbewahrung',
 };
 
 /**
@@ -337,6 +348,11 @@ const ABSCHNITT_UMGEZOGEN: Readonly<Record<string, string>> = {
   'systemzustand#automatisch-verkleinern': `${anbieterSeite('ablago.pdf')}#automatisch-verkleinern`,
   'texterkennung#archivfassung': `${anbieterSeite('ablago.archiv')}#archivfassung`,
   'texterkennung#umwandlung': `${anbieterSeite('ablago.umwandeln')}#umwandlung`,
+  // #1603: „Daten sichern → Einstellungen“ aufgelöst.
+  'daten#papierkorb': '/werkbank/papierkorb#aufbewahrung',
+  'daten#benutzer-duerfen': '/werkbank/benutzer#benutzer-duerfen',
+  // #1603: Einstellungen des Systemzustands auf „Grenzen und Warnungen“.
+  'systemzustand#schwellen': '/werkbank/grenzen#schwellen',
 };
 export const abschnittUmleitung = (bereich: string, marke: string): string | null => ABSCHNITT_UMGEZOGEN[`${bereich}#${marke}`] ?? null;
 

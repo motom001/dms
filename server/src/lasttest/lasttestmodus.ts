@@ -88,6 +88,16 @@ export function lasttestAus(env: Record<string, string | undefined>): LasttestEi
   return { wahl: roh as LasttestWahl, dauer, mappen, speichern, fehler: fehler.length ? fehler.join(' ') : null };
 }
 
+/**
+ * Erzeuger für Testdaten (#1919): im Lasttest-Modus (ABLAGO_LASTTEST, auch in jedem weiteren Prozess) oder mit
+ * ABLAGO_LASTTEST_DATEN=ja für Messungen, Rauchtests und Handbuch-Bilder gegen ein frisches Ablago. Sonst gibt es sie
+ * nicht: Beispieldaten zum Ausprobieren kommen aus den Demo-Daten (#1918).
+ */
+export function testdatenAn(env: Record<string, string | undefined>): boolean {
+  const roh = (env.ABLAGO_LASTTEST_DATEN ?? '').trim().toLowerCase();
+  return (!!roh && !AUS.includes(roh)) || !!lasttestAus(env).wahl;
+}
+
 /** Wo das Skript liegt: im Image /app/lasttest/lasttest.mjs, in der Entwicklung server/test/lasttest.mjs. */
 export function lasttestSkript(env: Record<string, string | undefined>, kandidaten: string[]): string | null {
   if (env.ABLAGO_LASTTEST_SKRIPT) return env.ABLAGO_LASTTEST_SKRIPT;

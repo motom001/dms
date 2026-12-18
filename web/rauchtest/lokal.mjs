@@ -66,6 +66,8 @@ const umgebung = {
   PORT,
   ABLAGO_VERSION: 'rauchtest',
   ABLAGO_PROZESSE: '1',
+  // Testdaten-Erzeuger (#1919): Kern-Beispiele für die Rauchtests.
+  ABLAGO_LASTTEST_DATEN: 'ja',
 };
 
 console.log(`→ Ablago starten (Port ${PORT}, Daten in ${daten}, Datenbank ${dbName}) …`);

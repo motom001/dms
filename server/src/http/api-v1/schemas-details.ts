@@ -1,6 +1,7 @@
 /** OpenAPI-Schemas (#1278, vorher in `http/api-v1.ts`), Teil Mappe mit Einzelheiten. */
 import type { Schema } from './typen';
 import { uuid, ref, zeit, liste } from './schema-hilfen';
+import { KERN_DIALOGE } from '../../../../shared/src/paketaktionen';
 
 /** Vorlagen, Text setzen, Paket-Aktionen, Hinweise, Mappe mit Einzelheiten, Tabellen, Seiten, Aufgaben, Sammelaktionen, Erwähnungen und Notizen. */
 export const SCHEMAS_DETAILS: Record<string, Schema> = {
@@ -80,7 +81,7 @@ export const SCHEMAS_DETAILS: Record<string, Schema> = {
               type: 'array',
               items: { type: 'string', enum: ['lesen', 'dokument_hinzufuegen', 'aendern', 'mappen_anlegen', 'herausgeben'] },
             },
-            dialog: { type: 'string', enum: ['dms:vorlage'] },
+            dialog: { type: 'string', enum: [...KERN_DIALOGE] },
             gesperrt: { type: 'string', description: 'Grund, solange die Bedingung nicht zutrifft' },
           },
         },
@@ -131,10 +132,26 @@ export const SCHEMAS_DETAILS: Record<string, Schema> = {
           datei: { type: 'object', properties: { name: { type: 'string' }, groesse: { type: 'integer' } } },
         },
       },
-      kern: { type: 'string', enum: ['dms:vorlage'] },
+      kern: { type: 'string', enum: [...KERN_DIALOGE] },
     },
   },
   AktionsAntworten: { type: 'object', properties: { antworten: { type: 'object', additionalProperties: true } } },
+  PaketWennAusloesen: {
+    type: 'object',
+    description: 'Auslösung einer eigenen Wenn-Karte (#1318)',
+    properties: {
+      werte: {
+        type: 'object',
+        description: 'Nur die angemeldeten Schlüssel; Text (höchstens 500 Zeichen), Zahl oder Ja/Nein wie angemeldet',
+        additionalProperties: { oneOf: [{ type: 'string' }, { type: 'number' }, { type: 'boolean' }] },
+      },
+      mappe: { type: 'string', format: 'uuid', description: 'Pflicht, wenn die Karte Mappentypen angemeldet hat; sonst weglassen' },
+    },
+  },
+  Angenommen: {
+    type: 'object',
+    properties: { angenommen: { type: 'boolean', description: 'Immer true; sagt nicht, ob Automatisierungen daran hängen' } },
+  },
   HinweisEingabe: {
     type: 'object',
     required: ['text'],
@@ -330,6 +347,40 @@ export const SCHEMAS_DETAILS: Record<string, Schema> = {
     },
   },
   AufgabenListe: liste('Aufgabe'),
+  Termine: {
+    type: 'object',
+    description:
+      'Termine eines Zeitraums wie in „Zu erledigen“ → Monat (#528, #2165): Fristen, Erinnerungen und Aufgaben der lesbaren Mappen',
+    properties: {
+      heute: { type: 'string', format: 'date' },
+      von: { type: 'string', format: 'date' },
+      bis: { type: 'string', format: 'date' },
+      eintraege: {
+        type: 'array',
+        items: {
+          type: 'object',
+          properties: {
+            art: { type: 'string', enum: ['frist', 'erinnerung', 'aufgabe'] },
+            datum: { type: 'string', format: 'date' },
+            ab: { type: 'string', format: 'date', description: 'Seit wann die Aufgabe offen ist; sonst das Datum selbst' },
+            text: { type: 'string' },
+            mappeId: uuid,
+            mappeTitel: { type: 'string' },
+            typId: uuid,
+            faellig: { type: 'boolean', description: 'Steht schon als Aufgabe in „Zu erledigen“' },
+            feldKey: { type: 'string', nullable: true },
+            erinnerungId: uuid,
+            folgetermin: { type: 'boolean', description: 'Künftiger Termin einer wiederkehrenden Frist, noch nicht im Feld eingetragen' },
+          },
+        },
+      },
+      feiertage: {
+        type: 'object',
+        additionalProperties: { type: 'string' },
+        description: 'Gesetzliche Feiertage im Zeitraum: Datum → Name',
+      },
+    },
+  },
   AufgabeEingabe: { type: 'object', required: ['empfaengerId', 'text'], properties: { empfaengerId: uuid, text: { type: 'string' } } },
   Favorit: { type: 'object', properties: { favorit: { type: 'boolean' } } },
   Delegieren: { type: 'object', required: ['empfaengerId'], properties: { empfaengerId: uuid } },

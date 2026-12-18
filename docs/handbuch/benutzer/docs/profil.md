@@ -29,13 +29,14 @@ Das Fenster **Über Ablago** zeigt, was Ablago ist, welche **Version** gerade l�
 
 ## Mein Konto { #profil }
 
-Mein Konto ist aufgebaut wie die Ablage und die Werkbank: Du arbeitest von links nach rechts. Links wählst du einen Bereich – Konto, Sicherheit, Darstellung, Benachrichtigungen, Abwesenheit, Schnittstellen, Meine Daten und Fehler melden. In der Mitte stehen seine Punkte, zum Beispiel unter *Sicherheit* Passwort, Passkeys und Zwei-Faktor-Anmeldung. Rechts stellst du ein. Abwesenheit, Meine Daten und Fehler melden haben nur eine Seite, sie steht gleich rechts. Am Smartphone kommt das nacheinander: erst der Bereich, dann der Punkt. Oben geht es jeweils einen Schritt zurück.
+Mein Konto ist aufgebaut wie die Ablage und die Werkbank: Du arbeitest von links nach rechts. Links wählst du einen Bereich – Konto, Sicherheit, Darstellung, Benachrichtigungen, Abwesenheit, Meine Geräte, Schnittstellen, Meine Daten und Fehler melden. In der Mitte stehen seine Punkte, zum Beispiel unter *Sicherheit* Passwort, Passkeys und Zwei-Faktor-Anmeldung. Rechts stellst du ein. Abwesenheit, Meine Geräte, Meine Daten und Fehler melden haben nur eine Seite, sie steht gleich rechts. Am Smartphone kommt das nacheinander: erst der Bereich, dann der Punkt. Oben geht es jeweils einen Schritt zurück.
 
 ![Mein Konto](bilder/profil.png){ loading=lazy }
 
 ### Konto
 
 - **Name** – so erscheinst du bei „angelegt von“ und „zuletzt geändert von“ – und als Titel deiner Benutzer-Mappe.
+- <span id="profilbild"></span>**Profilbild** – gibt es, wenn die Verwaltung Profilbilder eingeschaltet hat. Dein Bild steht als kleiner Kreis oben rechts vor deinem Namen; ohne Bild stehen dort deine Initialen. Mit **Bild wählen** nimmst du ein Foto (JPEG, PNG oder WebP), schiebst es im Kreis zurecht, vergrößerst es mit **Größe** (oder mit den Pfeiltasten, + und −) und speicherst. Ablago speichert nur den Ausschnitt, klein und ohne Metadaten wie den Aufnahmeort. **Bild entfernen** löscht es endgültig. Meldest du dich über einen Anmeldedienst an (z. B. Microsoft 365), kann das Bild von dort kommen; das steht dann dabei. Hat die Verwaltung das Ändern nicht erlaubt, siehst du nur, woher dein Bild kommt.
 - **E-Mail-Adresse** – damit meldest du dich an, wenn ihr euch mit E-Mail-Adresse und Passwort anmeldet. Bei „Nur mit Passwort“ ist sie freiwillig und nur für Nachrichten von Ablago da. Zum Ändern brauchst du dein aktuelles Passwort. Verschickt Ablago E-Mails, bekommt die bisherige Adresse einen Hinweis – falls jemand anderes die Adresse geändert hat, merkst du es so.
 - <span id="anmeldung"></span>**Anmeldung** – wie ihr euch bei Ablago anmeldet. Das gilt für alle Konten; ändern kann es, wer „Gesamte Verwaltung“ hat.
     - **Nur mit Passwort:** kein Benutzername. Gibt es nur ein Konto, steht auf der Anmeldeseite nur das Passwortfeld; bei mehreren tippt jede Person auf die Kachel mit ihrem Namen und gibt ihr Passwort ein. Vor dem [Verwalten](#ablago-verwalten) fragt Ablago nicht noch einmal nach dem Passwort. Rückfragen vor großen Schritten wie dem Löschen bleiben, und nach mehreren falschen Passwörtern sperrt Ablago die Anmeldung wie sonst auch.
@@ -120,9 +121,10 @@ Mit der Zwei-Faktor-Anmeldung fragt Ablago nach dem Passwort zusätzlich einen s
 
 - **Design** – wie Ablago für dich aussieht. **Standard** folgt dem Design, das in der Werkbank festgelegt ist. Gilt für dein Konto auf allen Geräten.
 - **Schriftgröße** – klein, normal oder groß. Gilt nur für das Gerät, an dem du gerade sitzt; am Smartphone kannst du eine andere Größe wählen als am PC. Vor dem ersten [Rundgang](entdecken.md#rundgang) auf einem Gerät fragt Ablago einmal danach.
-- <span id="startseite"></span>**Startseite und Tipps** – **Mit der Startseite beginnen** schaltet die [Startseite](startseite.md) ein oder aus; ohne sie geht es nach der Anmeldung direkt zu *Zu erledigen*. **Vierte Kachel** wählt, was neben Zu erledigen, Neue Post und Nächster Termin steht: deine Favoriten oder eine Ansicht. **Tipp des Tages** schaltet den Punkt am [Assistenten](assistent.md#tipps) für den [Tipp des Tages](entdecken.md#tipps) ein oder aus.
+- <span id="startseite"></span>**Startseite und Tipps** – **Mit der Startseite beginnen** schaltet die [Startseite](startseite.md) ein oder aus; ohne sie geht es nach der Anmeldung direkt zu *Zu erledigen*. Welche Kacheln dort stehen, stellst du auf der Startseite selbst ein ([Startseite anpassen](startseite.md#anpassen)). **Tipp des Tages** schaltet den Punkt am [Assistenten](assistent.md#tipps) für den [Tipp des Tages](entdecken.md#tipps) ein oder aus.
 - <span id="geaenderte"></span>**Neues hervorheben → Geänderte Mappen** – **Geänderte Favoriten und eigene Mappen in Listen hervorheben** (Standard: an) setzt einen Punkt vor den Titel, bis du die Mappe öffnest. Was dahintersteckt, steht unter [Favoriten als Abo](ablage.md#favoriten-als-abo).
 - <span id="im-tab"></span>**Neues hervorheben → Neues im Tab** – **Offene Aufgaben und neue Post im Tab zeigen** (Standard: an): Liegt Ablago in einem Tab im Hintergrund, steht die Zahl vorn im Titel des Tabs und das Symbol trägt einen Punkt ([mehr](eingang.md#im-tab)). Aus: keine Zahl, kein Punkt, und Ablago fragt dafür auch nicht im Hintergrund nach. Gilt für dein Konto auf allen Geräten.
+  - <span id="browser-meldung"></span>**Auch als Benachrichtigung des Browsers, auf diesem Gerät** (Standard: aus): Kommt im Hintergrund etwas dazu, meldet der Browser „Es gibt etwas Neues in Ablago“ – ohne Zahl, Titel oder Absender, denn die Meldung erscheint auch auf dem Sperrbildschirm und auf gekoppelten Geräten. Beim Einschalten fragt der Browser um Erlaubnis; hast du sie früher abgelehnt, erlaubst du es in den Einstellungen der Seite (Schloss neben der Adresse). Es meldet nur, solange ein Tab mit Ablago offen ist, ohne fremden Push-Dienst, nicht im Verwaltungsmodus und nicht in Vertretung. Eine Ausnahme: Ist ein Auftrag fertig, den du in der Werkbank angestoßen hast, meldet der Browser auch im Verwaltungsmodus – aber nur das, etwa „Die Sicherung ist fertig“ ([Admin-Handbuch](https://help.ablago.app/admin/aktuell/uebersicht/#auftrag-fertig)).
 - **Spalten** – die Breite der Spalten und eingeklappte Bereiche merkt sich jedes Gerät. Ist etwas nicht mehr zu finden, stellt **Standard-Darstellung wiederherstellen** die ursprüngliche Aufteilung her.
 - **Entwicklermodus** – zeigt unten rechts, wie lange ein Seitenaufruf gedauert hat.
 
@@ -166,6 +168,24 @@ Alle Aufgaben, die gerade bei dir liegen, gibst du unter **Zu erledigen → Mehr
 
     ![Mehrere Aufgaben weitergeben](bilder/profil-abwesenheit-aufgaben.png){ loading=lazy }
 
+### Meine Geräte { #meine-geraete }
+
+Hier stehen die Programme und Geräte, die du mit deinem Ablago verbunden hast. Ablago gibt jedem genau so viel, wie es braucht: Thunderbird zum Beispiel darf nur E-Mails in deine *Neue Post* legen und sonst nichts lesen. Einen Schlüssel siehst und tippst du dabei nie.
+
+**Neues Gerät verbinden** fragt: *Was möchtest du verbinden?*
+
+- **Mailprogramm** – heute Thunderbird. Du installierst die Erweiterung „An Ablago“, trägst in Thunderbird die Adresse deines Ablago ein, und Thunderbird zeigt dir einen Code wie `K7PX-3MNA`. Den gibst du in Ablago ein. Ablago fragt dann **„Thunderbird möchte Post einliefern. Erlauben?“** und sagt dazu, ob die Anfrage aus deinem Heimnetz kam. Nach **Erlauben** steht in Thunderbird der Knopf **An Ablago**: Die E-Mail kommt samt Anhängen in *Neue Post*, wie eine [hineingezogene Mail](post.md#neue-post-anlegen-von-uberall). Ein Code gilt 10 Minuten.
+- **Etwas anderes / für Fachleute** führt zu den [API-Schlüsseln](#schnittstellen), wo du die Stufe selbst wählst.
+
+Outlook, Home Assistant, Homey, das Laufwerk und das Handy kommen später dazu; bis dahin stehen sie unter [Schnittstellen](#schnittstellen).
+
+In der Liste steht je Gerät, wann es **zuletzt benutzt** wurde, in Worten („vor 3 Minuten“), und ob es **aus deinem Heimnetz** oder **von außen** kam. **Trennen** wirkt sofort: Das Gerät kann danach nichts mehr schicken. Willst du es wieder nutzen, verbindest du es neu.
+
+??? info "„Warst du das?“ und lange nicht benutzt"
+    Hat sich ein Gerät bisher aus deinem Heimnetz gemeldet und kommt jetzt von außen, steht es oben gelb mit **Warst du das?**. Warst du es nicht, trenne es. Ein Gerät, das seit über 90 Tagen niemand benutzt hat, trägt den Vorschlag, es zu trennen. Ablago merkt sich je Gerät nur, ob es aus dem Heimnetz oder von außen kam, keine Adresse. Für jedes neue Gerät bekommst du eine Mail.
+
+    Wo du **im Browser** angemeldet bist, steht weiter unter *Sicherheit → Angemeldete Geräte*.
+
 ### Schnittstellen { #schnittstellen }
 
 <span id="api-schluessel"></span>**API-Schlüssel** – damit können andere Programme in deinem Namen auf Ablago zugreifen, etwa ein Scanner. Brauchst du das nicht, kannst du diesen Bereich übergehen. Passwortfelder liefert ein Schlüssel nur, wenn du beim Erzeugen **Passwörter lesen** ankreuzt. Unter **Rechte** wählst du eine Stufe:
@@ -181,6 +201,30 @@ Alle Aufgaben, die gerade bei dir liegen, gibst du unter **Zu erledigen → Mehr
     Wie du damit zum Beispiel einen Homey Pro einbindest, steht unter [Ablago in die Hausautomatisierung einbinden](hausautomatisierung.md); die Technik beschreibt das [Administratorhandbuch](https://help.ablago.app/admin/aktuell/api/#zaehler).
 
     **Laufwerk** – gibt es nur, wenn es in der Werkbank eingeschaltet ist. Dann bindest du deine Ablage im Explorer, im Finder oder in der Dateien-App ein; wie, steht unter [Als Laufwerk einbinden](laufwerk.md).
+
+<span id="kalender"></span>**Kalender** – gibt es nur, wenn das Paket „Kalender (CalDAV)“ installiert ist und du es nutzen darfst. Dann stehen deine Fristen, Erinnerungen und Aufgaben auch im Kalender auf deinem Handy, als ganztägige Termine. Du trägst ein:
+
+- **Adresse des Kalenders oder Servers** – nur `https://`. Am besten ein eigener Kalender „Ablago“; trägst du nur die Adresse des Servers ein, sucht das Paket ihn und legt ihn an, wo der Anbieter es erlaubt.
+- **Benutzername** und **App-Kennwort** – ein eigenes Kennwort nur für Ablago, nicht dein Hauptkennwort ([App-Kennwort](begriffe.md#app-kennwort)).
+- **Titel und Mappennamen mitschicken** – aus: Im Kalender steht nur „Frist“, „Erinnerung“ oder „Aufgabe“ mit einem Link zur Mappe. An: auch Titel und Mappenname; sie liegen dann bei deinem Kalender-Anbieter.
+
+**Verbindung prüfen** meldet sich an, sucht den Kalender und sagt, wie viele Einträge von Ablago darin stehen. Danach gleicht Ablago ein paar Minuten nach jeder Änderung ab und jede Nacht ([Abgleich](begriffe.md#abgleich)). Wie der letzte Abgleich lief, steht am Kalender, etwa „Zuletzt …: Abgeglichen: 14 Einträge“.
+
+??? info "Mehr dazu"
+    **Wo finde ich Adresse und App-Kennwort?**
+
+    | Anbieter | Adresse | App-Kennwort |
+    | --- | --- | --- |
+    | Nextcloud | die Adresse deiner Nextcloud, oder am Kalender **⋯ → Link kopieren** (interner Link) | *Einstellungen → Sicherheit → Neues App-Passwort* |
+    | iCloud | `https://caldav.icloud.com`, Benutzername ist die E-Mail-Adresse der Apple-ID | *account.apple.com → Anmelden und Sicherheit → App-spezifische Passwörter*; den Kalender „Ablago“ vorher in der Kalender-App anlegen |
+    | mailbox.org | `https://dav.mailbox.org`, Benutzername ist die E-Mail-Adresse | ein App-Passwort aus den Einstellungen |
+    | Posteo | `https://posteo.de:8443`, Benutzername ist die E-Mail-Adresse | – |
+
+    **Was in den Kalender geht:** nur, was du in Ablago sehen darfst, von 30 Tagen zurück bis ein Jahr voraus. Ablago schreibt nur eigene Einträge und lässt alle anderen in deinem Kalender in Ruhe. Deine Angaben siehst nur du; die Verwaltung sieht nur, dass du verbunden bist.
+
+    **Klappt die Anmeldung nicht mehr** (etwa weil du das App-Kennwort widerrufen hast), hält Ablago den Abgleich an und sagt es dir einmal. Prüf deine Angaben und speichere sie, dann geht es weiter.
+
+    **Trennen** nimmt die Einträge von Ablago wieder aus deinem Kalender und löscht danach deine Zugangsdaten. Den Kalender „Ablago“ selbst lässt es stehen. Klappt das Aufräumen nicht, bekommst du einen Hinweis, die Einträge selbst zu löschen.
 
 ### Meine Daten { #meine-daten }
 

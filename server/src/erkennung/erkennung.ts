@@ -10,6 +10,7 @@
  * ErkennungPositionen (erkennung-positionen.ts) → ErkennungAbgleich (erkennung-abgleich.ts) → ErkennungPost
  * (erkennung-post.ts) → Erkennung; Typen und Hilfen in erkennung-hilfen.ts.
  */
+import { dokumentabgleichVorschlaege } from './dokumentabgleich';
 import { ErkennungPost } from './erkennung-post';
 import type { ErkennungDienst } from './erkennung-basis';
 import type { Repo } from '../repo';
@@ -45,13 +46,17 @@ import {
   fuellfelder,
   wendeGutschriftAn,
   positionenAusText,
+  ohnePatientenzeilen,
 } from '../../../shared/src/erkennung';
 import { type ERechnung, erechnungText, vorschlaegeAusERechnung, textRechnung } from '../../../shared/src/erechnung';
 import { ohneErkennung } from '../../../shared/src/anlagen';
 import { Vorberechnung } from './vorberechnung';
+import { FehlendePakete } from './fehlendes-paket';
 import { istXmlDatei } from './erechnung';
 import { DokumentCodes, giroVorschlaege } from './codes';
+import { Zugehoerigkeit } from './gehoert-zu';
 import { Erledigen } from './erledigen';
+import { stammdatenHinweise } from './stammdaten';
 
 export { sichereZuordnung, type PostErkennung } from './erkennung-hilfen';
 
@@ -63,12 +68,17 @@ export class Erkennung extends ErkennungPost {
   ) {
     super();
     this.gelerntes = new Gelerntes(einst, repo, d);
-    this.klassifizierung = new Klassifizierung(d, this, repo, this.gelerntes);
+    this.fehlendePakete = new FehlendePakete(repo, einst);
+    this.klassifizierung = new Klassifizierung(d, this, repo, this.gelerntes, this.fehlendePakete);
     this.vorberechnung = new Vorberechnung(
       {
-        klassifiziere: (e, z) => this.klassifizierung.klassifiziere(e, z),
-        fuerTyp: (typId, e, z) => this.fuerTyp(typId, e, z),
+        klassifiziere: (e, z, o) => this.klassifizierung.klassifiziere(e, z, o),
+        fuerTyp: (typId, e, z, o) => this.fuerTyp(typId, e, z, o),
         abgleichDokumente: (e, z) => this.abgleichDokumente(e, z),
+        kiKlassifiziert: () => this.klassifizierung.kiKlassifiziert(),
+        kiFuerTyp: (typId) => this.kiFuerTyp(typId),
+        kiWann: () => this.kiWann(),
+        kiSchwelle: () => this.kiSchwelle(),
       },
       repo,
       einst,
@@ -77,6 +87,7 @@ export class Erkennung extends ErkennungPost {
     this.erledigen = new Erledigen(d, repo, (typId, e) => this.fuerTyp(typId, e));
     this.vorberechnung.danach = (postId, v) => this.erledigen.nachVorberechnung(postId, v);
     this.codes = new DokumentCodes(d, repo, () => this.standard());
+    this.zugehoerigkeit = new Zugehoerigkeit(repo, (z, ids) => this.d.rechtepruefung.lesbare(z, ids));
     // Mappentyp am Code (#1728): Codes nach der Vorberechnung rechnen sie neu.
     this.codes.gelesen = (mappe) => void this.vorberechnung.nachCodes(mappe);
     this.korrekturen = new Korrekturen(einst, repo, () => this.schwelle());
@@ -107,6 +118,8 @@ export class Erkennung extends ErkennungPost {
 
   /** „Wohin gehört das?“ mehrstufig (#939): Pakete mit dms:klassifizieren, Kern-Erkennung und Abgleich. */
   readonly klassifizierung: Klassifizierung;
+  /** Fehlendes Paket anbieten (#1920): gemerkte Mappentypen des Katalogs, Bitten an die Verwaltenden. */
+  readonly fehlendePakete: FehlendePakete;
   /** Aus Korrekturen gelernt (#1681): Typ je Absender, Kennwort je Absender und Feld. */
   readonly gelerntes: Gelerntes;
   /** Erkennung im Hintergrund vorberechnen (#1567): Beim Öffnen der Post wird nur gelesen. */
@@ -115,6 +128,8 @@ export class Erkennung extends ErkennungPost {
   readonly erledigen: Erledigen;
   /** Codes auf Dokumenten (#1723): von einem Paket mit dms:codes gelesen, für Felder mit der Erkennungsart „code“. */
   readonly codes: DokumentCodes;
+  /** „Gehört zu“ über den Aussteller (#1902). */
+  private readonly zugehoerigkeit: Zugehoerigkeit;
   /** Korrektur-Protokoll (#1676): „vorgeschlagen → gewählt“ beim Zuordnen, Trefferquote der letzten 30 Tage. */
   readonly korrekturen: Korrekturen;
   /** Selbsttest (#1675): Erkennung an der eigenen Ablage messen – nur lesen, nur Zahlen. */
@@ -189,6 +204,16 @@ export class Erkennung extends ErkennungPost {
     };
   }
 
+  /**
+   * Würde „Aus Dokument ausfüllen“ für diesen Typ einen KI-Dienst fragen (#1933)? Name des Pakets mit Netz, das gewählt,
+   * geladen und mit bestätigtem Datenabfluss ist; sonst null.
+   */
+  async kiFuerTyp(typId: string): Promise<string | null> {
+    const wahl = await this.wahlFuer(typId);
+    const p = this.anbieter?.pakete().find((x) => x.id === wahl.engine);
+    return p?.netz && wahl.abfluss ? p.name : null;
+  }
+
   /** Typ und Zugriff prüfen: bestehende Mappe braucht Bearbeiten, eine neue das Anlegen. */
   private async typFuer(typId: string, mappeId: string | undefined, z?: Zugriff): Promise<{ typ: Mappentyp; mappe?: Mappe }> {
     const typ = z ? z.typen.get(typId) : await this.repo().holeTyp(typId);
@@ -230,7 +255,13 @@ export class Erkennung extends ErkennungPost {
      * `ohne` und `eingebaut` für den Selbsttest (#1675): Gelerntes aus dieser Mappe zählt nicht; nur die eingebaute
      * Erkennung, auch wenn ein Paket gewählt ist.
      */
-    zusatz?: { erechnung?: ERechnung | null; ohne?: string; eingebaut?: boolean },
+    zusatz?: {
+      erechnung?: ERechnung | null;
+      ohne?: string;
+      eingebaut?: boolean;
+      /** Vorberechnung (#1933): ein Paket mit Netz (KI-Dienst) nicht fragen, die eingebaute Erkennung rechnet. */
+      ohneNetz?: boolean;
+    },
   ): Promise<TypVorschlaege> {
     const e = (eingabe ?? {}) as { text?: unknown; dokumente?: unknown; mappe?: unknown; positionen?: unknown };
     const { typ, mappe } = await this.typFuer(typId, typeof e.mappe === 'string' && e.mappe ? e.mappe : undefined, z);
@@ -277,7 +308,8 @@ export class Erkennung extends ErkennungPost {
     let ausPaket: Record<string, unknown> | null = null;
     let gekuerzt = false;
     const wahl = text.trim() && !zusatz?.eingebaut ? await this.wahlFuer(typ.id) : { engine: ENGINE_EINGEBAUT, abfluss: false };
-    if (wahl.engine !== ENGINE_EINGEBAUT) {
+    const netzSparen = (id: string) => !!zusatz?.ohneNetz && !!this.anbieter?.pakete().find((x) => x.id === id)?.netz;
+    if (wahl.engine !== ENGINE_EINGEBAUT && !netzSparen(wahl.engine)) {
       const p = this.anbieter?.pakete().find((x) => x.id === wahl.engine);
       const gesperrt = p ? await this.d.ki.kiSperreFuer(p.id) : () => false;
       const kiTyp = [...quellTypen].find((x) => gesperrt(x));
@@ -331,7 +363,8 @@ export class Erkennung extends ErkennungPost {
     const an = aussteller ? typ.felder.find((f) => f.key === 'an' && f.typ === 'referenz' && !felder.includes(f)) : undefined;
     for (const f of an ? [...felder, an] : felder) {
       if (f.typ !== 'referenz' || !zieleVon(f).length || !erlaubt(f)) continue;
-      const v = await this.verweisFuer(f, mitCode, angaben, z, { eigen, aussteller });
+      // Der Patient (#1902, „Patient: …“) ist nie der Aussteller.
+      const v = await this.verweisFuer(f, f.key === 'von' ? ohnePatientenzeilen(mitCode) : mitCode, angaben, z, { eigen, aussteller });
       if (v?.mappe) {
         roh[f.key] = { wert: f.mehrfach ? [v.mappe.id] : v.mappe.id, sicherheit: v.sicherheit, fundstelle: v.fundstelle };
         if (v.hinweis) hinweise.set(f.key, v.hinweis);
@@ -391,6 +424,8 @@ export class Erkennung extends ErkennungPost {
     wendeGutschriftAn(typ, vorschlaege, angaben.gutschrift, new Set(Object.keys(ausER)));
     // Lieferschein und Rechnung (#1043): Eine Mappe des Zieltyps, in deren Dokumenten die Nummer dieses Belegs steht.
     await this.nenntNummer(typ, vorschlaege, bezuege, erlaubt, z);
+    // Gehört zu (#1902): der offene Behandlungsfall bei dieser Praxis – nur ein Vorschlag, nie bei „an“ oder „von“.
+    await this.zugehoerigkeit.vorschlaege(typ, { vorschlaege, bezuege }, { text, a: angaben, eigen, abgleich: abgl, erlaubt, mappe, z });
     // Folgt aus (#886): Felder, die aus einem vorgeschlagenen Verweis folgen, bekommen ihren Vorschlag dazu.
     await this.d.mappenEingaben.folgeVorschlaege(typ, { vorschlaege, bezuege, neu }, z);
     // Aus Datum ableiten (#1648): z. B. Steuerjahr aus „Bis“ – die passende Mappe oder „… anlegen“.
@@ -398,6 +433,25 @@ export class Erkennung extends ErkennungPost {
     // Beim Auswählen übernehmen (#1037): Werte aus vorgeschlagenen Mappen, mit den Rechten der Person – erst hier, nach
     // einer Erkennung per Paket, damit sie nie an ein KI-Paket gehen (#796).
     await this.d.mappenEingaben.vorbelegenVorschlaege(typ, { vorschlaege, bezuege, neu }, erlaubt, mappe, z);
+    // Stammdatenabgleich (#1555): Nennt das Dokument eine andere IBAN, Anschrift … als die verknüpfte Mappe?
+    const stammdaten = text.trim()
+      ? await stammdatenHinweise({ repo: this.repo(), rechte: this.d.rechtepruefung }, typ, {
+          vorschlaege,
+          mappe,
+          angaben,
+          eigen,
+          giroIban: giro?.giro.iban,
+          z,
+        }).catch((x: unknown) => (leise('Stammdatenabgleich', 'ablage')(x), []))
+      : [];
+    // Abgleich „steht im Dokument“ (#1717): Werte der verknüpften Mappe im Text – nach den Verweisen, nie an ein KI-Paket.
+    await dokumentabgleichVorschlaege(typ, vorschlaege, {
+      text,
+      erlaubt,
+      mappe,
+      quelle: (f, id, zz) => this.d.mappenEingaben.lesbareQuelle(f, id, zz),
+      z,
+    });
     // Standard (#1903): etwa das Standardkonto für Überweisungen – nur, wenn sonst nichts dasteht.
     await this.standardVorschlaege(typ, { vorschlaege, bezuege }, { text, a: angaben, eigen, abgleich: abgl, erlaubt, mappe, z });
     if (verworfen.length)
@@ -445,6 +499,7 @@ export class Erkennung extends ErkennungPost {
         : {}),
       ...(positionen?.zeilen.length || positionen?.zurueckgehalten ? { positionen } : {}),
       ...(dazu.length ? { dazu } : {}),
+      ...(stammdaten.length ? { stammdaten } : {}),
     };
   }
 }

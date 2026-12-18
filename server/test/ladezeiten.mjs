@@ -7,7 +7,8 @@
  *   # messen (Median aus N Ladevorgängen je Seite und Benutzer)
  *   ABLAGO_URL=http://localhost:3100 N=5 node server/test/ladezeiten.mjs
  *
- * Braucht Playwright mit Chromium (aus web/rauchtest, dort `npm ci`, #1272).
+ * Braucht Playwright mit Chromium (aus web/rauchtest, dort `npm ci`, #1272). Das DMS muss mit ABLAGO_LASTTEST_DATEN=ja
+ * laufen, sonst gibt es Beispiele und Demo-Mappen nicht (#1919).
  * Die Regeln sind wie in einem Haushalt: Grundeinstellung ohne Löschen und Passwörter, die Rolle „Steuern und Finanzen“ darf alles, Aufgaben erlauben Bearbeiten,
  * Zahlungen und große Beträge (Vertrag, Rechnung) nur für die Rolle. Ben hat die Rolle, Clara nicht.
  */

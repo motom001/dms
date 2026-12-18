@@ -160,3 +160,89 @@ rauchtest('Handy: Datumsfeld mit Kalenderknopf, Kalender als Blatt ohne Überlau
   await kalender.waitFor({ state: 'detached' });
   assert.match(await feld.getByLabel(/^Fällig am/).inputValue(), /^\d{4}-\d{2}-\d{2}$/);
 });
+
+rauchtest(
+  'In die verknüpfte Mappe übernehmen: leere Felder angehakt, neue Werte zum Anhaken, nach dem Speichern (#1717)',
+  { als: LENA },
+  async (s) => {
+    const verwaltung = await sitzung(LENA);
+    await api('POST', '/api/konto/verwaltung', { cookie: verwaltung, body: { passwort: LENA.passwort } });
+    const typ = async (body) => (await api('POST', '/api/typen', { cookie: verwaltung, body })).daten;
+    const fahrzeug = await typ({
+      name: 'Fahrzeug Probe',
+      schluessel: 'fahrzeug_probe',
+      titelVorlage: '{kennzeichen}',
+      felder: [
+        { key: 'kennzeichen', label: 'Kennzeichen', typ: 'text' },
+        { key: 'hu_faellig', label: 'Nächste HU', typ: 'datum' },
+        { key: 'farbe', label: 'Farbe', typ: 'text' },
+        { key: 'fin', label: 'FIN', typ: 'text' },
+      ],
+    });
+    const zb = await typ({
+      name: 'Zulassungsbescheinigung Probe',
+      schluessel: 'zulassung_probe',
+      titelVorlage: 'Zulassung {ausgestellt}',
+      felder: [
+        {
+          key: 'fahrzeug',
+          label: 'Fahrzeug',
+          typ: 'referenz',
+          zielTypen: [fahrzeug.id],
+          uebernehmen: {
+            felder: { kennzeichen: 'kennzeichen', naechste_hu: 'hu_faellig', farbe: 'farbe' },
+            pruefen: { fin: 'fin' },
+            datum: 'ausgestellt',
+          },
+        },
+        { key: 'kennzeichen', label: 'Kennzeichen', typ: 'text' },
+        { key: 'naechste_hu', label: 'Nächste HU', typ: 'datum' },
+        { key: 'farbe', label: 'Farbe', typ: 'text' },
+        { key: 'fin', label: 'FIN', typ: 'text' },
+        { key: 'ausgestellt', label: 'Ausgestellt am', typ: 'datum' },
+      ],
+    });
+    const cookie = await sitzung(LENA);
+    const auto = (
+      await api('POST', '/api/mappen', {
+        cookie,
+        body: { typId: fahrzeug.id, werte: { kennzeichen: 'AF-MW 714', hu_faellig: '2025-06-30', fin: 'VEL1K0T0000012345' } },
+      })
+    ).daten;
+    const papier = (
+      await api('POST', '/api/mappen', {
+        cookie,
+        body: {
+          typId: zb.id,
+          werte: {
+            fahrzeug: auto.id,
+            kennzeichen: 'AF-MW 714',
+            naechste_hu: '2027-06-30',
+            farbe: 'Blau',
+            fin: 'VEL1K0T0000012345',
+            ausgestellt: '2025-06-12',
+          },
+        },
+      })
+    ).daten;
+    await s.goto(BASIS + `/ablage/${zb.id}/${papier.id}`);
+    const kasten = s.locator('[data-anker="mappe.uebernahme:fahrzeug"]');
+    await kasten.getByText('Beim Speichern in Fahrzeug Probe „AF-MW 714“ übernehmen').waitFor();
+    const farbe = kasten.getByRole('checkbox', { name: /Farbe: Blau/ });
+    const hu = kasten.getByRole('checkbox', { name: /Nächste HU/ });
+    assert.ok(await farbe.isChecked(), 'leer beim Fahrzeug: angehakt');
+    assert.ok(!(await hu.isChecked()), 'anderer Wert: nicht angehakt');
+    await kasten.getByText(/Neuer Wert laut Zulassungsbescheinigung Probe vom 12\.06\.2025/).waitFor();
+    assert.deepEqual(await axePruefen(s, ['[data-anker="mappe.uebernahme:fahrzeug"]']), []);
+    // Etwas ändern, damit gespeichert wird; danach hat das Fahrzeug die Farbe, die HU bleibt.
+    await s.locator('#feld-farbe').fill('Dunkelblau');
+    await kasten.getByRole('checkbox', { name: /Farbe: Dunkelblau/ }).waitFor();
+    await s.getByRole('button', { name: 'Mappe speichern' }).click();
+    await s.waitForFunction(async (id) => {
+      const r = await fetch(`/api/mappen/${id}`);
+      return (await r.json()).mappe?.werte?.farbe === 'Dunkelblau';
+    }, auto.id);
+    const nachher = (await api('GET', `/api/mappen/${auto.id}`, { cookie })).daten.mappe.werte;
+    assert.equal(nachher.hu_faellig, '2025-06-30');
+  },
+);

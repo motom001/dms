@@ -21,6 +21,7 @@ import {
   artVon,
   anschriftPasst,
   empfaengerAus,
+  EIGENES_KONTO,
   personenFelder,
   standardPersonen,
   standardWahl,
@@ -32,9 +33,6 @@ import { Fachfehler } from '../grundlagen/fehler';
 import { ohneErkennung } from '../../../shared/src/anlagen';
 import { istXmlDatei } from './erechnung';
 import { erechnungText } from '../../../shared/src/erechnung';
-
-/** Worte um eine IBAN, die sie als die des Lesers ausweisen (#1892): „von Ihrem Konto“, „Ihre IBAN“, „Kontoinhaber“. */
-const EIGENES_KONTO = /(?<![\p{L}])(?:Ihr(?:e|em|er|es)?[ \t]+(?:Konto|IBAN|Bankverbindung)|Kontoinhaber(?:in)?)(?![\p{L}])/iu;
 
 export abstract class ErkennungAbgleich extends ErkennungPositionen {
   /**
@@ -282,11 +280,16 @@ export abstract class ErkennungAbgleich extends ErkennungPositionen {
       return null;
     const werte = Object.fromEntries(
       Object.entries(
-        vorschlaegeAus(ziel, text, {
-          ...a,
-          person: null,
-          briefkopf: { ...(a.briefkopf ?? { fundstelle: a.person?.fundstelle ?? '' }), name: firma },
-        }),
+        vorschlaegeAus(
+          ziel,
+          text,
+          {
+            ...a,
+            person: null,
+            briefkopf: { ...(a.briefkopf ?? { fundstelle: a.person?.fundstelle ?? '' }), name: firma },
+          },
+          { kennungen: false },
+        ),
       )
         .filter(([k, v]) => typeof v.wert === 'string' && ziel.felder.some((x) => x.key === k && x.typ !== 'referenz'))
         .map(([k, v]) => [k, v.wert as string]),
