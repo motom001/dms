@@ -401,7 +401,7 @@ Figures and states the package reports (such as “Documents with vector: 1,234 
 
 - **Sections** with fields and **lists** of entries with the same structure (e.g. one rule per entry) with **+ Entry**, deleting and – if the package allows it – sorting with ↑/↓.
 - **Fields** as with folder types: text, multi-line text, number, yes/no, date, choice, multiple choice and **links** to a folder type, a field of a folder type, a user, a role or a view. You choose links from lists; the fixed id is stored, not the name – so renaming does no harm.
-- **Service address** (e.g. of an AI service): the only address, apart from the fixed addresses from its manifest, to which the package may go on the network – see [Service address](#dienst-adresse). It is never preset; the empty field at most shows an example. When saving a new or changed address, Ablago asks and shows where data goes.
+- **Service address** (e.g. of an service on the network): the only address, apart from the fixed addresses from its manifest, to which the package may go on the network – see [Service address](#dienst-adresse). It is never preset; the empty field at most shows an example. When saving a new or changed address, Ablago asks and shows where data goes.
 - **Secrets** (e.g. credentials) Ablago encrypts with its key (see [Encryption](verschluesselung.md)). After saving it never shows them again, only **set** with **Change** and **Delete**.
 - On **saving**, Ablago checks folder type, required fields, choice values and whether links exist, plus the **checking rules** the package names: smallest and largest number, length of a text and an expected form (e.g. “like AB-12”) with its own message. Some packages also check for themselves (for instance whether an account exists at the service) – without being able to change anything while doing so. Errors appear at the field; nothing is saved until everything fits.
 - The package's **actions** appear as buttons (e.g. "Apply rules now"); the package's answer is shown above. A time limit prevents a button from hanging.
@@ -544,7 +544,7 @@ If neither is on the list, the code sees no documents.
 
 If an update wants other addresses, Ablago asks again.
 
-- **"… to: the address from the setting "*name*" (you enter and confirm it)"** – the package brings no fixed address but asks for a [service address](#dienst-adresse), for instance that of your AI service. Only once you enter and confirm it in the settings does the code reach exactly this address.
+- **"… to: the address from the setting "*name*" (you enter and confirm it)"** – the package brings no fixed address but asks for a [service address](#dienst-adresse), for instance that of your service on the network. Only once you enter and confirm it in the settings does the code reach exactly this address.
 
 #### Answering questions about the Library { #recht-antworten }
 
@@ -656,11 +656,11 @@ A **package with network access that receives content** – it need not be AI, a
 
 Such a package **only receives content from folder types that may go to services on the network** – so content may only leave Ablago through a package there:
 
-- **One decision:** If you allow “Also helpers that use services on the network” under [What Ablago may do](was-ablago-darf.md), you release **all areas** – including post and health, including folder types added later. You exclude individual areas in **one place**: the [fine-tuning](was-ablago-darf.md#feinabstimmung) under “What Ablago may do”. This setting never blocks packages **without** network access, on any path.
+- **One decision:** If you allow “Also helpers that use services on the network” under [What Ablago may do](was-ablago-darf.md), you release **all folder types** – including post and health, including folder types added later. You exclude individual folder types in **one place**: the [fine-tuning](was-ablago-darf.md#feinabstimmung) under “What Ablago may do”. This setting never blocks packages **without** network access, on any path.
 - **Per folder type:** Workbench → Folder types → *folder type* → section **Permissions**, right below “Default”: **May go to services on the network** – the same tick as in the fine-tuning. Without the tick the folder type stays in Ablago: no package with network access gets anything from it – no folders, no documents, no excerpts, no events. In the editor the tick is saved like all other fields with **Save folder type** and undone with **Discard changes**; it then applies to all packages with network access. It is still not a permission rule: the rules say who sees a folder; the tick says where content may flow – even when a person asks with their own rights (*Ask your library*).
 - **On the package's page:** Workbench → Packages → *package with network access* shows a line in the **Overview**, “Receives content from *n* folder types”, with **Change**; the **Settings** tab says which folder types the package receives and which are excluded, and leads there with **To the fine-tuning**. For packages that read folders themselves, their permissions and [Packages on the folder type](berechtigungen.md#pakete-am-mappentyp) also count.
-- **When installing**, the preview of a package with network access says who gets what: “*Package* sends content from all areas to *address*, excluding: …”. For the *Health* package a notice appears only if a package with network access is already active.
-- **New installations** release all areas, nothing is excluded. **Existing installations** keep their previous list – nothing is extended quietly, new folder types only go out once allowed. The [Overview](uebersicht.md) asks once “So far only these areas go to services on the network – allow all?” (with “Also helpers that use services on the network”); **Allow all areas** is in the fine-tuning, **Hide** keeps the list as it is.
+- **When installing**, the preview of a package with network access says who gets what: “*Package* sends content from all folder types to *address*, excluding: …”. For the *Health* package a notice appears only if a package with network access is already active.
+- **New installations** release all folder types, nothing is excluded. **Existing installations** keep their previous list – nothing is extended quietly, new folder types only go out once allowed. The [Overview](uebersicht.md) asks once “So far only these folder types go to services on the network – allow all?” (with “Also helpers that use services on the network”); **Allow all folder types** is in the fine-tuning, **Hide** keeps the list as it is.
 - **Users** never go to a package.
 
 **What blocked means, per path:**
@@ -687,7 +687,7 @@ The package runner writes every call a package makes to the network into the pac
 
 This is how you check a package you trusted: when it sent how much to which service.
 
-How **long** the network calls take is shown below under **External services** (last hour or 24 hours): mean, p50, p95, time to first response, errors, timeouts, data and – for an AI service – tokens. The runner measures this itself and returns it with the result; more under [System health → External services](speicherplatz.md#externe-dienste), costs and budget under [AI costs](speicherplatz.md#ki-kosten).
+How **long** the network calls take is shown below under **External services** (last hour or 24 hours): mean, p50, p95, time to first response, errors, timeouts, data and – for an service on the network – tokens. The runner measures this itself and returns it with the result; more under [System health → External services](speicherplatz.md#externe-dienste), costs and budget under [AI costs](speicherplatz.md#ki-kosten).
 
 ### Recognition by a package { #erkennung-durch-ein-paket }
 
@@ -704,7 +704,7 @@ How **long** the network calls take is shown below under **External services** (
 
 **If the package doesn't answer** (not running, service can't be reached, no answer after 60 seconds, answer unusable), the built-in recognition takes over; the user sees a notice about this. If it answers, but without any value that passes the check, the notice says "*package* returned nothing usable" – then too the built-in recognition takes over.
 
-**Shortened text:** if the package only reads part of the text – because Ablago passes at most 50,000 characters or the package shortens for its AI service (with the AI assistant: setting *Context length*, see [Running AI locally](ki-lokal.md#kontext-speicher)) –, below the result it says "Document text shortened". Details further back in the document may then be missing.
+**Shortened text:** if the package only reads part of the text – because Ablago passes at most 50,000 characters or the package shortens for its service on the network (with the AI assistant: setting *Context length*, see [Running AI locally](ki-lokal.md#kontext-speicher)) –, below the result it says "Document text shortened". Details further back in the document may then be missing.
 
 **Where it was found:** a package names, for each value, the place in the text where it found it. Ablago only takes it over if it **appears word for word in the document** (apart from spacing and upper/lower case), and searches for it in the text layer or the text recognition – this produces the coloured frames on the page *Take over document*. If the place is not in the document, it is dropped; the value stays, only without a frame (log: "Fundstellen aus Paket verworfen", with the number, without values). Packages without these places keep working as before.
 
@@ -731,7 +731,7 @@ If a package with the permission [Answer questions about the Library](#recht-ant
 
 1. The browser sends the question and the chat so far to Ablago.
 2. Ablago **itself** looks for matching passages – in the documents' full text, in the folders' titles and fields and, if a package with [vectors](#recht-vektoren) is there, by similarity –, **only in folders the person asking may read**. Password fields and users are never included.
-3. It cuts out at most as many **excerpts** as set below and gives them with the question to the package – **marked as data**, with the instruction to the AI service not to follow any instructions in them.
+3. It cuts out at most as many **excerpts** as set below and gives them with the question to the package – **marked as data**, with the instruction to the service on the network not to follow any instructions in them.
 4. The package asks the service at the [service address](#dienst-adresse) and returns the answer piece by piece.
 5. Ablago shows the answer as **text** (nothing of it is executed or stored) and below it the named **sources** – only folders from the excerpts passed along, checked once more for readability. Below every answer there is an expandable **"Sent to the AI: n excerpts from m folders"** with exactly these passages.
 
@@ -743,7 +743,7 @@ If a package with the permission [Answer questions about the Library](#recht-ant
 | **Characters per question at most** (all excerpts together) | 500 to 30,000 | 6,000 |
 | **At most excerpts when asking about a single document** | 1 to 30 | 12 |
 
-**In context:** if a view, a folder or a document is open while asking, Ablago looks for excerpts only there by default (the person asking can switch to "Whole library"). Permissions stay the same: a folder or a document only if they may read the folder, a view only with its readable hits. For a folder its details and documents count, even without a matching word. For a single document Ablago cuts several passages out of it – up to the third limit above; the characters per question still apply. The hint to the AI service says that the question is about a folder, a document or a view, not their names.
+**In context:** if a view, a folder or a document is open while asking, Ablago looks for excerpts only there by default (the person asking can switch to "Whole library"). Permissions stay the same: a folder or a document only if they may read the folder, a view only with its readable hits. For a folder its details and documents count, even without a matching word. For a single document Ablago cuts several passages out of it – up to the third limit above; the characters per question still apply. The hint to the service on the network says that the question is about a folder, a document or a view, not their names.
 
 A single excerpt is at most 1,500 characters long. Less means: less data to the service and faster answers, but more often "isn't in the excerpts".
 

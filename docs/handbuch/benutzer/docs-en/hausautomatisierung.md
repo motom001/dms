@@ -9,7 +9,7 @@ The home automation only gets **numbers**: how much new post, how much is under 
 | System | Status |
 | --- | --- |
 | **Homey Pro** | App **Ablago** – values on the device and Flow cards such as "New post arrived" and "Deadline becomes due". Guide in the [README of the Homey app](https://github.com/motom001/dms-clients/blob/main/homey/README.md). |
-| **Home Assistant** | later ([motom001/dms-clients#3](https://github.com/motom001/dms-clients/issues/3)) |
+| **Home Assistant** | Integration **Ablago** – the numbers as sensors. Instructions in the [integration's README](https://github.com/motom001/dms-clients-homeassistant/blob/main/README.md). |
 | Others (Node-RED, ioBroker, your own scripts) | via the [counter interface](https://help.ablago.app/admin/aktuell/en/api/#zaehler) with the same key |
 
 ??? info "More"
@@ -23,8 +23,8 @@ The home automation only gets **numbers**: how much new post, how much is under 
 The home automation signs in with an **API key**. Use the level **counters only** for it:
 
 1. Sign in as the person whose numbers should be shown – the numbers always apply to the key's user and within their permissions.
-2. Open **My account → Connections → API keys** (click your name at the top right) and create a new key, e.g. "Homey".
-3. Under **Permissions**, choose the level **counters only**.
+2. Open **My account → [My devices](profil.md#meine-geraete)** (click your name at the top right), then **Connect a new device** and **Home: Homey** or **Home: Home Assistant**. With **Create key** Ablago creates a **numbers only** key right away. For other systems you create it yourself under **My account → Connections → API keys**, e.g. "ioBroker".
+3. If you choose it yourself, pick the level **numbers only** under **Permissions**.
 4. Copy the key straight away (it begins with `dms_`) – it is only shown in full now – and enter it in the home automation together with the address of your Ablago (e.g. `https://dms.home.arpa`).
 
 ??? info "More"

@@ -1759,7 +1759,7 @@ async function main() {
   // eigene Startseite. Am Ende zurück zur Vorgabe, damit spätere Bilder die Startseite ab Werk zeigen.
   await geheZu(s, '/ablage/start');
   await s.locator('[data-kachel]').first().waitFor();
-  await s.getByRole('button', { name: w('Startseite anpassen') }).click();
+  await s.locator('[data-anker="startseite.anpassen"]').click(); // Knopf „Anpassen“ oben rechts (#2206)
   const dazu = s.locator('[data-anker="startseite.hinzufuegen"]');
   const ansichtWahl = dazu.getByRole('combobox', { name: w('Ansicht'), exact: true });
   const vertraege = (await ansichtWahl.locator('option').allInnerTexts()).find((o) => /^(Vertrag|Contract)/.test(o.trim()));
@@ -1786,7 +1786,7 @@ async function main() {
   await s.getByRole('button', { name: w('Fertig') }).click();
   await s.locator('[data-anker="startseite.anpassen"]').waitFor();
   await bild(s, 'startseite-eigene');
-  await s.getByRole('button', { name: w('Startseite anpassen') }).click();
+  await s.locator('[data-anker="startseite.anpassen"]').click(); // Knopf „Anpassen“ oben rechts (#2206)
   await s.getByRole('button', { name: w('Zurück zur Vorgabe') }).click();
   await s.getByRole('button', { name: w('Fertig') }).click();
   // Assistent unten rechts (#1219), Reiter „Tipps“. Ein Antwort-Paket gibt es bei den Aufnahmen nicht – die Seite bekommt
@@ -1823,7 +1823,7 @@ async function main() {
   await geheZu(s, `/ablage/${d.benutzerTyp.id}/${d.mitglied.id}`);
   await bild(s, 'benutzer-mappe');
 
-  // Berechtigungen (#123–#127, #142): Regeln am Mappentyp Vertrag, Prüfung, „Meine Rechte“ eines Mitglieds
+  // Berechtigungen (#123–#127, #142): Regeln am Mappentyp Vertrag, Prüfung, „Meine Berechtigungen“ eines Mitglieds
   await api('PUT', `/api/werkbank/berechtigungen/${vertrag.id}`, {
     bestaetigt: true,
     berechtigungen: {
@@ -1882,7 +1882,7 @@ async function main() {
     await km.addCookies([{ name, value: wert, url: BASIS }]);
     const sm = await km.newPage();
     await geheZu(sm, '/profil/konto/rechte');
-    const blatt = sm.locator('.blatt', { hasText: w(/^Meine Rechte/) });
+    const blatt = sm.locator('.blatt', { hasText: w(/^Meine Berechtigungen/) });
     await blatt.locator('table').waitFor();
     await blatt.scrollIntoViewIfNeeded();
     const box = await blatt.boundingBox();
@@ -1969,7 +1969,7 @@ async function main() {
 
   // Profil (#69) und Fehler melden (#70); seit #1826 dreigeteilt: links die Bereiche, Mitte die Punkte, rechts das Formular.
   await geheZu(s, '/profil/sicherheit/geraete');
-  await s.getByRole('heading', { name: w('Meine angemeldeten Geräte') }).waitFor();
+  await s.getByRole('heading', { name: w('Wo du angemeldet bist') }).waitFor();
   await bild(s, 'profil', { fullPage: true });
   // #420, #725: Startseite und „Geänderte Mappen“ unter Darstellung, Benachrichtigungen nur noch Benachrichtigungen.
   await geheZu(s, '/profil/darstellung/hervorheben');

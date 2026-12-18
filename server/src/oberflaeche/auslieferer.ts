@@ -185,6 +185,11 @@ function sendeDatei(req: FastifyRequest, reply: FastifyReply, d: Datei) {
   return reply.send(createReadStream('', { fd }));
 }
 
+/** Einen Eintrag einer anderen Liste senden (#2115: Handbuch mit Bildern im Datenordner) – dieselben Regeln. */
+export function sendeEintrag(reply: FastifyReply, d: Datei) {
+  return sendeDatei(reply.request, reply, d);
+}
+
 /**
  * Adresse → Eintrag der Liste: `/x/y.js` → `x/y.js`, `/ordner/` → `ordner/index.html`. Nur exakte Einträge; was die
  * Liste nicht kennt (auch `..`, doppelte Schrägstriche, Backslashes), ergibt null.

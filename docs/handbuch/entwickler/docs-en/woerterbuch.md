@@ -36,6 +36,7 @@ Ablago's code, interface and manuals use the same German words. This list gives,
 | Brief aus Vorlage | `textsatz`, `Text setzen` | Letter from template |
 | Darf an Dienste im Netz gehen | `ki_typen`, `istKiPaket (intern weiter KI)` | May go to services on the network |
 | Demo-Daten | `demodaten` | Demo data |
+| Dienste im Netz | `ki (externer Dienst)`, `ki_typen` | Services on the network |
 | Dienstkonto | `benutzer.art = 'dienst'` | Service account |
 | Dokument | `Dokument` | Document |
 | E-Rechnung | `erechnung` | E-invoice |
@@ -120,6 +121,7 @@ Ablago's code, interface and manuals use the same German words. This list gives,
 | Wenn-Karte eines Pakets | `WennPaket`, `art: paket`, `code.wenn_karten`, `/api/v1/pakete/wenn/{karte}` | If card of a package |
 | Werkbank anpassen | `WerkbankAnsicht`, `VORLAGEN` | Customise the workbench |
 | Werkbank-Karte | `BETRIEB_WENN`, `DannKarte art: sicherung`, `SYSTEMKONTO_WERKBANK` | Workbench card |
+| Wo du angemeldet bist | `sitzungen` | Where you're signed in |
 | Woran man ihn erkennt | `Mappentyp.erkennbarAn` | How to recognise it |
 | Zeitraum | `zeitraum`, `Zeitraum`, `shared/src/feldarten.ts` | Period |
 | Ziel nach außen | `AussenZiel`, `automatisierung_ziele`, `zielFuer` | Destination outside |

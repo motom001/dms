@@ -188,7 +188,8 @@ function Dialog({ o, stand, schliesse }: { o: Offen; stand: Verwaltungsstand | n
           </p>
         )}
         <div className="rueckfrage-knoepfe">
-          <Knopf onClick={() => schliesse(false)}>{t('konten.verwaltung.dialog.abbrechen')}</Knopf>
+          {/* #2200: Beim Wiederaufnehmen kein „Abbrechen“ neben „Verwaltung beenden“ – Esc schließt wie bisher. */}
+          {!wieder && <Knopf onClick={() => schliesse(false)}>{t('konten.verwaltung.dialog.abbrechen')}</Knopf>}
           {wieder && (
             <Knopf
               onClick={() =>

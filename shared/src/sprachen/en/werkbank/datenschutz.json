@@ -325,7 +325,7 @@
   "auskunft.benutzer.mappe.ja": "with {dokumente} documents, {notizen} notes, {historie} history entries",
   "auskunft.benutzer.mappe.nein": "is no longer in the archive",
   "auskunft.benutzer.anmeldung": "Sign-in",
-  "auskunft.benutzer.anmeldung.text": "{sitzungen} signed-in devices, {passkeys} passkeys, {schluessel} API keys (only name and times)",
+  "auskunft.benutzer.anmeldung.text": "{sitzungen} sign-ins (where signed in), {passkeys} passkeys, {schluessel} API keys (only name and times)",
   "auskunft.benutzer.zwei-faktor": "Two-factor sign-in",
   "auskunft.benutzer.an": "on",
   "auskunft.benutzer.aus": "off",

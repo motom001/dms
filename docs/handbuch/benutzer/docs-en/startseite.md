@@ -60,7 +60,7 @@ In a new Ablago there is nothing to count yet. Then the home page shows three st
 
 ## Customise home page {#anpassen}
 
-At the very bottom of the home page there is a small **Customise home page**. Use it to put your home page together yourself. What you do here applies only to you; everyone else keeps their own home page. If you change nothing, you see the home page as shipped and need to do nothing.
+At the top right of the home page there is the **Customise** button. Use it to put your home page together yourself. What you do here applies only to you; everyone else keeps their own home page. If you change nothing, you see the home page as shipped and need to do nothing.
 
 ![Customise home page: above each tile a bar with handle, arrows, size and ×, below it "Add tile"](bilder/startseite-anpassen.png)
 

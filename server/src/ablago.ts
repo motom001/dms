@@ -30,7 +30,8 @@ import { liesDateienErgebnis } from './mappen';
 import { Notfallzugang } from './notfall/notfall';
 import { Verwaltung } from './werkbank/verwaltung';
 import { pgEinstellungen } from './einstellungen/einstellungen';
-import { eigeneVersion } from './system/system';
+import { eigeneVersion, releaseVersion } from './system/system';
+import { HilfeMitBildern } from './oberflaeche/hilfe-bilder';
 import { createServer, type Server } from 'node:http';
 import { Lasttestmodus, lasttestSkript, pruefeZiel, testdatenAn } from './lasttest/lasttestmodus';
 import { type GruppenStand } from './lasttest/prozessgruppen';
@@ -120,6 +121,9 @@ const { dienst, konten, personenMitSprache, sprachpakete, wartung, anVerwaltende
   sprachen,
   spDeps,
 });
+// Handbuch mit Bildern (#2115): nachgeladen in files/hilfe/; nach einem Update holt der Leiter die passende Fassung nach.
+const hilfeMitBildern = new HilfeMitBildern({ ordner: join(ordner.dateien, 'hilfe'), version: releaseVersion(eigeneVersion()) });
+if (leiter) hilfeMitBildern.starteNachladen();
 // Wartungsmodus (#1549): nichts geht hinaus – auch keine E-Mail (Benachrichtigungen, Zusammenfassung, Meldungen).
 betrieb.ruht = () => wartung.aktiv;
 /** Name der Ablage: wie eingestellt, sonst der Schriftzug der Marke. */
@@ -491,6 +495,7 @@ const app = await baueApp(dienst, konten, {
   mandantName: () => mandantNamen(sql, cfg.haushalt).name(),
   apiSchluessel,
   betrieb,
+  hilfeMitBildern,
   tresor,
   texterkennung,
   vorschau,

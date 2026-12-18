@@ -4,23 +4,28 @@
  * und ohne X-DMS – es gibt kein Cookie, das eine fremde Seite ausnutzen könnte). Erlauben, Ablehnen, Liste und
  * Trennen gehen nur angemeldet aus der eigenen Oberfläche.
  */
-import { geraeteArt, LANGE_NICHT_TAGE } from '../../../shared/src/geraete';
-import { L, ok, leer, b, ich, ohneVertretung } from '../http/routen-hilfen';
+import { geraeteArt, LANGE_NICHT_TAGE, schluesselArt } from '../../../shared/src/geraete';
+import { Fachfehler } from '../grundlagen/fehler';
+import { L, ok, leer, b, ich, ohneVertretung, verlangeFrisch } from '../http/routen-hilfen';
 import { ueberlastBereich } from '../http/ueberlast';
 import type { RoutenKontext } from '../http/routen-kontext';
 import type { Route } from '../http/routen-typen';
 import { t } from '../sprache/sprache';
-import type { ApiSchluessel } from './apischluessel';
+import { brauchtBestaetigung, type ApiSchluessel } from './apischluessel';
 import { Koppeln } from '.';
 
 const TAG_MS = 24 * 60 * 60 * 1000;
 
-/** Ein verbundenes Gerät, wie die Liste es zeigt – ohne Schlüssel, ohne Adresse. */
+/**
+ * Ein verbundenes Programm, wie die Liste es zeigt – ohne Schlüssel, ohne Adresse. Seit #2197 jeder eigene Schlüssel:
+ * gekoppelte Geräte, Programme aus dem Assistenten (Homey, Home Assistant, CustosHome) und Schlüssel, die jemand unter
+ * Schnittstellen selbst angelegt hat (`art: null`, etwa für ein MCP-Programm oder ein Skript).
+ */
 function geraetAnsicht(s: ApiSchluessel, jetzt = Date.now()) {
   const seit = Date.parse(s.zuletztBenutzt ?? s.erstellt);
   return {
     id: s.id,
-    art: s.geraet!,
+    art: geraeteArt(s.geraet)?.kennung ?? null,
     name: s.name,
     recht: s.recht,
     erstellt: s.erstellt,
@@ -36,7 +41,7 @@ export function geraeteRouten(k: RoutenKontext): Route[] {
   const { schluessel, konten, dienst } = k;
   let koppeln: Koppeln | undefined;
   const kop = () => (koppeln ??= new Koppeln(dienst.kurzzustand, schluessel));
-  const meine = async (a: Parameters<Route['handler']>[0]) => (await schluessel().liste(ich(a))).filter((s) => !!s.geraet);
+  const meine = async (a: Parameters<Route['handler']>[0]) => schluessel().liste(ich(a));
   return [
     /* ---------- Das Gerät (ohne Anmeldung) ---------- */
     {
@@ -93,6 +98,24 @@ export function geraeteRouten(k: RoutenKontext): Route[] {
           await konten.meldeNeuenZugang(ich(a), 'api-schluessel', { name: r.art.name, recht: t.frei(`api.stufe.${r.art.recht}`) });
         } else L.konto.info('Gerät abgelehnt', { art: r.art.kennung, herkunft: r.herkunft });
         return ok({ erlaubt: e.erlauben === true, art: r.art.kennung, name: r.art.name });
+      },
+    },
+    {
+      // #2197: Programme, die einen Schlüssel eingetragen bekommen (Homey, Home Assistant, CustosHome). Die Stufe kommt
+      // aus der Geräte-Tabelle; was mehr als „nur Zähler“ darf, braucht wie unter API-Schlüssel eine frische Anmeldung.
+      methode: 'POST',
+      pfad: '/api/konto/geraete/schluessel',
+      zugang: 'angemeldet',
+      handler: async (a) => {
+        ohneVertretung(a);
+        const art = schluesselArt((b(a) as { art?: unknown }).art);
+        if (!art) throw new Fachfehler(422, t('api.geraete.unbekannt'));
+        if (brauchtBestaetigung(null, { recht: art.recht, passwoerter: false, ablauf: null })) verlangeFrisch(konten, a, 'api-schluessel');
+        const r = await schluessel().fuerGeraet(ich(a), art, null);
+        L.konto.info('Schlüssel für ein Programm erzeugt', { art: art.kennung, recht: r.recht, praefix: r.praefix });
+        if (r.recht !== 'zaehler')
+          await konten.meldeNeuenZugang(ich(a), 'api-schluessel', { name: r.name, recht: t.frei(`api.stufe.${r.recht}`) });
+        return ok({ id: r.id, name: r.name, recht: r.recht, schluessel: r.schluessel }, 201);
       },
     },
     {

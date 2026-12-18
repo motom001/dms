@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'rea
 import { ApiFehler } from './api/anfrage';
 import { kontoApi, type WartungOeffentlich, type ZweiteWege } from './api/konto';
 import { Karte } from './kartenseite';
+import { kachelName } from './kachelname';
 import { WartungsHinweis } from './wartung';
 import { Hilfe } from './Hilfe';
 import { passkeysImBrowser, passkeyVerwenden } from './passkey';
@@ -97,6 +98,7 @@ export function NurPasswortAnmelden({ konten, ohnePasswort, wartung, passkey, fe
               <Knopf
                 art="eigen"
                 className="anmeldekachel"
+                title={kachelName(k.name) !== k.name.trim() ? k.name : undefined}
                 onClick={() => {
                   setKonto(k);
                   setFehler(undefined);
@@ -105,7 +107,7 @@ export function NurPasswortAnmelden({ konten, ohnePasswort, wartung, passkey, fe
                 <span className="anmeldekachel-bild" aria-hidden="true">
                   {anfang(k.name)}
                 </span>
-                <span className="anmeldekachel-name">{k.name}</span>
+                <span className="anmeldekachel-name">{kachelName(k.name)}</span>
               </Knopf>
             </li>
           ))}
