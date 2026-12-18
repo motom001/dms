@@ -259,7 +259,9 @@ Manche Pakete mit Code melden **eigene Wenn-Karten** an, etwa „Neue Rechnung e
 
 ## Nach außen melden { #nach-aussen }
 
-Zwei Dann-Karten geben etwas aus Ablago hinaus: **URL aufrufen** (an ein anderes System, etwa die Hausautomatisierung oder ein Monitoring) und **E-Mail senden**. Beides ist eine bewusste Entscheidung der Verwaltung: Einrichten darf nur, wer *Automatisierungen* verwaltet; [Pakete](#aus-paketen) bringen diese Karten nie mit. Was hinausgeht, steht auch unter [Was deine Ablage verlässt](datenschutz.md#was-deine-ablage-verlasst).
+Zwei Dann-Karten geben etwas aus Ablago hinaus: **URL aufrufen** (an ein anderes System, etwa die Hausautomatisierung oder ein Monitoring) und **E-Mail senden**. Beides ist eine bewusste Entscheidung der Verwaltung: Einrichten darf nur, wer *Automatisierungen* verwaltet; [Pakete](#aus-paketen) liefern nie Automatisierungen mit diesen Karten mit. Was hinausgeht, steht auch unter [Was deine Ablage verlässt](datenschutz.md#was-deine-ablage-verlasst).
+
+Beide Karten bringt das offizielle Paket **Nach außen** mit (Werkbank → Pakete). Weil sie Daten ins Netz schicken, gibt es sie nur, wenn Ablago unter [Was Ablago darf](was-ablago-darf.md) „Auch Helfer, die Dienste im Netz nutzen“ darf. Ohne das Paket, wenn es angehalten ist oder unterhalb dieser Antwort fehlen die Karten in der Auswahl; vorhandene Karten bleiben bearbeitbar, laufen aber nicht und nennen den Grund. Senkst du die Antwort, stehen die eingeschalteten Automatisierungen mit diesen Karten vorher in der Liste. Nutzte deine Ablage die Karten schon vor diesem Paket, laufen sie nach dem Update ohne das Paket weiter, solange Ablago Dienste im Netz nutzen darf. Ausgeführt werden die Karten in Ablago selbst – mit allen Schutzmaßnahmen unten; kein anderes Paket kann sie anbieten.
 
 ### Ziele nach außen { #ziele-nach-aussen }
 

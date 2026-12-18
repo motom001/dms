@@ -32,6 +32,7 @@
   "pakete.manifest-yaml-ungueltige-id": "manifest.yaml: invalid ID.",
   "pakete.manifest-yaml-herausgeber": "manifest.yaml: herausgeber “{wert}” is not a reversed domain – e.g. org.example (lower-case letters, digits and hyphens, at least two parts with a dot, at most 64 characters, no xn--).",
   "pakete.herausgeber-nicht-offiziell": "The package names {herausgeber} as its publisher – only the official packages are named like that. But it doesn’t come from the official catalogue; Ablago won’t install it.",
+  "pakete.nach-aussen-nicht-offiziell": "The package wants to offer “Call URL” and “Send e-mail” – only the official package from the Ablago catalogue may do that. Ablago does not install it.",
   "pakete.anderer-herausgeber": "Another package “{id}” from {alt} is already installed ({name}). This one comes from {neu} – Ablago won’t replace the installed package. If you want to switch, remove the installed one first.",
   "pakete.umzug": "The package is now called “{neu}” (previously “{alt}”). The update moves the installation – folder types, settings and data stay, no second package is created.",
   "pakete.umzug-andere-quelle": "“{neu}” would take over the installed package “{alt}”, but comes from a different source. Moving to a new ID only works from the same source (the same catalogue, or uploaded again).",

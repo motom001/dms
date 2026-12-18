@@ -9,6 +9,7 @@ import {
   DMS_ALIAS,
   veralteteVerweise,
   gleicheRechte,
+  hatSchnittstelle,
   rechtePunkte,
   dmsPasst,
   neuestePassende,
@@ -115,7 +116,11 @@ export abstract class PaketPlanSchritte extends PaketVorschauTeile {
     this.pruefeHerausgeber(l);
     this.pruefeUmzug(l);
     this.pruefeErgaenzung(l);
-    return this.herausgeberStand(l);
+    const stand = this.herausgeberStand(l);
+    // Nach außen (#1564): „URL aufrufen“ und „E-Mail senden“ bringt nur das offizielle Paket, belegt aus dem Katalog.
+    if (hatSchnittstelle(l.paket.code?.info, 'dms:nach-aussen') && !(istOffiziellerHerausgeber(l.herausgeber) && stand.geprueft))
+      problem(l, 'nach-aussen-nicht-offiziell', t('meldungen.pakete.nach-aussen-nicht-offiziell'));
+    return stand;
   }
 
   /**

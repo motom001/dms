@@ -24,6 +24,7 @@ import {
   laufFuer,
   istVerwaist,
   automatisierungsProbleme,
+  aussenKarten,
 } from '../../../../shared/src/automatisierung';
 import { Fachfehler } from '../../grundlagen/fehler';
 import { t, log } from './gemeinsam';
@@ -109,6 +110,18 @@ export abstract class AutomatisierungBearbeiten extends AutomatisierungBasis {
       if (x.art !== 'stopp' && !DANN_AUSFUEHRER[x.art])
         throw new Fachfehler(422, t('automatisierung.karte.unbekannt', { art: x.art }), { orte: ['dann'] });
     if (wer) this.pruefePaketKarten(d, wer, k);
+    if (wer) await this.pruefeNachAussen(d, wer.alt ?? []);
+  }
+
+  /**
+   * Nach außen (#1564): Neue Karten „URL aufrufen“ und „E-Mail senden“ nur, wenn sie gerade gehen (offizielles Paket bzw.
+   * Bestand, und Frage 1 erlaubt Dienste im Netz). Vorhandene bleiben bearbeitbar – sie laufen nur nicht.
+   */
+  private async pruefeNachAussen(d: AutomatisierungDaten, alt: DannKarte[]) {
+    const vorher = new Set(aussenKarten({ dann: alt, sonst: [] }).map((x) => x.id));
+    if (!aussenKarten(d).some((x) => !vorher.has(x.id))) return;
+    const n = await this.d.dienst.nachAussen?.();
+    if (n && !n.frei) throw new Fachfehler(422, n.grund ?? '', { orte: ['dann'] });
   }
 
   /**

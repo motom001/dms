@@ -83,6 +83,8 @@ export const SCHNITTSTELLEN = {
   'dms:anlagen': t('gemeinsam.pakete.anlagen-anlegen'),
   // Codes lesen (#1723): QR-Codes und Barcodes auf Dokumenten, Antwort wie dokument.lesen.barcode@1.
   'dms:codes': t('gemeinsam.pakete.codes-lesen'),
+  // Nach außen (#1564): „URL aufrufen“ und „E-Mail senden“ in Automatisierungen – nur vom offiziellen Paket.
+  'dms:nach-aussen': t('gemeinsam.pakete.nach-aussen'),
 } as const;
 export type Schnittstelle = keyof typeof SCHNITTSTELLEN;
 /** Ab dieser Version kennt das DMS `code.rechte.schnittstellen` und das Ereignis `volltext.fertig` (#442). */
@@ -110,6 +112,7 @@ export const SCHNITTSTELLE_HILFE = {
   'dms:leerseiten': 'pakete.recht.leerseiten',
   'dms:anlagen': 'pakete.recht.anlagen',
   'dms:codes': 'pakete.recht.codes',
+  'dms:nach-aussen': 'pakete.recht.nach-aussen',
 } as const satisfies Record<Schnittstelle, Hilfeort>;
 /**
  * Ab dieser Version (#585) kennt das DMS das Ereignis `sicherung.fertig` und die Schnittstelle `dms:sicherung-lesen`:
@@ -133,7 +136,12 @@ export const DMS_VOLLTEXT_AB = '0.133.0';
 export const WORTLISTEN_MAX = 1000;
 /** Darf ein Paket mit Code ins Netz (feste Adressen oder Dienst-Adresse)? Dann verlassen Daten das DMS. */
 export const hatNetz = (c: PaketCode | undefined) =>
-  !!c && (c.netz.length > 0 || (c.adressen?.length ?? 0) > 0 || (c.adressenJeBenutzer?.length ?? 0) > 0);
+  !!c &&
+  (c.netz.length > 0 ||
+    (c.adressen?.length ?? 0) > 0 ||
+    (c.adressenJeBenutzer?.length ?? 0) > 0 ||
+    // Nach außen (#1564): Die Karten schicken an Ziele, die der Administrator einträgt – das ist Netz.
+    (c.rechte.schnittstellen ?? []).includes('dms:nach-aussen'));
 /**
  * Schnittstellen, über die ein Paket Inhalte bekommt (#796): Ausschnitte, Text, Dateien. `dms:sicherung-lesen` fehlt
  * bewusst – die Sicherung ist verschlüsselt und enthält immer alles.

@@ -1555,6 +1555,7 @@
   "anlagen.in-anlage": "in Anlage {nr}",
   "pakete.anlagen-anlegen": "Legt beim Teilen einer Post Anlagen an – nur in den Posts, die dabei entstehen, an deren Dokument (z. B. für ein Trennblatt mit zweitem Barcode)",
   "pakete.codes-lesen": "Liest QR-Codes und Barcodes auf Dokumenten, die es lesen darf – Ablago merkt sich Art, Inhalt und Seite für „Aus Dokument ausfüllen“",
+  "pakete.nach-aussen": "URL aufrufen und E-Mail senden in Automatisierungen – an Ziele und Adressen, die du unter Werkbank → Automatisierungen einträgst",
   "pakete.code-anlagen-braucht-post": "code.rechte.schnittstellen: dms:anlagen braucht code.rechte.lesen und code.rechte.schreiben mit dms:post (oder „*“) und code.rechte.dokumente: schreiben – Anlagen entstehen nur beim Teilen einer Post.",
   "pakete.code-codes-braucht-dokumente": "code.rechte.schnittstellen: dms:codes braucht code.rechte.lesen und code.rechte.dokumente (mindestens lesen) – das Paket liest die Seitenbilder selbst, nur von Dokumenten, die es lesen darf.",
   "pakete.code-angebote-liste": "code.angebote: erwartet eine Liste mit höchstens {max} Angeboten.",

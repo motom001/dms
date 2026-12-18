@@ -1555,6 +1555,7 @@
   "anlagen.in-anlage": "in enclosure {nr}",
   "pakete.anlagen-anlegen": "Creates enclosures when splitting a post – only in the posts created by the split, on their document (e.g. for a separator sheet with a second barcode)",
   "pakete.codes-lesen": "Reads QR codes and barcodes on documents it may read – Ablago keeps kind, content and page for “Fill in from document”",
+  "pakete.nach-aussen": "Call URLs and send e-mails in automations – to targets and addresses you enter under Workbench → Automations",
   "pakete.code-anlagen-braucht-post": "code.rechte.schnittstellen: dms:anlagen needs code.rechte.lesen and code.rechte.schreiben with dms:post (or \"*\") and code.rechte.dokumente: schreiben – enclosures are only created when splitting a post.",
   "pakete.code-codes-braucht-dokumente": "code.rechte.schnittstellen: dms:codes needs code.rechte.lesen and code.rechte.dokumente (at least lesen) – the package reads the page images itself, only of documents it may read.",
   "pakete.code-angebote-liste": "code.angebote: expects a list with at most {max} offers.",

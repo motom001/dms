@@ -41,6 +41,15 @@ import { istVerschluesselt } from '../geheimnisse/tresor';
  */
 const tx = uebersetzer({ automatisierung: texte });
 
+/**
+ * Nach außen (#1564): Die Karten gehen nur mit dem offiziellen Paket bzw. im Bestand, und nur, wenn Frage 1 Dienste im
+ * Netz erlaubt – sonst bricht der Lauf mit dem Grund in Worten ab (auch beim Ausprobieren).
+ */
+async function nachAussenFrei(a: NonNullable<KartenKontext['aussen']>) {
+  const n = await a.frei?.();
+  if (n && !n.frei) throw new Fachfehler(409, n.grund ?? '');
+}
+
 /** Kontext ohne die Karte: was beide Karten zusammenstellen. */
 function meldung(c: KartenKontext): Record<string, unknown> {
   return {
@@ -108,6 +117,7 @@ async function parameter(k: DannUrl, c: KartenKontext): Promise<Record<string, s
 DANN_AUSFUEHRER.url = async (k: DannKarte, c: KartenKontext) => {
   if (k.art !== 'url') throw new Fachfehler(500, t('meldungen.automatisierungkarten.falsche-karte'));
   if (!c.aussen) throw new Fachfehler(500, tx('automatisierung.karte.url.fehlt'));
+  await nachAussenFrei(c.aussen);
   // Sicherheit (zweite Stelle neben der Prüfung beim Speichern): Werte nur per POST und nach Bestätigung.
   if (k.inhalt === 'werte' && (k.methode !== 'POST' || !k.bestaetigt)) throw new Fachfehler(422, tx('automatisierung.karte.url.werte'));
   const inhalt: Record<string, unknown> = {
@@ -212,6 +222,7 @@ async function mailFuer(k: DannEmail, z: MailZiel, c: KartenKontext, fuss: strin
 DANN_AUSFUEHRER.email = async (k: DannKarte, c: KartenKontext) => {
   if (k.art !== 'email') throw new Fachfehler(500, t('meldungen.automatisierungkarten.falsche-karte'));
   if (!c.aussen) throw new Fachfehler(500, tx('automatisierung.karte.url.fehlt'));
+  await nachAussenFrei(c.aussen);
   const fuss = tx('automatisierung.karte.email.fuss', {
     name: c.automatisierung.name,
     adresse: (c.aussen.basis() || 'Ablago').replace(/\/+$/, ''),

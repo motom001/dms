@@ -276,6 +276,7 @@
   "ablauf.kurz.einrichtung": "Liest Teile der Einrichtung von Ablago.",
   "ablauf.kurz.nachweise": "Liest Nachweise von Ablago.",
   "ablauf.kurz.sicherung": "Arbeitet mit deinen Sicherungen.",
+  "ablauf.kurz.nach-aussen": "Ruft in Automatisierungen Adressen auf und schickt E-Mails – nur an Ziele, die du unter Werkbank → Automatisierungen erlaubst.",
   "ablauf.kurz.ki": "Schickt Inhalte deiner Mappen an einen Dienst im Netz.",
   "ablauf.herausgeber.ja": "Ich bestätige: Ab jetzt gilt der genannte Herausgeber für diese Pakete ({liste}); spätere Updates müssen von demselben Herausgeber kommen.",
   "update.schritt.umbau": "Umbau",
