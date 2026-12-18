@@ -95,7 +95,9 @@
 .dokzustand > span { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
 .dokleiste-alle { display: inline-flex; align-items: center; gap: 6px; }
 .dokzeile > .zeilenaktionen { align-items: center; }
-.dokname-knopf { text-align: left; overflow-wrap: anywhere; white-space: normal; }
+.dokname-knopf { text-align: left; overflow-wrap: anywhere; white-space: normal; background: none; border: 0; padding: 0; font: inherit; font-weight: 600; color: var(--tinte); cursor: pointer; align-self: flex-start; }
+.dokname-knopf:hover { color: var(--akzent); text-decoration: underline; }
+.dokname-knopf:focus-visible { outline: 2px solid var(--akzent); outline-offset: 2px; border-radius: 2px; }
 .dokansicht > img { display: block; max-width: 100%; margin: 0 auto; }
 
 .dokumentliste li.neu { background: var(--gruen-zart); }

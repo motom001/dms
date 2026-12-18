@@ -1,8 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState, type ReactElement } from 'react';
+import { createPortal } from 'react-dom';
 import { kernTyp } from '../../../shared/src/dateiumwandlung';
 import { vorschauUrl } from '../api/dokumente';
 import { t } from '../sprache';
 import { Symbol } from '../Symbol';
+import { GROSS_BREITE, grossLage, VORSCHAU_NACH_MS } from './dokumente/gross';
 
 /**
  * Kleines Vorschaubild der ersten Seite (#332), 40 × 52 px.
@@ -13,6 +15,9 @@ import { Symbol } from '../Symbol';
  * Archivfassung (#1216, z. B. E-Mails): Ist sie fertig, entsteht das Bild daraus – Versuche wie direkt nach dem
  * Hochladen. Wartet sie noch, wenige weitere Versuche in größeren Abständen; kommt sie mit dem nächsten Abruf der
  * Liste als fertig, beginnt es von vorn – ohne die Mappe neu zu laden.
+ *
+ * Mit `gross` (#2207): Bleibt der Mauszeiger kurz auf dem Bild, erscheint daneben die erste Seite groß. Nur mit Maus
+ * (`hover: hover`), nicht am Handy; sie fängt keine Klicks.
  */
 
 const endung = (name: string, mime: string) => {
@@ -23,9 +28,55 @@ const endung = (name: string, mime: string) => {
 
 export function Vorschaubild({
   d,
+  gross,
 }: {
   d: { id: string; name: string; mime: string; sha256: string; archivfassung?: { stand: string } | null };
+  /** Bild für die große Vorschau beim Darüberfahren (#2207). */
+  gross?: string | null;
 }) {
+  const klein = <Kleinbild d={d} />;
+  return gross ? <MitGrosserVorschau url={gross}>{klein}</MitGrosserVorschau> : klein;
+}
+
+function MitGrosserVorschau({ url, children }: { url: string; children: ReactElement }) {
+  const wurzel = useRef<HTMLSpanElement>(null);
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const [lage, setLage] = useState<{ top: number; left: number } | null>(null);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  const zeige = () => {
+    if (typeof matchMedia === 'function' && !matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => {
+      const r = wurzel.current?.getBoundingClientRect();
+      if (!r) return;
+      const hoehe = Math.min(GROSS_BREITE * 1.42, innerHeight * 0.9);
+      setLage(grossLage(r, { breite: innerWidth, hoehe: innerHeight }, hoehe));
+    }, VORSCHAU_NACH_MS);
+  };
+  const weg = () => {
+    clearTimeout(timer.current);
+    setLage(null);
+  };
+  return (
+    <span className="vorschaubild-platz" ref={wurzel} onMouseEnter={zeige} onMouseLeave={weg} onMouseDown={weg}>
+      {children}
+      {lage &&
+        createPortal(
+          <img
+            className="vorschaubild-gross"
+            src={url}
+            alt=""
+            aria-hidden="true"
+            width={GROSS_BREITE}
+            style={{ top: lage.top, left: lage.left }}
+          />,
+          document.body,
+        )}
+    </span>
+  );
+}
+
+function Kleinbild({ d }: { d: { id: string; name: string; mime: string; sha256: string; archivfassung?: { stand: string } | null } }) {
   const kern = kernTyp(d.mime);
   const archiv = d.archivfassung?.stand;
   const moeglich = kern || archiv === 'fertig';
