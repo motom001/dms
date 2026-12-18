@@ -5,7 +5,7 @@
  */
 
 /** Stufen eines Schlüssels, die ein Gerät bekommen kann (Teilmenge der Stufen in `apischluessel.ts`). */
-export type GeraeteRecht = 'einliefern' | 'zaehler' | 'lesen';
+type GeraeteRecht = 'einliefern' | 'zaehler' | 'lesen';
 
 interface GeraeteArtBasis {
   /** Kennung, die der Client beim Koppeln nennt und die am Schlüssel steht. */
@@ -76,7 +76,7 @@ export const CUSTOSHOME: SchluesselArt = {
   koppeln: false,
 };
 
-export const GERAETE: readonly GeraeteArt[] = [THUNDERBIRD, HOMEY, HOME_ASSISTANT, CUSTOSHOME];
+const GERAETE: readonly GeraeteArt[] = [THUNDERBIRD, HOMEY, HOME_ASSISTANT, CUSTOSHOME];
 
 export const geraeteArt = (kennung: unknown): GeraeteArt | undefined =>
   typeof kennung === 'string' ? GERAETE.find((g) => g.kennung === kennung) : undefined;
