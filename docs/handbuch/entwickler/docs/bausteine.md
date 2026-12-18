@@ -127,6 +127,7 @@ Jede Seite folgt dem [Schema](#schema): Wofür · So bedient man es · Was es be
 | [Feld](bausteine-feld.md) | Rahmen für jedes Eingabeelement: Beschriftung, Eingabe, Fehler, Hinweis, Hilfesymbol |
 | [Knopf](bausteine-knopf.md) | Jeder Knopf: Arten Haupt (blau), Anlegen (grün, „+ …“), Neben, Gefahr (mit Rückfrage), Sonderform; Wege als `KnopfLink` (auch Downloads und Adressen außerhalb); gesperrt in zwei Formen, „läuft“, Ergebnis und Fehler am Knopf |
 | [Speicherleiste](bausteine-speicherleiste.md) | Unten in jedem Formular: „… löschen“ links, Status, „Verwerfen“ mit Rand und der blaue Hauptknopf; Entwurf mit Esc und Warnung beim Verlassen |
+| [Fenster](bausteine-fenster.md) | Großes Fenster über der Seite für einen Ablauf mit Schritten und einer Entscheidung (alle aktualisieren, installieren, Neuaufbau, Demodaten); aus `@basis-app/ui` |
 | [Reiter](bausteine-reiter.md) | Register über einem Inhalt, ein aktives Aussehen, Tastatur und `aria` nach WAI-ARIA |
 | [Schalter](bausteine-schalter.md) | Etwas ist an oder aus (Funktion, Dienst, Automatisierung) – Schiebeschalter; für Auswahl und Optionen bleibt der Haken |
 | [Etikett](bausteine-etikett.md) | Reines Kennzeichen ohne Rand und ohne Klick (Leitsatz 8): Arten leise, info, gut, warn, schlecht; gewählter Eintrag mit ✕ |

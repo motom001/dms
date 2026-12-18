@@ -35,6 +35,7 @@ Neuer Baustein: Ordner anlegen, in `index.ts` ausgeben, in `BAUSTEINE` in `muste
 | `Feld`, `HakenFeld`, `FeldGruppe` | Rahmen für Eingaben: Beschriftung, Eingabe, Fehler, Hinweis, Hilfesymbol, `aria`; `beschriftungVerbergen`, `kopfZusatz`, `anker`; Kind als Funktion `(v) => …` |
 | `Knopf`, `KnopfLink`, `knopfAussehen` | Knöpfe: Arten Haupt (blau), Anlegen (grün, „+ …“), Neben, Gefahr (mit Symbol und Rückfrage), Sonderform (`eigen`); Wege (`KnopfLink`, auch als Verweis); gesperrt in zwei Formen mit Erklärung am Knopf, „läuft“, Ergebnis am Knopf, Fehler aus asynchronen Handlern |
 | `Rueckfragen` | Das Fenster zu `rueckfrage()`/`hinweis()` (#355, #1210): „Abbrechen“ als Neben, Bestätigung blau – bei Gefahr rot gefüllt, nur hier |
+| `Fenster`, `FensterSchritte`, `FensterSchritt` | Großes Fenster über der Seite für Abläufe mit Schritten (#2213), aus `@basis-app/ui` (`Dialog`): ✕, Esc und Zurück schließen, Fuß mit Hinweis und Knöpfen bleibt unten, Schritte mit Zustand |
 | `Speicherleiste`, `useEntwurf` | Leiste unten in Formularen (#370, #1210): „… löschen“ links (`loeschen`, Gefahr mit Rückfrage, auf Wunsch `mitGrund`), „Verwerfen“ mit Rand, Hauptknopf blau; `nurLesen` ohne Verwerfen und Speichern |
 | `Schalter` | Schiebeschalter für an/aus (#1188), `role="switch"`, Zustand auch als Wort, sofort wirksam mit Promise |
 | `Etikett`, `etikettArt` | Reines Kennzeichen ohne Rand (#1289): Arten leise, info, gut, warn, schlecht; Punkt, klein; gewählter Eintrag mit Knopf zum Entfernen |
