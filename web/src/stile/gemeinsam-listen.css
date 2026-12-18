@@ -32,6 +32,10 @@
 .sicht.an { background: var(--akzent-zart); color: var(--akzent); font-weight: 600; }
 .sicht .nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sicht .zahl { margin-left: auto; text-align: right; }
+/* #2198: Symbol vor dem Namen in den Leisten von Werkbank und Mein Konto; der Name rückt dann nach links. */
+.sicht .leistensymbol { flex: none; color: var(--leise); }
+.sicht.an .leistensymbol { color: inherit; }
+.sicht:has(> .leistensymbol) .nm { flex: 1; }
 .sicht .zahl { font-size: calc(12px * var(--skala, 1)); color: var(--leise); font-variant-numeric: tabular-nums; }
 .mappenliste { list-style: none; margin: 0 -8px; padding: 0; display: flex; flex-direction: column; }
 .eintrag { display: flex; flex-direction: column; gap: 2px; padding: 9px 10px; border-radius: 6px; color: inherit; text-decoration: none; border-left: 3px solid transparent; }

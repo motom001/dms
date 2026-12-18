@@ -1,3 +1,5 @@
+import { AnsichtSymbol } from '../Symbol';
+import { KONTO_SYMBOLE } from '../werkbank/bereichsymbole';
 import { darfVerwalten, hatGesamt } from '../../../shared/src/verwaltungsrecht';
 import { bereichName } from '../../../shared/src/werkbankansicht';
 import { Dreiteilung } from '../bereiche';
@@ -44,6 +46,7 @@ export function Profil({ teile = [] }: { teile?: string[] }) {
               to={`/profil/${g.k}`}
               className={`sicht ${g !== gruppe ? '' : ebene === 'bereiche' ? 'an-vorgabe' : 'an'}`}
               anker={g.anker ?? `konto.bereich:${g.k}`}>
+              <AnsichtSymbol name={KONTO_SYMBOLE[g.k]} className="leistensymbol" />
               <span className="nm">{g.name}</span>
             </Link>
           ))}
