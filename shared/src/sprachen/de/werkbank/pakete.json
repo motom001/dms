@@ -191,6 +191,8 @@
   "pakete.eine-datei-im-format": "Eine {code}-Datei im Format der Registry, z. B. zum Testen eines eigenen Pakets, oder eine Sammeldatei mit mehreren Paketen aus dem Katalog (ohne Internet).",
   "pakete.paket-oder-sammeldatei-als": "Paket oder Sammeldatei als ZIP hochladen",
   "pakete.installiert": "Installiert",
+  "pakete.reiter.beschriftung": "Pakete anzeigen",
+  "pakete.reiter.neu": "Neue Versionen",
   "pakete.lade": "Lade …",
   "pakete.noch-keine-pakete-installiert": "Noch keine Pakete installiert.",
   "pakete.neuere-version-in-der": "Neuere Version in der Quelle",

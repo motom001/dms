@@ -3092,6 +3092,8 @@ async function paketBilder(s, bild, geheZu) {
   // Verfügbar (#1048): empfohlen zuerst, Sprachen über den Umschalter; Rückmeldung am Knopf (#1168).
   await geheZu(s, '/werkbank/pakete');
   await s.getByRole('button', { name: w('Nach neuen Versionen suchen') }).click();
+  // Seit #2208 im Reiter „Verfügbar“.
+  await s.getByRole('tab', { name: w(/^Verfügbar/) }).click();
   await s.getByRole('region', { name: w('Für dich empfohlen') }).waitFor();
   await bild(s, 'werkbank-pakete-verfuegbar');
   // Was mitkommt (#1047) mit der Kurzanleitung direkt nach der Installation.

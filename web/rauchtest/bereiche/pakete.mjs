@@ -163,6 +163,9 @@ async function paketeAttrappe(s, { installiert = [], katalog = [], vorschau = {}
 }
 
 /** Zur Werkbank → Pakete im Verwaltungsmodus. */
+/** Einen Reiter der Paketliste öffnen (#2208): Installiert, Neue Versionen, Verfügbar. */
+const reiter = (elemente, name) => elemente.getByRole('tab', { name: new RegExp(`^${name}`) }).click();
+
 async function zuDenPaketen(s) {
   await s.goto(BASIS + '/ablage/start');
   await verwalten(s);
@@ -306,6 +309,7 @@ rauchtest(
     await paketeAttrappe(s, PAKETE_DAZU);
     const elemente = await zuDenPaketen(s);
     await elemente.getByRole('button', { name: 'Nach neuen Versionen suchen' }).click();
+    await reiter(elemente, 'Verfügbar');
     const namen = async (region) =>
       (await elemente.getByRole('region', { name: region }).locator('.eintrag .titel').allInnerTexts()).map((x) =>
         x.split(' · ')[0].trim(),
@@ -331,6 +335,7 @@ rauchtest(
     await treffer.getByRole('link', { name: /^Texterkennung – Zusatzsprache Französisch/ }).waitFor();
     await treffer.getByRole('link', { name: /^Französisch/ }).waitFor();
     // Beim installierten Hauptpaket: „Dazu passend“.
+    await reiter(elemente, 'Installiert');
     await elemente
       .getByRole('link', { name: /^Texterkennung/ })
       .first()
@@ -358,6 +363,9 @@ rauchtest('Pakete: ein Knopf, Rückmeldung mit Uhrzeit, Merker nach dem Update w
   await bearbeitung.getByRole('button', { name: 'Aktualisieren', exact: true }).click();
   await bearbeitung.getByText('Basis ist jetzt auf Version 1.7.0.').waitFor();
   await elemente.getByRole('link', { name: 'Alle aktualisieren (1)' }).waitFor();
+  // Basis hat keine neue Version mehr: nur noch unter „Installiert“ (#2208).
+  assert.equal(await elemente.getByRole('link', { name: /^Basis/ }).count(), 0);
+  await reiter(elemente, 'Installiert');
   assert.match(await elemente.getByRole('link', { name: /^Basis/ }).innerText(), /Version 1\.7\.0/);
   assert.doesNotMatch(
     await elemente
@@ -528,6 +536,7 @@ async function paketSeiten(s, verwaltet = false) {
     {
       name: 'Liste: Sprachen',
       weg: async () => {
+        await reiter(elemente, 'Verfügbar');
         await elemente.getByRole('radio', { name: /^Sprachen/ }).click();
         await elemente.getByRole('list', { name: 'Sprachen' }).waitFor();
       },
@@ -536,6 +545,7 @@ async function paketSeiten(s, verwaltet = false) {
   seiten.push({
     name: 'Alle aktualisieren',
     weg: async () => {
+      await reiter(elemente, 'Neue Versionen');
       await elemente.getByRole('link', { name: /^Alle aktualisieren/ }).click();
       await s.getByRole('dialog').getByRole('list', { name: 'Reihenfolge' }).waitFor();
       // Zusammengefasste Pakete aufklappen, damit axe auch ihre Vorschau sieht.
@@ -582,7 +592,8 @@ rauchtest('Pakete: Die Liste bleibt stehen, wenn man unten ein Paket wählt (#15
   await paketeAttrappe(s, { ...PAKETE_DREI, katalog: [...PAKETE_DREI.katalog, ...viele] });
   const elemente = await zuDenPaketen(s);
   await elemente.getByRole('button', { name: 'Nach neuen Versionen suchen' }).click();
-  for (const name of ['Paket 38', 'Paket 39', 'Basis', 'Paket 40']) {
+  await reiter(elemente, 'Verfügbar');
+  for (const name of ['Paket 38', 'Paket 39', 'Paket 40']) {
     const link = elemente.getByRole('link', { name: new RegExp(`^${name}`) });
     await link.scrollIntoViewIfNeeded();
     const vorher = await gerollt(link);

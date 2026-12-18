@@ -6,9 +6,10 @@ Pakete kommen aus dem **offiziellen Katalog** des Ablago-Projekts ([dms-registry
 
 ## Katalog abrufen { #katalog-abrufen }
 
-Ablago fragt den Katalog **nur auf Knopfdruck** ab, nie im Hintergrund: Klicke **Katalog abrufen**. Sobald ein Paket installiert ist, heißt derselbe Knopf **Nach neuen Versionen suchen** – er holt den offiziellen Katalog und die eingeschalteten [weiteren Quellen](#expertenmodus-weitere-kataloge-und-hochladen) und schaut dabei, ob es für installierte Pakete Neueres gibt. Am Knopf steht danach, wann abgerufen wurde und was dabei herauskam: „Abgerufen um 14:32 · 3 neue Versionen“ oder „Alles aktuell“. War kein Katalog erreichbar, steht das dort; den Grund nennt Ablago über der Liste. Die Seite zeigt dann zwei Listen:
+Ablago fragt den Katalog **nur auf Knopfdruck** ab, nie im Hintergrund: Klicke **Katalog abrufen**. Sobald ein Paket installiert ist, heißt derselbe Knopf **Nach neuen Versionen suchen** – er holt den offiziellen Katalog und die eingeschalteten [weiteren Quellen](#expertenmodus-weitere-kataloge-und-hochladen) und schaut dabei, ob es für installierte Pakete Neueres gibt. Am Knopf steht danach, wann abgerufen wurde und was dabei herauskam: „Abgerufen um 14:32 · 3 neue Versionen“ oder „Alles aktuell“. War kein Katalog erreichbar, steht das dort; den Grund nennt Ablago über der Liste. Die Liste hat drei **Reiter**, jeder mit der Anzahl daneben:
 
-- **Installiert** – Pakete in dieser Installation, mit Version und Herkunft
+- **Installiert** – Pakete in dieser Installation, mit Version und Herkunft, darunter [Von Ablago mitgeliefert](#von-ablago-mitgeliefert)
+- **Neue Versionen** – nur die installierten Pakete, für die es Neueres gibt, darüber [Alle aktualisieren](#alle-pakete-aktualisieren). Findet die Suche neue Versionen, öffnet Ablago diesen Reiter von selbst
 - **Verfügbar** – Pakete aus dem Katalog, die noch nicht installiert sind, nach denselben Regeln wie die Übersicht im Katalog:
     - oben **Für dich empfohlen** – die Empfehlungen des Katalogs ohne schon Installiertes; nutzt du Ablago auch beruflich (Merkmal unter [Werkbank → Einstellungen → Eigene Organisation](organisation.md#nutzung)), kommen dazu Pakete für die Arbeit wie Compliance. Kennt ein älterer Katalog keine Empfehlungen, nimmt Ablago die Vorauswahl des Einrichtungsassistenten.
     - darunter **Weitere Pakete**
@@ -36,8 +37,8 @@ GitHub zählt, wie oft eine Release-Datei heruntergeladen wird; daraus kommen di
 
 Welche Pakete sich installieren lassen, legt [Was Ablago darf](was-ablago-darf.md) fest. Liegt ein Paket oder ein Update darüber, sagt die Vorschau in Worten, warum, und bietet **Erlauben …** an; installiert wird es dann nicht.
 
-1. Wähle ein Paket unter **Verfügbar**. Die Version steht als Text da, z. B. „1.1.4 · neueste“; eine ältere wählst du nur auf Wunsch mit **Andere Version**.
-2. Klicke **Installieren …**. Gibt es nichts zu wählen, geht es gleich weiter; hat das Paket **Ergänzungen** (bei der Texterkennung etwa **Weitere Sprachen?**), wählst du sie zuerst im [gemeinsamen Ablauf](#mehrere-pakete-in-einem-schritt-installieren) und klickst **Weiter mit … Paketen**.
+1. Wähle ein Paket im Reiter **Verfügbar**. Die Version steht als Text da, z. B. „1.1.4 · neueste“; eine ältere wählst du nur auf Wunsch mit **Andere Version**.
+2. Klicke **Installieren …**. Der Ablauf öffnet sich in einem **großen Fenster** über der Seite, wie ein Einrichtungsassistent; **✕**, **Esc** oder **Abbrechen** schließen es, ohne etwas zu installieren. Gibt es nichts zu wählen, geht es gleich weiter; hat das Paket **Ergänzungen** (bei der Texterkennung etwa **Weitere Sprachen?**), wählst du sie zuerst im [gemeinsamen Ablauf](#mehrere-pakete-in-einem-schritt-installieren) und klickst **Weiter mit … Paketen**.
 3. Ablago fragt jetzt **Schritt für Schritt** nur, was für dieses Paket nötig ist. Oben steht der Weg, z. B. „① Rechte › ② Automatisierungen“, unten immer an derselben Stelle **Zurück** und der Knopf, der den nächsten Schritt nennt („Weiter: Automatisierungen“):
     - **Rechte** bei Paketen mit Code: in einfachen Sätzen, was das Paket tut („Liest Mappen.“, „Kommt nicht ins Internet.“), alles im Einzelnen unter **Alle Rechte im Einzelnen** (siehe [Rechte eines Pakets](#rechte-eines-pakets)). Mit **Weiter** bzw. **Installieren** erlaubst du sie. Nur was heikel ist, braucht einen eigenen Haken **Ich erlaube das.**: Daten ins Internet schicken, Inhalte an einen Dienst im Netz geben, Teile der Einrichtung oder Nachweise lesen, mit Sicherungen arbeiten
     - **Namen**, die es schon gibt: Gibt es einen Mappentyp oder eine Ansicht (auf oberster Ebene) mit gleichem Namen schon, schlägt Ablago einen anderen vor, z. B. „Organisation (Basis)“. Alles andere bekommt den Namen aus dem Paket, ohne Rückfrage. Wer den Namen schon hat (ein Paket, selbst angelegt, ein Paket davor im Ablauf), steht vor **Installieren** unter **Namen schon vergeben**; übernimmt ein Umbau den vorhandenen Typ, ist das kein Konflikt
@@ -221,7 +222,7 @@ Das Löschprotokoll vermerkt entfernte Vorgaben als „Unbenutzte Vorgaben eines
 
 ## Aktualisieren { #aktualisieren }
 
-**Nach neuen Versionen suchen** fragt die Kataloge ab (auf Knopfdruck) und markiert unter **Installiert** jedes Paket, für das es Neueres gibt, mit der neuen Version. Im Paket zeigt **Auf … aktualisieren …** eine Vorschau mit dem, was dazukommt, und einem Link zu den Änderungen. Nach dem Update verschwindet der Merker sofort; gibt es inzwischen eine noch neuere Version, steht diese da.
+**Nach neuen Versionen suchen** fragt die Kataloge ab (auf Knopfdruck) und markiert jedes installierte Paket, für das es Neueres gibt, mit der neuen Version; der Reiter **Neue Versionen** zeigt nur diese. Im Paket öffnet **Auf … aktualisieren …** ein großes Fenster mit der Vorschau: was dazukommt, und ein Link zu den Änderungen. Nach dem Update verschwindet der Merker sofort; gibt es inzwischen eine noch neuere Version, steht diese da.
 
 **Neue Ergänzungen** zu installierten Paketen (etwa „Abruf beim KBA“ zum Paket Fahrzeuge) zeigt Ablago nach der Suche oben in einem eigenen Hinweis: „Neu für Fahrzeuge: Abruf beim KBA“. Am Knopf steht dann zusätzlich „1 neue Ergänzung“. Installiert wird nichts von selbst, denn manche Ergänzungen holen Daten aus dem Netz. **Ansehen und installieren** öffnet die Ergänzung (bei mehreren das Hauptpaket mit „Dazu passend“). **Ausblenden** merkt sich dein Browser; kommt später eine weitere Ergänzung dazu, steht sie wieder da.
 
@@ -280,7 +281,7 @@ Bringt das Update ein Feld mit einer Kennung, die du am Mappentyp schon selbst v
 
 ### Alle Pakete aktualisieren { #alle-pakete-aktualisieren }
 
-Gibt es für mehrere Pakete Neues, steht über der Liste **Installiert** der Knopf **Alle aktualisieren (3)**. Er öffnet **ein großes Fenster** über der Seite mit einer gemeinsamen Vorschau in Schritten:
+Gibt es für mehrere Pakete Neues, steht im Reiter **Neue Versionen** der Knopf **Alle aktualisieren (3)**. Er öffnet **ein großes Fenster** über der Seite mit einer gemeinsamen Vorschau in Schritten:
 
 - **Ohne Rückfrage** – die Pakete, die nichts von dir brauchen, in einem Schritt zusammengefasst. „Alle anzeigen“ listet sie; ein Klick auf ein Paket zeigt, was sich ändert, wie in der einzelnen Vorschau.
 - **Braucht deine Zustimmung** – je Paket eine Karte mit Nummer, mit dem, was du entscheiden oder bestätigen musst: dieselben Bestätigungen wie beim einzelnen Update, also neue [Rechte](#rechte-eines-pakets), ein [Umbau](#umbau) mit seinen Rückfragen, ein erstmals gesetzter [Herausgeber](#herausgeber), die Herkunft bei Paketen außerhalb des offiziellen Katalogs und Namen, die es schon gibt. Gefragt wird nur, was über das hinausgeht, was die installierte Version schon durfte; ein Update mit denselben Rechten läuft ohne Rückfrage.

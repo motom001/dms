@@ -6,9 +6,10 @@ Packages come from the **official catalogue** of the Ablago project ([dms-regist
 
 ## Fetching the catalogue { #katalog-abrufen }
 
-Ablago only queries the catalogue **at the push of a button**, never in the background: click **Fetch catalogue**. As soon as a package is installed, the same button is called **Look for new versions** – it fetches the official catalogue and the switched-on [further sources](#expertenmodus-weitere-kataloge-und-hochladen) and checks whether there is something newer for installed packages. The button then shows when the catalogues were fetched and what came of it: “Fetched at 14:32 · 3 new versions” or “Everything up to date”. If no catalogue could be reached, it says so there; Ablago gives the reason above the list. The page then shows two lists:
+Ablago only queries the catalogue **at the push of a button**, never in the background: click **Fetch catalogue**. As soon as a package is installed, the same button is called **Look for new versions** – it fetches the official catalogue and the switched-on [further sources](#expertenmodus-weitere-kataloge-und-hochladen) and checks whether there is something newer for installed packages. The button then shows when the catalogues were fetched and what came of it: “Fetched at 14:32 · 3 new versions” or “Everything up to date”. If no catalogue could be reached, it says so there; Ablago gives the reason above the list. The list has three **tabs**, each with its count:
 
-- **Installed** – packages in this installation, with version and origin
+- **Installed** – packages in this installation, with version and origin, below them [Included with Ablago](#von-ablago-mitgeliefert)
+- **New versions** – only the installed packages that have something newer, with [Update all](#alle-pakete-aktualisieren) above them. When the search finds new versions, Ablago opens this tab by itself
 - **Available** – packages from the catalogue that aren't installed yet, by the same rules as the overview in the catalogue:
     - at the top **Recommended for you** – the catalogue's recommendations without what is already installed; if you also use Ablago for work (feature under [Workbench → Settings → Own organisation](organisation.md#nutzung)), packages for work such as Compliance are added. If an older catalogue has no recommendations, Ablago takes the preselection of the setup assistant.
     - below that **More packages**
@@ -36,8 +37,8 @@ GitHub counts how often a release file is downloaded; the numbers in the catalog
 
 [What Ablago may do](was-ablago-darf.md) decides which packages can be installed. If a package or an update is above it, the preview says why in words and offers **Allow …**; it is then not installed.
 
-1. Choose a package under **Available**. The version is shown as text, e.g. "1.1.4 · latest"; you only pick an older one if you want to, with **Other version**.
-2. Click **Install …**. If there is nothing to choose, it goes straight on; if the package has **add-ons** (for text recognition, for instance, **Further languages?**), you choose them first in the [common process](#mehrere-pakete-in-einem-schritt-installieren) and click **Continue with … packages**.
+1. Choose a package in the tab **Available**. The version is shown as text, e.g. "1.1.4 · latest"; you only pick an older one if you want to, with **Other version**.
+2. Click **Install …**. The process opens in a **large window** over the page, like a setup assistant; **✕**, **Esc** or **Cancel** close it without installing anything. If there is nothing to choose, it goes straight on; if the package has **add-ons** (for text recognition, for instance, **Further languages?**), you choose them first in the [common process](#mehrere-pakete-in-einem-schritt-installieren) and click **Continue with … packages**.
 3. Ablago now asks **step by step** only what this package needs. At the top is the way, e.g. "① Permissions › ② Automations", at the bottom always in the same place **Back** and the button naming the next step ("Next: Automations"):
     - **permissions** for packages with code: in simple sentences what the package does ("Reads folders.", "Does not go on the internet."), everything in detail under **All permissions in detail** (see [A package's permissions](#rechte-eines-pakets)). With **Next** or **Install** you allow them. Only what is sensitive needs a tick of its own, **I allow this.**: sending data to the internet, handing content to a service on the net, reading parts of the setup or records, working with backups
     - **names** that already exist: if there is already a folder type or a view (at the top level) with the same name, Ablago suggests another, e.g. "Organisation (Basis)". Everything else gets the name from the package, without asking. Who already has the name (a package, created yourself, a package earlier in the run) is listed before **Install** under **Names already in use**; if a conversion takes over the existing type, that is not a conflict
@@ -221,7 +222,7 @@ The deletion log records removed presets as "unused package presets removed".
 
 ## Updating { #aktualisieren }
 
-**Look for new versions** queries the catalogues (at the push of a button) and marks every package under **Installed** for which there is something newer, with the new version. In the package, **Update to … …** shows a preview of what is added and a link to the changes. After the update the marker disappears at once; if there is an even newer version by now, that one is shown.
+**Look for new versions** queries the catalogues (at the push of a button) and marks every installed package for which there is something newer, with the new version; the tab **New versions** shows only those. In the package, **Update to … …** opens a large window with the preview: what is added, and a link to the changes. After the update the marker disappears at once; if there is an even newer version by now, that one is shown.
 
 **New add-ons** for installed packages (such as "Abruf beim KBA" for the package Fahrzeuge) are shown by Ablago after the search at the top in a notice of their own: "New for Fahrzeuge: Abruf beim KBA". The button then also says "1 new add-on". Nothing is installed by itself, because some add-ons fetch data from the internet. **View and install** opens the add-on (with several, the main package with "Goes with it"). **Hide** is remembered by your browser; if another add-on comes along later, it shows up again.
 
@@ -281,7 +282,7 @@ If the update brings a field with a key you already used yourself in the folder 
 
 ### Updating all packages { #alle-pakete-aktualisieren }
 
-If there is something new for several packages, the button **Update all (3)** appears above the **Installed** list. It opens **a large window** over the page with one joint preview in steps:
+If there is something new for several packages, the button **Update all (3)** appears in the tab **New versions**. It opens **a large window** over the page with one joint preview in steps:
 
 - **Without asking** – the packages that need nothing from you, summed up in one step. "Show all" lists them; click a package to see what changes, as in the single preview.
 - **Needs your consent** – one numbered card per package with what you need to decide or confirm: the same confirmations as for a single update, that is new [permissions](#rechte-eines-pakets), a [conversion](#umbau) with its questions, a publisher set for the first time ([publisher](#herausgeber)), the origin of packages outside the official catalogue and names that already exist. Only what goes beyond what the installed version was already allowed is asked; an update with the same permissions runs without asking.
