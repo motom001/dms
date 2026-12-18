@@ -1858,9 +1858,9 @@ async function main() {
     await s.waitForFunction(() => document.activeElement?.id?.endsWith('-kopf'), null, { timeout: 2000 }).catch(() => {}); // Sprung setzt den Fokus auf den Kopf (#1000)
     const test = s.locator('#testlauf');
     // Benutzer und Testmappe wie im Verweisfeld (#371); das Ergebnis erscheint ohne „Prüfen“.
-    await test.getByLabel(w('Benutzer'), { exact: true }).fill(MITGLIED.name);
+    await test.getByRole('combobox', { name: w('Benutzer'), exact: true }).fill(MITGLIED.name);
     await test.locator('.ba-picker [role="option"]:not([aria-disabled])').first().click();
-    await test.getByLabel(w('Testmappe'), { exact: true }).fill('Stromvertrag');
+    await test.getByRole('combobox', { name: w('Testmappe'), exact: true }).fill('Stromvertrag');
     await test.locator('.ba-picker [role="option"]:not([aria-disabled])').first().click();
     await s.locator('.testlauf table').waitFor();
     await test.evaluate((e) => e.scrollIntoView({ block: 'start' }));
