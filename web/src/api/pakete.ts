@@ -36,12 +36,20 @@ export interface ExternZeile extends ExternAufruf {
   zeit: string;
   benutzerId: string | null;
   kosten: number;
+  /** Bei einem Fehler (#2205): Kennung der Zeile im Protokoll. */
+  kennung?: string | null;
+}
+/** Fehler eines externen Dienstes (#2205) mit dem Weg zu dem, worum es ging (Dokument, Mappe, Postfach). */
+export interface ExternFehler extends ExternZeile {
+  ziel?: { art: 'dokument' | 'mappe' | 'postfach'; pfad: string };
 }
 
 export interface ExternUebersicht {
   stunden: number;
   dienste: Array<{ dienst: ExternerDienst; paket: string | null } & ExternKennzahlen>;
   letzte: ExternZeile[];
+  /** Fehler und Zeitüberschreitungen im Zeitraum, neueste zuerst (#2205). */
+  fehler: ExternFehler[];
 }
 /** Einstellungen eines Pakets (#197): Beschreibung, Werte (Geheimnisse nur „gesetzt“), Auswahllisten, Status. */
 export interface PaketEinstellungenStand {

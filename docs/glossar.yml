@@ -603,6 +603,13 @@ begriffe:
     verwandt: [Dokument, Version]
     code: Archivfassung
   # ---------- Verwaltung (Werkbank) ----------
+  - begriff: Auskunft
+    bereich: werkbank
+    beschreibung: Die Antwort auf die Frage einer Person, welche Daten Ablago über sie hat (Art. 15 DSGVO). Die Verwaltung erstellt sie in der Werkbank und stellt sie zu; die Antwortfrist ist ein Monat. Ist „Meine Daten exportieren“ aus, bittet eine Person in Mein Konto mit „Auskunft anfragen“ selbst darum.
+    andere_sagen: [Datenauskunft, Selbstauskunft, DSGVO-Auskunft]
+    einsteiger: erklaeren
+    begegnet: alle
+    verwandt: [Mein Konto]
   - begriff: Benutzer
     bereich: werkbank
     beschreibung: Ein Konto, mit dem sich jemand anmeldet. Liegt als Systemmappe in Ablago. Personen und Firmen, mit denen man zu tun hat (Kontakte), sind keine Benutzer, sondern gewöhnliche Mappen vom Mappentyp „Person“ bzw. „Organisation“ aus dem Paket Basis.

@@ -208,12 +208,27 @@ export function deute(
   return { art: 'sonst', text: t('meldungen.anbindung.die-verbindung-ist-fehlgeschlagen', { wert: x.message ?? String(e) }), technisch };
 }
 
+/**
+ * Benutzer, die Menschen sind (#2203): Dienstkonten der Pakete und Systemkonten wie „Automatisierung“ zählen nicht mit –
+ * sonst nannte die Prüfung „18 Benutzer“, wo die Werkbank zwei zeigt. Ältere Datenbanken ohne Spalte `art` (vor #338)
+ * kennen nur Personen.
+ */
+async function zaehlePersonen(sql: postgres.Sql): Promise<number> {
+  const [{ mitArt }] = await sql`
+    SELECT EXISTS (SELECT 1 FROM information_schema.columns
+      WHERE table_schema = 'public' AND table_name = 'benutzer' AND column_name = 'art') AS "mitArt"`;
+  const [{ n }] = mitArt
+    ? await sql`SELECT count(*)::int AS n FROM benutzer WHERE art = 'person'`
+    : await sql`SELECT count(*)::int AS n FROM benutzer`;
+  return Number(n);
+}
+
 export async function pruefeAnbindung(a: Anbindung, verbinde: Verbinder = kurz): Promise<Pruefung> {
   const sql = verbinde(alsUrl(a));
   try {
     const [{ v }] = await sql`SELECT current_setting('server_version') AS v`;
     const [{ hat }] = await sql`SELECT to_regclass('public.benutzer') IS NOT NULL AS hat`;
-    const benutzer = hat ? Number((await sql`SELECT count(*)::int AS n FROM benutzer`)[0].n) : 0;
+    const benutzer = hat ? await zaehlePersonen(sql) : 0;
     return { ok: true, postgres: String(v), eingerichtet: !!hat, benutzer };
   } catch (e) {
     const d = deute(e, a);

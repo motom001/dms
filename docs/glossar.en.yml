@@ -635,3 +635,6 @@ begriffe:
   Plakette:
     begriff: Badge
     beschreibung: A mark on a package in the line "Checks" under Workbench → Packages, e.g. "maintained by the Ablago project", "works with Ablago …" or "Orphaned". The catalogue adds the badges itself every day; nobody rates a package with them.
+  Auskunft:
+    begriff: Information request
+    beschreibung: The answer to a person's question which data Ablago holds about them (Art. 15 GDPR). The administrator creates it in the Workbench and delivers it; the deadline is one month. When "Export my data" is off, a person asks for it themselves in My account with "Request information".
