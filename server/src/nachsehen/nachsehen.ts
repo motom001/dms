@@ -240,7 +240,10 @@ export class Nachsehen {
     return hinweise.join(' ') || undefined;
   }
 
-  /** Nur Felder, die noch den Wert von Ablago haben, werden wieder leer; geänderte bleiben – mit Namen im Hinweis. */
+  /**
+   * Nur Felder, die noch den Wert von Ablago haben, werden wieder leer (bzw. bekommen den gelesenen Wert zurück, #2185);
+   * geänderte bleiben – mit Namen im Hinweis.
+   */
   private async felderZurueck(e: NachsehenEintrag, w: NachsehenWer, anlass: Record<string, unknown>) {
     const m = await this.a.pruefeRecht(w.z, e.mappe, 'U');
     const typ = await this.a.holeTyp(m.typId);
@@ -248,7 +251,7 @@ export class Nachsehen {
     const zurueck: Record<string, Wert> = {};
     const geblieben: NachsehenFeld[] = [];
     for (const f of e.felder) {
-      if (gleich(m.werte[f.key], f.neu)) zurueck[f.key] = null;
+      if (gleich(m.werte[f.key], f.neu)) zurueck[f.key] = f.vorher ?? null;
       else if (!leer(m.werte[f.key])) geblieben.push(f);
     }
     const namen = geblieben.map((f) => `„${label(f.key)}“`).join(', ');

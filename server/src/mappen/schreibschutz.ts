@@ -39,7 +39,7 @@ const gleich = (a: unknown, b: unknown) =>
  */
 export function geaenderteGeschuetzte(typ: Mappentyp, alt: Werte, neu: Werte, gesendet: Set<string>): Feld[] {
   return geschuetzteSchreibfelder(typ).filter(
-    (f) => gesendet.has(f.key) && !gleich(alt[f.key], neu[f.key]) && !(f.typ === 'janein' && !(f.key in alt) && neu[f.key] !== true),
+    (f) => gesendet.has(f.key) && !gleich(alt[f.key], neu[f.key]) && !(f.typ === 'janein' && alt[f.key] == null && neu[f.key] !== true),
   );
 }
 

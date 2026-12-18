@@ -35,7 +35,7 @@
   "darf.selbst.alles": "Alles erledigen, ich prüfe danach",
   "darf.selbst.alles.text": "Ablago ordnet zu und füllt aus. Unter „Zum Nachsehen“ seht ihr, was passiert ist, und macht Falsches rückgängig.",
   "darf.selbst.alles.satz": "Von sich aus erledigt Ablago alles, ihr prüft danach.",
-  "darf.selbst.heisst": "Bei „Alles erledigen, ich prüfe danach“ ordnet Ablago Post zu, wenn der Absender sicher ist, und füllt dort leere Felder. Ist nur der Mappentyp sicher und gibt es noch keine passende Mappe, legt Ablago eine an. Überschrieben wird nie etwas.",
+  "darf.selbst.heisst": "Bei „Alles erledigen, ich prüfe danach“ ordnet Ablago Post zu, wenn der Absender sicher ist, und füllt dort leere Felder. Ist nur der Mappentyp sicher und gibt es noch keine passende Mappe, legt Ablago eine an. Erlaubt ihr Helfer, die Dienste im Netz nutzen, holt Ablago dabei auch Daten aus dem Netz, etwa den Prüfbericht beim KBA. Was ihr eingetragen habt, überschreibt Ablago nie.",
   "darf.senken.titel": "Diese Pakete passen dann nicht mehr dazu",
   "darf.grund.vorlagen": "„{name}“ ist ein Paket – ihr habt festgelegt, dass Ablago keine Pakete nutzt.",
   "darf.grund.lokal": "„{name}“ bringt eigenen Code mit – das habt ihr nicht erlaubt.",

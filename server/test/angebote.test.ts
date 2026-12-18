@@ -1,8 +1,8 @@
 /**
  * Angebote beim Ausfüllen (#1724): Ein Paket meldet unter `code.angebote` an, zu welchem Code es Daten holen kann. Steht
  * der Code auf dem Dokument, nennt „Aus Dokument ausfüllen“ das Angebot; erst der Abruf ruft das Paket (Paket-Aktion
- * `dms:angebot`), die Werte kommen als Vorschläge. HU-Bericht von Lena Muster mit erfundenen Zugangsdaten; Paket und
- * Läufer sind nachgestellt.
+ * `dms:angebot`), die Werte kommen als Vorschläge. Bei „Alles erledigen“ und erlaubten Diensten im Netz ruft Ablago
+ * selbst ab (#2185). HU-Bericht von Lena Muster mit erfundenen Zugangsdaten; Paket und Läufer sind nachgestellt.
  */
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
@@ -76,16 +76,27 @@ async function aufbau(o: { netz?: boolean } = {}) {
     ],
     register: [{ ...FELDER, felder: ['kennzeichen', 'fin'] }, DOKS],
   });
+  const organisation = await d.mappentypen.legeTypAn({
+    name: 'Organisation',
+    titelVorlage: '{name}',
+    felder: [{ key: 'name', label: 'Name', typ: 'text', pflicht: true, eindeutig: true, erkennung: { art: 'name' } }],
+    register: [{ ...FELDER, felder: ['name'] }, DOKS],
+  });
   const hu = await d.mappentypen.legeTypAn({
     name: 'Hauptuntersuchung',
     felder: [
       { key: 'fahrzeug', label: 'Fahrzeug', typ: 'referenz', zielTyp: fahrzeug.id },
+      { key: 'pruefstelle', label: 'Prüfstelle', typ: 'referenz', zielTyp: organisation.id },
+      { key: 'pruefplakette', label: 'Prüfplakette zugeteilt', typ: 'janein' },
       { key: 'kilometerstand', label: 'Kilometerstand', typ: 'zahl', erkennung: {} },
       { key: 'geprueft_am', label: 'Geprüft am', typ: 'datum', erkennung: {} },
       { key: 'kosten', label: 'Kosten', typ: 'betrag', erkennung: {} },
       { key: 'bericht', label: 'Digitaler Bericht', typ: 'text', erkennung: { art: 'code', codeart: 'qr', muster: MUSTER } },
     ],
-    register: [{ ...FELDER, felder: ['fahrzeug', 'kilometerstand', 'geprueft_am', 'kosten', 'bericht'] }, DOKS],
+    register: [
+      { ...FELDER, felder: ['fahrzeug', 'pruefstelle', 'pruefplakette', 'kilometerstand', 'geprueft_am', 'kosten', 'bericht'] },
+      DOKS,
+    ],
   });
   const brief = await d.mappentypen.legeTypAn({
     name: 'Brief',
@@ -98,12 +109,12 @@ async function aufbau(o: { netz?: boolean } = {}) {
   await d.kern.repo.speicherePaket(paket('fahrzeuge.kba', {}, o.netz ? ['https://www.kba-online.de'] : []));
   const A = await d.rechtepruefung.zugriff({ id: lena.id, rolle: 'admin' });
   // Läufer nachgestellt: Aufrufe merken, Antwort je Schritt aus `antworten`.
-  const aufrufe: Array<{ paket: string; eingang: Record<string, unknown>; zugang: unknown }> = [];
+  const aufrufe: Array<{ paket: string; eingang: Record<string, unknown>; zugang: unknown; bezeichnung?: string }> = [];
   let antworten: Array<string | { ok: false; fehler: string }> = [];
   d.paketaktionen.laeufer = {
     geladen: (p) => p === 'fahrzeuge.kba',
     rufe: async (p, eingang, x) => {
-      aufrufe.push({ paket: p, eingang, zugang: x.zugang });
+      aufrufe.push({ paket: p, eingang, zugang: x.zugang, bezeichnung: x.bezeichnung });
       const a = antworten.shift() ?? '{"vorschlaege":{}}';
       return typeof a === 'string'
         ? { ok: true, text: a, fehler: null, dateien: [] }
@@ -138,7 +149,9 @@ async function aufbau(o: { netz?: boolean } = {}) {
     h,
     hu,
     fahrzeug,
+    organisation,
     brief,
+    post,
     dok,
     aufrufe,
     abrufen,
@@ -325,6 +338,151 @@ describe('Angebote beim Ausfüllen (#1724): Abruf', () => {
     x.setzeCodes([]);
     await x.d.dokumentVersionen.neueFassung(x.dok.id, {}, Buffer.from('%PDF-1.4 ohne'), x.lena.id);
     await assert.rejects(x.abrufen(), status(404));
+    assert.equal(x.aufrufe.length, 0);
+  });
+});
+
+describe('Dienste im Netz von selbst (#2185)', () => {
+  const KBA = JSON.stringify({
+    vorschlaege: { kilometerstand: 9363, geprueft_am: '2026-04-16', pruefplakette: true, kosten: { betrag: 122.5, waehrung: 'EUR' } },
+    verweise: { pruefstelle: { name: 'Prüfstelle Musterstadt' } },
+  });
+  const darf = (x: Awaited<ReturnType<typeof aufbau>>, pakete: string, selbst: string) =>
+    x.einst.schreibe('darf', { pakete, selbst, hoechstens: {}, herkunft: 'neu' });
+
+  it('nur bei „Alles erledigen“ und – für ein Paket mit Netz – „Auch Helfer, die Dienste im Netz nutzen“', async () => {
+    const x = await aufbau({ netz: true });
+    await x.einst.schreibe('ki_typen', { ausgenommen: [] });
+    const von = () => x.d.ausfuellAngebote.vonSelbst(x.hu.id, [x.dok.id]);
+    await darf(x, 'netz', 'vorschlag');
+    assert.deepEqual(await von(), [], 'Vorschlag: es bleibt beim Knopf');
+    await darf(x, 'netz', 'nichts');
+    assert.deepEqual(await von(), [], 'Nichts von sich aus');
+    await darf(x, 'lokal', 'alles');
+    assert.deepEqual(await von(), [], 'ohne Netz-Erlaubnis geht nichts hinaus');
+    assert.equal(x.aufrufe.length, 0);
+    await darf(x, 'netz', 'alles');
+    await x.einst.schreibe('ki_typen', { ausgenommen: [x.hu.id] });
+    assert.deepEqual(await von(), [], 'Mappentyp in der Feinabstimmung ausgenommen');
+    assert.equal(x.aufrufe.length, 0);
+    await x.einst.schreibe('ki_typen', { ausgenommen: [] });
+    x.setzeAntworten([KBA]);
+    const [r] = await von();
+    assert.equal(r.paket.id, 'fahrzeuge.kba');
+    assert.equal(r.vorschlaege.kilometerstand.wert, 9363);
+    assert.equal(r.vorschlaege.pruefplakette.wert, true);
+    assert.deepEqual(r.neu.pruefstelle?.werte, { name: 'Prüfstelle Musterstadt' }, 'keine passende Organisation: anlegen');
+    assert.equal(x.aufrufe.length, 1, 'einmal');
+    assert.match(String(x.aufrufe[0].bezeichnung), /Ablago von selbst/);
+  });
+
+  it('fragt das Paket nach (Dialog) oder scheitert es: nichts, ohne Fehler', async () => {
+    const x = await aufbau();
+    await darf(x, 'netz', 'alles');
+    x.setzeAntworten([JSON.stringify({ dialog: { titel: 'Such-ID', knopf: 'Weiter', felder: [] } })]);
+    assert.deepEqual(await x.d.ausfuellAngebote.vonSelbst(x.hu.id, [x.dok.id]), []);
+    x.setzeAntworten([{ ok: false, fehler: 'Keine Antwort innerhalb von 30000 ms.' }]);
+    assert.deepEqual(await x.d.ausfuellAngebote.vonSelbst(x.hu.id, [x.dok.id]), []);
+  });
+
+  it('Prüfstelle: vorhandene Organisation über den Namen, auch wenn er nur ein Teil ist (dms-registry #366)', async () => {
+    const x = await aufbau();
+    await darf(x, 'netz', 'alles');
+    const org = await x.d.mappen.legeMappeAn({ typId: x.organisation.id, werte: { name: 'Prüfstelle Musterstadt GmbH' } }, x.lena.id);
+    x.setzeAntworten([KBA]);
+    const [r] = await x.d.ausfuellAngebote.vonSelbst(x.hu.id, [x.dok.id]);
+    assert.equal(r.vorschlaege.pruefstelle?.wert, org.id);
+    assert.equal(r.vorschlaege.pruefstelle?.sicherheit, 'mittel', 'nur ein Teil des Namens: mittel');
+    assert.equal(r.neu.pruefstelle, undefined);
+    // Zwei passen ein wenig: lieber nichts als die falsche – und auch nichts anlegen.
+    await x.d.mappen.legeMappeAn({ typId: x.organisation.id, werte: { name: 'Prüfstelle Musterstadt Nord' } }, x.lena.id);
+    x.setzeAntworten([KBA]);
+    const [s] = await x.d.ausfuellAngebote.vonSelbst(x.hu.id, [x.dok.id]);
+    assert.equal(s.vorschlaege.pruefstelle, undefined);
+    assert.equal(s.neu.pruefstelle, undefined);
+  });
+
+  it('nach dem Zuordnen: in leere Felder, Prüfstelle angelegt, alles unter „Zum Nachsehen“ und rückgängig', async () => {
+    const x = await aufbau();
+    await darf(x, 'netz', 'alles');
+    const hu = await x.d.mappen.legeMappeAn({ typId: x.hu.id, werte: { geprueft_am: '2026-04-15' } }, x.lena.id);
+    assert.equal(hu.werte.pruefplakette, null, 'nie gesetzt (#2190)');
+    const dok = (
+      await x.d.dokumente.ladeHoch(
+        hu.id,
+        { register: 'dokumente', name: 'hu.pdf', typ: 'application/pdf' },
+        Buffer.from('%PDF-1.4 b'),
+        x.lena.id,
+      )
+    ).dokument;
+    await x.d.kern.repo.erkennungSchreibe(
+      x.post.id,
+      { auto: { ziel: hu.id, zeit: '', grund: 'Absender eindeutig', dokumente: [{ id: dok.id, register: 'dokumente' }], aufgabe: null } },
+      null,
+    );
+    x.setzeAntworten([KBA]);
+    await x.d.erkennung.erledigen.nachZuordnung(x.post.id, hu.id);
+    const m = (await x.d.mappen.holeMappe(hu.id)).mappe;
+    assert.equal(m.werte.kilometerstand, 9363);
+    assert.equal(m.werte.pruefplakette, true, 'der nie gesetzte Haken gilt als leer (#2190)');
+    assert.equal(m.werte.geprueft_am, '2026-04-15', 'eingetragener Wert bleibt');
+    const orgs = await x.d.kern.repo.listeMappen(x.organisation.id);
+    assert.deepEqual(
+      orgs.map((o) => o.werte.name),
+      ['Prüfstelle Musterstadt'],
+    );
+    assert.equal(m.werte.pruefstelle, orgs[0].id);
+    const w = { ich: { id: x.lena.id, rolle: 'admin' }, z: x.A };
+    const eintraege = await x.d.nachsehen.liste(w, { offen: true });
+    const abgerufen = eintraege.find((e) => e.art === 'ausgefuellt' && e.mappe === hu.id && /Dienst im Netz/.test(e.grund))!;
+    assert.ok(abgerufen, 'Eintrag „abgerufen“');
+    assert.match(abgerufen.grund, /Fahrzeuge – KBA/);
+    assert.ok(
+      eintraege.some((e) => e.art === 'angelegt' && e.mappe === orgs[0].id),
+      'Prüfstelle als „angelegt“',
+    );
+    await x.d.nachsehen.rueckgaengig(abgerufen.id, w);
+    const n = (await x.d.mappen.holeMappe(hu.id)).mappe;
+    assert.deepEqual([n.werte.kilometerstand, n.werte.pruefplakette, n.werte.pruefstelle], [null, null, null]);
+    assert.equal(n.werte.geprueft_am, '2026-04-15');
+  });
+
+  it('genauer als gelesen: ersetzt nur, was Ablago eben selbst gefüllt hat; Rückgängig bringt den gelesenen Wert zurück', async () => {
+    const x = await aufbau();
+    await darf(x, 'netz', 'alles');
+    // Ablago hat „93“ aus „93 63“ gelesen, eine Person hat die Kosten eingetragen.
+    const hu = await x.d.mappen.legeMappeAn(
+      { typId: x.hu.id, werte: { kilometerstand: 93, kosten: { betrag: 100, waehrung: 'EUR' } } },
+      null,
+    );
+    x.setzeAntworten([KBA]);
+    const erledigen = x.d.erkennung.erledigen as unknown as {
+      rufeAb(mappe: string, dokumente: string[], post: string | null, vonAblago: Array<{ key: string; neu: unknown }>): Promise<void>;
+    };
+    await erledigen.rufeAb(hu.id, [x.dok.id], x.post.id, [{ key: 'kilometerstand', neu: 93 }]);
+    const m = (await x.d.mappen.holeMappe(hu.id)).mappe;
+    assert.equal(m.werte.kilometerstand, 9363);
+    assert.deepEqual(m.werte.kosten, { betrag: 100, waehrung: 'EUR' }, 'von Hand Eingetragenes bleibt');
+    const w = { ich: { id: x.lena.id, rolle: 'admin' }, z: x.A };
+    const e = (await x.d.nachsehen.liste(w, { offen: true })).find((y) => y.mappe === hu.id && y.art === 'ausgefuellt')!;
+    assert.deepEqual(
+      e.felder.find((f) => f.key === 'kilometerstand'),
+      { key: 'kilometerstand', neu: 9363, exakt: true, vorher: 93 },
+    );
+    await x.d.nachsehen.rueckgaengig(e.id, w);
+    assert.equal((await x.d.mappen.holeMappe(hu.id)).mappe.werte.kilometerstand, 93);
+  });
+
+  it('ohne „Alles erledigen“ ruft die Erledigung nichts ab', async () => {
+    const x = await aufbau();
+    await darf(x, 'netz', 'vorschlag');
+    const hu = await x.d.mappen.legeMappeAn({ typId: x.hu.id, werte: {} }, x.lena.id);
+    await x.d.kern.repo.erkennungSchreibe(
+      x.post.id,
+      { auto: { ziel: hu.id, zeit: '', grund: '', dokumente: [{ id: x.dok.id, register: 'dokumente' }], aufgabe: null } },
+      null,
+    );
+    await x.d.erkennung.erledigen.nachZuordnung(x.post.id, hu.id);
     assert.equal(x.aufrufe.length, 0);
   });
 });

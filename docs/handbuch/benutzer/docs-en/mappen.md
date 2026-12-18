@@ -99,7 +99,7 @@ If you have a **business card**, a till receipt or a letter in front of you, you
 | Period | number and unit, e.g. `3` and *months* for a notice period |
 | Percentage | the number, e.g. `19` or `7,5` – "19%" works too |
 | Date | type it (day, month, year) or pick it in the calendar – a click into the field or on the calendar icon opens it, with the week number before each week. Some date fields only need **month and year**, e.g. *Next inspection*: there you type `04/2028` (also `4/2028` or `04.2028`), in the calendar any day picks its month, and it shows as "04/2028". Reminders and lists use the last day of the month. |
-| Yes/no | tick the box |
+| Yes/no | tick the box. A box nobody has ever ticked is empty: Ablago and packages may fill it. Only once you tick it or untick it again is it a fixed “yes” or “no”. |
 | Choice list | choose a value (or several) from the list |
 | Link | search for and choose another folder (see below) |
 | Password | type it in; it is stored encrypted (see below) |

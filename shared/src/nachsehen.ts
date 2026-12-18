@@ -7,8 +7,10 @@
  * Arten:
  * - `zugeordnet`: Post einer vorhandenen Mappe zugeordnet (#337).
  * - `angelegt`: Mappe aus Post neu angelegt, weil der Mappentyp sicher erkannt war und es keine passende Mappe gab.
- * - `ausgefuellt`: leere Felder einer Mappe aus dem Dokument gefüllt (nie überschrieben).
+ * - `ausgefuellt`: leere Felder einer Mappe aus dem Dokument gefüllt (nie überschrieben) – oder aus einem Dienst im Netz
+ *   abgerufen (#2185).
  */
+import type { Vorschlaege } from './erkennung';
 import type { Wert } from './model';
 
 type NachsehenArt = 'zugeordnet' | 'angelegt' | 'ausgefuellt';
@@ -16,11 +18,16 @@ const BEWERTUNGEN = ['passt', 'falsch'] as const;
 export type Bewertung = (typeof BEWERTUNGEN)[number];
 export const istBewertung = (x: unknown): x is Bewertung => (BEWERTUNGEN as readonly unknown[]).includes(x);
 
-/** Ein Feld, das Ablago gesetzt hat: vorher leer, danach `neu`. `exakt`: aus E-Rechnung oder Code gelesen, nicht gedeutet. */
+/**
+ * Ein Feld, das Ablago gesetzt hat: vorher leer, danach `neu`. `exakt`: aus E-Rechnung oder Code gelesen, nicht gedeutet.
+ * `vorher`: Hatte Ablago das Feld eben selbst gefüllt und ein Abruf aus einem Dienst im Netz (#2185) den Wert genauer
+ * gesetzt, steht hier der gelesene Wert – Rückgängig stellt ihn wieder her statt das Feld zu leeren.
+ */
 export interface NachsehenFeld {
   key: string;
   neu: Wert;
   exakt?: boolean;
+  vorher?: Wert;
 }
 
 export interface NachsehenEintrag {
@@ -58,3 +65,11 @@ export interface NachsehenAnsicht extends NachsehenEintrag {
 export const NACHSEHEN_SEITE = 200;
 /** Ist der Eintrag noch offen (weder bewertet noch rückgängig)? */
 export const offen = (e: Pick<NachsehenEintrag, 'bewertung' | 'rueckgaengig'>) => !e.bewertung && !e.rueckgaengig;
+
+/** Ergebnis eines Abrufs von selbst (#2185): Vorschläge und Verweise ohne passende Mappe, wie nach dem Klick. */
+export interface SelbstAbruf {
+  paket: { id: string; name: string };
+  angebot: string;
+  vorschlaege: Vorschlaege;
+  neu: Record<string, { typId: string; werte: Record<string, string | number>; fundstelle: string }>;
+}

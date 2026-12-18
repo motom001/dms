@@ -10,6 +10,7 @@ Du findest die Liste links bei den Ansichten unter **Zum Nachsehen** (sie steht 
 | --- | --- |
 | **Post zugeordnet** | Der Absender war sicher erkannt (etwa an der Kundennummer), und es gab genau eine passende Mappe. Die Dokumente liegen jetzt dort. |
 | **Felder ausgefüllt** | In der Mappe, der Ablago die Post zugeordnet hat, waren Felder leer. Ablago hat sie aus dem Dokument gefüllt. Was schon drinstand, überschreibt Ablago nie. |
+| **Felder abgerufen** | Ein Paket bietet zu einem Code auf dem Dokument Daten aus einem Dienst im Netz an, etwa den Prüfbericht beim KBA, und die Verwaltung hat das erlaubt. Ablago hat sie einmal abgerufen und in leere Felder eingetragen – oder in Felder, die es eben selbst aus dem Dokument gelesen hatte. *Rückgängig* bringt dann den gelesenen Wert zurück. Fehlte für einen Verweis die Mappe, etwa die Prüfstelle, steht sie als **Mappe angelegt** dabei. |
 | **Mappe angelegt** | Der Mappentyp war sicher erkannt, aber es gab noch keine passende Mappe. Ablago hat eine neue angelegt, die erkannten Werte eingetragen und die Post zugeordnet. |
 
 ??? info "Mehr dazu"

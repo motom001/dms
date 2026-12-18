@@ -94,13 +94,20 @@ function werteFuer(ziel: Mappentyp, angaben: Record<string, unknown>): Record<st
   return r;
 }
 
+/** Ab so vielen Zeichen (vergleichbar) zählt ein Name, der im anderen steckt (#366: „TÜV Süd“ in „TÜV Süd Auto Service“). */
+const TEIL_AB = 4;
+const steckt = (a: string, b: string) => a.length >= TEIL_AB && b.length >= TEIL_AB && (a.includes(b) || b.includes(a));
+
 /**
  * Verweise auflösen (#1724): je Verweisfeld der erste Zieltyp, zu dem Werte passen. Gibt es genau eine lesbare Mappe,
- * deren Feld mit `eindeutig: true` einen gelieferten Wert trägt, wird sie vorgeschlagen; gibt es keine, „neue Mappe
- * anlegen“ mit den Werten (wie bei der Erkennung); mehrere: nichts – lieber kein Vorschlag als ein falscher.
+ * deren Feld mit `eindeutig: true` einen gelieferten Wert trägt, wird sie vorgeschlagen. Sonst sucht Ablago bei einem Namen
+ * (Erkennungsart „name“, etwa einer Organisation, dms-registry #366) eine Mappe, deren Wert im gelieferten steckt oder umgekehrt –
+ * genau eine: Vorschlag mit Sicherheit „mittel“. Gibt es weder noch, „neue Mappe anlegen“ mit den Werten (wie bei der
+ * Erkennung); mehrere: nichts – lieber kein Vorschlag als ein falscher. `z` fehlt, wenn Ablago von selbst abruft
+ * (#2185, volle Sicht wie „Alles erledigen“); `typen` sind dann alle Mappentypen.
  */
 export async function loeseVerweise(
-  o: { repo: Repo; rechte: Pick<ZugriffDienst, 'lesbare'>; z: Zugriff },
+  o: { repo: Repo; rechte: Pick<ZugriffDienst, 'lesbare'>; z: Zugriff | undefined; typen: ReadonlyMap<string, Mappentyp> },
   typ: Mappentyp,
   verweise: VerweisAngaben,
   erlaubt: (f: Feld) => boolean,
@@ -119,16 +126,19 @@ export async function loeseVerweise(
     const f = typ.felder.find((x) => x.key === key && x.typ === 'referenz');
     if (!f || !erlaubt(f)) continue;
     const ziel = zieleVon(f)
-      .map((id) => o.z.typen.get(id))
+      .map((id) => o.typen.get(id))
       .find((x): x is Mappentyp => !!x && !x.system && Object.keys(werteFuer(x, angaben)).length > 0);
     if (!ziel) continue;
     const werte = werteFuer(ziel, angaben);
     const eindeutig = ziel.felder.filter((x) => x.eindeutig && werte[x.key] !== undefined);
-    const passend = eindeutig.length
-      ? (await o.repo.listeMappen(ziel.id)).filter((m) =>
-          eindeutig.some((e) => vergleichbar(auswahlText(m.werte[e.key])) === vergleichbar(String(werte[e.key]))),
-        )
-      : [];
+    const alle = eindeutig.length ? await o.repo.listeMappen(ziel.id) : [];
+    const wie = (m: (typeof alle)[number], felder: Feld[], gleich: (a: string, b: string) => boolean) =>
+      felder.some((e) => gleich(vergleichbar(auswahlText(m.werte[e.key])), vergleichbar(String(werte[e.key]))));
+    let passend = alle.filter((m) => wie(m, eindeutig, (a, b) => a === b));
+    const genau = passend.length > 0;
+    // Teilweise nur bei Namen (Erkennungsart „name“) – eine FIN oder Kundennummer muss ganz stimmen.
+    const namen = eindeutig.filter((e) => e.erkennung?.art === 'name');
+    if (!genau) passend = alle.filter((m) => wie(m, namen, steckt));
     const lesbar = await o.rechte.lesbare(
       o.z,
       passend.map((m) => m.id),
@@ -136,7 +146,7 @@ export async function loeseVerweise(
     const sichtbar = passend.filter((m) => lesbar.has(m.id));
     if (sichtbar.length === 1) {
       const m = sichtbar[0];
-      r.vorschlaege[key] = { wert: f.mehrfach ? [m.id] : m.id, sicherheit: 'hoch', fundstelle };
+      r.vorschlaege[key] = { wert: f.mehrfach ? [m.id] : m.id, sicherheit: genau ? 'hoch' : 'mittel', fundstelle };
       r.bezuege[m.id] = { titel: m.titel ?? '', typId: m.typId };
     } else if (!passend.length) r.neu[key] = { typId: ziel.id, werte, fundstelle };
   }
