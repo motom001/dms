@@ -241,7 +241,6 @@
 .start-raster .zieh-nach { box-shadow: 4px 0 0 var(--akzent); }
 .start-fehlt { margin: 0; padding: 14px 18px; border: 1px dashed var(--linie-stark); border-radius: var(--r); }
 .start-anpassen-kopf .knoepfe { margin-top: 8px; }
-.start-anpassen-link { margin: 0; }
 .start-dazu .start-dazu-gruppe { display: flex; flex-direction: column; gap: 8px; }
 .start-dazu .h4 { margin: 0; }
 .start-dazu-zeile { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px 12px; }

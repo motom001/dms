@@ -1759,7 +1759,7 @@ async function main() {
   // eigene Startseite. Am Ende zurück zur Vorgabe, damit spätere Bilder die Startseite ab Werk zeigen.
   await geheZu(s, '/ablage/start');
   await s.locator('[data-kachel]').first().waitFor();
-  await s.getByRole('button', { name: w('Startseite anpassen') }).click();
+  await s.locator('[data-anker="startseite.anpassen"]').click(); // Knopf „Anpassen“ oben rechts (#2206)
   const dazu = s.locator('[data-anker="startseite.hinzufuegen"]');
   const ansichtWahl = dazu.getByRole('combobox', { name: w('Ansicht'), exact: true });
   const vertraege = (await ansichtWahl.locator('option').allInnerTexts()).find((o) => /^(Vertrag|Contract)/.test(o.trim()));
@@ -1786,7 +1786,7 @@ async function main() {
   await s.getByRole('button', { name: w('Fertig') }).click();
   await s.locator('[data-anker="startseite.anpassen"]').waitFor();
   await bild(s, 'startseite-eigene');
-  await s.getByRole('button', { name: w('Startseite anpassen') }).click();
+  await s.locator('[data-anker="startseite.anpassen"]').click(); // Knopf „Anpassen“ oben rechts (#2206)
   await s.getByRole('button', { name: w('Zurück zur Vorgabe') }).click();
   await s.getByRole('button', { name: w('Fertig') }).click();
   // Assistent unten rechts (#1219), Reiter „Tipps“. Ein Antwort-Paket gibt es bei den Aufnahmen nicht – die Seite bekommt
