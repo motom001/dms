@@ -188,6 +188,11 @@
   beschreibung: Schalter „Offene Aufgaben und neue Post im Tab zeigen“ unter Mein Konto → Darstellung → Neues hervorheben (#1625)
   handy: true
   clients: false
+- anker: werkbank.anmeldeart
+  seite: /werkbank/anmeldeschutz
+  beschreibung: Abschnitt „Wie ihr euch anmeldet“ unter Werkbank → Einstellungen → Anmeldeschutz (#2200)
+  handy: true
+  clients: false
 - anker: konto.zusammenfassung
   seite: /profil/benachrichtigungen/zusammenfassung
   beschreibung: Tägliche Zusammenfassung unter Mein Konto → Benachrichtigungen → Tägliche Zusammenfassung

@@ -555,7 +555,7 @@ Eine Gruppe von Benutzern, z. B. „Eltern“. Grundlage für Berechtigungsregel
 Siehe auch: [Systemrolle](#systemrolle).
 
 <a id="schutzart"></a>**Schutzart** · ~ mit Erklärung · alle  
-Wie ein Konto beim Anmelden geschützt ist – mit E-Mail-Adresse und Passwort, nur mit Passwort oder bewusst ohne Passwort (nur solange es genau ein Konto gibt). Auf dem Bildschirm als Frage „Wie meldest du dich an?“ in der Einrichtung und unter Mein Konto → Konto → Anmeldung.  
+Wie ein Konto beim Anmelden geschützt ist – mit E-Mail-Adresse und Passwort, nur mit Passwort oder bewusst ohne Passwort (nur solange es genau ein Konto gibt). Auf dem Bildschirm als Frage „Wie meldest du dich an?“ in der Einrichtung und in der Werkbank unter Anmeldeschutz.  
 Siehe auch: [Kennworthinweis](#kennworthinweis), [Passkey](#passkey).
 
 <a id="selbsttest"></a>**Selbsttest** · ✗ Fachwort · Fortgeschrittene  

@@ -84,6 +84,7 @@
   "anbindung.uebernehmen-geht-erst-nach": "Übernehmen geht erst nach erfolgreicher Prüfung. Die Daten wandern dabei nicht mit – für einen Umzug in eine andere Datenbank nimm eine {link} und spiele sie dort ein.",
   "anmeldeschutz.lade": "Lade …",
   "anmeldeschutz.gespeichert": "Gespeichert.",
+  "anmeldeart.lockern": "Gilt für alle Konten dieser Ablage. Der Wechsel zu „Nur mit Passwort“ fragt einmal nach deinem Passwort; danach fragt Ablago vor dem Verwalten nicht mehr.",
   "anmeldeschutz.werkbank": "Werkbank",
   "anmeldeschutz.anmeldeschutz": "Anmeldeschutz",
   "anmeldeschutz.nach-zu-vielen-falschen": "Nach zu vielen falschen Passwörtern sperrt Ablago die Anmeldung – je E-Mail-Adresse und IP und zusätzlich je IP über alle Adressen. Sperren überstehen einen Neustart. Deine Adresse gerade: {code}",

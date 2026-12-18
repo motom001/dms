@@ -620,7 +620,7 @@ begriffe:
     beschreibung: The Windows sign-in with face, fingerprint or PIN. In the browser it serves as a passkey for Ablago.
   Schutzart:
     begriff: Sign-in protection
-    beschreibung: How an account is protected when signing in – with email address and password, with a password only, or deliberately without a password (only while there is exactly one account). On screen as the question "How do you sign in?" during setup and under My account → Account → Sign-in.
+    beschreibung: How an account is protected when signing in – with email address and password, with a password only, or deliberately without a password (only while there is exactly one account). On screen as the question "How do you sign in?" during setup and in the workbench under Sign-in protection.
   Kennworthinweis:
     begriff: Password hint
     beschreibung: An optional reminder for your own password. Appears only after a wrong password when signing in, at most 120 characters, and must not contain the password.
