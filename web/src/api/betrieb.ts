@@ -8,7 +8,7 @@ import type { GehaeufteFehler } from '../../../shared/src/paketreiter';
 import type { Auftrag } from '../../../shared/src/auftrag';
 import type { BudgetStand, KostenEinstellung } from '../../../shared/src/extern';
 import type { Notfallkontakt, NotfallkontaktEingabe, NotfallkontakteStand, NotfallMailStand } from '../../../shared/src/notfallkontakte';
-import { anfrage, sendeDatei } from './anfrage';
+import { anfrage } from './anfrage';
 import { beobachte } from '../auftrag-fertig';
 import type { ExportUmzug, KontaktZuordnung, VollexportStand, WartungOeffentlich } from './konto';
 import type { EinrichtungStand, MailSuche, SicherungSchlank, SicherungsMeta, Verbindung, WhLauf } from './einrichtung';
@@ -571,19 +571,6 @@ export type MailEingabe = Omit<MailAnsicht, 'passwortGesetzt' | 'passwortLesbar'
   passwort?: string;
   passwortLoeschen?: boolean;
 };
-/** Handbuch mit Bildern (#2115) – wie `HilfeBilderAnsicht` in server/src/oberflaeche/hilfe-bilder.ts. */
-export interface HilfeBilderAnsicht {
-  version: string | null;
-  passt: boolean;
-  herkunft: 'heruntergeladen' | 'hochgeladen' | null;
-  am: string | null;
-  bytes: number;
-  laeuft: boolean;
-  fehler: string | null;
-  eigeneVersion: string;
-  adresse: string;
-}
-
 export interface BetriebAnsicht {
   mail: MailAnsicht;
   adresse: string;
@@ -779,11 +766,6 @@ export const betriebApi = {
   mailSpeichern: (m: MailEingabe) => anfrage<BetriebAnsicht>('PUT', '/api/werkbank/betrieb/mail', m),
   adresseSpeichern: (adresse: string) => anfrage<BetriebAnsicht>('PUT', '/api/werkbank/betrieb/adresse', { adresse }),
   hilfeOnlineSpeichern: (online: boolean) => anfrage<BetriebAnsicht>('PUT', '/api/werkbank/betrieb/hilfe', { online }),
-  /* Handbuch mit Bildern (#2115) */
-  hilfeBilder: () => anfrage<HilfeBilderAnsicht>('GET', '/api/werkbank/betrieb/hilfe-bilder'),
-  hilfeBilderHerunterladen: () => anfrage<HilfeBilderAnsicht>('POST', '/api/werkbank/betrieb/hilfe-bilder/herunterladen'),
-  hilfeBilderHochladen: (datei: Blob) => sendeDatei('/api/werkbank/betrieb/hilfe-bilder', datei) as Promise<HilfeBilderAnsicht>,
-  hilfeBilderEntfernen: () => anfrage<HilfeBilderAnsicht>('DELETE', '/api/werkbank/betrieb/hilfe-bilder'),
   mailPruefen: (m: MailEingabe) => anfrage<Probe>('POST', '/api/werkbank/betrieb/mail/pruefen', m),
   testmail: (m: MailEingabe, an: string) => anfrage<Probe>('POST', '/api/werkbank/betrieb/mail/testmail', { mail: m, an }),
   /* E-Mail-Versand leicht einrichten (#813) */

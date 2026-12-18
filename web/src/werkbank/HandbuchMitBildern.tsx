@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { betriebApi, type HilfeBilderAnsicht } from '../api/betrieb';
+import { hilfeBilderApi, type HilfeBilderAnsicht } from '../api/hilfe-bilder';
 import { t } from '../sprache';
 import { Knopf } from '../bausteine';
 import { zeitText } from '../../../shared/src/region';
@@ -40,7 +40,7 @@ function Knoepfe({
         gesperrt={s.passt && !s.laeuft ? true : undefined}
         onClick={async () => {
           setFehler(undefined);
-          setS(await betriebApi.hilfeBilderHerunterladen());
+          setS(await hilfeBilderApi.herunterladen());
         }}>
         {t('werkbank.betrieb.hilfe-bilder.herunterladen')}
       </Knopf>
@@ -57,7 +57,7 @@ function Knoepfe({
             text: t('werkbank.betrieb.hilfe-bilder.entfernen-text'),
             ja: t('werkbank.betrieb.hilfe-bilder.entfernen'),
           }}
-          onClick={async () => setS(await betriebApi.hilfeBilderEntfernen())}>
+          onClick={async () => setS(await hilfeBilderApi.entfernen())}>
           {t('werkbank.betrieb.hilfe-bilder.entfernen')}
         </Knopf>
       )}
@@ -77,7 +77,7 @@ export function HandbuchMitBildern() {
   const wahl = useRef<HTMLInputElement>(null);
 
   const laden = () =>
-    betriebApi.hilfeBilder().then(
+    hilfeBilderApi.stand().then(
       (x) => {
         setS(x);
         setFehler(undefined);
@@ -99,7 +99,7 @@ export function HandbuchMitBildern() {
     if (!datei) return;
     setFehler(undefined);
     try {
-      setS(await betriebApi.hilfeBilderHochladen(datei));
+      setS(await hilfeBilderApi.hochladen(datei));
     } catch (e) {
       setFehler((e as Error).message);
     }
