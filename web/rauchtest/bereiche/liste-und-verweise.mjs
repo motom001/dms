@@ -293,7 +293,8 @@ rauchtest('Verweisfeld: anlegen über die Liste, ✕ entfernt, neu wählen (#128
   assert.equal(await feld.getByRole('option').last().textContent(), '+ Vertragspartner „Stadt“ anlegen …');
   // Ohne Treffer: leise „nicht gefunden“, darunter Anlegen; Pfeil runter und Enter öffnen das Fenster.
   await suche.fill('Rauchtest Neu GmbH');
-  await feld.getByText('Vertragspartner „Rauchtest Neu GmbH“ nicht gefunden').waitFor();
+  // Sichtbar über dem Anlegen; derselbe Satz geht auch an Bildschirmleser (Status).
+  await feld.locator('.ba-picker__nothing', { hasText: 'Vertragspartner „Rauchtest Neu GmbH“ nicht gefunden' }).waitFor();
   const anlegen = feld.getByRole('option', { name: '+ Vertragspartner „Rauchtest Neu GmbH“ anlegen …' });
   await anlegen.waitFor();
   await suche.press('ArrowDown');
