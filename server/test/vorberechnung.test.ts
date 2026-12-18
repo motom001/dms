@@ -6,6 +6,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { DARF_EINSTELLUNG } from '../../shared/src/darf';
+import { fasseZusammen, SELBSTTEST_EINSTELLUNG } from '../../shared/src/selbsttest';
 import type { Register } from '../../shared/src/model';
 import { speicherDateien } from '../src/dateien/dateispeicher';
 import { Dienst } from '../src/dienst/dienst';
@@ -16,6 +17,14 @@ import { speicherKontoRepo } from '../src/konten/konto-repo';
 import { speicherRepo } from '../src/repo/speicher';
 
 const FELDER: Register = { key: 'allgemein', name: 'Allgemein', art: 'felder' };
+
+/** Ein Selbsttest, der den Typ bestätigt (#1695): `n` Mappen, alle richtig und „sicher“ erkannt. */
+const selbsttestMit = (typId: string, n: number) =>
+  fasseZusammen(
+    Array.from({ length: n }, (_, i) => ({ mappe: `m${i}`, typ: typId, bekommen: typId, sicherheit: 0.9, top3: true, felder: [] })),
+    0.3,
+    { am: new Date().toISOString(), von: null, umfang: 'alle', mitKi: false, dauerMs: 1, bestand: n, uebersprungen: 0 },
+  );
 const DOKS: Register = { key: 'dokumente', name: 'Dokumente', art: 'dokumente' };
 
 const RECHNUNG = `Beispiel Handwerk GmbH · Werkstraße 1 · 01067 Musterstadt
@@ -131,9 +140,14 @@ describe('Erkennung vorberechnen (#1567)', () => {
       const r = await echt(e, z);
       return r.vorschlag ? { ...r, vorschlag: { ...r.vorschlag, sicherheit: 0.9 } } : r;
     };
+    // Ohne Selbsttest (#1695) legt Ablago vor, statt selbst anzulegen.
     assert.equal(await x.d.erkennung.vorberechnung.rechne(x.post.id), true);
     const v = await x.vorberechnet();
     assert.ok((v?.klass.vorschlag?.sicherheit ?? 0) >= 0.75, `sicher: ${JSON.stringify(v?.klass.vorschlag)}`);
+    assert.equal((await x.d.mappen.holeMappe(x.post.id)).mappe.werte.stand, 'Neu');
+    // Der Selbsttest bestätigt den Typ: genug Beispiele, nie „sicher, aber falsch“.
+    await x.d.kern.einstellungen!.schreibe(SELBSTTEST_EINSTELLUNG, selbsttestMit(x.rechnung.id, 20));
+    assert.equal(await x.d.erkennung.vorberechnung.rechne(x.post.id), true);
     const post = (await x.d.mappen.holeMappe(x.post.id)).mappe;
     assert.equal(post.werte.stand, 'Zugeordnet');
     const neu = (post.werte.bezug as string[])[0];
@@ -169,6 +183,7 @@ describe('Erkennung vorberechnen (#1567)', () => {
       true,
     );
     await x.d.kern.einstellungen!.schreibe(DARF_EINSTELLUNG, { pakete: 'lokal', selbst: 'alles', hoechstens: {}, herkunft: 'neu' });
+    await x.d.kern.einstellungen!.schreibe(SELBSTTEST_EINSTELLUNG, selbsttestMit(x.rechnung.id, 20));
     const typ = (await x.d.mappentypen.typenFuer(x.A)).find((t) => t.id === x.rechnung.id)!;
     await x.d.mappentypen.aendereTyp(x.rechnung.id, { ...typ, autoZuordnen: true });
     const k = x.d.erkennung.klassifizierung;

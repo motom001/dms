@@ -4,6 +4,7 @@ import type { Meintest, Wortgruppe } from '../../../shared/src/suche';
 import type { GelerntFuerWerkbank } from '../../../shared/src/gelerntes';
 import type { Trefferquote } from '../../../shared/src/korrekturen';
 import type { SelbsttestErgebnis, SelbsttestUmfang } from '../../../shared/src/selbsttest';
+import type { OhneRueckfrage } from '../../../shared/src/ohne-rueckfrage';
 import type { DiagnoseErgebnis } from '../../../shared/src/postdiagnose';
 import type { Auftrag } from '../../../shared/src/auftrag';
 import type { Dokument, OcrStandArt } from '../../../shared/src/model';
@@ -206,7 +207,11 @@ export const sucheApi = {
   gelerntVergessen: (absender: string) =>
     anfrage<{ geloescht: number }>('DELETE', `/api/werkbank/erkennung/gelerntes/absender/${encodeURIComponent(absender)}`),
   /** Selbsttest (#1675): letztes Ergebnis (Fehlgriffe mit Titeln, nur lesbare), starten, löschen. */
-  selbsttest: () => anfrage<(SelbsttestErgebnis & { titel: Record<string, string> }) | null>('GET', '/api/werkbank/erkennung/selbsttest'),
+  selbsttest: () =>
+    anfrage<(SelbsttestErgebnis & { titel: Record<string, string>; ohneRueckfrage?: Record<string, OhneRueckfrage> }) | null>(
+      'GET',
+      '/api/werkbank/erkennung/selbsttest',
+    ),
   selbsttestStarten: (umfang: SelbsttestUmfang, ki: boolean) =>
     anfrage<Auftrag>('POST', '/api/werkbank/erkennung/selbsttest', { umfang, ...(ki ? { ki: true } : {}) }),
   selbsttestLoeschen: () => anfrage<{ geloescht: boolean }>('DELETE', '/api/werkbank/erkennung/selbsttest'),

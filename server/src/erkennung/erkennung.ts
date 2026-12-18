@@ -56,6 +56,8 @@ import { istXmlDatei } from './erechnung';
 import { DokumentCodes, giroVorschlaege } from './codes';
 import { Zugehoerigkeit } from './gehoert-zu';
 import { Erledigen } from './erledigen';
+import { ohneRueckfrageJeTyp, type OhneRueckfrage } from '../../../shared/src/ohne-rueckfrage';
+import { liesSelbsttest, SELBSTTEST_EINSTELLUNG } from '../../../shared/src/selbsttest';
 import { stammdatenHinweise } from './stammdaten';
 
 export { sichereZuordnung, type PostErkennung } from './erkennung-hilfen';
@@ -84,7 +86,13 @@ export class Erkennung extends ErkennungPost {
       einst,
     );
     // „Alles erledigen“ (#1568): nach der Vorberechnung bei sicherem Mappentyp eine Mappe anlegen.
-    this.erledigen = new Erledigen(d, repo, (typId, e) => this.fuerTyp(typId, e));
+    this.erledigen = new Erledigen(
+      d,
+      repo,
+      (typId, e) => this.fuerTyp(typId, e),
+      // Ohne Rückfrage nur je Mappentyp (#1695): Selbsttest und Korrektur-Protokoll entscheiden.
+      async (typId) => (await this.ohneRueckfrage([typId]))[typId],
+    );
     this.vorberechnung.danach = (postId, v) => this.erledigen.nachVorberechnung(postId, v);
     this.codes = new DokumentCodes(d, repo, () => this.standard());
     this.zugehoerigkeit = new Zugehoerigkeit(repo, (z, ids) => this.d.rechtepruefung.lesbare(z, ids));
@@ -139,6 +147,15 @@ export class Erkennung extends ErkennungPost {
 
   /** Wird gesetzt, sobald der Paket-Läufer läuft (index.ts). */
   anbieter?: ErkennAnbieter;
+
+  /**
+   * Ohne Rückfrage ablegen je Mappentyp (#1695): aus dem letzten Selbsttest (#1675) und dem Korrektur-Protokoll (#1676) –
+   * nur Kennungen und Zahlen, für die Erledigung und für die Werkbank.
+   */
+  async ohneRueckfrage(typIds: readonly string[]): Promise<Record<string, OhneRueckfrage>> {
+    const selbsttest = liesSelbsttest(await this.einst()?.lies(SELBSTTEST_EINSTELLUNG));
+    return ohneRueckfrageJeTyp(typIds, selbsttest, await this.korrekturen.alle(), new Date());
+  }
 
   /**
    * Hörer auf „Volltext fertig“: Gehört das Dokument zu Post, die Erkennung dieser Post neu rechnen. Bei „Was Ablago darf“
