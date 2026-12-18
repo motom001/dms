@@ -56,7 +56,7 @@ export { Zahl, ZahlWarte } from './zahl/Zahl';
 export { PaketChip, type PaketChipProps, type PaketHerkunft } from './paketchip/PaketChip';
 export { flaecheId, Reiter, ReiterFlaeche, reiterId, type ReiterProps, type ReiterWahl } from './reiter/Reiter';
 export { Mehrfachauswahl, type GewaehlterEintrag, type Vorschlag } from './mehrfachauswahl/Mehrfachauswahl';
-export { Menue, type MenueProps, type MenuePunkt } from './menue/Menue';
+export { Menue, type MenueProps, type MenuePunkt, type MenueSteuerung } from './menue/Menue';
 export { Wahlhaken, type WahlhakenProps } from './wahlhaken/Wahlhaken';
 export { Tabelle, type TabelleProps, type TabelleSpalte, type TabelleZeile } from './tabelle/Tabelle';
 export {
