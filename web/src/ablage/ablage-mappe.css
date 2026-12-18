@@ -274,6 +274,3 @@ a.mappe-erwaehnung:hover, a.mappe-erwaehnung:focus-visible { text-decoration: un
 .vorschaubild-knopf { display: inline-flex; flex: none; border-radius: 4px; cursor: zoom-in; }
 .vorschaubild-knopf:focus-visible { outline: 2px solid var(--akzent); outline-offset: 2px; }
 .grossansicht-stelle { align-self: center; white-space: nowrap; }
-/* Im großen Fenster (#2207) füllt die Anzeige den Inhalt; der Rahmen der Zeile entfällt. */
-dialog .dokansicht { border: 0; border-radius: 0; background: none; }
-dialog .dokansicht iframe { height: 75vh; }
