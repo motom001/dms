@@ -131,6 +131,8 @@
   "nachsehen.felder-teilweise": "Undone. Someone has changed {felder} since – that stays.",
   "nachsehen.bewertung-ungueltig": "Please choose “correct” or “wrong”.",
   "nachsehen.grund-angelegt": "Folder type “{typ}” recognised with certainty, no matching folder yet",
+  "nachsehen.historie-post-ausgefuellt": "From, date or subject entered automatically from the document",
+  "nachsehen.grund-post-ausgefuellt": "Recognised with “Do everything, I check afterwards”",
   "nachsehen.grund-ausgefuellt": "Empty fields filled from the document",
   "nachsehen.historie-ausgefuellt": "filled in automatically from the document",
   "maildatei.nicht-lesbar": "This Outlook message (.msg) could not be read: {grund}",
