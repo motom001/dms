@@ -22,7 +22,7 @@ import { Fachfehler } from '../grundlagen/fehler';
 import { pruefeEmail, pruefeHinweis, pruefePasswortRegeln, type Konten } from '../konten';
 import { schutzartAus } from '../../../shared/src/schutzart';
 import { KI_ALLE, ZUORDNEN_ALLE, ZUORDNEN_EINSTELLUNG } from '../mappentypen';
-import { protokoll } from '../protokoll/protokoll';
+import { leise, protokoll } from '../protokoll/protokoll';
 import { t } from '../sprache/sprache';
 import { liesMerkmale, MERKMALE_EINSTELLUNG } from '../../../shared/src/merkmale';
 import { istVorlage, vorlageFuer } from '../../../shared/src/werkbankansicht';
@@ -198,6 +198,12 @@ function kontoProbleme(konto: Einrichtungsplan['konto'], passwort: unknown): Arr
 }
 
 export class Einrichtung {
+  /**
+   * Vor dem Anlegen der Ablage (#2270): Was der Assistent „Aus Sicherung wiederherstellen“ nur vorübergehend installiert
+   * hat (ein Sicherungsziel zum Zurückholen), wieder entfernen – wer neu einrichtet, behält davon nichts. Scheitert nie.
+   */
+  vorEinrichten?: () => Promise<unknown>;
+
   constructor(private d: EinrichtungDeps) {}
 
   /** Solange niemand eingerichtet ist: Code nötig (falls ein Code bereitsteht). */
@@ -225,6 +231,7 @@ export class Einrichtung {
     const mandant = typeof e.mandant === 'string' ? e.mandant.replace(/\s+/g, ' ').trim() : '';
     if (!mandant) throw new Fachfehler(422, t('meldungen.einrichtung.bitte-einen-namen-angeben'));
     if (mandant.length > MANDANT_MAX) throw new Fachfehler(422, t('meldungen.einrichtung.der-name-darf-hoechstens', { MANDANT_MAX }));
+    await this.vorEinrichten?.().catch(leise('vorübergehendes Sicherungsziel aufräumen', 'sicherung'));
     const r = await this.d.konten.einrichten(e, info);
     await this.richteAblageEin(mandant);
     await this.d.code?.entfernen();
