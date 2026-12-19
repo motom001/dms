@@ -157,7 +157,9 @@ export const filme = {
     await klick(s.getByRole('button', { name: t('Weiter', 'Continue') }));
     await s.getByRole('heading', { name: t('Dein Konto', 'Your account') }).waitFor();
     await schritt(4);
-    await hin(s.getByRole('radio', { name: t(/Nur mit Passwort/, /With a password only/) }));
+    // #2253: vorgewählt ist „Mit E-Mail-Adresse und Passwort“; der Film wählt „Nur mit Passwort“, weil die übrigen Filme
+    // sich über die Kachel anmelden (aufnehmen.mjs).
+    await klick(s.getByRole('radio', { name: t(/^Nur mit Passwort/, /^With a password only/) }));
     await pause(1200);
     await tippe(s.getByLabel('Name', { exact: true }), 'Lena');
     await tippe(s.getByLabel(t('Passwort', 'Password'), { exact: true }), h.passwort);

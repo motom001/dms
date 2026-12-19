@@ -34,7 +34,7 @@ export interface Stammdatenhinweis {
   mappeId: string;
   typId: string;
   titel: string;
-  /** Verweisfeld der Mappe, über das sie verknüpft ist. */
+  /** Verweisfeld der Mappe, über das sie verknüpft ist; leer: die Ziel-Mappe selbst (schnelles Zuordnen, #2176). */
   feld: string;
   abweichungen: Abweichung[];
 }

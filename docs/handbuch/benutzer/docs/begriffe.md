@@ -322,6 +322,10 @@ Die Geschichte einer Mappe – Änderungen vorher und nachher, Dokumente, Papier
 Ein Link mit Ablaufdatum, Höchstzahl an Dateien und wahlweise Passwort. Wer ihn hat, sieht nur den Namen der Ablage und den Text der anfordernden Person und kann Dateien hochladen – nichts aus der Ablage selbst. Lässt sich jederzeit widerrufen; jedes Hochladen steht in der Historie der Post und im Protokoll. Andere sagen dazu: Datei-Anfrage, Upload-Link.  
 Siehe auch: [Dokumente anfordern](#dokumente-anfordern), [Neue Post](#neue-post).
 
+<a id="im-notfall"></a>**Im Notfall** · ✓ Alltagswort · alle  
+Seite an der Mappe einer Person (Menü „Mappe“), die zusammenstellt, was Angehörige im Ernstfall brauchen – Verfügungen, Vollmachten und Ausweise aus Paketen, die auf die Person zeigen und noch gelten, mit Ort des Originals, wer den Ort kennt und wer bevollmächtigt ist, darunter wen man anruft. Druckbar auf eine Seite. Nicht das Notfallblatt der Werkbank, das Schlüssel und Sicherung betrifft. Andere sagen dazu: Notfallordner, Vorsorgemappe, Notfallmappe.  
+Siehe auch: [Notfallblatt](#notfallblatt).
+
 <a id="kachel"></a>**Kachel** · ✓ Alltagswort · alle  
 Ein Feld auf der Startseite (und der Übersicht der Werkbank) mit einer Zahl oder einer kurzen Liste und einem Klick dahinter, z. B. „Zu erledigen“ oder eine Ansicht.  
 Siehe auch: [Startseite anpassen](#startseite-anpassen).
@@ -947,6 +951,7 @@ Wer Oberfläche, Handbuch, Hilfetexte oder Release-Notizen schreibt, verwendet d
 | Hinweis von Paketen | Warnung, Fehler, Meldung von Ablago | `PaketHinweis, dms:hinweise` |
 | Historie | Protokoll (an der Mappe), Verlauf (an der Mappe) | `Historieneintrag` |
 | Hochlade-Link | Upload-Link, Freigabelink | `hochladeLinks, hochlade_links` |
+| Im Notfall | Notfallblatt (dafür), Vorsorge-Übersicht | `NotfallUebersicht, inhalt.notfall, /api/mappen/:id/notfall` |
 | Ist Teil einer anderen Mappe | Untertyp, Untermappentyp, Vererbung | `Mappentyp.teilVon, gehoertZu, shared/src/teile.ts` |
 | Kachel | Widget, Karte (für die Kachel) | `Kachel` |
 | Kalender verbinden | Kalender abonnieren, iCal-Link, Kalender-Feed | `kalender_caldav` |
@@ -1037,4 +1042,4 @@ Wer Oberfläche, Handbuch, Hilfetexte oder Release-Notizen schreibt, verwendet d
 | Zwei-Faktor-Anmeldung | 2FA, MFA (in der Oberfläche) | – |
 | Übergeordnete Mappe | Elternmappe, Hauptmappe | `uebergeordneteId, shared/src/teile.ts` |
 
-*Stand: 2026-12-18*
+*Stand: 2026-12-19*

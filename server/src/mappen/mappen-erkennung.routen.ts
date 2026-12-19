@@ -85,6 +85,14 @@ export function erkennungRouten(k: RoutenKontext): Route[] {
         return ok({ ...r, vorberechnung: await dienst.erkennung.vorberechnung.stand(a.params.id) });
       },
     },
+    // Stammdatenabgleich beim schnellen Zuordnen (#2176): Dokumente der Post gegen die gewählte vorhandene Mappe.
+    {
+      methode: 'POST',
+      pfad: '/api/mappen/:id/stammdaten',
+      zugang: 'angemeldet',
+      lesend: true,
+      handler: async (a) => ok(await dienst.erkennung.stammdatenFuerZiel(a.params.id, b(a), await zg(a))),
+    },
     // Fehlendes Paket (#1920): Familienmitglieder bitten die Verwaltenden darum – ein Hinweis in der Werkbank.
     {
       methode: 'POST',

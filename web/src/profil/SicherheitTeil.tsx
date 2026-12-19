@@ -15,7 +15,7 @@ import type { ProfilZustand } from './useProfil';
  */
 export function PasswortBlatt({ z }: { z: ProfilZustand }) {
   const { ich } = useKonto();
-  const { alt, setAlt, neu, setNeu, neu2, setNeu2, fPw, schluesselPruefen, setSchluesselPruefen } = z;
+  const { alt, setAlt, neu, setNeu, neu2, setNeu2, fPw, pPw, schluesselPruefen, setSchluesselPruefen } = z;
   const [schluesselMeldung, setSchluesselMeldung] = useState<string>();
   return (
     <>
@@ -28,11 +28,30 @@ export function PasswortBlatt({ z }: { z: ProfilZustand }) {
           </Feld>
           <Feld
             beschriftung={t('profil.profil.neues-passwort')}
-            hinweis={t('profil.profil.mindestens-zeichen', { PASSWORT_MINDESTLAENGE })}>
-            <input type="password" value={neu} onChange={(e) => setNeu(e.target.value)} autoComplete="new-password" required />
+            hinweis={t('profil.profil.mindestens-zeichen', { PASSWORT_MINDESTLAENGE })}
+            fehler={pPw.fehler('passwort')}
+            kopfZusatz={pPw.haken('passwort')}>
+            <input
+              type="password"
+              value={neu}
+              onChange={(e) => setNeu(e.target.value)}
+              autoComplete="new-password"
+              required
+              {...pPw.eingabe('passwort')}
+            />
           </Feld>
-          <Feld beschriftung={t('profil.profil.neues-passwort-wiederholen')}>
-            <input type="password" value={neu2} onChange={(e) => setNeu2(e.target.value)} autoComplete="new-password" required />
+          <Feld
+            beschriftung={t('profil.profil.neues-passwort-wiederholen')}
+            fehler={pPw.fehler('wiederholung')}
+            kopfZusatz={pPw.haken('wiederholung')}>
+            <input
+              type="password"
+              value={neu2}
+              onChange={(e) => setNeu2(e.target.value)}
+              autoComplete="new-password"
+              required
+              {...pPw.eingabe('wiederholung')}
+            />
           </Feld>
         </div>
         {fPw.anzeige}

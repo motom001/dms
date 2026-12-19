@@ -91,6 +91,13 @@ const OFFEN: Record<string, string> = {
   'DELETE /api/wiederherstellung/hochladen/:datei':
     'Sicherung hochladen (#2270): frisches System mit Einrichtungscode, sonst Admin mit „Sicherung“ im Verwaltungsmodus',
   'POST /api/wiederherstellung/start': 'Frisches System: mit Einrichtungscode, sonst Admin mit „Sicherung“ und frischer Anmeldung',
+  'GET /api/wiederherstellung/ziel': 'Aus einem Ziel außer Haus holen (#2270): nur frisches System, mit Einrichtungscode',
+  'POST /api/wiederherstellung/ziel/vorbereiten':
+    'Aus einem Ziel außer Haus holen (#2270): nur frisches System, mit Einrichtungscode; nur WebDAV oder S3 aus dem signierten offiziellen Katalog',
+  'POST /api/wiederherstellung/ziel/auflisten': 'Aus einem Ziel außer Haus holen (#2270): nur frisches System, mit Einrichtungscode',
+  'POST /api/wiederherstellung/ziel/holen': 'Aus einem Ziel außer Haus holen (#2270): nur frisches System, mit Einrichtungscode',
+  'GET /api/wiederherstellung/ziel/lauf': 'Aus einem Ziel außer Haus holen (#2270): nur frisches System, mit Einrichtungscode',
+  'POST /api/wiederherstellung/ziel/verwerfen': 'Aus einem Ziel außer Haus holen (#2270): nur frisches System, mit Einrichtungscode',
   'GET /api/oauth/postfach/rueckruf': 'Rückruf des Mail-Anbieters; state, Bindungs-Cookie und Person werden geprüft',
   'GET /api/openapi.json': 'Beschreibung der öffentlichen API',
   'GET /api/v1/openapi.json': 'Beschreibung der öffentlichen API',

@@ -156,7 +156,8 @@ export class EreignisseDienst {
    * - Mappen-Ereignisse nur zu Typen unter `code.mappentypen` (eigene, fremde, „*“) und nur, wenn der Paket-Benutzer
    *   die Mappe gerade lesen darf (#686; sonst still nicht, Grund im Protokoll); Ereignisse aus Demo-Daten und Beispielen nur, wenn
    *   sie Dateien betreffen (Texterkennung, Vektoren), nie Mappen-Ereignisse.
-   * - `volltext.fertig` ohne Text nur an Pakete, die das kennen; `sicherung.fertig` nur mit `dms:sicherung-lesen`.
+   * - `volltext.fertig` ohne Text nur an Pakete, die das kennen; `sicherung.fertig` nur mit `dms:sicherung-lesen` und nur an
+   *   die Ziele unter `an` (#2269: eingerichtete).
    * - Veraltete Namen (Übergang): wer `texterkennung.fertig` abonniert hat, bekommt den Volltext der eingebauten
    *   Texterkennung unter diesem Namen.
    * Die Id je Paket ist fest (aus Ereignis, Paket und Name) – kommt das Ereignis noch einmal, entsteht nichts doppelt.
@@ -178,6 +179,8 @@ export class EreignisseDienst {
       if (!l || p.angehalten || (e.ausloeser.art === 'paket' && e.ausloeser.id === p.id)) continue;
       if (nichtGewaehlt?.has(p.id)) continue;
       if (e.art === 'sicherung.fertig' && !hatSchnittstelle(l, 'dms:sicherung-lesen')) continue;
+      // #2269: nur an die Ziele, die beim Anlegen eingerichtet waren (ältere Ereignisse ohne `an`: an alle).
+      if (e.art === 'sicherung.fertig' && Array.isArray(e.daten.an) && !e.daten.an.includes(p.id)) continue;
       if (k.mappentyp) {
         const abonniert = l.ereignisse.includes(e.art as EreignisArt);
         if (
@@ -222,6 +225,8 @@ export class EreignisseDienst {
     }
     if (!zustellungen.length) return;
     const daten: Record<string, unknown> = { ...e.daten, ereignis: e.id };
+    // Die Empfängerliste (#2269) ist nur für den Verteiler, nicht für die Pakete.
+    if (e.art === 'sicherung.fertig') delete daten.an;
     // Name der Datei nur für Pakete (nicht im Ausgangskorb, der nur Ids kennt).
     if (e.art === 'dokument.hochgeladen' && typeof e.daten.dokument === 'string')
       daten.name = (await this.kern.repoOhneTransaktion.holeDokument(e.daten.dokument))?.name ?? null;

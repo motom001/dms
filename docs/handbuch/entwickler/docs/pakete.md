@@ -49,6 +49,7 @@ Dann ausfüllen:
 | `texte/<sprache>/entdecken.json` | optional (dms #1307): Texte der Rundgänge und Tipps je Sprache, Deutsch als Grundsprache ([Sprachen](entdecken.md#paket-rundgaenge-sprachen)); ältere Pakete schreiben sie direkt in die YAML-Dateien |
 | `inhalt/tipps.yaml` | optional (dms #832): [Tipps](entdecken.md#paket-tipps), höchstens 20, auch „Neu in Version …“ |
 | `inhalt/region.yaml` | optional (ab Ablago 0.333.0, `DMS_REGIONSPAKETE_AB`, dms #1696): [Regionspaket](#regionspakete) – Feiertage und Regionen eines Landes als Regeln |
+| `inhalt/notfall.yaml` | optional (ab Ablago 0.355.0, `DMS_NOTFALL_AB`, dms #2279): [Notfall-Übersicht](#notfall) – was die Seite „Im Notfall“ an einer Person von diesem Paket zeigt |
 | `README.md`, `LICENSE`, `CHANGELOG.md` | Beschreibung, Lizenztext, Änderungen je Version |
 | `tests/erwartung.yaml` | was nach der Installation da sein muss |
 
@@ -699,6 +700,36 @@ feiertage:
 **Die gewählte Region bleibt eine Einstellung des Kerns** (Werkbank → Region, Einstellung `region`, Feld `bundesland`). Das Paket liefert nur Regeln und Regionen. Nutzt es dieselben Kennungen wie bisher (DE: `BW` … `TH`), bleibt die Wahl beim Installieren erhalten, ohne Umzug.
 
 **Ausblick:** Muster für Feldwerte (PLZ, Telefon, IBAN, Anschrift), Werktage und Vorwahlen kennt das Format noch nicht – sie folgen, wenn der Kern sie nutzt (Plausibilität der Felder, dms #1693). Bis dahin lehnt Ablago `muster` als unbekannte Angabe ab. Der eingebaute Feiertagsrechner bleibt, bis „Region Deutschland“ veröffentlicht ist und bestehende Installationen es beim Update bekommen.
+
+## Notfall-Übersicht { #notfall }
+
+An der Mappe einer Person steht im Menü **Mappe** die Seite **Im Notfall** (dms #2279, dms-registry #372): was Angehörige im Ernstfall brauchen, aus allen Paketen gesammelt. Was ein Paket dazu beiträgt, sagt es in `inhalt/notfall.yaml` – ab **Ablago 0.355.0** (`DMS_NOTFALL_AB` in `shared/src/notfalluebersicht.ts`), rein beschreibend, ohne Code. Ältere Ablago übergehen `inhalt.notfall`; Pakete damit verlangen `dms: ">=0.355.0"`. Die Seite ist nicht das Notfallblatt der Werkbank (Schlüssel und Sicherung).
+
+```yaml
+# inhalt/notfall.yaml – je eigenem Mappentyp eine Angabe, höchstens 10
+- typ: verfuegung                 # Schlüssel eines eigenen Mappentyps
+  person: [fuer]                  # Verweisfelder auf die Person, um die es geht (Pflicht)
+  felder: [art, erstellt_am, form, verbleib_original, kennt_ort]   # was die Seite zeigt, 1–12, in dieser Reihenfolge
+  kontakte: [kennt_ort]           # Verweisfelder: deren Telefon und E-Mail stehen unter „Wen anrufen“
+  ohne: [aufgehoben_am]           # ausgefüllt = gilt nicht mehr, fehlt auf der Seite
+  nur: { feld: art, werte: [Organspendeausweis, Notfallausweis] }  # nur diese Auswahlwerte
+  hinweis: "Muster beim [Bundesjustizministerium](https://www.bmj.de/…). Keine Rechtsberatung."
+  beschriftungen: { en: { hinweis: "Templates from the …" } }
+```
+
+| Angabe | Bedeutung |
+| --- | --- |
+| `typ` | ein eigener Mappentyp, jeder höchstens einmal |
+| `person` | 1–5 Verweisfelder des Typs; zeigt eines auf die Person, gehört die Mappe auf ihre Seite. Die Seite steht an jeder Mappe, auf deren Typ eines dieser Felder zeigen kann (meist die Person aus Basis) |
+| `felder` | 1–12 Felder des Typs; Passwörter und Tabellen nie. Leere Felder lässt die Seite weg |
+| `kontakte` | optional, 1–5 Verweisfelder; von den Mappen, auf die sie zeigen, stehen die Felder mit dem Format Telefon oder E-Mail unter „Wen anrufen“ |
+| `ohne` | optional, 1–5 Felder; ist eines ausgefüllt, gilt die Mappe nicht mehr |
+| `nur` | optional: ein Auswahlfeld und 1–20 seiner Optionen |
+| `hinweis` | optional, höchstens 400 Zeichen; Links als Markdown, nur `https`. Steht am Bildschirm über der Gruppe, nicht auf dem Ausdruck; weitere Sprachen unter `beschriftungen.<sprache>.hinweis` |
+
+Ablago prüft die Datei beim Installieren und Aktualisieren gegen die eigenen Mappentypen und lehnt Fehler mit Stelle und Grund ab (de/en), z. B. `inhalt/notfall.yaml: [0]: person: „art“ ist kein Verweisfeld.` Dieselbe Prüfung macht [`pakete-pruefen`](#pakete-mit-ablago-pruefen).
+
+**Im Kern:** `liesPaket()` liest die Datei (`pruefeNotfall`), die Paketverwaltung speichert die Angaben am installierten Paket (`daten.notfall`, Typen als `paket:schluessel`); ein Update ohne die Datei nimmt sie weg. `GET /api/mappen/:id/notfall` sammelt über alle Pakete die Mappen, die über ein Personenfeld auf die Mappe zeigen und noch gelten – nur lesbare, von den anderen nur die Anzahl –, mit den Titeln der Verweise (nicht lesbare ohne Titel) und den Kontakten (`server/src/mappen/notfall.ts`). Drucken darf, wer die Person als PDF exportieren darf.
 
 ## Prüfen
 

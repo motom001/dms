@@ -16,6 +16,7 @@ import {
   zeit,
   type Wiederherstellung,
 } from './wiederherstellung/teile';
+import { AusserHausHolen } from './wiederherstellung/ausser-haus';
 
 /**
  * Wiederherstellen (#107): Assistent (Sicherung wählen, Abgleich, Schlüssel, Start) für das
@@ -123,6 +124,7 @@ export function WiederherstellungsAssistent({
       )}
       <SicherungsListe w={w} />
       {!abgleich && <SicherungHochladen w={w} />}
+      {frisch && !abgleich && <AusserHausHolen w={w} />}
 
       {abgleich && <AbgleichAnsicht w={w} abgleich={abgleich} frisch={frisch} abbrechen={abbrechen} />}
       {!abgleich && abbrechen && (

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { type Dokument, type Mappentyp } from '../../../../shared/src/model';
 import { nurHauptdokumente } from '../../../../shared/src/anlagen';
 import { istTeiltyp } from '../../../../shared/src/teile';
+import type { Stammdatenhinweis } from '../../../../shared/src/erkennung';
 import { mappenApi, type Bezuege, type MappeDetails } from '../../api/mappen';
 import { useDaten } from '../../daten';
 import type { MappenVorschlag, Ziel } from '../WohinGehoert';
@@ -22,6 +23,7 @@ export function useWohin(details: MappeDetails, post: boolean, erkennKey: string
     [d.typen, details.dokumente.length],
   );
   const mappenVorschlaege = useMappenVorschlaege(post ? erkennKey : '', mappenZiele, m.id);
+  const [stammdaten, setStammdaten] = useStammdatenZiel(post ? erkennKey : '', vorhandenId);
   const vorhandenZiel =
     vorhandenId && bekannt[vorhandenId] ? { id: vorhandenId, typId: bekannt[vorhandenId].typId, titel: bekannt[vorhandenId].titel } : null;
   /** „Stattdessen dorthin legen“ (#938): wählt „Vorhandene Mappe“ mit dieser Mappe – gelegt wird erst mit dem Hauptknopf. */
@@ -30,7 +32,20 @@ export function useWohin(details: MappeDetails, post: boolean, erkennKey: string
     setVorhandenId(x.id);
     setZiel('vorhanden');
   };
-  return { ziel, setZiel, vorhandenId, setVorhandenId, bekannt, merke, mappenZiele, mappenVorschlaege, vorhandenZiel, dorthin };
+  return {
+    ziel,
+    setZiel,
+    vorhandenId,
+    setVorhandenId,
+    bekannt,
+    merke,
+    mappenZiele,
+    mappenVorschlaege,
+    vorhandenZiel,
+    dorthin,
+    stammdaten,
+    setStammdaten,
+  };
 }
 
 /**
@@ -67,6 +82,28 @@ function useMappenVorschlaege(erkennKey: string, ziele: Mappentyp[], postId: str
     };
   }, [erkennKey, zieleKey, postId]);
   return liste;
+}
+
+/**
+ * Stammdatenabgleich beim schnellen Zuordnen (#2176): Sobald eine vorhandene Mappe gewählt ist, gleicht Ablago die Post
+ * mit ihr und ihren verknüpften Mappen ab (wie #1555 bei „Aus Dokument ausfüllen“). Nur ein Hinweis – das Zuordnen wartet
+ * nicht darauf; scheitert der Abgleich, bleibt es still.
+ */
+function useStammdatenZiel(erkennKey: string, zielId: string) {
+  const [liste, setListe] = useState<Stammdatenhinweis[]>([]);
+  useEffect(() => {
+    setListe([]);
+    if (!erkennKey || !zielId) return;
+    let aktuell = true;
+    mappenApi.stammdaten(zielId, erkennKey.split(',')).then(
+      (r) => aktuell && setListe(r),
+      () => {},
+    );
+    return () => {
+      aktuell = false;
+    };
+  }, [erkennKey, zielId]);
+  return [liste, setListe] as const;
 }
 
 /** „Passt eher zu …“ je Folgedokument: ein anderer Typ (Name im Text) oder eine andere wiedergefundene Mappe. */

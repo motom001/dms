@@ -80,13 +80,42 @@ rauchtest(
       await s.getByRole('button', { name: 'Weiter' }).click();
       await s.getByRole('heading', { name: 'Dein Konto' }).waitFor();
       await s.getByLabel('Name', { exact: true }).fill(LENA.name);
-      // „Wie meldest du dich an?“ (#1963): vorgewählt ist „Nur mit Passwort“; die Rauchtests melden sich mit E-Mail-Adresse
-      // und Passwort an. Ein Radio heißt auch „… E-Mail-Adresse …“, darum das Feld über seine Rolle.
-      assert.ok(await s.getByRole('radio', { name: /^Nur mit Passwort/ }).isChecked(), 'Vorgabe: Nur mit Passwort');
+      // „Wie meldest du dich an?“ (#1963, #2253): links und vorgewählt „Mit E-Mail-Adresse und Passwort“, rechts „Nur mit
+      // Passwort“. Ein Radio heißt auch „… E-Mail-Adresse …“, darum das Feld über seine Rolle.
+      const voll = s.getByRole('radio', { name: /^Mit E-Mail-Adresse und Passwort/ });
+      const leicht = s.getByRole('radio', { name: /^Nur mit Passwort/ });
+      assert.ok(await voll.isChecked(), 'Vorgabe: Mit E-Mail-Adresse und Passwort');
+      const radios = await s.getByRole('group', { name: 'Wie meldest du dich an?' }).getByRole('radio').all();
+      assert.ok(await radios[0].isChecked(), 'Die sichere Wahl steht links');
+      // Ohne Kennworthinweis sagt ein Satz, warum (#2253).
+      await s.getByText(/Einen Kennworthinweis gibt es bei dieser Anmeldung nicht/).waitFor();
       await s.getByRole('textbox', { name: /E-Mail-Adresse/ }).fill(LENA.email);
-      await s.getByRole('radio', { name: /^Mit E-Mail-Adresse und Passwort/ }).check();
-      await s.getByLabel('Passwort', { exact: true }).fill(LENA.passwort);
-      await s.getByLabel('Passwort wiederholen').fill(LENA.passwort);
+      // Passwortfelder prüfen beim Tippen (#2246): markiert ist nur das Feld, das nicht passt.
+      const pw = s.getByLabel('Passwort', { exact: true });
+      const pw2 = s.getByLabel('Passwort wiederholen');
+      const markiert = async (feld) => (await feld.getAttribute('aria-invalid')) === 'true';
+      await pw.fill('kurz');
+      await pw2.fill('kurz');
+      assert.ok(await markiert(pw), 'Zu kurz: das Feld Passwort ist markiert');
+      assert.ok(!(await markiert(pw2)), 'Zu kurz: die Wiederholung passt und bleibt unmarkiert');
+      await pw.fill(LENA.passwort);
+      await pw2.fill(`${LENA.passwort}x`);
+      assert.ok(!(await markiert(pw)), 'Ungleich: das Passwort passt');
+      assert.ok(await markiert(pw2), 'Ungleich: nur die Wiederholung ist markiert');
+      // „Weiter“ trotz Fehler: das erste fehlerhafte Feld bekommt den Fokus.
+      await s.getByRole('button', { name: 'Weiter' }).click();
+      assert.ok(await pw2.evaluate((el) => el === document.activeElement), 'Weiter springt zur Wiederholung');
+      await pw2.fill(LENA.passwort);
+      // Kennworthinweis mit dem Passwort darin: nur der Hinweis ist markiert. Name und E-Mail-Adresse überstehen den Wechsel.
+      await leicht.check();
+      const hinweis = s.getByLabel(/^Kennworthinweis/);
+      await hinweis.fill(`Es ist ${LENA.passwort}`);
+      assert.ok(await markiert(hinweis), 'Hinweis verrät das Passwort: der Hinweis ist markiert');
+      assert.ok(!(await markiert(pw)) && !(await markiert(pw2)), 'Hinweis verrät das Passwort: die Passwortfelder passen');
+      await hinweis.fill('');
+      await voll.check();
+      assert.equal(await s.getByLabel('Name', { exact: true }).inputValue(), LENA.name, 'Name bleibt beim Wechsel der Anmeldeart');
+      assert.equal(await s.getByRole('textbox', { name: /E-Mail-Adresse/ }).inputValue(), LENA.email, 'E-Mail-Adresse bleibt');
       await assistentAxe(s, 'Dein Konto');
       await s.getByRole('button', { name: 'Weiter' }).click();
       // Wofür nutzt du Ablago? (#1045) – Lena: zu Hause. Vorgewählt ist dann die Stufe Einsteiger (#987); die Rauchtests

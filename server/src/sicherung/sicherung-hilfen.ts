@@ -228,14 +228,17 @@ export interface Sicherungsziel {
   name: string;
   adresse: string | null;
   ziel?: string | null;
+  /** #2269: false, solange Pflichtfelder des Pakets leer sind – keine Kopie, keine Liste, nur der Hinweis. */
+  eingerichtet?: boolean;
 }
 /** Aufruf eines Pakets mit dms:sicherung-holen (Läufer); Ergebnis als Text (#1278, Schritt 5b: vorher in sicherung-entfernt.ts). */
 type HolAufruf = (paket: string, eingang: Record<string, unknown>, ms?: number) => Promise<string>;
 /** Verbindung zu den Paketen (index.ts): Pakete mit dms:sicherung-lesen und das Ereignis sicherung.fertig. */
 export interface ExternAnbindung {
-  /** holen: Das Paket hat auch dms:sicherung-holen (#976). */
-  pakete(): Promise<Array<{ id: string; name: string; adresse: string | null; holen?: boolean }>>;
-  melde(daten: SchlankeMetadaten & { name: string }): Promise<void>;
+  /** holen: Das Paket hat auch dms:sicherung-holen (#976); eingerichtet: false, solange Pflichtfelder leer sind (#2269). */
+  pakete(): Promise<Array<{ id: string; name: string; adresse: string | null; holen?: boolean; eingerichtet?: boolean }>>;
+  /** an: nur diese Pakete bekommen das Ereignis (#2269: eingerichtete). */
+  melde(daten: SchlankeMetadaten & { name: string; an?: string[] }): Promise<void>;
   /** Aufträge „auflisten“ und „holen“ an ein Paket mit dms:sicherung-holen (#976). */
   holen?: HolAufruf;
 }
@@ -430,3 +433,6 @@ export async function* dateienUnter(wurzel: string): AsyncGenerator<{ pfad: stri
     yield { pfad: relative(wurzel, voll).split(sep).join('/'), voll, groesse: s.size };
   }
 }
+
+/** #2269: Ein Ziel ohne ausgefüllte Pflichtfelder nimmt nicht teil (fehlt die Angabe: eingerichtet). */
+export const eingerichtet = (p: { eingerichtet?: boolean }) => p.eingerichtet !== false;

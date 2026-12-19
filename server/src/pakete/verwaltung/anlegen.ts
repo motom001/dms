@@ -239,6 +239,8 @@ export abstract class PaketAnlegen extends PaketAnlegenSchritte {
       ...(paket.entdecken ? { entdecken: { ...paket.entdecken, vorher: alt?.version ?? null } } : {}),
       // Regionspaket (#1696): Regeln dieser Version; ein Update ohne die Datei nimmt sie weg (Kern rechnet wieder selbst).
       ...(paket.region ? { region: paket.region } : {}),
+      // Notfall-Übersicht (#2279): Angaben dieser Version; ein Update ohne die Datei nimmt sie weg.
+      ...(paket.notfall ? { notfall: paket.notfall } : {}),
       typStand,
       // Angehalten (#1563) bleibt angehalten, auch nach einem Update.
       ...(alt?.angehalten ? { angehalten: alt.angehalten } : {}),

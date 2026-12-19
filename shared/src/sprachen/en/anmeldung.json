@@ -47,6 +47,7 @@
   "passwort.mindestens": "at least {anzahl} characters",
   "passwort.wiederholen": "Repeat password",
   "passwort.ungleich": "The two passwords don’t match.",
+  "passwort.passt": "looks good",
   "passwort.knopf": "Save password and sign in",
   "fehler.falsch": "Email address or password is wrong.",
   "fehler.anbieter": "Please sign in with “{knopf}”.",

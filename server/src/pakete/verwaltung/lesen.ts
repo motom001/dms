@@ -15,6 +15,7 @@ import {
   liesAutomatisierungen,
   liesBeispiele,
   liesEntdecken,
+  liesNotfall,
   liesRegionsregeln,
   liesVorgabenUndUmbau,
   liesWortlisten,
@@ -44,6 +45,7 @@ export function liesPaket(roh: Map<string, Buffer>): Paket {
   pruefeTabellen(l, typen);
   const entdecken = liesEntdecken(l, typen);
   const region = liesRegionsregeln(l);
+  const notfall = liesNotfall(l, typen);
   pruefeKennungen(l, typen, sichten);
   const { einst, ma, code } = liesCodeTeil(l, typen, zeitplanKarten);
   if (fehler.length) throw new Fachfehler(422, t('meldungen.pakete.das-paket-ist-ungueltig'), { gruende: fehler });
@@ -88,5 +90,7 @@ export function liesPaket(roh: Map<string, Buffer>): Paket {
     ...(Object.keys(entdecken).length ? { entdecken } : {}),
     // Regionspaket (#1696): Feiertage und Regionen als Regeln.
     ...region,
+    // Notfall-Übersicht (#2279): was die Seite „Im Notfall“ an einer Person von diesem Paket zeigt.
+    ...notfall,
   };
 }

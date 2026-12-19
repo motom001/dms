@@ -45,6 +45,7 @@ import { paketdatenRouten } from '../paketdaten/paketdaten.routen';
 import { sucheRouten } from '../suche/suche.routen';
 import { wartungRouten } from '../wartung/wartung.routen';
 import { sicherungRouten } from '../sicherung/sicherung.routen';
+import { wiederherstellungZielRouten } from '../sicherung/wiederherstellung-ziel.routen';
 import { betriebRouten, systemRouten, systemzustandRouten } from '../system/system.routen';
 import { maildateiRouten, postfaecherRouten } from '../post/post.routen';
 import { hochladeLinksRouten } from '../post/hochladelinks.routen';
@@ -105,6 +106,7 @@ const BEREICHE: Array<(k: RoutenKontext) => Route[]> = [
   paketdatenRouten,
   wartungRouten,
   sicherungRouten,
+  wiederherstellungZielRouten,
   betriebRouten,
   werkbankUebersichtRouten,
   darfRouten,

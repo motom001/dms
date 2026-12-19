@@ -52,6 +52,17 @@ Läuft Ablago bei einem Anbieter, an dessen Dateien du nicht herankommst (ein Co
 
 Hochladen lassen sich nur `.dms-sicherung`, `.json` und `.zip`; eine Datei, die schon im Sicherungsordner liegt, überschreibt Ablago nie. Was liegen bleibt (abgebrochen und nicht fortgesetzt), räumt Ablago nach einem Tag weg.
 
+### Direkt vom Ziel holen (frisches System) { #direkt-vom-ziel }
+
+Auf einem **frischen System** – etwa einem neuen Container beim Hoster, bei dem du keine Dateien ins Volume legen kannst – holt der Assistent die Sicherung selbst vom Ziel außer Haus:
+
+1. Im Einrichtungsassistenten **Aus einer Sicherung wiederherstellen** wählen und dort **Aus einem Ziel außer Haus holen**.
+2. Das Ziel wählen: **Sicherungsziel WebDAV** (Nextcloud, NAS, WebDAV beim Hoster) oder **Sicherungsziel S3-kompatibel**. Ablago installiert dafür das offizielle Paket aus dem signierten Katalog – ohne gültige Signatur bricht es ab. Darunter stehen die Rechte des Pakets.
+3. Adresse und Zugang eintragen, so wie beim Einrichten der Sicherung (Ordner bzw. Bucket und Ordner im Bucket gleich lassen). Nur zu dieser Adresse darf das Paket ins Netz. Ein Zugang, der nur lesen darf, reicht; beim S3-Paket braucht der Schlüssel zum Auflisten `s3:ListBucket` (siehe dessen README).
+4. **Sicherungen am Ziel anzeigen**, eine wählen und **Zurückholen**. Ablago holt sie in Stücken, prüft Größe und Prüfsumme und legt sie mit der `.json` in den Sicherungsordner. Danach ist sie in der Liste gewählt – weiter mit dem Schlüssel vom Notfallblatt wie oben.
+
+Das Paket ist nur **vorübergehend** da: Nach dem Wiederherstellen gilt, was in deiner Sicherung installiert und eingestellt war. Brichst du ab oder richtest du stattdessen neu ein, entfernt Ablago das Paket samt eingetragenem Zugang wieder. Eine Sicherung ohne `.json` am Ziel (etwa eine von Hand abgelegte) lässt sich so nicht holen – lade sie dann am Ziel herunter und lege sie in den Ordner `sicherung`.
+
 ## Wiederherstellen ohne Internet { #ohne-internet }
 
 Ablago braucht für eine Wiederherstellung **keinen Zugang zum Internet** – weder den [Paketkatalog](pakete.md) noch einen Download. Ohne Netz lässt sich aber nichts nachholen, was du nicht vorher abgelegt hast. Halte deshalb an einem sicheren Ort bereit:

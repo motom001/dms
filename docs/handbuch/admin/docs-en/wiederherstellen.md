@@ -52,6 +52,17 @@ If Ablago runs at a provider whose files you cannot reach (a container without s
 
 Only `.dms-sicherung`, `.json` and `.zip` can be uploaded; Ablago never overwrites a file that is already in the backup folder. Whatever is left over (cancelled and not resumed) Ablago removes after a day.
 
+### Fetch directly from the target (fresh system) { #direkt-vom-ziel }
+
+On a **fresh system** – for example a new container at a hosting provider where you cannot put files into the volume – the wizard fetches the backup from the off-site target itself:
+
+1. In the setup wizard choose **Restore from a backup** and there **Fetch from an off-site target**.
+2. Choose the target: **Sicherungsziel WebDAV** (Nextcloud, NAS, WebDAV at a host) or **Sicherungsziel S3-kompatibel**. For this Ablago installs the official package from the signed catalog – without a valid signature it stops. Below it are the package's permissions.
+3. Enter address and access the same way as when you set up the backup (keep folder or bucket and folder in the bucket the same). The package may only connect to this address. Access that may only read is enough; with the S3 package the key needs `s3:ListBucket` to list (see its README).
+4. **Show backups at the target**, choose one and **Fetch back**. Ablago fetches it in chunks, checks size and checksum and puts it with its `.json` into the backup folder. It is then selected in the list – continue with the key from the emergency sheet as above.
+
+The package is only there **temporarily**: after the restore, what was installed and set up in your backup applies. If you cancel or set up a new system instead, Ablago removes the package and the access you entered again. A backup without a `.json` at the target (for example one put there by hand) cannot be fetched this way – download it at the target and put it into the folder `sicherung`.
+
 ## Restoring without internet { #ohne-internet }
 
 Ablago does **not need internet access** for a restore – neither the [package catalogue](pakete.md) nor a download. Without a network, though, you cannot fetch anything you have not put aside beforehand. So keep these in a safe place:

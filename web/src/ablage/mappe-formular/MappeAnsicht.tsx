@@ -19,6 +19,7 @@ import { Ehemalig, Person } from '../../Person';
 import { titelOder } from '../../seiten';
 import { t } from '../../sprache';
 import { Aktionsmenue, Druckansicht, EmailMaske } from '../Aktionen';
+import { NotfallSeite } from '../NotfallSeite';
 import { AblaufFormular, AufgabenHinweis, ErinnerungFormular, Geplant, NeueAufgabe } from '../Aufgaben';
 import { BriefAusVorlage, type VorlagenAktion } from '../BriefAusVorlage';
 import { LoeschBaum } from '../LoeschBaum';
@@ -53,13 +54,14 @@ function useDialoge() {
   const [paketAktion, setPaketAktion] = useState<AngeboteneAktion | null>(null);
   const [vorlagenAktion, setVorlagenAktion] = useState<VorlagenAktion | null>(null);
   const [drucken, setDrucken] = useState(false);
+  const [notfallOffen, setNotfallOffen] = useState(false);
   const [loeschBaum, setLoeschBaum] = useState(false);
   const [zusammenfuehren, setZusammenfuehren] = useState(false);
   const druckEnde = useCallback(() => setDrucken(false), []);
   return {
     ...{ aufgabeOffen, setAufgabeOffen, erinnernOffen, setErinnernOffen, vorlageOffen, setVorlageOffen, emailOffen, setEmailOffen },
     ...{ briefOffen, setBriefOffen, paketAktion, setPaketAktion, vorlagenAktion, setVorlagenAktion, drucken, setDrucken },
-    ...{ loeschBaum, setLoeschBaum, druckEnde, zusammenfuehren, setZusammenfuehren },
+    ...{ loeschBaum, setLoeschBaum, druckEnde, zusammenfuehren, setZusammenfuehren, notfallOffen, setNotfallOffen },
   };
 }
 type Dialoge = ReturnType<typeof useDialoge>;
@@ -317,6 +319,7 @@ function Menue({
             angeheftet ? entfernt(kacheln, `mappe:${mappe.id}`) : hinzugefuegt(kacheln, { art: 'mappe', id: mappe.id, groesse: 'mittel' }),
           ),
       }}
+      notfall={details.notfall ? () => dl.setNotfallOffen(true) : undefined}
       auskunft={details.auskunft ? () => geheZu(`/werkbank/auskuenfte/neu?mappe=${encodeURIComponent(details.mappe.id)}`) : undefined}
       zusammenfuehren={zusammenfuehrPunkt(typ, details, dl)}
       // „Mit verknüpften Mappen löschen …“ (#424): dieselbe Rückfrage wie unter „Stattdessen“ am gesperrten Löschknopf
@@ -488,6 +491,15 @@ function MappeDialoge({
         />
       )}
       {dl.drucken && <Druckansicht typ={typ} details={details} fertig={dl.druckEnde} />}
+      {dl.notfallOffen && (
+        <NotfallSeite
+          key={mappe.id}
+          mappeId={mappe.id}
+          name={titelOder(mappe.titel)}
+          drucken={details.exportierbar !== false}
+          schliessen={() => dl.setNotfallOffen(false)}
+        />
+      )}
     </>
   );
 }
