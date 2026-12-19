@@ -66,7 +66,7 @@ If you no longer need a backup that only exists off-site, remove it from the lis
 
 1. **Workbench → Packages**, install *Backup target WebDAV*. The preview shows the permissions: *Read the encrypted backup in order to copy it off site – can't open it* and *Reacts to: A backup is finished*.
 2. In the package's **settings**, enter address, user, password and folder and save; you confirm the address – the package may only go onto the network there. Ablago stores the password encrypted and no longer displays it.
-3. **Test connection** – with the stored details, never with an address from the request.
+3. **Test connection** – with the stored details, never with an address from the request. If you enter the details while installing, the button is right on the result page (or at the end of the setup wizard).
 4. **Back up now** and watch in the column *Where* how the copy arrives.
 
 Details on Nextcloud, hosting providers and NAS are in the package's README.

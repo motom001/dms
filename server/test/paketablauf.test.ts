@@ -110,6 +110,9 @@ const dienstpaket = {
       '        - { schluessel: modell, name: Modell, typ: text, pflicht: true }',
       '        - { schluessel: schluessel, name: Schlüssel, typ: geheim }',
       '        - { schluessel: grenze, name: Grenze, typ: zahl, standard: 5 }',
+      '  aktionen:',
+      '    - { schluessel: verbindung_testen, name: Verbindung testen, beschriftungen: { en: { name: Test connection } } }',
+      '    - { schluessel: zuruecksetzen, name: Zurücksetzen, bestaetigen: true }',
       '',
     ].join('\n'),
   ),
@@ -381,6 +384,12 @@ function faelle(pg: boolean) {
           ['adresse', 'modell'],
           'nur Pflichtfelder ohne Vorgabe',
         );
+        // #2268: Aktionen ohne Rückfrage – für den Hinweis „gleich prüfen“; „Zurücksetzen“ braucht eine Rückfrage und fehlt.
+        assert.deepEqual(
+          pk('dienst').aktionen?.map((a) => a.schluessel),
+          ['verbindung_testen'],
+        );
+        assert.deepEqual(pk('basis').aktionen, []);
         assert.deepEqual(pk('basis').einstellungen, []);
         assert.deepEqual(
           plan.pakete.filter((x) => x.vorschau.beispiele > 0).map((x) => x.id),
@@ -442,6 +451,17 @@ function faelle(pg: boolean) {
             ['grund', 'keine'],
           ],
         );
+        // #2268: „Verbindung testen“ gleich auf der Ergebnisseite – nur beim Paket mit gespeicherten Einstellungen.
+        assert.deepEqual(
+          erg.installiert.map((x) => [x.id, x.aktionen?.map((a) => a.schluessel) ?? null]),
+          [
+            ['basis', null],
+            ['kontakte', null],
+            ['dienst', ['verbindung_testen']],
+            ['grund', null],
+          ],
+        );
+        assert.equal(erg.installiert[2].aktionen![0].beschriftungen?.en?.name, 'Test connection');
         const inst = await p.installierte();
         assert.equal(inst.find((x) => x.id === 'dienst')!.einstellungenNoetig, false);
         assert.deepEqual(await p.einstellungenFuerPaket('dienst'), {
@@ -465,6 +485,7 @@ function faelle(pg: boolean) {
           erg.installiert.map((x) => x.einstellungen),
           ['spaeter'],
         );
+        assert.equal(erg.installiert[0].aktionen, undefined, 'ohne Einstellungen nichts zu prüfen (#2268)');
         assert.equal((await p.installierte())[0].einstellungenNoetig, true);
       });
 

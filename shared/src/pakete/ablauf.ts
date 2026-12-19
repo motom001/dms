@@ -159,6 +159,12 @@ export interface AblaufPaket<V> {
   vorschau: V;
   /** Pflicht-Einstellungen (Abschnitte), die nach den Vorgaben noch leer sind – gefragt im selben Ablauf. */
   einstellungen: import('../paketeinstellungen').EinstellungFeld[];
+  /**
+   * Aktionen des Pakets ohne Rückfrage, z. B. „Verbindung testen“ (#2268): Sie laufen erst nach dem Installieren – der
+   * Paket-Läufer lädt nur installierten Code und das Netz nur zur bestätigten Adresse –, darum steht der Knopf gleich
+   * auf der Ergebnisseite. Fehlt bei älteren Servern.
+   */
+  aktionen?: import('../paketeinstellungen').PaketAktion[];
 }
 export interface AblaufPlan<V> {
   /** Reihenfolge der Installation: Abhängigkeiten zuerst. */
@@ -190,7 +196,14 @@ export interface AblaufAusgelassen {
   grund: string;
 }
 export interface AblaufErgebnis {
-  installiert: Array<{ id: string; name: string; version: string; einstellungen: 'keine' | 'fertig' | 'spaeter' | 'fehler' }>;
+  installiert: Array<{
+    id: string;
+    name: string;
+    version: string;
+    einstellungen: 'keine' | 'fertig' | 'spaeter' | 'fehler';
+    /** Aktionen ohne Rückfrage (#2268), nur wenn die Einstellungen gespeichert sind – „Verbindung testen“ gleich hier. */
+    aktionen?: import('../paketeinstellungen').PaketAktion[];
+  }>;
   /** Pakete, die beim Installieren scheiterten (#646) – jedes ist vollständig zurückgenommen; die übrigen laufen weiter. */
   fehlgeschlagen: Array<{ id: string; name: string; meldung: string; gruende: string[] }>;
   /** Das erste davon (wie bis 0.158). */
