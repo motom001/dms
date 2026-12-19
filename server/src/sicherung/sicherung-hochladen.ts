@@ -20,7 +20,7 @@ import { mkdir, open, readdir, readFile, stat, statfs, writeFile } from 'node:fs
 import { join } from 'node:path';
 import { rename, rm } from '../grundlagen/dateisystem';
 import { Fachfehler } from '../grundlagen/fehler';
-import { STUECK_MAX } from '../grundlagen/grenzen';
+import { SICHERUNG_JSON_MAX, STUECK_MAX } from '../grundlagen/grenzen';
 import { t } from '../sprache/sprache';
 import { liesKopf, sha256Von } from './sicherungsformat';
 import { log } from './sicherung-hilfen';
@@ -28,8 +28,6 @@ import { leise } from '../protokoll/protokoll';
 
 /** Dateiname: Buchstaben, Ziffern, _ . -, nicht mit Punkt am Anfang, eine der drei Endungen. */
 const DATEI = /^(?!\.)([\w.-]{1,120})\.(dms-sicherung|json|zip)$/i;
-/** Die .json daneben ist klein (schlanke oder volle Metadaten). */
-const JSON_MAX = 1024 * 1024;
 /** Liegengebliebene Teildateien räumt Ablago nach dieser Zeit weg. */
 const LIEGEN_MS = 24 * 60 * 60_000;
 const VORSILBE = '.hochladen-';
@@ -118,7 +116,7 @@ export class SicherungHochladen {
   async beginne(datei: unknown, groesse: unknown, von: string): Promise<Hochladestand> {
     const d = art(datei);
     const g = typeof groesse === 'number' ? groesse : Number.NaN;
-    if (!Number.isSafeInteger(g) || g < 1 || (d.art === 'json' && g > JSON_MAX))
+    if (!Number.isSafeInteger(g) || g < 1 || (d.art === 'json' && g > SICHERUNG_JSON_MAX))
       throw new Fachfehler(422, t('meldungen.sicherung.hochladen.groesse-ungueltig'));
     await mkdir(this.s.ordner, { recursive: true });
     await this.aufraeumen();
