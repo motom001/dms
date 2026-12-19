@@ -30,6 +30,7 @@ import { zielNachAnmeldung } from '../../shared/src/startseite';
 import { darfVerwalten, type Verwaltungsstand } from '../../shared/src/verwaltungsrecht';
 import { Verwaltungsanmeldung, verwaltungBeginnen } from './verwaltungsmodus';
 import { abfangen, Feld, Knopf, KnopfLink } from './bausteine';
+import { usePasswortPruefung } from './passwort-felder';
 
 const OHNE_MODUS: Verwaltungsstand = {
   darf: false,
@@ -651,8 +652,10 @@ function PasswortSetzen({ schluessel, fertig }: { schluessel: string; fertig: ()
       .then(setInfo)
       .catch((e) => setUngueltig((e as Error).message));
   }, [schluessel]);
+  // #2246: beim Tippen prüfen, nur das betroffene Feld markieren, beim Absenden zum ersten springen.
+  const p = usePasswortPruefung({ passwort: pw, wiederholung: pw2 });
   const f = useAbsenden(async () => {
-    if (pw !== pw2) throw new Error(t('anmeldung.passwort.ungleich'));
+    if (!p.pruefen()) return;
     const r = await kontoApi.passwortSetzen(schluessel, pw);
     // Zwei-Faktor (#242): Der Link ersetzt das Passwort, nicht den Code.
     if (r.zweiterSchritt) {
@@ -696,11 +699,33 @@ function PasswortSetzen({ schluessel, fertig }: { schluessel: string; fertig: ()
       unter={hatEchteEmail(info.email) ? t('anmeldung.passwort.zugang', { email: info.email }) : undefined}>
       <form className="stapel" onSubmit={f.absenden}>
         <input type="email" value={info.email} autoComplete="username" readOnly hidden />
-        <Feld beschriftung={t('anmeldung.passwort')} hinweis={t('anmeldung.passwort.mindestens', { anzahl: PASSWORT_MINDESTLAENGE })}>
-          <input type="password" value={pw} onChange={(e) => setPw(e.target.value)} autoComplete="new-password" autoFocus required />
+        <Feld
+          beschriftung={t('anmeldung.passwort')}
+          hinweis={t('anmeldung.passwort.mindestens', { anzahl: PASSWORT_MINDESTLAENGE })}
+          fehler={p.fehler('passwort')}
+          kopfZusatz={p.haken('passwort')}>
+          <input
+            type="password"
+            value={pw}
+            onChange={(e) => setPw(e.target.value)}
+            autoComplete="new-password"
+            autoFocus
+            required
+            {...p.eingabe('passwort')}
+          />
         </Feld>
-        <Feld beschriftung={t('anmeldung.passwort.wiederholen')} fehler={f.fehler}>
-          <input type="password" value={pw2} onChange={(e) => setPw2(e.target.value)} autoComplete="new-password" required />
+        <Feld
+          beschriftung={t('anmeldung.passwort.wiederholen')}
+          fehler={p.fehler('wiederholung') ?? f.fehler}
+          kopfZusatz={p.haken('wiederholung')}>
+          <input
+            type="password"
+            value={pw2}
+            onChange={(e) => setPw2(e.target.value)}
+            autoComplete="new-password"
+            required
+            {...p.eingabe('wiederholung')}
+          />
         </Feld>
         <Knopf art="haupt" type="submit" laeuft={f.sendet}>
           {t('anmeldung.passwort.knopf')}

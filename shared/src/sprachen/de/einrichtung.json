@@ -41,7 +41,6 @@
   "konto.passwort": "Passwort",
   "konto.passwort.hilfe": "mindestens {anzahl} Zeichen",
   "konto.passwort2": "Passwort wiederholen",
-  "konto.passwort.ungleich": "Die beiden Passwörter stimmen nicht überein.",
   "konto.alltag": "Im Alltag arbeitest du ohne Verwaltungsrechte. Zum Einrichten wechselst du über „Ablago verwalten“. So kann aus Versehen nichts Wichtiges kaputtgehen.",
   "konto.zweifaktor": "Die Zwei-Faktor-Anmeldung bietet dir Ablago am Ende der Einrichtung an – mit „Jetzt einrichten“ oder „Später“. Eine Pflicht ist sie nicht.",
   "konto.erst": "Angelegt wird dein Konto erst mit „Jetzt einrichten“ am Ende. Bis dahin kannst du alles ändern. Weitere Personen lädst du danach unter Werkbank → Benutzer ein.",
@@ -367,12 +366,13 @@
   "konto.schutzart": "Wie meldest du dich an?",
   "konto.schutzart.spaeter": "Lässt sich später unter Werkbank → Anmeldeschutz ändern.",
   "konto.schutzart.passwort": "Nur mit Passwort",
-  "konto.schutzart.passwort.text": "Am einfachsten. Gibt es später mehrere Konten, tippt jeder auf seinen Namen und gibt sein Passwort ein. Vor dem Verwalten fragt Ablago nicht noch einmal.",
+  "konto.schutzart.passwort.text": "Am einfachsten, aber auch weniger sicher: Gibt es später mehrere Konten, tippt jeder auf seinen Namen und gibt sein Passwort ein – die Namen sieht jeder, der die Anmeldeseite öffnet. Vor dem Verwalten fragt Ablago nicht noch einmal.",
   "konto.schutzart.voll": "Mit E-Mail-Adresse und Passwort",
   "konto.schutzart.voll.text": "Wie bei Diensten im Internet. Vor dem Verwalten fragt Ablago das Passwort noch einmal ab – gut, wenn Ablago aus dem Internet erreichbar ist.",
   "konto.name.kachel": "steht auf der Anmeldeseite, sobald es mehrere Konten gibt",
   "konto.email.freiwillig": "E-Mail-Adresse (freiwillig)",
   "konto.email.freiwillig.hilfe": "für Nachrichten von Ablago; zum Anmelden brauchst du sie nicht",
   "konto.hinweis": "Kennworthinweis (freiwillig)",
-  "konto.hinweis.hilfe": "erscheint erst, wenn jemand ein falsches Passwort eingibt – schreib also nichts, was das Passwort verrät"
+  "konto.hinweis.hilfe": "erscheint erst, wenn jemand ein falsches Passwort eingibt – schreib also nichts, was das Passwort verrät",
+  "konto.hinweis.keiner": "Einen Kennworthinweis gibt es bei dieser Anmeldung nicht – sonst sähe ihn jeder, der deine E-Mail-Adresse kennt."
 }

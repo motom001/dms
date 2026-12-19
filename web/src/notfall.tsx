@@ -5,6 +5,7 @@ import { Marke } from './Marke';
 import { t } from './sprache';
 import { Symbol } from './Symbol';
 import { Feld, Knopf, KnopfLink } from './bausteine';
+import { usePasswortPruefung } from './passwort-felder';
 import { sprache } from '../../shared/src/sprache';
 
 /**
@@ -208,12 +209,11 @@ function NeuesPasswort({
   const [pw2, setPw2] = useState('');
   const [fehler, setFehler] = useState<string>();
   const [laeuft, setLaeuft] = useState(false);
+  const p = usePasswortPruefung({ passwort: pw, wiederholung: pw2 });
   async function setzen(e: FormEvent) {
     e.preventDefault();
-    if (pw !== pw2) {
-      setFehler(t('konten.notfall.seite.ungleich'));
-      return;
-    }
+    // #2246: beim Tippen prüfen, nur das betroffene Feld markieren, beim Absenden zum ersten springen.
+    if (!p.pruefen()) return;
     setLaeuft(true);
     setFehler(undefined);
     const r = await sende<{ email: string; blatt: string }>('/api/notfall/einloesen', { code, konto: konto.id, passwort: pw });
@@ -230,19 +230,28 @@ function NeuesPasswort({
       <input type="email" value={konto.email} autoComplete="username" readOnly hidden />
       <Feld
         beschriftung={t('konten.notfall.seite.passwort.neu')}
-        hinweis={t('konten.notfall.seite.passwort.laenge', { anzahl: PASSWORT_MINDESTLAENGE })}>
+        hinweis={t('konten.notfall.seite.passwort.laenge', { anzahl: PASSWORT_MINDESTLAENGE })}
+        fehler={p.fehler('passwort')}
+        kopfZusatz={p.haken('passwort')}>
         <input
           type="password"
           value={pw}
           onChange={(e) => setPw(e.target.value)}
           autoComplete="new-password"
-          minLength={PASSWORT_MINDESTLAENGE}
           required
           autoFocus
+          {...p.eingabe('passwort')}
         />
       </Feld>
-      <Feld beschriftung={t('konten.notfall.seite.passwort.wieder')}>
-        <input type="password" value={pw2} onChange={(e) => setPw2(e.target.value)} autoComplete="new-password" required />
+      <Feld beschriftung={t('konten.notfall.seite.passwort.wieder')} fehler={p.fehler('wiederholung')} kopfZusatz={p.haken('wiederholung')}>
+        <input
+          type="password"
+          value={pw2}
+          onChange={(e) => setPw2(e.target.value)}
+          autoComplete="new-password"
+          required
+          {...p.eingabe('wiederholung')}
+        />
       </Feld>
       <div className="hinweis warn">
         <p>{t('konten.notfall.seite.folgen')}</p>

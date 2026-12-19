@@ -10,8 +10,8 @@ In the section **How you sign in** at the top of this page, whoever has "Full ad
 
 | Protection | Sign-in page | Before administering |
 |---|---|---|
-| **Password only** | one account: just the password field; several: tiles with names, then the password | no second sign-in |
 | **With email address and password** | email address and password | sign in again, fresh sign-in before sensitive actions ([administration mode](verwalten.md#der-verwaltungsmodus)) |
+| **Password only** | one account: just the password field; several: tiles with names, then the password | no second sign-in |
 | **Password turned off** | none – Ablago opens directly | no second sign-in |
 
 - **Password only** needs no email address. Accounts without one get an undeliverable address (`…@konto.invalid`) that the interface never shows; Ablago then shows invitation links to pass on. An optional **password hint** appears only after a wrong password; Ablago does not accept a hint that contains the password. The tiles show the account names to anyone on the network.

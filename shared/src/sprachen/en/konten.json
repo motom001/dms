@@ -117,7 +117,6 @@
   "notfall.seite.passwort.neu": "New password",
   "notfall.seite.passwort.laenge": "at least {anzahl} characters",
   "notfall.seite.passwort.wieder": "Repeat password",
-  "notfall.seite.ungleich": "The two passwords don’t match.",
   "notfall.seite.folgen": "All sign-ins of this account will be ended and two-factor sign-in reset – you set it up again if needed. Everyone who administers Ablago gets an email. The emergency code is then no longer valid.",
   "notfall.seite.setzen": "Set password",
   "notfall.seite.setze": "Setting …",

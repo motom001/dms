@@ -162,8 +162,9 @@ export const geheim: { konto: string; mail: string; paketEinstellungen: PaketWah
 
 export const leereSammlung = (): Sammlung => ({
   ablage: '',
-  // Neu eingerichtet: „Nur ein Passwort“ ist vorgewählt (#1963) – die E-Mail-Adresse ist dann freiwillig.
-  konto: { name: '', email: '', schutzart: 'passwort' },
+  // Neu eingerichtet (#2253): „Mit E-Mail-Adresse und Passwort“ ist vorgewählt – die sichere Wahl, auch wenn Ablago aus
+  // dem Internet erreichbar ist. „Nur mit Passwort“ (#1963) steht daneben.
+  konto: { name: '', email: '', schutzart: 'voll' },
   pakete: null,
   paketeVorgabe: null,
   nutzung: null,
