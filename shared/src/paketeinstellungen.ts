@@ -496,6 +496,13 @@ export const beschreibungInSprache = (x: Einstellungsbeschreibung, spr?: string)
   })),
 });
 
+/**
+ * Aktionen, die gleich nach dem Installieren angeboten werden (#2268): nur die ohne Rückfrage – z. B. „Verbindung
+ * testen“; was erst bestätigt werden muss, bleibt unter Werkbank → Pakete → Paket → Einstellungen.
+ */
+export const pruefAktionen = (b: Einstellungsbeschreibung | null | undefined): PaketAktion[] =>
+  (b?.aktionen ?? []).filter((a) => !a.bestaetigen);
+
 /** Alle Felder der obersten Ebene (Abschnitte) und die Listen. */
 export const abschnittsfelder = (b: Einstellungsbeschreibung) => b.bloecke.flatMap((x) => (x.art === 'abschnitt' ? x.felder : []));
 export const listen = (b: Einstellungsbeschreibung) =>

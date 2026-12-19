@@ -2,6 +2,7 @@ import type { AblaufErgebnis } from '../../../../shared/src/pakete';
 import { Knopf } from '../../bausteine';
 import { Link } from '../../ort';
 import { t } from '../../sprache';
+import { GleichPruefen } from './gleich-pruefen';
 
 /** Was installiert ist, was nicht – und was noch Einstellungen braucht. */
 export function AblaufErgebnisAnsicht({ e, weiter }: { e: AblaufErgebnis; weiter(): void }) {
@@ -29,6 +30,7 @@ export function AblaufErgebnisAnsicht({ e, weiter }: { e: AblaufErgebnis; weiter
           )}
         </div>
       )}
+      <GleichPruefen installiert={e.installiert} />
       {/* Zusammenfassung (#646): jedes gescheiterte Paket mit Grund, übersprungene mit Grund, Weg zum Nachholen. */}
       {(e.fehlgeschlagen ?? (e.fehler ? [e.fehler] : [])).map((f) => (
         <div key={f.id} className="hinweis schlecht stapel" role="alert">

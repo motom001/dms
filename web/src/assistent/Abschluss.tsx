@@ -9,6 +9,7 @@ import { geheZu } from '../ort';
 import { t } from '../sprache';
 import { Symbol } from '../Symbol';
 import { ZweifaktorEinrichten } from '../profil/Zweifaktor';
+import { GleichPruefen } from '../werkbank/paket-ablauf/gleich-pruefen';
 import { PasskeyHinzufuegen } from '../profil/Passkeys';
 import { passkeysImBrowser } from '../passkey';
 import { ausfuehren } from './ausfuehren';
@@ -310,6 +311,8 @@ export function Abschluss({ abschliessen, version }: { abschliessen: () => Promi
         )}
       </section>
       <ErsteSicherungZeile />
+      {/* #2268: z. B. ein Sicherungsziel gleich prüfen, solange die Seite des Anbieters noch offen ist. */}
+      {l.pakete && <GleichPruefen installiert={l.pakete.installiert} aendern={false} />}
       <ZweifaktorAngebot l={l} aktualisieren={abschliessen} />
       {/* Passkey (#811): nur über HTTPS (oder localhost) – sonst bietet der Assistent ihn gar nicht erst an. */}
       {passkeysImBrowser() && <PasskeyAngebot l={l} aktualisieren={abschliessen} />}
