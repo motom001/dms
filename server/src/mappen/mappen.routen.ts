@@ -151,6 +151,14 @@ function notizenRouten(k: RoutenKontext): Route[] {
       handler: async (a) =>
         ok(await dienst.mappen.verweisende(a.params.id, String(a.query.typ ?? ''), String(a.query.feld ?? ''), await zg(a))),
     },
+    // Seite „Im Notfall“ an der Person (#2279): Verfügungen, Vollmachten, Ausweise und wen man anruft.
+    {
+      methode: 'GET',
+      pfad: '/api/mappen/:id/notfall',
+      zugang: 'angemeldet',
+      lesend: true,
+      handler: async (a) => ok(await dienst.mappen.notfallUebersicht(a.params.id, await zg(a))),
+    },
     {
       methode: 'GET',
       pfad: '/api/mappen/:id/historie',

@@ -1741,5 +1741,20 @@
   "model.dokumentname.dateiname": "Previous file name",
   "model.dokumentname.unbekannt": "The naming rule names an unknown placeholder: {key}.",
   "model.dokumentname.nicht-erlaubt": "{key} cannot be part of a document name.",
-  "fassungen.register-namensregel": "naming rule"
+  "fassungen.register-namensregel": "naming rule",
+  "notfalluebersicht.liste": "expects a list with one entry per folder type.",
+  "notfalluebersicht.zu-viele": "at most {max} entries.",
+  "notfalluebersicht.unbekannt": "{wo}: unknown entry {wert}.",
+  "notfalluebersicht.typ": "{wo}: typ “{wert}” is not a folder type of this package.",
+  "notfalluebersicht.typ-doppelt": "{wo}: the folder type “{wert}” is already listed above.",
+  "notfalluebersicht.feldliste": "{wo}: {name} expects a list of 1 to {max} field keys.",
+  "notfalluebersicht.feld": "{wo}: {name}: the folder type “{typ}” has no field “{wert}”.",
+  "notfalluebersicht.kein-verweis": "{wo}: {name}: “{wert}” is not a link field.",
+  "notfalluebersicht.nicht-zeigen": "{wo}: felder: “{wert}” is a password or a table – the emergency overview doesn’t show those.",
+  "notfalluebersicht.nur": "{wo}: nur expects feld (a choice field of the folder type) and werte.",
+  "notfalluebersicht.nur-werte": "{wo}: nur.werte expects 1 to {max} values.",
+  "notfalluebersicht.nur-option": "{wo}: nur.werte: {wert} is not among the options of the field.",
+  "notfalluebersicht.hinweis": "{wo}: hinweis expects a text of at most {max} characters.",
+  "notfalluebersicht.link": "{wo}: links in the hint must use https – not “{wert}”.",
+  "notfalluebersicht.beschriftungen": "{wo}: beschriftungen expects only hinweis for each further language (not de)."
 }

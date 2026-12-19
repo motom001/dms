@@ -469,6 +469,11 @@ export interface InstalliertesPaket {
    * Der Kern nimmt sie statt seines eingebauten Rechners (`shared/src/feiertagsquelle.ts`).
    */
   region?: import('../regionspaket').Regionsregeln;
+  /**
+   * Notfall-Übersicht (#2279, `inhalt.notfall`): was die Seite „Im Notfall“ an einer Person von diesem Paket zeigt,
+   * geprüft beim Installieren; Mappentypen als Kennung `paket:schluessel`.
+   */
+  notfall?: import('../notfalluebersicht').NotfallAngabe[];
 }
 
 /**

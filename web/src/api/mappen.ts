@@ -196,6 +196,7 @@ export interface MappeDetails {
   /** Die Frist läuft noch nicht (#1051): beginnt mit diesem Feld. */ fristBeginntMit?: string;
   /** Exportrecht (#294): darf als PDF exportiert werden. */ exportierbar?: boolean;
   /** Auskunft nach Art. 15 DSGVO möglich (#396, Administratoren). */ auskunft?: boolean;
+  /** Seite „Im Notfall“ (#2279): Ein Paket mit `inhalt.notfall` kann auf Mappen dieses Typs zeigen. */ notfall?: boolean;
   /** Hinweise von Paketen (#1034). */ hinweise?: import('../../../shared/src/berechnet').PaketHinweis[];
   /** Vorgabe aus einem Paket (#1038). */ vorgabe?: import('../../../shared/src/vorgaben').VorgabeHerkunft;
   /** Geschützte Felder (#995), die diese Person nicht ändern darf. */ schreibschutz?: string[];
@@ -293,6 +294,8 @@ export const mappenApi = {
       'GET',
       `/api/mappen/${id}/verweisende?${new URLSearchParams({ typ, feld })}`,
     ),
+  /** Seite „Im Notfall“ einer Person (#2279). */
+  notfall: (id: string) => anfrage<import('../../../shared/src/notfalluebersicht').NotfallUebersicht>('GET', `/api/mappen/${id}/notfall`),
   favorit: (id: string, an: boolean) => anfrage<null>(an ? 'PUT' : 'DELETE', `/api/mappen/${id}/favorit`),
   favoritBenachrichtigen: (id: string, an: boolean) =>
     anfrage<{ benachrichtigen: boolean }>('PUT', `/api/mappen/${id}/favorit/benachrichtigen`, { an }),

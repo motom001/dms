@@ -219,6 +219,8 @@ export interface Paket {
   entdecken?: { rundgaenge?: unknown[]; tipps?: unknown[]; texte?: PaketTexte };
   /** Regionspaket (#1696, `inhalt.region`): Feiertage und Regionen eines Landes, geprüft. */
   region?: import('../../../../shared/src/regionspaket').Regionsregeln;
+  /** Notfall-Übersicht (#2279, `inhalt.notfall`), geprüft; Typen als Kennung `paket:schluessel`. */
+  notfall?: import('../../../../shared/src/notfalluebersicht').NotfallAngabe[];
 }
 
 /** Inhalt eines Sprachpakets (#731), geprüft gegen das Deutsche dieser Version. */

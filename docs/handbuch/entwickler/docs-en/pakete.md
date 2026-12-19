@@ -49,6 +49,7 @@ Then fill in:
 | `texte/<sprache>/entdecken.json` | optional (dms #1307): texts of the tours and tips per language, German as the base language ([Languages](entdecken.md#paket-rundgaenge-sprachen)); older packages write them directly into the YAML files |
 | `inhalt/tipps.yaml` | optional (dms #832): [tips](entdecken.md#paket-tipps), at most 20, also “new in version …” |
 | `inhalt/region.yaml` | optional (from Ablago 0.333.0, `DMS_REGIONSPAKETE_AB`, dms #1696): [region package](#regionspakete) – public holidays and regions of a country as rules |
+| `inhalt/notfall.yaml` | optional (from Ablago 0.355.0, `DMS_NOTFALL_AB`, dms #2279): [emergency overview](#notfall) – what the page “In an emergency” on a person shows from this package |
 | `README.md`, `LICENSE`, `CHANGELOG.md` | description, licence text, changes per version |
 | `tests/erwartung.yaml` | what must be there after installation |
 
@@ -603,6 +604,36 @@ feiertage:
 **The chosen region stays a setting of the core** (Workbench → Region, setting `region`, field `bundesland`). The package only supplies rules and regions. If it uses the same identifiers as before (DE: `BW` … `TH`), the choice is kept on installation, without a migration.
 
 **Outlook:** patterns for field values (postcode, phone, IBAN, address), working days and dialling codes are not yet part of the format – they follow once the core uses them (plausibility of fields, dms #1693). Until then Ablago rejects `muster` as an unknown entry. The built-in holiday calculator stays until “Region Deutschland” is published and existing installations get it on update.
+
+## Emergency overview { #notfall }
+
+On a person’s folder the menu **Folder** has the page **In an emergency** (dms #2279, dms-registry #372): what relatives need in an emergency, gathered from all packages. What a package contributes it says in `inhalt/notfall.yaml` – from **Ablago 0.355.0** (`DMS_NOTFALL_AB` in `shared/src/notfalluebersicht.ts`), purely descriptive, without code. Older Ablago skip `inhalt.notfall`; packages with it require `dms: ">=0.355.0"`. The page is not the emergency sheet of the Workbench (key and backup).
+
+```yaml
+# inhalt/notfall.yaml – one entry per own folder type, at most 10
+- typ: verfuegung                 # key of an own folder type
+  person: [fuer]                  # link fields to the person concerned (required)
+  felder: [art, erstellt_am, form, verbleib_original, kennt_ort]   # what the page shows, 1–12, in this order
+  kontakte: [kennt_ort]           # link fields: their phone and email appear under “Whom to call”
+  ohne: [aufgehoben_am]           # filled in = no longer applies, left off the page
+  nur: { feld: art, werte: [Organspendeausweis, Notfallausweis] }  # only these choice values
+  hinweis: "Muster beim [Bundesjustizministerium](https://www.bmj.de/…). Keine Rechtsberatung."
+  beschriftungen: { en: { hinweis: "Templates from the …" } }
+```
+
+| Entry | Meaning |
+| --- | --- |
+| `typ` | an own folder type, each at most once |
+| `person` | 1–5 link fields of the type; if one points to the person, the folder belongs on their page. The page is on every folder whose type one of these fields can point to (usually the person from Basis) |
+| `felder` | 1–12 fields of the type; never passwords or tables. The page leaves out empty fields |
+| `kontakte` | optional, 1–5 link fields; of the folders they point to, the fields with the format phone or email appear under “Whom to call” |
+| `ohne` | optional, 1–5 fields; if one is filled in, the folder no longer applies |
+| `nur` | optional: a choice field and 1–20 of its options |
+| `hinweis` | optional, at most 400 characters; links as Markdown, `https` only. Shown on screen above the group, not on the printout; further languages under `beschriftungen.<language>.hinweis` |
+
+Ablago checks the file when installing and updating against the package’s own folder types and rejects errors with position and reason (de/en), e.g. `inhalt/notfall.yaml: [0]: person: “art” is not a link field.` The same check runs in [`pakete-pruefen`](#pakete-mit-ablago-pruefen).
+
+**In the core:** `liesPaket()` reads the file (`pruefeNotfall`), package management stores the entries with the installed package (`daten.notfall`, types as `package:key`); an update without the file removes them. `GET /api/mappen/:id/notfall` gathers across all packages the folders that point to the folder through a person field and still apply – only readable ones, of the others only the number –, with the titles of links (unreadable ones without title) and the contacts (`server/src/mappen/notfall.ts`). Printing is allowed for whoever may export the person as PDF.
 
 ## Checking { #prufen }
 

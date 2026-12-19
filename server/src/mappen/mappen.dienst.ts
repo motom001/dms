@@ -41,6 +41,7 @@ import type { MappenHinweise } from './hinweise';
 import type { MappenHistorie } from './historie';
 import type { MappenTitel } from './titel';
 import { einStandard, type StandardAnschluss } from './standard';
+import { hatNotfall, notfallAngaben, notfallUebersicht } from './notfall';
 
 /** Die Teile der Mappen, die der Mappen-Dienst ruft (eigene Klassen in diesem Ordner). */
 export interface MappenTeile {
@@ -314,6 +315,8 @@ export class MappenDienst {
       z?.admin ? this.datenschutz() : Promise.resolve(null),
       this.teile.hinweise.von(id),
     ]);
+    // Notfall-Übersicht (#2279): Zeigt eine Angabe eines Pakets mit ihrem Personenfeld auf Mappen dieses Typs?
+    const notfall = hatNotfall(notfallAngaben(await this.repo.listePakete(), alleTypen ?? (await this.repo.listeTypen())), mappe.typId);
     // Vorgabe aus einem Paket (#1038): Kennzeichnung „aus Paket …“, solange das Paket installiert ist.
     const vorgabe = await this.vorgabeHerkunft(mappe);
     // Lesbar (#124, #126): verweisende und verwiesene Mappen in einem Zugriff.
@@ -366,7 +369,21 @@ export class MappenDienst {
       ...(laeuftNochNicht(typ?.archiv, mappe) ? { fristBeginntMit: stichtagName(typ) } : {}),
       /** Auskunft nach Art. 15 DSGVO (#396): Administratoren, Mappentyp „betrifft eine Person“. */
       ...(z?.admin && datenschutz?.typen[mappe.typId]?.person ? { auskunft: true } : {}),
+      /** Seite „Im Notfall“ (#2279) im Menü „Mappe“: an Personen, auf die ein Paket mit `inhalt.notfall` zeigen kann. */
+      ...(notfall ? { notfall: true } : {}),
     };
+  }
+
+  /**
+   * Seite „Im Notfall“ einer Person (#2279): Verfügungen, Vollmachten und Ausweise aus den Paketen mit `inhalt.notfall`,
+   * die auf sie zeigen und noch gelten, und wen man anruft – nur, was die Person lesen darf.
+   */
+  async notfallUebersicht(id: string, z?: Zugriff) {
+    const mappe = await this.repo.holeMappe(id);
+    if (!mappe) throw new Fachfehler(404, t('meldungen.dienst.diese-mappe-gibt-es'));
+    if (z && !(await this.rechteAn(z, mappe, false)).R) throw new Fachfehler(404, t('meldungen.dienst.diese-mappe-gibt-es'));
+    const typen = z?.typen && !z.paket ? [...z.typen.values()] : await this.repo.listeTypen();
+    return notfallUebersicht({ repo: this.repo, typen, lesbare: (ids) => this.lesbare(z, ids) }, mappe);
   }
 
   /** Herkunft einer Vorgabe (#1038): Paket der festen Kennung, wenn es installiert ist. */
