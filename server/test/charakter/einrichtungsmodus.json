@@ -87,7 +87,7 @@
       "x-frame-options": "SAMEORIGIN",
       "content-security-policy": "ja"
     },
-    "body": "{\"fehler\":\"Der Einrichtungscode stimmt nicht.\"}"
+    "body": "{\"fehler\":\"Der Einrichtungscode stimmt nicht.\",\"details\":{\"einrichtungscode\":true}}"
   },
   "code": {
     "status": 200,
