@@ -13,7 +13,7 @@
 # Basis-Images mit festem Digest (Scorecard „Pinned-Dependencies“): Ein ausgetauschtes Tag bei Docker Hub käme so nicht
 # unbemerkt ins Image. Dependabot (Ökosystem docker, dieser Ordner) hebt Tag und Digest per Pull Request.
 
-FROM eclipse-temurin:21-jdk-noble@sha256:a14f6874e06bff96fbb3eba067a30fdb3581cf6ec59e1666b0e32b8635242138 AS bau
+FROM eclipse-temurin:25-jdk-noble@sha256:0538ad255ad3893e3598b0b46f0314ae258481d483428c28f0ec3743602ac210 AS bau
 ARG VALIDATOR_VERSION=1.6.3
 ARG VALIDATOR_SHA256=799e64befca97d4080e03608c80b85dd5a5ecc5f4ae4f35d1116ec2855b9a7c9
 ARG KONFIGURATION_TAG=v2026-08-31
@@ -52,7 +52,7 @@ COPY ERechnungDienst.java .
 RUN javac -encoding UTF-8 -cp /opt/kosit/validator.jar -d /opt/kosit/dienst ERechnungDienst.java \
   && chmod -R a+rX /opt/kosit
 
-FROM eclipse-temurin:21-jre-noble@sha256:db4cf61361c5cea7f09b6bbfecfc909f5be488e00f8fb03a17c4426df1e05a25
+FROM eclipse-temurin:25-jre-noble@sha256:4d4dcd22a86e89648ddee73ca484ae307df38d26c33a7475fe0b0458d2da2c0e
 ARG VALIDATOR_VERSION=1.6.3
 ARG KONFIGURATION_TAG=v2026-08-31
 ARG VISUALISIERUNG_TAG=v2026-12-03
