@@ -261,6 +261,45 @@ describe('Einrichtungscode weitergeben (#1593)', () => {
     assert.throws(() => neu.pruefe(aussen), /bereits abgeschlossen/, 'nur bis zur Einrichtung');
   });
 
+  it('Einrichtungs-Sitzung (#2265): wer im Fenster anfängt, richtet zu Ende ein – höchstens zwei Stunden, nur dieser Browser', async () => {
+    const o = await ordner();
+    let jetzt = 1_000_000;
+    const c = new Einrichtungscode(o, () => jetzt, 'heimnetz', null, 5);
+    await c.bereitstellen();
+    assert.equal(c.sitzungAusstellen(true), null, 'im Heimnetz geht es ohnehin ohne Code');
+    const ausweis = c.sitzungAusstellen(false);
+    assert.ok(ausweis?.startsWith('sitzung.'));
+    jetzt += 30 * 60_000;
+    assert.equal(c.sitzungAusstellen(false), null, 'nach dem Fenster gibt es keinen neuen Ausweis');
+    const mit = { code: ausweis!, heimnetz: false };
+    c.pruefe(mit);
+    await c.pruefeGeteilt(mit);
+    assert.equal(c.stimmt(mit), true);
+    // Anderer Browser ohne Ausweis: Code nötig, und die Oberfläche erfährt, dass sie das Feld zeigen soll.
+    assert.throws(
+      () => c.pruefe({ heimnetz: false }),
+      (e: unknown) =>
+        e instanceof Fachfehler && e.status === 403 && (e.details as { einrichtungscode?: boolean }).einrichtungscode === true,
+    );
+    // Ein zweiter Prozess kennt den Code aus der Datei und erkennt den Ausweis.
+    const zweiter = new Einrichtungscode(o, () => jetzt, 'heimnetz', null, 5);
+    await zweiter.uebernimm();
+    zweiter.pruefe(mit);
+    // Gefälscht oder verändert: zählt nicht, aber auch nicht als Fehlversuch.
+    const [, bis, zeichen] = ausweis!.split('.');
+    for (let i = 0; i < 12; i++)
+      assert.throws(() => c.pruefe({ code: `sitzung.${Number(bis) + 1000}.${zeichen}`, heimnetz: false }), /eingeben/);
+    c.pruefe(mit);
+    // Nach zwei Stunden ist er abgelaufen.
+    jetzt += 91 * 60_000;
+    assert.throws(() => c.pruefe(mit), /eingeben/);
+    assert.equal(c.stimmt(mit), false);
+    // Nach der Einrichtung ist jeder Ausweis wertlos.
+    jetzt -= 91 * 60_000;
+    await c.entfernen();
+    assert.throws(() => c.pruefe(mit), /bereits abgeschlossen/);
+  });
+
   it('ABLAGO_EINRICHTUNGSFENSTER: Vorgabe 5 Minuten, bei „immer“ keins, 0 schaltet ab, höchstens 60', () => {
     assert.equal(fensterAus(undefined, 'heimnetz'), 5);
     assert.equal(fensterAus('', 'aus'), 5);
