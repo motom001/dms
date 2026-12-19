@@ -131,7 +131,7 @@ jobs:
           fi
           exit "$zu_gross"
       - id: hochladen
-        uses: github/codeql-action/upload-sarif@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
+        uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         if: github.event_name != 'pull_request'
         continue-on-error: true
         with:
@@ -142,7 +142,7 @@ jobs:
           echo "::warning title=Hochladen::Erster Versuch abgelehnt, obwohl die Ergebnisse innerhalb der Grenzen liegen – zweiter Versuch in 3 Minuten."
           sleep 180
       - id: hochladen2
-        uses: github/codeql-action/upload-sarif@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
+        uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         if: steps.hochladen.outcome == 'failure'
         with:
           sarif_file: ${{ env.SARIF }}
