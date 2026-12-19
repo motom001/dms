@@ -1,6 +1,7 @@
 /**
  * Stammdatenabgleich (#1555) bei „Aus Dokument ausfüllen“: die verknüpften Mappen der Mappe (vorgeschlagen oder schon
  * eingetragen) gegen die Angaben des Dokuments. Nur lesbare Mappen, nie eigene (Haushalt, eigene Organisation), nie „an“.
+ * Beim schnellen Zuordnen (#2176) zählt die gewählte Mappe selbst dazu.
  */
 import {
   type Angaben,
@@ -30,16 +31,45 @@ export async function stammdatenHinweise(
 ): Promise<Stammdatenhinweis[]> {
   const kandidaten = verknuepfte(typ, x);
   if (!kandidaten.length) return [];
-  const lesbar = await d.rechte.lesbare(
-    x.z,
-    kandidaten.map((k) => k.id),
-  );
   const angaben: Angaben = x.giroIban
     ? { ...x.angaben, ibans: [{ wert: x.giroIban, sicherheit: 'hoch', fundstelle: 'GiroCode' }, ...x.angaben.ibans] }
     : x.angaben;
+  return vergleiche(d, kandidaten, angaben, x.eigen, x.z);
+}
+
+/**
+ * Schnelles Zuordnen über „Wohin gehört das?“ (#2176): die gewählte vorhandene Mappe selbst (etwa der Absender) und ihre
+ * verknüpften Mappen gegen die Angaben der Post. Dieselben Regeln wie bei „Aus Dokument ausfüllen“; nichts wird geändert.
+ */
+export async function stammdatenFuerZiel(
+  d: { repo: Pick<Repo, 'holeMappe' | 'holeTyp'>; rechte: Pick<ZugriffDienst, 'lesbare'> },
+  ziel: Mappe,
+  x: { angaben: Angaben; eigen: Eigen; z?: Zugriff },
+): Promise<Stammdatenhinweis[]> {
+  const typ = await d.repo.holeTyp(ziel.typId);
+  if (!typ || typ.system) return [];
+  const kandidaten = [
+    ...(x.eigen.ids.has(ziel.id) ? [] : [{ id: ziel.id, feld: '' }]),
+    ...verknuepfte(typ, { vorschlaege: {}, mappe: ziel, eigen: x.eigen }).filter((k) => k.id !== ziel.id),
+  ];
+  return vergleiche(d, kandidaten, x.angaben, x.eigen, x.z);
+}
+
+async function vergleiche(
+  d: { repo: Pick<Repo, 'holeMappe' | 'holeTyp'>; rechte: Pick<ZugriffDienst, 'lesbare'> },
+  kandidaten: Array<{ id: string; feld: string }>,
+  angaben: Angaben,
+  eigen: Eigen,
+  z?: Zugriff,
+): Promise<Stammdatenhinweis[]> {
+  if (!kandidaten.length) return [];
+  const lesbar = await d.rechte.lesbare(
+    z,
+    kandidaten.map((k) => k.id),
+  );
   const rahmen = {
-    eigeneIbans: new Set(x.eigen.angaben.flatMap((e) => e.ibans.map(kennungKompakt))),
-    eigeneUstids: new Set(x.eigen.angaben.flatMap((e) => e.ustids.map(kennungKompakt))),
+    eigeneIbans: new Set(eigen.angaben.flatMap((e) => e.ibans.map(kennungKompakt))),
+    eigeneUstids: new Set(eigen.angaben.flatMap((e) => e.ustids.map(kennungKompakt))),
   };
   const aus: Stammdatenhinweis[] = [];
   for (const k of kandidaten.filter((y) => lesbar.has(y.id)).slice(0, MAX_VERKNUEPFT)) {

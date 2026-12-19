@@ -504,6 +504,44 @@ Gesamtbetrag 1.190,00 €`;
     assert.equal((await x.d.kern.repo.holeMappe(x.garten.id))!.werte.ustid, 'DE123456789', 'nichts wird von selbst geändert');
   });
 
+  it('Stammdatenabgleich beim schnellen Zuordnen (#2176): Ziel-Mappe selbst und ihre verknüpften, nichts geändert', async () => {
+    const x = await aufbau();
+    await x.d.eingangskanaele.postTyp();
+    const post = async (text: string) => {
+      const p = await x.d.post.legePostAn({ betreff: 'Rechnung' }, { id: x.lena.id, name: 'Lena' });
+      const dok = (
+        await x.d.dokumente.ladeHoch(
+          p.id,
+          { register: 'dokumente', name: 'r.pdf', typ: 'application/pdf' },
+          Buffer.from('%PDF-1.4 r'),
+          x.lena.id,
+        )
+      ).dokument;
+      await x.d.volltexte.schreibeVolltext(dok.id, { text }, { id: x.lena.id, herkunft: 'Test', paket: false });
+      return dok.id;
+    };
+    const gleich = await post(EINGEHEND);
+    const anders = await post(EINGEHEND.replace('DE123456789', 'DE987654321'));
+    const re = await x.d.mappen.legeMappeAn({ typId: x.rechnung.id, werte: { von: x.garten.id, an: x.eigen.id } }, x.lena.id);
+    assert.deepEqual(await x.d.erkennung.stammdatenFuerZiel(x.garten.id, { dokumente: [gleich] }, await x.z()), []);
+    // Die Ziel-Mappe selbst (etwa der Absender): Feld leer.
+    const selbst = await x.d.erkennung.stammdatenFuerZiel(x.garten.id, { dokumente: [anders] }, await x.z());
+    assert.deepEqual(
+      selbst.map((h) => [h.mappeId, h.feld, h.abweichungen.map((a) => [a.art, a.hinterlegt, a.imDokument])]),
+      [[x.garten.id, '', [['ustid', 'DE123456789', 'DE987654321']]]],
+    );
+    // Eine Rechnung als Ziel: ihr Aussteller über „von“ – nie „an“ und nie die eigene Organisation.
+    const r = (await x.rufe('POST', '/api/mappen/:id/stammdaten', { params: { id: re.id }, body: { dokumente: [anders] } })) as {
+      body: Array<{ mappeId: string; feld: string }>;
+    };
+    assert.deepEqual(
+      r.body.map((h) => [h.mappeId, h.feld]),
+      [[x.garten.id, 'von']],
+    );
+    assert.deepEqual(await x.d.erkennung.stammdatenFuerZiel(x.eigen.id, { dokumente: [anders] }, await x.z()), []);
+    assert.equal((await x.d.kern.repo.holeMappe(x.garten.id))!.werte.ustid, 'DE123456789', 'nichts wird von selbst geändert');
+  });
+
   it('eigene Organisation als Aussteller: „ausgehend“ nur als Vorschlag mit Hinweis, „an“ die Gegenseite', async () => {
     const x = await aufbau();
     const r = await x.d.erkennung.fuerTyp(x.rechnung.id, { text: AUSGEHEND }, await x.z());

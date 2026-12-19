@@ -47,6 +47,7 @@ import {
   wendeGutschriftAn,
   positionenAusText,
   ohnePatientenzeilen,
+  type Stammdatenhinweis,
 } from '../../../shared/src/erkennung';
 import { type ERechnung, erechnungText, vorschlaegeAusERechnung, textRechnung } from '../../../shared/src/erechnung';
 import { ohneErkennung } from '../../../shared/src/anlagen';
@@ -58,7 +59,7 @@ import { Zugehoerigkeit } from './gehoert-zu';
 import { Erledigen } from './erledigen';
 import { ohneRueckfrageJeTyp, type OhneRueckfrage } from '../../../shared/src/ohne-rueckfrage';
 import { liesSelbsttest, SELBSTTEST_EINSTELLUNG } from '../../../shared/src/selbsttest';
-import { stammdatenHinweise } from './stammdaten';
+import { stammdatenFuerZiel, stammdatenHinweise } from './stammdaten';
 import { pruefeZaehlerstaende } from './zaehlerstand';
 
 export { sichereZuordnung, type PostErkennung } from './erkennung-hilfen';
@@ -269,6 +270,34 @@ export class Erkennung extends ErkennungPost {
         ? { titel: lesbar.has(e.ausgehend.mappeId) ? titel(e.ausgehend.mappeId) : '', fundstelle: e.ausgehend.fundstelle }
         : null,
     };
+  }
+
+  /**
+   * Stammdatenabgleich beim schnellen Zuordnen (#2176): Post über „Wohin gehört das?“ in eine vorhandene Mappe – nennen
+   * ihre Dokumente eine andere IBAN, Anschrift … als die gewählte Mappe oder eine mit ihr verknüpfte? Nur die eingebaute
+   * Erkennung, nie ein Paket; geändert wird nichts.
+   */
+  async stammdatenFuerZiel(zielId: string, eingabe: unknown, z?: Zugriff): Promise<Stammdatenhinweis[]> {
+    const ziel = await this.d.rechtepruefung.pruefeRecht(z, zielId, 'R');
+    const e = (eingabe ?? {}) as { dokumente?: unknown };
+    const ids = [...new Set((Array.isArray(e.dokumente) ? e.dokumente : []).filter((x): x is string => typeof x === 'string'))].slice(
+      0,
+      10,
+    );
+    const teile: string[] = [];
+    for (const id of ids) {
+      const d = await this.repo().holeDokument(id);
+      if (!d) throw new Fachfehler(404, t('meldungen.erkennung.dieses-dokument-gibt-es'));
+      await this.d.rechtepruefung.pruefeRecht(z, d.mappeId, 'R');
+      if (ohneErkennung(d)) continue;
+      const text = await this.repo().volltext(id);
+      if (text?.trim()) teile.push(text);
+    }
+    const text = teile.join('\n\n').slice(0, TEXT_MAX);
+    if (!text.trim()) return [];
+    const eigen = await this.eigeneLage();
+    const angaben = findeAngaben(text, { keineDaten: eigen.geburtstage });
+    return stammdatenFuerZiel({ repo: this.repo(), rechte: this.d.rechtepruefung }, ziel, { angaben, eigen, z });
   }
 
   /**

@@ -26,7 +26,7 @@ import type { AblaufAntworten, MappenAblauf, VorlageZumAnwenden } from '../../..
 import type { Baum } from '../../../shared/src/baum';
 import type { LoeschAktion, LoeschPlan, LoeschVorschau } from '../../../shared/src/loeschbaum';
 import type { LoeschAnlass } from '../../../shared/src/loeschprotokoll';
-import type { Abgleich, Sicherheit, TypFund } from '../../../shared/src/erkennung';
+import type { Abgleich, Sicherheit, Stammdatenhinweis, TypFund } from '../../../shared/src/erkennung';
 import type { Klassifizierung } from '../../../shared/src/klassifizierung';
 import { anfrage, sendeDatei, speichereDatei, stilleAnfrage } from './anfrage';
 
@@ -385,6 +385,9 @@ export const mappenApi = {
   /** „Dokument übernehmen“ (#934): Abgleich mit vorhandenen Mappen, Folgedokumente abtrennen, Wörter mit Lage. */
   abgleich: (e: { dokumente: string[]; typ?: string }) =>
     anfrage<Abgleich & { bezuege: Bezuege; ohneText: string[]; typ?: TypFund | null }>('POST', '/api/abgleich', e),
+  /** Stammdatenabgleich beim schnellen Zuordnen (#2176): andere IBAN, Anschrift … als die gewählte Mappe oder ihre verknüpften? */
+  stammdaten: (zielId: string, dokumente: string[]) =>
+    anfrage<Stammdatenhinweis[]>('POST', `/api/mappen/${zielId}/stammdaten`, { dokumente }),
   /** „Wohin gehört das?“ mehrstufig (#939): Pakete, Kern-Erkennung und Abgleich – ein Vorschlag mit Belegen. */
   klassifizieren: (e: { dokumente: string[] }) => anfrage<Klassifizierung & { bezuege: Bezuege }>('POST', '/api/klassifizieren', e),
   postAbtrennen: (postId: string, dokumente: string[]) =>

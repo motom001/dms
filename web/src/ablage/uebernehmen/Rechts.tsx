@@ -9,6 +9,7 @@ import { t } from '../../sprache';
 import { MappeAnsicht, NeueMappe, type ZuordnenNachher } from '../MappeFormular';
 import { FehlendesPaket } from '../FehlendesPaket';
 import { AufloesungHinweis } from '../Post';
+import { Stammdatenliste } from '../mappe-formular/Stammdaten';
 import { NeueMappeWahl, NurErledigen, VorhandeneMappeWahl, WohinGehoert, ZielLeiste } from '../WohinGehoert';
 import type { Erkannt } from './erkennung';
 import { DoppeltWarnung } from './teile';
@@ -49,16 +50,7 @@ export function Rechts(l: RechtsLage) {
           {/* Fehlendes Paket (#1920): warum der Brief in „Neue Post“ liegt – für alle, die ihn sehen. */}
           <FehlendesPaket treffer={l.klass?.fehlendesPaket} postId={m.id} />
           {ziel === 'neu' && <NeueMappeWahl ziele={l.ziele} zielTyp={zielTyp} klass={l.klass} waehle={l.typWaehlen} />}
-          {ziel === 'vorhanden' && (
-            <VorhandeneMappeWahl
-              ziele={wohin.mappenZiele}
-              vorschlaege={wohin.mappenVorschlaege}
-              wahl={wohin.vorhandenId}
-              setze={wohin.setVorhandenId}
-              bekannt={wohin.bekannt}
-              merke={wohin.merke}
-            />
-          )}
+          {ziel === 'vorhanden' && <Vorhanden wohin={wohin} />}
           {ziel === 'erledigen' && <NurErledigen />}
         </WohinGehoert>
       )}
@@ -71,6 +63,26 @@ export function Rechts(l: RechtsLage) {
         </div>
       )}
       <RechtsMappe {...l} />
+    </>
+  );
+}
+
+/**
+ * Vorhandene Mappe: suchen und wählen; darunter der Stammdatenabgleich (#2176) – andere IBAN, Anschrift … als die gewählte
+ * Mappe oder ihre verknüpften. Nur ein Hinweis, das Zuordnen wartet nicht darauf.
+ */
+function Vorhanden({ wohin }: { wohin: ReturnType<typeof useWohin> }) {
+  return (
+    <>
+      <VorhandeneMappeWahl
+        ziele={wohin.mappenZiele}
+        vorschlaege={wohin.mappenVorschlaege}
+        wahl={wohin.vorhandenId}
+        setze={wohin.setVorhandenId}
+        bekannt={wohin.bekannt}
+        merke={wohin.merke}
+      />
+      {wohin.vorhandenId && <Stammdatenliste liste={wohin.stammdaten} setListe={wohin.setStammdaten} />}
     </>
   );
 }
