@@ -1,34 +1,53 @@
 /**
  * Stammdatenabgleich (#1555): Nennt das Dokument andere Angaben als eine verknüpfte Mappe – etwa eine neue IBAN beim
  * Absender –, steht hier ein Hinweis mit „In … übernehmen“ und „Ist so richtig“. Nichts ändert sich von selbst. Eine
- * abweichende IBAN ist hervorgehoben (Zahlungsbetrug) und lässt sich nur nach einer Rückfrage wegklicken.
+ * abweichende IBAN ist hervorgehoben (Zahlungsbetrug) und lässt sich nur nach einer Rückfrage wegklicken. Dieselben
+ * Hinweise stehen beim schnellen Zuordnen über „Wohin gehört das?“ (#2176).
  */
-import { useState } from 'react';
-import type { Abweichung } from '../../../../shared/src/erkennung';
-import { typName } from '../../../../shared/src/beschriftung';
+import { useState, type Dispatch, type SetStateAction } from 'react';
+import type { Abweichung, Stammdatenhinweis } from '../../../../shared/src/erkennung';
 import { mappenApi } from '../../api/mappen';
-import type { TypVorschlaege } from '../../api/werkbank';
 import { Knopf } from '../../bausteine';
 import { rueckfrage } from '../../rueckfrage';
 import { titelOder } from '../../seiten';
 import { t } from '../../sprache';
 import type { Kern } from './kern';
 
-type Hinweis = NonNullable<TypVorschlaege['stammdaten']>[number];
-
 export function Stammdatenhinweise({ z }: { z: Kern }) {
-  if (!z.adStammdaten.length) return null;
+  return <Stammdatenliste liste={z.adStammdaten} setListe={z.setAdStammdaten} melde={z.setAdMeldung} />;
+}
+
+/**
+ * Die Hinweise als Liste – auch beim schnellen Zuordnen über „Wohin gehört das?“ (#2176). Ohne `melde` steht die Meldung
+ * nach „übernehmen“ hier selbst.
+ */
+export function Stammdatenliste({
+  liste,
+  setListe,
+  melde,
+}: {
+  liste: Stammdatenhinweis[];
+  setListe: Dispatch<SetStateAction<Stammdatenhinweis[]>>;
+  melde?: (text: string) => void;
+}) {
+  const [meldung, setMeldung] = useState<string>();
+  if (!liste.length && !meldung) return null;
   return (
     <>
-      {z.adStammdaten.flatMap((h) =>
+      {meldung && (
+        <p className="hinweis info" role="status">
+          {meldung}
+        </p>
+      )}
+      {liste.flatMap((h) =>
         h.abweichungen.map((a) => (
           <Stammdatenhinweis
             key={`${h.mappeId}:${a.art}:${a.label}`}
-            z={z}
             h={h}
             a={a}
+            melde={melde ?? setMeldung}
             weg={() =>
-              z.setAdStammdaten((l) =>
+              setListe((l) =>
                 l
                   .map((x) => (x.mappeId === h.mappeId ? { ...x, abweichungen: x.abweichungen.filter((y) => y !== a) } : x))
                   .filter((x) => x.abweichungen.length),
@@ -41,13 +60,12 @@ export function Stammdatenhinweise({ z }: { z: Kern }) {
   );
 }
 
-function Stammdatenhinweis({ z, h, a, weg }: { z: Kern; h: Hinweis; a: Abweichung; weg(): void }) {
+function Stammdatenhinweis({ h, a, melde, weg }: { h: Stammdatenhinweis; a: Abweichung; melde(text: string): void; weg(): void }) {
   const [fehler, setFehler] = useState<string>();
   const [laeuft, setLaeuft] = useState(false);
   const iban = a.art === 'iban';
-  const typ = z.d.typ(h.typId);
   const titel = titelOder(h.titel);
-  const was = { label: a.label, titel, typ: typ ? typName(typ) : '' };
+  const was = { label: a.label, titel };
   async function uebernehmen() {
     if (
       iban &&
@@ -62,7 +80,7 @@ function Stammdatenhinweis({ z, h, a, weg }: { z: Kern; h: Hinweis; a: Abweichun
     setFehler(undefined);
     try {
       await mappenApi.mappeAendern(h.mappeId, { werte: a.werte });
-      z.setAdMeldung(t('ablage.stammdaten.uebernommen', was));
+      melde(t('ablage.stammdaten.uebernommen', was));
       weg();
     } catch (x) {
       setFehler((x as Error).message);
