@@ -25,6 +25,7 @@ Code, Oberfläche und Handbuch von Ablago benutzen dieselben deutschen Wörter. 
 | Aus Dokument füllen | `Feld.erkennung` | Fill from document |
 | Automatisierungsvorlage | `Ablaufvorlage`, `ablaufvorlagen`, `inhalt.ablaufvorlagen` | Automation template |
 | Bedingung | `Bedingung` | Condition |
+| Beiblatt | `beiblatt` | Enclosure |
 | Beim Auswählen übernehmen | `Feld.vorbelegen` | Copy when selected |
 | Beispiel-Mappe | `inhalt/beispiele`, `beispielMappen` | Sample folder |
 | Beleg | `dms:belege-zip`, `uebersicht.csv` | Receipt |

@@ -400,6 +400,15 @@ begriffe:
     beschreibung: Die Ansicht mit Post, die noch nicht zugeordnet oder erledigt ist. Wer Post zugewiesen bekommt, hat zusätzlich die Aufgabe „Post für dich“.
     einsteiger: alltag
     begegnet: alle
+  - begriff: Beiblatt
+    bereich: ablage
+    beschreibung: Eine Seite, die an vielen Briefen hängt und nicht zu diesem einen gehört – Geschäftsbedingungen, Widerrufsbelehrung, Datenschutzhinweise, Erläuterungen, Preisliste, Rückseite des Kontoauszugs. Die Erkennung sucht dort nur, wenn der Rest des Dokuments nichts liefert, und sagt es dann am Vorschlag.
+    einsteiger: alltag
+    begegnet: alle
+    andere_sagen: [Kleingedrucktes, AGB]
+    nicht_verwenden: [Anlage (für ein Beiblatt – Anlage ist ein eigenes Dokument)]
+    code: beiblatt
+    verwandt: [Neue Post]
   - begriff: Dokumente anfordern
     bereich: ablage
     beschreibung: Unter Neue Post einen Hochlade-Link anlegen, über den andere ohne Konto Dateien schicken. Sie landen als Neue Post bei der gewählten Person.

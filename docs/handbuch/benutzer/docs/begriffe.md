@@ -262,6 +262,10 @@ Siehe auch: [Dokument](#dokument), [Version](#version).
 Etwas, das ein Mensch an einer Mappe tun soll. Arten sind Passt nicht, Erwähnung, Zugewiesen (von Hand vergeben), Post für dich, Frist, Erinnerung, Vertretung und Auskunft.  
 Siehe auch: [Zu erledigen](#zu-erledigen), [Frist](#frist), [Erinnerung](#erinnerung), [Auftrag](#auftrag).
 
+<a id="beiblatt"></a>**Beiblatt** · ✓ Alltagswort · alle  
+Eine Seite, die an vielen Briefen hängt und nicht zu diesem einen gehört – Geschäftsbedingungen, Widerrufsbelehrung, Datenschutzhinweise, Erläuterungen, Preisliste, Rückseite des Kontoauszugs. Die Erkennung sucht dort nur, wenn der Rest des Dokuments nichts liefert, und sagt es dann am Vorschlag. Andere sagen dazu: Kleingedrucktes, AGB.  
+Siehe auch: [Neue Post](#neue-post).
+
 <a id="beleg"></a>**Beleg** · ✓ Alltagswort · alle  
 Eine Mappe, die unter „Belege“ einer anderen Mappe steht, weil sie auf diese verweist – etwa Lohnsteuerbescheinigung, Spendenquittung oder Rechnung am Steuerjahr (Paket Finanzen). „Für die Steuer herunterladen“ (Mappe ▾) gibt alle Belege eines Steuerjahrs als ZIP-Datei – je Art ein Ordner, Archivfassung, wenn es eine gibt, dazu eine Übersicht als CSV und PDF mit Datum, Aussteller, Art und Betrag. Braucht das Exportrecht. Andere sagen dazu: Steuerunterlagen, Unterlagen für den Steuerberater, Nachweise.  
 Siehe auch: [Verknüpfungen](#verknupfungen), [Export](#export), [Archivfassung](#archivfassung).
@@ -905,6 +909,7 @@ Wer Oberfläche, Handbuch, Hilfetexte oder Release-Notizen schreibt, verwendet d
 | Aus Dokument füllen | Für die Erkennung nutzen (alter Name) | `Feld.erkennung` |
 | Automatisierungsvorlage | Makro, Workflow-Vorlage, Ablaufvorlage | `Ablaufvorlage, ablaufvorlagen, inhalt.ablaufvorlagen` |
 | Bedingung | – | `Bedingung` |
+| Beiblatt | Anlage (für ein Beiblatt – Anlage ist ein eigenes Dokument) | `beiblatt` |
 | Beim Auswählen übernehmen | Vorbelegen (in der Oberfläche), Erben | `Feld.vorbelegen` |
 | Beispiel-Mappe | Lasttest-Mappe | `inhalt/beispiele, beispielMappen` |
 | Beleg | – | `dms:belege-zip, uebersicht.csv` |

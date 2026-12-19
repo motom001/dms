@@ -1,5 +1,8 @@
 {
   "de": {
+    "AGB": [
+      "Beiblatt"
+    ],
     "Akte": [
       "Mappe"
     ],
@@ -72,6 +75,9 @@
     ],
     "Host": [
       "Gerät, auf dem Ablago läuft"
+    ],
+    "Kleingedrucktes": [
+      "Beiblatt"
     ],
     "Krankheit": [
       "Abwesenheit"
@@ -206,6 +212,9 @@
     "scan": [
       "Document"
     ],
+    "small print": [
+      "Enclosure"
+    ],
     "tab": [
       "Tab"
     ],
@@ -214,6 +223,9 @@
     ],
     "tax documents": [
       "Receipt"
+    ],
+    "terms and conditions": [
+      "Enclosure"
     ],
     "to-do list": [
       "To do"

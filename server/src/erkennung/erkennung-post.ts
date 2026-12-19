@@ -1,7 +1,7 @@
 /** Erkennung (#1278 aus erkennung.ts): Vorschläge beim Zuordnen von Post (#336) und ihr gespeichertes Ergebnis. */
 import { ErkennungAbgleich } from './erkennung-abgleich';
 import { type PostErkennung, ausstellerAus, MAX_ABSENDER, type Zielvorschlag, MAX_ZIELE, log } from './erkennung-hilfen';
-import { findeAngaben, findeMappen, eigenerAussteller, istAbsenderTyp, eindeutigerTreffer } from '../../../shared/src/erkennung';
+import { angabenOhneBeiblaetter, findeMappen, eigenerAussteller, istAbsenderTyp, eindeutigerTreffer } from '../../../shared/src/erkennung';
 import { t } from '../sprache/sprache';
 import { DEMODATEN_LOESUNGEN } from '../../../shared/src/demodaten-release';
 import { fruehereZiele } from './klassifizierung-wege';
@@ -20,7 +20,8 @@ export abstract class ErkennungPost extends ErkennungAbgleich {
     // Anschriftfeld stehen). Stehen sie in der Absenderzeile, ist die Post wohl ausgehend – nur als Hinweis.
     const eigen = await this.eigeneLage();
     // Geburtstage angelegter Personen sind nie das Datum des Schreibens (#1890).
-    const angaben = findeAngaben(text, { keineDaten: eigen.geburtstage });
+    // Beiblätter (#2188): Datum, Betrag und Nummern nicht aus AGB, Erläuterungen & Co. – nur, wenn der Rest nichts hat.
+    const angaben = angabenOhneBeiblaetter(text, { keineDaten: eigen.geburtstage });
     const { typen, mappen } = await this.vergleich();
     const typVon = new Map(typen.map((t) => [t.id, t]));
     const treffer = findeMappen(text, typen, mappen).filter((x) => !eigen.ids.has(x.mappeId));

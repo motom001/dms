@@ -410,7 +410,9 @@ export class Erkennung extends ErkennungPost {
     }
     // Gleichbedeutende Wörter (#1657): „Rechnung“ und „Beleg“ – weitere Wörter, hinter denen eine Nummer steht.
     const gruppen = ausPaket ? [] : await this.d.suche.gleichbedeutendeWoerter().catch(() => []);
-    const roh: Record<string, unknown> = ausPaket ?? vorschlaegeAus(typ, text, angaben, { gruppen });
+    // Beiblätter (#2188): ohne sie gerechnet mit denselben Angaben-Optionen (Geburtstage, #1890).
+    const roh: Record<string, unknown> =
+      ausPaket ?? vorschlaegeAus(typ, text, angaben, { gruppen, angaben: (x) => findeAngaben(x, { keineDaten: eigen.geburtstage }) });
     // Hinweise am Vorschlag kommen nur aus dem Kern (eingebaute Erkennung, E-Rechnung, Verweise) – nie aus einem Paket.
     const hinweise = new Map<string, string>();
     if (!ausPaket) for (const [k, v] of Object.entries(roh)) if ((v as Vorschlag).hinweis) hinweise.set(k, (v as Vorschlag).hinweis!);
