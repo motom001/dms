@@ -47,8 +47,17 @@ holen() {
   git -C "$W/dms" sparse-checkout set server/werkzeuge/pruefstand >/dev/null
   mkdir -p "$W/tool"
   cp "$W/dms/server/werkzeuge/pruefstand/"*.mjs "$W/tool/"
-  v=$(node -e "console.log(require('$W/dms/package-lock.json').packages['node_modules/yaml'].version)" 2>/dev/null || echo latest)
-  [ -d "$W/tool/node_modules/yaml" ] || (cd "$W/tool" && npm init -y >/dev/null && npm install -s --no-audit --no-fund "yaml@$v" >/dev/null)
+  # yaml genau in der Fassung aus dem package-lock.json von dms, mit dessen Prüfsumme (npm ci statt npm install,
+  # Scorecard „Pinned-Dependencies“): Das Werkzeug bekommt ein kleines package-lock.json nur mit diesem Paket.
+  [ -d "$W/tool/node_modules/yaml" ] || (cd "$W/tool" && node -e "
+    const p = require(process.argv[1]).packages['node_modules/yaml'];
+    if (!p || !p.integrity) throw new Error('yaml fehlt im package-lock.json von dms');
+    const name = 'pruefstand-werkzeug', abh = { yaml: p.version }, fs = require('node:fs');
+    fs.writeFileSync('package.json', JSON.stringify({ name, private: true, dependencies: abh }));
+    fs.writeFileSync('package-lock.json', JSON.stringify({ name, lockfileVersion: 3, requires: true, packages: {
+      '': { name, dependencies: abh },
+      'node_modules/yaml': { version: p.version, resolved: p.resolved, integrity: p.integrity, license: p.license, bin: p.bin, engines: p.engines },
+    } }));" "$W/dms/package-lock.json" && npm ci -s --no-audit --no-fund >/dev/null)
   SATZ_ORDNER="${SATZ_ORDNER:-$W/satz/demodaten}"
   echo "Werkzeug: dms@$(git -C "$W/dms" rev-parse --short HEAD), Satz: $SATZ_ORDNER@$(git -C "$SATZ_ORDNER" rev-parse --short HEAD 2>/dev/null || echo ?)"
 }

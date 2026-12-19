@@ -58,6 +58,7 @@ Ablago's code, interface and manuals use the same German words. This list gives,
 | Hinweis von Paketen | `PaketHinweis`, `dms:hinweise` | Note from a package |
 | Historie | `Historieneintrag` | History |
 | Hochlade-Link | `hochladeLinks`, `hochlade_links` | Upload link |
+| Im Notfall | `NotfallUebersicht`, `inhalt.notfall`, `/api/mappen/:id/notfall` | In an emergency |
 | Ist Teil einer anderen Mappe | `Mappentyp.teilVon`, `gehoertZu`, `shared/src/teile.ts` | Is part of another folder |
 | Kachel | `Kachel` | Tile |
 | Kalender verbinden | `kalender_caldav` | Connect calendar |

@@ -26,7 +26,7 @@ import type { AblaufAntworten, MappenAblauf, VorlageZumAnwenden } from '../../..
 import type { Baum } from '../../../shared/src/baum';
 import type { LoeschAktion, LoeschPlan, LoeschVorschau } from '../../../shared/src/loeschbaum';
 import type { LoeschAnlass } from '../../../shared/src/loeschprotokoll';
-import type { Abgleich, Sicherheit, TypFund } from '../../../shared/src/erkennung';
+import type { Abgleich, Sicherheit, Stammdatenhinweis, TypFund } from '../../../shared/src/erkennung';
 import type { Klassifizierung } from '../../../shared/src/klassifizierung';
 import { anfrage, sendeDatei, speichereDatei, stilleAnfrage } from './anfrage';
 
@@ -196,6 +196,7 @@ export interface MappeDetails {
   /** Die Frist läuft noch nicht (#1051): beginnt mit diesem Feld. */ fristBeginntMit?: string;
   /** Exportrecht (#294): darf als PDF exportiert werden. */ exportierbar?: boolean;
   /** Auskunft nach Art. 15 DSGVO möglich (#396, Administratoren). */ auskunft?: boolean;
+  /** Seite „Im Notfall“ (#2279): Ein Paket mit `inhalt.notfall` kann auf Mappen dieses Typs zeigen. */ notfall?: boolean;
   /** Hinweise von Paketen (#1034). */ hinweise?: import('../../../shared/src/berechnet').PaketHinweis[];
   /** Vorgabe aus einem Paket (#1038). */ vorgabe?: import('../../../shared/src/vorgaben').VorgabeHerkunft;
   /** Geschützte Felder (#995), die diese Person nicht ändern darf. */ schreibschutz?: string[];
@@ -293,6 +294,8 @@ export const mappenApi = {
       'GET',
       `/api/mappen/${id}/verweisende?${new URLSearchParams({ typ, feld })}`,
     ),
+  /** Seite „Im Notfall“ einer Person (#2279). */
+  notfall: (id: string) => anfrage<import('../../../shared/src/notfalluebersicht').NotfallUebersicht>('GET', `/api/mappen/${id}/notfall`),
   favorit: (id: string, an: boolean) => anfrage<null>(an ? 'PUT' : 'DELETE', `/api/mappen/${id}/favorit`),
   favoritBenachrichtigen: (id: string, an: boolean) =>
     anfrage<{ benachrichtigen: boolean }>('PUT', `/api/mappen/${id}/favorit/benachrichtigen`, { an }),
@@ -382,6 +385,9 @@ export const mappenApi = {
   /** „Dokument übernehmen“ (#934): Abgleich mit vorhandenen Mappen, Folgedokumente abtrennen, Wörter mit Lage. */
   abgleich: (e: { dokumente: string[]; typ?: string }) =>
     anfrage<Abgleich & { bezuege: Bezuege; ohneText: string[]; typ?: TypFund | null }>('POST', '/api/abgleich', e),
+  /** Stammdatenabgleich beim schnellen Zuordnen (#2176): andere IBAN, Anschrift … als die gewählte Mappe oder ihre verknüpften? */
+  stammdaten: (zielId: string, dokumente: string[]) =>
+    anfrage<Stammdatenhinweis[]>('POST', `/api/mappen/${zielId}/stammdaten`, { dokumente }),
   /** „Wohin gehört das?“ mehrstufig (#939): Pakete, Kern-Erkennung und Abgleich – ein Vorschlag mit Belegen. */
   klassifizieren: (e: { dokumente: string[] }) => anfrage<Klassifizierung & { bezuege: Bezuege }>('POST', '/api/klassifizieren', e),
   postAbtrennen: (postId: string, dokumente: string[]) =>

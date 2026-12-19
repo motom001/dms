@@ -27,6 +27,7 @@ import {
   artAusName,
   vermerkeFehlschlag,
   liesErste,
+  eingerichtet,
 } from './sicherung-hilfen';
 import { Fachfehler } from '../grundlagen/fehler';
 import { t } from '../sprache/sprache';
@@ -80,7 +81,7 @@ export abstract class SicherungExtern extends SicherungAnlegen {
         .map((x) => x[id])
         .filter((s): s is ExternStand => !!s?.ziel)
         .sort((a, b) => b.am.localeCompare(a.am))[0]?.ziel ?? null;
-    return pakete.map((p) => ({ ...p, ziel: zuletzt(p.id) }));
+    return pakete.map((p) => ({ ...p, ziel: zuletzt(p.id), eingerichtet: eingerichtet(p) }));
   }
 
   /**
@@ -95,17 +96,20 @@ export abstract class SicherungExtern extends SicherungAnlegen {
     await vermerkeFehlschlag({ art: artAusName(name), ort: 'ausser_haus', ziel, grund: 'ziel' });
   }
 
-  /** Nach einer Sicherung: Ereignis an die Pakete, Stand „offen“ je Paket. Fehler hier stören die Sicherung nicht. */
+  /**
+   * Nach einer Sicherung: Ereignis an die Pakete, Stand „offen“ je Paket. Fehler hier stören die Sicherung nicht.
+   * Ziele mit leeren Pflichtfeldern (#2269, „Später ausfüllen“) bleiben außen vor – kein „wartet“, kein „fehlgeschlagen“.
+   */
   protected async kuendigeAn(name: string, meta: Metadaten) {
     try {
-      const pakete = (await this.extern?.pakete()) ?? [];
+      const pakete = ((await this.extern?.pakete()) ?? []).filter(eingerichtet);
       if (!pakete.length) return;
       const am = this.jetzt().toISOString();
       await this.aendereExtern((alle) => {
         alle[name] = Object.fromEntries(pakete.map((p) => [p.id, { status: 'offen', seit: am, am } satisfies ExternStand]));
         return true;
       });
-      await this.extern!.melde({ name, ...schlankeMetadaten(meta) });
+      await this.extern!.melde({ name, ...schlankeMetadaten(meta), an: pakete.map((p) => p.id) });
     } catch (e) {
       log.error('Kopie außer Haus nicht angestoßen', { name, fehler: (e as Error).message });
       await vermerkeFehlschlag({ art: meta.art, ort: 'ausser_haus', grund: 'fehler' });
@@ -270,7 +274,8 @@ export abstract class SicherungExtern extends SicherungAnlegen {
   async externZustand(liste?: Eintragsliste[]) {
     const ziele = await this.externZiele();
     if (!ziele.length) return null;
-    const ids = new Set(ziele.map((z) => z.id));
+    // #2269: Ziele, die noch nicht eingerichtet sind, zählen weder als Erfolg noch als Fehler.
+    const ids = new Set(ziele.filter(eingerichtet).map((z) => z.id));
     const jetzt = this.jetzt().getTime();
     let letzte: { name: string; paket: string; beginn: string; stand: ExternStand } | null = null;
     let fehler: { name: string; paket: string; beginn: string; stand: ExternStand } | null = null;
@@ -300,7 +305,7 @@ export abstract class SicherungExtern extends SicherungAnlegen {
    */
   async nurNeuesteMoeglich(liste?: Eintragsliste[], extern?: Awaited<ReturnType<SicherungExtern['externZustand']>>): Promise<boolean> {
     const x = extern !== undefined ? extern : await this.externZustand(liste).catch(() => null);
-    if (!x?.ziele.length || x.fehler || x.zuAlt) return false;
+    if (!x?.ziele.some(eingerichtet) || x.fehler || x.zuAlt) return false;
     // Die letzte erfolgreiche Kopie kann lokal schon weggeräumt sein – auch dann steht sie in `letzte` (#976, #1327).
     return !!x.letzte;
   }

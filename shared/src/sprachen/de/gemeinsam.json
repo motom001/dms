@@ -1741,5 +1741,20 @@
   "model.dokumentname.dateiname": "Bisheriger Dateiname",
   "model.dokumentname.unbekannt": "Die Namensregel nennt einen unbekannten Platzhalter: {key}.",
   "model.dokumentname.nicht-erlaubt": "{key} kann nicht im Namen eines Dokuments stehen.",
-  "fassungen.register-namensregel": "Namensregel"
+  "fassungen.register-namensregel": "Namensregel",
+  "notfalluebersicht.liste": "erwartet eine Liste mit einer Angabe je Mappentyp.",
+  "notfalluebersicht.zu-viele": "höchstens {max} Angaben.",
+  "notfalluebersicht.unbekannt": "{wo}: unbekannte Angabe {wert}.",
+  "notfalluebersicht.typ": "{wo}: typ „{wert}“ ist kein eigener Mappentyp des Pakets.",
+  "notfalluebersicht.typ-doppelt": "{wo}: der Mappentyp „{wert}“ steht schon weiter oben.",
+  "notfalluebersicht.feldliste": "{wo}: {name} erwartet eine Liste mit 1 bis {max} Feldschlüsseln.",
+  "notfalluebersicht.feld": "{wo}: {name}: Das Feld „{wert}“ gibt es im Mappentyp „{typ}“ nicht.",
+  "notfalluebersicht.kein-verweis": "{wo}: {name}: „{wert}“ ist kein Verweisfeld.",
+  "notfalluebersicht.nicht-zeigen": "{wo}: felder: „{wert}“ ist ein Passwort oder eine Tabelle – das zeigt die Notfall-Übersicht nicht.",
+  "notfalluebersicht.nur": "{wo}: nur erwartet feld (ein Auswahlfeld des Mappentyps) und werte.",
+  "notfalluebersicht.nur-werte": "{wo}: nur.werte erwartet 1 bis {max} Werte.",
+  "notfalluebersicht.nur-option": "{wo}: nur.werte: {wert} steht nicht unter den Optionen des Felds.",
+  "notfalluebersicht.hinweis": "{wo}: hinweis erwartet einen Text mit höchstens {max} Zeichen.",
+  "notfalluebersicht.link": "{wo}: Links im Hinweis nur mit https – nicht „{wert}“.",
+  "notfalluebersicht.beschriftungen": "{wo}: beschriftungen erwartet je weiterer Sprache (nicht de) nur hinweis."
 }

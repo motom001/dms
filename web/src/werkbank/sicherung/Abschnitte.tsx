@@ -30,9 +30,19 @@ export function AusserHaus({ x }: { x: ExternZustand | null | undefined }) {
           <dl className="eigenschaften">
             {x.ziele.flatMap((z) => [
               <dt key={`n${z.id}`}>{z.name}</dt>,
-              <dd key={`a${z.id}`} className="mono">
-                {z.adresse ?? z.ziel ?? '–'}
-              </dd>,
+              z.eingerichtet === false ? (
+                // #2269: „Später ausfüllen“ – einmal und ruhig, kein Fehler.
+                <dd key={`a${z.id}`}>
+                  <span className="leise">{t('werkbank.sicherung.extern.nicht-eingerichtet')}</span> –{' '}
+                  <Link to={`/werkbank/pakete/${encodeURIComponent(z.id)}?reiter=einstellungen`} className="verweis">
+                    {t('werkbank.sicherung.extern.nicht-eingerichtet.einstellen')}
+                  </Link>
+                </dd>
+              ) : (
+                <dd key={`a${z.id}`} className="mono">
+                  {z.adresse ?? z.ziel ?? '–'}
+                </dd>
+              ),
             ])}
             <dt>{t('werkbank.sicherung.extern.letzte')}</dt>
             <dd>

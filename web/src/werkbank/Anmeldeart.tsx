@@ -4,11 +4,10 @@ import { useKonto } from '../konto';
 import { Hilfe } from '../Hilfe';
 import { t, tn } from '../sprache';
 import { hatGesamt } from '../../../shared/src/verwaltungsrecht';
-import { HINWEIS_MAX } from '../../../shared/src/schutzart';
+import { HINWEIS_MAX, SCHUTZART_WAHL } from '../../../shared/src/schutzart';
 import { abschaltenZeigen, anmeldeartHinweis } from './anmeldeart-wahl';
 import { FeldGruppe, Feld, HakenFeld, Knopf, fehlerText } from '../bausteine';
-
-const WAHL = ['passwort', 'voll'] as const;
+import { usePasswortPruefung } from '../passwort-felder';
 
 /**
  * Werkbank → Anmeldeschutz → Wie ihr euch anmeldet (#1963, #1964; seit #2200 hier statt in Mein Konto): wie Ablago beim
@@ -49,7 +48,7 @@ export function Anmeldeart() {
         <>
           <FeldGruppe beschriftung={t('profil.anmeldung.frage')} hinweis={t(anmeldeartHinweis(darf, stand.schutzart))}>
             <div className="wahlkarten">
-              {WAHL.map((a) => (
+              {SCHUTZART_WAHL.map((a) => (
                 <label key={a} className={`wahlkarte${stand.schutzart === a ? ' gewaehlt' : ''}`}>
                   <input
                     type="radio"
@@ -114,8 +113,10 @@ function OhnePasswort({ darf, nach }: { darf: boolean; nach: (s: SchutzartStand,
   const [pw, setPw] = useState('');
   const [pw2, setPw2] = useState('');
   const [hinweis, setHinweis] = useState('');
+  // #2246: beim Tippen prüfen, nur das betroffene Feld markieren.
+  const p = usePasswortPruefung({ passwort: pw, wiederholung: pw2, hinweis });
   const einschalten = async () => {
-    if (neu && pw !== pw2) throw new Error(t('einrichtung.konto.passwort.ungleich'));
+    if (neu && !p.pruefen()) return;
     await nach(await kontoApi.passwortEinschalten(neu ? { passwort: pw, hinweis } : {}), t('profil.anmeldung.einschalten.erledigt'));
   };
   return (
@@ -132,14 +133,38 @@ function OhnePasswort({ darf, nach }: { darf: boolean; nach: (s: SchutzartStand,
           </HakenFeld>
           {neu && (
             <div className="raster">
-              <Feld beschriftung={t('profil.profil.neues-passwort')}>
-                <input type="password" value={pw} onChange={(e) => setPw(e.target.value)} autoComplete="new-password" />
+              <Feld beschriftung={t('profil.profil.neues-passwort')} fehler={p.fehler('passwort')} kopfZusatz={p.haken('passwort')}>
+                <input
+                  type="password"
+                  value={pw}
+                  onChange={(e) => setPw(e.target.value)}
+                  autoComplete="new-password"
+                  {...p.eingabe('passwort')}
+                />
               </Feld>
-              <Feld beschriftung={t('profil.profil.neues-passwort-wiederholen')}>
-                <input type="password" value={pw2} onChange={(e) => setPw2(e.target.value)} autoComplete="new-password" />
+              <Feld
+                beschriftung={t('profil.profil.neues-passwort-wiederholen')}
+                fehler={p.fehler('wiederholung')}
+                kopfZusatz={p.haken('wiederholung')}>
+                <input
+                  type="password"
+                  value={pw2}
+                  onChange={(e) => setPw2(e.target.value)}
+                  autoComplete="new-password"
+                  {...p.eingabe('wiederholung')}
+                />
               </Feld>
-              <Feld beschriftung={t('einrichtung.konto.hinweis')} hinweis={t('einrichtung.konto.hinweis.hilfe')}>
-                <input value={hinweis} onChange={(e) => setHinweis(e.target.value)} maxLength={HINWEIS_MAX} autoComplete="off" />
+              <Feld
+                beschriftung={t('einrichtung.konto.hinweis')}
+                hinweis={t('einrichtung.konto.hinweis.hilfe')}
+                fehler={p.fehler('hinweis')}>
+                <input
+                  value={hinweis}
+                  onChange={(e) => setHinweis(e.target.value)}
+                  maxLength={HINWEIS_MAX}
+                  autoComplete="off"
+                  {...p.eingabe('hinweis')}
+                />
               </Feld>
             </div>
           )}

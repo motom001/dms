@@ -26,7 +26,7 @@
 # Neue Begriffe kommen mit dem Release hierher (Qualitätskontrolle).
 # Die Personas: docs/handbuch/entwickler/docs/personas.md
 
-stand: '2026-12-18'
+stand: '2026-12-19'
 
 begriffe:
 
@@ -1314,6 +1314,15 @@ begriffe:
     einsteiger: alltag
     begegnet: admin
     verwandt: [Notfallblatt]
+  - begriff: Im Notfall
+    bereich: ablage
+    beschreibung: Seite an der Mappe einer Person (Menü „Mappe“), die zusammenstellt, was Angehörige im Ernstfall brauchen – Verfügungen, Vollmachten und Ausweise aus Paketen, die auf die Person zeigen und noch gelten, mit Ort des Originals, wer den Ort kennt und wer bevollmächtigt ist, darunter wen man anruft. Druckbar auf eine Seite. Nicht das Notfallblatt der Werkbank, das Schlüssel und Sicherung betrifft.
+    einsteiger: alltag
+    begegnet: alle
+    nicht_verwenden: [Notfallblatt (dafür), Vorsorge-Übersicht]
+    andere_sagen: [Notfallordner, Vorsorgemappe, Notfallmappe]
+    verwandt: [Notfallblatt]
+    code: "NotfallUebersicht, inhalt.notfall, /api/mappen/:id/notfall"
   - begriff: Sicherung
     bereich: betrieb
     beschreibung: Eine verschlüsselte Gesamtsicherung, die sich in Ablago zurückspielen lässt. Kein Export – ohne Ablago nicht lesbar. Mit einem Ziel außer Haus gibt es sie lokal, am Ziel oder an beiden Orten; eine Sicherung „nur außer Haus“ holt Ablago zum Herunterladen, Prüfen oder Wiederherstellen erst zurück.

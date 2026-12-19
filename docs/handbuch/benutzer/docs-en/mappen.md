@@ -227,6 +227,16 @@ Some folders always belong to another one – such as the **items** of an invoic
 ??? info "Belonging or reference"
     Every link has a kind, which whoever administers Ablago sets in the Workbench; it is not shown on the folder. **Belonging** means: belongs to it (the invoice belongs to the contract). **Reference** means: only has to do with it (the invoice comes from this issuer). This helps with evaluations such as "everything about the house", so that not every invoice from the same tradesperson turns up there – and when [deleting with linked folders](#mit-verknupften-mappen-loschen): only what belongs to it is deleted along with it.
 
+### In an emergency { #im-notfall }
+
+On a person’s folder the menu **Folder** has **In an emergency**. The page gathers what relatives need in an emergency: living will, lasting power of attorney, will, donor and emergency card – with type, date, where the original is, who knows the place and who holds power of attorney. Below, **Whom to call** lists who can help, with phone and email.
+
+What appears on the page comes from the packages, such as **Directives**, **Powers of attorney** and **Health**. It shows everything that points to the person and still applies; revoked directives and powers are left out. You only see what you may read. Folders you may not read, the page only counts.
+
+**Print** puts the page in black and white on one sheet, without links and hints. Keep it with the originals or give it to someone you trust. Printing is allowed for whoever may also export the person as PDF.
+
+The page is not the [emergency sheet](begriffe.md#notfallblatt) of the Workbench: administrators need that one to restore Ablago itself.
+
 ## Deleting { #loschen }
 
 At the bottom left of the folder is **Delete folder**. After a confirmation, the folder goes with its documents into the [Bin](ablage.md#papierkorb); there it can be restored for a while. If the bin is switched off, it is gone for good immediately.

@@ -117,7 +117,6 @@
   "notfall.seite.passwort.neu": "Neues Passwort",
   "notfall.seite.passwort.laenge": "mindestens {anzahl} Zeichen",
   "notfall.seite.passwort.wieder": "Passwort wiederholen",
-  "notfall.seite.ungleich": "Die beiden Passwörter stimmen nicht überein.",
   "notfall.seite.folgen": "Alle Anmeldungen dieses Kontos werden beendet und die Zwei-Faktor-Anmeldung zurückgesetzt – du richtest sie bei Bedarf neu ein. Alle, die Ablago verwalten, bekommen eine E-Mail. Der Notfallcode gilt danach nicht mehr.",
   "notfall.seite.setzen": "Passwort festlegen",
   "notfall.seite.setze": "Lege fest …",

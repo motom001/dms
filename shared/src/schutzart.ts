@@ -12,6 +12,12 @@
 const SCHUTZARTEN = ['voll', 'passwort', 'ohne'] as const;
 export type Schutzart = (typeof SCHUTZARTEN)[number];
 
+/**
+ * Reihenfolge der Wahl in Einrichtung und Werkbank (#2253): die sichere zuerst (und in der Einrichtung vorgewählt), „Nur
+ * mit Passwort“ daneben. Ohne Passwort steht nie zur Wahl (#1964).
+ */
+export const SCHUTZART_WAHL = ['voll', 'passwort'] as const;
+
 export const istSchutzart = (v: unknown): v is Schutzart => typeof v === 'string' && (SCHUTZARTEN as readonly string[]).includes(v);
 
 /** Leichte Schutzart: kein Benutzername beim Anmelden, keine erneute Anmeldung vor dem Verwaltungsmodus. */

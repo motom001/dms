@@ -41,6 +41,8 @@ Der Abschnitt **Außer Haus** nennt das Ziel und die letzte Kopie (**Letzte Kopi
 
 Die E-Mail nennt nur das Ziel, nie Zugangsdaten. Ein einzelner Fehlversuch, den die nächste Wiederholung behebt, steht nur in der Werkbank.
 
+Hast du beim Installieren eines Ziels **Später ausfüllen** gewählt, nimmt es noch nicht teil: Ablago schickt ihm keine Sicherung und fragt es nicht nach seiner Liste. Im Abschnitt **Außer Haus** steht es einmal mit „noch nicht eingerichtet – Einstellungen ausfüllen“, ohne Fehler und ohne „wartet“ bei den Sicherungen. Sobald die Pflichtfelder ausgefüllt sind, bekommt es die nächste Sicherung.
+
 Das [Notfallblatt](verschluesselung.md#notfallblatt) nennt das Ziel (Paket und Adresse) **ohne Passwort**, dazu den Satz: *Der Schlüssel der Werkbank liegt nicht auf dem Ziel. Die Kopie öffnest du nur mit dem Schlüssel von diesem Blatt.* Lade es nach dem Einrichten neu herunter.
 
 ## Sicherungen, die es nur noch außer Haus gibt { #nur-ausser-haus }

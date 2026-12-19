@@ -227,6 +227,16 @@ Manche Mappen gehören immer zu einer anderen – etwa die **Positionen** einer 
 ??? info "Zugehörigkeit oder Bezug"
     Jeder Verweis hat eine Art, die in der Werkbank festgelegt ist; an der Mappe steht sie nicht. **Zugehörigkeit** heißt: gehört dazu (die Rechnung gehört zum Vertrag). **Bezug** heißt: hat nur damit zu tun (die Rechnung kommt von diesem Aussteller). Das hilft bei Auswertungen wie „alles zum Haus“, damit dort nicht jede Rechnung desselben Handwerkers auftaucht – und beim [Löschen mit verknüpften Mappen](#mit-verknupften-mappen-loschen): Mitgelöscht wird nur, was dazugehört.
 
+### Im Notfall { #im-notfall }
+
+An der Mappe einer Person steht im Menü **Mappe** **Im Notfall**. Die Seite stellt zusammen, was Angehörige im Ernstfall brauchen: Patientenverfügung, Vorsorgevollmacht, Testament, Organspende- und Notfallausweis – mit Art, Stand, wo das Original liegt, wer den Ort kennt und wer bevollmächtigt ist. Darunter steht unter **Wen anrufen**, wer mit Telefon und E-Mail weiterhilft.
+
+Was auf der Seite steht, bringen die Pakete mit, etwa **Verfügungen**, **Vollmachten** und **Gesundheit**. Gezeigt wird alles, was auf die Person zeigt und noch gilt; Aufgehobenes und Widerrufenes fehlt. Du siehst nur, was du lesen darfst. Mappen, die du nicht lesen darfst, zählt die Seite nur.
+
+Mit **Drucken** kommt die Seite schwarz auf weiß auf ein Blatt, ohne Links und Hinweise. Leg es zu den Originalen oder gib es einer Vertrauensperson. Drucken darf, wer die Person auch als PDF exportieren darf.
+
+Die Seite ist nicht das [Notfallblatt](begriffe.md#notfallblatt) der Werkbank: Das braucht die Verwaltung, um Ablago selbst wiederherzustellen.
+
 ## Löschen
 
 Unten links in der Mappe steht **Mappe löschen**. Nach einer Rückfrage kommt die Mappe mit ihren Dokumenten in den [Papierkorb](ablage.md#papierkorb); dort lässt sie sich eine Zeit lang wiederherstellen. Ist der Papierkorb ausgeschaltet, ist sie sofort endgültig weg.

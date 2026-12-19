@@ -47,6 +47,7 @@
   "passwort.mindestens": "mindestens {anzahl} Zeichen",
   "passwort.wiederholen": "Passwort wiederholen",
   "passwort.ungleich": "Die beiden Passwörter stimmen nicht überein.",
+  "passwort.passt": "passt",
   "passwort.knopf": "Passwort speichern und anmelden",
   "fehler.falsch": "E-Mail-Adresse oder Passwort stimmen nicht.",
   "fehler.anbieter": "Bitte über „{knopf}“ anmelden.",

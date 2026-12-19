@@ -62,6 +62,7 @@ export function Aktionsmenue({
   brief,
   link,
   auskunft,
+  notfall,
   zusammenfuehren,
   loeschwege = [],
   aus = [],
@@ -85,6 +86,7 @@ export function Aktionsmenue({
   /** Brief aus Vorlage (#1040). */ brief?: () => void;
   link?: () => void;
   auskunft?: () => void;
+  /** Seite „Im Notfall“ an einer Person (#2279). */ notfall?: () => void;
   /** Doppelte zusammenführen (#1554): nur, wer die Mappe ändern und löschen darf; nicht an Systemtypen. */
   zusammenfuehren?: () => void;
   loeschwege?: Loeschweg[];
@@ -143,6 +145,13 @@ export function Aktionsmenue({
         symbol: 'pin',
         titel: t('ablage.aktionen.startseite-titel'),
         inhalt: startseite.an ? t('ablage.aktionen.startseite-loesen') : t('ablage.aktionen.startseite-anheften'),
+      },
+      notfall && {
+        key: 'notfall',
+        tu: notfall,
+        symbol: 'herz',
+        titel: t('ablage.notfall.menue-titel'),
+        inhalt: t('ablage.notfall.menue'),
       },
       auskunft && {
         key: 'auskunft',

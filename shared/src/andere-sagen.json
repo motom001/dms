@@ -97,6 +97,12 @@
     "NAS": [
       "Gerät, auf dem Ablago läuft"
     ],
+    "Notfallmappe": [
+      "Im Notfall"
+    ],
+    "Notfallordner": [
+      "Im Notfall"
+    ],
     "Ordner": [
       "Mappe"
     ],
@@ -146,6 +152,9 @@
     "Vorgang": [
       "Mappe"
     ],
+    "Vorsorgemappe": [
+      "Im Notfall"
+    ],
     "Wiedervorlage": [
       "Erinnerung"
     ]
@@ -156,6 +165,12 @@
     ],
     "documents for the tax adviser": [
       "Receipt"
+    ],
+    "emergency binder": [
+      "In an emergency"
+    ],
+    "emergency folder": [
+      "In an emergency"
     ],
     "file": [
       "Document",

@@ -80,6 +80,7 @@ export interface ZielPaket {
   name: string;
   adresse?: string | null;
   holen?: boolean;
+  eingerichtet?: boolean;
 }
 
 /** `status`/`pruefung` seit #1327 (ältere Einträge ohne: hochgeladen). */
@@ -327,7 +328,8 @@ export class EntfernteSicherungen {
     const erg: EntferntStand = { nur: [], ausgeblendet: [], auchAmZiel: {}, fehler: [] };
     for (const p of pakete) {
       let liste: ZielListe | null = null;
-      if (p.holen) {
+      // #2269: Ein Ziel ohne Einstellungen fragt Ablago nicht – das ist kein Fehler, Werkbank → Sicherung sagt es einmal.
+      if (p.holen && p.eingerichtet !== false) {
         try {
           liste = await this.zielListe(p, frisch);
         } catch (e) {
