@@ -1,5 +1,6 @@
 import type { SchwaerzSeite } from '../../../../shared/src/schwaerzen';
 import type { WortSeite } from '../../../../shared/src/archivfassung';
+import type { Dokument } from '../../../../shared/src/model';
 
 /** Höchstens so viele Dokumente gehen in Erkennung und Abgleich (wie der Server). */
 export const DOKS_MAX = 10;
@@ -9,6 +10,9 @@ export const BELEGE_MAX = 3;
 export const HAEPPCHEN_MS = 8;
 
 export type Laden<T> = T | null | 'fehlt';
+
+/** Kommt der Text noch? Die Texterkennung wartet, läuft – oder ein Paket liest ihn (`paket`, #2271). */
+export const textKommt = (x: Pick<Dokument, 'ocr'>) => x.ocr?.stand === 'wartet' || x.ocr?.stand === 'laeuft' || x.ocr?.stand === 'paket';
 /** Seiten mit Wörtern; `archiv` (#1137): Seiten der Archivfassung – das Original lässt sich nicht als Seiten zeigen (E-Mail). */
 export interface Woerter {
   seiten: SchwaerzSeite[];
