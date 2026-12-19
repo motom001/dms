@@ -275,26 +275,29 @@ a.mappe-erwaehnung:hover, a.mappe-erwaehnung:focus-visible { text-decoration: un
 .vorschaubild-knopf:focus-visible { outline: 2px solid var(--akzent); outline-offset: 2px; }
 .grossansicht-stelle { align-self: center; white-space: nowrap; }
 /* Seite „Im Notfall“ an der Person (#2279): Gruppen je Mappentyp, Angaben als Tabelle, Kontakte als Liste. */
-.notfallseite h2 { font-size: calc(17px * var(--skala, 1)); margin: 20px 0 6px; }
-.notfallseite h2:first-child { margin-top: 0; }
+.notfallseite h2 { font-size: calc(17px * var(--skala, 1)); margin: 0 0 6px; }
+.notfallseite .notfallgruppe + .notfallgruppe { margin-top: 24px; }
 .notfallseite h3 { font-size: calc(15px * var(--skala, 1)); margin: 12px 0 4px; }
 .notfallseite table { width: 100%; border-collapse: collapse; }
 .notfallseite th, .notfallseite td { text-align: left; vertical-align: top; padding: 4px 8px 4px 0; border-bottom: 1px solid var(--linie); }
 .notfallseite th { width: 34%; font-weight: 600; }
 .notfallhinweis { margin: 0 0 8px; }
 .notfallhinweis p { margin: 0; }
+.notfallhinweis a { color: var(--akzent); }
 .notfallkontakte { list-style: none; padding: 0; margin: 0; }
 .notfallkontakte li { padding: 6px 0; border-bottom: 1px solid var(--linie); }
 .notfallangabe { display: block; }
 @media print {
   /* Eine Seite (#2279): enger als die Druckansicht der Mappe. */
   .druckansicht.notfalldruck { font-size: 10pt; line-height: 1.35; }
-  .druckansicht.notfalldruck h2 { font-size: 12pt; margin: 10pt 0 4pt; }
+  .druckansicht.notfalldruck h2 { font-size: 12pt; margin: 0 0 4pt; }
+  .druckansicht.notfalldruck .notfallgruppe + .notfallgruppe { margin-top: 10pt; }
   .druckansicht.notfalldruck h3 { font-size: 10.5pt; margin: 6pt 0 2pt; }
   .druckansicht.notfalldruck table { margin-top: 2pt; }
   .druckansicht.notfalldruck th, .druckansicht.notfalldruck td { padding: 2pt 4pt; }
   .druckansicht.notfalldruck .notfallgruppe, .druckansicht.notfalldruck .notfallmappe { break-inside: avoid; }
   .druckansicht.notfalldruck .notfallkontakte { list-style: none; padding: 0; margin: 0; }
   .druckansicht.notfalldruck .notfallkontakte li { padding: 2pt 0; border-bottom: 1px solid #ddd; } /* farbe-erlaubt: Druck */
+  .druckansicht.notfalldruck .notfallkontakte strong { margin-right: 8pt; }
   .druckansicht.notfalldruck .notfallangabe { display: inline; margin-right: 8pt; }
 }

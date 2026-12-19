@@ -83,7 +83,14 @@ export function NotfallSeite({
 function NotfallInhalt({ u, name, links }: { u: NotfallUebersicht; name: string; links?: boolean }) {
   const d = useDaten();
   const titelVon = (id: string) => titelOder(u.bezuege[id]?.titel);
-  const zur = (typId: string, id: string, text: ReactNode) => (links ? <Link to={`/ablage/${typId}/${id}`}>{text}</Link> : text);
+  const zur = (typId: string, id: string, text: ReactNode) =>
+    links ? (
+      <Link to={`/ablage/${typId}/${id}`} className="verweis">
+        {text}
+      </Link>
+    ) : (
+      text
+    );
   if (!u.gruppen.length)
     return (
       <>
@@ -178,7 +185,14 @@ function Kontakt({
         const href = f.format === 'email' ? `mailto:${v}` : telefonLink(v);
         return (
           <span key={f.key} className="notfallangabe">
-            {feldLabel(f)}: {links && href ? <a href={href}>{v}</a> : v}
+            {feldLabel(f)}:{' '}
+            {links && href ? (
+              <a href={href} className="verweis">
+                {v}
+              </a>
+            ) : (
+              v
+            )}
           </span>
         );
       })}
