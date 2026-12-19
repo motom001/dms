@@ -144,7 +144,8 @@ export const einrichtungApi = {
   lasttestAngaben: (angaben: Partial<LasttestStand['angaben']>) => anfrage<LasttestStand>('POST', '/api/lasttest/angaben', angaben),
   lasttestBeenden: () => anfrage<{ ok: true }>('POST', '/api/lasttest/beenden', {}),
   /* Einrichtungsassistent (#119) */
-  einrichtungCode: () => anfrage<{ ok: true }>('POST', '/api/einrichtung/code'),
+  /** Code prüfen; im Zeitfenster mit dem Ausweis für diese Browser-Sitzung (#2265). */
+  einrichtungCode: () => anfrage<{ ok: true; sitzung?: string }>('POST', '/api/einrichtung/code'),
   einrichtungDbPruefen: (anbindung: AnbindungEingabe) =>
     anfrage<AnbindungPruefung>('POST', '/api/einrichtung/datenbank/pruefen', { anbindung }),
   einrichtungDbAnlegen: (anbindung: AnbindungEingabe) =>

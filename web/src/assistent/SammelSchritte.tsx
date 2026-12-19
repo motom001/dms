@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { PASSWORT_MINDESTLAENGE } from '../../../shared/src/model';
 import { HINWEIS_MAX, SCHUTZART_WAHL } from '../../../shared/src/schutzart';
 import { beruflichBei, leereOrganisation, NUTZUNGEN, type Nutzung } from '../../../shared/src/einrichtungsplan';
@@ -25,6 +25,8 @@ export function AblageSchritt({
   datei?: { imEinrichtungsmodus?: boolean };
 }) {
   const [name, setName] = useState(s.ablage);
+  // #2265: Eingaben gleich in den Stand – sie überstehen Neuladen und das Einblenden des Codes.
+  useEffect(() => setzeSammlung((x) => (x.ablage === name ? x : { ...x, ablage: name })), [name]);
   return (
     <Rahmen aktiv={NR.ablage} titel={t('einrichtung.ablage.titel')} unter={t('einrichtung.ablage.unter')} leiste={leiste} datei={datei}>
       <form className="stapel" onSubmit={(e) => e.preventDefault()}>
@@ -81,6 +83,11 @@ export function KontoSchritt({ s, zurWahl, leiste }: { s: Sammlung; zurWahl: () 
       ...a,
       konto: { name: name.trim(), email: email.trim(), schutzart: art, ...(art === 'passwort' ? { hinweis: hinweis.trim() } : {}) },
     }));
+  // #2265: Name, E-Mail-Adresse, Anmeldeart und Hinweis gleich in den Stand (Passwörter nie) – sie überstehen den Wechsel
+  // der Anmeldeart, Neuladen und das Einblenden des Codes.
+  useEffect(() => {
+    setzeSammlung((a) => ({ ...a, konto: { name, email, schutzart: art, ...(art === 'passwort' ? { hinweis } : {}) } }));
+  }, [name, email, art, hinweis]);
   return (
     <Rahmen aktiv={NR.konto} titel={t('einrichtung.konto.titel')} leiste={leiste} unter={t('einrichtung.konto.unter')}>
       <form className="stapel" onSubmit={(e) => e.preventDefault()}>

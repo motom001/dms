@@ -193,7 +193,9 @@ function richteRoutenEin(app: FastifyInstance, o: EinrichtungsmodusOptionen, z: 
   app.get('/api/gesundheit', async () => ({ ok: true, zustand: 'einrichtung', einrichtung: true, stand }));
   app.post('/api/einrichtung/code', async (req) => {
     schutz(req);
-    return { ok: true };
+    // #2265: Im Zeitfenster bekommt dieser Browser einen Ausweis, mit dem er auch danach zu Ende einrichtet.
+    const sitzung = o.code.sitzungAusstellen(angabe(req).heimnetz);
+    return { ok: true, ...(sitzung ? { sitzung } : {}) };
   });
   app.post('/api/einrichtung/datenbank/pruefen', async (req) => {
     schutz(req);
