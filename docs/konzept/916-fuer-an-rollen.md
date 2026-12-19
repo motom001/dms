@@ -1,6 +1,6 @@
 # Konzept: Post und Aufgaben an eine Rolle, einer erledigt für alle (#2141, aus #916)
 
-**Stand:** Entwurf zur Freigabe, Dezember 2026. Gebaut wird erst nach Freigabe durch Thomas.
+**Stand:** Freigegeben am 19. Dezember 2026, alle offenen Fragen wie empfohlen (Abschnitt 13). Gebaut wird in drei Stufen (Abschnitt 11).
 
 **Persona:** Büroleitung im Kleinbetrieb (Stufe 7, Tischlerei Brandt), auch Selbständige mit Teilzeitkraft (Stufe 6). Für einen Haushalt (Stufe 1–3) ändert sich nichts, solange niemand eine eigene Rolle mit Mitgliedern anlegt.
 
@@ -122,10 +122,12 @@ Abnahme: Durchlauf mit der Demo-Tischlerei: Postfach an Buchhaltung, eine Person
 - Arbeitsverteilung (jedes Mitglied bekommt der Reihe nach eine Post). Das wäre eine Automatisierung für sich.
 - Abgestufte Verwaltungsrechte (#282).
 
-## 13. Offene Fragen an Thomas
+## 13. Entscheidungen
 
-1. **Übernehmen-Knopf** in Stufe 1 (empfohlen: ja, damit zwei nicht an derselben Post arbeiten) oder erst später?
-2. **Abwesende Mitglieder** sehen Rollen-Aufgaben weiter, ohne Tägliche Zusammenfassung (empfohlen), oder sollen sie sie während der Abwesenheit gar nicht sehen?
-3. **Automatisierungen „an Rolle“:** Neue Karten starten mit „eine für die Rolle“, bestehende bleiben bei „jedem eine“ (empfohlen). Oder alle bleiben bei „jedem eine“, bis man umstellt?
-4. **„Offene Aufgabe für den Benutzer“ zählt Rollen-Aufgaben mit** (empfohlen, die Regel „Vertretung“ wirkt dann auch für Rollen). Oder eine eigene Bedingung „Offene Aufgabe für eine Rolle des Benutzers“, damit niemand ungewollt mehr Leserecht bekommt?
-5. **Ordner für Rollen** nur für angehakte Rollen (empfohlen) oder für jede Rolle mit Mitgliedern?
+Freigegeben am 19. Dezember 2026, alle fünf vorher offenen Fragen wie empfohlen:
+
+1. **Übernehmen-Knopf** gibt es schon in Stufe 1, damit nicht zwei an derselben Post arbeiten.
+2. **Abwesende Mitglieder** sehen Rollen-Aufgaben weiter, bekommen sie aber nicht in der Täglichen Zusammenfassung.
+3. **Automatisierungen „an Rolle“:** Neue Karten starten mit „eine für die Rolle“, bestehende bleiben bei „jedem eine“.
+4. **„Offene Aufgabe für den Benutzer“ zählt Rollen-Aufgaben mit**; die Regel „Vertretung“ wirkt damit auch für Rollen. Eine eigene Bedingung gibt es nicht.
+5. **Ordner für Rollen** im Eingangsordner gibt es nur für Rollen, bei denen man es anhakt.
