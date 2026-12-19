@@ -442,6 +442,7 @@
   "dienst.auskunft-nach-art-15": "Access request under Art. 15 GDPR created: {mappen} {wert}, {dokumente} {wert2}",
   "dienst.auskunft-nach-art-15-2": "Access request under Art. 15 GDPR to {wert} until {datumText} (request of {datumText2})",
   "dienst.auskunft-kanal": " – received via: {kanal}",
+  "dienst.auskunft-kanal-mein-konto": "My account (by the person themselves)",
   "dienst.auskunft-zurueckgezogen": "Request withdrawn: {text}",
   "dienst.auskunft-verlaengern-grund": "Please give a reason for the extension – the person has a right to know it.",
   "dienst.auskunft-verlaengern-zu-lang": "The reason is too long (at most {max} characters).",

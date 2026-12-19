@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { betriebApi, type DebugStand, type Protokolleintrag, type Stufe } from '../api/betrieb';
 import { kontoApi, type ModusEintrag } from '../api/konto';
 import { useKonto } from '../konto';
-import { Link } from '../ort';
+import { Link, useOrt } from '../ort';
 import { Listenkopf } from '../Listenkopf';
 import { Etikett, Feld, HakenFeld, Knopf, KnopfLink, Suchfeld, type EtikettArt } from '../bausteine';
 import { istWeg } from '../erreichbar';
@@ -83,6 +83,16 @@ export function useProtokoll(sichtbar = true) {
     },
     [params],
   );
+
+  // Von außen an eine Stelle (#2205: „Im Protokoll“ bei einem Fehler externer Dienste): `?suche=` bzw. `?anfrage=`
+  // setzen den Filter, sobald das Protokoll offen ist.
+  const { suche: adresse } = useOrt();
+  const vonAussen = `${adresse.get('suche') ?? ''}\u0000${adresse.get('anfrage') ?? ''}`;
+  useEffect(() => {
+    if (!sichtbar || vonAussen === '\u0000') return;
+    const [s, a] = vonAussen.split('\u0000');
+    setFilter((f) => ({ ...f, stufe: 'debug', modul: '', benutzer: '', suche: s, anfrage: a }));
+  }, [sichtbar, vonAussen]);
 
   // Die Werkbank hält den Zustand; geladen wird nur, solange das Protokoll offen ist.
   useEffect(() => {

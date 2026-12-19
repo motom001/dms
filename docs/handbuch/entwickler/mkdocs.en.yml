@@ -86,6 +86,8 @@ nav:
       - Field: bausteine-feld.md
       - Button: bausteine-knopf.md
       - Save bar: bausteine-speicherleiste.md
+      - Picker: bausteine-auswahl.md
+      - Window: bausteine-fenster.md
       - Tabs: bausteine-reiter.md
       - Switch: bausteine-schalter.md
       - Tag: bausteine-etikett.md

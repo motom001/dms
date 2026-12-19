@@ -22,6 +22,19 @@ Which areas are there you decide under [Customise workbench](#werkbank-anpassen)
 
 Next to the areas it says how much is set up there – for instance the number of folder types, number sequences, installed packages, active users or open tasks. The numbers are there immediately when you open the workbench and change as soon as you create or delete something in the area. If nothing is set up, no number is shown.
 
+## Finding settings { #einstellungen-suchen }
+
+The search field at the top of the bar (**Find setting …**) finds not only areas but also **sections and settings** inside them – in users, packages and folder types as well as for backup, sending emails, region, WebDAV drive and bin. Each result shows its **path**, for instance *Users › Jonas Beispiel › Stand-in › Absence*, and below it, for settings, the **kind** (switch, number, choice …) and the **current value** ("on, 22 Dec 2026 to 6 Jan 2027"). A section names the settings it contains. One click jumps there and opens the section.
+
+- **Several words** must all occur – in the path, the name or the value: *absent jonas* finds Jonas's absence.
+- The **beginning of a word** is enough, from four letters on also part of a word (*mail* finds *Sending emails*); other word forms count too. Upper and lower case and umlauts do not matter.
+- **Everyday words** from the [glossary](https://help.ablago.app/benutzer/aktuell/en/begriffe/) count like Ablago's terms: *vacation* finds the absence, *trash* the bin.
+- Without results Ablago suggests a similar word (**Did you mean Bin?**); one click searches with it.
+- **Tab** completes the last word (*abs* → *Absence*); below it says what Tab would insert.
+- The list updates after a short pause in typing. The most precise result comes first, the levels above it follow below.
+
+The search never shows secrets such as passwords, only whether one is **set**. Anyone who administers only some areas finds only their settings.
+
 ## How you work in the workbench {#so-arbeitest-du-in-der-werkbank}
 
 Areas in which you create and edit something – whether there are many entries or few: folder types, views, number sequences, automations, packages, users, data protection requests, stamps, tasks, designs, mailboxes – and lists you look through – bin, log and reported errors – have **three parts**: if you choose an area on the left, its list is in the middle and the form of the chosen entry on the right; the green button at the top of the list creates one – it names what you create (**+ Folder type**, **+ View**, **+ User** …).
@@ -56,7 +69,7 @@ Some things run for a while in the background – **Back up now**, the [full exp
 - **A quiet line at the top**, wherever you are – in the Workbench, in the Library and under My account: “Done: Full export” with **View**. It disappears by itself after a few seconds. If the job **failed**, the line is yellow, gives the reason and stays until you close it or open the page.
 - **“done” next to the area** in the Workbench sidebar (yellow “error” if it failed), until you open the area once.
 - **The dot in the tab** while the line is showing – if [New items in the tab](https://help.ablago.app/benutzer/aktuell/en/profil/#im-tab) is on.
-- **The browser notification**, if you switched it on for this device ([My account → Appearance](https://help.ablago.app/benutzer/aktuell/en/profil/#browser-meldung)) and Ablago is in the background. It only says “The backup is done” or “Your job in the Workbench is done” – no title, because a job can name a person (“Access request for …”) and the notification also appears on the lock screen.
+- **The browser notification**, if you switched it on for this device ([My account → Notifications → In the browser](https://help.ablago.app/benutzer/aktuell/en/profil/#browser-meldung)) and Ablago is in the background. It only says “The backup is done” or “Your job in the Workbench is done” – no title, because a job can name a person (“Access request for …”) and the notification also appears on the lock screen.
 
 If you are on the job’s page, you see the end there and no notice comes. Only the tab in which you started the job reports it, and only while it is open – without any third-party push service and without email. While the tab is in the background, the browser checks less often, so the notice can come up to a minute later. If you end admin mode before the job is done, there is no notice. That a backup **failed** you also learn [by email](sicherung.md#hinweise-bei-problemen), as before.
 
@@ -93,7 +106,7 @@ Pages for building – folder types, views, number sequences, automations and th
 
 ## Overview {#ubersicht}
 
-The workbench begins with the **overview**. It is split in two like the start page of the Library: the areas on the left, the overview itself wide on the right – on a phone the overview alone, where **Areas ›** at the top leads to the areas. At the very top is the card **[What Ablago may do](was-ablago-darf.md)** with your two answers and **Change …**. Below it are the **tiles**: open tasks, text recognition queue, bin, reported errors, stock (folders, documents, storage, users) and version. That way you first see everything that is pending.
+The workbench begins with the **overview**. It is split in two like the start page of the Library: the areas on the left, the overview itself wide on the right – on a phone the overview alone, where **Areas ›** at the top leads to the areas. At the very top is the card **[What Ablago may do](was-ablago-darf.md)** with your two answers and **Change …**. Below it are the **tiles**: first **To do for you** with the number of open notes below (and how many of them are warnings, the same number as at *Overview* in the sidebar) – a click jumps to them. Then the text recognition queue, bin, reported errors, collection (folders, documents, storage, users and the **tasks open in the library**, the open tasks of the users) and version. That way you first see what you yourself should do.
 
 Below them, under **Notes**, are the **messages**, each exactly once: one or two sentences, below them a button with the action (such as **Set up email**) and next to it **Acknowledge** (for plain notices **Hide**) – **No, thanks** only where the note really asks a question. **This also applies to areas that are hidden in your template.** They are sorted by severity:
 

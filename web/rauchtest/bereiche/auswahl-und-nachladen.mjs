@@ -57,19 +57,23 @@ async function auswahlDaten() {
   return { beleg };
 }
 
-/** Lage der Liste: innerhalb des Fensters, über oder unter dem Feld, und `data-oben`. */
+/** Lage der Liste: innerhalb des Fensters, über oder unter dem Feld (seit #2192 das Auswahlfeld aus basis-app). */
 async function lage(s, feld) {
   return feld.evaluate((el) => {
     const l = document.getElementById(el.getAttribute('aria-controls'));
     const f = el.getBoundingClientRect();
     const r = l.getBoundingClientRect();
     return {
-      oben: l.dataset.oben,
+      oben: r.bottom <= f.top ? 'ja' : 'nein',
       ueber: r.bottom <= f.top,
       unter: r.top >= f.bottom,
       imFenster: r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth,
       hoehe: r.height,
-      optionen: [...l.querySelectorAll('[role="option"]')].slice(0, 3).map((o) => o.textContent),
+      // Ohne „Vorschläge“ (#2192): die zuletzt geöffneten oben hängen von früheren Bereichen ab.
+      optionen: [...l.querySelectorAll('[role="option"]')]
+        .filter((o) => o.closest('[role="group"]')?.querySelector('.ba-picker__title')?.textContent !== 'Vorschläge')
+        .slice(0, 3)
+        .map((o) => o.textContent),
     };
   });
 }
@@ -80,7 +84,7 @@ rauchtest('Verweisfeld: Auswahl unten klappt nach oben, oben nach unten; Reihenf
   // Oben: nach unten, ohne Einstellung nach Titel mit Zahlen der Größe nach.
   const vorjahr = s.getByRole('combobox', { name: 'Vorjahr' });
   await vorjahr.click();
-  await s.getByRole('option', { name: 'Steuerjahr 9', exact: true }).waitFor();
+  await s.getByRole('option', { name: 'Steuerjahr 9', exact: true }).first().waitFor();
   let l = await lage(s, vorjahr);
   assert.equal(l.oben, 'nein');
   assert.ok(l.unter && l.imFenster, JSON.stringify(l));
@@ -91,18 +95,20 @@ rauchtest('Verweisfeld: Auswahl unten klappt nach oben, oben nach unten; Reihenf
   const steuerjahr = s.getByRole('combobox', { name: 'Steuerjahr' });
   await steuerjahr.evaluate((el) => el.scrollIntoView({ block: 'end' }));
   await steuerjahr.click();
-  await s.getByRole('option', { name: 'Steuerjahr 2030', exact: true }).waitFor();
+  await s.getByRole('option', { name: 'Steuerjahr 2030', exact: true }).first().waitFor();
   l = await lage(s, steuerjahr);
   assert.equal(l.oben, 'ja', JSON.stringify(l));
   assert.ok(l.ueber && l.imFenster && l.hoehe <= 281, JSON.stringify(l));
   assert.deepEqual(l.optionen, ['Steuerjahr 2030', 'Steuerjahr 2029', 'Steuerjahr 2028']);
   await axePruefen(s, ABLAGE_BEREICHE);
   // Tastatur in der aufgeklappten Liste oben: Pfeil wandert, Enter wählt.
+  // Der erste Eintrag kann ein Vorschlag sein (#2192): Pfeil runter markiert ihn, Enter übernimmt genau ihn.
   await s.keyboard.press('ArrowDown');
   const aktiv = await steuerjahr.getAttribute('aria-activedescendant');
-  assert.equal(await s.locator(`[id="${aktiv}"]`).textContent(), 'Steuerjahr 2030');
+  const erster = (await s.locator(`[id="${aktiv}"]`).textContent()) ?? '';
+  assert.match(erster, /^Steuerjahr /);
   await s.keyboard.press('Enter');
-  await s.getByRole('link', { name: 'Steuerjahr 2030' }).waitFor();
+  await s.getByRole('link', { name: erster, exact: true }).waitFor();
 });
 
 rauchtest('Handy: Auswahl unten bleibt im Fenster (#1670)', { als: LENA, handy: true }, async (s) => {
@@ -111,7 +117,7 @@ rauchtest('Handy: Auswahl unten bleibt im Fenster (#1670)', { als: LENA, handy: 
   const steuerjahr = s.getByRole('combobox', { name: 'Steuerjahr' });
   await steuerjahr.evaluate((el) => el.scrollIntoView({ block: 'end' }));
   await steuerjahr.click();
-  await s.getByRole('option', { name: 'Steuerjahr 2030', exact: true }).waitFor();
+  await s.getByRole('option', { name: 'Steuerjahr 2030', exact: true }).first().waitFor();
   const l = await lage(s, steuerjahr);
   assert.equal(l.oben, 'ja', JSON.stringify(l));
   assert.ok(l.ueber && l.imFenster, JSON.stringify(l));

@@ -96,7 +96,7 @@ export interface SprachStatus {
   erlaubt: string[];
   maschinell: string[];
 }
-/** Mein Konto → Konto → Anmeldung (#1963, #1964). */
+/** Werkbank → Anmeldeschutz (#2200; Mein Konto zeigt sie nur an) (#1963, #1964). */
 export interface SchutzartStand {
   schutzart: Schutzart;
   /** Konten, die zählen; Passwort abschalten nur bei genau einem. */
@@ -322,7 +322,8 @@ export interface ApiSchluessel {
 /** Ein verbundenes Gerät (#1922), ohne Schlüssel und ohne Adresse. */
 export interface VerbundenesGeraet {
   id: string;
-  art: string;
+  /** Kennung aus `shared/src/geraete.ts`; null bei einem selbst angelegten API-Schlüssel (#2197). */
+  art: string | null;
   name: string;
   recht: ApiSchluesselRecht;
   erstellt: string;
@@ -447,7 +448,7 @@ export const kontoApi = {
   anbieter: () => anfrage<AnbieterStand>('GET', '/api/werkbank/anbieter'),
   anbieterSetzen: (e: Partial<AnbieterEingabe>) => anfrage<AnbieterStand>('PUT', '/api/werkbank/anbieter', e),
   anbieterPruefen: () => anfrage<{ aussteller: string; abmelden: boolean; schluessel: number }>('POST', '/api/werkbank/anbieter/pruefen'),
-  /** Schutzart der Anmeldung (#1963, #1964): Mein Konto → Konto → Anmeldung. */
+  /** Schutzart der Anmeldung (#1963, #1964): Werkbank → Anmeldeschutz (#2200; Mein Konto zeigt sie nur an). */
   schutzart: () => anfrage<SchutzartStand>('GET', '/api/konto/schutzart'),
   schutzartSetzen: (schutzart: 'voll' | 'passwort') => anfrage<SchutzartStand>('PUT', '/api/konto/schutzart', { schutzart }),
   passwortAbschalten: () => anfrage<SchutzartStand>('POST', '/api/konto/passwort-abschalten', { verstanden: true }),
@@ -523,6 +524,9 @@ export const kontoApi = {
   apiSchluesselLoeschen: (id: string) => anfrage<null>('DELETE', `/api/konto/api-schluessel/${id}`),
   /* Meine Geräte (#1921, #1922) */
   geraete: () => anfrage<VerbundenesGeraet[]>('GET', '/api/konto/geraete'),
+  /** #2197: Schlüssel für Homey, Home Assistant oder CustosHome – Stufe aus der Geräte-Tabelle, nur dieses eine Mal ganz. */
+  geraetSchluessel: (art: string) =>
+    anfrage<{ id: string; name: string; recht: ApiSchluesselRecht; schluessel: string }>('POST', '/api/konto/geraete/schluessel', { art }),
   geraetTrennen: (id: string) => anfrage<null>('DELETE', `/api/konto/geraete/${id}`),
   kopplungPruefen: (code: string) => anfrage<Kopplung>('POST', '/api/konto/geraete/koppeln/pruefen', { code }),
   kopplungEntscheiden: (code: string, erlauben: boolean) =>
@@ -569,10 +573,16 @@ export const kontoApi = {
     anfrage<{ benutzer: Benutzer }>('PUT', '/api/konto/passwort', { passwortAlt, passwortNeu }),
   /* Persönlicher Export (#255) */
   meinExport: () =>
-    anfrage<{ erlaubt: boolean; laeuft: boolean; fehler: string | null; fertig: VollexportStand['exporte'][number] | null }>(
-      'GET',
-      '/api/konto/export',
-    ),
+    anfrage<{
+      erlaubt: boolean;
+      laeuft: boolean;
+      fehler: string | null;
+      fertig: VollexportStand['exporte'][number] | null;
+      /** #2201: offene eigene Bitte um Auskunft, solange der Export aus ist. */
+      auskunft?: { angefragt: string; bis: string } | null;
+    }>('GET', '/api/konto/export'),
+  /** „Auskunft anfragen“ (#2201), wenn „Meine Daten exportieren“ aus ist. */
+  auskunftAnfragen: () => anfrage<{ angefragt: string; bis: string }>('POST', '/api/konto/auskunft-anfragen'),
   meinExportStarten: (passwoerter: boolean, passwoerterBestaetigt: boolean) =>
     anfrage<{ laeuft: boolean }>('POST', '/api/konto/export', { passwoerter, passwoerterBestaetigt }),
 };

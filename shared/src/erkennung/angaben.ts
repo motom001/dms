@@ -11,6 +11,8 @@ export interface Fund<T = string> {
   wert: T;
   sicherheit: Sicherheit;
   fundstelle: string;
+  /** Warum der Fund nicht sicher ist (#2187), für den Vorschlag. */
+  hinweis?: string;
 }
 export interface Nummernfund extends Fund {
   label: string;

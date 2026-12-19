@@ -365,7 +365,7 @@
   "abschluss.passkey.fertig": "Passkey hinzugefügt.",
   "abschluss.passkey.spaeter.text": "Du kannst ihn jederzeit unter Mein Konto → Sicherheit → Passkeys hinzufügen.",
   "konto.schutzart": "Wie meldest du dich an?",
-  "konto.schutzart.spaeter": "Lässt sich später unter Mein Konto → Konto → Anmeldung ändern.",
+  "konto.schutzart.spaeter": "Lässt sich später unter Werkbank → Anmeldeschutz ändern.",
   "konto.schutzart.passwort": "Nur mit Passwort",
   "konto.schutzart.passwort.text": "Am einfachsten. Gibt es später mehrere Konten, tippt jeder auf seinen Namen und gibt sein Passwort ein. Vor dem Verwalten fragt Ablago nicht noch einmal.",
   "konto.schutzart.voll": "Mit E-Mail-Adresse und Passwort",

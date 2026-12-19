@@ -115,7 +115,8 @@ rauchtest('Neue Post: drei Ebenen in der rechten Spalte, auf der dritten gesperr
   });
   await gesperrt.waitFor();
   assert.equal(await zurueck.getByRole('option', { name: '+ Niederlassung anlegen …' }).count(), 0);
-  await gesperrt.click();
+  // Nicht wählbar (#2192: im Auswahlfeld leise und gesperrt); Ebenen bleiben, wie sie sind.
+  assert.equal(await gesperrt.getAttribute('aria-disabled'), 'true');
   assert.deepEqual(await kruemel(wo), ['Neue Post', 'Lieferschein', 'Niederlassung (neu)', 'Ansprechpartner (neu)']);
   await s.keyboard.press('Escape');
   assert.deepEqual(await axePruefen(s, ['.spalte.mappe']), []);

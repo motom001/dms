@@ -2,7 +2,8 @@
 mkdocs-Hook für die Offline-Fassung der Handbücher im Image (#219).
 
 - Screenshots (bilder/…) fallen weg; an ihrer Stelle steht ein Hinweis mit Link auf dieselbe
-  Seite in der Online-Hilfe der installierten Version.
+  Seite in der Online-Hilfe der installierten Version. Mit ABLAGO_HILFE_BILDER=1 (#2115, Fassung zum Nachladen)
+  bleiben sie, wie online.
 - Verweise zwischen den Handbüchern (https://help.ablago.app/<handbuch>/aktuell/…)
   zeigen auf die lokale Fassung unter /hilfe/<handbuch>/….
 - Dateien, die es nur online gibt (Vorlagen), verweisen auf die Online-Hilfe; die
@@ -10,7 +11,7 @@ mkdocs-Hook für die Offline-Fassung der Handbücher im Image (#219).
 - Keine Versionsauswahl, keine Schriften aus dem Internet; im Fuß ein Link zur Online-Hilfe.
 
 Gesteuert über Umgebungsvariablen: ABLAGO_HILFE_HANDBUCH (admin, benutzer, …) und
-ABLAGO_HILFE_VERSION (z. B. v0.44). Die Sprache (#730) kommt aus theme.language: Englisch liegt unter
+ABLAGO_HILFE_VERSION (z. B. v0.44), dazu ABLAGO_HILFE_BILDER. Die Sprache (#730) kommt aus theme.language: Englisch liegt unter
 /hilfe/<handbuch>/en/ und online unter …/<handbuch>/<version>/en/.
 """
 import os
@@ -19,6 +20,7 @@ import re
 ONLINE = 'https://help.ablago.app'
 HANDBUCH = os.environ.get('ABLAGO_HILFE_HANDBUCH', '')
 VERSION = os.environ.get('ABLAGO_HILFE_VERSION', 'aktuell')
+BILDER = os.environ.get('ABLAGO_HILFE_BILDER', '') == '1'
 HANDBUECHER = 'admin|benutzer|installieren|entwickler'
 
 BILD = re.compile(r'!\[([^\]]*)\]\((?:\.\./)*bilder/[^)]*\)(\{[^}]*\})?')
@@ -67,11 +69,16 @@ def on_page_markdown(markdown, page, **_):
         return '*' + TEXTE[_sprache]['bild'].format(alt=alt, ziel=ziel) + '*'
 
     # Bilder in zwei Fassungen (#only-light / #only-dark, #1524): offline nur ein Hinweis je Bild.
-    markdown = re.sub(r'\n?!\[[^\]]*\]\((?:\.\./)*bilder/[^)]*#only-dark\)(\{[^}]*\})?', '', markdown)
-    markdown = BILD.sub(bild, markdown)
+    if not BILDER:
+        markdown = _ohne_bilder(markdown, bild)
     markdown = re.sub(r'\]\(vorlagen/([^)]+)\)', lambda m: f']({online("vorlagen/" + m.group(1))})', markdown)
     markdown = markdown.replace('](api/openapi.json)', '](/api/openapi.json)')
     return markdown
+
+
+def _ohne_bilder(markdown, bild):
+    markdown = re.sub(r'\n?!\[[^\]]*\]\((?:\.\./)*bilder/[^)]*#only-dark\)(\{[^}]*\})?', '', markdown)
+    return BILD.sub(bild, markdown)
 
 
 def on_post_page(output, **_):

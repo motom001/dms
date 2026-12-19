@@ -1,5 +1,5 @@
 /**
- * Schutzart der Anmeldung (#1963, #1964): Mein Konto → Konto → Anmeldung. Wechsel zwischen „E-Mail und Passwort“ und
+ * Schutzart der Anmeldung (#1963, #1964): Werkbank → Anmeldeschutz (#2200; Mein Konto zeigt sie nur an). Wechsel zwischen „E-Mail und Passwort“ und
  * „Nur ein Passwort“, Passwort abschalten und wieder einschalten (mit „Gesamte Verwaltung“ im Verwaltungsmodus) und der
  * eigene Kennworthinweis.
  */

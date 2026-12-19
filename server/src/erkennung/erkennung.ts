@@ -59,6 +59,7 @@ import { Erledigen } from './erledigen';
 import { ohneRueckfrageJeTyp, type OhneRueckfrage } from '../../../shared/src/ohne-rueckfrage';
 import { liesSelbsttest, SELBSTTEST_EINSTELLUNG } from '../../../shared/src/selbsttest';
 import { stammdatenHinweise } from './stammdaten';
+import { pruefeZaehlerstaende } from './zaehlerstand';
 
 export { sichereZuordnung, type PostErkennung } from './erkennung-hilfen';
 
@@ -450,6 +451,10 @@ export class Erkennung extends ErkennungPost {
     // Beim Auswählen übernehmen (#1037): Werte aus vorgeschlagenen Mappen, mit den Rechten der Person – erst hier, nach
     // einer Erkennung per Paket, damit sie nie an ein KI-Paket gehen (#796).
     await this.d.mappenEingaben.vorbelegenVorschlaege(typ, { vorschlaege, bezuege, neu }, erlaubt, mappe, z);
+    // Zählerstände (#2187): ein Kilometerstand kleiner als ein früherer zum selben Fahrzeug ist nicht sicher.
+    await pruefeZaehlerstaende({ repo: this.repo(), rechte: this.d.rechtepruefung }, typ, { vorschlaege, mappe, z }).catch(
+      leise('Zählerstände prüfen', 'ablage'),
+    );
     // Stammdatenabgleich (#1555): Nennt das Dokument eine andere IBAN, Anschrift … als die verknüpfte Mappe?
     const stammdaten = text.trim()
       ? await stammdatenHinweise({ repo: this.repo(), rechte: this.d.rechtepruefung }, typ, {

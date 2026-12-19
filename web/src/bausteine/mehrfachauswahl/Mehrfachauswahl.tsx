@@ -92,6 +92,11 @@ export interface MehrfachauswahlProps {
   /** Suchfeld ausblenden (Einzelwahl mit gesetztem Wert). */
   ohneSuche?: boolean;
   /**
+   * Eigenes Suchfeld statt des eingebauten (#2192), z. B. der Baustein Auswahl; die gewählten Einträge stehen wie sonst
+   * darunter, nach ✕ steht der Fokus in seinem Eingabefeld.
+   */
+  suche?: ReactNode;
+  /**
    * Je Gruppe höchstens so viele Vorschläge (#1690); darunter „Weitere anzeigen (Anzahl)“, das die Gruppe aufklappt –
    * wie eine Option mit Pfeiltasten und Enter erreichbar. Neue Eingabe klappt wieder zu.
    */
@@ -236,17 +241,17 @@ function useVorschlagLage(an: boolean, wahl: RefObject<HTMLDivElement | null>) {
   }, [an]); // eslint-disable-line react-hooks/exhaustive-deps -- der Ref ist fest
 }
 
-/** Nach ✕ den Fokus ins (dann leere) Suchfeld – ohne die Vorschläge gleich aufzuklappen. */
-function useFokusNachEntfernen(eingabe: RefObject<HTMLInputElement | null>) {
+/** Nach ✕ den Fokus ins (dann leere) Suchfeld – ohne die Vorschläge gleich aufzuklappen (ein eigenes Suchfeld entscheidet selbst). */
+function useFokusNachEntfernen(eingabe: RefObject<HTMLInputElement | null>, eigene: RefObject<HTMLDivElement | null>) {
   const [fokus, setFokus] = useState(false);
   const still = useRef(false);
   useEffect(() => {
     if (!fokus) return;
     setFokus(false);
     still.current = true;
-    eingabe.current?.focus();
+    (eingabe.current ?? eigene.current?.querySelector<HTMLInputElement>('input'))?.focus();
     still.current = false;
-  }, [fokus, eingabe]);
+  }, [fokus, eingabe, eigene]);
   return { still, nachEntfernen: () => setFokus(true) };
 }
 
@@ -278,6 +283,7 @@ export function Mehrfachauswahl(p: MehrfachauswahlProps) {
   const listeId = useId();
   const eingabeRef = useRef<HTMLInputElement>(null);
   const wahlRef = useRef<HTMLDivElement>(null);
+  const sucheRef = useRef<HTMLDivElement>(null);
   useVorschlagLage(offen && !p.ohneSuche && !p.imFluss, wahlRef);
   // Aufgeklappte Gruppen (#1690); neue Eingabe klappt wieder zu.
   const [auf, setAuf] = useState<string[]>([]);
@@ -290,7 +296,7 @@ export function Mehrfachauswahl(p: MehrfachauswahlProps) {
     ...(vorschlaege === null ? [] : (p.anlegen ?? []).map((v): Option => ({ id: v.id, art: 'neu' }))),
   ];
   const { aktiv, setAktiv, wandere, optionId } = useAktiv(offen ? optionen : [], listeId);
-  const { still, nachEntfernen } = useFokusNachEntfernen(eingabeRef);
+  const { still, nachEntfernen } = useFokusNachEntfernen(eingabeRef, sucheRef);
   const zu = () => {
     setOffen(false);
     setAktiv(-1);
@@ -327,7 +333,8 @@ export function Mehrfachauswahl(p: MehrfachauswahlProps) {
   }
   return (
     <div className={`refbox mehrfachauswahl${p.className ? ` ${p.className}` : ''}`}>
-      {!p.ohneSuche && (
+      {p.suche !== undefined && <div ref={sucheRef}>{p.suche}</div>}
+      {!p.ohneSuche && p.suche === undefined && (
         <div
           ref={wahlRef}
           className="wahl"

@@ -14,6 +14,7 @@ import type { Betrag, Feld } from '../model';
 import { alleBetraege, alleDaten, ausschnitt, type Fund, verleseneDaten } from './angaben';
 import { esc } from './abgleich';
 import { monatsletzter } from '../monatsdatum';
+import { t } from '../texte';
 
 /** Klein und ohne Umlaute – Zeichen für Zeichen, damit die Stellen im Text gleich bleiben. */
 const klein = (s: string) => s.toLowerCase().replace(/ä/g, 'a').replace(/ö/g, 'o').replace(/ü/g, 'u').replace(/ß/g, 's');
@@ -193,7 +194,7 @@ export const betragNeben = (text: string, woerter: readonly string[], rang?: (i:
  * dieser Feldart – „8867 Betriebsstunden“ im Feld Kilometerstand, „April 2028“ im Datumsfeld) oder null (nichts
  * Erkennbares, z. B. weiterer Text).
  */
-export type Gelesen<T> = { wert: T; laenge: number } | 'passtNicht' | null;
+export type Gelesen<T> = { wert: T; laenge: number; sicherheit?: Fund['sicherheit']; hinweis?: string } | 'passtNicht' | null;
 
 /** Platzhalter statt eines Werts: „–“, „-“, „—“ allein (nicht „-5“, nicht „-Erinnerung“). */
 const PLATZHALTER = /^[-–—]+(?=\s|$)/;
@@ -238,7 +239,9 @@ export function wertHinter<T>(text: string, woerter: readonly string[], lies: (r
     if (g === 'passtNicht') abgelehnt = true;
     if (!g || g === 'passtNicht') continue;
     const bis = ab + versatz + g.laenge;
-    return { wert: g.wert, sicherheit: 'hoch', fundstelle: ausschnitt(text, m.index!, bis - m.index!) };
+    const fund: Fund<T> = { wert: g.wert, sicherheit: g.sicherheit ?? 'hoch', fundstelle: ausschnitt(text, m.index!, bis - m.index!) };
+    if (g.hinweis) fund.hinweis = g.hinweis;
+    return fund;
   }
   return abgelehnt ? 'leer' : null;
 }
@@ -348,18 +351,36 @@ const EINHEITEN: Readonly<Record<string, string>> = {
   'm³': 'kubikmeter',
 };
 
+/** Leerzeichen zwischen Ziffern (#2187): normales, geschütztes, schmales und schmales geschütztes. */
+const ZIFFERNLUECKE = '[ \\u00a0\\u2009\\u202f]';
+/** Zahl mit Tausendertrennung („12.345“, „12 345“, „12\u202f345“) oder ohne, dahinter Nachkommastellen. */
+const ZAHL_AM_ANFANG = new RegExp(`^(\\d{1,3}(?:(?:\\.|${ZIFFERNLUECKE})\\d{3})+|\\d+)(?:,(\\d+))?(?!\\d|[.,]\\d)`);
+/** Ein Rest der Zahl hinter einem Leerzeichen, der keine Dreiergruppe ist („93 63“ – die Texterkennung trennte). */
+const ZAHLREST = new RegExp(`^${ZIFFERNLUECKE}(\\d{1,2}|\\d{4,})(?!\\d|[.,]\\d)`);
+
 /**
- * Zahl direkt am Anfang („9363“, „65.884“, „1.234,5“). Steht direkt dahinter ein Wort, muss es die Einheit des Felds
- * sein: Es kommt in den Wörtern des Felds vor (Bezeichnung, Kennung, Erkennungswörter – „km“ in „km-Stand“) oder ist die
- * Abkürzung eines dieser Wörter („km“ – „Kilometerstand“). „8867 Betriebsstunden“ ist darum kein Kilometerstand.
+ * Zahl direkt am Anfang („9363“, „65.884“, „12 345“, „1.234,5“). Steht direkt dahinter ein Wort, muss es die Einheit des
+ * Felds sein: Es kommt in den Wörtern des Felds vor (Bezeichnung, Kennung, Erkennungswörter – „km“ in „km-Stand“) oder ist
+ * die Abkürzung eines dieser Wörter („km“ – „Kilometerstand“). „8867 Betriebsstunden“ ist darum kein Kilometerstand.
+ *
+ * Leerzeichen als Tausendertrennung (#2187) zählen in allen Breiten. Steht hinter einer kurzen Zahl ein Rest, der keine
+ * Dreiergruppe ist („93 63“), hat die Texterkennung wohl eine Zahl getrennt: Dann gilt die ganze Zahl, aber nur
+ * „unsicher“ – nie „93“ als sicher.
  */
 export function liesZahlAmAnfang(rest: string, feldWorte: string): Gelesen<number> {
-  const m = /^(\d{1,3}(?:[.\u202f ]\d{3})+|\d+)(?:,(\d+))?(?!\d|[.,]\d)/.exec(rest);
+  const m = ZAHL_AM_ANFANG.exec(rest);
   if (!m) return null;
-  const zahl = Number(`${m[1].replace(/[.\u202f ]/g, '')}${m[2] ? `.${m[2]}` : ''}`);
+  let ziffern = m[1].replace(/[^\d]/g, '');
+  let laenge = m[0].length;
+  const getrennt = !m[2] && /^\d{1,3}$/.test(m[1]) ? ZAHLREST.exec(rest.slice(laenge)) : null;
+  if (getrennt) {
+    ziffern += getrennt[1];
+    laenge += getrennt[0].length;
+  }
+  const zahl = Number(`${ziffern}${m[2] ? `.${m[2]}` : ''}`);
   if (!Number.isFinite(zahl)) return null;
   // Einheit nur, wenn sie direkt folgt (ein Leerzeichen) – zwei und mehr trennen in Tabellen die Spalten.
-  const einheit = /^[ \t]?([\p{L}][\p{L}\p{N}³²/-]*)/u.exec(rest.slice(m[0].length))?.[1];
+  const einheit = /^[ \t\u00a0]?([\p{L}][\p{L}\p{N}³²/-]*)/u.exec(rest.slice(laenge))?.[1];
   if (einheit) {
     const e = klein(einheit);
     // Kurze Einheiten nur als eigenes Wort („km“ in „km-stand“), sonst passte „t“ zu fast allem.
@@ -368,7 +389,8 @@ export function liesZahlAmAnfang(rest: string, feldWorte: string): Gelesen<numbe
     const passt = worte.includes(e) || (e.length >= 4 && feldWorte.includes(e)) || (lang !== undefined && feldWorte.includes(lang));
     if (!passt) return 'passtNicht';
   }
-  return { wert: zahl, laenge: m[0].length };
+  if (getrennt) return { wert: zahl, laenge, sicherheit: 'niedrig', hinweis: t('gemeinsam.erkennung.zahl-getrennt') };
+  return { wert: zahl, laenge };
 }
 
 /** Nummer direkt am Anfang („R-2026-1120“, „4711“): mit mindestens einer Ziffer, 3 bis 40 Zeichen, kein Datum. */
