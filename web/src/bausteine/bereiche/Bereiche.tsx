@@ -232,6 +232,16 @@ export function useBereiche<K extends string>(
     setAuf((x) => stelle(new Set([...x, ...ks])));
     if (springen) springe(ks[0], fokus);
   };
+  // Werkbank-Suche (#2204): Ein Treffer im gerade offenen Editor ändert nur den Anker der Adresse – auch dann aufklappen
+  // und hinspringen. Die Adresse wechselt in der App mit „popstate“ (ort.tsx).
+  useEffect(() => {
+    const f = () => {
+      const h = anker();
+      if (liste.some(([k]) => k === h)) oeffne([h as K]);
+    };
+    addEventListener('popstate', f);
+    return () => removeEventListener('popstate', f);
+  });
   const klappe = (k: K, fehler?: boolean): Klappe =>
     mitLeiste
       ? {

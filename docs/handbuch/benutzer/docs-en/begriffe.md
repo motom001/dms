@@ -35,7 +35,7 @@ The round button at the bottom right of every page (a folder with a face) with t
 See also: [Tip](#tipp), [Discover Ablago](#ablago-entdecken).
 
 <a id="papierkorb"></a>**Bin** (*Papierkorb*) · ✓ everyday word · everyone  
-Deleted folders. They can be restored until the set number of days has passed.
+Deleted folders. They can be restored until the set number of days has passed. Elsewhere also called: trash, recycle bin.
 
 <a id="leerseite"></a>**Blank page** (*Leerseite*) · ✓ everyday word · everyone  
 A page in new post that a package such as "Leerseiten" has detected as blank, e.g. the back of a double-sided scan. It is faded in the page strip ("Blank page – left out when filing"); with "Keep after all" it stays. It is only left out when the post is taken over into a folder; the original stays as an earlier version.  
@@ -237,7 +237,7 @@ See also: [Library](#ablage), [Administration mode](#verwaltungsmodus), [Customi
 ## Working in the Library {#arbeiten-in-der-ablage}
 
 <a id="abwesenheit"></a>**Absence** (*Abwesenheit*) · ✓ everyday word · everyone  
-A period in which a user is not there – with a stand-in who takes over their tasks.
+A period in which a user is not there – with a stand-in who takes over their tasks. Elsewhere also called: vacation, holiday, leave.
 
 <a id="aktionen"></a>**Actions** (*Aktionen*) · ✓ everyday word · everyone  
 The menu "Folder ▾" next to a folder's title – assign task, remind, send, export and more.

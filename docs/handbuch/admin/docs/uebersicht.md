@@ -22,6 +22,19 @@ Welche Bereiche dort stehen, legst du unter [Werkbank anpassen](#werkbank-anpass
 
 Neben den Bereichen steht, wie viel dort eingerichtet ist – etwa die Zahl der Mappentypen, Nummernkreise, installierten Pakete, aktiven Benutzer oder offenen Aufgaben. Die Zahlen stehen sofort da, wenn du die Werkbank öffnest, und ändern sich, sobald du im Bereich etwas anlegst oder löschst. Ist nichts eingerichtet, steht keine Zahl da.
 
+## Einstellungen suchen { #einstellungen-suchen }
+
+Das Suchfeld oben in der Leiste (**Einstellung suchen …**) findet nicht nur Bereiche, sondern auch **Abschnitte und Einstellungen** darin – in Benutzern, Paketen und Mappentypen ebenso wie bei Sicherung, E-Mail-Versand, Region, WebDAV-Laufwerk und Papierkorb. Jeder Treffer zeigt seinen **Pfad**, etwa *Benutzer › Jonas Beispiel › Vertretung › Abwesenheit*, darunter bei Einstellungen die **Art** (Schalter, Zahl, Auswahl …) und den **aktuellen Wert** („an, 22.12.2026 bis 06.01.2027“). Ein Abschnitt nennt die Einstellungen, die er enthält. Ein Klick springt dorthin und öffnet den Abschnitt.
+
+- **Mehrere Wörter** müssen alle vorkommen – im Pfad, im Namen oder im Wert: *abwesend jonas* findet die Abwesenheit von Jonas.
+- Der **Wortanfang** reicht, ab vier Buchstaben auch ein Teil eines Worts (*korb* findet den Papierkorb); andere Wortformen zählen mit (*abwesend* findet *Abwesenheit*). Groß und klein und Umlaute sind egal.
+- **Wörter aus dem Alltag** aus dem [Glossar](https://help.ablago.app/benutzer/aktuell/begriffe/) zählen wie die Begriffe von Ablago: *Urlaub* findet die Abwesenheit, *Backup* die Sicherung.
+- Ohne Treffer schlägt Ablago ein ähnliches Wort vor (**Meintest du Papierkorb?**); ein Klick sucht damit.
+- **Tab** vervollständigt das letzte Wort (*abwes* → *Abwesenheit*); darunter steht, was Tab einsetzen würde.
+- Die Liste aktualisiert sich nach einer kurzen Tipp-Pause. Zuoberst steht der genaueste Treffer, die Ebenen darüber folgen darunter.
+
+Geheimnisse wie Passwörter zeigt die Suche nie, nur ob eins **gesetzt** ist. Wer nur einzelne Bereiche verwaltet, findet nur deren Einstellungen.
+
 ## So arbeitest du in der Werkbank
 
 Bereiche, in denen du etwas anlegst und bearbeitest – egal ob viele oder wenige Einträge: Mappentypen, Ansichten, Nummernkreise, Automatisierungen, Pakete, Benutzer, Datenschutz-Auskünfte, Stempel, Aufgaben, Designs, Postfächer –, und Listen, die du durchsiehst – Papierkorb, Protokoll und Gemeldete Fehler –, sind **dreiteilig**: Wählst du links einen Bereich, steht in der Mitte seine Liste und rechts das Formular des gewählten Eintrags; mit dem grünen Knopf oben in der Liste legst du einen an – er nennt, was entsteht (**+ Mappentyp**, **+ Ansicht**, **+ Benutzer** …).

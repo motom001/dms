@@ -34,6 +34,8 @@ const REGELN: Regel[] = [
   // Aufträge (Zeile oben), Namen der Rollen.
   R('*', '/api/werkbank/uebersicht*', JEDER),
   R('GET', '/api/werkbank/ansicht', JEDER),
+  // Werkbank-Suche (#2204): für alle, die verwalten; die Antwort enthält nur, was die Person verwalten darf.
+  R('GET', '/api/werkbank/sucheintraege', JEDER),
   R('PUT', '/api/werkbank/ansicht', NUR_GESAMT),
   // Merkmale der Ablage (#1032): lesen alle, die verwalten (Werkbank → Nutzung); ändern nur „Gesamte Verwaltung“.
   R('GET', '/api/werkbank/merkmale', JEDER),

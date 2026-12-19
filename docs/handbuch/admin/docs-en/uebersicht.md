@@ -22,6 +22,19 @@ Which areas are there you decide under [Customise workbench](#werkbank-anpassen)
 
 Next to the areas it says how much is set up there – for instance the number of folder types, number sequences, installed packages, active users or open tasks. The numbers are there immediately when you open the workbench and change as soon as you create or delete something in the area. If nothing is set up, no number is shown.
 
+## Finding settings { #einstellungen-suchen }
+
+The search field at the top of the bar (**Find setting …**) finds not only areas but also **sections and settings** inside them – in users, packages and folder types as well as for backup, sending emails, region, WebDAV drive and bin. Each result shows its **path**, for instance *Users › Jonas Beispiel › Stand-in › Absence*, and below it, for settings, the **kind** (switch, number, choice …) and the **current value** ("on, 22 Dec 2026 to 6 Jan 2027"). A section names the settings it contains. One click jumps there and opens the section.
+
+- **Several words** must all occur – in the path, the name or the value: *absent jonas* finds Jonas's absence.
+- The **beginning of a word** is enough, from four letters on also part of a word (*mail* finds *Sending emails*); other word forms count too. Upper and lower case and umlauts do not matter.
+- **Everyday words** from the [glossary](https://help.ablago.app/benutzer/aktuell/en/begriffe/) count like Ablago's terms: *vacation* finds the absence, *trash* the bin.
+- Without results Ablago suggests a similar word (**Did you mean Bin?**); one click searches with it.
+- **Tab** completes the last word (*abs* → *Absence*); below it says what Tab would insert.
+- The list updates after a short pause in typing. The most precise result comes first, the levels above it follow below.
+
+The search never shows secrets such as passwords, only whether one is **set**. Anyone who administers only some areas finds only their settings.
+
 ## How you work in the workbench {#so-arbeitest-du-in-der-werkbank}
 
 Areas in which you create and edit something – whether there are many entries or few: folder types, views, number sequences, automations, packages, users, data protection requests, stamps, tasks, designs, mailboxes – and lists you look through – bin, log and reported errors – have **three parts**: if you choose an area on the left, its list is in the middle and the form of the chosen entry on the right; the green button at the top of the list creates one – it names what you create (**+ Folder type**, **+ View**, **+ User** …).

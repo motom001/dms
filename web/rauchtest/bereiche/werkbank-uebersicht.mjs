@@ -316,3 +316,34 @@ rauchtest('Werkbank-Übersicht: Feinabstimmung „Dienste im Netz“ – alle Be
     await api('PUT', '/api/werkbank/darf', { cookie, body: { pakete: vorher.pakete, bestaetigt: true } });
   }
 });
+
+/* ---------- Werkbank-Suche (#2204): Einstellungen mit Pfad und Wert ---------- */
+
+rauchtest('Werkbank-Suche: Einstellungen mit Pfad und Wert, Glossar, „Meintest du“, Tab, Sprung (#2204)', { als: LENA }, async (s) => {
+  await zurUebersicht(s);
+  const leiste = s.locator('.werkbankleiste');
+  const feld = leiste.getByRole('searchbox', { name: 'Werkbank durchsuchen: Bereiche und Einstellungen' });
+  // „Urlaub“ steht im Glossar bei der Abwesenheit; der Treffer nennt Pfad, Art und Wert.
+  await feld.fill('urlaub lena');
+  const abwesenheit = leiste.getByRole('link', { name: /Benutzer › Lena .* › Vertretung › Abwesenheit/ });
+  await abwesenheit.waitFor();
+  assert.match(await abwesenheit.innerText(), /Schalter · (an|aus)/);
+  // Tiefster Treffer zuerst, der Abschnitt darunter.
+  const reihe = await leiste.locator('.wbs-treffer').allInnerTexts();
+  assert.match(reihe[0], /› Abwesenheit/);
+  assert.match(reihe[1], /› Vertretung\n.*Abschnitt · enthält: Abwesenheit/);
+  // Tippfehler: „Meintest du …“ sucht mit einem Klick richtig.
+  await feld.fill('papierkrob');
+  await leiste.getByRole('button', { name: 'Meintest du Papierkorb?' }).click();
+  assert.equal(await feld.inputValue(), 'Papierkorb');
+  await leiste.getByRole('link', { name: /^Papierkorb › Aufbewahrung › Tage im Papierkorb/ }).waitFor();
+  // Tab vervollständigt das letzte Wort und bleibt im Feld.
+  await feld.fill('lena abwes');
+  await leiste.getByText('Tab ergänzt: lena Abwesenheit').waitFor();
+  await feld.press('Tab');
+  assert.equal(await feld.inputValue(), 'lena Abwesenheit ');
+  // Ein Klick springt hin und öffnet den Abschnitt.
+  await abwesenheit.click();
+  await s.waitForURL(/\/werkbank\/benutzer\/[^#]+#vertretung$/);
+  await s.locator('#vertretung').getByRole('switch').first().waitFor();
+});

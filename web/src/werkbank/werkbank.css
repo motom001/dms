@@ -63,8 +63,13 @@
 .wbgruppe { display: flex; flex-direction: column; gap: 2px; }
 .wbgruppe + .wbgruppe { margin-top: 10px; }
 .werkbanksuche { width: 100%; box-sizing: border-box; margin-bottom: 8px; }
-.wbtreffer { display: flex; flex-direction: column; }
-.wbtreffer > .leise { padding-left: 10px; margin-top: -2px; }
+/* Werkbank-Suche (#2204): Pfad (Name hervorgehoben), darunter Art und Wert; der Pfad bricht um statt abzuschneiden. */
+.wbs-treffer { flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 1px; font-size: calc(13px * var(--skala, 1)); }
+.wbs-pfad { overflow-wrap: anywhere; line-height: 1.3; }
+.wbs-teil { color: var(--leise); }
+.wbs-pfad strong { font-weight: 600; }
+.wbs-wert { color: var(--tinte); }
+.wbs > p { padding: 2px 10px; margin: 4px 0; }
 .teilkopf { margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--linie); }
 .teilkopf h2 { margin: 0 0 6px; }
 .gruppentitel { margin: 4px 10px 2px; font-size: calc(11px * var(--skala, 1)); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--leise); }
