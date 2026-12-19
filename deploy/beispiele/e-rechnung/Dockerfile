@@ -9,8 +9,11 @@
 #
 # Neue Versionen: unten Version und Prüfsumme gemeinsam ändern. Die Probe der CI (probe.sh) nennt die richtige
 # Prüfsumme, wenn sie nicht passt.
+#
+# Basis-Images mit festem Digest (Scorecard „Pinned-Dependencies“): Ein ausgetauschtes Tag bei Docker Hub käme so nicht
+# unbemerkt ins Image. Dependabot (Ökosystem docker, dieser Ordner) hebt Tag und Digest per Pull Request.
 
-FROM eclipse-temurin:21-jdk-noble AS bau
+FROM eclipse-temurin:21-jdk-noble@sha256:a14f6874e06bff96fbb3eba067a30fdb3581cf6ec59e1666b0e32b8635242138 AS bau
 ARG VALIDATOR_VERSION=1.6.3
 ARG VALIDATOR_SHA256=799e64befca97d4080e03608c80b85dd5a5ecc5f4ae4f35d1116ec2855b9a7c9
 ARG KONFIGURATION_TAG=v2026-08-31
@@ -49,7 +52,7 @@ COPY ERechnungDienst.java .
 RUN javac -encoding UTF-8 -cp /opt/kosit/validator.jar -d /opt/kosit/dienst ERechnungDienst.java \
   && chmod -R a+rX /opt/kosit
 
-FROM eclipse-temurin:21-jre-noble
+FROM eclipse-temurin:21-jre-noble@sha256:db4cf61361c5cea7f09b6bbfecfc909f5be488e00f8fb03a17c4426df1e05a25
 ARG VALIDATOR_VERSION=1.6.3
 ARG KONFIGURATION_TAG=v2026-08-31
 ARG VISUALISIERUNG_TAG=v2026-12-03

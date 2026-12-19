@@ -49,21 +49,30 @@ jobs:
       # eingeschleustes CSS allein führt keinen Code aus. Bleibt als „Niedrig“ im Bericht.
       - ruleId: 10055-6
         newRisk: Low
-      # „Private IP Disclosure“ in den Skripten der Oberfläche und in der eingebauten Hilfe: Beispiel-Netze im
-      # Anmeldeschutz („z. B. 192.168.0.0/16 – dein Heimnetz“, Platzhalter „192.168.0.0/16, 10.0.0.0/8“) und im
-      # Administratorhandbuch (Docker-Netz 172.18.0.0/16), keine Adresse eines Rechners.
+      # „Private IP Disclosure“ in den Skripten der Oberfläche und in der eingebauten Hilfe: Beispiele und Platzhalter
+      # in Texten – Netze im Anmeldeschutz („z. B. 192.168.0.0/16 – dein Heimnetz“), Adressen in Hilfetexten und
+      # Formularen („z. B. http://192.168.178.42:8123“) und im Administratorhandbuch (Docker-Netz 172.17.0.1). Keine
+      # davon ist die Adresse eines Rechners von Ablago; die Dateien sind statisch und für alle gleich. Deshalb jede
+      # private IPv4-Adresse, nur in diesen Dateien (vorher nur Netze mit .0.0, die übrigen Beispiele blieben stehen).
       - ruleId: 2
         newRisk: False Positive
-        url: .*/(assets/[^/]*\.js|hilfe/.*)
+        url: .*/(assets/[^/]*\.js|hilfe(/.*)?)
         urlRegex: true
-        evidence: (192\.168|10\.0|172\.(1[6-9]|2[0-9]|3[01]))\.0\.0
+        evidence: (10\.\d{1,3}|172\.(1[6-9]|2[0-9]|3[01])|192\.168)\.\d{1,3}\.\d{1,3}(:\d{1,5})?
         evidenceRegex: true
+      # „Information Disclosure – Suspicious Comments“ in den Skripten der eingebauten Hilfe (Material for MkDocs, etwa
+      # der verkleinerte Such-Worker): Wörter wie „TODO“ oder „query“ stehen im Code der fremden Bibliothek, nicht in
+      # Kommentaren mit Geheimnissen. Die Dateien kommen unverändert aus dem Handbuch-Bau.
+      - ruleId: 10027
+        newRisk: False Positive
+        url: .*/hilfe/.*\.js
+        urlRegex: true
       # CSP der eingebauten Hilfe mit script-src 'unsafe-inline' (server/src/http/koepfe.ts, HILFE): Material for MkDocs
       # braucht eigene Inline-Skripte. Die Seiten sind statisch aus dem Image, ohne Inhalte von Nutzern; alles andere
       # ist eng (default-src 'self', object-src 'none', form-action 'self'). Bleibt als „Niedrig“ im Bericht.
       - ruleId: 10055-5
         newRisk: Low
-        url: .*/hilfe/.*
+        url: .*/hilfe(/.*)?
         urlRegex: true
       # „Sensitive Information in URL“ für den Parameter passwoerter (/api/v1/mappen): ein Schalter, ob Passwortfelder
       # mitkommen (Wert true/false), kein Passwort. ZAP schlägt nur auf das Wort an.
