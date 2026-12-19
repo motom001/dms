@@ -73,6 +73,32 @@ function Zustandssatz({ p }: { p: PostfachAnsicht }) {
   );
 }
 
+/**
+ * Letzter Fehler beim Mailserver (#2205): leise unter dem Zustandssatz, mit Zeit und Meldung, dazu die Wege zu den
+ * Externen Diensten und – solange das Protokoll ihn hält – an die Zeile im Protokoll.
+ */
+function LetzterFehler({ f }: { f: NonNullable<PostfachAnsicht['letzterFehler']> }) {
+  return (
+    <p className="leise klein" data-zustand="letzter-fehler">
+      {t('werkbank.postfaecher.letzter-fehler', {
+        zeit: zeit(f.zeit),
+        meldung: f.meldung || t('systemzustand.extern.fehler.ohne-meldung'),
+      })}{' '}
+      <Link to="/werkbank/systemzustand#externe-dienste" className="verweis">
+        {t('werkbank.postfaecher.letzter-fehler.extern')}
+      </Link>
+      {f.kennung && Date.now() - Date.parse(f.zeit) < 24 * 3_600_000 && (
+        <>
+          {' · '}
+          <Link to={`/werkbank/protokoll?suche=${encodeURIComponent(f.kennung)}`} className="verweis">
+            {t('systemzustand.extern.fehler.protokoll')}
+          </Link>
+        </>
+      )}
+    </p>
+  );
+}
+
 /** Kurzinfo im zugeklappten Bereich. */
 function kurz(p: PostfachAnsicht, seit: string | undefined) {
   const s = p.stand;
@@ -101,6 +127,7 @@ export function PostfachStand({
   return (
     <Bereich id="stand" titel={t('werkbank.postfaecher.stand')} klappe={klappe} kurz={kurz(p, aktuell[aktuell.length - 1]?.zeit)}>
       {s.fehlerFolge > 0 ? <Gestoert p={p} aktuell={aktuell} oeffne={oeffne} /> : <Zustandssatz p={p} />}
+      {s.fehlerFolge === 0 && p.letzterFehler && <LetzterFehler f={p.letzterFehler} />}
       <div className="knoepfe">
         <Knopf
           gesperrt={geaendert && t('werkbank.postfaecher.erst-speichern')}

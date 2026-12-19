@@ -178,7 +178,7 @@ export class ApiSchluesselDienst {
    * Schlüssel für ein gekoppeltes Gerät (#1921, #1922): Stufe aus der Geräte-Tabelle, nie frei gewählt. Liefert den
    * vollständigen Schlüssel – nur dieses eine Mal, für das Gerät, das ihn abholt.
    */
-  async fuerGeraet(ich: Pick<Benutzer, 'id'>, art: GeraeteArt, herkunft: Herkunft) {
+  async fuerGeraet(ich: Pick<Benutzer, 'id'>, art: GeraeteArt, herkunft: Herkunft | null) {
     if ((await this.repo.liste(ich.id)).length >= 50) throw new Fachfehler(409, t('meldungen.apischluessel.hoechstens-50-schluessel-je'));
     const schluessel = `${PRAEFIX}${randomBytes(30).toString('base64url')}`;
     const s: ApiSchluessel = {

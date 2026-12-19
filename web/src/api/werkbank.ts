@@ -1,5 +1,6 @@
 /** Schnittstelle (#1234): Ablage aufbauen in der Werkbank: Mappentypen, Sichten, Nummernkreise, Merkmale, Berechtigungen, Ansicht, Designs, Stempel, Region, Sprachen, Organisation. */
 import type { Design } from '../design';
+import type { WerkbankSucheDaten } from '../../../shared/src/werkbank-suche';
 import type { TypenExport, TypenImportErgebnis, TypenImportVorschau } from '../../../shared/src/typendatei';
 import type { Nummernkreis } from '../../../shared/src/nummernkreis';
 import type { StempelVorlage } from '../../../shared/src/stempel';
@@ -311,6 +312,8 @@ export const werkbankApi = {
   nummernkreisLoeschen: (s: string) => anfrage<NummernkreisAnsicht[]>('DELETE', `/api/werkbank/nummernkreise/${encodeURIComponent(s)}`),
   nummernkreisZaehler: (s: string, naechster: number) =>
     anfrage<NummernkreisAnsicht[]>('POST', `/api/werkbank/nummernkreise/${encodeURIComponent(s)}/zaehler`, { naechster }),
+  /** Werkbank-Suche (#2204): Benutzer, Paket-Einstellungen und Einstellungen des Haushalts mit Wert. */
+  suche: () => anfrage<WerkbankSucheDaten>('GET', '/api/werkbank/sucheintraege'),
   region: () => anfrage<RegionStand>('GET', '/api/werkbank/region'),
   regionSetzen: (e: Partial<Region>) => anfrage<RegionStand>('PUT', '/api/werkbank/region', e),
   /** Merkmale der Ablage (#1032): lesen alle, die verwalten; ändern nur „Gesamte Verwaltung“. */

@@ -156,18 +156,20 @@ describe('Erkennung vorberechnen (#1567)', () => {
     assert.equal(m.werte.nr, 'RE-2026-0815');
     assert.equal((await x.d.dokumente.holeDokument(x.dok.id)).mappeId, neu);
     const w = { ich: { id: x.lena.id, rolle: 'admin' }, z: x.A };
-    const [e] = await x.d.nachsehen.liste(w);
+    // Die Felder der Post selbst (#2186) stehen als eigener Eintrag daneben.
+    const ohnePost = async () => (await x.d.nachsehen.liste(w)).filter((y) => y.mappe !== x.post.id);
+    const [e] = await ohnePost();
     assert.equal(e.art, 'angelegt');
     assert.equal(e.mappe, neu);
     assert.ok(e.felder.some((f) => f.key === 'nr'));
     // Noch einmal rechnen legt nichts doppelt an.
     await x.d.erkennung.vorberechnung.rechne(x.post.id);
-    assert.equal((await x.d.nachsehen.liste(w)).length, 1);
+    assert.equal((await ohnePost()).length, 1);
     const r = await x.d.nachsehen.rueckgaengig(e.id, w);
     assert.equal(r.hinweis, undefined);
     assert.equal((await x.d.dokumente.holeDokument(x.dok.id)).mappeId, x.post.id);
     await assert.rejects(x.d.mappen.holeMappe(neu), (f: Error & { status?: number }) => f.status === 404);
-    assert.deepEqual(await x.d.nachsehen.liste(w), [], 'Mappe im Papierkorb: Eintrag ausgeblendet');
+    assert.deepEqual(await ohnePost(), [], 'Mappe im Papierkorb: Eintrag ausgeblendet');
   });
 
   it('„Alles erledigen“: darf der Empfänger der Post die neue Mappe nicht lesen, legt Ablago keine an (wie #337)', async () => {
@@ -197,7 +199,11 @@ describe('Erkennung vorberechnen (#1567)', () => {
     assert.equal((await x.d.dokumente.holeDokument(x.dok.id)).mappeId, x.post.id);
     const rechnungen = await x.d.kern.repo.listeMappen(x.rechnung.id);
     assert.equal(rechnungen.length, 1, 'keine Mappe angelegt (Transaktion zurückgerollt)');
-    assert.deepEqual(await x.d.nachsehen.liste({ ich: { id: x.lena.id, rolle: 'admin' }, z: x.A }), []);
+    const liste = await x.d.nachsehen.liste({ ich: { id: x.lena.id, rolle: 'admin' }, z: x.A });
+    assert.deepEqual(
+      liste.filter((y) => y.mappe !== x.post.id),
+      [],
+    );
   });
 
   it('„Alles erledigen“: gibt es die Rechnung schon (gleiche Nummer), legt Ablago keine zweite an', async () => {

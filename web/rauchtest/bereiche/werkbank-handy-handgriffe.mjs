@@ -499,6 +499,8 @@ rauchtest(
     await s.goto(BASIS + '/werkbank/pakete');
     const liste = s.getByRole('region', { name: 'Elemente' });
     await liste.getByRole('button', { name: /^(Katalog abrufen|Nach neuen Versionen suchen)$/ }).click();
+    // Angebotene Pakete stehen im Reiter „Verfügbar“ (#2208).
+    await liste.getByRole('tab', { name: /^Verfügbar/ }).click();
     await liste
       .getByRole('link', { name: /^Haushalt/ })
       .first()

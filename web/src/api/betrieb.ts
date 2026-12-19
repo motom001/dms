@@ -746,6 +746,9 @@ export const betriebApi = {
     anfrage<DarfStand>('PUT', '/api/werkbank/darf', e),
   /** Was Ablago darf (#1562) lesen – im Mappentyp-Editor für „Wie in ‚Was Ablago darf‘“ (#1639). */
   darf: () => anfrage<DarfStand>('GET', '/api/werkbank/darf'),
+  /** Neue Post nachbearbeiten (#2186): wie viele es gibt, dann im Hintergrund starten. */
+  postNachbearbeitenZahl: () => anfrage<{ anzahl: number }>('GET', '/api/werkbank/post-nachbearbeiten'),
+  postNachbearbeiten: () => anfrage<{ anzahl: number; laeuft: boolean }>('POST', '/api/werkbank/post-nachbearbeiten'),
   /** Post automatisch zuordnen (#1639): alle Mappentypen wie in „Was Ablago darf“. */
   zuordnenAngleichen: () => anfrage<ZuordnenAusnahmen>('POST', '/api/werkbank/zuordnen-angleichen'),
   meldungErledigt: (schluessel: string) => anfrage<null>('POST', '/api/werkbank/uebersicht/erledigt', { schluessel }),

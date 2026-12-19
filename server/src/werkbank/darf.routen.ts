@@ -65,6 +65,19 @@ export function darfRouten(k: RoutenKontext): Route[] {
           }),
         ),
     },
+    // Neue Post nachbearbeiten (#2186): nach dem Wechsel auf „Alles erledigen“ – Zahl lesen, dann im Hintergrund starten.
+    {
+      methode: 'GET',
+      pfad: '/api/werkbank/post-nachbearbeiten',
+      zugang: 'admin',
+      handler: async () => ok({ anzahl: (await dienst.erkennung.nachzubearbeiten()).length }),
+    },
+    {
+      methode: 'POST',
+      pfad: '/api/werkbank/post-nachbearbeiten',
+      zugang: 'admin',
+      handler: async () => ok(await dienst.erkennung.alleNachbearbeiten()),
+    },
   ];
 }
 

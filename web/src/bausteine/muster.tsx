@@ -20,6 +20,8 @@ import { PaketChipMuster } from './paketchip/muster';
 import { EtikettMuster } from './etikett/muster';
 import { ZahlMuster } from './zahl/muster';
 import { KachelMuster } from './kachel/muster';
+import { FensterMuster } from './fenster/muster';
+import { AuswahlMuster } from './auswahl/muster';
 import { AufklapperMuster } from './aufklapper/muster';
 import { SchrittleisteMuster } from './schrittleiste/muster';
 import { WahlhakenMuster } from './wahlhaken/muster';
@@ -53,6 +55,18 @@ const BAUSTEINE: Musterbereich[] = [
     titel: () => t('oberflaeche.muster.leiste.titel'),
     text: () => t('oberflaeche.muster.leiste.text'),
     Muster: SpeicherleisteMuster,
+  },
+  {
+    id: 'auswahl',
+    titel: () => t('oberflaeche.muster.auswahl.titel'),
+    text: () => t('oberflaeche.muster.auswahl.text'),
+    Muster: AuswahlMuster,
+  },
+  {
+    id: 'fenster',
+    titel: () => t('oberflaeche.muster.fenster.titel'),
+    text: () => t('oberflaeche.muster.fenster.text'),
+    Muster: FensterMuster,
   },
   {
     id: 'reiter',

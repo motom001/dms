@@ -1,22 +1,15 @@
 /* Mein Konto (#1270): Klassen, die nur web/src/profil setzt.
    Teil der Gestaltung, eingebunden in fester Reihenfolge über stile/index.css. */
 
-/* Weg zurück zur Ablage (#1302): oben in der linken Spalte, am Handy mit 44 px Tippfläche. */
-.zurueck-ablage { margin: 0; }
-.zurueck-ablage a { display: inline-flex; align-items: center; gap: 4px; font-weight: 600; }
 /* „Meine Meldungen“ (#1331): Datum, Anfang des Textes, Status – eine Zeile je Meldung, am Handy umbrechend. */
 .meldungsliste { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
 .meldungsliste li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; padding: 8px 0; border-top: 1px solid var(--linie); }
 .meldungsliste li:first-child { border-top: 0; }
 .meldungsanfang { flex: 1 1 16em; min-width: 0; overflow-wrap: anywhere; }
 .meldungsliste [data-etikett] { margin-left: auto; }
-@media (pointer: coarse) {
-  .zurueck-ablage a { min-height: 44px; }
-}
-/* Mein Konto in der Dreiteilung (#1826); Höhe und Schritte am Handy stehen bei `.rahmen.profil` in stile/rahmen.css.
-   Links: Weg zur Ablage, wer ich bin, die Gruppen – am Handy untereinander als eigener Schritt. */
+/* Mein Konto in der Dreiteilung (#1826); Höhe und Schritte am Handy stehen bei `.kontofenster` in stile/rahmen.css.
+   Links: wer ich bin, die Gruppen – am Handy untereinander als eigener Schritt. */
 .konto-wer { display: flex; flex-direction: column; gap: 2px; padding: 0 10px; }
-.konto-wer h2 { margin: 0; }
 .konto-wer p { margin: 0; overflow-wrap: anywhere; }
 .kontoleiste .sicht .nm { white-space: normal; }
 /* Ohne Wahl (am Rechner /profil bzw. /profil/<gruppe>) ist das Erste geöffnet: am Rechner hervorgehoben, am Handy nicht,

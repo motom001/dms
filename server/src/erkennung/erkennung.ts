@@ -34,7 +34,7 @@ import { t } from '../sprache/sprache';
 import type { Zugriff } from '../kern';
 import { Fachfehler } from '../grundlagen/fehler';
 import { leise } from '../protokoll/protokoll';
-import { type Mappentyp, type Mappe, type MappenBezug, zieleVon } from '../../../shared/src/model';
+import { auswahlText, type Mappentyp, type Mappe, type MappenBezug, POST_RICHTUNG, POST_STAND, zieleVon } from '../../../shared/src/model';
 import {
   schemaFuer,
   findeAngaben,
@@ -59,6 +59,7 @@ import { Erledigen } from './erledigen';
 import { ohneRueckfrageJeTyp, type OhneRueckfrage } from '../../../shared/src/ohne-rueckfrage';
 import { liesSelbsttest, SELBSTTEST_EINSTELLUNG } from '../../../shared/src/selbsttest';
 import { stammdatenHinweise } from './stammdaten';
+import { pruefeZaehlerstaende } from './zaehlerstand';
 
 export { sichereZuordnung, type PostErkennung } from './erkennung-hilfen';
 
@@ -182,6 +183,53 @@ export class Erkennung extends ErkennungPost {
     // Vorberechnen (#1567): erst, wenn alle Dokumente der Post ihren Volltext haben und die Post noch nicht zugeordnet ist.
     if (ergebnis && !ergebnis.auto) this.vorberechnung.anstossen(m.id);
     return ergebnis;
+  }
+
+  /**
+   * Post nachbearbeiten (#2186) – bei „Neu erkennen“ und für Post, die vor „Alles erledigen“ ankam: neu erkennen und
+   * die Einstellung anwenden wie nach neuem Volltext (zuordnen, Felder füllen, anlegen). Bei „Erkennen und vorlegen“
+   * bleibt es beim Vorschlag; die Vorberechnung läuft auch bei „Nichts von sich aus“ – die Person hat es verlangt.
+   */
+  async nachbearbeiten(postId: string): Promise<void> {
+    const ergebnis = await this.fuerPost(postId);
+    if (!ergebnis) return;
+    const auto = await this.d.post.automatischZuordnen(postId, ergebnis);
+    if ('ziel' in auto) return this.erledigen.nachZuordnung(postId, auto.ziel);
+    await this.vorberechnung.rechne(postId, { auchWennAus: true });
+  }
+
+  /** Neue, eingehende Post, die sich nachbearbeiten lässt (#2186): noch nicht zugeordnet und nie automatisch. */
+  async nachzubearbeiten(): Promise<string[]> {
+    const typ = (await this.repo().listeTypen()).find((x) => x.system === 'post');
+    if (!typ) return [];
+    const neu = (await this.repo().listeMappen(typ.id)).filter(
+      (m) => auswahlText(m.werte.stand) === POST_STAND.neu && auswahlText(m.werte.richtung) !== POST_RICHTUNG.ausgehend,
+    );
+    const ids: string[] = [];
+    for (const m of neu) if (!((await this.repo().erkennungLies(m.id))?.ergebnis as PostErkennung | undefined)?.auto) ids.push(m.id);
+    return ids;
+  }
+
+  /** Läuft gerade eine Nachbearbeitung aller neuen Post (#2186)? Dann startet keine zweite. */
+  private nachbearbeitung: Promise<void> | null = null;
+
+  /**
+   * Alle neue Post nachbearbeiten (#2186), nach dem Wechsel auf „Alles erledigen“: im Hintergrund, eine nach der anderen.
+   * Gibt die Zahl zurück; was dabei geschieht, steht unter „Zum Nachsehen“.
+   */
+  async alleNachbearbeiten(): Promise<{ anzahl: number; laeuft: boolean }> {
+    if (this.nachbearbeitung) return { anzahl: 0, laeuft: true };
+    const ids = await this.nachzubearbeiten();
+    this.nachbearbeitung = (async () => {
+      for (const id of ids)
+        await this.nachbearbeiten(id).catch((x: unknown) =>
+          log.warn('Post nicht nachbearbeitet', { post: id, fehler: (x as Error).message.slice(0, 300) }),
+        );
+      log.info('Neue Post nachbearbeitet', { anzahl: ids.length });
+    })().finally(() => {
+      this.nachbearbeitung = null;
+    });
+    return { anzahl: ids.length, laeuft: true };
   }
 
   /** Für die Oberfläche bzw. die API: nur, was der Benutzer lesen darf. */
@@ -452,6 +500,10 @@ export class Erkennung extends ErkennungPost {
     // Beim Auswählen übernehmen (#1037): Werte aus vorgeschlagenen Mappen, mit den Rechten der Person – erst hier, nach
     // einer Erkennung per Paket, damit sie nie an ein KI-Paket gehen (#796).
     await this.d.mappenEingaben.vorbelegenVorschlaege(typ, { vorschlaege, bezuege, neu }, erlaubt, mappe, z);
+    // Zählerstände (#2187): ein Kilometerstand kleiner als ein früherer zum selben Fahrzeug ist nicht sicher.
+    await pruefeZaehlerstaende({ repo: this.repo(), rechte: this.d.rechtepruefung }, typ, { vorschlaege, mappe, z }).catch(
+      leise('Zählerstände prüfen', 'ablage'),
+    );
     // Stammdatenabgleich (#1555): Nennt das Dokument eine andere IBAN, Anschrift … als die verknüpfte Mappe?
     const stammdaten = text.trim()
       ? await stammdatenHinweise({ repo: this.repo(), rechte: this.d.rechtepruefung }, typ, {

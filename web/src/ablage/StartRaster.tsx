@@ -37,11 +37,10 @@ export interface KachelZusatz {
 }
 
 /** Zustand des Rasters: Kacheln aus den Einstellungen, Speichern, Ansagen, Titel und unlesbare Mappen. */
-function useStartRaster(anfangs: boolean) {
+function useStartRaster(anpassen: boolean, setAnpassen: (an: boolean) => void) {
   const d = useDaten();
   const kacheln = startKacheln(d.einstellungen);
   const alteWahl = typeof d.einstellungen[ALTE_EINSTELLUNG] === 'string' && d.einstellungen[ALTE_EINSTELLUNG] !== 'favoriten';
-  const [anpassen, setAnpassen] = useState(anfangs);
   const [ansage, setAnsage] = useState('');
   const [titel, setTitel] = useState<Record<string, string>>({});
   const [unlesbar, setUnlesbar] = useState<ReadonlySet<string>>(new Set());
@@ -98,12 +97,15 @@ function AnpassenKopf({ vorgabe, fertig, zurVorgabe }: { vorgabe: boolean; ferti
 
 export function StartRaster({
   inhalt,
-  anpassenAnfangs = false,
+  anpassen: an,
+  setAnpassen,
 }: {
   inhalt(k: StartKachel, name: string, zusatz: KachelZusatz): ReactNode;
-  anpassenAnfangs?: boolean;
+  /** Anpassen-Modus; der Knopf „Anpassen“ steht oben rechts im Kopf der Startseite (#2206, Leitsatz 7). */
+  anpassen: boolean;
+  setAnpassen(an: boolean): void;
 }) {
-  const r = useStartRaster(anpassenAnfangs);
+  const r = useStartRaster(an, setAnpassen);
   const { kacheln, anpassen, ziehen } = r;
   const sichtbar = kacheln.flatMap((k) => {
     const key = kachelSchluessel(k);
@@ -167,7 +169,7 @@ export function StartRaster({
           );
         })}
       </div>
-      {anpassen ? (
+      {anpassen && (
         <KachelDazu
           liste={kacheln}
           dazu={(k) => {
@@ -175,12 +177,6 @@ export function StartRaster({
             r.setAnsage(t('ablage.startseite.anpassen.dazu-ansage', { name: r.name(k) }));
           }}
         />
-      ) : (
-        <p className="start-anpassen-link">
-          <Knopf art="eigen" className="verweis klein" onClick={() => r.setAnpassen(true)} data-anker="startseite.anpassen">
-            {t('ablage.startseite.anpassen')}
-          </Knopf>
-        </p>
       )}
     </>
   );

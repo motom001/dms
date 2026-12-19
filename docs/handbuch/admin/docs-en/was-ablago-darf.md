@@ -11,7 +11,7 @@ The card **What Ablago may do** is at the very top of the [workbench overview](u
 | **None – only Ablago itself** | You set up folder types and workflows yourselves. What comes with Ablago, such as text recognition, still works. |
 | **Templates only** | Plus ready-made folder types and views such as Household or Contracts – without code of their own. |
 | **Also helpers that only work here** (recommended, default) | Plus packages with code of their own, such as a separator sheet or an AI on this device. Nothing leaves Ablago. |
-| **Also helpers that use services on the network** | Plus packages that use services on the network – on the internet or in your home: backup to a remote target, mail through a sending service, an AI assistant. They get content from all areas. You can exclude individual areas – see [fine-tuning](#feinabstimmung). |
+| **Also helpers that use services on the network** | Plus packages that use services on the network – on the internet or in your home: backup to a remote target, mail through a sending service, an AI assistant. They get content from all folder types. You can exclude individual folder types – see [fine-tuning](#feinabstimmung). |
 
 Ablago reads from the package itself where it belongs: without code of its own it is a template, with code and without addresses on the network a helper that only works here, with addresses on the network (including a service address from the settings) a helper that uses services on the network – whether the service runs on the internet or in your home, such as an AI on the NAS.
 
@@ -19,18 +19,18 @@ Ablago reads from the package itself where it belongs: without code of its own i
 - **Updates:** if an update lifts a package above the limit (for example it newly uses services on the network), Ablago does not install it: "The update for “Translation” newly uses services on the network – you have not allowed that." The installed version keeps running.
 - **What comes with Ablago** (built-in helpers) runs with every answer: text recognition, PDF/A, full text and conversion from the official catalogue, without internet – including their add-ons such as further languages for text recognition. A package from another publisher that replaces such a helper follows question 1.
 
-## Fine-tuning: areas for services on the network { #feinabstimmung }
+## Fine-tuning: folder types that do not go to services on the network { #feinabstimmung }
 
-“Also helpers that use services on the network” is **one decision**: packages with network access such as the AI assistant receive content from **all areas** – including post and health, including folder types added later. If you want to keep individual areas in Ablago, exclude them here:
+“Also helpers that use services on the network” is **one decision**: packages with network access such as the AI assistant receive content from **all folder types** – including post and health, including folder types added later. If you want to keep individual folder types in Ablago, exclude them here:
 
-1. Workbench → Overview → card **What Ablago may do** → open **Fine-tuning: areas for services on the network**.
-2. Remove the tick for the areas that should stay in Ablago – for example *Health* and *Post*. This takes effect immediately for all packages with network access.
+1. Workbench → Overview → card **What Ablago may do** → open **Fine-tuning: folder types that do not go to services on the network**.
+2. Remove the tick for the folder types that should stay in Ablago – for example *Health* and *Post*. This takes effect immediately for all packages with network access.
 
-The tour **Keep areas away from services on the network** (assistant → Tips) shows the way too. The folder type has the same tick under *Permissions* (“May go to services on the network”); there it is saved with **Save folder type**. The page of a package with network access and the message “Nothing went to …: the document is in the folder type …” lead here with **To the fine-tuning**.
+The tour **Keep folder types away from services on the network** (assistant → Tips) shows the way too. The folder type has the same tick under *Permissions* (“May go to services on the network”); there it is saved with **Save folder type**. The page of a package with network access and the message “Nothing went to …: the document is in the folder type …” lead here with **To the fine-tuning**.
 
-- **Packages without network access** – such as *Local AI – similarity* or text recognition – are never affected by the fine-tuning: they receive all areas, according to their permissions.
-- **When installing** a package with network access, the preview says who gets what, e.g. ““AI assistant” sends content from all areas to the address from the setting “Service address”, excluding: Health.” For the *Health* package a notice appears if a package with network access is already active.
-- **Existing installations** keep their previous list; new folder types only go out there once allowed. The overview asks once “So far only these areas go to services on the network – allow all?”. **Allow all areas** in the fine-tuning switches to “all areas”; you can then exclude individual ones again.
+- **Packages without network access** – such as *Local AI – similarity* or text recognition – are never affected by the fine-tuning: they receive all folder types, according to their permissions.
+- **When installing** a package with network access, the preview says who gets what, e.g. ““AI assistant” sends content from all folder types to the address from the setting “Service address”, excluding: Health.” For the *Health* package a notice appears if a package with network access is already active.
+- **Existing installations** keep their previous list; new folder types only go out there once allowed. The overview asks once “So far only these folder types go to services on the network – allow all?”. **Allow all folder types** in the fine-tuning switches to “all folder types”; you can then exclude individual ones again.
 - Who *sees* a folder is still up to the [permissions](berechtigungen.md) – there is no second, hidden block for services on the network there.
 
 ## Question 2: How much should Ablago do on its own? { #selbst }
@@ -43,7 +43,7 @@ The tour **Keep areas away from services on the network** (assistant → Tips) s
 | --- | --- |
 | **Nothing on its own** | Ablago recognises nothing and proposes nothing; you assign post yourselves. What bundled routines do keeps running: reminders from packages, “Post for you” and exactly read values that a routine applies. |
 | **Recognise and propose** | Ablago recognises post and proposes in **Where does this belong?** where it belongs and what goes into the fields. Nothing is applied until you confirm it. |
-| **Do everything, I check afterwards** | Ablago assigns post recognised with certainty on its own, fills **only empty fields** there from the document (never overwrites) and creates a new folder if the folder type is recognised with certainty and there is no fitting folder yet. All of it is listed under [To review](https://help.ablago.app/benutzer/aktuell/en/nachsehen/) – with **Correct**, **Wrong** and **Undo**. |
+| **Do everything, I check afterwards** | Ablago assigns post recognised with certainty on its own, fills **only empty fields** there from the document (never overwrites), enters **From**, **date** and **subject** in the post itself as long as nothing, only the day of arrival or the scanner's file name is there, and creates a new folder if the folder type is recognised with certainty and there is no fitting folder yet. All of it is listed under [To review](https://help.ablago.app/benutzer/aktuell/en/nachsehen/) – with **Correct**, **Wrong** and **Undo**. |
 
 **Services on the network:** If question 1 also says **Also helpers that use services on the network**, Ablago also fetches data a package offers for a code on the document – for example the inspection report from the KBA for the QR code of a vehicle inspection. Once per folder, right after assigning or creating it; otherwise the offer waits for the button. Fetched values go into empty fields and only replace what Ablago has just read itself (such as a misread mileage). If the folder for a link is missing, such as the testing body, Ablago creates it. Folder types you excluded under [Fine-tuning](#feinabstimmung) are left out; every fetch is listed under [External services](speicherplatz.md#externe-dienste) and under To review.
 
@@ -52,6 +52,8 @@ Values Ablago is unsure about are never applied on its own. Folder types with **
 **New folders only after a passed self-test:** Ablago creates a new folder without asking only for folder types the [self-test](texterkennung.md#selbsttest) confirms: at least 20 examples and under 1 % “sure, but wrong” – in both directions, so neither this type recognised wrongly nor another document wrongly taken for this type. Without a self-test, with an aborted one or with too few examples, it stays with the proposal. If you correct a folder type recognised with certainty twice in 30 days, Ablago proposes it again until a new self-test confirms it. Whether a folder type is filed without asking is shown in the self-test in the column **File without asking**.
 
 Before you raise to **Do everything, I check afterwards**, Ablago shows what will then change directly: Ablago itself (with the folder types that are excluded) and the packages that recognise or classify documents. It is saved only with **Understood, save**.
+
+If *New post* still holds post that arrived before the change, the card offers to handle it the same way now – with the number of letters. **Process … letters** runs in the background; what happens is listed under [To review](https://help.ablago.app/benutzer/aktuell/nachsehen/). For a single post, **Recognise again** does the same.
 
 ### Assign post automatically { #post-zuordnen }
 

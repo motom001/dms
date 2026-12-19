@@ -21,6 +21,10 @@
 @import './gemeinsam-listen.css';
 @import './gemeinsam-seiten.css';
 @import './bausteine.css';
+/* Bausteine aus @basis-app/ui (#2213): Ablagos Farben für --ba-*, dann ihr Aussehen. */
+@import './basis-app.css';
+@import '@basis-app/ui/dialog.css';
+@import '@basis-app/ui/picker.css';
 @import './rahmen.css';
 
 /* Bereiche. */

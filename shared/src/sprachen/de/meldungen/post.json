@@ -131,6 +131,8 @@
   "nachsehen.felder-teilweise": "Zurückgenommen. {felder} hat seitdem jemand geändert – das bleibt.",
   "nachsehen.bewertung-ungueltig": "Bitte „passt“ oder „falsch“ wählen.",
   "nachsehen.grund-angelegt": "Mappentyp „{typ}“ sicher erkannt, keine passende Mappe vorhanden",
+  "nachsehen.historie-post-ausgefuellt": "Von, Datum oder Betreff automatisch aus dem Dokument eingetragen",
+  "nachsehen.grund-post-ausgefuellt": "Erkannt bei „Alles erledigen, ich prüfe danach“",
   "nachsehen.grund-ausgefuellt": "Leere Felder aus dem Dokument gefüllt",
   "nachsehen.historie-ausgefuellt": "automatisch aus dem Dokument ausgefüllt",
   "nachsehen.grund-abgerufen": "Über „{paket}“ aus einem Dienst im Netz abgerufen",
