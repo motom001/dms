@@ -36,3 +36,4 @@ export { type FruehererStand, istZaehlerstand, pruefeZaehlerstand } from './plau
 export * from './fundort';
 export * from './ohne-kopf';
 export * from './standard';
+export * from './gegenprobe';
