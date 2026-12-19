@@ -1880,5 +1880,18 @@
   "stammdaten.iban-richtig-ja": "Ja, geprüft",
   "dokumente.menue.nach-regel": "Nach Regel benennen",
   "dokumente.menue.nach-regel-titel": "Name aus der Namensregel des Registers: {regel}",
-  "dokumente.nach-regel.gleich": "„{name}“ heißt schon nach der Regel – oder ihr fehlen noch Werte in der Mappe."
+  "dokumente.nach-regel.gleich": "„{name}“ heißt schon nach der Regel – oder ihr fehlen noch Werte in der Mappe.",
+  "notfall.menue": "Im Notfall",
+  "notfall.menue-titel": "Wo Verfügungen, Vollmachten und Ausweise liegen und wen man anruft – auch zum Ausdrucken",
+  "notfall.titel": "Im Notfall: {name}",
+  "notfall.einleitung": "Wo die Originale liegen und wen du anrufst – aus allem, was auf {name} zeigt und noch gilt.",
+  "notfall.lade": "Wird geladen …",
+  "notfall.leer": "Für {name} ist noch nichts eingetragen. Hier erscheinen Verfügungen, Vollmachten und Ausweise, sobald eine Mappe auf {name} zeigt.",
+  "notfall.wen-anrufen": "Wen anrufen",
+  "notfall.ohne-kontakt": "keine Telefonnummer oder E-Mail eingetragen",
+  "notfall.ueber": "Im Notfall",
+  "notfall.drucken": "Drucken",
+  "notfall.schliessen": "Schließen",
+  "notfall.verborgen_one": "Einen weiteren Eintrag darfst du nicht sehen.",
+  "notfall.verborgen_other": "{anzahl} weitere Einträge darfst du nicht sehen."
 }

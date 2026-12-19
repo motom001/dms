@@ -528,6 +528,10 @@ begriffe:
   Notfallkontakt:
     begriff: Emergency contact
     beschreibung: A person you trust who should be asked in an emergency. They appear on the emergency sheet and get a short info email, but no access.
+  Im Notfall:
+    begriff: In an emergency
+    beschreibung: A page on a person's folder (menu "Folder") that gathers what relatives need in an emergency – directives, powers of attorney and cards from packages that point to the person and still apply, with where the original is, who knows the place and who holds power of attorney, and below that whom to call. Prints on one page. Not the emergency sheet of the Workbench, which is about the key and the backup.
+    andere_sagen: [emergency folder, emergency binder]
   Sicherung:
     begriff: Backup
     beschreibung: An encrypted complete backup that can be restored in Ablago. Not an export – not readable without Ablago. With an off-site destination it exists locally, at the destination or in both places; Ablago first fetches an "off-site only" backup back before downloading, checking or restoring it.

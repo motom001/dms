@@ -50,6 +50,7 @@ import { eingeschaltetVon, postUndRollenFehler, pruefeZeitplanKarten, werkbankKa
 import { verknuepftFehler } from './automatisierungen';
 import { liste, objekt, type LeseLauf } from './lesen-lauf';
 import { pruefeRegionsregeln, REGION_DATEI_MAX, type Regionsregeln } from '../../../../shared/src/regionspaket';
+import { pruefeNotfall, type NotfallAngabe } from '../../../../shared/src/notfalluebersicht';
 
 /** Beispiele mit ihren Dokumenten; danach Dokumentenregister und Verweise zwischen den Beispielen. */
 export function liesBeispiele(l: LeseLauf, typen: PaketTyp[]) {
@@ -385,4 +386,22 @@ export function liesRegionsregeln(l: LeseLauf): { region?: Regionsregeln } {
   const { regeln, fehler } = pruefeRegionsregeln(roh);
   l.fehler.push(...fehler.map((f) => `${str(l.inhalt.region)}: ${f}`));
   return regeln ? { region: regeln } : {};
+}
+
+/**
+ * Notfall-Übersicht (#2279, `inhalt.notfall`): je eigenem Mappentyp, was die Seite „Im Notfall“ an einer Person zeigt –
+ * streng geprüft gegen die eigenen Mappentypen; Fehler mit dem Dateinamen davor. Am installierten Paket stehen die Typen
+ * dann als Kennung `paket:schluessel`.
+ */
+export function liesNotfall(l: LeseLauf, typen: PaketTyp[]): { notfall?: NotfallAngabe[] } {
+  if (!l.inhalt.notfall) return {};
+  const roh = liste(l, 'notfall');
+  const felder = new Map(
+    typen.map(
+      (ty) => [ty.schluessel, ty.felder.map((f) => ({ key: str(f.key), typ: str(f.typ), optionen: f.optionen?.map(String) }))] as const,
+    ),
+  );
+  const { angaben, fehler } = pruefeNotfall(roh, felder);
+  l.fehler.push(...fehler.map((f) => `${str(l.inhalt.notfall)}: ${f}`));
+  return angaben.length ? { notfall: angaben.map((a) => ({ ...a, typ: `${l.id}:${a.typ}` })) } : {};
 }

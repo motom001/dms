@@ -1880,5 +1880,18 @@
   "stammdaten.iban-richtig-ja": "Yes, checked",
   "dokumente.menue.nach-regel": "Name by rule",
   "dokumente.menue.nach-regel-titel": "Name from the tab's naming rule: {regel}",
-  "dokumente.nach-regel.gleich": "“{name}” already follows the rule – or the folder still lacks values for it."
+  "dokumente.nach-regel.gleich": "“{name}” already follows the rule – or the folder still lacks values for it.",
+  "notfall.menue": "In an emergency",
+  "notfall.menue-titel": "Where directives, powers of attorney and cards are kept and whom to call – also for printing",
+  "notfall.titel": "In an emergency: {name}",
+  "notfall.einleitung": "Where the originals are and whom to call – from everything that points to {name} and still applies.",
+  "notfall.lade": "Loading …",
+  "notfall.leer": "Nothing has been entered for {name} yet. Directives, powers of attorney and cards show up here as soon as a folder points to {name}.",
+  "notfall.wen-anrufen": "Whom to call",
+  "notfall.ohne-kontakt": "no phone number or email entered",
+  "notfall.ueber": "In an emergency",
+  "notfall.drucken": "Print",
+  "notfall.schliessen": "Close",
+  "notfall.verborgen_one": "You may not see one further entry.",
+  "notfall.verborgen_other": "You may not see {anzahl} further entries."
 }

@@ -309,6 +309,10 @@ See also: [Search box at the top](#suchfeld-oben), [Advanced search](#erweiterte
 <a id="historie"></a>**History** (*Historie*) · ✓ everyday word · everyone  
 The story of a folder – changes before and after, documents, bin, notes, tasks. The technical operating log, on the other hand, is called "log".
 
+<a id="im-notfall"></a>**In an emergency** (*Im Notfall*) · ✓ everyday word · everyone  
+A page on a person's folder (menu "Folder") that gathers what relatives need in an emergency – directives, powers of attorney and cards from packages that point to the person and still apply, with where the original is, who knows the place and who holds power of attorney, and below that whom to call. Prints on one page. Not the emergency sheet of the Workbench, which is about the key and the backup. Elsewhere also called: emergency folder, emergency binder.  
+See also: [Emergency sheet](#notfallblatt).
+
 <a id="brief-aus-vorlage"></a>**Letter from template** (*Brief aus Vorlage*) · ✓ everyday word · everyone  
 A template and the details of a folder become a letter as a PDF (Folder ▾ → Letter from template …) – with letterhead, address, date and subject, e.g. a cancellation for a contract. Only what the person may see is filled in, never passwords; if something is missing, the letter shows a visible gap such as [Contract number]. File as a document or download.  
 See also: [Template](#vorlage), [Own organisation](#eigene-organisation).
@@ -805,4 +809,4 @@ See also: [Version](#version).
 
 Which German words are still being discussed, which questions have been decided and which words the German texts avoid is listed on the [German page](../../begriffe/). It concerns the German wording.
 
-*As of: 2026-12-18*
+*As of: 2026-12-19*
