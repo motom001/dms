@@ -251,6 +251,7 @@ const OHNE_TUER = {
     wiederherstellung-basis
     wiederherstellung-einspielen
     wiederherstellung-hilfen
+    wiederherstellung-ziel
   `),
   sprache: namen(`
     sprache
