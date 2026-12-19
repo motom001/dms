@@ -72,7 +72,10 @@ anmelden() {
 }
 
 echo "::group::Vorbereiten: Container mit systemd ($BASIS), Paketlager"
-docker build -q --network host -t "$BILD" --build-arg "BASIS=$BASIS" "$HIER/probe" >/dev/null
+# Je System eine Stufe mit festem Digest in probe/Dockerfile: debian:13 → debian-13, ubuntu:24.04 → ubuntu-24.04.
+STUFE=$(echo "$BASIS" | tr ':' '-')
+grep -qE "^FROM [^ ]+ AS ${STUFE//./\\.}\$" "$HIER/probe/Dockerfile" || fehler "Kein System $BASIS in deploy/linux/probe/Dockerfile (Stufe $STUFE fehlt)"
+docker build -q --network host -t "$BILD" --target "$STUFE" "$HIER/probe" >/dev/null
 # Paketlager mit Wegwerf-Schlüssel.
 export GNUPGHOME="$arbeit/gnupg"
 mkdir -m 700 "$GNUPGHOME"
