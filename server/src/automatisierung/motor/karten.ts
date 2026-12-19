@@ -49,7 +49,8 @@ export interface KartenKontext {
   laufId?: string;
   anlassArt?: string;
   /** Karten nach außen (#671): Ausgangskorb und Adresse von Ablago (für Links und den Hinweissatz der E-Mail). */
-  aussen?: { ausleitung: Ausleitung; basis: () => string };
+  /** frei (#1564): Gehen die Karten nach außen gerade? undefined = ja (ohne Prüfung, Tests). */
+  aussen?: { ausleitung: Ausleitung; basis: () => string; frei?: () => Promise<{ frei: boolean; grund?: string }> | undefined };
 }
 /**
  * Die Karte hat nichts zu tun, weil ihr Ziel fehlt (#1082: Paket entfernt oder ohne das Ereignis) – der Schritt gilt als

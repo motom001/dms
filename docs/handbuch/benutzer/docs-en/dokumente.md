@@ -31,7 +31,9 @@ Next to every PDF and image (JPEG, PNG) there is a **small preview of the first 
 - **Pages one below the other:** Ablago shows PDFs and archive versions as when [taking over new post](post.md): as pages in the full width of the column, one below the other – without a thumbnail sidebar and without a second scroll bar; you simply keep scrolling with the folder. For long documents Ablago loads the pages only when you get close to them. Above the pages it says **Page 3 of 12**; the number follows as you scroll. To jump, click into the number (or Tab into it), type e.g. 27 and press Enter – page 27 is then at the top. On a computer this header stays at the top while you scroll. Images (JPEG, PNG) are shown as a whole, as before.
 - **In new tab** above the viewer opens the document in your browser's viewer. Use it when you want to **search** the document, **select and copy text** or **print** it.
 - **Below the name**, one line tells you what you need to know about the document: type, pages, size, date, origin, who uploaded it, version and archive number. If it came in through an inbox channel, the line names the way and for whom, e.g. *by email · for Lena* (email inbox with “for”) or *from the intake folder · for Jonas* (a person’s folder); if nobody is set, only the way is shown. Below the viewer is **About this document** with text, archive version, archive number, receipt and versions; without the viewer, **⋯ → About this document** opens it.
-- **⋯** next to every document holds everything else, in groups: *View* (in a new tab, show text), *Download*, *Edit* (pages, shrink, redact, new version) and *Organise* (attach to, archive number, versions). At the very bottom is **Remove**.
+- **⋯** next to every document holds everything else, in groups: *View* (in a new tab, show text), *Download*, *Edit* (pages, shrink, redact, new version) and *Organise* (attach to, archive number, versions). At the very bottom is **Remove**. A **right-click** on the row opens the same menu right at the mouse pointer; **Shift + right-click** gives you your browser's menu.
+- **A quick look:** rest the mouse on the preview image for a moment and the first page appears large next to it. That way you find the right document without opening it.
+- **View large:** a click on the preview image opens the document in a large window above the folder. **Previous** and **Next** (or the arrow keys ← and →) page through the documents of the folder, **⋯** holds the same actions as on the row. **Esc**, **Close** or the back button take you back. On a phone the window fills the screen.
 - **All other files** (e.g. Word, Excel) can only be downloaded and then opened in their program.
 
 **When viewing, Ablago doesn't run anything from the PDF and doesn't load anything.** A PDF can contain scripts, automatic actions, forms that send data and attached files – the viewer shows a cleaned copy without any of that. Links in the PDF only open when you click them. If a PDF can't be cleaned (e.g. encrypted or damaged), a short notice appears instead of the viewer; you can still download it.
@@ -77,6 +79,15 @@ Payslips, medical reports or bank statements often come as a PDF with a password
 
     !!! warning "What protects it afterwards"
         After unlocking, it is no longer the PDF password that protects the document but Ablago: the permissions on the folder and the encryption of the Library and the backup. Whoever may read the folder sees the document without a password – for your parents' doctors' letters, for example, your siblings, as far as their permissions allow. So think beforehand about where the document is and who may read it. The unlocked version goes into the backup and the full export too.
+
+### Checking e-invoices and showing them readable { #e-rechnung-pruefen }
+
+If whoever administers Ablago has set up the **e-invoice add-on service**, Ablago checks every e-invoice (XRechnung as `.xml`, ZUGFeRD or Factur-X in the PDF) as soon as you open it. Above the document it then says, for example, **Valid e-invoice** or **E-invoice with 2 errors**, plus which rules it was checked against.
+
+- **Show readable** opens the invoice in a new tab as a clear page: issuer, recipient, items, amounts, payment details. An XRechnung as `.xml` is shown like this straight away instead of just "cannot be displayed".
+- Fold out the **messages** below the result: for each error or warning the rule (e.g. `BR-DE-15`) and what is missing. With errors, an authority for example won't accept the invoice – ask the issuer for a corrected one.
+- For some formats (ZUGFeRD BASIC or EXTENDED) there are no checking rules; it then says "there are no checking rules for this format", and showing it readable still works.
+- The **original** stays unchanged and is what is filed and passed on.
 
 ### On the phone: showing a document {#am-handy-dokument-vorzeigen}
 
@@ -287,6 +298,8 @@ If **versioning** is switched on for a document tab (whoever administers Ablago 
 - The folder's [history](zusammenarbeit.md#historie) records every rename with old and new name.
 - **Archive mode:** while the folder's retention period runs, a document can't be renamed – just as it can't be deleted.
 - Enclosures are renamed as before on their row via **⋯ → Rename** ([Enclosures](#anlagen)); there is no original name there.
+
+**Naming rule:** if the tab has a naming rule (set on the folder type in the Workbench), new documents get their name from it when uploaded and when filed from the post, e.g. `2026-11-03 Example City Utilities Annual statement.pdf`. **⋯ → Name by rule** brings older documents in line. If the folder still lacks the values for the rule, the name stays.
 
 ## Archive number { #archivnummer }
 

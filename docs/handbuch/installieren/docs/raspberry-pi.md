@@ -1,7 +1,7 @@
 # Raspberry Pi – Schritt für Schritt
 
 !!! info "Geprüft: Vorlage und arm64-Image automatisch, Gerät noch nicht"
-    Das Image für arm64 prüfen die Rechner von GitHub bei jeder Änderung auf einem echten ARM-Rechner, die Vorlage startet dort probehalber (amd64). Von einem Raspberry Pi gibt es noch keine Meldung; für das Projekt suchen wir einen Raspberry Pi 5 ([#589](https://github.com/motom001/dms/issues/589)). Was das heißt, steht unter [Geprüfte Plattformen](plattformen.md).
+    Das Image für arm64 prüfen die Rechner von GitHub bei jeder Änderung auf einem echten ARM-Rechner, die Vorlage startet dort probehalber (amd64). Von einem Raspberry Pi gibt es noch keine Meldung; für das Projekt suchen wir einen Raspberry Pi 5 ([#589](https://github.com/motom001/dms/discussions/2092)). Was das heißt, steht unter [Geprüfte Plattformen](plattformen.md).
 
 Mit dieser Anleitung bringst du Ablago auf einem **Raspberry Pi 4 oder 5** zum Laufen – vom Auspacken bis zur ersten Anmeldung. Du brauchst dafür keine IT-Kenntnisse. Ein paar Befehle tippst du ab oder kopierst sie, jeder ist erklärt. Rechne mit **etwa einer Stunde**, das meiste davon ist Warten.
 
@@ -393,6 +393,7 @@ docker run -d --name dms-test -p 8099:3000 \
   -v "$HOME/dms-test/geheim:/data/geheim" \
   -v "$HOME/dms-test/sicherung:/data/sicherung" \
   -v "$HOME/dms-test/postgres:/data/postgres" \
+  -e ABLAGO_LASTTEST_DATEN=ja \
   ghcr.io/motom001/dms-komplett:stabil
 until curl -fsS http://127.0.0.1:8099/api/konto/status >/dev/null; do sleep 5; done; echo bereit
 ```
@@ -415,22 +416,21 @@ Hier misst du, wie lange das Paket **Texterkennung** auf dem Pi für eine Seite 
 
 1. Öffne `http://dms.local:8099` und melde dich mit dem Konto an, das der Lasttest angelegt hat: E-Mail `lena@example.org`, Passwort `lasttest-passwort-1`. (Beides gilt nur für diese Test-Installation, die du danach löschst.)
 2. **Werkbank → Pakete** → **Katalog abrufen** → bei **Texterkennung** auf **Installieren** und die Rechte bestätigen.
-3. **Werkbank → Lasttest-Daten** – der Bereich ist in der Leiste ausgeblendet; unten in der Leiste stehen die ausgeblendeten Bereiche, ein Klick zeigt sie. Dort einstellen:
-    - **Anzahl:** `20`
-    - **Startwert:** `pi-probe-1` – so bekommen alle, die messen, **dieselben** Dokumente, und die Zeiten lassen sich vergleichen.
-    - Haken bei **Dokumente erzeugen**, **Mappen mit Dokumenten** auf 100 %, **Dokumente je Mappe** von 1 bis 1.
-    - Bei **Mischung** den Regler **„Gescanntes“ PDF** ganz nach rechts auf 100 % (die anderen gehen von selbst auf 0 %).
-    - Schreib die Zahl aus der **Abschätzung** auf: „≈ … Seiten für die Texterkennung“.
+3. Zurück im Terminal: Leg 20 Mappen mit je einem „gescannten“ PDF an. Der Startwert `pi-probe-1` sorgt dafür, dass alle, die messen, **dieselben** Dokumente bekommen und sich die Zeiten vergleichen lassen:
 
-    ![Werkbank → Lasttest-Daten](bilder/werkbank-demo.png)
+    ```sh
+    docker exec -it dms-test dms-lasttest scans --anzahl 20 --startwert pi-probe-1
+    ```
 
-4. **Lasttest-Daten erzeugen** klicken. Sobald darunter „… Lasttest-Mappen und … Dokumente erzeugt“ steht, **Uhrzeit notieren**.
+    Schreib die Zahl auf, die der Befehl zuerst nennt: „… Seiten für die Texterkennung“.
+
+4. Sobald der Befehl „Erzeugt um … Uhr“ meldet, **Uhrzeit notieren**.
 5. **Werkbank → Pakete → Text aus PDF und Texterkennung** öffnen und ab und zu neu laden. Wenn unter *Texterkennung für Scans und Bilder* **nichts mehr wartet**, wieder **Uhrzeit notieren**.
 6. **Rechnen:** Minuten × 60 ÷ Seiten = **Sekunden je Seite**. Beispiel: 6 Minuten für 45 Seiten → 360 ÷ 45 = 8 Sekunden je Seite.
 
 ### Zurückmelden
 
-Öffne das Formular **[Messergebnis Lasttest](https://github.com/motom001/dms/issues/new?template=messergebnis-lasttest.yml)** auf GitHub (dafür brauchst du ein kostenloses Konto bei GitHub):
+Öffne das Formular **[Messergebnis Lasttest](https://github.com/motom001/dms/discussions/new?category=messergebnisse-load-test-results)** auf GitHub (dafür brauchst du ein kostenloses Konto bei GitHub):
 
 - **Gerät/Modell:** z. B. `Raspberry Pi 5 (8 GB)`
 - **Image:** *dms-komplett* (die Test-Installation)
@@ -444,7 +444,7 @@ Hier misst du, wie lange das Paket **Texterkennung** auf dem Pi für eine Seite 
     Dauer 6 Minuten → etwa 8 Sekunden je Seite. Paket Texterkennung, Version laut Werkbank → Pakete: …
     ```
 
-Statt des Formulars geht auch ein Kommentar in [Issue #576](https://github.com/motom001/dms/issues/576). **Der Beitrag ist öffentlich:** Der Ergebnisblock enthält keine Namen und Adressen – füg auch selbst keine hinzu (keine IP-Adressen, keine Rechnernamen, keine Bildschirmfotos mit echten Unterlagen).
+Was andere gemessen haben, steht in der Kategorie [Messergebnisse](https://github.com/motom001/dms/discussions/categories/messergebnisse-load-test-results). **Der Beitrag ist öffentlich:** Der Ergebnisblock enthält keine Namen und Adressen – füg auch selbst keine hinzu (keine IP-Adressen, keine Rechnernamen, keine Bildschirmfotos mit echten Unterlagen).
 
 ### Aufräumen
 

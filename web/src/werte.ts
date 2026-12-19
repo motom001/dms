@@ -49,8 +49,9 @@ export function zuRoh(f: Feld, v: Wert | undefined): Roh {
       // Mit den Nachkommastellen der Währung (#1608): „12,50“, nicht „12,5“.
       return { betrag: b && typeof b.betrag === 'number' ? betragZahl(b.betrag, waehrung) : '', waehrung };
     }
+    // Nie gesetzt (#2190) bleibt leer – erst ein Klick macht daraus „ja“ oder „nein“.
     case 'janein':
-      return !!v;
+      return v == null ? '' : !!v;
     case 'passwort':
       return istPasswortWert(v) ? { ...leeresPasswort, gesetzt: !!v.gesetzt, lesbar: v.lesbar !== false } : leeresPasswort;
     case 'auswahl':
@@ -82,7 +83,7 @@ export function ausRoh(f: Feld, r: Roh | undefined): Wert {
       return { betrag: n, waehrung: (b?.waehrung || formate().waehrung).trim().toUpperCase() };
     }
     case 'janein':
-      return !!r;
+      return r === '' || r == null ? null : !!r;
     case 'passwort': {
       const p = (r ?? leeresPasswort) as RohPasswort;
       if (p.neu) return { neu: p.neu };
@@ -111,7 +112,8 @@ export function standardRoh(mappentyp: Mappentyp): RohWerte {
   const r: RohWerte = {};
   for (const f of wertfelder(mappentyp.felder)) {
     const s = f.standard;
-    if (f.typ === 'janein') r[f.key] = s === true || s === 'true';
+    // Ja/Nein (#2190): nur ein Standard „ja“ setzt den Haken; sonst bleibt das Feld unberührt (leer), nicht „nein“.
+    if (f.typ === 'janein') r[f.key] = s === true || s === 'true' ? true : '';
     else if (f.typ === 'passwort') r[f.key] = leeresPasswort;
     else if (f.typ === 'zeitraum') r[f.key] = zeitraumRoh(s);
     else if (f.typ === 'prozent') {

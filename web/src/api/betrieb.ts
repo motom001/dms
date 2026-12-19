@@ -4,10 +4,12 @@ import type { UeberfluessigeVariable } from '../../../shared/src/umgebungsvariab
 import type { Akzeptiert, Schwere } from '../../../shared/src/meldungen';
 import type { Darf, DarfStand } from '../../../shared/src/darf';
 import type { EmpfohlenesPaket } from '../../../shared/src/pakete';
+import type { GehaeufteFehler } from '../../../shared/src/paketreiter';
 import type { Auftrag } from '../../../shared/src/auftrag';
 import type { BudgetStand, KostenEinstellung } from '../../../shared/src/extern';
 import type { Notfallkontakt, NotfallkontaktEingabe, NotfallkontakteStand, NotfallMailStand } from '../../../shared/src/notfallkontakte';
 import { anfrage } from './anfrage';
+import { beobachte } from '../auftrag-fertig';
 import type { ExportUmzug, KontaktZuordnung, VollexportStand, WartungOeffentlich } from './konto';
 import type { EinrichtungStand, MailSuche, SicherungSchlank, SicherungsMeta, Verbindung, WhLauf } from './einrichtung';
 import type { WerkzeugArt, Werkzeuge } from '../../../shared/src/werkzeuge';
@@ -344,6 +346,8 @@ export interface WerkbankUebersicht {
   /** #1312: fehlende eingebaute Werkzeuge (leer, wenn alles da ist oder noch nicht geprüft wurde). */
   werkzeugeFehlen?: WerkzeugArt[];
   aufgaben: { offen: number; ohneEmpfaenger: number };
+  /** #1920: Bitten um ein Paket, das zu einem Brief in „Neue Post“ passt (nur noch nicht installierte). */
+  paketBitten?: Array<{ paket: string; paketName: string; typName: string; post: string; von: { id: string; name: string }; am: string }>;
   /** #798: offene Fälle – Aufgaben bei Personen ohne Leserecht. */
   ohneLeserecht?: number;
   /** #877: Dokumentdateien, die beim Lesen fehlten und noch fehlen. */
@@ -416,7 +420,7 @@ export interface WerkbankUebersicht {
   /** ABLAGO_LASTTEST gesetzt, aber nicht gestartet, weil hier echte Daten liegen (#612). */
   lasttestAbbruch?: string | null;
   /** Beispiel-Mappen aus Paketen (#988, Beispiel-Ablage); 0 = keine. */
-  beispielablage?: number;
+  demodaten?: number;
   /** Einrichtungsassistent (#119): übersprungene Schritte. */
   einrichtung?: EinrichtungStand | null;
   /** Pakete, deren Pflicht-Einstellungen fehlen (#405) – Aufgabe für den Administrator. */
@@ -444,6 +448,8 @@ export interface WerkbankUebersicht {
   angehalten?: Array<{ id: string; name: string; grund: string }>;
   /** Beschädigte Pakete (#1551): eigene Teile fehlen. */
   beschaedigt?: Array<{ id: string; name: string }>;
+  /** Pakete, bei denen sich Fehler häufen (#1314): Art der meisten Fehlschläge und Zahlen der letzten 24 Stunden. */
+  fehlerGehaeuft?: Array<{ id: string; name: string } & GehaeufteFehler>;
   /** Post automatisch zuordnen (#1639): Mappentypen mit „Hier nie“, bisher eingeschaltete und ob einmal „alle angleichen?“ steht. */
   zuordnen?: ZuordnenAusnahmen | null;
 }
@@ -624,7 +630,13 @@ export const betriebApi = {
   sicherungHolen: (name: string, paket: string) =>
     anfrage<SicherungsLauf>('POST', `/api/werkbank/sicherung/${encodeURIComponent(name)}/holen`, { paket }),
   sicherungLauf: () => anfrage<SicherungsLauf | null>('GET', '/api/werkbank/sicherung/lauf'),
-  sicherungJetzt: (wozu?: string) => anfrage<SicherungsLauf>('POST', '/api/werkbank/sicherung/jetzt', wozu ? { wozu } : {}),
+  /** Jetzt sichern; dieser Tab meldet das Ende ruhig, auch nach dem Verlassen der Seite (#2181). */
+  sicherungJetzt: (wozu?: string) =>
+    anfrage<SicherungsLauf>('POST', '/api/werkbank/sicherung/jetzt', wozu ? { wozu } : {}).then((l) => {
+      if (l?.status === 'laeuft')
+        beobachte({ quelle: 'sicherung', id: l.gestartet, titel: l.titel, pfad: location.pathname + location.search });
+      return l;
+    }),
   sicherungWozu: (name: string, wozu: string) =>
     anfrage<{ wozu: string | null }>('PUT', `/api/werkbank/sicherung/${encodeURIComponent(name)}/wozu`, { wozu }),
   sicherungAusblenden: (namen: string[]) => anfrage<{ namen: string[] }>('POST', '/api/werkbank/sicherung/ausblenden', { namen }),
@@ -734,6 +746,9 @@ export const betriebApi = {
     anfrage<DarfStand>('PUT', '/api/werkbank/darf', e),
   /** Was Ablago darf (#1562) lesen – im Mappentyp-Editor für „Wie in ‚Was Ablago darf‘“ (#1639). */
   darf: () => anfrage<DarfStand>('GET', '/api/werkbank/darf'),
+  /** Neue Post nachbearbeiten (#2186): wie viele es gibt, dann im Hintergrund starten. */
+  postNachbearbeitenZahl: () => anfrage<{ anzahl: number }>('GET', '/api/werkbank/post-nachbearbeiten'),
+  postNachbearbeiten: () => anfrage<{ anzahl: number; laeuft: boolean }>('POST', '/api/werkbank/post-nachbearbeiten'),
   /** Post automatisch zuordnen (#1639): alle Mappentypen wie in „Was Ablago darf“. */
   zuordnenAngleichen: () => anfrage<ZuordnenAusnahmen>('POST', '/api/werkbank/zuordnen-angleichen'),
   meldungErledigt: (schluessel: string) => anfrage<null>('POST', '/api/werkbank/uebersicht/erledigt', { schluessel }),

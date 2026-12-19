@@ -1,6 +1,6 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { angehaltenGrund } from './angehalten';
-import { Aufklapper, Etikett, Feld, Knopf, type KnopfErgebnis, KnopfLink, Schalter } from '../../bausteine';
+import { Aufklapper, Etikett, Feld, Knopf, type KnopfErgebnis, KnopfLink, Reiter, ReiterFlaeche, Schalter } from '../../bausteine';
 import {
   herkunftText,
   KATALOG_LINK_REL,
@@ -25,6 +25,7 @@ import type { PaketeZustand } from '../paketeZustand';
 import { Herausgeber } from '../PaketVorschau';
 import { ALLE, datum, SAMMEL, UPLOAD } from './pfade';
 import { MitgeliefertListe } from '../mitgeliefert/liste';
+import { NeueErgaenzungen, useNeueErgaenzungen } from './neue-ergaenzungen';
 import type { MitgeliefertZustand } from '../mitgeliefert/zustand';
 
 /**
@@ -119,16 +120,20 @@ function Expertenbereich({ z }: { z: PaketeZustand }) {
   );
 }
 
-/** Installiert: selbst erstellte (#652) und installierte Pakete mit neuer Version und „Einstellungen nötig“. */
-function Installiert({ z, offen }: { z: PaketeZustand; offen?: string }) {
-  const installiert = z.stand?.installiert ?? [];
+/**
+ * Installiert: selbst erstellte (#652) und installierte Pakete mit neuer Version und „Einstellungen nötig“. `nurNeue`
+ * (Reiter „Neue Versionen“, #2208): nur die installierten Pakete mit neuerer Version.
+ */
+function Installiert({ z, offen, nurNeue }: { z: PaketeZustand; offen?: string; nurNeue?: boolean }) {
   const neuer = (id: string) => z.updates.find((u) => u.id === id);
+  const installiert = (z.stand?.installiert ?? []).filter((p) => !nurNeue || neuer(p.id));
+  const selbst = nurNeue ? [] : (z.selbst ?? []);
   if (!z.stand) return <p className="leise">{t('werkbank.pakete.lade')}</p>;
-  if (!installiert.length && !z.selbst?.length)
-    return <p className="leise leerliste">{t('werkbank.pakete.noch-keine-pakete-installiert')}</p>;
+  if (nurNeue && !installiert.length) return <p className="leise leerliste">{t('werkbank.pakete.alle.nichts')}</p>;
+  if (!installiert.length && !selbst.length) return <p className="leise leerliste">{t('werkbank.pakete.noch-keine-pakete-installiert')}</p>;
   return (
     <ul className="mappenliste">
-      {(z.selbst ?? []).map((p) => (
+      {selbst.map((p) => (
         <li key={`selbst|${p.id}`}>
           <Link to={`/werkbank/pakete/${SELBST}${p.id}`} className={`eintrag werk ${offen === `${SELBST}${p.id}` ? 'an' : ''}`}>
             <span className="titel">
@@ -185,11 +190,82 @@ function Installiert({ z, offen }: { z: PaketeZustand; offen?: string }) {
   );
 }
 
+/** Wie viele Pakete die Kataloge anbieten, die noch nicht installiert sind (wie in PaketeVerfuegbar). */
+function verfuegbarZahl(z: PaketeZustand): number {
+  const installiert = z.stand?.installiert ?? [];
+  const ids = new Set(
+    (z.kataloge?.liste ?? []).flatMap((k) =>
+      (k.katalog?.pakete ?? []).filter((p) => !installiert.some((i) => i.id === p.id || p.ersetzt?.includes(i.id))).map((p) => p.id),
+    ),
+  );
+  return ids.size;
+}
+
+type ListenReiter = 'installiert' | 'neu' | 'verfuegbar';
+
+/**
+ * Welcher Reiter der Liste offen ist (#2208): zuerst „Installiert“; bringt ein Abruf neue Versionen, „Neue Versionen“,
+ * sonst nach dem ersten Abruf ohne installierte Pakete „Verfügbar“.
+ */
+function useListenReiter(z: PaketeZustand): [ListenReiter, (r: ListenReiter) => void] {
+  const [reiter, setReiter] = useState<ListenReiter>(() => (z.updates.length ? 'neu' : 'installiert'));
+  const abruf = useRef(z.kataloge?.abgerufen);
+  useEffect(() => {
+    const neu = z.kataloge?.abgerufen;
+    if (!neu || neu === abruf.current) return;
+    abruf.current = neu;
+    if (z.updates.length) setReiter('neu');
+    else if (!z.stand?.installiert.length) setReiter('verfuegbar');
+  }, [z.kataloge?.abgerufen, z.updates.length, z.stand?.installiert.length]);
+  return [reiter, setReiter];
+}
+
+/** Reiter „Neue Versionen“ (#2208): „Alle aktualisieren“ und die installierten Pakete mit neuer Version. */
+function NeueVersionen({ z, offen }: { z: PaketeZustand; offen?: string }) {
+  return (
+    <>
+      {z.updates.length > 0 && (
+        <div className="knoepfe">
+          <KnopfLink to={`/werkbank/pakete/${ALLE}`} art="haupt" className={offen === ALLE ? 'an' : undefined} anker="werkbank.pakete.alle">
+            {t('werkbank.pakete.alle-aktualisieren', { anzahl: z.updates.length })}
+          </KnopfLink>
+        </div>
+      )}
+      <Installiert z={z} offen={offen} nurNeue />
+    </>
+  );
+}
+
+/** Reiter „Verfügbar“ (#2208): Kataloge, ihre Fehler, die angebotenen Pakete und die Herkunft des offiziellen Katalogs. */
+function Verfuegbar({ z, offen }: { z: PaketeZustand; offen?: string }) {
+  return (
+    <>
+      <KatalogAnsehen z={z} />
+      {z.kataloge?.liste
+        .filter((k) => k.fehler)
+        .map((k) => (
+          <div key={k.url} className="hinweis warn klein">
+            <p>
+              {k.offiziell ? t('werkbank.pakete.offizieller-katalog') : host(k.url)}: {k.fehler}
+            </p>
+          </div>
+        ))}
+      {/* Verfügbar (#1048): empfohlen, weitere Pakete, Sprachen über den Filter, Ergänzungen beim Hauptpaket, Suche. */}
+      <PaketeVerfuegbar z={z} offen={offen} />
+      {/* Herkunft des offiziellen Katalogs (#594): signiert, nicht signiert (Stufe 1: nur Warnung) oder ungültig. */}
+      <HerkunftZeile p={z.kataloge?.liste.find((k) => k.offiziell)?.pruefung} />
+    </>
+  );
+}
+
 export function PaketeListe({ z, offen, mitgeliefert }: { z: PaketeZustand; offen?: string; mitgeliefert: MitgeliefertZustand }) {
   const installiert: InstalliertesPaket[] = z.stand?.installiert ?? [];
+  // Neue Ergänzungen zu installierten Paketen (#1720): Hinweis oben und Zahl am Knopf.
+  const ergaenzungen = useNeueErgaenzungen(z);
+  const [reiter, setReiter] = useListenReiter(z);
   const abrufErgebnis = useMemo(
-    () => ergebnisDesAbrufs(z.kataloge, z.updates, installiert.length > 0),
-    [z.kataloge, z.updates, installiert.length],
+    () => ergebnisDesAbrufs(z.kataloge, z.updates, installiert.length > 0, ergaenzungen.anzahl),
+    [z.kataloge, z.updates, installiert.length, ergaenzungen.anzahl],
   );
   return (
     <>
@@ -221,32 +297,32 @@ export function PaketeListe({ z, offen, mitgeliefert }: { z: PaketeZustand; offe
           <p>{z.fehler}</p>
         </div>
       )}
-      <div className="zeile-zwischen">
-        <h2 className="ueber">{t('werkbank.pakete.installiert')}</h2>
-        {z.updates.length > 0 && (
-          <KnopfLink to={`/werkbank/pakete/${ALLE}`} art="haupt" className={offen === ALLE ? 'an' : undefined} anker="werkbank.pakete.alle">
-            {t('werkbank.pakete.alle-aktualisieren', { anzahl: z.updates.length })}
-          </KnopfLink>
+      <NeueErgaenzungen n={ergaenzungen} />
+      {/* Drei Reiter mit Anzahl, in jeder App gleich (#2208, nach basis-app #416). */}
+      <Reiter
+        id="pakete-liste"
+        wert={reiter}
+        setze={setReiter}
+        beschriftung={t('werkbank.pakete.reiter.beschriftung')}
+        anker="werkbank.pakete.reiter"
+        className="pakete-reiter"
+        wahlen={[
+          { wert: 'installiert', text: t('werkbank.pakete.installiert'), anzahl: installiert.length + (z.selbst?.length ?? 0) },
+          { wert: 'neu', text: t('werkbank.pakete.reiter.neu'), anzahl: z.updates.length },
+          { wert: 'verfuegbar', text: t('werkbank.pakete.verfuegbar'), anzahl: z.kataloge ? verfuegbarZahl(z) : undefined },
+        ]}
+      />
+      <ReiterFlaeche id="pakete-liste" wert={reiter}>
+        {reiter === 'installiert' && (
+          <>
+            <Installiert z={z} offen={offen} />
+            {/* Von Ablago mitgeliefert (#1570): eigener Abschnitt unter den installierten Paketen. */}
+            <MitgeliefertListe z={mitgeliefert} offen={offen} />
+          </>
         )}
-      </div>
-      <Installiert z={z} offen={offen} />
-      {/* Von Ablago mitgeliefert (#1570): eigener Abschnitt unter den installierten Paketen. */}
-      <MitgeliefertListe z={mitgeliefert} offen={offen} />
-      <h2 className="ueber">{t('werkbank.pakete.verfuegbar')}</h2>
-      <KatalogAnsehen z={z} />
-      {z.kataloge?.liste
-        .filter((k) => k.fehler)
-        .map((k) => (
-          <div key={k.url} className="hinweis warn klein">
-            <p>
-              {k.offiziell ? t('werkbank.pakete.offizieller-katalog') : host(k.url)}: {k.fehler}
-            </p>
-          </div>
-        ))}
-      {/* Verfügbar (#1048): empfohlen, weitere Pakete, Sprachen über den Filter, Ergänzungen beim Hauptpaket, Suche. */}
-      <PaketeVerfuegbar z={z} offen={offen} />
-      {/* Herkunft des offiziellen Katalogs (#594): signiert, nicht signiert (Stufe 1: nur Warnung) oder ungültig. */}
-      <HerkunftZeile p={z.kataloge?.liste.find((k) => k.offiziell)?.pruefung} />
+        {reiter === 'neu' && <NeueVersionen z={z} offen={offen} />}
+        {reiter === 'verfuegbar' && <Verfuegbar z={z} offen={offen} />}
+      </ReiterFlaeche>
     </>
   );
 }
@@ -255,14 +331,22 @@ export function PaketeListe({ z, offen, mitgeliefert }: { z: PaketeZustand; offe
  * Rückmeldung nach dem Abruf (#1168), am Knopf: Uhrzeit und Ergebnis – „3 neue Versionen“, „Alles aktuell“ oder ohne
  * installierte Pakete nur „Katalog abgerufen“. Ist kein Katalog erreichbar, steht das dort; die Gründe stehen über der Liste.
  */
-function ergebnisDesAbrufs(k: PaketeZustand['kataloge'], updates: NeueVersion[], mitInstalliert: boolean): KnopfErgebnis | null {
+function ergebnisDesAbrufs(
+  k: PaketeZustand['kataloge'],
+  updates: NeueVersion[],
+  mitInstalliert: boolean,
+  ergaenzungen = 0,
+): KnopfErgebnis | null {
   if (!k) return null;
   const zeit = new Date(k.abgerufen).toLocaleTimeString(gebietsschema(), { timeStyle: 'short' });
   if (!k.liste.some((x) => x.katalog)) return { art: 'warn', text: t('werkbank.pakete.abruf.fehler', { zeit }) };
   if (!mitInstalliert) return { art: 'gut', text: t('werkbank.pakete.abruf.katalog', { zeit }) };
-  return updates.length
-    ? { art: 'info', text: t('werkbank.pakete.abruf.neu', { zeit, anzahl: updates.length }) }
-    : { art: 'gut', text: t('werkbank.pakete.abruf.aktuell', { zeit }) };
+  const text = updates.length
+    ? t('werkbank.pakete.abruf.neu', { zeit, anzahl: updates.length })
+    : t('werkbank.pakete.abruf.aktuell', { zeit });
+  // Neue Ergänzungen (#1720) hängen hinten an: „Alles aktuell · 1 neue Ergänzung“.
+  if (ergaenzungen) return { art: 'info', text: t('werkbank.pakete.abruf.ergaenzungen', { text, anzahl: ergaenzungen }) };
+  return { art: updates.length ? 'info' : 'gut', text };
 }
 
 /**
@@ -273,7 +357,7 @@ function ergebnisDesAbrufs(k: PaketeZustand['kataloge'], updates: NeueVersion[],
 function KatalogAnsehen({ z }: { z: PaketeZustand }) {
   if (z.kataloge?.liste.some((k) => k.offiziell && k.fehler)) return <p className="leise klein">{tx('pakete.katalog.ohneinternet')}</p>;
   return (
-    <p className="leise klein">
+    <p className="leise klein katalog-ansehen">
       <a className="verweis" href={katalogSeiteMitVersion(z.stand?.dms ?? '')} target="_blank" rel={KATALOG_LINK_REL}>
         {tx('pakete.katalog.ansehen')} <Symbol name="extern" />
       </a>

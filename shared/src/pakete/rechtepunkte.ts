@@ -15,6 +15,7 @@ import {
   MAPPEN_EREIGNISSE,
 } from './schnittstellen';
 import { t } from '../texte';
+import { abschnittsfelder } from '../paketeinstellungen';
 import type { Hilfeort } from '../hilfe';
 import { dateitypName } from '../dateiumwandlung';
 import { type PaketdatenBereich, bereichName } from '../paketdaten';
@@ -85,6 +86,8 @@ export const EREIGNIS_HILFE: Record<EreignisArt, Hilfeort> = {
   'mappe.wiederhergestellt': 'pakete.ereignis.mappe',
   'frist.erreicht': 'pakete.ereignis.frist_erreicht',
   'zeitplan.ausgefuehrt': 'pakete.ereignis.zeitplan_ausgefuehrt',
+  'kalender.abgleich': 'pakete.ereignis.kalender_abgleich',
+  'kalender.aufraeumen': 'pakete.ereignis.kalender_aufraeumen',
 };
 
 /**
@@ -139,8 +142,19 @@ export interface BerechneteFelder {
 /** Netz (#449) mit festen Zielen und Dienst-Adressen; `ziele` für die Kurzfassung beim Installieren (#1515). */
 function netzPunkt(c: PaketCode): RechtePunkt {
   const adressen = (c.adressen ?? []).map((a) => a.name);
+  // Adresse je Benutzer (#2164): jede Person trägt ihre eigene ein – nur https, nicht ins Heimnetz.
+  const jeBenutzer = c.benutzereinstellungen
+    ? abschnittsfelder(c.benutzereinstellungen.beschreibung)
+        .filter((f) => f.typ === 'adresse')
+        .map((f) => t('gemeinsam.pakete.adresse-je-benutzer', { a: f.name }))
+    : [];
+  const text = netzText(c.netz, adressen);
   return {
-    text: netzText(c.netz, adressen),
+    text: jeBenutzer.length
+      ? c.netz.length || adressen.length
+        ? `${text}; ${jeBenutzer.join(', ')}`
+        : t('gemeinsam.pakete.zugriff-auf-netzwerk-internet', { wert: jeBenutzer.join(', ') })
+      : text,
     hilfe: adressen.length ? 'pakete.recht.adresse' : 'pakete.recht.netz',
     ziele: [...c.netz, ...adressen],
   };
@@ -208,6 +222,18 @@ export function rechtePunkte(
       unter: c.ereignisse.map((e) => ({
         text: `${EREIGNISSE[e]}${MAPPEN_EREIGNISSE.includes(e) ? zuTypen : ''}`,
         hilfe: EREIGNIS_HILFE[e],
+      })),
+    });
+  // Eigene Wenn-Karten (#1318): Was das Paket auslösen darf, mit den Mappentypen, zu denen es eine Mappe nennt.
+  if (c.wennKarten?.length)
+    z.push({
+      text: t('gemeinsam.pakete.wenn-karten'),
+      hilfe: 'pakete.ereignisse',
+      unter: c.wennKarten.map((k) => ({
+        text: k.mappentypen?.length
+          ? t('gemeinsam.pakete.wenn-karte-mappe', { name: k.name, typen: k.mappentypen.map(typName).join(', ') })
+          : k.name,
+        hilfe: 'werkbank.automatisierungen' as const,
       })),
     });
   // Mitgelieferte Zeitpläne (#1082): „Läuft nach Zeitplan: Verträge täglich prüfen (täglich um 05:00)“ – ohne zusätzliche

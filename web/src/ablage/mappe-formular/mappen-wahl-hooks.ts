@@ -5,13 +5,14 @@ import { mappenApi, type Bezuege } from '../../api/mappen';
 import { t } from '../../sprache';
 
 /**
- * Zuletzt geöffnet (#940, #1036): bei mehreren Zieltypen stehen diese Mappen in ihrer Gruppe oben – nicht, wenn am
- * Verweisfeld eine Reihenfolge der Auswahl eingestellt ist (#1671).
+ * Zuletzt geöffnet (#940, #1036, #2192): stehen im Verweisfeld oben unter „Vorschläge“; bei mehreren Zieltypen auch in
+ * ihrer Gruppe oben – das nicht, wenn am Verweisfeld eine Reihenfolge der Auswahl eingestellt ist (#1671, `rang`).
+ * Geladen erst, wenn die Auswahl aufgeht.
  */
 export function useZuletzt(mehrere: boolean, offen: boolean, reihenfolge?: AuswahlReihenfolge) {
   const [zuletzt, setZuletzt] = useState<Map<string, number> | null>(null);
   useEffect(() => {
-    if (!mehrere || reihenfolge || !offen || zuletzt) return;
+    if (!offen || zuletzt) return;
     let aktuell = true;
     mappenApi.zuletztGeoeffnet().then(
       (l) => aktuell && setZuletzt(new Map(l.map((x, i) => [x.id, i]))),
@@ -20,8 +21,8 @@ export function useZuletzt(mehrere: boolean, offen: boolean, reihenfolge?: Auswa
     return () => {
       aktuell = false;
     };
-  }, [mehrere, reihenfolge, offen, zuletzt]);
-  return reihenfolge ? null : zuletzt;
+  }, [offen, zuletzt]);
+  return { zuletzt, rang: mehrere && !reihenfolge ? zuletzt : null };
 }
 
 /** Titel unbekannter Verweise nachladen (z. B. vorbelegt über ?verweis=…). */

@@ -1,6 +1,6 @@
 """Baut die Videoseite für cdn.ablago.app (#2028): Deutsch unter /, Englisch unter /en/.
 
-    python3 bau.py <zielordner> [version] [alte-zeiten.json]
+    python3 bau.py <zielordner> [version] [alte-zeiten.json] [englisch-ordner] [alte-zeiten-en.json]
 
 Mit version (z. B. 0.355.0, die gerade erschienene) gibt es den Bereich „Neu in …“ für Videos mit dieser „seit“.
 
@@ -9,6 +9,10 @@ Schreibt <zielordner>/seite/index.html und en/index.html; die Videos liegen scho
 Ist eine Aufnahme gescheitert, bleibt ihr altes Video auf dem Webspace liegen: Mit alte-zeiten.json (die zeiten.json der
 bisherigen Seite) steht es weiter auf der Seite. Videos ganz ohne Aufnahme fehlen. Die zusammengeführten Zeiten
 landen als seite/zeiten.json neben der Seite, für den nächsten Lauf.
+
+Der englische Ordner kommt aus einer zweiten Aufnahme mit englischer Oberfläche (ABLAGO_SPRACHE=en); seine Videos
+landen unter seite/en/videos/, seine Zeiten in seite/en/zeiten.json. Fehlt ein englisches Video, zeigt die englische
+Seite das deutsche.
 """
 import json, os, shutil, sys, html
 HIER = os.path.dirname(os.path.abspath(__file__))
@@ -27,6 +31,20 @@ if ALT and os.path.exists(ALT):
             print(f'{vid}: keine neue Aufnahme, das bisherige Video bleibt')
             ZEITEN[vid] = z
 videos = [v for v in json.load(open(os.path.join(HIER, '..', 'videos.json'), encoding='utf-8')) if v['id'] in ZEITEN]
+
+
+def zeiten_lesen(pfad):
+    try:
+        return json.load(open(pfad, encoding='utf-8'))
+    except (OSError, ValueError):
+        return {}
+
+
+# Englische Aufnahmen: neue aus dem englischen Ordner, sonst die der bisherigen Seite.
+WURZEL_EN = sys.argv[4] if len(sys.argv) > 4 else ''
+ZEITEN_EN = zeiten_lesen(os.path.join(WURZEL_EN, 'zeiten.json')) if WURZEL_EN else {}
+for vid, z in (zeiten_lesen(sys.argv[5]) if len(sys.argv) > 5 else {}).items():
+    ZEITEN_EN.setdefault(vid, z)
 
 T = {
  'de': dict(lang='de', title='Videos zu Ablago', desc='Kurze Videos zu den Funktionen von Ablago, ohne Tracking und ohne Cookies.', home='/', nav='Hauptnavigation',
@@ -50,7 +68,7 @@ T = {
    site='https://ablago.app/en/', site_l='Website', help='https://help.ablago.app/en/', help_l='Help', cat_l='Catalog', lang_group='Language',
    sprache='<a href="/" hreflang="de" lang="de" title="Deutsch">DE</a><span aria-current="true">EN</span>',
    vorspann='Watch', h1='Ablago in short videos',
-   unter='Each feature shown in half a minute to a few minutes, with made-up sample data. The videos are recorded again automatically with every new version and always show the current interface. Found a mistake? You can report it below each video. For now they show the German interface; Ablago itself is also available in English.',
+   unter='Each feature shown in half a minute to a few minutes, with made-up sample data. The videos are recorded again automatically with every new version and always show the current interface. Found a mistake? You can report it below each video.',
    warum=[('No tracking','The videos are stored on our own web space in Germany. No YouTube, no cookies, no statistics.'),
           ('No cookie banner','Nothing is loaded from Google or other services, so there is nothing to click away: the video plays right away.'),
           ('With the manual','Below each video, the manual continues with every detail of the feature.')],
@@ -72,8 +90,10 @@ e = html.escape
 def daten(sp):
     out = []
     for v in videos:
-        s = v[sp]; z = ZEITEN[v['id']]; zeiten = z['schritte']; texte = s['schritte']
-        out.append(dict(id=v['id'], dauer=z['dauer'], seit=v['seit'], handbuch=v['handbuch'][sp],
+        s = v[sp]; texte = s['schritte']
+        englisch = sp == 'en' and v['id'] in ZEITEN_EN
+        z = ZEITEN_EN[v['id']] if englisch else ZEITEN[v['id']]; zeiten = z['schritte']
+        out.append(dict(id=v['id'], pfad='/en/videos/' if englisch else '/videos/', dauer=z['dauer'], seit=v['seit'], handbuch=v['handbuch'][sp],
                         titel=s['titel'], bereich=s['bereich'], kurz=s['kurz'], text=s['text'], stichwoerter=s['stichwoerter'],
                         schritte=[[t, x] for t, x in zip(zeiten, texte)]))
     return out
@@ -166,4 +186,8 @@ for bild in ('favicon.svg', 'favicon.ico', 'apple-touch-icon.png'):
 open(os.path.join(ZIEL, 'index.html'), 'w', encoding='utf-8').write(seite('de'))
 open(os.path.join(ZIEL, 'en', 'index.html'), 'w', encoding='utf-8').write(seite('en'))
 json.dump(ZEITEN, open(os.path.join(ZIEL, 'zeiten.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+if WURZEL_EN and os.path.isdir(os.path.join(WURZEL_EN, 'seite', 'videos')):
+    shutil.copytree(os.path.join(WURZEL_EN, 'seite', 'videos'), os.path.join(ZIEL, 'en', 'videos'), dirs_exist_ok=True)
+if ZEITEN_EN:
+    json.dump(ZEITEN_EN, open(os.path.join(ZIEL, 'en', 'zeiten.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 print(f'Videoseite gebaut: {len(videos)} Videos in {ZIEL}')

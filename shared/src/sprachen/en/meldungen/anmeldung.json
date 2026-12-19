@@ -157,5 +157,16 @@
   "konten.sprache-nicht-erlaubt": "This language isn’t allowed in your library. Choose one from the list.",
   "geheimnisse.aussen": "Call URL (secret for the signature)",
   "geheimnisse.aussen.wo": "choose \"New secret\" on the \"Call URL\" card and enter it at the receiver",
-  "geheimnisse.aussen.was": "Secret of \"Call URL\" in \"{wert}\""
+  "geheimnisse.aussen.was": "Secret of \"Call URL\" in \"{wert}\"",
+  "geheimnisse.paket-benutzer": "Settings per user (e.g. calendar access)",
+  "geheimnisse.paket-benutzer.wo": "the person enters them again under My account → Connections",
+  "geheimnisse.paket-benutzer.was": "Package “{paket}”: access of one person",
+  "profilbild.leer": "Please choose a picture.",
+  "profilbild.gross": "The picture is too large – at most 512 KB.",
+  "profilbild.art": "Please use a JPEG, PNG or WebP picture – other formats (including SVG) don’t work.",
+  "profilbild.kante": "The picture is too large – at most 1024 × 1024 pixels.",
+  "profilbild.keines": "No profile picture.",
+  "profilbild.aus": "Profile pictures are switched off in this library.",
+  "profilbild.nicht-selbst": "Here only the administration changes your profile picture.",
+  "profilbild.regeln": "Please give “an” and “selbst” as true or false."
 }

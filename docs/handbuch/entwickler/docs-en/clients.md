@@ -4,7 +4,7 @@
 
 ## Where clients live { #wo-clients-liegen }
 
-All clients are in the repository [motom001/dms-clients](https://github.com/motom001/dms-clients), each in a **folder of its own directly below the root** (e.g. `homey/`) with `README.md` and `CHANGELOG.md`. Which exist and which are planned is in the [README](https://github.com/motom001/dms-clients#readme). Like everything at Ablago, a new client starts with an issue (template "New client") and the label `freigegeben`.
+All clients are in the repository [motom001/dms-clients](https://github.com/motom001/dms-clients), each in a **folder of its own directly below the root** (e.g. `homey/`) with `README.md` and `CHANGELOG.md`. Which exist and which are planned is in the [README](https://github.com/motom001/dms-clients#readme). Like everything at Ablago, a new client starts with an issue (template "New client") and the status *Backlog*.
 
 The rules in detail are in the [CONTRIBUTING of dms-clients](https://github.com/motom001/dms-clients/blob/main/CONTRIBUTING.md) – that is their one place. In short:
 
@@ -21,6 +21,8 @@ Most integrations only need **numbers**, no content:
 - **Reporting to the outside** – Ablago does not report on its own; clients query the counter. There has been no separate webhook since #991; in future an automation reports (see [Reporting to the outside](nach-draussen.md#nach-aussen-melden)).
 
 More than numbers (filing post, reading folders) works via the other endpoints of API v1 with a key "read only" or "read and write".
+
+- **Pairing with a code** (#1921) – a client that only knows the address requests a code, the person confirms it under *My account → My devices*, and the client picks up its key. No key to type; Ablago sets the level per device (`shared/src/geraete.ts` in the `dms` repository, a new client brings its entry there). Today for email programs with the level "Deliver post". Flow: [Pairing devices](https://help.ablago.app/admin/aktuell/api/#koppeln).
 
 The client builds sentences itself; the API returns numbers: for a table (`GET /api/v1/mappen/{id}/tabelle/{feld}`), `verborgen` only says how many rows the key may not read. If a client shows this, it does so like the interface, with the field's label (`label` or `beschriftungen.<language>.label`): "You can see 3 of 7 Items", never a general "entries" (#1305). When paging (`von`) every page counts by itself; since #1265 there is no need to pass `gesamt` there, a value passed is ignored.
 

@@ -11,6 +11,7 @@ import {
   type SelbsttestErgebnis,
   type SelbsttestUmfang,
 } from '../../../../shared/src/selbsttest';
+import { BEISPIELE_MIN, KORREKTUREN_TAGE, type OhneRueckfrage } from '../../../../shared/src/ohne-rueckfrage';
 import { betriebApi } from '../../api/betrieb';
 import { sucheApi } from '../../api/suche';
 import { Aufklapper, Feld, HakenFeld, Knopf } from '../../bausteine';
@@ -19,7 +20,7 @@ import { Link } from '../../ort';
 import { titelOder } from '../../seiten';
 import { t } from '../../sprache';
 
-type Anzeige = SelbsttestErgebnis & { titel: Record<string, string> };
+type Anzeige = SelbsttestErgebnis & { titel: Record<string, string>; ohneRueckfrage?: Record<string, OhneRueckfrage> };
 const p = (q: Quote) => `${prozent(q)} %`;
 
 /**
@@ -231,6 +232,7 @@ function Einzelheiten({
               <th>{t('werkbank.texterkennung.selbsttest.spalte-mappen')}</th>
               <th>{t('werkbank.texterkennung.selbsttest.spalte-platz1')}</th>
               <th>{t('werkbank.texterkennung.selbsttest.spalte-sicher-falsch')}</th>
+              <th>{t('werkbank.texterkennung.selbsttest.spalte-ohne-rueckfrage')}</th>
             </tr>
           </thead>
           <tbody>
@@ -239,7 +241,8 @@ function Einzelheiten({
                 <td>{typ(x.typId)}</td>
                 <td>{x.platz1.von}</td>
                 <td>{p(x.platz1)}</td>
-                <td>{x.sicherFalsch}</td>
+                <td>{x.sicherFalsch + (x.sicherFalschAls ?? 0)}</td>
+                <td>{ohneRueckfrageText(e.ohneRueckfrage?.[x.typId])}</td>
               </tr>
             ))}
           </tbody>
@@ -324,6 +327,21 @@ function Einzelheiten({
       )}
     </>
   );
+}
+
+/**
+ * Ohne Rückfrage ablegen (#1695): ob Ablago bei „Alles erledigen, ich prüfe danach“ in diesem Typ selbst anlegt, und warum
+ * (nicht).
+ */
+function ohneRueckfrageText(o: OhneRueckfrage | undefined): string {
+  if (!o) return t('werkbank.texterkennung.selbsttest.ohne-rueckfrage.kein-selbsttest');
+  return t(`werkbank.texterkennung.selbsttest.ohne-rueckfrage.${o.stand}`, {
+    beispiele: o.beispiele ?? 0,
+    mindestens: BEISPIELE_MIN,
+    fehler: o.fehler ?? 0,
+    korrekturen: o.korrekturen ?? 0,
+    tage: KORREKTUREN_TAGE,
+  });
 }
 
 /** Vorschlag für die Schwelle (#1645): bei welcher „sicher, aber falsch“ unter 1 % läge – und was das an Vorschlägen kostet. */

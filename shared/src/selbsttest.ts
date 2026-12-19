@@ -83,8 +83,11 @@ export interface SelbsttestErgebnis {
   uebersprungen: number;
   /** Mappentyp: Platz 1, unter den ersten drei, „sicher, aber falsch“ (von = geprüft). */
   typ: { platz1: Quote; top3: Quote; sicherFalsch: number };
-  /** Je abgelegtem Mappentyp. */
-  jeTyp: Array<{ typId: string; platz1: Quote; sicherFalsch: number }>;
+  /**
+   * Je abgelegtem Mappentyp. `sicherFalsch`: Mappen dieses Typs, die Ablago „sicher“ einem anderen gab; `sicherFalschAls`
+   * (#1695): Mappen anderer Typen, die es „sicher“ diesem gab (fehlt in Ergebnissen von vorher).
+   */
+  jeTyp: Array<{ typId: string; platz1: Quote; sicherFalsch: number; sicherFalschAls?: number }>;
   /** Je Feld (Mappentyp und Feld). */
   jeFeld: Array<{ typId: string; feld: string; richtig: number; falsch: number; fehlt: number; sicherFalsch: number }>;
   /** Häufigste Verwechslungen: abgelegt → vorn. */
@@ -201,7 +204,12 @@ export function fasseZusammen(
   schwelle: number,
   rahmen: Pick<SelbsttestErgebnis, 'am' | 'von' | 'umfang' | 'mitKi' | 'dauerMs' | 'bestand' | 'uebersprungen'> & { abgebrochen?: boolean },
 ): SelbsttestErgebnis {
-  const jeTyp = new Map<string, { typId: string; platz1: Quote; sicherFalsch: number }>();
+  const jeTyp = new Map<string, { typId: string; platz1: Quote; sicherFalsch: number; sicherFalschAls: number }>();
+  const typEintrag = (id: string) => {
+    const t = jeTyp.get(id) ?? { typId: id, platz1: { richtig: 0, von: 0 }, sicherFalsch: 0, sicherFalschAls: 0 };
+    jeTyp.set(id, t);
+    return t;
+  };
   const jeFeld = new Map<string, SelbsttestErgebnis['jeFeld'][number]>();
   const verw = new Map<string, { erwartet: string; bekommen: string; anzahl: number }>();
   const fehlgriffe: Fehlgriff[] = [];
@@ -214,11 +222,12 @@ export function fasseZusammen(
     if (richtig) typ.platz1.richtig++;
     if (f.top3) typ.top3.richtig++;
     if (sf) typ.sicherFalsch++;
-    const t = jeTyp.get(f.typ) ?? { typId: f.typ, platz1: { richtig: 0, von: 0 }, sicherFalsch: 0 };
+    const t = typEintrag(f.typ);
     t.platz1.von++;
     if (richtig) t.platz1.richtig++;
     if (sf) t.sicherFalsch++;
-    jeTyp.set(f.typ, t);
+    // In die andere Richtung (#1695): „sicher“ als dieser Typ, aber abgelegt ist ein anderer.
+    if (sf && f.bekommen) typEintrag(f.bekommen).sicherFalschAls++;
     if (!richtig) {
       if (f.bekommen) {
         const k = `${f.typ}>${f.bekommen}`;

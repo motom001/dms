@@ -27,7 +27,8 @@ import { t } from '../sprache/sprache';
 import { GB } from '../grundlagen/grenzen';
 import type { Abrufbar } from '../http/teilabruf';
 import { oeffneStrom } from '../dateien/dateispeicher';
-import { sha256Von } from './sicherungsformat';
+import { sha256Von, type Ort } from './sicherungsformat';
+import { huelle, huellenImOrdner } from './sicherung-huelle';
 import { aufVolume, geraetVon } from '../geheimnisse/tresor';
 import { hochrechnung } from '../../../shared/src/sicherungsplan';
 
@@ -245,6 +246,37 @@ export abstract class SicherungBasis {
     return erg.sort((a, b) => beginn(b).localeCompare(beginn(a)));
   }
 
+  /**
+   * Zum Wiederherstellen (#1721): die Sicherungen im Ordner und dazu die in einer ZIP daneben (heruntergeladen, wie sie
+   * ist). Die nackte Datei gleichen Namens geht vor. Eine ZIP, die sich nicht einspielen lässt (unvollständig, neu
+   * gepackt), steht mit ihrem Problem in der Liste – so sieht man gleich, warum.
+   */
+  async listeZumWiederherstellen(): Promise<Eintragsliste[]> {
+    const liste = await this.liste();
+    const huellen = await huellenImOrdner(this.ordner, new Set(liste.map((x) => x.name)));
+    const dazu = huellen.map((h): Eintragsliste => {
+      const { platz: _platz, ...angaben } = h.angaben ?? { platz: null };
+      return {
+        name: h.name ?? h.zip.replace(/\.zip$/i, ''),
+        meta: h.angaben ? ({ ...angaben, ausgeloestVon: '' } as Metadaten) : null,
+        bytes: h.ort?.groesse ?? 0,
+        huelle: { zip: h.zip, ...(h.ort ? { ort: h.ort } : {}), ...(h.problem ? { problem: h.problem } : {}) },
+      };
+    });
+    const beginn = (x: Eintragsliste) => x.meta?.beginn ?? x.schlank?.beginn ?? x.name;
+    const namen = new Set(liste.map((x) => x.name));
+    return [...liste, ...dazu.filter((x) => !namen.has(x.name))].sort((a, b) => beginn(b).localeCompare(beginn(a)));
+  }
+
+  /** Wo eine Sicherung zum Wiederherstellen liegt (#1721): ihre Datei im Ordner oder ihr Bereich in einer ZIP daneben. */
+  async fundort(name: string): Promise<Ort> {
+    const p = this.pfad(name);
+    if (await stat(p).catch(() => false)) return p;
+    const h = (await this.listeZumWiederherstellen()).find((x) => x.name === name)?.huelle;
+    if (h?.problem) throw new Fachfehler(422, h.problem);
+    return h?.ort ?? p;
+  }
+
   /** Pfad der Sicherungsdatei; wirft bei ungültigem Namen (auch für entfernte Sicherungen, #976). */
   pfad(name: string) {
     if (!/^[\w.-]+$/.test(name) || name.startsWith('.'))
@@ -275,6 +307,10 @@ export abstract class SicherungBasis {
     if (!s?.isFile()) throw new Fachfehler(404, t('meldungen.sicherung.diese-sicherung-gibt-es'));
     const j = JSON.parse(await readFile(join(this.ordner, `${name}.json`), 'utf8').catch(() => 'null')) as { sha256?: unknown } | null;
     const sha256 = typeof j?.sha256 === 'string' && /^[0-9a-f]{64}$/.test(j.sha256) ? j.sha256 : null;
+    // #1721: Mit vollständigen Metadaten als selbsterklärende ZIP. Ohne sie (oder nur schlank) fehlt, was in LIESMICH
+    // und angaben.json gehört – dann die Datei allein wie bisher; einspielen lässt sie sich auch so (#1611).
+    if (sha256 && j && !istSchlank(j) && (j as Metadaten).datei === `${name}${ENDUNG}`)
+      return { name, sha256, ...huelle(p, j as Metadaten, s.size) };
     return {
       name,
       dateiname: `${name}${ENDUNG}`,

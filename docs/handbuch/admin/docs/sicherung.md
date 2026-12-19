@@ -34,7 +34,7 @@ Ohne Schlüssel lässt sich keine Sicherung anlegen; die Seite weist dann auf di
 
 Oben im Abschnitt steht der Stand in einer Zeile: letzte Sicherung, Anzahl und Größe der Sicherungen, nächster Termin laut Zeitplan, freier Platz und, falls eingerichtet, die letzte Kopie außer Haus. Zum Notfallblatt steht dort nichts: Es gehört zur [Verschlüsselung](verschluesselung.md#notfallblatt), dort steht auch, wann es zuletzt heruntergeladen wurde.
 
-**Jetzt sichern** startet eine Sicherung im Hintergrund, mit Fortschritt. Du kannst die Seite verlassen. Ist weniger Platz frei als der [Mindest-Speicherplatz](#zeitplan-und-aufbewahrung), beginnt keine Sicherung. Außerdem schätzt Ablago die Größe der nächsten Sicherung (die letzte vollständige, sonst Dokumente und Datenbank heute): Bliebe danach weniger als der Mindest-Speicherplatz frei, lässt Ablago die Sicherung aus und meldet das in der Werkbank – Ablago und die Datenbank liegen meist auf demselben Speicher, eine volle Platte legte auch sie lahm.
+**Jetzt sichern** startet eine Sicherung im Hintergrund, mit Fortschritt. Du kannst die Seite verlassen; dauert sie länger, [sagt Ablago dir Bescheid, wenn sie fertig ist](uebersicht.md#auftrag-fertig). Ist weniger Platz frei als der [Mindest-Speicherplatz](#zeitplan-und-aufbewahrung), beginnt keine Sicherung. Außerdem schätzt Ablago die Größe der nächsten Sicherung (die letzte vollständige, sonst Dokumente und Datenbank heute): Bliebe danach weniger als der Mindest-Speicherplatz frei, lässt Ablago die Sicherung aus und meldet das in der Werkbank – Ablago und die Datenbank liegen meist auf demselben Speicher, eine volle Platte legte auch sie lahm.
 
 **Wozu?** (freiwillig, höchstens 80 Zeichen): Gib einer Sicherung von Hand einen kurzen Namen, z. B. „Vor dem Entfernen von Rechnungen“. Er steht in der Liste unter der Art, beim [Zurückholen](wiederherstellen.md#auf-dem-laufenden-system) und im Protokoll. **Wozu? ändern** in der Zeile ändert oder leert ihn. Der Name gehört zur Sicherung: Er steht in ihren Metadaten (`.json`, Feld `wozu`) und verschlüsselt in der Sicherung selbst – er ist also auch nach einem Zurückholen und auf einem anderen Gerät noch da. Benannte Sicherungen zählen bei der Aufbewahrung wie alle anderen; von Hand angelegte räumt die Aufbewahrung ohnehin nicht weg. Automatische Sicherungen heißen „automatisch“; hat der Zeitplan eine verpasste nachgeholt, „automatisch · nachgeholt“. Die Meldung unter **Jetzt sichern** nennt die Sicherung, die gerade fertig wurde.
 
@@ -58,21 +58,37 @@ Für eine Kopie auf einem USB-Stick, bei Verwandten oder für den Umzug auf ein 
 
 1. In der Liste bei der gewünschten Sicherung **Herunterladen** wählen.
 2. Liegt deine letzte Anmeldung mehr als 10 Minuten zurück, fragt Ablago erst dein Passwort (und den Code) oder einen Passkey ab – das Herunterladen ist eine [heikle Handlung](verwalten.md#frische-anmeldung).
-3. Dein Browser lädt die Datei `<name>.dms-sicherung` herunter, z. B. `2026-10-29_0200-automatisch.dms-sicherung` – das Datum steht im Namen. Fortschritt, Abbrechen und Fortsetzen findest du bei den Downloads des Browsers. Auch mehrere GB gehen: Ablago liefert die Datei als Strom, Stück für Stück.
-4. Unter der Liste erscheint der Hinweis **„Zum Wiederherstellen brauchst du dein Notfallblatt (Schlüssel).“** mit Dateiname, Größe (auf das Byte genau) und **Prüfsumme (SHA-256)**. **Die eine Datei genügt** – auch auf einem neuen Gerät (siehe [Neues NAS, alte Sicherung](wiederherstellen.md#neues-nas-alte-sicherung)). Getrennt aufbewahren musst du nur den Schlüssel vom Notfallblatt.
+3. Dein Browser lädt eine **ZIP** herunter. Ihr Name nennt Datum, Uhrzeit und Art, dazu das [Wozu?](#jetzt-sichern) und die Ablago-Version, z. B. `2026-10-29_0819-manuell-Vor-dem-Umzug-0.334.0.zip` – so findest du die richtige schon in der Dateiliste. Fortschritt, Abbrechen und Fortsetzen findest du bei den Downloads des Browsers. Auch mehrere GB gehen: Ablago liefert die ZIP als Strom, Stück für Stück.
+4. Unter der Liste erscheint der Hinweis **„Zum Wiederherstellen brauchst du dein Notfallblatt (Schlüssel).“** mit Dateiname, Größe der Sicherung (auf das Byte genau) und **Prüfsumme (SHA-256)** der Sicherung. **Die eine ZIP genügt** – auch auf einem neuen Gerät (siehe [Neues NAS, alte Sicherung](wiederherstellen.md#neues-nas-alte-sicherung)). Getrennt aufbewahren musst du nur den Schlüssel vom Notfallblatt.
+
+### Was in der ZIP steht { #was-in-der-zip-steht }
+
+Die ZIP ist nur eine Hülle: Ablago legt sie nicht ab, sondern erzeugt sie beim Herunterladen. Im Sicherungsordner bleibt alles, wie es ist.
+
+| Datei | Inhalt |
+| --- | --- |
+| `<name>.dms-sicherung` | die Sicherung, **verschlüsselt und unverändert**, genau wie im Sicherungsordner |
+| `LIESMICH.txt` | für Menschen: Datum und Uhrzeit, Art und **Wozu?**, Ablago-Version, Anzahl Mappen und Dokumente, der **Fingerabdruck des Schlüssels** („Diesen Fingerabdruck findest du auf deinem Notfallblatt …“), der **Speicherplatz** zum Wiederherstellen, die Prüfsumme (SHA-256) und wie es weitergeht, mit Links ins Handbuch (in einer englischen Installation `README.txt`) |
+| `angaben.json` | die Metadaten zum Einlesen, wie im Sicherungsordner, mit dem Platzbedarf – aber **ohne persönliche Angaben**: Wer die Sicherung angelegt hat (E-Mail-Adresse), steht nicht darin |
+
+Die ZIP ist nicht verschlüsselt; `LIESMICH.txt` und `angaben.json` kann jeder lesen, der den Stick findet. Darum steht darin nichts Persönliches – die Ablage-Id, Anzahlen und Versionen schon. Die Sicherung selbst ist nicht noch einmal gepackt (sie ist es schon), die ZIP also kaum größer als die Sicherung; über 4 GB nutzt Ablago ZIP64, das alle gängigen Programme lesen.
+
+Der **Speicherplatz** in `LIESMICH.txt` nennt die Größe der Sicherung und den Platz, den das Einspielen auf dem Zielgerät zusätzlich braucht: Dateien und Datenbank entpackt, dazu ein Puffer. So weißt du vorher, ob das neue NAS reicht.
+
+Ohne Metadaten neben der Sicherung (etwa eine Sicherung, die du selbst in den Ordner gelegt hast) fehlt, was in `LIESMICH.txt` gehört. Dann lädt Ablago wie früher nur die Datei `<name>.dms-sicherung` herunter.
 
 Gut zu wissen:
 
-- Heruntergeladen wird die Sicherung **verschlüsselt und unverändert**, genau wie sie im Sicherungsordner liegt. Ohne den Schlüssel vom [Notfallblatt](verschluesselung.md#notfallblatt) kann niemand sie lesen – darum gehört das Notfallblatt nicht auf denselben Stick.
+- Die Sicherung in der ZIP ist **verschlüsselt und unverändert**. Ohne den Schlüssel vom [Notfallblatt](verschluesselung.md#notfallblatt) kann niemand sie lesen – darum gehört das Notfallblatt nicht auf denselben Stick.
 - Dürfen musst du den Bereich **Sicherung** im [Verwaltungsrecht](verwalten.md).
 - Was in der Sicherungsdatei steht: vorn unverschlüsselt das Verfahren und der Fingerabdruck des Schlüssels, verschlüsselt die Inhaltsangabe (Ablage-Id, Datenbank-Stand, Zeitpunkt, Anzahlen, „Wozu?“), die Datenbank und die Dateien. Die Metadaten-Datei (`.json`) im Sicherungsordner fasst das lesbar zusammen und nennt dazu die Prüfsumme; zum Einspielen ist sie nicht nötig.
-- Bricht der Download ab, setzt der Browser ihn fort, wo er aufgehört hat (HTTP-Range). Liegt die Anmeldung dann mehr als 10 Minuten zurück, wähle in der Werkbank erneut **Herunterladen**.
+- Bricht der Download ab, setzt der Browser ihn fort, wo er aufgehört hat (HTTP-Range): Die ZIP ist bei jedem Abruf Byte für Byte dieselbe. Hast du dazwischen das **Wozu?** geändert, ist es eine andere ZIP, und der Download beginnt von vorn. Liegt die Anmeldung mehr als 10 Minuten zurück, wähle in der Werkbank erneut **Herunterladen**.
 - Sicherungen, die es **nur noch außer Haus** gibt, stehen mit in der Liste; **Herunterladen** holt sie erst über das Paket des Ziels zurück (siehe [Sicherung außer Haus](sicherung-ausser-haus.md#nur-ausser-haus)).
 - Jedes Herunterladen steht im [Protokoll](fehlersuche.md#protokoll), Modul *sicherung*: wer, wann, welche Sicherung (beim Fortsetzen mit der Stelle). Eine neue Datei legt Ablago dafür nicht an – weder im Sicherungs- noch im Export-Ordner.
 
 ### Kopie am Rechner prüfen { #kopie-prufen }
 
-Vergleiche die Prüfsumme der heruntergeladenen Datei mit der SHA-256 aus der Werkbank (oder aus der `.json` im Sicherungsordner, Feld `sha256`). Stimmen beide überein, ist die Kopie unverändert:
+Die Prüfsumme gilt für die Sicherung **in** der ZIP. Am einfachsten prüft Ablago sie selbst: Beim [Wiederherstellen](wiederherstellen.md#neues-nas-alte-sicherung) aus der ZIP vergleicht es sie mit `angaben.json`, bevor es etwas einspielt. Von Hand entpackst du die ZIP und vergleichst die Prüfsumme der Datei `.dms-sicherung` mit der SHA-256 aus der Werkbank (oder aus `LIESMICH.txt`, `angaben.json` bzw. der `.json` im Sicherungsordner, Feld `sha256`). Stimmen beide überein, ist die Kopie unverändert:
 
 | System | Befehl |
 | --- | --- |

@@ -76,7 +76,7 @@
   "auskunft.konto.einleitung": "Data of the user account in Ablago. Not included: password, keys, codes and other secrets, and contents of other people's folders – tasks, favourites and activities only show the kind of folder and its number.",
   "auskunft.konto.profil": "Profile",
   "auskunft.konto.passkeys": "Passkeys",
-  "auskunft.konto.sitzungen": "Signed-in devices (sessions)",
+  "auskunft.konto.sitzungen": "Where you're signed in (sessions)",
   "auskunft.konto.sperren": "Sign-in locks",
   "auskunft.konto.api-schluessel": "API keys",
   "auskunft.konto.vertretungen": "An administrator acted as this person",

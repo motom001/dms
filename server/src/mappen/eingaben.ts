@@ -54,7 +54,8 @@ import type { ZugriffDienst } from '../zugriff';
 import { keinSchluessel, passwortWert } from './passwortfelder';
 import { datumFelderVon, erstesDatum } from '../../../shared/src/ausdatum';
 import { ausDatumWert } from './ausdatum';
-import { monatsletzter, nurMonat } from '../../../shared/src/monatsdatum';
+import { uebernahmeVorschau, type UebernahmeVorschau } from './uebernahme';
+import { gespeichert, ohneTag } from '../../../shared/src/monatsdatum';
 
 /** Auswahlfilter (#172) zählen nichts – nur Bedingungen auf Felder. */
 
@@ -82,7 +83,9 @@ export function bereinigeWerte(
       continue;
     }
     const v = f.key in roh ? roh[f.key] : bisher[f.key];
-    werte[f.key] = istLeer(v) ? (f.typ === 'janein' ? false : null) : gleicheArtAn(f, v as Werte[string], f.key in roh);
+    // Ja/Nein (#2190): Ein nie gesetztes Feld bleibt leer (null) statt „nein“ – so füllen Erkennung, „Alles erledigen“
+    // und Pakete es wie jedes leere Feld. Gespeichertes „nein“ (false) bleibt, wie es ist.
+    werte[f.key] = istLeer(v) ? null : gleicheArtAn(f, v as Werte[string], f.key in roh);
   }
   // Feldformate (#535): geänderte Eingaben angleichen (https:// ergänzen, IBAN in Vierergruppen).
   const angeglichen = gleicheFormateAn(typ, werte, bisher);
@@ -97,9 +100,9 @@ export function bereinigeWerte(
  */
 function gleicheArtAn(f: Feld, v: Wert, gesendet: boolean): Wert {
   if (f.typ === 'zeitraum') return leseZeitraum(v) ?? v;
-  // Genauigkeit Monat (#1722): Gesendetes wird zum Monatsletzten; Gespeichertes bleibt, wie es ist (keine Änderung in
-  // der Historie, nur weil eine Mappe gespeichert wird). Was sich nicht lesen lässt, meldet die Prüfung.
-  if (gesendet && nurMonat(f) && typeof v === 'string') return monatsletzter(v) ?? v;
+  // Genauigkeit Monat oder Jahr (#1722, #1715): Gesendetes wird zum gespeicherten Tag; Gespeichertes bleibt, wie es ist
+  // (keine Änderung in der Historie, nur weil eine Mappe gespeichert wird). Was sich nicht lesen lässt, meldet die Prüfung.
+  if (gesendet && ohneTag(f) && typeof v === 'string') return gespeichert(f, v) ?? v;
   if (f.typ === 'prozent' && typeof v === 'string') {
     const n = leseProzent(v);
     return n != null && Number.isFinite(n) ? n : v;
@@ -580,7 +583,7 @@ export class MappenEingaben {
   }
 
   /** Die Mappe `id` als Quelle für `f` (#1037): vom passenden Typ und mit dem Zugriff der Person lesbar – sonst null. */
-  private async lesbareQuelle(f: Feld, id: string, z?: Zugriff): Promise<{ mappe: Mappe; typ: Mappentyp } | null> {
+  async lesbareQuelle(f: Feld, id: string, z?: Zugriff): Promise<{ mappe: Mappe; typ: Mappentyp } | null> {
     const m = istUuid(id) ? await this.repo.holeMappe(id) : undefined;
     if (!m || !zielErlaubt(f, m.typId)) return null;
     if (z && !z.admin && z.typen && !z.typen.has(m.typId)) return null;
@@ -640,6 +643,15 @@ export class MappenEingaben {
       }
       Object.assign(v.bezuege, r.bezuege);
     }
+  }
+
+  /** Vorschläge in die verknüpfte Mappe (#1717): Vorschau für das Formular, mit den Rechten der Person (mappen/uebernahme.ts). */
+  uebernahme(e: unknown, z?: Zugriff): Promise<UebernahmeVorschau> {
+    return uebernahmeVorschau(
+      { repo: this.repo, quelle: (f, id, zz) => this.lesbareQuelle(f, id, zz), lesbare: (zz, ids) => this.lesbare(zz, ids) },
+      e,
+      z,
+    );
   }
 
   /** Auswahlfilter (#172) in der Werkbank: wie viele Mappen der Zieltypen passen? `zielTypen` (#1036) oder wie bisher `zielTyp`. */

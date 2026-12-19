@@ -103,6 +103,8 @@ export interface Metadaten {
   groessen: { datenbankBytes: number; dateienBytes: number; sicherungBytes: number };
   verschluesselung: { verfahren: string; fingerabdruck: string };
   sha256: string;
+  /** CRC-32 der Sicherungsdatei (seit #1721): Die ZIP-Hülle beim Herunterladen braucht sie vorn im Kopf. */
+  crc32?: number;
   migrationen: string[];
   /** „Wozu?“ (#1529): kurzer Name einer Sicherung von Hand; lässt sich nachträglich ändern. */
   wozu?: string;
@@ -274,6 +276,8 @@ export interface Eintragsliste {
   pruefung?: { am: string; ok: boolean };
   probe?: Probeergebnis;
   extern?: Record<string, ExternStand>;
+  /** Nur zum Wiederherstellen (#1721): Die Sicherung liegt in einer ZIP im Ordner – wo darin, oder warum nicht lesbar. */
+  huelle?: { zip: string; ort?: { pfad: string; start: number; groesse: number }; problem?: string };
 }
 
 /** Zeitplan der Probe-Wiederherstellung (#109), Standard sonntags 04:00. */

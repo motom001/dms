@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { Etikett, Feld, HakenFeld, Knopf } from '../../bausteine';
+import { Etikett, Feld, Fenster, HakenFeld, Knopf } from '../../bausteine';
 import { Angehalten } from './angehalten';
+import { FehlerGehaeuft } from './fehler-gehaeuft';
 import { Beschaedigt } from './beschaedigt';
 import {
   hatNetz,
@@ -18,6 +19,7 @@ import { useDaten } from '../../daten';
 import { Hilfe } from '../../Hilfe';
 import { geheZu, Link } from '../../ort';
 import { t as tx, t, tn } from '../../sprache';
+import { archivNeuText } from '../paket-vorschau/teile';
 import { Symbol } from '../../Symbol';
 import { VektorStandBlock } from '../../ablage/Aehnlich';
 import { KlassifizierenBlock } from '../ErkennungPaket';
@@ -443,76 +445,93 @@ function Installieren({ z, x, id }: { z: PaketeZustand; x: DetailZustand; id: st
   const { kp, aus, version, ablauf, katalog } = x;
   if (!kp || !ablauf || !katalog || !z.stand) return null;
   return (
-    <section className="blatt stapel" aria-label={tx('pakete.ablauf.zusammenfassung')}>
-      <h2 className="h3">
-        {tx('pakete.ablauf.titel', { name: kp.name })} <Hilfe ort="werkbank.pakete.ablauf" />
-      </h2>
-      <PaketAblauf
-        sofort
-        direkt
-        quelle={{
-          art: 'katalog',
-          katalog,
-          quelle: aus?.offiziell ? undefined : aus?.url,
-          dms: z.stand.dms,
-          installiert: z.stand.installiert,
-        }}
-        start={[id]}
-        nur={[id]}
-        versionen={version ? { [id]: version } : {}}
-        aktionen={<Knopf onClick={() => x.setAblauf(false)}>{t('werkbank.pakete.abbrechen')}</Knopf>}
-        geaendert={() => {
-          void z.laden();
-          void d.neuLaden();
-        }}
-        fertig={(e) => {
-          x.setAblauf(false);
-          if (e.installiert.some((x) => x.id === id)) {
-            x.setMeldung({ art: 'gut', text: fertigText(e) });
-            x.setAnleitungNeu(true);
-          }
-        }}
-      />
-    </section>
+    // Im großen Fenster wie ein Einrichtungsassistent (#2208); die Schritte richten sich nach „Was Ablago darf“ (#1566).
+    <Fenster
+      verlauf={false}
+      titel={
+        <>
+          {tx('pakete.ablauf.titel', { name: kp.name })} <Hilfe ort="werkbank.pakete.ablauf" />
+        </>
+      }
+      schliessen={() => x.setAblauf(false)}>
+      <section className="stapel" aria-label={tx('pakete.ablauf.zusammenfassung')}>
+        <PaketAblauf
+          sofort
+          direkt
+          quelle={{
+            art: 'katalog',
+            katalog,
+            quelle: aus?.offiziell ? undefined : aus?.url,
+            dms: z.stand.dms,
+            installiert: z.stand.installiert,
+          }}
+          start={[id]}
+          nur={[id]}
+          versionen={version ? { [id]: version } : {}}
+          aktionen={<Knopf onClick={() => x.setAblauf(false)}>{t('werkbank.pakete.abbrechen')}</Knopf>}
+          geaendert={() => {
+            void z.laden();
+            void d.neuLaden();
+          }}
+          fertig={(e) => {
+            x.setAblauf(false);
+            if (e.installiert.some((x) => x.id === id)) {
+              x.setMeldung({ art: 'gut', text: fertigText(e) });
+              x.setAnleitungNeu(true);
+            }
+          }}
+        />
+      </section>
+    </Fenster>
   );
 }
 
 /** Vorschau vor Installieren bzw. Update aus dem Katalog; nach einem Umzug (#1084) zur neuen Id. */
 function Update({ x: zustand, id, quelle }: { x: DetailZustand; id: string; quelle?: string }) {
-  const { vorschau, offiziell, inst, tu, setVorschau } = zustand;
+  const { vorschau, offiziell, inst, kp, tu, setVorschau, laeuft } = zustand;
   if (!vorschau) return null;
+  // Im großen Fenster (#2208); solange das Update läuft, lässt es sich nicht schließen.
   return (
-    <VorschauBlock
-      v={vorschau}
-      warnung={
-        offiziell || vorschau.pruefung?.bestaetigen === false
-          ? null
-          : t('werkbank.pakete.aus-dem-katalog', { wert: String(inst?.herkunft.art === 'katalog' ? inst.herkunft.url : quelle) })
-      }
-      abbrechen={() => setVorschau(null)}
-      los={(x) =>
-        tu(async () => {
-          if (vorschau.update) {
-            const r = await paketeApi.paketAktualisieren(id, vorschau.paket.version, x.bestaetigt, x.rechteBestaetigt, {
-              automatisierungen: x.automatisierungen,
-              herausgeberBestaetigt: x.herausgeberBestaetigt,
-              umbauBestaetigt: x.umbauBestaetigt,
-              umbauEntscheidungen: x.umbauEntscheidungen,
-              sichtenErsetzen: x.sichtenErsetzen,
-              typTeileErsetzen: x.typTeileErsetzen,
-              felderBehalten: x.felderBehalten,
-            });
-            // Umzug (#1084): Das Paket heißt jetzt anders – dorthin.
-            if (r.id !== id) geheZu(`/werkbank/pakete/${r.id}`);
-            return t('werkbank.pakete.ist-jetzt-auf-version', { name: r.name, version: r.version });
-          }
-          const r = await paketeApi.paketInstallieren({ id, version: vorschau.paket.version, quelle, ...x });
-          return t('werkbank.pakete.ist-installiert', { name: r.name, version: r.version });
-        })
-      }
-    />
+    <Fenster
+      verlauf={false}
+      titel={t('werkbank.pakete.vorschau-von', { name: inst?.name ?? kp?.name ?? vorschau.paket.name })}
+      schliessen={laeuft ? undefined : () => setVorschau(null)}>
+      <VorschauBlock
+        v={vorschau}
+        warnung={
+          offiziell || vorschau.pruefung?.bestaetigen === false
+            ? null
+            : t('werkbank.pakete.aus-dem-katalog', { wert: String(inst?.herkunft.art === 'katalog' ? inst.herkunft.url : quelle) })
+        }
+        abbrechen={() => setVorschau(null)}
+        los={(x) =>
+          tu(async () => {
+            if (vorschau.update) {
+              const r = await paketeApi.paketAktualisieren(id, vorschau.paket.version, x.bestaetigt, x.rechteBestaetigt, {
+                automatisierungen: x.automatisierungen,
+                herausgeberBestaetigt: x.herausgeberBestaetigt,
+                umbauBestaetigt: x.umbauBestaetigt,
+                umbauEntscheidungen: x.umbauEntscheidungen,
+                sichtenErsetzen: x.sichtenErsetzen,
+                typTeileErsetzen: x.typTeileErsetzen,
+                felderBehalten: x.felderBehalten,
+                archivNeu: x.archivNeu,
+              });
+              // Umzug (#1084): Das Paket heißt jetzt anders – dorthin.
+              if (r.id !== id) geheZu(`/werkbank/pakete/${r.id}`);
+              return [t('werkbank.pakete.ist-jetzt-auf-version', { name: r.name, version: r.version }), archivNeuText(r.archivNeu)]
+                .filter(Boolean)
+                .join(' ');
+            }
+            const r = await paketeApi.paketInstallieren({ id, version: vorschau.paket.version, quelle, ...x });
+            return t('werkbank.pakete.ist-installiert', { name: r.name, version: r.version });
+          })
+        }
+      />
+    </Fenster>
   );
 }
+
 /** Kopf: „Paket“ (mit Hinweis, wenn nicht vom Ablago-Projekt), Name mit Herausgeber (#1084), Beschreibung. */
 function PaketKopf({ x }: { x: DetailZustand }) {
   const { inst, kp, offiziell } = x;
@@ -576,6 +595,7 @@ export function PaketDetail({
             <Zusaetze x={x} />
             <GehoertDazu x={x} />
             <Beschaedigt x={x} />
+            <FehlerGehaeuft x={x} />
             <Angehalten x={x} />
             <Knoepfe x={x} />
             <EntfernenWahl x={x} />

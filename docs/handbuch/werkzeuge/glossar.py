@@ -7,6 +7,10 @@ Seite „Begriffe“ im Benutzerhandbuch (#276) aus docs/glossar.yml.
 
 Die Seite ist eingecheckt, damit das Handbuch auch lokal vollständig ist; die CI erzeugt sie vor dem Bauen neu.
 
+Wörter aus Beruf und Alltag (#1917): Aus `andere_sagen` beider Glossare entsteht shared/src/andere-sagen.json – so
+findet Ablago selbst (Assistent, Werkbank-Suche) unter „Wiedervorlage“ die Erinnerung. Ein Test in shared/test prüft,
+dass die Datei zum Glossar passt.
+
 Englisch (#730): docs/glossar.en.yml ordnet jedem deutschen Begriff Wort und Beschreibung auf Englisch zu;
 daraus entsteht benutzer/docs-en/begriffe.md mit denselben Ankern wie die deutsche Seite. Fehlt ein Begriff
 dort, steht er auf Englisch mit seiner deutschen Beschreibung. Offene Fragen und „nicht verwenden“ betreffen
@@ -22,6 +26,7 @@ QUELLE = WURZEL / 'docs' / 'glossar.yml'
 ZIEL = WURZEL / 'docs' / 'handbuch' / 'benutzer' / 'docs' / 'begriffe.md'
 QUELLE_EN = WURZEL / 'docs' / 'glossar.en.yml'
 ZIEL_EN = WURZEL / 'docs' / 'handbuch' / 'benutzer' / 'docs-en' / 'begriffe.md'
+ZIEL_WOERTER = WURZEL / 'shared' / 'src' / 'andere-sagen.json'
 
 BEREICHE = {
     'grundbegriffe': 'Grundbegriffe',
@@ -219,6 +224,24 @@ def seite_en(g: dict, en: dict) -> str:
     return '\n'.join(z)
 
 
+def andere_sagen(g: dict, en: dict) -> str:
+    """Wörter aus Beruf und Alltag je Sprache: Wort → Begriffe in dieser Sprache (#1917), sortiert."""
+    def eintragen(ziel: dict, woerter, begriff: str):
+        for w in woerter or []:
+            ziel.setdefault(w, [])
+            if begriff not in ziel[w]:
+                ziel[w].append(begriff)
+    de, englisch = {}, {}
+    uebersetzt = (en or {}).get('begriffe', {})
+    for b in g['begriffe']:
+        eintragen(de, b.get('andere_sagen'), b['begriff'])
+        e = uebersetzt.get(b['begriff']) or {}
+        eintragen(englisch, e.get('andere_sagen'), e.get('begriff') or b['begriff'])
+    ordnen = lambda d: {k: sorted(d[k]) for k in sorted(d, key=str.lower)}
+    import json
+    return json.dumps({'de': ordnen(de), 'en': ordnen(englisch)}, ensure_ascii=False, indent=2) + '\n'
+
+
 def main():
     g = lies()
     fehler = pruefe(g)
@@ -235,6 +258,9 @@ def main():
         ZIEL_EN.write_text(seite_en(g, en or {}), encoding='utf-8')
         fehlt = [b['begriff'] for b in g['begriffe'] if b['begriff'] not in (en or {}).get('begriffe', {})]
         print(f'Geschrieben: {ZIEL_EN.relative_to(WURZEL)}' + (f' ({len(fehlt)} Begriffe ohne englische Beschreibung)' if fehlt else ''))
+    en = yaml.safe_load(QUELLE_EN.read_text(encoding='utf-8')) if QUELLE_EN.is_file() else {}
+    ZIEL_WOERTER.write_text(andere_sagen(g, en or {}), encoding='utf-8')
+    print(f'Geschrieben: {ZIEL_WOERTER.relative_to(WURZEL)}')
 
 
 if __name__ == '__main__':

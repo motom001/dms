@@ -4,7 +4,17 @@ import type { Mappentyp } from '../../../../shared/src/model';
 import { MappenWahl } from '../../ablage/MappeFormular';
 import { automatisierungApi } from '../../api/automatisierung';
 import type { Bezuege } from '../../api/mappen';
-import { Bereich, Eintragsliste, Etikett, etikettArt, HakenFeld, type Klappe, Knopf, type Listeneintrag } from '../../bausteine';
+import {
+  Bereich,
+  beschriftungVon,
+  Eintragsliste,
+  Etikett,
+  etikettArt,
+  HakenFeld,
+  type Klappe,
+  Knopf,
+  type Listeneintrag,
+} from '../../bausteine';
 import { useDaten } from '../../daten';
 import { t } from '../../sprache';
 import { AufrufParameterZeile } from '../AutomatisierungAufruf';
@@ -85,7 +95,7 @@ export function Wiedergeben({
       <div className="zeile">
         {ohneMappeWenn(a.wenn) ? null : typ ? (
           <div className="feld">
-            <label htmlFor="ausprobieren-mappe" className="sr">
+            <label htmlFor="ausprobieren-mappe" id={beschriftungVon('ausprobieren-mappe')} className="sr">
               {t('automatisierung.ui.wiedergeben.suchen')}
             </label>
             <MappenWahl

@@ -37,6 +37,10 @@ const OFFEN: Record<string, string> = {
   'GET /api/pc': 'Ablago am PC (#1960): nur die Zugriffsstufe, ohne PC-Betrieb null',
   'POST /api/pc/anmelden': 'Ablago am PC (#1960): Anmelden mit dem Einmal-Link des Starters (nur gültig, wer die Datei lesen kann)',
   'POST /api/einrichtung/code': 'Einrichtungsassistent: Code prüfen, nur solange nicht eingerichtet',
+  'POST /api/geraete/koppeln': 'Gerät koppeln (#1921): Code anfragen; das Gerät kennt nur die Adresse, die Person bestätigt angemeldet',
+  'POST /api/geraete/koppeln/abholen': 'Gerät koppeln (#1921): Schlüssel nur mit dem Abholgeheimnis und erst nach der Bestätigung',
+  'POST /api/v1/geraete/koppeln': 'Gerät koppeln (#1921), öffentliche API: wie POST /api/geraete/koppeln',
+  'POST /api/v1/geraete/koppeln/abholen': 'Gerät koppeln (#1921), öffentliche API: wie POST /api/geraete/koppeln/abholen',
   'POST /api/einrichtung/pruefen': 'Einrichtungsassistent, mit Code (danach nur Gesamte Verwaltung)',
   'POST /api/einrichtung/datei/lesen': 'Einrichtungsassistent, mit Code',
   'POST /api/einrichtung/datei/schreiben': 'Einrichtungsassistent, mit Code',
@@ -68,6 +72,10 @@ const OFFEN: Record<string, string> = {
   'GET /api/abruf/anrede': 'Abrufseite für Dritte (#474): nur „du“ oder „Sie“',
   'POST /api/abruf': 'Abrufseite für Dritte, mit Abrufcode',
   'GET /api/abruf/datei': 'Abrufseite für Dritte, mit Abrufcode',
+  'POST /api/hochladen':
+    'Hochladeseite für Dritte (#2004): Schlüssel (256 Bit, nur sein Hash gespeichert) und wahlweise Passwort im Körper; gleiche Antwort für unbekannte, abgelaufene, widerrufene und volle Links; Fehlversuche je IP-Bereich und Passwörter je Link begrenzt; Antwort nur Name der Ablage, Titel, Text, Grenzen und ein Ticket',
+  'POST /api/hochladen/datei':
+    'Hochladeseite für Dritte (#2004): nur mit Ticket im Kopf; Ticket, Link und Dateien je Stunde (IP-Bereich und gesamt) prüft `vorab`, bevor der Körper gelesen wird; Höchstzahl atomar; Grenzen wie beim Hochladen',
   'POST /api/aufruf/:kennung':
     'Aufruf von außen (#679): nur wenn die Verwaltung die Adresse ausdrücklich angelegt hat; Kennung 32 Byte Zufall, HMAC-SHA256 über Zeitstempel und Rumpf (5 Minuten, jede Signatur einmal), Bremse je Adresse, IP-Bereich und gesamt über alle Prozesse, 16 KB, einheitliche Ablehnung, Antwort nur „angenommen“',
   'GET /api/wiederherstellung/status': 'Wiederherstellungsbildschirm für alle Besucher; ohne Adresse dessen, der sie gestartet hat',

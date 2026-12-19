@@ -162,7 +162,7 @@ describe('KI-Dienste (#796): Was ist ein KI-Paket?', () => {
       Object.keys(EREIGNISSE)
         .filter((e) => !INHALT_EREIGNISSE.includes(e as never))
         .sort(),
-      ['paket.einstellungen_geaendert', 'sicherung.fertig', 'zeitplan.ausgefuehrt'],
+      ['kalender.abgleich', 'kalender.aufraeumen', 'paket.einstellungen_geaendert', 'sicherung.fertig', 'zeitplan.ausgefuehrt'],
       'neue Ereignisarten zählen als Inhalt',
     );
     // #1082: zeitplan.ausgefuehrt trägt nur Id der Automatisierung, Aufgabe, Datum und Zeitpunkt – bewusst ohne Inhalt.
@@ -441,12 +441,12 @@ describe('Dienste im Netz (#1635): eine Entscheidung reicht', () => {
     const s = diensteImNetz({ id: 'wolke', name: 'KI Wolke', code: c, ki: alle, typen, installierte: [] })!;
     assert.match(
       s.satz!,
-      /„KI Wolke“ schickt Inhalte aus allen Bereichen an ki\.example\.org, die Adresse aus der Einstellung „Dienst-Adresse“, ausgenommen: Gesundheit\./,
+      /„KI Wolke“ schickt Inhalte aus allen Mappentypen an ki\.example\.org, die Adresse aus der Einstellung „Dienst-Adresse“, ausgenommen: Gesundheit\./,
     );
     assert.equal(s.gesundheit, undefined);
     assert.match(
       diensteImNetz({ id: 'wolke', name: 'KI Wolke', code: c, ki: liesKiStand({ zugelassen: ['v'] }), typen, installierte: [] })!.satz!,
-      /nur|diesen Bereichen.*Vertrag/,
+      /nur|diesen Mappentypen.*Vertrag/,
     );
     assert.equal(
       diensteImNetz({ id: 'imhaus', name: 'Im Haus', code: code(IM_HAUS), ki: alle, typen, installierte: [] }),
@@ -456,7 +456,7 @@ describe('Dienste im Netz (#1635): eine Entscheidung reicht', () => {
     const wolke = paket('wolke', code(WOLKE));
     const ges = (installierte: InstalliertesPaket[], ki = liesKiStand(KI_ALLE)) =>
       diensteImNetz({ id: 'gesundheit', name: 'Gesundheit', code: undefined, ki, typen, installierte })?.gesundheit;
-    assert.match(String(ges([wolke])), /Gesundheit kommt dann zu den Bereichen.*KI Wolke/);
+    assert.match(String(ges([wolke])), /Gesundheit geht dann ebenfalls an Dienste im Netz.*KI Wolke/);
     assert.equal(ges([]), undefined, 'kein Paket mit Netz: kein Hinweis');
     assert.equal(ges([{ ...wolke, angehalten: { am: '', von: null, grund: 'hand' } } as never]), undefined, 'angehalten zählt nicht');
     assert.equal(ges([wolke], liesKiStand({ zugelassen: ['v'] })), undefined, 'bisherige Liste: neue Mappentypen bleiben drin');

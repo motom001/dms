@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Knopf, KnopfLink } from '../bausteine';
+import { Fenster, FensterSchritt, FensterSchritte, Knopf, KnopfLink } from '../bausteine';
 import { aktualisierungsRunde, haengenAn, type RundenEintrag } from '../../../shared/src/pakete';
 import { paketeApi, type PaketVorschau } from '../api/pakete';
 import { useDaten } from '../daten';
 import { Hilfe } from '../Hilfe';
 import { geheZu, Link } from '../ort';
 import { t } from '../sprache';
+import { archivNeuText } from './paket-vorschau/teile';
 import { Kopf } from './Kopf';
 import { alsMeldung, sicherungVorher, VorschauBlock, type Meldung, type VorschauAntwort } from './PaketVorschau';
 import type { PaketeZustand } from './paketeZustand';
@@ -16,6 +17,10 @@ import type { PaketeZustand } from './paketeZustand';
  * am Ende eine Zusammenfassung. Aufgeklappt ist nur, was eine Entscheidung braucht (neue Rechte, Umbau, Herausgeber neu,
  * Herkunft, Namenskonflikt); dieselben Bestätigungen wie beim einzelnen Update bleiben Pflicht. Scheitert ein Paket,
  * laufen die übrigen weiter – nur die, die davon abhängen, fallen weg.
+ *
+ * Im großen Fenster (#2184): Schritte in der Mitte, Hinweis und Knöpfe unten fest. Fehlt bei einem Paket noch eine
+ * Bestätigung, hält das die anderen nicht auf: „13 aktualisieren, Trennblatt später“ steht neben „Alle 14 aktualisieren“.
+ * Was später kommt, und was davon abhängt, bleibt auf seiner Version.
  */
 
 type Eintrag = RundenEintrag<PaketVorschau>;
@@ -30,6 +35,29 @@ const ZUSTAND: Record<Lauf['zustand'], () => string> = {
 };
 /** Warnung für Pakete außerhalb des offiziellen Katalogs – wie beim einzelnen Update. */
 const warnung = (e: Eintrag) => (e.fremd ? t('werkbank.pakete.aus-dem-katalog', { wert: e.u.quelle }) : null);
+
+/** Ein Paket der Runde aktualisieren, mit den Antworten aus seiner Vorschau; Ergebnis als Zustand mit Text. */
+async function aktualisiere(e: Eintrag, x: VorschauAntwort | null | undefined): Promise<Lauf> {
+  try {
+    const r = await paketeApi.paketAktualisieren(e.u.id, e.u.neu, x?.bestaetigt, x?.rechteBestaetigt, {
+      automatisierungen: x?.automatisierungen,
+      herausgeberBestaetigt: x?.herausgeberBestaetigt,
+      umbauBestaetigt: x?.umbauBestaetigt,
+      umbauEntscheidungen: x?.umbauEntscheidungen,
+      sichtenErsetzen: x?.sichtenErsetzen,
+      typTeileErsetzen: x?.typTeileErsetzen,
+      felderBehalten: x?.felderBehalten,
+      archivNeu: x?.archivNeu,
+    });
+    return {
+      zustand: 'fertig',
+      text: [t('werkbank.pakete.alle.fertig', { version: r.version }), archivNeuText(r.archivNeu)].filter(Boolean).join(' '),
+    };
+  } catch (f) {
+    const m = alsMeldung(f);
+    return { zustand: 'fehler', text: m.text, gruende: m.gruende };
+  }
+}
 
 export function AlleAktualisieren({ z }: { z: PaketeZustand }) {
   const d = useDaten();
@@ -68,122 +96,206 @@ export function AlleAktualisieren({ z }: { z: PaketeZustand }) {
   );
   const offen = moeglich.filter((e) => !antworten[e.u.id]);
 
-  const los = useCallback(async () => {
-    setMeldung(undefined);
-    const stand: Record<string, Lauf> = Object.fromEntries(moeglich.map((e) => [e.u.id, { zustand: 'wartet' as const }]));
-    const zeige = () => setLauf({ ...stand });
-    zeige();
-    // „Vorher sichern“ (#702) einmal für alle Umbauten; scheitert die Sicherung, läuft nichts.
-    if (moeglich.some((e) => antworten[e.u.id]?.sichern)) {
-      const f = await sicherungVorher();
-      if (f) {
-        setMeldung({ art: 'schlecht', text: f });
-        setLauf(null);
-        return;
+  const bereit = moeglich.filter((e) => antworten[e.u.id]);
+  const los = useCallback(
+    async (nurBereite: boolean) => {
+      setMeldung(undefined);
+      const spaeter = nurBereite ? moeglich.filter((e) => !antworten[e.u.id]) : [];
+      const stand: Record<string, Lauf> = Object.fromEntries(moeglich.map((e) => [e.u.id, { zustand: 'wartet' as const }]));
+      for (const e of spaeter) stand[e.u.id] = { zustand: 'ausgelassen', text: t('werkbank.pakete.alle.spaeter') };
+      const zeige = () => setLauf({ ...stand });
+      zeige();
+      // „Vorher sichern“ (#702) einmal für alle Umbauten; scheitert die Sicherung, läuft nichts.
+      if (moeglich.some((e) => !spaeter.includes(e) && antworten[e.u.id]?.sichern)) {
+        const f = await sicherungVorher();
+        if (f) {
+          setMeldung({ art: 'schlecht', text: f });
+          setLauf(null);
+          return;
+        }
       }
-    }
-    const gescheitert: string[] = [];
-    for (const e of moeglich) {
-      // Hängt es an einem gescheiterten Paket (#646), fällt es weg – die übrigen laufen weiter.
-      const an = haengenAn(moeglich, gescheitert).get(e.id);
-      if (an) {
-        stand[e.u.id] = {
-          zustand: 'ausgelassen',
-          text: t('werkbank.pakete.alle.braucht', { name: moeglich.find((x) => x.id === an)?.u.name ?? an }),
-        };
+      // Was später kommt, zählt für die Abhängigen wie nicht aktualisiert.
+      const gescheitert: string[] = spaeter.map((e) => e.id);
+      for (const e of moeglich) {
+        if (spaeter.includes(e)) continue;
+        // Hängt es an einem gescheiterten Paket (#646), fällt es weg – die übrigen laufen weiter.
+        const an = haengenAn(moeglich, gescheitert).get(e.id);
+        if (an) {
+          stand[e.u.id] = {
+            zustand: 'ausgelassen',
+            text: t('werkbank.pakete.alle.braucht', { name: moeglich.find((x) => x.id === an)?.u.name ?? an }),
+          };
+          zeige();
+          continue;
+        }
+        stand[e.u.id] = { zustand: 'laeuft' };
         zeige();
-        continue;
+        stand[e.u.id] = await aktualisiere(e, antworten[e.u.id]);
+        if (stand[e.u.id]!.zustand === 'fehler') gescheitert.push(e.id);
+        zeige();
       }
-      stand[e.u.id] = { zustand: 'laeuft' };
-      zeige();
-      const x = antworten[e.u.id];
-      try {
-        const r = await paketeApi.paketAktualisieren(e.u.id, e.u.neu, x?.bestaetigt, x?.rechteBestaetigt, {
-          automatisierungen: x?.automatisierungen,
-          herausgeberBestaetigt: x?.herausgeberBestaetigt,
-          umbauBestaetigt: x?.umbauBestaetigt,
-          umbauEntscheidungen: x?.umbauEntscheidungen,
-          sichtenErsetzen: x?.sichtenErsetzen,
-          typTeileErsetzen: x?.typTeileErsetzen,
-          felderBehalten: x?.felderBehalten,
-        });
-        stand[e.u.id] = { zustand: 'fertig', text: t('werkbank.pakete.alle.fertig', { version: r.version }) };
-      } catch (f) {
-        const m = alsMeldung(f);
-        gescheitert.push(e.id);
-        stand[e.u.id] = { zustand: 'fehler', text: m.text, gruende: m.gruende };
-      }
-      zeige();
-    }
-    await z.laden();
-    await d.neuLaden();
-    setFertig(true);
-  }, [moeglich, antworten, z, d]);
+      await z.laden();
+      await d.neuLaden();
+      setFertig(true);
+    },
+    [moeglich, antworten, z, d],
+  );
 
+  const zu = () => geheZu('/werkbank/pakete');
+  const kopf = <Kopf titel={t('werkbank.pakete.alle.titel')} ueber={t('werkbank.pakete.pakete')} hilfe="werkbank.pakete.alle" />;
   if (!z.stand || !updates.length)
     return (
       <div className="einspaltig">
-        <Kopf titel={t('werkbank.pakete.alle.titel')} ueber={t('werkbank.pakete.pakete')} hilfe="werkbank.pakete.alle" />
+        {kopf}
         <p className="leise">{!z.kataloge ? t('werkbank.pakete.alle.erst-suchen') : t('werkbank.pakete.alle.nichts')}</p>
         <div className="knoepfe">
           <KnopfLink to="/werkbank/pakete">{t('werkbank.pakete.alle.zurueck')}</KnopfLink>
         </div>
       </div>
     );
+  const laeuft = !!lauf && !fertig;
+  const n = zaehler(moeglich, lauf);
   return (
     <div className="einspaltig">
-      <Kopf titel={t('werkbank.pakete.alle.titel')} ueber={t('werkbank.pakete.pakete')} hilfe="werkbank.pakete.alle">
-        <p className="leise">{t('werkbank.pakete.alle.text')}</p>
-      </Kopf>
-      {meldung && (
-        <div className="hinweis schlecht" role="alert">
-          <p>{meldung.text}</p>
-        </div>
-      )}
-      {!geladen ? (
-        <p className="leise">{t('werkbank.pakete.alle.lade', { anzahl: updates.length })}</p>
-      ) : lauf ? (
-        <Fortschritt reihe={moeglich} lauf={lauf} fertig={fertig} />
-      ) : (
-        <Vorschauen reihe={reihe} melder={melder} offen={offen.length} los={los} />
-      )}
+      {kopf}
+      {/* Die Seite selbst ist die Adresse des Fensters: Zurück verlässt sie, also kein eigener Eintrag im Verlauf. */}
+      <Fenster
+        titel={t('werkbank.pakete.alle.fenster-titel', { anzahl: updates.length })}
+        einleitung={fertig ? <Summe n={n} /> : t('werkbank.pakete.alle.text')}
+        schliessen={laeuft ? undefined : zu}
+        verlauf={false}
+        hinweis={fussHinweis({ meldung, fertig, n, offen: geladen && !lauf ? offen : [] })}
+        knoepfe={
+          fertig ? (
+            <Knopf art="haupt" onClick={zu}>
+              {t('werkbank.pakete.alle.weiter')}
+            </Knopf>
+          ) : lauf ? undefined : (
+            <Knoepfe moeglich={moeglich.length} offen={offen} bereit={bereit.length} zu={zu} los={los} />
+          )
+        }>
+        {!geladen ? (
+          <p className="leise">{t('werkbank.pakete.alle.lade', { anzahl: updates.length })}</p>
+        ) : lauf ? (
+          <Fortschritt reihe={moeglich} lauf={lauf} />
+        ) : (
+          <Vorschauen reihe={reihe} melder={melder} />
+        )}
+      </Fenster>
     </div>
   );
 }
 
-/** Die gemeinsame Vorschau: Reihenfolge, was entschieden werden muss (aufgeklappt), der Rest zusammengefasst. */
-function Vorschauen({
-  reihe,
-  melder,
+type Zaehler = (x: Lauf['zustand']) => number;
+const zaehler =
+  (reihe: Eintrag[], lauf: Record<string, Lauf> | null): Zaehler =>
+  (x) =>
+    lauf ? reihe.filter((e) => lauf[e.u.id]?.zustand === x).length : 0;
+
+/** Die Zusammenfassung oben im Fenster, sobald die Runde fertig ist. */
+function Summe({ n }: { n: Zaehler }) {
+  return (
+    <span role="status">
+      {t('werkbank.pakete.alle.summe', { anzahl: n('fertig') })}
+      {n('fehler') > 0 && ` ${t('werkbank.pakete.alle.summe-fehler', { anzahl: n('fehler') })}`}
+      {n('ausgelassen') > 0 && ` ${t('werkbank.pakete.alle.summe-ausgelassen', { anzahl: n('ausgelassen') })}`}
+    </span>
+  );
+}
+
+/** Der Satz über den Knöpfen: ein Fehler, was nicht geklappt hat, oder warum ein Paket später kommen kann. */
+function fussHinweis({ meldung, fertig, n, offen }: { meldung: Meldung | undefined; fertig: boolean; n: Zaehler; offen: Eintrag[] }) {
+  if (meldung)
+    return (
+      <span className="fehlertext" role="alert">
+        {meldung.text}
+      </span>
+    );
+  if (fertig) return n('fehler') + n('ausgelassen') > 0 ? t('werkbank.pakete.alle.summe-einzeln') : undefined;
+  if (!offen.length) return undefined;
+  return offen.length === 1
+    ? t('werkbank.pakete.alle.ohne-zustimmung', { name: offen[0]!.u.name })
+    : t('werkbank.pakete.alle.offen', { anzahl: offen.length });
+}
+
+/**
+ * Abbrechen, „13 aktualisieren, Trennblatt später“ (nur solange etwas offen ist und anderes bereit) und „Alle 14
+ * aktualisieren“, gesperrt bis alles bestätigt ist – der Hauptknopf zuletzt.
+ */
+function Knoepfe({
+  moeglich,
   offen,
+  bereit,
+  zu,
   los,
 }: {
-  reihe: Eintrag[];
-  melder: Record<string, (x: VorschauAntwort | null) => void>;
-  offen: number;
-  los(): Promise<void>;
+  moeglich: number;
+  offen: Eintrag[];
+  bereit: number;
+  zu(): void;
+  los(nurBereite: boolean): Promise<void>;
 }) {
+  return (
+    <>
+      <Knopf onClick={zu}>{t('werkbank.pakete.abbrechen')}</Knopf>
+      {offen.length > 0 && bereit > 0 && (
+        <Knopf onClick={() => los(true)}>
+          {offen.length === 1
+            ? t('werkbank.pakete.alle.einige-spaeter-name', { anzahl: bereit, name: offen[0]!.u.name })
+            : t('werkbank.pakete.alle.einige-spaeter', { anzahl: bereit, offen: offen.length })}
+        </Knopf>
+      )}
+      <Knopf
+        art="haupt"
+        gesperrt={!moeglich || (offen.length > 0 && t('werkbank.pakete.alle.offen', { anzahl: offen.length }))}
+        onClick={() => los(false)}>
+        {t('werkbank.pakete.alle.alle-n', { anzahl: moeglich })}
+      </Knopf>
+    </>
+  );
+}
+
+/**
+ * Die gemeinsame Vorschau als Schritte: was ohne Rückfrage läuft (die Liste auf Klick), je Paket mit Entscheidung eine
+ * Karte mit Nummer, darunter, was gerade nicht geht.
+ */
+function Vorschauen({ reihe, melder }: { reihe: Eintrag[]; melder: Record<string, (x: VorschauAntwort | null) => void> }) {
   const nicht = reihe.filter((e) => !e.v || e.probleme.length);
   const moeglich = reihe.filter((e) => e.v && !e.probleme.length);
   const entscheiden = moeglich.filter((e) => e.entscheiden);
   const rest = moeglich.filter((e) => !e.entscheiden);
   return (
-    <div className="stapel">
-      <section className="blatt stapel" aria-label={t('werkbank.pakete.alle.reihenfolge')}>
-        <h2 className="h3">{t('werkbank.pakete.alle.reihenfolge')}</h2>
-        <ol className="klein">
-          {moeglich.map((e) => (
-            <li key={e.u.id}>
-              <strong>{e.u.name}</strong> {e.u.installiert} → {e.u.neu}
-              {e.entscheiden && <span className="leise"> · {t('werkbank.pakete.alle.entscheidung')}</span>}
-            </li>
-          ))}
-        </ol>
+    <>
+      <FensterSchritte beschriftung={t('werkbank.pakete.alle.reihenfolge')}>
+        {rest.length > 0 && (
+          <FensterSchritt zustand="fertig" titel={t('werkbank.pakete.alle.ohne-rueckfrage', { anzahl: rest.length })}>
+            <p>{t('werkbank.pakete.alle.ohne-text')}</p>
+            <details>
+              <summary>{t('werkbank.pakete.alle.liste', { anzahl: rest.length })}</summary>
+              {rest.map((e) => (
+                <details key={e.u.id} className="blatt">
+                  <summary>
+                    <strong>{e.u.name}</strong> {e.u.installiert} → {e.u.neu}
+                  </summary>
+                  <VorschauBlock v={e.v!} warnung={warnung(e)} ohne={e.geloest} melde={melder[e.u.id]} />
+                </details>
+              ))}
+            </details>
+          </FensterSchritt>
+        )}
+        {entscheiden.map((e, i) => (
+          <FensterSchritt
+            key={e.u.id}
+            zustand="frage"
+            nr={i + 1}
+            titel={t('werkbank.pakete.alle.braucht-dich', { name: e.u.name, von: e.u.installiert, auf: e.u.neu })}>
+            <section aria-label={e.u.name}>
+              <VorschauBlock v={e.v!} warnung={warnung(e)} ohne={e.geloest} melde={melder[e.u.id]} />
+            </section>
+          </FensterSchritt>
+        ))}
         {nicht.length > 0 && (
-          <div className="hinweis warn stapel" role="status">
-            <p>
-              <strong>{t('werkbank.pakete.alle.nicht-moeglich')}</strong>
-            </p>
+          <FensterSchritt zustand="fehler" titel={t('werkbank.pakete.alle.nicht-moeglich')}>
             <ul>
               {nicht.map((e) => (
                 <li key={e.u.id}>
@@ -194,89 +306,44 @@ function Vorschauen({
                 </li>
               ))}
             </ul>
-          </div>
+          </FensterSchritt>
         )}
-      </section>
-      {entscheiden.map((e) => (
-        <section key={e.u.id} aria-label={e.u.name}>
-          <VorschauBlock
-            v={e.v!}
-            titel={t('werkbank.pakete.alle.paket', { name: e.u.name, version: e.u.neu })}
-            warnung={warnung(e)}
-            ohne={e.geloest}
-            melde={melder[e.u.id]}
-          />
-        </section>
-      ))}
-      {rest.length > 0 && (
-        <section className="stapel" aria-label={t('werkbank.pakete.alle.ohne-entscheidung')}>
-          <h2 className="h3">{t('werkbank.pakete.alle.ohne-entscheidung')}</h2>
-          <p className="leise klein">{t('werkbank.pakete.alle.ohne-text')}</p>
-          {rest.map((e) => (
-            <details key={e.u.id} className="blatt">
-              <summary>
-                <strong>{e.u.name}</strong> {e.u.installiert} → {e.u.neu}
-              </summary>
-              <VorschauBlock v={e.v!} warnung={warnung(e)} ohne={e.geloest} melde={melder[e.u.id]} />
-            </details>
-          ))}
-        </section>
-      )}
-      <div className="knoepfe">
-        <Knopf art="haupt" gesperrt={!moeglich.length || (offen > 0 && t('werkbank.pakete.alle.offen', { anzahl: offen }))} onClick={los}>
-          {t('werkbank.pakete.alle-aktualisieren', { anzahl: moeglich.length })}
-        </Knopf>
-        <KnopfLink to="/werkbank/pakete">{t('werkbank.pakete.abbrechen')}</KnopfLink>
-      </div>
+      </FensterSchritte>
       <p className="leise klein">
         {t('werkbank.pakete.alle.einzeln')} <Hilfe ort="werkbank.pakete.alle" />
       </p>
-    </div>
+    </>
   );
 }
 
-/** Fortschritt je Paket, am Ende die Zusammenfassung mit dem Weg zurück. */
-function Fortschritt({ reihe, lauf, fertig }: { reihe: Eintrag[]; lauf: Record<string, Lauf>; fertig: boolean }) {
-  const n = (z: Lauf['zustand']) => reihe.filter((e) => lauf[e.u.id]?.zustand === z).length;
+const SCHRITT = { wartet: 'wartet', laeuft: 'laeuft', fertig: 'fertig', fehler: 'fehler', ausgelassen: 'wartet' } as const;
+
+/** Fortschritt je Paket als Schritte; die Zusammenfassung steht oben im Fenster. */
+function Fortschritt({ reihe, lauf }: { reihe: Eintrag[]; lauf: Record<string, Lauf> }) {
   return (
-    <div className="stapel">
-      <ol className="stapel klein" aria-label={t('werkbank.pakete.alle.fortschritt')}>
-        {reihe.map((e) => {
-          const l = lauf[e.u.id] ?? { zustand: 'wartet' };
-          return (
-            <li key={e.u.id} data-zustand={l.zustand}>
-              <strong>{e.u.name}</strong> {e.u.installiert} → {e.u.neu}:{' '}
-              <span className={l.zustand === 'fehler' ? 'fehlertext' : l.zustand === 'fertig' ? undefined : 'leise'}>
-                {l.text ?? ZUSTAND[l.zustand]()}
+    <FensterSchritte beschriftung={t('werkbank.pakete.alle.fortschritt')}>
+      {reihe.map((e) => {
+        const l = lauf[e.u.id] ?? { zustand: 'wartet' };
+        return (
+          <FensterSchritt
+            key={e.u.id}
+            zustand={SCHRITT[l.zustand]}
+            titel={
+              <span data-zustand={l.zustand}>
+                {e.u.name} {e.u.installiert} → {e.u.neu}
               </span>
-              {!!l.gruende?.length && (
-                <ul>
-                  {l.gruende.map((g) => (
-                    <li key={g}>{g}</li>
-                  ))}
-                </ul>
-              )}
-            </li>
-          );
-        })}
-      </ol>
-      {fertig && (
-        <div className={`hinweis stapel ${n('fehler') || n('ausgelassen') ? 'warn' : 'gut'}`} role="status">
-          <p>
-            <strong>{t('werkbank.pakete.alle.summe', { anzahl: n('fertig') })}</strong>
-            {n('fehler') > 0 && ` ${t('werkbank.pakete.alle.summe-fehler', { anzahl: n('fehler') })}`}
-            {n('ausgelassen') > 0 && ` ${t('werkbank.pakete.alle.summe-ausgelassen', { anzahl: n('ausgelassen') })}`}
-          </p>
-          {n('fehler') + n('ausgelassen') > 0 && <p>{t('werkbank.pakete.alle.summe-einzeln')}</p>}
-        </div>
-      )}
-      {fertig && (
-        <div className="knoepfe">
-          <Knopf art="haupt" onClick={() => geheZu('/werkbank/pakete')}>
-            {t('werkbank.pakete.alle.weiter')}
-          </Knopf>
-        </div>
-      )}
-    </div>
+            }>
+            <span className={l.zustand === 'fehler' ? 'fehlertext' : undefined}>{l.text ?? ZUSTAND[l.zustand]()}</span>
+            {!!l.gruende?.length && (
+              <ul>
+                {l.gruende.map((g) => (
+                  <li key={g}>{g}</li>
+                ))}
+              </ul>
+            )}
+          </FensterSchritt>
+        );
+      })}
+    </FensterSchritte>
   );
 }

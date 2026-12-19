@@ -65,7 +65,7 @@ describe('Werkbank: Rundgänge ab Betrieb (#1298): Migration 120', { skip: !pg &
       (${H}, 'entdecken_werkbank', ${sql.json({ rundgaenge: [], tipps: [], anpassungen: {}, aus: ['rundgang:ablago'] })}),
       (${H}, 'werkbank_ansicht', ${sql.json({ vorlage: 'haushalt', ein: ['protokoll'], aus: [] })}),
       (${H}, ${P}, ${sql.json({ ein: [], vorlage: 'selbstaendig' })}),
-      (${H}, ${Q}, ${sql.json({ ein: ['demo'], vorlage: 'einsteiger' })}),
+      (${H}, ${Q}, ${sql.json({ ein: ['anbindung'], vorlage: 'einsteiger' })}),
       (${H}, ${R}, ${sql.json({ ein: [] })}),
       (${H2}, 'entdecken_werkbank', ${sql.json({ rundgaenge: [], tipps: [], anpassungen: {}, aus: ['tipp:suche'] })}),
       (${H2}, 'werkbank_ansicht', ${sql.json({ vorlage: 'selbstaendig', ein: [], aus: [] })}),
@@ -89,7 +89,7 @@ describe('Werkbank: Rundgänge ab Betrieb (#1298): Migration 120', { skip: !pg &
     assert.deepEqual(x.werkbank_ansicht, { vorlage: 'haushalt', ein: ['protokoll', 'rundgaenge'], aus: [] });
     assert.deepEqual(x[P], { ein: ['rundgaenge'], vorlage: 'selbstaendig' });
     // Einsteiger zeigte den Bereich auch vorher nicht; ohne eigene Stufe gilt die Installation.
-    assert.deepEqual(x[Q], { ein: ['demo'], vorlage: 'einsteiger' });
+    assert.deepEqual(x[Q], { ein: ['anbindung'], vorlage: 'einsteiger' });
     assert.deepEqual(x[R], { ein: [] });
     // Nur ein Tipp ausgeschaltet: an Rundgängen ist nichts eingerichtet.
     assert.deepEqual((await ansicht(H2)).werkbank_ansicht, { vorlage: 'selbstaendig', ein: [], aus: [] });

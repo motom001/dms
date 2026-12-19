@@ -9,6 +9,7 @@ import { bytes, datum, zahl } from './hilfen';
 import { empfohlenePakete, umstiegTexterkennung } from './empfohlen';
 import type { Hinweis } from './hilfen';
 import { Md5Text } from '../Datenbank';
+import { fehlerGehaeuftText } from '../pakete/fehler-gehaeuft';
 
 /* Meldungen der Übersicht (#68, #816), zweiter Teil: Post, Sicherung, Anbindung, Pakete, Einrichtung, Texterkennung, Aufgaben. */
 
@@ -68,7 +69,7 @@ export function eingangsordner(u: WerkbankUebersicht, h: Hinweis[]) {
   }
 }
 
-/** Sicherung (#105), Export-Ordner (#797), Datenbank-Anbindung (#119, #943), Lasttest (#612), Beispiel-Ablage (#988). */
+/** Sicherung (#105), Export-Ordner (#797), Datenbank-Anbindung (#119, #943), Lasttest (#612), Demo-Daten (#1918). */
 export function sicherungUndAnbindung(u: WerkbankUebersicht, h: Hinweis[], mitNotfallblatt: boolean) {
   // Sicherung (#105): fehlgeschlagen, zu alt, Notfallblatt, Speicherort. Das Notfallblatt führt zur Verschlüsselung (#993).
   if (u.sicherung)
@@ -137,19 +138,18 @@ export function sicherungUndAnbindung(u: WerkbankUebersicht, h: Hinweis[], mitNo
       ziel: '/werkbank/systemzustand#version',
       knopf: t('lasttest.uebersicht.knopf'),
     });
-  // Beispiel-Ablage (#988): deutlich als Beispiel gekennzeichnet, bis sie wieder entfernt ist.
-  if (u.beispielablage)
+  // Demo-Daten (#1918, vorher Beispiel-Ablage #988): deutlich als Beispiel gekennzeichnet, bis sie wieder entfernt sind.
+  if (u.demodaten)
     h.push({
-      schluessel: 'beispielablage',
+      schluessel: 'demodaten',
       art: 'info',
       text: (
         <>
-          <strong>{t('werkbank.beispielablage.uebersicht', { anzahl: u.beispielablage })}</strong>{' '}
-          {t('werkbank.beispielablage.uebersicht.text')}
+          <strong>{t('werkbank.demodaten.uebersicht', { anzahl: u.demodaten })}</strong> {t('werkbank.demodaten.uebersicht.text')}
         </>
       ),
-      ziel: '/werkbank/beispielablage',
-      knopf: t('werkbank.beispielablage.uebersicht.knopf'),
+      ziel: '/werkbank/demodaten',
+      knopf: t('werkbank.demodaten.uebersicht.knopf'),
     });
 }
 
@@ -262,6 +262,25 @@ export function paketeUndEinrichtung(u: WerkbankUebersicht, h: Hinweis[]) {
 
 /** Beschädigte (#1551) und angehaltene Pakete (#1563), Was Ablago darf nach dem Update (#1562). */
 export function paketeUndDarf(u: WerkbankUebersicht, h: Hinweis[]) {
+  // Fehlendes Paket (#1920): Familienmitglieder bitten darum – je Paket ein Hinweis, mit dem Weg zum Installieren.
+  const jePaket = new Map<string, NonNullable<WerkbankUebersicht['paketBitten']>>();
+  for (const x of u.paketBitten ?? []) jePaket.set(x.paket, [...(jePaket.get(x.paket) ?? []), x]);
+  for (const [paket, bitten] of jePaket) {
+    const b = bitten[0];
+    h.push({
+      schluessel: `paket.bitte:${paket}`,
+      datum: b.am,
+      art: 'info',
+      text: (
+        <>
+          <strong>{t('werkbank.uebersicht.paket-bitte', { paket: b.paketName })}</strong>{' '}
+          {t('werkbank.uebersicht.paket-bitte.text', { von: [...new Set(bitten.map((x) => x.von.name))].join(', '), typ: b.typName })}
+        </>
+      ),
+      ziel: `/werkbank/pakete?installieren=${encodeURIComponent(paket)}`,
+      knopf: t('werkbank.uebersicht.paket-bitte.knopf'),
+    });
+  }
   // Beschädigte Pakete (#1551): am Paket stehen die Lösungen.
   const bs = u.beschaedigt ?? [];
   if (bs.length)
@@ -291,6 +310,19 @@ export function paketeUndDarf(u: WerkbankUebersicht, h: Hinweis[]) {
       ),
       ziel: ah.length === 1 ? `/werkbank/pakete/${encodeURIComponent(ah[0].id)}` : '/werkbank/pakete',
       knopf: t('werkbank.darf.angehalten.knopf'),
+    });
+  // Gehäufte Fehler (#1314): ein Hinweis je Paket, mit Weg in den Verlauf; „Zur Kenntnis nehmen“ bis zur nächsten Häufung.
+  for (const p of u.fehlerGehaeuft ?? [])
+    h.push({
+      schluessel: `paket-fehler:${p.id}`,
+      art: 'warn',
+      text: (
+        <>
+          <strong>{t('pakete.fehler-gehaeuft.titel', { name: p.name })}</strong> {fehlerGehaeuftText(p)}
+        </>
+      ),
+      ziel: `/werkbank/pakete/${encodeURIComponent(p.id)}?reiter=verlauf`,
+      knopf: t('pakete.fehler-gehaeuft.knopf'),
     });
   // Was Ablago darf (#1562): einmal nach dem Update, bis jemand mit „Gesamte Verwaltung“ es zur Kenntnis nimmt.
   if (u.darfNeu)

@@ -60,7 +60,7 @@ describe('Historie (#57)', () => {
     await assert.rejects(d.mappenHistorie.setzeHistorieTage(-1), /ganze Zahl/);
   });
 
-  it('zählt beim Anlegen nur Felder mit Wert – ein unberührtes Ja/Nein-Feld („nein“) nicht (#1492)', async () => {
+  it('zählt beim Anlegen nur Felder mit Wert – ein unberührtes Ja/Nein-Feld nicht (#1492, #2190)', async () => {
     const d = new Dienst(speicherRepo(), speicherDateien(), { einstellungen: speicherEinstellungen() });
     const t = await d.mappentypen.legeTypAn({
       name: 'Rechnung',
@@ -71,7 +71,7 @@ describe('Historie (#57)', () => {
       ],
     });
     const m = await d.mappen.legeMappeAn({ typId: t.id, werte: { nr: 'R-1', bezahlt: true } }, ich.id);
-    assert.equal(m.werte.umlage, false, 'gespeichert bleibt „nein“ wie bisher');
+    assert.equal(m.werte.umlage, null, 'nie gesetzt bleibt leer, nicht „nein“ (#2190)');
     const angelegt = (await d.mappenHistorie.historie(m.id)).find((e) => e.art === 'angelegt')!;
     assert.deepEqual(
       (angelegt.daten.aenderungen as Array<{ feld: string }>).map((a) => a.feld),
@@ -84,5 +84,26 @@ describe('Historie (#57)', () => {
       (g.daten.aenderungen as Array<{ feld: string; alt: string; neu: string }>).map((a) => [a.feld, a.alt, a.neu]),
       [['bezahlt', 'Ja', 'Nein']],
     );
+  });
+
+  it('unterscheidet „nie gesetzt“ von „nein“: gespeichertes „nein“ bleibt, wie es ist (#2190)', async () => {
+    const d = new Dienst(speicherRepo(), speicherDateien(), { einstellungen: speicherEinstellungen() });
+    const t = await d.mappentypen.legeTypAn({
+      name: 'Rechnung',
+      felder: [
+        { key: 'nr', label: 'Nummer', typ: 'text' },
+        { key: 'umlage', label: 'Umlagefähig', typ: 'janein' },
+        { key: 'bezahlt', label: 'Bezahlt', typ: 'janein' },
+      ],
+    });
+    const m = await d.mappen.legeMappeAn({ typId: t.id, werte: { nr: 'R-2', bezahlt: false } }, ich.id);
+    assert.deepEqual([m.werte.umlage, m.werte.bezahlt], [null, false]);
+    const n = await d.mappen.aendereMappe(m.id, { werte: { nr: 'R-3' } }, ich.id);
+    assert.deepEqual([n.werte.umlage, n.werte.bezahlt], [null, false], 'nicht gesendet: beides bleibt');
+    const o = await d.mappen.aendereMappe(m.id, { werte: { umlage: null } }, ich.id);
+    assert.equal(o.werte.umlage, null);
+    // Leer → gesetzt ist eine echte Änderung (etwa durch „Alles erledigen“ oder ein Paket).
+    const p = await d.mappen.aendereMappe(m.id, { werte: { umlage: true } }, ich.id);
+    assert.equal(p.werte.umlage, true);
   });
 });

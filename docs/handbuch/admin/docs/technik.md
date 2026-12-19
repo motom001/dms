@@ -130,6 +130,8 @@ Das Image bringt die Handbücher seiner Version mit, auf Deutsch und Englisch: S
 
 **Lieber mit Bildern?** Unter **Werkbank → E-Mail und Adresse** schaltet [Hilfe online öffnen](installation.md#hilfe-online-offnen) für die ganze Installation um: Fragezeichen, Assistent, Tipps und Rundgänge öffnen dann die Online-Hilfe auf help.ablago.app, mit Bildschirmfotos. Vorgabe ist aus. Das eingebaute Handbuch bleibt trotzdem erreichbar, über den Link **Eingebautes Handbuch öffnen** neben dem Schalter (`/hilfe/?eingebaut`); im Einrichtungsassistenten gilt die Einstellung noch nicht.
 
+**Bilder ohne Internet?** Darunter lädt der Abschnitt [Handbuch mit Bildern](installation.md#handbuch-mit-bildern) die Bildschirmfotos einmal nach – heruntergeladen von GitHub oder als Datei hochgeladen. Danach zeigt das eingebaute Handbuch sie an jedem Arbeitsplatz, solange die Version passt. Jedes Release hängt dafür `hilfe-mit-bildern.tar.gz` mit Prüfsumme an.
+
 ## Module
 
 Jede Zeile im [Protokoll](fehlersuche.md#protokoll) gehört zu einem Modul. Für jede Anfrage an den Server schreibt Ablago eine Zeile mit Methode, Pfad, Status, Dauer und Datenbankzugriffen – im Modul des Bereichs, zu dem die Anfrage gehört (z. B. `ablage` für Mappen). Anfragen, die nur lesen – auch Vorschauen, Zählungen und Testläufe, die die Oberfläche per POST schickt –, stehen nur auf Stufe `debug`, also nur im Debug-Modus.

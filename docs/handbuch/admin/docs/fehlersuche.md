@@ -1,6 +1,6 @@
 # Fehlersuche und Support
 
-Alles dazu steht in der Werkbank unter **Wartung und Fehlersuche**. Die Gruppe enthält Systemzustand, Protokoll, Gemeldete Fehler, Wartungsmodus, Wartungsoperationen und Lasttest-Daten. Diese Seite beschreibt die Werkzeuge zur Fehlersuche und die *Technik* (Version und Updates), die unter **Einstellungen** steht; [Systemzustand](speicherplatz.md), [Wartungsmodus](wartungsmodus.md), [Wartungsoperationen](texterkennung.md#wartungsoperationen) und [Lasttest-Daten](demo.md) haben eigene Seiten. Sicherung, Wiederherstellen und Vollexport stehen unter **Daten sichern**.
+Alles dazu steht in der Werkbank unter **Wartung und Fehlersuche**. Die Gruppe enthält Systemzustand, Protokoll, Gemeldete Fehler, Wartungsmodus und Wartungsoperationen. Diese Seite beschreibt die Werkzeuge zur Fehlersuche und die *Technik* (Version und Updates), die unter **Einstellungen** steht; [Systemzustand](speicherplatz.md), [Wartungsmodus](wartungsmodus.md) und [Wartungsoperationen](texterkennung.md#wartungsoperationen) haben eigene Seiten. Sicherung, Wiederherstellen und Vollexport stehen unter **Daten sichern**.
 
 *Protokoll* und *Gemeldete Fehler* stehen ab der Stufe **Haushalt** in der Leiste. *Technik* steht in jeder Stufe.
 
@@ -71,7 +71,7 @@ Wirkt eine Seite langsam, schalte unter **Mein Konto** den **Entwicklermodus** e
 | Aufbereitung | Die übrige Zeit im Server. |
 | JSON | Die Antwort im Server in Text umwandeln. |
 | Übertragung, Auswerten, Darstellung | Antwort senden, im Browser lesen und zeichnen. |
-| Externe Dienste | Worauf der Server in dieser Anfrage gewartet hat: KI-Dienst (mit Paket), Postfach, Versand, Anmeldeanbieter oder das Netz eines Pakets – je Aufruf die Zeit bis zur ersten Antwort, die Gesamtdauer, die Größe und ob es ein Fehler oder eine Zeitüberschreitung war. Die Zeit ist ein Teil von *Aufbereitung*. Bei „Frag deine Ablage“ steht sie als eigene Zeile, sobald die Antwort fertig ist. |
+| Externe Dienste | Worauf der Server in dieser Anfrage gewartet hat: Dienst im Netz (mit Paket), Postfach, Versand, Anmeldeanbieter oder das Netz eines Pakets – je Aufruf die Zeit bis zur ersten Antwort, die Gesamtdauer, die Größe und ob es ein Fehler oder eine Zeitüberschreitung war. Die Zeit ist ein Teil von *Aufbereitung*. Bei „Frag deine Ablage“ steht sie als eigene Zeile, sobald die Antwort fertig ist. |
 
 Die Werte kommen vom Server im Header `Server-Timing` (`vor`, `app`, `db`, `rechte`, `json`, `gesamt`, bei externen Diensten `extern` mit Summe und Anzahl und je Aufruf `extern-1` …) und aus der Zeitmessung des Browsers. Was in der letzten Stunde bzw. den letzten 24 Stunden auf externe Dienste entfiel, zeigt [Systemzustand → Externe Dienste](speicherplatz.md#externe-dienste). Bei den Zahlen der Ansichten (`/api/sichten`) steht dort zusätzlich `zs`: `treffer`, wenn sie aus dem Zwischenspeicher kamen, `neu`, wenn sie gezählt wurden – gezählt wird nach jeder Änderung im Haushalt, sonst spätestens nach 5 Minuten (Ansichten mit Datumsbezug) bzw. 30 Minuten und um Mitternacht.
 

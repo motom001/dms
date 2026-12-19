@@ -6,9 +6,10 @@ Packages come from the **official catalogue** of the Ablago project ([dms-regist
 
 ## Fetching the catalogue { #katalog-abrufen }
 
-Ablago only queries the catalogue **at the push of a button**, never in the background: click **Fetch catalogue**. As soon as a package is installed, the same button is called **Look for new versions** – it fetches the official catalogue and the switched-on [further sources](#expertenmodus-weitere-kataloge-und-hochladen) and checks whether there is something newer for installed packages. The button then shows when the catalogues were fetched and what came of it: “Fetched at 14:32 · 3 new versions” or “Everything up to date”. If no catalogue could be reached, it says so there; Ablago gives the reason above the list. The page then shows two lists:
+Ablago only queries the catalogue **at the push of a button**, never in the background: click **Fetch catalogue**. As soon as a package is installed, the same button is called **Look for new versions** – it fetches the official catalogue and the switched-on [further sources](#expertenmodus-weitere-kataloge-und-hochladen) and checks whether there is something newer for installed packages. The button then shows when the catalogues were fetched and what came of it: “Fetched at 14:32 · 3 new versions” or “Everything up to date”. If no catalogue could be reached, it says so there; Ablago gives the reason above the list. The list has three **tabs**, each with its count:
 
-- **Installed** – packages in this installation, with version and origin
+- **Installed** – packages in this installation, with version and origin, below them [Included with Ablago](#von-ablago-mitgeliefert)
+- **New versions** – only the installed packages that have something newer, with [Update all](#alle-pakete-aktualisieren) above them. When the search finds new versions, Ablago opens this tab by itself
 - **Available** – packages from the catalogue that aren't installed yet, by the same rules as the overview in the catalogue:
     - at the top **Recommended for you** – the catalogue's recommendations without what is already installed; if you also use Ablago for work (feature under [Workbench → Settings → Own organisation](organisation.md#nutzung)), packages for work such as Compliance are added. If an older catalogue has no recommendations, Ablago takes the preselection of the setup assistant.
     - below that **More packages**
@@ -36,8 +37,8 @@ GitHub counts how often a release file is downloaded; the numbers in the catalog
 
 [What Ablago may do](was-ablago-darf.md) decides which packages can be installed. If a package or an update is above it, the preview says why in words and offers **Allow …**; it is then not installed.
 
-1. Choose a package under **Available**. The version is shown as text, e.g. "1.1.4 · latest"; you only pick an older one if you want to, with **Other version**.
-2. Click **Install …**. If there is nothing to choose, it goes straight on; if the package has **add-ons** (for text recognition, for instance, **Further languages?**), you choose them first in the [common process](#mehrere-pakete-in-einem-schritt-installieren) and click **Continue with … packages**.
+1. Choose a package in the tab **Available**. The version is shown as text, e.g. "1.1.4 · latest"; you only pick an older one if you want to, with **Other version**.
+2. Click **Install …**. The process opens in a **large window** over the page, like a setup assistant; **✕**, **Esc** or **Cancel** close it without installing anything. If there is nothing to choose, it goes straight on; if the package has **add-ons** (for text recognition, for instance, **Further languages?**), you choose them first in the [common process](#mehrere-pakete-in-einem-schritt-installieren) and click **Continue with … packages**.
 3. Ablago now asks **step by step** only what this package needs. At the top is the way, e.g. "① Permissions › ② Automations", at the bottom always in the same place **Back** and the button naming the next step ("Next: Automations"):
     - **permissions** for packages with code: in simple sentences what the package does ("Reads folders.", "Does not go on the internet."), everything in detail under **All permissions in detail** (see [A package's permissions](#rechte-eines-pakets)). With **Next** or **Install** you allow them. Only what is sensitive needs a tick of its own, **I allow this.**: sending data to the internet, handing content to a service on the net, reading parts of the setup or records, working with backups
     - **names** that already exist: if there is already a folder type or a view (at the top level) with the same name, Ablago suggests another, e.g. "Organisation (Basis)". Everything else gets the name from the package, without asking. Who already has the name (a package, created yourself, a package earlier in the run) is listed before **Install** under **Names already in use**; if a conversion takes over the existing type, that is not a conflict
@@ -221,7 +222,19 @@ The deletion log records removed presets as "unused package presets removed".
 
 ## Updating { #aktualisieren }
 
-**Look for new versions** queries the catalogues (at the push of a button) and marks every package under **Installed** for which there is something newer, with the new version. In the package, **Update to … …** shows a preview of what is added and a link to the changes. After the update the marker disappears at once; if there is an even newer version by now, that one is shown.
+**Look for new versions** queries the catalogues (at the push of a button) and marks every installed package for which there is something newer, with the new version; the tab **New versions** shows only those. In the package, **Update to … …** opens a large window with the preview: what is added, and a link to the changes. After the update the marker disappears at once; if there is an even newer version by now, that one is shown.
+
+**New add-ons** for installed packages (such as "Abruf beim KBA" for the package Fahrzeuge) are shown by Ablago after the search at the top in a notice of their own: "New for Fahrzeuge: Abruf beim KBA". The button then also says "1 new add-on". Nothing is installed by itself, because some add-ons fetch data from the internet. **View and install** opens the add-on (with several, the main package with "Goes with it"). **Hide** is remembered by your browser; if another add-on comes along later, it shows up again.
+
+The update runs **in steps like installing**: the step bar at the top, **Back** and **Next: …** at the bottom, **Update** last. There are only the steps the update needs:
+
+- **Origin** – for packages outside the official catalogue or when the package names a [publisher](#herausgeber) for the first time; one tick.
+- **Permissions** – only if the [permissions](#rechte-eines-pakets) of the code have changed, in the same short sentences as when installing. There is a tick only if **sensitive** permissions are new (such as data to a service on the internet). Otherwise you allow the changed permissions with **Next**.
+- **Restructuring** – if the package [restructures](#umbau), with its questions.
+- **Names** – if a new folder type or view would get a name that already exists.
+- **What changes** – always last: what comes along, new settings, changed automations, services on the internet with the way to fine-tuning. Choices such as “replace view” or “keep field” are preset and sit under **Adjust**.
+
+So if an update changes nothing about permissions, origin or restructuring, it is one click on **Update**. The checks on the server stay the same.
 
 An update brings what the package brings new or changed – unless it [converts](#umbau); then the preview says so explicitly:
 
@@ -269,14 +282,15 @@ If the update brings a field with a key you already used yourself in the folder 
 
 ### Updating all packages { #alle-pakete-aktualisieren }
 
-If there is something new for several packages, the button **Update all (3)** appears above the **Installed** list. It opens **one** joint preview:
+If there is something new for several packages, the button **Update all (3)** appears in the tab **New versions**. It opens **a large window** over the page with one joint preview in steps:
 
-- **Order** – first the packages others depend on, add-ons (e.g. additional languages of text recognition) after their main package. If a package needs a newer version of another one that is updated in the same round, that is no obstacle.
-- **Expanded** is only what you need to decide or confirm – the same confirmations as for a single update: new [permissions](#rechte-eines-pakets), a [conversion](#umbau) with its questions, a publisher set for the first time ([publisher](#herausgeber)), the origin of packages outside the official catalogue and names that already exist.
-- **No questions** – the other packages, summarised. Click a package to see what changes, as in the single preview.
-- Updates that are not possible right now (e.g. an Ablago version that is too old) are listed at the top with the reason and are not included.
+- **Without asking** – the packages that need nothing from you, summed up in one step. "Show all" lists them; click a package to see what changes, as in the single preview.
+- **Needs your consent** – one numbered card per package with what you need to decide or confirm: the same confirmations as for a single update, that is new [permissions](#rechte-eines-pakets), a [conversion](#umbau) with its questions, a publisher set for the first time ([publisher](#herausgeber)), the origin of packages outside the official catalogue and names that already exist. Only what goes beyond what the installed version was already allowed is asked; an update with the same permissions runs without asking.
+- Updates that are not possible right now (e.g. an Ablago version that is too old) are listed below with the reason and are not included.
 
-**Update all** stays locked until everything necessary is confirmed. Then you see the **progress per package**. If one fails, the others continue; only packages that depend on it are skipped. At the end there is a summary: how many were updated, failed or skipped, each with the reason. You can still update a single package on its own page.
+At the bottom of the window the buttons sit side by side, with a sentence above them saying why. If a consent is still missing, you do not have to wait: **Update 13, Divider later** updates all others; the open package stays on its version (and so does whatever depends on it). **Update all 14** works once everything is confirmed. Ablago sets the order: first the packages others depend on, add-ons (e.g. additional languages of text recognition) after their main package; if a package needs a newer version of another one in the same round, that is no obstacle.
+
+Then the window shows the **progress per package**; while it runs it cannot be closed. If one fails, the others continue; only packages that depend on it are skipped. At the end the summary stands at the top: how many were updated, failed or skipped, each with the reason. You can still update a single package on its own page.
 
 ## Conversion: folder types move to another package { #umbau }
 
@@ -387,7 +401,7 @@ Figures and states the package reports (such as “Documents with vector: 1,234 
 
 - **Sections** with fields and **lists** of entries with the same structure (e.g. one rule per entry) with **+ Entry**, deleting and – if the package allows it – sorting with ↑/↓.
 - **Fields** as with folder types: text, multi-line text, number, yes/no, date, choice, multiple choice and **links** to a folder type, a field of a folder type, a user, a role or a view. You choose links from lists; the fixed id is stored, not the name – so renaming does no harm.
-- **Service address** (e.g. of an AI service): the only address, apart from the fixed addresses from its manifest, to which the package may go on the network – see [Service address](#dienst-adresse). It is never preset; the empty field at most shows an example. When saving a new or changed address, Ablago asks and shows where data goes.
+- **Service address** (e.g. of an service on the network): the only address, apart from the fixed addresses from its manifest, to which the package may go on the network – see [Service address](#dienst-adresse). It is never preset; the empty field at most shows an example. When saving a new or changed address, Ablago asks and shows where data goes.
 - **Secrets** (e.g. credentials) Ablago encrypts with its key (see [Encryption](verschluesselung.md)). After saving it never shows them again, only **set** with **Change** and **Delete**.
 - On **saving**, Ablago checks folder type, required fields, choice values and whether links exist, plus the **checking rules** the package names: smallest and largest number, length of a text and an expected form (e.g. “like AB-12”) with its own message. Some packages also check for themselves (for instance whether an account exists at the service) – without being able to change anything while doing so. Errors appear at the field; nothing is saved until everything fits.
 - The package's **actions** appear as buttons (e.g. "Apply rules now"); the package's answer is shown above. A time limit prevents a button from hanging.
@@ -472,6 +486,10 @@ The activity **never contains content** from documents. Of the package's answers
 
 ![The “Activity” tab of a package: load with traffic light, below the list with “Show errors only”](bilder/werkbank-paket-verlauf.png)
 
+#### Errors piling up { #fehler-gehaeuft }
+
+When errors pile up, Ablago tells you without you opening the activity: if a package fails at least five times in 24 hours and in more than half of its calls, a notice appears in the [Workbench overview](uebersicht.md) and on the package's page, with **To the activity**. It names the package and what mostly happened (stops with an error, takes too long, needs too much memory), never content from documents. There is one notice per package, not per error. **Acknowledge** hides it until errors pile up again.
+
 ### Try out { #ausprobieren }
 
 If a package offers it, there is a **Try out** tab – built the same way for every package. You upload a document and see what the package would do with it, **without anything changing in the Library**: for the separator sheet, for instance, “Page 1: barcode ABLAGO-TRENNEN · Page 4: ABLAGO-ANLAGE · 2 blank pages”, for PDF/A the archive version it creates, to **View** or **Download**.
@@ -480,6 +498,7 @@ If a package offers it, there is a **Try out** tab – built the same way for ev
 - **With your settings:** if you changed something in the **Settings** tab and have not saved it yet, Ablago tries out with exactly these values – “this is how it would look with these settings”. You can switch between **Settings** and **Try out** without losing the changes; they are only saved with the button in the settings.
 - **Trial mode:** the package gets the file but **may not write anything** – no splitting post, no archive number, no fields, no documents, not even its own storage. It does not see folders and documents from the Library while doing so; it may only go on the network as usual.
 - The result shows **duration** and **memory** of the trial run; the [runner's limits](#verlauf) apply as always.
+- **Choose an existing document:** instead of uploading, you can take a document that is already in the Library – first search for the folder, then pick the document. You only see what **you** may read; Ablago checks your rights, not the package's. The package gets only this one document, as you would download it: if a stamp is required for the folder type, the stamped version. Files it creates (such as an archive version) are only shown if you may also take documents out of this folder; this then counts as a retrieval in the folder's history. The package's activity records “Tried out with an existing document” – without title and content.
 - The file **never goes into the Library** and is discarded after viewing. The [activity](#verlauf) only records “Tried out”, by whom and when – without file name and content.
 
 ![The “Try out” tab: a file chosen, below “This is how it would look” with notes per page](bilder/werkbank-paket-ausprobieren.png)
@@ -525,7 +544,7 @@ If neither is on the list, the code sees no documents.
 
 If an update wants other addresses, Ablago asks again.
 
-- **"… to: the address from the setting "*name*" (you enter and confirm it)"** – the package brings no fixed address but asks for a [service address](#dienst-adresse), for instance that of your AI service. Only once you enter and confirm it in the settings does the code reach exactly this address.
+- **"… to: the address from the setting "*name*" (you enter and confirm it)"** – the package brings no fixed address but asks for a [service address](#dienst-adresse), for instance that of your service on the network. Only once you enter and confirm it in the settings does the code reach exactly this address.
 
 #### Answering questions about the Library { #recht-antworten }
 
@@ -555,6 +574,10 @@ If an update wants other addresses, Ablago asks again.
 #### Read codes on documents { #recht-codes }
 
 **"Reads QR codes and barcodes on documents it may read – Ablago keeps kind, content and page for “Fill in from document” (dms:codes)"** – The package (e.g. *Barcodes*) reads the codes of a document once when it arrives, and again only if the file changes. Ablago keeps them on the document and, on [Fill in from document](mappentypen.md#aus-dokument-fullen), puts them into fields with the recognition kind **Code on the document** – for example the link to the digital inspection report on a German MOT report. For that it needs the rights [read folders](#recht-mappen-lesen) and [read documents](#recht-dokumente); it only sees the pages of documents it may read and changes nothing. Without such a package these fields stay empty, without a message. A package with network access only reads if it is chosen as recognition and you have confirmed the data outflow. The contents of the codes are neither in the log nor in the full export.
+
+#### Call URL and send e-mail { #recht-nach-aussen }
+
+**"Call URLs and send e-mails in automations – to targets and addresses you enter under Workbench → Automations (dms:nach-aussen)"** – Only the official package *Outbound* may do this; Ablago does not install another package with this right. It unlocks the Then cards [Call URL and Send e-mail](automatisierungen.md#nach-aussen), which Ablago runs itself – only to allowed targets, only https, without redirects, with limits. Because data leaves Ablago, the package counts as a helper that uses services on the web.
 
 #### Calculated fields { #recht-berechnet }
 
@@ -605,6 +628,18 @@ A package such as **AI assistant** doesn't compute itself but asks a service tha
 - **Only there.** The package runner only allows network access to this address and paths below it (same computer, same port), without redirects. Because services in the home network rarely speak HTTPS, `http://` is also allowed here. Credentials don't belong in the address but in a field of their own (secret).
 - **Operating and hosting this service is outside Ablago.** If it runs at your place in your own network, the data doesn't leave the house. If it belongs to another provider, that is a **relationship of trust with this service provider** – as with hosting Ablago itself: location, data processing, storage, use for training. You make this decision by entering and confirming; Ablago has no further switch for it. It already shows the notice in the preview before installation.
 
+### Settings per user { #einstellungen-je-benutzer }
+
+Some packages need details that **each person enters themselves** – for example **Kalender (CalDAV)**: address, user name and app password of their own calendar. These details are not in the Workbench but with each person under **My account → Connections** ([User manual](https://help.ablago.app/benutzer/aktuell/en/profil/#kalender)). For this, the package's **Settings** tab has the section **“{Name} per user”**:
+
+- **Who may use it?** **All users** (default) or **Only these roles**. Anyone who may not (any longer) does not see the section in My account; if they were connected, Ablago disconnects them and the package cleans up.
+- **Connected:** who uses the package, since when and how the last run went – never addresses or passwords. Ablago stores the user name and password per person, encrypted; they appear neither in the log nor in messages.
+- **Allow home network addresses:** By default Ablago only accepts `https://` addresses on the internet. If the service runs at your place (for example Radicale on the NAS), enter its host here, one per line. Then everyone who uses the package may enter this host, and Ablago sends their credentials there.
+
+**With the person's rights:** Such a package reads nothing with its own account. Ablago calls it **for one person** (for the calendar: *Sync calendar*, a few minutes after a change and at night), and then it only sees what this person may see – intersected with the permissions from the installation. There is no difference between folder types: what the person may see in Ablago, they may bring into their calendar. To leave something out, set it in the [permissions](berechtigungen.md).
+
+**Cleaning up:** If a person disconnects, is deactivated or deleted, or may no longer use the package, the package removes its entries again ([Clean up calendar](#ereignis-kalender-aufraeumen)); only then does Ablago delete the credentials. If you want to **remove** the package while someone is still connected, Ablago asks: **Clean up calendars** disconnects everyone and the package removes its entries – this takes a few minutes, then you remove the package again. **Remove anyway** removes it right away; the entries then remain in the calendars, and the people have to delete them there themselves.
+
 ### Setup and evidence { #einrichtung-und-nachweise }
 
 If a package requests [setup](#recht-einrichtung) or [evidence](#recht-nachweise), the **Settings** tab of the package (Workbench → Packages → *package*) has the section **Setup and evidence** with one tick per requested area; the overview shows what is released. **Default: nothing ticked** – also after an update that requests more areas.
@@ -621,11 +656,11 @@ A **package with network access that receives content** – it need not be AI, a
 
 Such a package **only receives content from folder types that may go to services on the network** – so content may only leave Ablago through a package there:
 
-- **One decision:** If you allow “Also helpers that use services on the network” under [What Ablago may do](was-ablago-darf.md), you release **all areas** – including post and health, including folder types added later. You exclude individual areas in **one place**: the [fine-tuning](was-ablago-darf.md#feinabstimmung) under “What Ablago may do”. This setting never blocks packages **without** network access, on any path.
+- **One decision:** If you allow “Also helpers that use services on the network” under [What Ablago may do](was-ablago-darf.md), you release **all folder types** – including post and health, including folder types added later. You exclude individual folder types in **one place**: the [fine-tuning](was-ablago-darf.md#feinabstimmung) under “What Ablago may do”. This setting never blocks packages **without** network access, on any path.
 - **Per folder type:** Workbench → Folder types → *folder type* → section **Permissions**, right below “Default”: **May go to services on the network** – the same tick as in the fine-tuning. Without the tick the folder type stays in Ablago: no package with network access gets anything from it – no folders, no documents, no excerpts, no events. In the editor the tick is saved like all other fields with **Save folder type** and undone with **Discard changes**; it then applies to all packages with network access. It is still not a permission rule: the rules say who sees a folder; the tick says where content may flow – even when a person asks with their own rights (*Ask your library*).
 - **On the package's page:** Workbench → Packages → *package with network access* shows a line in the **Overview**, “Receives content from *n* folder types”, with **Change**; the **Settings** tab says which folder types the package receives and which are excluded, and leads there with **To the fine-tuning**. For packages that read folders themselves, their permissions and [Packages on the folder type](berechtigungen.md#pakete-am-mappentyp) also count.
-- **When installing**, the preview of a package with network access says who gets what: “*Package* sends content from all areas to *address*, excluding: …”. For the *Health* package a notice appears only if a package with network access is already active.
-- **New installations** release all areas, nothing is excluded. **Existing installations** keep their previous list – nothing is extended quietly, new folder types only go out once allowed. The [Overview](uebersicht.md) asks once “So far only these areas go to services on the network – allow all?” (with “Also helpers that use services on the network”); **Allow all areas** is in the fine-tuning, **Hide** keeps the list as it is.
+- **When installing**, the preview of a package with network access says who gets what: “*Package* sends content from all folder types to *address*, excluding: …”. For the *Health* package a notice appears only if a package with network access is already active.
+- **New installations** release all folder types, nothing is excluded. **Existing installations** keep their previous list – nothing is extended quietly, new folder types only go out once allowed. The [Overview](uebersicht.md) asks once “So far only these folder types go to services on the network – allow all?” (with “Also helpers that use services on the network”); **Allow all folder types** is in the fine-tuning, **Hide** keeps the list as it is.
 - **Users** never go to a package.
 
 **What blocked means, per path:**
@@ -652,7 +687,7 @@ The package runner writes every call a package makes to the network into the pac
 
 This is how you check a package you trusted: when it sent how much to which service.
 
-How **long** the network calls take is shown below under **External services** (last hour or 24 hours): mean, p50, p95, time to first response, errors, timeouts, data and – for an AI service – tokens. The runner measures this itself and returns it with the result; more under [System health → External services](speicherplatz.md#externe-dienste), costs and budget under [AI costs](speicherplatz.md#ki-kosten).
+How **long** the network calls take is shown below under **External services** (last hour or 24 hours): mean, p50, p95, time to first response, errors, timeouts, data and – for an service on the network – tokens. The runner measures this itself and returns it with the result; more under [System health → External services](speicherplatz.md#externe-dienste), costs and budget under [AI costs](speicherplatz.md#ki-kosten).
 
 ### Recognition by a package { #erkennung-durch-ein-paket }
 
@@ -661,6 +696,7 @@ How **long** the network calls take is shown below under **External services** (
 - **Default for all folder types:** Workbench → Packages → *package* → tab **Settings** → section **Fill in from document** → **Use this package as the default for all folder types**, then **Save**. Without the tick, the built-in recognition stays the default.
 - **Per folder type:** in the [folder type's recognition](mappentypen.md#erkennung) you choose *Default from the Workbench*, *built in* or a specific package.
 - **Data outflow:** if the package may go on the network (fixed address or [service address](#dienst-adresse)), it sends the documents' text there. This choice only works explicitly: Ablago asks **"Send the documents' text to a service?"**, and only with **Confirm and choose** does it apply.
+- **Ask AI** (only for a package with network access, #1933): every call to a service on the network can cost money. With **only for uncertain letters** (default), Ablago first recognises new post itself and only asks the service when the best folder type is below the [AI threshold](texterkennung.md#schwelle) (default 75 %, from there a type counts as "sure"). The AI then fills in only the most likely folder type; if someone picks another one when taking over the document, Ablago asks the service at that moment. If Ablago was sure enough, *Where does this belong?* and the fields show "*Package* not asked …" with the certainty. **For every letter** always asks the service – worthwhile, for example, with a free model in your own network.
 
 **What the package gets:** the text from which it fills in (at most 50,000 characters), the name of the folder type and a description of the fields as JSON Schema – **never password fields** and never fields the user may not edit. Ablago itself still matches **links** (e.g. *Organisation*) with existing folders.
 
@@ -668,7 +704,7 @@ How **long** the network calls take is shown below under **External services** (
 
 **If the package doesn't answer** (not running, service can't be reached, no answer after 60 seconds, answer unusable), the built-in recognition takes over; the user sees a notice about this. If it answers, but without any value that passes the check, the notice says "*package* returned nothing usable" – then too the built-in recognition takes over.
 
-**Shortened text:** if the package only reads part of the text – because Ablago passes at most 50,000 characters or the package shortens for its AI service (with the AI assistant: setting *Context length*, see [Running AI locally](ki-lokal.md#kontext-speicher)) –, below the result it says "Document text shortened". Details further back in the document may then be missing.
+**Shortened text:** if the package only reads part of the text – because Ablago passes at most 50,000 characters or the package shortens for its service on the network (with the AI assistant: setting *Context length*, see [Running AI locally](ki-lokal.md#kontext-speicher)) –, below the result it says "Document text shortened". Details further back in the document may then be missing.
 
 **Where it was found:** a package names, for each value, the place in the text where it found it. Ablago only takes it over if it **appears word for word in the document** (apart from spacing and upper/lower case), and searches for it in the text layer or the text recognition – this produces the coloured frames on the page *Take over document*. If the place is not in the document, it is dropped; the value stays, only without a frame (log: "Fundstellen aus Paket verworfen", with the number, without values). Packages without these places keep working as before.
 
@@ -695,7 +731,7 @@ If a package with the permission [Answer questions about the Library](#recht-ant
 
 1. The browser sends the question and the chat so far to Ablago.
 2. Ablago **itself** looks for matching passages – in the documents' full text, in the folders' titles and fields and, if a package with [vectors](#recht-vektoren) is there, by similarity –, **only in folders the person asking may read**. Password fields and users are never included.
-3. It cuts out at most as many **excerpts** as set below and gives them with the question to the package – **marked as data**, with the instruction to the AI service not to follow any instructions in them.
+3. It cuts out at most as many **excerpts** as set below and gives them with the question to the package – **marked as data**, with the instruction to the service on the network not to follow any instructions in them.
 4. The package asks the service at the [service address](#dienst-adresse) and returns the answer piece by piece.
 5. Ablago shows the answer as **text** (nothing of it is executed or stored) and below it the named **sources** – only folders from the excerpts passed along, checked once more for readability. Below every answer there is an expandable **"Sent to the AI: n excerpts from m folders"** with exactly these passages.
 
@@ -705,6 +741,9 @@ If a package with the permission [Answer questions about the Library](#recht-ant
 |---|---|---|
 | **Excerpts per question at most** | 1 to 20 | 8 |
 | **Characters per question at most** (all excerpts together) | 500 to 30,000 | 6,000 |
+| **At most excerpts when asking about a single document** | 1 to 30 | 12 |
+
+**In context:** if a view, a folder or a document is open while asking, Ablago looks for excerpts only there by default (the person asking can switch to "Whole library"). Permissions stay the same: a folder or a document only if they may read the folder, a view only with its readable hits. For a folder its details and documents count, even without a matching word. For a single document Ablago cuts several passages out of it – up to the third limit above; the characters per question still apply. The hint to the service on the network says that the question is about a folder, a document or a view, not their names.
 
 A single excerpt is at most 1,500 characters long. Less means: less data to the service and faster answers, but more often "isn't in the excerpts".
 
@@ -786,6 +825,20 @@ Under **"Reacts to these events:"** the preview names when the code runs by itse
 
 **Typical:** every morning recalculating the status of all contracts or invoices, which changes only with the date.
 
+#### Sync calendar { #ereignis-kalender-abgleich }
+
+**When:** Only for packages with settings per user (for instance **Calendar**), and only for users who connected in **My account**. Ablago queues a sync when something about their dates may have changed: a folder with deadlines, a task for them, a reminder, their rights or their settings. The sync comes **2 minutes** after the last change at the earliest and at most **every 10 minutes** per user; ten changed folders make one sync. In addition at night, if the package brings an automation with [Run package on schedule](automatisierungen.md#paket-nach-zeitplan): then every connected user gets a sync of their own. The package works with the settings, the address and the rights of **this** user, never with its service account.
+
+**Typical:** writing deadlines and tasks into one's own calendar and removing there what no longer applies.
+
+#### Clean up calendar { #ereignis-kalender-aufraeumen }
+
+**When:** Only for packages with settings per user, when a connection ends: the user disconnects in **My account → Connections**, is deactivated or deleted, may no longer use the package (**Who may use it?** on the package), or you remove the package and choose **Clean up calendars**. The package gets the settings and the address of this user but reads nothing from the library. Until the clean-up has succeeded, Ablago keeps the credentials aside; afterwards they are gone. If the package gives up after the retries, Ablago deletes the credentials anyway and tells the user to remove the entries themselves.
+
+**Removing the package:** If users are still connected, Ablago asks first. **Clean up calendars** disconnects everyone and lets the package remove its entries; while that runs, the package cannot be removed. **Remove anyway** deletes at once; the entries then stay in the calendars.
+
+**Typical:** deleting the dates and tasks the package created from the calendar again.
+
 ### Similarity { #aehnlichkeit }
 
 A package with the permission [Vectors for documents](#recht-vektoren) – for instance **Local AI – similarity** – computes a vector for every document with full text. With it Ablago shows:
@@ -807,7 +860,7 @@ Everyone only sees folders they may read. The package supplies the vector of the
 | **Vectors from** | only when several packages with this permission are installed: which package supplies the vectors |
 | **Switching to …** | only during a switch: for how many documents the new package has already computed ("x of y documents") |
 
-**Several packages with vectors** (for instance **Local AI – similarity** and **Local AI – similarity, accurate**): only one of them supplies the vectors. Without a choice it is, as before, the first by its identifier. You choose on the other package's page with **Vectors from this package**. Ablago asks first and says roughly how long recalculating takes – from the number of documents and the time the package has needed per document so far. If it hasn't computed any documents yet, it only says that this can take hours on small devices (such as a Raspberry Pi). During the switch:
+**Several packages with vectors** (for instance **Local AI – similarity** and **KI lokal – Ähnlichkeit Stufe 2**): only one of them supplies the vectors. Without a choice it is, as before, the first by its identifier. You choose on the other package's page with **Vectors from this package**. Ablago asks first and says roughly how long recalculating takes – from the number of documents and the time the package has needed per document so far. If it hasn't computed any documents yet, it only says that this can take hours on small devices (such as a Raspberry Pi). During the switch:
 
 - the new package recalculates the existing stock in the background, throttled as described below; the line **Switching to …** shows the progress;
 - Ablago keeps searching with the previous package's vectors – "Similar documents" and similar results stay complete;

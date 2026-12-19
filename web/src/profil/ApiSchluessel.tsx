@@ -17,7 +17,7 @@ const datum = (iso: string | null) =>
  */
 const STUFEN: ApiSchluesselRecht[] = ['lesen', 'schreiben', 'zaehler', 'betrieb'];
 /** Stufen, die genau eine Adresse lesen – ohne Mappen, also auch ohne Passwörter. */
-const nurEineAdresse = (r: ApiSchluesselRecht) => r === 'zaehler' || r === 'betrieb';
+const nurEineAdresse = (r: ApiSchluesselRecht) => r === 'zaehler' || r === 'betrieb' || r === 'einliefern';
 const stufe = (r: ApiSchluesselRecht) => t.frei(`api.stufe.${r}`);
 const alsDatum = (iso: string | null) => (iso ? iso.slice(0, 10) : '');
 const ausDatum = (text: string) => (text ? new Date(`${text}T23:59:59`).toISOString() : null);
@@ -30,9 +30,14 @@ export function ApiSchluesselBlatt() {
   const [neu, setNeu] = useState<(ApiSchluessel & { schluessel: string }) | null>(null);
   const [fehler, setFehler] = useState<string>();
   const [bearbeite, setBearbeite] = useState<string | null>(null);
+  const [vonGeraeten, setVonGeraeten] = useState(0);
   const laden = useCallback(async () => {
     try {
-      setListe(await kontoApi.apiSchluessel());
+      // Schlüssel verbundener Geräte (#1922) stehen unter „Meine Geräte“; hier nur die frei angelegten. #2197: Ein Satz
+      // sagt, dass es die anderen gibt und wo – kein Schlüssel bleibt unsichtbar.
+      const alle = await kontoApi.apiSchluessel();
+      setListe(alle.filter((s) => !s.geraet));
+      setVonGeraeten(alle.filter((s) => !!s.geraet).length);
     } catch (e) {
       setFehler((e as Error).message);
     }
@@ -91,6 +96,18 @@ export function ApiSchluesselBlatt() {
         </div>
       )}
       {neu && <NeuerSchluessel s={neu} schliessen={() => setNeu(null)} />}
+      {vonGeraeten > 0 && (
+        <p className="leise klein" data-anker="konto.apischluessel.geraete">
+          {tn('profil.apischluessel.von-geraeten', {
+            anzahl: vonGeraeten,
+            link: (
+              <Link to="/profil/meine-geraete" className="verweis">
+                {t('profil.geraete.titel')}
+              </Link>
+            ),
+          })}
+        </p>
+      )}
       {/* #1356: In einer Vertretung lässt der Server nichts ändern – die Oberfläche bietet es gar nicht erst an. */}
       {vertretung && <p className="leise">{t('profil.apischluessel.vertretung')}</p>}
       {liste && liste.length > 0 && (

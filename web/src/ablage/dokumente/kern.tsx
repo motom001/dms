@@ -2,6 +2,7 @@
  * Zustand des Dokumentenregisters (#1279) als Hooks – in der Reihenfolge der Effekte von früher: doppelte Dateien,
  * Leerseiten, Texterkennung, sichtbar scrollen, Handy, Ablegen im Fenster.
  */
+import { useAlsFragbereich } from '../fragbereich';
 import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
 import { MAX_DATEIGROESSE, type Dokument, type Mappentyp, type OcrStand, type Register } from '../../../../shared/src/model';
 import { volltextHerkunft } from '../../../../shared/src/volltext';
@@ -186,6 +187,8 @@ function useAnsicht(roh: Dokument[], entfernt: string[]) {
   // Archivfassung (#631): Dokumente, bei denen jemand „Original anzeigen“ gewählt hat.
   const [original, setOriginal] = useState<Set<string>>(new Set());
   const offenRef = useRef<HTMLLIElement>(null);
+  // Großes Fenster (#2207): das Dokument, das gerade groß zu sehen ist (Klick aufs Vorschaubild).
+  const [gross, setGross] = useState<string | undefined>();
   // Die geöffnete Anzeige steht direkt unter ihrer Zeile und wird sichtbar gescrollt (#85).
   useEffect(() => {
     if (ansicht) offenRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
@@ -217,7 +220,7 @@ function useAnsicht(roh: Dokument[], entfernt: string[]) {
     else n.add(x.id);
     setOriginal(n);
   };
-  return { ansicht, setAnsicht, original, offenRef, handy, umschalten, zeilenKlick, wechsle };
+  return { ansicht, setAnsicht, original, offenRef, handy, umschalten, zeilenKlick, wechsle, gross, setGross };
 }
 
 /** Hochladen: Auswahl, Ziehen in die Zone und Ablegen irgendwo im Fenster (#193). */
@@ -250,6 +253,9 @@ export function useDokumente(p: DokumenteProps) {
   const w = useDokAuswahl(r.dokumente, p.entfernt);
   const ocr = useTexterkennung(r.dokumente);
   const a = useAnsicht(p.dokumente, p.entfernt);
+  // „Frag deine Ablage“ (#1553): Ist ein Dokument aufgeklappt, fragt der Assistent standardmäßig nur in ihm.
+  const offenesDok = a.ansicht ? p.dokumente.find((x) => x.id === a.ansicht) : undefined;
+  useAlsFragbereich(offenesDok ? { art: 'dokument', id: offenesDok.id, name: offenesDok.name } : null);
   // Ablegen irgendwo im Fenster (#193): diese Mappe ist dann ein Ziel neben „als neue Post“.
   useMappenZiel(p.nurLesen ? null : { name: registerName(p.register), nimm: h.nimm });
   return { p, d, o, h, r, w, a, ocr, leer, doppelt, sofort, sortierung, stempelPflicht, versioniert, bearbeitbar };

@@ -88,7 +88,8 @@ export function MeineRechte() {
       {!liste ? (
         <p className="leise">{t('profil.profil.lade')}</p>
       ) : (
-        <div className="tabellenrahmen">
+        // Rollt die Tabelle im Fenster (#2198) waagerecht, erreicht man sie auch mit der Tastatur.
+        <div className="tabellenrahmen" tabIndex={0} role="region" aria-label={t('profil.rechte.tabelle')}>
           <table>
             <thead>
               <tr>

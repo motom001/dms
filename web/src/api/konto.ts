@@ -8,7 +8,8 @@ import type { EntdeckenStand } from '../../../shared/src/entdecken';
 import type { Verwaltungsstand } from '../../../shared/src/verwaltungsrecht';
 import type { Formate } from '../../../shared/src/region';
 import type { Schutzart } from '../../../shared/src/schutzart';
-import { anfrage, stilleAnfrage } from './anfrage';
+import { anfrage, sendeDatei, stilleAnfrage } from './anfrage';
+import type { ProfilbildRegeln, ProfilbildStand } from '../../../shared/src/profilbild';
 
 /** Anmeldung über einen Anbieter, OpenID Connect (#241). */
 /** Kontakt einer Mappe beim Umzug (#1278, Schritt 5: vorher in betrieb.ts). */
@@ -95,7 +96,7 @@ export interface SprachStatus {
   erlaubt: string[];
   maschinell: string[];
 }
-/** Mein Konto → Konto → Anmeldung (#1963, #1964). */
+/** Werkbank → Anmeldeschutz (#2200; Mein Konto zeigt sie nur an) (#1963, #1964). */
 export interface SchutzartStand {
   schutzart: Schutzart;
   /** Konten, die zählen; Passwort abschalten nur bei genau einem. */
@@ -123,6 +124,8 @@ export interface KontoStatus {
   anbieter?: { knopf: string; lokalNurAdmins: boolean } | null;
   /** Ablago als Programm auf dem PC (#1960): Zugriffsstufe 1 nur mein Windows-Benutzer, 2 alle Benutzer, 3 Netzwerk. */
   pc?: { stufe: 1 | 2 | 3 } | null;
+  /** Profilbild (#431): Regeln und Stand des eigenen Bilds. */
+  profilbild?: ProfilbildStand | null;
   /** Gibt es einen Schlüssel, um Passwörter zu speichern (#39, #46)? */
   passwoerterMoeglich?: boolean;
   /** Zeitzone der Region (#726), z. B. Europe/Berlin. */
@@ -303,7 +306,7 @@ export interface Diagnose {
   vertretung: boolean;
 }
 /** Stufe eines API-Schlüssels; „zaehler“ = nur Zähler (#625). */
-export type ApiSchluesselRecht = 'lesen' | 'schreiben' | 'zaehler' | 'betrieb';
+export type ApiSchluesselRecht = 'lesen' | 'schreiben' | 'zaehler' | 'betrieb' | 'einliefern';
 export interface ApiSchluessel {
   id: string;
   name: string;
@@ -313,6 +316,28 @@ export interface ApiSchluessel {
   ablauf: string | null;
   erstellt: string;
   zuletztBenutzt: string | null;
+  /** Gehört zu einem verbundenen Gerät (#1922): steht unter „Meine Geräte“, nicht bei den Schnittstellen. */
+  geraet?: string | null;
+}
+/** Ein verbundenes Gerät (#1922), ohne Schlüssel und ohne Adresse. */
+export interface VerbundenesGeraet {
+  id: string;
+  /** Kennung aus `shared/src/geraete.ts`; null bei einem selbst angelegten API-Schlüssel (#2197). */
+  art: string | null;
+  name: string;
+  recht: ApiSchluesselRecht;
+  erstellt: string;
+  zuletztBenutzt: string | null;
+  herkunft: 'heimnetz' | 'aussen' | null;
+  auffaellig: boolean;
+  langeNicht: boolean;
+}
+/** Was hinter einem Kopplungscode steht (#1921). */
+export interface Kopplung {
+  art: string;
+  name: string;
+  recht: ApiSchluesselRecht;
+  herkunft: 'heimnetz' | 'aussen';
 }
 export interface ApiSchluesselEingabe {
   name: string;
@@ -356,6 +381,13 @@ export interface AnmeldeschutzStand {
 
 export const kontoApi = {
   status: () => anfrage<KontoStatus>('GET', '/api/konto/status'),
+  /** Profilbild (#431): eigenes setzen und entfernen; die Verwaltung für eine Person; Regeln in der Werkbank. */
+  profilbildSetzen: (bild: Blob) => sendeDatei('/api/konto/profilbild', bild, 'PUT') as Promise<ProfilbildStand>,
+  profilbildEntfernen: () => anfrage<ProfilbildStand>('DELETE', '/api/konto/profilbild'),
+  profilbildEntfernenVon: (id: string) => anfrage<ProfilbildStand>('DELETE', `/api/benutzer/${encodeURIComponent(id)}/profilbild`),
+  profilbildRegeln: () => anfrage<ProfilbildRegeln>('GET', '/api/werkbank/profilbilder'),
+  profilbildRegelnSetzen: (r: Partial<ProfilbildRegeln> & { loeschen?: boolean }) =>
+    anfrage<ProfilbildRegeln & { geloescht: number }>('PUT', '/api/werkbank/profilbilder', r),
   /** Verwaltungsmodus (#819): beginnen (ohne Angaben: Wiedereinstieg oder frische Anmeldung), beenden, frisch bestätigen. */
   verwaltungBeginnen: (angaben: { passwort?: string; code?: string; passkey?: PasskeyAntwort } = {}) =>
     anfrage<Verwaltungsstand>('POST', '/api/konto/verwaltung', angaben),
@@ -416,7 +448,7 @@ export const kontoApi = {
   anbieter: () => anfrage<AnbieterStand>('GET', '/api/werkbank/anbieter'),
   anbieterSetzen: (e: Partial<AnbieterEingabe>) => anfrage<AnbieterStand>('PUT', '/api/werkbank/anbieter', e),
   anbieterPruefen: () => anfrage<{ aussteller: string; abmelden: boolean; schluessel: number }>('POST', '/api/werkbank/anbieter/pruefen'),
-  /** Schutzart der Anmeldung (#1963, #1964): Mein Konto → Konto → Anmeldung. */
+  /** Schutzart der Anmeldung (#1963, #1964): Werkbank → Anmeldeschutz (#2200; Mein Konto zeigt sie nur an). */
   schutzart: () => anfrage<SchutzartStand>('GET', '/api/konto/schutzart'),
   schutzartSetzen: (schutzart: 'voll' | 'passwort') => anfrage<SchutzartStand>('PUT', '/api/konto/schutzart', { schutzart }),
   passwortAbschalten: () => anfrage<SchutzartStand>('POST', '/api/konto/passwort-abschalten', { verstanden: true }),
@@ -490,6 +522,15 @@ export const kontoApi = {
     anfrage<ApiSchluessel & { schluessel: string }>('POST', '/api/konto/api-schluessel', d),
   apiSchluesselAendern: (id: string, d: ApiSchluesselEingabe) => anfrage<ApiSchluessel>('PUT', `/api/konto/api-schluessel/${id}`, d),
   apiSchluesselLoeschen: (id: string) => anfrage<null>('DELETE', `/api/konto/api-schluessel/${id}`),
+  /* Meine Geräte (#1921, #1922) */
+  geraete: () => anfrage<VerbundenesGeraet[]>('GET', '/api/konto/geraete'),
+  /** #2197: Schlüssel für Homey, Home Assistant oder CustosHome – Stufe aus der Geräte-Tabelle, nur dieses eine Mal ganz. */
+  geraetSchluessel: (art: string) =>
+    anfrage<{ id: string; name: string; recht: ApiSchluesselRecht; schluessel: string }>('POST', '/api/konto/geraete/schluessel', { art }),
+  geraetTrennen: (id: string) => anfrage<null>('DELETE', `/api/konto/geraete/${id}`),
+  kopplungPruefen: (code: string) => anfrage<Kopplung>('POST', '/api/konto/geraete/koppeln/pruefen', { code }),
+  kopplungEntscheiden: (code: string, erlauben: boolean) =>
+    anfrage<{ erlaubt: boolean; name: string }>('POST', '/api/konto/geraete/koppeln', { code, erlauben }),
   einstellungSetzen: (schluessel: string, wert: unknown) =>
     anfrage<null>('PUT', `/api/konto/einstellungen/${encodeURIComponent(schluessel)}`, { wert }),
   /** Werkbank (#921): wer außer mir gerade im Verwaltungsmodus ist (Name und Beginn), nur im Verwaltungsmodus. */
@@ -532,10 +573,16 @@ export const kontoApi = {
     anfrage<{ benutzer: Benutzer }>('PUT', '/api/konto/passwort', { passwortAlt, passwortNeu }),
   /* Persönlicher Export (#255) */
   meinExport: () =>
-    anfrage<{ erlaubt: boolean; laeuft: boolean; fehler: string | null; fertig: VollexportStand['exporte'][number] | null }>(
-      'GET',
-      '/api/konto/export',
-    ),
+    anfrage<{
+      erlaubt: boolean;
+      laeuft: boolean;
+      fehler: string | null;
+      fertig: VollexportStand['exporte'][number] | null;
+      /** #2201: offene eigene Bitte um Auskunft, solange der Export aus ist. */
+      auskunft?: { angefragt: string; bis: string } | null;
+    }>('GET', '/api/konto/export'),
+  /** „Auskunft anfragen“ (#2201), wenn „Meine Daten exportieren“ aus ist. */
+  auskunftAnfragen: () => anfrage<{ angefragt: string; bis: string }>('POST', '/api/konto/auskunft-anfragen'),
   meinExportStarten: (passwoerter: boolean, passwoerterBestaetigt: boolean) =>
     anfrage<{ laeuft: boolean }>('POST', '/api/konto/export', { passwoerter, passwoerterBestaetigt }),
 };

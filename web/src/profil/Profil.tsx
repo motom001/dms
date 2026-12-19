@@ -1,3 +1,5 @@
+import { AnsichtSymbol } from '../Symbol';
+import { KONTO_SYMBOLE } from '../werkbank/bereichsymbole';
 import { darfVerwalten, hatGesamt } from '../../../shared/src/verwaltungsrecht';
 import { bereichName } from '../../../shared/src/werkbankansicht';
 import { Dreiteilung } from '../bereiche';
@@ -5,7 +7,6 @@ import { Link } from '../ort';
 import { Listenkopf } from '../Listenkopf';
 import { Symbol } from '../Symbol';
 import { StillerRundgangHinweis } from '../entdecken/besuch';
-import { letzteAblage } from './rueckweg';
 import { useKonto } from '../konto';
 import { t } from '../sprache';
 import { useProfilZustand } from './useProfil';
@@ -15,6 +16,7 @@ import { emailAnzeige } from '../../../shared/src/schutzart';
 /**
  * Mein Konto (#69) in der Dreiteilung wie Ablage und Werkbank (#1826): links die Gruppen, in der Mitte die Unterpunkte
  * der gewählten Gruppe, rechts das Formular. Am Handy Schritt für Schritt, mit dem Weg zurück oben in jeder Spalte.
+ * Steht im großen Fenster über der Ablage (KontoFenster.tsx, #2198).
  * Gliederung und Adressen: gliederung.tsx.
  */
 export function Profil({ teile = [] }: { teile?: string[] }) {
@@ -28,12 +30,6 @@ export function Profil({ teile = [] }: { teile?: string[] }) {
   return (
     <Dreiteilung ort="konto" ebene={ebene} mitte={mitte} offen={`${gruppe.k}/${punkt?.k ?? ''}`}>
       <aside className="spalte sichten" aria-label={t('profil.profil.bereiche-des-profils')}>
-        {/* #1302: von jeder Seite in „Mein Konto“ ein sichtbarer Weg zurück – zur zuletzt besuchten Seite der Ablage. */}
-        <p className="zurueck-ablage">
-          <Link to={letzteAblage()} className="verweis" anker="konto.zurueck">
-            <Symbol name="pfeil-links" /> {t('profil.profil.zurueck-zur-ablage')}
-          </Link>
-        </p>
         {/* #1523: stiller Hinweis auf den Rundgang „Mein Konto“ beim ersten Besuch – startet nicht von selbst. */}
         <StillerRundgangHinweis seite="konto" />
         <Wer />
@@ -44,6 +40,7 @@ export function Profil({ teile = [] }: { teile?: string[] }) {
               to={`/profil/${g.k}`}
               className={`sicht ${g !== gruppe ? '' : ebene === 'bereiche' ? 'an-vorgabe' : 'an'}`}
               anker={g.anker ?? `konto.bereich:${g.k}`}>
+              <AnsichtSymbol name={KONTO_SYMBOLE[g.k]} className="leistensymbol" />
               <span className="nm">{g.name}</span>
             </Link>
           ))}
@@ -65,12 +62,11 @@ export function Profil({ teile = [] }: { teile?: string[] }) {
   );
 }
 
-/** Wer bin ich? Oben links: Name, E-Mail-Adresse und – wer verwalten darf – welche Bereiche. */
+/** Wer bin ich? Oben links: Name, E-Mail-Adresse und – wer verwalten darf – welche Bereiche. „Mein Konto“ steht im Fenstertitel. */
 function Wer() {
   const { ich } = useKonto();
   return (
     <div className="konto-wer">
-      <h2 className="h3">{t('oberflaeche.app.mein-konto')}</h2>
       <p className="leise klein">
         <strong>{ich.name || ich.email}</strong>
         {ich.name && emailAnzeige(ich.email) && (

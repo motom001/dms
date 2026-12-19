@@ -40,6 +40,7 @@ import { bereinigeWerte, gesendeteFelder, type MappenEingaben } from './eingaben
 import type { MappenHinweise } from './hinweise';
 import type { MappenHistorie } from './historie';
 import type { MappenTitel } from './titel';
+import { einStandard, type StandardAnschluss } from './standard';
 
 /** Die Teile der Mappen, die der Mappen-Dienst ruft (eigene Klassen in diesem Ordner). */
 export interface MappenTeile {
@@ -148,6 +149,21 @@ export class MappenDienst {
   private hinweisDanach(...a: Parameters<MappenEingaben['hinweisDanach']>) {
     return this.teile.eingaben.hinweisDanach(...a);
   }
+  /** Ein Standard je Person und Haushalt (#1903, standard.ts). */
+  private einStandard(typ: Mappentyp, m: Mappe, alt: Werte, wer: { von: string | null; z?: Zugriff }) {
+    const c: StandardAnschluss = {
+      repo: this.repo,
+      historie: this.teile.historie,
+      rechteAn: (z, m) => this.rechteAn(z, m),
+      aktualisiereTitel: (ids) => this.aktualisiereTitel(ids),
+    };
+    return einStandard(c, typ, m, alt, wer);
+  }
+  /** Hinweise nach dem Speichern, in einem Satz hintereinander. */
+  private static hinweise(...h: Array<string | undefined>): { hinweis?: string } {
+    const text = h.filter(Boolean).join(' ');
+    return text ? { hinweis: text } : {};
+  }
   private feldkonflikte(...a: Parameters<MappenEingaben['feldkonflikte']>) {
     return this.teile.eingaben.feldkonflikte(...a);
   }
@@ -222,7 +238,7 @@ export class MappenDienst {
       ? aufgaben.filter((x) => !x.erledigt && ids.includes(x.mappeId))
       : await this.repo.offeneAufgaben({ mappeIds: ids });
     for (const a of offen.filter((x) => x.art === 'aenderung' && x.empfaengerId === ich.id)) {
-      await this.repo.erledigeAufgabe(a.id, ich.id);
+      await this.kern.erledigeAufgabe(a.id, ich.id);
     }
   }
 
@@ -445,7 +461,7 @@ export class MappenDienst {
     await this.pruefeWerte(typ, werte, undefined, undefined, z);
     const id = istUuid(e.id) && !(await this.repo.holeMappe(e.id)) ? e.id : randomUUID();
     // In einer Transaktion (#743): Mappe, Titel, Historie, Ereignisse und die sofortigen Empfänger (#962) ganz oder gar nicht.
-    const { m, titel } = await this.inEinemZug(async () => {
+    const { m, titel, standard } = await this.inEinemZug(async () => {
       const m = await this.repo.legeMappeAn(
         id,
         typ.id,
@@ -462,11 +478,12 @@ export class MappenDienst {
       }
       const titel = (await this.aktualisiereTitel([m.id])).get(m.id);
       await this.kern.anlaesse.mappeGeaendert.melde({ typ, mappe: m, alt: {}, neu: werte, von: benutzerId, angelegt: true, demo });
-      return { m, titel };
+      const standard = demo ? undefined : await this.einStandard(typ, { ...m, titel }, {}, { von: benutzerId, z });
+      return { m, titel, standard };
     });
     if (!demo) this.organisationNotiz(typ, {}, m.werte, m.id, benutzerId);
     const hinweis = z ? await this.hinweisDanach(z, m.id) : undefined;
-    return { ...m, titel, ...(hinweis ? { hinweis } : {}) };
+    return { ...m, titel, ...MappenDienst.hinweise(hinweis, standard) };
   }
 
   /**
@@ -488,9 +505,9 @@ export class MappenDienst {
     const eigene = !this.kern.inEigenerTransaktion();
     for (let versuch = 1; ; versuch++) {
       try {
-        const neu = await this.inTransaktion(() => this.aendereMappeEinmal(id, eingabe, benutzerId, z, anlass));
+        const { standard, ...neu } = await this.inTransaktion(() => this.aendereMappeEinmal(id, eingabe, benutzerId, z, anlass));
         const hinweis = z ? await this.hinweisDanach(z, id) : undefined;
-        return { ...neu, ...(hinweis ? { hinweis } : {}) };
+        return { ...neu, ...MappenDienst.hinweise(hinweis, standard) };
       } catch (e) {
         if (!(e instanceof StandVeraltet || (eigene && istVerklemmung(e))) || versuch >= 5) throw e;
       }
@@ -504,7 +521,7 @@ export class MappenDienst {
     benutzerId: string | null,
     z: Zugriff | undefined,
     anlass: Record<string, unknown> | undefined,
-  ): Promise<Mappe> {
+  ): Promise<Mappe & { standard?: string }> {
     const m = z ? await this.pruefeRecht(z, id, 'U') : await this.repo.holeMappe(id);
     if (!m) throw new Fachfehler(404, t('meldungen.dienst.diese-mappe-gibt-es'));
     await this.pruefeFremdeVorgabe(z, m);
@@ -590,7 +607,9 @@ export class MappenDienst {
       demo: false,
     });
     this.organisationNotiz(typ, m.werte, neu.werte, id, benutzerId);
-    return { ...neu, titel };
+    // Ein Standard je Person und Haushalt (#1903): etwa „Standard für Überweisungen“ an den anderen Konten aus.
+    const standard = await this.einStandard(typ, { ...neu, titel }, m.werte, { von: benutzerId, z });
+    return { ...neu, titel, ...(standard ? { standard } : {}) };
   }
 
   /** Eigene Organisation (#995): nach dem Speichern die Notiz an die Verwaltung (wird die Transaktion zurückgerollt, nie). */

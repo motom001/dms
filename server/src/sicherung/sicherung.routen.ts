@@ -38,11 +38,13 @@ function wiederherstellenRouten(k: RoutenKontext): Route[] {
         return ok({
           art,
           ordner: sicherung().ordner,
-          liste: (await sicherung().liste()).map((e) => ({
+          // #1721: auch Sicherungen in einer ZIP daneben – mit Namen der ZIP oder dem Grund, warum sie sich nicht einspielen lässt.
+          liste: (await sicherung().listeZumWiederherstellen()).map((e) => ({
             name: e.name,
             bytes: e.bytes,
             meta: e.meta,
             ...(e.schlank ? { schlank: e.schlank } : {}),
+            ...(e.huelle ? { huelle: { zip: e.huelle.zip, ...(e.huelle.problem ? { problem: e.huelle.problem } : {}) } } : {}),
           })),
         });
       },
@@ -179,6 +181,7 @@ function sicherungDateiRouten(k: RoutenKontext): Route[] {
   return [
     // Herunterladen (#975): die verschlüsselte Datei unverändert, als Strom mit Weiterlesen (Range). Heikle Handlung
     // „sicherung“ (frische Anmeldung, verwaltungsbereiche.ts), Bereich „Sicherung“. Ohne HEAD: Jeder Abruf steht im Protokoll.
+    // Seit #1721 in einer selbsterklärenden ZIP (mit LIESMICH.txt und angaben.json), wenn die Metadaten daneben liegen.
     {
       methode: 'GET',
       pfad: '/api/werkbank/sicherung/:name/datei',

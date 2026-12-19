@@ -1,6 +1,6 @@
 # Home page {#startseite}
 
-After signing in, the Library opens with the **home page**. It shows at a glance where to start: at the top the greeting with the date, below it four tiles – each with **one** number and **one** click behind it – and the folders you opened last. Nothing else is there. You can reach it at any time via **Start** at the very top left of the Library or via the logo.
+After signing in, the Library opens with the **home page**. It shows at a glance where to start: at the top the greeting with the date, below it tiles – each with **one** number or a short list and **one** click behind it – and the folders you opened last. You decide which tiles appear ([Customise home page](#anpassen)); as shipped there are four tiles and *Recently opened*. You can reach it at any time via **Start** at the very top left of the Library or via the logo.
 
 The home page uses the full width next to the views: on a large screen the tiles are side by side, on a smaller one in several rows.
 
@@ -15,7 +15,9 @@ You search in the **search box at the top, in the header** – it is on every pa
 | **To do** | open tasks and folders where you should do something | [To do](eingang.md) |
 | **New post** | post that nobody has assigned yet | the view *New post* ([Post](post.md)) |
 | **Next date** | date and folder of the next date (your tasks with a date, reminders, deadlines on folders you may read); below it, how much is overdue | the [month in To do](eingang.md#monat-und-jahr) |
-| **Favourites** or a **view of your choice** | your favourites or the folders of the view | the favourites or the view |
+| **Favourites** | your favourites | the favourites |
+| **A view** (only if you add it) | as a number, the folders of the view, e.g. "13 · Notice within the next 3 months"; as a list, the first folders | the view or the folder |
+| **Pinned folder** (only if you add it) | the folder and the folders linked to it, e.g. the invoices for the electricity contract | the folder |
 
 ??? info "More"
     All tiles look the same; only the **number** is in the accent colour. If a tile is empty, a green tick appears instead of a zero, e.g. "✓ Nothing to do" – in Ablago green always means "good" or "done". All numbers only count what you may see.
@@ -56,9 +58,35 @@ In a new Ablago there is nothing to count yet. Then the home page shows three st
 - **Install the Household package** – for people who administer Ablago only: ready-made folder types for accounts, contracts, insurance policies and more. For the self-employed and small businesses there are further packages in the [package catalogue](https://catalog.ablago.app/).
 - **Help: how to get started** – the [First steps](erste-schritte.md).
 
+## Customise home page {#anpassen}
+
+At the top right of the home page there is the **Customise** button. Use it to put your home page together yourself. What you do here applies only to you; everyone else keeps their own home page. If you change nothing, you see the home page as shipped and need to do nothing.
+
+![Customise home page: above each tile a bar with handle, arrows, size and ×, below it "Add tile"](bilder/startseite-anpassen.png)
+
+Each tile then has a bar above it:
+
+- **Arrange:** drag the tile by the **handle** (⠿) to another place, on a phone after a long press. Or use **‹** and **›**. With the keyboard: select the handle and press **Alt+arrow keys**.
+- **Size:** *Small*, *Medium* or *Large*. On a large screen four small tiles sit side by side, a medium one takes two places, a large one the full width. On a phone all tiles are stacked.
+- **Display** (views only): *As a number* or *As a list*. The list shows 3, 5 or 8 folders depending on the size.
+- **×** removes the tile from the home page. Nothing is deleted.
+
+Below is **Add tile**:
+
+- **Tiles from Ablago** that you removed come back here.
+- **A view:** any view you see on the left, as a number or as a list.
+- **Pin a folder:** search for a folder and choose it. Quicker in the folder itself via **Folder ▾ → Pin to home page**; **Remove from home page** takes it away again.
+
+Every change is saved at once. **Done** closes customising, **Back to default** restores the home page as shipped.
+
+![Your own home page with a view as a list and a pinned folder](bilder/startseite-eigene.png)
+
+??? info "What a tile shows if you may not see something"
+    Tiles only show what you may read – numbers, lists and pinned folders just like the views on the left. If a view no longer exists, you may no longer read a pinned folder or it is in the recycle bin, the tile simply doesn't appear. While customising, a sentence takes its place so that you can remove it.
+
 ## Settings {#einstellen}
 
 Under [My account](profil.md#startseite) in **Appearance → Home page**:
 
 - **Start with the home page** – switched off, you go directly to *To do* after signing in, and *Start* disappears from the list of views.
-- **Fourth tile** – *Favourites* (default) or a view, e.g. *Contracts* or *Notice within the next 3 months*.
+- Which tiles appear you set on the home page itself (above). If you had chosen a **fourth tile** before, that view is now in the same place.

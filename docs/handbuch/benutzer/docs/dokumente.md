@@ -31,7 +31,9 @@ Neben jedem PDF und Bild (JPEG, PNG) steht ein **kleines Vorschaubild der ersten
 - **Seiten untereinander:** PDFs und Archivfassungen zeigt Ablago wie beim [Übernehmen neuer Post](post.md) als Seiten in voller Breite der Spalte, eine unter der anderen – ohne Seitenleiste und ohne zweiten Scrollbalken; du rollst einfach mit der Mappe weiter. Bei langen Dokumenten lädt Ablago die Seiten erst, wenn du in ihre Nähe kommst. Über den Seiten steht **Seite 3 von 12**; die Zahl folgt beim Rollen. Für einen Sprung klickst du in die Zahl (oder gehst mit Tab hinein), tippst z. B. 27 und drückst Enter – danach steht Seite 27 oben. Am Rechner bleibt dieser Kopf beim Rollen oben stehen. Bilder (JPEG, PNG) zeigt Ablago wie bisher als Ganzes.
 - **In neuem Tab** über der Anzeige öffnet das Dokument im Betrachter deines Browsers. Nimm diesen Weg, wenn du im Dokument **suchen**, **Text markieren und kopieren** oder es **drucken** möchtest.
 - **Unter dem Namen** steht in einer Zeile, was du über das Dokument wissen musst: Art, Seiten, Größe, Datum, Herkunft, wer es hochgeladen hat, Version und Archivnummer. Kam es über einen Eingangskanal, steht dort der Weg und für wen, z. B. *per E-Mail · für Lena* (E-Mail-Postfach mit „für“) oder *aus dem Eingangsordner · für Jonas* (Ordner einer Person); ist niemand eingetragen, steht nur der Weg. Unter der Anzeige steht **Über dieses Dokument** mit Text, Archivfassung, Archivnummer, Eingang und Versionen; ohne Anzeige klappst du es mit **⋯ → Über dieses Dokument** auf.
-- **⋯** neben jedem Dokument hat alles Weitere, nach Gruppen geordnet: *Ansehen* (in neuem Tab, Text anzeigen), *Herunterladen*, *Bearbeiten* (Seiten, Verkleinern, Schwärzen, neue Version) und *Ordnen* (als Anlage, Archivnummer, Versionen). Ganz unten steht **Entfernen**.
+- **⋯** neben jedem Dokument hat alles Weitere, nach Gruppen geordnet: *Ansehen* (in neuem Tab, Text anzeigen), *Herunterladen*, *Bearbeiten* (Seiten, Verkleinern, Schwärzen, neue Version) und *Ordnen* (als Anlage, Archivnummer, Versionen). Ganz unten steht **Entfernen**. Dasselbe Menü öffnet ein **Rechtsklick** auf die Zeile, direkt am Mauszeiger; mit **Umschalt + Rechtsklick** bekommst du das Menü deines Browsers.
+- **Kurz hinsehen:** Bleibst du mit der Maus einen Moment auf dem Vorschaubild, erscheint daneben die erste Seite groß. So findest du das richtige Dokument, ohne es zu öffnen.
+- **Groß ansehen:** Ein Klick auf das Vorschaubild öffnet das Dokument in einem großen Fenster über der Mappe. Mit **Vorheriges** und **Nächstes** (oder den Pfeiltasten ← und →) blätterst du durch die Dokumente der Mappe, **⋯** hat dieselben Aktionen wie an der Zeile. **Esc**, **Schließen** oder die Zurück-Taste bringen dich zurück. Am Handy füllt das Fenster den Bildschirm.
 - **Alle anderen Dateien** (z. B. Word, Excel) lassen sich nur herunterladen und dann in ihrem Programm öffnen.
 
 **Beim Ansehen führt Ablago nichts aus dem PDF aus und lädt nichts nach.** Ein PDF kann Skripte, automatische Aktionen, Formulare, die Daten verschicken, und angehängte Dateien enthalten – die Anzeige zeigt eine bereinigte Kopie ohne all das. Links im PDF öffnen sich nur, wenn du sie anklickst. Lässt sich ein PDF nicht bereinigen (z. B. verschlüsselt oder beschädigt), steht statt der Anzeige ein kurzer Hinweis; herunterladen kannst du es weiterhin.
@@ -77,6 +79,15 @@ Lohnabrechnungen, Arztbefunde oder Kontoauszüge kommen oft als PDF mit Passwort
 
     !!! warning "Was danach schützt"
         Nach dem Entsperren schützt nicht mehr das PDF-Passwort das Dokument, sondern Ablago: die Rechte an der Mappe und die Verschlüsselung der Ablage und der Sicherung. Wer die Mappe lesen darf, sieht das Dokument ohne Passwort – bei Arztbriefen der Eltern zum Beispiel die Geschwister, soweit ihre Rechte das erlauben. Überlege also vorher, wo das Dokument liegt und wer es lesen darf. Die entsperrte Fassung geht mit in die Sicherung und in den Vollexport.
+
+### E-Rechnungen prüfen und lesbar anzeigen { #e-rechnung-pruefen }
+
+Hat deine Verwaltung den **Zusatzdienst E-Rechnung** eingerichtet, prüft Ablago jede E-Rechnung (XRechnung als `.xml`, ZUGFeRD oder Factur-X im PDF), sobald du sie öffnest. Über dem Dokument steht dann zum Beispiel **Gültige E-Rechnung** oder **E-Rechnung mit 2 Fehlern**, dazu nach welchen Regeln geprüft wurde.
+
+- **Lesbar anzeigen** öffnet die Rechnung in einem neuen Tab als übersichtliche Seite: Rechnungssteller, Empfänger, Positionen, Beträge, Zahlungsangaben. Eine XRechnung als `.xml` siehst du gleich so, statt nur „lässt sich nicht anzeigen“.
+- **Meldungen** klappst du unter dem Ergebnis auf: je Fehler oder Warnung die Regel (z. B. `BR-DE-15`) und was fehlt. Mit Fehlern nimmt etwa eine Behörde die Rechnung nicht an – frag beim Rechnungssteller eine korrigierte nach.
+- Für manche Formate (ZUGFeRD BASIC oder EXTENDED) gibt es keine Prüfregeln; dann steht „für dieses Format gibt es keine Prüfregeln“, lesbar anzeigen geht trotzdem.
+- Das **Original** bleibt unverändert und ist das, was abgelegt und weitergegeben wird.
 
 ### Am Handy: Dokument vorzeigen
 
@@ -287,6 +298,8 @@ Ist an einem Dokumentenregister die **Versionierung** eingeschaltet (das geschie
 - In der [Historie](zusammenarbeit.md#historie) der Mappe steht jede Umbenennung mit altem und neuem Namen.
 - **Archivmodus:** Solange die Aufbewahrungsfrist der Mappe läuft, lässt sich ein Dokument nicht umbenennen – wie es sich auch nicht löschen lässt.
 - Anlagen benennst du wie bisher an ihrer Zeile unter **⋯ → Umbenennen** um ([Anlagen](#anlagen)); dort gibt es keinen ursprünglichen Namen.
+
+**Namensregel:** Hat das Register eine Namensregel (eingestellt in der Werkbank am Mappentyp), heißen neue Dokumente beim Hochladen und beim Zuordnen aus der Post gleich danach, etwa `2026-11-03 Stadtwerke Musterstadt Jahresabrechnung.pdf`. Ältere Dokumente bringst du mit **⋯ → Nach Regel benennen** auf denselben Stand. Fehlen der Mappe noch die Werte für die Regel, bleibt der Name.
 
 ## Archivnummer
 

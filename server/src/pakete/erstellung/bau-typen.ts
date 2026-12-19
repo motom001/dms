@@ -188,6 +188,7 @@ function registerInsPaket(l: BauLauf, mappentyp: Mappentyp, felder: Array<Record
       quellen,
       versionierung: r.versionierung,
       versionenBehalten: r.versionenBehalten,
+      namensregel: r.art === 'dokumente' ? r.namensregel : undefined,
       zeigt: r.art === 'protokoll' ? r.zeigt : undefined,
       beschriftungen: r.beschriftungen,
       abschnitte: abschnitte.length ? abschnitte : undefined,

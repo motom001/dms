@@ -166,6 +166,7 @@ const REGISTER_TEXTE: Record<string, string> = {
   volltext: 'gemeinsam.fassungen.register-volltext',
   versionierung: 'gemeinsam.fassungen.register-versionierung',
   versionenBehalten: 'gemeinsam.fassungen.register-versionierung',
+  namensregel: 'gemeinsam.fassungen.register-namensregel',
   historie: 'gemeinsam.fassungen.register-historie',
 };
 

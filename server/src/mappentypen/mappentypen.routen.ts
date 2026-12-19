@@ -4,11 +4,26 @@
  */
 import { ladeBeispiele } from '../beispiele/beispiele';
 import { demoPhasen, erzeugeDemo, pruefeDemoOptionen, schaetzeDemo } from '../demo/demo';
+import { Fachfehler } from '../grundlagen/fehler';
 import { t } from '../sprache/sprache';
 import { gebietsschema } from '../../../shared/src/sprache';
 import { L, ok, archivProtokoll, leer, b, ich } from '../http/routen-hilfen';
 import type { RoutenKontext } from '../http/routen-kontext';
 import type { Route } from '../http/routen-typen';
+
+/**
+ * Erzeuger für Testdaten (#1919): nur im Lasttest-Modus oder mit ABLAGO_LASTTEST_DATEN (Lasttest, Messungen,
+ * Rauchtests, Handbuch-Bilder). Sonst 404 – Beispieldaten zum Ausprobieren kommen aus den Demo-Daten (#1918).
+ */
+function nurTestdaten(k: RoutenKontext, r: Route): Route {
+  return {
+    ...r,
+    handler: async (a) => {
+      if (!k.x.testdaten?.()) throw new Fachfehler(404, t('meldungen.routen.nur-testdaten'));
+      return r.handler(a);
+    },
+  };
+}
 
 export function typenRouten(k: RoutenKontext): Route[] {
   return [...stempelRouten(k), ...mappentypenRouten(k), ...demoRouten(k)];
@@ -118,7 +133,7 @@ function mappentypenRouten(k: RoutenKontext): Route[] {
       zugang: 'admin',
       handler: async (a) => ok(await paketerstellung.typenEinspielen(a.body, ich(a).email)),
     },
-    {
+    nurTestdaten(k, {
       methode: 'POST',
       pfad: '/api/beispiele',
       zugang: 'admin',
@@ -128,65 +143,70 @@ function mappentypenRouten(k: RoutenKontext): Route[] {
         L.werkbank.info('Beispiel-Mappentypen geladen');
         return leer;
       },
-    },
-    {
+    }),
+    nurTestdaten(k, {
       methode: 'GET',
       pfad: '/api/werkbank/demo',
       zugang: 'admin',
       handler: async () => ok(await dienst.datenschutzDienst.demoUebersicht()),
-    },
+    }),
   ];
 }
 
-/** Demo-Daten (#248) und Aufträge im Hintergrund (#458). */
+/** Lasttest-Daten (#248, nur mit Testdaten-Erzeugern, #1919) und Aufträge im Hintergrund (#458). */
 function demoRouten(k: RoutenKontext): Route[] {
   const { dienst, demoPlatz } = k;
   return [
-    // Erzeugen und Entfernen laufen im Hintergrund (202); den Stand liefert /api/werkbank/auftrag.
-    {
-      methode: 'POST',
-      pfad: '/api/werkbank/demo',
-      zugang: 'admin',
-      handler: async (a) => {
-        const o = pruefeDemoOptionen(b(a));
-        const benutzerId = ich(a).id;
-        L.werkbank.info('Demo-Mappen werden erzeugt', { anzahl: o.anzahl, dokumente: !!o.dokumente, startwert: o.startwert ?? null });
-        const titel = t('meldungen.routen.demo-mappen-erzeugen', {
-          zahl: o.anzahl.toLocaleString(gebietsschema()),
-          wert: o.dokumente ? t('meldungen.routen.mit-dokumenten') : '',
-        });
-        return ok(
-          await dienst.auftraege.angemeldet(
-            dienst.auftraege.starte(
-              'demo-erzeugen',
-              titel,
-              async (f) => {
-                const r = await dienst.kern.ohneEreignisse(() => erzeugeDemo(dienst, o, benutzerId, f, demoPlatz));
-                L.werkbank.info('Demo-Daten erzeugt', {
-                  mappen: r.gesamt,
-                  dokumente: r.dokumente?.anzahl ?? 0,
-                  bytes: r.dokumente?.bytes ?? 0,
-                  dauerMs: r.dauerMs,
-                  startwert: r.startwert,
-                  abgebrochen: r.abgebrochen ?? null,
-                });
-                return r;
-              },
-              demoPhasen(!!o.dokumente),
-            ),
-          ),
-          202,
-        );
-      },
-    },
-    // Abschätzung vor dem Start (#248): Mappen, Dokumente, Größe, Seiten für die Texterkennung, freier Platz.
-    {
-      methode: 'POST',
-      pfad: '/api/werkbank/demo/abschaetzung',
-      zugang: 'admin',
-      lesend: true,
-      handler: async (a) => ok(await schaetzeDemo(dienst, pruefeDemoOptionen(b(a)), demoPlatz)),
-    },
+    ...(
+      [
+        // Erzeugen und Entfernen laufen im Hintergrund (202); den Stand liefert /api/werkbank/auftrag.
+        {
+          methode: 'POST',
+          pfad: '/api/werkbank/demo',
+          zugang: 'admin',
+          handler: async (a) => {
+            const o = pruefeDemoOptionen(b(a));
+            const benutzerId = ich(a).id;
+            L.werkbank.info('Demo-Mappen werden erzeugt', { anzahl: o.anzahl, dokumente: !!o.dokumente, startwert: o.startwert ?? null });
+            const titel = t('meldungen.routen.demo-mappen-erzeugen', {
+              zahl: o.anzahl.toLocaleString(gebietsschema()),
+              wert: o.dokumente ? t('meldungen.routen.mit-dokumenten') : '',
+            });
+            return ok(
+              await dienst.auftraege.angemeldet(
+                dienst.auftraege.starte(
+                  'demo-erzeugen',
+                  titel,
+                  async (f) => {
+                    const r = await dienst.kern.ohneEreignisse(() => erzeugeDemo(dienst, o, benutzerId, f, demoPlatz));
+                    L.werkbank.info('Demo-Daten erzeugt', {
+                      mappen: r.gesamt,
+                      dokumente: r.dokumente?.anzahl ?? 0,
+                      bytes: r.dokumente?.bytes ?? 0,
+                      dauerMs: r.dauerMs,
+                      startwert: r.startwert,
+                      abgebrochen: r.abgebrochen ?? null,
+                    });
+                    return r;
+                  },
+                  demoPhasen(!!o.dokumente),
+                ),
+              ),
+              202,
+            );
+          },
+        },
+        // Abschätzung vor dem Start (#248): Mappen, Dokumente, Größe, Seiten für die Texterkennung, freier Platz.
+        {
+          methode: 'POST',
+          pfad: '/api/werkbank/demo/abschaetzung',
+          zugang: 'admin',
+          lesend: true,
+          handler: async (a) => ok(await schaetzeDemo(dienst, pruefeDemoOptionen(b(a)), demoPlatz)),
+        },
+      ] satisfies Route[]
+    ).map((r) => nurTestdaten(k, r)),
+    // Entfernen geht immer, auch ohne Lasttest-Modus: Lasttest-Mappen aus einem früheren Lauf sollen sich loswerden lassen.
     {
       methode: 'DELETE',
       pfad: '/api/werkbank/demo',
@@ -269,6 +289,14 @@ export function typenArchivRouten(k: RoutenKontext): Route[] {
       zugang: 'angemeldet',
       lesend: true,
       handler: async (a) => ok(await dienst.mappenEingaben.vorbelegen(a.body, await zg(a))),
+    },
+    // Vorschläge in die verknüpfte Mappe (#1717): was sich am Ziel ändern würde – geändert wird erst beim Speichern.
+    {
+      methode: 'POST',
+      pfad: '/api/mappen/uebernahme',
+      zugang: 'angemeldet',
+      lesend: true,
+      handler: async (a) => ok(await dienst.mappenEingaben.uebernahme(a.body, await zg(a))),
     },
     {
       methode: 'POST',

@@ -16,15 +16,22 @@ You restore a [backup](sicherung.md) in the workbench – without a command line
 
 ## New NAS, old backup { #neues-nas-alte-sicherung }
 
-You need: the backup file (`.dms-sicherung`) and the [emergency sheet](verschluesselung.md#notfallblatt). If the old device still runs, you [download](sicherung.md#sicherung-herunterladen) it in the Workbench. If the metadata file (`.json`) is still next to it – for example with a copy of the whole backup folder – take it along; it is not needed.
+You need: the downloaded **ZIP** (or the backup file `.dms-sicherung` on its own) and the [emergency sheet](verschluesselung.md#notfallblatt). If the old device still runs, you [download](sicherung.md#sicherung-herunterladen) the backup in the Workbench. What the ZIP contains – including how much space restoring needs – is in its `README.txt` (`LIESMICH.txt`). If you copied the whole backup folder instead of the ZIP, take the metadata file (`.json`) next to the backup along; it is not needed.
 
 1. On the new NAS, create the folder for Ablago, inside it `postgres`, `files`, `geheim` and `sicherung` (see [Installation](installation.md)).
 2. Install Ablago anew, as described under [How do I get a DMS?](https://help.ablago.app/installieren/aktuell/en/) – recommended with two containers (e.g. the [Compose template](https://github.com/motom001/dms/blob/main/deploy/nas/docker-compose.yml) with a `.env` with a new `DB_PASSWORD`), or with [dms-komplett](https://help.ablago.app/installieren/aktuell/en/komplett/) without a password.
-3. Copy the backup file (and, if present, the `.json` next to it) into the `sicherung` folder.
+3. Copy the **ZIP as it is** into the `sicherung` folder. You don't need to unpack anything: Ablago reads the backup inside the ZIP. If you did unpack it, copy the `.dms-sicherung` file (and, if present, the `.json` next to it) – that works too.
 4. Start the project and open Ablago in the browser. The [setup wizard](installation.md#der-einrichtungsassistent) asks – if needed – for the database, and from outside the home network also for the **setup code**. Then choose **Restore from a backup**; you don't need a "throwaway admin".
-5. Choose the backup. The **comparison** shows which version it was made with and what is running today (Ablago, database state, PostgreSQL, architecture, Library id). If the backup belongs to another tenant, Ablago takes over its id.
+5. Choose the backup; one from a ZIP is listed with **from the ZIP** and its name. Before restoring, Ablago shows the **date, What for?, Ablago version, fingerprint** of the key and the **space to restore** (needed and free). If there isn't enough space for the files, it says so right there – not halfway through restoring. The **comparison** shows which version it was made with and what is running today (Ablago, database state, PostgreSQL, architecture, Library id). If the backup belongs to another tenant, Ablago takes over its id.
 6. Enter the **key from the emergency sheet** (spaces don't count) and **Check key** – Ablago compares it with the fingerprint from the head of the backup. Without a `.json` next to it, only then does Ablago read database state, Library id and counts from the backup itself; the Ablago version it was made with is shown as "unknown" in the comparison – the database state is what counts. Instead of the checksum, decrypting then checks whether the file is genuine (GCM check value); Ablago only switches over once everything has been read.
-7. **Restore**. The screen shows every step; you can reload the page. At the end Ablago restarts.
+7. **Restore**. The screen shows every step; you can reload the page. At the end Ablago restarts. From a ZIP, Ablago first checks the backup against the checksum from `angaben.json`: if the file is incomplete or damaged, it stops here, before anything is restored.
+
+What Ablago does with a ZIP in the `sicherung` folder:
+
+- If it is **incomplete** (for example an interrupted download), it is listed with that notice and can't be chosen – download the backup again.
+- If someone **packed the ZIP again** (compressed or with a password), the backup inside can't be read; Ablago says so and asks you to unpack the ZIP and put only the `.dms-sicherung` file into the folder.
+- If the `.dms-sicherung` file of the same name is already in the folder, Ablago takes that one and skips the ZIP.
+- A ZIP without a backup inside (for example a [full export](export.md)) doesn't appear in the list.
 8. **Continue to sign-in** and sign in with the previous credentials. Ablago created the key file itself in the process.
 
 This way is only open as long as there is no user yet, and from outside the home network only with the setup code – just like the setup.

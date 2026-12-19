@@ -53,7 +53,12 @@ const OHNE_TUER = {
     automatisierung-karten
     automatisierung-werkbank
   `),
-  beispiele: 'beispiele|beispielablage',
+  beispiele: namen(`
+    beispiele
+    beispielablage
+    demodaten
+    demodaten-satz
+  `),
   dateien: namen(`
     archivfassung
     dateispeicher
@@ -115,6 +120,8 @@ const OHNE_TUER = {
     erkennung-positionen
     erkennung-post
     erledigen
+    fehlendes-paket
+    gehoert-zu
     gelerntes
     klassifizierung
     klassifizierung-wege
@@ -122,6 +129,7 @@ const OHNE_TUER = {
     postdiagnose
     selbsttest
     vorberechnung
+    zaehlerstand
   `),
   export: namen(`
     export
@@ -142,6 +150,7 @@ const OHNE_TUER = {
     xlsx
     xml
     zip
+    zip-huelle
   `),
   geheimnisse: namen(`
     geheimnis-sperre
@@ -153,6 +162,8 @@ const OHNE_TUER = {
     fehler
     grenzen
     netzadressen
+    public-suffix
+    public-suffix-liste
     regex-grenze
     uebergaenge
   `),
@@ -184,7 +195,9 @@ const OHNE_TUER = {
     auslieferer
     designs
     hilfe
+    hilfe-bilder
     oberflaeche
+    tar
   `),
   pakete: namen(`
     katalogsignatur
@@ -230,6 +243,7 @@ const OHNE_TUER = {
     sicherung-entfernt
     sicherung-extern
     sicherung-hilfen
+    sicherung-huelle
     sicherungsformat
     wiederherstellung
     wiederherstellung-ausfuehren
@@ -245,6 +259,7 @@ const OHNE_TUER = {
   `),
   suche: 'fragen|vektoren',
   system: namen(`
+    extern-ziele
     externmessung
     fehlermeldungen
     konsole
@@ -298,6 +313,8 @@ const BASIS = namen(`
   grundlagen/fehler
   grundlagen/grenzen
   grundlagen/netzadressen
+  grundlagen/public-suffix
+  grundlagen/public-suffix-liste
   protokoll/nachweisjournal
   protokoll/protokoll
   sprache/sprache

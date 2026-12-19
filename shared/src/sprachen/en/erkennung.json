@@ -2,6 +2,10 @@
   "werkbank.text": "Instead of the built-in recognition, this package can suggest fields from documents. It receives the document’s text and the description of the fields (without password fields and fields the user may not edit); Ablago checks every answer and shows it only as a suggestion.",
   "werkbank.standard": "Use this package as the default for all folder types",
   "werkbank.standard.hilfe": "Without the tick, the built-in recognition stays the default. You can override the choice on the folder type.",
+  "werkbank.ki-wann": "Ask AI",
+  "werkbank.ki-wann.unsicher": "only for uncertain letters (default)",
+  "werkbank.ki-wann.immer": "for every letter",
+  "werkbank.ki-wann.hilfe": "Every call to a service on the network can cost money. Default: Ablago recognises the letter itself first and only asks the service when it isn’t sure of the folder type; the AI then fills in only the most likely folder type. “For every letter” makes sense, for example, with a free model in your own network.",
   "werkbank.laeuft-nicht": "The package isn’t running right now – until it is, the built-in recognition takes over.",
   "klassifizieren.titel": "Where does this belong?",
   "klassifizieren.netz": "On the page “Take over document”, this package also suggests the folder type – only if it is chosen above as the standard for “Fill in from document”. It then gets the start of the document and the name, short description and “How to recognise it” of the folder types that may go to services on the network – no folders.",
@@ -16,5 +20,5 @@
   "typ.engine.netz": "Package “{name}” – sends text over the network",
   "typ.engine.hilfe": "The built-in recognition finds email addresses, phone numbers, dates, amounts and the like using patterns. A package such as an AI assistant also recognises free text and difficult receipts.",
   "ergebnis.paket": "Recognised with “{name}”.",
-  "ergebnis.gekuerzt": "Document text shortened – the AI service only read the beginning, details further down may be missing."
+  "ergebnis.gekuerzt": "Document text shortened – the service on the network only read the beginning, details further down may be missing."
 }

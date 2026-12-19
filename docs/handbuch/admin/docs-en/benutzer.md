@@ -40,6 +40,10 @@ Some tasks have no single recipient: tasks without a recipient, post without **T
 - Ablago writes to the people who manage the matching area (with "Full administration": everything) an email **at most once a day** (from 7 a.m.) when something new has come up. What sends its own email immediately anyway – backup failed or too old, storage space, emergency access – doesn't come again as new in it. Without set-up [Email sending](installation.md#e-mail-und-adresse) there is no e-mail.
 - Whoever manages the area sees, outside administration mode, the notice **"Something needs attention for administration."** at the top with the button **Administer Ablago**. The notice never says what it is and disappears as soon as nothing is open any more.
 
+## What users may do themselves {#benutzer-duerfen}
+
+Below the section [Tasks without a recipient](#aufgaben-ohne-empfanger) (again without choosing a user) is **What users may do themselves**. The switch **Users may export their own data** switches *Export my data* under **My account → Account** on or off for all users. It is off by default. What the own export contains and what users see while it is off is described under [Export my data](export.md#meine-daten-exportieren). The setting applies to everyone, also in a purely private household.
+
 ## Forgotten password {#passwort-vergessen}
 
 With email sending, users request the link themselves. Without email sending, you create it on the user with **Create password link** and pass it on. A password link is valid for one hour; the previous password applies until a new one is set. If Ablago shows you the password link instead of sending it, you confirm your sign-in first; the person sees a notice about it the next time they sign in, and the entry stays under **My account** → **Security**.
@@ -49,6 +53,7 @@ With email sending, users request the link themselves. Without email sending, yo
 - You change the **name** directly on the user. Every user changes their email address themselves under My account (with their password).
     - If a **group for "Full administration"** is set under [Sign-in via a provider](anmeldeschutz.md#anmeldung-uber-einen-anbieter-openid-connect), this permission follows the group at every sign-in via the provider: whoever is in the group gets it, whoever no longer belongs loses it (the last person keeps it). A selection of individual areas stays untouched.
 - You can only get at accounts of people who **may manage** with **"Full administration"**: password link, resetting two-factor, deactivating, deleting and "Sign in as …".
+- <span id="profilbild"></span>**Profile picture** – if the person has one, it appears at the top with its origin; **Remove profile picture** deletes it for good. Whether there are profile pictures and who sets them, you decide under [User profiles](benutzerprofile.md).
 - <span id="abwesenheit"></span>**Absence** – as under the user's "My account" (see [User manual](https://help.ablago.app/benutzer/aktuell/en/profil/#abwesenheit)): on/off, from, until, stand-in. It is in the area *Stand-in*. You can enter it for others, for instance in case of illness, and save it with **Save user**. **Give all open tasks to ‹stand-in›** hands over their tasks immediately – only after a changed absence has been saved. That is recorded in the history of their user folder. If you want to distribute them among several people, use [passing on several at once](aufgaben.md#mehrere-aufgaben-auf-einmal-weitergeben) under Workbench → Tasks (filter *Recipient*).
 - <span id="zugang-sperren"></span>**Block access** (area *Access*, at the very bottom) – **Deactivate user** blocks access immediately and ends all sessions, after a confirmation. The folder stays and keeps the name; it appears everywhere *in italics and struck through* (with the notice "deactivated since …" on hovering, for screen readers "(deactivated)"). All links to them (e.g. as the person responsible) stay valid.
     - This only works if a **Stand-in** is entered and the user has **no open tasks** any more. If something is missing, the section names the reason; choosing a stand-in and handing over tasks works in the area *Stand-in*.
@@ -81,7 +86,7 @@ If a user reports an error, you can sign in as this user with **Sign in as …**
 
 ![Signed in as Jonas: yellow warning at the top, in the menu "Account of Jonas Beispiel"](bilder/vertretung.png)
 
-At their next sign-in, the user sees who worked in their name and when. Everything you do during this time happens under their account. You don't change their access while doing so: password, email address, passkeys, two-factor sign-in, API keys, signed-in devices, passwords for documents and the export with passwords are blocked – Ablago answers with a notice.
+At their next sign-in, the user sees who worked in their name and when. Everything you do during this time happens under their account. You don't change their access while doing so: password, email address, passkeys, two-factor sign-in, API keys, where they are signed in, passwords for documents and the export with passwords are blocked – Ablago answers with a notice.
 
 ## Users as folders {#benutzer-als-mappen}
 

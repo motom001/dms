@@ -4,7 +4,7 @@
 
 ## Wo Clients liegen
 
-Alle Clients liegen im Repository [motom001/dms-clients](https://github.com/motom001/dms-clients), jeder in einem **eigenen Ordner direkt unter der Wurzel** (z. B. `homey/`) mit `README.md` und `CHANGELOG.md`. Welche es gibt und welche geplant sind, steht im [README](https://github.com/motom001/dms-clients#readme). Ein neuer Client beginnt wie alles bei Ablago mit einem Issue (Vorlage „Neuer Client“) und dem Label `freigegeben`.
+Alle Clients liegen im Repository [motom001/dms-clients](https://github.com/motom001/dms-clients), jeder in einem **eigenen Ordner direkt unter der Wurzel** (z. B. `homey/`) mit `README.md` und `CHANGELOG.md`. Welche es gibt und welche geplant sind, steht im [README](https://github.com/motom001/dms-clients#readme). Ein neuer Client beginnt wie alles bei Ablago mit einem Issue (Vorlage „Neuer Client“) und dem Status *Backlog*.
 
 Die Regeln im Einzelnen stehen im [CONTRIBUTING von dms-clients](https://github.com/motom001/dms-clients/blob/main/CONTRIBUTING.md) – dort ist ihr einer Ort. Kurz:
 
@@ -21,6 +21,8 @@ Die meisten Anbindungen brauchen nur **Zahlen**, keine Inhalte:
 - **Nach außen melden** – Ablago meldet nicht von sich aus; Clients fragen den Zähler ab. Einen eigenen Webhook gibt es seit #991 nicht mehr, künftig meldet eine Automatisierung (siehe [Nach außen melden](nach-draussen.md#nach-aussen-melden)).
 
 Mehr als Zahlen (Post ablegen, Mappen lesen) geht über die übrigen Endpunkte der API v1 mit einem Schlüssel „nur lesen“ bzw. „lesen und schreiben“.
+
+- **Koppeln per Code** (#1921) – ein Client, der nur die Adresse kennt, fragt einen Code an, die Person bestätigt ihn unter *Mein Konto → Meine Geräte*, und der Client holt seinen Schlüssel ab. Kein Schlüssel zum Abtippen; die Stufe legt Ablago je Gerät fest (`shared/src/geraete.ts` im Repository `dms`, ein neuer Client bringt dort seinen Eintrag mit). Heute für Mailprogramme mit der Stufe „Post einliefern“. Ablauf: [Geräte koppeln](https://help.ablago.app/admin/aktuell/api/#koppeln).
 
 Sätze baut der Client selbst, die Schnittstelle liefert Zahlen: Bei einer Tabelle (`GET /api/v1/mappen/{id}/tabelle/{feld}`) steht in `verborgen` nur, wie viele Zeilen der Schlüssel nicht lesen darf. Zeigt ein Client das, dann wie die Oberfläche mit der Beschriftung des Felds (`label` bzw. `beschriftungen.<sprache>.label`): „Du siehst 3 von 7 Positionen“, nie ein allgemeines „Einträge“ (#1305). Beim Blättern (`von`) zählt jedes Blatt selbst; `gesamt` mitzugeben braucht es dort seit #1265 nicht mehr, ein mitgegebener Wert wird nicht beachtet.
 

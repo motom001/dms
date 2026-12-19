@@ -42,6 +42,9 @@ Hinter Dokumenten- und Verknüpfungsregistern steht, wie viel darin liegt. Ein r
 ??? info "Vorgeschlagen aus …"
     Manche Verweisfelder bringen Angaben mit: Wählst du bei einem Vertrag die *Vertragsart* „Mobilfunk“, stehen in leeren Feldern schon die üblichen Fristen, markiert mit **vorgeschlagen aus Vertragsart Mobilfunk**. Prüfe sie und ändere, was bei dir anders ist; **Zurücknehmen** leert das Feld wieder. Was du schon eingetragen hast, bleibt immer stehen. Wählst du vor dem Speichern eine andere Vertragsart, ersetzt Ablago die Vorschläge, die du noch nicht angefasst hast, durch die der neuen. Das gilt auch bei **Aus Dokument ausfüllen** und auf der Seite **Dokument übernehmen**. Du siehst nur Werte, die du lesen darfst.
 
+??? info "In die verknüpfte Mappe übernehmen"
+    Manche Papiere pflegen eine andere Mappe mit: Legst du eine Zulassungsbescheinigung für dein Fahrzeug ab, steht über **Mappe speichern**, was sich beim Fahrzeug ändern würde – etwa das Kennzeichen oder die nächste HU. War das Feld beim Fahrzeug leer, ist der Vorschlag angehakt; steht dort etwas anderes, heißt es „Neuer Wert laut … vom …“, und du hakst selbst an, ob er gelten soll. Ablago ändert die andere Mappe erst beim Speichern und nur, was angehakt ist – nie still. Passt eine Prüfangabe nicht, etwa die FIN, warnt Ablago: Dann ist vielleicht das falsche Fahrzeug verknüpft. Ist ein anderes Papier derselben Art neuer, schlägt ein älteres nichts vor.
+
 ??? info "Fortlaufende Nummern"
     Steht an einem Feld „Wird beim Speichern vergeben“, bekommt die Mappe dort beim Speichern automatisch die nächste Nummer, z. B. eine Rechnungsnummer. Die Nummer lässt sich danach nicht mehr ändern.
 
@@ -64,7 +67,7 @@ Hast du eine **Visitenkarte**, einen Kassenbon oder einen Brief vor dir, musst d
 5. **Mappe speichern.** Erst jetzt ist etwas gespeichert. Das Foto bzw. die Datei liegt dann im Dokumentenregister der Mappe – außer, du hast den Haken „im Register … ablegen“ abgewählt.
 
 ??? info "Visitenkarte, E-Rechnung, Gutschrift und mehr"
-    Welche Felder die Erkennung füllt, ist am Mappentyp eingestellt; Passwortfelder füllt sie nie. Hat er dafür ein Paket gewählt, etwa einen KI-Assistenten, steht unter dem Ergebnis „Erkannt mit „…“.“ – auch dann sind es nur Vorschläge. Der Text des Dokuments geht dabei an den KI-Dienst des Pakets – im Heimnetz bleibt er bei dir; ob es ein Anbieter ist, sieht man in der Werkbank an der Dienst-Adresse des Pakets. Antwortet das Paket nicht, übernimmt die eingebaute Erkennung, und ein Satz sagt dir das. Geht etwas schief (unscharfes Foto, kein Text), steht der Grund im Kasten – versuch es mit mehr Licht und gerade gehaltener Karte.
+    Welche Felder die Erkennung füllt, ist am Mappentyp eingestellt; Passwortfelder füllt sie nie. Hat er dafür ein Paket gewählt, etwa einen KI-Assistenten, steht unter dem Ergebnis „Erkannt mit „…“.“ – auch dann sind es nur Vorschläge. Der Text des Dokuments geht dabei an den Dienst im Netz des Pakets – im Heimnetz bleibt er bei dir; ob es ein Anbieter ist, sieht man in der Werkbank an der Dienst-Adresse des Pakets. Antwortet das Paket nicht, übernimmt die eingebaute Erkennung, und ein Satz sagt dir das. Geht etwas schief (unscharfes Foto, kein Text), steht der Grund im Kasten – versuch es mit mehr Licht und gerade gehaltener Karte.
 
     **Visitenkarte mit QR-Code:** Viele Karten tragen einen QR-Code mit allen Kontaktdaten (vCard). Ist dafür das Paket **Barcodes** gewählt, übernimmt Ablago die Angaben aus diesem Code statt aus dem erkannten Text – Telefonnummern und Namen stimmen dann Zeichen für Zeichen. Unter dem Ergebnis steht „Erkannt mit „Barcodes“.“; die Fundstelle nennt die Zeile aus der vCard. Das Paket liest Dokumente, die schon in der Mappe oder in einer Post liegen: Lege das Foto der Karte also zuerst ab (oder öffne die Post, in der es angekommen ist) und klicke dann **Aus Dokument ausfüllen** mit diesem Dokument. Hat die Karte keinen QR-Code oder steht darin etwas anderes (eine Internetadresse, ein GiroCode), liest Ablago wie gewohnt den Text, und ein Satz sagt dir das.
 
@@ -72,13 +75,18 @@ Hast du eine **Visitenkarte**, einen Kassenbon oder einen Brief vor dir, musst d
 
     **Daten abrufen:** Manche Pakete können zu einem Code auf dem Dokument mehr Daten holen – etwa *Fahrzeuge – KBA* zum QR-Code auf dem HU-Bericht. Dann steht im Hinweis über dem Formular zum Beispiel „QR-Code zum Digitalen Untersuchungsbericht erkannt. Daten beim KBA abrufen und eintragen?“ mit einem Knopf und dem Namen des Pakets. Erst wenn du klickst, gehen die Zugangsdaten an den Dienst. Die Werte erscheinen wie andere Vorschläge mit **Zurücknehmen**; was du schon selbst geändert hast, bleibt stehen. Klappt der Abruf nicht, sagt ein Satz warum – deine übrigen Vorschläge bleiben.
 
-    **Passt es zusammen?** Ablago prüft, ob die erkannten Werte zueinander passen. Ergeben Netto und Steuer zusammen den Gesamtbetrag, sind beide „sicher“; passen sie nicht zusammen, stehen alle drei als „unsicher“ da, mit dem Hinweis „Netto, Steuer und Gesamtbetrag passen nicht zusammen – bitte prüfen“. Ein Datum, das mehr als zwei Jahre in der Zukunft oder vor 1950 liegt, ist höchstens „unsicher“, ebenso Beginn und Ende eines Zeitraums, wenn das Ende vor dem Beginn liegt. Eine IBAN mit falscher Prüfziffer schlägt Ablago gar nicht vor. Werte aus einer E-Rechnung prüft Ablago so nicht – sie stehen exakt in den Daten.
+    **Passt es zusammen?** Ablago prüft, ob die erkannten Werte zueinander passen. Ergeben Netto und Steuer zusammen den Gesamtbetrag, sind beide „sicher“; passen sie nicht zusammen, stehen alle drei als „unsicher“ da, mit dem Hinweis „Netto, Steuer und Gesamtbetrag passen nicht zusammen – bitte prüfen“. Ein Datum, das mehr als zwei Jahre in der Zukunft oder vor 1950 liegt, ist höchstens „unsicher“, ebenso Beginn und Ende eines Zeitraums, wenn das Ende vor dem Beginn liegt. Ein Kilometer- oder Zählerstand, der kleiner ist als ein früherer zum selben Fahrzeug, ist höchstens „unsicher“ („Kleiner als ein früherer Stand – bitte prüfen“); ebenso eine Zahl, die die Texterkennung mit einem Leerzeichen getrennt hat („93 63“). Leerzeichen als Tausendertrennung („12 345“) liest Ablago richtig. Ergeben Posten und Zwischensummen einen Gesamtbetrag, findet Ablago ihn auch ohne das Wort „Summe“; steht er verlesen da (eine Ziffer anders), nimmt Ablago die Summe, „unsicher“ mit Hinweis. **Beiblätter** wie Geschäftsbedingungen, Widerrufsbelehrung, Datenschutzhinweise oder Erläuterungen (Überschrift, viele §, Fußzeile „Stand …“) liest Ablago erst, wenn der Rest des Dokuments nichts liefert; ein Wert von dort ist höchstens „unsicher“ und nennt die Seite („Steht nur auf Seite 2, die wie ein Beiblatt aussieht“). Eine Rechtsbehelfsbelehrung zählt nicht dazu, sie nennt eine Frist. Eine IBAN mit falscher Prüfziffer schlägt Ablago gar nicht vor. Werte aus einer E-Rechnung prüft Ablago so nicht – sie stehen exakt in den Daten.
 
     **Gutschrift:** Steht oben auf dem Beleg „Gutschrift“, „Erstattung“ oder „Rückzahlung“ (oder neben dem Betrag), trägt Ablago den Betrag mit Minus ein – nur in Felder, die negative Beträge erlauben – und sagt es am Feld: „„Gutschrift“ auf dem Beleg – als negativer Betrag übernommen“.
 
     **Eigene Organisation und Haushalt:** Deine eigene Organisation und die Menschen mit einem Konto in deiner Ablage schlägt Ablago nie als Absender (*von*, etwa *Rechnungssteller*) vor – auch wenn ihr Name im Anschriftfeld steht. Stehen sie oben als Aussteller (in der kleinen Absenderzeile oder in der E-Rechnung als Verkäufer), ist es wohl ein **ausgehender** Beleg: Dann steht deine Organisation als Vorschlag im Feld, mit niedriger Sicherheit und dem Hinweis „ausgehend? Bitte prüfen.“, und *an* bekommt die Gegenseite. Ablago entscheidet das nie still – prüf es, bevor du speicherst.
 
+    **Standardkonto für Überweisungen:** Zahlt ihr Rechnungen meist von einem Konto, hakt am Konto **Standard für Überweisungen** an. Steht an einer Rechnung *Bezahlt per* Überweisung und erkennt Ablago sonst kein Konto, schlägt es dieses vor – unsicher, mit dem Hinweis „als Standard markiert („Standard für Überweisungen“)“, damit du es prüfst. Hat eine Person ein eigenes Konto (sie ist dort allein Inhaber), kann auch dieses Standard sein: Steht sie im Anschriftfeld, nimmt Ablago ihr Konto, sonst das des Haushalts – das gemeinsame Konto oder eins ohne Inhaber. Je Person und für den Haushalt gibt es **einen** Standard: Hakst du ihn an einem weiteren Konto für dieselben Personen an, nimmt Ablago ihn am bisherigen weg, sagt es dir nach dem Speichern und schreibt es in dessen Historie. Konten, die du nicht bearbeiten darfst, bleiben, wie sie sind.
+
     **Gehört dazu:** Steht auf einer Rechnung die Nummer eines Lieferscheins, den es schon gibt, steht im Kasten „Lieferschein „…“ gehört dazu – beim Speichern verknüpfen“. Beim Speichern trägt Ablago die Rechnung beim Lieferschein unter *Gehört zu Rechnung* ein. Umgekehrt schlägt Ablago an einem neuen Lieferschein die Rechnung vor, in deren Dokumenten seine Nummer steht.
+
+    **Andere Angaben als hinterlegt:** Nennt das Dokument eine andere **IBAN**, USt-IdNr., Anschrift oder Kunden- bzw. Vertragsnummer als die verknüpfte Mappe – meist der Absender –, steht über dem Formular ein Hinweis, z. B. „Das Dokument nennt eine andere IBAN als bei „Stadtwerke Beispielstadt“ hinterlegt.“ mit beiden Werten. Ablago ändert nichts von selbst: **In „…“ übernehmen** schreibt den neuen Wert in die verknüpfte Mappe (dafür brauchst du dort das Recht zum Bearbeiten), **Ist so richtig** blendet den Hinweis aus. Eine andere IBAN ist rot hervorgehoben, denn mit falschen Bankverbindungen wird betrogen: Prüfe sie auf einem anderen Weg, etwa per Telefon unter der bekannten Nummer, bevor du überweist. Beide Knöpfe fragen bei einer IBAN noch einmal nach. Das funktioniert mit der eingebauten Erkennung, ohne KI; deine eigenen Konten zählen nicht.
+    **Behandlungsfall (Gehört zu):** Kommt eine Rechnung von einer Praxis, bei der es einen offenen Behandlungsfall gibt, schlägt Ablago diesen Fall unter *Gehört zu* vor – mit niedriger Sicherheit und der Fundstelle „passender Fall bei …, dem Aussteller“. Steht im Brief „Patient: …“ oder im Anschriftfeld eine Person, zählen nur ihre Fälle; die Rechnung für ein Kind geht so zum Fall des Kindes, auch wenn sie an dich adressiert ist. Abgeschlossene Fälle schlägt Ablago nur vor, wenn das Rechnungsdatum in ihren Zeitraum fällt – praktisch, wenn du alte Unterlagen nachträgst. Passen mehrere, steht der jüngste da, mit „einer von … passenden Fällen – bitte prüfen“. Steht eine Therapienummer im Brief, die es schon gibt, geht diese Therapie vor. Es bleibt ein Vorschlag: Prüf ihn, bevor du speicherst. Das gilt genauso für andere Mappentypen mit einem *Status*, die auf den Aussteller zeigen.
 
 ### Die Felder
 
@@ -91,7 +99,7 @@ Hast du eine **Visitenkarte**, einen Kassenbon oder einen Brief vor dir, musst d
 | Zeitraum | Zahl und Einheit, z. B. `3` und *Monate* für eine Kündigungsfrist |
 | Prozent | die Zahl, z. B. `19` oder `7,5` – „19 %“ geht auch |
 | Datum | tippen (Tag, Monat, Jahr) oder im Kalender wählen – ein Klick ins Feld oder auf das Kalendersymbol öffnet ihn, vor jeder Woche steht die Kalenderwoche. Manche Datumsfelder brauchen nur **Monat und Jahr**, etwa *Nächste HU*: Dort tippst du `04/2028` (auch `4/2028` oder `04.2028`), im Kalender wählt jeder Tag seinen Monat, und angezeigt wird „04/2028“. Für Erinnerungen und Listen zählt der letzte Tag des Monats. |
-| Ja/Nein | Haken setzen |
+| Ja/Nein | Haken setzen. Ein Haken, den nie jemand gesetzt hat, ist leer: Ablago und Pakete dürfen ihn füllen. Erst wenn du ihn setzt oder wieder wegnimmst, steht „Ja“ oder „Nein“ fest. |
 | Auswahlliste | einen Wert (oder mehrere) aus der Liste wählen |
 | Verweis | eine andere Mappe suchen und wählen (siehe unten) |
 | Passwort | eintippen; gespeichert wird es verschlüsselt (siehe unten) |
@@ -134,11 +142,11 @@ Hast du eine **Visitenkarte**, einen Kassenbon oder einen Brief vor dir, musst d
 
 ### Auf andere Mappen verweisen
 
-Ein **Verweis** verbindet zwei Mappen – die Rechnung mit ihrem Vertrag, den Vertrag mit dem Vertragspartner. Klick in das Feld (etwa „Vertrag suchen …“), tippe ein paar Buchstaben des Titels und wähle die passende Mappe aus den Vorschlägen. Mit der Tastatur wandern die **Pfeiltasten** durch die Vorschläge, **Enter** übernimmt den markierten (ohne Markierung den ersten), **Esc** schließt die Liste – nur die Liste: Deine Eingabe und deine Änderungen an der Mappe bleiben; erst ein zweites Esc verwirft wie gewohnt.
+Ein **Verweis** verbindet zwei Mappen – die Rechnung mit ihrem Vertrag, den Vertrag mit dem Vertragspartner. Klick in das Feld (etwa „Vertrag suchen …“): Oben stehen unter **Vorschläge** die passenden Mappen, die du zuletzt geöffnet hast, darunter unter **Alle** alle, die in Frage kommen. Oft genügt ein Klick; sonst tippe ein paar Buchstaben des Titels – dann stehen nur noch die Treffer da, und der erste ist schon markiert. Mit der Tastatur wandern die **Pfeiltasten** durch die Liste, **Enter** übernimmt den markierten Eintrag, **Esc** schließt die Liste – nur die Liste: Deine Eingabe und deine Änderungen an der Mappe bleiben; erst ein zweites Esc verwirft wie gewohnt.
 
 ![Haus, Heizung, Wartungsvertrag, Rechnung und Fachbetrieb sind über Verweise miteinander verbunden](grafiken/zusammenhang.svg){ .grafik }
 
-Ein gesetzter Verweis zeigt den Titel der Mappe als Link, davor das Symbol ihres Mappentyps. Das kleine **Kreuz** dahinter entfernt den Verweis; danach steht der Cursor im leeren Suchfeld, und du wählst neu. Ein eigenes „Ändern“ gibt es nicht.
+Ein gesetzter Verweis zeigt den Titel der Mappe als Link, davor das Symbol ihres Mappentyps. Das kleine **Kreuz** dahinter entfernt den Verweis; danach steht der Cursor im leeren Suchfeld, die Liste ist offen, und du wählst neu. Ein eigenes „Ändern“ gibt es nicht.
 
 Bei Feldern, die **mehrere Verweise** erlauben (z. B. *Für Rechnungen* bei einer Zahlung), wiederholst du das. Das Suchfeld bleibt oben direkt unter der Beschriftung; die gewählten Mappen stehen **darunter**, jede mit einem kleinen **Kreuz** zum Entfernen. So wählst du überall mehrere Einträge aus einer Liste, auch die Mappentypen in der [Erweiterten Suche](ablage.md#erweiterte-suche).
 
@@ -174,6 +182,19 @@ Manche Angaben sind nur zum Lesen da und haben einen gestrichelten Rahmen – zu
     Wähle je Feld **Meins übernehmen** oder **Wert von Jonas behalten** und klicke auf **So speichern**. Warst du es selbst an einem anderen Gerät, heißt es **Den Wert von hier übernehmen** bzw. **Den anderen Wert behalten**. Deine übrigen Änderungen und die der anderen werden dabei ohne Frage zusammengeführt. **Zurück zum Bearbeiten** speichert noch nichts – deine Eingaben bleiben stehen. Was gegolten hat, steht wie jede Änderung in der [Historie](zusammenarbeit.md#historie).
 
     Das gilt für alle Felder, auch für Verweise und Mehrfachauswahl (dort zählt das ganze Feld) und für die Felder, aus denen der Titel entsteht. Eine Sperre („wird gerade bearbeitet“) gibt es nicht; Ablago fragt nur, wenn zwei Änderungen wirklich dasselbe Feld betreffen. Auch Automatiken wie das automatische Zuordnen von Post oder Pakete setzen keine Felder zurück, die du inzwischen geändert hast.
+
+### Mehrere Mappen auf einmal ändern { #mehrere-andern }
+
+Soll dasselbe Feld in vielen Mappen denselben Wert bekommen – etwa die **Kostenstelle** für alle Rechnungen eines Jahres –, wähle die Mappen in der [Ablage](ablage.md) aus und klicke in der Leiste unten auf **Felder ändern …**. Den Knopf sieht nur, wer die Gesamte Verwaltung hat oder eine Rolle mit dem Recht **Mehrere Mappen auf einmal ändern** (siehe [Rollen](benutzer-und-rollen.md#rollen)).
+
+1. **Feld wählen.** Angeboten werden nur Felder, die es in allen ausgewählten Mappen als dasselbe Feld gibt (gleiche Kennung, gleiche Feldart, gleiche Verweisziele bzw. Auswahlwerte). Berechnete, geschützte und eindeutige Felder fehlen.
+2. **Wie ändern?** **Nur leere Felder füllen**, **Überschreiben, auch wo schon ein Wert steht** oder **Feld leeren**.
+3. **Wert eingeben.** Darunter steht, bei wie vielen Mappen schon ein Wert gesetzt ist, wie viele geändert und welche ausgelassen werden – mit Grund, etwa weil dir das Recht fehlt. Laufen bei dieser Änderung Automatisierungen, stehen sie dabei; „sendet nach außen“ heißt, dass sie E-Mails verschicken oder eine Adresse im Netz aufrufen.
+4. **… Mappen ändern …** fragt noch einmal nach und startet dann.
+
+Jede Mappe wird geändert wie von Hand: mit deinen Rechten, den Prüfregeln, einem Eintrag in der [Historie](zusammenarbeit.md#historie) und den Automatisierungen – Mappe für Mappe, damit eine Automatisierung, die E-Mails versendet, nicht alle auf einmal verschickt. Der Lauf geht im Hintergrund weiter, auch wenn du das Fenster schließt; ist er fertig, bekommst du eine Benachrichtigung. **Lauf abbrechen** hört nach der aktuellen Mappe auf; was schon geändert ist, bleibt.
+
+Am Ende steht, wie viele Mappen geändert, **nicht übernommen** oder ausgelassen wurden, und warum. Hat jemand eine Mappe [zwischendurch geändert](#gleichzeitig-bearbeiten), überschreibt Ablago das nicht von sich aus: **Trotzdem überschreiben …** startet für genau diese Mappen einen neuen Lauf. Hat eine Automatisierung den Wert danach wieder geändert oder ist sie fehlgeschlagen, steht das mit einem Link zu ihrem Verlauf dabei.
 
 ## Inhalte übersetzen { #inhalte-ubersetzen }
 
@@ -224,6 +245,16 @@ In der Rückfrage wählst du den **Grund** – *Nicht mehr nötig*, *Frist abgel
 
     Benutzer und Systemrollen lassen sich in der Ablage gar nicht löschen; dort fehlt der Knopf.
 
+### Doppelte zusammenführen { #zusammenfuhren }
+
+Hast du eine Organisation oder Person zweimal angelegt, etwa beim schnellen Zuordnen neuer Post, machst du daraus eine. Öffne die Mappe, die bleiben soll, und wähle im Menü **Mappe** **Mit anderer zusammenführen …**:
+
+1. **Doppelte Mappe suchen:** die zweite Mappe desselben Mappentyps.
+2. **Vorschau:** Wo die beiden verschiedene Werte haben, wählst du je Feld, welcher bleibt. Darunter steht, was mitkommt: Dokumente, Notizen, offene Aufgaben und Verweise anderer Mappen und Post.
+3. **Zusammenführen:** Die Dokumente, Notizen und Aufgaben kommen in die bleibende Mappe, alle Verweise anderer Mappen und Post zeigen danach auf sie. Die zweite Mappe kommt in den [Papierkorb](#loschen); wiederhergestellt ist sie leer.
+
+In der [Historie](zusammenarbeit.md#historie) beider Mappen steht ein Eintrag **zusammengeführt**, bei der bleibenden mit den Werten, die du verworfen hast. Zusammenführen darf, wer beide Mappen ändern und die zweite löschen darf – und alle Mappen ändern darf, die auf die zweite verweisen. Fehlt dir ein Recht, sagt die Vorschau, woran es liegt. Benutzer, Rollen und Post lassen sich nicht zusammenführen.
+
 ### Mit verknüpften Mappen löschen
 
 Willst du eine Mappe **mit allem, was an ihr hängt**, loswerden – etwa einen Vertragspartner, mit dem es seit Jahren nichts mehr gab, samt Verträgen, Rechnungen und Dokumenten –, nimm **Mappe ▾ → Mit verknüpften Mappen löschen …** (abgesetzt ganz unten im Menü, mit Papierkorb-Symbol). Lässt sich die Mappe allein nicht löschen, weil noch andere auf sie verweisen, steht derselbe Weg auch unter **Warum ist Löschen gesperrt?** am Löschknopf. Du brauchst dafür das Recht, die Mappe zu löschen.
@@ -252,7 +283,7 @@ Fehlt der Knopf, dürfen Mappen dieses Mappentyps nicht gelöscht werden.
 
 ## Was du sehen und ändern darfst
 
-Wer Ablago verwaltet, kann je Mappentyp festlegen, wer Mappen anlegen, lesen, bearbeiten, löschen und Passwörter darin sehen darf – zum Beispiel, dass nur die Buchhaltung Rechnungen bearbeitet oder dass vertrauliche Mappen nur ihre Verantwortlichen sehen. Was für dich gilt, steht unter Mein Konto unter [Meine Rechte](profil.md#meine-rechte).
+Wer Ablago verwaltet, kann je Mappentyp festlegen, wer Mappen anlegen, lesen, bearbeiten, löschen und Passwörter darin sehen darf – zum Beispiel, dass nur die Buchhaltung Rechnungen bearbeitet oder dass vertrauliche Mappen nur ihre Verantwortlichen sehen. Was für dich gilt, steht unter Mein Konto unter [Meine Berechtigungen](profil.md#meine-rechte).
 
 Auch an jeder **Ansicht** kann er Rechte setzen: wer sie **sieht**, wer dort mit **+ ‹Mappentyp›** **anlegen** darf und wer aus ihr **exportieren** darf. Eine Ansicht zeigt dir aber nie Mappen, die du am Mappentyp nicht lesen darfst.
 

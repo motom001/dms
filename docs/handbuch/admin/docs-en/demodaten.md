@@ -1,0 +1,46 @@
+# Demo data
+
+Under **Workbench → Build the Library → Demo data** you load consistent, invented documents to try Ablago with before you file your own. The area is already in the bar at the level **Beginner**.
+
+![Workbench → Demo data](bilder/werkbank-demodaten.png)
+
+## Personas and life stories
+
+The demo data tells of the everyday life of invented people, for example Lena with her family in a rented flat, Petra, who looks after her mother, or the Brandt joinery. Each **persona** has a card with one sentence about who that is and the number of documents. Opened, it shows their **life stories**, such as “Mobile contract” or “Washing machine”: a piece of story with the letters, invoices and emails that belong to it.
+
+You choose one or more personas or just single life stories. A whole persona includes its life stories.
+
+## What happens when loading
+
+- **Packages come along.** Before you load, the page says which packages Ablago installs for it, with everything they need. There is no choice of your own, as when [installing packages](pakete.md). The limit from **What may Ablago do?** applies: the page names what lies above it, and the folders for it will then be missing.
+- **Folders.** Ablago creates the folders the life story names: people, organisations, contracts, insurance and so on. If an organisation with the same name already exists, Ablago takes the existing one.
+- **Post.** The letters, invoices and emails then lie in **New post**, in the order of their date. When you open one, the right folder is already suggested (“the solution from the demo data”). So you practise assigning, as later with your own post.
+- **Quiet.** The demo data triggers no automations and no notifications.
+- **Checked.** Ablago fetches the ZIP file from the latest release and checks its checksum. If it does not match, Ablago creates nothing.
+
+As long as demo data is there, the [Overview](uebersicht.md) reminds you of it, with a button to this page.
+
+## Without internet
+
+If Ablago cannot reach the list, the page says so. Then download the ZIP file of a persona or life story on another device (link on the page) and choose it under **Without internet: upload a ZIP file**. **Check** shows which packages come along, **Load demo data** creates everything. Without internet, packages can only be installed if the catalogue is reachable; what is already installed is enough for the matching folders.
+
+## Try email
+
+Under **Try email** there is an example email (`.eml`) to download. Drag it, or an email from Outlook or Thunderbird, into the Ablago window: Ablago files it as post, with its attachments.
+
+## Remove again
+
+**Remove demo data** deletes, after a question, all **unchanged** demo folders and the post still untouched in New post, with their documents, for good, without the recycle bin, with an entry in the deletion log. **Your own data stays untouched.** What you changed or what one of your own folders refers to also stays and is named in the message.
+
+Example folders from packages that an earlier version created as “example Library” are shown in a section of their own, also for removing.
+
+## In the setup assistant
+
+Under **Optional → Demo data** there is **Start with demo data**. With **Set up now**, Ablago then loads Lena's documents right after the packages. If that does not work, for example without internet, the reason is shown at the step and the setup goes on; you can load the demo data here later.
+
+## Origin
+
+The demo data comes from the public repository [dms-grundlagen](https://github.com/motom001/dms-grundlagen) and is licensed under CC BY 4.0. All people, companies and addresses are invented.
+
+!!! info "Demo data or load test data?"
+    The demo data is for **trying out**: consistent documents as they occur in life. For measurements with many thousands of folders the [load test](lasttest.md#lasttest-daten) creates its own load test data.

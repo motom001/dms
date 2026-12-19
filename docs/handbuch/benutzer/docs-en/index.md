@@ -37,7 +37,7 @@ At the top right you can search the whole manual. What has changed in new versio
 
 ## Who uses Ablago? { #wer-nutzt-das-dms }
 
-You use Ablago? [Tell us how](https://github.com/motom001/dms/issues/new?template=ich-nutze-das-dms.yml) – voluntarily and publicly, all fields optional; what others tell is under [Who uses Ablago?](https://github.com/motom001/dms/issues?q=label%3Anutzt-das-dms). Ablago itself reports nothing.
+You use Ablago? [Tell us how](https://github.com/motom001/dms/discussions/new?category=show-and-tell) – voluntarily and publicly, all fields optional; what others tell is under [Who uses Ablago?](https://github.com/motom001/dms/discussions/categories/show-and-tell). Ablago itself reports nothing.
 
 ## Support the project {#projekt-unterstutzen}
 

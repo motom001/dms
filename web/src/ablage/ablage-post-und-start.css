@@ -206,3 +206,43 @@
 .nachsehen-felder dt { font-weight: 600; }
 .nachsehen-felder dd { margin: 0; overflow-wrap: anywhere; }
 .nachsehen-hinweis { margin-bottom: 12px; }
+/* Startseite selbst zusammenstellen (#2142): ein Raster mit Kacheln in drei Größen. Am Rechner vier Spalten
+   (klein = 1, mittel = 2, groß = ganze Breite), in der schmalen Mitte zwei, am Handy alles untereinander. */
+.start-raster { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: stretch; }
+.start-zelle { display: flex; flex-direction: column; gap: 6px; min-width: 0; grid-column: span 1; border-radius: var(--r); }
+.start-zelle.groesse-mittel, .start-zelle.groesse-gross { grid-column: 1 / -1; }
+.start-zelle > [data-kachel], .start-zelle > .start-inhalt, .start-inhalt > [data-kachel] { flex: 1 1 auto; }
+.start-inhalt { display: flex; flex-direction: column; min-width: 0; }
+@media (min-width: 821px) {
+  .startseite.start-breit .start-raster { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; }
+  .startseite.start-breit .start-zelle.groesse-mittel { grid-column: span 2; }
+}
+@media (max-width: 420px) {
+  .start-raster { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .start-zelle, .start-zelle.groesse-mittel { grid-column: 1 / -1; }
+}
+/* Ansicht als Liste und angeheftete Mappe: dieselbe Fläche wie eine Kachel, darin eine kurze Liste. */
+.startliste { display: flex; flex-direction: column; gap: 4px; min-width: 0; padding: 14px 18px; border: 1px solid var(--linie); border-radius: var(--r); background: var(--flaeche); }
+.startliste .h3 { margin: 0; display: inline-flex; align-items: center; gap: 6px; min-width: 0; overflow-wrap: anywhere; }
+.startliste .zl-kopf > .verweis { margin-left: auto; }
+.startliste .mappenliste { margin-top: 2px; }
+/* Anpassen: eine ruhige Leiste über jeder Kachel, die Kachel selbst ist nur Vorschau (inert). */
+.start-raster.anpassen .start-zelle { outline: 1px dashed var(--linie-stark); outline-offset: 4px; }
+.start-leiste { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; min-width: 0; }
+.start-leiste-name { flex: 1 1 6em; min-width: 0; font-weight: 600; font-size: calc(13px * var(--skala, 1)); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.start-leiste-knopf { display: inline-flex; align-items: center; justify-content: center; min-width: 28px; min-height: 28px; border-radius: 4px; color: var(--leise); }
+.start-leiste-knopf:hover { color: var(--tinte); background: var(--senke); }
+.start-leiste-wahl select { min-height: 28px; font-size: calc(13px * var(--skala, 1)); }
+@media (pointer: coarse) {
+  .start-leiste-knopf { min-width: 44px; min-height: 44px; }
+  .start-leiste-wahl select { min-height: 44px; }
+}
+.start-raster .zieh-vor { box-shadow: -4px 0 0 var(--akzent); }
+.start-raster .zieh-nach { box-shadow: 4px 0 0 var(--akzent); }
+.start-fehlt { margin: 0; padding: 14px 18px; border: 1px dashed var(--linie-stark); border-radius: var(--r); }
+.start-anpassen-kopf .knoepfe { margin-top: 8px; }
+.start-dazu .start-dazu-gruppe { display: flex; flex-direction: column; gap: 8px; }
+.start-dazu .h4 { margin: 0; }
+.start-dazu-treffer .eintrag { width: 100%; text-align: left; }
+.start-leiste .start-leiste-wahl select { min-height: 30px; padding-top: 2px; padding-bottom: 2px; font-size: calc(13px * var(--skala, 1)); }
+.start-dazu-ansicht { --ba-picker-height: 320px; max-width: 520px; }

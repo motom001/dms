@@ -1,6 +1,6 @@
 # Troubleshooting and support {#fehlersuche-und-support}
 
-Everything about this is in the workbench under **Maintenance and troubleshooting**. The group contains system health, Log, Reported problems, Maintenance mode, Maintenance operations and Load test data. This page describes the troubleshooting tools and *Technology* (version and updates), which is under **Settings**; [System health](speicherplatz.md), [Maintenance mode](wartungsmodus.md), [Maintenance operations](texterkennung.md#wartungsoperationen) and [Load test data](demo.md) have their own pages. Backup, Restore and Full export are under **Protecting your data**.
+Everything about this is in the workbench under **Maintenance and troubleshooting**. The group contains system health, Log, Reported problems, Maintenance mode and Maintenance operations. This page describes the troubleshooting tools and *Technology* (version and updates), which is under **Settings**; [System health](speicherplatz.md), [Maintenance mode](wartungsmodus.md) and [Maintenance operations](texterkennung.md#wartungsoperationen) have their own pages. Backup, Restore and Full export are under **Protecting your data**.
 
 *Log* and *Reported problems* are in the bar from the level **Household**. *Technology* is in every level.
 
@@ -71,7 +71,7 @@ If a page seems slow, switch on **developer mode** under **My account**. Then Ab
 | Preparation | The remaining time in the server. |
 | JSON | Converting the answer into text in the server. |
 | Transfer, parsing, rendering | Sending the answer, reading and drawing it in the browser. |
-| External services | What the server waited for in this request: AI service (with package), mailbox, sending, sign-in provider or a package's network – per call the time to first response, the total duration, the size and whether it was an error or a timeout. The time is part of *Preparation*. For "Ask your library" it appears as a line of its own once the answer is complete. |
+| External services | What the server waited for in this request: service on the network (with package), mailbox, sending, sign-in provider or a package's network – per call the time to first response, the total duration, the size and whether it was an error or a timeout. The time is part of *Preparation*. For "Ask your library" it appears as a line of its own once the answer is complete. |
 
 The values come from the server in the header `Server-Timing` (`vor`, `app`, `db`, `rechte`, `json`, `gesamt`, for external services `extern` with total and number and per call `extern-1` …) and from the browser's timing. What went to external services in the last hour or 24 hours is shown under [System health → External services](speicherplatz.md#externe-dienste). For the views' numbers (`/api/sichten`) there is additionally `zs`: `treffer` if they came from the cache, `neu` if they were counted – counting happens after every change in the household, otherwise at the latest after 5 minutes (views with a date reference) or 30 minutes and at midnight.
 

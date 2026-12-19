@@ -129,9 +129,17 @@ Läuft ein Auftrag länger, bricht Ablago ihn ab:
 
 Liest ein Paket die Texte, gelten zusätzlich die Grenzen des [Paket-Läufers](pakete.md).
 
-## Expertenmodus: Schwelle für den Mappentyp { #schwelle }
+## Fehlende Pakete { #fehlende-pakete }
+
+Passt ein Brief in *Neue Post* sicher zu einem Mappentyp aus einem Paket, das nicht installiert ist, steht das bei *Wohin gehört das?* – für alle, die den Brief sehen ([Post](https://help.ablago.app/benutzer/aktuell/post/#wohin-gehort-das)). „Sicher“ heißt: Der Brief nennt sich wie der Typ (Name oder eine der Dokumentarten aus *Woran man ihn erkennt*) **und** viele Angaben aus *Woran man ihn erkennt* stehen darin, zusammen mindestens 75 % – und das ist sicherer als jeder installierte Mappentyp. Ablago gleicht dafür nur mit den Mappentypen des offiziellen Katalogs ab, den es zuletzt abgerufen hat (beim Öffnen der Pakete oder in der Einrichtung); es ruft den Katalog dafür nie eigens ab, und nichts aus dem Brief geht hinaus.
+
+Installieren dürfen nur, wer die Pakete verwaltet; **Gleich installieren und verarbeiten** führt durch denselben Ablauf wie in der Werkbank und erkennt den Brief danach neu. Familienmitglieder **bitten** darum: Die Bitte steht auf der [Übersicht](uebersicht.md) mit dem Weg zum Paket, bis es installiert ist. Abschalten: **Ablago schlägt fehlende Pakete vor** auf dieser Seite. Bei *Was Ablago darf: nichts von sich aus* ist der Vorschlag ganz aus.
+
+## Expertenmodus: Schwellen für den Mappentyp und den Dienst im Netz { #schwelle }
 
 Ganz unten auf der Seite klappt **Expertenmodus** die **Schwelle für den Vorschlag** auf: Ab dieser Sicherheit wählt Ablago unter *Wohin gehört das?* einen Mappentyp vor (Vorgabe 30 %, erlaubt 5 bis 95 %). Darunter zeigt Ablago die besten Typen nur zur Auswahl. **Zurück zur Vorgabe** stellt 30 % wieder her. Wie sicher Ablago bei einem Dokument war, sieht man dort unter **Wie sicher ist Ablago?** ([Post](https://help.ablago.app/benutzer/aktuell/post/)). Meist hilft ein besserer Satz unter *Woran man ihn erkennt* am Mappentyp mehr als eine andere Schwelle.
+
+Darunter steht **KI fragen unter (Prozent)** (#1933): Ist ein Dienst im Netz als Standard gewählt und steht dort [KI fragen](pakete.md#erkennung-durch-ein-paket) auf *nur bei unsicheren Briefen*, fragt Ablago ihn bei neuer Post nur, wenn der beste Mappentyp, den es selbst erkennt, unter dieser Sicherheit liegt. Vorgabe 75 % – ab da heißt ein Typ „sicher“. Höher heißt öfter fragen und mehr Kosten, niedriger heißt seltener.
 
 ## Gelerntes { #gelerntes }
 
@@ -183,9 +191,11 @@ Wie gut erkennt Ablago **die eigene Ablage**? Erfundene Prüfsätze zeigen vor a
 
 Das Ergebnis zeigt oben die Zahlen: wie oft der richtige Mappentyp **vorn** steht, wie oft unter den **ersten drei** und – am wichtigsten – **„sicher, aber falsch“**: Ablago war *sicher* und lag trotzdem daneben. Das ist die Stelle, an der man sich auf Ablago verlässt. Darunter stehen die Zahlen je Mappentyp, die häufigsten **Verwechslungen**, je Feld *richtig*, *falsch* und *fehlt* und die **Fehlgriffe** mit Link zur Mappe (nur Mappen, die du lesen darfst).
 
+**Ohne Rückfrage ablegen:** Die Spalte je Mappentyp sagt, ob Ablago bei „Alles erledigen, ich prüfe danach“ für diesen Typ eine neue Mappe ohne Rückfrage anlegt – nur ab 20 Beispielen und unter 1 % „sicher, aber falsch“ in beide Richtungen, und nicht nach zwei Korrekturen in 30 Tagen (siehe [Was Ablago darf](was-ablago-darf.md)). „Sicher, aber falsch“ zählt je Typ beides: Dokumente dieses Typs, die sicher als anderer erkannt wurden, und andere Dokumente, die sicher als dieser Typ erkannt wurden.
+
 **Schwelle:** Liegt „sicher, aber falsch“ über 1 %, schlägt der Selbsttest eine höhere [Schwelle](#schwelle) vor, bei der es darunter läge – und sagt dazu, wie viele Dokumente dann noch einen Vorschlag bekämen. **Schwelle auf … setzen** übernimmt sie; zurück geht es jederzeit mit *Zurück zur Vorgabe*.
 
-**Nichts verlässt das Gerät.** Ohne Haken bei **Mit Sprachmodell** misst Ablago nur, was es selbst kann – auch wenn ein Sprachmodell gewählt ist. Mit Haken gelten dieselben Regeln wie bei neuer Post: Ein Paket mit Internet bekommt den Text nur mit bestätigtem Datenabfluss und nur aus Mappentypen, die für KI-Dienste zugelassen sind. Ablago sendet keine Zahlen irgendwohin. **Zahlen kopieren** legt nur die Zahlen in die Zwischenablage – ohne Titel oder Inhalte; eigene Mappentypen und Felder stehen dort nur nummeriert („eigener Typ 1“), weil ihre Namen Persönliches verraten können. So lassen sie sich in einem Issue teilen.
+**Nichts verlässt das Gerät.** Ohne Haken bei **Mit Sprachmodell** misst Ablago nur, was es selbst kann – auch wenn ein Sprachmodell gewählt ist. Mit Haken gelten dieselben Regeln wie bei neuer Post: Ein Paket mit Internet bekommt den Text nur mit bestätigtem Datenabfluss und nur aus Mappentypen, die für Dienste im Netz zugelassen sind. Ablago sendet keine Zahlen irgendwohin. **Zahlen kopieren** legt nur die Zahlen in die Zwischenablage – ohne Titel oder Inhalte; eigene Mappentypen und Felder stehen dort nur nummeriert („eigener Typ 1“), weil ihre Namen Persönliches verraten können. So lassen sie sich in einem Issue teilen.
 
 Gespeichert wird nur das letzte Ergebnis, mit Kennungen und Zahlen; **Ergebnis löschen** entfernt es.
 
@@ -241,6 +251,8 @@ Etwa nach einem Update des Pakets **PDF/A**, das bessere Archivfassungen macht (
 - Jede neue Archivfassung steht in der **Historie** der Mappe mit Grund: „Archivfassung neu erzeugt (Werkbank → Wartung): …“.
 
 Ohne Paket für die Archivfassung ist der Knopf gesperrt; die Seite nennt den Grund und den Weg zu **Werkbank → Pakete**.
+
+**Gleich beim Update:** Kündigt das Paket an, dass eine neue Version vorhandene Archivfassungen verbessert, bietet die Update-Vorschau unter **Werkbank → Pakete** den Haken **Vorhandene Archivfassungen neu erstellen** an, mit der Anzahl (Vorgabe aus). Angehakt startet nach dem Update derselbe Auftrag wie hier, nur für die mit einer älteren Version erstellten Archivfassungen; in der Historie steht dann „Archivfassung neu erzeugt (Update von PDF/A auf 1.3.0): …“. Auch dafür fragt Ablago nach einer frischen Anmeldung. Läuft gerade ein anderer Auftrag, sagt Ablago das nach dem Update; dann startest du es später hier.
 
 ### „Von“ bereinigen { #absender-bereinigen }
 

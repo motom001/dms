@@ -10,6 +10,7 @@ import {
   type Klassbeleg,
   type Klassifizierung,
   type Typgrund,
+  WERBUNG_AB,
 } from '../../../shared/src/klassifizierung';
 import type { Mappentyp } from '../../../shared/src/model';
 import type { Bezuege } from '../api/mappen';
@@ -116,6 +117,9 @@ function grundText(g: Typgrund, typ: Mappentyp, typVon: (id: string) => Mappenty
       return t('ablage.uebernehmen.sicher.ohne-beispiele', { typ: typName(typ) });
     case 'gesenkt':
       return t('ablage.uebernehmen.sicher.gesenkt');
+    case 'werbung':
+      // Ein Hinweis allein spricht nicht dagegen (#1694) – dann auch kein Satz.
+      return g.gefunden >= WERBUNG_AB ? t('ablage.uebernehmen.sicher.werbung', { anzahl: g.gefunden }) : null;
   }
 }
 

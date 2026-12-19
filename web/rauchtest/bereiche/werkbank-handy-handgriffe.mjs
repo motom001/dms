@@ -154,11 +154,9 @@ rauchtest(
     await s.goto(BASIS + '/ablage/start');
     await verwalten(s);
     await s.goto(BASIS + '/werkbank/systemzustand');
-    await s.locator('#schwellen').waitFor();
-    const reihe = await s.evaluate(() =>
-      ['#ordner', '#schwellen'].map((id) => Math.round(document.querySelector(id).getBoundingClientRect().top)),
-    );
-    assert.ok(reihe[0] < reihe[1], `Ordner (${reihe[0]}) vor den Schwellen (${reihe[1]})`);
+    // Seit #1603 stehen die Schwellen nur noch als Wert bei den Ordnern; eingestellt werden sie unter Grenzen und Warnungen.
+    await s.locator('#schwellen-stand').waitFor();
+    assert.equal(await s.locator('#schwellen').count(), 0, 'keine Schwellen zum Einstellen im Systemzustand');
     await s.goto(BASIS + '/werkbank/wartung');
     const sofort = s.getByRole('button', { name: 'Jetzt sofort sperren' });
     await sofort.waitFor();
@@ -501,6 +499,8 @@ rauchtest(
     await s.goto(BASIS + '/werkbank/pakete');
     const liste = s.getByRole('region', { name: 'Elemente' });
     await liste.getByRole('button', { name: /^(Katalog abrufen|Nach neuen Versionen suchen)$/ }).click();
+    // Angebotene Pakete stehen im Reiter „Verfügbar“ (#2208).
+    await liste.getByRole('tab', { name: /^Verfügbar/ }).click();
     await liste
       .getByRole('link', { name: /^Haushalt/ })
       .first()

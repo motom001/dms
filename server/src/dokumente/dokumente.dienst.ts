@@ -4,15 +4,15 @@
  * nicht den ganzen Dienst.
  */
 import { randomUUID } from 'node:crypto';
-import { mitEndungVon } from '../../../shared/src/anlagen';
+import { mitEndungVon, stammUndEndung } from '../../../shared/src/anlagen';
 import { erkenneBildtyp, kernTyp } from '../../../shared/src/dateiumwandlung';
-import { type Dokument, type Herkunft, MAX_DATEIGROESSE, type Mappentyp } from '../../../shared/src/model';
+import { type Dokument, dokumentnameAus, type Herkunft, MAX_DATEIGROESSE, type Mappentyp, type Werte } from '../../../shared/src/model';
 import { VOLLTEXT_ZEICHEN_MAX as VOLLTEXT_MAX } from '../../../shared/src/paketvolltext';
 import { Fachfehler } from '../grundlagen/fehler';
 import { Eingang } from '../dateien/hochladen';
 import { type Anlass, dokInfo, type Kern, versionInfo } from '../kern';
 import { protokoll } from '../protokoll/protokoll';
-import type { Repo } from '../repo';
+import { istUuid, type Repo } from '../repo';
 import { t } from '../sprache/sprache';
 import { ergebnisText, type Stufe, STUFEN } from '../dateien/verkleinern';
 import type { DokumentArchivfassung } from './archivfassung';
@@ -28,7 +28,15 @@ interface Volltextuebernahme {
   info: string | null;
 }
 /** Neue Dateien von außen, die automatisch verkleinert werden dürfen – nicht im DMS Bearbeitetes oder Zurückgeholtes. */
-const AUTOMATISCH_VERKLEINERN: ReadonlySet<Herkunft> = new Set<Herkunft>(['hochgeladen', 'api', 'webdav', 'eingang', 'email', 'ordner']);
+const AUTOMATISCH_VERKLEINERN: ReadonlySet<Herkunft> = new Set<Herkunft>([
+  'hochgeladen',
+  'api',
+  'webdav',
+  'eingang',
+  'email',
+  'ordner',
+  'link',
+]);
 
 /** Die Teile der Dokumente, die der Dokumente-Dienst ruft (eigene Klassen in diesem Ordner). */
 export interface DokumenteTeile {
@@ -401,6 +409,8 @@ export class DokumenteDienst {
   async benenneDokument(id: string, eingabe: unknown, von: string | null): Promise<Dokument> {
     const d = await this.repo.holeDokument(id);
     if (!d) throw new Fachfehler(404, t('meldungen.dienst.dieses-dokument-gibt-es'));
+    // „Nach Regel benennen“ (#1595): Name aus der Namensregel des Registers; ohne Regel oder Werte bleibt er.
+    if ((eingabe as Record<string, unknown> | null)?.nachRegel === true) return (await this.benenneNachRegel(id, von, true)) ?? d;
     const roh = (eingabe as Record<string, unknown> | null)?.name;
     if (typeof roh !== 'string' || !roh.trim()) throw new Fachfehler(422, t('meldungen.anlagen.name-leer'));
     const name = mitEndungVon(dateiname(roh), d.name);
@@ -418,6 +428,50 @@ export class DokumenteDienst {
       if (m) await this.beruehre(m.id, await this.repo.holeTyp(m.typId), von);
     });
     return (await this.repo.holeDokument(id)) ?? d;
+  }
+
+  /**
+   * Namensregel (#1595): Hat das Register des Dokuments eine Regel, bekommt es den Namen daraus – mit seiner Endung, bei
+   * gleichem Namen im Register mit Zähler. Anlagen behalten ihren Namen. Ohne Regel, ohne Wert für einen Platzhalter
+   * oder bei schon passendem Namen bleibt alles, wie es ist (null). `vonHand` („Nach Regel benennen“ an einem
+   * vorhandenen Dokument) beachtet den Archivmodus wie das Umbenennen; beim Ablegen gehört das Benennen zum Ablegen.
+   */
+  async benenneNachRegel(id: string, von: string | null, vonHand = false): Promise<Dokument | null> {
+    const d = await this.repo.holeDokument(id);
+    if (!d || d.anlageZu) return null;
+    const m = await this.repo.holeMappe(d.mappeId);
+    const typ = m ? await this.repo.holeTyp(m.typId) : undefined;
+    const regel = typ?.register.find((r) => r.key === d.registerKey && r.art === 'dokumente')?.namensregel;
+    if (!m || !typ || !regel) return null;
+    const titel = await this.repo.titelVon(idsIn(m.werte));
+    const stamm = dokumentnameAus(
+      regel,
+      typ,
+      m.werte,
+      { mappe: m.titel ?? '', eingang: d.erstellt, dateiname: stammUndEndung(d.nameOriginal ?? d.name)[0] },
+      { titelVon: (x) => titel.get(x) ?? '', index: { erstellt: m.erstellt, geaendert: m.geaendert } },
+    );
+    if (!stamm) return null;
+    const andere = new Set(
+      (await this.repo.listeDokumente(m.id))
+        .filter((x) => x.registerKey === d.registerKey && x.id !== d.id)
+        .map((x) => x.name.toLowerCase()),
+    );
+    let name = mitEndungVon(stamm, d.name);
+    for (let i = 2; andere.has(name.toLowerCase()); i++) name = mitEndungVon(`${stamm} (${i})`, d.name);
+    if (!name || name === d.name) return null;
+    if (vonHand) await this.pruefeArchivDokument(m.id, 'umbenennen');
+    await this.inTransaktion(async () => {
+      await this.repo.benenneDokument(d.id, name);
+      await this.notiere(m.id, von, 'dokument_umbenannt', {
+        text: t('meldungen.dokumente.nach-regel', { vorher: d.name, name }),
+        dokument: name,
+        vorher: d.name,
+        regel: true,
+      });
+    });
+    protokoll.modul('ablage').info('Dokument nach Regel benannt', { dokument: d.id, mappe: m.id });
+    return (await this.repo.holeDokument(id)) ?? null;
   }
 
   /**
@@ -503,4 +557,11 @@ function eingangVon(d: Dokument): { nr?: number; originalEmail?: boolean; fuer?:
     ...(d.originalEmail ? { originalEmail: true } : {}),
     ...(d.eingangFuer ? { fuer: d.eingangFuer } : {}),
   };
+}
+
+/** Kennungen in den Werten einer Mappe (Verweise), damit die Namensregel (#1595) Titel statt Kennungen einsetzt. */
+function idsIn(werte: Werte): string[] {
+  const ids = new Set<string>();
+  for (const v of Object.values(werte)) for (const x of Array.isArray(v) ? v : [v]) if (istUuid(x)) ids.add(x);
+  return [...ids];
 }

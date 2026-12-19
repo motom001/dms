@@ -223,4 +223,7 @@ td.sicherung-wahl { width: 1%; }
 
 @media (pointer: coarse) {
   [data-knopf="eigen"].rechtknopf[data-knopf]:not(.klein) { min-height: 48px; }
-}
+}/* Reiter der Paketliste (#2208): die drei teilen sich die schmale Spalte und brechen um, statt seitlich zu rollen. */
+.pakete-reiter > [role='tab'] { flex: 1 1 0; min-width: 0; justify-content: center; padding-inline: 6px; white-space: normal; text-align: center; }
+/* Am Handy reicht die unsichtbare 44-px-Fläche des „?“ am Zeilenende sonst in die Suche darunter (#2208). */
+@media (pointer: coarse) { .katalog-ansehen { margin-bottom: 18px; } }

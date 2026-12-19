@@ -2,6 +2,7 @@
 import type { Betrag } from '../model/basis';
 
 import { klein } from './arten';
+import { FUNDORT_STANDARD, fundortPunkte, type Lage, seitenlage } from './fundort';
 
 /* ---------- Angaben aus dem Text ---------- */
 
@@ -10,9 +11,13 @@ export interface Fund<T = string> {
   wert: T;
   sicherheit: Sicherheit;
   fundstelle: string;
+  /** Warum der Fund nicht sicher ist (#2187), für den Vorschlag. */
+  hinweis?: string;
 }
 export interface Nummernfund extends Fund {
   label: string;
+  /** Stelle im Text (#1716, Fundort). */
+  i?: number;
 }
 export interface Briefkopf {
   name?: string;
@@ -284,6 +289,9 @@ function ausVcard(text: string, a: Angaben): boolean {
   return true;
 }
 
+/** Nummer zum Vergleichen (#2186): ohne Leerzeichen, Punkte, Bindestriche und Schrägstriche, groß. */
+const nummerKompakt = (w: string) => w.replace(/[\s.\-/]/g, '').toUpperCase();
+
 /**
  * Alle Angaben, die die Muster in einem Text finden. Reine Funktion, keine Rechenzeit der Rede wert. `keineDaten`
  * (#1890): Daten, die nie das Datum des Schreibens sind – Geburtstage angelegter Personen.
@@ -364,18 +372,27 @@ export function findeAngaben(roh: string, opt: { keineDaten?: ReadonlySet<string
     }
     const label = beschriftung(m[1]);
     const verlesen = glatt !== text && text.slice(m.index!, m.index! + m[0].length) !== m[0];
-    if (!doppelt(a.nummern, `${label}\u0000${w}`, true))
-      a.nummern.push({ label, wert: w, sicherheit: verlesen ? 'mittel' : 'hoch', fundstelle: ausschnitt(text, m.index!, m[0].length) });
+    // Dieselbe Nummer nur einmal (#2186), auch mit Leerzeichen oder unter anderer Beschriftung („Vers.-Nr.“).
+    if (!doppelt(a.nummern, nummerKompakt(w), true))
+      a.nummern.push({
+        label,
+        wert: w,
+        sicherheit: verlesen ? 'mittel' : 'hoch',
+        fundstelle: ausschnitt(text, m.index!, m[0].length),
+        i: m.index!,
+      });
   }
   // Tabellenkopf (#1895): „Rechnungsnummer   Rechnungsdatum“ und die Nummer in der Zeile darunter, in derselben Spalte.
   for (const m of spalten) {
     const n = nummerDarunter(glatt, m.index!);
     const label = beschriftung(m[1]);
-    if (n && !doppelt(a.nummern, `${label}\u0000${n.wert}`, true))
-      a.nummern.push({ label, wert: n.wert, sicherheit: 'mittel', fundstelle: ausschnitt(text, n.i, n.wert.length) });
+    if (n && !doppelt(a.nummern, nummerKompakt(n.wert), true))
+      a.nummern.push({ label, wert: n.wert, sicherheit: 'mittel', fundstelle: ausschnitt(text, n.i, n.wert.length), i: n.i });
   }
-  a.datum = findeDatum(text, opt.keineDaten);
-  a.betrag = findeBetrag(text);
+  // Fundort (#1716): Datum oben auf Seite 1, Betrag unten auf der letzten Seite; Kleingedrucktes zählt weniger.
+  const lage = seitenlage(text);
+  a.datum = findeDatum(text, opt.keineDaten, lage);
+  a.betrag = findeBetrag(text, lage);
   const zeilen = text
     .split('\n')
     .map((z) => z.replace(/\s+/g, ' ').trim())
@@ -451,6 +468,8 @@ const DATUM_DES_SCHREIBENS =
  */
 const NIE_DATUM_DES_SCHREIBENS =
   /(?:(?<![\p{L}])geb(?:oren|\.|urtsdatum|urtstag|\.?-?\s?datum|\.?\s?am)|Termin(?:e|en)?|Behandlungs(?:tage?|termine?|datum)|Leistungsdatum|Leistungstage?)\s*[:.]?\s*(?:am\s*)?$/iu;
+/** So viele Jahre vor dem jüngsten Datum im Text ist ein Datum ohne Beschriftung nie das des Schreibens (#2186). */
+const ALTER_JAHRE = 10;
 /** Ein Datum, dem direkt ein anderes Datum mit Komma, „;“ oder „und“ vorausgeht, steht in einer Aufzählung (#1890). */
 const IN_AUFZAEHLUNG = /\d{1,2}\.\s?\d{1,2}\.\s?(?:\d{4}|\d{2})\s*(?:[,;]|und|sowie)\s*$/i;
 
@@ -511,16 +530,27 @@ export function nummernGeglaettet(text: string): string {
 }
 
 /**
+ * Sicher nicht das Datum des Schreibens: ein bekannter Geburtstag (`nie`), ein Geburtsdatum oder Termin laut Beschriftung –
+ * auch, wenn eine Zeile darüber „Datum“ steht – oder ohne Beschriftung weit vor dem jüngsten Datum (#2186).
+ */
+function nieBriefdatum(iso: string, vorher: string, nie: ReadonlySet<string> | undefined, zuAlt: string): boolean {
+  if (nie?.has(iso) || NIE_DATUM_DES_SCHREIBENS.test(vorher)) return true;
+  return iso < zuAlt && !DATUM_DES_SCHREIBENS.test(vorher);
+}
+
+/**
  * Datum des Schreibens: beschriftet („Datum:“, „Rechnung vom“), in der Ortszeile („Dresden, 12.03.2026“) oder das erste
  * im Kopf. `nie` (#1890): Daten, die es sicher nicht sind – etwa Geburtstage angelegter Personen.
  */
-function findeDatum(text: string, nie?: ReadonlySet<string>): Fund | null {
-  const kandidaten: Array<{ wert: string; punkte: number; i: number; laenge: number; verlesen?: true }> = [];
-  for (const { wert: iso, i, laenge } of alleDaten(text)) {
-    if (nie?.has(iso)) continue;
+function findeDatum(text: string, nie?: ReadonlySet<string>, lage?: (i: number) => Lage): Fund | null {
+  const kandidaten: Array<{ wert: string; punkte: number; i: number; laenge: number; verlesen?: true; ort?: number }> = [];
+  const daten = alleDaten(text);
+  // Weit vor dem jüngsten Datum im Text (#2186): wohl ein Geburtsdatum in einer Tabelle („Lena Muster  01.02.1960“).
+  const juengstes = daten.reduce((m, d) => (d.wert > m ? d.wert : m), '');
+  const zuAlt = juengstes ? `${Number(juengstes.slice(0, 4)) - ALTER_JAHRE}${juengstes.slice(4)}` : '';
+  for (const { wert: iso, i, laenge } of daten) {
     const vorher = text.slice(Math.max(0, i - 40), i);
-    // Geburtsdatum oder Termin – auch, wenn eine Zeile darüber „Datum“ steht: nie das Datum des Schreibens.
-    if (NIE_DATUM_DES_SCHREIBENS.test(vorher)) continue;
+    if (nieBriefdatum(iso, vorher, nie, zuAlt)) continue;
     const zeile = zeileVor(text, i);
     let punkte = 1 - i / Math.max(1, text.length);
     if (DATUM_DES_SCHREIBENS.test(vorher)) punkte += 3;
@@ -533,13 +563,14 @@ function findeDatum(text: string, nie?: ReadonlySet<string>): Fund | null {
       IN_AUFZAEHLUNG.test(vorher)
     )
       punkte -= 2;
-    kandidaten.push({ wert: iso, punkte, i: i, laenge: laenge });
+    // Fundort (#1716): nur für die Reihenfolge, nicht für die Sicherheit.
+    kandidaten.push({ wert: iso, punkte, i: i, laenge: laenge, ort: lage ? fundortPunkte(lage(i), FUNDORT_STANDARD.datum) : 0 });
   }
   // Texterkennung (#1898): „Datum: 14.0e.202s“ auf einem Knick – nur hinter der Beschriftung, nie vor einem lesbaren.
   for (const g of verleseneDaten(text))
     if (!nie?.has(g.wert)) kandidaten.push({ ...g, punkte: 2.5 - g.i / Math.max(1, text.length), verlesen: true });
   // Nur Daten, die nicht offensichtlich etwas anderes meinen („zum 1. Januar“, „fällig am“, „gültig bis“).
-  const best = kandidaten.filter((k) => k.punkte >= 0).sort((x, y) => y.punkte - x.punkte)[0];
+  const best = kandidaten.filter((k) => k.punkte >= 0).sort((x, y) => y.punkte + (y.ort ?? 0) - x.punkte - (x.ort ?? 0))[0];
   if (!best) return null;
   return {
     wert: best.wert,
@@ -565,7 +596,7 @@ export function alleBetraege(text: string): Array<{ wert: Betrag; i: number; lae
   return erg;
 }
 
-function findeBetrag(text: string): Fund<Betrag> | null {
+function findeBetrag(text: string, lage?: (i: number) => Lage): Fund<Betrag> | null {
   const RE = new RegExp(BETRAG_RE.source, BETRAG_RE.flags);
   const STUFEN: Array<[RegExp, number]> = [
     [
@@ -574,7 +605,7 @@ function findeBetrag(text: string): Fund<Betrag> | null {
     ],
     [/(Gesamt|Summe|Betrag|Brutto|Saldo|Abbuchung|abgebucht|Lastschrift)/i, 2],
   ];
-  let best: { betrag: number; waehrung: string; punkte: number; i: number; laenge: number } | null = null;
+  let best: { betrag: number; waehrung: string; punkte: number; ort: number; i: number; laenge: number } | null = null;
   for (const m of text.matchAll(RE)) {
     const zahl = zahlAus(m[2]);
     if (zahl == null || Math.abs(zahl) < 0.01 || Math.abs(zahl) > 10_000_000) continue;
@@ -583,6 +614,8 @@ function findeBetrag(text: string): Fund<Betrag> | null {
     const zeile = bezeichnungVor(text, m.index!);
     // Währung nur in der Bezeichnung („Betrag in EUR“, „zu zahlender Betrag in Euro“, #1896) zählt wie ein Zeichen.
     let punkte = zeichen || /(?<![\p{L}])(?:EUR|Euro)(?![\p{L}])|€/iu.test(zeile) ? 1 : 0;
+    // Fundort (#1716): nur für die Reihenfolge, nicht für die Sicherheit.
+    const ort = lage ? fundortPunkte(lage(m.index!), FUNDORT_STANDARD.betrag) : 0;
     for (const [re, p] of STUFEN)
       if (re.test(zeile)) {
         punkte += p;
@@ -590,8 +623,10 @@ function findeBetrag(text: string): Fund<Betrag> | null {
       }
     if (/(MwSt|USt|Mehrwertsteuer|Umsatzsteuer|netto|Rabatt|Skonto|davon)/i.test(zeile)) punkte -= 2;
     // Gleich gut: der größere Betrag (Summen sind größer als Positionen).
-    if (!best || punkte > best.punkte || (punkte === best.punkte && Math.abs(zahl) > Math.abs(best.betrag)))
-      best = { betrag: zahl, waehrung, punkte, i: m.index!, laenge: m[0].length };
+    const r = punkte + ort;
+    const rb = best ? best.punkte + best.ort : -Infinity;
+    if (!best || r > rb || (r === rb && Math.abs(zahl) > Math.abs(best.betrag)))
+      best = { betrag: zahl, waehrung, punkte, ort, i: m.index!, laenge: m[0].length };
   }
   if (!best || best.punkte < 1) return null;
   return {
@@ -627,6 +662,9 @@ function findeGutschrift(text: string, betrag: Fund<Betrag> | null): Fund | null
 const EMPFAENGER_ZEILE =
   /^\s*(liefer(ungs)?adresse|liefer(ungs)?anschrift|rechnungsadresse|rechnungsanschrift|versandadresse|versandanschrift|lieferung an|versand an|empfänger(in)?|kunde|kundin|shipping address|billing address|ship to|bill to|deliver to)\b\s*:?/i;
 
+/** Satzzeichen und Trenner am Ende eines Namens weg (#2186); ein Punkt einer Abkürzung („e.V.“, „Co.“) bleibt. */
+export const ohneSatzzeichenAmEnde = (s: string) => s.replace(/[\s,;:·•|–-]+$/u, '');
+
 function findeBriefkopf(zeilen: string[]): Briefkopf | null {
   // Anschrift der Empfängerin in einer Zeile (#1485), z. B. „Lieferadresse: Lena Muster · Lindenweg 4 · …“ auf der
   // Rechnung eines Shops: Das ist nicht die Absenderzeile – sonst gälte der Beleg als ausgehend.
@@ -640,7 +678,8 @@ function findeBriefkopf(zeilen: string[]): Briefkopf | null {
     // In der Absenderzeile ist der Teil vor PLZ/Ort mit Hausnummer die Straße – auch ohne typische Endung („Am Wasserturm 3“).
     const str = plz > 1 && (STRASSE_LOCKER.test(teile[plz - 1]) || /postfach/i.test(teile[plz - 1])) ? plz - 1 : -1;
     if (plz < 1 || str < 1) continue;
-    const name = teile.slice(0, str).join(' ');
+    // Satzzeichen am Ende (#2186): „Versicherung Muster AG,“ ist „Versicherung Muster AG“.
+    const name = ohneSatzzeichenAmEnde(teile.slice(0, str).join(' '));
     if (!/[A-Za-zÄÖÜäöü]{3}/.test(name) || /\d{5}/.test(name)) continue;
     const s = /postfach/i.test(teile[str]) ? null : STRASSE_LOCKER.exec(teile[str]);
     const p = PLZ_ORT.exec(teile[plz])!;
@@ -660,7 +699,7 @@ function findeBriefkopf(zeilen: string[]): Briefkopf | null {
       const p = PLZ_ORT.exec(zeilen[j + 1]);
       if (s && p)
         return {
-          name: zeilen[i],
+          name: ohneSatzzeichenAmEnde(zeilen[i]),
           strasse: s[1].trim(),
           hausnummer: s[2].replace(/\s/g, ''),
           plz: p[1],

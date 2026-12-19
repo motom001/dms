@@ -78,6 +78,8 @@ export interface RoutenExtras {
   system?: SystemQuelle;
   /** E-Mail-Versand und Adresse des DMS (#37). */
   betrieb?: Betrieb;
+  /** Handbuch mit Bildern, nachgeladen in den Datenordner (#2115). */
+  hilfeMitBildern?: import('../oberflaeche/hilfe-bilder').HilfeMitBildern;
   /** Designs der Oberfläche (#21). */
   designs?: Designs;
   /** Schlüssel für verschlüsselte Zugangsdaten (#39). */
@@ -143,6 +145,11 @@ export interface RoutenExtras {
   anbindung?: AnbindungVerwaltung;
   /** ABLAGO_LASTTEST gesetzt, aber der Lasttest läuft nicht (echte Ablage, #612): Grund für die Übersicht. */
   lasttestAbbruch?: () => string | null;
+  /**
+   * Erzeuger für Testdaten (#1919): Lasttest-Daten (`/api/werkbank/demo`) und Kern-Beispiele (`/api/beispiele`) nur im
+   * Lasttest-Modus oder mit ABLAGO_LASTTEST_DATEN – für Lasttest, Messungen, Rauchtests und Handbuch-Bilder.
+   */
+  testdaten?: () => boolean;
   /** Für Tests: Abruf fremder Adressen beim Versionsabgleich. */
   abruf?: (url: string) => Promise<unknown>;
   log?: (m: string) => void;

@@ -2,6 +2,10 @@
   "werkbank.text": "Dieses Paket kann statt der eingebauten Erkennung Felder aus Dokumenten vorschlagen. Es bekommt den Text des Dokuments und die Beschreibung der Felder (ohne Passwortfelder und Felder, die der Benutzer nicht bearbeiten darf); Ablago prüft jede Antwort und zeigt sie nur als Vorschlag.",
   "werkbank.standard": "Dieses Paket als Standard für alle Mappentypen nutzen",
   "werkbank.standard.hilfe": "Ohne Haken bleibt die eingebaute Erkennung der Standard. Am Mappentyp kannst du die Wahl überschreiben.",
+  "werkbank.ki-wann": "KI fragen",
+  "werkbank.ki-wann.unsicher": "nur bei unsicheren Briefen (Standard)",
+  "werkbank.ki-wann.immer": "bei jedem Brief",
+  "werkbank.ki-wann.hilfe": "Jeder Aufruf eines Dienstes im Netz kann kosten. Standard: Ablago erkennt erst selbst und fragt den Dienst nur, wenn es sich beim Mappentyp nicht sicher ist; ausgefüllt wird per KI dann nur der wahrscheinlichste Mappentyp. „Bei jedem Brief“ lohnt sich etwa mit einem kostenlosen Modell im eigenen Netz.",
   "werkbank.laeuft-nicht": "Das Paket läuft gerade nicht – bis dahin übernimmt die eingebaute Erkennung.",
   "klassifizieren.titel": "Wohin gehört das?",
   "klassifizieren.netz": "Dieses Paket schlägt auf der Seite „Dokument übernehmen“ auch den Mappentyp vor – nur, wenn es oben als Standard für „Aus Dokument ausfüllen“ gewählt ist. Es bekommt dann den Anfang des Dokuments und Name, Kurzbeschreibung und „Woran man ihn erkennt“ der Mappentypen, die an Dienste im Netz gehen dürfen – keine Mappen.",
@@ -16,5 +20,5 @@
   "typ.engine.netz": "Paket „{name}“ – schickt Text über das Netz",
   "typ.engine.hilfe": "Die eingebaute Erkennung findet E-Mail, Telefon, Datum, Betrag und Ähnliches über Muster. Ein Paket wie ein KI-Assistent erkennt auch Freitext und schwierige Belege.",
   "ergebnis.paket": "Erkannt mit „{name}“.",
-  "ergebnis.gekuerzt": "Dokumenttext gekürzt – der KI-Dienst hat nur den Anfang gelesen, Angaben weiter hinten fehlen vielleicht."
+  "ergebnis.gekuerzt": "Dokumenttext gekürzt – der Dienst im Netz hat nur den Anfang gelesen, Angaben weiter hinten fehlen vielleicht."
 }

@@ -5,13 +5,13 @@ The **workbench** only exists in [Administration mode](verwalten.md#der-verwaltu
 <!-- bereiche:gruppen -->
 | Group | Areas |
 | --- | --- |
-| **Users and security** | [Users](benutzer.md), [Encryption](verschluesselung.md), [Retention expired](archiv.md#nach-der-frist-aufbewahrung-abgelaufen) (only with archive mode), [Stamps](stempel.md) |
-| **Build the Library** | [Folder types](mappentypen.md), [Views](sichten.md), [Number sequences](nummernkreise.md), [Automations](automatisierungen.md), [Automation templates](automatisierungsvorlagen.md), [Tours](rundgaenge.md), [Tips](tipps.md), [Packages](pakete.md), [Example Library](beispielablage.md) |
+| **Users and security** | [Users](benutzer.md), [User profiles](benutzerprofile.md), [Encryption](verschluesselung.md), [Retention expired](archiv.md#nach-der-frist-aufbewahrung-abgelaufen) (only with archive mode), [Stamps](stempel.md) |
+| **Build the Library** | [Folder types](mappentypen.md), [Views](sichten.md), [Number sequences](nummernkreise.md), [Automations](automatisierungen.md), [Automation templates](automatisierungsvorlagen.md), [Tours](rundgaenge.md), [Tips](tipps.md), [Packages](pakete.md), [Demo data](demodaten.md) |
 | **Data protection** | [Data protection requests](datenschutz.md#auskunft-erteilen), [Deletion concept](loeschkonzept.md#aus-dem-dms-erzeugen), [Deletion log](datenschutz.md#loschprotokoll) |
 | **Post and intake** | [Mailboxes](postfaecher.md), [Intake folder](eingangsordner.md) (only if the folder is mounted), [WebDAV drive](webdav.md), [Synonyms](suche.md#gleichbedeutende-worter) |
-| **Back up data** | [Backup](sicherung.md), [Full export](export.md), [Bin](papierkorb.md), [Back up data → Settings](daten-einstellungen.md) |
-| **Settings** | [Email and address](installation.md#e-mail-und-adresse), [Region](region.md), [Languages](sprachen.md), [Own organisation](organisation.md), [Tasks](aufgaben.md#werkbank-aufgaben), [Sign-in protection](anmeldeschutz.md), [Themes](designs.md), [Database connection](installation.md#datenbank-anbindung) |
-| **Maintenance and troubleshooting** | [System health](speicherplatz.md), [Log](fehlersuche.md#protokoll), [Reported errors](fehlersuche.md#gemeldete-fehler), [Maintenance](wartungsmodus.md), [Load test data](demo.md) |
+| **Back up data** | [Backup](sicherung.md), [Full export](export.md), [Bin](papierkorb.md) |
+| **Settings** | [Email and address](installation.md#e-mail-und-adresse), [Limits and warnings](technik.md#last), [Region](region.md), [Languages](sprachen.md), [Own organisation](organisation.md), [Tasks](aufgaben.md#werkbank-aufgaben), [Sign-in protection](anmeldeschutz.md), [Themes](designs.md), [Database connection](installation.md#datenbank-anbindung) |
+| **Maintenance and troubleshooting** | [System health](speicherplatz.md), [Log](fehlersuche.md#protokoll), [Reported errors](fehlersuche.md#gemeldete-fehler), [Maintenance](wartungsmodus.md) |
 <!-- /bereiche:gruppen -->
 
 Every setting has exactly one place. The areas' addresses (`/werkbank/sicherung` …) stayed the same when they were re-sorted in version 0.116; bookmarks and a saved selection under *Customise workbench* still apply.
@@ -21,6 +21,19 @@ When the workbench was tidied up, some areas were merged: **Restore** is a secti
 Which areas are there you decide under [Customise workbench](#werkbank-anpassen). At the very bottom of the bar are *Support the project* and the link to this manual. On a phone you go in steps, see [The workbench on a phone](#am-handy).
 
 Next to the areas it says how much is set up there – for instance the number of folder types, number sequences, installed packages, active users or open tasks. The numbers are there immediately when you open the workbench and change as soon as you create or delete something in the area. If nothing is set up, no number is shown.
+
+## Finding settings { #einstellungen-suchen }
+
+The search field at the top of the bar (**Find setting …**) finds not only areas but also **sections and settings** inside them – in users, packages and folder types as well as for backup, sending emails, region, WebDAV drive and bin. Each result shows its **path**, for instance *Users › Jonas Beispiel › Stand-in › Absence*, and below it, for settings, the **kind** (switch, number, choice …) and the **current value** ("on, 22 Dec 2026 to 6 Jan 2027"). A section names the settings it contains. One click jumps there and opens the section.
+
+- **Several words** must all occur – in the path, the name or the value: *absent jonas* finds Jonas's absence.
+- The **beginning of a word** is enough, from four letters on also part of a word (*mail* finds *Sending emails*); other word forms count too. Upper and lower case and umlauts do not matter.
+- **Everyday words** from the [glossary](https://help.ablago.app/benutzer/aktuell/en/begriffe/) count like Ablago's terms: *vacation* finds the absence, *trash* the bin.
+- Without results Ablago suggests a similar word (**Did you mean Bin?**); one click searches with it.
+- **Tab** completes the last word (*abs* → *Absence*); below it says what Tab would insert.
+- The list updates after a short pause in typing. The most precise result comes first, the levels above it follow below.
+
+The search never shows secrets such as passwords, only whether one is **set**. Anyone who administers only some areas finds only their settings.
 
 ## How you work in the workbench {#so-arbeitest-du-in-der-werkbank}
 
@@ -48,6 +61,17 @@ Every form ends with the same bar, which stays visible at the bottom when scroll
 Buttons such as **Test connection** or **Check now** are above it in the form; on the left of the bar, where it exists, is **Delete** or **Remove**. While such a button is working it shows “Working …”; the result appears right below it, not at the top of the page.
 
 To **create** something, every list has a green button at the top right that names the item – in the Workbench **+ Folder type**, **+ Number sequence**, **+ Template** …, in the Library for example **+ Contract**.
+
+### When a job is done { #auftrag-fertig }
+
+Some things run for a while in the background – **Back up now**, the [full export](export.md), *Assign numbers retrospectively*, *Check all files* … You can leave the page and carry on. If a job you started yourself runs for longer than about half a minute, Ablago quietly lets you know when it is done:
+
+- **A quiet line at the top**, wherever you are – in the Workbench, in the Library and under My account: “Done: Full export” with **View**. It disappears by itself after a few seconds. If the job **failed**, the line is yellow, gives the reason and stays until you close it or open the page.
+- **“done” next to the area** in the Workbench sidebar (yellow “error” if it failed), until you open the area once.
+- **The dot in the tab** while the line is showing – if [New items in the tab](https://help.ablago.app/benutzer/aktuell/en/profil/#im-tab) is on.
+- **The browser notification**, if you switched it on for this device ([My account → Notifications → In the browser](https://help.ablago.app/benutzer/aktuell/en/profil/#browser-meldung)) and Ablago is in the background. It only says “The backup is done” or “Your job in the Workbench is done” – no title, because a job can name a person (“Access request for …”) and the notification also appears on the lock screen.
+
+If you are on the job’s page, you see the end there and no notice comes. Only the tab in which you started the job reports it, and only while it is open – without any third-party push service and without email. While the tab is in the background, the browser checks less often, so the notice can come up to a minute later. If you end admin mode before the job is done, there is no notice. That a backup **failed** you also learn [by email](sicherung.md#hinweise-bei-problemen), as before.
 
 ## The workbench on a phone { #am-handy }
 
@@ -82,7 +106,7 @@ Pages for building – folder types, views, number sequences, automations and th
 
 ## Overview {#ubersicht}
 
-The workbench begins with the **overview**. It is split in two like the start page of the Library: the areas on the left, the overview itself wide on the right – on a phone the overview alone, where **Areas ›** at the top leads to the areas. At the very top is the card **[What Ablago may do](was-ablago-darf.md)** with your two answers and **Change …**. Below it are the **tiles**: open tasks, text recognition queue, bin, reported errors, stock (folders, documents, storage, users) and version. That way you first see everything that is pending.
+The workbench begins with the **overview**. It is split in two like the start page of the Library: the areas on the left, the overview itself wide on the right – on a phone the overview alone, where **Areas ›** at the top leads to the areas. At the very top is the card **[What Ablago may do](was-ablago-darf.md)** with your two answers and **Change …**. Below it are the **tiles**: first **To do for you** with the number of open notes below (and how many of them are warnings, the same number as at *Overview* in the sidebar) – a click jumps to them. Then the text recognition queue, bin, reported errors, collection (folders, documents, storage, users and the **tasks open in the library**, the open tasks of the users) and version. That way you first see what you yourself should do.
 
 Below them, under **Notes**, are the **messages**, each exactly once: one or two sentences, below them a button with the action (such as **Set up email**) and next to it **Acknowledge** (for plain notices **Hide**) – **No, thanks** only where the note really asks a question. **This also applies to areas that are hidden in your template.** They are sorted by severity:
 
@@ -167,9 +191,11 @@ Two notices you close with a button of their own instead – they don't come bac
 | Database connection changed, restart needed | yellow | `anbindung.neustart` |
 | Ablago still logs in to the database with MD5 – [switch to SCRAM](installation.md#scram); also in the system status | yellow | `datenbank.md5` |
 | ABLAGO_LASTTEST in a real installation | yellow | `lasttest` |
-| The [Example Library](beispielablage.md) is set up (until you remove it) | notice | `beispielablage` |
+| [Demo data](demodaten.md) is loaded (until you remove it) | notice | `demodaten` |
 | Package still needs settings | yellow | `paket-einstellungen` |
+| Request for a package – a family member asked for it in “New post”; **View package** leads to installing it | notice | `paket.bitte` |
 | Packages paused – each with the reason in words ([Pausing](pakete.md#anhalten)) | yellow | `pakete.angehalten` |
+| Errors are piling up for a package – one per package, with the kind of error in words ([Activity](pakete.md#fehler-gehaeuft)) | yellow | `paket-fehler` |
 | Packages not complete – solutions on the package ([Damaged package](pakete.md#beschaedigt)) | yellow | `pakete.beschaedigt` |
 | So far only these areas go to services on the network – allow all? (once, for existing installations with “Also helpers that use services on the network” and their previous list; “Hide”) | notice | `ki.typen` |
 | Assigning post automatically now follows “What Ablago may do” (once, for existing installations with folder types whose switch was off; “View exceptions”, “Hide”) | notice | `post.zuordnen` |
@@ -223,6 +249,7 @@ You choose the level in the setup wizard in the step “Use” and later here. E
 | --- | :-: | :-: | :-: | :-: | :-: |
 | Overview | ● | ● | ● | ● | ● |
 | [Users](benutzer.md) | ● | ● | ● | ● | ● |
+| [User profiles](benutzerprofile.md) |   | ● | ● | ● | ● |
 | [Encryption](verschluesselung.md) | ● | ● | ● | ● | ● |
 | [Retention expired](archiv.md#nach-der-frist-aufbewahrung-abgelaufen) |   |   | ● | ● | ● |
 | [Stamps](stempel.md) |   | ● | ● | ● | ● |
@@ -234,7 +261,7 @@ You choose the level in the setup wizard in the step “Use” and later here. E
 | [Tours](rundgaenge.md) |   |   |   | ● | ● |
 | [Tips](tipps.md) |   | ● | ● | ● | ● |
 | [Packages](pakete.md) | ● | ● | ● | ● | ● |
-| [Example Library](beispielablage.md) | ● | ● | ● | ● | ● |
+| [Demo data](demodaten.md) | ● | ● | ● | ● | ● |
 | [Data protection requests](datenschutz.md#auskunft-erteilen) |   |   | ● | ● | ● |
 | [Deletion concept](loeschkonzept.md#aus-dem-dms-erzeugen) |   |   | ● | ● | ● |
 | [Deletion log](datenschutz.md#loschprotokoll) |   |   | ● | ● | ● |
@@ -245,8 +272,8 @@ You choose the level in the setup wizard in the step “Use” and later here. E
 | [Backup](sicherung.md) | ● | ● | ● | ● | ● |
 | [Full export](export.md) |   | ● | ● | ● | ● |
 | [Bin](papierkorb.md) | ● | ● | ● | ● | ● |
-| [Back up data → Settings](daten-einstellungen.md) |   | ● | ● | ● | ● |
 | [Email and address](installation.md#e-mail-und-adresse) | ● | ● | ● | ● | ● |
+| [Limits and warnings](technik.md#last) | ● | ● | ● | ● | ● |
 | [Region](region.md) | ● | ● | ● | ● | ● |
 | [Languages](sprachen.md) |   | ● | ● | ● | ● |
 | [Own organisation](organisation.md) |   | ● | ● | ● | ● |
@@ -258,8 +285,7 @@ You choose the level in the setup wizard in the step “Use” and later here. E
 | [Log](fehlersuche.md#protokoll) |   | ● | ● | ● | ● |
 | [Reported errors](fehlersuche.md#gemeldete-fehler) |   | ● | ● | ● | ● |
 | [Maintenance](wartungsmodus.md) |   | ● | ● | ● | ● |
-| [Load test data](demo.md) |   |   |   |   | ● |
-| **Number** | **10** | **29** | **34** | **36** | **38** |
+| **Number** | **11** | **30** | **35** | **37** | **38** |
 <!-- /bereiche:stufen -->
 
 The data protection areas also follow only the level (from Self-employed) and your own shows and hides – whether Ablago is used for work does not matter for the bar. It still decides whether your own organisation appears in disclosures.
@@ -280,6 +306,7 @@ If a hidden area is set up, for instance a mailbox or sign-in via a provider, it
 | Area | What for | Level |
 | --- | --- | --- |
 | [Users](benutzer.md) | Create users and roles | from Beginner |
+| [User profiles](benutzerprofile.md) | What users show on their account and may change themselves, such as the profile picture | from Household |
 | [Encryption](verschluesselung.md) | The key for passwords and backups | from Beginner |
 | [Retention expired](archiv.md#nach-der-frist-aufbewahrung-abgelaufen) | Check and delete folders whose retention period has expired (only with archive mode) | from Self-employed |
 | [Stamps](stempel.md) | Templates for stamps and watermarks when passing on | from Household |
@@ -291,7 +318,7 @@ If a hidden area is set up, for instance a mailbox or sign-in via a provider, it
 | [Tours](rundgaenge.md) | When your business wants to write its own tours or switch tours on or off – short guided tours of the real interface. | from Business |
 | [Tips](tipps.md) | When you want to adapt tips to the way you work, write your own or switch some off. | from Household |
 | [Packages](pakete.md) | Install ready-made folder types and views | from Beginner |
-| [Example Library](beispielablage.md) | Create a filled Library to look around in and remove it again | from Beginner |
+| [Demo data](demodaten.md) | Load invented, consistent documents to try out and remove them again | from Beginner |
 | [Data protection requests](datenschutz.md#auskunft-erteilen) | Access requests under Art. 15 GDPR for customers, tenants and contacts: request, create, deliver, evidence | from Self-employed |
 | [Deletion concept](loeschkonzept.md#aus-dem-dms-erzeugen) | Create a deletion concept: close gaps and set which folder types contain personal data | from Self-employed |
 | [Deletion log](datenschutz.md#loschprotokoll) | Evidence of what was deleted when – view, filter, export as PDF or CSV | from Self-employed |
@@ -302,8 +329,8 @@ If a hidden area is set up, for instance a mailbox or sign-in via a provider, it
 | [Backup](sicherung.md) | Set up, check and restore backups | from Beginner |
 | [Full export](export.md) | Take all data with you in open formats | from Household |
 | [Bin](papierkorb.md) | Bring back deleted folders | from Beginner |
-| [Back up data → Settings](daten-einstellungen.md) | How long deleted items stay in the bin and whether users may export their own data | from Household |
 | [Email and address](installation.md#e-mail-und-adresse) | Email sending and Ablago’s address | from Beginner |
+| [Limits and warnings](technik.md#last) | Set when Ablago warns or holds back: storage space, long database accesses, prices and budget of the AI | from Beginner |
 | [Region](region.md) | Country, federal state, time zone and formats – for public holidays, “today”, times, dates, numbers, phone numbers and the first day of the week | from Beginner |
 | [Languages](sprachen.md) | If English or another language is also spoken in your library. | from Household |
 | [Own organisation](organisation.md) | Whether the Library is also used for work, plus name, address and controllers of your own business – kept at the organisation in the Library | from Household |
@@ -315,5 +342,4 @@ If a hidden area is set up, for instance a mailbox or sign-in via a provider, it
 | [Log](fehlersuche.md#protokoll) | Read the technical log | from Household |
 | [Reported errors](fehlersuche.md#gemeldete-fehler) | Errors users have reported | from Household |
 | [Maintenance](wartungsmodus.md) | Temporarily lock users out (maintenance mode) and one-off upkeep work | from Household |
-| [Load test data](demo.md) | Many folders for load tests and measurements | Everything only |
 <!-- /bereiche:wofuer -->

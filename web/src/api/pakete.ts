@@ -13,6 +13,7 @@ import type {
   LaeuferZustand,
   RechtePunkt,
 } from '../../../shared/src/pakete';
+import type { BenutzerNutzungStand, BenutzerPaket, PaketNutzung } from '../../../shared/src/benutzereinstellungen';
 import type { Einstellungsbeschreibung } from '../../../shared/src/paketeinstellungen';
 import type { Auslastung, AnzeigeWert, PaketAnzeige, ProbeAntwort, VerlaufEintrag } from '../../../shared/src/paketreiter';
 import type {
@@ -35,12 +36,20 @@ export interface ExternZeile extends ExternAufruf {
   zeit: string;
   benutzerId: string | null;
   kosten: number;
+  /** Bei einem Fehler (#2205): Kennung der Zeile im Protokoll. */
+  kennung?: string | null;
+}
+/** Fehler eines externen Dienstes (#2205) mit dem Weg zu dem, worum es ging (Dokument, Mappe, Postfach). */
+export interface ExternFehler extends ExternZeile {
+  ziel?: { art: 'dokument' | 'mappe' | 'postfach'; pfad: string };
 }
 
 export interface ExternUebersicht {
   stunden: number;
   dienste: Array<{ dienst: ExternerDienst; paket: string | null } & ExternKennzahlen>;
   letzte: ExternZeile[];
+  /** Fehler und Zeitüberschreitungen im Zeitraum, neueste zuerst (#2205). */
+  fehler: ExternFehler[];
 }
 /** Einstellungen eines Pakets (#197): Beschreibung, Werte (Geheimnisse nur „gesetzt“), Auswahllisten, Status. */
 export interface PaketEinstellungenStand {
@@ -99,6 +108,8 @@ export interface PaketVorschau {
   dmsOk: boolean;
   installiert: string | null;
   update: boolean;
+  /** Update über `code.archivfassung.neuAb` (#1864): so viele Archivfassungen sind mit einer älteren Version entstanden. */
+  archivNeu?: { ab: string; anzahl: number } | null;
   herkunft: InstalliertesPaket['herkunft'] | null;
   /** Umzug (#1084): frühere Id, von der das Update die Installation auf die neue zieht. */
   umzug?: string | null;
@@ -188,7 +199,7 @@ export interface PaketVorschau {
   /** Automatisierungsvorlagen (#1044) für die Rechte-Vorschau: Karten in Klartext, ersetzte Kern-Vorlage, neu bzw. mit anderen Karten. */
   ablaufvorlagen?: Array<{ schluessel: string; name: string; karten: string[]; ersetzt: string | null; neu: boolean; geaendert: boolean }>;
   /** Paket mit Code (#338): Rechte, Netzwerkzugriff und Ereignisse (#449); bestaetigen = muss ausdrücklich erlaubt werden. */
-  laeufer?: { rechte: RechtePunkt[]; bestaetigen: boolean } | null;
+  laeufer?: { rechte: RechtePunkt[]; bestaetigen: boolean; vorher?: RechtePunkt[] } | null;
   /** Sprachpaket (#731): Sprache, Abdeckung gegen diese Version, übergangene Texte, Pakete mit Beschriftungen. */
   sprache?: (Sprachangabe & { abdeckung: Abdeckung; uebergangen: number; pakete: string[] }) | null;
   /** Aktionen im Menü „Mappe“ (#1039) mit ihren Rechten; neu = beim Update dazu oder mit anderen Rechten. */
@@ -256,6 +267,9 @@ export const paketeApi = {
     anfrage<AktionsSchritt>('POST', `/api/paketaktionen/laeufe/${encodeURIComponent(lauf)}`, { antworten }),
   paketAktionAbbrechen: (lauf: string) => anfrage<null>('DELETE', `/api/paketaktionen/laeufe/${encodeURIComponent(lauf)}`),
   paketAktionDatei: (lauf: string, name: string) => speichereDatei(`/api/paketaktionen/laeufe/${encodeURIComponent(lauf)}/datei`, {}, name),
+  /** Belege als ZIP (#2005, Kern-Dialog `dms:belege-zip`); `ausgelassen`: Belege ohne Recht zum Exportieren. */
+  paketAktionBelegeZip: (lauf: string, name: string) =>
+    speichereDatei(`/api/paketaktionen/laeufe/${encodeURIComponent(lauf)}/belege-zip`, {}, name),
   mappenaktionenEinstellung: () => anfrage<AktionenEinstellung>('GET', '/api/werkbank/pakete/mappenaktionen'),
   eingebauteAktionenSetzen: (eingebautAus: EingebauteAktion[]) =>
     anfrage<AktionenEinstellung>('PUT', '/api/werkbank/pakete/mappenaktionen', { eingebautAus }),
@@ -339,14 +353,19 @@ export const paketeApi = {
       sichtenErsetzen?: string[];
       typTeileErsetzen?: string[];
       felderBehalten?: string[];
+      archivNeu?: boolean;
     } = {},
   ) =>
-    anfrage<InstalliertesPaket>('POST', `/api/werkbank/pakete/${encodeURIComponent(id)}/aktualisieren`, {
-      version,
-      bestaetigt,
-      rechteBestaetigt,
-      ...mehr,
-    }),
+    anfrage<InstalliertesPaket & { archivNeu?: 'gestartet' | 'belegt' }>(
+      'POST',
+      `/api/werkbank/pakete/${encodeURIComponent(id)}/aktualisieren`,
+      {
+        version,
+        bestaetigt,
+        rechteBestaetigt,
+        ...mehr,
+      },
+    ),
   paketLaeufer: () => anfrage<PaketlaeuferStand | null>('GET', '/api/werkbank/pakete/laeufer'),
   /** Paket-Update (#1658): Werte entfallener Felder, die gerade übertragen werden – je Mappentyp, wie weit. */
   paketUebernahme: () =>
@@ -357,11 +376,18 @@ export const paketeApi = {
   paketFortsetzen: (id: string) => anfrage<InstalliertesPaket>('POST', `/api/werkbank/pakete/${encodeURIComponent(id)}/fortsetzen`),
   /** Beschädigtes Paket reparieren (#1551). */
   paketReparieren: (id: string) => anfrage<InstalliertesPaket>('POST', `/api/werkbank/pakete/${encodeURIComponent(id)}/reparieren`),
-  paketEntfernen: (id: string, einstellungenBehalten = false, spracheBestaetigt = false, vorgaben?: 'entfernen' | 'behalten') => {
+  paketEntfernen: (
+    id: string,
+    einstellungenBehalten = false,
+    spracheBestaetigt = false,
+    vorgaben?: 'entfernen' | 'behalten',
+    jeBenutzer?: 'aufraeumen' | 'trotzdem',
+  ) => {
     const q = [
       einstellungenBehalten ? 'einstellungenBehalten=1' : '',
       spracheBestaetigt ? 'spracheBestaetigt=1' : '',
       vorgaben ? `vorgaben=${vorgaben}` : '',
+      jeBenutzer ? `jeBenutzer=${jeBenutzer}` : '',
     ]
       .filter(Boolean)
       .join('&');
@@ -376,6 +402,19 @@ export const paketeApi = {
       'POST',
       `/api/werkbank/pakete/${encodeURIComponent(id)}/beispiele/entfernen`,
     ),
+  /* Einstellungen je Benutzer (#2163): Mein Konto → Schnittstellen und „Wer darf es nutzen“ in der Werkbank. */
+  meinePakete: () => anfrage<BenutzerPaket[]>('GET', '/api/konto/pakete'),
+  meinPaketSpeichern: (id: string, werte: Record<string, unknown>) =>
+    anfrage<BenutzerPaket>('PUT', `/api/konto/pakete/${encodeURIComponent(id)}`, { werte }),
+  meinPaketTrennen: (id: string) => anfrage<BenutzerPaket>('DELETE', `/api/konto/pakete/${encodeURIComponent(id)}`),
+  meinePaketAktion: (id: string, aktion: string) =>
+    anfrage<{ ok: boolean; text: string; stand: BenutzerPaket }>(
+      'POST',
+      `/api/konto/pakete/${encodeURIComponent(id)}/aktionen/${encodeURIComponent(aktion)}`,
+    ),
+  paketNutzung: (id: string) => anfrage<BenutzerNutzungStand>('GET', `/api/werkbank/pakete/${encodeURIComponent(id)}/nutzung`),
+  paketNutzungSpeichern: (id: string, n: PaketNutzung) =>
+    anfrage<PaketNutzung>('PUT', `/api/werkbank/pakete/${encodeURIComponent(id)}/nutzung`, n),
   paketEinstellungen: (id: string) =>
     anfrage<PaketEinstellungenStand>('GET', `/api/werkbank/pakete/${encodeURIComponent(id)}/einstellungen`),
   /** Einrichtung und Nachweise (#1054): was das Paket anfragt, was angehakt und wirksam ist. */
@@ -419,9 +458,13 @@ export const paketeApi = {
       `/api/werkbank/pakete/${encodeURIComponent(id)}/verlauf${q ? `?${q}` : ''}`,
     );
   },
-  /** Ausprobieren (#1004): Datei (Base64) mit den noch nicht gespeicherten Einstellungen; nichts wird gespeichert. */
-  paketAusprobieren: (id: string, e: { name: string; typ: string; daten: string; werte: Record<string, unknown> | null }) =>
-    anfrage<ProbeAntwort>('POST', `/api/werkbank/pakete/${encodeURIComponent(id)}/ausprobieren`, e),
+  /** Ausprobieren (#1004): Datei (Base64) oder vorhandenes Dokument (#1313) mit den noch nicht gespeicherten Einstellungen; nichts wird gespeichert. */
+  paketAusprobieren: (
+    id: string,
+    e:
+      | { name: string; typ: string; daten: string; werte: Record<string, unknown> | null }
+      | { dokument: string; werte: Record<string, unknown> | null },
+  ) => anfrage<ProbeAntwort>('POST', `/api/werkbank/pakete/${encodeURIComponent(id)}/ausprobieren`, e),
   /** Auslastung des Pakets (#1003): je Tag der letzten 30 Tage, letzter Aufruf. */
   paketAuslastung: (id: string) => anfrage<Auslastung>('GET', `/api/werkbank/pakete/${encodeURIComponent(id)}/auslastung`),
   /** Anzeigen des Pakets (#996) und sein Statusbereich – nur lesen. */

@@ -496,6 +496,8 @@ function Erkannt({
                         <Link to={`/ablage/${x.typId}/${x.mappeId}`} className="verweis">
                           {titelOder(x.titel)}
                         </Link>
+                        {/* Woran Ablago sie erkannt hat (#2191): „Name …“, „IBAN …“. */}
+                        {x.gruende.length > 0 && ` (${x.gruende.join(', ')})`}
                       </span>
                     ))}
                   </span>

@@ -84,14 +84,14 @@ describe('Werkbank → Rundgänge: Prüfen (#941)', () => {
 });
 
 describe('Werkbank → Rundgänge: speichern, an/aus, in „Ablago entdecken“ (#941)', () => {
-  async function aufbau() {
+  async function aufbau(jetzt?: () => Date) {
     const e = speicherEinstellungen();
     const speicher = {
       lies: () => e.lies(WERKBANK_EINSTELLUNG),
       schreibe: (w: unknown) => e.schreibe(WERKBANK_EINSTELLUNG, w),
       tausche: (a: unknown, n: unknown) => e.tausche!(WERKBANK_EINSTELLUNG, a, n),
     };
-    const w = new RundgaengeWerkbank({ speicher, pruefung });
+    const w = new RundgaengeWerkbank({ speicher, pruefung, jetzt });
     const konten = new Konten(speicherKontoRepo(), null, 'http://nas');
     const { benutzer: lena } = await konten.einrichten({ email: 'lena@example.org', name: 'Lena', passwort: 'ein-langes-passwort' });
     const ent = new Entdecken({
@@ -122,6 +122,18 @@ describe('Werkbank → Rundgänge: speichern, an/aus, in „Ablago entdecken“ 
     );
     assert.equal((await w.lies()).rundgaenge[0].von, 'markus@example.org');
     assert.notEqual(b.geaendert, '');
+  });
+
+  it('Konflikt auch bei zwei Speichern in derselben Millisekunde (Stand steigt immer)', async () => {
+    const uhr = new Date('2026-11-15T10:00:00.000Z');
+    const { w } = await aufbau(() => uhr);
+    const a = await w.speichere(null, { yaml: GUT }, 'lena@example.org');
+    const b = await w.speichere('urlaub', { yaml: GUT.replace('Urlaub beantragen', 'Urlaub'), stand: a.geaendert }, 'markus@example.org');
+    assert.ok(b.geaendert > a.geaendert);
+    await assert.rejects(
+      w.speichere('urlaub', { yaml: GUT, stand: a.geaendert }, 'lena@example.org'),
+      (x: unknown) => x instanceof Fachfehler && x.status === 409,
+    );
   });
 
   it('eigene stehen unter „Ablago entdecken“ (nie von selbst); ausgeschaltete fallen für alle weg', async () => {

@@ -238,14 +238,17 @@ describe('Rechte-Matrix (#1262)', () => {
   });
 
   it('API-Schlüssel nur lesen: gesehen und ausgeblendet setzen geht (#1307), nur Zähler nicht', async () => {
-    // Genau diese beiden ändernden Routen genügen mit „lesen“: Sie setzen nur Merker der eigenen Person.
+    // Genau diese ändernden Routen genügen mit „lesen“: Die beiden ersten setzen nur Merker der eigenen Person; mit der
+    // dritten meldet ein Paket seine Wenn-Karten (#1318) – nur über sein Dienstkonto, die Ablage selbst ändert sie nicht.
     assert.deepEqual(alle.filter((r) => r.lesenGenuegt).map(name), [
       'POST /api/v1/entdecken/tipps/:schluessel',
       'POST /api/v1/entdecken/rundgaenge/:schluessel',
+      'POST /api/v1/pakete/wenn/:karte',
     ]);
     const kopf = (k: string) => ({ authorization: `Bearer ${k}` });
-    // Leerer Rumpf: Die Rechteprüfung lässt durch, der Handler lehnt den Rumpf ab.
-    for (const r of alle.filter((q) => q.lesenGenuegt)) assert.equal((await rufe(r, kopf(x.lesen))).statusCode, 422, name(r));
+    // Leerer Rumpf: Die Rechteprüfung lässt durch, der Handler lehnt den Rumpf ab – Wenn-Karten nur für Pakete (403).
+    for (const r of alle.filter((q) => q.lesenGenuegt))
+      assert.equal((await rufe(r, kopf(x.lesen))).statusCode, r.pfad.includes('/pakete/wenn/') ? 403 : 422, name(r));
     const stand = await x.app.inject({ method: 'GET', url: '/api/v1/entdecken', headers: kopf(x.lesen) });
     assert.equal(stand.statusCode, 200, stand.body);
     type Stand = { tipps: Array<{ schluessel: string; ausgeblendet: boolean }> };

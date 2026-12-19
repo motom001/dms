@@ -275,7 +275,8 @@ for (const pg of [false, true]) {
         await x.oberflaeche(x.jonas, 'PUT', '/api/mappen/:id', { params: { id }, body: { werte: { ...m.werte, bezeichnung: 'Strom' } } });
         assert.equal((await x.d.mappen.holeMappe(id)).mappe.werte.bezeichnung, 'Strom');
         // Nichts davon hat einen berechneten Wert gesetzt.
-        assert.deepEqual([m.werte.status, m.werte.kuendigen_bis, m.werte.aktiv], [null, null, false]);
+        // Ein nie gesetztes Ja/Nein-Feld bleibt leer (#2190).
+        assert.deepEqual([m.werte.status, m.werte.kuendigen_bis, m.werte.aktiv], [null, null, null]);
       });
 
       it('das Paket selbst: schon beim Anlegen, beim Ändern – und durch dieselben Prüfungen wie alle (#917, Formular)', async () => {
@@ -463,14 +464,14 @@ for (const pg of [false, true]) {
           h[0].daten.aenderungen!.map((a) => [a.feld, a.alt, a.neu]),
           [
             ['status', '', 'läuft – kündbar ab 01.04.2026'],
-            ['aktiv', 'Nein', 'Ja'],
+            ['aktiv', '', 'Ja'],
             ['kuendigen_bis', '', '28.02.2027'],
           ],
         );
         // Das Ereignis „Mappe geändert“ gibt es trotzdem jedes Mal (Automatisierungen, andere Pakete).
         assert.equal(gemeldet, 3);
-        // Was am Ende des Tags wieder wie am Morgen ist, fällt heraus.
-        await x.alsPaket('vertraege', 'PUT', '/mappen/:id', { params: { id }, body: { werte: { aktiv: false } } });
+        // Was am Ende des Tags wieder wie am Morgen ist, fällt heraus (morgens war „aktiv“ nie gesetzt, #2190).
+        await x.alsPaket('vertraege', 'PUT', '/mappen/:id', { params: { id }, body: { werte: { aktiv: null } } });
         h = await geaendert();
         assert.deepEqual(
           h[0].daten.aenderungen!.map((a) => a.feld),
@@ -636,5 +637,25 @@ describe('API v1 (#1034)', () => {
     assert.ok(o.components.schemas.Feld.properties!.berechnetVon);
     assert.ok(o.components.schemas.MappeDetails.properties!.hinweise);
     assert.ok(o.components.schemas.PaketHinweis);
+  });
+});
+
+describe('Merkmale für Paket-Code (#1905)', () => {
+  it('das Dienstkonto liest GET /merkmale ohne eigenes Recht – nur Ja/Nein-Werte, und sieht Änderungen sofort', async () => {
+    const x = await aufbau(false, 'merkmale');
+    const lies = async () => (await x.alsPaket('vertraege', 'GET', '/merkmale')).body as Record<string, unknown>;
+    assert.deepEqual(await lies(), { beruflich: false });
+    await x.d.werkbank.setzeMerkmale({ beruflich: true }, x.lena.id);
+    const m = await lies();
+    assert.deepEqual(m, { beruflich: true });
+    assert.ok(
+      Object.values(m).every((w) => typeof w === 'boolean'),
+      'nur Ja/Nein',
+    );
+    // Ändern darf das Paket die Merkmale nicht: Die Route gibt es in der API v1 nicht.
+    assert.equal(
+      routen(x.d, x.konten).some((r) => r.methode === 'PUT' && r.pfad === '/api/v1/merkmale'),
+      false,
+    );
   });
 });

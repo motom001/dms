@@ -3,7 +3,8 @@ name: Handbuch
 # Baut alle vier Handbücher mit aktuellen Screenshots, auf Deutsch und Englisch (#730: …/<handbuch>/aktuell/en/).
 # Online gibt es nur noch „aktuell“ (#846). Veröffentlicht wird nicht mehr hier, sondern in motom001/dms-grundlagen
 # (help.ablago.app seit 5.12.2026); dafür hängt jedes Release die Handbücher als handbuch.tar.gz an.
-# Ältere Fassungen bringt jede Installation unter /hilfe/ mit (#219).
+# Ältere Fassungen bringt jede Installation unter /hilfe/ mit (#219), ohne Bilder; dieselbe Fassung mit Bildern hängt als
+# hilfe-mit-bildern.tar.gz am Release und lässt sich in der Werkbank nachladen (#2115).
 #   Release (image.yml)    → bauen (image.yml hängt das Ergebnis ans Release)
 #   von Hand auf main      → bauen
 #   PRs                    → nur bauen und prüfen; PRs legen die Screenshots als Artefakt ab.
@@ -105,6 +106,8 @@ jobs:
           ABLAGO_DATENWURZEL: ${{ runner.temp }}/daten
           PORT: '3000'
           ABLAGO_VERSION: handbuch
+          # Testdaten-Erzeuger (#1919): Kern-Beispiele und Lasttest-Daten gibt es nur damit.
+          ABLAGO_LASTTEST_DATEN: ja
           # Bild des Schritts „Einrichtungscode“ (#1965): Aus dem Heimnetz – hier localhost – fragt Ablago sonst nicht danach.
           ABLAGO_EINRICHTUNGSCODE: immer
           # Ein Prozess wie bisher (gleiche Bilder des Systemzustands): Ohne ABLAGO_PROZESSE nähme Ablago seit #1309 zwei.
@@ -331,8 +334,8 @@ jobs:
           # Seite „Begriffe“ aus dem Glossar (#276). Sie ist eingecheckt, damit das Handbuch auch lokal vollständig ist –
           # darum muss sie zum Glossar passen (#1273): neu erzeugen und mit dem eingecheckten Stand vergleichen.
           python3 docs/handbuch/werkzeuge/glossar.py
-          git diff --exit-code -- docs/handbuch/benutzer/docs/begriffe.md docs/handbuch/benutzer/docs-en/begriffe.md \
-            || { echo "::error title=Begriffe::begriffe.md passt nicht zu docs/glossar.yml – python3 docs/handbuch/werkzeuge/glossar.py ausführen und das Ergebnis committen"; exit 1; }
+          git diff --exit-code -- docs/handbuch/benutzer/docs/begriffe.md docs/handbuch/benutzer/docs-en/begriffe.md shared/src/andere-sagen.json \
+            || { echo "::error title=Begriffe::begriffe.md oder andere-sagen.json passt nicht zu docs/glossar.yml – python3 docs/handbuch/werkzeuge/glossar.py ausführen und das Ergebnis committen"; exit 1; }
           # Wörterbuch der Code-Begriffe im Entwicklerhandbuch, ebenso aus dem Glossar (#1780).
           python3 docs/handbuch/werkzeuge/woerterbuch.py --pruefen
           # Tabellen der Werkbank-Bereiche aus shared/src/werkbankansicht.ts (#296).
@@ -357,7 +360,7 @@ jobs:
           fi
           # Die Anleitung für den Raspberry Pi (#578) zeigt ein paar Bilder des Einrichtungsassistenten selbst.
           mkdir -p docs/handbuch/installieren/docs/bilder
-          for b in einrichtung-code einrichtung-pakete anmelden werkbank-demo; do
+          for b in einrichtung-code einrichtung-pakete anmelden; do
             cp "docs/handbuch/bilder/$b.png" docs/handbuch/installieren/docs/bilder/
             # Englische Fassung, falls aufgenommen (#730)
             if [ -f "docs/handbuch/bilder/en/$b.png" ]; then mkdir -p docs/handbuch/installieren/docs/bilder/en; cp "docs/handbuch/bilder/en/$b.png" docs/handbuch/installieren/docs/bilder/en/; fi
@@ -418,6 +421,30 @@ jobs:
         run: |
           python3 docs/handbuch/werkzeuge/offline.py "$RUNNER_TEMP/hilfe"
           npx tsx docs/handbuch/werkzeuge/hilfe-pruefen.ts "$RUNNER_TEMP/hilfe"
+
+      # Eingebaute Hilfe mit Bildern zum Nachladen (#2115): wie die Offline-Hilfe, aber mit den Bildern dieses Laufs.
+      # Ein Release hängt sie als hilfe-mit-bildern.tar.gz an (image.yml, handbuch-anhaengen); Ablago lädt sie in der
+      # Werkbank nach. Gleiche Bilder sind harte Links und stehen nur einmal im Archiv.
+      - name: Hilfe mit Bildern bauen
+        run: |
+          python3 docs/handbuch/werkzeuge/offline.py --mit-bildern "$RUNNER_TEMP/hilfe-mit-bildern"
+          npx tsx docs/handbuch/werkzeuge/hilfe-pruefen.ts "$RUNNER_TEMP/hilfe-mit-bildern"
+          mkdir -p "$RUNNER_TEMP/asset"
+          tar -czf "$RUNNER_TEMP/asset/hilfe-mit-bildern.tar.gz" --owner=0 --group=0 --numeric-owner -C "$RUNNER_TEMP/hilfe-mit-bildern" .
+          (cd "$RUNNER_TEMP/asset" && sha256sum hilfe-mit-bildern.tar.gz > hilfe-mit-bildern.tar.gz.sha256)
+          echo "Hilfe mit Bildern: $(du -h "$RUNNER_TEMP/asset/hilfe-mit-bildern.tar.gz" | cut -f1)" >> "$GITHUB_STEP_SUMMARY"
+          # Ablago nimmt höchstens 250 MB an (HILFE_BILDER_ARCHIV_MAX): rechtzeitig warnen.
+          groesse=$(stat -c %s "$RUNNER_TEMP/asset/hilfe-mit-bildern.tar.gz")
+          if [ "$groesse" -gt 209715200 ]; then echo "::warning title=Hilfe mit Bildern::Archiv ist $((groesse / 1048576)) MB – Ablago nimmt höchstens 250 MB an (HILFE_BILDER_ARCHIV_MAX)"; fi
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: github.event_name != 'pull_request'
+        with:
+          name: hilfe-mit-bildern
+          path: ${{ runner.temp }}/asset
+          # Schon gepackt: nicht noch einmal komprimieren.
+          compression-level: 0
+          retention-days: 3
 
       - name: Screenshots zum Ansehen
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

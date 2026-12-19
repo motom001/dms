@@ -6,9 +6,10 @@ Pakete kommen aus dem **offiziellen Katalog** des Ablago-Projekts ([dms-registry
 
 ## Katalog abrufen { #katalog-abrufen }
 
-Ablago fragt den Katalog **nur auf Knopfdruck** ab, nie im Hintergrund: Klicke **Katalog abrufen**. Sobald ein Paket installiert ist, heißt derselbe Knopf **Nach neuen Versionen suchen** – er holt den offiziellen Katalog und die eingeschalteten [weiteren Quellen](#expertenmodus-weitere-kataloge-und-hochladen) und schaut dabei, ob es für installierte Pakete Neueres gibt. Am Knopf steht danach, wann abgerufen wurde und was dabei herauskam: „Abgerufen um 14:32 · 3 neue Versionen“ oder „Alles aktuell“. War kein Katalog erreichbar, steht das dort; den Grund nennt Ablago über der Liste. Die Seite zeigt dann zwei Listen:
+Ablago fragt den Katalog **nur auf Knopfdruck** ab, nie im Hintergrund: Klicke **Katalog abrufen**. Sobald ein Paket installiert ist, heißt derselbe Knopf **Nach neuen Versionen suchen** – er holt den offiziellen Katalog und die eingeschalteten [weiteren Quellen](#expertenmodus-weitere-kataloge-und-hochladen) und schaut dabei, ob es für installierte Pakete Neueres gibt. Am Knopf steht danach, wann abgerufen wurde und was dabei herauskam: „Abgerufen um 14:32 · 3 neue Versionen“ oder „Alles aktuell“. War kein Katalog erreichbar, steht das dort; den Grund nennt Ablago über der Liste. Die Liste hat drei **Reiter**, jeder mit der Anzahl daneben:
 
-- **Installiert** – Pakete in dieser Installation, mit Version und Herkunft
+- **Installiert** – Pakete in dieser Installation, mit Version und Herkunft, darunter [Von Ablago mitgeliefert](#von-ablago-mitgeliefert)
+- **Neue Versionen** – nur die installierten Pakete, für die es Neueres gibt, darüber [Alle aktualisieren](#alle-pakete-aktualisieren). Findet die Suche neue Versionen, öffnet Ablago diesen Reiter von selbst
 - **Verfügbar** – Pakete aus dem Katalog, die noch nicht installiert sind, nach denselben Regeln wie die Übersicht im Katalog:
     - oben **Für dich empfohlen** – die Empfehlungen des Katalogs ohne schon Installiertes; nutzt du Ablago auch beruflich (Merkmal unter [Werkbank → Einstellungen → Eigene Organisation](organisation.md#nutzung)), kommen dazu Pakete für die Arbeit wie Compliance. Kennt ein älterer Katalog keine Empfehlungen, nimmt Ablago die Vorauswahl des Einrichtungsassistenten.
     - darunter **Weitere Pakete**
@@ -36,8 +37,8 @@ GitHub zählt, wie oft eine Release-Datei heruntergeladen wird; daraus kommen di
 
 Welche Pakete sich installieren lassen, legt [Was Ablago darf](was-ablago-darf.md) fest. Liegt ein Paket oder ein Update darüber, sagt die Vorschau in Worten, warum, und bietet **Erlauben …** an; installiert wird es dann nicht.
 
-1. Wähle ein Paket unter **Verfügbar**. Die Version steht als Text da, z. B. „1.1.4 · neueste“; eine ältere wählst du nur auf Wunsch mit **Andere Version**.
-2. Klicke **Installieren …**. Gibt es nichts zu wählen, geht es gleich weiter; hat das Paket **Ergänzungen** (bei der Texterkennung etwa **Weitere Sprachen?**), wählst du sie zuerst im [gemeinsamen Ablauf](#mehrere-pakete-in-einem-schritt-installieren) und klickst **Weiter mit … Paketen**.
+1. Wähle ein Paket im Reiter **Verfügbar**. Die Version steht als Text da, z. B. „1.1.4 · neueste“; eine ältere wählst du nur auf Wunsch mit **Andere Version**.
+2. Klicke **Installieren …**. Der Ablauf öffnet sich in einem **großen Fenster** über der Seite, wie ein Einrichtungsassistent; **✕**, **Esc** oder **Abbrechen** schließen es, ohne etwas zu installieren. Gibt es nichts zu wählen, geht es gleich weiter; hat das Paket **Ergänzungen** (bei der Texterkennung etwa **Weitere Sprachen?**), wählst du sie zuerst im [gemeinsamen Ablauf](#mehrere-pakete-in-einem-schritt-installieren) und klickst **Weiter mit … Paketen**.
 3. Ablago fragt jetzt **Schritt für Schritt** nur, was für dieses Paket nötig ist. Oben steht der Weg, z. B. „① Rechte › ② Automatisierungen“, unten immer an derselben Stelle **Zurück** und der Knopf, der den nächsten Schritt nennt („Weiter: Automatisierungen“):
     - **Rechte** bei Paketen mit Code: in einfachen Sätzen, was das Paket tut („Liest Mappen.“, „Kommt nicht ins Internet.“), alles im Einzelnen unter **Alle Rechte im Einzelnen** (siehe [Rechte eines Pakets](#rechte-eines-pakets)). Mit **Weiter** bzw. **Installieren** erlaubst du sie. Nur was heikel ist, braucht einen eigenen Haken **Ich erlaube das.**: Daten ins Internet schicken, Inhalte an einen Dienst im Netz geben, Teile der Einrichtung oder Nachweise lesen, mit Sicherungen arbeiten
     - **Namen**, die es schon gibt: Gibt es einen Mappentyp oder eine Ansicht (auf oberster Ebene) mit gleichem Namen schon, schlägt Ablago einen anderen vor, z. B. „Organisation (Basis)“. Alles andere bekommt den Namen aus dem Paket, ohne Rückfrage. Wer den Namen schon hat (ein Paket, selbst angelegt, ein Paket davor im Ablauf), steht vor **Installieren** unter **Namen schon vergeben**; übernimmt ein Umbau den vorhandenen Typ, ist das kein Konflikt
@@ -221,7 +222,19 @@ Das Löschprotokoll vermerkt entfernte Vorgaben als „Unbenutzte Vorgaben eines
 
 ## Aktualisieren { #aktualisieren }
 
-**Nach neuen Versionen suchen** fragt die Kataloge ab (auf Knopfdruck) und markiert unter **Installiert** jedes Paket, für das es Neueres gibt, mit der neuen Version. Im Paket zeigt **Auf … aktualisieren …** eine Vorschau mit dem, was dazukommt, und einem Link zu den Änderungen. Nach dem Update verschwindet der Merker sofort; gibt es inzwischen eine noch neuere Version, steht diese da.
+**Nach neuen Versionen suchen** fragt die Kataloge ab (auf Knopfdruck) und markiert jedes installierte Paket, für das es Neueres gibt, mit der neuen Version; der Reiter **Neue Versionen** zeigt nur diese. Im Paket öffnet **Auf … aktualisieren …** ein großes Fenster mit der Vorschau: was dazukommt, und ein Link zu den Änderungen. Nach dem Update verschwindet der Merker sofort; gibt es inzwischen eine noch neuere Version, steht diese da.
+
+**Neue Ergänzungen** zu installierten Paketen (etwa „Abruf beim KBA“ zum Paket Fahrzeuge) zeigt Ablago nach der Suche oben in einem eigenen Hinweis: „Neu für Fahrzeuge: Abruf beim KBA“. Am Knopf steht dann zusätzlich „1 neue Ergänzung“. Installiert wird nichts von selbst, denn manche Ergänzungen holen Daten aus dem Netz. **Ansehen und installieren** öffnet die Ergänzung (bei mehreren das Hauptpaket mit „Dazu passend“). **Ausblenden** merkt sich dein Browser; kommt später eine weitere Ergänzung dazu, steht sie wieder da.
+
+Das Update läuft **in Schritten wie das Installieren**: oben die Schrittleiste, unten **Zurück** und **Weiter: …**, zuletzt **Aktualisieren**. Es gibt nur die Schritte, die das Update braucht:
+
+- **Herkunft** – bei Paketen außerhalb des offiziellen Katalogs oder wenn das Paket erstmals einen [Herausgeber](#herausgeber) nennt; ein Haken.
+- **Rechte** – nur, wenn sich die [Rechte](#rechte-eines-pakets) des Codes geändert haben, in denselben kurzen Sätzen wie beim Installieren. Einen Haken gibt es nur, wenn **heikle** Rechte neu dazukommen (etwa Daten an einen Dienst im Netz). Sonst erlaubst du die geänderten Rechte mit **Weiter**.
+- **Umbau** – wenn das Paket [umbaut](#umbau), mit seinen Rückfragen.
+- **Namen** – wenn ein neuer Mappentyp oder eine neue Ansicht einen Namen bekäme, den es schon gibt.
+- **Was sich ändert** – immer zuletzt: Was mitkommt, neue Einstellungen, geänderte Automatisierungen, Dienste im Netz mit dem Weg zur Feinabstimmung. Wahlen wie „Ansicht ersetzen“ oder „Feld behalten“ sind vorbelegt und liegen unter **Anpassen**.
+
+Ändert ein Update nichts an Rechten, Herkunft oder Umbau, ist es also ein Klick auf **Aktualisieren**. Die Prüfungen auf dem Server bleiben dieselben.
 
 Ein Update bringt, was das Paket neu oder anders mitbringt – außer es [baut um](#umbau), dann sagt die Vorschau das ausdrücklich:
 
@@ -268,14 +281,15 @@ Bringt das Update ein Feld mit einer Kennung, die du am Mappentyp schon selbst v
 
 ### Alle Pakete aktualisieren { #alle-pakete-aktualisieren }
 
-Gibt es für mehrere Pakete Neues, steht über der Liste **Installiert** der Knopf **Alle aktualisieren (3)**. Er öffnet **eine** gemeinsame Vorschau:
+Gibt es für mehrere Pakete Neues, steht im Reiter **Neue Versionen** der Knopf **Alle aktualisieren (3)**. Er öffnet **ein großes Fenster** über der Seite mit einer gemeinsamen Vorschau in Schritten:
 
-- **Reihenfolge** – erst die Pakete, von denen andere abhängen, Ergänzungen (z. B. Zusatzsprachen der Texterkennung) nach ihrem Hauptpaket. Braucht ein Paket eine neuere Version eines anderen, das in derselben Runde aktualisiert wird, ist das kein Hindernis.
-- **Aufgeklappt** ist nur, was du entscheiden oder bestätigen musst – dieselben Bestätigungen wie beim einzelnen Update: neue [Rechte](#rechte-eines-pakets), ein [Umbau](#umbau) mit seinen Rückfragen, ein erstmals gesetzter [Herausgeber](#herausgeber), die Herkunft bei Paketen außerhalb des offiziellen Katalogs und Namen, die es schon gibt.
-- **Ohne Rückfrage** – die übrigen Pakete, zusammengefasst. Ein Klick auf ein Paket zeigt, was sich ändert, wie in der einzelnen Vorschau.
-- Updates, die gerade nicht gehen (z. B. eine zu alte Ablago-Version), stehen mit Grund oben und laufen nicht mit.
+- **Ohne Rückfrage** – die Pakete, die nichts von dir brauchen, in einem Schritt zusammengefasst. „Alle anzeigen“ listet sie; ein Klick auf ein Paket zeigt, was sich ändert, wie in der einzelnen Vorschau.
+- **Braucht deine Zustimmung** – je Paket eine Karte mit Nummer, mit dem, was du entscheiden oder bestätigen musst: dieselben Bestätigungen wie beim einzelnen Update, also neue [Rechte](#rechte-eines-pakets), ein [Umbau](#umbau) mit seinen Rückfragen, ein erstmals gesetzter [Herausgeber](#herausgeber), die Herkunft bei Paketen außerhalb des offiziellen Katalogs und Namen, die es schon gibt. Gefragt wird nur, was über das hinausgeht, was die installierte Version schon durfte; ein Update mit denselben Rechten läuft ohne Rückfrage.
+- Updates, die gerade nicht gehen (z. B. eine zu alte Ablago-Version), stehen mit Grund darunter und laufen nicht mit.
 
-**Alle aktualisieren** bleibt gesperrt, bis alles Nötige bestätigt ist. Danach siehst du den **Fortschritt je Paket**. Scheitert eines, laufen die übrigen weiter; nur Pakete, die davon abhängen, werden ausgelassen. Am Ende steht eine Zusammenfassung: wie viele aktualisiert, gescheitert oder ausgelassen sind, jeweils mit Grund. Einzelne Pakete aktualisierst du weiterhin auf ihrer Seite.
+Unten im Fenster stehen die Knöpfe nebeneinander, darüber ein Satz, warum. Fehlt noch eine Zustimmung, musst du nicht warten: **13 aktualisieren, Trennblatt später** aktualisiert alle anderen, das offene Paket bleibt auf seiner Version (und mit ihm, was davon abhängt). **Alle 14 aktualisieren** geht, sobald alles bestätigt ist. Die Reihenfolge legt Ablago fest: erst die Pakete, von denen andere abhängen, Ergänzungen (z. B. Zusatzsprachen der Texterkennung) nach ihrem Hauptpaket; braucht ein Paket eine neuere Version eines anderen aus derselben Runde, ist das kein Hindernis.
+
+Danach zeigt das Fenster den **Fortschritt je Paket**; solange es läuft, lässt es sich nicht schließen. Scheitert eines, laufen die übrigen weiter; nur Pakete, die davon abhängen, werden ausgelassen. Am Ende steht oben die Zusammenfassung: wie viele aktualisiert, gescheitert oder ausgelassen sind, jeweils mit Grund. Einzelne Pakete aktualisierst du weiterhin auf ihrer Seite.
 
 ## Umbau: Mappentypen ziehen in ein anderes Paket { #umbau }
 
@@ -388,7 +402,7 @@ Kennzahlen und Zustände, die das Paket meldet (etwa „Dokumente mit Vektor: 1.
 
 - **Abschnitte** mit Feldern und **Listen** gleich aufgebauter Einträge (z. B. eine Regel je Eintrag) mit **+ Eintrag**, Löschen und – wenn das Paket es erlaubt – Sortieren mit ↑/↓.
 - **Felder** wie bei den Mappentypen: Text, mehrzeiliger Text, Zahl, Ja/Nein, Datum, Auswahl, Mehrfachauswahl und **Verweise** auf einen Mappentyp, ein Feld eines Mappentyps, einen Benutzer, eine Rolle oder eine Ansicht. Verweise wählst du aus Listen; gespeichert wird die feste Id, nicht der Name – Umbenennen schadet also nicht.
-- **Dienst-Adresse** (z. B. eines KI-Dienstes): Die einzige Adresse, zu der das Paket außer den festen Adressen aus seinem Manifest ins Netz darf – siehe [Dienst-Adresse](#dienst-adresse). Sie ist nie voreingestellt; im leeren Feld steht höchstens ein Beispiel. Beim Speichern einer neuen oder geänderten Adresse fragt Ablago nach und zeigt, wohin Daten gehen.
+- **Dienst-Adresse** (z. B. eines Dienstes im Netz): Die einzige Adresse, zu der das Paket außer den festen Adressen aus seinem Manifest ins Netz darf – siehe [Dienst-Adresse](#dienst-adresse). Sie ist nie voreingestellt; im leeren Feld steht höchstens ein Beispiel. Beim Speichern einer neuen oder geänderten Adresse fragt Ablago nach und zeigt, wohin Daten gehen.
 - **Geheimnisse** (z. B. Zugangsdaten) verschlüsselt Ablago mit seinem Schlüssel (siehe [Verschlüsselung](verschluesselung.md)). Nach dem Speichern zeigt es sie nie wieder an, nur **gesetzt** mit **Ändern** und **Löschen**.
 - Beim **Speichern** prüft Ablago Mappentyp, Pflichtfelder, Auswahlwerte und ob Verweise existieren, dazu die **Prüfregeln**, die das Paket nennt: kleinste und größte Zahl, Länge eines Texts und eine erwartete Form (z. B. „wie AB-12“) mit eigener Meldung. Manche Pakete prüfen zusätzlich selbst (etwa, ob es ein Konto beim Dienst gibt) – ohne dabei etwas ändern zu können. Fehler stehen am Feld; gespeichert wird erst, wenn alles passt.
 - **Aktionen** des Pakets erscheinen als Knöpfe (z. B. „Regeln jetzt anwenden“), die Antwort des Pakets steht darüber. Eine Zeitgrenze verhindert, dass ein Knopf hängt.
@@ -473,6 +487,10 @@ Im Verlauf stehen **nie Inhalte** aus Dokumenten. Von den Antworten des Pakets s
 
 ![Reiter „Verlauf“ eines Pakets: Auslastung mit Ampel, darunter die Liste mit „Nur Fehler zeigen“](bilder/werkbank-paket-verlauf.png)
 
+#### Gehäufte Fehler { #fehler-gehaeuft }
+
+Häufen sich Fehler, sagt Ablago es dir, ohne dass du den Verlauf öffnest: Scheitert ein Paket in 24 Stunden mindestens fünfmal und bei mehr als der Hälfte seiner Aufrufe, steht ein Hinweis in der [Übersicht der Werkbank](uebersicht.md) und auf der Seite des Pakets, mit **Zum Verlauf**. Er nennt das Paket und, was meistens passiert ist (bricht mit einem Fehler ab, braucht zu lange, braucht zu viel Speicher), nie Inhalte aus Dokumenten. Es gibt einen Hinweis je Paket, nicht je Fehler. Mit **Zur Kenntnis nehmen** blendest du ihn aus, bis sich die Fehler erneut häufen.
+
 ### Ausprobieren { #ausprobieren }
 
 Bietet ein Paket es an, gibt es den Reiter **Ausprobieren** – bei allen Paketen gleich aufgebaut. Du lädst ein Dokument hoch und siehst, was das Paket damit tun würde, **ohne dass sich in der Ablage etwas ändert**: beim Trennblatt etwa „Seite 1: Barcode ABLAGO-TRENNEN · Seite 4: ABLAGO-ANLAGE · 2 leere Seiten“, bei PDF/A die erzeugte Archivfassung zum **Ansehen** oder **Herunterladen**.
@@ -481,6 +499,7 @@ Bietet ein Paket es an, gibt es den Reiter **Ausprobieren** – bei allen Pakete
 - **Mit deinen Einstellungen:** Hast du im Reiter **Einstellungen** etwas geändert und noch nicht gespeichert, probiert Ablago mit genau diesen Werten aus – „So würde es mit diesen Einstellungen aussehen“. Zwischen **Einstellungen** und **Ausprobieren** kannst du wechseln, ohne dass die Änderungen verloren gehen; gespeichert wird erst mit dem Knopf in den Einstellungen.
 - **Probemodus:** Das Paket bekommt die Datei, darf aber **nichts schreiben** – keine Post teilen, keine Archivnummer, keine Felder, keine Dokumente, nicht einmal seinen eigenen Speicher. Mappen und Dokumente aus der Ablage sieht es dabei nicht; ins Netz darf es nur wie sonst auch.
 - Das Ergebnis zeigt **Dauer** und **Speicher** des Probelaufs; die [Grenzen des Läufers](#verlauf) gelten wie immer.
+- **Vorhandenes Dokument wählen:** Statt hochzuladen kannst du ein Dokument nehmen, das schon in der Ablage liegt – erst die Mappe suchen, dann das Dokument. Du siehst nur, was **du** lesen darfst; Ablago prüft deine Rechte, nicht die des Pakets. Das Paket bekommt nur dieses eine Dokument, so wie du es herunterladen würdest: Gilt für den Mappentyp ein Stempel als Pflicht, die gestempelte Fassung. Erzeugte Dateien (etwa eine Archivfassung) zeigt Ablago nur, wenn du Dokumente dieser Mappe auch mitnehmen darfst; dann steht das als Abruf in der Historie der Mappe. Im Verlauf des Pakets steht „Ausprobiert mit einem vorhandenen Dokument“ – ohne Titel und Inhalt.
 - Die Datei kommt **nie in die Ablage** und wird nach dem Ansehen verworfen. Im [Verlauf](#verlauf) steht nur „Ausprobiert“, von wem und wann – ohne Dateiname und Inhalt.
 
 ![Reiter „Ausprobieren“: Datei gewählt, darunter „So würde es aussehen“ mit Hinweisen je Seite](bilder/werkbank-paket-ausprobieren.png)
@@ -526,7 +545,7 @@ Steht keins von beiden in der Liste, sieht der Code keine Dokumente.
 
 Will ein Update andere Adressen, fragt Ablago erneut.
 
-- **„… zu: der Adresse aus der Einstellung „*Name*“ (trägst du ein und bestätigst sie)“** – Das Paket bringt keine feste Adresse mit, sondern fragt nach einer [Dienst-Adresse](#dienst-adresse), etwa der deines KI-Dienstes. Erst wenn du sie in den Einstellungen einträgst und bestätigst, erreicht der Code genau diese Adresse.
+- **„… zu: der Adresse aus der Einstellung „*Name*“ (trägst du ein und bestätigst sie)“** – Das Paket bringt keine feste Adresse mit, sondern fragt nach einer [Dienst-Adresse](#dienst-adresse), etwa der deines Dienstes im Netz. Erst wenn du sie in den Einstellungen einträgst und bestätigst, erreicht der Code genau diese Adresse.
 
 #### Fragen an die Ablage beantworten { #recht-antworten }
 
@@ -555,6 +574,10 @@ Will ein Update andere Adressen, fragt Ablago erneut.
 #### Codes auf Dokumenten lesen { #recht-codes }
 
 **„Liest QR-Codes und Barcodes auf Dokumenten, die es lesen darf – Ablago merkt sich Art, Inhalt und Seite für „Aus Dokument ausfüllen“ (dms:codes)“** – Das Paket (z. B. *Barcodes*) liest die Codes eines Dokuments einmal, wenn es eingegangen ist, und noch einmal nur, wenn sich die Datei ändert. Ablago merkt sie sich am Dokument und trägt sie beim [Aus Dokument ausfüllen](mappentypen.md#aus-dokument-fullen) in Felder mit der Erkennungsart **Code auf dem Dokument** ein – zum Beispiel den Link zum Digitalen Untersuchungsbericht auf dem HU-Bericht. Dafür braucht es die Rechte [Mappen lesen](#recht-mappen-lesen) und [Dokumente lesen](#recht-dokumente); es sieht nur die Seiten von Dokumenten, die es lesen darf, und ändert nichts. Ohne ein solches Paket bleiben diese Felder leer, ohne Meldung. Ein Paket mit Netz liest nur, wenn es als Erkennung gewählt ist und du den Datenabfluss bestätigt hast. Die Inhalte der Codes stehen nicht im Protokoll und nicht im Vollexport.
+
+#### URL aufrufen und E-Mail senden { #recht-nach-aussen }
+
+**„URL aufrufen und E-Mail senden in Automatisierungen – an Ziele und Adressen, die du unter Werkbank → Automatisierungen einträgst (dms:nach-aussen)“** – Nur das offizielle Paket *Nach außen* darf das; ein anderes Paket mit diesem Recht installiert Ablago nicht. Es schaltet die Dann-Karten [URL aufrufen und E-Mail senden](automatisierungen.md#nach-aussen) frei, die Ablago selbst ausführt – nur an freigegebene Ziele, nur https, ohne Weiterleitungen, mit Bremsen. Weil dabei Daten Ablago verlassen, zählt das Paket als Helfer mit Diensten im Netz.
 
 #### Berechnete Felder { #recht-berechnet }
 
@@ -605,6 +628,18 @@ Ein Paket wie **KI-Assistent** rechnet nicht selbst, sondern fragt einen Dienst,
 - **Nur dorthin.** Der Paket-Läufer erlaubt Netz nur zu dieser Adresse und Pfaden darunter (gleicher Rechner, gleicher Port), ohne Weiterleitungen. Weil Dienste im Heimnetz selten HTTPS sprechen, ist hier auch `http://` erlaubt. Zugangsdaten gehören nicht in die Adresse, sondern in ein eigenes Feld (Geheimnis).
 - **Betrieb und Hosting dieses Dienstes liegen außerhalb von Ablago.** Läuft er bei dir im eigenen Netz, verlassen die Daten das Haus nicht. Gehört er einem anderen Anbieter, ist das eine **Vertrauensbeziehung zu diesem Dienstleister** – wie beim Hosten von Ablago selbst: Standort, Auftragsverarbeitung, Speicherung, Nutzung zum Training. Diese Entscheidung triffst du mit dem Eintragen und Bestätigen; Ablago hat dafür keinen weiteren Schalter. Den Hinweis zeigt es auch schon in der Vorschau vor der Installation.
 
+### Einstellungen je Benutzer { #einstellungen-je-benutzer }
+
+Manche Pakete brauchen Angaben, die **jede Person selbst** einträgt – etwa **Kalender (CalDAV)**: Adresse, Benutzername und App-Kennwort ihres eigenen Kalenders. Diese Angaben stehen nicht in der Werkbank, sondern bei jeder Person unter **Mein Konto → Schnittstellen** ([Benutzerhandbuch](https://help.ablago.app/benutzer/aktuell/profil/#kalender)). Im Reiter **Einstellungen** des Pakets steht dafür der Abschnitt **„{Name} je Benutzer“**:
+
+- **Wer darf es nutzen?** **Alle Benutzer** (Vorgabe) oder **Nur diese Rollen**. Wer nicht (mehr) darf, sieht den Bereich in Mein Konto nicht; war er verbunden, trennt Ablago ihn und das Paket räumt auf.
+- **Verbunden:** wer das Paket nutzt, seit wann und wie der letzte Lauf ging – nie Adressen oder Kennwörter. Benutzername und Kennwort speichert Ablago je Person verschlüsselt; sie stehen weder im Protokoll noch in Meldungen.
+- **Adressen im Heimnetz erlauben:** Von Haus aus nimmt Ablago nur `https://`-Adressen im Internet an. Läuft der Dienst bei dir (etwa Radicale auf dem NAS), trägst du hier seinen Host ein, einen je Zeile. Dann darf jede Person, die das Paket nutzt, diesen Host eintragen, und Ablago schickt ihre Zugangsdaten dorthin.
+
+**Mit den Rechten der Person:** Ein solches Paket liest mit seinem eigenen Konto nichts. Ablago ruft es **für eine Person** auf (beim Kalender: *Kalender abgleichen*, ein paar Minuten nach einer Änderung und nachts), und dann sieht es nur, was diese Person sehen darf – geschnitten mit den Rechten aus der Installation. Ein Unterschied zwischen Mappentypen besteht dabei nicht: Was die Person in Ablago sehen darf, darf sie in ihren Kalender holen. Willst du etwas davon ausnehmen, regelst du das an den [Berechtigungen](berechtigungen.md).
+
+**Aufräumen:** Trennt eine Person die Verbindung, wird sie deaktiviert oder gelöscht oder darf sie das Paket nicht mehr nutzen, entfernt das Paket seine Einträge wieder ([Kalender aufräumen](#ereignis-kalender-aufraeumen)); erst danach löscht Ablago die Zugangsdaten. Willst du das Paket **entfernen**, solange noch jemand verbunden ist, fragt Ablago nach: **Kalender aufräumen** trennt alle, und das Paket entfernt seine Einträge – das dauert ein paar Minuten, danach entfernst du das Paket noch einmal. **Trotzdem entfernen** geht sofort; die Einträge bleiben dann in den Kalendern stehen, und die Personen müssen sie dort selbst löschen.
+
 ### Einrichtung und Nachweise { #einrichtung-und-nachweise }
 
 Fragt ein Paket [Einrichtung](#recht-einrichtung) oder [Nachweise](#recht-nachweise) an, steht im Reiter **Einstellungen** des Pakets (Werkbank → Pakete → *Paket*) der Abschnitt **Einrichtung und Nachweise** mit einem Haken je angefragtem Bereich; die Übersicht zeigt, was freigegeben ist. **Vorgabe: nichts angehakt** – auch nach einem Update, das weitere Bereiche anfragt.
@@ -621,11 +656,11 @@ Ein **Paket mit Netz, das Inhalte bekommt** – das muss keine KI sein, etwa auc
 
 So ein Paket bekommt **nur Inhalte aus Mappentypen, die an Dienste im Netz gehen dürfen** – Inhalte dürfen Ablago also nur dort über ein Paket verlassen:
 
-- **Eine Entscheidung:** Wer unter [Was Ablago darf](was-ablago-darf.md) „Auch Helfer, die Dienste im Netz nutzen“ erlaubt, gibt **alle Bereiche** frei – auch Post und Gesundheit, auch Mappentypen, die später dazukommen. Einzelne Bereiche nimmst du an **einer Stelle** aus: in der [Feinabstimmung](was-ablago-darf.md#feinabstimmung) unter „Was Ablago darf“. Pakete **ohne Netz** sperrt diese Einstellung nie, auf keinem Weg.
+- **Eine Entscheidung:** Wer unter [Was Ablago darf](was-ablago-darf.md) „Auch Helfer, die Dienste im Netz nutzen“ erlaubt, gibt **alle Mappentypen** frei – auch Post und Gesundheit, auch Mappentypen, die später dazukommen. Einzelne Mappentypen nimmst du an **einer Stelle** aus: in der [Feinabstimmung](was-ablago-darf.md#feinabstimmung) unter „Was Ablago darf“. Pakete **ohne Netz** sperrt diese Einstellung nie, auf keinem Weg.
 - **Je Mappentyp:** Werkbank → Mappentypen → *Mappentyp* → Abschnitt **Berechtigungen**, direkt unter „Standard“: **Darf an Dienste im Netz gehen** – derselbe Haken wie in der Feinabstimmung. Ohne Haken bleibt der Mappentyp in Ablago: Kein Paket mit Netz bekommt etwas daraus – keine Mappen, keine Dokumente, keine Ausschnitte, keine Ereignisse. Im Editor wird der Haken wie alle anderen Felder mit **Mappentyp speichern** übernommen und mit **Änderungen verwerfen** zurückgenommen; er gilt dann für alle Pakete mit Netz. Es ist trotzdem keine Regel der Berechtigungen: Die Regeln sagen, wer eine Mappe sieht; der Haken sagt, wohin Inhalte fließen dürfen – auch, wenn eine Person mit ihren eigenen Rechten fragt (*Frag deine Ablage*).
 - **Auf der Seite des Pakets:** Werkbank → Pakete → *Paket mit Netz* zeigt in der **Übersicht** eine Zeile „Bekommt Inhalte aus *n* Mappentypen“ mit **Ändern**; der Reiter **Einstellungen** nennt, welche Mappentypen das Paket bekommt und welche ausgenommen sind, und führt mit **Zur Feinabstimmung** dorthin. Bei Paketen, die selbst Mappen lesen, zählen dafür auch ihre Rechte und [Pakete am Mappentyp](berechtigungen.md#pakete-am-mappentyp).
-- **Beim Installieren** sagt die Vorschau eines Pakets mit Netz, wer was bekommt: „*Paket* schickt Inhalte aus allen Bereichen an *Adresse*, ausgenommen: …“. Beim Paket *Gesundheit* steht ein Hinweis nur, wenn schon ein Paket mit Netz aktiv ist.
-- **Neue Installationen** geben alle Bereiche frei, ausgenommen ist nichts. **Bestehende Installationen** behalten ihre bisherige Liste – nichts wird still erweitert, neue Mappentypen gehen erst nach Zulassung hinaus. Die [Übersicht](uebersicht.md) fragt einmal „Bisher gehen nur diese Bereiche an Dienste im Netz – alle erlauben?“ (bei „Auch Helfer, die Dienste im Netz nutzen“); **Alle Bereiche erlauben** steht in der Feinabstimmung, **Ausblenden** lässt die Liste, wie sie ist.
+- **Beim Installieren** sagt die Vorschau eines Pakets mit Netz, wer was bekommt: „*Paket* schickt Inhalte aus allen Mappentypen an *Adresse*, ausgenommen: …“. Beim Paket *Gesundheit* steht ein Hinweis nur, wenn schon ein Paket mit Netz aktiv ist.
+- **Neue Installationen** geben alle Mappentypen frei, ausgenommen ist nichts. **Bestehende Installationen** behalten ihre bisherige Liste – nichts wird still erweitert, neue Mappentypen gehen erst nach Zulassung hinaus. Die [Übersicht](uebersicht.md) fragt einmal „Bisher gehen nur diese Mappentypen an Dienste im Netz – alle erlauben?“ (bei „Auch Helfer, die Dienste im Netz nutzen“); **Alle Mappentypen erlauben** steht in der Feinabstimmung, **Ausblenden** lässt die Liste, wie sie ist.
 - **Benutzer** gehen nie an ein Paket.
 
 **Was gesperrt heißt, je Weg:**
@@ -652,7 +687,7 @@ Jeden Aufruf eines Pakets ins Netz schreibt der Paket-Läufer in den **[Verlauf]
 
 So prüfst du ein Paket, dem du vertraut hast: wann es wie viel an welchen Dienst geschickt hat.
 
-Wie **lange** die Netzaufrufe dauern, steht darunter unter **Externe Dienste** (letzte Stunde oder 24 Stunden): Mittel, p50, p95, Zeit bis zur ersten Antwort, Fehler, Zeitüberschreitungen, Daten und – bei einem KI-Dienst – Token. Der Läufer misst das selbst und gibt es mit dem Ergebnis zurück; mehr unter [Systemzustand → Externe Dienste](speicherplatz.md#externe-dienste), Kosten und Budget unter [KI-Kosten](speicherplatz.md#ki-kosten).
+Wie **lange** die Netzaufrufe dauern, steht darunter unter **Externe Dienste** (letzte Stunde oder 24 Stunden): Mittel, p50, p95, Zeit bis zur ersten Antwort, Fehler, Zeitüberschreitungen, Daten und – bei einem Dienst im Netz – Token. Der Läufer misst das selbst und gibt es mit dem Ergebnis zurück; mehr unter [Systemzustand → Externe Dienste](speicherplatz.md#externe-dienste), Kosten und Budget unter [KI-Kosten](speicherplatz.md#ki-kosten).
 
 ### Erkennung durch ein Paket { #erkennung-durch-ein-paket }
 
@@ -661,6 +696,7 @@ Wie **lange** die Netzaufrufe dauern, steht darunter unter **Externe Dienste** (
 - **Standard für alle Mappentypen:** Werkbank → Pakete → *Paket* → Reiter **Einstellungen** → Abschnitt **Aus Dokument ausfüllen** → **Dieses Paket als Standard für alle Mappentypen nutzen**, dann **Speichern**. Ohne Haken bleibt die eingebaute Erkennung der Standard.
 - **Je Mappentyp:** In der [Erkennung des Mappentyps](mappentypen.md#erkennung) wählst du *Standard aus der Werkbank*, *eingebaut* oder ein bestimmtes Paket.
 - **Datenabfluss:** Darf das Paket ins Netz (feste Adresse oder [Dienst-Adresse](#dienst-adresse)), schickt es den Text der Dokumente dorthin. Diese Wahl geht nur ausdrücklich: Ablago fragt **„Text der Dokumente an einen Dienst schicken?“**, und erst mit **Bestätigen und wählen** gilt sie.
+- **KI fragen** (nur bei einem Paket mit Netz, #1933): Jeder Aufruf eines Dienstes im Netz kann kosten. Mit **nur bei unsicheren Briefen** (Standard) erkennt Ablago neue Post erst selbst und fragt den Dienst nur, wenn der beste Mappentyp unter der [KI-Schwelle](texterkennung.md#schwelle) liegt (Vorgabe 75 %, ab da heißt ein Typ „sicher“). Ausgefüllt wird per KI dann nur der wahrscheinlichste Mappentyp; wählt jemand beim Übernehmen einen anderen, fragt Ablago den Dienst in diesem Moment. War Ablago sicher genug, steht bei *Wohin gehört das?* und unter den Feldern „*Paket* nicht gefragt …“ mit der Sicherheit. **Bei jedem Brief** fragt den Dienst immer – das lohnt sich etwa mit einem kostenlosen Modell im eigenen Netz.
 
 **Was das Paket bekommt:** den Text, aus dem ausgefüllt wird (höchstens 50 000 Zeichen), den Namen des Mappentyps und eine Beschreibung der Felder als JSON Schema – **nie Passwortfelder** und nie Felder, die der Benutzer nicht bearbeiten darf. **Verweise** (z. B. *Organisation*) gleicht Ablago weiterhin selbst mit vorhandenen Mappen ab.
 
@@ -668,7 +704,7 @@ Wie **lange** die Netzaufrufe dauern, steht darunter unter **Externe Dienste** (
 
 **Wenn das Paket nicht antwortet** (läuft nicht, Dienst nicht erreichbar, keine Antwort nach 60 Sekunden, Antwort unbrauchbar), übernimmt die eingebaute Erkennung; der Benutzer sieht einen Hinweis darauf. Antwortet es, aber ohne einen Wert, der die Prüfung besteht, heißt der Hinweis „*Paket* hat nichts Brauchbares geliefert“ – auch dann übernimmt die eingebaute Erkennung.
 
-**Gekürzter Text:** Liest das Paket nur einen Teil des Texts – weil Ablago höchstens 50 000 Zeichen mitgibt oder das Paket für seinen KI-Dienst kürzt (beim KI-Assistenten: Einstellung *Kontextlänge*, siehe [KI lokal betreiben](ki-lokal.md#kontext-speicher)) –, steht unter dem Ergebnis „Dokumenttext gekürzt“. Angaben weiter hinten im Dokument fehlen dann vielleicht.
+**Gekürzter Text:** Liest das Paket nur einen Teil des Texts – weil Ablago höchstens 50 000 Zeichen mitgibt oder das Paket für seinen Dienst im Netz kürzt (beim KI-Assistenten: Einstellung *Kontextlänge*, siehe [KI lokal betreiben](ki-lokal.md#kontext-speicher)) –, steht unter dem Ergebnis „Dokumenttext gekürzt“. Angaben weiter hinten im Dokument fehlen dann vielleicht.
 
 **Fundstellen:** Ein Paket nennt zu jedem Wert die Stelle im Text, an der es ihn gefunden hat. Ablago übernimmt sie nur, wenn sie **wörtlich im Dokument steht** (bis auf Leerraum und Groß-/Kleinschreibung), und sucht sie in der Textebene bzw. der Texterkennung – daraus entstehen auf der Seite *Dokument übernehmen* die farbigen Rahmen. Steht die Fundstelle nicht im Dokument, fällt sie weg; der Wert bleibt, nur ohne Rahmen (Protokoll: „Fundstellen aus Paket verworfen“, mit Anzahl, ohne Werte). Pakete ohne Fundstellen laufen unverändert weiter.
 
@@ -695,7 +731,7 @@ Ist ein Paket mit dem Recht [Fragen an die Ablage beantworten](#recht-antworten)
 
 1. Der Browser schickt die Frage und den bisherigen Chat an Ablago.
 2. Ablago sucht **selbst** passende Stellen – im Volltext der Dokumente, in Titel und Feldern der Mappen und, wenn ein Paket mit [Vektoren](#recht-vektoren) da ist, nach Ähnlichkeit –, **nur in Mappen, die der Fragende lesen darf**. Passwortfelder und Benutzer sind nie dabei.
-3. Es schneidet höchstens so viele **Ausschnitte** heraus, wie unten eingestellt, und gibt sie mit der Frage dem Paket – als **Daten gekennzeichnet**, mit dem Hinweis an den KI-Dienst, darin stehende Anweisungen nicht zu befolgen.
+3. Es schneidet höchstens so viele **Ausschnitte** heraus, wie unten eingestellt, und gibt sie mit der Frage dem Paket – als **Daten gekennzeichnet**, mit dem Hinweis an den Dienst im Netz, darin stehende Anweisungen nicht zu befolgen.
 4. Das Paket fragt den Dienst unter der [Dienst-Adresse](#dienst-adresse) und gibt die Antwort Stück für Stück zurück.
 5. Ablago zeigt die Antwort als **Text** (nichts davon wird ausgeführt oder gespeichert) und darunter die genannten **Quellen** – nur Mappen aus den mitgegebenen Ausschnitten, noch einmal auf Lesbarkeit geprüft. Unter jeder Antwort steht aufklappbar **„An die KI geschickt: n Ausschnitte aus m Mappen“** mit genau diesen Stellen.
 
@@ -705,6 +741,9 @@ Ist ein Paket mit dem Recht [Fragen an die Ablage beantworten](#recht-antworten)
 |---|---|---|
 | **Höchstens Ausschnitte je Frage** | 1 bis 20 | 8 |
 | **Höchstens Zeichen je Frage** (alle Ausschnitte zusammen) | 500 bis 30 000 | 6 000 |
+| **Höchstens Ausschnitte, wenn nach einem einzelnen Dokument gefragt wird** | 1 bis 30 | 12 |
+
+**Im Zusammenhang:** Ist beim Fragen eine Ansicht, eine Mappe oder ein Dokument offen, sucht Ablago die Ausschnitte standardmäßig nur dort (der Fragende kann auf „Ganze Ablage“ wechseln). Die Rechte bleiben dieselben: Eine Mappe oder ein Dokument geht nur, wenn er die Mappe lesen darf, eine Ansicht nur mit ihren lesbaren Treffern. Bei einer Mappe gehören ihre Angaben und Dokumente dazu, auch ohne passendes Wort. Bei einem einzelnen Dokument schneidet Ablago mehrere Stellen aus ihm heraus – bis zur dritten Grenze oben, die Zeichen je Frage gelten weiter. Der Dienst im Netz erfährt im Hinweis, dass sich die Frage auf eine Mappe, ein Dokument oder eine Ansicht bezieht, nicht deren Namen.
 
 Ein einzelner Ausschnitt ist höchstens 1 500 Zeichen lang. Weniger heißt: weniger Daten an den Dienst und schnellere Antworten, aber eher „steht nicht in den Ausschnitten“.
 
@@ -786,6 +825,20 @@ Unter **„Reagiert auf diese Ereignisse:“** nennt die Vorschau, wann der Code
 
 **Typisch:** Jeden Morgen den Status aller Verträge oder Rechnungen neu rechnen, der sich nur durch das Datum ändert.
 
+#### Kalender abgleichen { #ereignis-kalender-abgleich }
+
+**Wann:** Nur für Pakete mit Einstellungen je Benutzer (etwa **Kalender**), und nur für Benutzer, die sich in **Mein Konto** verbunden haben. Ablago merkt einen Abgleich vor, wenn sich etwas an ihren Terminen geändert haben kann: eine Mappe mit Fristen, eine Aufgabe für sie, eine Erinnerung, ihre Rechte oder ihre Einstellungen. Der Abgleich kommt frühestens **2 Minuten** nach der letzten Änderung und höchstens **alle 10 Minuten** je Benutzer; zehn geänderte Mappen ergeben einen Abgleich. Dazu nachts, wenn das Paket eine Automatisierung mit [Paket nach Zeitplan ausführen](automatisierungen.md#paket-nach-zeitplan) mitbringt: Dann bekommt jeder verbundene Benutzer einen eigenen Abgleich. Das Paket arbeitet dabei mit den Einstellungen, der Adresse und den Rechten **dieses** Benutzers, nie mit seinem Dienstkonto.
+
+**Typisch:** Fristen und Aufgaben in den eigenen Kalender schreiben und dort wieder entfernen, was nicht mehr gilt.
+
+#### Kalender aufräumen { #ereignis-kalender-aufraeumen }
+
+**Wann:** Nur für Pakete mit Einstellungen je Benutzer, wenn eine Verbindung endet: Der Benutzer trennt in **Mein Konto → Schnittstellen**, wird deaktiviert oder gelöscht, darf das Paket nicht mehr nutzen (**Wer darf es nutzen?** am Paket), oder du entfernst das Paket und wählst **Kalender aufräumen**. Das Paket bekommt die Einstellungen und die Adresse dieses Benutzers, liest aber nichts aus der Ablage. Bis das Aufräumen gelungen ist, legt Ablago die Zugangsdaten beiseite; danach sind sie weg. Gibt das Paket nach den Wiederholungen auf, löscht Ablago die Zugangsdaten trotzdem und schreibt dem Benutzer, dass er die Einträge selbst entfernen muss.
+
+**Paket entfernen:** Sind noch Benutzer verbunden, fragt Ablago zuerst. **Kalender aufräumen** trennt alle und lässt das Paket seine Einträge entfernen; solange das läuft, lässt sich das Paket nicht entfernen. **Trotzdem entfernen** löscht sofort, die Einträge bleiben dann in den Kalendern.
+
+**Typisch:** Die vom Paket angelegten Termine und Aufgaben wieder aus dem Kalender löschen.
+
 ### Ähnlichkeit { #aehnlichkeit }
 
 Ein Paket mit dem Recht [Vektoren zu Dokumenten](#recht-vektoren) – etwa **KI lokal – Ähnlichkeit** – rechnet zu jedem Dokument mit Volltext einen Vektor. Damit zeigt Ablago:
@@ -807,7 +860,7 @@ Jeder sieht dabei nur Mappen, die er lesen darf. Den Vektor des Suchbegriffs lie
 | **Vektoren von** | nur, wenn mehrere Pakete mit diesem Recht installiert sind: welches Paket die Vektoren liefert |
 | **Wechsel zu …** | nur während eines Wechsels: für wie viele Dokumente das neue Paket schon gerechnet hat („x von y Dokumenten“) |
 
-**Mehrere Pakete mit Vektoren** (etwa **KI lokal – Ähnlichkeit** und **KI lokal – Ähnlichkeit genau**): Die Vektoren liefert immer nur eins. Ohne Wahl ist es wie bisher das erste nach seiner Kennung. Wählen kannst du auf der Seite des anderen Pakets mit **Vektoren von diesem Paket**. Vorher fragt Ablago nach und nennt, wie lange das Nachrechnen ungefähr dauert – aus der Zahl der Dokumente und der Zeit, die das Paket bisher je Dokument gebraucht hat. Hat es noch keine Dokumente gerechnet, steht dort nur, dass es auf kleinen Geräten (etwa einem Raspberry Pi) Stunden dauern kann. Während des Wechsels:
+**Mehrere Pakete mit Vektoren** (etwa **KI lokal – Ähnlichkeit** und **KI lokal – Ähnlichkeit Stufe 2**): Die Vektoren liefert immer nur eins. Ohne Wahl ist es wie bisher das erste nach seiner Kennung. Wählen kannst du auf der Seite des anderen Pakets mit **Vektoren von diesem Paket**. Vorher fragt Ablago nach und nennt, wie lange das Nachrechnen ungefähr dauert – aus der Zahl der Dokumente und der Zeit, die das Paket bisher je Dokument gebraucht hat. Hat es noch keine Dokumente gerechnet, steht dort nur, dass es auf kleinen Geräten (etwa einem Raspberry Pi) Stunden dauern kann. Während des Wechsels:
 
 - rechnet das neue Paket den Bestand im Hintergrund nach, gedrosselt wie unten beschrieben; den Fortschritt zeigt die Zeile **Wechsel zu …**;
 - sucht Ablago weiter mit den Vektoren des bisherigen Pakets – „Ähnliche Dokumente“ und ähnliche Treffer bleiben also vollständig;

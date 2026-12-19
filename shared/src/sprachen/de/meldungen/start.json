@@ -91,6 +91,7 @@
   "verwaltung.modell-abfragen": "Modell abfragen",
   "verwaltung.antwort-auf-dms-vektor": "Antwort auf „dms:vektor“ unbrauchbar: {message}",
   "verwaltung.der-paket-laeufer-laeuft": "Der Paket-Läufer läuft gerade nicht.",
+  "verwaltung.abgleich-niemand": "Abgleich übersprungen: Der Benutzer ist nicht mehr verbunden, deaktiviert oder darf das Paket nicht mehr nutzen.",
   "verwaltung.keine-antwort-innerhalb-von": "Keine Antwort innerhalb von {ms} ms.",
   "verwaltung.der-paket-laeufer-hat": "Der Paket-Läufer hat nicht geantwortet.",
   "verwaltung.das-paket-hat-keinen": "Das Paket hat keinen Code mehr.",
@@ -118,5 +119,6 @@
   "netz.ursache.ipv6": "Keine Verbindung zu {adresse} – Netz ohne IPv6?",
   "netz.ursache.verweigert": "Node.js verweigert den Netzzugriff ({code}).",
   "netz.ursache.name": "Der Name lässt sich nicht auflösen ({code}).",
-  "netz.ursache.adresse": "{code} bei {adresse}"
+  "netz.ursache.adresse": "{code} bei {adresse}",
+  "verwaltung.netz-fuer-benutzer": " (für Benutzer {benutzer})"
 }

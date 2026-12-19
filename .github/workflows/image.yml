@@ -256,6 +256,8 @@ jobs:
           ABLAGO_EINGANG: ${{ runner.temp }}/rauchtest-eingang
           PORT: '3000'
           ABLAGO_VERSION: rauchtest
+          # Testdaten-Erzeuger (#1919): Kern-Beispiele und Lasttest-Daten gibt es nur damit.
+          ABLAGO_LASTTEST_DATEN: ja
           # Ein Prozess wie bisher: Ohne ABLAGO_PROZESSE nähme Ablago seit #1309 auf diesem Runner (4 Kerne, 16 GB) zwei.
           ABLAGO_PROZESSE: '1'
       # Playwright mit fester Version aus web/rauchtest/package.json und eigenem Lockfile (#289, #1272), nur Chromium.
@@ -375,6 +377,8 @@ jobs:
           ABLAGO_EINGANG: ${{ runner.temp }}/rauchtest-eingang
           PORT: '3000'
           ABLAGO_VERSION: rauchtest
+          # Testdaten-Erzeuger (#1919): Kern-Beispiele und Lasttest-Daten gibt es nur damit.
+          ABLAGO_LASTTEST_DATEN: ja
           ABLAGO_PROZESSE: '2'
       - name: Browser aus dem Zwischenspeicher
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -1239,7 +1243,8 @@ jobs:
 
   # Handbücher für die Hilfeseite: help.ablago.app entsteht seit 5.12.2026 in motom001/dms-grundlagen (site/KONZEPT.md dort).
   # Dafür hängt jedes Release die gebauten Handbücher (Artefakt „handbuch“ aus handbuch.yml, ohne Startseite) als
-  # handbuch.tar.gz an; dms-grundlagen holt sie ohne Token ab. Scheitert das, bleibt das Release gültig – nur die
+  # handbuch.tar.gz an; dms-grundlagen holt sie ohne Token ab. Dazu die eingebaute Hilfe mit Bildern zum Nachladen (#2115:
+  # hilfe-mit-bildern.tar.gz und .sha256). Scheitert das, bleibt das Release gültig – nur die
   # Hilfeseite zeigt dann bis zum nächsten Release den alten Stand.
   handbuch-anhaengen:
     needs: [version, handbuch]
@@ -1254,6 +1259,11 @@ jobs:
         with:
           name: handbuch
           path: gebaut
+      # Eingebaute Hilfe mit Bildern zum Nachladen in der Werkbank (#2115), mit Prüfsumme.
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: hilfe-mit-bildern
+          path: mit-bildern
       - name: An das Release hängen
         env:
           GH_TOKEN: ${{ github.token }}
@@ -1264,4 +1274,5 @@ jobs:
             test -f "gebaut/$h/index.html" || { echo "::error title=Handbuch fehlt::$h"; exit 1; }
           done
           tar -czf handbuch.tar.gz -C gebaut .
-          gh release upload "$TAG" --clobber handbuch.tar.gz --repo "$REPO"
+          (cd mit-bildern && sha256sum -c hilfe-mit-bildern.tar.gz.sha256)
+          gh release upload "$TAG" --clobber handbuch.tar.gz mit-bildern/hilfe-mit-bildern.tar.gz mit-bildern/hilfe-mit-bildern.tar.gz.sha256 --repo "$REPO"

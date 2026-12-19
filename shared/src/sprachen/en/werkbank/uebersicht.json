@@ -132,7 +132,6 @@
   "uebersicht.hinweise-titel": "Notes",
   "uebersicht.alles-eingerichtet": "All set up.",
   "uebersicht.es-gibt-gerade-nichts": "{b} There’s nothing to do right now.",
-  "uebersicht.aufgaben-2": "Tasks",
   "uebersicht.texterkennung": "Text recognition",
   "uebersicht.in-der-warteschlange-mit": "in the queue · {zahl} with errors",
   "uebersicht.nicht-eingerichtet": "not set up",
@@ -161,6 +160,9 @@
   "uebersicht.bereiche-ausgeblendet_other": "{anzahl} areas hidden{wert}",
   "uebersicht.offen": "open",
   "uebersicht.empfohlen": "Recommended packages.",
+  "uebersicht.paket-bitte": "Request for the package “{paket}”.",
+  "uebersicht.paket-bitte.text": "{von} asks for it: a letter in “New post” looks like “{typ}” from this package.",
+  "uebersicht.paket-bitte.knopf": "View package",
   "uebersicht.empfohlen.text": "Most installations need these packages:",
   "uebersicht.empfohlen.texterkennung": "Text recognition",
   "uebersicht.empfohlen.texterkennung.satz": "so scans become searchable.",
@@ -172,5 +174,13 @@
   "uebersicht.neu-laden.titel": "Reload notes and status",
   "uebersicht.ort.titel": "You are in administration",
   "uebersicht.ort.text": "This is where you set up Ablago. Your documents are in the {ablage}.",
-  "uebersicht.ort.ablage": "Library"
+  "uebersicht.ort.ablage": "Library",
+  "uebersicht.zu-tun": "To do for you",
+  "uebersicht.zu-tun.leer": "Nothing to do",
+  "uebersicht.zu-tun.unter_one": "open note",
+  "uebersicht.zu-tun.unter_other": "open notes",
+  "uebersicht.aufgaben-in-der-ablage_one": "One task open in the library",
+  "uebersicht.aufgaben-in-der-ablage_other": "{zahl} tasks open in the library",
+  "uebersicht.zu-tun.warnungen_one": "one of them a warning",
+  "uebersicht.zu-tun.warnungen_other": "{zahl} of them warnings"
 }

@@ -28,7 +28,10 @@ export class Paketlaeufer extends PaketlaeuferPakete implements PaketLaeufer {
     this.grenzen = { ...STANDARD_GRENZEN, ...o.grenzen };
     o.dienst.ereignisWecker = () => void this.stelleZu();
     // Vektoren (#442): Der Kern fragt das Paket mit dms:vektoren nach dem Vektor eines Suchbegriffs.
-    o.dienst.suche.vektorAnbieter = { paket: () => this.vektorPaket(), vektorFuer: (t, ms, art) => this.vektorFuer(t, ms, art) };
+    o.dienst.suche.vektorAnbieter = {
+      paket: () => this.vektorPaket(),
+      vektorFuer: (t, ms, art, ohneKopf) => this.vektorFuer(t, ms, art, ohneKopf),
+    };
     // „Frag deine Ablage“ (#444): Das Paket mit dms:antworten beantwortet Fragen aus den Ausschnitten des Kerns.
     o.dienst.fragen.anbieter = {
       paket: () => this.paketMit('dms:antworten'),
@@ -128,6 +131,39 @@ export class Paketlaeufer extends PaketlaeuferPakete implements PaketLaeufer {
   async aktion(paket: string, aktion: string, einstellungen: Record<string, unknown>): Promise<string> {
     if (this.o.pausiert?.()) throw new Error('Während der Wartung laufen keine Pakete. Bitte danach noch einmal.');
     const r = await this.rufe(paket, 'aktion', { aktion, einstellungen });
+    if (!r.ok) throw new Error(r.fehler ?? 'Die Aktion ist fehlgeschlagen.');
+    return r.text || 'Erledigt.';
+  }
+
+  /**
+   * Aktion für einen Benutzer (#2163): mit seinen Einstellungen je Benutzer und `benutzer` im Aufruf. Leerer Zugriff wie
+   * bei der Prüffunktion – keine Mappe, keine Dokumente, den eigenen Speicher nur lesen; was das Paket für den Benutzer
+   * lesen darf, kommt mit #2165.
+   */
+  async benutzerAktion(
+    paket: string,
+    aktion: string,
+    einstellungen: Record<string, unknown>,
+    benutzer: { id: string; sprache: string | null; zeitzone: string; netz: { adresse: string | null; heimnetz: boolean }; titel: boolean },
+  ): Promise<string> {
+    if (this.o.pausiert?.()) throw new Error('Während der Wartung laufen keine Pakete. Bitte danach noch einmal.');
+    const { netz, titel, ...wer } = benutzer;
+    const r = await this.alleinFuer(paket, wer.id, false, () =>
+      this.rufe(
+        paket,
+        'aktion',
+        { aktion, einstellungen, benutzer: wer },
+        {
+          vorrang: true,
+          ohneInhalt: true,
+          zugang: { zugang: { mappe: {}, dokumente: {} }, dateien: [] },
+          // Netz nur für diesen Benutzer (#2164): zu seiner Adresse, im Protokoll mit seiner Id.
+          benutzer: { id: wer.id, ...netz },
+          // Lesen nur mit den Rechten dieser Person (#2165): Termine und eigene offene Aufgaben.
+          jeBenutzer: { benutzer: wer.id, titel },
+        },
+      ),
+    );
     if (!r.ok) throw new Error(r.fehler ?? 'Die Aktion ist fehlgeschlagen.');
     return r.text || 'Erledigt.';
   }

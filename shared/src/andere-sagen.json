@@ -1,0 +1,240 @@
+{
+  "de": {
+    "AGB": [
+      "Beiblatt"
+    ],
+    "Akte": [
+      "Mappe"
+    ],
+    "Aktenart": [
+      "Mappentyp"
+    ],
+    "Anwendungskennwort": [
+      "App-Kennwort"
+    ],
+    "App-Passwort": [
+      "App-Kennwort"
+    ],
+    "App-spezifisches Passwort": [
+      "App-Kennwort"
+    ],
+    "Aufgabenliste": [
+      "Zu erledigen"
+    ],
+    "Backup": [
+      "Sicherung"
+    ],
+    "Benennungsschema": [
+      "Namensregel"
+    ],
+    "Briefe": [
+      "Post"
+    ],
+    "Cloud-Container": [
+      "Gerät, auf dem Ablago läuft"
+    ],
+    "Datei": [
+      "Dokument"
+    ],
+    "Datei-Anfrage": [
+      "Dokumente anfordern",
+      "Hochlade-Link"
+    ],
+    "Dateien einsammeln": [
+      "Dokumente anfordern"
+    ],
+    "Dateinamensschema": [
+      "Namensregel"
+    ],
+    "Datenauskunft": [
+      "Auskunft"
+    ],
+    "Datensicherung": [
+      "Sicherung"
+    ],
+    "digitale Ablage": [
+      "DMS"
+    ],
+    "Dokumentenmanagement": [
+      "DMS"
+    ],
+    "Dokumentenverwaltung": [
+      "DMS"
+    ],
+    "DSGVO-Auskunft": [
+      "Auskunft"
+    ],
+    "Filter": [
+      "Ansicht"
+    ],
+    "gespeicherte Suche": [
+      "Ansicht"
+    ],
+    "Heimserver": [
+      "Gerät, auf dem Ablago läuft"
+    ],
+    "Host": [
+      "Gerät, auf dem Ablago läuft"
+    ],
+    "Kleingedrucktes": [
+      "Beiblatt"
+    ],
+    "Krankheit": [
+      "Abwesenheit"
+    ],
+    "Link": [
+      "Verweis"
+    ],
+    "Mülleimer": [
+      "Papierkorb"
+    ],
+    "Nachweise": [
+      "Beleg"
+    ],
+    "Namensmuster": [
+      "Namensregel"
+    ],
+    "NAS": [
+      "Gerät, auf dem Ablago läuft"
+    ],
+    "Ordner": [
+      "Mappe"
+    ],
+    "papierloses Büro": [
+      "DMS"
+    ],
+    "Posteingang": [
+      "Post"
+    ],
+    "Reiter": [
+      "Register"
+    ],
+    "Scan": [
+      "Dokument"
+    ],
+    "Selbstauskunft": [
+      "Auskunft"
+    ],
+    "Server": [
+      "Gerät, auf dem Ablago läuft"
+    ],
+    "Steuerunterlagen": [
+      "Beleg"
+    ],
+    "Tab": [
+      "Register"
+    ],
+    "Termin": [
+      "Erinnerung"
+    ],
+    "To-do-Liste": [
+      "Zu erledigen"
+    ],
+    "Unterlagen für den Steuerberater": [
+      "Beleg"
+    ],
+    "Upload-Link": [
+      "Dokumente anfordern",
+      "Hochlade-Link"
+    ],
+    "Urlaub": [
+      "Abwesenheit"
+    ],
+    "Verknüpfung": [
+      "Verweis"
+    ],
+    "Vorgang": [
+      "Mappe"
+    ],
+    "Wiedervorlage": [
+      "Erinnerung"
+    ]
+  },
+  "en": {
+    "case": [
+      "Folder"
+    ],
+    "documents for the tax adviser": [
+      "Receipt"
+    ],
+    "file": [
+      "Document",
+      "Folder"
+    ],
+    "file naming pattern": [
+      "Naming rule"
+    ],
+    "filter": [
+      "View"
+    ],
+    "follow-up": [
+      "Reminder"
+    ],
+    "holiday": [
+      "Absence"
+    ],
+    "inbox": [
+      "Post"
+    ],
+    "leave": [
+      "Absence"
+    ],
+    "letters": [
+      "Post"
+    ],
+    "link": [
+      "Link (field)"
+    ],
+    "naming scheme": [
+      "Naming rule"
+    ],
+    "proof": [
+      "Receipt"
+    ],
+    "record": [
+      "Folder"
+    ],
+    "record type": [
+      "Folder type"
+    ],
+    "recycle bin": [
+      "Bin"
+    ],
+    "relation": [
+      "Link (field)"
+    ],
+    "resubmission": [
+      "Reminder"
+    ],
+    "saved search": [
+      "View"
+    ],
+    "scan": [
+      "Document"
+    ],
+    "small print": [
+      "Enclosure"
+    ],
+    "tab": [
+      "Tab"
+    ],
+    "task list": [
+      "To do"
+    ],
+    "tax documents": [
+      "Receipt"
+    ],
+    "terms and conditions": [
+      "Enclosure"
+    ],
+    "to-do list": [
+      "To do"
+    ],
+    "trash": [
+      "Bin"
+    ],
+    "vacation": [
+      "Absence"
+    ]
+  }
+}

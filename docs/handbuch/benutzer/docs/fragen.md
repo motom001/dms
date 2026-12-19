@@ -1,5 +1,8 @@
 # Häufige Fragen
 
+??? question "Kann das Papier nach dem Scannen weg?"
+    Oft ja. **Aufheben** solltest du Urkunden, Zeugnisse, Testament, Vollmachten und alles, was selbst etwas beweist oder einen Wert hat. **Weg kann** meist, was du nur zum Nachlesen brauchst: Kontoauszüge, Werbung, die meisten Rechnungen. Für einige Belege gelten Fristen, etwa zwei Jahre für Handwerkerrechnungen am Haus. Die ganze Liste steht unter [Original behalten oder vernichten?](original.md). Das ist keine Rechts- oder Steuerberatung.
+
 ??? question "Ich sehe die Werkbank nicht."
     Die Werkbank gibt es nur für Personen, die Ablago verwalten dürfen – und auch für sie erst nach **Ablago verwalten** im Menü unter ihrem Namen. Sonst arbeitest du nur in der Ablage.
 
@@ -10,7 +13,7 @@
     Dafür gibt es mehrere Gründe:
 
     - Von diesem Mappentyp legt man in der Ablage keine Mappen an – zum Beispiel *Benutzer*. Die entstehen in der Werkbank unter *Benutzer*.
-    - Du darfst Mappen dieses Mappentyps nicht anlegen, oder du darfst in dieser Ansicht nicht anlegen. Beides steht in den Berechtigungen; was für dich gilt, steht unter Mein Konto unter [Meine Rechte](profil.md#meine-rechte).
+    - Du darfst Mappen dieses Mappentyps nicht anlegen, oder du darfst in dieser Ansicht nicht anlegen. Beides steht in den Berechtigungen; was für dich gilt, steht unter Mein Konto unter [Meine Berechtigungen](profil.md#meine-rechte).
     - Die Ansicht zeigt mehrere Mappentypen. Lege die Mappe dann in der Ansicht des einzelnen Mappentyps an.
     - Bei *Post* heißt der Knopf **+ Post** (siehe [Post](post.md)).
 
@@ -28,7 +31,7 @@
     - Bei *Post* setzt Ablago *Kanal* und *Zugeordnet zu* selbst.
 
 ??? question "Ich sehe eine Mappe oder Ansicht nicht, die andere sehen."
-    Wer Ablago verwaltet, kann festlegen, wer welche Mappen lesen und welche Ansichten sehen darf – zum Beispiel nur die „Eltern“. Was du je Mappentyp darfst, steht unter Mein Konto unter [Meine Rechte](profil.md#meine-rechte). Brauchst du Zugriff, frag, wer Ablago verwaltet.
+    Wer Ablago verwaltet, kann festlegen, wer welche Mappen lesen und welche Ansichten sehen darf – zum Beispiel nur die „Eltern“. Was du je Mappentyp darfst, steht unter Mein Konto unter [Meine Berechtigungen](profil.md#meine-rechte). Brauchst du Zugriff, frag, wer Ablago verwaltet.
 
 ??? question "Eine Mappe ist plötzlich unter „Zu erledigen“."
     Dann hast du an ihr eine offene Aufgabe. Was zu tun ist, steht oben in der Mappe. Mögliche Gründe:

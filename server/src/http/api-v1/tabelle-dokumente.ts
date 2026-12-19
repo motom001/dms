@@ -94,7 +94,16 @@ export const V1_DOKUMENTE: V1[] = [
     zusammenfassung: 'Volltext eines Dokuments',
     beschreibung: 'Textebene des PDFs oder Ergebnis der Texterkennung; text ist null, solange es keinen gibt (siehe ocr.stand).',
     intern: { methode: 'GET', pfad: '/api/dokumente/:id/volltext' },
-    parameter: [id('des Dokuments')],
+    parameter: [
+      id('des Dokuments'),
+      {
+        name: 'fuer',
+        wo: 'query',
+        typ: 'string',
+        beschreibung:
+          'vektor (#1712): zusätzlich textOhneKopf – der Text ohne eigene Anschrift, Absenderzeile, Briefkopf und Fußzeile, für Pakete mit Vektoren',
+      },
+    ],
     antwort: 'Volltext',
   },
   {
@@ -551,7 +560,10 @@ export const V1_DOKUMENTE: V1[] = [
     beschreibung:
       'Sucht das Dokument mit dieser Archivnummer (#345, auch mit „DMS-ASN:“ davor); 404, wenn es keins gibt oder die Mappe nicht lesbar ist.',
     intern: { methode: 'GET', pfad: '/api/archivnummern/:nr' },
-    parameter: [{ name: 'nr', wo: 'path', typ: 'string', pflicht: true, beschreibung: 'Archivnummer, z. B. A-000123' }],
+    parameter: [
+      { name: 'nr', wo: 'path', typ: 'string', pflicht: true, beschreibung: 'Archivnummer, z. B. A-000123' },
+      { name: 'ohneTreffer', wo: 'query', typ: 'string', beschreibung: '„leer“: ohne Treffer 204 statt 404 (#2209)' },
+    ],
     antwort: 'ArchivnummerTreffer',
   },
   {

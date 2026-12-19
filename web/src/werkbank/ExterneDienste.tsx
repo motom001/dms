@@ -1,19 +1,21 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
-import { WARNUNG_AB, type KostenEinstellung, type Preis } from '../../../shared/src/extern';
+import { WARNUNG_AB, type ExternerDienst, type KostenEinstellung, type Preis } from '../../../shared/src/extern';
 import { gebietsschema } from '../../../shared/src/sprache';
 import { ApiFehler } from '../api/anfrage';
 import { betriebApi, type ExternKosten, type ExterneDiensteStand, type ExternSummeZeile, type ExternZeile } from '../api/betrieb';
-import { paketeApi, type ExternUebersicht } from '../api/pakete';
+import { paketeApi, type ExternFehler, type ExternUebersicht } from '../api/pakete';
 import { Feld, HakenFeld, Knopf } from '../bausteine';
 import { Hilfe } from '../Hilfe';
-import { Speicherleiste, useEntwurf } from '../Speicherleiste';
+import { useEntwurf } from '../Speicherleiste';
+import { Link } from '../ort';
+import { GrenzenVerweis } from './Speicherplatz';
 import { useTeilMelden, type Melde } from './sammelleiste';
-import { t } from '../sprache';
+import { t, tn } from '../sprache';
 
 /**
  * Externe Dienste (#565, Werkbank → Systemzustand): je Dienst Mittelwert, p50, p95, Fehler und Zeitüberschreitungen der
  * letzten Stunde bzw. 24 Stunden; darunter die KI-Kosten eines Monats (je Paket, Person, Funktion, teuerste Aufrufe)
- * mit Preisen je 1 Mio. Token und Monatsbudget. Nur Metadaten – nie Fragen, Antworten, Mails oder Adressen.
+ * (Preise je 1 Mio. Token und Monatsbudget stellt man seit #1603 unter Grenzen und Warnungen ein). Nur Metadaten – nie Fragen, Antworten, Mails oder Adressen.
  */
 
 const zahl = (n: number) => n.toLocaleString(gebietsschema());
@@ -94,7 +96,22 @@ function Rollrahmen({ beschriftung, children }: { beschriftung: string; children
   );
 }
 
-export function Kennzahlen({ u, pakete }: { u: ExternUebersicht; pakete?: Record<string, string> }) {
+/** Filter der Fehlerliste (#2205): ein Dienst (und Paket) aus der Tabelle. */
+interface FehlerAuswahl {
+  dienst: ExternerDienst;
+  paket: string | null;
+}
+
+export function Kennzahlen({
+  u,
+  pakete,
+  zeigeFehler,
+}: {
+  u: ExternUebersicht;
+  pakete?: Record<string, string>;
+  /** #2205: Die Zahl der Fehler bzw. Zeitüberschreitungen ist ein Knopf, der die Fehlerliste darauf filtert. */
+  zeigeFehler?: (a: FehlerAuswahl) => void;
+}) {
   if (!u.dienste.length) return <p className="leise">{t('systemzustand.extern.keine', { anzahl: u.stunden })}</p>;
   return (
     <Rollrahmen beschriftung={t('systemzustand.extern.titel')}>
@@ -117,16 +134,27 @@ export function Kennzahlen({ u, pakete }: { u: ExternUebersicht; pakete?: Record
           {u.dienste.map((d) => (
             <tr key={`${d.dienst}-${d.paket ?? ''}`}>
               <td>
-                {dienstName(d.dienst)}
-                {d.paket ? <span className="leise"> · {pakete?.[d.paket] ?? d.paket}</span> : null}
+                {/* Nach dem Paket benannt (#2195), etwa „KBA-Abruf · Dienst im Netz“. */}
+                {d.paket ? (
+                  <>
+                    {pakete?.[d.paket] ?? d.paket}
+                    <span className="leise"> · {dienstName(d.dienst)}</span>
+                  </>
+                ) : (
+                  dienstName(d.dienst)
+                )}
               </td>
               <td className="rechts">{zahl(d.anzahl)}</td>
               <td className="rechts">{ms(d.mittelMs)}</td>
               <td className="rechts">{ms(d.p50Ms)}</td>
               <td className="rechts">{ms(d.p95Ms)}</td>
               <td className="rechts">{ms(d.ersteMs)}</td>
-              <td className={`rechts${d.fehler ? ' fehlertext' : ''}`}>{zahl(d.fehler)}</td>
-              <td className={`rechts${d.zeit ? ' fehlertext' : ''}`}>{zahl(d.zeit)}</td>
+              <td className={`rechts${d.fehler ? ' fehlertext' : ''}`}>
+                <FehlerZahl n={d.fehler} name={dienstName(d.dienst)} zeige={zeigeFehler && (() => zeigeFehler(d))} />
+              </td>
+              <td className={`rechts${d.zeit ? ' fehlertext' : ''}`}>
+                <FehlerZahl n={d.zeit} name={dienstName(d.dienst)} zeige={zeigeFehler && (() => zeigeFehler(d))} />
+              </td>
               <td className="rechts">{t('systemzustand.extern.hin-zurueck', { hin: groesse(d.hin), zurueck: groesse(d.zurueck) })}</td>
               <td className="rechts">
                 {d.tokenEin || d.tokenAus ? t('systemzustand.extern.token-ein-aus', { ein: zahl(d.tokenEin), aus: zahl(d.tokenAus) }) : '–'}
@@ -139,6 +167,113 @@ export function Kennzahlen({ u, pakete }: { u: ExternUebersicht; pakete?: Record
   );
 }
 
+/** So lange hält der Server das Protokoll; ältere Fehler haben keinen Weg mehr dorthin (#2205). */
+const PROTOKOLL_MS = 24 * 3_600_000;
+
+/** Zahl der Fehler in der Tabelle; über 0 ein Knopf, der die Fehlerliste darauf filtert (#2205). */
+function FehlerZahl({ n, name, zeige }: { n: number; name: string; zeige?: () => void }) {
+  if (!n || !zeige) return <>{zahl(n)}</>;
+  return (
+    <Knopf groesse="klein" className="fehlertext" onClick={zeige} aria-label={t('systemzustand.extern.fehler.zeigen', { anzahl: n, name })}>
+      {zahl(n)}
+    </Knopf>
+  );
+}
+
+/**
+ * Fehlerliste (#2205): je Fehler Zeit, Dienst, Funktion und die Meldung, dazu der Weg zum Dokument, zur Mappe oder zum
+ * Postfach, um das es ging, und „Im Protokoll“ an die Zeile dieses Fehlers. Gefiltert auf einen Dienst aus der Tabelle;
+ * „Alle Fehler“ hebt den Filter auf.
+ */
+function Fehlerliste({
+  liste,
+  auswahl,
+  setzeAuswahl,
+  offen,
+  setzeOffen,
+  pakete,
+}: {
+  liste: ExternFehler[];
+  auswahl: FehlerAuswahl | null;
+  setzeAuswahl: (a: FehlerAuswahl | null) => void;
+  offen: boolean;
+  setzeOffen: (o: boolean) => void;
+  pakete?: Record<string, string>;
+}) {
+  const gezeigt = auswahl ? liste.filter((z) => z.dienst === auswahl.dienst && z.paket === auswahl.paket) : liste;
+  const name = (d: ExternerDienst, p: string | null) => (p ? `${dienstName(d)} · ${pakete?.[p] ?? p}` : dienstName(d));
+  return (
+    <details
+      className="extern-fehler klein"
+      id="externe-dienste-fehler"
+      open={offen}
+      onToggle={(e) => setzeOffen((e.currentTarget as HTMLDetailsElement).open)}>
+      <summary>
+        {auswahl
+          ? t('systemzustand.extern.fehler.titel-von', { name: name(auswahl.dienst, auswahl.paket), anzahl: gezeigt.length })
+          : t('systemzustand.extern.fehler.titel', { anzahl: liste.length })}
+      </summary>
+      {auswahl && (
+        <Knopf groesse="klein" onClick={() => setzeAuswahl(null)}>
+          {t('systemzustand.extern.fehler.alle')}
+        </Knopf>
+      )}
+      {!gezeigt.length ? (
+        <p className="leise">{t('systemzustand.extern.fehler.keine')}</p>
+      ) : (
+        <ul className="extern-fehlerliste">
+          {gezeigt.map((z, i) => (
+            <li key={z.id ?? i}>
+              <span className="leise">
+                {zeit(z.zeit)} · {name(z.dienst, z.paket)} · {funktionName(z.funktion)} ·{' '}
+                {t.frei(`systemzustand.extern.ergebnis.${z.ergebnis}`)}
+              </span>
+              <span className="extern-meldung">{z.meldung || t('systemzustand.extern.fehler.ohne-meldung')}</span>
+              <span className="extern-wege">
+                {z.ziel && (
+                  <Link to={z.ziel.pfad} className="verweis">
+                    {t.frei(`systemzustand.extern.fehler.ziel.${z.ziel.art}`)}
+                  </Link>
+                )}
+                {z.kennung && Date.now() - Date.parse(z.zeit) < PROTOKOLL_MS && (
+                  <Link to={`/werkbank/protokoll?suche=${encodeURIComponent(z.kennung)}`} className="verweis">
+                    {t('systemzustand.extern.fehler.protokoll')}
+                  </Link>
+                )}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </details>
+  );
+}
+
+/** Tabelle, Fehlerliste (wenn es Fehler gibt) und die letzten Aufrufe – im Systemzustand und je Paket gleich. */
+function KennzahlenUndFehler({ u, pakete }: { u: ExternUebersicht; pakete?: Record<string, string> }) {
+  const [auswahl, setAuswahl] = useState<FehlerAuswahl | null>(null);
+  const [offen, setOffen] = useState(false);
+  const fehler = u.fehler ?? [];
+  const zeige = (a: FehlerAuswahl) => {
+    setAuswahl({ dienst: a.dienst, paket: a.paket });
+    setOffen(true);
+    requestAnimationFrame(() => {
+      const ziel = document.querySelector<HTMLElement>('#externe-dienste-fehler > summary');
+      ziel?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      ziel?.focus({ preventScroll: true });
+    });
+  };
+  return (
+    <>
+      <Kennzahlen u={u} pakete={pakete} zeigeFehler={fehler.length ? zeige : undefined} />
+      {fehler.length > 0 && (
+        <Fehlerliste liste={fehler} auswahl={auswahl} setzeAuswahl={setAuswahl} offen={offen} setzeOffen={setOffen} pakete={pakete} />
+      )}
+      <Letzte liste={u.letzte} pakete={pakete} />
+    </>
+  );
+}
+
 /** Die letzten Aufrufe: Zeit, Dienst, Funktion, Dauer, Ergebnis. */
 function Letzte({ liste, pakete }: { liste: ExternZeile[]; pakete?: Record<string, string> }) {
   if (!liste.length) return null;
@@ -148,8 +283,8 @@ function Letzte({ liste, pakete }: { liste: ExternZeile[]; pakete?: Record<strin
       <ul>
         {liste.slice(0, 20).map((z, i) => (
           <li key={z.id ?? i} className={z.ergebnis === 'ok' ? undefined : 'fehlertext'}>
-            {zeit(z.zeit)} · {dienstName(z.dienst)}
-            {z.paket ? ` (${pakete?.[z.paket] ?? z.paket})` : ''} · {funktionName(z.funktion)} · {ms(z.ms)}
+            {zeit(z.zeit)} · {z.paket ? `${pakete?.[z.paket] ?? z.paket} (${dienstName(z.dienst)})` : dienstName(z.dienst)} ·{' '}
+            {funktionName(z.funktion)} · {ms(z.ms)}
             {z.ergebnis === 'ok' ? '' : ` · ${t.frei(`systemzustand.extern.ergebnis.${z.ergebnis}`)}`}
           </li>
         ))}
@@ -174,14 +309,7 @@ export function ExterneDiensteAbschnitt({ z }: { z: ExternZustand }) {
         </div>
       )}
       {s?.budget.warnung && <BudgetHinweis b={s.budget} />}
-      {!s ? (
-        !z.fehler && <p className="leise">{t('systemzustand.extern.lade')}</p>
-      ) : (
-        <>
-          <Kennzahlen u={s} pakete={s.pakete} />
-          <Letzte liste={s.letzte} pakete={s.pakete} />
-        </>
-      )}
+      {!s ? !z.fehler && <p className="leise">{t('systemzustand.extern.lade')}</p> : <KennzahlenUndFehler u={s} pakete={s.pakete} />}
       <p className="leise klein">{t('systemzustand.extern.datenschutz')}</p>
     </div>
   );
@@ -228,12 +356,7 @@ export function PaketExternBlock({ paket }: { paket: string }) {
       <p className="leise klein">{t('systemzustand.extern.paket.text')}</p>
       <Zeitraum stunden={stunden} setze={setStunden} />
       {fehler && <p className="fehlertext">{fehler}</p>}
-      {u && (
-        <>
-          <Kennzahlen u={u} />
-          <Letzte liste={u.letzte} />
-        </>
-      )}
+      {u && <KennzahlenUndFehler u={u} />}
     </>
   );
 }
@@ -259,18 +382,8 @@ const alsEingabe = (e: KostenEinstellung, pakete: Array<{ id: string }>): Eingab
 });
 const zahlAus = (x: string) => (x.trim() === '' ? 0 : Number(x.replace(',', '.')));
 
-/** Werkbank → Systemzustand → KI-Kosten und Budget. */
-export function KiKostenAbschnitt({
-  sichtbar,
-  nachAenderung,
-  melde,
-}: {
-  sichtbar: boolean;
-  nachAenderung?: () => void;
-  /** Auf dem Systemzustand: bei der einen Speicherleiste der Seite anmelden (#1290). */
-  melde?: Melde;
-}) {
-  const [monat, setMonat] = useState<string>();
+/** Kosten eines Monats laden (ohne Monat: der laufende). */
+function useKosten(sichtbar: boolean, monat?: string) {
   const [k, setK] = useState<ExternKosten | null>(null);
   const [fehler, setFehler] = useState<string>();
   const laden = useCallback(async () => {
@@ -284,6 +397,13 @@ export function KiKostenAbschnitt({
   useEffect(() => {
     if (sichtbar) void laden();
   }, [sichtbar, laden]);
+  return { k, setK, fehler };
+}
+
+/** Werkbank → Systemzustand → KI-Kosten und Budget. Preise und Budget stellt man seit #1603 unter „Grenzen und Warnungen“ ein. */
+export function KiKostenAbschnitt({ sichtbar }: { sichtbar: boolean }) {
+  const [monat, setMonat] = useState<string>();
+  const { k, fehler } = useKosten(sichtbar, monat);
   if (!k)
     return fehler ? (
       <div className="blatt" id="ki-kosten">
@@ -351,14 +471,9 @@ export function KiKostenAbschnitt({
       />
       <h3 className="h4">{t('systemzustand.extern.kosten.teuerste')}</h3>
       <Teuerste k={k} name={name} />
-      <KostenEinstellungen
-        k={k}
-        melde={melde}
-        gespeichert={(x) => {
-          setK(x);
-          nachAenderung?.();
-        }}
-      />
+      <p className="leise klein" id="ki-kosten-stand">
+        {t('werkbank.grenzen.ki.stand')} <GrenzenVerweis marke="ki-kosten" />
+      </p>
       <p className="leise klein">{t('systemzustand.extern.kosten.datenschutz', { tage: k.rohTage, monate: k.monateAufbewahrt })}</p>
     </div>
   );
@@ -476,7 +591,41 @@ function Teuerste({ k, name }: { k: ExternKosten; name: { paket: (x: string | nu
 }
 
 /** Preise je 1 Mio. Token je KI-Paket, Währung, Monatsbudget, harte Grenze. */
-function KostenEinstellungen({ k, gespeichert, melde }: { k: ExternKosten; gespeichert: (x: ExternKosten) => void; melde?: Melde }) {
+/**
+ * Preise und Budget der KI (#565) – seit #1603 unter Einstellungen → Grenzen und Warnungen; die Kosten je Monat zeigt
+ * weiter der Systemzustand. `melde` meldet sie bei der einen Speicherleiste der Seite an (#1290).
+ */
+export function KiKostenGrenzen({ melde }: { melde: Melde }) {
+  const { k, setK, fehler } = useKosten(true);
+  return (
+    <div className="blatt" id="ki-kosten">
+      <h2 className="h3">
+        {t('systemzustand.extern.kosten.einstellungen')} <Hilfe ort="werkbank.kikosten" />
+      </h2>
+      <p className="leise">
+        {tn('werkbank.grenzen.ki.text', {
+          link: (
+            <Link to="/werkbank/systemzustand#ki-kosten" className="verweis">
+              {t('werkbank.bereich.systemzustand.name')}
+            </Link>
+          ),
+        })}
+      </p>
+      {fehler && (
+        <div className="hinweis schlecht">
+          <p>{fehler}</p>
+        </div>
+      )}
+      {k ? (
+        <KostenEinstellungen k={k} melde={melde} gespeichert={setK} />
+      ) : (
+        !fehler && <p className="leise">{t('werkbank.datenbank.lade')}</p>
+      )}
+    </div>
+  );
+}
+
+function KostenEinstellungen({ k, gespeichert, melde }: { k: ExternKosten; gespeichert: (x: ExternKosten) => void; melde: Melde }) {
   const basis = alsEingabe(k.einstellung, k.kiPakete);
   const [e, setE] = useState<Eingabe>(basis);
   const [felder, setFelder] = useState<Record<string, string>>({});
@@ -523,7 +672,6 @@ function KostenEinstellungen({ k, gespeichert, melde }: { k: ExternKosten; gespe
         void speichern();
       }}
       onKeyDown={ent.tasten}>
-      <h3 className="h4">{t('systemzustand.extern.kosten.einstellungen')}</h3>
       {!pakete.length ? (
         <p className="leise klein">{t('systemzustand.extern.kosten.keine-pakete')}</p>
       ) : (
@@ -595,7 +743,6 @@ function KostenEinstellungen({ k, gespeichert, melde }: { k: ExternKosten; gespe
           {meldung.text}
         </p>
       )}
-      {!melde && <Speicherleiste ent={ent} gegenstand={t('systemzustand.extern.kosten.einstellungen')} sendet={sendet} />}
     </form>
   );
 }

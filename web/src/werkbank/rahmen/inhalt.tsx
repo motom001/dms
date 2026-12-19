@@ -7,17 +7,18 @@ import { DarfWegPanel } from '../Archiv';
 import { AuskuenfteListe, AuskunftRechts } from '../Datenschutz';
 import { LoeschkonzeptPanel } from '../Loeschkonzept';
 import { LoeschprotokollPanel } from '../Loeschprotokoll';
+import { BenutzerprofilePanel } from '../Benutzerprofile';
 import { AblaufvorlageEditor, AblaufvorlagenListe } from '../Ablaufvorlagen';
 import type { useDaten } from '../../daten';
 import { t } from '../../sprache';
 import { BenutzerDetail, BenutzerListe, BenutzerNeu, SystemkontoDetail } from '../Benutzer';
 import { SichtEditor, SichtenListe } from '../Sichten';
-import { DemoPanel } from '../Demo';
-import { BeispielAblagePanel } from '../BeispielAblage';
+import { DemodatenPanel } from '../Demodaten';
 import { DesignEditor, DesignListe } from '../Designs';
 import { ProtokollDetail, ProtokollListe } from '../Protokoll';
 import { TresorPanel } from '../Verschluesselung';
 import { AufgabenEmpfaengerBlock } from '../AufgabenEmpfaenger';
+import { BenutzerDuerfenBlock } from '../DatenEinstellungen';
 import { UebersichtSeite } from '../Uebersicht';
 import { FehlermeldungDetail, FehlermeldungenListe } from '../Fehlermeldungen';
 import type { WerkbankZustaende } from './zustaende';
@@ -61,7 +62,7 @@ const waehle = (text: string) => (
   </div>
 );
 
-/** Übersicht, Fehlermeldungen, Demo, Beispiel-Ablage, Designs, Protokoll, Verschlüsselung. */
+/** Übersicht, Fehlermeldungen, Demo, Demo-Daten, Designs, Protokoll, Verschlüsselung. */
 export const pflegeSeiten = {
   // Zweigeteilt wie die Startseite der Ablage (#1284): die Seite steht breit in der Mitte, rechts nichts.
   uebersicht: ({ z }) => ({ liste: <UebersichtSeite u={z.uebersicht} />, rechts: null }),
@@ -81,8 +82,7 @@ export const pflegeSeiten = {
       waehle(t('werkbank.werkbank.waehle-links-eine-meldung'))
     ),
   }),
-  demo: () => ({ rechts: <DemoPanel /> }),
-  beispielablage: () => ({ rechts: <BeispielAblagePanel /> }),
+  demodaten: () => ({ rechts: <DemodatenPanel /> }),
   designs: ({ id }) => ({
     liste: <DesignListe offen={id} />,
     rechts: id ? <DesignEditor key={id} id={id} /> : waehle(t('werkbank.werkbank.waehle-ein-design-zum')),
@@ -163,11 +163,17 @@ export const vorlagenSeiten = {
 
 /** Benutzer: Liste, ohne Auswahl der Empfänger der Aufgaben (#719), neu, Systemkonto oder ein Benutzer. */
 export const benutzerSeiten = {
-  benutzer: ({ id, z: { benutzer, aufgabenEmpfaenger } }) => {
+  benutzer: ({ id, z: { benutzer, aufgabenEmpfaenger, daten } }) => {
     let rechts: ReactNode;
     const liste = <BenutzerListe liste={benutzer.liste} offen={id} alltag={aufgabenEmpfaenger.stand?.benutzerId ?? null} />;
-    // Ohne Auswahl (#719): wer im Alltag die Aufgaben ohne Empfänger bekommt.
-    if (!id) rechts = <AufgabenEmpfaengerBlock z={aufgabenEmpfaenger} benutzer={benutzer.liste} />;
+    // Ohne Auswahl (#719): wer im Alltag die Aufgaben ohne Empfänger bekommt; darunter, was Benutzer selbst dürfen (#1603).
+    if (!id)
+      rechts = (
+        <>
+          <AufgabenEmpfaengerBlock z={aufgabenEmpfaenger} benutzer={benutzer.liste} />
+          <BenutzerDuerfenBlock z={daten} />
+        </>
+      );
     else if (id === 'neu') rechts = <BenutzerNeu key="neu" neuLaden={benutzer.laden} />;
     else if (id?.startsWith('konto-')) rechts = <SystemkontoDetail key={id} id={id.slice(6)} />;
     else if (id) {
@@ -184,4 +190,5 @@ export const benutzerSeiten = {
     }
     return { liste, rechts };
   },
+  benutzerprofile: () => ({ rechts: <BenutzerprofilePanel /> }),
 } satisfies Seiten;

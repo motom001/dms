@@ -8,6 +8,7 @@ import { mitKern } from '../../../../shared/src/paketkern';
 import {
   ANZEIGE_SPEICHER,
   anzeigeWert,
+  PROBE_VORHANDEN,
   dateiartPasst,
   liesProbeErgebnis,
   VERLAUF_TAGE,
@@ -36,6 +37,41 @@ import { paketEinstellungen, paketSpeicher, setzePaketEinstellungen } from '../i
 import { ohneGeheimnisse } from './hilfen';
 import { AKTION_MS, type Handelnder, log } from './optionen';
 import { PaketAblauf } from './ablauf';
+
+/**
+ * Vorhandenes Dokument zum Ausprobieren (#1313), gelesen mit den Rechten der Person, die ausprobiert (aus den Routen).
+ * `dokument`: Leserecht, sonst Fehler; mit Pflicht-Stempel die gestempelte Fassung. `mitnehmen`: Darf die Person die
+ * erzeugten Dateien mitnehmen (Recht E)? Wenn ja, ist das ein Abruf in der Historie der Mappe.
+ */
+export interface ProbeQuelle {
+  dokument(id: string): Promise<{ name: string; typ: string; inhalt: Buffer; gestempelt: boolean }>;
+  mitnehmen(id: string): Promise<boolean>;
+}
+
+/**
+ * Die Datei zum Ausprobieren: hochgeladen (Base64 in `daten`) oder ein vorhandenes Dokument (`dokument`, #1313), gelesen
+ * über `quelle` mit den Rechten der Person. Geprüft: nicht leer, nicht zu groß, Dateiart wie im Manifest.
+ */
+async function probeDatei(eingabe: unknown, dateiarten: readonly string[], quelle?: ProbeQuelle) {
+  const e = (eingabe ?? {}) as { name?: unknown; typ?: unknown; daten?: unknown; dokument?: unknown };
+  const vorhanden = typeof e.dokument === 'string' && e.dokument ? e.dokument : null;
+  if (vorhanden && !quelle) throw new Fachfehler(422, t('meldungen.pakete.ausprobieren-leer'));
+  const g = vorhanden ? await quelle!.dokument(vorhanden) : null;
+  const d = g
+    ? { ...g, vorhanden }
+    : {
+        name: typeof e.name === 'string' ? e.name : 'probe',
+        typ: typeof e.typ === 'string' ? e.typ : '',
+        inhalt: Buffer.from(typeof e.daten === 'string' ? e.daten : '', 'base64'),
+        gestempelt: false,
+        vorhanden: null,
+      };
+  if (!d.inhalt.length) throw new Fachfehler(422, t('meldungen.pakete.ausprobieren-leer'));
+  if (d.inhalt.length > PROBE_DATEI_MAX) throw new Fachfehler(413, t('meldungen.pakete.ausprobieren-gross', { mb: PROBE_DATEI_MAX / MB }));
+  if (!dateiartPasst(dateiarten, d.typ))
+    throw new Fachfehler(422, t('meldungen.pakete.ausprobieren-art', { arten: dateiarten.join(', ') }));
+  return { ...d, name: d.name.slice(0, 200) };
+}
 
 /** Paket-Einstellungen. */
 export abstract class PaketEinstellungen extends PaketAblauf {
@@ -296,27 +332,22 @@ export abstract class PaketEinstellungen extends PaketAblauf {
    * Probemodus – mit den gerade eingetragenen, noch nicht gespeicherten Einstellungen (geprüft wie beim Speichern;
    * Geheimnisse „behalten“ = der gespeicherte Wert). Es kann nichts schreiben; die Datei bleibt nur im Arbeitsspeicher
    * und wird danach verworfen. Im Verlauf steht „ausprobiert von …“ ohne Inhalt und Dateiname.
+   *
+   * Vorhandenes Dokument (#1313): Statt `daten` die Id eines Dokuments aus der Ablage (`dokument`). `quelle` liest es mit
+   * den Rechten der Person, die ausprobiert (Leserecht, Pflicht-Stempel wie beim Herunterladen) – nie mit denen des
+   * Pakets. Erzeugte Dateien gehen nur zurück, wenn die Person das Dokument auch mitnehmen darf (Recht E); dann zählt
+   * das als Abruf in der Historie der Mappe. Sonst bleibt nur das Ergebnis als Text.
    */
-  async ausprobieren(id: string, eingabe: unknown, von: Handelnder): Promise<ProbeAntwort> {
+  async ausprobieren(id: string, eingabe: unknown, von: Handelnder, quelle?: ProbeQuelle): Promise<ProbeAntwort> {
     const p = (await this.d.kern.repo.listePakete()).find((x) => x.id === id);
     if (!p) throw new Fachfehler(404, t('meldungen.pakete.ist-nicht-installiert', { id }));
     const pr = p.laeufer?.reiter?.ausprobieren;
     if (!pr) throw new Fachfehler(404, t('meldungen.pakete.ausprobieren-nicht', { name: p.name }));
-    const e = (eingabe ?? {}) as { name?: unknown; typ?: unknown; daten?: unknown; werte?: unknown };
-    const datei = Buffer.from(typeof e.daten === 'string' ? e.daten : '', 'base64');
-    const typ = typeof e.typ === 'string' ? e.typ : '';
-    if (!datei.length) throw new Fachfehler(422, t('meldungen.pakete.ausprobieren-leer'));
-    if (datei.length > PROBE_DATEI_MAX) throw new Fachfehler(413, t('meldungen.pakete.ausprobieren-gross', { mb: PROBE_DATEI_MAX / MB }));
-    if (!dateiartPasst(pr.dateiarten, typ))
-      throw new Fachfehler(422, t('meldungen.pakete.ausprobieren-art', { arten: pr.dateiarten.join(', ') }));
+    const e = (eingabe ?? {}) as { werte?: unknown };
+    const d = await probeDatei(eingabe, pr.dateiarten, quelle);
     const einstellungen = p.einstellungen ? await this.probeWerte(p, p.einstellungen, e.werte) : {};
     if (!this.o.laeufer?.ausprobieren) throw new Fachfehler(409, t('meldungen.pakete.ausprobieren-laeufer'));
-    const probe = {
-      id: randomUUID(),
-      name: (typeof e.name === 'string' ? e.name : 'probe').slice(0, 200),
-      typ,
-      daten: datei.toString('base64'),
-    };
+    const probe = { id: randomUUID(), name: d.name, typ: d.typ, daten: d.inhalt.toString('base64') };
     const r = await this.o.laeufer.ausprobieren(
       id,
       {
@@ -325,24 +356,36 @@ export abstract class PaketEinstellungen extends PaketAblauf {
         erstellt: new Date().toISOString(),
         versuch: 1,
         probe: true,
-        daten: { dokument: probe.id, name: probe.name, mime: typ, groesse: datei.length },
+        daten: { dokument: probe.id, name: probe.name, mime: d.typ, groesse: d.inhalt.length },
         einstellungen,
       },
       probe,
     );
+    // Erzeugte Dateien aus einem vorhandenen Dokument sind ein Weg hinaus: nur mit Recht E, dann als Abruf (#1313).
+    const zurueckgehalten = !!(d.vorhanden && r.dateien.length && !(await quelle!.mitnehmen(d.vorhanden)));
     await this.d.kern.repo
       .notiereVerlauf([
-        { paket: id, art: 'ausprobiert', ergebnis: r.ok ? 'ok' : 'fehler', ms: r.ms, speicherMB: r.speicherMB, wer: von.email },
+        {
+          paket: id,
+          art: 'ausprobiert',
+          ...(d.vorhanden ? { was: PROBE_VORHANDEN } : {}),
+          ergebnis: r.ok ? 'ok' : 'fehler',
+          ms: r.ms,
+          speicherMB: r.speicherMB,
+          wer: von.email,
+        },
       ])
       .catch(() => {});
-    log.info(`Paket ${p.name} ausprobiert`, { von: von.email, paket: id, ok: r.ok, ms: r.ms });
+    log.info(`Paket ${p.name} ausprobiert`, { von: von.email, paket: id, ok: r.ok, ms: r.ms, vorhanden: !!d.vorhanden });
     return {
       ok: r.ok,
       fehler: r.ok ? null : r.fehler,
       ms: r.ms,
       speicherMB: r.speicherMB,
       ...liesProbeErgebnis(r.ok ? r.text : ''),
-      dateien: r.dateien.map((x) => ({ name: x.name, typ: x.typ, daten: x.inhalt.toString('base64') })),
+      dateien: zurueckgehalten ? [] : r.dateien.map((x) => ({ name: x.name, typ: x.typ, daten: x.inhalt.toString('base64') })),
+      ...(d.gestempelt ? { gestempelt: true } : {}),
+      ...(zurueckgehalten ? { dateienZurueckgehalten: r.dateien.length } : {}),
     };
   }
 

@@ -442,7 +442,16 @@
   "dienst.auskunft-nach-art-15": "Auskunft nach Art. 15 DSGVO erstellt: {mappen} {wert}, {dokumente} {wert2}",
   "dienst.auskunft-nach-art-15-2": "Auskunft nach Art. 15 DSGVO an {wert} bis {datumText} (Anfrage vom {datumText2})",
   "dienst.auskunft-kanal": " – eingegangen über: {kanal}",
+  "dienst.auskunft-kanal-mein-konto": "Mein Konto (von der Person selbst)",
   "dienst.auskunft-zurueckgezogen": "Anfrage zurückgezogen: {text}",
+  "dienst.auskunft-verlaengern-grund": "Bitte begründe die Verlängerung – die Person hat ein Recht darauf, den Grund zu erfahren.",
+  "dienst.auskunft-verlaengern-zu-lang": "Die Begründung ist zu lang (höchstens {max} Zeichen).",
+  "dienst.auskunft-verlaengern-keine-frist": "Diese Antwortfrist gibt es nicht.",
+  "dienst.auskunft-verlaengern-erledigt": "Diese Antwortfrist ist schon erledigt.",
+  "dienst.auskunft-verlaengern-schon": "Diese Antwortfrist ist schon verlängert. Verlängern geht nur einmal.",
+  "dienst.auskunft-verlaengern-abgelaufen": "Die Antwortfrist ist schon abgelaufen. Verlängern geht nur, solange sie läuft.",
+  "dienst.auskunft-verlaengert-aufgabe": "Auskunft nach Art. 15 DSGVO an {wert} bis {datumText} (verlängert: {grund})",
+  "dienst.auskunft-verlaengert": "Antwortfrist verlängert bis {datumText} (bisher {vorher}). Begründung: {grund}",
   "dienst.auskunft-heruntergeladen": "Auskunft heruntergeladen",
   "dienst.auskunft-geloescht": "Auskunft gelöscht",
   "dienst.der-e-mail-versand-2": "Der E-Mail-Versand ist nicht eingerichtet (Werkbank → E-Mail und Adresse). Nutze den Abruf-Link oder gib die Datei selbst weiter.",
@@ -482,5 +491,7 @@
   "dienst.ki-nicht-zugelassen": "Mappentyp darf nicht an Dienste im Netz gehen",
   "dienst.ki-benutzer": "Benutzer-Mappen gehen nie an Pakete – auch nicht an Dienste im Netz.",
   "dienst.anzeige-abschnitt": "Abschnitt „{name}“: {problem}",
-  "dienst.merkmal-ja-nein": "Das Merkmal „{merkmal}“ ist ja oder nein (true oder false)."
+  "dienst.merkmal-ja-nein": "Das Merkmal „{merkmal}“ ist ja oder nein (true oder false).",
+  "dienst.standard-weg": "„{feld}“ ist jetzt hier an und deshalb an {mappen} aus – je Person und für den Haushalt gibt es einen Standard.",
+  "dienst.standard-jetzt-an": "„{feld}“ ist jetzt an „{titel}“ an."
 }

@@ -25,11 +25,11 @@ const gleich = (a: unknown, b: unknown) =>
 
 /**
  * Berechnete Felder, die diese Anfrage ändern will (gesendet und anders als bisher). Beim Anlegen zählt jeder nicht
- * leere Wert (Ja/Nein: nur „ja“ – „nein“ ist die Vorgabe jeder neuen Mappe).
+ * leere Wert (Ja/Nein: nur „ja“ – zwischen „nie gesetzt“ und „nein“ ändert sich nichts, #2190).
  */
 export function geaenderteBerechnete(typ: Mappentyp, alt: Werte, neu: Werte, gesendet: Set<string>): Feld[] {
   return berechneteFelder(typ).filter(
-    (f) => gesendet.has(f.key) && !gleich(alt[f.key], neu[f.key]) && !(f.typ === 'janein' && !(f.key in alt) && neu[f.key] === false),
+    (f) => gesendet.has(f.key) && !gleich(alt[f.key], neu[f.key]) && !(f.typ === 'janein' && alt[f.key] == null && !neu[f.key]),
   );
 }
 

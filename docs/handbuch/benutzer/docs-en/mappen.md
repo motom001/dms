@@ -42,6 +42,9 @@ After document and link tabs it says how much is in them. A red dot shows on whi
 ??? info "Suggested from …"
     Some link fields bring details along: if you choose the *Contract type* "Mobile" for a contract, the usual notice periods are already in empty fields, marked **suggested from Contract type Mobile**. Check them and change whatever is different for you; **Take back** clears the field again. Anything you have already entered always stays. If you choose another contract type before saving, Ablago replaces the suggestions you haven't touched with those of the new one. The same applies with **Fill in from document** and on the page **Take over document**. You only see values you may read.
 
+??? info "Copy into the linked folder"
+    Some papers keep another folder up to date: when you file a registration certificate for your vehicle, above **Save folder** you see what would change at the vehicle – such as the number plate or the next inspection. If the field was empty there, the suggestion is ticked; if something else is there, it says "New value according to … of …", and you tick it yourself if it should apply. Ablago changes the other folder only when saving and only what is ticked – never silently. If a check value doesn't match, such as the VIN, Ablago warns you: maybe the wrong vehicle is linked. If another paper of the same kind is newer, an older one suggests nothing.
+
 ??? info "Sequential numbers"
     If a field says "Assigned on saving", the folder automatically gets the next number there when saved, e.g. an invoice number. The number can't be changed afterwards.
 
@@ -64,7 +67,7 @@ If you have a **business card**, a till receipt or a letter in front of you, you
 5. **Save folder.** Only now is anything saved. The photo or file is then in the folder's document tab – unless you have unticked "file in the tab …".
 
 ??? info "Business card, e-invoice, credit note and more"
-    Which fields recognition fills in is set by whoever administers Ablago on the folder type; it never fills in password fields. If they have chosen a package for it, such as an AI assistant, "Recognised with "…"." appears below the result – even then these are only suggestions. The document's text then goes to the package's AI service – on the home network it stays with you; whether it is a provider whoever administers your Ablago sees at the package's service address. If the package doesn't respond, the built-in recognition takes over, and a sentence tells you so. If something goes wrong (blurry photo, no text), the reason is in the box – try again with more light and the card held straight.
+    Which fields recognition fills in is set by whoever administers Ablago on the folder type; it never fills in password fields. If they have chosen a package for it, such as an AI assistant, "Recognised with "…"." appears below the result – even then these are only suggestions. The document's text then goes to the package's service on the network – on the home network it stays with you; whether it is a provider whoever administers your Ablago sees at the package's service address. If the package doesn't respond, the built-in recognition takes over, and a sentence tells you so. If something goes wrong (blurry photo, no text), the reason is in the box – try again with more light and the card held straight.
 
     **Business card with a QR code:** many cards carry a QR code with all contact details (vCard). If whoever administers Ablago has chosen the package **Barcodes**, Ablago takes the details from this code instead of from the recognised text – phone numbers and names are then correct character for character. Below the result, "Recognised with "Barcodes"." appears; the passage names the line from the vCard. The package reads documents that are already in the folder or in a post: so first file the photo of the card (or open the post it arrived in) and then click **Fill in from document** with this document. If the card has no QR code or something else is in it (a web address, a GiroCode), Ablago reads the text as usual, and a sentence tells you so.
 
@@ -72,13 +75,18 @@ If you have a **business card**, a till receipt or a letter in front of you, you
 
     **E-invoice (XRechnung, ZUGFeRD):** if you choose an e-invoice as a file (`.xml`) or a PDF with an embedded invoice (ZUGFeRD, Factur-X), Ablago reads the details straight from the data instead of from the text – invoice number, date, due date, amounts, VAT, IBAN and the issuer. The passage then reads "E-invoice: …". If the folder type has a table for items (such as *Items* on an invoice), the box says "Create … items from the document … when saving" – they are only created with **Save folder**; untick it if you don't want them. If the folder already has items, the tick is off ("The folder already has … items – create them anyway?"), so nothing is created twice. Without an e-invoice, Ablago still reads items if the letter has a table like doctors' and dentists' invoices (GOÄ, GOZ): per line date, code, service, factor, quantity and amount. If the lines add up to an amount that appears in the letter, that is the invoice total. The file itself stays unchanged in the documents tab. An e-invoice as `.xml` gets its readable summary (issuer, number, amounts, items) as full text: search finds it, and "Where does this go?" has something to go on.
 
-    **Does it add up?** Ablago checks whether the recognised values fit together. If net and tax add up to the total, both are "sure"; if they don't, all three are shown as "unsure", with the note "Net, tax and total amount don’t add up – please check". A date more than two years in the future or before 1950 is at most "unsure", and so are the start and end of a period if the end lies before the start. An IBAN with a wrong check digit is never suggested. Values from an e-invoice are not checked this way – they are exact in the data.
+    **Does it add up?** Ablago checks whether the recognised values fit together. If net and tax add up to the total, both are "sure"; if they don't, all three are shown as "unsure", with the note "Net, tax and total amount don’t add up – please check". A date more than two years in the future or before 1950 is at most "unsure", and so are the start and end of a period if the end lies before the start. A mileage or meter reading lower than an earlier one for the same vehicle is at most "unsure" ("Lower than an earlier reading – please check"), and so is a number that text recognition split with a space ("93 63"). Spaces as thousands separators ("12 345") are read correctly. If items and subtotals add up to a total, Ablago finds it even without the word "total"; if it is misread (one digit different), Ablago takes the sum, "unsure" with a note. **Enclosures** such as terms and conditions, cancellation policy, privacy notices or explanations (heading, many §, footer "as of …") are only read if the rest of the document yields nothing; a value from there is at most "unsure" and names the page ("Only on page 2, which looks like an enclosure"). A notice of legal remedies does not count, it names a deadline. An IBAN with a wrong check digit is never suggested. Values from an e-invoice are not checked this way – they are exact in the data.
 
     **Credit note:** if "credit note", "refund" or "repayment" (Gutschrift, Erstattung, Rückzahlung) appears at the top of the document (or next to the amount), Ablago enters the amount with a minus sign – only in fields that allow negative amounts – and says so at the field: ""Gutschrift" on the document – taken over as a negative amount".
 
     **Your own organisation and household:** Ablago never suggests your own organisation or the people with an account in your Library as the sender (*from*, such as *Issued by*) – even if their name is in the address field. If they appear at the top as the issuer (in the small sender line, or as the seller in an e-invoice), it is probably an **outgoing** document: your organisation is then suggested in the field, with low certainty and the note "outgoing? Please check.", and *to* gets the other party. Ablago never decides this silently – check it before you save.
 
+    **Default account for transfers:** If you pay most invoices from one account, tick **Default for transfers** at that account. If an invoice says *Paid by* bank transfer and Ablago recognises no other account, it suggests this one – uncertain, with the note "marked as default ("Default for transfers")", so that you check it. If a person has an account of their own (they are its only holder), that one can be a default too: if they are in the address field, Ablago takes their account, otherwise the household's – the joint account or one without a holder. There is **one** default per person and one for the household: if you tick it at another account for the same people, Ablago removes it from the previous one, tells you after saving and notes it in that account's history. Accounts you may not edit stay as they are.
+
     **Belongs to this:** if an invoice shows the number of a delivery note that already exists, the box says "Delivery note "…" belongs to this – link it when saving". When you save, Ablago enters the invoice on the delivery note under *Belongs to invoice*. The other way round, Ablago suggests on a new delivery note the invoice whose documents mention its number.
+
+    **Different details than stored:** if the document gives a different **IBAN**, VAT ID, address or customer or contract number than the linked folder – usually the sender –, a notice appears above the form, e.g. "The document gives a different IBAN than the one stored for "Example City Utilities"." with both values. Ablago changes nothing by itself: **Apply to "…"** writes the new value into the linked folder (you need the right to edit it), **This is correct** hides the notice. A different IBAN is highlighted in red, because fraudsters use fake bank details: check it another way, for example by phone on the number you know, before you transfer money. For an IBAN both buttons ask again. This works with the built-in recognition, without AI; your own accounts don't count.
+    **Medical case (Belongs to):** if an invoice comes from a practice with an open medical case, Ablago suggests that case under *Belongs to* – with low certainty and the source "matching case with …, the sender". If the letter says "Patient: …" or names a person in the address field, only that person's cases count; an invoice for a child thus goes to the child's case, even when it is addressed to you. Ablago suggests closed cases only if the invoice date falls within their period – handy when you add old papers. If several fit, the most recent one is shown, with "one of … matching cases – please check". If a therapy number that already exists is in the letter, that therapy comes first. It stays a suggestion: check it before you save. The same holds for other folder types with a *Status* that point to the sender.
 
 ### The fields {#die-felder}
 
@@ -91,7 +99,7 @@ If you have a **business card**, a till receipt or a letter in front of you, you
 | Period | number and unit, e.g. `3` and *months* for a notice period |
 | Percentage | the number, e.g. `19` or `7,5` – "19%" works too |
 | Date | type it (day, month, year) or pick it in the calendar – a click into the field or on the calendar icon opens it, with the week number before each week. Some date fields only need **month and year**, e.g. *Next inspection*: there you type `04/2028` (also `4/2028` or `04.2028`), in the calendar any day picks its month, and it shows as "04/2028". Reminders and lists use the last day of the month. |
-| Yes/no | tick the box |
+| Yes/no | tick the box. A box nobody has ever ticked is empty: Ablago and packages may fill it. Only once you tick it or untick it again is it a fixed “yes” or “no”. |
 | Choice list | choose a value (or several) from the list |
 | Link | search for and choose another folder (see below) |
 | Password | type it in; it is stored encrypted (see below) |
@@ -134,11 +142,11 @@ If you have a **business card**, a till receipt or a letter in front of you, you
 
 ### Linking to other folders { #auf-andere-mappen-verweisen }
 
-A **link** connects two folders – the invoice with its contract, the contract with the contract partner. Click into the field (e.g. “Find contract …”), type a few letters of the title and choose the matching folder from the suggestions. With the keyboard, the **arrow keys** move through the suggestions, **Enter** takes the highlighted one (without a highlight the first), **Esc** closes the list – only the list: your input and your changes to the folder stay; only a second Esc discards as usual.
+A **link** connects two folders – the invoice with its contract, the contract with the contract partner. Click into the field (e.g. “Find contract …”): on top, under **Suggestions**, are the matching folders you opened last, below them, under **All**, every folder that fits. Often one click is enough; otherwise type a few letters of the title – then only the matches are left, and the first one is already highlighted. With the keyboard, the **arrow keys** move through the list, **Enter** takes the highlighted entry, **Esc** closes the list – only the list: your input and your changes to the folder stay; only a second Esc discards as usual.
 
 ![House, boiler, maintenance contract, invoice and specialist firm are connected with each other by links](grafiken/zusammenhang.en.svg){ .grafik }
 
-A link that has been set shows the folder's title as a link, with the symbol of its folder type in front. The small **cross** after it removes the link; the cursor is then in the empty search field, and you choose again. There is no separate “Change”.
+A link that has been set shows the folder's title as a link, with the symbol of its folder type in front. The small **cross** after it removes the link; the cursor is then in the empty search field, the list is open, and you choose again. There is no separate “Change”.
 
 For fields that allow **several links** (e.g. *For invoices* on a payment), you repeat this. The search field stays at the top directly below the label; the chosen folders appear **below it**, each with a small **cross** to remove it. This is how you choose several entries from a list everywhere, including the folder types in the [advanced search](ablage.md#erweiterte-suche).
 
@@ -174,6 +182,19 @@ Some details are only for reading and have a dashed border – for example name 
     For each field choose **Take mine** or **Keep Jonas's value** and click **Save like this**. If it was you yourself on another device, it says **Take the value from here** or **Keep the other value**. Your other changes and those of the others are merged without a question. **Back to editing** doesn't save anything yet – your entries stay. What applied is recorded in the [history](zusammenarbeit.md#historie) like every change.
 
     This applies to all fields, including links and multiple selections (there the whole field counts) and the fields the title is made from. There is no lock ("being edited"); Ablago only asks when two changes really concern the same field. Automatic processes such as automatically assigning post or packages don't reset fields you have changed in the meantime either.
+
+### Changing several folders at once { #mehrere-andern }
+
+If the same field should get the same value in many folders – such as the **cost centre** for all invoices of a year – select the folders in the [filing](ablage.md) and click **Change fields …** in the bar at the bottom. Only whoever has full administration or a role with the right **Change several folders at once** sees the button (see [Roles](benutzer-und-rollen.md#rollen)).
+
+1. **Choose a field.** Only fields that exist as the same field in all selected folders are offered (same key, same field type, same link targets or choice values). Calculated, protected and unique fields are left out.
+2. **How to change?** **Only fill empty fields**, **Overwrite, also where a value is set** or **Clear the field**.
+3. **Enter the value.** Below it you see how many folders already have a value, how many will change and which are skipped – with the reason, for example a missing right. If automations run on this change, they are listed; "sends outside" means they send e-mails or call an address on the web.
+4. **Change … folders …** asks once more and then starts.
+
+Each folder is changed as if by hand: with your rights, the validation rules, an entry in the [history](zusammenarbeit.md#historie) and the automations – folder by folder, so an automation that sends e-mails does not send them all at once. The run continues in the background even if you close the window; when it is done you get a notification. **Cancel run** stops after the current folder; what has been changed stays.
+
+At the end you see how many folders were changed, **not applied** or skipped, and why. If someone [changed a folder in the meantime](#gleichzeitig-bearbeiten), Ablago does not overwrite it on its own: **Overwrite anyway …** starts a new run for exactly those folders. If an automation changed the value again afterwards or failed, this is shown with a link to its log.
 
 ## Translate content { #inhalte-ubersetzen }
 
@@ -223,6 +244,16 @@ In the confirmation you choose the **reason** – *No longer needed*, *Period ex
     ![Locked button "Delete folder" with a dashed border, padlock and the opened explanation](bilder/mappe-loeschen-warum.png)
 
     Users and system roles can't be deleted in the Library at all; the button is missing there.
+
+### Merging duplicates { #zusammenfuhren }
+
+If you created an organisation or person twice, for example while quickly assigning new post, you can turn them into one. Open the folder that should stay and choose **Merge with another …** in the **Folder** menu:
+
+1. **Find the duplicate folder:** the second folder of the same folder type.
+2. **Preview:** Where the two have different values, you choose for each field which one stays. Below it says what comes along: documents, notes, open tasks and references from other folders and post.
+3. **Merge:** The documents, notes and tasks move to the folder that stays, and all references from other folders and post point to it afterwards. The second folder goes to the [bin](#loschen); restored, it is empty.
+
+The [history](zusammenarbeit.md#historie) of both folders shows an entry **merged**, the one that stays with the values you discarded. You may merge if you may change both folders and delete the second one – and may change every folder that refers to the second one. If a right is missing, the preview says why. Users, roles and post cannot be merged.
 
 ### Delete with linked folders { #mit-verknupften-mappen-loschen }
 

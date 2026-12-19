@@ -5,7 +5,9 @@
  *
  * - IBAN: nur mit richtiger Prüfziffer (sonst kein Vorschlag).
  * - Datum: weiter als zwei Jahre nach heute oder vor 1950 höchstens „unsicher“; in einem Datumspaar (#1646) liegt
- *   „Bis“ nicht vor „Von“, sonst sind beide höchstens „unsicher“.
+ *   „Bis“ nicht vor „Von“, sonst sind beide höchstens „unsicher“. Eine Fälligkeit oder Frist („Fällig am“, „Zahlbar
+ *   bis“) liegt nicht vor dem Datum des Schreibens, sonst höchstens „unsicher“ (eine Mahnung nennt manchmal die alte
+ *   Fälligkeit – deshalb nur gesenkt, nicht verworfen).
  * - Beträge: Netto + Steuer = Gesamtbetrag (bis 2 Cent). Stimmt es, sind Netto und Steuer „sicher“. Stimmt es nicht,
  *   gewinnt ein anderer Betrag aus dem Text, der passt (wenn der Gesamtbetrag nicht sicher war); sonst sind alle drei
  *   höchstens „unsicher“ mit Hinweis.
@@ -19,11 +21,13 @@
  */
 import type { Betrag, Feld } from '../model';
 import { t } from '../texte';
+import { regionZahl } from '../region';
 import { alleBetraege, ausschnitt, istIban, type Sicherheit } from './angaben';
 import type { Erkennungsart } from './arten';
-import { feldWoerter } from './beschriftet';
-import { monatsletzter, nurMonat } from '../monatsdatum';
+import { feldWoerter, feldWorteFuerEinheit } from './beschriftet';
+import { gespeichert, ohneTag } from '../monatsdatum';
 import { positionsSumme } from './positionen';
+import { bestaetigteSummen, type Gegenprobe, gegenprobeBetrag, verleseneSumme } from './gegenprobe';
 
 /** Was die Prüfung an einem Vorschlag liest und ändert (Teil von `Vorschlag`, ohne Import – sonst ein Kreis). */
 interface PlausiVorschlag {
@@ -42,6 +46,8 @@ export interface PlausiLage {
   /** Datumspaare (#1646): Beginn und Ende. */
   paare: ReadonlyArray<{ beginn: Feld; ende: Feld }>;
   gruppen: readonly (readonly string[])[];
+  /** Datum des Schreibens (ISO), wenn gefunden. */
+  briefdatum?: string;
   /** Heute (für „weit in der Zukunft“); Tests geben es fest vor. */
   heute: Date;
 }
@@ -64,8 +70,10 @@ export function pruefePlausibel(v: Record<string, PlausiVorschlag>, lage: Plausi
   pruefeIban(v, lage);
   pruefeDatumRahmen(v, lage);
   pruefeDatumPaare(v, lage);
+  pruefeFristNachBrief(v, lage);
   pruefeBetraege(v, lage);
   pruefePositionsSumme(v, lage);
+  pruefeSummeDerPosten(v, lage);
 }
 
 /** IBAN mit falscher Prüfziffer nie vorschlagen – auch nicht aus einem Erkennungshinweis mit Muster. */
@@ -86,8 +94,9 @@ function pruefeDatumRahmen(v: Record<string, PlausiVorschlag>, lage: PlausiLage)
   for (const { feld } of lage.felder) {
     const x = v[feld.key];
     if (feld.typ !== 'datum' || !x || typeof x.wert !== 'string') continue;
-    // Genauigkeit Monat (#1722): Der Monat in zwei Jahren zählt ganz – „nächste HU 11/2028“ im November 2026.
-    const grenze = nurMonat(feld) ? (monatsletzter(spaetestens.slice(0, 7)) ?? spaetestens) : spaetestens;
+    // Genauigkeit Monat oder Jahr (#1722, #1715): Der Monat bzw. das Jahr in zwei Jahren zählt ganz – „nächste HU
+    // 11/2028“ im November 2026.
+    const grenze = ohneTag(feld) ? (gespeichert({ typ: 'datum', genauigkeit: feld.genauigkeit }, spaetestens) ?? spaetestens) : spaetestens;
     if (x.wert > grenze) senke(x, t('gemeinsam.erkennung.plausibel-zukunft'));
     else if (x.wert < FRUEHESTENS) senke(x, t('gemeinsam.erkennung.plausibel-frueh'));
   }
@@ -102,6 +111,23 @@ function pruefeDatumPaare(v: Record<string, PlausiVorschlag>, lage: PlausiLage):
     const h = t('gemeinsam.erkennung.plausibel-zeitraum', { von: beginn.label, bis: ende.label });
     senke(a, h);
     senke(b, h);
+  }
+}
+
+/** Wörter eines Felds, das eine Fälligkeit oder Frist nach dem Schreiben meint (klein, ohne Umlaute wie feldWoerter). */
+const FRIST_WOERTER = ['fallig', 'zahlbar', 'zahlungsziel', 'zahlungsfrist', 'spatestens', 'frist'];
+const istFrist = (f: Feld, gruppen: PlausiLage['gruppen']) => feldWoerter(f, gruppen).some((w) => FRIST_WOERTER.some((x) => w.includes(x)));
+
+/** Fälligkeit vor dem Datum des Schreibens (#1693): höchstens „unsicher“. Monatsfelder (#1722) und Paare nicht. */
+function pruefeFristNachBrief(v: Record<string, PlausiVorschlag>, lage: PlausiLage): void {
+  const brief = lage.briefdatum;
+  if (!brief) return;
+  const inPaar = new Set(lage.paare.flatMap((p) => [p.beginn.key, p.ende.key]));
+  for (const { feld } of lage.felder) {
+    const x = v[feld.key];
+    if (feld.typ !== 'datum' || ohneTag(feld) || inPaar.has(feld.key)) continue;
+    if (!x || typeof x.wert !== 'string' || x.wert >= brief || !istFrist(feld, lage.gruppen)) continue;
+    senke(x, t('gemeinsam.erkennung.plausibel-vor-brief', { feld: feld.label }));
   }
 }
 
@@ -180,4 +206,96 @@ function pruefePositionsSumme(v: Record<string, PlausiVorschlag>, lage: PlausiLa
   x.wert = typeof x.wert === 'number' ? alt.wert.betrag : alt.wert;
   x.sicherheit = 'mittel';
   x.fundstelle = ausschnitt(lage.text, alt.i, alt.laenge);
+}
+
+/** Betrag für einen Hinweis, mit zwei Nachkommastellen nach der Region. */
+const geld = (n: number) => regionZahl(n, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+/**
+ * Gesamtbetrag aus der Summe der Posten (#2189): die größte bestätigte Summe, die im Text steht (Sicherheit mittel),
+ * sonst die Summe hinter einem verlesenen Betrag (unsicher, mit Hinweis). null = keine.
+ */
+function vorschlagAusSumme(text: string, als: (betrag: number) => unknown): PlausiVorschlag | null {
+  const summe = bestaetigteSummen(text).find((y) => y.stelle);
+  if (summe?.stelle)
+    return { wert: als(summe.betrag), sicherheit: 'mittel', fundstelle: ausschnitt(text, summe.stelle.i, summe.stelle.laenge) };
+  const v = verleseneSumme(text);
+  if (!v) return null;
+  return {
+    wert: als(v.betrag),
+    sicherheit: 'niedrig',
+    fundstelle: ausschnitt(text, v.stelle.i, v.stelle.laenge),
+    hinweis: t('gemeinsam.erkennung.plausibel-posten-verlesen', { betrag: geld(v.betrag) }),
+  };
+}
+
+/**
+ * Summe der Posten (#2189): Ergeben Posten und Zwischensummen einen Gesamtbetrag, bestätigt oder ersetzt er den
+ * vorgeschlagenen. Fehlt ein Vorschlag oder ist er nur ein einzelner Posten („Prüfgebühr 12,80“), gilt die Summe – auch
+ * ohne „Summe“ davor. Weicht der Vorschlag in einer Ziffer ab (verlesen), gilt die Summe; sonst bleibt er, höchstens
+ * „unsicher“.
+ */
+function pruefeSummeDerPosten(v: Record<string, PlausiVorschlag>, lage: PlausiLage): void {
+  const key = lage.erstesBetrag;
+  const feld = lage.felder.find((x) => x.feld.key === key)?.feld;
+  if (!key || !feld) return;
+  const als = (betrag: number) => (feld.typ === 'zahl' ? betrag : { betrag, waehrung: 'EUR' });
+  const x = v[key];
+  const b = offenerEuroBetrag(x);
+  if (x && b == null) return;
+  const g = b == null ? null : gegenprobeBetrag(lage.text, b);
+  if (g) return korrigiere(x, g, als);
+  // Kein Vorschlag oder nur ein einzelner Posten („Prüfgebühr 12,80“): die größere Summe der Posten.
+  const neu = vorschlagAusSumme(lage.text, als);
+  if (neu && (b == null || (betragVon(neu)?.betrag ?? 0) > b)) v[key] = neu;
+}
+
+/** Betrag eines nicht sicheren Vorschlags in Euro; null = keiner, sicher oder andere Währung. */
+function offenerEuroBetrag(x: PlausiVorschlag | undefined): number | null {
+  const b = betragVon(x);
+  return b && x?.sicherheit !== 'hoch' && (!b.waehrung || b.waehrung === 'EUR') ? b.betrag : null;
+}
+
+/** Ergebnis der Gegenprobe am Vorschlag: verlesen → die Summe (unsicher), anders → höchstens unsicher mit Hinweis. */
+function korrigiere(x: PlausiVorschlag, g: Gegenprobe, als: (betrag: number) => unknown): void {
+  if (g.art === 'passt') return;
+  const betrag = geld(g.betrag);
+  if (g.art === 'anders') return senke(x, t('gemeinsam.erkennung.plausibel-posten', { betrag }));
+  x.wert = als(g.betrag);
+  x.sicherheit = 'niedrig';
+  x.hinweis = t('gemeinsam.erkennung.plausibel-posten-verlesen', { betrag });
+}
+
+/** Wörter eines Zählerstands (#2187): Er wächst nur – Kilometerstand, Laufleistung, Zählerstand. */
+const ZAEHLER = /kilometerstand|km-st|kilometer-stand|laufleistung|tachostand|z(?:ä|ae|a)hlerstand/;
+
+/**
+ * Ist das Feld ein Stand, der nur wächst (#2187)? Ein Zahlfeld, dessen Bezeichnung, Schlüssel oder Erkennungswörter einen
+ * Kilometer- oder Zählerstand nennen. Ein kleinerer Wert als ein früherer zum selben Fahrzeug ist dann nicht sicher.
+ */
+export function istZaehlerstand(f: Feld): boolean {
+  return f.typ === 'zahl' && ZAEHLER.test(feldWorteFuerEinheit(f).replace(/_/g, ''));
+}
+
+/** Ein früherer Stand zum Vergleich (#2187): Wert und Datum der anderen Mappe. */
+export interface FruehererStand {
+  wert: number;
+  datum: string;
+}
+
+/**
+ * Zählerstand gegen frühere Stände prüfen (#2187): Ist der vorgeschlagene Wert kleiner als ein Stand, der vorher (früheres
+ * Datum) zum selben Bezug abgelegt wurde, ist er höchstens „unsicher“ – die Texterkennung hat sich wohl verlesen.
+ */
+export function pruefeZaehlerstand(
+  x: PlausiVorschlag,
+  datum: string,
+  frueher: readonly FruehererStand[],
+  format: (n: number) => string,
+): boolean {
+  if (typeof x.wert !== 'number') return false;
+  const groesser = frueher.filter((s) => s.datum < datum && s.wert > (x.wert as number)).sort((a, b) => b.wert - a.wert)[0];
+  if (!groesser) return false;
+  senke(x, t('gemeinsam.erkennung.plausibel-zaehler', { wert: format(groesser.wert) }));
+  return true;
 }

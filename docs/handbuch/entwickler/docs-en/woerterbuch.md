@@ -6,6 +6,7 @@ Ablago's code, interface and manuals use the same German words. This list gives,
 
 | German term | In the code | English |
 | --- | --- | --- |
+| Abgleich | `kalender.abgleich` | Sync |
 | Ablage | `mandant`, `haushalt_id` | Library |
 | Ablageort | `basis:ablageort` | Storage location |
 | Abwesenheit | `Abwesenheit` | Absence |
@@ -24,9 +25,10 @@ Ablago's code, interface and manuals use the same German words. This list gives,
 | Aus Dokument füllen | `Feld.erkennung` | Fill from document |
 | Automatisierungsvorlage | `Ablaufvorlage`, `ablaufvorlagen`, `inhalt.ablaufvorlagen` | Automation template |
 | Bedingung | `Bedingung` | Condition |
+| Beiblatt | `beiblatt` | Enclosure |
 | Beim Auswählen übernehmen | `Feld.vorbelegen` | Copy when selected |
-| Beispiel-Ablage | `beispielablage` | Example Library |
 | Beispiel-Mappe | `inhalt/beispiele`, `beispielMappen` | Sample folder |
+| Beleg | `dms:belege-zip`, `uebersicht.csv` | Receipt |
 | Benutzer | `Benutzer` | User |
 | Berechnetes Feld | `Feld.berechnetVon`, `berechnet (Paket)` | Calculated field |
 | Berechtigungen | `Rechte` | Permissions |
@@ -34,6 +36,8 @@ Ablago's code, interface and manuals use the same German words. This list gives,
 | Betrieb | `organisation (Vorlage)` | Business |
 | Brief aus Vorlage | `textsatz`, `Text setzen` | Letter from template |
 | Darf an Dienste im Netz gehen | `ki_typen`, `istKiPaket (intern weiter KI)` | May go to services on the network |
+| Demo-Daten | `demodaten` | Demo data |
+| Dienste im Netz | `ki (externer Dienst)`, `ki_typen` | Services on the network |
 | Dienstkonto | `benutzer.art = 'dienst'` | Service account |
 | Dokument | `Dokument` | Document |
 | E-Rechnung | `erechnung` | E-invoice |
@@ -53,13 +57,18 @@ Ablago's code, interface and manuals use the same German words. This list gives,
 | Herausgeber | `herausgeber`, `InstalliertesPaket.herausgeber` | Publisher |
 | Hinweis von Paketen | `PaketHinweis`, `dms:hinweise` | Note from a package |
 | Historie | `Historieneintrag` | History |
+| Hochlade-Link | `hochladeLinks`, `hochlade_links` | Upload link |
 | Ist Teil einer anderen Mappe | `Mappentyp.teilVon`, `gehoertZu`, `shared/src/teile.ts` | Is part of another folder |
+| Kachel | `Kachel` | Tile |
+| Kalender verbinden | `kalender_caldav` | Connect calendar |
 | Kann aus Post angelegt werden | `Mappentyp.ausPost` | Can be created from post |
 | Kennung | `key`, `schluessel` | Identifier |
 | Leerseite | `Dokument.leerseiten`, `dms:leerseiten` | Blank page |
 | Link | `Direktlink` | Link (address) |
 | Mappe | `Mappe` | Folder |
 | Mappentyp | `Mappentyp` | Folder type |
+| Meine Geräte | `geraete` | My devices |
+| Namensregel | `namensregel`, `dokumentnameAus` | Naming rule |
 | Niederlassung | `basis:niederlassung` | Branch |
 | Notiz | `Notiz` | Note |
 | Nummernkreis | `Nummernkreis` | Number sequence |
@@ -71,7 +80,9 @@ Ablago's code, interface and manuals use the same German words. This list gives,
 | Paketkatalog | `Katalog`, `OFFIZIELLER_KATALOG` | Package catalogue |
 | Passkey | `Passkeys`, `passkeys_<Konto>` | Passkey |
 | Person | `basis:person` | Person |
+| Plakette | `plaketten` | Badge |
 | Platzhalter | `Platzhalter (Baustein)`, `platzhalterFuer`, `{feld}` | Placeholder |
+| Post einliefern | `einliefern` | Deliver post |
 | Probelauf | `trocken` | Trial run |
 | Prozent | `prozent`, `shared/src/feldarten.ts` | Percentage |
 | Regel | `Regel` | Rule |
@@ -79,8 +90,11 @@ Ablago's code, interface and manuals use the same German words. This list gives,
 | Register | `Register` | Tab |
 | Rolle | `rolle (Systemtyp)`, `Benutzer.rollen` | Role |
 | Rundgang | `Rundgang`, `rundgaenge.yaml` | Tour |
+| Schutzart | `schutzart (voll`, `passwort`, `ohne)` | Sign-in protection |
 | Selbsttest | `Selbsttest` | Self-test |
 | Sonst | `sonst` | Otherwise |
+| Standardkonto | `erkennung.standard`, `shared/src/erkennung/standard.ts` | Default account |
+| Startseite anpassen | `startseite_kacheln`, `StartKachel` | Customise home page |
 | Stichtag | `stichtag` | Reference date |
 | Stufe | `STUFEN`, `Vorlage` | Level |
 | Suchfeld oben | `KopfSuche`, `SucheOben` | Search box at the top |
@@ -105,14 +119,18 @@ Ablago's code, interface and manuals use the same German words. This list gives,
 | Vorschaubild | `vorschau` | Preview |
 | Was Ablago darf | `darf`, `DarfStand`, `PAKETE_GRENZEN`, `SELBST_STUFEN (intern Vertrauensstufen)` | What Ablago may do |
 | Was mitkommt | `Mitkommt` | What comes with it |
+| Wenn-Karte eines Pakets | `WennPaket`, `art: paket`, `code.wenn_karten`, `/api/v1/pakete/wenn/{karte}` | If card of a package |
 | Werkbank anpassen | `WerkbankAnsicht`, `VORLAGEN` | Customise the workbench |
 | Werkbank-Karte | `BETRIEB_WENN`, `DannKarte art: sicherung`, `SYSTEMKONTO_WERKBANK` | Workbench card |
+| Wo du angemeldet bist | `sitzungen` | Where you're signed in |
 | Woran man ihn erkennt | `Mappentyp.erkennbarAn` | How to recognise it |
 | Zeitraum | `zeitraum`, `Zeitraum`, `shared/src/feldarten.ts` | Period |
 | Ziel nach außen | `AussenZiel`, `automatisierung_ziele`, `zielFuer` | Destination outside |
 | Zieltyp | `Feld.zielTypen`, `Feld.gleicherTyp`, `Feld.zielOptional`, `zielOptional (Paket)` | Target type |
 | Zu erledigen | `eingang` | To do |
+| Zugriffsstufe | `pc.stufe (1`, `2`, `3)` | Access level |
 | Zum Nachsehen | `nachsehen`, `NachsehenEintrag` | To review |
 | Zum Wiederfinden nutzen | `Feld.wiederfinden` | Use to find existing folders |
 | Zusammengesetztes Feld | `Feld typ: zusammengesetzt`, `vorlage` | Combined field |
+| Zusatzdienst | `erechnung_dienst` | Add-on service |
 | Übergeordnete Mappe | `uebergeordneteId`, `shared/src/teile.ts` | Parent folder |

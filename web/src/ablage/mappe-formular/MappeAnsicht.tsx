@@ -1,3 +1,4 @@
+import { useAlsFragbereich } from '../fragbereich';
 import { Etikett } from '../../bausteine';
 import { useCallback, useEffect, useState } from 'react';
 import { typName } from '../../../../shared/src/beschriftung';
@@ -11,6 +12,8 @@ import { istKernVorlage } from '../../../../shared/src/ablaufvorlagen';
 import { mappenApi, type MappeDetails } from '../../api/mappen';
 import type { TypVorschlaege } from '../../api/werkbank';
 import { useKonto } from '../../konto';
+import { useDaten } from '../../daten';
+import { hinzugefuegt, entfernt, START_EINSTELLUNG, startKacheln } from '../../../../shared/src/startkacheln';
 import { geheZu, Link } from '../../ort';
 import { Ehemalig, Person } from '../../Person';
 import { titelOder } from '../../seiten';
@@ -19,6 +22,7 @@ import { Aktionsmenue, Druckansicht, EmailMaske } from '../Aktionen';
 import { AblaufFormular, AufgabenHinweis, ErinnerungFormular, Geplant, NeueAufgabe } from '../Aufgaben';
 import { BriefAusVorlage, type VorlagenAktion } from '../BriefAusVorlage';
 import { LoeschBaum } from '../LoeschBaum';
+import { Zusammenfuehren } from '../Zusammenfuehren';
 import { PaketAktion } from '../PaketAktion';
 import { PostLeiste } from '../Post';
 import { Stern } from '../Stern';
@@ -50,11 +54,12 @@ function useDialoge() {
   const [vorlagenAktion, setVorlagenAktion] = useState<VorlagenAktion | null>(null);
   const [drucken, setDrucken] = useState(false);
   const [loeschBaum, setLoeschBaum] = useState(false);
+  const [zusammenfuehren, setZusammenfuehren] = useState(false);
   const druckEnde = useCallback(() => setDrucken(false), []);
   return {
     ...{ aufgabeOffen, setAufgabeOffen, erinnernOffen, setErinnernOffen, vorlageOffen, setVorlageOffen, emailOffen, setEmailOffen },
     ...{ briefOffen, setBriefOffen, paketAktion, setPaketAktion, vorlagenAktion, setVorlagenAktion, drucken, setDrucken },
-    ...{ loeschBaum, setLoeschBaum, druckEnde },
+    ...{ loeschBaum, setLoeschBaum, druckEnde, zusammenfuehren, setZusammenfuehren },
   };
 }
 type Dialoge = ReturnType<typeof useDialoge>;
@@ -81,6 +86,8 @@ function usePaketAktionen(mappe: Mappe) {
 
 export function MappeAnsicht({ typ, details, sicht, anhang = '', neuLaden, vorschlagStart }: AnsichtProps) {
   const mappe = details.mappe;
+  // „Frag deine Ablage“ (#1553): an einer Mappe standardmäßig nur in ihr.
+  useAlsFragbereich({ art: 'mappe', id: mappe.id, name: mappe.titel || typ.name });
   const bekannt = new Set(typ.felder.map((f) => f.key));
   const verwaist = Object.entries(mappe.werte).filter(([k, v]) => !bekannt.has(k) && !istLeer(v));
   // Sprung auf einen Register von außen, z. B. „Zur Notiz“ im Aufgaben-Banner (#427).
@@ -224,6 +231,12 @@ function MappeKopf({
   );
 }
 
+/** „Mit anderer zusammenführen …“ (#1554): nur, wer die Mappe ändern und löschen darf; nicht an Systemtypen. */
+function zusammenfuehrPunkt(typ: Mappentyp, details: MappeDetails, dl: Dialoge): (() => void) | undefined {
+  if (typ.system || !details.rechte?.U || !details.rechte.D) return undefined;
+  return () => dl.setZusammenfuehren(true);
+}
+
 /** Hinweis an der Mappe einer Systemrolle (Nachtrag zu #1288): je Rolle ein eigener Satz; ohne passenden keiner. */
 function systemrollenHinweis(kennung: string | null | undefined): string | null {
   if (kennung === 'rolle:mitglied') return t('mappen.systemrolle.hinweis');
@@ -251,7 +264,11 @@ function Menue({
   kopiert(k: { link: string; ok: boolean }): void;
 }) {
   const mappe = details.mappe;
+  const d = useDaten();
   const { vorlagen, kern, weitere } = vorlagenVon(details);
+  // An die Startseite heften (#2142): eine Kachel „Angeheftete Mappe“ in der eigenen Startseite, hinten angefügt.
+  const kacheln = startKacheln(d.einstellungen);
+  const angeheftet = kacheln.some((k) => k.art === 'mappe' && k.id === mappe.id);
   // Brief aus Vorlage (#1040): nur, wo Vorlagen sein können – an Mappen mit Verweisen (z. B. auf die Vertragsart) oder
   // einem Register „Vorlagen“. Ob es wirklich welche gibt, sagt erst der Dialog.
   const vorlagenMoeglich =
@@ -292,7 +309,16 @@ function Menue({
             }
           : undefined
       }
+      startseite={{
+        an: angeheftet,
+        tu: () =>
+          d.setzeEinstellung(
+            START_EINSTELLUNG,
+            angeheftet ? entfernt(kacheln, `mappe:${mappe.id}`) : hinzugefuegt(kacheln, { art: 'mappe', id: mappe.id, groesse: 'mittel' }),
+          ),
+      }}
       auskunft={details.auskunft ? () => geheZu(`/werkbank/auskuenfte/neu?mappe=${encodeURIComponent(details.mappe.id)}`) : undefined}
+      zusammenfuehren={zusammenfuehrPunkt(typ, details, dl)}
       // „Mit verknüpften Mappen löschen …“ (#424): dieselbe Rückfrage wie unter „Stattdessen“ am gesperrten Löschknopf
       // (#1211, Wunsch Thomas). „Mappe löschen“ selbst steht in der Speicherleiste, auch am Handy.
       loeschwege={
@@ -410,6 +436,17 @@ function MappeDialoge({
           titel={mappe.titel ?? ''}
           sicht={sicht}
           schliessen={() => dl.setLoeschBaum(false)}
+          neuLaden={neuLaden}
+        />
+      )}
+      {dl.zusammenfuehren && (
+        <Zusammenfuehren
+          key={mappe.id}
+          typ={typ}
+          mappeId={mappe.id}
+          titel={mappe.titel ?? ''}
+          sicht={sicht}
+          schliessen={() => dl.setZusammenfuehren(false)}
           neuLaden={neuLaden}
         />
       )}

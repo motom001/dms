@@ -119,7 +119,7 @@ rauchtest('Werkbank: Gruppe Datenschutz, Löschprotokoll eigener Bereich, Lösch
   await bereiche.getByRole('link', { name: /^Eigene Organisation/ }).waitFor();
   for (const name of [/^Datenschutz-Auskünfte/, /^Löschkonzept/, /^Löschprotokoll/])
     assert.equal(await bereiche.getByRole('link', { name }).count(), 0, String(name));
-  const suche = bereiche.getByRole('searchbox', { name: 'Bereiche der Werkbank durchsuchen' });
+  const suche = bereiche.getByRole('searchbox', { name: 'Werkbank durchsuchen: Bereiche und Einstellungen' });
   await suche.fill('Löschprotokoll');
   await bereiche.getByRole('link', { name: /^Löschprotokoll/ }).waitFor();
   await suche.fill('');
@@ -265,4 +265,32 @@ rauchtest('Mehrfachauswahl: Esc schließt nur die Liste, erst das zweite Esc ver
   await frage.getByRole('button', { name: 'Verwerfen', exact: true }).click();
   await speichern.and(s.locator(':disabled')).waitFor();
   assert.equal(await entfernen.count(), 0);
+});
+
+rauchtest('Datenschutz-Auskünfte: Antwortfrist einmal verlängern, mit Begründung (#669)', { als: LENA }, async (s) => {
+  const cookie = await sitzung(LENA);
+  await api('POST', '/api/konto/verwaltung', { cookie, body: { passwort: LENA.passwort } });
+  const typ = (
+    await api('POST', '/api/typen', {
+      cookie,
+      body: { name: 'Kontakt Frist', titelVorlage: '{name}', felder: [{ key: 'name', label: 'Name', typ: 'text', pflicht: true }] },
+    })
+  ).daten;
+  const person = (await api('POST', '/api/mappen', { cookie, body: { typId: typ.id, werte: { name: 'Erika Muster' } } })).daten;
+  const frist = (await api('POST', '/api/werkbank/auskunft/frist', { cookie, body: { mappeId: person.id } })).daten;
+  await s.goto(BASIS + '/ablage/start');
+  await verwalten(s);
+  await s.goto(`${BASIS}/werkbank/auskuenfte/frist-${frist.id}`);
+  const bearbeitung = s.getByRole('region', { name: 'Bearbeitung' });
+  await bearbeitung.getByRole('button', { name: 'Frist verlängern …' }).click();
+  const los = bearbeitung.getByRole('button', { name: /^Bis \d\d\.\d\d\.\d{4} verlängern$/ });
+  assert.equal(await los.isDisabled(), true, 'ohne Begründung gesperrt');
+  await bearbeitung.getByRole('textbox', { name: 'Begründung' }).fill('Viele Unterlagen aus mehreren Jahren');
+  await los.click();
+  await bearbeitung
+    .getByText(/^Die Antwortfrist läuft jetzt bis \d\d\.\d\d\.\d{4}\. Denk daran, der Person Bescheid zu geben\.$/)
+    .waitFor();
+  await bearbeitung.getByText(/· verlängert/).waitFor();
+  assert.equal(await bearbeitung.getByRole('button', { name: 'Frist verlängern …' }).count(), 0, 'nur einmal');
+  await api('DELETE', `/api/mappen/${person.id}`, { cookie });
 });

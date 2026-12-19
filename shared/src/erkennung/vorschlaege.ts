@@ -9,15 +9,17 @@ import {
   liesBetragAmAnfang,
   liesDatumAmAnfang,
   liesMonatAmAnfang,
+  liesJahrAmAnfang,
+  jahrNeben,
   liesKennungAmAnfang,
   liesZahlAmAnfang,
   monatNeben,
   wertHinter,
 } from './beschriftet';
-import { monatsletzter, nurMonat } from '../monatsdatum';
+import { gespeichert, nurJahr, ohneTag } from '../monatsdatum';
 import type { Wert, Mappentyp, Betrag, Feld } from '../model';
 import { type Sicherheit, type Fund, ausschnitt, type Angaben, findeAngaben } from './angaben';
-import { t } from '../texte';
+import { t, t as tx } from '../texte';
 import { type Erkennungsart, ERKENNUNG_FELDTYPEN, ERKENNUNGSWORT_MIN, artVon, klein } from './arten';
 import { vonAussenFuellbar } from '../berechnet';
 import { esc, domainVon, wertMuster, ueberschriftFund } from './abgleich';
@@ -27,6 +29,10 @@ import { optionTexte } from '../beschriftung';
 import { nummerHinterWort, nummernWoerter } from './nummern';
 import { datenIn, datumsPaare, ungeklaerterZeitraum, zeitraumVorschlaege } from './zeitraum';
 import { pruefePlausibel } from './plausibel';
+import { beiblaetter, ohneBeiblaetter, seiteVon } from './beiblatt';
+import { fundortPunkte, fundortVon, type Lage, seitenlage } from './fundort';
+import { wertBeiKennung } from './kennung';
+import { findeSteuerangaben, steuerangabeWert } from './steuerangaben';
 
 /* ---------- Vorschläge für die Felder eines Mappentyps ---------- */
 
@@ -99,8 +105,12 @@ export function fuellfelder(
   const markiert = geeignet.filter((f) => f.erkennung);
   return (
     (markiert.length ? markiert : geeignet)
-      // Erkennungswörter vor dem Wert (#1714) an einem Feld ohne erkennbare Art („Kilometerstand“, Zahl): als Nummer.
-      .map((f) => ({ feld: f, art: artVon(f) ?? (f.erkennung?.woerter?.vor?.length ? ('nummer' as const) : null) }))
+      // Erkennungswörter vor dem Wert (#1714) oder eine Feldkennung (#1717) an einem Feld ohne erkennbare Art
+      // („Kilometerstand“, Zahl; „HSN“, Text): als Nummer.
+      .map((f) => ({
+        feld: f,
+        art: artVon(f) ?? (f.erkennung?.woerter?.vor?.length || f.erkennung?.kennung?.length ? ('nummer' as const) : null),
+      }))
       // Erkennungswörter (#1689) beschreiben die Mappe, sie stehen nicht im Dokument – nie aus dem Dokument füllen.
       .filter((x): x is { feld: Feld; art: Erkennungsart } => !!x.art && x.art !== 'woerter')
   );
@@ -177,7 +187,7 @@ interface VorschlagLauf {
   personTyp: boolean;
   /** Schon in einem Feld vorgeschlagene E-Mail-Adressen und Telefonnummern – das nächste Feld bekommt die nächste. */
   benutzt: Set<string>;
-  setze: (f: Feld, wert: Wert, fund: { sicherheit: Sicherheit; fundstelle: string }) => void;
+  setze: (f: Feld, wert: Wert, fund: { sicherheit: Sicherheit; fundstelle: string; hinweis?: string }) => void;
   /** Gruppen gleichbedeutender Wörter (#1657): weitere Wortformen, hinter denen eine Nummer steht. */
   gruppen: readonly (readonly string[])[];
   /** Datumspaare (#1646): je Feld das andere Feld des Paars. */
@@ -186,14 +196,28 @@ interface VorschlagLauf {
   erstes: Map<Erkennungsart, string>;
   /** Name des Typs (#1693): Nummer hinter ihm, wenn das Feld nur „Nummer“ heißt („Kontoauszug 1/2021“). */
   typName?: string;
+  /** Amtliche Feldkennungen aller Felder des Typs (#1717); null = nicht nutzen. */
+  kennungen: ReadonlySet<string> | null;
   vorschlag: (k: string) => Vorschlag | undefined;
+  /** Fundort (#1716): Lage einer Stelle im Text. */
+  lage: (i: number) => Lage;
 }
+
+/** Punkte für den Fundort eines Felds an einer Stelle (#1716). */
+const ortRang = (f: Feld, art: Erkennungsart, l: VorschlagLauf) => (i: number) => fundortPunkte(l.lage(i), fundortVon(f, art));
 
 /** Was die Erkennung zusätzlich zum Text nutzt (#1657): Gruppen gleichbedeutender Wörter aus Werkbank und Paketen. */
 export interface VorschlagOptionen {
   gruppen?: readonly (readonly string[])[];
   /** Heute (#1693, „Datum weit in der Zukunft“); fehlt = jetzt. Für Tests. */
   heute?: Date;
+  /**
+   * Amtliche Feldkennungen nutzen (#1717); fehlt = ja. Nein, wenn der Text nicht zu diesem Typ gehört – etwa die
+   * Angaben für eine neue Organisation aus dem Brief eines anderen Typs: Kurze Kennungen wie „K“ wären dort Zufall.
+   */
+  kennungen?: boolean;
+  /** Angaben für einen Teil des Texts (#2188, ohne Beiblätter); fehlt = `findeAngaben` ohne Optionen. */
+  angaben?: (text: string) => Angaben;
 }
 
 /**
@@ -205,6 +229,27 @@ export function vorschlaegeAus(
   text: string,
   a: Angaben = findeAngaben(text),
   opt: VorschlagOptionen = {},
+): Vorschlaege {
+  // Beiblätter (#2188): erst ohne sie suchen; was nur dort steht, ist höchstens „unsicher“, mit der Seite.
+  const bb = beiblaetter(text);
+  if (!bb.length) return vorschlaegeImText(t, text, a, opt);
+  const kern = ohneBeiblaetter(text, bb);
+  const v = vorschlaegeImText(t, kern, (opt.angaben ?? findeAngaben)(kern), opt);
+  for (const [k, x] of Object.entries(vorschlaegeImText(t, text, a, opt))) {
+    if (v[k]) continue;
+    const seite = seiteVon(text, x.fundstelle) ?? bb[0].seite;
+    const blatt = bb.find((y) => y.seite === seite) ?? bb[0];
+    v[k] = { ...x, sicherheit: 'niedrig', hinweis: tx('gemeinsam.erkennung.beiblatt', { seite: blatt.seite, grund: blatt.grund }) };
+  }
+  return v;
+}
+
+/** Vorschläge aus einem Text (ohne Rücksicht auf Beiblätter). */
+function vorschlaegeImText(
+  t: Pick<Mappentyp, 'felder'> & { name?: string },
+  text: string,
+  a: Angaben,
+  opt: VorschlagOptionen,
 ): Vorschlaege {
   const v: Vorschlaege = {};
   const felder = fuellfelder(t);
@@ -222,10 +267,10 @@ export function vorschlaegeAus(
     personTyp: hatArt('vorname') || hatArt('nachname'),
     benutzt: new Set<string>(),
     setze: (f, w, fund) => {
-      // Genauigkeit Monat (#1722): jedes Datum (Zeitraum, Bezeichnung) wird zum Monatsletzten.
-      const wert = nurMonat(f) && typeof w === 'string' ? (monatsletzter(w) ?? w) : w;
+      // Genauigkeit Monat oder Jahr (#1722, #1715): jedes Datum (Zeitraum, Bezeichnung) wird zum gespeicherten Tag.
+      const wert = ohneTag(f) && typeof w === 'string' ? (gespeichert(f, w) ?? w) : w;
       if (wert !== '' && wert != null && !v[f.key] && passt(f, wert))
-        v[f.key] = { wert, sicherheit: fund.sicherheit, fundstelle: fund.fundstelle };
+        v[f.key] = { wert, sicherheit: fund.sicherheit, fundstelle: fund.fundstelle, ...(fund.hinweis ? { hinweis: fund.hinweis } : {}) };
     },
     gruppen: opt.gruppen ?? [],
     partner: new Map(
@@ -243,10 +288,17 @@ export function vorschlaegeAus(
         .map((x) => [x.art, x.feld.key] as const),
     ),
     typName: t.name,
+    lage: seitenlage(text),
+    kennungen: opt.kennungen === false ? null : new Set(t.felder.flatMap((x) => x.erkennung?.kennung ?? [])),
   };
   // Erkennungshinweis mit Muster (#391) gewinnt vor allem anderen, danach die Erkennungswörter vor dem Wert aus dem
   // Paket (#1714) – auch vor Zeiträumen. „Fertig“ heißt auch: Die Wörter stehen da, aber ohne passenden Wert – leer.
-  const fertig = new Set(felder.filter(({ feld: f, art }) => nachMuster(f, lauf) || nachWoertern(f, art, lauf)).map((x) => x.feld.key));
+  // Amtliche Feldkennung (#1717) dazwischen: Steht sie im Text, gilt ihr Kästchen – auch wenn es leer ist.
+  const fertig = new Set(
+    felder
+      .filter(({ feld: f, art }) => nachMuster(f, lauf) || nachKennung(f, art, lauf) || nachWoertern(f, art, lauf))
+      .map((x) => x.feld.key),
+  );
   // Zeitraum (#1646): Datumspaare („vom 01.07.2012 – 31.07.2012“) gehen an Beginn und Ende – vor dem einzelnen Datum.
   for (const [k, x] of Object.entries(zeitraumVorschlaege(t, text, felder))) {
     const f = t.felder.find((y) => y.key === k);
@@ -259,6 +311,7 @@ export function vorschlaegeAus(
     text,
     felder,
     erstesBetrag: lauf.erstes.get('betrag'),
+    briefdatum: a.datum?.wert,
     paare,
     gruppen: lauf.gruppen,
     heute: opt.heute ?? new Date(),
@@ -284,7 +337,7 @@ function leserFuer(f: Feld, art: Erkennungsart): ((rest: string) => Gelesen<Wert
   switch (art) {
     // Genauigkeit Monat (#1722): „April 2028“, „04/2028“, „042028“ … – an Tag-genauen Feldern bleibt ein Monat leer.
     case 'datum':
-      return nurMonat(f) ? liesMonatAmAnfang : liesDatumAmAnfang;
+      return nurJahr(f) ? liesJahrAmAnfang : ohneTag(f) ? liesMonatAmAnfang : liesDatumAmAnfang;
     case 'betrag':
       return (r) => {
         const b = liesBetragAmAnfang(r);
@@ -328,6 +381,28 @@ function nachWoertern(f: Feld, art: Erkennungsart, l: VorschlagLauf): boolean {
   return !!x;
 }
 
+/**
+ * Amtliche Feldkennung (#1717, `erkennung.kennung`): Der Wert rechts neben oder unter der Kennung gilt (Sicherheit hoch),
+ * gelesen wie hinter Erkennungswörtern. true = erledigt, auch wenn das Kästchen leer ist; false = keine Kennung im Text.
+ */
+function nachKennung(f: Feld, art: Erkennungsart, l: VorschlagLauf): boolean {
+  const kennungen = l.kennungen ? (f.erkennung?.kennung ?? []) : [];
+  if (!kennungen.length) return false;
+  // Text nimmt das ganze Kästchen („e9*2007/46*0412*05“); Datum, Zahl, Auswahl … lesen wie hinter Erkennungswörtern.
+  const lies = f.typ === 'text' || f.typ === 'langtext' ? null : leserFuer(f, art);
+  const gelesen = (roh: string): Exclude<Gelesen<Wert>, 'passtNicht'> => {
+    if (!lies) return formatFehler(f, roh, { felder: [f], werte: {} }) ? null : { wert: roh, laenge: roh.length };
+    const x = lies(roh);
+    return x && x !== 'passtNicht' ? x : null;
+  };
+  const x = wertBeiKennung(l.text, kennungen, { bekannt: l.kennungen!, teil: f.erkennung?.teil, passt: (w) => gelesen(w) != null });
+  const g = x && x !== 'leer' ? gelesen(x.wert) : null;
+  // Unsicher gelesen (#2187, „93 63“) bleibt unsicher – auch am amtlichen Kästchen.
+  if (x && x !== 'leer' && g)
+    l.setze(f, g.wert, { sicherheit: g.sicherheit ?? 'hoch', fundstelle: x.fundstelle, ...(g.hinweis ? { hinweis: g.hinweis } : {}) });
+  return !!x;
+}
+
 const KONTAKT_ARTEN = ['email', 'internet', 'iban', 'ustid', 'telefon', 'mobil', 'fax'] as const;
 const WERT_ARTEN = ['datum', 'betrag', 'zeitraum', 'prozent'] as const;
 const PERSON_ARTEN = ['vorname', 'nachname', 'funktion', 'name'] as const;
@@ -342,6 +417,10 @@ function vorschlagFuer(f: Feld, art: Erkennungsart, l: VorschlagLauf): void {
   else if (unter(BRIEFKOPF_ARTEN, art)) vorschlagBriefkopf(f, art, l);
   else if (art === 'nummer') vorschlagNummer(f, l);
   else if (art === 'auswahl') vorschlagAuswahl(f, l);
+  else if (art === 'steuerangabe') {
+    const w = steuerangabeWert(l.a.ustids, findeSteuerangaben(l.text));
+    if (w) l.setze(f, w.wert, w);
+  }
 }
 
 /** E-Mail, Telefon, Mobil und Fax (je Feld die nächste noch nicht vergebene), Internetseite, IBAN, USt-Id. */
@@ -406,10 +485,15 @@ function vorschlagWert(f: Feld, art: (typeof WERT_ARTEN)[number], l: VorschlagLa
 /** Datum (#1693): neben der eigenen Bezeichnung, sonst das Briefdatum – für weitere Datumsfelder nur unsicher. */
 function vorschlagDatum(f: Feld, l: VorschlagLauf) {
   const { a, text } = l;
-  if (nurMonat(f)) return vorschlagMonat(f, l);
+  if (ohneTag(f)) return vorschlagMonat(f, l);
   // Neben der eigenen Bezeichnung („Fällig am“, „zahlbar bis“); ist es das Briefdatum, mit dessen Sicherheit.
   // Frist in Tagen („innerhalb von 28 Tagen“, #1894) ab dem Datum des Schreibens – nicht für das Feld, das es selbst bekommt.
-  const nah = datumNeben(text, feldWoerter(f, l.gruppen), l.erstes.get('datum') === f.key ? undefined : a.datum?.wert);
+  const nah = datumNeben(
+    text,
+    feldWoerter(f, l.gruppen),
+    l.erstes.get('datum') === f.key ? undefined : a.datum?.wert,
+    ortRang(f, 'datum', l),
+  );
   if (nah) return l.setze(f, nah.wert, nah.wert === a.datum?.wert ? a.datum : nah);
   // Wörter vor dem Wert aus dem Paket (#2009), aber nicht im Text: lieber leer als das Datum des Schreibens.
   if (!a.datum || mitWoertern(f)) return;
@@ -425,9 +509,12 @@ function vorschlagDatum(f: Feld, l: VorschlagLauf) {
   l.setze(f, a.datum.wert, l.erstes.get('datum') === f.key ? a.datum : { ...a.datum, sicherheit: 'niedrig' });
 }
 
-/** Genauigkeit Monat (#1722): nur neben der eigenen Bezeichnung – ein Briefdatum ist tagesgenau, nie „nächste HU“. */
+/**
+ * Genauigkeit Monat oder Jahr (#1722, #1715): nur neben der eigenen Bezeichnung – ein Briefdatum ist tagesgenau, nie
+ * „nächste HU“. `setze` macht daraus den gespeicherten Tag.
+ */
 function vorschlagMonat(f: Feld, l: VorschlagLauf) {
-  const m = monatNeben(l.text, feldWoerter(f, l.gruppen));
+  const m = (nurJahr(f) ? jahrNeben : monatNeben)(l.text, feldWoerter(f, l.gruppen));
   if (m) l.setze(f, m.wert, m);
 }
 
@@ -438,7 +525,11 @@ function vorschlagMonat(f: Feld, l: VorschlagLauf) {
 function vorschlagBetrag(f: Feld, l: VorschlagLauf) {
   const woerter = feldWoerter(f, l.gruppen);
   const allgemein = l.erstes.get('betrag') === f.key || !woerter.length;
-  const b = allgemein ? l.a.betrag : woerter.includes('skonto') ? skontoBetrag(l, woerter) : betragNeben(l.text, woerter);
+  const b = allgemein
+    ? l.a.betrag
+    : woerter.includes('skonto')
+      ? skontoBetrag(l, woerter)
+      : betragNeben(l.text, woerter, ortRang(f, 'betrag', l));
   if (b) l.setze(f, f.typ === 'zahl' ? b.wert.betrag : b.wert, b);
 }
 
@@ -520,10 +611,16 @@ function vorschlagNummer(f: Feld, l: VorschlagLauf) {
     klein(s)
       .replace(/[^a-z]/g, '')
       .replace(/(nummer|nr)$/, '');
-  const beschriftet = l.a.nummern.filter((x) => {
-    const s = stamm(x.label);
-    return !!s && (s === stamm(f.label) || s === stamm(f.key));
-  });
+  // Fundort (#1716): von mehreren beschrifteten Stellen die am bevorzugten Ort – bei gleichem Ort die erste.
+  const rang = ortRang(f, 'nummer', l);
+  const beschriftet = l.a.nummern
+    .filter((x) => {
+      const s = stamm(x.label);
+      return !!s && (s === stamm(f.label) || s === stamm(f.key));
+    })
+    .map((x, n) => ({ x, n, p: x.i === undefined ? 0 : rang(x.i) }))
+    .sort((a, b) => b.p - a.p || a.n - b.n)
+    .map((y) => y.x);
   // Nummer aus der Zahlungsaufforderung („Bitte überweisen Sie … unter Angabe der Rechnungsnummer …“, #1895) ist der
   // Verwendungszweck: Sie zählt nur, wenn die Nummer sonst nirgends beschriftet steht – und dann nur unsicher.
   const zahlung = beschriftet.filter((x) => ZAHLUNGSAUFFORDERUNG.test(x.fundstelle));
@@ -602,17 +699,34 @@ function vorschlagAuswahl(f: Feld, l: VorschlagLauf) {
   // ihr Name allein sagt nichts. Sie zählt nur über ihre Erkennungswörter aus dem Paket („auf Rechnung“).
   const typName = l.typName ? klein(l.typName) : null;
   const eigene = (o: string) => new Set((f.erkennung?.woerter?.jeOption?.[o] ?? []).map(klein));
-  let best: { wert: string; i: number; laenge: number } | undefined;
+  // Fundort (#1716): Kleingedrucktes zählt weniger; sonst die früheste Stelle.
+  const rang = ortRang(f, 'auswahl', l);
+  let best: { wert: string; i: number; laenge: number; p: number } | undefined;
   for (const o of f.optionen ?? [])
     for (const x of optionsTexte(f, o)) {
       if (typName && klein(x) === typName && !eigene(o).has(typName)) continue;
-      const m = [...text.matchAll(wortMuster(x, 'gi'))].find(
-        (y) => !imBedingtenSatz(text, y.index) && !verneint(text, y.index) && !nachZahl(text, y.index) && !leeresKaestchen(text, y.index),
-      );
-      if (m && (!best || m.index < best.i || (m.index === best.i && x.length > best.laenge)))
-        best = { wert: o, i: m.index, laenge: x.length };
+      const m = besteStelle(text, x, rang);
+      const neu = m ? { wert: o, i: m.i, laenge: x.length, p: m.p } : undefined;
+      if (neu && besser(neu, best)) best = neu;
     }
   if (best) l.setze(f, f.mehrfach ? [best.wert] : best.wert, { sicherheit: 'niedrig', fundstelle: ausschnitt(text, best.i, best.laenge) });
+}
+
+/** Stelle `a` vor `b`: besserer Fundort, dann früher, dann der längere Text. */
+const besser = (a: { i: number; laenge: number; p: number }, b?: { i: number; laenge: number; p: number }) =>
+  !b || a.p > b.p || (a.p === b.p && (a.i < b.i || (a.i === b.i && a.laenge > b.laenge)));
+
+/**
+ * Die beste Stelle eines Optionstexts (#1716): nicht in bedingten oder verneinten Sätzen, nicht hinter einer Zahl, nicht
+ * an einem leeren Kästchen; Kleingedrucktes zählt weniger, sonst die früheste.
+ */
+function besteStelle(text: string, x: string, rang: (i: number) => number): { i: number; p: number } | undefined {
+  return [...text.matchAll(wortMuster(x, 'gi'))]
+    .filter(
+      (y) => !imBedingtenSatz(text, y.index) && !verneint(text, y.index) && !nachZahl(text, y.index) && !leeresKaestchen(text, y.index),
+    )
+    .map((y) => ({ i: y.index, p: Math.min(0, rang(y.index)) }))
+    .sort((a, b) => b.p - a.p || a.i - b.i)[0];
 }
 
 /**

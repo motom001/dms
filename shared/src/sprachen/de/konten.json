@@ -102,7 +102,7 @@
   "notfall.seite.titel": "Notfallzugang",
   "notfall.seite.fehler": "Das hat nicht geklappt. Bitte noch einmal versuchen.",
   "notfall.seite.verbindung": "Ablago ist gerade nicht erreichbar. Prüfe die Verbindung und versuch es noch einmal.",
-  "notfall.seite.heimnetz.rat": "Bist du zu Hause im WLAN und siehst trotzdem diese Meldung, öffne Ablago über die Adresse im Heimnetz, zum Beispiel die IP-Adresse des NAS. Hilft das nicht, gibt es noch den Weg über die RESCUE-Datei (Administratorhandbuch → Notfall).",
+  "notfall.seite.heimnetz.rat": "Bist du zu Hause im WLAN und siehst trotzdem diese Meldung, öffne Ablago über die Adresse im Heimnetz, zum Beispiel die IP-Adresse des Geräts, auf dem Ablago läuft. Hilft das nicht, gibt es noch den Weg über die RESCUE-Datei (Administratorhandbuch → Notfall).",
   "notfall.seite.einleitung": "Ausgesperrt? Mit dem Notfallcode von deinem Notfallblatt kommst du wieder hinein. Er steht im Kasten „Ausgesperrt?“ unten auf dem Blatt.",
   "notfall.seite.code": "Notfallcode",
   "notfall.seite.code.platzhalter": "XXXX-XXXX-XXXX-…",

@@ -126,7 +126,7 @@
   "einrichtungsdatei.werkbank": "Workbench level for the whole installation (Beginner, Household, Self-employed, Business, Everything). If missing, the default for the use applies: Self-employed for work, otherwise Beginner.",
   "einrichtungsdatei.darf": "What Ablago may do: which packages (pakete: keine, vorlagen, lokal, netz) and how much on its own (selbst: nichts, vorschlag, alles). Anything missing takes the default (lokal, vorschlag).",
   "einrichtungsdatei.darf.hoechstens": "Maximum values from the provider: higher answers cannot be chosen in Ablago afterwards.",
-  "extern.pausiert": "AI features paused until {datum}: the monthly budget for AI services has been reached. An administrator can change the budget under Workbench → System health → AI costs.",
+  "extern.pausiert": "AI features paused until {datum}: the monthly budget for services on the network has been reached. An administrator can change the budget under Workbench → System health → AI costs.",
   "pc.host": "This address does not belong to Ablago on this PC.",
   "pc.gegenstelle": "Ablago on this PC can only be reached from this PC.",
   "pc.anmeldeweg": "On this PC, you sign in via the Ablago icon in the taskbar. Signing in with a password only works once “All users of this PC” or “Open on the network” is selected under Settings › Access.",

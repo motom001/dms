@@ -4,6 +4,7 @@
  */
 import { t } from '../sprache/sprache';
 import { darfStand, setzeDarf } from '../pakete/index';
+import { gehaeufteFehler } from '../pakete';
 import type { Darf, PaketStufe } from '../../../shared/src/darf';
 import {
   EMPFOHLENE_PAKETE,
@@ -48,6 +49,8 @@ export function darfRouten(k: RoutenKontext): Route[] {
                   },
                 }
               : {}),
+            // Nach außen (#1564): eingeschaltete Automatisierungen mit Karten nach außen stehen beim Senken in der Liste.
+            ...(x.automatisierungen ? { nachAussen: async () => (await x.automatisierungen!.mitNachAussen()).filter((y) => y.aktiv) } : {}),
             // „Alles erledigen“ (#1568): vorher nennen, was dann direkt ändert.
             direkt: () => wasDirektAendert(dienst),
             von: ich(a).email,
@@ -61,6 +64,19 @@ export function darfRouten(k: RoutenKontext): Route[] {
             },
           }),
         ),
+    },
+    // Neue Post nachbearbeiten (#2186): nach dem Wechsel auf „Alles erledigen“ – Zahl lesen, dann im Hintergrund starten.
+    {
+      methode: 'GET',
+      pfad: '/api/werkbank/post-nachbearbeiten',
+      zugang: 'admin',
+      handler: async () => ok({ anzahl: (await dienst.erkennung.nachzubearbeiten()).length }),
+    },
+    {
+      methode: 'POST',
+      pfad: '/api/werkbank/post-nachbearbeiten',
+      zugang: 'admin',
+      handler: async () => ok(await dienst.erkennung.alleNachbearbeiten()),
     },
   ];
 }
@@ -87,7 +103,18 @@ export async function darfUebersicht(dienst: Dienst) {
     beschaedigt: await beschaedigtePakete(dienst, alle),
     // Angehaltene Pakete (#1563) mit dem Grund in Worten – unter „Hinweise“ in der Übersicht.
     angehalten: alle.flatMap((p) => (p.angehalten ? [{ id: p.id, name: p.name, grund: angehaltenGrund(p.name, p.angehalten) }] : [])),
+    // Gehäufte Fehler (#1314): ein Hinweis je Paket, „Zur Kenntnis nehmen“ blendet ihn aus, bis sie sich erneut häufen.
+    fehlerGehaeuft: await paketeMitFehlern(dienst, alle),
   };
+}
+
+/** Pakete, bei denen sich Fehler häufen (#1314), mit Name, Art und Zahlen. */
+async function paketeMitFehlern(dienst: Dienst, alle: InstalliertesPaket[]) {
+  const g = await gehaeufteFehler(dienst.kern.repo);
+  return alle.flatMap((p) => {
+    const f = g.get(p.id);
+    return f ? [{ id: p.id, name: p.name, ...f }] : [];
+  });
 }
 
 /** Pakete, deren Bestand nicht zur installierten Version passt (#1551). */

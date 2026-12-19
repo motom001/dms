@@ -1,26 +1,41 @@
 /**
- * Datumsfeld mit Genauigkeit „Monat“ (#1722): nächste HU „04/2028“, Ablauf einer Karte, Garantie „bis März 2027“.
+ * Datumsfeld mit Genauigkeit „Monat“ oder „Jahr“ (#1722, #1715): nächste HU „04/2028“, Ablauf einer Karte, Garantie
+ * „bis März 2027“, Eichfrist „geeicht bis 2031“.
  *
- * - **Gespeichert** wird der Monatsletzte (JJJJ-MM-TT) – so stimmen Fristen, Erinnerungen, Kalender, Filter und
- *   Sortierung ohne Sonderfall („HU fällig“ endet am Monatsende).
- * - **Angezeigt** wird nur der Monat, „MM/JJJJ“ („04/2028“) – so steht es auf Plakette, Karte und HU-Bericht, in jeder
- *   Sprache gleich.
- * - **Eingegeben** genügen Monat und Jahr: „04/2028“, „4/2028“, „04.2028“, „042028“ oder „2028-04“; ein ganzes Datum
- *   gilt für seinen Monat.
+ * - **Gespeichert** wird ein echtes Datum (JJJJ-MM-TT) – so stimmen Fristen, Erinnerungen, Kalender, Filter und
+ *   Sortierung ohne Sonderfall. Welcher Tag, sagt `monatstag` am Feld: `letzter` (Vorgabe – „HU fällig“ endet am
+ *   Monatsende, „geeicht bis 2031“ am 31.12.) oder `erster` (Abrechnungsmonat, Beginn).
+ * - **Angezeigt** wird nur Monat oder Jahr, „04/2028“ bzw. „2031“ – so steht es auf Plakette, Karte und HU-Bericht, in
+ *   jeder Sprache gleich.
+ * - **Eingegeben** genügen Monat und Jahr („04/2028“, „4/2028“, „04.2028“, „042028“, „2028-04“) bzw. das Jahr; ein
+ *   ganzes Datum gilt für seinen Monat bzw. sein Jahr.
  *
  * Ohne Importe, damit Modell, Erkennung und Oberfläche die Datei nutzen können, ohne einen Kreis zu schließen.
  */
 
 /** Genauigkeiten eines Datumsfelds; `tag` ist die Vorgabe (wie vor #1722). */
-export const DATUM_GENAUIGKEITEN = ['tag', 'monat'] as const;
+export const DATUM_GENAUIGKEITEN = ['tag', 'monat', 'jahr'] as const;
 export type DatumGenauigkeit = (typeof DATUM_GENAUIGKEITEN)[number];
+/** Welcher Tag gespeichert wird (#1715); `letzter` ist die Vorgabe (wie bei #1722). */
+export const MONATSTAGE = ['letzter', 'erster'] as const;
+export type Monatstag = (typeof MONATSTAGE)[number];
 
-/** Ab dieser Version kennt Ablago die Genauigkeit Monat (#1722). Beim Einreihen auf die Version setzen, mit der sie erscheint. */
+/** Ab dieser Version kennt Ablago die Genauigkeit Monat (#1722). */
 export const DMS_DATUM_MONAT_AB = '0.336.0';
+/** Ab dieser Version kennt Ablago die Genauigkeit Jahr und `monatstag` (#1715). Beim Einreihen auf die Version setzen, mit der sie erscheint. */
+export const DMS_DATUM_JAHR_AB = '0.355.0';
+
+/** Was die Funktionen am Feld lesen. */
+export type GenauFeld = { typ?: string; genauigkeit?: string | null; monatstag?: string | null } | undefined;
 
 /** Ein Datumsfeld, das nur den Monat kennt. */
-export const nurMonat = (f: { typ?: string; genauigkeit?: string | null } | undefined): boolean =>
-  f?.typ === 'datum' && f.genauigkeit === 'monat';
+export const nurMonat = (f: GenauFeld): boolean => f?.typ === 'datum' && f.genauigkeit === 'monat';
+/** Ein Datumsfeld, das nur das Jahr kennt (#1715). */
+export const nurJahr = (f: GenauFeld): boolean => f?.typ === 'datum' && f.genauigkeit === 'jahr';
+/** Ein Datumsfeld ohne Tag: Genauigkeit Monat oder Jahr (#1715). */
+export const ohneTag = (f: GenauFeld): boolean => nurMonat(f) || nurJahr(f);
+/** Speichert das Feld den Ersten statt des Letzten (#1715)? */
+const ersterTag = (f: GenauFeld): boolean => f?.monatstag === 'erster';
 
 const zwei = (n: number) => String(n).padStart(2, '0');
 
@@ -59,4 +74,46 @@ export function leseMonat(text: string): string | null {
   const m = /^(?:(\d{1,2})\.)?(\d{1,2})\s*[./\s]\s*(\d{4})$|^(\d{2})(\d{4})$/.exec(s);
   if (!m) return null;
   return m[4] ? letzter(+m[5], +m[4]) : m[1] && (+m[1] < 1 || +m[1] > 31) ? null : letzter(+m[3], +m[2]);
+}
+
+/** Jahr eines Werts: „2031“, „2031-04“, „2031-04-15“; null = keins (oder ein ungültiges Datum). */
+function jahrVon(v: string): number | null {
+  const s = v.trim();
+  if (/^\d{4}$/.test(s)) return +s >= 1000 ? +s : null;
+  const m = /^(\d{4})-(\d{2})(?:-\d{2})?$/.exec(s);
+  return m && monatsletzter(s) ? +m[1] : null;
+}
+
+/**
+ * Gespeicherte Form für ein Feld (#1715): Genauigkeit Monat → Monatsletzter bzw. -erster („2028-04“, „2028-04-15“ →
+ * „2028-04-30“), Jahr → 31.12. bzw. 1.1. („2031“ → „2031-12-31“), Tag → unverändert. null = nichts Gültiges – die
+ * Prüfung meldet es dann.
+ */
+export function gespeichert(f: GenauFeld, v: string): string | null {
+  if (nurJahr(f)) {
+    const j = jahrVon(v);
+    return j == null ? null : ersterTag(f) ? `${j}-01-01` : `${j}-12-31`;
+  }
+  if (nurMonat(f)) {
+    const ende = monatsletzter(v);
+    return ende && ersterTag(f) ? `${ende.slice(0, 7)}-01` : ende;
+  }
+  return v;
+}
+
+/** Anzeige für ein Feld ohne Tag (#1715): „04/2028“ bzw. „2031“; was kein Datum ist, bleibt, wie es ist. */
+export function genauText(f: GenauFeld, iso: string): string {
+  if (nurJahr(f)) return /^(\d{4})(?:-\d{2}){0,2}$/.exec(iso)?.[1] ?? iso;
+  return monatText(iso);
+}
+
+/** Getippter Wert für ein Feld ohne Tag (#1715): Monat wie `leseMonat`, Jahr „2031“ oder ein Datum. null = nichts Lesbares. */
+export function leseGenau(f: GenauFeld, text: string): string | null {
+  const s = text.trim();
+  if (nurJahr(f)) {
+    const d = /^\d{1,2}\.\s?(\d{1,2}\.\s?)?(\d{4})$/.exec(s);
+    return gespeichert(f, d ? d[2] : (leseMonat(s) ?? s));
+  }
+  const m = leseMonat(s);
+  return m ? gespeichert(f, m) : null;
 }

@@ -32,6 +32,10 @@
 .sicht.an { background: var(--akzent-zart); color: var(--akzent); font-weight: 600; }
 .sicht .nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sicht .zahl { margin-left: auto; text-align: right; }
+/* #2198: Symbol vor dem Namen in den Leisten von Werkbank und Mein Konto; der Name rückt dann nach links. */
+.sicht .leistensymbol { flex: none; color: var(--leise); }
+.sicht.an .leistensymbol { color: inherit; }
+.sicht:has(> .leistensymbol) .nm { flex: 1; }
 .sicht .zahl { font-size: calc(12px * var(--skala, 1)); color: var(--leise); font-variant-numeric: tabular-nums; }
 .mappenliste { list-style: none; margin: 0 -8px; padding: 0; display: flex; flex-direction: column; }
 .eintrag { display: flex; flex-direction: column; gap: 2px; padding: 9px 10px; border-radius: 6px; color: inherit; text-decoration: none; border-left: 3px solid transparent; }
@@ -45,6 +49,9 @@
 .platzhalter { flex: 1; display: grid; place-items: center; color: var(--leise); text-align: center; background: var(--senke); border-radius: var(--r); min-height: 200px; }
 .mappenkopf { display: flex; flex-direction: column; gap: 4px; }
 .mappenkopf h1 { font-size: calc(22px * var(--skala, 1)); }
+/* Werkbank am Handy: Steht das „?“ der Überschrift über „Mehr“ der Einleitung (langer Titel), überlappten sich ihre
+   44-px-Tippflächen um ein paar Pixel. */
+@media (pointer: coarse) { .mappenkopf > h1:has(.hilfesymbol) + .wb-einleitung { margin-top: 6px; } }
 .index { display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 4px 0 0; font-size: calc(12.5px * var(--skala, 1)); color: var(--leise); }
 .index div { display: flex; gap: 6px; }
 .index dt { font-weight: 600; }
@@ -71,6 +78,8 @@
 }
 /* Seitenweise Liste */
 .listenzahl { margin: -4px 0 0; }
+/* Verweisfeld mit dem Auswahlfeld aus basis-app (#2192): so hoch wie die Vorschläge bisher (#1670). */
+.verweis-auswahl { --ba-picker-height: 280px; }
 .wahlliste { position: absolute; z-index: var(--ebene-aufklapper); top: calc(100% + 4px); left: 0; right: 0; max-height: 280px; overflow-y: auto; background: var(--flaeche); border: 1px solid var(--linie-stark); border-radius: var(--r); box-shadow: 0 8px 24px var(--schatten); padding: 4px; display: flex; flex-direction: column; }
 .wahlliste button, .wahlliste .wahloption { text-align: left; background: none; border: 0; padding: 7px 10px; border-radius: 6px; font: inherit; color: inherit; cursor: pointer; }
 .wahlliste button:hover, .wahlliste button:focus-visible, .wahlliste .wahloption:hover { background: var(--akzent-zart); outline: none; }

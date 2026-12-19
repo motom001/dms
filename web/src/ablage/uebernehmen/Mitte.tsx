@@ -115,6 +115,14 @@ export function MitteDokumente({
     <>
       <p className={`ue-meldung klein ${meldung?.art ?? ''}`} role="status" aria-live="polite">
         {meldung?.text ?? ''}
+        {meldung?.aktion && (
+          <>
+            {' '}
+            <Knopf groesse="klein" onClick={meldung.aktion.tun}>
+              {meldung.aktion.text}
+            </Knopf>
+          </>
+        )}
       </p>
       {!doks.length && post && <p className="leise">{t('ablage.uebernehmen.keine-dokumente')}</p>}
       {doks.map((x, i) =>

@@ -21,11 +21,12 @@ Eine **Rolle** fasst Benutzer zusammen, die für etwas zuständig sind – zum B
 - **Anlegen:** In der Ansicht *Rolle* auf **+ Neu**, Namen eingeben, speichern. Der Name muss eindeutig sein. Fehlt **+ Neu**, ist das Anlegen von Rollen eingeschränkt.
 - **Ändern und löschen** wie jede andere Mappe. Haben Benutzer die Rolle, verlieren sie sie beim Löschen. Verweist noch ein Feld auf die Rolle (etwa „verantwortliche Rolle“ in einem Vertrag), lässt sie sich erst löschen, wenn dieser Verweis entfernt ist.
 - **Wer eine Rolle hat**, zeigt das Register *Benutzer* der Rolle. Zuordnen kann das nur, wer Ablago verwaltet.
+- **Mehrere Mappen auf einmal ändern:** Ist das Häkchen an der Rolle gesetzt, dürfen ihre Benutzer ein Feld in vielen ausgewählten Mappen in einem Schritt ändern ([Felder ändern](mappen.md#mehrere-andern)) – nur in Mappen, die sie ohnehin bearbeiten dürfen. Wer die Gesamte Verwaltung hat, darf das immer. Setzen kann das Häkchen, wer Rollen bearbeiten darf.
 
 **Mitglied** ist die **Systemrolle**: Jede Person hat sie; sie lässt sich weder umbenennen noch löschen. Ob jemand Ablago verwalten darf, ist keine Rolle, sondern ein Recht an der Person.
 
 !!! info "Rollen und Rechte"
-    Eine Rolle gibt von sich aus keine Rechte. Wer Ablago verwaltet, kann aber in den Berechtigungen festlegen, was eine Rolle darf – zum Beispiel, dass nur die „Eltern“ die Gehaltsabrechnungen sehen. Was für dich gilt, steht unter Mein Konto unter [Meine Rechte](profil.md#meine-rechte).
+    Eine Rolle gibt von sich aus keine Rechte. Wer Ablago verwaltet, kann aber in den Berechtigungen festlegen, was eine Rolle darf – zum Beispiel, dass nur die „Eltern“ die Gehaltsabrechnungen sehen. Was für dich gilt, steht unter Mein Konto unter [Meine Berechtigungen](profil.md#meine-rechte).
 
     Zwei Rechte werden oft verwechselt: **Lesen (R) heißt ansehen** – Mappen und Dokumente in Ablago öffnen. **Exportieren (E) heißt mitnehmen** – herunterladen, teilen, per E-Mail versenden, exportieren und über das [Laufwerk](laufwerk.md) öffnen. Eine Rolle kann also Unterlagen ansehen dürfen, ohne sie mitnehmen zu können (siehe [Ohne Exportrecht](dokumente.md#ohne-exportrecht)). Ganz verhindern lässt sich das Abspeichern beim Ansehen nie (Browser, Bildschirmfoto).
 

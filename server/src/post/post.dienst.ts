@@ -95,6 +95,17 @@ export interface PostAnschluss {
   sichereZuordnung(e: PostErkennung, autoTypen: Set<string>): { ziel: { mappeId: string } | null; grund: string };
 }
 
+/** Eine neue Post, wie sie das Anlegen prüft – noch ohne Id. */
+const entwurfVon = (typ: Mappentyp, werte: Werte, von: string | null): Mappe => ({
+  id: '00000000-0000-4000-8000-000000000000',
+  typId: typ.id,
+  werte,
+  erstellt: new Date().toISOString(),
+  erstelltVon: von,
+  geaendert: new Date().toISOString(),
+  geaendertVon: von,
+});
+
 export class PostDienst {
   constructor(
     private readonly kern: Kern,
@@ -228,18 +239,8 @@ export class PostDienst {
       {},
       this.verschluessele,
     );
-    if (z && !z.admin) {
-      const entwurf: Mappe = {
-        id: '00000000-0000-4000-8000-000000000000',
-        typId: typ.id,
-        werte,
-        erstellt: new Date().toISOString(),
-        erstelltVon: ich.id,
-        geaendert: new Date().toISOString(),
-        geaendertVon: ich.id,
-      };
-      if (!(await this.rechteAn(z, entwurf, true)).C) throw new Fachfehler(403, t('meldungen.dienst.post-anlegen-darfst-du'));
-    }
+    if (z && !z.admin && !(await this.rechteAn(z, entwurfVon(typ, werte, ich.id), true)).C)
+      throw new Fachfehler(403, t('meldungen.dienst.post-anlegen-darfst-du'));
     await this.pruefeVerweisziele(z, typ, werte, alt);
     await this.pruefeWerte(typ, werte);
     // Vorgegebene Id (#196): Eingangskanäle merken sie sich vorher und erkennen nach einem Absturz, dass es die Post schon gibt.
@@ -261,6 +262,27 @@ export class PostDienst {
     });
     protokoll.modul('ablage').info('Post angelegt', { mappe: m.id, kanal: werte.kanal });
     return { ...m, titel };
+  }
+
+  /**
+   * Darf diese Person Post für `an` anlegen (#2004, „Dokumente anfordern“)? Dieselbe Prüfung wie beim Anlegen: Post
+   * muss sich anlegen lassen, und die Person braucht das Recht C an einer neuen, eingehenden Post mit diesem „an“.
+   */
+  async darfAnlegen(z: Zugriff, an: string | null): Promise<boolean> {
+    const { post: typ } = await this.kern.system();
+    if (!darfPostAnlegen(typ)) return false;
+    if (z.admin) return true;
+    const werte: Werte = {
+      betreff: t('meldungen.dienst.neue-post'),
+      datum: heuteIn(),
+      kanal: POST_KANAL.hochgeladen,
+      richtung: POST_RICHTUNG.eingehend,
+      stand: POST_STAND.neu,
+      von: null,
+      bezug: null,
+      an,
+    };
+    return (await this.rechteAn(z, entwurfVon(typ, werte, z.ich.id), true)).C;
   }
 
   /**
@@ -332,11 +354,10 @@ export class PostDienst {
           quelle,
           neu: await this.ebenAngelegt(ziel, von),
           leer,
-        }).then(async (r) => (await this.merkeAbsenderZiel(absender, post.id, ziel.id), r));
+        }).then(async (r) => (await this.merkeAbsenderZiel(absender, post.id, ziel.id), await this.benenneNachRegel(dokumente, von), r));
       hinweis = t('meldungen.dienst.post-bleibt-zugeordnet', { grund });
     }
-    for (const d of dokumente)
-      await this.uebertrage(d, { ziel, zielTyp, reg: reg!, kopieren, auto: !!auto, von }, leer, anlagenVon(alle, d.id));
+    await this.legeAb(dokumente, { ziel, zielTyp, reg: reg!, kopieren, auto: !!auto, von }, leer, alle);
     const betreff = auswahlText(post.werte.betreff) || t('meldungen.dienst.post');
     const zielTitel = await this.titel(ziel);
     const n = mit.length;
@@ -442,13 +463,13 @@ export class PostDienst {
     x: { ziel: Mappe; zielTyp: Mappentyp; reg: Register; kopieren: boolean; auto: boolean; von: string | null },
     leer: Map<string, LeerseitenPlan>,
     anlagen: Dokument[],
-  ) {
+  ): Promise<string> {
     if (x.kopieren) {
       // Anlagen (#998): Die Kopien hängen an der Kopie des Hauptdokuments.
       const neu = await this.kopiere(d, x, leer.get(d.id));
       for (const [i, a] of anlagen.entries())
         await this.repo.setzeAnlage((await this.kopiere(a, x, leer.get(a.id))).id, neu.id, a.anlageNr ?? i + 1);
-      return;
+      return neu.id;
     }
     // Die Anlagen wandern mit (Repo); Leerseiten gelten für jede einzeln.
     await this.verschiebeInRegister(d, x.ziel.id, x.zielTyp, x.reg.key);
@@ -457,6 +478,32 @@ export class PostDienst {
       if (plan) await this.teile.leerseiten.lasseWeg(y.id, plan, x.von);
       else if (!x.auto && y.leerseiten) await this.teile.leerseiten.vergiss(y.id);
     }
+    return d.id;
+  }
+
+  /** Die gewählten Dokumente in die Mappe (`uebertrage`), danach nach der Namensregel benennen (#1595). */
+  private async legeAb(
+    dokumente: Dokument[],
+    x: Parameters<PostDienst['uebertrage']>[1],
+    leer: Map<string, LeerseitenPlan>,
+    alle: Dokument[],
+  ) {
+    const abgelegt: Array<{ id: string }> = [];
+    for (const d of dokumente) abgelegt.push({ id: await this.uebertrage(d, x, leer, anlagenVon(alle, d.id)) });
+    await this.benenneNachRegel(abgelegt, x.von);
+  }
+
+  /**
+   * Namensregel (#1595): Abgelegte Dokumente heißen nach der Regel ihres Registers in der Zielmappe. Ein Fehler dabei hält
+   * das Zuordnen nicht auf – das Dokument behält dann seinen Namen.
+   */
+  private async benenneNachRegel(dokumente: Array<{ id: string }>, von: string | null): Promise<void> {
+    for (const { id } of dokumente)
+      await this.teile.dokumente
+        .benenneNachRegel(id, von)
+        .catch((x: Error) =>
+          protokoll.modul('ablage').warn('Dokument nicht nach Regel benannt', { dokument: id, fehler: x.message.slice(0, 200) }),
+        );
   }
 
   /** Kopie beim Zuordnen mit „Kopie in der Post behalten“: dieselbe Datei, Volltext mitnehmen, Leerseiten an der Kopie. */
@@ -499,7 +546,8 @@ export class PostDienst {
     const folgt = await this.teile.mappentypen.zuordnenFolgt();
     return new Set((await this.repo.listeTypen()).filter((t) => folgt(t.id) && !t.archiv && !t.system).map((t) => t.id));
   }
-  private async allesErledigen() {
+  /** Steht „Was Ablago darf“ auf „Alles erledigen, ich prüfe danach“ (#1568)? */
+  async allesErledigen() {
     return liesDarf(await this.kern.einstellungen?.lies(DARF_EINSTELLUNG))?.selbst === 'alles';
   }
 
@@ -675,7 +723,7 @@ export class PostDienst {
           dokumente: zurueck,
         });
       const aufgabe = aufgabeId ?? auto.aufgabe;
-      if (aufgabe) await this.repo.erledigeAufgabe(aufgabe, ich.id);
+      if (aufgabe) await this.kern.erledigeAufgabe(aufgabe, ich.id);
       await this.repo.erkennungSchreibe(
         post.id,
         { ...gespeichert, auto: { ...auto, rueckgaengig: { zeit: new Date().toISOString(), von: ich.id } } },
@@ -700,7 +748,7 @@ export class PostDienst {
     const neu = !!m && auswahlText(m.werte.stand) === POST_STAND.neu;
     const an = neu ? (alsListe(m!.werte.an)[0] ?? null) : null;
     const schluessel = an ? `an:${an}` : null;
-    for (const a of offen) if (a.feldKey !== schluessel) await this.repo.erledigeAufgabe(a.id, von);
+    for (const a of offen) if (a.feldKey !== schluessel) await this.kern.erledigeAufgabe(a.id, von);
     if (m && !neu) await this.erledigeNachAnlass(mappeId, (x) => x.art === 'post', t('meldungen.dienst.post-zugeordnet-2'));
   }
 }

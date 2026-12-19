@@ -116,7 +116,7 @@ rauchtest(
     }
     assert.deepEqual([...new Set(gesehen)].sort(), amRechner, 'Am Handy fehlt ein Bereich oder steht einer zu viel');
     // Suche, „Werkbank anpassen“, „Projekt unterstützen“ und das Handbuch stehen hier.
-    await s.getByRole('searchbox', { name: 'Bereiche der Werkbank durchsuchen' }).waitFor();
+    await s.getByRole('searchbox', { name: 'Werkbank durchsuchen: Bereiche und Einstellungen' }).waitFor();
     for (const name of ['Werkbank anpassen', /Projekt unterstützen/, /Handbuch für die Verwaltung/])
       assert.equal(await s.getByRole('link', { name }).count(), 1, `${name} fehlt`);
     await keineWaagerechteRolle(s);
@@ -177,7 +177,7 @@ rauchtest('Werkbank nach Breite: iPad hoch und quer wie der Rechner, Handy bis 7
 /* ---------- Werkbank „Ablage aufbauen“ am Handy: 44-px-Tippflächen (#1227) ---------- */
 
 /**
- * Seiten aus #1213 (Ablage aufbauen), gemessen wie die Seiten aus #1214: je Liste und Eintrag. Pakete, Beispiel-Ablage,
+ * Seiten aus #1213 (Ablage aufbauen), gemessen wie die Seiten aus #1214: je Liste und Eintrag. Pakete, Demo-Daten,
  * Rundgänge und Tipps haben eigene Rauchtests am Handy. `eintrag`: erster Eintrag der Liste (Adresse aus der Liste).
  */
 const ABLAGE_AUFBAUEN = [

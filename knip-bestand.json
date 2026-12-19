@@ -415,8 +415,7 @@
   },
   "server/src/formate/zip.ts": {
     "exports": [
-      "AES_ZUSATZ",
-      "zipName"
+      "AES_ZUSATZ"
     ]
   },
   "server/src/geheimnisse/geheimnis-sperre.ts": {
@@ -2118,11 +2117,6 @@
   "web/src/werkbank/AutomatisierungAufruf.tsx": {
     "exports": [
       "curlBeispiel"
-    ]
-  },
-  "web/src/werkbank/Eingangsordner.tsx": {
-    "exports": [
-      "groesse"
     ]
   },
   "web/src/werkbank/ExterneDienste.tsx": {

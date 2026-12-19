@@ -33,6 +33,7 @@ import type { NeueDatei } from '../Dokumente';
 import { berechnetGesperrt, mitVerknuepftenFrage, registerVon, schreibschutzGesperrt, zusammengesetztGesperrt } from './hilfen';
 import { useLoeschsperre, type Loeschsperre } from './Verknuepfungen';
 import type { FeldVorschlag, Vorbelegt, ZuordnenNachher } from './werte';
+import type { UebernahmeVorschau } from '../../../../shared/src/uebernahme';
 
 export interface FormularProps {
   typ: Mappentyp;
@@ -149,6 +150,8 @@ function useAusDokument() {
   // Nach dem Speichern (#1043): Positionen der E-Rechnung anlegen, Mappen, die dazugehören, verknüpfen – abwählbar.
   const [adPositionen, setAdPositionen] = useState<(NonNullable<TypVorschlaege['positionen']> & { an: boolean }) | null>(null);
   const [adDazu, setAdDazu] = useState<Array<NonNullable<TypVorschlaege['dazu']>[number] & { an: boolean }>>([]);
+  // Stammdatenabgleich (#1555): verknüpfte Mappen, deren IBAN, Anschrift … im Dokument anders steht.
+  const [adStammdaten, setAdStammdaten] = useState<NonNullable<TypVorschlaege['stammdaten']>>([]);
   // Hier angelegte Mappen (#1485): Id → Feld, aus dem heraus sie angelegt wurde; spätere Vorschläge nur für dieses Feld.
   const angelegtAus = useRef(new Map<string, string>());
   /** Felder, deren Wert vom Dokument kam – gezogen, angeklickt oder markiert (#1681: daraus lernt die Erkennung). */
@@ -158,6 +161,7 @@ function useAusDokument() {
   return {
     ...{ adOffen, setAdOffen, vorschlaege, setVorschlaege, adNeu, setAdNeu, adMeldung, setAdMeldung },
     ...{ adPositionen, setAdPositionen, adDazu, setAdDazu, angelegtAus, vomDokument, abgelehnt, adAngebote, setAdAngebote },
+    ...{ adStammdaten, setAdStammdaten },
   };
 }
 
@@ -189,7 +193,11 @@ function useBekannt(details: MappeDetails | null | undefined, roh: RohWerte) {
  * Hat sich die Mappe anderswo geändert (z. B. „Datum auf … setzen“, #130) und ist hier nichts ungespeichert: übernehmen.
  * Dazu die Wache gegen Verlassen mit ungespeicherten Änderungen.
  */
-function useAenderungen(p: FormularProps, w: ReturnType<typeof useWerte>, ad: ReturnType<typeof useAusDokument>) {
+function useAenderungen(
+  p: FormularProps,
+  w: ReturnType<typeof useWerte>,
+  ad: ReturnType<typeof useAusDokument> & { ueAn: Record<string, boolean> },
+) {
   const { mappe, start } = p;
   const werteGeaendert = JSON.stringify(w.roh) !== w.basis;
   const startJson = JSON.stringify(start);
@@ -202,7 +210,8 @@ function useAenderungen(p: FormularProps, w: ReturnType<typeof useWerte>, ad: Re
     if (mappe && !werteGeaendert) w.setStand(mappe.geaendert);
   }, [startJson, mappe?.geaendert]); // eslint-disable-line react-hooks/exhaustive-deps -- nur übernehmen, wenn sich die gespeicherten Werte ändern (#609)
   const dokumenteGeaendert = w.neueDateien.length > 0 || w.entfernt.length > 0;
-  const danachOffen = !!ad.adPositionen?.an || ad.adDazu.some((x) => x.an);
+  // Angehakte Änderungen an der verknüpften Mappe (#1717) sind auch etwas zu speichern.
+  const danachOffen = !!ad.adPositionen?.an || ad.adDazu.some((x) => x.an) || Object.values(ad.ueAn).some(Boolean);
   useUngespeichert(werteGeaendert || dokumenteGeaendert);
   return { werteGeaendert, startJson, dokumenteGeaendert, danachOffen };
 }
@@ -309,14 +318,19 @@ export function useFormularKern(p: FormularProps) {
   // Auf der Seite „Dokument übernehmen“ (#934) steht „Aus Dokument ausfüllen“ nicht – das Dokument ist schon da.
   const knopf = r.nurLesen || bruecke || imFenster ? null : ausDokumentKnopf(typ);
   const ad = useAusDokument();
+  // Vorschläge in die verknüpfte Mappe (#1717): Vorschau und Haken, angewendet nach dem Speichern.
+  // Vorschläge in die verknüpfte Mappe (#1717, uebernahme.tsx): je Verweisfeld die Vorschau, je „Verweisfeld:Zielfeld“ ob angehakt.
+  const [ueVorschau, setUeVorschau] = useState<Record<string, UebernahmeVorschau>>({});
+  const [ueAn, setUeAn] = useState<Record<string, boolean>>({});
+  const ue = { ueVorschau, setUeVorschau, ueAn, setUeAn };
   const b = useBekannt(details, w.roh);
-  const ae = useAenderungen(p, w, ad);
+  const ae = useAenderungen(p, w, { ...ad, ueAn: ue.ueAn });
   // Speicherleiste (#1211): Reiter und Fläche gehören über diese Id zusammen.
   const registerId = `mappe-${useId().replace(/:/g, '')}`;
   const reg = register.find((x) => x.key === w.aktiv) ?? register[0];
   const a = useAnzeige(typ, w.roh, d, b.bekannt);
   const ab = useAbschnitte(typ, p.start, d, a);
-  return { p, d, ich, register, ...r, sperreErklaerung, ...w, bruecke, knopf, ...ad, ...b, ...ae, registerId, reg, ...a, ...ab };
+  return { p, d, ich, register, ...r, sperreErklaerung, ...w, bruecke, knopf, ...ad, ...ue, ...b, ...ae, registerId, reg, ...a, ...ab };
 }
 
 export type Kern = ReturnType<typeof useFormularKern>;

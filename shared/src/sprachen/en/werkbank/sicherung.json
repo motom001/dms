@@ -50,9 +50,7 @@
   "sicherung.extern.nurneueste.wirkt-nicht": "There is currently no successful off-site copy (destination removed, switched off, failed or behind). Until one arrives again, Ablago keeps older backups here according to the retention below.",
   "sicherung.extern.nurneueste.hinweis": "“Keep only the newest locally” is currently not in effect.",
   "daten.lade": "Loading …",
-  "daten.ueber": "Workbench · Back up data",
-  "daten.einleitung": "Lasting settings for the bin and exports. They apply to the whole library until you change them again – not just to one export or one deletion.",
-  "daten.papierkorb.titel": "Bin",
+  "daten.papierkorb.titel": "Retention",
   "daten.benutzer.titel": "What users may do themselves",
   "daten.export.schalter": "Users may export their own data",
   "daten.export.hinweis": "Under My account → My data: folders they may read, their tasks and reminders – in the format of the full export (right to data portability, GDPR Art. 20). Off by default.",
@@ -212,7 +210,7 @@
   "sicherung.nein": "no",
   "sicherung.andere-platte-als-die": "Different disk from the documents",
   "sicherung.nein-dieselbe-platte": "no – the same disk",
-  "sicherung.faustregel-3-2-1": "Rule of thumb 3-2-1: three copies, on two different media, one of them off site. Let the NAS copy the backup folder on, e.g. to a USB disk or to the cloud.",
+  "sicherung.faustregel-3-2-1": "Rule of thumb 3-2-1: three copies, on two different media, one of them off site. Have the backup folder copied on – on a NAS with its backup app, e.g. to a USB disk, otherwise with an off-site backup target.",
   "sicherung.gespeichert": "Saved.",
   "sicherung.zeitplan-und-aufbewahrung": "Schedule and retention",
   "sicherung.schalter": "Automatic backup",
@@ -343,5 +341,9 @@
   "sicherung.erledigt": "done",
   "sicherung.prueft": "Checking …",
   "vollexport.veraendert": "changed {x}",
-  "vollexport.prueft": "Checking …"
+  "vollexport.prueft": "Checking …",
+  "sicherung.laden.text-zip": "Your browser is now downloading the backup from {zeit} as a ZIP: inside are the backup (encrypted, unchanged), README.txt with everything you need to know later, and angaben.json – without personal details. You will find progress and cancel in the browser’s downloads.",
+  "sicherung.laden.eine-datei-zip": "The ZIP contains everything needed to restore – also on a new device: in the setup assistant, Ablago takes it as it is and checks the checksum first. The only thing you must keep separately is the key: it is on the emergency sheet and never belongs next to the backup.",
+  "sicherung.laden.groesse-zip": "Size of the backup",
+  "sicherung.laden.sha256-zip": "Checksum of the backup (SHA-256)"
 }

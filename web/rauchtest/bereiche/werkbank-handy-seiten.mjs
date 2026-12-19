@@ -19,7 +19,7 @@ const BEREICHE = [
   'uebersicht',
   'ansicht',
   'pakete',
-  'beispielablage',
+  'demodaten',
   'typen',
   'sichten',
   'nummernkreise',
@@ -28,6 +28,7 @@ const BEREICHE = [
   'rundgaenge',
   'tipps',
   'benutzer',
+  'benutzerprofile',
   'verschluesselung',
   'aufbewahrung',
   'stempel',
@@ -48,8 +49,8 @@ const BEREICHE = [
   'sicherung',
   'vollexport',
   'papierkorb',
-  'daten',
   'betrieb',
+  'grenzen',
   'region',
   'sprachen',
   'organisation',
@@ -61,7 +62,6 @@ const BEREICHE = [
   'protokoll',
   'fehlermeldungen',
   'wartung',
-  'demo',
 ];
 /** Bereiche mit Liste in der Mitte: dazu der erste Eintrag und, wo es das gibt, „neu“. */
 const MIT_NEU = [
@@ -270,7 +270,10 @@ rauchtest(
                 // als letzter Ausweg; das meldet der Test nur als Hinweis.
                 const a = n.closest('a');
                 const st = getComputedStyle(a);
-                const zeile = a.clientWidth - parseFloat(st.paddingLeft) - parseFloat(st.paddingRight);
+                // Das Symbol vorn (#2198) steht fest daneben; die Zeile für den Namen ist um Symbol und Abstand kürzer.
+                const symbol = a.querySelector('.leistensymbol');
+                const vorn = symbol ? symbol.getBoundingClientRect().width + (parseFloat(st.columnGap) || 0) : 0;
+                const zeile = a.clientWidth - parseFloat(st.paddingLeft) - parseFloat(st.paddingRight) - vorn;
                 const probe = Object.assign(document.createElement('span'), { textContent: wort });
                 probe.style.cssText = `position:absolute;white-space:nowrap;font:${getComputedStyle(n).font}`;
                 document.body.append(probe);

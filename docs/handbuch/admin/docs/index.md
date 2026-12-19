@@ -18,7 +18,7 @@ Dieses Handbuch ist für alle, die Ablago **installieren, einrichten und betreib
 | Festlegen, welche Ansichten die Ablage anbietet | Werkbank → Ansichten | [Ansichten](sichten.md) |
 | Benutzer einladen, Rollen vergeben, Zugänge sperren | Werkbank → Benutzer | [Benutzer und Rollen](benutzer.md) |
 | Farben, Logo und Schriftzug anpassen | Werkbank → Designs | [Designs](designs.md) |
-| Ausprobieren mit Beispieldaten | Werkbank → Lasttest-Daten | [Lasttest-Daten](demo.md) |
+| Ausprobieren mit Beispieldaten | Werkbank → Demo-Daten | [Demo-Daten](demodaten.md) |
 | Überblick, was zu tun ist | Werkbank → Übersicht | [Werkbank und Übersicht](uebersicht.md) |
 | Festlegen, welche Bereiche die Werkbank zeigt | Werkbank → Werkbank anpassen (unten in der Leiste) | [Werkbank anpassen](uebersicht.md#werkbank-anpassen) |
 | Festlegen, wer was sehen und ändern darf | Werkbank → Mappentypen → Berechtigungen, Werkbank → Ansichten | [Berechtigungen](berechtigungen.md) |
@@ -41,7 +41,7 @@ Jede Person hat die **Systemrolle** *Mitglied*. Daneben gibt es frei anlegbare *
     - **Je Mappentyp** legst du in den [Berechtigungen](berechtigungen.md) fest, wer Mappen anlegen, lesen, bearbeiten, löschen und Passwörter sehen darf – mit Regeln, z. B. über Rollen, und einem Testlauf.
     - **Je Ansicht** legst du an der Ansicht fest, wer sie sieht, dort anlegen und aus ihr exportieren darf ([Ansichten → Berechtigungen](sichten.md#berechtigungen)).
     - **Die Regeln gelten für alle**, auch für Personen, die Ablago verwalten. Alle Mappen sieht man nur im Verwaltungsmodus, und das steht in der Historie der Mappe.
-    - Was für einen Benutzer am Ende gilt, zeigt ihm „Mein Konto“ unter **Meine Rechte**.
+    - Was für einen Benutzer am Ende gilt, zeigt ihm „Mein Konto“ unter **Meine Berechtigungen**.
 
 ## Neue Versionen
 
@@ -54,7 +54,7 @@ Jede Installation bringt das Handbuch ihrer Version mit – auch ohne Internet. 
 !!! tip "Das ? neben Überschriften"
     In der Werkbank steht an jedem Bereich und an vielen Zwischenüberschriften ein kleines **?** – immer direkt hinter der Überschrift, nie am Ende des Textes darunter. Es öffnet in einem neuen Tab genau den passenden Abschnitt dieses Handbuchs. Ein **?** an einem einzelnen Feld oder Haken steht an dessen Beschriftung und erklärt nur dieses Feld.
 
-Wünsche und Fehler bitte als [Issue](https://github.com/motom001/dms/issues/new?template=wunsch.md) – beschreib kurz, was du tun willst und woran du merkst, dass es klappt; umgesetzt wird, was das Label `freigegeben` trägt.
+Wünsche und Fehler bitte als [Issue](https://github.com/motom001/dms/issues/new?template=wunsch.md) – beschreib kurz, was du tun willst und woran du merkst, dass es klappt; umgesetzt wird, was im Status *Backlog* steht.
 
 ## Projekt unterstützen
 

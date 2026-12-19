@@ -1,6 +1,6 @@
 // Reihenfolge im Gesamtlauf (#1775): 80
 /**
- * Rauchtests: Werkbank: Mappentyp, Stempel, Sprungleiste, Notfallblatt, Sicherung, Stufen der Leiste, Beispiel-Ablage; Rundgang und
+ * Rauchtests: Werkbank: Mappentyp, Stempel, Sprungleiste, Notfallblatt, Sicherung, Stufen der Leiste, Demo-Daten; Rundgang und
  * Abmelden.
  * Allein starten (frisch gestartetes Ablago, siehe rauchtest.mjs): node web/rauchtest/bereiche/werkbank.mjs [fehlerordner] [musterordner]
  */
@@ -314,7 +314,7 @@ rauchtest(
 );
 
 // Sicherung herunterladen (#975): anlegen, „Herunterladen“ als Erstes in der Zeile, der Browser lädt die verschlüsselte
-// Datei (Name mit Datum), darunter Hinweis auf das Notfallblatt, Größe und Prüfsumme.
+// Datei in ihrer ZIP-Hülle (#1721, Name mit Datum), darunter Hinweis auf das Notfallblatt, Größe und Prüfsumme.
 rauchtest(
   'Werkbank: Sicherung anlegen und herunterladen (#975)',
   { als: LENA, erwartet: [{ status: 409, pfad: /^\/api\/wiederherstellung\/sicherungen$/ }] },
@@ -339,12 +339,13 @@ rauchtest(
       'Herunterladen · Prüfen · Löschen',
     );
     const [download] = await Promise.all([s.waitForEvent('download'), laden.click()]);
-    assert.match(download.suggestedFilename(), /^\d{4}-\d{2}-\d{2}_\d{4}-manuell(-\d+)?\.dms-sicherung$/);
+    // #1721: eine ZIP mit Sicherung, LIESMICH und angaben.json; im Namen dazu „Wozu?“ und die Version, sofern bekannt.
+    assert.match(download.suggestedFilename(), /^\d{4}-\d{2}-\d{2}_\d{4}-manuell(-\d+)?(-[A-Za-z0-9-]+)?\.zip$/);
     assert.equal(await download.failure(), null);
     await bearbeitung.getByText('Zum Wiederherstellen brauchst du dein Notfallblatt (Schlüssel).').waitFor();
-    await bearbeitung.getByText('Prüfsumme (SHA-256)').waitFor();
-    // #1611: Die eine Datei genügt – getrennt aufbewahren nur den Schlüssel; keine Metadaten zum Daneben-Legen mehr.
-    await bearbeitung.getByText(/Die Datei enthält alles, was zum Einspielen nötig ist/).waitFor();
+    await bearbeitung.getByText('Prüfsumme der Sicherung (SHA-256)').waitFor();
+    // #1611, #1721: Die ZIP genügt – getrennt aufbewahren nur den Schlüssel; keine Metadaten zum Daneben-Legen mehr.
+    await bearbeitung.getByText(/Die ZIP enthält alles, was zum Einspielen nötig ist/).waitFor();
     assert.equal(await bearbeitung.getByRole('link', { name: '.json herunterladen' }).count(), 0, 'kein zweiter Download');
   },
 );
@@ -385,7 +386,18 @@ rauchtest('Werkbank: Mappentypen als Datei exportieren und die Vorschau beim Ein
 
 // Bereiche je Stufe, aufsteigend (shared/src/werkbankansicht.ts, Feld `ab`); jede Stufe enthält die vorige.
 const STUFE_NEU = {
-  einsteiger: ['pakete', 'beispielablage', 'benutzer', 'verschluesselung', 'sicherung', 'papierkorb', 'betrieb', 'region', 'systemzustand'],
+  einsteiger: [
+    'pakete',
+    'demodaten',
+    'benutzer',
+    'verschluesselung',
+    'sicherung',
+    'papierkorb',
+    'betrieb',
+    'grenzen',
+    'region',
+    'systemzustand',
+  ],
   haushalt: [
     'typen',
     'sichten',
@@ -393,12 +405,12 @@ const STUFE_NEU = {
     'ablaufvorlagen',
     'tipps',
     'stempel',
+    'benutzerprofile',
     'postfaecher',
     'eingangsordner',
     'webdav',
     'woerter',
     'vollexport',
-    'daten',
     'sprachen',
     'organisation',
     'aufgaben',
@@ -410,7 +422,7 @@ const STUFE_NEU = {
   selbstaendig: ['nummernkreise', 'aufbewahrung', 'auskuenfte', 'loeschkonzept', 'loeschprotokoll'],
   // Rundgänge ab Betrieb (#1298).
   organisation: ['rundgaenge', 'designs'],
-  alles: ['anbindung', 'demo'],
+  alles: ['anbindung'],
 };
 // Stehen nur unter einer Bedingung in der Leiste (Archivmodus, eingebundener Ordner). Die Gruppe Datenschutz hängt seit
 // #1319 nur an der Stufe – auch in dieser privat genutzten Testinstallation steht sie ab Selbständig da.
@@ -454,23 +466,23 @@ rauchtest('Werkbank: fünf Stufen – Einträge je Stufe; Reihenfolge per Ziehen
       const fehlt = bisher.filter((p) => !leiste.includes(p) && !BEDINGT.includes(p));
       assert.deepEqual([fremd, fehlt], [[], []], `Stufe ${stufe}: nicht in der Stufe ${fremd.join(', ')} | fehlt ${fehlt.join(', ')}`);
       assert.ok(leiste.length > vorher, `Stufe ${stufe} zeigt mehr als die vorige (${leiste.length} > ${vorher})`);
-      if (stufe === 'einsteiger') assert.equal(leiste.length, 10, 'Einsteiger: Übersicht und neun Bereiche');
+      if (stufe === 'einsteiger') assert.equal(leiste.length, 11, 'Einsteiger: Übersicht und zehn Bereiche');
       vorher = leiste.length;
     }
-    // Reihenfolge (#1957): Gruppe „Ablage aufbauen“ vor „Benutzer und Sicherheit“, darin „Beispiel-Ablage“ vor „Pakete“ –
+    // Reihenfolge (#1957): Gruppe „Ablage aufbauen“ vor „Benutzer und Sicherheit“, darin „Demo-Daten“ vor „Pakete“ –
     // mit Alt+Pfeil am Griff wie ohne Maus, dann speichern; die Leiste folgt.
     await ansichtSetzen(s, { installation: { vorlage: 'einsteiger', ein: [], aus: [] } });
     await s.goto(BASIS + '/werkbank/ansicht');
     await s.getByRole('heading', { name: 'Werkbank anpassen', level: 1 }).waitFor();
     await s.getByRole('combobox', { name: /Stufe für alle/ }).waitFor();
     await s.getByRole('button', { name: 'Ablage aufbauen verschieben' }).press('Alt+ArrowUp');
-    await s.getByRole('button', { name: 'Beispiel-Ablage verschieben' }).press('Alt+ArrowUp');
+    await s.getByRole('button', { name: 'Demo-Daten verschieben' }).press('Alt+ArrowUp');
     await s.getByRole('button', { name: 'Auswahl speichern' }).click();
     await s.getByText('Gespeichert. Die Leiste links zeigt jetzt diese Bereiche.').waitFor();
     const leiste = await leisteRegulaer(s);
     assert.deepEqual(
-      leiste.filter((p) => ['beispielablage', 'pakete', 'benutzer'].includes(p)),
-      ['beispielablage', 'pakete', 'benutzer'],
+      leiste.filter((p) => ['demodaten', 'pakete', 'benutzer'].includes(p)),
+      ['demodaten', 'pakete', 'benutzer'],
       `Reihenfolge der Leiste: ${leiste.join(', ')}`,
     );
   } finally {
@@ -479,32 +491,77 @@ rauchtest('Werkbank: fünf Stufen – Einträge je Stufe; Reihenfolge per Ziehen
   }
 });
 
-/* ---------- Beispiel-Ablage (#988) ---------- */
+/* ---------- Demo-Daten (#1918) ---------- */
 
-/** Seite der Beispiel-Ablage: nötige Pakete mit Stand; ohne sie ist „Anlegen“ gesperrt und der Weg zu den Paketen steht da. */
-async function beispielAblageOeffnen(s) {
+/**
+ * Verzeichnis und Laden kommen hier aus dem Test (s.route) – der Rauchtest braucht kein Internet. Was der Server daraus
+ * macht, prüft server/test/demodaten.laden.test.ts.
+ */
+const DEMO_EINTRAG = { formen: { pdf: 3 }, herkunft: '', sha256: '0'.repeat(64), groesse: 512000, dokumente: 3 };
+const demo = (id, art, titel, pakete, mehr) => ({
+  ...DEMO_EINTRAG,
+  ...{ id, art, persona: id.split('-')[0], titel, beschreibung: '', datei: `${id}.zip`, pakete, ...mehr },
+});
+const DEMO_VERZEICHNIS = {
+  format: 1,
+  tag: 'demodaten-2026-12-17',
+  erstellt: '2026-12-17T00:00:00Z',
+  quelle: 'https://github.com/motom001/dms-grundlagen',
+  lizenz: { name: 'CC BY 4.0', url: 'https://creativecommons.org/licenses/by/4.0/' },
+  namensnennung: 'Demo-Daten',
+  eintraege: [
+    demo('lena', 'persona', 'Lena', ['basis', 'vertraege'], { beschreibung: 'Lena (38), Mietwohnung.', lebenslaeufe: ['lena-l1-handy'] }),
+    demo('lena-l1-handy', 'lebenslauf', 'Lena: Handyvertrag', ['vertraege'], { untertitel: 'Vertrag, Rechnung, Kündigung' }),
+    demo('jonas', 'persona', 'Jonas', ['basis'], { beschreibung: 'Jonas (16), nutzt fast nur das Handy.', lebenslaeufe: [] }),
+  ],
+};
+
+async function demodatenOeffnen(s, { geladen = [] } = {}) {
+  const stand = { verzeichnis: DEMO_VERZEICHNIS, fehler: null, geladen, installiert: ['basis'], paketBeispiele: 0 };
+  await s.route('**/api/werkbank/demodaten', (r) => (r.request().method() === 'GET' ? r.fulfill({ json: stand }) : r.fallback()));
+  await s.route('**/api/werkbank/demodaten/plan', (r) =>
+    r.fulfill({
+      json: { eintraege: [], pakete: [{ id: 'vertraege', name: 'Verträge', fuer: [] }], nicht: [], rechteStand: 'stand-1' },
+    }),
+  );
   await s.goto(BASIS + '/ablage/start');
   await verwalten(s);
-  await s.goto(BASIS + '/werkbank/beispielablage');
-  await s.getByRole('heading', { name: 'Beispiel-Ablage', level: 1 }).waitFor();
-  await s.getByRole('heading', { name: 'Anlegen', level: 2 }).waitFor();
+  await s.goto(BASIS + '/werkbank/demodaten');
+  await s.getByRole('heading', { name: 'Demo-Daten', level: 1 }).waitFor();
+  await s.getByRole('heading', { name: 'Auswählen', level: 2 }).waitFor();
+  return stand;
 }
 
-rauchtest('Werkbank → Beispiel-Ablage: nötige Pakete vorher genannt, axe hell und dunkel (#988)', { als: LENA }, async (s) => {
-  await beispielAblageOeffnen(s);
-  const stand = await (await s.request.get(BASIS + '/api/werkbank/beispielablage', { headers: { 'x-dms': '1' } })).json();
-  assert.deepEqual(
-    stand.noetig.map((p) => p.id),
-    ['basis', 'haushalt', 'vertraege'],
-  );
-  const anlegen = s.getByRole('button', { name: /^Beispiel-Ablage anlegen/ });
-  if (stand.noetig.some((p) => !p.installiert)) {
-    await s.getByText(/Installiere zuerst unter/).waitFor();
-    assert.equal(await anlegen.getAttribute('aria-disabled'), 'true', 'Ohne nötige Pakete ist „Anlegen“ gesperrt');
-  }
-  // Getrennt von den Lasttest-Daten (früher „Demo-Daten“): eigener Name in der Leiste.
+rauchtest('Werkbank → Demo-Daten: Persona wählen, Pakete vorher genannt, laden; axe hell und dunkel (#1918)', { als: LENA }, async (s) => {
+  const stand = await demodatenOeffnen(s);
+  const laden = s.getByRole('button', { name: 'Demo-Daten laden', exact: true });
+  assert.equal(await laden.getAttribute('aria-disabled'), 'true', 'Ohne Auswahl ist „Laden“ gesperrt');
+  // Lebensläufe aufklappen; die ganze Persona schließt sie ein.
+  await s.getByRole('button', { name: '1 Lebenslauf' }).click();
+  await s.getByRole('checkbox', { name: 'Handyvertrag' }).check();
+  await s.getByRole('checkbox', { name: 'Lena', exact: true }).check();
+  assert.ok(await s.getByRole('checkbox', { name: 'Handyvertrag' }).isDisabled(), 'In der Persona enthalten');
+  await s.getByText('Dieses Paket kommt mit: Verträge.').waitFor();
+  let gesendet = null;
+  await s.route('**/api/werkbank/demodaten/laden', (r) => {
+    gesendet = r.request().postDataJSON();
+    stand.geladen = [{ id: 'lena', titel: 'Lena', tag: DEMO_VERZEICHNIS.tag, zeit: new Date().toISOString(), mappen: 12, post: 3 }];
+    return r.fulfill({ json: { pakete: ['vertraege'], mappen: 12, post: 3, hinweise: [] } });
+  });
+  await laden.click();
+  await s.getByText('12 Mappen und 3 Post geladen. 1 Paket kam mit.').waitFor();
+  assert.deepEqual(gesendet, { ids: ['lena'], rechteStand: 'stand-1' }, 'Nur die Persona, mit dem Stand des gezeigten Plans');
+  await s.getByRole('heading', { name: /^Geladen/, level: 2 }).waitFor();
+  await s.getByRole('button', { name: 'Demo-Daten entfernen' }).waitFor();
+  // Quelle und Lizenz an einer Stelle; die Beispiel-E-Mail liegt der Oberfläche bei.
+  await s.getByText(/stehen unter CC BY 4.0/).waitFor();
+  const eml = await s.request.get(BASIS + '/demodaten/beispiel-email.eml');
+  assert.equal(eml.status(), 200);
+  assert.match(await eml.text(), /^From: /);
+  // Eigener Name in der Leiste; die Lasttest-Daten stehen nicht mehr in der Werkbank (#1919).
   const leiste = s.getByRole('complementary', { name: 'Bereiche' });
-  await leiste.getByRole('link', { name: /^Beispiel-Ablage/ }).waitFor();
+  await leiste.getByRole('link', { name: /^Demo-Daten/ }).waitFor();
+  assert.equal(await leiste.getByRole('link', { name: /^Lasttest-Daten/ }).count(), 0);
   const funde = [];
   for (const schema of ['light', 'dark']) {
     await schemaWechseln(s, schema);
@@ -513,8 +570,8 @@ rauchtest('Werkbank → Beispiel-Ablage: nötige Pakete vorher genannt, axe hell
   assert.deepEqual(funde, [], `axe meldet Verstöße:\n${funde.join('\n')}`);
 });
 
-rauchtest('Handy: Werkbank → Beispiel-Ablage, Tippflächen (#988)', { handy: true, als: LENA }, async (s) => {
-  await beispielAblageOeffnen(s);
+rauchtest('Handy: Werkbank → Demo-Daten, Tippflächen (#1918)', { handy: true, als: LENA }, async (s) => {
+  await demodatenOeffnen(s);
   await keineWaagerechteRolle(s);
   const zuKlein = await tippflaechenPruefen(s, WERKBANK_BEREICHE);
   assert.deepEqual(zuKlein, [], `Zu kleine Tippflächen:\n${zuKlein.join('\n')}`);

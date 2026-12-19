@@ -16,6 +16,7 @@ import { seiteVon } from './rahmen/seiten';
 import { leistenEintraege } from './rahmen/leiste';
 import { HandyKopf } from './rahmen/handykopf';
 import { useWerkbankHandy, WERKBANK_SCHMAL } from './rahmen/schmal';
+import { useAuftragFertig, type Fertig } from '../auftrag-fertig';
 
 /**
  * Umgezogen (#717, #725): /werkbank/darfweg → aufbewahrung, /werkbank/suche → texterkennung#suche,
@@ -30,8 +31,7 @@ import { useWerkbankHandy, WERKBANK_SCHMAL } from './rahmen/schmal';
  * /werkbank/typen[/:id|/neu]
  * /werkbank/benutzer[/:id|/neu]
  * /werkbank/sichten[/:id|/neu]       Sichten der Ablage (#38)
- * /werkbank/demo                    Lasttest-Daten (#988, früher Demo-Daten)
- * /werkbank/beispielablage          Beispiel-Ablage (#988)
+ * /werkbank/demodaten               Demo-Daten (#1918, vorher Beispiel-Ablage #988)
  * /werkbank/protokoll[/:nr]
  * /werkbank/designs[/:id|/neu]
  * /werkbank/betrieb                 E-Mail-Versand und Adresse des DMS (#37)
@@ -50,8 +50,9 @@ import { useWerkbankHandy, WERKBANK_SCHMAL } from './rahmen/schmal';
  * /werkbank/verschluesselung#notfallkontakte  Notfallkontakte (#812) für „Wen fragen?“ auf dem Notfallblatt
  * /werkbank/anbindung[?offen=:id] Datenbank-Anbindung (#119), darunter lange Zugriffe, aufklappbar,
  *                                 und was gerade läuft (#407; früher /werkbank/datenbank, leitet weiter)
- * /werkbank/systemzustand         Systemzustand: Warnschwelle und Grenze, darunter Speicherplatz je Ordner
+ * /werkbank/systemzustand         Systemzustand: Speicherplatz je Ordner mit Warnschwelle und Grenze als Wert
  *                                 (#115, #116; #408, früher /werkbank/speicherplatz, leitet weiter)
+ * /werkbank/grenzen               Grenzen und Warnungen (#1603): Schwellen, lange Datenbankzugriffe, Preise und Budget der KI
  * /werkbank/webdav                WebDAV-Laufwerk an/aus, Stand, letzte Zugriffe (#346, rechts seit #366)
  * /werkbank/automatisierungen[/:id|/neu|/ziele]  Automatisierungen Wenn – Und – Dann (#675), dreiteilig; Ziele nach außen (#671)
  * /werkbank/stempel[/:id|/neu]     Vorlagen für Stempel beim Weitergeben (#394), dreiteilig seit #990
@@ -76,6 +77,7 @@ export function Werkbank({ teile }: { teile: string[] }) {
   const handbuch = useHandbuch();
   const [, bereich = 'uebersicht', id] = teile;
   const { verwaltungsmodus } = useKonto();
+  const { fertig } = useAuftragFertig();
   /**
    * Verwaltungsrecht (#818): eigener Bereich? `bereiche: null` = Gesamte Verwaltung; die Übersicht hat jeder. Weitere
    * Bereiche, die eine Seite öffnen, stehen in der Liste (`auchMit`, #1184: das Löschprotokoll mit dem Löschkonzept).
@@ -133,7 +135,11 @@ export function Werkbank({ teile }: { teile: string[] }) {
   }
   // Die Leiste entsteht nach einer Regel (#1319): Stufe und eigene Einblendungen – Datenschutz hängt nicht mehr am Merkmal „beruflich“.
   // Reihenfolge der Leiste (#1957): Gruppen und Bereiche, wie unter „Werkbank anpassen“ für alle festgelegt.
-  const eigene = eintraege.filter((e) => darfEintrag(e, darf)).sort((x, y) => ansicht.rang(x.pfad) - ansicht.rang(y.pfad));
+  // Fertige Aufträge (#2181): „fertig“ am Bereich, in dem man sie angestoßen hat, bis man ihn öffnet.
+  const eigene = eintraege
+    .filter((e) => darfEintrag(e, darf))
+    .sort((x, y) => ansicht.rang(x.pfad) - ansicht.rang(y.pfad))
+    .map((e) => mitAuftrag(e, fertig));
 
   return (
     <Dreiteilung
@@ -174,6 +180,13 @@ export function Werkbank({ teile }: { teile: string[] }) {
       </section>
     </Dreiteilung>
   );
+}
+
+/** Eintrag mit „fertig“ oder „Fehler“, wenn ein dort angestoßener Auftrag zu Ende ist (#2181); ein Fehlschlag geht vor. */
+function mitAuftrag(e: WerkbankEintrag, fertig: Fertig[]): WerkbankEintrag {
+  const hier = fertig.filter((f) => f.bereich === e.pfad);
+  if (!hier.length) return e;
+  return { ...e, auftrag: hier.some((f) => !f.gut) ? 'fehler' : 'fertig' };
 }
 
 /** Ein Eintrag der Leiste mit Recht (#818); umgezogene (#1570) findet die Suche auch mit dem Recht auf die Pakete. */

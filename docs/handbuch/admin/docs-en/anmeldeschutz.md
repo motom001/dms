@@ -6,7 +6,7 @@ After too many wrong passwords, Ablago blocks sign-in. Under **Workbench → Set
 
 ## How you sign in { #schutzart }
 
-Under **My account → Account → Sign-in**, whoever has "Full administration" decides how strictly Ablago asks when signing in. It applies to all accounts and in every variant (Docker, NAS, Linux, Windows). During setup you choose it in the step [Your account](installation.md#dein-konto).
+In the section **How you sign in** at the top of this page, whoever has "Full administration" decides how strictly Ablago asks when signing in. Under **My account → Account → Sign-in** everyone only sees what applies, with a link here. It applies to all accounts and in every variant (Docker, NAS, Linux, Windows). During setup you choose it in the step [Your account](installation.md#dein-konto).
 
 | Protection | Sign-in page | Before administering |
 |---|---|---|
@@ -17,7 +17,7 @@ Under **My account → Account → Sign-in**, whoever has "Full administration" 
 - **Password only** needs no email address. Accounts without one get an undeliverable address (`…@konto.invalid`) that the interface never shows; Ablago then shows invitation links to pass on. An optional **password hint** appears only after a wrong password; Ablago does not accept a hint that contains the password. The tiles show the account names to anyone on the network.
 - **With email address and password** only works if every account has an email address. For installations reachable from the internet it is the better choice. Existing installations keep it after the update.
 - **Turning off the password** only works while there is exactly one account, and only after a warning: anyone on the network who opens Ablago sees the documents without a password – including TVs, cameras or guests' phones. The password stays stored. While it is off, a notice stays in the workbench overview and at the top of the system status. A second account (also via emergency access or a provider) turns the password back on by itself. Setup never offers "without password".
-- In every mode the [blocks](#zwei-sperren) after failed attempts, passkeys, two-factor sign-in and the confirmations before big steps stay. Coming from **With email address and password**, loosening it requires a fresh sign-in. Every change is in the [log](verwalten.md#protokoll).
+- In every mode the [blocks](#zwei-sperren) after failed attempts, passkeys, two-factor sign-in and the confirmations before big steps stay. Coming from **With email address and password**, loosening it requires a fresh sign-in: switching to "Password only" asks for your password once, after that Ablago no longer asks before administering. Every change is in the [log](verwalten.md#protokoll).
 - In the [setup file](einrichtungsdatei.md) the field is `konto.schutzart` (`passwort` or `voll`), the hint `konto.hinweis`.
 
 ## Two blocks {#zwei-sperren}
@@ -211,6 +211,7 @@ Under **Workbench → Sign-in protection → Sign-in via a provider** you enter:
 Then click **Check connection**. Afterwards turn on the switch **Sign-in with this provider** and save. The client secret is stored in the database encrypted with [Ablago's key](verschluesselung.md).
 
 - **Matching:** via the email address. If it doesn't exist in Ablago, Ablago refuses – unless **Create unknown addresses as new users** is on; then a user is created – with "Full administration" or without management permission, depending on **Manage new users**. With Entra ID, the sign-in name (UPN) also serves as the address.
+- **Profile picture:** If "Use profile pictures" is on under [User profiles](benutzerprofile.md#anbieter), Ablago takes the provider's picture at every sign-in (`picture`, with Entra ID from Microsoft Graph) and stores it itself.
 - **Group for "Full administration":** if it is set, "Full administration" follows the group at every sign-in: whoever is in the group gets it, whoever no longer belongs loses it. The last person with "Full administration" keeps it. A selection of individual areas stays untouched (see [Who may manage Ablago?](verwalten.md)).
 - **Password sign-in only for people who may manage:** everyone else only signs in via the provider. Whoever may manage keeps their password as emergency access in case the provider can't be reached.
 - **On signing out, also sign out at the provider:** whoever signed in via the provider is also signed out there on signing out (if the provider offers this).

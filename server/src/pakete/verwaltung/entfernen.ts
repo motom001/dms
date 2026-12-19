@@ -12,6 +12,15 @@ import { type VorgabeFrage } from '../../../../shared/src/vorgaben';
 import { meldungen, ohneZiele } from './hilfen';
 import { type Handelnder, log } from './optionen';
 import { PaketEinstellungen } from './einstellungen';
+import { AUFRAEUMEN, jeBenutzerAuftrag } from './je-benutzer-auftraege';
+
+/** Verbundene Benutzer beim Entfernen (#2166): erst aufräumen lassen oder trotzdem entfernen. */
+type JeBenutzerWahl = 'aufraeumen' | 'trotzdem';
+/** Antworten auf die Fragen beim Entfernen: unbenutzte Vorgaben (#1038) und verbundene Benutzer (#2166). */
+interface EntfernenWahl {
+  vorgaben?: 'entfernen' | 'behalten';
+  jeBenutzer?: JeBenutzerWahl;
+}
 
 /** Entfernen. */
 export abstract class PaketEntfernen extends PaketEinstellungen {
@@ -198,6 +207,26 @@ export abstract class PaketEntfernen extends PaketEinstellungen {
   }
 
   /**
+   * Verbundene Benutzer vor dem Entfernen (#2166): Räumt das Paket die Kalender auf (`kalender.aufraeumen`), fragt
+   * Ablago erst (409 mit `jeBenutzer`). `aufraeumen`: alle trennen, das Paket räumt auf – entfernen danach noch einmal;
+   * solange es noch aufräumt, wieder 409. `trotzdem`: gleich entfernen, Einträge in den Kalendern bleiben stehen.
+   */
+  private async jeBenutzerVorDemEntfernen(p: InstalliertesPaket, wahl?: JeBenutzerWahl) {
+    if (wahl === 'trotzdem' || !jeBenutzerAuftrag(p, AUFRAEUMEN)) return;
+    const o = await this.jeBenutzer.offene(p.id);
+    if (wahl === 'aufraeumen') for (const b of o.verbunden) await this.jeBenutzer.trennen(p.id, b, 'paket-entfernt');
+    const aufraeumen = wahl === 'aufraeumen' ? o.verbunden.length + o.aufraeumen.length : o.aufraeumen.length;
+    if (aufraeumen)
+      throw new Fachfehler(409, t('meldungen.pakete.jebenutzer.aufraeumen-laeuft', { name: p.name, anzahl: aufraeumen }), {
+        jeBenutzer: { aufraeumen },
+      });
+    if (o.verbunden.length)
+      throw new Fachfehler(409, t('meldungen.pakete.jebenutzer.verbunden', { name: p.name, anzahl: o.verbunden.length }), {
+        jeBenutzer: { verbunden: o.verbunden.length },
+      });
+  }
+
+  /**
    * Paket entfernen. Unveränderte Beispiel-Mappen (#878) gehen samt Dokumenten mit; geänderte bleiben – in eigenen
    * Mappentypen verhindern sie das Entfernen und stehen in den Gründen, in fremden bleiben sie und stehen im Ergebnis.
    * Vorgaben (#1038): benutzte bleiben (in eigenen Typen verhindern sie das Entfernen), unbenutzte in Typen anderer
@@ -209,7 +238,7 @@ export abstract class PaketEntfernen extends PaketEinstellungen {
     von: Handelnder,
     behalten = false,
     spracheBestaetigt = false,
-    vorgabenWahl?: 'entfernen' | 'behalten',
+    wahl: EntfernenWahl = {},
   ): Promise<{
     beispieleBehalten: Array<{ id: string; titel: string; grund: 'geaendert' | 'verwiesen' }>;
     vorgabenBehalten: Array<{ id: string; titel: string }>;
@@ -218,7 +247,7 @@ export abstract class PaketEntfernen extends PaketEinstellungen {
     if (!p) throw new Fachfehler(404, t('meldungen.pakete.ist-nicht-installiert', { id }));
     // Fassungen (#1006): Was das Entfernen löscht oder ändert, steht „durch Paket <Name> <Version>“ im Verlauf.
     return this.d.kern.mitFassungsKontext({ urheber: { art: 'paket', id, name: p.name, version: p.version, person: von.id } }, () =>
-      this.entferneIntern(id, von, behalten, spracheBestaetigt, vorgabenWahl),
+      this.entferneIntern(id, von, behalten, spracheBestaetigt, wahl),
     );
   }
 
@@ -227,15 +256,17 @@ export abstract class PaketEntfernen extends PaketEinstellungen {
     von: Handelnder,
     behalten: boolean,
     spracheBestaetigt: boolean,
-    vorgabenWahl?: 'entfernen' | 'behalten',
+    wahl: EntfernenWahl,
   ): Promise<{
     beispieleBehalten: Array<{ id: string; titel: string; grund: 'geaendert' | 'verwiesen' }>;
     vorgabenBehalten: Array<{ id: string; titel: string }>;
   }> {
+    const vorgabenWahl = wahl.vorgaben;
     const alle = await this.d.kern.repo.listePakete();
     const p = alle.find((x) => x.id === id);
     if (!p) throw new Fachfehler(404, t('meldungen.pakete.ist-nicht-installiert', { id }));
     if (!spracheBestaetigt) await this.spracheInGebrauch(p);
+    if (!behalten) await this.jeBenutzerVorDemEntfernen(p, wahl.jeBenutzer);
     const gruende: string[] = alle
       .filter((x) => x.id !== id && id in x.abhaengigkeiten)
       .map((x) => t('meldungen.pakete.das-paket-braucht', { name: x.name, name2: p.name }));
@@ -298,6 +329,8 @@ export abstract class PaketEntfernen extends PaketEinstellungen {
         .catch((e: Error) => log.warn('Wartende Dokumente nach dem Entfernen nicht zurückgesetzt', { paket: id, fehler: e.message }));
     // Einstellungen (#197): nur auf ausdrücklichen Wunsch für eine spätere Neuinstallation behalten.
     if (!behalten) await this.d.kern.fassungen.geloescht('paketeinstellungen', id, () => setzePaketEinstellungen(this.d.kern, id, null));
+    // Einstellungen je Benutzer (#2163): gehen mit, außer die Einstellungen sollen bleiben.
+    if (!behalten) await this.jeBenutzer.paketEntfernt(id);
     log.info('Paket entfernt', {
       von: von.email,
       paket: id,

@@ -106,14 +106,7 @@ function ZfNutzung({ s }: { s: Sammlung }) {
         })}
       </p>
       <p>
-        {t('einrichtung.optional.beispiele.titel')}:{' '}
-        {mitBeispielablage(s) ? (
-          t('einrichtung.zf.beispielablage')
-        ) : s.optional.beispielablage ? (
-          <span className="leise">{t('einrichtung.optional.beispielablage.ohne')}</span>
-        ) : (
-          t('einrichtung.zf.nein')
-        )}
+        {t('einrichtung.optional.beispiele.titel')}: {mitBeispielablage(s) ? t('einrichtung.zf.beispielablage') : t('einrichtung.zf.nein')}
       </p>
       {beruflichBei(s.nutzung) && (
         <p>

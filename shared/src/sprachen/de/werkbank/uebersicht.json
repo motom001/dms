@@ -132,7 +132,6 @@
   "uebersicht.hinweise-titel": "Hinweise",
   "uebersicht.alles-eingerichtet": "Alles eingerichtet.",
   "uebersicht.es-gibt-gerade-nichts": "{b} Es gibt gerade nichts zu tun.",
-  "uebersicht.aufgaben-2": "Aufgaben",
   "uebersicht.texterkennung": "Texterkennung",
   "uebersicht.in-der-warteschlange-mit": "in der Warteschlange · {zahl} mit Fehler",
   "uebersicht.nicht-eingerichtet": "nicht eingerichtet",
@@ -161,6 +160,9 @@
   "uebersicht.bereiche-ausgeblendet_other": "{anzahl} Bereiche ausgeblendet{wert}",
   "uebersicht.offen": "offen",
   "uebersicht.empfohlen": "Empfohlene Pakete.",
+  "uebersicht.paket-bitte": "Bitte um das Paket „{paket}“.",
+  "uebersicht.paket-bitte.text": "{von} bittet darum: Ein Brief in „Neue Post“ sieht aus wie „{typ}“ aus diesem Paket.",
+  "uebersicht.paket-bitte.knopf": "Paket ansehen",
   "uebersicht.empfohlen.text": "Diese Pakete brauchen die meisten Ablagen:",
   "uebersicht.empfohlen.texterkennung": "Texterkennung",
   "uebersicht.empfohlen.texterkennung.satz": "damit Scans durchsuchbar werden.",
@@ -172,5 +174,13 @@
   "uebersicht.neu-laden.titel": "Hinweise und Stand neu laden",
   "uebersicht.ort.titel": "Du bist in der Verwaltung",
   "uebersicht.ort.text": "Hier richtest du Ablago ein. Deine Unterlagen liegen in der {ablage}.",
-  "uebersicht.ort.ablage": "Ablage"
+  "uebersicht.ort.ablage": "Ablage",
+  "uebersicht.zu-tun": "Zu tun für dich",
+  "uebersicht.zu-tun.leer": "Nichts zu tun",
+  "uebersicht.zu-tun.unter_one": "offener Hinweis",
+  "uebersicht.zu-tun.unter_other": "offene Hinweise",
+  "uebersicht.aufgaben-in-der-ablage_one": "Eine Aufgabe in der Ablage offen",
+  "uebersicht.aufgaben-in-der-ablage_other": "{zahl} Aufgaben in der Ablage offen",
+  "uebersicht.zu-tun.warnungen_one": "davon eine Warnung",
+  "uebersicht.zu-tun.warnungen_other": "davon {zahl} Warnungen"
 }

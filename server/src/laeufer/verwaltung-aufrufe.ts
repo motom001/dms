@@ -12,9 +12,12 @@ import {
   type Ergebnis,
   abbruch,
   LETZTE,
+  bezugAus,
   erfasseNetz,
   merkeNetz,
 } from './verwaltung-hilfen';
+import type { BenutzerNetz } from './benutzer-netz';
+import type { BenutzerLauf } from './benutzer-fragen';
 import type { NetzEintrag } from './prozess';
 
 /** Was `dms:vektor` rechnet (#1706): einen Suchbegriff bzw. eine Frage oder den Text eines Dokuments. */
@@ -93,12 +96,14 @@ export abstract class PaketlaeuferAufrufe extends PaketlaeuferBasis {
     text: string,
     ms: number,
     art: VektorArt = 'suche',
+    /** Zum Text eines Dokuments (#1712): derselbe ohne eigene Anschrift, Briefkopf und Fußzeile. */
+    ohneKopf?: string,
   ): Promise<{ paket: string; modell: string; vektor: Float32Array; schwelle: number } | null> {
     // Die Suche fragt beim Tippen oft nach demselben Begriff: die letzten Antworten merken (je Art getrennt).
     const k = `${art}:${text.trim().toLowerCase()}`;
     const alt = this.suchvektoren.get(k);
     if (alt && alt.paket === this.vektorPaket()) return alt;
-    const r = await this.vektorAnfrage(text, ms, art);
+    const r = await this.vektorAnfrage(text, ms, art, ohneKopf);
     if (!r?.vektor) return null;
     const erg = { paket: r.paket, modell: r.modell, vektor: r.vektor, schwelle: r.schwelle };
     this.suchvektoren.set(k, erg);
@@ -110,6 +115,7 @@ export abstract class PaketlaeuferAufrufe extends PaketlaeuferBasis {
     text: string,
     ms: number,
     art?: VektorArt,
+    ohneKopf?: string,
   ): Promise<{ paket: string; modell: string; vektor: Float32Array | null; schwelle: number } | null> {
     // Leerer Text fragt nur das Modell – das braucht der Nachlauf, und der gilt dem gewählten Paket (#1707).
     const paket = text ? this.vektorPaket() : this.vektorZiel();
@@ -120,7 +126,13 @@ export abstract class PaketlaeuferAufrufe extends PaketlaeuferBasis {
       paket,
       'aktion',
       // `art` (#1706): Suchbegriff oder Dokument – genauere Modelle rechnen beides unterschiedlich („query:“/„passage:“).
-      { aktion: 'dms:vektor', text: text.slice(0, 2000), ...(text && art ? { art } : {}) },
+      // `textOhneKopf` (#1712): nur zum Text eines Dokuments; Pakete, die ihn kennen, rechnen damit.
+      {
+        aktion: 'dms:vektor',
+        text: text.slice(0, 2000),
+        ...(text && art ? { art } : {}),
+        ...(art === 'dokument' && ohneKopf !== undefined ? { textOhneKopf: ohneKopf.slice(0, 2000) } : {}),
+      },
       {
         ms,
         vorrang: true,
@@ -246,6 +258,15 @@ export abstract class PaketlaeuferAufrufe extends PaketlaeuferBasis {
     return { text: r.text, ms: r.ms };
   }
 
+  /**
+   * Paket-Aktion (#1039): Fragen aus diesem Aufruf gehen an den eingeschränkten Zugriff, nicht ans Dienstkonto; im
+   * Aufruf für einen Benutzer (#2165) zuerst an dessen Termine und Aufgaben.
+   */
+  private merkeZugang(nr: number, paket: string, opt: { zugang?: Omit<AktionsZugang, 'paket'>; jeBenutzer?: Omit<BenutzerLauf, 'paket'> }) {
+    if (opt.zugang) this.zugaenge.set(nr, { paket, ...opt.zugang });
+    if (opt.jeBenutzer) this.benutzerLaeufe.set(nr, { paket, ...opt.jeBenutzer });
+  }
+
   /** Einen Aufruf ausführen und auf das Ergebnis warten. ms: eigene, kürzere Wartezeit; vorrang: vor die Warteschlange. */
   protected async rufe(
     paket: string,
@@ -260,14 +281,15 @@ export abstract class PaketlaeuferAufrufe extends PaketlaeuferBasis {
       zugang?: Omit<AktionsZugang, 'paket'>;
       funktion?: string;
       ohneVerlauf?: boolean;
+      benutzer?: BenutzerNetz;
+      jeBenutzer?: Omit<BenutzerLauf, 'paket'>;
     } = {},
   ): Promise<Ergebnis> {
     if (!this.kind || !this.bereit) return abbruch(t('meldungen.verwaltung.der-paket-laeufer-laeuft'), true);
     const p = this.pakete.find((x) => x.id === paket);
     if (!p) throw new Error('Dieses Paket hat keinen Code.');
     const nr = this.nr++;
-    // Paket-Aktion (#1039): Fragen aus diesem Aufruf gehen an den eingeschränkten Zugriff, nicht ans Dienstkonto.
-    if (opt.zugang) this.zugaenge.set(nr, { paket, ...opt.zugang });
+    this.merkeZugang(nr, paket, opt);
     const json = JSON.stringify({
       ...eingang,
       paket: { id: p.id, version: p.version },
@@ -296,8 +318,18 @@ export abstract class PaketlaeuferAufrufe extends PaketlaeuferBasis {
         },
         ...(opt.teil ? { teil: opt.teil } : {}),
       });
-      this.sende({ art: 'aufruf', nr, paket, eingang: { art, json }, ...(opt.vorrang ? { vorrang: true } : {}) });
-    }).finally(() => this.zugaenge.delete(nr));
+      this.sende({
+        art: 'aufruf',
+        nr,
+        paket,
+        eingang: { art, json },
+        ...(opt.vorrang ? { vorrang: true } : {}),
+        ...(opt.benutzer ? { benutzer: opt.benutzer } : {}),
+      });
+    }).finally(() => {
+      this.zugaenge.delete(nr);
+      this.benutzerLaeufe.delete(nr);
+    });
     const schreibfehler = this.nimmSchreibfehler(nr);
     const s = this.standVon(paket);
     s.aufrufe++;
@@ -316,7 +348,17 @@ export abstract class PaketlaeuferAufrufe extends PaketlaeuferBasis {
     });
     if (s.letzte.length > LETZTE) s.letzte.splice(0, s.letzte.length - LETZTE);
     if (!r.ok) log.warn(`Paket ${paket}: Aufruf fehlgeschlagen`, { paket, art, fehler: r.fehler, ms: r.ms });
-    erfasseNetz(p, { ereignis: art === 'ereignis', funktion: opt.funktion, art: String(eingang.art) }, r.messung);
+    erfasseNetz(
+      p,
+      {
+        ereignis: art === 'ereignis',
+        funktion: opt.funktion,
+        art: String(eingang.art),
+        meldung: r.ok ? null : r.fehler,
+        bezug: bezugAus(eingang.json),
+      },
+      r.messung,
+    );
     this.verlauf(paket, art, eingang, { ...opt, schreibfehler }, r);
     // Netzaufrufe (#807): ins Protokoll des Pakets und eine Zeile mit der Summe ins Systemprotokoll – Hosts und Bytes, nie Inhalte.
     if (r.netz?.length) {

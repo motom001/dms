@@ -11,17 +11,21 @@
  *   „Bearbeiten“ (bzw. „Anlegen“ bei einer neuen Mappe) und Lesen am Dokument; ein Paket mit Netz nur an Mappentypen,
  *   die für Dienste im Netz zugelassen sind (#796). Bei jedem Abruf wird das alles neu geprüft.
  * - Den Code nimmt Ablago aus den gemerkten Codes des Dokuments, nie aus der Anfrage. Er steht nie im Protokoll.
- * - Kein Abruf im Hintergrund: keine Automatisierung, kein Stapel, kein Prüfstand; ein Abruf je Klick.
+ * - Kein Abruf im Hintergrund: keine Automatisierung, kein Stapel, kein Prüfstand; ein Abruf je Klick. Einzige Ausnahme
+ *   (#2185): Erlaubt „Was Ablago darf“ Helfer mit Diensten im Netz und „Alles erledigen, ich prüfe danach“, ruft Ablago
+ *   nach dem Erkennen einmal selbst ab ({@link AusfuellAngebote.vonSelbst}); das Ergebnis steht unter „Zum Nachsehen“.
  * - Werte für Verweise kommen nie vom Paket; jeder Wert geht durch die Prüfung gegen die Feldart.
  */
 import { type AngebotBeimAusfuellen, type AusfuellAngebot } from '../../../shared/src/angebote';
+import type { SelbstAbruf } from '../../../shared/src/nachsehen';
+import { DARF_EINSTELLUNG, erlaubt as grenzeErlaubt, liesDarf } from '../../../shared/src/darf';
 import { type CodeAngaben, passenderCode, type GelesenerCode } from '../../../shared/src/codes';
 import { schemaFuer, type Vorschlaege } from '../../../shared/src/erkennung';
 import type { AktionsDialog } from '../../../shared/src/paketaktionen';
 import { typKennung } from '../../../shared/src/kennungen';
 import { geschuetzteFelder, type Feld, type Mappe, type MappenBezug, type Mappentyp } from '../../../shared/src/model';
 import { randomUUID } from 'node:crypto';
-import type { InstalliertesPaket } from '../../../shared/src/pakete';
+import { paketStufe, type InstalliertesPaket } from '../../../shared/src/pakete';
 import { Fachfehler } from '../grundlagen/fehler';
 import { AKTION_KURZ_MAX, AKTION_LAUF_MS, AKTION_ZEIT_MS } from '../grundlagen/grenzen';
 import type { Kern, Zugriff } from '../kern';
@@ -98,6 +102,12 @@ interface AngebotsLauf {
 }
 const LAUF = 'angebot-lauf';
 
+/** Wer abruft: die Person – oder Ablago selbst (#2185), dann ohne Zugriff einer Person. */
+interface Abrufer {
+  id: string;
+  name: string;
+}
+
 /** Ein Kandidat: Paket, Angebot und der passende Code (mit Dokument). */
 interface Treffer {
   p: InstalliertesPaket;
@@ -158,7 +168,7 @@ export class AusfuellAngebote {
    * Dokument lesbar, nicht durch die KI-Sperre ausgeschlossen. Je Angebot das erste Dokument mit passendem Code. Die
    * Codes liest Ablago erst, wenn ein Paket für diesen Mappentyp etwas anbietet.
    */
-  private async treffer(z: Zugriff, typ: Mappentyp, dokIds: string[]): Promise<Treffer[]> {
+  private async treffer(z: Zugriff | undefined, typ: Mappentyp, dokIds: string[]): Promise<Treffer[]> {
     const kandidaten = await this.kandidaten(typ);
     if (!kandidaten.length) return [];
     const lesbar: string[] = [];
@@ -227,13 +237,13 @@ export class AusfuellAngebote {
     const erlaubt = (f: Feld) => f.typ !== 'passwort' && !fest[f.key] && !f.berechnetVon;
     const id = lauf?.id ?? randomUUID();
     const schritt = (lauf?.schritt ?? 0) + 1;
-    const text = await this.rufe(h, t1, typ, erlaubt, { kennung: id, schritt, ...(lauf ? { antworten, stand: lauf.stand } : {}) });
+    const text = await this.rufe(h.ich, t1, typ, erlaubt, { kennung: id, schritt, ...(lauf ? { antworten, stand: lauf.stand } : {}) });
     const fundstelle = t('meldungen.paketaktionen.angebot-fundstelle', { paket: paket.name });
     const a = liesAngebotsAntwort(text, typ, erlaubt, paket, fundstelle);
     if (a.verworfen.length) log.warn('Angebot: Werte verworfen', { paket: paket.id, felder: a.verworfen.join('; ') });
     if (a.art === 'dialog') return this.dialog(h, { ...x, typId, id, schritt, dialog: a.dialog, stand: a.stand }, paket);
     if (lauf) await this.zustand().loesche(LAUF, hashe(lauf.id));
-    const v = await loeseVerweise({ repo: this.repo, rechte: this.rechte, z: h.z }, typ, a.verweise, erlaubt, fundstelle);
+    const v = await loeseVerweise({ repo: this.repo, rechte: this.rechte, z: h.z, typen: h.z.typen }, typ, a.verweise, erlaubt, fundstelle);
     const vorschlaege = { ...a.vorschlaege, ...v.vorschlaege };
     const leer = !Object.keys(vorschlaege).length && !Object.keys(v.neu).length;
     return {
@@ -243,6 +253,53 @@ export class AusfuellAngebote {
       neu: v.neu,
       ...(leer ? { hinweis: t('meldungen.paketaktionen.angebot-leer', { paket: paket.name }) } : {}),
     };
+  }
+
+  /**
+   * Von selbst abrufen (#2185): Steht „Was Ablago darf“ auf „Alles erledigen, ich prüfe danach“, ruft Ablago nach dem
+   * Erkennen jedes passende Angebot einmal selbst ab – ein Paket mit Netz nur, wenn Frage 1 „Auch Helfer, die Dienste im
+   * Netz nutzen“ erlaubt. Ohne Person, mit der vollen Sicht der Erledigung (erkennung/erledigen.ts); sonst dieselben
+   * Prüfungen wie nach dem Klick: Paket läuft, Mappentyp und Mappe des Dokuments sind für Dienste im Netz nicht
+   * ausgenommen (Feinabstimmung), Netz nur zu den angemeldeten Adressen, gemessen unter Externe Dienste. Will das Paket
+   * etwas wissen (Dialog), bleibt es beim Knopf. Fehler eines Pakets halten die übrigen nicht auf. Gespeichert wird hier
+   * nichts – das macht die Erledigung, nur in leere Felder und mit Eintrag unter „Zum Nachsehen“.
+   */
+  async vonSelbst(typId: string, dokumente: string[], mappeId?: string): Promise<SelbstAbruf[]> {
+    const darf = liesDarf(await this.kern.einstellungen?.lies(DARF_EINSTELLUNG));
+    if (darf?.selbst !== 'alles') return [];
+    const typ = await this.repo.holeTyp(typId);
+    if (!typ || typ.system || typ.archiv) return [];
+    const treffer = (await this.treffer(undefined, typ, dokumente.slice(0, DOKUMENTE_MAX))).filter((x) =>
+      grenzeErlaubt(darf.pakete, paketStufe(x.p.laeufer)),
+    );
+    if (!treffer.length) return [];
+    const mappe = mappeId ? await this.repo.holeMappe(mappeId) : undefined;
+    const fest = geschuetzteFelder(typ, mappe);
+    const erlaubt = (f: Feld) => f.typ !== 'passwort' && !fest[f.key] && !f.berechnetVon;
+    const typen = new Map((await this.repo.listeTypen()).map((x) => [x.id, x]));
+    const ablago = { id: 'ablago', name: t('meldungen.paketaktionen.angebot-von-selbst') };
+    const r: SelbstAbruf[] = [];
+    for (const x of treffer) {
+      const paket = { id: x.p.id, name: x.p.name };
+      try {
+        const text = await this.rufe(ablago, x, typ, erlaubt, { kennung: randomUUID(), schritt: 1 });
+        const fundstelle = t('meldungen.paketaktionen.angebot-fundstelle', { paket: paket.name });
+        const a = liesAngebotsAntwort(text, typ, erlaubt, paket, fundstelle);
+        if (a.art === 'dialog') {
+          log.info('Angebot nicht von selbst abgerufen: das Paket fragt nach', { paket: paket.id, angebot: x.a.schluessel });
+          continue;
+        }
+        const v = await loeseVerweise({ repo: this.repo, rechte: this.rechte, z: undefined, typen }, typ, a.verweise, erlaubt, fundstelle);
+        r.push({ paket, angebot: x.a.schluessel, vorschlaege: { ...a.vorschlaege, ...v.vorschlaege }, neu: v.neu });
+      } catch (e) {
+        log.info('Angebot von selbst nicht abgerufen', {
+          paket: paket.id,
+          angebot: x.a.schluessel,
+          grund: (e as Error).message.slice(0, 300),
+        });
+      }
+    }
+    return r;
   }
 
   private zustand() {
@@ -289,7 +346,7 @@ export class AusfuellAngebote {
 
   /** Der Aufruf beim Paket – mit Sperre je Person und Paket, Zeitgrenze und eingeschränktem Zugriff. */
   private async rufe(
-    h: Handelnde,
+    wer: Abrufer,
     x: Treffer,
     typ: Mappentyp,
     erlaubt: (f: Feld) => boolean,
@@ -298,7 +355,7 @@ export class AusfuellAngebote {
     const laeufer = this.laeufer();
     const name = x.p.name;
     if (!laeufer?.geladen(x.p.id)) throw new Fachfehler(503, t('meldungen.paketaktionen.antwortet-nicht', { paket: name }));
-    const sperre = `${h.ich.id}|${x.p.id}`;
+    const sperre = `${wer.id}|${x.p.id}`;
     if (!(await this.zustand().belege(SPERRE, sperre, AKTION_ZEIT_MS + 15_000)))
       throw new Fachfehler(429, t('meldungen.paketaktionen.laeuft-schon', { paket: name }));
     try {
@@ -318,13 +375,13 @@ export class AusfuellAngebote {
         {
           ms: AKTION_ZEIT_MS,
           zugang: { mappe: { typ: kennung }, dokumente: doks.zugang },
-          bezeichnung: t('meldungen.paketaktionen.angebot-verlauf', { schluessel: x.a.schluessel, person: h.ich.name }),
+          bezeichnung: t('meldungen.paketaktionen.angebot-verlauf', { schluessel: x.a.schluessel, person: wer.name }),
         },
       );
       log.info('Angebot beim Ausfüllen abgerufen', {
         paket: x.p.id,
         angebot: x.a.schluessel,
-        von: h.ich.id,
+        von: wer.id,
         schritt: lauf.schritt,
         ok: r.ok,
       });

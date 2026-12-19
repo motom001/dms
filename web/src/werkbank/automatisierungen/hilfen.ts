@@ -1,6 +1,7 @@
 import {
   istAufruf,
   istBetrieb,
+  paketWennOhneMappe,
   REIHENFOLGE,
   WENN_EREIGNISSE,
   zeitplanFuerPaket,
@@ -38,7 +39,7 @@ export const ereignisName = (art: string) =>
         ? t('automatisierung.wenn.aufruf')
         : t.frei(`ereignisse.name.${ereignisSchluessel(art as never)}`);
 /** Wenn-Karte ohne Mappe: Werkbank-Karten (#677) und „Aufruf von außen“ (#679). */
-export const ohneMappeWenn = (w: WennKarte) => istBetrieb(w) || istAufruf(w);
+export const ohneMappeWenn = (w: WennKarte) => istBetrieb(w) || istAufruf(w) || paketWennOhneMappe(w);
 export const zeit = (iso: string | null | undefined) =>
   iso ? new Date(iso).toLocaleString(gebietsschema(), { dateStyle: 'short', timeStyle: 'short' }) : '';
 export const ZUSTAND_ART: Record<string, string> = {
@@ -60,6 +61,7 @@ export const zeilenTipp = (a: AutomatisierungAnsicht) =>
   [
     a.angehalten?.text ?? a.probleme[0] ?? a.rechte?.text ?? a.leer?.[0],
     [
+      t(laeuftUnterPaket(a) ? 'automatisierung.ui.liste.laeuft-als-paket' : 'automatisierung.ui.liste.laeuft-als-automatisierung'),
       t('automatisierung.ui.liste.reihenfolge', { nr: a.reihenfolge }),
       a.letzterLauf &&
         t('automatisierung.ui.liste.letzter', {
@@ -74,8 +76,10 @@ export const zeilenTipp = (a: AutomatisierungAnsicht) =>
     .join('\n');
 
 /** Gruppieren (#1172): ohne, nach Auslöser (mit Reihenfolge zum Umsortieren), nach Paket oder nach Ziel. */
-export type Gruppierung = 'ohne' | 'ausloeser' | 'paket' | 'ziel';
-export const GRUPPIERUNGEN: Gruppierung[] = ['ohne', 'ausloeser', 'paket', 'ziel'];
+export type Gruppierung = 'ohne' | 'ausloeser' | 'paket' | 'ziel' | 'konto';
+export const GRUPPIERUNGEN: Gruppierung[] = ['ohne', 'ausloeser', 'paket', 'ziel', 'konto'];
+/** Unter welchem Konto sie läuft (#1247): mitgelieferte unter dem Paket, alle anderen unter „Automatisierung“. */
+export const laeuftUnterPaket = (a: Pick<AutomatisierungAnsicht, 'herkunft' | 'paketId'>) => a.herkunft === 'paket' && !!a.paketId;
 
 /**
  * Ziel einer Automatisierung (#1172): was sie bewirkt – abgeleitet aus der ersten Dann-Karte (ohne „Stopp“). Aufgabe
@@ -141,8 +145,10 @@ const VORRAT: Array<{ bereich: 'wenn' | 'und' | 'dann'; art: string }> = [
 export type VorratKarte = { bereich: 'wenn' | 'und' | 'dann'; art: string; name?: string };
 /** Karten aus Paketen mit Code (#680, `code.karten`) im Vorrat: als „Paket: Name“, Art `paket:<paket>:<karte>`. */
 export const PAKET_KARTE = /^paket:([^:]+):(.+)$/;
+/** Nach außen (#1564): „URL aufrufen“ und „E-Mail senden“ nur, wenn sie gerade gehen (offizielles Paket, Frage 1). */
+const AUSSEN = new Set(['url', 'email']);
 export const vorratMit = (k: Kontextdaten): VorratKarte[] => [
-  ...VORRAT,
+  ...VORRAT.filter((v) => k.nachAussen?.frei !== false || !AUSSEN.has(v.art)),
   ...(k.pakete ?? [])
     .filter((p) => p.zeitplan)
     .flatMap((p) =>

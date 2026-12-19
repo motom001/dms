@@ -256,5 +256,7 @@
   "postfaecher.bereich.an": "wird abgerufen",
   "postfaecher.bereich.angemeldet": "angemeldet",
   "postfaecher.bereich.abholen.kurz_one": "Ordner {ordner} · jede Minute",
-  "postfaecher.bereich.abholen.kurz_other": "Ordner {ordner} · alle {anzahl} Minuten"
+  "postfaecher.bereich.abholen.kurz_other": "Ordner {ordner} · alle {anzahl} Minuten",
+  "postfaecher.letzter-fehler": "Letzter Fehler beim Mailserver: {zeit} – {meldung}.",
+  "postfaecher.letzter-fehler.extern": "Externe Dienste"
 }

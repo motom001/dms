@@ -10,10 +10,16 @@ import { t } from './texte';
  * Ablago prüft die Datei beim Installieren und Aktualisieren streng (`pruefeRegionsregeln`, auch für `pakete-pruefen`
  * der Registry) und speichert sie am installierten Paket (`region`). Welche Region gewählt ist, bleibt eine Einstellung
  * des Kerns (Werkbank → Region): Das Paket liefert nur Regeln und die Liste der Regionen.
+ *
+ * Seit #1694 darf ein Regionspaket auch **Hinweise auf Werbung** mitbringen (`werbung`: Wörter und Wendungen wie
+ * „Newsletter abbestellen“ oder „Angebot gültig bis“). „Wohin gehört das?“ zählt sie als Gegenanzeichen gegen jeden
+ * Mappentyp (`werbungImText` in klassifizierung.ts); der Kern selbst kennt keine – sie hängen an Sprache und Land.
  */
 
 /** Ab dieser Ablago-Version wirkt `inhalt.region`; ältere übergehen die Angabe (Paket: `dms: ">=0.333.0"`). */
 export const DMS_REGIONSPAKETE_AB = '0.333.0';
+/** Ab dieser Ablago-Version versteht `inhalt/region.yaml` die Angabe `werbung` (#1694); ältere lehnen sie als unbekannt ab. */
+export const DMS_REGION_WERBUNG_AB = '0.355.0';
 
 /** Größe von `inhalt/region.yaml` (#1696). */
 export const REGION_DATEI_MAX = 64 * 1024;
@@ -24,6 +30,10 @@ const REGEL_REGIONEN_MAX = 60;
 const REGEL_JAHRE_MAX = 30;
 const REGION_NAME_MAX = 80;
 const REGION_SPRACHEN_MAX = 30;
+/** Hinweise auf Werbung (#1694): so viele je Paket, jeder so lang (Zeichen). */
+const WERBUNG_HINWEISE_MAX = 200;
+const WERBUNG_HINWEIS_MIN = 3;
+const WERBUNG_HINWEIS_MAX = 60;
 /** Jahre: gregorianischer Kalender (Osterformel) bis vierstellig. */
 const JAHR_MIN = 1583;
 const JAHR_MAX = 9999;
@@ -63,6 +73,8 @@ export interface Regionsregeln {
   regionen: Array<{ id: string; name: RegionName }>;
   /** Bei gleichem Tag gewinnt die spätere Regel (Name). */
   feiertage: FeiertagRegel[];
+  /** Hinweise auf Werbung (#1694) in der Sprache des Landes, z. B. „Newsletter abbestellen“ – Gegenanzeichen beim Einordnen. */
+  werbung?: string[];
 }
 
 type Fehler = string[];
@@ -181,6 +193,30 @@ function pruefeRegel(r: unknown, i: number, regionen: Set<string>, f: Fehler): F
   return regel;
 }
 
+/** Hinweise auf Werbung (#1694): Texte von 3 bis 60 Zeichen, keiner doppelt (Groß- und Kleinschreibung egal). */
+function pruefeWerbung(v: unknown, f: Fehler): string[] {
+  const l = liste(v, WERBUNG_HINWEISE_MAX, 'werbung', f) ?? [];
+  const gesehen = new Set<string>();
+  const erg: string[] = [];
+  for (const [i, x] of l.entries()) {
+    const wo = `werbung[${i + 1}]`;
+    const s = typeof x === 'string' ? x.trim() : '';
+    if (s.length < WERBUNG_HINWEIS_MIN || s.length > WERBUNG_HINWEIS_MAX)
+      f.push(t('gemeinsam.regionspaket.werbung', { wo, min: WERBUNG_HINWEIS_MIN, max: WERBUNG_HINWEIS_MAX }));
+    else if (gesehen.has(s.toLocaleLowerCase('de-DE'))) f.push(t('gemeinsam.regionspaket.werbung-doppelt', { wo, wert: s }));
+    else {
+      gesehen.add(s.toLocaleLowerCase('de-DE'));
+      erg.push(s);
+    }
+  }
+  return erg;
+}
+
+/** Hinweise auf Werbung (#1694) aus allen installierten Regionspaketen, jeder einmal. */
+export function werbungAusPaketen(pakete: ReadonlyArray<{ region?: Regionsregeln }>): string[] {
+  return [...new Set(pakete.flatMap((p) => p.region?.werbung ?? []))];
+}
+
 /**
  * Prüft den Inhalt von `inhalt/region.yaml` (#1696). Streng: unbekannte Angaben, falsche Tage, Regionen ohne Eintrag
  * unter `regionen` und zu lange Listen sind Fehler – ein Fehler in den Feiertagen verschöbe sonst still Zeitpläne.
@@ -188,12 +224,15 @@ function pruefeRegel(r: unknown, i: number, regionen: Set<string>, f: Fehler): F
 export function pruefeRegionsregeln(roh: unknown): { regeln: Regionsregeln | null; fehler: string[] } {
   const f: Fehler = [];
   if (!istObj(roh)) return { regeln: null, fehler: [t('gemeinsam.regionspaket.format', { wo: 'region' })] };
-  unbekannte(roh, ['land', 'regionen', 'feiertage'], 'region', f);
+  unbekannte(roh, ['land', 'regionen', 'feiertage', 'werbung'], 'region', f);
   if (typeof roh.land !== 'string' || !LAND.test(roh.land)) f.push(t('gemeinsam.regionspaket.land', { wert: String(roh.land ?? '') }));
   const regionen = pruefeRegionen(roh.regionen, f);
   const ids = new Set(regionen.map((r) => r.id));
   const feiertage = (liste(roh.feiertage, FEIERTAGSREGELN_MAX, 'feiertage', f) ?? []).map((r, i) => pruefeRegel(r, i, ids, f));
-  return f.length ? { regeln: null, fehler: f } : { regeln: { land: String(roh.land), regionen, feiertage }, fehler: [] };
+  const werbung = roh.werbung === undefined ? [] : pruefeWerbung(roh.werbung, f);
+  return f.length
+    ? { regeln: null, fehler: f }
+    : { regeln: { land: String(roh.land), regionen, feiertage, ...(werbung.length ? { werbung } : {}) }, fehler: [] };
 }
 
 /** Name in der Sprache der Anfrage, sonst Englisch, sonst Deutsch (wie die Texte von Ablago). */

@@ -1,13 +1,13 @@
 # Running AI locally {#ki-lokal-betreiben}
 
-With the package **AI assistant**, Ablago answers questions about your Library ([Ask your library](pakete.md#frag-deine-ablage)) and fills in fields from documents ([Fill in from document](pakete.md#erkennung-durch-ein-paket)); it also suggests where new post belongs ([Where does this belong?](pakete.md#wohin-gehoert-das)). The package doesn't compute anything itself – it asks an **AI service**. If this service runs at your home, for instance on your NAS, you need **no cloud**: the data doesn't leave the house.
+With the package **AI assistant**, Ablago answers questions about your Library ([Ask your library](pakete.md#frag-deine-ablage)) and fills in fields from documents ([Fill in from document](pakete.md#erkennung-durch-ein-paket)); it also suggests where new post belongs ([Where does this belong?](pakete.md#wohin-gehoert-das)). The package doesn't compute anything itself – it asks an **service on the network**. If this service runs at your home, for instance on your NAS, you need **no cloud**: the data doesn't leave the house.
 
 For the service there is a ready-made example with **[Ollama](https://ollama.com)** (MIT licence): [`deploy/beispiele/ki-ollama/`](https://github.com/motom001/dms/tree/main/deploy/beispiele/ki-ollama). It starts with `docker compose up -d`, downloads the model by itself at the first start and **can't be reached from outside** – only Ablago talks to it.
 
 !!! warning "A NAS is not an AI computer"
     Without a graphics card, the processor does the computing. That works but is slow: on a typical NAS, expect **half a minute to two minutes per answer**, not seconds (see [How fast is it?](#geschwindigkeit)). For "Fill in from document", which may run in the background, that is often enough; for a fluent conversation rather not.
 
-## What goes to the AI service { #was-geht-wohin }
+## What goes to the service on the network { #was-geht-wohin }
 
 - **Ask your library:** the question, the chat so far and **a few excerpts** that Ablago itself has picked out – only from folders the person asking may read, at most as many as set under [Maximum per question](pakete.md#frag-deine-ablage) (default 8 excerpts, together 6,000 characters).
 - **Fill in from document:** the document's text (at most 50,000 characters), the name of the folder type and a description of the fields – never password fields, never fields the user may not edit.
@@ -25,7 +25,7 @@ If Ollama runs at your place, all of this stays in the house. The example switch
 
 ## Setup step by step { #einrichtung }
 
-### 1. Start the AI service {#1-ki-dienst-starten}
+### 1. Start Ollama {#1-ki-dienst-starten}
 
 1. Create a folder, e.g. `/volume1/docker/dms-ki/`, and put the file [`docker-compose.yml`](https://github.com/motom001/dms/blob/main/deploy/beispiele/ki-ollama/docker-compose.yml) from the example into it.
 2. If you want another model, change the line `x-modell: &modell "ministral-3:3b"` at the top (see [Which model?](#modell)).
@@ -54,7 +54,7 @@ networks:
 Then restart the Ablago project. On the command line it also works without changing the file: `docker compose -f docker-compose.yml -f /volume1/docker/dms-ki/dms-anbinden.yml up -d` with [`dms-anbinden.yml`](https://github.com/motom001/dms/blob/main/deploy/beispiele/ki-ollama/dms-anbinden.yml) from the example.
 
 !!! note "Order"
-    Start the AI service **before** Ablago: it creates the network `dms-ki`. If the network is missing, Ablago doesn't start ("network dms-ki declared as external, but could not be found").
+    Start Ollama **before** Ablago: it creates the network `dms-ki`. If the network is missing, Ablago doesn't start ("network dms-ki declared as external, but could not be found").
 
 **Prefer everything in one project?** You can also take the services `ollama` and `modell-laden` directly into Ablago's Compose file. Then both are in the same network, and the lines above are not needed; you then also leave out the block `networks:` with `dms-ki` (and the line `- dms-ki` at `ollama`).
 
@@ -147,7 +147,7 @@ Estimated for a **UGREEN DXP4800 Plus** (Intel Pentium Gold 8505, 5 cores, 16 GB
 
 ## Measurements { #messwerte }
 
-How long the AI service really takes in your installation is shown under **Workbench → System health → [External services](speicherplatz.md#externe-dienste)**: per package mean, p50 and p95, the time to first response (until the model starts writing), errors, timeouts and the tokens Ollama reports. If the total duration is far above the first response, the model is computing – a smaller model or graphics helps. A local service costs nothing; the tokens under [AI costs](speicherplatz.md#ki-kosten) still show how much work the NAS does.
+How long Ollama really takes in your installation is shown under **Workbench → System health → [External services](speicherplatz.md#externe-dienste)**: per package mean, p50 and p95, the time to first response (until the model starts writing), errors, timeouts and the tokens Ollama reports. If the total duration is far above the first response, the model is computing – a smaller model or graphics helps. A local service costs nothing; the tokens under [AI costs](speicherplatz.md#ki-kosten) still show how much work the NAS does.
 
 We enter measured values here – every line with date and versions, because new versions of Ollama and new models can be faster or slower.
 

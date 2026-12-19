@@ -299,15 +299,7 @@ function AufgabeKarte({
   );
 }
 
-export function DannEditor({
-  karte,
-  typ,
-  wenn,
-  k,
-  a,
-  eigenesPaket,
-  setze,
-}: {
+interface DannEditorProps {
   karte: DannKarte;
   typ: Mappentyp | null;
   wenn: WennKarte;
@@ -315,7 +307,23 @@ export function DannEditor({
   a?: AutomatisierungAnsicht;
   eigenesPaket?: string | null;
   setze: (k: DannKarte) => void;
-}) {
+}
+
+/** Editor einer Dann-Karte; bei Karten nach außen, die gerade nicht gehen (#1564), mit dem Grund darüber. */
+export function DannEditor(p: DannEditorProps) {
+  const grund = (p.karte.art === 'url' || p.karte.art === 'email') && p.k.nachAussen?.frei === false ? p.k.nachAussen.grund : undefined;
+  if (!grund) return <DannKartenEditor {...p} />;
+  return (
+    <>
+      <p className="hinweis schlecht klein" role="status">
+        {grund}
+      </p>
+      <DannKartenEditor {...p} />
+    </>
+  );
+}
+
+function DannKartenEditor({ karte, typ, wenn, k, a, eigenesPaket, setze }: DannEditorProps) {
   if (karte.art === 'paket') return <PaketKarte karte={karte} k={k} eigenesPaket={eigenesPaket} setze={setze} />;
   // Nach außen (#671).
   if (karte.art === 'url') return <UrlKarte karte={karte} wenn={wenn} typ={typ} k={k} a={a} setze={setze} />;

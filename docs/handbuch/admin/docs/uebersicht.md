@@ -5,13 +5,13 @@ Die **Werkbank** gibt es nur im [Verwaltungsmodus](verwalten.md#der-verwaltungsm
 <!-- bereiche:gruppen -->
 | Gruppe | Bereiche |
 | --- | --- |
-| **Benutzer und Sicherheit** | [Benutzer](benutzer.md), [Verschlüsselung](verschluesselung.md), [Aufbewahrung abgelaufen](archiv.md#nach-der-frist-aufbewahrung-abgelaufen) (nur mit Archivmodus), [Stempel](stempel.md) |
-| **Ablage aufbauen** | [Mappentypen](mappentypen.md), [Ansichten](sichten.md), [Nummernkreise](nummernkreise.md), [Automatisierungen](automatisierungen.md), [Automatisierungsvorlagen](automatisierungsvorlagen.md), [Rundgänge](rundgaenge.md), [Tipps](tipps.md), [Pakete](pakete.md), [Beispiel-Ablage](beispielablage.md) |
+| **Benutzer und Sicherheit** | [Benutzer](benutzer.md), [Benutzerprofile](benutzerprofile.md), [Verschlüsselung](verschluesselung.md), [Aufbewahrung abgelaufen](archiv.md#nach-der-frist-aufbewahrung-abgelaufen) (nur mit Archivmodus), [Stempel](stempel.md) |
+| **Ablage aufbauen** | [Mappentypen](mappentypen.md), [Ansichten](sichten.md), [Nummernkreise](nummernkreise.md), [Automatisierungen](automatisierungen.md), [Automatisierungsvorlagen](automatisierungsvorlagen.md), [Rundgänge](rundgaenge.md), [Tipps](tipps.md), [Pakete](pakete.md), [Demo-Daten](demodaten.md) |
 | **Datenschutz** | [Datenschutz-Auskünfte](datenschutz.md#auskunft-erteilen), [Löschkonzept](loeschkonzept.md#aus-dem-dms-erzeugen), [Löschprotokoll](datenschutz.md#loschprotokoll) |
 | **Post und Eingänge** | [Postfächer](postfaecher.md), [Eingangsordner](eingangsordner.md) (nur wenn der Ordner eingebunden ist), [WebDAV-Laufwerk](webdav.md), [Gleichbedeutende Wörter](suche.md#gleichbedeutende-worter) |
-| **Daten sichern** | [Sicherung](sicherung.md), [Vollexport](export.md), [Papierkorb](papierkorb.md), [Daten sichern → Einstellungen](daten-einstellungen.md) |
-| **Einstellungen** | [E-Mail und Adresse](installation.md#e-mail-und-adresse), [Region](region.md), [Sprachen](sprachen.md), [Eigene Organisation](organisation.md), [Aufgaben](aufgaben.md#werkbank-aufgaben), [Anmeldeschutz](anmeldeschutz.md), [Designs](designs.md), [Datenbank-Anbindung](installation.md#datenbank-anbindung) |
-| **Wartung und Fehlersuche** | [Systemzustand](speicherplatz.md), [Protokoll](fehlersuche.md#protokoll), [Gemeldete Fehler](fehlersuche.md#gemeldete-fehler), [Wartung](wartungsmodus.md), [Lasttest-Daten](demo.md) |
+| **Daten sichern** | [Sicherung](sicherung.md), [Vollexport](export.md), [Papierkorb](papierkorb.md) |
+| **Einstellungen** | [E-Mail und Adresse](installation.md#e-mail-und-adresse), [Grenzen und Warnungen](technik.md#last), [Region](region.md), [Sprachen](sprachen.md), [Eigene Organisation](organisation.md), [Aufgaben](aufgaben.md#werkbank-aufgaben), [Anmeldeschutz](anmeldeschutz.md), [Designs](designs.md), [Datenbank-Anbindung](installation.md#datenbank-anbindung) |
+| **Wartung und Fehlersuche** | [Systemzustand](speicherplatz.md), [Protokoll](fehlersuche.md#protokoll), [Gemeldete Fehler](fehlersuche.md#gemeldete-fehler), [Wartung](wartungsmodus.md) |
 <!-- /bereiche:gruppen -->
 
 Jede Einstellung hat genau einen Ort. Die Adressen der Bereiche (`/werkbank/sicherung` …) sind beim Umsortieren in Version 0.116 gleich geblieben; Lesezeichen und eine gespeicherte Auswahl unter *Werkbank anpassen* gelten weiter.
@@ -21,6 +21,19 @@ Beim Aufräumen der Werkbank sind einige Bereiche zusammengezogen: **Wiederherst
 Welche Bereiche dort stehen, legst du unter [Werkbank anpassen](#werkbank-anpassen) fest. Ganz unten in der Leiste stehen *Projekt unterstützen* und der Link zu diesem Handbuch. Am Handy gehst du in Schritten, siehe [Werkbank am Handy](#am-handy).
 
 Neben den Bereichen steht, wie viel dort eingerichtet ist – etwa die Zahl der Mappentypen, Nummernkreise, installierten Pakete, aktiven Benutzer oder offenen Aufgaben. Die Zahlen stehen sofort da, wenn du die Werkbank öffnest, und ändern sich, sobald du im Bereich etwas anlegst oder löschst. Ist nichts eingerichtet, steht keine Zahl da.
+
+## Einstellungen suchen { #einstellungen-suchen }
+
+Das Suchfeld oben in der Leiste (**Einstellung suchen …**) findet nicht nur Bereiche, sondern auch **Abschnitte und Einstellungen** darin – in Benutzern, Paketen und Mappentypen ebenso wie bei Sicherung, E-Mail-Versand, Region, WebDAV-Laufwerk und Papierkorb. Jeder Treffer zeigt seinen **Pfad**, etwa *Benutzer › Jonas Beispiel › Vertretung › Abwesenheit*, darunter bei Einstellungen die **Art** (Schalter, Zahl, Auswahl …) und den **aktuellen Wert** („an, 22.12.2026 bis 06.01.2027“). Ein Abschnitt nennt die Einstellungen, die er enthält. Ein Klick springt dorthin und öffnet den Abschnitt.
+
+- **Mehrere Wörter** müssen alle vorkommen – im Pfad, im Namen oder im Wert: *abwesend jonas* findet die Abwesenheit von Jonas.
+- Der **Wortanfang** reicht, ab vier Buchstaben auch ein Teil eines Worts (*korb* findet den Papierkorb); andere Wortformen zählen mit (*abwesend* findet *Abwesenheit*). Groß und klein und Umlaute sind egal.
+- **Wörter aus dem Alltag** aus dem [Glossar](https://help.ablago.app/benutzer/aktuell/begriffe/) zählen wie die Begriffe von Ablago: *Urlaub* findet die Abwesenheit, *Backup* die Sicherung.
+- Ohne Treffer schlägt Ablago ein ähnliches Wort vor (**Meintest du Papierkorb?**); ein Klick sucht damit.
+- **Tab** vervollständigt das letzte Wort (*abwes* → *Abwesenheit*); darunter steht, was Tab einsetzen würde.
+- Die Liste aktualisiert sich nach einer kurzen Tipp-Pause. Zuoberst steht der genaueste Treffer, die Ebenen darüber folgen darunter.
+
+Geheimnisse wie Passwörter zeigt die Suche nie, nur ob eins **gesetzt** ist. Wer nur einzelne Bereiche verwaltet, findet nur deren Einstellungen.
 
 ## So arbeitest du in der Werkbank
 
@@ -48,6 +61,17 @@ Jedes Formular endet mit derselben Leiste, die beim Scrollen unten sichtbar blei
 Knöpfe wie **Verbindung testen** oder **Jetzt prüfen** stehen darüber im Formular; links in der Leiste steht, wo es das gibt, **Löschen** bzw. **Entfernen**. Solange so ein Knopf arbeitet, zeigt er „Läuft …“; das Ergebnis steht direkt darunter, nicht oben auf der Seite.
 
 Zum **Anlegen** steht in jeder Liste oben rechts ein grüner Knopf, der den Gegenstand nennt – in der Werkbank **+ Mappentyp**, **+ Nummernkreis**, **+ Vorlage** …, in der Ablage etwa **+ Vertrag**.
+
+### Wenn ein Auftrag fertig ist { #auftrag-fertig }
+
+Manches läuft länger im Hintergrund – **Jetzt sichern**, der [Vollexport](export.md), *Nummern nachträglich vergeben*, *Alle Dateien prüfen* … Du kannst die Seite verlassen und weiterarbeiten. Läuft ein Auftrag, den du selbst angestoßen hast, länger als etwa eine halbe Minute, sagt Ablago dir ruhig Bescheid, wenn er fertig ist:
+
+- **Oben eine leise Zeile**, wo du gerade bist – in der Werkbank, in der Ablage und unter Mein Konto: „Fertig: Vollexport“ mit **Ansehen**. Sie verschwindet nach ein paar Sekunden von selbst. Ist der Auftrag **fehlgeschlagen**, ist die Zeile gelb, nennt den Grund und bleibt stehen, bis du sie schließt oder die Seite öffnest.
+- **„fertig“ am Bereich** in der Leiste der Werkbank (bei einem Fehlschlag gelb „Fehler“), bis du den Bereich einmal öffnest.
+- **Der Punkt im Tab**, solange die Zeile steht – wenn [Neues im Tab](https://help.ablago.app/benutzer/aktuell/profil/#im-tab) an ist.
+- **Die Benachrichtigung des Browsers**, wenn du sie auf diesem Gerät eingeschaltet hast ([Mein Konto → Benachrichtigungen → Im Browser](https://help.ablago.app/benutzer/aktuell/profil/#browser-meldung)) und Ablago gerade im Hintergrund liegt. Sie sagt nur „Die Sicherung ist fertig“ oder „Dein Auftrag in der Werkbank ist fertig“ – ohne Titel, denn ein Auftrag kann eine Person nennen („Auskunft für …“), und die Meldung erscheint auch auf dem Sperrbildschirm.
+
+Bist du gerade auf der Seite des Auftrags, siehst du das Ende dort und es kommt keine Meldung. Gemeldet wird nur in dem Tab, in dem du den Auftrag angestoßen hast, und nur solange er offen ist – ohne Push-Dienst Dritter und ohne E-Mail. Liegt der Tab im Hintergrund, fragt der Browser seltener nach; dann kann die Meldung bis zu einer Minute später kommen. Beendest du den Verwaltungsmodus, bevor der Auftrag fertig ist, entfällt die Meldung. Dass eine Sicherung **fehlgeschlagen** ist, erfährst du außerdem wie bisher [per E-Mail](sicherung.md#hinweise-bei-problemen).
 
 ## Werkbank am Handy { #am-handy }
 
@@ -82,7 +106,7 @@ Seiten zum Aufbauen – Mappentypen, Ansichten, Nummernkreise, Automatisierungen
 
 ## Übersicht
 
-Die Werkbank beginnt mit der **Übersicht**. Sie ist zweigeteilt wie die Startseite der Ablage: links die Bereiche, rechts breit die Übersicht selbst – am Handy die Übersicht allein, die Bereiche erreichst du dort über **Bereiche ›** oben. Ganz oben steht die Karte **[Was Ablago darf](was-ablago-darf.md)** mit deinen beiden Antworten und **Ändern …**. Darunter stehen die **Kacheln**: offene Aufgaben, Warteschlange der Texterkennung, Papierkorb, Gemeldete Fehler, Bestand (Mappen, Dokumente, Speicher, Benutzer) und Version. So siehst du zuerst, was alles ansteht.
+Die Werkbank beginnt mit der **Übersicht**. Sie ist zweigeteilt wie die Startseite der Ablage: links die Bereiche, rechts breit die Übersicht selbst – am Handy die Übersicht allein, die Bereiche erreichst du dort über **Bereiche ›** oben. Ganz oben steht die Karte **[Was Ablago darf](was-ablago-darf.md)** mit deinen beiden Antworten und **Ändern …**. Darunter stehen die **Kacheln**: vorne **Zu tun für dich** mit der Zahl der offenen Hinweise darunter (und wie viele davon Warnungen sind, dieselbe Zahl wie an *Übersicht* in der Leiste) – ein Klick springt zu ihnen. Dann Warteschlange der Texterkennung, Papierkorb, Gemeldete Fehler, Bestand (Mappen, Dokumente, Speicher, Benutzer und die **Aufgaben in der Ablage**, also die offenen Aufgaben der Benutzer) und Version. So siehst du zuerst, was du selbst tun sollst.
 
 Darunter stehen unter **Hinweise** die **Meldungen**, jede genau einmal: ein, zwei Sätze, darunter ein Knopf mit der Handlung (etwa **E-Mail einrichten**) und daneben **Zur Kenntnis nehmen** (bei reinen Hinweisen **Ausblenden**) – **Nein, danke** nur, wo der Hinweis wirklich eine Frage stellt. **Das gilt auch für Bereiche, die in deiner Vorlage ausgeblendet sind.** Sie sind nach Schwere sortiert:
 
@@ -167,9 +191,11 @@ Zwei Hinweise schließt du stattdessen mit einem eigenen Knopf ab – sie kommen
 | Datenbank-Anbindung geändert, Neustart nötig | gelb | `anbindung.neustart` |
 | Ablago meldet sich noch mit MD5 an der Datenbank an – [auf SCRAM umstellen](installation.md#scram); auch im Systemzustand | gelb | `datenbank.md5` |
 | ABLAGO_LASTTEST in einer echten Installation | gelb | `lasttest` |
-| Die [Beispiel-Ablage](beispielablage.md) ist angelegt (bis du sie entfernst) | Hinweis | `beispielablage` |
+| [Demo-Daten](demodaten.md) sind geladen (bis du sie entfernst) | Hinweis | `demodaten` |
 | Paket braucht noch Einstellungen | gelb | `paket-einstellungen` |
+| Bitte um ein Paket – ein Familienmitglied hat in „Neue Post“ darum gebeten; **Paket ansehen** führt zum Installieren | Hinweis | `paket.bitte` |
 | Pakete angehalten – je mit Grund in Worten ([Anhalten](pakete.md#anhalten)) | gelb | `pakete.angehalten` |
+| Bei einem Paket häufen sich Fehler – je Paket, mit Art der Fehler in Worten ([Verlauf](pakete.md#fehler-gehaeuft)) | gelb | `paket-fehler` |
 | Pakete nicht vollständig – Lösungen am Paket ([Beschädigtes Paket](pakete.md#beschaedigt)) | gelb | `pakete.beschaedigt` |
 | Bisher gehen nur diese Bereiche an Dienste im Netz – alle erlauben? (einmal, bei bestehenden Installationen mit „Auch Helfer, die Dienste im Netz nutzen“ und ihrer bisherigen Liste; „Ausblenden“) | Hinweis | `ki.typen` |
 | Post automatisch zuordnen richtet sich jetzt nach „Was Ablago darf“ (einmal, bei bestehenden Installationen mit Mappentypen, deren Schalter aus war; „Ausnahmen ansehen“, „Ausblenden“) | Hinweis | `post.zuordnen` |
@@ -223,6 +249,7 @@ Die Stufe wählst du im Einrichtungsassistenten im Schritt „Nutzung“ und sp�
 | --- | :-: | :-: | :-: | :-: | :-: |
 | Übersicht | ● | ● | ● | ● | ● |
 | [Benutzer](benutzer.md) | ● | ● | ● | ● | ● |
+| [Benutzerprofile](benutzerprofile.md) |   | ● | ● | ● | ● |
 | [Verschlüsselung](verschluesselung.md) | ● | ● | ● | ● | ● |
 | [Aufbewahrung abgelaufen](archiv.md#nach-der-frist-aufbewahrung-abgelaufen) |   |   | ● | ● | ● |
 | [Stempel](stempel.md) |   | ● | ● | ● | ● |
@@ -234,7 +261,7 @@ Die Stufe wählst du im Einrichtungsassistenten im Schritt „Nutzung“ und sp�
 | [Rundgänge](rundgaenge.md) |   |   |   | ● | ● |
 | [Tipps](tipps.md) |   | ● | ● | ● | ● |
 | [Pakete](pakete.md) | ● | ● | ● | ● | ● |
-| [Beispiel-Ablage](beispielablage.md) | ● | ● | ● | ● | ● |
+| [Demo-Daten](demodaten.md) | ● | ● | ● | ● | ● |
 | [Datenschutz-Auskünfte](datenschutz.md#auskunft-erteilen) |   |   | ● | ● | ● |
 | [Löschkonzept](loeschkonzept.md#aus-dem-dms-erzeugen) |   |   | ● | ● | ● |
 | [Löschprotokoll](datenschutz.md#loschprotokoll) |   |   | ● | ● | ● |
@@ -245,8 +272,8 @@ Die Stufe wählst du im Einrichtungsassistenten im Schritt „Nutzung“ und sp�
 | [Sicherung](sicherung.md) | ● | ● | ● | ● | ● |
 | [Vollexport](export.md) |   | ● | ● | ● | ● |
 | [Papierkorb](papierkorb.md) | ● | ● | ● | ● | ● |
-| [Daten sichern → Einstellungen](daten-einstellungen.md) |   | ● | ● | ● | ● |
 | [E-Mail und Adresse](installation.md#e-mail-und-adresse) | ● | ● | ● | ● | ● |
+| [Grenzen und Warnungen](technik.md#last) | ● | ● | ● | ● | ● |
 | [Region](region.md) | ● | ● | ● | ● | ● |
 | [Sprachen](sprachen.md) |   | ● | ● | ● | ● |
 | [Eigene Organisation](organisation.md) |   | ● | ● | ● | ● |
@@ -258,8 +285,7 @@ Die Stufe wählst du im Einrichtungsassistenten im Schritt „Nutzung“ und sp�
 | [Protokoll](fehlersuche.md#protokoll) |   | ● | ● | ● | ● |
 | [Gemeldete Fehler](fehlersuche.md#gemeldete-fehler) |   | ● | ● | ● | ● |
 | [Wartung](wartungsmodus.md) |   | ● | ● | ● | ● |
-| [Lasttest-Daten](demo.md) |   |   |   |   | ● |
-| **Anzahl** | **10** | **29** | **34** | **36** | **38** |
+| **Anzahl** | **11** | **30** | **35** | **37** | **38** |
 <!-- /bereiche:stufen -->
 
 Auch die Datenschutz-Bereiche folgen nur der Stufe (ab Selbständig) und deinen Ein- und Ausblendungen – ob Ablago beruflich genutzt wird, spielt für die Leiste keine Rolle. Es entscheidet weiter, ob die eigene Organisation in Auskünften erscheint.
@@ -280,6 +306,7 @@ Ist ein ausgeblendeter Bereich eingerichtet, etwa ein Postfach oder die Anmeldun
 | Bereich | Wofür | Stufe |
 | --- | --- | --- |
 | [Benutzer](benutzer.md) | Benutzer und Rollen anlegen | ab Einsteiger |
+| [Benutzerprofile](benutzerprofile.md) | Was Benutzer an ihrem Konto zeigen und selbst ändern dürfen, etwa das Profilbild | ab Haushalt |
 | [Verschlüsselung](verschluesselung.md) | Den Schlüssel für Passwörter und Sicherungen | ab Einsteiger |
 | [Aufbewahrung abgelaufen](archiv.md#nach-der-frist-aufbewahrung-abgelaufen) | Mappen, deren Aufbewahrungsfrist abgelaufen ist, prüfen und löschen (nur mit Archivmodus) | ab Selbständig |
 | [Stempel](stempel.md) | Vorlagen für Stempel und Wasserzeichen beim Weitergeben | ab Haushalt |
@@ -291,7 +318,7 @@ Ist ein ausgeblendeter Bereich eingerichtet, etwa ein Postfach oder die Anmeldun
 | [Rundgänge](rundgaenge.md) | Wenn ihr im Betrieb eigene Rundgänge schreiben oder Rundgänge ein- und ausschalten wollt – kurze Führungen an der echten Oberfläche. | ab Betrieb |
 | [Tipps](tipps.md) | Wenn du Tipps an eure Arbeitsweise anpassen, eigene schreiben oder einzelne ausschalten willst. | ab Haushalt |
 | [Pakete](pakete.md) | Fertige Mappentypen und Ansichten installieren | ab Einsteiger |
-| [Beispiel-Ablage](beispielablage.md) | Eine gefüllte Ablage zum Umsehen anlegen und wieder entfernen | ab Einsteiger |
+| [Demo-Daten](demodaten.md) | Erfundene, stimmige Unterlagen zum Ausprobieren laden und wieder entfernen | ab Einsteiger |
 | [Datenschutz-Auskünfte](datenschutz.md#auskunft-erteilen) | Auskunft nach Art. 15 DSGVO an Kunden, Mieter und Kontakte: anfragen, erzeugen, zustellen, Nachweis | ab Selbständig |
 | [Löschkonzept](loeschkonzept.md#aus-dem-dms-erzeugen) | Löschkonzept erzeugen: Lücken schließen und festlegen, welche Mappentypen Personendaten enthalten | ab Selbständig |
 | [Löschprotokoll](datenschutz.md#loschprotokoll) | Nachweis, was wann gelöscht wurde – ansehen, filtern, als PDF oder CSV ausgeben | ab Selbständig |
@@ -302,8 +329,8 @@ Ist ein ausgeblendeter Bereich eingerichtet, etwa ein Postfach oder die Anmeldun
 | [Sicherung](sicherung.md) | Sicherungen einrichten, prüfen und zurückspielen | ab Einsteiger |
 | [Vollexport](export.md) | Alle Daten in offenen Formaten mitnehmen | ab Haushalt |
 | [Papierkorb](papierkorb.md) | Gelöschte Mappen zurückholen | ab Einsteiger |
-| [Daten sichern → Einstellungen](daten-einstellungen.md) | Wie lange Gelöschtes im Papierkorb bleibt und ob Benutzer ihre eigenen Daten exportieren dürfen | ab Haushalt |
 | [E-Mail und Adresse](installation.md#e-mail-und-adresse) | E-Mail-Versand und Adresse von Ablago | ab Einsteiger |
+| [Grenzen und Warnungen](technik.md#last) | Einstellen, ab wann Ablago warnt oder bremst: Speicherplatz, lange Datenbankzugriffe, Preise und Budget der KI | ab Einsteiger |
 | [Region](region.md) | Land, Bundesland, Zeitzone und Formate – für Feiertage, „heute“, Uhrzeiten, Datum, Zahlen, Telefonnummern und den Wochenbeginn | ab Einsteiger |
 | [Sprachen](sprachen.md) | Wenn in deiner Ablage auch Englisch oder eine weitere Sprache gesprochen wird. | ab Haushalt |
 | [Eigene Organisation](organisation.md) | Ob die Ablage auch beruflich genutzt wird, dazu Name, Anschrift und Verantwortliche des eigenen Betriebs – gepflegt an der Organisation in der Ablage | ab Haushalt |
@@ -315,5 +342,4 @@ Ist ein ausgeblendeter Bereich eingerichtet, etwa ein Postfach oder die Anmeldun
 | [Protokoll](fehlersuche.md#protokoll) | Das technische Protokoll lesen | ab Haushalt |
 | [Gemeldete Fehler](fehlersuche.md#gemeldete-fehler) | Fehler, die Benutzer gemeldet haben | ab Haushalt |
 | [Wartung](wartungsmodus.md) | Benutzer vorübergehend aussperren (Wartungsmodus) und einmalige Pflegearbeiten | ab Haushalt |
-| [Lasttest-Daten](demo.md) | Viele Mappen für Lasttests und Messungen | nur Alles |
 <!-- /bereiche:wofuer -->
