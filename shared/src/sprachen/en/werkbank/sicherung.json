@@ -2,6 +2,8 @@
   "sicherung.extern.titel": "Off-site",
   "sicherung.extern.ohne": "No off-site copy set up yet. If Ablago runs on a NAS with a backup app, the app copies the backup folder. Without one (Raspberry Pi, rented server) a package such as “Backup destination WebDAV” takes every backup to Nextcloud, a NAS or the hosting provider and checks it there.",
   "sicherung.extern.pakete": "Go to packages",
+  "sicherung.extern.nicht-eingerichtet": "not set up yet",
+  "sicherung.extern.nicht-eingerichtet.einstellen": "Fill in settings",
   "sicherung.extern.letzte": "Last off-site copy",
   "sicherung.extern.letzte.wert": "Backup of {datum}",
   "sicherung.extern.letzte.keine": "none yet",
