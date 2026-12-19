@@ -369,10 +369,7 @@ describe('Volltext-Ablauf mit Texterkennung als Paket (#458)', () => {
       sprache: 'deu',
     });
     await repo.ocrSetze(ebene, { stand: 'fertig', text: TEXT, seiten: 1, info: 'Textebene des PDFs' });
-    await (d as unknown as { dateien: { schreibe(sha: string, b: Buffer): Promise<void> } }).dateien.schreibe(
-      createHash('sha256').update('wartend').digest('hex'),
-      pdfMitText(['wartend']),
-    );
+    await d.kern.dateien.schreibe(createHash('sha256').update('wartend').digest('hex'), pdfMitText(['wartend']));
     await repo.ocrEinreihen([wartend]);
     await t.start();
     await warte(async () => (await repo.holeDokument(wartend))!.ocr?.stand !== 'wartet');
