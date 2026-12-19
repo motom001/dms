@@ -159,7 +159,7 @@ The workflow *Scorecard* rates weekly and with every push to `main` how the proj
 
 - **Actions with a fixed commit id**, the version as a comment after it: `uses: actions/checkout@<40 characters> # v7.0.1`. Dependabot updates both.
 - **Permissions:** at the top of the workflow only `contents: read` (or no permissions). Only the job that needs write permissions gets them (`packages`, `contents`, `id-token`, `attestations`, `security-events`). The only exception is the workflow *Scorecard* with `permissions: read-all` at the top – those are only read permissions; for publishing the result, this workflow may have no write permissions at the top.
-- **No execution of outside code with permissions:** `pull_request_target` only without checkout (as in the workflow *Issue-Status*).
+- **No execution of outside code with permissions:** no `pull_request_target` (GitHub blocks it in public repositories since 2 Dec 2026). Whatever has to write to a pull request runs via `workflow_run` after the permission-less workflow *PR-Ereignis*, without checkout and only with data from the GitHub API (as *Issue-Status* and *CLA* do).
 
 **Base images with a fixed digest** (`node:26-alpine@sha256:…` and `python:3.15-alpine@sha256:…` in the `Dockerfile`, since 13 Nov 2026): a build takes exactly the checked image; a replaced tag on Docker Hub cannot slip in unnoticed. Dependabot (`package-ecosystem: docker`) keeps the digest current and brings new builds of the series as a weekly PR; security fixes to Node therefore come via that PR, not on their own with the weekly rebuild. Major versions of Node are still switched deliberately (Dependabot ignores them). Previously the rule was deliberately "without a fixed digest" (#289).
 

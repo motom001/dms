@@ -184,7 +184,7 @@ Der Workflow *Scorecard* bewertet wöchentlich und bei jedem Push auf `main`, wi
 
 - **Actions mit fester Commit-Kennung**, die Version als Kommentar dahinter: `uses: actions/checkout@<40 Zeichen> # v7.0.1`. Dependabot aktualisiert beides.
 - **Rechte:** Oben im Workflow nur `contents: read` (bzw. keine Rechte). Schreibrechte bekommt nur der Job, der sie braucht (`packages`, `contents`, `id-token`, `attestations`, `security-events`). Einzige Ausnahme ist der Workflow *Scorecard* mit `permissions: read-all` oben – das sind nur Leserechte; für die Veröffentlichung des Ergebnisses darf dieser Workflow oben keine Schreibrechte haben.
-- **Keine Ausführung fremden Codes mit Rechten:** `pull_request_target` nur ohne Checkout (wie im Workflow *Issue-Status*).
+- **Keine Ausführung fremden Codes mit Rechten:** kein `pull_request_target` (GitHub sperrt es in öffentlichen Repositories seit 2.12.2026). Was am Pull Request schreiben muss, läuft per `workflow_run` nach dem rechtelosen Workflow *PR-Ereignis*, ohne Checkout und nur mit Daten aus der GitHub-API (wie *Issue-Status* und *CLA*).
 
 **Basis-Images mit festem Prüfwert** (`node:26-alpine@sha256:…` und `python:3.15-alpine@sha256:…` im `Dockerfile`, seit 13.11.2026): Ein Bau nimmt genau das geprüfte Image; ein ausgetauschtes Tag bei Docker Hub kommt nicht unbemerkt hinein. Dependabot (`package-ecosystem: docker`) hält den Prüfwert aktuell und bringt neue Stände der Reihe jede Woche als PR; Sicherheitskorrekturen an Node kommen damit über diesen PR, nicht von selbst mit dem wöchentlichen Neubau. Hauptversionen von Node wechseln weiter gezielt (Dependabot ignoriert sie). Früher galt bewusst „ohne festen Prüfwert“ (#289).
 

@@ -3,13 +3,16 @@
 # Stand ab und sagt kurz, warum. Entwürfe bekommen nur die schnellen Prüfungen; so laufen keine schweren Prüfungen
 # für etwas, das noch nicht geklärt ist. Mit „Ready for review“ geht es weiter, sobald das Issue auf „Backlog“ steht.
 #
-# pull_request_target ohne Checkout: Der Job liest nur Daten des Ereignisses und der GitHub-API, nie Code aus dem PR.
+# Ausgelöst vom Workflow „PR-Ereignis“ (pr-ereignis.yml, Ereignis pull_request) über workflow_run, weil GitHub
+# pull_request_target in öffentlichen Repositories sperrt. Dieser Workflow läuft so immer in seiner Fassung aus main,
+# checkt nichts aus und liest den Pull Request nur über die GitHub-API, nie Code aus dem PR.
 #
-# Die anderen dms*-Repositories rufen ihn auf, statt ihn zu kopieren:
+# Die anderen dms*-Repositories rufen ihn auf, statt ihn zu kopieren (dazu eine Kopie von pr-ereignis.yml):
 #
 #   on:
-#     pull_request_target:
-#       types: [opened, reopened, ready_for_review, edited]
+#     workflow_run:
+#       workflows: [PR-Ereignis]
+#       types: [completed]
 #   permissions: {}
 #   jobs:
 #     issue-status:
@@ -21,21 +24,22 @@
 name: Issue-Status
 
 on:
-  pull_request_target:
-    types: [opened, reopened, ready_for_review, edited]
+  workflow_run:
+    workflows: [PR-Ereignis]
+    types: [completed]
   workflow_call:
 
 # Grundsätzlich keine Rechte (#221); der Job bekommt nur, was er braucht.
 permissions: {}
 
 concurrency:
-  group: ${{ github.workflow }}-issue-status-${{ github.event.pull_request.number }}
+  group: ${{ github.workflow }}-issue-status-${{ github.event.workflow_run.head_repository.full_name }}-${{ github.event.workflow_run.head_branch }}
   cancel-in-progress: true
 
 jobs:
   pruefen:
     name: Verknüpfte Issues geklärt
-    if: github.event.pull_request.draft != true
+    if: github.event.workflow_run.event == 'pull_request'
     permissions:
       actions: write
       issues: write
@@ -48,13 +52,22 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
-          NUMMER: ${{ github.event.pull_request.number }}
-          KNOTEN: ${{ github.event.pull_request.node_id }}
-          STAND: ${{ github.event.pull_request.head.sha }}
-          TEXT: ${{ github.event.pull_request.body }}
+          KOPF: ${{ github.event.workflow_run.head_repository.owner.login }}
+          ZWEIG: ${{ github.event.workflow_run.head_branch }}
+          STAND: ${{ github.event.workflow_run.head_sha }}
           LAUF: ${{ github.run_id }}
         run: |
-          issues=$(printf '%s' "$TEXT" | grep -oiE '(close[sd]?|fix(e[sd])?|resolve[sd]?):? +#[0-9]+' | grep -oE '[0-9]+$' | sort -un || true)
+          # Den Pull Request zum Stand suchen (bei Forks fehlt er im Ereignis). Gibt es schon einen neueren Stand,
+          # passt keiner: Dann prüft der Lauf zum neueren Stand.
+          gh api -X GET "repos/$REPO/pulls" -f state=open -f head="$KOPF:$ZWEIG" -F per_page=100 \
+            --jq "[.[] | select(.head.sha == \"$STAND\")][0] // empty" > pr.json
+          [ -s pr.json ] || { echo "Kein offener Pull Request zu $STAND."; exit 0; }
+          [ "$(jq -r .draft pr.json)" = "true" ] && { echo "Entwurf: nichts zu prüfen."; exit 0; }
+          NUMMER=$(jq -r .number pr.json)
+          KNOTEN=$(jq -r .node_id pr.json)
+          echo "Pull Request #$NUMMER"
+
+          issues=$(jq -r '.body // ""' pr.json | grep -oiE '(close[sd]?|fix(e[sd])?|resolve[sd]?):? +#[0-9]+' | grep -oE '[0-9]+$' | sort -un || true)
           entwurf=""
           for n in $issues; do
             status=$(gh api "repos/$REPO/issues/$n" --jq 'if .pull_request then "" else (.status.name // "") end' 2>/dev/null || true)
