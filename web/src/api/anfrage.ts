@@ -40,8 +40,34 @@ let einrichtungscode: string | null = (() => {
     return ausLink;
   }
 })();
+/**
+ * Code verlangt (#2265): Der Server hat eine Anfrage der Einrichtung mit 403 und `einrichtungscode: true` abgelehnt – etwa
+ * weil das Zeitfenster abgelaufen ist und dieser Browser keinen Ausweis hat. Der Assistent blendet dann im aktuellen
+ * Schritt das Feld für den Code ein, ohne die Eingaben zu verlieren. Ein neu gesetzter Code nimmt die Frage zurück.
+ */
+let codeVerlangt = false;
+const codeHoerer = new Set<() => void>();
+const meldeCodeVerlangt = (v: boolean) => {
+  if (codeVerlangt === v) return;
+  codeVerlangt = v;
+  for (const h of codeHoerer) h();
+};
+export const einrichtungscodeVerlangt = {
+  lies: () => codeVerlangt,
+  abonniere: (h: () => void) => {
+    codeHoerer.add(h);
+    return () => void codeHoerer.delete(h);
+  },
+};
+/** #2265: Code fehlt oder gilt nicht (mehr) – den gespeicherten vergessen und das Feld dafür zeigen lassen. */
+function pruefeCodeVerlangt(status: number, daten: { details?: { einrichtungscode?: unknown } } | null) {
+  if (status !== 403 || daten?.details?.einrichtungscode !== true) return;
+  setzeEinrichtungscode(null);
+  meldeCodeVerlangt(true);
+}
 export function setzeEinrichtungscode(c: string | null) {
   einrichtungscode = c;
+  if (c) meldeCodeVerlangt(false);
   try {
     if (c) sessionStorage.setItem('dms:einrichtungscode', c);
     else sessionStorage.removeItem('dms:einrichtungscode');
@@ -243,6 +269,7 @@ async function anfrageEinmal<T>(methode: string, url: string, body?: unknown, st
   if (r.status === 401 && !url.startsWith('/api/konto/')) dispatchEvent(new Event(ABGEMELDET));
   if (!r.ok) {
     merkeAnfrage(methode, url, r.status, daten?.fehler ?? t('oberflaeche.api.fehler', { status: r.status }));
+    pruefeCodeVerlangt(r.status, daten);
     throw new ApiFehler(r.status, daten?.fehler ?? t('oberflaeche.api.fehler', { status: r.status }), daten?.details);
   }
   nachErfolg(methode, url, gesendetAktiv, still);

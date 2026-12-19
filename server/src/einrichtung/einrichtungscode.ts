@@ -1,4 +1,4 @@
-import { randomInt, timingSafeEqual, createHash } from 'node:crypto';
+import { createHash, createHmac, randomInt, timingSafeEqual } from 'node:crypto';
 import { readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { Fachfehler } from '../grundlagen/fehler';
@@ -69,6 +69,32 @@ const angabe = (e: unknown): { eingabe: unknown; heimnetz: boolean } =>
     ? { eingabe: (e as EinrichtungsAngabe).code, heimnetz: (e as EinrichtungsAngabe).heimnetz === true }
     : { eingabe: e, heimnetz: false };
 
+/**
+ * Einrichtungs-Sitzung (#2265): Wer im Zeitfenster anfängt, darf zu Ende einrichten. Das Fenster gilt für den Beginn,
+ * nicht für das Ende – der Browser bekommt beim ersten Schritt einen Ausweis, den er statt des Codes mitschickt (Kopf
+ * X-Einrichtungscode, nur in sessionStorage: diese Browser-Sitzung). Er gilt höchstens zwei Stunden und nur, solange es
+ * den Code gibt. Signiert mit dem Code selbst (HMAC): Alle Prozesse kennen ihn aus der Datei, nichts muss gespeichert
+ * werden, und nach der Einrichtung (Code gelöscht) ist jeder Ausweis wertlos.
+ */
+const SITZUNG_MS = 2 * 60 * 60_000;
+const SITZUNG_PRAEFIX = 'sitzung.';
+/** Ein Ausweis statt eines Codes – abgelaufen oder nicht, zählt er nie als Fehlversuch. */
+const istSitzung = (e: unknown) => typeof e === 'string' && e.startsWith(SITZUNG_PRAEFIX);
+/**
+ * 403 „Code fehlt oder stimmt nicht“ (#2265): `einrichtungscode: true` in den Details sagt der Oberfläche, dass sie das
+ * Feld für den Code im aktuellen Schritt einblenden soll – ohne die Eingaben zu verlieren.
+ */
+const codeFehlt = (falsch: boolean) =>
+  new Fachfehler(
+    403,
+    falsch
+      ? t('meldungen.einrichtungscode.der-einrichtungscode-stimmt-nicht')
+      : t('meldungen.einrichtungscode.bitte-den-einrichtungscode-eingeben'),
+    { einrichtungscode: true },
+  );
+const sitzungsZeichen = (code: string, bis: number) =>
+  createHmac('sha256', norm(code)).update(`ablago-einrichtung-sitzung:${bis}`).digest();
+
 /** Minuten ohne Code nach dem Start (#1593): Vorgabe, Höchstwert. */
 const FENSTER_VORGABE = 5;
 const FENSTER_MAX = 60;
@@ -131,6 +157,27 @@ export class Einrichtungscode {
    */
   imFenster() {
     return this.jetzt() < this.fensterBis;
+  }
+  /**
+   * Ausweis für diese Browser-Sitzung (#2265): nur im Zeitfenster und nur, wenn diese Herkunft danach einen Code bräuchte
+   * – sonst null (im Heimnetz geht es ohnehin ohne Code).
+   */
+  sitzungAusstellen(heimnetz: boolean): string | null {
+    if (!this.code || !this.imFenster()) return null;
+    if (!(this.art === 'immer' || (this.art === 'heimnetz' && !heimnetz))) return null;
+    const bis = this.jetzt() + SITZUNG_MS;
+    return `${SITZUNG_PRAEFIX}${bis}.${sitzungsZeichen(this.code, bis).toString('base64url')}`;
+  }
+  /** Gilt der Ausweis (#2265)? Echt (mit dem aktuellen Code signiert), nicht abgelaufen, nicht weiter als die Obergrenze. */
+  private sitzungGilt(eingabe: unknown): boolean {
+    if (!this.code || typeof eingabe !== 'string' || !eingabe.startsWith(SITZUNG_PRAEFIX)) return false;
+    const [roh, zeichen] = eingabe.slice(SITZUNG_PRAEFIX.length).split('.');
+    const bis = Number(roh);
+    const jetzt = this.jetzt();
+    if (!Number.isSafeInteger(bis) || bis <= jetzt || bis > jetzt + SITZUNG_MS || !zeichen) return false;
+    const soll = sitzungsZeichen(this.code, bis);
+    const ist = Buffer.from(zeichen, 'base64url');
+    return ist.length === soll.length && timingSafeEqual(ist, soll);
   }
   /** Ganz ohne Code (ABLAGO_EINRICHTUNGSCODE=aus): nur aus dem Heimnetz. */
   get abgeschaltet() {
@@ -205,6 +252,7 @@ export class Einrichtungscode {
     const { eingabe, heimnetz } = angabe(roh);
     if (this.abgeschaltet) return heimnetz;
     if (!!this.code && (this.imFenster() || (this.art === 'heimnetz' && heimnetz))) return true;
+    if (this.sitzungGilt(eingabe)) return true;
     return (
       !!this.code &&
       typeof eingabe === 'string' &&
@@ -219,7 +267,8 @@ export class Einrichtungscode {
     const { eingabe, heimnetz } = angabe(roh);
     if (this.abgeschaltet) return this.nurHeimnetz(heimnetz);
     if (!this.code) throw new Fachfehler(409, t('meldungen.einrichtungscode.die-einrichtung-ist-bereits'));
-    if (!this.noetigFuer(heimnetz)) return;
+    if (!this.noetigFuer(heimnetz) || this.sitzungGilt(eingabe)) return;
+    if (istSitzung(eingabe)) throw codeFehlt(false);
     if (this.gesperrtBis > this.jetzt()) throw new Fachfehler(429, t('meldungen.einrichtungscode.zu-viele-falsche-einrichtungscodes'));
     const ok = typeof eingabe === 'string' && gueltigeLaenge(eingabe) && timingSafeEqual(hash(eingabe), hash(this.code));
     if (!ok) {
@@ -228,12 +277,7 @@ export class Einrichtungscode {
         this.fehlversuche = 0;
         log.warn('Einrichtungscode: zu viele Fehlversuche, 10 Minuten gesperrt');
       }
-      throw new Fachfehler(
-        403,
-        typeof eingabe === 'string' && eingabe
-          ? t('meldungen.einrichtungscode.der-einrichtungscode-stimmt-nicht')
-          : t('meldungen.einrichtungscode.bitte-den-einrichtungscode-eingeben'),
-      );
+      throw codeFehlt(typeof eingabe === 'string' && !!eingabe);
     }
     this.fehlversuche = 0;
   }
@@ -258,7 +302,8 @@ export class Einrichtungscode {
     const { eingabe, heimnetz } = angabe(roh);
     if (this.abgeschaltet) return this.nurHeimnetz(heimnetz);
     if (!this.code) throw new Fachfehler(409, t('meldungen.einrichtungscode.die-einrichtung-ist-bereits'));
-    if (!this.noetigFuer(heimnetz)) return;
+    if (!this.noetigFuer(heimnetz) || this.sitzungGilt(eingabe)) return;
+    if (istSitzung(eingabe)) throw codeFehlt(false);
     const { anzahl } = await this.zustand.zaehle(FEHLER, 'code', SPERRE_MS);
     if (anzahl > MAX_FEHLVERSUCHE) {
       await this.zustand.erhoehe(FEHLER, 'code', -1);
@@ -267,12 +312,7 @@ export class Einrichtungscode {
     const ok = typeof eingabe === 'string' && gueltigeLaenge(eingabe) && timingSafeEqual(hash(eingabe), hash(this.code));
     if (!ok) {
       if (anzahl === MAX_FEHLVERSUCHE) log.warn('Einrichtungscode: zu viele Fehlversuche, gesperrt bis 10 Minuten nach dem ersten');
-      throw new Fachfehler(
-        403,
-        typeof eingabe === 'string' && eingabe
-          ? t('meldungen.einrichtungscode.der-einrichtungscode-stimmt-nicht')
-          : t('meldungen.einrichtungscode.bitte-den-einrichtungscode-eingeben'),
-      );
+      throw codeFehlt(typeof eingabe === 'string' && !!eingabe);
     }
     await this.zustand.loesche(FEHLER, 'code');
   }

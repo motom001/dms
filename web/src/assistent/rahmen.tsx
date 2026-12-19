@@ -5,6 +5,7 @@ import { Marke } from '../Marke';
 import { rueckfrage } from '../rueckfrage';
 import { t } from '../sprache';
 import { ladeDatei, merkeDatei } from './datei';
+import { CodeNachfrage } from './CodeNachfrage';
 import { setzeStand, useAssistent, type Ansicht, type Assistentenstand } from './stand';
 
 /**
@@ -222,6 +223,8 @@ export function Rahmen({
         )}
         <h1>{titel}</h1>
         {unter && <p className="leise">{unter}</p>}
+        {/* #2265: Code nachträglich, ohne den Schritt zu verlassen – nicht im Schritt „Code“ selbst. */}
+        {aktiv !== VOR.code && <CodeNachfrage />}
         {children}
       </div>
     </div>
