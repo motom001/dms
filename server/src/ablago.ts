@@ -51,6 +51,7 @@ import { richteAnmeldungEin } from './start/anmeldung';
 import { richteSicherungEin } from './start/sicherung';
 import { richteDokumenteEin } from './start/dokumente';
 import { richteEingangEin } from './start/eingang';
+import { wiederherstellungsZiel } from './sicherung/wiederherstellung-ziel.routen';
 import { richtePcBetriebEin } from './start/pc';
 import { richteZugaengeEin } from './start/zugaenge';
 import { verbindePakete } from './start/pakete';
@@ -298,6 +299,9 @@ const pakete: Paketverwaltung = new Paketverwaltung(dienst, {
     }
   },
 });
+// Aus einem Ziel außer Haus holen (#2270): Wer statt wiederherzustellen neu einrichtet, behält das vorübergehend
+// installierte Sicherungsziel (samt Zugangsdaten) nicht.
+einrichtung.vorEinrichten = () => wiederherstellungsZiel({ dienst, pakete, sicherung: () => sicherung }).aufraeumen();
 const { systemlast, fehlermeldungen, systemwerkbank } = verbindePakete({
   texterkennung,
   dienst,
