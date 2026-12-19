@@ -72,7 +72,7 @@ function platzUnten(): number {
  * `container`): Gemessen wird daher, wo die Liste bei 0/0 landet, und um diesen Versatz verschoben. Gesetzt werden nur
  * `top` und `left` – sie gelten in jedem Bezugsrahmen gleich.
  */
-export function legeFest(liste: HTMLElement, knopf: HTMLElement, links?: boolean): Aufklapplage {
+export function legeFest(liste: HTMLElement, knopf: { getBoundingClientRect(): Rechteck }, links?: boolean): Aufklapplage {
   const st = liste.style;
   Object.assign(st, { position: 'fixed', top: '0px', left: '0px', right: 'auto', bottom: 'auto', maxHeight: 'none' });
   const ursprung = liste.getBoundingClientRect();

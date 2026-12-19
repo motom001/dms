@@ -560,7 +560,10 @@ export const V1_DOKUMENTE: V1[] = [
     beschreibung:
       'Sucht das Dokument mit dieser Archivnummer (#345, auch mit „DMS-ASN:“ davor); 404, wenn es keins gibt oder die Mappe nicht lesbar ist.',
     intern: { methode: 'GET', pfad: '/api/archivnummern/:nr' },
-    parameter: [{ name: 'nr', wo: 'path', typ: 'string', pflicht: true, beschreibung: 'Archivnummer, z. B. A-000123' }],
+    parameter: [
+      { name: 'nr', wo: 'path', typ: 'string', pflicht: true, beschreibung: 'Archivnummer, z. B. A-000123' },
+      { name: 'ohneTreffer', wo: 'query', typ: 'string', beschreibung: '„leer“: ohne Treffer 204 statt 404 (#2209)' },
+    ],
     antwort: 'ArchivnummerTreffer',
   },
   {

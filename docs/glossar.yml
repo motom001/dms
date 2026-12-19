@@ -26,7 +26,7 @@
 # Neue Begriffe kommen mit dem Release hierher (Qualitätskontrolle).
 # Die Personas: docs/handbuch/entwickler/docs/personas.md
 
-stand: '2026-12-17'
+stand: '2026-12-18'
 
 begriffe:
 
@@ -384,6 +384,7 @@ begriffe:
     beschreibung: Gelöschte Mappen. Sie lassen sich wiederherstellen, bis die eingestellte Zahl an Tagen abgelaufen ist.
     einsteiger: alltag
     begegnet: alle
+    andere_sagen: [Mülleimer]
 
   # ---------- Arbeiten in der Ablage ----------
   - begriff: Post
@@ -523,6 +524,7 @@ begriffe:
     einsteiger: alltag
     begegnet: alle
     code: Abwesenheit
+    andere_sagen: [Urlaub, Krankheit]
   - begriff: Vertretung
     bereich: ablage
     beschreibung: Ein Benutzer übernimmt während einer Abwesenheit die Aufgaben eines anderen. Der Vertreter bekommt dazu eine Aufgabe der Art „Vertretung“.
@@ -610,6 +612,13 @@ begriffe:
     verwandt: [Dokument, Version]
     code: Archivfassung
   # ---------- Verwaltung (Werkbank) ----------
+  - begriff: Auskunft
+    bereich: werkbank
+    beschreibung: Die Antwort auf die Frage einer Person, welche Daten Ablago über sie hat (Art. 15 DSGVO). Die Verwaltung erstellt sie in der Werkbank und stellt sie zu; die Antwortfrist ist ein Monat. Ist „Meine Daten exportieren“ aus, bittet eine Person in Mein Konto mit „Auskunft anfragen“ selbst darum.
+    andere_sagen: [Datenauskunft, Selbstauskunft, DSGVO-Auskunft]
+    einsteiger: erklaeren
+    begegnet: alle
+    verwandt: [Mein Konto]
   - begriff: Benutzer
     bereich: werkbank
     beschreibung: Ein Konto, mit dem sich jemand anmeldet. Liegt als Systemmappe in Ablago. Personen und Firmen, mit denen man zu tun hat (Kontakte), sind keine Benutzer, sondern gewöhnliche Mappen vom Mappentyp „Person“ bzw. „Organisation“ aus dem Paket Basis.
@@ -739,7 +748,7 @@ begriffe:
     beschreibung: Wer was darf. Am Mappentyp – Anlegen, Lesen, Bearbeiten, Löschen, Passwörter sehen – mit einem Standard plus Regeln; an der Ansicht – Sehen, Anlegen, Exportieren – mit Vererbung an die Unteransichten. Für Administratoren gelten sie nicht.
     einsteiger: alltag
     begegnet: admin
-    nicht_verwenden: [Permissions]
+    nicht_verwenden: [Permissions, Rechte (wird mit rechts verwechselt; auch nicht „Meine Rechte“)]
     code: Rechte
   - begriff: Regel
     bereich: werkbank
@@ -1046,6 +1055,14 @@ begriffe:
     nicht_verwenden: [Darf an KI-Dienste gehen, KI-Dienste (für diese Sperre), KI-Paket (für Pakete mit Netz)]
     verwandt: [Was Ablago darf, Berechtigungen, Paket]
     code: ki_typen, istKiPaket (intern weiter KI)
+  - begriff: Dienste im Netz
+    bereich: werkbank
+    beschreibung: Was ein Paket außerhalb von Ablago anfragt – im Internet oder bei euch zu Hause, etwa ein KI-Assistent, ein Sprachmodell auf dem NAS, ein Versanddienst für Mails oder der Abruf beim Kraftfahrt-Bundesamt. Einzahl „Dienst im Netz“. Ein bestimmter Dienst heißt nach seinem Paket („KBA-Abruf“, „KI-Assistent“). Pakete, die Dienste im Netz nutzen, bekommen Inhalte aus allen Mappentypen außer denen, die in der Feinabstimmung unter „Was Ablago darf“ ausgenommen sind; dort steht „Keine Ausnahmen“ oder z. B. „3 Mappentypen ausgenommen“.
+    einsteiger: erklaeren
+    begegnet: admin
+    nicht_verwenden: [KI-Dienst (auch nicht, wenn er eine KI ist), externer Dienst (außer im Systemzustand „Externe Dienste“), Bereiche (für Mappentypen, die hinaus dürfen)]
+    verwandt: [Darf an Dienste im Netz gehen, Was Ablago darf, Paket]
+    code: ki (externer Dienst), ki_typen
   - begriff: Was Ablago darf
     bereich: werkbank
     beschreibung: Zwei Antworten für die ganze Installation – welche Pakete Ablago nutzen darf (keine, nur Vorlagen, auch Helfer, die nur hier arbeiten, auch Helfer, die Dienste im Netz nutzen) und wie viel es von sich aus tut (nichts, erkennen und vorlegen, alles erledigen). Ablago hält sich im Server daran und fragt innerhalb dieser Grenze nicht mehr einzeln nach. Was Ablago mitbringt, etwa die Texterkennung, arbeitet auf jeder Antwort. Festgelegt im Einrichtungsassistenten („Was darf Ablago?“), danach wählt Ablago dort die Pakete; später als Karte oben in der Übersicht der Werkbank, erhöhen geht nur mit frischer Anmeldung.
@@ -1211,7 +1228,7 @@ begriffe:
     verwandt: [Passkey]
   - begriff: Schutzart
     bereich: werkbank
-    beschreibung: Wie ein Konto beim Anmelden geschützt ist – mit E-Mail-Adresse und Passwort, nur mit Passwort oder bewusst ohne Passwort (nur solange es genau ein Konto gibt). Auf dem Bildschirm als Frage „Wie meldest du dich an?“ in der Einrichtung und unter Mein Konto → Konto → Anmeldung.
+    beschreibung: Wie ein Konto beim Anmelden geschützt ist – mit E-Mail-Adresse und Passwort, nur mit Passwort oder bewusst ohne Passwort (nur solange es genau ein Konto gibt). Auf dem Bildschirm als Frage „Wie meldest du dich an?“ in der Einrichtung und in der Werkbank unter Anmeldeschutz.
     einsteiger: erklaeren
     begegnet: alle
     verwandt: [Kennworthinweis, Passkey]
@@ -1258,6 +1275,12 @@ begriffe:
     einsteiger: alltag
     begegnet: admin
     verwandt: [Betrieb, Werkbank anpassen, Ablage]
+  - begriff: Handbuch mit Bildern
+    bereich: betrieb
+    beschreibung: Das eingebaute Handbuch unter /hilfe/ samt Bildschirmfotos. Ablago bringt es ohne Bilder mit, damit es klein bleibt; ein Admin lädt die Fassung mit Bildern in der Werkbank unter „E-Mail und Adresse“ → Hilfe nach (herunterladen oder Datei hochladen). Danach zeigt jeder Arbeitsplatz die Bilder, ohne ins Internet zu gehen.
+    einsteiger: erklaeren
+    begegnet: admin
+    verwandt: [Werkbank]
   - begriff: Einrichtungsassistent
     bereich: betrieb
     beschreibung: Die Schritte beim ersten Start von Ablago.
@@ -1298,6 +1321,7 @@ begriffe:
     begegnet: admin
     nicht_verwenden: [Backup (in der Oberfläche)]
     verwandt: [Wiederherstellen, Probe-Wiederherstellung, Vollexport]
+    andere_sagen: [Backup, Datensicherung]
   - begriff: LIESMICH
     bereich: betrieb
     beschreibung: Die Textdatei in der ZIP, die Ablago beim Herunterladen einer Sicherung liefert (LIESMICH.txt). Sie nennt für Menschen Datum, Anlass, Version, Umfang, den Fingerabdruck des Schlüssels, den Platz zum Wiederherstellen und die Prüfsumme – und wie es weitergeht. Ohne persönliche Angaben, denn die ZIP ist nicht verschlüsselt.
@@ -1409,12 +1433,20 @@ begriffe:
     begegnet: fortgeschritten
   - begriff: Meine Geräte
     bereich: grundbegriffe
-    beschreibung: Bereich in Mein Konto mit den Programmen und Geräten, die eine Person mit ihrem Ablago verbunden hat, etwa Thunderbird. Je Gerät stehen zuletzt benutzt und Heimnetz oder von außen; „Trennen“ wirkt sofort. Was ein Gerät darf, legt Ablago fest. Wo man im Browser angemeldet ist, steht unter Sicherheit → Angemeldete Geräte.
+    beschreibung: Bereich in Mein Konto mit allen Programmen und Geräten, die mit dem eigenen Ablago verbunden sind – etwa Thunderbird, Homey, Home Assistant oder CustosHome, auch solche mit einem selbst angelegten API-Schlüssel. Je Eintrag stehen zuletzt benutzt und Heimnetz oder von außen; „Trennen“ wirkt sofort. Was ein Gerät aus dem Assistenten darf, legt Ablago fest. Wo man im Browser angemeldet ist, steht unter Sicherheit → Wo du angemeldet bist.
     einsteiger: alltag
     begegnet: alle
     nicht_verwenden: [Clients, Integrationen (in der Oberfläche)]
-    verwandt: [API, Post einliefern]
+    verwandt: [API, Post einliefern, Wo du angemeldet bist]
     code: geraete
+  - begriff: Wo du angemeldet bist
+    bereich: grundbegriffe
+    beschreibung: Punkt unter Mein Konto → Sicherheit mit jeder laufenden Anmeldung der Person – Browser, Gerät und letzte Aktivität; „dieses Gerät“ ist markiert. Einzelne oder alle anderen Anmeldungen lassen sich beenden. Programme mit einem Schlüssel stehen nicht hier, sondern unter Meine Geräte.
+    einsteiger: alltag
+    begegnet: alle
+    nicht_verwenden: [Angemeldete Geräte, Sitzungen (in der Oberfläche)]
+    verwandt: [Meine Geräte]
+    code: sitzungen
   - begriff: Post einliefern
     bereich: betrieb
     beschreibung: Stufe eines Schlüssels, die ein Mailprogramm beim Verbinden bekommt. Es darf damit nur E-Mails in die Neue Post legen und deren Stand lesen, sonst nichts – keine Mappen, keine Suche, kein Laufwerk.

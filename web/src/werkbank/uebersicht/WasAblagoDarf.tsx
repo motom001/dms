@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { t } from '../../sprache';
 import { Knopf } from '../../bausteine';
 import { betriebApi } from '../../api/betrieb';
@@ -35,15 +35,25 @@ export function WasAblagoDarf({ u }: { u: UebersichtZustand }) {
 function DarfKarte({ d, u }: { d: DarfStand; u: UebersichtZustand }) {
   const { ich } = useKonto();
   const [offen, setOffen] = useState(false);
+  // Gerade auf „Alles erledigen“ gewechselt (#2186): die Post, die schon da war, nachbearbeiten anbieten.
+  const [nachher, setNachher] = useState(false);
   return (
     <section id="was-ablago-darf" className="blatt darf-karte" aria-labelledby="was-ablago-darf-titel" data-anker="werkbank.darf">
       <h2 id="was-ablago-darf-titel" className="h3">
         {t('werkbank.darf.titel')}
       </h2>
       {offen ? (
-        <DarfAendern d={d} u={u} schliessen={() => setOffen(false)} />
+        <DarfAendern
+          d={d}
+          u={u}
+          schliessen={(neu) => {
+            setOffen(false);
+            setNachher(neu?.selbst === 'alles' && d.selbst !== 'alles');
+          }}
+        />
       ) : (
         <>
+          {nachher && <PostNachbearbeiten />}
           <p>
             {t.frei(`werkbank.darf.pakete.${d.pakete}.satz`)} {t.frei(`werkbank.darf.selbst.${d.selbst}.satz`)}
           </p>
@@ -63,7 +73,7 @@ function DarfKarte({ d, u }: { d: DarfStand; u: UebersichtZustand }) {
 }
 
 /** „Ändern …“: beide Fragen, Speichern und Abbrechen; beim Senken vorher die Pakete, die nicht mehr passen. */
-function DarfAendern({ d, u, schliessen }: { d: DarfStand; u: UebersichtZustand; schliessen(): void }) {
+function DarfAendern({ d, u, schliessen }: { d: DarfStand; u: UebersichtZustand; schliessen(neu?: Darf): void }) {
   const [wahl, setWahl] = useState<Darf>({ pakete: d.pakete, selbst: d.selbst });
   const [sendet, setSendet] = useState(false);
   const [fehler, setFehler] = useState<string>();
@@ -77,7 +87,7 @@ function DarfAendern({ d, u, schliessen }: { d: DarfStand; u: UebersichtZustand;
       // Senken (#1563): erst die Liste, dann mit Bestätigung anhalten und speichern.
       await betriebApi.darfSetzen({ ...wahl, ...(betroffen || direkt ? { bestaetigt: true } : {}) });
       await u.laden();
-      schliessen();
+      schliessen(wahl);
     } catch (e) {
       const d = e instanceof ApiFehler ? (e.details as { betroffen?: Betroffen[]; direkt?: string[] } | undefined) : undefined;
       if (d?.betroffen?.length) setBetroffen(d.betroffen);
@@ -158,8 +168,60 @@ function DarfAendern({ d, u, schliessen }: { d: DarfStand; u: UebersichtZustand;
               ? t('werkbank.darf.direkt.bestaetigen')
               : t('werkbank.darf.speichern')}
         </Knopf>
-        <Knopf onClick={schliessen}>{t('werkbank.darf.abbrechen')}</Knopf>
+        <Knopf onClick={() => schliessen()}>{t('werkbank.darf.abbrechen')}</Knopf>
       </div>
     </form>
+  );
+}
+
+/**
+ * Nach dem Wechsel auf „Alles erledigen“ (#2186): Post, die vorher kam, wurde nur vorgelegt. Ablago bietet an, sie
+ * jetzt so zu behandeln wie neue Post – mit Zahl; was dabei geschieht, steht danach unter „Zum Nachsehen“.
+ */
+function PostNachbearbeiten() {
+  const [anzahl, setAnzahl] = useState<number | null>(null);
+  const [gestartet, setGestartet] = useState<number | null>(null);
+  const [sendet, setSendet] = useState(false);
+  const [fehler, setFehler] = useState<string>();
+  useEffect(() => {
+    betriebApi.postNachbearbeitenZahl().then(
+      (r) => setAnzahl(r.anzahl),
+      () => setAnzahl(0),
+    );
+  }, []);
+  if (gestartet != null)
+    return (
+      <p className="hinweis gut" role="status">
+        {t('werkbank.darf.nachbearbeiten.laeuft', { anzahl: gestartet })}
+      </p>
+    );
+  if (!anzahl) return null;
+  return (
+    <div className="hinweis" role="status">
+      <p>{t('werkbank.darf.nachbearbeiten.frage', { anzahl: anzahl })}</p>
+      {fehler && <p className="fehlertext">{fehler}</p>}
+      <div className="knoepfe">
+        <Knopf
+          groesse="klein"
+          art="haupt"
+          laeuft={sendet}
+          onClick={async () => {
+            setSendet(true);
+            setFehler(undefined);
+            try {
+              setGestartet((await betriebApi.postNachbearbeiten()).anzahl);
+            } catch (e) {
+              setFehler((e as Error).message);
+            } finally {
+              setSendet(false);
+            }
+          }}>
+          {t('werkbank.darf.nachbearbeiten.knopf', { anzahl: anzahl })}
+        </Knopf>
+        <Knopf groesse="klein" onClick={() => setAnzahl(0)}>
+          {t('werkbank.darf.nachbearbeiten.nein')}
+        </Knopf>
+      </div>
+    </div>
   );
 }

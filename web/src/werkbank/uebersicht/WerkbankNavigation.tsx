@@ -1,9 +1,12 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Link } from '../../ort';
 import { t, tn } from '../../sprache';
 import { Etikett, Knopf, Suchfeld, Zahl } from '../../bausteine';
 import { HandyBereiche } from './HandyBereiche';
-import { bereichPasst, GRUPPEN, GRUPPEN_VORGABE, type Gruppe } from '../../../../shared/src/werkbankansicht';
+import { AnsichtSymbol } from '../../Symbol';
+import { WERKBANK_SYMBOLE } from '../bereichsymbole';
+import { GRUPPEN, GRUPPEN_VORGABE, type Gruppe } from '../../../../shared/src/werkbankansicht';
+import { useWerkbankSuche, WerkbankSucheTreffer } from '../suche/WerkbankSuche';
 
 /* ---------- Leiste mit Gruppen (#68) ---------- */
 
@@ -51,9 +54,11 @@ export function WerkbankNavigation({
   handy?: { gruppe: Gruppe | null } | null;
 }) {
   const [alleZeigen, setAlleZeigen] = useState(false);
-  // Werkbank-Suche (#725): findet Bereiche unter neuem und altem Namen, auch ausgeblendete.
+  // Werkbank-Suche (#725, #2204): Bereiche unter neuem und altem Namen (auch ausgeblendete) und alle Einstellungen mit Wert.
   const [suche, setSuche] = useState('');
-  const treffer = suche.trim() ? eintraege.filter((e) => bereichPasst(e.pfad, suche)) : null;
+  const bereiche = useMemo(() => eintraege.map(({ pfad, name, weg }) => ({ pfad, name, weg })), [eintraege]);
+  const sz = useWerkbankSuche(bereiche, suche, setSuche);
+  const treffer = sz.ergebnis;
   const leiste = eintraege.filter((e) => !e.nurSuche);
   const ausgeblendet = leiste.filter((e) => e.pfad !== 'uebersicht' && !zeigen(e.pfad));
   const sichtbar = (e: WerkbankEintrag) => alleZeigen || zeigen(e.pfad) || e.pfad === bereich || !!e.warn;
@@ -72,20 +77,9 @@ export function WerkbankNavigation({
           setze={setSuche}
           platzhalter={t('werkbank.suche.platzhalter')}
           beschriftung={t('werkbank.suche.label')}
+          beiTab={sz.ergaenze}
         />
-        {treffer &&
-          (treffer.length ? (
-            <div className="wbgruppe">
-              {treffer.map((e) => (
-                <span key={e.pfad} className="wbtreffer">
-                  {eintrag(e)}
-                  {e.gruppe && <span className="leise klein">{GRUPPEN[e.gruppe]}</span>}
-                </span>
-              ))}
-            </div>
-          ) : (
-            <p className="leise klein">{t('werkbank.suche.nichts')}</p>
-          ))}
+        <WerkbankSucheTreffer z={sz} setze={setSuche} gruppeVon={(ziel) => gruppeVon(eintraege, ziel)} />
         {!treffer && handy && <HandyBereiche liste={liste} gruppe={handy.gruppe} gruppen={gruppenFolge} eintrag={eintrag} />}
         {!treffer &&
           !handy &&
@@ -156,8 +150,14 @@ function inDerLeiste(eintraege: WerkbankEintrag[], laedt: boolean, sichtbar: (e:
   return eintraege.filter(laedt ? (e) => e.pfad === 'uebersicht' : sichtbar);
 }
 
+/** Gruppe des Bereichs, zu dem ein Treffer der Suche führt (für die Unterzeile). */
+function gruppeVon(eintraege: WerkbankEintrag[], ziel: string): string | undefined {
+  const e = eintraege.find((x) => (x.weg ?? (x.pfad === 'uebersicht' ? '/werkbank' : `/werkbank/${x.pfad}`)) === ziel);
+  return e?.gruppe ? GRUPPEN[e.gruppe] : undefined;
+}
+
 /** Leise Zeile statt der Bereiche, solange die Stufe lädt (#1418) – nicht bei Suchtreffern. */
-function ladezeile(laedt: boolean, treffer: WerkbankEintrag[] | null) {
+function ladezeile(laedt: boolean, treffer: unknown) {
   if (!laedt || treffer) return null;
   return <p className="leise klein werkbankleiste-laedt">{t('werkbank.uebersicht.bereiche-laden')}</p>;
 }
@@ -172,6 +172,8 @@ function navEintrag(e: WerkbankEintrag, bereich: string, zeigen: (pfad: string) 
       to={e.weg ?? (e.pfad === 'uebersicht' ? '/werkbank' : `/werkbank/${e.pfad}`)}
       className={`sicht ${bereich === e.pfad ? 'an' : ''} ${aus ? 'ausgeblendet' : ''}`}
       title={aus ? (e.warn ? t('werkbank.uebersicht.ausgeblendet-steht-hier-wegen') : t('werkbank.uebersicht.ausgeblendet')) : undefined}>
+      {/* #2198: Symbol vor dem Namen; der Name bleibt die Beschriftung. */}
+      <AnsichtSymbol name={WERKBANK_SYMBOLE[e.pfad]} className="leistensymbol" />
       <span className="nm">{e.name}</span>
       {/* Gelb nur für Warnungen; Mengen leise grau, auch die 0 (#1287, Leitsatz 9). */}
       {e.warn ? (

@@ -49,7 +49,7 @@ const OBERFLAECHE = [
 /**
  * Handbücher unter /hilfe (mkdocs, offline im Image): Material for MkDocs braucht eigene Inline-Skripte (Einstellungen,
  * Farbschema), daher 'unsafe-inline' bei Skripten – sonst so eng wie die Oberfläche: nichts von fremden Servern, keine
- * Plugins, kein fremdes Formularziel. Die Seiten sind statisch aus dem Image, ohne Inhalte von Nutzern. Vorher stand
+ * Plugins, kein fremdes Formularziel. Die Seiten sind statisch aus dem Image, ohne Inhalte von Nutzern (die nachgeladene Fassung: SANDBOX unten). Vorher stand
  * hier nur frame-ancestors (Fund des Web-Scanners, #1841).
  */
 const HILFE = [
@@ -64,6 +64,14 @@ const HILFE = [
   "base-uri 'self'",
   "form-action 'self'",
 ];
+/**
+ * Die nachgeladene Fassung mit Bildern (#2115) kommt vom Admin (Download oder hochgeladene Datei), nicht aus dem Image.
+ * Damit Skripte darin nie mit der Anmeldung von Ablago laufen, liefert der Server sie in einer Sandbox ohne
+ * allow-same-origin aus: eigener, leerer Ursprung, kein Zugriff auf Cookies, Speicher oder die API. Seiten, Bilder und
+ * Navigation gehen; die Suche (liest localStorage und sitemap.xml) bleibt in dieser Fassung leer.
+ */
+const SANDBOX = 'sandbox allow-scripts allow-popups allow-popups-to-escape-sandbox allow-downloads';
+
 /** Schnittstellen des Browsers, die Ablago nie braucht (#1264: Konstante, nicht aus den Sprachdateien). */
 const BERECHTIGUNGEN = 'geolocation=(), microphone=(), payment=(), usb=()';
 
@@ -74,8 +82,17 @@ export interface Antwort {
   csp: boolean;
 }
 
+function vorfahrenAus(e: Einbetten) {
+  return `frame-ancestors 'self'${e.urspruenge.map((u) => ` ${u}`).join('')}`;
+}
+
+/** Richtlinie für jede Datei der nachgeladenen Fassung mit Bildern (HTML, SVG, alles andere). */
+export function hilfeNachgeladenCsp(e: Einbetten): string {
+  return [...HILFE, vorfahrenAus(e), SANDBOX].join('; ');
+}
+
 export function sicherheitsKoepfe(a: Antwort, e: Einbetten): Record<string, string> {
-  const vorfahren = `frame-ancestors 'self'${e.urspruenge.map((u) => ` ${u}`).join('')}`;
+  const vorfahren = vorfahrenAus(e);
   const k: Record<string, string> = {
     'x-content-type-options': 'nosniff',
     'referrer-policy': 'same-origin',

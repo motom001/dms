@@ -15,9 +15,12 @@ import { mappenApi, type ErwaehnungsVorschlag } from '../api/mappen';
 import { useDaten } from '../daten';
 import { t } from '../sprache';
 import { titelOder } from '../seiten';
-import { Feld, Knopf, Suchfeld, Umschalter } from '../bausteine';
+import { Auswahl, Feld, Knopf, Suchfeld, Umschalter, type AuswahlEintrag } from '../bausteine';
 import { Ziehgriff, type useZiehen } from '../ziehen';
-import { Symbol } from '../Symbol';
+import { AnsichtSymbol, Symbol } from '../Symbol';
+import { ansichtAbschnitte, EINSTELLUNG_ANGEHEFTET, EINSTELLUNG_ZULETZT } from '../../../shared/src/ansichtwahl';
+import type { Sicht } from '../../../shared/src/sichten';
+import { useAblageSichten } from './ablage-sichten';
 
 /**
  * Startseite anpassen (#2142): Leiste über jeder Kachel und der Bereich „Kachel hinzufügen“. Jede Änderung ist sofort
@@ -137,8 +140,7 @@ export function KachelDazu({ liste, dazu }: { liste: StartKachel[]; dazu(k: Star
   const da = new Set(liste.map(kachelSchluessel));
   const voll = liste.length >= MAX_KACHELN;
   const fehlend = FESTE_KACHELN.filter((a) => !da.has(a));
-  const sichten = d.sichten.filter((s) => s.typen.length > 0 && !da.has(`sicht:${s.id}`));
-  const [sicht, setSicht] = useState('');
+  const ansichten = useAnsichtGruppen(da);
   const [darstellung, setDarstellung] = useState<SichtDarstellung>('zahl');
   const [suche, setSuche] = useState('');
   const [treffer, setTreffer] = useState<ErwaehnungsVorschlag[] | null>(null);
@@ -164,7 +166,6 @@ export function KachelDazu({ liste, dazu }: { liste: StartKachel[]; dazu(k: Star
     };
     // `da` ändert sich mit jeder Kachel; die Treffer filtert die Anzeige ohnehin noch einmal.
   }, [suche]); // eslint-disable-line react-hooks/exhaustive-deps -- nur bei neuer Suche nachfragen
-  const gewaehlt = sichten.find((s) => s.id === sicht) ?? sichten[0];
   return (
     <section className="blatt stapel start-dazu" aria-labelledby="start-dazu-titel" data-anker="startseite.hinzufuegen">
       <h2 id="start-dazu-titel" className="h3">
@@ -187,19 +188,9 @@ export function KachelDazu({ liste, dazu }: { liste: StartKachel[]; dazu(k: Star
         </Gruppe>
       )}
       <Gruppe titel={t('ablage.startseite.anpassen.ansicht')}>
-        {gewaehlt ? (
-          <div className="start-dazu-zeile">
-            <Feld beschriftung={t('ablage.startseite.anpassen.ansicht-wahl')}>
-              <select value={gewaehlt.id} onChange={(e) => setSicht(e.target.value)}>
-                {sichten.map((s) => (
-                  <option key={s.id} value={s.id}>
-                    {sichtName(s)}
-                  </option>
-                ))}
-              </select>
-            </Feld>
+        {ansichten.frei ? (
+          <div className="stapel">
             <Umschalter
-              className="start-dazu-darstellung"
               beschriftung={t('ablage.startseite.anpassen.darstellung-wahl')}
               wert={darstellung}
               setze={setDarstellung}
@@ -208,12 +199,19 @@ export function KachelDazu({ liste, dazu }: { liste: StartKachel[]; dazu(k: Star
                 { wert: 'liste', text: t('ablage.startseite.darstellung.liste') },
               ]}
             />
-            <Knopf
-              art="neben"
-              gesperrt={voll ? t('ablage.startseite.anpassen.voll', { anzahl: MAX_KACHELN }) : undefined}
-              onClick={() => dazu({ art: 'sicht', id: gewaehlt.id, darstellung, groesse: vorgabeGroesse({ art: 'sicht', darstellung }) })}>
-              {t('ablage.startseite.anpassen.ansicht-dazu')}
-            </Knopf>
+            {voll ? null : (
+              // Ansicht wählen (#2206): durchsuchbar, gruppiert und eingerückt wie die Navigation, mit deren Symbolen;
+              // angeheftete und zuletzt benutzte Ansichten oben. Ein Klick legt die Kachel an.
+              <Auswahl
+                inline
+                className="start-dazu-ansicht"
+                beschriftung={t('ablage.startseite.anpassen.ansicht-wahl')}
+                platzhalter={t('ablage.startseite.anpassen.ansicht-suchen')}
+                gruppen={ansichten.gruppen}
+                vorschlaege={ansichten.vorschlaege}
+                waehle={(e) => dazu({ art: 'sicht', id: e.id, darstellung, groesse: vorgabeGroesse({ art: 'sicht', darstellung }) })}
+              />
+            )}
           </div>
         ) : (
           <p className="leise">{t('ablage.startseite.anpassen.keine-ansicht')}</p>
@@ -252,4 +250,39 @@ export function KachelDazu({ liste, dazu }: { liste: StartKachel[]; dazu(k: Star
       </Gruppe>
     </section>
   );
+}
+
+/**
+ * Die Ansichten für „Kachel hinzufügen“ (#2206) wie in der Navigation: Gruppen mit Überschrift, Unteransichten eingerückt,
+ * mit ihren Symbolen; Vorschläge sind die angehefteten und zuletzt benutzten. Ansichten ohne Mappentyp (nur Ordner) und
+ * solche, die schon als Kachel da sind, stehen zur Orientierung da, lassen sich aber nicht wählen.
+ */
+function useAnsichtGruppen(da: ReadonlySet<string>) {
+  const d = useDaten();
+  const sichten = useAblageSichten();
+  const a = ansichtAbschnitte(sichten, {
+    angeheftet: d.einstellungen[EINSTELLUNG_ANGEHEFTET],
+    zuletzt: d.einstellungen[EINSTELLUNG_ZULETZT],
+  });
+  const eintrag = (s: Sicht, tiefe = 0): AuswahlEintrag => {
+    const schonDa = da.has(`sicht:${s.id}`);
+    return {
+      id: s.id,
+      label: sichtName(s),
+      depth: tiefe,
+      ...(s.symbol ? { icon: <AnsichtSymbol name={s.symbol} /> } : {}),
+      ...(schonDa ? { hint: t('ablage.startseite.anpassen.ansicht-da') } : {}),
+      ...(s.beschreibung ? { keywords: [s.beschreibung] } : {}),
+      disabled: schonDa || s.typen.length === 0,
+    };
+  };
+  const waehlbar = (e: AuswahlEintrag) => !e.disabled;
+  return {
+    frei: sichten.some((s) => s.typen.length > 0 && !da.has(`sicht:${s.id}`)),
+    vorschlaege: [...a.meine, ...a.zuletzt]
+      .map((s) => eintrag(s))
+      .filter(waehlbar)
+      .slice(0, 5),
+    gruppen: a.gruppen.map((g) => ({ title: g.name, items: g.eintraege.map((e) => eintrag(e.sicht, e.tiefe)) })),
+  };
 }

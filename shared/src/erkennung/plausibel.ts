@@ -21,11 +21,13 @@
  */
 import type { Betrag, Feld } from '../model';
 import { t } from '../texte';
+import { regionZahl } from '../region';
 import { alleBetraege, ausschnitt, istIban, type Sicherheit } from './angaben';
 import type { Erkennungsart } from './arten';
-import { feldWoerter } from './beschriftet';
+import { feldWoerter, feldWorteFuerEinheit } from './beschriftet';
 import { gespeichert, ohneTag } from '../monatsdatum';
 import { positionsSumme } from './positionen';
+import { bestaetigteSummen, type Gegenprobe, gegenprobeBetrag, verleseneSumme } from './gegenprobe';
 
 /** Was die Prüfung an einem Vorschlag liest und ändert (Teil von `Vorschlag`, ohne Import – sonst ein Kreis). */
 interface PlausiVorschlag {
@@ -71,6 +73,7 @@ export function pruefePlausibel(v: Record<string, PlausiVorschlag>, lage: Plausi
   pruefeFristNachBrief(v, lage);
   pruefeBetraege(v, lage);
   pruefePositionsSumme(v, lage);
+  pruefeSummeDerPosten(v, lage);
 }
 
 /** IBAN mit falscher Prüfziffer nie vorschlagen – auch nicht aus einem Erkennungshinweis mit Muster. */
@@ -203,4 +206,96 @@ function pruefePositionsSumme(v: Record<string, PlausiVorschlag>, lage: PlausiLa
   x.wert = typeof x.wert === 'number' ? alt.wert.betrag : alt.wert;
   x.sicherheit = 'mittel';
   x.fundstelle = ausschnitt(lage.text, alt.i, alt.laenge);
+}
+
+/** Betrag für einen Hinweis, mit zwei Nachkommastellen nach der Region. */
+const geld = (n: number) => regionZahl(n, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+/**
+ * Gesamtbetrag aus der Summe der Posten (#2189): die größte bestätigte Summe, die im Text steht (Sicherheit mittel),
+ * sonst die Summe hinter einem verlesenen Betrag (unsicher, mit Hinweis). null = keine.
+ */
+function vorschlagAusSumme(text: string, als: (betrag: number) => unknown): PlausiVorschlag | null {
+  const summe = bestaetigteSummen(text).find((y) => y.stelle);
+  if (summe?.stelle)
+    return { wert: als(summe.betrag), sicherheit: 'mittel', fundstelle: ausschnitt(text, summe.stelle.i, summe.stelle.laenge) };
+  const v = verleseneSumme(text);
+  if (!v) return null;
+  return {
+    wert: als(v.betrag),
+    sicherheit: 'niedrig',
+    fundstelle: ausschnitt(text, v.stelle.i, v.stelle.laenge),
+    hinweis: t('gemeinsam.erkennung.plausibel-posten-verlesen', { betrag: geld(v.betrag) }),
+  };
+}
+
+/**
+ * Summe der Posten (#2189): Ergeben Posten und Zwischensummen einen Gesamtbetrag, bestätigt oder ersetzt er den
+ * vorgeschlagenen. Fehlt ein Vorschlag oder ist er nur ein einzelner Posten („Prüfgebühr 12,80“), gilt die Summe – auch
+ * ohne „Summe“ davor. Weicht der Vorschlag in einer Ziffer ab (verlesen), gilt die Summe; sonst bleibt er, höchstens
+ * „unsicher“.
+ */
+function pruefeSummeDerPosten(v: Record<string, PlausiVorschlag>, lage: PlausiLage): void {
+  const key = lage.erstesBetrag;
+  const feld = lage.felder.find((x) => x.feld.key === key)?.feld;
+  if (!key || !feld) return;
+  const als = (betrag: number) => (feld.typ === 'zahl' ? betrag : { betrag, waehrung: 'EUR' });
+  const x = v[key];
+  const b = offenerEuroBetrag(x);
+  if (x && b == null) return;
+  const g = b == null ? null : gegenprobeBetrag(lage.text, b);
+  if (g) return korrigiere(x, g, als);
+  // Kein Vorschlag oder nur ein einzelner Posten („Prüfgebühr 12,80“): die größere Summe der Posten.
+  const neu = vorschlagAusSumme(lage.text, als);
+  if (neu && (b == null || (betragVon(neu)?.betrag ?? 0) > b)) v[key] = neu;
+}
+
+/** Betrag eines nicht sicheren Vorschlags in Euro; null = keiner, sicher oder andere Währung. */
+function offenerEuroBetrag(x: PlausiVorschlag | undefined): number | null {
+  const b = betragVon(x);
+  return b && x?.sicherheit !== 'hoch' && (!b.waehrung || b.waehrung === 'EUR') ? b.betrag : null;
+}
+
+/** Ergebnis der Gegenprobe am Vorschlag: verlesen → die Summe (unsicher), anders → höchstens unsicher mit Hinweis. */
+function korrigiere(x: PlausiVorschlag, g: Gegenprobe, als: (betrag: number) => unknown): void {
+  if (g.art === 'passt') return;
+  const betrag = geld(g.betrag);
+  if (g.art === 'anders') return senke(x, t('gemeinsam.erkennung.plausibel-posten', { betrag }));
+  x.wert = als(g.betrag);
+  x.sicherheit = 'niedrig';
+  x.hinweis = t('gemeinsam.erkennung.plausibel-posten-verlesen', { betrag });
+}
+
+/** Wörter eines Zählerstands (#2187): Er wächst nur – Kilometerstand, Laufleistung, Zählerstand. */
+const ZAEHLER = /kilometerstand|km-st|kilometer-stand|laufleistung|tachostand|z(?:ä|ae|a)hlerstand/;
+
+/**
+ * Ist das Feld ein Stand, der nur wächst (#2187)? Ein Zahlfeld, dessen Bezeichnung, Schlüssel oder Erkennungswörter einen
+ * Kilometer- oder Zählerstand nennen. Ein kleinerer Wert als ein früherer zum selben Fahrzeug ist dann nicht sicher.
+ */
+export function istZaehlerstand(f: Feld): boolean {
+  return f.typ === 'zahl' && ZAEHLER.test(feldWorteFuerEinheit(f).replace(/_/g, ''));
+}
+
+/** Ein früherer Stand zum Vergleich (#2187): Wert und Datum der anderen Mappe. */
+export interface FruehererStand {
+  wert: number;
+  datum: string;
+}
+
+/**
+ * Zählerstand gegen frühere Stände prüfen (#2187): Ist der vorgeschlagene Wert kleiner als ein Stand, der vorher (früheres
+ * Datum) zum selben Bezug abgelegt wurde, ist er höchstens „unsicher“ – die Texterkennung hat sich wohl verlesen.
+ */
+export function pruefeZaehlerstand(
+  x: PlausiVorschlag,
+  datum: string,
+  frueher: readonly FruehererStand[],
+  format: (n: number) => string,
+): boolean {
+  if (typeof x.wert !== 'number') return false;
+  const groesser = frueher.filter((s) => s.datum < datum && s.wert > (x.wert as number)).sort((a, b) => b.wert - a.wert)[0];
+  if (!groesser) return false;
+  senke(x, t('gemeinsam.erkennung.plausibel-zaehler', { wert: format(groesser.wert) }));
+  return true;
 }

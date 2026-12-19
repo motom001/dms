@@ -546,7 +546,8 @@ export class PostDienst {
     const folgt = await this.teile.mappentypen.zuordnenFolgt();
     return new Set((await this.repo.listeTypen()).filter((t) => folgt(t.id) && !t.archiv && !t.system).map((t) => t.id));
   }
-  private async allesErledigen() {
+  /** Steht „Was Ablago darf“ auf „Alles erledigen, ich prüfe danach“ (#1568)? */
+  async allesErledigen() {
     return liesDarf(await this.kern.einstellungen?.lies(DARF_EINSTELLUNG))?.selbst === 'alles';
   }
 

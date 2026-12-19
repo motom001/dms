@@ -59,6 +59,7 @@
   "auswahl.lade": "Lade …",
   "auswahl.weitere": "Weitere anzeigen ({zahl})",
   "auswahl.gruppe-anzahl": "{gruppe} ({zahl})",
+  "verweis.alle": "Alle",
   "verweis.gewaehlt": "Gewählte Mappen",
   "verweis.suchen": "{typ} suchen …",
   "verweis.leer": "Noch keine Mappe in „{typ}“.",

@@ -68,7 +68,7 @@ rauchtest(
       .getByRole('navigation', { name: 'Bereiche der Automatisierung' })
       .getByRole('button', { name: 'Ausprobieren' })
       .click();
-    const suche = bearbeitung.getByLabel('Mappe suchen …');
+    const suche = bearbeitung.getByRole('combobox', { name: 'Mappe suchen …' });
     await suche.waitFor();
     await s.waitForLoadState('networkidle');
     await dreiteilungSteht(s, 'Werkbank → Automatisierung');

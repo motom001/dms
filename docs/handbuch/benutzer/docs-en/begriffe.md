@@ -35,7 +35,7 @@ The round button at the bottom right of every page (a folder with a face) with t
 See also: [Tip](#tipp), [Discover Ablago](#ablago-entdecken).
 
 <a id="papierkorb"></a>**Bin** (*Papierkorb*) · ✓ everyday word · everyone  
-Deleted folders. They can be restored until the set number of days has passed.
+Deleted folders. They can be restored until the set number of days has passed. Elsewhere also called: trash, recycle bin.
 
 <a id="leerseite"></a>**Blank page** (*Leerseite*) · ✓ everyday word · everyone  
 A page in new post that a package such as "Leerseiten" has detected as blank, e.g. the back of a double-sided scan. It is faded in the page strip ("Blank page – left out when filing"); with "Keep after all" it stays. It is only left out when the post is taken over into a folder; the original stays as an earlier version.  
@@ -128,8 +128,8 @@ See also: [Link (field)](#verweis).
 The personal settings of the signed-in user – one click on your own name at the top right, then "My account". We describe paths the way you click, e.g. "My account → Security → Passkeys".
 
 <a id="meine-gerate"></a>**My devices** (*Meine Geräte*) · ✓ everyday word · everyone  
-Section in My account with the programs and devices a person has connected to their Ablago, such as Thunderbird. Each device shows when it was last used and whether it came from the home network or from outside; "Disconnect" takes effect immediately. Ablago decides what a device may do. Where you are signed in with a browser is under Security → Signed-in devices.  
-See also: [API](#api), [Deliver post](#post-einliefern).
+Section in My account with all programs and devices connected to your own Ablago – such as Thunderbird, Homey, Home Assistant or CustosHome, including those with an API key you created yourself. Each entry shows when it was last used and whether it came from the home network or from outside; "Disconnect" takes effect immediately. Ablago decides what a device from the wizard may do. Where you are signed in with a browser is under Security → Where you're signed in.  
+See also: [API](#api), [Deliver post](#post-einliefern), [Where you're signed in](#wo-du-angemeldet-bist).
 
 <a id="hinweis-von-paketen"></a>**Note from a package** (*Hinweis von Paketen*) · ✓ everyday word · everyone  
 A short sentence that a package sets on a folder, e.g. "The items add up to €118.40, the invoice says €120.80". It appears in yellow in the notes line above the tabs, always with the name of the package, and never stops you saving.  
@@ -222,6 +222,10 @@ See also: [Document](#dokument), [Archive mode](#archivmodus), [Version of Ablag
 A saved selection of folders – which folder types, with which conditions. Views are in the tree on the left of the Library. How something looks, on the other hand, is called "appearance". Elsewhere also called: saved search, filter.  
 See also: [Sub-view](#unteransicht), [Condition](#bedingung), [Result list](#trefferliste).
 
+<a id="wo-du-angemeldet-bist"></a>**Where you're signed in** (*Wo du angemeldet bist*) · ✓ everyday word · everyone  
+Item under My account → Security with every running sign-in of the person – browser, device and last activity; "this device" is marked. Single sign-ins or all others can be ended. Programs with a key are not listed here but under My devices.  
+See also: [My devices](#meine-gerate).
+
 <a id="verbleib-originaldokumente"></a>**Whereabouts of original documents** (*Verbleib Originaldokumente*) · ✓ everyday word · everyone  
 The field on a folder that points to the paper's storage location. In all folder types with the same identifier, so that common lists and views work.  
 See also: [Storage location](#ablageort).
@@ -233,7 +237,7 @@ See also: [Library](#ablage), [Administration mode](#verwaltungsmodus), [Customi
 ## Working in the Library {#arbeiten-in-der-ablage}
 
 <a id="abwesenheit"></a>**Absence** (*Abwesenheit*) · ✓ everyday word · everyone  
-A period in which a user is not there – with a stand-in who takes over their tasks.
+A period in which a user is not there – with a stand-in who takes over their tasks. Elsewhere also called: vacation, holiday, leave.
 
 <a id="aktionen"></a>**Actions** (*Aktionen*) · ✓ everyday word · everyone  
 The menu "Folder ▾" next to a folder's title – assign task, remind, send, export and more.
@@ -492,6 +496,10 @@ See also: [Call from outside](#aufruf-von-auen), [Run package on schedule](#pake
 Section under Workbench → Packages for what Ablago itself does with documents – text from PDF and text recognition, archive version (PDF/A), convert, edit PDF, letter layout, read e-invoice. Each is shown like a package, with a switch on/off and its settings; it cannot be removed. If a package can do a task too, you choose under "Who does this?" who does it.  
 See also: [Package](#paket).
 
+<a id="auskunft"></a>**Information request** (*Auskunft*) · ~ with explanation · everyone  
+The answer to a person's question which data Ablago holds about them (Art. 15 GDPR). The administrator creates it in the Workbench and delivers it; the deadline is one month. When "Export my data" is off, a person asks for it themselves in My account with "Request information".  
+See also: [My account](#mein-konto).
+
 <a id="eingangsordner"></a>**Intake folder** (*Eingangsordner*) · ~ with explanation · administration  
 A folder that Ablago watches, e.g. for "Scan to Folder". Every file in it becomes post.
 
@@ -613,11 +621,15 @@ See also: [Hit rate](#trefferquote), [Expert mode](#expertenmodus).
 The account with which a package with code works in Ablago, e.g. "Package Text recognition". It never signs in, isn't listed under Users, never deletes and only has the permissions from the package. In the history it appears where the package changed something.  
 See also: [Package runner](#paket-laufer), [User](#benutzer).
 
+<a id="dienste-im-netz"></a>**Services on the network** (*Dienste im Netz*) · ~ with explanation · administration  
+What a package asks for outside Ablago – on the internet or in your home, such as an AI assistant, a language model on the NAS, a mail sending service or the lookup at the German Federal Motor Transport Authority. Singular “service on the network”. A specific service is named after its package (“KBA lookup”, “AI assistant”). Packages that use services on the network get content from all folder types except those excluded in the fine-tuning under “What Ablago may do”; it says “No exceptions” or, for example, “3 folder types excluded”.  
+See also: [May go to services on the network](#darf-an-dienste-im-netz-gehen), [What Ablago may do](#was-ablago-darf), [Package](#paket).
+
 <a id="anmeldeschutz"></a>**Sign-in protection** (*Anmeldeschutz*) · ~ with explanation · administration  
 Lock after failed attempts, blocked IP addresses, requirements for two-factor sign-in and for passkeys, and sign-in via a provider.
 
 <a id="schutzart"></a>**Sign-in protection** (*Schutzart*) · ~ with explanation · everyone  
-How an account is protected when signing in – with email address and password, with a password only, or deliberately without a password (only while there is exactly one account). On screen as the question "How do you sign in?" during setup and under My account → Account → Sign-in.  
+How an account is protected when signing in – with email address and password, with a password only, or deliberately without a password (only while there is exactly one account). On screen as the question "How do you sign in?" during setup and in the workbench under Sign-in protection.  
 See also: [Password hint](#kennworthinweis), [Passkey](#passkey).
 
 <a id="anmeldung-uber-einen-anbieter"></a>**Sign-in via a provider** (*Anmeldung über einen Anbieter*) · ~ with explanation · everyone  
@@ -753,6 +765,10 @@ A temporary lock for users with an announcement, e.g. during a restore.
 <a id="wartungsoperationen"></a>**Maintenance operations** (*Wartungsoperationen*) · ✗ technical term · administration  
 One-off upkeep work, e.g. assigning numbers retrospectively.
 
+<a id="handbuch-mit-bildern"></a>**Manual with images** (*Handbuch mit Bildern*) · ~ with explanation · administration  
+The built-in manual under /hilfe/ including screenshots. Ablago ships it without images to stay small; an admin adds the version with images in the Workbench under “Email and address” → Help (download or upload the file). After that every workstation shows the images without going to the internet.  
+See also: [Workbench](#werkbank).
+
 <a id="liesmich"></a>**README** (*LIESMICH*) · ✓ everyday word · administration  
 The text file in the ZIP that Ablago delivers when a backup is downloaded (README.txt; LIESMICH.txt in German). For people, it gives the date, occasion, version, scope, the fingerprint of the key, the space needed to restore and the checksum – and what to do next. Without personal details, because the ZIP is not encrypted.  
 See also: [Backup](#sicherung), [Fingerprint](#fingerabdruck), [Emergency sheet](#notfallblatt).
@@ -789,4 +805,4 @@ See also: [Version](#version).
 
 Which German words are still being discussed, which questions have been decided and which words the German texts avoid is listed on the [German page](../../begriffe/). It concerns the German wording.
 
-*As of: 2026-12-17*
+*As of: 2026-12-18*

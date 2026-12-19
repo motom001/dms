@@ -189,6 +189,8 @@ export const HILFE = {
   'mappentyp.berechnet': admin('mappentypen/', 'Berechnete Felder', 'berechnete-felder'),
   'werkbank.sprachen': admin('sprachen/', 'Sprachen'),
   'werkbank.anmeldeschutz': admin('anmeldeschutz/', 'Anmeldeschutz'),
+  // Wie ihr euch anmeldet (#2200: aus Mein Konto in die Werkbank).
+  'werkbank.anmeldeart': admin('anmeldeschutz/', 'Wie ihr euch anmeldet', 'schutzart'),
   'werkbank.anbieter': admin('anmeldeschutz/', 'Anmeldung über einen Anbieter', 'anmeldung-uber-einen-anbieter-openid-connect'),
   'werkbank.zweifaktor': admin('anmeldeschutz/', 'Zwei-Faktor-Anmeldung', 'zwei-faktor-anmeldung'),
   // Passkeys (#811): vorschreiben, HTTPS und Adresse.
@@ -302,7 +304,7 @@ export const HILFE = {
   'dokumente.archivfassung': benutzer('dokumente/', 'Archivfassung (PDF/A)', 'archivfassung-pdfa'),
   'dokumente.entsperren': benutzer('dokumente/', 'Passwortgeschützte PDFs', 'passwortgeschuetzte-pdfs'),
   'dokumente.erechnung': benutzer('dokumente/', 'E-Rechnungen prüfen und lesbar anzeigen', 'e-rechnung-pruefen'),
-  'profil.rechte': benutzer('profil/', 'deinen Rechten', 'meine-rechte'),
+  'profil.rechte': benutzer('profil/', 'deinen Berechtigungen', 'meine-rechte'),
   'profil.abwesenheit': benutzer('profil/', 'Abwesenheit', 'abwesenheit'),
   'profil.sprache': benutzer('profil/', 'Sprache', 'sprache'),
   'profil.uebersetzen': benutzer('profil/', 'Übersetzung anzeigen', 'ubersetzung-anzeigen'),

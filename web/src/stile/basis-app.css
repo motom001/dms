@@ -1,0 +1,30 @@
+/* Bausteine aus @basis-app/ui (#2213): ihre Farben, Schrift, Rundung und Ebenen (--ba-*) folgen Ablagos Tokens, hell,
+   dunkel und in jedem Design. Nur Verweise auf tokens.css, keine eigenen Werte. Das Aussehen der Bausteine selbst kommt
+   aus dem Paket (@import in stile/index.css). */
+:root {
+  --ba-ground: var(--grund);
+  --ba-surface: var(--flaeche);
+  --ba-sunken: var(--senke);
+  --ba-ink: var(--tinte);
+  --ba-muted: var(--leise);
+  --ba-line: var(--linie);
+  --ba-line-strong: var(--linie-stark);
+  --ba-input-border: var(--rand-eingabe);
+  --ba-accent: var(--akzent);
+  --ba-accent-ink: var(--akzent-tinte);
+  --ba-accent-soft: var(--akzent-zart);
+  --ba-good: var(--gruen);
+  --ba-good-soft: var(--gruen-zart);
+  --ba-bad: var(--schlecht);
+  --ba-bad-soft: var(--schlecht-zart);
+  --ba-warn: var(--warn);
+  --ba-warn-soft: var(--warn-zart);
+  --ba-shadow-soft: var(--schatten-zart);
+  --ba-shadow: var(--schatten);
+  --ba-veil: var(--schleier);
+  --ba-font: var(--schrift);
+  --ba-mono: var(--mono);
+  --ba-radius: var(--r);
+  --ba-layer-dropdown: var(--ebene-aufklapper);
+  --ba-layer-sheet: var(--ebene-blatt);
+}

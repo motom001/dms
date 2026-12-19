@@ -104,9 +104,9 @@ export function erkennungRouten(k: RoutenKontext): Route[] {
       handler: async (a) => {
         const z = await zg(a);
         await dienst.rechtepruefung.pruefeRecht(z, a.params.id, 'R');
-        await dienst.erkennung.fuerPost(a.params.id);
-        // „Erkennung neu starten“ (#1567): auch die Vorberechnung, selbst bei „Nichts von sich aus“ – die Person hat es verlangt.
-        await dienst.erkennung.vorberechnung.rechne(a.params.id, { auchWennAus: true });
+        // „Neu erkennen“ (#1567, #2186): auch die Vorberechnung, selbst bei „Nichts von sich aus“ – die Person hat es
+        // verlangt; bei „Alles erledigen“ wendet Ablago die Einstellung an wie nach neuem Volltext.
+        await dienst.erkennung.nachbearbeiten(a.params.id);
         return ok(await dienst.erkennung.fuerBenutzer(a.params.id, z));
       },
     },

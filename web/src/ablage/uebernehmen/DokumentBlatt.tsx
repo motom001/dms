@@ -216,7 +216,8 @@ function Seite({
       .map((y) => y[0])
       .join(' ');
     setWahl({ ...wahl, zieht: false });
-    if (text.trim()) insAktive({ text });
+    // Text der Seite dazu (#2189): Ein Betrag lässt sich so gegen die Summe der Posten prüfen.
+    if (text.trim()) insAktive({ text, kontext: s.woerter.map((y) => y[0]).join(' ') });
   }
   // Wörter nur in der Nähe (#1339): 100 Seiten Text sind sonst Zehntausende Elemente bei jeder Eingabe.
   const nah = lage.istNah(nr);

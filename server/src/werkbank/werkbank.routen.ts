@@ -34,9 +34,40 @@ import { DARF_HINWEIS } from '../pakete/index';
 import { liesDateienErgebnis } from '../mappen';
 import { liesLauf, liesPruefplan, speicherePruefplan } from './dateien-pruefplan';
 import { betriebszustandRouten } from './betriebszustand.routen';
+import { werkbankSucheDaten, type SucheQuellen } from './suche';
 
 export function werkbankRouten(k: RoutenKontext): Route[] {
-  return [...beispielUndProtokollRouten(k), ...designRouten(k), ...logoRouten(k), ...texterkennungRouten(k), ...pruefplanRouten(k)];
+  return [
+    ...beispielUndProtokollRouten(k),
+    ...designRouten(k),
+    ...logoRouten(k),
+    ...texterkennungRouten(k),
+    ...pruefplanRouten(k),
+    // Werkbank-Suche (#2204): Benutzer, Paket-Einstellungen und Einstellungen des Haushalts mit Wert – nur Erlaubtes.
+    {
+      methode: 'GET',
+      pfad: '/api/werkbank/sucheintraege',
+      zugang: 'admin',
+      handler: async (a) => ok(await werkbankSucheDaten(sucheQuellen(k), ich(a))),
+    },
+  ];
+}
+
+/** Woher die Werkbank-Suche (#2204) liest: Konten, Pakete und die Einstellungen der einzelnen Bereiche. */
+function sucheQuellen(k: RoutenKontext): SucheQuellen {
+  const { dienst, konten, pakete, x } = k;
+  return {
+    benutzer: () => konten.listeBenutzer(),
+    weitereRollen: () => dienst.systemtypen.weitereRollen(),
+    rollen: () => dienst.postSystemmappen.listeRollen(),
+    pakete: () => dienst.kern.repo.listePakete(),
+    paketEinstellungen: (id) => pakete.einstellungen(id),
+    region: async () => k.regionStand(await k.region().lies()),
+    sicherungsplan: x.sicherung ? () => x.sicherung!.plan() : null,
+    mail: () => k.betrieb().ansicht().mail,
+    webdav: x.webdav ? async () => (await x.webdav!.stand()).einstellung : null,
+    papierkorbTage: () => dienst.kern.papierkorbTage(),
+  };
 }
 
 /** Zeitplan für „Alle Dateien prüfen“ (#1316): Plan, letztes Ergebnis und ein angefangener Lauf (setzt nach Neustart fort). */

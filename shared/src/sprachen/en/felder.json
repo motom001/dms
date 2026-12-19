@@ -59,6 +59,7 @@
   "auswahl.lade": "Loading …",
   "auswahl.weitere": "Show more ({zahl})",
   "auswahl.gruppe-anzahl": "{gruppe} ({zahl})",
+  "verweis.alle": "All",
   "verweis.gewaehlt": "Selected folders",
   "verweis.suchen": "Find {typ} …",
   "verweis.leer": "No folder in “{typ}” yet.",

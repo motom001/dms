@@ -126,7 +126,7 @@
   "einrichtungsdatei.werkbank": "Stufe der Werkbank für die ganze Installation (Einsteiger, Haushalt, Selbständig, Betrieb, Alles). Fehlt sie, gilt die Vorgabe zur Nutzung: beruflich Selbständig, sonst Einsteiger.",
   "einrichtungsdatei.darf": "Was Ablago darf: welche Pakete (pakete: keine, vorlagen, lokal, netz) und wie viel von sich aus (selbst: nichts, vorschlag, alles). Fehlt etwas, gilt die Vorgabe (lokal, vorschlag).",
   "einrichtungsdatei.darf.hoechstens": "Höchstwerte vom Anbieter: Höhere Antworten lassen sich danach in Ablago nicht wählen.",
-  "extern.pausiert": "KI-Funktionen pausiert bis {datum}: Das Monatsbudget für KI-Dienste ist erreicht. Die Verwaltung kann das Budget unter Werkbank → Systemzustand → KI-Kosten anpassen.",
+  "extern.pausiert": "KI-Funktionen pausiert bis {datum}: Das Monatsbudget für Dienste im Netz ist erreicht. Die Verwaltung kann das Budget unter Werkbank → Systemzustand → KI-Kosten anpassen.",
   "pc.host": "Diese Adresse gehört nicht zu Ablago auf diesem PC.",
   "pc.gegenstelle": "Ablago auf diesem PC ist nur von diesem PC aus erreichbar.",
   "pc.anmeldeweg": "Auf diesem PC meldest du dich über das Ablago-Symbol in der Taskleiste an. Mit Passwort geht das erst, wenn unter Einstellungen › Zugriff „Alle Benutzer dieses PCs“ oder „Offen im Netzwerk“ gewählt ist.",
