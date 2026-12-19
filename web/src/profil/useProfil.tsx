@@ -3,6 +3,7 @@ import { kontoApi } from '../api/konto';
 import { useKonto } from '../konto';
 import { t } from '../sprache';
 import { abfangen } from '../bausteine';
+import { usePasswortPruefung } from '../passwort-felder';
 import { emailAnzeige } from '../../../shared/src/schutzart';
 
 /** Formulare der Profilseite (#1279 aus Profil.tsx gezogen): Zustand bleibt beim Wechsel der Bereiche erhalten. */
@@ -58,12 +59,15 @@ export function useProfilZustand() {
     await aktualisieren();
     return mail ? t('profil.profil.e-mail-adresse-geaendert') : t('profil.profil.e-mail-adresse-geaendert-2');
   });
+  // #2246: beim Tippen prüfen, nur das betroffene Feld markieren, beim Absenden zum ersten springen.
+  const pPw = usePasswortPruefung({ passwort: neu, wiederholung: neu2 });
   const fPw = useFormular(async () => {
-    if (neu !== neu2) throw new Error(t('profil.profil.die-beiden-neuen-passwoerter'));
+    if (!pPw.pruefen()) throw new Error(pPw.gruende()[0]);
     await kontoApi.passwortAendern(alt, neu);
     setAlt('');
     setNeu('');
     setNeu2('');
+    pPw.zuruecksetzen();
     setSchluesselPruefen(true);
     return t('profil.profil.passwort-geaendert-alle-anderen');
   });
@@ -87,6 +91,7 @@ export function useProfilZustand() {
     fName,
     fEmail,
     fPw,
+    pPw,
     schluesselPruefen,
     setSchluesselPruefen,
   };

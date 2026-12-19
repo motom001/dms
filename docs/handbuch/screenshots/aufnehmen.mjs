@@ -704,9 +704,8 @@ async function einrichtenImBrowser(browser, bild) {
   await s.getByLabel(w('Passwort'), { exact: true }).fill(ADMIN.passwort);
   await s.getByLabel(w('Passwort wiederholen')).fill(ADMIN.passwort);
   await bild(s, 'einrichtung-konto');
-  // Das Bild zeigt die Vorwahl „Nur mit Passwort“; die übrigen Bilder (Anmeldeseite, Verwaltungsmodus) zeigen die
-  // Anmeldung mit E-Mail-Adresse und Passwort wie bisher.
-  await s.getByRole('radio', { name: w('Mit E-Mail-Adresse und Passwort') }).check();
+  // Das Bild zeigt die Vorwahl „Mit E-Mail-Adresse und Passwort“ (#2253); dabei bleibt es für die übrigen Bilder
+  // (Anmeldeseite, Verwaltungsmodus).
   await s.getByRole('button', { name: w('Weiter') }).click();
   // Wofür nutzt du Ablago? (#1045): fürs Bild „Beides“ mit Katrins Organisation; weiter geht es mit „Für zu Hause“,
   // damit die übrigen Bilder zur privaten Nutzung passen (ohne Paket Basis ginge die Organisation nicht).

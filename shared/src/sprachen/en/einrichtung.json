@@ -41,7 +41,6 @@
   "konto.passwort": "Password",
   "konto.passwort.hilfe": "at least {anzahl} characters",
   "konto.passwort2": "Repeat password",
-  "konto.passwort.ungleich": "The two passwords don’t match.",
   "konto.alltag": "Day to day you work without administration rights. To set things up you switch via “Administer Ablago”. That way nothing important breaks by accident.",
   "konto.zweifaktor": "Ablago offers you two-factor sign-in at the end of setup – with “Set up now” or “Later”. It isn’t required.",
   "konto.erst": "Your account is only created with “Set up now” at the end. Until then you can change everything. You invite more people afterwards under Workbench → Users.",
@@ -367,12 +366,13 @@
   "konto.schutzart": "How do you sign in?",
   "konto.schutzart.spaeter": "You can change this later under Workbench → Sign-in protection.",
   "konto.schutzart.passwort": "With a password only",
-  "konto.schutzart.passwort.text": "The simplest way. If there are several accounts later, everyone taps their name and enters their password. Ablago does not ask again before administering.",
+  "konto.schutzart.passwort.text": "The simplest way, but also less secure: if there are several accounts later, everyone taps their name and enters their password – anyone who opens the sign-in page sees the names. Ablago does not ask again before administering.",
   "konto.schutzart.voll": "With email address and password",
   "konto.schutzart.voll.text": "Like online services. Ablago asks for the password again before administering – good if Ablago can be reached from the internet.",
   "konto.name.kachel": "appears on the sign-in page once there are several accounts",
   "konto.email.freiwillig": "Email address (optional)",
   "konto.email.freiwillig.hilfe": "for messages from Ablago; you do not need it to sign in",
   "konto.hinweis": "Password hint (optional)",
-  "konto.hinweis.hilfe": "appears only after a wrong password – so write nothing that gives the password away"
+  "konto.hinweis.hilfe": "appears only after a wrong password – so write nothing that gives the password away",
+  "konto.hinweis.keiner": "There is no password hint with this way of signing in – otherwise anyone who knows your email address could see it."
 }

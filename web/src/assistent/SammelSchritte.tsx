@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { PASSWORT_MINDESTLAENGE } from '../../../shared/src/model';
-import { HINWEIS_MAX } from '../../../shared/src/schutzart';
+import { HINWEIS_MAX, SCHUTZART_WAHL } from '../../../shared/src/schutzart';
 import { beruflichBei, leereOrganisation, NUTZUNGEN, type Nutzung } from '../../../shared/src/einrichtungsplan';
 import { STUFEN as WERKBANK_STUFEN, VORLAGEN, vorlageFuer, type Vorlage } from '../../../shared/src/werkbankansicht';
 import { Feld, FeldGruppe } from '../bausteine';
+import { usePasswortPruefung } from '../passwort-felder';
 import { t } from '../sprache';
 import { Navigation, Probleme, pruefeSchritt, useSenden, weiterVon, zurueckVon } from './ablauf';
 import { OrganisationFelder } from './Organisation';
@@ -58,13 +59,12 @@ export function AblageSchritt({
   );
 }
 
-const SCHUTZARTEN = ['passwort', 'voll'] as const;
-
 /**
  * „Dein Konto“ (#821): Name, E-Mail und Passwort der Person, die einrichtet – direkt gesetzt, kein Einladungslink. Sie
  * bekommt „Gesamte Verwaltung“ und arbeitet im Alltag trotzdem ohne Verwaltungsrechte. Zwei-Faktor bietet der Assistent
- * nach „Jetzt einrichten“ an (dann gibt es das Konto). Schutzart (#1963): „Nur mit Passwort“ (vorgewählt; E-Mail-Adresse
- * freiwillig, dazu ein Kennworthinweis) oder „Mit E-Mail-Adresse und Passwort“. Ohne Passwort gibt es hier nie (#1964).
+ * nach „Jetzt einrichten“ an (dann gibt es das Konto). Schutzart (#1963, #2253): links und vorgewählt „Mit E-Mail-Adresse
+ * und Passwort“, rechts „Nur mit Passwort“ (E-Mail-Adresse freiwillig, dazu ein Kennworthinweis). Ohne Passwort gibt es
+ * hier nie (#1964). Passwortfelder prüfen beim Tippen (#2246).
  */
 export function KontoSchritt({ s, zurWahl, leiste }: { s: Sammlung; zurWahl: () => void; leiste: Leiste }) {
   const [art, setArt] = useState<'passwort' | 'voll'>(s.konto.schutzart ?? 'voll');
@@ -75,6 +75,7 @@ export function KontoSchritt({ s, zurWahl, leiste }: { s: Sammlung; zurWahl: () 
   const [pw2, setPw2] = useState(geheim.konto);
   const [probleme, setProbleme] = useState<string[] | undefined>(s.probleme.konto);
   const x = useSenden();
+  const p = usePasswortPruefung({ passwort: pw, wiederholung: pw2, ...(art === 'passwort' ? { hinweis } : {}) });
   const merke = () =>
     setzeSammlung((a) => ({
       ...a,
@@ -87,7 +88,7 @@ export function KontoSchritt({ s, zurWahl, leiste }: { s: Sammlung; zurWahl: () 
         {s.verweise.konto && <p className="leise klein">{t('einrichtung.konto.verweis', { verweis: s.verweise.konto })}</p>}
         <FeldGruppe beschriftung={t('einrichtung.konto.schutzart')} hinweis={t('einrichtung.konto.schutzart.spaeter')}>
           <div className="wahlkarten">
-            {SCHUTZARTEN.map((a) => (
+            {SCHUTZART_WAHL.map((a) => (
               <label key={a} className={`wahlkarte${art === a ? ' gewaehlt' : ''}`}>
                 <input type="radio" name="schutzart" value={a} checked={art === a} onChange={() => setArt(a)} />
                 <span className="wahlkarte-text">
@@ -114,16 +115,41 @@ export function KontoSchritt({ s, zurWahl, leiste }: { s: Sammlung; zurWahl: () 
         </Feld>
         <Feld
           beschriftung={t('einrichtung.konto.passwort')}
-          hinweis={t('einrichtung.konto.passwort.hilfe', { anzahl: PASSWORT_MINDESTLAENGE })}>
-          <input type="password" value={pw} onChange={(e) => setPw(e.target.value)} autoComplete="new-password" required />
+          hinweis={t('einrichtung.konto.passwort.hilfe', { anzahl: PASSWORT_MINDESTLAENGE })}
+          fehler={p.fehler('passwort')}
+          kopfZusatz={p.haken('passwort')}>
+          <input
+            type="password"
+            value={pw}
+            onChange={(e) => setPw(e.target.value)}
+            autoComplete="new-password"
+            required
+            {...p.eingabe('passwort')}
+          />
         </Feld>
-        <Feld beschriftung={t('einrichtung.konto.passwort2')}>
-          <input type="password" value={pw2} onChange={(e) => setPw2(e.target.value)} autoComplete="new-password" required />
+        <Feld beschriftung={t('einrichtung.konto.passwort2')} fehler={p.fehler('wiederholung')} kopfZusatz={p.haken('wiederholung')}>
+          <input
+            type="password"
+            value={pw2}
+            onChange={(e) => setPw2(e.target.value)}
+            autoComplete="new-password"
+            required
+            {...p.eingabe('wiederholung')}
+          />
         </Feld>
-        {art === 'passwort' && (
-          <Feld beschriftung={t('einrichtung.konto.hinweis')} hinweis={t('einrichtung.konto.hinweis.hilfe')}>
-            <input value={hinweis} onChange={(e) => setHinweis(e.target.value)} maxLength={HINWEIS_MAX} autoComplete="off" />
+        {art === 'passwort' ? (
+          <Feld beschriftung={t('einrichtung.konto.hinweis')} hinweis={t('einrichtung.konto.hinweis.hilfe')} fehler={p.fehler('hinweis')}>
+            <input
+              value={hinweis}
+              onChange={(e) => setHinweis(e.target.value)}
+              maxLength={HINWEIS_MAX}
+              autoComplete="off"
+              {...p.eingabe('hinweis')}
+            />
           </Feld>
+        ) : (
+          // #2253: Statt ohne Wort zu verschwinden, sagt ein Satz, warum es hier keinen Kennworthinweis gibt (#1963).
+          <p className="leise klein">{t('einrichtung.konto.hinweis.keiner')}</p>
         )}
         <div className="hinweis info">
           <p>{t('einrichtung.konto.alltag')}</p>
@@ -139,11 +165,15 @@ export function KontoSchritt({ s, zurWahl, leiste }: { s: Sammlung; zurWahl: () 
           }}
           weiter={() =>
             void x.los(async () => {
-              if (pw !== pw2) throw new Error(t('einrichtung.konto.passwort.ungleich'));
               merke();
-              const p = await pruefeSchritt('konto', pw);
-              setProbleme(p);
-              if (p.length) return;
+              // #2246: Was die Oberfläche selbst sieht, markiert sie am Feld und springt hin; oben bleibt die Zusammenfassung.
+              if (!p.pruefen()) {
+                setProbleme(p.gruende());
+                return;
+              }
+              const gruende = await pruefeSchritt('konto', pw);
+              setProbleme(gruende);
+              if (gruende.length) return;
               geheim.konto = pw;
               weiterVon('konto');
             })
