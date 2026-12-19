@@ -8,7 +8,7 @@ Die Hausautomatisierung bekommt dabei **nur Zahlen**: wie viel neue Post, wie vi
 
 | System | Stand |
 | --- | --- |
-| **Homey Pro** | App **Ablago** – Werte am Gerät und Flow-Karten wie „Neue Post angekommen“ und „Frist wird fällig“. Anleitung im [README der Homey-App](https://github.com/motom001/dms-clients/blob/main/homey/README.md). |
+| **Homey Pro** | App **Ablago** – Werte am Gerät und Flow-Karten wie „Neue Post angekommen“ und „Neue Aufgabe zu erledigen“. Anleitung im [README der Homey-App](https://github.com/motom001/dms-clients/blob/main/homey/README.md). |
 | **Home Assistant** | Integration **Ablago** – Zahlen als Sensoren. Anleitung im [README der Integration](https://github.com/motom001/dms-clients-homeassistant/blob/main/README.md). |
 | Andere (Node-RED, ioBroker, eigene Skripte) | über die [Zähler-Schnittstelle](https://help.ablago.app/admin/aktuell/api/#zaehler) mit demselben Schlüssel |
 
