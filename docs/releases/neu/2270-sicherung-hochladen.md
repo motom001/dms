@@ -6,4 +6,4 @@ art: minor
 
 ## Behoben
 
-- Nach dem Löschen einer Sicherung in Werkbank → Sicherung bot die Liste unter „Wiederherstellen“ sie weiter an, bis man „Sicherungsordner neu prüfen“ klickte (#2270).
+- **Gelöschte Sicherung nicht mehr zum Wiederherstellen angeboten** (#2270): Nach dem Löschen einer Sicherung in Werkbank → Sicherung bot die Liste unter „Wiederherstellen“ sie weiter an, bis man „Sicherungsordner neu prüfen“ klickte. Jetzt lädt die Liste gleich neu.
