@@ -93,6 +93,18 @@ export function Einrichtungsassistent({ status, fertig }: { status: KontoStatus;
     );
   }, [e?.code, phase]);
 
+  // Einrichtungs-Sitzung (#2265): Entfällt der Code nur dank des Zeitfensters nach dem Start, holt sich dieser Browser gleich
+  // zu Beginn einen Ausweis – so richtet er auch nach dem Fenster zu Ende ein. Im Heimnetz gibt der Server keinen.
+  useEffect(() => {
+    if (e?.code || hatEinrichtungscode() || phase === 'startet') return;
+    einrichtungApi.einrichtungCode().then(
+      (r) => {
+        if (r.sitzung && !hatEinrichtungscode()) setzeEinrichtungscode(r.sitzung);
+      },
+      () => {},
+    );
+  }, [e?.code, phase]);
+
   // DMS startet nach dem Übernehmen der Datenbank im selben Prozess: Stand abfragen, bis es da ist.
   useEffect(() => {
     if (phase !== 'startet') return;

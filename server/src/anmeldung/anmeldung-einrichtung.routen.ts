@@ -20,7 +20,9 @@ export function einrichtungRouten(k: RoutenKontext): Route[] {
       handler: async (a) => {
         if (!x.einrichtung) throw new Fachfehler(404, t('meldungen.routen.kein-einrichtungsassistent'));
         await x.einrichtung.pruefeCode(a.einrichtungscode);
-        return ok({ ok: true });
+        // #2265: Im Zeitfenster bekommt dieser Browser einen Ausweis, mit dem er auch danach zu Ende einrichtet.
+        const heimnetz = typeof a.einrichtungscode === 'object' && a.einrichtungscode.heimnetz;
+        return ok({ ok: true, ...x.einrichtung.sitzungAusstellen(heimnetz) });
       },
     },
     // Sammeln vor „Jetzt einrichten“ (#804) und Konfigurationsdatei (#806): mit Code, solange nicht eingerichtet.
