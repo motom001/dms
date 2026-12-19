@@ -27,8 +27,8 @@ import type { Lauf } from './sicherung-hilfen';
 const log = protokoll.modul('sicherung');
 
 /** Die offiziellen Sicherungsziele, die zurückholen können (dms:sicherung-holen). */
-export const ZIEL_PAKETE = ['sicherung_webdav', 'sicherung_s3'] as const;
-export type ZielPaketId = (typeof ZIEL_PAKETE)[number];
+const ZIEL_PAKETE = ['sicherung_webdav', 'sicherung_s3'] as const;
+type ZielPaketId = (typeof ZIEL_PAKETE)[number];
 /** Hier merkt sich Ablago, welche Pakete nur für das Zurückholen installiert sind. */
 export const ZIEL_EINSTELLUNG = 'wiederherstellung_ziel';
 /** So lange wartet Ablago, bis der Paket-Läufer das frisch installierte Paket geladen hat. */
