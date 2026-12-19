@@ -531,7 +531,7 @@ export abstract class DienstBauteile {
       automatisierungenExport: () => this.automatisierungenExport,
       ablaufvorlagenExport: () => this.ablaeufe.exportDaten(),
     };
-    teile.datenschutz = new DatenschutzDienst(this.kern, teile, anschluss);
+    teile.datenschutz = new DatenschutzDienst(this.kern, teile);
     teile.vollexport = new VollexportQuellen(this.kern, teile, anschluss);
     return {
       datenschutz: teile.datenschutz,
