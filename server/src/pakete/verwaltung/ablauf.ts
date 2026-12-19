@@ -28,7 +28,13 @@ import {
 } from '../../../../shared/src/pakete';
 import { erlaubt, type PaketeGrenze, type PaketStufe } from '../../../../shared/src/darf';
 import { istOffiziellerHerausgeber } from '../../../../shared/src/kennungen';
-import { ueberfuehre, abschnittsfelder, type EinstellungFeld, type Verweisquelle } from '../../../../shared/src/paketeinstellungen';
+import {
+  ueberfuehre,
+  abschnittsfelder,
+  pruefAktionen,
+  type EinstellungFeld,
+  type Verweisquelle,
+} from '../../../../shared/src/paketeinstellungen';
 import { Fachfehler } from '../../grundlagen/fehler';
 import { t } from '../../sprache/sprache';
 import { paketEinstellungen } from '../index';
@@ -279,6 +285,7 @@ export abstract class PaketAblauf extends PaketInstallieren {
         ergaenzt: x.paket.manifest.ergaenzt ?? null,
         vorschau,
         einstellungen: await this.offenePflicht(x.paket),
+        aktionen: pruefAktionen(x.paket.einstellungen),
       });
     }
     return pakete;

@@ -82,6 +82,14 @@ const OFFEN: Record<string, string> = {
   'POST /api/wiederherstellung/abschluss-gesehen': 'Wiederherstellungsbildschirm schließen; nur wenn keine läuft',
   'GET /api/wiederherstellung/sicherungen': 'Frisches System: mit Einrichtungscode, sonst Admin mit „Sicherung“',
   'POST /api/wiederherstellung/abgleich': 'Frisches System: mit Einrichtungscode, sonst Admin mit „Sicherung“',
+  'POST /api/wiederherstellung/hochladen':
+    'Sicherung hochladen (#2270): frisches System mit Einrichtungscode, sonst Admin mit „Sicherung“ im Verwaltungsmodus',
+  'PUT /api/wiederherstellung/hochladen/:datei':
+    'Sicherung hochladen (#2270): frisches System mit Einrichtungscode, sonst Admin mit „Sicherung“ im Verwaltungsmodus',
+  'POST /api/wiederherstellung/hochladen/:datei/fertig':
+    'Sicherung hochladen (#2270): frisches System mit Einrichtungscode, sonst Admin mit „Sicherung“ im Verwaltungsmodus',
+  'DELETE /api/wiederherstellung/hochladen/:datei':
+    'Sicherung hochladen (#2270): frisches System mit Einrichtungscode, sonst Admin mit „Sicherung“ im Verwaltungsmodus',
   'POST /api/wiederherstellung/start': 'Frisches System: mit Einrichtungscode, sonst Admin mit „Sicherung“ und frischer Anmeldung',
   'GET /api/wiederherstellung/ziel': 'Aus einem Ziel außer Haus holen (#2270): nur frisches System, mit Einrichtungscode',
   'POST /api/wiederherstellung/ziel/vorbereiten':

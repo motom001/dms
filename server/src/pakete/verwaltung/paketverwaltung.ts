@@ -25,6 +25,7 @@ import {
   listen,
   pruefeWerte,
   abschnittsfelder,
+  pruefAktionen,
   type EinstellungFeld,
   type Einstellungsbeschreibung,
 } from '../../../../shared/src/paketeinstellungen';
@@ -413,7 +414,15 @@ export class Paketverwaltung extends PaketEntfernen {
       try {
         const ds = await this.installiereImAblauf(p, teile[i], teile, { namen, sichtNamen, beispiele, ein, von });
         const einst = await this.speichereAblaufEinstellungen(p, spaeter, zuSpeichern.get(p.id), von);
-        erg.installiert.push({ id: p.id, name: ds.name, version: ds.version, einstellungen: einst });
+        // „Verbindung testen“ gleich auf der Ergebnisseite (#2268) – nur mit gespeicherten Einstellungen.
+        const aktionen = einst === 'fertig' ? pruefAktionen(teile[i].paket.einstellungen) : [];
+        erg.installiert.push({
+          id: p.id,
+          name: ds.name,
+          version: ds.version,
+          einstellungen: einst,
+          ...(aktionen.length ? { aktionen } : {}),
+        });
       } catch (f) {
         erg.fehlgeschlagen.push({
           id: p.id,

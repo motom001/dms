@@ -5,7 +5,7 @@ import { Dreiteilung } from '../bereiche';
 import { useDaten } from '../daten';
 import { geheZu } from '../ort';
 import { t } from '../sprache';
-import type { Laden } from './uebernehmen/hilfen';
+import { textKommt, type Laden } from './uebernehmen/hilfen';
 import { Uebernehmen } from './uebernehmen/Uebernehmen';
 
 /**
@@ -38,7 +38,8 @@ export function UebernehmenSeite({ id, sicht, links, suche }: { id: string; sich
     void laden();
   }, [laden]);
   // Solange die Texterkennung läuft, kommt der Text nach – dann noch einmal laden (Vorschläge und Rahmen).
-  const wartet = details && details !== 'fehlt' && details.dokumente.some((x) => x.ocr?.stand === 'wartet' || x.ocr?.stand === 'laeuft');
+  // „paket“: Ein Paket liest den Text (#2271).
+  const wartet = details && details !== 'fehlt' && details.dokumente.some(textKommt);
   useEffect(() => {
     if (!wartet) return;
     const z = window.setInterval(() => void laden(), 4000);

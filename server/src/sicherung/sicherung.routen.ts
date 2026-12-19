@@ -5,12 +5,61 @@ import { Fachfehler } from '../grundlagen/fehler';
 import { t } from '../sprache/sprache';
 import { ok, leer, b, ich } from '../http/routen-hilfen';
 import type { RoutenKontext } from '../http/routen-kontext';
-import type { Route } from '../http/routen-typen';
+import type { Anfrage, Route } from '../http/routen-typen';
 import { abruf } from '../http/teilabruf';
 import { STUECK_MAX } from '../grundlagen/grenzen';
 
 export function sicherungRouten(k: RoutenKontext): Route[] {
-  return [...wiederherstellenRouten(k), ...sicherungenRouten(k), ...sicherungDateiRouten(k), ...ausserHausRouten(k)];
+  return [...wiederherstellenRouten(k), ...hochladenRouten(k), ...sicherungenRouten(k), ...sicherungDateiRouten(k), ...ausserHausRouten(k)];
+}
+
+/** Wer im Protokoll als Absender eines Hochladens steht (#2270): der Administrator oder die Einrichtung. */
+const hochladenVon = (a: Anfrage) => a.benutzer?.email ?? t('meldungen.wiederherstellung.einrichtung-frisches-system');
+
+/** Sicherung im Browser hochladen (#2270): in Stücken bis 8 MB in den Sicherungsordner – wer wiederherstellen darf. */
+function hochladenRouten(k: RoutenKontext): Route[] {
+  const { sicherung, wh, darfWiederherstellen } = k;
+  const pruefe = (a: Anfrage) => wh().pruefeHochladen(darfWiederherstellen(a) && !!a.verwaltungsmodus, a.einrichtungscode);
+  return [
+    {
+      methode: 'POST',
+      pfad: '/api/wiederherstellung/hochladen',
+      zugang: 'offen',
+      handler: async (a) => {
+        await pruefe(a);
+        return ok(await sicherung().hochladen.beginne(b(a).datei, b(a).groesse, hochladenVon(a)));
+      },
+    },
+    {
+      methode: 'PUT',
+      pfad: '/api/wiederherstellung/hochladen/:datei',
+      zugang: 'offen',
+      roh: STUECK_MAX,
+      handler: async (a) => {
+        await pruefe(a);
+        return ok(await sicherung().hochladen.nimm(a.params.datei, a.query.versatz, a.body, a.kopf?.('x-dms-sha256')));
+      },
+    },
+    {
+      methode: 'POST',
+      pfad: '/api/wiederherstellung/hochladen/:datei/fertig',
+      zugang: 'offen',
+      handler: async (a) => {
+        await pruefe(a);
+        return ok(await sicherung().hochladen.schliesseAb(a.params.datei, hochladenVon(a)));
+      },
+    },
+    {
+      methode: 'DELETE',
+      pfad: '/api/wiederherstellung/hochladen/:datei',
+      zugang: 'offen',
+      handler: async (a) => {
+        await pruefe(a);
+        await sicherung().hochladen.verwirf(a.params.datei);
+        return leer;
+      },
+    },
+  ];
 }
 
 /** Wiederherstellen (#107) und Probe-Wiederherstellung (#109). */

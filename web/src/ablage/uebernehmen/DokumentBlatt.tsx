@@ -12,7 +12,7 @@ import { ansichtVon } from '../Dokumente';
 import { GrosseSeiteMarke, grosseSeite, MitLeerseiten } from '../Leerseiten';
 import { klebenderKopf, SeiteFigur, SeitenSprung, useSeitenlage, type Seitenlage } from '../Seitenbetrachter';
 import { BereichFlaeche, BereichKnopf, BereichZeilen, type BereichLage } from './bereich';
-import type { Woerter } from './hilfen';
+import { textKommt, type Woerter } from './hilfen';
 import { OhneBrowseransicht } from '../dokumente/MailOriginal';
 
 /**
@@ -105,8 +105,7 @@ export function DokumentBlatt({
 /** Seiten ohne Text mit Lage: Die Texterkennung läuft noch – oder Rahmen und Markieren gehen hier nicht. */
 function OhneText({ x, w }: { x: Dokument; w: Woerter | 'keine' }) {
   if (w === 'keine' || w.mitText) return null;
-  const laeuft = x.ocr?.stand === 'wartet' || x.ocr?.stand === 'laeuft';
-  return <p className="leise klein">{laeuft ? t('ablage.uebernehmen.text-kommt') : t('ablage.uebernehmen.ohne-text')}</p>;
+  return <p className="leise klein">{textKommt(x) ? t('ablage.uebernehmen.text-kommt') : t('ablage.uebernehmen.ohne-text')}</p>;
 }
 
 /**

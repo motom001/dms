@@ -253,5 +253,15 @@
   "sicherung.huelle.mehrere": "In dieser ZIP liegen mehrere Sicherungen. Lege jede für sich in den Sicherungsordner.",
   "sicherung.huelle.gepackt": "In dieser ZIP ist „{datei}“ neu gepackt (komprimiert oder verschlüsselt). Entpacke sie und lege nur „{datei}“ in den Sicherungsordner – oder nimm die ZIP so, wie Ablago sie heruntergeladen hat.",
   "wiederherstellung.aus-zip": "Die Sicherung liegt in der ZIP „{zip}“. Vor dem Einspielen prüft Ablago sie gegen die Prüfsumme aus angaben.json.",
-  "wiederherstellung.aus-zip-ohne-angaben": "Die Sicherung liegt in der ZIP „{zip}“, ohne lesbare angaben.json. Version und Umfang liest Ablago mit dem Schlüssel aus der Sicherung selbst."
+  "wiederherstellung.aus-zip-ohne-angaben": "Die Sicherung liegt in der ZIP „{zip}“, ohne lesbare angaben.json. Version und Umfang liest Ablago mit dem Schlüssel aus der Sicherung selbst.",
+  "sicherung.hochladen.datei-ungueltig": "Hochladen lassen sich nur Sicherungen von Ablago: die Datei „….dms-sicherung“, die „….json“ daneben oder die heruntergeladene „….zip“ – mit Buchstaben, Ziffern, Punkt, Binde- und Unterstrich im Namen.",
+  "sicherung.hochladen.groesse-ungueltig": "Die Größe der Datei fehlt oder passt nicht (eine .json hat höchstens 1 MB).",
+  "sicherung.hochladen.schon-da": "„{datei}“ liegt schon im Sicherungsordner. Wähle sie in der Liste oder lösche die vorhandene zuerst.",
+  "sicherung.hochladen.platz": "Im Sicherungsordner ist nicht genug Platz für diese Datei.",
+  "sicherung.hochladen.nicht-begonnen": "Dieses Hochladen ist nicht (mehr) begonnen – bitte die Datei noch einmal wählen.",
+  "sicherung.hochladen.stueck-beschaedigt": "Ein Stück kam beschädigt an (Prüfsumme weicht ab) – es wird noch einmal geschickt.",
+  "sicherung.hochladen.json-ungueltig": "Die .json ist keine lesbare Beschreibung einer Sicherung.",
+  "sicherung.hochladen.keine-zip": "Die Datei ist keine ZIP.",
+  "sicherung.hochladen.keine-sicherung": "Die Datei ist keine Sicherung von Ablago (der Anfang passt nicht).",
+  "sicherung.hochladen.pruefsumme": "Die Sicherung passt nicht zur .json daneben (Prüfsumme weicht ab) – sie ist unvollständig oder beschädigt. Lade sie noch einmal herunter."
 }

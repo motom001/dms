@@ -66,7 +66,7 @@ Brauchst du eine Sicherung, die nur noch außer Haus liegt, nicht mehr, nimmst d
 
 1. **Werkbank → Pakete**, *Sicherungsziel WebDAV* installieren. Die Vorschau zeigt die Rechte: *Die verschlüsselte Sicherung lesen, um sie außer Haus zu kopieren – kann sie nicht öffnen* und *Reagiert auf: Eine Sicherung ist fertig*.
 2. In den **Einstellungen** des Pakets Adresse, Benutzer, Passwort und Ordner eintragen und speichern; die Adresse bestätigst du – nur dorthin darf das Paket ins Netz. Das Passwort speichert Ablago verschlüsselt und zeigt es nicht mehr an.
-3. **Verbindung testen** – mit den gespeicherten Angaben, nie mit einer Adresse aus der Anfrage.
+3. **Verbindung testen** – mit den gespeicherten Angaben, nie mit einer Adresse aus der Anfrage. Trägst du die Angaben schon beim Installieren ein, steht der Knopf gleich auf der Ergebnisseite (bzw. am Ende des Einrichtungsassistenten).
 4. **Jetzt sichern** und in der Spalte *Wo* zusehen, wie die Kopie ankommt.
 
 Einzelheiten zu Nextcloud, Hostern und NAS stehen im README des Pakets.

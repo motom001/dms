@@ -1,5 +1,5 @@
 import { inMB, type AblaufEingabe, type AblaufErgebnis, type AblaufPlan } from '../../../../shared/src/pakete';
-import type { EinstellungFeld } from '../../../../shared/src/paketeinstellungen';
+import { beschreibungInSprache, type EinstellungFeld } from '../../../../shared/src/paketeinstellungen';
 import { useState, type ReactNode } from 'react';
 import { Aufklapper, Feld, HakenFeld, Knopf, KnopfLink, Schrittleiste } from '../../bausteine';
 import type { PaketVorschau } from '../../api/pakete';
@@ -339,7 +339,7 @@ function Automatisierungen({ z }: { z: Z }) {
 }
 
 /** Pflicht-Einstellungen eines Pakets – oder „Später ausfüllen“. */
-function PflichtEinstellungen({ z, p, plan }: { z: Z; p: AblaufPaketV; plan: Plan }) {
+function PflichtEinstellungen({ z, p, plan, sammeln }: { z: Z; p: AblaufPaketV; plan: Plan; sammeln: boolean }) {
   const setze = (f: EinstellungFeld, v: unknown) => z.setWerte((w) => ({ ...w, [p.id]: { ...w[p.id], [f.schluessel]: v } }));
   return (
     <fieldset className="pa-einstellungen stapel">
@@ -371,19 +371,29 @@ function PflichtEinstellungen({ z, p, plan }: { z: Z; p: AblaufPaketV; plan: Pla
             )}
           </div>
         ))}
+      {/* #2268: Prüfen geht erst nach dem Installieren – gleich auf der Ergebnisseite bzw. am Ende der Einrichtung. */}
+      {!z.spaeter.includes(p.id) && !!p.aktionen?.length && (
+        <p className="leise klein">
+          {t(sammeln ? 'pakete.ablauf.einstellungen.testen.einrichtung' : 'pakete.ablauf.einstellungen.testen', {
+            aktionen: beschreibungInSprache({ bloecke: [], aktionen: p.aktionen })
+              .aktionen.map((a) => a.name)
+              .join(', '),
+          })}
+        </p>
+      )}
       {z.spaeter.includes(p.id) && <p className="leise klein">{t('pakete.ablauf.einstellungen.spaeter.text')}</p>}
     </fieldset>
   );
 }
 
-function Einstellungen({ z, plan }: { z: Z; plan: Plan }) {
+function Einstellungen({ z, plan, sammeln }: { z: Z; plan: Plan; sammeln: boolean }) {
   if (!z.mitEinstellungen.length) return null;
   return (
     <section className="blatt stapel" aria-label={t('pakete.ablauf.einstellungen')}>
       <h2 className="h3">{t('pakete.ablauf.einstellungen')}</h2>
       <p className="leise">{t('pakete.ablauf.einstellungen.text')}</p>
       {z.mitEinstellungen.map((p) => (
-        <PflichtEinstellungen key={p.schluessel} z={z} p={p} plan={plan} />
+        <PflichtEinstellungen key={p.schluessel} z={z} p={p} plan={plan} sammeln={sammeln} />
       ))}
       {z.adressen.length > 0 && (
         <div className="hinweis warn">
@@ -548,6 +558,7 @@ function SchrittInhalt(x: {
   jetzt?: AblaufSchritt;
   heikel: string[];
   letzter: boolean;
+  sammeln: boolean;
   knapp?: { kopf?: ReactNode; mitGrenze: boolean; erster: boolean };
 }) {
   const { z, plan, knapp } = x;
@@ -560,7 +571,7 @@ function SchrittInhalt(x: {
       {k === 'namen' && <Namen z={z} />}
       {k === 'beispiele' && <Beispiele z={z} />}
       {k === 'automatisierungen' && <Automatisierungen z={z} />}
-      {k === 'einstellungen' && <Einstellungen z={z} plan={plan} />}
+      {k === 'einstellungen' && <Einstellungen z={z} plan={plan} sammeln={x.sammeln} />}
       {x.letzter && !knapp && <Zusammenfassung z={z} />}
       {x.letzter && knapp && (
         <>
@@ -709,6 +720,7 @@ export function Fragen({
         jetzt={s.jetzt}
         heikel={heikel}
         letzter={s.letzter}
+        sammeln={!!sammeln}
         knapp={knapp && { kopf: knapp.kopf, mitGrenze, erster: s.aktiv === 0 }}
       />
       <Knopfleiste

@@ -8,7 +8,7 @@ The home automation only gets **numbers**: how much new post, how much is under 
 
 | System | Status |
 | --- | --- |
-| **Homey Pro** | App **Ablago** – values on the device and Flow cards such as "New post arrived" and "Deadline becomes due". Guide in the [README of the Homey app](https://github.com/motom001/dms-clients/blob/main/homey/README.md). |
+| **Homey Pro** | App **Ablago** – values on the device and Flow cards such as "New mail arrived" and "New to-do". Guide in the [README of the Homey app](https://github.com/motom001/dms-clients/blob/main/homey/README.md). |
 | **Home Assistant** | Integration **Ablago** – the numbers as sensors. Instructions in the [integration's README](https://github.com/motom001/dms-clients-homeassistant/blob/main/README.md). |
 | Others (Node-RED, ioBroker, your own scripts) | via the [counter interface](https://help.ablago.app/admin/aktuell/en/api/#zaehler) with the same key |
 
