@@ -1,13 +1,13 @@
 # KI lokal betreiben
 
-Mit dem Paket **KI-Assistent** beantwortet Ablago Fragen an die Ablage ([Frag deine Ablage](pakete.md#frag-deine-ablage)) und füllt Felder aus Dokumenten ([Aus Dokument ausfüllen](pakete.md#erkennung-durch-ein-paket)); außerdem schlägt es vor, wohin neue Post gehört ([Wohin gehört das?](pakete.md#wohin-gehoert-das)). Das Paket rechnet nicht selbst – es fragt einen **KI-Dienst**. Läuft dieser Dienst bei dir zu Hause, etwa auf deinem NAS, brauchst du **keine Cloud**: Die Daten verlassen das Haus nicht.
+Mit dem Paket **KI-Assistent** beantwortet Ablago Fragen an die Ablage ([Frag deine Ablage](pakete.md#frag-deine-ablage)) und füllt Felder aus Dokumenten ([Aus Dokument ausfüllen](pakete.md#erkennung-durch-ein-paket)); außerdem schlägt es vor, wohin neue Post gehört ([Wohin gehört das?](pakete.md#wohin-gehoert-das)). Das Paket rechnet nicht selbst – es fragt einen **Dienst im Netz**. Läuft dieser Dienst bei dir zu Hause, etwa auf deinem NAS, brauchst du **keine Cloud**: Die Daten verlassen das Haus nicht.
 
 Für den Dienst gibt es ein fertiges Beispiel mit **[Ollama](https://ollama.com)** (MIT-Lizenz): [`deploy/beispiele/ki-ollama/`](https://github.com/motom001/dms/tree/main/deploy/beispiele/ki-ollama). Es startet mit `docker compose up -d`, lädt das Modell beim ersten Start selbst und ist **von außen nicht erreichbar** – nur Ablago spricht mit ihm.
 
 !!! warning "Ein NAS ist kein KI-Rechner"
     Ohne Grafikkarte rechnet der Prozessor. Das geht, ist aber langsam: Rechne auf einem typischen NAS mit **einer halben bis zwei Minuten je Antwort**, nicht mit Sekunden (siehe [Wie schnell ist das?](#geschwindigkeit)). Für „Aus Dokument ausfüllen“, das im Hintergrund nebenher laufen darf, reicht das oft; für ein flüssiges Gespräch eher nicht.
 
-## Was an den KI-Dienst geht { #was-geht-wohin }
+## Was an den Dienst im Netz geht { #was-geht-wohin }
 
 - **Frag deine Ablage:** die Frage, der bisherige Chat und **wenige Ausschnitte**, die Ablago selbst herausgesucht hat – nur aus Mappen, die der Fragende lesen darf, höchstens so viele, wie unter [Höchstmenge je Frage](pakete.md#frag-deine-ablage) eingestellt (Standard 8 Ausschnitte, zusammen 6 000 Zeichen).
 - **Aus Dokument ausfüllen:** der Text des Dokuments (höchstens 50 000 Zeichen), der Name des Mappentyps und eine Beschreibung der Felder – nie Passwortfelder, nie Felder, die der Benutzer nicht bearbeiten darf.
@@ -25,7 +25,7 @@ Läuft Ollama bei dir, bleibt all das im Haus. Das Beispiel schaltet die Cloud-F
 
 ## Einrichtung Schritt für Schritt { #einrichtung }
 
-### 1. KI-Dienst starten
+### 1. Ollama starten { #1-ki-dienst-starten }
 
 1. Lege einen Ordner an, z. B. `/volume1/docker/dms-ki/`, und lege die Datei [`docker-compose.yml`](https://github.com/motom001/dms/blob/main/deploy/beispiele/ki-ollama/docker-compose.yml) aus dem Beispiel hinein.
 2. Wenn du ein anderes Modell willst, ändere oben die Zeile `x-modell: &modell "ministral-3:3b"` (siehe [Welches Modell?](#modell)).
@@ -54,7 +54,7 @@ networks:
 Danach das Ablago-Projekt neu starten. Auf der Kommandozeile geht es auch ohne die Datei zu ändern: `docker compose -f docker-compose.yml -f /volume1/docker/dms-ki/dms-anbinden.yml up -d` mit [`dms-anbinden.yml`](https://github.com/motom001/dms/blob/main/deploy/beispiele/ki-ollama/dms-anbinden.yml) aus dem Beispiel.
 
 !!! note "Reihenfolge"
-    Starte den KI-Dienst **vor** Ablago: Er legt das Netz `dms-ki` an. Fehlt das Netz, startet Ablago nicht („network dms-ki declared as external, but could not be found“).
+    Starte Ollama **vor** Ablago: Er legt das Netz `dms-ki` an. Fehlt das Netz, startet Ablago nicht („network dms-ki declared as external, but could not be found“).
 
 **Lieber alles in einem Projekt?** Du kannst die Dienste `ollama` und `modell-laden` auch direkt in die Compose-Datei von Ablago übernehmen. Dann sind beide im selben Netz, und die Zeilen oben entfallen; den Block `networks:` mit `dms-ki` lässt du dann ebenfalls weg (und die Zeile `- dms-ki` bei `ollama`).
 
@@ -147,7 +147,7 @@ Geschätzt für ein **UGREEN DXP4800 Plus** (Intel Pentium Gold 8505, 5 Kerne, 1
 
 ## Messwerte { #messwerte }
 
-Wie lange der KI-Dienst in deiner Installation wirklich braucht, zeigt **Werkbank → Systemzustand → [Externe Dienste](speicherplatz.md#externe-dienste)**: je Paket Mittel, p50 und p95, die Zeit bis zur ersten Antwort (bis das Modell zu schreiben beginnt), Fehler, Zeitüberschreitungen und die Token, die Ollama meldet. Liegt die Gesamtdauer weit über der ersten Antwort, rechnet das Modell – dann hilft ein kleineres Modell oder Grafik. Ein lokaler Dienst kostet nichts; die Token unter [KI-Kosten](speicherplatz.md#ki-kosten) zeigen trotzdem, wie viel das NAS leistet.
+Wie lange Ollama in deiner Installation wirklich braucht, zeigt **Werkbank → Systemzustand → [Externe Dienste](speicherplatz.md#externe-dienste)**: je Paket Mittel, p50 und p95, die Zeit bis zur ersten Antwort (bis das Modell zu schreiben beginnt), Fehler, Zeitüberschreitungen und die Token, die Ollama meldet. Liegt die Gesamtdauer weit über der ersten Antwort, rechnet das Modell – dann hilft ein kleineres Modell oder Grafik. Ein lokaler Dienst kostet nichts; die Token unter [KI-Kosten](speicherplatz.md#ki-kosten) zeigen trotzdem, wie viel das NAS leistet.
 
 Gemessene Werte tragen wir hier ein – jede Zeile mit Datum und Versionen, denn neue Versionen von Ollama und neue Modelle können schneller oder langsamer sein.
 

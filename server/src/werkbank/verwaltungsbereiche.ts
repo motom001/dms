@@ -34,6 +34,8 @@ const REGELN: Regel[] = [
   // Aufträge (Zeile oben), Namen der Rollen.
   R('*', '/api/werkbank/uebersicht*', JEDER),
   R('GET', '/api/werkbank/ansicht', JEDER),
+  // Werkbank-Suche (#2204): für alle, die verwalten; die Antwort enthält nur, was die Person verwalten darf.
+  R('GET', '/api/werkbank/sucheintraege', JEDER),
   R('PUT', '/api/werkbank/ansicht', NUR_GESAMT),
   // Merkmale der Ablage (#1032): lesen alle, die verwalten (Werkbank → Nutzung); ändern nur „Gesamte Verwaltung“.
   R('GET', '/api/werkbank/merkmale', JEDER),
@@ -50,7 +52,7 @@ const REGELN: Regel[] = [
   // Einrichtungsassistent und Liste „Im Verwaltungsmodus angesehen“ (#820): nur Gesamte Verwaltung.
   R('*', '/api/werkbank/einrichtung*', NUR_GESAMT),
   R('*', '/api/werkbank/verwaltungsmodus*', NUR_GESAMT),
-  // Schutzart der Anmeldung (#1963, #1964): gilt für die ganze Installation – Mein Konto → Konto → Anmeldung.
+  // Schutzart der Anmeldung (#1963, #1964): gilt für die ganze Installation – Werkbank → Anmeldeschutz (#2200; Mein Konto zeigt sie nur an).
   R('PUT', '/api/konto/schutzart', NUR_GESAMT),
   R('POST', '/api/konto/passwort-abschalten', NUR_GESAMT),
   R('POST', '/api/konto/passwort-einschalten', NUR_GESAMT),

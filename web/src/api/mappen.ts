@@ -510,8 +510,12 @@ export const mappenApi = {
       )}`,
     ),
   /** Archivnummer (#345). */
+  /** Ohne Treffer `null` statt 404 (#2209): Die Kopfsuche fragt jedes Wort mit Ziffer ab. */
   archivnummer: (nr: string) =>
-    anfrage<{ dokument: Dokument; mappeId: string; typId: string; titel: string }>('GET', `/api/archivnummern/${encodeURIComponent(nr)}`),
+    anfrage<{ dokument: Dokument; mappeId: string; typId: string; titel: string } | null>(
+      'GET',
+      `/api/archivnummern/${encodeURIComponent(nr)}?ohneTreffer=leer`,
+    ),
   fotosAnMappe: (mappeId: string, e: { stapel: string[]; dokument?: string }) =>
     anfrage<{ dokument: Dokument; seiten: number }>('POST', `/api/mappen/${mappeId}/fotos`, e),
   async ladeHoch(mappeId: string, register: string, datei: File, gleicherName?: 'zaehler' | 'version' | 'ersetzen'): Promise<Hochgeladen> {

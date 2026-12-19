@@ -6,8 +6,14 @@ import { t, tn } from '../sprache';
 import { gebietsschema } from '../../../shared/src/sprache';
 import { HakenFeld, Knopf, KnopfLink } from '../bausteine';
 import { heikelHerunterladen } from '../verwaltungsmodus';
+import { darfBereich } from '../../../shared/src/verwaltungsrecht';
+import { Link } from '../ort';
 
-/** Profil → Meine Daten exportieren (#255): eigene Daten im Format des Vollexports. */
+/**
+ * Profil → Meine Daten exportieren (#255): eigene Daten im Format des Vollexports. Ist der Export aus (#2201), sagt die
+ * Seite warum und zeigt den Weg: wer ihn einschalten darf, bekommt den Link in die Werkbank, alle anderen „Auskunft
+ * anfragen“ (Art. 15 DSGVO) – eine Antwortfrist für die Verwaltung.
+ */
 export function MeinExport() {
   const { vertretung } = useKonto();
   const [s, setS] = useState<Awaited<ReturnType<typeof kontoApi.meinExport>> | null>(null);
@@ -34,7 +40,7 @@ export function MeinExport() {
     <div className="blatt" id="export">
       <h2 className="h3">{tn('profil.meinexport.meine-daten-exportieren', { hilfe: <Hilfe ort="profil.export" /> })}</h2>
       {!s.erlaubt ? (
-        <p className="leise">{t('profil.meinexport.der-persoenliche-export-ist')}</p>
+        <ExportAus auskunft={s.auskunft} geaendert={laden} />
       ) : (
         <>
           <p className="leise">{t('profil.meinexport.alle-mappen-die-du')}</p>
@@ -91,6 +97,50 @@ export function MeinExport() {
         </>
       )}
     </div>
+  );
+}
+
+/** Export aus (#2201): Verwalter sehen, wo sie ihn einschalten; alle anderen können um Auskunft bitten. */
+function ExportAus({ auskunft, geaendert }: { auskunft?: { angefragt: string; bis: string } | null; geaendert: () => Promise<void> }) {
+  const { ich, vertretung } = useKonto();
+  const [fehler, setFehler] = useState<string>();
+  const datum = (x: string) => new Date(x).toLocaleDateString(gebietsschema(), { dateStyle: 'medium' });
+  if (darfBereich(ich, 'benutzer'))
+    return (
+      <p className="leise">
+        {tn('profil.meinexport.aus-verwalter', {
+          link: (
+            <Link to="/werkbank/benutzer#benutzer-duerfen" className="verweis">
+              {t('profil.meinexport.aus-verwalter-link')}
+            </Link>
+          ),
+        })}
+      </p>
+    );
+  return (
+    <>
+      <p className="leise">{t('profil.meinexport.der-persoenliche-export-ist')}</p>
+      {auskunft ? (
+        <p role="status">{t('profil.meinexport.auskunft-angefragt', { am: datum(auskunft.angefragt), bis: datum(auskunft.bis) })}</p>
+      ) : (
+        <div className="knoepfe">
+          <Knopf
+            gesperrt={!!vertretung}
+            onClick={async () => {
+              setFehler(undefined);
+              try {
+                await kontoApi.auskunftAnfragen();
+                await geaendert();
+              } catch (e) {
+                setFehler((e as Error).message);
+              }
+            }}>
+            {t('profil.meinexport.auskunft-anfragen')}
+          </Knopf>
+        </div>
+      )}
+      {fehler && <p className="fehlertext">{fehler}</p>}
+    </>
   );
 }
 

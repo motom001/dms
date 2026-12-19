@@ -4,7 +4,7 @@ import { passendesErgebnis, type TestlaufErgebnis } from '../../../shared/src/te
 import { kontoApi, type Systemkonto } from '../api/konto';
 import type { Bezuege } from '../api/mappen';
 import { t } from '../sprache';
-import { Etikett, Feld, Knopf } from '../bausteine';
+import { beschriftungVon, Etikett, Feld, Knopf } from '../bausteine';
 import { Symbol } from '../Symbol';
 import { MappenWahl } from '../ablage/MappeFormular';
 import { useDaten } from '../daten';
@@ -137,7 +137,9 @@ export function TestMappeWahl({ id, typId, wert, setze }: { id: string; typId: s
   if (!ziel) return null;
   return (
     <div className="feld">
-      <label htmlFor={id}>{t('werkbank.testlaufwahl.testmappe')}</label>
+      <label htmlFor={id} id={beschriftungVon(id)}>
+        {t('werkbank.testlaufwahl.testmappe')}
+      </label>
       <MappenWahl
         id={id}
         ziel={ziel}

@@ -282,6 +282,9 @@ export const bereichAuch = (pfad: string): string[] => {
     : [];
 };
 
+/** Weitere Wörter eines Bereichs für die Werkbank-Suche (#2204): „Wann brauche ich das?“ und frühere Namen. */
+export const bereichWoerter = (pfad: string): string[] => [t.frei(`werkbank.bereich.${pfad}.wann`), ...bereichAuch(pfad)];
+
 const falte = (x: string) =>
   x
     .toLocaleLowerCase('de-DE')
@@ -296,7 +299,7 @@ const falte = (x: string) =>
 export function bereichPasst(pfad: string, suche: string): boolean {
   const s = falte(suche.trim());
   if (!s) return true;
-  const texte = [bereichName(pfad), t.frei(`werkbank.bereich.${pfad}.wann`), ...bereichAuch(pfad)].map(falte);
+  const texte = [bereichName(pfad), ...bereichWoerter(pfad)].map(falte);
   const gesucht = [s, ...andereSagen(suche).map((b) => falte(begriffsstamm(b)))];
   return texte.some((x) => gesucht.some((g) => x.includes(g)));
 }

@@ -95,17 +95,13 @@ for (const handy of [false, true])
         'Namen ohne „Ablago ·“, mit dem Etikett „Ablago“',
       );
       assert.equal(await abschnitt.getByText('aus', { exact: true }).count(), 0, 'nach dem Update alles an');
-      // Unter den installierten, vor den verfügbaren Paketen.
-      assert.ok(
-        await s.evaluate(() => {
-          const ueber = [...document.querySelectorAll('.spalte.liste h2.ueber')].map((h) => h.textContent);
-          return (
-            ueber.indexOf('Installiert') < ueber.indexOf('Von Ablago mitgeliefert') &&
-            ueber.indexOf('Von Ablago mitgeliefert') < ueber.indexOf('Verfügbar')
-          );
-        }),
-        'Reihenfolge: Installiert, Von Ablago mitgeliefert, Verfügbar',
+      // Im Reiter „Installiert“, unter den installierten Paketen (#2208).
+      assert.equal(
+        await s.getByRole('tab', { name: /^Installiert/ }).getAttribute('aria-selected'),
+        'true',
+        'Reiter „Installiert“ ist offen',
       );
+      assert.ok(await abschnitt.evaluate((a) => !!a.closest('[role="tabpanel"]')), 'Von Ablago mitgeliefert steht im Reiter „Installiert“');
       // „Wer macht das?“ nur mit mehr als einem je Tätigkeit – hier macht alles Ablago.
       assert.equal(await s.locator('#wer-macht-das').count(), 0, '„Wer macht das?“ nicht sichtbar');
       const funde = handy ? [] : await axeHellDunkel(s, ['.spalte.liste'], 'Liste');

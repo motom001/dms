@@ -43,6 +43,8 @@ export interface SuchfeldProps {
   platzhalter?: string;
   /** Enter im Feld (z. B. Archivnummer in der Ablage). */
   onEnter?(wert: string): void;
+  /** Tab ohne Umschalt (#2204, Vervollständigen): true = behandelt, der Fokus bleibt im Feld; sonst geht Tab weiter. */
+  beiTab?(): boolean;
   className?: string;
   /** Sprungziel für Rundgänge und Tests (`data-anker`). */
   anker?: string;
@@ -54,7 +56,7 @@ export interface SuchfeldProps {
  * Das Suchfeld: Lupe, Eingabe, „×“ zum Leeren (nur mit Inhalt). Esc leert ebenfalls und bleibt im Feld. Ohne
  * Vorschläge des Browsers und ohne Rechtschreibprüfung (Namen und Nummern); die Bildschirmtastatur zeigt „Suchen“.
  */
-export function Suchfeld({ wert, setze, beschriftung, platzhalter, onEnter, className, anker, feldRef }: SuchfeldProps) {
+export function Suchfeld({ wert, setze, beschriftung, platzhalter, onEnter, beiTab, className, anker, feldRef }: SuchfeldProps) {
   const eigen = useRef<HTMLInputElement>(null);
   const ref = feldRef ?? eigen;
   const taste = (e: KeyboardEvent<HTMLInputElement>) => {
@@ -63,6 +65,7 @@ export function Suchfeld({ wert, setze, beschriftung, platzhalter, onEnter, clas
       e.stopPropagation();
       setze('');
     } else if (e.key === 'Enter' && onEnter) onEnter(wert);
+    else if (e.key === 'Tab' && !e.shiftKey && beiTab?.()) e.preventDefault();
   };
   return (
     <div className={klassen('suche', s.suchfeld, className)} data-anker={anker}>

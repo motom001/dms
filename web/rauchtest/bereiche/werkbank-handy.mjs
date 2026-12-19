@@ -116,7 +116,7 @@ rauchtest(
     }
     assert.deepEqual([...new Set(gesehen)].sort(), amRechner, 'Am Handy fehlt ein Bereich oder steht einer zu viel');
     // Suche, „Werkbank anpassen“, „Projekt unterstützen“ und das Handbuch stehen hier.
-    await s.getByRole('searchbox', { name: 'Bereiche der Werkbank durchsuchen' }).waitFor();
+    await s.getByRole('searchbox', { name: 'Werkbank durchsuchen: Bereiche und Einstellungen' }).waitFor();
     for (const name of ['Werkbank anpassen', /Projekt unterstützen/, /Handbuch für die Verwaltung/])
       assert.equal(await s.getByRole('link', { name }).count(), 1, `${name} fehlt`);
     await keineWaagerechteRolle(s);

@@ -2119,11 +2119,6 @@
       "curlBeispiel"
     ]
   },
-  "web/src/werkbank/Eingangsordner.tsx": {
-    "exports": [
-      "groesse"
-    ]
-  },
   "web/src/werkbank/ExterneDienste.tsx": {
     "exports": [
       "Kennzahlen",

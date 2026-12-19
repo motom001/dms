@@ -14,6 +14,7 @@ import { ZweifaktorBlatt } from './Zweifaktor';
 import {
   DesignBlatt,
   EntwicklerBlatt,
+  BrowserBlatt,
   FavoritenBlatt,
   HervorhebenBlatt,
   SchriftWahl,
@@ -158,7 +159,12 @@ export function useGliederung(laufwerk: boolean): Gruppe[] {
       k: 'benachrichtigungen',
       name: t('profil.profil.benachrichtigungen'),
       beschreibung: t('profil.gliederung.benachrichtigungen.beschreibung'),
-      punkte: [p('zusammenfassung', () => <ZusammenfassungBlatt />), p('favoriten', () => <FavoritenBlatt />)],
+      punkte: [
+        p('zusammenfassung', () => <ZusammenfassungBlatt />),
+        p('favoriten', () => <FavoritenBlatt />),
+        // #2196: Benachrichtigung des Browsers – vorher unter Darstellung → Neues hervorheben.
+        p('browser', () => <BrowserBlatt />),
+      ],
     },
     { k: 'abwesenheit', name: t('profil.profil.abwesenheit'), anker: 'konto.abwesenheit', punkte: [], seite: () => <MeineAbwesenheit /> },
     // Meine Geräte (#1922): verbundene Programme und „Neues Gerät verbinden“; frei gewählte Schlüssel bleiben unter

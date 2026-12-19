@@ -1,4 +1,15 @@
-import { Fragment, useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode, type RefObject } from 'react';
+import {
+  Fragment,
+  useEffect,
+  useId,
+  useImperativeHandle,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type ReactNode,
+  type RefObject,
+} from 'react';
 import { mitGrund } from '../rueckfrage/Loeschgrund';
 import { rueckfrage as stelleRueckfrage } from '../../rueckfrage';
 import { Symbol, type SymbolName } from '../../Symbol';
@@ -22,6 +33,8 @@ import s from './Menue.module.css';
  * - Tastatur nach WAI-ARIA (Menü-Knopf): Enter/Leertaste/Pfeil runter öffnen und setzen den Fokus auf den ersten Punkt,
  *   Pfeiltasten, Pos1/Ende wandern, Esc schließt und gibt den Fokus an den Knopf zurück; Klick daneben schließt.
  * - Am Handy (`pointer: coarse`) sind Punkte mindestens 48 px hoch.
+ * - Von außen öffnen (#2207): Über `steuerung` öffnet z. B. ein Rechtsklick auf die Zeile dasselbe Menü an der Stelle
+ *   des Zeigers; Esc gibt den Fokus wie sonst an den Knopf.
  * - Lage (#1488): unter dem Knopf, wenn unten Platz ist – der Platz des Assistenten zählt nicht mit –, sonst darüber; die
  *   Liste liegt fest im Fenster und erzeugt keine Rollleiste der Seite (lage.ts). Schmal ein Blatt von unten.
  */
@@ -57,6 +70,13 @@ export interface MenueProps {
   titel?: string;
   anker?: string;
   className?: string;
+  /** Von außen öffnen (#2207): bekommt eine Funktion, die das Menü öffnet – mit `punkt` an dieser Stelle im Fenster. */
+  steuerung?: RefObject<MenueSteuerung | null>;
+}
+
+/** Was `steuerung` bekommt (#2207). */
+export interface MenueSteuerung {
+  oeffnen(punkt?: { x: number; y: number }): void;
 }
 
 const klassen = (...k: Array<string | false | undefined | null>) => k.filter(Boolean).join(' ');
@@ -74,8 +94,25 @@ function gruppen(punkte: MenuePunkt[]): Array<{ name: string | null; punkte: Men
   return aus;
 }
 
-export function Menue({ beschriftung, nurSymbol, art = 'neben', punkte, groesse = 'klein', links, titel, anker, className }: MenueProps) {
-  const [offen, setOffen] = useState(false);
+export function Menue({
+  beschriftung,
+  nurSymbol,
+  art = 'neben',
+  punkte,
+  groesse = 'klein',
+  links,
+  titel,
+  anker,
+  className,
+  steuerung,
+}: MenueProps) {
+  const [offen, setOffenRoh] = useState(false);
+  // Am Zeiger geöffnet (#2207): die Liste hängt an diesem Punkt statt am Knopf.
+  const punktRef = useRef<{ x: number; y: number } | null>(null);
+  const setOffen = (an: boolean) => {
+    if (!an) punktRef.current = null;
+    setOffenRoh(an);
+  };
   const ref = useRef<HTMLDivElement>(null);
   const knopf = useRef<HTMLButtonElement>(null);
   const menue = useRef<HTMLDivElement>(null);
@@ -95,7 +132,17 @@ export function Menue({ beschriftung, nurSymbol, art = 'neben', punkte, groesse 
     return () => document.removeEventListener('mousedown', klick);
   }, [offen]);
 
-  useMenueLage(offen, menue, knopf, links);
+  useMenueLage(offen, menue, knopf, punktRef, links);
+  useImperativeHandle(
+    steuerung,
+    () => ({
+      oeffnen(punkt) {
+        punktRef.current = punkt ?? null;
+        setOffenRoh(true);
+      },
+    }),
+    [],
+  );
 
   const eintraege = () => [...(menue.current?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? [])];
   function taste(e: KeyboardEvent<HTMLDivElement>) {
@@ -219,6 +266,7 @@ function useMenueLage(
   offen: boolean,
   menue: RefObject<HTMLDivElement | null>,
   knopf: RefObject<HTMLButtonElement | null>,
+  punkt: RefObject<{ x: number; y: number } | null>,
   links?: boolean,
 ) {
   useLayoutEffect(() => {
@@ -231,7 +279,13 @@ function useMenueLage(
         liste.removeAttribute('style');
         return;
       }
-      legeFest(liste, knopf.current, links);
+      const p = punkt.current;
+      // Am Zeiger: ein Punkt als „Knopf“ ohne Größe, die Liste beginnt dort links.
+      legeFest(
+        liste,
+        p ? { getBoundingClientRect: () => ({ top: p.y, bottom: p.y, left: p.x, right: p.x }) } : knopf.current,
+        p ? true : links,
+      );
     };
     setze();
     addEventListener('resize', setze);

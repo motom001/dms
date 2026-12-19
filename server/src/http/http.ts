@@ -18,7 +18,7 @@ import type { ApiSchluesselDienst } from '../anmeldung/apischluessel';
 import { wer } from './api-v1';
 import { oberflaecheSenden } from '../oberflaeche/oberflaeche';
 import { richteOberflaecheEin } from '../oberflaeche/auslieferer';
-import { einbettenAus, sicherheitsKoepfe, type Einbetten } from './koepfe';
+import { einbettenAus, hilfeNachgeladenCsp, sicherheitsKoepfe, type Einbetten } from './koepfe';
 import { istHeimnetz } from '../notfall/notfallcode';
 import { GatewayBeobachtung, gatewayBeobachtung, gegenstellenBeobachtung, gegenstellenMit, type Gateways } from './gateway';
 import { kontext, protokoll, type Kontext } from '../protokoll/protokoll';
@@ -122,6 +122,8 @@ interface Optionen {
   oidc?: import('../anmeldung/oidc').Oidc;
   mandantName?: () => Promise<string | null>;
   betrieb?: Betrieb;
+  /** Handbuch mit Bildern im Datenordner (#2115): /hilfe/ zeigt es vor der eingebauten Fassung, wenn die Version passt. */
+  hilfeMitBildern?: import('../oberflaeche/hilfe-bilder').HilfeMitBildern;
   tresor?: Tresor;
   texterkennung?: Texterkennung;
   /** Vorschaubilder der ersten Seite (#332). */
@@ -250,11 +252,17 @@ export async function baueApp(dienst: Dienst, konten: Konten, opt: Optionen = {}
 
   if (opt.webDir && existsSync(opt.webDir)) {
     richteOberflaecheEin(app, opt.webDir);
+    const hilfeCsp = hilfeNachgeladenCsp(opt.einbetten ?? einbettenAus(undefined));
     // Alle Nicht-API-Pfade liefern die Oberfläche aus (Routing im Browser) – fehlende Dateien nicht (#932).
     app.setNotFoundHandler((req, reply) => {
       if (req.url.startsWith('/api/')) return reply.code(404).send({ fehler: t('meldungen.http.diese-schnittstelle-gibt-es') });
       // Hilfe online öffnen (#1560): nur im Normalbetrieb – Einrichtungsmodus und Startmodus bleiben eingebaut.
-      return oberflaecheSenden(req.url, reply, opt.webDir, { online: opt.betrieb?.hilfeOnlineAn(), referer: req.headers.referer });
+      const bilder = opt.hilfeMitBildern;
+      return oberflaecheSenden(req.url, reply, opt.webDir, {
+        online: opt.betrieb?.hilfeOnlineAn(),
+        referer: req.headers.referer,
+        ...(bilder ? { mitBildern: (u: string, r: typeof reply) => bilder.sende(u, r, hilfeCsp) } : {}),
+      });
     });
   }
 
