@@ -278,14 +278,26 @@ async function anfrageEinmal<T>(methode: string, url: string, body?: unknown, st
     beobachte({ quelle: 'auftrag', id: daten.id, titel: daten.titel, pfad: location.pathname + location.search });
   return daten as T;
 }
-export async function sendeDatei(url: string, datei: Blob, methode: 'POST' | 'PUT' = 'POST'): Promise<unknown> {
+/** Eine Datei bzw. ein Stück davon roh senden; `kopf` für weitere Köpfe (z. B. die Prüfsumme eines Stücks, #2270). */
+export async function sendeDatei(
+  url: string,
+  datei: Blob,
+  methode: 'POST' | 'PUT' = 'POST',
+  kopf: Record<string, string> = {},
+): Promise<unknown> {
   let r: Response;
   try {
     r = await fetch(url, {
       method: methode,
       credentials: 'same-origin',
       body: datei,
-      headers: { 'x-dms': '1', 'x-sprache': sprache(), 'content-type': 'application/octet-stream' },
+      headers: {
+        'x-dms': '1',
+        'x-sprache': sprache(),
+        'content-type': 'application/octet-stream',
+        ...(einrichtungscode ? { 'x-einrichtungscode': einrichtungscode } : {}),
+        ...kopf,
+      },
     });
   } catch {
     erreichbarkeit.ausfall();

@@ -9,6 +9,8 @@ import type { Auftrag } from '../../../shared/src/auftrag';
 import type { BudgetStand, KostenEinstellung } from '../../../shared/src/extern';
 import type { Notfallkontakt, NotfallkontaktEingabe, NotfallkontakteStand, NotfallMailStand } from '../../../shared/src/notfallkontakte';
 import { anfrage } from './anfrage';
+/** Sicherungen im Ordner haben sich geändert (#2270): wer eine Liste zeigt, lädt sie neu. */
+export const SICHERUNGEN_GEAENDERT = 'dms:sicherungen-geaendert';
 import { beobachte } from '../auftrag-fertig';
 import type { ExportUmzug, KontaktZuordnung, VollexportStand, WartungOeffentlich } from './konto';
 import type { EinrichtungStand, MailSuche, SicherungSchlank, SicherungsMeta, Verbindung, WhLauf } from './einrichtung';
@@ -647,7 +649,12 @@ export const betriebApi = {
   probeLauf: () => anfrage<WhLauf | null>('GET', '/api/werkbank/sicherung/probe'),
   probePlan: (p: { aktiv?: boolean; wochentag?: number; uhrzeit?: string }) =>
     anfrage<unknown>('PUT', '/api/werkbank/sicherung/probe-plan', p),
-  sicherungLoeschen: (name: string) => anfrage<null>('DELETE', `/api/werkbank/sicherung/${encodeURIComponent(name)}`),
+  // #2270: Die Liste unter „Wiederherstellen“ lädt danach neu – sonst bot sie die gelöschte Sicherung weiter an.
+  sicherungLoeschen: async (name: string) => {
+    await anfrage<null>('DELETE', `/api/werkbank/sicherung/${encodeURIComponent(name)}`);
+    dispatchEvent(new Event(SICHERUNGEN_GEAENDERT));
+    return null;
+  },
   /** Herunterladen (#975): die verschlüsselte Datei (heikle Handlung, frische Anmeldung); sie genügt zum Einspielen (#1611). */
   sicherungDateiUrl: (name: string) => `/api/werkbank/sicherung/${encodeURIComponent(name)}/datei`,
   werkbankWartung: () => anfrage<WartungWerkbank>('GET', '/api/werkbank/wartung'),

@@ -255,7 +255,7 @@
   "assistent.die-datenbank-ist-verbunden-2": "The database is connected and still empty.",
   "assistent.neu-einrichten": "Set up new",
   "assistent.aus-einer-sicherung-wiederherstellen": "Restore from a backup",
-  "assistent.neues-nas-alte-sicherung": "New device, old backup: put it in the backup folder (in the container /data/sicherung; at a cloud provider you upload it to the volume there) and have the emergency sheet ready. Afterwards you sign in with your previous credentials.",
+  "assistent.neues-nas-alte-sicherung": "New device, old backup: put it in the backup folder (in the container /data/sicherung) – or upload it in the browser in the next step if you have no access to the server's files (e.g. at a cloud provider) – and have the emergency sheet ready. Afterwards you sign in with your previous credentials.",
   "assistent.einrichtungscode": "Setup code",
   "assistent.damit-niemand-sonst-im": "So that nobody else in the network sets up your Ablago, it first asks for a code. Ablago stored it in two places at start-up:",
   "assistent.im-protokoll-des-containers": "In the container’s log.",

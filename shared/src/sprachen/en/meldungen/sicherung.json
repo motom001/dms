@@ -249,5 +249,15 @@
   "sicherung.huelle.mehrere": "This ZIP contains several backups. Put each one into the backup folder on its own.",
   "sicherung.huelle.gepackt": "In this ZIP, “{datei}” has been packed again (compressed or encrypted). Unpack it and put only “{datei}” into the backup folder – or use the ZIP as Ablago downloaded it.",
   "wiederherstellung.aus-zip": "The backup is in the ZIP “{zip}”. Before restoring, Ablago checks it against the checksum from angaben.json.",
-  "wiederherstellung.aus-zip-ohne-angaben": "The backup is in the ZIP “{zip}”, without a readable angaben.json. Ablago reads version and scope from the backup itself with the key."
+  "wiederherstellung.aus-zip-ohne-angaben": "The backup is in the ZIP “{zip}”, without a readable angaben.json. Ablago reads version and scope from the backup itself with the key.",
+  "sicherung.hochladen.datei-ungueltig": "Only Ablago backups can be uploaded: the file “….dms-sicherung”, the “….json” next to it or the downloaded “….zip” – with letters, digits, dots, hyphens and underscores in the name.",
+  "sicherung.hochladen.groesse-ungueltig": "The size of the file is missing or does not fit (a .json has at most 1 MB).",
+  "sicherung.hochladen.schon-da": "“{datei}” is already in the backup folder. Pick it in the list or delete the existing one first.",
+  "sicherung.hochladen.platz": "There is not enough space in the backup folder for this file.",
+  "sicherung.hochladen.nicht-begonnen": "This upload has not been started (or no longer exists) – please choose the file again.",
+  "sicherung.hochladen.stueck-beschaedigt": "A part arrived damaged (checksum differs) – it is sent again.",
+  "sicherung.hochladen.json-ungueltig": "The .json is not a readable description of a backup.",
+  "sicherung.hochladen.keine-zip": "The file is not a ZIP.",
+  "sicherung.hochladen.keine-sicherung": "The file is not an Ablago backup (its beginning does not match).",
+  "sicherung.hochladen.pruefsumme": "The backup does not match the .json next to it (checksum differs) – it is incomplete or damaged. Download it again."
 }

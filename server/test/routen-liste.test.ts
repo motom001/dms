@@ -82,6 +82,14 @@ const OFFEN: Record<string, string> = {
   'POST /api/wiederherstellung/abschluss-gesehen': 'Wiederherstellungsbildschirm schließen; nur wenn keine läuft',
   'GET /api/wiederherstellung/sicherungen': 'Frisches System: mit Einrichtungscode, sonst Admin mit „Sicherung“',
   'POST /api/wiederherstellung/abgleich': 'Frisches System: mit Einrichtungscode, sonst Admin mit „Sicherung“',
+  'POST /api/wiederherstellung/hochladen':
+    'Sicherung hochladen (#2270): frisches System mit Einrichtungscode, sonst Admin mit „Sicherung“ im Verwaltungsmodus',
+  'PUT /api/wiederherstellung/hochladen/:datei':
+    'Sicherung hochladen (#2270): frisches System mit Einrichtungscode, sonst Admin mit „Sicherung“ im Verwaltungsmodus',
+  'POST /api/wiederherstellung/hochladen/:datei/fertig':
+    'Sicherung hochladen (#2270): frisches System mit Einrichtungscode, sonst Admin mit „Sicherung“ im Verwaltungsmodus',
+  'DELETE /api/wiederherstellung/hochladen/:datei':
+    'Sicherung hochladen (#2270): frisches System mit Einrichtungscode, sonst Admin mit „Sicherung“ im Verwaltungsmodus',
   'POST /api/wiederherstellung/start': 'Frisches System: mit Einrichtungscode, sonst Admin mit „Sicherung“ und frischer Anmeldung',
   'GET /api/oauth/postfach/rueckruf': 'Rückruf des Mail-Anbieters; state, Bindungs-Cookie und Person werden geprüft',
   'GET /api/openapi.json': 'Beschreibung der öffentlichen API',

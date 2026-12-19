@@ -244,6 +244,8 @@ export const WERKZEUG_RAHMEN_MAX = 4 * MB;
 
 /** Stücke beim Hochladen einer Sicherung außer Haus (#585). */
 export const STUECK_MAX = 8 * MB;
+/** Die .json neben einer Sicherung beim Hochladen im Browser (#2270): schlanke oder volle Metadaten. */
+export const SICHERUNG_JSON_MAX = 1 * MB;
 /** Kopf einer Sicherungsdatei. */
 export const SICHERUNGSKOPF_MAX = 64 * KB;
 /** Frei bleiben muss mindestens so viel über dem, was ein Export oder eine Wiederherstellung braucht. */
