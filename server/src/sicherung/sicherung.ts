@@ -17,6 +17,7 @@ import {
   vermerkeFehlschlag,
 } from './sicherung-hilfen';
 import { EntfernteSicherungen } from './sicherung-entfernt';
+import { SicherungHochladen } from './sicherung-hochladen';
 import { wochentagVon, laufeFaellige, einstellungsMerker } from '../zeitplan/zeitplan';
 
 export {
@@ -54,6 +55,8 @@ export class Sicherung extends SicherungExtern {
   extern: ExternAnbindung | null = null;
   /** Entfernte Sicherungen (#976): auflisten und zurückholen. */
   readonly entfernt = new EntfernteSicherungen(this);
+  /** Sicherung im Browser hochladen (#2270): in Stücken in den Sicherungsordner. */
+  readonly hochladen = new SicherungHochladen(this);
 
   constructor(
     /** Ordner der Sicherungen (eigenes Volume). */

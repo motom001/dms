@@ -49,6 +49,20 @@ export abstract class WiederherstellungBasis {
     return 'laufend' as const;
   }
 
+  /**
+   * Sicherung hochladen (#2270): frisches System mit dem Einrichtungscode, laufendes System nur ein Administrator mit
+   * Recht auf „Sicherung“ im Verwaltungsmodus – ohne Wartungsmodus, denn Hochladen legt nur eine Datei in den
+   * Sicherungsordner und ändert sonst nichts.
+   */
+  async pruefeHochladen(admin: boolean, einrichtungscode?: unknown) {
+    if (await this.q.einrichtungNoetig()) {
+      await this.q.pruefeCode?.(einrichtungscode);
+      return 'frisch' as const;
+    }
+    if (!admin) throw new Fachfehler(403, t('meldungen.wiederherstellung.das-geht-nur-im'));
+    return 'laufend' as const;
+  }
+
   /* ---------- Abgleich ---------- */
 
   async abgleich(name: string, schluesselText?: string): Promise<Abgleich> {

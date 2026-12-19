@@ -243,6 +243,7 @@ const OHNE_TUER = {
     sicherung-entfernt
     sicherung-extern
     sicherung-hilfen
+    sicherung-hochladen
     sicherung-huelle
     sicherungsformat
     wiederherstellung

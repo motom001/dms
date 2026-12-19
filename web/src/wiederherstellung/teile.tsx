@@ -1,14 +1,16 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { einrichtungApi, type WhAbgleich, type WhSicherung } from '../api/einrichtung';
+import { SICHERUNGEN_GEAENDERT } from '../api/betrieb';
 import { t, tn } from '../sprache';
 import { Etikett, etikettArt, Feld, FeldGruppe, HakenFeld, Knopf } from '../bausteine';
 import { gebietsschema } from '../../../shared/src/sprache';
 import { ApiFehler } from '../api/anfrage';
 import { rueckfrage } from '../rueckfrage';
+import { inReihenfolge, ladeHoch } from './hochladen';
 
 /**
  * Teile des Wiederherstellungs-Assistenten (#1279 aus wiederherstellen.tsx gezogen): Laden und Abgleich (Hook),
- * Liste der Sicherungen, Abgleich damals/heute und Schlüssel vom Notfallblatt.
+ * Liste der Sicherungen, Hochladen (#2270), Abgleich damals/heute und Schlüssel vom Notfallblatt.
  */
 
 export const zeit = (iso: string) => new Date(iso).toLocaleString(gebietsschema(), { dateStyle: 'medium', timeStyle: 'short' });
@@ -58,6 +60,10 @@ export function useWiederherstellung(frisch: boolean, gestartet: () => void) {
   }, []);
   useEffect(() => {
     void laden();
+    // Gelöscht in Werkbank → Sicherung (#2270): nicht weiter anbieten.
+    const neu = () => void laden();
+    addEventListener(SICHERUNGEN_GEAENDERT, neu);
+    return () => removeEventListener(SICHERUNGEN_GEAENDERT, neu);
   }, [laden]);
 
   async function waehle(name: string, mitSchluessel?: string) {
@@ -347,5 +353,98 @@ export function SicherungsAngaben({ abgleich }: { abgleich: WhAbgleich }) {
         </>
       )}
     </dl>
+  );
+}
+
+/**
+ * Sicherung im Browser hochladen (#2270): für Server ohne Zugriff auf ihre Dateien (Container beim Cloud-Anbieter).
+ * Ablago nimmt die Datei in Stücken an, prüft jedes Stück (Prüfsumme) und am Ende die ganze Datei, und legt sie in den
+ * Sicherungsordner; danach steht sie in der Liste darüber. Bricht die Verbindung ab, geht es an der letzten Stelle weiter.
+ */
+export function SicherungHochladen({ w }: { w: Wiederherstellung }) {
+  const [stand, setStand] = useState<{ datei: string; bytes: number; gesamt: number } | null>(null);
+  const [fehler, setFehler] = useState<string>();
+  const [fertig, setFertig] = useState<string[]>([]);
+  const abbruch = useRef({ ab: false });
+
+  async function hochladen(dateien: File[]) {
+    if (!dateien.length) return;
+    const halt = { ab: false };
+    abbruch.current = halt;
+    setFehler(undefined);
+    setFertig([]);
+    try {
+      for (const d of inReihenfolge(dateien)) {
+        const ok = await ladeHoch(einrichtungApi, d, halt, (bytes) => setStand({ datei: d.name, bytes, gesamt: d.size }));
+        if (!ok) break;
+        setFertig((f) => [...f, d.name]);
+      }
+    } catch (e) {
+      setFehler((e as Error).message);
+    } finally {
+      setStand(null);
+      w.setAbgleich(null);
+      w.setGewaehlt(null);
+      await w.laden();
+    }
+  }
+
+  return (
+    <div className="stapel klein-abstand">
+      <h3 className="h3">{t('oberflaeche.wiederherstellen.hochladen.titel')}</h3>
+      <p className="leise klein">
+        {tn('oberflaeche.wiederherstellen.hochladen.text', {
+          span: <span className="mono">.zip</span>,
+          span2: <span className="mono">.dms-sicherung</span>,
+          span3: <span className="mono">.json</span>,
+        })}
+      </p>
+      {stand ? (
+        <div className="stapel" role="status" aria-live="polite">
+          <p className="klein">
+            {t('oberflaeche.wiederherstellen.hochladen.laeuft', {
+              datei: stand.datei,
+              bytes: groesse(stand.bytes),
+              gesamt: groesse(stand.gesamt),
+            })}
+          </p>
+          <progress max={stand.gesamt} value={stand.bytes} />
+          <div className="knoepfe">
+            <Knopf
+              onClick={() => {
+                abbruch.current.ab = true;
+              }}>
+              {t('oberflaeche.wiederherstellen.hochladen.abbrechen')}
+            </Knopf>
+          </div>
+        </div>
+      ) : (
+        <Feld beschriftung={t('oberflaeche.wiederherstellen.hochladen.datei')}>
+          {(v) => (
+            <input
+              {...v}
+              type="file"
+              multiple
+              accept=".dms-sicherung,.json,.zip,application/zip,application/json"
+              onChange={(x) => {
+                const liste = [...(x.target.files ?? [])];
+                x.target.value = '';
+                void hochladen(liste);
+              }}
+            />
+          )}
+        </Feld>
+      )}
+      {fertig.length > 0 && !stand && (
+        <p className="klein" role="status">
+          {t('oberflaeche.wiederherstellen.hochladen.fertig', { dateien: fertig.join(', ') })}
+        </p>
+      )}
+      {fehler && (
+        <p className="fehlertext" role="alert">
+          {fehler}
+        </p>
+      )}
+    </div>
   );
 }

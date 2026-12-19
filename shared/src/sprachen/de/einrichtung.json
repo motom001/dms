@@ -250,7 +250,7 @@
   "assistent.die-datenbank-ist-verbunden-2": "Die Datenbank ist verbunden und noch leer.",
   "assistent.neu-einrichten": "Neu einrichten",
   "assistent.aus-einer-sicherung-wiederherstellen": "Aus einer Sicherung wiederherstellen",
-  "assistent.neues-nas-alte-sicherung": "Neues Gerät, alte Sicherung: Lege sie in den Sicherungsordner (im Container /data/sicherung; bei einem Cloud-Anbieter lädst du sie dort ins Volume hoch) und halte das Notfallblatt bereit. Danach meldest du dich mit den bisherigen Zugangsdaten an.",
+  "assistent.neues-nas-alte-sicherung": "Neues Gerät, alte Sicherung: Lege sie in den Sicherungsordner (im Container /data/sicherung) – oder lade sie im nächsten Schritt im Browser hoch, wenn du keinen Zugriff auf die Dateien des Servers hast (z. B. bei einem Cloud-Anbieter) – und halte das Notfallblatt bereit. Danach meldest du dich mit den bisherigen Zugangsdaten an.",
   "assistent.einrichtungscode": "Einrichtungscode",
   "assistent.damit-niemand-sonst-im": "Damit niemand sonst im Netz dein Ablago einrichtet, fragt es zuerst nach einem Code. Den hat Ablago beim Start an zwei Stellen hinterlegt:",
   "assistent.im-protokoll-des-containers": "Im Protokoll des Containers.",

@@ -7,6 +7,7 @@ import { Symbol, type SymbolName } from './Symbol';
 import {
   AbgleichTabelle,
   SchluesselFormular,
+  SicherungHochladen,
   SicherungsAngaben,
   SicherungsListe,
   SicherungsOrdner,
@@ -121,6 +122,7 @@ export function WiederherstellungsAssistent({
         </p>
       )}
       <SicherungsListe w={w} />
+      {!abgleich && <SicherungHochladen w={w} />}
 
       {abgleich && <AbgleichAnsicht w={w} abgleich={abgleich} frisch={frisch} abbrechen={abbrechen} />}
       {!abgleich && abbrechen && (

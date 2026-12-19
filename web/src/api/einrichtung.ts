@@ -4,7 +4,7 @@ import type { LasttestStandMitAblauf } from '../../../shared/src/lasttestablauf'
 import type { AblaufEingabe, AblaufPlan, InstalliertesPaket, Katalog, KatalogStufen } from '../../../shared/src/pakete';
 import type { PaketeGrenze } from '../../../shared/src/darf';
 import type { DateiFehler, Einrichtungsplan, Planprobleme } from '../../../shared/src/einrichtungsplan';
-import { anfrage } from './anfrage';
+import { anfrage, sendeDatei } from './anfrage';
 import type { AnbindungAnsicht } from './konto';
 import type { PaketVorschau } from './pakete';
 
@@ -72,6 +72,12 @@ export interface SicherungSchlank {
 }
 /** Wiederherstellen (#107) und Probe (#109). */
 /** Eine Sicherung zur Auswahl; `huelle` (#1721): Sie liegt in einer ZIP im Sicherungsordner – oder lässt sich daraus nicht einspielen. */
+/** Stand beim Hochladen einer Sicherung (#2270): ab `versatz` schickt die Oberfläche weiter. */
+export interface WhHochladestand {
+  datei: string;
+  versatz: number;
+  groesse: number;
+}
 export interface WhSicherung {
   name: string;
   bytes: number;
@@ -193,4 +199,16 @@ export const einrichtungApi = {
     anfrage<WhAbgleich>('POST', '/api/wiederherstellung/abgleich', { name, ...(schluessel ? { schluessel } : {}) }),
   whStart: (d: { name: string; schluessel?: string; bestaetigt?: boolean; vorherSichern?: boolean }) =>
     anfrage<WhLauf>('POST', '/api/wiederherstellung/start', d),
+  // Sicherung im Browser hochladen (#2270): beginnen (oder fortsetzen), Stücke bis 8 MB, abschließen, verwerfen.
+  whHochladen: (datei: string, groesse: number) => anfrage<WhHochladestand>('POST', '/api/wiederherstellung/hochladen', { datei, groesse }),
+  whHochladenStueck: (datei: string, versatz: number, stueck: Blob, sha256?: string) =>
+    sendeDatei(
+      `/api/wiederherstellung/hochladen/${encodeURIComponent(datei)}?versatz=${versatz}`,
+      stueck,
+      'PUT',
+      sha256 ? { 'x-dms-sha256': sha256 } : {},
+    ) as Promise<WhHochladestand>,
+  whHochladenFertig: (datei: string) =>
+    anfrage<{ datei: string; sha256: string }>('POST', `/api/wiederherstellung/hochladen/${encodeURIComponent(datei)}/fertig`),
+  whHochladenVerwerfen: (datei: string) => anfrage<null>('DELETE', `/api/wiederherstellung/hochladen/${encodeURIComponent(datei)}`),
 };
