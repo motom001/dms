@@ -23,7 +23,7 @@ import type { Betrag, Feld } from '../model';
 import { t } from '../texte';
 import { alleBetraege, ausschnitt, istIban, type Sicherheit } from './angaben';
 import type { Erkennungsart } from './arten';
-import { feldWoerter } from './beschriftet';
+import { feldWoerter, feldWorteFuerEinheit } from './beschriftet';
 import { gespeichert, ohneTag } from '../monatsdatum';
 import { positionsSumme } from './positionen';
 
@@ -203,4 +203,38 @@ function pruefePositionsSumme(v: Record<string, PlausiVorschlag>, lage: PlausiLa
   x.wert = typeof x.wert === 'number' ? alt.wert.betrag : alt.wert;
   x.sicherheit = 'mittel';
   x.fundstelle = ausschnitt(lage.text, alt.i, alt.laenge);
+}
+
+/** Wörter eines Zählerstands (#2187): Er wächst nur – Kilometerstand, Laufleistung, Zählerstand. */
+const ZAEHLER = /kilometerstand|km-st|kilometer-stand|laufleistung|tachostand|z(?:ä|ae|a)hlerstand/;
+
+/**
+ * Ist das Feld ein Stand, der nur wächst (#2187)? Ein Zahlfeld, dessen Bezeichnung, Schlüssel oder Erkennungswörter einen
+ * Kilometer- oder Zählerstand nennen. Ein kleinerer Wert als ein früherer zum selben Fahrzeug ist dann nicht sicher.
+ */
+export function istZaehlerstand(f: Feld): boolean {
+  return f.typ === 'zahl' && ZAEHLER.test(feldWorteFuerEinheit(f).replace(/_/g, ''));
+}
+
+/** Ein früherer Stand zum Vergleich (#2187): Wert und Datum der anderen Mappe. */
+export interface FruehererStand {
+  wert: number;
+  datum: string;
+}
+
+/**
+ * Zählerstand gegen frühere Stände prüfen (#2187): Ist der vorgeschlagene Wert kleiner als ein Stand, der vorher (früheres
+ * Datum) zum selben Bezug abgelegt wurde, ist er höchstens „unsicher“ – die Texterkennung hat sich wohl verlesen.
+ */
+export function pruefeZaehlerstand(
+  x: PlausiVorschlag,
+  datum: string,
+  frueher: readonly FruehererStand[],
+  format: (n: number) => string,
+): boolean {
+  if (typeof x.wert !== 'number') return false;
+  const groesser = frueher.filter((s) => s.datum < datum && s.wert > (x.wert as number)).sort((a, b) => b.wert - a.wert)[0];
+  if (!groesser) return false;
+  senke(x, t('gemeinsam.erkennung.plausibel-zaehler', { wert: format(groesser.wert) }));
+  return true;
 }

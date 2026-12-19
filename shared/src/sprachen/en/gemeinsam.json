@@ -470,6 +470,8 @@
   "erkennung.plausibel-vor-brief": "“{feld}” is before the date of the letter – please check",
   "erkennung.plausibel-zukunft": "Date is far in the future – please check",
   "erkennung.plausibel-frueh": "Date is very far in the past – please check",
+  "erkennung.plausibel-zaehler": "Lower than an earlier reading ({wert}) – please check",
+  "erkennung.zahl-getrennt": "Number read with a space in it – please check",
   "erechnung.quelle": "E-invoice",
   "erechnung.gutschrift": "Credit note according to the e-invoice – taken over as a negative amount",
   "erechnung.netto": "Net amount",
