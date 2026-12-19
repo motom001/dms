@@ -183,6 +183,7 @@ export class Datenbankpruefung {
   private seit: number | null = null;
 
   constructor(
+    // oxlint-disable-next-line no-unused-private-class-members -- used as tagged template this.sql`…` in jetzt(); oxlint 1.98 misses that
     private sql: postgres.Sql,
     private o: { gueltigMs?: number; grenzeMs?: number; jetzt?: () => number } = {},
   ) {}

@@ -426,11 +426,7 @@ export class Dienst extends DienstBauteile {
   /** Mail an die Verwaltenden eines Bereichs (#995) – beim Start verbunden (start/dienst.ts), sonst keine. */
   protected verwaltungsmail?: (bereich: string) => (betreff: MailText, text: MailText) => Promise<void>;
 
-  constructor(
-    grundRepo: Repo,
-    private dateien: Dateispeicher,
-    opt: DienstOptionen = {},
-  ) {
+  constructor(grundRepo: Repo, dateien: Dateispeicher, opt: DienstOptionen = {}) {
     super();
     this.verbindeStand(grundRepo);
     this.kern = this.baueKern(grundRepo, dateien, opt);

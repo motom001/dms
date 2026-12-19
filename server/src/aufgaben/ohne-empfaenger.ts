@@ -48,9 +48,6 @@ export class OhneEmpfaenger {
   private name(benutzerId: string | null): Promise<string> {
     return this.kern.name(benutzerId);
   }
-  private notiere(...a: Parameters<MappenHistorie['notiere']>) {
-    return this.teile.historie.notiere(...a);
-  }
   private get einstellungen() {
     return this.kern.einstellungen;
   }

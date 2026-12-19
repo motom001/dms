@@ -64,7 +64,6 @@ import {
 import { geschwaerztName, kannSchwaerzen } from '../../../shared/src/schwaerzen';
 import { heuteIn } from '../../../shared/src/sichten';
 import type { VollexportQuellen } from './vollexport';
-import type { DatenschutzAnschluss } from './anschluss';
 import type { OrganisationDienst } from '../organisation';
 import { AuskunftAnfragen } from './anfragen';
 
@@ -91,7 +90,6 @@ export class DatenschutzDienst {
   constructor(
     private readonly kern: Kern,
     private readonly teile: DatenschutzTeile,
-    private readonly anschluss: DatenschutzAnschluss,
   ) {}
 
   /** Auskunftsanfragen aus Automatisierungen (#669). */

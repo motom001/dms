@@ -119,9 +119,6 @@ export class PostDienst {
   private get ocr() {
     return this.teile.dokumente.ocr;
   }
-  private get konten() {
-    return this.anschluss.konten();
-  }
   private inTransaktion<T>(f: () => Promise<T>): Promise<T> {
     return this.kern.inTransaktion(f);
   }
