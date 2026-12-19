@@ -36,7 +36,7 @@ function daten(): Datenquelle {
   };
 }
 
-async function aufbau(o: { pakete?: Array<{ id: string; name: string; adresse: string | null }> } = {}) {
+async function aufbau(o: { pakete?: Array<{ id: string; name: string; adresse: string | null; eingerichtet?: boolean; holen?: boolean }> } = {}) {
   const wurzel = await mkdtemp(join(tmpdir(), 'dms-extern-'));
   ordnerListe.push(wurzel);
   const einstellungen = speicherEinstellungen();
@@ -53,7 +53,7 @@ async function aufbau(o: { pakete?: Array<{ id: string; name: string; adresse: s
     umgebung: async () => ({ dms: '0.142.0', node: '24', system: 'Linux', architektur: 'x64' }),
     anAdmins: async (betreff, text) => { mails.push({ betreff: mailText(betreff), text: mailText(text) }); },
   });
-  const gemeldet: Array<SchlankeMetadaten & { name: string }> = [];
+  const gemeldet: Array<SchlankeMetadaten & { name: string; an?: string[] }> = [];
   const pakete = o.pakete ?? [{ id: 'sicherung_webdav', name: 'Sicherungsziel WebDAV', adresse: 'https://cloud.example.org' }];
   const ext: ExternAnbindung = { pakete: async () => pakete, melde: async (d) => { gemeldet.push(d); } };
   s.extern = ext;
@@ -67,7 +67,8 @@ describe('Sicherung außer Haus (#585)', () => {
     const meta = await sichere();
     assert.equal(gemeldet.length, 1);
     const d = gemeldet[0];
-    assert.deepEqual(Object.keys(d).sort(), ['beginn', 'datei', 'format', 'groesse', 'name', 'schlank', 'sha256', 'verschluesselung']);
+    assert.deepEqual(Object.keys(d).sort(), ['an', 'beginn', 'datei', 'format', 'groesse', 'name', 'schlank', 'sha256', 'verschluesselung']);
+    assert.deepEqual(d.an, ['sicherung_webdav'], 'Empfänger nur für den Verteiler');
     assert.equal(d.datei, meta.datei);
     assert.equal(d.sha256, meta.sha256);
     assert.equal(d.groesse, meta.groessen.sicherungBytes);
@@ -86,6 +87,44 @@ describe('Sicherung außer Haus (#585)', () => {
     assert.equal(gemeldet.length, 0);
     assert.equal((await s.liste())[0].extern, undefined);
     assert.equal((await s.zustand()).extern, null);
+  });
+
+  it('#2269: Ziel mit leeren Pflichtfeldern („Später ausfüllen“) – kein Ereignis, kein „wartet“, kein Fehler, einmal als nicht eingerichtet', async () => {
+    const pakete = [
+      { id: 'sicherung_s3', name: 'Sicherungsziel S3-kompatibel', adresse: 'https://s3.example.org', eingerichtet: true },
+      { id: 'sicherung_webdav', name: 'Sicherungsziel WebDAV', adresse: null, eingerichtet: false },
+    ];
+    const { s, gemeldet, sichere, stelle } = await aufbau({ pakete });
+    const meta = await sichere();
+    assert.deepEqual(gemeldet[0].an, ['sicherung_s3']);
+    const e = (await s.liste())[0];
+    assert.deepEqual(Object.keys(e.extern!), ['sicherung_s3'], 'kein Stand „offen“ für das Ziel ohne Einstellungen');
+    const name = meta.datei.replace('.dms-sicherung', '');
+    await assert.rejects(s.externMeta('sicherung_webdav', name), /403|nicht/i);
+    await s.externRueckmeldung('sicherung_s3', name, { status: 'geprueft', pruefung: 'pruefsumme' });
+    const z = await s.zustand();
+    assert.equal(z.extern?.fehler, null);
+    assert.equal(z.extern?.letzte?.paket, 'sicherung_s3');
+    assert.deepEqual(
+      z.extern?.ziele.map((x) => [x.id, x.eingerichtet]),
+      [
+        ['sicherung_s3', true],
+        ['sicherung_webdav', false],
+      ],
+    );
+    // Nur ein Ziel ohne Einstellungen: es zählt nicht als Kopie außer Haus.
+    pakete.splice(0, 1);
+    stelle(new Date('2026-11-02T04:00:00Z'));
+    await sichere();
+    assert.equal(gemeldet.length, 1, 'kein Ereignis ohne eingerichtetes Ziel');
+    assert.equal((await s.liste())[0].extern, undefined);
+    assert.equal(await s.nurNeuesteMoeglich(), false);
+    // Einstellungen ausgefüllt: es nimmt wieder teil.
+    pakete[0].eingerichtet = true;
+    stelle(new Date('2026-11-02T05:00:00Z'));
+    await sichere();
+    assert.deepEqual(gemeldet.at(-1)!.an, ['sicherung_webdav']);
+    assert.equal((await s.liste())[0].extern?.sicherung_webdav.status, 'offen');
   });
 
   it('liest nur die gemeldete Sicherung, in Stücken, genau die verschlüsselte Datei', async () => {

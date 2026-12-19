@@ -80,6 +80,8 @@ export interface Sicherungsziel {
   name: string;
   adresse: string | null;
   ziel?: string | null;
+  /** #2269: false, solange Pflichtfelder leer sind („Später ausfüllen“). */
+  eingerichtet?: boolean;
 }
 export interface ExternZustand {
   ziele: Sicherungsziel[];

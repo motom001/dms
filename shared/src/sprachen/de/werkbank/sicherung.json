@@ -2,6 +2,8 @@
   "sicherung.extern.titel": "Außer Haus",
   "sicherung.extern.ohne": "Noch keine Kopie außer Haus eingerichtet. Läuft Ablago auf einem NAS mit Sicherungs-App, kopiert die App den Sicherungsordner. Ohne sie (Raspberry Pi, gemieteter Server) bringt ein Paket wie „Sicherungsziel WebDAV“ jede Sicherung auf Nextcloud, ein NAS oder zum Hoster und prüft sie dort.",
   "sicherung.extern.pakete": "Zu den Paketen",
+  "sicherung.extern.nicht-eingerichtet": "noch nicht eingerichtet",
+  "sicherung.extern.nicht-eingerichtet.einstellen": "Einstellungen ausfüllen",
   "sicherung.extern.letzte": "Letzte Kopie außer Haus",
   "sicherung.extern.letzte.wert": "Sicherung vom {datum}",
   "sicherung.extern.letzte.keine": "noch keine",
