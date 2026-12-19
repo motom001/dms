@@ -41,6 +41,8 @@ The section **Off site** names the target and the last copy (**Last off-site cop
 
 The email only names the target, never credentials. A single failed attempt that the next retry fixes is only shown in the workbench.
 
+If you chose **Fill in later** when installing a target, it does not take part yet: Ablago sends it no backups and does not ask it for its list. The section **Off site** shows it once as "not set up yet – Fill in settings", without an error and without "waiting" next to the backups. As soon as the required fields are filled in, it gets the next backup.
+
 The [emergency sheet](verschluesselung.md#notfallblatt) names the target (package and address) **without a password**, plus the sentence: *The workbench's key is not on the target. You only open the copy with the key from this sheet.* Download it anew after setting up.
 
 ## Backups that only exist off-site { #nur-ausser-haus }

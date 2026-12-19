@@ -36,7 +36,7 @@ function daten(): Datenquelle {
 }
 
 /** Ziel außer Haus im Speicher: Dateien wie auf einem WebDAV-Ordner, dazu die Aufträge eines Pakets. */
-type Ziel = { dateien: Map<string, Buffer>; meta: Map<string, unknown>; holen: boolean; verfaelschen?: boolean; stueck?: number };
+type Ziel = { dateien: Map<string, Buffer>; meta: Map<string, unknown>; holen: boolean; verfaelschen?: boolean; stueck?: number; eingerichtet?: boolean };
 
 async function aufbau(ziel: Ziel) {
   const wurzel = await mkdtemp(join(tmpdir(), 'dms-entfernt-'));
@@ -53,7 +53,7 @@ async function aufbau(ziel: Ziel) {
   });
   const aufrufe: Array<Record<string, unknown>> = [];
   s.extern = {
-    pakete: async () => [{ id: 'webdav', name: 'Sicherungsziel WebDAV', adresse: 'https://cloud.example.org', holen: ziel.holen }],
+    pakete: async () => [{ id: 'webdav', name: 'Sicherungsziel WebDAV', adresse: 'https://cloud.example.org', holen: ziel.holen, eingerichtet: ziel.eingerichtet }],
     melde: async () => {},
     holen: async (paket, e) => {
       aufrufe.push(e);
@@ -101,6 +101,16 @@ describe('Entfernte Sicherungen (#976)', () => {
     assert.equal(e.ziel, 'WebDAV https://cloud.example.org/Ablago');
     assert.match(e.sha256 ?? '', /^[0-9a-f]{64}$/);
     await assert.rejects(s.entfernt.hole(name, 'webdav', 'markus@example.org'), /kann Sicherungen nicht zurückholen/);
+  });
+
+  it('#2269: Ziel ohne Einstellungen wird nicht gefragt – keine Warnung „Die Liste kam nicht“', async () => {
+    const ziel: Ziel = { dateien: new Map(), meta: new Map(), holen: true };
+    const { s, aufrufe } = await aufbau(ziel);
+    ziel.eingerichtet = false;
+    const vorher = aufrufe.length;
+    const st = (await s.entfernt.stand([], true))!;
+    assert.deepEqual(st.fehler, []);
+    assert.equal(aufrufe.length, vorher, 'kein Auftrag „auflisten“');
   });
 
   it('„Letzte Kopie außer Haus“ (#1327): Kopie erfolgreich, lokale Sicherung weggeräumt – die Anzeige zeigt die Kopie mit Datum und Ziel', async () => {

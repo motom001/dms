@@ -4,7 +4,7 @@
  */
 import { hatSchnittstelle } from '../../../shared/src/pakete';
 import { paketEinstellungen } from '../pakete/index';
-import { adressfelder } from '../../../shared/src/paketeinstellungen';
+import { adressfelder, fehlendePflicht } from '../../../shared/src/paketeinstellungen';
 import { tDe } from '../sprache/sprache';
 import { Systemlast } from '../system/systemlast';
 import { Fehlermeldungen, pgFehlerRepo } from '../system/fehlermeldungen';
@@ -73,7 +73,9 @@ export function verbindePakete(bisher: Bisher) {
                   .map((f) => werte[f.schluessel])
                   .find((v): v is string => typeof v === 'string' && !!v) ?? null)
               : null;
-            return { id: p.id, name: p.name, adresse, holen: hatSchnittstelle(p.laeufer, 'dms:sicherung-holen') };
+            // #2269: Pflichtfelder leer („Später ausfüllen“) – noch nicht eingerichtet, keine Kopie, keine Liste.
+            const eingerichtet = !p.einstellungen || fehlendePflicht(p.einstellungen, werte).length === 0;
+            return { id: p.id, name: p.name, adresse, holen: hatSchnittstelle(p.laeufer, 'dms:sicherung-holen'), eingerichtet };
           }),
       ),
     melde: (daten) => dienst.kern.ereignis('sicherung.fertig', { ...daten }),
