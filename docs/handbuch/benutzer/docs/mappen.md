@@ -99,7 +99,7 @@ Hast du eine **Visitenkarte**, einen Kassenbon oder einen Brief vor dir, musst d
 | Zeitraum | Zahl und Einheit, z. B. `3` und *Monate* für eine Kündigungsfrist |
 | Prozent | die Zahl, z. B. `19` oder `7,5` – „19 %“ geht auch |
 | Datum | tippen (Tag, Monat, Jahr) oder im Kalender wählen – ein Klick ins Feld oder auf das Kalendersymbol öffnet ihn, vor jeder Woche steht die Kalenderwoche. Manche Datumsfelder brauchen nur **Monat und Jahr**, etwa *Nächste HU*: Dort tippst du `04/2028` (auch `4/2028` oder `04.2028`), im Kalender wählt jeder Tag seinen Monat, und angezeigt wird „04/2028“. Für Erinnerungen und Listen zählt der letzte Tag des Monats. |
-| Ja/Nein | Haken setzen |
+| Ja/Nein | Haken setzen. Ein Haken, den nie jemand gesetzt hat, ist leer: Ablago und Pakete dürfen ihn füllen. Erst wenn du ihn setzt oder wieder wegnimmst, steht „Ja“ oder „Nein“ fest. |
 | Auswahlliste | einen Wert (oder mehrere) aus der Liste wählen |
 | Verweis | eine andere Mappe suchen und wählen (siehe unten) |
 | Passwort | eintippen; gespeichert wird es verschlüsselt (siehe unten) |

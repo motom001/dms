@@ -93,6 +93,8 @@ export class Erkennung extends ErkennungPost {
       (typId, e) => this.fuerTyp(typId, e),
       // Ohne Rückfrage nur je Mappentyp (#1695): Selbsttest und Korrektur-Protokoll entscheiden.
       async (typId) => (await this.ohneRueckfrage([typId]))[typId],
+      // Dienste im Netz von selbst (#2185): Angebote der Pakete, wenn „Was Ablago darf“ es erlaubt.
+      async (typId, dokumente, mappe) => (await this.d.ausfuellAngebote?.vonSelbst(typId, dokumente, mappe)) ?? [],
     );
     this.vorberechnung.danach = (postId, v) => this.erledigen.nachVorberechnung(postId, v);
     this.codes = new DokumentCodes(d, repo, () => this.standard());

@@ -122,6 +122,7 @@
   "paketaktionen.angebot-leer": "“{paket}” didn't return any matching values. The other suggestions stay.",
   "paketaktionen.angebot-fundstelle": "fetched via “{paket}”",
   "paketaktionen.angebot-verlauf": "Offer “{schluessel}” fetched by {person}",
+  "paketaktionen.angebot-von-selbst": "Ablago on its own (“Do everything”)",
   "paketaktionen.zu-viele-schritte": "The package {paket} tried to ask more than {max} questions. The action has ended.",
   "paketaktionen.nicht-angekuendigt": "The package {paket} tried to do something it did not announce for this action. Nothing was changed.",
   "paketaktionen.kein-register": "This folder has no tab for documents.",

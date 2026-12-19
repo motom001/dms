@@ -1,4 +1,5 @@
 /** Erkennung (#1278 aus erkennung.ts): Grundklasse – Erkennung per Paket (#511), Text der Post, eigene Organisation und Haushalt. */
+import type { SelbstAbruf } from '../../../shared/src/nachsehen';
 import type { Kern } from '../kern';
 import type { ZugriffDienst } from '../zugriff';
 import type { MappentypenDienst, KiTypen } from '../mappentypen';
@@ -77,6 +78,8 @@ export interface ErkennungDienst {
   /** „Alles erledigen“ (#1568): Mappe anlegen, leere Felder füllen – wie von Hand, ohne Person. */
   readonly mappen: Pick<MappenDienst, 'legeMappeAn' | 'aendereMappe'>;
   readonly nachsehen: Pick<Nachsehen, 'notiere'>;
+  /** Dienste im Netz von selbst (#2185): passende Angebote der Pakete bei „Alles erledigen“ abrufen. */
+  readonly ausfuellAngebote?: { vonSelbst(typId: string, dokumente: string[], mappe?: string): Promise<SelbstAbruf[]> };
   readonly ki: Pick<KiTypen, 'kiSperreFuer'>;
   readonly dokumente: Pick<DokumenteDienst, 'textAusDatei'>;
   readonly dokumentArchiv: Pick<DokumentArchivfassung, 'wortpositionen'>;

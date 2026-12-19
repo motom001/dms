@@ -122,6 +122,7 @@
   "paketaktionen.angebot-leer": "„{paket}“ hat keine passenden Werte geliefert. Die übrigen Vorschläge bleiben.",
   "paketaktionen.angebot-fundstelle": "abgerufen über „{paket}“",
   "paketaktionen.angebot-verlauf": "Angebot „{schluessel}“ abgerufen von {person}",
+  "paketaktionen.angebot-von-selbst": "Ablago von selbst („Alles erledigen“)",
   "paketaktionen.zu-viele-schritte": "Das Paket {paket} wollte mehr als {max} Rückfragen stellen. Die Aktion ist beendet.",
   "paketaktionen.nicht-angekuendigt": "Das Paket {paket} wollte etwas tun, das es für diese Aktion nicht angekündigt hat. Es ist nichts geschehen.",
   "paketaktionen.kein-register": "Diese Mappe hat kein Register für Dokumente.",

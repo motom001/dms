@@ -83,7 +83,9 @@ export function bereinigeWerte(
       continue;
     }
     const v = f.key in roh ? roh[f.key] : bisher[f.key];
-    werte[f.key] = istLeer(v) ? (f.typ === 'janein' ? false : null) : gleicheArtAn(f, v as Werte[string], f.key in roh);
+    // Ja/Nein (#2190): Ein nie gesetztes Feld bleibt leer (null) statt „nein“ – so füllen Erkennung, „Alles erledigen“
+    // und Pakete es wie jedes leere Feld. Gespeichertes „nein“ (false) bleibt, wie es ist.
+    werte[f.key] = istLeer(v) ? null : gleicheArtAn(f, v as Werte[string], f.key in roh);
   }
   // Feldformate (#535): geänderte Eingaben angleichen (https:// ergänzen, IBAN in Vierergruppen).
   const angeglichen = gleicheFormateAn(typ, werte, bisher);
