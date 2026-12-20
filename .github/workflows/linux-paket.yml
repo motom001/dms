@@ -151,6 +151,7 @@ jobs:
               alt=$(ls "$RUNNER_TEMP"/alt/*.deb)
               if dpkg --compare-versions "$(dpkg-deb -f "$alt" Version)" lt "$neu"; then
                 echo "datei=$alt" >> "$GITHUB_OUTPUT"
+                echo "tag=$tag" >> "$GITHUB_OUTPUT"
                 echo "::notice title=Vorversion::$(basename "$alt") aus $tag"
                 exit 0
               fi
@@ -158,9 +159,27 @@ jobs:
             fi
           done
           echo "::notice title=Vorversion::noch kein älteres Paket an einem Release – Update-Probe mit umgepacktem Paket"
+      # Rauchtest der Vorversion: Schritt 2 der Probe richtet die Vorversion ein, also mit deren eigenem Rauchtest – der
+      # neue erwartet sonst schon die neue Oberfläche (Release v0.355.0: neue Vorgabe im Schritt „Dein Konto“). Nur die
+      # Testdateien aus dem Tag; Playwright und axe-core kommen aus diesem Checkout.
+      - name: Rauchtest der Vorversion holen
+        id: vorher_test
+        if: steps.vorher.outputs.tag != ''
+        env:
+          TAG: ${{ steps.vorher.outputs.tag }}
+        run: |
+          set -euo pipefail
+          ziel="$RUNNER_TEMP/vorversion"
+          git fetch -q --depth 1 origin "refs/tags/$TAG:refs/tags/$TAG"
+          mkdir -p "$ziel"
+          git archive "$TAG" deploy/linux web/rauchtest | tar -x -C "$ziel"
+          ln -s "$GITHUB_WORKSPACE/node_modules" "$ziel/node_modules"
+          ln -s "$GITHUB_WORKSPACE/web/rauchtest/node_modules" "$ziel/web/rauchtest/node_modules"
+          echo "ordner=$ziel" >> "$GITHUB_OUTPUT"
       - name: Probe ${{ matrix.system }} ${{ matrix.arch }}
         env:
           FEHLERORDNER: ${{ runner.temp }}/rauchtest-fehler
+          RAUCHTEST_VORVERSION: ${{ steps.vorher_test.outputs.ordner }}
         run: deploy/linux/probe.sh "${{ matrix.system }}" "$(ls "$RUNNER_TEMP"/neu/*.deb)" ${{ steps.vorher.outputs.datei }}
       - name: Bilder der Rauchtests hochladen
         if: failure()

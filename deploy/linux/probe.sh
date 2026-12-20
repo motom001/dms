@@ -127,7 +127,11 @@ echo "::group::2. Einrichten im Browser (Rauchtest), Befehl ablago, Dokumentwerk
 code=$(im 'cat /var/lib/ablago/geheim/EINRICHTUNGSCODE')
 if [ "${RAUCHTEST:-1}" != 0 ]; then
   # Der Einrichtungsassistent im Browser wie bei allen Rauchtests, danach die Wege des Pakets (deploy/linux/rauchtest.mjs).
-  ABLAGO_URL="$URL" ABLAGO_EINRICHTUNGSCODE="$code" node "$HIER/rauchtest.mjs" "${FEHLERORDNER:-$arbeit/rauchtest-fehler}" \
+  # Installiert ist hier die Vorversion: Mit einem echten älteren Paket (ALT) gehört dazu ihr eigener Rauchtest
+  # (RAUCHTEST_VORVERSION: Ordner mit deploy/linux und web/rauchtest aus ihrem Tag); der neue prüft nach dem Update.
+  test_vorher="$HIER/rauchtest.mjs"
+  if [ -n "$ALT" ] && [ -n "${RAUCHTEST_VORVERSION:-}" ]; then test_vorher="$RAUCHTEST_VORVERSION/deploy/linux/rauchtest.mjs"; fi
+  ABLAGO_URL="$URL" ABLAGO_EINRICHTUNGSCODE="$code" node "$test_vorher" "${FEHLERORDNER:-$arbeit/rauchtest-fehler}" \
     || fehler "Rauchtest im Browser (frisch installiert)"
 else
   api -X POST "$URL/api/konto/einrichten" -H "x-einrichtungscode: $code" \
