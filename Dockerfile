@@ -31,7 +31,7 @@ RUN gcc -O2 -Wall -Wextra -Werror -static -o /ohne-netz /src/ohne-netz.c && stri
 
 # Handbücher für die Offline-Hilfe (#219): alle vier und die Startseite, ohne Screenshots,
 # ausgeliefert unter /hilfe/. Nur der gebaute Ordner kommt ins Image, nicht Python.
-FROM python:3.15-alpine@sha256:0f9552bb28711333da16915ec146f5e6bb44a7fdac9ced15dc17c2e0206346dd AS hilfe
+FROM python:3.15-alpine@sha256:13776e2caf0d34b5e76aedb7cec8682d4912b694e2cfda15ec7391124c1d211b AS hilfe
 # Feste Versionen mit Hashes (#289), dieselben wie im Handbuch-Workflow.
 COPY docs/handbuch/requirements.txt /tmp/requirements.txt
 RUN pip install --no-cache-dir --disable-pip-version-check --require-hashes -r /tmp/requirements.txt
