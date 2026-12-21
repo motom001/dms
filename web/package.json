@@ -13,7 +13,7 @@
   },
   "dependencies": {
     "@basis-app/ui": "0.7.1-next.202612182025",
-    "libphonenumber-js": "^1.13.18",
+    "libphonenumber-js": "^1.13.19",
     "qrcode": "^1.5.4",
     "react": "^19.1.0",
     "react-dom": "^19.1.0"
