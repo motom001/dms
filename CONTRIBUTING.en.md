@@ -30,14 +30,14 @@ Through the API (for tools and agents): `gh api -X PATCH repos/<owner>/<repo>/is
 
 ### Confirmation for reports from outside
 
-Whoever opens an issue for the first time automatically gets a thank-you that explains what happens next. If a bug report lacks important details (Ablago version, installation type, what Ablago is used with), the reply asks for them (workflow "Begrüßung", greeting, #2370). Everything after that is written by a human.
+Whoever opens an issue for the first time automatically gets a thank-you that explains what happens next. If a bug report lacks important details (Ablago version, installation type, what Ablago is used with), the reply asks for them (workflow "Begrüßung", greeting, #2370). After that a human replies.
 
 If someone from outside opened the issue, the merge means it is **implemented**, not yet **done**. *Done* means the problem is solved for the reporter (#2367).
 
 1. The pull request carries `Closes #…` as always. After the merge the workflow "Abnahme" (acceptance) reopens the issue: status *In review*, label `abnahme: offen` (not asked yet).
-2. Once the version has arrived where the reporter gets it (for example in the TrueNAS catalogue, not already at the release), the maintainer asks in the issue whether the problem is solved and swaps the label for `abnahme: angefragt` (asked). Only then does the time limit start.
-3. If the reporter confirms, a collaborator closes the issue. If the problem remains, the label is removed and the issue goes back to *Backlog*.
-4. Without an answer the workflow closes the issue after **14 days**. If the reporter gets in touch later, it is reopened.
+2. Once the version has arrived where the reporter gets it (for example in the TrueNAS catalogue, not already at the release), the maintainer sets the label `abnahme: angefragt` (asked). The workflow then asks the reporter whether the problem is solved (#2372). Only then does the time limit start.
+3. The reporter answers with a number: **1** solved, **2** solved and something new noticed, **3** not solved or other problems caused. With 1 and 2 the workflow closes the issue, with 3 it goes back to *Backlog*. Only the reporter's answer counts. If they write something else, the issue stays open and a collaborator decides.
+4. Without an answer the workflow sends a reminder after **11 days** and closes the issue after **14 days**. If the reporter gets in touch later, it is reopened.
 
 ## New dependencies only with a reason
 

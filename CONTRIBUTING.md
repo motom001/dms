@@ -30,14 +30,14 @@ Per API (für Werkzeuge und Agenten): `gh api -X PATCH repos/<owner>/<repo>/issu
 
 ### Abnahme bei Meldungen von außen
 
-Wer zum ersten Mal ein Issue anlegt, bekommt automatisch einen Dank mit dem weiteren Ablauf. Fehlen bei einem Fehler wichtige Angaben (Ablago-Version, Installationsart, womit Ablago benutzt wird), fragt die Antwort danach (Workflow „Begrüßung“, #2370). Alles Weitere schreibt ein Mensch.
+Wer zum ersten Mal ein Issue anlegt, bekommt automatisch einen Dank mit dem weiteren Ablauf. Fehlen bei einem Fehler wichtige Angaben (Ablago-Version, Installationsart, womit Ablago benutzt wird), fragt die Antwort danach (Workflow „Begrüßung“, #2370). Danach antwortet ein Mensch.
 
 Hat jemand von außen das Issue angelegt, ist es mit dem Merge **umgesetzt**, aber noch nicht **erledigt**. *Done* heißt: Das Problem ist beim Ersteller gelöst (#2367).
 
 1. Der Pull Request trägt wie immer `Closes #…`. Nach dem Merge öffnet der Workflow „Abnahme“ das Issue wieder: Status *In review*, Label `abnahme: offen`.
-2. Sobald die Version dort angekommen ist, wo der Ersteller sie bekommt (z. B. im TrueNAS-Katalog, nicht schon beim Release), fragt der Maintainer im Issue nach, ob das Problem gelöst ist, und tauscht das Label gegen `abnahme: angefragt`. Erst ab da läuft die Frist.
-3. Bestätigt der Ersteller, schließt ein Collaborator das Issue. Besteht das Problem weiter, kommt das Label weg und das Issue geht zurück nach *Backlog*.
-4. Ohne Antwort schließt der Workflow das Issue nach **14 Tagen**. Meldet sich der Ersteller später, wird es wieder geöffnet.
+2. Sobald die Version dort angekommen ist, wo der Ersteller sie bekommt (z. B. im TrueNAS-Katalog, nicht schon beim Release), setzt der Maintainer das Label `abnahme: angefragt`. Der Workflow fragt dann den Ersteller, ob das Problem gelöst ist (#2372). Erst ab da läuft die Frist.
+3. Der Ersteller antwortet mit einer Zahl: **1** gelöst, **2** gelöst und etwas Neues gefunden, **3** nicht gelöst oder Folgeprobleme. Bei 1 und 2 schließt der Workflow das Issue, bei 3 geht es zurück nach *Backlog*. Es zählt nur die Antwort des Erstellers. Schreibt er etwas anderes, bleibt das Issue offen und ein Collaborator entscheidet.
+4. Ohne Antwort erinnert der Workflow nach **11 Tagen** und schließt das Issue nach **14 Tagen**. Meldet sich der Ersteller später, wird es wieder geöffnet.
 
 ## Neue Abhängigkeiten nur mit Begründung
 
