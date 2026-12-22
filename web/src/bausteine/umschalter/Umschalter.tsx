@@ -112,7 +112,8 @@ export function Umschalter<T extends string>({
             <span className={s.text} data-text={typeof w.text === 'string' ? w.text : undefined}>
               {w.text}
             </span>
-            {w.zusatz}
+            {/* Mit Leerzeichen, damit Bildschirmleser „Nur hier Empfohlen“ als zwei Wörter lesen. */}
+            {w.zusatz && <> {w.zusatz}</>}
           </button>
         );
       })}

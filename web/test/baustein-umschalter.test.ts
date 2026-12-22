@@ -82,7 +82,7 @@ describe('Baustein Umschalter (#1002)', () => {
         ],
       }),
     );
-    assert.match(html, /Fragen<\/span><em>Empfohlen<\/em><\/button>/);
+    assert.match(html, /Fragen<\/span> <em>Empfohlen<\/em><\/button>/);
     assert.equal((html.match(/disabled=""/g) ?? []).length, 1);
     assert.match(html, /<button[^>]*disabled=""[^>]*><span[^>]*>Suchen/);
   });

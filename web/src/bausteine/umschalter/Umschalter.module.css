@@ -23,6 +23,7 @@
 /* Am Handy (#1027, D6): jede Wahl mindestens 44 × 44 px, nur bei (pointer: coarse). */
 @media (pointer: coarse) {
   .wahl { min-height: 44px; min-width: 44px; padding: 0 16px; font-size: calc(14px * var(--skala, 1)); }
+  .gross .wahl { min-height: 44px; }
 }
 
 /* Lange Wahlen (#1217): am Handy untereinander, so breit wie die Spalte – nichts wird abgeschnitten. */
