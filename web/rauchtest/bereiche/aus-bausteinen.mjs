@@ -196,11 +196,14 @@ async function werkbankSeiten(s) {
   const lena = (await s.evaluate(async () => (await fetch('/api/benutzer', { headers: { 'x-dms': '1' } })).json())).find(
     (b) => b.email === 'lena@example.org',
   );
-  // Papierkorb (#2173): mit einer gelöschten Mappe, damit die Liste Einträge hat.
+  // Papierkorb (#2173): mehrere gelöschte Mappen, damit die Liste am Handy unter Suche und Filtern rollt.
   const cookie = await sitzung(LENA);
-  const weg = (await api('POST', '/api/mappen', { cookie, body: { typId: daten.bausteine.id, werte: { objekt: 'Gartenhaus Bausteine' } } }))
-    .daten;
-  await api('DELETE', `/api/mappen/${weg.id}?grund=nicht_noetig`, { cookie });
+  for (let i = 0; i < 4; i++) {
+    const weg = (
+      await api('POST', '/api/mappen', { cookie, body: { typId: daten.bausteine.id, werte: { objekt: 'Gartenhaus Bausteine' } } })
+    ).daten;
+    await api('DELETE', `/api/mappen/${weg.id}?grund=nicht_noetig`, { cookie });
+  }
   const seite = (name, weg, warte) => ({
     name,
     weg: async (p) => {

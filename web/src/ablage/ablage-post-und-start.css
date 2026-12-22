@@ -89,6 +89,11 @@
 .korbzeile > a.eintrag { flex: 1 1 auto; min-width: 0; }
 .korbmappen + .korbdokumente { margin-top: 18px; }
 .papierkorb-filter { gap: 8px 12px; }
+/* Am Handy haftet die Suche oben (Suche.module.css). Hier brauchen die vier Filter dabei mehr als die halbe Höhe und
+   deckten die Liste zu (#2173): Im Papierkorb rollt die Suche mit. */
+@media (max-width: 600px) {
+  [role='search']:has(.papierkorb-filter) { position: static; }
+}
 .papierkorb-auswahl { align-items: center; gap: 8px 12px; margin: 6px 0; }
 .papierkorb-alle { display: inline-flex; align-items: center; gap: 6px; }
 /* Startseite (#334): wenige Kacheln, je eine Zahl und eine Handlung */
