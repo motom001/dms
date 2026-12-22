@@ -197,7 +197,9 @@ function entwurf(z: Kern, runde: ReturnType<typeof useVorschlagStart>): Entwurf 
  */
 function verwerfen(z: Kern, runde: ReturnType<typeof useVorschlagStart>) {
   z.setKonflikt(undefined);
-  z.setRoh(JSON.parse(z.p.vorschlagStart && !z.p.mappe ? z.startJson : z.basis));
+  const zurueck = z.p.vorschlagStart && !z.p.mappe ? z.startJson : z.basis;
+  z.setBasis(zurueck);
+  z.setRoh(JSON.parse(zurueck));
   z.setNeueDateien([]);
   z.setEntfernt([]);
   z.setFehler(null);
@@ -237,7 +239,8 @@ function useVorschlagStart(z: Kern, uebernimmVorschlaege: ReturnType<typeof ausD
     if (!vorschlagStart) return;
     const werte = uebernimmVorschlaege({ r: vorschlagStart, dateien: [], ablegen: null });
     // Neue Mappe: Die Vorschläge sind der Ausgangsstand – erst eigene Eingaben sind „ungespeichert“ (Blättern ohne Rückfrage).
-    if (!mappe) z.setBasis(JSON.stringify({ ...z.roh, ...werte }));
+    // Kommen sie später (Text wird erst fertig, #2326), bleibt schon Eingegebenes „ungespeichert“.
+    if (!mappe) z.setBasis(JSON.stringify({ ...z.basisRoh, ...werte }));
   }, [vorschlagStart, vorschlagRunde]); // eslint-disable-line react-hooks/exhaustive-deps -- Vorschläge nur in einer neuen Runde übernehmen, nicht bei jeder Eingabe
   return setVorschlagRunde;
 }
