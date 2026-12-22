@@ -128,7 +128,7 @@
   "anmeldeschutz.verbindung-klappt-schluessel_other": "Verbindung klappt: {aussteller}, {anzahl} Schlüssel{wert}.",
   "anmeldeschutz.anmeldung-ueber-einen-anbieter": "Anmeldung über einen Anbieter",
   "anmeldeschutz.anmeldung-ueber-einen-anbieter-2": "Anmeldung über einen Anbieter",
-  "anmeldeschutz.anmelden-mit-dem-konto": "Anmelden mit dem Konto eines Identitätsanbieters per OpenID Connect – z. B. Microsoft Entra ID (Microsoft 365), Google Workspace, Keycloak, Authentik oder Authelia. Zugeordnet wird über die E-Mail-Adresse.",
+  "anmeldeschutz.anmelden-mit-dem-konto": "Anmelden mit dem Konto eines Identitätsanbieters per OpenID Connect – z. B. Microsoft Entra ID (Microsoft 365), Google Workspace, Keycloak, Authentik oder Authelia. Ablago erkennt die Personen an ihrer festen Kennung beim Anbieter.",
   "anmeldeschutz.beim-anbieter-als-weiterleitungs": "Beim Anbieter als Weiterleitungs-URI eintragen: {code}{umbruch}Nach dem Abmelden zurück zu: {code2}",
   "anmeldeschutz.issuer-z-b-https": "Issuer, z. B. https://login.microsoftonline.com/<Tenant>/v2.0",
   "anmeldeschutz.adresse-des-anbieters": "Adresse des Anbieters",

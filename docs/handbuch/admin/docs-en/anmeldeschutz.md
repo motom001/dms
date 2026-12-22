@@ -209,7 +209,7 @@ Every sign-in, refusal and created user is in the [log](fehlersuche.md#protokoll
 
 ### Origin and linking { #herkunft }
 
-Local users and users from a provider exist side by side. Under **Workbench → Users**, each one shows its **origin**: *Local* or the name of the provider. When someone signs in with the provider for the first time:
+Local users and users from a provider exist side by side. Under **Workbench → Users**, the *Basic details* show the **origin**: *Local* or the name of the provider; the list names the provider too. When someone signs in with the provider for the first time:
 
 | For this address, Ablago has … | What happens |
 | --- | --- |

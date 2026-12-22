@@ -211,7 +211,7 @@ Jede Anmeldung, Ablehnung und angelegter Benutzer steht im [Protokoll](fehlersuc
 
 ### Herkunft und Verknüpfen { #herkunft }
 
-Lokale Benutzer und Benutzer von einem Anbieter gibt es nebeneinander. Unter **Werkbank → Benutzer** steht bei jedem die **Herkunft**: *Lokal* oder der Name des Anbieters. Meldet sich jemand zum ersten Mal über den Anbieter an, gilt:
+Lokale Benutzer und Benutzer von einem Anbieter gibt es nebeneinander. Unter **Werkbank → Benutzer** zeigen die *Grunddaten* die **Herkunft**: *Lokal* oder der Name des Anbieters; die Liste nennt den Anbieter ebenfalls. Meldet sich jemand zum ersten Mal über den Anbieter an, gilt:
 
 | In Ablago gibt es zu der Adresse … | Was passiert |
 | --- | --- |
