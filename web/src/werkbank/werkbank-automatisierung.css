@@ -82,6 +82,7 @@
 .auskunft-verlauf { list-style: none; padding-left: 0; }
 .loeschkonzept-luecken { list-style: none; padding-left: 0; }
 .loeschkonzept-luecken > li { display: flex; flex-wrap: wrap; gap: .4rem 1rem; align-items: baseline; justify-content: space-between; }
+.loeschkonzept-luecken > li > :first-child:not(:last-child) { flex: 1 1 16em; min-width: 0; }
 .loeschkonzept-luecken .knoepfe { margin: 0; }
 .weitere-typen > summary { cursor: pointer; margin: .5rem 0; }
 .auskunft-verlauf li { padding: 4px 0; border-bottom: 1px solid var(--linie); }

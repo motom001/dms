@@ -15,8 +15,8 @@ import s from './Begleiter.module.css';
  * Assistent unten rechts (#1219), auf jeder Seite: ein runder Knopf mit der Mappe als Figur, der ein kleines Fenster
  * öffnet – **Fragen · Tipps · Handbuch** (Baustein `Umschalter`).
  *
- * - Öffnet sich **nie von selbst**, springt nicht, winkt nicht. Ein Punkt am Knopf zeigt nur, dass ein neuer Tipp des
- *   Tages da ist; er verschwindet, sobald die Tipps angesehen wurden (der Server merkt sich „gezeigt“).
+ * - Öffnet sich **nie von selbst**, springt nicht, winkt nicht. Ein Punkt am Knopf zeigt nur, dass der Tipp des Tages
+ *   etwas Neues zeigt; er verschwindet, sobald die Tipps angesehen wurden (der Server merkt sich „gezeigt“).
  * - **Fragen** gibt es nur mit einem Paket für „Frag deine Ablage“ (#444); das Gespräch bleibt beim Seitenwechsel
  *   erhalten, bis zum Neuladen.
  * - **Handbuch**: in der Ablage das Benutzerhandbuch, in der Werkbank das Admin-Handbuch – aus dem Suchverzeichnis des
@@ -48,13 +48,17 @@ function useFragen() {
   return x;
 }
 
-/** Punkt am Knopf: ein neuer Tipp des Tages – nicht neben einem Rundgang und nicht, wenn Tipps aus sind. */
+/**
+ * Punkt am Knopf: Der Tipp des Tages zeigt etwas Neues und ist noch nicht angesehen (#2399). Die übrigen Tipps liegen
+ * ohne Punkt im Fenster. Nicht neben einem Rundgang und nicht, wenn Tipps aus sind.
+ */
 function useNeuerTipp() {
   const d = useDaten();
   const { stand } = useEntdecken();
   const rundgang = useAktiverRundgang();
-  if (!stand?.tipp || stand.tipp.gesehen || !stand.tippsAn || stand.starten || stand.beimBesuch?.some((x) => x.seite === 'ablage'))
-    return false;
+  const tipp = stand?.tipp;
+  if (!tipp || tipp.gesehen || !stand.tipps.some((x) => x.schluessel === tipp.schluessel && x.neu)) return false;
+  if (!stand.tippsAn || stand.starten || stand.beimBesuch?.some((x) => x.seite === 'ablage')) return false;
   return d.einstellungen.tipps !== false && !rundgang;
 }
 
@@ -89,6 +93,11 @@ export function Begleiter({ werkbank }: { werkbank: boolean }) {
   const schliesse = () => {
     zurueck.current = true;
     setOffen(false);
+  };
+  // Mit Punkt gleich zum neuen Tipp (#2399): Sonst läge er hinter „Fragen“, und der Punkt bliebe stehen.
+  const oeffne = () => {
+    if (neuerTipp) setGewaehlt('tipps');
+    setOffen(true);
   };
   // Fokus zurück zum Knopf erst nach dem Abbau des Fensters (am Handy ist der Knopf bis dahin ausgeblendet) – und
   // noch einmal im nächsten Bild, falls der Browser den Fokus beim Entfernen auf <body> gesetzt hat.
@@ -172,7 +181,7 @@ export function Begleiter({ werkbank }: { werkbank: boolean }) {
           </div>
           <div className={s.inhalt}>
             {reiter === 'fragen' && <FragAblage eingabe={eingabe} setEingabe={setEingabe} paket={fragen?.paket ?? null} />}
-            {reiter === 'tipps' && <TippKarte schliessen={() => setOffen(false)} />}
+            {reiter === 'tipps' && <TippKarte schliessen={() => setOffen(false)} fertig={schliesse} />}
             {reiter === 'handbuch' && <HandbuchSuche handbuch={werkbank ? 'admin' : 'benutzer'} />}
           </div>
         </div>
@@ -185,7 +194,7 @@ export function Begleiter({ werkbank }: { werkbank: boolean }) {
           aria-expanded={offen}
           aria-haspopup="dialog"
           nurSymbol={knopfText}
-          onClick={() => (offen ? schliesse() : setOffen(true))}>
+          onClick={() => (offen ? schliesse() : oeffne())}>
           <Figur />
         </Knopf>
         {neuerTipp && <span className={s.punkt} aria-hidden="true" />}
