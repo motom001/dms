@@ -238,7 +238,7 @@ const masse = (g: { breite: number; hoehe: number } | null | undefined) =>
   g && g.breite > 1 && g.hoehe > 1 ? { breite: g.breite, hoehe: g.hoehe } : {};
 
 /** Je Seite die Wörter: aus der Textebene, sonst aus der Texterkennung, sonst keine – mit Maßen der Seite bzw. des Bilds. */
-function wortSeiten(
+export function wortSeiten(
   anzahl: number,
   ebene: Array<{ breite: number; hoehe: number; woerter: Wort[] }> | null,
   erkannt: Array<Wort[] | null> | null,

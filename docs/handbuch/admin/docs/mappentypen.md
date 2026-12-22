@@ -568,7 +568,7 @@ Den Mappentyp **Ablageort** bringt das Paket **Basis** mit (ab Basis 1.6.0, nebe
 - **Ältere Ablagen** haben noch den Ablageort, den Ablago früher selbst angelegt hat (Kennung `ablageort`). Beim Installieren bzw. Aktualisieren von Basis auf 1.6.0 **übernimmt** Basis ihn: gleiche Mappentyp-Id, alle Ablageorte, Verweise und die Ansicht bleiben, nur die Herkunft heißt danach „Basis“. Es entsteht kein zweiter Ablageort; die Vorschau nennt die Übernahme. Bis dahin lässt er sich wie jeder eigene Mappentyp bearbeiten und – ohne Mappen und Verweise – auch löschen.
 - **Für Paket-Autoren:** Verweise heißen `basis:ablageort` (Abhängigkeit `basis: ">=1.6.0"`). Das frühere `dms:ablageort` gilt bis Ablago 1.0 weiter und zeigt auf denselben Mappentyp; die Paketprüfung gibt dazu einen Hinweis.
 
-- **Felder:** *Name*, *Liegt in* (ein Verweis auf einen anderen Ablageort) und *Beschreibung*.
+- **Felder:** *Name*, *Liegt in* (ein Verweis auf einen anderen Ablageort), *Nummern an diesem Ort* (ab Basis 1.15.0, siehe [Nummern und Ablageorte](nummernkreise.md#nummern-und-ablageorte)) und *Beschreibung*.
 - **Register:** *Allgemein*, *Enthält* (die Ablageorte, die hier liegen), *Liegt hier* (alle Mappen, die auf diesen Ort verweisen) und *Fotos*.
 - **Titel:** `{liegt_in} › {name}`. So heißt der rote Ordner z. B. „zu Hause › Arbeitszimmer Schrank › roter Ordner“. Ganz oben (ohne *Liegt in*) bleibt nur der Name.
 - **Umzug in einem Schritt:** Kommt der Schrank ins Wohnzimmer, änderst du nur *Liegt in* am Schrank. Die Titel der Orte darunter und aller Mappen, die den Ort im Titel zeigen, zieht Ablago nach – über höchstens sechs Ebenen.

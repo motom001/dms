@@ -1910,5 +1910,10 @@
   "rolle-loeschen.post_one": "{anzahl} neue Post ist an sie gerichtet.",
   "rolle-loeschen.post_other": "{anzahl} neue Post ist an sie gerichtet.",
   "rolle-loeschen.an": "Weitergeben an",
-  "rolle-loeschen.hinweis": "Ohne Auswahl gehen die Aufgaben an die, die Ablago verwalten, und die Post steht ohne „An“ da."
+  "rolle-loeschen.hinweis": "Ohne Auswahl gehen die Aufgaben an die, die Ablago verwalten, und die Post steht ohne „An“ da.",
+  "nummernbereich.keine": "Keine",
+  "nummernbereich.von": "Erste Nummer",
+  "nummernbereich.bis": "Letzte Nummer",
+  "nummernbereich.ganzer-kreis": "Alle Nummern dieses Nummernkreises liegen hier.",
+  "nummernbereich.naechste": "Nächste freie Nummer: {nummer}"
 }

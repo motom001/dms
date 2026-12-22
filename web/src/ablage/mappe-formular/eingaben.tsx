@@ -10,6 +10,7 @@ import { leeresPasswort, type Roh, type RohBetrag, type RohPasswort, type RohZei
 import { FormatiertEingabe } from '../Formatiert';
 import { FormatLink } from './feld-teile';
 import { MappenWahlKern, type NeuesFormular } from './MappenWahl';
+import { NummernbereichEingabe } from './NummernbereichEingabe';
 import { PasswortEingabe } from './PasswortEingabe';
 
 export interface FeldEingabeProps {
@@ -284,6 +285,7 @@ function verweisEingabe(p: FeldEingabeProps, { rahmen, unter, ziele }: Rahmen) {
 
 /** Text (auch mit Format): E-Mail, Telefon, Internetseite (#535) daneben direkt antippen, sobald die Angabe passt. */
 function textEingabe({ feld: f, roh, setze, plzDeutsch }: FeldEingabeProps, { rahmen, unter }: Rahmen) {
+  if (f.format === 'nummernbereich') return <NummernbereichEingabe rahmen={rahmen} wert={String(roh ?? '')} setze={setze} unter={unter} />;
   const w = String(roh ?? '').trim();
   const link =
     (f.format === 'email' || f.format === 'telefon' || f.format === 'internetseite') &&

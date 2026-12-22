@@ -4,6 +4,7 @@
 import { randomUUID } from 'node:crypto';
 import { type InstalliertesPaket } from '../../../../shared/src/pakete';
 import { istKernFeld } from '../../../../shared/src/paketeinstellungen';
+import { druckseiteTexte, druckvorlageTexte } from '../../../../shared/src/druckvorlagen';
 import { mitKern } from '../../../../shared/src/paketkern';
 import {
   ANZEIGE_SPEICHER,
@@ -31,7 +32,9 @@ import {
 } from '../../../../shared/src/paketeinstellungen';
 import type { Zugriff } from '../../kern/index';
 import { Fachfehler } from '../../grundlagen/fehler';
-import { t } from '../../sprache/sprache';
+import { code128Breiten, istCode128 } from '../../grundlagen/code128';
+import { druckvorlagePdf } from '../../pdf';
+import { mitSprache, t } from '../../sprache/sprache';
 import { MB, PROBE_DATEI_MAX } from '../../grundlagen/grenzen';
 import { paketEinstellungen, paketSpeicher, setzePaketEinstellungen } from '../index';
 import { ohneGeheimnisse } from './hilfen';
@@ -389,8 +392,17 @@ export abstract class PaketEinstellungen extends PaketAblauf {
     };
   }
 
-  /** Werte zum Ausprobieren: geprüft wie beim Speichern, Geheimnisse im Klartext (neu eingetragen oder gespeichert). */
+  /**
+   * Werte zum Ausprobieren: geprüft wie beim Speichern, Geheimnisse im Klartext (neu eingetragen oder gespeichert).
+   * Ohne Entwurf (`eingabe` leer) gelten die gespeicherten Werte – wie bei einem echten Ereignis.
+   */
   private async probeWerte(p: InstalliertesPaket, b: Einstellungsbeschreibung, eingabe: unknown): Promise<Record<string, unknown>> {
+    if (eingabe === undefined || eingabe === null) {
+      const gespeichert = await this.einstellungenFuerPaket(p.id);
+      const fehlend = fehlendePflicht(b, gespeichert);
+      if (fehlend.length) throw new Fachfehler(422, t('meldungen.pakete.bitte-die-markierten-einstellungen'), { gruende: fehlend });
+      return gespeichert;
+    }
     const q = await this.auswahl(p);
     const r = pruefeWerte(b, eingabe, {
       ...q,
@@ -438,6 +450,29 @@ export abstract class PaketEinstellungen extends PaketAblauf {
     // Statusbereich (#197): schreibt nur das Paket – eine Anzeige, darum in der Übersicht (#996).
     const status = p.einstellungen ? ((await paketEinstellungen(this.d.kern, id))?.status ?? null) : null;
     return { anzeigen: l.map((a) => ({ ...a, wert: anzeigeWert(a.art, sp[`${ANZEIGE_SPEICHER}${a.schluessel}`]) })), status };
+  }
+
+  /**
+   * Druckvorlage des Pakets als PDF (dms-registry #151), z. B. Trennblätter: mit den gespeicherten Barcodes und in der
+   * Sprache der Installation – das Blatt liegt für alle im Papierstapel.
+   */
+  async druckvorlage(id: string, schluessel: string): Promise<{ name: string; pdf: Buffer }> {
+    const p = (await this.d.kern.repo.listePakete()).find((x) => x.id === id);
+    if (!p) throw new Fachfehler(404, t('meldungen.pakete.ist-nicht-installiert', { id }));
+    const v = p.laeufer?.reiter?.druckvorlagen?.find((x) => x.schluessel === schluessel);
+    if (!v) throw new Fachfehler(404, t('meldungen.pakete.diese-druckvorlage-gibt-es'));
+    const werte = (await paketEinstellungen(this.d.kern, id))?.werte ?? {};
+    const felder = p.einstellungen ? abschnittsfelder(p.einstellungen) : [];
+    return mitSprache(undefined, async () => {
+      const blaetter = v.seiten.map((s) => {
+        const f = felder.find((x) => x.schluessel === s.barcode);
+        const text = String(werte[s.barcode] ?? f?.standard ?? '').trim();
+        if (!istCode128(text)) throw new Fachfehler(422, t('meldungen.pakete.druckvorlage-barcode', { feld: f?.name ?? s.barcode }));
+        return { ...druckseiteTexte(s), barcode: { text, striche: code128Breiten(text) }, rahmen: !!s.rahmen };
+      });
+      const { name } = druckvorlageTexte(v);
+      return { name: `${name}.pdf`, pdf: await druckvorlagePdf(name, blaetter) };
+    });
   }
 
   /** Statusbereich: schreibt nur das Paket (über den Läufer); in der Oberfläche schreibgeschützt. */

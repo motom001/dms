@@ -6,6 +6,7 @@ import {
   type EinstellungBlock,
   type EinstellungFeld,
 } from '../../../../shared/src/paketeinstellungen';
+import type { ReactNode } from 'react';
 import { Knopf } from '../../bausteine';
 import { Symbol } from '../../Symbol';
 import { t } from '../../sprache';
@@ -44,16 +45,30 @@ type BlockProps<B extends EinstellungBlock = EinstellungBlock> = {
 type Abschnitt = Extract<EinstellungBlock, { art: 'abschnitt' }>;
 type Liste = Extract<EinstellungBlock, { art: 'liste' }>;
 
-export function Block({ kern, ...p }: BlockProps & { kern: Kern }) {
+/** `children`: was unter den Feldern eines Abschnitts steht (z. B. Druckvorlagen). */
+export function Block({ kern, children, ...p }: BlockProps & { kern: Kern; children?: ReactNode }) {
   // Texte in der Sprache der Oberfläche (#1815); Schlüssel und Werte bleiben.
   const blk = blockInSprache(p.blk);
-  if (blk.art === 'abschnitt') return <AbschnittBlock {...p} blk={blk} kern={kern} />;
+  if (blk.art === 'abschnitt')
+    return (
+      <AbschnittBlock {...p} blk={blk} kern={kern}>
+        {children}
+      </AbschnittBlock>
+    );
   if (alsMehrfach(blk)) return <MehrfachBlock {...p} blk={blk as Liste} />;
   return <ListenBlock {...p} blk={blk as Liste} />;
 }
 
 /** Abschnitt: Felder des Manifests und Feldarten des Kerns (#996). */
-function AbschnittBlock({ blk, werte, setze, fehler, auswahl, kern }: BlockProps<Abschnitt> & { kern: Kern }) {
+function AbschnittBlock({
+  blk,
+  werte,
+  setze,
+  fehler,
+  auswahl,
+  kern,
+  children,
+}: BlockProps<Abschnitt> & { kern: Kern; children?: ReactNode }) {
   return (
     <section className="blatt">
       {blk.titel && <h2 className="h3">{blk.titel}</h2>}
@@ -88,6 +103,7 @@ function AbschnittBlock({ blk, werte, setze, fehler, auswahl, kern }: BlockProps
           />
         ),
       )}
+      {children}
     </section>
   );
 }

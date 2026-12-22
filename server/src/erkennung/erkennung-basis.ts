@@ -72,7 +72,7 @@ export interface SelbsttestAuftraege {
  * bekommt ihn herein.
  */
 export interface ErkennungDienst {
-  readonly kern: Pick<Kern, 'liesGanz' | 'ereignis' | 'leistung'>;
+  readonly kern: Pick<Kern, 'liesGanz' | 'ereignis' | 'leistung' | 'ablageortId'>;
   readonly rechtepruefung: Pick<ZugriffDienst, 'pruefeRecht' | 'rechteAn' | 'lesbare'>;
   readonly mappentypen: Pick<MappentypenDienst, 'ausDokumentVon' | 'ausPostZiele'>;
   readonly mappenEingaben: Pick<MappenEingaben, 'vorbelegenVorschlaege' | 'folgeVorschlaege' | 'ausDatumVorschlaege' | 'lesbareQuelle'>;

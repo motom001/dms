@@ -74,6 +74,7 @@ Ablago's code, interface and manuals use the same German words. This list gives,
 | Namensregel | `namensregel`, `dokumentnameAus` | Naming rule |
 | Niederlassung | `basis:niederlassung` | Branch |
 | Notiz | `Notiz` | Note |
+| Nummern an diesem Ort | `archivnummern`, `format: nummernbereich` | Numbers at this location |
 | Nummernkreis | `Nummernkreis` | Number sequence |
 | Organisation | `basis:organisation` | Organisation |
 | Original-E-Mail | `Dokument.originalEmail` | Original email |

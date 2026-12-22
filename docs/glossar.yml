@@ -378,6 +378,14 @@ begriffe:
     begegnet: alle
     verwandt: [Verbleib Originaldokumente, Mappentyp]
     code: basis:ablageort
+  - begriff: Nummern an diesem Ort
+    bereich: grundbegriffe
+    beschreibung: Feld am Ablageort – welche Archivnummern dort liegen, ein ganzer Nummernkreis oder ein Bereich wie A-000100 bis A-000180. Hat ein Dokument eine Nummer daraus, schlägt Ablago den Ablageort vor.
+    einsteiger: alltag
+    begegnet: alle
+    nicht_verwenden: [Nummernbereich (auf Bildschirmen)]
+    verwandt: [Ablageort, Archivnummer, Nummernkreis]
+    code: "archivnummern, format: nummernbereich"
   - begriff: Verbleib Originaldokumente
     bereich: grundbegriffe
     beschreibung: Das Feld an einer Mappe, das auf den Ablageort des Papiers zeigt. In allen Mappentypen mit derselben Kennung, damit gemeinsame Listen und Ansichten funktionieren.

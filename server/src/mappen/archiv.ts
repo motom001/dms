@@ -6,7 +6,8 @@ import { createHash } from 'node:crypto';
 import { aufbewahrenBis, datumText, gesperrt, inFrist, JAHRE_MAX, laeuftNochNicht, stichtagName } from '../../../shared/src/archiv';
 import type { Auftrag, Fortschritt, PhasenPlan } from '../../../shared/src/auftrag';
 import type { Dokument } from '../../../shared/src/model';
-import type { Nummernkreis } from '../../../shared/src/nummernkreis';
+import { nummernbereichFeld, ohneAblageort, schreibeNummernbereich } from '../../../shared/src/nummernbereich';
+import { datumIn, naechste, naechsteNummern, type Nummernkreis } from '../../../shared/src/nummernkreis';
 import { Fachfehler } from '../grundlagen/fehler';
 import type { Kern, Zugriff } from '../kern';
 import { ARCHIV_KREIS, bereinigeTyp } from '../mappentypen';
@@ -14,6 +15,7 @@ import { protokoll } from '../protokoll/protokoll';
 import { istUuid, type Repo } from '../repo';
 import { t } from '../sprache/sprache';
 import type { ZugriffDienst } from '../zugriff';
+import { orteMitBereich } from './ablageorte';
 import type { MappenHistorie } from './historie';
 import { nachweis } from '../protokoll/nachweisjournal';
 
@@ -154,23 +156,63 @@ export class MappenArchiv {
     return { dokument: d, mappeId: m.id, typId: m.typId, titel: m.titel ?? '' };
   }
 
+  /** Kreis und Anzahl eines Aufkleberbogens (#345, #2283); ohne `kreis` der Kreis der Archivnummern. */
+  private async aufkleberKreis(e: Record<string, unknown>): Promise<{ kreis: Nummernkreis; anzahl: number }> {
+    const anzahl = Number(e.anzahl ?? 0);
+    if (!Number.isInteger(anzahl) || anzahl < 1 || anzahl > 500) throw new Fachfehler(422, t('meldungen.dienst.bitte-1-bis-500'));
+    const archiv = await this.archivKreis();
+    const schluessel = typeof e.kreis === 'string' && e.kreis ? e.kreis : ARCHIV_KREIS;
+    const kreis = schluessel === ARCHIV_KREIS ? archiv : (await this.repo.listeNummernkreise()).find((k) => k.schluessel === schluessel);
+    if (!kreis) throw new Fachfehler(404, t('meldungen.dienst.diesen-nummernkreis-gibt-es'));
+    // Nur Nummern, die als Archivnummer gelten (setzeArchivnummer) und die der Barcode kann.
+    if (!/^[!-~]{1,40}$/.test(naechste(kreis, datumIn(new Date())).nummer))
+      throw new Fachfehler(422, t('meldungen.dienst.aufkleber-nummer-ungeeignet', { name: kreis.name }));
+    return { kreis, anzahl };
+  }
+
   /**
-   * Aufkleberbogen (#345): `anzahl` neue Nummern aus dem Kreis „Archivnummer“ ziehen – gedruckte Nummern
-   * gelten als vergeben – und als PDF für das gewählte Etikettenformat ab Feld `start`.
+   * Was der nächste Aufkleberbogen enthält (#2283), ohne Nummern zu verbrauchen – und ob sie über das Ende eines
+   * Ablageorts hinausgehen: dann mit dem, was ein neuer Ablageort dafür braucht.
+   */
+  async aufkleberVorschau(eingabe: unknown, z?: Zugriff) {
+    const { kreis, anzahl } = await this.aufkleberKreis((eingabe ?? {}) as Record<string, unknown>);
+    const nummern = naechsteNummern(kreis, anzahl, datumIn(new Date()));
+    const letzte = nummern[nummern.length - 1];
+    const offen = ohneAblageort(nummern, await orteMitBereich(this.repo), kreis);
+    if (!offen) return { erste: nummern[0], letzte, ohneAblageort: null };
+    const typ = (await this.repo.holeMappe(offen.ort.mappeId))?.typId;
+    const feld = nummernbereichFeld(typ ? await this.repo.holeTyp(typ) : undefined);
+    const lesbar = (await this.lesbare(z, [offen.ort.mappeId])).has(offen.ort.mappeId);
+    return {
+      erste: nummern[0],
+      letzte,
+      ohneAblageort: {
+        ab: offen.ab,
+        anzahl: offen.anzahl,
+        bis: offen.ort.bereich.bis!,
+        ...(lesbar ? { ort: { mappeId: offen.ort.mappeId, titel: offen.ort.titel } } : {}),
+        ...(typ && feld
+          ? { neu: { typId: typ, werte: { [feld.key]: schreibeNummernbereich({ kreis: kreis.schluessel, von: offen.ab, bis: letzte }) } } }
+          : {}),
+      },
+    };
+  }
+
+  /**
+   * Aufkleberbogen (#345): `anzahl` neue Nummern aus dem Kreis „Archivnummer“ (oder dem gewählten, #2283) ziehen –
+   * gedruckte Nummern gelten als vergeben – und als PDF für das gewählte Etikettenformat ab Feld `start`.
    */
   async archivAufkleber(eingabe: unknown, von: string) {
     const { ETIKETTEN, aufkleberPdf } = this.anschluss.aufkleber;
     const e = (eingabe ?? {}) as Record<string, unknown>;
-    const anzahl = Number(e.anzahl ?? 0);
     const etikett = String(e.etikett ?? '48x25') as Etikett;
     const start = Number(e.start ?? 1);
     if (!(etikett in ETIKETTEN)) throw new Fachfehler(422, t('meldungen.dienst.unbekanntes-etikettenformat'));
     const f = ETIKETTEN[etikett];
-    if (!Number.isInteger(anzahl) || anzahl < 1 || anzahl > 500) throw new Fachfehler(422, t('meldungen.dienst.bitte-1-bis-500'));
+    const { kreis, anzahl } = await this.aufkleberKreis(e);
     if (!Number.isInteger(start) || start < 1 || start > f.spalten * f.zeilen)
       throw new Fachfehler(422, t('meldungen.dienst.das-startfeld-muss-zwischen', { wert: f.spalten * f.zeilen }));
-    await this.archivKreis();
-    const nummern = await this.repo.zieheNummern(ARCHIV_KREIS, anzahl, new Date());
+    const nummern = await this.repo.zieheNummern(kreis.schluessel, anzahl, new Date());
     const pdf = await aufkleberPdf(nummern, etikett, start, ARCHIV_PRAEFIX);
     protokoll
       .modul('werkbank')

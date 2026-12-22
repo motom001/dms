@@ -83,6 +83,13 @@ If the **Basis** package is installed (or your Library has the storage location 
     2. In the folder whose paper you keep, choose the location in the field **Whereabouts of original documents** – if whoever administers your Ablago has set up the field.
     3. If the binder moves, you only change *Located in* on the binder. All folders in it then show the new location.
 
+    **Ablago suggests the location:** when you file from the post and with *Fill in from document*, Ablago fills in the field as a suggestion. Below it you see how Ablago recognised the location:
+
+    - by the document's **archive number**. For this, enter a number sequence at the storage location under **Numbers at this location**, whole or with a first and last number (e.g. *A-000100* to *A-000180*). Every number belongs to one location at most: if two ranges overlap, Ablago tells you on saving which location is affected.
+    - without an archive number, by where paper **from the same sender** was kept last – or, if there is none yet, where most of the latest folders of this folder type are kept.
+
+    If an archive number matches no location, Ablago doesn't guess and leaves the field empty. If the numbers of several documents belong to different locations, Ablago tells you and you choose yourself.
+
     At the storage location itself, the tab **Kept here** shows which folders are there, and **Contains** which locations are inside it.
 
 ## For the self-employed and businesses {#fur-selbstandige-und-unternehmen}

@@ -1,13 +1,13 @@
 /** Mappen (Arbeitsspeicher): lesen, anlegen, ändern, Titel, Systemmappen, Stände und Verweise. */
 import { kannTerminHaben } from '../../../../shared/src/fristen';
-import type { Mappe, Werte } from '../../../../shared/src/model';
+import { istLeer, type Mappe, type Werte } from '../../../../shared/src/model';
 import { feldweise, type RepoTeil, type Rueckverweis, StandVeraltet } from '..';
 import { jetzt, kopie, standWeiter } from './hilfen';
 import type { SpeicherKontext } from './kontext';
 
 /** Mappen lesen: einzeln, je Typ, mit Datum oder Frist, Titel und Typen. */
 export function speicherMappenLesen(sp: SpeicherKontext) {
-  const { mappen } = sp;
+  const { mappen, verweise } = sp;
   return {
     async zaehleMappen(typId) {
       return [...mappen.values()].filter((m) => m.typId === typId).length;
@@ -21,6 +21,19 @@ export function speicherMappenLesen(sp: SpeicherKontext) {
     async listeMappen(typId, max) {
       return [...mappen.values()]
         .filter((m) => !typId || m.typId === typId)
+        .slice(0, max)
+        .map(kopie);
+    },
+    async letzteMappenMit(typId, feldKey, max, bezug) {
+      return [...mappen.values()]
+        .filter(
+          (m) =>
+            m.typId === typId &&
+            !istLeer(m.werte[feldKey]) &&
+            (!bezug || (verweise.get(m.id) ?? []).some((v) => v.feldKey === bezug.feldKey && v.zielId === bezug.id)),
+        )
+        .reverse()
+        .sort((a, b) => b.erstellt.localeCompare(a.erstellt))
         .slice(0, max)
         .map(kopie);
     },

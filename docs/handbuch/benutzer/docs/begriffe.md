@@ -140,6 +140,10 @@ Siehe auch: [API](#api), [Post einliefern](#post-einliefern), [Wo du angemeldet 
 Filiale, Zweigstelle, Praxis oder Außenstelle einer Organisation – mit eigener Anschrift und eigenem Telefon. Mappentyp aus dem Paket Basis; gehört zu genau einer Organisation.  
 Siehe auch: [Organisation](#organisation), [Person](#person).
 
+<a id="nummern-an-diesem-ort"></a>**Nummern an diesem Ort** · ✓ Alltagswort · alle  
+Feld am Ablageort – welche Archivnummern dort liegen, ein ganzer Nummernkreis oder ein Bereich wie A-000100 bis A-000180. Hat ein Dokument eine Nummer daraus, schlägt Ablago den Ablageort vor.  
+Siehe auch: [Ablageort](#ablageort), [Archivnummer](#archivnummer), [Nummernkreis](#nummernkreis).
+
 <a id="organisation"></a>**Organisation** · ✓ Alltagswort · alle  
 Firma, Behörde, Bank, Praxis, Verein oder andere Stelle, mit der man zu tun hat. Mappentyp aus dem Paket Basis; andere Pakete verweisen darauf (Vertragspartner, Versicherer, Bank …).  
 Siehe auch: [Niederlassung](#niederlassung), [Person](#person).
@@ -987,6 +991,7 @@ Wer Oberfläche, Handbuch, Hilfetexte oder Release-Notizen schreibt, verwendet d
 | Namensregel | – | `namensregel, dokumentnameAus` |
 | Niederlassung | Standort (verwechselbar mit Ablageort), Filiale (als Mappentyp – ist eine der Arten) | `basis:niederlassung` |
 | Notiz | – | `Notiz` |
+| Nummern an diesem Ort | Nummernbereich (auf Bildschirmen) | `archivnummern, format: nummernbereich` |
 | Nummernkreis | – | `Nummernkreis` |
 | Organisation | – | `basis:organisation` |
 | Original-E-Mail | Mail-Datei, Quellmail | `Dokument.originalEmail` |

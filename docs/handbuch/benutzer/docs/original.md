@@ -83,6 +83,13 @@ Ist das Paket **Basis** installiert (oder hat deine Ablage den Ablageort aus ein
     2. In der Mappe, deren Papier du aufhebst, im Feld **Verbleib Originaldokumente** den Ort wählen – sofern das Feld eingerichtet ist.
     3. Zieht der Ordner um, änderst du nur *Liegt in* am Ordner. Alle Mappen darin zeigen danach den neuen Ort.
 
+    **Ablago schlägt den Ort vor:** Beim Übernehmen aus der Post und mit *Aus Dokument ausfüllen* füllt Ablago das Feld als Vorschlag aus. Darunter steht, woran Ablago den Ort erkannt hat:
+
+    - an der **Archivnummer** des Dokuments. Dafür trägst du am Ablageort unter **Nummern an diesem Ort** einen Nummernkreis ein, ganz oder mit erster und letzter Nummer (z. B. *A-000100* bis *A-000180*). Jede Nummer gehört zu höchstens einem Ort: Überschneiden sich zwei Bereiche, sagt Ablago beim Speichern, mit welchem Ort.
+    - ohne Archivnummer daran, wo das Papier **vom selben Absender** zuletzt lag – oder, wenn es von dort noch nichts gibt, die meisten letzten Mappen dieses Mappentyps.
+
+    Passt eine Archivnummer zu keinem Ort, rät Ablago nicht und lässt das Feld leer. Gehören die Nummern mehrerer Dokumente an verschiedene Orte, sagt Ablago es, und du wählst selbst.
+
     Am Ablageort selbst zeigt das Register **Liegt hier**, welche Mappen dort liegen, und **Enthält**, welche Orte darin liegen.
 
 ## Für Selbständige und Unternehmen

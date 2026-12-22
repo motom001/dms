@@ -1910,5 +1910,10 @@
   "rolle-loeschen.post_one": "{anzahl} new item of post is addressed to it.",
   "rolle-loeschen.post_other": "{anzahl} new items of post are addressed to it.",
   "rolle-loeschen.an": "Pass on to",
-  "rolle-loeschen.hinweis": "Without a choice, the tasks go to those who manage Ablago, and the post has no “To”."
+  "rolle-loeschen.hinweis": "Without a choice, the tasks go to those who manage Ablago, and the post has no “To”.",
+  "nummernbereich.keine": "None",
+  "nummernbereich.von": "First number",
+  "nummernbereich.bis": "Last number",
+  "nummernbereich.ganzer-kreis": "All numbers of this number sequence are kept here.",
+  "nummernbereich.naechste": "Next free number: {nummer}"
 }

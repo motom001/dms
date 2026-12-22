@@ -16,6 +16,7 @@
  * - `schreiber.ts`     Textdokumente nach Plan (Auskunft, Löschkonzept, Löschprotokoll)
  * - `export.ts`        PDF mehrerer Mappen (#152)
  * - `aufkleber.ts`     Aufkleberbogen mit Barcode (#345)
+ * - `druckvorlage.ts`  Blätter eines Pakets mit Barcode, z. B. Trennblatt (dms-registry #151)
  * - `notfallblatt.ts`  Notfallblatt in Ablago-Optik (#106, #814)
  * - `brief.ts`        Brief aus einer Text-Vorlage (#1040), getaggt, im Aufbau ähnlich DIN 5008
  * - `anzeige.ts`       bereinigte Kopie für die Anzeige im Browser (#639)
@@ -36,6 +37,7 @@ import type * as Sw from './schwaerzen';
 import type * as Sch from './schreiber';
 import type * as E from './export';
 import type * as Au from './aufkleber';
+import type * as Dv from './druckvorlage';
 import type * as Ar from './archiv';
 import type * as An from './anzeige';
 import type * as Eb from './ersatzbreiten';
@@ -89,6 +91,8 @@ export const arbeitsPdf = (...a: A<typeof Sw.arbeitsPdf>) => arbeite('arbeitsPdf
 export const textdokumentPdf = (...a: A<typeof Sch.textdokumentPdf>) => arbeite('textdokumentPdf', ...a);
 export const mappenPdfZeichnen = (...a: A<typeof E.mappenPdfZeichnen>) => arbeite('mappenPdfZeichnen', ...a);
 export const aufkleberbogenPdf = (...a: A<typeof Au.aufkleberbogenPdf>) => arbeite('aufkleberbogenPdf', ...a);
+/** Druckvorlage eines Pakets (dms-registry #151): je Blatt eine Seite A4 mit Barcode. */
+export const druckvorlagePdf = (...a: A<typeof Dv.druckvorlagePdf>) => arbeite('druckvorlagePdf', ...a);
 /** Notfallblatt (#814): eine Seite A4 in Ablago-Optik. */
 export const notfallblattPdf = (...a: A<typeof Nf.notfallblattPdf>) => arbeite('notfallblattPdf', ...a);
 /** Archivfassung (#631): PDF/A-Kennung nachsehen, Wörter mit Lage aus der Textebene. */
