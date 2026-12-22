@@ -77,23 +77,24 @@ export function speicherErkennung(sp: SpeicherKontext) {
         .map(([id]) => id);
     },
     /* Wohin Post eines Absenders ging (#2013): mit Absender oder Zielmappe weg wie ON DELETE CASCADE. */
-    async merkeAbsenderZiel(absenderId, postId, zielId) {
+    async merkeAbsenderZiel(absenderId, postId, zielId, briefart) {
       if (mappen.has(absenderId) && mappen.has(zielId))
-        absenderZiele.set(`${postId}|${zielId}`, { absenderId, postId, zielId, zeit: jetzt() });
+        absenderZiele.set(`${postId}|${zielId}`, { absenderId, postId, zielId, zeit: jetzt(), briefart });
     },
     async absenderZiele(absenderId, max) {
-      const je = new Map<string, { ziele: string[]; zuletzt: string }>();
+      const je = new Map<string, { ziele: string[]; zuletzt: string; briefart?: string }>();
       for (const e of [...absenderZiele.values()].sort((a, b) => a.zeit.localeCompare(b.zeit)))
         if (e.absenderId === absenderId && mappen.has(absenderId) && mappen.has(e.zielId)) {
           const x = je.get(e.postId) ?? { ziele: [], zuletzt: e.zeit };
           x.ziele.push(e.zielId);
           x.zuletzt = e.zeit;
+          if (e.briefart) x.briefart = e.briefart;
           je.set(e.postId, x);
         }
       return [...je]
         .sort((a, b) => b[1].zuletzt.localeCompare(a[1].zuletzt))
         .slice(0, max)
-        .map(([post, x]) => ({ post, ziele: x.ziele }));
+        .map(([post, x]) => ({ post, ziele: x.ziele, ...(x.briefart ? { briefart: x.briefart } : {}) }));
     },
   } satisfies RepoTeil;
 }

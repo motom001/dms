@@ -409,15 +409,15 @@ describe('Erkennung: Ablage in PostgreSQL (#336, #337)', { skip: !process.env.TE
       await repo.merkeAbsenderZiel(absM.id, p1.id, z1.id);
       await repo.merkeAbsenderZiel(absM.id, p1.id, z1.id);
       await repo.merkeAbsenderZiel(absM.id, p2.id, z1.id);
-      await repo.merkeAbsenderZiel(absM.id, p2.id, z2.id);
+      await repo.merkeAbsenderZiel(absM.id, p2.id, z2.id, typ.id);
       await repo.merkeAbsenderZiel(absM.id, p2.id, '00000000-0000-4000-8000-0000000000ef');
       assert.deepEqual(await repo.absenderZiele(absM.id, 10), [
-        { post: p2.id, ziele: [z1.id, z2.id] },
+        { post: p2.id, ziele: [z1.id, z2.id], briefart: typ.id },
         { post: p1.id, ziele: [z1.id] },
       ]);
       assert.equal((await repo.absenderZiele(absM.id, 1)).length, 1);
       await repo.loescheMappe(z1.id);
-      assert.deepEqual(await repo.absenderZiele(absM.id, 10), [{ post: p2.id, ziele: [z2.id] }]);
+      assert.deepEqual(await repo.absenderZiele(absM.id, 10), [{ post: p2.id, ziele: [z2.id], briefart: typ.id }]);
       await repo.loescheMappe(absM.id);
       assert.deepEqual(await repo.absenderZiele(absM.id, 10), []);
       // #337: Aufgabe der Art „zugeordnet“ (Migration 047).

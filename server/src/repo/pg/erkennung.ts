@@ -74,20 +74,20 @@ export function pgErkennung(k: PgKontext) {
         await sql`SELECT mappe_id FROM erkennungen WHERE haushalt_id = ${haushaltId} AND absender_id = ${absenderId} ORDER BY zeit DESC LIMIT ${max}`
       ).map((r) => r.mappe_id as string);
     },
-    async merkeAbsenderZiel(absenderId, postId, zielId) {
+    async merkeAbsenderZiel(absenderId, postId, zielId, briefart) {
       if (![absenderId, postId, zielId].every(istUuid)) return;
-      await sql`INSERT INTO absender_ziele (haushalt_id, absender_id, post_id, ziel_id)
-        SELECT z.haushalt_id, a.id, ${postId}::uuid, z.id FROM mappen a, mappen z
+      await sql`INSERT INTO absender_ziele (haushalt_id, absender_id, post_id, ziel_id, briefart)
+        SELECT z.haushalt_id, a.id, ${postId}::uuid, z.id, ${briefart && istUuid(briefart) ? briefart : null}::uuid FROM mappen a, mappen z
         WHERE a.haushalt_id = ${haushaltId} AND a.id = ${absenderId} AND z.haushalt_id = ${haushaltId} AND z.id = ${zielId}
-        ON CONFLICT (haushalt_id, post_id, ziel_id) DO UPDATE SET absender_id = EXCLUDED.absender_id, zeit = now()`;
+        ON CONFLICT (haushalt_id, post_id, ziel_id) DO UPDATE SET absender_id = EXCLUDED.absender_id, briefart = EXCLUDED.briefart, zeit = now()`;
     },
     async absenderZiele(absenderId, max) {
       if (!istUuid(absenderId)) return [];
       return (
-        await sql`SELECT post_id, array_agg(ziel_id::text ORDER BY zeit) AS ziele, max(zeit) AS zuletzt FROM absender_ziele
+        await sql`SELECT post_id, array_agg(ziel_id::text ORDER BY zeit) AS ziele, max(briefart::text) AS briefart, max(zeit) AS zuletzt FROM absender_ziele
           WHERE haushalt_id = ${haushaltId} AND absender_id = ${absenderId}
           GROUP BY post_id ORDER BY zuletzt DESC LIMIT ${max}`
-      ).map((r) => ({ post: r.post_id as string, ziele: r.ziele as string[] }));
+      ).map((r) => ({ post: r.post_id as string, ziele: r.ziele as string[], ...(r.briefart ? { briefart: r.briefart as string } : {}) }));
     },
   } satisfies RepoTeil;
 }

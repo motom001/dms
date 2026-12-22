@@ -73,6 +73,12 @@ export function beiblaetter(text: string): Beiblatt[] {
   });
 }
 
+/** Nur die Seiten der Beiblätter, null ohne – so steht es am Dokument (#2231, Spalte `beiblaetter`). */
+export function beiblattSeiten(text: string | null | undefined): number[] | null {
+  const b = beiblaetter(text ?? '');
+  return b.length ? b.map((x) => x.seite) : null;
+}
+
 /** Der Text ohne die Beiblätter: ihre Seiten leer, die Seitenvorschübe bleiben – so stimmen die Seitenzahlen weiter. */
 export function ohneBeiblaetter(text: string, b: readonly Beiblatt[]): string {
   if (!b.length) return text;

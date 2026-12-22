@@ -128,7 +128,13 @@ export const SCHEMAS_BEARBEITEN: Record<string, Schema> = {
         type: 'string',
         nullable: true,
         description:
-          'Nur mit fuer=vektor (#1712): der Text ohne Namen und Anschrift des Haushalts und der eigenen Organisation, ohne Absenderzeile, Briefkopf und Fußzeile (Kontakt, Bank, Register) – für Vektoren, die den Inhalt vergleichen sollen',
+          'Nur mit fuer=vektor (#1712): der Text ohne Namen und Anschrift des Haushalts und der eigenen Organisation, ohne Absenderzeile, Briefkopf und Fußzeile (Kontakt, Bank, Register) und ohne Beiblätter (#2231) – für Vektoren, die den Inhalt vergleichen sollen',
+      },
+      textOhneBeiblaetter: {
+        type: 'string',
+        nullable: true,
+        description:
+          'Nur mit fuer=vektor (#2231): der ganze Text ohne Seiten, die Beiblätter sind (AGB, Widerrufsbelehrung, Datenschutzhinweise …)',
       },
       seiten: {
         type: 'array',

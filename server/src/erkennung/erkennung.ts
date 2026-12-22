@@ -39,6 +39,7 @@ import {
   schemaFuer,
   findeAngaben,
   ENGINE_EINGEBAUT,
+  pruefeAntwort,
   pruefeVorschlaege,
   vorschlaegeAus,
   type Vorschlag,
@@ -403,6 +404,9 @@ export class Erkennung extends ErkennungPost {
     let hinweis: string | undefined;
     let ausPaket: Record<string, unknown> | null = null;
     let gekuerzt = false;
+    let verworfenPaket: ReturnType<typeof pruefeVorschlaege>['verworfen'] = [];
+    // Gleichbedeutende Wörter (#1657): „Rechnung“ und „Beleg“ – weitere Wörter, hinter denen eine Nummer steht.
+    const gruppen = await this.d.suche.gleichbedeutendeWoerter().catch(() => []);
     const wahl = text.trim() && !zusatz?.eingebaut ? await this.wahlFuer(typ.id) : { engine: ENGINE_EINGEBAUT, abfluss: false };
     const netzSparen = (id: string) => !!zusatz?.ohneNetz && !!this.anbieter?.pakete().find((x) => x.id === id)?.netz;
     if (wahl.engine !== ENGINE_EINGEBAUT && !netzSparen(wahl.engine)) {
@@ -420,7 +424,11 @@ export class Erkennung extends ErkennungPost {
           const r = await this.perPaket(p, typ, text, dokIds, erlaubt);
           // Geantwortet, aber nichts, was die Prüfung übersteht (#564): wie bei einem Fehler die eingebaute Erkennung.
           if (r.ohneFelder || Object.keys(pruefeVorschlaege(typ, r.vorschlaege, erlaubt).vorschlaege).length) {
-            ausPaket = ohneFremdeFundstellen(r.vorschlaege, text, typ.name, p.id);
+            // Dieselbe Plausibilität wie in der eingebauten Erkennung (#1693): Prüfziffer, Datum, netto + Steuer = brutto …
+            const antwort = pruefeVorschlaege(typ, ohneFremdeFundstellen(r.vorschlaege, text, typ.name, p.id), erlaubt);
+            verworfenPaket = antwort.verworfen;
+            pruefeAntwort(typ, antwort.vorschlaege, text, angaben, { gruppen });
+            ausPaket = { ...antwort.vorschlaege };
             gekuerzt = r.gekuerzt;
             engine = { art: 'paket', id: p.id, name: p.name };
           } else {
@@ -437,14 +445,12 @@ export class Erkennung extends ErkennungPost {
         }
       }
     }
-    // Gleichbedeutende Wörter (#1657): „Rechnung“ und „Beleg“ – weitere Wörter, hinter denen eine Nummer steht.
-    const gruppen = ausPaket ? [] : await this.d.suche.gleichbedeutendeWoerter().catch(() => []);
     // Beiblätter (#2188): ohne sie gerechnet mit denselben Angaben-Optionen (Geburtstage, #1890).
     const roh: Record<string, unknown> =
       ausPaket ?? vorschlaegeAus(typ, text, angaben, { gruppen, angaben: (x) => findeAngaben(x, { keineDaten: eigen.geburtstage }) });
-    // Hinweise am Vorschlag kommen nur aus dem Kern (eingebaute Erkennung, E-Rechnung, Verweise) – nie aus einem Paket.
+    // Hinweise am Vorschlag kommen nur aus dem Kern (eingebaute Erkennung, Plausibilität, E-Rechnung, Verweise) – nie aus einem Paket.
     const hinweise = new Map<string, string>();
-    if (!ausPaket) for (const [k, v] of Object.entries(roh)) if ((v as Vorschlag).hinweis) hinweise.set(k, (v as Vorschlag).hinweis!);
+    for (const [k, v] of Object.entries(roh)) if ((v as Vorschlag).hinweis) hinweise.set(k, (v as Vorschlag).hinweis!);
     // E-Rechnung (#1043): Ihre Werte stehen exakt in den Daten und gehen vor – geprüft wird danach wie bei allen.
     const ausER = er ? vorschlaegeAusERechnung(typ, er) : {};
     for (const [k, v] of Object.entries(ausER)) {
@@ -512,7 +518,8 @@ export class Erkennung extends ErkennungPost {
     // Exakt gelesen (#1567): E-Rechnung und Codes – keine Deutung. Alles andere ist ein Vorschlag.
     const exakt = new Set([...Object.keys(ausER), ...ausGiro, ...Object.keys(roh).filter((k) => roh[k] !== vorCodes[k])]);
     // Jede Antwort – eingebaut oder vom Paket – geht durch die Prüfung gegen die Feldtypen; verworfen wird mit Grund protokolliert (ohne Werte).
-    const { vorschlaege, verworfen } = pruefeVorschlaege(typ, roh, erlaubt);
+    const { vorschlaege, verworfen: verworfenZuletzt } = pruefeVorschlaege(typ, roh, erlaubt);
+    const verworfen = [...verworfenPaket, ...verworfenZuletzt];
     for (const [k, v] of Object.entries(vorschlaege)) {
       const h = hinweise.get(k);
       if (h) v.hinweis = h;

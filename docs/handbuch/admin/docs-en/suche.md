@@ -9,6 +9,7 @@ Without any setting, the search evens out:
 - **Umlauts, accents and ß:** "Gebuhr" finds "Gebühr", "Strasse" finds "Straße", "Ozdemir" finds "Özdemir" – in titles, details, notes and the full text.
 - **Hyphens:** "Kfzversicherung" finds "Kfz-Versicherung" and vice versa.
 - **Word forms** in the full text: "invoices" finds "invoice" – in the document's language (German if none is recognised). For documents in several languages per page in its language; the search covers all of the document's languages (see [Text recognition → Documents in several languages](texterkennung.md#mehrere-sprachen)).
+- **Enclosures:** Ablago also searches pages with terms and conditions, a cancellation policy or privacy notices, but they count less: as the match, the search first shows a document whose letter contains what you are looking for, and only then one that mentions it on an [enclosure](https://help.ablago.app/benutzer/aktuell/en/begriffe/#beiblatt) only. The same goes for the passages used by *Ask your library*; "Similar documents" compares without enclosures. Documents from before this version need **Regenerate full text → For all documents** once ([Text recognition](texterkennung.md#volltext-neu-erzeugen)): only since then does Ablago remember where a page ends.
 
 ## Typos and "Did you mean …?" { #tippfehler-und-meintest-du }
 

@@ -253,6 +253,43 @@ describe('Aus Dokument ausfüllen per Paket (#511)', () => {
     assert.match(String(x.eingaenge.at(-1)!.hinweis), /Gutschrift/);
   });
 
+  it('Plausibilität (#1693) auch bei Antworten aus Paketen: Widersprüche nie „sicher“, falsche Prüfziffer weg, Hinweis nur vom Kern', async () => {
+    const x = await aufbau();
+    const rechnung = await x.d.mappentypen.legeTypAn({
+      name: 'Rechnung',
+      felder: [
+        { key: 'betrag', label: 'Betrag', typ: 'betrag', erkennung: {} },
+        { key: 'netto', label: 'Netto', typ: 'betrag', erkennung: {} },
+        { key: 'steuer', label: 'Umsatzsteuer', typ: 'betrag', erkennung: {} },
+        { key: 'iban', label: 'IBAN', typ: 'text', erkennung: {} },
+      ],
+      register: [
+        { key: 'allgemein', name: 'Allgemein', art: 'felder' },
+        { key: 'dokumente', name: 'Dokumente', art: 'dokumente' },
+      ],
+    });
+    await x.d.erkennung.setzeStandard({ paket: 'ki' });
+    const A = await x.d.rechtepruefung.zugriff({ id: (await x.konten.listeBenutzer())[0].id, rolle: 'admin' });
+    const eur = (betrag: number) => ({ betrag, waehrung: 'EUR' });
+    const antwort = (steuer: number, iban: string) => async () =>
+      JSON.stringify({
+        betrag: { wert: eur(119), sicherheit: 'hoch', hinweis: 'vom Paket' },
+        netto: { wert: eur(100), sicherheit: 'hoch' },
+        steuer: { wert: eur(steuer), sicherheit: 'hoch' },
+        iban: { wert: iban, sicherheit: 'hoch' },
+      });
+    const text = 'Rechnung\nNetto 100,00 EUR\nGesamtbetrag 119,00 EUR';
+    x.setzeAntwort(antwort(91, 'DE88 3704 0044 0532 0130 00'));
+    const falsch = (await x.d.erkennung.fuerTyp(rechnung.id, { text }, A)).vorschlaege;
+    for (const k of ['betrag', 'netto', 'steuer']) assert.equal(falsch[k].sicherheit, 'niedrig', k);
+    assert.ok(falsch.netto.hinweis && !falsch.betrag.hinweis?.includes('vom Paket'));
+    assert.equal(falsch.iban, undefined, 'Prüfziffer stimmt nicht');
+    x.setzeAntwort(antwort(19, 'DE89 3704 0044 0532 0130 00'));
+    const richtig = (await x.d.erkennung.fuerTyp(rechnung.id, { text }, A)).vorschlaege;
+    for (const k of ['betrag', 'netto', 'steuer', 'iban']) assert.equal(richtig[k].sicherheit, 'hoch', k);
+    assert.equal(richtig.netto.hinweis, undefined);
+  });
+
   it('antwortet das Paket nicht oder unbrauchbar: eingebaute Erkennung mit Hinweis', async () => {
     const x = await aufbau();
     await x.d.erkennung.setzeStandard({ paket: 'ki' });

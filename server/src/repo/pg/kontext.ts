@@ -5,7 +5,7 @@ import type { Varianten } from '../../../../shared/src/suche';
 import { suchkonfig } from '../../../../shared/src/textsprache';
 import { lesespeicherFuer } from '../../zwischenspeicher/lesespeicher';
 import { istUuid, type Verweis } from '..';
-import { DOKUMENT_SPALTEN, MAPPEN_SPALTEN, SUCHINDEX_TEXT, VERSION_SPALTEN } from './spalten';
+import { DOKUMENT_SPALTEN, MAPPEN_SPALTEN, SUCHINDEX_BRIEF_TEXT, SUCHINDEX_TEXT, VERSION_SPALTEN } from './spalten';
 import { type Sql, type SqlTeil, suchanfrage } from './sql';
 import { alsKreis, alsTyp } from './zeilen';
 
@@ -25,6 +25,7 @@ export function pgKontext(sql: Sql, haushaltId: string, imTx: boolean) {
   // Mappen ebenso ohne `suchtext` (#615).
   const MAP = sql.unsafe(MAPPEN_SPALTEN.join(', '));
   const SUCHINDEX = sql.unsafe(SUCHINDEX_TEXT);
+  const SUCHINDEX_BRIEF = sql.unsafe(SUCHINDEX_BRIEF_TEXT);
   // „Zuletzt geändert“ (#609): auf Millisekunden genau (wie in der API) und bei jedem Schreiben größer als vorher.
   const STAND_WEITER = sql.unsafe(
     "greatest(date_trunc('milliseconds', clock_timestamp()), date_trunc('milliseconds', geaendert) + interval '1 millisecond')",
@@ -111,6 +112,7 @@ export function pgKontext(sql: Sql, haushaltId: string, imTx: boolean) {
     DOK_RUECK,
     MAP,
     SUCHINDEX,
+    SUCHINDEX_BRIEF,
     STAND_WEITER,
     sprachKonfigs,
     tsAnfrage,

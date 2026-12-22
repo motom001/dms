@@ -10,17 +10,17 @@ export interface RepoVolltext {
   /* ---------- Erkennung (#336) ---------- */
   /** Gespeichertes Ergebnis der Erkennung einer Post. */
   erkennungLies(mappeId: string): Promise<{ ergebnis: unknown; zeit: string } | undefined>;
-  /** Ergebnis speichern bzw. ersetzen; absenderId = eindeutig erkannter Absender. Gibt es die Mappe nicht (mehr), passiert nichts. */
+  /** Ergebnis speichern bzw. ersetzen; absenderId = Absender für das Gedächtnis (#2013). Gibt es die Mappe nicht (mehr), passiert nichts. */
   erkennungSchreibe(mappeId: string, ergebnis: unknown, absenderId: string | null): Promise<void>;
-  /** Post mit diesem eindeutig erkannten Absender, neueste zuerst. */
+  /** Post mit diesem Absender (wie bei `erkennungSchreibe`), neueste zuerst. */
   erkennungenMitAbsender(absenderId: string, max: number): Promise<string[]>;
   /**
    * Post dieses Absenders ging an diese Mappe (#2013) – bleibt, auch wenn die Post danach aufgelöst wird. Gibt es Absender
-   * oder Zielmappe nicht (mehr), passiert nichts.
+   * oder Zielmappe nicht (mehr), passiert nichts. `briefart`: Mappentyp, nach dem der Text aussah.
    */
-  merkeAbsenderZiel(absenderId: string, postId: string, zielId: string): Promise<void>;
-  /** Wohin die Post dieses Absenders ging (#2013): je Post die Zielmappen, neueste Post zuerst, höchstens `max` Post. */
-  absenderZiele(absenderId: string, max: number): Promise<Array<{ post: string; ziele: string[] }>>;
+  merkeAbsenderZiel(absenderId: string, postId: string, zielId: string, briefart?: string | null): Promise<void>;
+  /** Wohin die Post dieses Absenders ging (#2013): je Post die Zielmappen und die Art des Briefs (wenn bekannt), neueste Post zuerst, höchstens `max` Post. */
+  absenderZiele(absenderId: string, max: number): Promise<Array<{ post: string; ziele: string[]; briefart?: string }>>;
 
   /* ---------- Unscharfe Suche (#356) ---------- */
   /** Ähnliche Wörter aus dem Wörterverzeichnis je Begriff (gefaltet), beste zuerst; ohne pg_trgm leer. */

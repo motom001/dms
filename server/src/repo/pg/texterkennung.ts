@@ -1,5 +1,6 @@
 /** Texterkennung und Volltext (PostgreSQL): Aufträge, Ergebnis, Sprachen (#400, #579), Leerseiten. */
 import type postgres from 'postgres';
+import { beiblattSeiten } from '../../../../shared/src/erkennung';
 import type { OcrStandArt } from '../../../../shared/src/model';
 import { alsSeitensprachen } from '../../../../shared/src/seitensprachen';
 import { SPRACHE_MARKE, SPRACHE_SQL_MUSTER } from '../../../../shared/src/textsprache';
@@ -39,7 +40,7 @@ export function pgTexterkennung(k: PgKontext) {
           sql.begin(
             (tx) => tx`
         UPDATE dokumente SET ocr_stand = ${e.stand}, ocr_info = ${e.info ?? null}, ocr_seiten = ${e.seiten ?? null}, ocr_zeit = now()
-          ${e.text !== undefined ? tx`, volltext = ${e.text}` : tx``}${e.sprache !== undefined ? tx`, sprache = ${e.sprache}` : tx``}
+          ${e.text !== undefined ? tx`, volltext = ${e.text}, beiblaetter = ${beiblattSeiten(e.text)}` : tx``}${e.sprache !== undefined ? tx`, sprache = ${e.sprache}` : tx``}
           ${e.text !== undefined || e.weitere !== undefined ? tx`, weitere_sprachen = ${e.weitere?.length ? e.weitere : null}` : tx``}
           ${e.text !== undefined || e.seitensprachen !== undefined ? tx`, seitensprachen = ${e.seitensprachen?.length ? tx.json(e.seitensprachen as unknown as postgres.JSONValue) : null}, teilen_hinweis_aus = NULL` : tx``}
         WHERE haushalt_id = ${haushaltId} AND id = ${id}`,
