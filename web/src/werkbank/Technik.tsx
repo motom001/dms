@@ -1,5 +1,6 @@
 import { Etikett, etikettArt, Feld, Knopf } from '../bausteine';
 import { Kopf } from './Kopf';
+import { ohneAdressen } from './technik-kopie';
 import { abschirmungZeile, werkzeugZeilen } from './Werkzeuge';
 import { version as reactVersion } from 'react';
 import { useCallback, useEffect, useState } from 'react';
@@ -64,6 +65,7 @@ function zeilenAus(u: Systemuebersicht): Zeilen {
         [t('werkbank.technik.commit'), u.dms.commit ? u.dms.commit.slice(0, 7) : t('werkbank.technik.unbekannt-lokal-gebaut')],
         [t('werkbank.technik.image-gebaut'), zeit(u.dms.gebaut)],
         [t('werkbank.technik.image'), u.dms.variante === 'komplett' ? t('werkbank.technik.dms-komplett-mit-postgresql') : 'dms'],
+        ...(u.dms.installiertUeber ? [[t('werkbank.technik.installiert-ueber'), u.dms.installiertUeber] as [string, string]] : []),
       ],
     ],
     [
@@ -245,7 +247,7 @@ export function TechnikPanel({ t: eintrag, abschnitt }: { t: TechnikZustand; abs
   }
   async function kopieren() {
     if (!eintrag.u) return;
-    const text = alsText(zeilenAus(eintrag.u), eintrag.abgleich);
+    const text = alsText(zeilenAus(ohneAdressen(eintrag.u)), eintrag.abgleich);
     try {
       await navigator.clipboard.writeText(text);
       setKopiert(true);
@@ -288,7 +290,7 @@ export function TechnikPanel({ t: eintrag, abschnitt }: { t: TechnikZustand; abs
               className="mono klein"
               rows={8}
               readOnly
-              value={alsText(zeilenAus(eintrag.u), eintrag.abgleich)}
+              value={alsText(zeilenAus(ohneAdressen(eintrag.u)), eintrag.abgleich)}
               onFocus={(e) => e.target.select()}
             />
           </Feld>
