@@ -153,14 +153,14 @@ jobs:
   # Runner schonen (CI-Entlastung 12/2026): Alle Repositories des Kontos teilen sich 20 Runner. Der volle Lauf
   # (über 20 Minuten) läuft im Pull Request erst, wenn er bereit zur Prüfung ist – nicht bei jedem Push auf einen
   # Entwurf. Einen Entwurf kann niemand mergen, also kommt nichts ohne ihn auf main.
-  # Drei Gruppen nebeneinander (#1752), jede mit eigener PostgreSQL und eigenem Ablago: Der Lauf dauert so rund 14 statt
+  # Drei Gruppen nebeneinander (#1752), jede mit eigener PostgreSQL und eigenem Ablago: Der Lauf dauert so rund 10 statt
   # über 30 Minuten. Welche Bereiche zu welcher Gruppe gehören, steht in ihrer Kopfzeile (web/rauchtest/reihenfolge.mjs).
   # Was nur einmal nötig ist (Sicherheitslücken, Typen, Tests ohne Browser, Produktivbau), macht die Gruppe „ablauf“.
   rauchtests:
     name: rauchtests (${{ matrix.gruppe }})
     if: github.event.pull_request.draft != true && !(github.ref_type == 'tag' && github.actor == 'ablago-version[bot]')
     runs-on: ubuntu-latest
-    # Eine Gruppe braucht mit Bau und Einrichtung rund 12 bis 14 Minuten; der Rest ist Luft für einen langsamen Runner.
+    # Eine Gruppe braucht mit Bau und Einrichtung rund 9 bis 11 Minuten; der Rest ist Luft für einen langsamen Runner.
     timeout-minutes: 30
     strategy:
       fail-fast: false

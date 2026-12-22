@@ -18,7 +18,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-/** Etwa gleich lang (Stand 12/2026: je 9 bis 11 Minuten); wird eine deutlich länger, zieht ein Bereich um. */
+/** Etwa gleich lang (Stand 12/2026: je rund 8 Minuten); wird eine deutlich länger, zieht ein Bereich um. */
 export const GRUPPEN = ['ablauf', 'bausteine', 'handy'];
 
 const KOPF = /^\/\/ Reihenfolge im Gesamtlauf \(#1775\): (\d+)(?: · Gruppe ([a-z-]+))?\s*$/;
