@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { DARF_VORGABE, PAKETE_GRENZEN, SELBST_STUFEN, ueberHoechstwert, type Darf } from '../../../shared/src/darf';
 import { t } from '../sprache';
 import { FeldGruppe } from '../bausteine';
+import { HilfeVerweis } from '../Hilfe';
 import { DarfFrage } from '../werkbank/uebersicht/DarfFrage';
 import { Navigation, Probleme, pruefeSchritt, useSenden, weiterVon, zurueckVon } from './ablauf';
 import { NR, Rahmen, type Leiste } from './rahmen';
@@ -9,7 +10,7 @@ import { ausfuehrlich, setzeSammlung, type Sammlung } from './stand';
 
 /**
  * „Was darf Ablago?“ (#1566) vor den Paketen: die beiden Fragen aus #1562 mit demselben Bedienelement wie die Karte in
- * der Werkbank-Übersicht – eine Zeile je Antwort, der Satz nur unter der gewählten, „Das heißt für euch“ in einem Satz.
+ * der Werkbank-Übersicht – je Frage eine Knopfreihe, darunter nur die Erklärung der gewählten Antwort (#2385).
  * Vorausgewählt sind die empfohlenen Antworten; Höchstwerte des Anbieters aus der Konfigurationsdatei sperren, was
  * darüber liegt. Gespeichert wird erst mit „Jetzt einrichten“. Ändert sich die Antwort auf Frage 1, wählt Ablago die
  * Pakete im nächsten Schritt neu.
@@ -74,26 +75,26 @@ export function DarfSchritt({ s, zurWahl, leiste }: { s: Sammlung; zurWahl: () =
         </FeldGruppe>
         {anpassen && (
           <>
+            <p className="klein">
+              <HilfeVerweis ort="werkbank.darf.entscheiden">{t('werkbank.darf.entscheiden')}</HilfeVerweis>
+            </p>
             <DarfFrage
-              name="darf-pakete"
               frage={t('werkbank.darf.frage.pakete')}
               antworten={PAKETE_GRENZEN}
               bereich="pakete"
               wert={wahl.pakete}
               vorgabe={DARF_VORGABE.pakete}
               gesperrt={(a) => ueberHoechstwert(hoechstens, { pakete: a })}
-              heisst={t.frei(`werkbank.darf.pakete.${wahl.pakete}.heisst`)}
               setze={(pakete) => setWahl((w) => ({ ...w, pakete }))}
             />
             <DarfFrage
-              name="darf-selbst"
               frage={t('werkbank.darf.frage.selbst')}
               antworten={SELBST_STUFEN}
               bereich="selbst"
               wert={wahl.selbst}
               vorgabe={DARF_VORGABE.selbst}
               gesperrt={(a) => ueberHoechstwert(hoechstens, { selbst: a })}
-              heisst={t('werkbank.darf.selbst.heisst')}
+              zusatz={wahl.selbst === 'alles' && wahl.pakete === 'netz' ? t('werkbank.darf.selbst.alles.netz') : undefined}
               setze={(selbst) => setWahl((w) => ({ ...w, selbst }))}
             />
           </>

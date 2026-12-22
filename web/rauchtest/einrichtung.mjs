@@ -207,18 +207,18 @@ async function wasDarfAblago(s) {
   await assistentAxe(s, 'Was darf Ablago? (Empfohlen)');
   await art.getByRole('radio', { name: /^Anpassen/ }).check();
   const pakete = s.getByRole('group', { name: 'Welche Pakete darf Ablago nutzen?' });
-  assert.ok(await pakete.getByRole('radio', { name: /^Auch Helfer, die nur hier arbeiten/ }).isChecked(), 'Vorgabe Frage 1');
+  assert.ok(await pakete.getByRole('radio', { name: /^Nur hier/ }).isChecked(), 'Vorgabe Frage 1');
   assert.ok(
     await s
       .getByRole('group', { name: 'Wie viel soll Ablago von sich aus tun?' })
-      .getByRole('radio', { name: /^Erkennen und vorlegen/ })
+      .getByRole('radio', { name: /^Vorlegen/ })
       .isChecked(),
     'Vorgabe Frage 2',
   );
   await pakete.getByText('Nichts verlässt Ablago.', { exact: false }).waitFor();
   assert.equal(await pakete.getByText(/Sicherung an ein entferntes Ziel/).count(), 0, 'Satz nur unter der gewählten Antwort');
   // Tastatur: Pfeil nach unten wählt die nächste Antwort, Pfeil nach oben wieder die Vorgabe.
-  await pakete.getByRole('radio', { name: /^Auch Helfer, die nur hier arbeiten/ }).focus();
+  await pakete.getByRole('radio', { name: /^Nur hier/ }).focus();
   await s.keyboard.press('ArrowDown');
   await pakete.getByText(/Sicherung an ein entferntes Ziel/).waitFor();
   await s.keyboard.press('ArrowUp');

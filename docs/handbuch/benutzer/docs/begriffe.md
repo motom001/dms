@@ -492,7 +492,7 @@ Wie die Oberfläche aussieht – Logo, Schriftzug, Farben (hell, dunkel, hoher K
 Siehe auch: [Darstellung](#darstellung).
 
 <a id="dienste-im-netz"></a>**Dienste im Netz** · ~ mit Erklärung · Verwaltung  
-Was ein Paket außerhalb von Ablago anfragt – im Internet oder bei euch zu Hause, etwa ein KI-Assistent, ein Sprachmodell auf dem NAS, ein Versanddienst für Mails oder der Abruf beim Kraftfahrt-Bundesamt. Einzahl „Dienst im Netz“. Ein bestimmter Dienst heißt nach seinem Paket („KBA-Abruf“, „KI-Assistent“). Pakete, die Dienste im Netz nutzen, bekommen Inhalte aus allen Mappentypen außer denen, die in der Feinabstimmung unter „Was Ablago darf“ ausgenommen sind; dort steht „Keine Ausnahmen“ oder z. B. „3 Mappentypen ausgenommen“.  
+Was ein Paket außerhalb von Ablago anfragt – im Internet oder bei euch zu Hause, etwa ein KI-Assistent, ein Sprachmodell auf dem NAS, ein Versanddienst für Mails oder der Abruf beim Kraftfahrt-Bundesamt. Einzahl „Dienst im Netz“. Ein bestimmter Dienst heißt nach seinem Paket („KBA-Abruf“, „KI-Assistent“). Pakete, die Dienste im Netz nutzen, bekommen nur Inhalte aus Mappentypen, die laut Feinabstimmung unter „Was Ablago darf“ hinausdürfen; dort steht „Alle“, „Keine“ oder z. B. „Alle außer 3“.  
 Siehe auch: [Darf an Dienste im Netz gehen](#darf-an-dienste-im-netz-gehen), [Was Ablago darf](#was-ablago-darf), [Paket](#paket).
 
 <a id="dienstkonto"></a>**Dienstkonto** · ~ mit Erklärung · Verwaltung  

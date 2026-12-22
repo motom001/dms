@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { t } from '../../sprache';
 import { Knopf } from '../../bausteine';
+import { HilfeVerweis } from '../../Hilfe';
 import { betriebApi } from '../../api/betrieb';
 import { ApiFehler } from '../../api/anfrage';
 import { useKonto } from '../../konto';
@@ -20,10 +21,10 @@ interface Betroffen {
 
 /**
  * Karte „Was Ablago darf“ (#1562) ganz oben in der Übersicht: die beiden gewählten Antworten als zwei Sätze, dazu
- * „Ändern …“ mit denselben zwei Fragen. Je Frage eine Optionsgruppe, eine Zeile je Antwort; der erklärende Satz steht
- * nur unter der gewählten, darunter „Das heißt für euch“. Antworten über dem Höchstwert des Anbieters sind gesperrt.
+ * „Ändern …“ mit denselben zwei Fragen. Je Frage eine Knopfreihe, darunter nur die Erklärung der gewählten Antwort
+ * (#2385); „Was passt zu uns?“ führt zur Entscheidungshilfe. Antworten über dem Höchstwert des Anbieters sind gesperrt.
  * Keine Stufennummern – nur Antworten in Worten. Bei „Auch Helfer, die Dienste im Netz nutzen“ darunter aufklappbar die
- * Feinabstimmung (#1635): welche Bereiche nicht an Dienste im Netz gehen. Gibt es Mappentypen mit „Hier nie automatisch
+ * Feinabstimmung (#1635): welche Mappentypen an Dienste im Netz gehen dürfen. Gibt es Mappentypen mit „Hier nie automatisch
  * zuordnen“, stehen sie darunter mit „Alle angleichen“ (#1639).
  */
 export function WasAblagoDarf({ u }: { u: UebersichtZustand }) {
@@ -104,16 +105,16 @@ function DarfAendern({ d, u, schliessen }: { d: DarfStand; u: UebersichtZustand;
         e.preventDefault();
         void speichern();
       }}>
-      <p className="leise klein">{t('werkbank.darf.unter')}</p>
+      <p className="leise klein">
+        {t('werkbank.darf.unter')} <HilfeVerweis ort="werkbank.darf.entscheiden">{t('werkbank.darf.entscheiden')}</HilfeVerweis>
+      </p>
       <DarfFrage
-        name="darf-pakete"
         frage={t('werkbank.darf.frage.pakete')}
         antworten={PAKETE_GRENZEN}
         bereich="pakete"
         wert={wahl.pakete}
         vorgabe={DARF_VORGABE.pakete}
         gesperrt={(a) => ueberHoechstwert(d.hoechstens, { pakete: a })}
-        heisst={t.frei(`werkbank.darf.pakete.${wahl.pakete}.heisst`)}
         setze={(pakete) => {
           setBetroffen(null);
           setDirekt(null);
@@ -121,14 +122,13 @@ function DarfAendern({ d, u, schliessen }: { d: DarfStand; u: UebersichtZustand;
         }}
       />
       <DarfFrage
-        name="darf-selbst"
         frage={t('werkbank.darf.frage.selbst')}
         antworten={SELBST_STUFEN}
         bereich="selbst"
         wert={wahl.selbst}
         vorgabe={DARF_VORGABE.selbst}
         gesperrt={(a) => ueberHoechstwert(d.hoechstens, { selbst: a })}
-        heisst={t('werkbank.darf.selbst.heisst')}
+        zusatz={wahl.selbst === 'alles' && wahl.pakete === 'netz' ? t('werkbank.darf.selbst.alles.netz') : undefined}
         setze={(selbst) => {
           setDirekt(null);
           setWahl((w) => ({ ...w, selbst }));

@@ -441,7 +441,7 @@ describe('Dienste im Netz (#1635): eine Entscheidung reicht', () => {
     const s = diensteImNetz({ id: 'wolke', name: 'KI Wolke', code: c, ki: alle, typen, installierte: [] })!;
     assert.match(
       s.satz!,
-      /„KI Wolke“ schickt Inhalte aus allen Mappentypen an ki\.example\.org, die Adresse aus der Einstellung „Dienst-Adresse“, ausgenommen: Gesundheit\./,
+      /„KI Wolke“ schickt Inhalte aus allen erlaubten Mappentypen an ki\.example\.org, die Adresse aus der Einstellung „Dienst-Adresse“\. In Ablago bleiben: Gesundheit\./,
     );
     assert.equal(s.gesundheit, undefined);
     assert.match(

@@ -12,7 +12,7 @@ import { t } from '../sprache';
 import { Knopf, KnopfLink } from '../bausteine';
 import { FEIN_ZIEL } from './uebersicht/Feinabstimmung';
 
-/** Die Feldart im Formular (#1635): was das Paket bekommt, ausgenommene Bereiche und der Weg zur Feinabstimmung. */
+/** Die Feldart im Formular (#1635): was das Paket bekommt, welche Mappentypen in Ablago bleiben und der Weg zur Feinabstimmung. */
 export function KiTypenFeld({ paket, k }: { paket: string; k: KiUebersicht; wert?: string[]; setze?: (v: string[]) => void }) {
   const bekommt = new Set(k.pakete.find((x) => x.id === paket)?.bekommt ?? []);
   const namen = k.typen.filter((x) => bekommt.has(x.id)).map((x) => x.name);

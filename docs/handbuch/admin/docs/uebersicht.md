@@ -199,7 +199,7 @@ Zwei Hinweise schließt du stattdessen mit einem eigenen Knopf ab – sie kommen
 | Pakete angehalten – je mit Grund in Worten ([Anhalten](pakete.md#anhalten)) | gelb | `pakete.angehalten` |
 | Bei einem Paket häufen sich Fehler – je Paket, mit Art der Fehler in Worten ([Verlauf](pakete.md#fehler-gehaeuft)) | gelb | `paket-fehler` |
 | Pakete nicht vollständig – Lösungen am Paket ([Beschädigtes Paket](pakete.md#beschaedigt)) | gelb | `pakete.beschaedigt` |
-| Bisher gehen nur diese Bereiche an Dienste im Netz – alle erlauben? (einmal, bei bestehenden Installationen mit „Auch Helfer, die Dienste im Netz nutzen“ und ihrer bisherigen Liste; „Ausblenden“) | Hinweis | `ki.typen` |
+| Bisher dürfen nur diese Mappentypen an Dienste im Netz gehen – alle erlauben? (einmal, bei bestehenden Installationen mit „Auch Helfer, die Dienste im Netz nutzen“ und ihrer bisherigen Liste; „Ausblenden“) | Hinweis | `ki.typen` |
 | Post automatisch zuordnen richtet sich jetzt nach „Was Ablago darf“ (einmal, bei bestehenden Installationen mit Mappentypen, deren Schalter aus war; „Ausnahmen ansehen“, „Ausblenden“) | Hinweis | `post.zuordnen` |
 | Neu: Was Ablago darf – bitte einmal ansehen (einmal nach dem Update; „Ausblenden“) | Hinweis | `darf.neu` |
 | Region Deutschland dazunehmen? ([je nach „Was Ablago darf“](was-ablago-darf.md#region-deutschland); „Installieren“, „Nein, danke“) | Hinweis | `region.angebot` |

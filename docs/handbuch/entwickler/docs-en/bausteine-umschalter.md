@@ -31,7 +31,10 @@ For two to four equal choices of which exactly one applies, and which change **h
 | mouse over | – | text `--tinte`, surface `--senke` (not on the chosen one) |
 | keyboard focus | – | 2 px ring in `--akzent` |
 | two, three choices | `wahlen` | side by side |
-| long choices on a phone | `schmalUntereinander` | stacked, as wide as the column |
+| main question of a page | `gross` | text and height like a field, as in “What Ablago may do” (#2385) |
+| locked | `gesperrt` on the choice | greyed out, cannot be chosen; the arrow keys skip it, the reason is shown next to it |
+| long choices on a phone | `gross` | for the main question of a page: larger text and buttons, optional |
+| `schmalUntereinander` | stacked, as wide as the column |
 
 ![Section “Toggle” of the pattern page: two and three choices, long choices](bilder/muster-umschalter.png){ loading=lazy }
 
@@ -56,9 +59,10 @@ import { Umschalter } from '../bausteine';
 | --- | --- |
 | `wert` | the chosen choice |
 | `setze(wert)` | is called with the new choice – by click, tap or arrow key |
-| `wahlen` | `{ wert, text }` – two to four, short (one word) |
+| `wahlen` | `{ wert, text }` – two to four, short (one word); optional `zusatz` (label after the text) and `gesperrt` |
 | `beschriftung` | name of the group for screen readers, e.g. “Ask or search” |
 | `anker` | jump target for tours and tips (`data-anker`), optional |
+| `gross` | for the main question of a page: larger text and buttons, optional |
 | `schmalUntereinander` | long choices (#1217, “New folder · Existing folder · Just mark as done”): stacked on a phone (up to 600 px) instead of cut off, optional |
 
 **Long choices** don’t fit side by side on a phone; with `schmalUntereinander` they are stacked there, as wide as the column (example: “Where does this belong?” on *Take over document*, `web/src/ablage/WohinGehoert.tsx`).

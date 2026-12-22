@@ -700,6 +700,7 @@
   "muster.umschalter.neu": "Neue Mappe",
   "muster.umschalter.vorhanden": "Vorhandene Mappe",
   "muster.umschalter.erledigen": "Nur erledigen",
+  "muster.umschalter.gross": "Groß, mit Zusatz und gesperrter Wahl",
   "bereiche.leiste": "Bereiche",
   "bereiche.fehler": "Fehler",
   "bereiche.fehler-name": "{name}: Fehler",

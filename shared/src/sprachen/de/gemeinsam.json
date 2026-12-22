@@ -1324,7 +1324,7 @@
   "darstellung.verwendung.frist-empfaenger": "Empfänger der Frist bei „{feld}“",
   "darstellung.verwendung.archiv": "Stichtag im Archivmodus",
   "darstellung.verwendung.berechtigung": "Berechtigung „{name}“",
-  "pakete.ki-nur-zugelassene": "Dienst im Netz: bekommt Inhalte aus allen Mappentypen außer denen, die in der Feinabstimmung unter „Was Ablago darf“ ausgenommen sind",
+  "pakete.ki-nur-zugelassene": "Dienst im Netz: bekommt nur Inhalte aus Mappentypen, die laut Feinabstimmung unter „Was Ablago darf“ an Dienste im Netz gehen dürfen",
   "feldarten.zeitraum.tage_one": "{anzahl} Tag",
   "feldarten.zeitraum.tage_other": "{anzahl} Tage",
   "feldarten.einheit.tage_one": "Tag",

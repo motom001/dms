@@ -199,11 +199,13 @@ describe('Einrichtungsassistent ohne KontoProvider (#881)', () => {
         h(PaketApiKontext.Provider, { value: ohneNetz }, h(Sammelassistent, { zurWahl: nichts, abschliessen: async () => {} })),
       );
       {
-        // Zwei Optionsgruppen, die Vorgaben gewählt und als „Empfohlen“ markiert, der Satz nur unter der gewählten.
+        // Zwei Knopfreihen (#2385), die Vorgaben gewählt und als „Empfohlen“ markiert, der Satz nur unter der gewählten.
         assert.match(html, /Welche Pakete darf Ablago nutzen\?/);
         assert.match(html, /Wie viel soll Ablago von sich aus tun\?/);
-        assert.equal((html.match(/type="radio"/g) ?? []).length, 9);
-        assert.equal((html.match(/checked=""/g) ?? []).length, 3);
+        assert.equal((html.match(/type="radio"/g) ?? []).length, 2);
+        assert.equal((html.match(/role="radio"/g) ?? []).length, 7);
+        assert.equal((html.match(/aria-checked="true"/g) ?? []).length, 2);
+        assert.match(html, /was-ablago-darf\/#was-passt"/, 'Weg zur Entscheidungshilfe (#2385)');
         assert.equal((html.match(/>Empfohlen</g) ?? []).length, 3, 'Wahl „Empfohlen“ und die Marken an beiden Vorgaben');
         assert.match(html, /Nichts verlässt Ablago\./, 'Satz unter „Auch Helfer, die nur hier arbeiten“');
         assert.doesNotMatch(html, /Sicherung an ein entferntes Ziel/, 'kein Satz unter nicht gewählten Antworten');

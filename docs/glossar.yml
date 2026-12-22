@@ -1087,7 +1087,7 @@ begriffe:
     code: ki_typen, istKiPaket (intern weiter KI)
   - begriff: Dienste im Netz
     bereich: werkbank
-    beschreibung: Was ein Paket außerhalb von Ablago anfragt – im Internet oder bei euch zu Hause, etwa ein KI-Assistent, ein Sprachmodell auf dem NAS, ein Versanddienst für Mails oder der Abruf beim Kraftfahrt-Bundesamt. Einzahl „Dienst im Netz“. Ein bestimmter Dienst heißt nach seinem Paket („KBA-Abruf“, „KI-Assistent“). Pakete, die Dienste im Netz nutzen, bekommen Inhalte aus allen Mappentypen außer denen, die in der Feinabstimmung unter „Was Ablago darf“ ausgenommen sind; dort steht „Keine Ausnahmen“ oder z. B. „3 Mappentypen ausgenommen“.
+    beschreibung: Was ein Paket außerhalb von Ablago anfragt – im Internet oder bei euch zu Hause, etwa ein KI-Assistent, ein Sprachmodell auf dem NAS, ein Versanddienst für Mails oder der Abruf beim Kraftfahrt-Bundesamt. Einzahl „Dienst im Netz“. Ein bestimmter Dienst heißt nach seinem Paket („KBA-Abruf“, „KI-Assistent“). Pakete, die Dienste im Netz nutzen, bekommen nur Inhalte aus Mappentypen, die laut Feinabstimmung unter „Was Ablago darf“ hinausdürfen; dort steht „Alle“, „Keine“ oder z. B. „Alle außer 3“.
     einsteiger: erklaeren
     begegnet: admin
     nicht_verwenden: [KI-Dienst (auch nicht, wenn er eine KI ist), externer Dienst (außer im Systemzustand „Externe Dienste“), Bereiche (für Mappentypen, die hinaus dürfen)]

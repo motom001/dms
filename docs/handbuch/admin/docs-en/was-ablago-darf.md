@@ -2,7 +2,30 @@
 
 Instead of asking separately for every package and every folder type, you decide **once** what Ablago may do. Ablago keeps to this in the server – even if someone bypasses the interface – and during setup no longer asks each time within this limit. If you later install a new package with code in the workbench, the preview shows its permissions and you confirm them once with a tick – also within the limit. That way you know what each package may do.
 
-The card **What Ablago may do** is at the very top of the [workbench overview](uebersicht.md). It shows your two answers as two sentences. **Change …** shows the two questions; under the chosen answer there is one sentence on what it means, and below that "What this means for you". Only people with **Full administration** may change it; everyone who administers can see the card.
+The card **What Ablago may do** is at the very top of the [workbench overview](uebersicht.md). It shows your two answers as two sentences. **Change …** shows the two questions as rows of buttons, from little to much. Below, it says what the chosen answer means, with its full name: the button **Only here** stands for “Also helpers that only work here”. Only people with **Full administration** may change it; everyone who administers can see the card.
+
+## What suits us? { #was-passt }
+
+**If in doubt: the recommended answers.** With **Only here** and **Propose** everything stays in Ablago, and nothing is applied without you. You can [change](#aendern) both at any time.
+
+Which packages may Ablago use?
+
+| This is how it is for you | This fits |
+| --- | --- |
+| For now we only want to file things and set up everything ourselves. | **None** |
+| Ready-made templates such as Household or Contracts are enough for us. | **Templates only** |
+| Ablago should help us, but our documents should not leave the device. | **Only here** (recommended) |
+| We want to ask an AI assistant, back up outside our home or fetch data, such as the inspection report from the KBA. | **Also on the network** |
+
+How much should Ablago do on its own?
+
+| This is how it is for you | This fits |
+| --- | --- |
+| We file every letter ourselves and do not want proposals. | **Nothing** |
+| We want to save typing but take a quick look at every letter. | **Propose** (recommended) |
+| We get a lot of post, and looking it over afterwards is enough for us. | **Do everything** |
+
+**Documents nobody else should see:** even with **Also on the network** you can keep individual folder types in Ablago, such as health. You decide that in the [fine-tuning](#feinabstimmung).
 
 ## Question 1: Which packages may Ablago use? { #pakete }
 
@@ -11,7 +34,7 @@ The card **What Ablago may do** is at the very top of the [workbench overview](u
 | **None – only Ablago itself** | You set up folder types and workflows yourselves. What comes with Ablago, such as text recognition, still works. |
 | **Templates only** | Plus ready-made folder types and views such as Household or Contracts – without code of their own. |
 | **Also helpers that only work here** (recommended, default) | Plus packages with code of their own, such as a separator sheet or an AI on this device. Nothing leaves Ablago. |
-| **Also helpers that use services on the network** | Plus packages that use services on the network – on the internet or in your home: backup to a remote target, mail through a sending service, an AI assistant. They get content from all folder types. You can exclude individual folder types – see [fine-tuning](#feinabstimmung). |
+| **Also helpers that use services on the network** | Plus packages that use services on the network – on the internet or in your home: backup to a remote target, mail through a sending service, an AI assistant. They get content from all folder types. You decide in the [fine-tuning](#feinabstimmung) which folder types may go out. |
 
 Ablago reads from the package itself where it belongs: without code of its own it is a template, with code and without addresses on the network a helper that only works here, with addresses on the network (including a service address from the settings) a helper that uses services on the network – whether the service runs on the internet or in your home, such as an AI on the NAS.
 
@@ -19,18 +42,18 @@ Ablago reads from the package itself where it belongs: without code of its own i
 - **Updates:** if an update lifts a package above the limit (for example it newly uses services on the network), Ablago does not install it: "The update for “Translation” newly uses services on the network – you have not allowed that." The installed version keeps running.
 - **What comes with Ablago** (built-in helpers) runs with every answer: text recognition, PDF/A, full text and conversion from the official catalogue, without internet – including their add-ons such as further languages for text recognition. A package from another publisher that replaces such a helper follows question 1.
 
-## Fine-tuning: folder types that do not go to services on the network { #feinabstimmung }
+## Fine-tuning: Which folder types may go to services on the network? { #feinabstimmung }
 
-“Also helpers that use services on the network” is **one decision**: packages with network access such as the AI assistant receive content from **all folder types** – including post and health, including folder types added later. If you want to keep individual folder types in Ablago, exclude them here:
+“Also helpers that use services on the network” is **one decision**: packages with network access such as the AI assistant receive content from **all folder types** – including post and health, including folder types added later. If individual folder types should stay in Ablago, decide that here:
 
-1. Workbench → Overview → card **What Ablago may do** → open **Fine-tuning: folder types that do not go to services on the network**.
-2. Remove the tick for the folder types that should stay in Ablago – for example *Health* and *Post*. This takes effect immediately for all packages with network access.
+1. Workbench → Overview → card **What Ablago may do** → open **Fine-tuning: Which folder types may go to services on the network?**.
+2. Remove the tick for the folder types that should stay in Ablago – for example *Health* and *Post*. This takes effect immediately for all packages with network access. Next to the heading it says how many may go out: “All”, “All except 2” or “None”.
 
-The tour **Keep folder types away from services on the network** (assistant → Tips) shows the way too. The folder type has the same tick under *Permissions* (“May go to services on the network”); there it is saved with **Save folder type**. The page of a package with network access and the message “Nothing went to …: the document is in the folder type …” lead here with **To the fine-tuning**.
+The tour **Decide what may go to services on the network** (assistant → Tips) shows the way too. The folder type has the same tick under *Permissions* (“May go to services on the network”); there it is saved with **Save folder type**. The page of a package with network access and the message “Nothing went to …: the document is in the folder type …” lead here with **To the fine-tuning**.
 
 - **Packages without network access** – such as *Local AI – similarity* or text recognition – are never affected by the fine-tuning: they receive all folder types, according to their permissions.
-- **When installing** a package with network access, the preview says who gets what, e.g. ““AI assistant” sends content from all folder types to the address from the setting “Service address”, excluding: Health.” For the *Health* package a notice appears if a package with network access is already active.
-- **Existing installations** keep their previous list; new folder types only go out there once allowed. The overview asks once “So far only these folder types go to services on the network – allow all?”. **Allow all folder types** in the fine-tuning switches to “all folder types”; you can then exclude individual ones again.
+- **When installing** a package with network access, the preview says who gets what, e.g. ““AI assistant” sends content from all allowed folder types to the address from the setting “Service address”. These stay in Ablago: Health.” For the *Health* package a notice appears if a package with network access is already active.
+- **Existing installations** keep their previous list; new folder types only go out there once allowed. The overview asks once “So far only these folder types may go to services on the network – allow all?”. **Allow all folder types** in the fine-tuning switches to “all folder types”; if one should stay in Ablago, remove its tick afterwards.
 - Who *sees* a folder is still up to the [permissions](berechtigungen.md) – there is no second, hidden block for services on the network there.
 
 ## Question 2: How much should Ablago do on its own? { #selbst }
@@ -45,7 +68,7 @@ The tour **Keep folder types away from services on the network** (assistant → 
 | **Recognise and propose** | Ablago recognises post and proposes in **Where does this belong?** where it belongs and what goes into the fields. Nothing is applied until you confirm it. |
 | **Do everything, I check afterwards** | Ablago assigns post recognised with certainty on its own, fills **only empty fields** there from the document (never overwrites), enters **From**, **date** and **subject** in the post itself as long as nothing, only the day of arrival or the scanner's file name is there, and creates a new folder if the folder type is recognised with certainty and there is no fitting folder yet. All of it is listed under [To review](https://help.ablago.app/benutzer/aktuell/en/nachsehen/) – with **Correct**, **Wrong** and **Undo**. |
 
-**Services on the network:** If question 1 also says **Also helpers that use services on the network**, Ablago also fetches data a package offers for a code on the document – for example the inspection report from the KBA for the QR code of a vehicle inspection. Once per folder, right after assigning or creating it. If the post is still in *New post*, Ablago fetches the data while you check it without asking, for the next post already in advance. Without this permission the offer waits for the button. Fetched values go into empty fields and only replace what Ablago has just read itself (such as a misread mileage). If the folder for a link is missing, such as the testing body, Ablago creates it. Folder types you excluded under [Fine-tuning](#feinabstimmung) are left out; every fetch is listed under [External services](speicherplatz.md#externe-dienste) and under To review.
+**Services on the network:** If question 1 also says **Also helpers that use services on the network**, Ablago also fetches data a package offers for a code on the document – for example the inspection report from the KBA for the QR code of a vehicle inspection. Once per folder, right after assigning or creating it. If the post is still in *New post*, Ablago fetches the data while you check it without asking, for the next post already in advance. Without this permission the offer waits for the button. Fetched values go into empty fields and only replace what Ablago has just read itself (such as a misread mileage). If the folder for a link is missing, such as the testing body, Ablago creates it. Folder types that may not go out according to the [fine-tuning](#feinabstimmung) are left out; every fetch is listed under [External services](speicherplatz.md#externe-dienste) and under To review.
 
 Values Ablago is unsure about are never applied on its own. Folder types with **Never assign automatically here** and folder types in archive mode stay with the proposal even with “Do everything”.
 
@@ -99,7 +122,7 @@ The setup assistant asks both questions in the step [What may Ablago do?](instal
 
 ## Provider and setup file { #anbieter }
 
-The [setup file](einrichtungsdatei.md) holds both answers under `darf`. A provider who runs Ablago for others sets maximum values there with `hoechstens`. The server enforces them; higher answers are greyed out in the card with "Set by your provider".
+The [setup file](einrichtungsdatei.md) holds both answers under `darf`. A provider who runs Ablago for others sets maximum values there with `hoechstens`. The server enforces them; higher answers are greyed out in the card, and below it says “Your provider has locked the greyed-out answers.”
 
 ## After the update { #update }
 

@@ -700,6 +700,7 @@
   "muster.umschalter.neu": "New folder",
   "muster.umschalter.vorhanden": "Existing folder",
   "muster.umschalter.erledigen": "Just mark as done",
+  "muster.umschalter.gross": "Large, with an extra label and a locked choice",
   "bereiche.leiste": "Areas",
   "bereiche.fehler": "Error",
   "bereiche.fehler-name": "{name}: error",

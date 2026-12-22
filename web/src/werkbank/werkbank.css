@@ -112,10 +112,10 @@
 .empfohlen-liste { display: grid; grid-template-columns: minmax(0, max-content) auto; justify-content: start; gap: 8px 16px; align-items: center; }
 .empfohlen-zeile { display: contents; }
 .empfohlen-liste [data-knopf] { justify-self: stretch; text-align: center; }
-/* Was Ablago darf (#1562): Antworten untereinander, eine Zeile je Antwort. */
+/* Was Ablago darf (#1562, #2385): Knopfreihe, darunter die Erklärung der gewählten Antwort in lesbarer Breite. */
 .darf-karte > h2 { margin: 0; }
 .darf-karte > p { margin: 0; }
-.darf-antworten.wahlkarten { grid-template-columns: minmax(0, 1fr); margin: 0; }
+.darf-erklaerung { margin: 0; max-width: 80ch; }
 .akzeptieren input { width: 100%; max-width: 32em; }
 .akzeptieren p { flex: none; margin: 0; }
 .akzeptiertliste { list-style: none; margin: 0; }
