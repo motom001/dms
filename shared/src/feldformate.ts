@@ -18,6 +18,7 @@ import { sprache, uebersetzer } from './sprache';
 import felder from './sprachen/de/felder.json';
 import { datumsformat } from './region';
 import { telefonanzeige } from './telefon-anzeige';
+import { liesNummernbereich, schreibeNummernbereich } from './nummernbereich';
 
 const t = uebersetzer({ felder });
 /** Heute in der Zeitzone des Haushalts (Region, #726). */
@@ -158,6 +159,9 @@ export function formatFehler(f: Feld, v: Wert | undefined, k: FormatKontext): st
         return ibanFehler(v);
       case 'plz':
         return !deutschePlz(f, k.felder, k.werte) || /^\d{5}$/.test(v.trim()) ? null : t('felder.fehler.plz');
+      // Kreis, Grenzen und Überschneidungen prüft der Server beim Speichern (#2283) – hier nur die Schreibweise.
+      case 'nummernbereich':
+        return liesNummernbereich(v) ? null : t('felder.fehler.nummernbereich');
     }
   }
   if (f.typ === 'datum' && typeof v === 'string' && ISO.test(v)) {
@@ -207,6 +211,10 @@ export function gleicheFormateAn(typ: Pick<Mappentyp, 'felder'>, werte: Werte, a
     if (f.format === 'internetseite' && istInternetseite(v)) w = mitSchema(v);
     else if (f.format === 'iban' && !ibanFehler(v)) w = ibanGruppen(v);
     else if (f.format === 'email' || f.format === 'telefon' || f.format === 'plz') w = v.trim();
+    else if (f.format === 'nummernbereich') {
+      const b = liesNummernbereich(v);
+      if (b) w = schreibeNummernbereich(b);
+    }
     if (w !== v) (neu ??= { ...werte })[f.key] = w;
   }
   return neu ?? werte;

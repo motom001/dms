@@ -181,6 +181,9 @@ begriffe:
   Ablageort:
     begriff: Storage location
     beschreibung: A place where paper is kept – e.g. a binder, a box, a safe deposit box or "destroyed". Storage locations lie inside each other ("at home › study cupboard › red binder"). The folder type comes with the Basis package.
+  Nummern an diesem Ort:
+    begriff: Numbers at this location
+    beschreibung: A field on the storage location – which archive numbers are kept there, a whole number sequence or a range such as A-000100 to A-000180. If a document has one of these numbers, Ablago suggests the storage location.
   Verbleib Originaldokumente:
     begriff: Whereabouts of original documents
     beschreibung: The field on a folder that points to the paper's storage location. In all folder types with the same identifier, so that common lists and views work.

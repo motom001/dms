@@ -37,6 +37,7 @@
   "paketeinstellungen.schreibt-nur-das-paket": "Schreibt nur das Paket selbst.",
   "paketeinstellungen.letzter-lauf": "Letzter Lauf",
   "paketeinstellungen.noch-keine-meldungen": "Noch keine Meldungen.",
+  "paketeinstellungen.druck-erst-speichern": "Der Barcode ist geändert. Bitte erst speichern, dann drucken.",
   "paketeinstellungen.noch-keine-eintraege": "Noch keine Einträge.",
   "paketeinstellungen.nach-oben": "{eintrag} {wert} nach oben",
   "paketeinstellungen.nach-unten": "{eintrag} {wert} nach unten",

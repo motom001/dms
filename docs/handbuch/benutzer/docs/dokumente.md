@@ -314,7 +314,7 @@ Bewahrst du Papieroriginale auf, verbindet die **Archivnummer** das Papier mit d
     Die Aufkleber druckt, wer Ablago verwaltet (Werkbank → Nummernkreise → *Archivnummer*). Das Feld für die Nummer gehört zum **Dokument**, nicht zur Mappe: Eine Mappe kann mehrere Papiere haben.
 
     ??? tip "Zusammen mit dem Ablageort"
-        Der [Ablageort](original.md) sagt, **wo** das Papier liegt („Kiste 2026“), die Archivnummer, **welches** Blatt. Schreib auf die Kiste, welche Nummern drin sind – z. B. „Kiste 2026: A-000100 bis A-000180“ – dann findest du jedes Original mit einem Griff.
+        Der [Ablageort](original.md) sagt, **wo** das Papier liegt („Kiste 2026“), die Archivnummer, **welches** Blatt. Trag am Ablageort unter **Nummern an diesem Ort** ein, welche Nummern drin sind – z. B. *A-000100* bis *A-000180* –, und schreib sie auf die Kiste. Hat ein Dokument eine Nummer daraus, schlägt Ablago den Ort beim Übernehmen vor, und du findest jedes Original mit einem Griff.
 
 ## Entfernen
 

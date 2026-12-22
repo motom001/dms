@@ -62,6 +62,7 @@ import { ohneRueckfrageJeTyp, type OhneRueckfrage } from '../../../shared/src/oh
 import { liesSelbsttest, SELBSTTEST_EINSTELLUNG } from '../../../shared/src/selbsttest';
 import { stammdatenFuerZiel, stammdatenHinweise } from './stammdaten';
 import { pruefeZaehlerstaende } from './zaehlerstand';
+import { ablageortVorschlaege } from '../mappen';
 
 export { sichereZuordnung, type PostErkennung } from './erkennung-hilfen';
 
@@ -338,6 +339,29 @@ export class Erkennung extends ErkennungPost {
     return schemaFuer(typ, this.erlaubteFelder(typ));
   }
 
+  /** Vorberechnete Vorschläge (#1567) mit frischem Ablageort (#2283) – das Gespeicherte bleibt, wie es ist. */
+  async mitAblageort(typId: string, v: TypVorschlaege, eingabe: unknown, z?: Zugriff): Promise<TypVorschlaege> {
+    const typ = z ? z.typen.get(typId) : await this.repo().holeTyp(typId);
+    if (!typ) return v;
+    const r = { ...v, vorschlaege: { ...v.vorschlaege }, bezuege: { ...v.bezuege }, neu: { ...v.neu } };
+    await this.ergaenzeAblageort(typ, r, { dokumente: (eingabe as { dokumente?: unknown } | null)?.dokumente, z });
+    return r;
+  }
+
+  /** Vorschlag für „Verbleib Original“ (#2283); ein Fehler kostet nur diesen Vorschlag. */
+  private async ergaenzeAblageort(
+    typ: Mappentyp,
+    v: Pick<TypVorschlaege, 'vorschlaege' | 'bezuege' | 'neu' | 'ablageort'>,
+    x: { dokumente: unknown; mappe?: Mappe; z?: Zugriff },
+  ): Promise<void> {
+    const dokumente = (Array.isArray(x.dokumente) ? x.dokumente : []).filter((y): y is string => typeof y === 'string').slice(0, 10);
+    await ablageortVorschlaege({ repo: this.repo(), rechte: this.d.rechtepruefung, kern: this.d.kern }, typ, v, {
+      ...x,
+      dokumente,
+      erlaubt: this.erlaubteFelder(typ, x.mappe),
+    }).catch(leise('Ablageort vorschlagen', 'ablage'));
+  }
+
   /**
    * „Aus Dokument ausfüllen“ (#391, Stufe 1): eingebaute Erkennung gegen die Felder des Typs. Text aus `text`
    * (z. B. von Fotos, die gerade gelesen wurden) und den Volltexten der Dokumente `dokumente` (muss man lesen
@@ -563,6 +587,9 @@ export class Erkennung extends ErkennungPost {
     });
     // Standard (#1903): etwa das Standardkonto für Überweisungen – nur, wenn sonst nichts dasteht.
     await this.standardVorschlaege(typ, { vorschlaege, bezuege }, { text, a: angaben, eigen, abgleich: abgl, erlaubt, mappe, z });
+    // Verbleib Original (#2283): der Ablageort zur Archivnummer, sonst wo Unterlagen dieses Absenders oder Typs zuletzt lagen.
+    const ort: Pick<TypVorschlaege, 'vorschlaege' | 'bezuege' | 'neu' | 'ablageort'> = { vorschlaege, bezuege, neu };
+    await this.ergaenzeAblageort(typ, ort, { dokumente: e.dokumente, mappe, z });
     if (verworfen.length)
       log.warn('Vorschläge der Erkennung verworfen', {
         typ: typ.name,
@@ -595,6 +622,7 @@ export class Erkennung extends ErkennungPost {
       zeichen: text.length,
       engine,
       ...(hinweis ? { hinweis } : {}),
+      ...(ort.ablageort ? { ablageort: ort.ablageort } : {}),
       ...(gekuerzt ? { gekuerzt: true as const } : {}),
       ...(er
         ? {

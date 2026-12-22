@@ -102,5 +102,9 @@
   "erkennung.zusatzdienst-ansicht-name": "lesbar",
   "erkennung.abgleich-gefunden": "{wert} aus {titel} steht im Dokument",
   "erkennung.abgleich-nicht-gefunden": "Nichts aus {titel} im Dokument gefunden – bitte selbst prüfen",
-  "erkennung.abgleich-nicht-geprueft": "Nicht geprüft: keine verknüpfte Mappe mit Werten zum Vergleichen"
+  "erkennung.abgleich-nicht-geprueft": "Nicht geprüft: keine verknüpfte Mappe mit Werten zum Vergleichen",
+  "erkennung.ablageort-archivnummer": "Erkannt an Archivnummer {nummer}.",
+  "erkennung.ablageort-absender": "Unterlagen von „{absender}“ lagen zuletzt in „{ort}“.",
+  "erkennung.ablageort-typ": "{typ}: lagen bisher meist in „{ort}“.",
+  "erkennung.ablageort-verschieden": "Kein Ablageort vorgeschlagen: Die Archivnummern liegen an verschiedenen Orten – {nummern}."
 }

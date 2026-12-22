@@ -126,6 +126,8 @@ function meldungZu(r: TypVorschlaege, neu: Record<string, FeldVorschlag>, vorbel
     r.engine?.art === 'paket' ? t('erkennung.ergebnis.paket', { name: r.engine.name }) : '',
     r.gekuerzt ? t('erkennung.ergebnis.gekuerzt') : '',
     r.hinweis ?? '',
+    // Archivnummern an verschiedenen Orten (#2283): warum „Verbleib Original“ leer bleibt.
+    r.ablageort ?? '',
   ]
     .filter(Boolean)
     .join(' ');

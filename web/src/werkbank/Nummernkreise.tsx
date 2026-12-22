@@ -2,7 +2,7 @@ import { type FormEvent, useCallback, useEffect, useState } from 'react';
 import type { Auftrag } from '../../../shared/src/auftrag';
 import { speichereDatei } from '../api/anfrage';
 import { betriebApi } from '../api/betrieb';
-import { werkbankApi, type NummernkreisAnsicht } from '../api/werkbank';
+import { werkbankApi, type AufkleberVorschau, type NummernkreisAnsicht } from '../api/werkbank';
 import { useDaten } from '../daten';
 import { geheZu, Link, loeseWache } from '../ort';
 import { Speicherleiste, useEntwurf, useGespeichertNachziehen } from '../Speicherleiste';
@@ -451,13 +451,14 @@ function NummernkreisStand({
           </Knopf>
         </form>
       </Bereich>
-      {k.schluessel === 'archivnummer' && (
+      {/* Auch eigene Kreise für Papieroriginale, z. B. „S-“ für den Ordner Steuer (#2283) – nicht Kreise, die Felder nutzen. */}
+      {(k.schluessel === 'archivnummer' || !k.verwendet.length) && (
         <Bereich
           id="aufkleber"
           titel={t('werkbank.nummernkreise.aufkleber-drucken')}
           hilfe={<Hilfe ort="werkbank.aufkleber" />}
           klappe={b.klappe('aufkleber')}>
-          <Aufkleber naechste={k.naechste} neuLaden={z.laden} />
+          <Aufkleber kreis={k.schluessel} naechste={k.naechste} neuLaden={z.laden} />
         </Bereich>
       )}
       <Bereich
@@ -594,26 +595,71 @@ export function NummernNachtragen() {
   );
 }
 
+/** Gehen die nächsten Nummern über das Ende eines Ablageorts hinaus (#2283)? */
+function useOhneAblageort(kreis: string, anzahl: number, naechste: string) {
+  const [offen, setOffen] = useState<AufkleberVorschau['ohneAblageort']>(null);
+  useEffect(() => {
+    if (!anzahl) {
+      setOffen(null);
+      return;
+    }
+    let aktuell = true;
+    const zeitgeber = setTimeout(() => {
+      void werkbankApi.aufkleberVorschau(kreis, anzahl).then(
+        (r) => aktuell && setOffen(r.ohneAblageort),
+        () => aktuell && setOffen(null),
+      );
+    }, 250);
+    return () => {
+      aktuell = false;
+      clearTimeout(zeitgeber);
+    };
+  }, [kreis, anzahl, naechste]);
+  return offen;
+}
+
+function OhneAblageortHinweis({ offen }: { offen: NonNullable<AufkleberVorschau['ohneAblageort']> }) {
+  return (
+    <div className="hinweis warn breit" role="status">
+      <p>
+        {offen.ort
+          ? t('werkbank.nummernkreise.ohne-ablageort', { ort: offen.ort.titel, bis: offen.bis, ab: offen.ab, anzahl: offen.anzahl })
+          : t('werkbank.nummernkreise.ohne-ablageort-ohne-namen', { bis: offen.bis, ab: offen.ab, anzahl: offen.anzahl })}
+      </p>
+      {offen.neu && (
+        <KnopfLink
+          to={`/ablage/${offen.neu.typId}/neu?vorbelegen=${encodeURIComponent(JSON.stringify(offen.neu.werte))}`}
+          art="anlegen"
+          groesse="klein">
+          {t('werkbank.nummernkreise.neuer-ablageort')}
+        </KnopfLink>
+      )}
+    </div>
+  );
+}
+
 /** Archivnummern (#345): Aufkleberbogen als PDF – die Nummern gelten danach als vergeben. */
 const ETIKETTEN: Record<string, { name: string; felder: number }> = {
   '48x25': { name: t('werkbank.nummernkreise.48-5-25-4'), felder: 40 },
   '38x21': { name: t('werkbank.nummernkreise.38-1-21-2'), felder: 65 },
   '70x37': { name: t('werkbank.nummernkreise.70-37-mm-24'), felder: 24 },
 };
-function Aufkleber({ naechste, neuLaden }: { naechste: string; neuLaden(): Promise<void> }) {
+function Aufkleber({ kreis, naechste, neuLaden }: { kreis: string; naechste: string; neuLaden(): Promise<void> }) {
   const [anzahl, setAnzahl] = useState('40');
   const [etikett, setEtikett] = useState('48x25');
   const [start, setStart] = useState('1');
   const [laeuft, setLaeuft] = useState(false);
   const [meldung, setMeldung] = useState<{ art: 'gut' | 'schlecht'; text: string }>();
   const felder = ETIKETTEN[etikett].felder;
+  const gueltig = Number.isInteger(Number(anzahl)) && Number(anzahl) >= 1 && Number(anzahl) <= 500;
+  const offen = useOhneAblageort(kreis, gueltig ? Number(anzahl) : 0, naechste);
   async function los() {
     setLaeuft(true);
     setMeldung(undefined);
     try {
       const r = await speichereDatei(
         '/api/werkbank/archivnummern/aufkleber',
-        { anzahl: Number(anzahl), etikett, start: Number(start) },
+        { kreis, anzahl: Number(anzahl), etikett, start: Number(start) },
         'Archivnummern.pdf',
       );
       setMeldung({ art: 'gut', text: t('werkbank.nummernkreise.gespeichert-diese-nummern-gelten', { name: r.name }) });
@@ -653,13 +699,14 @@ function Aufkleber({ naechste, neuLaden }: { naechste: string; neuLaden(): Promi
         <Feld beschriftung={t('werkbank.nummernkreise.beginnen-bei-feld')} hinweis={t('werkbank.nummernkreise.1-oben-links-zeilenweise')}>
           <input type="number" min={1} max={felder} value={start} onChange={(e) => setStart(e.target.value)} />
         </Feld>
+        {offen && <OhneAblageortHinweis offen={offen} />}
         <div className="knoepfe">
           <Knopf
             art="haupt"
             type="submit"
             laeuft={laeuft}
             laeuftText={t('werkbank.nummernkreise.erzeuge')}
-            gesperrt={!(Number(anzahl) >= 1 && Number(anzahl) <= 500) || !(Number(start) >= 1 && Number(start) <= felder)}>
+            gesperrt={!gueltig || !(Number(start) >= 1 && Number(start) <= felder)}>
             {t('werkbank.nummernkreise.aufkleber-als-pdf')}
           </Knopf>
         </div>

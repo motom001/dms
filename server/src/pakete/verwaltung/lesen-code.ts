@@ -4,6 +4,7 @@
  */
 import { liesMappenaktionen } from '../../paketaktionen';
 import { liesCode } from '../../../../shared/src/pakete';
+import { druckvorlagenFelder } from '../../../../shared/src/druckvorlagen';
 import { liesReiterAngaben } from '../../../../shared/src/paketreiter';
 import { liesBeschreibung } from '../../../../shared/src/paketeinstellungen';
 import { t } from '../../sprache/sprache';
@@ -37,6 +38,7 @@ function liesCodeAngaben(l: LeseLauf, typen: PaketTyp[], zeitplanKarten: string[
   // Anzeigen, Prüffunktion und Ausprobieren (#996, #1004): beschreibt das Paket, Ablago stellt dar.
   const rg = liesReiterAngaben(m.code, cl.code?.ereignisse ?? []);
   fehler.push(...rg.fehler.map((f) => `manifest.yaml: ${f}`));
+  fehler.push(...druckvorlagenFelder(rg.angaben?.druckvorlagen ?? [], einst.beschreibung).map((f) => `manifest.yaml: ${f}`));
   fehler.push(...cl.fehler.map((f) => (f.startsWith('code/:') ? f.slice('code/: '.length) : `manifest.yaml: ${f}`)));
   // „Paket nach Zeitplan ausführen“ (#1082): Das Paket muss das Ereignis abonnieren, sonst liefe die Karte ins Leere.
   if (zeitplanKarten.length && !cl.code?.ereignisse.includes('zeitplan.ausgefuehrt'))

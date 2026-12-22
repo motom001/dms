@@ -1896,5 +1896,10 @@
   "notfall.drucken": "Drucken",
   "notfall.schliessen": "Schließen",
   "notfall.verborgen_one": "Einen weiteren Eintrag darfst du nicht sehen.",
-  "notfall.verborgen_other": "{anzahl} weitere Einträge darfst du nicht sehen."
+  "notfall.verborgen_other": "{anzahl} weitere Einträge darfst du nicht sehen.",
+  "nummernbereich.keine": "Keine",
+  "nummernbereich.von": "Erste Nummer",
+  "nummernbereich.bis": "Letzte Nummer",
+  "nummernbereich.ganzer-kreis": "Alle Nummern dieses Nummernkreises liegen hier.",
+  "nummernbereich.naechste": "Nächste freie Nummer: {nummer}"
 }

@@ -568,7 +568,7 @@ The folder type **Storage location** comes with the **Basis** package (from Basi
 - **Older Libraries** still have the storage location that Ablago used to create itself (key `ablageort`). When you install Basis or update it to 1.6.0, Basis **takes it over**: same folder type ID, all storage locations, links and the view stay; only the origin is "Basis" afterwards. No second storage location is created; the preview mentions the takeover. Until then you can edit it like any folder type of your own and – without folders and links – delete it too.
 - **For package authors:** references are written `basis:ablageort` (dependency `basis: ">=1.6.0"`). The former `dms:ablageort` still applies until Ablago 1.0 and points to the same folder type; the package check gives a notice about it.
 
-- **Fields:** *Name*, *Is in* (a link to another storage location) and *Description*.
+- **Fields:** *Name*, *Is in* (a link to another storage location), *Numbers at this location* (from Basis 1.15.0, see [Numbers and storage locations](nummernkreise.md#nummern-und-ablageorte)) and *Description*.
 - **Tabs:** *General*, *Contains* (the storage locations that are in here), *Kept here* (all folders that link to this location) and *Photos*.
 - **Title:** `{liegt_in} › {name}`. The red binder is then called, e.g., "at home › study cupboard › red binder". At the very top (without *Is in*) only the name remains.
 - **Moving in one step:** if the cupboard goes into the living room, you only change *Is in* on the cupboard. Ablago updates the titles of the locations below and of all folders that show the location in their title – over at most six levels.

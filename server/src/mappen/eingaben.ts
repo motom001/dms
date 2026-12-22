@@ -54,6 +54,7 @@ import type { ZugriffDienst } from '../zugriff';
 import { keinSchluessel, passwortWert } from './passwortfelder';
 import { datumFelderVon, erstesDatum } from '../../../shared/src/ausdatum';
 import { ausDatumWert } from './ausdatum';
+import { pruefeNummernbereich } from './ablageorte';
 import { uebernahmeVorschau, type UebernahmeVorschau } from './uebernahme';
 import { gespeichert, ohneTag } from '../../../shared/src/monatsdatum';
 
@@ -187,7 +188,12 @@ export class MappenEingaben {
     const eigeneOrganisation = await this.eigeneOrganisation(typ);
     const p = pruefeMitAnzeige(typ, werte, { typVon, doppelt: (k) => doppelt.get(k), merkmale, eigeneOrganisation });
     // Formate und Datumsgrenzen (#535): beim Bearbeiten nur, was sich ändert – der Bestand bleibt gültig.
-    for (const [k, m] of Object.entries(pruefeFormate(typ, werte, alt))) p.felder[k] ??= m;
+    // Archivnummern am Ablageort (#2283): Kreis, Grenzen und Überschneidung mit anderen Ablageorten.
+    const formate = {
+      ...(await pruefeNummernbereich({ repo: this.repo, rechte: this.rechtepruefung }, typ, { werte, alt, eigeneId, z })),
+      ...pruefeFormate(typ, werte, alt),
+    };
+    for (const [k, m] of Object.entries(formate)) p.felder[k] ??= m;
     // Ausgeblendete Felder (#655, #1033): Was dort unverändert steht, hält das Speichern nicht auf – sehen kann es hier keiner.
     if (alt) {
       const aus = ausgeblendeteFelder(typ);
