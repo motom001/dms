@@ -65,6 +65,15 @@ export { mitkommtVon, type MitkommtNamen } from './mitkommt';
 export { abhaengigeTypen, abhaengigkeitsKonflikte, eigeneKonflikte, Namensherkunft, type AbhaengigeTypen } from './namen';
 // Was Ablago darf (#1562): Grenze für Pakete, Stand, Ändern.
 export { DARF_HINWEIS, darfStand, setzeDarf, ueberGrenze, type DarfKontext } from './darf';
+// „Region Deutschland“ anbieten oder installieren (#2333).
+export {
+  beigelegtesRegionspaket,
+  merkeRegionspaket,
+  REGIONSPAKET,
+  REGIONSPAKET_ANGEBOT,
+  REGIONSPAKET_INSTALLIERT,
+  regionspaketLage,
+} from './regionspaket';
 export { NACH_AUSSEN_BESTAND, nachAussen, nachAussenBestand } from './nach-aussen';
 export { UPDATE_WERTE, UpdateWerte, type WerteAuftrag, type WerteAuftragNeu } from './update-werte';
 // Gehäufte Fehler eines Pakets (#1314): Übersicht der Werkbank und Liste der Pakete.

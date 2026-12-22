@@ -5,8 +5,11 @@ import { empfehlungen, paketArt, type Katalog, type KatalogStufe } from '../../.
  * Ablago wählt die Pakete (#1566): nach „Wofür nutzt du Ablago?“ (#1045), der Empfehlung im Katalog (`empfohlen`,
  * #1048) und der Antwort auf „Welche Pakete darf Ablago nutzen?“. Was die Antwort nicht erlaubt, bleibt mit Grund in
  * Worten draußen – nie kommt ein Paket über die Grenze in die Auswahl. Nur bei der Einrichtung und nur aus dem
- * offiziellen, signierten Katalog; später kommt kein Paket von selbst dazu.
+ * offiziellen, signierten Katalog; später kommt daraus kein Paket von selbst dazu.
  */
+
+/** Pakete nach der Sprache (#2333): „Region Deutschland“ bei Deutsch – Bundesländer, Feiertage, Hinweise auf Werbung. */
+export const paketeJeSprache = (kennung: string): string[] => (kennung.split('-')[0] === 'de' ? ['region_de'] : []);
 
 /** Ein Paket, das Ablago nicht vorschlägt, mit dem Grund in einem Satz. */
 export interface NichtDabei {
@@ -17,13 +20,14 @@ export interface NichtDabei {
 export function vorschlag(
   k: Katalog,
   stufen: readonly KatalogStufe[],
-  o: { nutzung: Nutzung | null; organisation: boolean; dms: string; installiert: Array<{ id: string }> },
+  o: { nutzung: Nutzung | null; organisation: boolean; dms: string; installiert: Array<{ id: string }>; sprache?: string },
 ): { ids: string[]; nicht: NichtDabei[] } {
   const beruflich = !!o.nutzung && beruflichBei(o.nutzung);
   const kandidaten = [
     ...(o.organisation ? [PAKET_ORGANISATION] : []),
     ...(o.nutzung ? PAKETE_JE_NUTZUNG[o.nutzung] : []),
     ...empfehlungen(k, { beruflich, dms: o.dms, installiert: o.installiert }).map((p) => p.id),
+    ...paketeJeSprache(o.sprache ?? ''),
   ];
   const ids: string[] = [];
   const nicht: NichtDabei[] = [];

@@ -363,6 +363,7 @@ const UEBERSICHT_BEREICHE: Record<string, { bereich: Bereichskennung | Bereichsk
   automatisierungen: { bereich: 'automatisierungen', leer: null },
   ablaeufe: { bereich: 'ablaufvorlagen', leer: null },
   paketeEinstellungen: { bereich: 'pakete', leer: [] },
+  regionspaket: { bereich: 'pakete', leer: null },
   kiTypen: { bereich: 'pakete', leer: null },
   postfachAnmeldung: { bereich: 'postfaecher', leer: [] },
   eingangsordner: { bereich: 'eingangsordner', leer: null },

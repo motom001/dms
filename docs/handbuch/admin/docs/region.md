@@ -16,7 +16,7 @@ Nach der Region richten sich:
 
 Unter den Einstellungen siehst du die **Feiertage des laufenden Jahres**, wie sie gespeichert sind.
 
-**Feiertage aus einem Paket**: Ist ein Regionspaket für das Land installiert (etwa „Region Deutschland“), nimmt Ablago dessen Feiertage und dessen Liste der Bundesländer; unter der Vorschau steht dann *Die Feiertage kommen aus dem Paket „…“*. Sonst steht dort, dass Ablago sie selbst berechnet. Das gewählte Bundesland bleibt beim Installieren erhalten – du musst nichts neu einstellen.
+**Feiertage aus einem Paket**: Ist ein Regionspaket für das Land installiert (etwa „Region Deutschland“), nimmt Ablago dessen Feiertage und dessen Liste der Bundesländer; unter der Vorschau steht dann *Die Feiertage kommen aus dem Paket „…“*. Sonst steht dort, dass Ablago sie selbst berechnet. Das gewählte Bundesland bleibt beim Installieren erhalten – du musst nichts neu einstellen. „Region Deutschland“ liegt Ablago bei; ob Ablago es anbietet oder selbst installiert, richtet sich nach [Was Ablago darf](was-ablago-darf.md#region-deutschland).
 
 ## Formate
 

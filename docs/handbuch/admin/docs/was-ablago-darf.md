@@ -55,6 +55,22 @@ Bevor ihr auf **Alles erledigen, ich prüfe danach** erhöht, zeigt Ablago, was 
 
 Liegt danach noch Post in *Neue Post*, die vor dem Wechsel kam, bietet die Karte an, sie jetzt genauso zu bearbeiten – mit der Zahl der Briefe. **… Briefe nachbearbeiten** läuft im Hintergrund; was dabei geschieht, steht unter [Zum Nachsehen](https://help.ablago.app/benutzer/aktuell/nachsehen/). Bei einzelner Post tut **Neu erkennen** dasselbe.
 
+### Region Deutschland { #region-deutschland }
+
+Das Paket **Region Deutschland** liegt Ablago bei. Es hält die Feiertage der Bundesländer aktuell und hilft, Werbung in neuer Post zu erkennen. Installationen mit Land Deutschland und deutscher Standardsprache, die es noch nicht haben, bekommen es nach dem Update je nach euren Antworten:
+
+| Antwort | Was mit dem Paket geschieht |
+| --- | --- |
+| Frage 1: **Keine – nur Ablago selbst** | Nichts, auch kein Hinweis. |
+| Frage 2: **Nichts von sich aus** | Nichts, auch kein Hinweis. |
+| Frage 2: **Erkennen und vorlegen** | Die Übersicht bietet es an. **Installieren** genügt; mit **Nein, danke** fragt Ablago nicht wieder. |
+| Frage 2: **Alles erledigen, ich prüfe danach** | Ablago installiert es beim Start selbst. Die Übersicht sagt es danach, bis ihr den Hinweis ausblendet. |
+
+- Euer Bundesland und die Fälligkeiten eurer Fristen bleiben, wie sie sind.
+- Eine Verbindung ins Internet ist dafür nicht nötig.
+- Wer das Paket ablehnt oder entfernt, bekommt es nicht noch einmal angeboten. Installieren lässt es sich weiter unter [Pakete](pakete.md).
+- Wechselt ihr erst später auf „Alles erledigen, ich prüfe danach“, installiert Ablago das Paket beim nächsten Start, wenn ihr es nicht schon abgelehnt habt.
+
 ### Post automatisch zuordnen { #post-zuordnen }
 
 Die Antwort gilt für **alle Mappentypen** – ihr müsst „Alles erledigen“ nicht je Mappentyp noch einmal einschalten. Ablago ordnet Post zu, wenn die Erkennung sicher ist (Absender eindeutig, genau eine passende Mappe); der Empfänger bekommt die Aufgabe **Automatisch zugeordnet – bitte prüfen** mit **Rückgängig**. Verweist genau eine Mappe auf den Absender – etwa sein Vertrag –, geht die Post dorthin, sonst zum Absender selbst. Bei **Nichts von sich aus** und **Erkennen und vorlegen** ordnet Ablago nicht selbst zu, sondern schlägt in **Wohin gehört das?** vor.
@@ -79,7 +95,7 @@ Auf jeder Antwort fragt Ablago weiter einzeln nach bei:
 
 ## Bei der Einrichtung { #einrichtung }
 
-Der Einrichtungsassistent stellt beide Fragen im Schritt [Was darf Ablago?](installation.md#was-darf-ablago), vor den Paketen. Danach wählt Ablago die Pakete selbst – passend zur ersten Antwort, zur Nutzung und zur Empfehlung im offiziellen, signierten Katalog; was nicht erlaubt ist, steht mit Grund daneben. Das gibt es nur bei der Einrichtung: Später kommen keine Pakete von selbst dazu.
+Der Einrichtungsassistent stellt beide Fragen im Schritt [Was darf Ablago?](installation.md#was-darf-ablago), vor den Paketen. Danach wählt Ablago die Pakete selbst – passend zur ersten Antwort, zur Nutzung und zur Empfehlung im offiziellen, signierten Katalog; was nicht erlaubt ist, steht mit Grund daneben. Das gibt es nur bei der Einrichtung: Später kommen aus dem Katalog keine Pakete von selbst dazu. Die einzige Ausnahme liegt Ablago bei: [Region Deutschland](#region-deutschland).
 
 ## Anbieter und Einrichtungsdatei { #anbieter }
 

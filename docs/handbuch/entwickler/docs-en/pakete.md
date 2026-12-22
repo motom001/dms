@@ -603,7 +603,9 @@ feiertage:
 
 **The chosen region stays a setting of the core** (Workbench → Language and region, setting `region`, field `bundesland`). The package only supplies rules and regions. If it uses the same identifiers as before (DE: `BW` … `TH`), the choice is kept on installation, without a migration.
 
-**Outlook:** patterns for field values (postcode, phone, IBAN, address), working days and dialling codes are not yet part of the format – they follow once the core uses them (plausibility of fields, dms #1693). Until then Ablago rejects `muster` as an unknown entry. The built-in holiday calculator stays until “Region Deutschland” is published and existing installations get it on update.
+**Outlook:** patterns for field values (postcode, phone, IBAN, address), working days and dialling codes are not yet part of the format – they follow once the core uses them (plausibility of fields, dms #1693). Until then Ablago rejects `muster` as an unknown entry.
+
+**Bundled:** “Region Deutschland” is included as an archive in `server/beigelegt/` (dms #2333) so that existing installations get it without internet. Version and checksum are in `server/src/pakete/regionspaket.ts`; for a new version, put the archive from the dms-registry release there and adapt both. Once installed, it counts as coming from the official catalogue, so updates come from there. The built-in holiday calculator stays as a fallback when the package is missing.
 
 ## Emergency overview { #notfall }
 

@@ -699,7 +699,9 @@ feiertage:
 
 **Die gewählte Region bleibt eine Einstellung des Kerns** (Werkbank → Sprache und Region, Einstellung `region`, Feld `bundesland`). Das Paket liefert nur Regeln und Regionen. Nutzt es dieselben Kennungen wie bisher (DE: `BW` … `TH`), bleibt die Wahl beim Installieren erhalten, ohne Umzug.
 
-**Ausblick:** Muster für Feldwerte (PLZ, Telefon, IBAN, Anschrift), Werktage und Vorwahlen kennt das Format noch nicht – sie folgen, wenn der Kern sie nutzt (Plausibilität der Felder, dms #1693). Bis dahin lehnt Ablago `muster` als unbekannte Angabe ab. Der eingebaute Feiertagsrechner bleibt, bis „Region Deutschland“ veröffentlicht ist und bestehende Installationen es beim Update bekommen.
+**Ausblick:** Muster für Feldwerte (PLZ, Telefon, IBAN, Anschrift), Werktage und Vorwahlen kennt das Format noch nicht – sie folgen, wenn der Kern sie nutzt (Plausibilität der Felder, dms #1693). Bis dahin lehnt Ablago `muster` als unbekannte Angabe ab.
+
+**Beigelegt:** „Region Deutschland“ liegt als Archiv in `server/beigelegt/` (dms #2333), damit bestehende Installationen es ohne Internet bekommen. Version und Prüfsumme stehen in `server/src/pakete/regionspaket.ts`; für eine neue Fassung das Archiv aus dem Release der dms-registry ablegen und beides anpassen. Installiert zählt es wie aus dem offiziellen Katalog, Updates kommen also von dort. Der eingebaute Feiertagsrechner bleibt als Rückfall, wenn das Paket fehlt.
 
 ## Notfall-Übersicht { #notfall }
 

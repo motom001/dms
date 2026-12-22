@@ -21,6 +21,7 @@ import type { Einrichtungscode } from './einrichtungscode';
 import { Fachfehler } from '../grundlagen/fehler';
 import { pruefeEmail, pruefeHinweis, pruefePasswortRegeln, type Konten } from '../konten';
 import { schutzartAus } from '../../../shared/src/schutzart';
+import { merkeRegionspaket } from '../pakete';
 import { KI_ALLE, ZUORDNEN_ALLE, ZUORDNEN_EINSTELLUNG } from '../mappentypen';
 import { leise, protokoll } from '../protokoll/protokoll';
 import { t } from '../sprache/sprache';
@@ -275,6 +276,8 @@ export class Einrichtung {
     // Was Ablago darf (#1562): neue Installationen bekommen die Vorgabe; „Jetzt einrichten“ setzt danach die Antworten
     // aus dem Assistenten bzw. der Einrichtungsdatei. Bestehende leitet der Server beim ersten Lesen ab (pakete/darf.ts).
     await this.d.einstellungen.schreibe(DARF_EINSTELLUNG, { ...DARF_VORGABE, hoechstens: {}, herkunft: 'neu' });
+    // Region Deutschland (#2333) wählt der Assistent vor; danach bietet die Übersicht das Paket nicht noch einmal an.
+    await merkeRegionspaket(this.d.einstellungen, 'einrichtung');
     // Dienste im Netz (#1635): Eine Entscheidung reicht – neue Installationen geben alle Bereiche frei; einzelne nimmt
     // die Feinabstimmung unter „Was Ablago darf“ aus. Ob Pakete mit Netz überhaupt laufen, entscheidet Frage 1.
     await this.d.einstellungen.schreibe('ki_typen', KI_ALLE);

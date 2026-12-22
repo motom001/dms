@@ -101,6 +101,8 @@ RUN --mount=type=bind,source=deploy/image/pdf-probe.mjs,target=/app/pdf-probe.mj
   node --enable-source-maps /app/pdf-probe.mjs /app/server/schriften/NotoSans-Regular.ttf
 # Lizenztexte für selbst erstellte Pakete (#374, als Datendateien seit #1278): liest server/src/pakete/lizenztexte.ts beim Start.
 COPY server/lizenzen server/lizenzen
+# Beigelegtes Paket „Region Deutschland“ (#2333): liest server/src/pakete/regionspaket.ts.
+COPY server/beigelegt server/beigelegt
 # Ablagos eigene Rundgänge, Tipps und die Ankerliste (#831, #832): YAML, liest der Server beim Start.
 COPY shared/entdecken shared/entdecken
 COPY --from=bau /app/web/dist web/dist

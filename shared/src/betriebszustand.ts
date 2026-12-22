@@ -86,6 +86,7 @@ export interface UebersichtEingabe {
   angehalten?: unknown[] | null;
   fehlerGehaeuft?: Array<{ id: string }> | null;
   darfNeu?: unknown;
+  regionspaket?: 'anbieten' | 'installieren' | 'installiert' | null;
   mail?: boolean;
   ohnePasswort?: boolean;
   fehlermeldungen?: unknown;
@@ -261,6 +262,7 @@ function einrichtung(u: UebersichtEingabe, h: Liste) {
   if (u.angehalten?.length) m(h, 'pakete.angehalten', 'warn');
   for (const p of u.fehlerGehaeuft ?? []) m(h, `paket-fehler:${p.id}`, 'warn');
   if (u.darfNeu) m(h, 'darf.neu', 'info');
+  if (u.regionspaket) m(h, u.regionspaket === 'installiert' ? 'region.installiert' : 'region.angebot', 'info');
 }
 
 function mailUndTexterkennung(u: UebersichtEingabe, h: Liste) {

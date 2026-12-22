@@ -50,7 +50,7 @@ cp "$WURZEL/server/package.json" "$app/server/"
 cp "$WURZEL/web/package.json" "$app/web/"
 (cd "$app" && npm ci --omit=dev --workspace server --no-audit --no-fund --loglevel=error)
 sh "$WURZEL/deploy/image/abhaengigkeiten-verschlanken.sh" "$app/node_modules"
-cp -r "$WURZEL/server/dist" "$WURZEL/server/migrations" "$WURZEL/server/schriften" "$WURZEL/server/lizenzen" "$app/server/"
+cp -r "$WURZEL/server/dist" "$WURZEL/server/migrations" "$WURZEL/server/schriften" "$WURZEL/server/lizenzen" "$WURZEL/server/beigelegt" "$app/server/"
 cp -r "$WURZEL/shared/entdecken" "$app/shared/"
 cp -r "$WURZEL/web/dist" "$app/web/"
 if [ -n "${HILFE_ORDNER:-}" ]; then

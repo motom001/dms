@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { BUNDESLAENDER } from '../../../shared/src/feiertage';
 import { REGION_STANDARD } from '../../../shared/src/region';
+import { sprache } from '../../../shared/src/sprache';
 import { regionenAusRegeln, regionspaketFuer } from '../../../shared/src/regionspaket';
 import { PAKETE_JE_NUTZUNG } from '../../../shared/src/einrichtungsplan';
 import { DARF_VORGABE, type PaketeGrenze } from '../../../shared/src/darf';
@@ -13,7 +14,7 @@ import { PaketeDazuholen, VORAUSWAHL } from '../werkbank/PaketeDazuholen';
 import { MailSammeln, type MailGriff } from '../werkbank/MailVersand';
 import { eingabeFehler, KontaktFormular, leererKontakt } from '../werkbank/NotfallkontaktFormular';
 import { Navigation, Probleme, pruefeSchritt, useSenden, weiterVon, zurueckVon } from './ablauf';
-import { gesperrteAus } from './paketwahl';
+import { gesperrteAus, paketeJeSprache } from './paketwahl';
 import { Laedt, PaketeVorschlag } from './PaketeVorschlag';
 import { NR, Rahmen, type Leiste } from './rahmen';
 import { ausfuehrlich, geheim, setzeSammlung, type MailSammlung, type Sammlung } from './stand';
@@ -130,7 +131,8 @@ function PaketeSelbst({
     ),
   };
   // Vorschlag nach der Antwort auf „Wofür nutzt du Ablago?“ (#1045), dazu die bisherige Empfehlung; nur was es im Katalog gibt.
-  const empfohlen = s.nutzung ? [...new Set([...PAKETE_JE_NUTZUNG[s.nutzung], ...VORAUSWAHL])] : VORAUSWAHL;
+  // Region Deutschland bei deutscher Sprache (#2333).
+  const empfohlen = [...new Set([...(s.nutzung ? PAKETE_JE_NUTZUNG[s.nutzung] : []), ...VORAUSWAHL, ...paketeJeSprache(sprache())])];
   if (!sperren) return <Laedt />;
   return (
     <>

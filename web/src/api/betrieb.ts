@@ -452,6 +452,8 @@ export interface WerkbankUebersicht {
   darf?: DarfStand;
   /** Einmal nach dem Update (#1562): „Neu: Was Ablago darf – bitte einmal ansehen“. */
   darfNeu?: boolean;
+  /** Region Deutschland (#2333): anbieten oder sagen, dass Ablago es installiert hat. */
+  regionspaket?: 'anbieten' | 'installieren' | 'installiert' | null;
   /** Die Installation kommt von einer älteren Version (#1511): nur dann Umstiegs-Hinweise. */
   umstieg?: boolean;
   /** Empfohlene Pakete, die noch fehlen (#1511), in fester Reihenfolge. */
@@ -768,6 +770,7 @@ export const betriebApi = {
   postNachbearbeiten: () => anfrage<{ anzahl: number; laeuft: boolean }>('POST', '/api/werkbank/post-nachbearbeiten'),
   /** Post automatisch zuordnen (#1639): alle Mappentypen wie in „Was Ablago darf“. */
   zuordnenAngleichen: () => anfrage<ZuordnenAusnahmen>('POST', '/api/werkbank/zuordnen-angleichen'),
+  regionspaketInstallieren: () => anfrage<unknown>('POST', '/api/werkbank/pakete/regionspaket'),
   meldungErledigt: (schluessel: string) => anfrage<null>('POST', '/api/werkbank/uebersicht/erledigt', { schluessel }),
   fehlermeldungen: (erledigt = false) => anfrage<Fehlermeldung[]>('GET', `/api/werkbank/fehlermeldungen${erledigt ? '?erledigt' : ''}`),
   fehlermeldung: (id: string) => anfrage<Fehlermeldung>('GET', `/api/werkbank/fehlermeldungen/${id}`),
