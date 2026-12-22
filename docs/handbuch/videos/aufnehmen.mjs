@@ -26,7 +26,6 @@ import { copyFile, mkdir, mkdtemp, readFile, rename, rm, writeFile } from 'node:
 import { existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { parse, stringify } from 'yaml';
 import { request } from '../../../web/rauchtest/playwright.mjs';
 import { BREITE, HOEHE, starte } from './hilfe.mjs';
 import { filme, nachher, vorher } from './filme.mjs';
@@ -142,11 +141,13 @@ const werkzeug = {
    */
   async demodaten() {
     werkzeug.dokument('');
-    const lauf = parse(await readFile(join(DEMODATEN, LEBENSLAUF, 'lebenslauf.yaml'), 'utf8'));
-    lauf.mappen = lauf.mappen.filter((m) => m.schluessel !== POST_MAPPE);
+    // Je Mappe ein Eintrag, der am Zeilenanfang mit „- typ:“ beginnt; der eine fällt weg, der Rest bleibt, wie er ist.
+    const eintraege = (await readFile(join(DEMODATEN, LEBENSLAUF, 'lebenslauf.yaml'), 'utf8')).split(/^(?=- typ: )/m);
+    const ohnePost = eintraege.filter((e) => !new RegExp(`^  schluessel: ${POST_MAPPE}$`, 'm').test(e));
+    if (ohnePost.length !== eintraege.length - 1) throw new Error(`Demo-Daten: Mappe ${POST_MAPPE} nicht gefunden`);
     const ordner = await mkdtemp(join(tmpdir(), 'demodaten-'));
     await mkdir(join(ordner, LEBENSLAUF), { recursive: true });
-    await writeFile(join(ordner, LEBENSLAUF, 'lebenslauf.yaml'), stringify(lauf));
+    await writeFile(join(ordner, LEBENSLAUF, 'lebenslauf.yaml'), ohnePost.join(''));
     execFileSync('zip', ['-q', '-X', '-r', 'satz.zip', LEBENSLAUF], { cwd: ordner });
     const zip = await readFile(join(ordner, 'satz.zip'));
     await rm(ordner, { recursive: true, force: true });
