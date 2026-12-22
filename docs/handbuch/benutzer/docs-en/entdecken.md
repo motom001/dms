@@ -33,7 +33,7 @@ Anyone who used Ablago before this update does not get the Library tour again; t
 
 ### Create your own view { #eigene-ansicht }
 
-The tour **Create your own view** never starts by itself. You find it under **Discover Ablago → Tours**; if you may administer Ablago, it is also offered now and then as a tip. It opens an empty form for a new view in the Workbench and, using “Open invoices” as an example, shows the name and the place on the left in the Library, the folder type, a condition (“Paid on” is empty) and creating the view. Only what you save yourself is saved. The finished view is seen by everyone its permissions allow. If you may not administer views, it only shows a sentence telling you whom to ask. More in the [Administrator manual under Views](https://help.ablago.app/admin/aktuell/en/sichten/).
+The tour **Create your own view** never starts by itself. You find it under **Discover Ablago → Tours**; only people who may administer views see it, and they are also offered it now and then as a tip. It opens an empty form for a new view in the Workbench and, using “Open invoices” as an example, shows the name and the place on the left in the Library, the folder type, a condition (“Paid on” is empty) and creating the view. Only what you save yourself is saved. The finished view is seen by everyone its permissions allow. More in the [Administrator manual under Views](https://help.ablago.app/admin/aktuell/en/sichten/).
 
 ### Tours from packages { #paket-rundgaenge }
 
@@ -58,7 +58,7 @@ The [assistant](assistent.md#tipps) at the bottom right shows the tip of the day
 
 ## The page “Discover Ablago” { #seite }
 
-You reach it via the [assistant](assistent.md#tipps) at the bottom right → **Tips** → **All tips and tours ›**. It begins with the sentence “What else Ablago can do, explained briefly.” and has these sections – each only with what you may use:
+You reach it via the [assistant](assistent.md#tipps) at the bottom right → **Tips** → **All tips and tours ›**. It begins with the sentence “What else Ablago can do, explained briefly.” and has these sections – each only with what you may use. Tours and tips about the Workbench are only shown to people who may administer the area in question:
 
 - **New since your last visit** – only if something new has arrived with an update.
 - **Tours** – Ablago's own and those of the installed packages; with **Start tour** you see one (again).
