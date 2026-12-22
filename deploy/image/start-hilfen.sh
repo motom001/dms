@@ -385,7 +385,11 @@ werkzeuge_starten() {
   # sticky: niemand löscht, was ihm nicht gehört. heim: nur die Werkzeuge (fontconfig-Zwischenspeicher). dienst: der
   # Socket; die Gruppe (Ablago) darf hinein, anlegen darf dort nur der Werkzeugdienst.
   chmod 0750 "$WERKZEUG_WURZEL" "$WERKZEUG_WURZEL/dienst" || true
-  chmod 3730 "$WERKZEUG_WURZEL/arbeit" || true
+  # arbeit als Mitglied der Gruppe setzen (#2358): Ohne CAP_FSETID (TrueNAS-App: cap_drop ALL und nur einzelne Rechte)
+  # entfernt der Kernel setgid stillschweigend, wenn root der Gruppe des Ordners nicht angehört. Dann bekämen die Ordner
+  # je Auftrag die Gruppe von Ablago, und die Werkzeuge kämen nicht hinein („Permission denied“).
+  setpriv --regid="$WERKZEUG_GID" --clear-groups -- chmod 3730 "$WERKZEUG_WURZEL/arbeit" || true
+  [ -g "$WERKZEUG_WURZEL/arbeit" ] || log "WARNUNG: $WERKZEUG_WURZEL/arbeit hat kein setgid – Texterkennung, Vorschau und andere Dokumentwerkzeuge scheitern dann mit „Permission denied“. Der Container braucht die Rechte CHOWN, SETUID und SETGID."
   chmod 0700 "$WERKZEUG_WURZEL/heim" || true
   ABLAGO_WERKZEUG_DIENST="$WERKZEUG_WURZEL/dienst/werkzeuge.sock"
   ABLAGO_WERKZEUG_ARBEIT="$WERKZEUG_WURZEL/arbeit"
