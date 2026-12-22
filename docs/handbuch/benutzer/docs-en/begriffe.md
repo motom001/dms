@@ -346,7 +346,7 @@ A folder that always belongs to another one and only appears there – such as a
 See also: [Parent folder](#ubergeordnete-mappe), [Is part of another folder](#ist-teil-einer-anderen-mappe), [Table](#tabelle).
 
 <a id="weitergeben"></a>**Pass on** (*Weitergeben*) · ✓ everyday word · everyone  
-Transferring a task to another user.
+Transferring a task to another user or to a role.
 
 <a id="anheften"></a>**Pin** (*Anheften*) · ✓ everyday word · everyone  
 Put a folder on your own home page as a tile ("Pin to home page" in the "Folder ▾" menu). The tile shows the folder and the folders linked to it – only as long as you may read it. Views are pinned in the tree on the left.  
@@ -387,17 +387,25 @@ A user takes over another's tasks during an absence. The stand-in gets a task of
 How far post has been handled – New (not yet handled), Assigned (is with a matching folder) or Done (nothing more to do).  
 See also: [Post](#post), [New post](#neue-post).
 
+<a id="ubernehmen-aufgabe"></a>**Take over (task)** (*Übernehmen (Aufgabe)*) · ✓ everyday word · everyone  
+Making a task for a role your own. It disappears for the others, and the folder says who is taking care of it.  
+See also: [Task for a role](#aufgabe-fur-eine-rolle), [Pass on](#weitergeben).
+
 <a id="aufgabe"></a>**Task** (*Aufgabe*) · ✓ everyday word · everyone  
 Something a person should do on a folder. Kinds are Doesn't fit, Mention, Assigned (given by hand), Post for you, Deadline, Reminder, stand-in and Access request.  
 See also: [To do](#zu-erledigen), [Deadline](#frist), [Reminder](#erinnerung), [Job](#auftrag).
+
+<a id="aufgabe-fur-eine-rolle"></a>**Task for a role** (*Aufgabe für eine Rolle*) · ✓ everyday word · everyone  
+A task that goes to a role instead of a person, e.g. to “Accounting”. All members see it under “To do”; whoever completes it completes it for everyone.  
+See also: [Task](#aufgabe), [Role](#rolle), [Take over (task)](#ubernehmen-aufgabe).
 
 <a id="kachel"></a>**Tile** (*Kachel*) · ✓ everyday word · everyone  
 A field on the home page (and the workbench overview) with a number or a short list and one click behind it, e.g. "To do" or a view.  
 See also: [Customise home page](#startseite-anpassen).
 
 <a id="an-post"></a>**To (post)** (*An (Post)*) · ✓ everyday word · everyone  
-Who incoming post in the household is for – a person (user). While the post is new, it is listed under “To do” for them with the task “Post for you”; that only happens when “To” is a user. The addresses of a sent email are in “To (address)”. Formerly the field was called “For”.  
-See also: [Post](#post), [From (post)](#von-post).
+Who incoming post is for – a person (user) or a role. While the post is new, it is listed there under “To do” with the task “Post for you”; for a role all members see it, and one of them completes it for everyone. The addresses of a sent email are in “To (address)”. Formerly the field was called “For”.  
+See also: [Post](#post), [From (post)](#von-post), [Task for a role](#aufgabe-fur-eine-rolle).
 
 <a id="zu-erledigen"></a>**To do** (*Zu erledigen*) · ✓ everyday word · everyone  
 The top view – as a list, the folders where I should do something (my open tasks); as month and year, my dates in a calendar. Elsewhere also called: to-do list, task list.  

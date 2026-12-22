@@ -251,8 +251,8 @@ Die Suche über alle Mappentypen – das Suchfeld oben und die erweiterte Suche 
 Siehe auch: [Suchfeld oben](#suchfeld-oben), [Erweiterte Suche](#erweiterte-suche), [Mappentyp](#mappentyp).
 
 <a id="an-post"></a>**An (Post)** · ✓ Alltagswort · alle  
-Für wen eingehende Post im Haushalt ist – eine Person (Benutzer). Solange die Post neu ist, steht sie bei ihr unter „Zu erledigen“ mit der Aufgabe „Post für dich“; die gibt es nur, wenn „An“ ein Benutzer ist. Die Adressen einer versendeten E-Mail stehen in „An (Adresse)“.  
-Siehe auch: [Post](#post), [Von (Post)](#von-post).
+Für wen eingehende Post ist – eine Person (Benutzer) oder eine Rolle. Solange die Post neu ist, steht sie dort unter „Zu erledigen“ mit der Aufgabe „Post für dich“; bei einer Rolle sehen sie alle Mitglieder, und einer erledigt sie für alle. Die Adressen einer versendeten E-Mail stehen in „An (Adresse)“.  
+Siehe auch: [Post](#post), [Von (Post)](#von-post), [Aufgabe für eine Rolle](#aufgabe-fur-eine-rolle).
 
 <a id="anheften"></a>**Anheften** · ✓ Alltagswort · alle  
 Eine Mappe als Kachel auf die eigene Startseite holen („An die Startseite heften“, im Menü „Mappe ▾“). Die Kachel zeigt die Mappe und die Mappen, die an ihr hängen – nur, solange man sie lesen darf. Ansichten heftet man links im Baum an.  
@@ -265,6 +265,10 @@ Siehe auch: [Dokument](#dokument), [Version](#version).
 <a id="aufgabe"></a>**Aufgabe** · ✓ Alltagswort · alle  
 Etwas, das ein Mensch an einer Mappe tun soll. Arten sind Passt nicht, Erwähnung, Zugewiesen (von Hand vergeben), Post für dich, Frist, Erinnerung, Vertretung und Auskunft.  
 Siehe auch: [Zu erledigen](#zu-erledigen), [Frist](#frist), [Erinnerung](#erinnerung), [Auftrag](#auftrag).
+
+<a id="aufgabe-fur-eine-rolle"></a>**Aufgabe für eine Rolle** · ✓ Alltagswort · alle  
+Eine Aufgabe, die an eine Rolle geht statt an eine Person, z. B. an „Buchhaltung“. Alle Mitglieder sehen sie unter „Zu erledigen“; wer sie erledigt, erledigt sie für alle.  
+Siehe auch: [Aufgabe](#aufgabe), [Rolle](#rolle), [Übernehmen (Aufgabe)](#ubernehmen-aufgabe).
 
 <a id="beiblatt"></a>**Beiblatt** · ✓ Alltagswort · alle  
 Eine Seite, die an vielen Briefen hängt und nicht zu diesem einen gehört – Geschäftsbedingungen, Widerrufsbelehrung, Datenschutzhinweise, Erläuterungen, Preisliste, Rückseite des Kontoauszugs. Die Erkennung sucht dort nur, wenn der Rest des Dokuments nichts liefert, und sagt es dann am Vorschlag. Andere sagen dazu: Kleingedrucktes, AGB.  
@@ -390,7 +394,7 @@ Kleines Bild der ersten Seite neben einem PDF oder Bild in der Dokumentliste; en
 Siehe auch: [Dokument](#dokument).
 
 <a id="weitergeben"></a>**Weitergeben** · ✓ Alltagswort · alle  
-Eine Aufgabe einem anderen Benutzer übertragen.
+Eine Aufgabe einem anderen Benutzer oder einer Rolle übertragen.
 
 <a id="zu-erledigen"></a>**Zu erledigen** · ✓ Alltagswort · alle  
 Die oberste Ansicht – als Liste die Mappen, an denen ich etwas tun soll (meine offenen Aufgaben), als Monat und Jahr meine Termine im Kalender. Andere sagen dazu: Aufgabenliste, To-do-Liste.  
@@ -410,6 +414,10 @@ Siehe auch: [Papierkorb](#papierkorb), [Verweis](#verweis).
 <a id="ubergeordnete-mappe"></a>**Übergeordnete Mappe** · ✓ Alltagswort · alle  
 Die Mappe, zu der ein Teil gehört – etwa die Rechnung ihrer Positionen. An ihr stehen die Teile (meist als Tabelle), an ihr legt man neue an, und mit ihr gehen sie beim Löschen und Wiederherstellen.  
 Siehe auch: [Teil](#teil).
+
+<a id="ubernehmen-aufgabe"></a>**Übernehmen (Aufgabe)** · ✓ Alltagswort · alle  
+Eine Aufgabe für eine Rolle zur eigenen machen. Sie verschwindet bei den anderen, und an der Mappe steht, wer sich kümmert.  
+Siehe auch: [Aufgabe für eine Rolle](#aufgabe-fur-eine-rolle), [Weitergeben](#weitergeben).
 
 ## Verwaltung (Werkbank)
 
@@ -916,6 +924,7 @@ Wer Oberfläche, Handbuch, Hilfetexte oder Release-Notizen schreibt, verwendet d
 | Assistent | Chatbot, Helferlein, Büroklammer | `Begleiter` |
 | Aufbewahrung abgelaufen | Darf weg | – |
 | Aufgabe | Auftrag, Task, Todo | `Aufgabe, AUFGABENARTEN` |
+| Aufgabe für eine Rolle | Gruppenaufgabe, Teamaufgabe, Rollenaufgabe | `empfaenger_rolle_id, AufgabenRollen` |
 | Aufruf von außen | Webhook (eingehend), Trigger-URL, Endpunkt | `WennAufruf, art: aufruf, /api/aufruf/:kennung` |
 | Auftrag | Job | `Auftrag` |
 | Aus Dokument füllen | Für die Erkennung nutzen (alter Name) | `Feld.erkennung` |
@@ -1051,5 +1060,6 @@ Wer Oberfläche, Handbuch, Hilfetexte oder Release-Notizen schreibt, verwendet d
 | Zusatzdienst | Sidecar, Microservice | `erechnung_dienst` |
 | Zwei-Faktor-Anmeldung | 2FA, MFA (in der Oberfläche) | – |
 | Übergeordnete Mappe | Elternmappe, Hauptmappe | `uebergeordneteId, shared/src/teile.ts` |
+| Übernehmen (Aufgabe) | – | `uebernehmen` |
 
 *Stand: 2026-12-19*
