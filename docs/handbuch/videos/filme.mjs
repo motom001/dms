@@ -389,7 +389,8 @@ export const filme = {
     await pause(2500);
     await h.zeige(h.breite * 0.7, h.hoehe * 0.55);
     await schritt(4);
-    for (let i = 0; i < 4; i++) {
+    // Bis „Betrifft“ mit dem Auto, vorbei an Betrag, Rechnungsnummer, Fälligkeit, „Bezahlt per“ und Konto.
+    for (let i = 0; i < 6; i++) {
       await sanft(200);
       await pause(1600);
     }
