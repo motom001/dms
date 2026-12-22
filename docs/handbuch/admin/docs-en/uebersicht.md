@@ -224,7 +224,7 @@ Two notices you close with a button of their own instead – they don't come bac
 | "Check all files" (by hand or [on a schedule](archiv.md#alle-dateien-prufen-zeitplan)) found deviations | red | `dateien.befund` |
 | Nobody gets the tasks without a recipient | notice | `aufgabenempfaenger` |
 | The person for [tasks without a recipient](benutzerprofile.md#aufgaben-ohne-empfanger) can no longer receive them | yellow | `konfiguration.aufgabenempfaenger` |
-| [Views](ansichten.md) with conditions that have no effect, e.g. on a deleted field | yellow | `konfiguration.bedingungen` |
+| [Views](sichten.md#bedingungen) with conditions that have no effect, e.g. on a deleted field | yellow | `konfiguration.bedingungen` |
 | Views with faulty permissions | yellow | `konfiguration.sichtrechte` |
 | [Number ranges](nummernkreise.md) with an invalid pattern | yellow | `konfiguration.nummernkreise` |
 | [Stamps](stempel.md) with errors, e.g. an unknown placeholder | yellow | `konfiguration.stempel` |

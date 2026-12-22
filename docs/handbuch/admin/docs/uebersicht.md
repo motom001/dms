@@ -224,7 +224,7 @@ Zwei Hinweise schließt du stattdessen mit einem eigenen Knopf ab – sie kommen
 | „Alle Dateien prüfen“ (von Hand oder [nach Zeitplan](archiv.md#alle-dateien-prufen-zeitplan)) hat Abweichungen gefunden | rot | `dateien.befund` |
 | Niemand bekommt die Aufgaben ohne Empfänger | Hinweis | `aufgabenempfaenger` |
 | Die Person für [Aufgaben ohne Empfänger](benutzerprofile.md#aufgaben-ohne-empfanger) kann sie nicht mehr bekommen | gelb | `konfiguration.aufgabenempfaenger` |
-| [Ansichten](ansichten.md) mit Bedingungen ohne Wirkung, z. B. auf ein gelöschtes Feld | gelb | `konfiguration.bedingungen` |
+| [Ansichten](sichten.md#bedingungen) mit Bedingungen ohne Wirkung, z. B. auf ein gelöschtes Feld | gelb | `konfiguration.bedingungen` |
 | Ansichten mit fehlerhaften Berechtigungen | gelb | `konfiguration.sichtrechte` |
 | [Nummernkreise](nummernkreise.md) mit ungültigem Muster | gelb | `konfiguration.nummernkreise` |
 | [Stempel](stempel.md) mit Fehlern, z. B. einem unbekannten Platzhalter | gelb | `konfiguration.stempel` |
