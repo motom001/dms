@@ -137,6 +137,13 @@ jobs:
     # sonst mit in den Bericht nähme (fünfter Lauf im PR #1842).
     contexts:
       - ablago
+    # Ohne Fehlalarme: Ein alertFilter mit „False Positive“ setzt nur die Sicherheit des Funds auf 0, die Stufe bleibt.
+    # Im SARIF stand der Fund damit trotzdem und wurde zur offenen Warnung unter Code scanning (Private IP in den
+    # Skripten der Oberfläche, nach PR #2284). Der JSON-Bericht behält sie für die Zählung in bericht.mjs.
+    confidences:
+      - high
+      - medium
+      - low
     parameters:
       template: sarif-json
       reportDir: /zap/wrk/bericht
