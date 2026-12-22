@@ -38,10 +38,17 @@ gemeinsamen Rechner tut. Nach dem Video meldet `aufnehmen.mjs` Lena wieder an.
 4. Im Pull Request (bereit zur Prüfung) nimmt der Workflow die Videos auf und legt sie als Artefakt „videos“ ab.
    Hochgeladen wird erst mit dem nächsten Release.
 
+Das Auto in den Videos (Rechnungen, Versicherung, HU-Berichte und das Schreiben in „Neue Post“) kommt aus den
+Demo-Daten: Satz `markus-m3-auto` aus [dms-grundlagen](https://github.com/motom001/dms-grundlagen/releases/latest). Er
+wird nach „Ein Paket installieren“ geladen, denn Pakete bringen keine Beispiel-Mappen mit. Die Titel der Mappen stehen
+oben in `filme.mjs`.
+
 Lokal: Ablago mit leerer, angebundener Datenbank starten (`ABLAGO_DATABASE_URL`, `ABLAGO_EINGANG`), dann
 
 ```sh
-ABLAGO_URL=http://localhost:3000 ABLAGO_EINGANG=… ABLAGO_POST=<Beispiel-PDF> node aufnehmen.mjs /tmp/videos
+curl -fsSLO https://github.com/motom001/dms-grundlagen/releases/latest/download/markus-m3-auto.zip
+unzip -q markus-m3-auto.zip -d /tmp/demodaten
+ABLAGO_URL=http://localhost:3000 ABLAGO_EINGANG=… ABLAGO_DEMODATEN=/tmp/demodaten node aufnehmen.mjs /tmp/videos
 python3 nachbearbeiten.py /tmp/videos && python3 seite/bau.py /tmp/videos
 ```
 

@@ -1,6 +1,6 @@
 name: Videos
 
-# Kurze Videos zu den Funktionen (#2028) für cdn.ablago.app: auf einem frischen Ablago mit den Beispieldaten aufgenommen,
+# Kurze Videos zu den Funktionen (#2028) für cdn.ablago.app: auf einem frischen Ablago mit den Demo-Daten aufgenommen,
 # Wartezeiten herausgekürzt, dazu die Übersichtsseite (Deutsch und Englisch). Jedes Video entsteht zweimal, mit
 # deutscher und mit englischer Oberfläche, auf zwei getrennten Ablago (Port 3000 und 3001, je eigene Datenbank). Wie die Handbücher hängt das an der
 # Release-Kette (image.yml, Job „videos“): erst ist die Version vergeben und das Release fertig, dann entstehen die
@@ -108,12 +108,13 @@ jobs:
           timeout 300 npx playwright install chromium || timeout 300 npx playwright install chromium
           node -e "require('playwright').chromium.launch().then((b) => b.close())" || timeout 480 npx playwright install-deps chromium
 
-      # Ein erfundenes Beispielschreiben für „Neue Post ablegen“ aus den Beispieldokumenten (motom001/dms-grundlagen).
-      - name: Beispielschreiben holen
+      # Das Auto mit Rechnungen, Versicherung und HU-Berichten aus den Demo-Daten (motom001/dms-grundlagen, alles
+      # erfunden), dazu das Schreiben für „Neue Post ablegen“. Pakete bringen keine Beispiel-Mappen mehr mit (dms-registry#328).
+      - name: Demo-Daten holen
         run: |
-          git clone --quiet --depth 1 --filter=blob:none --sparse https://github.com/motom001/dms-grundlagen "$RUNNER_TEMP/grundlagen"
-          git -C "$RUNNER_TEMP/grundlagen" sparse-checkout set demodaten/ausgabe/markus/m3-auto
-          test -s "$RUNNER_TEMP/grundlagen/demodaten/ausgabe/markus/m3-auto/10-inspektion-2024.pdf"
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/demodaten.zip" https://github.com/motom001/dms-grundlagen/releases/latest/download/markus-m3-auto.zip
+          unzip -q "$RUNNER_TEMP/demodaten.zip" -d "$RUNNER_TEMP/demodaten"
+          test -s "$RUNNER_TEMP/demodaten/markus/m3-auto/lebenslauf.yaml"
 
       # Scheitert ein Video, entstehen die folgenden nicht (sie bauen aufeinander auf). Die fertigen werden trotzdem
       # hochgeladen, für die übrigen bleibt die alte Fassung online; am Ende ist der Lauf rot.
@@ -125,7 +126,7 @@ jobs:
         env:
           ABLAGO_URL: http://localhost:3000
           ABLAGO_EINGANG: ${{ runner.temp }}/eingang-de
-          ABLAGO_POST: ${{ runner.temp }}/grundlagen/demodaten/ausgabe/markus/m3-auto/10-inspektion-2024.pdf
+          ABLAGO_DEMODATEN: ${{ runner.temp }}/demodaten
 
       - name: Videos aufnehmen (Englisch)
         id: aufnahme_en
@@ -136,7 +137,7 @@ jobs:
           ABLAGO_SPRACHE: en
           ABLAGO_URL: http://localhost:3001
           ABLAGO_EINGANG: ${{ runner.temp }}/eingang-en
-          ABLAGO_POST: ${{ runner.temp }}/grundlagen/demodaten/ausgabe/markus/m3-auto/10-inspektion-2024.pdf
+          ABLAGO_DEMODATEN: ${{ runner.temp }}/demodaten
 
       - name: Kürzen und Seite bauen
         working-directory: docs/handbuch/videos

@@ -62,9 +62,9 @@
     "de": {
       "titel": "Ein Paket installieren",
       "bereich": "Werkbank",
-      "kurz": "In der Werkbank das Paket „Fahrzeuge“ suchen, lesen, was es mitbringt, und mit Beispiel-Mappen installieren.",
-      "text": "Pakete bringen fertige Mappentypen, Ansichten und Automatisierungen mit, etwa für Fahrzeuge, Verträge oder die Vermietung. In der Werkbank suchst du im Paketkatalog, liest, was ein Paket mitbringt und welche Rechte es braucht, und installierst es mit einem Knopf. Auf Wunsch kommen Beispiel-Mappen mit erfundenen Daten mit, damit du gleich ausprobieren kannst, wie es sich anfühlt.",
-      "stichwoerter": ["Pakete", "Werkbank", "Fahrzeug", "Beispiel-Mappen", "Automatisierungen"],
+      "kurz": "In der Werkbank das Paket „Fahrzeuge“ suchen, lesen, was es mitbringt, und installieren.",
+      "text": "Pakete bringen fertige Mappentypen, Ansichten und Automatisierungen mit, etwa für Fahrzeuge, Verträge oder die Vermietung. In der Werkbank suchst du im Paketkatalog, liest, was ein Paket mitbringt und welche Rechte es braucht, und installierst es mit einem Knopf. Danach steht die neue Ansicht links in der Ablage. Zum Ausprobieren gibt es in der Werkbank die Demo-Daten: ganze Ablagen mit erfundenen Mappen und Dokumenten.",
+      "stichwoerter": ["Pakete", "Werkbank", "Fahrzeug", "Demo-Daten", "Automatisierungen"],
       "schritte": [
         "In die Werkbank wechseln",
         "Verwaltung einschalten",
@@ -72,18 +72,17 @@
         "Im Paketkatalog nach „Fahrzeug“ suchen",
         "Lesen, was das Paket mitbringt",
         "Installieren",
-        "Beispiel-Mappen mitnehmen, zum Ausprobieren",
         "Automatisierungen ansehen und installieren",
         "Installiert",
-        "Zurück in die Ablage: die neuen Fahrzeuge"
+        "Zurück in die Ablage: Fahrzeuge steht jetzt links"
       ]
     },
     "en": {
       "titel": "Install a package",
       "bereich": "Workbench",
-      "kurz": "Find the Vehicles package in the workbench, read what it brings and install it with sample folders.",
-      "text": "Packages bring ready-made folder types, views and automations, for example for vehicles, contracts or renting out flats. In the workbench you search the package catalog, read what a package brings and which permissions it needs, and install it with one button. If you like, sample folders with made-up data come along, so you can try it out right away.",
-      "stichwoerter": ["packages", "workbench", "vehicle", "sample folders", "automations"],
+      "kurz": "Find the Vehicles package in the workbench, read what it brings and install it.",
+      "text": "Packages bring ready-made folder types, views and automations, for example for vehicles, contracts or renting out flats. In the workbench you search the package catalog, read what a package brings and which permissions it needs, and install it with one button. The new view then appears on the left of the Library. To try things out, the workbench offers demo data: whole libraries with made-up folders and documents.",
+      "stichwoerter": ["packages", "workbench", "vehicle", "demo data", "automations"],
       "schritte": [
         "Switch to the workbench",
         "Turn on management",
@@ -91,10 +90,9 @@
         "Search the package catalog for “vehicle”",
         "Read what the package brings",
         "Install",
-        "Take sample folders along, to try it out",
         "Review and install the automations",
         "Installed",
-        "Back to the Library: the new vehicles"
+        "Back to the Library: Vehicles is now on the left"
       ]
     },
     "seit": "0.65.0"
@@ -151,7 +149,7 @@
       "stichwoerter": ["Suche", "Fahrzeug", "HU", "Frist", "Verknüpfungen", "Rechnung"],
       "schritte": [
         "Oben in der Suche „Auto“ eingeben",
-        "Die Mappe des Familienautos öffnen",
+        "Die Mappe des Autos öffnen",
         "Alles zum Auto auf einen Blick, auch wann die HU fällig ist",
         "Verknüpfungen: Rechnungen, Versicherung, HU-Berichte",
         "Eine Rechnung öffnen",
@@ -166,7 +164,7 @@
       "stichwoerter": ["search", "vehicle", "inspection", "deadline", "links", "invoice"],
       "schritte": [
         "Type “Auto” into the search at the top",
-        "Open the family car's folder",
+        "Open the car's folder",
         "Everything about the car at a glance, including when the inspection is due",
         "Links: invoices, insurance, inspection reports",
         "Open an invoice",
@@ -232,12 +230,12 @@
       "text": "Notizen sind kurze Texte an einer Mappe. Mit @ erwähnst du jemanden: Er bekommt eine Aufgabe, und die Mappe steht bei ihm unter „Zu erledigen“, bis er sie erledigt. Die Mappe öffnet sich gleich bei den Notizen. In der Historie bleibt sichtbar, wer wann was geschrieben und erledigt hat.",
       "stichwoerter": ["Notiz", "Erwähnung", "@", "Zu erledigen", "Aufgabe", "Historie", "Benutzerwechsel"],
       "schritte": [
-        "Lena öffnet das Familienauto",
+        "Lena öffnet die Mappe des Autos",
         "Register Notizen",
         "Mit @ erwähnt Lena Tom",
         "Speichern – Tom bekommt eine Aufgabe",
         "Jetzt bei Tom",
-        "Unter Zu erledigen steht das Familienauto",
+        "Unter Zu erledigen steht das Auto",
         "Du wurdest erwähnt – die Mappe öffnet bei den Notizen",
         "Tom antwortet mit einer Notiz und erwähnt Lena",
         "Erledigt – Tom ist fertig",
@@ -252,12 +250,12 @@
       "text": "Notes are short texts on a folder. With @ you mention someone: they get a task, and the folder stays under \"To do\" until they complete it. The folder opens right at the notes. The history keeps who wrote and completed what, and when.",
       "stichwoerter": ["note", "mention", "@", "To do", "task", "history", "switching users"],
       "schritte": [
-        "Lena opens the family car",
+        "Lena opens the car's folder",
         "The Notes tab",
         "With @, Lena mentions Tom",
         "Save – Tom gets a task",
         "Now Tom",
-        "The family car is under To do",
+        "The car is under To do",
         "You were mentioned – the folder opens at the notes",
         "Tom replies with a note and mentions Lena",
         "Done – Tom has finished",
@@ -280,7 +278,7 @@
       "text": "Über „Mappe ▾ → Aufgabe vergeben“ gibst du jemandem etwas zu tun; die Mappe steht dann bei ihm unter „Zu erledigen“. Passt es besser zu jemand anderem, gibt er die Aufgabe mit „Weitergeben“ ab. Die Historie der Mappe zeigt, wer sie wann an wen gegeben und wer sie erledigt hat.",
       "stichwoerter": ["Aufgabe", "Weitergeben", "Zu erledigen", "Erledigt", "Historie", "Benutzerwechsel"],
       "schritte": [
-        "Der Rückruf zum Familienauto",
+        "Der Rückruf zum Auto",
         "Mappe ▾ → Aufgabe vergeben",
         "Für Tom: Werkstatttermin machen",
         "Jetzt bei Tom: die Aufgabe ist da",
@@ -297,7 +295,7 @@
       "text": "With \"Folder ▾ → Assign task\" you give someone something to do; the folder then appears under their \"To do\". If it suits someone else better, they hand it over with \"Pass on\". The folder's history shows who passed it to whom, and who completed it.",
       "stichwoerter": ["task", "pass on", "To do", "done", "history", "switching users"],
       "schritte": [
-        "The recall for the family car",
+        "The recall for the car",
         "Folder ▾ → Assign task",
         "For Tom: book a garage appointment",
         "Now Tom: the task is there",

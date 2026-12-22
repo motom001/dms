@@ -1,13 +1,29 @@
 /**
  * Die Videos (#2028), in der Reihenfolge der Aufnahme. Jedes baut auf dem vorigen auf: 1 richtet Ablago ein,
- * 2 installiert das Paket „Fahrzeuge“ mit Beispiel-Mappen, 3 legt ein neues Schreiben ab, 4 sucht das Auto.
+ * 2 installiert das Paket „Fahrzeuge“, 3 legt ein neues Schreiben ab, 4 sucht das Auto. Das Auto samt Rechnungen, Versicherung
+ * und HU-Berichten kommt nach 2 aus den Demo-Daten (nachher, Satz „markus-m3-auto“ aus motom001/dms-grundlagen).
  * Ab 5 die Anwendungsfälle mit mehreren Personen: 5 lädt Tom und Jonas ein, die folgenden wechseln zwischen ihnen.
  * Texte, Schritte und Stichwörter stehen in videos.json; hier steht nur, was im Browser passiert.
  * Jedes Video gibt es auf Deutsch und Englisch: t(deutsch, englisch) wählt den Text der Oberfläche, nach dem gesucht wird
- * (aus shared/src/sprachen). Namen aus Paketen und Beispieldaten bleiben in beiden Sprachen deutsch.
+ * (aus shared/src/sprachen). Namen aus Paketen und Demo-Daten bleiben in beiden Sprachen deutsch.
  * Ein neues Video: Eintrag in videos.json (gleiche id) und hier eine Funktion, die h.schritt(1 …) aufruft.
  * Was nicht ins Bild gehört (eine Aufgabe, die schon da sein soll), legt `vorher` über die API an; `nachher` räumt auf.
  */
+
+/**
+ * Das Auto und was dazugehört, aus den Demo-Daten. Die Titel entstehen aus den Werten dort (`lebenslauf.yaml`); ändern
+ * die sich, stimmen sie hier nicht mehr und der erste Film, der die Mappe sucht, meldet es. Das Datum im Titel schreibt
+ * ein englisches Ablago mit Schrägstrichen.
+ */
+const AUTO = 'Vela Kombi – AF-MW 714';
+// Ohne ^: Vor dem Titel einer geänderten Mappe steht in der Liste noch ein Punkt mit eigenem Text.
+const VERSICHERUNG = /(Versicherung|Insurance) – Kfz-Versicherung/;
+const HU = /^HU 05\/2025 – Vela Kombi/;
+const RUECKRUF = /^Rückruf – Vela Kombi/;
+/** Rechnungen der Werkstatt: Kennzeichenbeleuchtung, Bremsen und die Inspektion aus „Neue Post ablegen“. */
+const RECHNUNG_LICHT = /Feldmann.*: 28[./]05[./]2025/;
+const RECHNUNG_BREMSEN = /Feldmann.*: 17[./]10[./]2023/;
+const RECHNUNG_INSPEKTION = /Feldmann.*: 03[./]09[./]2024/;
 
 /** Suchfeld oben in der Kopfleiste. */
 const suchfeld = (s) => s.getByRole('banner').getByRole('searchbox').first();
@@ -21,13 +37,20 @@ const kontoKnopf = (s, name) => s.getByRole('banner').getByRole('button', { name
 /** Das Textfeld der Notizen einer Mappe. */
 const notizfeld = (s) => s.getByRole('region', { name: 'Notizen' }).getByRole('textbox', { name: 'Text' });
 
-/** Oben suchen und die Mappe mit diesem Titel aus der Trefferliste öffnen. */
+/**
+ * Oben suchen und die Mappe mit diesem Titel aus der Trefferliste öffnen. Ein Text muss genau passen, denn der Titel des
+ * Autos steht auch in denen seiner Gutachten und HU-Berichte.
+ */
 async function oeffne(h, suche, titel) {
   const { s, pause, klick, tippe } = h;
   await tippe(suchfeld(s), suche);
   await s.keyboard.press('Enter');
   await pause(1800);
-  await klick(liste(s).getByText(titel).first());
+  await klick(
+    liste(s)
+      .getByText(titel, { exact: typeof titel === 'string' })
+      .first(),
+  );
   await mappe(s).getByRole('tablist').waitFor({ timeout: 30000 });
   await pause(1200);
 }
@@ -96,11 +119,11 @@ async function wechsle(h, name) {
 export const vorher = {
   async 'aufgabe-vergeben'(w) {
     // Jonas braucht ein Passwort; die Einladung liegt seit „Personen einladen“ bereit (nachher dort).
-    return { rueckruf: await w.mappe(/^Rückruf /) };
+    return { rueckruf: await w.mappe(RUECKRUF) };
   },
   async abwesenheit(w) {
     // Eine offene Aufgabe von Tom, damit Ablago beim Einschalten an sie erinnert.
-    const id = await w.mappe(/^Versicherung – Kfz-Versicherung/);
+    const id = await w.mappe(VERSICHERUNG);
     await w.api('Tom', 'POST', `/api/mappen/${id}/aufgaben`, {
       empfaengerId: await w.benutzer('Lena'),
       text: 'Beitragsrechnung prüfen',
@@ -109,9 +132,9 @@ export const vorher = {
   async 'zu-erledigen'(w) {
     await w.allesErledigt('Lena');
     const lena = await w.benutzer('Lena');
-    const auto = await w.mappe(/^Familienauto/);
-    const versicherung = await w.mappe(/^Versicherung – Kfz-Versicherung/);
-    const rechnung = await w.mappe(/^Rechnung: 12\.05\.2025/);
+    const auto = await w.mappe(new RegExp(`^${AUTO}`));
+    const versicherung = await w.mappe(VERSICHERUNG);
+    const rechnung = await w.mappe(RECHNUNG_LICHT);
     await w.api('Tom', 'POST', `/api/mappen/${rechnung}/aufgaben`, { empfaengerId: lena, text: 'Bitte ablegen, ist bezahlt' });
     await w.api('Jonas', 'POST', `/api/mappen/${auto}/aufgaben`, { empfaengerId: lena, text: 'Darf ich am Samstag das Auto haben?' });
     await w.api('Lena', 'POST', `/api/mappen/${versicherung}/ablaeufe`, {
@@ -125,6 +148,15 @@ export const vorher = {
 
 /** Aufräumen nach einem Video, damit das nächste wie gewohnt beginnt. */
 export const nachher = {
+  async 'paket-installieren'(w) {
+    // Ab hier hat die Ablage ein Auto. Die Mappen, die ein Film öffnet, bekommen ihr Dokument.
+    await w.demodaten();
+    await w.hochladen(VERSICHERUNG, '03-versicherungsschein.pdf');
+    await w.hochladen(RECHNUNG_BREMSEN, '09-bremsen-2023.pdf');
+    await w.hochladen(HU, '12-hu-bericht-2025.pdf');
+    await w.hochladen(RECHNUNG_LICHT, '13-kennzeichenbeleuchtung-2025.pdf');
+    await w.hochladen(RUECKRUF, '23-rueckruf-anschreiben.pdf');
+  },
   async 'personen-einladen'(w, d) {
     // Jonas nimmt seine Einladung außerhalb des Bildes an; Tom hat es im Video getan.
     if (d.jonas) await w.einladungAnnehmen(d.jonas);
@@ -168,6 +200,10 @@ export const filme = {
     await s.getByRole('heading', { name: t('Wofür nutzt du Ablago?', 'What will you use Ablago for?') }).waitFor();
     await schritt(5);
     await klick(s.getByRole('radio', { name: t(/^Für zu Hause/, /^For home/) }));
+    await pause(800);
+    // Ohne die Demo-Daten von Lena (#1918): Sie legen über 80 Schreiben in „Neue Post“, und die Post der folgenden Videos
+    // ginge darin unter. Was die Videos brauchen, lädt nachher['paket-installieren'].
+    await klick(s.getByRole('radio', { name: t(/^Nein, gleich leer/, /^No, start empty/) }));
     await pause(800);
     await klick(s.getByRole('button', { name: t('Weiter', 'Continue') }));
     await s.getByRole('heading', { name: t('Was darf Ablago?', 'What may Ablago do?') }).waitFor();
@@ -306,24 +342,12 @@ export const filme = {
     await hin(blatt.getByText(/Weitere Funktionen|More functions|Further functions/).first());
     await pause(1500);
     await klick(blatt.getByRole('button', { name: t(/^Weiter mit/, /^Continue with/) }));
-    let beispiele = false;
     for (let i = 0; i < 6; i++) {
       await pause(1500);
-      const kasten = s.getByLabel(t(/Beispiel-Mappen von/, /example folders of/));
-      if (!beispiele) await kasten.waitFor({ state: 'visible', timeout: 6000 }).catch(() => {});
-      if (!beispiele && (await kasten.isVisible().catch(() => false))) {
-        beispiele = true;
-        await schritt(7);
-        if (!(await kasten.isChecked())) {
-          await hin(kasten);
-          await kasten.check();
-          await pause(1200);
-        }
-      }
       const b = s.getByRole('button', { name: t(/^(Weiter|.*installieren$)/i, /^(Continue|Next|Install\b.*)/i) }).last();
       if (!(await b.isVisible().catch(() => false))) break;
       if (t(/installieren/i, /^Install/i).test(await b.innerText())) {
-        await schritt(8);
+        await schritt(7);
         await sanft(300);
         await pause(1500);
         await sanft(300);
@@ -337,21 +361,15 @@ export const filme = {
       }
       await klick(b);
     }
-    if (!beispiele) throw new Error('Kasten „Beispiel-Mappen“ nicht gefunden');
-    await schritt(9);
+    await schritt(8);
     await pause(3000);
     await sanft(300);
     await pause(2000);
-    await schritt(10);
+    await schritt(9);
     await klick(s.getByRole('button', { name: t('Verwaltung beenden', 'End administration') }));
     await pause(2000);
     await klick(s.getByRole('link', { name: /^(Fahrzeuge|Vehicles)/ }).last());
-    await pause(2000);
-    const auto = s.getByText(/Familienauto/).first();
-    if (await auto.isVisible().catch(() => false)) {
-      await klick(auto);
-      await pause(3500);
-    }
+    await pause(3500);
   },
 
   async 'neue-post-ablegen'(h) {
@@ -390,7 +408,7 @@ export const filme = {
     await s.keyboard.press('Enter');
     await pause(2500);
     await schritt(2);
-    await klick(s.getByText('Familienauto – MU-ST 123', { exact: true }).first());
+    await klick(s.getByText(AUTO, { exact: true }).first());
     await pause(2500);
     await schritt(3);
     await h.zeige(h.breite * 0.7, h.hoehe * 0.55);
@@ -409,14 +427,16 @@ export const filme = {
       await pause(1400);
     }
     await schritt(5);
-    await klick(s.getByText(/^(Rechnung|Invoice): /).first());
+    // In der Mappe, nicht in den Treffern links daneben, wo dieselben Titel stehen.
+    const verknuepft = s.getByRole('region', { name: t('Mappe', 'Folder'), exact: true });
+    await klick(verknuepft.getByText(RECHNUNG_INSPEKTION).first());
     await pause(3500);
     await schritt(6);
     await s.goBack();
     await pause(2000);
     await klick(s.getByRole('tab', { name: t(/Verknüpfungen/, /^Links/) }));
     await pause(1200);
-    await klick(s.getByText(/^HU .* – Familienauto/).last());
+    await klick(verknuepft.getByText(HU).first());
     await pause(4000);
   },
   async 'personen-einladen'(h) {
@@ -514,12 +534,12 @@ export const filme = {
     await s.goto(`${h.basis}/ablage`);
     await pause(1500);
     await schritt(1);
-    await oeffne(h, 'Familienauto', 'Familienauto – MU-ST 123');
+    await oeffne(h, 'Kombi', AUTO);
     await schritt(2);
     await klick(mappe(s).getByRole('tab', { name: /^Notizen/ }));
     await pause(1500);
     await schritt(3);
-    await mitErwaehnung(h, notizfeld(s), 'Die HU ist im Januar fällig. ', 'To', 'Benutzer · Tom', ' machst du bitte einen Termin?');
+    await mitErwaehnung(h, notizfeld(s), 'Die HU ist im Mai fällig. ', 'To', 'Benutzer · Tom', ' machst du bitte einen Termin?');
     await pause(1000);
     await schritt(4);
     await klick(s.getByRole('button', { name: 'Notiz hinzufügen' }));
@@ -530,12 +550,12 @@ export const filme = {
     await ansicht(h, 'Zu erledigen');
     await pause(1500);
     await schritt(7);
-    await klick(liste(s).getByText('Familienauto – MU-ST 123').first());
+    await klick(liste(s).getByText(AUTO).first());
     await pause(1500);
     await hin(mappe(s).getByText('Du wurdest erwähnt').first());
     await pause(2500);
     await schritt(8);
-    await mitErwaehnung(h, notizfeld(s), 'Termin steht: 14.01., 8 Uhr. ', 'Le', 'Benutzer · Lena', ' Danke!');
+    await mitErwaehnung(h, notizfeld(s), 'Termin steht: 12.05., 8 Uhr. ', 'Le', 'Benutzer · Lena', ' Danke!');
     await klick(s.getByRole('button', { name: 'Notiz hinzufügen' }));
     await pause(2000);
     await schritt(9);
@@ -544,7 +564,7 @@ export const filme = {
     await schritt(10);
     await wechsle(h, 'Lena');
     await ansicht(h, 'Zu erledigen');
-    await klick(liste(s).getByText('Familienauto – MU-ST 123').first());
+    await klick(liste(s).getByText(AUTO).first());
     await pause(1500);
     await h.zeige(h.breite * 0.7, h.hoehe * 0.6);
     await pause(3000);
@@ -559,7 +579,7 @@ export const filme = {
 
   async 'aufgabe-vergeben'(h) {
     const { s, pause, schritt, hin, klick, tippe } = h;
-    const titel = /^Rückruf AB012C/;
+    const titel = RUECKRUF;
     await s.goto(`${h.basis}/ablage`);
     await pause(1500);
     await schritt(1);
@@ -614,7 +634,7 @@ export const filme = {
 
   async 'favorit-benachrichtigung'(h) {
     const { s, pause, schritt, hin, sanft, klick, tippe } = h;
-    const titel = /Versicherung – Kfz-Versicherung/;
+    const titel = VERSICHERUNG;
     await s.goto(`${h.basis}/ablage`);
     await pause(1000);
     await wechsle(h, 'Tom');
@@ -653,7 +673,7 @@ export const filme = {
     const betrag = mappe(s)
       .getByRole('textbox', { name: /^Betrag/ })
       .first();
-    await tippe(betrag, '438,60');
+    await tippe(betrag, '548,60');
     await pause(800);
     await klick(s.getByRole('button', { name: 'Mappe speichern' }));
     await pause(2500);
@@ -730,7 +750,7 @@ export const filme = {
     await pause(800);
     await schritt(5);
     await wechsle(h, 'Jonas');
-    await oeffne(h, 'Familienauto', 'Familienauto – MU-ST 123');
+    await oeffne(h, 'Kombi', AUTO);
     await klick(mappe(s).getByRole('tab', { name: /^Notizen/ }));
     await pause(1200);
     await schritt(6);
@@ -743,7 +763,7 @@ export const filme = {
     await h.zeige(h.breite * 0.3, h.hoehe * 0.45);
     await pause(3500);
     await schritt(8);
-    await klick(liste(s).getByText('Familienauto – MU-ST 123').first());
+    await klick(liste(s).getByText(AUTO).first());
     await pause(1500);
     await klick(mappe(s).getByRole('tab', { name: /^Historie/ }));
     await pause(2000);
@@ -753,7 +773,7 @@ export const filme = {
 
   async erinnern(h) {
     const { s, pause, schritt, hin, klick, tippe } = h;
-    const titel = /^Versicherung – Kfz-Versicherung/;
+    const titel = VERSICHERUNG;
     await s.goto(`${h.basis}/ablage`);
     await pause(1500);
     await schritt(1);
@@ -840,11 +860,11 @@ export const filme = {
       await pause(2000);
     };
     await schritt(3);
-    await erledigen(/Rechnung: 12\.05\.2025/);
+    await erledigen(RECHNUNG_LICHT);
     await schritt(4);
-    await erledigen(/Versicherung – Kfz-Versicherung/);
+    await erledigen(VERSICHERUNG);
     await schritt(5);
-    await klick(liste(s).getByText('Familienauto – MU-ST 123').first());
+    await klick(liste(s).getByText(AUTO).first());
     await pause(2000);
     await klick(mappe(s).getByRole('button', { name: 'Weitergeben', exact: true }).first());
     await pause(1000);
@@ -865,11 +885,11 @@ export const filme = {
 
   async papierkorb(h) {
     const { s, pause, schritt, hin, klick } = h;
-    const titel = /^Rechnung: 03\.04\.2026/;
+    const titel = RECHNUNG_BREMSEN;
     await s.goto(`${h.basis}/ablage`);
     await pause(1500);
     await schritt(1);
-    await oeffne(h, 'Reifenwechsel', titel);
+    await oeffne(h, 'Bremsen', titel);
     await pause(1200);
     await klick(mappe(s).getByRole('button', { name: 'Mappe löschen', exact: true }));
     await pause(1500);
@@ -891,13 +911,13 @@ export const filme = {
     await pause(2500);
     await schritt(5);
     // Ablago öffnet die wiederhergestellte Mappe; „Betrifft“ zeigt das Auto wie vorher.
-    await hin(mappe(s).getByText('Familienauto – MU-ST 123').first());
+    await hin(mappe(s).getByText(AUTO).first());
     await pause(3500);
   },
 
   async 'schwaerzen-stempel'(h) {
     const { s, pause, schritt, hin, sanft, klick, tippe } = h;
-    const titel = /^Rechnung: 03\.09\.2024/;
+    const titel = RECHNUNG_INSPEKTION;
     await s.goto(`${h.basis}/ablage`);
     await pause(1500);
     await schritt(1);
