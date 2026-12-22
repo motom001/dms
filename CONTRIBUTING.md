@@ -19,7 +19,7 @@ Jedes Issue trägt den **Status** von GitHub (Feld oben am Issue, #2113):
 | Backlog | geklärt und umsetzbar, noch niemand dran | Collaborators des Repositorys |
 | Todo | jemand hat es übernommen und plant | wer es übernimmt |
 | In progress | wird gebaut | wer den Entwurfs-PR mit `Closes #…` öffnet (GitHub macht es nicht immer selbst) |
-| In review | fertig, wartet auf CI oder Review | wer den PR auf „Ready for review“ stellt |
+| In review | fertig, wartet auf CI, Review oder die Abnahme durch den Ersteller | wer den PR auf „Ready for review“ stellt; bei der Abnahme der Workflow „Abnahme“ |
 | Done / Not planned | erledigt oder verworfen | GitHub beim Merge / der Maintainer |
 
 Deshalb wird jeder Pull Request **erst als Entwurf** geöffnet, mit `Closes #…` in der Beschreibung. Entwürfe bekommen nur die schnellen Prüfungen. Steht ein verknüpftes Issue noch auf *Draft*, stellt die Prüfung „Issue-Status“ den Pull Request zurück in den Entwurf und sagt warum; so laufen keine schweren Prüfungen für etwas, das noch nicht geklärt ist.
@@ -27,6 +27,15 @@ Deshalb wird jeder Pull Request **erst als Entwurf** geöffnet, mit `Closes #…
 Ist ein Issue ausgearbeitet – es steht darin, was gebaut wird und woran man das Ergebnis erkennt –, schiebt es ein Collaborator selbst nach *Backlog*; eine eigene Freigabe je Issue braucht es nicht. In *Draft* bleibt, was noch eine Entscheidung des Maintainers braucht oder was er zurückgestellt hat. Issues und Vorschläge von außen sieht zuerst ein Collaborator durch.
 
 Per API (für Werkzeuge und Agenten): `gh api -X PATCH repos/<owner>/<repo>/issues/<n> -f status="Todo"`. Möglich sind die Namen aus `gh api repos/<owner>/<repo>/planning-statuses` (Draft, Backlog, Todo, In progress, In review). Gelesen wird der Status mit `gh api repos/<owner>/<repo>/issues/<n> --jq .status`.
+
+### Abnahme bei Meldungen von außen
+
+Hat jemand von außen das Issue angelegt, ist es mit dem Merge **umgesetzt**, aber noch nicht **erledigt**. *Done* heißt: Das Problem ist beim Ersteller gelöst (#2367).
+
+1. Der Pull Request trägt wie immer `Closes #…`. Nach dem Merge öffnet der Workflow „Abnahme“ das Issue wieder: Status *In review*, Label `abnahme: offen`.
+2. Sobald die Version dort angekommen ist, wo der Ersteller sie bekommt (z. B. im TrueNAS-Katalog, nicht schon beim Release), fragt der Maintainer im Issue nach, ob das Problem gelöst ist, und tauscht das Label gegen `abnahme: angefragt`. Erst ab da läuft die Frist.
+3. Bestätigt der Ersteller, schließt ein Collaborator das Issue. Besteht das Problem weiter, kommt das Label weg und das Issue geht zurück nach *Backlog*.
+4. Ohne Antwort schließt der Workflow das Issue nach **14 Tagen**. Meldet sich der Ersteller später, wird es wieder geöffnet.
 
 ## Neue Abhängigkeiten nur mit Begründung
 

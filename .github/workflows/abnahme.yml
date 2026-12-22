@@ -1,0 +1,75 @@
+# Abnahme bei Meldungen von außen (#2367): Umgesetzt ist nicht dasselbe wie „beim Ersteller gelöst“. Schließt ein Merge
+# ein Issue, das jemand von außen angelegt hat, öffnet dieser Workflow es wieder (Status „In review“, Label
+# „abnahme: offen“). Ist die Version beim Ersteller angekommen, fragt der Maintainer nach und tauscht das Label gegen
+# „abnahme: angefragt“; antwortet der Ersteller 14 Tage lang nicht, schließt der tägliche Lauf das Issue. Ablauf in
+# CONTRIBUTING.md, Regeln in .github/werkzeuge/abnahme.sh. Der Workflow schreibt keine Kommentare.
+#
+# Von Hand (Actions → Abnahme → Run workflow): mit Nummer dieses geschlossene Issue prüfen, ohne Nummer die Fristen.
+#
+# Die anderen dms*-Repositories rufen ihn auf, statt ihn zu kopieren (die beiden Labels braucht jedes selbst):
+#
+#   on:
+#     issues:
+#       types: [closed]
+#     schedule:
+#       - cron: '41 5 * * *'
+#   permissions: {}
+#   jobs:
+#     abnahme:
+#       permissions:
+#         contents: read
+#         issues: write
+#       uses: motom001/dms/.github/workflows/abnahme.yml@main
+name: Abnahme
+
+on:
+  issues:
+    types: [closed]
+  schedule:
+    - cron: '41 5 * * *'
+  workflow_dispatch:
+    inputs:
+      issue:
+        description: Nummer eines geschlossenen Issues (leer = Fristen prüfen)
+        type: string
+  workflow_call:
+
+# Grundsätzlich keine Rechte (#221); der Job bekommt nur, was er braucht.
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-abnahme-${{ github.event.issue.number || inputs.issue || 'frist' }}
+  cancel-in-progress: false
+
+jobs:
+  abnahme:
+    name: Abnahme durch den Ersteller
+    # Eigene Issues und die von Bots schließt der Merge wie bisher, ohne einen Lauf zu belegen.
+    if: >-
+      github.event_name != 'issues' ||
+      (github.event.issue.user.type != 'Bot' &&
+      !contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.issue.author_association))
+    permissions:
+      contents: read
+      issues: write
+    runs-on: ubuntu-latest
+    # Zeitgrenze (#1369): ein paar Aufrufe der GitHub-API.
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      NUMMER: ${{ github.event.issue.number || inputs.issue }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: motom001/dms
+          ref: main
+          sparse-checkout: .github/werkzeuge
+          persist-credentials: false
+      - name: Wieder öffnen oder Frist prüfen
+        run: |
+          if [ -n "$NUMMER" ]; then
+            bash .github/werkzeuge/abnahme.sh geschlossen "$NUMMER"
+          else
+            bash .github/werkzeuge/abnahme.sh frist
+          fi

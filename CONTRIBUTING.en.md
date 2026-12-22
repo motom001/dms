@@ -19,7 +19,7 @@ Every issue carries GitHub's **status** (the field at the top of the issue, #211
 | Backlog | worked out and ready to build, nobody on it yet | collaborators of the repository |
 | Todo | someone has taken it and is planning | whoever takes it |
 | In progress | being built | whoever opens the draft pull request with `Closes #…` (GitHub does not always do it) |
-| In review | done, waiting for CI or review | whoever marks the pull request ready for review |
+| In review | done, waiting for CI, review or the reporter's confirmation | whoever marks the pull request ready for review; for the confirmation the workflow "Abnahme" |
 | Done / Not planned | finished or dropped | GitHub on merge / the maintainer |
 
 So every pull request is opened **as a draft first**, with `Closes #…` in its description. Drafts get the fast checks only. If a linked issue is still in *Draft*, the check "Issue status" puts the pull request back to draft and says why, so no heavy checks run for something that is not yet clear.
@@ -27,6 +27,15 @@ So every pull request is opened **as a draft first**, with `Closes #…` in its 
 Once an issue is worked out (it says what will be built and how to tell that it works), a collaborator moves it to *Backlog* themselves; no separate approval per issue is needed. What still needs a decision by the maintainer, or what they have put off, stays in *Draft*. Issues and suggestions from outside are looked at by a collaborator first.
 
 Through the API (for tools and agents): `gh api -X PATCH repos/<owner>/<repo>/issues/<n> -f status="Todo"`. The names come from `gh api repos/<owner>/<repo>/planning-statuses` (Draft, Backlog, Todo, In progress, In review). Read the status with `gh api repos/<owner>/<repo>/issues/<n> --jq .status`.
+
+### Confirmation for reports from outside
+
+If someone from outside opened the issue, the merge means it is **implemented**, not yet **done**. *Done* means the problem is solved for the reporter (#2367).
+
+1. The pull request carries `Closes #…` as always. After the merge the workflow "Abnahme" (acceptance) reopens the issue: status *In review*, label `abnahme: offen` (not asked yet).
+2. Once the version has arrived where the reporter gets it (for example in the TrueNAS catalogue, not already at the release), the maintainer asks in the issue whether the problem is solved and swaps the label for `abnahme: angefragt` (asked). Only then does the time limit start.
+3. If the reporter confirms, a collaborator closes the issue. If the problem remains, the label is removed and the issue goes back to *Backlog*.
+4. Without an answer the workflow closes the issue after **14 days**. If the reporter gets in touch later, it is reopened.
 
 ## New dependencies only with a reason
 
