@@ -25,24 +25,7 @@ If email sending is set up, the user gets an invitation. Otherwise Ablago shows 
 
 **Show as QR code** next to the link shows it as a code that the person scans with their phone – handy when you are standing next to each other. A link shown this way is then valid for one hour only; for a password link to an existing account you confirm your sign-in first, and the person gets an email about it.
 
-## Tasks without a recipient {#aufgaben-ohne-empfanger}
-
-Some tasks have no single recipient: tasks without a recipient, post without **To** and deadlines without anyone responsible. In [Administration mode](verwalten.md#der-verwaltungsmodus) everyone who manages sees them. Because you don't work in administration mode in everyday life, **one person** gets them in addition – it may well be you.
-
-- Open **Workbench → Users** without selecting a user. On the right it says **Tasks without a recipient go to**.
-- Choose a person as in a link field: type the name and choose it. All active users can be chosen. **Remove** and **Save** means: they are only seen in administration mode.
-- The default is the **first person** – in a new installation the one who sets up Ablago ("Your account" in the setup assistant). Nobody gets management permissions through this. Once you have saved – even "nobody" –, Ablago no longer changes anything by itself.
-- The chosen person sees the tasks under **To do** and in the numbers (also in the [counter endpoint](api.md)), can complete and pass them on. In administration mode they are still seen.
-- If the person is absent or deactivated, their [Stand-in](#andern-deaktivieren-loschen) takes over as with every task. If they are deactivated, best choose someone else – the workbench points this out.
-
-**Technical matters stay in the workbench:** backup failed, a package needs settings, an automation is paused, a mailbox needs a new sign-in, a task is with someone [without read permission](aufgaben.md#aufgaben-bei-personen-ohne-leserecht) and the like are in the [overview](uebersicht.md). So that nobody overlooks it:
-
-- Ablago writes to the people who manage the matching area (with "Full administration": everything) an email **at most once a day** (from 7 a.m.) when something new has come up. What sends its own email immediately anyway – backup failed or too old, storage space, emergency access – doesn't come again as new in it. Without set-up [Email sending](installation.md#e-mail-und-adresse) there is no e-mail.
-- Whoever manages the area sees, outside administration mode, the notice **"Something needs attention for administration."** at the top with the button **Administer Ablago**. The notice never says what it is and disappears as soon as nothing is open any more.
-
-## What users may do themselves {#benutzer-duerfen}
-
-Below the section [Tasks without a recipient](#aufgaben-ohne-empfanger) (again without choosing a user) is **What users may do themselves**. The switch **Users may export their own data** switches *Export my data* under **My account → Account** on or off for all users. It is off by default. What the own export contains and what users see while it is off is described under [Export my data](export.md#meine-daten-exportieren). The setting applies to everyone, also in a purely private household.
+<span id="aufgaben-ohne-empfanger"></span><span id="benutzer-duerfen"></span>What applies to **all** users – what they may do themselves, profile pictures, who gets the tasks without a recipient and how you sign in – is under **Workbench → Settings → Users** (see [Settings for users](benutzerprofile.md)).
 
 ## Forgotten password {#passwort-vergessen}
 
@@ -53,8 +36,8 @@ With email sending, users request the link themselves. Without email sending, yo
 - You change the **name** directly on the user. Every user changes their email address themselves under My account (with their password).
     - If a **group for "Full administration"** is set under [Sign-in via a provider](anmeldeschutz.md#anmeldung-uber-einen-anbieter-openid-connect), this permission follows the group at every sign-in via the provider: whoever is in the group gets it, whoever no longer belongs loses it (the last person keeps it). A selection of individual areas stays untouched.
 - You can only get at accounts of people who **may manage** with **"Full administration"**: password link, resetting two-factor, deactivating, deleting and "Sign in as …".
-- <span id="profilbild"></span>**Profile picture** – if the person has one, it appears at the top with its origin; **Remove profile picture** deletes it for good. Whether there are profile pictures and who sets them, you decide under [User profiles](benutzerprofile.md).
-- <span id="abwesenheit"></span>**Absence** – as under the user's "My account" (see [User manual](https://help.ablago.app/benutzer/aktuell/en/profil/#abwesenheit)): on/off, from, until, stand-in. It is in the area *Stand-in*. You can enter it for others, for instance in case of illness, and save it with **Save user**. **Give all open tasks to ‹stand-in›** hands over their tasks immediately – only after a changed absence has been saved. That is recorded in the history of their user folder. If you want to distribute them among several people, use [passing on several at once](aufgaben.md#mehrere-aufgaben-auf-einmal-weitergeben) under Workbench → Tasks (filter *Recipient*).
+- <span id="profilbild"></span>**Profile picture** – if the person has one, it appears at the top with its origin; **Remove profile picture** deletes it for good. Whether there are profile pictures and who sets them, you decide under [Settings → Users](benutzerprofile.md#profil).
+- <span id="abwesenheit"></span>**Absence** – as under the user's "My account" (see [User manual](https://help.ablago.app/benutzer/aktuell/en/profil/#abwesenheit)): on/off, from, until, stand-in. It is in the area *Stand-in*. You can enter it for others, for instance in case of illness, and save it with **Save user**. **Give all open tasks to ‹stand-in›** hands over their tasks immediately – only after a changed absence has been saved. That is recorded in the history of their user folder. If you want to distribute them among several people, use [passing on several at once](aufgaben.md#mehrere-aufgaben-auf-einmal-weitergeben) under Workbench → User tasks (filter *Recipient*).
 - <span id="zugang-sperren"></span>**Block access** (area *Access*, at the very bottom) – **Deactivate user** blocks access immediately and ends all sessions, after a confirmation. The folder stays and keeps the name; it appears everywhere *in italics and struck through* (with the notice "deactivated since …" on hovering, for screen readers "(deactivated)"). All links to them (e.g. as the person responsible) stay valid.
     - This only works if a **Stand-in** is entered and the user has **no open tasks** any more. If something is missing, the section names the reason; choosing a stand-in and handing over tasks works in the area *Stand-in*.
     - The stand-in stays entered and acts **permanently**: whatever still arises for the deactivated person (e.g. "doesn't fit" on folders they created, or a mention in an old text) goes to the stand-in.

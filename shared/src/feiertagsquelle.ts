@@ -5,7 +5,7 @@ import { feiertageAusRegeln, regionenAusRegeln, regionspaketFuer } from './regio
 /**
  * Woher die Feiertage kommen (#1696): aus einem installierten Regionspaket (`inhalt.region`) oder – solange keines für
  * das Land der Ablage Regeln liefert – aus dem eingebauten Rechner `shared/src/feiertage.ts` wie bisher. Alle Nutzer
- * (Kalender in „Zu erledigen“, Zeitpläne „nicht an Feiertagen“, Vorschau in Werkbank → Region) gehen über diese Quelle.
+ * (Kalender in „Zu erledigen“, Zeitpläne „nicht an Feiertagen“, Vorschau in Werkbank → Sprache und Region) gehen über diese Quelle.
  *
  * Das gewählte Bundesland bleibt die Einstellung „region“ des Kerns: Das Paket liefert nur Regeln und die Liste der
  * Regionen. Kennt das Paket die gewählte Region nicht, rechnet der Kern weiter selbst – nichts verschiebt sich still.

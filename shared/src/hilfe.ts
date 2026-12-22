@@ -47,7 +47,9 @@ export const HILFE = {
   'werkbank.benutzer': admin('benutzer/', 'Benutzern und Rollen'),
   // #818: Wer darf Ablago verwalten? Verwaltungsrecht, Bereiche, Verwaltungsmodus.
   'werkbank.verwaltungsrecht': admin('verwalten/', 'Wer darf Ablago verwalten?'),
-  'werkbank.aufgabenempfaenger': admin('benutzer/', 'Aufgaben ohne Empfänger', 'aufgaben-ohne-empfanger'),
+  // Was für alle Benutzer gilt (#2305): Einstellungen → Benutzer.
+  'werkbank.benutzerregeln': admin('benutzerprofile/', 'Einstellungen für Benutzer'),
+  'werkbank.aufgabenempfaenger': admin('benutzerprofile/', 'Aufgaben ohne Empfänger', 'aufgaben-ohne-empfanger'),
   'werkbank.systemkonten': admin('benutzer/', 'Systemkonten', 'systemkonten'),
   'werkbank.berechtigungen': admin('berechtigungen/', 'Berechtigungen'),
   'benutzer.wasSieht': admin('benutzer/', 'Was sieht ein Benutzer?', 'was-sieht-ein-benutzer'),
@@ -55,11 +57,11 @@ export const HILFE = {
   'berechtigungen.regeln': admin('berechtigungen/', 'Regeln', 'regeln'),
   'berechtigungen.testlauf': admin('berechtigungen/', 'Testlauf', 'testlauf'),
   'werkbank.pakete_am_typ': admin('berechtigungen/', 'Pakete am Mappentyp', 'pakete-am-mappentyp'),
-  'werkbank.aufgaben': admin('aufgaben/', 'Aufgaben', 'werkbank-aufgaben'),
+  'werkbank.aufgaben': admin('aufgaben/', 'Benutzer-Aufgaben', 'werkbank-aufgaben'),
   'werkbank.betrieb': admin('installation/', 'E-Mail und Adresse', 'e-mail-und-adresse'),
   'werkbank.mail': admin('e-mail-versand/', 'E-Mail-Versand'),
   'werkbank.mail.oauth': admin('e-mail-versand/', 'Anmeldung über OAuth', 'anmeldung-uber-oauth'),
-  'werkbank.benutzerprofile': admin('benutzerprofile/', 'Benutzerprofile'),
+  'werkbank.benutzerprofile': admin('benutzerprofile/', 'Profil', 'profil'),
   'werkbank.verschluesselung': admin('verschluesselung/', 'Verschlüsselung'),
   'werkbank.designs': admin('designs/', 'Designs'),
   'werkbank.papierkorb': admin('papierkorb/', 'Papierkorb'),
@@ -180,7 +182,7 @@ export const HILFE = {
   'werkbank.auswahlfilter': admin('mappentypen/', 'Auswahlfilter am Verweisfeld', 'auswahl-einschranken'),
   'werkbank.nummernkreise.nachtragen': admin('nummernkreise/', 'Nummern nachträglich vergeben', 'nummern-nachtraglich-vergeben'),
   'werkbank.aufkleber': admin('nummernkreise/', 'Aufkleber für Archivnummern', 'archivnummern-und-aufkleber'),
-  'werkbank.region': admin('region/', 'Region'),
+  'werkbank.region': admin('region/', 'Sprache und Region'),
   'werkbank.nutzung': admin('organisation/', 'Nutzung: privat oder beruflich', 'nutzung'),
   // Eigene Organisation (#995).
   'werkbank.organisation': admin('organisation/', 'Eigene Organisation'),
@@ -189,8 +191,8 @@ export const HILFE = {
   'mappentyp.berechnet': admin('mappentypen/', 'Berechnete Felder', 'berechnete-felder'),
   'werkbank.sprachen': admin('sprachen/', 'Sprachen'),
   'werkbank.anmeldeschutz': admin('anmeldeschutz/', 'Anmeldeschutz'),
-  // Wie ihr euch anmeldet (#2200: aus Mein Konto in die Werkbank).
-  'werkbank.anmeldeart': admin('anmeldeschutz/', 'Wie ihr euch anmeldet', 'schutzart'),
+  // Anmeldeart (#2200: aus Mein Konto in die Werkbank; #2305: unter Einstellungen → Benutzer).
+  'werkbank.anmeldeart': admin('benutzerprofile/', 'Anmeldeart', 'schutzart'),
   'werkbank.anbieter': admin('anmeldeschutz/', 'Anmeldung über einen Anbieter', 'anmeldung-uber-einen-anbieter-openid-connect'),
   'werkbank.zweifaktor': admin('anmeldeschutz/', 'Zwei-Faktor-Anmeldung', 'zwei-faktor-anmeldung'),
   // Passkeys (#811): vorschreiben, HTTPS und Adresse.

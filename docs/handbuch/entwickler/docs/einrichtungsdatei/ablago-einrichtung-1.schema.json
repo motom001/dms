@@ -279,7 +279,7 @@
             "SH",
             "TH"
           ],
-          "description": "Für die Feiertage (Werkbank → Region)."
+          "description": "Für die Feiertage (Werkbank → Sprache und Region)."
         },
         "beispiele": {
           "type": "boolean",

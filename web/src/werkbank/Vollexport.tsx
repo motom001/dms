@@ -10,6 +10,7 @@ import { useDaten } from '../daten';
 import { Hilfe } from '../Hilfe';
 import { fortschrittText } from '../../../shared/src/auftrag';
 import { gebietsschema } from '../../../shared/src/sprache';
+import { bereichName } from '../../../shared/src/werkbankansicht';
 import { Kopf } from './Kopf';
 import { mb, VollexportListe } from './VollexportListe';
 
@@ -262,12 +263,12 @@ export function VollexportPanel({ z }: { z: VollexportZustand }) {
         </div>
       </div>
       <VollexportListe exporte={s.exporte} laden={z.laden} melde={(text, art) => setMeldung({ art, text })} />
-      {/* #1196, #1603: die dauerhafte Einstellung steht unter Benutzer („Was Benutzer selbst dürfen“). */}
+      {/* #1196, #1603: die dauerhafte Einstellung steht unter Einstellungen → Benutzer („Was Benutzer selbst dürfen“, #2305). */}
       <p className="leise klein">
         {tn('werkbank.vollexport.einstellung', {
           link: (
-            <Link to="/werkbank/benutzer#benutzer-duerfen" className="verweis">
-              {t('werkbank.bereich.benutzer.name')}
+            <Link to="/werkbank/benutzerregeln#benutzer-duerfen" className="verweis">
+              {bereichName('benutzerregeln')}
             </Link>
           ),
         })}

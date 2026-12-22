@@ -1,7 +1,7 @@
 /**
  * Sprache wählen (#729): Welche Sprachen gibt es in der Ablage, und welche gilt für wen?
  *
- * - **Werkbank → Sprachen:** Der Administrator legt die erlaubten Sprachen fest und die Sprache der Installation. Sie
+ * - **Werkbank → Sprache und Region:** Der Administrator legt die erlaubten Sprachen fest und die Sprache der Installation. Sie
  *   gilt für alle, die nichts gewählt haben, vor der Anmeldung, für Titel und Texte, die der Server einmal für alle
  *   bildet, und für E-Mails an Personen ohne eigene Wahl. Fest eingebaut sind Deutsch und Englisch, weitere kommen als
  *   Sprachpaket (#731).

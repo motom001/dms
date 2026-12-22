@@ -452,6 +452,10 @@ Siehe auch: [Paket](#paket), [Vorgabe](#vorgabe), [Demo-Daten](#demo-daten), [La
 <a id="benutzer"></a>**Benutzer** · ✓ Alltagswort · alle  
 Ein Konto, mit dem sich jemand anmeldet. Liegt als Systemmappe in Ablago. Personen und Firmen, mit denen man zu tun hat (Kontakte), sind keine Benutzer, sondern gewöhnliche Mappen vom Mappentyp „Person“ bzw. „Organisation“ aus dem Paket Basis.
 
+<a id="benutzer-aufgaben"></a>**Benutzer-Aufgaben** · ~ mit Erklärung · Verwaltung  
+Die Übersicht der offenen Aufgaben aller Benutzer zum Weitergeben (Werkbank → Wartung und Fehlersuche → Benutzer-Aufgaben) – nicht die eigenen; die stehen in der Ablage unter „Zu erledigen“.  
+Siehe auch: [Aufgabe](#aufgabe), [Zu erledigen](#zu-erledigen).
+
 <a id="berechtigungen"></a>**Berechtigungen** · ✓ Alltagswort · Verwaltung  
 Wer was darf. Am Mappentyp – Anlegen, Lesen, Bearbeiten, Löschen, Passwörter sehen – mit einem Standard plus Regeln; an der Ansicht – Sehen, Anlegen, Exportieren – mit Vererbung an die Unteransichten. Für Administratoren gelten sie nicht.
 
@@ -567,7 +571,7 @@ Siehe auch: [Testlauf](#testlauf).
 Ein Wenn-dann-Baustein der Berechtigungen – Bedingung, dann Recht erteilen oder entziehen, auf Wunsch mit Stopp.
 
 <a id="region"></a>**Region** · ~ mit Erklärung · Verwaltung  
-Wo die Ablage zu Hause ist – Land, Bundesland und Zeitzone (Werkbank → Einstellungen → Region). Danach richten sich die Feiertage, „heute“ bei Fristen und alle Uhrzeiten von Erinnerungen, Zeitplänen und der Täglichen Zusammenfassung.  
+Wo die Ablage zu Hause ist – Land, Bundesland und Zeitzone (Werkbank → Einstellungen → Sprache und Region). Danach richten sich die Feiertage, „heute“ bei Fristen und alle Uhrzeiten von Erinnerungen, Zeitplänen und der Täglichen Zusammenfassung.  
 Siehe auch: [Tägliche Zusammenfassung](#tagliche-zusammenfassung).
 
 <a id="rolle"></a>**Rolle** · ~ mit Erklärung · Verwaltung  
@@ -918,6 +922,7 @@ Wer Oberfläche, Handbuch, Hilfetexte oder Release-Notizen schreibt, verwendet d
 | Beispiel-Mappe | Lasttest-Mappe | `inhalt/beispiele, beispielMappen` |
 | Beleg | – | `dms:belege-zip, uebersicht.csv` |
 | Benutzer | User, Account | `Benutzer` |
+| Benutzer-Aufgaben | – | `aufgaben` |
 | Berechnetes Feld | Formelfeld, berechnete Spalte, automatisches Feld | `Feld.berechnetVon, berechnet (Paket)` |
 | Berechtigungen | Permissions, Rechte (wird mit rechts verwechselt; auch nicht „Meine Rechte“) | `Rechte` |
 | Beruflich genutzt | – | `merkmale.beruflich` |

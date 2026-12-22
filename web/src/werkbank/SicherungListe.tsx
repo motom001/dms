@@ -1,4 +1,4 @@
-import { Etikett, etikettArt, HakenFeld, Knopf, Wahlhaken } from '../bausteine';
+import { Bereich, Etikett, etikettArt, HakenFeld, Knopf, Wahlhaken, type Klappe } from '../bausteine';
 import { useState, type ReactNode } from 'react';
 import { Symbol } from '../Symbol';
 import { betriebApi, type SicherungEintrag, type SicherungsPlan, type SicherungStand } from '../api/betrieb';
@@ -301,7 +301,17 @@ function Zeile({
   );
 }
 
-export function SicherungListe({ s, laeuft, laden }: { s: SicherungStand; laeuft: boolean; laden(): Promise<void> }) {
+export function SicherungListe({
+  s,
+  laeuft,
+  laden,
+  klappe,
+}: {
+  s: SicherungStand;
+  laeuft: boolean;
+  laden(): Promise<void>;
+  klappe: Klappe;
+}) {
   const [meldung, setMeldung] = useState<{ art: 'gut' | 'schlecht'; text: string }>();
   const [prueft, setPrueft] = useState<string>();
   // Herunterladen (#975): Name der zuletzt geladenen Sicherung – darunter Hinweis, Größe und Prüfsumme.
@@ -398,8 +408,7 @@ export function SicherungListe({ s, laeuft, laden }: { s: SicherungStand; laeuft
   const heruntergeladen = geladen ? s.liste.find((x) => x.name === geladen) : undefined;
 
   return (
-    <section className="blatt" id="liste">
-      <h2 className="h3">{t('werkbank.sicherung.sicherungen-2')}</h2>
+    <Bereich id="liste" titel={t('werkbank.sicherung.sicherungen-2')} klappe={klappe}>
       <Aufbewahrung plan={s.plan} nurNeueste={!!s.zustand.nurNeueste?.wirksam} />
       {alte.length > 0 && (
         <div className="hinweis info">
@@ -553,6 +562,6 @@ export function SicherungListe({ s, laeuft, laden }: { s: SicherungStand; laeuft
       {s.entfernt && <Ausgeblendete stand={s.entfernt} laden={laden} />}
       {heruntergeladen && <Heruntergeladen e={heruntergeladen} schliessen={() => setGeladen(undefined)} />}
       <p className="leise klein">{t('werkbank.sicherung.pruefen-rechnet-die-pruefsumme')}</p>
-    </section>
+    </Bereich>
   );
 }

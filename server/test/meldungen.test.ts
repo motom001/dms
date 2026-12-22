@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
+import { KONFIGURATION_ARTEN } from '../../shared/src/betriebszustand';
 import { akzeptierbar, nachSchwere, ordneMeldungen, pruefeAkzeptanz, type Akzeptiert, type Meldung } from '../../shared/src/meldungen';
 import { speicherDateien } from '../src/dateien/dateispeicher';
 import { Dienst } from '../src/dienst/dienst';
@@ -210,5 +211,7 @@ describe('Alle Meldungen der Übersicht haben einen Schlüssel und stehen im Adm
     const handbuch = readFileSync(join(WURZEL, 'docs/handbuch/admin/docs/uebersicht.md'), 'utf8');
     const fehlt = [...new Set(schluessel)].filter((k) => !handbuch.includes(`\`${k}\``));
     assert.deepEqual(fehlt, [], 'im Handbuch fehlen');
+    // Konfigurationsfehler (#2306): Schlüssel je Art zusammengesetzt.
+    for (const art of KONFIGURATION_ARTEN) assert.ok(handbuch.includes(`\`konfiguration.${art}\``), art);
   });
 });

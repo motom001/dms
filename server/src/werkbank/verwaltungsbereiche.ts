@@ -52,7 +52,7 @@ const REGELN: Regel[] = [
   // Einrichtungsassistent und Liste „Im Verwaltungsmodus angesehen“ (#820): nur Gesamte Verwaltung.
   R('*', '/api/werkbank/einrichtung*', NUR_GESAMT),
   R('*', '/api/werkbank/verwaltungsmodus*', NUR_GESAMT),
-  // Schutzart der Anmeldung (#1963, #1964): gilt für die ganze Installation – Werkbank → Anmeldeschutz (#2200; Mein Konto zeigt sie nur an).
+  // Schutzart der Anmeldung (#1963, #1964): gilt für die ganze Installation – Werkbank → Einstellungen → Benutzer (#2200, #2305; Mein Konto zeigt sie nur an).
   R('PUT', '/api/konto/schutzart', NUR_GESAMT),
   R('POST', '/api/konto/passwort-abschalten', NUR_GESAMT),
   R('POST', '/api/konto/passwort-einschalten', NUR_GESAMT),
@@ -98,12 +98,12 @@ const REGELN: Regel[] = [
 
   // Benutzer und Sicherheit – die Liste der Benutzer lesen auch die Testläufe der Rechte (Typen, Ansichten) und die
   // Automatisierungen; Verwaltungsrechte selbst vergibt nur „Gesamte Verwaltung“ (prüft konten.setzeVerwaltung).
-  R('GET', '/api/benutzer', 'benutzer', 'typen', 'sichten', 'automatisierungen', 'aufgaben'),
+  R('GET', '/api/benutzer', 'benutzer', 'benutzerregeln', 'typen', 'sichten', 'automatisierungen', 'aufgaben'),
   R('GET', '/api/benutzer/systemkonten', 'benutzer', 'typen', 'sichten', 'automatisierungen'),
   R('*', '/api/benutzer*', 'benutzer'),
-  // Benutzerprofile (#431): Regeln für Profilbilder.
-  R('*', '/api/werkbank/profilbilder', 'benutzerprofile'),
-  R('*', '/api/werkbank/aufgaben-empfaenger', 'benutzer', 'aufgaben'),
+  // Einstellungen → Benutzer (#2305): je Abschnitt das bisherige Recht oder das der ganzen Seite. Regeln für Profilbilder (#431).
+  R('*', '/api/werkbank/profilbilder', 'benutzerprofile', 'benutzerregeln'),
+  R('*', '/api/werkbank/aufgaben-empfaenger', 'benutzer', 'benutzerregeln', 'aufgaben'),
   R('*', '/api/werkbank/tresor*', 'verschluesselung'),
   // Das Notfallblatt trägt den Schlüssel aller Sicherungen: nur, wer die Verschlüsselung verwaltet (#993, Thomas 10.11.2026).
   R('GET', '/api/werkbank/notfallblatt', 'verschluesselung'),
@@ -142,9 +142,9 @@ const REGELN: Regel[] = [
   R('*', '/api/werkbank/fragen', 'texterkennung', 'pakete'),
 
   // Papierkorb und eigener Export (#1196, #1197): seit #1603 bei dem, was sie einstellen – die Aufbewahrung im Papierkorb,
-  // „Was Benutzer selbst dürfen“ unter Benutzer. Vor den Regeln für den Vollexport (/api/werkbank/export*).
-  R('GET', '/api/werkbank/daten', 'papierkorb', 'benutzer'),
-  R('PUT', '/api/werkbank/export/persoenlich', 'benutzer'),
+  // „Was Benutzer selbst dürfen“ unter Einstellungen → Benutzer (#2305). Vor den Regeln für den Vollexport (/api/werkbank/export*).
+  R('GET', '/api/werkbank/daten', 'papierkorb', 'benutzer', 'benutzerregeln'),
+  R('PUT', '/api/werkbank/export/persoenlich', 'benutzer', 'benutzerregeln'),
   // Aufbewahrung abgeschlossener Aufträge an Leistungen (#1569): gehört zu den mitgelieferten Anbietern unter Pakete.
   R('*', '/api/werkbank/leistungen/einstellungen', 'pakete'),
   // Von Ablago mitgeliefert (#1570): unter Pakete. Lesen auch, wer „Text aus PDF und Texterkennung“ verwaltet (die Seite

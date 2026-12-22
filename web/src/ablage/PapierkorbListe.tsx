@@ -10,14 +10,14 @@ import { t, tn } from '../sprache';
 import { typName } from '../../../shared/src/beschriftung';
 import { AnlageMarke } from './Anlagen';
 import { Person } from '../Person';
-import { aufbewahrung, basis, datumZeit, melde, type PapierkorbZustand } from './papierkorbStand';
+import { anzahlImKorb, aufbewahrung, basis, datumZeit, melde, type PapierkorbZustand } from './papierkorbStand';
 
 /**
  * Liste des Papierkorbs (#43) mit Suche, Filtern und Mehrfachauswahl (#1197): Suchfeld (Titel, Dateiname, Mappe),
  * Filter nach Art (Mappen/Dokumente), Mappentyp, gelöscht von (nur Werkbank) und Zeitraum – mit dem Baustein Suche wie
  * die übrigen Listen. Haken je Eintrag und „Alle auswählen“; für die Auswahl „Wiederherstellen“ und „Endgültig
  * löschen“, eins nach dem anderen, Fehlschläge bleiben gewählt und stehen mit Grund da. „Papierkorb leeren“ bleibt oben.
- * Die Aufbewahrung stellt man in der Werkbank unter Daten sichern → Einstellungen ein; hier steht nur eine Zeile dazu.
+ * Die Aufbewahrung stellt man in der Werkbank unter Einstellungen → Speicherplatz ein; hier steht nur eine Zeile dazu.
  */
 
 type Art = 'alle' | 'mappen' | 'dokumente';
@@ -388,7 +388,7 @@ export function PapierkorbListe({ z, werkbank, offen }: { z: PapierkorbZustand; 
               platzhalter={t('ablage.papierkorb.suche.platzhalter')}
               treffer={sichtbar.length}
               aktiv={aktiv}
-              anzahl={t('ablage.papierkorb.suche.anzahl', { anzahl: alle.length })}
+              anzahl={anzahlImKorb(alle)}
               filter={<FilterFelder f={f} alle={alle} werkbank={werkbank} />}
             />
             <Auswahlleiste a={a} sichtbar={sichtbar} />

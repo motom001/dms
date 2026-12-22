@@ -31,7 +31,7 @@ export const UEBERSETZBARE_FELDER = ['text', 'langtext', 'formatiert'] as const;
 export type Uebersetzungsquelle =
   { art: 'feld'; mappe: string; feld: string } | { art: 'notiz'; notiz: string } | { art: 'volltext'; dokument: string };
 
-/** Einstellung „uebersetzen“ (Werkbank → Sprachen): an für alle, welches Paket, Abfluss bestätigt. */
+/** Einstellung „uebersetzen“ (Werkbank → Sprache und Region): an für alle, welches Paket, Abfluss bestätigt. */
 export interface UebersetzenEinstellung {
   /** Für alle angeboten (Vorgabe an, sobald ein Paket installiert ist). */
   an: boolean;

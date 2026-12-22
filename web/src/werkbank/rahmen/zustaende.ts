@@ -38,7 +38,7 @@ import { usePapierkorb } from '../../ablage/Papierkorb';
 import { filterAusAdresse } from '../../../../shared/src/aufgabenfilter';
 import { useBeiWiederErreichbar } from '../../erreichbar';
 import { geheZu } from '../../ort';
-import { abschnittUmleitung, werkbankUmleitung } from '../../../../shared/src/werkbankansicht';
+import { abschnittUmleitung, werkbankUmleitung, type Bereichskennung } from '../../../../shared/src/werkbankansicht';
 import { brauchtTexterkennung } from '../mitgeliefert/einstellungen';
 import { useMitgeliefert } from '../mitgeliefert/zustand';
 
@@ -59,7 +59,8 @@ export function useWerkbankZustaende1(bereich: string, darf: (pfad: string) => b
   const papierkorb = usePapierkorb(true, bereich === 'papierkorb');
   const aufgabenFilter = filterAusAdresse(new URLSearchParams(location.search));
   const aufgaben = useAufgaben(bereich === 'aufgaben', !!aufgabenFilter.erledigt);
-  const aufgabenEmpfaenger = useAufgabenEmpfaenger(bereich === 'benutzer');
+  // Bei den Benutzern der Hinweis, wer sie bekommt; eingestellt wird unter Einstellungen → Benutzer (#2305).
+  const aufgabenEmpfaenger = useAufgabenEmpfaenger((bereich === 'benutzer' || bereich === 'benutzerregeln') && darf('benutzerregeln'));
   // Seit #1570 auch auf den Seiten der mitgelieferten Anbieter unter Pakete (Text, Archivfassung, andere Dateitypen).
   const ocr = useTexterkennung(bereich === 'texterkennung' || bereich === 'wartung' || (bereich === 'pakete' && brauchtTexterkennung(id)));
   const woerter = useWoerter(bereich === 'woerter');
@@ -115,14 +116,17 @@ export function useWerkbankZustaende2(bereich: string, darf: (pfad: string) => b
 }
 
 /** Anmeldeschutz bis „Werkbank anpassen“. */
-export function useWerkbankZustaende3(bereich: string) {
+export function useWerkbankZustaende3(bereich: string, recht: (pfad: Bereichskennung) => boolean) {
   const anmeldeschutz = useAnmeldeschutz(bereich === 'anmeldeschutz');
-  const region = useRegion(bereich === 'region');
-  // Papierkorb und eigener Export (#1603): rechts im Papierkorb bzw. unter Benutzer, solange nichts gewählt ist.
-  const daten = useDatenEinstellungen(bereich === 'papierkorb' || bereich === 'benutzer');
+  // Sprache und Region (#2308): je Abschnitt mit seinem Verwaltungsrecht.
+  const region = useRegion(bereich === 'region' && recht('region'));
+  // Papierkorb (#1603, rechts, solange nichts gewählt ist) und eigener Export (#2305, Einstellungen → Benutzer).
+  const daten = useDatenEinstellungen(
+    bereich === 'papierkorb' || (bereich === 'benutzerregeln' && (recht('benutzerregeln') || recht('benutzer'))),
+  );
   const nutzung = useNutzung(bereich === 'organisation');
   const organisation = useOrganisation(bereich === 'organisation');
-  const sprachen = useSprachen(bereich === 'sprachen');
+  const sprachen = useSprachen(bereich === 'region' && recht('sprachen'));
   const anbindung = useAnbindung(bereich === 'anbindung');
   const ansicht = useWerkbankAnsicht();
   // Von Ablago mitgeliefert (#1570): Liste, Seiten, „Wer macht das?“ und der Reiter „Bietet an“ unter Pakete.
@@ -188,7 +192,7 @@ export function useWiederLaden(bereich: string, z: WerkbankZustaende) {
 export function useWerkbankSprung(bereich: string, id: string | undefined, benutzer: { laden: () => Promise<unknown> }) {
   // Anmeldungen und Aktivität ändern sich laufend: beim Öffnen der Benutzer neu laden.
   useEffect(() => {
-    if (bereich === 'benutzer') void benutzer.laden();
+    if (bereich === 'benutzer' || bereich === 'benutzerregeln') void benutzer.laden();
   }, [bereich, id]); // eslint-disable-line react-hooks/exhaustive-deps -- neu laden nur beim Wechsel von Bereich oder Eintrag
   // Umgezogene Abschnitte (#1184): /werkbank/loeschkonzept#loeschprotokoll → /werkbank/loeschprotokoll. Sie gehen vor:
   // Ein Abschnitt eines umgezogenen Bereichs kann woanders stehen als der Bereich (#1570, /werkbank/texterkennung#archivfassung).

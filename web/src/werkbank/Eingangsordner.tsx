@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Feld, HakenFeld, Knopf, Schalter, type KnopfErgebnis } from '../bausteine';
+import { Bereich, Feld, HakenFeld, Knopf, Schalter, useBereiche, type BereichListe, type Klappe, type KnopfErgebnis } from '../bausteine';
 import type { EingangWarnung } from '../api/betrieb';
 import { eingaengeApi, type EingangEinstellung, type EingangKnoten, type EingangStand, type EingangUeberblick } from '../api/eingaenge';
 import { Link } from '../ort';
@@ -12,6 +12,7 @@ import { Kopf } from './Kopf';
 /**
  * Werkbank → Eingangsordner (#195): Ein/Aus, Prüfabstand, was nach dem Übernehmen geschieht,
  * zuletzt übernommene Dateien und Fehler. Nur sichtbar, wenn /eingang eingebunden ist.
+ * Gegliedert wie die übrigen Seiten (#2307): Grunddaten, Verhalten, Überwachung, Stand mit „Jetzt prüfen“.
  * Seit #915: Ordner je Person (nur die vollständige E-Mail-Adresse setzt „Für“) und Überwachung mit Baum je Ordner.
  */
 
@@ -102,21 +103,8 @@ export type EingangZustand = ReturnType<typeof useEingangsordner>;
 
 export function EingangsordnerPanel({ z }: { z: EingangZustand }) {
   const s = z.stand;
-  const [e, setE] = useState<EingangEinstellung | null>(null);
-  const [meldung, setMeldung] = useState<{ art: 'gut' | 'schlecht'; text: string }>();
-  const [sendet, setSendet] = useState(false);
-  useEffect(() => {
-    if (s?.einstellung && !e) setE(s.einstellung);
-  }, [s, e]);
-  const ent = useEntwurf(s?.einstellung ?? null, e, {
-    aus: !e,
-    zuruecksetzen: () => {
-      setE(s?.einstellung ?? null);
-      setMeldung(undefined);
-    },
-  });
   if (!s) return <p className="leise">{z.fehler ?? t('werkbank.eingangsordner.lade')}</p>;
-  if (!s.vorhanden || !e) {
+  if (!s.vorhanden || !s.einstellung)
     return (
       <div className="einspaltig">
         <Kopf
@@ -127,11 +115,36 @@ export function EingangsordnerPanel({ z }: { z: EingangZustand }) {
         </Kopf>
       </div>
     );
-  }
+  return <Seite z={z} s={s} gespeichert={s.einstellung} />;
+}
+
+type OrdnerBereich = 'grunddaten' | 'verhalten' | 'ueberwachung' | 'stand';
+const ordnerBereiche = (): BereichListe<OrdnerBereich> => [
+  ['grunddaten', t('werkbank.eingangsordner.grunddaten')],
+  ['verhalten', t('werkbank.eingangsordner.verhalten')],
+  ['ueberwachung', t('werkbank.eingangsordner.ueberwachung')],
+  ['stand', t('werkbank.eingangsordner.stand')],
+];
+
+function Seite({ z, s, gespeichert }: { z: EingangZustand; s: Stand; gespeichert: EingangEinstellung }) {
+  const [e, setE] = useState(gespeichert);
+  const [meldung, setMeldung] = useState<{ art: 'gut' | 'schlecht'; text: string }>();
+  const [sendet, setSendet] = useState(false);
+  const ent = useEntwurf(gespeichert, e, {
+    zuruecksetzen: () => {
+      setE(gespeichert);
+      setMeldung(undefined);
+    },
+  });
+  // Die Übersicht springt zu „Ordner je Person“ (#1187); „Zuletzt übernommen“ behält seinen Anker.
+  const b = useBereiche(ordnerBereiche(), 'eingangsordner', 'seite', {
+    offen: true,
+    marken: { personen: 'verhalten', uebernommen: 'stand' },
+  });
   async function speichern() {
     setSendet(true);
     try {
-      const n = await eingaengeApi.eingangsordnerSetzen(e!);
+      const n = await eingaengeApi.eingangsordnerSetzen(e);
       z.setStand(n);
       setE(n.einstellung ?? e);
       setMeldung({ art: 'gut', text: t('werkbank.eingangsordner.gespeichert') });
@@ -178,10 +191,20 @@ export function EingangsordnerPanel({ z }: { z: EingangZustand }) {
         </p>
       </Kopf>
       {hinweise(s, meldung)}
-      {einstellungen({ s, e, setE, ent, sendet, speichern, personen, jetzt })}
-      {ueberwachung(s, e)}
-      {stand(s)}
-      {uebernommen(s)}
+      {b.leiste(undefined, t('werkbank.eingangsordner.bereiche'))}
+      <form
+        className="editorform"
+        onSubmit={(x) => {
+          x.preventDefault();
+          void speichern();
+        }}
+        onKeyDown={ent.tasten}>
+        <Grunddaten e={e} setE={setE} klappe={b.klappe('grunddaten')} />
+        <Verhalten s={s} e={e} setE={setE} klappe={b.klappe('verhalten')} sendet={sendet} personen={personen} />
+        <Ueberwachung s={s} e={e} setE={setE} klappe={b.klappe('ueberwachung')} />
+        <OrdnerStand s={s} klappe={b.klappe('stand')} geaendert={ent.geaendert} jetzt={jetzt} />
+        <Speicherleiste ent={ent} gegenstand={t('werkbank.eingangsordner.einstellungen')} sendet={sendet} />
+      </form>
     </div>
   );
 }
@@ -227,35 +250,10 @@ function hinweise(s: Stand, meldung: { art: 'gut' | 'schlecht'; text: string } |
   );
 }
 
-/** Einstellungen: an/aus, Prüfabstand, danach, Doppelte, Ordner je Person (#1187), Warnen, „Jetzt prüfen“. */
-function einstellungen({
-  s,
-  e,
-  setE,
-  ent,
-  sendet,
-  speichern,
-  personen,
-  jetzt,
-}: {
-  s: Stand;
-  e: EingangEinstellung;
-  setE: SetzeE;
-  ent: ReturnType<typeof useEntwurf>;
-  sendet: boolean;
-  speichern: () => Promise<void>;
-  personen: () => Promise<void>;
-  jetzt: () => Promise<KnopfErgebnis>;
-}) {
+/** Grunddaten: an/aus und Prüfabstand. */
+function Grunddaten({ e, setE, klappe }: { e: EingangEinstellung; setE: SetzeE; klappe: Klappe }) {
   return (
-    <form
-      className="blatt"
-      onSubmit={(x) => {
-        x.preventDefault();
-        void speichern();
-      }}
-      onKeyDown={ent.tasten}>
-      <h2 className="h3">{t('werkbank.eingangsordner.einstellungen')}</h2>
+    <Bereich id="grunddaten" titel={t('werkbank.eingangsordner.grunddaten')} klappe={klappe}>
       <Schalter
         id="eingang-aktiv"
         an={e.aktiv}
@@ -273,6 +271,30 @@ function einstellungen({
             onChange={(x) => setE({ ...e, abstand: Number(x.target.value) })}
           />
         </Feld>
+      </div>
+    </Bereich>
+  );
+}
+
+/** Verhalten: was nach dem Übernehmen geschieht, Doppelte, Ordner je Person (#1187). */
+function Verhalten({
+  s,
+  e,
+  setE,
+  klappe,
+  sendet,
+  personen,
+}: {
+  s: Stand;
+  e: EingangEinstellung;
+  setE: SetzeE;
+  klappe: Klappe;
+  sendet: boolean;
+  personen: () => Promise<void>;
+}) {
+  return (
+    <Bereich id="verhalten" titel={t('werkbank.eingangsordner.verhalten')} klappe={klappe}>
+      <div className="raster">
         <Feld beschriftung={t('werkbank.eingangsordner.nach-dem-uebernehmen')}>
           <select
             id="eingang-nachher"
@@ -317,14 +339,7 @@ function einstellungen({
           </div>
         )}
       </div>
-      {warnen(e, setE)}
-      <div className="knoepfe">
-        <Knopf onClick={jetzt} laeuftText={t('werkbank.eingangsordner.prueft')}>
-          {t('werkbank.eingangsordner.jetzt-pruefen')}
-        </Knopf>
-      </div>
-      <Speicherleiste ent={ent} gegenstand={t('werkbank.eingangsordner.einstellungen')} sendet={sendet} />
-    </form>
+    </Bereich>
   );
 }
 
@@ -369,11 +384,10 @@ function warnen(e: EingangEinstellung, setE: SetzeE) {
   );
 }
 
-/** Überwachung (#915): Warnungen und der Baum je Ordner. */
-function ueberwachung(s: Stand, e: EingangEinstellung) {
+/** Überwachung (#915): Warnungen, der Baum je Ordner und ab wann gewarnt wird. */
+function Ueberwachung({ s, e, setE, klappe }: { s: Stand; e: EingangEinstellung; setE: SetzeE; klappe: Klappe }) {
   return (
-    <div className="blatt" id="ueberwachung">
-      <h2 className="h3">{t('werkbank.eingangsordner.ueberwachung')}</h2>
+    <Bereich id="ueberwachung" titel={t('werkbank.eingangsordner.ueberwachung')} klappe={klappe}>
       {!s.ueberblick ? (
         <p className="leise">{t('werkbank.eingangsordner.ueberwachung.noch-nicht')}</p>
       ) : (
@@ -402,18 +416,64 @@ function ueberwachung(s: Stand, e: EingangEinstellung) {
           )}
         </>
       )}
-    </div>
+      {warnen(e, setE)}
+    </Bereich>
   );
 }
 
-/** Stand: letzte Prüfung, noch nicht fertig, Fehler. */
-function stand(s: Stand) {
+/** Der Zustand in einem Satz, wie beim Postfach. */
+function Zustandssatz({ s }: { s: Stand }) {
+  if (!s.einstellung?.aktiv)
+    return (
+      <p className="zustandssatz" data-zustand="aus">
+        {t('werkbank.eingangsordner.zustand.aus')}
+      </p>
+    );
+  if (!s.letztePruefung)
+    return (
+      <p className="zustandssatz" data-zustand="neu">
+        {t('werkbank.eingangsordner.zustand.noch-nicht')}
+      </p>
+    );
   return (
-    <div className="blatt">
-      <h2 className="h3">{t('werkbank.eingangsordner.stand')}</h2>
+    <p className="zustandssatz" data-zustand="laeuft">
+      <Symbol name="haken" /> {t('werkbank.eingangsordner.zustand.laeuft', { zeit: zeit(s.letztePruefung) })}
+    </p>
+  );
+}
+
+/** Stand (#2307, wie beim Postfach): Zustandssatz, „Jetzt prüfen“, noch nicht fertig, Fehler und zuletzt übernommen. */
+function OrdnerStand({
+  s,
+  klappe,
+  geaendert,
+  jetzt,
+}: {
+  s: Stand;
+  klappe: Klappe;
+  geaendert: boolean;
+  jetzt: () => Promise<KnopfErgebnis>;
+}) {
+  return (
+    <Bereich
+      id="stand"
+      titel={t('werkbank.eingangsordner.stand')}
+      klappe={klappe}
+      kurz={
+        s.letztePruefung
+          ? t('werkbank.eingangsordner.zuletzt', { zeit: zeit(s.letztePruefung) })
+          : t('werkbank.eingangsordner.zustand.noch-nicht')
+      }>
+      <Zustandssatz s={s} />
+      <div className="knoepfe">
+        <Knopf
+          gesperrt={geaendert && t('werkbank.eingangsordner.erst-speichern')}
+          onClick={jetzt}
+          laeuftText={t('werkbank.eingangsordner.prueft')}>
+          {t('werkbank.eingangsordner.jetzt-pruefen')}
+        </Knopf>
+      </div>
       <dl className="eigenschaften">
-        <dt>{t('werkbank.eingangsordner.letzte-pruefung')}</dt>
-        <dd>{s.letztePruefung ? zeit(s.letztePruefung) : '–'}</dd>
         <dt>{t('werkbank.eingangsordner.noch-nicht-fertig')}</dt>
         <dd>
           {s.wartend ?? 0} {s.wartend === 1 ? t('werkbank.eingangsordner.datei') : t('werkbank.eingangsordner.dateien')}{' '}
@@ -435,15 +495,16 @@ function stand(s: Stand) {
           </p>
         </>
       )}
-    </div>
+      <Uebernommen s={s} />
+    </Bereich>
   );
 }
 
 /** Zuletzt übernommen, mit Link zur Post. */
-function uebernommen(s: Stand) {
+function Uebernommen({ s }: { s: Stand }) {
   return (
-    <div className="blatt" id="uebernommen">
-      <h2 className="h3">{t('werkbank.eingangsordner.zuletzt-uebernommen')}</h2>
+    <div id="uebernommen">
+      <h3 className="h4">{t('werkbank.eingangsordner.zuletzt-uebernommen')}</h3>
       {!(s.uebernommen ?? []).length ? (
         <p className="leise">{t('werkbank.eingangsordner.noch-nichts-uebernommen')}</p>
       ) : (

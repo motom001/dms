@@ -2,20 +2,20 @@ import { useCallback, useEffect, useState } from 'react';
 import { kontoApi, type SchutzartStand } from '../api/konto';
 import { useKonto } from '../konto';
 import { Hilfe } from '../Hilfe';
-import { t, tn } from '../sprache';
+import { t } from '../sprache';
 import { hatGesamt } from '../../../shared/src/verwaltungsrecht';
 import { HINWEIS_MAX, SCHUTZART_WAHL } from '../../../shared/src/schutzart';
 import { abschaltenZeigen, anmeldeartHinweis } from './anmeldeart-wahl';
-import { FeldGruppe, Feld, HakenFeld, Knopf, fehlerText } from '../bausteine';
+import { Bereich, FeldGruppe, Feld, HakenFeld, Knopf, fehlerText, type Klappe } from '../bausteine';
 import { usePasswortPruefung } from '../passwort-felder';
 
 /**
- * Werkbank → Anmeldeschutz → Wie ihr euch anmeldet (#1963, #1964; seit #2200 hier statt in Mein Konto): wie Ablago beim
+ * Werkbank → Einstellungen → Benutzer → Anmeldeart (#1963, #1964, #2200; seit #2305 hier statt beim Anmeldeschutz): wie Ablago beim
  * Anmelden fragt. Gilt für die ganze Installation – ändern darf es nur, wer „Gesamte Verwaltung“ hat. Wer hier ist, ist
  * schon im Verwaltungsmodus; nur das Lockern aus „E-Mail-Adresse und Passwort“ fragt einmal nach dem Passwort (frische
  * Anmeldung), und das sagt der Hinweis. Darunter: Passwort abschalten, solange es genau ein Konto gibt – mit Warnung.
  */
-export function Anmeldeart() {
+export function Anmeldeart({ klappe }: { klappe: Klappe }) {
   const { ich, vertretung, aktualisieren } = useKonto();
   const [stand, setStand] = useState<SchutzartStand | null>(null);
   const [meldung, setMeldung] = useState<{ art: 'gut' | 'schlecht'; text: string }>();
@@ -38,8 +38,13 @@ export function Anmeldeart() {
   };
 
   return (
-    <section className="blatt stapel" id="anmeldeart" data-anker="werkbank.anmeldeart">
-      <h2 className="h3">{tn('profil.anmeldung.titel', { hilfe: <Hilfe ort="werkbank.anmeldeart" /> })}</h2>
+    <Bereich
+      id="anmeldeart"
+      anker="werkbank.anmeldeart"
+      titel={t('werkbank.benutzerregeln.anmeldeart')}
+      hilfe={<Hilfe ort="werkbank.anmeldeart" />}
+      kurz={stand && stand.schutzart !== 'ohne' ? t(`einrichtung.konto.schutzart.${stand.schutzart}`) : undefined}
+      klappe={klappe}>
       {!stand ? (
         <p className="leise">{t('profil.anmeldung.lade')}</p>
       ) : stand.schutzart === 'ohne' ? (
@@ -103,7 +108,7 @@ export function Anmeldeart() {
           {meldung.text}
         </p>
       )}
-    </section>
+    </Bereich>
   );
 }
 

@@ -5,18 +5,18 @@ The **workbench** only exists in [Administration mode](verwalten.md#der-verwaltu
 <!-- bereiche:gruppen -->
 | Group | Areas |
 | --- | --- |
-| **Users and security** | [Users](benutzer.md), [User profiles](benutzerprofile.md), [Encryption](verschluesselung.md), [Retention expired](archiv.md#nach-der-frist-aufbewahrung-abgelaufen) (only with archive mode), [Stamps](stempel.md) |
+| **Users and security** | [Users](benutzer.md), [Encryption](verschluesselung.md), [Retention expired](archiv.md#nach-der-frist-aufbewahrung-abgelaufen) (only with archive mode), [Stamps](stempel.md) |
 | **Build the Library** | [Folder types](mappentypen.md), [Views](sichten.md), [Number sequences](nummernkreise.md), [Automations](automatisierungen.md), [Automation templates](automatisierungsvorlagen.md), [Tours](rundgaenge.md), [Tips](tipps.md), [Packages](pakete.md), [Demo data](demodaten.md) |
 | **Data protection** | [Data protection requests](datenschutz.md#auskunft-erteilen), [Deletion concept](loeschkonzept.md#aus-dem-dms-erzeugen), [Deletion log](datenschutz.md#loschprotokoll) |
 | **Post and intake** | [Mailboxes](postfaecher.md), [Intake folder](eingangsordner.md) (only if the folder is mounted), [WebDAV drive](webdav.md), [Synonyms](suche.md#gleichbedeutende-worter) |
 | **Back up data** | [Backup](sicherung.md), [Full export](export.md), [Bin](papierkorb.md) |
-| **Settings** | [Email and address](installation.md#e-mail-und-adresse), [Limits and warnings](technik.md#last), [Region](region.md), [Languages](sprachen.md), [Own organisation](organisation.md), [Tasks](aufgaben.md#werkbank-aufgaben), [Sign-in protection](anmeldeschutz.md), [Themes](designs.md), [Database connection](installation.md#datenbank-anbindung) |
-| **Maintenance and troubleshooting** | [System health](speicherplatz.md), [Log](fehlersuche.md#protokoll), [Reported errors](fehlersuche.md#gemeldete-fehler), [Maintenance](wartungsmodus.md) |
+| **Settings** | [Email and address](installation.md#e-mail-und-adresse), [Limits and warnings](technik.md#last), [Language and region](region.md), [Own organisation](organisation.md), [Settings → Users](benutzerprofile.md), [Sign-in protection](anmeldeschutz.md), [Themes](designs.md), [Database connection](installation.md#datenbank-anbindung) |
+| **Maintenance and troubleshooting** | [System health](speicherplatz.md), [Log](fehlersuche.md#protokoll), [Reported errors](fehlersuche.md#gemeldete-fehler), [Maintenance](wartungsmodus.md), [User tasks](aufgaben.md#werkbank-aufgaben) |
 <!-- /bereiche:gruppen -->
 
 Every setting has exactly one place. The areas' addresses (`/werkbank/sicherung` …) stayed the same when they were re-sorted in version 0.116; bookmarks and a saved selection under *Customise workbench* still apply.
 
-When the workbench was tidied up, some areas were merged: **Restore** is a section under *Backup*, **Technology** is *Version and updates* and the long database accesses are under *System health*, **Maintenance mode** and **Maintenance operations** together under *Maintenance*, **Search** under *Search and full text*, and "Can go" is now called **Retention expired**. Old addresses such as `/werkbank/darfweg`, `/werkbank/technik` or `/werkbank/wartungsmodus` lead to the new place. The search field at the top of the bar also finds an area by its old name. **Search and full text** is under [Packages → Included with Ablago](pakete.md#von-ablago-mitgeliefert) as *Text from PDF and text recognition*, as is "Shrink new PDFs automatically" (at *Edit PDF*); `/werkbank/texterkennung` leads there.
+When the workbench was tidied up, some areas were merged: **Restore** is a section under *Backup*, **Technology** is *Version and updates* and the long database accesses are under *System health*, **Maintenance mode** and **Maintenance operations** together under *Maintenance*, **Search** under *Search and full text*, and "Can go" is now called **Retention expired**. What applies to all users (formerly *User profiles* and parts of *Users* and *Sign-in protection*) is under *Settings → Users*, **Region** and **Languages** are together under *Language and region*, and "Tasks" is now called **User tasks** under *Maintenance and troubleshooting*. Old addresses such as `/werkbank/darfweg`, `/werkbank/technik` or `/werkbank/wartungsmodus` lead to the new place. The search field at the top of the bar also finds an area by its old name. **Search and full text** is under [Packages → Included with Ablago](pakete.md#von-ablago-mitgeliefert) as *Text from PDF and text recognition*, as is "Shrink new PDFs automatically" (at *Edit PDF*); `/werkbank/texterkennung` leads there.
 
 Which areas are there you decide under [Customise workbench](#werkbank-anpassen). At the very bottom of the bar are *Support the project* and the link to this manual. On a phone you go in steps, see [The workbench on a phone](#am-handy).
 
@@ -120,6 +120,8 @@ Within a level, messages with a date (e.g. a failed backup) come first, newest f
 
 When you come back to the overview after an action – or bring the tab to the front again – it reloads its notes by itself; whatever is done disappears. You no longer need **Reload** at the top right for that; it stays for the impatient.
 
+**Errors in the configuration** are collected: each time the overview loads, Ablago checks whether saved views, number ranges, stamps and folder types are still right and whether the person for [tasks without a recipient](benutzerprofile.md#aufgaben-ohne-empfanger) can still receive them. Errors of the same kind are **one** notice, e.g. "3 views with conditions that have no effect", with the names as links straight to the place where you fix them. They count in the tile **To do for you**. You only see what you may administer; views keep working for everyone else.
+
 **Recommended packages** appear as **one** note: one row per missing package with a sentence on what it is for (text recognition: so scans become searchable; notifications: daily summary, post for you) and **Install**; below that **View all packages**. Installed packages disappear from the list; once all are there, the note disappears. Migration notes such as "Text recognition is now a package" only appear in installations that come from an older version, not after a fresh setup.
 
 The number after *Overview* in the bar names the red and yellow messages still open – without notices and without deliberately accepted ones.
@@ -221,6 +223,12 @@ Two notices you close with a button of their own instead – they don't come bac
 | Document files are missing from the storage folder (e.g. `/data/files` without a volume) – details in the log, module *Documents* | red | `dateien.fehlen` |
 | "Check all files" (by hand or [on a schedule](archiv.md#alle-dateien-prufen-zeitplan)) found deviations | red | `dateien.befund` |
 | Nobody gets the tasks without a recipient | notice | `aufgabenempfaenger` |
+| The person for [tasks without a recipient](benutzerprofile.md#aufgaben-ohne-empfanger) can no longer receive them | yellow | `konfiguration.aufgabenempfaenger` |
+| [Views](sichten.md#bedingungen) with conditions that have no effect, e.g. on a deleted field | yellow | `konfiguration.bedingungen` |
+| Views with faulty permissions | yellow | `konfiguration.sichtrechte` |
+| [Number ranges](nummernkreise.md) with an invalid pattern | yellow | `konfiguration.nummernkreise` |
+| [Stamps](stempel.md) with errors, e.g. an unknown placeholder | yellow | `konfiguration.stempel` |
+| [Folder types](mappentypen.md) with errors, e.g. a link to a deleted folder type | yellow | `konfiguration.typen` |
 | Tasks with people without read permission | yellow | `aufgaben.ohne-leserecht` |
 | Tasks without a recipient | notice | `aufgaben.ohne-empfaenger` |
 | Folders that don't fit the definition | notice | `mappen.unpassend` |
@@ -249,7 +257,6 @@ You choose the level in the setup wizard in the step “Use” and later here. E
 | --- | :-: | :-: | :-: | :-: | :-: |
 | Overview | ● | ● | ● | ● | ● |
 | [Users](benutzer.md) | ● | ● | ● | ● | ● |
-| [User profiles](benutzerprofile.md) |   | ● | ● | ● | ● |
 | [Encryption](verschluesselung.md) | ● | ● | ● | ● | ● |
 | [Retention expired](archiv.md#nach-der-frist-aufbewahrung-abgelaufen) |   |   | ● | ● | ● |
 | [Stamps](stempel.md) |   | ● | ● | ● | ● |
@@ -274,10 +281,9 @@ You choose the level in the setup wizard in the step “Use” and later here. E
 | [Bin](papierkorb.md) | ● | ● | ● | ● | ● |
 | [Email and address](installation.md#e-mail-und-adresse) | ● | ● | ● | ● | ● |
 | [Limits and warnings](technik.md#last) | ● | ● | ● | ● | ● |
-| [Region](region.md) | ● | ● | ● | ● | ● |
-| [Languages](sprachen.md) |   | ● | ● | ● | ● |
+| [Language and region](region.md) | ● | ● | ● | ● | ● |
 | [Own organisation](organisation.md) |   | ● | ● | ● | ● |
-| [Tasks](aufgaben.md#werkbank-aufgaben) |   | ● | ● | ● | ● |
+| [Settings → Users](benutzerprofile.md) | ● | ● | ● | ● | ● |
 | [Sign-in protection](anmeldeschutz.md) |   | ● | ● | ● | ● |
 | [Themes](designs.md) |   |   |   | ● | ● |
 | [Database connection](installation.md#datenbank-anbindung) |   |   |   |   | ● |
@@ -285,7 +291,8 @@ You choose the level in the setup wizard in the step “Use” and later here. E
 | [Log](fehlersuche.md#protokoll) |   | ● | ● | ● | ● |
 | [Reported errors](fehlersuche.md#gemeldete-fehler) |   | ● | ● | ● | ● |
 | [Maintenance](wartungsmodus.md) |   | ● | ● | ● | ● |
-| **Number** | **11** | **30** | **35** | **37** | **38** |
+| [User tasks](aufgaben.md#werkbank-aufgaben) |   | ● | ● | ● | ● |
+| **Number** | **12** | **29** | **34** | **36** | **37** |
 <!-- /bereiche:stufen -->
 
 The data protection areas also follow only the level (from Self-employed) and your own shows and hides – whether Ablago is used for work does not matter for the bar. It still decides whether your own organisation appears in disclosures.
@@ -306,7 +313,6 @@ If a hidden area is set up, for instance a mailbox or sign-in via a provider, it
 | Area | What for | Level |
 | --- | --- | --- |
 | [Users](benutzer.md) | Create users and roles | from Beginner |
-| [User profiles](benutzerprofile.md) | What users show on their account and may change themselves, such as the profile picture | from Household |
 | [Encryption](verschluesselung.md) | The key for passwords and backups | from Beginner |
 | [Retention expired](archiv.md#nach-der-frist-aufbewahrung-abgelaufen) | Check and delete folders whose retention period has expired (only with archive mode) | from Self-employed |
 | [Stamps](stempel.md) | Templates for stamps and watermarks when passing on | from Household |
@@ -331,10 +337,9 @@ If a hidden area is set up, for instance a mailbox or sign-in via a provider, it
 | [Bin](papierkorb.md) | Bring back deleted folders | from Beginner |
 | [Email and address](installation.md#e-mail-und-adresse) | Email sending and Ablago’s address | from Beginner |
 | [Limits and warnings](technik.md#last) | Set when Ablago warns or holds back: storage space, long database accesses, prices and budget of the AI | from Beginner |
-| [Region](region.md) | Country, federal state, time zone and formats – for public holidays, “today”, times, dates, numbers, phone numbers and the first day of the week | from Beginner |
-| [Languages](sprachen.md) | If English or another language is also spoken in your library. | from Household |
+| [Language and region](region.md) | Country, federal state, time zone and formats – for public holidays, “today”, times, dates, numbers, phone numbers and the first day of the week; plus the allowed languages | from Beginner |
 | [Own organisation](organisation.md) | Whether the Library is also used for work, plus name, address and controllers of your own business – kept at the organisation in the Library | from Household |
-| [Tasks](aufgaben.md#werkbank-aufgaben) | Keep an eye on all open tasks of all users | from Household |
+| [Settings → Users](benutzerprofile.md) | What applies to all users: what they may do themselves, profile, tasks without recipient, own export and the sign-in type | from Beginner |
 | [Sign-in protection](anmeldeschutz.md) | Require two-factor, sign-in through a provider, locked addresses | from Household |
 | [Themes](designs.md) | Logo, colours and custom CSS | from Business |
 | [Database connection](installation.md#datenbank-anbindung) | The connection to the database | Everything only |
@@ -342,4 +347,5 @@ If a hidden area is set up, for instance a mailbox or sign-in via a provider, it
 | [Log](fehlersuche.md#protokoll) | Read the technical log | from Household |
 | [Reported errors](fehlersuche.md#gemeldete-fehler) | Errors users have reported | from Household |
 | [Maintenance](wartungsmodus.md) | Temporarily lock users out (maintenance mode) and one-off upkeep work | from Household |
+| [User tasks](aufgaben.md#werkbank-aufgaben) | Keep an eye on the tasks of all users and pass them on when something is left lying | from Household |
 <!-- /bereiche:wofuer -->

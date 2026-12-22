@@ -82,7 +82,10 @@ describe('Liste der Werkbank-Seiten (#1281)', () => {
       bereiche.includes(pfad) ||
       (pfad === 'loeschprotokoll' && bereiche.includes('loeschkonzept')) ||
       // #1603: Grenzen und Warnungen standen vorher im Systemzustand.
-      (pfad === 'grenzen' && bereiche.includes('systemzustand'));
+      (pfad === 'grenzen' && bereiche.includes('systemzustand')) ||
+      // #2305, #2308: Abschnitte aus anderen Seiten – ihr Recht öffnet die Seite, auf der sie jetzt stehen.
+      (pfad === 'benutzerregeln' && ['benutzer', 'benutzerprofile'].some((b) => bereiche.includes(b))) ||
+      (pfad === 'region' && bereiche.includes('sprachen'));
     const auswahl: Array<string[] | null> = [null, [], ...pfade.map((p) => [p]), ['loeschkonzept', 'auskuenfte'], ['gibtesnicht']];
     for (const a of auswahl)
       for (const p of [...pfade, 'uebersicht', 'ansicht', 'gibtesnicht'])

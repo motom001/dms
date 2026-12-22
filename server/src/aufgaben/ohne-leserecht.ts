@@ -222,7 +222,7 @@ export class OhneLeserecht {
     return this.repo.faelleOhneLeserecht({ offen: true });
   }
 
-  /** Werkbank → Aufgaben → Ohne Leserecht (#798): erst abgleichen, dann offene Fälle oben, vergangene darunter. */
+  /** Werkbank → Benutzer-Aufgaben → Ohne Leserecht (#798): erst abgleichen, dann offene Fälle oben, vergangene darunter. */
   async faelleUebersicht(): Promise<{ offen: FallOhneLeserecht[]; vergangen: FallOhneLeserecht[] }> {
     await this.faelleAbgleichen();
     const alle = await this.repo.faelleOhneLeserecht({ max: 500 });

@@ -26,17 +26,29 @@ Den Ordner `eingang` gibst du im NAS für den Scanner frei (SMB), z. B. als Unte
 
 ## Einstellungen
 
-Unter **Werkbank → Eingangsordner**:
+Unter **Werkbank → Eingangsordner**, gegliedert in Abschnitte:
+
+**Grunddaten**
 
 - **Eingangsordner** (Schalter) – an oder aus (Standard: an).
 - **Prüfabstand** – wie oft Ablago nachsieht, 5 bis 3600 Sekunden (Standard: 30).
+
+**Verhalten**
+
 - **Nach dem Übernehmen** – die Datei löschen oder nach `erledigt/` verschieben. Wer den Eingangsordner neu einrichtet, bekommt **löschen** vorgeschlagen: Die Datei steckt danach ja in der Post. Gibt es schon ein `erledigt/` und wurde nie gespeichert, bleibt es beim Verschieben wie bisher.
 - **Doppelte Dateien überspringen** – liegt genau diese Datei (gleicher Prüfwert) schon in Ablago, entsteht keine Post; die Datei wird wie eine übernommene weggeräumt und in der Liste als „doppelt – übersprungen“ geführt (Standard: aus).
 - **Ordner für neue Benutzer von selbst anlegen** – jede neue Person bekommt ihren [Ordner](#ordner-je-person) (Standard: aus). Fehlt aktiven Benutzern noch ein eigener Ordner, steht direkt darunter eine kurze Zeile wie „2 aktive Benutzer haben noch keinen eigenen Ordner.“ mit **Jetzt anlegen**. Haben alle einen Ordner, steht dort nichts. Das **?** am Haken führt hierher.
-- **Warnen, wenn sich etwas ansammelt** – Grenzen für die [Überwachung](#uberwachung): Dateien älter als **180** Tage, alle zusammen größer als **2** GB, mehr als **100** Dateien. 0 schaltet eine Warnung ab.
-- **Jetzt prüfen** – sofort nachsehen.
 
-Darunter stehen die Überwachung, die letzte Prüfung, Dateien, die noch geschrieben werden, die zuletzt übernommenen Dateien mit Link zur Post und Fehler.
+**Überwachung**
+
+- **Warnen, wenn sich etwas ansammelt** – Grenzen für die [Überwachung](#uberwachung): Dateien älter als **180** Tage, alle zusammen größer als **2** GB, mehr als **100** Dateien. 0 schaltet eine Warnung ab.
+- Darüber steht der Baum aller Dateien je Ordner.
+
+**Stand**
+
+- Oben, ob der Eingangsordner läuft und wann zuletzt geprüft wurde – wie bei den [Postfächern](postfaecher.md).
+- **Jetzt prüfen** – sofort nachsehen. Hast du etwas geändert, speichere zuerst.
+- Darunter Dateien, die noch geschrieben werden, Fehler und die zuletzt übernommenen Dateien mit Link zur Post.
 
 ## Ordner je Person { #ordner-je-person }
 

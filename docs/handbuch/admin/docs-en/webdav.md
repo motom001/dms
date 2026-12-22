@@ -6,13 +6,13 @@ This is **stage 1: reading and filing**. Deleting, renaming, moving and editing 
 
 ## Switching on {#einschalten}
 
-Under **Workbench → WebDAV drive**:
+Under **Workbench → WebDAV drive** in the sections **Basic details** (the switch), **Behaviour** (stamp, read only) and **Status**:
 
 - **WebDAV drive** (switch) – default: **off**. When switched off, Ablago answers under `/webdav/` with "not found", as if the drive didn't exist.
 - **Stamp when reading** – *No stamp* or a [stamp template](stempel.md). Default: the built-in template *From Ablago (drive)*. See [below](#stempel-beim-lesen).
 - **Read only** – for all users: browsing and opening yes, filing, changing and deleting no. See [below](#nur-lesend).
 - **Status** – the address for connecting (Ablago's address from *Email and address* plus `/webdav/`), the number of requests since the start and the limit per user.
-- **Recent accesses** – at the very bottom of the page the last 50 requests with method, path, time, user and result (HTTP status, errors in red), newest at the top. The section has a fixed height for about ten entries; you reach older ones by scrolling. The accesses are only held in memory; after a restart the list is empty.
+- **Recent accesses** – at the bottom of the status the last 50 requests with method, path, time, user and result (HTTP status, errors in red), newest at the top. The list has a fixed height for about ten entries; you reach older ones by scrolling. The accesses are only held in memory; after a restart the list is empty.
 
 ## Stamp when reading { #stempel-beim-lesen }
 

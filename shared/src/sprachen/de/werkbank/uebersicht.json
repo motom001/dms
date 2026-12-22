@@ -182,5 +182,20 @@
   "uebersicht.aufgaben-in-der-ablage_one": "Eine Aufgabe in der Ablage offen",
   "uebersicht.aufgaben-in-der-ablage_other": "{zahl} Aufgaben in der Ablage offen",
   "uebersicht.zu-tun.warnungen_one": "davon eine Warnung",
-  "uebersicht.zu-tun.warnungen_other": "davon {zahl} Warnungen"
+  "uebersicht.zu-tun.warnungen_other": "davon {zahl} Warnungen",
+  "konfiguration.bedingungen_one": "Eine Ansicht mit Bedingungen ohne Wirkung:",
+  "konfiguration.bedingungen_other": "{anzahl} Ansichten mit Bedingungen ohne Wirkung:",
+  "konfiguration.sichtrechte_one": "Eine Ansicht mit fehlerhaften Berechtigungen:",
+  "konfiguration.sichtrechte_other": "{anzahl} Ansichten mit fehlerhaften Berechtigungen:",
+  "konfiguration.nummernkreise_one": "Ein Nummernkreis mit ungültigem Muster:",
+  "konfiguration.nummernkreise_other": "{anzahl} Nummernkreise mit ungültigem Muster:",
+  "konfiguration.stempel_one": "Ein Stempel mit Fehlern:",
+  "konfiguration.stempel_other": "{anzahl} Stempel mit Fehlern:",
+  "konfiguration.typen_one": "Ein Mappentyp mit Fehlern:",
+  "konfiguration.typen_other": "{anzahl} Mappentypen mit Fehlern:",
+  "konfiguration.weitere_one": "und ein weiterer Eintrag",
+  "konfiguration.weitere_other": "und {anzahl} weitere",
+  "konfiguration.aufgabenempfaenger": "{b} Die gewählte Person kann sie nicht mehr bekommen.",
+  "konfiguration.aufgabenempfaenger.titel": "Aufgaben ohne Empfänger:",
+  "konfiguration.knopf": "Korrigieren"
 }
