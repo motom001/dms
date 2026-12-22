@@ -1,5 +1,5 @@
 /**
- * Werkbank (#960: aus routen.ts): Protokoll und Debug-Modus, Designs, Texterkennung; Ansicht, Übersicht und
+ * Werkbank (#960: aus routen.ts): Designs, Texterkennung; Ansicht, Übersicht und
  * Systemübersicht; Region, Sprachen, Übersetzen, Aufgaben-Mail und Favoriten-Freigabe; Beispiel-Ablage (#988).
  */
 import { istPerson, type Benutzer } from '../../../shared/src/model';
@@ -14,16 +14,12 @@ import { werkzeugAbschirmung } from '../prozesse/hintergrund';
 import { gatewayBeobachtung, gegenstellenBeobachtung } from '../http/gateway';
 import { proxyNetzHinweis } from '../http/proxy';
 import { kennungHinweisJetzt } from '../einrichtung/dienstbenutzer';
-import { MODULE, STUFEN, type Stufe } from '../protokoll/protokoll';
-import { protokollStand, setzeDebugAlle } from '../protokoll/alleprozesse';
-import { debugAbgleich, debugWerkbank } from '../protokoll/debugmodus';
 import { werkbankZahlen } from './werkbankzahlen';
 import { auskuenfteIn } from '../datenschutz/auskunft';
 import { BeispielAblage } from '../beispiele/beispielablage';
 import { Demodaten, demodatenZahl } from '../beispiele/demodaten';
 import { akzeptanzAufheben, akzeptierteMeldungen, meldungAkzeptieren } from './meldungen';
 import { ueberfluessigeVariablen } from '../../../shared/src/umgebungsvariablen';
-import { zeitzone } from '../../../shared/src/region';
 import { fehlendeWerkzeuge } from '../../../shared/src/werkzeuge';
 import { DEMODATEN_ZIP_MAX, KOERPER_SPIELRAUM, LOGO_MAX } from '../grundlagen/grenzen';
 import { L, ok, leer, b, ich, grenzenUndEngpaesse, ZWEITE_ABGELEHNT, nurEigeneBereiche } from '../http/routen-hilfen';
@@ -34,11 +30,13 @@ import { DARF_HINWEIS } from '../pakete/index';
 import { liesDateienErgebnis } from '../mappen';
 import { liesLauf, liesPruefplan, speicherePruefplan } from './dateien-pruefplan';
 import { betriebszustandRouten } from './betriebszustand.routen';
+import { protokollRouten } from './protokoll.routen';
 import { werkbankSucheDaten, type SucheQuellen } from './suche';
 
 export function werkbankRouten(k: RoutenKontext): Route[] {
   return [
-    ...beispielUndProtokollRouten(k),
+    ...beispielRouten(k),
+    ...protokollRouten(k),
     ...designRouten(k),
     ...logoRouten(k),
     ...texterkennungRouten(k),
@@ -99,8 +97,8 @@ function pruefplanRouten(k: RoutenKontext): Route[] {
   ];
 }
 
-/** Demo-Daten (#1918), Beispiel-Ablage (#988), Protokoll und Debug-Modus. */
-function beispielUndProtokollRouten(k: RoutenKontext): Route[] {
+/** Demo-Daten (#1918) und Beispiel-Ablage (#988). */
+function beispielRouten(k: RoutenKontext): Route[] {
   const { dienst, pakete, wer, x } = k;
   const beispielAblage = () => new BeispielAblage(pakete, () => dienst.kern.repo.listePakete());
   // Eine je Prozess: Sie hält das Verzeichnis zehn Minuten.
@@ -162,57 +160,6 @@ function beispielUndProtokollRouten(k: RoutenKontext): Route[] {
       pfad: '/api/werkbank/beispielablage',
       zugang: 'admin',
       handler: async (a) => ok(await pakete.mitSperre(() => beispielAblage().entfernen(wer(a)))),
-    },
-    /* ---------- Protokoll und Debug-Modus ---------- */
-    {
-      methode: 'GET',
-      pfad: '/api/werkbank/protokoll',
-      zugang: 'admin',
-      handler: async (a) => {
-        const q = a.query;
-        const stufe = (STUFEN as readonly string[]).includes(q.stufe ?? '') ? (q.stufe as Stufe) : undefined;
-        // Alle Prozesse (#1490): mit mehreren nach Zeit gemischt, jeder Eintrag mit seinem Prozess.
-        const s = await protokollStand(
-          x.verbund,
-          {
-            stufe,
-            modul: q.modul || undefined,
-            benutzer: q.benutzer || undefined,
-            anfrage: q.anfrage || undefined,
-            suche: q.suche?.slice(0, 200) || undefined,
-            sicherheit: q.sicherheit === 'ja' || undefined,
-            max: Math.min(2000, Number(q.max) || 500),
-          },
-          q.seit?.slice(0, 2000) || undefined,
-        );
-        return ok({
-          eintraege: s.eintraege,
-          letzte: s.letzte,
-          gespeichert: s.gespeichert,
-          debug: s.debug,
-          module: MODULE,
-          jeModul: s.jeModul,
-        });
-      },
-    },
-    {
-      methode: 'PUT',
-      pfad: '/api/werkbank/debug',
-      zugang: 'admin',
-      handler: async (a) => {
-        const an = !!b(a).an;
-        // Mit Zeitpunkt in der Datenbank (#1528): gilt auch für Prozesse, die danach neu starten, und endet nach 24 Stunden.
-        if (dienst.kern.einstellungen) await debugWerkbank(dienst.kern.einstellungen, an, ich(a).email);
-        // Für alle laufenden Prozesse sofort (#1490); „aus“ beendet hier auch ABLAGO_LOG_LEVEL=debug, die anderen folgen beim Abgleich.
-        let r = await setzeDebugAlle(x.verbund, an);
-        if (dienst.kern.einstellungen && !an) r = await debugAbgleich(dienst.kern.einstellungen);
-        L.system.warn(
-          an
-            ? `Debug-Modus eingeschaltet bis ${new Date(r.bis!).toLocaleString('de-DE', { timeZone: zeitzone() })}`
-            : 'Debug-Modus ausgeschaltet',
-        );
-        return ok(r);
-      },
     },
   ];
 }
