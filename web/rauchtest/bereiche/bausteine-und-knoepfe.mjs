@@ -246,8 +246,8 @@ rauchtest(
       'eingangsordner',
       'webdav',
       // „Suche und Volltext“ steht seit #1570 unter Pakete → Von Ablago mitgeliefert.
-      'pakete/ablago.text',
-      'pakete/ablago.pdf',
+      'pakete/ablago.text?reiter=einstellungen',
+      'pakete/ablago.pdf?reiter=einstellungen',
       'sicherung',
       'vollexport',
       'papierkorb',

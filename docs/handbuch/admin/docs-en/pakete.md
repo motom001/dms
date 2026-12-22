@@ -19,7 +19,7 @@ Ablago only queries the catalogue **at the push of a button**, never in the back
 
 ![Workbench → Packages: “Recommended for you” and “More packages”, above them the search field and the switch “Packages · Languages”](bilder/werkbank-pakete-verfuegbar.png)
 
-A click on a package shows name, description, version, licence, author, the required Ablago version, dependencies, links to the README and the changes and below that [What comes with it](#was-mitkommt).
+A click on a package shows name, description, version, licence, author, the required Ablago version, dependencies, links to the README and the changes and, in the tab next to it, [What comes with it](#was-mitkommt).
 
 Ablago loads the catalogue from `https://catalog.ablago.app/katalog.json` and checks its **signature** (see [Origin](#herkunft-signiert-oder-nicht)). It only follows redirects to `https://` addresses. For this, Ablago itself must be able to reach the internet. Ablago can't configure a proxy for outgoing requests. Without internet access you upload a package as a file (see [Expert mode](#expertenmodus-weitere-kataloge-und-hochladen)).
 
@@ -108,7 +108,7 @@ On a package's page you find the row **Checks**. The catalogue fills in these ba
 
 - **Maintained by the Ablago project** or **maintained by the community:** who looks after the package.
 - **Orphaned:** the maintainer has not responded for three months. The package gets no fixes for now. Someone else can take it over.
-- **Works with Ablago …:** the package works with the newest Ablago version. Whether it works with **your** Ablago is shown under **Required Ablago version**.
+- **Works with Ablago …:** the package works with the Ablago you are using now. **Does not work with Ablago …** names the version it fails with: yours, or a newer one the catalogue has already checked.
 - **Tests passed** or **Tests failed:** the catalogue installed the package as a test with the newest Ablago version – with the date.
 
 The **Available** list only shows the warnings: **Orphaned** and **Tests failed**.
@@ -143,6 +143,21 @@ Next to a package's name is its **publisher**, e.g. "Contracts · app.ablago" �
 
 ## Installed packages { #installierte-pakete }
 
+### The page of a package { #paketseite }
+
+The page looks the same for every package, including what is [included with Ablago](#von-ablago-mitgeliefert). A tab without content does not appear; the overview is always there.
+
+| Tab | What is in it |
+| --- | --- |
+| **Overview** | version, origin, licence and how the package is doing. Last comes **Manage package** with [Pause](#anhalten) and [Remove](#entfernen). |
+| **How to use it** | the [quick guide](#so-nutzt-du-es) |
+| **Settings** | everything you can [change](#einstellungen) |
+| **Try out** | a [trial run](#ausprobieren) with a document |
+| **What comes with it** | what the package [brings](#was-mitkommt) |
+| **Offers** | what the package can [take over for Ablago](#wer-macht-das) |
+| **Activity** | what the package [has done](#verlauf) |
+| **Versions** | who changed which setting and when, with [Restore](fassungen.md) |
+
 Per package Ablago remembers version, **origin** (the catalogue), **publisher**, when and by whom it was installed or updated and which folder types and views belong to it. These details are part of the [backup](sicherung.md) and of the [full export](export.md) (`struktur/pakete.json`). Installing, updating and removing are in the log.
 
 ### What comes with it { #was-mitkommt }
@@ -159,11 +174,13 @@ On a package's page, in the preview and in the [joint flow](#mehrere-pakete-in-e
 
 ![Package page with the quick guide after installation and “What comes with it”](bilder/werkbank-pakete-mitkommt.png)
 
+For an installed package, a click on a folder type or view takes you there; anything you deleted is marked **(deleted)**.
+
 On an **update**, everything that comes with the new version is marked **new in this version**. Before installation the package page only knows what the catalogue tells (folder types, views, examples); the preview shows everything else when you install. Packages installed before this Ablago version show it completely after the next update. Tours and tips from packages will follow as soon as the package format knows them.
 
 ### How to use it { #so-nutzt-du-es }
 
-If a package brings a **quick guide** (three to five short steps), Ablago shows it **once right after the installation** at the top of the package page – with **Close**. After that it is under **What comes with it** at **How to use it**, to expand. Ablago shows it in your language, otherwise in German. Big topics are not explained in the guide but in a tour.
+If a package brings a **quick guide** (three to five short steps), Ablago shows it **once right after the installation** at the top of the package page – with **Close**. After that it is in the **How to use it** tab. Ablago shows it in your language, otherwise in German. Big topics are not explained in the guide but in a tour.
 
 ## Included with Ablago { #von-ablago-mitgeliefert }
 
@@ -178,7 +195,7 @@ What Ablago itself does with documents is under **Workbench → Packages** in it
 | Letter layout | Create letter from text, create letter from template | – |
 | Read e-invoice | Read e-invoice (XRechnung, ZUGFeRD) | – |
 
-The page of an entry shows a **switch** at the top, below it what it does (for which file types) and its settings; the technical names are under *For experts* when expanded. None of it can be removed. The search field of the bar also finds the pages under older names.
+The page of an entry is built like [that of a package](#paketseite): the **Overview** shows what it does (for which file types) and, under **Manage package**, the **switch**; its settings have a tab of their own. The technical names are under *For experts* when expanded. None of it can be removed. The search field of the bar also finds the pages under older names.
 
 **Switching off:** before switching off, Ablago says what will be missing and whether another installed package takes over, e.g. "Without “Text from PDF and text recognition”, Ablago no longer reads the text of new PDFs … No other package for this is installed." – with **Search the catalogue …**. When switched off, the row stays in the list with the label **off**. Where Ablago then needs the task, instead of an error it says "nobody does this here at the moment" with the address in the catalogue; text recognition skips new PDFs with this reason.
 
@@ -361,7 +378,7 @@ If the package supplies full text or converts files (e.g. **Office and email**, 
 
 ## Pausing and resuming { #anhalten }
 
-A package with code can be **paused** instead of removed – by hand with **Pause** on its page, or automatically when you lower [What Ablago may do](was-ablago-darf.md) and the package no longer fits. Paused means:
+A package with code can be **paused** instead of removed – by hand with **Pause** under **Manage package** on its page, or automatically when you lower [What Ablago may do](was-ablago-darf.md) and the package no longer fits. Paused means:
 
 - Its code does not run: no events, no tasks, no services; its actions are not in the "Folder" menu, its automations rest. Even if it ran by mistake, it would not reach the network.
 - **Folder types, folders, views and templates stay** and remain usable – they belong to you, not the package. Settings and secrets stay saved.
@@ -382,7 +399,7 @@ If an installed package is missing folder types or views of its own version – 
 
 Some packages need settings – for instance rules by which they assign post, or an access key for a service. The package only **describes** them; Ablago builds a form from them, checks the values and stores them. You find it under **Workbench → Packages → *package* → tab "Settings"** – the tab only exists for packages that have something to set.
 
-**Overview reads, Settings changes:** the page looks the same for every package. The **Overview** tab only shows what the package is and how it is doing – version, origin, licence, content, state, figures and what it receives. **Everything you can change** is in the **Settings** tab, with **one** button to save; if you leave the tab with unsaved changes, Ablago asks. If a necessary setting is missing (a required field, or no allowed folder type yet for an AI package), the tab shows a warning sign.
+**Overview reads, Settings changes:** the page looks the same for every package. The **Overview** tab only shows what the package is and how it is doing – version, origin, licence, state, figures and what it receives. **Everything you can change** is in the **Settings** tab, with **one** button to save; if you leave the tab with unsaved changes, Ablago asks. If a necessary setting is missing (a required field, or no allowed folder type yet for an AI package), the tab shows a warning sign.
 
 What Ablago manages itself appears there in sections of its own **after the package's fields** – depending on what the package can do:
 
@@ -407,7 +424,7 @@ Figures and states the package reports (such as “Documents with vector: 1,234 
 - **Secrets** (e.g. credentials) Ablago encrypts with its key (see [Encryption](verschluesselung.md)). After saving it never shows them again, only **set** with **Change** and **Delete**.
 - On **saving**, Ablago checks folder type, required fields, choice values and whether links exist, plus the **checking rules** the package names: smallest and largest number, length of a text and an expected form (e.g. “like AB-12”) with its own message. Some packages also check for themselves (for instance whether an account exists at the service) – without being able to change anything while doing so. Errors appear at the field; nothing is saved until everything fits.
 - The package's **actions** appear as buttons (e.g. "Apply rules now"); the package's answer is shown above. A time limit prevents a button from hanging.
-- Below it are the **[versions](fassungen.md)**: who changed which setting when – including the package itself when it is installed or updated. Secrets only appear as “changed”, never with their value.
+- In a tab of their own are the **[versions](fassungen.md)**: who changed which setting when – including the package itself when it is installed or updated. Secrets only appear as “changed”, never with their value.
 
 **Life cycle:**
 

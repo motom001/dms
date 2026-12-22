@@ -44,7 +44,7 @@ export function PaketAnzeigen({ paket }: { paket: string }) {
   }, [paket]);
   if (!s || (!s.anzeigen.length && !s.status)) return null;
   return (
-    <section aria-labelledby="paket-anzeigen-titel" data-anker="pakete.anzeigen">
+    <section className="stapel" aria-labelledby="paket-anzeigen-titel" data-anker="pakete.anzeigen">
       <h2 className="h3" id="paket-anzeigen-titel">
         {t('pakete.reiter.anzeigen')}
       </h2>

@@ -12,6 +12,7 @@ import {
 import { sprache } from '../../../shared/src/sprache';
 import type { AktionRecht } from '../../../shared/src/paketaktionen';
 import { Hilfe } from '../Hilfe';
+import { Link } from '../ort';
 import { t } from '../sprache';
 import { rechteText } from './PaketAktionen';
 
@@ -59,13 +60,39 @@ function Teil({ titel, text, children }: { titel: string; text?: string; childre
   );
 }
 
-/** Name und eine Zeile Beschreibung je Eintrag. */
-function Namen({ liste, zusatz }: { liste: MitkommtEintrag[]; zusatz?(e: MitkommtEintrag): ReactNode }) {
+/** Wohin ein Eintrag führt (#2390): Adresse, `null` = in der Ablage gelöscht, `undefined` = kein Weg (Vorschau, Katalog). */
+export type MitkommtZiel = (art: 'typ' | 'sicht', schluessel: string) => string | null | undefined;
+
+/** Name und eine Zeile Beschreibung je Eintrag; mit `ziel` als Link. */
+function Namen({
+  liste,
+  zusatz,
+  ziel,
+}: {
+  liste: MitkommtEintrag[];
+  zusatz?(e: MitkommtEintrag): ReactNode;
+  ziel?(schluessel: string): string | null | undefined;
+}) {
+  const name = (e: MitkommtEintrag) => {
+    const weg = ziel?.(e.schluessel);
+    if (weg)
+      return (
+        <Link to={weg} className="verweis">
+          {e.name}
+        </Link>
+      );
+    return (
+      <>
+        <strong>{e.name}</strong>
+        {weg === null && <span className="leise"> {t('werkbank.pakete.geloescht')}</span>}
+      </>
+    );
+  };
   return (
     <ul className="klein">
       {liste.map((e) => (
         <li key={e.schluessel}>
-          <strong>{e.name}</strong>
+          {name(e)}
           {zusatz?.(e)}
           <Neu e={e} />
           {e.beschreibung && <span className="leise mitkommt-zeile">{e.beschreibung}</span>}
@@ -84,9 +111,9 @@ function rechteKurz(m: Mitkommt) {
 
 /**
  * Der Inhalt von „Was mitkommt“. rechte: die Rechte des Codes als Zeilen (Paketseite); in der Vorschau stehen sie
- * schon mit dem Haken zum Bestätigen darüber.
+ * schon mit dem Haken zum Bestätigen darüber. ziel: Wege zu Mappentypen und Ansichten eines installierten Pakets.
  */
-export function MitkommtInhalt({ m, rechte }: { m: Mitkommt; rechte?: string[] }) {
+export function MitkommtInhalt({ m, rechte, ziel }: { m: Mitkommt; rechte?: string[]; ziel?: MitkommtZiel }) {
   const vorgaben = m.vorgaben.reduce((n, v) => n + v.namen.length, 0);
   return (
     <div className="stapel mitkommt">
@@ -97,6 +124,7 @@ export function MitkommtInhalt({ m, rechte }: { m: Mitkommt; rechte?: string[] }
         <Teil titel={t('werkbank.pakete.mitkommt.mappentypen')}>
           <Namen
             liste={m.mappentypen}
+            ziel={ziel && ((k) => ziel('typ', k))}
             zusatz={(e) => {
               const n = (e as Mitkommt['mappentypen'][number]).felder;
               return n > 0 ? <span className="leise"> · {t('werkbank.pakete.mitkommt.felder', { anzahl: n })}</span> : null;
@@ -106,7 +134,7 @@ export function MitkommtInhalt({ m, rechte }: { m: Mitkommt; rechte?: string[] }
       )}
       {m.sichten.length > 0 && (
         <Teil titel={t('werkbank.pakete.mitkommt.sichten')}>
-          <Namen liste={m.sichten} />
+          <Namen liste={m.sichten} ziel={ziel && ((k) => ziel('sicht', k))} />
         </Teil>
       )}
       {(vorgaben > 0 || m.vorlagen > 0) && (
@@ -238,8 +266,8 @@ export function MitkommtAufklappen({ m, offen = false }: { m: Mitkommt | undefin
 }
 
 /**
- * Kurzanleitung „So nutzt du es“ (#1047). neu: direkt nach der Installation als Hinweis mit „Schließen“; sonst zum
- * Aufklappen auf der Paketseite.
+ * Kurzanleitung „So nutzt du es“ (#1047). neu: direkt nach der Installation als Hinweis mit „Schließen“; sonst im eigenen
+ * Register der Paketseite (#2390).
  */
 export function Kurzanleitung({ k, neu, schliessen }: { k: Record<string, string[]> | undefined; neu?: boolean; schliessen?(): void }) {
   const schritte = kurzanleitungIn(k, sprache());
@@ -266,11 +294,11 @@ export function Kurzanleitung({ k, neu, schliessen }: { k: Record<string, string
       </section>
     );
   return (
-    <details className="blatt mitkommt-auf" data-anker="pakete.kurzanleitung">
-      <summary>
-        <strong>{t('werkbank.pakete.anleitung.titel')}</strong>
-      </summary>
+    <section className="blatt" aria-labelledby="anleitung-titel" data-anker="pakete.kurzanleitung">
+      <h2 className="h3" id="anleitung-titel">
+        {t('werkbank.pakete.anleitung.titel')} <Hilfe ort="werkbank.pakete.kurzanleitung" />
+      </h2>
       {liste}
-    </details>
+    </section>
   );
 }

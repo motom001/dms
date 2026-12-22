@@ -194,7 +194,7 @@ rauchtest('Werkbank: „Woran man ihn erkennt“ unter Erkennung, Schwelle im Ex
   await s.goto(BASIS + `/werkbank/typen/${typ.id}#erkennung`);
   await s.locator('#erkennung').getByLabel('Woran man ihn erkennt').waitFor();
   assert.equal(await s.locator('#grunddaten').getByLabel('Woran man ihn erkennt').count(), 0);
-  await s.goto(BASIS + '/werkbank/pakete/ablago.text');
+  await s.goto(BASIS + '/werkbank/pakete/ablago.text?reiter=einstellungen');
   await s.getByRole('button', { name: /^Expertenmodus Ab wann Ablago/ }).click();
   const feld = s.getByLabel('Schwelle für den Vorschlag (Prozent)');
   await s.waitForFunction(() => document.querySelector('#schwelle-inhalt input')?.value === '30');
@@ -209,7 +209,7 @@ rauchtest('Werkbank: „Woran man ihn erkennt“ unter Erkennung, Schwelle im Ex
 rauchtest('Werkbank: Übersicht „Gelerntes“ aufklappen, mit Filter, ohne axe-Funde (#1681)', { als: LENA }, async (s) => {
   await s.goto(BASIS + '/ablage/start');
   await verwalten(s);
-  await s.goto(BASIS + '/werkbank/pakete/ablago.text');
+  await s.goto(BASIS + '/werkbank/pakete/ablago.text?reiter=einstellungen');
   await s.getByRole('button', { name: /^Gelerntes Was Ablago aus Korrekturen gelernt hat/ }).click();
   const inhalt = s.locator('#gelerntes-inhalt');
   // Im Gesamtlauf kann ein früherer Bereich schon etwas gelernt haben (Post in eine neue Mappe übernommen).

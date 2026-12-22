@@ -12,7 +12,7 @@ import {
   type Katalog,
   type KatalogVersion,
 } from '../../../../shared/src/pakete';
-import { mitkommtAusKatalog } from '../../../../shared/src/mitkommt';
+import { mitkommtVon } from '../../../../shared/src/mitkommt';
 import { KEINE_LIZENZ, lizenzArtVon } from '../../../../shared/src/paketerstellung';
 import type { VorgabeFrage } from '../../../../shared/src/vorgaben';
 import { ApiFehler } from '../../api/anfrage';
@@ -27,7 +27,7 @@ import { Kopf } from '../Kopf';
 import { PaketAblauf } from '../PaketAblauf';
 import { SammeldateiAnsicht, SammeldateiWahl } from '../PaketeDazuholen';
 import type { PaketeZustand } from '../paketeZustand';
-import { Kurzanleitung, MitkommtInhalt } from '../PaketMitkommt';
+import { MitkommtInhalt, type MitkommtZiel } from '../PaketMitkommt';
 import { alsMeldung, Herausgeber, MeldungBox, VorschauBlock, type Meldung } from '../PaketVorschau';
 import { NEU } from './pfade';
 
@@ -256,9 +256,9 @@ export function UploadDetail({ z }: { z: PaketeZustand }) {
 }
 
 /**
- * „Was mitkommt“ auf der Paketseite (#1047): installiert, was diese Version mitbrachte, dazu die Rechte des Codes und die
- * Kurzanleitung; vor der Installation, was der Katalog verrät (alles Weitere zeigt die Vorschau). Installationen vor #1047
- * kennen es erst nach dem nächsten Update.
+ * Register „Was mitkommt“ (#1047, #2390): installiert, was diese Version mitbrachte, mit Wegen zu Mappentypen und Ansichten
+ * und den Rechten des Codes; vor der Installation, was der Katalog verrät (alles Weitere zeigt die Vorschau).
+ * Installationen vor #1047 kennen es erst nach dem nächsten Update.
  */
 export function PaketMitkommt({
   inst,
@@ -270,26 +270,30 @@ export function PaketMitkommt({
   installiert: InstalliertesPaket[];
 }) {
   const d = useDaten();
-  const m = inst?.mitkommt ?? (v ? mitkommtAusKatalog(v) : null);
+  const m = mitkommtVon(inst, v, { typ: (id) => d.typ(id)?.name, sicht: (id) => d.sicht(id)?.name });
   if (!m) return null;
   // Mappentyp eines Verweises im Code (eigener Schlüssel oder paket:typ) – wie in der Vorschau.
   const typName = (vw: string) => {
     const [p, k] = vw.includes(':') ? vw.split(':') : [inst?.id ?? '', vw];
     return d.typ((p === inst?.id ? inst.typen : installiert.find((x) => x.id === p)?.typen)?.[k] ?? '')?.name ?? k;
   };
+  const ziel: MitkommtZiel = (art, k) => {
+    const id = (art === 'typ' ? inst?.typen : inst?.sichten)?.[k];
+    if (!id) return undefined;
+    if (art === 'typ') return d.typ(id) ? `/werkbank/typen/${id}` : null;
+    return d.sicht(id) ? `/ablage/${id}` : null;
+  };
   const rechte = inst?.laeufer ? rechteZeilen(rechtePunkte(inst.laeufer, typName)) : undefined;
   return (
-    <section className="blatt stapel" aria-label={t('werkbank.pakete.mitkommt.titel')} data-anker="pakete.mitkommt">
+    <section className="blatt" aria-label={t('werkbank.pakete.mitkommt.titel')} data-anker="pakete.mitkommt">
       <h2 className="h3">
         {t('werkbank.pakete.mitkommt.titel')} <Hilfe ort="werkbank.pakete.mitkommt" />
       </h2>
       {!inst?.mitkommt && <p className="leise klein">{inst ? t('werkbank.pakete.mitkommt.alt') : t('werkbank.pakete.mitkommt.katalog')}</p>}
-      <MitkommtInhalt m={m} rechte={inst?.mitkommt ? rechte : undefined} />
-      {inst && !anleitungLeer(inst) && <Kurzanleitung k={inst.kurzanleitung} />}
+      <MitkommtInhalt m={m} rechte={rechte} ziel={ziel} />
     </section>
   );
 }
-const anleitungLeer = (inst: InstalliertesPaket) => !inst.kurzanleitung || !Object.keys(inst.kurzanleitung).length;
 
 /** Erfolgsmeldung oben (#659): „… ist installiert“, bei Pflicht-Einstellungen mit dem Hinweis darauf. */
 export function fertigText(e: AblaufErgebnis) {

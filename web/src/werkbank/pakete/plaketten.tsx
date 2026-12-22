@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { Etikett } from '../../bausteine';
-import type { KatalogPlaketten } from '../../../../shared/src/pakete';
+import { passtPlakette, type KatalogPlaketten } from '../../../../shared/src/pakete';
 import { gebietsschema } from '../../../../shared/src/sprache';
 import { t } from '../../sprache';
 
@@ -44,7 +44,7 @@ export function PlakettenWarnungen({ p }: { p?: KatalogPlaketten }) {
 }
 
 /** Zeile „Prüfung“ auf der Paketseite: alle Plaketten des Pakets aus dem Katalog. */
-export function PlakettenZeile({ p }: { p?: KatalogPlaketten }) {
+export function PlakettenZeile({ p, dms, bereich }: { p?: KatalogPlaketten; dms?: string; bereich?: string }) {
   if (!p) return null;
   const teile: ReactNode[] = [];
   if (p.pflege === 'verwaist')
@@ -61,12 +61,13 @@ export function PlakettenZeile({ p }: { p?: KatalogPlaketten }) {
         {p.pflege === 'offiziell' ? t('werkbank.pakete.plaketten.offiziell') : t('werkbank.pakete.plaketten.community')}
       </Etikett>,
     );
-  if (p.ablago && p.passt !== undefined)
+  const passt = passtPlakette(p, dms, bereich);
+  if (passt)
     teile.push(
-      <Etikett key="passt" art={p.passt ? 'gut' : 'warn'} title={t('werkbank.pakete.plaketten.passt-erklaerung')}>
-        {p.passt
-          ? t('werkbank.pakete.plaketten.passt', { version: p.ablago })
-          : t('werkbank.pakete.plaketten.passt-nicht', { version: p.ablago })}
+      <Etikett key="passt" art={passt.passt ? 'gut' : 'warn'} title={t('werkbank.pakete.plaketten.passt-erklaerung')}>
+        {passt.passt
+          ? t('werkbank.pakete.plaketten.passt', { version: passt.version })
+          : t('werkbank.pakete.plaketten.passt-nicht', { version: passt.version })}
       </Etikett>,
     );
   if (p.tests)
