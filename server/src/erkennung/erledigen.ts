@@ -28,6 +28,7 @@ import type { PostErkennung } from './erkennung-hilfen';
 import { type Abgleich, ohneSatzzeichenAmEnde } from '../../../shared/src/erkennung';
 import type { NachsehenFeld, SelbstAbruf } from '../../../shared/src/nachsehen';
 import type { OhneRueckfrage } from '../../../shared/src/ohne-rueckfrage';
+import { tagIn } from '../../../shared/src/region';
 import { protokoll } from '../protokoll/protokoll';
 import type { Repo } from '../repo';
 import { t } from '../sprache/sprache';
@@ -87,8 +88,8 @@ export function postWerte(
   const von = ohneSatzzeichenAmEnde(x.absender || (e.briefkopf?.zeile ? (e.briefkopf.name ?? '') : '')).slice(0, 250);
   if (leer(post.werte.von) && von) werte.von = von;
   const datum = e.angaben.datum;
-  // Noch der Tag, an dem die Post ankam: Den hat beim Anlegen niemand gewählt.
-  if (datum && datum.sicherheit !== 'niedrig' && post.werte.datum === post.erstellt.slice(0, 10) && datum.wert !== post.werte.datum)
+  // Noch der Tag (Ortszeit), an dem die Post ankam: Den hat beim Anlegen niemand gewählt.
+  if (datum && datum.sicherheit !== 'niedrig' && post.werte.datum === tagIn(new Date(post.erstellt)) && datum.wert !== post.werte.datum)
     werte.datum = datum.wert;
   const name = x.absender || von;
   const betreff = [x.typName, name].filter(Boolean).join(' – ').slice(0, 250);

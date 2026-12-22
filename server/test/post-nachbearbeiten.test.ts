@@ -89,6 +89,9 @@ describe('Neue Post nachbearbeiten (#2186)', () => {
     assert.deepEqual(postWerte(post, e, x), {});
     const neu = { erstellt: '2026-01-15T08:00:00Z', werte: { von: null, datum: '2026-01-15', betreff: 'brief' } };
     assert.deepEqual(postWerte(neu, e, x), { von: 'Stadtwerke Muster', datum: '2026-01-14', betreff: 'Rechnung – Stadtwerke Muster' });
+    // Kurz nach Mitternacht angekommen: In UTC ist noch der Vortag.
+    const nachts = { erstellt: '2026-01-15T23:30:00Z', werte: { von: null, datum: '2026-01-16', betreff: 'brief' } };
+    assert.equal(postWerte(nachts, e, x).datum, '2026-01-14');
   });
 
   it('Dateinamen vom Scanner erkennen', () => {
