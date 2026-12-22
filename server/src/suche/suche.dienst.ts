@@ -10,6 +10,7 @@ import {
   falte,
   istMeintest,
   liesWortgruppe,
+  wortgruppenNachUpdate,
   MEINTEST_STANDARD,
   suchbegriffe,
   variantenVon,
@@ -177,12 +178,12 @@ export class SucheDienst {
   private synonymZwischen: { zeit: number; gruppen: string[][] } | null = null;
   private async synonymGruppen(): Promise<string[][]> {
     if (!this.synonymZwischen || Date.now() - this.synonymZwischen.zeit > 60_000)
-      this.synonymZwischen = { zeit: Date.now(), gruppen: (await this.repo.synonyme()).map((g) => g.woerter) };
+      this.synonymZwischen = { zeit: Date.now(), gruppen: (await this.repo.synonyme()).filter((g) => g.aktiv).map((g) => g.woerter) };
     return this.synonymZwischen.gruppen;
   }
   /** Nur die Wörter der Gruppen, frisch gelesen (#1548: Suche in der Symbolauswahl einer Ansicht). */
   async gleichbedeutendeWoerter(): Promise<string[][]> {
-    return (await this.repo.synonyme()).map((g) => g.woerter);
+    return (await this.repo.synonyme()).filter((g) => g.aktiv).map((g) => g.woerter);
   }
   /** Varianten der Begriffe einer einfachen Suche: gleichbedeutende Wörter und die Schreibweise ohne Bindestrich. */
   async suchVarianten(texte: Array<string | undefined>): Promise<Varianten> {
@@ -264,13 +265,18 @@ export class SucheDienst {
     if (g.fehler) throw new Fachfehler(422, g.fehler);
     return g.woerter;
   }
-  /** Neue eigene Gruppe; die Antwort nennt ihre Id (`id`, #992: die Werkbank öffnet sie danach). */
+  /**
+   * Neue eigene Gruppe; die Antwort nennt ihre Id (`id`, #992: die Werkbank öffnet sie danach). Mit `kopieVon` („Als eigene
+   * Gruppe übernehmen“, #2314) schaltet Ablago die Gruppe des Pakets ab – sonst gälten beide.
+   */
   async legeSynonymAn(e: unknown, von: string) {
     const woerter = this.wortgruppe((e as { woerter?: unknown } | null)?.woerter);
     if ((await this.repo.synonyme()).filter((g) => g.quelle === 'werkbank').length >= SYNONYM_GRUPPEN_MAX)
       throw new Fachfehler(422, t('meldungen.dienst.hoechstens-eigene-gruppen', { SYNONYM_GRUPPEN_MAX }));
     const id = randomUUID();
     await this.repo.legeSynonymAn({ id, woerter, quelle: 'werkbank' });
+    const kopieVon = (e as { kopieVon?: unknown }).kopieVon;
+    if (typeof kopieVon === 'string') await this.repo.schalteSynonym(kopieVon, false);
     this.synonymZwischen = null;
     protokoll.modul('werkbank').info('Suche: gleichbedeutende Wörter angelegt', { von, woerter: woerter.length });
     return { ...(await this.sucheStand()), id };
@@ -300,13 +306,25 @@ export class SucheDienst {
     protokoll.modul('werkbank').info('Suche: gleichbedeutende Wörter entfernt', { von });
     return this.sucheStand();
   }
-  /** Wortlisten eines Pakets (#356): ersetzen alle Gruppen dieses Pakets; leer = entfernen. */
-  async setzePaketSynonyme(paket: string, gruppen: string[][]) {
-    await this.repo.setzeSynonyme(paket, gruppen);
+  /** Gruppe eines Pakets ein- oder abschalten (#2314). */
+  async schalteSynonym(id: string, e: unknown, von: string) {
+    const aktiv = (e as { aktiv?: unknown } | null)?.aktiv;
+    if (typeof aktiv !== 'boolean') throw new Fachfehler(422, t('meldungen.dienst.aktiv-true-oder-false'));
+    if (!(await this.repo.schalteSynonym(id, aktiv))) throw new Fachfehler(404, t('meldungen.dienst.diese-gruppe-gibt-es'));
+    this.synonymZwischen = null;
+    protokoll.modul('werkbank').info('Suche: Wortgruppe eines Pakets geschaltet', { von, id, an: aktiv });
+    return this.sucheStand();
+  }
+  /**
+   * Wortlisten eines Pakets (#356): ersetzen alle Gruppen dieses Pakets; leer = entfernen. Abgeschaltete bleiben aus
+   * (#2314), gemessen an `vorher` (ohne Angabe: der Stand jetzt).
+   */
+  async setzePaketSynonyme(paket: string, gruppen: string[][], vorher?: Array<{ woerter: string[]; aktiv: boolean }>) {
+    await this.repo.setzeSynonyme(paket, wortgruppenNachUpdate(vorher ?? (await this.paketSynonyme(paket)), gruppen));
     this.synonymZwischen = null;
   }
-  async paketSynonyme(paket: string): Promise<string[][]> {
-    return (await this.repo.synonyme()).filter((g) => g.quelle === paket).map((g) => g.woerter);
+  async paketSynonyme(paket: string): Promise<Array<{ woerter: string[]; aktiv: boolean }>> {
+    return (await this.repo.synonyme()).filter((g) => g.quelle === paket).map(({ woerter, aktiv }) => ({ woerter, aktiv }));
   }
   async woerterNeu(von: string) {
     const t0 = Date.now();

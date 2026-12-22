@@ -104,7 +104,7 @@ export const listenSeiten = {
   sichten: ({ id, d, z }) => ({
     liste: <SichtenListe offen={id} pakete={z.pakete.stand?.installiert ?? []} />,
     rechts: id ? (
-      <SichtEditor key={`${id}-${d.sicht(id)?.geaendert ?? ''}`} id={id} />
+      <SichtEditor key={`${id}-${d.sicht(id)?.geaendert ?? ''}`} id={id} pakete={z.pakete.stand?.installiert ?? []} />
     ) : (
       waehle(t('werkbank.werkbank.waehle-links-eine-ansicht'))
     ),

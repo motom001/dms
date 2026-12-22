@@ -47,6 +47,8 @@ export interface SichtDaten {
 }
 export interface Sicht extends SichtDaten {
   id: string;
+  /** Abgeschaltet (#2314): fehlt samt Unteransichten in der Ablage und bei allen Benutzern, bleibt in der Werkbank. */
+  aus?: true;
   erstellt: string;
   geaendert: string;
   /** Nur für Benutzer (#148): wirksame Rechte an der Sicht; die Regeln selbst sehen nur Administratoren. */

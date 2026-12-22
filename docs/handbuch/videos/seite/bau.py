@@ -47,9 +47,7 @@ for vid, z in (zeiten_lesen(sys.argv[5]) if len(sys.argv) > 5 else {}).items():
     ZEITEN_EN.setdefault(vid, z)
 
 T = {
- 'de': dict(lang='de', title='Videos zu Ablago', desc='Kurze Videos zu den Funktionen von Ablago, ohne Tracking und ohne Cookies.', home='/', nav='Hauptnavigation',
-   site='https://ablago.app', site_l='Webseite', help='https://help.ablago.app', help_l='Hilfe', cat_l='Katalog', lang_group='Sprache',
-   sprache='<span aria-current="true">DE</span><a href="/en/" hreflang="en" lang="en" title="English">EN</a>',
+ 'de': dict(lang='de', title='Videos zu Ablago', desc='Kurze Videos zu den Funktionen von Ablago, ohne Tracking und ohne Cookies.', home='/',
    vorspann='Zum Zuschauen', h1='Ablago in kurzen Videos',
    unter='Jede Funktion in einer halben Minute bis ein paar Minuten gezeigt, mit erfundenen Beispieldaten. Die Videos entstehen bei jeder neuen Version automatisch neu und zeigen immer die aktuelle Oberfläche. Fehler entdeckt? Unter jedem Video kannst du ihn melden.',
    melden='Fehler im Video entdeckt?', melden_issue='Auf GitHub melden', melden_mail='per E-Mail',
@@ -62,11 +60,8 @@ T = {
    v_hilfe='Steht in Ablago unter Werkbank › Übersicht.', zuruecksetzen='Filter zurücksetzen',
    ein='Video', mehr='Videos', keins='Kein Video passt zu diesen Filtern.', abspielen='abspielen',
    weiter='Im Handbuch weiterlesen ›', laden='Video herunterladen (MP4)', zurueck='‹ Alle Videos', schritte='Schritte im Video', seit='Seit Version', aufg='aufgenommen mit', neu_in='Was in Version {v} neu war', neu_bereich='Neu in {v}', neu='Neu',
-   footer='Ablago · Dokumentenablage für zu Hause und kleine Betriebe · Videos: <a href="https://creativecommons.org/licenses/by/4.0/deed.de" rel="license">CC BY 4.0</a>, Ablago-Projekt. Du darfst die Videos gern teilen, zeigen und in eigenen Videos weiterverwenden, auch zugeschnitten oder übersetzt. Wir bitten nur um die Nennung „Ablago“ und einen Link auf <a href="https://ablago.app">ablago.app</a>. Wir freuen uns über jede Verwendung!',
-   links=[('https://ablago.app','Webseite'),('https://ablago.app/impressum.html','Impressum'),('https://ablago.app/datenschutz.html#videos','Datenschutz'),('https://github.com/motom001/dms','Quellcode')]),
- 'en': dict(lang='en', title='Ablago videos', desc='Short videos about the features of Ablago, without tracking and without cookies.', home='/en/', nav='Main navigation',
-   site='https://ablago.app/en/', site_l='Website', help='https://help.ablago.app/en/', help_l='Help', cat_l='Catalog', lang_group='Language',
-   sprache='<a href="/" hreflang="de" lang="de" title="Deutsch">DE</a><span aria-current="true">EN</span>',
+   footer='Videos: <a href="https://creativecommons.org/licenses/by/4.0/deed.de" rel="license">CC BY 4.0</a>, Ablago-Projekt. Du darfst die Videos gern teilen, zeigen und in eigenen Videos weiterverwenden, auch zugeschnitten oder übersetzt. Wir bitten nur um die Nennung „Ablago“ und einen Link auf <a href="https://ablago.app">ablago.app</a>. Wir freuen uns über jede Verwendung!'),
+ 'en': dict(lang='en', title='Ablago videos', desc='Short videos about the features of Ablago, without tracking and without cookies.', home='/en/',
    vorspann='Watch', h1='Ablago in short videos',
    unter='Each feature shown in half a minute to a few minutes, with made-up sample data. The videos are recorded again automatically with every new version and always show the current interface. Found a mistake? You can report it below each video.',
    warum=[('No tracking','The videos are stored on our own web space in Germany. No YouTube, no cookies, no statistics.'),
@@ -79,11 +74,12 @@ T = {
    weiter='Continue in the manual ›', laden='Download video (MP4)', zurueck='‹ All videos', schritte='Steps in the video', seit='Since version', aufg='recorded with', neu_in='What was new in version {v}', neu_bereich='New in {v}', neu='New',
    melden='Found a mistake in the video?', melden_issue='Report it on GitHub', melden_mail='by email',
    betreff='Mistake in video: {titel}', mailtext='Hello Thomas,\n\nin the video "{titel}" I noticed a mistake at {zeit}:\n\n\n\nPage: {url}\n\nThank you!',
-   footer='Ablago · document filing for home and small businesses · Videos: <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a>, Ablago project. You are welcome to share and show the videos and to use them in your own videos, also cut or translated. We only ask you to name “Ablago” and link to <a href="https://ablago.app">ablago.app</a>. We are happy about every use!',
-   links=[('https://ablago.app/en/','Website'),('https://ablago.app/en/legal-notice.html','Legal notice'),('https://ablago.app/en/privacy.html#videos','Privacy'),('https://github.com/motom001/dms','Source code')]),
+   footer='Videos: <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a>, Ablago project. You are welcome to share and show the videos and to use them in your own videos, also cut or translated. We only ask you to name “Ablago” and link to <a href="https://ablago.app">ablago.app</a>. We are happy about every use!'),
 }
 
-CSS = open(os.path.join(HIER, 'seite.css'), encoding='utf-8').read()
+# Gemeinsamer Kopf und Fuß aller Ablago-Seiten; geschrieben von motom001/dms-website (werkzeuge/rahmen.py), dort ändern.
+RAHMEN = os.path.join(HIER, 'rahmen')
+CSS = open(os.path.join(RAHMEN, 'rahmen.css'), encoding='utf-8').read() + open(os.path.join(HIER, 'seite.css'), encoding='utf-8').read()
 JS = open(os.path.join(HIER, 'seite.js'), encoding='utf-8').read()
 e = html.escape
 
@@ -98,10 +94,15 @@ def daten(sp):
                         schritte=[[t, x] for t, x in zip(zeiten, texte)]))
     return out
 
+def rahmen(teil, sp):
+    text = open(os.path.join(RAHMEN, f'{teil}.{sp}.html'), encoding='utf-8').read().rstrip()
+    # Der Datenschutzhinweis der Webseite hat einen eigenen Abschnitt für die Videos.
+    return (text.replace('{{DE}}', '/').replace('{{EN}}', '/en/').replace('{{ZUSATZ}}', f"<p>{T[sp]['footer']}</p>")
+            .replace('datenschutz.html"', 'datenschutz.html#videos"').replace('privacy.html"', 'privacy.html#videos"'))
+
 def seite(sp):
     t = T[sp]
     warum = ''.join(f'<div><b>{e(a)}</b>{e(b)}</div>' for a, b in t['warum'])
-    links = ''.join(f'<li><a href="{u}">{e(l)}</a></li>' for u, l in t['links'])
     texte = {k: t[k] for k in ('alle','ein','mehr','keins','abspielen','weiter','laden','zurueck','schritte','seit','neu_in','neu_bereich','neu','title','home','melden','melden_issue','melden_mail','betreff','mailtext')}
     texte['version'] = VERSION
     return f'''<!doctype html>
@@ -119,18 +120,7 @@ def seite(sp):
 <style>{CSS}</style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="zeichen" viewBox="0 0 96 96"><path d="M12 60H28c4 8 11 12 20 12s16-4 20-12H84v16a6 6 0 0 1-6 6H18a6 6 0 0 1-6-6Z" fill="currentColor"/><g transform="rotate(-12 48 32)"><rect x="33" y="12" width="30" height="40" rx="4" fill="#E8A33D"/></g></symbol></defs></svg>
-<nav aria-label="{t['nav']}">
-  <div class="innen">
-    <a class="marke" href="{t['home']}"><svg width="34" height="34" viewBox="0 0 96 96" aria-hidden="true"><rect width="96" height="96" rx="21" fill="var(--kachel)"/><use href="#zeichen" style="color:#FFFFFF"/></svg>Ablago <small>Videos</small></a>
-    <div class="navlinks">
-      <a href="{t['site']}" class="optional">{t['site_l']}</a>
-      <a href="{t['help']}">{t['help_l']}</a>
-      <a href="https://catalog.ablago.app" class="optional">{t['cat_l']}</a>
-      <div class="sprache" role="group" aria-label="{t['lang_group']}">{t['sprache']}</div>
-    </div>
-  </div>
-</nav>
+{rahmen('kopf', sp)}
 <main>
   <div id="liste">
   <section class="kopf">
@@ -167,12 +157,7 @@ def seite(sp):
   </div>
   <section id="detail" hidden><div class="innen" id="detail-innen"></div></section>
 </main>
-<footer>
-  <div class="innen">
-    <p>{t['footer']}</p>
-    <ul>{links}</ul>
-  </div>
-</footer>
+{rahmen('fuss', sp)}
 <script id="daten" type="application/json">{json.dumps(daten(sp), ensure_ascii=False)}</script>
 <script id="texte" type="application/json">{json.dumps(texte, ensure_ascii=False)}</script>
 <script>{JS}</script>

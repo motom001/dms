@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { Fenster, FensterSchritt, FensterSchritte, Knopf, KnopfLink } from '../bausteine';
-import { aktualisierungsRunde, haengenAn, type RundenEintrag } from '../../../shared/src/pakete';
-import { paketeApi, type PaketVorschau } from '../api/pakete';
+import { haengenAn } from '../../../shared/src/pakete';
+import { paketeApi } from '../api/pakete';
 import { useDaten } from '../daten';
 import { Hilfe } from '../Hilfe';
 import { geheZu, Link } from '../ort';
@@ -9,6 +9,7 @@ import { t } from '../sprache';
 import { archivNeuText } from './paket-vorschau/teile';
 import { Kopf } from './Kopf';
 import { alsMeldung, sicherungVorher, VorschauBlock, type Meldung, type VorschauAntwort } from './PaketVorschau';
+import { useVorschauen, zaehler, type Eintrag, type Lauf, type LadeStand, type Zaehler } from './pakete/alle-lauf';
 import type { PaketeZustand } from './paketeZustand';
 
 /**
@@ -21,10 +22,11 @@ import type { PaketeZustand } from './paketeZustand';
  * Im großen Fenster (#2184): Schritte in der Mitte, Hinweis und Knöpfe unten fest. Fehlt bei einem Paket noch eine
  * Bestätigung, hält das die anderen nicht auf: „13 aktualisieren, Trennblatt später“ steht neben „Alle 14 aktualisieren“.
  * Was später kommt, und was davon abhängt, bleibt auf seiner Version.
+ *
+ * Die Vorschau lädt einmal beim Öffnen, mit Fortschritt je Paket; Zusammenfassung und Fortschritt zählen aus dem Lauf
+ * selbst (#2311, pakete/alle-lauf.ts).
  */
 
-type Eintrag = RundenEintrag<PaketVorschau>;
-type Lauf = { zustand: 'wartet' | 'laeuft' | 'fertig' | 'fehler' | 'ausgelassen'; text?: string; gruende?: string[] };
 /** Zustand ohne eigenen Text (fertig, Fehler und ausgelassen bringen ihren mit). */
 const ZUSTAND: Record<Lauf['zustand'], () => string> = {
   wartet: () => t('werkbank.pakete.alle.wartet'),
@@ -61,31 +63,13 @@ async function aktualisiere(e: Eintrag, x: VorschauAntwort | null | undefined): 
 
 export function AlleAktualisieren({ z }: { z: PaketeZustand }) {
   const d = useDaten();
-  const [geladen, setGeladen] = useState<Eintrag[] | null>(null);
   const [antworten, setAntworten] = useState<Record<string, VorschauAntwort | null>>({});
   const [lauf, setLauf] = useState<Record<string, Lauf> | null>(null);
   const [fertig, setFertig] = useState(false);
   const [meldung, setMeldung] = useState<Meldung>();
-  const katalogUrl = z.stand?.katalogUrl ?? '';
   // Die Runde steht fest, sobald sie anfängt: Updates während der Runde ändern die Liste nicht mehr.
   const [updates] = useState(() => z.updates);
-  useEffect(() => {
-    if (!z.stand) return;
-    let aktuell = true;
-    void Promise.all(
-      updates.map((u) =>
-        paketeApi.paketVorschau({ id: u.id, version: u.neu, quelle: u.quelle === katalogUrl ? undefined : u.quelle }).then(
-          (v) => ({ u, v, fehler: null }),
-          (e: unknown) => ({ u, v: null, fehler: (e as Error).message }),
-        ),
-      ),
-    ).then((l) => {
-      if (aktuell) setGeladen(aktualisierungsRunde(l, (q) => q === katalogUrl));
-    });
-    return () => {
-      aktuell = false;
-    };
-  }, [updates, katalogUrl, z.stand]);
+  const { geladen, laden } = useVorschauen(updates, z.stand?.katalogUrl);
   const reihe = geladen ?? [];
   const moeglich = reihe.filter((e) => e.v && !e.probleme.length);
   // Je Paket eine feste Rückmeldung für den Block – sonst meldet er bei jedem Zeichnen.
@@ -154,7 +138,7 @@ export function AlleAktualisieren({ z }: { z: PaketeZustand }) {
       </div>
     );
   const laeuft = !!lauf && !fertig;
-  const n = zaehler(moeglich, lauf);
+  const n = zaehler(lauf);
   return (
     <div className="einspaltig">
       {kopf}
@@ -171,11 +155,18 @@ export function AlleAktualisieren({ z }: { z: PaketeZustand }) {
               {t('werkbank.pakete.alle.weiter')}
             </Knopf>
           ) : lauf ? undefined : (
-            <Knoepfe moeglich={moeglich.length} offen={offen} bereit={bereit.length} zu={zu} los={los} />
+            <Knoepfe
+              moeglich={geladen ? moeglich.length : updates.length}
+              laedt={!geladen}
+              offen={offen}
+              bereit={bereit.length}
+              zu={zu}
+              los={los}
+            />
           )
         }>
         {!geladen ? (
-          <p className="leise">{t('werkbank.pakete.alle.lade', { anzahl: updates.length })}</p>
+          <LadeFortschritt staende={laden} />
         ) : lauf ? (
           <Fortschritt reihe={moeglich} lauf={lauf} />
         ) : (
@@ -186,11 +177,27 @@ export function AlleAktualisieren({ z }: { z: PaketeZustand }) {
   );
 }
 
-type Zaehler = (x: Lauf['zustand']) => number;
-const zaehler =
-  (reihe: Eintrag[], lauf: Record<string, Lauf> | null): Zaehler =>
-  (x) =>
-    lauf ? reihe.filter((e) => lauf[e.u.id]?.zustand === x).length : 0;
+/** Solange die Vorschau lädt (#2311): wie viele Pakete schon geprüft sind, aufklappbar je Paket. */
+function LadeFortschritt({ staende }: { staende: LadeStand[] }) {
+  const fertig = staende.filter((x) => x.zustand !== 'laedt').length;
+  return (
+    <div className="stapel">
+      <p role="status">{t('werkbank.pakete.alle.lade-fortschritt', { fertig, anzahl: staende.length })}</p>
+      <progress max={staende.length} value={fertig} aria-label={t('werkbank.pakete.alle.fortschritt')} />
+      <details>
+        <summary>{t('werkbank.pakete.alle.lade-details')}</summary>
+        <p className="leise">{t('werkbank.pakete.alle.lade-text')}</p>
+        <ul>
+          {staende.map((x) => (
+            <li key={x.id}>
+              {x.name} {x.von} → {x.auf}: {t(`werkbank.pakete.alle.lade-${x.zustand}`)}
+            </li>
+          ))}
+        </ul>
+      </details>
+    </div>
+  );
+}
 
 /** Die Zusammenfassung oben im Fenster, sobald die Runde fertig ist. */
 function Summe({ n }: { n: Zaehler }) {
@@ -224,12 +231,15 @@ function fussHinweis({ meldung, fertig, n, offen }: { meldung: Meldung | undefin
  */
 function Knoepfe({
   moeglich,
+  laedt,
   offen,
   bereit,
   zu,
   los,
 }: {
   moeglich: number;
+  /** Die Vorschau lädt noch: Der Hauptknopf nennt schon alle, ist aber gesperrt. */
+  laedt: boolean;
   offen: Eintrag[];
   bereit: number;
   zu(): void;
@@ -247,7 +257,11 @@ function Knoepfe({
       )}
       <Knopf
         art="haupt"
-        gesperrt={!moeglich || (offen.length > 0 && t('werkbank.pakete.alle.offen', { anzahl: offen.length }))}
+        gesperrt={
+          laedt
+            ? t('werkbank.pakete.alle.lade-gesperrt')
+            : !moeglich || (offen.length > 0 && t('werkbank.pakete.alle.offen', { anzahl: offen.length }))
+        }
         onClick={() => los(false)}>
         {t('werkbank.pakete.alle.alle-n', { anzahl: moeglich })}
       </Knopf>

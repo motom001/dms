@@ -284,7 +284,7 @@ If the update brings a field with a key you already used yourself in the folder 
 
 ### Updating all packages { #alle-pakete-aktualisieren }
 
-If there is something new for several packages, the button **Update all (3)** appears in the tab **New versions**. It opens **a large window** over the page with one joint preview in steps:
+If there is something new for several packages, the button **Update all (3)** appears in the tab **New versions**. It opens **a large window** over the page. First Ablago loads the previews of the packages and shows how far it is (“Preview 3 of 8 …”, expandable per package). Then there is one joint preview in steps:
 
 - **Without asking** – the packages that need nothing from you, summed up in one step. "Show all" lists them; click a package to see what changes, as in the single preview.
 - **Needs your consent** – one numbered card per package with what you need to decide or confirm: the same confirmations as for a single update, that is new [permissions](#rechte-eines-pakets), a [conversion](#umbau) with its questions, a publisher set for the first time ([publisher](#herausgeber)), the origin of packages outside the official catalogue and names that already exist. Only what goes beyond what the installed version was already allowed is asked; an update with the same permissions runs without asking.

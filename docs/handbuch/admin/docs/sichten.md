@@ -150,6 +150,10 @@ Unter den Berechtigungen prüfst du, was ein Benutzer an der Ansicht darf – mi
 - **Umbenennen** eines Mappentyps benennt seine eigene Ansicht mit, solange sie noch genauso heißt wie er.
 - **Löschen** eines Mappentyps entfernt ihn aus allen Ansichten; eine Ansicht, die nur ihn hatte und keine Unteransichten, verschwindet mit.
 
+## Ansicht aus einem Paket abschalten { #abschalten }
+
+Ansichten aus einem [Paket](pakete.md) haben oben den Schalter **Aktiv**. Ausgeschaltet fehlen die Ansicht und ihre Unteransichten in der Ablage und auf der Startseite, für alle Benutzer. In der Werkbank steht sie weiter im Baum, mit dem Vermerk *aus*, und du kannst sie jederzeit wieder einschalten. Der Schalter gilt sofort und bleibt über Updates des Pakets, anders als beim Löschen. Eine abgeschaltete Ansicht zählt auch nicht für das Recht **E**: Was jemand nur über sie mitnehmen durfte, darf er dann nicht mehr.
+
 ## Ansicht löschen
 
 **Ansicht löschen** entfernt nur die Ansicht, keine Mappen. Ihre Unteransichten rücken eine Ebene nach oben, an ihre Stelle. Ohne Ansicht sind Mappen weiter über „Zu erledigen“, Verweise und die Suche in anderen Ansichten erreichbar.

@@ -1,7 +1,14 @@
 /** Ansicht wählen am Handy (#498): Abschnitte, Anheften, Ausblenden, zuletzt benutzt, Suche. */
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { ansichtAbschnitte, merkeZuletzt, ohneVerwaltungsAnsichten, umschalten, ZULETZT_MAX } from '../../shared/src/ansichtwahl';
+import {
+  ansichtAbschnitte,
+  merkeZuletzt,
+  ohneAbgeschaltete,
+  ohneVerwaltungsAnsichten,
+  umschalten,
+  ZULETZT_MAX,
+} from '../../shared/src/ansichtwahl';
 import type { Sicht } from '../../shared/src/sichten';
 
 let pos = 0;
@@ -140,5 +147,15 @@ describe('Ansichten der Verwaltung in der Ablage (#2001)', () => {
 
   it('ohne Systemtypen bleibt alles, wie es ist', () => {
     assert.equal(ohneVerwaltungsAnsichten(SICHTEN, []), SICHTEN);
+  });
+});
+
+describe('Abgeschaltete Ansichten (#2314)', () => {
+  it('fehlen samt Unteransichten; die geöffnete bleibt', () => {
+    const mit = SICHTEN.map((x) => (x.id === 'fz' ? { ...x, aus: true as const } : x));
+    const ids = (l: Sicht[]) => l.map((x) => x.id);
+    assert.deepEqual(ids(ohneAbgeschaltete(mit)), ['post', 'haus', 'h1', 'vers']);
+    assert.deepEqual(ids(ohneAbgeschaltete(mit, 'fz1')), ['post', 'fz1', 'haus', 'h1', 'vers']);
+    assert.equal(ohneAbgeschaltete(SICHTEN), SICHTEN);
   });
 });
