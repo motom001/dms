@@ -7,6 +7,8 @@
   "name.uebernehmen.rechts": "Mappe",
   "name.konto.links": "Bereiche",
   "name.konto.rechts": "Einstellung",
+  "name.entdecken.links": "Themen",
+  "name.entdecken.rechts": "Karte",
   "griff.einklappen": "{name} einklappen",
   "griff.ziehen": "{name} einklappen. Ziehen ändert die Breite – auch an der ganzen Trennlinie –, Doppelklick oder die Taste Pos1 stellt die Standardbreite her.",
   "griff.wert": "{px} Pixel",

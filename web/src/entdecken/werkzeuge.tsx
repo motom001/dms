@@ -119,6 +119,8 @@ export function EntdeckenWerkzeuge() {
         neu: false,
         ausgeblendet: false,
         clients: false,
+        verwalten: false,
+        handy: false,
         ziel: { anker, seite: location.pathname },
       });
     }

@@ -345,9 +345,6 @@ function kontoSeiten() {
     seite('Schnittstellen', '/profil/schnittstellen/api-schluessel', (p) => p.getByRole('heading', { name: 'API-Schlüssel' }).waitFor()),
     seite('Abwesenheit', '/profil/abwesenheit', (p) => p.getByRole('switch', { name: 'Abwesend' }).waitFor()),
     seite('Fehler melden', '/profil/fehler-melden', (p) => p.getByLabel('Was ist passiert?').waitFor()),
-    seite('Ablago entdecken', '/entdecken', (p) => p.getByRole('region', { name: 'Tipps' }).getByRole('link').first().waitFor(), [
-      'main.rumpf',
-    ]),
     seite(
       'Benutzermenü',
       '/ablage/start',

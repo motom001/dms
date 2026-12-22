@@ -1050,13 +1050,15 @@ async function main() {
     await k.close();
   }
 
-  // Ablago entdecken (#831, #832): die Seite und der erste Schritt des Rundgangs (gestartet von dort).
+  // Ablago entdecken (#831, #832, #2405): das Fenster und der erste Schritt des Rundgangs (gestartet von dort).
   {
     const k = await kontext(true, BREITE, HOEHE);
     const s = await k.newPage();
     await geheZu(s, '/entdecken');
-    await s.getByRole('heading', { name: w('Ablago entdecken'), level: 1 }).waitFor();
-    await bild(s, 'entdecken', { fullPage: true });
+    const kasten = s.getByRole('dialog', { name: w('Ablago entdecken') });
+    await kasten.getByRole('button', { name: w('Verstanden') }).waitFor();
+    await bild(s, 'entdecken');
+    await geheZu(s, '/entdecken/rundgaenge');
     await s
       .getByRole('button', { name: w('Rundgang starten') })
       .first()

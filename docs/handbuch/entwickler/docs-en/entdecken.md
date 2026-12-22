@@ -111,6 +111,8 @@ texte/en/entdecken.json      further languages, e.g. English, pt-BR …
 
 Text under `tipp.<key>`: at most 160 characters and two sentences, addressing the reader as “du”/“you”, only terms from the [glossary](https://github.com/motom001/dms/blob/main/docs/glossar.yml). **Every visible new feature brings its tip in the same PR** (with `ab_version` of the version in which it appears); the wording is checked in the ongoing quality control. At most 20 tips per package.
 
+**The card in the large window (#2405):** Every tip of Ablago also has a heading under `tipp.<key>.titel` (at most 40 characters, required in German and English) and an icon in `web/src/entdecken/symbole.ts`; tests report what is missing. Tips from packages and own tips show the sentence in large print and the icon of their topic. The tags come from the data: *New* from `ab_version`, *Works on a phone* from `handy` of the anchor (without an anchor the tip itself sets `handy: true`), *In the manual* from `handbuch`, *With a tour* from `rundgang`, *For administering* from `fuer`, plus the name of the package. The sketch showing where to find it follows from the beginning of the anchor (`stelleVon` in `web/src/entdecken/karten.ts`).
+
 #### Tips from packages { #paket-tipps }
 
 A package names `inhalt.tipps: inhalt/tipps.yaml`; the text is under `tipp.<key>` in the [package's language files](#paket-rundgaenge-sprachen) or (German only) directly in the file, and in Ablago the tips are called `<package>:<key>`.

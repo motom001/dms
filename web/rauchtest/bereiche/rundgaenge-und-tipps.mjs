@@ -203,8 +203,9 @@ rauchtest('Handy: Werkbank → Tipps, Tippflächen (#942)', { handy: true, als: 
 });
 
 rauchtest('Tipp „Erinnern“: öffnet eine lesbare Mappe und hebt „Mappe ▾“ hervor (#1307)', { als: LENA }, async (s) => {
-  await s.goto(BASIS + '/entdecken');
+  await s.goto(BASIS + '/entdecken/fristen');
   await s.getByRole('link', { name: /„Mappe ▾“ → „Erinnern“/ }).click();
+  await s.getByRole('button', { name: 'Zeig es mir' }).click();
   // Die zuletzt geänderte Mappe, die Lena lesen darf; die Stelle ist kurz hervorgehoben.
   await s.waitForURL(/\/ablage\/[^/]+\/[^/]+$/);
   await s.locator('[data-anker="mappe.aktionen"].anker-hervor').first().waitFor();
@@ -306,25 +307,6 @@ for (const handy of [false, true])
     assert.ok((await fenster.boundingBox()).height > 380);
     assert.ok(await fokusDrin());
   });
-
-for (const handy of [false, true])
-  rauchtest(
-    `${handy ? 'Handy' : 'Rechner'}: Ablago entdecken – „Rundgang starten“ steht in jeder Zeile gleich (#2399)`,
-    { als: LENA, handy },
-    async (s) => {
-      await s.goto(BASIS + '/entdecken');
-      await s.getByRole('button', { name: 'Rundgang starten' }).first().waitFor();
-      const lagen = await s.locator('.ent-rundgaenge > li').evaluateAll((l) =>
-        l.map((li) => {
-          const [text, knopf] = [li.querySelector('div'), li.querySelector('button')].map((e) => e.getBoundingClientRect());
-          return { links: Math.round(knopf.left), darunter: knopf.top >= text.bottom };
-        }),
-      );
-      assert.ok(lagen.length > 2, 'mehrere Rundgänge');
-      assert.equal(new Set(lagen.map((x) => x.links)).size, 1, `Knöpfe nicht untereinander: ${JSON.stringify(lagen)}`);
-      assert.deepEqual(new Set(lagen.map((x) => x.darunter)), new Set([handy]));
-    },
-  );
 
 /* ---------- #1512, #1522, #1523: Rundgänge beim ersten Besuch einer Seite ---------- */
 
@@ -447,8 +429,12 @@ for (const handy of [false, true])
     `${handy ? 'Handy' : 'Rechner'}: Tipp „So sehen Knöpfe aus“ öffnet die Seite im Handbuch (#1524)`,
     { als: LENA, handy },
     async (s) => {
-      await s.goto(BASIS + '/entdecken');
-      const tipp = s.getByRole('region', { name: 'Tipps' }).getByRole('link', { name: /^Blau, grün, mit Rand oder gestrichelt\?/ });
+      await s.goto(BASIS + '/entdecken/mappen');
+      await s
+        .getByRole('region', { name: 'Mappen' })
+        .getByRole('link', { name: /Was die Knöpfe bedeuten/ })
+        .click();
+      const tipp = s.getByRole('region', { name: 'Karte' }).getByRole('link', { name: 'Im Handbuch lesen' });
       await tipp.waitFor();
       assert.equal(await tipp.getAttribute('href'), '/hilfe/benutzer/knoepfe/');
       assert.equal(await tipp.getAttribute('target'), '_blank');
@@ -459,13 +445,9 @@ for (const handy of [false, true])
 
 /** Startet den Rundgang unter „Ablago entdecken“. */
 async function eigeneAnsichtStarten(s) {
-  await s.goto(BASIS + '/entdecken');
-  await s
-    .getByRole('region', { name: 'Rundgänge' })
-    .getByRole('listitem')
-    .filter({ hasText: 'Eigene Ansicht anlegen' })
-    .getByRole('button', { name: 'Rundgang starten' })
-    .click();
+  await s.goto(BASIS + '/entdecken/rundgaenge/eigene_ansicht');
+  await s.getByRole('region', { name: 'Karte' }).getByRole('heading', { name: 'Eigene Ansicht anlegen' }).waitFor();
+  await s.getByRole('button', { name: 'Rundgang starten' }).click();
 }
 
 rauchtest(
@@ -501,10 +483,10 @@ rauchtest(
 
 rauchtest('Ohne Verwaltungsrecht: keine Rundgänge und Tipps zur Werkbank (#1520, #2399)', { als: JONAS }, async (s) => {
   await rundgaengeGesehen(await sitzung(JONAS));
-  await s.goto(BASIS + '/entdecken');
+  await s.goto(BASIS + '/entdecken/rundgaenge');
   const rundgaenge = s.getByRole('region', { name: 'Rundgänge' });
   await rundgaenge.getByText('Mein Konto', { exact: false }).first().waitFor();
   for (const titel of ['Eigene Ansicht anlegen', 'Die Werkbank im Überblick'])
     assert.equal(await rundgaenge.getByText(titel).count(), 0, titel);
-  assert.equal(await s.getByRole('main').getByText('Werkbank').count(), 0, 'nirgends auf der Seite');
+  assert.equal(await s.getByRole('dialog', { name: 'Ablago entdecken' }).getByText('Werkbank').count(), 0, 'nirgends im Fenster');
 });

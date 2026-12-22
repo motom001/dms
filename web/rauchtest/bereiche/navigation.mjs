@@ -127,7 +127,7 @@ rauchtest('Benutzermenü: jeder Weg nur einmal – ohne Hilfe, Laufwerk und „A
   await s.getByRole('button', { name: /^Assistent öffnen/ }).click();
   await s.getByRole('radio', { name: /^Tipps/ }).click();
   await s.getByRole('dialog', { name: 'Assistent' }).getByRole('link', { name: 'Alle Tipps und Rundgänge ›' }).click();
-  await s.getByRole('heading', { name: 'Ablago entdecken', level: 1 }).waitFor();
+  await s.getByRole('dialog', { name: 'Ablago entdecken' }).waitFor();
 });
 
 rauchtest('Fehler melden: Bereich in „Mein Konto“, „Meine Meldungen“ offen und erledigt, nur eigene (#1331)', { als: JONAS }, async (s) => {
@@ -228,13 +228,8 @@ for (const handy of [false, true])
     { als: JONAS, handy, timeout: 60_000 },
     async (s) => {
       await ohneErstenRundgang();
-      await s.goto(BASIS + '/entdecken');
-      await s
-        .getByRole('region', { name: 'Rundgänge' })
-        .getByRole('listitem')
-        .filter({ hasText: 'Deine Ablage im Überblick' })
-        .getByRole('button', { name: 'Rundgang starten' })
-        .click();
+      await s.goto(BASIS + '/entdecken/rundgaenge/ablago');
+      await s.getByRole('button', { name: 'Rundgang starten' }).click();
       const rundgang = s.getByRole('dialog');
       const karte = s.locator('dialog.rundgang .rg-karte');
       const lagen = [];

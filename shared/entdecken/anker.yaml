@@ -222,7 +222,7 @@
 
 # ---------- Ablago entdecken ----------
 - anker: entdecken.rundgaenge
-  seite: /entdecken
+  seite: /entdecken/rundgaenge
   beschreibung: Abschnitt „Rundgänge“ auf der Seite „Ablago entdecken“
   handy: true
   clients: false

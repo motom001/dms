@@ -24,6 +24,8 @@ export const RUNDGANG_SCHRITTE_MAX = 8;
 export const RUNDGANG_TEXT_MAX = 200;
 /** Höchstens so lang ist ein Tipp (Zeichen); höchstens so viele bringt eine Quelle mit. */
 export const TIPP_TEXT_MAX = 160;
+/** Überschrift einer Karte (#2405): passt am Handy in eine Zeile. */
+const TIPP_TITEL_MAX = 40;
 export const TIPPS_MAX = 20;
 /** Ablagos eigene Quelle darf mehr Tipps haben als ein Paket. */
 export const TIPPS_MAX_ABLAGO = 60;
@@ -193,6 +195,10 @@ export interface Tipp {
   wenn?: TippWenn;
   /** Nur Ablagos eigene (#2398): Issue der Funktion – verbindet den Tipp mit den Release-Notizen („Was ist neu“). */
   issue?: number;
+  /** Nur Ablagos eigene (#2405): Überschrift der Karte unter „Ablago entdecken“, aus der Sprachdatei. */
+  titel?: string;
+  /** Geht am Handy, obwohl der Tipp auf keinen Anker zeigt (#2405, z. B. „Teilen“); sonst sagt es der Anker. */
+  handy?: boolean;
 }
 
 /** Ein Tipp, wie ihn die Person sieht (GET /api/entdecken). */
@@ -200,6 +206,8 @@ export interface TippAnzeige {
   schluessel: string;
   herkunft: Herkunft;
   bereich: TippBereich;
+  /** Überschrift der Karte (#2405); fehlt bei Tipps aus Paketen und eigenen. */
+  titel?: string;
   /** In der Sprache der Person. */
   text: string;
   /**
@@ -223,6 +231,10 @@ export interface TippAnzeige {
   ausgeblendet: boolean;
   /** Eignet sich für Clients (die Stelle gibt es dort auch); keine Werkbank- und Rundgang-Tipps. */
   clients: boolean;
+  /** Schlagworte (#2405): nur für Personen, die verwalten; geht auch am Handy; Name des Pakets, aus dem er kommt. */
+  verwalten: boolean;
+  handy: boolean;
+  paket?: string;
 }
 
 /** Antwort von GET /api/entdecken: alles, was die Person sehen darf. */
@@ -243,6 +255,8 @@ export interface EntdeckenStand {
    * Die Oberfläche startet sie auf ihrer Seite bzw. zeigt dort den stillen Hinweis (`leise`).
    */
   beimBesuch: Array<{ schluessel: string; seite: BesuchSeite; leise: boolean }>;
+  /** Rundgänge, die die Person schon gesehen hat (#2405). */
+  gesehen: string[];
 }
 
 /** Text aus der Sprachdatei (`entdecken.<schluessel>`); `undefined`, wenn es ihn nicht gibt. */
@@ -260,6 +274,7 @@ export const textSchluesselSchritt = (
   feld: 'titel' | 'text' | 'text-handy' | 'text-verwalten' | 'ort' | 'sonst-verwalten',
 ) => `entdecken.rundgang.${teil(r)}.${teil(s)}.${feld}`;
 export const textSchluesselTipp = (t: string) => `entdecken.tipp.${teil(t)}`;
+const textSchluesselTippTitel = (t: string) => `${textSchluesselTipp(t)}.titel`;
 
 /* ---------- Prüfen ---------- */
 
@@ -303,6 +318,7 @@ const FELDER_TIPP = new Set([
   'recht',
   'wenn',
   'issue',
+  'handy',
 ]);
 const VERSION = /^\d+\.\d+\.\d+$/;
 
@@ -692,6 +708,7 @@ function pruefeTipp(
     m(`${o2}: „ab_version“ muss eine Version wie 1.2.0 sein.`, 'ab_version');
   tippRecht(x.recht, fuer, o, o2, m);
   tippVorstellen(x, o, o2, m);
+  const titel = tippTitel(x, schluessel, o, o2, m);
   if (k.jetzt() > k.vorher()) return null;
   const frei = {
     ziel,
@@ -703,6 +720,8 @@ function pruefeTipp(
     recht: x.recht as string | undefined,
     wenn: x.wenn as TippWenn | undefined,
     issue: x.issue as number | undefined,
+    titel,
+    handy: x.handy === true || undefined,
   };
   return { schluessel, herkunft: o.herkunft, bereich, text: text!, fuer, ...ohneLeere(frei) };
 }
@@ -720,6 +739,20 @@ function tippVorstellen(x: Record<string, unknown>, o: TippPruefung, o2: string,
     m(`${o2}: „wenn“ gibt es nur an Ablagos eigenen Tipps, möglich: ${TIPP_WENN.join(', ')}.`, 'wenn');
   if (x.issue !== undefined && (o.herkunft !== 'ablago' || !Number.isInteger(x.issue) || Number(x.issue) < 1))
     m(`${o2}: „issue“ gibt es nur an Ablagos eigenen Tipps und ist eine Nummer.`, 'issue');
+}
+
+/** Überschrift und `handy` (#2405): nur an Ablagos eigenen Tipps; die Überschrift steht in jeder Sprachdatei. */
+function tippTitel(x: Record<string, unknown>, schluessel: string, o: TippPruefung, o2: string, m: Melde): string | undefined {
+  if (o.herkunft !== 'ablago') {
+    if (x.handy !== undefined) m(`${o2}: „handy“ gibt es nur an Ablagos eigenen Tipps.`, 'handy');
+    return undefined;
+  }
+  if (x.handy !== undefined && x.handy !== true) m(`${o2}: „handy“ ist true oder fehlt.`, 'handy');
+  const titel = o.texte?.(textSchluesselTippTitel(schluessel));
+  if (o.texte && !titel) m(`${o2}: Überschrift „${textSchluesselTippTitel(schluessel)}“ fehlt in der Sprachdatei.`);
+  else if (titel && titel.length > TIPP_TITEL_MAX)
+    m(`${o2}: Die Überschrift ist ${titel.length} Zeichen lang, höchstens ${TIPP_TITEL_MAX}.`);
+  return titel;
 }
 
 /** Wohin der Satz eines Tipps führt: genau eines von Anker (`ziel`), Rundgang oder Handbuchseite (#1524). */

@@ -4,7 +4,7 @@
  */
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { ablageUnterKonto } from '../src/profil/rueckweg';
+import { ablageUnterKonto, merkeVorEntdecken, vorEntdecken } from '../src/profil/rueckweg';
 
 describe('Ablage unter Mein Konto (#2198)', () => {
   it('behält eine Seite der Ablage samt Suche', () => {
@@ -16,5 +16,15 @@ describe('Ablage unter Mein Konto (#2198)', () => {
     assert.equal(ablageUnterKonto('/ablage', true), '/ablage/start');
     assert.equal(ablageUnterKonto('/ablage/', true), '/ablage/start');
     assert.equal(ablageUnterKonto('/ablage', false), '/ablage/eingang');
+  });
+});
+
+describe('Zurück aus „Ablago entdecken“ (#2405)', () => {
+  it('führt dorthin, wo man war – auch in die Werkbank; ohne Merker in die Ablage', () => {
+    assert.equal(vorEntdecken(), '/ablage');
+    merkeVorEntdecken('/werkbank/typen?bereiche');
+    assert.equal(vorEntdecken(), '/werkbank/typen?bereiche');
+    merkeVorEntdecken('/entdecken/post');
+    assert.equal(vorEntdecken(), '/ablage', 'nie zurück in das Fenster selbst');
   });
 });

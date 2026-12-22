@@ -7,6 +7,8 @@
   "name.uebernehmen.rechts": "Folder",
   "name.konto.links": "Areas",
   "name.konto.rechts": "Setting",
+  "name.entdecken.links": "Topics",
+  "name.entdecken.rechts": "Card",
   "griff.einklappen": "Collapse {name}",
   "griff.ziehen": "Collapse {name}. Drag to change the width – the whole divider line works too; double-click or the Home key restores the default width.",
   "griff.wert": "{px} pixels",

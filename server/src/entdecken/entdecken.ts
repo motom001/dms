@@ -177,12 +177,13 @@ function darfWerkbankSeite(b: Benutzer): (seite: string) => boolean {
 }
 
 /** Was an einem Tipp für alle gleich ist: Text und Weg dorthin. */
-function anzeige(x: Tipp, anker: readonly Anker[]): Omit<TippAnzeige, 'neu' | 'ausgeblendet'> {
+function anzeige(x: Tipp, anker: readonly Anker[], paketNamen: ReadonlyMap<string, string>): Omit<TippAnzeige, 'neu' | 'ausgeblendet'> {
   const a = x.ziel ? anker.find((y) => y.anker === x.ziel) : undefined;
   return {
     schluessel: x.schluessel,
     herkunft: x.herkunft,
     bereich: x.bereich,
+    ...(x.titel ? { titel: x.titel } : {}),
     text: x.text,
     ...(a?.seite
       ? { ziel: { anker: a.anker, seite: a.seite } }
@@ -195,6 +196,9 @@ function anzeige(x: Tipp, anker: readonly Anker[]): Omit<TippAnzeige, 'neu' | 'a
     ...(x.handbuch ? { handbuch: x.handbuch } : {}),
     ...(x.issue ? { issue: x.issue } : {}),
     clients: x.rundgang || x.handbuch ? false : !!a?.clients,
+    verwalten: x.fuer === 'verwalten',
+    handy: x.handy ?? !!a?.handy,
+    ...(paketNamen.has(x.herkunft) ? { paket: paketNamen.get(x.herkunft) } : {}),
   };
 }
 
@@ -443,6 +447,7 @@ export class Entdecken {
     const aus = new Set(stand.aus);
     const tippsAn = e[EINSTELLUNG.tippsAn] !== false;
     const bedingung = await this.bedingungen(b, q.tipps, stand, tippsAn && !o.vertretung);
+    const paketNamen = await this.paketNamen(q.tipps);
     // Tipps, die einen Rundgang starten, nur, wenn die Person ihn auch bekommt.
     const tipps = q.tipps
       .filter(
@@ -451,7 +456,7 @@ export class Entdecken {
           (!x.rundgang || rundgaenge.some((r) => r.schluessel === x.rundgang)),
       )
       .map((x) => ({
-        ...anzeige(x, q.anker),
+        ...anzeige(x, q.anker, paketNamen),
         neu: q.neu.get(x.schluessel) ?? istNeu(x, vorher, jetzt),
         ...bedingung.get(x.schluessel),
         ausgeblendet: aus.has(x.schluessel),
@@ -470,7 +475,14 @@ export class Entdecken {
       tippsAn,
       starten,
       beimBesuch: besuch,
+      gesehen: rundgaenge.map((r) => r.schluessel).filter((k) => merker[k]?.stand === 'gesehen'),
     };
+  }
+
+  /** Herkunft (`paket:<id>`) → Name des Pakets, für das Schlagwort an seinen Tipps (#2405). */
+  private async paketNamen(tipps: readonly Tipp[]): Promise<Map<string, string>> {
+    if (!tipps.some((x) => x.herkunft.startsWith('paket:'))) return new Map();
+    return new Map(((await this.o.pakete?.()) ?? []).map((p) => [`paket:${p.id}`, p.name]));
   }
 
   /** Tipp gezeigt, angeklickt (erledigt), mit × ausgeblendet oder auf „Ablago entdecken“ wieder eingeblendet. */

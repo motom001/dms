@@ -13,7 +13,7 @@ import { Messpanel } from './Messpanel';
 import { logoUrl, Marke, schriftzugVon } from './Marke';
 import { ApiDoku } from './profil/ApiDoku';
 import { KontoFenster } from './profil/KontoFenster';
-import { ablageUnterKonto, letzteAblage, merkeAblage } from './profil/rueckweg';
+import { ablageUnterKonto, letzteAblage, merkeAblage, merkeVorEntdecken } from './profil/rueckweg';
 import { Werkbank } from './werkbank/Werkbank';
 import { GeradeImModus } from './werkbank/GeradeImModus';
 import { Verwaltungsbalken } from './verwaltungsbalken';
@@ -29,7 +29,7 @@ import { UeberDms } from './UeberDms';
 import { ADMIN_START, startseiteVon } from '../../shared/src/startseite';
 import { t, tn } from './sprache';
 import { gebietsschema } from '../../shared/src/sprache';
-import { Entdecken } from './entdecken/Entdecken';
+import { EntdeckenFenster } from './entdecken/EntdeckenFenster';
 import { RundgangAnzeige } from './entdecken/Rundgang';
 import { EntdeckenWerkzeuge } from './entdecken/werkzeuge';
 import { useRundgangBeimBesuch } from './entdecken/besuch';
@@ -112,7 +112,9 @@ export function App() {
   useRundgangBeimBesuch({ pfad, aus: !!vertretung || !d.geladen || entdeckenSeite });
   // Rückweg aus „Mein Konto“ (#1302): die zuletzt besuchte Seite der Ablage.
   useEffect(() => {
-    if (bereich === 'ablage' && !entdeckenSeite && teile[0] === 'ablage') merkeAblage(pfad + suche);
+    if (teile[0] === 'ablage') merkeAblage(pfad + location.search);
+    // Aus „Ablago entdecken“ (#2405) geht es zurück, wo man war – auch in die Werkbank oder in „Mein Konto“.
+    if (['ablage', 'werkbank', 'profil'].includes(teile[0])) merkeVorEntdecken(pfad + location.search);
   }, [pfad, suche, bereich, entdeckenSeite]); // eslint-disable-line react-hooks/exhaustive-deps -- teile folgt aus pfad
   // Schriftgröße dieses Geräts (#69: gewählt in Profil → Darstellung). Nur anwenden, nicht speichern: Ob schon eine
   // gewählt wurde, entscheidet über die Frage vor dem ersten Rundgang (#1737).
@@ -140,17 +142,16 @@ export function App() {
     inhalt = <OhneModus paket={teile[1] === 'pakete' && new URLSearchParams(location.search).has('installieren')} />;
   else if (bereich === 'werkbank') inhalt = <Werkbank teile={teile} suchplatz={suchplatz} />;
   else if (teile[0] === 'api-doku') inhalt = <ApiDoku />;
-  else if (entdeckenSeite) inhalt = <Entdecken />;
   // Teilen → Ablago (#2002): nach dem Teilen aus einer anderen App, nach der Anmeldung.
   else if (teile[0] === 'teilen') inhalt = <Teilen />;
-  // Mein Konto (#2198): großes Fenster über der Ablage – darunter die zuletzt besuchte Seite der Ablage.
-  else if (kontoFenster) {
+  // Mein Konto (#2198), Ablago entdecken (#2405): großes Fenster, darunter die zuletzt besuchte Seite der Ablage.
+  else if (kontoFenster || entdeckenSeite) {
     const unten = new URL(ablageUnterKonto(letzteAblage(), d.einstellungen.startseite !== false), location.origin);
     inhalt = <Ablage teile={unten.pathname.split('/').filter(Boolean)} suche={unten.searchParams} />;
   } else inhalt = <Ablage teile={teile} suche={suche} />;
 
   return (
-    <div className={`rahmen ${entdeckenSeite ? 'entdecken-seite' : kontoFenster ? 'ablage' : bereich}`}>
+    <div className={`rahmen ${entdeckenSeite || kontoFenster ? 'ablage' : bereich}`}>
       {vertretung && (
         <div className="vertretungsbanner" role="alert">
           <p>
@@ -264,6 +265,7 @@ export function App() {
         {inhalt}
       </main>
       {d.geladen && kontoFenster && <KontoFenster teile={teile} />}
+      {d.geladen && entdeckenSeite && <EntdeckenFenster teile={teile} />}
       <PostAblage werkbank={bereich === 'werkbank'} />
       <PostKamera />
       <RundgangAnzeige />

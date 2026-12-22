@@ -58,15 +58,19 @@ The [assistant](assistent.md#tipps) at the bottom right shows the tip of the day
 
 ## The page “Discover Ablago” { #seite }
 
-You reach it via the [assistant](assistent.md#tipps) at the bottom right → **Tips** → **All tips and tours ›**. It begins with the sentence “What else Ablago can do, explained briefly.” and has these sections – each only with what you may use. Tours and tips about the Workbench are only shown to people who may administer the area in question:
-
-- **New since your last visit** – only if something new has arrived with an update.
-- **Tours** – Ablago's own and those of the installed packages; with **Start tour** you see one (again).
-- **Tips** – all tips by area (Search, Post, To do and deadlines, Folders, My account), with a small search box. A click on a tip shows the place.
+You reach it via the [assistant](assistent.md#tipps) at the bottom right → **Tips** → **All tips and tours ›**. It opens as a large window, like *My account*: **✕** at the top right or ++esc++ takes you back to where you were. It is built like a card index – one tip, one card – and only shows what you may use. Tours and tips about the Workbench are only shown to people who may administer the area in question.
 
 ![Discover Ablago](bilder/entdecken.png)
 
-Hidden tips stay listed here, marked *hidden*; **Show again** brings them back into the assistant. Even if you have switched the tip of the day off, you find everything here.
+- **On the left** you see how many tips you already know, and below that **For you today**, **Tours** and the topics: Search, Post, To do and deadlines, Folders, My account. The number says how many tips there you do not know yet; a tick means you know them all.
+- **In the middle** are the tips. **For you today** shows the tip of the day, three more and a tour you do not know yet. The search box finds tips from all topics.
+- **On the right** is the card. “This is where you find it” shows on a small sketch where the place is on the screen. **Show me** takes you there, **Read in the manual** opens the matching page, **Start tour** starts the tour. The links below the card take you to the next one.
+
+**Got it** files a tip under **I know this**; it no longer comes up as the tip of the day. **Show again** brings it back. Even if you have switched the tip of the day off, you find everything here.
+
+**Tags** are shown in small print on the tip: *New* (new since your last visit), *Works on a phone*, *In the manual*, *With a tour*, *For administering* or the name of the package it comes from. Click a tag above the list to see only the matching tips; a second click shows all of them again.
+
+On a phone you go step by step: the card of the day at the top, the topics as tiles below, then the list, then the card. **Back** and **Next** at the bottom move through the cards.
 
 ## What Ablago remembers
 

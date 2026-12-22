@@ -64,7 +64,7 @@ See also: [App password](#app-kennwort), [Sync](#abgleich).
 The prefilled value of a field when creating a folder, also with placeholders such as a number sequence.
 
 <a id="ablago-entdecken"></a>**Discover Ablago** (*Ablago entdecken*) · ✓ everyday word · everyone  
-Page in the user menu (next to Help) with everything else Ablago can do – what is new since the last visit, tours and all tips by area. Hidden tips stay visible there.  
+Large window with everything else Ablago can do – topics on the left, tips in the middle, the card of the chosen tip or tour on the right. Opens from the assistant under “Tips”; tips you already know stay visible there.  
 See also: [Tour](#rundgang), [Tip](#tipp).
 
 <a id="dms"></a>**DMS** · ~ with explanation · everyone  
@@ -199,6 +199,10 @@ A divider in a folder, e.g. General (with fields), Documents, Links or History. 
 <a id="tabelle"></a>**Table** (*Tabelle*) · ✓ everyday word · everyone  
 Field kind without a value of its own – shows, between the fields of a folder, the folders of another type that link to it, with the columns of a results list, e.g. the items of an invoice; below it "+ New" (such as "+ Item"). Only folders you may read; no totals.  
 See also: [Field kind](#feldart), [Tab](#register), [Result list](#trefferliste), [Link (field)](#verweis).
+
+<a id="schlagwort"></a>**Tag** (*Schlagwort*) · ✓ everyday word · everyone  
+Small word on a tip under “Discover Ablago” that says what kind it is – New, Works on a phone, In the manual, With a tour, For administering or the name of the package. A click above the list shows only the matching tips.  
+See also: [Tip](#tipp), [Discover Ablago](#ablago-entdecken).
 
 <a id="zieltyp"></a>**Target type** (*Zieltyp*) · ~ with explanation · administration  
 A folder type whose folders a link may point to; a link has one or several. With "all of the same type", several chosen folders stay with the type of the first one. Packages can also bring optional target types – types of another package that Ablago adds as soon as it is installed.  
