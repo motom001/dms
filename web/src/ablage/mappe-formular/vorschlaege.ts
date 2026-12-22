@@ -112,7 +112,7 @@ export function ausDokumentWege(z: Kern, setze: (k: string, v: Roh) => void) {
   return { uebernimmVorschlaege, vorschlagZuruecknehmen, alternativeUebernehmen, neuAnlegen: neuAnlegenWeg(z, setze) };
 }
 
-/** „Verstanden – bitte prüfen“ mit der Zahl der Vorschläge, dazu womit erkannt wurde. */
+/** „Verstanden – …“ mit der Zahl der Vorschläge, dazu womit erkannt wurde. */
 function meldungZu(r: TypVorschlaege, neu: Record<string, FeldVorschlag>, vorbelegt: number) {
   const n = Object.values(neu).filter((v) => v.art === 'eingetragen').length + vorbelegt;
   const alt = Object.values(neu).filter((v) => v.art === 'alternative').length;
