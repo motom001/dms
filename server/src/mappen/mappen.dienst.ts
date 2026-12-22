@@ -574,7 +574,7 @@ export class MappenDienst {
     // Stand (#609): Hat sich seitdem ein Feld geändert, das diese Eingabe anders setzen will? Dann fragen.
     if (stand && stand !== m.geaendert) {
       const gesendet = e.werte && typeof e.werte === 'object' ? Object.keys(e.werte) : [];
-      const konflikte = await this.feldkonflikte(typ, m, werte, gesendet, stand);
+      const konflikte = await this.feldkonflikte(typ, m, { werte, gesendet, stand }, z);
       if (konflikte.length) {
         const k: Mappenkonflikt = { stand: m.geaendert, konflikte };
         throw new Fachfehler(409, t('mappen.konflikt.fehler', { felder: konflikte.map((x) => `„${x.label}“`).join(', ') }), k);

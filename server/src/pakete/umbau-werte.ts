@@ -19,6 +19,7 @@ import {
 } from '../../../shared/src/model';
 import { datumAusText, UMBAU_FELD, zahlAusText, zeitraumAusText } from '../../../shared/src/umbau';
 import { t } from '../sprache/sprache';
+import { verweiseIn } from '../mappen';
 
 const str = (v: unknown) => (typeof v === 'string' ? v : v == null ? '' : String(v));
 const istObjekt = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
@@ -220,7 +221,13 @@ export function aenderungen(
       continue;
     }
     const neu = zf && !istLeer(nachher[zf.key]) ? `${zf.label}: ${formatiere(zf, nachher[zf.key], titelVon)}` : t('pakete.umbau.in-notiz');
-    erg.push({ feld: feld.key, label: feld.label, alt: formatiere(feld, v, titelVon), neu });
+    erg.push({
+      feld: feld.key,
+      label: feld.label,
+      alt: formatiere(feld, v, titelVon),
+      neu,
+      ...verweiseIn([feld, v], [zf, zf && nachher[zf.key]]),
+    });
   }
   return erg;
 }

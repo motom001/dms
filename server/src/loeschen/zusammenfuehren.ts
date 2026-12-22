@@ -19,14 +19,14 @@
 import type { DokumentVersionen } from '../dokumente';
 import { Fachfehler } from '../grundlagen/fehler';
 import type { Kern, Zugriff } from '../kern';
-import type { MappenDienst, MappenHistorie } from '../mappen';
+import { lesbarerText, type MappenDienst, type MappenHistorie } from '../mappen';
 import type { PostSystemmappen } from '../post';
 import { protokoll } from '../protokoll/protokoll';
 import { istUuid, type Repo, type Rueckverweis } from '../repo';
 import { t } from '../sprache/sprache';
 import type { ZugriffDienst } from '../zugriff';
 import type { Ausloeser } from '../../../shared/src/loeschprotokoll';
-import { formatiere, type Feld, type Mappe, type Mappentyp, type Wert, type Werte } from '../../../shared/src/model';
+import { type Feld, type Mappe, type Mappentyp, type Wert, type Werte } from '../../../shared/src/model';
 import type { LoeschenDienst } from './loeschen.dienst';
 
 /** Was das Zusammenführen ruft. */
@@ -122,14 +122,18 @@ export class Zusammenfuehren {
     return ids.filter((id) => !rechte.get(id)?.U).length;
   }
 
-  /** Felder mit verschiedenen Werten, beide als Text. */
-  private async unterschiede(typ: Mappentyp, bleibt: Mappe, geht: Mappe): Promise<Feldunterschied[]> {
+  /** Felder mit verschiedenen Werten, beide als Text; Titel, die `z` nicht lesen darf, verborgen (#124; ohne `z` alle). */
+  private async unterschiede(typ: Mappentyp, bleibt: Mappe, geht: Mappe, z?: Zugriff): Promise<Feldunterschied[]> {
     const felder = typ.felder.filter((f) => waehlbar(f) && !gleich(bleibt.werte[f.key], geht.werte[f.key]));
     const ids = felder
       .filter((f) => f.typ === 'referenz')
       .flatMap((f) => [...alsListe(bleibt.werte[f.key]), ...alsListe(geht.werte[f.key])]);
-    const titel = ids.length ? await this.repo.titelVon(ids) : new Map<string, string>();
-    const text = (f: Feld, v: Wert | undefined) => (leer(v) ? '' : formatiere(f, v, (id) => titel.get(id) ?? id));
+    const sicht = {
+      titel: ids.length ? await this.repo.titelVon(ids) : new Map<string, string>(),
+      lesbar: await this.teile.rechte.lesbare(z, ids),
+      ohneTitel: (id: string) => id,
+    };
+    const text = (f: Feld, v: Wert | undefined) => (leer(v) ? '' : lesbarerText(f, v, sicht));
     return felder.map((f) => ({
       key: f.key,
       label: f.label,
@@ -152,7 +156,7 @@ export class Zusammenfuehren {
     return {
       bleibt: { id: l.bleibt.id, typId: l.bleibt.typId, titel: l.bleibt.titel ?? '' },
       geht: { id: l.geht.id, typId: l.geht.typId, titel: l.geht.titel ?? '' },
-      felder: await this.unterschiede(l.typ, l.bleibt, l.geht),
+      felder: await this.unterschiede(l.typ, l.bleibt, l.geht, z),
       dokumente: dokumente.filter((d) => !d.anlageZu).length,
       notizen: notizen.length,
       aufgaben: aufgaben.filter((a) => !a.erledigt && a.art !== 'post').length,

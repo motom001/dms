@@ -60,8 +60,8 @@ export interface NachsehenAnschluss {
   zuordnungZurueck(postId: string, ich: { id: string; rolle: string }, z: Zugriff | undefined): Promise<number>;
   /** Mappe in den Papierkorb, wie von Hand. */
   inPapierkorb(id: string, von: string, z: Zugriff | undefined): Promise<void>;
-  /** Werte lesbar, wie in der Historie (Beträge, Daten, Titel verwiesener Mappen). */
-  texte(typ: Mappentyp, werte: Record<string, Wert>): Promise<Record<string, string>>;
+  /** Werte lesbar, wie in der Historie (Beträge, Daten, Titel verwiesener Mappen, soweit `z` sie lesen darf). */
+  texte(typ: Mappentyp, werte: Record<string, Wert>, z: Zugriff | undefined): Promise<Record<string, string>>;
   /** Aufgabe „Automatisch zugeordnet – bitte prüfen“ erledigen (wenn noch offen). */
   erledigeAufgabe(id: string, von: string): Promise<void>;
   /** Welche dieser Mappen (oder Post) es noch gibt – in der Ablage oder im Papierkorb (#1854). */
@@ -143,7 +143,7 @@ export class Nachsehen {
       const typ = typen.get(b.typId);
       const labels = Object.fromEntries(e.felder.map((f) => [f.key, typ?.felder.find((x) => x.key === f.key)?.label ?? f.key]));
       const texte =
-        nurZahl || !typ || !e.felder.length ? {} : await this.a.texte(typ, Object.fromEntries(e.felder.map((f) => [f.key, f.neu])));
+        nurZahl || !typ || !e.felder.length ? {} : await this.a.texte(typ, Object.fromEntries(e.felder.map((f) => [f.key, f.neu])), w.z);
       aus.push({
         ...e,
         titel: b.titel ?? '',

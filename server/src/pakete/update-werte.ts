@@ -24,6 +24,7 @@ import {
 import type { Kern } from '../kern';
 import { protokoll } from '../protokoll/protokoll';
 import { t } from '../sprache/sprache';
+import { verweiseIn } from '../mappen';
 import { wandle } from './umbau-werte';
 
 const log = protokoll.modul('pakete');
@@ -236,7 +237,13 @@ export class UpdateWerte {
                   zf && !istLeer(werte[zf.key]) && werte[zf.key] !== m.werte[zf.key]
                     ? `${zf.label}: ${formatiere(zf, werte[zf.key], titelVon)}`
                     : t('pakete.umbau.in-notiz');
-                return { feld: f.key, label: f.label, alt: formatiere(f, m.werte[f.key], titelVon), neu };
+                return {
+                  feld: f.key,
+                  label: f.label,
+                  alt: formatiere(f, m.werte[f.key], titelVon),
+                  neu,
+                  ...verweiseIn([f, m.werte[f.key]], [zf, zf && werte[zf.key]]),
+                };
               }),
           },
         },

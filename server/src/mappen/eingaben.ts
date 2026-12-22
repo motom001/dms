@@ -21,7 +21,6 @@ import {
   pruefeMappe,
   zielErlaubt,
   type Feldkonflikt,
-  formatiere,
   gemeinsameFelder,
   type Historieneintrag,
   istLeer,
@@ -52,6 +51,7 @@ import { postWerteNeu } from '../../../shared/src/postfelder';
 import { istUuid, type Repo } from '../repo';
 import { t } from '../sprache/sprache';
 import type { ZugriffDienst } from '../zugriff';
+import { lesbarerText } from './historie-titel';
 import { keinSchluessel, passwortWert } from './passwortfelder';
 import { datumFelderVon, erstesDatum } from '../../../shared/src/ausdatum';
 import { ausDatumWert } from './ausdatum';
@@ -721,9 +721,16 @@ export class MappenEingaben {
 
   /**
    * Gleichzeitig bearbeiten (#609): übergebene Felder, die seit `stand` geändert wurden (laut Historie, Einträge
-   * mit `stand`) und die die Eingabe jetzt anders setzen will. Gleicher Wert ist kein Konflikt.
+   * mit `stand`) und die die Eingabe jetzt anders setzen will. Gleicher Wert ist kein Konflikt. Titel nicht lesbarer
+   * Mappen bleiben verborgen (#124).
    */
-  async feldkonflikte(typ: Mappentyp, m: Mappe, werte: Werte, gesendet: string[], stand: string): Promise<Feldkonflikt[]> {
+  async feldkonflikte(
+    typ: Mappentyp,
+    m: Mappe,
+    x: { werte: Werte; gesendet: string[]; stand: string },
+    z: Zugriff | undefined,
+  ): Promise<Feldkonflikt[]> {
+    const { werte, gesendet, stand } = x;
     const seit = new Map<string, Historieneintrag>();
     // Neueste zuerst: je Feld zählt die letzte Änderung.
     for (const h of await this.repo.historie(m.id)) {
@@ -739,9 +746,12 @@ export class MappenEingaben {
       .flatMap((f) => [werte[f.key], m.werte[f.key]].flatMap((v) => (Array.isArray(v) ? v : v ? [v] : [])))
       .map(String)
       .filter(istUuid);
-    const titel = await this.repo.titelVon(ids);
-    const lesbar = (f: Feld, v: Werte[string] | undefined) =>
-      f.typ === 'passwort' ? '' : formatiere(f, v, (x) => titel.get(x) || t('meldungen.dienst.ohne-titel')).slice(0, 500);
+    const sicht = {
+      titel: await this.repo.titelVon(ids),
+      lesbar: await this.lesbare(z, ids),
+      ohneTitel: () => t('meldungen.dienst.ohne-titel'),
+    };
+    const lesbar = (f: Feld, v: Werte[string] | undefined) => (f.typ === 'passwort' ? '' : lesbarerText(f, v, sicht).slice(0, 500));
     const liste: Feldkonflikt[] = [];
     for (const f of felder) {
       const h = seit.get(f.key)!;

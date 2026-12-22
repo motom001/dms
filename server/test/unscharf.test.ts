@@ -392,6 +392,17 @@ function faelle(pg: boolean) {
         assert.deepEqual((await suche('Steuererklarung', true, 'suche')).titel, ['Geheim']);
       });
 
+      it('ähnliche Wörter des Verzeichnisses gehen nur an, wer alles lesen darf', async () => {
+        const { d, mappe, lese, typ } = await aufbau();
+        await mappe('Geheim', 'Waschmaschinen', undefined, lese);
+        await mappe('Offen', 'Die Waschmaschine');
+        const frage = { sicht: 'suche', link: '', suche: 'Waschmaschiene', volltext: 'true' };
+        type Seite = { gesamt: number; unscharf?: { vorschlag: string | null; begriffe: Record<string, string[]> } };
+        const x = (await d.sichten.seite(ICH, frage, { lesen: { offen: [typ.id], je: [] } } as never)) as unknown as Seite;
+        assert.equal(x.gesamt, 1);
+        assert.deepEqual(x.unscharf?.begriffe, {});
+      });
+
       it('Wortlisten aus Paketen: installieren, ersetzen, entfernen', async () => {
         const { d, suche, mappe } = await aufbau();
         await mappe('Abrechnung 2025', 'Die Betriebskosten für 2025');
